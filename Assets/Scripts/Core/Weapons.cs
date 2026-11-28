@@ -250,10 +250,9 @@ namespace Arena
             return release;
         }
 
-        /// The Revolver's trigger, both stances. Gunslinger: every click alternates between firing (a hard, perfectly aimed
-        /// round) and pulling the hammer back (RevCock), so it shoots as fast as you click; a click that comes while the gun
-        /// is busy is kept and used the moment it can be. The Fan stance's clicks are the Pistol Whip and Fan the Hammer
-        /// (PistolWhip.cs). A bot holding Fire clicks every RevBotClick.
+        /// The Revolver's trigger. Every click alternates between firing (a hard, perfectly aimed round) and pulling the hammer
+        /// back (RevCock), so it shoots as fast as you click; a click that comes while the gun is busy is kept and used the
+        /// moment it can be. Holding Fire loads Fan the Hammer (PistolWhip.cs). A bot holding Fire clicks every RevBotClick.
         void RevolverTrigger(Player p, float dt)
         {
             bool pressed = p.Firing && !p.WasFiring;
@@ -275,12 +274,8 @@ namespace Arena
                 }
             }
             p.TapQueued |= pressed;
-            if (p.RevStance == 1)
-            {
-                RevFanStance(p, dt);  // PistolWhip.cs
-                return;
-            }
-            if (!p.TapQueued || p.FireCd > 0f || p.RevCockT > 0f || p.Downed || p.StunT > 0f || State == MatchState.GameOver)
+            RevFanTick(p, dt);  // the hold that loads Fan the Hammer, and the fan (PistolWhip.cs)
+            if (!p.TapQueued || p.FireCd > 0f || p.RevCockT > 0f || p.RevStep == RevFan || p.Downed || p.StunT > 0f || State == MatchState.GameOver)
                 return;
             if (p.ParryActive)
             {

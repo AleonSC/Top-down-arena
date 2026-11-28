@@ -627,7 +627,7 @@ static partial class Program
             me.FireCd = 0f; me.Combo = 0; me.ComboT = 0f;
             me.Weapon = w;
             me.Stats.ExtraShots = extra;
-            me.RevCocked = true; me.RevCockT = 0f; me.RevStance = 0; me.TapQueued = false;
+            me.RevCocked = true; me.RevCockT = 0f; me.RevStep = Game.RevIdle; me.RevCharge = 0; me.RevHoldT = 0f; me.RevFanReload = 0f; me.TapQueued = false;
             me.Cinder = Game.CinderMax;  // (the Wyvern Staff's meter starts full each trial)
             me.CompanionCd = 0f;
             me.PackStarted = false;  // (the Wolf Whistle's starting wolves come again: WolfPack.cs)

@@ -105,7 +105,7 @@ static partial class Program
 
         Idle(0.5f);
         var shielded = Click(60, 6, 3, true);
-        Check(shielded.Count == 0, "no shots behind the parry in the Gunslinger stance");
+        Check(shielded.Count == 0, "no shots behind the parry");
 
         host.Game.GrantUpgrade(hp.Id, Array.FindIndex(Upgrades.All, u => u.Name == "Multishot"));
         Idle(1f);
