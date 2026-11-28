@@ -1224,6 +1224,9 @@ namespace Arena
             bool hospClick = LocalHospPick(me, aimAt, input.Fire && !Bot, ref firing);  // Field Hospital: Fire picks the door instead of shooting (FieldHospital.cs)
             bool octoClick = LocalOctoPick(me, aimAt, input.Fire && !Bot, ref firing);  // Octopus Familiar: Fire picks the player instead of shooting (OctopusFamiliar.cs)
             bool webClick = LocalWebPick(me, aimAt, input.Fire && !Bot, ref firing);  // Mending Web: Fire sets the anchors instead of shooting (MendingWeb.cs)
+            bool coverClick = LocalCoverPick(me, aimAt, input.Fire && !Bot, input.Parry && !Bot, ref firing, ref parry);  // Deployable Cover: Fire plants the ghost, Parry turns it (DeployableCover.cs)
+            if (CoverPickSlot >= 0)
+                me.Parrying = false;  // (the shield stays down while Parry turns the ghost)
             float bowRelease = LocalBow(me, firing && !Riding(me), dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)
             if (me.Downed)
                 DashT = 0f;
@@ -1365,6 +1368,21 @@ namespace Arena
                     }
                     pressed = octoClick;  // the click on a player is the cast
                 }
+                else if (CoverPickSlot == slot)
+                {
+                    if (pressed)
+                    {
+                        CoverPickSlot = -1;  // the key again: never mind
+                        continue;
+                    }
+                    pressed = coverClick;  // the click on a free spot is the cast
+                }
+                else if (pressed && !Bot && !ShowcaseMode && me.Slots[slot].Id == AbilityId.DeployableCover && !me.Downed)
+                {
+                    if (me.Slots[slot].Charges > 0)
+                        StartCoverPick(me, slot);  // now the ghost: turn it, click to plant (DeployableCover.cs)
+                    continue;
+                }
                 else if (WebPickSlot == slot)
                 {
                     if (pressed)
@@ -1462,6 +1480,15 @@ namespace Arena
                         }
                         WebPickSlot = -1;
                         WebFirst = null;
+                        break;
+                    case AbilityId.DeployableCover:
+                        if (CoverPickSlot >= 0)
+                        {
+                            var spot = CoverPickTarget(me, aimAt);
+                            target = spot.At;  // DeployableCover.cs: the ghost's middle, and its facing as a point just out from it
+                            castFrom = spot.At + V2.FromAngle(spot.Aim) * CoverFaceMark;
+                        }
+                        CoverPickSlot = -1;
                         break;
                     case AbilityId.FieldHospital:
                     {

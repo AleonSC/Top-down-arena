@@ -7,7 +7,8 @@ using Arena;
 // through the real game like the mockup (Docs/Mockups/deployable-cover.html, look A Stake Drop): you at (520, 540) facing the four
 // grunts on the right, which fire small shots at you from 0.4 s; covers are thrown at 0.5 s (from there), 1.5 s (from higher up)
 // and 2.5 s (from lower down), and you step back behind the first at 3 s. COVERWEAR=1 wears the second to 60% and the third to 20% once they're up. COVERBREAK=<s> breaks the first
-// at that time. Use with mode hud; crop about (440, 330)-(900, 750).
+// at that time. COVERPICK=<deg>,<x>,<y>: then placing another, the ghost turned <deg> under a cursor at (x, y) (with COVER=3 the
+// three standing: the oldest flashes FOLDS). Use with mode hud; crop about (440, 330)-(900, 750).
 static partial class Shot {
   static void CoverScene() {
     string ts = Environment.GetEnvironmentVariable("COVER");
@@ -60,6 +61,13 @@ static partial class Shot {
       for (int i = 0; i < mobs.Length; i++) if (mobs[i].Hp > 0f) { mobs[i].Pos = spots[i]; mobs[i].FireT = 99f; }
       me.Pos = at; me.InvulnT = 1f; me.Aim = (cursor - home).Angle;
       host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor }); gm.Update(1f / 60f);
+    }
+    string pick = Environment.GetEnvironmentVariable("COVERPICK");
+    if (pick != null) {
+      var pv = pick.Split(',').Select(v => float.Parse(v, inv)).ToArray();
+      gm.Bullets.Clear();
+      me.Slots[0].Charges = 2; me.AimAt = new V2(pv[1], pv[2]); me.Aim = (me.AimAt - me.Pos).Angle;
+      gm.CoverPickSlot = 0; gm.CoverPickRot = pv[0] * MathX.Pi / 180f;
     }
     foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
     foreach (var q in gm.Players.Values) q.Disp = q.Pos;

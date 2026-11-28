@@ -29,7 +29,7 @@ static partial class Shot {
   static bool TankSheet() {
     if (Environment.GetEnvironmentVariable("TANKSHEET") == null) return false;
     var F = BindingFlags.NonPublic | BindingFlags.Instance;
-    UnityEngine.Event.current.type = UnityEngine.EventType.Repaint; set("glMaterial", new UnityEngine.Material(null)); UnityEngine.GL.ToUi = true;
+    UnityEngine.Event.current.type = UnityEngine.EventType.Repaint; set("glMaterial", new UnityEngine.Material((UnityEngine.Shader)null)); UnityEngine.GL.ToUi = true;
     Ui.Fill(new UnityEngine.Rect(0f, 0f, 1280f, 720f), CrtStyle.Bg);
     string[] names = { "CURRENT", "A  BULWARK", "B  EXO FRAME", "C  BREACHER" };
     var p = (Player)typeof(ArenaApp).GetField("previewPlayer", F).GetValue(app);

@@ -22,6 +22,24 @@ namespace Arena
         public const float CoverAhead = 64f, CoverSolid = 0.4f, CoverLife = 100000f;
         /// The bracket in its own frame (x out along Aim, y across): the back wall and the two arms reaching back from its ends.
         public const float CoverHalf = 41f, CoverThick = 5f, CoverArm = 31f, CoverArmW = 10f;
+        /// The pick: the ghost snaps its middle to a CoverGrid px lattice (the wall spans two cells, so covers line up end to end)
+        /// within CoverReach px of you, and turns CoverTurnStep at a time. Its facing rides in Msg.Ability's cast-from as a point
+        /// CoverFaceMark px out from the middle (the target).
+        public const float CoverGrid = 41f, CoverReach = 240f, CoverTurnStep = MathX.Pi / 4f, CoverFaceMark = 8f;
+
+        /// Your own game: the slot being placed (-1: not placing), and the ghost's facing.
+        public int CoverPickSlot = -1;
+        public float CoverPickRot;
+        bool coverFireWas, coverFireHold, coverParryWas;
+
+        /// Where the ghost sits: its middle and facing, and why it can't go there (null: it can).
+        public struct CoverSpot
+        {
+            public V2 At;
+            public float Aim;
+            public string Why;
+            public bool Ok => Why == null;
+        }
 
         /// Seconds since this cover was thrown.
         public static float CoverAge(Zone z) => z.Duration - z.T;
@@ -57,9 +75,13 @@ namespace Arena
         }
 
         /// Does a circle of this radius at pos touch the bracket?
-        public static bool CoverTouches(Zone z, V2 pos, float radius)
+        public static bool CoverTouches(Zone z, V2 pos, float radius) => CoverTouchesAt(z.Pos, z.Aim, pos, radius);
+
+        /// The same for a bracket at `at` facing `aim` (the pick's ghost).
+        public static bool CoverTouchesAt(V2 at, float aim, V2 pos, float radius)
         {
-            V2 l = CoverLocal(z, pos);
+            V2 d = pos - at, f = V2.FromAngle(aim);
+            V2 l = new V2(d.X * f.X + d.Y * f.Y, -d.X * f.Y + d.Y * f.X);
             for (int k = 0; k < 3; k++)
             {
                 CoverPiece(k, out float x0, out float x1, out float y0, out float y1);
@@ -87,14 +109,124 @@ namespace Arena
         /// How many covers this player can have standing: CoverMax, plus one per Reinforced Plating.
         public static int CoverCap(Player p) => CoverMax + p.Stats.CoverExtra;
 
+        /// A grid point near pos (the lattice is fixed to the arena, so every cover shares it).
+        public static V2 CoverSnap(V2 pos) => new V2((float)Math.Round(pos.X / CoverGrid) * CoverGrid, (float)Math.Round(pos.Y / CoverGrid) * CoverGrid);
+
+        /// A facing turned to the nearest CoverTurnStep.
+        public static float CoverSnapAim(float aim) => (float)Math.Round(aim / CoverTurnStep) * CoverTurnStep;
+
+        /// The ghost for a cursor at aimAt: up to CoverReach out from you along it, snapped to the grid, facing CoverPickRot.
+        public CoverSpot CoverPickTarget(Player me, V2 aimAt)
+        {
+            V2 at = CoverSnap(me.Pos + (aimAt - me.Pos).LimitLength(CoverReach));
+            var folds = CoverFolds(me);
+            return new CoverSpot { At = at, Aim = CoverPickRot, Why = CoverBlocked(at, CoverPickRot, folds != null ? folds.Id : 0) };
+        }
+
+        /// The cover a new one would fold away (your oldest, when you're at your cap), or null.
+        public Zone CoverFolds(Player me)
+        {
+            var mine = CoversOf(me.Id);
+            return mine.Count >= CoverCap(me) ? mine[0] : null;
+        }
+
+        /// Why a cover can't stand at `at` facing `aim` (null: it can): off the floor, in a wall or pillar, on a crate, over
+        /// another cover (but `skip`, the one it would fold), or on a player.
+        public string CoverBlocked(V2 at, float aim, int skip = 0)
+        {
+            V2 f = V2.FromAngle(aim), s = new V2(-f.Y, f.X);
+            for (int k = 0; k < 3; k++)
+            {
+                CoverPiece(k, out float x0, out float x1, out float y0, out float y1);
+                for (int i = 0; i <= 6; i++)  // along the piece's middle line, just in from its ends (covers may touch end to end)
+                {
+                    float u = 0.08f + 0.84f * i / 6f;
+                    float lx = k == 0 ? 0f : x0 + (x1 - x0) * u, ly = k == 0 ? y0 + (y1 - y0) * u : (y0 + y1) * 0.5f;
+                    V2 pt = at + f * lx + s * ly;
+                    if (ClampToArena(pt, CoverThick).FartherThan(pt, 0.5f))
+                        return "OFF THE FLOOR";
+                    if (NearSolid(pt, CoverThick))
+                        return "IN A WALL";
+                    foreach (var pr in Props.Values)
+                        if (Solid(pr) && pr.Hp > 0f && PropCovers(pr, pt, CoverThick))
+                            return "ON A CRATE";
+                    foreach (var z in Zones.Values)
+                        if (z.Kind == ZoneKind.Cover && z.T > 0f && z.Id != skip && !pt.FartherThan(z.Pos, CoverHalf + CoverArm + 2f) && CoverTouches(z, pt, 1f))
+                            return "ON A COVER";
+                }
+            }
+            foreach (var pl in Players.Values)
+                if (!pl.Downed && CoverTouchesAt(at, aim, pl.Pos, pl.Def.BodyR))
+                    return "ON A PLAYER";
+            return null;
+        }
+
+        /// Your own game, each tick before the ability keys: while placing, Fire plants instead of shooting and Parry turns the
+        /// ghost instead of raising the shield. Returns true on the tick a click lands on a spot it can go (the cast); cancels the
+        /// pick when you go down, run out of charges or the slot changes.
+        bool LocalCoverPick(Player me, V2 aimAt, bool fireDown, bool parryDown, ref bool firing, ref bool parry)
+        {
+            bool click = fireDown && !coverFireWas, turn = parryDown && !coverParryWas;
+            coverFireWas = fireDown;
+            coverParryWas = parryDown;
+            if (coverFireHold && !fireDown)
+                coverFireHold = false;
+            if (CoverPickSlot >= 0 && (me.Downed || HoldControls || State == MatchState.GameOver || me.Slots[CoverPickSlot].Id != AbilityId.DeployableCover
+                || me.Slots[CoverPickSlot].Charges <= 0))
+                CoverPickSlot = -1;
+            if (CoverPickSlot < 0)
+            {
+                if (coverFireHold)
+                    firing = false;  // (the click that planted it doesn't also shoot)
+                return false;
+            }
+            firing = false;
+            parry = false;
+            if (turn)
+                CoverTurn(1);
+            if (!click || !CoverPickTarget(me, aimAt).Ok)
+                return false;
+            coverFireHold = true;
+            return true;
+        }
+
+        /// Turns the ghost a step (dir 1 clockwise on screen, -1 back): Parry, and the mouse wheel (CameraZoom.cs).
+        public void CoverTurn(int dir)
+        {
+            if (CoverPickSlot >= 0)
+                CoverPickRot = CoverSnapAim(CoverPickRot + Math.Sign(dir) * CoverTurnStep);
+        }
+
+        /// Pressing the key: the ghost comes up facing your aim (nothing is spent until the click).
+        void StartCoverPick(Player me, int slot)
+        {
+            CoverPickSlot = slot;
+            CoverPickRot = CoverSnapAim(me.Aim);
+        }
+
+        /// Host: the cast. From the pick (`StepFrom` CoverFaceMark px out from the target) it stands at the target facing that
+        /// way, if the spot is still free and in reach; otherwise (bots, the lobby preview, a spot taken meanwhile) CoverAhead px
+        /// ahead along the aim, as before.
         void CastCover(Player p, V2 target, bool cap)
         {
             var mine = CoversOf(p.Id);
             for (int i = 0; i <= mine.Count - CoverCap(p); i++)
                 FoldCover(mine[i]);  // a fourth folds away the oldest
-            V2 to = target - p.Pos;
-            float aim = to.LengthSq > 1f ? to.Angle : p.Aim;
-            V2 at = ClampToArena(p.Pos + V2.FromAngle(aim) * CoverAhead, CoverHalf * 0.5f);
+            V2 at;
+            float aim;
+            float mark = StepFrom.HasValue ? StepFrom.Value.DistanceTo(target) : 0f;
+            if (mark > CoverFaceMark - 1f && mark < CoverFaceMark + 1f && target.CloserThan(p.Pos, CoverReach + CoverGrid * 1.5f)
+                && CoverBlocked(CoverSnap(target), CoverSnapAim((StepFrom.Value - target).Angle)) == null)
+            {
+                at = CoverSnap(target);
+                aim = CoverSnapAim((StepFrom.Value - target).Angle);
+            }
+            else
+            {
+                V2 to = target - p.Pos;
+                aim = to.LengthSq > 1f ? to.Angle : p.Aim;
+                at = ClampToArena(p.Pos + V2.FromAngle(aim) * CoverAhead, CoverHalf * 0.5f);
+            }
             var z = AddZone(ZoneKind.Cover, p, at, CoverHalf, CoverLife);
             z.Aim = aim;
             z.SoakMax = z.BlockHp = (cap ? CoverHpMastered : CoverHp) * p.Stats.CoverHpMult;
