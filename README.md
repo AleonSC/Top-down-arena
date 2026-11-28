@@ -195,11 +195,15 @@ The **Tank** Engineer:
 
 The **Healer** Engineer:
 
-- **Med Pylon** (1st ability, 6 s): the Drag Pylon's green twin: its field (130 px) heals allies inside for 10 a second, with
-  plus marks rising off the floor; one at a time. Mastered: 40% wider.
-- **Safe Room** (ultimate, 80 s): the Breach hammer (half its damage) opens the wall you aim at; in the Expanding arena
-  the room behind it heals everyone inside for 20 a second and cuts the damage they take by 30% for 12 s. With no room,
-  a 160 px dome at your cursor does the same. Mastered: 18 s.
+- **Med Pylon** (1st ability, 6 s): a steel pylon (no field) that holds a green heal laser on one hurt teammate it can see,
+  at any distance, for 6 a second; its barrel turns to follow them. It keeps that teammate until they're full, downed or a
+  wall breaks the line, then locks onto the most hurt teammate in sight. Never heals its own Engineer; one pylon at a time.
+  Mastered: heals 50% more.
+- **Safe Room** (ultimate, 80 s): placed and timed like the **Field Hospital**: in a Grid run, pressing it lights every
+  free door spot in reach and a click opens the cell behind it as a room for a minute (EJECT 3, 2, 1 at the end puts
+  everyone out at its door and the room comes off the map); outside a Grid run, a 150 px tent at your cursor. Inside it heals
+  everyone for 20 a second, cuts the damage they take by 30% and holds **3 Medkit** gadgets (anyone's; any left on its
+  floor go with it). No gate: enemies can walk in. The cooldown starts once it comes down. Mastered: a 45% cut.
 
 **Robot weapons** (each role's one weapon: DPS Vector Blade, Tank Iron Fist, Healer Stasis Gun): the first click (Fire) summons a robot Engineer of your role at your cursor
 (up to 320 px away; it builds in over 0.8 s). It does the fighting: it walks into range of the enemy nearest you (within
@@ -255,8 +259,10 @@ The **Tank** Arcanist:
   everything within 60 px for 35, knocking them out from the middle and stunning them (0.6 s). Nothing in reach: 80% of the
   cooldown comes back. While it's ready, a dashed violet ring at your cursor shows its reach and gold brackets mark the enemies
   it would lift. Mastered: it lifts 5, and the burst reaches 90 px.
-- **Grand Sigil** (ultimate, 75 s): a 200 px rune circle round you for 8 s. Enemies inside are bound for 1 s (not bosses),
-  then slowed by half (bosses 20%) and drawn to you. Enemy bullets freeze where they meet its rim; when it ends, every frozen
+- **Grand Sigil** (ultimate, 75 s): a 200 px rune circle round you for 8 s. Enemies inside are slowed by half (bosses 20%)
+  and drawn to you. Round each enemy (not bosses) that is inside at the cast or steps in, three runes rise from the ground and
+  circle it (1.15 s), then snap into a glyph that binds it for 2.5 s: it can't move or shoot, and still takes full damage. Once
+  the glyph breaks, that enemy can't be bound again for 3 s. Enemy bullets freeze where they meet its rim; when it ends, every frozen
   bullet (up to 80) flies straight back out as a spectral blade (14). Mastered: 12 s.
 
 The **Healer** Arcanist:

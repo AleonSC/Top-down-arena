@@ -10,11 +10,26 @@ namespace Arena
     ///   have used it), a green laser gate across each of its doors (the shutter gate's beams in green) with a bar that empties
     ///   over its minute; outside a Grid run, a tent: a ring of the same green beams round the shrine;
     /// - the HUD: the pick's hint over you, the time left over the door, and EJECT 3, 2, 1 over the cell at the end.
+    /// The Safe Room (the Healer Engineer's) shares the pick and the HUD; its cell is EngineerLook.cs's DrawSafeRoom.
     /// Preview: HOSP=pick|open|<s into its minute> [HOSPTENT=1] (Tools/Preview/ShotHospital.cs).
     public partial class ArenaApp
     {
         static readonly Rgba HospInk = new Rgba(0.4f, 1f, 0.6f), HospHot = new Rgba(0.85f, 1f, 0.9f), HospDark = new Rgba(0.02f, 0.08f, 0.05f);
         static readonly Rgba HospTaken = new Rgba(1f, 0.3f, 0.35f), HospGold = new Rgba(1f, 0.82f, 0.32f);
+
+        // The pick's colours: the hospital's green, or the Engineer's amber for a Safe Room (SetPickInk; cyan would vanish into the walls).
+        static readonly Rgba SafeDoorHot = new Rgba(1f, 0.9f, 0.68f), SafeDoorDark = new Rgba(0.12f, 0.07f, 0.02f);
+        Rgba pickInk = HospInk, pickHot = HospHot, pickDark = HospDark;
+
+        /// The lit doors' colours for the ultimate being placed: the Safe Room's are the Engineer's amber.
+        void SetPickInk(bool safe)
+        {
+            pickInk = safe ? EngAmber : HospInk;
+            pickHot = safe ? SafeDoorHot : HospHot;
+            pickDark = safe ? SafeDoorDark : HospDark;
+        }
+
+        bool PickingSafeRoom(Player me) => game.HospPickSlot >= 0 && me.Slots[game.HospPickSlot].Id == AbilityId.SafeRoom;
 
         static bool HospUsedByMe(Zone z, int me) => (z.Side & (1 << (me & 31))) != 0;
 
@@ -106,8 +121,9 @@ namespace Arena
         /// The pick: lit doors, ghost cells, red crosses where a cell is taken.
         void DrawHospPick(Player me, float t)
         {
+            SetPickInk(PickingSafeRoom(me));
             var pick = game.HospPickTarget(me, me.AimAt);
-            Arc(me.Disp, Game.HospReach, 1.5f, HospInk.WithAlpha(0.12f + 0.05f * Mathf.Sin(t * 3f)), 96);
+            Arc(me.Disp, Game.HospReach, 1.5f, pickInk.WithAlpha(0.12f + 0.05f * Mathf.Sin(t * 3f)), 96);
             float c = Expansion.GridCell;
             int i = 0;
             foreach (var s in game.HospSpots(me))
@@ -133,10 +149,10 @@ namespace Arena
             float m = 10f;
             if (hot)
             {
-                FillRect(x + m, y + m, c - 2f * m, c - 2f * m, HospInk.WithAlpha(0.1f));
-                ShrineCross(new V2(x + c / 2f, y + c / 2f), 1.6f, HospInk.WithAlpha(0.45f));
+                FillRect(x + m, y + m, c - 2f * m, c - 2f * m, pickInk.WithAlpha(0.1f));
+                ShrineCross(new V2(x + c / 2f, y + c / 2f), 1.6f, pickInk.WithAlpha(0.45f));
             }
-            var col = HospInk.WithAlpha(hot ? 0.9f : 0.35f);
+            var col = pickInk.WithAlpha(hot ? 0.9f : 0.35f);
             float dash = 18f, gap = 12f, off = Mathf.Repeat(t * 30f, dash + gap);
             V2[] corners = { new V2(x + m, y + m), new V2(x + c - m, y + m), new V2(x + c - m, y + c - m), new V2(x + m, y + c - m) };
             for (int e = 0; e < 4; e++)
@@ -160,30 +176,30 @@ namespace Arena
             float pulse = 0.75f + 0.25f * Mathf.Sin(t * 3f + seed);
             float flick = 0.88f + 0.12f * Mathf.Sin(t * 23f + seed * 3f);
             float g = hot ? 1f : 0.7f;
-            SetColor(HospInk.WithAlpha((hot ? 0.26f : 0.14f) * pulse));  // the halo
+            SetColor(pickInk.WithAlpha((hot ? 0.26f : 0.14f) * pulse));  // the halo
             Quad(c - along * (half + 18f) - across * (wt + 18f), c + along * (half + 18f) - across * (wt + 18f), c + along * (half + 18f) + across * (wt + 18f), c - along * (half + 18f) + across * (wt + 18f));
-            SetColor(HospDark.WithAlpha(0.92f));
+            SetColor(pickDark.WithAlpha(0.92f));
             Quad(c - along * half - across * wt, c + along * half - across * wt, c + along * half + across * wt, c - along * half + across * wt);
-            SetColor(HospInk.WithAlpha(0.32f * flick * g));
+            SetColor(pickInk.WithAlpha(0.32f * flick * g));
             Quad(c - along * half - across * wt, c + along * half - across * wt, c + along * half + across * wt, c - along * half + across * wt);
             for (int k = 0; k < 5; k++)  // scan lines drifting along it
             {
                 float at = -half + 2f * half * Mathf.Repeat(t * 0.35f + k / 5f, 1f);
-                Line(c + along * at - across * wt, c + along * at + across * wt, 1.5f, HospHot.WithAlpha(0.45f * flick * g));
+                Line(c + along * at - across * wt, c + along * at + across * wt, 1.5f, pickHot.WithAlpha(0.45f * flick * g));
             }
-            Line(c - along * half - across * wt, c + along * half - across * wt, 2.5f, HospInk.WithAlpha(0.95f * g));
-            Line(c - along * half + across * wt, c + along * half + across * wt, 2.5f, HospInk.WithAlpha(0.95f * g));
+            Line(c - along * half - across * wt, c + along * half - across * wt, 2.5f, pickInk.WithAlpha(0.95f * g));
+            Line(c - along * half + across * wt, c + along * half + across * wt, 2.5f, pickInk.WithAlpha(0.95f * g));
             float b = 14f, ob = wt + 7f;  // corner brackets past the wall
             foreach (int sa in new[] { -1, 1 })
                 foreach (int sc in new[] { -1, 1 })
                 {
                     V2 corner = c + along * (sa * (half + 4f)) + across * (sc * ob);
-                    Line(corner, corner - along * (sa * b), 3f, HospInk.WithAlpha(0.95f * g));
-                    Line(corner, corner - across * (sc * b), 3f, HospInk.WithAlpha(0.95f * g));
+                    Line(corner, corner - along * (sa * b), 3f, pickInk.WithAlpha(0.95f * g));
+                    Line(corner, corner - across * (sc * b), 3f, pickInk.WithAlpha(0.95f * g));
                 }
             float arm = hot ? 11f : 9f;  // the "+"
-            Line(c - new V2(arm, 0f), c + new V2(arm, 0f), 6f, HospInk.WithAlpha(0.6f));
-            Line(c - new V2(0f, arm), c + new V2(0f, arm), 6f, HospInk.WithAlpha(0.6f));
+            Line(c - new V2(arm, 0f), c + new V2(arm, 0f), 6f, pickInk.WithAlpha(0.6f));
+            Line(c - new V2(0f, arm), c + new V2(0f, arm), 6f, pickInk.WithAlpha(0.6f));
             Line(c - new V2(arm, 0f), c + new V2(arm, 0f), 3f, new Rgba(1f, 1f, 1f, 0.95f));
             Line(c - new V2(0f, arm), c + new V2(0f, arm), 3f, new Rgba(1f, 1f, 1f, 0.95f));
         }
@@ -196,15 +212,17 @@ namespace Arena
             {
                 string key = Keybinds.KeyName(Keybinds.Get(KeyAction.Ultimate)).ToUpperInvariant();
                 bool any = game.HospPickTarget(me, me.AimAt).HasValue;
+                bool safe = PickingSafeRoom(me);
+                string what = safe ? "SAFE ROOM" : "FIELD HOSPITAL";
                 V2 over = ToUi(me.Disp);
                 var r = new Rect(over.X - 140f, over.Y + 40f, 280f, 22f);  // (under you: the doors are usually above)
-                Ui.Pill(r, any ? new Color(0.4f, 1f, 0.6f, 0.92f) : new Color(0f, 0f, 0f, 0.65f));
-                Ui.Label(r, any ? "CLICK  OPEN FIELD HOSPITAL   ·   " + key + "  CANCEL" : "PICK A LIT DOOR   ·   " + key + "  CANCEL", 11,
-                    any ? new Color(0.03f, 0.12f, 0.06f) : new Color(0.6f, 1f, 0.72f), TextAnchor.MiddleCenter, true);
+                Ui.Pill(r, any ? (safe ? new Color(1f, 0.71f, 0.28f, 0.92f) : new Color(0.4f, 1f, 0.6f, 0.92f)) : new Color(0f, 0f, 0f, 0.65f));
+                Ui.Label(r, any ? "CLICK  OPEN " + what + "   ·   " + key + "  CANCEL" : "PICK A LIT DOOR   ·   " + key + "  CANCEL", 11,
+                    any ? (safe ? new Color(0.14f, 0.07f, 0.01f) : new Color(0.03f, 0.12f, 0.06f)) : (safe ? new Color(1f, 0.86f, 0.6f) : new Color(0.6f, 1f, 0.72f)), TextAnchor.MiddleCenter, true);
             }
             foreach (var z in game.Zones.Values)
             {
-                if (z.Kind != ZoneKind.FieldHospital)
+                if (!Game.IsHospZone(z.Kind))
                     continue;
                 if (z.T < Game.HospEject)
                 {
@@ -217,7 +235,7 @@ namespace Arena
                 V2 tag = Game.HospIsRoom(z) ? ToUi(z.Pos + V2.FromAngle(z.Aim) * (z.Radius + 46f)) : ToUi(z.Pos + new V2(0f, z.Radius + 26f));
                 var r = new Rect(tag.X - 70f, tag.Y - 9f, 140f, 18f);
                 Ui.Pill(r, new Color(0f, 0f, 0f, 0.6f));
-                Ui.Label(r, "FIELD HOSPITAL  " + Mathf.CeilToInt(z.T) + " s", 10, new Color(0.55f, 1f, 0.7f), TextAnchor.MiddleCenter, true);
+                Ui.Label(r, (z.Kind == ZoneKind.SafeRoom ? "SAFE ROOM  " : "FIELD HOSPITAL  ") + Mathf.CeilToInt(z.T) + " s", 10, z.Kind == ZoneKind.SafeRoom ? new Color(1f, 0.86f, 0.6f) : new Color(0.55f, 1f, 0.7f), TextAnchor.MiddleCenter, true);
             }
         }
     }

@@ -10,7 +10,8 @@ using Arena;
 //     (Refract), one mid Prism Lance (its shards in a spear, Wind 0.8).
 //   grasp: Kinetic Grasp's knot of four grunts in front of you (GRASP=aim the pick ring at the cursor before a cast (no ZOOM), hold with shots striking its shell, pull mid-drag with the
 //     tethers bright, burst the thrown knot landing among six grunts; ZOOM=2.4).
-//   tank: Orbit Shards round you (one flung at a grunt), Kinetic Grasp holding a knot of four grunts, a Grand Sigil with enemy shots frozen on its rim.
+//   tank: Orbit Shards round you (one flung at a grunt), Kinetic Grasp holding a knot of four grunts, a Grand Sigil with enemy shots frozen on its rim
+//         and grunts in it with rune binds rising, circling and bound.
 //   healer: the Glyph Stylus (rune bolts in flight through an ally), a Sanctum Sigil with four of its six runes left.
 //   dps: Dancing Blades (one dancing on a Brute, DANCE=<s> into its Crossing Cuts, default 0.4; one flying, one waiting), Runic Array's rift open
 //     with blades curving in, a Telekinetic Crush grip open (three grunts lifted, three caught shots, the meter at 62%).
@@ -167,7 +168,9 @@ static partial class Shot {
         float a = -2.4f + k * 0.42f;
         shot(Defs.SmallShot, sig.Pos + V2.FromAngle(a) * (Game.SigilRadius - 10f), V2.FromAngle(a + MathX.Pi) * 200f, 0);
       }
-      put(EnemyType.Grunt, me.Pos + new V2(-120f, 90f), 0f).SlowT = 1f;
+      put(EnemyType.Grunt, me.Pos + new V2(-120f, 90f), 0f).SigilT = Game.SigilSnap + 0.9f;  // rune binds at each step: bound,
+      put(EnemyType.Grunt, me.Pos + new V2(110f, 110f), 2.4f).SigilT = Game.SigilRise + 0.45f;  // circling,
+      put(EnemyType.Grunt, me.Pos + new V2(-40f, -150f), 1.4f).SigilT = 0.24f;  // rising
       put(EnemyType.Sniper, new V2(420f, 200f), 0.6f);
       put(EnemyType.Sniper, new V2(1000f, 650f), MathX.Pi * 1.2f);
     } else if (mode == "healer") {

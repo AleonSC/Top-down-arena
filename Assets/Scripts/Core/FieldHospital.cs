@@ -11,6 +11,9 @@ namespace Arena
     /// time, and a laser gate that keeps enemies and their shots out. A minute after it opens (mid-wave or between waves alike)
     /// a countdown runs, everyone inside is put out at its door and the room is taken off the map (`EndHospital`).
     /// Outside a Grid run there are no door spots: the hospital is a tent at the cursor, a ring of the same gate.
+    /// The Healer Engineer's Safe Room (`AbilityId.SafeRoom`, `ZoneKind.SafeRoom`, `RoomKind.SafeRoom`) is placed and timed the
+    /// same way (the pick, the cell or tent, its minute, the eject) but inside it heals everyone (its HealRate), cuts their damage
+    /// taken (Zone.DamageCut) and holds SafeRoomKits Medkit gadgets on its floor; no shrine, orbs or gate (`TickSafeRoom`).
     public partial class Game
     {
         public const float HospLife = 60f, HospEject = 3f, HospReach = 900f, HospPickR = 200f;
@@ -104,6 +107,12 @@ namespace Arena
 
         /// The free spot a click at `aimAt` picks: the free door spot nearest the cursor within HospPickR, or the free one whose cell
         /// the cursor is in. Null when there's none.
+        /// Is this an ultimate placed by the hospital's pick (the Field Hospital, the Safe Room)?
+        public static bool HospPicks(AbilityId id) => id == AbilityId.FieldHospital || id == AbilityId.SafeRoom;
+
+        /// Is this zone a hospital-placed cell or tent (the Field Hospital's, the Safe Room's)?
+        public static bool IsHospZone(ZoneKind k) => k == ZoneKind.FieldHospital || k == ZoneKind.SafeRoom;
+
         public HospSpot? HospPickTarget(Player me, V2 aimAt)
         {
             HospSpot? best = null;
@@ -132,7 +141,7 @@ namespace Arena
             hospFireWas = fireDown;
             if (hospFireHold && !fireDown)
                 hospFireHold = false;
-            if (HospPickSlot >= 0 && (me.Downed || HoldControls || State == MatchState.GameOver || me.Slots[HospPickSlot].Id != AbilityId.FieldHospital || !HospOnGrid))
+            if (HospPickSlot >= 0 && (me.Downed || HoldControls || State == MatchState.GameOver || !HospPicks(me.Slots[HospPickSlot].Id) || !HospOnGrid))
                 HospPickSlot = -1;
             if (HospPickSlot < 0)
             {
@@ -171,8 +180,11 @@ namespace Arena
         // --- Host ---------------------------------------------------------------------------------------------------
 
         /// Host: the cast. On the lattice `target` is the door clicked: the cell behind it opens; anywhere else a tent goes up at it.
-        void CastHospital(Player p, V2 target, bool cap)
+        /// `kind`: ZoneKind.FieldHospital, or ZoneKind.SafeRoom (the Healer Engineer's: the same cell, its own insides).
+        void CastHospital(Player p, V2 target, bool cap, ZoneKind kind = ZoneKind.FieldHospital)
         {
+            bool safe = kind == ZoneKind.SafeRoom;
+            var ink = safe ? Kits.Get(ZoneKind.SafeRoom).Color : new Rgba(0.4f, 1f, 0.55f);
             Zone z;
             if (HospOnGrid)
             {
@@ -192,7 +204,7 @@ namespace Arena
                 for (int i = 0; i < rooms.Count; i++)
                 {
                     var q = rooms[i];
-                    q.Kind = Arena.RoomKind.Hospital;
+                    q.Kind = safe ? Arena.RoomKind.SafeRoom : Arena.RoomKind.Hospital;
                     q.Owner = p.Id;
                     q.Unseen = false;
                     rooms[i] = q;
@@ -201,7 +213,7 @@ namespace Arena
                 expWorld = null;
                 LayoutAge = 0f;
                 BroadcastExpansion();
-                z = AddZone(ZoneKind.FieldHospital, p, s0.Mid, Expansion.GridCell / 2f, HospLife);
+                z = AddZone(kind, p, s0.Mid, Expansion.GridCell / 2f, HospLife);
                 z.Origin = s0.Door;
                 z.Aim = (s0.Door - s0.Mid).Angle;  // replicated: the way out (the door)
                 BroadcastFx(FxKind.Ring, s0.Door, new Rgba(1f, 0.8f, 0.3f), 120f, 0.6f, Sfx.Shockwave);
@@ -210,12 +222,20 @@ namespace Arena
             {
                 V2 to = target - p.Pos;
                 V2 at = ClampToArena(to.Length > HospTentReach ? p.Pos + to.Normalized() * HospTentReach : target, HospTentRadius);
-                z = AddZone(ZoneKind.FieldHospital, p, at, HospTentRadius, HospLife);
+                z = AddZone(kind, p, at, HospTentRadius, HospLife);
                 z.Origin = at;
                 z.Aim = float.NaN;  // a tent: no door
-                BroadcastFx(FxKind.Ring, at, new Rgba(0.4f, 1f, 0.55f), HospTentRadius, 0.6f, Sfx.Shockwave);
+                BroadcastFx(FxKind.Ring, at, ink, HospTentRadius, 0.6f, Sfx.Shockwave);
             }
             z.Cap = cap;
+            if (safe)
+            {
+                z.DamageCut = cap ? SafeRoomCutMastered : SafeRoomCut;
+                PlaceSafeKits(z);
+                castHits++;
+                Sounds.Add(Sfx.Ability);
+                return;
+            }
             z.TickT = 0.5f;  // the first orbs pop out as it opens
             z.HealBack = HospOrbHeal * z.HealMult;
             castHits++;
@@ -242,12 +262,17 @@ namespace Arena
             return Math.Abs(pos.X - z.Pos.X) < z.Radius + r && Math.Abs(pos.Y - z.Pos.Y) < z.Radius + r;
         }
 
-        /// Host, each tick from TickZones: orbs, shrine, the gate, and the countdown.
+        /// Host, each tick from TickZones: orbs, shrine, the gate, and the countdown (a Safe Room: TickSafeRoom).
         void TickHospital(Zone z, float dt)
         {
             if (HospIsRoom(z) && Expansion.HospitalAt(Expanded, z.Pos) < 0)
             {
                 z.T = 0f;  // its room is gone (a map reset took the map back to the hub): it ends with it
+                return;
+            }
+            if (z.Kind == ZoneKind.SafeRoom)
+            {
+                TickSafeRoom(z, dt);
                 return;
             }
             // Orbs: up to the cap, one back every few seconds.
@@ -316,9 +341,11 @@ namespace Arena
             Orbs[o.Id] = o;
         }
 
-        /// Host: the time is up. Everyone inside is put out at its door, the orbs go, and the room comes off the map.
+        /// Host: the time is up. Everyone inside is put out at its door, the orbs go (a Safe Room's Medkits still on the floor), and
+        /// the room comes off the map.
         void EndHospital(Zone z)
         {
+            TakeSafeKits(z);
             var gone = new List<int>();
             foreach (var o in Orbs.Values)
                 if (o.Hosp == z.Id)
@@ -327,7 +354,7 @@ namespace Arena
                 Orbs.Remove(id);
             if (!HospIsRoom(z) || Expansion.HospitalAt(Expanded, z.Pos) < 0)
             {
-                BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.4f, 1f, 0.55f), z.Radius, 0.4f, Sfx.None);
+                BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.4f, Sfx.None);
                 return;  // (a tent, or the map was reset under it)
             }
             V2 outward = V2.FromAngle(z.Aim), side = outward.Orthogonal();
@@ -349,22 +376,65 @@ namespace Arena
             }
         }
 
-        /// Is this player's own Field Hospital up (the cooldown waits for it to come down: TickSlots)?
+        // --- The Safe Room's insides ---------------------------------------------------------------------------------
+
+        readonly Dictionary<int, List<int>> safeKits = new Dictionary<int, List<int>>();  // host: a Safe Room zone's Medkits (gadget ids)
+
+        /// Host: the Safe Room's Medkits, laid round its middle (anyone's to take: Gadget.Owner 0).
+        void PlaceSafeKits(Zone z)
+        {
+            var ids = new List<int>();
+            float ring = (HospIsRoom(z) ? z.Radius : HospTentRadius) * 0.45f;
+            for (int i = 0; i < SafeRoomKits; i++)
+            {
+                V2 at = z.Pos + V2.FromAngle(MathX.Tau * i / SafeRoomKits - MathX.Pi / 2f) * ring;
+                ids.Add(SpawnGadget(GadgetId.Medkit, at, GadgetTime(GadgetId.Medkit)).Id);
+            }
+            safeKits[z.Id] = ids;
+        }
+
+        /// Host: a Safe Room's Medkits still lying on its floor go with it (the ones picked up are kept).
+        void TakeSafeKits(Zone z)
+        {
+            List<int> ids;
+            if (!safeKits.TryGetValue(z.Id, out ids))
+                return;
+            safeKits.Remove(z.Id);
+            foreach (int id in ids)
+            {
+                Gadget g;
+                if (Gadgets.TryGetValue(id, out g) && !g.Flying && g.Thrower < 0 && InHospital(z, g.Pos, 4f))
+                    Gadgets.Remove(id);
+            }
+        }
+
+        /// Host, each tick: everyone inside (the cell, or the tent's ring) is healed by its HealRate; the cut is Combat's (SafeRoomCuts).
+        void TickSafeRoom(Zone z, float dt)
+        {
+            foreach (var q in Players.Values)
+                if (!q.Downed && InHospital(z, q.Pos))
+                    Heal(q, z.Def.HealRate * z.HealMult * dt, PlayerOrNull(z.Owner));
+        }
+
+        /// Does this zone cut the damage a player at `pos` takes (Combat.cs)? A Safe Room by its cell, any other by its circle.
+        static bool CutsAt(Zone z, V2 pos) => z.Kind == ZoneKind.SafeRoom ? InHospital(z, pos) : pos.WithinReach(z.Pos, z.Radius);
+
+        /// Is this player's own Field Hospital or Safe Room up (the cooldown waits for it to come down: TickSlots)?
         public bool HospitalOut(Player p)
         {
             foreach (var z in Zones.Values)
-                if (z.Kind == ZoneKind.FieldHospital && z.Owner == p.Id && z.T > 0f)
+                if (IsHospZone(z.Kind) && z.Owner == p.Id && z.T > 0f)
                     return true;
             return false;
         }
 
-        /// Is a Field Hospital up anywhere (no run save while one is)?
+        /// Is a Field Hospital or Safe Room up anywhere (no run save while one is)?
         public bool HospitalUp
         {
             get
             {
                 foreach (var z in Zones.Values)
-                    if (z.Kind == ZoneKind.FieldHospital)
+                    if (IsHospZone(z.Kind))
                         return true;
                 return false;
             }
@@ -383,8 +453,8 @@ namespace Arena
         /// Does room r share any wall with the box (x0, y0)-(x1, y1)?
         public static bool Touches(ExpansionRoom r, int x0, int y0, int x1, int y1) => SharedRun(r.X, r.Y, r.X1, r.Y1, x0, y0, x1, y1) > 0;
 
-        /// A Field Hospital's room: no door spots on it, nothing hangs off it, and it isn't counted as a built room.
-        public static bool IsHospital(ExpansionRoom r) => r.Kind == RoomKind.Hospital;
+        /// A Field Hospital's or Safe Room's room: no door spots on it, nothing hangs off it, and it isn't counted as a built room.
+        public static bool IsHospital(ExpansionRoom r) => r.Kind == RoomKind.Hospital || r.Kind == RoomKind.SafeRoom;
 
         /// The index of the Field Hospital room round `mid` (-1: none).
         public static int HospitalAt(IList<ExpansionRoom> rooms, V2 mid)

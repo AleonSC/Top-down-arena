@@ -359,8 +359,8 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 |---|---|---|---|---|---|---|
 | Vector Wall | Tank | 1st, choice 1 | 10 s | - | Seven tiles, and it lasts 12 s. | Draw a wall that stops enemy shots. |
 | Bastion | Tank | ultimate | 75 s | - | No gaps for the first 3 s, and it lasts 14 s. | Raise a ring of walls around you with gaps to shoot through. |
-| Med Pylon | Healer | 1st, choice 1 | 6 s | - | Its field is 40% wider. | Plant a pylon whose field heals allies. |
-| Safe Room | Healer | ultimate | 80 s | - | It lasts 18 s. | Open a wall into a room that heals and protects everyone inside. |
+| Med Pylon | Healer | 1st, choice 1 | 6 s | - | Its laser heals 50% more. | Plant a pylon that holds a heal laser on a hurt teammate it can see. |
+| Safe Room | Healer | ultimate | 80 s | - | It cuts damage taken by 45%. | Open a safe room behind a door for a minute: it heals and protects everyone inside, with 3 Medkits on the floor. |
 | Drag Pylon | Dps | 1st, choice 1 | 6 s | - | Its field is 40% wider. | Plant a pylon whose field slows enemies. |
 | Breach | Dps | ultimate | 70 s | - | The blast is twice as wide. | Smash a wall to open a random room with loot or an ambush. |
 
@@ -369,7 +369,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Ability | Role | Slot | Cooldown | Cost | Mastery (level 5) | What it does |
 |---|---|---|---|---|---|---|
 | Kinetic Grasp | Tank | 1st, choice 1 | 12 s | - | Lifts 5, and the burst reaches 90 px. | Lift up to 4 enemies at your cursor into a knot that shields you until they die or you throw it; it bursts where it lands. |
-| Grand Sigil | Tank | ultimate | 75 s | - | It lasts 12 s. | A rune circle around you binds and slows enemies and freezes their bullets, then fires them back. |
+| Grand Sigil | Tank | ultimate | 75 s | - | It lasts 12 s. | A rune circle around you slows enemies, binds each one inside in a rune glyph for 2.5 s (no moving or shooting) and freezes their bullets, then fires them back. |
 | Arcane Tether | Healer | 1st, choice 1 | 12 s | - | It heals twice as much. | Pull the ally nearest your cursor to your side, safe and healed. |
 | Sanctum Sigil | Healer | ultimate | 80 s | - | It lasts 12 s. | A healing circle follows you and its runes burst on enemies. |
 | Telekinetic Crush | Dps | 1st, choice 1 | 8.5 s | - | The grip is 40% wider. | Toggle a grip at your cursor that lifts enemies and drags them round, on a force meter. Let go to slam them together, or fling them into walls. |

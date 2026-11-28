@@ -11,8 +11,9 @@ namespace Arena
     ///     behind it with one thing in it (vectors, gold or an ambush). No wall in reach: the blast and the loot land where you aim.
     ///   Tank: Vector Wall (1st ability: a 5-tile wall across your aim at the cursor that stops enemy shots for 8 s), Bastion
     ///     (ultimate: a ring of walls round you for 10 s with four gaps).
-    ///   Healer: Med Pylon (1st ability: the Drag Pylon's twin, its field heals allies), Safe Room (ultimate: the Breach hammer opens a
-    ///     room that heals everyone inside and cuts their damage taken for 12 s; with no room, a healing dome at the cursor).
+    ///   Healer: Med Pylon (1st ability: a pylon that holds a heal laser on one teammate in its line of sight, any distance), Safe Room (ultimate: placed like the Field Hospital,
+    ///     FieldHospital.cs: a lit door opens a cell for a minute, outside a Grid run a tent at the cursor; it heals everyone inside,
+    ///     cuts their damage taken and holds 3 Medkit gadgets).
     public partial class Game
     {
         internal static readonly KitDef EngineerKit = new KitDef
@@ -32,7 +33,9 @@ namespace Arena
         public const int VWallTiles = 5;
         public const float VWallReach = 220f, VWallSpacing = 36f, VWallLife = 8f, BastionRadius = 130f, BastionLife = 10f;
         public const int BastionTiles = 16, BastionGaps = 4;
-        public const float SafeRoomLife = 12f, SafeRoomCut = 0.3f, SafeDomeRadius = 160f;
+        public const float SafeRoomCut = 0.3f, SafeRoomCutMastered = 0.45f;  // (its life, cell and tent are the Field Hospital's: HospLife, HospTentRadius)
+        public const int SafeRoomKits = 3;  // Medkit gadgets on its floor
+        public const float MedBeamHeal = 6f, MedBeamCapMult = 1.5f;  // the Med Pylon's laser: HP/s, and its mastered boost
 
         /// Class cards (Upgrades.All gathers them): the Drag Pylon's.
         internal static readonly UpgradeDef[] EngineerCards =
@@ -102,16 +105,16 @@ namespace Arena
             {
                 Id = AbilityId.MedPylon, Kit = Kit.Engineer, Role = Role.Healer, Choice = 0, FillsGaps = true,
                 Name = "Med Pylon", Icon = "medpylon", Cooldown = 6f,
-                Desc = "Plant a pylon whose field heals allies.",
-                Capstone = "Its field is 40% wider.",
+                Desc = "Plant a pylon that holds a heal laser on a hurt teammate it can see.",
+                Capstone = "Its laser heals 50% more.",
                 Bot = b => b.Danger,
             },
             new AbilityDef
             {
                 Id = AbilityId.SafeRoom, Kit = Kit.Engineer, Role = Role.Healer, Choice = AbilityDef.Ult, FillsGaps = true,
                 Name = "Safe Room", Cooldown = 80f,
-                Desc = "Open a wall into a room that heals and protects everyone inside.",
-                Capstone = "It lasts 18 s.",
+                Desc = "Open a safe room behind a door for a minute: it heals and protects everyone inside, with 3 Medkits on the floor.",
+                Capstone = "It cuts damage taken by 45%.",
             },
             new AbilityDef
             {
@@ -142,7 +145,7 @@ namespace Arena
                     CastBastion(p, castMastered);
                     return true;
                 case AbilityId.SafeRoom:
-                    CastSafeRoom(p, target, castMastered);
+                    CastHospital(p, target, castMastered, ZoneKind.SafeRoom);  // the Field Hospital's pick and cell (FieldHospital.cs)
                     return true;
             }
             return false;
@@ -161,8 +164,8 @@ namespace Arena
             TickBreachLoot();
             foreach (var z in Zones.Values)
             {
-                if (z.Kind == ZoneKind.SafeRoom)
-                    z.DamageCut = SafeRoomCut;  // (the generic zone tick heals; Combat.cs reads the cut)
+                if (z.Kind == ZoneKind.MedPylon)
+                    TickMedBeam(z, dt);
                 if (z.Kind != ZoneKind.DragPylon)
                     continue;
                 Player owner;
@@ -204,8 +207,51 @@ namespace Arena
             V2 to = target - p.Pos;
             if (to.Length > PylonReach)
                 target = p.Pos + to.Normalized() * PylonReach;
-            AddZone(kind, p, ClampToArena(target, 10f), PylonRadius * (cap ? 1.4f : 1f) * (kind == ZoneKind.DragPylon ? p.Stats.PylonSizeMult : 1f), 100000f);
+            bool med = kind == ZoneKind.MedPylon;
+            var made = AddZone(kind, p, ClampToArena(target, 10f), med ? 0f : PylonRadius * (cap ? 1.4f : 1f) * p.Stats.PylonSizeMult, 100000f);  // (a Med Pylon has no field)
+            if (med && cap)
+                made.HealMult *= MedBeamCapMult;
             BroadcastFx(FxKind.Ring, target, Kits.Get(kind).Color, 40f, 0.35f, Sfx.Ability);
+        }
+
+        /// A Med Pylon's laser (host, every tick): it keeps its teammate (Zone.Rider, replicated) until they're full, downed or out of
+        /// its line of sight, then locks onto the most hurt teammate it can see, at any distance. Never its own Engineer.
+        void TickMedBeam(Zone z, float dt)
+        {
+            Player cur = z.T > 0.3f && z.Rider != 0 ? PlayerOrNull(z.Rider) : null;
+            if (cur != null && !MedBeamCanHeal(z, cur))
+                cur = null;
+            if (cur == null && z.T > 0.3f)
+            {
+                float best = 1f;
+                foreach (var q in Players.Values)
+                {
+                    float frac = q.Hp / Math.Max(1f, q.MaxHp);
+                    if (frac < best && MedBeamCanHeal(z, q))
+                    {
+                        best = frac;
+                        cur = q;
+                    }
+                }
+            }
+            z.Rider = cur != null ? cur.Id : 0;
+            if (cur != null)
+                Heal(cur, MedBeamHeal * z.HealMult * dt, PlayerOrNull(z.Owner));
+        }
+
+        bool MedBeamCanHeal(Zone z, Player q) => q.Id != z.Owner && !q.Downed && q.Hp < q.MaxHp && MedBeamSees(z.Pos, q.Pos);
+
+        /// A clear line from a to b: no pillar on it and no wall (the line never leaves the floor). Enemies don't block it.
+        bool MedBeamSees(V2 a, V2 b)
+        {
+            float d = a.DistanceTo(b);
+            for (float t = 12f; t < d; t += 12f)
+            {
+                V2 at = a + (b - a) * (t / d);
+                if (NearSolid(at, 2f) || !OnFloor(at))
+                    return false;
+            }
+            return true;
         }
 
         // --- Breach ----------------------------------------------------------------------
@@ -251,7 +297,7 @@ namespace Arena
             return new V2((big.X + big.X1) / 2f, (big.Y + big.Y1) / 2f);
         }
 
-        /// The Breach hammer (Breach and Safe Room): the blast where it lands (the wall you aim at, or your cursor with no wall in
+        /// The Breach hammer (Breach): the blast where it lands (the wall you aim at, or your cursor with no wall in
         /// reach), and in the Expanding arena a new room behind a wall it hit; null when no room opened.
         List<ExpansionRoom> SmashWall(Player p, V2 target, bool cap, float dmgMult, out V2 hit, out V2 dir)
         {
@@ -339,28 +385,6 @@ namespace Arena
                 b.Aim = a;
             }
             BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.VectorBlock).Color, BastionRadius, 0.5f, Sfx.Shockwave);
-        }
-
-        /// Safe Room: the Breach hammer (half its damage), then a healing zone over the new room, or a dome at the cursor.
-        void CastSafeRoom(Player p, V2 target, bool cap)
-        {
-            V2 hit, dir;
-            var made = SmashWall(p, target, cap, 0.5f, out hit, out dir);
-            float life = cap ? 18f : SafeRoomLife;
-            Zone z;
-            if (made != null)
-            {
-                float reach;
-                V2 mid = BiggestMiddle(made, out reach);
-                z = AddZone(ZoneKind.SafeRoom, p, mid, reach + 20f, life);
-            }
-            else
-            {
-                V2 to = target - p.Pos;
-                V2 at = to.Length > BreachRange ? p.Pos + to.Normalized() * BreachRange : target;
-                z = AddZone(ZoneKind.SafeRoom, p, ClampToArena(at, 10f), SafeDomeRadius, life);
-            }
-            z.DamageCut = SafeRoomCut;
         }
 
         /// The one thing behind the wall: 0 vectors, 1 gold, 4 an ambush (only in a real room; vectors only in the Expanding arena).

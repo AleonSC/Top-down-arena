@@ -1396,6 +1396,8 @@ namespace Arena
         public int CatMark;                 // host: the Sleepy Cat (zone id) whose meow marked it, 0 none (SleepyCat.cs)
         public float CatNapT;               // host: seconds left asleep after a Sleepy Cat's nap began (a Stun as long)
         public byte CatNap;                 // replicated: 0, 1 marked by a prowling cat, 2 + tenths left asleep (SleepyCat.cs)
+        public float SigilT;                // replicated (in 1/60 s): a Grand Sigil's rune bind on it, seconds since the runes rose, 0 none (Arcanist.cs)
+        public float SigilImmuneT;          // host: until a Grand Sigil can bind it again
         public int LastHitBy;
         public bool HeartKill;              // host: a Heartbeat wave killed it, so it drops a blood orb (Heartbeat.cs)
         public bool Dormant;                // replicated: asleep in an unseen room until it is seen or hit (DormantGroups.cs): no moving, shooting or counting for the wave
@@ -1578,7 +1580,7 @@ namespace Arena
         public float Spool, GunCd; public int Side; public bool Quiet, Cap;  // host, a Deployable Turret (Cap also a mastered Blood Totem): Quiet folded away with no blast, Cap mastered; how far the barrels have spun up (0-1), time to its next round, which barrel fires next (DeployableTurret.cs)
         public V2 Origin2;          // replicated, a Tidal Tusker: where its second (mastered) stream ends; Origin the first's (TidalTusker.cs)
         public V2 OwnerAt;          // host, a Tidal Tusker: where its owner was last tick (the way they walk)
-        public int Rider, BoltsLeft;  // replicated, a Ballista: who rides it (0 = nobody), bolts left (Ballista.cs)
+        public int Rider, BoltsLeft;  // replicated, a Ballista: who rides it (0 = nobody), bolts left (Ballista.cs); a Med Pylon: the teammate its laser heals (0 none; Engineer.cs)
         public float BaReloadT;      // host, a Ballista: seconds between bolts (Windlass shortens it)
         public ZoneDef Def => Kits.Get(Kind);
     }
