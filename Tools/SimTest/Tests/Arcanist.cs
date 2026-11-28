@@ -397,7 +397,7 @@ static partial class Program
         ArcanistHealerTest(dt);
     }
 
-    /// The Healer Arcanist: Glyph Stylus heals an ally it passes, Arcane Tether pulls one in, Sanctum Sigil's runes burst.
+    /// The Healer Arcanist: Glyph Stylus's Harm and Mend glyphs stick and work, each set with its own ammo, Arcane Tether pulls one in, Sanctum Sigil's runes burst.
     static void ArcanistHealerTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -417,7 +417,8 @@ static partial class Program
         g.Enemies.Clear();
         V2 mePos = new V2(500f, 450f), allyPos = new V2(700f, 450f);
         bool fire = false, holdAlly = true;
-        Action<float> step = secs =>
+        Action<float> step = null;
+        step = secs =>
         {
             for (int f = 0; f < secs / dt; f++)
             {
@@ -428,11 +429,68 @@ static partial class Program
                 g.FixedStep(dt, new PlayerInput { AimAt = allyPos, Fire = fire });
             }
         };
-        step(0.2f);
+        // Glyph Stylus: a Harm and a Mend set of glyphs; Fire sends one to stick, Alt switches the set (GlyphStylus.cs).
+        var hostDash = typeof(Game).GetMethod("HostWeaponDash", flags);
+        V2 aimAt = allyPos;
+        Enemy foe = null;
+        V2 foePos = new V2(700f, 300f);
+        step = secs =>
+        {
+            for (int f = 0; f < secs / dt; f++)
+            {
+                me.Pos = mePos;
+                if (holdAlly) ally.Pos = allyPos;
+                foreach (var e in g.Enemies.Values) e.FireT = 99f;
+                if (foe != null && g.Enemies.ContainsKey(foe.Id)) foe.Pos = foePos;
+                host.Poll(); client.Poll();
+                g.FixedStep(dt, new PlayerInput { AimAt = aimAt, Fire = fire });
+                fire = false;  // one click a call
+            }
+        };
+        step(1.2f);
+        Func<bool, System.Collections.Generic.List<Minion>> set = mend => g.Minions.Values.Where(m => m.Owner == 1 && m.Kind == MinionKind.Glyph && Game.GlyphIsMend(m) == mend).ToList();
+        Func<bool, int> ready = mend => set(mend).Count(m => Game.GlyphState(m) == Game.GlyRing || Game.GlyphState(m) == Game.GlyStowed && m.Wind >= 1f);
+        Check(set(false).Count == Game.GlyphSet && set(true).Count == Game.GlyphSet && set(false).All(m => Game.GlyphState(m) == Game.GlyRing) && set(true).All(m => Game.GlyphState(m) == Game.GlyStowed)
+            && client.Game.Minions.Values.Count(m => m.Kind == MinionKind.Glyph) == 2 * Game.GlyphSet,
+            "five Harm glyphs circle the Healer, five Mend glyphs wait in the stylus (and the client sees all ten)");
+        foe = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, foePos, 0f, 0, false });
+        foe.Hp = foe.MaxHp = 5000f;
+        foe.SpawnT = 0f;
+        aimAt = foePos;
+        step(0.3f);
+        fire = true; step(0.1f);
+        step(1.1f);
+        var harm = set(false).FirstOrDefault(m => Game.GlyphState(m) == Game.GlyStuck);
+        Check(harm != null && harm.LinkTo == foe.Id && foe.Hp < 5000f, "Fire: a Harm glyph flies to the enemy at the cursor, sticks and burns (" + (5000f - foe.Hp) + ")");
+        Check(client.Game.Minions.Values.Any(m => m.Kind == MinionKind.Glyph && Game.GlyphState(m) == Game.GlyStuck && m.LinkTo == foe.Id), "the client sees it stuck to the enemy");
+        step(4f);
+        float burn = (5000f - foe.Hp) / me.Stats.DmgMult;
+        Check(Game.GlyphState(harm) == Game.GlyEmpty && burn > 4f * 6f + Game.GlyphSealDmg - 1f && burn < 4f * 6f + Game.GlyphSealDmg + 12f,
+            "it burns 6 a second for 4 s and seals for 10, leaving an empty socket (" + burn + ")");
+        Check(ready(false) == Game.GlyphSet - 1, "the set in the ring doesn't reload");
+        for (int k = 0; k < 4; k++) { fire = true; step(0.25f); }
+        Check(set(false).Count(m => m.LinkTo == foe.Id && (Game.GlyphState(m) == Game.GlyFly || Game.GlyphState(m) == Game.GlyStuck)) == Game.GlyphStack,
+            "at most three of your glyphs on one enemy");
+
+        hostDash.Invoke(g, new object[] { 1, WeaponAlt.GlyphSwap, aimAt });
+        step(0.1f);
+        Check(me.GlyphMend && set(true).All(m => Game.GlyphState(m) == Game.GlyRing) && client.Game.Minions.Values.Where(m => m.Kind == MinionKind.Glyph).All(m => Game.GlyphModeMend(m)),
+            "Alt: the Mend glyphs take the ring (the client sees the switch)");
+        g.Enemies.Clear();
+        step(Game.GlyphSwapTime + Game.GlyphReloadWait + Game.GlyphReloadEach * Game.GlyphSet + 0.2f);
+        Check(ready(false) == Game.GlyphSet, "the stowed Harm set re-inscribes its spent glyphs (" + ready(false) + ")");
+        aimAt = allyPos;
         ally.Hp = ally.MaxHp * 0.3f;
         float hp0 = ally.Hp;
-        fire = true; step(0.5f); fire = false;
-        Check(ally.Hp > hp0 + 5f, "a Glyph Stylus bolt through an ally heals them (" + (ally.Hp - hp0) + ")");
+        fire = true; step(0.1f);
+        step(1.5f);
+        var mendG = set(true).FirstOrDefault(m => Game.GlyphState(m) == Game.GlyStuck);
+        Check(mendG != null && mendG.LinkTo == ally.Id && ally.Hp > hp0 + 4f, "a Mend glyph sticks to the ally at the cursor and heals them (" + (ally.Hp - hp0) + ")");
+        Check(ready(true) == Game.GlyphSet - 1, "and is spent from the Mend set");
+        aimAt = mePos + new V2(-300f, 0f);
+        int before = ready(true);
+        fire = true; step(0.3f);
+        Check(ready(true) == before, "no ally near the cursor: a Mend glyph isn't spent");
 
         // Arcane Tether: the ally is pulled to your side and healed.
         allyPos = new V2(850f, 600f);

@@ -12,7 +12,10 @@ using Arena;
 //     tethers bright, burst the thrown knot landing among six grunts; ZOOM=2.4).
 //   tank: Orbit Shards round you (one flung at a grunt), Kinetic Grasp holding a knot of four grunts, a Grand Sigil with enemy shots frozen on its rim
 //         and grunts in it with rune binds rising, circling and bound.
-//   healer: the Glyph Stylus (rune bolts in flight through an ally), a Sanctum Sigil with four of its six runes left.
+//   healer: a Sanctum Sigil with four of its six runes left (the Glyph Stylus: glyphs / glyphsmend).
+//   glyphs / glyphsmend: the Glyph Stylus (GlyphStylus.cs): the Harm set in the ring (two waiting, one flying, two stuck to a Brute with an
+//     arc between them, so the pips show), a Mend glyph working on an ally, the Mend set stowed and re-inscribing; glyphsmend: the Mend
+//     set out instead (three waiting, a socket, one on the ally) and the Harm set stowed.
 //   dps: Dancing Blades (one dancing on a Brute, DANCE=<s> into its Crossing Cuts, default 0.4; one flying, one waiting), Runic Array's rift open
 //     with blades curving in, a Telekinetic Crush grip open (three grunts lifted, three caught shots, the meter at 62%).
 static partial class Shot {
@@ -32,6 +35,8 @@ static partial class Shot {
     foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(-400f, -400f);
     bool shardsMode = mode == "shards", graspMode = mode == "grasp";
     if (shardsMode || graspMode) mode = "tank";
+    string glyphMode = mode == "glyphs" || mode == "glyphsmend" ? mode : null;
+    if (glyphMode != null) mode = "healer";
     me.Role = mode == "tank" ? Role.Tank : mode == "healer" ? Role.Healer : Role.Dps; me.Def = Defs.Get(me.Role);
     me.Kit = Kit.Arcanist; me.Weapon = Defs.Weapon(me.Role, Kit.Arcanist, 0);
     me.MaxHp = me.Def.Hp * Defs.KitHpMult(Kit.Arcanist); me.Hp = me.MaxHp;
@@ -173,13 +178,50 @@ static partial class Shot {
       put(EnemyType.Grunt, me.Pos + new V2(-40f, -150f), 1.4f).SigilT = 0.24f;  // rising
       put(EnemyType.Sniper, new V2(420f, 200f), 0.6f);
       put(EnemyType.Sniper, new V2(1000f, 650f), MathX.Pi * 1.2f);
+    } else if (glyphMode != null) {
+      bool mendOut = glyphMode == "glyphsmend";
+      foreach (var q in gm.Players.Values) { q.ShieldHp = 0f; q.ShieldT = 0f; q.GadgetOn = false; }
+      var ally = gm.Players.Values.FirstOrDefault(q => q != me);
+      if (ally != null) { ally.Pos = ally.Disp = me.Pos + new V2(-150f, 70f); ally.Hp = ally.MaxHp * 0.45f; }
+      var brute = put(EnemyType.Brute, me.Pos + new V2(190f, -60f), MathX.Pi);
+      brute.Hp = brute.MaxHp * 0.7f;
+      put(EnemyType.Grunt, me.Pos + new V2(230f, 120f), MathX.Pi * 1.1f);
+      put(EnemyType.Sniper, new V2(460f, 230f), 0.7f);
+      me.Aim = (brute.Pos - me.Pos).Angle;
+      int ring = 0;
+      Action<bool, byte, float, int, V2> glyph = (mend, state, wind, link, at) => {
+        var m = companion(MinionKind.Glyph, at);
+        m.Stacks = state | (mend ? Game.GlyMendBit : 0) | (mendOut ? Game.GlyModeBit : 0);
+        m.Wind = wind; m.LinkTo = link; m.Duration = state == Game.GlyStuck ? 0.6f : 0f; m.Aim = (at - me.Pos).Angle;
+      };
+      Func<int, V2> slot = i => { float a = 0.4f + MathX.Tau * i / Game.GlyphSet; return me.Pos + new V2((float)Math.Cos(a), (float)Math.Sin(a) * 0.82f) * Game.GlyphOrbit; };
+      Func<V2, float, float, V2> rim = (c, r, a) => c + V2.FromAngle(a) * (r + 6f);
+      // the set in the ring
+      bool o = mendOut;
+      if (!o) {
+        glyph(false, Game.GlyRing, 1f, 0, slot(ring++));
+        glyph(false, Game.GlyRing, 1f, 0, slot(ring++));
+        glyph(false, Game.GlyFly, 1f, brute.Id, me.Pos + (brute.Pos - me.Pos) * 0.55f + new V2(0f, -26f));
+        glyph(false, Game.GlyStuck, 1f, brute.Id, rim(brute.Pos, brute.Radius, 2.2f));
+        glyph(false, Game.GlyStuck, 1f, brute.Id, rim(brute.Pos, brute.Radius, 4.1f));
+        glyph(true, Game.GlyStuck, 1f, ally != null ? ally.Id : 0, ally != null ? rim(ally.Pos, ally.Def.BodyR, 0.6f) : me.Pos);
+        glyph(true, Game.GlyStowed, 1f, 0, me.Pos); glyph(true, Game.GlyStowed, 1f, 0, me.Pos);
+        glyph(true, Game.GlyStowed, 0.45f, 0, me.Pos); glyph(true, Game.GlyStowed, 0f, 0, me.Pos);
+      } else {
+        for (int i = 0; i < 3; i++) glyph(true, Game.GlyRing, 1f, 0, slot(ring++));
+        glyph(true, Game.GlyEmpty, 0f, 0, slot(ring++));
+        glyph(true, Game.GlyStuck, 1f, ally != null ? ally.Id : 0, ally != null ? rim(ally.Pos, ally.Def.BodyR, 0.6f) : me.Pos);
+        glyph(false, Game.GlyStuck, 1f, brute.Id, rim(brute.Pos, brute.Radius, 2.2f));
+        glyph(false, Game.GlyStowed, 1f, 0, me.Pos); glyph(false, Game.GlyStowed, 1f, 0, me.Pos);
+        glyph(false, Game.GlyStowed, 0.6f, 0, me.Pos); glyph(false, Game.GlyStowed, 0f, 0, me.Pos);
+      }
+      me.AimAt = o && ally != null ? ally.Pos : brute.Pos;
     } else if (mode == "healer") {
       var ally = gm.Players.Values.FirstOrDefault(q => q != me);
       if (ally != null) { ally.Pos = ally.Disp = me.Pos + new V2(150f, -30f); ally.Hp = ally.MaxHp * 0.55f; }
       me.Aim = (new V2(1000f, 400f) - me.Pos).Angle;
       var z = zone(ZoneKind.SanctumSigil, me.Pos, Game.SanctumRadius, 8f, 5.5f);
       z.Aim = 1 | 2 | 8 | 32;
-      for (int k = 0; k < 3; k++) shot(Defs.GlyphShot, me.Pos + V2.FromAngle(me.Aim) * (60f + k * 95f), V2.FromAngle(me.Aim) * 650f, me.Id);
       put(EnemyType.Grunt, new V2(1010f, 390f), MathX.Pi);
       put(EnemyType.Grunt, Game.SanctumRune(z, 2) + new V2(30f, -18f), MathX.Pi * 1.3f);
       put(EnemyType.Sniper, new V2(460f, 230f), 0.7f);

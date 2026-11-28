@@ -530,6 +530,11 @@ namespace Arena
                 DrawThrownScythe(m, t);  // ReaperLootLook.cs
                 return;
             }
+            if (m.Kind == MinionKind.Glyph)
+            {
+                DrawGlyph(m, t);  // GlyphStylusLook.cs
+                return;
+            }
             if (m.Kind == MinionKind.ArcShard)
             {
                 DrawArcShard(m, t);  // ArcanistLook.cs

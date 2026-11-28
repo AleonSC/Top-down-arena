@@ -389,6 +389,7 @@ namespace Arena
             DrawTauntMarks(t);  // enemies a taunt has turned on its caster (AbilityLooks.cs)
             DrawKnightDpsOver(t);  // the Drawbridge falling, the Gauntlet's crests (KnightDpsLook.cs)
             DrawArcBladesOver(t);  // the Dancing Blades' dance, over what they cut (ArcanistLook.cs)
+            DrawGlyphsOver(t);  // the Glyph Stylus's stuck glyphs and their brands (GlyphStylusLook.cs)
             DrawSigilBindsOver(t);  // the Grand Sigil's rune binds (ArcanistLook.cs)
             DrawColossusAir(t);  // what the Colossus threw, in flight (ColossusLook.cs)
             DrawClotAir(t);      // the Gore Mortar's drops falling (GoreMortarLook.cs)
