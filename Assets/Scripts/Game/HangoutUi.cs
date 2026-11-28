@@ -85,7 +85,7 @@ namespace Arena
                 float shake = 2f + 9f * k;
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    var tint = side > 0 ? new Color(1f, 0.25f, 0.35f) : new Color(0.3f, 0.55f, 1f);
+                    var tint = side > 0 ? CrtStyle.SwapRed : CrtStyle.SwapBlue;
                     Ui.Alpha = 0.18f;
                     GUI.color = tint.WithAlpha(0.18f);
                     GUI.BeginGroup(new Rect(body.x + side * shake, body.y, body.width, body.height));
@@ -128,29 +128,29 @@ namespace Arena
                 float bx = body.x + Hash01(i * 3.3f + seed * 1.7f) * body.width, by = body.y + Hash01(i * 5.9f + seed * 2.3f) * body.height;
                 float bw = 8f + Hash01(i * 1.1f + seed) * 90f * k, bh = 1f + Hash01(i * 4.4f + seed * 0.7f) * 5f;
                 float pick = Hash01(i * 9.2f + seed * 0.3f);
-                var c = pick < 0.33f ? new Color(1f, 0.3f, 0.4f) : pick < 0.66f ? new Color(0.3f, 0.6f, 1f) : CrtStyle.Head;
+                var c = pick < 0.33f ? CrtStyle.StaticRed : pick < 0.66f ? CrtStyle.StaticBlue : CrtStyle.Head;
                 Ui.Fill(new Rect(bx, by, Mathf.Min(bw, body.xMax - bx), Mathf.Min(bh, body.yMax - by)), c.WithAlpha(0.25f + 0.45f * k));
             }
             for (int i = 0; i < 3; i++)  // tears: a dark strip with a cyan and a red edge, sliding
             {
                 float y = body.y + Hash01(i * 11.3f + seed * 0.9f) * (body.height - 12f), h = 3f + 9f * k * Hash01(i + seed * 0.5f);
                 float dx = (Hash01(i * 2.2f + seed * 1.9f) - 0.5f) * 40f * k;
-                Ui.Fill(new Rect(body.x, y, body.width, h), new Color(0.01f, 0.02f, 0.04f, 0.55f * k));
-                Ui.Fill(new Rect(body.x + Mathf.Max(0f, dx), y, body.width - Mathf.Abs(dx), 1f), new Color(0.3f, 0.95f, 1f, 0.6f * k));
-                Ui.Fill(new Rect(body.x + Mathf.Max(0f, -dx), y + h, body.width - Mathf.Abs(dx), 1f), new Color(1f, 0.3f, 0.4f, 0.6f * k));
+                Ui.Fill(new Rect(body.x, y, body.width, h), CrtStyle.TearDark.WithAlpha(0.55f * k));
+                Ui.Fill(new Rect(body.x + Mathf.Max(0f, dx), y, body.width - Mathf.Abs(dx), 1f), CrtStyle.StaticCyan.WithAlpha(0.6f * k));
+                Ui.Fill(new Rect(body.x + Mathf.Max(0f, -dx), y + h, body.width - Mathf.Abs(dx), 1f), CrtStyle.StaticRed.WithAlpha(0.6f * k));
             }
             // The CRT line: out, closing over its last 45%; in, opening over its first 55%.
             float shut = outPart ? Mathf.Clamp01((age / PracticeOutT - 0.55f) / 0.45f) : 1f - Mathf.Clamp01(((age - PracticeOutT) / PracticeInT) / 0.55f);
             if (shut > 0f)
             {
                 float e = shut * shut * (3f - 2f * shut), half = body.height / 2f * e, mid = body.center.y;
-                var dark = new Color(0.01f, 0.015f, 0.03f, 1f);
+                var dark = CrtStyle.SwapBlack;
                 Ui.Fill(new Rect(body.x, body.y, body.width, Mathf.Max(0f, half - 1f)), dark);
                 Ui.Fill(new Rect(body.x, body.yMax - half + 1f, body.width, Mathf.Max(0f, half - 1f)), dark);
                 float lineH = Mathf.Max(2f, (1f - e) * 6f + 2f);
                 var line = new Rect(body.x + body.width * 0.04f * e, mid - lineH / 2f, body.width * (1f - 0.08f * e), lineH);
                 Ui.Glow(line, CrtStyle.Head, e);
-                Ui.Fill(line, new Color(0.9f, 0.98f, 1f, 0.35f + 0.65f * e));
+                Ui.Fill(line, CrtStyle.SwapLine.WithAlpha(0.35f + 0.65f * e));
             }
         }
 
@@ -160,7 +160,7 @@ namespace Arena
             var e = Event.current;
             practiceMouse = e.mousePosition;
             practiceMouseOver = view.Contains(practiceMouse) && GUI.enabled;
-            Ui.Fill(view, new Color(0.02f, 0.025f, 0.04f, 0.92f));
+            Ui.Fill(view, CrtStyle.PracticeVoid.WithAlpha(0.92f));
             if (!game.Practicing)
             {
                 if (!game.Running)  // (a run starting: the lobby leaves with an empty window)
@@ -191,14 +191,14 @@ namespace Arena
                 UiModelAt(new V2(view.center.x, view.center.y) - focus * zoom, zoom);
                 UiClip(view);
                 float gw = hw + 64f, gh = hh + 64f;
-                FillRect(focus.X - gw, focus.Y - gh, gw * 2f, gh * 2f, new Rgba(0.02f, 0.025f, 0.04f, 1f));
-                FillRect(0f, 0f, Game.Width, Game.Height, new Rgba(0.05f, 0.06f, 0.09f, 1f));
+                FillRect(focus.X - gw, focus.Y - gh, gw * 2f, gh * 2f, CrtStyle.PracticeVoid.ToRgba(1f));
+                FillRect(0f, 0f, Game.Width, Game.Height, CrtStyle.PracticeFloor.ToRgba(1f));
                 var grid = new Rgba(1f, 1f, 1f, 0.04f);
                 for (float gx = 0f; gx <= Game.Width; gx += 64f)
                     Line(new V2(gx, 0f), new V2(gx, Game.Height), 1f / zoom, grid);
                 for (float gy = 0f; gy <= Game.Height; gy += 64f)
                     Line(new V2(0f, gy), new V2(Game.Width, gy), 1f / zoom, grid);
-                var border = new Rgba(0.3f, 0.35f, 0.5f, 0.8f);
+                var border = CrtStyle.PracticeBorder.ToRgba(0.8f);
                 Line(new V2(0f, 0f), new V2(Game.Width, 0f), 3f, border);
                 Line(new V2(0f, Game.Height), new V2(Game.Width, Game.Height), 3f, border);
                 Line(new V2(0f, 0f), new V2(0f, Game.Height), 3f, border);
@@ -223,8 +223,7 @@ namespace Arena
                 DrawPlayerOverlays(game.AnimT, PracticeMouseWorld(), aimLine && PracticeLive);  // your aim line, and each weapon's pips, meters and charges (WorldRenderer.cs)
                 UiModelAt(V2.Zero, 1f);
                 UiNoClip();
-                var edge = CrtStyle.Head.WithAlpha(0.5f);
-                var ed = new Rgba(edge.r, edge.g, edge.b, edge.a);
+                var ed = CrtStyle.Head.ToRgba(0.5f);
                 Line(new V2(view.x, view.y), new V2(view.xMax, view.y), 1.5f, ed);
                 Line(new V2(view.x, view.yMax), new V2(view.xMax, view.yMax), 1.5f, ed);
                 Line(new V2(view.x, view.y), new V2(view.x, view.yMax), 1.5f, ed);
@@ -234,7 +233,7 @@ namespace Arena
             DrawHangoutSpawnerTags(PracticeToUi);  // the spawner you stand on: its enemy and the keys (HangoutSpawnerLook.cs)
             // The header: PRACTICE, and what works here.
             var chip = new Rect(view.x + 10f, view.y + 10f, 300f, 38f);
-            Ui.Pill(chip, new Color(0.02f, 0.03f, 0.05f, 0.75f));
+            Ui.Pill(chip, CrtStyle.PracticeChip.WithAlpha(0.75f));
             Ui.Label(new Rect(chip.x + 14f, chip.y + 3f, chip.width - 20f, 18f), "PRACTICE", 15, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(chip.x + 14f, chip.y + 20f, chip.width - 20f, 15f), "PVP ON  ·  NO COOLDOWNS  ·  PADS: SPAWN ENEMIES", 10, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
             if (!practiceMouseOver && !PracticeFxOn)

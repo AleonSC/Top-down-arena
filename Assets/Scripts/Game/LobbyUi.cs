@@ -26,15 +26,9 @@ namespace Arena
         bool showcaseHueLoaded, showcaseHueOpen, showcaseHueDrag;  // (read from PlayerPrefs; the hue panel open; its strip being dragged)
         float showcaseSeen;        // when the hero card last drew it (it's stopped once nobody looks)
 
-        /// The lobby's content used to sit 14 px higher than its layout numbers said. The softer layout (Docs/Mockups/crt-lobby-softer.html) runs 28..684
-        /// with a 36 px margin and needs no lift; the group stays so DrawLobby's click handling is unchanged.
-        const float LobbyLift = 0f;
-
         void DrawLobby()
         {
-            GUI.BeginGroup(new Rect(0f, -LobbyLift, W, H));
-            var oldShift = uiShift;
-            uiShift = new V2(oldShift.X, oldShift.Y - LobbyLift);  // its live models (GL) move with it
+            GUI.BeginGroup(new Rect(0f, 0f, W, H));  // (the group stays so DrawLobby's click handling is unchanged)
             TickLobbyWash();
             var oldAccent = CrtStyle.Accent;
             CrtStyle.Accent = LobbyAccent();  // a grey screen in one colour (ModeScreenUi.cs)
@@ -48,7 +42,6 @@ namespace Arena
             finally
             {
                 CrtStyle.Accent = oldAccent;
-                uiShift = oldShift;
                 GUI.EndGroup();
             }
         }
@@ -117,7 +110,9 @@ namespace Arena
                 Event.current.Use();
             }
 
-            if (ascOpen >= 0 && Event.current.type == EventType.MouseDown)
+            if (ascOpen >= 0 && OnModeScreen)
+                ascOpen = -1;  // (not drawn on the Game Mode screen: its old buttons mustn't take clicks there)
+            if (ascOpen >= 0 && Event.current.type == EventType.MouseDown && Event.current.button == 0)
             {
                 if (ascBuyRect.Contains(Event.current.mousePosition))
                     Profile.Current.BuyVariant(ascWeapon);  // the Buy button keeps the window open
@@ -187,11 +182,8 @@ namespace Arena
 
             // --- Right: the tab keys, then your loadout.
             var body = LobbyBodyRect;
-            TickHangoutAnim();  // LobbyRoom.cs
             TickPracticeSwap();  // HangoutUi.cs: a swap to or from Practice glitches
-            if (hangoutAnim > 0f && hangoutAnim < 1f && me != null && session.Resume == null)
-                DrawHangoutTransition(me, body, t);  // the preview window growing into the Hangout (or shrinking back)
-            else if (PracticeFxOn)
+            if (PracticeFxOn)
                 DrawPracticeSwap(me, body, t, tab => DrawLobbyBody(tab, me, body, t));  // HangoutUi.cs
             else
                 DrawLobbyBody(lobbyTab, me, body, t);
@@ -226,7 +218,7 @@ namespace Arena
         /// Docs/Mockups/crt-lobby-headers.html option 2). `a` fades it (the entrance).
         void DrawLobbyTitle(Rect r, float a, bool calm, float t)
         {
-            var ink = (CrtStyle.Accent ?? new Color(0.56f, 0.71f, 1f)).WithAlpha(a);  // (a grey screen: its colour)
+            var ink = (CrtStyle.Accent ?? CrtStyle.TitleInk).WithAlpha(a);  // (a grey screen: its colour)
             const int size = 16;
             const float sp = 4.8f;
             float tw = LobbyKit.SpacedWidth("LOBBY", size, sp);
@@ -248,6 +240,8 @@ namespace Arena
         int modeTurn;
         float modeTurnPos;
         bool modeTurnSet;
+        int[] modeOrder = new int[0];
+        float[] modeDist = new float[0];
 
         static string ModeTitle(int i) => ModeDef.For((GameMode)i).Name.ToUpperInvariant();
         static string ModeSub(int i) => ModeDef.For((GameMode)i).Blurb;
@@ -296,8 +290,13 @@ namespace Arena
             float step = (bigW + smallW) / 2f + gap, cx = ix + iw / 2f;
             float oldAlpha = Ui.Alpha;
             // Draw the far ones first so the middle one is on top while they slide.
-            var order = new int[n];
-            var dist = new float[n];
+            if (modeOrder.Length != n)
+            {
+                modeOrder = new int[n];  // (reused: this runs every OnGUI event)
+                modeDist = new float[n];
+            }
+            var order = modeOrder;
+            var dist = modeDist;
             for (int i = 0; i < n; i++)
             {
                 float d = ((i - modeTurnPos) % n + n) % n;
@@ -306,7 +305,13 @@ namespace Arena
                 dist[i] = d;
                 order[i] = i;
             }
-            System.Array.Sort(order, (a, b) => Mathf.Abs(dist[b]).CompareTo(Mathf.Abs(dist[a])));
+            for (int i = 1; i < n; i++)  // farthest first (an insertion sort: five keys, no delegate)
+                for (int j = i; j > 0 && Mathf.Abs(dist[order[j]]) > Mathf.Abs(dist[order[j - 1]]); j--)
+                {
+                    int tmp = order[j];
+                    order[j] = order[j - 1];
+                    order[j - 1] = tmp;
+                }
             foreach (int i in order)
             {
                 float d = dist[i], ad = Mathf.Abs(d);
@@ -326,13 +331,6 @@ namespace Arena
                 Ui.Alpha = oldAlpha;
                 if (click && i != mode)
                     turnTo = modeTurn + (d > 0f ? 1 : -1);
-                if (ModeHoverTips && ad < 0.5f && kr.Contains(ev.mousePosition))  // the description is a hover tip, on the middle mode only
-                {
-                    TipStart(kr, ModeTitle(gm), CrtStyle.Ink);
-                    TipAdd(ModeSub(gm), 13, Ui.Text);
-                    if (!host)
-                        TipAdd("Only the host can switch the mode.", 11, Ui.Muted);
-                }
             }
             // The arrows at the ends.
             for (int side = -1; side <= 1; side += 2)
@@ -361,8 +359,6 @@ namespace Arena
                 DrawDifficulty(body, t);  // DifficultyUi.cs
             else if (tab == PerkTab)
                 DrawPerks(body, t);  // PerksUi.cs
-            else if (tab == HangoutTab)
-                DrawHangout(body, t);  // LobbyRoom.cs (retired)
             else if (tab == PracticeTab)
                 DrawPractice(body, t);  // HangoutUi.cs
             else if (session.Resume != null)
@@ -384,27 +380,40 @@ namespace Arena
         /// The mode's own tab keys right of the Saved star (Loadout and Perks have their own keys; Difficulty and Modifiers are rows over Ready).
         /// The tab row after Loadout: Difficulty and Modifiers (each naming what's set when it isn't the default), and Practice
         /// alone at the right end. A second click on an open tab goes back to the loadout.
+        int modsTabFor = -1;
+        string modsTabName;
+
         void DrawLobbyTabs()
         {
             int mods = Modifiers.Count(session.Modifiers);
-            var rects = new[] { LobbyDiffKey, LobbyModsKey, LobbyHangoutKey };
-            string[] names = { "DIFFICULTY", mods > 0 ? "MODIFIERS  (" + mods + ")" : "MODIFIERS", "PRACTICE" };
-            int[] tabs = { 3, 2, PracticeTab };
+            if (mods != modsTabFor)
+            {
+                modsTabFor = mods;  // (the label is made when the count changes, not every event)
+                modsTabName = mods > 0 ? "MODIFIERS  (" + mods + ")" : "MODIFIERS";
+            }
             for (int k = 0; k < 3; k++)
             {
-                bool on = lobbyTab == tabs[k];
-                LobbyGlowBox(rects[k]);
-                if (LobbyKit.FolderTab(rects[k], names[k], on))
+                var rect = k == 0 ? LobbyDiffKey : k == 1 ? LobbyModsKey : LobbyPracticeKey;
+                int tab = k == 0 ? 3 : k == 1 ? 2 : PracticeTab;
+                bool on = lobbyTab == tab;
+                LobbyGlowBox(rect);
+                if (LobbyKit.FolderTab(rect, k == 0 ? "DIFFICULTY" : k == 1 ? modsTabName : "PRACTICE", on))
                 {
                     if (k == 2 && !on)  // Practice: the party's shared room in this window (Session.StartHangout, HangoutUi.cs)
                     {
                         OpenPractice();
                         continue;
                     }
-                    lobbyTab = on ? 0 : tabs[k];
+                    lobbyTab = on ? 0 : tab;
                     CloseFavorites();
                 }
             }
+        }
+
+        /// The Loadout's preview window (the live mini-arena on the hero card).
+        static Rect ShowcaseRect(Rect body)
+        {
+            return new Rect(body.x + 16f, body.y + PreviewTop, 300f, PreviewEnd - PreviewTop);  // its top level with the Role heading's letters
         }
 
         // --- Party ----------------------------------------------------------------
@@ -412,6 +421,33 @@ namespace Arena
         readonly PartyBots partyBots = new PartyBots();  // bots in the open slots (PartyBots.cs)
         string botNameText = "";  // the name being typed for the chosen bot
         int botNameFor = -1;
+
+        /// A lobby opening from the menu starts with its windows shut and no typed bot name (bot ids restart at 2 each host).
+        void ResetLobbyUi()
+        {
+            ascOpen = -1;
+            ascEquipPick = -1;
+            ascBuyRect = ascEquipRects[0] = ascEquipRects[1] = default(Rect);
+            connInfoOpen = false;
+            showcaseHueOpen = showcaseHueDrag = false;
+            botNameFor = -1;
+            botNameText = "";
+            detailSel = 0;
+            detailSecond = false;
+            wildPickOpen = wildPickFor = -1;
+            vgEditOpen = false;
+            modeTurnSet = false;
+            inspectId = -1;
+        }
+
+        /// Esc in the lobby: shut its topmost small window, if one is open (true), before the lobby menu.
+        bool CloseLobbyPopup()
+        {
+            if (ascOpen >= 0) { ascOpen = -1; return true; }
+            if (connInfoOpen) { connInfoOpen = false; return true; }
+            if (showcaseHueOpen) { showcaseHueOpen = showcaseHueDrag = false; return true; }
+            return false;
+        }
         int editBotId = -1;  // the bot whose loadout the host is choosing (click its card); -1 = your own
 
         /// A player's card on the screen: today's card art (the role's rim or their earned frame, the synthwave or chosen background,
@@ -433,7 +469,7 @@ namespace Arena
             // Portrait: their character, aiming around.
             float fs = r.height >= PartyCardH ? 64f : 62f;
             var face = new Rect(r.x + 8f, r.y + (r.height - fs) / 2f, fs, fs);
-            Ui.Pill(face, new Color(color.r * 0.25f, color.g * 0.25f, color.b * 0.25f, 0.9f));
+            Ui.Pill(face, (color * 0.25f).WithAlpha(0.9f));
             if (BeginUiGl())
             {
                 UiModelAt(new V2(face.center.x, face.center.y), 0.76f);
@@ -460,17 +496,17 @@ namespace Arena
             if (mine)
             {
                 gx -= youW;
-                LobbyTag(new Rect(gx, r.y + 9f, youW, tagH), "YOU", new Color(0.184f, 0.29f, 0.65f), new Color(0.81f, 0.88f, 1f));
+                LobbyTag(new Rect(gx, r.y + 9f, youW, tagH), "YOU", CrtStyle.TagYou, CrtStyle.PaleText);
                 gx -= 6f;
             }
             if (e.Id == 1)
             {
                 gx -= hostW;
-                LobbyTag(new Rect(gx, r.y + 9f, hostW, tagH), "HOST", new Color(0.54f, 0.416f, 0.122f), new Color(1f, 0.88f, 0.54f));
+                LobbyTag(new Rect(gx, r.y + 9f, hostW, tagH), "HOST", CrtStyle.TagHost, CrtStyle.TagHostText);
             }
             DrawOneLine(new Rect(tx, r.y + 30f, r.xMax - tx - 9f - e.PerkIds.Length * 19f, 20f), Defs.KitName(e.Kit) + " " + Defs.Get(e.Role).Name, 14, 10, Color.Lerp(color, Color.white, 0.15f), true);
             DrawOneLine(new Rect(tx, r.y + 52f, r.xMax - tx - 84f, 16f),
-                Defs.Weapon(e.Role, e.Kit, e.Weapon).Name + "  ·  " + Upgrades.Ability(Upgrades.FirstAbility(e.Role, e.Kit, e.Ability)).Name, 12, 9, new Color(0.78f, 0.82f, 0.94f), false);
+                Defs.Weapon(e.Role, e.Kit, e.Weapon).Name + "  ·  " + Upgrades.Ability(Upgrades.FirstAbility(e.Role, e.Kit, e.Ability)).Name, 12, 9, CrtStyle.CardSub, false);
             DrawSeatPerks(r, e);  // their perks (PerksUi.cs)
             if (session.IsHost && (botSeat != null || mine))  // click a card to choose that player's loadout: yours, or a bot's
             {
@@ -491,9 +527,9 @@ namespace Arena
             float rw = Ui.TextWidth(rt, 10, true) - 6f + tagPad;
             var ready = new Rect(r.xMax - 9f - rw, r.yMax - 7f - tagH, rw, tagH);
             if (e.Ready)
-                Ui.Pill(new Rect(ready.x - 3f, ready.y - 3f, ready.width + 6f, ready.height + 6f), new Color(0.3f, 1f, 0.45f, 0.18f + (fxReduced ? 0f : 0.1f * Mathf.Sin(t * 4f))));
-            LobbyTag(ready, rt, e.Ready ? new Color(0.075f, 0.36f, 0.204f) : new Color(0.04f, 0.04f, 0.12f, 0.75f), e.Ready ? new Color(0.72f, 1f, 0.83f) : new Color(0.81f, 0.84f, 0.96f),
-                e.Ready ? new Color(0.24f, 0.86f, 0.52f) : new Color(0.353f, 0.373f, 0.541f));
+                Ui.Pill(new Rect(ready.x - 3f, ready.y - 3f, ready.width + 6f, ready.height + 6f), CrtStyle.ReadyGlow.WithAlpha(0.18f + (fxReduced ? 0f : 0.1f * Mathf.Sin(t * 4f))));
+            LobbyTag(ready, rt, e.Ready ? CrtStyle.TagReady : CrtStyle.TagWait.WithAlpha(0.75f), e.Ready ? CrtStyle.TagReadyText : CrtStyle.TagWaitText,
+                e.Ready ? CrtStyle.TagReadyRim : CrtStyle.TagWaitRim);
         }
 
         /// A party card's small tag (10 px bold caps on a flat fill, with an optional 1 px rim).
@@ -589,7 +625,7 @@ namespace Arena
             float x = r.x + 14f, w = r.width - 28f, y = r.y + 12f;
             LobbyKit.Heading(x, y, w, session.IsHost ? "Invite friends" : "Connection", null, calm);
             y += 38f;
-            Ui.Label(new Rect(x, y, w, 20f), session.IsHost ? "You're hosting  ·  port " + session.Port : "Connected to " + HostName(), 14, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(x, y, w, 20f), session.IsHost ? "You're hosting  ·  port " + session.Port : "Connected to " + HostName(), 14, CrtStyle.BrightText, TextAnchor.MiddleLeft, true);
             y += 24f;
             if (session.IsHost)
             {
@@ -687,7 +723,7 @@ namespace Arena
                 botNameText = Ui.BareField(new Rect(nameBox.x + 4f, nameBox.y, nameBox.width - 8f, nameBox.height), botNameText, 16, 14);
                 if (botNameText.Trim().Length > 0 && Session.CleanName(botNameText) != bot.Name)
                     partyBots.Rename(session, bot, botNameText);  // (the box keeps what you typed, spaces and all)
-            }  // (LobbyRoom.cs: the Hangout grows out of this window)
+            }
             // The role / class title (look B: the role small over the class), then the stats.
             DrawRoleClassTitle(new Rect(lx, r.y + BottomTop, lw, 58f), me, roleColor, calm);
             if (self && session.Resume == null)
@@ -702,17 +738,17 @@ namespace Arena
             float sy = r.y + BottomTop + 64f, sStep = Mathf.Max(26f, (r.yMax - 16f - 22f - sy) / 3f);  // the four bars spread down: the last ends level with the detail box's bottom, clear of the window edge
             float shield = Game.StartShield(me.Role, me.Kit);
             if (shield > 0f)  // the Tank's Ironhide and the Knight's Chainmail (Ironhide.cs) as a steel segment on the end of the health
-                LobbyKit.StatBar(new Rect(lx, sy, lw, 22f), "Health", hp + " + " + (int)shield, Mathf.Clamp01(hp / 340f), new Color(0.3f, 1f, 0.48f), calm,
+                LobbyKit.StatBar(new Rect(lx, sy, lw, 22f), "Health", hp + " + " + (int)shield, Mathf.Clamp01(hp / 340f), CrtStyle.StatHealth, calm,
                     shield / 340f, CrtStyle.Steel);
             else
-                LobbyKit.StatBar(new Rect(lx, sy, lw, 22f), "Health", hp + " HP", Mathf.Clamp01(hp / 340f), new Color(0.3f, 1f, 0.48f), calm);
+                LobbyKit.StatBar(new Rect(lx, sy, lw, 22f), "Health", hp + " HP", Mathf.Clamp01(hp / 340f), CrtStyle.StatHealth, calm);
             float speed = Defs.Get(me.Role).Speed * Defs.KitSpeedMult(me.Kit);
-            LobbyKit.StatBar(new Rect(lx, sy + sStep, lw, 22f), "Speed", Mathf.RoundToInt(speed).ToString(), Mathf.Clamp01(speed / 300f), new Color(0.31f, 0.65f, 1f), calm);
-            LobbyKit.StatBar(new Rect(lx, sy + 2f * sStep, lw, 22f), wdef.Melee ? "Reach" : "Range", Mathf.RoundToInt(reach) + " px", Mathf.Clamp01(reach / 1100f), new Color(1f, 0.76f, 0.28f), calm);
+            LobbyKit.StatBar(new Rect(lx, sy + sStep, lw, 22f), "Speed", Mathf.RoundToInt(speed).ToString(), Mathf.Clamp01(speed / 300f), CrtStyle.StatSpeed, calm);
+            LobbyKit.StatBar(new Rect(lx, sy + 2f * sStep, lw, 22f), wdef.Melee ? "Reach" : "Range", Mathf.RoundToInt(reach) + " px", Mathf.Clamp01(reach / 1100f), CrtStyle.StatRange, calm);
             // The weapon's damage a second with no upgrades (measured in the sim: Defs.WeaponDps), against the strongest weapon.
             float dps = Defs.WeaponDps(wdef.Id);
             LobbyKit.StatBar(new Rect(lx, sy + 3f * sStep, lw, 22f), "Damage", dps > 0f ? Mathf.RoundToInt(dps) + " / s" : Mathf.RoundToInt(wdef.Damage) + (wdef.Melee ? " a swing" : " a hit"),
-                dps > 0f ? Mathf.Clamp01(dps / MaxWeaponDps) : Mathf.Clamp01(wdef.Damage / 80f), new Color(1f, 0.36f, 0.36f), calm);
+                dps > 0f ? Mathf.Clamp01(dps / MaxWeaponDps) : Mathf.Clamp01(wdef.Damage / 80f), CrtStyle.StatDamage, calm);
             var ult = Upgrades.Ability(me.UltId);  // the one picked on the Ultimate row
 
             // Right column: role, class, weapon and ability, the ultimate, then one detail box.
@@ -755,11 +791,6 @@ namespace Arena
                 {
                     LockedSlot(b, WildcardLockText);  // the role can't be picked until it's unlocked
                     continue;
-                }
-                if (!LoadoutHoverTipsRetired && b.Contains(Event.current.mousePosition))  // (retired: the detail box shows the role on a click)
-                {
-                    TipStart(b, Defs.Roles[i].Name, (Defs.Roles[i].Color).ToColor());
-                    TipAdd(Defs.Roles[i].Desc, 13, Ui.Text);
                 }
                 if (DkKey(b, Defs.Roles[i].Name.ToUpperInvariant(), (int)me.Role == i, calm, PixelArt.Get(RoleIcons[i]), colorIcon: true, size: 17, minSize: 11, accent: (Defs.Roles[i].Color).ToColor()))
                 {
@@ -810,11 +841,6 @@ namespace Arena
                     {
                         LockedSlot(b, Defs.KitName((Kit)i) + ": DPS only for now", true);  // a class still being built (the Engineer)
                         continue;
-                    }
-                    if (!LoadoutHoverTipsRetired && b.Contains(Event.current.mousePosition))  // (retired: the detail box shows the class on a click)
-                    {
-                        TipStart(b, Defs.KitName((Kit)i), Ui.Text);
-                        TipAdd(KitBlurb((Kit)i), 13, Ui.Text);
                     }
                     if (DkKey(b, Defs.KitName((Kit)i).ToUpperInvariant(), me.Kit == (Kit)i, calm, PixelArt.Get(Classes.Get((Kit)i).Icon), stack: true, colorIcon: true, size: 13, minSize: 9))
                     {
@@ -1048,7 +1074,7 @@ namespace Arena
                     CrtKit.SoftBox(eq, ec, variantOn, hv, false);
                     Ui.Label(eq, variantOn ? "USE " + baseDef.Name.ToUpperInvariant() : "EQUIP", 11, CrtKit.SoftText(ec, hv), TextAnchor.MiddleCenter, true);
                     ascEquipRects[i] = eq;
-                    ascEquipTo[i] = variantOn ? 0 : Defs.PickOf(me.Role, me.Kit, vid.Value);  // (the variants sit after the fourth weapon: picks 4 and 5 for the Soldier DPS)
+                    ascEquipTo[i] = variantOn ? Defs.PickOf(me.Role, me.Kit, baseDef.Id) : Defs.PickOf(me.Role, me.Kit, vid.Value);  // (the variants sit after the fourth weapon: picks 4 and 5 for the Soldier DPS)
                     continue;
                 }
                 if (got)
@@ -1127,7 +1153,7 @@ namespace Arena
                 DrawVgEditKey(new Rect(head.xMax - 120f, inner.y + 4f, 120f, 30f), calm);  // opens the chain editor (VowguardUi.cs)
             Ui.Fill(new Rect(inner.x, inner.y + 46f, inner.width, 1f), CrtStyle.Ink.WithAlpha(0.25f));
             var body = new Rect(inner.x, inner.y + 54f, inner.width, inner.height - 54f);
-            var text = new Color(0.8f, 0.84f, 0.94f);
+            var text = CrtStyle.SpecText;
             if (rolePage || classPage)
                 FitText(body, rolePage ? roleDef.Desc : KitBlurb(me.Kit), 13, text);
             else if (detailSel == 0)
@@ -1220,13 +1246,13 @@ namespace Arena
         static void SlotBadge(Rect r, int slot, Color c)
         {
             Ui.Fill(r, c);
-            Ui.Label(r, slot.ToString(), 9, new Color(0.05f, 0.02f, 0.1f), TextAnchor.MiddleCenter, true);
+            Ui.Label(r, slot.ToString(), 9, CrtStyle.SlotBadgeInk, TextAnchor.MiddleCenter, true);
         }
 
         /// A dark card with a dashed rim: the look of everything locked (the Perks tab's empty slots).
         static void DashedCard(Rect r)
         {
-            Ui.Pill(r, new Color(0.05f, 0.06f, 0.1f, 0.85f));
+            Ui.Pill(r, CrtStyle.LockedCard.WithAlpha(0.85f));
             var dash = new Color(1f, 1f, 1f, 0.14f);
             for (float dx = r.x + 6f; dx < r.xMax - 6f; dx += 8f)
             {
@@ -1246,9 +1272,6 @@ namespace Arena
         static readonly string[] Numerals = { "I", "II", "III", "IV", "V" };
 
         /// The "Coming soon" tooltip over the hovered locked slot (call after everything else is drawn).
-        /// Retired for now: the mode window describes the mode, so its button shows no hover tip. Set true to bring it back.
-        static readonly bool ModeHoverTips = false;
-
         void DrawLockedTip()
         {
             if (!lockedTipOn)
@@ -1315,7 +1338,7 @@ namespace Arena
             float my = desc.Length > 0 ? Mathf.Min(dh + 3f, r.height - mh) : 0f;
             if (!centre)
                 Ui.Icon(new Rect(0f, my + 1f, 10f, 10f), PixelArt.Get("ui_star"), CrtStyle.Gold);
-            Ui.Label(new Rect(starW, my, r.width - starW, mh), mastery, ms, new Color(0.85f, 0.75f, 0.48f), align, false, true);
+            Ui.Label(new Rect(starW, my, r.width - starW, mh), mastery, ms, CrtStyle.MasteryGold, align, false, true);
             GUI.EndGroup();
         }
 
@@ -1418,7 +1441,7 @@ namespace Arena
         /// The zoom meter along the preview's lower edge (a slider, "-" and "+" steps, and the mouse wheel over the window).
         void DrawShowcaseZoom(Rect view, Color roleColor)
         {
-            if ((uiGlBlocked && !pieceGlOn) || hangoutAnim > 0f)
+            if (uiGlBlocked && !pieceGlOn)
                 return;  // (pieceGlOn: a lobby piece sliding in shows it with the preview)
             const float Min = 0.5f, Max = 2f;
             var e = Event.current;
@@ -1493,8 +1516,8 @@ namespace Arena
         /// The live mini-arena on the hero card: your loadout in action, zoomed out to fit the dummies.
         void DrawShowcase(LobbyEntry me, Rect view, Color roleColor)
         {
-            if ((uiGlBlocked && !pieceGlOn) || hangoutAnim > 0f)
-                return;  // (hangoutAnim: the window is turning into the Hangout, which draws its own floor and ship; pieceGlOn: the lobby's entrance fades the preview in with the loadout)
+            if (uiGlBlocked && !pieceGlOn)
+                return;  // (pieceGlOn: the lobby's entrance fades the preview in with the loadout)
             // the lobby sliding away as a run launches: no live preview (it would start up again) (LaunchIntro.cs)
             int shown = ShownAbility(me);
             bool ult = detailSel == 2;  // what you last clicked (a weapon, an ability or the ultimate) is what it shows
@@ -1516,7 +1539,7 @@ namespace Arena
             showcaseSeen = Time.unscaledTime;
             if (!BeginUiGl())
                 return;
-            var rc = new Rgba(roleColor.r, roleColor.g, roleColor.b);
+            var rc = roleColor.ToRgba(1f);
             var sg = showcase.Game;
             float zoom = Mathf.Min(1.1f, view.height / (showcase.Extent + 190f)) * showcaseZoom;
             V2 focus = Showcase.Home + new V2(0f, -showcase.Extent / 2f);
@@ -1524,7 +1547,7 @@ namespace Arena
             UiModelAt(centre - focus * zoom, zoom);
             UiClip(view);
             var glow = ShowcaseGlow(roleColor);
-            DrawShowcaseFloor(focus, view, zoom, new Rgba(glow.r, glow.g, glow.b));
+            DrawShowcaseFloor(focus, view, zoom, glow.ToRgba(1f));
             Circle(Showcase.Home, 46f, rc.WithAlpha(0.08f), 32);  // where you stand
             var real = game;
             game = sg;  // the drawing code reads `game`
@@ -1591,7 +1614,7 @@ namespace Arena
         void DrawShowcaseFloor(V2 focus, Rect view, float zoom, Rgba glow)
         {
             float hw = view.width / 2f / zoom + 64f, hh = view.height / 2f / zoom + 64f;
-            FillRect(focus.X - hw, focus.Y - hh, hw * 2f, hh * 2f, new Rgba(0.025f, 0.03f, 0.05f, 0.95f));
+            FillRect(focus.X - hw, focus.Y - hh, hw * 2f, hh * 2f, CrtStyle.ShowcaseFloor.ToRgba(0.95f));
             FanGradient(Showcase.Home, 300f, glow.WithAlpha(0.24f), glow.WithAlpha(0f), 48);
             FanGradient(Showcase.Home, 130f, new Rgba(1f, 1f, 1f, 0.05f), new Rgba(1f, 1f, 1f, 0f), 32);
         }
