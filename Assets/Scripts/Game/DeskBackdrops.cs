@@ -14,7 +14,6 @@ namespace Arena
     public partial class ArenaApp
     {
         public const int DeskBackdropCount = 5;
-        static readonly string[] DeskBackdropNames = { "Synth horizon", "Midnight study", "Deep field", "Rainy night", "Server room" };
         int deskBg;
         Material deskBackMat, deskTopMat;
         Mesh deskBackMesh;
