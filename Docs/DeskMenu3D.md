@@ -58,6 +58,12 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Neon sign (Nov 28)
+
+Picked B of the lamp mockups (https://claude.ai/artifact/63FpHZF3GixKARvqLkajLe): the hexagon and chevron as a standing neon sign
+left of the monitor (`DeskNeonSign.cs`); the tubes are emissive with a point light, the halo is drawn on the UI (no bloom in the
+built-in pipeline), and it flickers now and then.
+
 ## The lobby (Nov 28)
 
 With the switch on, New run tips the menu's camera down to look straight at its grid (`DeskGridLobby.cs` `DrawDeskGridDive`, in

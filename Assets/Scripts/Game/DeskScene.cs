@@ -85,6 +85,7 @@ namespace Arena
             PlaceDeskDisks();
             TickDeskKeys(Time.unscaledDeltaTime);
             TickDeskLights();
+            TickDeskNeonSign();
         }
 
         // --- The disk going in and out ------------------------------------------------------------------------------------------
@@ -613,7 +614,10 @@ namespace Arena
                 return false;
             }
             if (e.type == EventType.Repaint)
+            {
                 DrawDeskTextures();
+                DrawDeskNeonGlow();  // the sign's halo, under the menus (DeskNeonSign.cs)
+            }
             return true;
         }
 
@@ -942,6 +946,7 @@ namespace Arena
             BuildDeskDrive(dark);
             BuildDeskMonitor(graphite, dark);
             BuildDeskKeyboard();
+            BuildDeskNeonSign();  // the neon sign beside the monitor (DeskNeonSign.cs)
             BuildDeskDisks();
             deskRoot.SetActive(false);
             deskCam.enabled = false;
