@@ -509,7 +509,7 @@ namespace Arena
             for (int i = 0; i < p.Slots.Length; i++)
             {
                 var s = p.Slots[i];
-                if (s.Id == AbilityId.None || s.Charges >= s.MaxCharges || StunHeld(p, s) || s.Id == AbilityId.BloodShell && p.ShellOn || s.Id == AbilityId.ArterialSpray && p.SprayOn || s.Id == AbilityId.TelekineticCrush || s.Id == AbilityId.BloodWall && p.BloodWallOn || s.Id == AbilityId.LastStand && p.StandOn || s.Id == AbilityId.TrojanHorse && HorseOut(p) || s.Id == AbilityId.FieldHospital && HospitalOut(p) || s.Id == AbilityId.CaltropRun && p.CaltropT > 0f)
+                if (s.Id == AbilityId.None || s.Charges >= s.MaxCharges || StunHeld(p, s) || s.Id == AbilityId.BloodShell && p.ShellOn || s.Id == AbilityId.ArterialSpray && p.SprayOn || s.Id == AbilityId.TelekineticCrush || s.Id == AbilityId.KineticGrasp && p.KgHeld.Count > 0 && !p.KgThrown || s.Id == AbilityId.BloodWall && p.BloodWallOn || s.Id == AbilityId.LastStand && p.StandOn || s.Id == AbilityId.TrojanHorse && HorseOut(p) || s.Id == AbilityId.FieldHospital && HospitalOut(p) || s.Id == AbilityId.CaltropRun && p.CaltropT > 0f)
                     continue;  // (the Stun Gun's cooldown waits until its shots are spent)
                 if (HangoutOn)
                 {
@@ -1131,7 +1131,7 @@ namespace Arena
             bool parry = input.Parry || HoldParry, weaponAction = input.WeaponAction;  // (the smart bot sets its own: BotBrain.cs)
             bool dodgePress = input.Dodge, dodgeHeld = input.DodgeHeld;  // (and its own dodge: BotDodge.cs)
             me.Parrying = parry && !me.Downed;
-            bool firing = input.Fire && !me.Downed && (!me.ParryActive || FiresBehindShield(me));  // can't shoot behind the shield (but Fan the Hammer can: PistolWhip.cs)
+            bool firing = input.Fire && !me.Downed && !me.ParryActive;  // can't shoot behind the shield
             var held = heldScratch;  // (one array, filled each tick)
             held[0] = input.Ability; held[1] = input.AbilityQ; held[2] = input.AbilityE; held[3] = input.AbilityShift; held[4] = input.Ultimate;
 
@@ -1140,7 +1140,7 @@ namespace Arena
                 botT += dt;
                 SmartBot(me, dt, ref move, ref aimAt, ref firing, held, ref weaponAction, ref parry, ref dodgePress, ref dodgeHeld);  // BotBrain.cs
                 me.Parrying = parry && !me.Downed;
-                if (me.ParryActive && !FiresBehindShield(me))
+                if (me.ParryActive)
                     firing = false;
             }
             else if (Bot)
@@ -1444,7 +1444,7 @@ namespace Arena
                 bool wallOut = WallRelease(me, slot);  // Blood Wall pressed again: the host stops it (BloodWall.cs)
                 bool galeOut = GalePress(me, slot);  // Gale Wall pressed again: the host unleashes it (GaleWall.cs)
                 bool turretOut = TurretPress(me, slot);  // Deployable Turret pressed again: the host lets you out (DeployableTurret.cs)
-                bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the held enemy (Arcanist.cs)
+                bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (Arcanist.cs)
                 bool crushOut = CrushRelease(me, slot);  // Telekinetic Crush pressed again: the host lets go (TelekineticCrush.cs)
                 if (!bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
                     continue;
@@ -1966,7 +1966,7 @@ namespace Arena
                 else if (p.StunShots > 0)
                     TickStunGun(p);  // the Stun Gun is out instead of your weapon (Stun.cs)
                 else if (p.Weapon.Id == WeaponId.Revolver)
-                    RevolverTrigger(p, dt);  // a single-action gun, or the Fan stance's whip and fan (Weapons.cs, PistolWhip.cs)
+                    RevolverTrigger(p, dt);  // a single-action gun, hold for Fan the Hammer (Weapons.cs, PistolWhip.cs)
                 else if (p.Weapon.Id == WeaponId.DoubleBarrel)
                     TickDoubleBarrel(p, dt);
                 else if (p.Weapon.Id == WeaponId.HeartFlail)

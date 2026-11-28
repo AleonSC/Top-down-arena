@@ -101,6 +101,7 @@ namespace Arena
         GongCut,
         GongShow,  // GongShow: Five Shadow Gong's gong for the whole cast (Pos = the gong, Pos2 = where the Ninja stood, Radius = their id, Dur = the cast + the gong's fade); GongCut: a shadow appearing (Pos = Pos2) or cutting from Pos to Pos2, lasting until the shadows vanish (Radius = the Ninja's id * 10 + the shadow); GongSplit: an enemy cut at the sheathe (Pos = it, Pos2 = Pos + the cut's way, Radius = its size, Color = its colour; Core/FiveShadowGong.cs, Game/FiveShadowGongLook.cs)
         GongSplit,
+        GraspBurst,  // Kinetic Grasp's thrown knot landing (Radius = the burst's reach; Core/Arcanist.cs, Game/ArcanistLook.cs)
         Graze,
         GreatRend,
         HalberdPoke,
@@ -872,9 +873,10 @@ namespace Arena
         public bool BotFireWas;      // host: Engineer robot weapons: Fire was held last tick (a fresh click on an enemy sends the robot at it)
         public float BotSummonT;     // host: a robot was just summoned: no attack for this long (or until Fire is let go)
         public float DraftCarry;     // host: Engineer: Draftsman's part-vectors not yet paid
-        // The Arcanist (Arcanist.cs). Replicated (SyncArcanist): the enemy Kinetic Grasp holds (0: none), the Orbit Shards' guard
-        // (Alt held), Runic Array's time left (its rift). Host: how long the grasp has held.
-        public int KgHeld;
+        // The Arcanist (Arcanist.cs). Replicated (SyncArcanist): the enemies Kinetic Grasp's knot holds and whether it's been thrown,
+        // the Orbit Shards' guard (Alt held), Runic Array's time left (its rift). Host: how long the knot has been held.
+        public readonly List<int> KgHeld = new List<int>();
+        public bool KgThrown;
         public bool ShardGuard;
         public int ShardCaught;          // replicated: shots Shard Guard holds, fired back when Alt is let go (Refract, Arcanist.cs)
         public float ArrayT, KgT;
@@ -1063,13 +1065,13 @@ namespace Arena
         public V2 DomePos;                     // Fortress: where the dome stands (replicated)
         public int EchoLeft;                   // Riot Repeater: rounds still to fire in this burst
         public float EchoT, EchoGap;
-        // The Revolver (Weapons.cs, PistolWhip.cs). Replicated: the stance (0 Gunslinger, 1 Fan), the hammer (cocked, or the pull's
-        // time left), the Fan stance's step (RevWhip... RevFan) and its clock, and the Fan the Hammer's reload left.
-        public byte RevStance, RevStep;
+        // The Revolver (Weapons.cs, PistolWhip.cs). Replicated: the step (RevIdle, RevCharge, RevFan), the rounds loaded for
+        // Fan the Hammer, the hammer (cocked, or the pull's time left), the fan's reload left and the Pistol Whip's cooldown left.
+        public byte RevStep, RevCharge;
         public bool RevCocked = true;
-        public float RevCockT, RevT, RevFanReload;
-        public bool RevGuardWas, RevFanByParry;  // host: the parry was up last tick; the fan under way was fired with the parry up
-        public int RevFanLeft;                   // host: fan rounds still to go
+        public float RevCockT, RevFanReload, RevWhipCd;
+        public float RevHoldT;                   // host: how long Fire has been held (-1: wait for a release)
+        public int RevFanLeft, RevFanCount;      // host: fan rounds still to go, and in this fan
         public float RevFanNext, RevFanAim, RevBotClick;  // host: until the next fan round; the fan's aim; a bot's next click
         public int DbUsed, DbBarrel, DbShot;   // Double Barrel: shells spent, the barrel that fires next, volleys fired (replicated; DoubleBarrel.cs)
         public float DbReload;                 // Double Barrel: reload time left (replicated)

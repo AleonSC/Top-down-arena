@@ -1116,7 +1116,7 @@ namespace Arena
             if (LocalSympathy(me, pressed, aimAt))
                 return;  // the Blood Brawler's Sympathy (BloodBrawler.cs)
             if (LocalPistolWhip(me, pressed, aimAt, dt))
-                return;  // the Revolver's stance switch (PistolWhip.cs)
+                return;  // the Revolver's Pistol Whip (PistolWhip.cs)
             if (LocalScatter(me, pressed, aimAt, dt))
                 return;  // the Mender's Bow's Scatter (BowFocus.cs)
             if (LocalTwinLaser(me, pressed, aimAt, dt))
@@ -1394,9 +1394,9 @@ namespace Arena
                 HostTwinLaser(p);  // the Twin Pistols' Alt (TwinPistols.cs)
                 return;
             }
-            if (kind == WeaponAlt.RevStance)
+            if (kind == WeaponAlt.PistolWhip)
             {
-                HostRevStance(p);  // the Revolver's Alt: Gunslinger or Fan stance (PistolWhip.cs)
+                HostPistolWhip(p);  // the Revolver's Alt (PistolWhip.cs)
                 return;
             }
             if (kind == WeaponAlt.Scatter)
