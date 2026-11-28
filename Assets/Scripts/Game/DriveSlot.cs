@@ -74,6 +74,7 @@ namespace Arena
         /// The housing, the slit, the light, the cells and the readout.
         void DrawDriveSlot(float alpha, DriveState S)
         {
+            deskDrive = S;  // the 3D desk's drive light follows it (DeskScene.cs)
             if (alpha <= 0f)
                 return;
             WithAlpha(alpha, () =>

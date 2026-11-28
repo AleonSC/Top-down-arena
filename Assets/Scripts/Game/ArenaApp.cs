@@ -227,6 +227,7 @@ namespace Arena
         void Update()
         {
             TickFrameSystems();
+            TickDesk();  // the 3D desk behind the menus (DeskScene.cs)
             var me = game.Me;
             bool tabKey = UpdatePauseStates(me);
             UpdateWikiKey();  // the Wiki key: tap for the wiki, hold for the eyedropper (WikiPick.cs)
@@ -830,6 +831,8 @@ namespace Arena
             switch (session.Screen)
             {
                 case AppScreen.Menu:
+                    if (!DeskGlassBegin())  // the 3D desk: a key or the eject button took this click, or the menu draws onto the glass (DeskScene.cs)
+                        break;
                     if (pacOpen)
                         DrawPacman();  // PacmanUi.cs
                     else if (profTr)
@@ -853,6 +856,7 @@ namespace Arena
                     }
                     else
                         DrawMenu();
+                    DeskGlassEnd();
                     break;
                 case AppScreen.Lobby:
                     if (LobbyCrtLeaving)
@@ -907,6 +911,7 @@ namespace Arena
                     break;
             }
             Ui.NoHit = false;
+            DrawDeskToggle();  // the 2D / 3D switch at the menus' top left (DeskScene.cs)
             DrawScreens();  // the top tool screen: the F1 menu or the Cell Editor (UiScreens.cs)
             DrawWikiPickTag();  // the eyedropper's tag by the pointer (WikiPick.cs)
             Ui.EndPick();

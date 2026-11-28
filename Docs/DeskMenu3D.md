@@ -1,6 +1,6 @@
 # 3D desk menu: Who's playing? and the main menu on a real 3D monitor (design)
 
-Status: **planned, nothing built**. The owner's picks are below; build one step at a time when they say "start on step N".
+Status: **steps 1-5 built in one go** (`Game/DeskScene.cs`), not yet seen in Unity. Changes from the plan: the whole menu, carousel included, is on the glass (it "hovers on the window"), so the 2D drive animation plays there and the 3D drive light follows it; the menu keys are **1-4** (F1 is the dev menu and F2 the log folder); not done yet: a glass sheen and replacing the 2D machine's own monitor on the glass.
 Mockup (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
 ## The idea
@@ -45,7 +45,7 @@ Play / Join game / Wiki / Settings pages), drawn by the existing code into a tex
   | Key | Who's playing? | Main menu |
   |---|---|---|
   | ESC | Quit | Quit |
-  | F1 / F2 / F3 / F4 | — | Play / Join game / Wiki / Settings |
+  | 1 / 2 / 3 / 4 | — | Play / Join game / Wiki / Settings |
   | ← → | Turn the carousel | — |
   | ↑ ↓ | — | Move between menu keys |
   | ENTER / SPACE | Load the middle disk | Open |
