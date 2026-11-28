@@ -159,9 +159,9 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Orbit Shards | Tank | 0.3 s | 18 | 800 x 0.45 s | - | 122 | Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.  Alternative Fire: Pull the shards in tight to stop every bullet, but you move slower. |
-| Orbit Shards | Tank | 0.3 s | 18 | 800 x 0.45 s | - | 122 | Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.  Alternative Fire: Pull the shards in tight to stop every bullet, but you move slower. |
-| Orbit Shards | Tank | 0.3 s | 18 | 800 x 0.45 s | - | 122 | Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.  Alternative Fire: Pull the shards in tight to stop every bullet, but you move slower. |
+| Orbit Shards | Tank | 0.3 s | 18 | 800 x 0.45 s | - | 122 | Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.  Alternative Fire: Hold to pull the shards in tight and catch every bullet, but you move slower; let go to fire the caught bullets back. Tap to drive the shards forward as one piercing lance. |
+| Orbit Shards | Tank | 0.3 s | 18 | 800 x 0.45 s | - | 122 | Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.  Alternative Fire: Hold to pull the shards in tight and catch every bullet, but you move slower; let go to fire the caught bullets back. Tap to drive the shards forward as one piercing lance. |
+| Orbit Shards | Tank | 0.3 s | 18 | 800 x 0.45 s | - | 122 | Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.  Alternative Fire: Hold to pull the shards in tight and catch every bullet, but you move slower; let go to fire the caught bullets back. Tap to drive the shards forward as one piercing lance. |
 | Glyph Stylus | Healer | 0.26 s | 10 | 650 x 0.7 s | - | 38 | Primary Fire: Writes rune bolts that pierce two enemies and heal an ally they pass through. |
 | Glyph Stylus | Healer | 0.26 s | 10 | 650 x 0.7 s | - | 38 | Primary Fire: Writes rune bolts that pierce two enemies and heal an ally they pass through. |
 | Glyph Stylus | Healer | 0.26 s | 10 | 650 x 0.7 s | - | 38 | Primary Fire: Writes rune bolts that pierce two enemies and heal an ally they pass through. |
