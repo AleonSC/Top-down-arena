@@ -691,25 +691,213 @@ namespace Arena
 
         // --- The zones (DrawZone) -------------------------------------------------------------
 
-        /// Grand Sigil: a violet circle with a gold rune rim and a slowly turning star; it draws in and fades out.
+        /// Grand Sigil (mockup Docs/Mockups/grand-sigil-rework.html): it opens with a shockwave, its rim runes light one by one
+        /// and its star traces itself in; a ring of ticks and a turning inner arc, and its time left in gold round the edge.
         void DrawGrandSigil(Zone z, float t)
         {
-            float age = z.Duration - z.T, grow = Mathf.Clamp01(age / 0.35f), fade = Mathf.Clamp01(z.T / 0.5f);
-            float r = z.Radius * (0.6f + 0.4f * grow), a = grow * fade;
-            Circle(z.Pos, r, ArcViolet.WithAlpha(0.08f * a), 64);
+            float age = z.Duration - z.T, grow = SigilEase(Mathf.Clamp01(age / 0.45f)), a = Mathf.Clamp01(z.T / 0.5f);
+            float r = z.Radius * (0.15f + 0.85f * grow);
+            if (age < 0.7f)  // the cast's shockwave
+            {
+                float f = age / 0.7f;
+                Arc(z.Pos, z.Radius * (0.2f + SigilEase(f)), 1f + 6f * (1f - f), ArcPale.WithAlpha(0.7f * (1f - f)), 64);
+            }
+            Circle(z.Pos, r, ArcViolet.WithAlpha(0.07f * a), 64);
+            Circle(z.Pos, r * 0.62f, ArcInk.WithAlpha(0.18f * a), 48);
             Arc(z.Pos, r, 3f, ArcViolet.WithAlpha(0.85f * a), 64);
             Arc(z.Pos, r - Game.SigilBand, 1.2f, ArcViolet.WithAlpha(0.45f * a), 64);
-            for (int k = 0; k < 18; k++)  // runes in the rim band
-                DrawRune(z.Pos + V2.FromAngle(t * 0.15f + MathX.Tau * k / 18f) * (r - Game.SigilBand * 0.5f), 4.2f, t * 0.15f + MathX.Tau * k / 18f, ArcGold.WithAlpha(0.75f * a));
-            float rot = -t * 0.25f, ir = r * 0.62f;
-            for (int k = 0; k < 6; k++)  // a six-point star of two triangles
+            int shown = Mathf.FloorToInt(18f * Mathf.Clamp01((age - 0.15f) / 0.6f));
+            for (int k = 0; k < shown; k++)  // the rim runes, lit one by one
             {
-                V2 p0 = z.Pos + V2.FromAngle(rot + MathX.Tau * k / 6f) * ir, p2 = z.Pos + V2.FromAngle(rot + MathX.Tau * (k + 2) / 6f) * ir;
-                Line(p0, p2, 1.6f, ArcGold.WithAlpha(0.5f * a));
+                float ang = t * 0.15f + MathX.Tau * k / 18f;
+                DrawSigilRune(z.Pos + V2.FromAngle(ang) * (r - Game.SigilBand * 0.5f), 5f, ang, k % 3, ArcGold.WithAlpha(0.8f * a));
             }
-            Arc(z.Pos, ir, 1.4f, ArcGold.WithAlpha(0.4f * a), 48);
+            float rot = -t * 0.25f, ir = r * 0.62f, tr = Mathf.Clamp01((age - 0.2f) / 0.8f);
+            for (int k = 0; k < 6; k++)  // a six-point star of two triangles, traced in line by line
+            {
+                float e0 = Mathf.Clamp01(tr * 6f - k);
+                if (e0 <= 0f)
+                    continue;
+                V2 p0 = z.Pos + V2.FromAngle(rot + MathX.Tau * k / 6f) * ir, p2 = z.Pos + V2.FromAngle(rot + MathX.Tau * (k + 2) / 6f) * ir;
+                Line(p0, p0 + (p2 - p0) * e0, 1.6f, ArcGold.WithAlpha(0.5f * a));
+            }
+            Arc(z.Pos, ir, 1.4f, ArcGold.WithAlpha(0.4f * a), 48, rot, MathX.Tau * tr);
+            for (int k = 0; k < 36; k++)  // a ring of ticks round the star
+            {
+                float an = t * 0.4f + MathX.Tau * k / 36f, l = k % 3 != 0 ? 4f : 8f;
+                V2 d = V2.FromAngle(an);
+                Line(z.Pos + d * (ir + 6f), z.Pos + d * (ir + 6f + l), 1f, ArcViolet.WithAlpha(0.4f * a * tr));
+            }
             Arc(z.Pos, ir * 0.35f, 1.4f, ArcViolet.WithAlpha(0.6f * a), 24, t, MathX.Tau * 0.7f);
             Arc(z.Pos, r + 6f, 2f, ArcGold.WithAlpha(0.7f * a), 64, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)));  // its time left
+        }
+
+        static float SigilEase(float x) => 1f - (1f - x) * (1f - x) * (1f - x);
+
+        static float SigilBack(float x)
+        {
+            const float c = 1.7f;
+            return 1f + (c + 1f) * (x - 1f) * (x - 1f) * (x - 1f) + c * (x - 1f) * (x - 1f);
+        }
+
+        /// One of the Grand Sigil's three rune shapes in a diamond: a cross, a triangle, or a ring with a stroke.
+        void DrawSigilRune(V2 at, float r, float rot, int kind, Rgba c)
+        {
+            if (r <= 0.2f)
+                return;
+            Polygon(at, r * 1.05f, 4, rot, ArcInk.WithAlpha(0.7f * c.A));
+            for (int k = 0; k < 4; k++)
+                Line(at + V2.FromAngle(rot + MathX.Tau * k / 4f) * r, at + V2.FromAngle(rot + MathX.Tau * (k + 1) / 4f) * r, 1.4f, c);
+            if (kind == 0)
+            {
+                Line(at + V2.FromAngle(rot - MathX.Pi / 2f) * r * 0.6f, at + V2.FromAngle(rot + MathX.Pi / 2f) * r * 0.6f, 1.3f, c);
+                Line(at + V2.FromAngle(rot + MathX.Pi) * r * 0.45f, at + V2.FromAngle(rot) * r * 0.45f, 1.3f, c);
+            }
+            else if (kind == 1)
+            {
+                V2 p0 = at + V2.FromAngle(rot - MathX.Pi / 2f) * r * 0.6f, p1 = at + V2.FromAngle(rot + MathX.Pi / 6f) * r * 0.5f, p2 = at + V2.FromAngle(rot + 5f * MathX.Pi / 6f) * r * 0.5f;
+                Line(p0, p1, 1.3f, c);
+                Line(p1, p2, 1.3f, c);
+                Line(p2, p0, 1.3f, c);
+            }
+            else
+            {
+                Arc(at, r * 0.38f, 1.3f, c, 12);
+                Line(at + V2.FromAngle(rot - MathX.Pi / 2f) * r * 0.7f, at + V2.FromAngle(rot - MathX.Pi / 2f) * r * 0.38f, 1.3f, c);
+            }
+        }
+
+        readonly System.Collections.Generic.Dictionary<int, float> sigilShown = new System.Collections.Generic.Dictionary<int, float>();
+
+        /// The Grand Sigil's rune binds, over the enemies (WorldRenderer): runes rise from cracks round each, circle it faster and
+        /// tighter, snap into a turning glyph chained to the floor while it's bound, then shatter. SigilT arrives in 1/60 s steps
+        /// in snapshots, so it's run on here and only reset when it drifts.
+        void DrawSigilBindsOver(float t)
+        {
+            if (sigilShown.Count > 64)
+                sigilShown.Clear();
+            foreach (var e in game.Enemies.Values)
+            {
+                float shown;
+                if (e.SigilT <= 0f)
+                {
+                    sigilShown.Remove(e.Id);
+                    continue;
+                }
+                if (!sigilShown.TryGetValue(e.Id, out shown) || Mathf.Abs(shown + Time.deltaTime - e.SigilT) > 0.15f)
+                    shown = e.SigilT;
+                else
+                    shown += Time.deltaTime;
+                sigilShown[e.Id] = shown;
+                DrawSigilBind(e.Disp, Mathf.Max(1f, e.Def.Radius / 13f), shown, e.Id * 2.399f, t);
+            }
+        }
+
+        /// Where rune k is at `u` s into its bind while it circles (out from the enemy, and its turn).
+        static V2 SigilRuneAt(float u, float a0, int k, out float ang)
+        {
+            float q = Mathf.Clamp01((u - Game.SigilRise) / Game.SigilCircle);
+            ang = a0 + MathX.Tau * k / 3f + MathX.Tau * 1.7f * Mathf.Pow(q, 1.7f);
+            return V2.FromAngle(ang) * (36f - 12f * SigilEase(q));
+        }
+
+        /// One rune bind at `u` s (`s` scales it to the enemy's size; `a0` turns it).
+        void DrawSigilBind(V2 at, float s, float u, float a0, float t)
+        {
+            if (u < Game.SigilRise)  // rise: cracks in the floor, runes lifting out of them with motes
+            {
+                float p = u / Game.SigilRise, sc = SigilBack(p);
+                for (int k = 0; k < 3; k++)
+                {
+                    float a = a0 + MathX.Tau * k / 3f;
+                    V2 c = at + V2.FromAngle(a) * 36f * s;
+                    Arc(c, (4f + 9f * SigilEase(p)) * s, 1.2f, ArcViolet.WithAlpha(0.7f), 16);
+                    for (int j = 0; j < 4; j++)
+                    {
+                        V2 d = V2.FromAngle(a + j * 1.57f + 0.4f);
+                        Line(c + d * 3f * s, c + d * (5f + 7f * p) * s, 1f, ArcGold.WithAlpha(0.55f));
+                    }
+                    for (int m = 0; m < 3; m++)
+                    {
+                        float mp = Mathf.Repeat(p * 1.4f + m * 0.3f, 1f);
+                        Circle(c + new V2((m - 1) * 4f, 4f - 18f * mp) * s, 1.4f, ArcGold.WithAlpha((1f - mp) * 0.8f), 6);
+                    }
+                    DrawSigilRune(c + new V2(0f, (1f - p) * 12f), 7f * s * sc, t * 2f + k, k, ArcGold.WithAlpha(p));
+                }
+                return;
+            }
+            if (u < Game.SigilSnap)  // circle: faster and tighter, with a trail
+            {
+                float q = (u - Game.SigilRise) / Game.SigilCircle, ang;
+                Arc(at, (36f - 12f * SigilEase(q)) * s, 1f, ArcViolet.WithAlpha(0.25f + 0.3f * q), 32);
+                for (int k = 0; k < 3; k++)
+                {
+                    for (int tr = 5; tr >= 1; tr--)
+                    {
+                        V2 o = SigilRuneAt(u - tr * 0.035f * (0.5f + q), a0, k, out ang);
+                        Polygon(at + o * s, (4.5f - tr * 0.5f) * s, 4, ang, ArcViolet.WithAlpha((0.5f - tr * 0.08f) * (0.4f + q)));
+                    }
+                    V2 r0 = SigilRuneAt(u, a0, k, out ang);
+                    DrawSigilRune(at + r0 * s, 7f * s, ang + t * 3f, k, ArcGold);
+                }
+                return;
+            }
+            float h = u - Game.SigilSnap;
+            if (h < Game.SigilHold)  // bound: a turning glyph chained to the floor, its time left round it
+            {
+                float sn = SigilEase(Mathf.Clamp01(h / 0.2f)), rot = a0 + h * 0.5f, pulse = 0.85f + 0.15f * Mathf.Sin(t * 5f);
+                float fl = Game.SigilHold - h < 0.6f ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(t * 28f)) : 1f;  // flickers as it wears off
+                if (h < 0.45f)
+                {
+                    float f = h / 0.45f;
+                    Arc(at, (16f + 50f * SigilEase(f)) * s, 0.5f + 3f * (1f - f), ArcPale.WithAlpha(0.9f * (1f - f)), 32);
+                    Arc(at, (10f + 30f * SigilEase(f)) * s, 2f, ArcGold.WithAlpha(0.7f * (1f - f)), 32);
+                }
+                for (int k = 0; k < 3; k++)  // chains to pegs in the floor
+                {
+                    float a = rot + MathX.Tau * k / 3f + MathX.Pi / 3f;
+                    V2 d = V2.FromAngle(a), c1 = at + d * 22f * s, c2 = at + d * (22f + 20f * sn) * s;
+                    for (int j = 0; j < 4; j++)
+                        Line(c1 + (c2 - c1) * (j / 4f + 0.06f), c1 + (c2 - c1) * ((j + 1) / 4f - 0.06f), 2f, ArcViolet.WithAlpha(0.8f * fl));
+                    Polygon(c2, 3.2f * s, 4, a, ArcGold.WithAlpha(0.9f * fl * sn));
+                }
+                Circle(at, 26f * s * sn, ArcViolet.WithAlpha(0.14f * fl), 28);
+                Arc(at, 26f * s, 2f, ArcViolet.WithAlpha(0.9f * fl * pulse), 32, rot, MathX.Tau * sn);
+                Arc(at, 30f * s, 1f, ArcGold.WithAlpha(0.6f * fl), 32, -rot * 1.3f, MathX.Tau * sn);
+                for (int k = 0; k < 12; k++)
+                {
+                    V2 d = V2.FromAngle(-rot * 1.3f + MathX.Tau * k / 12f);
+                    Line(at + d * 30f * s, at + d * 33f * s, 1.2f, ArcGold.WithAlpha(0.7f * fl * sn));
+                }
+                float ed = Mathf.Clamp01((h - 0.05f) / 0.25f);
+                V2 v0 = SigilCorner(at, s, a0, rot, sn, 0), v1 = SigilCorner(at, s, a0, rot, sn, 1), v2 = SigilCorner(at, s, a0, rot, sn, 2);
+                Line(v0, v0 + (v1 - v0) * ed, 1.8f, ArcGold.WithAlpha(0.9f * fl));  // the triangle draws itself shut
+                Line(v1, v1 + (v2 - v1) * ed, 1.8f, ArcGold.WithAlpha(0.9f * fl));
+                Line(v2, v2 + (v0 - v2) * ed, 1.8f, ArcGold.WithAlpha(0.9f * fl));
+                for (int k = 0; k < 3; k++)
+                    Line(at + V2.FromAngle(rot + MathX.Tau * k / 3f + MathX.Pi / 2f) * 22f * s * ed, at, 1f, ArcViolet.WithAlpha(0.7f * fl));
+                Arc(at, 7f * s, 1.4f, ArcPale.WithAlpha(0.8f * fl * sn), 16, t * 2f, MathX.Tau * 0.75f);
+                DrawSigilRune(v0, 6.5f * s, rot - MathX.Pi / 4f, 0, ArcGold.WithAlpha(fl));
+                DrawSigilRune(v1, 6.5f * s, rot + MathX.Tau / 3f - MathX.Pi / 4f, 1, ArcGold.WithAlpha(fl));
+                DrawSigilRune(v2, 6.5f * s, rot + 2f * MathX.Tau / 3f - MathX.Pi / 4f, 2, ArcGold.WithAlpha(fl));
+                Arc(at, 37f * s, 2f, ArcGold.WithAlpha(0.75f), 40, -MathX.Pi / 2f, MathX.Tau * (1f - h / Game.SigilHold));  // its time left
+                return;
+            }
+            float v = Mathf.Clamp01((h - Game.SigilHold) / Game.SigilBreak), br = a0 + Game.SigilHold * 0.5f;  // break: shards fly out
+            Arc(at, (26f + 20f * v) * s, 1.5f, ArcViolet.WithAlpha(1f - v), 32);
+            for (int k = 0; k < 9; k++)
+            {
+                float a = br + MathX.Tau * k / 9f + 0.2f;
+                Polygon(at + V2.FromAngle(a) * (18f + 40f * SigilEase(v)) * s, (3.5f * (1f - v) + 0.5f) * s, 3, a + v * 6f, (k % 3 != 0 ? ArcViolet : ArcGold).WithAlpha(1f - v));
+            }
+        }
+
+        /// A corner of the bind's glyph: a rune flies there from where it was circling as the glyph snaps shut.
+        static V2 SigilCorner(V2 at, float s, float a0, float rot, float sn, int k)
+        {
+            float ang;
+            V2 from = SigilRuneAt(Game.SigilSnap, a0, k, out ang), to = V2.FromAngle(rot + MathX.Tau * k / 3f - MathX.Pi / 2f) * 22f;
+            return at + (from + (to - from) * sn) * s;
         }
 
         /// Sanctum Sigil: a soft gold circle with the runes still up turning on its rim.
