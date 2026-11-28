@@ -211,13 +211,43 @@ static partial class Program
         var ring = g.Minions.Values.Where(m => m.Kind == MinionKind.VectorBlock && m.Owner == 1).ToList();
         Check(ring.Count == Game.BastionTiles - Game.BastionGaps && ring.All(m => Math.Abs(m.Pos.DistanceTo(tPos) - Game.BastionRadius) < 2f), "Bastion rings you with 12 tiles, four gaps");
 
-        // Med Pylon: heals allies inside; one at a time.
-        tank.Hp = tank.MaxHp * 0.5f;
-        float h0 = tank.Hp;
+        // Med Pylon: a heal laser on one hurt teammate in its line of sight, at any distance; never its own Engineer.
+        var sees = typeof(Game).GetMethod("MedBeamSees", flags);
+        Func<V2, V2, bool> clear = (p0, p1) => (bool)sees.Invoke(g, new object[] { p0, p1 });
+        var onFloor = typeof(Game).GetMethod("OnFloor", flags);
+        tank.Hp = tank.MaxHp * 0.5f; medic.Hp = medic.MaxHp * 0.3f;
+        float h0 = tank.Hp, m0 = medic.Hp;
         medic.Slots[0].Timer = 0f; medic.Slots[0].Charges = 1;
-        hostAbility.Invoke(g, new object[] { 2, 0, tPos, false });
-        step(1f);
-        Check(g.Zones.Values.Count(z => z.Kind == ZoneKind.MedPylon) == 1 && tank.Hp > h0 + 5f, "Med Pylon's field heals allies inside");
+        hostAbility.Invoke(g, new object[] { 2, 0, mPos, false });
+        var pylon = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.MedPylon);
+        Check(pylon != null && pylon.Radius == 0f && pylon.Def.HealRate == 0f, "Med Pylon plants a pylon with no field");
+        V2? far = null;
+        for (float x = 100f; x < 1500f && far == null; x += 25f)
+            for (float y = 100f; y < 900f && far == null; y += 25f)
+            {
+                var at = new V2(x, y);
+                if (at.DistanceTo(tPos) >= 600f && (bool)onFloor.Invoke(g, new object[] { at }) && clear(at, tPos))
+                    far = at;
+            }
+        V2 hidden = new V2(-300f, -300f);  // off the floor: the line to the tank crosses the arena's wall
+        Check(far != null && !clear(hidden, tPos), "a far spot in sight of the tank, and a wall breaks the line");
+        if (pylon != null && far != null)
+        {
+            pylon.Pos = far.Value;
+            step(1f);
+            Check(pylon.Rider == 1 && tank.Hp > h0 + Game.MedBeamHeal * 0.7f && tank.Hp < h0 + Game.MedBeamHeal * 1.3f && medic.Hp < m0 + Game.MedBeamHeal * 0.5f,  // (the Healer's own regen still ticks)
+                "Med Pylon lasers the hurt teammate 600+ px away for 6 HP/s, never its own Engineer");
+            var clientZone = client.Game.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.MedPylon);
+            Check(clientZone != null && clientZone.Rider == 1, "the client sees who the laser is on");
+            pylon.Pos = hidden;
+            float h1 = tank.Hp;
+            step(0.5f);
+            Check(pylon.Rider == 0 && tank.Hp <= h1 + 0.01f, "a wall between them breaks the laser");
+            pylon.Pos = far.Value;
+            tank.Hp = tank.MaxHp - 1f;
+            step(0.5f);
+            Check(pylon.Rider == 0 && tank.Hp >= tank.MaxHp - 0.01f, "the laser lets go once its teammate is full");
+        }
 
         // Safe Room with no wall in reach: a healing dome that cuts damage.
         medic.Slots[Upgrades.UltSlot].Timer = 0f; medic.Slots[Upgrades.UltSlot].Charges = 1;

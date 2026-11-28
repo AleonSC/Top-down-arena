@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 565: Med Pylon heal laser: a `MedPylon` zone's sync adds `Rider` (int, the teammate its laser heals) after `Aim`'s kind extras, before the Mammoth's.
 - 564: Kinetic Grasp holds a knot: the Arcanist player sync's `KgHeld` (int) becomes a count (byte) and that many enemy ids (ints), then `KgThrown` (bool).
 - 563: Revolver rework: the player sync drops `RevStance` and `RevT`, adds `RevCharge` (byte, after `RevStep`) and `RevWhipCd` (float, last); `WeaponAlt.RevStance` is now `WeaponAlt.PistolWhip` (same value).
 - 562: Orbit Shards Refract: the Arcanist player sync adds `ShardCaught` (byte) after `ShardGuard`.
