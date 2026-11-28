@@ -457,7 +457,7 @@ namespace Arena
             if (!string.IsNullOrEmpty(sub))
                 Ui.Label(new Rect(x + 2f, y + 54f, w - 4f, 34f), WinText("win.sub", sub), 13, CabSoft, TextAnchor.UpperLeft, false, true);
             DashLine(x, y + 90f, w);
-            if (cabKind != 0 && DkKey(new Rect(DrawerPanel.xMax - 28f - 46f, y + 16f, 46f, 36f), "X", false, FxCalm, size: 18))
+            if (cabKind != 0 && drawerPanelAt == null && DkKey(new Rect(DrawerPanel.xMax - 28f - 46f, y + 16f, 46f, 36f), "X", false, FxCalm, size: 18))
             {
                 if (cabHolo)
                 {
@@ -467,7 +467,7 @@ namespace Arena
                 else
                     CloseCabWindow();
             }
-            if (cabHolo && cabKind != 0)  // the Esc tag under it
+            if (cabHolo && cabKind != 0 && drawerPanelAt == null)  // the Esc tag under it
             {
                 var er = new Rect(DrawerPanel.xMax - 28f - 23f - 14f, y + 56f, 28f, 14f);
                 CrtKit.Frame(er, 1f, CabSoft.WithAlpha(0.6f));

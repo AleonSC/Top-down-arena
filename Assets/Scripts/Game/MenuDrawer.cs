@@ -18,7 +18,9 @@ namespace Arena
         // standard placement for every drawer menu; the drawer's contents are CabInW wide (rows CabRowW) inside it.
         const float CabInW = CabW - 50f, CabRowW = CabW - 66f;
         const float DrawerSlideW = CabX + CabW + 2f + 40f;  // how far it slides to be out of sight, its glow included
-        static readonly Rect DrawerPanel = new Rect(440f, 40f, 804f, 640f);  // the open section, right of the drawer: where the lobby's loadout box is
+        static readonly Rect DrawerPanelHome = new Rect(440f, 40f, 804f, 640f);  // the open section, right of the drawer: where the lobby's loadout box is
+        static Rect? drawerPanelAt;  // the full-screen profile's section area while it draws one (ProfileScreen.cs)
+        static Rect DrawerPanel => drawerPanelAt ?? DrawerPanelHome;
 
         int pauseSel;            // the pause menu's highlighted choice (↑ ↓, Enter)
         bool pauseSettings;      // the pause menu showing Settings
