@@ -714,6 +714,14 @@ namespace Arena
         /// Where held enemy k of n sits round the knot's middle.
         public static V2 KnotSlot(V2 at, int k, int n, float spin, float spread) => n <= 1 ? at : at + V2.FromAngle(spin + MathX.Tau * k / n) * spread;
 
+        /// A held foe by id: an enemy, or in PvP a player's stand-in (TryFoe, Pvp.cs). Only call for ids still in the knot.
+        Enemy KnotFoe(int id)
+        {
+            Enemy e;
+            TryFoe(id, out e);
+            return e;
+        }
+
         float KnotMaxR(GraspRun r)
         {
             float m = 0f;
@@ -754,7 +762,7 @@ namespace Arena
             p.KgThrown = false;
             BroadcastFx(FxKind.Ring, target, Kits.Get(MinionKind.ArcShard).Color, GraspPick, 0.35f, Sfx.SpellArcane);  // the pick ring snaps shut
             foreach (int id in run.Held)
-                BroadcastFx(FxKind.Link, p.Pos, Enemies[id].Pos, Kits.Get(MinionKind.ArcShard).Color, 0f, 0.35f, Sfx.None);
+                BroadcastFx(FxKind.Link, p.Pos, KnotFoe(id).Pos, Kits.Get(MinionKind.ArcShard).Color, 0f, 0.35f, Sfx.None);
         }
 
         /// Throw the knot Kinetic Grasp holds, along your aim. The cooldown starts now (TickSlots waited while it was held).
@@ -815,7 +823,7 @@ namespace Arena
                 }
                 for (int k = 0; k < n; k++)
                 {
-                    var e = Enemies[r.Held[k]];
+                    var e = KnotFoe(r.Held[k]);
                     Stun(e, 0.2f);  // held or flying: it can't move or shoot
                     e.KnockLeft = V2.Zero;
                     V2 slot = KnotSlot(r.At, k, n, r.Spin, spread);
@@ -834,8 +842,11 @@ namespace Arena
                         KillBullet(id);
                         Enemy near = null;
                         foreach (int h in r.Held)  // the held enemy nearest the shot takes it
-                            if (near == null || Enemies[h].Pos.DistanceSq(at) < near.Pos.DistanceSq(at))
-                                near = Enemies[h];
+                        {
+                            var he = KnotFoe(h);
+                            if (near == null || he.Pos.DistanceSq(at) < near.Pos.DistanceSq(at))
+                                near = he;
+                        }
                         HurtEnemy(near, GraspSoak * p.Stats.DmgMult, p.Id);
                         BroadcastFx(FxKind.Spark, r.At + (at - r.At).Normalized() * knotR, Kits.Get(MinionKind.ArcShard).Color, 14f, 0.2f, Sfx.None);
                     }
