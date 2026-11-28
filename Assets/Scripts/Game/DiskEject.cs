@@ -72,6 +72,11 @@ namespace Arena
         /// The eject key was clicked: play the way back, or just show the picker.
         void StartProfEject()
         {
+            if (DeskMode)
+            {
+                StartDeskEject();  // the zoom back out to the 3D desk, the disk out of its drive (DeskScene.cs)
+                return;
+            }
             WhoRefresh();
             int slot = whoList.FindIndex(p => p.Id == ProfileStore.ActiveId);
             if (!ProfTrFull || slot < 0)

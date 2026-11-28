@@ -107,9 +107,14 @@ namespace Arena
             bool live = !editing && !WhoBootPlaying;
             if (live)
                 WhoInput();
-            DrawMonitor(WhoBootTitle(TitleAll(WhoTitleText)), WhoBootDrive(WhoDrive()), false, false);
-            DrawWhoBootGlass();  // the glass powering on, the boot lines and the title's flash (WhoBoot.cs)
-            DrawCarousel(live && !whoManage, t);
+            if (DeskOn)
+                DrawDeskCarousel(live && !whoManage);  // the 3D desk: the monitor and the floating disks are in the scene (DeskScene.cs)
+            else
+            {
+                DrawMonitor(WhoBootTitle(TitleAll(WhoTitleText)), WhoBootDrive(WhoDrive()), false, false);
+                DrawWhoBootGlass();  // the glass powering on, the boot lines and the title's flash (WhoBoot.cs)
+                DrawCarousel(live && !whoManage, t);
+            }
             if (editing)
             {
                 WhoBootRise(0.1f, () => DrawWhoEditor(new Rect(W / 2f - 250f, 556f, 500f, 118f)));
