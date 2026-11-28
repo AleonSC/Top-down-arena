@@ -461,6 +461,7 @@ namespace Arena
                 TwinHitFeel((int)fx.Pos2.Y, (int)fx.Radius);  // your own Twin Blades cut something (below)
             if (fx.Kind == FxKind.KnuckleHit)
                 KnuckleHitFeel(fx, (int)fx.Pos2.X == game.MyId);  // an Arc Knuckles punch connected: sparks, and for your own a hit-stop and shake (below)
+            HamFeel(fx, me);  // the Warhammer's stance flip and Swing stance hits (HammerSwingLook.cs)
             if (fx.Kind == FxKind.LanceHit && (int)fx.Pos2.X == game.MyId)
                 LanceHitFeel((int)fx.Pos2.Y, (int)fx.Radius);  // your own Lance hit something (below)
             if (fx.Kind == FxKind.LanceImpact)

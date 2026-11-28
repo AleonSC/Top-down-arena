@@ -2,7 +2,7 @@ namespace Arena
 {
     /// Every weapon Alt id: the kind byte of Msg.WeaponDash (LocalWeaponDash / HostWeaponDash, Ninja.cs). This is the one
     /// registry of taken numbers. The values go over the network, so never renumber one; a new Alt takes the next free
-    /// number (43 is free: it was the Strider; the next new one is 67). The "classes" sim test (WeaponAltIdsTest,
+    /// number (43 is free: it was the Strider; the next new one is 73). The "classes" sim test (WeaponAltIdsTest,
     /// Tools/SimTest/Tests/Classes.cs) fails on a repeated value.
     public static class WeaponAlt
     {
@@ -74,5 +74,6 @@ namespace Arena
         public const byte Bloodlet = 69;          // Acupuncture Needles: bloodletting
         public const byte Clot = 70;              // Blood Golem: Hurl Clot (BloodGolem.cs)
         public const byte HeartThrow = 71;        // Heart Flail: Open Heart
+        public const byte HamStance = 72;         // Warhammer: Slam to Swing stance and back (HammerSwing.cs)
     }
 }

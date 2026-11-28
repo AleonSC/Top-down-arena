@@ -99,6 +99,8 @@ namespace Arena
             d[(int)FxKind.AbsoluteZero] = (fx, f, t) => DrawAbsoluteZeroFx(fx);  // FrostLanceLook.cs
             d[(int)FxKind.HalberdStep] = (fx, f, t) => DrawHalberdStepFx(fx, false);  // HalberdLook.cs
             d[(int)FxKind.HalberdPoke] = (fx, f, t) => DrawHalberdPokeFx(fx, false);  // HalberdLook.cs
+            d[(int)FxKind.HammerSwing] = (fx, f, t) => DrawHamStepFx(fx, false);  // HammerSwingLook.cs (the flip is drawn with the held hammer)
+            d[(int)FxKind.HammerSwingHit] = (fx, f, t) => DrawHamHitFx(fx);  // HammerSwingLook.cs
             d[(int)FxKind.EyeGust] = (fx, f, t) => DrawEyeGustFx(fx);  // EyeOfCalmLook.cs
             d[(int)FxKind.VortexWisp] = (fx, f, t) => DrawVortexWispFx(fx);  // VortexLook.cs
             d[(int)FxKind.LivingBolt] = (fx, f, t) => DrawLivingBoltFx(fx);
