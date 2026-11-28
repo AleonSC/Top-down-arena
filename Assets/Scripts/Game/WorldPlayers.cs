@@ -135,6 +135,7 @@ namespace Arena
                     DrawWorldWound(p.Disp.X - 20f, p.Disp.Y + hy, 40f, 4f, p);  // the wound: the bar's end that heals can't reach (HealthBars.cs)
                     DrawDebtBar(p, hy, t);  // Blood Debt's ghost segment (BloodDebtLook.cs)
                 }
+                DrawIronBar(p, t);     // the Tank's Ironhide, five steel plates right over the health (IronhideLook.cs)
                 DrawArmorBar(p);       // an Armor Drop vest's armor, five steel segments (ArmorDropLook.cs)
                 DrawJuggBar(p);        // the Juggernaut Suit's armour (JuggernautLook.cs)
                 DrawTankBar(p);        // A Literal Tank's armour and time (LiteralTankLook.cs)
