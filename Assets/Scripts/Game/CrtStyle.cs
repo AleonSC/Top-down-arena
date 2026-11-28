@@ -107,9 +107,6 @@ namespace Arena
         public static Color BoxWash => accent != null ? new Color(0.5f, 0.52f, 0.56f) : new Color(0.36f, 0.64f, 1f);  // the colour of its gradient wash (LobbyKit.Wash)
         public static Color BoxRim => accent != null ? new Color(0.24f, 0.25f, 0.27f) : new Color(0.19f, 0.32f, 0.55f);  // its thin rim
         public static Color ScreenGlow => accent != null ? new Color(0.1f, 0.1f, 0.11f) : new Color(0.05f, 0.13f, 0.32f);  // the glow in the middle of the lobby's screen (alpha 0.38)
-        public static Color GlassSurround => accent != null ? new Color(0.03f, 0.03f, 0.033f) : new Color(0.02f, 0.03f, 0.07f);
-        public static Color GlassBand => accent != null ? new Color(0.085f, 0.087f, 0.093f) : new Color(0.055f, 0.085f, 0.17f);
-        public static Color GlassLine => accent != null ? new Color(0.27f, 0.28f, 0.3f) : new Color(0.17f, 0.27f, 0.50f);  // the lobby's rounded glass frame: outside, the navy band, the blue line
         public static Color ScreenFrame => accent != null ? new Color(0.2f, 0.21f, 0.22f) : new Color(0.15f, 0.21f, 0.37f);  // the thin line round the whole lobby screen
 
         // --- Lobby ---------------------------------------------------------------------------------------------------------------------
