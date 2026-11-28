@@ -88,7 +88,7 @@ static partial class Shot {
           for (int i = 0; i < 5; i++) { var b = (Minion)spawnM.Invoke(gm, new object[] { MinionKind.VectorBlock, me, new V2(560f + i * 2f, 300f + (i - 2) * 36f), 8f, false }); b.Aim = 0f; b.GuardFrac = 1f; b.T = 6f; }
         } else {
           var mp = (Zone)addZ.Invoke(gm, new object[] { ZoneKind.MedPylon, me, new V2(560f, 330f), 0f, 100000f }); mp.T = 99990f;
-          var sr = (Zone)addZ.Invoke(gm, new object[] { ZoneKind.SafeRoom, me, new V2(1000f, 520f), Game.SafeDomeRadius, 12f }); sr.T = 8f;
+          var sr = (Zone)addZ.Invoke(gm, new object[] { ZoneKind.SafeRoom, me, new V2(1000f, 520f), Game.HospTentRadius, Game.HospLife }); sr.T = 40f; sr.Aim = float.NaN;
           me.Hp = me.MaxHp * 0.6f;
           string eb = Environment.GetEnvironmentVariable("ENGBEAM");  // ENGBEAM=1: the Med Pylon's heal laser on a far teammate across the arena (ZOOM=2 CAMAT=720,380)
           if (eb != null) {

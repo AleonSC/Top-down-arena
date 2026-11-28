@@ -73,7 +73,7 @@ namespace Arena
                 DrawProfileSectionsPage(page, p, t, calm);
             Ui.Alpha = oldAlpha;
             if (repaint)
-                DrawLobbyCrtGlassNow(t, vis);  // scanlines, the rolling bar, dark edges, the bezel (LobbyCrt.cs)
+                DrawLobbyCrtGlassNow(t, vis);  // scanlines, the rolling bar, dark edges, the thin frame (LobbyCrt.cs)
         }
 
         /// The four tabs: the open one big and lit with a neon rim, the others smaller either side of it.

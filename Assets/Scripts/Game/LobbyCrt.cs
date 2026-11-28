@@ -7,12 +7,12 @@ namespace Arena
     ///   Behind the panels (DrawLobbyCrtBack): a dark blue screen (a little see-through, so the chosen menu background still shows
     ///   faintly) and a glow in the middle.
     ///   Over everything (DrawLobbyCrtGlass): faint scanlines, unless Reduced effects a slow rolling bar, the dark corners, a glass highlight,
-    ///   a rounded bezel and now and then a flicker.
+    ///   a thin square frame and now and then a flicker.
     /// New run (StartNewRun) plays about 7.1 s, and any key or click after half a second skips to the end (with the channel flip, SkipStatic.cs):
     ///   0.0 s   the saved-runs screen flares; the title, box and player card fade away
     ///   0.25-0.45 s the screen fades in over the flare (no pop); 0.4 s   that screen grows from its own edges to the whole window, going from the runs screen's blue to the lobby's. It is a CRT the whole way
-    ///           (glow, scanlines, dark corners, glass highlight and rounded bezel: DrawCrtGrowScreen), never a flat fill, and the
-    ///           bezel and corners at the end are the lobby's own, so the hand-over to DrawLobbyCrtBack / Glass shows no change
+    ///           (glow, scanlines, dark corners, glass highlight: DrawCrtGrowScreen), never a flat fill, and the
+    ///           dark corners at the end are the lobby's own, so the hand-over to DrawLobbyCrtBack / Glass shows no change
     ///   0.7 s   a link log types itself in the middle (link, player, cat, opening lobby), parts typed with a one-second pause and blinking cursor between them, fading out between 5.6 and 5.9 s
     ///   (the boot is the dark blue CRT throughout, CrtBootBlue; only the part of the screen the lobby has opened is its grey)
     ///   5.5 s   Power-on (DrawPowerOnOpen): the log squeezes into a bright line, the line stretches across the screen and
@@ -24,12 +24,9 @@ namespace Arena
         public static Color LobbyInk => CrtStyle.Ink;
         static Color LobbyBg => CrtStyle.Bg;
         const float EnterCrtLen = 7.1f, CrtGrowFrom = 0.4f, CrtGrowTo = 1.2f, CrtPiecesAt = 5.5f, CrtLogAt = 0.7f, CrtLogCharS = 0.02f, CrtLogPause = 1.0f, CrtLogFadeAt = 5.6f, LobbyCrtBgAlpha = 1f;
-        const float LobbyGlassR = 34f;           // the glass's corner radius (the mockup's 36 px)
-        const float LobbyRimBand = 5f, LobbyRimLine = 1f;  // a 7 px dark navy band, then a 2 px blue line inside it (the mockup's inset shadows)
 
         bool crtEntry;  // the lobby is opening from New run: DrawLobbyEnteringCrt instead of DrawLobbyEntering
-        static Texture2D lobbyScanTex, lobbyPhosTex, lobbyGlassTex;
-        static GUIStyle lobbyGlassStyle;
+        static Texture2D lobbyScanTex, lobbyPhosTex;
 
         static float lobbyTexHue = -2f;
 
@@ -41,7 +38,6 @@ namespace Arena
             lobbyTexHue = key;  // the CRT colour changed: build the textures again
             if (lobbyScanTex != null) Object.Destroy(lobbyScanTex);
             if (lobbyPhosTex != null) Object.Destroy(lobbyPhosTex);
-            if (lobbyGlassTex != null) Object.Destroy(lobbyGlassTex);
             // Scanlines: one dark row in three, stretched over the window (the same 1 px lines as CrtUi.End).
             lobbyScanTex = new Texture2D(1, 720, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
             var rows = new Color[720];
@@ -57,36 +53,6 @@ namespace Arena
                 phos[y] = y % 4 == 0 ? phosCol : phosCol.WithAlpha(0f);
             lobbyPhosTex.SetPixels(phos);
             lobbyPhosTex.Apply();
-            // The glass frame, meant to be 9-sliced: a rounded rectangle filling the whole texture; outside its curve the dark screen surround, then a
-            // 7 px navy band and a 2 px blue line just inside the edge, and clear glass inside that (the mockup's `inset 0 0 0 7px / 9px` rim).
-            const int size = 128;
-            lobbyGlassTex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-            var px = new Color[size * size];
-            float half = size / 2f;
-            var surround = CrtStyle.GlassSurround;  // (CrtStyle.cs; T moves the blue-theme colours to the chosen phosphor)
-            var band = CrtUi.T(CrtStyle.GlassBand);
-            var line = CrtUi.T(CrtStyle.GlassLine);
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float qx = Mathf.Abs(x + 0.5f - half) - (half - LobbyGlassR);
-                    float qy = Mathf.Abs(y + 0.5f - half) - (half - LobbyGlassR);
-                    float outside = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f));
-                    float depth = -(outside + Mathf.Min(Mathf.Max(qx, qy), 0f) - LobbyGlassR);  // px inside the curve (negative outside it)
-                    float inCurve = Mathf.Clamp01(depth + 0.5f);
-                    float inBand = Mathf.Clamp01(LobbyRimBand - depth + 0.5f);                      // 1 in the first 7 px
-                    float inLine = Mathf.Clamp01(LobbyRimBand + LobbyRimLine - depth + 0.5f);       // 1 until the line ends
-                    Color c = Color.Lerp(surround, line, inCurve);   // surround, then the line colour at the curve...
-                    c = Color.Lerp(c, band, inCurve * inBand);        // ...the navy band over its first 7 px
-                    c.a = Mathf.Max(1f - inCurve, inLine);            // opaque outside the curve and through the line; clear glass inside
-                    c.a = Mathf.Max(c.a, inCurve * inBand);
-                    px[y * size + x] = c;
-                }
-            lobbyGlassTex.SetPixels(px);
-            lobbyGlassTex.Apply();
-            lobbyGlassStyle = new GUIStyle();
-            lobbyGlassStyle.normal.background = lobbyGlassTex;
-            lobbyGlassStyle.border = new RectOffset(48, 48, 48, 48);
         }
 
         /// How much of the CRT shows (back, then glass) right now: all of it in the lobby, fading in or out around the entrance and leave.
@@ -213,7 +179,7 @@ namespace Arena
             }
         }
 
-        /// Over the lobby: dark corners, a glass highlight, the rounded bezel and a quick dip in brightness now and then.
+        /// Over the lobby: dark corners, a glass highlight, the thin square frame and a quick dip in brightness now and then.
         void DrawLobbyCrtGlass(float t)
         {
             float a = LobbyCrtGlassA();
@@ -237,11 +203,6 @@ namespace Arena
                 float k = 1f - i / 14f;
                 Ui.Fill(new Rect(0f, i * 9f, W * 0.55f * k, 9f), new Color(1f, 1f, 1f, 0.045f * k * a));
             }
-            var old = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, a);
-            // The rounded frame sits 7 px in from the screen's edge, with a thin square line 4 px in, round the outside of it (the mockup's layout).
-            GUI.Box(new Rect(7f, 7f, W - 14f, H - 14f), GUIContent.none, lobbyGlassStyle);
-            GUI.color = old;
             CrtKit.Frame(new Rect(4f, 4f, W - 8f, H - 8f), 1f, CrtUi.T(CrtStyle.ScreenFrame.WithAlpha(a)));
         }
 
@@ -548,8 +509,8 @@ namespace Arena
             Ui.Label(r, s, size, ink.WithAlpha(a * 0.85f * flick), TextAnchor.MiddleLeft, true, false);
         }
 
-        /// The saved-runs screen while it grows: the lobby's CRT scaled to the rectangle (glow, scanlines, dark corners, glass highlight,
-        /// rounded bezel), with ink and background going blue to cyan. At grow = 1 it is the lobby's screen and glass exactly.
+        /// The saved-runs screen while it grows: the lobby's CRT scaled to the rectangle (glow, scanlines, dark corners, glass highlight),
+        /// with ink and background going blue to cyan. At grow = 1 it is the lobby's screen and glass exactly.
         void DrawCrtGrowScreen(Rect r, float grow, float e)
         {
             float k = EaseInOut(Seg(e, 0.3f, CrtGrowTo));  // the colour change, a little ahead of the size
@@ -568,7 +529,6 @@ namespace Arena
             GUI.EndGroup();
             float flare = (1f - grow) * (1f - grow);  // its brightness settling
             Ui.Fill(r, new Color(0.55f, 0.75f, 1f, 0.16f * flare));
-            GUI.Box(r, GUIContent.none, lobbyGlassStyle);  // the rounded bezel
         }
 
         /// Any key or click, after half a second, jumps the boot to its end.

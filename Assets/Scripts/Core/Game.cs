@@ -509,7 +509,7 @@ namespace Arena
             for (int i = 0; i < p.Slots.Length; i++)
             {
                 var s = p.Slots[i];
-                if (s.Id == AbilityId.None || s.Charges >= s.MaxCharges || StunHeld(p, s) || s.Id == AbilityId.BloodShell && p.ShellOn || s.Id == AbilityId.ArterialSpray && p.SprayOn || s.Id == AbilityId.TelekineticCrush || s.Id == AbilityId.KineticGrasp && p.KgHeld.Count > 0 && !p.KgThrown || s.Id == AbilityId.BloodWall && p.BloodWallOn || s.Id == AbilityId.LastStand && p.StandOn || s.Id == AbilityId.TrojanHorse && HorseOut(p) || s.Id == AbilityId.FieldHospital && HospitalOut(p) || s.Id == AbilityId.CaltropRun && p.CaltropT > 0f)
+                if (s.Id == AbilityId.None || s.Charges >= s.MaxCharges || StunHeld(p, s) || s.Id == AbilityId.BloodShell && p.ShellOn || s.Id == AbilityId.ArterialSpray && p.SprayOn || s.Id == AbilityId.TelekineticCrush || s.Id == AbilityId.KineticGrasp && p.KgHeld.Count > 0 && !p.KgThrown || s.Id == AbilityId.BloodWall && p.BloodWallOn || s.Id == AbilityId.LastStand && p.StandOn || s.Id == AbilityId.TrojanHorse && HorseOut(p) || HospPicks(s.Id) && HospitalOut(p) || s.Id == AbilityId.CaltropRun && p.CaltropT > 0f)
                     continue;  // (the Stun Gun's cooldown waits until its shots are spent)
                 if (HangoutOn)
                 {
@@ -1221,7 +1221,7 @@ namespace Arena
             if (me.Weapon.Id == WeaponId.ArcKnuckles && (me.KnuckleChain == 2 || me.KnuckleChain == 4 || me.KnuckleRooted) && DashT <= 0f)
                 move = V2.Zero;  // the Arc Knuckles' Flurry, Grab & Throw and Barrage: rooted while they run (ArcKnucklesChain.cs, ArcKnucklesBrawl.cs)
             bool oathClick = LocalOathPick(me, aimAt, input.Fire && !Bot, ref firing);  // Guardian's Oath: Fire picks the ally instead of shooting (GuardiansOath.cs)
-            bool hospClick = LocalHospPick(me, aimAt, input.Fire && !Bot, ref firing);  // Field Hospital: Fire picks the door instead of shooting (FieldHospital.cs)
+            bool hospClick = LocalHospPick(me, aimAt, input.Fire && !Bot, ref firing);  // Field Hospital and Safe Room: Fire picks the door instead of shooting (FieldHospital.cs)
             bool octoClick = LocalOctoPick(me, aimAt, input.Fire && !Bot, ref firing);  // Octopus Familiar: Fire picks the player instead of shooting (OctopusFamiliar.cs)
             bool webClick = LocalWebPick(me, aimAt, input.Fire && !Bot, ref firing);  // Mending Web: Fire sets the anchors instead of shooting (MendingWeb.cs)
             bool coverClick = LocalCoverPick(me, aimAt, input.Fire && !Bot, input.Parry && !Bot, ref firing, ref parry);  // Deployable Cover: Fire plants the ghost, Parry turns it (DeployableCover.cs)
@@ -1408,7 +1408,7 @@ namespace Arena
                         OctoPickSlot = slot;  // now click a player (alone: cast on you at once)
                     continue;
                 }
-                else if (pressed && !Bot && me.Slots[slot].Id == AbilityId.FieldHospital && !me.Downed && HospOnGrid)
+                else if (pressed && !Bot && HospPicks(me.Slots[slot].Id) && !me.Downed && HospOnGrid)
                 {
                     if (me.Slots[slot].Charges > 0 && AnyHospSpot(me))
                         HospPickSlot = slot;  // now click a lit door (no free door in reach: nothing happens, nothing spent)
@@ -1491,6 +1491,7 @@ namespace Arena
                         CoverPickSlot = -1;
                         break;
                     case AbilityId.FieldHospital:
+                    case AbilityId.SafeRoom:  // (the Healer Engineer's: the same pick)
                     {
                         var spot = Bot || HospPickSlot < 0 ? (HospSpot?)null : HospPickTarget(me, aimAt);
                         target = spot.HasValue ? spot.Value.Door : Bot ? HospBotTarget(me) : aimAt;  // FieldHospital.cs: the door you clicked (outside a Grid run: the tent goes at the cursor)
