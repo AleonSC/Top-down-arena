@@ -98,6 +98,11 @@ namespace Arena
             CrtStyle.Accent = LobbyAccent();
             try
             {
+                if (deskPref)
+                {
+                    DrawSunLobby(Time.unscaledTime, a);  // (the 3D desk's lobby is inside the sun, DeskSunLobby.cs)
+                    return;
+                }
                 Ui.Fill(new Rect(0f, 0f, W, H), LobbyBg.WithAlpha(LobbyCrtBgAlpha * a));
                 Ui.RadialGlow(new Rect(-W * 0.1f, -H * 0.1f, W * 1.2f, H * 1.2f), CrtUi.T(CrtStyle.ScreenGlow.WithAlpha(0.38f * a)));
             }
@@ -108,6 +113,11 @@ namespace Arena
         {
             InitLobbyCrt();
             var full = new Rect(0f, 0f, W, H);
+            if (deskPref)
+            {
+                DrawSunLobby(Time.unscaledTime, a);  // the 3D desk on: inside the menu's sun (DeskSunLobby.cs)
+                return;
+            }
             Ui.Fill(full, LobbyBg.WithAlpha(LobbyCrtBgAlpha * a));
             Ui.RadialGlow(new Rect(-W * 0.1f, -H * 0.1f, W * 1.2f, H * 1.2f), CrtUi.T(CrtStyle.ScreenGlow.WithAlpha(0.38f * a)));  // the glow in the middle
             var oldC = GUI.color;
@@ -402,35 +412,12 @@ namespace Arena
             DrawPowerOnOpen(pe);  // the lobby opens like a CRT warming up
         }
 
-        /// New run from the 3D desk's digital menu (DeskMenu.cs), in place of the runs screen growing to the window: the menu is
-        /// already on the CRT, so it glitches, and a bright scan line sweeps down it (0.1-0.75 s), leaving the blank screen behind it
-        /// for the link log; from CrtGrowTo the lobby's own screen takes over, the same as the growing one's end.
+        /// New run from the 3D desk's digital menu (DeskMenu.cs), in place of the runs screen growing to the window: you fly into the
+        /// menu's sun (DeskSunLobby.cs) until CrtGrowTo, when the lobby's own background (the sun's digital face) takes over behind the link log.
         void DrawDeskNewRunWipe(float e, float t)
         {
-            float wipe = EaseInOut(Seg(e, 0.1f, 0.75f)), y = wipe * H;
-            if (e < CrtGrowTo && y > 0f)
-            {
-                GUI.BeginGroup(new Rect(0f, 0f, W, y));
-                DrawCrtGrowScreen(new Rect(0f, 0f, W, H), 1f, e);
-                GUI.EndGroup();
-            }
-            if (wipe < 1f)
-            {
-                GUI.BeginGroup(new Rect(0f, y, W, H - y));
-                float jit = fxReduced ? 0f : Mathf.Sin(t * 90f) * 4f * Seg(e, 0f, 0.15f);  // a shudder as the program closes
-                GUI.BeginGroup(new Rect(jit, -y, W, H));
-                deskMenuNoModels = true;
-                deskMenuClipY = y;
-                DrawDeskMenu(false);
-                deskMenuNoModels = false;
-                GUI.EndGroup();
-                GUI.EndGroup();
-            }
-            if (wipe > 0f && wipe < 1f)
-            {
-                Ui.Glow(new Rect(0f, y - 6f, W, 12f), LobbyInk, 0.5f);
-                Ui.Fill(new Rect(0f, y - 1f, W, 2f), new Color(0.92f, 0.96f, 1f, 0.85f));
-            }
+            if (e < CrtGrowTo)
+                DrawDeskSunZoom(e, t);
         }
 
         /// The Power-on, pe seconds after CrtPiecesAt: a bright line, log-wide then the whole width (0.12-0.35 s), opening top and bottom like

@@ -362,13 +362,13 @@ namespace Arena
             if (paint)
             {
                 // the three panels are the lobby loadout's boxes (CrtKit.LoadoutBox: its gradient wash, thin rim and bracket corners)
-                Ui.Fill(glassL, new Color(0.01f, 0.02f, 0.05f, 0.6f));
-                Ui.Fill(glassR, new Color(0.01f, 0.02f, 0.05f, 0.6f));
-                Ui.Fill(new Rect(BayRect.x - 6f, BayRect.y - 38f, BayRect.width + 12f, BayRect.height + 50f), new Color(0.01f, 0.02f, 0.05f, 0.6f));
             }
+            float washWas = LobbyKit.WashAlpha;
+            LobbyKit.WashAlpha = LobbyBoxAlpha;  // see-through, the scene showing behind
             DkPanel(glassL);
             DkPanel(glassR);
             DkPanel(new Rect(BayRect.x - 6f, BayRect.y - 38f, BayRect.width + 12f, BayRect.height + 50f));
+            LobbyKit.WashAlpha = washWas;
             DlHeading(glassL.x + 16f, glassL.y + 12f, glassL.width - 32f, "SELECT PROGRAM");
             var rows = new Rect[4];
             for (int i = 0; i < 4; i++)

@@ -932,8 +932,8 @@ namespace Arena
             float x = u.X + uiShift.X, y = u.Y + uiShift.Y;  // (uiShift: a menu panel sliding, WindowAnim.cs)
             if (crtSquashOn)  // the lobby's power-cycle leave squashing the screen about its middle (LobbyCrtLeave.cs)
             {
-                x = W / 2f + (x - W / 2f) * crtSqX;
-                y = H / 2f + (y - H / 2f) * crtSqY;
+                x = crtSqCx + (x - crtSqCx) * crtSqX;  // (about the middle, or the sun for the 3D desk's New run, DeskSunLobby.cs)
+                y = crtSqCy + (y - crtSqCy) * crtSqY;
             }
             return new Vector3(offX + x * drawScale, UnityEngine.Screen.height - (offY + y * drawScale), 0f);
         }

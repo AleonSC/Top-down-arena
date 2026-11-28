@@ -38,7 +38,7 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
   on it. The glass's bulge flattens during the zoom and the zoom ends with the glass exactly where the UI canvas sits, so the
   cut to the flat menu is clean. **Eject** (`StartDeskEject`, from `StartProfEject`; 3.1 s) plays it backwards. Any key skips.
 - **Its own moves**: the digital menu (`DrawDeskSynth`) is under the lobby's CRT glass (`DrawLobbyCrtGlassNow`). New run from it skips the runs box growing to the window (that move is the flat machine's way into the
-  digital world): a scan line wipes the menu down to the blank CRT (`DrawDeskNewRunWipe`, LobbyCrt.cs), then the link log and
+  digital world): you fly into the sun (`DrawDeskNewRunWipe` → `DrawDeskSunZoom`, DeskSunLobby.cs), then the link log and
   power-on play as usual. Join and Continue (`LobbyEnter`) grow the card out of the digital menu instead of the machine.
 - **Keys**: Enter / Space load the middle disk, ← → turn the carousel, N new profile, Delete ejects, Esc quits. No number-key
   shortcuts for the menu's programs (owner, Nov 28: they're often ability keys); the menu's keys slide out and shine on hover.
@@ -57,6 +57,12 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
   MANAGE PROFILES / INSERT DISK / NEW PROFILE, RENAME / DELETE under the disk, the name box.
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
+
+## The lobby (Nov 28)
+
+With the switch on, New run flies into the menu's sun (`DeskSunLobby.cs` `DrawDeskSunZoom`, in place of the scan wipe) and the
+lobby keeps the sun close up behind it with a digital pattern (`DrawSunLobby`). The lobby's boxes and the menu's panels are
+see-through (`LobbyBoxAlpha`, `LobbyKit.WashAlpha`).
 
 ## Open questions
 

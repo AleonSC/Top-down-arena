@@ -271,6 +271,9 @@ namespace Arena
         public static Color RoleCol => CrtStyle.Accent ?? washCol;
 
         /// The same wash in a fixed colour (the cabinet menus' boxes: CrtKit.LoadoutBox).
+        /// How opaque the wash is: 1 (solid) except over the lobby and the 3D desk's menu, where the background shows through.
+        public static float WashAlpha = 1f;
+
         public static void Wash(Rect r, Color rc)
         {
             if (Event.current.type != EventType.Repaint)
@@ -287,7 +290,7 @@ namespace Arena
                 float yc = (y0 + y1) / 2f - r.center.y;
                 float t = Mathf.Clamp01(((-r.width / 2f) * sin + yc * cos) / len + 0.5f);
                 Color c = t < 0.58f ? Color.Lerp(c0, c1, t / 0.58f) : Color.Lerp(c1, c2, (t - 0.58f) / 0.42f);
-                Ui.Fill(new Rect(r.x, y0, r.width, y1 - y0), c.WithAlpha(1f));
+                Ui.Fill(new Rect(r.x, y0, r.width, y1 - y0), c.WithAlpha(WashAlpha));
             }
             const int cols = 6;
             for (int i = 1; i < cols; i++)
