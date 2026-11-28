@@ -5,7 +5,7 @@ namespace Arena
     /// The digital main menu of the 3D desk (Docs/DeskMenu3D.md): what the monitor's glass shows once a disk is in and the camera
     /// has zoomed in, filling the screen. The Synthwave Horizon look, in the menu's blue: a striped sun setting behind the chrome
     /// title, wireframe mountains and a neon grid floor running toward you; on glass panels over it, PROGRAMS as slanted keys down
-    /// the left (PLAY, JOIN GAME, WIKI, SETTINGS; 1-4 on the keyboard) with QUIT at the foot, the page each opens in the box in the
+    /// the left (PLAY, JOIN GAME, WIKI, SETTINGS) with QUIT at the foot, the page each opens in the box in the
     /// middle (the bay's own pages: the saved runs, Join, the Wiki, Settings; MenuMachine.cs DrawBayScreen; idle, your disk
     /// spinning), and PLAYER ONE on the right: your figure in its XP ring, rank, records, YOUR PROFILE and EJECT DISK (Delete),
     /// which plays the disk's way back out to Who's playing? (DeskScene.cs). Over it all, the lobby's CRT glass (LobbyCrt.cs).
@@ -70,6 +70,41 @@ namespace Arena
         static readonly BayPage[] DlPages = { BayPage.Play, BayPage.Join, BayPage.Wiki, BayPage.Settings };
 
         static Rgba Rg(Color c, float a = 1f) => c.ToRgba(a);
+
+        readonly float[] dlHover = new float[7];  // each key's hover, 0 to 1 (the four programs, QUIT, YOUR PROFILE, EJECT DISK)
+
+        /// How far key i's hover has eased in (on Repaint it moves toward the pointer being over r: in ~0.15 s, out ~0.25 s).
+        float DlHover(int i, Rect r, bool live)
+        {
+            if (Event.current.type == EventType.Repaint)
+            {
+                bool over = live && r.Contains(Event.current.mousePosition);
+                float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
+                dlHover[i] = !fxOn || fxReduced || dt <= 0f ? (over ? 1f : 0f) : Mathf.MoveTowards(dlHover[i], over ? 1f : 0f, dt * (over ? 7f : 4f));
+            }
+            float k = dlHover[i];
+            return k * k * (3f - 2f * k);
+        }
+
+        /// A flat key's hover: its fill and rim brighten, a bar grows out from the middle of its foot and a light sweeps across it.
+        void DlFlatKey(Rect r, Color c, float h, float t)
+        {
+            if (Event.current.type != EventType.Repaint)
+                return;
+            if (h > 0.01f)
+                Ui.Glow(r, c, 0.25f * h);
+            Ui.Fill(r, c.WithAlpha(0.08f + 0.16f * h));
+            Ui.RectEdge(r, 1f, c.WithAlpha(0.45f + 0.5f * h));
+            float bw = r.width * h;
+            Ui.Fill(new Rect(r.center.x - bw / 2f, r.yMax - 2f, bw, 2f), Color.Lerp(c, Color.white, 0.4f).WithAlpha(h));
+            if (h > 0.01f)
+            {
+                float u = MathX.Fmod(t * 0.9f, 1.6f) - 0.3f;  // the sweep: a soft band crossing every 1.8 s
+                GUI.BeginGroup(r);
+                Ui.RadialGlow(new Rect(u * r.width - 40f, -r.height * 0.5f, 80f, r.height * 2f), Color.white.WithAlpha(0.12f * h));
+                GUI.EndGroup();
+            }
+        }
 
         /// The key that's lit: the open page's, else the one under the pointer, else PLAY.
         int DlFocus(Rect[] rows, bool live)
@@ -195,27 +230,6 @@ namespace Arena
             return false;
         }
 
-        /// The 1-4 keys as little keycaps in a centred row.
-        void DlKeyHints(V2 at, float t)
-        {
-            string[] ks = { "PLAY", "JOIN", "WIKI", "SET" };
-            float total = 0f;
-            for (int i = 0; i < 4; i++) total += 24f + Ui.TextWidth(ks[i], 11, true) + 18f;
-            float x = at.X - (total - 18f) / 2f;
-            for (int i = 0; i < 4; i++)
-            {
-                var k = new Rect(x, at.Y - 11f, 20f, 22f);
-                Ui.Fill(k, CrtStyle.Ink.WithAlpha(0.14f));
-                Ui.RectEdge(k, 1f, CrtStyle.Ink.WithAlpha(0.5f));
-                Ui.Fill(new Rect(k.x, k.yMax - 3f, k.width, 3f), CrtStyle.Ink.WithAlpha(0.3f));
-                Ui.Label(k, (i + 1).ToString(), 12, CrtStyle.Ink, TextAnchor.MiddleCenter, true);
-                float tw = Ui.TextWidth(ks[i], 11, true);
-                Ui.Label(new Rect(k.xMax + 6f, k.y, tw + 4f, k.height), ks[i], 11, CrtStyle.Ink.WithAlpha(0.7f), TextAnchor.MiddleLeft, true);
-                x = k.xMax + 6f + tw + 18f;
-            }
-            if (Mathf.FloorToInt(t * 1.6f) % 2 == 0)
-                Ui.Fill(new Rect(x - 10f, at.Y + 4f, 9f, 2f), CrtStyle.Ink);
-        }
 
         /// GL: the equalizer behind the mountains: the music's bands (MenuBeat.cs) as columns of lit segments rising from the horizon,
         /// mirrored, the bass at the two edges and the highs toward the sun. With no music they rest as a low glowing ridge.
@@ -352,60 +366,77 @@ namespace Arena
             for (int i = 0; i < 4; i++)
                 rows[i] = new Rect(glassL.x + 26f + i * 5f, glassL.y + 40f + i * 70f, 300f, 58f);
             int focus = DlFocus(rows, live);
+            var hov = new float[4];
+            for (int i = 0; i < 4; i++)
+                hov[i] = DlHover(i, rows[i], live);
             if (DlGl())
             {
                 for (int i = 0; i < 4; i++)
                 {
+                    float h = hov[i];
                     var r = rows[i];
+                    r.x += 12f * h;  // hovered, the key slides out to the right
                     bool on = i == focus;
                     Color acc = on ? (i == 0 ? gold : neon) : ink;
                     float sk = 14f;
                     V2 a = new V2(r.x + sk, r.y), b = new V2(r.xMax + sk, r.y), c = new V2(r.xMax - sk, r.yMax), d = new V2(r.x - sk, r.yMax);
+                    if (h > 0.01f)  // a soft glow under it
+                    {
+                        V2 grow = new V2(6f, 6f);
+                        SetColor(Rg(acc, 0.1f * h));
+                        Quad(a - grow, b + new V2(6f, -6f), c + grow, d + new V2(-6f, 6f));
+                    }
                     if (on)
                     {
-                        SetColor(Rg(acc, 0.22f));
+                        SetColor(Rg(acc, 0.22f + 0.1f * h));
                         Quad(a, b, c, d);
                         SetColor(Rg(acc, 0.9f));
-                        Quad(a, new V2(a.X + 8f, a.Y), new V2(d.X + 8f, d.Y), d);
+                        Quad(a, new V2(a.X + 8f + 4f * h, a.Y), new V2(d.X + 8f + 4f * h, d.Y), d);
                     }
                     else
                     {
-                        SetColor(Rg(ink, 0.05f));
+                        SetColor(Rg(ink, 0.05f + 0.12f * h));
                         Quad(a, b, c, d);
                     }
-                    var rim = Rg(acc, on ? 1f : 0.35f);
-                    DlLine(a, b, 1.5f, rim); DlLine(b, c, 1.5f, rim); DlLine(c, d, 1.5f, rim); DlLine(d, a, 1.5f, rim);
-                    DlGlyph(i, new V2(r.x + 40f, r.center.y), 28f, Rg(acc, on ? 1f : 0.55f), t);
+                    if (h > 0.01f)  // a slanted shine sweeping across the key
+                    {
+                        float u = MathX.Fmod(t * 0.9f + i * 0.13f, 1.6f) - 0.3f, x0 = Mathf.Lerp(d.X, c.X, Mathf.Clamp01(u)), x1 = Mathf.Lerp(d.X, c.X, Mathf.Clamp01(u + 0.12f));
+                        if (x1 > x0 + 1f)
+                        {
+                            SetColor(new Rgba(1f, 1f, 1f, 0.14f * h));
+                            Quad(new V2(x0 + 2f * sk, r.y), new V2(x1 + 2f * sk, r.y), new V2(x1, r.yMax), new V2(x0, r.yMax));
+                        }
+                    }
+                    var rim = Rg(acc, on ? 1f : 0.35f + 0.5f * h);
+                    float rw = 1.5f + 0.8f * h;
+                    DlLine(a, b, rw, rim); DlLine(b, c, rw, rim); DlLine(c, d, rw, rim); DlLine(d, a, rw, rim);
+                    DlGlyph(i, new V2(r.x + 40f, r.center.y), 28f + 6f * h, Rg(acc, on ? 1f : 0.55f + 0.45f * h), t);
                 }
                 EndUiGl();
             }
             for (int i = 0; i < 4; i++)
             {
-                var r = rows[i];
+                var hit = rows[i];
+                var r = hit;
+                r.x += 12f * hov[i];
                 bool on = i == focus;
                 Color acc = on ? (i == 0 ? gold : neon) : ink;
                 Ui.Label(new Rect(r.x + 70f, r.y + 8f, 200f, 26f), DlNames[i], 20, on ? Color.white : acc.WithAlpha(0.8f), TextAnchor.MiddleLeft, true);
                 Ui.Label(new Rect(r.x + 70f, r.y + 32f, 230f, 16f), DlDescs[i], 10, (on ? acc : ink).WithAlpha(on ? 0.95f : 0.5f), TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(r.xMax - 40f, r.y, 30f, r.height), (i + 1).ToString(), 16, acc.WithAlpha(on ? 1f : 0.35f), TextAnchor.MiddleCenter, true);
-                if (live && Ui.HitArea(r))
+                if (live && Ui.HitArea(hit))
                     DeskMenuPick(DlPages[i]);
             }
             var quit = new Rect(glassL.x + 22f, glassL.yMax - 62f, 140f, 40f);
-            bool qh = live && quit.Contains(Event.current.mousePosition);
-            if (paint)
-            {
-                Ui.Fill(quit, CrtStyle.Danger.WithAlpha(qh ? 0.25f : 0.1f));
-                Ui.RectEdge(quit, 1f, CrtStyle.Danger.WithAlpha(qh ? 0.9f : 0.5f));
-            }
-            Ui.Label(new Rect(quit.x + 34f, quit.y, quit.width - 40f, quit.height), "QUIT", 14, CrtStyle.Danger, TextAnchor.MiddleLeft, true);
+            float qh = DlHover(4, quit, live);
+            DlFlatKey(quit, CrtStyle.Danger, qh, t);
+            Ui.Label(new Rect(quit.x + 34f + 4f * qh, quit.y, quit.width - 40f, quit.height), "QUIT", 14, Color.Lerp(CrtStyle.Danger, Color.white, 0.35f * qh), TextAnchor.MiddleLeft, true);
             if (DlGl())
             {
-                DlGlyph(4, new V2(quit.x + 18f, quit.center.y), 18f, Rg(CrtStyle.Danger), t);
+                DlGlyph(4, new V2(quit.x + 18f, quit.center.y), 18f + 4f * qh, Rg(Color.Lerp(CrtStyle.Danger, Color.white, 0.3f * qh)), t);
                 EndUiGl();
             }
             if (live && Ui.HitArea(quit))
                 QuitWithSound();
-            Ui.Label(new Rect(quit.xMax + 10f, quit.y, glassL.xMax - quit.xMax - 24f, quit.height), "1-4 SELECT  ·  ESC QUIT", 10, ink.WithAlpha(0.5f), TextAnchor.MiddleRight, true);
 
             // the screen
             DkTitle(new Rect(BayRect.x, BayRect.y - 30f, 200f, 16f), "NOW PLAYING", 11, neon);
@@ -436,7 +467,6 @@ namespace Arena
                 }
                 Ui.Label(new Rect(c.x, c.y + 250f, c.width, 30f), DlName + "'S DISK", 22, Color.white, TextAnchor.MiddleCenter, true);
                 Ui.Label(new Rect(c.x, c.y + 280f, c.width, 18f), "LOADED  ·  CHOOSE A PROGRAM", 11, neon.WithAlpha(0.85f), TextAnchor.MiddleCenter, true);
-                DlKeyHints(new V2(c.center.x, c.yMax - 36f), t);
             }
 
             // the profile and drive, on the right glass
@@ -460,19 +490,14 @@ namespace Arena
             }
             var prof = new Rect(g2.x + 22f, g2.y + 290f, g2.width - 44f, 44f);
             var ej = new Rect(g2.x + 22f, g2.y + 346f, g2.width - 44f, 44f);
-            bool ph = live && prof.Contains(Event.current.mousePosition), eh = live && ej.Contains(Event.current.mousePosition);
-            if (paint)
-            {
-                Ui.Fill(prof, neon.WithAlpha(ph ? 0.22f : 0.08f));
-                Ui.RectEdge(prof, 1f, neon.WithAlpha(ph ? 0.9f : 0.45f));
-                Ui.Fill(ej, DriveAmber.WithAlpha(eh ? 0.22f : 0.08f));
-                Ui.RectEdge(ej, 1f, DriveAmber.WithAlpha(eh ? 0.9f : 0.45f));
-            }
-            Ui.Label(prof, "YOUR PROFILE  ›", 14, Color.Lerp(neon, Color.white, 0.4f), TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(ej.x + 16f, ej.y, ej.width, ej.height), "EJECT DISK", 14, DriveAmber, TextAnchor.MiddleCenter, true);
+            float ph = DlHover(5, prof, live), eh = DlHover(6, ej, live);
+            DlFlatKey(prof, neon, ph, t);
+            DlFlatKey(ej, DriveAmber, eh, t);
+            Ui.Label(new Rect(prof.x + 6f * ph, prof.y, prof.width, prof.height), "YOUR PROFILE  ›", 14, Color.Lerp(neon, Color.white, 0.4f + 0.4f * ph), TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(ej.x + 16f, ej.y, ej.width, ej.height), "EJECT DISK", 14, Color.Lerp(DriveAmber, Color.white, 0.35f * eh), TextAnchor.MiddleCenter, true);
             if (DlGl())
             {
-                var ec = new V2(ej.center.x - 62f, ej.center.y);
+                var ec = new V2(ej.center.x - 62f, ej.center.y - 3f * eh);  // hovered, the eject arrow lifts
                 DlLine(ec + new V2(-8f, 2f), ec + new V2(0f, -7f), 2f, Rg(DriveAmber));
                 DlLine(ec + new V2(0f, -7f), ec + new V2(8f, 2f), 2f, Rg(DriveAmber));
                 DlLine(ec + new V2(-8f, 7f), ec + new V2(8f, 7f), 2f, Rg(DriveAmber));

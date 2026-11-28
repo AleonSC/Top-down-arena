@@ -417,7 +417,7 @@ namespace Arena
         {
             new[] { "Escape|ESC|1|QUIT|r", "-|1", "F1|F1", "F2|F2", "F3|F3", "F4|F4", "-|0.5",
                     "F5|F5", "F6|F6", "F7|F7", "F8|F8", "-|0.5", "F9|F9", "F10|F10", "F11|F11", "F12|F12" },
-            new[] { "BackQuote|`", "Alpha1|1|1|PLAY|g", "Alpha2|2|1|JOIN|b", "Alpha3|3|1|WIKI|b", "Alpha4|4|1|SETTINGS|b", "Alpha5|5", "Alpha6|6",
+            new[] { "BackQuote|`", "Alpha1|1", "Alpha2|2", "Alpha3|3", "Alpha4|4", "Alpha5|5", "Alpha6|6",
                     "Alpha7|7", "Alpha8|8", "Alpha9|9", "Alpha0|0", "Minus|-", "Equals|=", "Backspace|BKSP|2" },
             new[] { "Tab|TAB|1.5", "Q|Q", "W|W", "E|E", "R|R", "T|T", "Y|Y", "U|U", "I|I", "O|O", "P|P", "LeftBracket|[", "RightBracket|]",
                     "Backslash|\\|1.5" },
@@ -617,16 +617,13 @@ namespace Arena
             return true;
         }
 
-        /// The keys the menu doesn't read itself: 1-4, Delete and N (the arrows and Enter it already does; F1 and F2 are the dev menu
-        /// and the log folder, so the menu keys are on the number row). With the Wiki open, the number keys type into its search.
+        /// The keys the menu doesn't read itself: Delete and N (the arrows and Enter it already does). The menu has no number-key
+        /// shortcuts: they're often players' ability keys.
         bool DeskRealKey(KeyCode c)
         {
             if (c == KeyCode.N && (!whoOpen || whoEdit != null))
                 return false;
-            bool number = c == KeyCode.Alpha1 || c == KeyCode.Alpha2 || c == KeyCode.Alpha3 || c == KeyCode.Alpha4;
-            if (number && menuWikiOpen)
-                return false;
-            if (number || c == KeyCode.Delete || c == KeyCode.N)
+            if (c == KeyCode.Delete || c == KeyCode.N)
                 return DeskKeyAction(c, false);
             return false;
         }
@@ -663,10 +660,6 @@ namespace Arena
                 return false;
             switch (c)
             {
-                case KeyCode.Alpha1: DeskMenuPick(BayPage.Play); return true;
-                case KeyCode.Alpha2: DeskMenuPick(BayPage.Join); return true;
-                case KeyCode.Alpha3: DeskMenuPick(BayPage.Wiki); return true;
-                case KeyCode.Alpha4: DeskMenuPick(BayPage.Settings); return true;
                 case KeyCode.Delete:
                     if (!EjectAvailable)
                         return false;
