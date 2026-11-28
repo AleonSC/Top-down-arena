@@ -134,7 +134,6 @@ namespace Arena
                         SaveRun();  // everyone has picked: the save slot holds the run from here (RunSaves.cs)
                         State = MatchState.Fighting;
                         openingBreak = openingHeld = false;
-                        SpringPendingAmbushes();  // ambush rooms opened between waves (MysteryDoors.cs)
                         spawnTimer = WaveNumbers.OpeningDelay;
                         if (SurvivalOn)
                         {
@@ -166,6 +165,7 @@ namespace Arena
                             BeginTimedWave();  // the wave's enemies arrive over a window (TimedWaves.cs)
                             HuntNodeWaveStart();  // an Ambush node: fewer, all at once (HuntMapGame.cs)
                         }
+                        StartPendingAmbushes();  // ambush rooms opened between waves; a breach wave's wait for its warning (MysteryDoors.cs)
                         ModsWaveStart();  // Hunted's quarry, Second Wind back each boss cycle (Modifiers.cs)
                         MarkWaveStart();  // the wave's numbers start from here (WaveReady.cs)
                         DoLog("wave " + Wave + ": " + string.Join(",", spawnQueue));
@@ -179,6 +179,7 @@ namespace Arena
                     }
                     if (DevFreeze)
                         break;  // F1 dev tool: nothing new spawns and the wave doesn't clear (DevTools.cs)
+                    TickPendingAmbushes(dt);  // ambushes held through a breach warning (MysteryDoors.cs)
                     TickRisers(dt);  // Zombie Infection's dead getting back up (Zombies.cs)
                     TickRoomsWave(dt);  // the Expanding arena's rooms (Rooms.cs)
                     if (TickSpawning(dt))
