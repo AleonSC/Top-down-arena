@@ -71,6 +71,14 @@ namespace Arena
 
         static Rgba Rg(Color c, float a = 1f) => c.ToRgba(a);
 
+        /// A heading as the loadout's (ROLE, CLASS...): small phosphor capitals and a line running on from them.
+        void DlHeading(float x, float y, float w, string text)
+        {
+            DkTitle(new Rect(x, y, w, 16f), text, 11);
+            float tw = Ui.TextWidth(text, 11, true) + 10f;
+            Ui.Fill(new Rect(x + tw, y + 8f, w - tw, 1f), CrtStyle.Ink.WithAlpha(0.3f));
+        }
+
         readonly float[] dlHover = new float[7];  // each key's hover, 0 to 1 (the four programs, QUIT, YOUR PROFILE, EJECT DISK)
 
         /// How far key i's hover has eased in (on Repaint it moves toward the pointer being over r: in ~0.15 s, out ~0.25 s).
@@ -353,15 +361,15 @@ namespace Arena
             var glassR = new Rect(874f, 250f, 370f, 432f);
             if (paint)
             {
-                foreach (var g in new[] { glassL, glassR })
-                {
-                    Ui.Fill(g, new Color(0.015f, 0.03f, 0.08f, 0.74f));
-                    Ui.RectEdge(g, 1f, neon.WithAlpha(0.35f));
-                    Ui.Fill(new Rect(g.x, g.y, g.width, 2f), neon.WithAlpha(0.8f));
-                }
-                Ui.Fill(new Rect(BayRect.x - 12f, BayRect.y - 38f, BayRect.width + 24f, BayRect.height + 56f), new Color(0.015f, 0.03f, 0.08f, 0.74f));
+                // the three panels are the lobby loadout's boxes (CrtKit.LoadoutBox: its gradient wash, thin rim and bracket corners)
+                Ui.Fill(glassL, new Color(0.01f, 0.02f, 0.05f, 0.6f));
+                Ui.Fill(glassR, new Color(0.01f, 0.02f, 0.05f, 0.6f));
+                Ui.Fill(new Rect(BayRect.x - 6f, BayRect.y - 38f, BayRect.width + 12f, BayRect.height + 50f), new Color(0.01f, 0.02f, 0.05f, 0.6f));
             }
-            DkTitle(new Rect(glassL.x + 14f, glassL.y + 10f, 200f, 16f), "SELECT PROGRAM", 11, neon);
+            DkPanel(glassL);
+            DkPanel(glassR);
+            DkPanel(new Rect(BayRect.x - 6f, BayRect.y - 38f, BayRect.width + 12f, BayRect.height + 50f));
+            DlHeading(glassL.x + 16f, glassL.y + 12f, glassL.width - 32f, "SELECT PROGRAM");
             var rows = new Rect[4];
             for (int i = 0; i < 4; i++)
                 rows[i] = new Rect(glassL.x + 26f + i * 5f, glassL.y + 40f + i * 70f, 300f, 58f);
@@ -439,12 +447,8 @@ namespace Arena
                 QuitWithSound();
 
             // the screen
-            DkTitle(new Rect(BayRect.x, BayRect.y - 30f, 200f, 16f), "NOW PLAYING", 11, neon);
-            if (paint)
-            {
-                Ui.Fill(BayRect, new Color(0.01f, 0.02f, 0.06f, 0.9f));
-                Ui.RectEdge(BayRect, 1f, neon.WithAlpha(0.4f));
-            }
+            DlHeading(BayRect.x, BayRect.y - 26f, BayRect.width, "NOW PLAYING");
+            DkSub(BayRect, new Color(0f, 0f, 0f, 0.35f));
             if (!DlBay(live, t))
             {
                 var c = BayRect;
@@ -471,7 +475,7 @@ namespace Arena
 
             // the profile and drive, on the right glass
             var g2 = glassR;
-            DkTitle(new Rect(g2.x + 14f, g2.y + 10f, 200f, 16f), "PLAYER ONE", 11, neon);
+            DlHeading(g2.x + 16f, g2.y + 12f, g2.width - 32f, "PLAYER ONE");
             var p = Profile.Current;
             if (DlGl())
             {
