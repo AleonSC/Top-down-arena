@@ -235,7 +235,7 @@ namespace Arena
                 V2 tag = Game.HospIsRoom(z) ? ToUi(z.Pos + V2.FromAngle(z.Aim) * (z.Radius + 46f)) : ToUi(z.Pos + new V2(0f, z.Radius + 26f));
                 var r = new Rect(tag.X - 70f, tag.Y - 9f, 140f, 18f);
                 Ui.Pill(r, new Color(0f, 0f, 0f, 0.6f));
-                Ui.Label(r, (z.Kind == ZoneKind.SafeRoom ? "SAFE ROOM  " : "FIELD HOSPITAL  ") + Mathf.CeilToInt(z.T) + " s", 10, new Color(0.55f, 1f, 0.7f), TextAnchor.MiddleCenter, true);
+                Ui.Label(r, (z.Kind == ZoneKind.SafeRoom ? "SAFE ROOM  " : "FIELD HOSPITAL  ") + Mathf.CeilToInt(z.T) + " s", 10, z.Kind == ZoneKind.SafeRoom ? new Color(1f, 0.86f, 0.6f) : new Color(0.55f, 1f, 0.7f), TextAnchor.MiddleCenter, true);
             }
         }
     }
