@@ -6,7 +6,7 @@ using Arena;
 
 // ARCANIST=tank|healer|dps|shards (mode hud; ZOOM=1.6 for a closer look): the Arcanist's kit (Core/Arcanist.cs, Game/ArcanistLook.cs) drawn by
 // the game's own paths.
-//   shards: three Orbit Shards Arcanists: one circling with a shard flung at a grunt, one in Shard Guard holding five caught shots
+//   shards: three Orbit Shards Arcanists: one circling with a shard flung at a grunt, a time-lapse of a second one's curved way home and two cut shots shattering; one in Shard Guard holding five caught shots
 //     (Refract), one mid Prism Lance (its shards in a spear, Wind 0.8).
 //   tank: Orbit Shards round you (one flung at a grunt), Kinetic Grasp holding a Brute, a Grand Sigil with enemy shots frozen on its rim.
 //   healer: the Glyph Stylus (rune bolts in flight through an ally), a Sanctum Sigil with four of its six runes left.
@@ -58,6 +58,39 @@ static partial class Shot {
       var mine = ring(me, me.Pos, (g1.Pos - me.Pos).Angle);
       mine[0].Sent = true; mine[0].Wind = 0.5f; mine[0].Pos = mine[0].Disp = me.Pos + (g1.Pos - me.Pos) * 0.62f; mine[0].Aim = (g1.Pos - me.Pos).Angle;
       shot(Defs.SmallShot, me.Pos + new V2(-40f, 70f), new V2(150f, -100f), 0);
+      // a second shard on its curved way home, and two shots just cut (their splinters 0.1 s on)
+      V2 turnAt = me.Pos + new V2(-230f, -130f), home = me.Pos + V2.FromAngle(mine[1].Aim - MathX.Pi / 2f) * Game.OsOrbit;
+      mine[1].Sent = true; mine[1].Wind = 0.5f; mine[1].Pos = mine[1].Disp = Game.ShardHomeAt(turnAt, home, 70f, 0.75f);
+      mine[1].Aim = (Game.ShardHomeAt(turnAt, home, 70f, 0.77f) - mine[1].Disp).Angle;
+      var af = BindingFlags.NonPublic | BindingFlags.Instance;
+      var seenT = typeof(ArenaApp).GetNestedType("ShotSeen", BindingFlags.NonPublic);
+      var shatter = typeof(ArenaApp).GetMethod("ShardShatter", af);
+      var partsF = typeof(ArenaApp).GetField("parts", af); var partNF = typeof(ArenaApp).GetField("partN", af);
+      for (int k = 1; k <= 4; k++) {  // a time-lapse of the way home: where that shard was a moment before, every 0.1 of the trip
+        float u = 0.75f - k * 0.15f;
+        var ghost = (Minion)spawnM.Invoke(gm, new object[] { MinionKind.ArcShard, me, Game.ShardHomeAt(turnAt, home, 70f, u), -1f, true });
+        ghost.Pos = ghost.Disp = Game.ShardHomeAt(turnAt, home, 70f, u); ghost.Sent = true; ghost.Wind = 0.5f;
+        ghost.Aim = (Game.ShardHomeAt(turnAt, home, 70f, u + 0.02f) - ghost.Disp).Angle;
+      }
+      var jg = typeof(ArenaApp).GetField("juiceGame", af); var appGame = typeof(ArenaApp).GetField("game", af);
+      if (jg != null && appGame != null) jg.SetValue(app, appGame.GetValue(app));
+      if (seenT != null && shatter != null) {
+        int from = (int)partNF.GetValue(app);
+        foreach (var m in new[] { mine[2], mine[3] }) {
+          var ss = Activator.CreateInstance(seenT, true);
+          seenT.GetField("Pos").SetValue(ss, m.Pos + new V2(4f, 3f)); seenT.GetField("Vel").SetValue(ss, (m.Pos - me.Pos).Normalized() * -170f);
+          seenT.GetField("Radius").SetValue(ss, 4f); seenT.GetField("Kind").SetValue(ss, Defs.SmallShot);
+          shatter.Invoke(app, new object[] { ss });
+        }
+        var arr = (Array)partsF.GetValue(app); int to = (int)partNF.GetValue(app);
+        for (int i = from; i < to; i++) {
+          object o = arr.GetValue(i); var pt = o.GetType();
+          var pos = (V2)pt.GetField("Pos").GetValue(o); var vel = (V2)pt.GetField("Vel").GetValue(o);
+          pt.GetField("Pos").SetValue(o, pos + vel * 0.1f); pt.GetField("Life").SetValue(o, (float)pt.GetField("Life").GetValue(o) - 0.1f);
+          pt.GetField("Rot").SetValue(o, (float)pt.GetField("Rot").GetValue(o) + (float)pt.GetField("Spin").GetValue(o) * 0.1f);
+          arr.SetValue(o, i);
+        }
+      }
       var others = gm.Players.Values.Where(q => q != me).ToList();
       if (others.Count > 0) {
         var gq = others[0];

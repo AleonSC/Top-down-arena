@@ -276,6 +276,28 @@ static partial class Program
         tstep(0.1f);
         Check(tankShards.All(m => m.Wind != 0.8f), "another tap within 5 s doesn't lance (its cooldown)");
 
+        // A flung shard comes home on a curve (a boomerang), not straight back.
+        g.Enemies.Clear();
+        tstep(1f);
+        tank.AimAt = tankPos + new V2(300f, 0f);
+        typeof(Game).GetMethod("SendArcane", flags).Invoke(g, new object[] { tank, MinionKind.ArcShard, Game.ShardReach });
+        var flung = tankShards.FirstOrDefault(m => m.Sent);
+        V2 turn = default;
+        float bow = 0f;
+        bool turned = false;
+        for (int f = 0; f < 90 && flung != null && flung.Sent; f++)
+        {
+            tstep(dt);
+            if (flung.Returning && !turned) { turned = true; turn = flung.Pos; }
+            if (turned && flung.Sent)
+            {
+                V2 d = tankPos - turn;
+                float len = Math.Max(1f, d.Length);
+                bow = Math.Max(bow, Math.Abs((flung.Pos.X - turn.X) * d.Y - (flung.Pos.Y - turn.Y) * d.X) / len);
+            }
+        }
+        Check(flung != null && turned && bow > 20f && !flung.Sent, $"a flung shard turns and comes home on a curve ({bow:F0} px off the straight line), then circles again");
+
         // Kinetic Grasp: lift the biggest enemy near the cursor, hold it, throw it on the second press.
         g.Enemies.Clear();
         make(EnemyType.Grunt, new V2(1500f, 880f));

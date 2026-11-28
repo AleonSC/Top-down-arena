@@ -740,6 +740,7 @@ namespace Arena
                 if (s.Owner == game.MyId)
                     myShotEnds.Add(s.Pos);  // (KillMoments: a kill where your shot ended is yours)
                 BulletEnding(s);
+                ShardShatter(s);  // cut by an Orbit Shard or stopped by Shard Guard (ArcanistLook.cs)
                 if (s.Kind == Defs.FocusArrow || s.Kind == Defs.ScatterArrow)
                     OnBowArrowGone(s);  // a Focus arrow's last gust, a missed Scatter arrow stuck in the floor (BowFocusLook.cs)
                 shotPool.Push(s);
