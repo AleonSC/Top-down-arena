@@ -815,7 +815,7 @@ namespace Arena
                 e.Suppressed = e.Suppress >= SuppressShown;
                 e.Poisoned = e.PoisonT > 0f;
                 e.CatNap = CatNapByte(e);  // a Sleepy Cat's mark or sleep (SleepyCat.cs)
-                e.Dazed = (e.DazeT > 0f || e.StunT > 0f) && e.CatNap < 2;  // (a Stun shows the same stars; a sleeper shows its Zs instead)
+                e.Dazed = (e.DazeT > 0f || e.StunT > 0f) && e.CatNap < 2 && !SigilBound(e);  // (a Stun shows the same stars; a sleeper shows its Zs instead)
             }
             s.Int(ref id);
             s.Byte(ref type);
@@ -875,6 +875,8 @@ namespace Arena
             s.Byte(ref elem);  // Brittle (Brittle.cs) and Dazzled (Dazzled.cs)
             int catNap = !s.Reading ? e.CatNap : 0;
             s.Byte(ref catNap);  // a Sleepy Cat's mark, or its sleep's tenths left (SleepyCat.cs)
+            int sigil = !s.Reading && e.SigilT > 0f ? Math.Min(255, 1 + (int)(e.SigilT * 60f)) : 0;
+            s.Byte(ref sigil);  // a Grand Sigil's rune bind: 1 + its age in 1/60 s, 0 none (Arcanist.cs; the look smooths it)
             var kind = (EnemyType)type;
             if (s.Reading && !Enemies.TryGetValue(id, out e))
             {
@@ -898,6 +900,7 @@ namespace Arena
                 e.Brittle = (elem & 1) != 0;
                 e.Dazzled = (elem & 2) != 0;
                 e.CatNap = (byte)catNap;
+                e.SigilT = sigil > 0 ? (sigil - 1) / 60f + 0.0001f : 0f;
                 e.BlastOwner = blastStacks > 0 ? blastOwner : 0;
                 e.Spawning = spawning;
                 e.Facing = facing;
@@ -1076,6 +1079,8 @@ namespace Arena
             }
             if (z.Kind == ZoneKind.Stampede)  // the herd's walk (Stampede.cs)
                 s.Float(ref z.Marched);
+            if (z.Kind == ZoneKind.MedPylon)  // the teammate its laser is on, 0 none (Engineer.cs)
+                s.Int(ref z.Rider);
             if (z.Kind == ZoneKind.Mammoth)  // where it lands, and the enemy it's charging (MammothFall.cs)
             {
                 s.Vec(ref z.Origin);

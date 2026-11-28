@@ -87,9 +87,20 @@ static partial class Shot {
         if (er == "tank") {
           for (int i = 0; i < 5; i++) { var b = (Minion)spawnM.Invoke(gm, new object[] { MinionKind.VectorBlock, me, new V2(560f + i * 2f, 300f + (i - 2) * 36f), 8f, false }); b.Aim = 0f; b.GuardFrac = 1f; b.T = 6f; }
         } else {
-          var mp = (Zone)addZ.Invoke(gm, new object[] { ZoneKind.MedPylon, me, new V2(560f, 330f), Game.PylonRadius, 100000f }); mp.T = 99990f;
-          var sr = (Zone)addZ.Invoke(gm, new object[] { ZoneKind.SafeRoom, me, new V2(1000f, 520f), Game.SafeDomeRadius, 12f }); sr.T = 8f;
+          var mp = (Zone)addZ.Invoke(gm, new object[] { ZoneKind.MedPylon, me, new V2(560f, 330f), 0f, 100000f }); mp.T = 99990f;
+          var sr = (Zone)addZ.Invoke(gm, new object[] { ZoneKind.SafeRoom, me, new V2(1000f, 520f), Game.HospTentRadius, Game.HospLife }); sr.T = 40f; sr.Aim = float.NaN;
           me.Hp = me.MaxHp * 0.6f;
+          string eb = Environment.GetEnvironmentVariable("ENGBEAM");  // ENGBEAM=1: the Med Pylon's heal laser on a far teammate across the arena (ZOOM=2 CAMAT=720,380)
+          if (eb != null) {
+            gm.Zones.Remove(sr.Id);
+            mp.Pos = new V2(480f, 470f); mp.Radius = 0f;
+            var mate = gm.Players.Values.FirstOrDefault(q => q != me);
+            V2 at = new V2(900f, 270f);
+            if (mate != null) { mate.Pos = mate.Disp = at; mate.Hp = mate.MaxHp * 0.45f; mate.Aim = 0.3f; }
+            if (mate != null) mp.Rider = mate.Id;
+            me.Pos = me.Disp = new V2(150f, 680f);
+            put(EnemyType.Grunt, new V2(700f, 300f), MathX.Pi * 1.2f);
+          }
         }
       }
       string el = Environment.GetEnvironmentVariable("ENGLOOT");  // ENGLOOT=<0-4>: a Breach room's loot node beside you (0 vectors, 1 crate, 4 ambush)

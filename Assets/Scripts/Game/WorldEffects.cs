@@ -28,6 +28,7 @@ namespace Arena
             d[(int)FxKind.Boom] = DrawFxBoom;
             d[(int)FxKind.BloodFreeze] = (fx, f, t) => DrawBloodFreeze(fx);  // BloodFreezeLook.cs
             d[(int)FxKind.Shockwave] = (fx, f, t) => DrawShockwave(fx);  // ShockwaveLook.cs
+            d[(int)FxKind.GraspBurst] = (fx, f, t) => DrawGraspBurst(fx, f);  // ArcanistLook.cs
             d[(int)FxKind.Sentry] = (fx, f, t) => DrawSentryFx(fx);  // SentryNovaLook.cs
             d[(int)FxKind.Nova] = (fx, f, t) => DrawNovaFx(fx);  // SentryNovaLook.cs
             d[(int)FxKind.Debris] = (fx, f, t) => DrawDebrisFx(fx, f);  // PropsLook.cs

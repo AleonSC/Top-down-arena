@@ -50,7 +50,7 @@ namespace Arena
             float cut = 0f;
             foreach (var z in Zones.Values)
             {
-                if (z.DamageCut > 0f && p.Pos.WithinReach(z.Pos, z.Radius))
+                if (z.DamageCut > 0f && CutsAt(z, p.Pos))
                     cut = Math.Max(cut, z.DamageCut);
                 if (InBath(z, p.Pos, 0f))
                     cut = Math.Max(cut, BathGuard);  // standing in anyone's Bloodbath (Bloodbath.cs)
