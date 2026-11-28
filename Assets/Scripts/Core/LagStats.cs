@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Text;
 
 namespace Arena
@@ -71,12 +70,6 @@ namespace Arena
         /// While true the strip stops moving (Shift+F5): the totals keep counting, the picture holds still.
         public bool Frozen;
 
-        /// A file to append a CSV row to every quarter second, or null (Settings > Gameplay > "Log lag to a file").
-        public string LogPath;
-        readonly StringBuilder pendingCsv = new StringBuilder();
-        double lastFlush;
-        public const string CsvHeader = "time_s,ping_ms,snapshot_gap_ms,frame_ms_max,fps,kb_in_s,kb_out_s,event";
-
         public void Reset(double now)
         {
             Array.Clear(ping, 0, Cols);
@@ -113,10 +106,6 @@ namespace Arena
             lastStallMs = 0f;
             PlayerPing.Clear();
             Frozen = false;
-            pendingCsv.Length = 0;
-            lastFlush = now;
-            if (LogPath != null)
-                StartLog();
         }
 
         /// A round trip came back (ms).
@@ -185,8 +174,6 @@ namespace Arena
         {
             Advance(now);
             Marks.Add(new LagMark { T = now, Kind = kind, Label = label });
-            if (LogPath != null)
-                pendingCsv.Append(Fmt(now - Started)).Append(",,,,,,,").Append(label).Append('\n');
         }
 
         /// Close every column that has ended by `now`.
@@ -210,15 +197,10 @@ namespace Arena
             }
             while (Marks.Count > 0 && Marks[0].T < now - Cols * ColSec - 1.0)
                 Marks.RemoveAt(0);
-            if (LogPath != null && now - lastFlush >= 5.0)
-                Flush(now);
         }
 
         void Push(float p, float g, float f, float rate, float inK, float outK)
         {
-            if (LogPath != null)
-                pendingCsv.Append(Fmt(colStart + ColSec - Started)).Append(',').Append(float.IsNaN(p) ? "" : Fmt(p)).Append(',').Append(Fmt(g)).Append(',')
-                    .Append(Fmt(f)).Append(',').Append(Fmt(rate)).Append(',').Append(Fmt(inK)).Append(',').Append(Fmt(outK)).Append(",\n");
             if (Frozen)
                 return;
             ping[head] = p;
@@ -232,7 +214,6 @@ namespace Arena
             filled = Math.Min(Cols, filled + 1);
         }
 
-        static string Fmt(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 
         // --- Reading the strip ------------------------------------------------------------
 
@@ -371,40 +352,5 @@ namespace Arena
         }
 
         static string R(float v) => float.IsNaN(v) ? "-" : ((int)Math.Round(v)).ToString(CultureInfo.InvariantCulture);
-
-        // --- The CSV log ----------------------------------------------------------------------
-
-        void StartLog()
-        {
-            try
-            {
-                string dir = Path.GetDirectoryName(LogPath);
-                if (!string.IsNullOrEmpty(dir))
-                    Directory.CreateDirectory(dir);
-                if (!File.Exists(LogPath))
-                    File.WriteAllText(LogPath, CsvHeader + "\n");
-            }
-            catch (Exception)
-            {
-                LogPath = null;  // can't write there: stop trying
-            }
-        }
-
-        /// Append what's gathered to the log file (every 5 s, and when the run ends).
-        public void Flush(double now)
-        {
-            lastFlush = now;
-            if (LogPath == null || pendingCsv.Length == 0)
-                return;
-            try
-            {
-                File.AppendAllText(LogPath, pendingCsv.ToString());
-            }
-            catch (Exception)
-            {
-                LogPath = null;
-            }
-            pendingCsv.Length = 0;
-        }
     }
 }

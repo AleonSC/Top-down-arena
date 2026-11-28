@@ -16,12 +16,11 @@ reference: README → *Playing with a friend* → *Lag chart (F5)*.
 | Event ticks | `Game.MarkLagEvents`, every 6 steps: wave start, a boss arriving, a bullet storm (450+ enemy bullets; it ends below 300) |
 | Freeze (Shift+F5) | `LagStats.Frozen`: the strip stops, totals keep counting |
 | Copy summary (Ctrl+F5) | `LagStats.Summary` → `GUIUtility.systemCopyBuffer` |
-| CSV log | `LagStats.LogPath` (flushed every 5 s and when the run ends). Nothing in the game sets it since the Settings toggle was removed (Nov 28); only the `lag` suite writes one |
 
 ## Controls and settings
 
 F5 cycles off → pill → chart, saved in PlayerPrefs (`lag_chart`), so per machine, not per profile. (Settings no longer has
-a Lag chart row or the Log lag to a file switch: removed Nov 28.) F5 can't be given to an action in
+a Lag chart row, and the CSV log is gone: both removed Nov 28.) F5 can't be given to an action in
 Keybinds.
 
 ## Checking it

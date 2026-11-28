@@ -30,8 +30,6 @@ namespace Arena
                 lagWave = -1;
                 lagBoss = lagStorm = false;
             }
-            else if (!Running && lagWasRunning)
-                Lag.Flush(now);
             lagWasRunning = Running;
             var net = session.Net;
             if (net != null)

@@ -4,7 +4,7 @@ using System.Linq;
 using Arena;
 
 // The lag chart (Core/LagStats.cs, LagNet.cs; drawn by Game/LagChartUi.cs). First LagStats on its own with a made-up
-// clock: columns, a stall, the ping totals and p95, the 1% low, quality, freezing, marks, the summary and the CSV log.
+// clock: columns, a stall, the ping totals and p95, the 1% low, quality, freezing, marks, and the summary.
 // Then a real host and client: pings four times a second, every player's ping shared, bytes counted, snapshots noted and
 // a wave start marked.
 static partial class Program
@@ -13,8 +13,6 @@ static partial class Program
     {
         // --- LagStats alone ---------------------------------------------------------------
         var lag = new LagStats();
-        string dir = Path.Combine(Path.GetTempPath(), "arena-lag-" + Guid.NewGuid().ToString("N").Substring(0, 6));
-        lag.LogPath = Path.Combine(dir, "test.csv");
         double t0 = 50.0;
         lag.Reset(t0);
         double nextSnap = t0, nextPing = t0;
@@ -74,11 +72,6 @@ static partial class Program
         Check(sum.Contains("Ping: min 40") && sum.Contains("Stalls") && sum.Contains("1% low") && sum.Contains("Bo 63 ms") && sum.Contains("version " + Session.ProtocolVersion),
             "the copied summary has the ping, stalls, frame rate, players and version");
 
-        lag.Flush(end + 6.0);
-        string[] csv = File.ReadAllLines(lag.LogPath);
-        Console.WriteLine("  lag: the CSV has {0} lines; line 2: {1}", csv.Length, csv.Length > 1 ? csv[1] : "-");
-        Check(csv[0] == LagStats.CsvHeader && csv.Length > 80 && csv.Any(l => l.EndsWith(",W2")), "the CSV log: header, a row per column, the mark");
-        Directory.Delete(dir, true);
 
         // --- Over the network --------------------------------------------------------------
         int port = nextPort++;
