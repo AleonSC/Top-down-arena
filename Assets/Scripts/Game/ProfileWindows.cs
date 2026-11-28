@@ -17,6 +17,13 @@ namespace Arena
             if (profileTab != 1 || sel != 2)
                 tierScroll = -1f;
             BeginPanelAnim("profile" + profileTab + "_" + sel);
+            DrawProfileSectionBody(p, t, sel);
+            EndPanelAnim();
+        }
+
+        /// What an option shows, in DrawerPanel (the cabinet's window, or the full-screen profile's section area).
+        void DrawProfileSectionBody(Profile p, float t, int sel)
+        {
             switch (profileTab)
             {
                 case 0:
@@ -49,7 +56,6 @@ namespace Arena
                     DrawUnlocksWindow(p, t, sel);
                     break;
             }
-            EndPanelAnim();
         }
 
         // --- Pieces ------------------------------------------------------------------------------------------------------------
