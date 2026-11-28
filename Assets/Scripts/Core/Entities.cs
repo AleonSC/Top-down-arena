@@ -101,6 +101,7 @@ namespace Arena
         GongCut,
         GongShow,  // GongShow: Five Shadow Gong's gong for the whole cast (Pos = the gong, Pos2 = where the Ninja stood, Radius = their id, Dur = the cast + the gong's fade); GongCut: a shadow appearing (Pos = Pos2) or cutting from Pos to Pos2, lasting until the shadows vanish (Radius = the Ninja's id * 10 + the shadow); GongSplit: an enemy cut at the sheathe (Pos = it, Pos2 = Pos + the cut's way, Radius = its size, Color = its colour; Core/FiveShadowGong.cs, Game/FiveShadowGongLook.cs)
         GongSplit,
+        GraspBurst,  // Kinetic Grasp's thrown knot landing (Radius = the burst's reach; Core/Arcanist.cs, Game/ArcanistLook.cs)
         Graze,
         GreatRend,
         HalberdPoke,
@@ -872,9 +873,10 @@ namespace Arena
         public bool BotFireWas;      // host: Engineer robot weapons: Fire was held last tick (a fresh click on an enemy sends the robot at it)
         public float BotSummonT;     // host: a robot was just summoned: no attack for this long (or until Fire is let go)
         public float DraftCarry;     // host: Engineer: Draftsman's part-vectors not yet paid
-        // The Arcanist (Arcanist.cs). Replicated (SyncArcanist): the enemy Kinetic Grasp holds (0: none), the Orbit Shards' guard
-        // (Alt held), Runic Array's time left (its rift). Host: how long the grasp has held.
-        public int KgHeld;
+        // The Arcanist (Arcanist.cs). Replicated (SyncArcanist): the enemies Kinetic Grasp's knot holds and whether it's been thrown,
+        // the Orbit Shards' guard (Alt held), Runic Array's time left (its rift). Host: how long the knot has been held.
+        public readonly List<int> KgHeld = new List<int>();
+        public bool KgThrown;
         public bool ShardGuard;
         public int ShardCaught;          // replicated: shots Shard Guard holds, fired back when Alt is let go (Refract, Arcanist.cs)
         public float ArrayT, KgT;
