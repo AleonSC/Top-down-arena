@@ -192,6 +192,9 @@ namespace Arena
         /// Weapons you hold to charge and let go to fire: the Mender's Bow, the Railgun, the Warhammer, the Golem Staff's boulder, Arc Lightning, the Imp Caller and the Gore Mortar.
         public static bool ChargeWeapon(WeaponId w) => Defs.WeaponOf(w).Charge;  // (WeaponDef.Charge)
 
+        /// The player's weapon charges right now: a charge weapon, but not the Warhammer in its Swing stance (HammerSwing.cs).
+        public static bool ChargesNow(Player p) => ChargeWeapon(p.Weapon.Id) && !HamSwinging(p);
+
         /// 0 for a tap, 1 at full draw.
         public float BowCharge(Player p, float draw) => MathX.Clamp01((draw - BowMinDraw) / Math.Max(0.01f, BowFull(p) - BowMinDraw));
 
@@ -226,7 +229,7 @@ namespace Arena
             bowCd -= dt;
             float release = 0f;
             bowFocusOut = false;
-            if (!ChargeWeapon(me.Weapon.Id) || me.Downed || me.ParryActive || me.StunShots > 0)
+            if (!ChargesNow(me) || me.Downed || me.ParryActive || me.StunShots > 0)
                 bowDraw = -1f;  // the shield (or going down) cancels a draw
             else if (firing)
             {

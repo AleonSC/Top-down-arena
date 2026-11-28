@@ -267,6 +267,10 @@ namespace Arena
                         DrawHalberdStepFx(fx, true);  // HalberdLook.cs
                     else if (fx.Kind == FxKind.HalberdPoke)
                         DrawHalberdPokeFx(fx, true);
+                    else if (fx.Kind == FxKind.HammerSwing)
+                        DrawHamStepFx(fx, true);  // HammerSwingLook.cs
+                    else if (fx.Kind == FxKind.HammerStance && fx.T < fx.Dur && game.Players.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out Player hp) && !hp.Downed)
+                        DrawHamFlip(hp, fx, true);
                 }
             DrawKusariInk();  // the Kusarigama's throw line, ensō and splashes (KusarigamaLook.cs)
         }
@@ -775,8 +779,10 @@ namespace Arena
         /// into, so it moves smoothly in and out of the animation, as the Halberd does (HalberdLook.cs).
         void DrawHammerIdle(Player p, float t)
         {
-            if (!fxOn || p.Weapon.Id != WeaponId.Warhammer || p.Downed || HammerBusy(p))
+            if (!fxOn || p.Weapon.Id != WeaponId.Warhammer || p.Downed)
                 return;
+            if (DrawHamStance(p, t) || HammerBusy(p))
+                return;  // the Swing stance or the flip (HammerSwingLook.cs), or the slam drawing it
             float d = 16f + Game.MeleeReach(p, p.Weapon.Reach) * 0.65f;
             HammerPose(p.Disp, p.Aim, d, HammerEase(p, 0.3f) - 0.03f * Mathf.Sin(t * 2.6f), 1f, false, 0f, true, p.Def.Color);
         }
@@ -833,6 +839,14 @@ namespace Arena
                 return;
             float a, h, r;
             HammerArc(aim, d, f, out a, out h, out r);
+            HammerAt(o, a, h, r, alpha, hands, arm, 0f, 1f);
+        }
+
+        /// The hammer with its head `r` px out at angle `a`, `h` up (0 the floor, 1 raised): the handle, the shadow, the hands
+        /// and the head. `spike` (0-1) grows the Swing stance's brass spikes on both faces; `twist` squeezes the head across
+        /// the handle (1 flat on, 0 edge-on: the stance flip's turn; HammerSwingLook.cs).
+        void HammerAt(V2 o, float a, float h, float r, float alpha, bool hands, Rgba arm, float spike, float twist)
+        {
             V2.Axes(a, out V2 dir, out V2 side);
             V2 ground = o + dir * r, head = ground + new V2(0f, -26f * h);
             float sk = 1f - 0.5f * h;
@@ -856,16 +870,18 @@ namespace Arena
                 Circle(h2, 4f, leather, 14);
             }
             float sc = 1f + 0.55f * h;
-            V2 hx = dir * 9f * sc, hy = side * 16f * sc;
+            V2 hx = dir * 9f * sc, hy = side * 16f * sc * twist;
             SetColor(new Rgba(0.42f, 0.4f, 0.37f, alpha));  // dull stone-grey iron, nothing glowing (Quake)
             Quad(head - hx - hy, head + hx - hy, head + hx + hy, head - hx + hy);
             SetColor(new Rgba(0.64f, 0.61f, 0.57f, alpha));
             Quad(head - hx - hy, head + hx - hy, head + hx - hy * 0.4f, head - hx - hy * 0.4f);  // the lit side
             Line(head - hx * 0.8f - hy, head - hx * 0.8f + hy, 1f, new Rgba(1f, 1f, 1f, 0.35f * alpha));
-            V2 bandY = side * 5f * sc;
+            V2 bandY = side * 5f * sc * twist;
             SetColor(new Rgba(0.72f, 0.6f, 0.29f, alpha));  // brass bands on both striking faces
             Quad(head - hx - hy, head + hx - hy, head + hx - hy + bandY, head - hx - hy + bandY);
             Quad(head - hx + hy - bandY, head + hx + hy - bandY, head + hx + hy, head - hx + hy);
+            if (spike > 0f)
+                HammerSpikes(head, hx, hy, spike, alpha);  // the Swing stance's brass spikes (HammerSwingLook.cs)
         }
 
                 /// The owner's body colour, for the arms that hold the hammer.
