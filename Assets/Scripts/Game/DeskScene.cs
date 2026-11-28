@@ -33,6 +33,8 @@ namespace Arena
         int deskSlotProfile = -1;
         string deskDiskName = "";
         const float DeskLoadLen = 4.2f, DeskLoadMove = 1.6f, DeskReadEnd = 2.5f, DeskZoomAt = 2.9f;
+        const float DeskMenuWarmAt = 1.9f;  // READING..., the disk in: the menu's warm-up draw (DrawDeskTextures)
+        bool deskMenuWarm;
         const float DeskEjectLen = 3.1f, DeskUnzoomEnd = 1.1f, DeskOutAt = 1.5f;
 
         // --- Layout (world units; left-handed, y up, the camera looks along +z) -----------------------------------------------
@@ -93,8 +95,12 @@ namespace Arena
         void StartDeskLoad(string id)
         {
             whoOpen = false;
-            WhoRefresh();
             int slot = whoList.FindIndex(p => p.Id == id);
+            if (slot < 0)
+            {
+                WhoRefresh();  // (the list is read from disk: only when it's stale, not on every pick)
+                slot = whoList.FindIndex(p => p.Id == id);
+            }
             menuIntroDone = true;  // the menu's own intro (the machine's) never plays here
             menuIntroT = MenuIntroLen;
             ShutBay();
@@ -144,6 +150,7 @@ namespace Arena
                 EndDeskMove();
                 return;
             }
+            dt = Mathf.Min(dt, EnterMaxStep);  // a hitch pauses the move instead of jumping it ahead (as the lobby's entrance, LobbyEnter.cs)
             deskT += fxReduced ? dt * 1.6f : dt;
             PlayDeskCues(deskPrevT, deskT);
             deskPrevT = deskT;
@@ -156,7 +163,10 @@ namespace Arena
             bool ejecting = deskEject;
             deskLoad = deskEject = false;
             if (ejecting)
+            {
                 OpenWho();
+                deskWhoInAt = Time.unscaledTime;  // its keys and windows fade back in (DeskWho.cs)
+            }
         }
 
         static readonly Sfx[] DeskLoadSfx = { Sfx.ProfSelect, Sfx.DiskFly, Sfx.DiskTip, Sfx.DiskSlide, Sfx.DiskClick, Sfx.DiskRead, Sfx.DiskReady, Sfx.BossWhoosh };
@@ -750,6 +760,14 @@ namespace Arena
             try
             {
                 RenderTexture.active = deskRt;
+                if (!deskMenuWarm && deskLoad && deskT >= DeskMenuWarmAt && deskT < DeskZoomAt)
+                {
+                    // the menu drawn once (then cleared) while the drive reads, so its first draw (fonts, models, the code's first run)
+                    // isn't a hitch as the zoom starts
+                    deskMenuWarm = true;
+                    DrawDeskGlassBackground();
+                    DrawDeskMenu(false);
+                }
                 GL.Clear(true, true, Color.black);
                 bool menu = deskLoad && deskT >= DeskZoomAt || deskEject && deskT < DeskUnzoomEnd;
                 if (menu)

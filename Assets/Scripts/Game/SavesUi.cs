@@ -67,7 +67,7 @@ namespace Arena
         void ContinueSave(RunSave s)
         {
             if (session.HostResume(s, Port(), nameText))
-                addressList = string.Join(", ", NetPeer.LocalAddresses().ToArray());
+                addressList = HostAddresses();
         }
 
         /// A delete that needs a second click: the first one arms it.

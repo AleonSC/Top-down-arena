@@ -65,6 +65,17 @@ place of the scan wipe; the owner first had it zoom into the sun, then picked th
 above with a digital animation (`DrawGridLobby`). The lobby's boxes and the menu's panels are see-through (`LobbyBoxAlpha`,
 `LobbyKit.WashAlpha`).
 
+## Smoothness (Nov 28)
+
+- Who's playing?'s keys and windows fade out as the disk lifts (`DrawDeskWhoLeaving`) and back in after an eject, instead of cutting.
+- The menu is drawn once, out of sight, while the drive reads (`DeskMenuWarmAt`), so its first draw isn't a hitch as the zoom starts;
+  the desk's clock steps at most 1/30 s, so a hitch pauses the move instead of jumping it.
+- The grid dive: one CRT glass stays on throughout (it used to fade with the menu and cut back in at 1.2 s); the grid no longer pops
+  rows and columns in as it tips (`DrawGridAt`); it is straight down by 1 s, so the lobby's grid fades in over the same grid.
+- The lobby's first-frame costs moved out of the dive: the loadout preview (`ShowcaseHeldBack`, until 1.3 s), the lobby's first draw
+  (`WarmLobbyDraw` at 1.6 s, during the log), and the network address lookup (on a worker thread, `LookUpAddresses`). The power-on's
+  reveal cuts the grid's lines to the opening band.
+
 ## Open questions
 
 - The disks' arc shows up to about 7 at once; with many profiles, should it fade more toward the ends?

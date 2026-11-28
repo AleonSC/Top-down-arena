@@ -22,6 +22,23 @@ namespace Arena
             Ui.Fill(new Rect(x + tw, y + 8f, w - tw, 1f), CrtStyle.Ink.WithAlpha(0.3f));
         }
 
+        const float DeskWhoFade = 0.3f;
+        float deskWhoInAt = -10f;  // when an eject ended: the keys and windows fade back in over DeskWhoFade (DiskCarousel.cs)
+
+        /// While a disk goes into the drive: the keys and windows fade out as it lifts, instead of vanishing on the pick (DeskScene.cs).
+        void DrawDeskWhoLeaving()
+        {
+            if (!deskLoad || Event.current.type != EventType.Repaint)
+                return;
+            float a = 1f - Seg(deskT, 0f, DeskWhoFade);
+            if (a <= 0f)
+                return;
+            bool noHit = Ui.NoHit;
+            Ui.NoHit = true;
+            try { WithAlpha(a, () => DrawDeskWho(false, false)); }
+            finally { Ui.NoHit = noHit; }
+        }
+
         void DrawDeskWho(bool live, bool editing)
         {
             var oldAccent = CrtStyle.Accent;

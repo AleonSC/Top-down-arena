@@ -31,7 +31,7 @@ namespace Arena
         void DrawGridAt(float pitch, float scroll, Rgba col, float t)
         {
             float k = pitch / (MathX.Pi / 2f);
-            float zFar = Mathf.Lerp(30f, 1.4f, k), zNear = k > 0.75f ? -1.4f : 0.05f;
+            float zFar = Mathf.Lerp(30f, 1.4f, k), zNear = -1.4f;  // (cut to what's in front of the camera, zClip: no rows popping in as it tips)
             float xMax = Mathf.Lerp(14f, 2.4f, k);
             float sp = Mathf.Sin(pitch), cp = Mathf.Cos(pitch);
             float zClip = cp > 1e-3f ? Mathf.Max(zNear, (0.05f - GridCamH * sp) / cp) : zNear;  // nearer than this is behind the camera
@@ -46,11 +46,14 @@ namespace Arena
                 if (Mathf.Abs(a.Y - lastY) < 5f)
                     continue;  // rows bunched up toward the horizon
                 lastY = a.Y;
-                float fade = Mathf.Clamp01(1.15f - Mathf.Abs(z) / zFar);
+                float fade = Mathf.Clamp01(1.15f - Mathf.Abs(z) / zFar) * FarEdge(z, zFar, k);
                 Line(a, b, 1.4f, col.WithAlpha(col.A * fade));
             }
             for (float x = -Mathf.Floor(xMax / GridStep) * GridStep; x <= xMax + 0.001f; x += GridStep)
             {
+                float side = Mathf.Lerp(1f, Mathf.Clamp01((xMax - Mathf.Abs(x)) / (2f * GridStep)), k);  // tipping, the outer columns fade out instead of popping off
+                if (side <= 0f)
+                    continue;
                 const int pieces = 3;  // (straight on screen; in pieces only so it fades with distance)
                 float z0All = Mathf.Max(zClip, Mathf.Abs(x) / 1.2f - 1f);  // a column starts where the view is wide enough to hold it
                 if (z0All >= zFar)
@@ -60,17 +63,20 @@ namespace Arena
                     float z0 = Mathf.Lerp(z0All, zFar, i / (float)pieces), z1 = Mathf.Lerp(z0All, zFar, (i + 1) / (float)pieces);
                     if (!GridProject(x, z0, pitch, out var a) || !GridProject(x, z1, pitch, out var b))
                         continue;
-                    float fade = Mathf.Clamp01(1.15f - Mathf.Abs(z0 + z1) / 2f / zFar);
+                    float fade = Mathf.Clamp01(1.15f - Mathf.Abs(z0 + z1) / 2f / zFar) * side;
                     Line(a, b, 1.4f, col.WithAlpha(col.A * fade));
                 }
             }
         }
 
+        /// Tipping (k above 0), rows fade out toward the far end instead of popping in and out there as they scroll and zFar shrinks.
+        static float FarEdge(float z, float zFar, float k) => k <= 0f ? 1f : Mathf.Lerp(1f, Mathf.Clamp01((zFar - Mathf.Abs(z)) / (0.15f * zFar)), k);
+
         /// New run from the 3D desk's menu, e seconds in (to CrtGrowTo): the camera tips down to look straight at the grid. The sky,
         /// sun, equalizer and mountains slide up and away with the horizon, the title and panels fade, and the grid is left below.
         void DrawDeskGridDive(float e, float t)
         {
-            float k = Seg(e, 0.05f, 1.1f);
+            float k = Seg(e, 0.05f, 1f);  // (straight down by 1 s, so the lobby's grid fades in over the same grid, not one at another angle)
             float pitch = (MathX.Pi / 2f) * k * k * (3f - 2f * k);
             Color ink = CrtStyle.Ink, neon = new Color(0.32f, 0.78f, 1f);
             var full = new Rect(0f, 0f, W, H);
@@ -106,7 +112,7 @@ namespace Arena
                 uiShift = new V2(oldShift.X, oldShift.Y + drop);
                 bool noHit = Ui.NoHit;
                 Ui.NoHit = true;
-                deskMenuNoScene = true;
+                deskMenuNoScene = true;  // (and no glass: the lobby's stays on over the whole dive, LobbyCrt.cs)
                 deskMenuNoModels = true;
                 deskMenuClipY = 0f;
                 WithAlpha(menuA, () => DrawDeskMenu(false));
@@ -117,7 +123,7 @@ namespace Arena
                 GUI.matrix = old;
             }
             // settling into the lobby's own background
-            float lobbyA = Seg(e, 0.9f, 1.15f);
+            float lobbyA = Seg(e, 0.95f, 1.18f);
             if (lobbyA > 0f)
                 DrawGridLobby(t, lobbyA);
         }
