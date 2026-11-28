@@ -434,6 +434,43 @@ namespace Arena
             }
         }
 
+        static readonly Rgba ShardAmber = new Rgba(1f, 0.78f, 0.38f);
+
+        /// An enemy shot just gone (Juice.cs ShotsGone): if an Orbit Shard was on it, it shatters into amber splinters with a pale
+        /// flash; if it died on a Shard Guard ring, a small violet ring where it was caught. (Worked out on each screen: no message.)
+        void ShardShatter(ShotSeen s)
+        {
+            if (game == null || !Defs.IsEnemyShot(s.Kind))
+                return;
+            bool cut = false;
+            foreach (var m in game.Minions.Values)
+                if (m.Kind == MinionKind.ArcShard && m.Disp.CloserThan(s.Pos, Game.ShardCut + s.Radius + 12f))
+                {
+                    cut = true;
+                    break;
+                }
+            if (!cut)
+            {
+                foreach (var p in game.Players.Values)
+                    if (p.ShardGuard && Mathf.Abs((s.Pos - p.Disp).Length - Game.ShardGuardR) < s.Radius + 14f)
+                    {
+                        Ring(s.Pos, 12f, 0.2f, ArcViolet);
+                        Sparks(s.Pos, ArcPale, 3, 80f, 0.2f, 1.2f);
+                        return;
+                    }
+                return;
+            }
+            V2 heading = s.Vel.LengthSq > 1f ? s.Vel.Normalized() : V2.FromAngle(Rnd(0f, MathX.Tau));
+            for (int k = 0; k < 5; k++)  // splinters, thrown on along the shot's way and out to the sides
+            {
+                float a = heading.Angle + Rnd(-1.3f, 1.3f), sp = Rnd(70f, 180f), a0 = Rnd(0.3f, 1.2f);
+                AddPart(new Part { Kind = PShard, Pos = s.Pos, Vel = V2.FromAngle(a) * sp, A0 = a0, A1 = -a0 * Rnd(0.6f, 1f), Size = Rnd(4f, 6.5f),
+                    Rot = a, Spin = Rnd(-14f, 14f), Life = 0.5f, Max = 0.5f, Col = ShardAmber });
+            }
+            Sparks(s.Pos, ArcPale, 4, 150f, 0.22f, 1.6f);
+            Ring(s.Pos, 14f, 0.2f, ArcPale);
+        }
+
         readonly Dictionary<int, float> guardSeen = new Dictionary<int, float>();  // player -> when this screen first saw their guard up
 
         /// Shard Guard: a turning rune ring at ShardGuardR with a hex lattice inside, three bright arcs running round it, and the shots

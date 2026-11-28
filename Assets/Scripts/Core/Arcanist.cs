@@ -161,6 +161,7 @@ namespace Arena
                 return;
             V2 at = ClampToArena(p.Pos + (p.AimAt - p.Pos).LimitLength(reach * PierceReach(p)), 10f);  // Piercing Rounds send it farther
             var e = kind == MinionKind.ArcBlade ? NearestEnemy(at, BladePick, by: p.Id) : null;
+            shardHome.Remove(pick.Id);
             pick.Goal = at;
             pick.GoalEnemy = e != null ? e.Id : 0;
             pick.Sent = true;
@@ -317,6 +318,11 @@ namespace Arena
             var hits = ArcHits(m);
             var w = owner.Weapon;
             float dmg = w.Damage * owner.Stats.DmgMult * HomingCost(owner);
+            if (m.Returning && !blade)
+            {
+                MoveShardHome(m, slot, hits, dmg, owner, dt);
+                return;
+            }
             if (m.Returning)
             {
                 V2 back = slot - m.Pos;
@@ -376,6 +382,55 @@ namespace Arena
                 m.Returning = true;
                 hits.Clear();  // the way back cuts everything again
             }
+        }
+
+        class HomeRun { public V2 From; public float Side, T, Dur; }
+        readonly Dictionary<int, HomeRun> shardHome = new Dictionary<int, HomeRun>();  // host: a shard on its curved way home
+
+        public const float ShardCurve = 70f, ShardCurveShare = 0.35f;  // the way home bows out sideways this far (at most this share of the trip)
+
+        /// A shard flying home: a boomerang curve from where it turned to its place in the orbit (which moves with you), slow at the turn
+        /// and the catch, bowing out to one side (alternate shards the other way). It cuts what it passes, as on the way out.
+        void MoveShardHome(Minion m, V2 slot, HashSet<int> hits, float dmg, Player owner, float dt)
+        {
+            HomeRun run;
+            if (!shardHome.TryGetValue(m.Id, out run))
+            {
+                float d = (slot - m.Pos).Length;
+                shardHome[m.Id] = run = new HomeRun
+                {
+                    From = m.Pos,
+                    Dur = Math.Max(0.18f, Math.Min(0.6f, d / ShardBack * 1.25f)),
+                    Side = (m.Id % 2 == 0 ? 1f : -1f) * Math.Min(ShardCurve, d * ShardCurveShare),
+                };
+            }
+            run.T += dt;
+            float u = Math.Min(1f, run.T / run.Dur);
+            V2 was = m.Pos;
+            m.Pos = ShardHomeAt(run.From, slot, run.Side, u);
+            m.Wind = 0.5f;
+            if ((m.Pos - was).LengthSq > 0.01f)
+                m.Aim = (m.Pos - was).Angle;
+            if (u >= 1f)
+            {
+                shardHome.Remove(m.Id);
+                m.Pos = slot;
+                m.Sent = m.Returning = false;
+                hits.Clear();
+                return;
+            }
+            ArcCut(m, owner, hits, dmg, ShardHitR);
+        }
+
+        /// Where a shard is `u` (0..1) along its curved way home from `from` to `to`, bowed `side` px to its left.
+        public static V2 ShardHomeAt(V2 from, V2 to, float side, float u)
+        {
+            float e = (1f - (float)Math.Cos(Math.PI * u)) * 0.5f;
+            V2 d = to - from;
+            float len = d.Length;
+            V2 perp = len > 0.01f ? new V2(-d.Y, d.X) / len : new V2(0f, 0f);
+            V2 c = (from + to) * 0.5f + perp * side * 2f;  // (a quadratic's middle reaches half its control's offset: `side` at the peak)
+            return from * ((1f - e) * (1f - e)) + c * (2f * e * (1f - e)) + to * (e * e);
         }
 
         /// A shard or blade in flight cuts each enemy it passes once a leg (the weapon's hit: its mods ride it).

@@ -19,6 +19,7 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
 | Standby screen | Dim CRT with a slowly drifting VECTOR SECTOR logo, STANDBY and a blinking INSERT DISK line |
 | Disks | Real 3D floppies floating in a curved row in front of the desk, gently bobbing, separate from the monitor |
 | After the zoom | A new digital CRT menu: PLAY / JOIN GAME / WIKI / SETTINGS / QUIT keys down the left, the page each opens in the middle (the bay's own pages), the profile card and EJECT DISK on the right |
+| Menu look (Nov 28) | **Synthwave Horizon in blue** (picked from three renders, https://claude.ai/artifact/Fx2ScDTvTH75Z3FAUWDZAc): striped sun behind a chrome title, wireframe mountains, neon grid floor; slanted program keys on glass; the idle screen spins your disk; PLAYER ONE with an XP ring and records |
 | Keyboard | Kept: keys press as you type, its lit keys work |
 | 2D menu | Kept: the **3D DESK** switch at the menus' top left goes back to the flat machine |
 
@@ -36,8 +37,7 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
   read light blinking amber with READING <name>… on the glass, READY (2.5 s), the zoom into the glass (2.9-4.2 s) with the menu
   on it. The glass's bulge flattens during the zoom and the zoom ends with the glass exactly where the UI canvas sits, so the
   cut to the flat menu is clean. **Eject** (`StartDeskEject`, from `StartProfEject`; 3.1 s) plays it backwards. Any key skips.
-- **Its own moves**: the digital menu is on the lobby's CRT with the loadout's widgets (`DrawLobbyCrtBackNow` / `GlassNow`,
-  `DkPanel`, `DkKey`). New run from it skips the runs box growing to the window (that move is the flat machine's way into the
+- **Its own moves**: the digital menu (`DrawDeskSynth`) is under the lobby's CRT glass (`DrawLobbyCrtGlassNow`). New run from it skips the runs box growing to the window (that move is the flat machine's way into the
   digital world): a scan line wipes the menu down to the blank CRT (`DrawDeskNewRunWipe`, LobbyCrt.cs), then the link log and
   power-on play as usual. Join and Continue (`LobbyEnter`) grow the card out of the digital menu instead of the machine.
 - **Keys**: 1-4 Play / Join game / Wiki / Settings, Enter / Space load the middle disk, ← → turn the arc, N new profile,
