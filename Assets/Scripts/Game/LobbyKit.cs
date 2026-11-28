@@ -501,7 +501,7 @@ namespace Arena
             Ui.Label(new Rect(r.x, r.y, nameW, r.height), name.ToUpperInvariant(), 12, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
             var tr = new Rect(r.x + nameW + 8f, r.center.y - 4f, r.width - nameW - valW - 16f, 9f);
             Ui.Fill(new Rect(tr.x - 1f, tr.y - 1f, tr.width + 2f, tr.height + 2f), new Color(1f, 1f, 1f, 0.06f));
-            Ui.Fill(tr, new Color(0.02f, 0.04f, 0.08f, 0.9f));
+            Ui.Fill(tr, CrtStyle.StatTrack.WithAlpha(0.9f));
             var fr = new Rect(tr.x, tr.y, Mathf.Max(2f, tr.width * Mathf.Clamp01(BarShown(name, frac, calm))), tr.height);
             if (calm)
             {
@@ -531,12 +531,12 @@ namespace Arena
                     Ui.Fill(new Rect(er.x, er.y, er.width, er.height * 0.6f), extraC);
                     Ui.Fill(new Rect(er.x, er.y + 1f, er.width, 2f), Color.Lerp(extraC, Color.white, 0.55f));
                     for (float x = er.x + 6f; x < er.xMax - 1f; x += 6f)  // plate seams
-                        Ui.Fill(new Rect(x, er.y, 1f, er.height), new Color(0.02f, 0.04f, 0.08f, 0.6f));
+                        Ui.Fill(new Rect(x, er.y, 1f, er.height), CrtStyle.StatTrack.WithAlpha(0.6f));
                 }
             }
             var vr = new Rect(r.xMax - valW, r.y, valW, r.height);
             int s = FitSize(value, 13, 10, vr.width);
-            Ui.Label(vr, value, s, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleRight, true);
+            Ui.Label(vr, value, s, CrtStyle.BrightText, TextAnchor.MiddleRight, true);
         }
     }
 }

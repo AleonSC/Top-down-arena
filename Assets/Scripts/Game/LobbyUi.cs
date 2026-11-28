@@ -218,7 +218,7 @@ namespace Arena
         /// Docs/Mockups/crt-lobby-headers.html option 2). `a` fades it (the entrance).
         void DrawLobbyTitle(Rect r, float a, bool calm, float t)
         {
-            var ink = (CrtStyle.Accent ?? new Color(0.56f, 0.71f, 1f)).WithAlpha(a);  // (a grey screen: its colour)
+            var ink = (CrtStyle.Accent ?? CrtStyle.TitleInk).WithAlpha(a);  // (a grey screen: its colour)
             const int size = 16;
             const float sp = 4.8f;
             float tw = LobbyKit.SpacedWidth("LOBBY", size, sp);
@@ -469,7 +469,7 @@ namespace Arena
             // Portrait: their character, aiming around.
             float fs = r.height >= PartyCardH ? 64f : 62f;
             var face = new Rect(r.x + 8f, r.y + (r.height - fs) / 2f, fs, fs);
-            Ui.Pill(face, new Color(color.r * 0.25f, color.g * 0.25f, color.b * 0.25f, 0.9f));
+            Ui.Pill(face, (color * 0.25f).WithAlpha(0.9f));
             if (BeginUiGl())
             {
                 UiModelAt(new V2(face.center.x, face.center.y), 0.76f);
@@ -496,17 +496,17 @@ namespace Arena
             if (mine)
             {
                 gx -= youW;
-                LobbyTag(new Rect(gx, r.y + 9f, youW, tagH), "YOU", new Color(0.184f, 0.29f, 0.65f), new Color(0.81f, 0.88f, 1f));
+                LobbyTag(new Rect(gx, r.y + 9f, youW, tagH), "YOU", CrtStyle.TagYou, CrtStyle.PaleText);
                 gx -= 6f;
             }
             if (e.Id == 1)
             {
                 gx -= hostW;
-                LobbyTag(new Rect(gx, r.y + 9f, hostW, tagH), "HOST", new Color(0.54f, 0.416f, 0.122f), new Color(1f, 0.88f, 0.54f));
+                LobbyTag(new Rect(gx, r.y + 9f, hostW, tagH), "HOST", CrtStyle.TagHost, CrtStyle.TagHostText);
             }
             DrawOneLine(new Rect(tx, r.y + 30f, r.xMax - tx - 9f - e.PerkIds.Length * 19f, 20f), Defs.KitName(e.Kit) + " " + Defs.Get(e.Role).Name, 14, 10, Color.Lerp(color, Color.white, 0.15f), true);
             DrawOneLine(new Rect(tx, r.y + 52f, r.xMax - tx - 84f, 16f),
-                Defs.Weapon(e.Role, e.Kit, e.Weapon).Name + "  ·  " + Upgrades.Ability(Upgrades.FirstAbility(e.Role, e.Kit, e.Ability)).Name, 12, 9, new Color(0.78f, 0.82f, 0.94f), false);
+                Defs.Weapon(e.Role, e.Kit, e.Weapon).Name + "  ·  " + Upgrades.Ability(Upgrades.FirstAbility(e.Role, e.Kit, e.Ability)).Name, 12, 9, CrtStyle.CardSub, false);
             DrawSeatPerks(r, e);  // their perks (PerksUi.cs)
             if (session.IsHost && (botSeat != null || mine))  // click a card to choose that player's loadout: yours, or a bot's
             {
@@ -527,9 +527,9 @@ namespace Arena
             float rw = Ui.TextWidth(rt, 10, true) - 6f + tagPad;
             var ready = new Rect(r.xMax - 9f - rw, r.yMax - 7f - tagH, rw, tagH);
             if (e.Ready)
-                Ui.Pill(new Rect(ready.x - 3f, ready.y - 3f, ready.width + 6f, ready.height + 6f), new Color(0.3f, 1f, 0.45f, 0.18f + (fxReduced ? 0f : 0.1f * Mathf.Sin(t * 4f))));
-            LobbyTag(ready, rt, e.Ready ? new Color(0.075f, 0.36f, 0.204f) : new Color(0.04f, 0.04f, 0.12f, 0.75f), e.Ready ? new Color(0.72f, 1f, 0.83f) : new Color(0.81f, 0.84f, 0.96f),
-                e.Ready ? new Color(0.24f, 0.86f, 0.52f) : new Color(0.353f, 0.373f, 0.541f));
+                Ui.Pill(new Rect(ready.x - 3f, ready.y - 3f, ready.width + 6f, ready.height + 6f), CrtStyle.ReadyGlow.WithAlpha(0.18f + (fxReduced ? 0f : 0.1f * Mathf.Sin(t * 4f))));
+            LobbyTag(ready, rt, e.Ready ? CrtStyle.TagReady : CrtStyle.TagWait.WithAlpha(0.75f), e.Ready ? CrtStyle.TagReadyText : CrtStyle.TagWaitText,
+                e.Ready ? CrtStyle.TagReadyRim : CrtStyle.TagWaitRim);
         }
 
         /// A party card's small tag (10 px bold caps on a flat fill, with an optional 1 px rim).
@@ -625,7 +625,7 @@ namespace Arena
             float x = r.x + 14f, w = r.width - 28f, y = r.y + 12f;
             LobbyKit.Heading(x, y, w, session.IsHost ? "Invite friends" : "Connection", null, calm);
             y += 38f;
-            Ui.Label(new Rect(x, y, w, 20f), session.IsHost ? "You're hosting  ·  port " + session.Port : "Connected to " + HostName(), 14, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(x, y, w, 20f), session.IsHost ? "You're hosting  ·  port " + session.Port : "Connected to " + HostName(), 14, CrtStyle.BrightText, TextAnchor.MiddleLeft, true);
             y += 24f;
             if (session.IsHost)
             {
@@ -738,17 +738,17 @@ namespace Arena
             float sy = r.y + BottomTop + 64f, sStep = Mathf.Max(26f, (r.yMax - 16f - 22f - sy) / 3f);  // the four bars spread down: the last ends level with the detail box's bottom, clear of the window edge
             float shield = Game.StartShield(me.Role, me.Kit);
             if (shield > 0f)  // the Tank's Ironhide and the Knight's Chainmail (Ironhide.cs) as a steel segment on the end of the health
-                LobbyKit.StatBar(new Rect(lx, sy, lw, 22f), "Health", hp + " + " + (int)shield, Mathf.Clamp01(hp / 340f), new Color(0.3f, 1f, 0.48f), calm,
+                LobbyKit.StatBar(new Rect(lx, sy, lw, 22f), "Health", hp + " + " + (int)shield, Mathf.Clamp01(hp / 340f), CrtStyle.StatHealth, calm,
                     shield / 340f, CrtStyle.Steel);
             else
-                LobbyKit.StatBar(new Rect(lx, sy, lw, 22f), "Health", hp + " HP", Mathf.Clamp01(hp / 340f), new Color(0.3f, 1f, 0.48f), calm);
+                LobbyKit.StatBar(new Rect(lx, sy, lw, 22f), "Health", hp + " HP", Mathf.Clamp01(hp / 340f), CrtStyle.StatHealth, calm);
             float speed = Defs.Get(me.Role).Speed * Defs.KitSpeedMult(me.Kit);
-            LobbyKit.StatBar(new Rect(lx, sy + sStep, lw, 22f), "Speed", Mathf.RoundToInt(speed).ToString(), Mathf.Clamp01(speed / 300f), new Color(0.31f, 0.65f, 1f), calm);
-            LobbyKit.StatBar(new Rect(lx, sy + 2f * sStep, lw, 22f), wdef.Melee ? "Reach" : "Range", Mathf.RoundToInt(reach) + " px", Mathf.Clamp01(reach / 1100f), new Color(1f, 0.76f, 0.28f), calm);
+            LobbyKit.StatBar(new Rect(lx, sy + sStep, lw, 22f), "Speed", Mathf.RoundToInt(speed).ToString(), Mathf.Clamp01(speed / 300f), CrtStyle.StatSpeed, calm);
+            LobbyKit.StatBar(new Rect(lx, sy + 2f * sStep, lw, 22f), wdef.Melee ? "Reach" : "Range", Mathf.RoundToInt(reach) + " px", Mathf.Clamp01(reach / 1100f), CrtStyle.StatRange, calm);
             // The weapon's damage a second with no upgrades (measured in the sim: Defs.WeaponDps), against the strongest weapon.
             float dps = Defs.WeaponDps(wdef.Id);
             LobbyKit.StatBar(new Rect(lx, sy + 3f * sStep, lw, 22f), "Damage", dps > 0f ? Mathf.RoundToInt(dps) + " / s" : Mathf.RoundToInt(wdef.Damage) + (wdef.Melee ? " a swing" : " a hit"),
-                dps > 0f ? Mathf.Clamp01(dps / MaxWeaponDps) : Mathf.Clamp01(wdef.Damage / 80f), new Color(1f, 0.36f, 0.36f), calm);
+                dps > 0f ? Mathf.Clamp01(dps / MaxWeaponDps) : Mathf.Clamp01(wdef.Damage / 80f), CrtStyle.StatDamage, calm);
             var ult = Upgrades.Ability(me.UltId);  // the one picked on the Ultimate row
 
             // Right column: role, class, weapon and ability, the ultimate, then one detail box.
@@ -1153,7 +1153,7 @@ namespace Arena
                 DrawVgEditKey(new Rect(head.xMax - 120f, inner.y + 4f, 120f, 30f), calm);  // opens the chain editor (VowguardUi.cs)
             Ui.Fill(new Rect(inner.x, inner.y + 46f, inner.width, 1f), CrtStyle.Ink.WithAlpha(0.25f));
             var body = new Rect(inner.x, inner.y + 54f, inner.width, inner.height - 54f);
-            var text = new Color(0.8f, 0.84f, 0.94f);
+            var text = CrtStyle.SpecText;
             if (rolePage || classPage)
                 FitText(body, rolePage ? roleDef.Desc : KitBlurb(me.Kit), 13, text);
             else if (detailSel == 0)
@@ -1246,13 +1246,13 @@ namespace Arena
         static void SlotBadge(Rect r, int slot, Color c)
         {
             Ui.Fill(r, c);
-            Ui.Label(r, slot.ToString(), 9, new Color(0.05f, 0.02f, 0.1f), TextAnchor.MiddleCenter, true);
+            Ui.Label(r, slot.ToString(), 9, CrtStyle.SlotBadgeInk, TextAnchor.MiddleCenter, true);
         }
 
         /// A dark card with a dashed rim: the look of everything locked (the Perks tab's empty slots).
         static void DashedCard(Rect r)
         {
-            Ui.Pill(r, new Color(0.05f, 0.06f, 0.1f, 0.85f));
+            Ui.Pill(r, CrtStyle.LockedCard.WithAlpha(0.85f));
             var dash = new Color(1f, 1f, 1f, 0.14f);
             for (float dx = r.x + 6f; dx < r.xMax - 6f; dx += 8f)
             {
@@ -1338,7 +1338,7 @@ namespace Arena
             float my = desc.Length > 0 ? Mathf.Min(dh + 3f, r.height - mh) : 0f;
             if (!centre)
                 Ui.Icon(new Rect(0f, my + 1f, 10f, 10f), PixelArt.Get("ui_star"), CrtStyle.Gold);
-            Ui.Label(new Rect(starW, my, r.width - starW, mh), mastery, ms, new Color(0.85f, 0.75f, 0.48f), align, false, true);
+            Ui.Label(new Rect(starW, my, r.width - starW, mh), mastery, ms, CrtStyle.MasteryGold, align, false, true);
             GUI.EndGroup();
         }
 
@@ -1539,7 +1539,7 @@ namespace Arena
             showcaseSeen = Time.unscaledTime;
             if (!BeginUiGl())
                 return;
-            var rc = new Rgba(roleColor.r, roleColor.g, roleColor.b);
+            var rc = roleColor.ToRgba(1f);
             var sg = showcase.Game;
             float zoom = Mathf.Min(1.1f, view.height / (showcase.Extent + 190f)) * showcaseZoom;
             V2 focus = Showcase.Home + new V2(0f, -showcase.Extent / 2f);
@@ -1547,7 +1547,7 @@ namespace Arena
             UiModelAt(centre - focus * zoom, zoom);
             UiClip(view);
             var glow = ShowcaseGlow(roleColor);
-            DrawShowcaseFloor(focus, view, zoom, new Rgba(glow.r, glow.g, glow.b));
+            DrawShowcaseFloor(focus, view, zoom, glow.ToRgba(1f));
             Circle(Showcase.Home, 46f, rc.WithAlpha(0.08f), 32);  // where you stand
             var real = game;
             game = sg;  // the drawing code reads `game`
@@ -1614,7 +1614,7 @@ namespace Arena
         void DrawShowcaseFloor(V2 focus, Rect view, float zoom, Rgba glow)
         {
             float hw = view.width / 2f / zoom + 64f, hh = view.height / 2f / zoom + 64f;
-            FillRect(focus.X - hw, focus.Y - hh, hw * 2f, hh * 2f, new Rgba(0.025f, 0.03f, 0.05f, 0.95f));
+            FillRect(focus.X - hw, focus.Y - hh, hw * 2f, hh * 2f, CrtStyle.ShowcaseFloor.ToRgba(0.95f));
             FanGradient(Showcase.Home, 300f, glow.WithAlpha(0.24f), glow.WithAlpha(0f), 48);
             FanGradient(Showcase.Home, 130f, new Rgba(1f, 1f, 1f, 0.05f), new Rgba(1f, 1f, 1f, 0f), 32);
         }

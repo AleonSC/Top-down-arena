@@ -92,7 +92,7 @@ namespace Arena
             float t = Time.unscaledTime;
             float pop = fxReduced ? 1f : Mathf.Clamp01((t - inspectAt) / 0.28f);
             pop = 1f - (1f - pop) * (1f - pop) * (1f - pop);
-            Ui.Fill(new Rect(0, 0, W, H), new Color(0.01f, 0.02f, 0.06f, 0.74f * pop));
+            Ui.Fill(new Rect(0, 0, W, H), CrtStyle.InspectBackdrop.WithAlpha(0.74f * pop));
             var card = new Rect((W - InspectW) / 2f, 50f + (1f - pop) * 24f, InspectW, InspectH);
             var tier = Rank.TierColor(e.Rank).ToColor();
             var roleCol = (Defs.Get(e.Role).Color).ToColor();
@@ -113,7 +113,7 @@ namespace Arena
                 DrawCardBackground(card, e.CardBg, t);
             }
             var tint = new Rect(card.x + 5f, card.y + 5f, card.width - 10f, card.height - 10f);
-            Ui.Fill(tint, new Color(0.03f, 0.04f, 0.12f, e.CardBg > 0 ? 0.35f : 0.8f));
+            Ui.Fill(tint, CrtStyle.InspectTint.WithAlpha(e.CardBg > 0 ? 0.35f : 0.8f));
             if (!fxReduced)  // the scan band sweeping down
             {
                 float by = card.y + ((t * 0.19f) % 1f) * (card.height + 90f) - 90f;
@@ -133,7 +133,7 @@ namespace Arena
 
             // The art box: their character, aiming around.
             var art = new Rect(cx - 115f, y + 252f, 230f, 160f);
-            Ui.Pill(art, new Color(roleCol.r * 0.22f, roleCol.g * 0.22f, roleCol.b * 0.22f, 0.95f));
+            Ui.Pill(art, (roleCol * 0.22f).WithAlpha(0.95f));
             Ui.Rim(art, roleCol, 0.5f);
             if (BeginUiGl())
             {
@@ -155,7 +155,7 @@ namespace Arena
 
             // XP towards the next rank.
             var xp = new Rect(card.x + 30f, y + 460f, card.width - 60f, 8f);
-            Ui.Pill(xp, new Color(0.04f, 0.05f, 0.13f, 0.95f));
+            Ui.Pill(xp, CrtStyle.InspectWell.WithAlpha(0.95f));
             if (e.XpPct > 0)
                 Ui.Pill(new Rect(xp.x, xp.y, Mathf.Max(8f, xp.width * e.XpPct / 100f), xp.height), tier);
 
@@ -184,9 +184,9 @@ namespace Arena
                     chipY += 26f;
                 }
                 var cr = new Rect(chipX, chipY, cw, 22f);
-                Ui.Pill(cr, new Color(0.04f, 0.05f, 0.13f, 0.9f));
+                Ui.Pill(cr, CrtStyle.InspectWell.WithAlpha(0.9f));
                 Ui.Rim(cr, tier, 0.6f);
-                Ui.Label(cr, c, 11, new Color(0.86f, 0.9f, 1f), TextAnchor.MiddleCenter, true);
+                Ui.Label(cr, c, 11, CrtStyle.InspectChipText, TextAnchor.MiddleCenter, true);
                 chipX += cw + 8f;
             }
             if (chips.Count == 0)
@@ -194,9 +194,9 @@ namespace Arena
 
             // Close key.
             var x = closeKey;
-            Ui.Pill(x, new Color(0.11f, 0.15f, 0.31f, 0.95f));
-            Ui.Rim(x, new Color(0.29f, 0.36f, 0.65f), 0.9f);
-            Ui.Label(x, "CLOSE · ESC", 11, new Color(0.9f, 0.94f, 1f), TextAnchor.MiddleCenter, true);
+            Ui.Pill(x, CrtStyle.InspectKey.WithAlpha(0.95f));
+            Ui.Rim(x, CrtStyle.InspectKeyRim, 0.9f);
+            Ui.Label(x, "CLOSE · ESC", 11, CrtStyle.InspectKeyText, TextAnchor.MiddleCenter, true);
             GUI.color = Color.white;
         }
 

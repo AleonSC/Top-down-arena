@@ -83,8 +83,8 @@ namespace Arena
                 // The line: shrinking to a third of the width and blooming.
                 float k = Seg(leaveT, CrtOffEnd, CrtLineEnd), lw = W * 1.05f * (1f - 0.7f * EaseOut(k));
                 float glow = 140f + 80f * k;
-                Ui.RadialGlow(new Rect(W / 2f - glow * 1.6f, H / 2f - glow, glow * 3.2f, glow * 2f), new Color(0.63f, 0.78f, 1f, 0.35f * k + 0.25f));
-                Ui.Fill(new Rect(W / 2f - lw / 2f, H / 2f - 4f, lw, 8f), new Color(0.6f, 0.77f, 1f, 0.35f));
+                Ui.RadialGlow(new Rect(W / 2f - glow * 1.6f, H / 2f - glow, glow * 3.2f, glow * 2f), CrtStyle.LeaveGlow.WithAlpha(0.35f * k + 0.25f));
+                Ui.Fill(new Rect(W / 2f - lw / 2f, H / 2f - 4f, lw, 8f), CrtStyle.LeaveLine.WithAlpha(0.35f));
                 Ui.Fill(new Rect(W / 2f - lw / 2f, H / 2f - 1.5f, lw, 3f), Color.white);
                 return;
             }
@@ -112,7 +112,7 @@ namespace Arena
             // The tube's white: building as it closes, fading as it opens.
             float flash = menu ? 0.85f * (1f - Seg(leaveT, CrtLineEnd, 0.78f)) : 0.95f * Mathf.Pow(Seg(leaveT, 0f, CrtOffEnd), 3f);
             if (flash > 0f)
-                Ui.Fill(full, new Color(0.81f, 0.88f, 1f, flash));
+                Ui.Fill(full, CrtStyle.PaleText.WithAlpha(flash));
             crtSquashOn = false;
             GUI.matrix = old;
             if (menu)
