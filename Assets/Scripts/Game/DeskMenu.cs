@@ -115,19 +115,6 @@ namespace Arena
             }
         }
 
-        /// The key that's lit: the open page's, else the one under the pointer, else PLAY.
-        int DlFocus(Rect[] rows, bool live)
-        {
-            for (int i = 0; i < DlPages.Length; i++)
-                if (bayPage == DlPages[i])
-                    return i;
-            if (live)
-                for (int i = 0; i < rows.Length; i++)
-                    if (rows[i].Contains(Event.current.mousePosition))
-                        return i;
-            return 0;
-        }
-
         // --- GL strokes with a soft halo -------------------------------------------------------------------------------------
 
         void DlLine(V2 a, V2 b, float w, Rgba c)
@@ -357,19 +344,23 @@ namespace Arena
             var rows = new Rect[4];
             for (int i = 0; i < 4; i++)
                 rows[i] = new Rect(glassL.x + 26f + i * 5f, glassL.y + 40f + i * 70f, 300f, 58f);
-            int focus = DlFocus(rows, live);
+            // each key's light: 1 while its page is open, else its hover easing in and out (nothing lights by default, so moving
+            // between keys or scrolling never flicks a key on and off); PLAY is gold at rest, dim until lit
             var hov = new float[4];
+            var lit = new float[4];
             for (int i = 0; i < 4; i++)
+            {
                 hov[i] = DlHover(i, rows[i], live);
+                lit[i] = Mathf.Max(bayPage == DlPages[i] ? 1f : 0f, hov[i]);
+            }
             if (DlGl())
             {
                 for (int i = 0; i < 4; i++)
                 {
-                    float h = hov[i];
+                    float h = hov[i], l = lit[i];
                     var r = rows[i];
                     r.x += 12f * h;  // hovered, the key slides out to the right
-                    bool on = i == focus;
-                    Color acc = on ? (i == 0 ? gold : neon) : ink;
+                    Color acc = i == 0 ? gold : Color.Lerp(ink, neon, l);
                     float sk = 14f;
                     V2 a = new V2(r.x + sk, r.y), b = new V2(r.xMax + sk, r.y), c = new V2(r.xMax - sk, r.yMax), d = new V2(r.x - sk, r.yMax);
                     if (h > 0.01f)  // a soft glow under it
@@ -378,17 +369,12 @@ namespace Arena
                         SetColor(Rg(acc, 0.1f * h));
                         Quad(a - grow, b + new V2(6f, -6f), c + grow, d + new V2(-6f, 6f));
                     }
-                    if (on)
+                    SetColor(Rg(acc, 0.05f + 0.22f * l));
+                    Quad(a, b, c, d);
+                    if (l > 0.01f)  // the lit edge on its left
                     {
-                        SetColor(Rg(acc, 0.22f + 0.1f * h));
-                        Quad(a, b, c, d);
-                        SetColor(Rg(acc, 0.9f));
-                        Quad(a, new V2(a.X + 8f + 4f * h, a.Y), new V2(d.X + 8f + 4f * h, d.Y), d);
-                    }
-                    else
-                    {
-                        SetColor(Rg(ink, 0.05f + 0.12f * h));
-                        Quad(a, b, c, d);
+                        SetColor(Rg(acc, 0.9f * l));
+                        Quad(a, new V2(a.X + 4f + 8f * l, a.Y), new V2(d.X + 4f + 8f * l, d.Y), d);
                     }
                     if (h > 0.01f)  // a slanted shine sweeping across the key
                     {
@@ -399,10 +385,10 @@ namespace Arena
                             Quad(new V2(x0 + 2f * sk, r.y), new V2(x1 + 2f * sk, r.y), new V2(x1, r.yMax), new V2(x0, r.yMax));
                         }
                     }
-                    var rim = Rg(acc, on ? 1f : 0.35f + 0.5f * h);
+                    var rim = Rg(acc, 0.35f + 0.65f * l);
                     float rw = 1.5f + 0.8f * h;
                     DlLine(a, b, rw, rim); DlLine(b, c, rw, rim); DlLine(c, d, rw, rim); DlLine(d, a, rw, rim);
-                    DlGlyph(i, new V2(r.x + 40f, r.center.y), 28f + 6f * h, Rg(acc, on ? 1f : 0.55f + 0.45f * h), t);
+                    DlGlyph(i, new V2(r.x + 40f, r.center.y), 28f + 6f * h, Rg(acc, 0.55f + 0.45f * l), t);
                 }
                 EndUiGl();
             }
@@ -411,10 +397,10 @@ namespace Arena
                 var hit = rows[i];
                 var r = hit;
                 r.x += 12f * hov[i];
-                bool on = i == focus;
-                Color acc = on ? (i == 0 ? gold : neon) : ink;
-                Ui.Label(new Rect(r.x + 70f, r.y + 8f, 200f, 26f), DlNames[i], 20, on ? Color.white : acc.WithAlpha(0.8f), TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(r.x + 70f, r.y + 32f, 230f, 16f), DlDescs[i], 10, (on ? acc : ink).WithAlpha(on ? 0.95f : 0.5f), TextAnchor.MiddleLeft, true);
+                float l = lit[i];
+                Color acc = i == 0 ? gold : Color.Lerp(ink, neon, l);
+                Ui.Label(new Rect(r.x + 70f, r.y + 8f, 200f, 26f), DlNames[i], 20, Color.Lerp(acc.WithAlpha(0.8f), Color.white, l), TextAnchor.MiddleLeft, true);
+                Ui.Label(new Rect(r.x + 70f, r.y + 32f, 230f, 16f), DlDescs[i], 10, acc.WithAlpha(0.5f + 0.45f * l), TextAnchor.MiddleLeft, true);
                 if (live && Ui.HitArea(hit))
                     DeskMenuPick(DlPages[i]);
             }
