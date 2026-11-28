@@ -9,7 +9,7 @@ using Arena;
 //   shards: three Orbit Shards Arcanists: one circling with a shard flung at a grunt, one in Shard Guard holding five caught shots
 //     (Refract), one mid Prism Lance (its shards in a spear, Wind 0.8).
 //   tank: Orbit Shards round you (one flung at a grunt), Kinetic Grasp holding a Brute, a Grand Sigil with enemy shots frozen on its rim.
-//   healer: the Glyph Stylus (rune bolts in flight through an ally), a Sanctum Sigil with four of its six runes left.
+//   healer: a Sanctum Sigil with four of its six runes left (the Glyph Stylus: glyphs / glyphsmend).
 //   glyphs / glyphsmend: the Glyph Stylus (GlyphStylus.cs): the Harm set in the ring (two waiting, one flying, two stuck to a Brute with an
 //     arc between them, so the pips show), a Mend glyph working on an ally, the Mend set stowed and re-inscribing; glyphsmend: the Mend
 //     set out instead (three waiting, a socket, one on the ally) and the Harm set stowed.
@@ -147,7 +147,6 @@ static partial class Shot {
       me.Aim = (new V2(1000f, 400f) - me.Pos).Angle;
       var z = zone(ZoneKind.SanctumSigil, me.Pos, Game.SanctumRadius, 8f, 5.5f);
       z.Aim = 1 | 2 | 8 | 32;
-      for (int k = 0; k < 3; k++) shot(Defs.GlyphShot, me.Pos + V2.FromAngle(me.Aim) * (60f + k * 95f), V2.FromAngle(me.Aim) * 650f, me.Id);
       put(EnemyType.Grunt, new V2(1010f, 390f), MathX.Pi);
       put(EnemyType.Grunt, Game.SanctumRune(z, 2) + new V2(30f, -18f), MathX.Pi * 1.3f);
       put(EnemyType.Sniper, new V2(460f, 230f), 0.7f);

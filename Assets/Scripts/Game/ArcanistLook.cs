@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Arcanist's looks (Core/Arcanist.cs): violet telekinesis and gold runes. Over the model: the Kinetic Field's faint ring,
-    /// Shard Guard, Kinetic Grasp's hold and Runic Array's rift (KitLook.Body; the lock ring at your cursor, DrawArrayLock); its rune bolts and spectral blades (KitLook.Shot);
+    /// Shard Guard, Kinetic Grasp's hold and Runic Array's rift (KitLook.Body; the lock ring at your cursor, DrawArrayLock); its spectral blades (KitLook.Shot);
     /// the Orbit Shards and Dancing Blades (DrawMinion); the Grand Sigil, Sanctum Sigil and Telekinetic Crush's grip (DrawZone); the held
     /// stylus and casting glyphs (WeaponLook.Held, WeaponLooks.cs). Preview: `ARCANIST=tank|healer|dps shot.sh x hud` (Tools/Preview/ShotArcanist.cs).
     public partial class ArenaApp
@@ -158,15 +158,6 @@ namespace Arena
 
         bool DrawArcanistShot(Bullet b, Rgba c, float t)
         {
-            if (b.Kind == Defs.GlyphShot)  // a gold rune spinning along, a short trail behind
-            {
-                V2 back = b.Vel.LengthSq > 1f ? b.Vel.Normalized() : V2.FromAngle(0f);
-                for (int k = 1; k <= 3; k++)
-                    Circle(b.Pos - back * (k * 6f), 3.2f - k * 0.7f, ArcGold.WithAlpha(0.45f - k * 0.12f), 8);
-                Circle(b.Pos, 7f, ArcGold.WithAlpha(0.18f), 12);
-                DrawRune(b.Pos, 5.5f, t * 8f + b.Id, ArcGold);
-                return true;
-            }
             if (b.Kind == Defs.SpectralBlade)  // a spectral sword along its flight, a fading violet trail behind
             {
                 V2 f = b.Vel.LengthSq > 1f ? b.Vel.Normalized() : V2.FromAngle(0f);
