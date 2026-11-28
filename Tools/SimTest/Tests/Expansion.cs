@@ -936,14 +936,32 @@ static partial class Program
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         int startUnits = -1;
         bool warned = false, clientWarned = false;
+        // A mystery room's ambush opened between waves (MysteryDoors.cs) waits out the warning: nobody can move during it.
+        var pending = (List<V2>)typeof(Game).GetField("ambushPending", flags).GetValue(g);
+        var pendingSizes = (List<MysteryRoom>)typeof(Game).GetField("ambushSizes", flags).GetValue(g);
+        V2 ambushAt = default(V2);
+        bool planted = false, heldInWarn = true;
+        var ambushers = new HashSet<int>();
+        float ambushFirst = float.MaxValue;
         Run(s, dt, 30f, () => g.State == MatchState.Fighting && g.BreachAge > 9f, () =>
         {
             foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; }
+            if (!planted && g.State != MatchState.Fighting && g.Players.Count > 0)
+            {
+                ambushAt = g.Players.Values.First().Pos;
+                pending.Add(ambushAt); pendingSizes.Add(MysteryRoom.Small);
+                planted = true;
+                foreach (var p in g.Players.Values) p.DevGod = true;  // (the pack lands on them: the rest of the test needs them up)
+            }
             if (g.State != MatchState.Fighting) return;
+            if (g.BreachWarnOn) heldInWarn &= pending.Count > 0;
+            foreach (var e in g.Enemies.Values)
+                if (planted && !first.ContainsKey(e.Id) && e.Pos.DistanceTo(ambushAt) < 200f && ambushers.Add(e.Id))
+                    ambushFirst = Math.Min(ambushFirst, g.BreachAge);
             if (startUnits < 0) startUnits = (int)typeof(Game).GetMethod("QueuedUnits", flags).Invoke(g, null) + g.Enemies.Count;
             warned |= g.BreachWarnOn; clientWarned |= cg.BreachWarnOn;
             foreach (var e in g.Enemies.Values)
-                if (!e.Def.IsBoss && !first.ContainsKey(e.Id)) { first[e.Id] = e.Pos; earliest = Math.Min(earliest, g.BreachAge); }
+                if (!e.Def.IsBoss && !ambushers.Contains(e.Id) && !first.ContainsKey(e.Id)) { first[e.Id] = e.Pos; earliest = Math.Min(earliest, g.BreachAge); }
         });
         Check(Breaches.IsBreachWave(g.Wave) && !Breaches.IsBreachWave(1) && !Breaches.IsBreachWave(5) && Breaches.IsBreachWave(7) && Breaches.IsBreachWave(11), "breaches are a rare event: wave 3, then every 4th (this is wave " + g.Wave + ")");
         var hb = g.ActiveBreaches; var cb = cg.ActiveBreaches;
@@ -955,6 +973,8 @@ static partial class Program
         float warn = Breaches.WarnTime(hb.Length);
         Check(warned && clientWarned && earliest >= warn - 0.2f, "the breach warning plays on both screens and nothing comes in until it's over (" + warn.ToString("0.0") + " s, first at " + earliest.ToString("0.00") + " s)");
         Check(!g.BreachWarnOn && !cg.BreachWarnOn, "and it ends");
+        Check(planted && heldInWarn && pending.Count == 0 && ambushers.Count >= Mystery.SmallPack / 2 && ambushFirst >= warn - 0.2f,
+            "a mystery room's ambush opened before the wave waits out the warning, then springs (" + ambushers.Count + " at " + ambushFirst.ToString("0.00") + " s)");
         {
             // A Campaign plays each wave twice: only its first leg breaches (the second would reopen them over their Stashes).
             bool lr = g.LongRun; int leg = g.Leg;
