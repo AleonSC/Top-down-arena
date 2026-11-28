@@ -537,6 +537,12 @@ static partial class Shot {
       // screen (DeskScene.cs), DESK=standby,load,<s> or standby,eject,<s> while a disk goes in or out.
       string desk = Environment.GetEnvironmentVariable("DESK");
       if (desk == "0") set("deskPref", false);
+      if (desk == "who") { set("deskBuilt", true); set("deskShown", true); }  // DESK=who shot.sh x who: Who's playing?'s overlay over the 3D desk (DeskWho.cs; the 3D scene itself doesn't render here)
+      if (mode == "menu" && desk != null && desk.StartsWith("backdrop")) {  // DESK=backdrop,<0-4>: the desk's backdrop (DeskBackdrops.cs)
+        var dp = desk.Split(',');
+        set("deskBg", dp.Length > 1 ? int.Parse(dp[1]) : 0);
+        typeof(ArenaApp).GetMethod("DrawDeskBackdrop", f2).Invoke(app, new object[] { Time.unscaledTime });
+      } else
       if (mode == "menu" && desk != null && desk.StartsWith("standby")) {
         var dp = desk.Split(',');
         if (dp.Length > 2) { set(dp[1] == "eject" ? "deskEject" : "deskLoad", true); set("deskT", float.Parse(dp[2], System.Globalization.CultureInfo.InvariantCulture)); set("deskDiskName", "ACE"); }

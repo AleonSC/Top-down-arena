@@ -17,9 +17,9 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
 |---|---|
 | Scope | Who's playing? and the main menu. The lobby and runs are unchanged. |
 | Standby screen | Dim CRT with a slowly drifting VECTOR SECTOR logo, STANDBY and a blinking INSERT DISK line |
-| Disks | Real 3D floppies floating in a curved row in front of the desk, gently bobbing, separate from the monitor |
+| Disks | Real 3D floppies floating in a curved row in front of the desk, gently bobbing, separate from the monitor (v3: flat cards up close, as the 2D carousel) |
 | After the zoom | A new digital CRT menu: PLAY / JOIN GAME / WIKI / SETTINGS / QUIT keys down the left, the page each opens in the middle (the bay's own pages), the profile card and EJECT DISK on the right |
-| Menu look (Nov 28) | **Synthwave Horizon in blue** (picked from three renders, https://claude.ai/artifact/Fx2ScDTvTH75Z3FAUWDZAc): striped sun behind a chrome title, wireframe mountains, neon grid floor; slanted program keys on glass; the idle screen spins your disk; PLAYER ONE with an XP ring and records |
+| Menu look (Nov 28) | **Synthwave Horizon in blue** (picked from three renders, https://claude.ai/artifact/Fx2ScDTvTH75Z3FAUWDZAc): striped sun (with a soft glow that swells on the beat) behind a chrome title, an equalizer of the music behind wireframe mountains, neon grid floor; slanted program keys on glass; the idle screen spins your disk; PLAYER ONE with an XP ring and records |
 | Keyboard | Kept: keys press as you type, its lit keys work |
 | 2D menu | Kept: the **3D DESK** switch at the menus' top left goes back to the flat machine |
 
@@ -38,12 +38,32 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
   on it. The glass's bulge flattens during the zoom and the zoom ends with the glass exactly where the UI canvas sits, so the
   cut to the flat menu is clean. **Eject** (`StartDeskEject`, from `StartProfEject`; 3.1 s) plays it backwards. Any key skips.
 - **Its own moves**: the digital menu (`DrawDeskSynth`) is under the lobby's CRT glass (`DrawLobbyCrtGlassNow`). New run from it skips the runs box growing to the window (that move is the flat machine's way into the
-  digital world): a scan line wipes the menu down to the blank CRT (`DrawDeskNewRunWipe`, LobbyCrt.cs), then the link log and
+  digital world): the camera tips down to the grid (`DrawDeskNewRunWipe` → `DrawDeskGridDive`, DeskGridLobby.cs), then the link log and
   power-on play as usual. Join and Continue (`LobbyEnter`) grow the card out of the digital menu instead of the machine.
-- **Keys**: 1-4 Play / Join game / Wiki / Settings, Enter / Space load the middle disk, ← → turn the arc, N new profile,
-  Delete ejects, Esc quits. (F1 is the dev menu and F2 the log folder, so the menu keys are on the number row.)
+- **Keys**: Enter / Space load the middle disk, ← → turn the carousel, N new profile, Delete ejects, Esc quits. No number-key
+  shortcuts for the menu's programs (owner, Nov 28: they're often ability keys); the menu's keys slide out and shine on hover.
 - **Previews**: `Tools/Preview` can't draw 3D, but the digital menu (`shot.sh x menu`; `DESK=0` the old machine) and the standby
   screen (`DESK=standby[,load|eject,<s>] shot.sh x menu`) are plain UI and render.
+
+## Version 3 (Nov 28): front-on, flat disks, backdrops
+
+Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3GixKARvqLkajLe
+
+- The camera looks at the desk almost front-on (`DeskDir`), the keyboard centred under the monitor (`DeskKb`).
+- The disks are flat cards up close in front of the camera, laid out as the 2D carousel (`DeskCarRect` from `CarRect`,
+  `DeskCarPose` at `DeskCarDepth`), endless, dimmer toward the ends; the picked one flies from the middle into the drive,
+  growing to its real size and tipping flat (`DeskDiskPath`).
+- Who's playing?'s keys and windows are the lobby loadout's (`DeskWho.cs`): DISK IN HAND, the drive's readout, ‹ ›,
+  MANAGE PROFILES / INSERT DISK / NEW PROFILE, RENAME / DELETE under the disk, the name box.
+- Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
+  Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
+
+## The lobby (Nov 28)
+
+With the switch on, New run tips the menu's camera down to look straight at its grid (`DeskGridLobby.cs` `DrawDeskGridDive`, in
+place of the scan wipe; the owner first had it zoom into the sun, then picked this), and the lobby sits over that grid seen from
+above with a digital animation (`DrawGridLobby`). The lobby's boxes and the menu's panels are see-through (`LobbyBoxAlpha`,
+`LobbyKit.WashAlpha`).
 
 ## Open questions
 
