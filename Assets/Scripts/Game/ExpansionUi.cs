@@ -11,7 +11,7 @@ namespace Arena
 
         static readonly Rgba BlackMarketInk = new Rgba(0.3f, 0.9f, 0.8f), GateInk = new Rgba(1f, 0.5f, 0.2f), ArmsInk = new Rgba(0.66f, 0.9f, 0.36f), MedicInk = new Rgba(1f, 0.52f, 0.68f);
 
-        static Rgba KindInk(RoomKind k, PathId floor) => k == RoomKind.Shop ? ShopInk : k == RoomKind.BlackMarket ? BlackMarketInk : k == RoomKind.Arms ? ArmsInk : k == RoomKind.Medic ? MedicInk : k == RoomKind.Hospital ? HospInk : k == RoomKind.SafeRoom ? EngGood : k == RoomKind.Builder ? BuilderInk : k == RoomKind.Gatekeeper ? GateInk : k == RoomKind.Floor ? Paths.Get(floor).Accent : CombatInk;
+        static Rgba KindInk(RoomKind k, PathId floor) => k == RoomKind.Shop ? ShopInk : k == RoomKind.BlackMarket ? BlackMarketInk : k == RoomKind.Arms ? ArmsInk : k == RoomKind.Medic ? MedicInk : k == RoomKind.Hospital ? HospInk : k == RoomKind.SafeRoom ? EngAmber : k == RoomKind.Builder ? BuilderInk : k == RoomKind.Gatekeeper ? GateInk : k == RoomKind.Floor ? Paths.Get(floor).Accent : CombatInk;
 
         /// A room's drawer's colour (their class colour), or a neutral blue when they've gone or it was nobody's.
         Rgba OwnerInk(int owner)
