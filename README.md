@@ -2376,8 +2376,8 @@ Design: [`Docs/Rank.md`](Docs/Rank.md); mockups: `Docs/Mockups/rank-screens.html
 
 **Class expertise and weapon skins:** every run's XP also goes to the class you played, as that class's **expertise**
 (level 0 to 10; level *n* to *n+1* costs 1,000 x (*n*+1) XP, 55,000 for level 10). Expertise unlocks that class's
-**weapon skins**, one equipped per weapon. Pick them in Profile > Look > **Weapon skin**: pick any class and role (it starts on
-your lobby pick), then a weapon, to see its skins with a live preview and your expertise level and bar for that class.
+**weapon skins**, one equipped per weapon. Pick them in Profile > Look > **Weapon skin** (the Hangar's slot): pick any class and role (it starts on
+your lobby pick), then a weapon, to see its skins as cards, tried on you on the stage, with your expertise level and bar for that class under it.
 Everyone in the run sees and hears your skin. Not ability **mastery**, which is per run.
 
 | Skin | Weapon | Unlock | What changes |
@@ -2397,7 +2397,7 @@ the **rank strip** at the foot of the results (the badge, the bar, the total, ho
 what it unlocked); and **Profile > Rank** (your rank and XP, what is next, the reward ladder, the five tiers and what earns XP;
 the last runs and their multipliers are in Records > Recent runs).
 
-**Your look** is the profile's **Look** tab: click your name card on the main menu (see **Profile** below; a pencil key next to your name there renames you). It fills the screen as the **Hangar**: you stand big in the middle on your background, with your name (in its effect), title and party card (**HOW OTHERS SEE YOU**) under you; eight slots sit either side, wired to you (**Frame**, **Trail**, **Background**, **Card background** on the left, **Name effect**, **Aim line**, **Cursor**, **Weapon skin** on the right), each showing what you wear. Click a slot and its choices run along the bottom as cards (picture, name, unlocked, locked with the rank it needs, or EQUIPPED; arrows or the wheel scroll them): hover a card to try it on you in the middle, click an unlocked one to equip it. **Weapon skin** opens its window on the cabinet; the Look key or Esc brings the Hangar back. The **Reward ladder** is in the Rank tab (a box with your next reward and the XP to go, beside a vertical ladder of rank shields that opens at your rank). One of
+**Your look** is the profile's **Look** tab: click your name card on the main menu (see **Profile** below; a pencil key next to your name there renames you). It fills the screen as the **Hangar**: you stand big in the middle on your background, with your name (in its effect), title and party card (**HOW OTHERS SEE YOU**) under you; eight slots sit either side, wired to you (**Frame**, **Trail**, **Background**, **Card background** on the left, **Name effect**, **Aim line**, **Cursor**, **Weapon skin** on the right), each showing what you wear. Click a slot and its choices run along the bottom as cards (picture, name, unlocked, locked with the rank it needs, or EQUIPPED; arrows or the wheel scroll them): hover a card to try it on you in the middle, click an unlocked one to equip it. With **Weapon skin** open the stage shows you with the weapon in the skin (hovered or equipped), your expertise in the class sits under it (level, pips, bar, what is next), and the bottom row holds the class, role and weapon keys beside that weapon's skins. The **Reward ladder** is in the Rank tab (a box with your next reward and the XP to go, beside a vertical ladder of rank shields that opens at your rank). One of
 each kind at a time:
 
 | Rank | Reward |
