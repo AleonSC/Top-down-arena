@@ -53,7 +53,7 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - The disks are flat cards up close in front of the camera, laid out as the 2D carousel (`DeskCarRect` from `CarRect`,
   `DeskCarPose` at `DeskCarDepth`), endless, dimmer toward the ends; the picked one flies from the middle into the drive,
   growing to its real size and tipping flat (`DeskDiskPath`).
-- Who's playing?'s keys and windows are the lobby loadout's (`DeskWho.cs`): DISK IN HAND, the drive's readout, ‹ ›,
+- Who's playing?'s keys and windows are the lobby loadout's (`DeskWho.cs`): ‹ ›,
   MANAGE PROFILES / INSERT DISK / NEW PROFILE, RENAME / DELETE under the disk, the name box.
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
