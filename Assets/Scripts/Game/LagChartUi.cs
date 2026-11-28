@@ -9,7 +9,6 @@ namespace Arena
     public partial class ArenaApp
     {
         public const int LagOff = 0, LagPill = 1, LagFull = 2;
-        static readonly string[] LagModeNames = { "Off", "Pill", "Chart" };
 
         int lagMode;      // PlayerPrefs "lag_chart" (F5 cycles it)
         float lagCopiedAt = -99f;
