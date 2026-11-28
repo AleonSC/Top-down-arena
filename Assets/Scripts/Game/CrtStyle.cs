@@ -112,6 +112,61 @@ namespace Arena
         public static Color GlassLine => accent != null ? new Color(0.27f, 0.28f, 0.3f) : new Color(0.17f, 0.27f, 0.50f);  // the lobby's rounded glass frame: outside, the navy band, the blue line
         public static Color ScreenFrame => accent != null ? new Color(0.2f, 0.21f, 0.22f) : new Color(0.15f, 0.21f, 0.37f);  // the thin line round the whole lobby screen
 
+        // --- Lobby ---------------------------------------------------------------------------------------------------------------------
+        // (Fixed colours of the lobby's own screens: the party cards, the loadout, the holo card, the Hangout's Practice window. Alphas are
+        // given where they're drawn, with WithAlpha.)
+
+        public static readonly Color TitleInk = new Color(0.56f, 0.71f, 1f);            // the LOBBY / GAME MODE title off a grey screen
+        public static readonly Color BrightText = new Color(0.9f, 0.93f, 1f);           // bright small text: a stat bar's value, the hosting line
+        public static readonly Color PaleText = new Color(0.81f, 0.88f, 1f);            // the YOU tag's text, the tube's white as the lobby closes (LobbyCrtLeave)
+        public static readonly Color CardSub = new Color(0.78f, 0.82f, 0.94f);          // a party card's weapon · ability line
+        public static readonly Color SpecText = new Color(0.8f, 0.84f, 0.94f);          // the detail box's description text
+        public static readonly Color MasteryGold = new Color(0.85f, 0.75f, 0.48f);      // an ability's mastery line (a softer gold than Gold)
+        public static readonly Color TagYou = new Color(0.184f, 0.29f, 0.65f);          // the YOU tag's fill
+        public static readonly Color TagHost = new Color(0.54f, 0.416f, 0.122f);        // the HOST tag's fill
+        public static readonly Color TagHostText = new Color(1f, 0.88f, 0.54f);         // and its text
+        public static readonly Color TagReady = new Color(0.075f, 0.36f, 0.204f);       // the READY tag: fill, text, rim, and the pulse behind it
+        public static readonly Color TagReadyText = new Color(0.72f, 1f, 0.83f);
+        public static readonly Color TagReadyRim = new Color(0.24f, 0.86f, 0.52f);
+        public static readonly Color ReadyGlow = new Color(0.3f, 1f, 0.45f);
+        public static readonly Color TagWait = new Color(0.04f, 0.04f, 0.12f);          // the not-ready tag: fill (alpha 0.75), text, rim
+        public static readonly Color TagWaitText = new Color(0.81f, 0.84f, 0.96f);
+        public static readonly Color TagWaitRim = new Color(0.353f, 0.373f, 0.541f);
+        public static readonly Color StatHealth = new Color(0.3f, 1f, 0.48f);           // the loadout's stat bars: Health, Speed, Range / Reach, Damage
+        public static readonly Color StatSpeed = new Color(0.31f, 0.65f, 1f);
+        public static readonly Color StatRange = new Color(1f, 0.76f, 0.28f);
+        public static readonly Color StatDamage = new Color(1f, 0.36f, 0.36f);
+        public static readonly Color StatTrack = new Color(0.02f, 0.04f, 0.08f);        // a stat bar's empty track and the extra segment's plate seams
+        public static readonly Color SlotBadgeInk = new Color(0.05f, 0.02f, 0.1f);      // the "1" / "2" on a Wildcard ability key's slot badge
+        public static readonly Color LockedCard = new Color(0.05f, 0.06f, 0.1f);        // a locked (dashed) card's fill
+        public static readonly Color ShowcaseFloor = new Color(0.025f, 0.03f, 0.05f);   // the loadout preview's floor
+        public static readonly Color WipeLine = new Color(0.92f, 0.96f, 1f);            // a box's reveal wipe: its bright line (LobbyFx)
+        public static readonly Color FeatherShade = new Color(0.01f, 0.012f, 0.03f);    // the feathered dark edge over the lobby (LobbyFx)
+        public static readonly Color ReadyScan = new Color(0.92f, 1f, 0.95f);           // the scan across a card as its player readies (LobbyFx)
+        public static readonly Color LeaveGlow = new Color(0.63f, 0.78f, 1f);           // the lobby switching off: the line's bloom and the line (LobbyCrtLeave)
+        public static readonly Color LeaveLine = new Color(0.6f, 0.77f, 1f);
+        // The holo card of a player (PlayerInspect)
+        public static readonly Color InspectBackdrop = new Color(0.01f, 0.02f, 0.06f);  // the dim over the lobby behind it
+        public static readonly Color InspectTint = new Color(0.03f, 0.04f, 0.12f);      // the tint over its background
+        public static readonly Color InspectWell = new Color(0.04f, 0.05f, 0.13f);      // the XP track and the equipped chips
+        public static readonly Color InspectChipText = new Color(0.86f, 0.9f, 1f);
+        public static readonly Color InspectKey = new Color(0.11f, 0.15f, 0.31f);       // the close key: fill, rim, text
+        public static readonly Color InspectKeyRim = new Color(0.29f, 0.36f, 0.65f);
+        public static readonly Color InspectKeyText = new Color(0.9f, 0.94f, 1f);
+        // The Hangout (HangoutUi): the tab swap's glitch, and the Practice window
+        public static readonly Color SwapRed = new Color(1f, 0.25f, 0.35f);             // the colour split's red and blue copies
+        public static readonly Color SwapBlue = new Color(0.3f, 0.55f, 1f);
+        public static readonly Color StaticRed = new Color(1f, 0.3f, 0.4f);             // static blocks and tear edges: red, blue, cyan
+        public static readonly Color StaticBlue = new Color(0.3f, 0.6f, 1f);
+        public static readonly Color StaticCyan = new Color(0.3f, 0.95f, 1f);
+        public static readonly Color TearDark = new Color(0.01f, 0.02f, 0.04f);         // a tear's dark strip
+        public static readonly Color SwapBlack = new Color(0.01f, 0.015f, 0.03f);       // the CRT line's black closing in
+        public static readonly Color SwapLine = new Color(0.9f, 0.98f, 1f);             // and its bright line
+        public static readonly Color PracticeVoid = new Color(0.02f, 0.025f, 0.04f);    // the Practice window round the arena
+        public static readonly Color PracticeFloor = new Color(0.05f, 0.06f, 0.09f);    // its arena floor
+        public static readonly Color PracticeBorder = new Color(0.3f, 0.35f, 0.5f);     // the arena's edge (alpha 0.8)
+        public static readonly Color PracticeChip = new Color(0.02f, 0.03f, 0.05f);     // the PRACTICE header chip
+
         // --- Soft keys (CrtKit.SoftBox / SoftText: CrtKit.Key, LobbyKit.Key, WinKey, DrawerRow, and the lobby's own boxes) --------
 
         public const float KeyScale = 0.74f;  // every CRT key's text size is scaled by this (CrtKit.Sz), never below 9
