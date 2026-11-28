@@ -1,0 +1,319 @@
+<title>Kinetic Grasp Rework</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Status: mockup, look not chosen. Layout: one arena canvas playing the full cast loop, look picker above, numbers below. */
+:root {
+  --bg: #08070f; --panel: #120f22; --line: #2a2347; --ink: #d9dcf2; --dim: #8a88a8;
+  --violet: #b88cff; --gold: #ffcc59; --danger: #ff4d4d;
+  --display: "Silkscreen", "Courier New", monospace; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--mono); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 24px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px; }
+h1 { font: 400 26px/1.1 var(--display); color: var(--gold); margin: 0; letter-spacing: .02em; text-wrap: balance; }
+.sub { color: var(--dim); margin: 4px 0 0; max-width: 70ch; }
+.looks { display: flex; flex-wrap: wrap; gap: 8px; }
+.looks button, .ctl button { font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--panel); border: 1px solid var(--line); padding: 8px 12px; cursor: pointer; }
+.looks button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.looks button:focus-visible, .ctl button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.stage { border: 1px solid var(--line); background: #05040a; position: relative; }
+canvas { display: block; width: 100%; height: auto; max-width: 100%; }
+.phase { position: absolute; left: 10px; top: 8px; font: 12px var(--display); color: var(--violet); letter-spacing: .08em; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--dim); font-size: 12px; }
+.desc { color: var(--ink); min-height: 3em; max-width: 75ch; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); padding: 14px 16px; min-width: 0; }
+.card h2 { font: 400 13px var(--display); color: var(--violet); margin: 0 0 8px; letter-spacing: .06em; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+td { padding: 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { color: var(--dim); padding-right: 10px; white-space: nowrap; }
+td.new { color: var(--gold); }
+.note { color: var(--dim); font-size: 12px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .phase { display: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Kinetic Grasp · rework</h1>
+    <p class="sub">Grab a small knot of up to 4 enemies at your cursor, pull them together in front of you as a shield, then hurl the knot. Drawn with lines, rings and dots only, like ArcanistLook.cs; approximate.</p>
+  </header>
+
+  <div class="looks" role="group" aria-label="Look">
+    <button id="lookA" data-look="A" aria-pressed="true">A · Gravity knot</button>
+    <button id="lookB" data-look="B" aria-pressed="false">B · Rune net</button>
+    <button id="lookC" data-look="C" aria-pressed="false">C · Singularity</button>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" width="1440" height="820" aria-label="Kinetic Grasp animation"></canvas>
+    <div class="phase" id="phase">AIM</div>
+  </div>
+
+  <div class="ctl">
+    <button id="play">Pause</button>
+    <button id="slow">Speed 1×</button>
+    <button id="radius">Pick ring: on</button>
+    <span>Loop: aim → pull → hold (soaks shots) → throw → burst</span>
+  </div>
+
+  <p class="desc" id="desc"></p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>NUMBERS · OLD → NEW</h2>
+      <table>
+        <tr><td>Targets</td><td>1 (biggest in 150 px)</td><td class="new">up to 4 in 70 px of cursor</td></tr>
+        <tr><td>Who first</td><td>highest max HP</td><td class="new">nearest the cursor</td></tr>
+        <tr><td>Cast range</td><td>450 px</td><td class="new">450 px</td></tr>
+        <tr><td>Hold</td><td>4 s</td><td class="new">3 s, packed 1 knot</td></tr>
+        <tr><td>Shield</td><td>10 per shot stopped</td><td class="new">10 to the one hit</td></tr>
+        <tr><td>Throw hit</td><td>50 to it + 1 enemy</td><td class="new">35 each held + 60 px burst 35</td></tr>
+        <tr><td>Burst</td><td>none</td><td class="new">knockback 140, stun 0.6 s</td></tr>
+        <tr><td>Cooldown</td><td>10 s</td><td class="new">12 s (80% back on a miss)</td></tr>
+        <tr><td>Mastered</td><td>+50% hit, 2× stun</td><td class="new">5 targets, burst 90 px</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>RULES</h2>
+      <p class="note">Bosses and elites over 400 HP never join the knot (an elite in reach is skipped, not blocking). One enemy in reach still works like today. The knot moves as one body of radius 26 px, so it fills a corridor and blocks more shots than one enemy did. Each held enemy takes the burst once; anything killed in the knot drops out and the rest stay held. Network: the held ids become a list (KgHeld → up to 5 ints), so a protocol bump.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const W = 720, H = 410; g.scale(2, 2);
+const C = { violet:[184,140,255], lite:[214,196,255], deep:[112,82,214], ink:[41,31,82], gold:[255,217,115], red:[255,77,77], foe:[205,70,80], steel:[158,217,255] };
+const col = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const inBack = x => { x = Math.max(0, Math.min(1, x)); return x * x * (2.4 * x - 1.4); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// Primitives that Ui.cs has: filled circle, ring, arc, line.
+const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+const ring = (x, y, r, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, Math.max(0.1, r), 0, 7); g.stroke(); };
+const arc = (x, y, r, w, c, a0, span) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, Math.max(0.1, r), a0, a0 + span); g.stroke(); };
+const line = (x1, y1, x2, y2, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+const dashRing = (x, y, r, w, c, n, rot, fill = 0.55) => { for (let k = 0; k < n; k++) arc(x, y, r, w, c, rot + k * Math.PI * 2 / n, Math.PI * 2 / n * fill); };
+const rune = (x, y, s, rot, c) => { for (let k = 0; k < 3; k++) { const a = rot + k * 2.094; line(x + Math.cos(a) * s, y + Math.sin(a) * s, x + Math.cos(a + 2.094) * s, y + Math.sin(a + 2.094) * s, 1.4, c); } disc(x, y, 1, c); };
+const bracket = (x, y, r, c) => { const s = r + 5, l = 4; for (const [sx, sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]) { line(x + sx*s, y + sy*s, x + sx*(s-l), y + sy*s, 1.4, c); line(x + sx*s, y + sy*s, x + sx*s, y + sy*(s-l), 1.4, c); } };
+
+const P = { x: 120, y: 230, r: 14 };
+const aim0 = Math.atan2(-50, 1);
+const cur = { x: 400, y: 175 };
+const PICK = 70;
+const foes0 = [
+  { x: 395, y: 160, r: 11 }, { x: 425, y: 190, r: 13 }, { x: 378, y: 198, r: 10 }, { x: 418, y: 145, r: 9 },
+  { x: 490, y: 120, r: 11, out: true }, { x: 330, y: 95, r: 12, out: true },
+];
+const target = [ { x: 600, y: 300, r: 13 }, { x: 628, y: 272, r: 11 }, { x: 585, y: 335, r: 10 }, { x: 650, y: 320, r: 12 } ];
+const shooters = [ { x: 560, y: 150, r: 12 }, { x: 600, y: 230, r: 11 } ];
+const T = { aim: 1.3, pull: 0.75, hold: 2.0, thr: 0.45, burst: 0.8, rest: 0.6 };
+const T1 = T.aim, T2 = T1 + T.pull, T3 = T2 + T.hold, T4 = T3 + T.thr, T5 = T4 + T.burst, LOOP = T5 + T.rest;
+
+let look = 'A', t = 0, speed = 1, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, showR = true, last = performance.now();
+if (!playing) { t = T2 + 0.9; document.getElementById('play').textContent = 'Play'; }
+
+const DESC = {
+  A: 'Gravity knot: a violet ring snaps shut on the area, each caught enemy gets a wavy tether to your hand, and the knot is held in a turning double ring with three gold runes. Closest to today\'s look, so the cheapest to build.',
+  B: 'Rune net: a gold hexagon of runes drops on the area, its corners hook the enemies and draw shut like a sack, pulled on one thick braided cord. Reads most clearly as "a group is caught".',
+  C: 'Singularity: a small dark core opens at the cursor with streaks falling inward, enemies spiral in and are held orbiting the core in front of you; the throw is a comet with a ring trail. The flashiest.',
+};
+
+function aimAngle() { const cx = held() ? holdPt().x : cur.x; return Math.atan2(cur.y - P.y, cur.x - P.x); }
+function holdPt(a) { a = a ?? aimAngleAt(t); return { x: P.x + Math.cos(a) * (P.r + 44), y: P.y + Math.sin(a) * (P.r + 44) }; }
+function aimAngleAt(tt) {
+  const toCur = Math.atan2(cur.y - P.y, cur.x - P.x), toTgt = Math.atan2(target[0].y - P.y, target[0].x - P.x);
+  if (tt < T2 + 0.6) return toCur;
+  return lerp(toCur, toTgt, ease((tt - T2 - 0.6) / 0.8));
+}
+const held = () => t >= T1 && t < T3;
+const caught = foes0.filter(f => !f.out);
+
+function slots(c, rot) { // pack the knot round its centre
+  const n = caught.length;
+  return caught.map((f, i) => ({ x: c.x + Math.cos(rot + i * 6.283 / n) * 13, y: c.y + Math.sin(rot + i * 6.283 / n) * 13, r: f.r }));
+}
+
+function knotAt(tt) {
+  const rot = tt * 1.4;
+  if (tt < T1) return null;
+  if (tt < T3) {
+    const k = inBack((tt - T1) / T.pull), hp = holdPt(aimAngleAt(tt));
+    const sl = slots(hp, rot);
+    if (look === 'C') { // spiral in
+      return caught.map((f, i) => { const a0 = Math.atan2(f.y - hp.y, f.x - hp.x), d0 = Math.hypot(f.x - hp.x, f.y - hp.y);
+        const d = lerp(d0, 13, k), a = lerp(a0, rot + i * 6.283 / caught.length + 6.283, k) ; return { x: hp.x + Math.cos(a) * d, y: hp.y + Math.sin(a) * d, r: f.r }; });
+    }
+    return caught.map((f, i) => ({ x: lerp(f.x, sl[i].x, k), y: lerp(f.y, sl[i].y, k), r: f.r }));
+  }
+  if (tt < T4) {
+    const k = ease((tt - T3) / T.thr), a = aimAngleAt(T3), h = holdPt(a);
+    const c = { x: lerp(h.x, target[0].x - 18, k), y: lerp(h.y, target[0].y - 10, k) };
+    return slots(c, rot * 3);
+  }
+  return null;
+}
+
+function drawFoe(f, c = C.foe, stun = false) {
+  disc(f.x, f.y, f.r, col(c)); ring(f.x, f.y, f.r, 1.5, col([30,10,14], 0.9));
+  disc(f.x - f.r * 0.3, f.y - f.r * 0.3, f.r * 0.28, 'rgba(255,255,255,0.18)');
+  if (stun) for (let k = 0; k < 3; k++) { const a = t * 5 + k * 2.09; disc(f.x + Math.cos(a) * (f.r + 4), f.y - f.r - 3 + Math.sin(a) * 2, 1.4, col(C.gold, 0.9)); }
+}
+function drawPlayer(a) {
+  ring(P.x, P.y, P.r + 8, 1, col(C.violet, 0.18));
+  disc(P.x, P.y, P.r, col([70,60,140])); ring(P.x, P.y, P.r, 2, col(C.lite, 0.9));
+  disc(P.x + Math.cos(a) * 6, P.y + Math.sin(a) * 6, 4, col(C.lite));
+  line(P.x + Math.cos(a) * (P.r + 2), P.y + Math.sin(a) * (P.r + 2), P.x + Math.cos(a) * (P.r + 9), P.y + Math.sin(a) * (P.r + 9), 3, col(C.gold));
+}
+function drawFloor() {
+  g.fillStyle = '#0b0a14'; g.fillRect(0, 0, W, H);
+  for (let x = 0; x <= W; x += 30) line(x, 0, x, H, 1, 'rgba(120,110,200,0.06)');
+  for (let y = 0; y <= H; y += 30) line(0, y, W, y, 1, 'rgba(120,110,200,0.06)');
+}
+
+// ---- look-specific pieces ----
+function drawAimFx(k) { // k 0..1 during aim
+  const a = t * 1.5;
+  if (showR) {
+    if (look === 'A') { dashRing(cur.x, cur.y, PICK, 1.5, col(C.violet, 0.55), 16, a * 0.5); disc(cur.x, cur.y, PICK, col(C.violet, 0.05)); }
+    if (look === 'B') { hexRunes(cur.x, cur.y, PICK, a * 0.3, 0.55, 1); }
+    if (look === 'C') { ring(cur.x, cur.y, PICK, 1, col(C.violet, 0.35)); for (let k2 = 0; k2 < 12; k2++) { const an = k2 * 0.5236 + a * 0.4, d = PICK - ((t * 50 + k2 * 11) % PICK) * 0.6; line(cur.x + Math.cos(an) * d, cur.y + Math.sin(an) * d, cur.x + Math.cos(an) * (d - 6), cur.y + Math.sin(an) * (d - 6), 1.2, col(C.lite, 0.4)); } }
+  }
+  ring(cur.x, cur.y, 6, 1.5, col(C.gold, 0.9)); line(cur.x - 10, cur.y, cur.x - 4, cur.y, 1.5, col(C.gold)); line(cur.x + 4, cur.y, cur.x + 10, cur.y, 1.5, col(C.gold));
+  line(cur.x, cur.y - 10, cur.x, cur.y - 4, 1.5, col(C.gold)); line(cur.x, cur.y + 4, cur.x, cur.y + 10, 1.5, col(C.gold));
+  caught.forEach((f, i) => bracket(f.x, f.y, f.r, col(C.gold, 0.5 + 0.4 * Math.sin(t * 8 + i))));
+  g.font = '9px Silkscreen, monospace'; g.fillStyle = col(C.gold, 0.85); g.fillText(`×${caught.length}`, cur.x + PICK * 0.72, cur.y - PICK * 0.72);
+}
+function hexRunes(x, y, r, rot, alpha, shut) {
+  const pts = []; for (let k = 0; k < 6; k++) pts.push({ x: x + Math.cos(rot + k * 1.047) * r, y: y + Math.sin(rot + k * 1.047) * r });
+  for (let k = 0; k < 6; k++) { const p1 = pts[k], p2 = pts[(k + 1) % 6]; line(p1.x, p1.y, p2.x, p2.y, 1.5, col(C.gold, alpha)); line(p1.x, p1.y, x, y, 0.8, col(C.gold, alpha * 0.4 * shut)); }
+  pts.forEach((p, k) => rune(p.x, p.y, 3.5, rot * 2 + k, col(C.gold, Math.min(1, alpha + 0.3))));
+}
+function drawCastBurst(k) { // at the cursor, start of pull
+  if (look === 'A') { ring(cur.x, cur.y, lerp(PICK, 8, ease(k)), 2.5, col(C.violet, 1 - k)); ring(cur.x, cur.y, lerp(PICK + 10, 14, ease(k)), 1, col(C.lite, 0.6 * (1 - k))); }
+  if (look === 'B') { hexRunes(cur.x, cur.y, lerp(PICK, 16, ease(k)), t * 0.6, 0.9 * (1 - k * 0.6), 1); }
+  if (look === 'C') { disc(cur.x, cur.y, 9 * (1 - k), col([10,6,20])); ring(cur.x, cur.y, 9 * (1 - k) + 2, 1.5, col(C.lite, 1 - k)); }
+}
+function drawTethers(knot, hp, hand, strength) {
+  if (look === 'A') knot.forEach((f, i) => {
+    for (let s = 0; s < 2; s++) { const n = 8; let px = hand.x, py = hand.y;
+      for (let j = 1; j <= n; j++) { const u = j / n, x = lerp(hand.x, f.x, u), y = lerp(hand.y, f.y, u), nx = -(f.y - hand.y), ny = f.x - hand.x, L = Math.hypot(nx, ny) || 1,
+        w = Math.sin(u * 9 + t * 10 + i + s * 3) * 3 * Math.sin(u * Math.PI);
+        line(px, py, x + nx / L * w, y + ny / L * w, 1.3, col(s ? C.lite : C.violet, 0.55 * strength)); px = x + nx / L * w; py = y + ny / L * w; }
+    } });
+  if (look === 'B') { // one braided cord to the knot centre, net strands to each
+    const cx = knot.reduce((s, f) => s + f.x, 0) / knot.length, cy = knot.reduce((s, f) => s + f.y, 0) / knot.length;
+    for (let s = 0; s < 3; s++) { const n = 10; let px = hand.x, py = hand.y;
+      for (let j = 1; j <= n; j++) { const u = j / n, x = lerp(hand.x, cx, u), y = lerp(hand.y, cy, u), nx = -(cy - hand.y), ny = cx - hand.x, L = Math.hypot(nx, ny) || 1, w = Math.sin(u * 14 + t * 8 + s * 2.09) * 2.5;
+        line(px, py, x + nx / L * w, y + ny / L * w, 1.6, col(s === 1 ? C.gold : C.violet, 0.7 * strength)); px = x + nx / L * w; py = y + ny / L * w; } }
+    knot.forEach((f, i) => { const j = knot[(i + 1) % knot.length]; line(f.x, f.y, j.x, j.y, 1, col(C.gold, 0.6 * strength)); line(f.x, f.y, cx, cy, 0.8, col(C.gold, 0.35 * strength)); });
+  }
+  if (look === 'C') knot.forEach((f, i) => { const a = Math.atan2(hp.y - f.y, hp.x - f.x); for (let s = 1; s <= 3; s++) line(f.x - Math.cos(a) * (f.r + s * 5), f.y - Math.sin(a) * (f.r + s * 5), f.x - Math.cos(a) * (f.r + s * 5 + 4), f.y - Math.sin(a) * (f.r + s * 5 + 4), 1.3, col(C.lite, 0.5 * strength / s)); });
+}
+function drawHoldShell(c, alpha) {
+  const R = 30;
+  if (look === 'A') {
+    disc(c.x, c.y, R, col(C.violet, 0.12 * alpha));
+    arc(c.x, c.y, R, 2, col(C.violet, 0.9 * alpha), t * 4, Math.PI * 1.5);
+    arc(c.x, c.y, R + 5, 1, col(C.lite, 0.6 * alpha), -t * 3, Math.PI * 1.1);
+    for (let k = 0; k < 3; k++) { const a = t * 2 + k * 2.094; rune(c.x + Math.cos(a) * (R + 11), c.y + Math.sin(a) * (R + 11), 3.5, t * 3, col(C.gold, 0.85 * alpha)); }
+  }
+  if (look === 'B') { disc(c.x, c.y, R, col(C.gold, 0.06 * alpha)); hexRunes(c.x, c.y, R + 2, t * 0.8, 0.8 * alpha, 1); }
+  if (look === 'C') {
+    disc(c.x, c.y, 6, col([6,4,14], alpha)); ring(c.x, c.y, 7.5, 1.5, col(C.lite, 0.9 * alpha));
+    for (let k = 0; k < 3; k++) arc(c.x, c.y, R - 6 + k * 6, 1.2, col(k === 1 ? C.gold : C.violet, (0.7 - k * 0.15) * alpha), t * (3 - k) + k * 2, Math.PI * (0.5 + k * 0.2));
+    for (let k = 0; k < 10; k++) { const an = k * 0.628 - t * 1.2, d = R + 6 - ((t * 40 + k * 7) % 22); line(c.x + Math.cos(an) * d, c.y + Math.sin(an) * d, c.x + Math.cos(an + 0.15) * (d - 5), c.y + Math.sin(an + 0.15) * (d - 5), 1, col(C.lite, 0.35 * alpha)); }
+  }
+}
+function drawTrail(from, to, k) {
+  const n = 6;
+  for (let j = 1; j <= n; j++) { const u = Math.max(0, k - j * 0.08); const x = lerp(from.x, to.x, u), y = lerp(from.y, to.y, u);
+    if (look === 'A') ring(x, y, 30 - j * 3, 1.2, col(C.violet, 0.5 - j * 0.07));
+    if (look === 'B') rune(x, y, 5 - j * 0.5, t * 6 + j, col(C.gold, 0.6 - j * 0.08));
+    if (look === 'C') disc(x, y, 9 - j, col(C.lite, 0.35 - j * 0.05)); }
+}
+function drawBurst(c, k) {
+  const R = lerp(14, 60, ease(k)), a = 1 - k;
+  disc(c.x, c.y, R, col(look === 'B' ? C.gold : C.violet, 0.14 * a));
+  ring(c.x, c.y, R, 3 * a + 0.5, col(look === 'B' ? C.gold : C.lite, a));
+  ring(c.x, c.y, R * 0.7, 1, col(C.violet, 0.6 * a));
+  for (let s = 0; s < 10; s++) { const an = s * 0.628 + 0.3; line(c.x + Math.cos(an) * R * 0.8, c.y + Math.sin(an) * R * 0.8, c.x + Math.cos(an) * (R + 8), c.y + Math.sin(an) * (R + 8), 1.5, col(C.gold, a)); }
+  if (look !== 'A' || true) for (let s = 0; s < 4; s++) { const an = s * 1.571 + k * 2; rune(c.x + Math.cos(an) * R * 0.9, c.y + Math.sin(an) * R * 0.9, 4, k * 5, col(C.gold, a)); }
+}
+function dmg(x, y, n, k) { g.font = '10px Silkscreen, monospace'; g.fillStyle = col(C.gold, 1 - k); g.fillText(n, x - 8, y - 14 - k * 14); }
+
+// ---- enemy bullets that the knot soaks during the hold ----
+const shots = [0.25, 0.7, 1.05, 1.5].map((s, i) => ({ at: T2 + s, from: shooters[i % 2] }));
+
+function frame() {
+  drawFloor();
+  const a = aimAngleAt(t), hand = { x: P.x + Math.cos(a) * (P.r + 6), y: P.y + Math.sin(a) * (P.r + 6) };
+  const knot = knotAt(t);
+  let phase = 'AIM';
+
+  // the target group: knocked back on the burst
+  const bk = t >= T4 ? ease((t - T4) / 0.35) : 0, bc = { x: target[0].x - 18, y: target[0].y - 10 };
+  target.forEach(f => { const dx = f.x - bc.x, dy = f.y - bc.y, L = Math.hypot(dx, dy) || 1;
+    drawFoe({ x: f.x + dx / L * 26 * bk, y: f.y + dy / L * 26 * bk, r: f.r }, C.foe, t >= T4 && t < T5 + 0.3); });
+  shooters.forEach(f => drawFoe(f));
+  foes0.filter(f => f.out).forEach(f => drawFoe(f));
+  if (t < T1) caught.forEach(f => drawFoe(f));
+
+  if (t < T1) { phase = 'AIM'; drawAimFx(t / T1); }
+  else if (t < T3) {
+    phase = t < T2 ? 'PULL' : 'HOLD';
+    const hp = holdPt(a), k = (t - T1) / T.pull;
+    if (t < T1 + 0.4) drawCastBurst((t - T1) / 0.4);
+    drawTethers(knot, hp, hand, t < T2 ? 1 : 0.6);
+    if (t >= T2 - 0.2) drawHoldShell(hp, ease((t - T2 + 0.2) / 0.3));
+    knot.forEach(f => drawFoe(f, C.foe, true));
+    // incoming shots hit the knot
+    shots.forEach(s => { const u = (t - s.at) / 0.35;
+      if (u >= 0 && u < 1) { const x = lerp(s.from.x, hp.x, u), y = lerp(s.from.y, hp.y, u); disc(x, y, 3.5, col(C.red)); ring(x, y, 5, 1, col(C.red, 0.5)); }
+      if (u >= 1 && u < 1.8) { const k2 = (u - 1) / 0.8, dx = s.from.x - hp.x, dy = s.from.y - hp.y, L = Math.hypot(dx, dy), ix = hp.x + dx / L * 30, iy = hp.y + dy / L * 30;
+        ring(ix, iy, 4 + k2 * 10, 1.5, col(C.lite, 1 - k2)); dmg(ix + 6, iy, '-10', k2); } });
+    // hold timer arc round the player
+    if (t >= T2) arc(P.x, P.y, P.r + 8, 2, col(C.gold, 0.8), -Math.PI / 2, Math.PI * 2 * (1 - (t - T2) / T.hold));
+  }
+  else if (t < T4) {
+    phase = 'THROW';
+    const k = ease((t - T3) / T.thr), from = holdPt(aimAngleAt(T3));
+    drawTrail(from, bc, k);
+    const c = { x: lerp(from.x, bc.x, k), y: lerp(from.y, bc.y, k) };
+    drawHoldShell(c, 0.8);
+    knot.forEach(f => drawFoe(f, C.foe, true));
+  }
+  else if (t < T5) {
+    phase = 'BURST';
+    const k = (t - T4) / T.burst;
+    // the knot lands and scatters
+    slots(bc, t).forEach((f, i) => { const an = i * 1.571 + 0.8, d = 14 + 30 * ease(k * 2); drawFoe({ x: bc.x + Math.cos(an) * d, y: bc.y + Math.sin(an) * d, r: caught[i].r }, C.foe, true); });
+    drawBurst(bc, k);
+    if (k < 0.9) { dmg(bc.x, bc.y - 28, '-35', k); target.forEach((f, i) => i % 2 || dmg(f.x + 20, f.y, '-35', k)); }
+  } else {
+    phase = 'COOLDOWN';
+    const k = (t - T5) / T.rest;
+    slots(bc, 0).forEach((f, i) => { const an = i * 1.571 + 0.8; drawFoe({ x: bc.x + Math.cos(an) * 44, y: bc.y + Math.sin(an) * 44, r: caught[i].r }, C.foe, true); });
+    ring(bc.x, bc.y, 60, 1, col(C.violet, 0.3 * (1 - k)));
+  }
+  drawPlayer(a);
+  document.getElementById('phase').textContent = phase;
+}
+
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) { t += dt * speed; if (t >= LOOP) t -= LOOP; }
+  frame(); requestAnimationFrame(tick);
+}
+const setLook = l => { look = l; document.querySelectorAll('.looks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === l)); document.getElementById('desc').textContent = DESC[l]; };
+document.querySelectorAll('.looks button').forEach(b => b.onclick = () => setLook(b.dataset.look));
+document.getElementById('play').onclick = e => { playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play'; };
+document.getElementById('slow').onclick = e => { speed = speed === 1 ? 0.35 : 1; e.target.textContent = speed === 1 ? 'Speed 1×' : 'Speed 0.35×'; };
+document.getElementById('radius').onclick = e => { showR = !showR; e.target.textContent = 'Pick ring: ' + (showR ? 'on' : 'off'); };
+setLook('A');
+requestAnimationFrame(tick);
+})();
+</script>
