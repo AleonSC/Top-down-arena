@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Arcanist's looks (Core/Arcanist.cs): violet telekinesis and gold runes. Over the model: the Kinetic Field's faint ring,
-    /// Shard Guard, Kinetic Grasp's knot and Runic Array's rift (KitLook.Body; the lock ring at your cursor, DrawArrayLock); its rune bolts and spectral blades (KitLook.Shot);
+    /// Shard Guard, Kinetic Grasp's knot and Runic Array's rift (KitLook.Body; the lock ring at your cursor, DrawArrayLock); its spectral blades (KitLook.Shot);
     /// the Orbit Shards and Dancing Blades (DrawMinion); the Grand Sigil, Sanctum Sigil and Telekinetic Crush's grip (DrawZone); the held
     /// stylus and casting glyphs (WeaponLook.Held, WeaponLooks.cs). Preview: `ARCANIST=tank|healer|dps shot.sh x hud` (Tools/Preview/ShotArcanist.cs).
     public partial class ArenaApp
@@ -37,6 +37,7 @@ namespace Arena
             }
             DrawShardGuard(p, t);
             DrawPrismLance(p);
+            DrawGlyphPips(p, col.A);  // the Glyph Stylus's two sets (GlyphStylusLook.cs)
             if (p.KgHeld.Count > 0 && game != null)
                 DrawGraspKnot(p, r, t);  // Kinetic Grasp's knot
             if (p.CrushOn || p.CrushMeter < 0.995f)  // Telekinetic Crush's force meter, round your feet (TelekineticCrush.cs)
@@ -314,15 +315,6 @@ namespace Arena
 
         bool DrawArcanistShot(Bullet b, Rgba c, float t)
         {
-            if (b.Kind == Defs.GlyphShot)  // a gold rune spinning along, a short trail behind
-            {
-                V2 back = b.Vel.LengthSq > 1f ? b.Vel.Normalized() : V2.FromAngle(0f);
-                for (int k = 1; k <= 3; k++)
-                    Circle(b.Pos - back * (k * 6f), 3.2f - k * 0.7f, ArcGold.WithAlpha(0.45f - k * 0.12f), 8);
-                Circle(b.Pos, 7f, ArcGold.WithAlpha(0.18f), 12);
-                DrawRune(b.Pos, 5.5f, t * 8f + b.Id, ArcGold);
-                return true;
-            }
             if (b.Kind == Defs.SpectralBlade)  // a spectral sword along its flight, a fading violet trail behind
             {
                 V2 f = b.Vel.LengthSq > 1f ? b.Vel.Normalized() : V2.FromAngle(0f);
@@ -1079,14 +1071,17 @@ namespace Arena
             }
         }
 
-        /// Glyph Stylus: a long gold stylus with a glowing nib, writing a rune ahead of it.
+        /// Glyph Stylus: a long gold stylus with a glowing nib (gold with the Harm glyphs out, mint with the Mend ones).
         void DrawHeldGlyphStylus(Player p, float t, int hold)
         {
+            bool mend;
+            GlyphModeMend(p, out mend);
+            Rgba nib = GlyphCol(mend);
             MLine(-4f, 0f, 18f, 0f, 3.2f, Hx(0x5a3e8a));
             MLine(-3f, 0f, 16f, 0f, 1.8f, ArcGold);
             MPoly(ArcGold, 18f, -1.8f, 24f, 0f, 18f, 1.8f);
-            MCirc(25f, 0f, 2.2f, ArcPale, 8);
-            MArc(25f, 0f, 4.5f + Mathf.Sin(t * 6f), 0f, MathX.Tau, 0.9f, ArcGold.WithAlpha(0.6f));
+            MCirc(25f, 0f, 2.2f, GlyphHot(mend), 8);
+            MArc(25f, 0f, 4.5f + Mathf.Sin(t * 6f), 0f, MathX.Tau, 0.9f, nib.WithAlpha(0.6f));
             MCirc(-3f, 0f, 2f, ArcViolet, 8);
         }
     }

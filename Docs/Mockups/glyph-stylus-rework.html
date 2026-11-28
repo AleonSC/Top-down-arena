@@ -1,0 +1,400 @@
+<title>Glyph Stylus Rework</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: one live arena stage (controls above, caption below), then a card per glyph set and the ring rules.
+   Colour: the game's Arcanist palette (violet, gold, ink, pale) on a night-indigo floor; Mend glyphs mint; enemies brick red.
+   Type: Cinzel for names, Inter body, JetBrains Mono for numbers. Single dark look on purpose (it is the arena). */
+:root{
+  --bg:#0b0a12; --panel:#14121f; --line:#2a2541; --fg:#ece8f7; --muted:#9a93b5;
+  --violet:#b88cff; --gold:#ffd973; --mint:#7dffc4; --pale:#eee6ff; --danger:#ff6b5a;
+  --display:'Cinzel',Georgia,serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0;
+  padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font:700 clamp(28px,5vw,44px)/1.05 var(--display);letter-spacing:.04em;margin:0 0 8px;color:var(--pale);text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:70ch}
+header b{color:var(--gold);font-weight:600} header i{color:var(--mint);font-style:normal;font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 13px var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--violet)}
+button[aria-pressed="true"]{background:var(--violet);color:#160f2a;border-color:var(--violet)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hint{font:500 12px var(--mono);color:var(--muted);margin-left:auto}
+canvas{display:block;width:100%;aspect-ratio:16/9;max-width:100%;border:1px solid var(--line);border-radius:6px;background:#0d0b16;touch-action:none;cursor:crosshair;margin-top:10px}
+.caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:500 13px var(--mono);color:var(--muted);margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{font:700 17px var(--display);letter-spacing:.04em;margin:0}
+.card.harm h3{color:var(--gold)} .card.mend h3{color:var(--mint)} .card.orbit h3{color:var(--violet)}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.num{font-family:var(--mono);color:var(--pale)}
+.note{font-size:13px;color:var(--muted);margin:0}
+</style>
+<main>
+  <header>
+    <h1>Glyph Stylus Rework</h1>
+    <p>Two sets of five glyphs, one in the ring at a time. <b>Fire</b> sends a Harm glyph at the enemy nearest your cursor: it brands them and burns. <b>Alt</b> folds the ring into the stylus and unfolds the <i>Mend glyphs</i>, which stick to allies and heal. Each set has its own ammo and only reloads while it is put away.</p>
+  </header>
+
+  <section>
+    <div class="controls">
+      <button id="fire">Fire</button>
+      <button id="alt">Alt: switch set</button>
+      <button id="auto" aria-pressed="true">Auto demo</button>
+      <button id="slow" aria-pressed="false">Slow motion</button>
+      <span class="hint">click = fire · right-click = alt</span>
+    </div>
+    <canvas id="c" width="1280" height="720"></canvas>
+    <div class="caption"><span id="cap"></span><span>Harm ● gold · Mend ● mint</span></div>
+  </section>
+
+  <section class="cards">
+    <div class="card orbit">
+      <h3>Ammo and reload</h3>
+      <ul>
+        <li>Each set holds <span class="num">5</span> glyphs; an empty slot shows as a faint socket in the ring</li>
+        <li>The set in the ring never reloads; the stowed set starts after <span class="num">0.25 s</span> and inscribes <span class="num">1</span> glyph every <span class="num">0.3 s</span> (empty to full <span class="num">1.75 s</span>)</li>
+        <li>Switching takes <span class="num">0.35 s</span> (fold in, flash, unfold); reload progress is kept</li>
+        <li>Fire every <span class="num">0.22 s</span>, range <span class="num">420 px</span>; each extra projectile: <span class="num">+1</span> glyph per set</li>
+      </ul>
+    </div>
+    <div class="card harm">
+      <h3>Harm Glyph</h3>
+      <ul>
+        <li>Arcs out at <span class="num">520 px/s</span> and homes; brands the enemy</li>
+        <li>Burns <span class="num">6</span> a second for <span class="num">4 s</span>, then seals in a burst for <span class="num">10</span></li>
+        <li>Up to <span class="num">3</span> on one enemy, chained by arcs of light</li>
+      </ul>
+    </div>
+    <div class="card mend">
+      <h3>Mend Glyph</h3>
+      <ul>
+        <li>Sticks to an ally (downed ones too): heals <span class="num">5</span> a second for <span class="num">4 s</span>, then seals for <span class="num">8</span></li>
+        <li>Each tick pulses a ring and lifts motes off the ally</li>
+        <li>Up to <span class="num">3</span> on one ally; no target in reach: nothing is spent</li>
+      </ul>
+    </div>
+  </section>
+  <p class="note">Approximate: the glow here is browser blending. In the game the glyphs would be ArcanistLook strokes and halos, checked in a Tools/Preview render.</p>
+</main>
+
+<script>
+(() => {
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const W = 1280, H = 720, TAU = Math.PI*2;
+const C = { gold:'#ffd973', goldHot:'#fff3c4', ember:'#ff9a3c', mint:'#7dffc4', mintHot:'#e4fff3', violet:'#b88cff', pale:'#eee6ff', ink:'#29204f', red:'#e0533f', redDark:'#6e2016', ally:'#7fb4ff' };
+const N = 5, ORBIT_R = 46, SPIN = TAU/3.2, FLY = 520, STICK = 4, GAP = 0.22, MAXSTACK = 3;
+const RELOAD_DELAY = 0.25, RELOAD_EACH = 0.3, SWITCH = 0.35;
+
+const RUNES = [
+  [[0,-1,0,1],[0,-1,.7,-.4],[0,-.1,.7,-.4]],
+  [[-.5,-1,-.5,1],[-.5,-.15,.6,-1],[-.5,-.15,.6,1]],
+  [[0,-1,-.7,0],[-.7,0,0,1],[0,1,.7,0],[.7,0,0,-1],[0,-.5,0,.5]],
+  [[-.7,-1,.7,1],[.7,-1,-.7,1],[-.7,0,.7,0]],
+  [[-.6,1,-.6,-1],[-.6,-1,.6,-.35],[.6,-.35,-.6,.3],[-.6,.3,.6,1]],
+];
+const RUNE_LEN = RUNES.map(r => r.reduce((s,[a,b,c,d]) => s+Math.hypot((c-a)*.55,(d-b)*.75), 0));
+
+const me = { x: W*0.42, y: H*0.55, aim: 0 };
+const cursor = { x: W*0.7, y: H*0.4 };
+const sets = {
+  harm: { slots: Array.from({length:N}, () => ({ ready:true, ink:1 })), wait:0, each:0 },
+  mend: { slots: Array.from({length:N}, () => ({ ready:true, ink:1 })), wait:0, each:0 },
+};
+let mode = 'harm', switchT = 1, prevMode = 'harm', cool = 0, t = 0, auto = true, slow = false, idle = 99, autoT = 0, nibFlash = 0, strokes = [];
+const shots = [], enemies = [], allies = [], pops = [], sparks = [], rings = [];
+
+function spawnEnemy(){ const a=Math.random()*TAU; enemies.push({ x:me.x+Math.cos(a)*(280+Math.random()*160), y:me.y+Math.sin(a)*(190+Math.random()*70), r:21, hp:90, max:90, hurt:0, ph:Math.random()*9, born:0 }); }
+for (let k=0;k<4;k++) spawnEnemy();
+allies.push({ x:W*0.2, y:H*0.3, r:17, hp:35, max:100, hurt:0, name:'Knight', ph:0, glow:0 });
+allies.push({ x:W*0.27, y:H*0.8, r:17, hp:60, max:100, hurt:0, name:'Soldier', ph:2, glow:0 });
+
+const other = m => m==='harm'?'mend':'harm';
+const col = k => k==='harm'?C.gold:C.mint;
+const hot = k => k==='harm'?C.goldHot:C.mintHot;
+const readyCount = m => sets[m].slots.filter(s=>s.ready).length;
+const stackOn = tg => shots.filter(q => q.target===tg).length;
+const alive = o => enemies.includes(o) || allies.includes(o);
+function clampIn(o){ o.x=Math.max(40,Math.min(W-40,o.x)); o.y=Math.max(40,Math.min(H-40,o.y)); }
+
+function slotPos(i, m){
+  // ring position of slot i, with the fold/unfold during a switch
+  let r = ORBIT_R, a = t*SPIN + i*TAU/N;
+  if (switchT<1){ const k = switchT<.5 ? 1-switchT*2 : (switchT-.5)*2; r = ORBIT_R*easeOut(k); a += (1-k)*1.6*(m===mode?-1:1); }
+  return { x: me.x+Math.cos(a)*r, y: me.y+Math.sin(a)*r*0.82, a };
+}
+const easeOut = k => 1-(1-k)*(1-k);
+const ringMode = () => switchT<.5 ? prevMode : mode;
+
+function pick(){
+  const pool = mode==='harm' ? enemies : allies;
+  let best=null, bd=1e9;
+  for (const o of pool){ if (stackOn(o)>=MAXSTACK) continue; if (Math.hypot(o.x-me.x,o.y-me.y)>420) continue;
+    const d=Math.hypot(o.x-cursor.x,o.y-cursor.y); if (d<bd){bd=d;best=o;} }
+  return best;
+}
+function fire(){
+  if (cool>0 || switchT<1) return;
+  const set = sets[mode];
+  const aim = Math.atan2(cursor.y-me.y,cursor.x-me.x);
+  let bi=-1, bd=9;
+  set.slots.forEach((s,i)=>{ if(!s.ready) return; const p=slotPos(i,mode); let d=Math.abs(((p.a-aim)%TAU+TAU*1.5)%TAU-Math.PI); if(d<bd){bd=d;bi=i;} });
+  if (bi<0) return; const tg = pick(); if (!tg) return;
+  const p = slotPos(bi, mode);
+  set.slots[bi].ready=false; set.slots[bi].ink=0;
+  const side = (shots.length%2?1:-1);
+  shots.push({ kind:mode, rune:bi%RUNES.length, x:p.x, y:p.y, sx:p.x, sy:p.y, side, k:0, target:tg, state:'fly', t:0, tick:0, ang:0, trail:[], spin:0 });
+  cool=GAP; nibFlash=1; strokes.push({ a:aim, t:0, kind:mode });
+}
+function alt(){ if (switchT<1) return; prevMode=mode; mode=other(mode); switchT=0; sets[prevMode].wait=RELOAD_DELAY; sets[prevMode].each=0; }
+
+function pop(x,y,txt,colr,big){ pops.push({x,y,txt,col:colr,t:0,big}); }
+function burst(x,y,colr,n,spd=160,life=.5){ for(let k=0;k<n;k++){const a=Math.random()*TAU,s=spd*(.3+Math.random()*.7); sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:life*(.6+Math.random()*.6),col:colr,g:0});} }
+function rise(x,y,colr,n,shape){ for(let k=0;k<n;k++) sparks.push({x:x+(Math.random()-.5)*26,y:y+(Math.random()-.3)*14,vx:(Math.random()-.5)*20,vy:-40-Math.random()*50,t:0,life:.7+Math.random()*.4,col:colr,shape}); }
+function ring(x,y,colr,r0,r1,life,w=2){ rings.push({x,y,col:colr,r0,r1,life,t:0,w}); }
+
+function apply(q, n, seal){
+  const tg=q.target;
+  if (q.kind==='harm'){ tg.hp-=n; tg.hurt=1; pop(tg.x+(Math.random()-.5)*24, tg.y-tg.r-12, String(Math.round(n)), seal?C.goldHot:C.gold, seal);
+    rise(q.x,q.y,C.ember,seal?0:3); }
+  else { tg.hp=Math.min(tg.max,tg.hp+n); tg.glow=1; pop(tg.x+(Math.random()-.5)*24, tg.y-tg.r-14, '+'+Math.round(n), C.mint, seal);
+    ring(tg.x,tg.y,C.mint,tg.r,tg.r+22,.5,1.5); rise(tg.x,tg.y,C.mint,3,'plus'); }
+}
+
+function step(dt){
+  t+=dt; cool=Math.max(0,cool-dt); nibFlash=Math.max(0,nibFlash-dt*5); idle+=dt;
+  if (switchT<1){ const was=switchT; switchT=Math.min(1,switchT+dt/SWITCH); if (was<.5 && switchT>=.5){ ring(me.x,me.y,col(mode),6,ORBIT_R+20,.4,3); burst(me.x,me.y,col(mode),14,180,.4);} }
+  me.x = W*0.42 + Math.sin(t*0.5)*28; me.y = H*0.55 + Math.sin(t*0.37)*16;
+  me.aim += (((Math.atan2(cursor.y-me.y,cursor.x-me.x)-me.aim)%TAU+TAU*1.5)%TAU-Math.PI)*Math.min(1,dt*12);
+  // reload the stowed set only
+  const st = sets[other(mode)];
+  if (switchT>=1 || true){
+    if (st.wait>0) st.wait-=dt;
+    else { const s = st.slots.find(s=>!s.ready); if (s){ st.each+=dt; s.ink=Math.min(1,st.each/RELOAD_EACH); if (st.each>=RELOAD_EACH){ s.ready=true; s.ink=1; st.each=0; } } }
+  }
+  for (const m of ['harm','mend']) for (const s of sets[m].slots) if (s.ready && s.ink<1) s.ink=1;
+  // world
+  for (const e of enemies){ e.ph+=dt; e.born=Math.min(1,e.born+dt*2); const dx=me.x-e.x, dy=me.y-e.y, d=Math.hypot(dx,dy)||1, want=d>230?1:-0.3;
+    e.x += (dx/d*want*42 - dy/d*30*Math.sin(e.ph*0.4))*dt; e.y += (dy/d*want*42 + dx/d*30*Math.sin(e.ph*0.4))*dt; clampIn(e); e.hurt=Math.max(0,e.hurt-dt*5); }
+  for (const a of allies){ a.ph+=dt; a.x += Math.sin(a.ph*0.6)*20*dt; a.y += Math.cos(a.ph*0.5)*16*dt; a.glow=Math.max(0,a.glow-dt*2);
+    if (Math.random()<dt*0.55){ const n=4+Math.floor(Math.random()*6); a.hp=Math.max(1,a.hp-n); a.hurt=1; pop(a.x,a.y-30,'-'+n,C.red); } a.hurt=Math.max(0,a.hurt-dt*5); }
+  // shots
+  for (let k=shots.length-1;k>=0;k--){
+    const q=shots[k], tg=q.target;
+    if (!alive(tg)){ burst(q.x,q.y,col(q.kind),12); shots.splice(k,1); continue; }
+    q.spin += dt*(q.state==='fly'?14:1.2);
+    if (q.state==='fly'){
+      const dist=Math.hypot(tg.x-q.sx,tg.y-q.sy); q.k=Math.min(1,q.k+dt*FLY/Math.max(60,dist));
+      const mx=(q.sx+tg.x)/2, my=(q.sy+tg.y)/2, nx=-(tg.y-q.sy)/(dist||1), ny=(tg.x-q.sx)/(dist||1), bow=Math.min(110,dist*.35)*q.side;
+      const cx=mx+nx*bow, cy=my+ny*bow, u=q.k, iu=1-u;
+      q.x=iu*iu*q.sx+2*iu*u*cx+u*u*tg.x; q.y=iu*iu*q.sy+2*iu*u*cy+u*u*tg.y;
+      q.trail.push({x:q.x,y:q.y}); if (q.trail.length>14) q.trail.shift();
+      if (Math.random()<dt*40) sparks.push({x:q.x,y:q.y,vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*30,t:0,life:.35,col:col(q.kind)});
+      if (q.k>=1){ q.state='stuck'; q.t=STICK; q.tick=0; q.ang=Math.atan2(q.sy-tg.y,q.sx-tg.x); q.press=1;
+        ring(tg.x,tg.y,col(q.kind),tg.r*.6,tg.r+26,.35,2.5); burst(q.x,q.y,hot(q.kind),14,220,.35); if(q.kind==='harm') tg.hurt=1; else tg.glow=1; }
+    } else {
+      q.t-=dt; q.press=Math.max(0,(q.press||0)-dt*4); q.ang+=dt*0.7;
+      const rr=tg.r+6; q.x=tg.x+Math.cos(q.ang)*rr; q.y=tg.y+Math.sin(q.ang)*rr;
+      q.trail.length=0;
+      q.tick+=dt; if (q.tick>=1){ q.tick-=1; apply(q, q.kind==='harm'?6:5); }
+      if (q.kind==='harm' && Math.random()<dt*6) rise(q.x,q.y,C.ember,1);
+      if (q.t<=0){ apply(q, q.kind==='harm'?10:8, true);
+        ring(q.x,q.y,hot(q.kind),4,46,.45,3); ring(tg.x,tg.y,col(q.kind),tg.r,tg.r+40,.6,1.5);
+        for(let s=0;s<10;s++){const a=s/10*TAU; sparks.push({x:q.x,y:q.y,vx:Math.cos(a)*240,vy:Math.sin(a)*240,t:0,life:.4,col:hot(q.kind),shape:'shard',rot:a});}
+        shots.splice(k,1); }
+    }
+  }
+  for (let k=enemies.length-1;k>=0;k--) if (enemies[k].hp<=0){ const e=enemies[k]; burst(e.x,e.y,C.red,26,260,.6); ring(e.x,e.y,C.red,e.r,e.r+50,.5,3); enemies.splice(k,1); setTimeout(spawnEnemy,900); }
+  for (const p of pops) p.t+=dt; while(pops.length && pops[0].t>1) pops.shift();
+  for (const s of sparks){ s.t+=dt; s.x+=s.vx*dt; s.y+=s.vy*dt; const f=Math.pow(.04,dt); s.vx*=f; s.vy*=s.shape?Math.pow(.5,dt):f; }
+  for (let k=sparks.length-1;k>=0;k--) if (sparks[k].t>sparks[k].life) sparks.splice(k,1);
+  for (const r of rings) r.t+=dt; for (let k=rings.length-1;k>=0;k--) if (rings[k].t>rings[k].life) rings.splice(k,1);
+  for (const s of strokes) s.t+=dt; strokes=strokes.filter(s=>s.t<.35);
+  // auto demo: fire until the set runs dry, then switch
+  if (auto && idle>3){
+    autoT+=dt;
+    const pool = mode==='harm'?enemies:allies;
+    const tg = pool.filter(o=>stackOn(o)<MAXSTACK && Math.hypot(o.x-me.x,o.y-me.y)<420).sort((a,b)=>(a.hp/a.max)-(b.hp/b.max))[0];
+    if (switchT>=1 && (readyCount(mode)===0 || !tg) && readyCount(other(mode))>=3){ alt(); autoT=-0.3; }
+    else if (tg){ cursor.x += (tg.x-cursor.x)*Math.min(1,dt*7); cursor.y += (tg.y-cursor.y)*Math.min(1,dt*7); if (autoT>0.3){ autoT=0; fire(); } }
+  }
+}
+
+// ---------- drawing ----------
+function glow(x,y,r,colr,a){ const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,hexA(colr,a)); gr.addColorStop(1,hexA(colr,0)); g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); }
+function hexA(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; }
+
+function glyph(x,y,s,kind,rune,alpha,rot,ink=1,spin=0){
+  const c=col(kind), w=hot(kind);
+  g.save(); g.globalAlpha=alpha;
+  g.globalCompositeOperation='lighter'; glow(x,y,s*2.6,c,.28*ink); g.globalCompositeOperation='source-over';
+  g.translate(x,y);
+  // outer sigil ring with notches (counter-rotating)
+  g.save(); g.rotate(spin); g.strokeStyle=hexA(c,.75); g.lineWidth=1.3;
+  g.beginPath(); g.arc(0,0,s*1.45,0,TAU*ink); g.stroke();
+  for (let k=0;k<4;k++){ const a=k*TAU/4; if (a>TAU*ink) break; g.beginPath(); g.moveTo(Math.cos(a)*s*1.25,Math.sin(a)*s*1.25); g.lineTo(Math.cos(a)*s*1.7,Math.sin(a)*s*1.7); g.stroke(); }
+  g.restore();
+  g.rotate(rot);
+  // tablet
+  g.fillStyle='rgba(28,20,58,.85)'; g.beginPath(); g.moveTo(0,-s*1.12); g.lineTo(s*.95,0); g.lineTo(0,s*1.12); g.lineTo(-s*.95,0); g.closePath(); g.fill();
+  g.strokeStyle=hexA(c,.6); g.lineWidth=1; g.stroke();
+  // rune, inscribed by ink
+  const L=RUNE_LEN[rune]*s; g.lineCap='round'; g.lineJoin='round';
+  g.setLineDash([L*ink, L+1]);
+  g.strokeStyle=c; g.lineWidth=s*.32; path(rune,s); g.stroke();
+  g.strokeStyle=w; g.lineWidth=s*.13; path(rune,s); g.stroke();
+  g.setLineDash([]);
+  if (ink<1){ // the nib point that is writing
+    const p=pointAt(rune,ink); g.globalCompositeOperation='lighter'; glow(p[0]*s,p[1]*s,s*.9,w,.9); }
+  g.restore();
+}
+function path(r,s){ g.beginPath(); for (const [a,b,c,d] of RUNES[r]){ g.moveTo(a*s*.55,b*s*.75); g.lineTo(c*s*.55,d*s*.75); } }
+function pointAt(r,k){ let need=k*RUNE_LEN[r]; for (const [a,b,c,d] of RUNES[r]){ const l=Math.hypot((c-a)*.55,(d-b)*.75); if (need<=l){ const u=need/l; return [(a+(c-a)*u)*.55,(b+(d-b)*u)*.75]; } need-=l; } return [0,0]; }
+
+function draw(){
+  // floor
+  g.fillStyle='#0d0b16'; g.fillRect(0,0,W,H);
+  g.strokeStyle='#161328'; g.lineWidth=1; g.beginPath();
+  for (let x=0;x<=W;x+=48){g.moveTo(x,0);g.lineTo(x,H);} for (let y=0;y<=H;y+=48){g.moveTo(0,y);g.lineTo(W,y);} g.stroke();
+  const vg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.95); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.55)'); g.fillStyle=vg; g.fillRect(0,0,W,H);
+
+  const mc = col(mode);
+  // target lock
+  const tgt = switchT>=1 && readyCount(mode)>0 ? pick() : null;
+  if (tgt){ g.save(); g.translate(tgt.x,tgt.y); g.rotate(t*1.5); g.strokeStyle=mc; g.globalAlpha=.55; g.lineWidth=2;
+    for (let k=0;k<4;k++){ g.beginPath(); g.arc(0,0,tgt.r+15,k*TAU/4+.25,k*TAU/4+1.15); g.stroke(); } g.restore(); }
+  // cursor
+  g.save(); g.strokeStyle=mc; g.globalAlpha=.6; g.lineWidth=1.5; g.beginPath(); g.arc(cursor.x,cursor.y,10,0,TAU); g.moveTo(cursor.x-16,cursor.y); g.lineTo(cursor.x-6,cursor.y); g.moveTo(cursor.x+6,cursor.y); g.lineTo(cursor.x+16,cursor.y); g.stroke(); g.restore();
+
+  // allies
+  for (const a of allies){
+    if (a.glow>0){ g.globalCompositeOperation='lighter'; glow(a.x,a.y,a.r*2.6,C.mint,.35*a.glow); g.globalCompositeOperation='source-over'; }
+    body(a.x,a.y,a.r,a.hurt>0?'#c9dcff':C.ally,'#1c2b4a'); bar(a,C.mint); label(a.name,a.x,a.y+a.r+28); }
+  // enemies
+  for (const e of enemies){ const s=e.born; g.save(); g.globalAlpha=s; body(e.x,e.y,e.r*(.6+.4*s),e.hurt>0?'#ffb2a2':C.red,C.redDark);
+    g.fillStyle='#2a0c08'; g.beginPath(); g.arc(e.x-6,e.y-4,3,0,TAU); g.arc(e.x+6,e.y-4,3,0,TAU); g.fill(); g.restore(); bar(e,C.red); }
+
+  // brands under glyphs + chains between glyphs on the same target
+  const byT=new Map(); for (const q of shots) if (q.state==='stuck'){ if(!byT.has(q.target)) byT.set(q.target,[]); byT.get(q.target).push(q); }
+  for (const [tg,list] of byT){
+    const kind=list[0].kind, c=col(kind);
+    g.save(); g.globalCompositeOperation='lighter';
+    g.strokeStyle=hexA(c,.35+.15*Math.sin(t*6)); g.lineWidth=1.5; g.setLineDash([3,5]); g.lineDashOffset=-t*20;
+    g.beginPath(); g.arc(tg.x,tg.y,tg.r+6,0,TAU); g.stroke(); g.setLineDash([]);
+    if (list.length>1){ g.strokeStyle=hexA(hot(kind),.8); g.lineWidth=1.4;
+      for (let i=0;i<list.length;i++){ const a=list[i], b=list[(i+1)%list.length]; if (list.length===2 && i===1) break; zig(a.x,a.y,b.x,b.y); } }
+    if (kind==='harm'){ glow(tg.x,tg.y,tg.r*1.3,C.ember,.12*list.length); }
+    g.restore();
+  }
+
+  // stroke the stylus writes when firing
+  for (const s of strokes){ const k=s.t/.35; g.save(); g.globalCompositeOperation='lighter'; g.strokeStyle=hexA(hot(s.kind),1-k); g.lineWidth=3*(1-k)+1; g.lineCap='round';
+    const hx=me.x+Math.cos(s.a)*30, hy=me.y+Math.sin(s.a)*30; g.beginPath(); g.arc(hx,hy,10+k*14,s.a-1.2,s.a-1.2+2.4*Math.min(1,k*3)); g.stroke(); g.restore(); }
+
+  // the ring: back half first, then body, then front half
+  const rm = ringMode(), rset = sets[rm];
+  const ringItems = rset.slots.map((s,i)=>({s,i,p:slotPos(i,rm)}));
+  const fade = switchT<1 ? (switchT<.5?1-switchT*2:(switchT-.5)*2) : 1;
+  const drawRing = front => { for (const {s,i,p} of ringItems){ if ((p.y>=me.y)!==front) continue;
+      const bob=Math.sin(t*3+i)*2.5;
+      if (s.ready) glyph(p.x,p.y+bob,11*(.55+.45*fade),rm,i%RUNES.length,.35+.65*fade,Math.sin(t*2+i)*.25,1,-t*1.5+i);
+      else { g.save(); g.globalAlpha=.35*fade; g.strokeStyle=col(rm); g.setLineDash([2,4]); g.lineWidth=1; g.beginPath(); g.arc(p.x,p.y+bob,7,0,TAU); g.stroke(); g.restore(); } } };
+  // orbit track
+  g.save(); g.strokeStyle=hexA(col(rm),.12*fade); g.lineWidth=1; g.beginPath(); g.ellipse(me.x,me.y,ORBIT_R*Math.max(.05,fade),ORBIT_R*.82*Math.max(.05,fade),0,0,TAU); g.stroke(); g.restore();
+  drawRing(false);
+  drawMe();
+  drawRing(true);
+
+  // flying glyphs: trails, then the glyph
+  for (const q of shots){
+    if (q.state==='fly' && q.trail.length>1){ g.save(); g.globalCompositeOperation='lighter'; g.lineCap='round';
+      for (let i=1;i<q.trail.length;i++){ const k=i/q.trail.length; g.strokeStyle=hexA(col(q.kind),.5*k); g.lineWidth=7*k; g.beginPath(); g.moveTo(q.trail[i-1].x,q.trail[i-1].y); g.lineTo(q.trail[i].x,q.trail[i].y); g.stroke(); }
+      for (let i=2;i<q.trail.length;i+=4){ const p=q.trail[i]; glyph(p.x,p.y,6,q.kind,q.rune,.18*(i/q.trail.length),q.spin-i*.3,1,0); }
+      g.restore(); }
+    const s = q.state==='fly'?12:9*(1+.5*(q.press||0));
+    const a = q.state==='stuck' && q.t<.7 ? (.55+.45*Math.sin(t*28)) : 1;
+    glyph(q.x,q.y,s,q.kind,q.rune,a,q.state==='fly'?q.spin:Math.sin(t*2)*.2,1,-q.spin);
+  }
+
+  // rings, sparks, numbers
+  g.save(); g.globalCompositeOperation='lighter';
+  for (const r of rings){ const k=r.t/r.life; g.strokeStyle=hexA(r.col,(1-k)*.9); g.lineWidth=r.w*(1-k)+.5; g.beginPath(); g.arc(r.x,r.y,r.r0+(r.r1-r.r0)*easeOut(k),0,TAU); g.stroke(); }
+  for (const s of sparks){ const k=s.t/s.life; g.fillStyle=hexA(s.col,1-k); g.strokeStyle=hexA(s.col,1-k);
+    if (s.shape==='plus'){ g.lineWidth=2; g.beginPath(); g.moveTo(s.x-3,s.y); g.lineTo(s.x+3,s.y); g.moveTo(s.x,s.y-3); g.lineTo(s.x,s.y+3); g.stroke(); }
+    else if (s.shape==='shard'){ g.save(); g.translate(s.x,s.y); g.rotate(s.rot); g.beginPath(); g.moveTo(5,0); g.lineTo(0,2); g.lineTo(-5,0); g.lineTo(0,-2); g.fill(); g.restore(); }
+    else { g.beginPath(); g.arc(s.x,s.y,1.8*(1-k)+.6,0,TAU); g.fill(); } }
+  g.restore();
+  g.textAlign='center'; g.lineJoin='round';
+  for (const p of pops){ const k=p.t; const sc=p.big?1+.4*Math.max(0,1-k*5):1;
+    g.font=`700 ${Math.round((p.big?22:16)*sc)}px "JetBrains Mono", monospace`; g.globalAlpha=Math.min(1,(1-k)*2);
+    g.strokeStyle='#0b0a12'; g.lineWidth=4; g.strokeText(p.txt,p.x,p.y-k*34); g.fillStyle=p.col; g.fillText(p.txt,p.x,p.y-k*34); }
+  g.globalAlpha=1;
+
+  drawHud();
+}
+function zig(x1,y1,x2,y2){ const n=6; g.beginPath(); g.moveTo(x1,y1); for(let i=1;i<n;i++){ const u=i/n, j=(Math.random()-.5)*6; g.lineTo(x1+(x2-x1)*u-(y2-y1)/40*j, y1+(y2-y1)*u+(x2-x1)/40*j); } g.lineTo(x2,y2); g.stroke(); }
+
+function drawMe(){
+  // floor sigil under the caster
+  g.save(); g.translate(me.x,me.y+14); g.scale(1,.45); g.rotate(t*.4); g.strokeStyle=hexA(C.violet,.28); g.lineWidth=1.5;
+  g.beginPath(); g.arc(0,0,30,0,TAU); g.stroke(); g.beginPath(); for(let k=0;k<6;k++){ const a=k*TAU/6; g.lineTo(Math.cos(a)*30,Math.sin(a)*30);} g.closePath(); g.stroke(); g.restore();
+  body(me.x,me.y,18,'#8a68dc',C.ink);
+  // mantle and hood
+  g.fillStyle='#3a2c70'; g.beginPath(); g.arc(me.x,me.y-2,13,Math.PI*.95,Math.PI*2.05); g.fill();
+  g.fillStyle=C.gold; g.beginPath(); g.arc(me.x,me.y+6,2.6,0,TAU); g.fill();
+  // stylus
+  const a=me.aim, hx=me.x+Math.cos(a)*16, hy=me.y+Math.sin(a)*16, tx=me.x+Math.cos(a)*34, ty=me.y+Math.sin(a)*34;
+  g.strokeStyle='#d9c48a'; g.lineWidth=3.5; g.lineCap='round'; g.beginPath(); g.moveTo(hx,hy); g.lineTo(tx,ty); g.stroke();
+  g.strokeStyle='#5b4a1e'; g.lineWidth=1.2; g.beginPath(); g.moveTo(hx+Math.cos(a)*4,hy+Math.sin(a)*4); g.lineTo(hx+Math.cos(a)*9,hy+Math.sin(a)*9); g.stroke();
+  g.fillStyle='#e8d9ff'; g.beginPath(); g.arc(hx,hy,4,0,TAU); g.fill();
+  g.save(); g.globalCompositeOperation='lighter'; glow(tx,ty,8+nibFlash*14,col(mode),.6+nibFlash*.4); g.restore();
+}
+
+function drawHud(){
+  const x0=24, y0=H-96;
+  g.save();
+  g.fillStyle='rgba(20,18,31,.82)'; g.strokeStyle='#2a2541'; g.lineWidth=1; rr(x0,y0,250,72,6); g.fill(); g.stroke();
+  ['harm','mend'].forEach((m,row)=>{
+    const y=y0+24+row*28, on=m===mode, set=sets[m], c=col(m);
+    g.globalAlpha=on?1:.6;
+    g.font='700 12px "JetBrains Mono", monospace'; g.textAlign='left'; g.fillStyle=c; g.fillText(m==='harm'?'HARM':'MEND',x0+14,y+4);
+    if (on){ g.fillStyle=c; g.beginPath(); g.moveTo(x0+6,y-4); g.lineTo(x0+10,y); g.lineTo(x0+6,y+4); g.fill(); }
+    set.slots.forEach((s,i)=>{ const px=x0+74+i*20;
+      g.strokeStyle=hexA(c,.7); g.lineWidth=1.2; dia(px,y,7); g.stroke();
+      if (s.ready){ g.fillStyle=c; dia(px,y,5); g.fill(); }
+      else if (s.ink>0){ g.save(); g.beginPath(); g.rect(px-7,y+7-14*s.ink,14,14*s.ink); g.clip(); g.fillStyle=hexA(c,.7); dia(px,y,5); g.fill(); g.restore(); } });
+    g.font='500 11px "JetBrains Mono", monospace'; g.textAlign='right';
+    const r=readyCount(m); g.fillStyle=on?C.pale:'#9a93b5';
+    g.fillText(on ? (r===0?'EMPTY · ALT':r+'/'+N) : (r===N?'READY':'RELOAD'), x0+240, y+4);
+  });
+  g.restore();
+}
+function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function dia(x,y,s){ g.beginPath(); g.moveTo(x,y-s); g.lineTo(x+s*.8,y); g.lineTo(x,y+s); g.lineTo(x-s*.8,y); g.closePath(); }
+function body(x,y,r,fill,edge){ g.fillStyle='rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x,y+r*.8,r,r*.4,0,0,TAU); g.fill(); g.fillStyle=fill; g.strokeStyle=edge; g.lineWidth=3; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); g.stroke(); }
+function bar(o,c){ const w=o.r*2.3, x=o.x-w/2, y=o.y-o.r-14; g.fillStyle='rgba(0,0,0,.6)'; g.fillRect(x-1,y-1,w+2,7); g.fillStyle=c; g.fillRect(x,y,w*Math.max(0,o.hp)/o.max,5); }
+function label(s,x,y){ g.font='500 12px Inter, sans-serif'; g.textAlign='center'; g.fillStyle='#9a93b5'; g.fillText(s,x,y); }
+
+const capEl=document.getElementById('cap');
+function caption(){ const r=readyCount(mode), o=readyCount(other(mode)); capEl.textContent = (mode==='harm'?'HARM':'MEND')+' in the ring: '+r+'/'+N+' · '+(other(mode)==='harm'?'Harm':'Mend')+' stowed: '+o+'/'+N+(o<N?' (reloading)':''); }
+
+function toCanvas(e){ const b=cv.getBoundingClientRect(); return { x:(e.clientX-b.left)/b.width*W, y:(e.clientY-b.top)/b.height*H }; }
+cv.addEventListener('pointermove', e => { const p=toCanvas(e); cursor.x=p.x; cursor.y=p.y; idle=0; });
+cv.addEventListener('pointerdown', e => { const p=toCanvas(e); cursor.x=p.x; cursor.y=p.y; idle=0; if (e.button===2) alt(); else fire(); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+document.getElementById('fire').onclick = () => { idle=0; fire(); };
+document.getElementById('alt').onclick = () => { idle=0; alt(); };
+const autoBtn=document.getElementById('auto'); autoBtn.onclick = () => { auto=!auto; autoBtn.setAttribute('aria-pressed',auto); };
+const slowBtn=document.getElementById('slow'); slowBtn.onclick = () => { slow=!slow; slowBtn.setAttribute('aria-pressed',slow); };
+if (matchMedia('(prefers-reduced-motion: reduce)').matches){ slow=true; slowBtn.setAttribute('aria-pressed','true'); }
+
+for (let k=0;k<200;k++){ idle=99; step(1/60); }
+let last=performance.now();
+function loop(now){ const dt=Math.min(0.05,(now-last)/1000)*(slow?.3:1); last=now; step(dt); draw(); caption(); requestAnimationFrame(loop); }
+draw(); caption(); requestAnimationFrame(loop);
+})();
+</script>

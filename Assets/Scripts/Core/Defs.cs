@@ -911,7 +911,7 @@ namespace Arena
             HoneyGlob = 69,    // a Honeybee Staff honey glob: flies over enemies and lands as a honey puddle (HoneybeeStaff.cs, Game/HoneybeeLook.cs)
             BottleShot = 70,   // a Rioter's thrown bottle: spins as it flies, then shatters (RiotBrains.cs, Game/WardenLook.cs)
             WaterballShot = 71, // the Waterball: rolls on through enemies and soaks them (ElementBalls.cs, Game/ElementBallLook.cs)
-            GlyphShot = 73,    // a Glyph Stylus rune bolt: goes through enemies and heals the allies it passes (Arcanist.cs, Game/ArcanistLook.cs)
+            // 73: retired (was the Glyph Stylus's rune bolt; the stylus sends glyph companions now, GlyphStylus.cs)
             SpectralBlade = 74, // a spectral blade: Runic Array's volleys and the shots a Grand Sigil sends back (Arcanist.cs, Game/ArcanistLook.cs)
             FocusArrow = 75,   // a Mender's Bow Focus arrow: gold, wrapped in wind, shoves what it passes (BowFocus.cs, Game/BowFocusLook.cs)
             ScatterArrow = 76, // one of the Mender's Bow's Scatter arrows: small and teal (BowFocus.cs, Game/BowFocusLook.cs)
@@ -1036,7 +1036,6 @@ namespace Arena
             Row(table, WaterJet, radius: 5f, color: new Rgba(0.31f, 0.82f, 0.91f));
             Row(table, GaleShot, radius: 8f, color: new Rgba(0.85f, 0.97f, 1f));
             Row(table, EarthballShot, radius: 16f, color: new Rgba(0.82f, 0.6f, 0.36f));
-            Row(table, GlyphShot, radius: 6f, color: new Rgba(1f, 0.85f, 0.45f));     // the Arcanist's rune bolt (Arcanist.cs)
             Row(table, SpectralBlade, radius: 5f, color: new Rgba(0.78f, 0.62f, 1f));  // Runic Array's and the Grand Sigil's spectral blades  // (R over 0.8: its rubble isn't read as a crate's, PropsLook.IsCrateDebris)
             Row(table, HoneyShot, radius: 9f, color: new Rgba(1f, 0.67f, 0.16f), damage: 14f);  // the Hive Queen's nectar spray
             Row(table, HollowShot, radius: 7f, color: new Rgba(0.9f, 0.91f, 1f), damage: 0f);  // a Duelist decoy's shot: a harmless ring; the Duelist's decoys fire these: they pass through you

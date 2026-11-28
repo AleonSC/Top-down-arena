@@ -284,7 +284,7 @@ namespace Arena
                         var m = SpawnMinion(kind, p, p.Pos + RandDir() * 30f, kind == MinionKind.Golem ? GolemLife : -1f, true);
                         if (kind == MinionKind.LightOrb)
                             m.Ang = MathX.Tau * have / Math.Max(1, want);
-                        p.CompanionCd = kind == MinionKind.Imp ? w.CompanionRespawn / (1f + 0.5f * extra) / p.Stats.ImpRateMult : 0.3f;  // (Imp Horde: faster)
+                        p.CompanionCd = kind == MinionKind.Imp ? w.CompanionRespawn / (1f + 0.5f * extra) / p.Stats.ImpRateMult : kind == MinionKind.Glyph ? 0.05f : 0.3f;  // (Imp Horde: faster; the glyphs all but at once)
                     }
                 }
             }
@@ -325,6 +325,12 @@ namespace Arena
                     }
                 }
                 var d = m.Def;
+                if (m.Kind == MinionKind.Glyph && m.Companion)
+                {
+                    MoveGlyph(m, owner, dt);  // the Glyph Stylus's glyphs (GlyphStylus.cs; before the shared moves, which use Stacks)
+                    m.Pos = ClampToArena(m.Pos, d.Radius);
+                    continue;
+                }
                 if (m.Kind == MinionKind.ClotCrystal)
                 {
                     TickClotCrystal(m, owner, dt);  // ClotCrystals.cs

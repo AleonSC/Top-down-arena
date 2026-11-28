@@ -267,8 +267,14 @@ The **Tank** Arcanist:
 
 The **Healer** Arcanist:
 
-- **Glyph Stylus** (weapon): writes gold rune bolts (10, 0.26 s) that go through two enemies; one that passes through an
-  ally heals them for 7. Each extra projectile: +1 bolt, fanned out.
+- **Glyph Stylus** (weapon): two sets of five glyphs, **Harm** (gold) and **Mend** (mint); one set circles you (46 px), the
+  other waits in the stylus. Fire (0.22 s) sends the glyph nearest your aim arcing (520 px/s, 420 px reach) at the target
+  nearest your cursor (within 120 px). A Harm glyph brands an enemy: 6 damage on contact and each second for 4 s, then it
+  seals for 10 (no enemy at the cursor: it flies there and brands the first enemy it passes). A Mend glyph sticks to an
+  ally: 5 health the same way, then 8 (no ally at the cursor: nothing is spent). Up to 3 of yours on one target. A spent
+  glyph leaves an empty socket: the set in the ring never reloads. **Alt** switches sets (0.35 s: the ring folds into the
+  stylus and the other unfolds); the stowed set re-inscribes one glyph every 0.3 s after 0.25 s. Pips under you show both
+  sets. Bots switch on their own. Each extra projectile: +1 glyph in each set.
 - **Arcane Tether** (1st ability, 12 s): pulls the ally nearest your cursor (up to 480 px, downed or not) to your side. They
   can't be hurt on the way and are healed for 30. Nobody in reach: 80% of the cooldown comes back. Mastered: heals 60.
 - **Sanctum Sigil** (ultimate, 80 s): a 170 px healing circle follows you for 8 s: allies inside heal 25 a second. Six runes
