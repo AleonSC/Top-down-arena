@@ -240,7 +240,8 @@ The **Tank** Arcanist:
 
 - **Orbit Shards** (weapon): four faceted violet crystals circle you (44 px) trailing ribbons of light, cutting small enemy
   bullets out of the air. Fire flings the shard most in front of you at your cursor (up to 360 px; Piercing Rounds send it
-  farther), spinning: it cuts everything it passes for 18 on the way out and again on the way back. Hold **Alt** for **Shard
+  farther), spinning: it cuts everything it passes for 18 on the way out and again on the way back, which bows out to one side like a
+  boomerang. Shots a shard cuts shatter into amber splinters. Hold **Alt** for **Shard
   Guard**: the shards pull in tight and spin fast inside a rune ring (46 px); every bullet that reaches the ring stops (not
   bosses' aimed shots) and up to 12 are caught on it, and you move at 55% speed and can't fling. Let go: **Refract** fires the
   caught bullets back as spectral blades (10 each) curving in on the three enemies nearest you. Tap **Alt** (under 0.2 s) for
