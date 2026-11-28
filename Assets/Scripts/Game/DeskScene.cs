@@ -229,6 +229,7 @@ namespace Arena
             public GameObject go;
             public Mesh face;
             public Material faceMat;
+            public float dim = 1f;     // how much of its face shows (1 the middle, less toward the ends, as the 2D carousel fades)
             public Rect cell;
             public int profile = -1;   // its place on the carousel (the blank disk too, while a new profile is named)
             public float off;          // its offset from the middle
@@ -297,7 +298,7 @@ namespace Arena
                         r.y += (fxReduced ? 0f : Mathf.Sin(t * 1.4f + i * 1.7f) * 3f) + sink * 340f;
                         DeskCarPose(r, DeskCarDepth + Mathf.Abs(o) * 0.12f, out var pos, out var rot, out float s);
                         SetDeskDisk(d, pos, rot, s);
-                        d.faceMat.color = Color.Lerp(new Color(0.08f, 0.09f, 0.12f), Color.white, a);  // dimmer toward the ends, as the 2D fade
+                        d.dim = Mathf.Lerp(0.12f, 1f, a);  // dimmer toward the ends, as the 2D fade (drawn into its face, DrawDeskTextures)
                     }
                 }
             }
@@ -312,7 +313,7 @@ namespace Arena
                     DeskCarPose(DeskCarRect(0f, out _), DeskCarDepth, out var p0, out var r0, out float s0);
                     DeskDiskPath(u, p0, r0, s0, out var pos, out var rot, out float s);
                     SetDeskDisk(d, pos, rot, s);
-                    d.faceMat.color = Color.white;
+                    d.dim = 1f;
                 }
             }
             foreach (var d in deskDisks)
@@ -780,7 +781,10 @@ namespace Arena
                 GL.Clear(true, true, new Color(0.05f, 0.055f, 0.07f));
                 foreach (var d in deskDisks)
                     if (d.shown && d.profile >= 0)
-                        DrawCarDisk(d.cell, d.profile);
+                    {
+                        var dd = d;
+                        WithAlphaS(dd.dim, () => DrawCarDisk(dd.cell, dd.profile));  // (dimmed over the atlas's dark clear colour)
+                    }
             }
             finally
             {
@@ -1039,7 +1043,7 @@ namespace Arena
                 d.go.transform.SetParent(deskRoot.transform, false);
                 DeskPart("Disk body", DeskBox(new D3(0f, 0f, 0f), new D3(DeskDiskHalf, DeskDiskHalf, DeskDiskT / 2f)), side, d.go);
                 d.face = DeskQuad(new D3(0f, 0f, -DeskDiskT / 2f - 0.002f), DeskDiskHalf, DeskDiskHalf);
-                d.faceMat = DeskMat(Color.white, 0.55f, 0.05f);
+                d.faceMat = Instantiate(deskGlassBase);  // unlit, as the glass: the label art as the 2D carousel draws it, not washed out by the lamp's shine
                 DeskPart("Disk face", d.face, d.faceMat, d.go);
                 d.go.SetActive(false);
                 deskDisks.Add(d);
