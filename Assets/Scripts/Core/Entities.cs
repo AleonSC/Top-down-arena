@@ -251,7 +251,7 @@ namespace Arena
         ArcHum,
         ArcTag,  // Arc Lightning's lock-on (ArcLockSoundBank.cs): a tag, a hop, letting go, a Forked Volley bolt, a fizzle, and the charge hum (a loop). Never sent.
         BayBack,
-        BayBeep,  // The menu's Play transition (MenuServo.cs, version 2 of Docs/Mockups/menu-bay-doors.html): beeps, the doors' servo whine (and backwards),; a clamp, the screen's power-on zap, the keys' whirr and tick, the box's lift, its seating thud, and a flap click per header letter. Never sent.
+        BayBeep,  // The main menu's bay (MenuMachine.cs, version 2 of Docs/Mockups/menu-bay-doors.html): beeps, the doors' servo whine (and backwards),; a clamp, the screen's power-on zap, the keys' whirr and tick, the box's lift, its seating thud, and a flap click per header letter. Never sent.
         BayClack,
         BayClamp,
         BayLift,
@@ -451,7 +451,7 @@ namespace Arena
         LungerPad,  // their footsteps
         LungerTell,
         MenuEject,
-        MenuHover,  // A main menu button being hovered (MenuVhs.cs, look A of Docs/Mockups/menu-hover-sounds.html): a tape-head tick. Never sent.
+        MenuHover,  // A saved run's row being hovered (RunRowHover in MenuHolo.cs, look A of Docs/Mockups/menu-hover-sounds.html): a tape-head tick. Never sent.
         MenuKey,
         MenuPlay,  // The main menu and saved-runs screen in the holo look (MenuSoundBank.cs): played by your own screen, never sent.
         MenuQuit,
@@ -873,7 +873,7 @@ namespace Arena
         public float BotSummonT;     // host: a robot was just summoned: no attack for this long (or until Fire is let go)
         public float DraftCarry;     // host: Engineer: Draftsman's part-vectors not yet paid
         // The Arcanist (Arcanist.cs). Replicated (SyncArcanist): the enemy Kinetic Grasp holds (0: none), the Orbit Shards' guard
-        // (Alt held), Runic Array's time left. Host: how long the grasp has held.
+        // (Alt held), Runic Array's time left (its rift). Host: how long the grasp has held.
         public int KgHeld;
         public bool ShardGuard;
         public float ArrayT, KgT;
@@ -1509,7 +1509,8 @@ namespace Arena
         public bool Senbon, SbHome;  // host only: a Senbon Seekers needle (SteerSenbon, poisons on a hit), flying back into the ring
         public float SbAge;       // host only: how long the needle (or paper crane) has steered (it turns harder)
         public bool Crane;        // host only: a Hundred Paper Cranes crane homing on HomeOn (SteerCrane; HundredPaperCranes.cs)
-        public int HomeOn;        // host only: a Stonespear volley spear: the enemy it curves in on (SteerSpear; Pulled sends its course)
+        public int HomeOn;        // host only: a Stonespear volley spear's or Runic Array blade's enemy it curves in on (SteerSpear; Pulled sends its course)
+        public bool ArrayBlade;   // host only: a Runic Array blade curving in on HomeOn (SteerArrayBlade, Arcanist.cs)
     }
 
     /// A health pickup dropped by a dead enemy.
