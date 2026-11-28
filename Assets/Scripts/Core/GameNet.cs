@@ -1079,6 +1079,8 @@ namespace Arena
             }
             if (z.Kind == ZoneKind.Stampede)  // the herd's walk (Stampede.cs)
                 s.Float(ref z.Marched);
+            if (z.Kind == ZoneKind.MedPylon)  // the teammate its laser is on, 0 none (Engineer.cs)
+                s.Int(ref z.Rider);
             if (z.Kind == ZoneKind.Mammoth)  // where it lands, and the enemy it's charging (MammothFall.cs)
             {
                 s.Vec(ref z.Origin);

@@ -1575,7 +1575,7 @@ namespace Arena
         public float Spool, GunCd; public int Side; public bool Quiet, Cap;  // host, a Deployable Turret (Cap also a mastered Blood Totem): Quiet folded away with no blast, Cap mastered; how far the barrels have spun up (0-1), time to its next round, which barrel fires next (DeployableTurret.cs)
         public V2 Origin2;          // replicated, a Tidal Tusker: where its second (mastered) stream ends; Origin the first's (TidalTusker.cs)
         public V2 OwnerAt;          // host, a Tidal Tusker: where its owner was last tick (the way they walk)
-        public int Rider, BoltsLeft;  // replicated, a Ballista: who rides it (0 = nobody), bolts left (Ballista.cs)
+        public int Rider, BoltsLeft;  // replicated, a Ballista: who rides it (0 = nobody), bolts left (Ballista.cs); a Med Pylon: the teammate its laser heals (0 none; Engineer.cs)
         public float BaReloadT;      // host, a Ballista: seconds between bolts (Windlass shortens it)
         public ZoneDef Def => Kits.Get(Kind);
     }

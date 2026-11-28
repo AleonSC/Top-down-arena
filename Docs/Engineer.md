@@ -50,11 +50,11 @@ B plated / C spider rig; the Vector Forge is a rivet gun with a cyan emitter.
      Alt orders it like the Strider), **Vector Wall** (1st ability: a 5-tile wall from you toward the cursor that stops enemy shots
      for 8 s), **Bastion** (ultimate: a ring of vector walls round you for 10 s, with gaps to shoot out of).
    - Healer: **Medi-Drone Forge** (a light rivet gun; the follower is a flying **med-drone** that heals the most hurt ally),
-     **Med Pylon** (1st ability: a pylon whose field heals allies; one at a time), **Safe Room** (ultimate: placed and timed like the Field
+     **Med Pylon** (1st ability: a pylon that holds a heal laser on one hurt teammate in its line of sight, at any distance; one at a time), **Safe Room** (ultimate: placed and timed like the Field
      Hospital, a lit door opens a cell for a minute, a tent outside a Grid run; it heals, cuts damage and holds 3 Medkits).
    Built as: the Sentinel runs the Strider's tick (`IsWalker`), Vector Wall and Bastion tiles are `MinionKind.VectorBlock`
    (static blockers that wear by the damage they stop), the med-drone is a weapon companion (`MinionMove.FollowHurt`,
-   `MinionAttack.Heal`), Med Pylon shares the Drag Pylon's cast (`CastPylon`), Safe Room shares the Field Hospital's pick, cell and eject (`CastHospital`, FieldHospital.cs)
+   `MinionAttack.Heal`), Med Pylon shares the Drag Pylon's cast (`CastPylon`; its laser is `TickMedBeam`, the teammate in `Zone.Rider`), Safe Room shares the Field Hospital's pick, cell and eject (`CastHospital`, FieldHospital.cs)
    and is a `ZoneKind.SafeRoom` (`RoomKind.SafeRoom` cell) with `Zone.DamageCut`. The model wears its role's build and trim. Stand-ins now prefer their
    own role's (`FillsGaps`).
 5. **Built** (protocol 411): **robot weapons**, each role's second weapon (`EngineerBots.cs`): the first click summons a robot

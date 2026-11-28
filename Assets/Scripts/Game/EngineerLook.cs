@@ -4,8 +4,10 @@ namespace Arena
 {
     /// The Engineer's look (Docs/Engineer.md, mockup only: no class or game logic yet). Everything he builds is drawn in
     /// the Expanding arena's vector ink (cyan neon with a white core over a dark plate):
-    ///   the Drag Pylon: a tripod with a blinking tip that projects a violet grid on the floor (clipped to its circle) with a
-    ///     dashed rim and a slow pulse; enemies inside trail three violet drag rings; an old pylon folds up as the next lands;
+    ///   the pylons: a steel machine seen from above (DrawPylonBody: three feet, a six-sided plate, a role light ring, a turning
+    ///     head); the Drag Pylon projects a violet grid on the floor (clipped to its circle) with a dashed rim and a slow pulse,
+    ///     enemies inside trail three violet drag rings; the Med Pylon turns its barrel onto its teammate (Zone.Rider) and holds
+    ///     a green heal laser on them (DrawMedBeam); an old pylon folds up as the next lands;
     ///   Breach: an amber vector hammer draws itself, swings into the wall, a white flash and cyan shards burst, then the room
     ///     behind builds in (the game's surprise-room build-in) with its contents' icon.
     /// Tools/Preview draws it through `EngineerMock` (ShotEngineer.cs); nothing in a run sets it.
@@ -62,17 +64,15 @@ namespace Arena
             float age = z.Duration - z.T;
             float fold = z.T < 0.3f ? 1f - z.T / 0.3f : 0f;
             bool med = z.Kind == ZoneKind.MedPylon;
-            DrawDragPylon(z.Pos, age, fold, t, z.Radius, med);
-            if (med)  // a Med Pylon: plus marks rising off the floor instead of drag rings
+            Player mate = null;
+            if (med && z.Rider != 0 && fold <= 0f)
+                game.Players.TryGetValue(z.Rider, out mate);
+            V2? to = mate != null ? mate.Disp : (V2?)null;
+            DrawDragPylon(z.Pos, age, fold, t, z.Radius, med, to);
+            if (med)  // a Med Pylon: its laser locked on the teammate it heals (the host's pick, Zone.Rider), on their drawn spot
             {
-                for (int i = 0; i < 4; i++)
-                {
-                    float ph = Mathf.Repeat(t * 0.5f + i * 0.25f, 1f);
-                    V2 c = z.Pos + V2.FromAngle(i * 1.9f + 0.6f) * (z.Radius * 0.55f) + new V2(0f, -20f * ph);
-                    float a = Mathf.Sin(ph * MathX.Pi) * 0.8f;
-                    Line(c - new V2(5f, 0f), c + new V2(5f, 0f), 2.4f, EngGood.WithAlpha(a));
-                    Line(c - new V2(0f, 5f), c + new V2(0f, 5f), 2.4f, EngGood.WithAlpha(a));
-                }
+                if (to.HasValue)
+                    DrawMedBeam(PylonMuzzle(z.Pos, to.Value), to.Value, t);
                 return;
             }
             foreach (var e in game.Enemies.Values)
@@ -191,7 +191,7 @@ namespace Arena
             }
         }
 
-        void DrawDragPylon(V2 at, float age, float fold, float t, float radius = PylonRadius, bool med = false)
+        void DrawDragPylon(V2 at, float age, float fold, float t, float radius = PylonRadius, bool med = false, V2? aimAt = null)
         {
             Rgba ink = med ? EngGood : EngSlow;
             float r = radius * (1f - fold) * Mathf.Clamp01(age / 0.25f);
@@ -219,14 +219,124 @@ namespace Arena
             float k = 1f - fold;
             if (k <= 0.02f)
                 return;
-            V2 tip = at + new V2(0f, -18f * k);
-            Circle(at + new V2(0f, 4f), 13f * k, new Rgba(0f, 0f, 0f, 0.3f), 16);
-            EngStroke(at + new V2(-11f * k, 9f * k), tip, 2.2f, ink);
-            EngStroke(at + new V2(11f * k, 9f * k), tip, 2.2f, ink);
-            EngStroke(at + new V2(0f, 9f * k), tip, 2.2f, ink);
-            float blink = 0.6f + 0.4f * Mathf.Sin(t * 6f);
-            Circle(tip, 7f * k, ink.WithAlpha(0.3f * blink), 12);
-            Circle(tip, 3.2f * k, EngWhite, 10);
+            DrawPylonBody(at, k, t, ink, med, aimAt);
+        }
+
+        /// Where the Med Pylon's laser leaves its barrel, turned toward aimAt.
+        static V2 PylonMuzzle(V2 at, V2 aimAt) { V2 d = aimAt - at; return at + (d.Length > 1f ? d.Normalized() : new V2(0f, -1f)) * 27f; }
+
+        static readonly Rgba PyPlate = new Rgba(0.15f, 0.18f, 0.22f), PyPlateHi = new Rgba(0.33f, 0.38f, 0.45f), PyDark = new Rgba(0.08f, 0.1f, 0.13f),
+            PySteel = new Rgba(0.54f, 0.6f, 0.67f), PyHeal = new Rgba(0.47f, 0.9f, 0.6f), PyHealHot = new Rgba(0.84f, 1f, 0.88f);
+
+        /// A pylon seen from above (k its unfold, 0-1), built like the game's other machines: three feet folding out, a six-sided
+        /// steel plate with its role's light ring, and a turning head. The Med Pylon's head is a round housing with a green cross and
+        /// a barrel turned to aimAt (the teammate); the Drag Pylon's a coil dish that spins slowly.
+        void DrawPylonBody(V2 at, float k, float t, Rgba ink, bool med, V2? aimAt)
+        {
+            Rgba acc = med ? PyHeal : ink;
+            Circle(at + new V2(3f, 5f), 26f * k, new Rgba(0f, 0f, 0f, 0.35f), 18);
+            for (int i = 0; i < 3; i++)  // the feet
+            {
+                V2 d = V2.FromAngle(-MathX.Pi / 2f + MathX.Pi / 6f + i * MathX.Tau / 3f), p0 = at + d * 14f * k, p1 = at + d * 28f * k;
+                Line(p0, p1, 7f * k, PyDark);
+                Line(p0, p1, 3f * k, PyPlateHi);
+                Polygon(p1, 5.5f * k, 4, MathX.Pi / 4f, PyPlate);
+                Arc(p1, 5.5f * k, 1f, PyPlateHi, 4, MathX.Pi / 4f, MathX.Tau * 0.999f);
+            }
+            Polygon(at, 21f * k, 6, MathX.Pi / 6f, PyPlateHi);
+            Polygon(at, 19f * k, 6, MathX.Pi / 6f, PyPlate);
+            for (int i = 0; i < 6; i++)  // bolts at the corners
+                Circle(at + V2.FromAngle(MathX.Pi / 6f + i * MathX.Tau / 6f) * 15.5f * k, 1.3f * k, PyPlateHi, 6);
+            float pulse = 0.55f + 0.45f * Mathf.Sin(t * 3f);
+            Arc(at, 13.5f * k, 2.2f, acc.WithAlpha(0.45f + 0.35f * pulse), 24);  // the role light ring
+            for (int i = 0; i < 3; i++)  // three status lamps blinking in turn
+            {
+                float on = Mathf.Repeat(t * 1.2f - i / 3f, 1f) < 0.33f ? 1f : 0.3f;
+                V2 lp = at + V2.FromAngle(-MathX.Pi / 2f + i * MathX.Tau / 3f) * 17.5f * k;
+                Circle(lp, 1.8f * k, acc.WithAlpha(on), 6);
+            }
+            if (med)
+            {
+                V2 f = aimAt.HasValue && (aimAt.Value - at).Length > 1f ? (aimAt.Value - at).Normalized() : new V2(0f, -1f), s = f.Orthogonal();
+                // the barrel toward the teammate: a dark sleeve, a steel tube, a lens
+                Line(at + f * 6f * k, at + f * 24f * k, 9f * k, PyDark);
+                Line(at + f * 7f * k, at + f * 23f * k, 5f * k, PySteel);
+                Line(at + f * 14f * k - s * 2.5f * k, at + f * 14f * k + s * 2.5f * k, 1.4f, PyDark);
+                Line(at + f * 23f * k, at + f * 27f * k, 10f * k, PyDark);
+                Circle(at + f * 27f * k, 3f * k, aimAt.HasValue ? PyHealHot : PyHeal.WithAlpha(0.5f), 10);
+                // the housing with its cross
+                Circle(at, 10.5f * k, PyPlateHi, 18);
+                Circle(at, 9f * k, PyPlate, 18);
+                float c = 5.5f * k;
+                SetColor(new Rgba(0.92f, 0.95f, 0.93f));
+                Quad(at + new V2(-c, -2f * k), at + new V2(c, -2f * k), at + new V2(c, 2f * k), at + new V2(-c, 2f * k));
+                Quad(at + new V2(-2f * k, -c), at + new V2(2f * k, -c), at + new V2(2f * k, c), at + new V2(-2f * k, c));
+                SetColor(PyHeal);
+                Quad(at + new V2(-c + 1f, -1f * k), at + new V2(c - 1f, -1f * k), at + new V2(c - 1f, 1f * k), at + new V2(-c + 1f, 1f * k));
+                Quad(at + new V2(-1f * k, -c + 1f), at + new V2(1f * k, -c + 1f), at + new V2(1f * k, c - 1f), at + new V2(-1f * k, c - 1f));
+            }
+            else
+            {
+                Circle(at, 10.5f * k, PyPlateHi, 18);
+                Circle(at, 9f * k, PyDark, 18);
+                for (int i = 0; i < 3; i++)  // the coil, turning
+                    Arc(at, (2.5f + i * 2.2f) * k, 1.4f, ink.WithAlpha(0.95f - i * 0.2f), 10, -t * (2f + i) + i * 2f, MathX.Pi * 1.2f);
+                Circle(at, 1.8f * k, ink, 8);
+            }
+        }
+
+        /// The Med Pylon's heal laser, from its barrel to the teammate it heals: a soft green glow round a solid beam, small lights
+        /// travelling down it, and on the teammate a soft green light with plus marks rising.
+        void DrawMedBeam(V2 a, V2 b, float t)
+        {
+            V2 d = b - a;
+            float len = d.Length;
+            if (len < 1f)
+                return;
+            V2 dir = d / len, side = dir.Orthogonal();
+            float flick = 1f + 0.08f * Mathf.Sin(t * 7f);
+            SoftBand(a, b, side, 8f * flick, PyHeal, 0.16f);
+            Line(a, b, 3f, PyHeal.WithAlpha(0.85f));
+            Line(a, b, 1.2f, PyHealHot.WithAlpha(0.7f));
+            const float sp = 75f;
+            for (float u = Mathf.Repeat(t * 110f, sp); u < len; u += sp)  // the heal travelling down it
+            {
+                float al = Mathf.Clamp01(u / 25f) * Mathf.Clamp01((len - u) / 25f);
+                V2 c = a + dir * u;
+                SoftDot(c, 7f, PyHeal, 0.45f * al);
+                Line(c - dir * 5f, c + dir * 5f, 2.4f, PyHealHot.WithAlpha(0.9f * al));
+            }
+            SoftDot(a, 8f, PyHeal, 0.5f);
+            Circle(b, 24f, PyHeal.WithAlpha(0.08f), 20);
+            SoftDot(b, 26f, PyHeal, 0.22f);
+            for (int i = 0; i < 3; i++)
+            {
+                float rp = Mathf.Repeat(t * 0.7f + i / 3f, 1f);
+                V2 c = b + V2.FromAngle(i * 2.1f + 0.4f) * 16f + new V2(0f, -22f * rp);
+                float al = Mathf.Sin(rp * MathX.Pi) * 0.9f;
+                Line(c - new V2(4f, 0f), c + new V2(4f, 0f), 2.2f, PyHeal.WithAlpha(al));
+                Line(c - new V2(0f, 4f), c + new V2(0f, 4f), 2.2f, PyHeal.WithAlpha(al));
+            }
+        }
+
+        /// A band from a to b, `half` wide each side of its middle, fading from `alpha` at the middle to clear at its edges.
+        void SoftBand(V2 a, V2 b, V2 side, float half, Rgba c, float alpha)
+        {
+            Rgba mid = c.WithAlpha(alpha), edge = c.WithAlpha(0f);
+            V2 o = side * half;
+            VTri(a, mid, b, mid, b + o, edge);
+            VTri(a, mid, b + o, edge, a + o, edge);
+            VTri(a, mid, b, mid, b - o, edge);
+            VTri(a, mid, b - o, edge, a - o, edge);
+        }
+
+        /// A round glow: `alpha` at its middle, clear at radius r.
+        void SoftDot(V2 at, float r, Rgba c, float alpha)
+        {
+            Rgba mid = c.WithAlpha(alpha), edge = c.WithAlpha(0f);
+            const int segs = 18;
+            for (int i = 0; i < segs; i++)
+                VTri(at, mid, at + V2.FromAngle(MathX.Tau * i / segs) * r, edge, at + V2.FromAngle(MathX.Tau * (i + 1) / segs) * r, edge);
         }
 
         void DrawDragTrail(Enemy e, float t)

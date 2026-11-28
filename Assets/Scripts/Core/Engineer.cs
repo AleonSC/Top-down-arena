@@ -11,7 +11,7 @@ namespace Arena
     ///     behind it with one thing in it (vectors, gold or an ambush). No wall in reach: the blast and the loot land where you aim.
     ///   Tank: Vector Wall (1st ability: a 5-tile wall across your aim at the cursor that stops enemy shots for 8 s), Bastion
     ///     (ultimate: a ring of walls round you for 10 s with four gaps).
-    ///   Healer: Med Pylon (1st ability: the Drag Pylon's twin, its field heals allies), Safe Room (ultimate: placed like the Field Hospital,
+    ///   Healer: Med Pylon (1st ability: a pylon that holds a heal laser on one teammate in its line of sight, any distance), Safe Room (ultimate: placed like the Field Hospital,
     ///     FieldHospital.cs: a lit door opens a cell for a minute, outside a Grid run a tent at the cursor; it heals everyone inside,
     ///     cuts their damage taken and holds 3 Medkit gadgets).
     public partial class Game
@@ -35,6 +35,7 @@ namespace Arena
         public const int BastionTiles = 16, BastionGaps = 4;
         public const float SafeRoomCut = 0.3f, SafeRoomCutMastered = 0.45f;  // (its life, cell and tent are the Field Hospital's: HospLife, HospTentRadius)
         public const int SafeRoomKits = 3;  // Medkit gadgets on its floor
+        public const float MedBeamHeal = 6f, MedBeamCapMult = 1.5f;  // the Med Pylon's laser: HP/s, and its mastered boost
 
         /// Class cards (Upgrades.All gathers them): the Drag Pylon's.
         internal static readonly UpgradeDef[] EngineerCards =
@@ -104,8 +105,8 @@ namespace Arena
             {
                 Id = AbilityId.MedPylon, Kit = Kit.Engineer, Role = Role.Healer, Choice = 0, FillsGaps = true,
                 Name = "Med Pylon", Icon = "medpylon", Cooldown = 6f,
-                Desc = "Plant a pylon whose field heals allies.",
-                Capstone = "Its field is 40% wider.",
+                Desc = "Plant a pylon that holds a heal laser on a hurt teammate it can see.",
+                Capstone = "Its laser heals 50% more.",
                 Bot = b => b.Danger,
             },
             new AbilityDef
@@ -163,6 +164,8 @@ namespace Arena
             TickBreachLoot();
             foreach (var z in Zones.Values)
             {
+                if (z.Kind == ZoneKind.MedPylon)
+                    TickMedBeam(z, dt);
                 if (z.Kind != ZoneKind.DragPylon)
                     continue;
                 Player owner;
@@ -204,8 +207,51 @@ namespace Arena
             V2 to = target - p.Pos;
             if (to.Length > PylonReach)
                 target = p.Pos + to.Normalized() * PylonReach;
-            AddZone(kind, p, ClampToArena(target, 10f), PylonRadius * (cap ? 1.4f : 1f) * (kind == ZoneKind.DragPylon ? p.Stats.PylonSizeMult : 1f), 100000f);
+            bool med = kind == ZoneKind.MedPylon;
+            var made = AddZone(kind, p, ClampToArena(target, 10f), med ? 0f : PylonRadius * (cap ? 1.4f : 1f) * p.Stats.PylonSizeMult, 100000f);  // (a Med Pylon has no field)
+            if (med && cap)
+                made.HealMult *= MedBeamCapMult;
             BroadcastFx(FxKind.Ring, target, Kits.Get(kind).Color, 40f, 0.35f, Sfx.Ability);
+        }
+
+        /// A Med Pylon's laser (host, every tick): it keeps its teammate (Zone.Rider, replicated) until they're full, downed or out of
+        /// its line of sight, then locks onto the most hurt teammate it can see, at any distance. Never its own Engineer.
+        void TickMedBeam(Zone z, float dt)
+        {
+            Player cur = z.T > 0.3f && z.Rider != 0 ? PlayerOrNull(z.Rider) : null;
+            if (cur != null && !MedBeamCanHeal(z, cur))
+                cur = null;
+            if (cur == null && z.T > 0.3f)
+            {
+                float best = 1f;
+                foreach (var q in Players.Values)
+                {
+                    float frac = q.Hp / Math.Max(1f, q.MaxHp);
+                    if (frac < best && MedBeamCanHeal(z, q))
+                    {
+                        best = frac;
+                        cur = q;
+                    }
+                }
+            }
+            z.Rider = cur != null ? cur.Id : 0;
+            if (cur != null)
+                Heal(cur, MedBeamHeal * z.HealMult * dt, PlayerOrNull(z.Owner));
+        }
+
+        bool MedBeamCanHeal(Zone z, Player q) => q.Id != z.Owner && !q.Downed && q.Hp < q.MaxHp && MedBeamSees(z.Pos, q.Pos);
+
+        /// A clear line from a to b: no pillar on it and no wall (the line never leaves the floor). Enemies don't block it.
+        bool MedBeamSees(V2 a, V2 b)
+        {
+            float d = a.DistanceTo(b);
+            for (float t = 12f; t < d; t += 12f)
+            {
+                V2 at = a + (b - a) * (t / d);
+                if (NearSolid(at, 2f) || !OnFloor(at))
+                    return false;
+            }
+            return true;
         }
 
         // --- Breach ----------------------------------------------------------------------

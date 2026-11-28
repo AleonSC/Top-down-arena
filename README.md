@@ -195,8 +195,10 @@ The **Tank** Engineer:
 
 The **Healer** Engineer:
 
-- **Med Pylon** (1st ability, 6 s): the Drag Pylon's green twin: its field (130 px) heals allies inside for 10 a second, with
-  plus marks rising off the floor; one at a time. Mastered: 40% wider.
+- **Med Pylon** (1st ability, 6 s): a steel pylon (no field) that holds a green heal laser on one hurt teammate it can see,
+  at any distance, for 6 a second; its barrel turns to follow them. It keeps that teammate until they're full, downed or a
+  wall breaks the line, then locks onto the most hurt teammate in sight. Never heals its own Engineer; one pylon at a time.
+  Mastered: heals 50% more.
 - **Safe Room** (ultimate, 80 s): placed and timed like the **Field Hospital**: in a Grid run, pressing it lights every
   free door spot in reach and a click opens the cell behind it as a room for a minute (EJECT 3, 2, 1 at the end puts
   everyone out at its door and the room comes off the map); outside a Grid run, a 150 px tent at your cursor. Inside it heals
