@@ -210,6 +210,54 @@ namespace Arena
             }
         }
 
+        float graspPickOn, graspPickT;  // the cursor ring's fade (0-1), and the clock it was last drawn at
+        readonly List<Enemy> graspPickList = new List<Enemy>();
+
+        /// Kinetic Grasp's pick ring at your cursor while it's ready and you hold nothing: a turning dashed violet ring the size of
+        /// its reach, with gold brackets on the enemies a cast would lift (nearest first, up to 4, 5 mastered). Out of reach (450 px
+        /// from you) it dims and marks nothing.
+        void DrawGraspPick(Player p, V2 cursor, float t)
+        {
+            int slot = -1;
+            for (int i = 0; i < p.Slots.Length; i++)
+                if (p.Slots[i].Id == AbilityId.KineticGrasp)
+                    slot = i;
+            bool want = slot >= 0 && p.Slots[slot].Charges > 0 && p.KgHeld.Count == 0 && !p.Downed;
+            float dt = graspPickT == 0f ? 1f : Mathf.Clamp(t - graspPickT, 0f, 0.1f);  // (the first frame: straight to it)
+            graspPickT = t;
+            graspPickOn = Mathf.MoveTowards(graspPickOn, want ? 1f : 0f, dt * 5f);
+            if (graspPickOn <= 0.01f)
+                return;
+            bool inReach = cursor.CloserThan(p.Pos, Game.GraspRange);
+            float a = graspPickOn * (inReach ? 1f : 0.35f), R = Game.GraspPick;
+            SoftGlow(cursor, R, ArcViolet.WithAlpha(0.12f * a));
+            for (int k = 0; k < 18; k++)
+                Arc(cursor, R, 1.8f, ArcViolet.WithAlpha(0.8f * a), 3, t * 0.6f + MathX.Tau * k / 18f, MathX.Tau / 18f * 0.55f);
+            for (int h = 0; h < 2; h++)
+                Arc(cursor, R - 6f, 1.1f, ArcLite.WithAlpha(0.45f * a), 12, -t + h * MathX.Pi, MathX.Pi * 0.7f);
+            if (!inReach)
+                return;
+            graspPickList.Clear();
+            foreach (var e in game.Enemies.Values)
+                if (e.Hp > 0f && e.SpawnT <= 0f && !e.Def.IsBoss && !e.Elite && e.Pos.CloserThan(cursor, R + e.Radius) && e.Pos.CloserThan(p.Pos, Game.GraspRange + e.Radius))
+                    graspPickList.Add(e);
+            graspPickList.Sort((x, y) => x.Pos.DistanceSq(cursor).CompareTo(y.Pos.DistanceSq(cursor)));
+            int max = Game.Mastered(p, AbilityId.KineticGrasp) ? Game.GraspMaxMastered : Game.GraspMax;
+            for (int k = 0; k < graspPickList.Count && k < max; k++)
+            {
+                var e = graspPickList[k];
+                float s = e.Radius + 6f + Mathf.Sin(t * 7f + k) * 1.2f, l = 6f;
+                var c = ArcGold.WithAlpha(0.9f * graspPickOn);
+                for (int q = 0; q < 4; q++)
+                {
+                    V2 d = V2.FromAngle(MathX.Pi / 4f + q * MathX.Pi / 2f) * 1.4142f;  // the four corners
+                    V2 corner = e.Disp + d * s;
+                    Line(corner, corner - new V2(d.X, 0f) * l, 1.8f, c);
+                    Line(corner, corner - new V2(0f, d.Y) * l, 1.8f, c);
+                }
+            }
+        }
+
         /// A wavy violet beam from the hand to one held enemy: a faint wide pass, a coloured one and a white core.
         void DrawGraspTether(V2 a, V2 b, float t, int k, float al)
         {

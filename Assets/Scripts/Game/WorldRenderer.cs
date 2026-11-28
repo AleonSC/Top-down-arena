@@ -172,6 +172,8 @@ namespace Arena
                     DrawPackPips(p);  // WolfLook.cs
             if (game.Me != null && !game.Me.Downed && game.Me.ArrayT > 0f)
                 DrawArrayLock(game.Me, cursor, t);  // Runic Array's lock ring (ArcanistLook.cs)
+            if (game.Me != null && game.Me.Kit == Kit.Arcanist)
+                DrawGraspPick(game.Me, cursor, t);  // Kinetic Grasp's pick ring (ArcanistLook.cs)
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.HoneybeeStaff)
                     DrawHoneyMeter(p);  // HoneybeeLook.cs

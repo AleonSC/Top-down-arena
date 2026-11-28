@@ -8,7 +8,7 @@ using Arena;
 // the game's own paths.
 //   shards: three Orbit Shards Arcanists: one circling with a shard flung at a grunt, one in Shard Guard holding five caught shots
 //     (Refract), one mid Prism Lance (its shards in a spear, Wind 0.8).
-//   grasp: Kinetic Grasp's knot of four grunts in front of you (GRASP=hold with shots striking its shell, pull mid-drag with the
+//   grasp: Kinetic Grasp's knot of four grunts in front of you (GRASP=aim the pick ring at the cursor before a cast (no ZOOM), hold with shots striking its shell, pull mid-drag with the
 //     tethers bright, burst the thrown knot landing among six grunts; ZOOM=2.4).
 //   tank: Orbit Shards round you (one flung at a grunt), Kinetic Grasp holding a knot of four grunts, a Grand Sigil with enemy shots frozen on its rim.
 //   healer: the Glyph Stylus (rune bolts in flight through an ally), a Sanctum Sigil with four of its six runes left.
@@ -68,6 +68,15 @@ static partial class Shot {
         for (int i = 0; i < 6; i++) { var e = put(EnemyType.Grunt, at + V2.FromAngle(i * 1.05f) * (28f + i * 6f), MathX.Pi); e.StunT = 1f; }
         foreach (var e in held) e.Pos = e.Disp = new V2(-500f, -500f);
         gm.Effects.Add(new Effect { Kind = FxKind.GraspBurst, Pos = at, Color = Kits.Get(MinionKind.ArcShard).Color, Radius = Game.GraspBurst, Dur = Game.GraspBurstFx, T = Game.GraspBurstFx * 0.22f });
+      }
+      if (phase == "aim") {  // ready, nothing held: the pick ring at the cursor over the grunts, two outside it
+        me.KgHeld.Clear(); me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
+        V2 cur = me.Pos + new V2(240f, -70f);
+        for (int i = 0; i < held.Count; i++) { held[i].Pos = held[i].Disp = cur + V2.FromAngle(i * 1.6f) * (i == 0 ? 0f : 26f + i * 6f); held[i].StunT = 0f; }
+        put(EnemyType.Grunt, cur + new V2(95f, 10f), MathX.Pi); put(EnemyType.Grunt, cur + new V2(-30f, -100f), MathX.Pi);
+        float ws = 1280f / Game.Width;
+        UnityEngine.Input.mousePosition = new UnityEngine.Vector3(cur.X * ws, 720f - cur.Y * ws, 0f);
+        me.Aim = (cur - me.Pos).Angle;
       }
       Console.Error.WriteLine("grasp: " + phase);
     } else if (shardsMode) {
