@@ -1173,6 +1173,7 @@ namespace Arena
             foreach (var b in game.Bullets.Values)
                 ShotGlow(b);  // ShotLooks.cs
             DrawFumaGlow();  // the Fuma Shuriken's trails and halos (FumaLook.cs)
+            DrawArcShardGlow();  // the Orbit Shards' halos (ArcanistLook.cs)
             bool crowded = partN > PartCalm;
             for (int i = 0; i < partN; i++)
             {

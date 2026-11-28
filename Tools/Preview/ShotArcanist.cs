@@ -1,10 +1,13 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Reflection;
 using Arena;
 
-// ARCANIST=tank|healer|dps (mode hud; ZOOM=1.6 for a closer look): the Arcanist's kit (Core/Arcanist.cs, Game/ArcanistLook.cs) drawn by
+// ARCANIST=tank|healer|dps|shards (mode hud; ZOOM=1.6 for a closer look): the Arcanist's kit (Core/Arcanist.cs, Game/ArcanistLook.cs) drawn by
 // the game's own paths.
+//   shards: three Orbit Shards Arcanists: one circling with a shard flung at a grunt, one in Shard Guard holding five caught shots
+//     (Refract), one mid Prism Lance (its shards in a spear, Wind 0.8).
 //   tank: Orbit Shards round you (one flung at a grunt), Kinetic Grasp holding a Brute, a Grand Sigil with enemy shots frozen on its rim.
 //   healer: the Glyph Stylus (rune bolts in flight through an ally), a Sanctum Sigil with four of its six runes left.
 //   dps: Dancing Blades (one dancing on a Brute, DANCE=<s> into its Crossing Cuts, default 0.4; one flying, one waiting), Runic Array's rift open
@@ -24,6 +27,8 @@ static partial class Shot {
     if (gm.Profile != null) foreach (EnemyType et2 in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et2.ToString()] = 99;
     foreach (var bp in gm.Players.Values) { bp.AegisT = 0f; bp.BarrierT = 0f; }
     foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(-400f, -400f);
+    bool shardsMode = mode == "shards";
+    if (shardsMode) mode = "tank";
     me.Role = mode == "tank" ? Role.Tank : mode == "healer" ? Role.Healer : Role.Dps; me.Def = Defs.Get(me.Role);
     me.Kit = Kit.Arcanist; me.Weapon = Defs.Weapon(me.Role, Kit.Arcanist, 0);
     me.MaxHp = me.Def.Hp * Defs.KitHpMult(Kit.Arcanist); me.Hp = me.MaxHp;
@@ -36,7 +41,44 @@ static partial class Shot {
     Func<MinionKind, V2, Minion> companion = (k, p) => { var m = (Minion)spawnM.Invoke(gm, new object[] { k, me, p, -1f, true }); m.Pos = m.Disp = p; return m; };
     Func<ZoneKind, V2, float, float, float, Zone> zone = (k, p, r, dur, left) => { var z = (Zone)addZ.Invoke(gm, new object[] { k, me, p, r, dur }); z.T = left; return z; };
     Func<byte, V2, V2, int, Bullet> shot = (k, p, v, owner) => { var b = (Bullet)spawnB.Invoke(gm, new object[] { k, p, v, 0f, 3f, 10f, owner, false, 0f }); b.Pos = p; return b; };
-    if (mode == "tank") {
+    if (shardsMode) {
+      Func<Player, V2, float, List<Minion>> ring = (q, at, aimA) => {
+        q.Role = Role.Tank; q.Def = Defs.Get(Role.Tank); q.Kit = Kit.Arcanist; q.Weapon = Defs.Weapon(Role.Tank, Kit.Arcanist, 0);
+        q.Pos = q.Disp = at; q.Aim = aimA; q.Hp = q.MaxHp;
+        var list = new List<Minion>();
+        for (int i = 0; i < 4; i++) {
+          float a = 0.5f + MathX.Tau * i / 4f;
+          var m = (Minion)spawnM.Invoke(gm, new object[] { MinionKind.ArcShard, q, at + V2.FromAngle(a) * Game.OsOrbit, -1f, true });
+          m.Pos = m.Disp = at + V2.FromAngle(a) * Game.OsOrbit; m.Aim = a + MathX.Pi / 2f; list.Add(m);
+        }
+        return list;
+      };
+      me.Pos = me.Disp = new V2(640f, 470f);
+      var g1 = put(EnemyType.Grunt, me.Pos + new V2(-170f, -90f), 0f);
+      var mine = ring(me, me.Pos, (g1.Pos - me.Pos).Angle);
+      mine[0].Sent = true; mine[0].Wind = 0.5f; mine[0].Pos = mine[0].Disp = me.Pos + (g1.Pos - me.Pos) * 0.62f; mine[0].Aim = (g1.Pos - me.Pos).Angle;
+      shot(Defs.SmallShot, me.Pos + new V2(-40f, 70f), new V2(150f, -100f), 0);
+      var others = gm.Players.Values.Where(q => q != me).ToList();
+      if (others.Count > 0) {
+        var gq = others[0];
+        ring(gq, me.Pos + new V2(230f, 10f), MathX.Pi);
+        gq.ShardGuard = true;
+        var caught = typeof(Player).GetField("ShardCaught");
+        if (caught != null) caught.SetValue(gq, 5);
+        foreach (var m in gm.Minions.Values.Where(m => m.Owner == gq.Id)) { float a = (m.Pos - gq.Pos).Angle; m.Pos = m.Disp = gq.Pos + V2.FromAngle(a) * Game.OsGuardOrbit; }
+        for (int k = 0; k < 4; k++) shot(Defs.SmallShot, gq.Pos + V2.FromAngle(-2.2f + k * 0.35f) * (110f + k * 25f), V2.FromAngle(-2.2f + k * 0.35f + MathX.Pi) * 170f, 0);
+        put(EnemyType.Sniper, gq.Pos + new V2(150f, -120f), MathX.Pi * 0.8f);
+      }
+      if (others.Count > 1) {
+        var lq = others[1];
+        var lg = put(EnemyType.Brute, me.Pos, 0f);
+        var ls = ring(lq, me.Pos + new V2(-160f, -190f), 0f);
+        V2 dir = new V2(1f, 0f);
+        for (int i = 0; i < ls.Count; i++) { ls[i].Sent = true; ls[i].Wind = 0.8f; ls[i].Aim = 0f; ls[i].Pos = ls[i].Disp = lq.Pos + dir * (36f + 170f + (ls.Count - 1 - i) * 16f); }
+        lg.Pos = lg.Disp = lq.Pos + dir * 300f;
+        Console.Error.WriteLine("shards: 3 players");
+      }
+    } else if (mode == "tank") {
       var brute = put(EnemyType.Brute, me.Pos + new V2(60f, -10f), MathX.Pi);
       me.Aim = 0f;
       brute.Pos = brute.Disp = Game.GraspHoldPoint(me, brute.Radius); brute.StunT = 1f;

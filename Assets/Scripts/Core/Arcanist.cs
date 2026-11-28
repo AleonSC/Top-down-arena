@@ -34,6 +34,11 @@ namespace Arena
         public const float OsOrbit = 44f, OsGuardOrbit = 30f, OsSpin = 2.6f, OsGuardSpin = 6f, ShardCut = 11f;
         public const float ShardOut = 800f, ShardBack = 900f, ShardReach = 360f, ShardHitR = 12f;
         public const float ShardGuardSlow = 0.55f, ShardGuardR = 46f;                // Shard Guard: your speed; the ring that stops shots
+        public const float ShardTap = 0.2f;                                          // Alt let go sooner than this: a tap (Prism Lance), not a guard
+        public const int RefractMax = 12;                                            // Refract: shots the guard holds, fired back when Alt is let go
+        public const float RefractDmg = 10f;
+        public const float PrismForm = 0.18f, PrismDrive = 0.3f, PrismHold = 0.12f;  // Prism Lance: forming, driving out, a beat at the end
+        public const float PrismReach = 300f, PrismDmg = 30f, PrismCd = 5f, PrismBase = 36f, PrismGap = 16f, PrismHitR = 14f;
         public const float BladeOut = 950f, BladeBack = 1000f, BladeReach = 380f, BladeHover = 30f, BladeSlashR = 42f;
         public const float BladeSlashTime = 1f, BladeSlashEvery = 0.25f, BladePassMult = 0.5f, BladePick = 70f;
         public const float GlyphHeal = 7f;                                           // Glyph Stylus: heal per bolt through an ally
@@ -53,7 +58,7 @@ namespace Arena
         {
             new WeaponDef { Id = WeaponId.OrbitShards, Range = (g, p, w, x) => ShardReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Tank, Choice = 0, Speed = ShardOut, Life = ShardReach / ShardOut,
                 Damage = 18f, FireInterval = 0.3f, BotRange = 260f, Companion = MinionKind.ArcShard, CompanionCount = 4, Name = "Orbit Shards", Sound = Sfx.SpellArcane,
-                Desc = "Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.\n\nAlternative Fire: Pull the shards in tight to stop every bullet, but you move slower.",
+                Desc = "Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.\n\nAlternative Fire: Hold to pull the shards in tight and catch every bullet, but you move slower; let go to fire the caught bullets back. Tap to drive the shards forward as one piercing lance.",
                 ExtraDesc = "+1 shard, and one more flung with each click" },
             new WeaponDef { Id = WeaponId.GlyphStylus, Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Healer, Choice = 0, Speed = 650f, Life = 0.7f, Damage = 10f,
                 FireInterval = 0.26f, BotRange = 330f, Name = "Glyph Stylus", Sound = Sfx.SpellArcane,
@@ -285,6 +290,12 @@ namespace Arena
                 slot = owner.Pos + V2.FromAngle(owner.Aim + MathX.Pi + (i - (n - 1) / 2f) * 0.55f) * BladeHover;
             else
             {
+                PrismRun lr;
+                if (prisms.TryGetValue(owner.Id, out lr))
+                {
+                    MovePrismShard(m, owner, lr, i, n, dt);
+                    return;
+                }
                 bool guard = owner.ShardGuard;
                 m.Ang = arcClock * (guard ? OsGuardSpin : OsSpin) + MathX.Tau * i / Math.Max(1, n);
                 slot = owner.Pos + V2.FromAngle(m.Ang) * (guard ? OsGuardOrbit : OsOrbit);
@@ -472,9 +483,19 @@ namespace Arena
         {
             if (kind == WeaponAlt.ShardOn || kind == WeaponAlt.ShardOff)
             {
-                p.ShardGuard = kind == WeaponAlt.ShardOn && p.Weapon.Id == WeaponId.OrbitShards && !p.Downed;
-                if (p.ShardGuard)
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.ArcShard).Color, ShardGuardR, 0.25f, Sfx.SpellArcane);
+                bool was = p.ShardGuard;
+                p.ShardGuard = kind == WeaponAlt.ShardOn && p.Weapon.Id == WeaponId.OrbitShards && !p.Downed && !prisms.ContainsKey(p.Id);
+                if (p.ShardGuard && !was)
+                    guardSince[p.Id] = arcClock;  // (its ring and sound wait for ShardTap: a tap is a lance, TickArcanist)
+                if (was && !p.ShardGuard)
+                {
+                    float since;
+                    bool tap = guardSince.TryGetValue(p.Id, out since) && arcClock - since < ShardTap;
+                    guardSince.Remove(p.Id);
+                    Refract(p);
+                    if (tap)
+                        CastPrism(p);
+                }
                 return true;
             }
             if (kind == WeaponAlt.BladeRecall)
@@ -493,6 +514,147 @@ namespace Arena
                 return true;
             }
             return false;
+        }
+
+        // --- Refract and Prism Lance (Alt let go) ------------------------------------------------
+
+        readonly Dictionary<int, float> guardSince = new Dictionary<int, float>();  // host: when Alt went down (-1 once held past ShardTap)
+        readonly Dictionary<int, float> prismReady = new Dictionary<int, float>();  // host: arcClock when a player's next lance is ready
+
+        class PrismRun { public float T; public V2 Origin, Dir; public readonly HashSet<int> Hits = new HashSet<int>(); }
+        readonly Dictionary<int, PrismRun> prisms = new Dictionary<int, PrismRun>();
+
+        /// Refract: the shots Shard Guard caught fly back out from its ring as spectral blades, each curving in on one of the
+        /// three enemies nearest you in turn (Runic Array's homing, SteerArrayBlade); with no enemy near they fly out round your aim.
+        void Refract(Player p)
+        {
+            int n = p.ShardCaught;
+            p.ShardCaught = 0;
+            if (n <= 0 || p.Downed)
+                return;
+            arrayMarks.Clear();
+            foreach (var e in AllFoes(by: p.Id))
+                if (Targetable(e) && e.Pos.CloserThan(p.Pos, 520f + e.Radius))
+                    arrayMarks.Add(e);
+            arrayMarks.Sort((x, y) => x.Pos.DistanceTo(p.Pos).CompareTo(y.Pos.DistanceTo(p.Pos)));
+            int marks = Math.Min(3, arrayMarks.Count);
+            float dmg = RefractDmg * p.Stats.DmgMult;
+            for (int k = 0; k < n; k++)
+            {
+                float a = RefractAngle(arcClock, k, n);
+                V2 from = p.Pos + V2.FromAngle(a) * ShardGuardR;
+                if (marks == 0)
+                {
+                    SpawnBullet(Defs.SpectralBlade, from, V2.FromAngle(p.Aim + (k - (n - 1) / 2f) * 0.12f) * ArrayTop, 0f, ArrayShotLife * 0.6f, dmg, p.Id);
+                    continue;
+                }
+                var b = SpawnBullet(Defs.SpectralBlade, from, V2.FromAngle(a) * ArrayLaunch, 0f, ArrayShotLife, dmg, p.Id);
+                b.HomeOn = arrayMarks[k % marks].Id;
+                b.Homing = 0f;
+                b.ArrayBlade = true;
+                b.Pulled = true;  // the host sends its course
+            }
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.ArcShard).Color, ShardGuardR + 30f, 0.3f, Sfx.SpellArcane);
+        }
+
+        /// Where the k-th of n caught shots rides on Shard Guard's ring (the look draws them here too; `clock` any running time).
+        public static float RefractAngle(float clock, int k, int n) => clock * 1.1f + MathX.Tau * k / Math.Max(1, n);
+
+        /// Prism Lance (Alt tapped): every shard forms a spear along your aim, drives PrismReach out as one, cutting every enemy on
+        /// the line once for PrismDmg and small shots, then they fly home. Not while one is out, and not again for PrismCd.
+        void CastPrism(Player p)
+        {
+            float ready;
+            if (p.Downed || p.Weapon.Id != WeaponId.OrbitShards || prisms.ContainsKey(p.Id) || (prismReady.TryGetValue(p.Id, out ready) && arcClock < ready))
+                return;
+            var run = new PrismRun { Origin = p.Pos, Dir = V2.FromAngle(p.Aim) };
+            prisms[p.Id] = run;
+            prismReady[p.Id] = arcClock + PrismCd;
+            foreach (var m in Minions.Values)
+                if (m.Owner == p.Id && m.Kind == MinionKind.ArcShard && m.Companion)
+                {
+                    m.Sent = true;  // (so Fire can't fling one meanwhile)
+                    m.Returning = false;
+                    m.SentT = 0f;
+                    ArcHits(m).Clear();
+                }
+            p.Run.ShotsFired++;
+            BroadcastSound(Sfx.SpellArcane);
+        }
+
+        /// How far a lance has driven out at time `t` into it.
+        static float PrismOff(float t, float reach) => t < PrismForm ? 0f : reach * (1f - (float)Math.Pow(1f - Math.Min(1f, (t - PrismForm) / PrismDrive), 4));
+
+        /// Where the i-th of n shards sits in a lance (i = 0 the head).
+        static V2 PrismPoint(V2 origin, V2 dir, float off, int i, int n) => origin + dir * (PrismBase + off + (n - 1 - i) * PrismGap);
+
+        /// Host, from TickArcanist: a player's lance forms on them (following their aim), drives out, then lets the shards go home.
+        void TickPrism(Player p, float dt)
+        {
+            PrismRun run;
+            if (!prisms.TryGetValue(p.Id, out run))
+                return;
+            run.T += dt;
+            if (run.T < PrismForm)
+            {
+                run.Origin = p.Pos;
+                run.Dir = V2.FromAngle(p.Aim);
+            }
+            bool end = p.Downed || p.Weapon.Id != WeaponId.OrbitShards || run.T >= PrismForm + PrismDrive + PrismHold;
+            if (!end && run.T >= PrismForm)
+            {
+                if (run.T - dt < PrismForm)
+                    BroadcastFx(FxKind.Ring, run.Origin + run.Dir * PrismBase, Kits.Get(MinionKind.ArcShard).Color, 30f, 0.25f, Sfx.SpellArcane);
+                int n = 0;
+                foreach (var m in Minions.Values)
+                    if (m.Owner == p.Id && m.Kind == MinionKind.ArcShard && m.Companion)
+                        n++;
+                float off = PrismOff(run.T, PrismReach * PierceReach(p));
+                V2 tail = PrismPoint(run.Origin, run.Dir, off, Math.Max(0, n - 1), Math.Max(1, n)) - run.Dir * 8f;
+                V2 head = PrismPoint(run.Origin, run.Dir, off, 0, Math.Max(1, n)) + run.Dir * 12f;
+                float dmg = PrismDmg * p.Stats.DmgMult;
+                foreach (var e in AllFoes(by: p.Id))
+                    if (!run.Hits.Contains(e.Id) && Targetable(e) && SegDistance(e.Pos, tail, head) < e.Radius + PrismHitR)
+                    {
+                        run.Hits.Add(e.Id);
+                        WeaponHurt(e, dmg, p.Id);
+                        ModHit(e, p.Id, dmg, Defs.ArcaneShot, run.Dir);
+                        p.Run.ShotsHit++;
+                        BroadcastFx(FxKind.Spark, e.Pos, Kits.Get(MinionKind.ArcShard).Color, e.Radius + 10f, 0.2f, Sfx.None);
+                    }
+                for (int k = 0; k <= 4; k++)
+                    CutSmallBullets(tail + (head - tail) * (k / 4f), ShardCut);
+            }
+            if (!end)
+                return;
+            prisms.Remove(p.Id);
+            foreach (var m in Minions.Values)
+                if (m.Owner == p.Id && m.Kind == MinionKind.ArcShard && m.Companion && m.Sent)
+                {
+                    m.Returning = true;
+                    ArcHits(m).Clear();
+                }
+        }
+
+        /// A shard in a lance: it flies into its place in the spear while it forms, then rides it out (Wind 0.8: the look's beam).
+        void MovePrismShard(Minion m, Player owner, PrismRun run, int i, int n, float dt)
+        {
+            float off = PrismOff(run.T, PrismReach * PierceReach(owner));
+            V2 at = ClampToArena(PrismPoint(run.Origin, run.Dir, off, i, n), 10f);
+            if (run.T < PrismForm)
+                m.Pos += (at - m.Pos).LimitLength(1400f * dt);
+            else
+                m.Pos = at;
+            m.Aim = run.Dir.Angle;
+            m.Wind = 0.8f;
+        }
+
+        static float SegDistance(V2 p, V2 a, V2 b)
+        {
+            V2 ab = b - a;
+            float len = ab.LengthSq;
+            float t = len > 0f ? Math.Max(0f, Math.Min(1f, ((p.X - a.X) * ab.X + (p.Y - a.Y) * ab.Y) / len)) : 0f;
+            return (p - (a + ab * t)).Length;
         }
 
         // --- Abilities ----------------------------------------------------------------------
@@ -763,16 +925,30 @@ namespace Arena
                     p.ArrayT = Math.Max(0f, p.ArrayT - dt);
                 TickArray(p, dt);
                 if (p.ShardGuard && (p.Weapon.Id != WeaponId.OrbitShards || p.Downed || p.StunT > 0f))
+                {
                     p.ShardGuard = false;
+                    p.ShardCaught = 0;  // (knocked out of it: the caught shots are lost)
+                    guardSince.Remove(p.Id);
+                }
                 if (p.ShardGuard)
                 {
+                    float since;
+                    if (guardSince.TryGetValue(p.Id, out since) && since >= 0f && arcClock - since >= ShardTap)
+                    {
+                        guardSince[p.Id] = -1f;  // held: it's a guard (its ring and sound now)
+                        BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.ArcShard).Color, ShardGuardR, 0.25f, Sfx.SpellArcane);
+                    }
                     graspCut.Clear();
-                    foreach (var b in Bullets.Values)  // Shard Guard: every blockable shot that reaches the ring stops
+                    foreach (var b in Bullets.Values)  // Shard Guard: every blockable shot that reaches the ring stops (Refract keeps up to RefractMax)
                         if (Defs.IsEnemyShot(b.Kind) && !Defs.Unblockable(b.Kind) && b.Pos.CloserThan(p.Pos, ShardGuardR + b.Radius))
                             graspCut.Add(b.Id);
                     foreach (int id in graspCut)
                         KillBullet(id);
+                    p.ShardCaught = Math.Min(RefractMax, p.ShardCaught + graspCut.Count);
                 }
+                else if (p.ShardCaught > 0 && p.Weapon.Id != WeaponId.OrbitShards)
+                    p.ShardCaught = 0;
+                TickPrism(p, dt);
             }
             TickGrasps(dt);
             TickCrush(dt);  // TelekineticCrush.cs
@@ -859,6 +1035,7 @@ namespace Arena
         {
             s.Int(ref p.KgHeld);
             s.Bool(ref p.ShardGuard);
+            s.Byte(ref p.ShardCaught);  // Refract: the shots the guard holds (the look rides them round its ring)
             s.Float(ref p.ArrayT);
             s.Bool(ref p.CrushOn);  // Telekinetic Crush (TelekineticCrush.cs)
             s.Float(ref p.CrushMeter);

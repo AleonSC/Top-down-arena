@@ -876,6 +876,7 @@ namespace Arena
         // (Alt held), Runic Array's time left (its rift). Host: how long the grasp has held.
         public int KgHeld;
         public bool ShardGuard;
+        public int ShardCaught;          // replicated: shots Shard Guard holds, fired back when Alt is let go (Refract, Arcanist.cs)
         public float ArrayT, KgT;
         // Telekinetic Crush (TelekineticCrush.cs). Replicated: the grip is open, and the force meter (0-1). Host: the grip's zone and
         // velocity, how long it has been open, the time since it closed (recharge waits CrushDelay), the burnout lockout, its mastery.
