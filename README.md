@@ -197,9 +197,11 @@ The **Healer** Engineer:
 
 - **Med Pylon** (1st ability, 6 s): the Drag Pylon's green twin: its field (130 px) heals allies inside for 10 a second, with
   plus marks rising off the floor; one at a time. Mastered: 40% wider.
-- **Safe Room** (ultimate, 80 s): the Breach hammer (half its damage) opens the wall you aim at; in the Expanding arena
-  the room behind it heals everyone inside for 20 a second and cuts the damage they take by 30% for 12 s. With no room,
-  a 160 px dome at your cursor does the same. Mastered: 18 s.
+- **Safe Room** (ultimate, 80 s): placed and timed like the **Field Hospital**: in a Grid run, pressing it lights every
+  free door spot in reach and a click opens the cell behind it as a room for a minute (EJECT 3, 2, 1 at the end puts
+  everyone out at its door and the room comes off the map); outside a Grid run, a 150 px tent at your cursor. Inside it heals
+  everyone for 20 a second, cuts the damage they take by 30% and holds **3 Medkit** gadgets (anyone's; any left on its
+  floor go with it). No gate: enemies can walk in. The cooldown starts once it comes down. Mastered: a 45% cut.
 
 **Robot weapons** (each role's one weapon: DPS Vector Blade, Tank Iron Fist, Healer Stasis Gun): the first click (Fire) summons a robot Engineer of your role at your cursor
 (up to 320 px away; it builds in over 0.8 s). It does the fighting: it walks into range of the enemy nearest you (within

@@ -116,19 +116,39 @@ namespace Arena
             Line(m.Disp - s * hw * 0.8f, m.Disp + s * hw * 0.8f, 1f, EngInk.WithAlpha(0.4f * a));
         }
 
-        /// Safe Room: the room (or dome) washed green, a dashed cyan rim, plus marks rising; the cut shown as a faint shield hatch.
+        /// Safe Room (placed like the Field Hospital): its cell (or tent) washed green, a dashed green rim, a cyan trace round it
+        /// that runs down over its minute, plus marks rising. The HUD's time and EJECT are the hospital's (DrawHospitalHint).
         void DrawSafeRoom(Zone z, float t)
         {
-            float left = Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)), a = z.T < 1f ? z.T : 1f;
-            Circle(z.Pos, z.Radius, EngGood.WithAlpha(0.08f * a), 48);
-            int dashes = 32;
-            for (int i = 0; i < dashes; i++)
-                Arc(z.Pos, z.Radius, 2.2f, EngGood.WithAlpha(0.8f * a), 4, MathX.Tau * i / dashes + t * 0.2f, MathX.Tau / dashes * 0.5f);
-            Arc(z.Pos, z.Radius + 6f, 2.5f, EngInk.WithAlpha(0.6f * a), 48, -MathX.Pi / 2f, MathX.Tau * left);
+            float left = Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)), a = Mathf.Clamp01(z.T / 0.4f) * Mathf.Clamp01((z.Duration - z.T) / 0.4f + 0.2f);
+            float flick = z.T < Game.HospEject && Mathf.Repeat(t * 14f, 1f) < 0.3f ? 0.4f : 1f;  // (the last seconds: it flickers, like the hospital's gate)
+            if (Game.HospIsRoom(z))
+            {
+                float h = z.Radius, m = 14f, e = h - m;
+                FillRect(z.Pos.X - h, z.Pos.Y - h, 2f * h, 2f * h, EngGood.WithAlpha(0.08f * a));
+                V2[] cs = { z.Pos + new V2(-e, -e), z.Pos + new V2(e, -e), z.Pos + new V2(e, e), z.Pos + new V2(-e, e) };
+                for (int k = 0; k < 4; k++)
+                    DrawDashed(cs[k], cs[(k + 1) & 3], EngGood.WithAlpha(0.8f * a * flick), 2.2f, 14f, 10f, t * 12f);
+                float run = 8f * e * left, side = 2f * e;  // the time: a trace from the top-left corner, clockwise
+                for (int k = 0; k < 4 && run > 0f; k++, run -= side)
+                {
+                    V2 p0 = cs[k], p1 = cs[(k + 1) & 3];
+                    Line(p0 + (p0 - z.Pos).Normalized() * 8f, V2.Lerp(p0, p1, Mathf.Min(1f, run / side)) + (V2.Lerp(p0, p1, Mathf.Min(1f, run / side)) - z.Pos).Normalized() * 8f, 2.5f, EngInk.WithAlpha(0.6f * a));
+                }
+            }
+            else
+            {
+                Circle(z.Pos, z.Radius, EngGood.WithAlpha(0.08f * a), 48);
+                int dashes = 32;
+                for (int i = 0; i < dashes; i++)
+                    Arc(z.Pos, z.Radius, 2.2f, EngGood.WithAlpha(0.8f * a * flick), 4, MathX.Tau * i / dashes + t * 0.2f, MathX.Tau / dashes * 0.5f);
+                Arc(z.Pos, z.Radius + 6f, 2.5f, EngInk.WithAlpha(0.6f * a), 48, -MathX.Pi / 2f, MathX.Tau * left);
+            }
+            float spread = Game.HospIsRoom(z) ? z.Radius * 0.7f : z.Radius * 0.6f;
             for (int i = 0; i < 6; i++)
             {
                 float ph = Mathf.Repeat(t * 0.4f + i / 6f, 1f);
-                V2 c = z.Pos + V2.FromAngle(i * 2.4f) * (z.Radius * 0.6f) + new V2(0f, -26f * ph);
+                V2 c = z.Pos + V2.FromAngle(i * 2.4f) * spread + new V2(0f, -26f * ph);
                 float al = Mathf.Sin(ph * MathX.Pi) * 0.8f * a;
                 Line(c - new V2(6f, 0f), c + new V2(6f, 0f), 2.6f, EngGood.WithAlpha(al));
                 Line(c - new V2(0f, 6f), c + new V2(0f, 6f), 2.6f, EngGood.WithAlpha(al));

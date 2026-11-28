@@ -10,6 +10,7 @@ namespace Arena
     ///   have used it), a green laser gate across each of its doors (the shutter gate's beams in green) with a bar that empties
     ///   over its minute; outside a Grid run, a tent: a ring of the same green beams round the shrine;
     /// - the HUD: the pick's hint over you, the time left over the door, and EJECT 3, 2, 1 over the cell at the end.
+    /// The Safe Room (the Healer Engineer's) shares the pick and the HUD; its cell is EngineerLook.cs's DrawSafeRoom.
     /// Preview: HOSP=pick|open|<s into its minute> [HOSPTENT=1] (Tools/Preview/ShotHospital.cs).
     public partial class ArenaApp
     {
@@ -196,15 +197,16 @@ namespace Arena
             {
                 string key = Keybinds.KeyName(Keybinds.Get(KeyAction.Ultimate)).ToUpperInvariant();
                 bool any = game.HospPickTarget(me, me.AimAt).HasValue;
+                string what = me.Slots[game.HospPickSlot].Id == AbilityId.SafeRoom ? "SAFE ROOM" : "FIELD HOSPITAL";
                 V2 over = ToUi(me.Disp);
                 var r = new Rect(over.X - 140f, over.Y + 40f, 280f, 22f);  // (under you: the doors are usually above)
                 Ui.Pill(r, any ? new Color(0.4f, 1f, 0.6f, 0.92f) : new Color(0f, 0f, 0f, 0.65f));
-                Ui.Label(r, any ? "CLICK  OPEN FIELD HOSPITAL   ·   " + key + "  CANCEL" : "PICK A LIT DOOR   ·   " + key + "  CANCEL", 11,
+                Ui.Label(r, any ? "CLICK  OPEN " + what + "   ·   " + key + "  CANCEL" : "PICK A LIT DOOR   ·   " + key + "  CANCEL", 11,
                     any ? new Color(0.03f, 0.12f, 0.06f) : new Color(0.6f, 1f, 0.72f), TextAnchor.MiddleCenter, true);
             }
             foreach (var z in game.Zones.Values)
             {
-                if (z.Kind != ZoneKind.FieldHospital)
+                if (!Game.IsHospZone(z.Kind))
                     continue;
                 if (z.T < Game.HospEject)
                 {
@@ -217,7 +219,7 @@ namespace Arena
                 V2 tag = Game.HospIsRoom(z) ? ToUi(z.Pos + V2.FromAngle(z.Aim) * (z.Radius + 46f)) : ToUi(z.Pos + new V2(0f, z.Radius + 26f));
                 var r = new Rect(tag.X - 70f, tag.Y - 9f, 140f, 18f);
                 Ui.Pill(r, new Color(0f, 0f, 0f, 0.6f));
-                Ui.Label(r, "FIELD HOSPITAL  " + Mathf.CeilToInt(z.T) + " s", 10, new Color(0.55f, 1f, 0.7f), TextAnchor.MiddleCenter, true);
+                Ui.Label(r, (z.Kind == ZoneKind.SafeRoom ? "SAFE ROOM  " : "FIELD HOSPITAL  ") + Mathf.CeilToInt(z.T) + " s", 10, new Color(0.55f, 1f, 0.7f), TextAnchor.MiddleCenter, true);
             }
         }
     }

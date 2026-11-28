@@ -766,8 +766,8 @@ namespace Arena
                         ArcZoneEnds(z);  // the sigil sends its frozen shots back (Arcanist.cs)
                     if (z.Kind == ZoneKind.TrojanHorse)
                         EndHorse(z, false);  // Sally Forth (TrojanHorse.cs)
-                    if (z.Kind == ZoneKind.FieldHospital)
-                        EndHospital(z);  // everyone out, the room off the map (FieldHospital.cs)
+                    if (IsHospZone(z.Kind))
+                        EndHospital(z);  // everyone out, the room off the map (FieldHospital.cs; the Safe Room too)
                     expired.Add(z);
                     continue;
                 }
@@ -781,9 +781,9 @@ namespace Arena
                     TickLumen(z, dt);  // a cone, not a circle (LumenWard.cs)
                     continue;
                 }
-                if (z.Kind == ZoneKind.FieldHospital)
+                if (IsHospZone(z.Kind))
                 {
-                    TickHospital(z, dt);  // orbs, shrine, laser gate (FieldHospital.cs)
+                    TickHospital(z, dt);  // orbs, shrine, laser gate; a Safe Room's heal (FieldHospital.cs)
                     continue;
                 }
                 if (z.Kind == ZoneKind.RocketDrop)

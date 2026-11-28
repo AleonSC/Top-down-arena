@@ -7,7 +7,7 @@ using Arena;
 // run's core (use with EXPANDMAP=0 GRIDCORE=1, mode hud): you as a Healer Soldier near the core's top wall, a mystery door on that wall
 // (its spot shows red on the pick). pick: the pick waiting for a click, the cursor on the door above you. <s>: the cell opened that
 // long ago, an ally inside, enemies outside walking at the gate (HOSP=58 shows the eject countdown). HOSPTENT=1: outside a Grid run,
-// the tent (use without EXPANDMAP). Camera: CAMAT=x,y ZOOM=z (the hospital opens at about 1100,-700).
+// the tent (use without EXPANDMAP). HOSPSAFE=1: the Healer Engineer's Safe Room instead (placed the same way: FieldHospital.cs). Camera: CAMAT=x,y ZOOM=z (the hospital opens at about 1100,-700).
 static partial class Shot {
   static void HospitalScene() {
     string hs = Environment.GetEnvironmentVariable("HOSP");
@@ -20,9 +20,11 @@ static partial class Shot {
     gm.Props.Clear();
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
-    me.Kit = Kit.Soldier; me.Role = Role.Healer; me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 0);
+    bool safe = Environment.GetEnvironmentVariable("HOSPSAFE") == "1";
+    var kit = safe ? Kit.Engineer : Kit.Soldier;
+    me.Kit = kit; me.Role = Role.Healer; me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.Weapon(Role.Healer, kit, 0);
     var slot = me.Slots[Upgrades.UltSlot];
-    slot.Id = AbilityId.FieldHospital; slot.Charges = 1; slot.Timer = 0f;
+    slot.Id = safe ? AbilityId.SafeRoom : AbilityId.FieldHospital; slot.Charges = 1; slot.Timer = 0f;
     me.Slots[Upgrades.UltSlot] = slot;
     bool grid = gm.HospOnGrid;
     V2 home = grid ? new V2(1100f, -250f) : new V2(800f, 470f);
@@ -43,7 +45,7 @@ static partial class Shot {
     gm.State = MatchState.Fighting;
     cast.Invoke(gm, new object[] { me.Id, Upgrades.UltSlot, grid ? door : home + new V2(0f, -160f), false });
     Zone z = null;
-    foreach (var zz in gm.Zones.Values) if (zz.Kind == ZoneKind.FieldHospital) z = zz;
+    foreach (var zz in gm.Zones.Values) if (Game.IsHospZone(zz.Kind)) z = zz;
     if (z == null) { Console.Error.WriteLine("hospital: no zone"); return; }
     var mobs = new List<Enemy>();
     var rng = new Random(5);

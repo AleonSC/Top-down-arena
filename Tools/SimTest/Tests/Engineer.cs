@@ -219,12 +219,12 @@ static partial class Program
         step(1f);
         Check(g.Zones.Values.Count(z => z.Kind == ZoneKind.MedPylon) == 1 && tank.Hp > h0 + 5f, "Med Pylon's field heals allies inside");
 
-        // Safe Room with no wall in reach: a healing dome that cuts damage.
+        // Safe Room outside a Grid run: the Field Hospital's tent at the cursor that heals and cuts damage (suite saferoom: the cell).
         medic.Slots[Upgrades.UltSlot].Timer = 0f; medic.Slots[Upgrades.UltSlot].Charges = 1;
         hostAbility.Invoke(g, new object[] { 2, Upgrades.UltSlot, tPos, false });
         var safe = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.SafeRoom);
-        Check(safe != null && safe.Radius == Game.SafeDomeRadius && safe.DamageCut == Game.SafeRoomCut && Math.Abs(safe.Duration - Game.SafeRoomLife) < 0.01f,
-            "Safe Room with no wall: a 160 px dome for 12 s that cuts damage by 30%");
+        Check(safe != null && safe.Radius == Game.HospTentRadius && safe.DamageCut == Game.SafeRoomCut && Math.Abs(safe.Duration - Game.HospLife) < 0.01f,
+            "Safe Room outside a Grid run: the hospital's tent for a minute that cuts damage by 30%");
         host.Leave(""); client.Leave("");
     }
 }
