@@ -968,6 +968,12 @@ static partial class Program
                     if (Math.Abs(range - (w.Id == WeaponId.OrbitShards ? Game.ShardReach : Game.BladeReach)) < 0.5f) pass++; else off.Add(w.Name + " (" + range.ToString("0") + ")");
                     continue;
                 }
+                if (w.Id == WeaponId.GlyphStylus)
+                {
+                    // No shots: a glyph is sent at a target near the cursor (arcanist test); the aim line shows how far.
+                    if (Math.Abs(range - Game.GlyphReach) < 0.5f) pass++; else off.Add(w.Name + " (" + range.ToString("0") + ")");
+                    continue;
+                }
                 if (w.Id == WeaponId.HiveCenser)
                 {
                     // No shots: insects pour from the cursor, no farther than the reach (the aim line's end).
