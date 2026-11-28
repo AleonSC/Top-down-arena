@@ -247,12 +247,10 @@ namespace Arena
             }
         }
 
-        void DrawDeskSynth(bool live, float t)
+        /// The synthwave scene behind the menu (and the 3D desk's Synth horizon backdrop, DeskBackdrops.cs): the sky and stars, the
+        /// glowing striped sun, the music's equalizer, the wireframe mountains and the grid floor running toward you.
+        void DrawSynthScene(float t, bool paint, Color neon, Color ink)
         {
-            if (live)
-                ReactTick(t);  // the music's spectrum for the equalizer and the sun's glow (MenuBeat.cs), as the menu background reads it
-            bool paint = Event.current.type == EventType.Repaint;
-            Color ink = CrtStyle.Ink, gold = CrtStyle.Gold, neon = new Color(0.32f, 0.78f, 1f), deep = new Color(0.02f, 0.05f, 0.16f);  // the menu's blue: a cyan neon, a deep navy
             if (paint)
             {
                 // the sky: navy at the top to a dusky violet at the horizon
@@ -312,6 +310,16 @@ namespace Arena
                 Line(new V2(0f, 360f), new V2(W, 360f), 10f, Rg(neon, 0.15f));
                 EndUiGl();
             }
+
+        }
+
+        void DrawDeskSynth(bool live, float t)
+        {
+            if (live)
+                ReactTick(t);  // the music's spectrum for the equalizer and the sun's glow (MenuBeat.cs), as the menu background reads it
+            bool paint = Event.current.type == EventType.Repaint;
+            Color ink = CrtStyle.Ink, gold = CrtStyle.Gold, neon = new Color(0.32f, 0.78f, 1f), deep = new Color(0.02f, 0.05f, 0.16f);  // the menu's blue: a cyan neon, a deep navy
+            DrawSynthScene(t, paint, neon, ink);
 
             // the chrome title
             var tr = new Rect(0f, 40f, W, 90f);

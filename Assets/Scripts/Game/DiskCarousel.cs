@@ -115,6 +115,11 @@ namespace Arena
                 DrawWhoBootGlass();  // the glass powering on, the boot lines and the title's flash (WhoBoot.cs)
                 DrawCarousel(live && !whoManage, t);
             }
+            if (DeskOn)
+            {
+                DrawDeskWho(live, editing);  // the desk's own keys and windows, in the loadout's style (DeskWho.cs)
+                return;
+            }
             if (editing)
             {
                 WhoBootRise(0.1f, () => DrawWhoEditor(new Rect(W / 2f - 250f, 556f, 500f, 118f)));
@@ -185,7 +190,7 @@ namespace Arena
                     ChooseProfile(WhoAt(CarMiddle).Id);
                 }
             }
-            var band = new Rect(0f, 250f, W, 290f);
+            var band = DeskOn ? new Rect(0f, 290f, W, 300f) : new Rect(0f, 250f, W, 290f);  // (the desk's disks sit lower)
             float wheel = WheelOver(band, true);
             if (wheel > 0.01f || wheel < -0.01f)
                 CarStep(wheel > 0f ? 1 : -1);
@@ -379,6 +384,13 @@ namespace Arena
 
         bool ManageChip(Rect r, string text, bool danger, bool live)
         {
+            if (DeskOn)  // the desk's keys are the loadout's (DeskWho.cs)
+            {
+                GUI.enabled = live;
+                bool hit = DkKey(r, text, danger ? CrtStyle.Danger : Ui.Neutral, false, 13);
+                GUI.enabled = true;
+                return hit;
+            }
             bool hover = live && r.Contains(Event.current.mousePosition);
             var line = danger ? CrtStyle.Danger : CrtStyle.Ink;
             var ink = danger ? new Color(1f, 0.54f, 0.54f) : CrtStyle.T(new Color(0.81f, 0.878f, 1f));
@@ -392,18 +404,20 @@ namespace Arena
         }
 
         /// PROFILE n OF m under the carousel, and a dot per profile while there are 12 or fewer.
-        void DrawCarCount()
+        void DrawCarCount() => DrawCarCount(566f);
+
+        void DrawCarCount(float y)
         {
             int n = whoList.Count, mid = CarMiddle;
             string text = n == 0 ? "NO PROFILES YET" : "PROFILE " + (mid + 1) + " OF " + n + (WhoFull ? "  ·  FULL" : "");
-            Ui.Label(new Rect(0f, 567f, W, 18f), text, 12, new Color(0f, 0f, 0f, 0.6f), TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(0f, 566f, W, 18f), text, 12, new Color(0.788f, 0.839f, 0.961f), TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(0f, y + 1f, W, 18f), text, 12, new Color(0f, 0f, 0f, 0.6f), TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(0f, y, W, 18f), text, 12, new Color(0.788f, 0.839f, 0.961f), TextAnchor.MiddleCenter, true);
             if (n < 2 || n > 12)
                 return;
             float w = n * 6f + (n - 1) * 5f, x = W / 2f - w / 2f;
             for (int i = 0; i < n; i++)
             {
-                var d = new Rect(x + i * 11f, 590f, 6f, 6f);
+                var d = new Rect(x + i * 11f, y + 24f, 6f, 6f);
                 if (i == mid)
                     Ui.RadialGlow(new Rect(d.x - 6f, d.y - 6f, 18f, 18f), MachNeon.WithAlpha(0.7f));
                 Ui.Dot(d, i == mid ? MachNeon : new Color(1f, 1f, 1f, 0.25f));

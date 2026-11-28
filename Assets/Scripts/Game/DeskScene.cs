@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Arena
 {
     /// The 3D desk of Who's playing? (Docs/DeskMenu3D.md), built from code (no scene assets) and seen by its own perspective camera:
-    /// a CRT monitor on a hard drive unit with the floppy slot in its front, a keyboard, and the profiles' floppy disks floating in an
-    /// arc in front of it (the carousel's own place and clicks, DiskCarousel.cs). The monitor shows a standby screen until a disk is
+    /// a CRT monitor on a hard drive unit with the floppy slot in its front and a keyboard, seen almost front-on, in front of a backdrop
+    /// (DeskBackdrops.cs), and the profiles' floppy disks as flat cards up close in an endless carousel laid out as the 2D one (the
+    /// carousel's own place and clicks, DiskCarousel.cs; its keys and windows in DeskWho.cs). The monitor shows a standby screen until a disk is
     /// picked: the disk flies into the drive, the drive reads it, and the camera zooms into the glass, where the digital main menu
     /// (DeskMenu.cs) takes over the whole screen. Ejecting plays it backwards. The keyboard's keys press as you type and its lit keys
     /// work (DeskKeyAction). The 2D / 3D switch at the menus' top left goes back to the flat machine (DrawDeskToggle).
@@ -20,7 +21,7 @@ namespace Arena
         GameObject deskRoot, deskGlass;
         Camera deskCam;
         Light deskScreenLight;
-        RenderTexture deskRt, deskKeyRt, deskDiskRt;
+        RenderTexture deskRt, deskKeyRt, deskDiskRt, deskBackRt;
         Material deskGlassMat, deskReadLed, deskReadyLed, deskLit, deskGlassBase;
         int deskRtW, deskRtH, deskUvW = -1, deskUvH = -1;
         float deskSwayX, deskSwayY;
@@ -44,9 +45,9 @@ namespace Arena
         static readonly D3 DeskMon = new D3(0f, DeskDriveTop + DeskChin + DeskGlassH / 2f, 0f);  // the glass's centre
         static readonly D3 DeskSlot = new D3(0f, 0.4f, DeskDriveFront);    // the floppy slot's centre, on the drive's front
         const float DeskU = 0.19f;                                         // one key unit
-        static readonly D3 DeskKb = new D3(-0.35f, 0.03f, -3.75f);         // the keyboard's centre on the desk
-        static readonly D3 DeskDiskMid = new D3(0f, 0.72f, -2.45f);        // the middle disk of the arc
+        static readonly D3 DeskKb = new D3(0f, 0.03f, -2.95f);             // the keyboard's centre on the desk, under the middle of the monitor
         const float DeskDiskHalf = 0.58f, DeskDiskT = 0.035f;
+        const float DeskCarDepth = 3.2f;                                   // how far in front of the camera the carousel's disks float
 
         // --- When it shows ------------------------------------------------------------------------------------------------------
 
@@ -109,7 +110,7 @@ namespace Arena
             deskPrevT = -0.0001f;
         }
 
-        /// The menu's eject (from StartProfEject): the zoom back out, the disk out of the drive and back onto the arc, Who's playing?.
+        /// The menu's eject (from StartProfEject): the zoom back out, the disk out of the drive and back onto the carousel, Who's playing?.
         void StartDeskEject()
         {
             WhoRefresh();
@@ -187,39 +188,41 @@ namespace Arena
             }
         }
 
-        /// The flying disk's path, u from 0 (floating in the middle of the arc) to 1 (in the drive): up, across and down to the slot
-        /// tipping flat (its shutter first), then in.
-        static void DeskDiskPath(float u, out D3 pos, out Quaternion rot)
+        /// The flying disk's path, u from 0 (the middle of the carousel, up close: a0, facing you, at scale s0) to 1 (in the drive): back
+        /// and up, across and down to the slot growing to its real size and tipping flat (its shutter first), then in.
+        static void DeskDiskPath(float u, D3 a0, Quaternion up, float s0, out D3 pos, out Quaternion rot, out float s)
         {
-            var a = DeskDiskMid + new D3(0f, 0.1f, 0f);
-            var b = a + new D3(0f, 0.75f, 0.35f);
+            var a = a0;
+            var b = a + new D3(0f, 0.35f, 1.2f);
             var c = DeskSlot + new D3(0f, 0.02f, -0.95f);
             var d = DeskSlot + new D3(0f, 0.02f, 0.55f);
-            var up = Quaternion.LookRotation(new Vector3(0f, 0f, 1f), new Vector3(0f, 1f, 0f));
             var flat = Quaternion.LookRotation(new Vector3(0f, -1f, 0f), new Vector3(0f, 0f, 1f));
             if (u < 0.22f)
             {
                 float k = EaseInOut(u / 0.22f);
                 pos = a + (b - a) * k;
                 rot = up;
+                s = s0;
             }
             else if (u < 0.72f)
             {
                 float k = EaseInOut((u - 0.22f) / 0.5f);
                 pos = b + (c - b) * k + new D3(0f, Mathf.Sin(k * Mathf.PI) * 0.2f, 0f);
                 rot = Quaternion.Slerp(up, flat, k);
+                s = Mathf.Lerp(s0, 1f, k);
             }
             else
             {
                 float k = EaseInOut(Mathf.Min(1f, (u - 0.72f) / 0.28f));
                 pos = c + (d - c) * k;
                 rot = flat;
+                s = 1f;
             }
         }
 
         // --- The floating disks -------------------------------------------------------------------------------------------------
 
-        /// One disk on the arc (or the one flying): its object, its face's cell on the disk atlas, and which disk it shows.
+        /// One disk on the carousel (or the one flying): its object, its face's cell on the disk atlas, and which disk it shows.
         class DeskDisk
         {
             public GameObject go;
@@ -233,9 +236,38 @@ namespace Arena
             public bool shown;
         }
         readonly List<DeskDisk> deskDisks = new List<DeskDisk>();
-        const int DeskDiskSlots = 8;   // [0] the flying disk, then the arc's places
+        const int DeskDiskSlots = 8;   // [0] the flying disk, then the carousel's places (offsets -3 to 3)
 
-        /// The arc follows the carousel's place (whoCarPos): each disk within reach, the middle one larger, raised and bobbing.
+        /// Where a disk sits on the carousel, offset `off` from the middle: the 2D carousel's own layout (CarRect), a little smaller and
+        /// lower so the glass shows above it. alpha: its fade toward the ends.
+        static Rect DeskCarRect(float off, out float alpha)
+        {
+            var r = CarRect(off, out alpha);
+            float size = r.width * 0.88f;
+            return new Rect(r.center.x - size / 2f, r.center.y + 54f - size / 2f, size, size);
+        }
+
+        /// A canvas point, depth units in front of the desk camera.
+        D3 DeskFromCanvas(Vector2 c, float depth)
+        {
+            float w = Mathf.Max(1, UnityEngine.Screen.width), h = Mathf.Max(1, UnityEngine.Screen.height);
+            float tv = Mathf.Tan(DeskFov * 0.5f * Mathf.Deg2Rad);
+            float nx = (offX + c.x * scale) / w * 2f - 1f, ny = 1f - (offY + c.y * scale) / h * 2f;
+            return deskCamPos + deskCamF * depth + deskCamR * (nx * depth * tv * w / h) + deskCamU * (ny * depth * tv);
+        }
+
+        /// A disk flat toward you, up close, filling canvas rect r: where, which way and how big (1: its real size).
+        void DeskCarPose(Rect r, float depth, out D3 pos, out Quaternion rot, out float s)
+        {
+            float h = Mathf.Max(1, UnityEngine.Screen.height), tv = Mathf.Tan(DeskFov * 0.5f * Mathf.Deg2Rad);
+            pos = DeskFromCanvas(r.center, depth);
+            s = r.width / 2f * (2f * depth * tv / h * scale) / DeskDiskHalf;
+            rot = Quaternion.LookRotation(deskCamF.V, deskCamU.V);
+        }
+
+        /// The disks as the 2D carousel shows them, but real: flat cards up close in front of the desk, the middle one large, the reel
+        /// endless (each disk at every place it holds within reach); they sink away while a disk goes in. The one going in or out
+        /// flies between the middle of the carousel and the drive (DeskDiskPath).
         void PlaceDeskDisks()
         {
             foreach (var d in deskDisks)
@@ -252,7 +284,7 @@ namespace Arena
                     for (int w = -1; w <= 1 && k < DeskDiskSlots; w++)
                     {
                         float o = off + w * n;
-                        if ((w != 0 && n <= 1) || Mathf.Abs(o) > 2.6f)
+                        if ((w != 0 && n <= 1) || Mathf.Abs(o) > 3f)
                             continue;
                         bool flying = (deskLoad || deskEject) && i == deskSlotProfile && Mathf.Abs(o) < 0.5f;
                         if (flying)
@@ -260,12 +292,11 @@ namespace Arena
                         var d = deskDisks[k++];
                         d.profile = i;
                         d.off = o;
-                        float ang = o * 0.48f, s = Mathf.Lerp(1f, 0.75f, Mathf.Clamp01(Mathf.Abs(o)));
-                        float bob = fxReduced ? 0f : Mathf.Sin(t * 1.4f + i * 1.7f) * 0.03f;
-                        var pos = new D3(DeskDiskMid.x + Mathf.Sin(ang) * 2.6f, DeskDiskMid.y + bob + 0.1f * Mathf.Clamp01(1f - Mathf.Abs(o)) - sink * 0.8f,
-                                         DeskDiskMid.z + (1f - Mathf.Cos(ang)) * 1.3f);
-                        var fwd = new D3(Mathf.Sin(ang), 0f, Mathf.Cos(ang));  // the face looks back along -fwd, toward you
-                        SetDeskDisk(d, pos, Quaternion.LookRotation(fwd.V, new Vector3(0f, 1f, 0f)), s * (1f - sink * 0.6f));
+                        var r = DeskCarRect(o, out float a);
+                        r.y += (fxReduced ? 0f : Mathf.Sin(t * 1.4f + i * 1.7f) * 3f) + sink * 340f;
+                        DeskCarPose(r, DeskCarDepth + Mathf.Abs(o) * 0.12f, out var pos, out var rot, out float s);
+                        SetDeskDisk(d, pos, rot, s);
+                        d.faceMat.color = Color.Lerp(new Color(0.08f, 0.09f, 0.12f), Color.white, a);  // dimmer toward the ends, as the 2D fade
                     }
                 }
             }
@@ -277,8 +308,10 @@ namespace Arena
                 d.off = 0f;
                 if (u < 0.999f)
                 {
-                    DeskDiskPath(u, out var pos, out var rot);
-                    SetDeskDisk(d, pos, rot, 1f);
+                    DeskCarPose(DeskCarRect(0f, out _), DeskCarDepth, out var p0, out var r0, out float s0);
+                    DeskDiskPath(u, p0, r0, s0, out var pos, out var rot, out float s);
+                    SetDeskDisk(d, pos, rot, s);
+                    d.faceMat.color = Color.white;
                 }
             }
             foreach (var d in deskDisks)
@@ -451,8 +484,8 @@ namespace Arena
 
         // --- Camera -------------------------------------------------------------------------------------------------------------
 
-        static readonly D3 DeskLook = new D3(0f, 1.25f, -1.9f);
-        static readonly D3 DeskDir = new D3(0f, 0.5f, -1f).Norm;    // from the look point back to the camera
+        static readonly D3 DeskLook = new D3(0f, 1.3f, -1.4f);
+        static readonly D3 DeskDir = new D3(0f, 0.26f, -1f).Norm;   // from the look point back to the camera: almost front-on, a little above
         const float DeskFov = 40f;
         D3 deskCamPos, deskCamF, deskCamR, deskCamU;
 
@@ -666,10 +699,13 @@ namespace Arena
             int w = Mathf.Max(64, UnityEngine.Screen.width), h = Mathf.Max(64, UnityEngine.Screen.height);
             if (deskRt == null || deskRtW != w || deskRtH != h)
             {
-                if (deskRt != null) { deskRt.Release(); deskKeyRt.Release(); deskDiskRt.Release(); }
+                if (deskRt != null) { deskRt.Release(); deskKeyRt.Release(); deskDiskRt.Release(); deskBackRt.Release(); }
                 deskRt = new RenderTexture(w, h, 24);
                 deskKeyRt = new RenderTexture(w, h, 24);
                 deskDiskRt = new RenderTexture(w, h, 24);
+                deskBackRt = new RenderTexture(w, h, 24);
+                deskBackRt.Create();
+                deskBackMat.mainTexture = deskBackRt;
                 deskRt.Create();
                 deskKeyRt.Create();
                 deskDiskRt.Create();
@@ -697,6 +733,7 @@ namespace Arena
                 deskHdBadgeMesh.uv = CellUv(deskHdBadge, w, h);
                 foreach (var d in deskDisks)
                     d.face.uv = CellUv(d.cell, w, h);
+                deskBackMesh.uv = CellUv(new Rect(0f, 0f, W, H), w, h);
             }
         }
 
@@ -737,6 +774,10 @@ namespace Arena
                 RenderTexture.active = deskKeyRt;
                 GL.Clear(true, true, new Color(0.1f, 0.11f, 0.14f));
                 DrawDeskKeyAtlas();
+
+                RenderTexture.active = deskBackRt;
+                GL.Clear(true, true, Color.black);
+                DrawDeskBackdrop(Time.unscaledTime);
 
                 RenderTexture.active = deskDiskRt;
                 GL.Clear(true, true, new Color(0.05f, 0.055f, 0.07f));
@@ -895,14 +936,15 @@ namespace Arena
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;  // (the default, the skybox's light, would wash it out)
             RenderSettings.ambientLight = new Color(0.07f, 0.08f, 0.12f);
 
-            DeskLight(LightType.Spot, new D3(-4.5f, 6f, -5f), new D3(0.8f, 0.3f, -2.2f), new Color(1f, 0.84f, 0.63f), 2.2f, 20f, 50f, true);
+            deskKeyLight = DeskLight(LightType.Spot, new D3(-4.5f, 6f, -5f), new D3(0.8f, 0.3f, -2.2f), new Color(1f, 0.84f, 0.63f), 2.2f, 20f, 50f, true);
             DeskLight(LightType.Directional, new D3(5f, 4f, 3f), new D3(0f, 0f, 0f), new Color(0.44f, 0.49f, 1f), 0.25f, 0f, 0f, false);
             deskScreenLight = DeskLight(LightType.Point, new D3(DeskMon.x, DeskMon.y - 0.4f, DeskMonFront - 1.5f), default, new Color(0.31f, 0.53f, 1f), 1.4f, 7f, 0f, false);
 
             var graphite = DeskMat(new Color(0.105f, 0.12f, 0.155f), 0.5f, 0.25f);
             var dark = DeskMat(new Color(0.012f, 0.014f, 0.02f), 0.1f, 0f);
-            DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -1.8f), new D3(9f, 0.1f, 4f)), DeskMat(new Color(0.05f, 0.058f, 0.078f), 0.2f, 0.1f));
-            DeskPart("Wall", DeskBox(new D3(0f, 5f, 2.6f), new D3(16f, 7f, 0.05f)), DeskMat(new Color(0.03f, 0.035f, 0.05f), 0f, 0f));
+            deskTopMat = DeskMat(new Color(0.05f, 0.058f, 0.078f), 0.2f, 0.1f);
+            DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -1.8f), new D3(9f, 0.1f, 4f)), deskTopMat);
+            BuildDeskBackdrop();  // the scene behind, a random one each time the game starts (DeskBackdrops.cs)
             deskBadgeMat = DeskMat(Color.white, 0.6f, 0.5f);
             BuildDeskDrive(dark);
             BuildDeskMonitor(graphite, dark);
