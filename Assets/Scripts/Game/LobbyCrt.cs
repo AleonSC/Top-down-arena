@@ -100,7 +100,7 @@ namespace Arena
             {
                 if (deskPref)
                 {
-                    DrawSunLobby(Time.unscaledTime, a);  // (the 3D desk's lobby is inside the sun, DeskSunLobby.cs)
+                    DrawGridLobby(Time.unscaledTime, a);  // (the 3D desk's lobby: the grid from above, DeskGridLobby.cs)
                     return;
                 }
                 Ui.Fill(new Rect(0f, 0f, W, H), LobbyBg.WithAlpha(LobbyCrtBgAlpha * a));
@@ -115,7 +115,7 @@ namespace Arena
             var full = new Rect(0f, 0f, W, H);
             if (deskPref)
             {
-                DrawSunLobby(Time.unscaledTime, a);  // the 3D desk on: inside the menu's sun (DeskSunLobby.cs)
+                DrawGridLobby(Time.unscaledTime, a);  // the 3D desk on: the menu's grid from above (DeskGridLobby.cs)
                 return;
             }
             Ui.Fill(full, LobbyBg.WithAlpha(LobbyCrtBgAlpha * a));
@@ -412,12 +412,12 @@ namespace Arena
             DrawPowerOnOpen(pe);  // the lobby opens like a CRT warming up
         }
 
-        /// New run from the 3D desk's digital menu (DeskMenu.cs), in place of the runs screen growing to the window: you fly into the
-        /// menu's sun (DeskSunLobby.cs) until CrtGrowTo, when the lobby's own background (the sun's digital face) takes over behind the link log.
+        /// New run from the 3D desk's digital menu (DeskMenu.cs), in place of the runs screen growing to the window: the camera tips down
+        /// to look straight at the menu's grid (DeskGridLobby.cs) until CrtGrowTo, when the lobby's own background (that grid) takes over.
         void DrawDeskNewRunWipe(float e, float t)
         {
             if (e < CrtGrowTo)
-                DrawDeskSunZoom(e, t);
+                DrawDeskGridDive(e, t);
         }
 
         /// The Power-on, pe seconds after CrtPiecesAt: a bright line, log-wide then the whole width (0.12-0.35 s), opening top and bottom like

@@ -11,6 +11,7 @@ namespace Arena
     /// which plays the disk's way back out to Who's playing? (DeskScene.cs). Over it all, the lobby's CRT glass (LobbyCrt.cs).
     public partial class ArenaApp
     {
+        bool deskMenuNoScene;   // drawn over the grid dive (DeskGridLobby.cs): the panels and title only, not the scene behind
         bool deskMenuNoModels;  // drawn clipped (New run's wipe, LobbyCrt.cs): the profile card's figure stays out
         float deskMenuClipY;    // and GL (which ignores GUI's clip) is cut to below this line
 
@@ -186,25 +187,6 @@ namespace Arena
             }
         }
 
-        /// A perspective floor of neon lines from a horizon at y0 down to y1, scrolling toward you.
-        void DlGridFloor(float y0, float y1, Rgba col, float t, float spread = 2.4f)
-        {
-            float cx = W / 2f;
-            for (int i = -14; i <= 14; i++)
-            {
-                float xb = cx + i * (W * spread / 28f);
-                float a = col.A * (1f - Mathf.Abs(i) / 15f);
-                Line(new V2(cx + i * 6f, y0), new V2(xb, y1), 1.4f, col.WithAlpha(a));
-            }
-            float scroll = MathX.Fmod(t * 0.35f, 1f);
-            for (int k = 0; k < 14; k++)
-            {
-                float u = (k + scroll) / 14f;
-                float y = y0 + (y1 - y0) * u * u;
-                Line(new V2(0f, y), new V2(W, y), 1f + u * 1.4f, col.WithAlpha(col.A * Mathf.Clamp01(u * 1.6f)));
-            }
-        }
-
         /// The profile's figure in a box with its XP as a ring round it.
         void DlAvatarRing(V2 c, float r, float t, Color ring)
         {
@@ -271,7 +253,7 @@ namespace Arena
 
         /// The synthwave scene behind the menu (and the 3D desk's Synth horizon backdrop, DeskBackdrops.cs): the sky and stars, the
         /// glowing striped sun, the music's equalizer, the wireframe mountains and the grid floor running toward you.
-        void DrawSynthScene(float t, bool paint, Color neon, Color ink)
+        void DrawSynthScene(float t, bool paint, Color neon, Color ink, bool floor = true)
         {
             if (paint)
             {
@@ -327,7 +309,8 @@ namespace Arena
                         Quad(new V2(xa, hy[i]), new V2(xb2, hy[i + 1]), new V2(xb2, 361f), new V2(xa, 361f));
                         Line(new V2(xa, hy[i]), new V2(xb2, hy[i + 1]), 1.6f, Rg(ink, 0.7f));
                     }
-                DlGridFloor(360f, H + 60f, Rg(neon, 0.5f), t, 3.2f);
+                if (floor)
+                    DrawGridAt(0f, fxReduced ? 0f : t * 0.6f, Rg(neon, 0.5f), t);  // the same grid New run's dive tips down to (DeskGridLobby.cs)
                 Line(new V2(0f, 360f), new V2(W, 360f), 2f, Rg(neon, 0.9f));
                 Line(new V2(0f, 360f), new V2(W, 360f), 10f, Rg(neon, 0.15f));
                 EndUiGl();
@@ -341,7 +324,8 @@ namespace Arena
                 ReactTick(t);  // the music's spectrum for the equalizer and the sun's glow (MenuBeat.cs), as the menu background reads it
             bool paint = Event.current.type == EventType.Repaint;
             Color ink = CrtStyle.Ink, gold = CrtStyle.Gold, neon = new Color(0.32f, 0.78f, 1f), deep = new Color(0.02f, 0.05f, 0.16f);  // the menu's blue: a cyan neon, a deep navy
-            DrawSynthScene(t, paint, neon, ink);
+            if (!deskMenuNoScene)
+                DrawSynthScene(t, paint, neon, ink);
 
             // the chrome title
             var tr = new Rect(0f, 40f, W, 90f);

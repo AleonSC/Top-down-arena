@@ -33,7 +33,7 @@ namespace Arena
             var oldAccent = CrtStyle.Accent;
             CrtStyle.Accent = LobbyAccent();  // a grey screen in one colour (ModeScreenUi.cs)
             float washWas = LobbyKit.WashAlpha;
-            LobbyKit.WashAlpha = LobbyBoxAlpha;  // the boxes are see-through, the background showing behind (DeskSunLobby.cs)
+            LobbyKit.WashAlpha = LobbyBoxAlpha;  // the boxes are see-through, the background showing behind (DeskGridLobby.cs)
             try
             {
                 if (ModeBlinking)
