@@ -248,10 +248,13 @@ The **Tank** Arcanist:
   **Prism Lance** (5 s cooldown): every shard forms a spear along your aim and drives 300 px out as one (Piercing Rounds:
   farther), hitting each enemy on its line once for 30 and cutting small bullets, then they fly home. Each extra projectile:
   +1 shard, and one more flung with each click.
-- **Kinetic Grasp** (1st ability, 10 s): lifts the biggest enemy (not a boss) within 150 px of your cursor (and 450 px of you)
-  and holds it in front of you, stunned, as a shield: each bullet that hits it is stopped and hurts it for 10. Press again, or
-  wait 4 s, to throw it along your aim (up to 380 px): it and the enemy it hits take 50, the one hit is knocked back and
-  stunned (0.6 s). Nothing in reach: 80% of the cooldown comes back. Mastered: the throw hits 50% harder and stuns twice as long.
+- **Kinetic Grasp** (1st ability, 12 s): lifts up to 4 enemies (not bosses or elites) within 70 px of your cursor (and 450 px
+  of you), nearest the cursor first, and packs them into one knot in front of you, stunned. The knot blocks every enemy shot that
+  reaches it (each hurts the held enemy nearest it for 10) until you throw it or everything in it dies: there's no timer, and the
+  cooldown waits. Press again to throw it along your aim (up to 380 px): where it lands it bursts, hitting each held enemy and
+  everything within 60 px for 35, knocking them out from the middle and stunning them (0.6 s). Nothing in reach: 80% of the
+  cooldown comes back. While it's ready, a dashed violet ring at your cursor shows its reach and gold brackets mark the enemies
+  it would lift. Mastered: it lifts 5, and the burst reaches 90 px.
 - **Grand Sigil** (ultimate, 75 s): a 200 px rune circle round you for 8 s. Enemies inside are bound for 1 s (not bosses),
   then slowed by half (bosses 20%) and drawn to you. Enemy bullets freeze where they meet its rim; when it ends, every frozen
   bullet (up to 80) flies straight back out as a spectral blade (14). Mastered: 12 s.

@@ -8,7 +8,9 @@ using Arena;
 // the game's own paths.
 //   shards: three Orbit Shards Arcanists: one circling with a shard flung at a grunt, a time-lapse of a second one's curved way home and two cut shots shattering; one in Shard Guard holding five caught shots
 //     (Refract), one mid Prism Lance (its shards in a spear, Wind 0.8).
-//   tank: Orbit Shards round you (one flung at a grunt), Kinetic Grasp holding a Brute, a Grand Sigil with enemy shots frozen on its rim.
+//   grasp: Kinetic Grasp's knot of four grunts in front of you (GRASP=aim the pick ring at the cursor before a cast (no ZOOM), hold with shots striking its shell, pull mid-drag with the
+//     tethers bright, burst the thrown knot landing among six grunts; ZOOM=2.4).
+//   tank: Orbit Shards round you (one flung at a grunt), Kinetic Grasp holding a knot of four grunts, a Grand Sigil with enemy shots frozen on its rim.
 //   healer: the Glyph Stylus (rune bolts in flight through an ally), a Sanctum Sigil with four of its six runes left.
 //   dps: Dancing Blades (one dancing on a Brute, DANCE=<s> into its Crossing Cuts, default 0.4; one flying, one waiting), Runic Array's rift open
 //     with blades curving in, a Telekinetic Crush grip open (three grunts lifted, three caught shots, the meter at 62%).
@@ -27,8 +29,8 @@ static partial class Shot {
     if (gm.Profile != null) foreach (EnemyType et2 in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et2.ToString()] = 99;
     foreach (var bp in gm.Players.Values) { bp.AegisT = 0f; bp.BarrierT = 0f; }
     foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(-400f, -400f);
-    bool shardsMode = mode == "shards";
-    if (shardsMode) mode = "tank";
+    bool shardsMode = mode == "shards", graspMode = mode == "grasp";
+    if (shardsMode || graspMode) mode = "tank";
     me.Role = mode == "tank" ? Role.Tank : mode == "healer" ? Role.Healer : Role.Dps; me.Def = Defs.Get(me.Role);
     me.Kit = Kit.Arcanist; me.Weapon = Defs.Weapon(me.Role, Kit.Arcanist, 0);
     me.MaxHp = me.Def.Hp * Defs.KitHpMult(Kit.Arcanist); me.Hp = me.MaxHp;
@@ -41,7 +43,43 @@ static partial class Shot {
     Func<MinionKind, V2, Minion> companion = (k, p) => { var m = (Minion)spawnM.Invoke(gm, new object[] { k, me, p, -1f, true }); m.Pos = m.Disp = p; return m; };
     Func<ZoneKind, V2, float, float, float, Zone> zone = (k, p, r, dur, left) => { var z = (Zone)addZ.Invoke(gm, new object[] { k, me, p, r, dur }); z.T = left; return z; };
     Func<byte, V2, V2, int, Bullet> shot = (k, p, v, owner) => { var b = (Bullet)spawnB.Invoke(gm, new object[] { k, p, v, 0f, 3f, 10f, owner, false, 0f }); b.Pos = p; return b; };
-    if (shardsMode) {
+    if (graspMode) {
+      string phase = Environment.GetEnvironmentVariable("GRASP") ?? "hold";
+      me.Pos = me.Disp = new V2(560f, 500f); me.Aim = -0.35f;
+      var held = new List<Enemy>();
+      for (int i = 0; i < 4; i++) held.Add(put(EnemyType.Grunt, me.Pos, MathX.Pi));
+      float maxR = held.Max(e => e.Radius), knotR = Game.KnotRadius(held.Count, maxR);
+      V2 knotAt = Game.GraspHoldPoint(me, knotR);
+      for (int i = 0; i < held.Count; i++) {
+        V2 slot = Game.KnotSlot(knotAt, i, held.Count, 0.4f, Game.KnotSpread(held.Count, maxR));
+        if (phase == "pull") slot = knotAt + (slot - knotAt) + V2.FromAngle(me.Aim + (i - 1.5f) * 0.25f) * (110f + i * 30f);
+        held[i].Pos = held[i].Disp = slot; held[i].StunT = 1f; me.KgHeld.Add(held[i].Id);
+      }
+      var s1 = put(EnemyType.Grunt, knotAt + new V2(230f, -110f), MathX.Pi);
+      var s2 = put(EnemyType.Grunt, knotAt + new V2(260f, 40f), MathX.Pi);
+      if (phase == "hold") {
+        shot(Defs.SmallShot, V2.Lerp(s1.Pos, knotAt, 0.5f), (knotAt - s1.Pos).Normalized() * 300f, -1);
+        shot(Defs.SmallShot, V2.Lerp(s2.Pos, knotAt, 0.7f), (knotAt - s2.Pos).Normalized() * 300f, -1);
+        gm.Effects.Add(new Effect { Kind = FxKind.Spark, Pos = knotAt + (s1.Pos - knotAt).Normalized() * knotR, Color = Kits.Get(MinionKind.ArcShard).Color, Radius = 14f, Dur = 0.2f, T = 0.08f });
+      }
+      if (phase == "burst") {
+        me.KgHeld.Clear();
+        V2 at = me.Pos + new V2(190f, 40f);
+        for (int i = 0; i < 6; i++) { var e = put(EnemyType.Grunt, at + V2.FromAngle(i * 1.05f) * (28f + i * 6f), MathX.Pi); e.StunT = 1f; }
+        foreach (var e in held) e.Pos = e.Disp = new V2(-500f, -500f);
+        gm.Effects.Add(new Effect { Kind = FxKind.GraspBurst, Pos = at, Color = Kits.Get(MinionKind.ArcShard).Color, Radius = Game.GraspBurst, Dur = Game.GraspBurstFx, T = Game.GraspBurstFx * 0.22f });
+      }
+      if (phase == "aim") {  // ready, nothing held: the pick ring at the cursor over the grunts, two outside it
+        me.KgHeld.Clear(); me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
+        V2 cur = me.Pos + new V2(240f, -70f);
+        for (int i = 0; i < held.Count; i++) { held[i].Pos = held[i].Disp = cur + V2.FromAngle(i * 1.6f) * (i == 0 ? 0f : 26f + i * 6f); held[i].StunT = 0f; }
+        put(EnemyType.Grunt, cur + new V2(95f, 10f), MathX.Pi); put(EnemyType.Grunt, cur + new V2(-30f, -100f), MathX.Pi);
+        float ws = 1280f / Game.Width;
+        UnityEngine.Input.mousePosition = new UnityEngine.Vector3(cur.X * ws, 720f - cur.Y * ws, 0f);
+        me.Aim = (cur - me.Pos).Angle;
+      }
+      Console.Error.WriteLine("grasp: " + phase);
+    } else if (shardsMode) {
       Func<Player, V2, float, List<Minion>> ring = (q, at, aimA) => {
         q.Role = Role.Tank; q.Def = Defs.Get(Role.Tank); q.Kit = Kit.Arcanist; q.Weapon = Defs.Weapon(Role.Tank, Kit.Arcanist, 0);
         q.Pos = q.Disp = at; q.Aim = aimA; q.Hp = q.MaxHp;
@@ -112,10 +150,11 @@ static partial class Shot {
         Console.Error.WriteLine("shards: 3 players");
       }
     } else if (mode == "tank") {
-      var brute = put(EnemyType.Brute, me.Pos + new V2(60f, -10f), MathX.Pi);
       me.Aim = 0f;
-      brute.Pos = brute.Disp = Game.GraspHoldPoint(me, brute.Radius); brute.StunT = 1f;
-      me.KgHeld = brute.Id;
+      var held = new List<Enemy> { put(EnemyType.Grunt, me.Pos, MathX.Pi), put(EnemyType.Grunt, me.Pos, MathX.Pi), put(EnemyType.Grunt, me.Pos, MathX.Pi), put(EnemyType.Grunt, me.Pos, MathX.Pi) };
+      float maxR = held.Max(e => e.Radius), knotR = Game.KnotRadius(held.Count, maxR);
+      V2 knotAt = Game.GraspHoldPoint(me, knotR);
+      for (int i = 0; i < held.Count; i++) { held[i].Pos = held[i].Disp = Game.KnotSlot(knotAt, i, held.Count, 0.4f, Game.KnotSpread(held.Count, maxR)); held[i].StunT = 1f; me.KgHeld.Add(held[i].Id); }
       var grunt = put(EnemyType.Grunt, new V2(980f, 330f), MathX.Pi);
       for (int i = 0; i < 4; i++) {
         float a = 0.9f + MathX.Tau * i / 4f;
