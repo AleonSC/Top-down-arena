@@ -235,8 +235,46 @@ static partial class Program
         var blocked = enemyShot(tankPos + new V2(Game.ShardGuardR - 4f, 0f), new V2(-10f, 0f));
         tstep(0.05f);
         Check(!g.Bullets.ContainsKey(blocked.Id), "Shard Guard stops a shot reaching its ring");
+        // Refract: held past a tap, the guard keeps what it stops; letting go fires them back at the nearest enemies.
+        g.Enemies.Clear();
+        var mark = make(EnemyType.Grunt, tankPos + new V2(0f, -220f));
+        mark.MaxHp = mark.Hp = 500f;
+        tstep(0.25f);
+        for (int k = 0; k < 2; k++)
+            enemyShot(tankPos + V2.FromAngle(1f + k) * (Game.ShardGuardR - 4f), new V2(0f, 0f));
+        tstep(0.1f);
+        Check(tank.ShardCaught == 3 && client.Game.Players[2].ShardCaught == 3, "the guard holds the 3 shots it stopped (the client sees them on its ring)");
+        int refracted = g.Bullets.Values.Count(b => b.Kind == Defs.SpectralBlade && b.Owner == 2);
         hostDash.Invoke(g, new object[] { 2, 53, aim });
-        Check(!tank.ShardGuard, "letting go of Alt drops the guard");
+        Check(!tank.ShardGuard && tank.ShardCaught == 0 && g.Bullets.Values.Count(b => b.Kind == Defs.SpectralBlade && b.Owner == 2) == refracted + 3,
+            "letting go of Alt drops the guard and fires the 3 caught shots back (Refract)");
+        tstep(1.5f);
+        Check(mark.Hp <= 500f - 3f * Game.RefractDmg, "they curve in on the nearest enemy");
+
+        // Prism Lance: a tap of Alt drives every shard out along your aim as one spear.
+        g.Enemies.Clear();
+        V2 fwd = V2.FromAngle(tank.Aim);
+        var onLine = make(EnemyType.Grunt, tankPos + fwd * 200f);
+        var behind = make(EnemyType.Grunt, tankPos - fwd * 200f);
+        onLine.MaxHp = onLine.Hp = behind.MaxHp = behind.Hp = 500f;
+        hostDash.Invoke(g, new object[] { 2, 52, aim });
+        tstep(0.05f);
+        hostDash.Invoke(g, new object[] { 2, 53, aim });
+        Check(!tank.ShardGuard, "a tap of Alt is no guard");
+        tstep(0.3f);
+        var tankShards = g.Minions.Values.Where(m => m.Owner == 2 && m.Kind == MinionKind.ArcShard).ToList();
+        Check(tankShards.All(m => m.Wind == 0.8f) && client.Game.Minions.Values.Where(m => m.Kind == MinionKind.ArcShard && m.Owner == 2).All(m => m.Wind == 0.8f),
+            "it forms Prism Lance: every shard in one spear (the client sees it)");
+        tstep(0.3f);
+        Check(onLine.Hp <= 500f - Game.PrismDmg + 0.5f && onLine.Hp > 500f - 2f * Game.PrismDmg && behind.Hp == 500f,
+            "the lance hits the enemy on its line once for 30, none behind");
+        tstep(1f);
+        Check(tankShards.All(m => !m.Sent && m.Wind == 0f), "then the shards fly home");
+        hostDash.Invoke(g, new object[] { 2, 52, aim });
+        tstep(0.05f);
+        hostDash.Invoke(g, new object[] { 2, 53, aim });
+        tstep(0.1f);
+        Check(tankShards.All(m => m.Wind != 0.8f), "another tap within 5 s doesn't lance (its cooldown)");
 
         // Kinetic Grasp: lift the biggest enemy near the cursor, hold it, throw it on the second press.
         g.Enemies.Clear();

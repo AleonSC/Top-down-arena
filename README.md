@@ -238,11 +238,15 @@ circlet, small runes drifting round its head. 90% health, normal speed.
 
 The **Tank** Arcanist:
 
-- **Orbit Shards** (weapon): four violet crystal shards circle you (44 px), cutting small enemy bullets out of the air. Fire
-  flings the shard most in front of you at your cursor (up to 360 px; Piercing Rounds send it farther): it cuts everything it
-  passes for 18 on the way out and again on the way back. Hold **Alt** for **Shard Guard**: the shards pull in tight and spin
-  fast, every bullet that reaches their ring (46 px) stops (not bosses' aimed shots), and you move at 55% speed and can't fling
-  them. Each extra projectile: +1 shard, and one more flung with each click.
+- **Orbit Shards** (weapon): four faceted violet crystals circle you (44 px) trailing ribbons of light, cutting small enemy
+  bullets out of the air. Fire flings the shard most in front of you at your cursor (up to 360 px; Piercing Rounds send it
+  farther), spinning: it cuts everything it passes for 18 on the way out and again on the way back. Hold **Alt** for **Shard
+  Guard**: the shards pull in tight and spin fast inside a rune ring (46 px); every bullet that reaches the ring stops (not
+  bosses' aimed shots) and up to 12 are caught on it, and you move at 55% speed and can't fling. Let go: **Refract** fires the
+  caught bullets back as spectral blades (10 each) curving in on the three enemies nearest you. Tap **Alt** (under 0.2 s) for
+  **Prism Lance** (5 s cooldown): every shard forms a spear along your aim and drives 300 px out as one (Piercing Rounds:
+  farther), hitting each enemy on its line once for 30 and cutting small bullets, then they fly home. Each extra projectile:
+  +1 shard, and one more flung with each click.
 - **Kinetic Grasp** (1st ability, 10 s): lifts the biggest enemy (not a boss) within 150 px of your cursor (and 450 px of you)
   and holds it in front of you, stunned, as a shield: each bullet that hits it is stopped and hurts it for 10. Press again, or
   wait 4 s, to throw it along your aim (up to 380 px): it and the enemy it hits take 50, the one hit is knocked back and

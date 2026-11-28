@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
@@ -34,13 +35,8 @@ namespace Arena
                 float a = t * 0.4f + MathX.Tau * k / 16f;
                 Arc(p.Disp, Game.FieldRadius, 1.2f, ArcViolet.WithAlpha(0.12f * col.A), 4, a, MathX.Tau / 32f);
             }
-            if (p.ShardGuard)  // Shard Guard: a bright warded ring
-            {
-                float pulse = 0.5f + 0.5f * Mathf.Sin(t * 10f);
-                Circle(p.Disp, Game.ShardGuardR, ArcViolet.WithAlpha(0.10f + 0.05f * pulse), 32);
-                Arc(p.Disp, Game.ShardGuardR, 2.2f, ArcViolet.WithAlpha(0.7f + 0.3f * pulse), 32);
-                Arc(p.Disp, Game.ShardGuardR - 5f, 1f, ArcPale.WithAlpha(0.5f), 32, t * 3f, MathX.Tau * 0.6f);
-            }
+            DrawShardGuard(p, t);
+            DrawPrismLance(p);
             Enemy held;
             if (p.KgHeld != 0 && game != null && game.Enemies.TryGetValue(p.KgHeld, out held))  // Kinetic Grasp: the held enemy wrapped in force
             {
@@ -187,23 +183,189 @@ namespace Arena
 
         // --- The Orbit Shards and Dancing Blades (DrawMinion) --------------------------------
 
-        /// An Orbit Shard: a violet crystal pointing along its Aim, brighter while it flies (Wind 0.5).
+        static readonly Rgba ArcLite = new Rgba(0.84f, 0.77f, 1f), ArcDeep = new Rgba(0.44f, 0.32f, 0.84f);
+        static readonly V2 ShardLight = new V2(-0.6f, -0.8f);  // the light the crystals' facets catch, from up and left
+        const float ShardTrailTime = 0.14f;                   // a flying shard's ribbon: how far back it reaches (seconds)
+
+        readonly Dictionary<int, List<Vector3>> shardTrails = new Dictionary<int, List<Vector3>>();  // flying shard -> (x, y, time) behind it
+
+        /// An Orbit Shard: a faceted violet crystal along its Aim (spinning while flung, Wind 0.5; still in Prism Lance, Wind 0.8)
+        /// over a ribbon of light behind it. Its two facets swap light and dark as it turns; a gold glint runs round its edge and
+        /// a star flares at its tip now and then.
         void DrawArcShard(Minion m, float t)
         {
-            V2 f = V2.FromAngle(m.Aim), s = new V2(-f.Y, f.X);
+            bool flung = m.Wind > 0.4f && m.Wind < 0.6f, lance = m.Wind > 0.7f && m.Wind < 0.9f;
             float fly = m.Wind > 0f ? 1f : 0f;
-            Circle(m.Disp, 9f + 3f * fly, ArcViolet.WithAlpha(0.14f + 0.12f * fly), 12);
-            V2 tip = m.Disp + f * 9f, tail = m.Disp - f * 7f;
+            DrawShardTrail(m, t, fly);
+            float face = flung ? m.Aim + t * 24f + m.Id : m.Aim;
+            V2 f = V2.FromAngle(face), s = new V2(-f.Y, f.X), o = m.Disp;
+            Circle(o, 11f + 4f * fly, ArcViolet.WithAlpha(0.10f + 0.08f * fly), 14);
+            V2 tip = o + f * 13f, tail = o - f * 9f, shL = o + f * 1.5f + s * 5.2f, shR = o + f * 1.5f - s * 5.2f;
             SetColor(ArcInk);
-            Tri(tip + f * 1.5f, m.Disp + s * 5f, tail - f * 1.5f);
-            Tri(tip + f * 1.5f, m.Disp - s * 5f, tail - f * 1.5f);
-            SetColor(ArcViolet);
-            Tri(tip, m.Disp + s * 3.8f, tail);
-            Tri(tip, m.Disp - s * 3.8f, tail);
-            SetColor(ArcPale.WithAlpha(0.85f));
-            Tri(tip, m.Disp + s * 1.6f, m.Disp);
-            if (fly > 0f)
-                Line(m.Disp - f * 8f, m.Disp - f * 22f, 2.2f, ArcViolet.WithAlpha(0.35f));
+            Tri(o + f * 15f, o + f * 1.5f + s * 7f, o - f * 11f);
+            Tri(o + f * 15f, o + f * 1.5f - s * 7f, o - f * 11f);
+            float lit = (s.X * ShardLight.X + s.Y * ShardLight.Y + 1f) * 0.5f;
+            SetColor(ArcDeep.Mix(ArcLite, lit));
+            Tri(tip, shL, tail);
+            SetColor(ArcDeep.Mix(ArcLite, 1f - lit));
+            Tri(tip, shR, tail);
+            SetColor(ArcPale.WithAlpha(0.9f));
+            Tri(tip, o + f * 3f + s * 1.8f, o + f * 3f - s * 1.8f);
+            Line(tip, tail, 0.9f, ArcPale.WithAlpha(0.55f));
+            float gu = (t * 0.9f + m.Id * 0.37f) % 1f;  // the glint, round the lit edge
+            V2 gp = gu < 0.5f ? tip + (shL - tip) * (gu * 2f) : shL + (tail - shL) * ((gu - 0.5f) * 2f);
+            Circle(gp, 1.8f, ArcGold.WithAlpha(0.95f), 6);
+            float star = Mathf.Max(0f, Mathf.Sin(t * 2.2f + m.Id * 1.3f) - 0.86f) / 0.14f + (lance ? 0.6f : 0f);
+            if (star > 0f)
+            {
+                float L = 8f * Mathf.Min(1f, star);
+                Line(tip - new V2(L, 0f), tip + new V2(L, 0f), 1.1f, ArcPale.WithAlpha(Mathf.Min(1f, star)));
+                Line(tip - new V2(0f, L), tip + new V2(0f, L), 1.1f, ArcPale.WithAlpha(Mathf.Min(1f, star)));
+            }
+        }
+
+        /// The ribbon of light behind a shard, pale at the shard and fading to violet: round the orbit while it circles (worked out
+        /// from where it is on its circle), along where it has been while it flies.
+        void DrawShardTrail(Minion m, float t, float fly)
+        {
+            List<Vector3> pts;
+            Player owner;
+            if (m.Wind <= 0f)
+            {
+                shardTrails.Remove(m.Id);
+                if (game == null || !game.Players.TryGetValue(m.Owner, out owner))
+                    return;
+                V2 c = owner.Disp, rel = m.Disp - c;
+                float r = rel.Length, a0 = rel.Angle, spin = owner.ShardGuard ? Game.OsGuardSpin : Game.OsSpin;
+                if (r < 8f)
+                    return;
+                const int n = 10;
+                V2 prev = m.Disp;
+                for (int k = 1; k <= n; k++)
+                {
+                    V2 at = c + V2.FromAngle(a0 - spin * ShardTrailTime * k / n) * r;
+                    float u = (k - 1f) / n, w = 1f - u;
+                    Line(prev, at, 2f + 5f * w, ArcPale.Mix(ArcViolet, u).WithAlpha(0.32f * w * w));
+                    prev = at;
+                }
+                return;
+            }
+            if (!shardTrails.TryGetValue(m.Id, out pts))
+            {
+                if (shardTrails.Count > 64)
+                    shardTrails.Clear();
+                shardTrails[m.Id] = pts = new List<Vector3>();
+            }
+            if (pts.Count == 0 || (new V2(pts[pts.Count - 1].x, pts[pts.Count - 1].y) - m.Disp).LengthSq > 4f)
+                pts.Add(new Vector3(m.Disp.X, m.Disp.Y, t));
+            while (pts.Count > 2 && t - pts[0].z > ShardTrailTime * 1.6f)
+                pts.RemoveAt(0);
+            if (pts.Count < 3)  // (just thrown, or a still frame): a short streak back along its flight
+            {
+                V2 back = V2.FromAngle(m.Aim) * -1f;
+                for (int k = 0; k < 4; k++)
+                    Line(m.Disp + back * (8f + k * 7f), m.Disp + back * (15f + k * 7f), 6f - k * 1.3f, ArcPale.Mix(ArcViolet, k / 4f).WithAlpha(0.4f - k * 0.09f));
+                return;
+            }
+            V2 prevP = m.Disp;
+            for (int k = pts.Count - 1; k >= 0; k--)
+            {
+                V2 at = new V2(pts[k].x, pts[k].y);
+                float u = Mathf.Clamp01((t - pts[k].z) / (ShardTrailTime * 1.6f)), w = 1f - u;
+                Line(prevP, at, 2f + 6f * w, ArcPale.Mix(ArcViolet, u).WithAlpha(0.4f * w * w));
+                prevP = at;
+            }
+        }
+
+        readonly Dictionary<int, float> guardSeen = new Dictionary<int, float>();  // player -> when this screen first saw their guard up
+
+        /// Shard Guard: a turning rune ring at ShardGuardR with a hex lattice inside, three bright arcs running round it, and the shots
+        /// it holds (Refract) riding it, each caught in a crystal diamond. Fades in over a moment, so a tap of Alt (Prism Lance) barely shows.
+        void DrawShardGuard(Player p, float t)
+        {
+            float since;
+            if (!p.ShardGuard)
+            {
+                guardSeen.Remove(p.Id);
+                return;
+            }
+            if (!guardSeen.TryGetValue(p.Id, out since))
+                guardSeen[p.Id] = since = t;
+            float k = Mathf.SmoothStep(0f, 1f, (t - since - 0.08f) / 0.15f);
+            if (t - since < 0.01f && p.ShardCaught > 0)
+                k = 1f;  // (a still frame, or a guard already up when this screen first sees it)
+            if (k <= 0.01f)
+                return;
+            V2 c = p.Disp;
+            float R = Game.ShardGuardR;
+            Circle(c, R, ArcViolet.WithAlpha(0.07f * k), 32);
+            for (int j = 0; j < 6; j++)  // the hex lattice, turning the other way
+            {
+                V2 a = c + V2.FromAngle(-t * 0.6f + j * MathX.Tau / 6f) * 38f, b = c + V2.FromAngle(-t * 0.6f + (j + 1) * MathX.Tau / 6f) * 38f;
+                Line(a, b, 1f, ArcViolet.WithAlpha(0.22f * k));
+                if (j < 3)
+                    Line(a, c * 2f - a, 1f, ArcViolet.WithAlpha(0.12f * k));
+            }
+            Arc(c, R, 2f, ArcViolet.WithAlpha(0.5f * k), 40);
+            for (int j = 0; j < 3; j++)
+                Arc(c, R, 3f, ArcPale.WithAlpha(0.6f * k), 8, t * 2.2f + j * MathX.Tau / 3f, 0.5f);
+            for (int j = 0; j < 18; j++)  // rune ticks, every third a longer gold one
+            {
+                V2 d = V2.FromAngle(t * 0.9f + j * MathX.Tau / 18f);
+                Line(c + d * (R + 3f), c + d * (R + (j % 3 == 0 ? 10f : 6f)), 1.5f, (j % 3 == 0 ? ArcGold : ArcViolet).WithAlpha(0.7f * k));
+            }
+            int n = p.ShardCaught;
+            for (int j = 0; j < n; j++)
+            {
+                V2 at = c + V2.FromAngle(Game.RefractAngle(t, j, n)) * (R - 1f);
+                Circle(at, 7f, ArcViolet.WithAlpha(0.3f), 10);
+                float q = t * 2f + j * 1.7f;
+                for (int e = 0; e < 4; e++)
+                    Line(at + V2.FromAngle(q + e * MathX.Tau / 4f) * 5.5f, at + V2.FromAngle(q + (e + 1) * MathX.Tau / 4f) * 5.5f, 1.2f, ArcPale.WithAlpha(0.9f));
+                Circle(at, 2.4f, ArcGold, 8);
+            }
+        }
+
+        /// Prism Lance: the shards in a spear (Wind 0.8) joined by a shaft of light, a streak back to where it formed, a glow at its head.
+        void DrawPrismLance(Player p)
+        {
+            if (game == null)
+                return;
+            V2 head = default, tail = default, f = default;
+            float hi = float.MinValue, lo = float.MaxValue;
+            int n = 0;
+            foreach (var m in game.Minions.Values)
+                if (m.Owner == p.Id && m.Kind == MinionKind.ArcShard && m.Wind > 0.7f && m.Wind < 0.9f)
+                {
+                    f = V2.FromAngle(m.Aim);
+                    float d = (m.Disp.X - p.Disp.X) * f.X + (m.Disp.Y - p.Disp.Y) * f.Y;
+                    if (d > hi) { hi = d; head = m.Disp; }
+                    if (d < lo) { lo = d; tail = m.Disp; }
+                    n++;
+                }
+            if (n < 2)
+                return;
+            V2 h = head + f * 18f, tl = tail - f * 10f, from = p.Disp + f * Game.PrismBase;
+            float run = (tl - from).Length;
+            if (run > 12f && (tl - from).X * f.X + (tl - from).Y * f.Y > 0f)
+                for (int k = 0; k < 6; k++)  // the streak back to where it formed, fading
+                {
+                    float u0 = k / 6f, u1 = (k + 1) / 6f;
+                    Line(from + (tl - from) * u0, from + (tl - from) * u1, 10f, ArcViolet.WithAlpha(0.3f * u1 * u1));
+                }
+            Line(tl, h, 9f, ArcViolet.WithAlpha(0.3f));
+            Line(tl, h, 2.2f, ArcPale.WithAlpha(0.85f));
+            Circle(h, 6f, ArcPale.WithAlpha(0.35f), 12);
+        }
+
+        /// The glow pass (Visual effects on): a halo round each shard, brighter while it flies, and along a Prism Lance.
+        void DrawArcShardGlow()
+        {
+            if (game == null)
+                return;
+            foreach (var m in game.Minions.Values)
+                if (m.Kind == MinionKind.ArcShard)
+                    GlowDisc(m.Disp, m.Wind > 0f ? 26f : 18f, ArcViolet, m.Wind > 0f ? 0.45f : 0.28f);
         }
 
         /// A Dancing Blade: a gold-hilted sword pointing along its Aim; flying it leaves a short streak. Dancing (Wind 1) it is drawn
