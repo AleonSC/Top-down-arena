@@ -513,30 +513,51 @@ namespace Arena
 
         static readonly Rgba RevGold = new Rgba(1f, 0.8f, 0.3f), RevFanCol = new Rgba(1f, 0.6f, 0.24f);
 
-        /// Revolver, under you. Gunslinger: the hammer as one pip (gold when cocked: the next click fires; an arc filling while
-        /// it's pulled back; dim when the next click cocks). Fan stance: two diamonds, the whip and the fan, lit by the combo's
-        /// step, and a ring filling while Fan the Hammer reloads.
+        /// Revolver, under you: the hammer as one pip (gold when cocked: the next click fires; an arc filling while it's pulled
+        /// back; dim when the next click cocks), the Pistol Whip as a diamond to its left (lit when ready, a filling arc while it
+        /// cools down), Fan the Hammer's chambers in an arc below while you hold Fire (lit one by one as rounds load), and a
+        /// ring filling while the fan reloads.
         void DrawRevolverPips(Player p, float t)
         {
             float r = p.Def.BodyR + 13f;
             V2 at = p.Disp + new V2(0f, r);
-            if (p.RevStance == 0)
+            if (p.RevCockT > 0f)
             {
-                if (p.RevCockT > 0f)
-                {
-                    float f = 1f - MathX.Clamp01(p.RevCockT / Mathf.Max(0.01f, game.RevCockTime(p)));
-                    Arc(at, 4.5f, 1.6f, new Rgba(1f, 1f, 1f, 0.15f), 16);
-                    Arc(at, 4.5f, 1.6f, RevGold.WithAlpha(0.9f), 16, -MathX.Pi / 2f, MathX.Tau * f);
-                }
-                else
-                    Circle(at, p.RevCocked ? 3.4f : 2.6f, p.RevCocked ? RevGold.WithAlpha(0.95f) : new Rgba(0.85f, 0.95f, 1f, 0.25f), 10);
-                return;
+                float f = 1f - MathX.Clamp01(p.RevCockT / Mathf.Max(0.01f, game.RevCockTime(p)));
+                Arc(at, 4.5f, 1.6f, new Rgba(1f, 1f, 1f, 0.15f), 16);
+                Arc(at, 4.5f, 1.6f, RevGold.WithAlpha(0.9f), 16, -MathX.Pi / 2f, MathX.Tau * f);
             }
-            bool whip = p.RevStep == Game.RevWhip, fan = p.RevStep == Game.RevLinked || p.RevStep == Game.RevFan;
-            bool fanReady = p.RevFanReload <= 0f;
-            Polygon(at + new V2(-6f, 0f), whip ? 4.6f : 3.8f, 4, 0f, whip ? Game.WhipColor.WithAlpha(0.95f) : Game.WhipColor.WithAlpha(0.35f));
-            Polygon(at + new V2(6f, 0f), fan ? 4.6f : 3.8f, 4, 0f, fan ? RevFanCol.WithAlpha(0.95f) : RevFanCol.WithAlpha(fanReady ? 0.35f : 0.12f));
-            if (!fanReady)
+            else
+                Circle(at, p.RevCocked ? 3.4f : 2.6f, p.RevCocked ? RevGold.WithAlpha(0.95f) : new Rgba(0.85f, 0.95f, 1f, 0.25f), 10);
+            V2 whip = at + new V2(-11f, 0f);
+            if (p.RevWhipCd > 0f)
+            {
+                float f = 1f - MathX.Clamp01(p.RevWhipCd / Game.WhipCd);
+                Polygon(whip, 3.2f, 4, 0f, Game.WhipColor.WithAlpha(0.15f));
+                Arc(whip, 5.5f, 1.4f, Game.WhipColor.WithAlpha(0.75f), 16, -MathX.Pi / 2f, MathX.Tau * f);
+            }
+            else
+                Polygon(whip, 4f, 4, 0f, Game.WhipColor.WithAlpha(0.9f));
+            if (p.RevStep == Game.RevCharge)
+            {
+                int n = game.FanRoundsOf(p);
+                float rr = r + 10f, spread = 9f / rr * (n - 1);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = MathX.Pi / 2f + spread / 2f - spread * i / Mathf.Max(1, n - 1);
+                    V2 c = p.Disp + V2.FromAngle(a) * rr;
+                    bool loaded = i < p.RevCharge, newest = i == p.RevCharge - 1;
+                    if (loaded)
+                    {
+                        if (newest)
+                            Circle(c, 4.6f, RevFanCol.WithAlpha(0.25f), 12);
+                        Circle(c, 2.9f, RevFanCol.WithAlpha(0.95f), 10);
+                    }
+                    else
+                        Arc(c, 2.6f, 1f, new Rgba(1f, 1f, 1f, 0.3f), 10);
+                }
+            }
+            if (p.RevFanReload > 0f)
             {
                 float f = 1f - MathX.Clamp01(p.RevFanReload / Game.RevFanReload);
                 Arc(p.Disp, r, 2f, new Rgba(1f, 1f, 1f, 0.12f), 32);

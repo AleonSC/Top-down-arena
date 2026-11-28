@@ -45,7 +45,7 @@ namespace Arena
         public const byte Embolus = 39;           // Embolus Spears
         public const byte BraceOn = 40;           // Bulwark Barrier: brace on
         public const byte BraceOff = 41;          // Bulwark Barrier: brace off
-        public const byte RevStance = 42;         // Revolver: Pistol Whip stance (PistolWhip.cs)
+        public const byte PistolWhip = 42;        // Revolver: the Pistol Whip (PistolWhip.cs)
         public const byte Zero = 44;              // Frost Lance: Absolute Zero
         public const byte Sympathy = 45;          // Blood Brawler: Sympathy
         public const byte Tide = 46;              // Blood Blast: Tide

@@ -1131,7 +1131,7 @@ namespace Arena
             bool parry = input.Parry || HoldParry, weaponAction = input.WeaponAction;  // (the smart bot sets its own: BotBrain.cs)
             bool dodgePress = input.Dodge, dodgeHeld = input.DodgeHeld;  // (and its own dodge: BotDodge.cs)
             me.Parrying = parry && !me.Downed;
-            bool firing = input.Fire && !me.Downed && (!me.ParryActive || FiresBehindShield(me));  // can't shoot behind the shield (but Fan the Hammer can: PistolWhip.cs)
+            bool firing = input.Fire && !me.Downed && !me.ParryActive;  // can't shoot behind the shield
             var held = heldScratch;  // (one array, filled each tick)
             held[0] = input.Ability; held[1] = input.AbilityQ; held[2] = input.AbilityE; held[3] = input.AbilityShift; held[4] = input.Ultimate;
 
@@ -1140,7 +1140,7 @@ namespace Arena
                 botT += dt;
                 SmartBot(me, dt, ref move, ref aimAt, ref firing, held, ref weaponAction, ref parry, ref dodgePress, ref dodgeHeld);  // BotBrain.cs
                 me.Parrying = parry && !me.Downed;
-                if (me.ParryActive && !FiresBehindShield(me))
+                if (me.ParryActive)
                     firing = false;
             }
             else if (Bot)
@@ -1966,7 +1966,7 @@ namespace Arena
                 else if (p.StunShots > 0)
                     TickStunGun(p);  // the Stun Gun is out instead of your weapon (Stun.cs)
                 else if (p.Weapon.Id == WeaponId.Revolver)
-                    RevolverTrigger(p, dt);  // a single-action gun, or the Fan stance's whip and fan (Weapons.cs, PistolWhip.cs)
+                    RevolverTrigger(p, dt);  // a single-action gun, hold for Fan the Hammer (Weapons.cs, PistolWhip.cs)
                 else if (p.Weapon.Id == WeaponId.DoubleBarrel)
                     TickDoubleBarrel(p, dt);
                 else if (p.Weapon.Id == WeaponId.HeartFlail)
