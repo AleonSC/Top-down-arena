@@ -56,9 +56,9 @@ namespace Arena
                 profileTab = 1;
             if (inMenu)
                 editingName = false;
-            if (HangarOn(inMenu))
+            if (!inMenu && !(profileTab == 0 && lookClassic))
             {
-                DrawProfileHangar();  // the Look tab fills the screen (ProfileHangar.cs)
+                DrawProfileScreen();  // from the main menu the profile fills the screen (ProfileScreen.cs)
                 return;
             }
             bool neonWas = cabNeon;
