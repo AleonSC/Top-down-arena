@@ -387,23 +387,28 @@ namespace Arena
             var full = new Rect(0f, 0f, W, H);
             var scr = MenuCard;  // the bay's screen, the shutter up on your runs (MenuMachine.cs)
 
-            // The menu steps aside: the machine fades (the title on its monitor with it).
-            float away = Seg(e, 0.25f, 0.75f);
-            if (away < 1f)
-                WithAlpha(1f - away, () =>
-                {
-                    DrawMenuMachine(99f, false, t);
-                });
+            if (deskPref)
+                DrawDeskNewRunWipe(e, t);  // the 3D desk's menu is already the digital world: a scan wipes it to the blank screen instead
+            else
+            {
+                // The menu steps aside: the machine fades (the title on its monitor with it).
+                float away = Seg(e, 0.25f, 0.75f);
+                if (away < 1f)
+                    WithAlpha(1f - away, () =>
+                    {
+                        DrawMenuMachine(99f, false, t);
+                    });
 
-            // The saved-runs screen flares, then grows to the whole window and turns from green to cyan.
-            // The screen fades in over the flare (0.25-0.45 s) instead of cutting in, so the menu card and the flare don't pop out at 0.4 s.
-            float flare = Seg(e, 0f, CrtGrowFrom);
-            float growIn = Seg(e, CrtGrowFrom - 0.15f, CrtGrowFrom + 0.1f);
-            float grow = EaseInOut(Seg(e, CrtGrowFrom, CrtGrowTo));
-            if (growIn < 1f)
-                Ui.Fill(scr, new Color(0.7f, 0.85f, 1f, 0.15f * flare * flare * (1f - growIn)));
-            if (growIn > 0f && e < CrtGrowTo)  // (the clock, as LobbyCrtBackA uses: `grow < 1f` rounds to 1 about 1 ms early, and a frame there drew neither, flashing the menu background)
-                WithAlpha(growIn, () => DrawCrtGrowScreen(LerpRect(scr, full, grow), grow, e));
+                // The saved-runs screen flares, then grows to the whole window and turns from green to cyan.
+                // The screen fades in over the flare (0.25-0.45 s) instead of cutting in, so the menu card and the flare don't pop out at 0.4 s.
+                float flare = Seg(e, 0f, CrtGrowFrom);
+                float growIn = Seg(e, CrtGrowFrom - 0.15f, CrtGrowFrom + 0.1f);
+                float grow = EaseInOut(Seg(e, CrtGrowFrom, CrtGrowTo));
+                if (growIn < 1f)
+                    Ui.Fill(scr, new Color(0.7f, 0.85f, 1f, 0.15f * flare * flare * (1f - growIn)));
+                if (growIn > 0f && e < CrtGrowTo)  // (the clock, as LobbyCrtBackA uses: `grow < 1f` rounds to 1 about 1 ms early, and a frame there drew neither, flashing the menu background)
+                    WithAlpha(growIn, () => DrawCrtGrowScreen(LerpRect(scr, full, grow), grow, e));
+            }
 
             // The link log, typed in the middle of the screen and fading out.
             float pe = e - CrtPiecesAt;
@@ -434,6 +439,36 @@ namespace Arena
                 GUI.EndGroup();
             }
             DrawPowerOnOpen(pe);  // the lobby opens like a CRT warming up
+        }
+
+        /// New run from the 3D desk's digital menu (DeskMenu.cs), in place of the runs screen growing to the window: the menu is
+        /// already on the CRT, so it glitches, and a bright scan line sweeps down it (0.1-0.75 s), leaving the blank screen behind it
+        /// for the link log; from CrtGrowTo the lobby's own screen takes over, the same as the growing one's end.
+        void DrawDeskNewRunWipe(float e, float t)
+        {
+            float wipe = EaseInOut(Seg(e, 0.1f, 0.75f)), y = wipe * H;
+            if (e < CrtGrowTo && y > 0f)
+            {
+                GUI.BeginGroup(new Rect(0f, 0f, W, y));
+                DrawCrtGrowScreen(new Rect(0f, 0f, W, H), 1f, e);
+                GUI.EndGroup();
+            }
+            if (wipe < 1f)
+            {
+                GUI.BeginGroup(new Rect(0f, y, W, H - y));
+                float jit = fxReduced ? 0f : Mathf.Sin(t * 90f) * 4f * Seg(e, 0f, 0.15f);  // a shudder as the program closes
+                GUI.BeginGroup(new Rect(jit, -y, W, H));
+                deskMenuNoModels = true;
+                DrawDeskMenu(false);
+                deskMenuNoModels = false;
+                GUI.EndGroup();
+                GUI.EndGroup();
+            }
+            if (wipe > 0f && wipe < 1f)
+            {
+                Ui.Glow(new Rect(0f, y - 6f, W, 12f), LobbyInk, 0.5f);
+                Ui.Fill(new Rect(0f, y - 1f, W, 2f), new Color(0.92f, 0.96f, 1f, 0.85f));
+            }
         }
 
         /// The Power-on, pe seconds after CrtPiecesAt: a bright line, log-wide then the whole width (0.12-0.35 s), opening top and bottom like

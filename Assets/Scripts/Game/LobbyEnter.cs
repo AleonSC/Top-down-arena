@@ -106,7 +106,12 @@ namespace Arena
             if (machA > 0f)
                 WithAlpha(machA, () =>
                 {
-                    DrawMenuMachine(99f, false, t, false);  // (its title is the one flying off to become LOBBY, below)
+                {
+                    if (deskPref)
+                        DrawDeskMenu(false);  // the 3D desk's digital menu (DeskMenu.cs)
+                    else
+                        DrawMenuMachine(99f, false, t, false);  // (its title is the one flying off to become LOBBY, below)
+                }
                 });
 
             // The card grows into the loadout panel; its insides fade at once.
