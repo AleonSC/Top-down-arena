@@ -12,7 +12,6 @@ namespace Arena
         Kit skinKit;          // the class and role browsed in the section (any of them, not just the lobby's)
         Role skinRole;
 
-        const string SkinSub = "How your weapon looks and sounds to everyone in the run. One per weapon, earned with expertise in the class you pick in the lobby.";
 
         /// The lobby's weapons for your role and class.
         static WeaponDef[] LobbyWeapons(Role role, Kit kit)
@@ -81,161 +80,74 @@ namespace Arena
             chickenOn = false;
         }
 
-        void DrawSkinWindow(Profile p, float t)
+        /// The class, role and weapon the skin picker shows (the lobby's when it opens) and its weapons.
+        WeaponDef SkinWeaponNow(out WeaponDef[] weapons)
         {
-            OpenSectionPanel("WEAPON SKIN", CrtStyle.Ink, SkinSub, 1f);
-            float px = DrawerPanel.x + 28f, top = DrawerPanel.y + 102f;
-            var ink = CrtStyle.Ink;
-            var ev = Event.current;
-            var m = ev.mousePosition;
             if (skinWeapon < 0)  // just opened: start on the lobby's class, role and weapon
             {
                 skinKit = kitChoice;
                 skinRole = hostRole == Role.Wildcard ? Role.Dps : hostRole;
                 skinWeapon = hostRole == Role.Wildcard ? 0 : weaponChoice;
             }
-            Kit kit = skinKit;
-            Role role = skinRole;
-            var weapons = LobbyWeapons(role, kit);
+            weapons = LobbyWeapons(skinRole, skinKit);
             if (skinWeapon >= weapons.Length)
                 skinWeapon = Mathf.Clamp(skinWeapon, 0, Mathf.Max(0, weapons.Length - 1));
-            var weapon = weapons.Length > 0 ? weapons[skinWeapon] : null;
-            var skins = weapon != null ? Expertise.For(weapon.Id) : new System.Collections.Generic.List<WeaponSkinDef>();
-            skins.Insert(0, null);  // null: the standard look
+            return weapons.Length > 0 ? weapons[skinWeapon] : null;
+        }
+
+        /// A skin's small picture: the Twin Blades' sabre or chicken lying across it, or a short stream of shots in its tint.
+        void SkinThumb(Rect th, WeaponDef weapon, WeaponSkinDef c, bool ok)
+        {
+            Ui.Pill(th, new Color(0.05f, 0.05f, 0.06f, 0.95f));
+            if (!BeginUiGl())
+                return;
+            UiClip(th);
+            if (weapon != null && weapon.Id == WeaponId.TwinBlades)
+            {
+                UiModelAt(new V2(th.x + 8f, th.center.y + 2f), 0.72f);
+                chickenOn = c != null && c.Id == Expertise.RubberChicken;
+                chickCur = ChickIdle(1.2f, true);
+                DrawSabre(new V2(0f, 0f), -0.12f, ok ? 1f : 0.4f, false);
+                chickenOn = false;
+            }
+            else
+            {
+                UiModelAt(new V2(th.x + 4f, th.center.y + 2f), 0.5f);
+                var tint = c == null ? Expertise.StandardTint : c.Tint;
+                DrawSkinShots(ok ? tint : tint.WithAlpha(0.35f), 0f, Mathf.Max(70f, (th.width - 10f) / 0.5f), 0.4f, true);
+            }
+            EndUiGl();
+        }
+
+        /// The skin preview on a stage (model space at `at`): the Twin Blades' waltz, or you firing a stream in the skin's tint.
+        void DrawSkinOnStage(V2 at, float zoom, WeaponDef weapon, WeaponSkinDef shown, float t)
+        {
+            if (weapon != null && weapon.Id == WeaponId.TwinBlades)
+            {
+                UiModelAt(at, zoom * 1.35f);
+                DrawTwinSkinPreview(shown != null && shown.Id == Expertise.RubberChicken, t);
+            }
+            else
+            {
+                UiModelAt(at, zoom);
+                float aim = -0.5f + 0.9f * Mathf.Sin(t * 0.7f);  // (DrawGenericPlayer's aim)
+                DrawSkinShots(shown == null ? Expertise.StandardTint : shown.Tint, aim, 150f, t, true);
+                DrawGenericPlayer(t);
+            }
+        }
+
+        /// Your expertise in a class: level, pips, the bar and what is next.
+        void DrawExpertiseCard(Rect mc, Profile p, Kit kit)
+        {
+            var ink = CrtStyle.Ink;
             var mi = Expertise.Of(p.ExpertiseXp(kit));
-            string equipped = weapon != null ? p.SkinOf(weapon.Id) : "";
-
-            // Right: the weapon keys, then its skins.
-            float lx = px + 364f, lw = DrawerPanel.xMax - 28f - lx;
-            const float rowH = 52f, step = 56f;
-            const int fit = 5;
-            Ui.Label(new Rect(lx, top, lw, 18f), "CLASS  ·  ROLE", 12, CabSoft, TextAnchor.MiddleLeft, true);
-            const int kitCount = Defs.KitCount;
-            float ck = (lw - 4f * 3f) / 4f;
-            for (int i = 0; i < kitCount; i++)
-                if (DkKey(new Rect(lx + (i % 4) * (ck + 4f), top + 20f + (i / 4) * 32f, ck, 28f), Defs.KitName((Kit)i).ToUpperInvariant(), (int)kit == i, FxCalm, size: 11, minSize: 8) && (int)kit != i)
-                {
-                    skinKit = (Kit)i;
-                    if (Defs.KitLocked(skinRole, skinKit))
-                        skinRole = Role.Dps;
-                    skinWeapon = 0;
-                }
-            for (int r = 0; r < 3; r++)
-            {
-                var rk = (Role)r;
-                bool locked = Defs.KitLocked(rk, kit);
-                bool was = GUI.enabled;
-                GUI.enabled = was && !locked;
-                float rw = (lw - 8f) / 3f;
-                if (DkKey(new Rect(lx + r * (rw + 4f), top + 88f, rw, 28f), Defs.Get(rk).Name.ToUpperInvariant(), role == rk, FxCalm, size: 12, minSize: 9) && role != rk)
-                {
-                    skinRole = rk;
-                    skinWeapon = 0;
-                }
-                GUI.enabled = was;
-            }
-            float wy = top + 124f;
-            Ui.Label(new Rect(lx, wy, lw, 18f), "WEAPON  ·  " + Defs.KitName(kit).ToUpperInvariant() + " " + Defs.Get(role).Name.ToUpperInvariant(), 12, CabSoft, TextAnchor.MiddleLeft, true);
-            float kw = (lw - 6f * Mathf.Max(0, weapons.Length - 1)) / Mathf.Max(1, weapons.Length);
-            for (int i = 0; i < weapons.Length; i++)
-                if (DkKey(new Rect(lx + i * (kw + 6f), wy + 22f, kw, 32f), weapons[i].Name.ToUpperInvariant(), i == skinWeapon, FxCalm, size: 13, minSize: 9))
-                    skinWeapon = i;
-            float ly = wy + 70f;
-            Ui.Label(new Rect(lx, ly, 200f, 18f), "CHOOSE", 12, CabSoft, TextAnchor.MiddleLeft, true);
-            var view = new Rect(lx, ly + 22f, lw, fit * step - 4f);
-            int hover = -1;
-            if (GUI.enabled && view.Contains(m))
-            {
-                int i = (int)((m.y - view.y) / step);
-                if (i < skins.Count && i < fit && (m.y - view.y) - i * step < rowH)
-                    hover = i;
-            }
-            for (int i = 0; i < Mathf.Min(skins.Count, fit); i++)
-            {
-                var c = skins[i];
-                string id = c == null ? "" : c.Id;
-                bool ok = c == null || p.OwnsSkin(c), on = equipped == id;
-                var rr = new Rect(lx, view.y + i * step, lw, rowH);
-                Ui.Fill(rr, on ? CrtStyle.Gold.WithAlpha(0.08f) : ink.WithAlpha(i == hover ? 0.12f : 0.04f));
-                CrtKit.Frame(rr, 1f, on ? CrtStyle.Gold : ink.WithAlpha(0.25f));
-                var th = new Rect(rr.x + 8f, rr.y + (rowH - 40f) / 2f, 64f, 40f);
-                Ui.Pill(th, new Color(0.05f, 0.07f, 0.12f, 0.95f));
-                if (BeginUiGl())
-                {
-                    if (weapon != null && weapon.Id == WeaponId.TwinBlades)
-                    {
-                        UiModelAt(new V2(th.x + 8f, th.center.y + 2f), 0.72f);  // the sabre or chicken itself, lying across the thumb
-                        chickenOn = c != null && c.Id == Expertise.RubberChicken;
-                        chickCur = ChickIdle(1.2f, true);
-                        DrawSabre(new V2(0f, 0f), -0.12f, ok ? 1f : 0.4f, false);
-                        chickenOn = false;
-                    }
-                    else
-                    {
-                        UiModelAt(new V2(th.x + 4f, th.center.y + 2f), 0.5f);
-                        var tint = c == null ? Expertise.StandardTint : c.Tint;
-                        DrawSkinShots(ok ? tint : tint.WithAlpha(0.35f), 0f, 70f, 0.4f, true);
-                    }
-                    EndUiGl();
-                }
-                CrtKit.Frame(th, 1f, ink.WithAlpha(ok ? 0.5f : 0.25f));
-                float nx = rr.x + 82f, nw = rr.width - 82f - 106f;
-                CrtUi.Text(new Rect(nx, rr.y + 5f, nw, 24f), c == null ? "Standard issue" : c.Name, 15, ok ? CrtStyle.Ink : CrtStyle.Dim, TextAnchor.MiddleLeft, true, FxCalm);
-                string sub = c == null ? "default" : ok ? "unlocked" : "locked: " + Defs.KitName(kit) + " expertise " + c.Level;
-                Ui.Label(new Rect(nx, rr.y + 31f, nw, 18f), sub, 13, c != null && ok ? Ui.Good : CrtStyle.Dim, TextAnchor.MiddleLeft);
-                var kr = new Rect(rr.xMax - 8f - 92f, rr.y + (rowH - 32f) / 2f, 92f, 32f);
-                if (!ok)
-                {
-                    CrtKit.Dashed(kr, 2f, CrtStyle.Dim.WithAlpha(0.8f));
-                    Ui.Icon(new Rect(kr.x + 7f, kr.center.y - 8f, 16f, 16f), PixelArt.Get("ui_lock"), CrtStyle.Dim);
-                    Ui.Label(new Rect(kr.x + 26f, kr.y, kr.width - 28f, kr.height), "LV " + c.Level, 13, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
-                }
-                else if (on)
-                {
-                    CrtKit.SoftBox(kr, CrtStyle.Gold, true, false, false);
-                    Ui.Label(kr, "EQUIPPED", 13, CrtKit.SoftText(CrtStyle.Gold, true), TextAnchor.MiddleCenter, true);
-                }
-                else if (DkKey(kr, "EQUIP", false, FxCalm, size: 16) && weapon != null && p.EquipSkin(weapon.Id, id))
-                    p.Save();
-            }
-            if (skins.Count == 1 && weapon != null)
-                Ui.Label(new Rect(lx, view.y + step + 4f, lw, 40f), "No skins for the " + weapon.Name + " yet. They will unlock here as your " + Defs.KitName(kit) + " expertise rises.", 13, CabSoft, TextAnchor.UpperLeft, false, true);
-
-            // Left: the preview, the hovered skin tried on.
-            var shown = hover >= 0 ? skins[hover] : Expertise.Skin(equipped);
-            Ui.Label(new Rect(px, top, 340f, 18f), "TRY IT ON", 12, CabSoft, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(px + 80f, top, 260f, 18f), (shown == null ? "Standard issue" : shown.Name) + (shown != null && !p.OwnsSkin(shown) ? "  (expertise " + shown.Level + ")" : ""), 12, CrtStyle.Gold, TextAnchor.MiddleRight, true);
-            var pv = new Rect(px, top + 22f, 340f, 250f);
-            Ui.Fill(pv, new Color(0.04f, 0.02f, 0.07f, 1f));
-            if (BeginUiGl())
-            {
-                BackgroundThumb(pv, CrtStyle.Ink, 0.4f);
-                UiClip(pv);  // (EndUiGl lifts the clip)
-                if (weapon != null && weapon.Id == WeaponId.TwinBlades)
-                {
-                    UiModelAt(new V2(pv.center.x - 30f, pv.center.y), 1.9f);
-                    DrawTwinSkinPreview(shown != null && shown.Id == Expertise.RubberChicken, t);
-                }
-                else
-                {
-                    UiModelAt(new V2(pv.x + 90f, pv.center.y), 1.4f);
-                    float aim = -0.5f + 0.9f * Mathf.Sin(t * 0.7f);  // (DrawGenericPlayer's aim)
-                    DrawSkinShots(shown == null ? Expertise.StandardTint : shown.Tint, aim, 150f, t, true);
-                    DrawGenericPlayer(t);
-                }
-                EndUiGl();
-            }
-            CrtKit.Frame(pv, 1f, ink.WithAlpha(0.5f));
-
-            // Under it: your expertise in the class.
-            Ui.Label(new Rect(px, pv.yMax + 10f, 340f, 18f), Defs.KitName(kit).ToUpperInvariant() + " EXPERTISE", 12, CabSoft, TextAnchor.MiddleLeft, true);
-            var mc = new Rect(px, pv.yMax + 32f, 340f, 88f);
             DkSub(mc);
             CrtKit.Frame(mc, 1f, ink.WithAlpha(0.5f));
             Ui.Label(new Rect(mc.x + 14f, mc.y + 8f, 100f, 34f), mi.Maxed ? "MAX" : "LV " + mi.Level, 26, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+            float pw = Mathf.Min(21f, (mc.width - 126f) / Expertise.MaxLevel);
             for (int i = 0; i < Expertise.MaxLevel; i++)
             {
-                var pip = new Rect(mc.x + 112f + i * 21f, mc.y + 18f, 15f, 15f);
+                var pip = new Rect(mc.x + 112f + i * pw, mc.y + 18f, pw - 6f, 15f);
                 if (i < mi.Level)
                     Ui.Fill(pip, CrtStyle.Gold);
                 else
@@ -249,7 +161,6 @@ namespace Arena
             Ui.Label(new Rect(mc.x + 14f, mc.y + 60f, mc.width - 28f, 20f), nextLine, 13, CabSoft, TextAnchor.MiddleLeft);
             if (!mi.Maxed)
                 Ui.Label(new Rect(mc.x + 14f, mc.y + 60f, mc.width - 28f, 20f), mi.Into.ToString("N0") + " / " + mi.Need.ToString("N0") + " XP", 13, CabSoft, TextAnchor.MiddleRight);
-            Ui.Label(new Rect(px, pv.yMax + 132f, 340f, 36f), "Every run's XP also goes to the class you played.", 13, CabSoft, TextAnchor.UpperLeft, false, true);
         }
     }
 }
