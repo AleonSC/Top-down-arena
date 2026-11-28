@@ -2308,7 +2308,35 @@ static partial class Shot {
       V2 to = me.Pos + V2.FromAngle(me.Aim) * reach;
       Action<FxKind, V2, float, float, float> fx = (kind, p2, rad, t0, dur) => gm.Effects.Add(new Effect { Kind = kind, Pos = me.Pos, Pos2 = p2, Color = col, Radius = rad, T = st - t0, Dur = dur });
       switch (me.Weapon.Id) {
-        case WeaponId.Warhammer: gm.Effects.Add(new Effect { Kind = FxKind.Jab, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.HammerCentre(reach), Color = Game.HammerBoomColor.WithAlpha(float.Parse(Environment.GetEnvironmentVariable("HAMMERPOW") ?? "1", System.Globalization.CultureInfo.InvariantCulture)), Radius = Game.HammerRadius, T = st, Dur = 0.26f }); break;
+        case WeaponId.Warhammer:
+        {
+          if (Environment.GetEnvironmentVariable("HAMSTEP") == null && Environment.GetEnvironmentVariable("HAMFLIP") == null) {
+            gm.Effects.Add(new Effect { Kind = FxKind.Jab, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.HammerCentre(reach), Color = Game.HammerBoomColor.WithAlpha(float.Parse(Environment.GetEnvironmentVariable("HAMMERPOW") ?? "1", System.Globalization.CultureInfo.InvariantCulture)), Radius = Game.HammerRadius, T = st, Dur = 0.26f });
+            break;
+          }
+          // HAMSTEP=0..3: the Swing stance (0 held at the ready, 1 Hook, 2 Backhand, 3 Millstone; SWING = seconds after the click);
+          // HAMFLIP=<s>: the flip into the Swing stance that long in (HAMFLIPTO=0: back to the Slam stance) (HammerSwingLook.cs)
+          string hf = Environment.GetEnvironmentVariable("HAMFLIP");
+          int hsn = int.Parse(Environment.GetEnvironmentVariable("HAMSTEP") ?? "0");
+          int j = 0;
+          foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; float a = me.Aim + (j - 1) * 0.9f + (hsn == 3 && j == 2 ? 2.2f : 0f); en.Pos = en.Disp = me.Pos + V2.FromAngle(a) * 118f; if (++j >= 3) break; }
+          if (hf != null) {
+            int toS = int.Parse(Environment.GetEnvironmentVariable("HAMFLIPTO") ?? "1");
+            me.HamStance = (byte)toS;
+            gm.Effects.Add(new Effect { Kind = FxKind.HammerStance, Pos = me.Pos, Pos2 = new V2(me.Id, toS), Color = Game.HamBrass, Radius = 40f, T = float.Parse(hf, System.Globalization.CultureInfo.InvariantCulture), Dur = Game.HamSwitchTime + 0.15f });
+            break;
+          }
+          me.HamStance = 1;
+          me.Combo = hsn == 3 ? 2 : hsn == 2 ? 1 : 0;  // the step before, so the held hammer and the reach hint match
+          if (hsn > 0) {
+            me.Combo = (1 << 3) | hsn;
+            gm.Effects.Add(new Effect { Kind = FxKind.HammerSwing, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.HamReach(me, 0), Color = Game.HamBrass, Radius = me.Id * 10 + hsn, T = st, Dur = HammerSwingMotion.StepTotal(hsn) });
+            float hitAt = HammerSwingMotion.CrossTime(hsn, 0f);
+            if (st > hitAt && st < hitAt + 0.3f)
+              gm.Effects.Add(new Effect { Kind = FxKind.HammerSwingHit, Pos = me.Pos + V2.FromAngle(me.Aim) * 110f, Pos2 = new V2(me.Id, hsn), Color = Game.HamSpark, Radius = 1f, T = st - hitAt, Dur = 0.3f });
+          }
+          break;
+        }
         case WeaponId.Lance:  // LANCESTEP=1..4 Jab, Second Jab, Wide Sweep, Breaching Thrust, hook Hook & Haul (at the nearest enemy), 0 held at the ready; PRIMED=1 a hook primed the thrust (SWING = seconds after the click)
         {
           string lsn = Environment.GetEnvironmentVariable("LANCESTEP") ?? "1";

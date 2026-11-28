@@ -55,6 +55,8 @@ namespace Arena
         public byte CenserStep;       // a Censer step (1-3; Censer.cs): its hits light Embers, and it leaves incense as it lands
         public byte LanceKind;        // a Lance step (1-4; Lance.cs): its hits are cued and spark, and what it shoves can Impact; Hook & Haul takes back one still winding up
         public float LanceAcross;     // the Lance's Wide Sweep: the way its swing bats what it hits (LanceKnockDir)
+        public byte Ham;              // a Warhammer Swing stance step (1 Hook, 2 Backhand, 3 Millstone; HammerSwing.cs): its hit cue and push, and the parry takes back one still winding up
+        public float HamAcross;       // the way a Swing stance sweep bats what it hits (HamKnockDir)
         public byte Halberd;          // a Reaper's Wheel step (1-4) or the Pike Lunge (5; Halberd.cs): the parry takes back one still winding up
         public byte Bulwark;          // a Bulwark Barrier hit (1-3 the chain, 4 the Shield Bash; BulwarkBarrier.cs): the parry takes back a chain step still winding up
         public byte Knuckle;          // an Arc Knuckles hit (its KnuckleHitCue kind; ArcKnuckles.cs): the parry takes back one still winding up
@@ -123,6 +125,11 @@ namespace Arena
             {
                 case WeaponId.Warhammer:
                 {
+                    if (p.HamStance == 1)
+                    {
+                        FireHammerSwing(p, aim, dmg, extra);  // the Swing stance's chain (HammerSwing.cs)
+                        break;
+                    }
                     // Hold to charge, let go to slam a fixed circle in front of you. The charge sets the damage (a quarter
                     // for a tap, all of it at full) and how long what it hits is stunned.
                     float c = BowCharge(p, p.BowShotDraw);
@@ -347,7 +354,7 @@ namespace Arena
             }
             if (s.NoFx)
             {
-                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
+                if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
                     BroadcastSound(s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);  // a Halberd sweep's or Twin Blades step's whoosh (its effect was sent at the click)
             }
             else if (s.FxHalf > 0f)  // the Halberd's whole sweep, from its first step (MeleeLooks.cs plays it over HalberdSweepTime)
@@ -484,6 +491,8 @@ namespace Arena
                 p.MeleeGraceT = MeleeContactGrace;  // you're in the thick of it: touching bodies don't hurt for a moment
             if (hits.Count > 0 && s.TwinKind > 0)
                 TwinHitCue(p, s.TwinKind, hits.Count);  // a Twin Blades step cut something: its sound, your hit-pause and shake (TwinBlades.cs)
+            if (hits.Count > 0 && s.Ham > 0)
+                HamHitCue(p, s.Ham, hits.Count, hits[0].Pos);  // a Swing stance step connected: its sound, sparks and your hit-pause (HammerSwing.cs)
             if (hits.Count > 0 && s.LanceKind > 0)
                 LanceHitCue(p, s.LanceKind, hits.Count);  // a Lance step hit something: its sound, your hit-pause and shake (Lance.cs)
             if (s.Nod && hits.Count > 0)
@@ -536,6 +545,11 @@ namespace Arena
                         e.ImpactLast = -1;
                     }
                     BroadcastFx(FxKind.LanceSpark, e.Pos, e.Pos + kd, LanceGlow, s.LanceKind == 4 ? 1f : 0.5f, 0.4f, Sfx.None);
+                }
+                else if (s.Ham > 0)  // a Warhammer sweep bats along its swing, the Millstone shoves straight out (HammerSwing.cs)
+                {
+                    if (knock > 0f && !Heavy(e))
+                        KnockEnemy(e, HamKnockDir(s, (e.Pos - origin).Normalized(), dir) * knock);
                 }
                 else if (knock > 0f && !Heavy(e))
                 {
@@ -699,8 +713,8 @@ namespace Arena
         internal static readonly WeaponDef[] KnightWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Warhammer, Charge = true, Range = (g, p, w, x) => HammerCentre(MeleeReach(p, w.Reach + w.Grow * x)), Kit = Kit.Knight, Role = Role.Tank, Choice = 0, Damage = 80f, Reach = 130f, Grow = 40f, Melee = true, ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage", Name = "Warhammer", FireInterval = 0.75f,
-                Desc = "Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer." },
+            new WeaponDef { Id = WeaponId.Warhammer, Charge = true, Range = WarhammerRange, BotAlt = WarhammerBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 0, Damage = 80f, Reach = 130f, Grow = 40f, Melee = true, ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage", Name = "Warhammer", FireInterval = 0.75f,
+                Desc = "Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer.\n\nAlternative Fire: Switch to the Swing stance: wide sweeps round you that bat enemies aside, ending in a full spin." },
             new WeaponDef { Id = WeaponId.Lance, Range = (g, p, w, x) => MeleeReach(p, p.LancePrimed || TwinBladesMotion.StepOf(p.Combo) == 3 ? w.Reach + BreachExtraReach + w.Grow * x : w.Reach), BotAlt = LanceBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Damage = 14f, Reach = 178f, Grow = 30f, Melee = true, ExtraDesc = "The Breaching Thrust: +30 px reach, 24 px wider and +60 px knockback", Name = "Lance", FireInterval = 0.24f,
                 Desc = "Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.\n\nAlternative Fire: Hook the nearest enemy and haul it in." },
             new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every step and poke", Name = "Halberd", FireInterval = 0.6f,

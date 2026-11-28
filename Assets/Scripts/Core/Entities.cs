@@ -107,6 +107,9 @@ namespace Arena
         HalberdPoke,
         HalberdStep,
         HammerSlam,
+        HammerStance,  // HammerStance: the Warhammer flipped to the other stance (Pos = the player, Pos2 = (id, the new stance)); HammerSwing: a Swing stance step, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 10 + step, Dur = HammerSwingMotion.StepTotal); HammerSwingHit: a step connecting (Pos = where, Pos2 = (id, step), Radius = enemies hit; Core/HammerSwing.cs, Game/HammerSwingLook.cs)
+        HammerSwing,
+        HammerSwingHit,
         HammerThrow,
         HarvestThrow,
         HeartBurst,
@@ -1127,6 +1130,8 @@ namespace Arena
         public float NunSwitchCd;              // host only: until the weapon-action key switches stance again
         public readonly Dictionary<int, float> NunDiscHit = new Dictionary<int, float>();  // host only: each enemy a disc hit, and how long until it can again
         public float NunAttackT;               // host only: a Twin Counter is playing (the discs are down: nothing is swatted)
+        public byte HamStance;                 // Warhammer: 0 Slam, 1 Swing (replicated; the weapon-action key switches; HammerSwing.cs)
+        public float HamSwitchCd;              // Warhammer: until the stance can switch again (host)
         public byte NodStance;                 // Nodachi: 0 Arashi (Storm), 1 Mamori (Guard) (replicated; Nodachi.cs)
         public byte NodStorm, NodGuard;        // Nodachi: each stance's place in its combo, the step the next press plays (replicated)
         public byte NodCode, NodCount;         // Nodachi: the last step's code (stance * 8 + step) and a count of steps (replicated: your game moves you)
