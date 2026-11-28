@@ -36,6 +36,8 @@ namespace Arena
             recordsSection = Mathf.Clamp(recordsSection, 0, RecordRowCount - 1);
             ladderScroll = -1f;  // the ladder opens at your rank
             editingName = false;
+            lookClassic = false;  // the Look tab opens as the Hangar (ProfileHangar.cs)
+            hangarScroll = -1;
             var p = Profile.Current;
             if (!p.ProfileOpened)
             {
@@ -54,6 +56,11 @@ namespace Arena
                 profileTab = 1;
             if (inMenu)
                 editingName = false;
+            if (HangarOn(inMenu))
+            {
+                DrawProfileHangar();  // the Look tab fills the screen (ProfileHangar.cs)
+                return;
+            }
             bool neonWas = cabNeon;
             cabNeon = neonWas || !inMenu;  // from the main menu, the lobby or its Esc menu: Settings' neon edges and corners (MenuHolo.cs)
             DrawCabWindow();  // CrtWindows.cs: DrawProfileSection (ProfileWindows.cs) when an option is open
@@ -306,7 +313,10 @@ namespace Arena
                 {
                     int id = first + i;
                     string label = CabText("cab.tab" + id, ProfileTabs[id].ToUpperInvariant(), 1.15f + i * 0.06f);
-                    if (QuietTab(new Rect(ts.x + 6f + i * (tw + gap), ts.y + 11f, tw, 32f), label, profileTab == id) && profileTab != id)
+                    bool pressed = QuietTab(new Rect(ts.x + 6f + i * (tw + gap), ts.y + 11f, tw, 32f), label, profileTab == id);
+                    if (pressed && id == 0 && lookClassic)
+                        lookClassic = false;  // from the Weapon skin window back to the Hangar
+                    else if (pressed && profileTab != id)
                     {
                         profileTab = id;
                         if (CabWindowOpen)
@@ -329,7 +339,10 @@ namespace Arena
                 if (DrawerRow(new Rect(34f, y, CabRowW, rowH), PixelArt.Get(o.Icon), o.Name, oneLine ? null : o.Line, null, o.Tag, Ui.Accent, on))
                 {
                     ProfSel = i;
-                    OpenCabWindow(3);  // (the first pick slides it out; later ones only retype it)
+                    if (profileTab == 0 && i < SkinSection && !inMenu)
+                        lookClassic = false;  // a Look option other than Weapon skin opens in the Hangar
+                    else
+                        OpenCabWindow(3);  // (the first pick slides it out; later ones only retype it)
                 }
                 y += step;
             }

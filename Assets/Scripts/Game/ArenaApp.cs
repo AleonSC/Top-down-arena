@@ -227,6 +227,7 @@ namespace Arena
         void Update()
         {
             TickFrameSystems();
+            TickDesk();  // the 3D desk behind the menus (DeskScene.cs)
             var me = game.Me;
             bool tabKey = UpdatePauseStates(me);
             UpdateWikiKey();  // the Wiki key: tap for the wiki, hold for the eyedropper (WikiPick.cs)
@@ -326,9 +327,6 @@ namespace Arena
         /// What the mouse and the Fire / Parry keys are for this frame: a menu, the emote bar, the ping wheel, the chat, or the run; and the pointer.
         void UpdatePointerAndBlocking(Player me, bool tabKey, bool menuUp, bool choosing)
         {
-            // The Hangout's ability press is caught here, every frame, and used by its next draw (a key press read only inside OnGUI could be missed).
-            if (session.Screen == AppScreen.Lobby && lobbyTab == HangoutTab && (Keybinds.Down(KeyAction.Ability1) || Keybinds.Down(KeyAction.Parry)))
-                hangoutCastLatch = true;
             // Clicks on menus (upgrade cards, pause menu, end-of-run screen) shouldn't also shoot or
             // parry: a press that starts while one is up is ignored until the button is released.
             // Holding Tab opens the loadout, which has buttons (moving abilities between keys). It works
@@ -341,8 +339,7 @@ namespace Arena
             bool pathChoice = session.Screen == AppScreen.Game && (game.PathOffer != null || game.HuntMapVoting || ExpandWindowUp);
             bool shopping = session.Screen == AppScreen.Game && (ShopScreenUp(me) || PedestalSellUp(me));  // the Bazaar's shop covers the arena (ShopUi.cs)
             bool overlay = menuUp || wikiPicking || choosing || tabHeld || pathChoice || shopping || game.State == MatchState.GameOver || game.State == MatchState.Victory || MouseOnDock() || WaveBoxShown(me) || MouseOnWcStrip(me) || MouseOnBuilderShop(me);  // (the Builder Shop's shelf, BuilderShopUi.cs; the Wave cleared box has buttons: a click on Ready must not fire, ping or emote)
-            if (!(session.Screen == AppScreen.Lobby && lobbyTab == HangoutTab))  // (the Hangout ticks its own, in OnGUI)
-                TickEmoteBar(session.Screen == AppScreen.Game && me != null && !me.Downed && !overlay);  // EmoteBar.cs: while it's open a click picks an emote
+            TickEmoteBar(session.Screen == AppScreen.Game && me != null && !me.Downed && !overlay);  // EmoteBar.cs: while it's open a click picks an emote
             TickPing(session.Screen == AppScreen.Game && me != null && !me.Downed && !overlay && !emoteBarOpen);  // PingLooks.cs: tap to ping, hold for the wheel
             TickChat(session.Screen == AppScreen.Game && me != null && !menuUp && !choosing && !tabHeld && !pathChoice && !shopping);  // ChatBox.cs: Enter opens the chat line
             if (devMenuOpen && GUIUtility.keyboardControl != 0)
@@ -569,7 +566,10 @@ namespace Arena
                     MenuBack();  // a window closes first; then the lobby menu's Settings: back to its list
                 else if (lobbyMenuOpen)
                     CloseLobbyMenu();
-                else if (session.Screen == AppScreen.Lobby && OnModeScreen && GUIUtility.keyboardControl == 0)
+                else if (session.Screen == AppScreen.Lobby && GUIUtility.keyboardControl == 0 && CloseLobbyPopup())
+                {
+                }  // the Variants window, the "!" popup or the hue panel closes before the lobby menu opens (LobbyUi.cs)
+                else if (session.Screen == AppScreen.Lobby && OnModeScreen && !LobbyLeaving && GUIUtility.keyboardControl == 0)
                     ModeScreenBack();  // Esc on the Game Mode screen: the main menu if New run opened it, else the lobby (ModeBlink.cs)
                 else if (session.Screen == AppScreen.Lobby && !LobbyEntering && !LobbyLeaving && !LobbyReturning && GUIUtility.keyboardControl == 0)
                     OpenLobbyMenu();  // Esc in the lobby: its menu (MenuDrawer.cs)
@@ -581,8 +581,8 @@ namespace Arena
                         GUI.FocusControl(null);
                         SaveMenuFields();
                     }
-                    else if (CabWindowOpen)
-                        CloseCabWindow();  // the option's window slides back in first
+                    else if (CabWindowOpen && !(profileTab == 0 && !lookClassic))
+                        CloseCabWindow();  // the option's window slides back in first (the Hangar has none)
                     else
                         CloseWindow(() => profileOpen = false);  // ProfileUi.cs
                 }
@@ -819,8 +819,14 @@ namespace Arena
             switch (session.Screen)
             {
                 case AppScreen.Menu:
+                    if (!DeskGuiBegin())  // the 3D desk: a key took this event (DeskScene.cs)
+                        break;
                     if (pacOpen)
                         DrawPacman();  // PacmanUi.cs
+                    else if (deskLoad || deskEject)
+                    {
+                        // a disk going into (or out of) the desk's drive: the 3D scene plays it, nothing over it (DeskScene.cs)
+                    }
                     else if (profTr)
                         DrawProfTr();  // the picker and the menu trading places (ProfileTransition.cs)
                     else if (whoOpen)
@@ -882,6 +888,7 @@ namespace Arena
                     break;
             }
             Ui.NoHit = false;
+            DrawDeskToggle();  // the 2D / 3D switch at the menus' top left (DeskScene.cs)
             DrawScreens();  // the top tool screen: the F1 menu or the Cell Editor (UiScreens.cs)
             DrawWikiPickTag();  // the eyedropper's tag by the pointer (WikiPick.cs)
             Ui.EndPick();

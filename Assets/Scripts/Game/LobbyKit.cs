@@ -210,13 +210,6 @@ namespace Arena
             Ui.Fill(new Rect(x, y + 27f, w, 1f), CrtStyle.Head.WithAlpha(0.4f));
         }
 
-        /// A small label in the dim ink (the mockup's .lab).
-        public static void Lab(Rect r, string text, int size, bool calm, bool bright = false)
-        {
-            string t = text.ToUpperInvariant();
-            Ui.Label(r, Truncate(t, size, r.width), size, bright ? CrtStyle.Ink : CrtStyle.Dim, TextAnchor.MiddleLeft, true);
-        }
-
         /// The blue corner brackets of the lobby's boxes (as on the original's ability box): an L on every corner, 3 px thick,
         /// bright blue with a soft glow behind, hugging the box from just outside.
         public static void Corners(Rect r, float arm = 26f, float th = 3f)
@@ -367,16 +360,27 @@ namespace Arena
         }
 
         /// Text with letter-spacing (IMGUI has none): each letter placed by hand, the row aligned left, centre or right in `r`.
-        static readonly System.Collections.Generic.Dictionary<string, float> advCache = new System.Collections.Generic.Dictionary<string, float>();
+        static readonly System.Collections.Generic.Dictionary<long, float> advCache = new System.Collections.Generic.Dictionary<long, float>();
+        static float[] spacedAdv = new float[64];  // (Spaced's per-letter advances, reused: the lobby draws these every event)
+        static readonly System.Collections.Generic.Dictionary<char, string> charText = new System.Collections.Generic.Dictionary<char, string>();
+
+        /// One letter as a string, made once (char.ToString allocates).
+        static string CharText(char ch)
+        {
+            string t;
+            if (!charText.TryGetValue(ch, out t))
+                charText[ch] = t = ch.ToString();
+            return t;
+        }
 
         /// One letter's advance at this size, measured between two bars so the label style's padding cancels out.
         static float Adv(char ch, int size, bool bold)
         {
-            string key = ch + "|" + size + (bold ? "b" : "n") + (Ui.MenuFont ? "m" : "d");
+            long key = ((long)ch << 32) | ((long)size << 2) | (bold ? 2L : 0L) | (Ui.MenuFont ? 1L : 0L);  // (no string: this runs per letter, per event)
             float v;
             if (advCache.TryGetValue(key, out v))
                 return v;
-            string mid = ch == ' ' ? "n" : ch.ToString();
+            string mid = ch == ' ' ? "n" : CharText(ch);
             v = Mathf.Max(1f, Ui.TextWidth("|" + mid + "|", size, bold) - Ui.TextWidth("||", size, bold));
             advCache[key] = v;
             return v;
@@ -386,7 +390,9 @@ namespace Arena
         {
             if (string.IsNullOrEmpty(text))
                 return;
-            var adv = new float[text.Length];
+            if (spacedAdv.Length < text.Length)
+                spacedAdv = new float[text.Length * 2];
+            var adv = spacedAdv;
             float total = 0f;
             for (int i = 0; i < text.Length; i++)
             {
@@ -398,7 +404,7 @@ namespace Arena
             for (int i = 0; i < text.Length; i++)
             {
                 if (text[i] != ' ')
-                    Ui.Label(new Rect(x - Ui.LabelPadLeft - 1f, r.y, adv[i] + 12f, r.height), text[i].ToString(), size, c, TextAnchor.MiddleLeft, bold);  // (the first letter sits flush at r.x)
+                    Ui.Label(new Rect(x - Ui.LabelPadLeft - 1f, r.y, adv[i] + 12f, r.height), CharText(text[i]), size, c, TextAnchor.MiddleLeft, bold);  // (the first letter sits flush at r.x)
                 x += adv[i] + spacing;
             }
         }
@@ -495,7 +501,7 @@ namespace Arena
             Ui.Label(new Rect(r.x, r.y, nameW, r.height), name.ToUpperInvariant(), 12, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
             var tr = new Rect(r.x + nameW + 8f, r.center.y - 4f, r.width - nameW - valW - 16f, 9f);
             Ui.Fill(new Rect(tr.x - 1f, tr.y - 1f, tr.width + 2f, tr.height + 2f), new Color(1f, 1f, 1f, 0.06f));
-            Ui.Fill(tr, new Color(0.02f, 0.04f, 0.08f, 0.9f));
+            Ui.Fill(tr, CrtStyle.StatTrack.WithAlpha(0.9f));
             var fr = new Rect(tr.x, tr.y, Mathf.Max(2f, tr.width * Mathf.Clamp01(BarShown(name, frac, calm))), tr.height);
             if (calm)
             {
@@ -525,12 +531,12 @@ namespace Arena
                     Ui.Fill(new Rect(er.x, er.y, er.width, er.height * 0.6f), extraC);
                     Ui.Fill(new Rect(er.x, er.y + 1f, er.width, 2f), Color.Lerp(extraC, Color.white, 0.55f));
                     for (float x = er.x + 6f; x < er.xMax - 1f; x += 6f)  // plate seams
-                        Ui.Fill(new Rect(x, er.y, 1f, er.height), new Color(0.02f, 0.04f, 0.08f, 0.6f));
+                        Ui.Fill(new Rect(x, er.y, 1f, er.height), CrtStyle.StatTrack.WithAlpha(0.6f));
                 }
             }
             var vr = new Rect(r.xMax - valW, r.y, valW, r.height);
             int s = FitSize(value, 13, 10, vr.width);
-            Ui.Label(vr, value, s, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleRight, true);
+            Ui.Label(vr, value, s, CrtStyle.BrightText, TextAnchor.MiddleRight, true);
         }
     }
 }

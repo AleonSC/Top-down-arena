@@ -34,6 +34,7 @@ namespace Arena
                 return;
             leaveT = 0f;
             enterT = -1f;
+            crtEntry = false;  // (leaving mid New run boot: the next entrance is the plain one, and the leave isn't tinted blue)
             crtLeave = LobbyFxOn;  // with effects on: the CRT power-cycle (LobbyCrtLeave.cs)
             // The card shrinks back into the menu's box; show the state the menu will reset to (the buttons, not the Play
             // picker you may have launched from) so it doesn't jump when the menu takes over (MenuIntro.cs does the same reset).
@@ -57,7 +58,10 @@ namespace Arena
                 }
             }
             if (session.Screen == AppScreen.Lobby && enterLastScreen == AppScreen.Menu)
+            {
                 enterT = 0f;
+                ResetLobbyUi();  // (LobbyUi.cs: no window or typed name left over from the last lobby)
+            }
             enterLastScreen = session.Screen;
             if (enterT < 0f)
                 return;
@@ -200,9 +204,7 @@ namespace Arena
             float k = Seg(e, a, b);
             if (k <= 0f || Event.current.type != EventType.Repaint)
                 return;
-            bool holo = LobbyFxOn && !pieceFade;
-            if (pieceFade)
-                dx = dy = 0f;
+            bool holo = LobbyFxOn;
             float s = EaseOut(k);
             var shown = clip;
             if (holo)
@@ -230,7 +232,7 @@ namespace Arena
             GUI.EndGroup();
             Ui.Alpha = 1f;
             GUI.color = old;
-            if (holo && !pieceQuiet)
+            if (holo)
                 HoloBoot.Over(clip, e - a, b - a);
         }
 

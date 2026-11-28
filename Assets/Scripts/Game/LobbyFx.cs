@@ -33,7 +33,7 @@ namespace Arena
                     return;
                 float y = r.y + r.height * Reveal(e, wipe);
                 Ui.Glow(new Rect(r.x, y - 2f, r.width, 4f), ink, 0.25f);
-                Ui.Fill(new Rect(r.x, y - 1f, r.width, 2f), new Color(0.92f, 0.96f, 1f, 0.45f));
+                Ui.Fill(new Rect(r.x, y - 1f, r.width, 2f), CrtStyle.WipeLine.WithAlpha(0.45f));
                 return;
             }
             float f = (e - wipe) / Flicker;
@@ -75,7 +75,7 @@ namespace Arena
                     break;
                 float y = Mathf.Max(y0, r.y), h = Mathf.Min(y0 + step, r.yMax) - y;
                 if (h > 0f)
-                    Ui.Fill(new Rect(r.x, y, r.width, h), new Color(0.01f, 0.012f, 0.03f, (i + 0.5f) / FeatherBands));
+                    Ui.Fill(new Rect(r.x, y, r.width, h), CrtStyle.FeatherShade.WithAlpha((i + 0.5f) / FeatherBands));
             }
             float ly = edge + Feather * 0.15f;
             if (ly > r.y && ly < r.yMax)
@@ -208,7 +208,7 @@ namespace Arena
                     if (q < 0f) break;
                     Vector2 tp = q < 8f ? new Vector2(x0 + q, y0) : q < 8f + rise ? new Vector2(gx, y0 - (q - 8f)) : new Vector2(gx - (q - 8f - rise), y1);
                     float sz = i == 0 ? 4f : 2f;
-                    Ui.Fill(new Rect(Mathf.Round(tp.x - sz / 2f + 0.5f), Mathf.Round(tp.y - sz / 2f + 0.5f), sz, sz), new Color(Mathf.Lerp(good.r, 1f, 0.5f * tail), Mathf.Lerp(good.g, 1f, 0.5f * tail), Mathf.Lerp(good.b, 1f, 0.5f * tail), tail));
+                    Ui.Fill(new Rect(Mathf.Round(tp.x - sz / 2f + 0.5f), Mathf.Round(tp.y - sz / 2f + 0.5f), sz, sz), Color.Lerp(good, Color.white, 0.5f * tail).WithAlpha(tail));
                 }
             }
             const float burstAt = ReadyPulse;
@@ -218,7 +218,7 @@ namespace Arena
                 float k = (el - burstAt) / ReadyBurst, ease = 1f - (1f - k) * (1f - k) * (1f - k), g = ease * 10f;
                 CrtKit.Frame(new Rect(card.x - g, card.y - g, card.width + g * 2f, card.height + g * 2f), 1f, good.WithAlpha(0.7f * (1f - k)));
                 Ui.Fill(card, good.WithAlpha(0.12f * (1f - k)));
-                Ui.Fill(new Rect(card.x + card.width * ease, card.y, 2f, card.height), new Color(0.92f, 1f, 0.95f, 0.45f * (1f - k)));
+                Ui.Fill(new Rect(card.x + card.width * ease, card.y, 2f, card.height), CrtStyle.ReadyScan.WithAlpha(0.45f * (1f - k)));
             }
             // While ready: a thin green line round the card, breathing slowly (no blur).
             if (e.Ready && el >= burstAt)

@@ -149,6 +149,7 @@ namespace Arena
         readonly List<MysteryKind> mysteryKinds = new List<MysteryKind>();
         readonly List<V2> ambushPending = new List<V2>();  // enemy rooms opened between waves: their enemies come as the wave starts
         readonly List<MysteryRoom> ambushSizes = new List<MysteryRoom>();
+        float ambushHoldT;  // host: a breach wave's warning is playing (everyone held still): the pending ambushes wait it out
         int mysteryMapCount = -1;  // Expanded.Count when the plans were last checked against the map
 
         void ResetMysteryDoors()
@@ -159,6 +160,7 @@ namespace Arena
             mysteryKinds.Clear();
             ambushPending.Clear();
             ambushSizes.Clear();
+            ambushHoldT = 0f;
             MysteryOpened.Clear();
             mysteryMapCount = -1;
         }
@@ -557,7 +559,23 @@ namespace Arena
             DoLog("ambush: " + n + " enemies swarm out of a mystery room");
         }
 
-        /// Host, as a wave starts: the ambushes opened between waves spring.
+        /// Host, as a wave starts (once it's built): the ambushes opened between waves spring, or on a breach wave once its
+        /// warning is over (Breaches.WarnTime: everyone stands still while the cameras tour, so an ambush then was a free kill).
+        void StartPendingAmbushes()
+        {
+            ambushHoldT = BreachesOn && ModeRules.Extras ? Breaches.WarnTime(ActiveBreaches.Length) : 0f;
+            if (ambushHoldT <= 0f)
+                SpringPendingAmbushes();
+        }
+
+        /// Host, each Fighting tick: held ambushes spring when the breach warning ends.
+        void TickPendingAmbushes(float dt)
+        {
+            if (ambushPending.Count > 0 && (ambushHoldT -= dt) <= 0f)
+                SpringPendingAmbushes();
+        }
+
+        /// Host: the ambushes opened between waves spring.
         void SpringPendingAmbushes()
         {
             if (!IsHost || ambushPending.Count == 0)
