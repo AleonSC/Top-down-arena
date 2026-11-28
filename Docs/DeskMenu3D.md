@@ -52,11 +52,18 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - The camera looks at the desk almost front-on (`DeskDir`), the keyboard centred under the monitor (`DeskKb`).
 - The disks are flat cards up close in front of the camera, laid out as the 2D carousel (`DeskCarRect` from `CarRect`,
   `DeskCarPose` at `DeskCarDepth`), endless, dimmer toward the ends; the picked one flies from the middle into the drive,
-  growing to its real size and tipping flat (`DeskDiskPath`).
-- Who's playing?'s keys and windows are the lobby loadout's (`DeskWho.cs`): DISK IN HAND, the drive's readout, ‹ ›,
+  growing to its real size and tipping flat (`DeskDiskPath`). Their faces are unlit (the glass's material), so the label art isn't
+  washed out by the lamp; the side disks' fade is drawn into the face (`DeskDisk.dim`).
+- Who's playing?'s keys and windows are the lobby loadout's (`DeskWho.cs`): ‹ ›,
   MANAGE PROFILES / INSERT DISK / NEW PROFILE, RENAME / DELETE under the disk, the name box.
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
+
+## Neon sign (Nov 28)
+
+Picked B of the lamp mockups (https://claude.ai/artifact/63FpHZF3GixKARvqLkajLe): the hexagon and chevron as a standing neon sign
+left of the monitor (`DeskNeonSign.cs`); the tubes are emissive with a point light, the halo is drawn on the UI (no bloom in the
+built-in pipeline), and it flickers now and then.
 
 ## The lobby (Nov 28)
 
