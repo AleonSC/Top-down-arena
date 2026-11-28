@@ -17,7 +17,9 @@ boot-power        whotr     PROFTR=4.2,0
 eject-pop         whotr     PROFEJ=0.9,0
 menu-join         menu      JOINOPEN=1
 menu-settings     menu      MENUSET=-1
+menu-set-audio    menu      MENUSET=0
 menu-set-fx       menu      MENUSET=1
+menu-set-gameplay menu      MENUSET=2
 menu-set-keys     menu      MENUSET=3
 profile           profile
 cosmetics         cosmetics
@@ -26,11 +28,11 @@ cosmetics-chicken cosmetics SECTION=7 SKINKIT=Knight,Dps,0 SKINXP=6500 SKINEQ=tw
 records           records
 records-recent    records   SECTION=4
 howto             lobby     LOBBYMENU=howto
-# Settings (main menu); SECTION = group: 0 Audio, 1 Visual effects, 2 Gameplay, 3 Keybinds
-settings-audio    settings  SECTION=0
-settings-fx       settings  SECTION=1
-settings-gameplay settings  SECTION=2
-settings-keys     settings  SECTION=3
+# Settings (pause and lobby menus); PAUSESET = group: 0 Audio, 1 Visual effects, 2 Gameplay, 3 Keybinds
+settings-audio    pause     PAUSESET=0
+settings-fx       pause     PAUSESET=1
+settings-gameplay pause     PAUSESET=2
+settings-keys     pause     PAUSESET=3
 # Lobby; LOBBYTAB: 0 loadout, 2 modifiers, 3 difficulty, 5 perks; the Game Mode screen: 4 boss hunt, 8 quick play (boss hunt needs its mode: HUNT=1)
 lobby             lobby
 lobby-mods        lobby     LOBBYTAB=2
@@ -74,7 +76,6 @@ tab-build         tab       23 12.2 1 STATSTAB=1
 tab-team          tab       23 12.2 3 STATSTAB=2 NOISY=1
 tab-switching     tab       23 12.2 1 STATSTAB=0 HOLOAT=0.2
 pause             pause
-pause-settings    pause     PAUSESET=2
 pause-confirm     pause     PAUSECONFIRM=1
 # Between rounds and the end
 wave-cleared      hud       4 12.2 3 WAVECLEARED=1 NOISY=1

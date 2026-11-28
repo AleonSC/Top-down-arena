@@ -78,6 +78,13 @@ namespace Arena
         readonly Dictionary<string, UnityWebRequest> decodeJobs = new Dictionary<string, UnityWebRequest>();
 
         /// Look in the music folder and put what's there in the player's list. Cheap: nothing is decoded until a track is played.
+        /// The folder for your own tracks, in the file browser (made first if it isn't there).
+        static void OpenMusicFolder()
+        {
+            Directory.CreateDirectory(MusicFolder);
+            Application.OpenURL("file:///" + MusicFolder.Replace('\\', '/'));
+        }
+
         void ScanCustomMusic()
         {
             var files = CustomMusic.Scan(MusicFolder);
@@ -269,10 +276,7 @@ namespace Arena
 
             bool boss = SwitchRow(new Rect(x, y, w - 250f, 40f), juke.BossThemes, "Boss themes still play", "A boss fight plays its own theme, then yours returns");
             if (DkKey(new Rect(x + w - 240f, y + 5f, 132f, 30f), "Open folder", Ui.Neutral, false, 13))
-            {
-                Directory.CreateDirectory(MusicFolder);
-                Application.OpenURL("file:///" + MusicFolder.Replace('\\', '/'));
-            }
+                OpenMusicFolder();
             if (DkKey(new Rect(x + w - 100f, y + 5f, 100f, 30f), "Rescan", Ui.Neutral, false, 13))
                 ScanCustomMusic();
             if (boss != juke.BossThemes)

@@ -626,7 +626,7 @@ namespace Arena
                 }
                 return false;
             }
-            if (settingsOpen || profileOpen)
+            if (profileOpen)
                 return false;
             switch (c)
             {

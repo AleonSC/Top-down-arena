@@ -41,7 +41,7 @@ namespace Arena
                 TickTitleTyping();  // which types the title too
                 return;
             }
-            if (onMenu && !menuIntroDone && !whoOpen && !settingsOpen && !profileOpen)
+            if (onMenu && !menuIntroDone && !whoOpen && !profileOpen)
             {
                 menuIntroDone = true;
                 menuIntroT = 0f;

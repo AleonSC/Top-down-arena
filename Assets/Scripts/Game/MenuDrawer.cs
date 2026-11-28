@@ -178,7 +178,7 @@ namespace Arena
             DrawCabWindow();
             if (pauseSettings)
             {
-                DrawSettingsCabinet(true);
+                DrawSettingsCabinet();
                 return;
             }
             LobbyMenuKeys();
@@ -196,7 +196,7 @@ namespace Arena
         List<MenuRow> LobbyMenuRows() => new List<MenuRow>
         {
             new MenuRow("LOBBY", "Close this menu", "ui_play", Ui.Primary, CloseLobbyMenu) { Key = "Esc" },
-            new MenuRow("SETTINGS", "Audio, visual effects, aim line", "ui_gear", new Color(0.6f, 0.66f, 0.82f), () => { pauseSettings = true; CloseCabWindow(); }),
+            new MenuRow("SETTINGS", "Audio, effects, gameplay, keys", "ui_gear", new Color(0.6f, 0.66f, 0.82f), () => { pauseSettings = true; CloseCabWindow(); }),
             new MenuRow("HOW TO PLAY", "Controls and tips", "ui_help", HowToColor, () => { pauseHowTo = true; OpenCabWindow(2); }),  // a window beside the list
             new MenuRow("WIKI", "Look anything up", "ui_book", CrtStyle.Gold, () => OpenWiki()),  // WikiPick.cs
             new MenuRow("QUIT GAME", "Close the game", "ui_power", new Color(1f, 0.45f, 0.5f), Application.Quit) { Danger = true },
@@ -211,7 +211,7 @@ namespace Arena
         List<MenuRow> PauseMenuRows() => new List<MenuRow>
         {
             new MenuRow("RESUME", "Back into wave " + Mathf.Max(1, game.ShownWave), "ui_play", Ui.Primary, ResumeGame) { Key = "Esc" },
-            new MenuRow("SETTINGS", "Audio, visual effects, aim line", "ui_gear", new Color(0.6f, 0.66f, 0.82f), () => { pauseSettings = true; CloseCabWindow(); }),
+            new MenuRow("SETTINGS", "Audio, effects, gameplay, keys", "ui_gear", new Color(0.6f, 0.66f, 0.82f), () => { pauseSettings = true; CloseCabWindow(); }),
             new MenuRow("HOW TO PLAY", "Controls and tips", "ui_help", HowToColor, () => { pauseHowTo = true; OpenCabWindow(2); }),
             new MenuRow("WIKI", "Look anything up", "ui_book", CrtStyle.Gold, () => OpenWiki()),  // WikiPick.cs
             new MenuRow("QUIT", CanQuitToLobby ? "Back to the lobby, or out to the desktop" : "Out to the desktop", "ui_power", new Color(1f, 0.6f, 0.45f), () =>
@@ -242,7 +242,7 @@ namespace Arena
             DrawCabWindow();  // (first: it comes out from behind the cabinet)
             if (pauseSettings)
             {
-                DrawSettingsCabinet(true);
+                DrawSettingsCabinet();
                 return;
             }
             PauseKeys();
@@ -263,7 +263,7 @@ namespace Arena
             DrawMenuRows(PauseMenuRows(), ref pauseSel);
             EndDrawerScreen();
             DrawRunStatsKey();
-            CabFoot(null, "HOLD TAB RUN STATS & BUILD   H HIDE HUD");
+            CabFoot(null, "HOLD TAB RUN STATS & BUILD   " + Keybinds.KeyName(Keybinds.Get(KeyAction.ToggleHud)).ToUpperInvariant() + " CYCLES THE HUD");
             EndDrawer();
             DrawTip(true);
         }
@@ -410,37 +410,21 @@ namespace Arena
 
         static readonly string[] SettingsGroups = { "Audio", "Visual effects", "Gameplay", "Keybinds" };
 
-        /// Settings from the main menu or the lobby's button: the cabinet with its four sections, each opening a window.
-        /// (The pause and lobby menus switch their own cabinet to the same list, DrawSettingsCabinet.)
-        void DrawSettingsWindow()
+        /// The pause or lobby menu's cabinet as Audio / Visual effects / Gameplay / Keybinds with a digital Back key under them: Back
+        /// returns to that menu's list (the text retypes). (The main menu's Settings is the bay's, BaySettings.cs.)
+        void DrawSettingsCabinet()
         {
-            DrawerIn("settings", true);
-            settingsGroup = Mathf.Clamp(settingsGroup, 0, SettingsGroups.Length - 1);
-            if (!cabWin && !WindowClosing)
-                OpenCabWindow(1);  // the section's window opens with the cabinet: its X is how Settings closes
-            cabHolo = true;  // the holo look (MenuHolo.cs, Docs/Mockups/settings-holo.html)
-            DrawCabWindow();  // (first: it comes out from behind the cabinet)
-            DrawSettingsCabinet(false);
-            cabHolo = false;
-        }
-
-        /// The cabinet's list as Audio / Visual effects / Gameplay / Keybinds with a digital Back key under them. `paused`: in the pause or
-        /// lobby menu, where Back returns to that menu's list (the text retypes); else it slides the whole cabinet out.
-        void DrawSettingsCabinet(bool paused)
-        {
-            cabBootLog = paused ? "> LINK OK   > SAVE OK   > SETTINGS" : "> LINK OK   > SAVE OK";
+            cabBootLog = "> LINK OK   > SAVE OK   > SETTINGS";
             cabGlass = true;  // the Tab screen's hologram glass, like the pause and lobby menus
             BeginDrawer("SETTINGS", Ui.Accent, 1f, "Pick one to open it");
             cabGlass = false;
             string[] lines = { "Volume for each kind of sound", "What the fight looks like", "Aim line, the HUD, the network port", "Change your controls" };
             string[] gicons = { "pulse", "nova", "crosshair", "ui_pencil" };
             Color[] gcols = { new Color(0.5f, 0.69f, 1f), CrtStyle.Gold, new Color(0.55f, 1f, 0.55f), new Color(1f, 0.62f, 0.5f) };
-            float y = cabScreen.y + 10f, linkY = -1f;
+            float y = cabScreen.y + 10f;
             for (int i = 0; i < SettingsGroups.Length; i++)
             {
                 bool on = cabWin && cabKind == 1 && cabWinOutAt < 0f && settingsGroup == i;
-                if (on)
-                    linkY = CabY + 1f + y + 38f;  // (on screen: the row's middle)
                 if (DrawerRow(new Rect(34f, y, CabRowW, 76f), PixelArt.Get(gicons[i]), SettingsGroups[i], lines[i], null, null, gcols[i], on))
                 {
                     settingsGroup = i;
@@ -449,23 +433,11 @@ namespace Arena
                 y += 80f;
             }
             EndDrawerScreen();
-            if (!paused)
-            {
-                EndDrawer();
-                if (linkY >= 0f)
-                    DrawSettingsLink(linkY, gcols[settingsGroup]);  // the open section's row, linked to its window (MenuHolo.cs)
-                return;  // (no Back key: the window's X closes Settings, as does Esc)
-            }
-            if (CabBackKey(y, paused ? "Back to the menu" : "Close settings"))
+            if (CabBackKey(y, "Back to the menu"))
             {
                 Keybinds.Listening = -1;
-                if (paused)
-                {
-                    pauseSettings = false;  // the list retypes to the menu's
-                    CloseCabWindow();
-                }
-                else
-                    CloseWindow(() => settingsOpen = false);  // it slides out first (WindowAnim.cs)
+                pauseSettings = false;  // the list retypes to the menu's
+                CloseCabWindow();
             }
             EndDrawer();
         }
@@ -503,7 +475,7 @@ namespace Arena
                     bool changed = false;
                     changed |= VolumeSlider(x, ref y, w, "Master", ref sounds.Master, col);
                     changed |= VolumeSlider(x, ref y, w, "Music", ref sounds.Music, col);
-                    changed |= VolumeSlider(x, ref y, w, "Your Weapons", ref sounds.Weapons, col);
+                    changed |= VolumeSlider(x, ref y, w, "Your weapons", ref sounds.Weapons, col);
                     changed |= VolumeSlider(x, ref y, w, "Enemies", ref sounds.Enemies, col);
                     changed |= VolumeSlider(x, ref y, w, "Effects  (explosions, abilities, the menus)", ref sounds.Effects, col);
                     bool m2 = SwitchRow(new Rect(x, y + 4f, w, 54f), sounds.Muted, "Mute all sound", "Everything off at once; the volumes are kept", Keybinds.NameOrNull(KeyAction.Mute));
@@ -533,13 +505,13 @@ namespace Arena
                     if (labels2 != nameLabels)
                         SetNameLabels(labels2);
                     y += 66f;
-                    WinLabel(new Rect(x, y, w, 24f), "HUD", "H cycles it; a slim boss bar stays when it's hidden");
+                    WinLabel(new Rect(x, y, w, 24f), "HUD", Keybinds.KeyName(Keybinds.Get(KeyAction.ToggleHud)) + " cycles it; a slim boss bar stays when it's hidden");
                     int hudPick = WinChoices(new Rect(x, y + 46f, w, 34f), HudModeNames, hudMode);  // (under the line, not over it)
                     if (hudPick != hudMode)
                         SetHudMode(hudPick);
                     DashLine(x, y + 88f, w);
                     y += 96f;
-                    float halfW = (w - 36f) / 2f;  // (camera lean and zoom share a row, to leave room for the lag chart's)
+                    float halfW = (w - 36f) / 2f;  // (camera lean and zoom share a row)
                     bool lean2 = SwitchRow(new Rect(x, y, halfW, 54f), camLean, "Camera lean", "The view eases toward where you aim and move");
                     if (lean2 != camLean)
                         SetCamLean(lean2);
@@ -562,12 +534,11 @@ namespace Arena
                     }
                     DashLine(hx, y + 54f, halfW);
                     y += 66f;
-                    y += DrawLagSettingsRow(x, y, w);  // LagChartUi.cs
                     WinLabel(new Rect(x, y + 6f, halfW - 226f, 48f), "Teammate shots", "Their bullets' opacity");
                     float mate = Mathf.Max(0.25f, WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), mateShotAlpha));
                     if (Mathf.Abs(mate - mateShotAlpha) > 0.0001f)
                         SetMateShotAlpha(mate);
-                    WinLabel(new Rect(hx, y + 6f, halfW - 236f, 48f), "First-person", "Mouse turn speed (F8)");  // (FirstPerson.cs)
+                    WinLabel(new Rect(hx, y + 6f, halfW - 236f, 48f), "First-person", "Mouse turn speed (F8 view)");  // (FirstPerson.cs)
                     float sens2 = FpSensSlider(new Rect(hx + halfW - 226f, y + 9f, 226f, 48f), FpSensSetting);
                     if (Mathf.Abs(sens2 - FpSensSetting) > 0.0001f)
                         SetFpSens(sens2);
@@ -618,7 +589,7 @@ namespace Arena
             y += 74f;
             bool names = SwitchRow(new Rect(x, y, half, 54f), fxCallouts, "Ability names", "Each ability's name over whoever casts it");
             if (names != fxCallouts) { fxCallouts = names; changed = true; }
-            bool calm = SwitchRow(new Rect(x + half + 36f, y, half, 54f), fxReduced, "Reduced effects", "No screen shake, hit-pause or white flashes");
+            bool calm = SwitchRow(new Rect(x + half + 36f, y, half, 54f), fxReduced, "Reduced effects", "No shake, hit-pause or flashes; calm menus");
             if (calm != fxReduced) { fxReduced = calm; changed = true; }
             // Lighting (LightingLook.cs): on / off as a lamp key by the title, Hard or Soft shadow edges; the floor dim beside it
             y += 66f;
@@ -817,27 +788,41 @@ namespace Arena
         static readonly HowTo[] HowToTopics =
         {
             new HowTo { Name = "Controls", Icon = "ui_help", Color = new Color(0.6f, 0.75f, 1f), Keys = true, Intro = "Keyboard and mouse. Ability keys show on the bar at the bottom." },
-            new HowTo { Name = "The basics", Icon = "crosshair", Color = new Color(1f, 0.55f, 0.5f), Intro = "Survive 50 waves with a boss every fifth one, or take a Boss Hunt: ten waves ending in one boss.",
-                Tips = new[,] { { "Hitbox", "Your hitbox is the small ring in the middle of your character, with a coloured dot at its centre. Only the ring's inside can be hit, not the whole body.", "0" }, { "Wrap around", "Walk off an edge to come in on the other side. Enemies and bullets can't follow.", "1" },
+            new HowTo { Name = "The basics", Icon = "crosshair", Color = new Color(1f, 0.55f, 0.5f), Intro = "Pick a mode in the lobby, then survive the waves and beat the bosses.",
+                Tips = new[,] { { "Modes", "Quick Play: ten waves and a boss. Campaign: 100 waves, a boss after every 10th. Boss Hunt: twenty steps to one boss. Survival: one clock, no waves. Training: drills.", "icon:ui_play" },
+                    { "Hitbox", "Your hitbox is the small ring in the middle of your character, with a coloured dot at its centre. Only the ring's inside can be hit, not the whole body.", "0" },
+                    { "The arena", "Quick Play and the Campaign start in a walled hub that grows rooms as you play. The open arena (Boss Hunts, Simple Arena) wraps round: enemies and bullets can't follow.", "1" },
                     { "Roles", "Enemies prefer to target the Tank. A Healer's aura heals allies nearby. DPS hits hardest.", "8" }, { "Health orbs", "Kills sometimes drop green orbs that heal you. They drift toward you when you're close.", "9" },
-                    { "Dodge", "A tiny dash with a moment of invulnerability. Double tap a movement key or press {Dodge}.", "icon:blink" } } },
+                    { "Dodge", "A tiny dash with a moment of invulnerability. Double tap a movement key or press {Dodge}.", "icon:blink" },
+                    { "Lives", "If everyone goes down with a life left (Easy 3, Normal 2, Hard 1), the host can replay the wave. With none left, the run is over.", "icon:heart" } } },
             new HowTo { Name = "Fighting", Icon = "guard_reinforced", Color = new Color(0.55f, 0.8f, 1f), Intro = "Read the shots, parry what you can, and let your abilities grow.",
                 Tips = new[,] { { "Perfect parry", "Raise your parry just as a shot arrives: blocked bullets fly back at enemies and cost nothing.", "7" }, { "Boss shots", "Dark-cored shots are a boss's: violet ones wear blockers down, red ones can't be blocked.", "5" },
-                    { "Boss bodies", "Touching a boss hurts and shoves you back. Parry up close to get past its fire.", "12" }, { "Status icons", "Snowflake = frozen, arrows = slowed, blue drop = wet, flame = burning, drop = bleeding, crosshair = marked.", "2" },
+                    { "Boss bodies", "Touching a boss hurts and shoves you back. Parry up close to get past its fire.", "12" },
+                    { "Status icons", "Snowflake = frozen or chilled, arrows = slowed, drop on a wave = wet, flame = burning, drop = bleeding, crosshair = marked, bolt = charged, cracks = brittle, sun = dazzled.", "2" },
                     { "Ability mastery", "Each ability's mastery rises from 1 to 5 as you use it in fights. Mastery 5 unlocks a capstone.", "10" } } },
             new HowTo { Name = "Between waves", Icon = "ui_star", Color = CrtStyle.Gold, Intro = "Each break: pick upgrades, open what the wave left behind, then the next wave.",
                 Tips = new[,] { { "Upgrades", "Levels give upgrade picks at the end of each wave; bosses give legendary ones.", "4" }, { "Treasure chests", "Now and then a chest appears: touch it and everyone gets their own item. Stand on it to take ({Interact}) or throw away ({DiscardItem}) yours.", "icon:ui_coin" },
-                    { "Rerolls", "Don't like the cards? Reroll them: you start with 2 and get 2 more for every boss.", "icon:ui_arrow" }, { "Downed", "At 0 HP you're downed: stand by a downed ally for a few seconds (4 s on Normal) to revive them. Clearing a wave brings everyone back.", "3" } } },
-            new HowTo { Name = "Data Gates", Icon = "blink", Color = new Color(0.45f, 0.9f, 1f), Portal = true, Intro = "Once every five waves a Data Gate opens in the break. Everyone alive stands in it to go through. Win the challenge for a prize pick; lose it and you're simply sent back.",
+                    { "Rerolls", "Don't like the cards? Reroll them ({Reroll}): you start with 2 and get 2 more for every boss.", "icon:ui_arrow" }, { "Downed", "At 0 HP you're downed: stand by a downed ally for a few seconds (4 s on Normal) to revive them. Clearing a wave brings everyone back.", "3" },
+                    { "Ready up", "Press {ReadyUp} once your picks are done: the next wave starts when everyone is ready.", "icon:ui_check" } } },
+            new HowTo { Name = "Gear and gold", Icon = "grenade", Color = new Color(1f, 0.7f, 0.4f), Intro = "What you carry, find and spend on the way. Rooms, gold and vectors are the growing arena's (Quick Play, Campaign).",
+                Tips = new[,] { { "Gadgets", "One in hand, up to 4 in the bag. Tap {Gadget} to use it; hold and let go to throw it to a teammate. Hold {GadgetWheel} to swap.", "icon:grenade" },
+                    { "Interact", "{Interact} uses what you stand by: take a chest item, open a mystery door, shut a gate, open a room shop again.", "icon:ui_cursor" },
+                    { "Gold", "Kills drop gold coins; you only see and pick up your own. Spend it in the shop rooms, like the Black Market.", "icon:ui_coin" },
+                    { "Vectors and rooms", "Build the arena out with piece cards at its door spots. Vectors pay for gates, mystery doors and the Builder Shop's cards.", "icon:compass" },
+                    { "Relics", "Found on the map mid-run. You hold one at a time.", "icon:gift" },
+                    { "Map", "{Map} cycles the minimap, the full map and no map.", "icon:floorkit" } } },
+            new HowTo { Name = "Data Gates", Icon = "blink", Color = new Color(0.45f, 0.9f, 1f), Portal = true, Intro = "Once every ten waves a Data Gate opens in the break. Everyone alive stands in it to go through. Win the challenge for a prize pick; lose it and you're simply sent back.",
                 Tips = new[,] { { "Defend the Crystal", "Keep it alive for 40 s. Most enemies go for it.", "icon:shield" }, { "The Gatekeeper", "A mini-boss: slip the ring's gap, step off its charge line.", "icon:ui_skull" },
-                    { "Kill Rush", "40 kills in 40 s, weak enemies from every side.", "icon:bolt" }, { "Hold the Zones", "Stand in each zone until it fills. An enemy in it slows you.", "icon:pulse" },
+                    { "Kill Rush", "40 kills in 40 s, weak enemies from every side.", "icon:bolt" }, { "Hold the Zones", "Stand in each zone until it fills. An enemy in it slows the fill.", "icon:pulse" },
                     { "Mirror Match", "A shadow of each of you, fighting your way. Beat your own.", "icon:mirror" }, { "The prize", "Touch the altar: a rare-or-better pick, sometimes a legendary.", "icon:ui_star" } } },
-            new HowTo { Name = "Paths and modifiers", Icon = "snow", Color = new Color(0.65f, 0.92f, 1f), Intro = "Each stretch between bosses can play differently.",
-                Tips = new[,] { { "Paths", "After each boss the host picks a path. More skulls: harder waves, better prize. The Bazaar has a shop.", "11" }, { "Modifiers", "Chosen in the lobby: rules for the whole run, like Glass Cannon or Hunted. Some make it easier.", "icon:ui_skull" },
-                    { "Difficulty", "Easy to Nightmare, or Custom with every number on a slider. Set in the lobby.", "icon:ui_gear" } } },
+            new HowTo { Name = "Modifiers and perks", Icon = "snow", Color = new Color(0.65f, 0.92f, 1f), Intro = "Rules you set before a run, in the lobby.",
+                Tips = new[,] { { "Difficulty", "Easy to Nightmare, or Custom with every number on a slider. The host sets it.", "icon:ui_gear" },
+                    { "Modifiers", "Rules for the whole run, like Glass Cannon or Hunted. Some make it easier. The host picks them.", "icon:ui_skull" },
+                    { "Perks", "Your own rules, picked in the lobby's Perks view: win a boss's Boss Hunt to unlock its perk. One slot to start, more as you win.", "icon:perk_bag" },
+                    { "Paths", "With Simple Arena on, the host picks a path after each boss. More skulls: harder waves, better prize. The Bazaar has a shop.", "11" } } },
             new HowTo { Name = "Playing together", Icon = "link", Color = new Color(0.55f, 1f, 0.6f), Intro = "Up to three players, one hosting.",
                 Tips = new[,] { { "Co-op", "1 to 3 players: one hosts, the others join (Tailscale makes this easy).", "6" }, { "Reviving", "Stand by a downed ally to bring them back. Healers and some upgrades do it faster.", "3" },
-                    { "Pings and emotes", "Tap the ping key to mark your cursor, hold it for the wheel. Hold the emote key to cheer on your team.", "icon:ui_arrow" },
+                    { "Pings and emotes", "Tap {Ping} to mark your cursor, hold it for the wheel. Hold {Emote} to cheer on your team.", "icon:ui_arrow" },
                     { "Practice", "Try your loadout in the lobby's window: spar with your party and spawn enemies while you wait.", "icon:ui_star" },
                     { "Pausing", "Anyone can pause: it pauses the run for everyone until someone resumes.", "icon:ui_play" } } },
         };

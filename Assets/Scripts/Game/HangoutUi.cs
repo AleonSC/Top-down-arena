@@ -30,7 +30,7 @@ namespace Arena
         bool PracticeShown => session.Screen == AppScreen.Lobby && lobbyTab == PracticeTab && game.Practicing;
 
         /// Your keys play it: shown, the swap done, nothing over it, and the mouse over the window.
-        bool PracticeLive => PracticeShown && !PracticeFxOn && practiceMouseOver && !lobbyMenuOpen && !settingsOpen && inspectId < 0
+        bool PracticeLive => PracticeShown && !PracticeFxOn && practiceMouseOver && !lobbyMenuOpen && inspectId < 0
             && GUIUtility.keyboardControl == 0;
 
         /// The lobby's Practice key: open the room if it isn't up (the host starts it for the party), and look at it.

@@ -5,8 +5,8 @@ namespace Arena
 {
     /// The main menu's Settings, on the case's bay screen (Docs/Mockups/menu-settings-bay.html): the SETTINGS key rolls the shutter up onto
     /// SETTINGS_ with four tiles (Audio, Visual effects, Gameplay, Keybinds); picking one switches the little tube off to a bright line and on
-    /// again with that group's settings, all on the same screen: bar sliders with − and +, ON / OFF keys, rows of choices, key caps to rebind,
-    /// the network port. ‹ BACK (or Esc) returns to the tiles; SETTINGS again (or Esc on the tiles) rolls the shutter down. Each change
+    /// again with that group's settings, all on the same screen: bar sliders with − and +, ON / OFF keys, rows of choices, the music player,
+    /// key caps to rebind (as the drawer's Keybinds page: a second key, ↺, right click clears, LEFT / RIGHT CLICK for Fire and Parry), the network port. ‹ BACK (or Esc) returns to the tiles; SETTINGS again (or Esc on the tiles) rolls the shutter down. Each change
     /// flashes SAVED. The values and their saving are Settings' own (MenuDrawer.cs); the lobby and pause menus keep the drawer.
     public partial class ArenaApp
     {
@@ -16,7 +16,7 @@ namespace Arena
         float menuSetSwitchAt = -10f, menuSetShownAt, menuSetSavedAt = -10f, menuSetScroll;
         const float SetOffLen = 0.14f, SetOnLen = 0.18f;
 
-        static readonly string[] SetSubs = { "5 VOLUMES · MUTE", "GLOW · SHAKE · CRT", "AIM · HUD · NETWORK", "CHANGE YOUR CONTROLS" };
+        static readonly string[] SetSubs = { "5 VOLUMES · MUTE", "GLOW · SHAKE · LIGHTING", "AIM · HUD · NETWORK", "CHANGE YOUR CONTROLS" };
         static readonly string[] SetIcons = { "pulse", "nova", "crosshair", "ui_pencil" };
 
         /// SETTINGS on the case: roll the shutter up onto the tiles, or back down.
@@ -52,6 +52,8 @@ namespace Arena
             menuSetGroup = g;
             menuSetSwitchAt = fxOn && !fxReduced ? Time.unscaledTime : -10f;
             Keybinds.Listening = -1;
+            if (g == 0)
+                ScanCustomMusic();  // the music player's list picks up files added since last time
             MenuSound(Sfx.BayTick, 0.5f);
         }
 
@@ -185,7 +187,11 @@ namespace Arena
                 Ui.Fill(new Rect(view.xMax - 3f, view.y, 2f, view.height), CrtStyle.Ink.WithAlpha(0.1f));
                 Ui.Fill(new Rect(view.xMax - 4f, ty, 4f, th), CrtStyle.Dim);
             }
-            CrtUi.Text(new Rect(scr.x + 16f, scr.yMax - 24f, 200f, 14f), SettingsGroups[g].ToUpperInvariant(), 10, CrtStyle.Dim, TextAnchor.MiddleLeft, false, calm);
+            string info = g == 3 ? SetKeysInfo() : null;
+            if (info != null)  // Keybinds: what a key does (hover), or the last change's notice
+                Ui.Label(new Rect(scr.x + 16f, scr.yMax - 28f, scr.width - 140f, 22f), info, 9, setKeysNotice ? DriveAmber : CrtStyle.Dim, TextAnchor.MiddleLeft, false, true);
+            else
+                CrtUi.Text(new Rect(scr.x + 16f, scr.yMax - 24f, 200f, 14f), SettingsGroups[g].ToUpperInvariant(), 10, CrtStyle.Dim, TextAnchor.MiddleLeft, false, calm);
             CrtUi.Text(new Rect(scr.xMax - 216f, scr.yMax - 24f, 200f, 14f), Keybinds.Listening >= 0 ? "PRESS A KEY · ESC CANCELS" : "ESC: BACK", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, calm);
         }
 
@@ -206,7 +212,7 @@ namespace Arena
         }
 
         /// A bar of 20 cells (the last four amber when lit), − and + either side and the value: a volume 0 to 1.
-        float SetBar(float y, float w, string title, string line, ref float v, bool live, bool calm, float min = 0f)
+        float SetBar(float y, float w, string title, string line, ref float v, bool live, bool calm, float min = 0f, Func<float, string> show = null)
         {
             SetLabel(y, w, title, line);
             float cellsW = 20f * 6f + 19f * 2f, x1 = w - 30f, x0 = x1 - 22f - cellsW - 22f;
@@ -227,7 +233,7 @@ namespace Arena
                 v = Mathf.Max(min, Mathf.Round(Mathf.Clamp01((ev.mousePosition.x - cells.x) / cells.width) * 20f) / 20f);
                 ev.Use();
             }
-            Ui.Label(new Rect(x1, y + 10f, 30f, 20f), Mathf.RoundToInt(v * 100f).ToString(), 11, CrtStyle.Ink, TextAnchor.MiddleRight, true);
+            Ui.Label(new Rect(x1 - 10f, y + 10f, 40f, 20f), show != null ? show(v) : Mathf.RoundToInt(v * 100f).ToString(), 11, CrtStyle.Ink, TextAnchor.MiddleRight, true);
             if (Mathf.Abs(v - before) > 0.0001f)
                 SetSaved();
             return SetRule(y + 40f, w);
@@ -245,12 +251,12 @@ namespace Arena
             return live && Ui.HitArea(r);
         }
 
-        /// An ON / OFF key.
-        bool SetToggle(ref float y, float w, string title, string line, bool on, bool live, bool calm, string keyHint = null)
+        /// An ON / OFF key. off: greyed (what it changes needs another setting on), still clickable.
+        bool SetToggle(ref float y, float w, string title, string line, bool on, bool live, bool calm, string keyHint = null, bool off = false)
         {
-            SetLabel(y, w, title + (keyHint != null ? "  [" + keyHint + "]" : ""), line);
+            SetLabel(y, w, title + (keyHint != null ? "  [" + keyHint + "]" : ""), line, off);
             bool to = on;
-            if (DkKey(new Rect(w - 56f, y + 8f, 56f, 24f), on ? "ON" : "OFF", on, calm, size: 11, rawSize: true) && live)
+            if (DkKey(new Rect(w - 56f, y + 8f, 56f, 24f), on ? "ON" : "OFF", on, calm, size: 11, rawSize: true, accent: off ? CrtStyle.Dim : (Color?)null) && live)
             {
                 to = !on;
                 SetSaved();
@@ -296,16 +302,16 @@ namespace Arena
             float m = sounds.Master, mu = sounds.Music, wp = sounds.Weapons, en = sounds.Enemies, ef = sounds.Effects;
             y = SetBar(y, w, "Master", "Everything", ref m, live, calm);
             y = SetBar(y, w, "Music", "Menu, battle and boss tracks", ref mu, live, calm);
-            y = SetBar(y, w, "Your weapons", "Your shots and hits", ref wp, live, calm);
+            y = SetBar(y, w, "Your weapons", "Your and your teammates' shots and hits", ref wp, live, calm);
             y = SetBar(y, w, "Enemies", "Their shots, the bosses", ref en, live, calm);
             y = SetBar(y, w, "Effects", "Explosions, abilities, the menus", ref ef, live, calm);
-            bool mute = SetToggle(ref y, w, "Mute all sound", "The volumes are kept", sounds.Muted, live, calm, Keybinds.NameOrNull(KeyAction.Mute));
+            bool mute = SetToggle(ref y, w, "Mute all sound", "Everything off at once; the volumes are kept", sounds.Muted, live, calm, Keybinds.NameOrNull(KeyAction.Mute));
             if (m != sounds.Master || mu != sounds.Music || wp != sounds.Weapons || en != sounds.Enemies || ef != sounds.Effects || mute != sounds.Muted)
             {
                 sounds.Master = m; sounds.Music = mu; sounds.Weapons = wp; sounds.Enemies = en; sounds.Effects = ef; sounds.Muted = mute;
                 SaveAudioSettings();
             }
-            return y;
+            return SetMusic(y + 8f, w, live, calm);
         }
 
         float SetFx(float y, float w, bool live, bool calm)
@@ -313,9 +319,9 @@ namespace Arena
             bool changed = false;
             bool on = SetToggle(ref y, w, "Visual effects", "Glow, sparks, shattering enemies, lighting", fxOn, live, calm);
             if (on != fxOn) { fxOn = on; changed = true; }
-            bool lit = SetToggle(ref y, w, "Dynamic lighting", "Shots, blasts and fire cast shadows", lightsOn, live, calm);
+            bool lit = SetToggle(ref y, w, "Lighting", "Shots, blasts and fire light the floor and cast shadows", lightsOn, live, calm, off: !fxOn);
             if (lit != lightsOn) { lightsOn = lit; changed = true; }
-            int edge = SetChoices(ref y, w, "Shadow edges", "Hard lines, or soft and blurred", new[] { "Hard", "Soft" }, lightsSoft ? 1 : 0, live, calm, !fxOn || !lightsOn);
+            int edge = SetChoices(ref y, w, "Shadows", "Hard lines, or soft and blurred", new[] { "Hard shadows", "Soft shadows" }, lightsSoft ? 1 : 0, live, calm, !fxOn || !lightsOn);
             if ((edge == 1) != lightsSoft) { lightsSoft = edge == 1; changed = true; }
             int dim = SetChoices(ref y, w, "Floor dim", "The floor darker, so the lights stand out", FloorDimNames, floorDim, live, calm, !fxOn || !lightsOn);
             if (dim != floorDim) { floorDim = dim; changed = true; }
@@ -325,11 +331,11 @@ namespace Arena
             if (nums != fxNumbers) { fxNumbers = nums; changed = true; }
             bool names = SetToggle(ref y, w, "Ability names", "Each ability's name over whoever casts it", fxCallouts, live, calm);
             if (names != fxCallouts) { fxCallouts = names; changed = true; }
-            bool red = SetToggle(ref y, w, "Reduced effects", "No screen shake, hit-pause or white flashes", fxReduced, live, calm);
+            bool red = SetToggle(ref y, w, "Reduced effects", "No screen shake, hit-pause or white flashes; calmer menus", fxReduced, live, calm);
             if (red != fxReduced) { fxReduced = red; changed = true; }
             int style = SetChoices(ref y, w, "Arena floor", "The floor's pattern", FloorStyleNames, floorStyle, live, calm, !fxOn);
             if (style != floorStyle) { floorStyle = style; changed = true; }
-            bool bend = SetToggle(ref y, w, "Floor bending", "The grid dips under heavy hits", floorBend, live, calm);
+            bool bend = SetToggle(ref y, w, "Floor bending", "The floor bends round players and ripples from kills", floorBend, live, calm, off: !fxOn);
             if (bend != floorBend) { floorBend = bend; changed = true; }
             if (changed)
                 SaveFxSettings();
@@ -341,13 +347,13 @@ namespace Arena
             bool l2 = SetToggle(ref y, w, "Aim line", "A line toward the cursor, as far as you reach", aimLine, live, calm, Keybinds.KeyName(Keybinds.Get(KeyAction.AimLine)));
             if (l2 != aimLine)
                 SetAimLine(l2);
-            int hud = SetChoices(ref y, w, "HUD", "Where it sits; H cycles it", HudModeNames, hudMode, live, calm);
+            int hud = SetChoices(ref y, w, "HUD", Keybinds.KeyName(Keybinds.Get(KeyAction.ToggleHud)) + " cycles it; a slim boss bar stays when it's hidden", HudModeNames, hudMode, live, calm);
             if (hud != hudMode)
                 SetHudMode(hud);
-            bool lean = SetToggle(ref y, w, "Camera lean", "The view eases toward where you aim", camLean, live, calm);
+            bool lean = SetToggle(ref y, w, "Camera lean", "The view eases toward where you aim and move", camLean, live, calm);
             if (lean != camLean)
                 SetCamLean(lean);
-            bool zoom = SetToggle(ref y, w, "Scroll-wheel zoom", "Scroll up to zoom in on yourself", scrollZoom, live, calm);
+            bool zoom = SetToggle(ref y, w, "Scroll-wheel zoom", "Scroll up to zoom in on yourself (up to 2x)", scrollZoom, live, calm);
             if (zoom != scrollZoom)
                 SetCamZoom(zoom);
             bool hover = SetToggle(ref y, w, "Enemy names on hover", "Point at an enemy for its name and job", hoverNames, live, calm);
@@ -364,7 +370,7 @@ namespace Arena
             if (Mathf.Abs(mate - mateShotAlpha) > 0.0001f)
                 SetMateShotAlpha(mate);
             float sens = FpSensSetting;
-            y = SetBar(y, w, "First-person mouse", "How fast the mouse turns you in the F8 view", ref sens, live, calm, 0.05f);
+            y = SetBar(y, w, "First-person", "Mouse turn speed (F8 view)", ref sens, live, calm, 0.05f, FpSensText);
             if (Mathf.Abs(sens - FpSensSetting) > 0.0001f)
                 SetFpSens(sens);
             SetLabel(y, w, "Network port", "Hosting and joining (" + Session.DefaultPort + " unless changed)");
@@ -389,38 +395,103 @@ namespace Arena
             return SetRule(y + 42f, w);
         }
 
+        bool setKeysNotice;  // the footer shows Keybinds.Notice (amber) rather than a hover line
+        int setKeysHover = -1;
+
+        /// The Keybinds page's footer line: the key being listened for, the last change's notice, or what the hovered action does.
+        string SetKeysInfo()
+        {
+            setKeysNotice = false;
+            if (Keybinds.Listening >= 0)
+                return null;  // (the right side says PRESS A KEY)
+            if (!string.IsNullOrEmpty(Keybinds.Notice) && Time.unscaledTime - Keybinds.NoticeAt < 4f)
+            {
+                setKeysNotice = true;
+                return Keybinds.Notice;
+            }
+            return setKeysHover >= 0 ? Keybinds.Title((KeyAction)setKeysHover) + ": " + Keybinds.Line((KeyAction)setKeysHover) : null;
+        }
+
+        static void SetKeysNote(string note)
+        {
+            Keybinds.Notice = note;
+            Keybinds.NoticeAt = Time.unscaledTime;
+        }
+
+        /// Every action as the drawer's Keybinds page has it (KeybindsUi.cs): its name, ↺ when changed, its key and second key
+        /// (+ ADD; right click clears one), the × that unbinds it; LEFT / RIGHT CLICK under Fire or Parry while it listens.
         float SetKeys(float y, float w, bool live, bool calm)
         {
+            var ev = Event.current;
+            setKeysHover = -1;
             for (int g = 0; g < Keybinds.GroupNames.Length; g++)
             {
                 Ui.Label(new Rect(4f, y + 4f, w, 14f), Keybinds.GroupNames[g], 10, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
                 y += 20f;
                 foreach (var a in Keybinds.Groups[g])
                 {
-                    Ui.Label(new Rect(4f, y + 4f, w - 210f, 22f), Keybinds.Title(a), 12, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
-                    for (int slot = 1; slot >= 0; slot--)
+                    bool listen = Keybinds.Listening == (int)a;
+                    var clear = new Rect(w - 22f, y + 3f, 22f, 24f);
+                    var cap2 = new Rect(clear.x - 4f - 72f, y + 3f, 72f, 24f);
+                    var cap1 = new Rect(cap2.x - 4f - 72f, y + 3f, 72f, 24f);
+                    var undo = new Rect(cap1.x - 26f, y + 3f, 22f, 24f);
+                    if (live && new Rect(0f, y, w, 30f).Contains(ev.mousePosition))
+                        setKeysHover = (int)a;
+                    Ui.Label(new Rect(4f, y + 4f, undo.x - 8f, 22f), Keybinds.Title(a), 11, listen ? DriveAmber : CrtStyle.Ink, TextAnchor.MiddleLeft, true);
+                    if (!Keybinds.IsDefault(a) && !listen && DkKey(undo, "↺", false, calm, size: 12, rawSize: true, accent: CrtStyle.Dim) && live)
+                    {
+                        Keybinds.Reset(a);
+                        SetSaved();
+                    }
+                    for (int slot = 0; slot < 2; slot++)
                     {
                         var k = Keybinds.Get(a, slot);
-                        if (slot == 1 && k == KeyCode.None && !(Keybinds.Listening == (int)a && Keybinds.ListeningSlot == 1))
-                            continue;
-                        bool listening = Keybinds.Listening == (int)a && Keybinds.ListeningSlot == slot;
-                        string label = listening ? (Mathf.FloorToInt(Time.unscaledTime * 4f) % 2 == 0 ? "…" : " ") : k == KeyCode.None ? "—" : Keybinds.KeyName(k);
-                        var r = new Rect(w - 114f - (slot == 1 ? 88f : 0f), y + 3f, 84f, 24f);
-                        if (DkKey(r, label, listening, calm, size: 10, rawSize: true, accent: listening ? DriveAmber : (Color?)null) && live)
+                        bool listening = listen && Keybinds.ListeningSlot == slot;
+                        string label = listening ? (calm || Mathf.FloorToInt(Time.unscaledTime * 4f) % 2 == 0 ? "PRESS KEY_" : "PRESS KEY ") : k == KeyCode.None ? (slot == 1 ? "+ ADD" : "—") : Keybinds.KeyName(k).ToUpperInvariant();
+                        var r = slot == 0 ? cap1 : cap2;
+                        bool diff = slot == 0 ? k != Keybinds.DefaultKey(a) : k != KeyCode.None;
+                        Color? accent = listening ? DriveAmber : k == KeyCode.None ? CrtStyle.Dim : diff ? DriveAmber : (Color?)null;
+                        if (live && k != KeyCode.None && ev.type == EventType.MouseDown && ev.button == 1 && r.Contains(ev.mousePosition))
+                        {
+                            if (slot == 1) Keybinds.Clear2(a);  // (DkKey only answers the left button)
+                            else Keybinds.Clear(a);
+                            ev.Use();
+                            SetSaved();
+                        }
+                        if (DkKey(r, label, listening, calm, size: 9, rawSize: true, accent: accent) && live)
                         {
                             Keybinds.Listening = listening ? -1 : (int)a;
                             Keybinds.ListeningSlot = slot;
                         }
                     }
                     // The X: no key at all for this action (e.g. so Reroll can't be pressed by mistake).
-                    if (Keybinds.Bound(a) && DkKey(new Rect(w - 24f, y + 3f, 24f, 24f), "×", false, calm, size: 12, rawSize: true, accent: CrtStyle.Danger) && live)
+                    if (Keybinds.Bound(a) && DkKey(clear, "×", false, calm, size: 12, rawSize: true, accent: CrtStyle.Danger) && live)
                     {
-                        if (Keybinds.Listening == (int)a)
+                        if (listen)
                             Keybinds.Listening = -1;
                         Keybinds.Unbind(a);
+                        SetKeysNote(Keybinds.Title(a) + " has no key now");
                         SetSaved();
                     }
-                    y = SetRule(y + 30f, w);
+                    y += 30f;
+                    // Fire and Parry can also take a click, which the page can't hear as a key press (the click is how you picked the row).
+                    if (listen && (a == KeyAction.Fire || a == KeyAction.Parry))
+                    {
+                        Ui.Label(new Rect(4f, y + 2f, 60f, 22f), "OR USE", 9, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
+                        float bw = (w - 64f - 4f) / 2f;
+                        if (DkKey(new Rect(64f, y + 1f, bw, 24f), "LEFT CLICK", false, calm, size: 9, rawSize: true) && live)
+                        {
+                            FinishMouseBind(a, KeyCode.Mouse0);
+                            SetSaved();
+                        }
+                        if (DkKey(new Rect(64f + bw + 4f, y + 1f, bw, 24f), "RIGHT CLICK", false, calm, size: 9, rawSize: true) && live)
+                        {
+                            FinishMouseBind(a, KeyCode.Mouse1);
+                            SetSaved();
+                        }
+                        y += 28f;
+                    }
+                    y = SetRule(y, w);
                 }
                 y += 6f;
             }
@@ -428,9 +499,86 @@ namespace Arena
             {
                 Keybinds.Listening = -1;
                 Keybinds.ResetAll();
+                SetKeysNote("Every key is back to its default");
                 SetSaved();
             }
             return y + 40f;
+        }
+
+        // ---- the music player (Audio's foot; the drawer's is MusicPlayerUi.cs) ----
+
+        /// What plays: now playing with Prev / Play / Next, shuffle and repeat, boss themes, then every track (click one to play it).
+        float SetMusic(float y, float w, bool live, bool calm)
+        {
+            Ui.Label(new Rect(4f, y + 4f, w, 14f), "MUSIC PLAYER", 10, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
+            y += 22f;
+            var entry = juke.Selected == null ? null : MusicLibrary.Find(juke.Selected);
+            var playing = sounds.PlayingId == null ? null : MusicLibrary.Find(sounds.PlayingId);
+            bool failed = juke.Selected != null && CustomMusic.IsFailed(juke.Selected);
+            bool loading = juke.Selected != null && !failed && !sounds.IsTrackReady(juke.Selected);
+            string state = failed ? "CAN'T PLAY" : sounds.MusicPaused ? "PAUSED" : loading ? "LOADING…" : sounds.Muted ? "MUTED" : "PLAYING";
+            Ui.Label(new Rect(4f, y, w - 90f, 18f), entry != null ? entry.Title : "Automatic", 12, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(w - 90f, y, 90f, 18f), state, 9, failed || loading || sounds.MusicPaused || sounds.Muted ? DriveAmber : CrtStyle.Ink, TextAnchor.MiddleRight, true);
+            Ui.Label(new Rect(4f, y + 17f, w - 8f, 14f), entry != null ? entry.Mood + " · " + entry.Blurb : "The game picks" + (playing != null ? " · now: " + playing.Title : ""), 9, CrtStyle.Dim, TextAnchor.MiddleLeft);
+            float len = sounds.PlayingLength, pos = sounds.PlayingTime;
+            Ui.Fill(new Rect(0f, y + 36f, w, 3f), CrtStyle.Ink.WithAlpha(0.14f));
+            Ui.Fill(new Rect(0f, y + 36f, w * (len > 0f ? Mathf.Clamp01(pos / len) : 0f), 3f), CrtStyle.Ink);
+            y += 46f;
+            float gap = 3f, kw = (w - gap * 2f) / 3f, kw2 = (w - gap) / 2f;  // Prev / Play / Next, then Shuffle / Repeat under them
+            if (DkKey(new Rect(0f, y, kw, 24f), "PREV", false, calm, size: 9, rawSize: true) && live)
+            {
+                juke.Previous();
+                PlayTrack(juke.Selected);
+            }
+            if (DkKey(new Rect(kw + gap, y, kw, 24f), sounds.MusicPaused ? "PLAY" : "PAUSE", !sounds.MusicPaused, calm, size: 9, rawSize: true) && live)
+                sounds.MusicPaused = !sounds.MusicPaused;
+            if (DkKey(new Rect(2f * (kw + gap), y, kw, 24f), "NEXT", false, calm, size: 9, rawSize: true) && live)
+            {
+                juke.Select(juke.PickNext());
+                PlayTrack(juke.Selected);
+            }
+            if (DkKey(new Rect(0f, y + 28f, kw2, 24f), "SHUFFLE", juke.Shuffle, calm, size: 9, rawSize: true, lamp: true, lampLit: juke.Shuffle) && live)
+            {
+                juke.Shuffle = !juke.Shuffle;
+                SaveJukebox();
+                SetSaved();
+            }
+            if (DkKey(new Rect(kw2 + gap, y + 28f, kw2, 24f), juke.RepeatOne ? "REPEAT: THIS ONE" : "REPEAT: ALL", false, calm, size: 9, rawSize: true) && live)
+            {
+                juke.RepeatOne = !juke.RepeatOne;
+                SaveJukebox();
+                SetSaved();
+            }
+            y = SetRule(y + 60f, w);
+            bool boss = SetToggle(ref y, w, "Boss themes still play", "A boss fight plays its own theme, then yours returns", juke.BossThemes, live, calm);
+            if (boss != juke.BossThemes)
+            {
+                juke.BossThemes = boss;
+                SaveJukebox();
+            }
+            int n = MusicLibrary.All.Count + 1;  // "Automatic" first
+            for (int i = 0; i < n; i++)
+            {
+                var e = i == 0 ? null : MusicLibrary.All[i - 1];
+                bool chosen = e == null ? juke.Selected == null : juke.Selected == e.Id;
+                var r = new Rect(0f, y + 2f, w, 24f);
+                bool hover = live && r.Contains(Event.current.mousePosition);
+                Ui.Fill(r, CrtStyle.Ink.WithAlpha(chosen ? 0.16f : hover ? 0.08f : 0.03f));
+                if (chosen)
+                    Ui.Fill(new Rect(r.x, r.y, 3f, r.height), MachNeon);
+                bool bad = e != null && CustomMusic.IsFailed(e.Id);
+                Ui.Label(new Rect(r.x + 10f, r.y, w * 0.45f, r.height), e == null ? "Automatic" : e.Title, 11, chosen ? CrtStyle.Ink : CrtStyle.Ink.WithAlpha(0.8f), TextAnchor.MiddleLeft, true);
+                Ui.Label(new Rect(r.x + w * 0.47f, r.y, w * 0.53f - 8f, r.height), e == null ? "Let the game choose" : bad ? "Couldn't read this file" : e.Mood, 9, bad ? DriveAmber : CrtStyle.Dim, TextAnchor.MiddleRight);
+                if (live && !chosen && Ui.HitArea(r))
+                    PlayTrack(e == null ? null : e.Id);
+                y += 27f;
+            }
+            Ui.Label(new Rect(4f, y + 4f, w - 150f, 28f), "Your own tracks: drop .wav, .mp3 or .ogg files in the folder, then Rescan. " + (customCount > 0 ? customCount + " found." : "None yet."), 9, CrtStyle.Dim, TextAnchor.MiddleLeft, false, true);
+            if (DkKey(new Rect(w - 142f, y + 6f, 70f, 24f), "FOLDER", false, calm, size: 9, rawSize: true) && live)
+                OpenMusicFolder();
+            if (DkKey(new Rect(w - 68f, y + 6f, 68f, 24f), "RESCAN", false, calm, size: 9, rawSize: true) && live)
+                ScanCustomMusic();
+            return SetRule(y + 38f, w);
         }
     }
 }

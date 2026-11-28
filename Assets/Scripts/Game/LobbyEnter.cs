@@ -36,7 +36,6 @@ namespace Arena
             enterT = -1f;
             crtEntry = false;  // (leaving mid New run boot: the next entrance is the plain one, and the leave isn't tinted blue)
             crtLeave = LobbyFxOn;  // with effects on: the CRT power-cycle (LobbyCrtLeave.cs)
-            settingsOpen = false;
             // The card shrinks back into the menu's box; show the state the menu will reset to (the buttons, not the Play
             // picker you may have launched from) so it doesn't jump when the menu takes over (MenuIntro.cs does the same reset).
             ShutBay();

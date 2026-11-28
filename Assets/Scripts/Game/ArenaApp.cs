@@ -30,7 +30,7 @@ namespace Arena
         int ultChoice;  // the key picked on the lobby's Ultimate row (LobbyEntry.Ult; 0 the default ultimate)
         int wildSecond = 1;  // a Wildcard ability (0-17), on the 2nd ability key; see Defs.MakeWild
         Kit kitChoice = Kit.Soldier;
-        bool pauseMenuOpen, settingsOpen, wasPaused;
+        bool pauseMenuOpen, wasPaused;
         bool tabPaused;  // solo: holding Tab paused the run (released, it resumes)
         int tabScroll; // Tab screen: rows scrolled in the upgrade list
         bool fireOnMenu, parryOnMenu, fireBlocked, parryBlocked;  // a mouse press that belongs to a menu, not the game
@@ -288,10 +288,6 @@ namespace Arena
             wasPaused = game.Paused;
             if (session.Screen != AppScreen.Game)
                 pauseMenuOpen = false;
-            // Settings opens from the main menu and the lobby (its cog by Leave); the Field guide from the pause menu in a
-            // match, or from Settings.
-            if (session.Screen == AppScreen.Game)
-                settingsOpen = false;
             if (session.Screen != AppScreen.Lobby)
             {
                 lobbyMenuOpen = false;
@@ -573,17 +569,10 @@ namespace Arena
                 else if (session.Screen == AppScreen.Lobby && GUIUtility.keyboardControl == 0 && CloseLobbyPopup())
                 {
                 }  // the Variants window, the "!" popup or the hue panel closes before the lobby menu opens (LobbyUi.cs)
-                else if (session.Screen == AppScreen.Lobby && OnModeScreen && !settingsOpen && !LobbyLeaving && GUIUtility.keyboardControl == 0)
+                else if (session.Screen == AppScreen.Lobby && OnModeScreen && !LobbyLeaving && GUIUtility.keyboardControl == 0)
                     ModeScreenBack();  // Esc on the Game Mode screen: the main menu if New run opened it, else the lobby (ModeBlink.cs)
-                else if (session.Screen == AppScreen.Lobby && !settingsOpen && !LobbyEntering && !LobbyLeaving && !LobbyReturning && GUIUtility.keyboardControl == 0)
+                else if (session.Screen == AppScreen.Lobby && !LobbyEntering && !LobbyLeaving && !LobbyReturning && GUIUtility.keyboardControl == 0)
                     OpenLobbyMenu();  // Esc in the lobby: its menu (MenuDrawer.cs)
-                else if (settingsOpen)
-                {
-                    if (Keybinds.Listening >= 0)
-                        Keybinds.Listening = -1;  // a key waiting to be rebound: Esc only cancels that
-                    else
-                        CloseWindow(() => settingsOpen = false);  // back to the lobby or the main menu, the section's window going with it (WindowAnim.cs)
-                }
                 else if (profileOpen)
                 {
                     if (editingName)
@@ -845,12 +834,6 @@ namespace Arena
                         DrawWho();  // ProfilesUi.cs
                         DrawWhoBootFade();  // the fade from black as the game opens (WhoBoot.cs)
                     }
-                    else if (settingsOpen)
-                    {
-                        DrawerIn("settings", true);  // clock first, as for the profile below
-                        DrawMenuUnderDrawer(false);
-                        DrawSettings();
-                    }
                     else if (profileOpen)
                     {
                         DrawerIn("profile", true);  // start the window's clock first: the menu's fade-out under it reads WindowVis (a stale clock flashed the menu for a frame)
@@ -866,7 +849,6 @@ namespace Arena
                         DrawLobbyCrtLeave();  // Leave with effects on: the CRT power-cycle, lobby off, menu on (LobbyCrtLeave.cs)
                         break;
                     }
-                    // Settings (and the Field guide from it) over the lobby: the lobby is only drawn, not used, underneath.
                     DrawLobbyCrtBack(Time.unscaledTime);  // the cyan CRT screen behind the panels (LobbyCrt.cs)
                     if (LobbyReturning)
                         DrawLobbyReturning();  // back from a run: the dark lifting, the sides sliding in (Recall.cs)
@@ -879,20 +861,13 @@ namespace Arena
                         else
                             DrawLobbyEntering();  // just in from the menu: the card becomes your loadout (LobbyEnter.cs)
                     }
-                    else if (!settingsOpen && !lobbyMenuOpen && inspectId < 0 || Event.current.type == EventType.Repaint)
+                    else if (!lobbyMenuOpen && inspectId < 0 || Event.current.type == EventType.Repaint)
                         DrawLobby();
                     DrawLobbyCrtGlass(Time.unscaledTime);  // corners, highlight and bezel over it (LobbyCrt.cs)
-                    if (inspectId >= 0 && !lobbyMenuOpen && !settingsOpen)
+                    if (inspectId >= 0 && !lobbyMenuOpen)
                         DrawInspect();  // a teammate's holo card (PlayerInspect.cs)
                     if (lobbyMenuOpen)
-                    {
                         DrawLobbyMenu();  // Esc: back, Settings, How to play, quit (MenuDrawer.cs)
-                    }
-                    else if (settingsOpen)
-                    {
-                        Ui.Fill(new Rect(0, 0, W, H), new Color(0.01f, 0.01f, 0.03f, 0.75f * WindowVis));  // (fading with the drawer, WindowAnim.cs)
-                        DrawSettings();
-                    }
                     break;
                 case AppScreen.Game:
                     Ui.MenuFont = false;

@@ -132,10 +132,13 @@ namespace Arena
                     {
                         new[] { K(KeyAction.MoveUp), K(KeyAction.MoveLeft), K(KeyAction.MoveDown), K(KeyAction.MoveRight) }, new[] { K(KeyAction.Fire) }, new[] { K(KeyAction.Parry) },
                         new[] { K(KeyAction.Dodge) }, new[] { K(KeyAction.Ability1) }, new[] { K(KeyAction.WeaponAction) }, new[] { K(KeyAction.Ultimate) },
-                        new[] { K(KeyAction.Ability2), K(KeyAction.Ability3), K(KeyAction.Ability4) },
-                        new[] { "1", "2", "3" },
-                        new[] { K(KeyAction.Interact), K(KeyAction.DiscardItem) }, new[] { K(KeyAction.Ping), K(KeyAction.Emote) }, new[] { K(KeyAction.ReadyUp) }, new[] { K(KeyAction.Reroll) }, new[] { "Tab" }, new[] { K(KeyAction.AimLine), K(KeyAction.ToggleHud) },
-                        new[] { "Esc" }, Keybinds.Get(KeyAction.Mute) == KeyCode.None ? new[] { K(KeyAction.Map) } : new[] { K(KeyAction.Map), K(KeyAction.Mute) }, new[] { "R", "L", "C" }, new[] { "F1" },
+                        new[] { K(KeyAction.Ability2), K(KeyAction.Ability3), K(KeyAction.Ability4) }, new[] { K(KeyAction.SwapWeapon) },
+                        new[] { K(KeyAction.Interact), K(KeyAction.DiscardItem) }, new[] { K(KeyAction.Gadget), K(KeyAction.GadgetWheel) },
+                        new[] { "1", "2", "3" }, new[] { K(KeyAction.Reroll) }, new[] { K(KeyAction.ReadyUp) },
+                        new[] { K(KeyAction.Ping), K(KeyAction.Emote) }, new[] { "Tab" }, new[] { K(KeyAction.AimLine), K(KeyAction.ToggleHud) },
+                        Keybinds.Get(KeyAction.Mute) == KeyCode.None ? new[] { K(KeyAction.Map) } : new[] { K(KeyAction.Map), K(KeyAction.Mute) },
+                        new[] { K(KeyAction.RotateLeft), K(KeyAction.RotateRight) }, new[] { K(KeyAction.Wiki) },
+                        new[] { "Esc" }, new[] { "R", "L", "C" }, new[] { "F1" },
                     };
                 }
                 return howToKeys;
@@ -147,19 +150,23 @@ namespace Arena
             { "Aim and shoot", "aim with the mouse, hold to fire" },
             { "Parry", "hold: a shield toward your cursor" },
             { "Dodge", "or double tap a movement key" },
-            { "Role ability", "" },
-            { "Weapon secondary", "blink, lunge, recall, vault or whirl" },
+            { "1st ability", "picked in the lobby" },
+            { "Alternative fire", "your weapon's own second attack" },
             { "Ultimate", "starts each run half charged" },
             { "2nd–4th abilities", "from upgrade cards · swap keys in Tab" },
+            { "Swap weapon", "a Soldier Calling's second weapon" },
+            { "Interact, discard", "chest item, mystery door, gate, shop" },
+            { "Gadget, wheel", "tap: use · hold: throw · wheel: swap" },
             { "Pick an upgrade", "or click a card, then Confirm" },
-            { "Chest item", "standing on it: take / throw away" },
-            { "Ping, emotes", "tap: ping · hold: wheel · emotes" },
+            { "Reroll upgrades", "press twice: the first arms it" },
             { "Ready up", "between waves, once everyone is" },
-            { "Reroll upgrades", "" },
+            { "Ping, emotes", "tap: ping · hold: wheel · emotes" },
             { "Stats & upgrades", "hold · just for you, doesn't pause" },
-            { "Aim line, HUD", "aim line on / off · hide the HUD" },
-            { "Pause menu", "stats, profile, help, settings" },
+            { "Aim line, HUD", "aim line on / off · HUD: corner, on you, off" },
             { "Map, mute", "map: mini, full, off · mute: bind it" },
+            { "Rotate camera", "a quarter turn · the mouse wheel zooms" },
+            { "Wiki", "tap: look up · hold: click anything" },
+            { "Pause menu", "settings, how to play, wiki, quit" },
             { "After a run (host)", "R again · L lobby · C keep going" },
             { "Developer tools", "and the Boss Lab" },
         };
@@ -292,9 +299,6 @@ namespace Arena
         }
 
         // The pause menu is the side drawer (DrawPauseWindow, MenuDrawer.cs; its rows: PauseMenuRows), the party, and the run's card. DrawPauseMenu (WindowAnim.cs) slides it in and out.
-
-        /// Settings (main menu, lobby; the pause menu's opens from its drawer), as the side drawer (MenuDrawer.cs).
-        void DrawSettings() { if (!SkipWhileClosing) DrawSettingsWindow(); }
 
         /// One volume in Settings > Audio: its name and a small line on the left, a blocky bar slider with - / + keys on the
         /// right (CrtWindows.cs). "Effects  (explosions, abilities, the menus)" splits into the name and the line.

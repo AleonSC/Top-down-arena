@@ -152,9 +152,9 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("PAUSERECORDS") != null) { set("pauseRecords", true); set("drawerKey", "pause-profile"); set("profileTab", Environment.GetEnvironmentVariable("TAB") != null ? int.Parse(Environment.GetEnvironmentVariable("TAB")) : 2); PreviewSaves(); if (Environment.GetEnvironmentVariable("SECTION") != null) { int sc = int.Parse(Environment.GetEnvironmentVariable("SECTION")); set("rankSection", sc); set("recordsSection", sc); set("unlocksSection", sc); } if (Environment.GetEnvironmentVariable("NOWIN") == null) { typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 3 }); set("cabWinInAt", Time.unscaledTime - pWin); } }
       if (Environment.GetEnvironmentVariable("PAUSESET") != null) {
         set("pauseSettings", true); string ps = Environment.GetEnvironmentVariable("PAUSESET");
-        if (ps != "list") { set("settingsGroup", int.Parse(ps)); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 1 }); set("cabWinInAt", Time.unscaledTime - pWin); }
+        if (ps != "list") { set("settingsGroup", int.Parse(ps)); set("settingsShown", int.Parse(ps)); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 1 }); set("cabWinInAt", Time.unscaledTime - pWin); }
       }
-      if (Environment.GetEnvironmentVariable("PAUSEHOW") != null) { set("pauseHowTo", true); set("howToTopic", int.Parse(Environment.GetEnvironmentVariable("PAUSEHOW"))); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 2 }); set("cabWinInAt", Time.unscaledTime - pWin); }
+      if (Environment.GetEnvironmentVariable("PAUSEHOW") != null) { set("pauseHowTo", true); set("howToTopic", int.Parse(Environment.GetEnvironmentVariable("PAUSEHOW"))); set("howToShown", int.Parse(Environment.GetEnvironmentVariable("PAUSEHOW"))); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 2 }); set("cabWinInAt", Time.unscaledTime - pWin); }
       set("pauseAnim", Environment.GetEnvironmentVariable("PAUSECLOSE") != null || pAge < 0.3f ? pAnim : 1f);
       host.Screen = Environment.GetEnvironmentVariable("PAUSECLOSE") != null ? AppScreen.Menu : AppScreen.Game;  // in a run (PAUSECLOSE: closing, at PAUSEANIM)
       Event.current.type = EventType.Repaint; set("glMaterial", new Material(null)); GL.ToUi = true;
@@ -306,7 +306,6 @@ static partial class Shot {
         int hn; if (int.TryParse(Environment.GetEnvironmentVariable("HUNT"), out hn) && hn > 1) host.HuntBoss = BossSchedule.Campaign.BossAt(Math.Min(hn, 10) * 5);
         if (Environment.GetEnvironmentVariable("HUNTMAP") != null) host.HuntMapMode = true; }  // HUNTMAP=1: the Boss Hunt tab with the hunt map switch on
       if (Environment.GetEnvironmentVariable("CLIENT") != null) host.MyId = 2;
-      if (Environment.GetEnvironmentVariable("LOBBYSETTINGS") != null) { set("settingsOpen", true); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); }
       // FAVS=1: the Saved loadouts drawer open with four favourites (FavoritesUi.cs); FAVS=name: naming a fifth; FAVS=sure: deleting the second; FAVS=rename: renaming the second; FAVS=key: closed, the gold Saved star showing.
       var favs = Environment.GetEnvironmentVariable("FAVS");
       if (favs != null) {
@@ -413,10 +412,9 @@ static partial class Shot {
         typeof(ArenaApp).GetMethod("DrawInspect", f2).Invoke(app, null);
       }
       if (Environment.GetEnvironmentVariable("LOBBYMENU") != null) { set("lobbyMenuOpen", true); set("cabInstant", true); set("drawerKey", "pause"); set("winOpenAt", Time.unscaledTime - (Environment.GetEnvironmentVariable("PAUSEAGE") != null ? float.Parse(Environment.GetEnvironmentVariable("PAUSEAGE"), System.Globalization.CultureInfo.InvariantCulture) : 10f)); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "settings") set("pauseSettings", true); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "howto") { set("pauseHowTo", true); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 2 }); set("cabWinInAt", Time.unscaledTime - 10f); } Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("DrawLobbyMenu", f2).Invoke(app, null); }  // Esc's menu (MenuDrawer.cs)
-      if (Environment.GetEnvironmentVariable("LOBBYSETTINGS") != null) { Ui.Fill(new Rect(0, 0, 1280, 720), new Color(0.01f, 0.01f, 0.03f, 0.75f)); typeof(ArenaApp).GetMethod("DrawSettings", f2).Invoke(app, null); }
       GL.ToUi = false;
     }
-    else if (mode == "menu" || mode == "records" || mode == "cosmetics" || mode == "profile" || mode == "settings" || mode == "who" || mode == "whotr" || mode == "pacman")
+    else if (mode == "menu" || mode == "records" || mode == "cosmetics" || mode == "profile" || mode == "who" || mode == "whotr" || mode == "pacman")
     {
       // who: the "Who's playing?" disk carousel with made-up profiles (TWO=1: two of them; MANY=<n>: n of them, up to 50; MANAGE=1: Rename and Delete
       // under the middle disk; NEWDISK=<name>: naming a new profile, the blank disk in the middle; CARPOS=<disks>: the carousel that far round, e.g. 0.5 mid-scroll;
@@ -480,7 +478,6 @@ static partial class Shot {
       Event.current.type = EventType.Repaint;
       set("glMaterial", new Material(null));
       GL.ToUi = true;
-      if (mode == "settings") set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank)));
       if (Environment.GetEnvironmentVariable("KBSCROLL") != null) set("keybindScroll", float.Parse(Environment.GetEnvironmentVariable("KBSCROLL")));  // KBSCROLL=<px>: Settings → Keybinds scrolled down (e.g. 400: the Toggles)
       // The drawer windows (MenuDrawer.cs): SECTION=n opens that group / section / topic; the drawer's slide is skipped.
       // SKINKIT=<Kit>,<Role>,<weapon key> (the lobby pick the Weapon skin section shows), SKINXP=<n> (that class's expertise XP),
@@ -499,13 +496,11 @@ static partial class Shot {
       var secEnv = Environment.GetEnvironmentVariable("SECTION");
       if (secEnv != null) { int sec = int.Parse(secEnv); set("settingsGroup", sec); set("settingsShown", sec); set("recordsSection", sec); set("cosmeticsSection", sec); set("rankSection", sec); set("unlocksSection", sec); set("howToTopic", sec); }
       if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);  // Reduced effects (calm CRT)
-      // The window beside the cabinet (CrtWindows.cs): settings opens one (NOWIN=1: just the cabinet's list); WINWIN=<s>: that long since it began to slide out.
+      // The window beside the cabinet (CrtWindows.cs): the profile modes open one (NOWIN=1: just the cabinet's list); WINWIN=<s>: that long since it began to slide out.
       float winWin = Environment.GetEnvironmentVariable("WINWIN") != null ? float.Parse(Environment.GetEnvironmentVariable("WINWIN"), System.Globalization.CultureInfo.InvariantCulture) : 10f;
       set("cabInstant", true);
-      if (mode == "settings") set("settingsOpen", true);
       if (Environment.GetEnvironmentVariable("NOWIN") == null) {
-        if (mode == "settings") { if (secEnv == null) set("settingsGroup", 1); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 1 }); set("cabWinInAt", Time.unscaledTime - winWin); }
-        else if (mode == "records" || mode == "cosmetics" || mode == "profile") { set("profileTab", mode == "records" ? 2 : mode == "cosmetics" ? 0 : (Environment.GetEnvironmentVariable("TAB") != null ? int.Parse(Environment.GetEnvironmentVariable("TAB")) : 0)); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 3 }); set("cabWinInAt", Time.unscaledTime - winWin);  if (Environment.GetEnvironmentVariable("PROFACCENT") != null) set("profAccentLook", int.Parse(Environment.GetEnvironmentVariable("PROFACCENT"))); if (Environment.GetEnvironmentVariable("LOOKCLASSIC") != null) set("lookClassic", true); }
+        if (mode == "records" || mode == "cosmetics" || mode == "profile") { set("profileTab", mode == "records" ? 2 : mode == "cosmetics" ? 0 : (Environment.GetEnvironmentVariable("TAB") != null ? int.Parse(Environment.GetEnvironmentVariable("TAB")) : 0)); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 3 }); set("cabWinInAt", Time.unscaledTime - winWin);  if (Environment.GetEnvironmentVariable("PROFACCENT") != null) set("profAccentLook", int.Parse(Environment.GetEnvironmentVariable("PROFACCENT"))); if (Environment.GetEnvironmentVariable("LOOKCLASSIC") != null) set("lookClassic", true); }
       }
       if (Environment.GetEnvironmentVariable("RTAB") != null) set("recentTab", int.Parse(Environment.GetEnvironmentVariable("RTAB")));  // Recent runs: 0 Overview, 1 Trends (SECTION=4 opens the page)
       if (Environment.GetEnvironmentVariable("RSEL") != null) set("recentSel", int.Parse(Environment.GetEnvironmentVariable("RSEL")));
@@ -520,7 +515,8 @@ static partial class Shot {
       // BG=<n>: the menu background behind the menu, Who's playing? and the boot sequence (0: the Holo Floor, the game's own).
       if ((mode == "menu" || mode == "who" || mode == "whotr") && Environment.GetEnvironmentVariable("BG") != null) { set("menuBg", int.Parse(Environment.GetEnvironmentVariable("BG"))); set("menuBgOverride", true); set("bgProfile", Profile.Current); }
       // MENUSET=<-1..3>: Settings on the bay's screen (BaySettings.cs): -1 the tiles, 0 Audio, 1 Visual effects, 2 Gameplay, 3 Keybinds; SETSCROLL=<px>.
-      if (mode == "menu" && Environment.GetEnvironmentVariable("MENUSET") != null) { int sg = int.Parse(Environment.GetEnvironmentVariable("MENUSET")); Bay("Settings"); set("menuSetGroup", sg); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); set("menuSetShown", sg); set("menuSetShownAt", -100f); set("bayK", 1f); if (Environment.GetEnvironmentVariable("SETSCROLL") != null) set("menuSetScroll", float.Parse(Environment.GetEnvironmentVariable("SETSCROLL"))); }
+      if (mode == "menu" && Environment.GetEnvironmentVariable("MENUSET") != null) { int sg = int.Parse(Environment.GetEnvironmentVariable("MENUSET")); Bay("Settings"); set("menuSetGroup", sg); { var sb = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank)); var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;  // (the music player reads these)
+        typeof(SoundBank).GetField("tracks", bf).SetValue(sb, Activator.CreateInstance(typeof(SoundBank).GetField("tracks", bf).FieldType)); typeof(SoundBank).GetField("voiceTrack", bf).SetValue(sb, Array.CreateInstance(typeof(SoundBank).GetField("voiceTrack", bf).FieldType.GetElementType(), 2)); typeof(SoundBank).GetField("musicVoices", bf).SetValue(sb, new AudioSource[2]); set("sounds", sb); } set("menuSetShown", sg); set("menuSetShownAt", -100f); set("bayK", 1f); if (Environment.GetEnvironmentVariable("SETSCROLL") != null) set("menuSetScroll", float.Parse(Environment.GetEnvironmentVariable("SETSCROLL"))); }
       // WIKI=<query>: the Wiki on the bay's screen (BayWiki.cs) searching for it ("" for everything); WIKIPAGE=<name>: that entry's page.
       if (mode == "menu" && Environment.GetEnvironmentVariable("WIKI") != null) { Bay("Wiki"); set("wikiQuery", Environment.GetEnvironmentVariable("WIKI")); set("wikiOpenedAt", -100f); set("bayK", 1f); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); if (Environment.GetEnvironmentVariable("WIKIPAGE") != null) set("wikiPage", Wiki.Find(Environment.GetEnvironmentVariable("WIKIPAGE"))); }
       if (Environment.GetEnvironmentVariable("JOINOPEN") != null) { Bay("Join"); set("bayK", 1f); }
@@ -546,7 +542,7 @@ static partial class Shot {
         if (dp.Length > 2) { set(dp[1] == "eject" ? "deskEject" : "deskLoad", true); set("deskT", float.Parse(dp[2], System.Globalization.CultureInfo.InvariantCulture)); set("deskDiskName", "ACE"); }
         typeof(ArenaApp).GetMethod("DrawDeskStandby", f2).Invoke(app, new object[] { Time.unscaledTime });
       } else
-      typeof(ArenaApp).GetMethod(mode == "menu" ? "DrawMenu" : mode == "records" || mode == "cosmetics" || mode == "profile" ? "DrawProfile" : mode == "settings" ? "DrawSettings" : mode == "who" ? "DrawWho" : mode == "pacman" ? "DrawPacman" : "DrawProfTr", f2).Invoke(app, null);
+      typeof(ArenaApp).GetMethod(mode == "menu" ? "DrawMenu" : mode == "records" || mode == "cosmetics" || mode == "profile" ? "DrawProfile" : mode == "who" ? "DrawWho" : mode == "pacman" ? "DrawPacman" : "DrawProfTr", f2).Invoke(app, null);
       if (mode == "who") typeof(ArenaApp).GetMethod("DrawWhoBootFade", f2).Invoke(app, null);
       GL.ToUi = false;
     }
