@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The profile's windows (ProfileUi.cs holds the cabinet): what an option of the open tab shows in the CRT window to the right.
-    /// Look options are in CosmeticsUi.cs (DrawLookWindow) and the Reward ladder is DrawLadderPanel; the Records pages are
+    /// The Look tab is the Hangar (ProfileHangar.cs) and the Reward ladder is DrawLadderPanel; the Records pages are
     /// DrawRecordsSection (MenuDrawer.cs). Here: Rank > Progress, Tiers and XP sources, and the Unlocks tab.
     public partial class ArenaApp
     {
@@ -27,8 +27,7 @@ namespace Arena
             switch (profileTab)
             {
                 case 0:
-                    DrawLookWindow(p, t, Mathf.Clamp(sel, 0, SkinSection));  // CosmeticsUi.cs
-                    break;
+                    break;  // (the Look tab is the Hangar, ProfileHangar.cs: never a window)
                 case 1:
                     if (sel == 0)
                         DrawRankProgress(p);

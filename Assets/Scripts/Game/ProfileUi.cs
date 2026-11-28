@@ -36,7 +36,6 @@ namespace Arena
             recordsSection = Mathf.Clamp(recordsSection, 0, RecordRowCount - 1);
             ladderScroll = -1f;  // the ladder opens at your rank
             editingName = false;
-            lookClassic = false;  // the Look tab opens as the Hangar (ProfileHangar.cs)
             hangarScroll = -1;
             var p = Profile.Current;
             if (!p.ProfileOpened)
@@ -56,7 +55,7 @@ namespace Arena
                 profileTab = 1;
             if (inMenu)
                 editingName = false;
-            if (!inMenu && !(profileTab == 0 && lookClassic))
+            if (!inMenu)
             {
                 DrawProfileScreen();  // from the main menu the profile fills the screen (ProfileScreen.cs)
                 return;
@@ -314,9 +313,7 @@ namespace Arena
                     int id = first + i;
                     string label = CabText("cab.tab" + id, ProfileTabs[id].ToUpperInvariant(), 1.15f + i * 0.06f);
                     bool pressed = QuietTab(new Rect(ts.x + 6f + i * (tw + gap), ts.y + 11f, tw, 32f), label, profileTab == id);
-                    if (pressed && id == 0 && lookClassic)
-                        lookClassic = false;  // from the Weapon skin window back to the Hangar
-                    else if (pressed && profileTab != id)
+                    if (pressed && profileTab != id)
                     {
                         profileTab = id;
                         if (CabWindowOpen)
@@ -339,10 +336,7 @@ namespace Arena
                 if (DrawerRow(new Rect(34f, y, CabRowW, rowH), PixelArt.Get(o.Icon), o.Name, oneLine ? null : o.Line, null, o.Tag, Ui.Accent, on))
                 {
                     ProfSel = i;
-                    if (profileTab == 0 && i < SkinSection && !inMenu)
-                        lookClassic = false;  // a Look option other than Weapon skin opens in the Hangar
-                    else
-                        OpenCabWindow(3);  // (the first pick slides it out; later ones only retype it)
+                    OpenCabWindow(3);  // (the first pick slides it out; later ones only retype it)
                 }
                 y += step;
             }
