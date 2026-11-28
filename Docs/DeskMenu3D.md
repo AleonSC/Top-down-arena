@@ -36,6 +36,10 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
   read light blinking amber with READING <name>… on the glass, READY (2.5 s), the zoom into the glass (2.9-4.2 s) with the menu
   on it. The glass's bulge flattens during the zoom and the zoom ends with the glass exactly where the UI canvas sits, so the
   cut to the flat menu is clean. **Eject** (`StartDeskEject`, from `StartProfEject`; 3.1 s) plays it backwards. Any key skips.
+- **Its own moves**: the digital menu is on the lobby's CRT with the loadout's widgets (`DrawLobbyCrtBackNow` / `GlassNow`,
+  `DkPanel`, `DkKey`). New run from it skips the runs box growing to the window (that move is the flat machine's way into the
+  digital world): a scan line wipes the menu down to the blank CRT (`DrawDeskNewRunWipe`, LobbyCrt.cs), then the link log and
+  power-on play as usual. Join and Continue (`LobbyEnter`) grow the card out of the digital menu instead of the machine.
 - **Keys**: 1-4 Play / Join game / Wiki / Settings, Enter / Space load the middle disk, ← → turn the arc, N new profile,
   Delete ejects, Esc quits. (F1 is the dev menu and F2 the log folder, so the menu keys are on the number row.)
 - **Previews**: `Tools/Preview` can't draw 3D, but the digital menu (`shot.sh x menu`; `DESK=0` the old machine) and the standby
