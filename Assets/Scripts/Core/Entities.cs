@@ -1389,6 +1389,8 @@ namespace Arena
         public int CatMark;                 // host: the Sleepy Cat (zone id) whose meow marked it, 0 none (SleepyCat.cs)
         public float CatNapT;               // host: seconds left asleep after a Sleepy Cat's nap began (a Stun as long)
         public byte CatNap;                 // replicated: 0, 1 marked by a prowling cat, 2 + tenths left asleep (SleepyCat.cs)
+        public float SigilT;                // replicated (in 1/60 s): a Grand Sigil's rune bind on it, seconds since the runes rose, 0 none (Arcanist.cs)
+        public float SigilImmuneT;          // host: until a Grand Sigil can bind it again
         public int LastHitBy;
         public bool HeartKill;              // host: a Heartbeat wave killed it, so it drops a blood orb (Heartbeat.cs)
         public bool Dormant;                // replicated: asleep in an unseen room until it is seen or hit (DormantGroups.cs): no moving, shooting or counting for the wave

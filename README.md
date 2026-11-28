@@ -251,8 +251,10 @@ The **Tank** Arcanist:
   and holds it in front of you, stunned, as a shield: each bullet that hits it is stopped and hurts it for 10. Press again, or
   wait 4 s, to throw it along your aim (up to 380 px): it and the enemy it hits take 50, the one hit is knocked back and
   stunned (0.6 s). Nothing in reach: 80% of the cooldown comes back. Mastered: the throw hits 50% harder and stuns twice as long.
-- **Grand Sigil** (ultimate, 75 s): a 200 px rune circle round you for 8 s. Enemies inside are bound for 1 s (not bosses),
-  then slowed by half (bosses 20%) and drawn to you. Enemy bullets freeze where they meet its rim; when it ends, every frozen
+- **Grand Sigil** (ultimate, 75 s): a 200 px rune circle round you for 8 s. Enemies inside are slowed by half (bosses 20%)
+  and drawn to you. Round each enemy (not bosses) that is inside at the cast or steps in, three runes rise from the ground and
+  circle it (1.15 s), then snap into a glyph that binds it for 2.5 s: it can't move or shoot, and still takes full damage. Once
+  the glyph breaks, that enemy can't be bound again for 3 s. Enemy bullets freeze where they meet its rim; when it ends, every frozen
   bullet (up to 80) flies straight back out as a spectral blade (14). Mastered: 12 s.
 
 The **Healer** Arcanist:

@@ -304,6 +304,25 @@ static partial class Program
         hostAbility.Invoke(g, new object[] { 2, Upgrades.UltSlot, aim, false });
         var sigil = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.GrandSigil);
         Check(sigil != null && sigil.Radius == Game.SigilRadius, "Grand Sigil draws a 200 px circle round the Tank");
+        // Rune binds: an enemy bound1 (or stepping in) gets runes that circle it, then a glyph that holds it, then it's free for a while.
+        var bound1 = make(EnemyType.Grunt, tankPos + new V2(90f, 0f));
+        var hurt = typeof(Game).GetMethod("HurtEnemy", flags, null, new[] { typeof(Enemy), typeof(float), typeof(int) }, null);
+        tstep(0.1f);
+        Check(bound1.SigilT > 0f && bound1.SigilT < Game.SigilSnap && !Game.SigilBound(bound1), "runes rise round an enemy inside the Grand Sigil");
+        Check(client.Game.Enemies.ContainsKey(bound1.Id) && client.Game.Enemies[bound1.Id].SigilT > 0f, "the client sees the runes (for the look)");
+        tstep(Game.SigilSnap);
+        Check(Game.SigilBound(bound1) && bound1.FrozenT > 0f && !bound1.Dazed, "after they circle it the glyph binds it: held, no daze stars");
+        V2 heldAt = bound1.Pos;
+        float heldHp = bound1.Hp;
+        hurt.Invoke(g, new object[] { bound1, 40f, 1 });
+        tstep(0.5f);
+        Check(bound1.Pos.DistanceTo(heldAt) < 0.5f && bound1.Hp <= heldHp - 40f, "a bound enemy doesn't move and still takes damage");
+        tstep(Game.SigilHold + Game.SigilBreak);
+        Check(bound1.SigilT == 0f && bound1.SigilImmuneT > 0f, "the glyph breaks; that enemy can't be bound again for a while");
+        tstep(Game.SigilRebind);
+        Check(bound1.SigilT > 0f, "still inside once that wears off, it's bound again");
+        g.Enemies.Remove(bound1.Id);
+        sigil.T = sigil.Duration;  // (a fresh 8 s for the rim)
         var frozen = enemyShot(tankPos + new V2(Game.SigilRadius + 60f, 0f), new V2(-300f, 0f));
         tstep(0.6f);
         V2 stopAt = frozen.Pos;

@@ -27,6 +27,7 @@ namespace Arena
             Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireArcanist(p, aim, muzzle, dmg, extra),
             Ability = (g, p, id, target) => g.ArcanistAbility(p, id, target),
             Tick = (g, dt) => g.TickArcanist(dt),
+            TickEnemy = (g, e, dt) => g.TickSigilBind(e, dt),
         };
 
         // --- Numbers ---
@@ -44,7 +45,9 @@ namespace Arena
         public const float GlyphHeal = 7f;                                           // Glyph Stylus: heal per bolt through an ally
         public const float GraspPick = 150f, GraspRange = 450f, KgHoldTime = 4f, GraspCarry = 700f, GraspSoak = 10f;
         public const float GraspThrow = 700f, GraspThrowRange = 380f, GraspHit = 50f, GraspKnock = 50f, GraspStun = 0.6f;
-        public const float SigilRadius = 200f, SigilTime = 8f, SigilBand = 24f, SigilBind = 1f, SigilSlow = 0.5f, SigilBossSlow = 0.8f;
+        public const float SigilRadius = 200f, SigilTime = 8f, SigilBand = 24f, SigilSlow = 0.5f, SigilBossSlow = 0.8f;
+        public const float SigilRise = 0.35f, SigilCircle = 0.8f, SigilHold = 2.5f, SigilBreak = 0.35f, SigilRebind = 3f;  // a rune bind's steps (SigilT)
+        public const float SigilSnap = SigilRise + SigilCircle, SigilEnd = SigilSnap + SigilHold + SigilBreak;
         public const float SigilShotSpeed = 650f, SigilShotLife = 0.7f, SigilShotDmg = 14f;
         public const int SigilShotMax = 80;
         public const float TetherRange = 480f, TetherHeal = 30f;
@@ -808,9 +811,46 @@ namespace Arena
         {
             var z = AddZone(ZoneKind.GrandSigil, p, p.Pos, SigilRadius, castMastered ? 12f : SigilTime);
             foreach (var e in AllFoes(by: p.Id))
-                if (Targetable(e) && !e.Def.IsBoss && e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
-                    Hold(e, SigilBind);  // bound
+                if (e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
+                    StartSigilBind(e);
             BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, SigilRadius, 0.6f, Sfx.Shockwave);
+        }
+
+        /// Runes rise round `e` (inside a Grand Sigil): they circle it SigilCircle s (slowed), then bind it SigilHold s (no moving or
+        /// shooting; it still takes damage), then break. Not bosses, nor one freed less than SigilRebind s ago.
+        void StartSigilBind(Enemy e)
+        {
+            if (e.SigilT > 0f || e.SigilImmuneT > 0f || e.Def.IsBoss || !Targetable(e))
+                return;
+            e.SigilT = SigilStarted;
+        }
+
+        const float SigilStarted = 0.0001f;  // (SigilT 0 is none)
+
+        /// Is `e` held by a Grand Sigil's glyph now?
+        public static bool SigilBound(Enemy e) => e.SigilT >= SigilSnap && e.SigilT < SigilSnap + SigilHold;
+
+        /// Each tick, for each enemy (KitDef.TickEnemy): a rune bind's steps.
+        void TickSigilBind(Enemy e, float dt)
+        {
+            e.SigilImmuneT = Math.Max(0f, e.SigilImmuneT - dt);
+            if (e.SigilT <= 0f)
+                return;
+            float was = e.SigilT;
+            e.SigilT += dt;
+            if (e.SigilT < SigilSnap)
+                Slow(e, 0.1f, SigilSlow);  // rising and circling
+            else if (was < SigilSnap)
+            {
+                Stun(e, SigilHold);  // the glyph snaps shut (no daze stars: GameNet hides them while SigilBound)
+                e.Winding = false;
+                BroadcastFx(FxKind.Ring, e.Pos, Kits.Get(ZoneKind.GrandSigil).Color, e.Radius + 24f, 0.25f, Sfx.SpellArcane);
+            }
+            if (e.SigilT >= SigilEnd)
+            {
+                e.SigilT = 0f;
+                e.SigilImmuneT = SigilRebind;
+            }
         }
 
         /// Is `at` on a Grand Sigil's rim (where enemy shots freeze)?
@@ -975,6 +1015,7 @@ namespace Arena
                         foreach (var e in AllFoes(by: z.Owner))
                             if (Targetable(e) && e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
                             {
+                                StartSigilBind(e);  // stepped in: runes rise round it
                                 Slow(e, 0.25f, e.Def.IsBoss ? SigilBossSlow : SigilSlow);
                                 if (owner != null && !owner.Downed)
                                     TauntEnemy(owner, e, 0.4f);
