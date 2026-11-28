@@ -82,6 +82,14 @@ namespace Arena
                 return;  // a caltrop has no glow (KatanaLook.cs)
             if (b.Kind == Defs.RodentShot || b.Kind == Defs.Senbon || b.Kind == Defs.PaperCrane)
                 return;  // a rodent is fur, not light (RodentMinigunLook.cs); a senbon carries its own glint (SenbonSeekersLook.cs)
+            if (b.Kind == Defs.GaleShot)
+            {
+                // A gust is air, not light: a faint pale haze that fades with it, so a held stream of overlapping gusts
+                // doesn't add up to a white blob (ElementGunLook.cs).
+                float age = 1f - Mathf.Clamp01(b.Life / Mathf.Max(0.01f, b.Life0));
+                GlowDisc(b.Pos, 12f + 10f * age, GaleCol, 0.12f * age * (1f - age));  // (none at the nozzle, where they stack)
+                return;
+            }
             if (b.Kind == Defs.ParryNeedle)
             {
                 GlowDisc(b.Pos, 16f, Rgba.White, 0.5f);  // the parried needle (ParryLook.cs)
