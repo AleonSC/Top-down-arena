@@ -113,6 +113,8 @@ namespace Arena
         public static float HalfH(PropKind k) => k == PropKind.Chest ? ChestH / 2f : HalfW(k);
         public static float HalfW(Prop p) => HalfW(p.Kind);
         public static float HalfH(Prop p) => HalfH(p.Kind);
+        /// Crates and barrels come with the arena (its floor plan and the wave's cover): already standing, no drop-in.
+        public static bool NoDropIn(PropKind k) => k == PropKind.Crate || k == PropKind.HeavyCrate || k == PropKind.Barrel;
         public static bool IsCrate(Prop p) => p.Kind == PropKind.Crate || p.Kind == PropKind.HeavyCrate;
         /// You can't walk through it (health barrels smash instead; an open chest is just treasure).
         public static bool Solid(Prop p) => p.Kind != PropKind.HealthBarrel && !(p.Kind == PropKind.Chest && p.Open);
@@ -398,6 +400,8 @@ namespace Arena
         public Prop AddProp(PropKind kind, V2 at)
         {
             var p = new Prop { Id = nextPropId++, Kind = kind, Pos = at, Seed = rng.Next(256) };
+            if (NoDropIn(kind))
+                p.Age = 1f;
             p.Hp = p.MaxHp = IsCrate(p) ? CrateHits(kind, Wave) : 1f;
             Props[p.Id] = p;
             return p;
@@ -1041,7 +1045,7 @@ namespace Arena
             if (s.Reading)
             {
                 if (!Props.TryGetValue(id, out p))
-                    Props[id] = p = new Prop { Id = id, Kind = (PropKind)kind, Seed = seed, Hp = hp, Age = SurvivalOn ? 1f : 0f };  // (Survival's room is full of props the moment a run loads: they are just there, no drop-in each)
+                    Props[id] = p = new Prop { Id = id, Kind = (PropKind)kind, Seed = seed, Hp = hp, Age = SurvivalOn || NoDropIn((PropKind)kind) ? 1f : 0f };  // (Survival's room is full of props the moment a run loads: they are just there, no drop-in)
                 if (hp < p.Hp)
                     p.HitT = 0.15f;
                 if (open && !p.Open)
