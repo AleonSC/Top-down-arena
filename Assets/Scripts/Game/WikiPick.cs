@@ -47,7 +47,7 @@ namespace Arena
         }
 
         /// The main menu's machine is what's on screen (not the profile, settings drawer, Who's playing? or a transition).
-        bool MenuMachineShown => session.Screen == AppScreen.Menu && !pacOpen && !profTr && !whoOpen && !settingsOpen && !profileOpen;
+        bool MenuMachineShown => session.Screen == AppScreen.Menu && !pacOpen && !profTr && !whoOpen && !profileOpen;
 
         /// Opens the wiki (on the bay on the main menu, else the screen), at a page if one is given.
         void OpenWiki(WikiEntry at = null)

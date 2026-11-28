@@ -13,9 +13,6 @@ namespace Arena
 
         public readonly LagStats Lag = new LagStats();
 
-        /// A folder for the lag CSV (Settings > Gameplay > "Log lag to a file"), or null for none. A new file each run.
-        public string LagLogFolder;
-
         public double LagNow => clock.Elapsed.TotalSeconds;
 
         bool lagWasRunning, lagBoss, lagStorm;
@@ -29,8 +26,6 @@ namespace Arena
             double now = LagNow;
             if (Running && !lagWasRunning)
             {
-                Lag.LogPath = LagLogFolder != null
-                    ? Path.Combine(LagLogFolder, "lag-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv") : null;
                 Lag.Reset(now);
                 lagWave = -1;
                 lagBoss = lagStorm = false;

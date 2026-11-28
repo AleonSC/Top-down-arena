@@ -2210,13 +2210,13 @@ show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear
 | Rotate camera left / right | `[` / `]` (rebindable, Settings → Keybinds → Toggles). The view swings a quarter turn anticlockwise / clockwise (back and forth, any number of times) to look at what is above or below you; aiming, the move keys (W is always up the screen), the camera lean and the labels turn with it. Local only, resets when a run ends |
 | Zoom in / out | Mouse scroll wheel during a run: up zooms in on you (up to 2x, the view follows you and stays inside the arena), down zooms back out to the whole arena. Eases back out when a run ends. While zoomed, arrows at the edge of the view point to everything off-screen: teammates in their colour with their name (pulsing red when downed), enemies in red (elites orange, bosses a big crimson arrow with a ring), and any unopened treasure chest in a pulsing arrow with a ring in its kind's colour (also a square on the Rooms minimap); nearer ones are bigger. Settings → Gameplay → Scroll-wheel zoom turns it off (on by default) |
 | Teammate shots 25–100% | Settings → Gameplay (100% by default). How solid other players' bullets are drawn, so a crowd of them doesn't hide the fight; yours and the enemies' stay full. Local only, saved on your machine |
-| First-person mouse 0.25x–4x | Settings → Gameplay (1x by default): how fast the mouse turns you in the first-person view (F8); each step of the bar is the same feel of change. Local only, saved on your machine |
+| First-person mouse 0.29x–4x | Settings → Gameplay (1x by default): how fast the mouse turns you in the first-person view (F8); each step of the bar is the same feel of change. Local only, saved on your machine |
 | Aim line on / off | V (the line runs from you to the crosshair, but never past your weapon's range: as far as your shots fly, or your swing reaches; a small cap marks the end when the crosshair is beyond it) |
-| Hide / show the HUD | H, or Settings > Gameplay; the mode is remembered between launches (H cycles three modes: Corner (the default; CRT phosphor readouts in bracket corners: health with a 20-cell bar, your level and a thin gold line for its progress bottom-left (teammates' health in slim rows above it), each ability key over its seconds left (the ultimate's charge %), its name and its mastery cells and level at the bottom, the wave and enemies left bottom-right with slim rows above it for what the run has: lives, gold, vectors (flashing as they come in), relic, path and hunt sector; the minimap keeps the top right), On the player (a leader line from you to a small CRT tag with your health, a cell bar and a row per ability: its key, its name and its seconds left, green when ready, the ultimate's charge in gold; it switches sides near the left wall and the top, and hides while you're downed; the wave and enemies left at the top), Hidden; it fades, "Press H to show the HUD" stays faintly at the bottom while it's hidden, and a slim health bar for each boss stays at the top in every mode) |
+| Cycle the HUD | H, or Settings → Gameplay; the mode is remembered between launches (H cycles three modes: Corner (the default; CRT phosphor readouts in bracket corners: health with a 20-cell bar, your level and a thin gold line for its progress bottom-left (teammates' health in slim rows above it), each ability key over its seconds left (the ultimate's charge %), its name and its mastery cells and level at the bottom, the wave and enemies left bottom-right with slim rows above it for what the run has: lives, gold, vectors (flashing as they come in), relic, path and hunt sector; the minimap keeps the top right), On the player (a leader line from you to a small CRT tag with your health, a cell bar and a row per ability: its key, its name and its seconds left, green when ready, the ultimate's charge in gold; it switches sides near the left wall and the top, and hides while you're downed; the wave and enemies left at the top), Hidden; it fades, "Press H to show the HUD" stays faintly at the bottom while it's hidden, and a slim health bar for each boss stays at the top in every mode) |
 | Name labels (a name over you and every enemy) | N, or Settings → Gameplay (off by default) |
 | Health bars over you, teammates and enemies (each on or off) | Settings → Gameplay (all on by default) |
 | Save / load a run snapshot (host, dev) | F6 saves the run as it is now; F7 loads the newest (see *Run snapshots*, under *Testing tricks*) |
-| Lag chart: off / pill / chart; freeze it; copy a summary | F5; Shift+F5; Ctrl+F5 (also Settings → Gameplay; see *Lag chart*, under *Playing with a friend*) |
+| Lag chart: off / pill / chart; freeze it; copy a summary | F5; Shift+F5; Ctrl+F5 (see *Lag chart*, under *Playing with a friend*) |
 | Open the folder with `Player.log` (menus, lobby, results; not in a run) | F2 |
 | After game over / victory (host) | R = play again, L = back to lobby, C = keep going (endless, after victory; not in a Boss Hunt); with a life left, Y = respawn, N = give up |
 | Click debug readout (temporary) | F9 |
@@ -2225,16 +2225,17 @@ show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear
 
 **Settings → Keybinds** (main menu, lobby and pause menu) lists every control: the four move keys, the role
 ability, the Ultimate, the three 2nd–4th ability keys, **Fire** and **Parry** (left and right click by default; each can
-be any key or mouse button), the weapon secondary (Left Alt), Dodge, the gadget, Interact (F), discard a chest item, reroll, Ready, Emotes, Ping, and the aim line,
-map, HUD and mute toggles (mute starts with no key). For Fire and Parry, a "Left click / Right click" pair of buttons appears while you're picking
+be any key or mouse button), Alternative fire (Left Alt), Swap weapon, Dodge, Interact (F), discard a chest item, the gadget and the gadget wheel, reroll, Ready, Emotes, Ping, Wiki,
+rotate the camera left and right, and the aim line, map, HUD and mute toggles (mute starts with no key). The main menu's Settings (on the bay's screen) has the same page in one column, with
+what a hovered key does and the last change's notice along its foot. For Fire and Parry, a "Left click / Right click" pair of buttons appears while you're picking
 (the page can't take a click as a key press, since the click is how you chose the row). Left and right click can't go on
 any other action, since they click everything else. Click a key, press the new one (a middle or side mouse button works too), and it
 changes at once; **Esc** cancels. A key already used by another action swaps with it, so nothing ends up on two. Every action also has a **second key**
 (the "+ ADD" slot beside it): either key does the action; right click a key to clear it. The red **×** at the end of a row takes every key off
 that action, so it can't be pressed at all (e.g. no Reroll key) until you give it one again (taking another action's key is fine: that one
 keeps its second key, or is left with none); hints that name its key show "—". The
-arrow keys always move too. The ↺ beside a changed key puts it back; **Reset all** puts every key back. Saved on this computer. The menu keys
-(Esc, Tab, Enter, F1-F7) can't be changed, and menus are always clicked with the mouse. The number keys can be bound:
+arrow keys always move too. The ↺ beside a changed key puts it back; **Reset all keys** puts every key back. Saved on this computer. The menu keys
+(Esc, Tab, Enter, F1-F9) can't be changed, and menus are always clicked with the mouse. The number keys can be bound:
 while the upgrade picker is open, the numbers of its cards pick a card instead, and while the emote bar is open, the
 numbers of its slots play an emote instead (an action on one of those keys waits until it closes). The HUD, the Tab screen and the
 How to play page show your own keys.
@@ -2648,15 +2649,15 @@ their sides in 0.22 s. With Reduced effects they slide in and out with no trails
   lamps one by one, the profile screen switching on like an old tube, a rattle of the shutter); any key fast-forwards it to the end (in half a
   second); with Reduced effects or Visual effects off, a short fade. Starting a run fades the machine as the bay's screen
   grows into the lobby. (How to play is in the lobby's and the pause menu's drawer.)
-- **Settings** (main menu, the lobby's menu, and the pause menu; opened from the main menu or the lobby's button it has the holo look: neon edges and glowing corners on the list and its window, a glowing line with packets of light from the open group across to the window, the window open from the start, and its **X** (or Esc) closes Settings, so there's no Back key): four groups, **Audio** (level-meter volume sliders: 100 thin bars that turn amber then red near the top and ripple only while you drag, for
-  **Master**, **Music** (all music; the **Music player** tab picks the track), **Your Weapons** (your and your friends' shots and spells), **Enemies** (enemy
-  fire) and **Effects** (explosions, abilities, UI), and mute), **Visual effects** (with a live preview of what they
-  do: shots and a hit, its number, an ability's name, a blast and its shake) and **Gameplay** (aim line, show the
-  HUD, **camera lean**, **scroll-wheel zoom**, **Enemy names on hover** (off by default), the lag chart and lag log, **Teammate shots**, **First-person mouse** (the F8 view's turn speed), and the **network port** hosting and joining use, 7777 unless changed; everyone in a game needs the same one).
+- **Settings** (the lobby's menu and the pause menu: the cabinet's list turns into the four groups, each opening a window; the main menu's is on the bay's screen, `BaySettings.cs`, with the same settings in one scrolling column): four groups, **Audio** (block volume sliders in 5% steps, for
+  **Master**, **Music** (all music), **Your weapons** (your and your friends' shots and spells), **Enemies** (enemy
+  fire) and **Effects** (explosions, abilities, UI), and mute; the **Music player** (a tab in the window, under the volumes on the bay) picks the track), **Visual effects** (with a live preview of what they
+  do in the window: shots and a hit, its number, an ability's name, a blast and its shake) and **Gameplay** (aim line, **Name labels**, the
+  HUD (Corner, On the player, Hidden), **camera lean**, **scroll-wheel zoom**, **Enemy names on hover** (off by default), **Health bars** (you, teammates, enemies), **Teammate shots**, **First-person mouse** (the F8 view's turn speed), and the **network port** hosting and joining use, 7777 unless changed; everyone in a game needs the same one).
 - **Profile:** four tabs. **Look** (the cosmetics and **Weapon skin**), **Rank** (Progress, Reward ladder, Tiers, XP sources), **Records** (Overview, Bosses with each one moving beside its count, Classes, **Recent runs**, **Challenge rooms** with each room played and
   won) and **Unlocks**. Mid-run and in the lobby it has no Look tab.
-- **How to play** (in Settings: the drawer turns into its topics, and Back returns to the groups): Controls, The
-  basics, Fighting, Between waves, Data Gates (with a little animated gate), Paths and modifiers, Playing
+- **How to play** (a window beside the pause or lobby menu's list, its topics as keys along the top): Controls (your own keys), The
+  basics (the modes, the arena, lives), Fighting, Between waves, Gear and gold (gadgets, Interact, gold, vectors, relics, the map), Data Gates (with a little animated gate), Modifiers and perks, Playing
   together.
 
 Esc goes back (from the pause menu's Settings, to its list). The same audio options are
@@ -2671,7 +2672,7 @@ a preset, shape it with the sliders and export a WAV already named for the sound
 volume, and a seamless loop mode for hums and drones (the game loops `WallHum`, `ArcHum`, `HeliRotor` and `SawWhirr`).
 **My presets** saves your own sounds in the browser; Export/Import moves them to a file and back.
 
-**Visual effects** (the right-hand column of **Settings**, saved between sessions; all drawn on your own screen only,
+**Visual effects** (a group of **Settings**, saved between sessions; all drawn on your own screen only,
 so they never change the fight or what your friend sees):
 
 - **Visual effects** on/off. Off draws the arena exactly as before.
@@ -2799,7 +2800,7 @@ the host to allow the game the first time they host; click **Allow**.
 ### Lag chart (F5)
 
 For finding out why a run feels laggy. Anyone can turn it on, host or guest: **F5** in a run cycles **off → pill →
-chart**, and **Settings → Gameplay → Lag chart** sets the same thing (saved on your machine).
+chart** (saved on your machine).
 
 - **Pill**: a small box at the top right with **Good / OK / Poor** (green, yellow, red) and your ping. *Poor* means a ping
   of 150 ms or more over the last 3 s, a stall of 300 ms or more in the last 5 s, or under 20 fps; *OK* is 80 ms, a
@@ -2817,9 +2818,6 @@ chart**, and **Settings → Gameplay → Lag chart** sets the same thing (saved 
 - **Shift+F5** freezes the chart (the numbers keep counting underneath; again to unfreeze). **Ctrl+F5** copies a text
   summary of the whole run so far (ping min/avg/p95/max, stalls, FPS, bandwidth, everyone's ping, the version) to the
   clipboard, to paste to whoever's hosting.
-- **Log lag to a file** (Settings → Gameplay) writes a CSV for each run to the `lag` folder in your profile folder: a row
-  every quarter second (time, ping, snapshot gap, worst frame, fps, KB/s in and out) and a row for each wave, boss and
-  storm.
 
 ## Making a build to send to your friend
 

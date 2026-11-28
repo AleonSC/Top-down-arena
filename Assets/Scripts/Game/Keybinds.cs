@@ -6,7 +6,7 @@ namespace Arena
 {
     /// Every control you can change (Settings → Keybinds, KeybindsUi.cs). Fire and Parry may be a key or any mouse button
     /// (left and right click by default); the rest are keys (or the middle and side mouse buttons). The arrow keys always
-    /// move too; the menu keys (Esc, Tab, Enter, F1-F5) are fixed. The number keys can be bound: while the upgrade picker
+    /// move too; the menu keys (Esc, Tab, Enter, F1-F9) are fixed. The number keys can be bound: while the upgrade picker
     /// or the emote bar is open, the numbers it uses pick a card or an emote instead (NumberTaken). Saved in PlayerPrefs by name; the page's
     /// groups and their order are Keybinds.Groups, so new actions go at the end here and wherever they fit there.
     public enum KeyAction
@@ -23,21 +23,21 @@ namespace Arena
         {
             KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.LeftControl, KeyCode.Alpha1, KeyCode.Q, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4,
             KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.LeftAlt,
-            KeyCode.F, KeyCode.B, KeyCode.X, KeyCode.None, KeyCode.R, KeyCode.V, KeyCode.H, KeyCode.None, KeyCode.T, KeyCode.Mouse2, KeyCode.Y, KeyCode.Z, KeyCode.M, KeyCode.C, KeyCode.I, KeyCode.LeftBracket, KeyCode.RightBracket, KeyCode.E,
+            KeyCode.F, KeyCode.B, KeyCode.X, KeyCode.None, KeyCode.R, KeyCode.V, KeyCode.H, KeyCode.None, KeyCode.T, KeyCode.Mouse2, KeyCode.Y, KeyCode.None, KeyCode.M, KeyCode.C, KeyCode.I, KeyCode.LeftBracket, KeyCode.RightBracket, KeyCode.E,
         };
         static readonly string[] Titles =
         {
             "Move up", "Move down", "Move left", "Move right", "Dodge", "1st ability", "Ultimate", "2nd ability", "3rd ability",
-            "4th ability", "Fire", "Parry", "Alternative fire", "Interact", "Discard chest item", "Use gadget", "Push wall", "Reroll upgrades", "Aim line on / off", "Hide / show the HUD", "Mute sound", "Emotes", "Ping", "Ready for the next wave", "Open a door", "Map", "Gadget wheel", "Wiki", "Rotate camera left", "Rotate camera right", "Swap weapon",
+            "4th ability", "Fire", "Parry", "Alternative fire", "Interact", "Discard chest item", "Use gadget", "Push wall", "Reroll upgrades", "Aim line on / off", "Cycle the HUD", "Mute sound", "Emotes", "Ping", "Ready for the next wave", "Open a door", "Map", "Gadget wheel", "Wiki", "Rotate camera left", "Rotate camera right", "Swap weapon",
         };
         static readonly string[] Lines =
         {
             "Also the up arrow", "Also the down arrow", "Also the left arrow", "Also the right arrow",
             "A tiny dash with a moment of invulnerability; double tap a movement key does it too",
-            "Picked in the lobby", "Picked in the lobby, one per role and class", "Filled by a very rare upgrade card", "Filled by a very rare upgrade card",
-            "Filled by a very rare upgrade card", "Hold to shoot (left click by default)", "Hold for the shield toward your cursor (right click by default)",
-            "Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff vault, Kusarigama whirl",
-            "Take a chest item, open a mystery door, shut a gate, open the shop again in a shop room", "While standing on it", "Tap: use your gadget (switch it on or off, cast it, lob a charge). Hold and let go: throw it to a teammate where you aim", "Between waves, by a wall (Expanding arena): push it out a tile at a time", "In the upgrade picker", "A line from you toward the cursor", "A clean screen; a slim boss bar stays", "Everything off at once (no key until you give it one)", "Hold to open the emote bar: scroll or click to pick one", "Tap to ping your cursor, hold for the wheel (middle mouse by default)", "Between waves: say you are ready (the wave starts once everyone is)", "Between waves (Expanding arena): open the door picker",
+            "Picked in the lobby", "Picked in the lobby, one per role and class", "Filled by a very rare upgrade card (or the Wildcard's pick)", "Filled by a very rare upgrade card (or the Wildcard's pick)",
+            "Filled by a very rare upgrade card (or the Wildcard's pick)", "Hold to shoot (left click by default)", "Hold for the shield toward your cursor (right click by default)",
+            "Your weapon's Alt: its own second attack (its card says what)",
+            "Take a chest item, open a mystery door, shut a gate, open a room shop again, climb into a Trojan Horse", "Throw away the chest item you stand on", "Tap: use your gadget (switch it on or off, cast it, lob a charge). Hold and let go: throw it to a teammate where you aim", "Between waves, by a wall (Expanding arena): push it out a tile at a time", "In the upgrade picker", "A line from you toward the cursor", "Corner, on the player, hidden (a slim boss bar stays)", "Everything off at once (no key until you give it one)", "Hold to open the emote bar: scroll or click to pick one", "Tap to ping your cursor, hold for the wheel (middle mouse by default)", "Between waves: say you are ready (the wave starts once everyone is)", "Between waves (Expanding arena): open the door picker",
             "Cycles the minimap, the full map and no map",
             "Hold to open the gadget wheel: let go on a gadget to swap it into your hand, in the middle to cancel",
             "Tap: look anything up. Hold and click something on screen (an enemy, a card, a name) to open its page",
@@ -147,7 +147,7 @@ namespace Arena
             if (Mouse01(k) && a != KeyAction.Fire && a != KeyAction.Parry)
                 return false;
             if (k == KeyCode.None || k == KeyCode.Escape || k == KeyCode.Tab || k == KeyCode.Return || k == KeyCode.KeypadEnter
-                || k == KeyCode.F1 || k == KeyCode.F2 || k == KeyCode.F3 || k == KeyCode.F4 || k == KeyCode.F5 || k == KeyCode.F6 || k == KeyCode.F7
+                || k == KeyCode.F1 || k == KeyCode.F2 || k == KeyCode.F3 || k == KeyCode.F4 || k == KeyCode.F5 || k == KeyCode.F6 || k == KeyCode.F7 || k == KeyCode.F8 || k == KeyCode.F9
                 || k == KeyCode.UpArrow || k == KeyCode.DownArrow || k == KeyCode.LeftArrow || k == KeyCode.RightArrow)
                 return false;
             return true;
@@ -325,6 +325,7 @@ namespace Arena
             if (!PlayerPrefs.HasKey("key_interact_f"))  // a save from before Nov 21's layout: abilities on 1-4, Q the Ultimate, F Interact
                 MoveOldDefaults();
             keys[(int)KeyAction.PushWall] = keys2[(int)KeyAction.PushWall] = KeyCode.None;  // (retired: its old C goes to the Gadget wheel)
+            keys[(int)KeyAction.OpenDoors] = keys2[(int)KeyAction.OpenDoors] = KeyCode.None;  // (retired with the door picker: its old Z is free)
             for (int i = 0; i < keys.Length; i++)  // a hand-edited save with a key on two actions: the later one goes back
             {
                 for (int j = 0; j < i; j++)

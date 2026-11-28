@@ -77,6 +77,13 @@ namespace Arena
         }
 
         /// The drawer's compact First-person mouse bar (MenuDrawer.cs): − and + keys, twenty cells, the speed as a multiplier.
+        /// The setting (0.05 to 1) as the turn speed it gives, e.g. "0.29x" or "1.0x".
+        static string FpSensText(float v)
+        {
+            float mult = Mathf.Pow(4f, v * 2f - 1f);
+            return mult.ToString(mult < 0.995f ? "0.00" : "0.0", System.Globalization.CultureInfo.InvariantCulture) + "x";
+        }
+
         float FpSensSlider(Rect r, float v)
         {
             float cy = r.center.y;
@@ -101,8 +108,7 @@ namespace Arena
             float cw = cells.width / 20f;
             for (int i = 0; i < 20; i++)
                 Ui.Fill(new Rect(cells.x + i * cw, cells.y, cw - 2f, cells.height), i < lit ? CrtStyle.Ink : CrtStyle.Ink.WithAlpha(0.14f));
-            float mult = Mathf.Pow(4f, v * 2f - 1f);
-            Ui.Label(val, mult.ToString(mult < 0.995f ? "0.00" : "0.0", System.Globalization.CultureInfo.InvariantCulture) + "x", 16, CrtStyle.Ink, TextAnchor.MiddleRight, true);
+            Ui.Label(val, FpSensText(v), 16, CrtStyle.Ink, TextAnchor.MiddleRight, true);
             return v;
         }
 

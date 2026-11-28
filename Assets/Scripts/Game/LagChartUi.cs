@@ -3,8 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The lag chart (F5 cycles off > pill > chart; Shift+F5 freezes the chart, Ctrl+F5 copies a summary; Settings >
-    /// Gameplay also sets it and turns on the CSV log). Top right in a run: a 30 s strip of your ping, the gaps between
+    /// The lag chart (F5 cycles off > pill > chart; Shift+F5 freezes the chart, Ctrl+F5 copies a summary). Top right in a run: a 30 s strip of your ping, the gaps between
     /// snapshots (red past 150 ms: a stall) and your frame time, with wave, boss and bullet-storm ticks; under it the
     /// numbers, bandwidth and every player's ping. The numbers come from Core/LagStats.cs (fed by Core/LagNet.cs).
     public partial class ArenaApp
@@ -12,8 +11,7 @@ namespace Arena
         public const int LagOff = 0, LagPill = 1, LagFull = 2;
         static readonly string[] LagModeNames = { "Off", "Pill", "Chart" };
 
-        int lagMode;      // PlayerPrefs "lag_chart"
-        bool lagLog;      // PlayerPrefs "lag_log": write a CSV each run to <profile>/lag/
+        int lagMode;      // PlayerPrefs "lag_chart" (F5 cycles it)
         float lagCopiedAt = -99f;
 #pragma warning disable 0649  // set only by Tools/Preview (reflection)
         bool lagPreviewGuest;  // Tools/Preview only (ShotLag.cs): draw as a guest though the preview's session hosts
@@ -28,7 +26,6 @@ namespace Arena
         void LoadLagChart()
         {
             lagMode = Mathf.Clamp(PlayerPrefs.GetInt("lag_chart", 0), 0, 2);
-            lagLog = PlayerPrefs.GetInt("lag_log", 0) == 1;
         }
 
         void SetLagMode(int mode)
@@ -38,20 +35,9 @@ namespace Arena
             PlayerPrefs.Save();
         }
 
-        void SetLagLog(bool on)
-        {
-            lagLog = on;
-            PlayerPrefs.SetInt("lag_log", on ? 1 : 0);
-            PlayerPrefs.Save();
-        }
-
-        /// The folder the CSV logs go in (shown in Settings).
-        static string LagLogDir => System.IO.Path.Combine(Profile.Folder ?? Application.persistentDataPath, "lag");
-
-        /// Every frame: feed the frame time, keep the log folder current, and the F5 keys.
+        /// Every frame: feed the frame time, and the F5 keys.
         void LagChartUpdate()
         {
-            game.LagLogFolder = lagLog ? LagLogDir : null;  // (taken at the start of each run)
             game.LagFrame(Time.unscaledDeltaTime);
             if (!Input.GetKeyDown(KeyCode.F5) || GUIUtility.keyboardControl != 0)
                 return;
@@ -279,23 +265,6 @@ namespace Arena
             }
             if (n == 0)
                 Ui.Label(plot, "waiting for the run to start", 10, Ui.Muted, TextAnchor.MiddleCenter);
-        }
-
-        // --- Settings > Gameplay -----------------------------------------------------------
-
-        /// The lag chart row: Off / Pill / Chart, and the CSV log switch. Returns the height used.
-        float DrawLagSettingsRow(float x, float y, float w)
-        {
-            float half = (w - 36f) / 2f;
-            WinLabel(new Rect(x, y, half, 24f), "Lag chart", "F5 cycles it in a run; Ctrl+F5 copies a summary");
-            int pick = WinChoices(new Rect(x, y + 46f, half, 34f), LagModeNames, lagMode);  // (under the line, as the HUD row's)
-            if (pick != lagMode)
-                SetLagMode(pick);
-            bool log = SwitchRow(new Rect(x + half + 36f, y, half, 54f), lagLog, "Log lag to a file", "A CSV each run in your profile's lag folder");
-            if (log != lagLog)
-                SetLagLog(log);
-            DashLine(x, y + 88f, w);
-            return 96f;
         }
     }
 }
