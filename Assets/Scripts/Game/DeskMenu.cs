@@ -217,8 +217,40 @@ namespace Arena
                 Ui.Fill(new Rect(x - 10f, at.Y + 4f, 9f, 2f), CrtStyle.Ink);
         }
 
+        /// GL: the equalizer behind the mountains: the music's bands (MenuBeat.cs) as columns of lit segments rising from the horizon,
+        /// mirrored, the bass at the two edges and the highs toward the sun. With no music they rest as a low glowing ridge.
+        void DlEqualizer(float horizon, float t, Color neon, Color ink)
+        {
+            const int Cols = BeatBandCount;
+            const float Seg = 9f, Gap = 3f, MaxH = 210f;
+            float colW = (W / 2f) / Cols;
+            for (int i = 0; i < Cols; i++)
+            {
+                float v = Mathf.Clamp01(BeatBand(i) * 2f);  // (BeatBand tops out at 0.5 at full effects)
+                float rest = 0.05f + 0.03f * Mathf.Sin(t * 0.8f + i * 0.6f);
+                float h = Mathf.Max(rest, v) * MaxH;
+                int segs = Mathf.Max(1, Mathf.FloorToInt(h / (Seg + Gap)));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float x0 = side < 0 ? i * colW : W - (i + 1) * colW;
+                    for (int k = 0; k < segs; k++)
+                    {
+                        float y1 = horizon - k * (Seg + Gap), y0 = y1 - Seg;
+                        float u = k / (MaxH / (Seg + Gap));
+                        var c = Color.Lerp(ink, neon, u);
+                        if (k == segs - 1)
+                            c = Color.Lerp(c, Color.white, 0.5f);
+                        SetColor(Rg(c, 0.32f + 0.3f * u));
+                        Quad(new V2(x0 + 2f, y0), new V2(x0 + colW - 2f, y0), new V2(x0 + colW - 2f, y1), new V2(x0 + 2f, y1));
+                    }
+                }
+            }
+        }
+
         void DrawDeskSynth(bool live, float t)
         {
+            if (live)
+                ReactTick(t);  // the music's spectrum for the equalizer and the sun's glow (MenuBeat.cs), as the menu background reads it
             bool paint = Event.current.type == EventType.Repaint;
             Color ink = CrtStyle.Ink, gold = CrtStyle.Gold, neon = new Color(0.32f, 0.78f, 1f), deep = new Color(0.02f, 0.05f, 0.16f);  // the menu's blue: a cyan neon, a deep navy
             if (paint)
@@ -231,6 +263,10 @@ namespace Arena
                 }
                 Ui.Fill(new Rect(0f, 360f, W, H - 360f), new Color(0.01f, 0.015f, 0.045f));
                 Ui.RadialGlow(new Rect(W / 2f - 520f, 150f, 1040f, 420f), neon.WithAlpha(0.22f));
+                // the sun's glow: a wide soft halo and a brighter one close round it, swelling a little on the beat (MenuBeat.cs)
+                float swell = BeatPulse;
+                Ui.RadialGlow(new Rect(W / 2f - 300f, 262f - 300f, 600f, 600f), new Color(0.45f, 0.75f, 1f, 0.3f + 0.25f * swell));
+                Ui.RadialGlow(new Rect(W / 2f - 200f, 262f - 200f, 400f, 400f), new Color(0.7f, 0.9f, 1f, 0.28f + 0.2f * swell));
                 for (int i = 0; i < 40; i++)  // stars
                 {
                     float sx = Hash(i * 7 + 3) * W, sy = Hash(i * 13 + 1) * 300f;
@@ -240,6 +276,7 @@ namespace Arena
             }
             if (DlGl())
             {
+                DlEqualizer(360f, t, neon, ink);
                 // the sun: pale cyan at the top to the deep phosphor blue, cut by bands that thicken toward the horizon
                 var sc = new V2(W / 2f, 262f);
                 float sr = 140f;
