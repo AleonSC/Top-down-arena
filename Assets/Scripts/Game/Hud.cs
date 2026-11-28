@@ -116,6 +116,7 @@ namespace Arena
             DrawPedestalTags();  // the pedestal shop's prices and the ware you stand at (ShopPedestalLook.cs)
             DrawMysteryHint();   // mystery doors' price tags and keys (MysteryDoorLook.cs)
             DrawHospitalHint();  // the Field Hospital's pick hint, time left and eject countdown (FieldHospitalLook.cs)
+            DrawCoverPickHint();  // Deployable Cover's placing keys, or why it can't go there (DeployableCoverLook.cs)
             DrawZoomHint();      // the open Rooms map: "scroll to zoom out" (CameraZoom.cs)
             DrawGateToast(me);   // the boss gate just opened (BossGateLook.cs)
             DrawDevSpawnerTags();  // DevSpawnerLook.cs

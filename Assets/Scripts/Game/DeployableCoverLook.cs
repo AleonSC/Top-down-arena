@@ -359,5 +359,97 @@ namespace Arena
             if (fxOn && v > 0.2f)
                 Arc(fx.Pos, 20f + 30f * CoverEo(CoverPh(v, 0.2f, 0.45f)), 2f, CoverDust.WithAlpha(0.4f * (1f - CoverPh(v, 0.2f, 0.45f))), 28);
         }
-    }
+    
+        static readonly Rgba CoverGhostOk = new Rgba(0.44f, 0.69f, 0.94f), CoverGhostBad = new Rgba(1f, 0.3f, 0.3f), CoverGhostFold = new Rgba(1f, 0.8f, 0.35f);
+
+        /// Over the walls, while placing (Game.CoverPickSlot): the grid fading out from you, the dashed reach ring, a dotted
+        /// tether, and the ghost on its grid point (blue: it can go there, red: it can't), its facing chevron and turn arc; the
+        /// cover a new one would fold flashes gold.
+        void DrawCoverPick(float t)
+        {
+            var me = game.Me;
+            if (me == null || game.CoverPickSlot < 0)
+                return;
+            var spot = game.CoverPickTarget(me, me.AimAt);
+            var col = spot.Ok ? CoverGhostOk : CoverGhostBad;
+            float pulse = fxOn ? 0.5f + 0.5f * Mathf.Sin(t * 6f) : 0.5f;
+            const float g = Game.CoverGrid;
+            float reach = Game.CoverReach + g * 2f;
+            V2 c0 = Game.CoverSnap(me.Pos);
+            int n = Mathf.CeilToInt(reach / g);
+            for (int ix = -n; ix <= n; ix++)
+                for (int iy = -n; iy <= n; iy++)
+                {
+                    V2 p = c0 + new V2(ix * g, iy * g);
+                    float d = p.DistanceTo(me.Pos);
+                    if (d > reach)
+                        continue;
+                    float a = 1f - d / reach;
+                    Circle(p, 1.8f, CoverGhostOk.WithAlpha(0.7f * a), 4);
+                    Line(p + new V2(2.5f, 0f), p + new V2(g - 2.5f, 0f), 1f, CoverGhostOk.WithAlpha(0.2f * a));
+                    Line(p + new V2(0f, 2.5f), p + new V2(0f, g - 2.5f), 1f, CoverGhostOk.WithAlpha(0.2f * a));
+                }
+            const int dashes = 48;
+            float spin = fxOn ? t * 0.15f : 0f;
+            for (int i = 0; i < dashes; i++)
+                Arc(me.Pos, Game.CoverReach, 1.3f, CoverGhostOk.WithAlpha(0.32f), 3, spin + i * MathX.Tau / dashes, MathX.Tau / dashes * 0.4f);
+            V2 to = spot.At - me.Pos;
+            float len = to.Length;
+            for (float u = 18f; u < len - 12f; u += 9f)
+                Circle(me.Pos + to * (u / len), 1.2f, col.WithAlpha(0.4f), 4);
+
+            var folds = game.CoverFolds(me);
+            if (folds != null)
+                CoverGhost(folds.Pos, folds.Aim, CoverGhostFold, 0.35f + 0.55f * pulse);
+
+            CoverGhost(spot.At, spot.Aim, col, 0.75f + 0.2f * pulse);
+            CoverFrame(spot.At, spot.Aim);
+            V2 tip = CP(Game.CoverThick + 17f, 0f);
+            Line(CP(Game.CoverThick + 5f, 0f), tip, 2f, col.WithAlpha(0.9f));
+            Line(tip, CP(Game.CoverThick + 11f, -5f), 2f, col.WithAlpha(0.9f));
+            Line(tip, CP(Game.CoverThick + 11f, 5f), 2f, col.WithAlpha(0.9f));
+            Arc(spot.At, 58f, 1.5f, col.WithAlpha(0.45f), 10, spot.Aim - 0.4f, 0.8f);
+        }
+
+        /// The bracket as a hologram: a soft fill, a glow and a bright outline round each piece.
+        void CoverGhost(V2 at, float aim, Rgba col, float alpha)
+        {
+            CoverFrame(at, aim);
+            for (int k = 0; k < 3; k++)
+            {
+                CoverCorners(k, 1f, 1f, V2.Zero, out V2 a, out V2 b, out V2 c, out V2 d);
+                Quad(a, b, c, d, col.WithAlpha(0.3f * alpha));
+                Line(a, b, 4f, col.WithAlpha(0.12f * alpha)); Line(b, c, 4f, col.WithAlpha(0.12f * alpha));
+                Line(c, d, 4f, col.WithAlpha(0.12f * alpha)); Line(d, a, 4f, col.WithAlpha(0.12f * alpha));
+                Line(a, b, 2f, col.WithAlpha(alpha)); Line(b, c, 2f, col.WithAlpha(alpha));
+                Line(c, d, 2f, col.WithAlpha(alpha)); Line(d, a, 2f, col.WithAlpha(alpha));
+            }
+        }
+
+        /// DrawHud, while placing: under you, the keys (blue pill), or why it can't go there (red); FOLDS over the cover it would fold.
+        void DrawCoverPickHint()
+        {
+            var me = game.Me;
+            if (me == null || game.CoverPickSlot < 0)
+                return;
+            int slot = game.CoverPickSlot;
+            var act = slot == 0 ? KeyAction.Ability1 : slot == 1 ? KeyAction.Ability2 : slot == 2 ? KeyAction.Ability3 : slot == 3 ? KeyAction.Ability4 : KeyAction.Ultimate;
+            string key = Keybinds.KeyName(Keybinds.Get(act)).ToUpperInvariant();
+            string turn = Keybinds.KeyName(Keybinds.Get(KeyAction.Parry)).ToUpperInvariant() + " / WHEEL";
+            var spot = game.CoverPickTarget(me, me.AimAt);
+            V2 over = ToUi(me.Disp);
+            var r = new Rect(over.X - 200f, over.Y + 40f, 400f, 22f);
+            Ui.Pill(r, spot.Ok ? new Color(0.44f, 0.69f, 0.94f, 0.92f) : new Color(0f, 0f, 0f, 0.7f));
+            Ui.Label(r, (spot.Ok ? "CLICK  PLANT" : spot.Why) + "   ·   " + turn + "  TURN   ·   " + key + "  CANCEL", 11,
+                spot.Ok ? CrtStyle.SlotBadgeInk : CrtStyle.HudDanger, TextAnchor.MiddleCenter, true);
+            var folds = game.CoverFolds(me);
+            if (folds != null)
+            {
+                V2 tag = ToUi(folds.Pos - new V2(0f, Game.CoverHalf + 18f));
+                var fr = new Rect(tag.X - 30f, tag.Y - 9f, 60f, 18f);
+                Ui.Pill(fr, new Color(0f, 0f, 0f, 0.65f));
+                Ui.Label(fr, "FOLDS", 10, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
+            }
+        }
+}
 }

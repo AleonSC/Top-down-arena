@@ -81,7 +81,9 @@ namespace Arena
             }
             int pad = game.SpawnerNear(me.Pos);
             float padWheel = Input.mouseScrollDelta.y;
-            if (pad >= 0 && (padWheel > 0.01f || padWheel < -0.01f) && GUIUtility.keyboardControl == 0 && !devMenuOpen && !InventoryUp)
+            if (game.CoverPickSlot >= 0 && (padWheel > 0.01f || padWheel < -0.01f) && GUIUtility.keyboardControl == 0 && !devMenuOpen && !InventoryUp)
+                game.CoverTurn(padWheel > 0f ? -1 : 1);  // placing a Deployable Cover: the wheel turns the ghost instead of zooming (DeployableCover.cs)
+            else if (pad >= 0 && (padWheel > 0.01f || padWheel < -0.01f) && GUIUtility.keyboardControl == 0 && !devMenuOpen && !InventoryUp)
                 game.UseSpawner(pad, padWheel > 0f ? -1 : 1);  // on a Hangout spawner the wheel changes its enemy instead of zooming (HangoutSpawners.cs)
             else if (scrollZoom && !EndingOn && !devMenuOpen && !ShopScreenUp(me) && !InventoryUp)  // (the Tab screen's Inventory page: the wheel scrolls its lists, InventoryUi.cs)  // (the shop and Black Market cover the screen: no zoom behind them)
             {
