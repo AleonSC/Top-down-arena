@@ -60,7 +60,11 @@ namespace Arena
             float t = Time.unscaledTime;
             var oldAccent = CrtStyle.Accent;
             CrtStyle.Accent = null;  // the blue CRT, as the lobby's New run boot is
-            try { DrawDeskMenuNow(live, t); }
+            try
+            {
+                if (!DrawDeskLook(live, t))  // a new look to choose from (DeskMenuLooks.cs)
+                    DrawDeskMenuNow(live, t);
+            }
             finally { CrtStyle.Accent = oldAccent; }
         }
 
