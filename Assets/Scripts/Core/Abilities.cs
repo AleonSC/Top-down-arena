@@ -82,7 +82,7 @@ namespace Arena
                 EndBloodWall(p);
                 return;
             }
-            if (GraspRelease(p, slot))  // Kinetic Grasp pressed again: the held enemy is thrown (no cooldown spent; Arcanist.cs)
+            if (GraspRelease(p, slot))  // Kinetic Grasp pressed again: the knot is thrown (no cooldown spent; Arcanist.cs)
             {
                 p.Run.AbilitiesUsed++;
                 ThrowGrasp(p);

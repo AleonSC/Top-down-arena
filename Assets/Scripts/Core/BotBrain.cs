@@ -431,6 +431,13 @@ namespace Arena
                     held[slot] = botHeldLast[slot] = true;
                 return true;
             }
+            if (s.Id == AbilityId.KineticGrasp && me.KgHeld.Count > 0 && !me.KgThrown)
+            {
+                held[slot] = botHeldLast[slot] = false;
+                if (me.KgT > 2.5f && target != null || me.KgT > 6f)  // shielded a while: throw the knot at what it's fighting
+                    held[slot] = botHeldLast[slot] = true;
+                return true;
+            }
             if (s.Id == AbilityId.TelekineticCrush && me.CrushOn)
             {
                 held[slot] = botHeldLast[slot] = false;

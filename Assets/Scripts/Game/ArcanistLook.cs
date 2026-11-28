@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Arcanist's looks (Core/Arcanist.cs): violet telekinesis and gold runes. Over the model: the Kinetic Field's faint ring,
-    /// Shard Guard, Kinetic Grasp's hold and Runic Array's rift (KitLook.Body; the lock ring at your cursor, DrawArrayLock); its rune bolts and spectral blades (KitLook.Shot);
+    /// Shard Guard, Kinetic Grasp's knot and Runic Array's rift (KitLook.Body; the lock ring at your cursor, DrawArrayLock); its rune bolts and spectral blades (KitLook.Shot);
     /// the Orbit Shards and Dancing Blades (DrawMinion); the Grand Sigil, Sanctum Sigil and Telekinetic Crush's grip (DrawZone); the held
     /// stylus and casting glyphs (WeaponLook.Held, WeaponLooks.cs). Preview: `ARCANIST=tank|healer|dps shot.sh x hud` (Tools/Preview/ShotArcanist.cs).
     public partial class ArenaApp
@@ -37,20 +37,8 @@ namespace Arena
             }
             DrawShardGuard(p, t);
             DrawPrismLance(p);
-            Enemy held;
-            if (p.KgHeld != 0 && game != null && game.Enemies.TryGetValue(p.KgHeld, out held))  // Kinetic Grasp: the held enemy wrapped in force
-            {
-                V2 hand = p.Disp + V2.FromAngle(p.Aim) * (r + 4f);
-                for (int k = 0; k < 3; k++)
-                {
-                    V2 side = V2.FromAngle(p.Aim + MathX.Pi / 2f) * (Mathf.Sin(t * 9f + k * 2.1f) * 4f);
-                    Line(hand, held.Disp + side, 1.6f, ArcViolet.WithAlpha(0.5f));
-                }
-                Circle(held.Disp, held.Radius + 7f, ArcViolet.WithAlpha(0.16f), 20);
-                Arc(held.Disp, held.Radius + 7f, 2f, ArcViolet.WithAlpha(0.85f), 20, t * 4f, MathX.Tau * 0.75f);
-                for (int k = 0; k < 3; k++)
-                    DrawRune(held.Disp + V2.FromAngle(t * 2f + MathX.Tau * k / 3f) * (held.Radius + 12f), 3.5f, t * 3f, ArcGold.WithAlpha(0.8f));
-            }
+            if (p.KgHeld.Count > 0 && game != null)
+                DrawGraspKnot(p, r, t);  // Kinetic Grasp's knot
             if (p.CrushOn || p.CrushMeter < 0.995f)  // Telekinetic Crush's force meter, round your feet (TelekineticCrush.cs)
             {
                 bool low = p.CrushMeter < Game.CrushMinOn;
@@ -137,6 +125,175 @@ namespace Arena
                 for (int k = 0; k < 4; k++)
                     Arc(e.Disp, r, 2f, ArcGold.WithAlpha(0.85f * open), 6, t * 1.5f + MathX.Tau * k / 4f - 0.3f, 0.6f);
             }
+        }
+
+        // --- Kinetic Grasp (look A "Gravity knot", Docs/Mockups/kinetic-grasp-rework.html) ----------------------------------
+
+        static readonly Rgba ArcWhite = new Rgba(1f, 0.98f, 0.94f);
+        readonly Dictionary<int, V2> knotWas = new Dictionary<int, V2>();  // where each player's knot was drawn last frame (its flight trail)
+        readonly Dictionary<int, V2> knotVel = new Dictionary<int, V2>();
+
+        /// The knot: a violet sphere round the held enemies with a turning rim, two counter-turning outer arcs and three gold runes
+        /// in orbit; wavy tethers from your hand (bright while they're still being dragged in); thrown, a trail of rings behind it.
+        void DrawGraspKnot(Player p, float bodyR, float t)
+        {
+            V2 c = V2.Zero;
+            float maxR = 0f;
+            int n = 0;
+            foreach (int id in p.KgHeld)
+            {
+                Enemy e;
+                if (!game.Enemies.TryGetValue(id, out e))
+                    continue;
+                c += e.Disp;
+                maxR = Mathf.Max(maxR, e.Radius);
+                n++;
+            }
+            if (n == 0)
+                return;
+            c /= n;
+            float spread = Game.KnotSpread(n, maxR), R = Game.KnotRadius(n, maxR);
+            float pull = 0f;  // 1 while the enemies are still being dragged in, 0 once packed
+            foreach (int id in p.KgHeld)
+            {
+                Enemy e;
+                if (game.Enemies.TryGetValue(id, out e))
+                    pull = Mathf.Max(pull, Mathf.Clamp01((e.Disp.DistanceTo(c) - spread - 6f) / 60f));
+            }
+            float shell = 1f - pull * 0.7f;
+
+            V2 was;
+            V2 vel = knotWas.TryGetValue(p.Id, out was) ? (c - was) : V2.Zero;
+            V2 sm;
+            knotVel[p.Id] = sm = knotVel.TryGetValue(p.Id, out sm) ? sm + (vel - sm) * 0.35f : vel;
+            knotWas[p.Id] = c;
+
+            if (p.KgThrown && sm.LengthSq > 1f)  // flying: a trail of fading rings behind it
+            {
+                V2 back = -sm.Normalized();
+                for (int j = 1; j <= 6; j++)
+                    Arc(c + back * (j * 15f), R - j * 2.5f, 1.4f, ArcViolet.WithAlpha(0.5f - j * 0.07f), 24);
+            }
+            else
+            {
+                V2 hand = p.Disp + V2.FromAngle(p.Aim) * (bodyR + 4f);
+                SoftGlow(hand, 10f + pull * 8f, ArcViolet.WithAlpha(0.5f + pull * 0.4f));
+                int k = 0;
+                foreach (int id in p.KgHeld)
+                {
+                    Enemy e;
+                    if (game.Enemies.TryGetValue(id, out e))
+                        DrawGraspTether(hand, e.Disp, t, k++, 0.35f + pull * 0.65f);
+                }
+            }
+
+            // the sphere
+            SoftGlow(c, R * 1.7f, ArcViolet.WithAlpha(0.4f * shell));
+            Circle(c, R, ArcViolet.WithAlpha(0.14f * shell), 40);
+            float spin = t * 3.5f;
+            Arc(c, R, 5f, ArcLite.WithAlpha(0.12f * shell), 32, spin, MathX.Pi * 1.4f);
+            Arc(c, R, 2.2f, ArcLite.WithAlpha(0.95f * shell), 32, spin, MathX.Pi * 1.4f);
+            Arc(c, R, 1f, ArcViolet.WithAlpha(0.6f * shell), 12, spin + MathX.Pi * 1.5f, MathX.Pi * 0.4f);
+            for (int h = 0; h < 2; h++)
+                Arc(c, R + 6f, 1.2f, ArcViolet.WithAlpha(0.7f * shell), 20, -t * 2.5f + h * MathX.Pi, MathX.Pi * 0.9f);
+            for (int h = 0; h < 3; h++)
+            {
+                V2 at = c + V2.FromAngle(t * 1.8f + MathX.Tau * h / 3f) * (R + 13f);
+                SoftGlow(at, 9f, ArcGold.WithAlpha(0.45f * shell));
+                DrawRune(at, 3.8f, t * 3f, ArcGold.WithAlpha(0.95f * shell));
+            }
+            foreach (int id in p.KgHeld)  // each held enemy wrapped in a turning violet sliver
+            {
+                Enemy e;
+                if (game.Enemies.TryGetValue(id, out e))
+                    Arc(e.Disp, e.Radius + 2f, 1.3f, ArcLite.WithAlpha(0.7f), 12, t * 3f + id, MathX.Pi * 0.8f);
+            }
+        }
+
+        float graspPickOn, graspPickT;  // the cursor ring's fade (0-1), and the clock it was last drawn at
+        readonly List<Enemy> graspPickList = new List<Enemy>();
+
+        /// Kinetic Grasp's pick ring at your cursor while it's ready and you hold nothing: a turning dashed violet ring the size of
+        /// its reach, with gold brackets on the enemies a cast would lift (nearest first, up to 4, 5 mastered). Out of reach (450 px
+        /// from you) it dims and marks nothing.
+        void DrawGraspPick(Player p, V2 cursor, float t)
+        {
+            int slot = -1;
+            for (int i = 0; i < p.Slots.Length; i++)
+                if (p.Slots[i].Id == AbilityId.KineticGrasp)
+                    slot = i;
+            bool want = slot >= 0 && p.Slots[slot].Charges > 0 && p.KgHeld.Count == 0 && !p.Downed;
+            float dt = graspPickT == 0f ? 1f : Mathf.Clamp(t - graspPickT, 0f, 0.1f);  // (the first frame: straight to it)
+            graspPickT = t;
+            graspPickOn = Mathf.MoveTowards(graspPickOn, want ? 1f : 0f, dt * 5f);
+            if (graspPickOn <= 0.01f)
+                return;
+            bool inReach = cursor.CloserThan(p.Pos, Game.GraspRange);
+            float a = graspPickOn * (inReach ? 1f : 0.35f), R = Game.GraspPick;
+            SoftGlow(cursor, R, ArcViolet.WithAlpha(0.12f * a));
+            for (int k = 0; k < 18; k++)
+                Arc(cursor, R, 1.8f, ArcViolet.WithAlpha(0.8f * a), 3, t * 0.6f + MathX.Tau * k / 18f, MathX.Tau / 18f * 0.55f);
+            for (int h = 0; h < 2; h++)
+                Arc(cursor, R - 6f, 1.1f, ArcLite.WithAlpha(0.45f * a), 12, -t + h * MathX.Pi, MathX.Pi * 0.7f);
+            if (!inReach)
+                return;
+            graspPickList.Clear();
+            foreach (var e in game.Enemies.Values)
+                if (e.Hp > 0f && e.SpawnT <= 0f && !e.Def.IsBoss && !e.Elite && e.Pos.CloserThan(cursor, R + e.Radius) && e.Pos.CloserThan(p.Pos, Game.GraspRange + e.Radius))
+                    graspPickList.Add(e);
+            graspPickList.Sort((x, y) => x.Pos.DistanceSq(cursor).CompareTo(y.Pos.DistanceSq(cursor)));
+            int max = Game.Mastered(p, AbilityId.KineticGrasp) ? Game.GraspMaxMastered : Game.GraspMax;
+            for (int k = 0; k < graspPickList.Count && k < max; k++)
+            {
+                var e = graspPickList[k];
+                float s = e.Radius + 6f + Mathf.Sin(t * 7f + k) * 1.2f, l = 6f;
+                var c = ArcGold.WithAlpha(0.9f * graspPickOn);
+                for (int q = 0; q < 4; q++)
+                {
+                    V2 d = V2.FromAngle(MathX.Pi / 4f + q * MathX.Pi / 2f) * 1.4142f;  // the four corners
+                    V2 corner = e.Disp + d * s;
+                    Line(corner, corner - new V2(d.X, 0f) * l, 1.8f, c);
+                    Line(corner, corner - new V2(0f, d.Y) * l, 1.8f, c);
+                }
+            }
+        }
+
+        /// A wavy violet beam from the hand to one held enemy: a faint wide pass, a coloured one and a white core.
+        void DrawGraspTether(V2 a, V2 b, float t, int k, float al)
+        {
+            const int segs = 14;
+            V2 d = b - a, nrm = d.Normalized().Orthogonal();
+            V2 prev = a;
+            for (int j = 1; j <= segs; j++)
+            {
+                float u = j / (float)segs;
+                V2 at = a + d * u + nrm * (Mathf.Sin(u * 10f + t * 12f + k * 1.7f) * 4f * Mathf.Sin(u * MathX.Pi));
+                Line(prev, at, 5f, ArcViolet.WithAlpha(0.12f * al));
+                Line(prev, at, 2f, ArcViolet.WithAlpha(0.55f * al));
+                Line(prev, at, 0.9f, ArcWhite.WithAlpha(0.8f * al));
+                prev = at;
+            }
+        }
+
+        /// The thrown knot landing (FxKind.GraspBurst): a violet flash, a bright ring racing out to the burst's reach, an inner
+        /// ring, gold sparks and six runes riding the ring.
+        void DrawGraspBurst(Effect fx, float f)
+        {
+            float k = 1f - (1f - f) * (1f - f) * (1f - f), a = 1f - f, R = Mathf.Lerp(14f, fx.Radius, k);
+            SoftGlow(fx.Pos, R * 1.8f, ArcViolet.WithAlpha(0.6f * a));
+            float flash = 1f - Mathf.Clamp01(f * 2.5f);
+            if (flash > 0f)
+                SoftGlow(fx.Pos, R * 0.7f, ArcWhite.WithAlpha(0.8f * flash));
+            Arc(fx.Pos, R, 4f * a + 6f, ArcLite.WithAlpha(0.15f * a), 40);
+            Arc(fx.Pos, R, 4f * a + 0.6f, ArcLite.WithAlpha(a), 40);
+            Arc(fx.Pos, R * 0.72f, 1.2f, ArcViolet.WithAlpha(0.8f * a), 32);
+            for (int s = 0; s < 10; s++)
+            {
+                V2 d = V2.FromAngle(MathX.Tau * s / 10f + 0.3f);
+                Line(fx.Pos + d * (R * 0.8f), fx.Pos + d * (R + 10f * a), 1.6f, ArcGold.WithAlpha(a));
+            }
+            for (int s = 0; s < 6; s++)
+                DrawRune(fx.Pos + V2.FromAngle(MathX.Tau * s / 6f + f * 1.5f) * (R * 0.9f), 4.5f, f * 6f, ArcGold.WithAlpha(a));
         }
 
         /// A spectral sword: pale blade, gold guard and grip, a violet ghost round it, pointing along `d`.
