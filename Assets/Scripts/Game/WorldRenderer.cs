@@ -172,6 +172,8 @@ namespace Arena
                     DrawPackPips(p);  // WolfLook.cs
             if (game.Me != null && !game.Me.Downed && game.Me.ArrayT > 0f)
                 DrawArrayLock(game.Me, cursor, t);  // Runic Array's lock ring (ArcanistLook.cs)
+            if (game.Me != null && game.Me.Kit == Kit.Arcanist)
+                DrawGraspPick(game.Me, cursor, t);  // Kinetic Grasp's pick ring (ArcanistLook.cs)
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.HoneybeeStaff)
                     DrawHoneyMeter(p);  // HoneybeeLook.cs
@@ -387,6 +389,7 @@ namespace Arena
             DrawTauntMarks(t);  // enemies a taunt has turned on its caster (AbilityLooks.cs)
             DrawKnightDpsOver(t);  // the Drawbridge falling, the Gauntlet's crests (KnightDpsLook.cs)
             DrawArcBladesOver(t);  // the Dancing Blades' dance, over what they cut (ArcanistLook.cs)
+            DrawSigilBindsOver(t);  // the Grand Sigil's rune binds (ArcanistLook.cs)
             DrawColossusAir(t);  // what the Colossus threw, in flight (ColossusLook.cs)
             DrawClotAir(t);      // the Gore Mortar's drops falling (GoreMortarLook.cs)
             DrawBulletRainAir(t);  // Bullet Rain's rounds falling, landing rings and sparks (BulletRainLook.cs)
@@ -665,8 +668,6 @@ namespace Arena
                 DrawSwiftness(p, t);  // cyan ring and speed streaks (HolyCrossLook.cs)
             if (p.MomentumStacks > 0 || p.MomentumKills > 0 || p.MomentumShow > 0.01f)
                 DrawMomentum(p, t);  // a gold power-up aura under you, easing up with each kill (MomentumLook.cs)
-            if (p.IronCap > 0f)
-                DrawIronhide(p, t);  // five steel plates on a ring (IronhideLook.cs; a Tank, or an ally with Shared Plating's gift)
             if (p.AdrenalineT > 0f)
                 DrawAdrenaline(p, t);  // heartbeat rings and a thumping heart (AdrenalineLook.cs)
             if (p.AegisT > 0f)  // Aeroaegis: the gust shell (AeroaegisLook.cs)

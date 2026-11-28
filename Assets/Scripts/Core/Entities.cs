@@ -101,6 +101,7 @@ namespace Arena
         GongCut,
         GongShow,  // GongShow: Five Shadow Gong's gong for the whole cast (Pos = the gong, Pos2 = where the Ninja stood, Radius = their id, Dur = the cast + the gong's fade); GongCut: a shadow appearing (Pos = Pos2) or cutting from Pos to Pos2, lasting until the shadows vanish (Radius = the Ninja's id * 10 + the shadow); GongSplit: an enemy cut at the sheathe (Pos = it, Pos2 = Pos + the cut's way, Radius = its size, Color = its colour; Core/FiveShadowGong.cs, Game/FiveShadowGongLook.cs)
         GongSplit,
+        GraspBurst,  // Kinetic Grasp's thrown knot landing (Radius = the burst's reach; Core/Arcanist.cs, Game/ArcanistLook.cs)
         Graze,
         GreatRend,
         HalberdPoke,
@@ -872,9 +873,10 @@ namespace Arena
         public bool BotFireWas;      // host: Engineer robot weapons: Fire was held last tick (a fresh click on an enemy sends the robot at it)
         public float BotSummonT;     // host: a robot was just summoned: no attack for this long (or until Fire is let go)
         public float DraftCarry;     // host: Engineer: Draftsman's part-vectors not yet paid
-        // The Arcanist (Arcanist.cs). Replicated (SyncArcanist): the enemy Kinetic Grasp holds (0: none), the Orbit Shards' guard
-        // (Alt held), Runic Array's time left (its rift). Host: how long the grasp has held.
-        public int KgHeld;
+        // The Arcanist (Arcanist.cs). Replicated (SyncArcanist): the enemies Kinetic Grasp's knot holds and whether it's been thrown,
+        // the Orbit Shards' guard (Alt held), Runic Array's time left (its rift). Host: how long the knot has been held.
+        public readonly List<int> KgHeld = new List<int>();
+        public bool KgThrown;
         public bool ShardGuard;
         public int ShardCaught;          // replicated: shots Shard Guard holds, fired back when Alt is let go (Refract, Arcanist.cs)
         public float ArrayT, KgT;
@@ -1389,6 +1391,8 @@ namespace Arena
         public int CatMark;                 // host: the Sleepy Cat (zone id) whose meow marked it, 0 none (SleepyCat.cs)
         public float CatNapT;               // host: seconds left asleep after a Sleepy Cat's nap began (a Stun as long)
         public byte CatNap;                 // replicated: 0, 1 marked by a prowling cat, 2 + tenths left asleep (SleepyCat.cs)
+        public float SigilT;                // replicated (in 1/60 s): a Grand Sigil's rune bind on it, seconds since the runes rose, 0 none (Arcanist.cs)
+        public float SigilImmuneT;          // host: until a Grand Sigil can bind it again
         public int LastHitBy;
         public bool HeartKill;              // host: a Heartbeat wave killed it, so it drops a blood orb (Heartbeat.cs)
         public bool Dormant;                // replicated: asleep in an unseen room until it is seen or hit (DormantGroups.cs): no moving, shooting or counting for the wave

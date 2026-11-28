@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
@@ -276,26 +277,85 @@ static partial class Program
         tstep(0.1f);
         Check(tankShards.All(m => m.Wind != 0.8f), "another tap within 5 s doesn't lance (its cooldown)");
 
-        // Kinetic Grasp: lift the biggest enemy near the cursor, hold it, throw it on the second press.
+        // A flung shard comes home on a curve (a boomerang), not straight back.
+        g.Enemies.Clear();
+        tstep(1f);
+        tank.AimAt = tankPos + new V2(300f, 0f);
+        typeof(Game).GetMethod("SendArcane", flags).Invoke(g, new object[] { tank, MinionKind.ArcShard, Game.ShardReach });
+        var flung = tankShards.FirstOrDefault(m => m.Sent);
+        V2 turn = default;
+        float bow = 0f;
+        bool turned = false;
+        for (int f = 0; f < 90 && flung != null && flung.Sent; f++)
+        {
+            tstep(dt);
+            if (flung.Returning && !turned) { turned = true; turn = flung.Pos; }
+            if (turned && flung.Sent)
+            {
+                V2 d = tankPos - turn;
+                float len = Math.Max(1f, d.Length);
+                bow = Math.Max(bow, Math.Abs((flung.Pos.X - turn.X) * d.Y - (flung.Pos.Y - turn.Y) * d.X) / len);
+            }
+        }
+        Check(flung != null && turned && bow > 20f && !flung.Sent, $"a flung shard turns and comes home on a curve ({bow:F0} px off the straight line), then circles again");
+
+        // Kinetic Grasp: up to 4 enemies near the cursor packed into a knot that blocks shots until thrown or empty, then bursts.
         g.Enemies.Clear();
         make(EnemyType.Grunt, new V2(1500f, 880f));
-        var small = make(EnemyType.Grunt, tankPos + new V2(250f, 0f));
-        var big = make(EnemyType.Grunt, tankPos + new V2(270f, 40f));
-        big.MaxHp = big.Hp = 9000f;
-        var victim = make(EnemyType.Grunt, tankPos + new V2(-80f, -200f));
+        V2 pickAt = tankPos + new V2(260f, 20f);
+        var knot = new List<Enemy>();
+        for (int k = 0; k < 5; k++)
+            knot.Add(make(EnemyType.Grunt, pickAt + V2.FromAngle(k * 1.3f) * (k == 0 ? 0f : 12f + k * 8f)));
+        foreach (var e in knot)
+            e.MaxHp = e.Hp = 9000f;
+        var outside = make(EnemyType.Grunt, pickAt + new V2(0f, 140f));
         tank.Slots[0].Timer = 0f; tank.Slots[0].Charges = 1;
-        hostAbility.Invoke(g, new object[] { 2, 0, tankPos + new V2(260f, 20f), false });
-        Check(tank.KgHeld == big.Id, "Kinetic Grasp lifts the biggest enemy near the cursor");
-        tank.Aim = (victim.Pos - tankPos).Angle;
-        tstep(0.6f);
-        Check(big.Pos.DistanceTo(Game.GraspHoldPoint(tank, big.Radius)) < 20f && big.StunT > 0f, "and holds it in front of you, helpless");
-        Check(client.Game.Players[2].KgHeld == big.Id, "the client knows what is held (for the look and the second press)");
-        float bigHp = big.Hp, vHp = victim.Hp;
-        tank.Aim = (victim.Pos - big.Pos).Angle;  // (the client's own aim comes in with its input)
+        hostAbility.Invoke(g, new object[] { 2, 0, pickAt, false });
+        Check(tank.KgHeld.Count == Game.GraspMax && !tank.KgHeld.Contains(outside.Id) && tank.KgHeld.Contains(knot[0].Id),
+            "Kinetic Grasp lifts the 4 enemies nearest the cursor, none outside its 70 px");
+        tstep(1f);
+        var heldNow = knot.Where(e => tank.KgHeld.Contains(e.Id)).ToList();
+        V2 mid = new V2(heldNow.Average(e => e.Pos.X), heldNow.Average(e => e.Pos.Y));
+        float knotR = Game.KnotRadius(heldNow.Count, heldNow.Max(e => e.Radius));
+        Check(mid.DistanceTo(Game.GraspHoldPoint(tank, knotR)) < 25f && heldNow.All(e => e.StunT > 0f), "and packs them into one knot in front of you, helpless");
+        Check(client.Game.Players[2].KgHeld.Count == Game.GraspMax, "the client knows what is held (for the look and the second press)");
+        float cdHeld = tank.Slots[0].Timer;
+        tstep(3f);
+        Check(tank.KgHeld.Count == Game.GraspMax && Math.Abs(tank.Slots[0].Timer - cdHeld) < 0.01f, "no timer: it holds on, and the cooldown waits");
+        // a shot flying at the knot is stopped and hurts the held enemy nearest it
+        V2 knotAt = Game.GraspHoldPoint(tank, knotR);
+        g.Bullets[777001] = new Bullet { Id = 777001, Kind = 10, Owner = -1, Pos = knotAt + new V2(0f, -knotR - 20f), Vel = new V2(0f, 400f), Radius = 5f, Dmg = 10f, Life = 2f };
+        float before = heldNow.Sum(e => e.Hp), tankHp = tank.Hp;
+        tstep(0.3f);
+        Check(!g.Bullets.ContainsKey(777001) && heldNow.Sum(e => e.Hp) < before - 5f && tank.Hp == tankHp, "the knot stops an enemy shot, and a held enemy takes it");
+        // one held enemy dies: it drops out and the rest stay held
+        var dying = heldNow[1];
+        dying.Hp = 0.5f;
+        g.Bullets[777002] = new Bullet { Id = 777002, Kind = 10, Owner = -1, Pos = dying.Pos + (dying.Pos - knotAt).Normalized() * 30f, Vel = (knotAt - dying.Pos).Normalized() * 400f, Radius = 5f, Dmg = 10f, Life = 2f };
+        tstep(0.4f);
+        Check(!tank.KgHeld.Contains(dying.Id) && tank.KgHeld.Count == Game.GraspMax - 1, "a held enemy that dies drops out; the rest stay held");
+        var victim = make(EnemyType.Grunt, tankPos + new V2(-80f, -200f));
+        var buddy = make(EnemyType.Grunt, victim.Pos + new V2(-40f, 0f));  // (beside the one it hits, inside the burst)
+        victim.MaxHp = victim.Hp = buddy.MaxHp = buddy.Hp = 9000f;
+        float vHp = victim.Hp, bHp = buddy.Hp;
+        tank.Aim = (victim.Pos - Game.GraspHoldPoint(tank, knotR)).Angle;
         hostAbility.Invoke(g, new object[] { 2, 0, aim, false });
-        Check(tank.KgHeld == 0, "the second press throws it (no cooldown spent)");
-        tstep(0.6f);
-        Check(victim.Hp < vHp - 30f && big.Hp < bigHp - 30f, "the thrown enemy and the one it hits both take the blow");
+        Check(tank.KgThrown, "the second press throws the knot (no cooldown spent)");
+        tstep(1f);
+        Check(tank.KgHeld.Count == 0 && victim.Hp < vHp - 20f && buddy.Hp < bHp - 20f, "it bursts where it lands, hurting everything within 60 px");
+        float cdAfter = tank.Slots[0].Timer;
+        tstep(1f);
+        Check(cdAfter > 0f && tank.Slots[0].Timer < cdAfter - 0.5f, "and the cooldown starts once it's thrown");
+        // a knot whose enemies all die ends by itself
+        g.Enemies.Clear();
+        make(EnemyType.Grunt, new V2(1500f, 880f));
+        var lone = make(EnemyType.Grunt, pickAt);
+        tank.Slots[0].Timer = 0f; tank.Slots[0].Charges = 1;
+        hostAbility.Invoke(g, new object[] { 2, 0, pickAt, false });
+        tstep(0.3f);
+        lone.Hp = 0f;
+        tstep(0.2f);
+        Check(tank.KgHeld.Count == 0 && !tank.KgThrown, "when everything in the knot dies the hold ends");
 
         // Grand Sigil: enemy shots freeze on its rim and fly back out as spectral blades when it ends.
         g.Enemies.Clear();
@@ -304,6 +364,25 @@ static partial class Program
         hostAbility.Invoke(g, new object[] { 2, Upgrades.UltSlot, aim, false });
         var sigil = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.GrandSigil);
         Check(sigil != null && sigil.Radius == Game.SigilRadius, "Grand Sigil draws a 200 px circle round the Tank");
+        // Rune binds: an enemy bound1 (or stepping in) gets runes that circle it, then a glyph that holds it, then it's free for a while.
+        var bound1 = make(EnemyType.Grunt, tankPos + new V2(90f, 0f));
+        var hurt = typeof(Game).GetMethod("HurtEnemy", flags, null, new[] { typeof(Enemy), typeof(float), typeof(int) }, null);
+        tstep(0.1f);
+        Check(bound1.SigilT > 0f && bound1.SigilT < Game.SigilSnap && !Game.SigilBound(bound1), "runes rise round an enemy inside the Grand Sigil");
+        Check(client.Game.Enemies.ContainsKey(bound1.Id) && client.Game.Enemies[bound1.Id].SigilT > 0f, "the client sees the runes (for the look)");
+        tstep(Game.SigilSnap);
+        Check(Game.SigilBound(bound1) && bound1.FrozenT > 0f && !bound1.Dazed, "after they circle it the glyph binds it: held, no daze stars");
+        V2 heldAt = bound1.Pos;
+        float heldHp = bound1.Hp;
+        hurt.Invoke(g, new object[] { bound1, 40f, 1 });
+        tstep(0.5f);
+        Check(bound1.Pos.DistanceTo(heldAt) < 0.5f && bound1.Hp <= heldHp - 40f, "a bound enemy doesn't move and still takes damage");
+        tstep(Game.SigilHold + Game.SigilBreak);
+        Check(bound1.SigilT == 0f && bound1.SigilImmuneT > 0f, "the glyph breaks; that enemy can't be bound again for a while");
+        tstep(Game.SigilRebind);
+        Check(bound1.SigilT > 0f, "still inside once that wears off, it's bound again");
+        g.Enemies.Remove(bound1.Id);
+        sigil.T = sigil.Duration;  // (a fresh 8 s for the rim)
         var frozen = enemyShot(tankPos + new V2(Game.SigilRadius + 60f, 0f), new V2(-300f, 0f));
         tstep(0.6f);
         V2 stopAt = frozen.Pos;

@@ -415,6 +415,8 @@ namespace Arena
         /// One new effect's feel (hit-stops and shakes) for the weapon or ability that made it.
         void EffectFeel(Effect fx, Player me)
         {
+            if (fx.Kind == FxKind.GraspBurst && trauma < 0.3f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
+                Shake(0.12f);  // Kinetic Grasp's knot landing (ArcanistLook.cs)
             if (fx.Kind == FxKind.RocketBlast && trauma < 0.4f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
                 Shake(0.14f);  // a Rocket Drop rocket's blast (RocketDropLook.cs)
             if (fx.Kind == FxKind.GongSplit && trauma < 0.3f && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
@@ -740,6 +742,7 @@ namespace Arena
                 if (s.Owner == game.MyId)
                     myShotEnds.Add(s.Pos);  // (KillMoments: a kill where your shot ended is yours)
                 BulletEnding(s);
+                ShardShatter(s);  // cut by an Orbit Shard or stopped by Shard Guard (ArcanistLook.cs)
                 if (s.Kind == Defs.FocusArrow || s.Kind == Defs.ScatterArrow)
                     OnBowArrowGone(s);  // a Focus arrow's last gust, a missed Scatter arrow stuck in the floor (BowFocusLook.cs)
                 shotPool.Push(s);

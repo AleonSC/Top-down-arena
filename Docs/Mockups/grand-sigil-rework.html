@@ -1,0 +1,411 @@
+<title>Grand Sigil Rework</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one live arena stage with chips above, a zoomed close-up of one bind beside a 4-step strip, then a short now-vs-proposed table.
+   Colour: the game's Arcanist palette (ArcViolet, ArcGold, ArcInk) on a night-indigo floor; enemies brick red, shots amber.
+   Single dark look on purpose (it is the arena). */
+:root{
+  --bg:#0b0a12; --panel:#14121f; --line:#2a2541; --fg:#ece8f7; --muted:#9a93b5;
+  --violet:#b88cff; --gold:#ffd973; --ink:#29204f; --danger:#ff6b5a;
+  --display:'Cinzel',Georgia,serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0;
+  padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font:700 clamp(28px,5vw,42px)/1.05 var(--display);letter-spacing:.04em;margin:0 0 6px;color:#eee6ff;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:68ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .lbl{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+button{font:500 13px var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--violet)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--violet);color:#fff}
+button.cast{border-color:var(--gold);color:var(--gold)}
+.stage{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#100e1a}
+.stage canvas{display:block;width:100%;height:auto;max-width:100%}
+.cap{font:12px var(--mono);color:var(--muted);padding:8px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:720px){.row{grid-template-columns:minmax(0,1fr)}}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 12px;border:1px solid var(--line);border-radius:8px;transition:border-color .15s,background .15s}
+.steps li.on{border-color:var(--violet);background:#1a1630}
+.steps .n{font:700 15px var(--display);color:var(--gold)}
+.steps b{font:600 14px var(--display);letter-spacing:.04em;color:#eee6ff}
+.steps span.d{display:block;color:var(--muted);font-size:13.5px}
+.steps .t{font:12px var(--mono);color:var(--violet);font-variant-numeric:tabular-nums}
+h2{font:700 18px var(--display);letter-spacing:.05em;margin:0 0 10px;color:#eee6ff}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+td:first-child{color:var(--muted);white-space:nowrap}
+td.new{color:var(--fg)} td.new em{color:var(--gold);font-style:normal}
+.note{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.steps li{transition:none}}
+</style>
+
+<main>
+<header>
+  <h1>Grand Sigil Rework</h1>
+  <p>Tank Arcanist ultimate. Each enemy that steps into the circle gets three runes that rise from the ground, circle it, then snap into a binding glyph. A bound enemy can't move or shoot for 2.5 s and still takes full damage.</p>
+</header>
+
+<div class="bar" role="group" aria-label="Controls">
+  <button class="cast" id="cast">Cast again</button>
+  <span class="lbl" style="margin-left:8px">Speed</span>
+  <button id="sp1" aria-pressed="true" data-s="1">1×</button>
+  <button id="sp2" aria-pressed="false" data-s="0.5">0.5×</button>
+  <button id="sp3" aria-pressed="false" data-s="0.25">0.25×</button>
+</div>
+
+<div class="stage">
+  <canvas id="arena" width="960" height="600" aria-label="Arena: the Grand Sigil around the Tank, enemies walking in and being bound"></canvas>
+  <div class="cap"><span id="status">Sigil up</span><span>200 px circle · 8 s · enemy shots freeze on the rim and fly back at the end</span></div>
+</div>
+
+<div class="row">
+  <div class="stage">
+    <canvas id="close" width="340" height="340" aria-label="Close-up of one enemy being bound"></canvas>
+    <div class="cap"><span>Close-up, 2.5× zoom</span><span id="ct">0.00 s</span></div>
+  </div>
+  <ol class="steps" id="steps">
+    <li data-p="0"><span class="n">1</span><div><b>Rise</b><span class="d">The ground cracks at three points round the enemy and runes lift out of it. It's slowed by half.</span></div><span class="t">0.35 s</span></li>
+    <li data-p="1"><span class="n">2</span><div><b>Circle</b><span class="d">The runes spin round it, faster and tighter, leaving a trail.</span></div><span class="t">0.8 s</span></li>
+    <li data-p="2"><span class="n">3</span><div><b>Bind</b><span class="d">They snap into a turning glyph with three chains pinned to the floor. Can't move or shoot; its gun is sealed. Takes damage as normal.</span></div><span class="t">2.5 s</span></li>
+    <li data-p="3"><span class="n">4</span><div><b>Break</b><span class="d">The glyph flickers, then shatters. That enemy can't be bound again for 3 s.</span></div><span class="t">0.35 s</span></li>
+  </ol>
+</div>
+
+<section>
+  <h2>Now and proposed</h2>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Now</th><th>Proposed</th></tr></thead>
+    <tbody>
+      <tr><td>Who's bound</td><td>Enemies inside at cast only</td><td class="new">Inside at cast <em>and every enemy that steps in</em></td></tr>
+      <tr><td>Bind</td><td>1 s hold</td><td class="new">0.35 s rise + 0.8 s circle (slowed 50%), then <em>2.5 s bound</em>: no moving, no shooting</td></tr>
+      <tr><td>Damage taken</td><td>Normal</td><td class="new">Normal</td></tr>
+      <tr><td>Re-bind</td><td>-</td><td class="new">3 s after it breaks, if still inside</td></tr>
+      <tr><td>Bosses</td><td>Not bound, slowed 20%</td><td class="new">Unchanged (open question)</td></tr>
+      <tr><td>Rim freeze</td><td>Shots freeze, fly back as blades (14)</td><td class="new">Kept; the circle draws in with a shockwave and the star traces itself</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Drawn with lines, arcs, polygons and flat alpha only (no blur or glow), so Ui.cs can reproduce it; the browser version is still approximate.</p>
+</section>
+</main>
+
+<script>
+(() => {
+const TAU = Math.PI * 2;
+const VIOLET = [184,140,255], GOLD = [255,217,115], INK = [41,32,79], RED = [214,84,72], AMBER = [255,176,64], PALE = [238,230,255];
+const R = 200, BAND = 24, DUR = 8, RISE = 0.35, ORBIT = 0.8, SPIN = RISE + ORBIT, BOUND = 2.5, BREAK = 0.35, REBIND = 3;
+const END = SPIN + BOUND + BREAK;
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a))})`;
+const clamp = v => Math.max(0, Math.min(1, v));
+const easeOutBack = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// --- primitives (what Ui.cs has: line, arc, filled circle, polygon) ---
+function line(g, x1, y1, x2, y2, w, c) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+function arc(g, x, y, r, w, c, a0 = 0, sweep = TAU) { if (r <= 0 || sweep <= 0) return; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, a0, a0 + sweep); g.stroke(); }
+function disc(g, x, y, r, c) { if (r <= 0) return; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+function poly(g, x, y, r, n, rot, c, stroke) { g.beginPath(); for (let k = 0; k <= n; k++) { const a = rot + TAU * k / n; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } if (stroke) { g.strokeStyle = c; g.lineWidth = stroke; g.stroke(); } else { g.fillStyle = c; g.fill(); } }
+
+// Three rune shapes (one per summoned rune), all line work.
+function rune(g, x, y, r, rot, kind, c, a) {
+  const col = rgba(c, a);
+  poly(g, x, y, r * 1.05, 4, rot, rgba(INK, 0.7 * a));
+  poly(g, x, y, r, 4, rot, col, 1.4);
+  const p = (ang, rr) => [x + Math.cos(rot + ang) * r * rr, y + Math.sin(rot + ang) * r * rr];
+  let a1, a2, a3;
+  if (kind === 0) { a1 = p(-Math.PI / 2, .6); a2 = p(Math.PI / 2, .6); line(g, ...a1, ...a2, 1.3, col); a1 = p(Math.PI, .45); a2 = p(0, .45); line(g, ...a1, ...a2, 1.3, col); }
+  else if (kind === 1) { a1 = p(-Math.PI / 2, .6); a2 = p(Math.PI / 6, .5); a3 = p(5 * Math.PI / 6, .5); line(g, ...a1, ...a2, 1.3, col); line(g, ...a2, ...a3, 1.3, col); line(g, ...a3, ...a1, 1.3, col); }
+  else { arc(g, x, y, r * .38, 1.3, col); a1 = p(-Math.PI / 2, .7); a2 = p(-Math.PI / 2, .38); line(g, ...a1, ...a2, 1.3, col); }
+}
+
+// --- one enemy's bind: rise, circle, bind, break ---
+function bindPhase(t) { return t < RISE ? 0 : t < SPIN ? 1 : t < SPIN + BOUND ? 2 : 3; }
+function runeAt(b, k, t) {  // where rune k is while circling
+  const q = clamp((t - RISE) / ORBIT);
+  const spin = TAU * 1.7 * Math.pow(q, 1.7);
+  const ang = b.a0 + TAU * k / 3 + spin;
+  const rr = 36 - 12 * easeOut(q);
+  return [Math.cos(ang) * rr, Math.sin(ang) * rr, ang];
+}
+function drawBindUnder(g, e, b, now) {  // ground layer: cracks, chains, anchors
+  const t = b.t; if (t < 0) return;
+  if (t < RISE + 0.25) {
+    const p = clamp(t / RISE), f = 1 - clamp((t - RISE) / 0.25);
+    for (let k = 0; k < 3; k++) {
+      const a = b.a0 + TAU * k / 3, x = e.x + Math.cos(a) * 36, y = e.y + Math.sin(a) * 36;
+      arc(g, x, y, 4 + 9 * easeOut(p), 1.2, rgba(VIOLET, 0.7 * f));
+      for (let j = 0; j < 4; j++) {  // crack lines
+        const ca = a + j * 1.57 + 0.4, l = 5 + 7 * p;
+        line(g, x + Math.cos(ca) * 3, y + Math.sin(ca) * 3, x + Math.cos(ca) * l, y + Math.sin(ca) * l, 1, rgba(GOLD, 0.55 * f));
+      }
+    }
+  }
+  if (t >= SPIN && t < SPIN + BOUND) {
+    const u = t - SPIN, s = easeOut(clamp(u / 0.2)), rot = b.a0 + u * 0.5, fl = flick(t, now);
+    for (let k = 0; k < 3; k++) {  // chains from glyph to floor pegs
+      const a = rot + TAU * k / 3 + Math.PI / 3, x1 = e.x + Math.cos(a) * 22, y1 = e.y + Math.sin(a) * 22;
+      const x2 = e.x + Math.cos(a) * (22 + 20 * s), y2 = e.y + Math.sin(a) * (22 + 20 * s);
+      for (let j = 0; j < 4; j++) { const f0 = j / 4 + 0.06, f1 = (j + 1) / 4 - 0.06; line(g, x1 + (x2 - x1) * f0, y1 + (y2 - y1) * f0, x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1, 2, rgba(VIOLET, 0.8 * fl)); }
+      poly(g, x2, y2, 3.2, 4, a, rgba(GOLD, 0.9 * fl * s));
+    }
+  }
+}
+function flick(t, now) { const left = SPIN + BOUND - t; return left < 0.6 ? (0.55 + 0.45 * Math.abs(Math.sin(now * 28))) : 1; }
+function drawBindOver(g, e, b, now) {
+  const t = b.t; if (t < 0 || t > END) return;
+  const ph = bindPhase(t);
+  if (ph === 0) {
+    const p = clamp(t / RISE), s = easeOutBack(p);
+    for (let k = 0; k < 3; k++) {
+      const a = b.a0 + TAU * k / 3, x = e.x + Math.cos(a) * 36, y = e.y + Math.sin(a) * 36 + (1 - p) * 12;
+      for (let m = 0; m < 3; m++) { const mp = (p * 1.4 + m * 0.3) % 1; disc(g, x + (m - 1) * 4, y + 4 - 18 * mp, 1.4, rgba(GOLD, (1 - mp) * 0.8)); }  // motes
+      rune(g, x, y, 7 * s, now * 2 + k, k, GOLD, p);
+    }
+  } else if (ph === 1) {
+    const q = clamp((t - RISE) / ORBIT);
+    arc(g, e.x, e.y, 36 - 12 * easeOut(q), 1, rgba(VIOLET, 0.25 + 0.3 * q));
+    for (let k = 0; k < 3; k++) {
+      for (let tr = 5; tr >= 1; tr--) {  // trail
+        const [tx, ty, ta] = runeAt(b, k, t - tr * 0.035 * (0.5 + q));
+        poly(g, e.x + tx, e.y + ty, 4.5 - tr * 0.5, 4, ta, rgba(VIOLET, (0.5 - tr * 0.08) * (0.4 + q)));
+      }
+      const [x, y, ang] = runeAt(b, k, t);
+      rune(g, e.x + x, e.y + y, 7, ang + now * 3, k, GOLD, 1);
+    }
+  } else if (ph === 2) {
+    const u = t - SPIN, s = easeOut(clamp(u / 0.2)), rot = b.a0 + u * 0.5, fl = flick(t, now);
+    const pulse = 0.85 + 0.15 * Math.sin(now * 5);
+    if (u < 0.45) { const f = u / 0.45; arc(g, e.x, e.y, 16 + 50 * easeOut(f), 3 * (1 - f) + 0.5, rgba(PALE, 0.9 * (1 - f))); arc(g, e.x, e.y, 10 + 30 * easeOut(f), 2, rgba(GOLD, 0.7 * (1 - f))); }
+    disc(g, e.x, e.y, 26 * s, rgba(VIOLET, 0.12 * fl));
+    arc(g, e.x, e.y, 26, 2, rgba(VIOLET, 0.9 * fl * pulse), rot, TAU * s);
+    arc(g, e.x, e.y, 30, 1, rgba(GOLD, 0.6 * fl), -rot * 1.3, TAU * s);
+    for (let k = 0; k < 12; k++) { const a = -rot * 1.3 + TAU * k / 12; line(g, e.x + Math.cos(a) * 30, e.y + Math.sin(a) * 30, e.x + Math.cos(a) * 33, e.y + Math.sin(a) * 33, 1.2, rgba(GOLD, 0.7 * fl * s)); }
+    const V = [];
+    for (let k = 0; k < 3; k++) {  // runes snap from their orbit to the triangle's corners
+      const [ox, oy] = runeAt(b, k, SPIN), a = rot + TAU * k / 3 - Math.PI / 2;
+      const vx = Math.cos(a) * 22, vy = Math.sin(a) * 22;
+      V.push([e.x + ox + (vx - ox) * s, e.y + oy + (vy - oy) * s, a]);
+    }
+    const ed = clamp((u - 0.05) / 0.25);
+    for (let k = 0; k < 3; k++) { const [x1, y1] = V[k], [x2, y2] = V[(k + 1) % 3]; line(g, x1, y1, x1 + (x2 - x1) * ed, y1 + (y2 - y1) * ed, 1.8, rgba(GOLD, 0.9 * fl)); }
+    for (let k = 0; k < 3; k++) { const a = rot + TAU * k / 3 + Math.PI / 2; line(g, e.x + Math.cos(a) * 22 * ed, e.y + Math.sin(a) * 22 * ed, e.x, e.y, 1, rgba(VIOLET, 0.7 * fl)); }  // inverted triangle spokes
+    arc(g, e.x, e.y, 7, 1.4, rgba(PALE, 0.8 * fl * s), now * 2, TAU * 0.75);
+    V.forEach(([x, y, a], k) => rune(g, x, y, 6.5, a + Math.PI / 4, k, GOLD, fl));
+    arc(g, e.x, e.y, 37, 2, rgba(GOLD, 0.75), -Math.PI / 2, TAU * (1 - u / BOUND));  // time left
+  } else {
+    const v = clamp((t - SPIN - BOUND) / BREAK), rot = b.a0 + BOUND * 0.5;
+    arc(g, e.x, e.y, 26 + 20 * v, 1.5, rgba(VIOLET, 1 - v));
+    for (let k = 0; k < 9; k++) {  // shards fly out
+      const a = rot + TAU * k / 9 + 0.2, d = 18 + 40 * easeOut(v);
+      poly(g, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 3.5 * (1 - v) + 0.5, 3, a + v * 6, rgba(k % 3 ? VIOLET : GOLD, 1 - v));
+    }
+  }
+}
+
+function drawEnemy(g, e, now) {
+  const bound = e.bind && bindPhase(e.bind.t) === 2 && e.bind.t >= 0;
+  const flash = e.hit > 0 ? e.hit / 0.12 : 0;
+  const body = bound ? [150, 96, 150] : RED;
+  disc(g, e.x, e.y + 3, e.r, 'rgba(0,0,0,0.35)');
+  disc(g, e.x, e.y, e.r, rgba(body, 1));
+  arc(g, e.x, e.y, e.r, 2, rgba([60, 20, 26], 1));
+  if (flash) disc(g, e.x, e.y, e.r, rgba([255, 255, 255], 0.6 * flash));
+  const a = e.aim, gx = e.x + Math.cos(a) * (e.r + 9), gy = e.y + Math.sin(a) * (e.r + 9);
+  line(g, e.x + Math.cos(a) * e.r * 0.5, e.y + Math.sin(a) * e.r * 0.5, gx, gy, 5, bound ? '#3a2c55' : '#2b1418');
+  if (bound) {  // sealed muzzle
+    const px = -Math.sin(a) * 4, py = Math.cos(a) * 4, ux = Math.cos(a) * 4, uy = Math.sin(a) * 4;
+    line(g, gx - px - ux, gy - py - uy, gx + px + ux, gy + py + uy, 1.6, rgba(GOLD, 1));
+    line(g, gx + px - ux, gy + py - uy, gx - px + ux, gy - py + uy, 1.6, rgba(GOLD, 1));
+  }
+  disc(g, e.x + Math.cos(a) * 4, e.y + Math.sin(a) * 4, 2.4, bound ? rgba(PALE, 1) : '#ffd2c8');
+  const w = 26, f = e.hp / e.max;
+  g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(e.x - w / 2, e.y - e.r - 12, w, 3);
+  g.fillStyle = rgba(bound ? GOLD : [255, 110, 90], 1); g.fillRect(e.x - w / 2, e.y - e.r - 12, w * f, 3);
+}
+
+function drawPlayer(g, p, now) {
+  disc(g, p.x, p.y + 3, 15, 'rgba(0,0,0,0.35)');
+  disc(g, p.x, p.y, 15, '#3b2f6e');
+  arc(g, p.x, p.y, 15, 2, rgba(VIOLET, 1));
+  poly(g, p.x, p.y - 2, 9, 3, -Math.PI / 2, '#5a47a3');
+  disc(g, p.x + Math.cos(p.aim) * 6, p.y + Math.sin(p.aim) * 6, 3, rgba(GOLD, 1));
+  for (let k = 0; k < 4; k++) { const a = now * 2 + TAU * k / 4; poly(g, p.x + Math.cos(a) * 28, p.y + Math.sin(a) * 28, 4, 4, a, rgba(PALE, 0.9)); }
+}
+
+function drawSigil(g, c, st, now) {
+  const age = st.t, left = DUR - st.t;
+  if (age < 0 || left < -0.5) return;
+  const grow = easeOut(clamp(age / 0.45)), fade = clamp((left + 0.5) / 0.5), a = fade;
+  const r = R * (0.15 + 0.85 * grow);
+  if (age < 0.7) { const f = age / 0.7; arc(g, c.x, c.y, R * (0.2 + 1.0 * easeOut(f)), 6 * (1 - f) + 1, rgba(PALE, 0.7 * (1 - f))); }
+  disc(g, c.x, c.y, r, rgba(VIOLET, 0.07 * a));
+  disc(g, c.x, c.y, r * 0.62, rgba(INK, 0.18 * a));
+  arc(g, c.x, c.y, r, 3, rgba(VIOLET, 0.85 * a));
+  arc(g, c.x, c.y, r - BAND, 1.2, rgba(VIOLET, 0.45 * a));
+  const shown = Math.floor(18 * clamp((age - 0.15) / 0.6));
+  for (let k = 0; k < shown; k++) {
+    const ang = now * 0.15 + TAU * k / 18, rr = r - BAND / 2;
+    rune(g, c.x + Math.cos(ang) * rr, c.y + Math.sin(ang) * rr, 5, ang, k % 3, GOLD, 0.8 * a);
+  }
+  const rot = -now * 0.25, ir = r * 0.62, tr = clamp((age - 0.2) / 0.8);  // the star traces itself in
+  for (let k = 0; k < 6; k++) {
+    const e0 = clamp(tr * 6 - k);
+    if (e0 <= 0) continue;
+    const a0 = rot + TAU * k / 6, a2 = rot + TAU * (k + 2) / 6;
+    const x0 = c.x + Math.cos(a0) * ir, y0 = c.y + Math.sin(a0) * ir, x2 = c.x + Math.cos(a2) * ir, y2 = c.y + Math.sin(a2) * ir;
+    line(g, x0, y0, x0 + (x2 - x0) * e0, y0 + (y2 - y0) * e0, 1.6, rgba(GOLD, 0.5 * a));
+  }
+  arc(g, c.x, c.y, ir, 1.4, rgba(GOLD, 0.4 * a), rot, TAU * tr);
+  for (let k = 0; k < 36; k++) { const an = now * 0.4 + TAU * k / 36, l = k % 3 ? 4 : 8; line(g, c.x + Math.cos(an) * (ir + 6), c.y + Math.sin(an) * (ir + 6), c.x + Math.cos(an) * (ir + 6 + l), c.y + Math.sin(an) * (ir + 6 + l), 1, rgba(VIOLET, 0.4 * a * tr)); }
+  arc(g, c.x, c.y, ir * 0.35, 1.4, rgba(VIOLET, 0.6 * a), now, TAU * 0.7);
+  arc(g, c.x, c.y, r + 6, 2, rgba(GOLD, 0.7 * a), -Math.PI / 2, TAU * clamp(left / DUR));
+}
+
+// --- arena sim ---
+const arena = document.getElementById('arena'), ag = arena.getContext('2d');
+const W = 960, H = 600, P = { x: W / 2, y: H / 2, aim: 0, cd: 0 };
+let enemies = [], shots = [], frozen = [], blades = [], nums = [], sig = { t: 0 }, speed = 1, nextId = 1;
+function spawn(inside) {
+  let x, y;
+  if (inside) { const a = Math.random() * TAU, d = 90 + Math.random() * 80; x = P.x + Math.cos(a) * d; y = P.y + Math.sin(a) * d; }
+  else { const s = Math.floor(Math.random() * 4); x = s === 0 ? -20 : s === 1 ? W + 20 : Math.random() * W; y = s === 2 ? -20 : s === 3 ? H + 20 : Math.random() * H; }
+  enemies.push({ id: nextId++, x, y, r: 13, hp: 90, max: 90, cd: 0.6 + Math.random(), aim: 0, bind: null, cool: 0, hit: 0, stop: 110 + Math.random() * 60, dead: 0 });
+}
+function reset() { enemies = []; shots = []; frozen = []; blades = []; nums = []; for (let i = 0; i < 3; i++) spawn(true); for (let i = 0; i < 4; i++) spawn(false); cast(); }
+function cast() { sig = { t: 0 }; frozen = []; enemies.forEach(e => { const d = Math.hypot(e.x - P.x, e.y - P.y); e.cool = 0; if (d < R) e.bind = { t: -d / R * 0.3, a0: Math.random() * TAU }; }); }
+const active = () => sig.t >= 0 && sig.t < DUR;
+
+function step(dt, now) {
+  sig.t += dt;
+  if (sig.t >= DUR && !sig.released) {
+    sig.released = true;
+    frozen.forEach(b => { const a = Math.atan2(b.y - P.y, b.x - P.x); blades.push({ x: b.x, y: b.y, vx: Math.cos(a) * 650, vy: Math.sin(a) * 650, life: 0.7 }); });
+    frozen = [];
+  }
+  if (sig.t > DUR + 2.5) cast();
+  const inSig = e => active() && Math.hypot(e.x - P.x, e.y - P.y) < R;
+  enemies.forEach(e => {
+    if (e.dead) { e.dead -= dt; return; }
+    e.hit = Math.max(0, e.hit - dt); e.cool = Math.max(0, e.cool - dt);
+    if (e.bind) { e.bind.t += dt; if (e.bind.t > END) { e.bind = null; e.cool = REBIND; } }
+    else if (inSig(e) && e.cool <= 0) e.bind = { t: 0, a0: Math.random() * TAU };
+    const ph = e.bind && e.bind.t >= 0 ? bindPhase(e.bind.t) : -1;
+    const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy);
+    if (ph !== 2) e.aim = Math.atan2(dy, dx);
+    let sp = 46 * (ph === 2 ? 0 : (ph >= 0 || inSig(e)) ? 0.5 : 1);
+    if (d > e.stop) { e.x += dx / d * sp * dt; e.y += dy / d * sp * dt; }
+    else { const ta = Math.atan2(-dy, -dx) + 0.25 * dt; e.x = P.x + Math.cos(ta) * d; e.y = P.y + Math.sin(ta) * d; }  // drift round
+    if (ph !== 2) { e.cd -= dt; if (e.cd <= 0) { e.cd = 1.1 + Math.random() * 0.6; shots.push({ x: e.x + Math.cos(e.aim) * 22, y: e.y + Math.sin(e.aim) * 22, vx: Math.cos(e.aim) * 170, vy: Math.sin(e.aim) * 170, enemy: true, out: Math.hypot(e.x - P.x, e.y - P.y) > R }); } }
+  });
+  enemies.forEach(e => { if (e.dead && e.dead <= 0) { Object.assign(e, { dead: 0 }); const i = enemies.indexOf(e); enemies.splice(i, 1); spawn(false); } });
+  // player auto-fire at the nearest enemy
+  P.cd -= dt; let tgt = null, best = 1e9;
+  enemies.forEach(e => { if (e.dead) return; const d = Math.hypot(e.x - P.x, e.y - P.y); if (d < best) { best = d; tgt = e; } });
+  if (tgt) { P.aim = Math.atan2(tgt.y - P.y, tgt.x - P.x); if (P.cd <= 0) { P.cd = 0.5; shots.push({ x: P.x, y: P.y, vx: Math.cos(P.aim) * 520, vy: Math.sin(P.aim) * 520, enemy: false }); } }
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; s.x += s.vx * dt; s.y += s.vy * dt;
+    if (s.x < -30 || s.x > W + 30 || s.y < -30 || s.y > H + 30) { shots.splice(i, 1); continue; }
+    if (s.enemy) {
+      const d = Math.hypot(s.x - P.x, s.y - P.y);
+      if (active() && s.out && d <= R + 8 && d >= R - BAND) { frozen.push({ x: s.x, y: s.y, ph: Math.random() * TAU }); shots.splice(i, 1); continue; }
+      if (d < 16) { shots.splice(i, 1); continue; }
+    } else {
+      for (const e of enemies) {
+        if (e.dead) continue;
+        if (Math.hypot(s.x - e.x, s.y - e.y) < e.r + 3) {
+          e.hp -= 9; e.hit = 0.12; nums.push({ x: e.x + (Math.random() - 0.5) * 10, y: e.y - 18, t: 0, v: 9, gold: e.bind && bindPhase(e.bind.t) === 2 });
+          if (e.hp <= 0) e.dead = 1.2;
+          shots.splice(i, 1); break;
+        }
+      }
+    }
+  }
+  for (let i = blades.length - 1; i >= 0; i--) { const b = blades[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; if (b.life <= 0) blades.splice(i, 1); }
+  for (let i = nums.length - 1; i >= 0; i--) { nums[i].t += dt; if (nums[i].t > 0.7) nums.splice(i, 1); }
+}
+
+function floor(g, w, h, ox = 0, oy = 0, s = 1) {
+  g.fillStyle = '#100e1a'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(120,100,180,0.07)'; g.lineWidth = 1;
+  const step = 40 * s, sx = ((ox % step) + step) % step, sy = ((oy % step) + step) % step;
+  for (let x = sx; x < w; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = sy; y < h; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+}
+
+function drawArena(now) {
+  const g = ag; g.setTransform(1, 0, 0, 1, 0, 0); floor(g, W, H);
+  drawSigil(g, P, sig, now);
+  enemies.forEach(e => { if (!e.dead && e.bind) drawBindUnder(g, e, e.bind, now); });
+  frozen.forEach(b => { disc(g, b.x, b.y, 7, rgba(VIOLET, 0.25)); arc(g, b.x, b.y, 6 + Math.sin(now * 6 + b.ph), 1, rgba(VIOLET, 0.8)); disc(g, b.x, b.y, 3.5, rgba(AMBER, 1)); });
+  drawPlayer(g, P, now);
+  enemies.forEach(e => { if (!e.dead) drawEnemy(g, e, now); else { const f = clamp(e.dead / 1.2); arc(g, e.x, e.y, 14 + (1 - f) * 20, 2, rgba(RED, f * 0.6)); } });
+  enemies.forEach(e => { if (!e.dead && e.bind) drawBindOver(g, e, e.bind, now); });
+  shots.forEach(s => { if (s.enemy) { disc(g, s.x, s.y, 4, rgba(AMBER, 1)); disc(g, s.x, s.y, 2, '#fff3d6'); } else { const a = Math.atan2(s.vy, s.vx); poly(g, s.x, s.y, 4, 4, a, rgba(PALE, 1)); } });
+  blades.forEach(b => { const a = Math.atan2(b.vy, b.vx), f = clamp(b.life / 0.7); line(g, b.x - Math.cos(a) * 14, b.y - Math.sin(a) * 14, b.x, b.y, 3, rgba(VIOLET, f)); line(g, b.x - Math.cos(a) * 6, b.y - Math.sin(a) * 6, b.x, b.y, 1.5, rgba(PALE, f)); });
+  g.font = '600 13px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+  nums.forEach(n => { g.fillStyle = rgba(n.gold ? GOLD : PALE, 1 - n.t / 0.7); g.fillText(n.v, n.x, n.y - n.t * 28); });
+  const bound = enemies.filter(e => e.bind && e.bind.t >= 0 && bindPhase(e.bind.t) === 2).length;
+  status.textContent = active() ? `Sigil up · ${Math.max(0, DUR - sig.t).toFixed(1)} s · ${bound} bound · ${frozen.length} shots frozen` : (sig.t < DUR + 0.8 ? 'Released: frozen shots fly back as spectral blades' : 'Recasting…');
+}
+const status = document.getElementById('status');
+
+// --- close-up: one enemy, looped ---
+const close = document.getElementById('close'), cg = close.getContext('2d');
+const CE = { x: 0, y: 0, r: 13, hp: 90, max: 90, aim: Math.PI, hit: 0, bind: { t: 0, a0: 0.3 } };
+const CLOOP = END + 0.9; let ct = 0, cshots = [], ccd = 0, cnums = [];
+const stepsEl = [...document.querySelectorAll('#steps li')], ctEl = document.getElementById('ct');
+function stepClose(dt) {
+  ct += dt; if (ct > CLOOP) { ct = 0; CE.hp = CE.max; CE.bind.a0 = Math.random() * TAU; }
+  CE.bind.t = ct; CE.hit = Math.max(0, CE.hit - dt);
+  ccd -= dt; if (ccd <= 0) { ccd = 0.45; cshots.push({ x: -70, y: 30, vx: 170, vy: -73 }); }
+  for (let i = cshots.length - 1; i >= 0; i--) { const s = cshots[i]; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x, s.y) < 15) { cshots.splice(i, 1); CE.hit = 0.12; CE.hp = Math.max(10, CE.hp - 2); cnums.push({ t: 0, x: (Math.random() - 0.5) * 8, gold: bindPhase(ct) === 2 && ct < SPIN + BOUND }); } }
+  for (let i = cnums.length - 1; i >= 0; i--) { cnums[i].t += dt; if (cnums[i].t > 0.7) cnums.splice(i, 1); }
+}
+function drawClose(now) {
+  const g = cg, S = 2.5, cx = 170, cy = 175;
+  g.setTransform(1, 0, 0, 1, 0, 0); floor(g, 340, 340, cx, cy, S);
+  g.setTransform(S, 0, 0, S, cx, cy);
+  const inBind = ct <= END;
+  if (inBind) drawBindUnder(g, CE, CE.bind, now);
+  drawEnemy(g, CE, now);
+  if (inBind) drawBindOver(g, CE, CE.bind, now);
+  cshots.forEach(s => poly(g, s.x, s.y, 2.6, 4, Math.atan2(s.vy, s.vx), rgba(PALE, 1)));
+  g.font = '600 6px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+  cnums.forEach(n => { g.fillStyle = rgba(n.gold ? GOLD : PALE, 1 - n.t / 0.7); g.fillText('6', n.x, -22 - n.t * 12); });
+  const ph = ct > END ? -1 : bindPhase(ct);
+  stepsEl.forEach((li, i) => li.classList.toggle('on', i === ph));
+  ctEl.textContent = `${ct.toFixed(2)} s`;
+}
+
+// --- loop ---
+let last = performance.now(), now = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000) * speed; last = ts; now += dt;
+  step(dt, now); stepClose(dt); drawArena(now); drawClose(now);
+  requestAnimationFrame(frame);
+}
+function fitDpr() {
+  [[arena, W, H], [close, 340, 340]].forEach(([c, w, h]) => {
+    const d = Math.min(2, window.devicePixelRatio || 1); c.width = w * d; c.height = h * d;
+    const g = c.getContext('2d'); const st = g.setTransform.bind(g);
+    g.setTransform = (a, b, cc, dd, e, f) => st(a * d, b * d, cc * d, dd * d, e * d, f * d);
+  });
+}
+fitDpr();
+document.getElementById('cast').onclick = () => cast();
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { speed = +b.dataset.s; document.querySelectorAll('[data-s]').forEach(o => o.setAttribute('aria-pressed', o === b)); });
+if (reduced) { speed = 0.5; document.querySelectorAll('[data-s]').forEach(o => o.setAttribute('aria-pressed', o.dataset.s === '0.5')); }
+reset();
+// warm up so the first frame shows the sigil drawn and an enemy mid-bind
+for (let i = 0; i < 90; i++) { step(1 / 60, now); stepClose(1 / 60); now += 1 / 60; }
+requestAnimationFrame(frame);
+})();
+</script>
