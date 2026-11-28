@@ -89,7 +89,7 @@ namespace Arena
             {
                 Id = AbilityId.GrandSigil, Kit = Kit.Arcanist, Role = Role.Tank, Choice = AbilityDef.Ult, FillsGaps = true,
                 Name = "Grand Sigil", Cooldown = 75f,
-                Desc = "A rune circle around you binds and slows enemies and freezes their bullets, then fires them back.",
+                Desc = "A rune circle around you slows enemies, binds each one inside in a rune glyph for 2.5 s (no moving or shooting) and freezes their bullets, then fires them back.",
                 Capstone = "It lasts 12 s.",
             },
             new AbilityDef
