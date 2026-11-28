@@ -93,7 +93,6 @@ namespace Arena
                 if (DkKey(kr, ProfileTabs[i].ToUpperInvariant(), on, calm, size: on ? 15 : 12, minSize: 9) && !on)
                 {
                     profileTab = i;
-                    lookClassic = false;
                     editingName = false;
                 }
                 if (on)
