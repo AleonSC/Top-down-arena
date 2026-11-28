@@ -459,6 +459,7 @@ namespace Arena
                 float jit = fxReduced ? 0f : Mathf.Sin(t * 90f) * 4f * Seg(e, 0f, 0.15f);  // a shudder as the program closes
                 GUI.BeginGroup(new Rect(jit, -y, W, H));
                 deskMenuNoModels = true;
+                deskMenuClipY = y;
                 DrawDeskMenu(false);
                 deskMenuNoModels = false;
                 GUI.EndGroup();
