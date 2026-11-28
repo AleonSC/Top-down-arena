@@ -271,7 +271,7 @@ namespace Arena
                 DrawFrameCard(r, frame, t, true, bg);  // FrameLooks.cs
             else
             {
-                DkBox(r, Ui.Accent, 0.85f);
+                DkBox(r, CrtStyle.Greyed ? CrtStyle.Ink : Ui.Accent, 0.85f);  // (on a grey screen, its colour: the full-screen profile)
                 DrawCardBackground(r, bg, t);  // CardBackgrounds.cs
             }
             var face = new Rect(r.x + 8f, r.y + 8f, 72f, 72f);

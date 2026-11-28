@@ -592,8 +592,8 @@ namespace Arena
                         GUI.FocusControl(null);
                         SaveMenuFields();
                     }
-                    else if (CabWindowOpen && !(profileTab == 0 && !lookClassic))
-                        CloseCabWindow();  // the option's window slides back in first (the Hangar has none)
+                    else if (profileTab == 0 && lookClassic)
+                        lookClassic = false;  // from the Weapon skin window back to the Hangar (ProfileHangar.cs)
                     else
                         CloseWindow(() => profileOpen = false);  // ProfileUi.cs
                 }
