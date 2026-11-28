@@ -21,6 +21,11 @@ namespace Arena
 
         void DrawMenu()
         {
+            if (deskPref && !pacOpen)
+            {
+                DrawDeskMenu(!profTr && !deskLoad && !deskEject);  // the 3D desk's digital menu, zoomed in (DeskMenu.cs)
+                return;
+            }
             float t = Time.unscaledTime;
             DrawMenuIntroBackdrop();  // the background fading up as the intro starts (MenuIntro.cs)
             float T = MachT;

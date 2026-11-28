@@ -30,6 +30,11 @@ namespace Arena
         /// A profile was picked (ChooseProfile): play the boot sequence, or just show the menu.
         void StartProfTrIn(string id)
         {
+            if (DeskMode)
+            {
+                StartDeskLoad(id);  // the disk flies into the 3D desk's drive instead (DeskScene.cs)
+                return;
+            }
             whoOpen = false;
             WhoRefresh();
             int slot = whoList.FindIndex(p => p.Id == id);

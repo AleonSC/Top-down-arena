@@ -537,6 +537,15 @@ static partial class Shot {
         Console.Error.WriteLine("after wheel: menuSetScroll=" + typeof(ArenaApp).GetField("menuSetScroll", f2).GetValue(app) + " menuListScroll=" + typeof(ArenaApp).GetField("menuListScroll", f2).GetValue(app) + " whoCarTarget=" + typeof(ArenaApp).GetField("whoCarTarget", f2).GetValue(app));
         Event.current.type = EventType.Repaint; Event.current.mousePosition = keepPos;
       }
+      // DESK=0: the flat machine menu instead of the 3D desk's digital one (DeskMenu.cs); DESK=standby: the desk monitor's standby
+      // screen (DeskScene.cs), DESK=standby,load,<s> or standby,eject,<s> while a disk goes in or out.
+      string desk = Environment.GetEnvironmentVariable("DESK");
+      if (desk == "0") set("deskPref", false);
+      if (mode == "menu" && desk != null && desk.StartsWith("standby")) {
+        var dp = desk.Split(',');
+        if (dp.Length > 2) { set(dp[1] == "eject" ? "deskEject" : "deskLoad", true); set("deskT", float.Parse(dp[2], System.Globalization.CultureInfo.InvariantCulture)); set("deskDiskName", "ACE"); }
+        typeof(ArenaApp).GetMethod("DrawDeskStandby", f2).Invoke(app, new object[] { Time.unscaledTime });
+      } else
       typeof(ArenaApp).GetMethod(mode == "menu" ? "DrawMenu" : mode == "records" || mode == "cosmetics" || mode == "profile" ? "DrawProfile" : mode == "settings" ? "DrawSettings" : mode == "who" ? "DrawWho" : mode == "pacman" ? "DrawPacman" : "DrawProfTr", f2).Invoke(app, null);
       if (mode == "who") typeof(ArenaApp).GetMethod("DrawWhoBootFade", f2).Invoke(app, null);
       GL.ToUi = false;

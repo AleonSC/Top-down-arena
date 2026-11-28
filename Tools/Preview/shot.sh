@@ -7,7 +7,7 @@
 # MODWEAPON=<WeaponId> (the weapon mod pick, any mode not listed e.g. 'mods': the cards for that weapon, e.g. Katana).
 # Env flags tweak the scene, e.g. KNIGHT=1 (Knights), POSE=1 (fixed pose), THRUST=0.3 (Lance jab frame),
 # DAZE=1 (three enemies dazed round you; mode hud), ELEMSTATUS=1 (Brittle and Dazzled enemies round you, ElementStatusLook.cs; mode hud, ZOOM=2), BOW=0.9, MASTERY=1, BG=3 (background number for 'bg'), MOUSE=x,y (hover for lobby modes), SOLO=1,
-# menu: PLAY=1 (the Play picker; NOSAVES=1, MORE=1 extra saves, OLDER=1 the older runs, PAGE=n), MENUT=<s> (the clock: 3 = rooms built), BG=28 (Holo Floor).
+# menu: DESK=0 (the flat machine instead of the 3D desk's digital menu), DESK=standby[,load|eject,<s>] (the desk monitor's standby screen), PLAY=1 (the Play picker; NOSAVES=1, MORE=1 extra saves, OLDER=1 the older runs, PAGE=n), MENUT=<s> (the clock: 3 = rooms built), BG=28 (Holo Floor).
 # records: SECTION=4 (Recent runs), RTAB=1 (Trends), RSEL=n (the open run), MOUSE=x,y (hover).
 # DOWNED=down:<s since the hit>|revive:<0-1>|up:<s since standing> (you downed, being revived, getting up; mode hud, 2 players).
 # DRILL=<steps done>,<seconds>[,done[,hits]] (a Training drill: Move and Aim, DRILLID=1 Dodge (DRILLHIT=1 just hit), DRILLID=2 Wall Kick, DRILLID=3 Shoot, DRILLID=4 Parry, DRILLID=5 Read the Tells; the drill card, the result card; mode hud).

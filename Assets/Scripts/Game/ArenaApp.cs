@@ -830,10 +830,14 @@ namespace Arena
             switch (session.Screen)
             {
                 case AppScreen.Menu:
-                    if (!DeskGlassBegin())  // the 3D desk: a key or the eject button took this click, or the menu draws onto the glass (DeskScene.cs)
+                    if (!DeskGuiBegin())  // the 3D desk: a key took this event (DeskScene.cs)
                         break;
                     if (pacOpen)
                         DrawPacman();  // PacmanUi.cs
+                    else if (deskLoad || deskEject)
+                    {
+                        // a disk going into (or out of) the desk's drive: the 3D scene plays it, nothing over it (DeskScene.cs)
+                    }
                     else if (profTr)
                         DrawProfTr();  // the picker and the menu trading places (ProfileTransition.cs)
                     else if (whoOpen)
@@ -855,7 +859,6 @@ namespace Arena
                     }
                     else
                         DrawMenu();
-                    DeskGlassEnd();
                     break;
                 case AppScreen.Lobby:
                     if (LobbyCrtLeaving)

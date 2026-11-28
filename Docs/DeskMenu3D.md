@@ -1,78 +1,47 @@
-# 3D desk menu: Who's playing? and the main menu on a real 3D monitor (design)
+# 3D desk menu: Who's playing? on a real 3D desk, then a digital main menu (design)
 
-Status: **steps 1-5 built in one go** (`Game/DeskScene.cs`), not yet seen in Unity. Changes from the plan: the whole menu, carousel included, is on the glass (it "hovers on the window"), so the 2D drive animation plays there and the 3D drive light follows it; the menu keys are **1-4** (F1 is the dev menu and F2 the log folder); not done yet: a glass sheen and replacing the 2D machine's own monitor on the glass.
-Mockup (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
+Status: **built** (`Game/DeskScene.cs`, `Game/DeskMenu.cs`), not yet seen in Unity. Version 2: the standby screen, the hard drive
+unit, the floating disks, the zoom and the digital menu replaced version 1 (the whole 2D menu shown on the glass).
+Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
 ## The idea
 
-Who's playing? and the main menu stop being a flat drawing of the machine and become a **real Unity 3D scene**: a CRT
-monitor on a desk with the floppy drive in its chin, and a keyboard in front of it. The monitor fills most of the view.
-Its glass shows the same screens as today (Who's playing?, the disk read, VECTOR SECTOR: ARENA, the main menu, the bay's
-Play / Join game / Wiki / Settings pages), drawn by the existing code into a texture on the curved glass.
+Who's playing? is a **real Unity 3D scene**: a CRT monitor on a **hard drive unit** with a floppy slot in its front, a keyboard,
+and the profiles' **floppy disks floating in an arc** in front of the desk. The monitor shows a **standby screen** until a disk
+is picked. The picked disk flies into the drive, the drive reads it, then the camera **zooms into the monitor** until the glass
+fills the screen, and the **digital main menu** takes over, drawn flat. Eject plays it backwards.
 
 ## Owner's picks
 
 | Question | Pick |
 |---|---|
-| Scope | Who's playing? + the main menu. Play, Join game, Wiki and Settings keep their current screens, shown on the 3D monitor. The lobby and runs are unchanged. |
-| Keyboard | **Live keys**: lit menu keys you can click, and every key presses down when you type on your real keyboard |
-| Profile disks | **The current carousel** (`DiskCarousel.cs`), floating over the scene in front of the monitor, not physical 3D disks |
-| 2D menu | Kept. A **2D / 3D toggle at the top left of the main menu** switches between today's flat machine and the desk |
+| Scope | Who's playing? and the main menu. The lobby and runs are unchanged. |
+| Standby screen | Dim CRT with a slowly drifting VECTOR SECTOR logo, STANDBY and a blinking INSERT DISK line |
+| Disks | Real 3D floppies floating in a curved row in front of the desk, gently bobbing, separate from the monitor |
+| After the zoom | A new digital CRT menu: PLAY / JOIN GAME / WIKI / SETTINGS / QUIT keys down the left, the page each opens in the middle (the bay's own pages), the profile card and EJECT DISK on the right |
+| Keyboard | Kept: keys press as you type, its lit keys work |
+| 2D menu | Kept: the **3D DESK** switch at the menus' top left goes back to the flat machine |
 
 ## How it works
 
-- **Built in code, no scene assets.** The game has no scenes, prefabs or models: `ArenaApp` makes its own orthographic
-  camera and draws everything in `OnGUI`. The desk follows suit: `DeskScene` builds its meshes in code (rounded-box bezel,
-  curved screen grid, chin, drive plate, slot, keycaps, desk), with a second, **perspective camera** that renders only
-  while the desk is up (its own layer, culling mask). `OnGUI` still draws on top, so the carousel, cursor and toasts are
-  unchanged.
-- **Built-in render pipeline.** `Packages/manifest.json` has no SRP, so the desk uses `Standard`, `Unlit/Texture` and the
-  built-in lights (a spot lamp, the screen's blue point light, a dim fill). A build strips shaders nothing references,
-  so `Resources/` gets one material per shader the desk uses.
-- **The CRT glass is a `RenderTexture`** (1280 × 960). In `OnGUI`'s Repaint, the monitor's screen content (today's
-  `DrawMonitor` glass, the Who's playing? title and READY lines, `MenuMachine`'s bay) is drawn with
-  `RenderTexture.active` set to it and a pixel matrix of its size, and then put back. Scanlines, vignette and the
-  power-off squash are drawn into the same texture, so no custom shader is needed.
-- **No physics module** (not in the manifest), so clicking keys and the eject button uses ray-against-box maths of our
-  own, not colliders.
-- **The disk going in.** `ProfileTransition` carries the disk from the carousel to the drive. In 3D, the slot's screen
-  spot comes from projecting the 3D slot (`WorldToScreenPoint`); the 2D disk flies there, shrinks to the slot's
-  on-screen width and slides in under a 3D lip, then the drive's 3D light blinks amber (`DriveSlot` states) and turns
-  green. Eject (`DiskEject.cs`) plays it backwards from the same spot.
-- **Keys.** Keycap tops are small textures drawn once with the game's fonts (VT323, Rajdhani), lit ones with an emissive
-  map. The lit keys map to the actions that already exist:
-
-  | Key | Who's playing? | Main menu |
-  |---|---|---|
-  | ESC | Quit | Quit |
-  | 1 / 2 / 3 / 4 | — | Play / Join game / Wiki / Settings |
-  | ← → | Turn the carousel | — |
-  | ↑ ↓ | — | Move between menu keys |
-  | ENTER / SPACE | Load the middle disk | Open |
-  | N | New profile | — |
-  | DEL | — | Eject |
-
-- **Toggle.** `Profile` (or the machine's settings file, wherever `Reduced effects` lives) gets a `DeskMenu` flag,
-  default on, flipped by a `DkSwitch` at the main menu's top left (2D | 3D). Reduced effects keeps the desk but stills
-  the camera sway and screen flicker.
-- **Previews.** `Tools/Preview` has no 3D renderer, so it keeps drawing the 2D menu and can draw the CRT texture flat
-  (`DESK=glass`) to check the glass content. The 3D scene itself can only be seen in Unity.
-
-## Steps
-
-1. **Desk scene and toggle**: `DeskScene.cs` (meshes, materials in `Resources/`, lights, perspective camera, slow sway with
-   the mouse), shown on Who's playing? and the main menu when the toggle is on; the 2D / 3D switch at the main menu's
-   top left, saved. The glass is plain dark for now. Stubs for the new Unity members in `Tools/Preview/Stubs.cs`.
-2. **The CRT glass**: the screen content drawn into the `RenderTexture` on the curved glass (scanlines, vignette, power
-   on and off); the 2D machine's own monitor isn't drawn while the desk is up. Preview `DESK=glass`.
-3. **Carousel and drive**: the carousel floats over the desk; the disk boot sequence and eject aim at the projected
-   3D slot; the drive light, lip and eject button in 3D (eject button clickable).
-4. **Live keyboard**: keycaps with labels, press animation from real key presses and clicks, the key map above, hover
-   glow, key click sounds from `MenuSoundBank`.
-5. **Polish**: the load-in (`WhoBoot`) as a camera move in from the dark with the screen powering on, screen light
-   flicker on the desk, glass sheen, the case drop replaced by the menu booting on the glass, README and CODEMAP.
+- **Built in code, no scene assets**, like the rest of the game: `DeskScene` builds its meshes (`DeskBox`, `DeskCurvedGlass`), with
+  its own perspective camera on layer 31, drawn over the main camera. Built-in pipeline: `Standard` and `Unlit/Texture`, kept in
+  builds by the two materials in `Resources/Desk/`. No physics module, so clicks use our own ray maths.
+- **Textures drawn by the UI code**: the glass (standby, or the menu while zooming), the key faces and the disk faces are each a
+  screen-sized `RenderTexture` the menu code draws into on Repaint (`DrawDeskTextures`). The disk faces are the carousel's own
+  disk art (`DrawCarDisk`, easter eggs included).
+- **The carousel** keeps its state and input (`whoCarPos`, arrows, wheel, drag, Manage, New profile); `PlaceDeskDisks` lays the
+  disks on the arc from it, and `DrawDeskCarousel` (in place of `DrawCarousel`) takes clicks on their projected outlines.
+- **The disk going in** (`StartDeskLoad`, from `StartProfTrIn`; 4.2 s): lift, fly and tip flat to the slot, slide in (1.6 s), the
+  read light blinking amber with READING <name>… on the glass, READY (2.5 s), the zoom into the glass (2.9-4.2 s) with the menu
+  on it. The glass's bulge flattens during the zoom and the zoom ends with the glass exactly where the UI canvas sits, so the
+  cut to the flat menu is clean. **Eject** (`StartDeskEject`, from `StartProfEject`; 3.1 s) plays it backwards. Any key skips.
+- **Keys**: 1-4 Play / Join game / Wiki / Settings, Enter / Space load the middle disk, ← → turn the arc, N new profile,
+  Delete ejects, Esc quits. (F1 is the dev menu and F2 the log folder, so the menu keys are on the number row.)
+- **Previews**: `Tools/Preview` can't draw 3D, but the digital menu (`shot.sh x menu`; `DESK=0` the old machine) and the standby
+  screen (`DESK=standby[,load|eject,<s>] shot.sh x menu`) are plain UI and render.
 
 ## Open questions
 
-- Monitor model: graphite CRT like today's `PcMonitor` (as in the mockup), or another look?
-- Should the camera sway with the mouse, and how much?
+- The disks' arc shows up to about 7 at once; with many profiles, should it fade more toward the ends?
+- Should the menu's title glass and keys boot on one by one after the zoom?
