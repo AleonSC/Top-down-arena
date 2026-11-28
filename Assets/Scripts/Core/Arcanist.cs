@@ -11,7 +11,8 @@ namespace Arena
     ///     biggest enemy near the cursor and hold it in front of you as a shield; press again, or wait, to throw it), Grand Sigil
     ///     (ultimate: a rune circle that binds and taunts enemies inside and freezes enemy shots at its rim; as it ends they fly
     ///     back out as spectral blades).
-    ///   Healer: Glyph Stylus (rune bolts through enemies that heal the allies they pass), Arcane Tether (1st: pull the ally nearest
+    ///   Healer: Glyph Stylus (two sets of orbiting glyphs, Harm and Mend, sent to stick to enemies or allies; Alt switches the set,
+    ///     GlyphStylus.cs), Arcane Tether (1st: pull the ally nearest
     ///     your cursor to your side, untouchable on the way, healed), Sanctum Sigil (ultimate: a healing circle that follows you, six
     ///     runes on its rim each bursting on the first enemy that touches it).
     ///   DPS: Dancing Blades (MinionKind.ArcBlade companions hover behind you; Fire launches one to slash at the cursor, Alt recalls
@@ -41,7 +42,7 @@ namespace Arena
         public const float PrismReach = 300f, PrismDmg = 30f, PrismCd = 5f, PrismBase = 36f, PrismGap = 16f, PrismHitR = 14f;
         public const float BladeOut = 950f, BladeBack = 1000f, BladeReach = 380f, BladeHover = 30f, BladeSlashR = 42f;
         public const float BladeSlashTime = 1f, BladeSlashEvery = 0.25f, BladePassMult = 0.5f, BladePick = 70f;
-        public const float GlyphHeal = 7f;                                           // Glyph Stylus: heal per bolt through an ally
+        // (Glyph Stylus's numbers: GlyphStylus.cs)
         public const float GraspPick = 150f, GraspRange = 450f, KgHoldTime = 4f, GraspCarry = 700f, GraspSoak = 10f;
         public const float GraspThrow = 700f, GraspThrowRange = 380f, GraspHit = 50f, GraspKnock = 50f, GraspStun = 0.6f;
         public const float SigilRadius = 200f, SigilTime = 8f, SigilBand = 24f, SigilBind = 1f, SigilSlow = 0.5f, SigilBossSlow = 0.8f;
@@ -60,10 +61,11 @@ namespace Arena
                 Damage = 18f, FireInterval = 0.3f, BotRange = 260f, Companion = MinionKind.ArcShard, CompanionCount = 4, Name = "Orbit Shards", Sound = Sfx.SpellArcane,
                 Desc = "Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.\n\nAlternative Fire: Hold to pull the shards in tight and catch every bullet, but you move slower; let go to fire the caught bullets back. Tap to drive the shards forward as one piercing lance.",
                 ExtraDesc = "+1 shard, and one more flung with each click" },
-            new WeaponDef { Id = WeaponId.GlyphStylus, Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Healer, Choice = 0, Speed = 650f, Life = 0.7f, Damage = 10f,
-                FireInterval = 0.26f, BotRange = 330f, Name = "Glyph Stylus", Sound = Sfx.SpellArcane,
-                Desc = "Primary Fire: Writes rune bolts that pierce two enemies and heal an ally they pass through.",
-                ExtraDesc = "+1 bolt, fanned out" },
+            new WeaponDef { Id = WeaponId.GlyphStylus, Range = (g, p, w, x) => GlyphReach, Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Healer, Choice = 0,
+                Speed = GlyphSpeed, Life = GlyphReach / GlyphSpeed, Damage = 6f,  // Damage: a Harm glyph's burn each second (GlyphStylus.cs)
+                FireInterval = 0.22f, BotRange = 380f, Companion = MinionKind.Glyph, CompanionCount = GlyphSet, Name = "Glyph Stylus", Sound = Sfx.SpellArcane,
+                Desc = "Primary Fire: Send one of the glyphs circling you at your cursor. Harm glyphs stick to an enemy and burn it, then seal in a burst; Mend glyphs stick to an ally and heal them.\n\nAlternative Fire: Switch between the Harm and Mend glyphs. Each set has its own five glyphs and only reloads while it is put away.",
+                ExtraDesc = "+1 glyph in each set" },
             new WeaponDef { Id = WeaponId.DancingBlades, Range = (g, p, w, x) => BladeReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Dps, Choice = 0, Speed = BladeOut, Life = BladeReach / BladeOut,
                 Damage = 10f, FireInterval = 0.3f, BotRange = 300f, Companion = MinionKind.ArcBlade, CompanionCount = 3, Name = "Dancing Blades", Sound = Sfx.SwingLight,
                 Desc = "Primary Fire: Launch a floating sword that cuts, dances on the enemy, then returns.\n\nAlternative Fire: Call every sword home at once, cutting on the way.",
@@ -132,16 +134,8 @@ namespace Arena
                             SendArcane(p, MinionKind.ArcShard, ShardReach);  // one a click, plus one per extra projectile
                     break;
                 case WeaponId.GlyphStylus:
-                {
-                    int n = 1 + extra;
-                    for (int i = 0; i < n; i++)
-                    {
-                        var b = SpawnBullet(Defs.GlyphShot, muzzle, V2.FromAngle(Fanned(aim, i, n, 0.1f)) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-                        b.Pierce += 2;
-                        b.HealAlly = GlyphHeal * 9f / w.Damage;  // HealAllyHit scales it by Dmg / 9 (so damage upgrades heal more too)
-                    }
+                    SendGlyph(p);  // one glyph a click (extra projectiles add glyphs to each set: GlyphStylus.cs)
                     break;
-                }
                 case WeaponId.DancingBlades:
                     SendArcane(p, MinionKind.ArcBlade, BladeReach);
                     break;
@@ -458,11 +452,11 @@ namespace Arena
                     return true;
                 kind = pressed ? WeaponAlt.ShardOn : WeaponAlt.ShardOff;
             }
-            else if (me.Weapon.Id == WeaponId.DancingBlades)
+            else if (me.Weapon.Id == WeaponId.DancingBlades || me.Weapon.Id == WeaponId.GlyphStylus)
             {
                 if (!pressed)
                     return true;
-                kind = WeaponAlt.BladeRecall;
+                kind = me.Weapon.Id == WeaponId.GlyphStylus ? WeaponAlt.GlyphSwap : WeaponAlt.BladeRecall;
             }
             else
                 return false;
@@ -496,6 +490,11 @@ namespace Arena
                     if (tap)
                         CastPrism(p);
                 }
+                return true;
+            }
+            if (kind == WeaponAlt.GlyphSwap)
+            {
+                SwapGlyphs(p);  // GlyphStylus.cs
                 return true;
             }
             if (kind == WeaponAlt.BladeRecall)
@@ -949,6 +948,7 @@ namespace Arena
                 else if (p.ShardCaught > 0 && p.Weapon.Id != WeaponId.OrbitShards)
                     p.ShardCaught = 0;
                 TickPrism(p, dt);
+                TickGlyphs(p, dt);  // GlyphStylus.cs
             }
             TickGrasps(dt);
             TickCrush(dt);  // TelekineticCrush.cs

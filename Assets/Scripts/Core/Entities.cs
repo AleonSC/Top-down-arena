@@ -878,6 +878,10 @@ namespace Arena
         public bool ShardGuard;
         public int ShardCaught;          // replicated: shots Shard Guard holds, fired back when Alt is let go (Refract, Arcanist.cs)
         public float ArrayT, KgT;
+        // Glyph Stylus (GlyphStylus.cs), host only (the glyphs carry what clients see): the Mend set is in the ring, the switch's
+        // time left, and the wait before the stowed set starts reloading.
+        public bool GlyphMend;
+        public float GlyphSwap, GlyphWait;
         // Telekinetic Crush (TelekineticCrush.cs). Replicated: the grip is open, and the force meter (0-1). Host: the grip's zone and
         // velocity, how long it has been open, the time since it closed (recharge waits CrushDelay), the burnout lockout, its mastery.
         public bool CrushOn;

@@ -37,6 +37,7 @@ namespace Arena
             }
             DrawShardGuard(p, t);
             DrawPrismLance(p);
+            DrawGlyphPips(p, col.A);  // the Glyph Stylus's two sets (GlyphStylusLook.cs)
             Enemy held;
             if (p.KgHeld != 0 && game != null && game.Enemies.TryGetValue(p.KgHeld, out held))  // Kinetic Grasp: the held enemy wrapped in force
             {
@@ -697,14 +698,17 @@ namespace Arena
             }
         }
 
-        /// Glyph Stylus: a long gold stylus with a glowing nib, writing a rune ahead of it.
+        /// Glyph Stylus: a long gold stylus with a glowing nib (gold with the Harm glyphs out, mint with the Mend ones).
         void DrawHeldGlyphStylus(Player p, float t, int hold)
         {
+            bool mend;
+            GlyphModeMend(p, out mend);
+            Rgba nib = GlyphCol(mend);
             MLine(-4f, 0f, 18f, 0f, 3.2f, Hx(0x5a3e8a));
             MLine(-3f, 0f, 16f, 0f, 1.8f, ArcGold);
             MPoly(ArcGold, 18f, -1.8f, 24f, 0f, 18f, 1.8f);
-            MCirc(25f, 0f, 2.2f, ArcPale, 8);
-            MArc(25f, 0f, 4.5f + Mathf.Sin(t * 6f), 0f, MathX.Tau, 0.9f, ArcGold.WithAlpha(0.6f));
+            MCirc(25f, 0f, 2.2f, GlyphHot(mend), 8);
+            MArc(25f, 0f, 4.5f + Mathf.Sin(t * 6f), 0f, MathX.Tau, 0.9f, nib.WithAlpha(0.6f));
             MCirc(-3f, 0f, 2f, ArcViolet, 8);
         }
     }
