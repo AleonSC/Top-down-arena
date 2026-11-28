@@ -3,18 +3,27 @@ using UnityEngine;
 namespace Arena
 {
     /// The digital main menu of the 3D desk (Docs/DeskMenu3D.md): what the monitor's glass shows once a disk is in and the camera
-    /// has zoomed in, filling the screen. It wears the lobby's CRT (LobbyCrt.cs: the dark blue screen behind, scanlines, glass and
-    /// bezel over it) and the loadout's widgets (DevKit.cs: boxes, keys, headings): the title; PROGRAMS down the left (PLAY, JOIN
-    /// GAME, WIKI, SETTINGS; 1-4 on the keyboard) with QUIT at the foot; the page each opens in the box in the middle (the bay's own
-    /// pages: the saved runs, Join, the Wiki, Settings; MenuMachine.cs DrawBayScreen); your profile card on the right (click it for
-    /// your profile), and the drive with EJECT DISK (Delete), which plays the disk's way back out to Who's playing? (DeskScene.cs).
+    /// has zoomed in, filling the screen. The Synthwave Horizon look, in the menu's blue: a striped sun setting behind the chrome
+    /// title, wireframe mountains and a neon grid floor running toward you; on glass panels over it, PROGRAMS as slanted keys down
+    /// the left (PLAY, JOIN GAME, WIKI, SETTINGS; 1-4 on the keyboard) with QUIT at the foot, the page each opens in the box in the
+    /// middle (the bay's own pages: the saved runs, Join, the Wiki, Settings; MenuMachine.cs DrawBayScreen; idle, your disk
+    /// spinning), and PLAYER ONE on the right: your figure in its XP ring, rank, records, YOUR PROFILE and EJECT DISK (Delete),
+    /// which plays the disk's way back out to Who's playing? (DeskScene.cs). Over it all, the lobby's CRT glass (LobbyCrt.cs).
     public partial class ArenaApp
     {
-        static Rect DeskMenuKey(int i) => i == 0 ? new Rect(48f, 288f, 344f, 64f) : new Rect(48f, 288f + 14f + i * 62f, 344f, 50f);
-        static readonly Rect DeskQuitKey = new Rect(48f, 614f, 344f, 50f);
-        static readonly Rect DeskProfileCard = new Rect(886f, 288f, 346f, 132f);
-        static readonly Rect DeskEjectKey = new Rect(886f, 476f, 346f, 50f);
         bool deskMenuNoModels;  // drawn clipped (New run's wipe, LobbyCrt.cs): the profile card's figure stays out
+        float deskMenuClipY;    // and GL (which ignores GUI's clip) is cut to below this line
+
+        /// Start the menu's GL drawing in canvas coordinates, cut to the wipe's part of the screen while New run wipes it.
+        bool DlGl()
+        {
+            if (!BeginUiGl())
+                return false;
+            UiModelAt(V2.Zero, 1f);
+            if (deskMenuNoModels)
+                UiClip(new Rect(0f, deskMenuClipY, W, H - deskMenuClipY));
+            return true;
+        }
 
         /// A menu key (or its number on the keyboard): the page it opens, or back off it.
         void DeskMenuPick(BayPage p)
@@ -45,14 +54,6 @@ namespace Arena
             }
         }
 
-        /// A heading over a column, as the loadout's (ROLE, CLASS...): small phosphor capitals and a line running on from them.
-        void DeskHeading(float x, float y, float w, string text)
-        {
-            DkTitle(new Rect(x, y, w, 16f), text, 11);
-            float tw = Ui.TextWidth(text, 11, true) + 10f;
-            Ui.Fill(new Rect(x + tw, y + 8f, w - tw, 1f), CrtStyle.Ink.WithAlpha(0.3f));
-        }
-
         /// The whole menu (live: it takes clicks; drawn only on the glass while the camera zooms in or out, and under the moves
         /// into the lobby).
         void DrawDeskMenu(bool live)
@@ -60,99 +61,386 @@ namespace Arena
             float t = Time.unscaledTime;
             var oldAccent = CrtStyle.Accent;
             CrtStyle.Accent = null;  // the blue CRT, as the lobby's New run boot is
-            try
-            {
-                if (!DrawDeskLook(live, t))  // a new look to choose from (DeskMenuLooks.cs)
-                    DrawDeskMenuNow(live, t);
-            }
+            try { DrawDeskSynth(live, t); }
             finally { CrtStyle.Accent = oldAccent; }
         }
 
-        void DrawDeskMenuNow(bool live, float t)
+        static readonly string[] DlNames = { "PLAY", "JOIN GAME", "WIKI", "SETTINGS" };
+        static readonly string[] DlDescs = { "Start a new run or continue one", "Join a friend's game", "Every weapon, enemy and boss", "Audio, effects, gameplay, keys" };
+        static readonly BayPage[] DlPages = { BayPage.Play, BayPage.Join, BayPage.Wiki, BayPage.Settings };
+
+        static Rgba Rg(Color c, float a = 1f) => c.ToRgba(a);
+
+        /// The key that's lit: the open page's, else the one under the pointer, else PLAY.
+        int DlFocus(Rect[] rows, bool live)
         {
-            if (Event.current.type == EventType.Repaint)
-                DrawLobbyCrtBackNow(1f);  // the screen behind (LobbyCrt.cs)
-            // the title, in phosphor, with the drive's line under it
-            DkTitle(new Rect(0f, 96f, W, 70f), CrtTitleText, 54, null, TextAnchor.MiddleCenter);
-            string name = Profile.Current.Name.Length > 0 ? Profile.Current.Name.ToUpperInvariant() : "DISK";
-            Ui.Label(new Rect(0f, 170f, W, 20f), "DRIVE A:  " + name + "  ·  MAIN MENU", 12, CrtStyle.Ink.WithAlpha(0.6f), TextAnchor.MiddleCenter, true);
+            for (int i = 0; i < DlPages.Length; i++)
+                if (bayPage == DlPages[i])
+                    return i;
+            if (live)
+                for (int i = 0; i < rows.Length; i++)
+                    if (rows[i].Contains(Event.current.mousePosition))
+                        return i;
+            return 0;
+        }
 
-            // PROGRAMS: the keys down the left, QUIT at the foot
-            DeskHeading(48f, 262f, 344f, "PROGRAMS");
-            string[] names = { "PLAY", "JOIN GAME", "WIKI", "SETTINGS" };
-            BayPage[] pages = { BayPage.Play, BayPage.Join, BayPage.Wiki, BayPage.Settings };
-            for (int i = 0; i < names.Length; i++)
+        // --- GL strokes with a soft halo -------------------------------------------------------------------------------------
+
+        void DlLine(V2 a, V2 b, float w, Rgba c)
+        {
+            Line(a, b, w + 7f, c.WithAlpha(c.A * 0.12f));
+            Line(a, b, w, c);
+        }
+
+        void DlRing(V2 at, float r, float w, Rgba c, float start = 0f, float sweep = MathX.Tau)
+        {
+            Arc(at, r, w + 7f, c.WithAlpha(c.A * 0.12f), 48, start, sweep);
+            Arc(at, r, w, c, 48, start, sweep);
+        }
+
+        /// A program's glyph, s px across: 0 play, 1 join, 2 wiki, 3 settings, 4 quit.
+        void DlGlyph(int kind, V2 c, float s, Rgba col, float t)
+        {
+            float h = s / 2f, w = Mathf.Max(1.6f, s / 14f);
+            switch (kind)
             {
-                var r = DeskMenuKey(i);
-                bool hit = DkKey(r, names[i], i == 0 ? CrtStyle.Gold : Ui.Neutral, bayPage == pages[i], i == 0 ? 22 : 16);
-                Ui.Label(new Rect(r.xMax - 30f, r.y + 4f, 24f, 14f), (i + 1).ToString(), 10, CrtStyle.Ink.WithAlpha(0.5f), TextAnchor.MiddleRight, true);
-                if (hit && live)
-                    DeskMenuPick(pages[i]);
+                case 0:
+                    {
+                        V2 a = c + new V2(-0.32f * h, -0.55f * h), b = c + new V2(0.6f * h, 0f), d = c + new V2(-0.32f * h, 0.55f * h);
+                        DlLine(a, b, w, col); DlLine(b, d, w, col); DlLine(d, a, w, col);
+                        break;
+                    }
+                case 1:
+                    DlRing(c + new V2(-0.22f * h, 0f), 0.36f * h, w, col);
+                    DlRing(c + new V2(0.22f * h, 0f), 0.36f * h, w, col);
+                    break;
+                case 2:
+                    {
+                        V2 top = c + new V2(0f, -0.38f * h), bot = c + new V2(0f, 0.5f * h);
+                        DlLine(top, bot, w, col);
+                        for (int sd = -1; sd <= 1; sd += 2)
+                        {
+                            V2 o1 = c + new V2(sd * 0.62f * h, -0.5f * h), o2 = c + new V2(sd * 0.62f * h, 0.38f * h);
+                            DlLine(top, o1, w, col); DlLine(o1, o2, w, col); DlLine(o2, bot, w, col);
+                        }
+                        break;
+                    }
+                case 3:
+                    {
+                        float spin = t * 0.4f;
+                        DlRing(c, 0.3f * h, w, col);
+                        for (int i = 0; i < 8; i++)
+                        {
+                            var d = V2.FromAngle(spin + i * MathX.Tau / 8f);
+                            DlLine(c + d * 0.42f * h, c + d * 0.62f * h, w * 1.6f, col);
+                        }
+                        break;
+                    }
+                case 4:
+                    DlRing(c, 0.48f * h, w, col, -MathX.Pi / 2f + 0.65f, MathX.Tau - 1.3f);
+                    DlLine(c + new V2(0f, -0.66f * h), c + new V2(0f, -0.08f * h), w, col);
+                    break;
             }
-            if (DkKey(DeskQuitKey, "QUIT", CrtStyle.Danger, false, 15) && live)
-                QuitWithSound();  // MenuHolo.cs: the tube switching off, then quit
+        }
 
-            // the page in the middle: the bay's pages, in a loadout box
-            DeskHeading(BayRect.x, 262f, BayRect.width, "SCREEN");
-            DkPanel(BayRect);
+        /// A perspective floor of neon lines from a horizon at y0 down to y1, scrolling toward you.
+        void DlGridFloor(float y0, float y1, Rgba col, float t, float spread = 2.4f)
+        {
+            float cx = W / 2f;
+            for (int i = -14; i <= 14; i++)
+            {
+                float xb = cx + i * (W * spread / 28f);
+                float a = col.A * (1f - Mathf.Abs(i) / 15f);
+                Line(new V2(cx + i * 6f, y0), new V2(xb, y1), 1.4f, col.WithAlpha(a));
+            }
+            float scroll = MathX.Fmod(t * 0.35f, 1f);
+            for (int k = 0; k < 14; k++)
+            {
+                float u = (k + scroll) / 14f;
+                float y = y0 + (y1 - y0) * u * u;
+                Line(new V2(0f, y), new V2(W, y), 1f + u * 1.4f, col.WithAlpha(col.A * Mathf.Clamp01(u * 1.6f)));
+            }
+        }
+
+        /// The profile's figure in a box with its XP as a ring round it.
+        void DlAvatarRing(V2 c, float r, float t, Color ring)
+        {
+            float f = Mathf.Clamp01(Rank.Of(Profile.Current.Xp).Fraction);
+            Arc(c, r, 4f, Rg(ring, 0.16f), 64);
+            DlRing(c, r, 4f, Rg(ring, 0.95f), -MathX.Pi / 2f, Mathf.Max(0.05f, f) * MathX.Tau);
+            var tip = c + V2.FromAngle(-MathX.Pi / 2f + Mathf.Max(0.05f, f) * MathX.Tau) * r;
+            Circle(tip, 4.5f, Rg(Color.white, 0.95f), 16);
+            if (!deskMenuNoModels)
+            {
+                UiModelAt(c, 0.85f);
+                DrawGenericPlayer(t);
+                UiModelAt(V2.Zero, 1f);
+            }
+        }
+
+        string DlName => (nameText.Length > 0 ? nameText : Profile.Current.Name).ToUpperInvariant();
+
+        /// The bay's page in the middle, or the look's own idle screen when none is open.
+        bool DlBay(bool live, float t)
+        {
             if (bayPage != BayPage.None)
             {
                 bayShown = bayPage;
                 bayK = 1f;
                 DrawBayScreen(t, live);
+                return true;
             }
-            else
-            {
-                bayK = 0f;
-                bayShown = BayPage.None;
-                var c = BayRect;
-                DkTitle(new Rect(c.x, c.y + c.height / 2f - 40f, c.width, 30f), "SELECT A PROGRAM", 20, null, TextAnchor.MiddleCenter);
-                bool blink = Mathf.FloorToInt(t * 1.6f) % 2 == 0;
-                Ui.Label(new Rect(c.x, c.y + c.height / 2f, c.width, 22f), "1 PLAY  ·  2 JOIN GAME  ·  3 WIKI  ·  4 SETTINGS" + (blink ? " _" : "  "), 12, CrtStyle.Ink.WithAlpha(0.7f), TextAnchor.MiddleCenter, true);
-            }
-
-            // PROFILE: your card, as the lobby's party cards; DRIVE A: the disk and its eject key
-            DeskHeading(DeskProfileCard.x, 262f, DeskProfileCard.width, "PROFILE");
-            DrawDeskProfileCard(live, t);
-            DeskHeading(DeskEjectKey.x, 450f, DeskEjectKey.width, "DRIVE A");
-            if (DkKey(DeskEjectKey, "EJECT DISK", DriveAmber, false, 15) && live && EjectAvailable)
-                StartProfEject();
-            Ui.Label(new Rect(DeskEjectKey.x, DeskEjectKey.yMax + 8f, DeskEjectKey.width, 18f), name + " READY  ·  DEL", 11, LampGreen, TextAnchor.MiddleCenter, true);
-            DrawMenuSecondary(t, live);
-
-            if (Event.current.type == EventType.Repaint)
-                DrawLobbyCrtGlassNow(t, 1f);  // scanlines, glass and bezel over it all (LobbyCrt.cs)
+            bayK = 0f;
+            bayShown = BayPage.None;
+            return false;
         }
 
-        /// Your profile as a lobby party card: the figure, your name, rank and title, the XP to the next rank. Click it for your Profile.
-        void DrawDeskProfileCard(bool live, float t)
+        /// The 1-4 keys as little keycaps in a centred row.
+        void DlKeyHints(V2 at, float t)
         {
-            var r = DeskProfileCard;
-            var p = Profile.Current;
-            bool hover = live && r.Contains(Event.current.mousePosition);
-            DkPanel(r);
-            if (hover)
-                Ui.Fill(r, CrtStyle.Ink.WithAlpha(0.06f));
-            var face = new Rect(r.x + 14f, r.y + 16f, 64f, 64f);
-            DkSub(face);
-            if (!deskMenuNoModels && BeginUiGl())  // (not while clipped by a move's wipe: GL ignores the clip)
+            string[] ks = { "PLAY", "JOIN", "WIKI", "SET" };
+            float total = 0f;
+            for (int i = 0; i < 4; i++) total += 24f + Ui.TextWidth(ks[i], 11, true) + 18f;
+            float x = at.X - (total - 18f) / 2f;
+            for (int i = 0; i < 4; i++)
             {
-                UiModelAt(new V2(face.center.x, face.center.y), 0.8f);
-                DrawGenericPlayer(t);  // RankUi.cs
+                var k = new Rect(x, at.Y - 11f, 20f, 22f);
+                Ui.Fill(k, CrtStyle.Ink.WithAlpha(0.14f));
+                Ui.RectEdge(k, 1f, CrtStyle.Ink.WithAlpha(0.5f));
+                Ui.Fill(new Rect(k.x, k.yMax - 3f, k.width, 3f), CrtStyle.Ink.WithAlpha(0.3f));
+                Ui.Label(k, (i + 1).ToString(), 12, CrtStyle.Ink, TextAnchor.MiddleCenter, true);
+                float tw = Ui.TextWidth(ks[i], 11, true);
+                Ui.Label(new Rect(k.xMax + 6f, k.y, tw + 4f, k.height), ks[i], 11, CrtStyle.Ink.WithAlpha(0.7f), TextAnchor.MiddleLeft, true);
+                x = k.xMax + 6f + tw + 18f;
+            }
+            if (Mathf.FloorToInt(t * 1.6f) % 2 == 0)
+                Ui.Fill(new Rect(x - 10f, at.Y + 4f, 9f, 2f), CrtStyle.Ink);
+        }
+
+        void DrawDeskSynth(bool live, float t)
+        {
+            bool paint = Event.current.type == EventType.Repaint;
+            Color ink = CrtStyle.Ink, gold = CrtStyle.Gold, neon = new Color(0.32f, 0.78f, 1f), deep = new Color(0.02f, 0.05f, 0.16f);  // the menu's blue: a cyan neon, a deep navy
+            if (paint)
+            {
+                // the sky: navy at the top to a dusky violet at the horizon
+                for (int i = 0; i < 24; i++)
+                {
+                    float u = i / 23f;
+                    Ui.Fill(new Rect(0f, i * 15f, W, 16f), Color.Lerp(new Color(0.01f, 0.015f, 0.05f), new Color(0.05f, 0.12f, 0.3f), u * u));
+                }
+                Ui.Fill(new Rect(0f, 360f, W, H - 360f), new Color(0.01f, 0.015f, 0.045f));
+                Ui.RadialGlow(new Rect(W / 2f - 520f, 150f, 1040f, 420f), neon.WithAlpha(0.22f));
+                for (int i = 0; i < 40; i++)  // stars
+                {
+                    float sx = Hash(i * 7 + 3) * W, sy = Hash(i * 13 + 1) * 300f;
+                    float tw = 0.3f + 0.5f * Mathf.Abs(Mathf.Sin(t * (0.6f + Hash(i * 5 + 2) * 1.5f) + i));
+                    Ui.Fill(new Rect(sx, sy, 2f, 2f), Color.white.WithAlpha(tw * 0.6f));
+                }
+            }
+            if (DlGl())
+            {
+                // the sun: pale cyan at the top to the deep phosphor blue, cut by bands that thicken toward the horizon
+                var sc = new V2(W / 2f, 262f);
+                float sr = 140f;
+                for (int row = 0; row < 60; row++)
+                {
+                    float y0 = sc.Y - sr + row * (sr / 30f), y1 = y0 + sr / 30f + 0.5f;
+                    float u = row / 59f;
+                    if (y0 > 360f) break;
+                    float yy = (y0 + y1) / 2f - sc.Y;
+                    if (u > 0.45f)
+                    {
+                        float band = MathX.Fmod((y0 - t * 12f), 22f);
+                        if (band < 4f + (u - 0.45f) * 16f) continue;
+                    }
+                    float hw = Mathf.Sqrt(Mathf.Max(0f, sr * sr - yy * yy));
+                    var col = Color.Lerp(new Color(0.8f, 0.95f, 1f), new Color(0.16f, 0.36f, 0.95f), u);
+                    SetColor(Rg(col, 0.95f));
+                    Quad(new V2(sc.X - hw, y0), new V2(sc.X + hw, y0), new V2(sc.X + hw, y1), new V2(sc.X - hw, y1));
+                }
+                // wireframe mountains on the horizon
+                float[] hx = { 0f, 90f, 170f, 250f, 330f, 420f, 470f };
+                float[] hy = { 360f, 300f, 335f, 270f, 320f, 290f, 360f };
+                for (int side = -1; side <= 1; side += 2)
+                    for (int i = 0; i < hx.Length - 1; i++)
+                    {
+                        float xa = side < 0 ? hx[i] : W - hx[i], xb2 = side < 0 ? hx[i + 1] : W - hx[i + 1];
+                        SetColor(new Rgba(0.015f, 0.03f, 0.08f, 1f));
+                        Quad(new V2(xa, hy[i]), new V2(xb2, hy[i + 1]), new V2(xb2, 361f), new V2(xa, 361f));
+                        Line(new V2(xa, hy[i]), new V2(xb2, hy[i + 1]), 1.6f, Rg(ink, 0.7f));
+                    }
+                DlGridFloor(360f, H + 60f, Rg(neon, 0.5f), t, 3.2f);
+                Line(new V2(0f, 360f), new V2(W, 360f), 2f, Rg(neon, 0.9f));
+                Line(new V2(0f, 360f), new V2(W, 360f), 10f, Rg(neon, 0.15f));
                 EndUiGl();
             }
-            string name = nameText.Length > 0 ? nameText : p.Name;
-            int size = 22;
-            while (size > 12 && Ui.TextWidth(name, size, true) + 6f > r.width - 110f)
-                size--;
-            Ui.Label(new Rect(r.x + 92f, r.y + 18f, r.width - 104f, 28f), name, size, CrtStyle.Body, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(r.x + 92f, r.y + 46f, r.width - 104f, 18f), Rank.Title(p.RankNow).ToUpperInvariant() + "  ·  RANK " + p.RankNow, 12, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
-            var bar = new Rect(r.x + 92f, r.y + 72f, r.width - 110f, 6f);
-            DkSub(bar);
-            Ui.Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(Rank.Of(p.Xp).Fraction), bar.height), CrtStyle.Ink);
-            Ui.Label(new Rect(r.x + 14f, r.yMax - 30f, r.width - 28f, 18f), "YOUR PROFILE  ›", 11, CrtStyle.Ink.WithAlpha(hover ? 1f : 0.6f), TextAnchor.MiddleRight, true);
-            if (live && Ui.HitArea(r))
+
+            // the chrome title
+            var tr = new Rect(0f, 40f, W, 90f);
+            for (int k = 6; k >= 1; k--)
+                Ui.Label(new Rect(tr.x + k * 0.8f, tr.y + k, tr.width, tr.height), "VECTOR SECTOR", 72, Color.Lerp(ink, deep, k / 6f), TextAnchor.MiddleCenter, true);
+            Ui.Label(tr, "VECTOR SECTOR", 72, new Color(0.55f, 0.8f, 1f), TextAnchor.MiddleCenter, true);
+            GUI.BeginGroup(new Rect(tr.x, tr.y, tr.width, tr.height * 0.5f + 2f));  // chrome: the top half pale, the bottom half pink
+            Ui.Label(new Rect(0f, 0f, tr.width, tr.height), "VECTOR SECTOR", 72, new Color(0.9f, 0.96f, 1f), TextAnchor.MiddleCenter, true);
+            GUI.EndGroup();
+            var ar = new Rect(0f, 140f, W, 40f);
+            for (int k = 0; k < 4; k++)
+                Ui.Label(new Rect(ar.x + (k % 2 == 0 ? -2f : 2f), ar.y + (k < 2 ? -2f : 2f), ar.width, ar.height), "A  R  E  N  A", 30, deep.WithAlpha(0.95f), TextAnchor.MiddleCenter, true);
+            Ui.Label(ar, "A  R  E  N  A", 30, Color.white, TextAnchor.MiddleCenter, true);
+
+            // the programs: slanted keys on the left, on glass
+            var glassL = new Rect(36f, 250f, 372f, 432f);
+            var glassR = new Rect(874f, 250f, 370f, 432f);
+            if (paint)
+            {
+                foreach (var g in new[] { glassL, glassR })
+                {
+                    Ui.Fill(g, new Color(0.015f, 0.03f, 0.08f, 0.74f));
+                    Ui.RectEdge(g, 1f, neon.WithAlpha(0.35f));
+                    Ui.Fill(new Rect(g.x, g.y, g.width, 2f), neon.WithAlpha(0.8f));
+                }
+                Ui.Fill(new Rect(BayRect.x - 12f, BayRect.y - 38f, BayRect.width + 24f, BayRect.height + 56f), new Color(0.015f, 0.03f, 0.08f, 0.74f));
+            }
+            DkTitle(new Rect(glassL.x + 14f, glassL.y + 10f, 200f, 16f), "SELECT PROGRAM", 11, neon);
+            var rows = new Rect[4];
+            for (int i = 0; i < 4; i++)
+                rows[i] = new Rect(glassL.x + 26f + i * 5f, glassL.y + 40f + i * 70f, 300f, 58f);
+            int focus = DlFocus(rows, live);
+            if (DlGl())
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    var r = rows[i];
+                    bool on = i == focus;
+                    Color acc = on ? (i == 0 ? gold : neon) : ink;
+                    float sk = 14f;
+                    V2 a = new V2(r.x + sk, r.y), b = new V2(r.xMax + sk, r.y), c = new V2(r.xMax - sk, r.yMax), d = new V2(r.x - sk, r.yMax);
+                    if (on)
+                    {
+                        SetColor(Rg(acc, 0.22f));
+                        Quad(a, b, c, d);
+                        SetColor(Rg(acc, 0.9f));
+                        Quad(a, new V2(a.X + 8f, a.Y), new V2(d.X + 8f, d.Y), d);
+                    }
+                    else
+                    {
+                        SetColor(Rg(ink, 0.05f));
+                        Quad(a, b, c, d);
+                    }
+                    var rim = Rg(acc, on ? 1f : 0.35f);
+                    DlLine(a, b, 1.5f, rim); DlLine(b, c, 1.5f, rim); DlLine(c, d, 1.5f, rim); DlLine(d, a, 1.5f, rim);
+                    DlGlyph(i, new V2(r.x + 40f, r.center.y), 28f, Rg(acc, on ? 1f : 0.55f), t);
+                }
+                EndUiGl();
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                var r = rows[i];
+                bool on = i == focus;
+                Color acc = on ? (i == 0 ? gold : neon) : ink;
+                Ui.Label(new Rect(r.x + 70f, r.y + 8f, 200f, 26f), DlNames[i], 20, on ? Color.white : acc.WithAlpha(0.8f), TextAnchor.MiddleLeft, true);
+                Ui.Label(new Rect(r.x + 70f, r.y + 32f, 230f, 16f), DlDescs[i], 10, (on ? acc : ink).WithAlpha(on ? 0.95f : 0.5f), TextAnchor.MiddleLeft, true);
+                Ui.Label(new Rect(r.xMax - 40f, r.y, 30f, r.height), (i + 1).ToString(), 16, acc.WithAlpha(on ? 1f : 0.35f), TextAnchor.MiddleCenter, true);
+                if (live && Ui.HitArea(r))
+                    DeskMenuPick(DlPages[i]);
+            }
+            var quit = new Rect(glassL.x + 22f, glassL.yMax - 62f, 140f, 40f);
+            bool qh = live && quit.Contains(Event.current.mousePosition);
+            if (paint)
+            {
+                Ui.Fill(quit, CrtStyle.Danger.WithAlpha(qh ? 0.25f : 0.1f));
+                Ui.RectEdge(quit, 1f, CrtStyle.Danger.WithAlpha(qh ? 0.9f : 0.5f));
+            }
+            Ui.Label(new Rect(quit.x + 34f, quit.y, quit.width - 40f, quit.height), "QUIT", 14, CrtStyle.Danger, TextAnchor.MiddleLeft, true);
+            if (DlGl())
+            {
+                DlGlyph(4, new V2(quit.x + 18f, quit.center.y), 18f, Rg(CrtStyle.Danger), t);
+                EndUiGl();
+            }
+            if (live && Ui.HitArea(quit))
+                QuitWithSound();
+            Ui.Label(new Rect(quit.xMax + 10f, quit.y, glassL.xMax - quit.xMax - 24f, quit.height), "1-4 SELECT  ·  ESC QUIT", 10, ink.WithAlpha(0.5f), TextAnchor.MiddleRight, true);
+
+            // the screen
+            DkTitle(new Rect(BayRect.x, BayRect.y - 30f, 200f, 16f), "NOW PLAYING", 11, neon);
+            if (paint)
+            {
+                Ui.Fill(BayRect, new Color(0.01f, 0.02f, 0.06f, 0.9f));
+                Ui.RectEdge(BayRect, 1f, neon.WithAlpha(0.4f));
+            }
+            if (!DlBay(live, t))
+            {
+                var c = BayRect;
+                if (DlGl())  // a spinning wireframe disk
+                {
+                    var cc = new V2(c.center.x, c.y + 150f);
+                    float sq = Mathf.Abs(Mathf.Cos(t * 0.9f));
+                    var pts = new V2[] { new V2(-1f, -1f), new V2(0.75f, -1f), new V2(1f, -0.75f), new V2(1f, 1f), new V2(-1f, 1f) };
+                    for (int i = 0; i < pts.Length; i++)
+                    {
+                        V2 a = pts[i], b = pts[(i + 1) % pts.Length];
+                        DlLine(cc + new V2(a.X * 80f * sq, a.Y * 80f), cc + new V2(b.X * 80f * sq, b.Y * 80f), 2f, Rg(neon));
+                    }
+                    var sh = new[] { new V2(-0.5f, -1f), new V2(-0.5f, -0.45f), new V2(0.45f, -0.45f), new V2(0.45f, -1f) };
+                    for (int i = 0; i < 3; i++)
+                        DlLine(cc + new V2(sh[i].X * 80f * sq, sh[i].Y * 80f), cc + new V2(sh[i + 1].X * 80f * sq, sh[i + 1].Y * 80f), 2f, Rg(gold));
+                    DlLine(cc + new V2(-0.65f * 80f * sq, 0.1f * 80f), cc + new V2(0.65f * 80f * sq, 0.1f * 80f), 1.5f, Rg(ink, 0.6f));
+                    DlLine(cc + new V2(-0.65f * 80f * sq, 0.85f * 80f), cc + new V2(0.65f * 80f * sq, 0.85f * 80f), 1.5f, Rg(ink, 0.6f));
+                    EndUiGl();
+                }
+                Ui.Label(new Rect(c.x, c.y + 250f, c.width, 30f), DlName + "'S DISK", 22, Color.white, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(c.x, c.y + 280f, c.width, 18f), "LOADED  ·  CHOOSE A PROGRAM", 11, neon.WithAlpha(0.85f), TextAnchor.MiddleCenter, true);
+                DlKeyHints(new V2(c.center.x, c.yMax - 36f), t);
+            }
+
+            // the profile and drive, on the right glass
+            var g2 = glassR;
+            DkTitle(new Rect(g2.x + 14f, g2.y + 10f, 200f, 16f), "PLAYER ONE", 11, neon);
+            var p = Profile.Current;
+            if (DlGl())
+            {
+                DlAvatarRing(new V2(g2.center.x, g2.y + 100f), 52f, t, gold);
+                EndUiGl();
+            }
+            Ui.Label(new Rect(g2.x, g2.y + 162f, g2.width, 30f), DlName, 24, Color.white, TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(g2.x, g2.y + 192f, g2.width, 16f), Rank.Title(p.RankNow).ToUpperInvariant() + "  ·  RANK " + p.RankNow, 11, gold, TextAnchor.MiddleCenter, true);
+            string[] lab = { "RUNS", "WINS", "BEST" };
+            int[] val = { p.RunsStarted, p.RunsWon, p.BestWave };
+            for (int i = 0; i < 3; i++)
+            {
+                var s = new Rect(g2.x + 24f + i * 110f, g2.y + 222f, 100f, 48f);
+                Ui.Label(new Rect(s.x, s.y, s.width, 26f), val[i].ToString(), 22, Color.Lerp(neon, Color.white, 0.5f), TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(s.x, s.y + 26f, s.width, 14f), lab[i], 9, ink.WithAlpha(0.6f), TextAnchor.MiddleCenter, true);
+            }
+            var prof = new Rect(g2.x + 22f, g2.y + 290f, g2.width - 44f, 44f);
+            var ej = new Rect(g2.x + 22f, g2.y + 346f, g2.width - 44f, 44f);
+            bool ph = live && prof.Contains(Event.current.mousePosition), eh = live && ej.Contains(Event.current.mousePosition);
+            if (paint)
+            {
+                Ui.Fill(prof, neon.WithAlpha(ph ? 0.22f : 0.08f));
+                Ui.RectEdge(prof, 1f, neon.WithAlpha(ph ? 0.9f : 0.45f));
+                Ui.Fill(ej, DriveAmber.WithAlpha(eh ? 0.22f : 0.08f));
+                Ui.RectEdge(ej, 1f, DriveAmber.WithAlpha(eh ? 0.9f : 0.45f));
+            }
+            Ui.Label(prof, "YOUR PROFILE  ›", 14, Color.Lerp(neon, Color.white, 0.4f), TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(ej.x + 16f, ej.y, ej.width, ej.height), "EJECT DISK", 14, DriveAmber, TextAnchor.MiddleCenter, true);
+            if (DlGl())
+            {
+                var ec = new V2(ej.center.x - 62f, ej.center.y);
+                DlLine(ec + new V2(-8f, 2f), ec + new V2(0f, -7f), 2f, Rg(DriveAmber));
+                DlLine(ec + new V2(0f, -7f), ec + new V2(8f, 2f), 2f, Rg(DriveAmber));
+                DlLine(ec + new V2(-8f, 7f), ec + new V2(8f, 7f), 2f, Rg(DriveAmber));
+                EndUiGl();
+            }
+            Ui.Label(new Rect(g2.x, g2.yMax - 34f, g2.width, 16f), "DISK READY  ·  DEL", 10, LampGreen, TextAnchor.MiddleCenter, true);
+            if (live && Ui.HitArea(prof))
                 OpenProfile();
+            if (live && Ui.HitArea(ej) && EjectAvailable)
+                StartProfEject();
+            DrawMenuSecondary(t, live);
+            if (paint)
+                DrawLobbyCrtGlassNow(t, 1f);
         }
     }
 }

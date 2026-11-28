@@ -537,8 +537,6 @@ static partial class Shot {
       // screen (DeskScene.cs), DESK=standby,load,<s> or standby,eject,<s> while a disk goes in or out.
       string desk = Environment.GetEnvironmentVariable("DESK");
       if (desk == "0") set("deskPref", false);
-      string deskLook = Environment.GetEnvironmentVariable("DESKLOOK");  // DESKLOOK=1-3: the digital menu's new looks (DeskMenuLooks.cs)
-      if (deskLook != null) typeof(ArenaApp).GetField("deskLook", f2 | BindingFlags.Static).SetValue(null, int.Parse(deskLook));
       if (mode == "menu" && desk != null && desk.StartsWith("standby")) {
         var dp = desk.Split(',');
         if (dp.Length > 2) { set(dp[1] == "eject" ? "deskEject" : "deskLoad", true); set("deskT", float.Parse(dp[2], System.Globalization.CultureInfo.InvariantCulture)); set("deskDiskName", "ACE"); }
