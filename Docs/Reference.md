@@ -368,7 +368,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Ability | Role | Slot | Cooldown | Cost | Mastery (level 5) | What it does |
 |---|---|---|---|---|---|---|
-| Kinetic Grasp | Tank | 1st, choice 1 | 10 s | - | The throw hits 50% harder and stuns for twice as long. | Lift the biggest nearby enemy as a shield, then throw it. |
+| Kinetic Grasp | Tank | 1st, choice 1 | 12 s | - | Lifts 5, and the burst reaches 90 px. | Lift up to 4 enemies at your cursor into a knot that shields you until they die or you throw it; it bursts where it lands. |
 | Grand Sigil | Tank | ultimate | 75 s | - | It lasts 12 s. | A rune circle around you binds and slows enemies and freezes their bullets, then fires them back. |
 | Arcane Tether | Healer | 1st, choice 1 | 12 s | - | It heals twice as much. | Pull the ally nearest your cursor to your side, safe and healed. |
 | Sanctum Sigil | Healer | ultimate | 80 s | - | It lasts 12 s. | A healing circle follows you and its runes burst on enemies. |
