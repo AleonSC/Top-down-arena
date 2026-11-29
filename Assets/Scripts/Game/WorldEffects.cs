@@ -203,6 +203,7 @@ namespace Arena
             d[(int)FxKind.Callout] = (fx, f, t) => DrawTankCastFx(fx);  // Roar and Bulldoze's floor looks (TankLooks.cs); the name over the caster is on the HUD (AbilityLooks.cs)
             d[(int)FxKind.Repulse] = (fx, f, t) => DrawRepulseFx(fx, f);
             d[(int)FxKind.Knock] = (fx, f, t) => DrawKnockFx(fx);
+            d[(int)FxKind.BarrierPush] = (fx, f, t) => DrawBarrierPushFx(fx, f);  // BarrierLook.cs
             d[(int)FxKind.RootLash] = (fx, f, t) => DrawRootLashFx(fx, f);  // RootLook.cs
             d[(int)FxKind.Strike] = (fx, f, t) => DrawStrikeFx(fx, f);  // NimbusLook.cs
             d[(int)FxKind.NimbusStrike] = (fx, f, t) => DrawNimbusStrikeFx(fx);  // NimbusLook.cs

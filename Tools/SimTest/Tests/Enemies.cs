@@ -266,6 +266,11 @@ static partial class Program
             if (Find(s[0], EnemyType.Devourer) != null)
                 foreach (var p in s[0].Game.Players.Values)
                     s[0].Game.DevSetGod(p.Id, true);
+            // The Lich and the Storm Herald too (owner, Nov 2026): one fight from a fixed start is a coin flip for the simple bots that any
+            // change to the game can turn (the Tank Soldier's Barrier holding enemies out did); their own tests (lich, herald) check the phases.
+            if (Find(s[0], EnemyType.Lich) != null || Find(s[0], EnemyType.StormHerald) != null)
+                foreach (var p in s[0].Game.Players.Values)
+                    s[0].Game.DevSetGod(p.Id, true);
             // No time limit to speak of (owner, Nov 2026: the fights only have to be passable): 3600 s is just a cap so a stuck fight
             // still ends the test. The simple bots are slow against the long ones (the Devourer took ~330 s on a fast seed).
             Run(s, dt, 3600, () => !BossAlive(s[0]) && s[0].Game.State != MatchState.Fighting || s[0].Game.State == MatchState.GameOver, () =>
