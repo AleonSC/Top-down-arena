@@ -218,7 +218,7 @@ namespace Arena
         {
             var tex = DeskTopTexture(out var glow);
             deskTopMat.mainTexture = tex;
-            deskTopMat.mainTextureScale = new Vector2(1.15f, 2f);  // (the same texel size on the narrower stand)
+            deskTopMat.mainTextureScale = new Vector2(1.15f, 0.72f);  // (the same texel size on the smaller stand)
             deskTopMat.SetTexture("_EmissionMap", glow);
             deskTopMat.SetColor("_EmissionColor", new Color(0.25f, 0.85f, 1f) * 0.9f);
             deskTopMat.SetFloat("_Glossiness", 0.62f);
