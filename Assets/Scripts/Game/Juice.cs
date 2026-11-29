@@ -743,7 +743,8 @@ namespace Arena
                 var s = seenShots[id];
                 seenShots.Remove(id);
                 if (s.Owner == game.MyId)
-                    myShotEnds.Add(s.Pos);  // (KillMoments: a kill where your shot ended is yours)
+                    myShotEnds.Add(s.Pos);
+                FpFoeShotGone(s.Pos, s.Vel, s.Radius, s.Kind);  // (first person: where a hit came from, FirstPersonThreats.cs)  // (KillMoments: a kill where your shot ended is yours)
                 BulletEnding(s);
                 ShardShatter(s);  // cut by an Orbit Shard or stopped by Shard Guard (ArcanistLook.cs)
                 if (s.Kind == Defs.FocusArrow || s.Kind == Defs.ScatterArrow)
@@ -761,6 +762,7 @@ namespace Arena
             if (myHp >= 0f && me.Hp < myHp - 0.5f && !me.Downed)
             {
                 hurtTint = 1f;
+                FpHurt(me);  // (first person: a red arc toward where it came from, FirstPersonThreats.cs)
                 Shake(0.18f + Mathf.Min(0.3f, (myHp - me.Hp) / Mathf.Max(1f, me.MaxHp)));
             }
             myHp = me.Hp;
@@ -1267,6 +1269,8 @@ namespace Arena
         {
             float r = p.Def.BodyR, breath = 0.92f + 0.08f * Mathf.Sin(game.AnimT * 2f + p.Id * 1.7f);
             float vis = p.VanishT > 0f ? (p.Id == game.MyId ? 0.5f : 0.2f) : 1f;
+            if (FpHidesMe(p))
+                return;  // (first person: your own halo would wash out the floor at your feet, FirstPerson.cs)
             AstralGlow(p);  // Astral Projection's spirit (AstralProjectionLook.cs)
             PossessGlow(p);  // Possess: the enemy you're in (PossessLook.cs)
             if (Game.FpOn(p) && p.FpAge >= 0.45f)

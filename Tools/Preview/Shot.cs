@@ -999,8 +999,27 @@ static partial class Shot {
       typeof(ArenaApp).GetField("fpView", f2).SetValue(app, true);
       float fyaw = 0f;
       if (fp[0] == "big") { Enemy big = null; foreach (var fe in host.Game.Enemies.Values) if (big == null || fe.Def.Radius > big.Def.Radius) big = fe; if (big != null) fyaw = (big.Disp - me.Disp).Angle; }  // FPV=big: facing the biggest enemy
+      else if (fp[0] == "coin") { Coin cn = null; foreach (var fc in host.Game.Coins.Values) if (cn == null || (fc.Disp - me.Disp).Length < (cn.Disp - me.Disp).Length) cn = fc; if (cn != null) { if (Environment.GetEnvironmentVariable("FPVNEAR") != null) { var away = (me.Disp - cn.Disp).Normalized(); me.Pos = me.Disp = cn.Disp + away * float.Parse(Environment.GetEnvironmentVariable("FPVNEAR"), System.Globalization.CultureInfo.InvariantCulture); } fyaw = (cn.Disp - me.Disp).Angle; } }  // FPV=coin: facing the nearest coin or vector pickup
+      else if (Enum.TryParse(fp[0], out EnemyType fty)) {  // FPV=<EnemyType>: facing the nearest one (FPVNEAR=<units>: you stand that far from it)
+        Enemy near = null; foreach (var fe in host.Game.Enemies.Values) if (fe.Type == fty && (near == null || (fe.Disp - me.Disp).Length < (near.Disp - me.Disp).Length)) near = fe;
+        if (near != null) {
+          if (Environment.GetEnvironmentVariable("FPVNEAR") != null) { var away = (me.Disp - near.Disp).Normalized(); me.Pos = me.Disp = near.Disp + away * float.Parse(Environment.GetEnvironmentVariable("FPVNEAR"), System.Globalization.CultureInfo.InvariantCulture); }
+          fyaw = (near.Disp - me.Disp).Angle;
+          if (Environment.GetEnvironmentVariable("FPVFACE") != null) near.Facing = (me.Disp - near.Disp).Angle + float.Parse(Environment.GetEnvironmentVariable("FPVFACE"), System.Globalization.CultureInfo.InvariantCulture) * 0.017453292f;  // FPVFACE=<deg>: it turned that far from facing you
+          if (Environment.GetEnvironmentVariable("FPVVARIANT") != null) near.Variant = (EnemyVariant)Enum.Parse(typeof(EnemyVariant), Environment.GetEnvironmentVariable("FPVVARIANT"));  // FPVVARIANT=<EnemyVariant>
+        }
+      }
       else fyaw = float.Parse(fp[0], System.Globalization.CultureInfo.InvariantCulture) * 0.017453292f;
       typeof(ArenaApp).GetField("fpYaw", f2).SetValue(app, fyaw);
+      if (Environment.GetEnvironmentVariable("FPVHIT") != null) {  // FPVHIT=<deg>[,<age s>]: a hit just came from that way, round from where you look (FirstPersonThreats.cs)
+        var fh = Environment.GetEnvironmentVariable("FPVHIT").Split(',');
+        var hits = (Array)typeof(ArenaApp).GetField("fpHits", f2).GetValue(app);
+        var h0 = hits.GetValue(0); var ht = h0.GetType();
+        ht.GetField("Angle").SetValue(h0, fyaw + float.Parse(fh[0], System.Globalization.CultureInfo.InvariantCulture) * 0.017453292f);
+        ht.GetField("Age").SetValue(h0, fh.Length > 1 ? float.Parse(fh[1], System.Globalization.CultureInfo.InvariantCulture) : 0.1f);
+        hits.SetValue(h0, 0);
+        typeof(ArenaApp).GetField("fpHitN", f2).SetValue(app, 1);
+      }
       if (fp.Length > 1) typeof(ArenaApp).GetField("fpPitch", f2).SetValue(app, float.Parse(fp[1], System.Globalization.CultureInfo.InvariantCulture) * 0.017453292f);
       if (Environment.GetEnvironmentVariable("FPVWEAPON") != null) foreach (var fw in Defs.Weapons) if (fw.Id.ToString() == Environment.GetEnvironmentVariable("FPVWEAPON")) { me.Weapon = fw; break; }  // FPVWEAPON=<WeaponId>: hold that weapon (its view model)
       if (Environment.GetEnvironmentVariable("FPVKICK") != null) {  // FPVKICK=<1-0>[,<swings>]: the weapon that far into its kick (1 the moment it fires; FirstPersonWeapon.cs)
