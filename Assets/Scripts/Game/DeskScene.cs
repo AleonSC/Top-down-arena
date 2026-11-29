@@ -89,6 +89,7 @@ namespace Arena
             TickDeskKeys(Time.unscaledDeltaTime);
             TickDeskLights();
             TickDeskRack(Time.unscaledDeltaTime);
+            TickDeskTrackpad();
             TickDeskNeonSign();
         }
 
@@ -1005,6 +1006,7 @@ namespace Arena
             BuildDeskMat();       // the dark mat under the computer and keyboard
             BuildDeskRack();      // the disk rack left of the PC and the light bar right of it (DeskRack.cs)
             BuildDeskKeyboard();  // back on the desk (owner, Nov 29; the neon sign stays off: BuildDeskNeonSign is kept, unused)
+            BuildDeskTrackpad();  // the keyboard's trackpad (DeskTrackpad.cs)
             BuildDeskDisks();
             deskRoot.SetActive(false);
             deskCam.enabled = false;
