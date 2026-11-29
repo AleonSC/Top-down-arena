@@ -40,7 +40,6 @@ namespace Arena
 
         void DrawDeskWhoNow(bool live, bool editing)
         {
-            var mid = WhoAt(CarMiddle);
             if (editing)
             {
                 DrawWhoEditor(new Rect(W / 2f - 250f, 590f, 500f, 118f));
