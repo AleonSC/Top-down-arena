@@ -342,10 +342,11 @@ static partial class Shot {
       var car = Environment.GetEnvironmentVariable("CAROUSEL");  // CAROUSEL=row,first: a loadout carousel row (0 class, 1 weapon, 2 ability, 3 ultimate; 4-6 the Modifiers tab's Easier, Risky, Harder) scrolled to that key
       if (car != null) { var cq = car.Split(','); var cf = typeof(ArenaApp).GetField("carFirst", f2); var cp = typeof(ArenaApp).GetField("carPos", f2); var cs = typeof(ArenaApp).GetField("carSeen", f2);
         int crow = int.Parse(cq[0]), cfirst = int.Parse(cq[1]); ((int[])cf.GetValue(app))[crow] = cfirst; ((float[])cp.GetValue(app))[crow] = cfirst; ((int[])cs.GetValue(app))[crow] = -1; }
-      // SHOWCASEALT=1: ALT picked in the preview's strip; SHOWPAUSE=1 / SHOWSLOW=1: its PAUSE / SLOW keys on (ShowcaseDeck.cs).
+      // SHOWCASEALT=1: ALT picked in the preview's strip; SHOWPAUSE=1 / SHOWSLOW=1: its PAUSE / SLOW keys on (ShowcaseDeck.cs); DECKSHUT=1: its strip minimised.
       if (Environment.GetEnvironmentVariable("SHOWCASEALT") != null) set("showcaseAlt", true);
       if (Environment.GetEnvironmentVariable("SHOWPAUSE") != null) set("showcasePaused", true);
       if (Environment.GetEnvironmentVariable("SHOWSLOW") != null) set("showcaseSlow", true);
+      if (Environment.GetEnvironmentVariable("DECKSHUT") != null) { set("deckShut", true); set("deckShutLoaded", true); }  // DECKSHUT=1: the strip of four minimised by its chevron
       // SHOWCASEHUE=<0-1>: the preview light's hue picked (-1 the role's colour); HUEOPEN=1: the gear key's menu open.
       if (Environment.GetEnvironmentVariable("SHOWCASEHUE") != null) { set("showcaseHue", float.Parse(Environment.GetEnvironmentVariable("SHOWCASEHUE"))); set("showcaseHueLoaded", true); }
       if (Environment.GetEnvironmentVariable("HUEOPEN") != null) set("showcaseMenuOpen", true);

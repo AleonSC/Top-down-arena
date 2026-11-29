@@ -12,7 +12,9 @@ namespace Arena
     public partial class ArenaApp
     {
         const int DeckMain = 0, DeckAlt = 1, DeckAbility = 2, DeckUlt = 3, DeckSlots = 4;
-        const float DeckStripH = 78f;  // the strip of four under the stage
+        const float DeckStripFull = 78f;  // the strip of four under the stage
+        float DeckStripH => DeckShut ? 0f : DeckStripFull;  // (0 while the chevron has it minimised)
+        bool deckShut, deckShutLoaded;  // the strip minimised by the chevron key (kept in PlayerPrefs)
         readonly Showcase[] deck = new Showcase[DeckSlots];
         readonly int[] deckKey = new int[DeckSlots];  // the loadout each loop was last shown (a change rebuilds it, one loop a frame)
         int deckStage;              // the loop on the stage
@@ -23,13 +25,26 @@ namespace Arena
         /// The stage's loop (null until built).
         Showcase showcase => deck[deckStage];
 
-        static Rect DeckStage(Rect view) => new Rect(view.x, view.y, view.width, view.height - DeckStripH);
+        bool DeckShut
+        {
+            get
+            {
+                if (!deckShutLoaded)
+                {
+                    deckShut = PlayerPrefs.GetInt("showcase_strip_shut", 0) == 1;
+                    deckShutLoaded = true;
+                }
+                return deckShut;
+            }
+        }
+
+        Rect DeckStage(Rect view) => new Rect(view.x, view.y, view.width, view.height - DeckStripH);
 
         static Rect DeckThumb(Rect view, int i)
         {
             const float Pad = 4f, Gap = 4f;
             float w = (view.width - Pad * 2f - Gap * (DeckSlots - 1)) / DeckSlots;
-            return new Rect(view.x + Pad + i * (w + Gap), view.yMax - DeckStripH + Pad, w, DeckStripH - Pad * 2f);
+            return new Rect(view.x + Pad + i * (w + Gap), view.yMax - DeckStripFull + Pad, w, DeckStripFull - Pad * 2f);
         }
 
         /// The loop a page of the detail box shows: the weapon's (Alt when ALT is picked), the ability's or the ultimate's.
@@ -102,6 +117,8 @@ namespace Arena
         /// (white on a hit), shots as dots, players as discs in their role's colour with a tick where they aim.
         void DrawDeckThumbs(Rect view, Color glow)
         {
+            if (DeckShut)
+                return;
             var strip = new Rect(view.x, view.yMax - DeckStripH, view.width, DeckStripH);
             Ui.Fill(strip, new Color(0.01f, 0.02f, 0.04f, 0.96f));
             if (!BeginUiGl())
@@ -212,11 +229,19 @@ namespace Arena
                 showcase.Restart();
                 deckKey[deckStage] = 0;
             }
+            // The chevron key at the band's left: down minimises the strip of four, up brings it back.
+            var fold = new Rect(stage.x + 6f, ky, 22f, 20f);
+            if (DkKey(fold, "", Ui.Neutral, false, 10))
+            {
+                deckShut = !DeckShut;
+                PlayerPrefs.SetInt("showcase_strip_shut", deckShut ? 1 : 0);
+            }
+            FoldChevron(fold.center, !deckShut, fold.Contains(e.mousePosition) ? CrtStyle.Gold : CrtStyle.Ink);
             if (showcaseSlow && !showcasePaused)
-                Ui.Label(new Rect(stage.x + 8f, ky, 70f, 20f), "HALF SPEED", 9, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+                Ui.Label(new Rect(fold.xMax + 6f, ky, 70f, 20f), "HALF SPEED", 9, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
 
             // The strip: a frame and a label on each loop; a click puts it on the stage.
-            for (int s = 0; s < DeckSlots; s++)
+            for (int s = 0; s < DeckSlots && !deckShut; s++)
             {
                 var r = DeckThumb(view, s);
                 bool none = s == DeckAlt && !showcaseHasAlt;
@@ -247,6 +272,16 @@ namespace Arena
 
             if (showcaseMenuOpen)
                 DrawShowcaseMenu(new Rect(stage.xMax - 196f, gear.yMax + 4f, 190f, 116f), roleColor);
+        }
+
+        /// A pixel chevron (2 px squares like LobbyUi's side chevrons): pointing down, or up.
+        static void FoldChevron(Vector2 c, bool down, Color col)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                float off = (2 - Mathf.Abs(i - 2)) * 2f * (down ? 1f : -1f);
+                Ui.Fill(new Rect(Mathf.Round(c.x - 5f + i * 2f), Mathf.Round(c.y + off - 2f), 2f, 2f), col);
+            }
         }
 
         /// A loop clicked in the strip: on the stage, and its page in the detail box (the weapon's for MAIN and ALT).
