@@ -9,6 +9,7 @@ namespace Arena
     public partial class ArenaApp
     {
         readonly Light[] deskGlowLights = new Light[3];
+        D3 deskGlowEdgeL, deskGlowEdgeR;  // the front lip's bottom corners: the halo on the UI follows them (DrawDeskUnderglowHalo)
         static readonly Color GlowCyan = new Color(0.2f, 0.85f, 1f);
 
         /// The glow: skins over the cabinet's front and sides (x ±cx, front z cf, back z zb, from y top down h), and three lights
@@ -23,6 +24,15 @@ namespace Arena
             DeskPart("Underglow", DeskGlowSkin(new D3(0f, cy, cf - off), new D3(cx, 0f, 0f), hy), glow);        // front, facing you
             DeskPart("Underglow", DeskGlowSkin(new D3(-cx - off, cy, cz), new D3(0f, 0f, -hz), hy), glow);      // left
             DeskPart("Underglow", DeskGlowSkin(new D3(cx + off, cy, cz), new D3(0f, 0f, hz), hy), glow);        // right
+            // the apron's front face, seen from the camera (the cabinet itself sits behind the menu's keys): its lower half lit,
+            // brightest at the foot where the strip hides
+            float ay0 = top + 0.28f, ah = 0.28f, az = cf - 0.3f + 0.06f - 0.05f - 0.003f;
+            var lip = DeskMat(new Color(0.07f, 0.08f, 0.1f), 0.55f, 0.75f);
+            lip.SetTexture("_EmissionMap", DeskGlowRamp(true));
+            lip.SetColor("_EmissionColor", GlowCyan * 3.2f);
+            DeskPart("Underglow", DeskGlowSkin(new D3(0f, ay0 - ah / 2f, az), new D3(cx + 0.3f - 0.1f, 0f, 0f), ah / 2f), lip);
+            deskGlowEdgeL = new D3(-cx - 0.3f, top, cf - 0.3f);
+            deskGlowEdgeR = new D3(cx + 0.3f, top, cf - 0.3f);
             float ly = top + 0.05f;
             deskGlowLights[0] = DeskLight(LightType.Point, new D3(0f, ly, cf - 0.35f), default, GlowCyan, 3f, 5f, 0f, false);
             deskGlowLights[1] = DeskLight(LightType.Point, new D3(-cx - 0.35f, ly, cz), default, GlowCyan, 2.4f, 4.5f, 0f, false);
@@ -41,14 +51,14 @@ namespace Arena
         }
 
         /// The glow's falloff, bottom (dark) to top (bright): a bright band right under the lip, then an exponential fade.
-        static Texture2D DeskGlowRamp()
+        static Texture2D DeskGlowRamp(bool fromFoot = false)
         {
             const int N = 128;
             var px = new Color[4 * N];
             for (int y = 0; y < N; y++)
             {
-                float d = 1f - y / (N - 1f);  // 0 at the top
-                float k = Mathf.Exp(-d * 7f) + 0.6f * Mathf.Exp(-d * 40f);
+                float d = fromFoot ? y / (N - 1f) : 1f - y / (N - 1f);  // 0 where it's brightest: the top, or the foot (the lip)
+                float k = fromFoot ? Mathf.Exp(-d * 3.5f) : Mathf.Exp(-d * 7f) + 0.6f * Mathf.Exp(-d * 40f);
                 for (int x = 0; x < 4; x++)
                     px[y * 4 + x] = new Color(k, k, k);
             }
@@ -56,6 +66,24 @@ namespace Arena
             tex.SetPixels(px);
             tex.Apply();
             return tex;
+        }
+
+        /// The hidden strip's light spilling out under the desk's front lip, on the UI just under the menus (from DeskGuiBegin, as the
+        /// neon sign's halo: no bloom in the built-in pipeline): a wide soft cyan band along the lip and a brighter, tighter one, fading
+        /// as the camera zooms into the glass.
+        void DrawDeskUnderglowHalo()
+        {
+            float a = 1f - DeskZoom;
+            if (a <= 0.01f || deskGlowLights[0] == null)
+                return;
+            var l = DeskToCanvas(deskGlowEdgeL);
+            var r = DeskToCanvas(deskGlowEdgeR);
+            float w = r.x - l.x, y = (l.y + r.y) / 2f;
+            if (w <= 1f)
+                return;
+            Ui.RadialGlow(new Rect(l.x - w * 0.1f, y - 50f, w * 1.2f, 220f), GlowCyan.WithAlpha(0.38f * a));
+            Ui.RadialGlow(new Rect(l.x + w * 0.05f, y - 14f, w * 0.9f, 70f), GlowCyan.WithAlpha(0.45f * a));
+            Ui.RadialGlow(new Rect(l.x + w * 0.2f, y - 6f, w * 0.6f, 28f), Color.Lerp(GlowCyan, Color.white, 0.6f).WithAlpha(0.4f * a));
         }
     }
 }

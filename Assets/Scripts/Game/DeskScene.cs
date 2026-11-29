@@ -634,6 +634,7 @@ namespace Arena
             {
                 DrawDeskTextures();
                 DrawDeskNeonGlow();  // the sign's halo, under the menus (DeskNeonSign.cs)
+                DrawDeskUnderglowHalo();  // the hidden strip's light under the desk's lip (DeskUnderglow.cs)
             }
             return true;
         }

@@ -59,6 +59,12 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Underglow, seen (Nov 29)
+
+The cabinet's front sits behind the menu's keys and its sides face away from the camera, so its glow didn't show. Now the lip's
+front face glows from its foot (where the strip hides), and the light spilling out under the lip is drawn on the UI under the
+menus (`DrawDeskUnderglowHalo`, as the neon sign's halo).
+
 ## Underglow, light only (Nov 29)
 
 The strip itself is gone; only its light shows: the cabinet's front and sides glow cyan, brightest under the lip and fading
