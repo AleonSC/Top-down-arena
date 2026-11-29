@@ -56,37 +56,3 @@ static partial class Shot {
   }
 }
 
-// LITTANKSHEET=1 (mode hud): the A Literal Tank body mockups (Game/LiteralTankMock.cs) beside the current look: each big, then at
-// play size driving three ways (the middle one just fired, the right one blinking with under 3 s left).
-static partial class Shot {
-  static bool LitTankSheet() {
-    if (Environment.GetEnvironmentVariable("LITTANKSHEET") == null) return false;
-    var F = BindingFlags.NonPublic | BindingFlags.Instance;
-    UnityEngine.Event.current.type = UnityEngine.EventType.Repaint; set("glMaterial", new UnityEngine.Material((UnityEngine.Shader)null)); UnityEngine.GL.ToUi = true;
-    Ui.Fill(new UnityEngine.Rect(0f, 0f, 1280f, 720f), CrtStyle.Bg);
-    string[] names = { "CURRENT", "A  HEAVY STEEL", "B  DESERT RAIDER", "C  NEON STEEL" };
-    var p = (Player)typeof(ArenaApp).GetField("previewPlayer", F).GetValue(app);
-    var begin = typeof(ArenaApp).GetMethod("BeginUiGl", F); var end = typeof(ArenaApp).GetMethod("EndUiGl", F);
-    var at = typeof(ArenaApp).GetMethod("UiModelAt", F); var body = typeof(ArenaApp).GetMethod("DrawTankBody", F);
-    var visT = typeof(ArenaApp).GetNestedType("TankVis", BindingFlags.NonPublic);
-    var v = Activator.CreateInstance(visT);
-    float big = float.Parse(Environment.GetEnvironmentVariable("LITZOOM") ?? "2.1", System.Globalization.CultureInfo.InvariantCulture);
-    for (int i = 0; i < 4; i++) {
-      float cx = 160f + i * 320f;
-      ArenaApp.litTankMock = i - 1;
-      p.Disp = p.Pos = new V2(i * 3f, 0f);
-      visT.GetField("Hull").SetValue(v, -0.35f); visT.GetField("Rev").SetValue(v, 1f); p.Aim = -0.85f;
-      if ((bool)begin.Invoke(app, null)) { at.Invoke(app, new object[] { new V2(cx, 290f), big }); body.Invoke(app, new object[] { p, v, V2.Zero, 1f, 1f, 0f, false }); end.Invoke(app, null); }
-      float[] hulls = { -1.57f, 0.3f, 2.4f }, aims = { -1.2f, 0.9f, 2.9f }, kicks = { 0f, 0.85f, 0f };
-      for (int k = 0; k < 3; k++) {
-        visT.GetField("Hull").SetValue(v, hulls[k]); visT.GetField("Rev").SetValue(v, k == 0 ? 1f : 0f); p.Aim = aims[k];
-        if ((bool)begin.Invoke(app, null)) { at.Invoke(app, new object[] { new V2(cx - 100f + k * 100f, 615f), 0.75f }); body.Invoke(app, new object[] { p, v, V2.Zero, 1f, 1f, kicks[k], k == 2 }); end.Invoke(app, null); }
-      }
-      Ui.Label(new UnityEngine.Rect(cx - 150f, 40f, 300f, 30f), names[i], 22, i == 0 ? CrtStyle.Dim : CrtStyle.Ink, UnityEngine.TextAnchor.MiddleCenter, true);
-      Ui.Label(new UnityEngine.Rect(cx - 150f, 540f, 300f, 20f), "PLAY SIZE", 12, CrtStyle.Dim, UnityEngine.TextAnchor.MiddleCenter, true);
-    }
-    UnityEngine.GL.ToUi = false;
-    ArenaApp.litTankMock = -1;
-    return true;
-  }
-}
