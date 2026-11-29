@@ -36,12 +36,14 @@ namespace Arena
 
         readonly Dictionary<int, GlSeen> glSeen = new Dictionary<int, GlSeen>();
         readonly Dictionary<int, int> glPhase = new Dictionary<int, int>();  // a grenade's or canister's flight phase last seen (for the landing puffs)
+        readonly Dictionary<int, V2> glLaunchOff = new Dictionary<int, V2>();  // where a grenade or canister left the drawn muzzle, off its real start (key as glPhase)
+        readonly List<int> glLaunchGone = new List<int>();
         readonly List<int> glGone = new List<int>();
 
         struct GlText { public V2 Pos; public string Text; public Rgba Col; public float T, Life; public bool Big; }
         readonly List<GlText> glTexts = new List<GlText>();
 
-        void ClearGrenadeLauncherLooks() { glSeen.Clear(); glPhase.Clear(); glTexts.Clear(); }
+        void ClearGrenadeLauncherLooks() { glSeen.Clear(); glPhase.Clear(); glTexts.Clear(); glLaunchOff.Clear(); }
 
         GlSeen GlOf(int id)
         {
@@ -358,6 +360,32 @@ namespace Arena
 
         V2 DrumOrNear(Player p, GlSeen s) => !s.DrumAt.IsZero && s.DrumAt.DistanceTo(p.Disp) < 80f ? s.DrumAt : p.Disp + V2.FromAngle(p.Aim) * 12f;
 
+        /// How far a lobbed round is drawn off its real path: Core launches it 30 px out on the body's centre line, but it is drawn
+        /// leaving the drawn muzzle (the barrel's end, ahead and to the side) and easing onto the real path by the time it comes down.
+        /// key: as glPhase; flown: seconds since the launch; flight: the arc's time.
+        V2 GlLaunchOff(int key, int owner, V2 origin, float flown, float flight)
+        {
+            V2 off;
+            if (!glLaunchOff.TryGetValue(key, out off))
+            {
+                if (glLaunchOff.Count > 64)  // forget the rounds that are gone
+                {
+                    glLaunchGone.Clear();
+                    foreach (int k0 in glLaunchOff.Keys)
+                        if (k0 >= 0 ? !game.Bullets.ContainsKey(k0) : !game.Zones.ContainsKey(-k0 - 1))
+                            glLaunchGone.Add(k0);
+                    foreach (int k0 in glLaunchGone)
+                        glLaunchOff.Remove(k0);
+                }
+                GlSeen s;
+                if (!glSeen.TryGetValue(owner, out s) || s.Muzzle.IsZero)
+                    return flown < 0.15f ? V2.Zero : (glLaunchOff[key] = V2.Zero);  // (the gun not drawn yet: try again next frame)
+                off = flown < 0.15f && s.Muzzle.DistanceTo(origin) < 60f ? s.Muzzle - origin : V2.Zero;
+                glLaunchOff[key] = off;
+            }
+            return off * (1f - GlSmooth(flown / Mathf.Max(0.01f, flight)));
+        }
+
         /// A puff of dust each time something lobbed comes down (key: a bullet id, or -zone id - 1).
         void GlLandPuff(int key, int phase, V2 at)
         {
@@ -413,7 +441,7 @@ namespace Arena
                 float k = e / tm;
                 z = Game.GlPeak(dm) * 4f * k * (1f - k);
                 phase = 0;
-                return origin + dir * dm * k;
+                return origin + dir * dm * k + GlLaunchOff(b.Id, b.Owner, origin, e, tm);
             }
             float u = Mathf.Clamp01((e - tm) / Game.GlHopTime);
             z = 8f * 4f * u * (1f - u);
@@ -527,7 +555,7 @@ namespace Arena
         // --- the smoke shell -------------------------------------------------------------------------------------------
 
         /// Where a canister is (on the floor under it), how high, and its phase: 0 flying, 1 and 2 bouncing, 3 open.
-        static V2 GlCanAt(Zone z, out float lift, out int phase)
+        V2 GlCanAt(Zone z, out float lift, out int phase)
         {
             float age = z.Duration - z.T, dist = z.GuardFrac, fl = Game.GlFlight(dist);
             V2 dir = V2.FromAngle(z.Aim), aim = z.Pos - dir * (Game.GlSmokeHop1 + Game.GlSmokeHop2), from = aim - dir * dist;
@@ -536,7 +564,7 @@ namespace Arena
                 float k = age / fl;
                 lift = Game.GlPeak(dist) * 4f * k * (1f - k);
                 phase = 0;
-                return from + dir * dist * k;
+                return from + dir * dist * k + GlLaunchOff(-z.Id - 1, z.Owner, from, age, fl);
             }
             if (age < fl + Game.GlSmokeHopT1)
             {
