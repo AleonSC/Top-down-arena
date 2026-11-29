@@ -19,7 +19,7 @@ namespace Arena
     /// Setting: Settings → Gameplay → Scroll-wheel zoom (PlayerPrefs "cam_zoom", on by default). Off keeps zoom 1.
     public partial class ArenaApp
     {
-        const float ZoomMax = 2f, ZoomStep = 1.12f, ZoomEase = 10f, FocusEase = 8f, RoomEase = 6f;
+        const float ZoomMax = 2.5f, ZoomStep = 1.12f, ZoomEase = 10f, FocusEase = 8f, RoomEase = 6f;
 
         bool scrollZoom = true;
         float camZoom = 1f;      // the drawn zoom (1: the whole arena)
