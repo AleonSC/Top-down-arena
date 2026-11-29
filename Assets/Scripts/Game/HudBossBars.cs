@@ -17,6 +17,8 @@ namespace Arena
             : s == EclipseStage.Umbra ? "UMBRA" : s == EclipseStage.Echoes ? "ECHOES" : s == EclipseStage.LastLight ? "LAST LIGHT" : "TOTALITY";
 
         /// The Eclipse's phase under its health bar, and what to watch for.
+        readonly HudText eclFlash = new HudText(), eclNova = new HudText(), twinWarn = new HudText();  // (rebuilt only when the tenths change)
+
         string EclipseNote(EclipseState s, ref Color c)
         {
             if (s.TransT > 0f)
@@ -27,12 +29,12 @@ namespace Arena
             if (s.FlashT > 0f)
             {
                 c = new Color(1f, 0.92f, 0.7f);
-                return "HIDE IN THE MOON'S SHADOW — " + s.FlashT.ToString("0.0") + " s";
+                return eclFlash.Cached((long)Math.Round(s.FlashT * 10f)) ?? eclFlash.Set("HIDE IN THE MOON'S SHADOW — " + s.FlashT.ToString("0.0") + " s");
             }
             if (s.Stage == EclipseStage.Totality)
             {
                 c = new Color(1f, 0.45f, 0.4f);
-                return "TOTALITY — kill it before the nova: " + s.NovaT.ToString("0.0") + " s (it takes +50%)";
+                return eclNova.Cached((long)Math.Round(s.NovaT * 10f)) ?? eclNova.Set("TOTALITY — kill it before the nova: " + s.NovaT.ToString("0.0") + " s (it takes +50%)");
             }
             var stages = game.StagesOf(EnemyType.Eclipse);  // its stage table (BossStages.cs): counted without Totality
             int shown = stages.Length - (stages.Length > 0 && stages[stages.Length - 1].Stage == (byte)EclipseStage.Totality ? 1 : 0);
@@ -520,7 +522,7 @@ namespace Arena
             bossBarsBottom = y - 6f;  // where the bars end, for the objective line under them (ApproachUi.cs)
             string warning = null;
             if (game.TwinReviveT > 0f)
-                warning = "Kill the other Reaper in " + game.TwinReviveT.ToString("0.0") + "s or its twin revives!";
+                warning = twinWarn.Cached((long)Math.Round(game.TwinReviveT * 10f)) ?? twinWarn.Set("Kill the other Reaper in " + game.TwinReviveT.ToString("0.0") + "s or its twin revives!");
             else if (game.Reapers != null && game.Reapers.Suck > 0f)
                 warning = "THE PILLARS STOOD — it's pulling you in!";
             else if (game.PullStrength > 0f && FindDevourer(game) != null)

@@ -278,6 +278,7 @@ The lobby fits about 8 class cards in a row before they get too small.
     mixes, fire warning, the session's "regeneration" entry. "Once broken, the parry stops blocking" used to wait
     for the Warden to fire; it now fires its own test shot. If one starts failing for every run, it's a real
     break (or that seed found an edge): check it with `SEED=random` a few times before blaming the seed.
+  - **Bot benchmark:** `run.sh 1 1 botbench [runs] [wave] [skill] [trio | mix | seats]`: smart bots vs every boss on fixed seeds, one `SCORE` line to compare bot changes; its log of scores and the bot plan are in `Docs/BotAi.md`.
   - Boss Lab batch from the CLI: `run.sh 1 1 lab <wave> <skill 1-3> <runs> <seat> [seat] [seat]`, seats like `T/K/1`
     (Tank Knight, second weapon; `M` = Elementalist, `U` = Summoner, `N` = Ninja, `B` = Hemomancer, or the start of
     any class's name, e.g. `D/Hemo/0`).
@@ -374,9 +375,10 @@ The October 2026 audit and its work plan are done; the full notes (and the Novem
 [`Docs/History.md`](Docs/History.md) under "Audit findings". Still open:
 
 - **Late-Nov 2026 audit, still open:** `TtInCone` and `AmmoInCone` stay their own (reach tested as `d - r > reach`, a
-  full-circle shortcut, a linear angle pad and mixed `<`/`<=`: four options `MathX.InCone` would need); the irregular enemy rings (gaps, nested, half-step) not on `EnemyRing`; HUD strings
-  rebuilt every OnGUI pass (`Hud.cs`), a new `byte[]` per received message (`Net.cs`), pooled `Effect`s; 9 abilities
-  with no icon (suite `classes` lists them). Done: 11 network/sim bugs, solo snapshot cost, `EnemyIndex`, render
+  full-circle shortcut, a linear angle pad and mixed `<`/`<=`: four options `MathX.InCone` would need); the irregular enemy rings (gaps, nested, half-step) not on `EnemyRing`; `Effect`s stay unpooled (the looks keep
+  references across frames and test `Effects.Contains`, Game.cs). Done: HUD strings cached (`HudText`, the last ones Nov 29),
+  received messages pooled (`NetPeer.MsgBuffer`) and the client's 60 Hz `Msg.Input` built in a reused buffer, every
+  ability's icon (suite `classes` checks it), 11 network/sim bugs, solo snapshot cost, `EnemyIndex`, render
   buckets (`FxOf`/`EnemiesOf`), `BossFight`, `WeaponAlt`, `AbilityDef.Icon`, ~900 lines of dead code, `WeaponDef.BotAlt`
   and `WeaponLooks.cs`, the weapon switches (`WeaponDef.Fire`/`Range`/`Charge`; `WeaponLook.Model`, `DpsShot`/`DpsTick`/`DpsPose`,
   `TankShot`/`TankPose`), per-weapon `Sync*` methods (SyncPlayer 550 -> 219 lines), `MathX.InCone`/`AngleWithin`,

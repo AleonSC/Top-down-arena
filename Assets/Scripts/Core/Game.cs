@@ -1619,7 +1619,14 @@ namespace Arena
             }
             else
             {
-                var w = Proto.Begin(Msg.Input);
+                if (inputBuf == null || inputWriter == null)
+                {
+                    inputBuf = new MemoryStream();
+                    inputWriter = new BinaryWriter(inputBuf);
+                }
+                inputBuf.SetLength(0);
+                var w = inputWriter;  // reused: no new stream and array 60 times a second
+                w.Write((byte)Msg.Input);
                 w.Write(me.Pos);
                 w.Write(me.Aim);
                 w.Write(me.AimAt);
@@ -1631,7 +1638,8 @@ namespace Arena
                 w.Write(me.Sprint);  // the Dodge's sprint, for the others' wake (Dodge.cs)
                 w.Write(Bot);
                 w.Write(me.KnuckleSteer);  // the Arc Knuckles' click wheel (ArcKnucklesBrawl.cs)
-                session.SendToHost(Proto.End(w));
+                w.Flush();
+                session.SendToHost(inputBuf.GetBuffer(), (int)inputBuf.Length);
             }
         }
 

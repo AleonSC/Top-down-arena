@@ -546,6 +546,13 @@ namespace Arena
                 Net.Send(1, msg);
         }
 
+        /// msg[0..length): a reused buffer (the input message's), copied before this returns.
+        public void SendToHost(byte[] msg, int length)
+        {
+            if (Net != null && !IsHost)
+                Net.Send(1, msg, length);
+        }
+
         /// The host with at least one guest in the lobby or run (playing alone, broadcasts reach nobody: skip building them).
         /// A connection still in its handshake doesn't count: broadcasts skip it too (NetPeer.Broadcast).
         public bool HasPeers => Net != null && IsHost && Net.PeerCount > 0;

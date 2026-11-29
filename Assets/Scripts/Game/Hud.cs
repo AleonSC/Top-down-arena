@@ -18,7 +18,7 @@ namespace Arena
 
         // The HUD's numbers as text, rebuilt only when the numbers change (HudText below).
         readonly Dictionary<int, HudText> teammateLv = new Dictionary<int, HudText>(), teammateHp = new Dictionary<int, HudText>();
-        readonly HudText plateNum = new HudText(), plateOf = new HudText(), plateLeft = new HudText(), plateScore = new HudText(), barLv = new HudText(), ultCap = new HudText();
+        readonly HudText plateNum = new HudText(), plateOf = new HudText(), plateLeft = new HudText(), plateScore = new HudText(), barLv = new HudText(), ultCap = new HudText(), bandRight = new HudText();
         readonly HudText[] tileTimer = HudText.Array(Upgrades.SlotCount), tileCount = HudText.Array(Upgrades.SlotCount), tileShots = HudText.Array(Upgrades.SlotCount);
 
         static HudText TextOf(Dictionary<int, HudText> d, int id)
@@ -580,7 +580,8 @@ namespace Arena
             bool boss = accent.r > accent.b;  // (gold, for a boss wave)
             int n = Mathf.Max(0, Mathf.CeilToInt(tm));
             string left = "SYS> ARENA LINK OK\nSYS> SQUAD ALIVE";
-            string right = (game.Wave == 0 ? "T-MINUS " + n.ToString("00") + "\n" : "") + "WAVE " + (game.Wave + 1).ToString("00") + (boss ? " / BOSS" : "");
+            string right = bandRight.Cached(game.Wave * 2 + (boss ? 1 : 0), game.Wave == 0 ? n : -1)
+                ?? bandRight.Set((game.Wave == 0 ? "T-MINUS " + n.ToString("00") + "\n" : "") + "WAVE " + (game.Wave + 1).ToString("00") + (boss ? " / BOSS" : ""));
             DrawScanBand(title, sub, left, right, 1f - tm / bandMax, boss ? CrtStyle.Gold : CrtStyle.Ink, (now - bandShownAt) / 0.25f, false);
         }
 
