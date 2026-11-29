@@ -27,8 +27,8 @@ namespace Arena
         /// (`ground`, its size `r`); `lift` is how high it bobs (px), so the shadow shrinks and fades a little as it rises.
         void PickupShadow(V2 ground, float r, float lift)
         {
-            if (FpCard)
-                return;  // (first person: FpStandSprite lays its own shadow on the floor)
+            if (PvCard)
+                return;  // (first person: PvStandSprite lays its own shadow on the floor)
             float k = 1f - Mathf.Clamp01(lift / (r * 3f)) * 0.3f;
             V2 at = ground + new V2(0f, r * 1.35f);
             Ellipse(at, r * 1.5f * k, r * 0.55f * k, new Rgba(0f, 0f, 0f, 0.35f * k));

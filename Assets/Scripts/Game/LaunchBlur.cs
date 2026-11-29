@@ -29,7 +29,7 @@ namespace Arena
         /// BeginJuiceFrame: record this frame's triangles if a blur is running (unless the hit-pause recorder already is).
         void BeginBlurFrame()
         {
-            blurRec = blurT > 0f && !recording && !fpView;
+            blurRec = blurT > 0f && !recording && !pvView;
             blurFrom = 0;
             if (blurRec)
             {
@@ -43,7 +43,7 @@ namespace Arena
         /// After the world (before the screen overlays): the two faint copies of what was drawn so far.
         void DrawBlurCopies()
         {
-            if (blurT <= 0f || !(blurRec || recording) || fpView || blurMax <= 0f)
+            if (blurT <= 0f || !(blurRec || recording) || pvView || blurMax <= 0f)
                 return;
             float k = blurT / blurMax, a = 0.32f * k;
             float px = blurPx * k * drawScale;

@@ -4,6 +4,12 @@ Status: **built** (`Game/DeskScene.cs`, `Game/DeskMenu.cs`), not yet seen in Uni
 unit, the floating disks, the zoom and the digital menu replaced version 1 (the whole 2D menu shown on the glass).
 Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
+## Shooting stars and a UFO (Nov 29)
+
+The synthwave sky has visitors (`SynthSkyVisitors.cs`): a shooting star streaks across it every six seconds or so (some slots stay
+quiet), and about every minute and a half a UFO glides across under the title, in front of the sun, bobbing, rim lights chasing, in
+the LED hue. Off with effects off.
+
 ## Phone and LED colour; wider racks (Nov 29)
 
 A phone lies diagonally on the desk's left front, a hue circle on its screen (`DeskPhone.cs`); hover lights it, click opens

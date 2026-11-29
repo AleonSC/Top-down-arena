@@ -11,12 +11,12 @@ namespace Arena
     ///            behind it on a chain from the ankle. The rally ring and the bottle's warning line stay on the floor.
     public partial class ArenaApp
     {
-        /// DrawRioterBody in first person (the card FpStand began): the standing prisoner. Leaves the card as it was.
-        void FpRioter(Enemy e, V2 pos, float r, Rgba col, float t, V2 f, V2 s, float p)
+        /// DrawRioterBody in first person (the card PvStand began): the standing prisoner. Leaves the card as it was.
+        void PvRioter(Enemy e, V2 pos, float r, Rgba col, float t, V2 f, V2 s, float p)
         {
             float k = r / 12f * 0.8f;  // (drawn for a radius of 12, the Rioter's: about 32 tall, a little above your eyes)
             // Its angle to you: 0 faces you, pi its back; `side` the turn across (+: its right toward your left).
-            V2 toCam = new V2(fpCam.x - pos.X, fpCam.y - pos.Y);
+            V2 toCam = new V2(pvCam.x - pos.X, pvCam.y - pos.Y);
             float rel = MathX.Fmod(e.Facing - toCam.Angle + MathX.Pi * 3f, MathX.Tau) - MathX.Pi;
             float front = Mathf.Cos(rel), side = Mathf.Sin(rel);
             float w = 0.6f + 0.4f * Mathf.Abs(front);  // its width: narrower side on
@@ -27,10 +27,10 @@ namespace Arena
             {
                 float sway = Mathf.Sin(t * 4.5f + e.Id) * 0.5f;
                 V2 ankle = pos - f * r * 0.3f + s * r * 0.25f, ball = pos - f * r * 2.5f + s * (r * 0.9f * sway);
-                FpFloor();
+                PvFloor();
                 Line(ankle, ball, 2.2f, RioterInk);
                 Line(ankle, ball, 1.3f, RioterChain);
-                FpStandSprite(ball, r * 0.55f, r * 0.5f);
+                PvStandSprite(ball, r * 0.55f, r * 0.5f);
                 Circle(ball, r * 0.5f + RioterInkW, RioterInk, 24);
                 Circle(ball, r * 0.5f, RioterIron, 24);
                 Circle(ball + new V2(-r * 0.16f, -r * 0.18f), r * 0.14f, new Rgba(0.75f, 0.77f, 0.82f, 0.8f), 12);  // its shine
@@ -39,7 +39,7 @@ namespace Arena
             {
                 V2 land = pos + f * (Game.BottleSpeed * Game.BottleLife);
                 float on = 0.75f + 0.25f * Mathf.Sin(t * 26f + e.Id);
-                FpFloor();
+                PvFloor();
                 DashedLine(pos + f * r, land, 2.5f, BottleTell.WithAlpha(0.95f * on));
                 Arc(land, 13f, 2.5f, BottleTell.WithAlpha(0.9f * on), 24, 0f, MathX.Tau);
                 Circle(land, 13f, BottleTell.WithAlpha(0.18f * on), 24);
@@ -47,11 +47,11 @@ namespace Arena
             if (game.Rallied(e))
             {
                 float pulse = 0.65f + 0.35f * Mathf.Sin(t * 8f + e.Id);
-                FpFloor();
+                PvFloor();
                 Arc(pos, r * 1.9f, 2f, new Rgba(1f, 0.75f, 0.25f, 0.55f * pulse), 24, 0f, MathX.Tau);
             }
 
-            FpStandSprite(pos, 0f, 0f);  // (its shadow is FpStand's)
+            PvStandSprite(pos, 0f, 0f);  // (its shadow is PvStand's)
             // Points on the figure: x across (its own right is your left when it faces you), y up from the floor.
             System.Func<float, float, V2> P = (x, y) => new V2(pos.X + x * k, pos.Y - y * k);
             float stoop = chain ? 5f : 0f, lean = side * (chain ? 3f : 1.5f);
@@ -69,7 +69,7 @@ namespace Arena
             // The arms behind the body when it turns away, in front of it when it faces you (its fists come at you).
             if (!facing)
                 for (int j = -1; j <= 1; j += 2)
-                    FpRioterArm(P, j, w, shoulderY, lean, p, col, false, bottle && j == 1, winding && j == 1, k, chain);
+                    PvRioterArm(P, j, w, shoulderY, lean, p, col, false, bottle && j == 1, winding && j == 1, k, chain);
             // The body: the jumpsuit, its belt line and (facing away) the number band across the back.
             V2 chest = P(lean * 0.5f, (hipY + shoulderY) * 0.5f + 1f);
             Oval(chest, 8.4f * w * k + RioterInkW, 9.6f * k + RioterInkW, MathX.Pi / 2f, RioterInk);
@@ -104,12 +104,12 @@ namespace Arena
             }
             if (facing)
                 for (int j = -1; j <= 1; j += 2)
-                    FpRioterArm(P, j, w, shoulderY, lean, p, col, true, bottle && j == 1, winding && j == 1, k, chain);
-            FpCardAgain(pos, r);  // back to its card for what DrawEnemy adds after the body
+                    PvRioterArm(P, j, w, shoulderY, lean, p, col, true, bottle && j == 1, winding && j == 1, k, chain);
+            PvCardAgain(pos, r);  // back to its card for what DrawEnemy adds after the body
         }
 
         /// One arm of the standing Rioter: side j (+1 its right), the fist punching toward you in turn, or holding the bottle.
-        void FpRioterArm(System.Func<float, float, V2> P, int j, float w, float shoulderY, float lean, float p, Rgba col, bool facing,
+        void PvRioterArm(System.Func<float, float, V2> P, int j, float w, float shoulderY, float lean, float p, Rgba col, bool facing,
             bool bottle, bool winding, float k, bool chain)
         {
             float sx = (facing ? -j : j) * 8f * w;  // its right arm is on your left when it faces you

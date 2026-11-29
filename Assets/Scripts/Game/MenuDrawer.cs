@@ -543,10 +543,16 @@ namespace Arena
                     float mate = Mathf.Max(0.25f, WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), mateShotAlpha));
                     if (Mathf.Abs(mate - mateShotAlpha) > 0.0001f)
                         SetMateShotAlpha(mate);
-                    WinLabel(new Rect(hx, y + 6f, halfW - 236f, 48f), "First-person", "Mouse turn speed (F8 view)");  // (FirstPerson.cs)
-                    float sens2 = FpSensSlider(new Rect(hx + halfW - 226f, y + 9f, 226f, 48f), FpSensSetting);
-                    if (Mathf.Abs(sens2 - FpSensSetting) > 0.0001f)
-                        SetFpSens(sens2);
+                    WinLabel(new Rect(hx, y + 6f, halfW - 236f, 48f), "First-person", "Mouse turn speed (F8 view)");  // (Views/FirstPerson)
+                    float sens2 = FpvSensSlider(new Rect(hx + halfW - 226f, y + 9f, 226f, 48f), FpvSensSetting);
+                    if (Mathf.Abs(sens2 - FpvSensSetting) > 0.0001f)
+                        SetFpvSens(sens2);
+                    DashLine(x, y + 60f, w);
+                    y += 64f;
+                    WinLabel(new Rect(x, y + 6f, halfW - 226f, 48f), "3D view", "Camera tilt (F8 view): " + TdTiltText(TdTiltToBar(TdTiltSetting)));  // (Views/ThreeD)
+                    float tilt2 = WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), TdTiltToBar(TdTiltSetting));
+                    if (Mathf.Abs(TdTiltFromBar(tilt2) - TdTiltSetting) > 0.01f)
+                        SetTdTilt(TdTiltFromBar(tilt2));
                     DashLine(x, y + 60f, w);
                     y += 64f;
                     // The network port (it used to sit on the main menu): hosting and joining both use it.

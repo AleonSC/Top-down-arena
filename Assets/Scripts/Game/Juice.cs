@@ -188,6 +188,8 @@ namespace Arena
             ClearTankAltLooks();  // TankAltFx.cs
             ClearDpsGunLooks();  // DpsGunLooks.cs
             ClearAirTrails();  // AirTrailLooks.cs
+            tankVis.Clear();  // A Literal Tank's hull, tread marks and wreck belong to one game (the lobby preview shares player ids: LiteralTankLook.cs)
+            juggVis.Clear();  // (the same for the Juggernaut Suit: JuggernautLook.cs)
             trauma = holdT = holdGap = hurtTint = introT = 0f;
             ClearChargeCam();  // ChargeCameraFx.cs
             wardenIntroT = -1f;
@@ -746,7 +748,7 @@ namespace Arena
                 seenShots.Remove(id);
                 if (s.Owner == game.MyId)
                     myShotEnds.Add(s.Pos);
-                FpFoeShotGone(s.Pos, s.Vel, s.Radius, s.Kind);  // (first person: where a hit came from, FirstPersonThreats.cs)  // (KillMoments: a kill where your shot ended is yours)
+                ViewFoeShotGone(s.Pos, s.Vel, s.Radius, s.Kind);  // (first person: where a hit came from, Views/FirstPerson)  // (KillMoments: a kill where your shot ended is yours)
                 BulletEnding(s);
                 ShardShatter(s);  // cut by an Orbit Shard or stopped by Shard Guard (ArcanistLook.cs)
                 if (s.Kind == Defs.FocusArrow || s.Kind == Defs.ScatterArrow)
@@ -764,7 +766,7 @@ namespace Arena
             if (myHp >= 0f && me.Hp < myHp - 0.5f && !me.Downed)
             {
                 hurtTint = 1f;
-                FpHurt(me);  // (first person: a red arc toward where it came from, FirstPersonThreats.cs)
+                ViewHurt(me);  // (first person: a red arc toward where it came from, Views/FirstPerson)
                 Shake(0.18f + Mathf.Min(0.3f, (myHp - me.Hp) / Mathf.Max(1f, me.MaxHp)));
             }
             myHp = me.Hp;
@@ -1271,8 +1273,8 @@ namespace Arena
         {
             float r = p.Def.BodyR, breath = 0.92f + 0.08f * Mathf.Sin(game.AnimT * 2f + p.Id * 1.7f);
             float vis = p.VanishT > 0f ? (p.Id == game.MyId ? 0.5f : 0.2f) : 1f;
-            if (FpHidesMe(p))
-                return;  // (first person: your own halo would wash out the floor at your feet, FirstPerson.cs)
+            if (PvHidesMe(p))
+                return;  // (first person: your own halo would wash out the floor at your feet, Views/Projection)
             AstralGlow(p);  // Astral Projection's spirit (AstralProjectionLook.cs)
             PossessGlow(p);  // Possess: the enemy you're in (PossessLook.cs)
             if (Game.FpOn(p) && p.FpAge >= 0.45f)
@@ -1397,9 +1399,9 @@ namespace Arena
 
         void Vtx(Vector3 v)
         {
-            if (fpProject)
+            if (pvProject)
             {
-                FpVtx(v);  // first person: collected, drawn far to near (FirstPerson.cs)
+                PvVtx(v);  // first person: collected, drawn far to near (Views/Projection)
                 return;
             }
             if (recording || blurRec)  // (the blur's recording too: LaunchBlur.cs)
@@ -1456,9 +1458,9 @@ namespace Arena
         /// Ends the current GL batch and starts another with the glow material (or back to the normal one).
         void SwitchToGlow(bool on)
         {
-            if (fpProject)
+            if (pvProject)
             {
-                fpGlowNow = on;  // first person: marked on the collected triangles (FirstPerson.cs)
+                pvGlowNow = on;  // first person: marked on the collected triangles (Views/Projection)
                 return;
             }
             GL.End();

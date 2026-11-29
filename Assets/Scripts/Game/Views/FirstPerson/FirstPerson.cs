@@ -1,0 +1,153 @@
+using System;
+using UnityEngine;
+
+namespace Arena
+{
+    /// First-person view (Docs/Views.md; ViewMode.FirstPerson, F8): the camera in your body, FpvEye arena units up, turned by
+    /// the mouse (fpvYaw, fpvPitch, at Settings > Gameplay > First-person mouse: SetFpvSens; the cursor is locked while nothing
+    /// wants the pointer). W walks where you look (FpvMove) and you aim at the crosshair: MouseArena is the floor point under
+    /// it (FpvAimPoint), or far ahead when you look up. The drawing goes through the projection (Projection/Projection.cs);
+    /// on top: your weapon (FirstPersonWeapon.cs) and what's behind you (FirstPersonThreats.cs). The aim line and the
+    /// weapon pips round you are left out; the crosshair stays in the middle of the screen.
+    public partial class ArenaApp
+    {
+        const float FpvEye = 26f, FpvFov = 74f;
+        const float FpvMinAim = 70f, FpvMaxAim = 900f, FpvSens = 0.035f;
+
+        bool fpvLoaded;
+        float fpvSensV = 0.5f;   // Settings > Gameplay > First-person mouse, 0.05..1 (PlayerPrefs "fp_sens"): 0.5 is the default speed, each end 4x slower / faster
+        float fpvYaw, fpvPitch = -0.12f;
+
+        /// This frame: first person on (in a run, with you on the field).
+        bool fpvOn => viewNow == ViewMode.FirstPerson;
+
+        /// The First-person mouse setting (0.05..1), loaded the first time it's asked for.
+        float FpvSensSetting
+        {
+            get
+            {
+                FpvLoad();
+                return fpvSensV;
+            }
+        }
+
+        void SetFpvSens(float v)
+        {
+            FpvLoad();
+            fpvSensV = Mathf.Clamp(v, 0.05f, 1f);
+            PlayerPrefs.SetFloat("fp_sens", fpvSensV);
+            SavePrefsSoon();  // (a slider: Menus.cs)
+        }
+
+        /// The drawer's compact First-person mouse bar (MenuDrawer.cs): − and + keys, twenty cells, the speed as a multiplier.
+        /// The setting (0.05 to 1) as the turn speed it gives, e.g. "0.29x" or "1.0x".
+        static string FpvSensText(float v)
+        {
+            float mult = Mathf.Pow(4f, v * 2f - 1f);
+            return mult.ToString(mult < 0.995f ? "0.00" : "0.0", System.Globalization.CultureInfo.InvariantCulture) + "x";
+        }
+
+        float FpvSensSlider(Rect r, float v)
+        {
+            float cy = r.center.y;
+            var minus = new Rect(r.x, cy - 13f, 26f, 26f);
+            var plus = new Rect(r.xMax - 26f, cy - 13f, 26f, 26f);
+            var val = new Rect(plus.x - 50f, r.y, 46f, r.height);
+            var cells = new Rect(minus.xMax + 8f, cy - 9f, val.x - 6f - (minus.xMax + 8f), 18f);
+            if (DkKey(minus, "-", false, FxCalm, size: 18, accent: null))
+                v = Mathf.Round(v * 20f - 1f) / 20f;
+            if (DkKey(plus, "+", false, FxCalm, size: 18, accent: null))
+                v = Mathf.Round(v * 20f + 1f) / 20f;
+            var e = Event.current;
+            var hit = new Rect(cells.x - 2f, cells.y - 8f, cells.width + 4f, cells.height + 16f);
+            Ui.NoteHover(hit);
+            if (GUI.enabled && e.button == 0 && (e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && hit.Contains(e.mousePosition))
+            {
+                v = Mathf.Round(Mathf.Clamp01((e.mousePosition.x - cells.x) / cells.width) * 20f) / 20f;
+                e.Use();
+            }
+            v = Mathf.Clamp(v, 0.05f, 1f);
+            int lit = Mathf.RoundToInt(v * 20f);
+            float cw = cells.width / 20f;
+            for (int i = 0; i < 20; i++)
+                Ui.Fill(new Rect(cells.x + i * cw, cells.y, cw - 2f, cells.height), i < lit ? CrtStyle.Ink : CrtStyle.Ink.WithAlpha(0.14f));
+            Ui.Label(val, FpvSensText(v), 16, CrtStyle.Ink, TextAnchor.MiddleRight, true);
+            return v;
+        }
+
+        void FpvLoad()
+        {
+            if (fpvLoaded)
+                return;
+            fpvLoaded = true;
+            fpvSensV = Mathf.Clamp(PlayerPrefs.GetFloat("fp_sens", 0.5f), 0.05f, 1f);
+        }
+
+        /// Every frame (ViewMode.cs UpdateViews): the mouse look and the cursor lock; `entered`: first person just came on.
+        void UpdateFirstPerson(bool entered)
+        {
+            FpvLoad();
+            var me = game.Me;
+            if (entered && me != null)
+            {
+                fpvYaw = me.Aim;  // start looking where you were aiming
+                fpvPitch = -0.12f;
+            }
+            bool look = fpvOn && !cursorWantPointer && !game.Paused && !chatOpen;
+            Cursor.lockState = look ? CursorLockMode.Locked : CursorLockMode.None;
+            if (!look)
+                return;
+            float mx = 0f, my = 0f, k = FpvSens * Mathf.Pow(4f, fpvSensV * 2f - 1f);  // (the setting: 4x slower to 4x faster)
+            try
+            {
+                mx = Input.GetAxisRaw("Mouse X");
+                my = Input.GetAxisRaw("Mouse Y");
+            }
+            catch (ArgumentException) { }  // (no mouse axes in the Input Manager: no turning)
+            fpvYaw = MathX.Fmod(fpvYaw + mx * k + MathX.Pi, MathX.Tau) - MathX.Pi;
+            fpvPitch = Mathf.Clamp(fpvPitch + my * k, -1.25f, 0.6f);
+        }
+
+        /// The move keys (screen directions, W up) as an arena direction: turned with the camera, or with your look.
+        V2 FpvMove(V2 keys)
+        {
+            if (!fpvOn)
+                return UnrotateView(keys);
+            V2 fwd = V2.FromAngle(fpvYaw), right = V2.FromAngle(fpvYaw + MathX.Pi / 2f);
+            return fwd * -keys.Y + right * keys.X;
+        }
+
+        /// Where the crosshair points: the floor under it, held between FpvMinAim and FpvMaxAim ahead of you.
+        V2 FpvAimPoint()
+        {
+            var me = game.Me;
+            if (me == null)
+                return new V2(AW / 2f, AH / 2f);
+            float sp = Mathf.Sin(fpvPitch), cp = Mathf.Cos(fpvPitch);
+            float dist = sp < -0.01f ? FpvEye / -sp * cp : FpvMaxAim;
+            return me.Pos + V2.FromAngle(fpvYaw) * Mathf.Clamp(dist, FpvMinAim, FpvMaxAim);
+        }
+
+        /// The arena point the flat drawing puts in the middle of the screen (where the crosshair is drawn).
+        V2 FpvScreenMid() => ScreenToArena(new V2(UnityEngine.Screen.width / 2f, UnityEngine.Screen.height / 2f));
+
+        /// The camera for this frame (ViewBeginWorld): in your body, turned by your look.
+        void FpvBeginWorld()
+        {
+            var me = game.Me;
+            if (me == null)
+                return;
+            float cy = Mathf.Cos(fpvYaw), sy = Mathf.Sin(fpvYaw), cp = Mathf.Cos(fpvPitch), sp = Mathf.Sin(fpvPitch);
+            PvBegin(new Vector3(me.Disp.X, me.Disp.Y, FpvEye), new Vector3(cy * cp, sy * cp, sp),
+                new Vector3(-sy, cy, 0f),  // (arena y runs down: a quarter turn clockwise is your right)
+                new Vector3(-cy * sp, -sy * sp, cp), FpvFov, true, 600f, 1600f);
+        }
+
+        /// After the arena (ViewEndWorld): your weapon in front of you, then what's behind you.
+        void FpvEndWorld()
+        {
+            FpvDrawWeapon();  // (FirstPersonWeapon.cs)
+            FpvDrawThreats();  // what's coming from behind and beside you, and where hits came from (FirstPersonThreats.cs)
+        }
+    }
+}

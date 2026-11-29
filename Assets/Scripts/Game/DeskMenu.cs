@@ -398,6 +398,7 @@ namespace Arena
             }
             if (DlGl())
             {
+                DrawSkyStars(t);  // a shooting star now and then (SynthSkyVisitors.cs)
                 DlEqualizer(360f, t, neon, ink);
                 // the sun: pale cyan at the top to the deep phosphor blue, cut by bands that thicken toward the horizon
                 var sc = new V2(W / 2f, 262f);
@@ -418,6 +419,7 @@ namespace Arena
                     SetColor(Rg(col, 0.95f));
                     Quad(new V2(sc.X - hw, y0), new V2(sc.X + hw, y0), new V2(sc.X + hw, y1), new V2(sc.X - hw, y1));
                 }
+                DrawSkyUfo(t);  // rarer: a UFO gliding by (SynthSkyVisitors.cs)
                 // wireframe mountains on the horizon
                 float[] hx = { 0f, 90f, 170f, 250f, 330f, 420f, 470f };
                 float[] hy = { 360f, 300f, 335f, 270f, 320f, 290f, 360f };
