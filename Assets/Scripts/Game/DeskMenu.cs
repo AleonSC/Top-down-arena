@@ -238,21 +238,40 @@ namespace Arena
 
         string DlName => (nameText.Length > 0 ? nameText : Profile.Current.Name).ToUpperInvariant();
 
-        /// The bay's page in the middle, or the look's own idle screen when none is open.
-        bool DlBay(bool live, float t)
+        /// The screen's page p: the bay's (Play, Join, Wiki, Settings), or the look's own idle screen (None: your disk spinning).
+        void DlPage(BayPage p, bool live, float t)
         {
-            if (bayPage != BayPage.None)
+            if (p != BayPage.None)
             {
-                bayShown = bayPage;
+                bayShown = p;
                 bayK = 1f;
                 DrawBayScreen(t, live);
-                return true;
+                return;
             }
             bayK = 0f;
             bayShown = BayPage.None;
-            return false;
+            Color ink = CrtStyle.Ink, gold = CrtStyle.Gold, neon = new Color(0.32f, 0.78f, 1f);
+            var c = BayRect;
+            if (DlGl())  // a spinning wireframe disk
+            {
+                var cc = new V2(c.center.x, c.y + 150f);
+                float sq = Mathf.Abs(Mathf.Cos(t * 0.9f));
+                var pts = new V2[] { new V2(-1f, -1f), new V2(0.75f, -1f), new V2(1f, -0.75f), new V2(1f, 1f), new V2(-1f, 1f) };
+                for (int i = 0; i < pts.Length; i++)
+                {
+                    V2 a = pts[i], b = pts[(i + 1) % pts.Length];
+                    DlLine(cc + new V2(a.X * 80f * sq, a.Y * 80f), cc + new V2(b.X * 80f * sq, b.Y * 80f), 2f, Rg(neon));
+                }
+                var sh = new[] { new V2(-0.5f, -1f), new V2(-0.5f, -0.45f), new V2(0.45f, -0.45f), new V2(0.45f, -1f) };
+                for (int i = 0; i < 3; i++)
+                    DlLine(cc + new V2(sh[i].X * 80f * sq, sh[i].Y * 80f), cc + new V2(sh[i + 1].X * 80f * sq, sh[i + 1].Y * 80f), 2f, Rg(gold));
+                DlLine(cc + new V2(-0.65f * 80f * sq, 0.1f * 80f), cc + new V2(0.65f * 80f * sq, 0.1f * 80f), 1.5f, Rg(ink, 0.6f));
+                DlLine(cc + new V2(-0.65f * 80f * sq, 0.85f * 80f), cc + new V2(0.65f * 80f * sq, 0.85f * 80f), 1.5f, Rg(ink, 0.6f));
+                EndUiGl();
+            }
+            Ui.Label(new Rect(c.x, c.y + 250f, c.width, 30f), DlName + "'S DISK", 22, Color.white, TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(c.x, c.y + 280f, c.width, 18f), "LOADED  ·  CHOOSE A PROGRAM", 11, neon.WithAlpha(0.85f), TextAnchor.MiddleCenter, true);
         }
-
 
         /// GL: the equalizer behind the mountains: the music's bands (MenuBeat.cs) as columns of lit segments rising from the horizon,
         /// mirrored, the bass at the two edges and the highs toward the sun. With no music they rest as a low glowing ridge.
@@ -465,30 +484,7 @@ namespace Arena
             // the screen
             DlHeading(BayRect.x, BayRect.y - 26f, BayRect.width, "NOW PLAYING");
             DkSub(BayRect, new Color(0f, 0f, 0f, 0.35f));
-            if (!DlBay(live, t))
-            {
-                var c = BayRect;
-                if (DlGl())  // a spinning wireframe disk
-                {
-                    var cc = new V2(c.center.x, c.y + 150f);
-                    float sq = Mathf.Abs(Mathf.Cos(t * 0.9f));
-                    var pts = new V2[] { new V2(-1f, -1f), new V2(0.75f, -1f), new V2(1f, -0.75f), new V2(1f, 1f), new V2(-1f, 1f) };
-                    for (int i = 0; i < pts.Length; i++)
-                    {
-                        V2 a = pts[i], b = pts[(i + 1) % pts.Length];
-                        DlLine(cc + new V2(a.X * 80f * sq, a.Y * 80f), cc + new V2(b.X * 80f * sq, b.Y * 80f), 2f, Rg(neon));
-                    }
-                    var sh = new[] { new V2(-0.5f, -1f), new V2(-0.5f, -0.45f), new V2(0.45f, -0.45f), new V2(0.45f, -1f) };
-                    for (int i = 0; i < 3; i++)
-                        DlLine(cc + new V2(sh[i].X * 80f * sq, sh[i].Y * 80f), cc + new V2(sh[i + 1].X * 80f * sq, sh[i + 1].Y * 80f), 2f, Rg(gold));
-                    DlLine(cc + new V2(-0.65f * 80f * sq, 0.1f * 80f), cc + new V2(0.65f * 80f * sq, 0.1f * 80f), 1.5f, Rg(ink, 0.6f));
-                    DlLine(cc + new V2(-0.65f * 80f * sq, 0.85f * 80f), cc + new V2(0.65f * 80f * sq, 0.85f * 80f), 1.5f, Rg(ink, 0.6f));
-                    EndUiGl();
-                }
-                Ui.Label(new Rect(c.x, c.y + 250f, c.width, 30f), DlName + "'S DISK", 22, Color.white, TextAnchor.MiddleCenter, true);
-                Ui.Label(new Rect(c.x, c.y + 280f, c.width, 18f), "LOADED  ·  CHOOSE A PROGRAM", 11, neon.WithAlpha(0.85f), TextAnchor.MiddleCenter, true);
-            }
-
+            DlScreen(live, t);
             // the profile and drive, on the right glass
             var g2 = glassR;
             DlHeading(g2.x + 16f, g2.y + 12f, g2.width - 32f, "PLAYER ONE");
