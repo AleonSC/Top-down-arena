@@ -108,6 +108,8 @@ namespace Arena
             DrawEndingWorld();  // a run ending: the victory's rays and sparks (RunEnding.cs)
             DrawArenaRules(t);  // Narrow Pass's walls and Fogbound's mist (PathsUi.cs)
             DrawBlurCopies();  // a launch's blur: the world so far, smeared (LaunchBlur.cs)
+            if (ViewOverlaysInWorld)  // (3D: on the floor, through the camera, Views/ViewMode.cs)
+                DrawPlayerOverlays(t, MouseArena(), aimLine);
             ViewEndWorld();  // a projected view: the walls raised, everything drawn far to near (Views/ViewMode.cs)
             bool zoomed = camZoomOn;
             camZoomOn = false;  // the screen overlays below fill the screen, unzoomed (CameraZoom.cs)
@@ -118,7 +120,7 @@ namespace Arena
                 FillRect(0, 0, AW, AH, new Rgba(0f, 0f, 0f, 0.45f * EndBg));
             camZoomOn = zoomed;
 
-            if (!ViewOwnsAim)  // (first person: none of it, Views/ViewMode.cs)
+            if (!ViewOwnsAim && !ViewOverlaysInWorld)  // (first person: none of it; 3D: drawn above, Views/ViewMode.cs)
                 DrawPlayerOverlays(t, MouseArena(), aimLine);  // the aim line, and each weapon's pips, meters and charges
 
             // Crosshair

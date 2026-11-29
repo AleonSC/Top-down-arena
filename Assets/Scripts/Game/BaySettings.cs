@@ -372,7 +372,11 @@ namespace Arena
             float sens = FpvSensSetting;
             y = SetBar(y, w, "First-person", "Mouse turn speed (F8 view)", ref sens, live, calm, 0.05f, FpvSensText);
             if (Mathf.Abs(sens - FpvSensSetting) > 0.0001f)
-                SetFpSens(sens);
+                SetFpvSens(sens);
+            float tilt = TdTiltToBar(TdTiltSetting);
+            y = SetBar(y, w, "3D view", "Camera tilt from straight down (F8 view)", ref tilt, live, calm, 0f, TdTiltText);
+            if (Mathf.Abs(TdTiltFromBar(tilt) - TdTiltSetting) > 0.01f)
+                SetTdTilt(TdTiltFromBar(tilt));
             SetLabel(y, w, "Network port", "Hosting and joining (" + Session.DefaultPort + " unless changed)");
             var pr = new Rect(w - 80f, y + 8f, 80f, 26f);
             Ui.Fill(pr, CrtStyle.Ink.WithAlpha(0.08f));

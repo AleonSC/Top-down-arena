@@ -7,16 +7,18 @@ namespace Arena
     /// (Projection/Projection.cs), and only these switches name a view's folder. `Tools/Views/hooks.sh` lists every hook line.
     ///   TopDown      today's view from straight above (no folder: the default drawing)
     ///   FirstPerson  through your eyes (FirstPerson/)
+    ///   ThreeD       Top-down's framing seen from a tilted camera, with height (ThreeD/)
     /// Retiring a view: delete its folder, its enum value and its cases below.
     public enum ViewMode
     {
         TopDown,
         FirstPerson,
+        ThreeD,
     }
 
     public partial class ArenaApp
     {
-        static readonly ViewMode[] ViewCycle = { ViewMode.TopDown, ViewMode.FirstPerson };  // F8 steps through these
+        static readonly ViewMode[] ViewCycle = { ViewMode.TopDown, ViewMode.ThreeD, ViewMode.FirstPerson };  // F8 steps through these
 
         ViewMode viewWant = ViewMode.TopDown;  // the player's choice (F8, PlayerPrefs "view_mode")
         bool viewLoaded;
@@ -80,6 +82,8 @@ namespace Arena
             pvProject = false;
             if (viewNow == ViewMode.FirstPerson)
                 FpvBeginWorld();
+            else if (viewNow == ViewMode.ThreeD)
+                TdBeginWorld();
         }
 
         /// DrawWorld, after the arena: the projected frame drawn, then the view's own overlay.
@@ -99,6 +103,8 @@ namespace Arena
         bool ViewAim(out V2 at)
         {
             at = default(V2);
+            if (viewNow == ViewMode.ThreeD)
+                return TdAimPoint(out at);
             if (viewNow != ViewMode.FirstPerson)
                 return false;
             at = FpvAimPoint();
@@ -108,8 +114,12 @@ namespace Arena
         /// The view draws its own aim (the aim line and the weapon pips round you are left out).
         bool ViewOwnsAim => viewNow == ViewMode.FirstPerson;
 
-        /// Where the crosshair is drawn (arena point).
-        V2 ViewCrosshair() => viewNow == ViewMode.FirstPerson ? FpvScreenMid() : MouseArena();
+        /// The aim line and the weapon pips are drawn inside the projection (on its floor), before ViewEndWorld.
+        bool ViewOverlaysInWorld => viewNow == ViewMode.ThreeD;
+
+        /// Where the crosshair is drawn (an arena point, drawn the flat way after the world).
+        V2 ViewCrosshair() => viewNow == ViewMode.FirstPerson ? FpvScreenMid()
+            : viewNow == ViewMode.ThreeD ? ScreenToArena(MouseScreen) : MouseArena();  // (3D: right under the pointer)
 
         /// An enemy shot ended (ShotsGone, Juice.cs).
         void ViewFoeShotGone(V2 pos, V2 vel, float radius, byte kind)

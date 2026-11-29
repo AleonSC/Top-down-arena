@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// First-person view (Docs/Views.md; ViewMode.FirstPerson, F8): the camera in your body, FpvEye arena units up, turned by
-    /// the mouse (fpvYaw, fpvPitch, at Settings > Gameplay > First-person mouse: SetFpSens; the cursor is locked while nothing
+    /// the mouse (fpvYaw, fpvPitch, at Settings > Gameplay > First-person mouse: SetFpvSens; the cursor is locked while nothing
     /// wants the pointer). W walks where you look (FpvMove) and you aim at the crosshair: MouseArena is the floor point under
     /// it (FpvAimPoint), or far ahead when you look up. The drawing goes through the projection (Projection/Projection.cs);
     /// on top: your weapon (FirstPersonWeapon.cs) and what's behind you (FirstPersonThreats.cs). The aim line and the
@@ -31,7 +31,7 @@ namespace Arena
             }
         }
 
-        void SetFpSens(float v)
+        void SetFpvSens(float v)
         {
             FpvLoad();
             fpvSensV = Mathf.Clamp(v, 0.05f, 1f);
@@ -140,7 +140,7 @@ namespace Arena
             float cy = Mathf.Cos(fpvYaw), sy = Mathf.Sin(fpvYaw), cp = Mathf.Cos(fpvPitch), sp = Mathf.Sin(fpvPitch);
             PvBegin(new Vector3(me.Disp.X, me.Disp.Y, FpvEye), new Vector3(cy * cp, sy * cp, sp),
                 new Vector3(-sy, cy, 0f),  // (arena y runs down: a quarter turn clockwise is your right)
-                new Vector3(-cy * sp, -sy * sp, cp), FpvFov, true);
+                new Vector3(-cy * sp, -sy * sp, cp), FpvFov, true, 600f, 1600f);
         }
 
         /// After the arena (ViewEndWorld): your weapon in front of you, then what's behind you.

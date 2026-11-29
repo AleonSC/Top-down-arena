@@ -994,6 +994,12 @@ static partial class Shot {
     }
     if (Environment.GetEnvironmentVariable("PACSKIN") != null) Profile.Current.DiskLook = "pac";  // the Pac-Man skin (PacmanLook.cs)
     if (Environment.GetEnvironmentVariable("MXFX") != null) { host.Game.Enemies.Clear(); host.Game.Bullets.Clear(); host.Game.Zones.Clear(); }  // (mastery moments: a clear floor so the keys read)
+    if (Environment.GetEnvironmentVariable("VIEW") != null && Environment.GetEnvironmentVariable("VIEW").StartsWith("3d")) {  // VIEW=3d[,<tilt deg>]: the 3D view (Views/ThreeD)
+      var vw = Environment.GetEnvironmentVariable("VIEW").Split(',');
+      typeof(ArenaApp).GetField("viewNow", f2).SetValue(app, ViewMode.ThreeD);
+      typeof(ArenaApp).GetField("tdLoaded", f2).SetValue(app, true);
+      if (vw.Length > 1) typeof(ArenaApp).GetField("tdTiltV", f2).SetValue(app, float.Parse(vw[1], System.Globalization.CultureInfo.InvariantCulture));
+    }
     if (Environment.GetEnvironmentVariable("FPV") != null) {  // FPV=<yaw deg>[,<pitch deg>]: the first-person view, looking that way (FirstPerson.cs)
       var fp = Environment.GetEnvironmentVariable("FPV").Split(',');
       typeof(ArenaApp).GetField("viewNow", f2).SetValue(app, ViewMode.FirstPerson);

@@ -1,7 +1,7 @@
 # Views: top-down, 3D and first person (design)
 
-Status: **step 1 built** (Nov 29): the seam (`Game/Views/ViewMode.cs`), the projection and first person in their folders,
-`Tools/Views/hooks.sh`. Next: step 2 (the 3D camera).
+Status: **step 2 built** (Nov 29): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D view in
+their folders, `Tools/Views/hooks.sh`. Next: step 3 (3D polish).
 
 ## Goal
 
@@ -52,7 +52,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 1. **Seam and move** (no visible change) — **built**: `Views/` folders, `ViewMode` (F8 cycles Top-down → First person for now),
    split `FirstPerson.cs` into `Projection/` (shared) and `FirstPerson/`, rename `Fp*` → `Pv*`/`Fpv*`, move `Engineer3D`'s
    `M3*` into `Models/`, `RequestView` with no caller yet. RenderCheck IDENTICAL; FPV previews unchanged.
-2. **3D camera**: `ThreeD/` camera over today's follow and zoom, tilt 50° (setting 35–70°), cards leaning back with the
+2. **3D camera** — **built** (tilt 50°, the camera at the flat view's scale in the middle of the screen; wall lids; the
+   aim line on the floor; Settings → Gameplay → 3D view): `ThreeD/` camera over today's follow and zoom, tilt 50° (setting 35–70°), cards leaning back with the
    camera, walls `PvWallH` high, mouse ray aim, ToUi labels, culling by the camera's floor footprint. F8 cycles all three.
    Before/after previews.
 3. **3D polish**: shadows under raised bodies, wall tops and edges, lights on the walls, shots at chest height, readable

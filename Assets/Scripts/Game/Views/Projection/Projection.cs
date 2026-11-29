@@ -28,6 +28,7 @@ namespace Arena
         bool pvProject;         // while the arena is drawn through the camera (PvBegin .. PvEnd)
         bool pvCamReady;        // the camera below was set by a frame drawn in a projected view
         bool pvEye;             // the camera is in your body (first person): your body, its floor drawing and the lights at your feet left out
+        float pvFogFrom = 600f, pvFogSpan = 1600f;  // the haze: from this far ahead, full (0.65) this much further
 
         // The camera of the frame being drawn (arena x, y; z up).
         Vector3 pvCam, pvFwd, pvRight, pvUp;
@@ -56,9 +57,13 @@ namespace Arena
         readonly Color[] pvPolyC = new Color[5], pvClipC = new Color[5];
 
         /// Start drawing the arena through a camera at `cam` looking along `fwd` (`right`, `up` its screen axes; z up, arena
-        /// y down) with a vertical field of view of `fov` degrees; `eye`: the camera is in your body.
-        void PvBegin(Vector3 cam, Vector3 fwd, Vector3 right, Vector3 up, float fov, bool eye)
+        /// y down) with a vertical field of view of `fov` degrees; `eye`: the camera is in your body; `fogFrom`/`fogSpan`:
+        /// the haze into the dark from that far ahead, full that much further; `shiftY`: the picture moved up the screen by
+        /// that many pixels (a lens shift: the 3D view centres the arena's trapezoid).
+        void PvBegin(Vector3 cam, Vector3 fwd, Vector3 right, Vector3 up, float fov, bool eye, float fogFrom, float fogSpan, float shiftY = 0f)
         {
+            pvFogFrom = fogFrom;
+            pvFogSpan = fogSpan;
             pvProject = true;
             pvEye = eye;
             pvMode = 0;
@@ -73,8 +78,8 @@ namespace Arena
             pvRight = right;
             pvUp = up;
             pvCx = UnityEngine.Screen.width / 2f;
-            pvCy = UnityEngine.Screen.height / 2f;
-            pvFocal = pvCy / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+            pvCy = UnityEngine.Screen.height / 2f + shiftY;
+            pvFocal = UnityEngine.Screen.height / 2f / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
             pvCamReady = true;
         }
 
@@ -291,6 +296,22 @@ namespace Arena
             return PvToCam(pvAnchor.X + pvRight.x * side + hx * flat, pvAnchor.Y + pvRight.y * side + hy * flat, pvLift + up);
         }
 
+        /// The floor point (height z) under a screen pixel (GL pixels, y up) through the last frame's camera; false when it
+        /// points at or above the horizon.
+        bool PvScreenToFloor(V2 px, float z, out V2 at)
+        {
+            at = default(V2);
+            if (!pvCamReady)
+                return false;
+            float a = (px.X - pvCx) / pvFocal, b = (px.Y - pvCy) / pvFocal;
+            Vector3 d = pvRight * a + pvUp * b + pvFwd;
+            if (d.z > -1e-4f)
+                return false;
+            float t = (z - pvCam.z) / d.z;
+            at = new V2(pvCam.x + d.x * t, pvCam.y + d.y * t);
+            return true;
+        }
+
         /// Vtx while pvProject: keep the corner; a finished triangle joins the current group's run.
         void PvVtx(Vector3 v)
         {
@@ -351,6 +372,62 @@ namespace Arena
             PvFace(new V2(x1, y1), new V2(x0, y1), new V2(0f, 1f));
             PvFace(new V2(x0, y1), new V2(x0, y0), new V2(-1f, 0f));
             PvFace(new V2(x1, y0), new V2(x1, y1), new V2(1f, 0f));
+            if (!pvEye)
+                PvBoxTop(x0, y0, x1, y1);
+        }
+
+        /// A wall's lid, seen from above (the 3D view; first person's eye is below it): cut into strips along its length so
+        /// each sorts on its own, its edges lit.
+        void PvBoxTop(float x0, float y0, float x1, float y1)
+        {
+            bool alongX = x1 - x0 >= y1 - y0;
+            float len = alongX ? x1 - x0 : y1 - y0;
+            int n = Mathf.Max(1, Mathf.CeilToInt(len / PvSeg));
+            var lid = PvLidColor();
+            var ink = new Color(Ink.R, Ink.G, Ink.B, 1f);
+            const float E = 2.5f;  // the lit edge
+            for (int i = 0; i < n; i++)
+            {
+                float a = (float)i / n, b = (float)(i + 1) / n;
+                float sx0 = alongX ? Mathf.Lerp(x0, x1, a) : x0, sx1 = alongX ? Mathf.Lerp(x0, x1, b) : x1;
+                float sy0 = alongX ? y0 : Mathf.Lerp(y0, y1, a), sy1 = alongX ? y1 : Mathf.Lerp(y0, y1, b);
+                PvGroupAt(((sx0 + sx1) * 0.5f - pvCam.x) * pvFwd.x + ((sy0 + sy1) * 0.5f - pvCam.y) * pvFwd.y);
+                PvLid(sx0, sy0, sx1, sy1, lid);
+                if (alongX)
+                {
+                    PvLid(sx0, y0, sx1, y0 + E, ink);
+                    PvLid(sx0, y1 - E, sx1, y1, ink);
+                }
+                else
+                {
+                    PvLid(x0, sy0, x0 + E, sy1, ink);
+                    PvLid(x1 - E, sy0, x1, sy1, ink);
+                }
+                if (i == 0)
+                {
+                    if (alongX) PvLid(x0, y0, x0 + E, y1, ink); else PvLid(x0, y0, x1, y0 + E, ink);
+                }
+                if (i == n - 1)
+                {
+                    if (alongX) PvLid(x1 - E, y0, x1, y1, ink); else PvLid(x0, y1 - E, x1, y1, ink);
+                }
+            }
+            PvGroupAt(float.MaxValue);
+        }
+
+        Color PvLidColor()
+        {
+            var fill = new Rgba(0.07f, 0.08f, 0.12f, 1f).Mix(WallFill, 0.3f);
+            return new Color(fill.R * 1.15f, fill.G * 1.15f, fill.B * 1.15f, 1f);
+        }
+
+        /// A flat rectangle on top of the walls (PvWallH up).
+        void PvLid(float x0, float y0, float x1, float y1, Color c)
+        {
+            glCur = c;
+            Vector3 a = PvToCam(x0, y0, PvWallH), b = PvToCam(x1, y0, PvWallH), d = PvToCam(x1, y1, PvWallH), e = PvToCam(x0, y1, PvWallH);
+            PvVtx(a); PvVtx(b); PvVtx(d);
+            PvVtx(a); PvVtx(d); PvVtx(e);
         }
 
         void PvPillar(V2 c, float r)
@@ -361,6 +438,25 @@ namespace Arena
                 V2 a = c + V2.FromAngle(MathX.Tau * i / n) * r, b = c + V2.FromAngle(MathX.Tau * (i + 1) / n) * r;
                 PvFace(a, b, V2.FromAngle(MathX.Tau * (i + 0.5f) / n));
             }
+            if (pvEye)
+                return;
+            // Its lid (the 3D view): a fan, lit round the rim.
+            PvGroupAt((c.X - pvCam.x) * pvFwd.x + (c.Y - pvCam.y) * pvFwd.y);
+            var lid = PvLidColor();
+            var ink = new Color(Ink.R, Ink.G, Ink.B, 1f);
+            Vector3 mid = PvToCam(c.X, c.Y, PvWallH);
+            for (int i = 0; i < n; i++)
+            {
+                V2 da = V2.FromAngle(MathX.Tau * i / n), db = V2.FromAngle(MathX.Tau * (i + 1) / n);
+                Vector3 a = PvToCam(c.X + da.X * r, c.Y + da.Y * r, PvWallH), b = PvToCam(c.X + db.X * r, c.Y + db.Y * r, PvWallH);
+                Vector3 ai = PvToCam(c.X + da.X * (r - 2.5f), c.Y + da.Y * (r - 2.5f), PvWallH), bi = PvToCam(c.X + db.X * (r - 2.5f), c.Y + db.Y * (r - 2.5f), PvWallH);
+                glCur = lid;
+                PvVtx(mid); PvVtx(ai); PvVtx(bi);
+                glCur = ink;
+                PvVtx(ai); PvVtx(a); PvVtx(b);
+                PvVtx(ai); PvVtx(b); PvVtx(bi);
+            }
+            PvGroupAt(float.MaxValue);
         }
 
         /// One side of a wall, from a to b, facing `outward`: cut into pieces so each sorts on its own against the cards.
@@ -497,7 +593,7 @@ namespace Arena
             var v = pvPolyV[i];
             var c = pvPolyC[i];
             c.a *= pvFade;
-            float f = Mathf.Clamp01((v.z - 600f) / 1600f) * 0.65f;
+            float f = Mathf.Clamp01((v.z - pvFogFrom) / pvFogSpan) * 0.65f;
             if (f > 0f)
             {
                 if (glow)
