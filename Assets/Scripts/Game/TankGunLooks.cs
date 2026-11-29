@@ -63,6 +63,18 @@ namespace Arena
                 TankGunPan(dir, ScatterPushPx, ScatterShake);
         }
 
+        /// Your own shot along `dir`: the camera jumps back toward you in one frame (no ease in) and eases forward again, over a
+        /// light rumble (the Grenade Launcher). Uses the Twin Rifle's screen push (TwinRifleFx.cs); Screen shake scales it (Off: none).
+        void TankGunSnap(V2 dir, float px, float shake)
+        {
+            Shake(shake);
+            if (fxShake == 0 || fxReduced)
+                return;
+            V2 v = dir * (px * (fxShake == 1 ? 1f : 1.4f));  // the picture jumps the way you fire, as if the camera were kicked back
+            twinPush += v;
+            twinPushIn += v;
+        }
+
         /// Your own Tank gun fired along `dir`: a quick pan of the view along the shot that eases back (no zoom), over a light
         /// rumble. Uses the Twin Rifle's screen push (TwinRifleFx.cs); the Screen shake setting scales it (Off: none).
         void TankGunPan(V2 dir, float px, float shake)
