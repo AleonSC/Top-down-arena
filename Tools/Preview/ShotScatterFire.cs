@@ -4,9 +4,9 @@ using System.Reflection;
 using Arena;
 using UnityEngine;
 
-// SCATFIRE=<s since the shot> [SCATMOCK=-1|0|1]: the Tank Soldier's Scattergun fired once by the game's own code (Game/ScattergunMock.cs):
-// you at (520, 450) aiming right at three grunts, the volley 0.1 s into the scene, the frame that long after it. SCATMOCK: -1 the
-// current look, 0 PUNCH, 1 BREACHER. SCATSHAKE=0|1|2 the Screen shake setting (default 1, Low). Use with mode hud.
+// SCATFIRE=<s since the shot>: the Tank Soldier's Scattergun fired once by the game's own code (its look: Game/TankGunLooks.cs):
+// you at (520, 450) aiming right at three grunts, the volley 0.1 s into the scene, the frame that long after it.
+// SCATSHAKE=0|1|2 the Screen shake setting (default 1, Low). Use with mode hud, ZOOM=2.2 CAMAT=640,450; clip.sh SCATFIRE=0:0.6:0.0333.
 static partial class Shot {
   static void ScatFireScene() {
     string ts = Environment.GetEnvironmentVariable("SCATFIRE");
@@ -27,7 +27,6 @@ static partial class Shot {
       var e = (Enemy)spawn.Invoke(gm, new object[] { EnemyType.Grunt, at, 0f, 0, false });
       e.SpawnT = 0f; e.Hp = e.MaxHp = 1e5f; e.Pos = e.Disp = at; e.FireT = 99f; mobs.Add(e);
     }
-    ArenaApp.scatMock = int.Parse(Environment.GetEnvironmentVariable("SCATMOCK") ?? "-1");
     typeof(ArenaApp).GetField("fxShake", flags).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("SCATSHAKE") ?? "1"));
     var draw = typeof(ArenaApp).GetMethod("UpdateJuice", flags);
     var fire = typeof(Game).GetMethod("FireVolley", flags);
