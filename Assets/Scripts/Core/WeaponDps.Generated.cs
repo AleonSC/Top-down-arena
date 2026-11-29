@@ -90,6 +90,7 @@ namespace Arena
             { WeaponId.StasisGun, 37f },
             { WeaponId.VectorBlade, 64f },
             { WeaponId.BumbleRemote, 105f },
+            { WeaponId.RivetGun, 54f },
             { WeaponId.OrbitShards, 122f },
             { WeaponId.GlyphStylus, 38f },
             { WeaponId.DancingBlades, 117f },

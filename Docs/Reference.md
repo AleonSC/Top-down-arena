@@ -154,6 +154,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Vector Blade | Dps | 0.4 s | 24 | - | 88 | 64 | Primary Fire: Summon a fast Assault Bot with a rapid rivet gun.  Alternative Fire: With the bot out, swipe a cyan blade in front of you. |
 | Vector Blade | Dps | 0.4 s | 24 | - | 88 | 64 | Primary Fire: Summon a fast Assault Bot with a rapid rivet gun.  Alternative Fire: With the bot out, swipe a cyan blade in front of you. |
 | Bumble Remote | Dps | 0.24 s | 7 | - | - | 105 | You can't attack: a giant robot bee follows your cursor and fights for you. Enemies still go for you.  Primary Fire: Hold to double its stinger rate.  Alternative Fire: Swarm Burst: it dives to your cursor, blasts enemies away and releases a swarm of bees. |
+| Rivet Gun | Dps | 0.16 s | 9 | 900 x 0.55 s | - | 54 | Primary Fire: Drive a steady stream of rivets.  Alternative Fire: Rivet Fan: fire 7 rivets in a wide fan at once (5 s cooldown). |
 
 ### Arcanist
 

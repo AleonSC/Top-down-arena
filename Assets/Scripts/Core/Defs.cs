@@ -209,6 +209,7 @@ namespace Arena
         RepulsionCannon,
         Revolver,
         RiotRepeater,
+        RivetGun,  // the DPS Engineer's fourth (RivetGun.cs): rivets, and the Rivet Fan on Alt
         RocketPod,
         SanguineOrb,
         Scattergun,

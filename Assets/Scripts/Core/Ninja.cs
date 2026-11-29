@@ -947,6 +947,8 @@ namespace Arena
                 return;  // the Wyvern Staff's Wyrm Slam (WyvernStaff.cs)
             if (LocalBumbleBurst(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Bumble Remote's Swarm Burst (BumbleRemote.cs)
+            if (LocalRivetFan(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
+                return;  // the Rivet Gun's Rivet Fan (RivetGun.cs)
             if (SacOn(me))
                 return;  // Sacrificial Ritual: the spirit has no Alt (SacrificialRitual.cs)
             if (LocalGolemClot(me, aimAt, pressed && !me.Downed, dt))
@@ -1471,6 +1473,11 @@ namespace Arena
             if (kind == WeaponAlt.Tempest)
             {
                 HostTempest(p);  // Wind Clash's Alt (WindClash.cs)
+                return;
+            }
+            if (kind == WeaponAlt.RivetFan)
+            {
+                HostRivetFan(p, target);  // the Rivet Gun's Alt (RivetGun.cs)
                 return;
             }
             if (kind == WeaponAlt.BumbleBurst)

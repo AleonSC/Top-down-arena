@@ -1106,6 +1106,7 @@ namespace Arena
         public int SsMask, SsSide = Game.SsPerSide;  // Stonespear: the spears up (a bit a slot) and how many a side (replicated; Stonespear.cs)
         public float Cinder = Game.CinderMax;  // Wyvern Staff: the Cinder meter (replicated; WyvernStaff.cs)
         public float WyvSlamCd, WyvTick, WyvFoes;  // host: the Wyrm Slam cooling down, the breath's next tick, enemies in the gale (WyvernStaff.cs)
+        public float RivetReadyAt;  // host: when the Rivet Gun's Rivet Fan is ready again, on the host clock (RivetGun.cs)
         public float BumbleCd;  // host: the Bumble Remote's Swarm Burst cooling down (BumbleRemote.cs)
         public float HoneyFill = Game.HoneyMax;  // Honeybee Staff: the honey meter (replicated; HoneybeeStaff.cs)
         public bool HoneyOn;                   // Honeybee Staff: spraying (replicated)
