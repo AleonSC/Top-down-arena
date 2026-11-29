@@ -222,6 +222,18 @@ namespace Arena
             return true;
         }
 
+        /// WeaponDef.BotAlt: Crimson Tide into two or more ahead or the boss in its reach, when the health it costs can be
+        /// spared and nothing is about to land during the gather.
+        static bool BloodBlastBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        {
+            var me = v.Me;
+            var e = v.ShootAt;
+            if (late || e == null || me.Hp < me.MaxHp * 0.5f || g.BotDanger > 2f || v.Incoming > 3 || g.tideLocalCd > 0f)
+                return false;
+            bool worth = g.EnemiesAhead(me, TideR1 * 0.85f, TideHalf) >= 2 || e.Def.IsBoss && v.ShootD < TideR1 * 0.8f;
+            return g.Tap(worth, TideCd);
+        }
+
         /// Host: Alt pressed with the Blood Blast: pay, then gather the Tide (TickTide lets it go after TideCharge).
         void HostTide(Player p, V2 target)
         {

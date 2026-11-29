@@ -259,6 +259,21 @@ namespace Arena
             return true;
         }
 
+        /// WeaponDef.BotAlt: set a loop alight once it has penned something in (an unlit loop of yours and a penned
+        /// enemy; the host spends nothing if they turn out to be apart).
+        static bool SpiritChalkBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        {
+            if (late || g.igniteLocalCd > 0f)
+                return false;
+            bool loop = false, penned = false;
+            foreach (var d in g.Ink)
+                if (d.Owner == v.Me.Id && d.Pen != 0 && !d.Lit && d.T > 0.5f) { loop = true; break; }
+            if (loop)
+                foreach (var e in g.Enemies.Values)
+                    if (e.Hp > 0f && (e.PenId != 0 || e.Penned)) { penned = true; break; }
+            return g.Tap(loop && penned, ChalkIgniteCd);
+        }
+
         /// Host: Alt pressed. Every sealed loop of yours that holds enemies is set alight and they burn. Nothing to burn, nothing spent.
         void HostChalkIgnite(Player p)
         {

@@ -24,6 +24,16 @@ namespace Arena
     /// + VgFxTail), drawn from its age; an Aegis Dome is FxKind.VgDome for its life (Game/VowguardLook.cs).
     public partial class Game
     {
+        /// WeaponDef.BotAlt: Sanctuary (the shield up front) while small shots are coming in, Valor (the sword) once they
+        /// stop. Not more than about once a second.
+        static bool VowguardBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        {
+            if (late)
+                return false;
+            int want = v.Incoming >= 2 ? 1 : v.Incoming == 0 ? 0 : v.Me.VgStance;
+            return g.Tap(want != v.Me.VgStance, 1.1f);
+        }
+
         public const float VgSanctSlow = 0.8f, VgSanctHalf = 50f * MathX.Pi / 180f, VgGuardGap = 12f, VgSwitchCd = 0.25f;
         public const float VgNext = 0.75f, VgChainWindow = 0.8f, VgFxTail = 0.25f, VgExtraBonus = 0.15f;
         public const int VgFaithMax = 6;

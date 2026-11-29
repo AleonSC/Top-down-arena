@@ -203,6 +203,24 @@ namespace Arena
         /// How much faster a pack wolf runs: an alpha AlphaSpeedPer per extra wolf in it.
         static float PackSpeed(Minion m) => m.Kind == MinionKind.Wolf && m.Alpha > 1 ? 1f + AlphaSpeedPer * (m.Alpha - 1) : 1f;
 
+        /// WeaponDef.BotAlt: one big alpha for a boss or a heavy (one target, hit hard), small wolves kept for a crowd
+        /// (more bodies, more soaking). Merges when there's something to merge: two small wolves, or one beside the alpha.
+        static bool WolfWhistleBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        {
+            var e = v.Target;
+            if (late || e == null || !(e.Def.IsBoss || e.Def.Heavy) || v.Near >= 4)
+                return false;
+            int small = 0;
+            bool alpha = false;
+            foreach (var m in g.Minions.Values)
+                if (PackWolf(m, v.Me.Id) && m.Hp > 0f)
+                {
+                    if (AlphaSize(m) > 1) alpha = true;
+                    else small++;
+                }
+            return g.Tap(small >= 2 || alpha && small >= 1, 1f);
+        }
+
         /// Your own game: Alt with the Wolf Whistle. True when it sent something.
         bool LocalPackMerge(Player me, bool pressed, V2 aimAt, float dt)
         {

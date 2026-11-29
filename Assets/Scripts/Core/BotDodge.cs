@@ -58,6 +58,7 @@ namespace Arena
                     AddEnemyDanger(ref d, me, sk, ms, p, t, w, hitR);
                     AddArenaBossDanger(ref d, me, sk, ms, p, t, w, hitR);
                     AddLateBossDanger(ref d, me, sk, ms, p, t, w, hitR);
+                    AddBossReadDanger(ref d, me, sk, p, t, w, hitR);
                 }
                 if (NearSolid(me.Pos + dir * DodgeDist * 0.6f, hitR))
                     d += 3f;  // into a wall: the dodge stops short
