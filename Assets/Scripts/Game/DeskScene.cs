@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The 3D desk of Who's playing? (Docs/DeskMenu3D.md), built from code (no scene assets) and seen by its own perspective camera:
-    /// a CRT monitor on a hard drive unit with the floppy slot in its front, on a desk, seen almost front-on high in the view (no keyboard), in front of a backdrop
+    /// a CRT monitor on a hard drive unit with the floppy slot in its front, on a desk, seen from above and in front, high in the view (no keyboard), in front of a backdrop
     /// (DeskBackdrops.cs), and the profiles' floppy disks as flat cards up close in an endless carousel laid out as the 2D one (the
     /// carousel's own place and clicks, DiskCarousel.cs; its keys and windows in DeskWho.cs). The monitor shows a standby screen until a disk is
     /// picked: the disk flies into the drive, the drive reads it, and the camera zooms into the glass, where the digital main menu
@@ -498,7 +498,7 @@ namespace Arena
 
         // the monitor and drive on the desk in the top part of the view (canvas y ~20 to ~356), the disks over the desk below them
         static readonly D3 DeskLook = new D3(0f, -0.05f, -0.4f);
-        static readonly D3 DeskDir = new D3(0f, 0.2f, -1f).Norm;    // from the look point back to the camera: almost front-on, a little above
+        static readonly D3 DeskDir = new D3(0f, 0.5f, -1f).Norm;    // from the look point back to the camera: above and in front, looking down at the desk (owner, Nov 29)
         const float DeskFov = 40f;
         D3 deskCamPos, deskCamF, deskCamR, deskCamU;
 

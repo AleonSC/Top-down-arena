@@ -335,7 +335,7 @@ namespace Arena
                 // the three panels are the lobby loadout's boxes (CrtKit.LoadoutBox: its gradient wash, thin rim and bracket corners)
             }
             float washWas = LobbyKit.WashAlpha;
-            LobbyKit.WashAlpha = LobbyBoxAlpha;  // see-through, the scene showing behind
+            LobbyKit.WashAlpha = DeskPanelAlpha;  // see-through, the scene showing behind
             DkPanel(glassL);
             DkPanel(glassR);
             DkPanel(new Rect(BayRect.x - 6f, BayRect.y - 38f, BayRect.width + 12f, BayRect.height + 50f));

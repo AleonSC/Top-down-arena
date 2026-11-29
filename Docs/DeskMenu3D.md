@@ -49,7 +49,7 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
 
 Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3GixKARvqLkajLe
 
-- The camera looks at the desk almost front-on (`DeskDir`), the keyboard centred under the monitor (`DeskKb`).
+- The camera looks down at the desk from above and in front (`DeskDir` (0, 0.5, -1); front-on was tried, owner went back to this on Nov 29).
 - The disks are flat cards up close in front of the camera, laid out as the 2D carousel (`DeskCarRect` from `CarRect`,
   `DeskCarPose` at `DeskCarDepth`), endless, dimmer toward the ends; the picked one flies from the middle into the drive,
   growing to its real size and tipping flat (`DeskDiskPath`). Their faces are unlit (the glass's material), so the label art isn't
