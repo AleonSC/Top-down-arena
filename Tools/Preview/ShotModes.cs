@@ -540,6 +540,8 @@ static partial class Shot {
       if (mode == "menu" && Environment.GetEnvironmentVariable("BAYDOWN") != null) { Bay("None", false); set("bayK", float.Parse(Environment.GetEnvironmentVariable("BAYDOWN"), System.Globalization.CultureInfo.InvariantCulture)); }
       // MENUT=<s>: the menu's clock (Time.unscaledTime).
       if (Environment.GetEnvironmentVariable("MENUT") != null) Time.unscaledTime = float.Parse(Environment.GetEnvironmentVariable("MENUT"), System.Globalization.CultureInfo.InvariantCulture);
+      // BAYSWITCH=<from>,<to>,<s> (BAYSWITCHT=<s> overrides <s>, for clip.sh): the 3D desk menu's screen <s> seconds into switching page (DeskBaySwitch.cs; pages: None, Play, Join, Wiki, Settings).
+      if (mode == "menu" && Environment.GetEnvironmentVariable("BAYSWITCH") != null) { var bw = Environment.GetEnvironmentVariable("BAYSWITCH").Split(','); var bt = typeof(ArenaApp).GetNestedType("BayPage", f2); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); Bay(bw[1]); set("dlPrev", Enum.Parse(bt, bw[1])); set("dlFrom", Enum.Parse(bt, bw[0])); set("dlSwitchAt", Time.unscaledTime - float.Parse(Environment.GetEnvironmentVariable("BAYSWITCHT") ?? bw[2], System.Globalization.CultureInfo.InvariantCulture)); }
       // WHEEL=<x>,<y>,<dy>: a mouse-wheel event there first (one draw on it), then the shot: to check scrolling.
       if (Environment.GetEnvironmentVariable("WHEEL") != null) {
         var wv = Environment.GetEnvironmentVariable("WHEEL").Split(',');
