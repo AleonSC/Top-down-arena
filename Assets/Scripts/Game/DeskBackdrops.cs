@@ -257,7 +257,7 @@ namespace Arena
                         px[t * N + (k + w) % N] = new Color(c, c * 1.05f, c * 1.25f);
                     }
             // circuit traces: walks that run straight and turn at right angles, ending on pads
-            for (int trace = 0; trace < 26; trace++)
+            for (int trace = 0; trace < 18; trace++)
             {
                 int x = rnd.Next(N), y = rnd.Next(N), dir = rnd.Next(4), len = 0, steps = 120 + rnd.Next(260);
                 float bright = 0.35f + (float)rnd.NextDouble() * 0.4f;
