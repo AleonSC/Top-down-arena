@@ -6,7 +6,7 @@ namespace Arena
     /// The Tank Soldier's Grenade Launcher with Visual effects on (Docs/Mockups/grenade-launcher.html). Drawing only: the drums,
     /// rounds and clouds are Core/GrenadeLauncher.cs. With the effects off a plain model draws and nothing else here runs.
     ///   The model: stock, receiver, a slotted barrel that glows after shots, and the revolving drum on top (its colour band amber
-    ///   for HE, teal for smoke; each loaded chamber shows its round). A shot kicks it back, pans your view and puffs smoke at the muzzle (no flash)
+    ///   for HE, teal for smoke; each loaded chamber shows its round). A shot kicks it back, snaps your camera back, kicks up a backblast of dust and vents smoke from the barrel (no flash)
     ///   and indexes the drum one chamber. Alt (Player.GlSwap) spins the drum out sideways and slides the other in with a clack and a
     ///   label over you; the reload (Player.GlReload) swings the drum out, spills the hulls and clicks rounds back in one by one.
     ///   HE grenades fly on an arc over their shadow, spinning, with a smoke trail, hop once and burst (a flash, two shockwave rings,
@@ -23,7 +23,9 @@ namespace Arena
             GlRingCol = Hx(0x22271e), GlGrip = Hx(0x2e3428), GlAmber = Hx(0xe2a23c), GlTeal = Hx(0x4fd0b8), GlDrumCol = Hx(0x565f4b),
             GlHole = Hx(0x0b0d0a), GlHeBody = Hx(0x5d6a3a), GlHeTip = Hx(0xe0562f), GlSmBody = Hx(0x7b888c), GlBrass = Hx(0xc9a24a),
             GlBrassD = Hx(0x3a2c10), GlHeLabel = Hx(0xf0a640), GlSmLabel = Hx(0x5fd3bd), GlCanLight = Hx(0xa8b4b7), GlCanMid = Hx(0x6d7a7e),
-            GlCanDark = Hx(0x3e4749), GlCanEnd = Hx(0x2b3133), GlShadow = new Rgba(0f, 0f, 0f, 0.42f);
+            GlCanDark = Hx(0x3e4749), GlCanEnd = Hx(0x2b3133), GlShadow = new Rgba(0f, 0f, 0f, 0.42f),
+            GlBackblast = new Rgba(0.62f, 0.55f, 0.43f), GlVent = new Rgba(0.59f, 0.59f, 0.55f), GlVentTeal = new Rgba(0.59f, 0.78f, 0.76f);
+        const float GlRecoilPx = 14f, GlRecoilShake = 0.08f;  // the shot's camera snap (world px) and rumble
 
         class GlSeen
         {
@@ -370,27 +372,29 @@ namespace Arena
             glPhase[key] = phase;
         }
 
-        /// The muzzle's smoke ring, puffs and a few sparks (no muzzle flash), and your own shot's pan of the view.
+        /// The "Recoil" shot (artifact "Grenade Launcher Shot Feel", option A, a little stronger), no muzzle flash: a backblast of
+        /// dust kicked up behind and round your feet and smoke venting sideways out of the barrel's slots; your own shot snaps the
+        /// camera back toward you in one frame (TankGunSnap) and it eases forward again, over a light rumble. A smoke canister's
+        /// shot is the same, softer.
         void OnGlShot(Player p, GlSeen s, bool smoke)
         {
-            V2 dir = V2.FromAngle(p.Aim);
+            V2 dir = V2.FromAngle(p.Aim), side = dir.Orthogonal(), feet = p.Disp;
             V2 at = !s.Muzzle.IsZero && s.Muzzle.DistanceTo(p.Disp) < 110f ? s.Muzzle : p.Disp + dir * 52f;
-            if (GlShotMock(p, dir, at, smoke))
-                return;  // a preview mockup's shot (GrenadeLauncherMock.cs)
-            AddPart(new Part { Kind = PRing, Pos = at, Life = 0.25f, Max = 0.25f, Size = 16f, Col = smoke ? new Rgba(0.51f, 0.9f, 0.84f) : new Rgba(1f, 0.78f, 0.51f) });
-            Rgba puff = smoke ? new Rgba(0.59f, 0.78f, 0.76f) : new Rgba(0.59f, 0.59f, 0.55f);
-            for (int i = 0; i < 7; i++)
+            float k = smoke ? 0.65f : 1f;
+            for (int i = 0; i < 18; i++)  // the backblast: dust kicked up behind and round your feet
             {
-                float a = p.Aim + Rnd(-0.9f, 0.9f), sp = Rnd(20f, 90f);
-                AddPart(new Part { Kind = PDust, Pos = at, Vel = V2.FromAngle(a) * sp + dir * 30f, Life = Rnd(0.5f, 0.9f), Max = 0.9f, Size = Rnd(3f, 5f), Col = puff });
+                V2 d = V2.FromAngle(p.Aim + MathX.Pi + Rnd(-1.3f, 1.3f));
+                float life = Rnd(0.5f, 0.95f);
+                AddPart(new Part { Kind = PDust, Pos = feet + d * Rnd(6f, 14f), Vel = d * Rnd(70f, 175f) * k, Life = life, Max = life, Size = Rnd(5f, 10f), Col = GlBackblast });
             }
-            for (int i = 0; i < 4; i++)
-            {
-                float a = p.Aim + Rnd(-0.5f, 0.5f);
-                AddPart(new Part { Kind = PSpark, Pos = at, Vel = V2.FromAngle(a) * Rnd(160f, 320f), Life = Rnd(0.12f, 0.25f), Max = 0.25f, Size = 1.4f, Col = new Rgba(1f, 0.82f, 0.55f) });
-            }
+            for (int j = -1; j <= 1; j += 2)  // smoke venting out of the barrel's slots, both sides
+                for (int i = 0; i < 5; i++)
+                {
+                    float life = Rnd(0.4f, 0.75f);
+                    AddPart(new Part { Kind = PDust, Pos = at - dir * Rnd(8f, 22f), Vel = side * (j * Rnd(55f, 125f)) + dir * Rnd(0f, 30f), Life = life, Max = life, Size = Rnd(3f, 5.5f), Col = smoke ? GlVentTeal : GlVent });
+                }
             if (p.Id == game.MyId)
-                TankGunPan(dir, smoke ? 5f : 8f, smoke ? 0.04f : 0.07f);  // a quick pan along the shot, no zoom (TankGunLooks.cs)
+                TankGunSnap(dir, GlRecoilPx * k, GlRecoilShake * k);
         }
 
         // --- HE grenades -----------------------------------------------------------------------------------------------

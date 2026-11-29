@@ -30,7 +30,6 @@ static partial class Shot {
       e.SpawnT = 0f; e.Hp = e.MaxHp = 1e5f; e.Pos = e.Disp = at; e.FireT = 99f; mobs.Add(e);
     }
     typeof(ArenaApp).GetField("fxShake", flags).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("SCATSHAKE") ?? "1"));
-    ArenaApp.glShotMock = int.Parse(Environment.GetEnvironmentVariable("GLMOCK") ?? "-1");  // GLMOCK=0|1|2: a Grenade Launcher shot mockup (GrenadeLauncherMock.cs)
     var draw = typeof(ArenaApp).GetMethod("UpdateJuice", flags);
     var fire = typeof(Game).GetMethod("FireVolley", flags);
     int frames = (int)Math.Round((float.Parse(ts, ci) + 0.1f) * 60f);
