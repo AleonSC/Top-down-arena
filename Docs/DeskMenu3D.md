@@ -12,8 +12,8 @@ built-in pipeline has no volumetric light).
 ## Server racks: glass doors, LEDs, solid bases (Nov 29)
 
 The Server room's racks have glass doors (a faint teal tint, a sheen, a dark frame with a lit edge, a handle) over cyan LED
-strips down both inner edges and along the top that wash the servers' faces, and stand on solid perforated bases flush with
-the floor's seam (`DeskBgServer`).
+strips down both inner edges and along the top that wash the servers' faces; the doors are 128 px wide, and the racks share one
+solid perforated base running the whole row, flush with the floor's seam (`DeskBgServer`).
 
 ## Trackpad (Nov 29)
 

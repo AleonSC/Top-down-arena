@@ -187,10 +187,16 @@ namespace Arena
             var teal = new Color(0.25f, 0.88f, 1f);
             Ui.Fill(new Rect(0f, 90f, W, 4f), teal.WithAlpha(0.3f));  // the cable tray's light
             Ui.RadialGlow(new Rect(240f, 60f, 800f, 520f), teal.WithAlpha(0.12f));
+            // one solid base the whole row stands on, flush along the floor's seam (y ~714): a lit seam on top, a dark joint under
+            // each cabinet's edge, a perforated kick panel under each
+            const float baseY = 672f;
+            Ui.Fill(new Rect(0f, baseY, W, 714f - baseY), new Color(0.024f, 0.032f, 0.04f));
+            Ui.Fill(new Rect(0f, baseY, W, 2f), teal.WithAlpha(0.3f));
+            Ui.Fill(new Rect(0f, 711f, W, 3f), new Color(0.01f, 0.013f, 0.017f));
             for (int i = 0; i < 9; i++)
             {
-                // the cabinet: its body down to a solid base that stands on the floor's seam (y ~714)
-                var rack = new Rect(20f + i * 140f, 130f, 112f, 542f);
+                // the cabinet: a glass-doored body down to the shared base
+                var rack = new Rect(14f + i * 140f, 130f, 128f, baseY - 130f);
                 bool middle = i == 3 || i == 4 || i == 5;
                 Ui.Fill(rack, middle ? new Color(0.03f, 0.05f, 0.065f) : new Color(0.045f, 0.06f, 0.075f));
                 // the servers inside, their lights blinking
@@ -225,14 +231,11 @@ namespace Arena
                 Ui.RectEdge(rack, 4f, new Color(0.035f, 0.045f, 0.056f));
                 Ui.RectEdge(new Rect(rack.x + 4f, rack.y + 4f, rack.width - 8f, rack.height - 8f), 1f, teal.WithAlpha(0.28f));
                 Ui.Fill(new Rect(rack.xMax - 8f, rack.y + rack.height * 0.42f, 3f, 46f), new Color(0.5f, 0.6f, 0.68f));
-                // the base: a solid block as wide as the cabinet, a lit seam over a perforated kick panel, flush to the floor
-                var bse = new Rect(rack.x - 3f, rack.yMax, rack.width + 6f, 714f - rack.yMax);
-                Ui.Fill(bse, new Color(0.024f, 0.032f, 0.04f));
-                Ui.Fill(new Rect(bse.x, bse.y, bse.width, 2f), teal.WithAlpha(0.3f));
+                // its share of the base: a joint at each side, and its kick panel's vents
+                Ui.Fill(new Rect(rack.x - 6f, baseY + 2f, 2f, 714f - baseY - 5f), new Color(0.012f, 0.016f, 0.02f));
                 for (int row = 0; row < 3; row++)
-                    for (int v = 0; v < 12; v++)
-                        Ui.Fill(new Rect(bse.x + 12f + v * 8f, bse.y + 12f + row * 8f, 4f, 4f), new Color(0.008f, 0.01f, 0.014f));
-                Ui.Fill(new Rect(bse.x, bse.yMax - 3f, bse.width, 3f), new Color(0.01f, 0.013f, 0.017f));
+                    for (int v = 0; v < 14; v++)
+                        Ui.Fill(new Rect(rack.x + 10f + v * 8f, baseY + 12f + row * 8f, 4f, 4f), new Color(0.008f, 0.01f, 0.014f));
             }
         }
 
