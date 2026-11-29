@@ -4,6 +4,14 @@ Status: **built** (`Game/DeskScene.cs`, `Game/DeskMenu.cs`), not yet seen in Uni
 unit, the floating disks, the zoom and the digital menu replaced version 1 (the whole 2D menu shown on the glass).
 Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
+## Disk rack and light bar (Nov 29)
+
+A smoked disk rack left of the PC holds a neat row of floppies on end; the carousel stays put away in it until it's clicked
+(hover lights the rack's rim, lifts the disks in a ripple and names it; Enter or an arrow key opens it too). Out, the carousel
+rises from below, with glowing arrows floating beside the middle disk (the old ‹ › keys are gone) and a BACK key (Esc) that
+puts it away; the far disks fade out harder (cubed, gone past 2.7). A tall cyan neon light bar right of the PC balances the
+rack (`DeskRack.cs`).
+
 ## The idea
 
 Who's playing? is a **real Unity 3D scene**: a CRT monitor on a **hard drive unit** with a floppy slot in its front, a keyboard,

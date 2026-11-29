@@ -3,11 +3,12 @@ using UnityEngine;
 namespace Arena
 {
     /// Who's playing? over the 3D desk (DeskScene.cs; mockup https://claude.ai/artifact/63FpHZF3GixKARvqLkajLe), in the lobby
-    /// loadout's style (DevKit.cs: its keys) instead of the flat machine's keycaps: under the carousel the arrows round PROFILE n OF m
-    /// and MANAGE PROFILES / INSERT DISK / NEW PROFILE; naming a disk opens the name box in a loadout window. The carousel's state and input are DiskCarousel.cs's own.
+    /// loadout's style (DevKit.cs: its keys) instead of the flat machine's keycaps. The carousel stays in the disk rack until it's clicked
+    /// (DeskRack.cs: a hint says so); out, floating arrows beside the middle disk, PROFILE n OF m and BACK / MANAGE PROFILES /
+    /// INSERT DISK / NEW PROFILE; naming a disk opens the name box in a loadout window. The carousel's state and input are DiskCarousel.cs's own.
     public partial class ArenaApp
     {
-        static readonly Rect DeskWhoLeft = new Rect(W / 2f - 196f, 592f, 44f, 38f), DeskWhoRight = new Rect(W / 2f + 152f, 592f, 44f, 38f);
+        static readonly Rect DeskWhoBack = new Rect(W / 2f - 430f, 644f, 110f, 50f);
         static readonly Rect DeskWhoManage = new Rect(W / 2f - 310f, 644f, 200f, 50f), DeskWhoInsert = new Rect(W / 2f - 100f, 644f, 200f, 50f),
             DeskWhoNew = new Rect(W / 2f + 110f, 644f, 200f, 50f);
 
@@ -44,14 +45,20 @@ namespace Arena
                 DrawWhoEditor(new Rect(W / 2f - 250f, 590f, 500f, 118f));
                 return;
             }
+            if (!DeskCarouselOut)
+            {
+                // the carousel is put away in the rack (DeskRack.cs): a quiet line saying how to get it out
+                float pulse = fxReduced || !fxOn ? 1f : 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 2.2f);
+                Ui.Label(new Rect(0f, 664f, W, 20f), "CLICK THE DISK RACK  ·  OR PRESS ENTER", 12, BarCyan.WithAlpha(0.8f * pulse), TextAnchor.MiddleCenter, true);
+                return;
+            }
             DrawCarCount(598f);
             if (whoError.Length > 0)
                 Ui.Label(new Rect(W / 2f - 250f, 572f, 500f, 18f), whoError, 13, Ui.Warn, TextAnchor.MiddleCenter);
-            GUI.enabled = live && CarCount > 1;
-            if (DkKey(DeskWhoLeft, "‹", Ui.Neutral, false, 20))
-                CarStep(-1);
-            if (DkKey(DeskWhoRight, "›", Ui.Neutral, false, 20))
-                CarStep(1);
+            DrawDeskFloatArrows(live);  // glowing chevrons floating beside the middle disk (DeskRack.cs)
+            GUI.enabled = live;
+            if (DkKey(DeskWhoBack, "‹ BACK", Ui.Neutral, false, 14))
+                CloseDeskRack();
             GUI.enabled = live || whoManage;
             if (DkKey(DeskWhoManage, whoManage ? "DONE" : "MANAGE PROFILES", Ui.Neutral, whoManage, 14))
             {
