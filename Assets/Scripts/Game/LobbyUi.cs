@@ -1505,7 +1505,8 @@ namespace Arena
                 bool fx = fxOn;  // (the preview only shows in the lobby, so no match is drawn alongside it)
                 if (fx)
                 {
-                    UpdateJuice();
+                    if (!showcasePaused || juiceGame != sg)
+                        UpdateJuice();  // (PAUSE holds the effects and damage numbers still too)
                     DrawJuiceFloor();
                 }
                 DrawArenaContents(sg.AnimT);
@@ -1540,6 +1541,8 @@ namespace Arena
             Line(new V2(whole.xMax, whole.y), new V2(whole.xMax, whole.yMax), 1.5f, edge);
             Line(new V2(view.x, view.yMax), new V2(view.xMax, view.yMax), 1f, rc.WithAlpha(0.3f));
             EndUiGl();
+            if (fxOn && fxNumbers)
+                DrawJuiceNumbers(new Rect(view.x, view.y + 40f, view.width, view.height - 72f), centre - focus * zoom, zoom);  // the run's damage numbers off the dummies (Juice.cs), clear of the caption and the keys
         }
 
         /// The preview window's floor: dark, no grid, a soft pool of light round where you stand in `glow`
