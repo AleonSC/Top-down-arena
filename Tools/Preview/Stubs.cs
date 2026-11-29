@@ -11,8 +11,8 @@ namespace UnityEngine {
   public class Camera : Behaviour { public static Camera main; public CameraClearFlags clearFlags; public Color backgroundColor; public bool orthographic; public float fieldOfView, depth, nearClipPlane, farClipPlane; public int cullingMask; }
   // the 3D desk behind the menus (DeskScene.cs)
   public class Transform { public Vector3 position, localScale; public Quaternion rotation; public void SetParent(Transform p, bool w){} }
-  public enum LightType { Spot=0, Directional=1, Point=2 } public enum LightShadows { None=0, Hard=1, Soft=2 }
-  public class Light : Behaviour { public LightType type; public Color color; public float intensity, range, spotAngle; public int cullingMask; public LightShadows shadows; }
+  public enum LightType { Spot=0, Directional=1, Point=2 } public enum LightShadows { None=0, Hard=1, Soft=2 } public enum LightRenderMode { Auto=0, ForcePixel=1, ForceVertex=2 }
+  public class Light : Behaviour { public LightType type; public Color color; public float intensity, range, spotAngle; public int cullingMask; public LightShadows shadows; public LightRenderMode renderMode; }
   public class Mesh : Object { public Vector3[] vertices; public Vector2[] uv; public int[] triangles; public void RecalculateNormals(){} public void RecalculateBounds(){} }
   public class MeshFilter : Component { public Mesh sharedMesh; } public class Renderer : Component { public Material sharedMaterial; } public class MeshRenderer : Renderer {}
   public class RenderTexture : Texture { public RenderTexture(int w,int h,int d){} public static RenderTexture active; public bool Create(){return true;} public void Release(){} }
