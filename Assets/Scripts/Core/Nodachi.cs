@@ -17,6 +17,16 @@ namespace Arena
     /// step), drawn from its age.
     public partial class Game
     {
+        /// WeaponDef.BotAlt: Mamori (guard) under a hail of small shots (a smaller one with little close by), Arashi (storm) for a crowd at
+        /// hand or once the shooting stops. Not more than about once a second, so it plays its steps rather than flickering.
+        static bool NodachiBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        {
+            if (late)
+                return false;
+            int want = v.Incoming >= 4 || v.Incoming >= 3 && v.Near <= 1 ? 1 : v.Near >= 2 || v.Incoming == 0 ? 0 : v.Me.NodStance;
+            return g.Tap(want != v.Me.NodStance, 1.1f);
+        }
+
         public const float NodArmorCut = 0.4f, NodGuardSlow = 0.85f, NodConeDeg = 90f, NodConeIn = 30f, NodConeOut = 110f, NodSwitchCd = 0.3f;
         /// Each extra projectile: another ring after Tenchi's slam, this much farther out, for this share of its damage.
         public const float NodAftershockOut = 45f, NodAftershockMult = 0.6f, NodAftershockDelay = 0.18f;

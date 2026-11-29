@@ -62,7 +62,7 @@ namespace Arena
 
         internal static readonly WeaponDef[] ArcanistWeapons =
         {
-            new WeaponDef { Id = WeaponId.OrbitShards, Range = (g, p, w, x) => ShardReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Tank, Choice = 0, Speed = ShardOut, Life = ShardReach / ShardOut,
+            new WeaponDef { Id = WeaponId.OrbitShards, BotAlt = OrbitShardsBotAlt, BotAltHold = true, Range = (g, p, w, x) => ShardReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Tank, Choice = 0, Speed = ShardOut, Life = ShardReach / ShardOut,
                 Damage = 18f, FireInterval = 0.3f, BotRange = 260f, Companion = MinionKind.ArcShard, CompanionCount = 4, Name = "Orbit Shards", Sound = Sfx.SpellArcane,
                 Desc = "Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.\n\nAlternative Fire: Hold to pull the shards in tight and catch every bullet, but you move slower; let go to fire the caught bullets back. Tap to drive the shards forward as one piercing lance.",
                 ExtraDesc = "+1 shard, and one more flung with each click" },
@@ -71,7 +71,7 @@ namespace Arena
                 FireInterval = 0.22f, BotRange = 380f, Companion = MinionKind.Glyph, CompanionCount = GlyphSet, Name = "Glyph Stylus", Sound = Sfx.SpellArcane,
                 Desc = "Primary Fire: Send one of the glyphs circling you at your cursor. Harm glyphs stick to an enemy and burn it, then seal in a burst; Mend glyphs stick to an ally and heal them.\n\nAlternative Fire: Switch between the Harm and Mend glyphs. Each set has its own five glyphs and only reloads while it is put away.",
                 ExtraDesc = "+1 glyph in each set" },
-            new WeaponDef { Id = WeaponId.DancingBlades, Range = (g, p, w, x) => BladeReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Dps, Choice = 0, Speed = BladeOut, Life = BladeReach / BladeOut,
+            new WeaponDef { Id = WeaponId.DancingBlades, BotAlt = DancingBladesBotAlt, Range = (g, p, w, x) => BladeReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Dps, Choice = 0, Speed = BladeOut, Life = BladeReach / BladeOut,
                 Damage = 10f, FireInterval = 0.3f, BotRange = 300f, Companion = MinionKind.ArcBlade, CompanionCount = 3, Name = "Dancing Blades", Sound = Sfx.SwingLight,
                 Desc = "Primary Fire: Launch a floating sword that cuts, dances on the enemy, then returns.\n\nAlternative Fire: Call every sword home at once, cutting on the way.",
                 ExtraDesc = "+1 blade" },
@@ -581,6 +581,31 @@ namespace Arena
                 return true;
             }
             return false;
+        }
+
+        /// WeaponDef.BotAlt: Shard Guard held while a spray of small shots comes in (it stops them), let go once it thins
+        /// out or after a few seconds, which sends what it caught back out as Refract's blades.
+        static bool OrbitShardsBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        {
+            if (g.botAltWas)
+                return g.botAltHoldT < 2.5f && v.Incoming >= 1;
+            return !late && g.Tap(v.Incoming >= 3, 1f);
+        }
+
+        /// WeaponDef.BotAlt: call the blades home when things turn dangerous and they're all out (the host's blades; a
+        /// guest's game doesn't know which are out, so it leaves them to come back on their own).
+        static bool DancingBladesBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        {
+            if (late || g.BotDanger < 2f)
+                return false;
+            int home = 0, outward = 0;
+            foreach (var m in g.Minions.Values)
+                if (m.Owner == v.Me.Id && m.Kind == MinionKind.ArcBlade)
+                {
+                    if (m.Sent && !m.Returning) outward++;
+                    else if (!m.Sent) home++;
+                }
+            return g.Tap(outward > 0 && home == 0, 2f);
         }
 
         // --- Refract and Prism Lance (Alt let go) ------------------------------------------------

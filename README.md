@@ -2968,6 +2968,13 @@ bot does the same thing again too). Files are kept in the profile's `snapshots` 
   Mender's Bow arrow or Transfusion Dart through a hurt teammate within 420 px. A Roar tank roars when a teammate is
   hurt or down with enemies on top of them (or when it is under half health); a Knight tank plants **Last Stand** over
   a downed ally and keeps it up while they're being stood back up. Tests: `Tools/SimTest/run.sh 1 30 botteam`.
+- **Bot boss reads** (same bots): besides the Warden's gates, stomp rings, lasers and the like, bots step off the
+  **Duelist**'s lunge and crossing lines, stay inside its dueling circle, circle round its raised guard and don't shoot
+  into it; against the **Lich** they keep clear of the soul sweep (where it will have swung to), the soul beams between
+  phylacteries, a closing bone prison and diving spirits; against the **Reapers** they dodge the Dual Reaper's two
+  lasers, leave its blast's reach before the pull starts, break its pillars first, and the bot it chases **leads it over
+  a pillar's hole** to trap it; in Sundered they keep out of each reap's swing. With the **Eclipse**'s moon up they
+  don't waste shots into it. Tests: `run.sh 1 1 botbosses`; measured with `run.sh 1 1 botbench` (Docs/BotAi.md).
 - **Bot dodge and sprint** (same bots): a bot **dodges** when every step it could walk still gets it hit and a dodge
   clears it (hits only count once the dodge's invulnerability ends; a shot a ready perfect parry would take is left to the
   parry), and when it has a long way to go (over 450 px past where it wants to be) with nothing to shoot and nothing

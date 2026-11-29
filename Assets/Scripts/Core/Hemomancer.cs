@@ -655,7 +655,7 @@ namespace Arena
             new WeaponDef { Id = WeaponId.LeechTendrils, Cone = true, Range = (g, p, w, x) => p.Def.BodyR + g.GraspReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 80f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril and +20 px reach", Name = "Leech Tendrils", FireInterval = 0.1f,
                 Desc = "Primary Fire: Hold to grab and stun nearby enemies; they burst when the blood builds up.",
                 Sound = Sfx.SpellArcane, AreaDesc = "the tendrils reach across a 25% wider arc", Mods = WeaponMods.Say(ModId.Homing, "the tendrils reach across a 15% narrower arc and drain 10% harder per stack, instead of bending shots") },
-            new WeaponDef { Id = WeaponId.BloodBlast, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 22f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.42f,
+            new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 22f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.42f,
                 Desc = "Primary Fire: A six-step blood sword combo; every hit marks enemies, and their deaths heal you." },
             // Healer
             new WeaponDef { Id = WeaponId.TransfusionDarts, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 850f, Life = 0.85f, Damage = 7f, ExtraDesc = "+1 dart, fanned out", Name = "Transfusion Darts", FireInterval = 0.2f,

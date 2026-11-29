@@ -60,6 +60,7 @@ namespace Arena
         float botThinkT, botClock, botAim;
         bool botAimSet;  // botAim: where the bot's aim really points (Game.cs resets Aim from the input each tick)
         public float BotDanger;  // how dangerous the bot's best option looked (for the lab's readout)
+        public float BotUpT, BotFireT, BotBossFireT;  // seconds standing, firing, and firing at a boss (the botbench report)
 
         /// Roughly how fast this weapon's shots fly (for leading). Where it wants to be fought from is
         /// WeaponDef.BotRange.
@@ -142,6 +143,13 @@ namespace Arena
 
             bool aimSettled = BotAim(me, sk, dt, ref shootAt, pref, ref aimAt);
             firing = BotFire(me, sk, dt, shootAt, pref, aimSettled, ref aimAt);
+            BotUpT += dt;
+            if (firing)
+            {
+                BotFireT += dt;
+                if (shootAt != null && shootAt.Def.IsBoss)
+                    BotBossFireT += dt;
+            }
 
             // --- The weapon's Alt and the parry (BotWeaponAlt.cs, BotParry.cs): a shot it can't step out of is blocked instead.
             weaponAction = BotWeaponAlt(me, dt, target, shootAt, shootAt != null && InReach(me, shootAt, pref), downed, lowest, ref firing, ref aimAt);
@@ -186,7 +194,8 @@ namespace Arena
                 }
             }
             // Adds that protect the boss come first, like a player would learn to: the wells of a cage
-            // closing in, the Lich's phylacteries, the Singularity's corner wells and the Hive Queen's shield drones.
+            // closing in, the Lich's phylacteries, the Singularity's corner wells, the Hive Queen's shield drones and the Dual
+            // Reaper's pillars (each one down leaves a hole to trap it in, and pillars left standing bring the blast).
             Enemy key = null;
             bool caged = false;
             foreach (var c in Cages.Values)
@@ -198,7 +207,8 @@ namespace Arena
                 bool cageWell = e.Type == EnemyType.CageWell;
                 if (caged && !cageWell)
                     continue;
-                if ((cageWell || e.Type == EnemyType.Phylactery || e.Type == EnemyType.GravityWell || e.Type == EnemyType.Shard || e.Type == EnemyType.SingularityShard || e.Type == EnemyType.BallLightning || e.Type == EnemyType.Morsel)
+                if ((cageWell || e.Type == EnemyType.Phylactery || e.Type == EnemyType.GravityWell || e.Type == EnemyType.Shard || e.Type == EnemyType.SingularityShard || e.Type == EnemyType.BallLightning || e.Type == EnemyType.Morsel
+                    || e.Type == EnemyType.ReaperPillar)
                     && (key == null || e.Pos.DistanceSq(me.Pos) < key.Pos.DistanceSq(me.Pos)))
                     key = e;
             }
@@ -270,6 +280,9 @@ namespace Arena
                 pref = 0f;
             }
 
+            if (downed == null && BossReadAnchor(me, ref anchor))
+                pref = 0f;  // a boss to lead somewhere (BotBosses.cs)
+
             // --- The Rooms arena (Rooms.cs): with a wall between us and where we're going, head for the next corner or
             // doorway on the way round instead (the enemies' steering, LayoutRules.cs).
             routeWay = V2.Zero;
@@ -336,6 +349,8 @@ namespace Arena
             // --- Fire: hold the trigger; the bow draws to full, then lets go. Not into a hungry Devourer, or its Maw.
             bool firing = shootAt != null && InReach(me, shootAt, pref) && !(shootAt.Type == EnemyType.Devourer && (Hungry(shootAt) || DevourImmune(shootAt)
                 || shootAt.Devour != null && shootAt.Devour.Stage == DevourStage.Ravenous && InMaw(shootAt, me.Pos)));
+            if (BossReadHoldFire(me, shootAt))
+                firing = false;  // its guard would send the shots back (BotBosses.cs); a healing shot below still goes
             // --- Healing shots: an arrow heals the ally it passes and a dart heals the one it reaches, so a healer lines
             // the shot up on a hurt teammate close by (and sends it on toward the boss from there).
             bool needles = me.Weapon.Id == WeaponId.AcupunctureNeedles;  // healing needles do nothing to enemies: Bloodletting does (BotWeaponAlt.cs)
@@ -641,6 +656,7 @@ namespace Arena
                     AddEnemyDanger(ref d, me, sk, ms, p, t, w, hitR);
                     AddArenaBossDanger(ref d, me, sk, ms, p, t, w, hitR);
                     AddLateBossDanger(ref d, me, sk, ms, p, t, w, hitR);
+                    AddBossReadDanger(ref d, me, sk, p, t, w, hitR);  // BotBosses.cs
                 }
                 AddEdgeDanger(ref d, p, hitR, ms, lockedArea);
                 float position = PlaceCost(me, ms, p, anchor, pref, stayNear, hitR);
@@ -745,6 +761,7 @@ namespace Arena
             }
 
             ReadWardenGates(me, ms);
+            ReadBossReads(me);  // BotBosses.cs
 
             // The Reapers' tether.
             ms.twinA = null;
@@ -894,6 +911,7 @@ namespace Arena
                     d += w * (1f + (r - (float)Math.Sqrt(dd)) / r);
             }
         }
+
 
         /// Enemies' bodies, hazards, burning patches, Accretion rings, and the factions' lines, beams and traps.
         void AddEnemyDanger(ref float d, Player me, SkillParams sk, MoveScene ms, V2 p, float t, float w, float hitR)
@@ -1146,6 +1164,7 @@ namespace Arena
                     position += ms.gateUrg * 1.2f * Math.Min(5f, Math.Max(0f, Math.Abs(p.X - ms.gateX) - 18f) / 100f);
                 if (ms.lure)
                     position += 0.3f * Math.Min(3f, Math.Max(0f, p.DistanceTo(ms.lurePos) - ms.lureR) / 150f);
+                position += BossReadPlace(me, p);  // round a guard's side (BotBosses.cs)
                 if (me.Hp < me.MaxHp * 0.7f)  // hurt: Sanctuary's healing pools are worth standing in (Paths.cs)
                     foreach (var pt in Patches.Values)
                         if (pt.Kind == PatchKind.Heal && pt.Pos.CloserThan(p, pt.Radius - 10f))
