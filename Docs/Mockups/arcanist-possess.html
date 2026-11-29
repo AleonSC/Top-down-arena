@@ -1,0 +1,400 @@
+<title>Possess Weapon Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one CRT monitor (live demo) on top, the rules and numbers as two terse panels under it. Single dark look by choice. */
+:root{
+  --bg:#0d0b14; --panel:#16131f; --line:#2c2640; --ink:#d9d4e8; --dim:#8a83a3;
+  --violet:#a77bff; --gold:#f2c14e; --mint:#6ff2b8; --danger:#ff5a5a; --stone:#8d8a96;
+  --display:"Silkscreen",ui-monospace,monospace; --body:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+h1{font:400 30px/1 var(--display);color:var(--gold);margin:0;letter-spacing:.04em;text-shadow:0 0 14px #f2c14e55}
+.tag{font-size:12px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.tag b{color:var(--violet);font-weight:600}
+.crt{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#07060b;box-shadow:0 0 40px #a77bff22}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;max-width:100%;cursor:crosshair;touch-action:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--dim);font-size:12px}
+kbd{font:600 11px var(--body);color:var(--ink);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--panel)}
+.btns{display:flex;gap:8px}
+button{font:400 12px var(--display);letter-spacing:.06em;color:var(--violet);background:transparent;border:1px solid var(--violet);border-radius:4px;padding:6px 12px;cursor:pointer}
+button[aria-pressed="true"],button:hover{background:var(--violet);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+h2{font:400 13px var(--display);letter-spacing:.08em;color:var(--violet);margin:0 0 8px}
+ol,ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+li::marker{color:var(--gold)}
+.g{color:var(--gold)}.v{color:var(--violet)}.m{color:var(--mint)}.s{color:var(--stone)}.r{color:var(--danger)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+td{padding:4px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+td:last-child{text-align:right;color:var(--gold);padding-left:10px;white-space:nowrap}
+.note{font-size:12px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){h1{text-shadow:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>POSSESS</h1>
+    <span class="tag"><b>Healer Arcanist</b> · 1st ability mockup · approximate look, not the game's draw code</span>
+  </header>
+
+  <div class="crt"><canvas id="cv" width="960" height="540"></canvas></div>
+
+  <div class="bar">
+    <div class="keys">
+      <span><kbd>WASD</kbd> move</span>
+      <span><kbd>Mouse</kbd> aim</span>
+      <span><kbd>Click</kbd> fire (your weapon / host's attack)</span>
+      <span><kbd>1</kbd> 1st ability: Possess / let go</span>
+    </div>
+    <div class="btns">
+      <button id="auto" aria-pressed="true">Auto demo</button>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>HOW IT PLAYS</h2>
+      <ol>
+        <li><b>1st ability</b> (key 1, 14 s): <span class="v">Possess</span> the regular enemy nearest your cursor (within 360 px; not elites or bosses). Your spirit leaps into it. Nobody in reach: 80% of the cooldown comes back.</li>
+        <li>Your weapon stays the <span class="v">Glyph Stylus</span> (shown here as simple mint motes) until you cast.</li>
+        <li>For <span class="g">5 s</span> you <b>are</b> that enemy: its speed, its health, its attack on Fire. Enemies ignore it: they never aim at your host or your statue, and go for your allies instead (stray shots can still hit).</li>
+        <li><span class="m">Soul Siphon</span>: half the damage your host deals heals the most-hurt ally within 300 px, your statue included.</li>
+        <li>Your body is a <span class="s">statue</span>: can't move, takes 50% damage. If it breaks you're downed and the possession ends.</li>
+        <li>Time up, press 1 again, or host dies: your spirit snaps back. The host is <span class="r">hollowed</span>: loses 30% max health, stunned 1.5 s.</li>
+        <li><b>Mastered</b>: 7 s, and Elites can be possessed.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>NUMBERS (FIRST GUESS)</h2>
+      <table>
+        <tr><td>Cooldown (from cast)</td><td>14 s</td></tr>
+        <tr><td>Duration · reach</td><td>5 s · 360 px</td></tr>
+        <tr><td>Grunt host: bolt</td><td>12 · 0.35 s</td></tr>
+        <tr><td>Spitter host: 3 spit</td><td>9 each · 0.6 s</td></tr>
+        <tr><td>Charger host: dash</td><td>22 each · 0.9 s</td></tr>
+        <tr><td>Soul Siphon</td><td>50% of damage</td></tr>
+        <tr><td>Statue damage taken</td><td>50%</td></tr>
+        <tr><td>Hollowed on release</td><td>−30% HP · 1.5 s stun</td></tr>
+        <tr><td>Mastered</td><td>7 s · Elites too</td></tr>
+      </table>
+      <p class="note">Host attacks are player-tuned (faster than the enemy's own) so 5 s feels strong.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const W = 960, H = 540;
+const C = {violet:'#a77bff', gold:'#f2c14e', mint:'#6ff2b8', red:'#ff5a5a', stone:'#8d8a96', ink:'#d9d4e8', dim:'#8a83a3'};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TYPES = {
+  grunt:  {hp:40, r:11, spd:55, col:'#ff6b6b', name:'Grunt'},
+  spitter:{hp:50, r:13, spd:42, col:'#ff9f45', name:'Spitter'},
+  charger:{hp:60, r:12, spd:68, col:'#e0466a', name:'Charger'},
+  brute:  {hp:240,r:19, spd:32, col:'#c94bd6', name:'Elite', elite:true},
+};
+const POSSESS_CD = 14, POSSESS_T = 5, REACH = 360;
+let auto = true, keys = {}, mouse = {x:W*0.6, y:H*0.5, down:false};
+let S;
+
+function reset(){
+  S = {t:0, enemies:[], bullets:[], fx:[], texts:[], spawnT:0,
+    me:{x:300,y:290,hp:100,max:100,fireCd:0,possCd:2.5,statue:0,downT:0},
+    ally:{x:220,y:200,hp:70,max:100,cd:0,tx:240,ty:220,downT:0},
+    poss:null, spirit:null};
+  for (const [k,x,y] of [['grunt',700,140],['spitter',780,330],['charger',620,420],['grunt',840,220],['brute',820,460],['grunt',560,90]]) spawn(k,x,y);
+}
+function spawn(k,x,y){ const T=TYPES[k]; S.enemies.push({k,x,y,hp:T.hp,max:T.hp,r:T.r,cd:Math.random()*1.5+0.5,stun:0,dash:0,dvx:0,dvy:0,wind:0,hit:0,hollow:0}); }
+const d2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function txt(x,y,s,c){ S.texts.push({x,y,s,c,t:0}); }
+function burst(x,y,c,n=10,sp=120){ for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(0.4+Math.random());S.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:0.4+Math.random()*0.3,c});} }
+
+function possessTarget(){
+  let best=null,bd=1e9;
+  for(const e of S.enemies){ if(TYPES[e.k].elite||e.hp<=0) continue;
+    if(d2(e,S.me)>REACH) continue; const dd=d2(e,mouse); if(dd<bd){bd=dd;best=e;} }
+  return best;
+}
+function tryAlt(){
+  if(S.poss){ endPossess('release'); return; }
+  if(S.spirit||S.me.possCd>0||S.me.downT>0) return;
+  const e=possessTarget(); if(!e) return;
+  S.me.possCd=POSSESS_CD; S.me.statue=0.001;
+  S.spirit={x:S.me.x,y:S.me.y,tgt:e,t:0,back:false};
+  burst(S.me.x,S.me.y,C.violet,14,90);
+}
+function beginPossess(e){
+  S.poss={e,t:POSSESS_T,cd:0}; e.stun=0; e.dash=0; e.wind=0; e.poss=true;
+  burst(e.x,e.y,C.gold,18,140); txt(e.x,e.y-24,'POSSESSED',C.gold);
+}
+function endPossess(why){
+  const e=S.poss.e; e.poss=false; S.poss=null;
+  if(e.hp>0){ const loss=Math.round(e.max*0.3); e.hp-=loss; e.hollow=1.5; e.stun=1.5; txt(e.x,e.y-20,'HOLLOWED −'+loss,C.red); if(e.hp<=0) kill(e); }
+  S.spirit={x:e.x,y:e.y,tgt:S.me,t:0,back:true};
+}
+function kill(e){ e.hp=0; burst(e.x,e.y,TYPES[e.k].col,16,160); }
+
+function siphon(dmg, from){
+  const amt=dmg*0.5; let best=null,frac=1.01;
+  for(const a of [S.me,S.ally]){ if(a.downT>0||a.hp>=a.max) continue; if(d2(a,from)>300) continue; const f=a.hp/a.max; if(f<frac){frac=f;best=a;} }
+  if(!best) return;
+  best.hp=Math.min(best.max,best.hp+amt);
+  S.fx.push({link:true,x:from.x,y:from.y,tx:best.x,ty:best.y,t:0,life:0.35});
+  txt(best.x+10,best.y-22,'+'+Math.round(amt),C.mint);
+}
+function hurtEnemy(e,dmg,byHost){
+  if(e.hp<=0) return; e.hp-=dmg; e.hit=0.12; txt(e.x,e.y-16,String(dmg),C.ink);
+  if(byHost) siphon(dmg,S.poss?S.poss.e:e);
+  if(e.hp<=0) kill(e);
+}
+function hurtFriend(f,dmg){
+  if(f===S.me){ if(S.me.downT>0) return; const real=S.me.statue>0?dmg*0.5:dmg; S.me.hp-=real; txt(S.me.x,S.me.y-20,String(Math.round(real)),C.red);
+    if(S.me.hp<=0){ S.me.hp=0; S.me.downT=3; if(S.poss) endPossess('statue'); burst(S.me.x,S.me.y,C.stone,24,180); } }
+  else if(f===S.ally){ if(S.ally.downT>0) return; S.ally.hp-=dmg; if(S.ally.hp<=0){S.ally.hp=0;S.ally.downT=4;} }
+  else { hurtEnemy(f,dmg,false); }
+}
+function shoot(x,y,a,spd,dmg,team,col,r=4,opt={}){ S.bullets.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,dmg,team,col,r,life:2.4,...opt}); }
+
+// ---- host attacks (player-controlled) ----
+function hostAttack(e,aim){
+  const a=Math.atan2(aim.y-e.y,aim.x-e.x);
+  if(e.k==='grunt'){ S.poss.cd=0.35; shoot(e.x,e.y,a,420,12,'host',C.violet,5); }
+  else if(e.k==='spitter'){ S.poss.cd=0.6; for(const o of [-0.22,0,0.22]) shoot(e.x,e.y,a+o,340,9,'host',C.violet,5); }
+  else if(e.k==='charger'){ S.poss.cd=0.9; e.dash=0.3; e.dvx=Math.cos(a)*560; e.dvy=Math.sin(a)*560; e.dashHit=new Set(); }
+}
+
+// ---- auto pilot ----
+function nearestEnemy(p,filter){ let b=null,bd=1e9; for(const e of S.enemies){ if(e.hp<=0||e.poss) continue; if(filter&&!filter(e)) continue; const dd=d2(e,p); if(dd<bd){bd=dd;b=e;} } return b; }
+function autoPilot(dt){
+  const mv={x:0,y:0}; let fire=false;
+  if(S.poss){
+    const h=S.poss.e, t=nearestEnemy(h);
+    if(t){ mouse.x=t.x; mouse.y=t.y; fire=true; const dd=d2(h,t), want=h.k==='charger'?60:150;
+      const s=dd>want?1:-0.6; mv.x=(t.x-h.x)/dd*s; mv.y=(t.y-h.y)/dd*s; }
+  } else if(S.me.statue<=0 && !S.spirit){
+    const t=nearestEnemy(S.me);
+    if(t){ const dd=d2(S.me,t); mouse.x+= (t.x-mouse.x)*0.3; mouse.y+=(t.y-mouse.y)*0.3; fire=true;
+      const s=dd>240?0.6:(dd<170?-1:0); mv.x=(t.x-S.me.x)/dd*s+Math.sin(S.t*0.9)*0.5; mv.y=(t.y-S.me.y)/dd*s+Math.cos(S.t*0.7)*0.5; }
+    if(S.me.possCd<=0){ const c=nearestEnemy(S.me,e=>!TYPES[e.k].elite&&d2(e,S.me)<REACH-20); if(c){ mouse.x=c.x; mouse.y=c.y; tryAlt(); } }
+  }
+  return {mv,fire};
+}
+
+function step(dt){
+  S.t+=dt; const me=S.me, al=S.ally;
+  let mv={x:0,y:0}, fire=mouse.down;
+  if(auto){ const r=autoPilot(dt); mv=r.mv; fire=r.fire; }
+  else { mv.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0); mv.y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0); }
+  const ml=Math.hypot(mv.x,mv.y)||1; if(ml>1){mv.x/=ml;mv.y/=ml;}
+
+  me.fireCd-=dt; me.possCd=Math.max(0,me.possCd-dt);
+  if(me.downT>0){ me.downT-=dt; if(me.downT<=0){ me.hp=60; me.statue=0; } }
+
+  // spirit flight
+  if(S.spirit){ const sp=S.spirit; sp.t+=dt; const tg=sp.tgt; const dd=d2(sp,tg); const v=900*dt;
+    if(!sp.back && tg.hp<=0){ S.spirit={x:sp.x,y:sp.y,tgt:me,t:0,back:true}; }
+    else if(dd<v+4){ if(sp.back){ S.spirit=null; me.statue=0; burst(me.x,me.y,C.violet,12,90);} else { S.spirit=null; beginPossess(tg);} }
+    else { sp.x+=(tg.x-sp.x)/dd*v; sp.y+=(tg.y-sp.y)/dd*v; S.fx.push({x:sp.x,y:sp.y,vx:0,vy:0,t:0,life:0.3,c:C.violet}); } }
+  if(me.statue>0 && (S.spirit||S.poss)) me.statue=Math.min(1,me.statue+dt*4);
+
+  // you (body)
+  const free = me.statue<=0 && me.downT<=0 && !S.spirit;
+  if(free){ me.x=clamp(me.x+mv.x*170*dt,20,W-20); me.y=clamp(me.y+mv.y*170*dt,20,H-20);
+    if(fire&&me.fireCd<=0){ me.fireCd=0.25; const a=Math.atan2(mouse.y-me.y,mouse.x-me.x); shoot(me.x,me.y,a+(Math.random()-0.5)*0.1,300,6,'wisp',C.mint,4,{healed:false,home:true}); } }
+
+  // possession
+  if(S.poss){ const p=S.poss, h=p.e; p.t-=dt; p.cd-=dt;
+    if(h.dash<=0){ h.x=clamp(h.x+mv.x*TYPES[h.k].spd*2.2*dt,15,W-15); h.y=clamp(h.y+mv.y*TYPES[h.k].spd*2.2*dt,15,H-15); }
+    if(fire&&p.cd<=0&&h.dash<=0) hostAttack(h,mouse);
+    if(h.hp<=0) endPossess('dead'); else if(p.t<=0) endPossess('time'); }
+
+  // ally bot
+  if(al.downT>0){ al.downT-=dt; if(al.downT<=0) al.hp=50; }
+  else { if(Math.random()<dt*0.4){ al.tx=clamp(me.x-80+Math.random()*120,40,W*0.55); al.ty=clamp(me.y-100+Math.random()*200,40,H-40); }
+    const dd=Math.hypot(al.tx-al.x,al.ty-al.y); if(dd>4){ al.x+=(al.tx-al.x)/dd*90*dt; al.y+=(al.ty-al.y)/dd*90*dt; }
+    al.cd-=dt; const t=nearestEnemy(al); if(t&&al.cd<=0&&d2(t,al)<420){ al.cd=0.6; shoot(al.x,al.y,Math.atan2(t.y-al.y,t.x-al.x),460,7,'ally','#9fd3ff',3); } }
+
+  // enemies
+  for(const e of S.enemies){ if(e.hp<=0||e.poss&&e.dash<=0) { if(e.poss) e.hit=Math.max(0,e.hit-dt); continue; }
+    e.hit=Math.max(0,e.hit-dt); e.hollow=Math.max(0,e.hollow-dt);
+    if(e.dash>0){ e.dash-=dt; e.x=clamp(e.x+e.dvx*dt,15,W-15); e.y=clamp(e.y+e.dvy*dt,15,H-15);
+      if(e.poss){ for(const o of S.enemies){ if(o===e||o.hp<=0||e.dashHit.has(o)) continue; if(d2(o,e)<o.r+e.r+4){ e.dashHit.add(o); hurtEnemy(o,22,true); o.stun=Math.max(o.stun,0.4);} } }
+      else { for(const f of targets(e)) if(d2(f,e)<e.r+12){ hurtFriend(f,14); e.dash=0; } }
+      continue; }
+    if(e.stun>0){ e.stun-=dt; continue; }
+    const tgs=targets(e); let t=null,bd=1e9; for(const f of tgs){const dd=d2(f,e); if(dd<bd){bd=dd;t=f;}} if(!t) continue;
+    const T=TYPES[e.k], want=e.k==='charger'?40:(e.k==='brute'?160:220);
+    if(e.wind>0){ e.wind-=dt; if(e.wind<=0){ const a=Math.atan2(t.y-e.y,t.x-e.x); e.dash=0.35; e.dvx=Math.cos(a)*420; e.dvy=Math.sin(a)*420; } continue; }
+    if(bd>want){ e.x+=(t.x-e.x)/bd*T.spd*dt; e.y+=(t.y-e.y)/bd*T.spd*dt; }
+    e.cd-=dt; if(e.cd<=0){ const a=Math.atan2(t.y-e.y,t.x-e.x);
+      if(e.k==='grunt'){ e.cd=1.4; shoot(e.x,e.y,a,200,8,'enemy',C.red); }
+      else if(e.k==='spitter'){ e.cd=2; for(const o of [-0.25,0,0.25]) shoot(e.x,e.y,a+o,170,6,'enemy','#ff9f45'); }
+      else if(e.k==='charger'){ if(bd<220){ e.cd=2.2; e.wind=0.5; } else e.cd=0.3; }
+      else if(e.k==='brute'){ e.cd=3; for(let i=0;i<10;i++) shoot(e.x,e.y,i*0.628+S.t,150,7,'enemy','#c94bd6',5); } } }
+  // separation
+  for(const a of S.enemies) for(const b of S.enemies){ if(a===b||a.hp<=0||b.hp<=0) continue; const dd=d2(a,b), m=a.r+b.r; if(dd<m&&dd>0){ const p=(m-dd)/2; a.x+=(a.x-b.x)/dd*p; a.y+=(a.y-b.y)/dd*p; } }
+
+  // bullets
+  for(const b of S.bullets){ b.life-=dt;
+    if(b.home){ const t=nearestEnemy(b); if(t&&d2(t,b)<160){ const a=Math.atan2(b.vy,b.vx), ta=Math.atan2(t.y-b.y,t.x-b.x); let da=((ta-a+Math.PI*3)%(Math.PI*2))-Math.PI; const na=a+clamp(da,-4*dt,4*dt); const sp=Math.hypot(b.vx,b.vy); b.vx=Math.cos(na)*sp; b.vy=Math.sin(na)*sp; } }
+    b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.x<-10||b.x>W+10||b.y<-10||b.y>H+10) b.life=0;
+    if(b.life<=0) continue;
+    if(b.team==='enemy'){ for(const f of [me,al,S.poss?S.poss.e:null]){ if(!f||f.downT>0) continue; const rr=f===me||f===al?12:f.r; if(d2(f,b)<rr+b.r){ hurtFriend(f,b.dmg); b.life=0; break; } } }
+    else { if(b.team==='wisp'&&!b.healed&&al.downT<=0&&d2(al,b)<16&&al.hp<al.max){ b.healed=true; al.hp=Math.min(al.max,al.hp+6); txt(al.x,al.y-22,'+6',C.mint); }
+      for(const e of S.enemies){ if(e.hp<=0||e.poss) continue; if(d2(e,b)<e.r+b.r){ hurtEnemy(e,b.dmg,b.team==='host'); b.life=0; burst(b.x,b.y,b.col,4,60); break; } } } }
+  S.bullets=S.bullets.filter(b=>b.life>0);
+  S.enemies=S.enemies.filter(e=>e.hp>0||e.poss);
+
+  // respawn
+  S.spawnT-=dt; const alive=S.enemies.filter(e=>!e.poss).length;
+  if(alive<6&&S.spawnT<=0){ S.spawnT=1.1; const ks=['grunt','grunt','spitter','charger']; if(!S.enemies.some(e=>e.k==='brute')) ks.push('brute');
+    const k=ks[Math.floor(Math.random()*ks.length)], side=Math.random(); spawn(k, side<0.5?W-30:400+Math.random()*500, side<0.5?40+Math.random()*(H-80):(Math.random()<0.5?30:H-30)); }
+
+  for(const f of S.fx){ f.t+=dt; if(!f.link){f.x+=f.vx*dt; f.y+=f.vy*dt; f.vx*=0.92; f.vy*=0.92;} } S.fx=S.fx.filter(f=>f.t<f.life);
+  for(const t of S.texts){ t.t+=dt; t.y-=30*dt; } S.texts=S.texts.filter(t=>t.t<0.8);
+}
+function targets(e){ const out=[]; if(S.me.downT<=0&&S.me.statue<=0) out.push(S.me); if(S.ally.downT<=0) out.push(S.ally); return out; }
+
+// ---- drawing ----
+function glow(c,b){ ctx.shadowColor=c; ctx.shadowBlur=reduced?0:b; }
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0); ctx.shadowBlur=0;
+  ctx.fillStyle='#0a0911'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#17142280'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const me=S.me, tint=S.poss?1:0;
+  if(S.poss){ ctx.fillStyle='rgba(120,70,220,0.07)'; ctx.fillRect(0,0,W,H); }
+
+  // reach ring + target bracket when ready
+  if(!S.poss&&!S.spirit&&me.possCd<=0&&me.downT<=0){
+    ctx.setLineDash([4,6]); ctx.strokeStyle='#a77bff44'; ctx.beginPath(); ctx.arc(me.x,me.y,REACH,0,7); ctx.stroke(); ctx.setLineDash([]);
+    const t=possessTarget(); if(t) bracket(t.x,t.y,t.r+8,C.gold);
+  }
+  // tether statue -> host
+  if(S.poss){ const h=S.poss.e; ctx.save(); ctx.setLineDash([3,7]); ctx.lineDashOffset=-S.t*40; ctx.strokeStyle='#a77bff99'; ctx.lineWidth=2; glow(C.violet,8);
+    ctx.beginPath(); ctx.moveTo(me.x,me.y); const mx=(me.x+h.x)/2, my=(me.y+h.y)/2-40; ctx.quadraticCurveTo(mx,my,h.x,h.y); ctx.stroke(); ctx.restore(); }
+
+  // links (siphon)
+  for(const f of S.fx) if(f.link){ const a=1-f.t/f.life; ctx.strokeStyle=`rgba(111,242,184,${a})`; ctx.lineWidth=2.5; glow(C.mint,10); ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.tx,f.ty); ctx.stroke(); ctx.shadowBlur=0; }
+
+  // enemies
+  for(const e of S.enemies) drawEnemy(e);
+  // ally
+  drawHero(S.ally.x,S.ally.y,'#5fa8ff','#1d3a66',S.ally.downT>0,0);
+  // me
+  drawHero(me.x,me.y,'#6b4fd0','#2a1d55',me.downT>0,me.statue);
+  if(!S.poss&&!S.spirit&&me.downT<=0){ const a=Math.atan2(mouse.y-me.y,mouse.x-me.x); ctx.strokeStyle=C.gold; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(me.x+Math.cos(a)*10,me.y+Math.sin(a)*10); ctx.lineTo(me.x+Math.cos(a)*22,me.y+Math.sin(a)*22); ctx.stroke(); }
+
+  // bullets
+  for(const b of S.bullets){ glow(b.col,b.team==='enemy'?6:12); ctx.fillStyle=b.col; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill();
+    if(b.team==='wisp'){ ctx.fillStyle='#ffffffaa'; ctx.beginPath(); ctx.arc(b.x,b.y,1.6,0,7); ctx.fill(); } }
+  ctx.shadowBlur=0;
+  // spirit
+  if(S.spirit){ glow(C.violet,24); ctx.fillStyle='#e7dbff'; ctx.beginPath(); ctx.arc(S.spirit.x,S.spirit.y,7,0,7); ctx.fill(); ctx.shadowBlur=0; }
+  // particles
+  for(const f of S.fx) if(!f.link){ ctx.globalAlpha=1-f.t/f.life; ctx.fillStyle=f.c; ctx.fillRect(f.x-1.5,f.y-1.5,3,3); }
+  ctx.globalAlpha=1;
+  // texts
+  ctx.font='12px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+  for(const t of S.texts){ ctx.globalAlpha=1-t.t/0.8; ctx.fillStyle=t.c; ctx.fillText(t.s,t.x,t.y); } ctx.globalAlpha=1;
+  // cursor
+  if(!auto){ ctx.strokeStyle=C.ink; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(mouse.x,mouse.y,6,0,7); ctx.stroke(); }
+  hud();
+  // scanlines
+  ctx.fillStyle='rgba(0,0,0,0.18)'; for(let y=0;y<H;y+=3) ctx.fillRect(0,y,W,1);
+  const g=ctx.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.85); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.55)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function bracket(x,y,r,c){ ctx.strokeStyle=c; ctx.lineWidth=2; const l=6; for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ ctx.beginPath(); ctx.moveTo(x+sx*r,y+sy*(r-l)); ctx.lineTo(x+sx*r,y+sy*r); ctx.lineTo(x+sx*(r-l),y+sy*r); ctx.stroke(); } }
+function lerpCol(a,b,t){ const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)), pb=b.match(/\w\w/g).map(h=>parseInt(h,16)); return 'rgb('+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t)).join(',')+')'; }
+function drawHero(x,y,col,dark,down,stone){
+  ctx.save(); ctx.translate(x,y);
+  if(down){ ctx.globalAlpha=0.5; }
+  const body=lerpCol(col,'#8d8a96',stone), robe=lerpCol(dark,'#55525e',stone);
+  ctx.fillStyle='#00000066'; ctx.beginPath(); ctx.ellipse(0,10,13,5,0,0,7); ctx.fill();
+  ctx.fillStyle=robe; ctx.beginPath(); ctx.arc(0,2,13,0,7); ctx.fill();
+  ctx.fillStyle=body; ctx.beginPath(); ctx.arc(0,-2,9,0,7); ctx.fill();
+  if(stone>0){ // gold cracks + base
+    ctx.globalAlpha=stone; ctx.strokeStyle=C.gold; ctx.lineWidth=1.2; glow(C.gold,6);
+    ctx.beginPath(); ctx.moveTo(-6,-8); ctx.lineTo(-2,-2); ctx.lineTo(-5,4); ctx.moveTo(-2,-2); ctx.lineTo(4,0); ctx.lineTo(7,7); ctx.moveTo(3,-9); ctx.lineTo(4,0); ctx.stroke(); ctx.shadowBlur=0;
+    ctx.fillStyle='#4a4752'; ctx.fillRect(-15,12,30,5); ctx.fillStyle='#6a6772'; ctx.fillRect(-15,12,30,2);
+    ctx.globalAlpha=1;
+    const p=0.5+0.5*Math.sin(S.t*4); ctx.strokeStyle=`rgba(167,123,255,${0.25+p*0.3})`; ctx.setLineDash([2,4]); ctx.beginPath(); ctx.arc(0,0,20,0,7); ctx.stroke(); ctx.setLineDash([]);
+  } else if(col==='#6b4fd0'){ ctx.strokeStyle=C.gold; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(0,-2,9,3.6,5.8); ctx.stroke(); }
+  ctx.restore();
+}
+function drawEnemy(e){
+  const T=TYPES[e.k], P=e.poss; ctx.save(); ctx.translate(e.x,e.y);
+  let col=P?C.violet:T.col; if(e.hit>0) col='#ffffff'; if(e.hollow>0&&!P) col=lerpCol(T.col,'#3b3a44',0.6);
+  if(P){ glow(C.violet,22); ctx.fillStyle='#a77bff33'; ctx.beginPath(); ctx.arc(0,0,e.r+10+Math.sin(S.t*8)*2,0,7); ctx.fill(); }
+  ctx.fillStyle=col; ctx.beginPath();
+  if(e.k==='grunt') ctx.arc(0,0,e.r,0,7);
+  else if(e.k==='spitter'){ for(let i=0;i<3;i++){const a=i*2.094-1.57; ctx.lineTo(Math.cos(a)*e.r*1.2,Math.sin(a)*e.r*1.2);} ctx.closePath(); }
+  else if(e.k==='charger'){ ctx.moveTo(0,-e.r*1.2); ctx.lineTo(e.r,0); ctx.lineTo(0,e.r*1.2); ctx.lineTo(-e.r,0); ctx.closePath(); }
+  else { for(let i=0;i<6;i++){const a=i*1.047; ctx.lineTo(Math.cos(a)*e.r,Math.sin(a)*e.r);} ctx.closePath(); }
+  ctx.fill(); ctx.shadowBlur=0;
+  ctx.fillStyle=P?'#fff6d8':'#1a0d12'; ctx.beginPath(); ctx.arc(0,-1,P?3:2.5,0,7); ctx.fill();
+  if(e.wind>0){ ctx.strokeStyle=C.red; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,e.r+5,0,7*(1-e.wind/0.5)); ctx.stroke(); }
+  if(T.elite){ ctx.fillStyle=C.gold; ctx.beginPath(); ctx.moveTo(-8,-e.r-2); ctx.lineTo(-8,-e.r-9); ctx.lineTo(-4,-e.r-5); ctx.lineTo(0,-e.r-10); ctx.lineTo(4,-e.r-5); ctx.lineTo(8,-e.r-9); ctx.lineTo(8,-e.r-2); ctx.fill(); }
+  if(P&&S.poss){ // gold rune crown + timer arc
+    const f=S.poss.t/POSSESS_T; ctx.strokeStyle='#f2c14e44'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,e.r+16,0,7); ctx.stroke();
+    ctx.strokeStyle=C.gold; glow(C.gold,10); ctx.beginPath(); ctx.arc(0,0,e.r+16,-1.57,-1.57+6.283*f); ctx.stroke(); ctx.shadowBlur=0;
+    for(let i=0;i<3;i++){ const a=S.t*2+i*2.094; ctx.fillStyle=C.gold; ctx.font='11px Silkscreen, monospace'; ctx.textAlign='center'; ctx.fillText('ᚱᛟᛉ'[i],Math.cos(a)*(e.r+16),Math.sin(a)*(e.r+16)+4); }
+  }
+  // hp
+  if(e.hp<e.max){ ctx.fillStyle='#00000099'; ctx.fillRect(-14,e.r+6,28,3); ctx.fillStyle=P?C.violet:C.red; ctx.fillRect(-14,e.r+6,28*Math.max(0,e.hp/e.max),3); }
+  ctx.restore();
+}
+function hud(){
+  const me=S.me; ctx.textAlign='left';
+  const bar=(x,y,w,f,c,label)=>{ ctx.fillStyle='#ffffff14'; ctx.fillRect(x,y,w,8); ctx.fillStyle=c; ctx.fillRect(x,y,w*clamp(f,0,1),8); ctx.fillStyle=C.dim; ctx.font='11px "IBM Plex Mono", monospace'; ctx.fillText(label,x,y-4); };
+  bar(18,28,160,me.hp/me.max,me.statue>0?C.stone:'#8a6bff', me.statue>0?'YOU · STATUE (50% dmg)':(me.downT>0?'YOU · DOWNED':'YOU · ARCANIST'));
+  bar(18,58,160,S.ally.hp/S.ally.max,'#5fa8ff', S.ally.downT>0?'ALLY · DOWNED':'ALLY · SOLDIER');
+  // possess key
+  const kx=W-150, ky=H-64, ready=me.possCd<=0&&!S.poss&&!S.spirit;
+  ctx.strokeStyle=S.poss?C.gold:(ready?C.violet:'#4a4366'); ctx.lineWidth=2; ctx.strokeRect(kx,ky,130,44);
+  if(ready){ ctx.fillStyle='#a77bff22'; ctx.fillRect(kx,ky,130,44); }
+  if(!ready&&!S.poss&&me.possCd>0){ ctx.fillStyle='#a77bff22'; ctx.fillRect(kx,ky,130*(1-me.possCd/POSSESS_CD),44); }
+  ctx.fillStyle=S.poss?C.gold:(ready?C.ink:C.dim); ctx.font='13px Silkscreen, monospace'; ctx.fillText(S.poss?'LET GO':'POSSESS',kx+10,ky+19);
+  ctx.font='11px "IBM Plex Mono", monospace'; ctx.fillStyle=C.dim;
+  ctx.fillText(S.poss?(S.poss.t.toFixed(1)+' s left'):(ready?'KEY 1 · ready':('KEY 1 · '+me.possCd.toFixed(1)+' s')),kx+10,ky+36);
+  if(S.poss){ ctx.textAlign='center'; ctx.font='16px Silkscreen, monospace'; ctx.fillStyle=C.gold; glow(C.gold,10);
+    ctx.fillText('YOU ARE A '+TYPES[S.poss.e.k].name.toUpperCase(),W/2,32); ctx.shadowBlur=0;
+    ctx.font='11px "IBM Plex Mono", monospace'; ctx.fillStyle=C.mint; ctx.fillText('Soul Siphon: 50% of its damage heals your most-hurt ally',W/2,50); }
+  if(auto){ ctx.textAlign='right'; ctx.fillStyle=C.dim; ctx.font='11px "IBM Plex Mono", monospace'; ctx.fillText('AUTO DEMO · press a key to play',W-18,22); }
+}
+
+// ---- input ----
+function toPlay(){ if(auto){ auto=false; autoBtn.setAttribute('aria-pressed','false'); } }
+const autoBtn=document.getElementById('auto');
+autoBtn.onclick=()=>{ auto=!auto; autoBtn.setAttribute('aria-pressed',String(auto)); };
+document.getElementById('reset').onclick=()=>reset();
+function pos(ev){ const r=cv.getBoundingClientRect(); mouse.x=(ev.clientX-r.left)/r.width*W; mouse.y=(ev.clientY-r.top)/r.height*H; }
+cv.addEventListener('pointermove',ev=>{ if(!auto) pos(ev); });
+cv.addEventListener('pointerdown',ev=>{ toPlay(); pos(ev); if(ev.button===0) mouse.down=true; });
+addEventListener('pointerup',()=>mouse.down=false);
+cv.addEventListener('contextmenu',ev=>ev.preventDefault());
+addEventListener('keydown',ev=>{ const k=ev.key.toLowerCase(); if(['w','a','s','d','1','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ ev.preventDefault(); toPlay(); }
+  if(k==='1'&&!ev.repeat) tryAlt(); keys[k]=true; });
+addEventListener('keyup',ev=>{ keys[ev.key.toLowerCase()]=false; });
+
+reset();
+let last=performance.now();
+function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; step(dt); draw(); requestAnimationFrame(loop); }
+// warm up so the first frame already shows a fight
+for(let i=0;i<90;i++) step(1/60);
+draw(); requestAnimationFrame(loop);
+})();
+</script>

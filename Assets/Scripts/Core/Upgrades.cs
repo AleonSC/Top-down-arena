@@ -122,6 +122,7 @@ namespace Arena
         Phoenix,
         PilgrimsStandard,  // the Healer Knight's second ultimate (KnightBanners.cs), key 1
         PoisonDart,
+        Possess,
         PressurePointPress,  // the Healer Ninja's third ultimate (PressurePointPress.cs), key 2 of the lobby's Ultimate row
         Roar,
         RocketDrop,  // the DPS Soldier's fourth ultimate (RocketDrop.cs), key 3 of the lobby's Ultimate row

@@ -1048,6 +1048,7 @@ namespace Arena
                         e.SeenT += dt;  // clients only get PhaseT every snapshot, so the swing is timed from here
                 }
             }
+            PsPinDisp();  // a possessed enemy is drawn where its player stands (Possess.cs)
             if (!Paused)  // (silent while paused: the bite and step timers would keep firing)
                 UpdateMeleeSounds(dt);  // the melee rushers' cues, quieter with distance (MeleeSounds.cs)
             foreach (var o in Orbs.Values)
@@ -1446,7 +1447,8 @@ namespace Arena
                 bool turretOut = TurretPress(me, slot);  // Deployable Turret pressed again: the host lets you out (DeployableTurret.cs)
                 bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (Arcanist.cs)
                 bool crushOut = CrushRelease(me, slot);  // Telekinetic Crush pressed again: the host lets go (TelekineticCrush.cs)
-                if (!bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
+                bool psOut = PsRelease(me, slot);  // Possess pressed again: the host lets your spirit go (Possess.cs)
+                if (!psOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
                     continue;
                 V2 target = aimAt, castFrom = me.Pos;  // (where you stood, for the Shadow Step's look)
                 switch (me.Slots[slot].Id)
@@ -1736,6 +1738,7 @@ namespace Arena
             TickForbiddenPath(dt);  // Forbidden Path: the beast's clock, drain, lock-on and combo stages (ForbiddenPath.cs)
             TickPressurePoint(dt);  // Pressure Point Press: the presses and the Seal on each cast's clock (PressurePointPress.cs)
             TickShadowGong(dt);  // Five Shadow Gong: the strike, shadows, cuts, sheathe and smoke on each cast's clock (FiveShadowGong.cs)
+            TickPossess(dt);  // Possess: the clock, the enemy pinned to you, the end (Possess.cs)
             TickAstral(dt);  // Astral Projection: the spirit's clock, its host, lean and heal (AstralProjection.cs)
             TickRodentMinigun(dt);  // Rodent Minigun: the portal's clock, its turn after the aim and the rodents it spits (RodentMinigun.cs)
             TickHeartbeat(dt);  // Heartbeat: its clock, the beats' health and the waves' hits (Heartbeat.cs)
@@ -1944,6 +1947,8 @@ namespace Arena
                 {
                     // Sleepy Cat is prowling: the weapon is put away, a click meows (TickSleepyCat, SleepyCat.cs)
                 }
+                else if (PsOn(p))
+                    PsTrigger(p);  // Possess: the weapon is put away, Fire is the enemy's attack (Possess.cs)
                 else if (ApOn(p))
                     AstralTrigger(p);  // Astral Projection: the weapon is put away, Fire shoots from the spirit (AstralProjection.cs)
                 else if (FpOn(p))

@@ -1,6 +1,6 @@
 # Arcanist: telekinesis, runes and enchantments
 
-Status: **step 1 built** (Nov 21, 2026; protocol 462): one weapon, 1st ability and ultimate per role, the Kinetic Field passive,
+Status: **step 1 built** (Nov 21, 2026; protocol 462); Healer key 2 Possess built (Nov 29, protocol 569): one weapon, 1st ability and ultimate per role, the Kinetic Field passive,
 looks and icons. Next: more weapons and abilities per role (each role has two locked weapon keys and two locked ability keys),
 class cards, bot Alt rules. Numbers are first guesses. Previews: `ARCANIST=tank|healer|dps Tools/Preview/shot.sh x hud`,
 `KIT=7 Tools/Preview/shot.sh x kitgrid`.
@@ -27,6 +27,17 @@ Names: the Healer's 1st ability was drafted as "Lifeline", already the Healer So
   on enemy shots in `MoveBullets` (`ArcShotSpeed`, on every game from the replicated players and zones).
 - `Game/ArcanistLook.cs`: the looks; the model's palette, mantle and hood are cases in `CharacterModels.cs`.
 - Test: `Tools/SimTest/run.sh 1 1 arcanist`.
+
+## Possess (Healer 1st ability, key 2; built Nov 29, protocol 569)
+
+`Core/Possess.cs`, mockup `Docs/Mockups/arcanist-possess.html`. 14 s: your spirit takes over the regular enemy nearest the
+cursor (360 px; Force Pact's `CanPact`) for 5 s. You move it at your own speed; Fire is its attack (`ThrallAttack`, twice a
+thrall's rate, no 75% cut). Soul Siphon: 50% of its damage heals the most-hurt teammate within 300 px, the statue included.
+The body is a statue at the cast spot: enemies never target you or it (solo they wander and hold fire); stray shots hit the
+host in full and the statue at 50%; anything else that would hurt you hurts the host. Ends on time, the key again, the
+host's death, going down or the wave's end: back to the statue, the host hollowed (-30% max health, 1.5 s stun). Nobody in
+reach: 80% of the cooldown back. Mastered: 7 s. Decided Nov 29: key 2 (Tether stays on key 1), solo enemies wander, the
+statue takes 50% from stray shots.
 
 ## Open questions
 

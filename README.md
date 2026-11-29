@@ -55,7 +55,7 @@ no hover tips.
   health and never takes wounds; full health (see below).
 - **Engineer** (a locked class: win a run to unlock it; open to everyone for now): a builder who works in vectors; one robot weapon, one 1st ability and one ultimate per role for now (its other keys
   are locked); full health, 95% speed (see below).
-- **Arcanist**: telekinesis, runes and enchantments; one weapon, one 1st ability and one ultimate per role for now (its other keys
+- **Arcanist**: telekinesis, runes and enchantments; one weapon, one 1st ability (the Healer two) and one ultimate per role for now (its other keys
   are locked); 90% health (see below).
 
 | | Soldier | Elementalist | Summoner |
@@ -235,7 +235,7 @@ ignore it and keep coming for you. While you're down it hovers over you and hold
 ### The Arcanist
 
 A mage of telekinesis, runes and enchantments: violet force and gold glyphs (Docs/Arcanist.md). Each role has one weapon, one
-1st ability and one ultimate for now; the lobby locks its other keys. It wears indigo robes and a deep hood with a gold
+1st ability (the Healer two: Possess on key 2) and one ultimate for now; the lobby locks its other keys. It wears indigo robes and a deep hood with a gold
 circlet, small runes drifting round its head. 90% health, normal speed.
 
 - **Kinetic Field** (passive): enemy bullets within 90 px of an Arcanist fly at 75% speed (a faint dashed ring shows it).
@@ -281,6 +281,17 @@ The **Healer** Arcanist:
   glyph leaves an empty socket: the set in the ring never reloads. **Alt** switches sets (0.35 s: the ring folds into the
   stylus and the other unfolds); the stowed set re-inscribes one glyph every 0.3 s after 0.25 s. Pips under you show both
   sets. Bots switch on their own. Each extra projectile: +1 glyph in each set.
+- **Possess** (1st ability, key 2, 14 s): your spirit takes over the regular enemy nearest your cursor (within 360 px of you;
+  not bosses or mini-bosses) for 5 s. You move it at your own speed, and Fire is its attack (a Grunt's spread, a Sniper's
+  shot, a Brute's swipe, ...), twice as fast as a Force Pact thrall's; your weapon is put away and you can't dodge.
+  **Soul Siphon**: half the damage it deals heals the most-hurt teammate within 300 px of it, your statue included. Your
+  body stays where you cast it as a grey stone **statue** with gold cracks on a plinth, a dashed violet tether running to
+  the enemy you're in (violet aura, a gold ring draining with the time and three gold runes turning on it). Enemies never
+  target you or the statue (any after you look for someone else; with nobody else up they wander and hold fire), but
+  stray shots still land: on the enemy you're in in full, on the statue at half, and anything else that would hurt you
+  hurts the enemy instead. The statue breaking downs you. It ends when the time is up, you press the key again, the enemy
+  dies, you go down or the wave ends: your spirit snaps back to the statue, and the enemy, if it lived, is **hollowed**
+  (it loses 30% of its max health and is stunned 1.5 s). Nobody in reach: 80% of the cooldown comes back. Mastered: 7 s.
 - **Arcane Tether** (1st ability, 12 s): pulls the ally nearest your cursor (up to 480 px, downed or not) to your side. They
   can't be hurt on the way and are healed for 30. Nobody in reach: 80% of the cooldown comes back. Mastered: heals 60.
 - **Sanctum Sigil** (ultimate, 80 s): a 170 px healing circle follows you for 8 s: allies inside heal 25 a second. Six runes

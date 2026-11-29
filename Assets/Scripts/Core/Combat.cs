@@ -26,6 +26,8 @@ namespace Arena
                 return;  // curled up in Iron Armadillo: nothing gets through the shell (IronArmadillo.cs)
             if (ApOn(p))
                 return;  // Astral Projection: the body can't be hurt, nor the spirit (AstralProjection.cs)
+            if (PsRedirect(p, amount))
+                return;  // Possess: the enemy you're in takes it (Possess.cs)
             if (SacOn(p))
                 return;  // Sacrificial Ritual: the rite, the body and the spirit can't be hurt (SacrificialRitual.cs)
             if (InStaticBubble(p.Pos))
@@ -845,6 +847,12 @@ namespace Arena
             {
                 if (p.Downed || p.SwallowT > 0f || SacOn(p))
                     continue;  // (inside the Devourer, out of reach; Sacrificial Ritual: shots pass through, SacrificialRitual.cs)
+                if (PsOn(p))
+                {
+                    if (PsShotHits(p, b))
+                        break;  // Possess: the enemy you're in, or your statue (Possess.cs)
+                    continue;
+                }
                 if (ShieldsStop(p, b))
                     break;
                 float r = p.Def.HitR + b.Radius;
@@ -1368,6 +1376,7 @@ namespace Arena
             if (b.Chain > 0)
                 ChainLightning(e, b.Dmg * 0.6f, b.Chain, b.Owner, ChainReach * (b.Owner != 0 && Players.ContainsKey(b.Owner) ? AreaMult(Players[b.Owner]) : 1f));
             StunBoltHit(b, e);  // Stun.cs
+            PsShotHit(b);  // a possessed enemy's shot: Soul Siphon (Possess.cs)
             CallShotHit(b, e);  // a Soldier Calling weapon's shot (SoldierCallings.cs)
             BoneDartHit(b, e);  // the Bone Guard's darts cage what they stick in (KitWeapons.cs)
             WolfDartHit(b, e);  // the Wolf Whistle's darts mark the pack's prey (KitWeapons.cs)

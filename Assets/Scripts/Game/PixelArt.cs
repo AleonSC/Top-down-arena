@@ -325,6 +325,21 @@ namespace Arena
                 ".yyyyyyyy...",
                 "..y.........",
             },
+            ["possess"] = new[]  // a violet spirit inside a red enemy, a gold crown over it, its trail back to you (Possess.cs)
+            {
+                "....y.y.y...",
+                "....yyyyy...",
+                "...rrrrrrr..",
+                "..rrvvvvvrr.",
+                "..rvvwvwvvr.",
+                "..rvvvvvvvr.",
+                "..rvvvvvvvr.",
+                "..rrvv.vvrr.",
+                "...rrrrrrr..",
+                "....vv......",
+                "..vv........",
+                ".v..........",
+            },
             ["telekineticcrush"] = new[]  // enemies pulled into a slam (Arcanist.cs)
             {
                 "r..........r",

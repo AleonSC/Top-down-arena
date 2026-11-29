@@ -417,7 +417,7 @@ namespace Arena
                 return hunted.Id;  // Hunted: everyone goes for the quarry (Modifiers.cs)
             foreach (var p in Players.Values)
             {
-                if (p.Downed || p.VanishT > 0f || ApOn(p) || SacSpirit(p) || Jailed(p) || Riding(p))  // (ApOn: Astral Projection's body is ignored, AstralProjection.cs); a vanished Ninja can't be picked out (Ninja.cs); nor someone in a Holding Cell
+                if (p.Downed || p.VanishT > 0f || ApOn(p) || PsOn(p) || SacSpirit(p) || Jailed(p) || Riding(p))  // (ApOn: Astral Projection's body is ignored, AstralProjection.cs); a vanished Ninja can't be picked out (Ninja.cs); nor someone in a Holding Cell
                     continue;
                 alive.Add(p.Id);
                 if (p.Role == Role.Tank)
@@ -425,7 +425,7 @@ namespace Arena
             }
             if (alive.Count == 0)
                 foreach (var p in Players.Values)
-                    if (!p.Downed && !Jailed(p) && !Riding(p))  // (everyone up in a Trojan Horse: nobody to pick, they go for the horse: HorseTarget)
+                    if (!p.Downed && !Jailed(p) && !Riding(p) && !PsOn(p))  // (Possess: never, Possess.cs; everyone up in a Trojan Horse: nobody to pick, they go for the horse: HorseTarget)
                         alive.Add(p.Id);  // everyone has vanished: they search where they last saw them
             if (alive.Count == 0)
                 return 0;
@@ -566,6 +566,8 @@ namespace Arena
                 }
                 if (e.CageT > 0f)  // caged by Bone Guard darts (Minions.cs): no moving or shooting
                     continue;
+                if (e.PsBy != 0)
+                    continue;  // possessed: its player moves it and attacks with it (Possess.cs)
                 if (e.Type == EnemyType.SpawnPortal)
                     continue;  // a spawn portal stands still and never hurts (TickPortals: SpawnPortals.cs)
                 float edt = dt * OracleEnemyTime(e) * DomainEnemyTime(e);  // a Tortoise Oracle's circle: half time inside (TortoiseOracle.cs); My Domain: none (MyDomain.cs)
@@ -579,13 +581,13 @@ namespace Arena
                     e.TargetId = cell != null ? cell.PlayerId : 0;
                     Players.TryGetValue(e.TargetId, out target);
                 }
-                else if (e.RetargetT <= 0f || target == null || target.Downed || ApAway(target) || Riding(target) || HoldingCells.Count > 0 && Jailed(target))
+                else if (e.RetargetT <= 0f || target == null || target.Downed || ApAway(target) || PsOn(target) || Riding(target) || HoldingCells.Count > 0 && Jailed(target))
                 {
                     e.TargetId = PickTarget();
                     e.RetargetT = 3f;
                     Players.TryGetValue(e.TargetId, out target);
                 }
-                V2 tpos = target != null ? target.Pos : ArenaMid;
+                V2 tpos = target != null ? target.Pos : psAny ? PsWander(e) : ArenaMid;  // (Possess: nobody to go for, they wander: Possess.cs)
                 tpos = SacTarget(target, tpos);  // the blood spirit can't be seen: they go for its body (SacrificialRitual.cs)
                 tpos = NinjaTarget(e, target, tpos);  // Shadow Clones draw them off; Vanish loses them (Ninja.cs)
                 tpos = RobotTarget(e, tpos);  // an Engineer's robot draws in enemies near it (Engineer.cs)
@@ -627,7 +629,7 @@ namespace Arena
                     var fb = BrainOf(e.Type);
                     if (fb != null && fb.Fire != null)
                         fb.Fire.Wind(this, e, tpos, rateNow);  // a lobber locks its lob when the wind-up starts (LobBrains.cs)
-                    if (held && e.FireT <= 0f)
+                    if ((held || target == null && psAny) && e.FireT <= 0f)
                         e.FireT = Rand(0.2f, 0.4f);  // nobody in its room: nothing to shoot at
                     if (e.FireT <= 0f)
                     {

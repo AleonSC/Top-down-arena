@@ -104,6 +104,14 @@ namespace Arena
             },
             new AbilityDef
             {
+                Id = AbilityId.Possess, Kit = Kit.Arcanist, Role = Role.Healer, Choice = 1,
+                Name = "Possess", Icon = "possess", Cooldown = 14f,
+                Desc = "Take over the regular enemy nearest your cursor for 5 s and fight with its attack; half its damage heals your most-hurt ally. Your body is left behind as a statue, and enemies ignore you both.",
+                Capstone = "It lasts 7 s.",
+                Bot = b => b.HaveTarget && b.TargetD < PsReach,
+            },
+            new AbilityDef
+            {
                 Id = AbilityId.SanctumSigil, Kit = Kit.Arcanist, Role = Role.Healer, Choice = AbilityDef.Ult, FillsGaps = true,
                 Name = "Sanctum Sigil", Cooldown = 80f,
                 Desc = "A healing circle follows you and its runes burst on enemies.",
@@ -730,6 +738,9 @@ namespace Arena
                     return true;
                 case AbilityId.ArcaneTether:
                     CastTether(p, target);
+                    return true;
+                case AbilityId.Possess:
+                    CastPossess(p, target);  // Possess.cs
                     return true;
                 case AbilityId.SanctumSigil:
                 {
