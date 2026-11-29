@@ -196,6 +196,8 @@ namespace Arena
         {
             bayPage = bayShown = BayPage.None;
             bayK = 0f;
+            dlPrev = BayPage.None;  // (the desk menu's screen doesn't flip from the page it last showed, DeskBaySwitch.cs)
+            dlSwitchAt = -10f;
         }
 
         /// How far the shutter is rolled up (0 shut, 1 open), with its ease (slow start, quick middle, soft stop).
@@ -347,7 +349,7 @@ namespace Arena
             {
                 DrawProfileHint(r, t, true);  // ProfileUi.cs: the YOUR PROFILE nudge, until it has been opened
                 if (Ui.HitArea(r))
-                    OpenProfile();
+                    OpenProfileFromMenu();  // ProfileBoot.cs
             }
         }
 
