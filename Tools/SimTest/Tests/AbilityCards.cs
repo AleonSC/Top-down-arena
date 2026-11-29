@@ -528,7 +528,7 @@ static partial class Program
         Check(near(kn1[0] - kn0[0], 2f, 0.001f) && near(kn1[1] / kn0[1], 1.4f, 0.001f) && kn1[2] == 1f, "Shadow Mark: marks last 2 s longer and the hit after a blink deals 40% more (once)");
 
         // --- Hemomancer weapon cards (Docs/UpgradePools.md step 9) ---
-        Check(new[] { "Crimson Whip", "Deep Pool", "Hungry Tendrils", "Generous Blood", "Rich Blood", "Red Thread", "Hemophilia", "Event Horizon", "Marrow" }
+        Check(new[] { "Crimson Whip", "Deep Pool", "Hungry Tendrils", "Generous Blood", "Rich Blood", "Red Thread", "Hemophilia", "Event Horizon", "Puppeteer" }
             .All(n => U(n) >= 0 && Upgrades.All[U(n)].Weapons != null && Defs.WeaponOf(Upgrades.All[U(n)].Weapons[0]).Kit == Kit.Hemomancer),
             "all nine Hemomancer weapon cards exist, each for one Hemomancer weapon");
         var fireBlood = typeof(Game).GetMethod("FireBloodWeapon", flags);
@@ -610,8 +610,8 @@ static partial class Program
         float cr0 = crush(0), cr1 = crush(1);
         Check(cr0 > 0f && near(cr1 / cr0, 1.4f, 0.01f) && near(me.Stats.ImplodeReachMult, 1.3f, 0.001f), "Event Horizon: the crush hits 40% harder and pulls from 30% farther");
 
-        arm(WeaponId.BloodBrawler, "Marrow", 1);
-        Check(me.Stats.BsShardBonus == 2 && me.Stats.SympBonus == 1, "Marrow: Marrow Burst throws 2 more shards and Sympathy binds 1 more enemy");
+        arm(WeaponId.BloodBrawler, "Puppeteer", 1);
+        Check(me.Stats.GripBonus == 1 && Math.Abs(me.Stats.GripStunBonus - 0.5f) < 0.001f, "Puppeteer: Grip & Pound grips 1 more enemy and stuns 0.5 s longer");
 
         // --- Summoner weapon cards (Docs/UpgradePools.md step 10) ---
         Check(new[] { "Granite Golem", "Ossuary", "Deep Claws", "Wildfire Seeds", "Deep Roots", "Alpha Pack", "Will-o'-Wisp", "Imp Horde" }

@@ -36,7 +36,7 @@ namespace Arena
         BossBeam,
         BreachSmash,
         BridgeSpark,
-        BsBlow,  // BsBlow: a Blood Brawler move on an enemy, sent at the press and drawn from its age (Pos = the enemy, Pos2 = (its id, the Hemomancer's id), Radius = the step 1-4, +10 for a Sympathy echo, Dur = Game.BsFxDur; the blow lands at Game.BsHitDelay; Core/BloodBrawler.cs, Game/BloodBrawlerLook.cs);
+        BsBlow,  // BsBlow: a Blood Brawler move on an enemy, sent at the press and drawn from its age (Pos = the enemy, Pos2 = (its id, the Hemomancer's id), Radius = the step 1-7 (+10 an echo), a Grip & Pound punch 21/22, its grab 30 or shove 31, Dur = Game.BsFxDur over Fire Rate; the hits land at Game.BfMoves' HitAt; Core/BloodBrawler.cs, Game/BloodBrawlerLook.cs);
         BulwarkBash,
         BulwarkBlock,
         BulwarkStep,
@@ -826,10 +826,10 @@ namespace Arena
         public int HemoCharges = Game.HemoMax;        // Implosion's Alt, Hemorrhage: charges left (replicated; each Implosion click on an enemy gives one back)
         public int BsTarget;                          // Blood Brawler: the marked enemy (replicated; BloodBrawler.cs); BsT: the thread's time left (replicated)
         public float BsT;
-        public int BsHits;                            // host: hits landed in this string
-        public float SympT, SympCd;                   // Sympathy: time left (replicated), cooldown (host)
-        public int SympSrc;                           // the marked enemy the bound ones echo (replicated)
-        public readonly List<int> SympBound = new List<int>();  // the enemies bound to it (replicated)
+        public float GripT, GripCd;                   // Grip & Pound: the stun's time left (replicated), cooldown (host)
+        public int GripSrc, GripN, GripSide;          // the held enemy and the punches landed (replicated); the next punch's side (host, 0 left)
+        public readonly List<int> GripBound = new List<int>();  // the other gripped enemies (replicated)
+        public bool BfFireWas;                        // host: Fire was down last tick (a fresh press punches faster)
         public float HarvestClock, HarvestBlood, HarvestHold;  // Crimson Harvest (CrimsonHarvest.cs), all replicated: seconds since the cast, blood in the ball, and the hold's length (0 = no ball)
         public float GaleT, GaleAim;    // Gale Wall (GaleWall.cs), replicated: seconds the lens has left (0 = none), and the way it faces
         public V2 GalePos;            // ...where it was cast (replicated)

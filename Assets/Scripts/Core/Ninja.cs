@@ -1117,8 +1117,8 @@ namespace Arena
                 return;  // the Embolus Spears burst (EmbolusSpears.cs)
             if (LocalNeedleBurst(me, pressed, aimAt))
                 return;  // the Needle Swarm's burst (NeedleSwarm.cs)
-            if (LocalSympathy(me, pressed, aimAt))
-                return;  // the Blood Brawler's Sympathy (BloodBrawler.cs)
+            if (LocalGrip(me, pressed, aimAt))
+                return;  // the Blood Brawler's Grip & Pound (BloodBrawler.cs)
             if (LocalHemorrhage(me, pressed, aimAt))
                 return;  // the Implosion's Hemorrhage (Implosion.cs)
             if (LocalPistolWhip(me, pressed, aimAt, dt))
@@ -1415,9 +1415,9 @@ namespace Arena
                 HostScatter(p, target);  // the Mender's Bow's Alt (BowFocus.cs)
                 return;
             }
-            if (kind == WeaponAlt.Sympathy)
+            if (kind == WeaponAlt.Grip)
             {
-                HostSympathy(p);  // the Blood Brawler's Alt (BloodBrawler.cs)
+                HostGrip(p, target);  // the Blood Brawler's Alt (BloodBrawler.cs)
                 return;
             }
             if (kind == WeaponAlt.Hemorrhage)
