@@ -90,7 +90,9 @@ namespace Arena
             var me = game.Me;
             if (me == null || me.Downed || me.Weapon.Id != WeaponId.Implosion && me.Weapon.Id != WeaponId.BloodBrawler || me.StunShots > 0)
                 return;
-            var e = game.ImplodeTarget(me, me.AimAt, true);
+            if (me.Weapon.Id == WeaponId.BloodBrawler && me.GripT > 0f)
+                return;  // (gripping: Fire punches the held one)
+            var e = me.Weapon.Id == WeaponId.BloodBrawler ? game.BfTarget(me, me.AimAt, true) : game.ImplodeTarget(me, me.AimAt, true);
             if (e == null)
                 return;
             float r = e.Radius + 9f + 2f * Mathf.Sin(t * 10f);
