@@ -123,13 +123,25 @@ namespace Arena
         }
 
         /// A teammate's vein as they draw it (Game.VeinLines, sent ten times a second): the same vein, a little fainter, so
-        /// you can see where they're about to rush.
+        /// you can see where they're about to rush. When they rush it flares, then fades out (Game.VeinFades).
         void DrawVeinLineOther(Player p, float t)
         {
-            List<V2> line;
-            if (p.Id == game.MyId || p.VeinPoolT <= 0f || !game.VeinLines.TryGetValue(p.Id, out line) || line.Count == 0)
+            if (p.Id == game.MyId)
                 return;
-            DrawVeinStroke(p.Disp, line, line[line.Count - 1], p.Aim, t, 0.7f);
+            List<V2> line;
+            if (p.VeinPoolT > 0f && game.VeinLines.TryGetValue(p.Id, out line) && line.Count > 0)
+            {
+                DrawVeinStroke(p.Disp, line, line[line.Count - 1], p.Aim, t, 0.7f);
+                return;
+            }
+            Game.VeinFade f;  // they rushed (or closed it): the vein fades out over VeinFadeTime, flaring a little first
+            if (!game.VeinFades.TryGetValue(p.Id, out f) || f.Line.Count == 0)
+                return;
+            float k = (t - f.At) / Game.VeinFadeTime;
+            if (k < 0f || k >= 1f)
+                return;
+            float a = 0.7f * (k < 0.15f ? 1f + 0.4f * (k / 0.15f) : 1.4f * (1f - (k - 0.15f) / 0.85f) * (1f - (k - 0.15f) / 0.85f));
+            DrawVeinStroke(f.From, f.Line, f.Line[f.Line.Count - 1], p.Aim, t, Mathf.Min(1f, a));
         }
 
         /// The vein from `from` through `route` to `tip`: glow, dark rim, red core, pale blood creeping along it, a bead every

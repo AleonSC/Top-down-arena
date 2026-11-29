@@ -778,7 +778,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("HEMODPS") != null) {
       // The DPS Hemomancer's 1st abilities. HEMODPS=spray: Arterial Spray gushing into a pack (ArterialSprayLook.cs).
       // HEMODPS=debt: Blood Debt's ledger, coins flying in from a kill (BloodDebtLook.cs); DEBTSETTLE=paid or forfeit shows
-      // the stamp instead (DEBTSETTLE=borrowed: the cast). HEMODPS=rush: Vein Rush along a drawn line, RUSHT=<seconds since the release> (default 0.15); HEMODPS=draw: in the pool drawing it, DRAWK=<share drawn>, VEINOTHER=1 as a teammate sees it (VeinRushLook.cs).
+      // the stamp instead (DEBTSETTLE=borrowed: the cast). HEMODPS=rush: Vein Rush along a drawn line, RUSHT=<seconds since the release> (default 0.15); HEMODPS=draw: in the pool drawing it, DRAWK=<share drawn>, VEINOTHER=1 as a teammate sees it, VEINFADE=<s> fading out after they rush (VeinRushLook.cs).
       // Use with mode hud.
       var gm = host.Game; gm.Bot = false;
       foreach (var e in gm.Enemies.Values) e.Hp = 0f;
@@ -830,6 +830,11 @@ static partial class Shot {
           if (Environment.GetEnvironmentVariable("VEINOTHER") != null) {  // as a teammate sees it (VEINOTHER=1)
             gm.VeinDrawSlot = -1; gm.VeinLines[me.Id] = new System.Collections.Generic.List<V2>(gm.VeinRoute); gm.VeinRoute.Clear();
             host.MyId = 99;
+            string fade = Environment.GetEnvironmentVariable("VEINFADE");  // VEINFADE=<seconds since they rushed>: the vein fading out
+            if (fade != null) {
+              var vf = new Game.VeinFade { From = me.Pos, At = gm.AnimT - float.Parse(fade) };
+              vf.Line.AddRange(gm.VeinLines[me.Id]); gm.VeinFades[me.Id] = vf; gm.VeinLines.Remove(me.Id); me.VeinPoolT = 0f;
+            }
           }
         } else {
           float rt = float.Parse(Environment.GetEnvironmentVariable("RUSHT") ?? "0.15");

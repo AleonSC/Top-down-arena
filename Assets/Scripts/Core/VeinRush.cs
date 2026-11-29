@@ -61,6 +61,16 @@ namespace Arena
         /// Drawn while that player's VeinPoolT is up (VeinRushLook.cs).
         public readonly Dictionary<int, List<V2>> VeinLines = new Dictionary<int, List<V2>>();
 
+        /// A teammate's vein fading out once they rush (or close the pool): the line, where it started, and when (AnimT).
+        public class VeinFade
+        {
+            public readonly List<V2> Line = new List<V2>();
+            public V2 From;
+            public float At;
+        }
+        public readonly Dictionary<int, VeinFade> VeinFades = new Dictionary<int, VeinFade>();
+        public const float VeinFadeTime = 0.4f;
+
         /// The press that opens the vein: only when the rush could go (a charge, nothing holding you in place).
         bool CanOpenVein(Player me, int slot) => me.Slots[slot].Charges > 0 && !me.Downed && me.StunT <= 0f && !me.StandOn && !Seated(me)
             && !TankOn(me) && !ArmOn(me) && !Riding(me) && State != MatchState.GameOver && veinCarry.Count == 0;
@@ -396,11 +406,24 @@ namespace Arena
 
         void SetVeinLine(int owner, List<V2> pts)
         {
+            List<V2> old;
             if (pts == null || pts.Count == 0)
             {
+                Player p;
+                if (VeinLines.TryGetValue(owner, out old) && old.Count > 0 && owner != MyId && Players.TryGetValue(owner, out p))
+                {
+                    VeinFade f;
+                    if (!VeinFades.TryGetValue(owner, out f))
+                        VeinFades[owner] = f = new VeinFade();
+                    f.Line.Clear();
+                    f.Line.AddRange(old);
+                    f.From = p.Pos;
+                    f.At = AnimT;
+                }
                 VeinLines.Remove(owner);
                 return;
             }
+            VeinFades.Remove(owner);
             List<V2> line;
             if (!VeinLines.TryGetValue(owner, out line))
                 VeinLines[owner] = line = new List<V2>();

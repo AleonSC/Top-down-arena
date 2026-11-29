@@ -563,7 +563,9 @@ static partial class Program
         gm2("CancelVein").Invoke(g, new object[] { hp });
         run(0.1f);
         Console.WriteLine("  vein rush seen by a teammate: {0} points, pool {1}; after closing: {2}", seenN, poolSeen, cg.VeinLines.ContainsKey(1));
-        Check(seenN >= 5 && poolSeen && !cg.VeinLines.ContainsKey(1), "teammates see the pool and the vein as it's drawn, and it's gone once the pool closes");
+        Game.VeinFade fading;
+        bool fades = cg.VeinFades.TryGetValue(1, out fading) && fading.Line.Count >= 5 && cg.AnimT - fading.At < Game.VeinFadeTime + 0.2f;
+        Check(seenN >= 5 && poolSeen && !cg.VeinLines.ContainsKey(1) && fades, "teammates see the pool and the vein as it's drawn; once the pool closes it fades out");
         g.Zones.Clear();
 
         // Blood Brawler: with no enemy under the cursor a press does nothing and costs nothing (the string itself: suite bloodbrawler).
