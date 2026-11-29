@@ -796,12 +796,16 @@ namespace Arena
                 DrawDeskBackdrop(Time.unscaledTime);
 
                 RenderTexture.active = deskDiskRt;
-                GL.Clear(true, true, new Color(0.05f, 0.055f, 0.07f));
+                var diskClear = new Color(0.05f, 0.055f, 0.07f);
+                GL.Clear(true, true, diskClear);
                 foreach (var d in deskDisks)
                     if (d.shown && d.profile >= 0)
                     {
-                        var dd = d;
-                        WithAlphaS(dd.dim, () => DrawCarDisk(dd.cell, dd.profile));  // (dimmed over the atlas's dark clear colour)
+                        // drawn whole, then darkened toward the clear colour: fading every layer's alpha instead kept the pale plastic
+                        // and paper light while the ink and edges faded out, so the outer disks looked washed out
+                        DrawCarDisk(d.cell, d.profile);
+                        if (d.dim < 0.999f)
+                            Ui.Fill(d.cell, diskClear.WithAlpha(1f - d.dim));
                     }
             }
             finally
