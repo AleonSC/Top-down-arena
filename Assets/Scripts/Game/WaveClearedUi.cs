@@ -17,7 +17,7 @@ namespace Arena
         int autoReadySent = -1;       // the Auto-ready choice the host was last told (-1: not yet this run)
         float wcBorn = -1f;           // unscaled time the box appeared (for its drop-in)
         int wcWave = -1;
-        const float WcStripAlpha = 0.45f;  // the minimized strip's background, scanlines and corners: see-through
+        const float WcStripAlpha = 0.6f;  // the minimized strip's panel: see-through
         const float WcStripKeyBack = 0.88f;  // the strip's keys sit on near-solid backs
         bool wcMin;                   // minimized to a strip at the top so you can walk to a shop or a chest (until the next break)
         Rect wcStripHit;              // the strip's rect as last drawn (a click on it isn't a shot)
@@ -155,11 +155,15 @@ namespace Arena
             float ease = 1f - (1f - t) * (1f - t);
             RoundBackdrop(WaveClearedDark * ease);
             var r = new Rect(W / 2f - WcW / 2f, WcY - 26f * (1f - ease), WcW, WcH);
-            RoundTube(r, ease, false, () => DrawWaveClearedBox(me, r, rep, waiting, calm));  // a CRT tube, fading in (RoundWindows.cs)
+            wcFade = ease;
+            RackBox(r, ease, false, () => DrawWaveClearedBox(me, r, rep, waiting, calm));  // the main menu's panel, fading in (HudSummary.cs)
             return true;
         }
 
-        // Inside the tube: the tabs along the top, then the step: the tally takes the left 596 px, a panel the right 278, the keys the bottom 72.
+        readonly float[] wcHover = new float[10];  // the box's keys' hovers (DlHover): 0-3 tabs, 4 Minimize, 5 the start key, 6-8 the strip's keys
+        float wcFade = 1f;  // the box fading in (the start key's GL fades by hand)
+
+        // Inside the panel: the tabs along the top, then the step: the tally takes the left 596 px, a panel the right 278, the keys the bottom 72.
         const float WcPad = 22f, WcTallyW = 596f, WcRowH = 52f, WcRowStep = 58f, WcSquadH = 38f, WcTabH = 40f;
 
         /// The box itself, at `r`: the tabs, the tab's content, and the start key along the bottom (on every tab).
@@ -213,7 +217,8 @@ namespace Arena
         {
             float tw = 160f, gap = 10f, x = r.x + WcPad, ty = r.y + 10f;
             int tabs = 1 + (WcBuildAvail ? 2 : 0);
-            if (DkKey(new Rect(x, ty, tw, 34f), "RESULTS", step == 0, calm, size: 22, rawSize: true) && step != 0)
+            Color ink = CrtStyle.Ink;
+            if (DlFlatButton(wcHover, 0, new Rect(x, ty, tw, 34f), "RESULTS", ink, step == 0, true) && step != 0)
                 wcStep = 0;
             if (WcBuildAvail)
             {
@@ -227,15 +232,15 @@ namespace Arena
                     Ui.Fill(br, g.WithAlpha(0.12f * a));
                     CrtKit.Frame(new Rect(br.x - 2f, br.y - 2f, br.width + 4f, br.height + 4f), 2f, g.WithAlpha(a));
                 }
-                if (DkKey(br, n > 0 ? "BUILD · " + n : "BUILD", false, calm, size: 22, rawSize: true))
+                if (DlFlatButton(wcHover, 1, br, n > 0 ? "BUILD · " + n : "BUILD", nudge ? CrtStyle.Gold : ink, false, true))
                     WcOpenBuild();
-                if (DkKey(new Rect(x + 2f * (tw + gap), ty, tw, 34f), game.GateUp ? "THE BOSS" : "NEXT WAVE", step == 2, calm, size: 22, rawSize: true) && step != 2)
+                if (DlFlatButton(wcHover, 2, new Rect(x + 2f * (tw + gap), ty, tw, 34f), game.GateUp ? "THE BOSS" : "NEXT WAVE", ink, step == 2, true) && step != 2)
                     wcStep = 2;
             }
-            if (WcChestsAvail && DkKey(new Rect(x + tabs * (tw + gap), ty, tw, 34f), "CHESTS · " + wcChests.Count, step == 3, calm, size: 22, rawSize: true) && step != 3)
+            if (WcChestsAvail && DlFlatButton(wcHover, 3, new Rect(x + tabs * (tw + gap), ty, tw, 34f), "CHESTS · " + wcChests.Count, ink, step == 3, true) && step != 3)
                 wcStep = 3;
             // Minimize (top right): the box folds into a strip at the top so you can walk to a shop or a chest.
-            if (DkKey(new Rect(r.xMax - WcPad - 160f, ty, 160f, 34f), "MINIMIZE  _", false, calm, size: 20, rawSize: true))
+            if (DlFlatButton(wcHover, 4, new Rect(r.xMax - WcPad - 160f, ty, 160f, 34f), "MINIMIZE  _", ink, false, true))
                 wcMin = true;
             Ui.Fill(new Rect(r.x + WcPad, r.y + WcTabH + 6f, r.width - 2f * WcPad, 1f), CrtStyle.Ink.WithAlpha(0.3f));
         }
@@ -252,7 +257,10 @@ namespace Arena
             wcStripHit = r;
             RoundPart(1f, Vector2.zero, () =>
             {
-                CrtUi.Begin(r, WcStripAlpha);
+                float washWas = LobbyKit.WashAlpha;
+                LobbyKit.WashAlpha = WcStripAlpha;  // see-through, as the menu's panels over its scene
+                CrtKit.LoadoutBox(r, false);  // the menu's panel (without its corners: the strip is slim)
+                LobbyKit.WashAlpha = washWas;
                 bool boss = game.BossNow;
                 string next = boss || game.GateUp ? "NEXT: THE BOSS" : "NEXT: WAVE " + (game.Hunt != null ? game.Wave + 1 : game.ShownWave + 1);
                 HudCrt(new Rect(r.x + 12f, r.y + 4f, info - 16f, 20f), next, 19, CrtStyle.Ink);
@@ -287,17 +295,15 @@ namespace Arena
                 Ui.Fill(ob, back);
                 string key = Keybinds.KeyName(Keybinds.Get(KeyAction.ReadyUp)).ToUpperInvariant();
                 if (game.GateUp)
-                    DkKey(rb, "TO THE GATE", false, calm, size: 16, minSize: 11, locked: true);
+                    DlFlatButton(wcHover, 6, rb, "TO THE GATE", CrtStyle.Dim, false, false);
                 else if (me.AutoReady)
-                    DkKey(rb, "AUTO-READY", false, calm, size: 16, locked: true);
-                else if (DkKey(rb, me.Ready ? "READY" : "START  [" + key + "]", me.Ready, calm, me.Ready ? PixelArt.Get("ui_check") : null, size: 16, minSize: 11,
-                             accent: me.Ready ? Ui.Good : (Color?)null))
+                    DlFlatButton(wcHover, 6, rb, "AUTO-READY", CrtStyle.Dim, false, false);
+                else if (DlFlatButton(wcHover, 6, rb, me.Ready ? "READY" : "START  [" + key + "]", me.Ready ? Ui.Good : CrtStyle.Gold, me.Ready, true))
                     PressReady(me);
-                if (build && DkKey(bb, "BUILD", false, calm, size: 16, minSize: 11, accent: WcPieces(me) > 0 && !wcSawBuild ? CrtStyle.Gold : (Color?)null))
+                if (build && DlFlatButton(wcHover, 7, bb, "BUILD", WcPieces(me) > 0 && !wcSawBuild ? CrtStyle.Gold : CrtStyle.Ink, false, true))
                     WcOpenBuild();
-                if (DkKey(ob, "OPEN", false, calm, size: 16, minSize: 11))
+                if (DlFlatButton(wcHover, 8, ob, "OPEN", CrtStyle.Ink, false, true))
                     wcMin = false;
-                CrtUi.End(r, Time.unscaledTime, fxReduced, WcStripAlpha);
             });
         }
 
@@ -548,7 +554,7 @@ namespace Arena
         {
             var ink = CrtStyle.Ink;
             string key = Keybinds.KeyName(Keybinds.Get(KeyAction.ReadyUp)).ToUpperInvariant();
-            if (DkKey(new Rect(r.xMax - 330f, r.y, 330f, 48f), "GO TO THE GATE  [" + key + "]", false, calm, size: 24, minSize: 14, accent: CrtStyle.Gold))
+            if (DlProgramKey(wcHover, 5, WcStartKey(r), 0, "GO TO THE GATE", "Stand in it to call the boss", key, CrtStyle.Gold, 0f, wcFade, true))
                 wcMin = true;
             int alive, inside;
             game.GateCount(out alive, out inside);
@@ -560,6 +566,9 @@ namespace Arena
             for (float sx = 0f; sx < fw; sx += 8f)
                 Ui.Fill(new Rect(bar.x + sx, bar.y, Mathf.Min(6f, fw - sx), bar.height), CrtStyle.Gold);
         }
+
+        /// Where the start key sits in the bar `r`: on the right, inside the slant of the menu's program key.
+        static Rect WcStartKey(Rect r) => new Rect(r.xMax - 330f + 14f, r.y - 4f, 330f - 28f, 54f);
 
         /// The Ready key, the Auto-ready switch, the status line, and the countdown bar along the bottom.
         void DrawReadyBar(Player me, Rect r, string waiting, bool calm)
@@ -575,9 +584,9 @@ namespace Arena
             string key = Keybinds.KeyName(Keybinds.Get(KeyAction.ReadyUp)).ToUpperInvariant();
             string next = WcNextName();
             if (me.AutoReady)
-                DkKey(btn, "AUTO-READY", false, calm, size: 24, locked: true);
-            else if (DkKey(btn, me.Ready ? next + " · READY" : "START " + next + "  [" + key + "]", me.Ready, calm, me.Ready ? PixelArt.Get("ui_check") : null, size: 24, minSize: 14,
-                         accent: me.Ready ? Ui.Good : (Color?)null))
+                DlProgramKey(wcHover, 5, WcStartKey(r), 12, "AUTO-READY", "Starts on its own", null, CrtStyle.Dim, 0f, wcFade, false);
+            else if (DlProgramKey(wcHover, 5, WcStartKey(r), 0, me.Ready ? "READY" : "START " + next, me.Ready ? "Waiting for the squad · again to undo" : "Ready up for the next wave",
+                         key, me.Ready ? Ui.Good : CrtStyle.Gold, me.Ready ? 1f : 0f, wcFade, true))
                 PressReady(me);
             // Skipping the build is fine (pieces keep for later), but never by accident: the key says what it leaves in your hand.
             int saved = WcPieces(me);

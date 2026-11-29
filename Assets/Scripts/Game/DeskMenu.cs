@@ -158,6 +158,47 @@ namespace Arena
             }
         }
 
+        /// A flat key with its text in the middle (the menu's YOUR PROFILE), key i of `hover`'s set: `on` keeps it part-lit (a
+        /// selected tab). True on a click.
+        bool DlFlatButton(float[] hover, int i, Rect r, string text, Color c, bool on, bool live, int size = 14)
+        {
+            float h = DlHover(hover, i, r, live), l = Mathf.Max(h, on ? 0.7f : 0f);
+            DlFlatKey(r, c, l, Time.unscaledTime);
+            Ui.Label(r, text, size, Color.Lerp(c, Color.white, 0.3f + 0.6f * l), TextAnchor.MiddleCenter, true);
+            return live && Ui.HitArea(r);
+        }
+
+        /// A whole program key outside the menu (the results', the wave box's), key i of `hover`'s set: the slanted key with its
+        /// glyph (DlSlantKey) on a dark base, the name with a line under it, and its keyboard key in a small box at the right.
+        /// `acc` null: the menu's ink, lighting to its neon; `lit` lights it beyond its hover (a pulse, a pressed state); `fade`
+        /// for its GL while it fades in (call it inside the same fade for the text). True on a click.
+        bool DlProgramKey(float[] hover, int i, Rect r, int glyph, string name, string desc, string key, Color? acc, float lit, float fade, bool live)
+        {
+            float t = Time.unscaledTime, h = DlHover(hover, i, r, live), l = Mathf.Max(h, lit);
+            var neon = new Color(0.32f, 0.78f, 1f);
+            Color c = acc ?? Color.Lerp(CrtStyle.Ink, neon, l);
+            var k = r;
+            k.x += 8f * h;  // hovered, the key slides out to the right
+            if (DlGl())
+            {
+                DlSlantKey(k, glyph, c, h, l, t, i * 0.13f, fade, 0.88f);
+                EndUiGl();
+            }
+            float tx = k.x + 70f, tw = k.xMax - tx - (key != null ? 46f : 8f);
+            int size = 20;
+            while (size > 14 && Ui.TextWidth(name, size, true) > tw)  // (narrow keys: the name shrinks to fit)
+                size--;
+            Ui.Label(new Rect(tx, k.y + k.height / 2f - 21f, tw, 26f), name, size, Color.Lerp(c.WithAlpha(0.85f), Color.white, l), TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(tx, k.y + k.height / 2f + 3f, tw, 16f), desc, 10, c.WithAlpha(0.55f + 0.4f * l), TextAnchor.MiddleLeft, true);
+            if (key != null)
+            {
+                var kb = new Rect(k.xMax - 40f, k.center.y - 12f, 24f, 24f);
+                Ui.RectEdge(kb, 1f, c.WithAlpha(0.5f + 0.5f * l));
+                Ui.Label(kb, key, 12, Color.Lerp(c, Color.white, 0.3f + 0.5f * l), TextAnchor.MiddleCenter, true);
+            }
+            return live && fade >= 1f && Ui.HitArea(r);
+        }
+
         // --- GL strokes with a soft halo -------------------------------------------------------------------------------------
 
         void DlLine(V2 a, V2 b, float w, Rgba c)

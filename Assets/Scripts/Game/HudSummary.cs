@@ -219,56 +219,19 @@ namespace Arena
             float kw = (RackFull - 2f * sk - gap * (n - 1)) / n;
             if (!host)
                 kw = Mathf.Min(kw, 290f);
-            var neon = new Color(0.32f, 0.78f, 1f);
-            var rows = new Rect[n];
-            var hov = new float[n];
-            var lit = new float[n];
-            for (int i = 0; i < n; i++)
-            {
-                rows[i] = new Rect(RackL + sk + i * (kw + gap), by, kw, kh);
-                hov[i] = DlHover(resultsHover, i, rows[i], k >= 1f);
-                float pulse = keys[i].Lit ? 0.55f + 0.45f * Mathf.Sin(now * 4f) : 0f;  // a new rank: the key breathes gold
-                lit[i] = Mathf.Max(hov[i], pulse);
-            }
-            Func<int, Color> AccentOf = i => keys[i].Lit ? CrtStyle.Gold : keys[i].Accent ?? Color.Lerp(CrtStyle.Ink, neon, lit[i]);
-            if (DlGl())
-            {
-                for (int i = 0; i < n; i++)
-                {
-                    var r = rows[i];
-                    r.x += 8f * hov[i];  // hovered, the key slides out to the right
-                    DlSlantKey(r, keys[i].Glyph, AccentOf(i), hov[i], lit[i], now, i * 0.13f, k, 0.88f);
-                }
-                EndUiGl();
-            }
             RoundPart(k, Vector2.zero, () =>
             {
-                for (int i = 0; i < n; i++)
+                float x = RackL + sk;
+                for (int i = 0; i < n; i++, x += kw + gap)
                 {
-                    var r = rows[i];
-                    r.x += 8f * hov[i];
-                    float l = lit[i];
-                    var acc = AccentOf(i);
-                    float tx = r.x + 70f, tw = r.xMax - tx - (keys[i].Key != null ? 46f : 8f);
-                    int size = 20;
-                    while (size > 14 && Ui.TextWidth(keys[i].Name, size, true) > tw)  // (narrow keys: the name shrinks to fit)
-                        size--;
-                    Ui.Label(new Rect(tx, r.y + 8f, tw, 26f), keys[i].Name, size, Color.Lerp(acc.WithAlpha(0.85f), Color.white, l), TextAnchor.MiddleLeft, true);
-                    Ui.Label(new Rect(tx, r.y + 32f, tw, 16f), keys[i].Desc, 10, acc.WithAlpha(0.55f + 0.4f * l), TextAnchor.MiddleLeft, true);
-                    if (keys[i].Key != null)  // its keyboard key, in a small box at the right
-                    {
-                        var kb = new Rect(r.xMax - 40f, r.center.y - 12f, 24f, 24f);
-                        Ui.RectEdge(kb, 1f, acc.WithAlpha(0.5f + 0.5f * l));
-                        Ui.Label(kb, keys[i].Key, 12, Color.Lerp(acc, Color.white, 0.3f + 0.5f * l), TextAnchor.MiddleCenter, true);
-                    }
+                    float pulse = keys[i].Lit ? 0.55f + 0.45f * Mathf.Sin(now * 4f) : 0f;  // a new rank: the key breathes gold
+                    if (DlProgramKey(resultsHover, i, new Rect(x, by, kw, kh), keys[i].Glyph, keys[i].Name, keys[i].Desc, keys[i].Key,
+                            keys[i].Lit ? CrtStyle.Gold : keys[i].Accent, pulse, k, k >= 1f))
+                        keys[i].Act();
                 }
                 if (!host)
-                    Ui.Label(new Rect(rows[n - 1].xMax + 30f, by, RackL + RackFull - rows[n - 1].xMax - 30f, kh), "Waiting for the host…", 16, CrtStyle.Dim, TextAnchor.MiddleRight, true);
+                    Ui.Label(new Rect(x, by, RackL + RackFull - x, kh), "Waiting for the host…", 16, CrtStyle.Dim, TextAnchor.MiddleRight, true);
             });
-            if (k >= 1f)
-                for (int i = 0; i < n; i++)
-                    if (Ui.HitArea(rows[i]))
-                        keys[i].Act();
         }
 
         /// A box of the results (the lobby loadout's panel, DkPanel, as the main menu's) that comes in with `k` 0..1 (faded, rising
