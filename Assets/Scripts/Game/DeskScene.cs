@@ -654,6 +654,7 @@ namespace Arena
             {
                 DrawDeskTextures();
                 DrawDeskNeonGlow();  // the sign's halo, under the menus (DeskNeonSign.cs)
+                DrawDeskLightCone();  // the overhead light's beam (DeskLightCone.cs)
                 DrawDeskRackGlow();  // the light bar's halo and the hovered rack's (DeskRack.cs)
             }
             return true;
@@ -1005,6 +1006,7 @@ namespace Arena
             BuildDeskMonitor(graphite, dark);
             BuildDeskMat();       // the dark mat under the computer and keyboard
             BuildDeskRack();      // the disk rack left of the PC and the light bar right of it (DeskRack.cs)
+            BuildDeskLightCone(); // a spot light above shining down in a cone (DeskLightCone.cs)
             BuildDeskKeyboard();  // back on the desk (owner, Nov 29; the neon sign stays off: BuildDeskNeonSign is kept, unused)
             BuildDeskTrackpad();  // the keyboard's trackpad (DeskTrackpad.cs)
             BuildDeskDisks();

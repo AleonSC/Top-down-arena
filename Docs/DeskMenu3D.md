@@ -4,6 +4,12 @@ Status: **built** (`Game/DeskScene.cs`, `Game/DeskMenu.cs`), not yet seen in Uni
 unit, the floating disks, the zoom and the digital menu replaced version 1 (the whole 2D menu shown on the glass).
 Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
+## Overhead light cone (Nov 29)
+
+A spot light out of view above the computer shines straight down on the desk in an 18° cone (shadows on), and the cone shows as
+a soft beam of pale haze, bright at the top fading to the desk (`DeskLightCone.cs`; drawn on the UI under the menus, as the
+built-in pipeline has no volumetric light).
+
 ## Trackpad (Nov 29)
 
 The keyboard has a trackpad module on its right end (`DeskTrackpad.cs`): a dark glass pad in a cyan rim and two buttons, a
