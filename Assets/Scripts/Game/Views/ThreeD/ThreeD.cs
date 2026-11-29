@@ -71,6 +71,12 @@ namespace Arena
             float d = hw * focal / (sw * 0.5f);
             var cam = new Vector3(look.X - fwd.x * d, look.Y - fwd.y * d, -fwd.z * d);
             PvBegin(cam, fwd, right, up, TdFov, false, d * 1.4f, d * 2f);
+            // The walls along the bottom of the screen (over the HUD, in front of the fight) see-through: from the depth of
+            // the floor at the screen's bottom edge, fading in over the next 45% of the way to the middle.
+            float down = (90f - tdTiltV + TdFov * 0.5f) * Mathf.Deg2Rad, near = cam.z / Mathf.Sin(down) * Mathf.Cos(TdFov * 0.5f * Mathf.Deg2Rad);
+            float off = cam.z * fwd.z;  // (runs sort by their depth along the floor: a floor point's true depth plus this)
+            pvWallFadeFrom = near + off;
+            pvWallFadeTo = near + (d - near) * 0.45f + off;
         }
 
         /// The floor point under the pointer, through the last frame's camera.

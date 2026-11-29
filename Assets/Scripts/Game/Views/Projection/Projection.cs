@@ -29,6 +29,11 @@ namespace Arena
         bool pvCamReady;        // the camera below was set by a frame drawn in a projected view
         bool pvEye;             // the camera is in your body (first person): your body, its floor drawing and the lights at your feet left out
         float pvFogFrom = 600f, pvFogSpan = 1600f;  // the haze: from this far ahead, full (0.65) this much further
+        Vector3 pvCardUp = new Vector3(0f, 0f, 1f);  // which way a card stands: straight up (first person), or leaning back to face the camera (3D)
+        float pvShakeX, pvShakeY;  // the screen shake in a view seen from outside (3D), in pixels
+        float pvWallFadeFrom, pvWallFadeTo;  // walls nearer than ..To fade, to PvWallFadeMin at ..From (3D: the near walls over the HUD); 0: none
+        bool pvWallNow;  // what's collected now is a wall or its lid
+        const float PvWallFadeMin = 0.4f;
 
         // The camera of the frame being drawn (arena x, y; z up).
         Vector3 pvCam, pvFwd, pvRight, pvUp;
@@ -43,7 +48,7 @@ namespace Arena
         bool pvBad;  // a corner of the triangle being drawn lies far from its card (a body's copy across a wrap): dropped
 
         // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
-        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card; }  // Clear: the depth a card shows fully at
+        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall; }  // Clear: the depth a card shows fully at
         readonly List<Vector3> pvV = new List<Vector3>(4096);
         readonly List<Color> pvC = new List<Color>(4096);
         readonly List<bool> pvGlowOf = new List<bool>(2048);
@@ -64,6 +69,10 @@ namespace Arena
         {
             pvFogFrom = fogFrom;
             pvFogSpan = fogSpan;
+            pvCardUp = eye ? new Vector3(0f, 0f, 1f) : up;
+            pvShakeX = eye ? 0f : shakeX;
+            pvShakeY = eye ? 0f : shakeY;
+            pvWallFadeFrom = pvWallFadeTo = 0f;
             pvProject = true;
             pvEye = eye;
             pvMode = 0;
@@ -89,7 +98,9 @@ namespace Arena
             if (!pvProject)
                 return;
             pvMode = 0;
+            pvWallNow = true;
             PvWalls();
+            pvWallNow = false;
             pvProject = false;
             PvFlush();
         }
@@ -283,7 +294,7 @@ namespace Arena
             {
                 if (dx * dx + dy * dy > pvReach2)
                     pvBad = true;
-                return PvToCam(pvAnchor.X + pvRight.x * dx, pvAnchor.Y + pvRight.y * dx, pvLift - dy);
+                return PvToCam(pvAnchor.X + pvRight.x * dx - pvCardUp.x * dy, pvAnchor.Y + pvRight.y * dx - pvCardUp.y * dy, pvLift - pvCardUp.z * dy);
             }
             if (pvMode == 2 || dx * dx + dy * dy > pvReach2)
                 pvBad = true;  // (your own body, or a corner far from its card: the triangle is dropped)
@@ -293,7 +304,8 @@ namespace Arena
             if (hl > 1e-4f) { hx /= hl; hy /= hl; }
             float side = dx * pvRight.x + dy * pvRight.y, along = dx * hx + dy * hy;
             float up = Mathf.Clamp(along, -pvBend, pvBend), flat = along - up;
-            return PvToCam(pvAnchor.X + pvRight.x * side + hx * flat, pvAnchor.Y + pvRight.y * side + hy * flat, pvLift + up);
+            return PvToCam(pvAnchor.X + pvRight.x * side + hx * flat + pvCardUp.x * up, pvAnchor.Y + pvRight.y * side + hy * flat + pvCardUp.y * up,
+                pvLift + pvCardUp.z * up);
         }
 
         /// The floor point (height z) under a screen pixel (GL pixels, y up) through the last frame's camera; false when it
@@ -336,7 +348,7 @@ namespace Arena
                 pvRuns[n - 1] = run;
             }
             else
-                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4 });
+                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow });
         }
 
         // --- Walls -------------------------------------------------------------------------------------------------------
@@ -503,6 +515,8 @@ namespace Arena
             {
                 pvFade = run.Card ? Mathf.Clamp01((run.Depth - 12f) / (run.Clear - 12f)) : 1f;  // a card right in your face fades out
                 pvFade *= pvFade;
+                if (run.Wall && pvWallFadeTo > 0f)  // (3D: the near walls see-through, so the fight behind them and the HUD read)
+                    pvFade = Mathf.Lerp(PvWallFadeMin, 1f, Mathf.Clamp01((run.Depth - pvWallFadeFrom) / (pvWallFadeTo - pvWallFadeFrom)));
                 if (pvFade <= 0f)
                     continue;
                 for (int i = run.From; i < run.To; i++)
@@ -602,7 +616,7 @@ namespace Arena
                     c = new Color(c.r + (PvFog.R - c.r) * f, c.g + (PvFog.G - c.g) * f, c.b + (PvFog.B - c.b) * f, c.a);
             }
             GL.Color(c);
-            GL.Vertex(new Vector3(v.x, v.y, 0f));
+            GL.Vertex(new Vector3(v.x + pvShakeX, v.y + pvShakeY, 0f));
         }
     }
 }

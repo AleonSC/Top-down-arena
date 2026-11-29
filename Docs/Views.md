@@ -1,7 +1,7 @@
 # Views: top-down, 3D and first person (design)
 
-Status: **step 2 built** (Nov 29): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D view in
-their folders, `Tools/Views/hooks.sh`. Next: step 3 (3D polish).
+Status: **step 3 built** (Nov 29): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D view in
+their folders, `Tools/Views/hooks.sh`, the 3D view's first polish. Next: step 4 (first models).
 
 ## Goal
 
@@ -56,8 +56,11 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    aim line on the floor; Settings → Gameplay → 3D view): `ThreeD/` camera over today's follow and zoom, tilt 50° (setting 35–70°), cards leaning back with the
    camera, walls `PvWallH` high, mouse ray aim, ToUi labels, culling by the camera's floor footprint. F8 cycles all three.
    Before/after previews.
-3. **3D polish**: shadows under raised bodies, wall tops and edges, lights on the walls, shots at chest height, readable
-   telegraphs (floor zones stay flat), the HUD's off-screen arrows.
+3. **3D polish** — **built**: in 3D, cards lean back to face the camera (`pvCardUp`), the screen shake moves the
+   projected picture (`pvShakeX/Y`), the walls along the bottom of the screen turn see-through (to 40%) so the HUD and
+   the fight behind them read (`pvWallFadeFrom/To`); shots already stand at chest height (`PvShotLift`), floor zones and
+   telegraphs lie flat, labels and off-screen arrows go through `PvToUi`. Left for later: light from shots and blasts
+   on the walls.
 4. **First models**: the `Models/` registry, the 3D Engineer as its first entry in both views, then the owner picks
    which things get models next (a sheet of previews per batch).
 5. **First person, fully playable**: audit and fix what doesn't work yet (ground-targeted abilities and their reticles,
