@@ -4,6 +4,11 @@ Status: **built** (`Game/DeskScene.cs`, `Game/DeskMenu.cs`), not yet seen in Uni
 unit, the floating disks, the zoom and the digital menu replaced version 1 (the whole 2D menu shown on the glass).
 Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
+## Trackpad (Nov 29)
+
+The keyboard has a trackpad module on its right end (`DeskTrackpad.cs`): a dark glass pad in a cyan rim and two buttons, a
+small glowing dot on it following the mouse.
+
 ## Disk rack and light bar (Nov 29)
 
 A smoked disk rack left of the PC holds a neat row of floppies on end, one a profile (up to 8) with its own disk art from
