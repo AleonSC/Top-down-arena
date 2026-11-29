@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The 3D desk of Who's playing? (Docs/DeskMenu3D.md), built from code (no scene assets) and seen by its own perspective camera:
-    /// a CRT monitor on a hard drive unit with the floppy slot in its front, on a desk, seen from above and in front, high in the view (no keyboard), in front of a backdrop
+    /// a CRT monitor on a hard drive unit with the floppy slot in its front, on a textured desk with the keyboard in front, seen from above and in front, in front of a backdrop
     /// (DeskBackdrops.cs), and the profiles' floppy disks as flat cards up close in an endless carousel laid out as the 2D one (the
     /// carousel's own place and clicks, DiskCarousel.cs; its keys and windows in DeskWho.cs). The monitor shows a standby screen until a disk is
     /// picked: the disk flies into the drive, the drive reads it, and the camera zooms into the glass, where the digital main menu
@@ -47,7 +47,7 @@ namespace Arena
         static readonly D3 DeskMon = new D3(0f, DeskDriveTop + DeskChin + DeskGlassH / 2f, 0f);  // the glass's centre
         static readonly D3 DeskSlot = new D3(0f, 0.4f, DeskDriveFront);    // the floppy slot's centre, on the drive's front
         const float DeskU = 0.19f;                                         // one key unit
-        static readonly D3 DeskKb = new D3(0f, 0.03f, -2.95f);             // the keyboard's centre on the desk, under the middle of the monitor
+        static readonly D3 DeskKb = new D3(0f, 0.03f, -1.7f);              // the keyboard's centre on the desk, just in front of the drive (above the side disks in the view)
         const float DeskDiskHalf = 0.58f, DeskDiskT = 0.035f;
         const float DeskCarDepth = 3.2f;                                   // how far in front of the camera the carousel's disks float
 
@@ -968,12 +968,12 @@ namespace Arena
             var dark = DeskMat(new Color(0.012f, 0.014f, 0.02f), 0.1f, 0f);
             deskTopMat = DeskMat(new Color(0.05f, 0.058f, 0.078f), 0.2f, 0.1f);
             DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -3.9f), new D3(9f, 0.1f, 6.1f)), deskTopMat);  // (on toward the camera, under the disks)
-            BuildDeskBackdrop();  // the scene behind: the Rainy night window (DeskBackdrops.cs)
+            BuildDeskBackdrop();  // the scene behind: the Server room (DeskBackdrops.cs)
+            DressDeskTop();       // the desk's gunmetal top with glowing circuit traces (DeskBackdrops.cs)
             deskBadgeMat = DeskMat(Color.white, 0.6f, 0.5f);
             BuildDeskDrive(dark);
             BuildDeskMonitor(graphite, dark);
-            // (no keyboard or neon sign since the owner's pick D of https://claude.ai/artifact/GWzchH2Vi6VvtAfRH6RWRy, then the desk
-            // back under the monitor, closer (Nov 29); BuildDeskKeyboard and BuildDeskNeonSign are kept, unused, for now)
+            BuildDeskKeyboard();  // back on the desk (owner, Nov 29; the neon sign stays off: BuildDeskNeonSign is kept, unused)
             BuildDeskDisks();
             deskRoot.SetActive(false);
             deskCam.enabled = false;

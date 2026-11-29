@@ -59,6 +59,12 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Keyboard back, fancy desk, server room (Nov 29)
+
+The keyboard is back, just in front of the drive (`DeskKb` z −1.7, above the side disks in the view); the desk top is dark
+gunmetal with a carbon weave, panel seams and glowing cyan circuit traces (`DressDeskTop`, `DeskTopTexture`, an emission map,
+tiled 3 × 2); the backdrop is the Server room (`deskBg = 4`). The camera is back above and in front (`DeskDir` (0, 0.5, −1)).
+
 ## Desk back, closer, rainy window (Nov 29)
 
 The owner's follow-up to D: the desk top is back (reaching toward the camera, under the disks), the camera closer (4.0 units
