@@ -64,6 +64,20 @@ namespace Arena
         V2 glShift;                    //   and moved to glShift on the UI canvas
         bool menuPreview;              // drawing an enemy for a menu tile (keeps it easy to see)
         string addressList;
+        volatile string localAddresses;  // this PC's addresses for the lobby's invite, looked up off the main thread (LookUpAddresses)
+
+        /// Listing the network interfaces can take a good part of a second (Windows): done on a worker thread at start and after each
+        /// host, so New run doesn't stall on it.
+        void LookUpAddresses() =>
+            System.Threading.ThreadPool.QueueUserWorkItem(_ => localAddresses = string.Join(", ", NetPeer.LocalAddresses().ToArray()));
+
+        /// The addresses for the invite: the last lookup (only the very first host before it's done waits for one).
+        string HostAddresses()
+        {
+            string s = localAddresses ?? string.Join(", ", NetPeer.LocalAddresses().ToArray());
+            LookUpAddresses();  // (fresh for next time: a network may have come up meanwhile)
+            return s;
+        }
 
         // Reset statics in case "Enter Play Mode Options" skips domain reloads.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -99,6 +113,7 @@ namespace Arena
             Game.StartDelay = LaunchFightAt;  // a longer GET READY than the sim default (LaunchIntro.cs)
             useGUILayout = false;  // nothing uses GUILayout or GUI.Window: skip the Layout pass, which ran all of OnGUI a second time per frame
             Application.runInBackground = true;  // keep hosting while alt-tabbed
+            LookUpAddresses();
             Application.targetFrameRate = 144;
             if (QualitySettings.antiAliasing < 4)
                 QualitySettings.antiAliasing = 4;  // smooth edges on everything drawn with GL (shapes, arcs, glows)
@@ -203,7 +218,7 @@ namespace Arena
             SaveMenuFields();
             if (session.Host(Port(), nameText, hostRole, weaponChoice, abilityChoice, kitChoice, ult: ultChoice))
             {
-                addressList = string.Join(", ", NetPeer.LocalAddresses().ToArray());
+                addressList = HostAddresses();
                 lobbyTab = ModeTabNow();  // a new lobby opens on the Game Mode screen (ModeScreenUi.cs)
                 modeScreenFirst = true;   // whose Back goes back to the main menu (ModeBlink.cs)
             }
@@ -822,9 +837,7 @@ namespace Arena
                     if (pacOpen)
                         DrawPacman();  // PacmanUi.cs
                     else if (deskLoad || deskEject)
-                    {
-                        // a disk going into (or out of) the desk's drive: the 3D scene plays it, nothing over it (DeskScene.cs)
-                    }
+                        DrawDeskWhoLeaving();  // a disk going into (or out of) the desk's drive: the 3D scene plays it, Who's playing?'s keys fading off it (DeskWho.cs)
                     else if (profTr)
                         DrawProfTr();  // the picker and the menu trading places (ProfileTransition.cs)
                     else if (whoOpen)

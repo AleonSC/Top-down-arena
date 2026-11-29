@@ -1688,7 +1688,7 @@ namespace Arena
         void ShowcaseFixedStep(float dt)
         {
             bool warming = session.Screen == AppScreen.Lobby && OnModeScreen && !LobbyLeaving;
-            if (warming)
+            if (warming && !ShowcaseHeldBack)
                 WarmShowcase();  // built while the Game Mode screen is up, so the lobby doesn't build a whole Game on its first frame
             if (showcase == null)
                 return;

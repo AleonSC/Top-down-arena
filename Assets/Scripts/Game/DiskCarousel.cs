@@ -117,7 +117,11 @@ namespace Arena
             }
             if (DeskOn)
             {
-                DrawDeskWho(live, editing);  // the desk's own keys and windows, in the loadout's style (DeskWho.cs)
+                float inA = Seg(Time.unscaledTime - deskWhoInAt, 0f, DeskWhoFade);  // (back from an eject: fading in)
+                if (inA < 1f)
+                    WithAlpha(inA, () => DrawDeskWho(live, editing));
+                else
+                    DrawDeskWho(live, editing);  // the desk's own keys and windows, in the loadout's style (DeskWho.cs)
                 return;
             }
             if (editing)

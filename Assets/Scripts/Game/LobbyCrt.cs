@@ -220,6 +220,7 @@ namespace Arena
         void StartNewRunCrt()
         {
             crtEntry = fxOn && !fxReduced;
+            lobbyWarm = false;
             HostGame();
             if (session.Screen != AppScreen.Lobby)
                 crtEntry = false;
@@ -410,6 +411,46 @@ namespace Arena
                 GUI.EndGroup();
             }
             DrawPowerOnOpen(pe);  // the lobby opens like a CRT warming up
+            if (deskPref && e < CrtGrowTo)
+            {
+                // the 3D desk's grid dive: the menu's glass stays on until the lobby's own takes over at CrtGrowTo (it faded out with
+                // the menu and cut back in before)
+                var oldAccent = CrtStyle.Accent;
+                CrtStyle.Accent = null;
+                try { DrawLobbyCrtGlassNow(t, 1f); }
+                finally { CrtStyle.Accent = oldAccent; }
+            }
+            if (!lobbyWarm && e >= LobbyWarmAt && e < CrtPiecesAt)
+            {
+                lobbyWarm = true;
+                WarmLobbyDraw();
+            }
+        }
+
+        /// The lobby is drawn once, out of sight, while the link log types (LobbyWarmAt): its first draw (fonts at new sizes, models,
+        /// the Game Mode page's first layout and, in the editor, the code's first run) was a hitch at the power-on, the boot's busiest
+        /// moment; here it only holds the typing for a moment.
+        const float LobbyWarmAt = 1.6f;
+        bool lobbyWarm;
+
+        /// New run's boot keeps the loadout preview (a whole Game, LobbyUi.cs WarmShowcase) from being built until ShowcaseWarmAt, after the
+        /// screen has grown (or the 3D desk's grid dive has ended): built on the lobby's first frame, it froze the boot's first moves.
+        const float ShowcaseWarmAt = 1.3f;
+        bool ShowcaseHeldBack => crtEntry && LobbyEntering && Mathf.Max(0f, enterT) < ShowcaseWarmAt;
+
+        void WarmLobbyDraw()
+        {
+            var ev = Event.current;
+            var keepMouse = ev.mousePosition;
+            bool keepNoHit = Ui.NoHit;
+            ev.mousePosition = new Vector2(-10000f, -10000f);  // (nothing lights up or plays its hover)
+            Ui.NoHit = true;
+            try { LobbyRevealed(new Rect(0f, H + 50f, 1f, 1f), 1f); }  // (off the bottom of the screen: GUI and GL both cut to it)
+            finally
+            {
+                ev.mousePosition = keepMouse;
+                Ui.NoHit = keepNoHit;
+            }
         }
 
         /// New run from the 3D desk's digital menu (DeskMenu.cs), in place of the runs screen growing to the window: the camera tips down
@@ -461,10 +502,10 @@ namespace Arena
             var at = new Rect(shown.x + dx, shown.y + dy, shown.width, shown.height);
             GUI.BeginGroup(at);
             GUI.BeginGroup(new Rect(-shown.x, -shown.y, W, H));
+            pieceGlOn = true;  // (before the back: the 3D desk's is the grid, whose GL lines showed past the reveal, the grid twice as bright)
+            pieceGlClip = at;
             if (CrtBlue)
                 DrawLobbyGreyBack(a);  // the grey screen opens over the boot's blue one
-            pieceGlOn = true;
-            pieceGlClip = at;
             var oldShift = uiShift;
             uiShift = new V2(oldShift.X + dx, oldShift.Y + dy);
             (revealDraw ?? DrawLobby)();

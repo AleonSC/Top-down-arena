@@ -11,7 +11,7 @@ namespace Arena
     /// which plays the disk's way back out to Who's playing? (DeskScene.cs). Over it all, the lobby's CRT glass (LobbyCrt.cs).
     public partial class ArenaApp
     {
-        bool deskMenuNoScene;   // drawn over the grid dive (DeskGridLobby.cs): the panels and title only, not the scene behind
+        bool deskMenuNoScene;   // drawn over the grid dive (DeskGridLobby.cs): the panels and title only, not the scene behind or the glass
         bool deskMenuNoModels;  // drawn clipped (New run's wipe, LobbyCrt.cs): the profile card's figure stays out
         float deskMenuClipY;    // and GL (which ignores GUI's clip) is cut to below this line
 
@@ -483,7 +483,7 @@ namespace Arena
             if (live && Ui.HitArea(ej) && EjectAvailable)
                 StartProfEject();
             DrawMenuSecondary(t, live);
-            if (paint)
+            if (paint && !deskMenuNoScene)  // (the grid dive keeps one glass on throughout instead, LobbyCrt.cs)
                 DrawLobbyCrtGlassNow(t, 1f);
         }
     }
