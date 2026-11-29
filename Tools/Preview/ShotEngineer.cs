@@ -80,6 +80,7 @@ static partial class Shot {
       put(EnemyType.Grunt, new V2(600f, 300f), MathX.Pi * 0.2f); put(EnemyType.Grunt, new V2(520f, 380f), MathX.Pi * 0.1f);
       put(EnemyType.Grunt, new V2(1080f, 520f), MathX.Pi * 1.1f);
       me.Aim = (new V2(600f, 300f) - me.Pos).Angle;
+      if (Environment.GetEnvironmentVariable("ENGWEAPON") != null) foreach (var ew in Defs.Weapons) if (ew.Id.ToString() == Environment.GetEnvironmentVariable("ENGWEAPON")) { me.Weapon = ew; break; }  // ENGWEAPON=<WeaponId>: hold that (RivetGun: the 3D Engineer, Views/Models/Engineer3D.cs)
       string er = Environment.GetEnvironmentVariable("ENGROLE");  // ENGROLE=tank|healer: that role's kit instead (a Vector Wall; Med Pylon and Safe Room)
       if (er != null) {
         var spawnM = typeof(Game).GetMethod("SpawnMinion", bf); var addZ = typeof(Game).GetMethod("AddZone", bf);

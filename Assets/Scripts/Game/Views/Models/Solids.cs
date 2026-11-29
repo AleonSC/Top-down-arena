@@ -1,0 +1,200 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Arena
+{
+    /// Real 3D models (Docs/Views.md): solids built in code (M3Box, M3Beam, M3Cyl: shaded boxes, beams and cylinders in a
+    /// body's frame, from EngFrame's mO/mDir/mSide/mU), drawn far to near (M3Flush). One model, two cameras:
+    ///   Top-down   an oblique view of the flat camera (M3P lifts a point up the screen by its height times M3Tilt), faces
+    ///              turned to the screen kept, shaded by a light from the upper left
+    ///   projected  (3D and first person, Projection/Projection.cs) the same solids at their real height (M3W), faces turned
+    ///              to the camera kept, sorted by their distance from it and sent straight into the projection
+    ///              (PvModelBegin / PvModelTri / PvModelEnd) instead of standing in the body's card
+    /// Models so far: the Engineer with the rivet gun (Engineer3D.cs), every other class as a figure (ClassFigure.cs).
+    public partial class ArenaApp
+    {
+        const float M3Tilt = 0.55f;  // Top-down: screen lift per unit of height
+
+        struct M3Face { public int P0, N; public Rgba Col; }
+        struct M3Solid { public float Depth; public int Order, F0, FN; }
+        readonly List<V2> m3Pts = new List<V2>(512);
+        readonly List<M3Face> m3Faces = new List<M3Face>(192);
+        readonly List<M3Solid> m3Solids = new List<M3Solid>(64);
+        V2 m3Up, m3Down, m3Right;   // screen up, down and right as arena directions (the camera's turn)
+        Vector3 m3L;                // the light: ground part in arena axes (x, y down), z up
+        float m3Bias;               // added to the next solids' depth (a decal on a bigger solid)
+        bool m3Pv;                  // this model goes through the projection (a camera view): its points in m3W, not m3Pts
+        readonly List<Vector3> m3W = new List<Vector3>(512);  // (arena x, y; z up)
+
+        void M3Begin()
+        {
+            m3Pts.Clear(); m3W.Clear(); m3Faces.Clear(); m3Solids.Clear(); m3Bias = 0f;
+            m3Pv = pvProject;
+            if (m3Pv)  // (the light keeps to the camera: from its upper left, in front)
+            {
+                V2 toCam = new V2(-pvFwd.x, -pvFwd.y);
+                toCam = toCam.Length > 1e-4f ? toCam / toCam.Length : new V2(0f, 1f);
+                m3Down = toCam; m3Up = -toCam; m3Right = new V2(pvRight.x, pvRight.y);
+            }
+            else
+            {
+                m3Up = UnrotateView(new V2(0f, -1f)); m3Down = -m3Up; m3Right = UnrotateView(new V2(1f, 0f));
+            }
+            V2 lg = m3Right * -0.5f + m3Down * 0.35f;
+            m3L = new Vector3(lg.X, lg.Y, 0.8f).normalized;
+        }
+
+        /// A body point (x along the aim, y right, z up) on the screen, as an arena point.
+        V2 M3P(Vector3 b) => mO + (mDir * b.x + mSide * b.y) * mU + m3Up * (b.z * mU * M3Tilt);
+
+        /// A body point at its real place: arena x, y and its height (z up), for the camera views.
+        Vector3 M3W(Vector3 b)
+        {
+            V2 g = mO + (mDir * b.x + mSide * b.y) * mU;
+            return new Vector3(g.X, g.Y, b.z * mU);
+        }
+
+        /// Toward the camera: how near a body point is (bigger is nearer).
+        float M3Depth(Vector3 b)
+        {
+            if (m3Pv)
+            {
+                var w = M3W(b);
+                return -PvToCam(w.x, w.y, w.z).z;
+            }
+            V2 g = (mDir * b.x + mSide * b.y) * mU;
+            return (g.X * m3Down.X + g.Y * m3Down.Y) * M3Tilt + b.z * mU;
+        }
+
+        /// A body direction in arena axes (x, y down, z up).
+        Vector3 M3N(Vector3 n)
+        {
+            V2 g = mDir * n.x + mSide * n.y;
+            return new Vector3(g.X, g.Y, n.z);
+        }
+
+        /// One face if it is turned to the camera: `pts` around it in order, `n` its outward normal (body axes).
+        void M3Face4(Vector3 n, Rgba col, bool lit, params Vector3[] pts)
+        {
+            Vector3 w = M3N(n);
+            if (m3Pv)
+            {
+                Vector3 at = M3W(pts[0]);
+                if (w.x * (pvCam.x - at.x) + w.y * (pvCam.y - at.y) + w.z * (pvCam.z - at.z) <= 0f)
+                    return;
+            }
+            else if (w.x * m3Down.X * M3Tilt + w.y * m3Down.Y * M3Tilt + w.z <= 0.001f)
+                return;
+            if (lit)
+            {
+                float d = Vector3.Dot(w.normalized, m3L);
+                float s = Mathf.Clamp(0.52f + 0.62f * d, 0.42f, 1.04f);
+                col = new Rgba(Mathf.Min(1f, col.R * s), Mathf.Min(1f, col.G * s), Mathf.Min(1f, col.B * s), col.A);
+            }
+            m3Faces.Add(new M3Face { P0 = m3Pv ? m3W.Count : m3Pts.Count, N = pts.Length, Col = col });
+            foreach (var p in pts)
+                if (m3Pv)
+                    m3W.Add(M3W(p));
+                else
+                    m3Pts.Add(M3P(p));
+        }
+
+        void M3Open(out int f0) => f0 = m3Faces.Count;
+
+        void M3Close(int f0, Vector3 centre)
+        {
+            if (m3Faces.Count > f0)
+                m3Solids.Add(new M3Solid { Depth = M3Depth(centre) + m3Bias * mU, Order = m3Solids.Count, F0 = f0, FN = m3Faces.Count - f0 });
+        }
+
+        /// A box on its own axes (unit, body frame) with half sizes h.
+        void M3OBox(Vector3 c, Vector3 ax, Vector3 ay, Vector3 az, Vector3 h, Rgba col, bool lit = true)
+        {
+            M3Open(out int f0);
+            Vector3 X = ax * h.x, Y = ay * h.y, Z = az * h.z;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                M3Face4(ax * s, col, lit, c + X * s - Y - Z, c + X * s + Y - Z, c + X * s + Y + Z, c + X * s - Y + Z);
+                M3Face4(ay * s, col, lit, c + Y * s - X - Z, c + Y * s + X - Z, c + Y * s + X + Z, c + Y * s - X + Z);
+                M3Face4(az * s, col, lit, c + Z * s - X - Y, c + Z * s + X - Y, c + Z * s + X + Y, c + Z * s - X + Y);
+            }
+            M3Close(f0, c);
+        }
+
+        /// A box on the body's axes: centre and half sizes.
+        void M3Box(float x, float y, float z, float hx, float hy, float hz, Rgba col, bool lit = true) =>
+            M3OBox(new Vector3(x, y, z), Vector3.right, Vector3.up, Vector3.forward, new Vector3(hx, hy, hz), col, lit);
+
+        /// A square beam from a to b (an arm), half thickness h.
+        void M3Beam(Vector3 a, Vector3 b, float h, Rgba col)
+        {
+            Vector3 ax = b - a;
+            float len = ax.magnitude;
+            if (len < 1e-4f) return;
+            ax /= len;
+            Vector3 ay = Vector3.Cross(Vector3.forward, ax);
+            if (ay.sqrMagnitude < 1e-4f) ay = Vector3.up;
+            ay.Normalize();
+            Vector3 az = Vector3.Cross(ax, ay);
+            M3OBox((a + b) * 0.5f, ax, ay, az, new Vector3(len * 0.5f + h * 0.6f, h, h), col);
+        }
+
+        /// A standing cylinder or cone (axis z): its base centre, radii at the bottom and top, height, sides.
+        void M3Cyl(float x, float y, float z0, float r0, float r1, float hgt, int n, Rgba col, bool lit = true)
+        {
+            M3Open(out int f0);
+            var bot = new Vector3[n]; var top = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                float a = MathX.Tau * i / n, c = Mathf.Cos(a), s = Mathf.Sin(a);
+                bot[i] = new Vector3(x + c * r0, y + s * r0, z0);
+                top[i] = new Vector3(x + c * r1, y + s * r1, z0 + hgt);
+            }
+            float slope = (r0 - r1) / Mathf.Max(0.01f, hgt);
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                float am = MathX.Tau * (i + 0.5f) / n;
+                M3Face4(new Vector3(Mathf.Cos(am), Mathf.Sin(am), slope), col, lit, bot[i], bot[j], top[j], top[i]);
+            }
+            M3Face4(Vector3.forward, col, lit, top);
+            M3Face4(Vector3.back, col, lit, bot);
+            M3Close(f0, new Vector3(x, y, z0 + hgt * 0.5f));
+        }
+
+        /// Draws the solids far to near.
+        void M3Flush()
+        {
+            m3Solids.Sort((a, b) => a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Order.CompareTo(b.Order));
+            foreach (var s in m3Solids)
+                for (int f = s.F0; f < s.F0 + s.FN; f++)
+                {
+                    var face = m3Faces[f];
+                    SetColor(Mc(face.Col));
+                    if (m3Pv)
+                    {
+                        for (int i = 1; i + 1 < face.N; i++)
+                            PvModelTri(m3W[face.P0], m3W[face.P0 + i], m3W[face.P0 + i + 1]);
+                        continue;
+                    }
+                    V2 a = m3Pts[face.P0];
+                    for (int i = 1; i + 1 < face.N; i++)
+                        Tri(a, m3Pts[face.P0 + i], m3Pts[face.P0 + i + 1]);
+                }
+            m3Solids.Clear();
+        }
+
+        /// The walk: the legs' swing (-1..1) and how strongly (0..1), and the move direction in the body frame.
+        void M3Walk(int id, out float swing, out float amt, out V2 mv)
+        {
+            swing = 0f; amt = 0f; mv = new V2(1f, 0f);
+            FeelState s;
+            if (id < 0 || !feel.TryGetValue(id, out s) || s.Speed < 8f)
+                return;
+            amt = Mathf.Clamp01(s.Speed / FeelWalkRef);
+            swing = Mathf.Sin((s.StepPhase + (s.Foot > 0 ? 1f : 0f)) * Mathf.PI);
+            mv = new V2(s.Dir.X * mDir.X + s.Dir.Y * mDir.Y, s.Dir.X * mSide.X + s.Dir.Y * mSide.Y);
+        }
+
+    }
+}

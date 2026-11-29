@@ -144,10 +144,12 @@ namespace Arena
             MFrame(0f, 0f, 0f, 1f, false);
             float rx = sh[0], ry = sh[1], w = Mathf.Sin(t * 3f) * 1.6f;
 
-            MEll(1f, 2f, rx + 2f, ry + 1f, new Rgba(0f, 0f, 0f, 0.28f));
             mTankLook = tankLookMock >= 0 && p.Kit == Kit.Soldier && role == 0 ? tankLookMock : -1;  // Tools/Preview only (TankSoldierMock.cs)
-            if (mTankLook >= 0) TankMockBody(K, RC, rx, ry, t);
-            else
+            bool figure = PvFigureBegin(p, K, RC, sh, role, t);  // a camera view: a standing figure, not the card (Views/Models/ClassFigure.cs)
+            if (!figure)
+                MEll(1f, 2f, rx + 2f, ry + 1f, new Rgba(0f, 0f, 0f, 0.28f));
+            if (!figure && mTankLook >= 0) TankMockBody(K, RC, rx, ry, t);
+            else if (!figure)  // (a figure has its own body)
             {
             ModelBack(p, kit, role, K, RC, rx, ry, w, t);
             if (p.Weapon.Id == WeaponId.MendersBow)
@@ -180,6 +182,7 @@ namespace Arena
             }
 
             // Arms and the weapon.
+            PvFigureArms();  // (a figure: at chest height)
             float sway = Mathf.Sin(t * 2.4f) * 1.2f, u = mU, wk = (0.8f + 0.2f * u) / u;
             int hold; float offX;
             HoldOf(p.Weapon.Id, out hold, out offX);
@@ -268,7 +271,9 @@ namespace Arena
             if (ammo)
                 DrawAmmoKnifeArms(p, K);  // your own arms in front, the knife in the right hand (OutOfAmmoLook.cs)
 
+            PvFigureHead(sh);  // (a figure: on top of its head)
             ModelHead(p, kit, role, K, RC, r, sh, t);
+            PvFigureEnd();
         }
 
         /// True when the weapon's own look draws the arms, gloves and weapon, held and swung, so the model leaves its own out (two

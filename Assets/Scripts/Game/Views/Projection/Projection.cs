@@ -185,6 +185,43 @@ namespace Arena
             PvGroupAt((at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y);
         }
 
+        // --- Real 3D models (Models/) ------------------------------------------------------------------------------------
+
+        int pvKeepMode;
+        V2 pvKeepAnchor;
+        float pvKeepLift, pvKeepBend, pvKeepReach2, pvKeepDepth, pvKeepClear;
+
+        /// A real 3D model (Models/) is drawn round `at` instead of the card it stands in: from here what's drawn lies on the
+        /// floor (its shadow), and its solids go straight in through PvModelTri, one group at its depth. False: draw
+        /// nothing (your own body, with the eye in it). Pair with PvModelEnd.
+        bool PvModelBegin(V2 at)
+        {
+            pvKeepMode = pvMode; pvKeepAnchor = pvAnchor; pvKeepLift = pvLift; pvKeepBend = pvBend;
+            pvKeepReach2 = pvReach2; pvKeepDepth = pvDepth; pvKeepClear = pvClear;
+            if (pvMode == 2)
+                return false;
+            pvMode = 0;
+            PvGroupAt((at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y);
+            return true;
+        }
+
+        /// One triangle of a model, corners in the arena (x, y; z up), in the current colour.
+        void PvModelTri(Vector3 a, Vector3 b, Vector3 c)
+        {
+            PvVtx(PvToCam(a.x, a.y, a.z));
+            PvVtx(PvToCam(b.x, b.y, b.z));
+            PvVtx(PvToCam(c.x, c.y, c.z));
+        }
+
+        /// Back to the card the model stood in (what's drawn after the body still stands with it).
+        void PvModelEnd()
+        {
+            pvMode = pvKeepMode; pvAnchor = pvKeepAnchor; pvLift = pvKeepLift; pvBend = pvKeepBend; pvReach2 = pvKeepReach2;
+            pvGroup++;
+            pvDepth = pvKeepDepth;
+            pvClear = pvKeepClear;
+        }
+
         /// A shot stands at chest height.
         void PvStandShot(Bullet b)
         {
