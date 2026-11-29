@@ -27,7 +27,7 @@ namespace Arena
         public const float TankRate = 0.9f;                 // seconds between shells
         public const float TankHit = 75f, TankBlastShare = 0.6f;  // a shell's direct hit; the blast round it does this share (45)
         public const float TankBlast = TankHit * TankBlastShare;
-        public const float TankBlastR = 95f, TankBlastMastered = 1.3f;
+        public const float TankBlastR = 140f, TankBlastMastered = 1.3f;
         public const float TankShellSpeed = 900f, TankRange = 620f, TankMinRange = 120f;
         public const float TankMuzzle = 62f;                // the shell leaves the barrel's end, this far ahead of you
         public const float TankBodyR = 40f;                 // the hull's reach for crushing
@@ -172,7 +172,7 @@ namespace Arena
         {
             foreach (var e in FoesInCircle(b.Pos, b.Splash, b.Pos, by: b.Owner))
                 HurtEnemy(e, b.Dmg * TankBlastShare, b.Owner);
-            BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.TankShell), b.Splash, 0.45f, Sfx.Explode);
+            BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.TankShell), b.Splash, 0.7f, Sfx.Explode);
             PropBlast(b.Pos, b.Splash, b.Owner);
             GateLockBlast(b.Pos, b.Splash, b.Owner);
         }

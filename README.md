@@ -492,8 +492,8 @@ you out of the sky (its shadow grows under you for 0.6 s, enemies within 120 px 
 drive it for **15 s**. Its **400 armour** takes damage before your shields and health (a steel bar over your health bar,
 with the time left as a hairline under it). You drive at 75% speed: the hull turns toward where you drive (it backs up
 rather than spinning round) and leaves tread marks, and the turret follows your cursor. **Fire** shoots a big explosive
-**shell** every 0.9 s (900 px/s): 75 to what it strikes and 45 to everything else within 95 px; a shell that hits
-nobody bursts at your cursor (120 to 620 px out) for 45. Small enemies you drive into are **run over** (killed outright);
+**shell** every 0.9 s (900 px/s): 75 to what it strikes and 45 to everything else within 140 px; a shell that hits
+nobody bursts at your cursor (120 to 620 px out) for 45. Each shot kicks the screen hard and bursts in a fireball with a shockwave, smoke and debris; the tank lands with a shake behind a red target reticle and kicks up dust as it drives. Small enemies you drive into are **run over** (killed outright);
 heavies and bosses take 25 and heavies are shoved 90 px, at most every 0.5 s each. Your weapon, its Alt, your abilities
 and the Dodge are locked while you're inside. The last 3 s the hull blinks red. It ends when the time runs out, the
 armour is gone, you go down or the wave is over: you hop out and the empty tank **blows up** (90 within 150 px), leaving
