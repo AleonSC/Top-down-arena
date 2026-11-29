@@ -370,6 +370,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 |---|---|---|---|---|---|---|
 | Kinetic Grasp | Tank | 1st, choice 1 | 12 s | - | Lifts 5, and the burst reaches 90 px. | Lift up to 4 enemies at your cursor into a knot that shields you until they die or you throw it; it bursts where it lands. |
 | Grand Sigil | Tank | ultimate | 75 s | - | It lasts 12 s. | A rune circle around you slows enemies, binds each one inside in a rune glyph for 2.5 s (no moving or shooting) and freezes their bullets, then fires them back. |
+| My Domain | Tank | ultimate | 90 s | - | It lasts 8 s, and stored hits land 50% harder. | Stop time in a huge circle around you for 6 s: enemies and their bullets freeze. Hits on frozen enemies are stored and land 25% harder when time starts again; the frozen bullets crumble. |
 | Arcane Tether | Healer | 1st, choice 1 | 12 s | - | It heals twice as much. | Pull the ally nearest your cursor to your side, safe and healed. |
 | Sanctum Sigil | Healer | ultimate | 80 s | - | It lasts 12 s. | A healing circle follows you and its runes burst on enemies. |
 | Telekinetic Crush | Dps | 1st, choice 1 | 8.5 s | - | The grip is 40% wider. | Toggle a grip at your cursor that lifts enemies and drags them round, on a force meter. Let go to slam them together, or fling them into walls. |

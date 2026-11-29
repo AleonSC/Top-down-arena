@@ -295,6 +295,9 @@ namespace Arena
                 case FxKind.Nova:
                     AddLight(fx.Pos, 230f, 0.5f * k2, rgb);
                     break;
+                case FxKind.DomainEnd:  // My Domain letting time go (MyDomainLook.cs)
+                    AddLight(fx.Pos, fx.Radius * 1.4f, 0.6f * k2, new Rgba(1f, 0.85f, 0.5f));
+                    break;
                 case FxKind.GraspBurst:  // Kinetic Grasp's knot landing (ArcanistLook.cs)
                     AddLight(fx.Pos, fx.Radius * 2f + 60f, 0.5f * k2, new Rgba(0.75f, 0.6f, 1f));
                     break;
