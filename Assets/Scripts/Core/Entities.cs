@@ -73,6 +73,9 @@ namespace Arena
         DiveHit,
         DiveReset,
         DiveRush,
+        DomainEnd,  // DomainEnd: My Domain ending, the clock snapping shut (Radius = its reach; Core/MyDomain.cs, Game/MyDomainLook.cs)
+        DomainHit,  // DomainHit: an enemy's stored hits landing as My Domain ends (Radius = the damage, Pos = the enemy)
+        DomainSand,  // DomainSand: a frozen enemy shot crumbling to sand as My Domain ends
         DoubleBarrel,
         DragonBite,
         DragonFangBite,  // a Dragon Fang Kunai bite: Pos the enemy, Pos2 (bullet id, bites so far; 0: it fades), Radius the flash (DragonFang.cs, Game/DragonFangLook.cs)
@@ -1402,6 +1405,8 @@ namespace Arena
         public byte CatNap;                 // replicated: 0, 1 marked by a prowling cat, 2 + tenths left asleep (SleepyCat.cs)
         public float SigilT;                // replicated (in 1/60 s): a Grand Sigil's rune bind on it, seconds since the runes rose, 0 none (Arcanist.cs)
         public float SigilImmuneT;          // host: until a Grand Sigil can bind it again
+        public float DomainStored;          // replicated (whole points): hits taken while My Domain held it in stopped time, landing as it lets go (MyDomain.cs)
+        public float DomainMult = 1f;       // host: what the stored hits are multiplied by when they land (MdRelease, mastered MdReleaseMastered)
         public int LastHitBy;
         public bool HeartKill;              // host: a Heartbeat wave killed it, so it drops a blood orb (Heartbeat.cs)
         public bool Dormant;                // replicated: asleep in an unseen room until it is seen or hit (DormantGroups.cs): no moving, shooting or counting for the wave

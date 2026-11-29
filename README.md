@@ -264,6 +264,12 @@ The **Tank** Arcanist:
   circle it (1.15 s), then snap into a glyph that binds it for 2.5 s: it can't move or shoot, and still takes full damage. Once
   the glyph breaks, that enemy can't be bound again for 3 s. Enemy bullets freeze where they meet its rim; when it ends, every frozen
   bullet (up to 80) flies straight back out as a spectral blade (14). Mastered: 12 s.
+- **My Domain** (ultimate, key 1 of the Ultimate row, 90 s): a 300 px clock face opens round you, fixed where you cast, and
+  time stops inside it for 6 s. Enemies inside can't move, turn or shoot (bosses only slow, to 25%), and enemy bullets stop
+  where they are. Your team moves and fights as normal. Hits on a frozen enemy don't land yet: they're stored (the gold number
+  over it) and land 25% harder the moment time starts again, when the circle ends or if the enemy is pushed out. As it ends, every
+  bullet still frozen inside crumbles to sand. The hour hand sweeps once round the face as the timer. Mastered: 8 s, and
+  stored hits land 50% harder.
 
 The **Healer** Arcanist:
 

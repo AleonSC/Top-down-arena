@@ -28,7 +28,7 @@ namespace Arena
             Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireArcanist(p, aim, muzzle, dmg, extra),
             Ability = (g, p, id, target) => g.ArcanistAbility(p, id, target),
             Tick = (g, dt) => g.TickArcanist(dt),
-            TickEnemy = (g, e, dt) => g.TickSigilBind(e, dt),
+            TickEnemy = (g, e, dt) => { g.TickSigilBind(e, dt); g.TickDomainHold(e); },  // (My Domain's stored hits: MyDomain.cs)
         };
 
         // --- Numbers ---
@@ -1035,26 +1035,33 @@ namespace Arena
 
         // Kinetic Field and the sigil's rim, on every game (MoveBullets)
 
-        readonly List<Zone> arcSigils = new List<Zone>();
+        readonly List<Zone> arcSigils = new List<Zone>(), arcDomains = new List<Zone>();
         readonly List<Player> arcFields = new List<Player>();
 
         void PrepareArcBullets()
         {
             arcSigils.Clear();
+            arcDomains.Clear();
             arcFields.Clear();
             foreach (var z in Zones.Values)
                 if (z.Kind == ZoneKind.GrandSigil)
                     arcSigils.Add(z);
+                else if (z.Kind == ZoneKind.MyDomain)
+                    arcDomains.Add(z);  // My Domain (MyDomain.cs)
             foreach (var p in Players.Values)
                 if (p.Kit == Kit.Arcanist && !p.Downed)
                     arcFields.Add(p);
         }
 
-        /// An enemy shot's speed share here: 0 frozen on a Grand Sigil's rim, FieldSlow near an Arcanist (Kinetic Field), else 1.
+        /// An enemy shot's speed share here: 0 frozen on a Grand Sigil's rim or in My Domain, FieldSlow near an Arcanist (Kinetic
+        /// Field), else 1.
         float ArcShotSpeed(Bullet b)
         {
-            if ((arcSigils.Count == 0 && arcFields.Count == 0) || !Defs.IsEnemyShot(b.Kind))
+            if ((arcSigils.Count == 0 && arcFields.Count == 0 && arcDomains.Count == 0) || !Defs.IsEnemyShot(b.Kind))
                 return 1f;
+            foreach (var z in arcDomains)
+                if (InDomain(z, b.Pos))
+                    return 0f;
             foreach (var z in arcSigils)
                 if (OnSigilRim(z, b.Pos))
                     return 0f;
@@ -1215,6 +1222,8 @@ namespace Arena
         {
             if (z.Kind == ZoneKind.GrandSigil)
                 ReleaseSigil(z);
+            else if (z.Kind == ZoneKind.MyDomain)
+                EndDomain(z);  // MyDomain.cs
         }
 
         // --- Network: the player's Arcanist fields (SyncPlayer) ---------------------------------

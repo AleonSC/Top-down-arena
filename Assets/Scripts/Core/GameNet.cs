@@ -871,9 +871,12 @@ namespace Arena
             {
                 e.Brittle = e.BrittleT > 0f;
                 e.Dazzled = e.DazzleT > 0f;
-                elem = (e.Brittle ? 1 : 0) | (e.Dazzled ? 2 : 0);
+                elem = (e.Brittle ? 1 : 0) | (e.Dazzled ? 2 : 0) | (e.DomainStored >= 1f ? 4 : 0);
             }
-            s.Byte(ref elem);  // Brittle (Brittle.cs) and Dazzled (Dazzled.cs)
+            s.Byte(ref elem);  // Brittle (Brittle.cs), Dazzled (Dazzled.cs), and 4: hits stored in My Domain (MyDomain.cs)
+            int domainStored = !s.Reading ? Math.Min(30000, (int)e.DomainStored) : 0;
+            if ((elem & 4) != 0)
+                s.Short(ref domainStored);
             int catNap = !s.Reading ? e.CatNap : 0;
             s.Byte(ref catNap);  // a Sleepy Cat's mark, or its sleep's tenths left (SleepyCat.cs)
             int sigil = !s.Reading && e.SigilT > 0f ? Math.Min(255, 1 + (int)(e.SigilT * 60f)) : 0;
@@ -900,6 +903,7 @@ namespace Arena
                 e.FpBrands = (byte)fpBrands;
                 e.Brittle = (elem & 1) != 0;
                 e.Dazzled = (elem & 2) != 0;
+                e.DomainStored = (elem & 4) != 0 ? domainStored : 0f;
                 e.CatNap = (byte)catNap;
                 e.SigilT = sigil > 0 ? (sigil - 1) / 60f + 0.0001f : 0f;
                 e.BlastOwner = blastStacks > 0 ? blastOwner : 0;
