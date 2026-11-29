@@ -78,8 +78,11 @@ namespace Arena
             DockTrails(new Rect(CabX, CabY, CabW + 2f, CabH + 2f), a => DockDrawerIn(a), CrtStyle.Ink);  // (docking: WindowAnim.cs)
             float bootH = Mathf.Min(H, HoloBoot.SoftClip(cabBootRect, cabBootE));
             GUI.BeginGroup(new Rect(dx, 0f, CabX + CabW + 2f + 60f, bootH));
-            CrtKit.LoadoutBox(new Rect(CabX, CabY, CabW + 2f, CabH + 2f), !CabNeon);
-            if (cabGlass)  // the pause and lobby menus: the Tab screen's hologram glass (TabHolo.cs)
+            if (deskLook)
+                DlPanel(new Rect(CabX, CabY, CabW + 2f, CabH + 2f));  // the 3D desk menu's see-through box (DeskMenuLook.cs)
+            else
+                CrtKit.LoadoutBox(new Rect(CabX, CabY, CabW + 2f, CabH + 2f), !CabNeon);
+            if (cabGlass && !deskLook)  // the pause and lobby menus: the Tab screen's hologram glass (TabHolo.cs)
             {
                 DrawHoloGlass(new Rect(CabX + 1f, CabY + 1f, CabW, CabH), WinNow);
                 CabShade(new Rect(CabX + 1f, CabY + 1f, CabW, CabH));
@@ -91,9 +94,15 @@ namespace Arena
             bool tight = hr.height < 90f;
             float ty = tight ? 2f : 6f, th = tight ? 46f : 56f, sy = tight ? 50f : 64f;
             float ha = age - (Dock ? 0.14f : 0.5f);  // (docking, the title types as the box lands)
-            if (ha > 0f || calm)  // a thin rule under the title and its line
+            cabScreen = screen ?? new Rect(26f, 150f, CabInW, 456f);
+            if (deskLook)
+            {
+                if (calm || ha >= 0f)
+                    DlDrawerHeader(hr, CabText("cab.title", title, Dock ? 0.16f : 0.8f), string.IsNullOrEmpty(sub) ? "" : CrtKit.Typed("cab.sub", sub.ToUpperInvariant(), now, calm, -10f), tight, screen == null);
+            }
+            else if (ha > 0f || calm)  // a thin rule under the title and its line
                 Ui.Fill(new Rect(hr.x, hr.yMax + 4f, hr.width, 1f), CrtUi.T(new Color(0.12f, 0.23f, 0.4f)));
-            if (calm || ha >= 0f)
+            if (!deskLook && (calm || ha >= 0f))
             {
                 int size = Mathf.Min(titleSize, 40);
                 while (size > 16 && CrtUi.TitleWidth(title, size) > hr.width - 60f)
@@ -113,7 +122,6 @@ namespace Arena
             }
 
             // The options screen.
-            cabScreen = screen ?? new Rect(26f, 150f, CabInW, 456f);
             cabScreenAge = age;  // (its keys come in under the box's sweep, KeyOpening)
             cabScreenOpen = true;
             cabScreenOn = calm || cabScreenAge >= 0f;
@@ -195,6 +203,8 @@ namespace Arena
             string s = string.IsNullOrEmpty(line) ? null : CrtKit.Typed(slot + ".s", line, WinNow, FxCalm, -10f);
             if (s != null && s.Length == 0)
                 s = " ";  // (the two-line layout holds while the line is still typing)
+            if (deskLook)
+                return DlDrawerKey(r, i, icon, n, s, key, tag, tagColor, on, danger);
             bool clicked = CrtKit.Key(r, n, s, icon, on, FxCalm, WinNow, null, r.height >= 54f ? 24 : 20, col, danger);
             bool inv = on || (GUI.enabled && r.Contains(Event.current.mousePosition));
             Color tc = CrtKit.SoftText(danger ? CabDanger : col, inv);
@@ -384,8 +394,11 @@ namespace Arena
                 GUI.BeginGroup(new Rect(0f, 0f, W, HoloBoot.SoftClip(cabWinRect, cabWinBootE)));
             if (cabWinOn)
             {
-                CrtKit.LoadoutBox(cabWinRect, !CabNeon);
-                if (cabKind != 0)  // a Settings section, How to play or a profile option: the Tab screen's hologram glass (TabHolo.cs)
+                if (deskLook)
+                    DlPanel(cabWinRect);
+                else
+                    CrtKit.LoadoutBox(cabWinRect, !CabNeon);
+                if (cabKind != 0 && !deskLook)  // a Settings section, How to play or a profile option: the Tab screen's hologram glass (TabHolo.cs)
                 {
                     DrawHoloGlass(new Rect(cabWinRect.x + 1f, cabWinRect.y + 1f, cabWinRect.width - 2f, cabWinRect.height - 2f), WinNow);
                     CabShade(new Rect(cabWinRect.x + 1f, cabWinRect.y + 1f, cabWinRect.width - 2f, cabWinRect.height - 2f));
@@ -448,15 +461,20 @@ namespace Arena
         {
             float x = DrawerPanel.x + 28f, w = DrawerPanel.width - 56f, y = DrawerPanel.y;
             string t = WinText("win.title", title);
-            CrtUi.Title(new Rect(x, y + 12f, w - 90f, 44f), t, 34, CrtStyle.Ink, TextAnchor.MiddleLeft, FxCalm);
-            if (FxCalm || Mathf.FloorToInt(Time.unscaledTime * 2f) % 2 == 0)
+            if (deskLook)
+                DlWindowHeader(x, y, w, t, string.IsNullOrEmpty(sub) ? null : WinText("win.sub", sub));
+            else
             {
-                float tw = t.Length == 0 ? 0f : CrtUi.TitleWidth(t, 34);
-                Ui.Fill(new Rect(x + 4f + tw, y + 24f, 14f, 22f), CrtStyle.Ink);
+                CrtUi.Title(new Rect(x, y + 12f, w - 90f, 44f), t, 34, CrtStyle.Ink, TextAnchor.MiddleLeft, FxCalm);
+                if (FxCalm || Mathf.FloorToInt(Time.unscaledTime * 2f) % 2 == 0)
+                {
+                    float tw = t.Length == 0 ? 0f : CrtUi.TitleWidth(t, 34);
+                    Ui.Fill(new Rect(x + 4f + tw, y + 24f, 14f, 22f), CrtStyle.Ink);
+                }
+                if (!string.IsNullOrEmpty(sub))
+                    Ui.Label(new Rect(x + 2f, y + 54f, w - 4f, 34f), WinText("win.sub", sub), 13, CabSoft, TextAnchor.UpperLeft, false, true);
+                DashLine(x, y + 90f, w);
             }
-            if (!string.IsNullOrEmpty(sub))
-                Ui.Label(new Rect(x + 2f, y + 54f, w - 4f, 34f), WinText("win.sub", sub), 13, CabSoft, TextAnchor.UpperLeft, false, true);
-            DashLine(x, y + 90f, w);
             if (cabKind != 0 && drawerPanelAt == null && DkKey(new Rect(DrawerPanel.xMax - 28f - 46f, y + 16f, 46f, 36f), "X", false, FxCalm, size: 18))
                 CloseCabWindow();
         }

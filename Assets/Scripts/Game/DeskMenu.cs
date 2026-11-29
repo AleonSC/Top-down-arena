@@ -171,6 +171,52 @@ namespace Arena
                     DlRing(c, 0.48f * h, w, col, -MathX.Pi / 2f + 0.65f, MathX.Tau - 1.3f);
                     DlLine(c + new V2(0f, -0.66f * h), c + new V2(0f, -0.08f * h), w, col);
                     break;
+                case 5:  // help: a question mark
+                    DlRing(c + new V2(0f, -0.28f * h), 0.32f * h, w, col, -MathX.Pi * 1.05f, MathX.Pi * 1.55f);
+                    DlLine(c + new V2(0.04f * h, 0.04f * h), c + new V2(0f, 0.28f * h), w, col);
+                    Circle(c + new V2(0f, 0.56f * h), w * 1.1f, col, 10);
+                    break;
+                case 6:  // back: an arrow to the left
+                    DlLine(c + new V2(0.6f * h, 0f), c + new V2(-0.6f * h, 0f), w, col);
+                    DlLine(c + new V2(-0.6f * h, 0f), c + new V2(-0.15f * h, -0.45f * h), w, col);
+                    DlLine(c + new V2(-0.6f * h, 0f), c + new V2(-0.15f * h, 0.45f * h), w, col);
+                    break;
+                case 7:  // audio: a speaker and two sound waves
+                    {
+                        V2 p0 = c + new V2(-0.7f * h, -0.2f * h), p1 = c + new V2(-0.42f * h, -0.2f * h), p2 = c + new V2(-0.1f * h, -0.5f * h),
+                            p3 = c + new V2(-0.1f * h, 0.5f * h), p4 = c + new V2(-0.42f * h, 0.2f * h), p5 = c + new V2(-0.7f * h, 0.2f * h);
+                        DlLine(p0, p1, w, col); DlLine(p1, p2, w, col); DlLine(p2, p3, w, col); DlLine(p3, p4, w, col); DlLine(p4, p5, w, col); DlLine(p5, p0, w, col);
+                        DlRing(c + new V2(-0.1f * h, 0f), 0.36f * h, w, col, -0.75f, 1.5f);
+                        DlRing(c + new V2(-0.1f * h, 0f), 0.66f * h, w, col, -0.75f, 1.5f);
+                        break;
+                    }
+                case 8:  // visual effects: a four-point spark
+                    {
+                        float pulse = 1f + 0.08f * Mathf.Sin(t * 3f);
+                        for (int i = 0; i < 4; i++)
+                        {
+                            float ang = i * MathX.Pi / 2f - MathX.Pi / 2f;
+                            var tip = c + V2.FromAngle(ang) * 0.72f * h * pulse;
+                            DlLine(c + V2.FromAngle(ang - MathX.Pi / 4f) * 0.2f * h, tip, w, col);
+                            DlLine(tip, c + V2.FromAngle(ang + MathX.Pi / 4f) * 0.2f * h, w, col);
+                        }
+                        break;
+                    }
+                case 9:  // gameplay: a crosshair
+                    DlRing(c, 0.42f * h, w, col);
+                    DlLine(c + new V2(0f, -0.7f * h), c + new V2(0f, -0.2f * h), w, col);
+                    DlLine(c + new V2(0f, 0.2f * h), c + new V2(0f, 0.7f * h), w, col);
+                    DlLine(c + new V2(-0.7f * h, 0f), c + new V2(-0.2f * h, 0f), w, col);
+                    DlLine(c + new V2(0.2f * h, 0f), c + new V2(0.7f * h, 0f), w, col);
+                    break;
+                case 10:  // keybinds: a keycap with a letter mark
+                    {
+                        V2 a = c + new V2(-0.62f * h, -0.5f * h), b = c + new V2(0.62f * h, -0.5f * h), d = c + new V2(0.62f * h, 0.5f * h), e = c + new V2(-0.62f * h, 0.5f * h);
+                        DlLine(a, b, w, col); DlLine(b, d, w, col); DlLine(d, e, w, col); DlLine(e, a, w, col);
+                        DlLine(c + new V2(-0.3f * h, 0.18f * h), c + new V2(0.3f * h, 0.18f * h), w, col);
+                        DlLine(c + new V2(-0.3f * h, -0.16f * h), c + new V2(0.1f * h, -0.16f * h), w, col);
+                        break;
+                    }
             }
         }
 
