@@ -371,6 +371,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Kinetic Grasp | Tank | 1st, choice 1 | 12 s | - | Lifts 5, and the burst reaches 90 px. | Lift up to 4 enemies at your cursor into a knot that shields you until they die or you throw it; it bursts where it lands. |
 | Grand Sigil | Tank | ultimate | 75 s | - | It lasts 12 s. | A rune circle around you slows enemies, binds each one inside in a rune glyph for 2.5 s (no moving or shooting) and freezes their bullets, then fires them back. |
 | Arcane Tether | Healer | 1st, choice 1 | 12 s | - | It heals twice as much. | Pull the ally nearest your cursor to your side, safe and healed. |
+| Possess | Healer | 1st, choice 2 | 14 s | - | It lasts 7 s. | Take over the regular enemy nearest your cursor for 5 s and fight with its attack; half its damage heals your most-hurt ally. Your body is left behind as a statue, and enemies ignore you both. |
 | Sanctum Sigil | Healer | ultimate | 80 s | - | It lasts 12 s. | A healing circle follows you and its runes burst on enemies. |
 | Telekinetic Crush | Dps | 1st, choice 1 | 8.5 s | - | The grip is 40% wider. | Toggle a grip at your cursor that lifts enemies and drags them round, on a force meter. Let go to slam them together, or fling them into walls. |
 | Runic Array | Dps | ultimate | 65 s | - | It lasts 9 s. | Open a rune rift behind you that pours homing blades at enemies near your cursor. |
