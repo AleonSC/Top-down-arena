@@ -768,8 +768,8 @@ namespace Arena
                     z.Pos = follow.Pos;
                 if (z.T <= 0f)
                 {
-                    if (z.Kind == ZoneKind.GrandSigil)
-                        ArcZoneEnds(z);  // the sigil sends its frozen shots back (Arcanist.cs)
+                    if (z.Kind == ZoneKind.GrandSigil || z.Kind == ZoneKind.MyDomain)
+                        ArcZoneEnds(z);  // the sigil sends its frozen shots back; My Domain's crumble (Arcanist.cs, MyDomain.cs)
                     if (z.Kind == ZoneKind.TrojanHorse)
                         EndHorse(z, false);  // Sally Forth (TrojanHorse.cs)
                     if (IsHospZone(z.Kind))
@@ -897,7 +897,7 @@ namespace Arena
                     TickSleepyCat(z, dt);  // SleepyCat.cs
                     continue;  // (its own tick: nothing below applies)
                 }
-                if (z.Kind == ZoneKind.TortoiseOracle)
+                if (z.Kind == ZoneKind.TortoiseOracle || z.Kind == ZoneKind.MyDomain)
                     continue;  // every screen works its effects out from the zone (TortoiseOracle.cs): nothing below applies
                 if (z.Kind == ZoneKind.HoneyRaid)
                 {

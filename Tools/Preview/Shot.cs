@@ -7,7 +7,8 @@ static partial class Shot {
 
   // The preview's "now" for made-up saves: fixed, so their dates (and uishots.sh -r compares) don't change.
   public static readonly DateTime Now = new DateTime(2026, 11, 7, 18, 0, 0, DateTimeKind.Utc);
-  static void Step(Session s) { s.Poll(); s.Game.FixedStep(1f/60f, new PlayerInput()); s.Game.Update(1f/60f); }
+  static void Step(Session s) { s.Poll(); s.Game.FixedStep(1f/60f, s == host && HostInput != null ? HostInput() : new PlayerInput()); s.Game.Update(1f/60f); }
+  static Func<PlayerInput> HostInput;  // a scene's own input for you, each step of a live clip (ShotMyDomain.cs)
   static bool heraldOn, eclipseOn;
   static bool devourOn;
   // Two made-up saved runs and a profile in a temp folder, for the menu's Continue list, Records and the lobby.
