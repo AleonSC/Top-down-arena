@@ -1,6 +1,6 @@
 # In-game wiki
 
-Status: built (Nov 24 2026): steps 1-4; Nov 29 2026: the index rework (categories, preview, Recent; step 5): the registry and references, more kinds, the WIKI screen on the main menu and everywhere
+Status: built (Nov 24 2026): steps 1-4; Nov 29 2026: the index rework, entry pages and the co-op dock (steps 5-7): the registry and references, more kinds, the WIKI screen on the main menu and everywhere
 else (Wiki key, pause and lobby rows), and the eyedropper.
 
 ## What it is
@@ -64,4 +64,13 @@ content joins with no extra work.
    Runs & items, Recent) with match counts; the wiki screen over a run is wide (up to 1100 x 632) with them as a rail, the list and a
    preview of the selected row (name, text cut to fit, first six links, OPEN PAGE); the bay keeps one column with a ‹ › category strip.
    ↑↓ select, Tab / Shift+Tab change category, Enter opens the selection. Preview: `WIKISCREEN=<query> WIKISHELF=<n> WIKISEL=<row>`.
-   Next ideas: pins (saved on the profile), not-met-yet entries, the structured boss page (design B), the in-run side dock (design C).
+6. **Built: entry pages** (design B, `Game/WikiDossier.cs`): on the wide screen a page has a trail, ‹ BACK and PIN, the text on the left
+   and its sections as tabs on the right: a boss's PHASES (`WikiPhasesOf`; the bar from each phase's range in its line, `WikiPhaseRange`;
+   the phases fold open onto their attack cards), a phase's ATTACKS, LINKED (links and names in its text) and MENTIONED BY, as cards
+   grouped by category. Tab steps through them. The bay and the dock keep the one-column page (with PIN).
+7. **Built: the co-op dock** (design C, `Game/WikiDock.cs`): in a co-op run the Wiki key opens a 340 px dock on the right (non-modal,
+   the F1 dock's mouse rules); its search box takes the keyboard only once clicked. Home: THIS FIGHT (the biggest boss alive, the phase
+   its health is in, that phase's attacks), PINNED, YOUR BUILD. EXPAND: the full screen. Pins: PIN on a page, saved in PlayerPrefs
+   (`wikiPins`), a Pinned category. The eyedropper's tag adds one line of the entry's text. Solo runs keep the full, pausing screen.
+   Preview: `WIKISCREEN= WIKIBOSS=Warden,0.5 Tools/Preview/shot.sh x hud 6 3 2`.
+   Next ideas: not-met-yet entries (needs what each profile has met), entry art on the page, pins per profile.

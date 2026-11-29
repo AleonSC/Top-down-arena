@@ -21,10 +21,13 @@ namespace Arena
         bool wikiPickSticky;       // PICK in the wiki: the eyedropper stays on until a click picks something or Esc
         bool wikiPickPaused;       // the wiki had paused a solo run when PICK hid it: it stays paused while you pick
         WikiEntry wikiPickTarget;  // what a click would open (drawn in the tag)
+        WikiEntry wikiPickLineFor; // the tag's one line of text, cut for this entry
+        string wikiPickLine;
         const float WikiTapLen = 0.3f;  // held shorter than this with no pick: a tap
 
         void InitWikiScreen()
         {
+            InitWikiDock();
             if (screenWiki != null)
                 return;
             screenWiki = new UiScreen("wiki", DrawWikiScreen)
@@ -58,6 +61,8 @@ namespace Arena
                 if (!menuWikiOpen)
                     ToggleMenuWiki();
             }
+            else if (WikiDockWanted && !screenWiki.IsOpen)
+                OpenWikiDock();  // a co-op run: the side dock, the run goes on (WikiDock.cs)
             else if (!screenWiki.IsOpen)
             {
                 OpenScreen(screenWiki);
@@ -98,6 +103,8 @@ namespace Arena
                 wikiPicked = false;
             }
             bool held = wikiKeyDown && Keybinds.Held(KeyAction.Wiki);
+            if (WikiDockOpen && !WikiDockWanted)
+                CloseScreen(screenWikiDock);  // the run ended (or went solo) under it
             if (wikiPickSticky && (WikiOpenNow || session.Screen == AppScreen.Game && game.State != MatchState.Fighting && game.State != MatchState.Intermission && !game.Paused))
                 EndWikiPick();  // the wiki came back, or the run ended under it
             wikiPicking = (held || wikiPickSticky) && !WikiOpenNow && !ModalScreenOpen;
@@ -108,6 +115,8 @@ namespace Arena
                 {
                     if (screenWiki.IsOpen)
                         CloseScreen(screenWiki);
+                    else if (WikiDockOpen)
+                        CloseScreen(screenWikiDock);
                     else if (menuWikiOpen && MenuMachineShown)
                         ToggleMenuWiki();
                     else
@@ -335,15 +344,31 @@ namespace Arena
                     sb.Append(i == 0 ? "" : " · ").Append(wikiPickStatuses[i].Name.ToUpperInvariant());
                 fx = sb.Append("  (RIGHT CLICK: ").Append(wikiPickStatuses[0].Name.ToUpperInvariant()).Append(')').ToString();
             }
+            // A line of what it is under the name (its text, cut to one line), so a glance often answers without opening it.
+            if (t != wikiPickLineFor)
+            {
+                wikiPickLineFor = t;
+                wikiPickLine = t == null || string.IsNullOrEmpty(t.Text) ? null : WikiFit(t.Text, 10, 250f, Ui.TextHeight("Ag", 10, 250f) + 1f);
+            }
+            string line = wikiPickLine;
             float w = Mathf.Max(Mathf.Max(Ui.TextWidth(name, 13, true), Ui.TextWidth(kind, 9)), fx != null ? Ui.TextWidth(fx, 9) : 0f) + 58f;
-            var r = new Rect(Mathf.Min(mp.x + 18f, W - w - 6f), Mathf.Min(mp.y + 16f, H - 60f), w, fx != null ? 54f : 40f);
+            if (line != null)
+                w = Mathf.Max(w, Mathf.Min(250f, Ui.TextWidth(line, 10)) + 48f);
+            float tagH = 40f + (line != null ? 15f : 0f) + (fx != null ? 14f : 0f);
+            var r = new Rect(Mathf.Min(mp.x + 18f, W - w - 6f), Mathf.Min(mp.y + 16f, H - tagH - 6f), w, tagH);
             Ui.Fill(r, new Color(0.02f, 0.035f, 0.08f, 0.94f));
             EdgeRing(r, 1f, (t != null ? CrtStyle.Gold : CrtStyle.Ink).WithAlpha(0.8f));
             Ui.Icon(new Rect(r.x + 9f, r.y + 10f, 20f, 20f), PixelArt.Get("ui_book"), t != null ? CrtStyle.Gold : CrtStyle.Dim);
             Ui.Label(new Rect(r.x + 38f, r.y + 4f, r.width - 42f, 18f), name, 13, t != null ? CrtStyle.Ink : CrtStyle.Dim, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(r.x + 38f, r.y + 21f, r.width - 42f, 14f), kind, 9, t != null ? KindInk(t.Kind) : CrtStyle.Dim, TextAnchor.MiddleLeft, false);
+            float ly = r.y + 35f;
+            if (line != null)
+            {
+                Ui.Label(new Rect(r.x + 38f, ly, r.width - 42f, 15f), line, 10, CrtStyle.SpecText, TextAnchor.MiddleLeft, false);
+                ly += 15f;
+            }
             if (fx != null)
-                Ui.Label(new Rect(r.x + 38f, r.y + 35f, r.width - 42f, 14f), fx, 9, KindInk(WikiKind.Status), TextAnchor.MiddleLeft, false);
+                Ui.Label(new Rect(r.x + 38f, ly, r.width - 42f, 14f), fx, 9, KindInk(WikiKind.Status), TextAnchor.MiddleLeft, false);
             Ui.MenuFont = old;
         }
 

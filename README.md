@@ -2686,7 +2686,14 @@ their sides in 0.22 s. With Reduced effects they slide in and out with no trails
   (bosses, phases and attacks, enemies, minions), Rules (mechanics, status effects), Runs & items (modes and paths, gear and relics, props and
   chests) and **Recent** (the pages you opened), each with how many entries match the search. Over a run the wiki is a wide panel with them as
   a rail on the left and a **preview** on the right of the selected row (pointing at a row or ↑ ↓ selects it): its name, text and first links;
-  on the main menu's bay a ‹ CATEGORY › strip sits over the list. **Tab** / Shift+Tab steps through the categories. Click a row (or Enter for the selected one) to open its page: what it is, its text, and its **references**: what it belongs to
+  on the main menu's bay a ‹ CATEGORY › strip sits over the list. **Tab** / Shift+Tab steps through the categories; **Pinned** lists the entries
+  you pinned (**PIN** on a page; kept on this computer). Over a run a page is laid out wide: a trail and ‹ BACK / PIN on top, the entry's
+  text on the left and its sections as tabs on the right (Tab steps through them): a boss's **PHASES** (its health bar cut at each phase,
+  each phase folding open onto its attack cards), a phase's **ATTACKS**, **LINKED** and **MENTIONED BY** as cards grouped by category.
+  In a **co-op run** the Wiki key opens it as a **dock** on the right instead, and the fight goes on: only the mouse over it is the dock's,
+  and its search box takes the keyboard once you click it (Esc lets go). With nothing typed it shows **THIS FIGHT** (the boss alive, the
+  phase its health is in with the phase bar and that phase's attacks), **PINNED** and **YOUR BUILD** (your class, weapon, abilities and
+  cards); **EXPAND** opens the full panel. The eyedropper's tag adds a line of what the thing is. Click a row (or Enter for the selected one) to open its page: what it is, its text, and its **references**: what it belongs to
   (a weapon's class and role, a card's weapons, a boss's faction...), what its text names (NAMED HERE) and what names it (MENTIONS IT),
   each one a link. **‹ BACK** or Esc steps back through the pages, then rolls the shutter down. New content joins the wiki on its own.
   The same wiki opens anywhere else as a panel over the screen: the **Wiki key** (I; Settings → Keybinds → Toggles) or the **WIKI**

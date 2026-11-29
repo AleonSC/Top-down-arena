@@ -42,9 +42,11 @@ namespace Arena
             new WikiShelf("Runs & items", "Modes & paths", WikiKind.Mode, WikiKind.Path, WikiKind.Difficulty, WikiKind.Modifier, WikiKind.Challenge, WikiKind.Layout),
             new WikiShelf("Runs & items", "Gear & relics", WikiKind.Gadget, WikiKind.Relic, WikiKind.Buildable),
             new WikiShelf("Runs & items", "Props & chests", WikiKind.Prop),
+            new WikiShelf(null, "Pinned"),
             new WikiShelf(null, "Recent"),
         };
         static int WikiRecentShelf => WikiShelves.Length - 1;
+        static int WikiPinShelf => WikiShelves.Length - 2;
 
         int wikiShelf, wikiSel;                  // the shelf shown, the row selected (the preview's entry; Enter opens it)
         List<WikiEntry> wikiShown;               // wikiResults on the shelf
@@ -74,14 +76,20 @@ namespace Arena
             for (int s = 0; s < WikiShelves.Length; s++)
                 wikiShelfCounts[s] = 0;
             foreach (var it in wikiResults)
-                for (int s = 0; s < WikiRecentShelf; s++)
+                for (int s = 0; s < WikiPinShelf; s++)
                     if (WikiOnShelf(WikiShelves[s], it))
                         wikiShelfCounts[s]++;
             foreach (var it in wikiRecent)
                 if (hits.Contains(it))
                     wikiShelfCounts[WikiRecentShelf]++;
+            var pins = WikiPinnedEntries();
+            foreach (var it in pins)
+                if (hits.Contains(it))
+                    wikiShelfCounts[WikiPinShelf]++;
             if (wikiShelf == WikiRecentShelf)
                 wikiShown = wikiRecent.FindAll(hits.Contains);
+            else if (wikiShelf == WikiPinShelf)
+                wikiShown = pins.FindAll(hits.Contains);
             else
                 wikiShown = wikiResults.FindAll(it => WikiOnShelf(WikiShelves[wikiShelf], it));
             if (wikiShownShelf >= 0 && (newQuery || wikiShownShelf != wikiShelf))
@@ -175,7 +183,15 @@ namespace Arena
             var e = Event.current;
             WikiRefreshShown();
             // The list's keys (before the search box takes them): Enter opens the selection, ↑↓ move it, Tab / Shift+Tab the shelf.
-            if (live && e.type == EventType.KeyDown && wikiPage == null)
+            bool keys = live && (!wikiInDock || GUIUtility.keyboardControl != 0);  // the dock: only while its search box has the keyboard
+            if (keys && e.type == EventType.KeyDown && wikiPage != null && e.keyCode == KeyCode.Tab)
+            {
+                e.Use();
+                WikiNextTab(e.shift ? -1 : 1);  // a page's sections (WikiDossier.cs)
+            }
+            else if (keys && e.type == EventType.KeyDown && wikiPage != null && e.character == '\t')
+                e.Use();
+            if (keys && e.type == EventType.KeyDown && wikiPage == null)
             {
                 if ((e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && wikiShown.Count > 0)
                 {
@@ -209,7 +225,18 @@ namespace Arena
                 CrtUi.End(scr, now, calm);
                 return;
             }
-            CrtUi.Text(new Rect(scr.xMax - 290f, scr.y + 12f, 176f, 32f), Wiki.All.Count + " ENTRIES", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, true);
+            if (wikiInDock)
+            {
+                // EXPAND: the full screen (WikiDock.cs).
+                if (DkKey(new Rect(scr.xMax - 200f, scr.y + 14f, 88f, 26f), "EXPAND", false, calm, size: 11, rawSize: true) && live)
+                {
+                    WikiExpand();
+                    CrtUi.End(scr, now, calm);
+                    return;
+                }
+            }
+            else
+                CrtUi.Text(new Rect(scr.xMax - 290f, scr.y + 12f, 176f, 32f), Wiki.All.Count + " ENTRIES", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, true);
             Ui.Fill(new Rect(scr.x + 12f, scr.y + 50f, scr.width - 24f, 1f), CrtStyle.Ink.WithAlpha(0.25f));
 
             // The search box: typing goes back to the list.
@@ -224,7 +251,7 @@ namespace Arena
                 GUI.SetNextControlName("wikiSearch");
                 string q = Ui.BareField(inner, wikiQuery, 40, 15);
                 GUI.contentColor = oldTint;
-                if (wikiPage == null && GUIUtility.keyboardControl == 0 && e.type == EventType.Repaint)
+                if (wikiPage == null && !wikiInDock && GUIUtility.keyboardControl == 0 && e.type == EventType.Repaint)
                     GUI.FocusControl("wikiSearch");  // type straight away on the list
                 if (q != wikiQuery)
                 {
@@ -237,12 +264,14 @@ namespace Arena
             else
                 CrtUi.Text(inner, wikiQuery, 15, CrtStyle.Ink, TextAnchor.MiddleLeft, false, calm);
             if (wikiQuery.Length == 0)
-                CrtUi.Text(inner, "TYPE ANYTHING: A WEAPON, AN ENEMY, A CARD...", 11, CrtStyle.Dim, TextAnchor.MiddleLeft, false, true);
+                CrtUi.Text(inner, wikiInDock && GUIUtility.keyboardControl == 0 ? "CLICK TO SEARCH" : "TYPE ANYTHING: A WEAPON, AN ENEMY, A CARD...", 11, CrtStyle.Dim, TextAnchor.MiddleLeft, false, true);
             WikiRefreshShown();
 
             var body = new Rect(scr.x + 12f, field.yMax + 8f, scr.width - 24f, scr.yMax - 30f - field.yMax - 8f);
             bool wide = scr.width >= 760f;  // the screen in a run: rail, list and preview; the bay: a shelf strip over the list
-            if (wikiPage != null)
+            if (wikiPage != null && wide)
+                DrawWikiDossier(body, live, calm);  // WikiDossier.cs
+            else if (wikiPage != null)
                 DrawWikiPage(body, live, calm);
             else if (wide)
             {
@@ -255,15 +284,19 @@ namespace Arena
             else
             {
                 DrawWikiShelfStrip(new Rect(body.x, body.y, body.width, 24f), live, calm);
-                DrawWikiList(new Rect(body.x, body.y + 30f, body.width, body.height - 30f), live, calm);
+                var under = new Rect(body.x, body.y + 30f, body.width, body.height - 30f);
+                if (wikiInDock && wikiShelf == 0 && wikiQuery.Length == 0)
+                    DrawWikiDockHome(under, live, calm);  // the dock with nothing typed: this fight, pins, your build (WikiDock.cs)
+                else
+                    DrawWikiList(under, live, calm);
             }
 
             // The foot: what's on screen and the keys.
             int count = wikiShown.Count;
-            string foot = wikiPage == null ? count + (count == 1 ? " RESULT" : " RESULTS") + (wide && count > 0 ? " · ARROWS MOVE · TAB CATEGORY · ENTER OPENS" : " · TAB CATEGORY")
+            string foot = wikiInDock && wikiPage == null && wikiShelf == 0 && wikiQuery.Length == 0 ? "HOLD I TO PICK" : wikiPage == null ? count + (count == 1 ? " RESULT" : " RESULTS") + (wide && count > 0 ? " · ARROWS MOVE · TAB CATEGORY · ENTER OPENS" : " · TAB CATEGORY")
                 : Wiki.KindName(wikiPage.Kind).ToUpperInvariant();
             CrtUi.Text(new Rect(scr.x + 18f, scr.yMax - 26f, scr.width / 2f, 18f), foot, 10, CrtStyle.Dim, TextAnchor.MiddleLeft, false, true);
-            CrtUi.Text(new Rect(scr.center.x, scr.yMax - 26f, scr.width / 2f - 18f, 18f), wikiPage == null ? "ESC CLOSES" : "ESC BACK", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, true);
+            CrtUi.Text(new Rect(scr.center.x, scr.yMax - 26f, scr.width / 2f - 18f, 18f), wikiPage != null ? "ESC BACK" : wikiInDock ? "I CLOSES" : "ESC CLOSES", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, true);
             CrtUi.End(scr, now, calm);
         }
 
@@ -276,7 +309,8 @@ namespace Arena
             wikiScroll = Mathf.Clamp(wikiScroll + WheelOver(body, live) * 12f, 0f, Mathf.Max(0f, total - body.height));
             if (wikiShown.Count == 0)
             {
-                string none = wikiShelf == WikiRecentShelf && wikiRecent.Count == 0 ? "PAGES YOU OPEN SHOW HERE" : "NOTHING BY THAT NAME HERE";
+                string none = wikiShelf == WikiRecentShelf && wikiRecent.Count == 0 ? "PAGES YOU OPEN SHOW HERE"
+                    : wikiShelf == WikiPinShelf && wikiQuery.Length == 0 ? "PIN AN ENTRY FROM ITS PAGE" : "NOTHING BY THAT NAME HERE";
                 CrtUi.Text(new Rect(body.x + 6f, body.y + 10f, body.width - 12f, 20f), none, 12, CrtStyle.Dim, TextAnchor.MiddleLeft, false, true);
                 return;
             }
@@ -316,8 +350,8 @@ namespace Arena
             for (int s = 0; s < WikiShelves.Length; s++)
             {
                 var sh = WikiShelves[s];
-                if (s == WikiRecentShelf)
-                    y = Mathf.Max(y + 8f, rail.yMax - rowH);  // Recent sits at the foot
+                if (s == WikiPinShelf)
+                    y = Mathf.Max(y + 8f, rail.yMax - 2f * rowH);  // Pinned and Recent sit at the foot
                 else if (sh.Group != null && sh.Group != group)
                 {
                     group = sh.Group;
@@ -351,7 +385,8 @@ namespace Arena
             var mouse = Event.current.mousePosition;
             CrtUi.Text(left, "‹", 14, live && left.Contains(mouse) ? CrtStyle.Gold : CrtStyle.Ink, TextAnchor.MiddleCenter, true, calm);
             CrtUi.Text(right, "›", 14, live && right.Contains(mouse) ? CrtStyle.Gold : CrtStyle.Ink, TextAnchor.MiddleCenter, true, calm);
-            string label = (sh.Group != null ? sh.Group.ToUpperInvariant() + " · " : "") + sh.Name.ToUpperInvariant() + "  " + wikiShelfCounts[wikiShelf];
+            string label = wikiInDock && wikiShelf == 0 && wikiQuery.Length == 0 ? "HOME · ALL " + wikiShelfCounts[0]
+                : (sh.Group != null ? sh.Group.ToUpperInvariant() + " · " : "") + sh.Name.ToUpperInvariant() + "  " + wikiShelfCounts[wikiShelf];
             var dot = sh.Kinds != null ? KindInk(sh.Kinds[0]) : CrtStyle.Ink;
             CrtUi.Text(new Rect(r.x + 28f, r.y, r.width - 56f, r.height), label, 11, dot, TextAnchor.MiddleCenter, true, calm);
             if (live && Ui.HitArea(left))
@@ -453,7 +488,10 @@ namespace Arena
                 GUI.EndGroup();
                 return;
             }
-            CrtUi.Text(new Rect(4f, y, body.width - 100f, 28f), p.Name, 19, CrtStyle.Ink, TextAnchor.MiddleLeft, true, calm);
+            bool pinned = WikiPinned(p);
+            if (DkKey(new Rect(body.width - 156f, y + 2f, 66f, 24f), pinned ? "PINNED" : "PIN", pinned, calm, size: 10, rawSize: true) && live)
+                WikiTogglePin(p);
+            CrtUi.Text(new Rect(4f, y, body.width - 164f, 28f), p.Name, 19, CrtStyle.Ink, TextAnchor.MiddleLeft, true, calm);
             CrtUi.Text(new Rect(4f, y + 28f, body.width - 12f, 16f), p.Sub.ToUpperInvariant(), 10, KindInk(p.Kind), TextAnchor.MiddleLeft, false, true);
             Ui.Fill(new Rect(4f, y + 50f, body.width - 12f, 1f), CrtStyle.Ink.WithAlpha(0.2f));
             CrtUi.Text(new Rect(4f, y + 56f, textW, textH + 4f), p.Text, 12, CrtStyle.Ink.WithAlpha(0.9f), TextAnchor.UpperLeft, false, calm, true);
