@@ -357,7 +357,7 @@ namespace Arena
             TickEmoteBar(session.Screen == AppScreen.Game && me != null && !me.Downed && !overlay);  // EmoteBar.cs: while it's open a click picks an emote
             TickPing(session.Screen == AppScreen.Game && me != null && !me.Downed && !overlay && !emoteBarOpen);  // PingLooks.cs: tap to ping, hold for the wheel
             TickChat(session.Screen == AppScreen.Game && me != null && !menuUp && !choosing && !tabHeld && !pathChoice && !shopping);  // ChatBox.cs: Enter opens the chat line
-            if (devMenuOpen && GUIUtility.keyboardControl != 0)
+            if ((devMenuOpen || WikiDockOpen) && GUIUtility.keyboardControl != 0)
                 Keybinds.ChatOpen = true;  // typing in a dock field (the stat filter, a value): the keyboard is the field's, no moving or casting
             else if (!chatOpen)
                 Keybinds.ChatOpen = false;

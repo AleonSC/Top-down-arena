@@ -15,12 +15,15 @@ namespace Arena
         int devSheet;             // 0 none, 4 Spawn an upgrade, 5 Spawn an enemy, 6 Snapshots, 7 Spawn a gadget or relic
         readonly List<Rect> dockHit = new List<Rect>();  // the dock's rects as last drawn (the mouse over one doesn't shoot)
 
+        /// The F1 dock or the wiki's dock (WikiDock.cs) is up: the mouse over dockHit is the dock's.
+        bool DockScreenUp => devMenuOpen || WikiDockOpen && session.Screen == AppScreen.Game;
+
         static readonly Rect DockBar = new Rect(16f, 10f, W - 32f, 52f);
 
         /// Is the mouse over the dock or one of its drawers? (Then a click is the dock's, not a shot.)
         bool MouseOnDock()
         {
-            if (!devMenuOpen || dockHit.Count == 0)
+            if (!DockScreenUp || dockHit.Count == 0)
                 return false;
             Vector3 m = Input.mousePosition;
             var p = new Vector2((m.x - offX) / scale, (UnityEngine.Screen.height - m.y - offY) / scale);
@@ -34,7 +37,7 @@ namespace Arena
 
         bool MouseOverDockRects(Vector2 p)
         {
-            if (!devMenuOpen)
+            if (!DockScreenUp)
                 return false;
             foreach (var r in dockHit)
                 if (r.Contains(p))
@@ -48,7 +51,7 @@ namespace Arena
         bool DockOwnsEvent()
         {
             var e = Event.current;
-            if (!devMenuOpen)
+            if (!DockScreenUp)
             {
                 dockPress = false;
                 return false;
