@@ -88,6 +88,7 @@ namespace Arena
             TickDeskKeys(Time.unscaledDeltaTime);
             TickDeskLights();
             TickDeskNeonSign();
+            TickDeskUnderglow();  // the neon under the desk, to the music (DeskUnderglow.cs)
         }
 
         // --- The disk going in and out ------------------------------------------------------------------------------------------
@@ -967,7 +968,8 @@ namespace Arena
             var graphite = DeskMat(new Color(0.105f, 0.12f, 0.155f), 0.5f, 0.25f);
             var dark = DeskMat(new Color(0.012f, 0.014f, 0.02f), 0.1f, 0f);
             deskTopMat = DeskMat(new Color(0.05f, 0.058f, 0.078f), 0.2f, 0.1f);
-            DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -5.25f), new D3(3.4f, 0.1f, 4.75f)), deskTopMat);  // (3.4 either side: a stand just wider than the mat, owner Nov 29)  // (on toward the camera, under the disks; its back edge at the drive's front, about the middle of the view: owner, Nov 29)
+            DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -2.2f), new D3(3.4f, 0.1f, 1.7f)), deskTopMat);  // (3.4 either side, from just in front of the mat to the drive: a stand, owner Nov 29)
+            BuildDeskLegs();      // its frame and legs  // (on toward the camera, under the disks; its back edge at the drive's front, about the middle of the view: owner, Nov 29)
             BuildDeskBackdrop();  // the scene behind: the Server room (DeskBackdrops.cs)
             DressDeskTop();       // the desk's gunmetal top with glowing circuit traces (DeskBackdrops.cs)
             deskBadgeMat = DeskMat(Color.white, 0.6f, 0.5f);
@@ -978,6 +980,37 @@ namespace Arena
             BuildDeskDisks();
             deskRoot.SetActive(false);
             deskCam.enabled = false;
+        }
+
+        /// The stand under its top (owner, Nov 29: "a solid cabinet"): the top and its layered apron overhang a solid graphite cabinet set
+        /// back beneath them, so the neon under the lip (DeskUnderglow.cs) washes down its face; the front is three doors with slim
+        /// handles, the sides plain panels, running down out of view.
+        void BuildDeskLegs()
+        {
+            var metal = DeskMat(new Color(0.07f, 0.08f, 0.1f), 0.55f, 0.75f);
+            const float x0 = 3.4f, zf = -3.9f, zb = -0.5f, top = -0.2f;
+            float cz = (zf + zb) / 2f, hz = (zb - zf) / 2f;
+            // the layered edge: the top's apron, then the neon under it
+            DeskPart("Desk apron", DeskBox(new D3(0f, top - 0.14f, zf + 0.06f), new D3(x0 - 0.1f, 0.14f, 0.05f)), metal);
+            DeskPart("Desk apron", DeskBox(new D3(-x0 + 0.06f, top - 0.14f, cz), new D3(0.05f, 0.14f, hz - 0.1f)), metal);
+            DeskPart("Desk apron", DeskBox(new D3(x0 - 0.06f, top - 0.14f, cz), new D3(0.05f, 0.14f, hz - 0.1f)), metal);
+            // the cabinet, set back 0.3 under the lip
+            const float inset = 0.3f, cabTop = top - 0.28f, cabH = 4.2f;
+            float cx = x0 - inset, cf = zf + inset, cabCz = (cf + zb) / 2f, cabHz = (zb - cf) / 2f;
+            var body = DeskMat(new Color(0.05f, 0.058f, 0.075f), 0.45f, 0.6f);
+            DeskPart("Cabinet", DeskBox(new D3(0f, cabTop - cabH / 2f, cabCz), new D3(cx, cabH / 2f, cabHz)), body);
+            var seam = DeskMat(new Color(0.012f, 0.014f, 0.02f), 0.1f, 0f);
+            var handle = DeskMat(new Color(0.3f, 0.36f, 0.45f), 0.85f, 0.9f);
+            float doorW = cx * 2f / 3f;
+            for (int i = 1; i < 3; i++)
+                DeskPart("Cabinet seam", DeskBox(new D3(-cx + i * doorW, cabTop - cabH / 2f, cf - 0.004f), new D3(0.012f, cabH / 2f, 0.004f)), seam);
+            DeskPart("Cabinet seam", DeskBox(new D3(0f, cabTop - 0.08f, cf - 0.004f), new D3(cx, 0.01f, 0.004f)), seam);
+            for (int i = 0; i < 3; i++)
+            {
+                float hx = -cx + (i + 0.5f) * doorW + (i == 0 ? 0.42f : i == 2 ? -0.42f : 0f);  // the outer doors' handles by the middle one
+                DeskPart("Cabinet handle", DeskBox(new D3(hx, cabTop - 0.75f, cf - 0.03f), new D3(0.025f, 0.32f, 0.025f)), handle);
+            }
+            BuildDeskUnderglow(x0 - 0.04f, zf + 0.02f, zb, top - 0.3f);  // neon along the apron's foot (DeskUnderglow.cs)
         }
 
         /// A dark placemat on the desk under the drive and the keyboard (owner, Nov 29): a soft near-black pad from just in front of the
