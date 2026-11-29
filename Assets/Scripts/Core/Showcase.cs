@@ -277,6 +277,9 @@ namespace Arena
         }
 
         public void Stop() => session.Leave("");
+
+        /// The lobby's REPLAY key: the next Show starts the scene over.
+        public void Restart() => weapon = -1;
     }
 
     /// The Game side of the loadout preview (Showcase): target dummies instead of waves.

@@ -36,7 +36,7 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
 - **The disk going in** (`StartDeskLoad`, from `StartProfTrIn`; 4.2 s): lift, fly and tip flat to the slot, slide in (1.6 s), the
   read light blinking amber with READING <name>… on the glass, READY (2.5 s), the zoom into the glass (2.9-4.2 s) with the menu
   on it. The glass's bulge flattens during the zoom and the zoom ends with the glass exactly where the UI canvas sits, so the
-  cut to the flat menu is clean. **Eject** (`StartDeskEject`, from `StartProfEject`; 3.1 s) plays it backwards. Any key skips.
+  cut to the flat menu is clean. **Eject** (`StartDeskEject`, from `StartProfEject`; 3.1 s) plays it backwards. Any key skips: the rest fast-forwards in 0.5 s, silently (`deskFf`), as the 2D move.
 - **Its own moves**: the digital menu (`DrawDeskSynth`) is under the lobby's CRT glass (`DrawLobbyCrtGlassNow`). New run from it skips the runs box growing to the window (that move is the flat machine's way into the
   digital world): the camera tips down to the grid (`DrawDeskNewRunWipe` → `DrawDeskGridDive`, DeskGridLobby.cs), then the link log and
   power-on play as usual. Join and Continue (`LobbyEnter`) grow the card out of the digital menu instead of the machine.

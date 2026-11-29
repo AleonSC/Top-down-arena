@@ -1483,6 +1483,24 @@ namespace Arena
             recording = blurRec = false;
         }
 
+        /// The damage numbers: on the HUD (zoom 0), or on the loadout preview's stage (the world drawn at shift + pos * zoom,
+        /// only those inside `clip`; ShowcaseDeck.cs).
+        void DrawJuiceNumbers(Rect clip, V2 shift, float zoom)
+        {
+            foreach (var n in numbers)
+            {
+                float f = n.T / NumberLife, pop = Mathf.Min(1f, n.T * 12f);
+                int size = Mathf.RoundToInt((n.Big ? 17f : 12f) * (0.6f + 0.4f * pop));
+                V2 at = zoom > 0f ? shift + n.Pos * zoom : ToUi(n.Pos);
+                if (zoom > 0f && !clip.Contains(new Vector2(at.X, at.Y)))
+                    continue;
+                var col = n.Tag != null ? new Color(1f, 0.65f, 0.28f, 1f - f * f) : n.Big ? new Color(1f, 0.84f, 0.35f, 1f - f * f) : new Color(0.92f, 0.94f, 1f, 1f - f * f);
+                Ui.Shadowed(new Rect(at.X - 40f, at.Y - 10f, 80f, 20f), n.Value.ToString(), size, col);
+                if (n.Tag != null)  // an Impact's tag over its number
+                    Ui.Shadowed(new Rect(at.X - 40f, at.Y - 24f, 80f, 14f), n.Tag, Mathf.RoundToInt(10f * (0.6f + 0.4f * pop)), col);
+            }
+        }
+
         // --- On the HUD (IMGUI): damage numbers, the boss's entrance -----------------------------------------------------
 
         void DrawJuiceHud()
@@ -1491,16 +1509,7 @@ namespace Arena
                 return;
             DrawGlHud();  // the Grenade Launcher's drum names, dry clicks and SLOWED tags (GrenadeLauncherLook.cs)
             DrawBowFocusHud();  // FOCUS! over a Focus shot (BowFocusLook.cs)
-            foreach (var n in numbers)
-            {
-                float f = n.T / NumberLife, pop = Mathf.Min(1f, n.T * 12f);
-                int size = Mathf.RoundToInt((n.Big ? 17f : 12f) * (0.6f + 0.4f * pop));
-                V2 at = ToUi(n.Pos);
-                var col = n.Tag != null ? new Color(1f, 0.65f, 0.28f, 1f - f * f) : n.Big ? new Color(1f, 0.84f, 0.35f, 1f - f * f) : new Color(0.92f, 0.94f, 1f, 1f - f * f);
-                Ui.Shadowed(new Rect(at.X - 40f, at.Y - 10f, 80f, 20f), n.Value.ToString(), size, col);
-                if (n.Tag != null)  // an Impact's tag over its number
-                    Ui.Shadowed(new Rect(at.X - 40f, at.Y - 24f, 80f, 14f), n.Tag, Mathf.RoundToInt(10f * (0.6f + 0.4f * pop)), col);
-            }
+            DrawJuiceNumbers(default(Rect), V2.Zero, 0f);
             if (introT > 0f)
             {
                 float f = 1f - introT / IntroTime, inn = Mathf.Min(1f, f * 5f), outT = Mathf.Min(1f, introT * 2.5f), k = Mathf.Min(inn, outT);
