@@ -967,7 +967,8 @@ namespace Arena
             var graphite = DeskMat(new Color(0.105f, 0.12f, 0.155f), 0.5f, 0.25f);
             var dark = DeskMat(new Color(0.012f, 0.014f, 0.02f), 0.1f, 0f);
             deskTopMat = DeskMat(new Color(0.05f, 0.058f, 0.078f), 0.2f, 0.1f);
-            DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -5.25f), new D3(3.4f, 0.1f, 4.75f)), deskTopMat);  // (3.4 either side: a stand just wider than the mat, owner Nov 29)  // (on toward the camera, under the disks; its back edge at the drive's front, about the middle of the view: owner, Nov 29)
+            DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -2.2f), new D3(3.4f, 0.1f, 1.7f)), deskTopMat);  // (3.4 either side, from just in front of the mat to the drive: a stand, owner Nov 29)
+            BuildDeskLegs();      // its frame and legs  // (on toward the camera, under the disks; its back edge at the drive's front, about the middle of the view: owner, Nov 29)
             BuildDeskBackdrop();  // the scene behind: the Server room (DeskBackdrops.cs)
             DressDeskTop();       // the desk's gunmetal top with glowing circuit traces (DeskBackdrops.cs)
             deskBadgeMat = DeskMat(Color.white, 0.6f, 0.5f);
@@ -978,6 +979,23 @@ namespace Arena
             BuildDeskDisks();
             deskRoot.SetActive(false);
             deskCam.enabled = false;
+        }
+
+        /// The stand's frame under its top (owner, Nov 29): a dark metal apron round the edge and four square legs running down out of
+        /// view, the front pair joined by a crossbar.
+        void BuildDeskLegs()
+        {
+            var metal = DeskMat(new Color(0.07f, 0.08f, 0.1f), 0.55f, 0.75f);
+            const float x0 = 3.4f, zf = -3.9f, zb = -0.5f, top = -0.2f;
+            float cz = (zf + zb) / 2f, hz = (zb - zf) / 2f;
+            DeskPart("Desk apron", DeskBox(new D3(0f, top - 0.14f, zf + 0.06f), new D3(x0 - 0.1f, 0.14f, 0.05f)), metal);
+            DeskPart("Desk apron", DeskBox(new D3(-x0 + 0.06f, top - 0.14f, cz), new D3(0.05f, 0.14f, hz - 0.1f)), metal);
+            DeskPart("Desk apron", DeskBox(new D3(x0 - 0.06f, top - 0.14f, cz), new D3(0.05f, 0.14f, hz - 0.1f)), metal);
+            const float legH = 3.6f, legW = 0.11f;
+            foreach (float lx in new[] { -x0 + 0.2f, x0 - 0.2f })
+                foreach (float lz in new[] { zf + 0.2f, zb - 0.25f })
+                    DeskPart("Desk leg", DeskBox(new D3(lx, top - legH / 2f, lz), new D3(legW, legH / 2f, legW)), metal);
+            DeskPart("Desk crossbar", DeskBox(new D3(0f, top - 2.1f, zf + 0.2f), new D3(x0 - 0.2f, 0.05f, 0.05f)), metal);
         }
 
         /// A dark placemat on the desk under the drive and the keyboard (owner, Nov 29): a soft near-black pad from just in front of the
