@@ -49,7 +49,7 @@ namespace Arena
             public int Count;
         }
 
-        struct MuzzleFlash { public V2 Pos; public float At; public Rgba Col; }
+        struct MuzzleFlash { public V2 Pos; public float At, Reach, A, Life; public Rgba Col; }
 
         LightSrc[] lightSrc = new LightSrc[256];
         int lightSrcN;
@@ -71,10 +71,11 @@ namespace Arena
             return f;
         }
 
-        /// Juice.cs, a gun's shot leaving the muzzle: a short flash of light there.
-        void NoteMuzzleLight(V2 at, Rgba col)
+        /// Juice.cs, a gun's shot leaving the muzzle: a short flash of light there (reach, strength and life default to a gun's;
+        /// the Grenade Launcher's is bigger and longer, GrenadeLauncherLook.cs).
+        void NoteMuzzleLight(V2 at, Rgba col, float reach = MuzzleLightReach, float a = MuzzleLightA, float life = MuzzleLife)
         {
-            muzzleFlashes[muzzleNext] = new MuzzleFlash { Pos = at, At = juiceClock, Col = col.Mix(MuzzleLight, 0.6f) };
+            muzzleFlashes[muzzleNext] = new MuzzleFlash { Pos = at, At = juiceClock, Reach = reach, A = a, Life = life, Col = col.Mix(MuzzleLight, 0.6f) };
             muzzleNext = (muzzleNext + 1) % muzzleFlashes.Length;
         }
 
@@ -218,10 +219,10 @@ namespace Arena
             foreach (var m in muzzleFlashes)
             {
                 float age = juiceClock - m.At;
-                if (m.Col.A > 0f && age >= 0f && age < MuzzleLife)  // (an unused slot's colour is clear)
+                if (m.Col.A > 0f && age >= 0f && age < m.Life)  // (an unused slot's colour is clear)
                 {
-                    float k = 1f - age / MuzzleLife;
-                    AddLight(m.Pos, MuzzleLightReach, MuzzleLightA * k, m.Col);
+                    float k = 1f - age / m.Life;
+                    AddLight(m.Pos, m.Reach, m.A * k, m.Col);
                 }
             }
             foreach (var fx in game.Effects)
