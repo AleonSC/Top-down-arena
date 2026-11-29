@@ -1253,6 +1253,7 @@ static partial class Shot {
     CranesScene();  // CRANES=<s since the cast>: the DPS Ninja's Hundred Paper Cranes (ShotCranes.cs)
     OniMaskScene();  // ONI=<s since the cast>[,<kills>]: the DPS Ninja's Oni Mask (ShotOniMask.cs)
     PressurePointScene();  // PRESS=<s since the cast>: the Healer Ninja's Pressure Point Press (ShotPressurePoint.cs)
+    PossessScene();  // POSSESS=<s since the cast>: the Healer Arcanist's Possess, Fire held (ShotPossess.cs)
     AstralScene();  // ASTRAL=<s since the cast>: the Healer Ninja's Astral Projection, Fire held (ShotAstral.cs)
     SacrificialRitualScene();  // SACRITUAL=<s since the cast> [SACKILLS=0]: the Tank Hemomancer's Sacrificial Ritual (ShotSacrificialRitual.cs)
     SpiritAvatarScene();  // SPIRIT=<s since the cast>: the Tank Ninja's Spirit Avatar, Fire held (ShotSpiritAvatar.cs)

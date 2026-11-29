@@ -606,6 +606,7 @@ namespace Arena
             SyncCranes(s, p);  // HundredPaperCranes.cs
             SyncOniMask(s, p);  // OniMask.cs
             SyncAstralProjection(s, p);  // AstralProjection.cs
+            SyncPossess(s, p);  // Possess.cs
             SyncHeartbeat(s, p);  // Heartbeat.cs
             SyncSwarmHeart(s, p);  // HeartOfTheSwarm.cs
             SyncStaticBubble(s, p);  // StaticBubble.cs

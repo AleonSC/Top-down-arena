@@ -453,6 +453,7 @@ namespace Arena
             DrawKatanaMarks(t);  // the enemies a Momentum Burst marked, and its cracks (KatanaLook.cs)
             DrawForbiddenTop(t);  // Forbidden Path's lock brackets and Blood Brands (ForbiddenPathLook.cs)
             DrawAstralTop(t);  // Astral Projection's spirits (AstralProjectionLook.cs)
+            DrawPossessTop(t);  // Possess: the aura, time ring and runes round the enemy a player is in (PossessLook.cs)
             DrawStonespearLeftovers(t);  // spent Stonespear spears and their dust (StonespearLook.cs)
             foreach (var fx in game.Effects)
                 DrawEffect(fx, t);
@@ -570,6 +571,7 @@ namespace Arena
             DrawSacrificeUnder(p, t);  // Sacrificial Ritual's sigil, spikes, body, cord, time ring and pips (SacrificialRitualLook.cs)
             DrawSwarmHeartUnder(p, t);  // Heart of the Swarm's reach, beat arc, tether, tendrils, rings and heal veins (HeartOfTheSwarmLook.cs)
             DrawStaticBubble(p, t);  // Static Bubble round its caster, Static Rush on anyone (StaticBubbleLook.cs)
+            DrawPossessUnder(p, t);  // Possess's tether from the statue to the enemy you're in (PossessLook.cs)
             DrawAstralUnder(p, t);  // Astral Projection's ward, silver cord, tether ring and beam (AstralProjectionLook.cs)
             DrawStonespearUnder(p, t);  // the hovering spears' shadows (StonespearLook.cs)
             DrawTempest(p, t);  // Wind Clash's Tempest (WindClashLook.cs)
@@ -1013,6 +1015,8 @@ namespace Arena
             glCur = new Color(c.R, c.G, c.B, c.A);  // remembered for a held frame's replay (Juice.cs)
             if (glShadow)  // a Mirror Match's shadow: its player's look in dark violet (ChallengeLook.cs)
                 glCur = ShadowTint(glCur);
+            if (glStone > 0f)  // Possess's statue: grey stone (PossessLook.cs)
+                glCur = StoneTint(glCur, glStone);
             if (glDesat > 0f)  // a run ending in a game over: the colour drains out (RunEnding.cs)
             {
                 float l = 0.3f * c.R + 0.59f * c.G + 0.11f * c.B;

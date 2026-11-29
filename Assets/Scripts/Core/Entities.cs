@@ -1047,6 +1047,13 @@ namespace Arena
         public bool ApUp, ApMastered, ApParryWas;  // host (ApParryWas: the parry key was held last tick)
         public int ApBolts, ApSwaps;           // host: bolts and switches this run (tests)
         public float ApHealed;                 // host: HP healed this run (tests)
+        public float PsT;                      // Possess (Possess.cs), replicated: time left (0 = off)
+        public int PsEnemy;                    // ...the enemy you're in (replicated while PsT > 0)
+        public V2 PsBody;                      // ...where your body stands as a statue (replicated while PsT > 0)
+        public float PsFireCd, PsLinkCd;       // host: until the host's next attack, until the next Soul Siphon beam
+        public bool PsUp, PsMastered;          // host
+        public int PsAttacks;                  // host: attacks made in a host this run (tests)
+        public float PsHealed;                 // host: HP Soul Siphon healed this run (tests)
         public int PppPresses;                 // Pressure Point Press (PressurePointPress.cs), host: presses this run (tests)
         public int FsgCuts, FsgKills;          // Five Shadow Gong (FiveShadowGong.cs), host: cuts and kills this run (tests)
         public float SpT, SpAge, SpWind, SpAng;  // Spirit Avatar (SpiritAvatar.cs), replicated: time left (0 = off), seconds since the cast, the cleave (0 none, 0..1 wind-up, 1..2 sweep), its heading
@@ -1396,6 +1403,7 @@ namespace Arena
         public float DazeT, DazeImmuneT;    // host: dazed by a close-in hit (no attacking), and until it can be dazed again (Daze.cs)
         public float BsLiftT;               // host: thrown in the air by the Blood Brawler's Heart Lift (BloodBrawler.cs)
         public float StunT;                 // host: stunned (Daze.cs Stun): held like FrozenT, but shown as stars over its head, not ice
+        public int PsBy;                    // host: the player possessing it (Possess.cs; 0: nobody): it follows them, has no AI and is no one's target
         public bool Dazed;                  // replicated, for the stars over its head
         public int CatMark;                 // host: the Sleepy Cat (zone id) whose meow marked it, 0 none (SleepyCat.cs)
         public float CatNapT;               // host: seconds left asleep after a Sleepy Cat's nap began (a Stun as long)
@@ -1467,6 +1475,7 @@ namespace Arena
         public int PrevHit;       // host: the enemy hit before LastHit, so a piercing shot inside two overlapping enemies doesn't hit them by turns
         public int Shooter;       // host only: the enemy that fired it, when known (0: not known); the Juggernaut Suit's flak goes back at it
         public bool FromWeapon;   // host only: fired by the player's gun (for accuracy)
+        public bool Siphon;       // host only: a possessed enemy's shot: half its damage heals an ally (Possess.cs)
         public bool WeaponDmg;    // host only: its hits are the weapon's in the session recording (FromWeapon, or launched later by it: Ice Shards, hammer throws)
         public float Splash;      // host only: explosion radius on impact
         public byte CallShot;     // host only: a Soldier Calling weapon's shot, its CallingId (stuns, shoves, bursts: SoldierCallings.cs)

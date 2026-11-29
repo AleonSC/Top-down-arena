@@ -82,6 +82,12 @@ namespace Arena
                 EndBloodWall(p);
                 return;
             }
+            if (PsRelease(p, slot))  // Possess pressed again: your spirit lets go (no cooldown spent; Possess.cs)
+            {
+                if (p.PsUp)
+                    EndPossess(p, PsHostOf(p));
+                return;
+            }
             if (GraspRelease(p, slot))  // Kinetic Grasp pressed again: the knot is thrown (no cooldown spent; Arcanist.cs)
             {
                 p.Run.AbilitiesUsed++;
