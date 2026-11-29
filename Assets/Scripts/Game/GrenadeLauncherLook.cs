@@ -449,6 +449,8 @@ namespace Arena
         /// The blast over its 0.6 s: a white-hot flash, a hard shockwave ring and a slower orange one (the fireballs are parts).
         void DrawGlBlast(Effect fx, float f)
         {
+            if (DrawGlBlastMock(fx, f))
+                return;  // a preview mockup's blast (GrenadeLauncherMock.cs)
             float t = f * Mathf.Max(0.01f, fx.Dur), R = fx.Radius;
             if (t < 0.14f)
             {
@@ -470,6 +472,8 @@ namespace Arena
         /// What the blast leaves (once, from Juice's new-effects pass): fireballs, smoke, sparks, debris, embers and a scorch.
         void GlBlastParts(Effect fx)
         {
+            if (GlBlastPartsMock(fx))
+                return;  // a preview mockup's blast (GrenadeLauncherMock.cs)
             V2 c = fx.Pos;
             float R = fx.Radius;
             for (int i = 0; i < 9; i++)

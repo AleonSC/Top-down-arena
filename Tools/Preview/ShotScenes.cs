@@ -1203,6 +1203,7 @@ static partial class Shot {
     OrbitalScene();  // ORBITAL=<s since the cast> [ORBCAP=1] [FXOFF=1] (ShotOrbital.cs)
     TankLookScene();  // TANKLOOK=<-1|0-2> (ShotTankLook.cs)
     ScatFireScene();  // SCATFIRE=<s> (ShotScatterFire.cs)
+    GlBoomScene();  // GLBOOM=<s> [GLMOCK=-1..2] (ShotGlBlastMock.cs)
     ChaliceScene();  // CHALICE=<s since the cast> [FXOFF=1] (ShotChalice.cs)
     LanceRainScene();  // LANCERAIN=<s since the cast> [LRCAP=1] [FXOFF=1] (ShotLanceRain.cs)
     TankScene();  // TANK=<s since the cast> [TANKCAP=1] [FXOFF=1] (ShotTank.cs)
