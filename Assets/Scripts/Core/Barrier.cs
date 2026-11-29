@@ -4,7 +4,7 @@ namespace Arena
 {
     /// The Tank Soldier's Barrier (AbilityId.Barrier, cast in Abilities.cs, its shots stopped in Combat.cs): the bubble
     /// also shoves every enemy inside it out on the cast (BarrierShove px past its edge) and holds enemies outside it while
-    /// it stands, bosses too, so it moves with you and pushes them along (host).
+    /// it stands, so it moves with you and pushes them along; heavy enemies and bosses aren't moved (host).
     public partial class Game
     {
         public const float BarrierShove = 60f;  // px past the edge an enemy caught inside at the cast is thrown
@@ -15,7 +15,7 @@ namespace Arena
             float r = p.BarrierRadius;
             foreach (var e in Enemies.Values)
             {
-                if (e.SpawnT > 0f)
+                if (e.SpawnT > 0f || e.Def.Heavy || e.Def.IsBoss)  // (heavies and bosses walk in: only its shot-stopping holds them)
                     continue;
                 float lim = r + e.Radius;
                 float d = (e.Pos - p.Pos).Length;
@@ -34,7 +34,7 @@ namespace Arena
                 float r = p.BarrierRadius;
                 foreach (var e in Enemies.Values)
                 {
-                    if (e.SpawnT > 0f)
+                    if (e.SpawnT > 0f || e.Def.Heavy || e.Def.IsBoss)  // (heavies and bosses walk in: only its shot-stopping holds them)
                         continue;
                     float lim = r + e.Radius;
                     V2 off = e.Pos - p.Pos;

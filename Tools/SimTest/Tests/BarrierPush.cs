@@ -34,6 +34,13 @@ static partial class Program
         });
         Check(worst >= lim, "enemies are held outside the Barrier (closest " + worst + ", edge " + lim + ")");
         Check(foe.Hp <= 0f || foe.Pos.X > c.X + 60f, "walking into an enemy pushes it along (x " + (foe.Pos.X - c.X) + ")");
+        // A heavy enemy isn't pushed.
+        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var big = (Enemy)spawn.Invoke(g, new object[] { HeavyFoe(), me.Pos + new V2(0f, 20f), 0f, 0, false });
+        big.SpawnT = 0f; big.Speed = 0f; big.MaxHp = big.Hp = 1e5f;
+        V2 bigAt = big.Pos;
+        Run(s, dt, 0.5f, null, () => { me.BarrierT = Math.Max(me.BarrierT, 3f); me.Pos = at; });
+        Check(big.Pos.DistanceTo(bigAt) < 5f, "heavy enemies aren't pushed out (moved " + big.Pos.DistanceTo(bigAt) + " px)");
         me.BarrierT = 0f;
         s[0].Leave(""); s[1].Leave("");
     }
