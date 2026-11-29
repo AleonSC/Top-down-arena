@@ -374,8 +374,9 @@ namespace Arena
 
         /// The "Recoil" shot (artifact "Grenade Launcher Shot Feel", option A, a little stronger), no muzzle flash: a backblast of
         /// dust kicked up behind and round your feet and smoke venting sideways out of the barrel's slots; your own shot snaps the
-        /// camera back toward you in one frame (TankGunSnap) and it eases forward again, over a light rumble. A smoke canister's
-        /// shot is the same, softer.
+        /// camera back toward you in one frame (TankGunSnap) and it eases forward again, over a light rumble. Its muzzle flash is
+        /// light only (Lighting on): a warm burst that lights the floor round the muzzle and casts shadows. A smoke canister's shot
+        /// is the same, softer, its light teal.
         void OnGlShot(Player p, GlSeen s, bool smoke)
         {
             V2 dir = V2.FromAngle(p.Aim), side = dir.Orthogonal(), feet = p.Disp;
@@ -393,6 +394,7 @@ namespace Arena
                     float life = Rnd(0.4f, 0.75f);
                     AddPart(new Part { Kind = PDust, Pos = at - dir * Rnd(8f, 22f), Vel = side * (j * Rnd(55f, 125f)) + dir * Rnd(0f, 30f), Life = life, Max = life, Size = Rnd(3f, 5.5f), Col = smoke ? GlVentTeal : GlVent });
                 }
+            NoteMuzzleLight(at + dir * 10f, smoke ? GlTeal : GlAmber, 190f * k, 0.7f * k, 0.14f);  // the flash is light only: the floor and walls lit, shadows cast, no sprite (LightingLook.cs)
             if (p.Id == game.MyId)
                 TankGunSnap(dir, GlRecoilPx * k, GlRecoilShake * k);
         }
