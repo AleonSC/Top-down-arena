@@ -172,6 +172,11 @@ namespace Arena
             int tool = EngineerToolOf(p);
             if (tool != 0)
                 fire = EngineerToolFire(p, tool);  // EngineerBotLook.cs
+            else if (Model3D)
+            {
+                DrawEngineer3D(p.Disp, p.Aim, r, t, fire, col.A, p.Flash > 0f ? 0.85f : 0f, Mathf.Min((int)p.Role, 2), p.Id);  // Engineer3D.cs
+                return;
+            }
             DrawEngineerModel(p.Disp, p.Aim, r, EngineerLook, t, fire, col.A, p.Flash > 0f ? 0.85f : 0f, Mathf.Min((int)p.Role, 2), tool);
         }
 
@@ -222,10 +227,16 @@ namespace Arena
         }
 
         /// One cell of a Tools/Preview sheet, drawn at the origin (UiModelAt places and zooms it). sheet: 0 the Engineer's looks,
-        /// else the kit (the rivet gun firing, rivets, Drag Pylon, Breach hammer).
+        /// 2 flat vs 3D (Engineer3D.cs), else the kit (the rivet gun firing, rivets, Drag Pylon, Breach hammer).
         internal void DrawEngineerSheetCell(int sheet, int i, float t)
         {
-            if (sheet == 0)
+            if (sheet == 2)  // flat (top row, i 0-2) and 3D (bottom row, i 3-5) at three aims
+            {
+                float aim = i % 3 == 0 ? -0.35f : i % 3 == 1 ? 1.3f : -2.3f;
+                if (i < 3) DrawEngineerModel(new V2(-6f, 0f), aim, Defs.Get(Role.Dps).BodyR, 0, t, 0f);
+                else DrawEngineer3D(new V2(-6f, 0f), aim, Defs.Get(Role.Dps).BodyR, t);
+            }
+            else if (sheet == 0)
                 DrawEngineerModel(new V2(-6f, 0f), -0.35f, Defs.Get(Role.Dps).BodyR, i, t, 0f);
             else if (i == 0)  // firing the rivet gun, rivets in flight
             {

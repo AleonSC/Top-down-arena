@@ -361,6 +361,7 @@ namespace Arena
             PruneDarts();  // Poison Dart's stuck darts (PoisonDartLook.cs)
             DrawBambooGroveBack(t);  // Bamboo Grove's far stalks, behind the enemies (BambooGroveLook.cs)
             DrawFlashFireBack(t);  // Flash Fire's far flames, behind the enemies (FlashFireLook.cs)
+            DrawCollapseUnder(t);  // the reworked Implosion: dark cores, the collapse, Hemorrhage's thorns (ImplosionLook.cs)
             segTol = CrowdTol();
             foreach (var e in game.Enemies.Values)
                 if (!Game.DevourUnder(e) && !Game.GutwormUnder(e) && !(game.DrillTargetOf(e, out int drillOwner) && drillOwner != game.MyId) && !(e.Dormant ? game.FogHidesStill(e.Pos) : game.FogHides(e.Pos)))  // (room fog: hidden in an unseen room unless a player is close, RoomFog.cs); the Devourer or a Gutworm underground is just its ripple (DevourerLook.cs, LarderLook.cs)
@@ -386,6 +387,7 @@ namespace Arena
             DrawRadiantOrbs(t);
             DrawLeechTendrils(t);
             DrawImplodeMark(t);
+            DrawCollapseOver(t);  // the reworked Implosion: threads, sigils, the blast (ImplosionLook.cs)
             DrawTauntMarks(t);  // enemies a taunt has turned on its caster (AbilityLooks.cs)
             DrawKnightDpsOver(t);  // the Drawbridge falling, the Gauntlet's crests (KnightDpsLook.cs)
             DrawArcBladesOver(t);  // the Dancing Blades' dance, over what they cut (ArcanistLook.cs)

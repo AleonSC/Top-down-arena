@@ -669,6 +669,7 @@ namespace Arena
             s.Byte(ref p.ClotMax);
             SyncBloodLash(s, p);  // BloodLash.cs
             SyncBloodBrawler(s, p);  // BloodBrawler.cs
+            SyncImplosion(s, p);  // Implosion.cs
             SyncHemomancer(s, p);  // Hemomancer.cs
             SyncRevolver(s, p);  // PistolWhip.cs
             s.Byte(ref p.StunShots);
