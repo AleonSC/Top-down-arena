@@ -10,6 +10,7 @@ namespace Arena
         const float DlSwitchLen = 0.34f;
         BayPage dlPrev = BayPage.None, dlFrom = BayPage.None;
         float dlSwitchAt = -10f;
+        float dlSquash = 1f, dlSquashY;  // DlLine's squash while the page flips (1: none) and its middle line
 
         /// The screen: the page open, mid-switch both, one at a time.
         void DlScreen(bool live, float t)
@@ -38,7 +39,7 @@ namespace Arena
         }
 
         /// Page p squashed to sy about the screen's middle line and cut to clip, the squashed screen: GUI by groups (pushed
-        /// before the squash, so the clip isn't squashed twice), GL by the piece clip (it ignores both); never live.
+        /// before the squash, so the clip isn't squashed twice), GL by the piece clip (it ignores both), the desk look's own strokes squashed by DlLine; never live.
         void DlPageIn(BayPage p, Rect clip, float sy, float t)
         {
             if (clip.width <= 0f || clip.height <= 0f)
@@ -51,7 +52,10 @@ namespace Arena
             var keepClip = pieceGlClip;
             pieceGlOn = true;
             pieceGlClip = clip;
+            dlSquash = sy;
+            dlSquashY = BayRect.center.y;
             DlPage(p, false, t);
+            dlSquash = 1f;
             pieceGlOn = keepOn;
             pieceGlClip = keepClip;
             GUI.matrix = old;
