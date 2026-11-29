@@ -124,6 +124,9 @@ static partial class Program
     static void BossLabTest(float dt)
     {
         // Best 2 of 3 (owner, Nov 2026): one fight is a coin flip any game change can turn (Good bots win about 4 in 6).
+        // The bots' randomness comes from the global test seed, so the test seeds it itself: the same three fights in the
+        // labtest suite and in features (where the suite's seed, features#10, gave other fights than labtest's).
+        SeedAs("labtest#0");
         var good = LabRun(5, BotSkill.Good, 3, new[] { "T/S/0", "H/M/1" }, true);
         int won = good.Count(o => o == LabOutcome.Won);
         Check(won >= 2, "Boss Lab: Good bots (Elementalist Healer + Soldier Tank) beat the Warden at least 2 times in 3 (" + won + ")");
