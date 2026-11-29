@@ -88,7 +88,6 @@ namespace Arena
             TickDeskKeys(Time.unscaledDeltaTime);
             TickDeskLights();
             TickDeskNeonSign();
-            TickDeskUnderglow();  // the neon under the desk, to the music (DeskUnderglow.cs)
         }
 
         // --- The disk going in and out ------------------------------------------------------------------------------------------
