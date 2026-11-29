@@ -6,7 +6,7 @@ using UnityEngine;
 
 // SCATFIRE=<s since the shot>: the Tank Soldier's Scattergun fired once by the game's own code (its look: Game/TankGunLooks.cs):
 // you at (520, 450) aiming right at three grunts, the volley 0.1 s into the scene, the frame that long after it.
-// TANKGUN=1: the Flak Cannon instead. SCATSHAKE=0|1|2 the Screen shake setting (default 1, Low). Use with mode hud, ZOOM=2.2 CAMAT=640,450; clip.sh SCATFIRE=0:0.6:0.0333.
+// TANKGUN=1|2|3: the Flak Cannon, Riot Repeater or Grenade Launcher instead. SCATSHAKE=0|1|2 the Screen shake setting (default 1, Low). Use with mode hud, ZOOM=2.2 CAMAT=640,450; clip.sh SCATFIRE=0:0.6:0.0333.
 static partial class Shot {
   static void ScatFireScene() {
     string ts = Environment.GetEnvironmentVariable("SCATFIRE");
