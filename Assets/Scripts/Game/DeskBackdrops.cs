@@ -24,7 +24,7 @@ namespace Arena
         {
             deskBg = Random.Range(0, DeskBackdropCount);
             deskBackMat = Instantiate(deskGlassBase);
-            deskBackMesh = DeskQuad(new D3(0f, -0.6f, 7f), 15f, 7.8f);  // (the desk's back edge hides about its lower half: each scene keeps to the top)
+            deskBackMesh = DeskQuad(new D3(0f, -0.6f, 7f), 19.5f, 10.2f);  // (wide enough for the farther camera, its ease-in included)
             DeskPart("Backdrop", deskBackMesh, deskBackMat);
             Color top, lamp;
             float power;
