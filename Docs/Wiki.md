@@ -1,6 +1,6 @@
 # In-game wiki
 
-Status: built (Nov 24 2026): steps 1-4: the registry and references, more kinds, the WIKI screen on the main menu and everywhere
+Status: built (Nov 24 2026): steps 1-4; Nov 29 2026: the index rework (categories, preview, Recent; step 5): the registry and references, more kinds, the WIKI screen on the main menu and everywhere
 else (Wiki key, pause and lobby rows), and the eyedropper.
 
 ## What it is
@@ -60,3 +60,8 @@ content joins with no extra work.
    The wiki's **PICK** key (top right of its screen) starts the same eyedropper without holding anything (`StartWikiPick`): the wiki
    steps aside (the bay's shutter rolls down, or the screen closes, a solo run it paused staying paused with no pause menu over it),
    the next click on anything opens its page, and Esc cancels (`WikiPickEsc`), resuming the run.
+5. **Built: the index rework** (design A of the Nov 29 mockups): categories (`WikiShelves` in `Game/BayWiki.cs`: All, Builds, Foes, Rules,
+   Runs & items, Recent) with match counts; the wiki screen over a run is wide (up to 1100 x 632) with them as a rail, the list and a
+   preview of the selected row (name, text cut to fit, first six links, OPEN PAGE); the bay keeps one column with a ‹ › category strip.
+   ↑↓ select, Tab / Shift+Tab change category, Enter opens the selection. Preview: `WIKISCREEN=<query> WIKISHELF=<n> WIKISEL=<row>`.
+   Next ideas: pins (saved on the profile), not-met-yet entries, the structured boss page (design B), the in-run side dock (design C).

@@ -354,7 +354,8 @@ namespace Arena
             bool old = Ui.MenuFont;
             Ui.MenuFont = true;
             Ui.Fill(new Rect(0f, 0f, W, H), new Color(0.01f, 0.01f, 0.03f, 0.78f));
-            var box = new Rect(W / 2f - 300f, H / 2f - 262f, 600f, 524f);
+            float bw = Mathf.Min(1100f, W - 80f), bh = Mathf.Min(632f, H - 60f);  // wide enough for the rail, list and preview (BayWiki.cs)
+            var box = new Rect(W / 2f - bw / 2f, H / 2f - bh / 2f, bw, bh);
             DkPanel(box);
             DrawBayWiki(new Rect(box.x + 16f, box.y + 16f, box.width - 32f, box.height - 32f), true);
             var ev = Event.current;
