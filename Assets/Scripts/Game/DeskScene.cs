@@ -1009,7 +1009,7 @@ namespace Arena
                 float hx = -cx + (i + 0.5f) * doorW + (i == 0 ? 0.42f : i == 2 ? -0.42f : 0f);  // the outer doors' handles by the middle one
                 DeskPart("Cabinet handle", DeskBox(new D3(hx, cabTop - 0.75f, cf - 0.03f), new D3(0.025f, 0.32f, 0.025f)), handle);
             }
-            BuildDeskUnderglow(x0 - 0.04f, zf + 0.02f, zb, top - 0.3f);  // neon along the apron's foot (DeskUnderglow.cs)
+            BuildDeskUnderglow(cx, cf, zb, cabTop, cabH, new Color(0.05f, 0.058f, 0.075f));  // the hidden strip's light washing down the cabinet (DeskUnderglow.cs)
         }
 
         /// A dark placemat on the desk under the drive and the keyboard (owner, Nov 29): a soft near-black pad from just in front of the
