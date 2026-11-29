@@ -104,7 +104,7 @@ namespace Arena
             if (!any)
             {
                 CrtUi.Text(new Rect(list.x, list.y + 50f, list.width, 26f), "NO SAVED RUNS YET.", 18, CrtStyle.Ink, TextAnchor.MiddleCenter, true, calm);
-                CrtUi.Text(new Rect(list.x + 20f, list.y + 84f, list.width - 40f, 44f), "Start a run: it's saved from its first wave on, until it's won or lost.", 13, CrtStyle.Dim, TextAnchor.UpperCenter, false, calm);
+                CrtUi.Text(new Rect(list.x + 20f, list.y + 84f, list.width - 40f, 44f), "Start a run: it's saved from its first wave on,\nuntil it's won or lost.", 13, CrtStyle.Dim, TextAnchor.UpperCenter, false, calm, true);
             }
             else
             {
