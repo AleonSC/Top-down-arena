@@ -386,7 +386,7 @@ namespace Arena
                 Ui.Fill(new Rect(r.x - 10f + i, r.center.y - (1 + i), 1f, 2f * (1 + i)), i == 0 ? violet : new Color(0.2f, 0.1f, 0.38f, 0.96f));
             Ui.Label(r, text, 14, new Color(0.9f, 0.83f, 1f), TextAnchor.MiddleCenter, true);
             if (live && Ui.HitArea(new Rect(r.x - 10f, r.y, r.width + 10f, r.height)))
-                OpenProfile();
+                OpenProfileFromMenu();  // ProfileBoot.cs
         }
     }
 }

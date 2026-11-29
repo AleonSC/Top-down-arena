@@ -564,6 +564,13 @@ static partial class Shot {
         if (dp.Length > 2) { set(dp[1] == "eject" ? "deskEject" : "deskLoad", true); set("deskT", float.Parse(dp[2], System.Globalization.CultureInfo.InvariantCulture)); set("deskDiskName", "ACE"); }
         typeof(ArenaApp).GetMethod("DrawDeskStandby", f2).Invoke(app, new object[] { Time.unscaledTime });
       } else
+      // PROFBOOT=<s>: that far into opening the profile from the menu, the disk read (ProfileBoot.cs; 0 to 1.8).
+      if (mode == "menu" && Environment.GetEnvironmentVariable("PROFBOOT") != null) {
+        float pb = float.Parse(Environment.GetEnvironmentVariable("PROFBOOT"), System.Globalization.CultureInfo.InvariantCulture);
+        set("profBootT", pb); set("glMaterial", new Material(null));
+        if (pb >= (float)typeof(ArenaApp).GetField("PbLineEnd", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null)) typeof(ArenaApp).GetMethod("ProfBootOpen", f2).Invoke(app, null);
+        typeof(ArenaApp).GetMethod("DrawProfileBoot", f2).Invoke(app, null);
+      } else
       typeof(ArenaApp).GetMethod(mode == "menu" ? "DrawMenu" : mode == "records" || mode == "cosmetics" || mode == "profile" ? "DrawProfile" : mode == "who" ? "DrawWho" : mode == "pacman" ? "DrawPacman" : "DrawProfTr", f2).Invoke(app, null);
       if (mode == "who") typeof(ArenaApp).GetMethod("DrawWhoBootFade", f2).Invoke(app, null);
       GL.ToUi = false;

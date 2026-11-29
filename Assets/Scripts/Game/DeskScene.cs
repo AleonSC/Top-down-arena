@@ -677,7 +677,7 @@ namespace Arena
                 }
                 return false;
             }
-            if (profileOpen)
+            if (profileOpen || ProfileBooting)
                 return false;
             switch (c)
             {

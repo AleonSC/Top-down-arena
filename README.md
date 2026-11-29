@@ -2669,7 +2669,9 @@ their sides in 0.22 s. With Reduced effects they slide in and out with no trails
   screen (a face, your name, rank title and number, the XP to the next rank; click it to open your **Profile**), then a recessed control
   strip under it (a small flat cog key for **Settings**, the POWER and DISK lights over their labels, a power key to **Quit**) and a grille level with
   the left one. Until you have opened your profile once (and for at most your first five launches on that profile), a small
-  purple **YOUR PROFILE** tag beside the screen bounces toward it; clicking the tag opens the profile too. **Play** rolls the shutter up
+  purple **YOUR PROFILE** tag beside the screen bounces toward it; clicking the tag opens the profile too. With effects on, opening
+  the profile from the main menu **reads your disk** (about 1.8 s): the menu squashes to a bright line, READING PROFILE.DAT with bytes ticking
+  over and a gold bar filling, then the profile opens out of the line (Reduced effects or effects off: it opens at once). **Play** rolls the shutter up
   onto your saved runs (see Saved runs); **Join game** rolls it up onto the host's address and **Connect** (and how joining is going,
   with **Cancel**); **Settings** rolls it up onto **SETTINGS** on the bay's screen: four tiles (Audio, Visual effects, Gameplay, Keybinds;
   the arrow keys and Enter work too), and picking one switches the small screen off to a bright line and on again with that group's

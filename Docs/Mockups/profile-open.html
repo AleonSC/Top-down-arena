@@ -1,0 +1,271 @@
+<title>Profile Open Animation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* One CRT screen, controls below. Single dark look: the game's own palette (CrtStyle). */
+:root {
+  --bg: #02050d; --panel: #0a1430; --rim: #30528c; --ink: #66a3ff; --gold: #ffcc59; --text: #c2cce8; --dim: #5d7bb5;
+  --font: "Arial", "Helvetica", "Liberation Sans", sans-serif;
+  color-scheme: dark;
+}
+html, body { background: var(--bg); color: var(--text); font-family: var(--font); }
+body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; }
+main { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { margin: 0; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+p.note { margin: 0; font-size: 13px; color: var(--dim); max-width: 70ch; line-height: 1.45; }
+canvas { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; display: block; border: 1px solid var(--rim); background: #000; cursor: pointer; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, select { font: bold 13px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--panel); border: 1px solid var(--rim); padding: 8px 12px; cursor: pointer; }
+button[aria-pressed="true"] { color: #1a1204; background: var(--gold); border-color: var(--gold); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.desc { font-size: 13px; color: var(--text); min-height: 2.6em; line-height: 1.4; }
+.scrub { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.scrub input { flex: 1; min-width: 0; accent-color: var(--gold); }
+.spacer { flex: 1; }
+</style>
+
+<main>
+  <h1>Your Profile · open animation</h1>
+  <p class="note">Approximate mockup on the real menu layout. Click YOUR PROFILE on the screen (or Replay). Only flat shapes, lines and alpha are used, so each can be drawn with Ui.cs.</p>
+  <canvas id="c" width="1280" height="720"></canvas>
+  <div class="bar" role="group" aria-label="Variant">
+    <button id="vA" aria-pressed="true">A · Panel grow</button>
+    <button id="vB" aria-pressed="false">B · Disk read</button>
+    <button id="vC" aria-pressed="false">C · Ring portal</button>
+    <span class="spacer"></span>
+    <select id="speed" aria-label="Speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select>
+    <button id="replay">Replay</button>
+  </div>
+  <div class="desc" id="desc"></div>
+  <div class="scrub"><span>Scrub</span><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub timeline"><span id="time">0.00 s</span></div>
+</main>
+
+<script>
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const W = 1280, H = 720;
+const C = { ink:'#66a3ff', gold:'#ffcc59', goldDim:'rgba(255,204,89,0.22)', head:'#59d9e8', body:'#c2cce8', bright:'#e6edff',
+  rim:'#30528c', corner:'#5c99ff', danger:'#c74d57', green:'#5fe08a', fill:'rgba(18,38,90,0.38)', bg:'#030817' };
+const VARIANTS = {
+  A: { len: 1.35, name: 'Panel grow', desc: 'The PLAYER ONE panel grows to fill the screen while the other panels slide away; the XP ring rides along and grows, then tabs, stats and the Hangar drop in.' },
+  B: { len: 1.55, name: 'Disk read', desc: 'The menu collapses into a CRT line, the disk is read (bytes and a segment bar), then the line opens up into the profile.' },
+  C: { len: 1.5,  name: 'Ring portal', desc: 'Your XP ring flies to the middle and opens into a circle that reveals the profile behind it, then settles into its place.' },
+};
+let variant = 'A', t = -1, speed = 1, last = performance.now(), playing = false, holdMenu = 0;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- helpers
+const cl = v => Math.max(0, Math.min(1, v));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const back = x => { const c = 1.6; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
+const L = (a, b, k) => a + (b - a) * k;
+const LR = (a, b, k) => [L(a[0],b[0],k), L(a[1],b[1],k), L(a[2],b[2],k), L(a[3],b[3],k)];
+function text(s, x, y, size, col, align='left', alpha=1, spacing=0) {
+  g.save(); g.globalAlpha *= alpha; g.fillStyle = col; g.font = `bold ${size}px Arial, Helvetica, sans-serif`;
+  g.textAlign = align; g.textBaseline = 'middle'; if (spacing) g.letterSpacing = spacing + 'px'; g.fillText(s, x, y); g.restore();
+}
+function rect(x, y, w, h, fill, stroke, alpha=1, lw=1) {
+  g.save(); g.globalAlpha *= alpha; if (fill) { g.fillStyle = fill; g.fillRect(x, y, w, h); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.strokeRect(x+.5, y+.5, w-1, h-1); } g.restore();
+}
+function corners(x, y, w, h, alpha=1, len=22) {
+  g.save(); g.globalAlpha *= alpha; g.strokeStyle = C.corner; g.lineWidth = 3; g.beginPath();
+  [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([cx,cy,sx,sy]) => { g.moveTo(cx, cy+sy*len); g.lineTo(cx, cy); g.lineTo(cx+sx*len, cy); });
+  g.stroke(); g.restore();
+}
+function panel(r, label, alpha=1) {
+  const [x,y,w,h] = r; rect(x, y, w, h, C.fill, C.rim, alpha); corners(x-4, y-4, w+8, h+8, alpha);
+  if (label) { text(label, x+18, y+20, 11, C.ink, 'left', alpha); g.save(); g.globalAlpha *= alpha*.5; g.strokeStyle = C.rim;
+    g.beginPath(); g.moveTo(x+30+label.length*7, y+20.5); g.lineTo(x+w-16, y+20.5); g.stroke(); g.restore(); }
+}
+
+// ---------- backdrop (static, cached)
+const bd = document.createElement('canvas'); bd.width = W; bd.height = H;
+(function drawBackdrop() {
+  const b = bd.getContext('2d');
+  const sky = b.createLinearGradient(0,0,0,360); sky.addColorStop(0,'#01020a'); sky.addColorStop(1,'#0b1c44'); b.fillStyle = sky; b.fillRect(0,0,W,360);
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  b.fillStyle = '#c8d6ff'; for (let i=0;i<70;i++) { b.globalAlpha = .3 + rnd()*.6; b.fillRect(rnd()*W, rnd()*330, 1.5, 1.5); } b.globalAlpha = 1;
+  const sun = b.createLinearGradient(0,120,0,360); sun.addColorStop(0,'#e6efff'); sun.addColorStop(1,'#4d74c4');
+  b.save(); b.beginPath(); b.arc(640,262,140,0,Math.PI*2); b.clip(); b.fillStyle = sun; b.fillRect(500,120,280,240);
+  b.fillStyle = '#0b1c44'; for (let i=0;i<8;i++) { const y = 268 + i*12; b.fillRect(500, y, 280, 2 + i*1.1); } b.restore();
+  const fl = b.createLinearGradient(0,360,0,H); fl.addColorStop(0,'#0f4a6e'); fl.addColorStop(1,'#020812'); b.fillStyle = fl; b.fillRect(0,360,W,H-360);
+  b.strokeStyle = 'rgba(80,190,230,0.35)'; b.lineWidth = 1; b.beginPath();
+  for (let i=0;i<14;i++) { const y = 360 + Math.pow(i/13,2)*360; b.moveTo(0,y); b.lineTo(W,y); }
+  for (let i=-20;i<=20;i++) { b.moveTo(640 + i*14, 360); b.lineTo(640 + i*130, H); } b.stroke();
+})();
+function backdrop(titleAlpha=1) {
+  g.drawImage(bd, 0, 0);
+  text('VECTOR SECTOR', 640, 86, 76, '#a8c8f5', 'center', titleAlpha);
+  text('A R E N A', 640, 160, 30, '#eef3ff', 'center', titleAlpha, 4);
+}
+
+// ---------- pieces
+function figure(x, y, s, alpha=1) {
+  g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.scale(s, s);
+  g.strokeStyle = '#dfe8ff'; g.lineWidth = 3; g.beginPath(); g.moveTo(4,-2); g.lineTo(18,-10); g.stroke();
+  g.fillStyle = '#b9c9ef'; g.beginPath(); g.arc(0,0,14,0,Math.PI*2); g.fill();
+  g.fillStyle = '#8095c4'; g.beginPath(); g.arc(-3,3,7,0,Math.PI*2); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(20,-11,3,0,Math.PI*2); g.fill(); g.restore();
+}
+const XP = 0.32;  // fraction of the rank done
+function ring(x, y, r, frac, alpha=1, sweep=-1) {
+  g.save(); g.globalAlpha *= alpha; g.lineWidth = Math.max(3, r*.07);
+  g.strokeStyle = C.goldDim; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.stroke();
+  const a0 = -Math.PI/2, a1 = a0 + frac*Math.PI*2;
+  g.strokeStyle = C.gold; g.beginPath(); g.arc(x,y,r,a0,a1); g.stroke();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(x + Math.cos(a1)*r, y + Math.sin(a1)*r, g.lineWidth*.9, 0, Math.PI*2); g.fill();
+  if (sweep >= 0) { // a bright segment running round once
+    const sa = a0 + sweep*Math.PI*2; g.strokeStyle = '#fff3cf'; g.globalAlpha *= Math.sin(sweep*Math.PI);
+    g.beginPath(); g.arc(x,y,r,sa-.5,sa); g.stroke(); }
+  g.restore();
+}
+const RIGHT = [874,250,370,432], LEFT = [36,250,372,432], MID = [416,250,446,432], FULL = [40,40,1200,640];
+const BTN = [896,540,326,44];
+const RING_MENU = [1059,350,52], RING_PROF = [232,262,108];
+
+function menu(o) {
+  o = Object.assign({ leftDx:0, leftA:1, midA:1, midS:1, rightA:1, rightContentA:1, press:0, ringA:1, hover:0 }, o);
+  // left
+  g.save(); g.translate(o.leftDx, 0); const la = o.leftA;
+  panel(LEFT, 'SELECT PROGRAM', la);
+  [['PLAY','Start a new run or continue one',C.gold],['JOIN GAME',"Join a friend's game",C.ink],['WIKI','Every weapon, enemy and boss',C.ink],['SETTINGS','Audio, effects, gameplay, keys',C.ink]]
+    .forEach(([n,d,col],i) => { const x = 60 + i*5, y = 290 + i*70;
+      g.save(); g.globalAlpha = la; g.strokeStyle = col; g.fillStyle = i===0 ? 'rgba(255,204,89,0.12)' : 'rgba(40,70,140,0.25)';
+      g.beginPath(); g.moveTo(x+24,y); g.lineTo(x+316,y); g.lineTo(x+292,y+58); g.lineTo(x,y+58); g.closePath(); g.fill(); g.stroke(); g.restore();
+      text(n, x+74, y+22, 20, col, 'left', la); text(d, x+74, y+40, 10, i===0?'#b49147':'#4d6db0', 'left', la); });
+  rect(58,620,140,40,'rgba(199,77,87,0.12)', 'rgba(199,77,87,0.45)', la); text('QUIT', 94, 640, 14, C.danger, 'left', la);
+  g.restore();
+  // middle
+  g.save(); g.globalAlpha = o.midA; g.translate(639, 466); g.scale(o.midS, o.midS); g.translate(-639, -466);
+  panel(MID, 'NOW PLAYING');
+  g.strokeStyle = '#5fc8ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(560,358); g.lineTo(700,358); g.lineTo(720,378); g.lineTo(720,518); g.lineTo(560,518); g.closePath(); g.stroke();
+  g.strokeStyle = C.gold; g.strokeRect(600,358,76,44); g.strokeStyle = '#3d7ac0'; g.beginPath(); g.moveTo(588,446); g.lineTo(692,446); g.moveTo(588,506); g.lineTo(692,506); g.stroke();
+  text("PLAYER'S DISK", 640, 552, 22, C.bright, 'center'); text('LOADED  ·  CHOOSE A PROGRAM', 640, 577, 11, C.head, 'center');
+  g.restore();
+}
+function rightContent(a, press, hover) {
+  if (a <= 0) return;
+  text('PLAYER', 1059, 427, 24, C.bright, 'center', a); text('RECRUIT  ·  RANK 9', 1059, 450, 11, C.gold, 'center', a);
+  [['14','RUNS',948],['1','WINS',1058],['50','BEST',1168]].forEach(([v,l,x]) => { text(v, x, 485, 22, C.ink, 'center', a); text(l, x, 505, 9, '#4d6db0', 'center', a); });
+  const [x,y,w,h] = BTN, k = Math.max(hover*.6, press);
+  rect(x,y,w,h, `rgba(${L(40,255,press)|0},${L(80,204,press)|0},${L(140,89,press)|0},${.18 + .5*press})`, press>0 ? C.gold : '#3c74b8', a, 1 + press);
+  text('YOUR PROFILE  ›', x+w/2 + 6*k, y+h/2, 14, press > .3 ? '#1a1204' : '#9fc6ff', 'center', a);
+  rect(896,596,326,44,'rgba(255,170,60,0.08)','rgba(255,170,60,0.4)', a); text('EJECT DISK', 1075, 618, 14, '#e6a04a', 'center', a);
+  text('DISK READY  ·  DEL', 1059, 656, 10, C.green, 'center', a);
+}
+
+// ---------- the profile screen; k = content reveal 0..1, ringAt = where the ring sits
+const TABS = ['LOOK','RANK','RECORDS','UNLOCKS'];
+function profile(k, o={}) {
+  const ringAt = o.ringAt || RING_PROF, showRing = o.showRing !== false;
+  const el = (d, len=.28) => eo(seg(k, d, d+len));
+  // header
+  const h = el(0); text('PLAYER ONE  ·  PROFILE', 64, 66, 12, C.ink, 'left', h);
+  TABS.forEach((n,i) => { const a = el(.04 + i*.06), x = 420 + i*190, y = 52 - 14*(1-back(a));
+    rect(x, y, 176, 34, i===0 ? 'rgba(255,204,89,0.16)' : 'rgba(40,70,140,0.3)', i===0 ? C.gold : C.rim, a);
+    text(n, x+88, y+17, 14, i===0 ? C.gold : C.ink, 'center', a, 2); });
+  rect(1150, 52, 66, 34, 'rgba(40,70,140,0.3)', C.rim, el(.28)); text('ESC', 1183, 69, 12, C.ink, 'center', el(.28));
+  // left column
+  if (showRing) { figure(ringAt[0], ringAt[1], ringAt[2]/40); ring(ringAt[0], ringAt[1], ringAt[2], XP * el(.05,.5), 1, o.sweep ?? -1); }
+  const n = el(.18); text('PLAYER', 232, 412 + 10*(1-n), 34, C.bright, 'center', n);
+  text('RECRUIT  ·  RANK 9', 232, 446 + 10*(1-n), 13, C.gold, 'center', el(.24));
+  const xb = el(.3, .4); rect(92, 474, 280, 10, 'rgba(255,204,89,0.15)', null, el(.28)); rect(92, 474, 280*XP*xb, 10, C.gold, null, el(.28));
+  text(`${Math.round(960*xb).toLocaleString()} / 3,000 XP  ·  RANK 10`, 232, 500, 11, '#b49147', 'center', el(.3));
+  [['RUNS',14,122],['WINS',1,232],['BEST',50,342]].forEach(([l,v,x],i) => { const a = el(.36 + i*.05, .3);
+    text(String(Math.round(v*a)), x, 552 + 8*(1-a), 28, C.ink, 'center', a); text(l, x, 578, 10, '#4d6db0', 'center', a); });
+  // the Hangar window
+  const w = el(.2, .35), wr = [430, 108, 780, 548];
+  g.save(); g.translate(wr[0] + wr[2]/2, wr[1] + wr[3]/2); g.scale(1, L(.02, 1, w)); g.translate(-(wr[0] + wr[2]/2), -(wr[1] + wr[3]/2));
+  panel(wr, 'THE HANGAR', Math.min(1, w*2)); g.restore();
+  for (let i = 0; i < 8; i++) { const a = el(.45 + i*.035, .25), cx = 462 + (i%4)*186, cy = 150 + ((i/4)|0)*236, y = cy + 14*(1-a);
+    rect(cx, y, 168, 216, i===0 ? 'rgba(255,204,89,0.1)' : 'rgba(30,60,130,0.3)', i===0 ? C.gold : C.rim, a);
+    figure(cx+84, y+90, 1.6, a * (i < 5 ? 1 : .3));
+    text(['STANDARD','COBALT','EMBER','VERDANT','SPECTRE','LOCKED','LOCKED','LOCKED'][i], cx+84, y+176, 12, i===0 ? C.gold : (i<5 ? C.ink : '#3a5590'), 'center', a);
+    text(i===0 ? 'EQUIPPED' : (i<5 ? 'OWNED' : 'RANK ' + (10 + i*2)), cx+84, y+196, 9, '#4d6db0', 'center', a); }
+}
+function profileBase(alpha=1) { g.save(); g.globalAlpha = alpha; g.fillStyle = C.bg; g.fillRect(0,0,W,H); g.globalAlpha = alpha*.25; g.drawImage(bd,0,360,W,360,0,360,W,360); g.restore(); }
+function scanlines(a=.12) { g.save(); g.globalAlpha = a; g.fillStyle = '#000'; for (let y=0;y<H;y+=3) g.fillRect(0,y,W,1); g.restore(); }
+
+// ---------- frames
+function drawMenuIdle(hover) { backdrop(); menu({}); panel(RIGHT,'PLAYER ONE'); figure(1059,350,1.3); ring(...RING_MENU, XP); rightContent(1, 0, hover); }
+const PRESS = t => t < 0 ? 0 : Math.sin(seg(t, 0, .16) * Math.PI);
+
+function frameA(t) {
+  const p = eio(seg(t, .12, .55)), press = PRESS(t);
+  backdrop(1 - p);
+  menu({ leftDx: -480*eo(seg(t,.1,.45)), leftA: 1 - seg(t,.1,.4), midA: 1 - seg(t,.1,.3), midS: 1 - .08*seg(t,.1,.3) });
+  profileBase(p*.92);
+  const r = LR(RIGHT, FULL, p); panel(r, p < .5 ? 'PLAYER ONE' : '', 1);
+  rightContent(1 - seg(t, .1, .26), press, 1);
+  const rg = [L(RING_MENU[0], RING_PROF[0], p), L(RING_MENU[1], RING_PROF[1], p), L(RING_MENU[2], RING_PROF[2], p)];
+  const k = seg(t, .45, 1.35);
+  if (k <= 0) { figure(rg[0], rg[1], rg[2]/40); ring(...rg, XP, 1, seg(t,.15,.7)); }
+  else profile(k, { ringAt: rg, sweep: seg(t,.15,.7) < 1 ? seg(t,.15,.7) : -1 });
+  scanlines(.08);
+}
+const HEX = '0123456789ABCDEF';
+function frameB(t) {
+  const press = PRESS(t), s = eio(seg(t, .14, .34)), e = eo(seg(t, .86, 1.1));
+  g.fillStyle = '#000'; g.fillRect(0,0,W,H);
+  if (t < .34) { // squash the menu into a line
+    g.save(); g.translate(640,360); g.scale(1 + .04*s, Math.max(.004, 1 - s)); g.translate(-640,-360);
+    drawMenuIdle(1); rightContent(1, press, 1); g.globalAlpha = s*.8; g.fillStyle = '#cfe0ff'; g.fillRect(0,0,W,H); g.restore();
+  } else if (t < .86) { // read the disk
+    const r = seg(t, .34, .86), lw = L(1280, 640, eo(seg(t,.34,.45)));
+    g.fillStyle = '#cfe0ff'; g.globalAlpha = .8 + .2*Math.sin(t*90); g.fillRect(640-lw/2, 359, lw, 2); g.globalAlpha = 1;
+    text('READING  PROFILE.DAT', 640, 318, 14, C.ink, 'center', seg(t,.4,.48), 3);
+    let s2 = (t*60|0) * 7919, bytes = ''; for (let i=0;i<16;i++) { s2 = (s2*16807+11) % 2147483647; bytes += HEX[s2%16] + HEX[(s2>>4)%16] + ' '; }
+    text(bytes, 640, 392, 12, '#3f6fb8', 'center', seg(t,.42,.5));
+    for (let i = 0; i < 20; i++) { const on = r*20 > i; rect(440 + i*20.5, 420, 16, 8, on ? (i === (r*20|0) ? '#fff' : C.gold) : 'rgba(255,204,89,0.12)', null, seg(t,.4,.48)); }
+    text(Math.round(r*100) + '%', 640, 448, 11, C.gold, 'center', seg(t,.4,.48));
+  } else { // open into the profile
+    g.save(); g.translate(640,360); g.scale(1, Math.max(.004, e)); g.translate(-640,-360);
+    profileBase(1); panel(FULL, '', 1); profile(seg(t, .95, 1.55)); g.restore();
+    g.fillStyle = '#cfe0ff'; g.globalAlpha = .35*(1-e); g.fillRect(0,0,W,H); g.globalAlpha = 1;
+  }
+  scanlines(.1);
+}
+function frameC(t) {
+  const press = PRESS(t), q = eio(seg(t, .12, .42)), w = eio(seg(t, .42, .8)), v = eio(seg(t, .78, 1.1));
+  backdrop(); menu({}); panel(RIGHT,'PLAYER ONE'); rightContent(1 - seg(t,.12,.3), press, 1);
+  g.fillStyle = 'rgba(0,0,0,' + (.55*q) + ')'; g.fillRect(0,0,W,H);
+  const cx = L(RING_MENU[0], 640, q), cy = L(RING_MENU[1], 360, q), cr = L(RING_MENU[2], 84, q);
+  const R = L(cr, 820, w);
+  if (w > 0) { // the portal: the profile inside the circle
+    g.save(); g.beginPath(); g.arc(640, 360, R, 0, Math.PI*2); g.clip();
+    profileBase(1); panel(FULL, '', 1); profile(seg(t, .8, 1.5), { showRing: false }); g.restore();
+    g.save(); g.strokeStyle = C.gold; g.globalAlpha = 1 - w; g.lineWidth = L(6, 30, w); g.beginPath(); g.arc(640,360,R,0,Math.PI*2); g.stroke(); g.restore();
+  }
+  const rx = L(cx, RING_PROF[0], v), ry = L(cy, RING_PROF[1], v), rr = L(cr, RING_PROF[2], v);
+  figure(rx, ry, rr/40); ring(rx, ry, rr, XP, 1, seg(t, .15, .6));
+  scanlines(.08);
+}
+
+// ---------- loop & controls
+const scrub = document.getElementById('scrub'), timeEl = document.getElementById('time'), descEl = document.getElementById('desc');
+function render() {
+  const V = VARIANTS[variant];
+  if (t < 0) drawMenuIdle(.5 + .5*Math.sin(performance.now()/300));
+  else ({ A: frameA, B: frameB, C: frameC })[variant](Math.min(t, V.len + .3));
+  scrub.value = t < 0 ? 0 : Math.round(cl(t / V.len) * 1000);
+  timeEl.textContent = (t < 0 ? 0 : Math.min(t, V.len)).toFixed(2) + ' s';
+}
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (playing) { t += dt * speed; if (t >= VARIANTS[variant].len + .3) playing = false; }
+  else if (t < 0 && holdMenu > 0) { holdMenu -= dt; if (holdMenu <= 0) play(); }
+  render(); requestAnimationFrame(tick);
+}
+function play() { t = reduced ? VARIANTS[variant].len : 0; playing = !reduced; }
+function setVariant(v) { variant = v; ['A','B','C'].forEach(k => document.getElementById('v'+k).setAttribute('aria-pressed', k===v)); descEl.textContent = VARIANTS[v].desc; t = -1; holdMenu = .7; }
+['A','B','C'].forEach(k => document.getElementById('v'+k).onclick = () => setVariant(k));
+document.getElementById('replay').onclick = () => { t = -1; holdMenu = .5; };
+document.getElementById('speed').onchange = e => speed = +e.target.value;
+scrub.oninput = () => { playing = false; holdMenu = 0; t = scrub.value / 1000 * VARIANTS[variant].len; };
+cv.onclick = e => { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width, y = (e.clientY - b.top) * H / b.height;
+  if (t < 0) { if (x > BTN[0] && x < BTN[0]+BTN[2] && y > BTN[1] && y < BTN[1]+BTN[3]) { holdMenu = 0; play(); } }
+  else if (!playing) { t = -1; holdMenu = 0; } };
+setVariant('A'); holdMenu = 1.0;
+requestAnimationFrame(tick);
+</script>
