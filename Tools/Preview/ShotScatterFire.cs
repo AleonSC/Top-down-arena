@@ -30,11 +30,12 @@ static partial class Shot {
       e.SpawnT = 0f; e.Hp = e.MaxHp = 1e5f; e.Pos = e.Disp = at; e.FireT = 99f; mobs.Add(e);
     }
     typeof(ArenaApp).GetField("fxShake", flags).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("SCATSHAKE") ?? "1"));
+    ArenaApp.glShotMock = int.Parse(Environment.GetEnvironmentVariable("GLMOCK") ?? "-1");  // GLMOCK=0|1|2: a Grenade Launcher shot mockup (GrenadeLauncherMock.cs)
     var draw = typeof(ArenaApp).GetMethod("UpdateJuice", flags);
     var fire = typeof(Game).GetMethod("FireVolley", flags);
     int frames = (int)Math.Round((float.Parse(ts, ci) + 0.1f) * 60f);
     for (int f = 0; f < frames + 14; f++) {  // (14 frames first: the juice sees everyone)
-      if (f == 20) fire.Invoke(gm, new object[] { me, 0f, 0 });
+      if (f == 20) { fire.Invoke(gm, new object[] { me, 0f, 0 }); if (me.Weapon.Id == WeaponId.GrenadeLauncher) { me.GlShot = (byte)(me.GlShot + 1); me.GlUsed++; } }  // (the launcher counts its shots outside FireVolley, GrenadeLauncher.cs)
       me.Pos = me.Disp = home; me.Aim = 0f; me.InvulnT = 1f;
       foreach (var e in mobs) { e.FireT = 99f; e.Disp = e.Pos; }
       Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;

@@ -375,6 +375,8 @@ namespace Arena
         {
             V2 dir = V2.FromAngle(p.Aim);
             V2 at = !s.Muzzle.IsZero && s.Muzzle.DistanceTo(p.Disp) < 110f ? s.Muzzle : p.Disp + dir * 52f;
+            if (GlShotMock(p, dir, at, smoke))
+                return;  // a preview mockup's shot (GrenadeLauncherMock.cs)
             AddPart(new Part { Kind = PRing, Pos = at, Life = 0.25f, Max = 0.25f, Size = 16f, Col = smoke ? new Rgba(0.51f, 0.9f, 0.84f) : new Rgba(1f, 0.78f, 0.51f) });
             Rgba puff = smoke ? new Rgba(0.59f, 0.78f, 0.76f) : new Rgba(0.59f, 0.59f, 0.55f);
             for (int i = 0; i < 7; i++)
@@ -449,8 +451,6 @@ namespace Arena
         /// The blast over its 0.6 s: a white-hot flash, a hard shockwave ring and a slower orange one (the fireballs are parts).
         void DrawGlBlast(Effect fx, float f)
         {
-            if (DrawGlBlastMock(fx, f))
-                return;  // a preview mockup's blast (GrenadeLauncherMock.cs)
             float t = f * Mathf.Max(0.01f, fx.Dur), R = fx.Radius;
             if (t < 0.14f)
             {
@@ -472,8 +472,6 @@ namespace Arena
         /// What the blast leaves (once, from Juice's new-effects pass): fireballs, smoke, sparks, debris, embers and a scorch.
         void GlBlastParts(Effect fx)
         {
-            if (GlBlastPartsMock(fx))
-                return;  // a preview mockup's blast (GrenadeLauncherMock.cs)
             V2 c = fx.Pos;
             float R = fx.Radius;
             for (int i = 0; i < 9; i++)
