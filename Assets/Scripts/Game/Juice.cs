@@ -190,6 +190,7 @@ namespace Arena
             ClearAirTrails();  // AirTrailLooks.cs
             tankVis.Clear();  // A Literal Tank's hull, tread marks and wreck belong to one game (the lobby preview shares player ids: LiteralTankLook.cs)
             juggVis.Clear();  // (the same for the Juggernaut Suit: JuggernautLook.cs)
+            ClearLookCaches();  // the rest of them (below)
             trauma = holdT = holdGap = hurtTint = introT = 0f;
             ClearChargeCam();  // ChargeCameraFx.cs
             wardenIntroT = -1f;
@@ -199,6 +200,82 @@ namespace Arena
             ClearAmbience();  // Ambience.cs
             ClearJuiceMoments();  // JuiceMoments.cs
             ClearMoveFeel();  // MoveFeel.cs
+        }
+
+        /// The per-id look caches that nothing else resets (positions, trails, timers on the drawn game's clock): cleared with the
+        /// rest when the drawn game changes, since the lobby's loadout preview and the run share player ids (the preview's Literal
+        /// Tank tread marks once stayed on the run's floor).
+        void ClearLookCaches()
+        {
+            buffFull.Clear(); nameLift.Clear();  // AbilityLooks.cs
+            guardSeen.Clear(); knotVel.Clear(); knotWas.Clear();  // ArcanistLook.cs
+            soaks.Clear(); sprayEmit.Clear();  // ArterialSprayLook.cs
+            apDisp.Clear();  // AstralProjectionLook.cs
+            heliVis.Clear();  // AttackHelicopterLook.cs
+            baVis.Clear();  // BallistaLook.cs
+            bulwark.Clear();  // BarrierLook.cs
+            bearViews.Clear();  // BearLooks.cs
+            bfFists.Clear();  // BloodBrawlerLook.cs
+            rvSeen.Clear();  // BloodRavagerLook.cs
+            burrowTrails.Clear();  // BurrowerLook.cs
+            caltropHeading.Clear(); caltropLastAt.Clear();  // CaltropRunLook.cs
+            censerRigs.Clear();  // CenserLook.cs
+            cereViews.Clear();  // CeremonialArmorLook.cs
+            cwHeat.Clear(); cwHeatSeen.Clear();  // ConduitWebLook.cs
+            decoyGhost.Clear();  // DecoyDummyLook.cs
+            dtVis.Clear();  // DeployTurretLook.cs
+            coverGhost.Clear();  // DeployableCoverLook.cs
+            fangTrails.Clear();  // DragonFangLook.cs
+            decoySeen.Clear(); duelLastAt.Clear();  // DuelistBodyLook.cs
+            floorLast.Clear(); floorVel.Clear();  // FloorGridLook.cs
+            stepDue.Clear();  // FloorStylesLook.cs
+            steps.Clear();  // Footsteps.cs
+            flStates.Clear();  // FrostLanceLook.cs
+            fumaShotTrail.Clear(); fumaViews.Clear();  // FumaLook.cs
+            galeSeen.Clear();  // GaleWallLook.cs
+            glyphSeen.Clear();  // GlyphStylusLook.cs
+            clotFullAt.Clear(); clotHandAt.Clear(); clotIdle.Clear(); clotShownD.Clear(); clotWalked.Clear(); clotsFlying.Clear();  // GoreMortarLook.cs
+            gsTrails.Clear();  // GreatStarLook.cs
+            greatBladeAng.Clear(); greatBladeAt.Clear(); greatMoveViews.Clear(); greatSlashCount.Clear(); greatSlashN.Clear(); greatWheelShown.Clear();  // GreatswordLook.cs
+            gustHeading.Clear(); gustLastDisp.Clear();  // GustGateLook.cs
+            halberdNewest.Clear(); pikeShown.Clear();  // HalberdLook.cs
+            hamNewest.Clear(); hamShown.Clear();  // HammerSwingLook.cs
+            fmShown.Clear();  // HazardFoamLook.cs
+            woundSeen.Clear();  // HealthBars.cs
+            hfViews.Clear();  // HeartFlailLook.cs
+            hsDisp.Clear();  // HeartOfTheSwarmLook.cs
+            hbLastSeen.Clear();  // HeartbeatLook.cs
+            lockFlashAt.Clear();  // HoldingCellLook.cs
+            hpcTrails.Clear(); hpcViews.Clear();  // HundredPaperCranesLook.cs
+            armVis.Clear();  // IronArmadilloLook.cs
+            ironBroke.Clear(); ironSeen.Clear();  // IronhideLook.cs
+            katanaBladeAng.Clear();  // KatanaLook.cs
+            standVis.Clear();  // LastStandLook.cs
+            cycles.Clear();  // LightCycleTrail.cs
+            mfDisp.Clear();  // MammothFallLook.cs
+            hammerS.Clear(); hammerSAt.Clear(); meleeFlip.Clear(); meleeNewest.Clear(); swingFrom.Clear(); swingTo.Clear();  // MeleeLooks.cs
+            vanishEnd.Clear(); vanishLast.Clear(); vanishPeak.Clear();  // NinjaLooks.cs
+            nodViews.Clear();  // NodachiLook.cs
+            nunViews.Clear();  // NunchakuLook.cs
+            octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs
+            omViews.Clear();  // OniMaskLook.cs
+            ammoSeen.Clear();  // OutOfAmmoLook.cs
+            ohTop.Clear();  // OverheadStack.cs
+            riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
+            sacLast.Clear(); sacVel.Clear();  // SacrificialRitualLook.cs
+            rainRings.Clear();  // SanguineRainLook.cs
+            sbTrails.Clear(); sbViews.Clear();  // SenbonSeekersLook.cs
+            scmFracSeen.Clear(); scmHurtAt.Clear();  // ShadowCloneMedicsLook.cs
+            wallVis.Clear();  // ShieldWallLook.cs
+            catDisp.Clear(); catStride.Clear();  // SleepyCatLook.cs
+            ocTrail.Clear();  // StaticShockLook.cs
+            tkViews.Clear();  // TidalTuskerLook.cs
+            horseFlash.Clear(); horseFrac.Clear(); horseGhost.Clear();  // TrojanHorseLook.cs
+            tpSeen.Clear();  // TwinPistolsLook.cs
+            vgViews.Clear();  // VowguardLook.cs
+            wallTouchLvl.Clear();  // WallTouchLook.cs
+            wwVis.Clear();  // WaterWardLook.cs
+            flyTrailFrame.Clear(); flyTrails.Clear();  // WorldTreeLook.cs
         }
 
         void AddPart(Part p)
