@@ -59,6 +59,12 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Underglow (Nov 29)
+
+Neon tubes along the foot of the stand's apron and three point lights under it (`DeskUnderglow.cs`), synced to the music: the
+bass pulses their brightness, a beat flashes them toward white, the mids drift them from cyan to violet; at rest a soft cyan
+breathing slowly.
+
 ## Legs, front cut (Nov 29)
 
 The desk top now ends just in front of the mat (z −3.9 to −0.5) and stands on a dark metal frame (`BuildDeskLegs`): an apron

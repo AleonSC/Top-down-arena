@@ -88,6 +88,7 @@ namespace Arena
             TickDeskKeys(Time.unscaledDeltaTime);
             TickDeskLights();
             TickDeskNeonSign();
+            TickDeskUnderglow();  // the neon under the desk, to the music (DeskUnderglow.cs)
         }
 
         // --- The disk going in and out ------------------------------------------------------------------------------------------
@@ -996,6 +997,7 @@ namespace Arena
                 foreach (float lz in new[] { zf + 0.2f, zb - 0.25f })
                     DeskPart("Desk leg", DeskBox(new D3(lx, top - legH / 2f, lz), new D3(legW, legH / 2f, legW)), metal);
             DeskPart("Desk crossbar", DeskBox(new D3(0f, top - 2.1f, zf + 0.2f), new D3(x0 - 0.2f, 0.05f, 0.05f)), metal);
+            BuildDeskUnderglow(x0 - 0.04f, zf + 0.02f, zb, top - 0.3f);  // neon along the apron's foot (DeskUnderglow.cs)
         }
 
         /// A dark placemat on the desk under the drive and the keyboard (owner, Nov 29): a soft near-black pad from just in front of the
