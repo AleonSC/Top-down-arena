@@ -17,7 +17,19 @@ namespace Arena
         const float RackHx = 0.36f, RackHz = 0.48f, RackH = 0.4f;
         Material deskRackRim;
         readonly List<GameObject> deskRackDisks = new List<GameObject>();
-        readonly List<D3> deskRackDiskAt = new List<D3>();
+        const int RackMax = 8;  // the rack's slots (more profiles than this: the first eight)
+
+        /// One disk in the rack: its object, its face's mesh and material, its cell on the disk atlas, which profile it shows.
+        class RackSlot
+        {
+            public GameObject go;
+            public Mesh face;
+            public Material faceMat;
+            public Rect cell;
+            public int profile = -1;
+            public bool on;
+        }
+        readonly List<RackSlot> deskRackSlots = new List<RackSlot>();
         static readonly D3 DeskBarAt = new D3(2.95f, 0f, -1.05f);     // the light bar's foot, right of the drive
         const float BarH = 1.7f;
         static readonly Color BarCyan = new Color(0.3f, 0.85f, 1f);
@@ -38,28 +50,25 @@ namespace Arena
             deskRackRim = DeskMat(BarCyan, 0.9f, 0f);
             deskRackRim.SetColor("_EmissionColor", BarCyan * 0.6f);
             DeskPart("Rack rim", DeskBox(new D3(r.x, 0.185f, r.z - RackHz + 0.005f), new D3(RackHx - 0.01f, 0.006f, 0.008f)), deskRackRim);
-            // the disks, standing on end in a neat row front to back, leaning back a touch
-            Color[] bodies = { new Color(0.16f, 0.24f, 0.62f), new Color(0.2f, 0.21f, 0.24f), new Color(0.07f, 0.08f, 0.1f), new Color(0.5f, 0.12f, 0.14f),
-                               new Color(0.16f, 0.24f, 0.62f), new Color(0.2f, 0.21f, 0.24f), new Color(0.82f, 0.62f, 0.2f), new Color(0.07f, 0.08f, 0.1f) };
-            var label = DeskMat(new Color(0.9f, 0.88f, 0.8f), 0.3f, 0f);
-            var shutter = DeskMat(new Color(0.62f, 0.66f, 0.72f), 0.85f, 0.9f);
+            // a slot a disk, up to RackMax: each a disk standing on end whose face is the profile's own disk art (the carousel's atlas,
+            // cells beside the carousel's: DrawDeskTextures), shown or hidden as profiles come and go (TickDeskRack)
+            var body = DeskMat(new Color(0.08f, 0.09f, 0.11f), 0.5f, 0.1f);
             deskRackDisks.Clear();
-            deskRackDiskAt.Clear();
-            const int n = 8;
-            for (int i = 0; i < n; i++)
+            deskRackSlots.Clear();
+            for (int i = 0; i < RackMax; i++)
             {
-                float z = Mathf.Lerp(r.z - RackHz + 0.12f, r.z + RackHz - 0.12f, i / (n - 1f));
                 var go = new GameObject("Rack disk") { layer = DeskLayer };
                 go.transform.SetParent(deskRoot.transform, false);
-                const float hw = 0.29f, hh = 0.29f, ht = 0.012f;
-                DeskPart("Disk", DeskBox(new D3(0f, 0f, 0f), new D3(hw, hh, ht)), DeskMat(bodies[i % bodies.Length], 0.55f, 0.1f), go);
-                DeskPart("Label", DeskBox(new D3(0f, hh - 0.1f, -ht - 0.002f), new D3(hw - 0.05f, 0.08f, 0.002f)), label, go);
-                DeskPart("Shutter", DeskBox(new D3(0f, -hh + 0.1f, -ht - 0.002f), new D3(0.12f, 0.1f, 0.002f)), shutter, go);
-                var at = new D3(r.x, 0.04f + hh, z);
-                go.transform.position = at.V;
+                const float hw = 0.29f, ht = 0.012f;
+                DeskPart("Disk", DeskBox(new D3(0f, 0f, 0f), new D3(hw, hw, ht)), body, go);
+                var slot = new RackSlot { go = go, cell = new Rect(760f + (i % 4) * 125f, 258f + (i / 4) * 125f, 120f, 120f) };
+                slot.face = DeskQuad(new D3(0f, 0f, -ht - 0.002f), hw, hw);
+                slot.faceMat = Instantiate(deskGlassBase);  // unlit, as the carousel's faces
+                DeskPart("Disk face", slot.face, slot.faceMat, go);
                 go.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 0.17f, 1f), new Vector3(0f, 1f, -0.17f));  // leaning back
+                go.SetActive(false);
+                deskRackSlots.Add(slot);
                 deskRackDisks.Add(go);
-                deskRackDiskAt.Add(at);
             }
             BuildDeskLightBar();
         }
@@ -89,10 +98,24 @@ namespace Arena
             deskRackGlowK = still ? target : Mathf.MoveTowards(deskRackGlowK, target, dt * 6f);
             deskRackRim.SetColor("_EmissionColor", BarCyan * (0.6f + 2.6f * deskRackGlowK));
             float t = Time.unscaledTime;
-            for (int i = 0; i < deskRackDisks.Count; i++)
+            // one disk a profile, spread evenly front to back (the first profile at the front)
+            int n = Mathf.Min(RackMax, whoList.Count);
+            var r = DeskRackAt;
+            for (int i = 0; i < deskRackSlots.Count; i++)
             {
+                var slot = deskRackSlots[i];
+                bool on = i < n;
+                slot.profile = on ? i : -1;
+                if (slot.on != on)
+                {
+                    slot.on = on;
+                    slot.go.SetActive(on);
+                }
+                if (!on)
+                    continue;
+                float z = n == 1 ? r.z : Mathf.Lerp(r.z - RackHz + 0.12f, r.z + RackHz - 0.12f, i / (n - 1f));
                 float lift = deskRackGlowK * (0.05f + 0.025f * Mathf.Sin(t * 5f - i * 0.7f));
-                deskRackDisks[i].transform.position = (deskRackDiskAt[i] + new D3(0f, lift, 0f)).V;
+                slot.go.transform.position = new D3(r.x, 0.04f + 0.29f + lift, z).V;
             }
             float open = DeskCarouselOut ? 1f : 0f;
             deskRackOpenK = still ? open : Mathf.MoveTowards(deskRackOpenK, open, dt * 3.2f);
@@ -214,6 +237,25 @@ namespace Arena
                 }
                 if (live && Ui.HitArea(hit))
                     CarStep(s);
+            }
+        }
+
+        /// The rack's faces on the disk atlas (from DrawDeskTextures, with the atlas as the render target).
+        void DrawDeskRackFaces()
+        {
+            foreach (var slot in deskRackSlots)
+                if (slot.on && slot.profile >= 0)
+                    DrawCarDisk(slot.cell, slot.profile);
+        }
+
+        /// The rack faces' texture and their cells' texture points (from EnsureDeskTextures when the atlas is made or resized).
+        void DeskRackTextures(bool newRt, int w, int h)
+        {
+            foreach (var slot in deskRackSlots)
+            {
+                if (newRt)
+                    slot.faceMat.mainTexture = deskDiskRt;
+                slot.face.uv = CellUv(slot.cell, w, h);
             }
         }
     }

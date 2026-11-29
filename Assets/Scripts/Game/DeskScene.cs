@@ -754,6 +754,7 @@ namespace Arena
                 deskBadgeMat.mainTexture = deskKeyRt;
                 foreach (var d in deskDisks)
                     d.faceMat.mainTexture = deskDiskRt;
+                DeskRackTextures(true, w, h);  // the rack's faces too (DeskRack.cs)
             }
             deskGlassMat.mainTextureScale = new Vector2(W * scale / w, H * scale / h);
             deskGlassMat.mainTextureOffset = new Vector2(offX / w, (h - offY - H * scale) / h);
@@ -767,6 +768,7 @@ namespace Arena
                 deskHdBadgeMesh.uv = CellUv(deskHdBadge, w, h);
                 foreach (var d in deskDisks)
                     d.face.uv = CellUv(d.cell, w, h);
+                DeskRackTextures(false, w, h);
                 deskBackMesh.uv = CellUv(new Rect(0f, 0f, W, H), w, h);
             }
         }
@@ -833,6 +835,7 @@ namespace Arena
                         if (d.dim < 0.999f)
                             Ui.Fill(d.cell, diskClear.WithAlpha(1f - d.dim));
                     }
+                DrawDeskRackFaces();  // the rack's disks: each profile's own disk art (DeskRack.cs)
             }
             finally
             {
