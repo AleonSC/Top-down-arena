@@ -59,6 +59,11 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Floor lower, racks on bases (Nov 29)
+
+The floor is at y −5 (`DeskFloorY`), so the cabinet runs down out of the bottom of the view; the floor meets the Server room's
+wall at the foot of the racks, which now stand on plinths with a lit lip, a vented kick plate and feet (`DeskBgServer`).
+
 ## Brighter, a floor (Nov 29)
 
 The strip's lights are brighter (4.5, reaching 3.6). The cabinet now stands on a floor (`DeskFloorY` −2, a dark kick strip at
