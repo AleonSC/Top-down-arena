@@ -508,6 +508,49 @@ static partial class Program
         keep.Remove(d2); keep.Remove(off); d2.Hp = off.Hp = 0f;
         d1.BleedT = 0f; d1.BleedDps = 0f;  // (the cut's bleed would add to the next test's numbers)
 
+        // Vein Rush drawn: the pool makes you untouchable and closing it for free takes that away; the rush follows the drawn line
+        // (a hook round to an enemy the straight line would miss), cutting each enemy on it once, and the line is capped at 720 px.
+        var veinHost = typeof(Game).GetMethod("HostVein", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        place(1, 500f); run(0.2f);
+        g.ShowcaseSetAbility(AbilityId.VeinRush); hp.Slots[0].Charges = 1; hp.InvulnT = 0f;
+        veinHost.Invoke(g, new object[] { hp, (byte)0, 0, null });
+        bool pooled = hp.VeinPoolT > 2f && hp.InvulnT > 2f;
+        veinHost.Invoke(g, new object[] { hp, (byte)1, 0, null });
+        Check(pooled && hp.VeinPoolT == 0f && hp.InvulnT == 0f, "Vein Rush's pool makes you untouchable while you draw, and closing it for free ends that");
+        g.Zones.Clear();
+        var onHook = dummy(new V2(640f, 300f));
+        var offHook = dummy(new V2(640f, 450f));
+        float vh1 = onHook.Hp, vh2 = offHook.Hp, hpBefore = hp.Hp;
+        var hook = new List<V2>();
+        for (int i = 1; i <= 12; i++) hook.Add(new V2(500f + 140f * i / 12f, 450f - 150f * i / 12f));  // up and right, over the second dummy's head
+        for (int i = 1; i <= 60; i++) hook.Add(new V2(640f + 15f * i, 300f));  // then on far past the 720 px of vein
+        veinHost.Invoke(g, new object[] { hp, (byte)0, 0, null });
+        veinHost.Invoke(g, new object[] { hp, (byte)2, 0, hook });
+        int pools = g.Zones.Values.Count(z => z.Kind == ZoneKind.VeinTrail);
+        Console.WriteLine("  vein rush drawn: on the line {0:0.0}, off it {1:0.0}; {2} trail pools; health {3:+0.0;-0.0}", vh1 - onHook.Hp, vh2 - offHook.Hp, pools, hp.Hp - hpBefore);
+        Check(vh1 - onHook.Hp >= 25f && vh1 - onHook.Hp < 60f && vh2 - offHook.Hp < 0.01f, "a drawn Vein Rush cuts what's on the line you drew (once), not what's on the straight line");
+        Check(pools >= 19 && pools <= 22 && hp.InvulnT > 0.45f && hp.VeinPoolT == 0f, "the drawn line is capped at 720 px, leaves its trail all along it, and you're untouchable for the rush");
+        keep.Remove(onHook); keep.Remove(offHook); onHook.Hp = offHook.Hp = 0f;
+
+        // ...and on a guest's own game: open the pool, draw toward the cursor, press again; you ride the line and the host cuts along it.
+        var cg = client.Game; var cme = cg.Me; V2 guestWas = cme.Pos;
+        Func<string, System.Reflection.MethodInfo> gm2 = n => typeof(Game).GetMethod(n, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        place(2, 300f); run(0.2f);
+        cme.Slots[0].Id = cp.Slots[0].Id = AbilityId.VeinRush; cme.Slots[0].Charges = cp.Slots[0].Charges = 1; cme.Slots[0].Timer = cp.Slots[0].Timer = 0f;
+        var onGuest = dummy(new V2(520f, 450f));
+        float gh = onGuest.Hp;
+        gm2("OpenVein").Invoke(cg, new object[] { cme, 0 });
+        for (int i = 0; i < 30; i++) gm2("LocalVeinDraw").Invoke(cg, new object[] { cme, new V2(700f, 450f), false, 1f / 60f });
+        float drawn = Game.InkLength(cme.Pos, cg.VeinRoute);
+        gm2("ReleaseVein").Invoke(cg, new object[] { cme });
+        run(0.5f);
+        Console.WriteLine("  vein rush guest: drew {0:0} px, ended at x {1:0}, cut {2:0.0}, slot charges {3}", drawn, cme.Pos.X, gh - onGuest.Hp, cme.Slots[0].Charges);
+        Check(drawn > 380f && cg.VeinDrawSlot < 0 && Math.Abs(cme.Pos.X - 700f) < 20f && gh - onGuest.Hp >= 25f && cme.Slots[0].Charges == 0,
+            "a guest draws the vein, rides the line on their own game, and the host cuts along it");
+        keep.Remove(onGuest); onGuest.Hp = 0f;
+        cme.Slots[0].Id = cp.Slots[0].Id = AbilityId.None; cme.Pos = cme.Disp = guestWas; g.Zones.Clear(); run(0.2f);
+        foreach (var e in g.Enemies.Values) { e.BleedT = 0f; e.BleedDps = 0f; }  // (the guest's line ran through the first dummy too)
+
         // Blood Brawler: with no enemy under the cursor a press does nothing and costs nothing (the string itself: suite bloodbrawler).
         g.Bullets.Clear();
         hp.Hp = 50f;

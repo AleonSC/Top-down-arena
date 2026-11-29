@@ -565,6 +565,7 @@ namespace Arena
             SyncGadgetBag(s, p);  // Gadgets.cs
             bool sprayOn = p.SprayOn;
             s.Bool(ref sprayOn);  // Arterial Spray (ArterialSpray.cs)
+            s.Float(ref p.VeinPoolT);  // Vein Rush's pool (VeinRush.cs)
             bool standOn = p.StandOn;
             s.Bool(ref standOn);  // Last Stand (LastStand.cs)
             s.Float(ref p.StandAim);

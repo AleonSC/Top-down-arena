@@ -875,7 +875,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.VeinRush, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Instant = true,
-                Name = "Vein Rush", Icon = "veinrush", Cooldown = 6f, HealthCost = 0.1f, Desc = "Rush toward your cursor untouchable, bleeding enemies on the way.",
+                Name = "Vein Rush", Icon = "veinrush", Cooldown = 6f, HealthCost = 0.1f, Desc = "Press to draw a line of blood, press again to rush along it untouchable, bleeding enemies on the way.",
                 Capstone = "The trail bursts after 1 s for 20 to everything on it.",
                 Bot = b => b.HaveTarget && b.TargetD < 260f && b.Me.Hp > b.Me.MaxHp * 0.3f,
             },

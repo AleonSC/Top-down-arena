@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 570: Vein Rush drawn: the player sync adds `VeinPoolT` (float) after `SprayOn`; new client -> host `Msg.VeinRush` (op byte; op 2 adds slot byte, count byte, points).
 - 569: Possess (Healer Arcanist): the player sync adds `PsT` (float), and while it is above 0 `PsEnemy` (int) and `PsBody` (vec), after the Astral Projection fields.
 - 568: My Domain: the enemy sync's status byte gains bit 4 (hits stored in stopped time), followed by `DomainStored` (short) when set.
 - 567: Warhammer Swing stance: the player sync adds `HamStance` (byte) after the Nodachi fields; new `WeaponAlt.HamStance` (73).

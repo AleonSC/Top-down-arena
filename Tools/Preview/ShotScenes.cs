@@ -778,7 +778,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("HEMODPS") != null) {
       // The DPS Hemomancer's 1st abilities. HEMODPS=spray: Arterial Spray gushing into a pack (ArterialSprayLook.cs).
       // HEMODPS=debt: Blood Debt's ledger, coins flying in from a kill (BloodDebtLook.cs); DEBTSETTLE=paid or forfeit shows
-      // the stamp instead (DEBTSETTLE=borrowed: the cast). HEMODPS=rush: Vein Rush, RUSHT=<seconds since the cast> (the rush is 0.22 s; default 0.15) (VeinRushLook.cs).
+      // the stamp instead (DEBTSETTLE=borrowed: the cast). HEMODPS=rush: Vein Rush along a drawn line, RUSHT=<seconds since the release> (default 0.15); HEMODPS=draw: in the pool drawing it, DRAWK=<share drawn> (VeinRushLook.cs).
       // Use with mode hud.
       var gm = host.Game; gm.Bot = false;
       foreach (var e in gm.Enemies.Values) e.Hp = 0f;
@@ -815,17 +815,42 @@ static partial class Shot {
           gm.Effects.Add(new Effect { Kind = FxKind.DebtCoin, Pos = mobs[3].Pos, Pos2 = new V2(me.Id, 0f), Color = blood, Radius = 24f, Dur = Game.DebtCoinFx, T = 0.12f });
         }
       } else {
-        float rt = float.Parse(Environment.GetEnvironmentVariable("RUSHT") ?? "0.15");
-        V2 start = new V2(420f, 475f), end = start + new V2(280f, 0f);
-        float k = Math.Min(1f, rt / Game.VeinRushTime);
-        me.Pos = me.Disp = start + (end - start) * k;
-        gm.Effects.Add(new Effect { Kind = FxKind.VeinRush, Pos = start, Pos2 = end, Color = blood, Radius = me.Id, Dur = Game.VeinRushTime + Game.VeinRushFxTime, T = rt });
-        foreach (var en in mobs)
-          if (Math.Abs(en.Pos.Y - start.Y) < 40f && en.Pos.X > start.X && en.Pos.X < end.X)
-            gm.Effects.Add(new Effect { Kind = FxKind.VeinCut, Pos = en.Pos, Pos2 = new V2(1f, 0f), Color = blood, Radius = me.Id * 1000f + en.Radius, Dur = Game.VeinCutFxTime, T = Math.Max(0f, rt - (en.Pos.X - start.X) / 280f * Game.VeinRushTime) });
-        int zi = 0;
-        for (float d = 17f; d < 280f && d < 280f * k; d += 34f, zi++)
-          gm.Zones[9000 + zi] = new Zone { Id = 9000 + zi, Kind = ZoneKind.VeinTrail, Owner = me.Id, Pos = start + new V2(d, 0f), Radius = 24f, Duration = 2f, T = 2f - Math.Max(0.2f, rt), Aim = Environment.GetEnvironmentVariable("RUSHMASTERED") != null ? 1f : 0f };
+        // Vein Rush along a drawn line (a wave through the pack, then a hook). HEMODPS=draw: in the pool drawing it, DRAWK=<share drawn> (default 0.7).
+        var line = new System.Collections.Generic.List<V2> { from };
+        for (int i = 1; i <= 44; i++) {
+          float u = i / 44f;
+          line.Add(from + new V2(400f * u, -70f * (float)Math.Sin(u * Math.PI * 2.2)) + (u > 0.8f ? new V2(0f, (u - 0.8f) * 600f) : V2.Zero));
+        }
+        if (which == "draw") {
+          float dk = float.Parse(Environment.GetEnvironmentVariable("DRAWK") ?? "0.7");
+          me.VeinPoolT = 2.1f; gm.VeinDrawSlot = 2; gm.VeinDrawT = 0.9f;
+          int n = Math.Max(2, (int)(line.Count * dk));
+          for (int i = 1; i < n; i++) gm.VeinRoute.Add(line[i]);
+          gm.VeinTip = line[n - 1] + (line[Math.Min(line.Count - 1, n)] - line[n - 1]) * 0.6f;
+        } else {
+          float rt = float.Parse(Environment.GetEnvironmentVariable("RUSHT") ?? "0.15");
+          float total = Game.InkLength(from, line.GetRange(1, line.Count - 1)), sNow = Math.Min(total, rt * Game.VeinRushSpeed);
+          V2 dirNow;
+          me.Pos = me.Disp = Game.PointAlong(line, sNow, out dirNow);
+          float along = 0f, seg = 0f; int a0 = 0;
+          for (int i = 1; i < line.Count; i++) {
+            seg += line[i - 1].DistanceTo(line[i]);
+            if (seg < Game.VeinFxChunk && i < line.Count - 1) continue;
+            gm.Effects.Add(new Effect { Kind = FxKind.VeinRush, Pos = line[a0], Pos2 = line[i], Color = blood, Radius = me.Id + 1000f * (float)Math.Round(along), Dur = (along + seg) / Game.VeinRushSpeed + Game.VeinRushFxTime, T = rt });
+            along += seg; seg = 0f; a0 = i;
+          }
+          foreach (var en in mobs) {
+            float best = 1e9f, at = 0f, run = 0f;
+            for (int i = 1; i < line.Count; i++) { float d = en.Pos.DistanceTo(line[i]); if (d < best) { best = d; at = run; } run += line[i - 1].DistanceTo(line[i]); }
+            if (best < en.Radius + 30f && at < sNow)
+              gm.Effects.Add(new Effect { Kind = FxKind.VeinCut, Pos = en.Pos, Pos2 = new V2(1f, 0f), Color = blood, Radius = me.Id * 1000f + en.Radius, Dur = Game.VeinCutFxTime, T = rt - at / Game.VeinRushSpeed });
+          }
+          int zi = 0;
+          for (float d = 17f; d < sNow; d += 34f, zi++) {
+            V2 ig;
+            gm.Zones[9000 + zi] = new Zone { Id = 9000 + zi, Kind = ZoneKind.VeinTrail, Owner = me.Id, Pos = Game.PointAlong(line, d, out ig), Radius = 24f, Duration = 2f, T = 2f - Math.Max(0.2f, rt), Aim = Environment.GetEnvironmentVariable("RUSHMASTERED") != null ? 1f : 0f };
+          }
+        }
       }
     }
     if (Environment.GetEnvironmentVariable("JUGG") != null) {

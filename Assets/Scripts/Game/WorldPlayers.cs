@@ -27,6 +27,8 @@ namespace Arena
             if (p.VanishT > 0f && !p.Downed)  // Vanish: barely there (a little clearer on your own screen)
                 col = col.WithAlpha(p.Id == game.MyId ? 0.45f : 0.18f);
 
+            if (!preview && !p.Downed)
+                DrawVeinPool(p, t);  // Vein Rush's pool under you while you draw the vein (VeinRushLook.cs)
             if (p.Id == game.MyId && fxOn)
                 DrawDashStreak(p, t);  // Comet Streak (SoldierLooks.cs)
             else if (p.Id == game.MyId && game.DashT > 0f)

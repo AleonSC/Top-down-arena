@@ -1228,6 +1228,15 @@ namespace Arena
             bool coverClick = LocalCoverPick(me, aimAt, input.Fire && !Bot, input.Parry && !Bot, ref firing, ref parry);  // Deployable Cover: Fire plants the ghost, Parry turns it (DeployableCover.cs)
             if (CoverPickSlot >= 0)
                 me.Parrying = false;  // (the shield stays down while Parry turns the ghost)
+            if (LocalVeinDraw(me, aimAt, parry && !Bot, dt))  // Vein Rush: sunk in the pool, drawing the vein: rooted (VeinRush.cs)
+            {
+                move = V2.Zero;
+                firing = false;
+                parry = weaponAction = dodgePress = dodgeHeld = false;
+                me.Parrying = false;
+                DashT = 0f;
+            }
+            LocalVeinCarry(me, dt);  // Vein Rush let go: you pour along the line you drew (VeinRush.cs)
             float bowRelease = LocalBow(me, firing && !Riding(me), dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)
             if (me.Downed)
                 DashT = 0f;
@@ -1368,6 +1377,18 @@ namespace Arena
                         continue;
                     }
                     pressed = octoClick;  // the click on a player is the cast
+                }
+                else if (VeinDrawSlot == slot)
+                {
+                    if (pressed)
+                        ReleaseVein(me);  // the key again: pour along the vein (VeinRush.cs)
+                    continue;
+                }
+                else if (pressed && !Bot && !ShowcaseMode && me.Slots[slot].Id == AbilityId.VeinRush)
+                {
+                    if (CanOpenVein(me, slot))
+                        OpenVein(me, slot);  // into the pool: draw the vein, press again to rush (nothing spent yet)
+                    continue;
                 }
                 else if (CoverPickSlot == slot)
                 {
@@ -1512,12 +1533,12 @@ namespace Arena
                     }
                     case AbilityId.VeinRush:
                     {
-                        // Vein Rush: carried to the cursor (up to 280 px) as a streak of blood; the host cuts along the way.
+                        // Vein Rush for a bot (or the loadout preview): straight at the cursor (up to 280 px); a player draws the line instead (VeinRush.cs).
                         target = VeinRushLanding(me, aimAt);
                         float dist = target.DistanceTo(me.Pos);
                         DashDir = dist > 1f ? (target - me.Pos) / dist : V2.Zero;
-                        DashT = VeinRushTime;
-                        dashSpeed = dist / VeinRushTime;
+                        DashT = dist / VeinRushSpeed;
+                        dashSpeed = VeinRushSpeed;
                         break;
                     }
                     case AbilityId.Bulldoze:
@@ -1843,6 +1864,7 @@ namespace Arena
                 TickIronhide(p, dt);  // Ironhide.cs
                 p.SwiftT = Math.Max(0f, p.SwiftT - dt);
                 p.DashT = Math.Max(0f, p.DashT - dt);
+                p.VeinPoolT = Math.Max(0f, p.VeinPoolT - dt);  // Vein Rush's pool (VeinRush.cs)
                 p.TauntT = Math.Max(0f, p.TauntT - dt);
                 p.AegisT = Math.Max(0f, p.AegisT - dt);
                 p.FrenzyT = Math.Max(0f, p.FrenzyT - dt);

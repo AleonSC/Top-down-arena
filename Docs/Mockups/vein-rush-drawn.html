@@ -1,0 +1,584 @@
+<title>Vein Rush, Drawn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: masthead, one big live arena (draw the vein yourself, or watch the demo), a three-beat sequence strip,
+   then a now-vs-rework rules sheet and the decisions still open. Single dark look: arterial scarlet on wet black tissue,
+   the same palette as the shipped Vein Rush look. */
+:root{
+  --bg:#0b0305; --panel:#170609; --panel2:#200a10; --fg:#f5e8e9; --muted:#b58a91; --line:#3a131d;
+  --acc:#ff3d55; --acc2:#7d0a1e; --pale:#ffe8ec; --heal:#ffb3bd; --gold:#ffcc59;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-block:36px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background-image:radial-gradient(1200px 500px at 50% -120px,#3a0a1588,transparent 70%)}
+main{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin:0 0 14px;display:flex;gap:10px;flex-wrap:wrap}
+.eyebrow span+span::before{content:"/";margin-right:10px;color:var(--line)}
+h1{font:700 clamp(46px,9vw,96px)/.86 var(--display);text-transform:uppercase;letter-spacing:-.005em;margin:0 0 18px;text-wrap:balance}
+h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--acc);text-shadow:0 0 28px #ff3d5555}
+.lede{margin:0;max-width:60ch;color:var(--muted);font-size:18px}
+.lede b{color:var(--fg);font-weight:600}
+h2{font:700 30px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0 0 16px;text-wrap:balance}
+h2 small{font:500 12px var(--mono);letter-spacing:.14em;color:var(--acc);display:block;margin-bottom:8px}
+
+.stage{display:flex;flex-direction:column;gap:14px;min-width:0}
+.frame{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#080304;
+  box-shadow:0 0 0 1px #000a,0 30px 80px -30px #a0102a,inset 0 0 0 1px #ffffff08}
+#cv{display:block;width:100%;height:auto;aspect-ratio:960/540;cursor:crosshair;touch-action:none}
+.frame .tag{position:absolute;top:12px;right:14px;font:500 11px var(--mono);letter-spacing:.16em;color:var(--pale);
+  background:#ff3d5522;border:1px solid #ff3d5566;padding:3px 8px;border-radius:4px;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+button{font:600 15px var(--body);padding:9px 16px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;display:inline-flex;gap:10px;align-items:center}
+button:hover{border-color:var(--acc)} button:focus-visible{outline:2px solid var(--pale);outline-offset:2px}
+button.primary{background:linear-gradient(180deg,#ff5468,#d81f3b);color:#1a0509;border-color:#ff6b7d;box-shadow:0 6px 24px -8px #ff3d55}
+kbd{font:500 12px var(--mono);border:1px solid currentColor;border-radius:4px;padding:0 6px;opacity:.8}
+.check{display:inline-flex;align-items:center;gap:8px;font:500 14px var(--body);cursor:pointer;color:var(--muted)}
+.check input{accent-color:var(--acc);width:16px;height:16px}
+.spacer{flex:1}
+.hint{margin:0;color:var(--muted);font-size:14px}
+.hint b{color:var(--fg);font-weight:600}
+.readout{margin:0;font:500 13px var(--mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:11px 14px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:6px 22px}
+.readout span{color:var(--muted)} .readout b{color:var(--acc);font-weight:500}
+
+.beats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.beat{border-top:2px solid var(--acc2);padding-top:14px;min-width:0}
+.beat .n{font:700 44px/1 var(--display);color:var(--acc);text-shadow:0 0 22px #ff3d5566}
+.beat h3{font:700 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 6px}
+.beat p{margin:0;color:var(--muted);font-size:15px;max-width:36ch}
+
+.sheet{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+thead th{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:var(--panel2)}
+thead th:last-child{color:var(--acc)}
+td:first-child{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);white-space:nowrap}
+td:nth-child(2){color:var(--muted)}
+td.new{color:var(--fg)}
+.pill{display:inline-block;font:500 10px var(--mono);letter-spacing:.12em;color:#1a0509;background:var(--gold);border-radius:3px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+
+.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.q h3{font:700 19px/1.15 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+.q p{margin:0;color:var(--muted);font-size:14.5px}
+.q p b{color:var(--fg);font-weight:600}
+footer{font:500 12px var(--mono);color:var(--muted);letter-spacing:.06em}
+
+@media (max-width:700px){.beats{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<main>
+  <header>
+    <p class="eyebrow"><span>Hemomancer</span><span>DPS</span><span>Ability rework mockup</span></p>
+    <h1>Vein Rush, <em>Drawn</em></h1>
+    <p class="lede">Press once to open the vein, <b>draw any line you like</b>, 720 px of it, then press again and the Hemomancer pours along it as a streak of blood. Turns, zig-zags and <b>loops</b> are all fair: close a loop around enemies and it pulls shut on them.</p>
+  </header>
+
+  <section class="stage" aria-label="Live arena">
+    <div class="frame">
+      <canvas id="cv" width="960" height="540" aria-label="Arena: draw the Vein Rush path"></canvas>
+      <div class="tag" id="tag">DEMO</div>
+    </div>
+    <div class="controls">
+      <button class="primary" id="btnArm" type="button">Open the vein <kbd>Q</kbd></button>
+      <button id="btnDemo" type="button">Replay demo</button>
+      <span class="spacer"></span>
+      <label class="check"><input type="checkbox" id="optPreview" checked> Show hit preview</label>
+      <label class="check"><input type="checkbox" id="optSlow"> Slow the world while drawing (solo only)</label>
+      <label class="check"><input type="checkbox" id="optCd"> Real cooldown (6 s)</label>
+    </div>
+    <p class="hint"><b>Mouse:</b> click or <kbd>Q</kbd> to open, move to draw, click or <kbd>Q</kbd> again to rush. <b>Touch:</b> press and drag, lift to rush. <b>Right-click</b> or <kbd>Esc</kbd> closes the vein for free.</p>
+    <p class="readout" id="readout"><span>Last rush</span> waiting for the first one</p>
+  </section>
+
+  <section aria-label="How it plays">
+    <h2><small>The three beats</small>Open, draw, pour</h2>
+    <div class="beats">
+      <div class="beat"><div class="n">1</div><h3>Open the vein</h3><p>Press the ability. You sink into a pool of your own blood: rooted, untouchable, for up to 2.5 s. Nothing is spent yet.</p></div>
+      <div class="beat"><div class="n">2</div><h3>Draw the line</h3><p>A glowing vein follows your cursor out of the pool, 720 px of it. A ring at your feet shows how much is left; enemies it will cut light up.</p></div>
+      <div class="beat"><div class="n">3</div><h3>Pour along it</h3><p>Press again (or run out of vein) and you rush the whole line at 1,900 px/s, cutting everything on it. The line stays behind as a slowing trail.</p></div>
+    </div>
+  </section>
+
+  <section aria-label="Rules">
+    <h2><small>Rules sheet</small>Now and reworked</h2>
+    <div class="sheet">
+      <table>
+        <thead><tr><th>Rule</th><th>Vein Rush now</th><th>Vein Rush, drawn</th></tr></thead>
+        <tbody>
+          <tr><td>Use</td><td>Press: rush at the cursor</td><td class="new">Toggle: press to open, draw, press again to rush</td></tr>
+          <tr><td>Shape</td><td>Straight line</td><td class="new">Any line you draw: curves, corners, loops</td></tr>
+          <tr><td>Length</td><td>280 px</td><td class="new">720 px of vein (2.6× today); walls bend it</td></tr>
+          <tr><td>While drawing</td><td>n/a</td><td class="new">Sunk in a blood pool: rooted and untouchable, 2.5 s at most, then it rushes what you drew</td></tr>
+          <tr><td>Rush</td><td>Untouchable streak</td><td class="new">1,900 px/s (the full 720 px in 0.38 s), untouchable</td></tr>
+          <tr><td>Cut</td><td>25 + bleed, 2% health back</td><td class="new">Same, once per enemy per rush</td></tr>
+          <tr><td>Loop<span class="pill">NEW</span></td><td>n/a</td><td class="new">Cross your own line to close a loop (2 at most): everything inside is constricted for 40 + a bleed stack and pulled to the middle</td></tr>
+          <tr><td>Cost</td><td>10%, 6 s</td><td class="new">10%, 6 s, paid on release; the blood floor (20%) still applies</td></tr>
+          <tr><td>Trail</td><td>Slows 30% for 2 s</td><td class="new">Along the whole drawn line; mastered still bursts at 1 s for 20</td></tr>
+          <tr><td>Cancel</td><td>n/a</td><td class="new">Right-click, Esc, or release with under 30 px drawn: free, no cooldown</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-label="Open decisions">
+    <h2><small>Still to decide</small>Open questions</h2>
+    <div class="open">
+      <div class="q"><h3>Pool or slow-mo</h3><p>The world can't slow down online (it's shared), so the mockup's default is the <b>blood pool</b>: you're rooted and safe while you draw. Slow-mo could be a solo-only extra.</p></div>
+      <div class="q"><h3>How long</h3><p><b>720 px</b> crosses most of an arena. 560 px keeps it a dash; 900 px makes it a lap. Try the demo and say which feels right.</p></div>
+      <div class="q"><h3>The loop</h3><p>Loops give the drawing a reason to be fancy. Keep them at <b>40 + bleed + pull</b>, or drop the bonus and keep loops as just a path shape.</p></div>
+      <div class="q"><h3>Online cost</h3><p>The drawn path is new on the wire (about 40 points, sent once on release), so building it is a <b>protocol bump</b>. Teammates would see your vein while you draw.</p></div>
+    </div>
+  </section>
+
+  <footer>Decided: the blood pool, 720 px, no loop bonus (built in Core/VeinRush.cs). The arena above still shows the loop idea.</footer>
+</main>
+
+<script>
+(() => {
+const W = 960, H = 540, M = 22;
+const MAX_LEN = 720, DRAW_TIME = 2.5, DRAW_SPEED = 1700, RUSH_SPEED = 1900;
+const CUT_DMG = 25, LOOP_DMG = 40, COST = 10, HEAL = 2, FLOOR = 20;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const tagEl = document.getElementById('tag'), readout = document.getElementById('readout');
+const optPreview = document.getElementById('optPreview'), optSlow = document.getElementById('optSlow'), optCd = document.getElementById('optCd');
+let dpr = 1;
+function resize(){ dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W*dpr; cv.height = H*dpr; }
+resize(); addEventListener('resize', resize);
+
+/* ---------- background tissue ---------- */
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+(() => {
+  const g = bg.getContext('2d');
+  g.fillStyle = '#090304'; g.fillRect(0,0,W,H);
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  for (let i=0;i<46;i++){
+    const x=rnd()*W, y=rnd()*H, r=60+rnd()*170;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0, `rgba(${70+rnd()*40|0},6,16,${0.10+rnd()*0.12})`); gr.addColorStop(1,'rgba(40,0,8,0)');
+    g.fillStyle=gr; g.fillRect(x-r,y-r,r*2,r*2);
+  }
+  g.strokeStyle='rgba(255,80,100,0.045)'; g.lineWidth=1;
+  for (let i=0;i<140;i++){ const x=rnd()*W,y=rnd()*H,r=10+rnd()*34; g.beginPath(); g.ellipse(x,y,r,r*(0.6+rnd()*0.4),rnd()*3,0,Math.PI*2); g.stroke(); }
+  g.strokeStyle='rgba(255,255,255,0.025)';
+  for (let x=0;x<=W;x+=48){ g.beginPath(); g.moveTo(x+.5,0); g.lineTo(x+.5,H); g.stroke(); }
+  for (let y=0;y<=H;y+=48){ g.beginPath(); g.moveTo(0,y+.5); g.lineTo(W,y+.5); g.stroke(); }
+  // capillaries
+  g.strokeStyle='rgba(160,20,40,0.16)';
+  for (let i=0;i<18;i++){ let x=rnd()*W,y=rnd()*H,a=rnd()*6.28; g.lineWidth=0.6+rnd()*1.4; g.beginPath(); g.moveTo(x,y);
+    for(let k=0;k<14;k++){ a+= (rnd()-.5)*0.9; x+=Math.cos(a)*16; y+=Math.sin(a)*16; g.lineTo(x,y);} g.stroke(); }
+  const vg=g.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.95); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.65)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,61,85,0.25)'; g.lineWidth=2; g.strokeRect(M-8,M-8,W-2*(M-8),H-2*(M-8));
+})();
+
+/* ---------- state ---------- */
+const player = { x: 230, y: 300, ang: 0, hp: 92 };
+let mode = 'idle';            // idle | draw | rush
+let cd = 0, cdMax = 0.6, t = 0, shake = 0, flash = 0;
+let path = [], cum = [], loops = [], drawT = 0, tip = null, cursor = { x: 400, y: 300 };
+let rushS = 0, rushIdx = 0, rushHits = null, stats = null;
+let enemies = [], parts = [], rings = [], pops = [], ghosts = [], trail = [];
+let demo = null, lastUser = -99;
+
+function spawnEnemy(edge){
+  const heavy = enemies.filter(e=>e.heavy).length < 1 && Math.random() < 0.3;
+  let x, y;
+  do {
+    if (edge){ const s=Math.random()*4|0; x = s<2 ? (s?W-40:40) : 60+Math.random()*(W-120); y = s>=2 ? (s===2?40:H-40) : 60+Math.random()*(H-120); }
+    else { x = 420 + Math.random()*460; y = 70 + Math.random()*(H-140); }
+  } while (Math.hypot(x-player.x,y-player.y) < 150);
+  const e = { x, y, r: heavy?20:12, heavy, hp: heavy?140:44, max: heavy?140:44, tx:x, ty:y, rt:0, bleed:0, bt:0, hitFlash:0, spawn:edge?0.5:0, mark:false, loopMark:false, id:Math.random() };
+  enemies.push(e); return e;
+}
+for (let i=0;i<9;i++) spawnEnemy(false);
+
+/* ---------- geometry ---------- */
+const clampP = p => ({ x: Math.max(M, Math.min(W-M, p.x)), y: Math.max(M, Math.min(H-M, p.y)) });
+function segInt(a,b,c,d){
+  const rx=b.x-a.x, ry=b.y-a.y, sx=d.x-c.x, sy=d.y-c.y, den=rx*sy-ry*sx;
+  if (Math.abs(den)<1e-9) return null;
+  const qx=c.x-a.x, qy=c.y-a.y, tt=(qx*sy-qy*sx)/den, uu=(qx*ry-qy*rx)/den;
+  return (tt>0&&tt<1&&uu>0&&uu<1) ? { x:a.x+tt*rx, y:a.y+tt*ry, t:tt } : null;
+}
+function inPoly(p, poly){
+  let c=false; for (let i=0,j=poly.length-1;i<poly.length;j=i++){ const a=poly[i], b=poly[j];
+    if (((a.y>p.y)!==(b.y>p.y)) && (p.x < (b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)) c=!c; } return c;
+}
+function area(poly){ let s=0; for(let i=0,j=poly.length-1;i<poly.length;j=i++) s+=(poly[j].x+poly[i].x)*(poly[j].y-poly[i].y); return Math.abs(s/2); }
+function centroid(poly){ let x=0,y=0; for(const p of poly){x+=p.x;y+=p.y;} return {x:x/poly.length,y:y/poly.length}; }
+function distToPath(p){
+  let best=1e9; for (let i=1;i<path.length;i++){ const a=path[i-1], b=path[i]; const dx=b.x-a.x, dy=b.y-a.y, l2=dx*dx+dy*dy||1;
+    let u=((p.x-a.x)*dx+(p.y-a.y)*dy)/l2; u=Math.max(0,Math.min(1,u)); const d=Math.hypot(p.x-(a.x+u*dx), p.y-(a.y+u*dy)); if(d<best)best=d; }
+  return best;
+}
+function pointAt(s){
+  while (rushIdx < cum.length-2 && cum[rushIdx+1] < s) rushIdx++;
+  const a=path[rushIdx], b=path[rushIdx+1]||a, l=(cum[rushIdx+1]-cum[rushIdx])||1, u=Math.max(0,Math.min(1,(s-cum[rushIdx])/l));
+  return { x:a.x+(b.x-a.x)*u, y:a.y+(b.y-a.y)*u, ang:Math.atan2(b.y-a.y,b.x-a.x) };
+}
+const len = () => cum.length ? cum[cum.length-1] : 0;
+
+/* ---------- ability flow ---------- */
+function canCast(){ return mode==='idle' && cd<=0 && player.hp - COST >= FLOOR; }
+function arm(fromDemo){
+  if (!canCast()) { if (mode==='idle') pops.push({x:player.x,y:player.y-30,text: cd>0?'COOLDOWN':'BLOOD FLOOR',col:'#b58a91',life:0.9,max:0.9,size:16}); return; }
+  if (!fromDemo){ demo=null; lastUser=t; }
+  mode='draw'; drawT=0; path=[{x:player.x,y:player.y}]; cum=[0]; loops=[]; tip={x:player.x,y:player.y};
+  rings.push({x:player.x,y:player.y,r0:4,r1:46,life:0.45,max:0.45,col:'255,61,85',w:3});
+  for (let i=0;i<24;i++){ const a=Math.random()*6.28, s=60+Math.random()*120; parts.push({x:player.x,y:player.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0.5,max:0.5,size:2+Math.random()*2,col:'255,61,85'}); }
+}
+function addPoint(p){
+  const last=path[path.length-1], d=Math.hypot(p.x-last.x,p.y-last.y);
+  if (d<0.01) return;
+  path.push(p); cum.push(cum[cum.length-1]+d);
+  const n=path.length;
+  if (n>=4 && loops.length<2){
+    const a=path[n-2], b=path[n-1], from = loops.length ? loops[loops.length-1].end : 0;
+    for (let j=n-4;j>=from;j--){
+      const ip=segInt(a,b,path[j],path[j+1]);
+      if (ip){
+        const poly=[{x:ip.x,y:ip.y}, ...path.slice(j+1,n-1), {x:ip.x,y:ip.y}];
+        if (area(poly) > 1400){ loops.push({ poly, sClose: cum[n-2] + ip.t*d, end:n-1, fired:false, c:centroid(poly), born:t, hit:0 }); }
+        break;
+      }
+    }
+  }
+}
+function release(){
+  if (mode!=='draw') return;
+  if (len() < 30){ cancel(); return; }
+  player.hp -= COST; mode='rush'; rushS=0; rushIdx=0; rushHits=new Set();
+  stats={ len:len(), cut:0, loops:loops.length, squeezed:0, dmg:0, heal:0 };
+  flash = reduce?0:0.5; shake = reduce?0:5;
+  pops.push({x:player.x,y:player.y-34,text:`-${COST}%`,col:'#ff3d55',life:0.8,max:0.8,size:18});
+}
+function cancel(){
+  mode='idle'; path=[]; cum=[]; loops=[];
+  rings.push({x:player.x,y:player.y,r0:40,r1:6,life:0.3,max:0.3,col:'181,138,145',w:2});
+}
+function finishRush(){
+  const end=path[path.length-1]; player.x=end.x; player.y=end.y; mode='idle';
+  cd = optCd.checked ? 6 : 0.6; cdMax = cd;
+  rings.push({x:end.x,y:end.y,r0:6,r1:60,life:0.5,max:0.5,col:'255,232,236',w:2});
+  for (let i=0;i<cum.length;i++){ if (i % 3) continue; trail.push({x:path[i].x,y:path[i].y,life:2,max:2,r:14+Math.random()*8,seed:Math.random()*6}); }
+  shake = reduce?0:Math.max(shake,4);
+  readout.innerHTML = `<span>Last rush</span> <b>${Math.round(stats.len)} px</b> drawn · <b>${stats.cut}</b> cut · <b>${stats.loops}</b> loop${stats.loops===1?'':'s'} (${stats.squeezed} constricted) · <b>${stats.dmg}</b> damage · <b>+${stats.heal}%</b> blood back`;
+  path=[]; cum=[]; loops=[];
+}
+function damage(e, amt, col){
+  e.hp-=amt; e.hitFlash=0.18; stats.dmg+=amt; e.bleed=Math.min(5,e.bleed+1); e.bt=4;
+  pops.push({x:e.x+(Math.random()-.5)*10,y:e.y-e.r-6,text:String(amt),col,life:0.9,max:0.9,size:amt>=40?26:20});
+  for (let i=0;i<14;i++){ const a=Math.random()*6.28, s=80+Math.random()*220; parts.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0.6,max:0.6,size:1.5+Math.random()*2.5,col:'255,61,85'}); }
+}
+
+/* ---------- input ---------- */
+function toLocal(ev){ const r=cv.getBoundingClientRect(); return { x:(ev.clientX-r.left)/r.width*W, y:(ev.clientY-r.top)/r.height*H }; }
+let downType='mouse';
+cv.addEventListener('pointermove', ev => { const p=toLocal(ev); if (!demo){ cursor=p; } else if (ev.pointerType==='mouse' && mode==='idle'){} });
+cv.addEventListener('pointerdown', ev => {
+  ev.preventDefault(); const p=toLocal(ev); downType=ev.pointerType;
+  if (ev.button===2){ if(mode==='draw'){ demo=null; lastUser=t; cancel(); } return; }
+  if (demo){ demo=null; if(mode==='draw') cancel(); }
+  lastUser=t; cursor=p;
+  if (mode==='idle') { arm(false); try{ cv.setPointerCapture(ev.pointerId);}catch(_){} }
+  else if (mode==='draw' && ev.pointerType==='mouse') release();
+});
+cv.addEventListener('pointerup', ev => { if (mode==='draw' && !demo && downType!=='mouse' && len()>30) release(); });
+cv.addEventListener('contextmenu', ev => ev.preventDefault());
+addEventListener('keydown', ev => {
+  if (ev.key==='q' || ev.key==='Q'){ if (demo){ demo=null; if(mode==='draw') cancel(); } lastUser=t; if(mode==='idle') arm(false); else if(mode==='draw') release(); }
+  if (ev.key==='Escape' && mode==='draw'){ demo=null; lastUser=t; cancel(); }
+});
+document.getElementById('btnArm').addEventListener('click', () => { if (demo){ demo=null; if(mode==='draw') cancel(); } lastUser=t; if(mode==='idle') arm(false); else if(mode==='draw') release(); });
+document.getElementById('btnDemo').addEventListener('click', () => { if(mode==='draw') cancel(); lastUser=-99; cd=0; startDemo(); });
+
+/* ---------- scripted demo: swoop in, loop the biggest cluster, flick out ---------- */
+function startDemo(){
+  if (mode!=='idle' || cd>0) return false;
+  const live=enemies.filter(e=>e.spawn<=0);
+  if (!live.length) return false;
+  let best=live[0], bc=-1e9;
+  for (const e of live){ const c=live.filter(o=>Math.hypot(o.x-e.x,o.y-e.y)<90).length*120 - Math.abs(Math.hypot(e.x-player.x,e.y-player.y)-220); if (c>bc){bc=c;best=e;} }
+  const c=clampP({x:Math.max(110,Math.min(W-110,best.x)), y:Math.max(110,Math.min(H-110,best.y))});
+  const pts=[{x:player.x,y:player.y}], R0=74, R1=46, turns=1.18;
+  const a0=Math.atan2(player.y-c.y,player.x-c.x), dir = Math.random()<0.5?1:-1;
+  const entry={x:c.x+Math.cos(a0+dir*0.9)*R0, y:c.y+Math.sin(a0+dir*0.9)*R0};
+  const mx=(player.x+entry.x)/2 + Math.cos(a0+Math.PI/2)*50*dir, my=(player.y+entry.y)/2 + Math.sin(a0+Math.PI/2)*50*dir;
+  for (let k=1;k<=12;k++){ const u=k/12; pts.push({ x:(1-u)*(1-u)*player.x+2*(1-u)*u*mx+u*u*entry.x, y:(1-u)*(1-u)*player.y+2*(1-u)*u*my+u*u*entry.y }); }
+  for (let k=1;k<=48;k++){ const u=k/48, a=a0+dir*0.9 + dir*u*Math.PI*2*turns, R=R0+(R1-R0)*u; pts.push({x:c.x+Math.cos(a)*R, y:c.y+Math.sin(a)*R}); }
+  const lp=pts[pts.length-1], ex=Math.atan2(lp.y-c.y,lp.x-c.x);
+  for (let k=1;k<=10;k++){ const a=ex+dir*0.35*k/10; pts.push({x:lp.x+Math.cos(a)*k*18, y:lp.y+Math.sin(a)*k*18}); }
+  const dl=[0]; for (let i=1;i<pts.length;i++) dl.push(dl[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
+  demo={ pts:pts.map(clampP), dl, total:dl[dl.length-1], u:0, wait:0.35, hold:0 };
+  arm(true); return true;
+}
+function demoCursor(s){
+  let i=1; while(i<demo.dl.length-1 && demo.dl[i]<s) i++;
+  const a=demo.pts[i-1], b=demo.pts[i], u=Math.max(0,Math.min(1,(s-demo.dl[i-1])/((demo.dl[i]-demo.dl[i-1])||1)));
+  return {x:a.x+(b.x-a.x)*u, y:a.y+(b.y-a.y)*u};
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  t+=dt; cd=Math.max(0,cd-dt); flash=Math.max(0,flash-dt*2.2); shake=Math.max(0,shake-dt*22);
+  player.hp=Math.min(100, player.hp + dt*1.2);
+
+  if (!demo && mode==='idle' && cd<=0 && t-lastUser > 5) startDemo();
+  if (demo && mode==='draw'){
+    if (demo.wait>0) demo.wait-=dt;
+    else { demo.u=Math.min(demo.total, demo.u + dt*720); cursor=demoCursor(demo.u); if (demo.u>=demo.total || len()>=MAX_LEN-1){ demo.hold+=dt; if (demo.hold>0.25){ release(); } } }
+  }
+  if (demo && mode==='idle') demo=null;
+  tagEl.hidden = !demo;
+
+  const slow = (mode==='draw' && optSlow.checked) ? 0.2 : 1;
+  const edt = dt*slow;
+
+  if (mode==='draw'){
+    drawT+=dt;
+    const target=clampP(cursor), dx=target.x-tip.x, dy=target.y-tip.y, d=Math.hypot(dx,dy), step=Math.min(d, DRAW_SPEED*dt);
+    if (d>0.5){ tip.x+=dx/d*step; tip.y+=dy/d*step; }
+    const last=path[path.length-1], gap=Math.hypot(tip.x-last.x,tip.y-last.y), room=MAX_LEN-len();
+    if (gap>=6 && room>0){
+      if (gap>room){ addPoint({x:last.x+(tip.x-last.x)/gap*room, y:last.y+(tip.y-last.y)/gap*room}); }
+      else addPoint({x:tip.x,y:tip.y});
+    }
+    const lp=path[path.length-1]; if (path.length>1) player.ang=Math.atan2(path[1].y-path[0].y,path[1].x-path[0].x);
+    if (Math.random()<dt*30){ const a=Math.random()*6.28; parts.push({x:player.x+Math.cos(a)*22,y:player.y+Math.sin(a)*14,vx:0,vy:-20-Math.random()*30,life:0.6,max:0.6,size:1.5+Math.random()*1.5,col:'255,61,85'}); }
+    if (drawT>=DRAW_TIME || (len()>=MAX_LEN-0.5 && !demo && drawT>0)) { if (len()>=MAX_LEN-0.5 && !demo) release(); else if (drawT>=DRAW_TIME) release(); }
+    for (const e of enemies){ e.mark = path.length>1 && distToPath(e) < e.r+12; e.loopMark = loops.some(l=>inPoly(e,l.poly)); }
+  }
+
+  if (mode==='rush'){
+    const prev=rushS; rushS=Math.min(len(), rushS+RUSH_SPEED*dt);
+    for (let s=prev; s<=rushS; s+=6){
+      const p=pointAt(Math.min(s,rushS)); player.x=p.x; player.y=p.y; player.ang=p.ang;
+      for (const e of enemies){ if (e.spawn>0 || rushHits.has(e.id)) continue;
+        if (Math.hypot(e.x-p.x,e.y-p.y) < e.r+14){ rushHits.add(e.id); stats.cut++; damage(e,CUT_DMG,'#ffe8ec'); player.hp=Math.min(100,player.hp+HEAL); stats.heal+=HEAL;
+          pops.push({x:player.x,y:player.y-28,text:`+${HEAL}%`,col:'#ffb3bd',life:0.7,max:0.7,size:14}); shake=reduce?0:Math.max(shake,3); } }
+    }
+    ghosts.push({x:player.x,y:player.y,ang:player.ang,life:0.28,max:0.28});
+    for (let i=0;i<3;i++){ parts.push({x:player.x+(Math.random()-.5)*10,y:player.y+(Math.random()-.5)*10,vx:-Math.cos(player.ang)*120+(Math.random()-.5)*80,vy:-Math.sin(player.ang)*120+(Math.random()-.5)*80,life:0.45,max:0.45,size:1.5+Math.random()*2.5,col:'255,61,85'}); }
+    for (const l of loops){ if (!l.fired && rushS>=l.sClose){ l.fired=true; l.firedAt=t;
+      rings.push({x:l.c.x,y:l.c.y,r0:90,r1:4,life:0.4,max:0.4,col:'255,204,89',w:3});
+      for (const e of enemies){ if (e.spawn>0 || !inPoly(e,l.poly)) continue; l.hit++; stats.squeezed++; damage(e,LOOP_DMG,'#ffcc59'); e.x += (l.c.x-e.x)*0.55; e.y += (l.c.y-e.y)*0.55; }
+      flash=reduce?0:Math.max(flash,0.35); shake=reduce?0:Math.max(shake,7); } }
+    if (rushS>=len()-0.01) finishRush();
+  }
+
+  for (const e of enemies){
+    if (e.spawn>0){ e.spawn-=dt; continue; }
+    e.hitFlash=Math.max(0,e.hitFlash-dt);
+    if (e.bleed>0){ e.bt-=edt; if (e.bt<=0){ e.bleed=0; } }
+    e.rt-=edt;
+    if (e.rt<=0 || Math.hypot(e.tx-e.x,e.ty-e.y)<8){ e.rt=2+Math.random()*3; const towards=Math.random()<0.55;
+      e.tx = towards ? player.x+(Math.random()-.5)*360 : 80+Math.random()*(W-160); e.ty = towards ? player.y+(Math.random()-.5)*300 : 80+Math.random()*(H-160); }
+    let sp=(e.heavy?26:44); if (trail.some(p=>Math.hypot(p.x-e.x,p.y-e.y)<p.r+e.r)) sp*=0.7;
+    const dx=e.tx-e.x, dy=e.ty-e.y, d=Math.hypot(dx,dy)||1; e.x+=dx/d*sp*edt; e.y+=dy/d*sp*edt;
+    const pd=Math.hypot(e.x-player.x,e.y-player.y); if (pd<50 && mode!=='rush'){ e.x+=(e.x-player.x)/pd*30*edt; e.y+=(e.y-player.y)/pd*30*edt; }
+    for (const o of enemies){ if (o===e) continue; const ox=e.x-o.x, oy=e.y-o.y, od=Math.hypot(ox,oy); if (od>0 && od<e.r+o.r+4){ e.x+=ox/od*20*edt; e.y+=oy/od*20*edt; } }
+    const c=clampP(e); e.x=c.x; e.y=c.y;
+  }
+  for (let i=enemies.length-1;i>=0;i--){ const e=enemies[i]; if (e.hp<=0){
+    for (let k=0;k<34;k++){ const a=Math.random()*6.28, s=60+Math.random()*300; parts.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0.9,max:0.9,size:2+Math.random()*3,col: k%4?'255,61,85':'255,232,236'}); }
+    rings.push({x:e.x,y:e.y,r0:e.r,r1:e.r*4,life:0.5,max:0.5,col:'255,61,85',w:2});
+    trail.push({x:e.x,y:e.y,life:3,max:3,r:e.r*1.8,seed:Math.random()*6});
+    enemies.splice(i,1); setTimeout(()=>spawnEnemy(true), 900+Math.random()*900); } }
+  if (mode!=='draw') for (const e of enemies){ e.mark=false; e.loopMark=false; }
+
+  for (const p of parts){ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.9; p.vy*=0.9; }
+  parts=parts.filter(p=>p.life>0);
+  for (const a of [rings,pops,ghosts,trail]) for (const r of a) r.life-=dt;
+  rings=rings.filter(r=>r.life>0); pops=pops.filter(r=>r.life>0); ghosts=ghosts.filter(r=>r.life>0); trail=trail.filter(r=>r.life>0);
+}
+
+/* ---------- drawing helpers ---------- */
+function smooth(pts){
+  ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+  for (let i=1;i<pts.length-1;i++){ const mx=(pts[i].x+pts[i+1].x)/2, my=(pts[i].y+pts[i+1].y)/2; ctx.quadraticCurveTo(pts[i].x,pts[i].y,mx,my); }
+  const l=pts[pts.length-1]; ctx.lineTo(l.x,l.y);
+}
+function strokeVein(pts, pulse, bright){
+  if (pts.length<2) return;
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.globalCompositeOperation='lighter';
+  smooth(pts); ctx.strokeStyle=`rgba(255,40,70,${0.10*bright})`; ctx.lineWidth=30+pulse*6; ctx.stroke();
+  smooth(pts); ctx.strokeStyle=`rgba(255,40,70,${0.18*bright})`; ctx.lineWidth=16; ctx.stroke();
+  ctx.globalCompositeOperation='source-over';
+  smooth(pts); ctx.strokeStyle='#3b0410'; ctx.lineWidth=9; ctx.stroke();
+  smooth(pts); ctx.strokeStyle='#a80f2c'; ctx.lineWidth=6; ctx.stroke();
+  smooth(pts); ctx.strokeStyle='#ff3d55'; ctx.lineWidth=3; ctx.stroke();
+  ctx.globalCompositeOperation='lighter';
+  smooth(pts); ctx.setLineDash([3,16]); ctx.lineDashOffset=-t*140; ctx.strokeStyle=`rgba(255,232,236,${0.85*bright})`; ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalCompositeOperation='source-over';
+}
+function drawPlayer(x,y,ang,alpha,tint,stretch){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.globalAlpha=alpha;
+  const sx=stretch||1, sy=1/Math.sqrt(sx);
+  const E=(ox,oy,rx,ry,c)=>{ ctx.beginPath(); ctx.ellipse(ox*sx,oy,rx*sx,ry*sy,0,0,Math.PI*2); ctx.fillStyle=c; ctx.fill(); };
+  if (!tint){ E(2,3,12,10,'rgba(0,0,0,.35)'); E(-2.5,0,10.5,11.5,'#120408'); E(-2.5,0,9.3,10.3,'#4a0d1c'); E(0,0,6.5,6.5,'#8c1426'); E(9,-6,2.2,2.2,'#e8c7c7'); E(9,6,2.2,2.2,'#e8c7c7'); }
+  else { E(-2.5,0,10.5,11.5,tint); }
+  ctx.restore(); ctx.globalAlpha=1;
+}
+function drawEnemy(e){
+  const sp = e.spawn>0 ? 1-e.spawn/0.5 : 1; if (sp<=0) return;
+  ctx.save(); ctx.translate(e.x,e.y); ctx.scale(sp,sp);
+  ctx.beginPath(); ctx.ellipse(2,4,e.r*1.05,e.r*0.8,0,0,Math.PI*2); ctx.fillStyle='rgba(0,0,0,.4)'; ctx.fill();
+  if (e.heavy){ ctx.beginPath(); for(let k=0;k<6;k++){ const a=k/6*6.283+t*0.3; ctx.lineTo(Math.cos(a)*e.r,Math.sin(a)*e.r);} ctx.closePath(); }
+  else { ctx.beginPath(); ctx.arc(0,0,e.r,0,Math.PI*2); }
+  ctx.fillStyle = e.hitFlash>0 ? '#ffe8ec' : (e.heavy?'#2c1d27':'#241a20'); ctx.fill();
+  ctx.lineWidth=2; ctx.strokeStyle= e.heavy?'#9a8796':'#c3aab1'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,0,e.r*0.38,0,Math.PI*2); ctx.fillStyle='#ffcc59'; ctx.globalAlpha=0.85; ctx.fill(); ctx.globalAlpha=1;
+  ctx.restore();
+  if (e.hp<e.max){ const w=e.r*2.2; ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(e.x-w/2,e.y-e.r-10,w,3.5); ctx.fillStyle='#ff3d55'; ctx.fillRect(e.x-w/2,e.y-e.r-10,w*Math.max(0,e.hp/e.max),3.5); }
+  if (e.bleed>0){ for (let k=0;k<e.bleed;k++){ ctx.beginPath(); ctx.arc(e.x-8+k*4,e.y+e.r+6+Math.sin(t*8+k)*1.2,1.4,0,Math.PI*2); ctx.fillStyle='#ff3d55'; ctx.fill(); } }
+}
+function bracket(e, col, label){
+  const r=e.r+9+Math.sin(t*10)*1.5, k=6; ctx.strokeStyle=col; ctx.lineWidth=2;
+  for (const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ ctx.beginPath(); ctx.moveTo(e.x+sx*r, e.y+sy*(r-k)); ctx.lineTo(e.x+sx*r,e.y+sy*r); ctx.lineTo(e.x+sx*(r-k),e.y+sy*r); ctx.stroke(); }
+  ctx.font='600 13px "IBM Plex Mono", monospace'; ctx.fillStyle=col; ctx.textAlign='center'; ctx.fillText(label, e.x, e.y-r-6);
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+/* ---------- render ---------- */
+function render(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const sx=(Math.random()-.5)*shake, sy=(Math.random()-.5)*shake;
+  ctx.translate(sx,sy);
+  ctx.drawImage(bg,0,0);
+
+  // trail pools
+  for (const p of trail){ const f=p.life/p.max, r=p.r*(0.7+0.3*Math.min(1,(p.max-p.life)*6));
+    const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r); g.addColorStop(0,`rgba(120,8,28,${0.75*f})`); g.addColorStop(0.7,`rgba(70,4,16,${0.55*f})`); g.addColorStop(1,'rgba(40,0,8,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=`rgba(255,90,110,${0.25*f})`; ctx.beginPath(); ctx.arc(p.x+Math.cos(p.seed)*r*0.3,p.y+Math.sin(p.seed)*r*0.3,2,0,Math.PI*2); ctx.fill(); }
+
+  for (const e of enemies) drawEnemy(e);
+
+  // drawing overlay
+  if (mode==='draw'){
+    const k = Math.min(1, drawT*5);
+    ctx.fillStyle=`rgba(10,0,4,${0.45*k})`; ctx.fillRect(-10,-10,W+20,H+20);
+    const pul=0.5+0.5*Math.sin(t*6);
+    const vg=ctx.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.9); vg.addColorStop(0,'rgba(120,0,20,0)'); vg.addColorStop(1,`rgba(150,0,26,${(0.28+0.12*pul)*k})`);
+    ctx.fillStyle=vg; ctx.fillRect(-10,-10,W+20,H+20);
+    for (const e of enemies) if (e.mark || e.loopMark) drawEnemy(e);
+
+    // loops
+    for (const l of loops){ const a=Math.min(1,(t-l.born)*4);
+      ctx.save(); smooth(l.poly); ctx.closePath(); ctx.fillStyle=`rgba(255,204,89,${0.08*a+0.04*pul})`; ctx.fill();
+      ctx.clip(); ctx.strokeStyle=`rgba(255,204,89,${0.18*a})`; ctx.lineWidth=1;
+      for (let x=-H; x<W; x+=12){ ctx.beginPath(); ctx.moveTo(x - (t*20%12),0); ctx.lineTo(x+H - (t*20%12),H); ctx.stroke(); }
+      ctx.restore();
+      ctx.font='600 12px "IBM Plex Mono", monospace'; ctx.textAlign='center'; ctx.fillStyle=`rgba(255,204,89,${a})`; ctx.fillText('LOOP · CONSTRICT', l.c.x, l.c.y+4); }
+
+    strokeVein(path, pul, 1);
+
+    // beads every 120 px (distance marks)
+    for (let s=120; s<len(); s+=120){ rushIdx=0; const p=pointAt(s); ctx.beginPath(); ctx.arc(p.x,p.y,3.2,0,Math.PI*2); ctx.fillStyle='#ffe8ec'; ctx.fill(); }
+    rushIdx=0;
+
+    // needle tip
+    if (path.length>1){ const a=path[path.length-2], b=path[path.length-1], ang=Math.atan2(b.y-a.y,b.x-a.x);
+      ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(ang); ctx.globalCompositeOperation='lighter';
+      const g=ctx.createRadialGradient(0,0,0,0,0,26); g.addColorStop(0,'rgba(255,120,140,.7)'); g.addColorStop(1,'rgba(255,40,70,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,26,0,Math.PI*2); ctx.fill();
+      ctx.globalCompositeOperation='source-over';
+      ctx.beginPath(); ctx.moveTo(13,0); ctx.lineTo(-5,-4.5); ctx.lineTo(-2,0); ctx.lineTo(-5,4.5); ctx.closePath(); ctx.fillStyle='#ffe8ec'; ctx.fill(); ctx.restore();
+      const left=Math.max(0,Math.round(MAX_LEN-len()));
+      ctx.font='600 13px "IBM Plex Mono", monospace'; ctx.textAlign='left'; ctx.fillStyle= left<120?'#ffcc59':'#ffe8ec'; ctx.fillText(`${left} px`, b.x+16, b.y-14);
+    }
+
+    // pool + ink ring at the player
+    const pr=22+Math.sin(t*5)*1.5;
+    const pg=ctx.createRadialGradient(player.x,player.y+3,2,player.x,player.y+3,pr+10); pg.addColorStop(0,'rgba(160,12,36,.95)'); pg.addColorStop(0.75,'rgba(90,4,20,.85)'); pg.addColorStop(1,'rgba(60,0,12,0)');
+    ctx.fillStyle=pg; ctx.beginPath(); ctx.ellipse(player.x,player.y+3,pr+10,(pr+10)*0.72,0,0,Math.PI*2); ctx.fill();
+    drawPlayer(player.x,player.y+4,player.ang,0.35,null,1);
+    const frac=1-len()/MAX_LEN, timeFrac=1-drawT/DRAW_TIME;
+    ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(player.x,player.y,34,0,Math.PI*2); ctx.strokeStyle='rgba(255,61,85,.18)'; ctx.lineWidth=5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(player.x,player.y,34,-Math.PI/2,-Math.PI/2+Math.PI*2*frac); ctx.strokeStyle='#ff3d55'; ctx.lineWidth=5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(player.x,player.y,41,-Math.PI/2,-Math.PI/2+Math.PI*2*timeFrac); ctx.strokeStyle='rgba(255,232,236,.55)'; ctx.lineWidth=1.5; ctx.stroke();
+
+    if (optPreview.checked) for (const e of enemies){ if (e.loopMark) bracket(e,'#ffcc59', e.mark?`${CUT_DMG}+${LOOP_DMG}`:`${LOOP_DMG}`); else if (e.mark) bracket(e,'#ffe8ec',`${CUT_DMG}`); }
+  }
+
+  // rush
+  if (mode==='rush'){
+    const tailS=Math.max(0,rushS-320);
+    const pts=[]; for (let s=0; s<=rushS; s+=8){ rushIdx=0; pts.push(pointAt(s)); }
+    rushIdx=0; let ahead=[]; for (let s=rushS; s<=len(); s+=8) ahead.push(pointAt(s)); rushIdx=0;
+    if (ahead.length>1){ ctx.save(); ctx.globalAlpha=0.35; smooth(ahead); ctx.setLineDash([4,10]); ctx.strokeStyle='#ff3d55'; ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
+    if (pts.length>1){
+      smooth(pts); ctx.strokeStyle='rgba(90,6,22,.8)'; ctx.lineWidth=10; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke();
+      const hot=pts.filter((p,i)=>i*8>=tailS);
+      if (hot.length>1){ ctx.globalCompositeOperation='lighter';
+        smooth(hot); ctx.strokeStyle='rgba(255,40,70,.35)'; ctx.lineWidth=34; ctx.stroke();
+        smooth(hot); ctx.strokeStyle='rgba(255,80,100,.7)'; ctx.lineWidth=12; ctx.stroke();
+        smooth(hot); ctx.strokeStyle='rgba(255,232,236,.9)'; ctx.lineWidth=3; ctx.stroke();
+        ctx.globalCompositeOperation='source-over'; }
+    }
+    for (const l of loops) if (l.fired){ const f=Math.max(0,1-(t-l.firedAt)/0.45), s=0.4+0.6*f;
+      ctx.save(); ctx.translate(l.c.x,l.c.y); ctx.scale(s,s); ctx.translate(-l.c.x,-l.c.y); smooth(l.poly); ctx.closePath();
+      ctx.strokeStyle=`rgba(255,204,89,${f})`; ctx.lineWidth=3/s; ctx.stroke(); ctx.fillStyle=`rgba(255,204,89,${0.15*f})`; ctx.fill(); ctx.restore(); }
+  }
+  // finishing loop squeeze also shows briefly after rush ends (handled by rings)
+
+  for (const g of ghosts){ const f=g.life/g.max; drawPlayer(g.x,g.y,g.ang,0.55*f,`rgba(255,61,85,${f})`,1.6); }
+  if (mode!=='draw') drawPlayer(player.x,player.y,player.ang, 1, null, mode==='rush'?1.9:1);
+  if (mode==='rush'){ ctx.globalCompositeOperation='lighter'; const g=ctx.createRadialGradient(player.x,player.y,0,player.x,player.y,40); g.addColorStop(0,'rgba(255,90,110,.8)'); g.addColorStop(1,'rgba(255,40,70,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(player.x,player.y,40,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='source-over'; }
+
+  ctx.globalCompositeOperation='lighter';
+  for (const p of parts){ const f=p.life/p.max; ctx.fillStyle=`rgba(${p.col},${f})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.size*(0.5+0.5*f),0,Math.PI*2); ctx.fill(); }
+  ctx.globalCompositeOperation='source-over';
+  for (const r of rings){ const f=r.life/r.max, rad=r.r1+(r.r0-r.r1)*f; ctx.beginPath(); ctx.arc(r.x,r.y,Math.max(0.5,rad),0,Math.PI*2); ctx.strokeStyle=`rgba(${r.col},${f})`; ctx.lineWidth=r.w*f+0.5; ctx.stroke(); }
+  for (const p of pops){ const f=p.life/p.max, rise=(1-f)*26; ctx.font=`700 ${p.size}px "Barlow Condensed", "Arial Narrow", sans-serif`; ctx.textAlign='center';
+    ctx.globalAlpha=Math.min(1,f*2); ctx.lineWidth=4; ctx.strokeStyle='rgba(10,0,4,.85)'; ctx.strokeText(p.text,p.x,p.y-rise); ctx.fillStyle=p.col; ctx.fillText(p.text,p.x,p.y-rise); ctx.globalAlpha=1; }
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if (flash>0){ ctx.fillStyle=`rgba(255,232,236,${0.14*flash})`; ctx.fillRect(0,0,W,H); }
+  hud();
+}
+
+function hud(){
+  // blood bar
+  const x=24, y=22, w=220;
+  ctx.font='600 11px "IBM Plex Mono", monospace'; ctx.textAlign='left'; ctx.fillStyle='#b58a91'; ctx.fillText('BLOOD', x, y+8);
+  ctx.fillStyle='rgba(0,0,0,.55)'; roundRect(x+52,y,w,10,3); ctx.fill();
+  const g=ctx.createLinearGradient(x+52,0,x+52+w,0); g.addColorStop(0,'#7d0a1e'); g.addColorStop(1,'#ff3d55');
+  ctx.fillStyle=g; roundRect(x+52,y,w*player.hp/100,10,3); ctx.fill();
+  if (mode==='draw'){ ctx.fillStyle='rgba(255,232,236,.55)'; ctx.fillRect(x+52+w*(player.hp-COST)/100, y-2, 2, 14); }
+  ctx.fillStyle='rgba(255,232,236,.35)'; ctx.fillRect(x+52+w*FLOOR/100, y, 1, 10);
+  ctx.fillStyle='#f5e8e9'; ctx.fillText(`${Math.round(player.hp)}%`, x+52+w+10, y+9);
+
+  // ability chip
+  const cw=250, ch=46, cx=W/2-cw/2, cy=H-ch-18;
+  ctx.fillStyle='rgba(18,4,8,.82)'; roundRect(cx,cy,cw,ch,8); ctx.fill();
+  ctx.strokeStyle= mode==='draw' ? '#ff3d55' : 'rgba(255,61,85,.35)'; ctx.lineWidth=1.5; roundRect(cx,cy,cw,ch,8); ctx.stroke();
+  ctx.fillStyle = mode==='draw' ? '#ff3d55' : '#2a0b12'; roundRect(cx+8,cy+8,30,30,5); ctx.fill();
+  ctx.font='600 15px "IBM Plex Mono", monospace'; ctx.textAlign='center'; ctx.fillStyle= mode==='draw' ? '#1a0509' : '#ffe8ec'; ctx.fillText('Q', cx+23, cy+28);
+  if (cd>0){ ctx.beginPath(); ctx.moveTo(cx+23,cy+23); ctx.arc(cx+23,cy+23,15,-Math.PI/2,-Math.PI/2+Math.PI*2*(cd/cdMax)); ctx.closePath(); ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fill(); }
+  ctx.textAlign='left'; ctx.font='700 18px "Barlow Condensed", "Arial Narrow", sans-serif'; ctx.fillStyle='#f5e8e9'; ctx.fillText('VEIN RUSH', cx+48, cy+21);
+  const st = mode==='draw' ? (demo?'DRAWING (DEMO)':'DRAWING · PRESS Q TO POUR') : mode==='rush' ? 'POURING' : cd>0 ? `COOLDOWN ${cd.toFixed(1)} s` : player.hp-COST<FLOOR ? 'AT THE BLOOD FLOOR' : 'READY · 10% BLOOD';
+  ctx.font='500 10.5px "IBM Plex Mono", monospace'; ctx.fillStyle= mode==='draw' ? '#ff3d55' : '#b58a91'; ctx.fillText(st, cx+48, cy+36);
+  if (mode==='draw'){ ctx.fillStyle='rgba(255,61,85,.25)'; ctx.fillRect(cx+10,cy+ch-4,cw-20,2); ctx.fillStyle='#ff3d55'; ctx.fillRect(cx+10,cy+ch-4,(cw-20)*(1-drawT/DRAW_TIME),2); }
+
+  // demo ghost cursor
+  if (demo && mode==='draw'){ ctx.save(); ctx.translate(cursor.x,cursor.y); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,16); ctx.lineTo(4.5,12); ctx.lineTo(8,19); ctx.lineTo(10.5,18); ctx.lineTo(7,11); ctx.lineTo(12,11); ctx.closePath();
+    ctx.fillStyle='rgba(255,232,236,.9)'; ctx.fill(); ctx.strokeStyle='#1a0509'; ctx.lineWidth=1; ctx.stroke(); ctx.restore(); }
+}
+
+let last=performance.now();
+function frame(now){ const dt=Math.min(0.033,(now-last)/1000); last=now; update(dt); render(); requestAnimationFrame(frame); }
+// open on a finished demo stroke so the first still frame already shows the idea
+lastUser=-99; startDemo(); if (demo){ demo.wait=0; for (let i=0;i<240 && mode==='draw' && len()<470;i++) update(1/60); }
+requestAnimationFrame(frame);
+})();
+</script>

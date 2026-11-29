@@ -2,8 +2,9 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The DPS Hemomancer's Vein Rush (Core/VeinRush.cs), look B "Needle" of Docs/Mockups/vein-rush.html, ported from the
-    /// mockup: a glowing crimson streak with a white-hot core is drawn from where you started to where you are, your figure
+    /// The DPS Hemomancer's Vein Rush (Core/VeinRush.cs), look B "Needle" of Docs/Mockups/vein-rush.html, drawn along the line
+    /// you draw (Docs/Mockups/vein-rush-drawn.html): the pool you sink into and the vein you draw (DrawVeinPool, DrawVeinDraw);
+    /// then a glowing crimson streak with a white-hot core is drawn along the line from where you started to where you are, your figure
     /// stretched thin along it, with afterimages hanging every 34 px. Every enemy cut gets a sharp slash across it, a white
     /// flash, a hit-stop and a faint screen flash (Juice.cs, the HUD), and three drops of its blood home back to you with a
     /// "+2%". The trail of blood (ZoneKind.VeinTrail) is one continuous smear with a dotted bright vein down it; a mastered
@@ -31,32 +32,34 @@ namespace Arena
             Ellipse(P(12f, 6f), 2.8f * sx, 2.8f * sy, ang, NeedleRed.WithAlpha(0.9f * alpha), 8);          // blood at the fingertips
         }
 
-        /// The streak (FxKind.VeinRush): grows with the rush, the figure stretched at its head and afterimages behind;
-        /// then it thins and fades.
+        /// The streak (FxKind.VeinRush), one segment of the drawn line per effect: Radius is the rusher's id plus 1000 × how far
+        /// along the line the segment starts, so it waits until the rush gets there. It grows with the rush, the figure stretched
+        /// at its head and afterimages behind; then it thins and fades, segment after segment.
         void DrawVeinRushFx(Effect fx, float t)
         {
-            float rush = Game.VeinRushTime, post = Game.VeinRushFxTime, age = fx.T;
+            float speed = Game.VeinRushSpeed, post = Game.VeinRushFxTime;
             V2 from = fx.Pos, to = fx.Pos2, path = to - from;
             float len = path.Length;
             if (len < 1f)
                 return;
+            float rush = len / speed, age = fx.T - Mathf.Floor(fx.Radius / 1000f) / speed;
+            if (age < 0f)
+                return;
             V2 dir = path / len;
             float ang = Mathf.Atan2(dir.Y, dir.X);
             Player p;
-            bool known = game.Players.TryGetValue((int)fx.Radius, out p);
-            float grow = Mathf.Clamp01(age / rush);
-            V2 head = from + path * grow;
-            if (known && age <= rush)  // follow the rusher's drawn position when it's on the path
+            bool known = game.Players.TryGetValue((int)(fx.Radius % 1000f), out p);
+            V2 head = from + path * Mathf.Clamp01(age / rush);
+            if (known && age <= rush)  // follow the rusher's drawn position when it's on the segment
             {
                 float along = (p.Disp.X - from.X) * dir.X + (p.Disp.Y - from.Y) * dir.Y;
                 if (along > 0f && along <= len + 4f && (from + dir * along).DistanceTo(p.Disp) < 20f)
                     head = from + dir * Mathf.Min(len, along);
             }
             float done = head.DistanceTo(from);
-            // Afterimages: every 34 px, each fading 0.4 s after the rush passed it.
-            for (float d = 34f; d < done; d += 34f)
+            for (float d = 34f; d < done; d += 34f)  // afterimages: every 34 px, each fading 0.4 s after the rush passed it
             {
-                float ghostAge = age - d / len * rush;
+                float ghostAge = age - d / speed;
                 if (ghostAge < 0f || ghostAge >= 0.4f)
                     continue;
                 DrawHemoFigure(from + dir * d, ang, 1.2f * 1.3f, 0.8f * 1.3f, (1f - ghostAge / 0.4f) * 0.55f);
@@ -66,15 +69,99 @@ namespace Arena
                 Line(from, head, 20f, NeedleRed.WithAlpha(0.45f));
                 Line(from, head, 7f, NeedleRed);
                 Line(from, head, 2.6f, NeedleWhite);
-                Circle(from, 7f, NeedleRed.WithAlpha(0.45f), 12);
+                Circle(from, 10f, NeedleRed.WithAlpha(0.45f), 12);  // (rounds the corner with the segment before)
+                Circle(from, 3.5f, NeedleRed, 10);
                 DrawHemoFigure(head, ang, 1.7f * 1.3f, 0.55f * 1.3f, 1f);  // you, stretched thin along the needle
                 return;
             }
             float k = Mathf.Clamp01((age - rush) / post);
             Line(from, to, 6f * (1f - k), NeedleRed.WithAlpha(1f - k));
             Line(from, to, 2f * (1f - k), NeedleWhite.WithAlpha(1f - k));
-            if (k < 0.35f && known)  // snapping back into shape where you land
+            Circle(from, 3f * (1f - k), NeedleRed.WithAlpha(1f - k), 10);
+            if (k < 0.35f && known && p.Disp.DistanceTo(to) < 14f)  // snapping back into shape where you land
                 DrawHemoFigure(p.Disp, ang, Mathf.Lerp(1.4f, 1f, k / 0.35f), Mathf.Lerp(0.75f, 1f, k / 0.35f), 0.6f * (1f - k / 0.35f));
+        }
+
+        /// Vein Rush's pool (Player.VeinPoolT), under anyone drawing a vein: a dark pool of blood around their feet, rippling,
+        /// with bubbles rising off it.
+        void DrawVeinPool(Player p, float t)
+        {
+            if (p.VeinPoolT <= 0f)
+                return;
+            float open = Mathf.Clamp01((Game.VeinPoolTime + 0.3f - p.VeinPoolT) / 0.15f), r = (24f + 1.5f * Mathf.Sin(t * 5f)) * open;
+            V2 c = p.Disp + new V2(0f, 3f);
+            Ellipse(c, r + 10f, (r + 10f) * 0.72f, 0f, new Rgba(0.16f, 0.01f, 0.05f, 0.75f), 24);
+            Ellipse(c, r + 3f, (r + 3f) * 0.72f, 0f, new Rgba(0.43f, 0.04f, 0.11f, 0.9f), 24);
+            Ellipse(c, r - 6f, (r - 6f) * 0.72f, 0f, new Rgba(0.63f, 0.05f, 0.14f, 0.9f), 20);
+            for (int i = 0; i < 2; i++)  // ripples running out
+            {
+                float u = MathX.Fmod(t * 1.4f + i * 0.5f, 1f);
+                Arc(c, (r * 0.4f + u * (r + 6f)), 1.5f, NeedleRed.WithAlpha(0.5f * (1f - u) * open), 28);
+            }
+            for (int i = 0; i < 4; i++)  // bubbles
+            {
+                float u = MathX.Fmod(t * 1.1f + i * 0.27f, 1f), a = i * 2.1f + p.Id;
+                Circle(c + V2.FromAngle(a) * (r * 0.6f) + new V2(0f, -14f * u), 2.2f * (1f - u * 0.5f), NeedleRed.WithAlpha(0.8f * (1f - u) * open), 8);
+            }
+        }
+
+        /// The vein you're drawing (Game.VeinRoute, your own screen only): a glowing vein with pale blood creeping along it,
+        /// a bead every 120 px, a needle at its tip, and two rings round you: the vein left (red) and the pool's time left (pale).
+        void DrawVeinDraw(Player p, float t)
+        {
+            var route = game.VeinRoute;
+            V2 tip = game.VeinTip, from = p.Disp;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f);
+            for (int layer = 0; layer < 5; layer++)
+            {
+                float w = layer == 0 ? 28f + 6f * pulse : layer == 1 ? 15f : layer == 2 ? 9f : layer == 3 ? 6f : 2.6f;
+                Rgba c = layer == 0 ? NeedleRed.WithAlpha(0.12f) : layer == 1 ? NeedleRed.WithAlpha(0.22f) : layer == 2 ? new Rgba(0.23f, 0.02f, 0.06f)
+                    : layer == 3 ? new Rgba(0.66f, 0.06f, 0.17f) : NeedleRed;
+                V2 prev = from;
+                for (int i = 0; i <= route.Count; i++)
+                {
+                    V2 q = i < route.Count ? route[i] : tip;
+                    Line(prev, q, w, c);
+                    if (layer >= 2)
+                        Circle(q, w * 0.5f, c, 10);  // (round corners)
+                    prev = q;
+                }
+            }
+            float creep = MathX.Fmod(t * 140f, 19f), along = 0f;  // pale blood creeping along it
+            V2 pr = from;
+            for (int i = 0; i <= route.Count; i++)
+            {
+                V2 q = i < route.Count ? route[i] : tip;
+                float seg = pr.DistanceTo(q);
+                V2 d = seg > 0f ? (q - pr) / seg : V2.Zero;
+                for (float s = -MathX.Fmod(along - creep, 19f); s < seg; s += 19f)
+                {
+                    float a = Mathf.Max(0f, s), b = Mathf.Min(seg, s + 3f);
+                    if (b > a)
+                        Line(pr + d * a, pr + d * b, 2f, NeedleWhite.WithAlpha(0.85f));
+                }
+                for (float bead = Mathf.Ceil(along / 120f) * 120f; bead < along + seg; bead += 120f)
+                    if (bead > 0f)
+                        Circle(pr + d * (bead - along), 3.2f, NeedleWhite, 10);
+                along += seg;
+                pr = q;
+            }
+            V2 last = route.Count > 0 ? route[route.Count - 1] : from, nd = tip - last;
+            if (nd.LengthSq < 1f && route.Count > 0)
+                nd = last - (route.Count > 1 ? route[route.Count - 2] : from);
+            float ang = nd.LengthSq > 0.01f ? Mathf.Atan2(nd.Y, nd.X) : p.Aim;
+            Circle(tip, 18f + 3f * pulse, NeedleRed.WithAlpha(0.22f), 16);
+            V2.Axes(ang, out V2 u, out V2 v);
+            Line(tip - u * 6f, tip + u * 12f, 3.2f, NeedleWhite);  // the needle
+            Line(tip - u * 6f - v * 4f, tip - u * 2f, 1.6f, NeedleWhite);
+            Line(tip - u * 6f + v * 4f, tip - u * 2f, 1.6f, NeedleWhite);
+            float ink = Game.VeinInkFor(p), left = Mathf.Clamp01(1f - (Game.InkLength(p.Pos, route) + last.DistanceTo(tip)) / ink);
+            float time = Mathf.Clamp01(1f - game.VeinDrawT / Game.VeinPoolTime);
+            Arc(from, 34f, 5f, NeedleRed.WithAlpha(0.18f), 48);
+            if (left > 0f)
+                Arc(from, 34f, 5f, left < 0.15f ? new Rgba(1f, 0.8f, 0.35f) : NeedleRed, 48, -MathX.Tau / 4f, MathX.Tau * left);
+            if (time > 0f)
+                Arc(from, 41f, 1.5f, NeedleWhite.WithAlpha(0.55f), 48, -MathX.Tau / 4f, MathX.Tau * time);
         }
 
         /// One enemy cut (FxKind.VeinCut): a sharp slash across it, a white flash, and three drops of its blood homing back
@@ -169,7 +256,7 @@ namespace Arena
             float flash = 0f;
             foreach (var fx in game.Effects)
             {
-                if (fx.Kind == FxKind.VeinRush && fx.T < 1.1f)
+                if (fx.Kind == FxKind.VeinRush && fx.Radius < 1000f && fx.T < 1.1f)  // (the first segment of the line: where it starts)
                     RisingPop(fx.Pos + new V2(0f, -20f), fx.T, "-10%", NeedleWhite, 15);
                 else if (fx.Kind == FxKind.VeinCut && fx.T < 1.1f)
                 {
