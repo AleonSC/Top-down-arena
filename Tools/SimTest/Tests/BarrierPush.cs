@@ -23,6 +23,7 @@ static partial class Program
         float worst = 9999f;
         V2 at = c;
         float t = 0f;
+        bool pushSeen = false;
         Run(s, dt, 2f, null, () =>
         {
             me.BarrierT = Math.Max(me.BarrierT, 3f);
@@ -30,10 +31,12 @@ static partial class Program
             at += new V2(60f * dt, 0f);  // walking into it: it's pushed along
             me.Pos = at;
             t += dt;
+            pushSeen |= s[1].Game.Effects.Any(fx => fx.Kind == FxKind.BarrierPush);
             if (t > 0.1f && foe.Hp > 0f)  // (after the first ticks: the callback runs before the step)
                 worst = Math.Min(worst, foe.Pos.DistanceTo(me.Pos));
         });
         Check(worst >= lim, "enemies are held outside the Barrier (closest " + worst + ", edge " + lim + ")");
+        Check(pushSeen, "an enemy bouncing off it shows the push on the client (FxKind.BarrierPush)");
         Check(foe.Hp <= 0f || foe.Pos.X > c.X + 60f, "walking into an enemy pushes it along (x " + (foe.Pos.X - c.X) + ")");
         // A heavy enemy isn't pushed.
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
