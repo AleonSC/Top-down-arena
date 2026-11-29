@@ -26,17 +26,27 @@ namespace Arena
         /// The starting piece pick (Player.OfferStart): each card lands face down and rolls through the piece shapes, slowing
         /// to a stop, for StartRoll seconds (the next card StartRollGap later), then locks on its piece with a flash and a ring.
         const float StartRoll = 1.1f, StartRollGap = 0.45f, StartFlash = 0.35f;
-        const int StartRollTicks = 16;
+        const int StartRollTicks = 14;
 
         /// When card i shows what it is: as it lands, or after its roll on the starting piece pick.
         float IntroRevealed(Player me, int i) => me != null && me.OfferStart ? IntroLanded(i) + StartRoll + Mathf.Min(i, 5) * StartRollGap : IntroLanded(i);
 
-        /// Which step of its roll card i is on at time e: fast at first, slowing to a stop (0 .. StartRollTicks).
-        int StartRollTick(Player me, int i, float e)
+        /// Where card i's reel is at time e, in shapes (0 .. StartRollTicks): fast at first, easing (cubic) to a stop on its piece.
+        float StartRollPos(Player me, int i, float e)
         {
             float u = Seg(e, IntroLanded(i), IntroRevealed(me, i));
-            return Mathf.FloorToInt(StartRollTicks * (1f - (1f - u) * (1f - u)));
+            return StartRollTicks * EaseOut(u);
         }
+
+        /// The reel's speed at time e, in shapes a second (for the motion blur).
+        float StartRollSpeed(Player me, int i, float e)
+        {
+            float a = IntroLanded(i), b = IntroRevealed(me, i), k = 1f - Seg(e, a, b);
+            return StartRollTicks * 3f * k * k / Mathf.Max(0.01f, b - a);
+        }
+
+        /// Which shape of its roll card i shows in the middle at time e (0 .. StartRollTicks): a tick sound as each one passes.
+        int StartRollTick(Player me, int i, float e) => Mathf.FloorToInt(StartRollPos(me, i, e) + 0.5f);
 
         /// Still opening: the cards can't be picked yet (keys and clicks wait for the last card to land, or to lock on the starting pick).
         bool PickIntroPlaying(Player me) => me != null && me.Offer != null && IntroElapsed < IntroRevealed(me, me.Offer.Length - 1);

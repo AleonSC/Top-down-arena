@@ -104,11 +104,13 @@ namespace Arena
                 Ui.Fill(r, Color.Lerp(rc, Color.white, 0.6f).WithAlpha(0.6f * (1f - flash) * (1f - flash)));
         }
 
-        /// A starting-pick card still rolling: face down in the screen's ink, the piece shapes flicking past in its tile
-        /// (slowing down, StartRollTick) under a scan line, "? ? ?" for its name.
+        /// A starting-pick card still rolling: face down in the screen's ink, a reel of piece shapes spinning down its tile
+        /// (StartRollPos: fast and blurred, easing to a stop) that lands on the card's own piece just as it is revealed, the
+        /// tile warming to the card's colour as it slows; "? ? ?" for its name.
         void DrawStartRolling(Player me, int index, Rect slot, float now)
         {
             Color rc = CrtStyle.Ink;
+            int code = me.Offer != null && index < me.Offer.Length ? me.Offer[index] : 0;
             var r = new Rect(slot.x, slot.y + Mathf.Sin(now * 1.85f + index * 2.1f) * 2.5f, slot.width, slot.height);
             DrawCrtCardFrame(r, rc, false, false, false, now);
             const string chip = "ROLLING";
@@ -116,15 +118,62 @@ namespace Arena
             DrawCrtChip(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, false);
             var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
             DrawCrtTile(tile, rc, false);
-            int tick = StartRollTick(me, index, IntroElapsed);
-            var shape = (PieceShape)((index * 4 + tick) % ((int)PieceShape.TetL + 1));
-            DrawCardGlyph(Expansion.MakePieceCard(shape), new Rect(tile.x + 12f, tile.y + 12f, tile.width - 24f, tile.height - 24f), rc.WithAlpha(0.8f));
+
+            float pos = StartRollPos(me, index, IntroElapsed), speed = StartRollSpeed(me, index, IntroElapsed);
+            float u = pos / StartRollTicks, warm = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((u - 0.55f) / 0.45f));
+            Color ink = Color.Lerp(rc, Color.Lerp(BossCardColor(code), Color.white, 0.1f), warm);
+            var glyph = new Rect(tile.x + 12f, tile.y + 12f, tile.width - 24f, tile.height - 24f);  // where the revealed card draws its piece
+            var clip = new Rect(tile.x + 3f, tile.y + 3f, tile.width - 6f, tile.height - 6f);
+            GUI.BeginGroup(clip);
+            var g = new Rect(glyph.x - clip.x, glyph.y - clip.y, glyph.width, glyph.height);
+            int first = Mathf.FloorToInt(pos) - 1;
+            for (int k = Mathf.Max(0, first); k <= Mathf.Min(StartRollTicks, first + 3); k++)
+            {
+                float blur = Mathf.Clamp01((speed - 4f) / 30f);  // a faint smear above each shape while it spins fast
+                for (int ghost = blur > 0f ? 2 : 0; ghost >= 0; ghost--)
+                    DrawRollReelItem(StartRollShape(code, index, k), g, k - (pos - ghost * speed * 0.012f), ink, ghost == 0 ? 1f : blur * (0.35f / ghost));
+            }
+            GUI.EndGroup();
+            // the reel's window: darker at the top and bottom edges
+            for (int band = 0; band < 4; band++)
+            {
+                float a = 0.22f - band * 0.05f;
+                Ui.Fill(new Rect(clip.x, clip.y + band * 4f, clip.width, 4f), new Color(0.01f, 0.012f, 0.03f, a));
+                Ui.Fill(new Rect(clip.x, clip.yMax - (band + 1) * 4f, clip.width, 4f), new Color(0.01f, 0.012f, 0.03f, a));
+            }
             float sweep = (now * 1.6f + index * 0.37f) % 1f;
-            Ui.Fill(new Rect(tile.x + 4f, tile.y + 4f + sweep * (tile.height - 10f), tile.width - 8f, 2f), Color.Lerp(rc, Color.white, 0.5f).WithAlpha(0.55f));
+            Ui.Fill(new Rect(tile.x + 4f, tile.y + 4f + sweep * (tile.height - 10f), tile.width - 8f, 2f), Color.Lerp(rc, Color.white, 0.5f).WithAlpha(0.55f * (1f - warm)));
             CrtUi.Title(new Rect(r.x + 8f, r.y + 148f, r.width - 16f, 36f), "? ? ?", 30, Color.Lerp(rc, Color.white, 0.55f), TextAnchor.MiddleCenter, fxReduced);
             Ui.Label(new Rect(r.x + 14f, r.y + 188f, r.width - 28f, 60f), "Your starting piece: one of two, rolled for you.", 13, CrtStyle.Dim, TextAnchor.UpperCenter, false, true);
             for (float dx = 0f; dx < r.width - 20f; dx += 8f)
                 Ui.Fill(new Rect(r.x + 10f + dx, r.yMax - 12f, 5f, 2f), rc.WithAlpha(0.35f));
+        }
+
+        /// The shape at step k of card index's reel: the last (StartRollTicks) is the card's own piece, the ones before it
+        /// step back through the shapes two at a time (so neighbours always differ), each card from a different start.
+        static PieceShape StartRollShape(int code, int index, int k)
+        {
+            const int n = (int)PieceShape.TetL + 1;
+            var card = BossCards.IsKit(code) ? PieceCard.None : BossCards.CardOf(code);
+            int last = Expansion.IsShapePieceCard(card) ? (int)Expansion.ShapeOfPieceCard(card) : index * 4 % n;
+            return (PieceShape)((((last - (StartRollTicks - k) * 2) % n) + n) % n);
+        }
+
+        /// One shape on the reel, d shapes from the middle (plus: above, still to come): on a drum, so it squashes and fades towards the
+        /// window's edges; drawn like DrawCardGlyph, so at d = 0 it is exactly the revealed card's piece.
+        static void DrawRollReelItem(PieceShape shape, Rect g, float d, Color ink, float alpha)
+        {
+            float ang = d * 0.95f;  // radians a shape apart on the drum
+            if (Mathf.Abs(ang) >= Mathf.PI / 2f || alpha <= 0.01f)
+                return;
+            float squash = Mathf.Cos(ang), cy = g.center.y - Mathf.Sin(ang) * g.height * 0.78f;
+            var cells = Expansion.PieceShapeOrients(shape)[0];
+            var size = Expansion.PieceShapeSize(cells);
+            float u = Mathf.Min(g.width / Mathf.Max(2, size[0]), g.height / Mathf.Max(2, size[1])), uy = u * squash;
+            float gx = g.center.x - size[0] * u / 2f, gy = cy - size[1] * uy / 2f;
+            var c = ink.WithAlpha(0.6f * alpha * Mathf.Pow(squash, 1.5f));
+            foreach (var cell in cells)
+                Ui.Fill(new Rect(gx + cell[0] * u + 1f, gy + cell[1] * uy + squash, u - 2f, Mathf.Max(0.5f, uy - 2f * squash)), c);
         }
     }
 }
