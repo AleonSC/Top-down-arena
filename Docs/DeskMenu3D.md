@@ -4,6 +4,12 @@ Status: **built** (`Game/DeskScene.cs`, `Game/DeskMenu.cs`), not yet seen in Uni
 unit, the floating disks, the zoom and the digital menu replaced version 1 (the whole 2D menu shown on the glass).
 Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
+## Server racks: glass doors, LEDs, solid bases (Nov 29)
+
+The Server room's racks have glass doors (a faint teal tint, a sheen, a dark frame with a lit edge, a handle) over cyan LED
+strips down both inner edges and along the top that wash the servers' faces, and stand on solid perforated bases flush with
+the floor's seam (`DeskBgServer`).
+
 ## Trackpad (Nov 29)
 
 The keyboard has a trackpad module on its right end (`DeskTrackpad.cs`): a dark glass pad in a cyan rim and two buttons, a
