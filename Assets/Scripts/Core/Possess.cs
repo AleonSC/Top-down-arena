@@ -17,7 +17,7 @@ namespace Arena
     {
         public const float PsTime = 5f, PsTimeMastered = 7f, PsReach = 360f;
         public const float PsRateMult = 0.5f, PsSiphon = 0.5f, PsSiphonR = 300f, PsStatueTaken = 0.5f;
-        public const float PsHollow = 0.3f, PsHollowStun = 1.5f, PsLinkEvery = 0.15f;
+        public const float PsHollow = 0.3f, PsHollowStun = 1.5f, PsLinkEvery = 0.15f, PsShowcase = 3f;
 
         public static readonly Rgba PsViolet = new Rgba(0.66f, 0.48f, 1f), PsGold = new Rgba(0.95f, 0.76f, 0.31f), PsMend = new Rgba(0.44f, 0.95f, 0.72f);
 
@@ -49,7 +49,7 @@ namespace Arena
             castHits++;
             p.PsUp = true;
             p.PsMastered = castMastered;
-            p.PsT = castMastered ? PsTimeMastered : PsTime;
+            p.PsT = ShowcaseMode ? PsShowcase : castMastered ? PsTimeMastered : PsTime;  // (the loadout preview: short, so its 3.5 s loop shows the snap-back and casts again)
             p.PsEnemy = e.Id;
             p.PsBody = p.Pos;
             p.PsFireCd = 0.15f;
