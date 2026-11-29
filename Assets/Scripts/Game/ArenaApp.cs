@@ -575,7 +575,10 @@ namespace Arena
             bool escTaken = EscPressed && (pacEscFrame == Time.frameCount || HandleScreenEsc() || WikiPickEsc());  // (WikiPickEsc: Esc cancels the wiki's PICK)  // the top tool screen (F1 menu, Boss Lab setup) takes Esc first (UiScreens.cs)
             if (session.Screen != AppScreen.Game && EscPressed && !escTaken)
             {
-                if (inspectId >= 0)
+                if (CloseSkinDrop())
+                {
+                }  // an open Weapon skin dropdown closes first (ProfileHangar.cs)
+                else if (inspectId >= 0)
                     CloseInspect();
                 else if (lobbyMenuOpen && (pauseSettings || pauseHowTo || pauseRecords))
                     MenuBack();  // a window closes first; then the lobby menu's Settings: back to its list

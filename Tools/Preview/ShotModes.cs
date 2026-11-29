@@ -481,7 +481,7 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("KBSCROLL") != null) set("keybindScroll", float.Parse(Environment.GetEnvironmentVariable("KBSCROLL")));  // KBSCROLL=<px>: Settings → Keybinds scrolled down (e.g. 400: the Toggles)
       // The drawer windows (MenuDrawer.cs): SECTION=n opens that group / section / topic; the drawer's slide is skipped.
       // SKINKIT=<Kit>,<Role>,<weapon key> (the lobby pick the Weapon skin section shows), SKINXP=<n> (that class's expertise XP),
-      // SKINEQ=<skin id> (equipped on its weapon): Profile > Look > Weapon skin, SECTION=7 (WeaponSkinUi.cs).
+      // SKINEQ=<skin id> (equipped on its weapon), SKINDROP=0|1|2 (that dropdown open): Profile > Look > Weapon skin, SECTION=7 (WeaponSkinUi.cs).
       var skinKit = Environment.GetEnvironmentVariable("SKINKIT");
       if (skinKit != null)
       {
@@ -493,6 +493,7 @@ static partial class Shot {
         var eq = Environment.GetEnvironmentVariable("SKINEQ");
         if (eq != null && Expertise.Skin(eq) != null) pf.EquipSkin(Expertise.Skin(eq).Weapon, eq);
       }
+      if (Environment.GetEnvironmentVariable("SKINDROP") != null) set("skinDrop", int.Parse(Environment.GetEnvironmentVariable("SKINDROP")));  // SKINDROP=0|1|2: the class, role or weapon dropdown open
       var secEnv = Environment.GetEnvironmentVariable("SECTION");
       if (secEnv != null) { int sec = int.Parse(secEnv); set("settingsGroup", sec); set("settingsShown", sec); set("recordsSection", sec); set("cosmeticsSection", sec); set("rankSection", sec); set("unlocksSection", sec); set("howToTopic", sec); }
       if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);  // Reduced effects (calm CRT)
