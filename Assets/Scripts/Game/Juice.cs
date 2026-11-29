@@ -423,8 +423,8 @@ namespace Arena
                 Shake(0.14f);  // a Rocket Drop rocket's blast (RocketDropLook.cs)
             if (fx.Kind == FxKind.GongSplit && trauma < 0.3f && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
                 Shake(0.05f);  // a Five Shadow Gong cut landing at the sheathe (FiveShadowGongLook.cs)
-            if (fx.Kind == FxKind.Repulse && trauma < 0.3f && me != null && me.Pos.DistanceTo(fx.Pos) < 40f)
-                Shake(0.1f);  // your own cannon's kick: very small, and it never builds up (RepulseLook.cs)
+            if (fx.Kind == FxKind.Repulse && me != null && me.Pos.DistanceTo(fx.Pos) < 40f)
+                TankGunPan((fx.Pos2 - fx.Pos).Normalized(), 8f, trauma < 0.3f ? 0.06f : 0f);  // your own cannon's kick: a quick pan along the shot, no zoom (TankGunLooks.cs)
             if (fx.Kind == FxKind.PerfectParry && (int)fx.Pos2.X == game.MyId)
             {
                 Hold(Game.PerfectHold, 0.12f);  // your own perfect parry: the picture holds (the world slowing is Core/Parry.cs)
