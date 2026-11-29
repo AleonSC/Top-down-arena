@@ -137,6 +137,8 @@ namespace Arena
 
         MemoryStream snapBuf;  // reused by SendSnapshot: no new stream 20 times a second (not kept in a run save: RunSnapshot.Skip)
         BinaryWriter snapWriter;
+        MemoryStream inputBuf;  // reused by the client's Msg.Input (Game.cs), like snapBuf
+        BinaryWriter inputWriter;
 
         void SendSnapshot()
         {

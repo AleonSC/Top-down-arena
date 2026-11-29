@@ -663,6 +663,7 @@ static partial class Program
         Report("ttk", "boss time-to-kill over a full run (run.sh 1 1 ttk [last wave])", args => BossTtk(Dt, Arg(args, 3, 50))),
         Report("lab", "Boss Lab batch (run.sh 1 1 lab <wave> <skill 1-3> <runs> <seat> [seat] [seat])",
             args => LabRun(int.Parse(args[3]), (BotSkill)int.Parse(args[4]), int.Parse(args[5]), args.Skip(6).ToArray())),
+        Report("botbench", "the bot benchmark: smart bots fight every boss with fixed seeds, one table and a SCORE line to compare bot changes (run.sh 1 1 botbench [runs] [wave] [skill 1-3] [trio | mix | seats])", args => BotBenchReport(args)),
         Report("quickfights", "Quick Play boss fights with bots: every boss after waves 10/20/30, its fight length (run.sh 1 1 quickfights [runs] [waves] [skill] [seats])", args => QuickFightsReport(args)),
         Report("levels", "the level a team of Good bots has at each boss", args => LevelReport(Dt)),
         Report("arenabal", "the Expanding arena vs Classic: a duo of Good bots, each regular wave's length, damage taken, threats in view (run.sh 1 1 arenabal [last wave] [seed] [Expanding damage x])", args => ArenaBalanceReport(Dt, Arg(args, 3, 20), Arg(args, 4, 1), args.Length > 5 ? float.Parse(args[5], System.Globalization.CultureInfo.InvariantCulture) : 0f)),
