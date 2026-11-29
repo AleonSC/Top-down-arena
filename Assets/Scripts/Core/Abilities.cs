@@ -138,6 +138,7 @@ namespace Arena
                     p.BarrierMax = p.BarrierHp = BarrierCapacity * s.BarrierCapacityMult * pw;
                     p.BarrierReflect = cap;
                     BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.Ability);
+                    BarrierBlast(p);  // enemies inside are thrown out (Barrier.cs)
                     break;
                 case AbilityId.Roar:
                     p.TauntT = (RoarTime + s.RoarBonusTime) * pw;

@@ -19,6 +19,7 @@ namespace Arena
         ArcLink,
         ArcTag,
         BambooGrove,  // BambooGrove: the Tank Ninja's Bamboo Grove for its life (Pos = the middle, Pos2 = (the caster's id, the fence's life), Radius = its radius; Core/BambooGrove.cs, Game/BambooGroveLook.cs)
+        BarrierPush,  // an enemy bounced off a Tank Soldier's Barrier (Pos = where it touched, Pos2 = the bubble's centre, Radius = its radius; Core/Barrier.cs, Game/BarrierLook.cs)
         BathHeal,
         BeeSting,
         BlastCut,
@@ -1313,6 +1314,7 @@ namespace Arena
         public int Id;
         public V2 KnockLeft;    // host only: a push still to travel, and how fast (Knock.cs)
         public float KnockSpeed, KnockFxAt = -10f;
+        public float BarrierBumpAt = -10f;  // host: when (its T) it last bounced off a Barrier (Barrier.cs)
         public float BubFedAt = -10f;  // host: when it last fed a Static Bubble (its T; StaticBubble.cs)
         public int KnuckleSlamBy;  // host only: a Drive Punch's owner id + 1 while it slides (0: none); a wall stops it hard: Wall Slam (ArcKnucklesBrawl.cs)
         public int ImpactBy;    // host only: a Lance shove's owner id + 1 while it slides (0: none); fast enough, it hits what it meets (Lance.cs)
