@@ -42,6 +42,8 @@ namespace Arena
         /// WeaponLook.TankShot of the Scattergun: a flash cone, sparks and smoke (the shell drops out after the pump).
         void ScattergunShot(Player owner, TankSeen s, GunShot g)
         {
+            if (ScattergunShotMock(owner, s, g))
+                return;  // a preview mockup's look (ScattergunMock.cs)
             V2 dir = g.Dir, side = g.Side, at = g.At;
             s.Ejected = false;
             for (int k = -1; k <= 1; k++)
@@ -116,7 +118,7 @@ namespace Arena
         void ScattergunPose(Player p, float age, ref TankGunPoseOut o)
         {
             if (age < ScatterKick)
-                o.Kick = 6f * Sq(1f - age / ScatterKick);
+                o.Kick = ScatMockKick * Sq(1f - age / ScatterKick);
             float tp = (age - ScatterKick) / ScatterPump;
             if (tp > 0f && tp < 1f)
                 o.Pump = 11f * Mathf.Sin(MathX.Pi * tp);

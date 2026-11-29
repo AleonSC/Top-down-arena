@@ -1,0 +1,48 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using Arena;
+using UnityEngine;
+
+// SCATFIRE=<s since the shot> [SCATMOCK=-1|0|1]: the Tank Soldier's Scattergun fired once by the game's own code (Game/ScattergunMock.cs):
+// you at (520, 450) aiming right at three grunts, the volley 0.1 s into the scene, the frame that long after it. SCATMOCK: -1 the
+// current look, 0 PUNCH, 1 BREACHER. SCATSHAKE=0|1|2 the Screen shake setting (default 1, Low). Use with mode hud.
+static partial class Shot {
+  static void ScatFireScene() {
+    string ts = Environment.GetEnvironmentVariable("SCATFIRE");
+    if (ts == null) return;
+    var ci = System.Globalization.CultureInfo.InvariantCulture;
+    var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+    var gm = host.Game; gm.Bot = false;
+    foreach (var e in gm.Enemies.Values) e.Hp = 0f;
+    gm.Enemies.Clear(); gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear(); gm.Props.Clear();
+    if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
+    me.Kit = Kit.Soldier; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.Weapon(Role.Tank, Kit.Soldier, 0);
+    me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
+    V2 home = new V2(520f, 450f), aimAt = home + new V2(300f, 0f);
+    foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(-400f, -400f);
+    var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
+    var mobs = new List<Enemy>();
+    foreach (var at in new[] { new V2(690f, 420f), new V2(720f, 485f), new V2(780f, 445f) }) {
+      var e = (Enemy)spawn.Invoke(gm, new object[] { EnemyType.Grunt, at, 0f, 0, false });
+      e.SpawnT = 0f; e.Hp = e.MaxHp = 1e5f; e.Pos = e.Disp = at; e.FireT = 99f; mobs.Add(e);
+    }
+    ArenaApp.scatMock = int.Parse(Environment.GetEnvironmentVariable("SCATMOCK") ?? "-1");
+    typeof(ArenaApp).GetField("fxShake", flags).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("SCATSHAKE") ?? "1"));
+    var draw = typeof(ArenaApp).GetMethod("UpdateJuice", flags);
+    var fire = typeof(Game).GetMethod("FireVolley", flags);
+    int frames = (int)Math.Round((float.Parse(ts, ci) + 0.1f) * 60f);
+    for (int f = 0; f < frames + 14; f++) {  // (14 frames first: the juice sees everyone)
+      if (f == 20) fire.Invoke(gm, new object[] { me, 0f, 0 });
+      me.Pos = me.Disp = home; me.Aim = 0f; me.InvulnT = 1f;
+      foreach (var e in mobs) { e.FireT = 99f; e.Disp = e.Pos; }
+      Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
+      host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt }); gm.Update(1f / 60f);
+      me.Pos = me.Disp = home; me.Aim = 0f;
+      draw.Invoke(app, null);
+    }
+    GL.Tris.Clear(); GUI.Log.Clear();
+    me.Pos = me.Disp = home; me.Aim = 0f;
+    foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
+  }
+}
