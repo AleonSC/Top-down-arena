@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Repulsion Cannon as a cannon blast (Docs/Mockups/repulsion-cannon.html, look D), with Visual effects on: a white
-    /// muzzle star, smoke billowing through the cone, a crisp shock ring, sparks, and a very small screen kick (Juice.cs).
+    /// The Repulsion Cannon as a cannon blast (Docs/Mockups/repulsion-cannon.html, look D), with Visual effects on: smoke
+    /// billowing through the cone, a crisp shock ring and sparks (no muzzle flash), and your own shot's quick pan of the view (Juice.cs).
     /// Also the Undertow (Alt pull) current and its meter. Drawing only; the cone, shove, orbs and pull are in Repulsion.cs.
     public partial class ArenaApp
     {
@@ -37,20 +37,6 @@ namespace Arena
                 float rr = 24f + (reach - 24f) * g;
                 Arc(c, rr, 9f, fx.Color.WithAlpha(0.22f * ringFade), 16, aim - half, 2f * half);
                 Arc(c, rr, 3f, new Rgba(0.92f, 0.99f, 1f, 0.9f * ringFade), 16, aim - half, 2f * half);
-            }
-            // The muzzle star.
-            if (t < 0.11f)
-            {
-                float k = 1f - t / 0.11f;
-                Circle(c, 56f, fx.Color.WithAlpha(0.12f * k), 18);
-                Circle(c, 38f, new Rgba(0.67f, 0.94f, 1f, 0.25f * k), 18);
-                Circle(c, 20f, Rgba.White.WithAlpha(0.7f * k), 16);
-                SetColor(Rgba.White.WithAlpha(0.9f * k));
-                for (int i = 0; i < 7; i++)
-                {
-                    float a = aim + (i / 6f - 0.5f) * half * 2.1f;
-                    Quad(c, c + V2.FromAngle(a - 0.07f) * (70f * k), c + V2.FromAngle(a) * (96f * k), c + V2.FromAngle(a + 0.07f) * (70f * k));
-                }
             }
             // Sparks, with trails.
             for (int i = 0; i < 20; i++)

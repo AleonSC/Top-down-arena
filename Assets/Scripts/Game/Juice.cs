@@ -423,8 +423,8 @@ namespace Arena
                 Shake(0.14f);  // a Rocket Drop rocket's blast (RocketDropLook.cs)
             if (fx.Kind == FxKind.GongSplit && trauma < 0.3f && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
                 Shake(0.05f);  // a Five Shadow Gong cut landing at the sheathe (FiveShadowGongLook.cs)
-            if (fx.Kind == FxKind.Repulse && trauma < 0.3f && me != null && me.Pos.DistanceTo(fx.Pos) < 40f)
-                Shake(0.1f);  // your own cannon's kick: very small, and it never builds up (RepulseLook.cs)
+            if (fx.Kind == FxKind.Repulse && me != null && me.Pos.DistanceTo(fx.Pos) < 40f)
+                TankGunPan((fx.Pos2 - fx.Pos).Normalized(), 8f, trauma < 0.3f ? 0.06f : 0f);  // your own cannon's kick: a quick pan along the shot, no zoom (TankGunLooks.cs)
             if (fx.Kind == FxKind.PerfectParry && (int)fx.Pos2.X == game.MyId)
             {
                 Hold(Game.PerfectHold, 0.12f);  // your own perfect parry: the picture holds (the world slowing is Core/Parry.cs)
@@ -710,7 +710,7 @@ namespace Arena
                     OnScatterArrow(owner, b);  // Scatter's fan of light (BowFocusLook.cs)
                 else if (fromGun && owner.Weapon.Id == WeaponId.TwinRifle && b.Kind == Defs.GrenadeShot)
                     OnTwinNadeShot(owner, b);  // the grenade tube's Rocket assist launch (TwinNadeLook.cs)
-                if (fromGun && b.Kind != Defs.GaleShot && !(owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Scattergun has no flash, TankGunLooks.cs)
+                if (fromGun && b.Kind != Defs.GaleShot && !(owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.FlakShell || owner.Weapon.Id == WeaponId.RiotRepeater && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.GrenadeLauncher) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns have none, TankGunLooks.cs)
                 {
                     muzzleT[b.Owner] = juiceClock + 0.05f;
                     AddPart(new Part { Kind = PSpark, Pos = b.Pos, Vel = b.Vel.Normalized() * 120f, Life = 0.08f, Max = 0.08f, Size = 4.5f, Col = new Rgba(0.85f, 0.92f, 1f) });

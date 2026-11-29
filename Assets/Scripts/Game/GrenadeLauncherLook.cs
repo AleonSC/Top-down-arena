@@ -6,7 +6,7 @@ namespace Arena
     /// The Tank Soldier's Grenade Launcher with Visual effects on (Docs/Mockups/grenade-launcher.html). Drawing only: the drums,
     /// rounds and clouds are Core/GrenadeLauncher.cs. With the effects off a plain model draws and nothing else here runs.
     ///   The model: stock, receiver, a slotted barrel that glows after shots, and the revolving drum on top (its colour band amber
-    ///   for HE, teal for smoke; each loaded chamber shows its round). A shot kicks it back, flashes and puffs smoke at the muzzle
+    ///   for HE, teal for smoke; each loaded chamber shows its round). A shot kicks it back, pans your view and puffs smoke at the muzzle (no flash)
     ///   and indexes the drum one chamber. Alt (Player.GlSwap) spins the drum out sideways and slides the other in with a clack and a
     ///   label over you; the reload (Player.GlReload) swings the drum out, spills the hulls and clicks rounds back in one by one.
     ///   HE grenades fly on an arc over their shadow, spinning, with a smoke trail, hop once and burst (a flash, two shockwave rings,
@@ -370,15 +370,11 @@ namespace Arena
             glPhase[key] = phase;
         }
 
-        /// The muzzle's flash, smoke ring and sparks, and the kick's shake.
+        /// The muzzle's smoke ring, puffs and a few sparks (no muzzle flash), and your own shot's pan of the view.
         void OnGlShot(Player p, GlSeen s, bool smoke)
         {
             V2 dir = V2.FromAngle(p.Aim);
             V2 at = !s.Muzzle.IsZero && s.Muzzle.DistanceTo(p.Disp) < 110f ? s.Muzzle : p.Disp + dir * 52f;
-            Rgba warm = smoke ? new Rgba(0.47f, 0.9f, 0.82f) : new Rgba(1f, 0.67f, 0.27f);
-            AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = p.Aim, Life = 0.09f, Max = 0.09f, Size = smoke ? 22f : 30f, Col = warm });
-            AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = p.Aim, Life = 0.06f, Max = 0.06f, Size = smoke ? 14f : 18f, Col = new Rgba(1f, 0.97f, 0.88f) });
-            AddPart(new Part { Kind = PFlash, Pos = at, Life = 0.08f, Max = 0.08f, Size = 12f, Col = warm });
             AddPart(new Part { Kind = PRing, Pos = at, Life = 0.25f, Max = 0.25f, Size = 16f, Col = smoke ? new Rgba(0.51f, 0.9f, 0.84f) : new Rgba(1f, 0.78f, 0.51f) });
             Rgba puff = smoke ? new Rgba(0.59f, 0.78f, 0.76f) : new Rgba(0.59f, 0.59f, 0.55f);
             for (int i = 0; i < 7; i++)
@@ -386,13 +382,13 @@ namespace Arena
                 float a = p.Aim + Rnd(-0.9f, 0.9f), sp = Rnd(20f, 90f);
                 AddPart(new Part { Kind = PDust, Pos = at, Vel = V2.FromAngle(a) * sp + dir * 30f, Life = Rnd(0.5f, 0.9f), Max = 0.9f, Size = Rnd(3f, 5f), Col = puff });
             }
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 4; i++)
             {
                 float a = p.Aim + Rnd(-0.5f, 0.5f);
                 AddPart(new Part { Kind = PSpark, Pos = at, Vel = V2.FromAngle(a) * Rnd(160f, 320f), Life = Rnd(0.12f, 0.25f), Max = 0.25f, Size = 1.4f, Col = new Rgba(1f, 0.82f, 0.55f) });
             }
             if (p.Id == game.MyId)
-                Shake(smoke ? 0.05f : 0.08f);
+                TankGunPan(dir, smoke ? 5f : 8f, smoke ? 0.04f : 0.07f);  // a quick pan along the shot, no zoom (TankGunLooks.cs)
         }
 
         // --- HE grenades -----------------------------------------------------------------------------------------------
