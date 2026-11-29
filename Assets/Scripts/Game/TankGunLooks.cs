@@ -12,16 +12,16 @@ namespace Arena
     ///   Flak Cannon     sparks and smoke (no muzzle flash), your own shot panning the view, a 0.3 s breech recoil, the orange bands glowing hot and cooling over
     ///                   0.8 s. The shell is lifted off the ground on an arc with a shadow (it flies over enemies), and its
     ///                   airburst is a flash, an orange disc, two rings, shrapnel and smoke (the glow is Juice.cs's).
-    ///   Riot Repeater   a small flash, a 0.09 s bolt kick, a brass casing every round and one magazine rib lighting up; its
+    ///   Riot Repeater   no muzzle flash, your own rounds panning the view a little, a 0.09 s bolt kick, a brass casing every round and one magazine rib lighting up; its
     ///                   rounds are glowing orbs with a white core and a tapered tracer.
     public partial class ArenaApp
     {
         internal class TankSeen { public float T = -99f; public bool Ejected = true; }
 
-        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.15f, ScatterPushPx = 11f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakPushPx = 9f, FlakShake = 0.12f, FlakHeat = 0.8f, RiotKick = 0.09f, FlakLiftMax = 34f;
+        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.15f, ScatterPushPx = 11f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakPushPx = 9f, FlakShake = 0.12f, FlakHeat = 0.8f, RiotKick = 0.09f, RiotPushPx = 2.5f, RiotShake = 0.025f, FlakLiftMax = 34f;
 
         static readonly Rgba FlakHotOrange = new Rgba(1f, 0.7f, 0.36f), FlakWhiteHot = new Rgba(1f, 0.95f, 0.77f), FlakGrey = new Rgba(0.54f, 0.57f, 0.61f),
-            ShellRed = new Rgba(0.78f, 0.25f, 0.18f), RiotBlue = new Rgba(0.5f, 0.75f, 1f), RiotFlash = new Rgba(0.85f, 0.95f, 1f),
+            ShellRed = new Rgba(0.78f, 0.25f, 0.18f),
             ScatHot = new Rgba(1f, 0.78f, 0.4f);
 
         readonly Dictionary<int, TankSeen> tankSeen = new Dictionary<int, TankSeen>();
@@ -86,14 +86,14 @@ namespace Arena
                 TankGunPan(dir, FlakPushPx, FlakShake);
         }
 
-        /// WeaponLook.TankShot of the Riot Repeater: a small flash and a brass casing every round.
+        /// WeaponLook.TankShot of the Riot Repeater: a puff and a brass casing every round (no muzzle flash); your own shots pan the view a little (TankGunPan).
         void RiotRepeaterShot(Player owner, TankSeen s, GunShot g)
         {
             V2 dir = g.Dir, side = g.Side, at = g.At;
-            AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = owner.Aim, Life = 0.04f, Max = 0.04f, Size = 16f, Col = RiotFlash });
-            AddPart(new Part { Kind = PFlash, Pos = at, Life = 0.05f, Max = 0.05f, Size = 6f, Col = RiotBlue });
             AddPart(new Part { Kind = PDust, Pos = at, Vel = dir * 30f, Life = 0.4f, Max = 0.4f, Size = 3f, Col = SmokeCol });
             AddPart(new Part { Kind = PCasing, Pos = owner.Disp + dir * 8f + side * 8f, Vel = side * Rnd(90f, 140f) + dir * Rnd(-15f, 15f), Rot = Rnd(0f, MathX.Tau), Spin = Rnd(-16f, 16f), Life = 0.7f, Max = 0.7f, Size = 3f, Col = BrassCol });
+            if (owner == game.Me)
+                TankGunPan(dir, RiotPushPx, RiotShake);  // small: it fires every 0.18 s, so the pushes add up while you hold fire
         }
 
         /// Each frame: a pumped Scattergun's shell drops out at the back of the stroke.
