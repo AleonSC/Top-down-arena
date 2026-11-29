@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// Neon under the 3D desk (owner, Nov 29): glowing tubes along the underside of the stand's frame (front and sides) and point
-    /// lights under it that light the legs and the space below, dancing to the music (MenuBeat.cs): the bass pulses their brightness,
+    /// lights under its lip that wash down the cabinet below, dancing to the music (MenuBeat.cs): the bass pulses their brightness,
     /// a beat flashes them toward white, and the mids drift the colour between cyan and violet. With no music (or effects off) they
     /// rest at a steady soft cyan.
     public partial class ArenaApp
@@ -22,9 +22,10 @@ namespace Arena
             DeskPart("Underglow", DeskBox(new D3(0f, y, zf + 0.02f), new D3(x0 - 0.12f, t, t)), deskGlowMat);
             DeskPart("Underglow", DeskBox(new D3(-x0 + 0.02f, y, cz), new D3(t, t, hz - 0.12f)), deskGlowMat);
             DeskPart("Underglow", DeskBox(new D3(x0 - 0.02f, y, cz), new D3(t, t, hz - 0.12f)), deskGlowMat);
-            deskGlowLights[0] = DeskLight(LightType.Point, new D3(0f, y - 0.5f, zf + 0.4f), default, GlowCyan, 1.5f, 4.5f, 0f, false);
-            deskGlowLights[1] = DeskLight(LightType.Point, new D3(-x0 + 0.5f, y - 0.6f, cz), default, GlowCyan, 1.2f, 4f, 0f, false);
-            deskGlowLights[2] = DeskLight(LightType.Point, new D3(x0 - 0.5f, y - 0.6f, cz), default, GlowCyan, 1.2f, 4f, 0f, false);
+            // (the lights sit just outside the cabinet under the lip, so they wash down its front and sides)
+            deskGlowLights[0] = DeskLight(LightType.Point, new D3(0f, y - 0.25f, zf - 0.25f), default, GlowCyan, 1.5f, 4.5f, 0f, false);
+            deskGlowLights[1] = DeskLight(LightType.Point, new D3(-x0 - 0.25f, y - 0.25f, cz), default, GlowCyan, 1.2f, 4f, 0f, false);
+            deskGlowLights[2] = DeskLight(LightType.Point, new D3(x0 + 0.25f, y - 0.25f, cz), default, GlowCyan, 1.2f, 4f, 0f, false);
         }
 
         /// Every frame with the desk up: the music into the tubes and lights.

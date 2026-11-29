@@ -982,21 +982,34 @@ namespace Arena
             deskCam.enabled = false;
         }
 
-        /// The stand's frame under its top (owner, Nov 29): a dark metal apron round the edge and four square legs running down out of
-        /// view, the front pair joined by a crossbar.
+        /// The stand under its top (owner, Nov 29: "a solid cabinet"): the top and its layered apron overhang a solid graphite cabinet set
+        /// back beneath them, so the neon under the lip (DeskUnderglow.cs) washes down its face; the front is three doors with slim
+        /// handles, the sides plain panels, running down out of view.
         void BuildDeskLegs()
         {
             var metal = DeskMat(new Color(0.07f, 0.08f, 0.1f), 0.55f, 0.75f);
             const float x0 = 3.4f, zf = -3.9f, zb = -0.5f, top = -0.2f;
             float cz = (zf + zb) / 2f, hz = (zb - zf) / 2f;
+            // the layered edge: the top's apron, then the neon under it
             DeskPart("Desk apron", DeskBox(new D3(0f, top - 0.14f, zf + 0.06f), new D3(x0 - 0.1f, 0.14f, 0.05f)), metal);
             DeskPart("Desk apron", DeskBox(new D3(-x0 + 0.06f, top - 0.14f, cz), new D3(0.05f, 0.14f, hz - 0.1f)), metal);
             DeskPart("Desk apron", DeskBox(new D3(x0 - 0.06f, top - 0.14f, cz), new D3(0.05f, 0.14f, hz - 0.1f)), metal);
-            const float legH = 3.6f, legW = 0.11f;
-            foreach (float lx in new[] { -x0 + 0.2f, x0 - 0.2f })
-                foreach (float lz in new[] { zf + 0.2f, zb - 0.25f })
-                    DeskPart("Desk leg", DeskBox(new D3(lx, top - legH / 2f, lz), new D3(legW, legH / 2f, legW)), metal);
-            DeskPart("Desk crossbar", DeskBox(new D3(0f, top - 2.1f, zf + 0.2f), new D3(x0 - 0.2f, 0.05f, 0.05f)), metal);
+            // the cabinet, set back 0.3 under the lip
+            const float inset = 0.3f, cabTop = top - 0.28f, cabH = 4.2f;
+            float cx = x0 - inset, cf = zf + inset, cabCz = (cf + zb) / 2f, cabHz = (zb - cf) / 2f;
+            var body = DeskMat(new Color(0.05f, 0.058f, 0.075f), 0.45f, 0.6f);
+            DeskPart("Cabinet", DeskBox(new D3(0f, cabTop - cabH / 2f, cabCz), new D3(cx, cabH / 2f, cabHz)), body);
+            var seam = DeskMat(new Color(0.012f, 0.014f, 0.02f), 0.1f, 0f);
+            var handle = DeskMat(new Color(0.3f, 0.36f, 0.45f), 0.85f, 0.9f);
+            float doorW = cx * 2f / 3f;
+            for (int i = 1; i < 3; i++)
+                DeskPart("Cabinet seam", DeskBox(new D3(-cx + i * doorW, cabTop - cabH / 2f, cf - 0.004f), new D3(0.012f, cabH / 2f, 0.004f)), seam);
+            DeskPart("Cabinet seam", DeskBox(new D3(0f, cabTop - 0.08f, cf - 0.004f), new D3(cx, 0.01f, 0.004f)), seam);
+            for (int i = 0; i < 3; i++)
+            {
+                float hx = -cx + (i + 0.5f) * doorW + (i == 0 ? 0.42f : i == 2 ? -0.42f : 0f);  // the outer doors' handles by the middle one
+                DeskPart("Cabinet handle", DeskBox(new D3(hx, cabTop - 0.75f, cf - 0.03f), new D3(0.025f, 0.32f, 0.025f)), handle);
+            }
             BuildDeskUnderglow(x0 - 0.04f, zf + 0.02f, zb, top - 0.3f);  // neon along the apron's foot (DeskUnderglow.cs)
         }
 
