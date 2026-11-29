@@ -119,6 +119,11 @@ namespace Arena
 
         void DlLine(V2 a, V2 b, float w, Rgba c)
         {
+            if (dlSquash < 1f)  // the screen flipping page (DeskBaySwitch.cs): squashed about its middle line with the page's GUI
+            {
+                a = new V2(a.X, dlSquashY + (a.Y - dlSquashY) * dlSquash);
+                b = new V2(b.X, dlSquashY + (b.Y - dlSquashY) * dlSquash);
+            }
             Line(a, b, w + 7f, c.WithAlpha(c.A * 0.12f));
             Line(a, b, w, c);
         }
