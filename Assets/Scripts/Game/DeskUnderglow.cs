@@ -33,7 +33,7 @@ namespace Arena
 
         void DeskStripLight(D3 at, D3 dir)
         {
-            var l = DeskLight(LightType.Spot, at, at + dir.Norm, GlowCyan, 2.2f, 2.6f, 115f, false);
+            var l = DeskLight(LightType.Spot, at, at + dir.Norm, GlowCyan, 4.5f, 3.6f, 115f, false);  // (brighter, reaching the floor: owner, Nov 29)
             l.renderMode = LightRenderMode.ForcePixel;
             deskGlowLights.Add(l);
         }

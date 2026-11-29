@@ -999,7 +999,7 @@ namespace Arena
             DeskPart("Desk apron", DeskBox(new D3(-x0 + 0.06f, top - 0.14f, cz), new D3(0.05f, 0.14f, hz - 0.1f)), metal);
             DeskPart("Desk apron", DeskBox(new D3(x0 - 0.06f, top - 0.14f, cz), new D3(0.05f, 0.14f, hz - 0.1f)), metal);
             // the cabinet, set back 0.3 under the lip
-            const float inset = 0.3f, cabTop = top - 0.28f, cabH = 4.2f;
+            const float inset = 0.3f, cabTop = top - 0.28f, cabH = cabTop - DeskFloorY;  // (down to the floor, DressDeskFloor)
             float cx = x0 - inset, cf = zf + inset, cabCz = (cf + zb) / 2f, cabHz = (zb - cf) / 2f;
             var body = DeskMat(new Color(0.05f, 0.058f, 0.075f), 0.45f, 0.6f);
             DeskPart("Cabinet", DeskBox(new D3(0f, cabTop - cabH / 2f, cabCz), new D3(cx, cabH / 2f, cabHz)), body);
@@ -1014,6 +1014,8 @@ namespace Arena
                 float hx = -cx + (i + 0.5f) * doorW + (i == 0 ? 0.42f : i == 2 ? -0.42f : 0f);  // the outer doors' handles by the middle one
                 DeskPart("Cabinet handle", DeskBox(new D3(hx, cabTop - 0.75f, cf - 0.03f), new D3(0.025f, 0.32f, 0.025f)), handle);
             }
+            DeskPart("Cabinet plinth", DeskBox(new D3(0f, DeskFloorY + 0.05f, cabCz - 0.03f), new D3(cx - 0.06f, 0.05f, cabHz - 0.03f)), seam);  // a dark kick strip at its foot
+            DressDeskFloor();
             BuildDeskUnderglow(cx, cf, zb, cabTop, cabH, new Color(0.05f, 0.058f, 0.075f));  // the hidden strip's light washing down the cabinet (DeskUnderglow.cs)
         }
 
