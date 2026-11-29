@@ -521,7 +521,7 @@ namespace Arena
             }
             Ui.Label(new Rect(g2.x, g2.yMax - 34f, g2.width, 16f), "DISK READY  ·  DEL", 10, LampGreen, TextAnchor.MiddleCenter, true);
             if (live && Ui.HitArea(prof))
-                OpenProfile();
+                OpenProfileFromMenu();  // ProfileBoot.cs
             if (live && Ui.HitArea(ej) && EjectAvailable)
                 StartProfEject();
             DrawMenuSecondary(t, live);

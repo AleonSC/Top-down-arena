@@ -11,7 +11,7 @@ namespace Arena
     public partial class ArenaApp
     {
         const float LobbyBoxAlpha = 0.88f;  // how opaque the lobby's boxes are (LobbyKit.WashAlpha)
-        const float DeskPanelAlpha = 0.68f;  // how opaque the 3D menu's panels are (LobbyKit.WashAlpha)
+        const float DeskPanelAlpha = 0.80f;  // how opaque the 3D menu's panels are (LobbyKit.WashAlpha)
         const float GridFocal = 620f, GridCamH = 1f, GridStep = 0.16f, GridHorizon = 360f;
 
         /// A point on the grid's ground (x across, z ahead) seen from a camera GridCamH above it, tipped down by pitch (0: at the horizon,

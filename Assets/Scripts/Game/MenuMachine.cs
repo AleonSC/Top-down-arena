@@ -349,7 +349,7 @@ namespace Arena
             {
                 DrawProfileHint(r, t, true);  // ProfileUi.cs: the YOUR PROFILE nudge, until it has been opened
                 if (Ui.HitArea(r))
-                    OpenProfile();
+                    OpenProfileFromMenu();  // ProfileBoot.cs
             }
         }
 
