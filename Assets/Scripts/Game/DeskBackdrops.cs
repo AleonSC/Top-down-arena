@@ -193,6 +193,14 @@ namespace Arena
                 bool middle = i == 3 || i == 4 || i == 5;
                 Ui.Fill(rack, middle ? new Color(0.03f, 0.05f, 0.065f) : new Color(0.045f, 0.06f, 0.075f));
                 Ui.RectEdge(rack, 1f, teal.WithAlpha(0.12f));
+                // its base: a wider dark plinth with a lit lip, a vented kick plate and two feet, standing on the floor's seam (y ~714)
+                var plinth = new Rect(rack.x - 5f, rack.yMax, rack.width + 10f, 18f);
+                Ui.Fill(plinth, new Color(0.02f, 0.028f, 0.036f));
+                Ui.Fill(new Rect(plinth.x, plinth.y, plinth.width, 2f), teal.WithAlpha(0.22f));
+                for (int v = 0; v < 6; v++)
+                    Ui.Fill(new Rect(plinth.x + 14f + v * 15f, plinth.y + 7f, 9f, 3f), new Color(0.008f, 0.01f, 0.014f));
+                Ui.Fill(new Rect(plinth.x + 4f, plinth.yMax, 12f, 6f), new Color(0.015f, 0.02f, 0.026f));
+                Ui.Fill(new Rect(plinth.xMax - 16f, plinth.yMax, 12f, 6f), new Color(0.015f, 0.02f, 0.026f));
                 for (int u = 0; u < 22; u++)
                 {
                     float y = rack.y + 12f + u * 24f;
@@ -307,7 +315,7 @@ namespace Arena
                 }
         }
 
-        const float DeskFloorY = -2f;  // the floor the cabinet stands on (owner, Nov 29: "a modern sheen tile")
+        const float DeskFloorY = -5f;  // the floor the cabinet stands on, well below the view (owner, Nov 29: "a modern sheen tile", then lower); it meets the backdrop's wall just under the racks' bases
 
         /// The floor: big dark glossy tiles with fine grout, a little variation from tile to tile, polished so the lights' pools and
         /// highlights sheen across it; it runs back to the Server room's wall and out past the view's sides.
