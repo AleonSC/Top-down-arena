@@ -339,15 +339,21 @@ namespace Arena
             DrawFrenzyMinions(t);  // Alpha Call's frenzied minions (AbilityLooks.cs)
             foreach (var o in game.Orbs.Values)
                 if (game.MinePickup(o.Owner) && !game.FogHides(o.Pos))  // (teammates' copies of a drop aren't shown: Core/Coins.cs)
+                {
+                    FpStandPickup(o.Disp, o.Id, 9f);  // (first person: stood up, bobbing, FirstPerson.cs)
                     DrawOrb(o, t);
+                    FpFloor();
+                }
             foreach (var c in game.Coins.Values)
             {
                 if (!game.MinePickup(c.Owner) || game.FogHidesStill(c.Pos))  // (in an unseen room: hidden, RoomFog.cs)
                     continue;
+                FpStandPickup(c.Disp, c.Id, c.Radius);  // (first person, FirstPerson.cs)
                 if (c.Vec)
                     DrawVectorPickup(c, t);  // VectorPickupLook.cs
                 else
                     DrawCoin(c, t);  // CoinLook.cs
+                FpFloor();
             }
             DrawVectorBursts(t);  // a Stash's cache or a vector pickup flying into whoever took it (VectorGainLook.cs)
             DrawGadgets(t);  // the Magnet on the floor or thrown (GadgetLook.cs)
@@ -591,6 +597,9 @@ namespace Arena
                 DrawBoStaffPips(p, t);
             if (p.Id == game.MyId && Game.InGreatStar(p))
                 DrawGreatStarRoute(p, t);  // the Great Star's ink route as you draw it (GreatStarLook.cs)
+            if (p.Id == game.MyId && game.VeinDrawSlot >= 0)
+                DrawVeinDraw(p, t);  // the vein you're drawing (VeinRushLook.cs)
+            DrawVeinLineOther(p, t);  // a teammate's vein as they draw it (VeinRushLook.cs)
             if (p.Id == game.MyId && game.OathPickSlot >= 0)
                 DrawOathPick(p, t);  // Guardian's Oath waiting for you to click the ally to grab (GuardiansOathLook.cs)
             if (p.Id == game.MyId && game.OctoPickSlot >= 0)

@@ -23,6 +23,8 @@ namespace Arena
     public partial class ArenaApp
     {
         const float FpEye = 26f, FpFov = 74f, FpNear = 3f, FpWallH = 72f, FpSeg = 48f;
+        const float FpCardClear = 52f, FpMyShotClear = 110f;  // a card fades out nearer than this (your own shots: further, they leave from your eyes)
+        const float FpLightNear = 30f, FpLightFar = 140f;  // FpLightK: lights nearer you than this are dimmed
         const float FpMinAim = 70f, FpMaxAim = 900f, FpShotLift = 18f, FpSens = 0.035f;
         static readonly Rgba FpFog = new Rgba(0.03f, 0.035f, 0.055f, 1f);
 
@@ -38,7 +40,8 @@ namespace Arena
         float fpCx, fpCy, fpFocal;
 
         // What Px is drawing now: 0 the floor, 1 a standing card round fpAnchor, 2 your own body (left out), 3 a prop's top
-        // (flat at fpLift, moved down by fpTopShift: the drop-in's lift).
+        // (flat at fpLift, moved down by fpTopShift: the drop-in's lift), 4 an upright sprite round fpAnchor (the drawing as
+        // the top-down view shows it, its x across and its y down, whichever way you look: coins, drops, the Rioter's figure).
         int fpMode;
         V2 fpAnchor;
         float fpLift, fpReach2, fpBend;  // fpBend: how far from its middle a card stands; past that it lies flat at its height
@@ -46,7 +49,7 @@ namespace Arena
         bool fpBad;  // a corner of the triangle being drawn lies far from its card (a body's copy across a wrap): dropped
 
         // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
-        struct FpRun { public int Group, Seq, From, To; public float Depth; public bool Card; }
+        struct FpRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card; }  // Clear: the depth a card shows fully at
         readonly List<Vector3> fpV = new List<Vector3>(4096);
         readonly List<Color> fpC = new List<Color>(4096);
         readonly List<bool> fpGlowOf = new List<bool>(2048);
@@ -55,6 +58,7 @@ namespace Arena
         float fpDepth;
         bool fpGlowNow;
         float fpFade = 1f;  // the run being drawn: its opacity
+        float fpClear = FpCardClear;  // the card being collected: how far ahead it shows fully (nearer, it fades out)
         readonly Vector3[] fpPolyV = new Vector3[5], fpClipV = new Vector3[5];
         readonly Color[] fpPolyC = new Color[5], fpClipC = new Color[5];
 
@@ -230,6 +234,7 @@ namespace Arena
             fpProject = false;
             FpFlush();
             FpDrawWeapon();  // your weapon in front of you (FirstPersonWeapon.cs)
+            FpDrawThreats();  // what's coming from behind and beside you, and where hits came from (FirstPersonThreats.cs)
         }
 
         /// Stand what's drawn next up round `at` (a body of radius r), its centre `lift` off the floor (default: on the floor).
@@ -248,8 +253,67 @@ namespace Arena
             FpGroupAt((at.X - fpCam.x) * fpFwd.x + (at.Y - fpCam.y) * fpFwd.y);
         }
 
+        /// An upright sprite round `at` (its centre `lift` off the floor): drawn as the flat view shows it, facing you,
+        /// with a shadow of radius `shadow` on the floor under it (none at 0).
+        void FpStandSprite(V2 at, float shadow, float lift)
+        {
+            if (!fpProject)
+                return;
+            fpMode = 0;
+            if (shadow > 0f)
+                Circle(at, shadow, new Rgba(0f, 0f, 0f, 0.3f), 12);
+            fpMode = 4;
+            fpAnchor = at;
+            fpLift = lift;
+            fpReach2 = 200f * 200f;
+            FpGroupAt((at.X - fpCam.x) * fpFwd.x + (at.Y - fpCam.y) * fpFwd.y);
+        }
+
+        /// A coin, vector pickup or orb: an upright sprite at knee height, bobbing, its shadow on the floor under it.
+        void FpStandPickup(V2 at, int id, float r)
+        {
+            if (fpProject)
+                FpStandSprite(at, r * 0.8f, r + 5f + 2.5f * Mathf.Sin(game.AnimT * 2.6f + id * 0.9f));
+        }
+
+        /// A light's strength in this view by how near you it is: seen from eye height, the floor at your feet fills the
+        /// bottom of the screen, so a light there (your own shots leaving, your muzzle) would wash it out. Full past FpLightFar.
+        float FpLightK(V2 at)
+        {
+            if (!fpView)
+                return 1f;
+            var me = game.Me;
+            if (me == null)
+                return 1f;
+            float d = (at - me.Disp).Length;
+            float k = Mathf.Clamp01((d - FpLightNear) / (FpLightFar - FpLightNear));
+            return k * k;
+        }
+
+        /// Is what's drawn now stood up off the floor (a card or a sprite)? Floor-only touches (contact shadows) skip it.
+        bool FpCard => fpProject && (fpMode == 1 || fpMode == 4);
+
+        /// Back to a card FpStand began round `at` (radius r) after drawing something else in between: no second shadow.
+        void FpCardAgain(V2 at, float r)
+        {
+            if (!fpProject)
+                return;
+            fpMode = 1;
+            fpAnchor = at;
+            fpLift = r + 2f;
+            fpBend = r * 1.25f + 2f;
+            float reach = Mathf.Max(150f, r * 5f);
+            fpReach2 = reach * reach;
+            FpGroupAt((at.X - fpCam.x) * fpFwd.x + (at.Y - fpCam.y) * fpFwd.y);
+        }
+
         /// A shot stands at chest height.
-        void FpStandShot(Bullet b) => FpStand(b.Pos, Mathf.Max(3f, b.Radius), FpShotLift);
+        void FpStandShot(Bullet b)
+        {
+            FpStand(b.Pos, Mathf.Max(3f, b.Radius), FpShotLift);
+            if (fpProject && b.Owner == game.MyId)
+                fpClear = FpMyShotClear;
+        }
 
         /// A player stands up; your own body isn't drawn (you look out of it).
         void FpStandPlayer(Player p)
@@ -330,6 +394,7 @@ namespace Arena
         void FpGroupAt(float depth)
         {
             fpGroup++;
+            fpClear = FpCardClear;
             fpDepth = depth;
         }
 
@@ -347,6 +412,12 @@ namespace Arena
             if (fpMode == 3)
                 return FpToCam(p.X + fpTopShift.X, p.Y + fpTopShift.Y, fpLift);
             float dx = p.X - fpAnchor.X, dy = p.Y - fpAnchor.Y;
+            if (fpMode == 4)
+            {
+                if (dx * dx + dy * dy > fpReach2)
+                    fpBad = true;
+                return FpToCam(fpAnchor.X + fpRight.x * dx, fpAnchor.Y + fpRight.y * dx, fpLift - dy);
+            }
             if (fpMode == 2 || dx * dx + dy * dy > fpReach2)
                 fpBad = true;  // (your own body, or a corner far from its card: the triangle is dropped)
             // The card faces the camera: across stays across, the far side goes up; past fpBend (a shot's trail, an aim
@@ -382,7 +453,7 @@ namespace Arena
                 fpRuns[n - 1] = run;
             }
             else
-                fpRuns.Add(new FpRun { Group = fpGroup, Seq = n, From = tri, To = tri + 1, Depth = fpDepth, Card = fpMode == 1 });
+                fpRuns.Add(new FpRun { Group = fpGroup, Seq = n, From = tri, To = tri + 1, Depth = fpDepth, Clear = fpClear, Card = fpMode == 1 || fpMode == 4 });
         }
 
         // --- Walls -------------------------------------------------------------------------------------------------------
@@ -472,7 +543,8 @@ namespace Arena
             bool glow = false;
             foreach (var run in fpRuns)
             {
-                fpFade = run.Card ? Mathf.Clamp01((run.Depth - 12f) / 40f) : 1f;  // a card right in your face (your own shot leaving) fades out
+                fpFade = run.Card ? Mathf.Clamp01((run.Depth - 12f) / (run.Clear - 12f)) : 1f;  // a card right in your face fades out
+                fpFade *= fpFade;
                 if (fpFade <= 0f)
                     continue;
                 for (int i = run.From; i < run.To; i++)

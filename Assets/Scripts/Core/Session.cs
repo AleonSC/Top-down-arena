@@ -72,6 +72,7 @@ namespace Arena
         HorseBoard,   // client -> host: Interact by or in a Trojan Horse (bool: true climb in, false drop out; TrojanHorse.cs)
         BallistaMount, // client -> host: Interact by a Ballista: get on it, or off the one you ride (Ballista.cs)
         CallingSwap,  // client -> host: Swap weapon with a second-slot Soldier Calling (no body; SoldierCallings.cs)
+        VeinRush,     // client -> host: Vein Rush's pool (byte op: 0 opened, 1 closed for free, 2 pour: slot byte, count byte, the points; 3 the vein so far: count byte, the points); host -> all: (owner int, count byte, the points) the vein a player is drawing (VeinRush.cs)
 
         // Hello and Reject keep fixed values so every version can understand them, whatever else changes.
         Reject = 200,
@@ -137,7 +138,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 571;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 573;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -765,6 +766,9 @@ namespace Arena
                     break;
                 case Msg.StarThrow:
                     Game.OnStarThrow(peer, r);  // GreatStar.cs
+                    break;
+                case Msg.VeinRush:
+                    Game.OnVeinRush(peer, r);  // VeinRush.cs
                     break;
                 case Msg.Pause:
                     Game.OnPause(peer, r);

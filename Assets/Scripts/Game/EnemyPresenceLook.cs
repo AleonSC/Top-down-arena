@@ -22,8 +22,8 @@ namespace Arena
         /// DrawEnemy, behind the body: a dark contact shadow, offset down and right.
         void DrawEnemyShadow(Enemy e, V2 pos, float r)
         {
-            if (!HasPresence(e))
-                return;
+            if (!HasPresence(e) || FpCard)
+                return;  // (first person: FpStand lays its own shadow on the floor)
             int sides = Mathf.Min(e.Def.Sides, ShadowSides);  // a round body's 24 sides would cost 72 triangles a shadow
             Polygon(pos + new V2(2.5f, 4f), r * 1.05f, sides, EnemyRotation(e, game.AnimT), new Rgba(0f, 0f, 0f, 0.38f));
         }
