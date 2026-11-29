@@ -88,7 +88,7 @@ namespace Arena
             if (on)
                 TankSounds(p, v, t, dt);
             v.Last = p.Disp;
-            v.Marks.RemoveAll(m => t - m.Born > TankMarkLife);
+            v.Marks.RemoveAll(m => t - m.Born > TankMarkLife || m.Born > t);  // (a mark from another clock never stays)
             return v;
         }
 
