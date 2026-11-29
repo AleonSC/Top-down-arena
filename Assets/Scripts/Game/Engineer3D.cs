@@ -18,6 +18,7 @@ namespace Arena
     public partial class ArenaApp
     {
         const float M3Tilt = 0.55f;  // screen lift per unit of height
+        const float M3Scale = 1.4f;  // the 3D figure drawn this much bigger than the body circle (the hit circle stays BodyR)
 
         static bool model3DLoaded, model3D = true;
         /// The 3D Engineer is on (dev dock → View). Tools/Preview sets it through the field.
@@ -189,6 +190,7 @@ namespace Arena
             var K = P.K;
             Rgba RC = Defs.Get((Role)role).Color;
             EngFrame(at, aim, bodyR, t, alpha, white);
+            mU *= M3Scale;
             float ry = ModelBuild[role][1], hx = ModelBuild[role][3];
             M3Begin();
 
