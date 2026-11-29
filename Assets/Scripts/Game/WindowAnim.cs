@@ -192,9 +192,10 @@ namespace Arena
             DrawMenuBackdrop();  // the arena darkening under faint static (PauseBackdrop.cs)
             docking = true;
             var oldAccent = CrtStyle.Accent;
-            CrtStyle.Accent = ModeColor();  // a grey screen in the mode's colour, like the Game Mode screen (ModeScreenUi.cs)
+            deskLook = DeskLookWanted;  // with the 3D desk: the desk menu's blue look (DeskMenuLook.cs)
+            CrtStyle.Accent = deskLook ? (Color?)null : ModeColor();  // else a grey screen in the mode's colour, like the Game Mode screen (ModeScreenUi.cs)
             try { DrawPauseWindow(); }
-            finally { CrtStyle.Accent = oldAccent; }
+            finally { CrtStyle.Accent = oldAccent; deskLook = false; }
             docking = false;
             winFreeze = 0f;
             if (closing)

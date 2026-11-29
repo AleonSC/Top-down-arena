@@ -159,9 +159,10 @@ namespace Arena
             docking = true;  // it docks in from the sides like the pause menu (WindowAnim.cs)
             cabNeon = true;  // the main menu's neon edges and glowing corners on its box and windows (MenuHolo.cs)
             var oldAccent = CrtStyle.Accent;
-            CrtStyle.Accent = ModeColor();  // a grey screen in the mode's colour, like the Game Mode screen (ModeScreenUi.cs)
+            deskLook = DeskLookWanted;  // with the 3D desk: the desk menu's blue look (DeskMenuLook.cs)
+            CrtStyle.Accent = deskLook ? (Color?)null : ModeColor();  // else a grey screen in the mode's colour, like the Game Mode screen (ModeScreenUi.cs)
             try { DrawLobbyMenuIn(); }
-            finally { CrtStyle.Accent = oldAccent; }
+            finally { CrtStyle.Accent = oldAccent; deskLook = false; }
             cabNeon = false;
             docking = false;
         }
@@ -332,7 +333,9 @@ namespace Arena
             }
             cabBootLog = "> LINK OK   > SAVE OK   > WAVE " + Mathf.Max(1, game.ShownWave);
             cabGlass = true;
+            cabHeading = "CONFIRM";
             BeginDrawer("QUIT?", LobbyConfirmColor, 1f, lobby ? "To the lobby, or out to the desktop" : "Out to the desktop");
+            cabHeading = null;
             cabGlass = false;
             float y = cabScreen.y + 10f;
             for (int i = 0; i < n; i++)
@@ -340,7 +343,7 @@ namespace Arena
                 var r = new Rect(34f, y, CabRowW, 58f);
                 if (cabScreenOn && r.Contains(e.mousePosition) && e.type == EventType.Repaint && e.mousePosition != pauseMouse)
                     confirmSel = i;
-                if (DrawerRow(r, null, names[i], lines[i], ids[i] == 2 ? "Esc" : null, null, Ui.Accent, i == confirmSel, null, ids[i] == 1))
+                if (DrawerRow(r, deskLook ? PixelArt.Get(ids[i] == 2 ? "ui_play" : ids[i] == 0 ? "ui_back" : "ui_power") : null, names[i], lines[i], ids[i] == 2 ? "Esc" : null, null, Ui.Accent, i == confirmSel, null, ids[i] == 1))
                     ConfirmQuit(ids[i]);
                 y += 62f;
             }
@@ -416,7 +419,9 @@ namespace Arena
         {
             cabBootLog = "> LINK OK   > SAVE OK   > SETTINGS";
             cabGlass = true;  // the Tab screen's hologram glass, like the pause and lobby menus
+            cabHeading = "SELECT GROUP";
             BeginDrawer("SETTINGS", Ui.Accent, 1f, "Pick one to open it");
+            cabHeading = null;
             cabGlass = false;
             string[] lines = { "Volume for each kind of sound", "What the fight looks like", "Aim line, the HUD, the network port", "Change your controls" };
             string[] gicons = { "pulse", "nova", "crosshair", "ui_pencil" };

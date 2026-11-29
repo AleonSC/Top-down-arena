@@ -141,6 +141,7 @@ static partial class Shot {
       // window out (PAUSESET=list: the four sections, no window); PAUSEHOW=<topic>: How to play's window beside the list;
       // PAUSERECORDS=1: the profile's cabinet; PAUSECONFIRM=1: Quit's question; PAUSEWIN=<s>: that long since its window began to slide out.
       set("pauseMenuOpen", true); if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
+      if (Environment.GetEnvironmentVariable("DESK") == "0") set("deskPref", false);  // the old look, not the 3D desk menu's (DeskMenuLook.cs)
       set("cabInstant", true);
       var inv = System.Globalization.CultureInfo.InvariantCulture;
       float pAnim = float.Parse(Environment.GetEnvironmentVariable("PAUSEANIM") ?? "1", inv);
@@ -165,6 +166,11 @@ static partial class Shot {
         typeof(ArenaApp).GetMethod("DrawPauseMenu", f2).Invoke(app, null);
         set("pauseSettings", true); typeof(ArenaApp).GetMethod("DrawPauseMenu", f2).Invoke(app, null);  // (the switch: the rows start rewriting)
         Time.unscaledTime += float.Parse(Environment.GetEnvironmentVariable("PAUSEMORPH"), inv); GUI.Log.Clear(); GL.Tris.Clear();
+      }
+      else if (pAge >= 3.5f) {  // settled: a frame first, so the rows' texts (seeded blank on the first frame, CrtKit.SeedRows) have typed in
+        var logN = GUI.Log.Count; var triN = GL.Tris.Count;
+        typeof(ArenaApp).GetMethod("DrawPauseMenu", f2).Invoke(app, null); Time.unscaledTime += 1f;
+        GUI.Log.RemoveRange(logN, GUI.Log.Count - logN); GL.Tris.RemoveRange(triN, GL.Tris.Count - triN);
       }
       typeof(ArenaApp).GetMethod("DrawPauseMenu", f2).Invoke(app, null);
       GL.ToUi = false;
@@ -411,7 +417,7 @@ static partial class Shot {
         set("inspectId", iid); set("inspectAt", Time.unscaledTime - 5f);
         typeof(ArenaApp).GetMethod("DrawInspect", f2).Invoke(app, null);
       }
-      if (Environment.GetEnvironmentVariable("LOBBYMENU") != null) { set("lobbyMenuOpen", true); set("cabInstant", true); set("drawerKey", "pause"); set("winOpenAt", Time.unscaledTime - (Environment.GetEnvironmentVariable("PAUSEAGE") != null ? float.Parse(Environment.GetEnvironmentVariable("PAUSEAGE"), System.Globalization.CultureInfo.InvariantCulture) : 10f)); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "settings") set("pauseSettings", true); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "howto") { set("pauseHowTo", true); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 2 }); set("cabWinInAt", Time.unscaledTime - 10f); } Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("DrawLobbyMenu", f2).Invoke(app, null); }  // Esc's menu (MenuDrawer.cs)
+      if (Environment.GetEnvironmentVariable("LOBBYMENU") != null) { if (Environment.GetEnvironmentVariable("DESK") == "0") set("deskPref", false); set("lobbyMenuOpen", true); set("cabInstant", true); set("drawerKey", "pause"); set("winOpenAt", Time.unscaledTime - (Environment.GetEnvironmentVariable("PAUSEAGE") != null ? float.Parse(Environment.GetEnvironmentVariable("PAUSEAGE"), System.Globalization.CultureInfo.InvariantCulture) : 10f)); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "settings") set("pauseSettings", true); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "howto") { set("pauseHowTo", true); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 2 }); set("cabWinInAt", Time.unscaledTime - 10f); } Event.current.type = EventType.Repaint; if (Environment.GetEnvironmentVariable("PAUSEAGE") == null) { var logN = GUI.Log.Count; var triN = GL.Tris.Count; typeof(ArenaApp).GetMethod("DrawLobbyMenu", f2).Invoke(app, null); Time.unscaledTime += 1f; GUI.Log.RemoveRange(logN, GUI.Log.Count - logN); GL.Tris.RemoveRange(triN, GL.Tris.Count - triN); } typeof(ArenaApp).GetMethod("DrawLobbyMenu", f2).Invoke(app, null); }  // Esc's menu (a settling frame first, as the pause menu's) (MenuDrawer.cs)
       GL.ToUi = false;
     }
     else if (mode == "menu" || mode == "records" || mode == "cosmetics" || mode == "profile" || mode == "who" || mode == "whotr" || mode == "pacman")
