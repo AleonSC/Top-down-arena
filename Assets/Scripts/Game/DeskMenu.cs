@@ -83,16 +83,59 @@ namespace Arena
         readonly float[] dlHover = new float[7];  // each key's hover, 0 to 1 (the four programs, QUIT, YOUR PROFILE, EJECT DISK)
 
         /// How far key i's hover has eased in (on Repaint it moves toward the pointer being over r: in ~0.15 s, out ~0.25 s).
-        float DlHover(int i, Rect r, bool live)
+        float DlHover(int i, Rect r, bool live) => DlHover(dlHover, i, r, live);
+
+        /// The same, for key i of another set of keys (`hover` holds their eases).
+        float DlHover(float[] hover, int i, Rect r, bool live)
         {
             if (Event.current.type == EventType.Repaint)
             {
                 bool over = live && r.Contains(Event.current.mousePosition);
                 float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
-                dlHover[i] = !fxOn || fxReduced || dt <= 0f ? (over ? 1f : 0f) : Mathf.MoveTowards(dlHover[i], over ? 1f : 0f, dt * (over ? 7f : 4f));
+                hover[i] = !fxOn || fxReduced || dt <= 0f ? (over ? 1f : 0f) : Mathf.MoveTowards(hover[i], over ? 1f : 0f, dt * (over ? 7f : 4f));
             }
-            float k = dlHover[i];
+            float k = hover[i];
             return k * k * (3f - 2f * k);
+        }
+
+        /// A program key's GL part (between DlGl and EndUiGl): a slanted key in `acc` with its glyph at the left. `h` its hover (it
+        /// has already slid out by it), `l` its light (hover, or its page open), `fade` 0..1 for a key fading in (GL can't take
+        /// GUI's fade), `seed` staggers its shine, `baseAlpha` a dark base under it.
+        void DlSlantKey(Rect r, int glyph, Color acc, float h, float l, float t, float seed, float fade = 1f, float baseAlpha = 0f)
+        {
+            float sk = 14f;
+            V2 a = new V2(r.x + sk, r.y), b = new V2(r.xMax + sk, r.y), c = new V2(r.xMax - sk, r.yMax), d = new V2(r.x - sk, r.yMax);
+            if (baseAlpha > 0f)  // a dark base, for a key over something busier than the menu's glass
+            {
+                SetColor(new Rgba(0.02f, 0.05f, 0.14f, baseAlpha * fade));
+                Quad(a, b, c, d);
+            }
+            if (h > 0.01f)  // a soft glow under it
+            {
+                V2 grow = new V2(6f, 6f);
+                SetColor(Rg(acc, 0.1f * h * fade));
+                Quad(a - grow, b + new V2(6f, -6f), c + grow, d + new V2(-6f, 6f));
+            }
+            SetColor(Rg(acc, (0.05f + 0.22f * l) * fade));
+            Quad(a, b, c, d);
+            if (l > 0.01f)  // the lit edge on its left
+            {
+                SetColor(Rg(acc, 0.9f * l * fade));
+                Quad(a, new V2(a.X + 4f + 8f * l, a.Y), new V2(d.X + 4f + 8f * l, d.Y), d);
+            }
+            if (h > 0.01f)  // a slanted shine sweeping across the key
+            {
+                float u = MathX.Fmod(t * 0.9f + seed, 1.6f) - 0.3f, x0 = Mathf.Lerp(d.X, c.X, Mathf.Clamp01(u)), x1 = Mathf.Lerp(d.X, c.X, Mathf.Clamp01(u + 0.12f));
+                if (x1 > x0 + 1f)
+                {
+                    SetColor(new Rgba(1f, 1f, 1f, 0.14f * h * fade));
+                    Quad(new V2(x0 + 2f * sk, r.y), new V2(x1 + 2f * sk, r.y), new V2(x1, r.yMax), new V2(x0, r.yMax));
+                }
+            }
+            var rim = Rg(acc, (0.35f + 0.65f * l) * fade);
+            float rw = 1.5f + 0.8f * h;
+            DlLine(a, b, rw, rim); DlLine(b, c, rw, rim); DlLine(c, d, rw, rim); DlLine(d, a, rw, rim);
+            DlGlyph(glyph, new V2(r.x + 40f, r.center.y), 28f + 6f * h, Rg(acc, (0.55f + 0.45f * l) * fade), t);
         }
 
         /// A flat key's hover: its fill and rim brighten, a bar grows out from the middle of its foot and a light sweeps across it.
@@ -134,7 +177,7 @@ namespace Arena
             Arc(at, r, w, c, 48, start, sweep);
         }
 
-        /// A program's glyph, s px across: 0 play, 1 join, 2 wiki, 3 settings, 4 quit.
+        /// A program's glyph, s px across: 0 play, 1 join, 2 wiki, 3 settings, 4 quit (others by their cases: 11 trophy, 12 loop, ...).
         void DlGlyph(int kind, V2 c, float s, Rgba col, float t)
         {
             float h = s / 2f, w = Mathf.Max(1.6f, s / 14f);
@@ -220,6 +263,26 @@ namespace Arena
                         DlLine(a, b, w, col); DlLine(b, d, w, col); DlLine(d, e, w, col); DlLine(e, a, w, col);
                         DlLine(c + new V2(-0.3f * h, 0.18f * h), c + new V2(0.3f * h, 0.18f * h), w, col);
                         DlLine(c + new V2(-0.3f * h, -0.16f * h), c + new V2(0.1f * h, -0.16f * h), w, col);
+                        break;
+                    }
+                case 11:  // rank report: a trophy cup on its stem and foot
+                    {
+                        V2 l0 = c + new V2(-0.5f * h, -0.6f * h), r0 = c + new V2(0.5f * h, -0.6f * h), l1 = c + new V2(-0.36f * h, -0.05f * h), r1 = c + new V2(0.36f * h, -0.05f * h);
+                        DlLine(l0, r0, w, col); DlLine(l0, l1, w, col); DlLine(r0, r1, w, col);
+                        DlRing(c + new V2(0f, -0.05f * h), 0.36f * h, w, col, 0f, MathX.Pi);
+                        DlRing(c + new V2(-0.5f * h, -0.38f * h), 0.2f * h, w, col, MathX.Pi / 2f, MathX.Pi);
+                        DlRing(c + new V2(0.5f * h, -0.38f * h), 0.2f * h, w, col, -MathX.Pi / 2f, MathX.Pi);
+                        DlLine(c + new V2(0f, 0.31f * h), c + new V2(0f, 0.55f * h), w, col);
+                        DlLine(c + new V2(-0.32f * h, 0.62f * h), c + new V2(0.32f * h, 0.62f * h), w, col);
+                        break;
+                    }
+                case 12:  // play again: a loop arrow
+                    {
+                        DlRing(c, 0.5f * h, w, col, -MathX.Pi / 2f + 0.5f, MathX.Tau - 1.1f);
+                        float e = -MathX.Pi / 2f - 0.6f;  // the arrow's head at the end of the loop, along its way round
+                        V2 tip = c + V2.FromAngle(e) * 0.5f * h, along = V2.FromAngle(e + MathX.Pi / 2f), side = V2.FromAngle(e);
+                        DlLine(tip, tip - along * 0.3f * h + side * 0.22f * h, w, col);
+                        DlLine(tip, tip - along * 0.3f * h - side * 0.22f * h, w, col);
                         break;
                     }
             }
@@ -431,34 +494,7 @@ namespace Arena
                     var r = rows[i];
                     r.x += 12f * h;  // hovered, the key slides out to the right
                     Color acc = i == 0 ? gold : Color.Lerp(ink, neon, l);
-                    float sk = 14f;
-                    V2 a = new V2(r.x + sk, r.y), b = new V2(r.xMax + sk, r.y), c = new V2(r.xMax - sk, r.yMax), d = new V2(r.x - sk, r.yMax);
-                    if (h > 0.01f)  // a soft glow under it
-                    {
-                        V2 grow = new V2(6f, 6f);
-                        SetColor(Rg(acc, 0.1f * h));
-                        Quad(a - grow, b + new V2(6f, -6f), c + grow, d + new V2(-6f, 6f));
-                    }
-                    SetColor(Rg(acc, 0.05f + 0.22f * l));
-                    Quad(a, b, c, d);
-                    if (l > 0.01f)  // the lit edge on its left
-                    {
-                        SetColor(Rg(acc, 0.9f * l));
-                        Quad(a, new V2(a.X + 4f + 8f * l, a.Y), new V2(d.X + 4f + 8f * l, d.Y), d);
-                    }
-                    if (h > 0.01f)  // a slanted shine sweeping across the key
-                    {
-                        float u = MathX.Fmod(t * 0.9f + i * 0.13f, 1.6f) - 0.3f, x0 = Mathf.Lerp(d.X, c.X, Mathf.Clamp01(u)), x1 = Mathf.Lerp(d.X, c.X, Mathf.Clamp01(u + 0.12f));
-                        if (x1 > x0 + 1f)
-                        {
-                            SetColor(new Rgba(1f, 1f, 1f, 0.14f * h));
-                            Quad(new V2(x0 + 2f * sk, r.y), new V2(x1 + 2f * sk, r.y), new V2(x1, r.yMax), new V2(x0, r.yMax));
-                        }
-                    }
-                    var rim = Rg(acc, 0.35f + 0.65f * l);
-                    float rw = 1.5f + 0.8f * h;
-                    DlLine(a, b, rw, rim); DlLine(b, c, rw, rim); DlLine(c, d, rw, rim); DlLine(d, a, rw, rim);
-                    DlGlyph(i, new V2(r.x + 40f, r.center.y), 28f + 6f * h, Rg(acc, 0.55f + 0.45f * l), t);
+                    DlSlantKey(r, i, acc, h, l, t, i * 0.13f);
                 }
                 EndUiGl();
             }
