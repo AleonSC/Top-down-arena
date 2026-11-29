@@ -51,6 +51,9 @@ static partial class Program
                     ult.Timer = 99f;
                 }
             }
+        if (!barriersAllowed && s.IsHost && !s.Game.Bot)  // a Barrier the Tank Soldier's bot cast before a test took over would hold its dummies off
+            foreach (var q in s.Game.Players.Values)
+                q.BarrierT = 0f;
         s.Game.FixedStep(dt, new PlayerInput { AimAt = aimOverride ?? new V2(640, 360) });
         s.Game.Update(dt);
         if (s.IsHost)
@@ -161,6 +164,7 @@ static partial class Program
     static double napClock;
     static void Nap(int ms) { if (NetPeer.Loopback) napClock += ms / 1000.0; else Thread.Sleep(ms); }
 
+    static bool barriersAllowed;  // only tests that drive a Barrier themselves keep one standing once bots are off
     static bool domesAllowed;  // only the dome test leaves Fortress's dome standing
     static void Run(Session[] s, float dt, float seconds, Func<bool> stop = null, Action each = null)
     {
@@ -308,6 +312,7 @@ static partial class Program
         Test("alphacall", "Alpha Call: Blood Scent stacks build, lunge at 5, replicate, and clear", () => AlphaCallTest(Dt)),
         Test("wolfpack", "Wolf Whistle pack: grows with kills to 5, soaks 10% of your damage, Alt merges an alpha", () => WolfPackTest(Dt)),
         Test("dome", "Fortress's dome: enemies and their shots stay out, player shots cross", () => DomeTest(Dt)),
+        Test("barrierpush", "the Tank Soldier's Barrier: enemies are thrown out and held out", () => BarrierPushTest(Dt)),
         Test("aim", "aim precision, weapon range, the Frost Lance", () => AimTest(Dt), () => WeaponRangeTest(Dt), () => FrostLanceTest(Dt)),
         Test("weaponsounds", "the Repulsion Cannon's blast and Chain Light's cone and arcs make their own sounds", () => WeaponSoundsTest(Dt)),
         Test("extra", "extra projectiles upgrade every weapon its own way", () => WeaponExtraTest(Dt)),
