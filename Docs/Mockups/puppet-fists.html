@@ -73,6 +73,8 @@ h1{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:.02e
 .card .fx{font-size:12.5px;color:#c4cddb;min-height:2.9em}
 .card .use{align-self:stretch}
 .libh{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.rules{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.rules b{color:var(--ink2)}
 .copyout{font-family:var(--mono);font-size:11.5px;color:var(--ink2);background:#05070b;border:1px solid var(--line);border-radius:5px;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 @media (max-width:520px){.slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.slot .nm{font-size:11px}.stats .v{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.card canvas{opacity:.95}}
@@ -94,10 +96,12 @@ h1{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:.02e
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-off" aria-selected="true">Offense · Fire</button>
     <button class="tab" role="tab" id="tab-def" aria-selected="false">Defense · Alt stance</button>
+    <button class="tab" role="tab" id="tab-grip" aria-selected="false">Alt option · Grip &amp; Pound</button>
   </div>
 
   <div id="panel-off" class="panel"></div>
   <div id="panel-def" class="panel" hidden></div>
+  <div id="panel-grip" class="panel" hidden></div>
 
   <div class="box">
     <div class="boxh">Your picks</div>
@@ -438,6 +442,7 @@ function stageFrame(kind,el){
 function countHits(kind,m,len){const S=scene(kind,0);m.pose(0,S);return S.hits.filter(h=>real(h)&&h.t0<=len).length}
 
 function tick(nowMs){
+  {const dt=Math.min(.05,(nowMs-(gpLast||nowMs))/1000);gpLast=nowMs;if(!document.getElementById('panel-grip').hidden){gpTick(dt);gpDraw(document.getElementById('st-grip'))}}
   ['off','def'].forEach(kind=>{
     if(document.getElementById('panel-'+kind).hidden)return;
     const v=views[kind];
@@ -452,9 +457,128 @@ function tick(nowMs){
   });
   requestAnimationFrame(tick);
 }
-build('off');build('def');
-const tabs={off:document.getElementById('tab-off'),def:document.getElementById('tab-def')};
-Object.entries(tabs).forEach(([k,b])=>b.onclick=()=>{Object.entries(tabs).forEach(([k2,b2])=>{b2.setAttribute('aria-selected',k2===k);document.getElementById('panel-'+k2).hidden=k2!==k});restart(k)});
+/* ---------- ALT OPTION: Grip & Pound (live: click to punch) ---------- */
+const GP={RANGE:300,STUN:2.5,PULL:.5,PUSH:.5,COOL:1.3,DMG:8,PER:3,FIN:20,CPS:10,SHOVE:220,COST:'4%',CD:10};
+const GP_P=pt(-170,0),GP_HOME=[pt(100,-4),pt(138,-62),pt(148,58)],GP_HOLD=[pt(-84,0),pt(-46,-58),pt(-42,58)];
+const gp={phase:'idle',t:0,auto:true,punches:0,dmg:0,best:0,stop:0,lastL:-9,lastR:-9,side:0,clock:0,lastClick:-9,fx:[],nums:[],e:GP_HOME.map(p=>({...p})),pushFrom:null,pushTo:null,shake:0,prompt:0};
+function gpStart(){if(gp.phase!=='idle')return;gp.phase='pull';gp.t=0;gp.punches=0;gp.dmg=0;gpUi()}
+function gpNum(p,txt,col){gp.nums.push({p:{...p},txt,col,t0:gp.clock})}
+function gpPunch(){
+  if(gp.phase==='idle'){gpStart();return}
+  if(gp.phase!=='hold')return;
+  if(gp.clock-gp.lastClick<1/GP.CPS)return;gp.lastClick=gp.clock;
+  const left=gp.side===0;gp.side^=1;if(left)gp.lastL=gp.clock;else gp.lastR=gp.clock;
+  gp.punches++;
+  gp.hitDue={at:gp.clock+.045,left};
+}
+function gpLand(left){
+  const m=gp.e[0],side=gp.e[left?1:2];
+  const bleed=gp.punches%4===0;
+  [m,side].forEach((e,k)=>{gp.fx.push({k:'hit',p:{x:e.x,y:e.y+(left?-8:8)},t0:gp.clock,dir:left?Math.PI/2:-Math.PI/2});if(k>0&&gp.punches%2===0)gpNum(pt(e.x+12,e.y),`${GP.DMG}`,'#c9b27a')});
+  gp.dmg+=GP.DMG*2;gp.mainPop=gp.clock;if(bleed)gpNum(pt(m.x-22,m.y-8),'bleed',COL.blood);gp.kick={t0:gp.clock,dir:left?1:-1};gp.stop=.035;gp.shake=2.5;gpUi();
+}
+function gpTick(dt){
+  gp.clock+=dt;
+  if(gp.hitDue&&gp.clock>=gp.hitDue.at){gpLand(gp.hitDue.left);gp.hitDue=null}
+  if(gp.stop>0){gp.stop-=dt;return}
+  gp.t+=dt;gp.shake=Math.max(0,gp.shake-dt*20);
+  if(gp.phase==='idle'){gp.e.forEach((e,i)=>{const h=GP_HOME[i];e.x+=(h.x+Math.sin(gp.clock*1.3+i)*6-e.x)*Math.min(1,dt*3);e.y+=(h.y+Math.cos(gp.clock*1.1+i*2)*5-e.y)*Math.min(1,dt*3)});if(gp.auto&&gp.t>1)gpStart()}
+  else if(gp.phase==='pull'){const f=E.io(seg(gp.t,GP.PULL*.45,GP.PULL));gp.e.forEach((e,i)=>{const p=mix(GP_HOME[i],GP_HOLD[i],f);e.x=p.x;e.y=p.y});
+    if(gp.t>=GP.PULL){gp.phase='hold';gp.t=0;gp.shake=4;gp.stop=.08;gp.e.forEach(e=>gp.fx.push({k:'ring',p:{...e},t0:gp.clock,R:40,col:'98,208,191'}));gpNum(pt(GP_HOLD[0].x,GP_HOLD[0].y-12),'STUN 2.5 s',COL.clot)}}
+  else if(gp.phase==='hold'){if(gp.auto&&gp.clock-gp.lastClick>1/7.5)gpPunch();
+    const k=gp.kick?Math.max(0,1-(gp.clock-gp.kick.t0)/.1):0;gp.e.forEach((e,i)=>{e.x=GP_HOLD[i].x+(rnd(gp.clock*30+i)-.5)*1.2;e.y=GP_HOLD[i].y+(gp.kick?gp.kick.dir*6*k:0)});
+    if(gp.t>=GP.STUN){gp.phase='push';gp.t=0;gp.pushFrom=gp.e.map(e=>({...e}));gp.pushTo=gp.e.map((e,i)=>pt(e.x+GP.SHOVE*.9,e.y+(i===0?0:i===1?-30:30)))}}
+  else if(gp.phase==='push'){const f=E.o(seg(gp.t,GP.PUSH*.42,GP.PUSH));gp.e.forEach((e,i)=>{const p=mix(gp.pushFrom[i],gp.pushTo[i],f);e.x=p.x;e.y=p.y});
+    if(!gp.pushed&&gp.t>=GP.PUSH*.42){gp.pushed=1;const fin=GP.FIN+GP.PER*gp.punches;gp.dmg+=fin*3;gp.stop=.12;gp.shake=7;gp.e.forEach((e,i)=>{gp.fx.push({k:'hit',p:{...e},t0:gp.clock,dir:0,big:1});gpNum(pt(e.x,e.y-6),i===0?`${fin}!`:`${fin}`,COL.gold)});gp.fx.push({k:'ring',p:pt(GP_HOLD[0].x,0),t0:gp.clock,R:110,col:'224,53,74'});gpUi()}
+    if(gp.t>=GP.PUSH){gp.phase='cool';gp.t=0;gp.pushed=0;gp.best=Math.max(gp.best,gp.dmg);gpUi()}}
+  else if(gp.phase==='cool'){gp.e.forEach((e,i)=>{const h=GP_HOME[i];e.x+=(h.x-e.x)*Math.min(1,dt*2.2);e.y+=(h.y-e.y)*Math.min(1,dt*2.2)});if(gp.t>=GP.COOL){gp.phase='idle';gp.t=0}}
+  gp.fx=gp.fx.filter(f=>gp.clock-f.t0<.6);gp.nums=gp.nums.filter(n=>gp.clock-n.t0<.6);
+}
+function gpFists(){
+  const pp=GP_P,m=gp.e[0],restL=pt(pp.x+34,pp.y-26),restR=pt(pp.x+34,pp.y+26);
+  const holdL=pt(m.x-2,m.y-40),holdR=pt(m.x-2,m.y+40),hitL=pt(m.x-2,m.y-15),hitR=pt(m.x-2,m.y+15);
+  let L={...restL,s:1},R={...restR,s:1};
+  if(gp.phase==='idle'||gp.phase==='cool'){const b=Math.sin(gp.clock*3)*2;L.y+=b;R.y-=b}
+  if(gp.phase==='pull'){const f=E.o(seg(gp.t,0,GP.PULL*.45));const g=pt(m.x-4,m.y-20),h=pt(m.x-4,m.y+20);L={...mix(restL,g,f),s:1+.3*Math.sin(Math.PI*f)};R={...mix(restR,h,f),s:1+.3*Math.sin(Math.PI*f)};if(gp.t>GP.PULL*.45){L={x:m.x-4,y:m.y-20,s:1};R={x:m.x-4,y:m.y+20,s:1}}}
+  if(gp.phase==='hold'){const fL=poke((gp.clock-gp.lastL)/.13,0,.35,1),fR=poke((gp.clock-gp.lastR)/.13,0,.35,1);const o=f=>f>0&&f<=1?f:0;L={...mix(holdL,hitL,o(fL)),s:1+.15*o(fL)};R={...mix(holdR,hitR,o(fR)),s:1+.15*o(fR)}}
+  if(gp.phase==='push'){const back=E.o(seg(gp.t,0,GP.PUSH*.32)),fw=E.i(seg(gp.t,GP.PUSH*.32,GP.PUSH*.42)),ret=E.io(seg(gp.t,GP.PUSH*.6,GP.PUSH));
+    const a=pt(pp.x+20,pp.y-30),b=pt(pp.x+20,pp.y+30),c1=pt(GP_HOLD[0].x-10,-14),c2=pt(GP_HOLD[0].x-10,14);
+    let l=mix(mix(holdL,a,back),c1,fw),r=mix(mix(holdR,b,back),c2,fw);if(ret>0){l=mix(l,restL,ret);r=mix(r,restR,ret)}L={...l,s:1+.25*fw*(1-ret)};R={...r,s:1+.25*fw*(1-ret)}}
+  return{L,R};
+}
+function gpDraw(cv){
+  const {w,h}=setup(cv);if(!w)return;const c=cv.getContext('2d');const sc=Math.min(w/420,h/220),cx=-40,now=gp.clock;
+  c.setTransform(1,0,0,1,0,0);const bg=c.createRadialGradient(w*.5,h*.5,10,w*.5,h*.5,w*.7);bg.addColorStop(0,'#0b0f17');bg.addColorStop(1,'#030407');c.fillStyle=bg;c.fillRect(0,0,w,h);
+  const sh=gp.shake?pt((rnd(now*60)-.5)*gp.shake,(rnd(now*60+9)-.5)*gp.shake):pt(0,0);
+  c.setTransform(sc,0,0,sc,w/2-cx*sc+sh.x*sc,h/2+sh.y*sc);
+  c.strokeStyle=COL.grid;c.lineWidth=1/sc;for(let x=-400;x<=400;x+=40){c.beginPath();c.moveTo(x,-130);c.lineTo(x,130);c.stroke()}for(let y=-120;y<=120;y+=40){c.beginPath();c.moveTo(-400,y);c.lineTo(400,y);c.stroke()}
+  const pp=GP_P;
+  if(gp.phase==='idle'){c.strokeStyle='rgba(98,208,191,.18)';c.setLineDash([4,6]);c.beginPath();c.arc(pp.x,pp.y,GP.RANGE,-.5,.5);c.stroke();c.setLineDash([])}
+  // stun ring (drains) and stars
+  const stunned=gp.phase==='hold';
+  gp.e.forEach((e,i)=>{const fl=gp.fx.some(f=>f.k==='hit'&&Math.hypot(f.p.x-e.x,f.p.y-e.y)<20&&now-f.t0<.08);
+    if(i===0){c.fillStyle='rgba(0,0,0,.5)';ell(c,e.x,e.y+4,16,6);const gg=c.createRadialGradient(e.x-5,e.y-6,2,e.x,e.y,18);gg.addColorStop(0,fl?'#fff':'#5c2632');gg.addColorStop(1,fl?'#ffd0d0':COL.dummy);c.fillStyle=gg;c.beginPath();c.arc(e.x,e.y,18,0,7);c.fill();c.strokeStyle=COL.blood;c.lineWidth=2;c.stroke()}
+    else tri(c,e.x,e.y,12,Math.atan2(pp.y-e.y,pp.x-e.x),fl?'#fff':COL.grunt);
+    if(stunned)for(let k=0;k<3;k++){const a=now*5+k*2.09+i;c.fillStyle=COL.gold;star(c,e.x+Math.cos(a)*14,e.y-22+Math.sin(a)*4,3)}});
+  if(stunned){const m=gp.e[0],f=1-gp.t/GP.STUN;c.strokeStyle='rgba(98,208,191,.2)';c.lineWidth=4;c.beginPath();c.arc(m.x,m.y,30,0,7);c.stroke();c.strokeStyle=COL.clot;c.beginPath();c.arc(m.x,m.y,30,-Math.PI/2,-Math.PI/2+f*6.283);c.stroke()}
+  // grip threads during pull
+  body(c,pp.x,pp.y,14,'#2a1622',COL.blood,false);
+  const F=gpFists();const hands=[pt(pp.x+11,pp.y-10),pt(pp.x+11,pp.y+10)];
+  [[hands[0],F.L],[hands[1],F.R]].forEach(([hd,f],k)=>{const fw=pt(f.x,f.y-(f.s-1)*16);const d=Math.hypot(fw.x-hd.x,fw.y-hd.y);const ctl=pt((hd.x+fw.x)/2,(hd.y+fw.y)/2+3+18*(1-Math.min(1,d/260)));
+    c.strokeStyle='rgba(224,53,74,.13)';c.lineWidth=4.5;qline(c,hd,ctl,fw);c.strokeStyle=gp.phase==='pull'?'rgba(255,120,130,.95)':'rgba(240,80,95,.75)';c.lineWidth=gp.phase==='pull'?2:1.2;qline(c,hd,ctl,fw);
+    for(let b=0;b<3;b++){const u=(now*1.3+b/3+k*.17)%1;const p=qpt(hd,ctl,fw,u);c.fillStyle=`rgba(255,110,120,${.9*Math.sin(u*3.14)})`;c.beginPath();c.arc(p.x,p.y,1.7,0,7);c.fill()}
+    c.fillStyle='rgba(0,0,0,.42)';ell(c,f.x,f.y+3,9,4);const aim=pt(gp.e[0].x-fw.x,gp.e[0].y-fw.y);fistBody(c,fw.x,fw.y,f.s,Math.atan2(aim.y,aim.x),1,0,0)});
+  // fx
+  gp.fx.forEach(f=>{const u=(now-f.t0)/(f.k==='ring'?.4:.3);if(u>1)return;
+    if(f.k==='ring'){const r=f.R*E.o(u);c.fillStyle=`rgba(${f.col},${.15*(1-u)})`;c.beginPath();c.arc(f.p.x,f.p.y,r,0,7);c.fill();c.strokeStyle=`rgba(${f.col},${1-u})`;c.lineWidth=4*(1-u)+1;c.stroke()}
+    if(f.k==='hit'){const p=f.p,big=f.big?1.8:1;if(u<.3){c.fillStyle=`rgba(255,250,240,${1-u/.3})`;c.beginPath();c.arc(p.x,p.y,(4+12*(u/.3))*big,0,7);c.fill()}
+      for(let k=0;k<7;k++){const a=k*.9+f.t0*13,l1=(5+14*E.o(u))*big,l2=l1+7*(1-u);c.strokeStyle=`rgba(255,220,160,${1-u})`;c.lineWidth=2*(1-u)+.5;c.beginPath();c.moveTo(p.x+Math.cos(a)*l1,p.y+Math.sin(a)*l1);c.lineTo(p.x+Math.cos(a)*l2,p.y+Math.sin(a)*l2);c.stroke()}
+      for(let k=0;k<6;k++){const a=f.dir+(rnd(k+f.t0*31)-.5)*1.4,d=(10+26*rnd(k*3+f.t0))*E.o(u)*big;c.fillStyle=`rgba(224,53,74,${1-u})`;c.beginPath();c.arc(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,1.5+1.8*rnd(k+7)*(1-u),0,7);c.fill()}}});
+  c.textAlign='center';gp.nums.forEach((n,i)=>{const u=(now-n.t0)/.6;const pop=1+.5*(1-seg(u,0,.18));c.font=`700 ${Math.round(12*pop)}px "IBM Plex Mono", monospace`;c.globalAlpha=1-u*u;const x=n.p.x,y=n.p.y-20-u*16;c.fillStyle='rgba(0,0,0,.6)';c.fillText(n.txt,x+1,y+1);c.fillStyle=n.col;c.fillText(n.txt,x,y);c.globalAlpha=1});
+  if(gp.phase==='hold'&&gp.mainPop!=null){const m=gp.e[0],u=cl((now-gp.mainPop)/.15);c.font=`700 ${Math.round(15*(1+.4*(1-u)))}px "IBM Plex Mono", monospace`;c.textAlign='center';c.fillStyle='rgba(0,0,0,.6)';c.fillText(gp.dmg,m.x+1,m.y-37);c.fillStyle=COL.gold;c.fillText(gp.dmg,m.x,m.y-38)}
+  // HUD
+  c.setTransform(1,0,0,1,0,0);c.textAlign='left';
+  const big=Math.round(22*sc),small=Math.round(11*sc);
+  let msg='',col=COL.ink;
+  if(gp.phase==='idle'){msg=gp.auto?'auto-play':'CLICK: GRAB';col=COL.clot}
+  if(gp.phase==='pull'){msg='GRAB!';col=COL.clot}
+  if(gp.phase==='hold'){msg='CLICK! CLICK!';col=COL.gold}
+  if(gp.phase==='push'){msg='PUSH';col=COL.blood}
+  if(gp.phase==='cool'){msg=`${gp.punches} punches · ${gp.dmg} dmg`;col=COL.gold}
+  const pulse=gp.phase==='hold'?1+.08*Math.sin(now*22):1;c.font=`700 ${Math.round(big*pulse)}px "Chakra Petch", sans-serif`;c.fillStyle='rgba(0,0,0,.5)';c.fillText(msg,14*sc+2,30*sc+2);c.fillStyle=col;c.fillText(msg,14*sc,30*sc);
+  if(gp.phase==='hold'||gp.phase==='push'){c.textAlign='right';c.font=`700 ${big}px "Chakra Petch", sans-serif`;c.fillStyle=COL.gold;c.fillText(`${gp.punches} PUNCHES`,w-14*sc,30*sc);
+    c.font=`600 ${small}px "IBM Plex Mono", monospace`;c.fillStyle=COL.ink;c.fillText(`push will hit ${GP.FIN+GP.PER*gp.punches}`,w-14*sc,46*sc)}
+}
+function star(c,x,y,r){c.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fill()}
+function gpUi(){const s=document.getElementById('gp-stats');if(!s)return;s.innerHTML=`<div class="stat"><span class="v">${gp.punches}</span><span class="k">punches</span></div><div class="stat"><span class="v">${gp.dmg}</span><span class="k">damage, this grip</span></div><div class="stat"><span class="v">${gp.best}</span><span class="k">best grip</span></div><div class="stat"><span class="v">${GP.CPS}/s</span><span class="k">max punch rate</span></div>`}
+function buildGrip(){
+  const P=document.getElementById('panel-grip');
+  P.innerHTML=`<div class="top">
+    <div class="stage"><canvas id="st-grip" tabindex="0" style="cursor:pointer;touch-action:manipulation" aria-label="Grip and Pound stage: click or press Space to grab and punch"></canvas>
+      <div class="stagebar"><div class="now">Click the stage (or press Space) to grab, then click fast. Clicking turns auto-play off.</div><div style="display:flex;gap:6px"><button class="btn on" id="gp-auto">Auto-play</button></div></div></div>
+    <div class="side">
+      <div class="box"><div class="boxh">Grip & Pound · alt option</div>
+        <div class="stats" id="gp-stats"></div>
+        <ol class="rules">
+          <li><b>Grab:</b> Alt on an enemy up to ${GP.RANGE} px away: the fists grab it and the enemies within 90 px of it and yank them ${'in front of you'} (${GP.PULL} s).</li>
+          <li><b>Stun:</b> they're stunned ${GP.STUN} s, held at arm's length (about 70 px).</li>
+          <li><b>Pound:</b> each click punches, alternating left and right side: ${GP.DMG} to the held enemy and the one on that side, a bleed stack every 4th, up to ${GP.CPS} a second.</li>
+          <li><b>Push:</b> when the stun runs out the fists shove them all ${GP.SHOVE} px away for ${GP.FIN} + ${GP.PER} per punch landed.</li>
+          <li><b>Cost:</b> ${GP.COST} of your max health, ${GP.CD} s cooldown. Bosses aren't pulled or stunned; the fists go to them instead.</li>
+        </ol></div>
+      <div class="box"><div class="boxh">Why it fits</div><div class="note">It's the panic button the Fire string lacks: pull the threats out of the bullets, pin them where you can see them, and throw them back out when it's done. A full 25-punch grip on three enemies is about 700 damage.</div></div>
+    </div></div>`;
+  const cv=P.querySelector('#st-grip'),ab=P.querySelector('#gp-auto');
+  const manual=()=>{if(gp.auto){gp.auto=false;ab.classList.remove('on')}};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();manual();gpPunch();cv.focus()});
+  cv.addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='f'||e.key==='F'){e.preventDefault();if(e.repeat)return;manual();gpPunch()}});
+  ab.onclick=()=>{gp.auto=!gp.auto;ab.classList.toggle('on',gp.auto)};
+  gpUi();
+}
+let gpLast=0;
+build('off');build('def');buildGrip();
+const tabs={off:document.getElementById('tab-off'),def:document.getElementById('tab-def'),grip:document.getElementById('tab-grip')};
+Object.entries(tabs).forEach(([k,b])=>b.onclick=()=>{Object.entries(tabs).forEach(([k2,b2])=>{b2.setAttribute('aria-selected',k2===k);document.getElementById('panel-'+k2).hidden=k2!==k});if(views[k])restart(k)});
 document.getElementById('copy').onclick=()=>{const t=document.getElementById('copyout').textContent;const m=document.getElementById('copied');navigator.clipboard?.writeText(t).then(()=>m.textContent='Copied: paste it in the chat.',()=>{m.textContent='Select the text above and copy it.'})};
 requestAnimationFrame(tick);
 })();
