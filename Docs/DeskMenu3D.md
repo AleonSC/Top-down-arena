@@ -59,6 +59,13 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Desk back, closer, rainy window (Nov 29)
+
+The owner's follow-up to D: the desk top is back (reaching toward the camera, under the disks), the camera closer (4.0 units
+above and below the look point, looking down a little: canvas y ~20 to ~356 for the monitor and drive), the disks a little
+smaller and lower (`DeskCarRect`: 0.84 of the 2D size, 88 px down). The backdrop is always Rainy night (`deskBg = 3`), its quad
+sized so the window shows above the desk's back edge. Still no keyboard or neon sign.
+
 ## Floating layout (Nov 29)
 
 Picked D of https://claude.ai/artifact/GWzchH2Vi6VvtAfRH6RWRy to declutter: no desk top, keyboard or neon sign (not built;

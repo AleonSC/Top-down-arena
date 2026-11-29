@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The 3D desk of Who's playing? (Docs/DeskMenu3D.md), built from code (no scene assets) and seen by its own perspective camera:
-    /// a CRT monitor on a hard drive unit with the floppy slot in its front, floating front-on high in the view (no desk or keyboard), in front of a backdrop
+    /// a CRT monitor on a hard drive unit with the floppy slot in its front, on a desk, seen almost front-on high in the view (no keyboard), in front of a backdrop
     /// (DeskBackdrops.cs), and the profiles' floppy disks as flat cards up close in an endless carousel laid out as the 2D one (the
     /// carousel's own place and clicks, DiskCarousel.cs; its keys and windows in DeskWho.cs). The monitor shows a standby screen until a disk is
     /// picked: the disk flies into the drive, the drive reads it, and the camera zooms into the glass, where the digital main menu
@@ -255,8 +255,8 @@ namespace Arena
         static Rect DeskCarRect(float off, out float alpha)
         {
             var r = CarRect(off, out alpha);
-            float size = r.width * 0.88f;
-            return new Rect(r.center.x - size / 2f, r.center.y + 70f - size / 2f, size, size);
+            float size = r.width * 0.84f;
+            return new Rect(r.center.x - size / 2f, r.center.y + 88f - size / 2f, size, size);
         }
 
         /// A canvas point, depth units in front of the desk camera.
@@ -496,9 +496,9 @@ namespace Arena
 
         // --- Camera -------------------------------------------------------------------------------------------------------------
 
-        // the monitor and drive float front-on in the top part of the view (canvas y ~25 to ~305), the disks below them
-        static readonly D3 DeskLook = new D3(0f, -0.7f, -0.4f);
-        static readonly D3 DeskDir = new D3(0f, 0.08f, -1f).Norm;   // from the look point back to the camera: front-on, a hair above
+        // the monitor and drive on the desk in the top part of the view (canvas y ~20 to ~356), the disks over the desk below them
+        static readonly D3 DeskLook = new D3(0f, -0.05f, -0.4f);
+        static readonly D3 DeskDir = new D3(0f, 0.2f, -1f).Norm;    // from the look point back to the camera: almost front-on, a little above
         const float DeskFov = 40f;
         D3 deskCamPos, deskCamF, deskCamR, deskCamU;
 
@@ -507,7 +507,7 @@ namespace Arena
         {
             float aspect = Mathf.Max(0.3f, (float)UnityEngine.Screen.width / Mathf.Max(1, UnityEngine.Screen.height));
             float tv = Mathf.Tan(DeskFov * 0.5f * Mathf.Deg2Rad);
-            float dist = Mathf.Max(4.6f / tv, 5.2f / (tv * aspect));  // (4.6 units above and below the look point: the whole stack fits)
+            float dist = Mathf.Max(4.0f / tv, 4.52f / (tv * aspect));  // (4.0 units above and below the look point: the whole stack fits)
             if (deskShownAt >= 0f && !fxReduced)
             {
                 float e = Mathf.Clamp01((Time.unscaledTime - deskShownAt) / 1.8f);
@@ -967,12 +967,13 @@ namespace Arena
             var graphite = DeskMat(new Color(0.105f, 0.12f, 0.155f), 0.5f, 0.25f);
             var dark = DeskMat(new Color(0.012f, 0.014f, 0.02f), 0.1f, 0f);
             deskTopMat = DeskMat(new Color(0.05f, 0.058f, 0.078f), 0.2f, 0.1f);
-            BuildDeskBackdrop();  // the scene behind, a random one each time the game starts (DeskBackdrops.cs)
+            DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -3.9f), new D3(9f, 0.1f, 6.1f)), deskTopMat);  // (on toward the camera, under the disks)
+            BuildDeskBackdrop();  // the scene behind: the Rainy night window (DeskBackdrops.cs)
             deskBadgeMat = DeskMat(Color.white, 0.6f, 0.5f);
             BuildDeskDrive(dark);
             BuildDeskMonitor(graphite, dark);
-            // (no desk top, keyboard or neon sign: the monitor and drive float over the backdrop, owner's pick D of
-            // https://claude.ai/artifact/GWzchH2Vi6VvtAfRH6RWRy; BuildDeskKeyboard and BuildDeskNeonSign are kept, unused, for now)
+            // (no keyboard or neon sign since the owner's pick D of https://claude.ai/artifact/GWzchH2Vi6VvtAfRH6RWRy, then the desk
+            // back under the monitor, closer (Nov 29); BuildDeskKeyboard and BuildDeskNeonSign are kept, unused, for now)
             BuildDeskDisks();
             deskRoot.SetActive(false);
             deskCam.enabled = false;
