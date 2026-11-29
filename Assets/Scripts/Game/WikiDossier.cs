@@ -191,6 +191,13 @@ namespace Arena
         // The art tile's subject, worked out once per page.
         WikiEntry wikiArtFor;
         EnemyType? wikiArtModel;
+        MinionKind? wikiArtMinion;
+        WeaponDef wikiArtWeapon;              // shown in the hands of a figure of its class
+        Role wikiArtRole;
+        Kit wikiArtKit;
+        int wikiArtWeaponIx;
+        readonly HashSet<MinionKind> wikiArtBroken = new HashSet<MinionKind>();  // minions whose model wouldn't draw on their own (the icon instead)
+        readonly Dictionary<MinionKind, Minion> previewMinions = new Dictionary<MinionKind, Minion>();
         Texture2D wikiArtTex;
         string wikiArtCaption;
 
@@ -202,6 +209,8 @@ namespace Arena
                 return;
             wikiArtFor = p;
             wikiArtModel = null;
+            wikiArtMinion = null;
+            wikiArtWeapon = null;
             wikiArtTex = null;
             wikiArtCaption = Wiki.KindName(p.Kind).ToUpperInvariant();
             var subject = p;
@@ -220,6 +229,45 @@ namespace Arena
                     if ((int)t < Defs.Enemies.Length && Defs.Enemies[(int)t] != null && Wiki.Of(t) == subject)
                     {
                         wikiArtModel = t;
+                        break;
+                    }
+            }
+            else if (p.Kind == WikiKind.Weapon)
+            {
+                for (int r = 0; r < (int)Role.Wildcard && wikiArtWeapon == null; r++)
+                    foreach (Kit k in System.Enum.GetValues(typeof(Kit)))
+                    {
+                        for (int i = 0; i < Defs.WeaponsPerRole + 3 && wikiArtWeapon == null; i++)
+                        {
+                            var w = Defs.Weapon((Role)r, k, i);
+                            if (w != null && w.Name == p.Name)
+                            {
+                                wikiArtWeapon = w;
+                                wikiArtRole = (Role)r;
+                                wikiArtKit = k;
+                                wikiArtWeaponIx = i;
+                            }
+                        }
+                        if (wikiArtWeapon != null)
+                            break;
+                    }
+            }
+            else if (p.Kind == WikiKind.Minion)
+            {
+                foreach (MinionKind k in System.Enum.GetValues(typeof(MinionKind)))
+                    if (Wiki.Of(k) == p && !wikiArtBroken.Contains(k) && k != MinionKind.Wall && k != MinionKind.ClotCrystal)  // (those two need their owner and walls)
+                    {
+                        wikiArtMinion = k;
+                        break;
+                    }
+            }
+            else if (p.Kind == WikiKind.Perk)
+            {
+                foreach (PerkId id in System.Enum.GetValues(typeof(PerkId)))
+                    if (Perks.Get(id) != null && Perks.Get(id).Name == p.Name)
+                    {
+                        var tex = PerkIcon(id);
+                        wikiArtTex = tex != PixelArt.Get("ui_lock") ? tex : null;
                         break;
                     }
             }
@@ -251,6 +299,37 @@ namespace Arena
             }
         }
 
+        /// One minion drawn as in a run, fitted into a box `size` across (between BeginUiGl and EndUiGl), turning slowly.
+        void DrawMinionPreview(MinionKind kind, V2 center, float size, float t)
+        {
+            Minion m;
+            if (!previewMinions.TryGetValue(kind, out m))
+            {
+                m = new Minion { Id = 980 + (int)kind, Kind = kind, Owner = -1, Hp = 1f, MaxHp = 1f, Companion = true };
+                previewMinions[kind] = m;
+            }
+            var def = Kits.Get(kind);
+            if (kind == MinionKind.Golem)
+                m.Scale = Game.GolemScale;  // a small Titan, as summoned
+            if (Game.IsTitanLike(kind))
+                m.T = 99f;  // (T < 0 reads as crumbling away: TitanLook.cs)
+            if (kind == MinionKind.Thrall)
+                m.Pact = (byte)EnemyType.Grunt;  // a thrall wears the enemy it was
+            float extent = Game.IsTitanLike(kind) ? 200f * m.Scale : (def != null && def.Radius > 0f ? def.Radius : 10f) + 6f;
+            if (def != null && def.BlockRadius > extent && kind != MinionKind.HiveDrone)
+                extent = def.BlockRadius + 4f;  // its guard field fits too
+            if (kind == MinionKind.Wyvern)
+                extent *= 3.6f;  // its wings reach well past its radius
+            else if (kind == MinionKind.Octopus)
+                extent *= 2f;
+            UiModelAt(center, Mathf.Min(2.4f, size * 0.42f / extent));
+            m.Pos = m.Disp = new V2(0f, 1.5f * Mathf.Sin(t * 2.2f));
+            m.Aim = m.Ang = t * 0.6f;
+            menuPreview = true;
+            DrawMinion(m, t);
+            menuPreview = false;
+        }
+
         /// The art tile at the top of a page: a dark scope with a floor grid, the entry's live model or icon, the CRT finish over it,
         /// and a caption (what it is) in the corner.
         void DrawWikiArt(Rect r, WikiEntry p, bool calm)
@@ -269,7 +348,37 @@ namespace Arena
                 Ui.Fill(new Rect(r.center.x - w / 2f, r.yMax - 44f - h / 2f, w, h), ink.WithAlpha(0.025f));
             }
             var c = new Vector2(r.center.x, r.center.y - 6f);
-            if (wikiArtModel.HasValue)
+            if (wikiArtWeapon != null)
+            {
+                if (BeginUiGl())
+                {
+                    UiClip(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f));
+                    UiModelAt(new V2(c.x, c.y), Mathf.Min(1.9f, (r.height - 40f) * 0.5f / 36f));
+                    DrawPreviewPlayer(wikiArtRole, wikiArtKit, wikiArtWeaponIx, calm ? 0f : t);  // (LobbyUi.cs: the party cards' figure)
+                    EndUiGl();
+                }
+            }
+            else if (wikiArtMinion.HasValue)
+            {
+                if (BeginUiGl())
+                {
+                    UiClip(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f));
+                    try
+                    {
+                        DrawMinionPreview(wikiArtMinion.Value, new V2(c.x, c.y), r.height - 40f, calm ? 0f : t);
+                    }
+                    catch (System.Exception)
+                    {
+                        wikiArtBroken.Add(wikiArtMinion.Value);  // it needs the run around it: the book from the next frame
+                        wikiArtFor = null;
+                    }
+                    finally
+                    {
+                        EndUiGl();
+                    }
+                }
+            }
+            else if (wikiArtModel.HasValue)
             {
                 if (BeginUiGl())
                 {
