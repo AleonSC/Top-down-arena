@@ -39,6 +39,11 @@ namespace Arena
 
         void DrawDeskWhoNow(bool live, bool editing)
         {
+            if (deskHueOpen)
+            {
+                DrawDeskHuePicker();  // the phone's LED colour picker, modal (DeskPhone.cs)
+                return;
+            }
             var mid = WhoAt(CarMiddle);
             if (editing)
             {

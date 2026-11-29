@@ -4,6 +4,13 @@ Status: **built** (`Game/DeskScene.cs`, `Game/DeskMenu.cs`), not yet seen in Uni
 unit, the floating disks, the zoom and the digital menu replaced version 1 (the whole 2D menu shown on the glass).
 Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
+## Phone and LED colour; wider racks (Nov 29)
+
+A phone lies diagonally on the desk's left front, a hue circle on its screen (`DeskPhone.cs`); hover lights it, click opens
+a hue ring in a loadout window that recolours every LED live (the Server room's lights and strips, the underglow, the light bar,
+the rack's and trackpad's rims and their glows), remembered in PlayerPrefs `desk_hue` (default the original cyan); RESET, DONE,
+Esc. The Server room has seven wider cabinets (156 px) instead of nine.
+
 ## Overhead light cone (Nov 29)
 
 A spot light out of view above the computer shines straight down on the desk in an 18° cone (shadows on), and the cone shows as

@@ -32,7 +32,6 @@ namespace Arena
         readonly List<RackSlot> deskRackSlots = new List<RackSlot>();
         static readonly D3 DeskBarAt = new D3(2.95f, 0f, -1.05f);     // the light bar's foot, right of the drive
         const float BarH = 1.7f;
-        static readonly Color BarCyan = new Color(0.3f, 0.85f, 1f);
 
         /// The carousel shows: opened from the rack, or while a disk is being named or goes in or out.
         bool DeskCarouselOut => deskRackOpen || whoEdit != null || deskLoad || deskEject;
@@ -82,10 +81,12 @@ namespace Arena
             DeskPart("Bar cap", DeskBox(new D3(b.x, 0.08f, b.z), new D3(0.05f, 0.02f, 0.05f)), dark);
             var neon = DeskMat(Color.Lerp(BarCyan, Color.white, 0.6f), 0.9f, 0f);
             neon.SetColor("_EmissionColor", BarCyan * 3.2f);
+            deskBarMat = neon;  // (its colour follows the phone's hue, DeskPhone.cs)
             DeskPart("Light bar", DeskBox(new D3(b.x, 0.1f + BarH / 2f, b.z), new D3(0.035f, BarH / 2f, 0.035f)), neon);
             DeskPart("Bar top", DeskBox(new D3(b.x, 0.1f + BarH + 0.015f, b.z), new D3(0.045f, 0.015f, 0.045f)), dark);
             var l = DeskLight(LightType.Point, new D3(b.x - 0.25f, 0.1f + BarH * 0.55f, b.z - 0.35f), default, BarCyan, 2.2f, 5f, 0f, false);
             l.renderMode = LightRenderMode.ForcePixel;
+            deskBarLight = l;
         }
 
         /// Every frame: the hover's glow and the disks' lift, and the carousel coming out or going away.
@@ -122,7 +123,7 @@ namespace Arena
         }
 
         /// The ray under the pointer is on the rack (and the carousel is put away).
-        bool DeskRackUnder(D3 o, D3 d) => !DeskCarouselOut && DeskZoom < 0.01f && whoOpen
+        bool DeskRackUnder(D3 o, D3 d) => !deskHueOpen && !DeskCarouselOut && DeskZoom < 0.01f && whoOpen
             && DeskHitBox(o, d, new D3(DeskRackAt.x, 0.36f, DeskRackAt.z), new D3(RackHx + 0.06f, 0.38f, RackHz + 0.06f), out _);
 
         void OpenDeskRack()
@@ -148,6 +149,12 @@ namespace Arena
         /// puts it away (managing: Esc ends managing first, as DONE does).
         bool DeskRackKey(KeyCode c)
         {
+            if (deskHueOpen)  // the phone's colour picker is up (DeskPhone.cs): Esc closes it, nothing else gets through
+            {
+                if (c == KeyCode.Escape || c == KeyCode.Return || c == KeyCode.KeypadEnter)
+                    CloseDeskHue();
+                return true;
+            }
             if (!whoOpen || whoEdit != null || deskLoad || deskEject)
                 return false;
             if (!deskRackOpen)

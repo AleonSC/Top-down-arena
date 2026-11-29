@@ -184,7 +184,7 @@ namespace Arena
         void DeskBgServer(float t)
         {
             DeskGrad(new Rect(0f, 0f, W, H), new Color(0.005f, 0.025f, 0.04f), new Color(0.02f, 0.07f, 0.09f));
-            var teal = new Color(0.25f, 0.88f, 1f);
+            var teal = DeskLed(0.75f);  // the LEDs' colour, picked on the desk's phone (DeskPhone.cs)
             Ui.Fill(new Rect(0f, 90f, W, 4f), teal.WithAlpha(0.3f));  // the cable tray's light
             Ui.RadialGlow(new Rect(240f, 60f, 800f, 520f), teal.WithAlpha(0.12f));
             // one solid base the whole row stands on, flush along the floor's seam (y ~714): a lit seam on top, a dark joint under
@@ -193,18 +193,18 @@ namespace Arena
             Ui.Fill(new Rect(0f, baseY, W, 714f - baseY), new Color(0.024f, 0.032f, 0.04f));
             Ui.Fill(new Rect(0f, baseY, W, 2f), teal.WithAlpha(0.3f));
             Ui.Fill(new Rect(0f, 711f, W, 3f), new Color(0.01f, 0.013f, 0.017f));
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 7; i++)
             {
-                // the cabinet: a glass-doored body down to the shared base
-                var rack = new Rect(14f + i * 140f, 130f, 128f, baseY - 130f);
-                bool middle = i == 3 || i == 4 || i == 5;
+                // the cabinet: a glass-doored body down to the shared base (seven wide cabinets across the room)
+                var rack = new Rect(22f + i * 180f, 130f, 156f, baseY - 130f);
+                bool middle = i >= 2 && i <= 4;
                 Ui.Fill(rack, middle ? new Color(0.03f, 0.05f, 0.065f) : new Color(0.045f, 0.06f, 0.075f));
                 // the servers inside, their lights blinking
                 for (int u = 0; u < 22; u++)
                 {
                     float y = rack.y + 14f + u * 23.5f;
                     Ui.Fill(new Rect(rack.x + 12f, y, rack.width - 24f, 17f), new Color(0.02f, 0.03f, 0.04f));
-                    for (int l = 0; l < 4; l++)
+                    for (int l = 0; l < 6; l++)
                     {
                         int seed = i * 97 + u * 7 + l;
                         float rate = 0.7f + Hash(seed) * 4f, ph = Hash(seed * 3 + 1) * 10f;
@@ -234,7 +234,7 @@ namespace Arena
                 // its share of the base: a joint at each side, and its kick panel's vents
                 Ui.Fill(new Rect(rack.x - 6f, baseY + 2f, 2f, 714f - baseY - 5f), new Color(0.012f, 0.016f, 0.02f));
                 for (int row = 0; row < 3; row++)
-                    for (int v = 0; v < 14; v++)
+                    for (int v = 0; v < 18; v++)
                         Ui.Fill(new Rect(rack.x + 10f + v * 8f, baseY + 12f + row * 8f, 4f, 4f), new Color(0.008f, 0.01f, 0.014f));
             }
         }

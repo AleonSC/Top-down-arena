@@ -104,7 +104,7 @@ namespace Arena
             }
             if (WhoBootEatsEvent(e))  // the boot is playing, or a key or click just skipped it (WhoBoot.cs)
                 e.Use();
-            bool live = !editing && !WhoBootPlaying;
+            bool live = !editing && !WhoBootPlaying && !deskHueOpen;  // (the desk phone's colour picker is modal, DeskPhone.cs)
             if (live)
                 WhoInput();
             if (DeskOn)
