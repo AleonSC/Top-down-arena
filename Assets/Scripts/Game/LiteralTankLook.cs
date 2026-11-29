@@ -202,6 +202,11 @@ namespace Arena
 
         void DrawTankBody(Player p, TankVis v, V2 at, float sc, float alpha, float kick, bool warn)
         {
+            if (litTankMock >= 0)  // Tools/Preview only (LiteralTankMock.cs)
+            {
+                DrawTankBodyMock(p, v, at, sc, alpha, kick, warn, game.AnimT);
+                return;
+            }
             V2.Axes(v.Hull, out V2 fw, out V2 side);
             fw *= sc;
             side *= sc;

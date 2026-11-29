@@ -1241,6 +1241,7 @@ static partial class Shot {
     ChaliceScene();  // CHALICE=<s since the cast> [FXOFF=1] (ShotChalice.cs)
     LanceRainScene();  // LANCERAIN=<s since the cast> [LRCAP=1] [FXOFF=1] (ShotLanceRain.cs)
     TankScene();  // TANK=<s since the cast> [TANKCAP=1] [FXOFF=1] (ShotTank.cs)
+    if (Environment.GetEnvironmentVariable("LITTANK") != null) ArenaApp.litTankMock = int.Parse(Environment.GetEnvironmentVariable("LITTANK"));  // LITTANK=<0-2>: a body mockup in the TANK scene
     HorseScene();  // HORSE=<s since the cast> [HORSEALL=1] [HORSEWEAR=<0-1>] [HORSEEND=broke|sally] (ShotTrojanHorse.cs)
     ArmadilloScene();  // ARMADILLO=<s since the cast> [ARMREV=<s>] [FXOFF=1] (ShotArmadillo.cs)
     BarrierPushScene();  // BARRIERPUSH=<s since the cast> (ShotBarrier.cs)
