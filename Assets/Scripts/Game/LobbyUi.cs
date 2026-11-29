@@ -14,16 +14,15 @@ namespace Arena
 
         // The hero card's live mini-arena (Showcase.cs): the real game, offline, using your weapon on target
         // dummies; it casts the ability or ultimate you last clicked (`detailSel`) until you click something else. Hovering shows nothing.
-        Showcase showcase;
-        float showcaseZoomA;       // the zoom meter's fade (0 hidden .. 1 shown)
+        // The window's stage, its four loops and its keys: ShowcaseDeck.cs.
         bool showcaseZoomDrag;
-        float showcaseZoom = 1f;   // the preview's zoom meter (0.5 out .. 2 in), set by the slider under it or the mouse wheel over it
-        bool showcaseIdle;         // the preview's IDLE key: the character stands still
-        bool showcaseAlt;          // the preview's ALT FIRE key (off: MAIN FIRE): the weapon's Alt on a loop
-        bool showcaseDemo, showcaseHasAlt;  // (this frame's preview: casting an ability or ultimate; the weapon has an Alt to show)
-        bool showcaseMute;         // the preview's MUTE key (next to the zoom slider)
-        float showcaseHue = -1f;   // the preview light's hue (0..1; -1: the role's colour), from the wheel key's panel (kept in PlayerPrefs)
-        bool showcaseHueLoaded, showcaseHueOpen, showcaseHueDrag;  // (read from PlayerPrefs; the hue panel open; its strip being dragged)
+        float showcaseZoom = 1f;   // the stage's zoom (0.5 out .. 2 in), set by the gear menu's slider or the mouse wheel over the stage
+        bool showcaseIdle;         // the gear menu's Stand still: the character stands still
+        bool showcaseAlt;          // ALT picked in the strip (off: MAIN): the weapon's Alt on the stage
+        bool showcaseHasAlt;       // (the weapon has an Alt to show)
+        bool showcaseMute;         // the gear menu's Sound switch, off
+        float showcaseHue = -1f;   // the preview light's hue (0..1; -1: the role's colour), from the gear menu's LIGHT strip (kept in PlayerPrefs)
+        bool showcaseHueLoaded, showcaseHueDrag;  // (read from PlayerPrefs; its strip being dragged)
         float showcaseSeen;        // when the hero card last drew it (it's stopped once nobody looks)
 
         void DrawLobby()
@@ -432,7 +431,8 @@ namespace Arena
             ascEquipPick = -1;
             ascBuyRect = ascEquipRects[0] = ascEquipRects[1] = default(Rect);
             connInfoOpen = false;
-            showcaseHueOpen = showcaseHueDrag = false;
+            showcaseMenuOpen = showcaseHueDrag = false;
+            showcasePaused = showcaseSlow = false;
             botNameFor = -1;
             botNameText = "";
             detailSel = 0;
@@ -448,7 +448,7 @@ namespace Arena
         {
             if (ascOpen >= 0) { ascOpen = -1; return true; }
             if (connInfoOpen) { connInfoOpen = false; return true; }
-            if (showcaseHueOpen) { showcaseHueOpen = showcaseHueDrag = false; return true; }
+            if (showcaseMenuOpen) { showcaseMenuOpen = showcaseHueDrag = false; return true; }
             return false;
         }
         int editBotId = -1;  // the bot whose loadout the host is choosing (click its card); -1 = your own
@@ -710,13 +710,12 @@ namespace Arena
             DrawShowcase(me, view, roleColor);
             DrawPreviewRunner(view, roleColor, t);
             DrawLoadoutSeparator(view.x, r.x + 334f + 454f, r.y + SeparatorY, roleColor, t);  // across the loadout, over the bottom boxes (LobbyFx.cs)  // the neon dot running round the frame (LobbyFx.cs)
-            DrawShowcaseZoom(view, roleColor);  // (outside DrawShowcase: that returns early on every event but Repaint, and the slider needs the mouse events)
             if (!self)
             {
-                // The bot's name: type to rename it (up to 16 letters).
-                var nameBox = new Rect(view.x + 70f, view.y + 24f, view.width - 78f, 22f);
-                Ui.Fill(new Rect(view.x + 4f, view.y + 24f, view.width - 8f, 22f), new Color(0f, 0f, 0f, 0.6f));
-                Ui.Label(new Rect(view.x + 6f, view.y + 24f, 62f, 22f), "BOT NAME", 11, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+                // The bot's name: type to rename it (up to 16 letters), under the stage's caption.
+                var nameBox = new Rect(view.x + 70f, view.y + 46f, view.width - 78f, 22f);
+                Ui.Fill(new Rect(view.x + 4f, view.y + 46f, view.width - 8f, 22f), new Color(0f, 0f, 0f, 0.6f));
+                Ui.Label(new Rect(view.x + 6f, view.y + 46f, 62f, 22f), "BOT NAME", 11, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
                 Ui.Fill(nameBox, new Color(1f, 1f, 1f, 0.08f));
                 if (botNameFor != bot.Id)
                 {
@@ -727,6 +726,7 @@ namespace Arena
                 if (botNameText.Trim().Length > 0 && Session.CleanName(botNameText) != bot.Name)
                     partyBots.Rename(session, bot, botNameText);  // (the box keeps what you typed, spaces and all)
             }
+            DrawShowcaseKeys(me, view, roleColor);  // (outside DrawShowcase: that draws on Repaint only, and the keys need the mouse; ShowcaseDeck.cs)
             // The role / class title (look B: the role small over the class), then the stats.
             DrawRoleClassTitle(new Rect(lx, r.y + BottomTop, lw, 58f), me, roleColor, calm);
             if (self && session.Resume == null)
@@ -1441,74 +1441,6 @@ namespace Arena
                 LobbyKit.Tile(new Rect(row.x + i * (tw + 6f), row.y, tw, row.height), tiles[i][0], tiles[i][1], calm);
         }
 
-        /// The zoom meter along the preview's lower edge (a slider, "-" and "+" steps, and the mouse wheel over the window).
-        void DrawShowcaseZoom(Rect view, Color roleColor)
-        {
-            if (uiGlBlocked && !pieceGlOn)
-                return;  // (pieceGlOn: a lobby piece sliding in shows it with the preview)
-            const float Min = 0.5f, Max = 2f;
-            var e = Event.current;
-            bool over = view.Contains(e.mousePosition);
-            if (e.type == EventType.ScrollWheel && over)
-            {
-                showcaseZoom = Mathf.Clamp(showcaseZoom * (e.delta.y > 0f ? 0.9f : 1.1f), Min, Max);
-                e.Use();
-            }
-            // Fades out until the mouse is over the window (it stays up while the slider is being dragged).
-            bool drag = showcaseZoomDrag;
-            if (e.type == EventType.Repaint)
-                showcaseZoomA = Mathf.MoveTowards(showcaseZoomA, over || drag ? 1f : 0f, Time.unscaledDeltaTime * (over || drag ? 8f : 2.5f));
-            if (e.type == EventType.MouseUp)
-                showcaseZoomDrag = false;
-            var bar = new Rect(view.x, view.y, view.width, 18f);  // flush with the top of the window
-            var muteKey = new Rect(bar.xMax - 50f, bar.y + 1f, 46f, bar.height - 2f);
-            var idleKey = new Rect(muteKey.x - 50f, muteKey.y, 46f, muteKey.height);
-            var hueKey = new Rect(idleKey.x - 24f, muteKey.y, 20f, muteKey.height);  // the colour wheel: the preview light's hue
-            var track = new Rect(bar.x + 70f, bar.y, bar.width - 78f - 128f, bar.height);
-            if (e.type == EventType.MouseDown && track.Contains(e.mousePosition) && !(showcaseHueOpen && new Rect(bar.xMax - 190f, bar.yMax + 4f, 186f, 30f).Contains(e.mousePosition)))
-                showcaseZoomDrag = true;
-            float oa = Ui.Alpha;
-            Ui.Alpha = oa * showcaseZoomA;
-            var oc = GUI.color;
-            GUI.color = oc.ScaleAlpha(showcaseZoomA);
-            Ui.Fill(bar, new Color(0f, 0f, 0f, 0.6f));
-            Ui.Label(new Rect(bar.x + 6f, bar.y, 62f, bar.height), "ZOOM " + Mathf.RoundToInt(showcaseZoom * 100f) + "%", 10, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
-            float lo = (float)System.Math.Log(Min), hi = (float)System.Math.Log(Max);  // log scale: out and in feel even
-            float t = Mathf.Clamp01(((float)System.Math.Log(showcaseZoom) - lo) / (hi - lo));
-            float nt = Ui.CrtSlider(track, t);
-            if (nt != t)
-                showcaseZoom = (float)System.Math.Exp(lo + (hi - lo) * nt);
-            if (showcaseZoomA > 0.3f && DkKey(muteKey, showcaseMute ? "MUTED" : "MUTE", showcaseMute ? CrtStyle.Gold : Ui.Neutral, false, 10))
-                showcaseMute = !showcaseMute;
-            if (showcaseZoomA > 0.3f)
-            {
-                if (DkKey(hueKey, "", Ui.Neutral, showcaseHueOpen, 10))
-                    showcaseHueOpen = !showcaseHueOpen;
-                DrawHueWheel(hueKey, ShowcaseGlow(roleColor));
-                if (showcaseHueOpen)
-                    DrawHuePanel(new Rect(bar.xMax - 190f, bar.yMax + 4f, 186f, 30f), roleColor);
-            }
-            else if (!showcaseHueDrag)
-                showcaseHueOpen = false;  // (shut once the mouse leaves the window)
-            if (showcaseZoomA > 0.3f && DkKey(idleKey, "IDLE", showcaseIdle ? CrtStyle.Gold : Ui.Neutral, false, 10))
-                showcaseIdle = !showcaseIdle;
-            // MAIN FIRE | ALT FIRE, side by side, floating at the bottom middle: what the weapon shows. Lit: the one showing (neither
-            // while an ability or ultimate is cast); a click goes back to the weapon's page and shows that one.
-            const float Kw = 78f, Kh = 20f, Gap = 6f, Lift = 10f;
-            var mainKey = new Rect(view.center.x - Gap / 2f - Kw, view.yMax - Lift - Kh, Kw, Kh);
-            var altKey = new Rect(view.center.x + Gap / 2f, mainKey.y, Kw, Kh);
-            bool live = showcaseZoomA > 0.3f;
-            if (live && DkKey(mainKey, "MAIN FIRE", CrtStyle.Gold, !showcaseDemo && !showcaseAlt, 10))
-                PickShowcaseFire(false);
-            bool en = GUI.enabled;
-            GUI.enabled = en && showcaseHasAlt;  // (locked for a weapon with no Alt)
-            if (live && DkKey(altKey, "ALT FIRE", CrtStyle.Gold, !showcaseDemo && showcaseAlt && showcaseHasAlt, 10))
-                PickShowcaseFire(true);
-            GUI.enabled = en;
-            GUI.color = oc;
-            Ui.Alpha = oa;
-        }
-
         void PickShowcaseFire(bool alt)
         {
             showcaseAlt = alt;
@@ -1516,40 +1448,43 @@ namespace Arena
                 detailSel = 0;  // off the ability or ultimate: the weapon's page, and the preview back on the weapon
         }
 
-        /// The live mini-arena on the hero card: your loadout in action, zoomed out to fit the dummies.
+        /// The live mini-arena on the hero card: your loadout in action on the stage (the loop picked in the strip under it), the
+        /// strip's four loops drawn as schematics (ShowcaseDeck.cs).
         void DrawShowcase(LobbyEntry me, Rect view, Color roleColor)
         {
             if (uiGlBlocked && !pieceGlOn)
                 return;  // (pieceGlOn: the lobby's entrance fades the preview in with the loadout)
             // the lobby sliding away as a run launches: no live preview (it would start up again) (LaunchIntro.cs)
             int shown = ShownAbility(me);
-            bool ult = detailSel == 2;  // what you last clicked (a weapon, an ability or the ultimate) is what it shows
-            bool demo = detailSel == 1 || ult;  // (the role and class pages show the weapon)
-            if (showcase == null)
-                showcase = new Showcase();
-            showcaseDemo = demo;
             showcaseHasAlt = ShowcaseAlt.Has(Defs.Weapon(me.Role, me.Kit, me.Weapon).Id);
-            showcase.AltFire = showcaseAlt && !demo;
+            deckStage = DeckSlotFor(detailSel);  // what you last clicked (a weapon, an ability or the ultimate) is on the stage (the role and class pages: the weapon)
             int pw = me.Weapon, pu = me.Ult;
             if (me.Role == Role.Wildcard && wildPickOpen >= 0 && wildHoverSlot >= 0)  // the Wildcard's pick window: play the hovered option (WildcardPicksMockup.cs)
             {
-                if (wildHoverSlot == 0) { pw = wildHoverVal; demo = ult = false; }
-                else if (wildHoverSlot == 3) { pu = wildHoverVal; demo = ult = true; }
-                else { shown = wildHoverVal; demo = true; ult = false; }
-                showcaseDemo = demo;
+                if (wildHoverSlot == 0) { pw = wildHoverVal; deckStage = DeckMain; }
+                else if (wildHoverSlot == 3) { pu = wildHoverVal; deckStage = DeckUlt; }
+                else { shown = wildHoverVal; deckStage = DeckAbility; }
+                showcaseHasAlt = ShowcaseAlt.Has(Defs.Weapon(me.Role, me.Kit, pw).Id);
+                if (deckStage == DeckMain && showcaseAlt && showcaseHasAlt)
+                    deckStage = DeckAlt;
             }
-            showcase.Show(me.Role, me.Kit, pw, Upgrades.FirstAbility(me.Role, me.Kit, shown), demo, ult, pu);
+            ShowDeck(me, pw, shown, pu);
             showcaseSeen = Time.unscaledTime;
+            var glow = ShowcaseGlow(roleColor);
+            DrawDeckThumbs(view, glow);
+            if (showcase == null)
+                return;
+            var whole = view;
+            view = DeckStage(view);
             if (!BeginUiGl())
                 return;
             var rc = roleColor.ToRgba(1f);
             var sg = showcase.Game;
-            float zoom = Mathf.Min(1.1f, view.height / (showcase.Extent + 190f)) * showcaseZoom;
+            float zoom = Mathf.Min(1.1f, view.height / (showcase.Extent + 120f)) * showcaseZoom;  // (the stage is shorter than the old window: framed a little tighter)
             V2 focus = Showcase.Home + new V2(0f, -showcase.Extent / 2f);
             V2 centre = new V2(view.center.x, view.center.y);
             UiModelAt(centre - focus * zoom, zoom);
             UiClip(view);
-            var glow = ShowcaseGlow(roleColor);
             DrawShowcaseFloor(focus, view, zoom, glow.ToRgba(1f));
             Circle(Showcase.Home, 46f, rc.WithAlpha(0.08f), 32);  // where you stand
             var real = game;
@@ -1570,7 +1505,8 @@ namespace Arena
                 bool fx = fxOn;  // (the preview only shows in the lobby, so no match is drawn alongside it)
                 if (fx)
                 {
-                    UpdateJuice();
+                    if (!showcasePaused || juiceGame != sg)
+                        UpdateJuice();  // (PAUSE holds the effects and damage numbers still too)
                     DrawJuiceFloor();
                 }
                 DrawArenaContents(sg.AnimT);
@@ -1596,20 +1532,17 @@ namespace Arena
             }
             UiModelAt(V2.Zero, 1f);
             UiClip(view);
-            // A thin frame in the role's colour.
+            // A thin frame in the role's colour round the whole window, and a fainter line between the stage and the strip.
             UiNoClip();
             var edge = rc.WithAlpha(0.45f);
-            Line(new V2(view.x, view.y), new V2(view.xMax, view.y), 1.5f, edge);
-            Line(new V2(view.x, view.yMax), new V2(view.xMax, view.yMax), 1.5f, edge);
-            Line(new V2(view.x, view.y), new V2(view.x, view.yMax), 1.5f, edge);
-            Line(new V2(view.xMax, view.y), new V2(view.xMax, view.yMax), 1.5f, edge);
+            Line(new V2(whole.x, whole.y), new V2(whole.xMax, whole.y), 1.5f, edge);
+            Line(new V2(whole.x, whole.yMax), new V2(whole.xMax, whole.yMax), 1.5f, edge);
+            Line(new V2(whole.x, whole.y), new V2(whole.x, whole.yMax), 1.5f, edge);
+            Line(new V2(whole.xMax, whole.y), new V2(whole.xMax, whole.yMax), 1.5f, edge);
+            Line(new V2(view.x, view.yMax), new V2(view.xMax, view.yMax), 1f, rc.WithAlpha(0.3f));
             EndUiGl();
-            if (demo)
-            {
-                var ab = Upgrades.Ability(ult ? me.UltId : Upgrades.FirstAbility(me.Role, me.Kit, shown));
-                Ui.Label(new Rect(view.x + 8f, view.yMax - 20f, view.width - 16f, 16f), ab.Name.ToUpperInvariant(), 10,
-                    Color.Lerp(roleColor, Color.white, 0.5f).ScaleAlpha(1f - showcaseZoomA), TextAnchor.MiddleCenter, true);  // just the name (no key or "ultimate" prefix); it gives way to the fire keys on hover
-            }
+            if (fxOn && fxNumbers)
+                DrawJuiceNumbers(new Rect(view.x, view.y + 40f, view.width, view.height - 72f), centre - focus * zoom, zoom);  // the run's damage numbers off the dummies (Juice.cs), clear of the caption and the keys
         }
 
         /// The preview window's floor: dark, no grid, a soft pool of light round where you stand in `glow`
@@ -1653,12 +1586,15 @@ namespace Arena
             Ui.Fill(new Rect(c.x - 2f, c.y - 2f, 4f, 4f), now);
         }
 
-        /// The hue panel under the preview's top bar: a rainbow strip to drag along and a ROLE key (back to the role's colour).
-        void DrawHuePanel(Rect panel, Color roleColor)
+        /// The gear menu's LIGHT row: a rainbow strip to drag along and a ROLE key (back to the role's colour). box: on its own dark panel.
+        void DrawHuePanel(Rect panel, Color roleColor, bool box = true)
         {
             var e = Event.current;
-            Ui.Fill(panel, new Color(0f, 0f, 0f, 0.75f));
-            Ui.RectEdge(panel, 1f, CrtStyle.Ink.WithAlpha(0.45f));
+            if (box)
+            {
+                Ui.Fill(panel, new Color(0f, 0f, 0f, 0.75f));
+                Ui.RectEdge(panel, 1f, CrtStyle.Ink.WithAlpha(0.45f));
+            }
             var strip = new Rect(panel.x + 8f, panel.y + 8f, panel.width - 66f, panel.height - 16f);
             const int Segs = 36;
             for (int i = 0; i < Segs; i++)
@@ -1690,33 +1626,23 @@ namespace Arena
             bool warming = session.Screen == AppScreen.Lobby && OnModeScreen && !LobbyLeaving;
             if (warming && !ShowcaseHeldBack)
                 WarmShowcase();  // built while the Game Mode screen is up, so the lobby doesn't build a whole Game on its first frame
-            if (showcase == null)
-                return;
             if (session.Screen != AppScreen.Lobby || Time.unscaledTime - showcaseSeen > 0.5f)
             {
-                showcase.Stop();
-                showcase = null;
+                StopDeck();
                 return;
             }
-            showcase.Idle = showcaseIdle;
-            showcase.Step(dt);
-            // Its sounds play muffled, as if heard through the preview window's glass (nothing else is drawn alongside it)
-            foreach (var sfx in showcase.Game.Sounds)
-                if (!showcaseMute && !warming)
-                    sounds.PlayMuffled(sfx.Sfx, sfx.Volume, Time.unscaledTime);
-            showcase.Game.Sounds.Clear();
+            StepDeck(dt, warming);  // (its sounds play muffled, as if heard through the preview window's glass)
         }
 
-        /// The Game Mode screen: start your loadout's preview now (not drawn) and keep it alive, so the lobby opens onto a ready one.
+        /// The Game Mode screen: start your loadout's preview now (not drawn) and keep it alive, so the lobby opens onto a ready one
+        /// (one loop a frame, the stage's first: ShowDeck).
         void WarmShowcase()
         {
             LobbyEntry me;
             if (!session.Lobby.TryGetValue(session.MyId, out me))
                 return;
-            if (showcase == null)
-                showcase = new Showcase();
-            showcase.AltFire = showcaseAlt;
-            showcase.Show(me.Role, me.Kit, me.Weapon, Upgrades.FirstAbility(me.Role, me.Kit, ShownAbility(me)), false, false, me.Ult);
+            showcaseHasAlt = ShowcaseAlt.Has(Defs.Weapon(me.Role, me.Kit, me.Weapon).Id);
+            ShowDeck(me, me.Weapon, ShownAbility(me), me.Ult);
             showcaseSeen = Time.unscaledTime;
         }
 

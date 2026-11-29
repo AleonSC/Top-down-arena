@@ -342,21 +342,28 @@ static partial class Shot {
       var car = Environment.GetEnvironmentVariable("CAROUSEL");  // CAROUSEL=row,first: a loadout carousel row (0 class, 1 weapon, 2 ability, 3 ultimate; 4-6 the Modifiers tab's Easier, Risky, Harder) scrolled to that key
       if (car != null) { var cq = car.Split(','); var cf = typeof(ArenaApp).GetField("carFirst", f2); var cp = typeof(ArenaApp).GetField("carPos", f2); var cs = typeof(ArenaApp).GetField("carSeen", f2);
         int crow = int.Parse(cq[0]), cfirst = int.Parse(cq[1]); ((int[])cf.GetValue(app))[crow] = cfirst; ((float[])cp.GetValue(app))[crow] = cfirst; ((int[])cs.GetValue(app))[crow] = -1; }
-      // SHOWCASEKEYS=1: the mouse over the preview (its zoom bar and MAIN FIRE | ALT FIRE keys up); SHOWCASEALT=1: ALT FIRE picked.
-      if (Environment.GetEnvironmentVariable("SHOWCASEKEYS") != null) set("showcaseZoomA", 1f);
+      // SHOWCASEALT=1: ALT picked in the preview's strip; SHOWPAUSE=1 / SHOWSLOW=1: its PAUSE / SLOW keys on (ShowcaseDeck.cs).
       if (Environment.GetEnvironmentVariable("SHOWCASEALT") != null) set("showcaseAlt", true);
-      // SHOWCASEHUE=<0-1>: the preview light's hue picked (-1 the role's colour); HUEOPEN=1: the wheel key's hue panel open (with SHOWCASEKEYS=1).
+      if (Environment.GetEnvironmentVariable("SHOWPAUSE") != null) set("showcasePaused", true);
+      if (Environment.GetEnvironmentVariable("SHOWSLOW") != null) set("showcaseSlow", true);
+      // SHOWCASEHUE=<0-1>: the preview light's hue picked (-1 the role's colour); HUEOPEN=1: the gear key's menu open.
       if (Environment.GetEnvironmentVariable("SHOWCASEHUE") != null) { set("showcaseHue", float.Parse(Environment.GetEnvironmentVariable("SHOWCASEHUE"))); set("showcaseHueLoaded", true); }
-      if (Environment.GetEnvironmentVariable("HUEOPEN") != null) set("showcaseHueOpen", true);
+      if (Environment.GetEnvironmentVariable("HUEOPEN") != null) set("showcaseMenuOpen", true);
       var ab = Environment.GetEnvironmentVariable("ABILITY");
       if (ab != null) { host.Lobby[host.MyId].Ability = byte.Parse(ab); set("detailSel", 1); }
       {
         var le = host.Lobby[host.MyId];
         int shown = ab != null ? int.Parse(ab) : le.Ability;
-        var sc = new Showcase { AltFire = Environment.GetEnvironmentVariable("SHOWCASEALT") != null && ab == null && Environment.GetEnvironmentVariable("ULTDEMO") == null };
         bool ultDemo = Environment.GetEnvironmentVariable("ULTDEMO") != null;  // ULTDEMO=1: the ultimate is being previewed
-        if (ultDemo) set("detailSel", 2);  // (the ultimate's detail box, and the preview casting it)
-        sc.Show(le.Role, le.Kit, le.Weapon, Upgrades.FirstAbility(le.Role, le.Kit, shown), ab != null || ultDemo, ultDemo, le.Ult);
+        if (ultDemo) set("detailSel", 2);  // (the ultimate's detail box, and the preview's stage casting it)
+        // The window's four loops (ShowcaseDeck.cs), built as the lobby would (one a call), the stage's from detailSel.
+        set("showcaseHasAlt", ShowcaseAlt.Has(Defs.Weapon(le.Role, le.Kit, le.Weapon).Id));
+        int dsl = (int)typeof(ArenaApp).GetField("detailSel", f2).GetValue(app);
+        set("deckStage", (int)typeof(ArenaApp).GetMethod("DeckSlotFor", f2).Invoke(app, new object[] { dsl }));
+        var showDeck = typeof(ArenaApp).GetMethod("ShowDeck", f2);
+        for (int k = 0; k < 4; k++) showDeck.Invoke(app, new object[] { le, (int)le.Weapon, shown, (int)le.Ult });
+        var deck = (Showcase[])typeof(ArenaApp).GetField("deck", f2).GetValue(app);
+        var sc = deck[(int)typeof(ArenaApp).GetField("deckStage", f2).GetValue(app)];
         float st = float.Parse(Environment.GetEnvironmentVariable("SHOWT") ?? "2.5");
         // A Greatsword's cuts are timed on the clock from when the look first saw each step (GreatswordLook.cs WatchGreatMove):
         // run the clock with the preview and let the look see every step, as the game's frames would.
@@ -364,15 +371,17 @@ static partial class Shot {
         bool great = false;
         foreach (var gp in sc.Game.Players.Values) great |= gp.Weapon.Id == WeaponId.Greatsword;
         // The Deployable Turret's look eases its drop and guns frame by frame (DeployTurretLook.cs): let it see each step too.
-        var dtLook = typeof(ArenaApp).GetMethod("UpdateDeployTurrets", f2); var gameF = typeof(ArenaApp).GetField("game", f2);
+        var juiceUp = typeof(ArenaApp).GetMethod("UpdateJuice", f2); var dtLook = typeof(ArenaApp).GetMethod("UpdateDeployTurrets", f2); var gameF = typeof(ArenaApp).GetField("game", f2);
         for (int f = 0; f < (int)(st * 60f); f++) {
+          Time.unscaledDeltaTime = 1f / 60f;  // (the effects' clock)
+          foreach (var other in deck) if (other != null && other != sc) other.Step(1f / 60f);  // (the strip's loops: schematics, no look to feed)
           sc.Step(1f / 60f);
+          { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); juiceUp.Invoke(app, null); gameF.SetValue(app, real); }  // the stage's effects and damage numbers, frame by frame (Juice.cs)
           if (System.Linq.Enumerable.Any(sc.Game.Zones.Values, z => z.Kind == ZoneKind.DeployTurret)) { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); dtLook.Invoke(app, new object[] { sc.Game.AnimT }); gameF.SetValue(app, real); }
           if (!great) continue;
           Time.unscaledTime += 1f / 60f;
           foreach (var gp in sc.Game.Players.Values) if (gp.Weapon.Id == WeaponId.Greatsword) watchGreat.Invoke(app, new object[] { gp });
         }
-        set("showcase", sc);
       }
       GL.ToUi = true;
       // LOBBYIN=<seconds>: that far into coming in from the main menu (LobbyEnter.cs), instead of the settled lobby.
