@@ -570,7 +570,7 @@ namespace Arena
                     continue;  // possessed: its player moves it and attacks with it (Possess.cs)
                 if (e.Type == EnemyType.SpawnPortal)
                     continue;  // a spawn portal stands still and never hurts (TickPortals: SpawnPortals.cs)
-                float edt = dt * OracleEnemyTime(e);  // a Tortoise Oracle's circle: half time inside (TortoiseOracle.cs)
+                float edt = dt * OracleEnemyTime(e) * DomainEnemyTime(e);  // a Tortoise Oracle's circle: half time inside (TortoiseOracle.cs); My Domain: none (MyDomain.cs)
                 e.RetargetT -= edt;
                 Player target;
                 Players.TryGetValue(e.TargetId, out target);

@@ -417,6 +417,8 @@ namespace Arena
         {
             if (fx.Kind == FxKind.GraspBurst && trauma < 0.3f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
                 Shake(0.12f);  // Kinetic Grasp's knot landing (ArcanistLook.cs)
+            if (fx.Kind == FxKind.DomainEnd && trauma < 0.35f && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
+                Shake(0.18f);  // My Domain letting time go (MyDomainLook.cs)
             if (fx.Kind == FxKind.RocketBlast && trauma < 0.4f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
                 Shake(0.14f);  // a Rocket Drop rocket's blast (RocketDropLook.cs)
             if (fx.Kind == FxKind.GongSplit && trauma < 0.3f && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)

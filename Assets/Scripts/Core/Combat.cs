@@ -1320,6 +1320,8 @@ namespace Arena
                 e.Flash = 0.06f;
                 return;  // the Warden's last-stand armor took it all (Warden.cs)
             }
+            if (DomainStores(e, dmg))
+                return;  // held in My Domain's stopped time: stored, landing as it lets go (MyDomain.cs)
             e.Hp -= dmg;
             e.Flash = 0.06f;
             if (p != null && p.Stats.ReapBelow > 0f)

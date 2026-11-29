@@ -323,6 +323,9 @@ namespace Arena
                 case ZoneKind.GrandSigil:
                     DrawGrandSigil(z, t);  // ArcanistLook.cs (its own time ring)
                     return;
+                case ZoneKind.MyDomain:
+                    DrawMyDomain(z, t);  // MyDomainLook.cs (its own time ring)
+                    break;
                 case ZoneKind.SanctumSigil:
                     DrawSanctumSigil(z, t);  // ArcanistLook.cs (its own time ring)
                     return;

@@ -214,6 +214,9 @@ namespace Arena
                 case AbilityId.HoneyRaid:  // Healer: Summoner, the second ultimate (HoneyRaid.cs)
                     CastHoneyRaid(p, target, cap);
                     break;
+                case AbilityId.MyDomain:  // Tank: Arcanist, the second ultimate (MyDomain.cs)
+                    CastDomain(p, cap);
+                    break;
                 case AbilityId.TortoiseOracle:  // Healer: Summoner, the third ultimate (TortoiseOracle.cs)
                     CastOracle(p, target, cap);
                     break;

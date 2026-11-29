@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The scene behind the 3D desk of Who's playing? (DeskScene.cs; mockup https://claude.ai/artifact/63FpHZF3GixKARvqLkajLe): a
-    /// big backdrop behind the monitor showing one of five places, a random one each time the game starts, drawn by the UI code into
+    /// big backdrop behind the monitor showing one of five places (Rainy night since Nov 29; the others unused for now), drawn by the UI code into
     /// its own texture every frame (so it moves), with the desk top's colour and the main lamp's light to match:
     ///   0 Synth horizon   the menu's synthwave scene: the striped glowing sun, the music's equalizer, mountains, the grid floor
     ///   1 Midnight study  a warm lamp, a shelf of books, a framed VECTOR SECTOR poster, a wooden desk
@@ -22,9 +22,9 @@ namespace Arena
         /// The backdrop's quad far behind the monitor, big enough to fill the view, and the desk and lamp in its colours.
         void BuildDeskBackdrop()
         {
-            deskBg = Random.Range(0, DeskBackdropCount);
+            deskBg = 3;  // Rainy night (owner, Nov 29); the others stay, unused for now
             deskBackMat = Instantiate(deskGlassBase);
-            deskBackMesh = DeskQuad(new D3(0f, -0.6f, 7f), 19.5f, 10.2f);  // (wide enough for the farther camera, its ease-in included)
+            deskBackMesh = DeskQuad(new D3(0f, 2.2f, 7f), 12.5f, 5.3f);  // (the picture's top part, e.g. the rainy window, above the desk's back edge; its outer wall is near the camera's clear colour)
             DeskPart("Backdrop", deskBackMesh, deskBackMat);
             Color top, lamp;
             float power;

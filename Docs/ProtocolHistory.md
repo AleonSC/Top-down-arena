@@ -6,6 +6,7 @@ Before bumping, `git fetch origin main` and take main's number + 1, so two sessi
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
 - 568: Possess (Healer Arcanist): the player sync adds `PsT` (float), and while it is above 0 `PsEnemy` (int) and `PsBody` (vec), after the Astral Projection fields.
+- 568: My Domain: the enemy sync's status byte gains bit 4 (hits stored in stopped time), followed by `DomainStored` (short) when set.
 - 567: Warhammer Swing stance: the player sync adds `HamStance` (byte) after the Nodachi fields; new `WeaponAlt.HamStance` (73).
 - 566: Med Pylon heal laser: a `MedPylon` zone's sync adds `Rider` (int, the teammate its laser heals) after `Aim`'s kind extras, before the Mammoth's.
 - 565: Grand Sigil rune binds: each enemy adds `sigil` (byte, 1 + the bind's age in 1/60 s, 0 none) after `catNap`.
