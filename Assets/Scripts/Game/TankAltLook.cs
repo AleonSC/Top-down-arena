@@ -75,53 +75,6 @@ namespace Arena
             return p.Disp + back * 30f + side * ((i - (Game.ScatShellMax - 1) / 2f) * 10f);
         }
 
-        /// A shock grenade popped from the launcher: a blue flash and a small ring at the muzzle, a puff of smoke.
-        void DrawDoubleBarrelFx(Effect fx)
-        {
-            float f = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur));
-            V2 dir = (fx.Pos2 - fx.Pos).Normalized();
-            float flash = Mathf.Clamp01(1f - f / 0.4f);
-            if (flash > 0f)
-                Circle(fx.Pos + dir * 8f, 8f + 10f * flash, ShockBlue.WithAlpha(0.6f * flash), 14);
-            if (!fxOn)
-                return;
-            for (int k = 0; k < 4; k++)
-            {
-                float a = (k - 1.5f) * 0.3f, d = 14f + 40f * f * (0.6f + 0.15f * k);
-                Circle(fx.Pos + V2.FromAngle(dir.Angle + a) * d + new V2(0f, -10f * f), 5f + 9f * f, new Rgba(0.6f, 0.6f, 0.62f, 0.25f * (1f - f)), 12);
-            }
-        }
-
-        /// A Shock Grenade: tumbling in with a ring where it lands, then a crackling blue flash that fades (ScatShockLinger).
-        void DrawShockGrenade(Zone z, float t)
-        {
-            float age = z.Duration - z.T;
-            if (age < Game.ScatFlight)
-            {
-                float k = age / Game.ScatFlight, lift;
-                V2 at = LobbedAt(z, k, out lift);
-                Arc(z.Pos, z.Radius, 2f, ShockBlue.WithAlpha(0.2f + 0.3f * k), 32);
-                Arc(z.Pos, z.Radius * (1f - k), 1.5f, ShockBlue.WithAlpha(0.5f), 32);
-                Circle(at, 4f, new Rgba(0f, 0f, 0f, 0.25f), 8);
-                V2 g = at + new V2(0f, -lift);
-                Circle(g, 5f, GrenadeBody, 10);
-                Arc(g, 5f, 1.5f, ShockBlue, 10, t * 14f, MathX.Pi);
-                return;
-            }
-            float since = age - Game.ScatFlight, f = Mathf.Clamp01(since / Game.ScatShockLinger), fade = 1f - f;
-            Circle(z.Pos, z.Radius * (0.5f + 0.5f * Mathf.Sqrt(f)), ShockBlue.WithAlpha(0.18f * fade), 36);
-            Arc(z.Pos, z.Radius * (0.5f + 0.5f * Mathf.Sqrt(f)), 2f, ShockBlue.WithAlpha(0.8f * fade), 40);
-            int arcs = fxOn ? 9 : 5;
-            for (int k = 0; k < arcs; k++)  // crackling forks from the middle, jumping about each frame
-            {
-                float a = k * MathX.Tau / arcs + Mathf.Floor(t * 30f) * 0.9f, r = z.Radius * (0.35f + 0.65f * ((k * 37 + (int)(t * 30f)) % 10) / 10f) * (0.6f + 0.4f * f);
-                V2 mid = z.Pos + V2.FromAngle(a + 0.25f) * r * 0.55f, end = z.Pos + V2.FromAngle(a) * r;
-                Line(z.Pos, mid, 1.8f, ShockBlue.WithAlpha(0.9f * fade));
-                Line(mid, end, 1.4f, Rgba.White.WithAlpha(0.8f * fade));
-            }
-            Circle(z.Pos, 9f * fade + 3f, Rgba.White.WithAlpha(0.8f * fade), 14);
-        }
-
         /// Where a lobbed shell or canister is on its way in (an arc from 140 px back along its flight, over its shadow).
         V2 LobbedAt(Zone z, float k, out float lift)
         {
