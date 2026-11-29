@@ -11,7 +11,7 @@ namespace Arena
         static readonly Rgba MineSteel = new Rgba(0.3f, 0.32f, 0.36f), MineAmber = new Rgba(1f, 0.72f, 0.3f);
         static readonly Rgba GasPale = new Rgba(0.92f, 0.9f, 0.7f), CanisterGrey = new Rgba(0.55f, 0.58f, 0.6f);
 
-        /// Behind you: the Scattergun's three shock grenades (grey with a glowing band, lit when loaded, the next one filling ringed by its progress).
+        /// Behind you: the Scattergun's three shock grenades as Tesla canisters, prongs pointing away (grey with a glowing coil and a spark between the prongs, lit when loaded, the next one filling ringed by its progress).
         /// Under your own feet: the Proximity Shell's or Tear Gas's cooldown filling.
         void DrawTankAltPips(Player p)
         {
@@ -58,11 +58,22 @@ namespace Arena
                 }
                 c += new V2(0f, drop);
                 if (on && fxOn)
-                    Circle(c, 10f * sc, ShockBlue.WithAlpha(0.14f + 0.1f * pulse), 12);
+                    Circle(c, 9f * sc, ShockBlue.WithAlpha(0.08f + 0.07f * pulse), 12);
                 Rgba body = on ? GrenadeBody : new Rgba(1f, 1f, 1f, 0.14f), cap = on ? ShockBlue : new Rgba(1f, 1f, 1f, 0.2f);
-                Circle(c, 6.5f * sc, body, 12);                                   // the round body
-                Arc(c, 6.5f * sc, 1.6f, cap, 12);                                 // its glowing band
-                Line(c + new V2(0f, -6f * sc), c + new V2(0f, -9f * sc), 3f * sc, cap);  // the fuse cap
+                // a Tesla canister lying with its prongs pointing away from you (as it flies: ShockGrenadeLook.cs): the body, its glowing coil
+                V2.Axes(p.Aim + MathX.Pi, out V2 up, out V2 across);
+                float hw = 4f * sc, hh = 6.5f * sc;
+                Quad(c - across * hw - up * hh, c + across * hw - up * hh, c + across * hw + up * hh, c - across * hw + up * hh, body);
+                Quad(c - across * (hw + 0.6f) - up * 1.8f * sc, c + across * (hw + 0.6f) - up * 1.8f * sc, c + across * (hw + 0.6f) + up * 1.8f * sc, c - across * (hw + 0.6f) + up * 1.8f * sc, cap);
+                if (on)
+                    Line(c - across * (hw - 1f) - up * (hh - 1.2f), c - across * (hw - 1f) + up * (hh - 1.2f), 1f, new Rgba(1f, 1f, 1f, 0.22f));  // a glint down its side
+                Rgba prong = on ? new Rgba(0.75f, 0.78f, 0.82f) : new Rgba(1f, 1f, 1f, 0.2f);
+                V2 l0 = c + up * hh - across * 2.2f * sc, r0 = c + up * hh + across * 2.2f * sc;
+                V2 l1 = l0 + (up * 3.4f - across * 1.6f) * sc, r1 = r0 + (up * 3.4f + across * 1.6f) * sc;
+                Line(l0, l1, 1.4f * sc, prong);
+                Line(r0, r1, 1.4f * sc, prong);
+                if (on && fxOn && SgHash((int)(Time.unscaledTime * 20f) * 7 + i + p.Id * 3) < 0.55f)  // a spark jumping between the prongs now and then
+                    Zig(l1, r1, 3, 1.8f, (int)(Time.unscaledTime * 20f) * 5 + i, 0.8f, 0.9f);
                 if (i == p.ScatShells && p.ScatCharge > 0)  // a ring closing round the next one as your point-blank hits load it
                     Arc(c, 11f, 1.8f, ShockBlue.WithAlpha(0.75f), 16, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(p.ScatCharge / 100f));
             }
@@ -72,54 +83,7 @@ namespace Arena
         V2 ShellPipAt(Player p, int i)
         {
             V2.Axes(p.Aim + MathX.Pi, out V2 back, out V2 side);
-            return p.Disp + back * 30f + side * ((i - (Game.ScatShellMax - 1) / 2f) * 10f);
-        }
-
-        /// A shock grenade popped from the launcher: a blue flash and a small ring at the muzzle, a puff of smoke.
-        void DrawDoubleBarrelFx(Effect fx)
-        {
-            float f = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur));
-            V2 dir = (fx.Pos2 - fx.Pos).Normalized();
-            float flash = Mathf.Clamp01(1f - f / 0.4f);
-            if (flash > 0f)
-                Circle(fx.Pos + dir * 8f, 8f + 10f * flash, ShockBlue.WithAlpha(0.6f * flash), 14);
-            if (!fxOn)
-                return;
-            for (int k = 0; k < 4; k++)
-            {
-                float a = (k - 1.5f) * 0.3f, d = 14f + 40f * f * (0.6f + 0.15f * k);
-                Circle(fx.Pos + V2.FromAngle(dir.Angle + a) * d + new V2(0f, -10f * f), 5f + 9f * f, new Rgba(0.6f, 0.6f, 0.62f, 0.25f * (1f - f)), 12);
-            }
-        }
-
-        /// A Shock Grenade: tumbling in with a ring where it lands, then a crackling blue flash that fades (ScatShockLinger).
-        void DrawShockGrenade(Zone z, float t)
-        {
-            float age = z.Duration - z.T;
-            if (age < Game.ScatFlight)
-            {
-                float k = age / Game.ScatFlight, lift;
-                V2 at = LobbedAt(z, k, out lift);
-                Arc(z.Pos, z.Radius, 2f, ShockBlue.WithAlpha(0.2f + 0.3f * k), 32);
-                Arc(z.Pos, z.Radius * (1f - k), 1.5f, ShockBlue.WithAlpha(0.5f), 32);
-                Circle(at, 4f, new Rgba(0f, 0f, 0f, 0.25f), 8);
-                V2 g = at + new V2(0f, -lift);
-                Circle(g, 5f, GrenadeBody, 10);
-                Arc(g, 5f, 1.5f, ShockBlue, 10, t * 14f, MathX.Pi);
-                return;
-            }
-            float since = age - Game.ScatFlight, f = Mathf.Clamp01(since / Game.ScatShockLinger), fade = 1f - f;
-            Circle(z.Pos, z.Radius * (0.5f + 0.5f * Mathf.Sqrt(f)), ShockBlue.WithAlpha(0.18f * fade), 36);
-            Arc(z.Pos, z.Radius * (0.5f + 0.5f * Mathf.Sqrt(f)), 2f, ShockBlue.WithAlpha(0.8f * fade), 40);
-            int arcs = fxOn ? 9 : 5;
-            for (int k = 0; k < arcs; k++)  // crackling forks from the middle, jumping about each frame
-            {
-                float a = k * MathX.Tau / arcs + Mathf.Floor(t * 30f) * 0.9f, r = z.Radius * (0.35f + 0.65f * ((k * 37 + (int)(t * 30f)) % 10) / 10f) * (0.6f + 0.4f * f);
-                V2 mid = z.Pos + V2.FromAngle(a + 0.25f) * r * 0.55f, end = z.Pos + V2.FromAngle(a) * r;
-                Line(z.Pos, mid, 1.8f, ShockBlue.WithAlpha(0.9f * fade));
-                Line(mid, end, 1.4f, Rgba.White.WithAlpha(0.8f * fade));
-            }
-            Circle(z.Pos, 9f * fade + 3f, Rgba.White.WithAlpha(0.8f * fade), 14);
+            return p.Disp + back * 30f + side * ((i - (Game.ScatShellMax - 1) / 2f) * 15f);
         }
 
         /// Where a lobbed shell or canister is on its way in (an arc from 140 px back along its flight, over its shadow).

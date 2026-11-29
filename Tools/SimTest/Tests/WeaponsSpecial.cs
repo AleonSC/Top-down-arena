@@ -373,7 +373,7 @@ static partial class Program
         Check(Math.Abs(near.Dmg - 8.5f) < 0.01f, "Homing Rounds cost 5% damage per stack");
 
         // On area weapons Homing Rounds grow the area instead: a Flak Cannon's blast is 75% wider at 3 stacks and
-        // doesn't bend; an Implosion reaches an enemy past its usual 55 px; the card says so.
+        // doesn't bend; an Implosion's blast reaches an enemy past its usual 140 px; the card says so.
         var hp = g.Players[2];
         var volley = typeof(Game).GetMethod("FireVolley", flags);
         hp.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.FlakCannon);
@@ -418,11 +418,13 @@ static partial class Program
         }
         hp.Weapon = Defs.Weapon(Role.Dps, Kit.Hemomancer, 1);
         var core = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(500f, 600f), 0f, 0, false });
-        var far = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(500f + 2f * core.Radius + 80f, 600f), 0f, 0, false });
+        var far = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(500f + Game.ImplodeAreaR + 90f, 600f), 0f, 0, false });  // (past the blast's 140 px and the pull)
         core.SpawnT = far.SpawnT = 0f; core.Hp = core.MaxHp = far.Hp = far.MaxHp = 1e6f;
-        typeof(Game).GetMethod("Collapse", flags).Invoke(g, new object[] { hp, core, 1f, true, new Rgba(1f, 0f, 0f) });
-        Check(far.Hp < far.MaxHp && Upgrades.DescFor(Upgrades.All[Array.FindIndex(Upgrades.All, u => u.Name == "Homing Rounds")], hp.Weapon).StartsWith("Implosion: the collapse"),
-            "an Implosion with Homing Rounds reaches enemies past its usual 55 px, and the card says what Homing does for it");
+        hp.ClTarget = core.Id; hp.ClStage = 4; hp.AimAt = core.Pos;  // the 5th click, then the blast
+        typeof(Game).GetMethod("FireImplosion", flags).Invoke(g, new object[] { hp, 1f, 0 });
+        typeof(Game).GetMethod("TickImplosion", flags).Invoke(g, new object[] { Game.ImplodeFall + 0.05f });
+        Check(far.Hp < far.MaxHp && Upgrades.DescFor(Upgrades.All[Array.FindIndex(Upgrades.All, u => u.Name == "Homing Rounds")], hp.Weapon).StartsWith("Implosion: the implosion"),
+            "an Implosion with Homing Rounds blasts enemies past its usual 140 px, and the card says what Homing does for it");
         s[0].Leave(""); s[1].Leave("");
     }
 

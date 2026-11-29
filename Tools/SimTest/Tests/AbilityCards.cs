@@ -595,13 +595,16 @@ static partial class Program
         hemo.Invoke(g, new object[] { me, bled, 9f });
         Check(clawStacks == 4 && bled.BleedStacks == 0 && bled.BleedHits == 0 && bled.Hp < bledHp, "any bleed counts: four claw stacks and one Blood Bolt burst the enemy");
 
-        var collapse = typeof(Game).GetMethod("Collapse", flags);
-        Func<int, float> crush = n =>
+        var implode = typeof(Game).GetMethod("FireImplosion", flags);
+        var tickImplode = typeof(Game).GetMethod("TickImplosion", flags);
+        Func<int, float> crush = n =>  // the 5th click's blast
         {
             arm(WeaponId.Implosion, "Event Horizon", n);
             var e = enemyAt(there);
+            me.ClTarget = e.Id; me.ClStage = 4; me.AimAt = e.Pos;
             float hp0 = e.Hp;
-            collapse.Invoke(g, new object[] { me, e, 1f, false, new Rgba(1f, 0f, 0f) });
+            implode.Invoke(g, new object[] { me, 1f, 0 });
+            tickImplode.Invoke(g, new object[] { Game.ImplodeFall + 0.05f });
             return hp0 - e.Hp;
         };
         float cr0 = crush(0), cr1 = crush(1);

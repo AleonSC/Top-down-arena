@@ -76,5 +76,6 @@ namespace Arena
         public const byte HeartThrow = 71;        // Heart Flail: Open Heart
         public const byte GlyphSwap = 72;         // Glyph Stylus: switch the Harm and Mend glyphs (GlyphStylus.cs)
         public const byte HamStance = 73;         // Warhammer: Slam to Swing stance and back (HammerSwing.cs)
+        public const byte Hemorrhage = 74;        // Implosion: Hemorrhage (Implosion.cs)
     }
 }

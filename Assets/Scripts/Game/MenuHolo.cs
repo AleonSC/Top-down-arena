@@ -203,7 +203,7 @@ namespace Arena
         // --- Settings ---------------------------------------------------------------------------------------------------------
 
         bool cabNeon;  // drawing the Profile from the main menu or the lobby: neon edges and corners (look only)
-        bool CabNeon => cabNeon;
+        bool CabNeon => cabNeon && !deskLook;  // (the 3D desk look has the bracket corners instead, DeskMenuLook.cs)
 
         /// IMGUI: a settings panel's neon edge and glowing corners, coming on as its soft sweep finishes (e: seconds into it).
         void DrawPanelNeon(Rect r, float e, float period, float offset)

@@ -33,7 +33,6 @@ namespace Arena
         public const int ClotMaxBase = 5;
         public const float ClotCutEach = 0.04f, ClotHold = 3f, ClotFade = 0.5f;  // each Clot stack; how long they hold, then one fades per ClotFade
         static readonly Rgba LashRed = new Rgba(0.85f, 0.1f, 0.18f);
-        const float ImplodeSplash = 55f, ImplodeSplashDamage = 15f, ImplodePull = 18f, ImplodeChain = 180f, ImplodeChainMult = 0.6f;
 
         // --- Weapons ------------------------------------------------------------------
 
@@ -104,10 +103,7 @@ namespace Arena
                 }
                 case WeaponId.Implosion:
                 {
-                    // No projectile: the enemy under your cursor collapses (ImplodeReady made sure there is one).
-                    var e = ImplodeTarget(p, p.AimAt);
-                    if (e != null)
-                        pendingImplosions.Add(new Implode { Owner = p.Id, Target = e.Id, Extra = extra, Dmg = dmg * (casting && !firingWeapon ? castPower : 1f) });
+                    FireImplosion(p, dmg * (casting && !firingWeapon ? castPower : 1f), extra);  // Collapse on the enemy under the cursor (Implosion.cs; ImplodeReady made sure there is one)
                     break;
                 }
                 case WeaponId.HeartFlail:
@@ -307,12 +303,7 @@ namespace Arena
             p.Weapon.Id == WeaponId.LeechTendrils && !p.Downed && !p.ParryActive && (p.Id == MyId || !IsHost ? p.FiringSeen : p.Firing)
             && State != MatchState.GameOver && State != MatchState.Victory;
 
-        // --- Implosion: click an enemy and its blood collapses inward ---------------------
-
-        class Implode { public int Owner, Target, Extra; public float Dmg; }
-
-        readonly List<Implode> pendingImplosions = new List<Implode>();
-        readonly List<Enemy> imploded = new List<Enemy>();
+        // --- Implosion's targeting (the weapon itself: Implosion.cs; the Blood Brawler uses it too) ---------------------
 
         /// The enemy an Implosion would hit: the one nearest `at` whose body is within ImplodeGrab of it, and in
         /// reach of the player. Screens pass `drawn` to use where enemies are drawn (the target marker).
@@ -339,64 +330,6 @@ namespace Arena
         /// Implosion only fires with an enemy under the cursor, the Blood Brawler with one near it (or while gripping); otherwise holding fire waits (and keeps the cooldown).
         bool ImplodeReady(Player p) => p.Weapon.Id == WeaponId.BloodBrawler ? p.GripT > 0f || BfTarget(p, p.AimAt) != null  // (the Blood Brawler's string, or a punch while gripping: BloodBrawler.cs)
             : p.Weapon.Id != WeaponId.Implosion || ImplodeTarget(p, p.AimAt) != null;
-
-        /// Called from Collide after the beams: each implosion hurts its target, then the enemies pressed against
-        /// it (pulled in a little), then one more enemy near the target per extra projectile (one not hit yet; with
-        /// none left, the target collapses again).
-        void ResolveImplosions()
-        {
-            var blood = Defs.BulletColor(Defs.ImplodeShot);
-            foreach (var im in pendingImplosions)
-            {
-                Player p;
-                Enemy e;
-                if (!Players.TryGetValue(im.Owner, out p) || p.Downed || !TryFoe(im.Target, out e) || e.Hp <= 0f)
-                    continue;
-                p.Run.ShotsFired++;
-                p.Run.ShotsHit++;
-                imploded.Clear();
-                Collapse(p, e, im.Dmg, true, blood);
-                for (int k = 0; k < im.Extra; k++)
-                {
-                    Enemy next = null;
-                    foreach (var o in AllFoes(by: p.Id))
-                        if (!imploded.Contains(o) && !IsSpawning(o) && o.Hp > 0f && o.Pos.CloserThan(e.Pos, ImplodeChain + o.Radius)
-                            && (next == null || o.Pos.DistanceSq(e.Pos) < next.Pos.DistanceSq(e.Pos)))
-                            next = o;
-                    if (next == null && e.Hp > 0f)
-                        next = e;
-                    if (next == null)
-                        break;
-                    Collapse(p, next, ImplodeChainMult * im.Dmg, false, blood);
-                }
-            }
-            pendingImplosions.Clear();
-        }
-
-        /// One enemy's blood collapsing: its damage (the weapon's, times `mult`), the splash to enemies touching it,
-        /// and the effect.
-        void Collapse(Player p, Enemy e, float mult, bool splash, Rgba blood)
-        {
-            imploded.Add(e);
-            HitImplode(p, e, p.Weapon.Damage * mult * p.Stats.ImplodeDmgMult);  // (Event Horizon: harder, and from farther)
-            float r = e.Radius + ImplodeSplash * AreaMult(p) * p.Stats.ImplodeReachMult;  // Homing Rounds widen it
-            if (splash)
-                foreach (var o in AllFoes(by: p.Id))
-                {
-                    if (o == e || o.Pos.FartherOrAt(e.Pos, r + o.Radius))
-                        continue;
-                    imploded.Add(o);
-                    HitImplode(p, o, ImplodeSplashDamage * mult);
-                    if (!Heavy(o))  // sucked in toward the collapse, never inside it
-                    {
-                        V2 toward = e.Pos - o.Pos;
-                        float d = toward.Length;
-                        if (d > 0.01f)
-                            o.Pos = ClampToArena(e.Pos - toward / d * Math.Max(d - ImplodePull, e.Radius + o.Radius), o.Radius);
-                    }
-                }
-            BroadcastFx(FxKind.Implode, e.Pos, blood, splash ? r : e.Radius + 16f, 0.35f, Sfx.SpellArcane);
-        }
 
         void HitImplode(Player p, Enemy e, float dmg)
         {
@@ -740,9 +673,9 @@ namespace Arena
             new WeaponDef { Id = WeaponId.NeedleSwarm, BotAlt = NeedleSwarmBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 0, Damage = 4f, Reach = Game.NsReach, ExtraDesc = "+20 needles in the swarm, +5 wrapped round each enemy and 10% harder cuts, +4 in the burst", Name = "Needle Swarm", FireInterval = 0.1f, BotRange = 220f,
                 Desc = "A swarm of blood needles circles you, blocking shots. Lost needles are siphoned from your health.\n\nPrimary Fire: Hold to grow a tendril to the enemy nearest your cursor; it wraps them and cuts until they die.\n\nAlternative Fire: Throw a fan of needles from the swarm.",
                 Sound = Sfx.SpellArcane },
-            new WeaponDef { Id = WeaponId.Implosion, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1, Damage = 34f, Reach = 480f, ExtraDesc = "+1 implosion: another enemy near your target collapses too (60% damage)", Name = "Implosion", FireInterval = 0.45f,
-                Desc = "Primary Fire: Click an enemy to collapse its blood inward and pull nearby enemies in.",
-                Sound = Sfx.SpellArcane, AreaDesc = "the collapse hurts and pulls in enemies 25% farther out" },
+            new WeaponDef { Id = WeaponId.Implosion, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = ImplosionBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1, Damage = 12f, Reach = 480f, ExtraDesc = "+1 implosion: the blast also hits the next enemy nearest the target (60% damage)", Name = "Implosion", FireInterval = 0.45f,
+                Desc = "Primary Fire: Click an enemy again and again to collapse its blood, each click harder; the 5th implodes it, pulling enemies in and blasting them.\n\nAlternative Fire: Burst its blood out as thorns that cut it and the enemies round it. Each Implosion click gives a charge back.",
+                Sound = Sfx.SpellArcane, AreaDesc = "the implosion's blast reaches 25% farther" },
             new WeaponDef { Id = WeaponId.BloodBrawler, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = BloodBrawlerBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Damage = 15f, Reach = 320f, ExtraDesc = "+1 echo: every move also lands on the next enemy nearest the mark (50% damage)", Name = "Blood Brawler", FireInterval = 0.22f,
                 Desc = "Primary Fire: Two blood fists on strings beat an enemy at mid range with a seven-move string.\n\nAlternative Fire: Grip & Pound: yank enemies in and stun them, punch them with every click, then shove them away.",
                 Sound = Sfx.SpellArcane },
@@ -801,7 +734,7 @@ namespace Arena
                 Apply = s => { s.HfBpmMult += 0.5f; s.HfPulseMult += 0.5f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.NeedleSwarm }, MaxStacks = 2, Name = "Hemophilia", Desc = "The Needle Swarm bursts an enemy one bleed stack sooner, 30% wider",
                 Apply = s => { s.HemoHitCut += 1; s.HemoRadiusMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Implosion }, MaxStacks = 2, Name = "Event Horizon", Desc = "Implosion pulls enemies in from 30% farther, and the crush hits 40% harder",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Implosion }, MaxStacks = 2, Name = "Event Horizon", Desc = "Implosion pulls enemies in from 30% farther, and its implosion hits 40% harder",
                 Apply = s => { s.ImplodeReachMult += 0.3f; s.ImplodeDmgMult += 0.4f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodBrawler }, MaxStacks = 2, Name = "Puppeteer", Desc = "The Blood Brawler's Grip & Pound stuns 0.5 s longer and grips 1 more enemy",
                 Apply = s => { s.GripStunBonus += 0.5f; s.GripBonus += 1; } },
@@ -1069,6 +1002,7 @@ namespace Arena
             TickReels(dt);  // Exsanguinate.cs
             TickBloodLash(dt);  // BloodLash.cs: chains, Reap, Martyr's Leash
             TickBloodBrawler(dt);  // BloodBrawler.cs: the string, the mark, Grip & Pound
+            TickImplosion(dt);  // Implosion.cs: Collapse holding and dropping, the falls and blasts
             TickThornBloom(dt);  // ThornBloom.cs: needles and tendrils landing
             TickBloodTotems(dt);  // BloodTotem.cs: the veins slow (and, mastered, drain) what they hold
             foreach (var p in Players.Values)
