@@ -10,7 +10,7 @@ namespace Arena
     ///   projected  (3D and first person, Projection/Projection.cs) the same solids at their real height (M3W), faces turned
     ///              to the camera kept, sorted by their distance from it and sent straight into the projection
     ///              (PvModelBegin / PvModelTri / PvModelEnd) instead of standing in the body's card
-    /// Models so far: the Engineer with the rivet gun (Engineer3D.cs).
+    /// Models so far: the Engineer with the rivet gun (Engineer3D.cs), every other class as a figure (ClassFigure.cs).
     public partial class ArenaApp
     {
         const float M3Tilt = 0.55f;  // Top-down: screen lift per unit of height

@@ -1,8 +1,8 @@
 # Views: top-down, 3D and first person (design)
 
 Status: **step 4 built** (Nov 29): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D view in
-their folders, `Tools/Views/hooks.sh`, the 3D view's first polish, the first real model (the Engineer). Next: the owner
-picks the next models; step 5 (first person fully playable).
+their folders, `Tools/Views/hooks.sh`, the 3D view's first polish, the first real models (the Engineer; every class as a
+figure). Next: more models (enemies, bosses, props: the owner picks), step 5 (first person fully playable).
 
 ## Goal
 
@@ -33,7 +33,7 @@ Assets/Scripts/Game/Views/
                        raised, ToUi and MouseArena through the camera
   Models/              real 3D models: solids (Solids.cs: M3Box, M3Beam, M3Cyl) a look builds in its body's frame; Top-down
                        draws them oblique, the camera views at their real height in place of the card (PvModelBegin);
-                       one file per model (Engineer3D.cs so far)
+                       one file per model (Engineer3D.cs, ClassFigure.cs so far)
   ThreeD/              the tilted camera: follows today's camera and zoom, tilt setting, aim = mouse ray to the floor
   FirstPerson/         today's FirstPerson*.cs: mouse look, W walks where you look, view-model weapon, threat chevrons, figures
 Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
@@ -64,7 +64,9 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    telegraphs lie flat, labels and off-screen arrows go through `PvToUi`. Left for later: light from shots and blasts
    on the walls.
 4. **First models** — **built** (the models' solids in `Models/Solids.cs` go straight into the projection, skipping
-   the card; the 3D Engineer with the rivet gun is the first): the `Models/` registry, the 3D Engineer as its first entry in both views, then the owner picks
+   the card; the 3D Engineer with the rivet gun is the first; the owner picked player classes next: every class and role
+   stands as a figure (`Models/ClassFigure.cs`: solid body in its colours and build, its own arms, weapon and head drawing
+   laid flat at chest and head height)): the `Models/` registry, the 3D Engineer as its first entry in both views, then the owner picks
    which things get models next (a sheet of previews per batch).
 5. **First person, fully playable**: audit and fix what doesn't work yet (ground-targeted abilities and their reticles,
    dashes and leaps, melee reach, interact prompts, map and minimap, downed/spectating, teammates' markers, menus and the

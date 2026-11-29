@@ -994,6 +994,12 @@ static partial class Shot {
     }
     if (Environment.GetEnvironmentVariable("PACSKIN") != null) Profile.Current.DiskLook = "pac";  // the Pac-Man skin (PacmanLook.cs)
     if (Environment.GetEnvironmentVariable("MXFX") != null) { host.Game.Enemies.Clear(); host.Game.Bullets.Clear(); host.Game.Zones.Clear(); }  // (mastery moments: a clear floor so the keys read)
+    if (Environment.GetEnvironmentVariable("MYKIT") != null) {  // MYKIT=<Kit>[,<Role>]: you as that class (and role), holding its first weapon (Views/Models/ClassFigure.cs)
+      var mk = Environment.GetEnvironmentVariable("MYKIT").Split(',');
+      me.Kit = (Kit)Enum.Parse(typeof(Kit), mk[0]);
+      if (mk.Length > 1) { me.Role = (Role)Enum.Parse(typeof(Role), mk[1]); me.Def = Defs.Get(me.Role); }
+      me.Weapon = Defs.Weapon(me.Role, me.Kit, 0);
+    }
     if (Environment.GetEnvironmentVariable("VIEW") != null && Environment.GetEnvironmentVariable("VIEW").StartsWith("3d")) {  // VIEW=3d[,<tilt deg>]: the 3D view (Views/ThreeD)
       var vw = Environment.GetEnvironmentVariable("VIEW").Split(',');
       typeof(ArenaApp).GetField("viewNow", f2).SetValue(app, ViewMode.ThreeD);
