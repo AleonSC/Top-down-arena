@@ -19,7 +19,7 @@ namespace Arena
     public partial class ArenaApp
     {
         static readonly Rgba BsDark = Hx(0x5a0610), BsRedC = Hx(0xe0283e), BsBright = Hx(0xff5a6a), BsHot = Hx(0xffd8dc);
-        static readonly Rgba BsBoneC = Hx(0xefe4cc), BsBoneShade = Hx(0xb9a98a), BsClot = Hx(0x62d0bf);
+        static readonly Rgba BsBoneC = Hx(0xefe4cc), BsClot = Hx(0x62d0bf);
         const float BsLiftPx = 38f, BfRise = 16f;  // how high a lifted enemy rides; how high a fist rises per unit of scale above 1
 
         // ---- the move keyframes: (time as a share of the move, x toward the target, y across, scale, ease) -------------------
