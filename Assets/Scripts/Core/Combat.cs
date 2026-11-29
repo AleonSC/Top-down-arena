@@ -599,7 +599,6 @@ namespace Arena
             string was = CreditTo("weapon");  // (the Hemomancer weapons below)
             ResolveBeams();   // then Vein Tether's beam ticks (Hemomancer.cs)
             ResolveGrasps();  // Leech Tendrils' holds
-            ResolveImplosions();  // and Implosions
             dmgSrc = was;
             FindColCover();       // the Colossus's plates and pillars (Colossus.cs)
             FindQuarryCover();    // rubble piles and dropped slabs (QuarryFaction.cs)

@@ -516,26 +516,20 @@ static partial class Program
         typeof(Game).GetMethod("FireVolley", flags).Invoke(g, new object[] { hp, 0f, 0 });
         Check(Math.Abs(hp.Hp - 50f) < 0.01f && !g.Bullets.Values.Any(b => b.Kind == Defs.BloodBrawlerShot), "a Blood Brawler press with no enemy under the cursor does nothing");
 
-        // Implosion: the enemy you click collapses (34), enemies against it take 15 and are pulled in;
-        // an extra projectile collapses one more enemy nearby (60%). Nothing under the cursor, nothing fires.
+        // Implosion: the enemy you click takes Collapse stage 1 (12); nothing under the cursor, nothing fires (the rest: suite implosion).
         hp.Hp = hp.MaxHp;
         place(1, 600f); run(0.2f);
         hp.Weapon = Defs.Weapon(Role.Dps, Kit.Hemomancer, 1);
-        var i2 = dummy(d1.Pos + new V2(0f, d1.Radius * 2f + 20f));
-        var i3 = dummy(d1.Pos + new V2(0f, -150f));
-        float gap0 = i2.Pos.DistanceTo(d1.Pos);
-        float a1 = d1.Hp, a2 = i2.Hp, a3 = i3.Hp;
+        float a1 = d1.Hp;
         Check(hp.Weapon.Id == WeaponId.Implosion && g.ImplodeTarget(hp, d1.Pos + new V2(d1.Radius + 10f, 0f)) == d1
             && g.ImplodeTarget(hp, d1.Pos + new V2(-200f, 0f)) == null && g.ImplodeTarget(hp, new V2(1590f, 450f)) == null,
             "Implosion picks the enemy under the cursor (with a little slack), nothing on empty ground or out of reach");
         hp.AimAt = d1.Pos;
-        typeof(Game).GetMethod("FireVolley", flags).Invoke(g, new object[] { hp, 0f, 1 });
+        typeof(Game).GetMethod("FireVolley", flags).Invoke(g, new object[] { hp, 0f, 0 });
         run(0.1f);
-        float t1 = a1 - d1.Hp, t2 = a2 - i2.Hp, t3 = a3 - i3.Hp;
-        Console.WriteLine("  implosion: target {0:0.0}, touching {1:0.0} (pulled {2:0.0} px), chained {3:0.0}", t1, t2, gap0 - i2.Pos.DistanceTo(d1.Pos), t3);
-        Check(Math.Abs(t1 - 34f * Might) < 0.5f && Math.Abs(t2 - 15f * Might) < 0.5f && Math.Abs(t3 - 34f * 0.6f * Might) < 0.5f && i2.Pos.DistanceTo(d1.Pos) < gap0 - 10f,
-            "Implosion: 34 to the target, 15 to an enemy against it (pulled in), and an extra collapses another enemy for 60%");
-        keep.Remove(i2); keep.Remove(i3); i2.Hp = i3.Hp = 0f;
+        float t1 = a1 - d1.Hp;
+        Console.WriteLine("  implosion: stage 1 {0:0.0}", t1);
+        Check(Math.Abs(t1 - 12f * Might) < 0.5f && hp.ClStage == 1 && hp.ClTarget == d1.Id, "Implosion: a click lands Collapse stage 1 (12)");
         hp.Weapon = Defs.Weapon(Role.Tank, Kit.Hemomancer, 0);
 
         // (The Blood Lash became the chain combo: tests in BloodLash.cs, suite bloodlash.)

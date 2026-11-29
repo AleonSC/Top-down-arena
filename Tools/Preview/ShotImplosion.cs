@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// IMPLOSION=<s>: the reworked Implosion's look (Game/ImplosionLook.cs, a proposal: no gameplay behind it yet) played that long
+// IMPLOSION=<s>: the Implosion (Core/Implosion.cs, Game/ImplosionLook.cs) played through the real game that long
 // into a loop on one Grunt with six around it: clicks at 0, 0.45, 0.9 and 1.35 s build Collapse (stages 1-4), the Alt,
 // Hemorrhage, at 1.6 s (16 thorns: 8 + 2 a stage), the 5th click at 2.45 s implodes it (falling in to 2.9 s, then the blast to
 // 3.5 s, pulling the others in and throwing them back). Try 0.12, 0.5, 1.0, 1.42, 1.75, 2.7, 2.88, 2.95, 3.1, 3.4. ZOOM=<z> zooms in (1.6 fits it all).
@@ -26,44 +26,27 @@ static partial class Shot {
       var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, centre + at0, 0f, 0, false });
       e.Speed = 0f; e.FireT = 99f; e.SpawnT = 0f; e.MaxHp = e.Hp = 1e6f; e.Disp = e.Pos; foes.Add(e); spots[e] = e.Pos; }
     var target = foes[0];
+    me.HemoCharges = Game.HemoMax; me.ClTarget = 0; me.ClStage = 0; me.FireCd = 0f;
     float zoom = Environment.GetEnvironmentVariable("ZOOM") != null ? float.Parse(Environment.GetEnvironmentVariable("ZOOM"), ci) : 1f;
-    float[] clicks = { 0f, 0.45f, 0.9f, 1.35f };
-    const float alt = 1.6f, boom = 2.45f;
+    float[] clicks = { 0f, 0.45f, 0.9f, 1.35f, 2.45f };
+    const float alt = 1.6f;
     var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
-    float end = float.Parse(ts, ci);
-    int frames = Math.Max(1, (int)Math.Round(end * 60f));
+    int frames = Math.Max(1, (int)Math.Round(float.Parse(ts, ci) * 60f));
+    Func<float, float, bool> At = (tt, c) => tt >= c && tt < c + 2f / 60f;
     for (int f = 0; f <= frames; f++) {
       float tt = f / 60f;
-      // Collapse on the target
-      int stage = 0; float since = 9f;
-      for (int i = 0; i < clicks.Length; i++) if (tt >= clicks[i]) { stage = i + 1; since = tt - clicks[i]; }
-      app.collapseSeen.Clear(); app.implosionsSeen.Clear(); app.hemorrhagesSeen.Clear();
-      if (tt < boom && stage > 0) app.collapseSeen[target.Id] = new ArenaApp.CollapseSeen { Stage = stage, Since = since };
-      if (tt >= alt && tt < alt + ArenaApp.HemoTotal)
-        app.hemorrhagesSeen.Add(new ArenaApp.HemorrhageSeen { EnemyId = target.Id, At = target.Pos, BodyR = target.Def.Radius, Age = tt - alt, Seed = 0.4f, Spikes = 16 });
-      if (tt >= boom && tt < boom + ArenaApp.ImplodeTotal)
-        app.implosionsSeen.Add(new ArenaApp.ImplosionSeen { At = spots[target], R = 140f, Age = tt - boom });
-      // the others pulled in while it falls, thrown back by the blast
-      foreach (var e in foes) {
-        if (e == target) continue;
-        V2 home0 = spots[e], to = spots[target] - home0; float d = to.Length;
-        float pull = tt < boom ? 0f : tt < boom + ArenaApp.ImplodeCollapse ? (tt - boom) / ArenaApp.ImplodeCollapse : Math.Max(0f, 1f - (tt - boom - ArenaApp.ImplodeCollapse) / 0.12f) - Math.Min(1f, (tt - boom - ArenaApp.ImplodeCollapse) / 0.12f) * 0.3f;
-        float reach = d < 200f ? Math.Min(60f, d - 40f) : 0f;
-        e.Pos = e.Disp = home0 + to / d * (reach * pull);
-      }
-      target.Pos = target.Disp = spots[target];
-      // a hit flash on each blow (the white flash the game gives a hurt enemy)
-      foreach (var c in clicks) if (tt >= c && tt < c + 2f / 60f) target.Flash = 1f;
-      if (tt >= boom + ArenaApp.ImplodeCollapse && tt < boom + ArenaApp.ImplodeCollapse + 2f / 60f) foreach (var e in foes) e.Flash = 1f;
-      foreach (var e in foes) e.FireT = 99f;
+      bool fire = false;
+      foreach (var c in clicks) fire |= At(tt, c);
+      foreach (var e in foes) { e.FireT = 99f; e.Disp = e.Pos; }
       UnityEngine.Time.unscaledDeltaTime = 1f / 60f; UnityEngine.Time.unscaledTime += 1f / 60f;
-      gm.FixedStep(1f / 60f, new PlayerInput { AimAt = target.Pos });
+      gm.FixedStep(1f / 60f, new PlayerInput { AimAt = target.Pos, Fire = fire, WeaponAction = At(tt, alt) });
       gm.Update(1f / 60f);
-      me.Pos = me.Disp = home; me.Aim = (target.Pos - home).Angle; me.AimAt = target.Pos;
-      foreach (var e in foes) { if (e != target) continue; e.Disp = e.Pos; }
+      me.Pos = me.Disp = home; me.Aim = (target.Pos - home).Angle; me.AimAt = target.Pos; me.Hp = me.MaxHp;
+      foreach (var e in foes) e.Disp = e.Pos;
       if (zoom > 1f) typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, zoom);
       if (f < frames) draw.Invoke(app, null);
     }
+    Console.Error.WriteLine("implosion: stage {0} charges {1} effects {2}", me.ClStage, me.HemoCharges, gm.Effects.Count);
     UnityEngine.GL.Tris.Clear(); UnityEngine.GUI.Log.Clear();
   }
 }
