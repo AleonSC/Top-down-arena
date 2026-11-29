@@ -306,5 +306,44 @@ namespace Arena
                     gl[i] = ring ? new Color(bright, bright, bright) : Color.black;
                 }
         }
+
+        const float DeskFloorY = -2f;  // the floor the cabinet stands on (owner, Nov 29: "a modern sheen tile")
+
+        /// The floor: big dark glossy tiles with fine grout, a little variation from tile to tile, polished so the lights' pools and
+        /// highlights sheen across it; it runs back to the Server room's wall and out past the view's sides.
+        void DressDeskFloor()
+        {
+            var m = DeskMat(Color.white, 0.88f, 0.25f);
+            m.mainTexture = DeskFloorTexture();
+            const float hx = 16f, z0 = -14f, z1 = 7f;
+            m.mainTextureScale = new Vector2(hx * 2f / 2.4f, (z1 - z0) / 2.4f);  // two tiles each way a repeat: 1.2 units a tile
+            DeskPart("Floor", DeskBox(new D3(0f, DeskFloorY - 0.05f, (z0 + z1) / 2f), new D3(hx, 0.05f, (z1 - z0) / 2f)), m);
+        }
+
+        /// 256 px, seamless, 2 × 2 tiles: near-black blue-grey tiles, each a shade apart, with a soft sheen streak and a thin grout.
+        static Texture2D DeskFloorTexture()
+        {
+            const int N = 256, T = N / 2;
+            var px = new Color[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    int tx = x / T, ty = y / T, lx = x % T, ly = y % T;
+                    float tone = 0.075f + 0.012f * ((tx + ty * 2) % 3);  // each tile a little apart
+                    float streak = 0.018f * Mathf.Exp(-Mathf.Pow((lx - ly * 0.6f - T * 0.3f) / (T * 0.22f), 2f));  // a polished sheen
+                    float v = tone + streak;
+                    bool grout = lx < 2 || ly < 2;
+                    bool bevel = !grout && (lx < 4 || ly < 4);
+                    if (grout)
+                        v = 0.02f;
+                    else if (bevel)
+                        v += 0.025f;  // the tile's lit edge beside the grout
+                    px[y * N + x] = new Color(v * 0.92f, v * 1.0f, v * 1.18f);
+                }
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            tex.SetPixels(px);
+            tex.Apply();
+            return tex;
+        }
     }
 }
