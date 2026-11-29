@@ -48,7 +48,7 @@ namespace Arena
         static readonly D3 DeskMon = new D3(0f, DeskDriveTop + DeskChin + DeskGlassH / 2f, 0f);  // the glass's centre
         static readonly D3 DeskSlot = new D3(0f, 0.4f, DeskDriveFront);    // the floppy slot's centre, on the drive's front
         const float DeskU = 0.19f;                                         // one key unit
-        static readonly D3 DeskKb = new D3(0f, 0.03f, -2.7f);              // the keyboard's centre on the desk, just in front of the drive (above the side disks in the view)
+        static readonly D3 DeskKb = new D3(-0.3f, 0.03f, -2.7f);           // the keyboard's centre on the desk, just in front of the drive; 0.3 left so it and its trackpad (DeskTrackpad.cs) sit centred together
         const float DeskDiskHalf = 0.58f, DeskDiskT = 0.035f;
         const float DeskCarDepth = 3.2f;                                   // how far in front of the camera the carousel's disks float
 
