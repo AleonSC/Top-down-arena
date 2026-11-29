@@ -308,6 +308,7 @@ static partial class Program
         Test("alphacall", "Alpha Call: Blood Scent stacks build, lunge at 5, replicate, and clear", () => AlphaCallTest(Dt)),
         Test("wolfpack", "Wolf Whistle pack: grows with kills to 5, soaks 10% of your damage, Alt merges an alpha", () => WolfPackTest(Dt)),
         Test("dome", "Fortress's dome: enemies and their shots stay out, player shots cross", () => DomeTest(Dt)),
+        Test("barrierpush", "the Tank Soldier's Barrier: enemies are thrown out and held out", () => BarrierPushTest(Dt)),
         Test("aim", "aim precision, weapon range, the Frost Lance", () => AimTest(Dt), () => WeaponRangeTest(Dt), () => FrostLanceTest(Dt)),
         Test("weaponsounds", "the Repulsion Cannon's blast and Chain Light's cone and arcs make their own sounds", () => WeaponSoundsTest(Dt)),
         Test("extra", "extra projectiles upgrade every weapon its own way", () => WeaponExtraTest(Dt)),
