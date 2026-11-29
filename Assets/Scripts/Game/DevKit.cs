@@ -170,6 +170,85 @@ namespace Arena
             Ui.Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(frac), r.height), fill);
         }
 
+        const float DkDropRowH = 26f;
+
+        /// A dropdown's closed field: the value, a divider and a caret (up while its list is open). Returns true when clicked.
+        static bool DkDrop(Rect r, string value, bool open, bool calm)
+        {
+            var ink = CrtStyle.Ink;
+            bool hot = GUI.enabled && !Ui.NoHit && r.Contains(Event.current.mousePosition);
+            Ui.Fill(r, new Color(0f, 0f, 0f, 0.38f));
+            Ui.Fill(r, ink.WithAlpha(open ? 0.14f : hot ? 0.09f : 0.04f));
+            CrtKit.Frame(r, open ? 2f : 1f, open ? Color.white : ink.WithAlpha(hot ? 0.8f : 0.45f));
+            if (open && !calm)
+                Ui.NeonRim(r, ink, 0.5f);
+            int size = 14;
+            while (size > 10 && Ui.TextWidth(value, size, true) > r.width - 54f)
+                size--;
+            Ui.Label(new Rect(r.x + 12f, r.y, r.width - 48f, r.height), value, size, Color.white, TextAnchor.MiddleLeft, true);
+            Ui.Fill(new Rect(r.xMax - 30f, r.y + 6f, 1f, r.height - 12f), ink.WithAlpha(0.35f));
+            DkCaret(r.xMax - 15f, r.y + r.height / 2f, open, open || hot ? Color.white : ink);
+            return Ui.HitArea(r);
+        }
+
+        /// A small pixel-step triangle pointing down (or up).
+        static void DkCaret(float cx, float cy, bool up, Color c)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                float w = 9f - i * 2f;
+                Ui.Fill(new Rect(cx - w / 2f, up ? cy + 2f - i * 1.5f : cy - 2f + i * 1.5f, w, 1.5f), c);
+            }
+        }
+
+        /// Where a dropdown's open list goes: just above (up) or below its field, a row per item.
+        static Rect DkDropListRect(Rect field, int count, bool up)
+        {
+            float h = count * DkDropRowH + 8f;
+            return new Rect(field.x, up ? field.y - h - 4f : field.yMax + 4f, field.width, h);
+        }
+
+        /// An open dropdown's click, taken before anything under its list sees it: the row picked (a locked one is ignored), -2 for
+        /// a click elsewhere (close it), -1 for none. Call it before drawing the screen; draw the list (DkDropList) last.
+        static int DkDropClick(Rect field, int count, bool up, bool[] locked = null)
+        {
+            var e = Event.current;
+            if (e.type != EventType.MouseDown || Ui.NoHit)
+                return -1;
+            var lr = DkDropListRect(field, count, up);
+            e.Use();
+            if (!lr.Contains(e.mousePosition))
+                return -2;
+            int i = Mathf.Clamp((int)((e.mousePosition.y - lr.y - 4f) / DkDropRowH), 0, count - 1);
+            return locked != null && locked[i] ? -1 : i;
+        }
+
+        /// An open dropdown's list over everything: the chosen row lit with a bar and a tick, the hovered row lifted, locked rows dim
+        /// with a lock.
+        static void DkDropList(Rect field, string[] items, int sel, bool up, bool[] locked = null)
+        {
+            var ink = CrtStyle.Ink;
+            var r = DkDropListRect(field, items.Length, up);
+            var m = Event.current.mousePosition;
+            Ui.Fill(new Rect(r.x + 4f, r.y + 6f, r.width, r.height), new Color(0f, 0f, 0f, 0.5f));  // its shadow
+            Ui.Fill(r, CrtStyle.Bg.WithAlpha(0.97f));
+            CrtKit.Frame(r, 1f, ink.WithAlpha(0.8f));
+            for (int i = 0; i < items.Length; i++)
+            {
+                var row = new Rect(r.x + 4f, r.y + 4f + i * DkDropRowH, r.width - 8f, DkDropRowH);
+                bool off = locked != null && locked[i], on = i == sel, hot = !off && !Ui.NoHit && row.Contains(m);
+                if (on || hot)
+                    Ui.Fill(row, ink.WithAlpha(on ? 0.22f : 0.1f));
+                if (on)
+                    Ui.Fill(new Rect(row.x, row.y + 4f, 3f, row.height - 8f), Color.white);
+                if (!off)
+                    Ui.NoteHover(row);
+                Ui.Label(new Rect(row.x + 12f, row.y, row.width - 40f, row.height), items[i], 13, off ? CrtStyle.Dim : on || hot ? Color.white : ink, TextAnchor.MiddleLeft, true);
+                if (off || on)
+                    Ui.Icon(new Rect(row.xMax - 22f, row.y + 6f, 14f, 14f), PixelArt.Get(off ? "ui_lock" : "ui_check"), off ? CrtStyle.Dim : Color.white);
+            }
+        }
+
         /// A small outlined tag (the old Badge).
         static void DkTag(Rect r, string text, Color c)
         {

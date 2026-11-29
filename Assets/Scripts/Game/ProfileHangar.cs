@@ -213,27 +213,68 @@ namespace Arena
         int skinScroll;  // the Weapon skin chooser's first card
 
         /// The Weapon skin slot: your weapon in the hovered or equipped skin on the stage, your expertise in the class under it, and
-        /// along the bottom the class, role and weapon keys (any of them, starting on the lobby's) beside that weapon's skins.
+        /// along the bottom the class, role and weapon dropdowns (any of them, starting on the lobby's) beside that weapon's skins.
         void DrawHangarSkin(Profile p, float t, bool calm)
         {
             var ev = Event.current;
             var m = ev.mousePosition;
             var ink = CrtStyle.Ink;
+            var ch = HgChooser;
+
+            // The class, role and weapon dropdowns (labels in a column beside them). An open one takes the click first: its list
+            // is drawn last, over the stage and the slots.
+            var classF = SkinDropRect(0);
+            var roleF = SkinDropRect(1);
+            var weaponF = SkinDropRect(2);
             WeaponDef[] weapons;
-            var weapon = SkinWeaponNow(out weapons);  // WeaponSkinUi.cs
+            SkinWeaponNow(out weapons);  // WeaponSkinUi.cs
+            var kitNames = new string[Defs.KitCount];
+            for (int i = 0; i < Defs.KitCount; i++)
+                kitNames[i] = Defs.KitName((Kit)i);
+            var roleNames = new string[3];
+            var roleLocked = new bool[3];
+            for (int r = 0; r < 3; r++)
+            {
+                roleNames[r] = Defs.Get((Role)r).Name;
+                roleLocked[r] = Defs.KitLocked((Role)r, skinKit);
+            }
+            var weaponNames = new string[weapons.Length];
+            for (int i = 0; i < weapons.Length; i++)
+                weaponNames[i] = weapons[i].Name;
+            skinDropAt = Time.frameCount;
+            if (GUI.enabled && skinDrop >= 0)
+            {
+                int pick = skinDrop == 0 ? DkDropClick(classF, kitNames.Length, true)
+                    : skinDrop == 1 ? DkDropClick(roleF, 3, true, roleLocked)
+                    : DkDropClick(weaponF, Mathf.Max(1, weapons.Length), true);
+                if (pick >= 0)
+                    SkinDropPick(skinDrop, pick);
+                if (pick == -2)  // a click outside the list: on another field it opens that one
+                    skinDrop = classF.Contains(m) && skinDrop != 0 ? 0 : roleF.Contains(m) && skinDrop != 1 ? 1 : weaponF.Contains(m) && skinDrop != 2 ? 2 : -1;
+                else if (pick >= 0)
+                    skinDrop = -1;
+                SkinWeaponNow(out weapons);
+                weaponNames = new string[weapons.Length];
+                for (int i = 0; i < weapons.Length; i++)
+                    weaponNames[i] = weapons[i].Name;
+                for (int r = 0; r < 3; r++)
+                    roleLocked[r] = Defs.KitLocked((Role)r, skinKit);
+            }
+            var weapon = SkinWeaponNow(out weapons);
             Kit kit = skinKit;
             Role role = skinRole;
             var skins = weapon != null ? Expertise.For(weapon.Id) : new System.Collections.Generic.List<WeaponSkinDef>();
             skins.Insert(0, null);  // null: the standard look
             string equipped = weapon != null ? p.SkinOf(weapon.Id) : "";
 
-            // The chooser's layout: the keys on the left, the skin cards on the right.
-            var ch = HgChooser;
-            const float cardW = 148f, cardH = 96f, gap = 10f, keysW = 560f;
-            var strip = new Rect(ch.x + 16f + keysW + 24f, ch.y + 38f, ch.xMax - 16f - (ch.x + 16f + keysW + 24f), cardH);
+            // The skin cards right of the dropdowns.
+            const float cardW = 148f, cardH = 102f, gap = 10f;
+            float sx = classF.xMax + 48f;
+            var strip = new Rect(sx, ch.y + 42f, ch.xMax - 16f - sx, cardH);
             int fit = Mathf.Max(1, (int)((strip.width + gap) / (cardW + gap)));
             int maxScroll = Mathf.Max(0, skins.Count - fit);
-            if (GUI.enabled && ev.type == EventType.ScrollWheel && strip.Contains(m))
+            bool listUp = skinDrop >= 0;
+            if (GUI.enabled && !listUp && ev.type == EventType.ScrollWheel && strip.Contains(m))
             {
                 skinScroll += ev.delta.y > 0f ? 1 : -1;
                 ev.Use();
@@ -241,7 +282,7 @@ namespace Arena
             skinScroll = Mathf.Clamp(skinScroll, 0, maxScroll);
             int hover = -1;
             for (int i = skinScroll; i < Mathf.Min(skins.Count, skinScroll + fit); i++)
-                if (GUI.enabled && HgCardRect(strip, 0f, cardW, gap, i - skinScroll).Contains(m))
+                if (GUI.enabled && !listUp && HgCardRect(strip, 0f, cardW, gap, i - skinScroll).Contains(m))
                     hover = i;
             var shown = hover >= 0 ? skins[hover] : Expertise.Skin(equipped);
 
@@ -263,43 +304,30 @@ namespace Arena
             DrawExpertiseCard(new Rect(W / 2f - 220f, below.yMax + 8f, 440f, 88f), p, kit);  // WeaponSkinUi.cs
             Ui.Label(new Rect(W / 2f - 280f, below.yMax + 100f, 560f, 18f), "Every run's XP also goes to the class you played.", 12, CabSoft, TextAnchor.MiddleCenter);
 
+            bool wasOn = GUI.enabled;
+            GUI.enabled = wasOn && !listUp;  // (an open list: nothing under it lights up)
             HgSlots(p, t, SkinSection, calm);
 
-            // The chooser: class, role and weapon keys, then the skins.
+            // The chooser: the labelled dropdowns, a divider, then the skins.
             LobbyKit.Panel(ch);
-            LobbyKit.Spaced(new Rect(ch.x + 16f, ch.y + 8f, keysW, 26f), "WEAPON SKIN  ·  " + Defs.KitName(kit).ToUpperInvariant() + " " + Defs.Get(role).Name.ToUpperInvariant(), 14, CrtStyle.Head, TextAnchor.MiddleLeft, 2f);
-            Ui.Label(new Rect(strip.x, ch.y + 8f, strip.width, 26f), "One per weapon, earned with expertise.  Hover a card to try it on.", 12, CabSoft, TextAnchor.MiddleRight, false);
-            float kx = ch.x + 16f, ckw = (keysW - 7f * 4f) / Defs.KitCount;
-            for (int i = 0; i < Defs.KitCount; i++)
-                if (DkKey(new Rect(kx + i * (ckw + 4f), ch.y + 40f, ckw, 26f), Defs.KitName((Kit)i).ToUpperInvariant(), (int)kit == i, calm, size: 10, minSize: 7) && (int)kit != i)
-                {
-                    skinKit = (Kit)i;
-                    if (Defs.KitLocked(skinRole, skinKit))
-                        skinRole = Role.Dps;
-                    skinWeapon = 0;
-                    skinScroll = 0;
-                }
-            float rkw = (keysW - 2f * 4f) / 3f;
-            for (int r = 0; r < 3; r++)
+            LobbyKit.Spaced(new Rect(ch.x + 16f, ch.y + 8f, 400f, 26f), "WEAPON SKIN", 14, CrtStyle.Head, TextAnchor.MiddleLeft, 2f);
+            string[] labels = { "CLASS", "ROLE", "WEAPON" };
+            for (int i = 0; i < 3; i++)
             {
-                var rk = (Role)r;
-                bool was = GUI.enabled;
-                GUI.enabled = was && !Defs.KitLocked(rk, kit);
-                if (DkKey(new Rect(kx + r * (rkw + 4f), ch.y + 72f, rkw, 26f), Defs.Get(rk).Name.ToUpperInvariant(), role == rk, calm, size: 11, minSize: 8) && role != rk)
-                {
-                    skinRole = rk;
-                    skinWeapon = 0;
-                    skinScroll = 0;
-                }
-                GUI.enabled = was;
+                var f = SkinDropRect(i);
+                LobbyKit.Spaced(new Rect(ch.x + 24f, f.y, f.x - ch.x - 30f, f.height), labels[i], 11, CrtStyle.Head, TextAnchor.MiddleLeft, 2f);
             }
-            float wkw = (keysW - 4f * Mathf.Max(0, weapons.Length - 1)) / Mathf.Max(1, weapons.Length);
-            for (int i = 0; i < weapons.Length; i++)
-                if (DkKey(new Rect(kx + i * (wkw + 4f), ch.y + 104f, wkw, 30f), weapons[i].Name.ToUpperInvariant(), i == skinWeapon, calm, size: 12, minSize: 8) && i != skinWeapon)
-                {
-                    skinWeapon = i;
-                    skinScroll = 0;
-                }
+            GUI.enabled = wasOn;
+            if (DkDrop(classF, kitNames[(int)kit], skinDrop == 0, calm))
+                skinDrop = 0;
+            if (DkDrop(roleF, roleNames[(int)role], skinDrop == 1, calm))
+                skinDrop = 1;
+            if (DkDrop(weaponF, weapon != null ? weapon.Name : "-", skinDrop == 2, calm))
+                skinDrop = 2;
+            GUI.enabled = wasOn && !listUp;
+            Ui.Fill(new Rect(classF.xMax + 24f, ch.y + 44f, 1f, ch.height - 58f), ink.WithAlpha(0.25f));
+            LobbyKit.Spaced(new Rect(sx, ch.y + 8f, 420f, 26f), "SKINS  ·  " + (skins.Count - 1) + " FOR THE " + (weapon != null ? weapon.Name.ToUpperInvariant() : ""), 11, CrtStyle.Head, TextAnchor.MiddleLeft, 2f);
+            Ui.Label(new Rect(sx, ch.y + 8f, ch.xMax - 16f - sx, 26f), "One per weapon, earned with expertise.  Hover a card to try it on.", 12, CabSoft, TextAnchor.MiddleRight, false);
             for (int i = skinScroll; i < Mathf.Min(skins.Count, skinScroll + fit); i++)
             {
                 var c = skins[i];
@@ -314,15 +342,15 @@ namespace Arena
                     CrtKit.Dashed(r, 1f, CrtStyle.Dim.WithAlpha(hot ? 0.9f : 0.55f));
                 if (on && !calm)
                     Ui.NeonRim(r, ink, 0.8f);
-                var th = new Rect(r.x + 8f, r.y + 8f, r.width - 16f, 42f);
+                var th = new Rect(r.x + 8f, r.y + 8f, r.width - 16f, 44f);
                 SkinThumb(th, weapon, c, ok);  // WeaponSkinUi.cs
                 CrtKit.Frame(th, 1f, ink.WithAlpha(ok ? 0.45f : 0.2f));
                 string name = c == null ? "Standard issue" : c.Name;
                 int size = 15;
                 while (size > 11 && Ui.TextWidth(name, size, true) > r.width - 16f)
                     size--;
-                Ui.Label(new Rect(r.x + 8f, r.y + 54f, r.width - 16f, 20f), name, size, ok ? Color.white : CrtStyle.Dim, TextAnchor.MiddleLeft, true);
-                var status = new Rect(r.x + 8f, r.y + 74f, r.width - 16f, 16f);
+                Ui.Label(new Rect(r.x + 8f, r.y + 58f, r.width - 16f, 20f), name, size, ok ? Color.white : CrtStyle.Dim, TextAnchor.MiddleLeft, true);
+                var status = new Rect(r.x + 8f, r.y + 79f, r.width - 16f, 16f);
                 if (on)
                     Ui.Label(status, "EQUIPPED", 11, Color.white, TextAnchor.MiddleLeft, true);
                 else if (!ok)
@@ -340,6 +368,49 @@ namespace Arena
                 var nr = HgCardRect(strip, 0f, cardW, gap, 1);
                 Ui.Label(new Rect(nr.x, nr.y + 8f, strip.xMax - nr.x, cardH - 16f), "No skins for the " + weapon.Name + " yet. They unlock here as your " + Defs.KitName(kit) + " expertise rises.", 12, CabSoft, TextAnchor.MiddleLeft, false, true);
             }
+            GUI.enabled = wasOn;
+
+            // The open list over everything.
+            if (skinDrop == 0)
+                DkDropList(classF, kitNames, (int)kit, true);
+            else if (skinDrop == 1)
+                DkDropList(roleF, roleNames, (int)role, true, roleLocked);
+            else if (skinDrop == 2 && weapons.Length > 0)
+                DkDropList(weaponF, weaponNames, skinWeapon, true);
+        }
+
+        int skinDrop = -1;   // the Weapon skin chooser's open dropdown: 0 class, 1 role, 2 weapon (-1: none)
+        int skinDropAt = -1; // the frame it was last drawn (Esc closes it only while it's on screen)
+
+        /// The Weapon skin chooser's dropdown fields: 0 class, 1 role, 2 weapon, stacked with their labels to the left.
+        static Rect SkinDropRect(int i) => new Rect(HgChooser.x + 120f, HgChooser.y + 42f + i * 36f, 300f, 30f);
+
+        /// A row picked in dropdown d: a new class keeps the role unless that class can't take it (then DPS), and starts on its first weapon.
+        void SkinDropPick(int d, int row)
+        {
+            if (d == 0 && (int)skinKit != row)
+            {
+                skinKit = (Kit)row;
+                if (Defs.KitLocked(skinRole, skinKit))
+                    skinRole = Role.Dps;
+                skinWeapon = 0;
+            }
+            else if (d == 1 && (int)skinRole != row)
+            {
+                skinRole = (Role)row;
+                skinWeapon = 0;
+            }
+            else if (d == 2)
+                skinWeapon = row;
+            skinScroll = 0;
+        }
+
+        /// Esc with a Weapon skin dropdown open on screen: it closes (true) before the profile does.
+        bool CloseSkinDrop()
+        {
+            bool open = skinDrop >= 0 && Time.frameCount - skinDropAt <= 2;
+            skinDrop = -1;
+            return open;
         }
 
         static Rect HgCardRect(Rect strip, float lead, float w, float gap, int i) => new Rect(strip.x + lead + i * (w + gap), strip.y, w, strip.height);
