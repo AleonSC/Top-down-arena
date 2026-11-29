@@ -59,6 +59,13 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Floating layout (Nov 29)
+
+Picked D of https://claude.ai/artifact/GWzchH2Vi6VvtAfRH6RWRy to declutter: no desk top, keyboard or neon sign (not built;
+`BuildDeskKeyboard`, `BuildDeskNeonSign` kept unused for now). The monitor and drive float front-on in the top of the view
+(`DeskLook`, `DeskDir`, a farther camera: canvas y ~20 to ~305), the disks under them (`DeskCarRect` 70 px below the 2D
+carousel's place). The backdrop quad is larger so the farther camera never sees its edge. Delete and N still work from the real keyboard.
+
 ## Neon sign (Nov 28)
 
 Picked B of the lamp mockups (https://claude.ai/artifact/63FpHZF3GixKARvqLkajLe): the hexagon and chevron as a standing neon sign
