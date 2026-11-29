@@ -6,8 +6,8 @@ namespace Arena
     /// The Tank Soldier's three guns with Visual effects on (Docs/Mockups/tank-gun-animations.html). Drawing only: rounds,
     /// damage and timing stay in Core/Weapons.cs. With the effects off nothing here runs and the old models and shots draw
     /// as before. The lobby's loadout preview runs the same Juice pass, so it shows all of this too.
-    ///   Scattergun      a five-prong flash, pellet streaks, a shock ring, sparks and smoke; your own shot shakes and kicks the
-    ///                   view and holds two frames; a 13 px recoil kick over 0.14 s, then a pump: the front hand slides back and
+    ///   Scattergun      pellet streaks, a shock ring, sparks and smoke; your own shot kicks the view along your aim (easing
+    ///                   back) over a light rumble; a 13 px recoil kick over 0.14 s, then a pump: the front hand slides back and
     ///                   forward (0.14 to 0.34 s) and a red shell drops out of the side. The flechette shots are ShotLooks.cs's.
     ///   Flak Cannon     a big muzzle flash and smoke, a 0.3 s breech recoil, the orange bands glowing hot and cooling over
     ///                   0.8 s. The shell is lifted off the ground on an arc with a shadow (it flies over enemies), and its
@@ -18,11 +18,11 @@ namespace Arena
     {
         internal class TankSeen { public float T = -99f; public bool Ejected = true; }
 
-        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.34f, ScatterPushPx = 11f, ScatterPunch = 0.035f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakHeat = 0.8f, RiotKick = 0.09f, FlakLiftMax = 34f;
+        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.15f, ScatterPushPx = 11f, ScatterPunch = 0.035f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakHeat = 0.8f, RiotKick = 0.09f, FlakLiftMax = 34f;
 
         static readonly Rgba FlakHotOrange = new Rgba(1f, 0.7f, 0.36f), FlakWhiteHot = new Rgba(1f, 0.95f, 0.77f), FlakGrey = new Rgba(0.54f, 0.57f, 0.61f),
             ShellRed = new Rgba(0.78f, 0.25f, 0.18f), RiotBlue = new Rgba(0.5f, 0.75f, 1f), RiotFlash = new Rgba(0.85f, 0.95f, 1f),
-            ScatCore = new Rgba(1f, 0.96f, 0.8f), ScatHot = new Rgba(1f, 0.78f, 0.4f), ScatOrange = new Rgba(1f, 0.55f, 0.2f);
+            ScatHot = new Rgba(1f, 0.78f, 0.4f);
 
         readonly Dictionary<int, TankSeen> tankSeen = new Dictionary<int, TankSeen>();
 
@@ -41,27 +41,19 @@ namespace Arena
             LookOf(owner.Weapon.Id)?.TankShot?.Invoke(this, owner, s, new GunShot { Dir = dir, Side = side, At = at });  // the weapon's own (WeaponLook.TankShot)
         }
 
-        /// WeaponLook.TankShot of the Scattergun, the "Breacher" shot (artifact "Scattergun Impact Rework"): a five-prong flash (a
-        /// white-hot centre cone, two orange ones and two flame tongues), light on the floor, a streak down each pellet's lane, a
-        /// shock ring and a smoke ring, sparks and smoke; your own shot also shakes the view, kicks it along your aim with a
-        /// punch-in, and holds the picture two frames (the shell drops out after the pump).
+        /// WeaponLook.TankShot of the Scattergun, the "Breacher" shot (artifact "Scattergun Impact Rework", without its muzzle
+        /// flash): a streak down each pellet's lane, a shock ring and a smoke ring, sparks and smoke; your own shot also kicks the
+        /// view along your aim with a punch-in that eases back, over a light rumble (the shell drops out after the pump).
         void ScattergunShot(Player owner, TankSeen s, GunShot g)
         {
             V2 dir = g.Dir, side = g.Side, at = g.At;
             s.Ejected = false;
-            AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = owner.Aim, Life = 0.07f, Max = 0.07f, Size = 46f, Col = ScatCore });
-            for (int j = -1; j <= 1; j += 2)
-            {
-                AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = owner.Aim + j * 0.3f, Life = 0.06f, Max = 0.06f, Size = 36f, Col = ScatOrange });
-                AddPart(new Part { Kind = PStreak, Pos = at, Rot = owner.Aim + j * 0.6f, A0 = 25f, Life = 0.05f, Max = 0.05f, Size = 4f, Col = ScatOrange });
-            }
-            AddPart(new Part { Kind = PPool, Pos = at + dir * 16f, Life = 0.08f, Max = 0.08f, Size = 48f, Col = ScatOrange });
             foreach (var b in game.Bullets.Values)  // a streak down each pellet's lane (the volley's pellets appeared this frame)
                 if (b.Owner == owner.Id && b.Kind == Defs.TankShot && b.Life0 - b.Life < 0.05f)
                     AddPart(new Part { Kind = PStreak, Pos = at, Rot = b.Vel.Angle, A0 = Rnd(88f, 138f), Life = 0.05f, Max = 0.05f, Size = 2.6f, Col = ScatHot });
             Ring(at, 64f, 0.2f, ScatHot);                                                                            // the shock ring
             AddPart(new Part { Kind = PRing, Pos = at + dir * 10f, Life = 0.45f, Max = 0.45f, Size = 30f, Col = SmokeCol });  // the smoke ring
-            Sparks(at + dir * 8f, ScatHot, 22, 380f, 0.16f, 1.8f);
+            Sparks(at + dir * 8f, ScatHot, 8, 380f, 0.14f, 1.4f);
             for (int i = 0; i < 12; i++)
             {
                 float life = Rnd(0.5f, 0.9f);
@@ -76,7 +68,6 @@ namespace Arena
                 twinPushIn += dir * (ScatterPushPx * k);  // (the Twin Rifle's screen kick, TwinRifleFx.cs)
                 twinPunchIn = Mathf.Min(0.05f, twinPunchIn + ScatterPunch * k);
             }
-            Hold(0.033f);
         }
 
         /// WeaponLook.TankShot of the Flak Cannon: a big muzzle flash, sparks and smoke.
