@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Arena
 {
     /// The Healer's Revolver and Mender's Bow with Visual effects on (Docs/Mockups/revolver-bow-animations.html, look A for both).
-    /// Revolver, "Smoke & brass": the gun kicks back on every shot and its cylinder clicks round, a flash cone and drifting
-    /// smoke leave the muzzle, a brass casing flips out; a heavy round is a bigger, orange flash with a few sparks.
+    /// Revolver, "Smoke & brass": the gun kicks back on every shot and its cylinder clicks round, drifting smoke leaves
+    /// the muzzle (no flash), a brass casing flips out, your own shot pans the view; a heavy round adds a few sparks and pans harder.
     /// Bow, "Flex & snap": a gold ring pops at full draw, and on release the string snaps and rings out (with a ring of
     /// light, gold for a Focus shot), and the
     /// arrow flies with a longer streak. Drawing only: rounds, damage and timing are in Core/Weapons.cs. With the effects
@@ -32,7 +32,7 @@ namespace Arena
 
         // --- Revolver ---------------------------------------------------------------------------------------------------
 
-        /// A Revolver round has just appeared at its muzzle: flash, smoke, brass, and the gun's kick.
+        /// A Revolver round has just appeared at its muzzle: smoke, brass and the gun's kick (no muzzle flash); your own shot pans the view.
         void OnRevolverShot(Player owner, Bullet b)
         {
             GunSeen g;
@@ -45,7 +45,6 @@ namespace Arena
 
             V2 dir = b.Vel.Normalized(), side = dir.Orthogonal();
             float k = heavy ? 1.4f : 1f;
-            AddPart(new Part { Kind = PMuzzle, Pos = b.Pos, Vel = V2.Zero, Rot = b.Vel.Angle, Life = 0.09f, Max = 0.09f, Size = 22f * k, Col = heavy ? new Rgba(1f, 0.74f, 0.36f) : new Rgba(1f, 0.88f, 0.56f) });
             for (int i = 0; i < 6; i++)  // smoke drifting out and up
             {
                 float life = Rnd(0.55f, 0.85f);
@@ -55,6 +54,8 @@ namespace Arena
             AddPart(new Part { Kind = PCasing, Pos = owner.Disp + dir * 8f + side * 8f, Vel = side * Rnd(60f, 100f) - dir * Rnd(0f, 30f), Rot = Rnd(0f, MathX.Tau), Spin = Rnd(-22f, 22f), Life = 0.6f, Max = 0.6f, Size = 3f, Col = BrassCol });
             if (heavy)
                 Sparks(b.Pos, new Rgba(1f, 0.7f, 0.3f), 6, 240f, 0.18f, 2f);
+            if (owner == game.Me)
+                TankGunPan(dir, heavy ? 10f : 6f, heavy ? 0.1f : 0.04f);  // a quick pan along the shot, no zoom (TankGunLooks.cs)
         }
 
         /// How far the gun is kicked back (0..1.6) and how far its cylinder has turned, for the model.
