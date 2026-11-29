@@ -967,7 +967,7 @@ namespace Arena
             var graphite = DeskMat(new Color(0.105f, 0.12f, 0.155f), 0.5f, 0.25f);
             var dark = DeskMat(new Color(0.012f, 0.014f, 0.02f), 0.1f, 0f);
             deskTopMat = DeskMat(new Color(0.05f, 0.058f, 0.078f), 0.2f, 0.1f);
-            DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -5.25f), new D3(9f, 0.1f, 4.75f)), deskTopMat);  // (on toward the camera, under the disks; its back edge at the drive's front, about the middle of the view: owner, Nov 29)
+            DeskPart("Desk top", DeskBox(new D3(0f, -0.1f, -5.25f), new D3(3.4f, 0.1f, 4.75f)), deskTopMat);  // (3.4 either side: a stand just wider than the mat, owner Nov 29)  // (on toward the camera, under the disks; its back edge at the drive's front, about the middle of the view: owner, Nov 29)
             BuildDeskBackdrop();  // the scene behind: the Server room (DeskBackdrops.cs)
             DressDeskTop();       // the desk's gunmetal top with glowing circuit traces (DeskBackdrops.cs)
             deskBadgeMat = DeskMat(Color.white, 0.6f, 0.5f);

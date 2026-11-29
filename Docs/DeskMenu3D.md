@@ -59,6 +59,10 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Narrower stand (Nov 29)
+
+The desk is 6.8 wide (3.4 either side, was 18), a stand just wider than the mat; its texture tiles 1.15 × 2 to keep its size.
+
 ## Computer and keyboard forward (Nov 29)
 
 The monitor, drive and keyboard move 1 unit toward you on the desk (`DeskMonFront` −1.3, `DeskDriveFront` −1.45, `DeskKb` z
