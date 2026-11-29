@@ -55,3 +55,4 @@ static partial class Shot {
     Console.Error.WriteLine("tank: time {0:0.0} armour {1:0}/{2:0} shells {3} crushed {4} bullets {5} at {6:0},{7:0}", me.TankT, me.TankArmor, me.TankMax, me.TankShells, me.TankCrushes, gm.Bullets.Count, me.Pos.X, me.Pos.Y);
   }
 }
+

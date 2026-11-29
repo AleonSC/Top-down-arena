@@ -10,7 +10,6 @@ namespace Arena
     public partial class ArenaApp
     {
         readonly List<Light> deskGlowLights = new List<Light>();
-        static readonly Color GlowCyan = new Color(0.2f, 0.85f, 1f);
 
         /// The lights under the ledge round the cabinet (x ±cx, front z cf, back z zb, its top at y top).
         void BuildDeskUnderglow(float cx, float cf, float zb, float top, float h, Color body)

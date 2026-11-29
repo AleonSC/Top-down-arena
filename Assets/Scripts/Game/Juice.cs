@@ -549,6 +549,8 @@ namespace Arena
                 FragBurst(fx);  // a grenade's shards and smoke (SoldierLooks.cs)
             else if (IsFlakBoom(fx))
                 FlakBurstParts(fx);
+            else if (IsTankBoom(fx))
+                TankBlastParts(fx);  // A Literal Tank's shell or wreck: fireballs, smoke, debris, a big shake (LiteralTankLook.cs)
             else if (IsGlBoom(fx))
                 GlBlastParts(fx);  // the Grenade Launcher's fireballs, smoke, debris and scorch (GrenadeLauncherLook.cs)  // a Flak airburst's shrapnel and smoke (TankGunLooks.cs)
             else if (!IsLeapBoom(fx))  // (the Leap Slam's landing draws its own: LeapSlamLook.cs)
@@ -1217,7 +1219,7 @@ namespace Arena
                     if (IsGlBoom(fx))
                         GlowDisc(fx.Pos, fx.Radius * 0.8f * (1f + f), FragOrange, 0.28f * (1f - f));  // softer: its fireballs carry the light (GrenadeLauncherLook.cs)
                     else
-                        GlowDisc(fx.Pos, fx.Radius * (1f + f), IsGrenadeBoom(fx) || IsFlakBoom(fx) ? FragOrange : fx.Color, 0.55f * (1f - f));
+                        GlowDisc(fx.Pos, fx.Radius * (1f + f), IsGrenadeBoom(fx) || IsFlakBoom(fx) || IsTankBoom(fx) ? FragOrange : fx.Color, 0.55f * (1f - f));
                 }
             DrawWeatherGlow();  // Ambience.cs
             DrawHammerGlow();   // the Storm Hammer: slam flash, ring, throw release (StormHammerLook.cs)

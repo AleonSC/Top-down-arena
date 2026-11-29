@@ -555,7 +555,7 @@ static partial class Shot {
       // screen (DeskScene.cs), DESK=standby,load,<s> or standby,eject,<s> while a disk goes in or out.
       string desk = Environment.GetEnvironmentVariable("DESK");
       if (desk == "0") set("deskPref", false);
-      if (desk != null && desk.StartsWith("who")) { set("deskBuilt", true); set("deskShown", true); if (desk == "who,open") set("deskRackOpen", true); }  // DESK=who,open: the carousel out of the rack (DeskRack.cs)  // DESK=who shot.sh x who: Who's playing?'s overlay over the 3D desk (DeskWho.cs; the 3D scene itself doesn't render here)
+      if (desk != null && desk.StartsWith("who")) { set("deskBuilt", true); set("deskShown", true); if (desk == "who,open") set("deskRackOpen", true); if (desk == "who,hue") set("deskHueOpen", true); }  // DESK=who,open: the carousel out of the rack (DeskRack.cs)  // DESK=who shot.sh x who: Who's playing?'s overlay over the 3D desk (DeskWho.cs; the 3D scene itself doesn't render here)
       if (mode == "menu" && desk != null && desk.StartsWith("backdrop")) {  // DESK=backdrop,<0-4>: the desk's backdrop (DeskBackdrops.cs)
         var dp = desk.Split(',');
         set("deskBg", dp.Length > 1 ? int.Parse(dp[1]) : 0);

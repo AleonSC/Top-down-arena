@@ -262,6 +262,11 @@ namespace Arena
                 DrawFlakBlast(fx, f);  // TankGunLooks.cs
                 return;
             }
+            if (IsTankBoom(fx))
+            {
+                DrawTankBlast(fx, f);  // LiteralTankLook.cs
+                return;
+            }
             if (IsGlBoom(fx))
             {
                 DrawGlBlast(fx, f);  // GrenadeLauncherLook.cs
