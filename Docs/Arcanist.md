@@ -28,6 +28,16 @@ Names: the Healer's 1st ability was drafted as "Lifeline", already the Healer So
 - `Game/ArcanistLook.cs`: the looks; the model's palette, mantle and hood are cases in `CharacterModels.cs`.
 - Test: `Tools/SimTest/run.sh 1 1 arcanist`.
 
+## Proposed: Possess (Healer 1st ability, not built)
+
+Mockup `Docs/Mockups/arcanist-possess.html` (Nov 29). Key 1, 14 s: your spirit leaps into the regular enemy nearest the
+cursor (360 px; not elites or bosses; nobody in reach: 80% of the cooldown back). For 5 s you control it: its speed, health
+and attack on Fire (player-tuned: Grunt bolt 12 / 0.35 s, Spitter 3 x 9 / 0.6 s, Charger dash 22 / 0.9 s). **Soul Siphon**:
+50% of its damage heals the most-hurt ally within 300 px, your statue included. Your body stays as a statue (can't move, 50%
+damage; broken: downed and the possession ends). Enemies never target the host or the statue (stray shots still hit). Ends on
+time, key 1 again or the host's death: the host is hollowed (-30% max health, 1.5 s stun). Mastered: 7 s, Elites too.
+Open: does it replace Arcane Tether or take a locked key; what solo enemies do with no target; statue fully untouchable?
+
 ## Open questions
 
 - Shard Guard has no limit beyond the slow: add a meter if it proves too safe.
