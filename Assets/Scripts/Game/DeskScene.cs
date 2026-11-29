@@ -30,6 +30,7 @@ namespace Arena
         // The disk going in (deskLoad) or coming out (deskEject): its clock, and which profile it is.
         bool deskLoad, deskEject;
         float deskT, deskPrevT;
+        float deskFf;  // skipped: the clock's speed while it fast-forwards to the end in ProfTrFfLen (0: playing normally)
         int deskSlotProfile = -1;
         string deskDiskName = "";
         const float DeskLoadLen = 4.2f, DeskLoadMove = 1.6f, DeskReadEnd = 2.5f, DeskZoomAt = 2.9f;
@@ -115,6 +116,7 @@ namespace Arena
             deskEject = false;
             deskT = 0f;
             deskPrevT = -0.0001f;
+            deskFf = 0f;
         }
 
         /// The menu's eject (from StartProfEject): the zoom back out, the disk out of the drive and back onto the carousel, Who's playing?.
@@ -139,23 +141,26 @@ namespace Arena
             deskLoad = false;
             deskT = 0f;
             deskPrevT = -0.0001f;
+            deskFf = 0f;
         }
 
         void TickDeskMove(float dt)
         {
             if (!deskLoad && !deskEject)
                 return;
-            if (Input.anyKeyDown && deskT > 0.25f)
-            {
-                StartSkipStatic();  // skipped: the channel flip, then where it was going (SkipStatic.cs)
-                EndDeskMove();
-                return;
-            }
+            float len = deskLoad ? DeskLoadLen : DeskEjectLen;
+            if (deskFf <= 0f && Input.anyKeyDown && deskT > 0.25f)
+                deskFf = Mathf.Max(1f, (len - deskT) / ProfTrFfLen);  // skipped: fast-forward the rest in half a second, as the 2D move
             dt = Mathf.Min(dt, EnterMaxStep);  // a hitch pauses the move instead of jumping it ahead (as the lobby's entrance, LobbyEnter.cs)
-            deskT += fxReduced ? dt * 1.6f : dt;
-            PlayDeskCues(deskPrevT, deskT);
+            if (deskFf > 0f)
+                deskT = Mathf.Min(len, deskT + dt * deskFf);  // silently
+            else
+            {
+                deskT += fxReduced ? dt * 1.6f : dt;
+                PlayDeskCues(deskPrevT, deskT);
+            }
             deskPrevT = deskT;
-            if (deskLoad && deskT >= DeskLoadLen || deskEject && deskT >= DeskEjectLen)
+            if (deskT >= len)
                 EndDeskMove();
         }
 
