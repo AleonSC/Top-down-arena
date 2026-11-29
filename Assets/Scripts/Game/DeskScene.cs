@@ -256,9 +256,11 @@ namespace Arena
             public D3 pos, right, up;  // where it is now (for clicks)
             public float half;
             public bool shown;
+            public int drawn = -1;     // the profile its atlas cell holds (DrawDeskTextures draws after the frame is rendered)
+            public bool taken;         // (PlaceDeskDisks' bookkeeping)
         }
         readonly List<DeskDisk> deskDisks = new List<DeskDisk>();
-        const int DeskDiskSlots = 8;   // [0] the flying disk, then the carousel's places (offsets -3 to 3)
+        const int DeskDiskSlots = 8;   // the flying disk and the carousel's places (offsets -3 to 3), any disk any place (PlaceDeskDisks)
 
         /// Where a disk sits on the carousel, offset `off` from the middle: the 2D carousel's own layout (CarRect), a little smaller and
         /// lower so the glass shows above it. alpha: its fade toward the ends.
@@ -293,27 +295,72 @@ namespace Arena
         void PlaceDeskDisks()
         {
             foreach (var d in deskDisks)
-                d.shown = false;
+                d.shown = d.taken = false;
+            deskFlyer = null;
             float t = Time.unscaledTime;
+            if ((deskLoad || deskEject) && deskSlotProfile >= 0)
+            {
+                float u = deskLoad ? Seg(deskT, 0f, DeskLoadMove) : 1f - Seg(deskT, DeskOutAt, DeskEjectLen);
+                if (u < 0.999f)
+                {
+                    var d = deskDisks[0];
+                    foreach (var c in deskDisks)
+                        if (c.drawn == deskSlotProfile)
+                        {
+                            d = c;  // the one already showing its face (the middle disk as it lifts off)
+                            break;
+                        }
+                    deskFlyer = d;
+                    d.taken = true;
+                    d.profile = deskSlotProfile;
+                    d.off = 0f;
+                    DeskCarPose(DeskCarRect(0f, out _), DeskCarDepth, out var p0, out var r0, out float s0);
+                    DeskDiskPath(u, p0, r0, s0, out var pos, out var rot, out float s);
+                    SetDeskDisk(d, pos, rot, s);
+                    d.dim = 1f;
+                }
+            }
             bool arc = whoOpen && deskRackOpenK > 0.001f || deskLoad && deskT < 0.4f || deskEject && deskT > DeskEjectLen - 0.4f;  // (put away in the rack until it's clicked, DeskRack.cs)
             if (arc)
             {
-                int n = CarCount, k = 1;
+                int n = CarCount;
                 float sink = deskLoad ? Seg(deskT, 0.05f, 0.4f) : deskEject ? 1f - Seg(deskT, DeskEjectLen - 0.4f, DeskEjectLen) : 0f;
                 if (!deskLoad && !deskEject)
                     sink = 1f - EaseInOut(deskRackOpenK);  // rising out as the rack opens, sinking away as it's put away
-                for (int i = 0; i < n && k < DeskDiskSlots; i++)
+                deskCarPlaces.Clear();
+                for (int i = 0; i < n; i++)
                 {
                     float off = CarOffset(i);
-                    for (int w = -1; w <= 1 && k < DeskDiskSlots; w++)
+                    for (int w = -1; w <= 1; w++)
                     {
                         float o = off + w * n;
                         if ((w != 0 && n <= 1) || Mathf.Abs(o) > 2.7f)
                             continue;
-                        bool flying = (deskLoad || deskEject) && i == deskSlotProfile && Mathf.Abs(o) < 0.5f;
-                        if (flying)
+                        if ((deskLoad || deskEject) && i == deskSlotProfile && Mathf.Abs(o) < 0.5f)
+                            continue;  // the flying one
+                        deskCarPlaces.Add(new DeskPlace { profile = i, off = o });
+                    }
+                }
+                // each place goes to a disk whose atlas cell already holds that profile's face where one can: the faces are drawn
+                // after the frame renders, so a disk handed a new profile would show the old one's face (or a blank) for a frame. That
+                // was the flicker as the carousel came back after an eject (the flying disk landing shifted every disk after it).
+                for (int pass = 0; pass < 2; pass++)
+                    foreach (var place in deskCarPlaces)
+                    {
+                        int i = place.profile;
+                        float o = place.off;
+                        if (PlacedDeskDisk(i, o))
                             continue;
-                        var d = deskDisks[k++];
+                        DeskDisk d = null;
+                        foreach (var c in deskDisks)
+                            if (!c.taken && (pass == 1 || c.drawn == i))
+                            {
+                                d = c;
+                                break;
+                            }
+                        if (d == null)
+                            continue;
+                        d.taken = true;
                         d.profile = i;
                         d.off = o;
                         var r = DeskCarRect(o, out float a);
@@ -322,24 +369,21 @@ namespace Arena
                         SetDeskDisk(d, pos, rot, s);
                         d.dim = Mathf.Lerp(0.04f, 1f, a * a * a);  // fading out hard toward the ends (owner, Nov 29; drawn into its face, DrawDeskTextures)
                     }
-                }
-            }
-            if ((deskLoad || deskEject) && deskSlotProfile >= 0)
-            {
-                float u = deskLoad ? Seg(deskT, 0f, DeskLoadMove) : 1f - Seg(deskT, DeskOutAt, DeskEjectLen);
-                var d = deskDisks[0];
-                d.profile = deskSlotProfile;
-                d.off = 0f;
-                if (u < 0.999f)
-                {
-                    DeskCarPose(DeskCarRect(0f, out _), DeskCarDepth, out var p0, out var r0, out float s0);
-                    DeskDiskPath(u, p0, r0, s0, out var pos, out var rot, out float s);
-                    SetDeskDisk(d, pos, rot, s);
-                    d.dim = 1f;
-                }
             }
             foreach (var d in deskDisks)
-                d.go.SetActive(d.shown);
+                d.go.SetActive(d.shown && d.drawn == d.profile);  // (a face not drawn yet waits a frame instead of showing another's)
+        }
+
+        DeskDisk deskFlyer;  // the disk going in or out, if one is up
+        struct DeskPlace { public int profile; public float off; }
+        readonly List<DeskPlace> deskCarPlaces = new List<DeskPlace>();
+
+        bool PlacedDeskDisk(int profile, float off)
+        {
+            foreach (var d in deskDisks)
+                if (d.taken && d.profile == profile && d.off == off)
+                    return true;
+            return false;
         }
 
         void SetDeskDisk(DeskDisk d, D3 pos, Quaternion rot, float s)
@@ -376,8 +420,8 @@ namespace Arena
         {
             DeskDisk mid = null;
             var order = new List<DeskDisk>();
-            for (int i = 1; i < deskDisks.Count; i++)
-                if (deskDisks[i].shown)
+            for (int i = 0; i < deskDisks.Count; i++)
+                if (deskDisks[i].shown && deskDisks[i] != deskFlyer)
                     order.Add(deskDisks[i]);
             order.Sort((a, b) => Mathf.Abs(b.off).CompareTo(Mathf.Abs(a.off)));
             foreach (var d in order)
@@ -840,6 +884,8 @@ namespace Arena
                 var diskClear = new Color(0.05f, 0.055f, 0.07f);
                 GL.Clear(true, true, diskClear);
                 foreach (var d in deskDisks)
+                {
+                    d.drawn = d.shown ? d.profile : -1;
                     if (d.shown && d.profile >= 0)
                     {
                         // drawn whole, then darkened toward the clear colour: fading every layer's alpha instead kept the pale plastic
@@ -848,6 +894,7 @@ namespace Arena
                         if (d.dim < 0.999f)
                             Ui.Fill(d.cell, diskClear.WithAlpha(1f - d.dim));
                     }
+                }
                 DrawDeskRackFaces();  // the rack's disks: each profile's own disk art (DeskRack.cs)
                 DrawDeskPhoneScreen();  // the phone's hue circle (DeskPhone.cs)
             }
