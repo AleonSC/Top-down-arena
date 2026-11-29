@@ -2690,7 +2690,7 @@ their sides in 0.22 s. With Reduced effects they slide in and out with no trails
   a rail on the left and a **preview** on the right of the selected row (pointing at a row or ↑ ↓ selects it): its name, text and first links;
   on the main menu's bay a ‹ CATEGORY › strip sits over the list. **Tab** / Shift+Tab steps through the categories; **Pinned** lists the entries
   you pinned (**PIN** on a page; kept on this computer). Over a run a page is laid out wide: a trail and ‹ BACK / PIN on top, the entry's
-  text on the left and its sections as tabs on the right (Tab steps through them): a boss's **PHASES** (its health bar cut at each phase,
+  **art** (an enemy or boss as its live model, a boss's phases and attacks too; a class, role, ability or card as its icon) and text on the left and its sections as tabs on the right (Tab steps through them): a boss's **PHASES** (its health bar cut at each phase,
   each phase folding open onto its attack cards), a phase's **ATTACKS**, **LINKED** and **MENTIONED BY** as cards grouped by category.
   In a **co-op run** the Wiki key opens it as a **dock** on the right instead, and the fight goes on: only the mouse over it is the dock's,
   and its search box takes the keyboard once you click it (Esc lets go). With nothing typed it shows **THIS FIGHT** (the boss alive, the

@@ -122,7 +122,9 @@ namespace Arena
 
             // The left column: kind, name, the text (the wheel scrolls it).
             const float leftW = 330f;
-            var left = new Rect(body.x, body.y + 36f, leftW, body.height - 36f);
+            const float artH = 172f;
+            DrawWikiArt(new Rect(body.x, body.y + 36f, leftW - 8f, artH), p, calm);
+            var left = new Rect(body.x, body.y + 36f + artH + 12f, leftW, body.height - 48f - artH);
             var ink = KindInk(p.Kind);
             float textW = leftW - 20f;
             float nameH = Ui.TextHeight(p.Name.ToUpperInvariant(), 26, textW, true);
@@ -184,6 +186,113 @@ namespace Arena
                 DrawWikiAttackCards(sec, wikiSectionItems[cur], live, calm);
             else
                 DrawWikiCardGroups(sec, wikiSectionItems[cur], live, calm);
+        }
+
+        // The art tile's subject, worked out once per page.
+        WikiEntry wikiArtFor;
+        EnemyType? wikiArtModel;
+        Texture2D wikiArtTex;
+        string wikiArtCaption;
+
+        /// What the art tile shows for an entry: an enemy or boss as its live model (a boss phase or attack: its boss), a class, role,
+        /// ability or card as its pixel icon; else nothing (the tile shows the wiki's book in the kind's colour).
+        void WikiArtSubject(WikiEntry p)
+        {
+            if (wikiArtFor == p)
+                return;
+            wikiArtFor = p;
+            wikiArtModel = null;
+            wikiArtTex = null;
+            wikiArtCaption = Wiki.KindName(p.Kind).ToUpperInvariant();
+            var subject = p;
+            if (p.Kind == WikiKind.Phase || p.Kind == WikiKind.Attack)
+            {
+                var boss = p.Links.Find(x => x.Kind == WikiKind.Boss);
+                if (boss != null)
+                {
+                    subject = boss;
+                    wikiArtCaption = boss.Name.ToUpperInvariant() + (p.Kind == WikiKind.Attack ? " · " + p.Sub.Substring(p.Sub.IndexOf('·') + 1).Trim().ToUpperInvariant() : " · PHASE");
+                }
+            }
+            if (subject.Kind == WikiKind.Enemy || subject.Kind == WikiKind.Boss)
+            {
+                foreach (EnemyType t in System.Enum.GetValues(typeof(EnemyType)))
+                    if ((int)t < Defs.Enemies.Length && Defs.Enemies[(int)t] != null && Wiki.Of(t) == subject)
+                    {
+                        wikiArtModel = t;
+                        break;
+                    }
+            }
+            else if (p.Kind == WikiKind.Class)
+            {
+                foreach (Kit k in System.Enum.GetValues(typeof(Kit)))
+                    if (Wiki.Of(k) == p)
+                        wikiArtTex = PixelArt.Get("class_" + k.ToString().ToLowerInvariant());
+            }
+            else if (p.Kind == WikiKind.Role)
+                wikiArtTex = PixelArt.Get("role_" + p.Name.ToLowerInvariant());
+            else if (p.Kind == WikiKind.Ability || p.Kind == WikiKind.Ultimate)
+            {
+                for (int i = 0; i < Upgrades.Abilities.Length; i++)
+                    if (Upgrades.Abilities[i] != null && Upgrades.Abilities[i].Name == p.Name)
+                    {
+                        wikiArtTex = PixelArt.ForAbility((AbilityId)i);
+                        break;
+                    }
+            }
+            else if (p.Kind == WikiKind.Card)
+            {
+                foreach (var u in Upgrades.All)
+                    if (u.Name == p.Name)
+                    {
+                        wikiArtTex = PixelArt.ForUpgrade(u);
+                        break;
+                    }
+            }
+        }
+
+        /// The art tile at the top of a page: a dark scope with a floor grid, the entry's live model or icon, the CRT finish over it,
+        /// and a caption (what it is) in the corner.
+        void DrawWikiArt(Rect r, WikiEntry p, bool calm)
+        {
+            WikiArtSubject(p);
+            var ink = KindInk(p.Kind);
+            float t = Time.unscaledTime;
+            Ui.Fill(r, new Color(0.008f, 0.012f, 0.035f, 1f));
+            for (float gx = r.x + 20f; gx < r.xMax; gx += 24f)
+                Ui.Fill(new Rect(gx, r.y, 1f, r.height), ink.WithAlpha(0.05f));
+            for (float gy = r.y + 16f; gy < r.yMax; gy += 24f)
+                Ui.Fill(new Rect(r.x, gy, r.width, 1f), ink.WithAlpha(0.05f));
+            for (int k = 0; k < 5; k++)  // a soft pool of the kind's colour under the subject
+            {
+                float w = r.width * (0.6f - k * 0.1f), h = 26f - k * 4f;
+                Ui.Fill(new Rect(r.center.x - w / 2f, r.yMax - 44f - h / 2f, w, h), ink.WithAlpha(0.025f));
+            }
+            var c = new Vector2(r.center.x, r.center.y - 6f);
+            if (wikiArtModel.HasValue)
+            {
+                if (BeginUiGl())
+                {
+                    UiClip(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f));
+                    DrawEnemyPreview(wikiArtModel.Value, new V2(c.x, c.y), r.height - 34f, calm ? 0f : t, !calm);
+                    EndUiGl();
+                }
+            }
+            else
+            {
+                float sz = wikiArtTex != null ? Mathf.Min(r.height - 50f, 112f) : 56f;
+                float bob = calm ? 0f : 2f * Mathf.Sin(t * 2f);
+                var ir = new Rect(c.x - sz / 2f, c.y - sz / 2f + bob, sz, sz);
+                if (wikiArtTex != null)
+                    Ui.Icon(ir, wikiArtTex);
+                else
+                    Ui.Icon(ir, PixelArt.Get("ui_book"), ink.WithAlpha(0.55f));
+            }
+            ModeScopeFinish(r);
+            EdgeRing(r, 1f, ink.WithAlpha(0.35f));
+            Ui.Fill(new Rect(r.x, r.y, 14f, 2f), ink);
+            Ui.Fill(new Rect(r.x, r.y, 2f, 14f), ink);
+            CrtUi.Text(new Rect(r.x + 10f, r.yMax - 22f, r.width - 20f, 16f), wikiArtCaption, 9, ink.WithAlpha(0.8f), TextAnchor.MiddleLeft, true, true);
         }
 
         /// Tab on a page: the next section (Shift: the one before).

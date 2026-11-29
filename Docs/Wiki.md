@@ -64,7 +64,8 @@ content joins with no extra work.
    Runs & items, Recent) with match counts; the wiki screen over a run is wide (up to 1100 x 632) with them as a rail, the list and a
    preview of the selected row (name, text cut to fit, first six links, OPEN PAGE); the bay keeps one column with a ‹ › category strip.
    ↑↓ select, Tab / Shift+Tab change category, Enter opens the selection. Preview: `WIKISCREEN=<query> WIKISHELF=<n> WIKISEL=<row>`.
-6. **Built: entry pages** (design B, `Game/WikiDossier.cs`): on the wide screen a page has a trail, ‹ BACK and PIN, the text on the left
+6. **Built: entry pages** (design B, `Game/WikiDossier.cs`): on the wide screen a page has a trail, ‹ BACK and PIN, the art and text on the left (`DrawWikiArt`: an enemy's or boss's live model,
+   a phase's or attack's boss; a class, role, ability or card icon; else the wiki's book in the kind's colour)
    and its sections as tabs on the right: a boss's PHASES (`WikiPhasesOf`; the bar from each phase's range in its line, `WikiPhaseRange`;
    the phases fold open onto their attack cards), a phase's ATTACKS, LINKED (links and names in its text) and MENTIONED BY, as cards
    grouped by category. Tab steps through them. The bay and the dock keep the one-column page (with PIN).
