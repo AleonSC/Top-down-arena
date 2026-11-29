@@ -34,7 +34,7 @@ static partial class Shot {
     var fire = typeof(Game).GetMethod("FireVolley", flags);
     int frames = (int)Math.Round((float.Parse(ts, ci) + 0.1f) * 60f);
     for (int f = 0; f < frames + 14; f++) {  // (14 frames first: the juice sees everyone)
-      if (f == 20) fire.Invoke(gm, new object[] { me, 0f, 0 });
+      if (f == 20) { fire.Invoke(gm, new object[] { me, 0f, 0 }); if (me.Weapon.Id == WeaponId.GrenadeLauncher) { me.GlShot = (byte)(me.GlShot + 1); me.GlUsed++; } }  // (the launcher counts its shots outside FireVolley, GrenadeLauncher.cs)
       me.Pos = me.Disp = home; me.Aim = 0f; me.InvulnT = 1f;
       foreach (var e in mobs) { e.FireT = 99f; e.Disp = e.Pos; }
       Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
