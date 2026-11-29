@@ -203,6 +203,9 @@ namespace Arena
                 case Msg.StarThrow:
                     ReadStarThrow(r);  // the Great Star's route (GreatStar.cs)
                     break;
+                case Msg.VeinRush:
+                    ReadVeinLine(r);  // a teammate's Vein Rush as they draw it (VeinRush.cs)
+                    break;
                 case Msg.Spawn:
                 {
                     int n = r.ReadInt32();
@@ -565,6 +568,7 @@ namespace Arena
             SyncGadgetBag(s, p);  // Gadgets.cs
             bool sprayOn = p.SprayOn;
             s.Bool(ref sprayOn);  // Arterial Spray (ArterialSpray.cs)
+            s.Float(ref p.VeinPoolT);  // Vein Rush's pool (VeinRush.cs)
             bool standOn = p.StandOn;
             s.Bool(ref standOn);  // Last Stand (LastStand.cs)
             s.Float(ref p.StandAim);

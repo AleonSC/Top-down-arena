@@ -803,6 +803,7 @@ namespace Arena
         public readonly byte[] BagUses = new byte[4];  // each bagged gadget's uses left
         public float GadgetCd;                        // host: until the next throwable charge can go
         public bool SprayOn;                          // Arterial Spray is gushing (replicated; ArterialSpray.cs)
+        public float VeinPoolT;                       // Vein Rush: sunk in the pool, drawing the vein (replicated; VeinRush.cs)
         public float SprayT, SprayTick, SprayPower = 1f;  // host: how long it has run, until the next damage tick, mastery power
         public bool SprayMastered;                    // host: a mastered spray washes away enemy bullets
         public float BroodCd;                         // host: Brood Mother's next turret while hitting a boss (Combat.cs)
