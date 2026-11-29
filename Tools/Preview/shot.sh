@@ -58,7 +58,7 @@
 # WWARD=<s into the scene> (Water Ward: a cast every 3 s from 0.2 s; grunts walk in from WWENEMY s (default 6.5, -1 none); WWSHOOT=1 shots from above from 7 s; ShotWaterWard.cs).
 # BOWFOCUS=rest|draw|bar|focus|miss|swing|scatter,<s> (the Mender's Bow: Focus bar, Focus arrow, the arrow swung from the quiver, Scatter; mode hud, 1 player, ZOOM=2; ShotBowFocus.cs).
 # GUSTGATE=<s into the scene> (Gust Gate: the ring cast at 0.2 s, an ally running through it from 0.5 s, a grunt inside pushed out; mode hud, 2 players, ZOOM=2.2; ShotGustGate.cs).
-# ENGINEER=pylon|breach|real|bots ENGT=<s> (the Engineer mockup in the real arena; breach needs EXPANDMAP=0, BREACHSHAPE=stash|cross|..., BREACHLOOT=0|1|4; ENGMODEL=0-2 the Engineer look; ShotEngineer.cs). Mode englook: ENGSHEET=0 looks, 1 kit (EngineerModel.cs).
+# ENGINEER=pylon|breach|real|bots ENGT=<s> (the Engineer mockup in the real arena; breach needs EXPANDMAP=0, BREACHSHAPE=stash|cross|..., BREACHLOOT=0|1|4; ENGMODEL=0-2 the Engineer look; ShotEngineer.cs). Mode englook: ENGSHEET=0 looks, 1 kit (EngineerModel.cs), 2 flat vs 3D (Engineer3D.cs); MODEL3D=0 draws the flat Engineer in the arena.
 # ARCANIST=tank|healer|dps|glyphs|glyphsmend (the Arcanist's kit drawn by the game: shards, Kinetic Grasp and Grand Sigil; Sanctum Sigil; glyphs|glyphsmend: the Glyph Stylus; Dancing Blades, Runic Array and Telekinetic Crush; ShotArcanist.cs).
 # COVER=<s into the scene> (Deployable Cover like the mockup: covers thrown at 0.5, 1.5 and 2.5 s; COVERWEAR=1 wears two; COVERBREAK=<s> breaks the first then; ShotCover.cs).
 # CLAYMORE=<s into the scene> (Claymore: claymores planted at 0.2, 0.5 and 0.8 s, arming 0.6 s; CLAYTRIP=<s> walks a grunt into the first one's cone then; CLAYCAP=1 mastered; ShotClaymore.cs).

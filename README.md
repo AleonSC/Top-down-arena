@@ -172,7 +172,7 @@ them), and blink before vanishing after 12 seconds.
 
 A builder whose constructions draw themselves in the cyan ink of the Expanding arena's walls (Docs/Engineer.md). Each
 role has one robot weapon (below), one 1st ability and one ultimate for now, and the DPS also has the Bumble Remote; the lobby locks its other keys. It wears navy coveralls,
-an orange safety vest and a yellow hard hat with a headlamp, in its role's trim. The DPS kit:
+an orange safety vest and a yellow hard hat with a headlamp, in its role's trim; holding the rivet gun it is drawn as a 3D figure (a prototype: the dev dock's View panel, **3D Engineer**, switches it off). The DPS kit:
 
 - **Draftsman** (passive): every vector gain is 25% bigger for an Engineer (part-vectors add up across gains).
 - **Class card**: **Wide Field** (rare, x2, with Drag Pylon: the field 25% wider and slowing 10% more).

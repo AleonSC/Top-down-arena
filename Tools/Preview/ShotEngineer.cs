@@ -10,6 +10,7 @@ using Arena;
 // Use with mode hud.
 static partial class Shot {
   static void EngineerScene() {
+    if (Environment.GetEnvironmentVariable("MODEL3D") == "0") ArenaApp.Model3D = false;  // the flat Engineer (Engineer3D.cs)
     string mode = Environment.GetEnvironmentVariable("ENGINEER");
     if (mode == null) return;
     var inv = System.Globalization.CultureInfo.InvariantCulture;

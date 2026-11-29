@@ -616,6 +616,19 @@ static partial class Shot {
       int sheet = int.Parse(Environment.GetEnvironmentVariable("ENGSHEET") ?? "0");
       var begin = typeof(ArenaApp).GetMethod("BeginUiGl", f2); var at = typeof(ArenaApp).GetMethod("UiModelAt", f2);
       var cell = typeof(ArenaApp).GetMethod("DrawEngineerSheetCell", f2); var end = typeof(ArenaApp).GetMethod("EndUiGl", f2);
+      if (sheet == 2) {
+        // ENGSHEET=2: the flat Engineer (top row) and the 3D one (bottom, Engineer3D.cs) at three aims
+        GL.ToUi = true;
+        begin.Invoke(app, null);
+        for (int i = 0; i < 6; i++) {
+          at.Invoke(app, new object[] { new V2(213f + (i % 3) * 427f, i < 3 ? 190f : 500f), 6f });
+          cell.Invoke(app, new object[] { 2, i, 2.3f });
+        }
+        end.Invoke(app, null);
+        Ui.Label(new Rect(20f, 330f, 300f, 24f), "FLAT (now)", 18, Color.white, TextAnchor.MiddleLeft, true);
+        Ui.Label(new Rect(20f, 660f, 300f, 24f), "3D (prototype)", 18, Color.white, TextAnchor.MiddleLeft, true);
+        GL.ToUi = false;
+      } else {
       sheet = Math.Min(sheet, 1);
       string[][] names = { new[] { "A  Hi-vis", "B  Drafter", "C  Welder" }, new[] { "Rivet gun: rivets", "Drag Pylon", "Breach: the hammer" } };
       float[] zoom = { 8.5f, 2.2f };
@@ -629,6 +642,7 @@ static partial class Shot {
       for (int i = 0; i < 3; i++)
         Ui.Label(new Rect(63f + i * 427f, 640f, 300f, 24f), names[sheet][i], 18, Color.white, TextAnchor.MiddleCenter, true);
       GL.ToUi = false;
+      }
     }
     else if (mode == "celled")
     {
