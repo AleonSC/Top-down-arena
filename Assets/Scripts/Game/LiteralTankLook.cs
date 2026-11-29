@@ -102,7 +102,7 @@ namespace Arena
                 TankShotFeel(p, v);
             }
             v.Last = p.Disp;
-            v.Marks.RemoveAll(m => t - m.Born > TankMarkLife);
+            v.Marks.RemoveAll(m => t - m.Born > TankMarkLife || m.Born > t);  // (a mark from another clock never stays)
             return v;
         }
 

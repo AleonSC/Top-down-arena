@@ -188,6 +188,8 @@ namespace Arena
             ClearTankAltLooks();  // TankAltFx.cs
             ClearDpsGunLooks();  // DpsGunLooks.cs
             ClearAirTrails();  // AirTrailLooks.cs
+            tankVis.Clear();  // A Literal Tank's hull, tread marks and wreck belong to one game (the lobby preview shares player ids: LiteralTankLook.cs)
+            juggVis.Clear();  // (the same for the Juggernaut Suit: JuggernautLook.cs)
             trauma = holdT = holdGap = hurtTint = introT = 0f;
             ClearChargeCam();  // ChargeCameraFx.cs
             wardenIntroT = -1f;
