@@ -12,7 +12,7 @@ namespace Arena
     ///   solids   each box, beam or cylinder keeps only the faces turned to the camera, shaded by their normal (light from the
     ///            upper left, in front); solids are drawn far to near by their centre (painter's order: they are convex)
     ///   legs     walk with the movement (MoveFeel's step phase), along the move direction whatever the aim
-    ///   when     Model3D (PlayerPrefs `model_3d`, on by default; the dev dock's View panel switches it) and the rivet gun is held;
+    ///   when     Model3D (PlayerPrefs `model_3d`, on by default; the dev dock's View panel switches it) and the Rivet Gun (Core/RivetGun.cs, the DPS's 4th weapon) or any non-robot weapon is held;
     ///            the robot tools (EngineerBotLook.cs) keep the flat model for now
     /// Preview: `shot.sh x englook` with ENGSHEET=2 (flat vs 3D at three aims), or ENGINEER=real in the arena.
     public partial class ArenaApp

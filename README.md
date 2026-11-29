@@ -172,7 +172,7 @@ them), and blink before vanishing after 12 seconds.
 
 A builder whose constructions draw themselves in the cyan ink of the Expanding arena's walls (Docs/Engineer.md). Each
 role has one robot weapon (below), one 1st ability and one ultimate for now, and the DPS also has the Bumble Remote; the lobby locks its other keys. It wears navy coveralls,
-an orange safety vest and a yellow hard hat with a headlamp, in its role's trim; holding the rivet gun it is drawn as a 3D figure (a prototype: the dev dock's View panel, **3D Engineer**, switches it off). The DPS kit:
+an orange safety vest and a yellow hard hat with a headlamp, in its role's trim; holding the Rivet Gun (its 4th DPS weapon) it is drawn as a 3D figure (a prototype: the dev dock's View panel, **3D Engineer**, switches it off). The DPS kit:
 
 - **Draftsman** (passive): every vector gain is 25% bigger for an Engineer (part-vectors add up across gains).
 - **Class card**: **Wide Field** (rare, x2, with Drag Pylon: the field 25% wider and slowing 10% more).
@@ -231,6 +231,12 @@ ignore it and keep coming for you. While you're down it hovers over you and hold
 - **Swarm Burst** (Alt, 6 s): it dives to your cursor and lands with a shockwave: 30 damage within 95 px, enemies shoved
   120 px out (heavy ones a third, bosses not at all), and 6 bees burst out of it to sting the enemies nearest them (8 each).
 - Each extra projectile: one more stinger a shot (fanned) and one more bee in the Swarm Burst.
+
+**Rivet Gun** (the DPS Engineer's 4th weapon): a rivet gun with a cyan emitter, the one the 3D Engineer holds.
+
+- **Fire**: a steady stream of rivets, 9 damage each, every 0.16 s (900 px/s, about 500 px of reach).
+- **Rivet Fan** (Alt, 5 s): 7 rivets at once in a wide fan (about 50 degrees), each a full rivet's damage.
+- Each extra projectile: one more rivet a shot (fanned a little either side) and one more in the Rivet Fan.
 
 ### The Arcanist
 
