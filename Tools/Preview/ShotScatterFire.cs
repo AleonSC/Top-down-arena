@@ -6,7 +6,7 @@ using UnityEngine;
 
 // SCATFIRE=<s since the shot>: the Tank Soldier's Scattergun fired once by the game's own code (its look: Game/TankGunLooks.cs):
 // you at (520, 450) aiming right at three grunts, the volley 0.1 s into the scene, the frame that long after it.
-// SCATSHAKE=0|1|2 the Screen shake setting (default 1, Low). Use with mode hud, ZOOM=2.2 CAMAT=640,450; clip.sh SCATFIRE=0:0.6:0.0333.
+// TANKGUN=1: the Flak Cannon instead. SCATSHAKE=0|1|2 the Screen shake setting (default 1, Low). Use with mode hud, ZOOM=2.2 CAMAT=640,450; clip.sh SCATFIRE=0:0.6:0.0333.
 static partial class Shot {
   static void ScatFireScene() {
     string ts = Environment.GetEnvironmentVariable("SCATFIRE");
@@ -17,7 +17,7 @@ static partial class Shot {
     foreach (var e in gm.Enemies.Values) e.Hp = 0f;
     gm.Enemies.Clear(); gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear(); gm.Props.Clear();
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
-    me.Kit = Kit.Soldier; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.Weapon(Role.Tank, Kit.Soldier, 0);
+    me.Kit = Kit.Soldier; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.Weapon(Role.Tank, Kit.Soldier, int.Parse(Environment.GetEnvironmentVariable("TANKGUN") ?? "0"));
     me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
     V2 home = new V2(520f, 450f), aimAt = home + new V2(300f, 0f);
     foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(-400f, -400f);

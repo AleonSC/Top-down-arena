@@ -9,7 +9,7 @@ namespace Arena
     ///   Scattergun      pellet streaks, a shock ring, sparks and smoke; your own shot kicks the view along your aim (easing
     ///                   back) over a light rumble; a 13 px recoil kick over 0.14 s, then a pump: the front hand slides back and
     ///                   forward (0.14 to 0.34 s) and a red shell drops out of the side. The flechette shots are ShotLooks.cs's.
-    ///   Flak Cannon     a big muzzle flash and smoke, a 0.3 s breech recoil, the orange bands glowing hot and cooling over
+    ///   Flak Cannon     sparks and smoke (no muzzle flash), your own shot panning the view, a 0.3 s breech recoil, the orange bands glowing hot and cooling over
     ///                   0.8 s. The shell is lifted off the ground on an arc with a shadow (it flies over enemies), and its
     ///                   airburst is a flash, an orange disc, two rings, shrapnel and smoke (the glow is Juice.cs's).
     ///   Riot Repeater   a small flash, a 0.09 s bolt kick, a brass casing every round and one magazine rib lighting up; its
@@ -18,7 +18,7 @@ namespace Arena
     {
         internal class TankSeen { public float T = -99f; public bool Ejected = true; }
 
-        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.15f, ScatterPushPx = 11f, ScatterPunch = 0.035f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakHeat = 0.8f, RiotKick = 0.09f, FlakLiftMax = 34f;
+        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.15f, ScatterPushPx = 11f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakPushPx = 9f, FlakShake = 0.12f, FlakHeat = 0.8f, RiotKick = 0.09f, FlakLiftMax = 34f;
 
         static readonly Rgba FlakHotOrange = new Rgba(1f, 0.7f, 0.36f), FlakWhiteHot = new Rgba(1f, 0.95f, 0.77f), FlakGrey = new Rgba(0.54f, 0.57f, 0.61f),
             ShellRed = new Rgba(0.78f, 0.25f, 0.18f), RiotBlue = new Rgba(0.5f, 0.75f, 1f), RiotFlash = new Rgba(0.85f, 0.95f, 1f),
@@ -42,8 +42,8 @@ namespace Arena
         }
 
         /// WeaponLook.TankShot of the Scattergun, the "Breacher" shot (artifact "Scattergun Impact Rework", without its muzzle
-        /// flash): a streak down each pellet's lane, a shock ring and a smoke ring, sparks and smoke; your own shot also kicks the
-        /// view along your aim with a punch-in that eases back, over a light rumble (the shell drops out after the pump).
+        /// flash): a streak down each pellet's lane, a shock ring and a smoke ring, sparks and smoke; your own shot also pans the
+        /// view along your aim, easing back, over a light rumble (TankGunPan) (the shell drops out after the pump).
         void ScattergunShot(Player owner, TankSeen s, GunShot g)
         {
             V2 dir = g.Dir, side = g.Side, at = g.At;
@@ -59,29 +59,31 @@ namespace Arena
                 float life = Rnd(0.5f, 0.9f);
                 AddPart(new Part { Kind = PDust, Pos = at + dir * Rnd(0f, 14f), Vel = dir * Rnd(60f, 200f) + side * Rnd(-70f, 70f), Life = life, Max = life, Size = Rnd(7f, 14f), Col = SmokeCol });
             }
-            if (owner != game.Me)
-                return;
-            Shake(ScatterShake);
-            if (fxShake > 0 && !fxReduced)
-            {
-                float k = fxShake == 1 ? 1f : 1.4f;  // Low (the default) is the mockup's; Full a harder kick
-                twinPushIn += dir * (ScatterPushPx * k);  // (the Twin Rifle's screen kick, TwinRifleFx.cs)
-                twinPunchIn = Mathf.Min(0.05f, twinPunchIn + ScatterPunch * k);
-            }
+            if (owner == game.Me)
+                TankGunPan(dir, ScatterPushPx, ScatterShake);
         }
 
-        /// WeaponLook.TankShot of the Flak Cannon: a big muzzle flash, sparks and smoke.
+        /// Your own Tank gun fired along `dir`: a quick pan of the view along the shot that eases back (no zoom), over a light
+        /// rumble. Uses the Twin Rifle's screen push (TwinRifleFx.cs); the Screen shake setting scales it (Off: none).
+        void TankGunPan(V2 dir, float px, float shake)
+        {
+            Shake(shake);
+            if (fxShake > 0 && !fxReduced)
+                twinPushIn += dir * (px * (fxShake == 1 ? 1f : 1.4f));  // Low (the default) 1x, Full a harder pan
+        }
+
+        /// WeaponLook.TankShot of the Flak Cannon: a few sparks and smoke (no muzzle flash); your own shot pans the view (TankGunPan).
         void FlakCannonShot(Player owner, TankSeen s, GunShot g)
         {
             V2 dir = g.Dir, side = g.Side, at = g.At;
-            AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = owner.Aim, Life = 0.08f, Max = 0.08f, Size = 44f, Col = FlakHotOrange });
-            AddPart(new Part { Kind = PFlash, Pos = at, Life = 0.09f, Max = 0.09f, Size = 18f, Col = FlakWhiteHot });
-            Sparks(at, FlakHotOrange, 8, 260f, 0.16f, 2f);
+            Sparks(at, FlakHotOrange, 5, 260f, 0.14f, 1.4f);
             for (int i = 0; i < 8; i++)
             {
                 float life = Rnd(0.5f, 0.9f);
                 AddPart(new Part { Kind = PDust, Pos = at, Vel = dir * Rnd(40f, 140f) + side * Rnd(-60f, 60f), Life = life, Max = life, Size = Rnd(6f, 10f), Col = SmokeCol });
             }
+            if (owner == game.Me)
+                TankGunPan(dir, FlakPushPx, FlakShake);
         }
 
         /// WeaponLook.TankShot of the Riot Repeater: a small flash and a brass casing every round.
