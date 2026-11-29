@@ -59,6 +59,11 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Desk mat (Nov 29)
+
+A dark placemat under the drive and the keyboard (`BuildDeskMat`): a near-black pad from just in front of the keyboard to the
+desk's back edge, with a faint stitched rim.
+
 ## Desk forward (Nov 29)
 
 The desk's back edge is at the drive's front (z −0.5), about the middle of the view (canvas y ~360); the backdrop quad reaches
