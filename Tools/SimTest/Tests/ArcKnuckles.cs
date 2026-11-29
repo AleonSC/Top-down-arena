@@ -33,8 +33,6 @@ static partial class Program
         var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", bf).GetValue(g);
         var me = g.Players[1];
         me.Weapon = Defs.Weapon(Role.Dps, Kit.Knight, 3);
-        foreach (var sl in me.Slots) if (sl.Id == AbilityId.Barrier) { sl.Charges = 0; sl.Timer = 999f; }  // (a Tank Soldier underneath: its Barrier would hold the dummies off)
-        me.BarrierT = 0f;
         me.Hp = me.MaxHp;
         float baseDmg = me.Weapon.Damage * me.Stats.DmgMult;
         Func<V2, Enemy> Dummy = at =>

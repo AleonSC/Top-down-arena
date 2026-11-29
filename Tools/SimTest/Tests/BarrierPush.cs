@@ -7,6 +7,7 @@ static partial class Program
 {
     static void BarrierPushTest(float dt)
     {
+        barriersAllowed = true;
         var s = StartBuffed(dt, 3, 0);
         Run(s, dt, 20, () => s[0].Game.Enemies.Values.Any(e => !e.Def.IsBoss && e.SpawnT <= 0f));
         var g = s[0].Game;
@@ -42,6 +43,7 @@ static partial class Program
         Run(s, dt, 0.5f, null, () => { me.BarrierT = Math.Max(me.BarrierT, 3f); me.Pos = at; });
         Check(big.Pos.DistanceTo(bigAt) < 5f, "heavy enemies aren't pushed out (moved " + big.Pos.DistanceTo(bigAt) + " px)");
         me.BarrierT = 0f;
+        barriersAllowed = false;
         s[0].Leave(""); s[1].Leave("");
     }
 }
