@@ -4,13 +4,14 @@ namespace Arena
 {
     /// Who's playing? over the 3D desk (DeskScene.cs; mockup https://claude.ai/artifact/63FpHZF3GixKARvqLkajLe), in the lobby
     /// loadout's style (DevKit.cs: its keys) instead of the flat machine's keycaps. The carousel stays in the disk rack until it's clicked
-    /// (DeskRack.cs: a hint says so); out, floating arrows beside the middle disk, PROFILE n OF m and BACK / MANAGE PROFILES /
-    /// INSERT DISK / NEW PROFILE; naming a disk opens the name box in a loadout window. The carousel's state and input are DiskCarousel.cs's own.
+    /// (DeskRack.cs: a hint says so); out, floating arrows beside the middle disk, PROFILE n OF m, a back arrow and small MANAGE PROFILES /
+    /// NEW PROFILE keys side by side (clicking the middle disk inserts it); naming a disk opens the name box in a loadout window. The carousel's
+    /// state and input are DiskCarousel.cs's own.
     public partial class ArenaApp
     {
-        static readonly Rect DeskWhoBack = new Rect(W / 2f - 430f, 644f, 110f, 50f);
-        static readonly Rect DeskWhoManage = new Rect(W / 2f - 310f, 644f, 200f, 50f), DeskWhoInsert = new Rect(W / 2f - 100f, 644f, 200f, 50f),
-            DeskWhoNew = new Rect(W / 2f + 110f, 644f, 200f, 50f);
+        // a centred pair of small keys, the back arrow to their left
+        static readonly Rect DeskWhoManage = new Rect(W / 2f - 154f, 650f, 150f, 34f), DeskWhoNew = new Rect(W / 2f + 4f, 650f, 150f, 34f),
+            DeskWhoBack = new Rect(W / 2f - 154f - 8f - 34f, 650f, 34f, 34f);
 
         const float DeskWhoFade = 0.3f;
         float deskWhoInAt = -10f;  // when an eject ended: the keys and windows fade back in over DeskWhoFade (DiskCarousel.cs)
@@ -44,7 +45,6 @@ namespace Arena
                 DrawDeskHuePicker();  // the phone's LED colour picker, modal (DeskPhone.cs)
                 return;
             }
-            var mid = WhoAt(CarMiddle);
             if (editing)
             {
                 DrawWhoEditor(new Rect(W / 2f - 250f, 590f, 500f, 118f));
@@ -62,21 +62,22 @@ namespace Arena
                 Ui.Label(new Rect(W / 2f - 250f, 572f, 500f, 18f), whoError, 13, Ui.Warn, TextAnchor.MiddleCenter);
             DrawDeskFloatArrows(live);  // glowing chevrons floating beside the middle disk (DeskRack.cs)
             GUI.enabled = live;
-            if (DkKey(DeskWhoBack, "‹ BACK", Ui.Neutral, false, 14))
+            bool back = DkKey(DeskWhoBack, "", Ui.Neutral, false, 12);
+            if (Event.current.type == EventType.Repaint)  // the back arrow, centred on its key
+                Ui.Icon(new Rect(DeskWhoBack.center.x - 11f, DeskWhoBack.center.y - 11f, 22f, 22f), PixelArt.Get("ui_back"),
+                    CrtStyle.Ink.WithAlpha(GUI.enabled ? 1f : 0.4f));
+            if (back)
                 CloseDeskRack();
             GUI.enabled = live || whoManage;
-            if (DkKey(DeskWhoManage, whoManage ? "DONE" : "MANAGE PROFILES", Ui.Neutral, whoManage, 14))
+            if (DkKey(DeskWhoManage, whoManage ? "DONE" : "MANAGE PROFILES", Ui.Neutral, whoManage, 12))
             {
                 MenuSound(Sfx.MenuKey);
                 whoManage = !whoManage;
                 whoArmed = null;
                 whoError = "";
             }
-            GUI.enabled = live && !whoManage && mid != null;
-            if (DkKey(DeskWhoInsert, "INSERT DISK", CrtStyle.Gold, false, 15) && mid != null)
-                ChooseProfile(mid.Id);
             GUI.enabled = live && !WhoFull;
-            if (DkKey(DeskWhoNew, "+  NEW PROFILE", Ui.Neutral, false, 14))
+            if (DkKey(DeskWhoNew, "+  NEW PROFILE", Ui.Neutral, false, 12))
             {
                 MenuSound(Sfx.MenuKey);
                 StartNewProfile();
