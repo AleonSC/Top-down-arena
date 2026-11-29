@@ -591,6 +591,7 @@ namespace Arena
                 DrawGreatStarRoute(p, t);  // the Great Star's ink route as you draw it (GreatStarLook.cs)
             if (p.Id == game.MyId && game.VeinDrawSlot >= 0)
                 DrawVeinDraw(p, t);  // the vein you're drawing (VeinRushLook.cs)
+            DrawVeinLineOther(p, t);  // a teammate's vein as they draw it (VeinRushLook.cs)
             if (p.Id == game.MyId && game.OathPickSlot >= 0)
                 DrawOathPick(p, t);  // Guardian's Oath waiting for you to click the ally to grab (GuardiansOathLook.cs)
             if (p.Id == game.MyId && game.OctoPickSlot >= 0)

@@ -551,6 +551,21 @@ static partial class Program
         cme.Slots[0].Id = cp.Slots[0].Id = AbilityId.None; cme.Pos = cme.Disp = guestWas; g.Zones.Clear(); run(0.2f);
         foreach (var e in g.Enemies.Values) { e.BleedT = 0f; e.BleedDps = 0f; }  // (the guest's line ran through the first dummy too)
 
+        // ...and teammates see the vein as it's drawn: the host draws, the guest's screen gets the line; closing it takes it away.
+        place(1, 500f); run(0.2f);
+        g.ShowcaseSetAbility(AbilityId.VeinRush); hp.Slots[0].Charges = 1;
+        gm2("OpenVein").Invoke(g, new object[] { hp, 0 });
+        for (int i = 0; i < 12; i++) gm2("LocalVeinDraw").Invoke(g, new object[] { hp, new V2(800f, 450f), false, 1f / 60f });
+        run(0.1f);
+        List<V2> seen;
+        int seenN = cg.VeinLines.TryGetValue(1, out seen) ? seen.Count : 0;
+        bool poolSeen = cg.Players[1].VeinPoolT > 0f;
+        gm2("CancelVein").Invoke(g, new object[] { hp });
+        run(0.1f);
+        Console.WriteLine("  vein rush seen by a teammate: {0} points, pool {1}; after closing: {2}", seenN, poolSeen, cg.VeinLines.ContainsKey(1));
+        Check(seenN >= 5 && poolSeen && !cg.VeinLines.ContainsKey(1), "teammates see the pool and the vein as it's drawn, and it's gone once the pool closes");
+        g.Zones.Clear();
+
         // Blood Brawler: with no enemy under the cursor a press does nothing and costs nothing (the string itself: suite bloodbrawler).
         g.Bullets.Clear();
         hp.Hp = 50f;

@@ -72,7 +72,7 @@ namespace Arena
         HorseBoard,   // client -> host: Interact by or in a Trojan Horse (bool: true climb in, false drop out; TrojanHorse.cs)
         BallistaMount, // client -> host: Interact by a Ballista: get on it, or off the one you ride (Ballista.cs)
         CallingSwap,  // client -> host: Swap weapon with a second-slot Soldier Calling (no body; SoldierCallings.cs)
-        VeinRush,     // client -> host: Vein Rush's pool (byte op: 0 opened, 1 closed for free, 2 pour: slot byte, count byte, the points) (VeinRush.cs)
+        VeinRush,     // client -> host: Vein Rush's pool (byte op: 0 opened, 1 closed for free, 2 pour: slot byte, count byte, the points; 3 the vein so far: count byte, the points); host -> all: (owner int, count byte, the points) the vein a player is drawing (VeinRush.cs)
 
         // Hello and Reject keep fixed values so every version can understand them, whatever else changes.
         Reject = 200,

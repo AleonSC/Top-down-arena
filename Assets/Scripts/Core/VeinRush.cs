@@ -13,7 +13,7 @@ namespace Arena
     ///     it bursts after 1 s.
     ///   - Parry (or going down, a stun, the slot changing) closes the vein for free: no cost, no cooldown.
     /// The line is drawn and ridden on your own game (LocalVeinDraw, LocalVeinCarry); Msg.VeinRush tells the host the pool
-    /// opened or closed, and carries the line on release. Bots (and the loadout preview) rush straight at the cursor instead.
+    /// opened or closed, sends the vein as it grows (the host passes it on to everyone: VeinLines), and carries the line on release. Bots (and the loadout preview) rush straight at the cursor instead.
     /// Drawn in Game/VeinRushLook.cs.
     public partial class Game
     {
@@ -53,7 +53,13 @@ namespace Arena
         public V2 VeinTip;                                 // the vein's tip, chasing the cursor
         readonly List<V2> veinCarry = new List<V2>();      // the line you're pouring along (from where you stood)
         float veinCarryS, veinCarryLen;
-        bool veinParryWas;
+        bool veinParryWas, veinLineDirty;
+        float veinSendT;
+        public const float VeinLineSendGap = 0.1f;
+
+        /// Everyone else's veins as they draw them (owner id -> the line from their feet), from Msg.VeinRush host -> all.
+        /// Drawn while that player's VeinPoolT is up (VeinRushLook.cs).
+        public readonly Dictionary<int, List<V2>> VeinLines = new Dictionary<int, List<V2>>();
 
         /// The press that opens the vein: only when the rush could go (a charge, nothing holding you in place).
         bool CanOpenVein(Player me, int slot) => me.Slots[slot].Charges > 0 && !me.Downed && me.StunT <= 0f && !me.StandOn && !Seated(me)
@@ -119,7 +125,17 @@ namespace Arena
             float d = off.Length, step = Math.Min(d, VeinTipSpeed * dt);
             if (d > 0.5f)
                 VeinTip += off / d * step;
+            int had = VeinRoute.Count;
             AddVein(me.Pos, VeinTip, VeinInkFor(me));
+            veinSendT -= dt;
+            if (VeinRoute.Count != had)
+                veinLineDirty = true;
+            if (veinLineDirty && veinSendT <= 0f)  // teammates see the vein grow, ten times a second
+            {
+                SendVein(me, 3, VeinRoute);
+                veinLineDirty = false;
+                veinSendT = VeinLineSendGap;
+            }
             if (VeinDrawT >= VeinPoolTime || InkLength(me.Pos, VeinRoute) >= VeinInkFor(me) - 1f)
                 ReleaseVein(me);  // out of time, or out of vein
             return VeinDrawSlot >= 0;
@@ -189,10 +205,11 @@ namespace Arena
             }
             var w = Proto.Begin(Msg.VeinRush);
             w.Write(op);
-            if (op == 2)
+            if (op == 2 || op == 3)
             {
                 int n = Math.Min(pts.Count, VeinMaxPoints);
-                w.Write((byte)slot);
+                if (op == 2)
+                    w.Write((byte)slot);
                 w.Write((byte)n);
                 for (int i = 0; i < n; i++)
                     w.Write(pts[i]);
@@ -211,9 +228,10 @@ namespace Arena
             byte op = r.ReadByte();
             int slot = 0;
             veinPtsScratch.Clear();
-            if (op == 2)
+            if (op == 2 || op == 3)
             {
-                slot = r.ReadByte();
+                if (op == 2)
+                    slot = r.ReadByte();
                 int n = r.ReadByte();
                 for (int i = 0; i < n; i++)
                 {
@@ -229,6 +247,12 @@ namespace Arena
 
         void HostVein(Player p, byte op, int slot, List<V2> pts)
         {
+            if (op == 3)
+            {
+                if (p.VeinPoolT > 0f)
+                    BroadcastVeinLine(p.Id, pts);  // the vein so far, for everyone else's screen
+                return;
+            }
             if (op == 0)
             {
                 if (p.Downed || !HasAbility(p, AbilityId.VeinRush))
@@ -238,8 +262,9 @@ namespace Arena
                 BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), 30f, 0.3f, Sfx.None);
                 return;
             }
-            if (p.VeinPoolT > 0f)  // out of the pool: its own untouchability goes with it
+            if (p.VeinPoolT > 0f)  // out of the pool: its own untouchability goes with it, and the vein comes off the other screens
             {
+                BroadcastVeinLine(p.Id, null);
                 if (p.InvulnT <= p.VeinPoolT + 0.01f)
                     p.InvulnT = 0f;
                 p.VeinPoolT = 0f;
@@ -340,6 +365,47 @@ namespace Arena
                 }
             }
             return hit;
+        }
+
+        /// Host: tells everyone the vein a player has drawn so far (null or empty: it's gone).
+        void BroadcastVeinLine(int owner, List<V2> pts)
+        {
+            SetVeinLine(owner, pts);
+            var w = Proto.Begin(Msg.VeinRush);
+            int n = pts == null ? 0 : Math.Min(pts.Count, VeinMaxPoints);
+            w.Write(owner);
+            w.Write((byte)n);
+            for (int i = 0; i < n; i++)
+                w.Write(pts[i]);
+            session.Broadcast(Proto.End(w));
+        }
+
+        /// A client: Msg.VeinRush host -> all (owner, count, points).
+        public void ReadVeinLine(BinaryReader r)
+        {
+            int owner = r.ReadInt32(), n = r.ReadByte();
+            veinPtsScratch.Clear();
+            for (int i = 0; i < n; i++)
+            {
+                V2 q = r.ReadV2();
+                if (q.IsFinite)
+                    veinPtsScratch.Add(q);
+            }
+            SetVeinLine(owner, veinPtsScratch);
+        }
+
+        void SetVeinLine(int owner, List<V2> pts)
+        {
+            if (pts == null || pts.Count == 0)
+            {
+                VeinLines.Remove(owner);
+                return;
+            }
+            List<V2> line;
+            if (!VeinLines.TryGetValue(owner, out line))
+                VeinLines[owner] = line = new List<V2>();
+            line.Clear();
+            line.AddRange(pts);
         }
 
         /// Host, from TickZones: a mastered trail bursts once, a second after the rush.

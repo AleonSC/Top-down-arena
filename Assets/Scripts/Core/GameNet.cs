@@ -203,6 +203,9 @@ namespace Arena
                 case Msg.StarThrow:
                     ReadStarThrow(r);  // the Great Star's route (GreatStar.cs)
                     break;
+                case Msg.VeinRush:
+                    ReadVeinLine(r);  // a teammate's Vein Rush as they draw it (VeinRush.cs)
+                    break;
                 case Msg.Spawn:
                 {
                     int n = r.ReadInt32();

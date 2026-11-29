@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
@@ -111,12 +112,37 @@ namespace Arena
         {
             var route = game.VeinRoute;
             V2 tip = game.VeinTip, from = p.Disp;
+            V2 last = DrawVeinStroke(from, route, tip, p.Aim, t, 1f);
+            float ink = Game.VeinInkFor(p), left = Mathf.Clamp01(1f - (Game.InkLength(p.Pos, route) + last.DistanceTo(tip)) / ink);
+            float time = Mathf.Clamp01(1f - game.VeinDrawT / Game.VeinPoolTime);
+            Arc(from, 34f, 5f, NeedleRed.WithAlpha(0.18f), 48);
+            if (left > 0f)
+                Arc(from, 34f, 5f, left < 0.15f ? new Rgba(1f, 0.8f, 0.35f) : NeedleRed, 48, -MathX.Tau / 4f, MathX.Tau * left);
+            if (time > 0f)
+                Arc(from, 41f, 1.5f, NeedleWhite.WithAlpha(0.55f), 48, -MathX.Tau / 4f, MathX.Tau * time);
+        }
+
+        /// A teammate's vein as they draw it (Game.VeinLines, sent ten times a second): the same vein, a little fainter, so
+        /// you can see where they're about to rush.
+        void DrawVeinLineOther(Player p, float t)
+        {
+            List<V2> line;
+            if (p.Id == game.MyId || p.VeinPoolT <= 0f || !game.VeinLines.TryGetValue(p.Id, out line) || line.Count == 0)
+                return;
+            DrawVeinStroke(p.Disp, line, line[line.Count - 1], p.Aim, t, 0.7f);
+        }
+
+        /// The vein from `from` through `route` to `tip`: glow, dark rim, red core, pale blood creeping along it, a bead every
+        /// 120 px and a needle at the tip. Returns the route's last point (or `from`).
+        V2 DrawVeinStroke(V2 from, List<V2> route, V2 tip, float aim, float t, float alpha)
+        {
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f);
             for (int layer = 0; layer < 5; layer++)
             {
                 float w = layer == 0 ? 28f + 6f * pulse : layer == 1 ? 15f : layer == 2 ? 9f : layer == 3 ? 6f : 2.6f;
                 Rgba c = layer == 0 ? NeedleRed.WithAlpha(0.12f) : layer == 1 ? NeedleRed.WithAlpha(0.22f) : layer == 2 ? new Rgba(0.23f, 0.02f, 0.06f)
                     : layer == 3 ? new Rgba(0.66f, 0.06f, 0.17f) : NeedleRed;
+                c = c.WithAlpha(c.A * alpha);
                 V2 prev = from;
                 for (int i = 0; i <= route.Count; i++)
                 {
@@ -138,30 +164,25 @@ namespace Arena
                 {
                     float a = Mathf.Max(0f, s), b = Mathf.Min(seg, s + 3f);
                     if (b > a)
-                        Line(pr + d * a, pr + d * b, 2f, NeedleWhite.WithAlpha(0.85f));
+                        Line(pr + d * a, pr + d * b, 2f, NeedleWhite.WithAlpha(0.85f * alpha));
                 }
                 for (float bead = Mathf.Ceil(along / 120f) * 120f; bead < along + seg; bead += 120f)
                     if (bead > 0f)
-                        Circle(pr + d * (bead - along), 3.2f, NeedleWhite, 10);
+                        Circle(pr + d * (bead - along), 3.2f, NeedleWhite.WithAlpha(alpha), 10);
                 along += seg;
                 pr = q;
             }
             V2 last = route.Count > 0 ? route[route.Count - 1] : from, nd = tip - last;
             if (nd.LengthSq < 1f && route.Count > 0)
                 nd = last - (route.Count > 1 ? route[route.Count - 2] : from);
-            float ang = nd.LengthSq > 0.01f ? Mathf.Atan2(nd.Y, nd.X) : p.Aim;
-            Circle(tip, 18f + 3f * pulse, NeedleRed.WithAlpha(0.22f), 16);
+            float ang = nd.LengthSq > 0.01f ? Mathf.Atan2(nd.Y, nd.X) : aim;
+            Circle(tip, 18f + 3f * pulse, NeedleRed.WithAlpha(0.22f * alpha), 16);
             V2.Axes(ang, out V2 u, out V2 v);
-            Line(tip - u * 6f, tip + u * 12f, 3.2f, NeedleWhite);  // the needle
-            Line(tip - u * 6f - v * 4f, tip - u * 2f, 1.6f, NeedleWhite);
-            Line(tip - u * 6f + v * 4f, tip - u * 2f, 1.6f, NeedleWhite);
-            float ink = Game.VeinInkFor(p), left = Mathf.Clamp01(1f - (Game.InkLength(p.Pos, route) + last.DistanceTo(tip)) / ink);
-            float time = Mathf.Clamp01(1f - game.VeinDrawT / Game.VeinPoolTime);
-            Arc(from, 34f, 5f, NeedleRed.WithAlpha(0.18f), 48);
-            if (left > 0f)
-                Arc(from, 34f, 5f, left < 0.15f ? new Rgba(1f, 0.8f, 0.35f) : NeedleRed, 48, -MathX.Tau / 4f, MathX.Tau * left);
-            if (time > 0f)
-                Arc(from, 41f, 1.5f, NeedleWhite.WithAlpha(0.55f), 48, -MathX.Tau / 4f, MathX.Tau * time);
+            var nw = NeedleWhite.WithAlpha(alpha);
+            Line(tip - u * 6f, tip + u * 12f, 3.2f, nw);  // the needle
+            Line(tip - u * 6f - v * 4f, tip - u * 2f, 1.6f, nw);
+            Line(tip - u * 6f + v * 4f, tip - u * 2f, 1.6f, nw);
+            return last;
         }
 
         /// One enemy cut (FxKind.VeinCut): a sharp slash across it, a white flash, and three drops of its blood homing back
