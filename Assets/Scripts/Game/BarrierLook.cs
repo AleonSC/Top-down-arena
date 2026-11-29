@@ -183,6 +183,16 @@ namespace Arena
                     float landed = age - delay - 0.3f;
                     if (alive && landed > 0f && landed < 0.12f)
                         flash += 0.6f * (1f - landed / 0.12f);
+                    if (alive)
+                        foreach (var fx in FxOf(FxKind.BarrierPush))
+                        {
+                            // an enemy bounced off here: the plate it touched shoves out at it, then settles
+                            float pa = fx.T / Mathf.Max(0.01f, fx.Dur);
+                            if (pa >= 1f || fx.Pos2.DistanceTo(o) > 60f || BulwarkNearest(st, (fx.Pos - fx.Pos2).Angle, t) != i)
+                                continue;
+                            offr += 9f * Mathf.Sin(Mathf.Clamp01(pa / 0.55f) * MathX.Pi);
+                            flash += 0.8f * (1f - pa);
+                        }
                     foreach (var h in st.Hits)
                     {
                         float ha = t - h.At;
@@ -262,6 +272,49 @@ namespace Arena
                     Arc(o, R * (0.4f + 0.75f * f), 4f, new Rgba(0.59f, 0.82f, 1f, 0.5f * (1f - f)), 40);
                 }
             }
+        }
+
+        /// FxKind.BarrierPush, from WorldEffects: an enemy bounced off a Barrier. A bright ripple runs along the bubble from
+        /// where it touched, a second one rolls outward, three chevrons drive out after the enemy and a white flash marks
+        /// the spot (Core/Barrier.cs).
+        void DrawBarrierPushFx(Effect fx, float f)
+        {
+            V2 o = fx.Pos2, at = fx.Pos;
+            V2 dir = (at - o).Normalized();
+            if (dir.IsZero)
+                return;
+            float a = dir.Angle, R = fx.Radius, e = BulwarkEase(f), fade = 1f - f;
+            // the ripple along the surface, spreading both ways
+            float span = 0.35f + 0.75f * e;
+            Arc(o, R + 2f, 10f * fade + 2f, new Rgba(0.45f, 0.78f, 1f, 0.55f * fade), 14, a - span / 2f, span);
+            Arc(o, R + 2f, 4f * fade + 1.5f, new Rgba(0.85f, 0.95f, 1f, 0.95f * fade), 14, a - span * 0.4f, span * 0.8f);
+            // the push rolling out
+            float span2 = 0.6f + 0.35f * e;
+            Arc(o, R + 10f + 38f * e, 5f * fade + 1f, new Rgba(0.55f, 0.85f, 1f, 0.75f * fade), 14, a - span2 / 2f, span2);
+            Arc(o, R + 4f + 22f * e, 2f, new Rgba(0.9f, 0.97f, 1f, 0.6f * fade), 10, a - span2 * 0.35f, span2 * 0.7f);
+            // chevrons driving out
+            V2 side = new V2(-dir.Y, dir.X);
+            for (int j = 0; j < 3; j++)
+            {
+                float q = Mathf.Clamp01(f * 1.4f - j * 0.14f);
+                if (q <= 0f || q >= 1f)
+                    continue;
+                V2 tip = at + dir * (14f + 40f * BulwarkEase(q) + j * 9f);
+                var c = new Rgba(0.8f, 0.95f, 1f, 0.95f * (1f - q));
+                Line(tip, tip - dir * 8f + side * 8f, 3f, c);
+                Line(tip, tip - dir * 8f - side * 8f, 3f, c);
+            }
+            // sparks thrown out from the touch
+            if (f < 0.5f)
+                for (int j = -2; j <= 2; j++)
+                {
+                    V2 sd = V2.FromAngle(a + j * 0.35f);
+                    float g = f / 0.5f;
+                    Line(at + sd * (4f + 22f * g), at + sd * (10f + 30f * g), 2f, new Rgba(1f, 1f, 1f, 0.9f * (1f - g)));
+                }
+            // the flash at the touch
+            if (f < 0.3f)
+                Circle(at, 10f * (1f - f / 0.3f), new Rgba(1f, 1f, 1f, 0.95f * (1f - f / 0.3f)), 12);
         }
     }
 }

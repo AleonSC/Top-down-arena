@@ -140,7 +140,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Barrier, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0,
-                Name = "Barrier", Icon = "bubble", Cooldown = 12f, Desc = "A bubble that stops enemy bullets.",
+                Name = "Barrier", Icon = "bubble", Cooldown = 12f, Desc = "A bubble that stops enemy bullets, throws enemies out and keeps them out.",
                 Capstone = "Bullets that hit the barrier are reflected back as your own.",
                 Bot = b => b.Danger,
             },
