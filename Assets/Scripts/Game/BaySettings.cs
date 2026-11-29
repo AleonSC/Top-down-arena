@@ -369,9 +369,9 @@ namespace Arena
             y = SetBar(y, w, "Teammate shots", "How solid other players' bullets look", ref mate, live, calm, 0.25f);
             if (Mathf.Abs(mate - mateShotAlpha) > 0.0001f)
                 SetMateShotAlpha(mate);
-            float sens = FpSensSetting;
-            y = SetBar(y, w, "First-person", "Mouse turn speed (F8 view)", ref sens, live, calm, 0.05f, FpSensText);
-            if (Mathf.Abs(sens - FpSensSetting) > 0.0001f)
+            float sens = FpvSensSetting;
+            y = SetBar(y, w, "First-person", "Mouse turn speed (F8 view)", ref sens, live, calm, 0.05f, FpvSensText);
+            if (Mathf.Abs(sens - FpvSensSetting) > 0.0001f)
                 SetFpSens(sens);
             SetLabel(y, w, "Network port", "Hosting and joining (" + Session.DefaultPort + " unless changed)");
             var pr = new Rect(w - 80f, y + 8f, 80f, 26f);

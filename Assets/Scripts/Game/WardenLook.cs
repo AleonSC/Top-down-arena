@@ -498,9 +498,9 @@ namespace Arena
         {
             V2.Axes(e.Facing, out V2 f, out V2 s);
             float p = Mathf.Sin(t * 9f + e.Id * 1.7f);  // the run cycle
-            if (FpCard)
+            if (PvCard)
             {
-                FpRioter(e, pos, r, col, t, f, s, p);  // first person: standing up (FirstPersonFigures.cs)
+                PvRioter(e, pos, r, col, t, f, s, p);  // first person: standing up (Views/Projection/StandingFigures.cs)
                 return;
             }
             if (game.Rallied(e))  // a Guard is rallying it (RiotBrains.cs): an amber ring pulses under it

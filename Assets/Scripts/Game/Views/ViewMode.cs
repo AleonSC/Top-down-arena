@@ -1,0 +1,128 @@
+using UnityEngine;
+
+namespace Arena
+{
+    /// The views (Docs/Views.md): how the arena is seen, drawing and input only (Core, the network and snapshots never
+    /// know). This file is the seam: the rest of the game calls only the View* members here and the projection's Pv*
+    /// (Projection/Projection.cs), and only these switches name a view's folder. `Tools/Views/hooks.sh` lists every hook line.
+    ///   TopDown      today's view from straight above (no folder: the default drawing)
+    ///   FirstPerson  through your eyes (FirstPerson/)
+    /// Retiring a view: delete its folder, its enum value and its cases below.
+    public enum ViewMode
+    {
+        TopDown,
+        FirstPerson,
+    }
+
+    public partial class ArenaApp
+    {
+        static readonly ViewMode[] ViewCycle = { ViewMode.TopDown, ViewMode.FirstPerson };  // F8 steps through these
+
+        ViewMode viewWant = ViewMode.TopDown;  // the player's choice (F8, PlayerPrefs "view_mode")
+        bool viewLoaded;
+        ViewMode viewAsk;     // RequestView: a view an ability asked for, for viewAskT more seconds
+        float viewAskT;
+        ViewMode viewNow;     // this frame: the view drawn (TopDown outside a run or with you off the field)
+
+        /// A projected view this frame (anything but Top-down): the arena goes through the projection's camera.
+        bool pvView => viewNow != ViewMode.TopDown;
+
+        void ViewLoad()
+        {
+            if (viewLoaded)
+                return;
+            viewLoaded = true;
+            string s = PlayerPrefs.GetString("view_mode", "");
+            if (s == "" && PlayerPrefs.GetInt("first_person", 0) == 1)
+                s = nameof(ViewMode.FirstPerson);  // (the old F8 setting)
+            if (!System.Enum.TryParse(s, out viewWant) || System.Array.IndexOf(ViewCycle, viewWant) < 0)
+                viewWant = ViewMode.TopDown;  // (a retired view's name)
+        }
+
+        void SetView(ViewMode v)
+        {
+            viewWant = v;
+            PlayerPrefs.SetString("view_mode", v.ToString());
+            PlayerPrefs.Save();
+        }
+
+        /// Show `v` for `seconds` on this screen only (e.g. an ultimate seen through your eyes), then back to the chosen view.
+        void RequestView(ViewMode v, float seconds)
+        {
+            viewAsk = v;
+            viewAskT = Mathf.Max(viewAskT, seconds);
+        }
+
+        /// Every frame (end of Update): F8, the asked-for view's clock, then each view's own input.
+        void UpdateViews()
+        {
+            ViewLoad();
+            if (Input.GetKeyDown(KeyCode.F8) && !Keybinds.Busy && GUIUtility.keyboardControl == 0)
+                SetView(ViewCycle[(System.Array.IndexOf(ViewCycle, viewWant) + 1) % ViewCycle.Length]);
+            if (viewAskT > 0f)
+                viewAskT = Mathf.Max(0f, viewAskT - Time.deltaTime);
+            var was = viewNow;
+            bool live = session.Screen == AppScreen.Game && game.Running && game.Me != null;
+            viewNow = !live ? ViewMode.TopDown : viewAskT > 0f ? viewAsk : viewWant;
+            if (!pvView)
+            {
+                pvCamReady = false;
+                pvEye = false;
+            }
+            UpdateFirstPerson(viewNow == ViewMode.FirstPerson && was != ViewMode.FirstPerson);
+        }
+
+        // --- Hooks (called from the shared drawing and input) ---------------------------------------------------------
+
+        /// DrawWorld, before the arena: the view's camera; from here Px draws through it.
+        void ViewBeginWorld()
+        {
+            pvProject = false;
+            if (viewNow == ViewMode.FirstPerson)
+                FpvBeginWorld();
+        }
+
+        /// DrawWorld, after the arena: the projected frame drawn, then the view's own overlay.
+        void ViewEndWorld()
+        {
+            if (!pvProject)
+                return;
+            PvEnd();
+            if (viewNow == ViewMode.FirstPerson)
+                FpvEndWorld();
+        }
+
+        /// The move keys (screen directions, W up) as an arena direction.
+        V2 ViewMove(V2 keys) => viewNow == ViewMode.FirstPerson ? FpvMove(keys) : UnrotateView(keys);
+
+        /// Where the view aims instead of the mouse pointer (false: aim at the pointer).
+        bool ViewAim(out V2 at)
+        {
+            at = default(V2);
+            if (viewNow != ViewMode.FirstPerson)
+                return false;
+            at = FpvAimPoint();
+            return true;
+        }
+
+        /// The view draws its own aim (the aim line and the weapon pips round you are left out).
+        bool ViewOwnsAim => viewNow == ViewMode.FirstPerson;
+
+        /// Where the crosshair is drawn (arena point).
+        V2 ViewCrosshair() => viewNow == ViewMode.FirstPerson ? FpvScreenMid() : MouseArena();
+
+        /// An enemy shot ended (ShotsGone, Juice.cs).
+        void ViewFoeShotGone(V2 pos, V2 vel, float radius, byte kind)
+        {
+            if (viewNow == ViewMode.FirstPerson)
+                FpvFoeShotGone(pos, vel, radius, kind);
+        }
+
+        /// You were hurt (JuiceMe, Juice.cs).
+        void ViewHurt(Player me)
+        {
+            if (viewNow == ViewMode.FirstPerson)
+                FpvHurt(me);
+        }
+    }
+}

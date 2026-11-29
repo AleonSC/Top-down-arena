@@ -36,7 +36,7 @@ namespace Arena
                     Circle(p.Pos + new V2(3f, 5f), hw, new Rgba(0f, 0f, 0f, 0.3f * a), 20);
                 else
                     FillRect(p.Pos.X - hw + 4f, p.Pos.Y - hh + 6f, hw * 2f, hh * 2f, new Rgba(0f, 0f, 0f, 0.3f * a));
-                FpProp(p, at);  // first person: a solid box or drum, this drawing on its top (FirstPerson.cs)
+                PvProp(p, at);  // first person: a solid box or drum, this drawing on its top (Views/Projection)
                 switch (p.Kind)
                 {
                     case PropKind.Crate:
@@ -64,7 +64,7 @@ namespace Arena
                     else
                         FillRect(at.X - hw, at.Y - hh, hw * 2f, hh * 2f, flash);
                 }
-                FpFloor();
+                PvFloor();
             }
         }
 
@@ -467,7 +467,7 @@ namespace Arena
                 float grow = Mathf.Clamp01(l.Age / 0.45f), pop = 1f + 0.25f * Mathf.Sin(grow * Mathf.PI);
                 bool near = game.MyLootInReach == l;
                 // The beam and the ring on the ground.
-                FpStandSprite(l.Pos, 0f, 0f);  // (first person: the beam stands up, the ring and shadow lie on the floor, FirstPerson.cs)
+                PvStandSprite(l.Pos, 0f, 0f);  // (first person: the beam stands up, the ring and shadow lie on the floor, Views/Projection)
                 for (int i = 0; i < 4; i++)
                 {
                     float w = (14f - i * 3f) * grow, up = (80f + i * 25f) * grow;
@@ -475,12 +475,12 @@ namespace Arena
                     Quad(l.Pos + new V2(-w, 0f), l.Pos + new V2(w, 0f), l.Pos + new V2(w * 0.4f, -up), l.Pos + new V2(-w * 0.4f, -up));
                 }
                 float pulse = 0.5f + 0.5f * Mathf.Sin(t * 4f);
-                FpFloor();
+                PvFloor();
                 Arc(l.Pos, 20f * grow, near ? 3f : 2f, rc.WithAlpha(near ? 0.9f : 0.45f + 0.2f * pulse), 28);
                 if (near)
                     Arc(l.Pos, 20f + 10f * MathX.Fmod(t * 1.5f, 1f), 2f, rc.WithAlpha(0.6f * (1f - MathX.Fmod(t * 1.5f, 1f))), 28);
                 Circle(l.Pos + new V2(0f, 2f), 10f * grow, new Rgba(0f, 0f, 0f, 0.3f), 16);  // its shadow
-                FpStandSprite(l.Pos, 0f, -26f);  // (first person: the item at head height)
+                PvStandSprite(l.Pos, 0f, -26f);  // (first person: the item at head height)
                 V2 c = l.Pos + new V2(0f, -58f - 4f * Mathf.Sin(l.Age * 2.5f) - 20f * (1f - grow));
                 if (isUp && u.Rarity == Rarity.Legendary)
                     for (int k = 0; k < 6; k++)
@@ -511,7 +511,7 @@ namespace Arena
                 // A sheen across the face as it turns toward you.
                 if (Mathf.Abs(cos) > 0.85f)
                     FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, new Rgba(1f, 1f, 1f, 0.25f * (Mathf.Abs(cos) - 0.85f) / 0.15f));
-                FpFloor();
+                PvFloor();
             }
         }
 

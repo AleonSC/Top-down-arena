@@ -1,4 +1,5 @@
 #!/bin/bash
+shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # Renders every UI screen in ui-screens.txt in one go (compiled once, rendered in parallel) and makes a contact sheet.
 #   Tools/Preview/uishots.sh                  -> Tools/Preview/out/ui/<name>.png and out/ui/sheet.png
 #   Tools/Preview/uishots.sh -r <git-ref>     -> also renders the same screens at that commit (its own code and
@@ -34,7 +35,7 @@ render() {
   local tool="$1" src="$2" out="$3"
   [ ${#FILTER[@]} -gt 0 ] || rm -rf "$out"  # (a filtered run keeps the other screens)
   mkdir -p "$out"
-  ( cd "$tool" && mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"$out/shot.exe" Stubs.cs Shot*.cs "$src"/Core/*.cs "$src"/Game/*.cs >/dev/null ) \
+  ( cd "$tool" && mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:"$out/shot.exe" Stubs.cs Shot*.cs "$src"/Core/*.cs "$src"/Game/**/*.cs >/dev/null ) \
     || { echo "compile failed in $tool" >&2; return 1; }
   list | xargs -P "$JOBS" -L 1 bash -c '
     out="$0"; tool="$1"; name="$2"; mode="$3"; wave="$4"; secs="$5"; pl="$6"; shift 6

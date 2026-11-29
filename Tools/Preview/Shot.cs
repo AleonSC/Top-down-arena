@@ -996,7 +996,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("MXFX") != null) { host.Game.Enemies.Clear(); host.Game.Bullets.Clear(); host.Game.Zones.Clear(); }  // (mastery moments: a clear floor so the keys read)
     if (Environment.GetEnvironmentVariable("FPV") != null) {  // FPV=<yaw deg>[,<pitch deg>]: the first-person view, looking that way (FirstPerson.cs)
       var fp = Environment.GetEnvironmentVariable("FPV").Split(',');
-      typeof(ArenaApp).GetField("fpView", f2).SetValue(app, true);
+      typeof(ArenaApp).GetField("viewNow", f2).SetValue(app, ViewMode.FirstPerson);
       float fyaw = 0f;
       if (fp[0] == "big") { Enemy big = null; foreach (var fe in host.Game.Enemies.Values) if (big == null || fe.Def.Radius > big.Def.Radius) big = fe; if (big != null) fyaw = (big.Disp - me.Disp).Angle; }  // FPV=big: facing the biggest enemy
       else if (fp[0] == "coin") { Coin cn = null; foreach (var fc in host.Game.Coins.Values) if (cn == null || (fc.Disp - me.Disp).Length < (cn.Disp - me.Disp).Length) cn = fc; if (cn != null) { if (Environment.GetEnvironmentVariable("FPVNEAR") != null) { var away = (me.Disp - cn.Disp).Normalized(); me.Pos = me.Disp = cn.Disp + away * float.Parse(Environment.GetEnvironmentVariable("FPVNEAR"), System.Globalization.CultureInfo.InvariantCulture); } fyaw = (cn.Disp - me.Disp).Angle; } }  // FPV=coin: facing the nearest coin or vector pickup
@@ -1010,23 +1010,23 @@ static partial class Shot {
         }
       }
       else fyaw = float.Parse(fp[0], System.Globalization.CultureInfo.InvariantCulture) * 0.017453292f;
-      typeof(ArenaApp).GetField("fpYaw", f2).SetValue(app, fyaw);
+      typeof(ArenaApp).GetField("fpvYaw", f2).SetValue(app, fyaw);
       if (Environment.GetEnvironmentVariable("FPVHIT") != null) {  // FPVHIT=<deg>[,<age s>]: a hit just came from that way, round from where you look (FirstPersonThreats.cs)
         var fh = Environment.GetEnvironmentVariable("FPVHIT").Split(',');
-        var hits = (Array)typeof(ArenaApp).GetField("fpHits", f2).GetValue(app);
+        var hits = (Array)typeof(ArenaApp).GetField("fpvHits", f2).GetValue(app);
         var h0 = hits.GetValue(0); var ht = h0.GetType();
         ht.GetField("Angle").SetValue(h0, fyaw + float.Parse(fh[0], System.Globalization.CultureInfo.InvariantCulture) * 0.017453292f);
         ht.GetField("Age").SetValue(h0, fh.Length > 1 ? float.Parse(fh[1], System.Globalization.CultureInfo.InvariantCulture) : 0.1f);
         hits.SetValue(h0, 0);
-        typeof(ArenaApp).GetField("fpHitN", f2).SetValue(app, 1);
+        typeof(ArenaApp).GetField("fpvHitN", f2).SetValue(app, 1);
       }
-      if (fp.Length > 1) typeof(ArenaApp).GetField("fpPitch", f2).SetValue(app, float.Parse(fp[1], System.Globalization.CultureInfo.InvariantCulture) * 0.017453292f);
+      if (fp.Length > 1) typeof(ArenaApp).GetField("fpvPitch", f2).SetValue(app, float.Parse(fp[1], System.Globalization.CultureInfo.InvariantCulture) * 0.017453292f);
       if (Environment.GetEnvironmentVariable("FPVWEAPON") != null) foreach (var fw in Defs.Weapons) if (fw.Id.ToString() == Environment.GetEnvironmentVariable("FPVWEAPON")) { me.Weapon = fw; break; }  // FPVWEAPON=<WeaponId>: hold that weapon (its view model)
       if (Environment.GetEnvironmentVariable("FPVKICK") != null) {  // FPVKICK=<1-0>[,<swings>]: the weapon that far into its kick (1 the moment it fires; FirstPersonWeapon.cs)
         var fk = Environment.GetEnvironmentVariable("FPVKICK").Split(',');
-        typeof(ArenaApp).GetField("fpVmKick", f2).SetValue(app, float.Parse(fk[0], System.Globalization.CultureInfo.InvariantCulture));
-        if (fk.Length > 1) typeof(ArenaApp).GetField("fpVmSwings", f2).SetValue(app, int.Parse(fk[1]));
-        typeof(ArenaApp).GetField("fpVmBeat", f2).SetValue(app, 99f);
+        typeof(ArenaApp).GetField("fpvVmKick", f2).SetValue(app, float.Parse(fk[0], System.Globalization.CultureInfo.InvariantCulture));
+        if (fk.Length > 1) typeof(ArenaApp).GetField("fpvVmSwings", f2).SetValue(app, int.Parse(fk[1]));
+        typeof(ArenaApp).GetField("fpvVmBeat", f2).SetValue(app, 99f);
       }
     }
     var glMat = typeof(ArenaApp).GetField("glMaterial", f2);

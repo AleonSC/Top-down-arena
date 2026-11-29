@@ -91,9 +91,9 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 
 | Term | Means | Code |
 |---|---|---|
-| **view** | how the arena is seen; drawing and input only, never in Core or the network (Docs/Views.md) | `ViewMode` (planned) |
+| **view** | how the arena is seen; drawing and input only, never in Core or the network (Docs/Views.md) | `ViewMode` (Game/Views/ViewMode.cs) |
 | **Top-down** | today's view from straight above | `ViewMode.TopDown` |
-| **3D** | the same game from a tilted camera, with height | `ViewMode.ThreeD` |
+| **3D** | the same game from a tilted camera, with height | `ViewMode.ThreeD` (planned) |
 | **First person** | through your character's eyes (F8) | `ViewMode.FirstPerson`, `Fpv*` (was `Fp*`, not Forbidden Path's `Game.Fp*`) |
 
 ## Places

@@ -1,4 +1,5 @@
 #!/bin/bash
+shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # Renders a game screen to a PNG without Unity: Unity is replaced by stubs (Stubs.cs) that record the GL
 # triangles and IMGUI draw calls, and shot.py composites them with Pillow.
 #   Tools/Preview/shot.sh <out-name> <mode> [wave] [seconds] [players]
@@ -159,7 +160,7 @@ set -e
 cd "$(dirname "$0")"
 R=../../Assets/Scripts
 mkdir -p out
-mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/shot.exe Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/*.cs >/dev/null
+mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/shot.exe Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs >/dev/null
 cd out
 mono shot.exe "$1" "${3:-6}" "${4:-12.2}" "${5:-1}" "$2" >/dev/null
 python3 ../shot.py "$1" "$1.png"

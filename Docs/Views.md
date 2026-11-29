@@ -1,7 +1,7 @@
 # Views: top-down, 3D and first person (design)
 
-Status: **planned** (Nov 29). Nothing built yet; the first-person view (`Game/FirstPerson*.cs`, F8) already exists and is
-step 1's starting point.
+Status: **step 1 built** (Nov 29): the seam (`Game/Views/ViewMode.cs`), the projection and first person in their folders,
+`Tools/Views/hooks.sh`. Next: step 2 (the 3D camera).
 
 ## Goal
 
@@ -26,7 +26,7 @@ Views are drawing and input only: Core, the network and snapshots never know whi
 ```
 Assets/Scripts/Game/Views/
   ViewMode.cs          the seam: ViewMode { TopDown, ThreeD, FirstPerson }, the chosen view (PlayerPrefs "view_mode"),
-                       F8 cycles, Settings row; RequestView(mode, seconds) for abilities; CurrentView this frame
+                       F8 cycles; RequestView(mode, seconds) for abilities; viewNow this frame; the hooks below
   Projection/          shared by 3D and first person (Pv*): a camera (eye, forward, fov), Px/Vtx collected and drawn far
                        to near, near-plane cut, bodies stood up as cards (PvStand/PvFloor/PvStandShot/...), walls and props
                        raised, ToUi and MouseArena through the camera
@@ -37,17 +37,19 @@ Assets/Scripts/Game/Views/
 Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 ```
 
-- **The seam**: the ~30 hook lines in `WorldRenderer.cs`, `Juice.cs`, `PropsLook.cs`, `LightingLook.cs`, `CameraLean.cs`,
-  `ArenaApp.cs`, `LaunchBlur.cs`, `WardenLook.cs`, `MenuDrawer.cs` call only `Pv*` (projection) or `ViewMode` members,
-  each a no-op in Top-down. CODEMAP gets a "Views" group listing them.
-- **Retiring**: drop `FirstPerson/` → remove its `ViewMode` value. Drop `ThreeD/` → same. Drop both → delete `Views/` and
-  the hook lines (a `Tools/Views/hooks.sh` lists them).
+- **The seam**: the hook lines in `WorldRenderer.cs`, `Juice.cs`, `PropsLook.cs`, `LightingLook.cs`, `CameraLean.cs`,
+  `ArenaApp.cs`, `LaunchBlur.cs`, `WardenLook.cs`, `CoinLook.cs`, `EnemyPresenceLook.cs` call only `Pv*` (projection) or
+  `View*` members (ViewMode.cs), each a no-op in Top-down; only the settings rows (`MenuDrawer.cs`, `BaySettings.cs`) and
+  the preview (`Tools/Preview/Shot.cs`) name first person's `Fpv*` directly. CODEMAP's "Views" group lists the files.
+- **Retiring**: drop `FirstPerson/` → remove its `ViewMode` value and cases, and the lines `Tools/Views/hooks.sh Fpv`
+  lists. Drop `ThreeD/` → same. Drop both → delete `Views/` and every line `Tools/Views/hooks.sh` lists.
+- **Prefixes**: `View*` the seam, `Pv*`/`pv*` the projection, `Fpv*`/`fpv*` first person (Forbidden Path keeps `Fp*`).
 - **Checks**: Top-down must stay pixel-identical (`Tools/RenderCheck/check.sh` IDENTICAL after each step);
   previews `VIEW=3d[,<tilt>]` and today's `FPV=` render each view with `shot.sh`.
 
 ## Steps
 
-1. **Seam and move** (no visible change): `Views/` folders, `ViewMode` (F8 cycles Top-down → First person for now),
+1. **Seam and move** (no visible change) — **built**: `Views/` folders, `ViewMode` (F8 cycles Top-down → First person for now),
    split `FirstPerson.cs` into `Projection/` (shared) and `FirstPerson/`, rename `Fp*` → `Pv*`/`Fpv*`, move `Engineer3D`'s
    `M3*` into `Models/`, `RequestView` with no caller yet. RenderCheck IDENTICAL; FPV previews unchanged.
 2. **3D camera**: `ThreeD/` camera over today's follow and zoom, tilt 50° (setting 35–70°), cards leaning back with the
