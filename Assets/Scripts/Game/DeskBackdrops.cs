@@ -24,7 +24,7 @@ namespace Arena
         {
             deskBg = 3;  // Rainy night (owner, Nov 29); the others stay, unused for now
             deskBackMat = Instantiate(deskGlassBase);
-            deskBackMesh = DeskQuad(new D3(0f, -0.3f, 7f), 12.5f, 5.3f);  // (the picture's top part, e.g. the rainy window, above the desk's back edge; its outer wall is near the camera's clear colour)
+            deskBackMesh = DeskQuad(new D3(0f, 2.2f, 7f), 12.5f, 5.3f);  // (the picture's top part, e.g. the rainy window, above the desk's back edge; its outer wall is near the camera's clear colour)
             DeskPart("Backdrop", deskBackMesh, deskBackMat);
             Color top, lamp;
             float power;
