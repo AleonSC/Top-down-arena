@@ -92,12 +92,18 @@ namespace Arena
             // A shake or a charge camera's zoom out (ChargeCameraFx.cs) moves the arena's edges in from the screen's: the
             // backdrop reaches past them by that much, so the screen's edge never shows the background undimmed.
             float more = (punchK < 0f ? -punchK * Mathf.Max(AW, AH) : 0f) + (shakeX != 0f || shakeY != 0f ? 24f : 0f);
-            if (game.RoomsOn)  // the Rooms world: behind all of it (Rooms.cs), plus a whole screen round it, so a camera at its edge
-            {                  // shows the background dimmed past the wall, never a hard edge to the undimmed one
+            if (game.RoomsOn)  // the Rooms world (Rooms.cs): dimmed inside its box, solid past its walls for a whole screen round it,
+            {                  // so a camera at its edge never shows the background outside the world
                 V2 lo = game.CurrentWorld.Min, hi = game.CurrentWorld.Max;
                 float view = Mathf.Max(AW, AH);  // (the zoom is never under 1: a view, turned any way, is under this from its centre to a corner)
                 float mx = view + LeanMaxX + 2f + more, my = view + LeanMaxY + 2f + more;
-                FillRect(lo.X - mx, lo.Y - my, hi.X - lo.X + 2f * mx, hi.Y - lo.Y + 2f * my, c);
+                float w = hi.X - lo.X, h = hi.Y - lo.Y;
+                FillRect(lo.X, lo.Y, w, h, c);
+                var outside = new Rgba(c.R, c.G, c.B, 1f);
+                FillRect(lo.X - mx, lo.Y - my, w + 2f * mx, my, outside);  // above
+                FillRect(lo.X - mx, hi.Y, w + 2f * mx, my, outside);       // below
+                FillRect(lo.X - mx, lo.Y, mx, h, outside);                 // left
+                FillRect(hi.X, lo.Y, mx, h, outside);                      // right
                 return;
             }
             if (lean.LengthSq < 0.0001f && more <= 0f)
