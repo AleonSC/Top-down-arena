@@ -326,7 +326,7 @@ namespace Arena
         {
             if (a < 0.02f || reach < 8f)
                 return;
-            a *= FpLightK(at);  // (first person: dimmer at your feet, FirstPerson.cs)
+            a *= PvLightK(at);  // (first person: dimmer at your feet, Views/Projection)
             if (a < 0.02f)
                 return;
             if (col.R + col.G + col.B < 0.3f)

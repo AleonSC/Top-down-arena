@@ -87,6 +87,15 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **recruit**, **Training Pistol** | everyone in a drill: a plain character with no class or role look, no abilities, ultimate or perks, and the Training Pistol (a weapon in no lobby list) | `Player.Recruit`, `Game.MakeRecruit`, `RecruitLook.cs`, `WeaponId.TrainingPistol`, `Training.Pistol` |
 | **Practice** | the lobby's shared room in the loadout window: the real match held between waves, PvP on, enemy spawners (never "Hangout" in text; the code still says Hangout) | `GameMode.Hangout`, `Game.Practicing`, `HangoutGame.cs`, `HangoutUi.cs` |
 
+## Views
+
+| Term | Means | Code |
+|---|---|---|
+| **view** | how the arena is seen; drawing and input only, never in Core or the network (Docs/Views.md) | `ViewMode` (Game/Views/ViewMode.cs) |
+| **Top-down** | today's view from straight above | `ViewMode.TopDown` |
+| **3D** | the same game from a tilted camera, with height | `ViewMode.ThreeD`, `Td*` |
+| **First person** | through your character's eyes (F8) | `ViewMode.FirstPerson`, `Fpv*` (was `Fp*`, not Forbidden Path's `Game.Fp*`) |
+
 ## Places
 
 | Term | Means | Code |

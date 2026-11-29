@@ -1,4 +1,5 @@
 #!/bin/bash
+shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # Renders a game screen to a PNG without Unity: Unity is replaced by stubs (Stubs.cs) that record the GL
 # triangles and IMGUI draw calls, and shot.py composites them with Pillow.
 #   Tools/Preview/shot.sh <out-name> <mode> [wave] [seconds] [players]
@@ -91,6 +92,7 @@
 # GASLOB=<s into the wind-up> (the Gas Grenadier's overhand lob: ring, arm, canister; mode hud; GasLobLook.cs).
 # GAUNTLET=<clock s> (with GRIDCORE=1 EXPANDMAP=0: the Relic Gauntlet, RelicGauntlet.cs, at that laser clock; GAUNTLETAT=<0-1800> where you stand, GAUNTLETSPOT=<n>; ZOOM=0.45 sees it whole; clip.sh ... GAUNTLET=0:7:0.1 animates it).
 # ZOOM=1.8 (the scroll-wheel zoom on you, CameraZoom.cs).
+# VIEW=3d[,<tilt deg>] (the 3D view, Game/Views/ThreeD/: tilt from straight down, 35-70, 50 by default).
 # FPV=<yaw deg>|big[,<pitch deg>] (the first-person view looking that way, FirstPerson.cs; 0 east, 90 south; big: at the biggest enemy; <EnemyType>: at the nearest one (FPVNEAR=<units> you stand that close, FPVFACE=<deg> it turned that far from you, FPVVARIANT=<EnemyVariant>); coin: at the nearest coin; FPVHIT=<deg>[,<age>] a hit just came from that way; FPVKICK=<1-0>[,<swings>] the weapon mid-kick; FPVWEAPON=<WeaponId> hold that weapon).
 # MAPSTYLE=<0-2> (the map's dress: 1 Holo, the default; 0 old, 2 Blueprint; MapStyleLook.cs). MAPVIEW=<from>,<to>,<t> (the Map key's switch: 0 minimap, 1 full map, 2 off, t of the way; MapView.cs), MAPCYCLE=<s> (a scripted M, M, M for clip.sh); with EXPANDMAP=6 ZOOM=1.5.
 # NADET=<s> (the Twin Rifle's Rocket assist that long after a launch), NADELOAD=<s> (a tube loading; TwinNadeLook.cs);
@@ -159,7 +161,7 @@ set -e
 cd "$(dirname "$0")"
 R=../../Assets/Scripts
 mkdir -p out
-mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/shot.exe Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/*.cs >/dev/null
+mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/shot.exe Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs >/dev/null
 cd out
 mono shot.exe "$1" "${3:-6}" "${4:-12.2}" "${5:-1}" "$2" >/dev/null
 python3 ../shot.py "$1" "$1.png"

@@ -71,7 +71,7 @@ namespace Arena
             drawScale = worldScale;
             BeginEndingWorld();  // a run ending: the camera eased in on the blow, the colour draining (RunEnding.cs)
             BeginLeanFrame();    // the camera lean: the arena slides, the backdrop doesn't (CameraLean.cs)
-            FpBeginWorld();      // first person: the arena drawn through your eyes from here (FirstPerson.cs)
+            ViewBeginWorld();      // a projected view (first person): the arena drawn through its camera from here (Views/ViewMode.cs)
             FillArenaBackdrop(new Rgba(0.05f, 0.06f, 0.09f, ArenaBgDim));
             bool infected = ZombieArena;  // Zombie Infection: the arena goes dark green (ZombieLook.cs)
             if (infected)
@@ -108,7 +108,9 @@ namespace Arena
             DrawEndingWorld();  // a run ending: the victory's rays and sparks (RunEnding.cs)
             DrawArenaRules(t);  // Narrow Pass's walls and Fogbound's mist (PathsUi.cs)
             DrawBlurCopies();  // a launch's blur: the world so far, smeared (LaunchBlur.cs)
-            FpEndWorld();  // first person: the walls raised, everything drawn far to near (FirstPerson.cs)
+            if (ViewOverlaysInWorld)  // (3D: on the floor, through the camera, Views/ViewMode.cs)
+                DrawPlayerOverlays(t, MouseArena(), aimLine);
+            ViewEndWorld();  // a projected view: the walls raised, everything drawn far to near (Views/ViewMode.cs)
             bool zoomed = camZoomOn;
             camZoomOn = false;  // the screen overlays below fill the screen, unzoomed (CameraZoom.cs)
             DrawMood(AW, AH);  // tint, red corners when hurt or low
@@ -118,11 +120,11 @@ namespace Arena
                 FillRect(0, 0, AW, AH, new Rgba(0f, 0f, 0f, 0.45f * EndBg));
             camZoomOn = zoomed;
 
-            if (!fpView)  // (first person: none of it, FirstPerson.cs)
+            if (!ViewOwnsAim && !ViewOverlaysInWorld)  // (first person: none of it; 3D: drawn above, Views/ViewMode.cs)
                 DrawPlayerOverlays(t, MouseArena(), aimLine);  // the aim line, and each weapon's pips, meters and charges
 
             // Crosshair
-            V2 m = fpView ? FpScreenMid() : MouseArena();  // (first person: the middle of the screen, FirstPerson.cs)
+            V2 m = ViewCrosshair();  // (first person: the middle of the screen, Views/ViewMode.cs)
             StepCursor(m, t, Keybinds.Held(KeyAction.Fire) && !fireBlocked);
             if (!cursorWantPointer)  // (over a menu or the end screen the pointer is drawn on top of the UI instead: DrawMenuCursor)
                 DrawLookMorph(CursorLook(), m, t, cursorFire, cursorMorph, cursorHist);  // CursorLooks.cs: the pointer turning into your crosshair as a run starts
@@ -257,15 +259,15 @@ namespace Arena
             DrawHeartbeatFloor(t);  // Heartbeat's stains (HeartbeatLook.cs)
             DrawTuskerFloor(t);  // Tidal Tusker's puddles and shadow (TidalTuskerLook.cs)
             foreach (var p in game.Players.Values)
-                if (!FpHidesMe(p))  // (first person: your own auras would fill the screen, FirstPerson.cs)
+                if (!PvHidesMe(p))  // (first person: your own auras would fill the screen, Views/Projection)
                     DrawPlayerAuras(p, t);
             DrawStoneCracks();  // the Stonespear's slams (StonespearLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind < Defs.SmallShot)
                 {
-                    FpStandShot(b);  // (first person, FirstPerson.cs)
+                    PvStandShot(b);  // (first person, Views/Projection)
                     DrawBigShot(b, t);
-                    FpFloor();
+                    PvFloor();
                 }
             DrawPathPatches(t);  // a hazard path's fire and pools (PathsUi.cs)
             DrawWardenYard(t);   // the Warden's searchlight, gates and doors (WardenLook.cs)
@@ -330,9 +332,9 @@ namespace Arena
                 DrawPactTimer(p, t);  // ForcePactLook.cs
             foreach (var minion in game.Minions.Values)
             {
-                FpStand(minion.Disp, minion.Def.Radius * minion.Scale);  // (first person, FirstPerson.cs)
+                PvStand(minion.Disp, minion.Def.Radius * minion.Scale);  // (first person, Views/Projection)
                 DrawMinion(minion, t);
-                FpFloor();
+                PvFloor();
             }
             SweepCloneWalls();  // CloneWallLook.cs
             SweepGolemWalls(t);  // GolemWallLook.cs
@@ -340,20 +342,20 @@ namespace Arena
             foreach (var o in game.Orbs.Values)
                 if (game.MinePickup(o.Owner) && !game.FogHides(o.Pos))  // (teammates' copies of a drop aren't shown: Core/Coins.cs)
                 {
-                    FpStandPickup(o.Disp, o.Id, 9f);  // (first person: stood up, bobbing, FirstPerson.cs)
+                    PvStandPickup(o.Disp, o.Id, 9f);  // (first person: stood up, bobbing, Views/Projection)
                     DrawOrb(o, t);
-                    FpFloor();
+                    PvFloor();
                 }
             foreach (var c in game.Coins.Values)
             {
                 if (!game.MinePickup(c.Owner) || game.FogHidesStill(c.Pos))  // (in an unseen room: hidden, RoomFog.cs)
                     continue;
-                FpStandPickup(c.Disp, c.Id, c.Radius);  // (first person, FirstPerson.cs)
+                PvStandPickup(c.Disp, c.Id, c.Radius);  // (first person, Views/Projection)
                 if (c.Vec)
                     DrawVectorPickup(c, t);  // VectorPickupLook.cs
                 else
                     DrawCoin(c, t);  // CoinLook.cs
-                FpFloor();
+                PvFloor();
             }
             DrawVectorBursts(t);  // a Stash's cache or a vector pickup flying into whoever took it (VectorGainLook.cs)
             DrawGadgets(t);  // the Magnet on the floor or thrown (GadgetLook.cs)
@@ -372,9 +374,9 @@ namespace Arena
             foreach (var e in game.Enemies.Values)
                 if (!Game.DevourUnder(e) && !Game.GutwormUnder(e) && !(game.DrillTargetOf(e, out int drillOwner) && drillOwner != game.MyId) && !(e.Dormant ? game.FogHidesStill(e.Pos) : game.FogHides(e.Pos)))  // (room fog: hidden in an unseen room unless a player is close, RoomFog.cs); the Devourer or a Gutworm underground is just its ripple (DevourerLook.cs, LarderLook.cs)
                 {
-                    FpStand(e.Disp, e.Def.Radius);  // (first person: stood up, FirstPerson.cs)
+                    PvStand(e.Disp, e.Def.Radius);  // (first person: stood up, Views/Projection)
                     DrawEnemy(e, t);
-                    FpFloor();
+                    PvFloor();
                 }
             segTol = SegTol;
             DrawDormantMarks(t);  // sleeping groups in unseen rooms: drifting z's (RoomFogLook.cs)
@@ -411,7 +413,7 @@ namespace Arena
                     continue;  // inside the Devourer (DevourerLook.cs shows them in its mouth)
                 if (LaunchHides(p))
                     continue;  // not landed yet, beamed out or mid Shadow Step: the held weapons and their arms go with the body (LaunchIntro.cs, Recall.cs)
-                FpStandPlayer(p);  // first person: stood up, or your view model (FirstPerson.cs)
+                PvStandPlayer(p);  // first person: stood up, or your view model (Views/Projection)
                 DrawPlayerWrapped(p, t);
                 DrawHeldGadget(p, t);  // GadgetLook.cs
                 if (!Game.ExcOn(p))  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword)
@@ -446,16 +448,16 @@ namespace Arena
                 DrawExcaliburOver(p, t);  // Excalibur's swing and the giant sword (ExcaliburLook.cs)
                 DrawRavagerOver(p, t);  // Blood Ravager's front legs and lash pips (BloodRavagerLook.cs)
                 DrawHeldStunGun(p, t);
-                FpFloor();
+                PvFloor();
             }
             DrawWardenNet(t);  // the Warden's net, thrown and wrapped round someone, over the bodies (HoldingCellLook.cs)
             DrawFlankArrows(t);  // a flank spawn portal behind you (SpawnPortalLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind >= Defs.SmallShot && !(enemyShotsLater && Defs.IsEnemyShot(b.Kind)))
                 {
-                    FpStandShot(b);  // (first person, FirstPerson.cs)
+                    PvStandShot(b);  // (first person, Views/Projection)
                     DrawSmallShot(b, t);
-                    FpFloor();
+                    PvFloor();
                 }
             DrawQueenSwarm(t);  // QueenLook.cs
             DrawKnightDpsTop(t);  // Caught Steel's shards, the Gauntlet lying where it hit (KnightDpsLook.cs)
@@ -546,9 +548,9 @@ namespace Arena
             foreach (var b in game.Bullets.Values)
                 if (b.Kind >= Defs.SmallShot && Defs.IsEnemyShot(b.Kind))
                 {
-                    FpStandShot(b);  // (first person, FirstPerson.cs)
+                    PvStandShot(b);  // (first person, Views/Projection)
                     DrawSmallShot(b, t);
-                    FpFloor();
+                    PvFloor();
                 }
         }
 
@@ -922,8 +924,8 @@ namespace Arena
 
         Vector3 Px(V2 p)
         {
-            if (fpProject)
-                return FpPx(p);  // first person: through your eyes (FirstPerson.cs)
+            if (pvProject)
+                return PvPx(p);  // first person: through your eyes (Views/Projection)
             if (bodyXfOn)
                 p = BodyFeelPoint(p);  // a moving body's stretch and lean (MoveFeel.cs)
             if (camZoomOn)
@@ -1183,7 +1185,7 @@ namespace Arena
 
         /// A triangle wholly off one side of the screen (screen pixels): GL would clip it to nothing anyway.
         bool OffScreen(Vector3 a, Vector3 b, Vector3 c) =>
-            cullW > 0f && !fpProject && ((a.x < 0f && b.x < 0f && c.x < 0f) || (a.y < 0f && b.y < 0f && c.y < 0f) ||
+            cullW > 0f && !pvProject && ((a.x < 0f && b.x < 0f && c.x < 0f) || (a.y < 0f && b.y < 0f && c.y < 0f) ||
                            (a.x > cullW && b.x > cullW && c.x > cullW) || (a.y > cullH && b.y > cullH && c.y > cullH));
 
         const float SegTol = 0.35f;  // px: how far a segment's middle may sit inside the true curve
