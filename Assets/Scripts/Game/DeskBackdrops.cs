@@ -10,7 +10,7 @@ namespace Arena
     ///   2 Deep field      stars, two nebulas and a ringed planet
     ///   3 Rainy night     a window onto a city's lights, rain running down it
     ///   4 Server room     racks of blinking lights in cold teal
-    /// Preview: DESK=backdrop,<0-4> shot.sh x menu.
+    /// The desk top's texture is built here too (DressDeskTop). Preview: DESK=backdrop,<0-4> shot.sh x menu.
     public partial class ArenaApp
     {
         public const int DeskBackdropCount = 5;
@@ -22,7 +22,7 @@ namespace Arena
         /// The backdrop's quad far behind the monitor, big enough to fill the view, and the desk and lamp in its colours.
         void BuildDeskBackdrop()
         {
-            deskBg = 3;  // Rainy night (owner, Nov 29); the others stay, unused for now
+            deskBg = 4;  // Server room (owner, Nov 29; Rainy night before); the others stay, unused for now
             deskBackMat = Instantiate(deskGlassBase);
             deskBackMesh = DeskQuad(new D3(0f, 2.2f, 7f), 12.5f, 5.3f);  // (the picture's top part, e.g. the rainy window, above the desk's back edge; its outer wall is near the camera's clear colour)
             DeskPart("Backdrop", deskBackMesh, deskBackMat);
@@ -209,6 +209,102 @@ namespace Arena
                     }
                 }
             }
+        }
+
+        /// The desk top's look (owner, Nov 29: "a fancy texture"): dark gunmetal with a fine carbon weave and a brushed grain, cut into
+        /// panels by bevelled seams, with circuit traces etched across it whose pads and lines glow a faint cyan (an emission map),
+        /// tiled over the desk. Built once in code (DeskTopTexture), tinted a little toward the lamp's colour.
+        void DressDeskTop()
+        {
+            var tex = DeskTopTexture(out var glow);
+            deskTopMat.mainTexture = tex;
+            deskTopMat.mainTextureScale = new Vector2(3f, 2f);
+            deskTopMat.SetTexture("_EmissionMap", glow);
+            deskTopMat.SetColor("_EmissionColor", new Color(0.25f, 0.85f, 1f) * 0.9f);
+            deskTopMat.SetFloat("_Glossiness", 0.62f);
+            deskTopMat.SetFloat("_Metallic", 0.55f);
+            deskTopMat.color = Color.Lerp(Color.white, deskKeyLight.color, 0.2f);
+        }
+
+        /// 512 px square, seamless: the albedo, and the glow (white where the traces shine).
+        static Texture2D DeskTopTexture(out Texture2D glow)
+        {
+            const int N = 512;
+            var px = new Color[N * N];
+            var gl = new Color[N * N];
+            var rnd = new System.Random(7);
+            for (int y = 0; y < N; y++)
+            {
+                float grain = (float)(new System.Random(y * 31 + 5).NextDouble()) * 0.012f;  // brushed: one value a row
+                for (int x = 0; x < N; x++)
+                {
+                    int cx = x / 6, cy = y / 6;
+                    bool warp = ((cx + cy) & 1) == 0;  // the carbon weave: alternating cells, shaded across their threads
+                    float u = warp ? (x % 6) / 5f : (y % 6) / 5f;
+                    float weave = 0.012f * Mathf.Sin(u * Mathf.PI);
+                    float v = 0.055f + grain + weave;
+                    px[y * N + x] = new Color(v * 0.95f, v * 1.05f, v * 1.3f);
+                    gl[y * N + x] = Color.black;
+                }
+            }
+            // the panel seams: every 256 px, a dark groove with a bright lip under it
+            for (int k = 0; k < N; k += 256)
+                for (int t = 0; t < N; t++)
+                    for (int w = 0; w < 3; w++)
+                    {
+                        float c = w == 2 ? 0.16f : 0.015f;
+                        px[(k + w) % N * N + t] = new Color(c, c * 1.05f, c * 1.25f);
+                        px[t * N + (k + w) % N] = new Color(c, c * 1.05f, c * 1.25f);
+                    }
+            // circuit traces: walks that run straight and turn at right angles, ending on pads
+            for (int trace = 0; trace < 26; trace++)
+            {
+                int x = rnd.Next(N), y = rnd.Next(N), dir = rnd.Next(4), len = 0, steps = 120 + rnd.Next(260);
+                float bright = 0.35f + (float)rnd.NextDouble() * 0.4f;
+                DeskPad(px, gl, N, x, y, bright);
+                for (int s = 0; s < steps; s++)
+                {
+                    if (len > 24 && rnd.Next(40) == 0)
+                    {
+                        dir = (dir + (rnd.Next(2) == 0 ? 1 : 3)) % 4;
+                        len = 0;
+                    }
+                    x = (x + (dir == 0 ? 1 : dir == 2 ? -1 : 0) + N) % N;
+                    y = (y + (dir == 1 ? 1 : dir == 3 ? -1 : 0) + N) % N;
+                    len++;
+                    for (int w = -1; w <= 1; w++)
+                    {
+                        int tx = dir % 2 == 0 ? x : (x + w + N) % N, ty = dir % 2 == 0 ? (y + w + N) % N : y;
+                        px[ty * N + tx] = w == 0 ? new Color(0.17f, 0.21f, 0.27f) : new Color(0.11f, 0.13f, 0.17f);
+                        if (w == 0)
+                            gl[ty * N + tx] = new Color(bright * 0.35f, bright * 0.35f, bright * 0.35f);
+                    }
+                }
+                DeskPad(px, gl, N, x, y, bright);
+            }
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            tex.SetPixels(px);
+            tex.Apply();
+            glow = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            glow.SetPixels(gl);
+            glow.Apply();
+            return tex;
+        }
+
+        /// A trace's round pad: a bright ring round a dark middle, glowing.
+        static void DeskPad(Color[] px, Color[] gl, int n, int cx, int cy, float bright)
+        {
+            for (int dy = -6; dy <= 6; dy++)
+                for (int dx = -6; dx <= 6; dx++)
+                {
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (d > 6f)
+                        continue;
+                    int i = ((cy + dy + n) % n) * n + (cx + dx + n) % n;
+                    bool ring = d > 3.2f;
+                    px[i] = ring ? new Color(0.22f, 0.27f, 0.34f) : new Color(0.03f, 0.035f, 0.045f);
+                    gl[i] = ring ? new Color(bright, bright, bright) : Color.black;
+                }
         }
     }
 }
