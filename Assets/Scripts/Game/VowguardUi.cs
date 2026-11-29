@@ -42,11 +42,12 @@ namespace Arena
             prof.VgChain = VowguardMotion.Pack(valor, sanct);
             prof.Save();
             session.ShareCosmetics();  // (the host refreshes its own entry; a client tells the host)
-            if (showcase != null && showcase.Me != null)
-            {
-                showcase.Me.VgChain = prof.VgChain;  // the preview plays the new chains from their first step
-                showcase.Me.VgAtV = showcase.Me.VgAtS = 0;
-            }
+            foreach (var sc in deck)
+                if (sc != null && sc.Me != null)
+                {
+                    sc.Me.VgChain = prof.VgChain;  // the preview plays the new chains from their first step
+                    sc.Me.VgAtV = sc.Me.VgAtS = 0;
+                }
         }
 
         void DrawVgEditor(Rect r, bool calm)
