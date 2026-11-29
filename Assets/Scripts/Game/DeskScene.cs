@@ -88,6 +88,7 @@ namespace Arena
             PlaceDeskDisks();
             TickDeskKeys(Time.unscaledDeltaTime);
             TickDeskLights();
+            TickDeskRack(Time.unscaledDeltaTime);
             TickDeskNeonSign();
         }
 
@@ -137,6 +138,8 @@ namespace Arena
             whoCarPos = whoCarTarget = slot;
             deskSlotProfile = slot;
             deskDiskName = whoList[slot].Name.ToUpperInvariant();
+            deskRackOpen = true;  // the disk comes back out into the carousel (DeskRack.cs)
+            deskRackOpenK = 1f;
             deskEject = true;
             deskLoad = false;
             deskT = 0f;
@@ -290,18 +293,20 @@ namespace Arena
             foreach (var d in deskDisks)
                 d.shown = false;
             float t = Time.unscaledTime;
-            bool arc = whoOpen || deskLoad && deskT < 0.4f || deskEject && deskT > DeskEjectLen - 0.4f;
+            bool arc = whoOpen && deskRackOpenK > 0.001f || deskLoad && deskT < 0.4f || deskEject && deskT > DeskEjectLen - 0.4f;  // (put away in the rack until it's clicked, DeskRack.cs)
             if (arc)
             {
                 int n = CarCount, k = 1;
                 float sink = deskLoad ? Seg(deskT, 0.05f, 0.4f) : deskEject ? 1f - Seg(deskT, DeskEjectLen - 0.4f, DeskEjectLen) : 0f;
+                if (!deskLoad && !deskEject)
+                    sink = 1f - EaseInOut(deskRackOpenK);  // rising out as the rack opens, sinking away as it's put away
                 for (int i = 0; i < n && k < DeskDiskSlots; i++)
                 {
                     float off = CarOffset(i);
                     for (int w = -1; w <= 1 && k < DeskDiskSlots; w++)
                     {
                         float o = off + w * n;
-                        if ((w != 0 && n <= 1) || Mathf.Abs(o) > 3f)
+                        if ((w != 0 && n <= 1) || Mathf.Abs(o) > 2.7f)
                             continue;
                         bool flying = (deskLoad || deskEject) && i == deskSlotProfile && Mathf.Abs(o) < 0.5f;
                         if (flying)
@@ -313,7 +318,7 @@ namespace Arena
                         r.y += (fxReduced ? 0f : Mathf.Sin(t * 1.4f + i * 1.7f) * 3f) + sink * 340f;
                         DeskCarPose(r, DeskCarDepth + Mathf.Abs(o) * 0.12f, out var pos, out var rot, out float s);
                         SetDeskDisk(d, pos, rot, s);
-                        d.dim = Mathf.Lerp(0.12f, 1f, a);  // dimmer toward the ends, as the 2D fade (drawn into its face, DrawDeskTextures)
+                        d.dim = Mathf.Lerp(0.04f, 1f, a * a * a);  // fading out hard toward the ends (owner, Nov 29; drawn into its face, DrawDeskTextures)
                     }
                 }
             }
@@ -609,6 +614,11 @@ namespace Arena
         bool DeskGuiBegin()
         {
             var e = Event.current;
+            if (DeskMode && e.type == EventType.KeyDown && GUIUtility.keyboardControl == 0 && DeskRackKey(e.keyCode))
+            {
+                e.Use();  // the rack: open it, or put the carousel away (DeskRack.cs)
+                return false;
+            }
             if (DeskMode && e.type == EventType.KeyDown && GUIUtility.keyboardControl == 0 && DeskRealKey(e.keyCode))
             {
                 e.Use();
@@ -620,7 +630,16 @@ namespace Arena
             var mp = e.mousePosition;
             DeskRay(offX + mp.x * scale, UnityEngine.Screen.height - (offY + mp.y * scale), out var o, out var d);
             if (e.type == EventType.Repaint || e.type == EventType.MouseMove || e.type == EventType.MouseDown)
+            {
                 deskHover = DeskZoom > 0.01f ? -1 : DeskPickKey(o, d);
+                deskRackHover = deskHover < 0 && DeskRackUnder(o, d);
+            }
+            if (e.type == EventType.MouseDown && e.button == 0 && deskRackHover)
+            {
+                OpenDeskRack();  // the rack clicked: the carousel comes out (DeskRack.cs)
+                e.Use();
+                return false;
+            }
             if (e.type == EventType.MouseDown && e.button == 0 && deskHover >= 0)
             {
                 var k = deskKeys[deskHover];
@@ -634,6 +653,7 @@ namespace Arena
             {
                 DrawDeskTextures();
                 DrawDeskNeonGlow();  // the sign's halo, under the menus (DeskNeonSign.cs)
+                DrawDeskRackGlow();  // the light bar's halo and the hovered rack's (DeskRack.cs)
             }
             return true;
         }
@@ -980,6 +1000,7 @@ namespace Arena
             BuildDeskDrive(dark);
             BuildDeskMonitor(graphite, dark);
             BuildDeskMat();       // the dark mat under the computer and keyboard
+            BuildDeskRack();      // the disk rack left of the PC and the light bar right of it (DeskRack.cs)
             BuildDeskKeyboard();  // back on the desk (owner, Nov 29; the neon sign stays off: BuildDeskNeonSign is kept, unused)
             BuildDeskDisks();
             deskRoot.SetActive(false);
