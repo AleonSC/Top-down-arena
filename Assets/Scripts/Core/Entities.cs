@@ -120,12 +120,14 @@ namespace Arena
         HeartDrops,
         HeartPulse,
         HeatDump,
+        Hemorrhage,
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
         HolyLanceRain,  // Holy Lance Rain's circle round the caster (HolyLanceRain.cs, HolyLanceRainLook.cs)
         HolyLanceSpear,  // one spear of Holy Lance Rain: its warning, fall, impact and healing glow
         HoneyHarvest,
         Implode,
+        ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
         IonTrail,
         Jab,
         JuggShard,
@@ -818,6 +820,9 @@ namespace Arena
         public float LeashT, LeashCd;
         public float GrazeGap;                        // host: until the next graze can count (Graze.cs)
         public int Grazes;                            // grazes this run: the host's count for everyone, a client's for its own player (Graze.cs; the HUD flashes the ultimate on a new one)
+        public int ClTarget, ClStage;                 // Implosion: the enemy Collapse is building on and its stage 1-4 (replicated; Implosion.cs); ClT: seconds since the click (replicated)
+        public float ClT;
+        public int HemoCharges = Game.HemoMax;        // Implosion's Alt, Hemorrhage: charges left (replicated; each Implosion click on an enemy gives one back)
         public int BsTarget;                          // Blood Brawler: the marked enemy (replicated; BloodBrawler.cs); BsT: the thread's time left (replicated)
         public float BsT;
         public int BsHits;                            // host: hits landed in this string

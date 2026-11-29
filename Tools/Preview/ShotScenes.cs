@@ -1218,6 +1218,7 @@ static partial class Shot {
     NeedleSwarmScene();  // NEEDLESWARM=<s held> [NSALT=<s>] (ShotNeedleSwarm.cs)
     OfudaScene();  // OFUDA=<s> (ShotOfuda.cs)
     NeedlesScene();  // NEEDLES=<s> (ShotNeedles.cs)
+    ImplosionScene();  // IMPLOSION=<s> [ZOOM=<z>] (ShotImplosion.cs)
     ThornBloomScene();  // THORNBLOOM=<s since the cast> [THORNCAP=1] (ShotThornBloom.cs)
     CannonCallScene();  // CANNON=<s since the cast> [CANNONCAP=1] (ShotCannonCall.cs)
     BambooGroveScene();  // BAMBOO=<s since the cast> [BAMBOOCAP=1] (ShotBambooGrove.cs)

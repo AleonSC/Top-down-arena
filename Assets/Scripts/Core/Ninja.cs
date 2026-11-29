@@ -1117,6 +1117,8 @@ namespace Arena
                 return;  // the Needle Swarm's burst (NeedleSwarm.cs)
             if (LocalSympathy(me, pressed, aimAt))
                 return;  // the Blood Brawler's Sympathy (BloodBrawler.cs)
+            if (LocalHemorrhage(me, pressed, aimAt))
+                return;  // the Implosion's Hemorrhage (Implosion.cs)
             if (LocalPistolWhip(me, pressed, aimAt, dt))
                 return;  // the Revolver's Pistol Whip (PistolWhip.cs)
             if (LocalScatter(me, pressed, aimAt, dt))
@@ -1414,6 +1416,11 @@ namespace Arena
             if (kind == WeaponAlt.Sympathy)
             {
                 HostSympathy(p);  // the Blood Brawler's Alt (BloodBrawler.cs)
+                return;
+            }
+            if (kind == WeaponAlt.Hemorrhage)
+            {
+                HostHemorrhage(p, target);  // the Implosion's Alt (Implosion.cs)
                 return;
             }
             if (kind == WeaponAlt.Embolus)
