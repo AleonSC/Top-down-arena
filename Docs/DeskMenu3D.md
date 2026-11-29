@@ -9,6 +9,11 @@ Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvf
 A spot light out of view above the computer shines straight down on the desk in an 18° cone (shadows on), and the cone shows as
 a soft beam of pale haze, bright at the top fading to the desk (`DeskLightCone.cs`; drawn on the UI under the menus, as the
 built-in pipeline has no volumetric light).
+## Server racks: glass doors, LEDs, solid bases (Nov 29)
+
+The Server room's racks have glass doors (a faint teal tint, a sheen, a dark frame with a lit edge, a handle) over cyan LED
+strips down both inner edges and along the top that wash the servers' faces, and stand on solid perforated bases flush with
+the floor's seam (`DeskBgServer`).
 
 ## Trackpad (Nov 29)
 

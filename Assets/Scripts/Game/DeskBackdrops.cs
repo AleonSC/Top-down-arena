@@ -189,22 +189,15 @@ namespace Arena
             Ui.RadialGlow(new Rect(240f, 60f, 800f, 520f), teal.WithAlpha(0.12f));
             for (int i = 0; i < 9; i++)
             {
-                var rack = new Rect(20f + i * 140f, 130f, 112f, 560f);
+                // the cabinet: its body down to a solid base that stands on the floor's seam (y ~714)
+                var rack = new Rect(20f + i * 140f, 130f, 112f, 542f);
                 bool middle = i == 3 || i == 4 || i == 5;
                 Ui.Fill(rack, middle ? new Color(0.03f, 0.05f, 0.065f) : new Color(0.045f, 0.06f, 0.075f));
-                Ui.RectEdge(rack, 1f, teal.WithAlpha(0.12f));
-                // its base: a wider dark plinth with a lit lip, a vented kick plate and two feet, standing on the floor's seam (y ~714)
-                var plinth = new Rect(rack.x - 5f, rack.yMax, rack.width + 10f, 18f);
-                Ui.Fill(plinth, new Color(0.02f, 0.028f, 0.036f));
-                Ui.Fill(new Rect(plinth.x, plinth.y, plinth.width, 2f), teal.WithAlpha(0.22f));
-                for (int v = 0; v < 6; v++)
-                    Ui.Fill(new Rect(plinth.x + 14f + v * 15f, plinth.y + 7f, 9f, 3f), new Color(0.008f, 0.01f, 0.014f));
-                Ui.Fill(new Rect(plinth.x + 4f, plinth.yMax, 12f, 6f), new Color(0.015f, 0.02f, 0.026f));
-                Ui.Fill(new Rect(plinth.xMax - 16f, plinth.yMax, 12f, 6f), new Color(0.015f, 0.02f, 0.026f));
+                // the servers inside, their lights blinking
                 for (int u = 0; u < 22; u++)
                 {
-                    float y = rack.y + 12f + u * 24f;
-                    Ui.Fill(new Rect(rack.x + 8f, y, rack.width - 16f, 18f), new Color(0.02f, 0.03f, 0.04f));
+                    float y = rack.y + 14f + u * 23.5f;
+                    Ui.Fill(new Rect(rack.x + 12f, y, rack.width - 24f, 17f), new Color(0.02f, 0.03f, 0.04f));
                     for (int l = 0; l < 4; l++)
                     {
                         int seed = i * 97 + u * 7 + l;
@@ -213,9 +206,33 @@ namespace Arena
                         if (!on)
                             continue;
                         var c = Hash(seed * 7 + 2) > 0.85f ? DriveAmber : Hash(seed * 11) > 0.2f ? teal : LampGreen;
-                        Ui.Fill(new Rect(rack.x + 14f + l * 10f, y + 7f, 5f, 4f), c.WithAlpha(0.9f));
+                        Ui.Fill(new Rect(rack.x + 18f + l * 10f, y + 6.5f, 5f, 4f), c.WithAlpha(0.9f));
                     }
                 }
+                // LED strips down both inner edges behind the glass, washing the servers' faces
+                for (int s = 0; s < 2; s++)
+                {
+                    float lx = s == 0 ? rack.x + 6f : rack.xMax - 9f;
+                    var strip = new Rect(lx, rack.y + 6f, 3f, rack.height - 12f);
+                    Ui.RadialGlow(new Rect(lx - 22f, rack.y - 10f, 47f, rack.height + 20f), teal.WithAlpha(0.22f));
+                    Ui.Fill(strip, teal.WithAlpha(0.85f));
+                    Ui.Fill(new Rect(lx + 1f, strip.y, 1f, strip.height), Color.Lerp(teal, Color.white, 0.6f));
+                }
+                Ui.Fill(new Rect(rack.x + 6f, rack.y + 4f, rack.width - 12f, 2f), teal.WithAlpha(0.5f));  // and one along the top
+                // the glass door: a faint teal tint, a soft sheen across its upper half, a dark frame with a lit edge, a handle
+                Ui.Fill(rack, teal.WithAlpha(0.045f));
+                Ui.RadialGlow(new Rect(rack.x - rack.width * 0.3f, rack.y - 40f, rack.width * 1.2f, rack.height * 0.55f), Color.white.WithAlpha(0.05f));
+                Ui.RectEdge(rack, 4f, new Color(0.035f, 0.045f, 0.056f));
+                Ui.RectEdge(new Rect(rack.x + 4f, rack.y + 4f, rack.width - 8f, rack.height - 8f), 1f, teal.WithAlpha(0.28f));
+                Ui.Fill(new Rect(rack.xMax - 8f, rack.y + rack.height * 0.42f, 3f, 46f), new Color(0.5f, 0.6f, 0.68f));
+                // the base: a solid block as wide as the cabinet, a lit seam over a perforated kick panel, flush to the floor
+                var bse = new Rect(rack.x - 3f, rack.yMax, rack.width + 6f, 714f - rack.yMax);
+                Ui.Fill(bse, new Color(0.024f, 0.032f, 0.04f));
+                Ui.Fill(new Rect(bse.x, bse.y, bse.width, 2f), teal.WithAlpha(0.3f));
+                for (int row = 0; row < 3; row++)
+                    for (int v = 0; v < 12; v++)
+                        Ui.Fill(new Rect(bse.x + 12f + v * 8f, bse.y + 12f + row * 8f, 4f, 4f), new Color(0.008f, 0.01f, 0.014f));
+                Ui.Fill(new Rect(bse.x, bse.yMax - 3f, bse.width, 3f), new Color(0.01f, 0.013f, 0.017f));
             }
         }
 
