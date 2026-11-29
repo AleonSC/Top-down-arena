@@ -316,6 +316,9 @@ namespace Arena
                 game.BotLevel = bot ? BotSkill.Good : BotSkill.Off;  // the smart bot; the sim tests keep the simple one
             }
             GUI.enabled = was;
+            bool m3 = DkSwitch(col.Next(28f), Model3D, "3D Engineer (prototype)");  // Engineer3D.cs
+            if (m3 != Model3D)
+                Model3D = m3;
         }
 
         // --- LABS ---------------------------------------------------------------------------------------------

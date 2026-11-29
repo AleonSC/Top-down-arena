@@ -141,6 +141,7 @@ static partial class Shot {
       // window out (PAUSESET=list: the four sections, no window); PAUSEHOW=<topic>: How to play's window beside the list;
       // PAUSERECORDS=1: the profile's cabinet; PAUSECONFIRM=1: Quit's question; PAUSEWIN=<s>: that long since its window began to slide out.
       set("pauseMenuOpen", true); if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
+      if (Environment.GetEnvironmentVariable("DESK") == "0") set("deskPref", false);  // the old look, not the 3D desk menu's (DeskMenuLook.cs)
       set("cabInstant", true);
       var inv = System.Globalization.CultureInfo.InvariantCulture;
       float pAnim = float.Parse(Environment.GetEnvironmentVariable("PAUSEANIM") ?? "1", inv);
@@ -165,6 +166,11 @@ static partial class Shot {
         typeof(ArenaApp).GetMethod("DrawPauseMenu", f2).Invoke(app, null);
         set("pauseSettings", true); typeof(ArenaApp).GetMethod("DrawPauseMenu", f2).Invoke(app, null);  // (the switch: the rows start rewriting)
         Time.unscaledTime += float.Parse(Environment.GetEnvironmentVariable("PAUSEMORPH"), inv); GUI.Log.Clear(); GL.Tris.Clear();
+      }
+      else if (pAge >= 3.5f) {  // settled: a frame first, so the rows' texts (seeded blank on the first frame, CrtKit.SeedRows) have typed in
+        var logN = GUI.Log.Count; var triN = GL.Tris.Count;
+        typeof(ArenaApp).GetMethod("DrawPauseMenu", f2).Invoke(app, null); Time.unscaledTime += 1f;
+        GUI.Log.RemoveRange(logN, GUI.Log.Count - logN); GL.Tris.RemoveRange(triN, GL.Tris.Count - triN);
       }
       typeof(ArenaApp).GetMethod("DrawPauseMenu", f2).Invoke(app, null);
       GL.ToUi = false;
@@ -420,7 +426,7 @@ static partial class Shot {
         set("inspectId", iid); set("inspectAt", Time.unscaledTime - 5f);
         typeof(ArenaApp).GetMethod("DrawInspect", f2).Invoke(app, null);
       }
-      if (Environment.GetEnvironmentVariable("LOBBYMENU") != null) { set("lobbyMenuOpen", true); set("cabInstant", true); set("drawerKey", "pause"); set("winOpenAt", Time.unscaledTime - (Environment.GetEnvironmentVariable("PAUSEAGE") != null ? float.Parse(Environment.GetEnvironmentVariable("PAUSEAGE"), System.Globalization.CultureInfo.InvariantCulture) : 10f)); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "settings") set("pauseSettings", true); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "howto") { set("pauseHowTo", true); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 2 }); set("cabWinInAt", Time.unscaledTime - 10f); } Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("DrawLobbyMenu", f2).Invoke(app, null); }  // Esc's menu (MenuDrawer.cs)
+      if (Environment.GetEnvironmentVariable("LOBBYMENU") != null) { if (Environment.GetEnvironmentVariable("DESK") == "0") set("deskPref", false); set("lobbyMenuOpen", true); set("cabInstant", true); set("drawerKey", "pause"); set("winOpenAt", Time.unscaledTime - (Environment.GetEnvironmentVariable("PAUSEAGE") != null ? float.Parse(Environment.GetEnvironmentVariable("PAUSEAGE"), System.Globalization.CultureInfo.InvariantCulture) : 10f)); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "settings") set("pauseSettings", true); if (Environment.GetEnvironmentVariable("LOBBYMENU") == "howto") { set("pauseHowTo", true); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 2 }); set("cabWinInAt", Time.unscaledTime - 10f); } Event.current.type = EventType.Repaint; if (Environment.GetEnvironmentVariable("PAUSEAGE") == null) { var logN = GUI.Log.Count; var triN = GL.Tris.Count; typeof(ArenaApp).GetMethod("DrawLobbyMenu", f2).Invoke(app, null); Time.unscaledTime += 1f; GUI.Log.RemoveRange(logN, GUI.Log.Count - logN); GL.Tris.RemoveRange(triN, GL.Tris.Count - triN); } typeof(ArenaApp).GetMethod("DrawLobbyMenu", f2).Invoke(app, null); }  // Esc's menu (a settling frame first, as the pause menu's) (MenuDrawer.cs)
       GL.ToUi = false;
     }
     else if (mode == "menu" || mode == "records" || mode == "cosmetics" || mode == "profile" || mode == "who" || mode == "whotr" || mode == "pacman")
@@ -625,6 +631,19 @@ static partial class Shot {
       int sheet = int.Parse(Environment.GetEnvironmentVariable("ENGSHEET") ?? "0");
       var begin = typeof(ArenaApp).GetMethod("BeginUiGl", f2); var at = typeof(ArenaApp).GetMethod("UiModelAt", f2);
       var cell = typeof(ArenaApp).GetMethod("DrawEngineerSheetCell", f2); var end = typeof(ArenaApp).GetMethod("EndUiGl", f2);
+      if (sheet == 2) {
+        // ENGSHEET=2: the flat Engineer (top row) and the 3D one (bottom, Engineer3D.cs) at three aims
+        GL.ToUi = true;
+        begin.Invoke(app, null);
+        for (int i = 0; i < 6; i++) {
+          at.Invoke(app, new object[] { new V2(213f + (i % 3) * 427f, i < 3 ? 190f : 500f), 6f });
+          cell.Invoke(app, new object[] { 2, i, 2.3f });
+        }
+        end.Invoke(app, null);
+        Ui.Label(new Rect(20f, 330f, 300f, 24f), "FLAT (now)", 18, Color.white, TextAnchor.MiddleLeft, true);
+        Ui.Label(new Rect(20f, 660f, 300f, 24f), "3D (prototype)", 18, Color.white, TextAnchor.MiddleLeft, true);
+        GL.ToUi = false;
+      } else {
       sheet = Math.Min(sheet, 1);
       string[][] names = { new[] { "A  Hi-vis", "B  Drafter", "C  Welder" }, new[] { "Rivet gun: rivets", "Drag Pylon", "Breach: the hammer" } };
       float[] zoom = { 8.5f, 2.2f };
@@ -638,6 +657,7 @@ static partial class Shot {
       for (int i = 0; i < 3; i++)
         Ui.Label(new Rect(63f + i * 427f, 640f, 300f, 24f), names[sheet][i], 18, Color.white, TextAnchor.MiddleCenter, true);
       GL.ToUi = false;
+      }
     }
     else if (mode == "celled")
     {
