@@ -40,14 +40,14 @@ namespace Arena
         // --- Layout (world units; left-handed, y up, the camera looks along +z) -----------------------------------------------
         const float DeskGlassW = 4.2f, DeskGlassH = DeskGlassW * H / W;    // the glass is the menu's own shape, so the zoom ends on it
         const float DeskBezelW = DeskGlassW + 0.5f;
-        const float DeskMonFront = -0.3f;                                  // the bezel's front face (z)
+        const float DeskMonFront = -1.3f;                                  // the bezel's front face (z; moved 1 forward on the desk, owner Nov 29)
         const float DeskGlassZ = DeskMonFront + 0.12f;                     // the glass's flat plane (it bulges toward you from here)
-        const float DeskDriveTop = 0.64f, DeskDriveFront = -0.45f;         // the hard drive unit the monitor sits on
+        const float DeskDriveTop = 0.64f, DeskDriveFront = -1.45f;         // the hard drive unit the monitor sits on
         const float DeskChin = 0.32f;
         static readonly D3 DeskMon = new D3(0f, DeskDriveTop + DeskChin + DeskGlassH / 2f, 0f);  // the glass's centre
         static readonly D3 DeskSlot = new D3(0f, 0.4f, DeskDriveFront);    // the floppy slot's centre, on the drive's front
         const float DeskU = 0.19f;                                         // one key unit
-        static readonly D3 DeskKb = new D3(0f, 0.03f, -1.7f);              // the keyboard's centre on the desk, just in front of the drive (above the side disks in the view)
+        static readonly D3 DeskKb = new D3(0f, 0.03f, -2.7f);              // the keyboard's centre on the desk, just in front of the drive (above the side disks in the view)
         const float DeskDiskHalf = 0.58f, DeskDiskT = 0.035f;
         const float DeskCarDepth = 3.2f;                                   // how far in front of the camera the carousel's disks float
 
@@ -984,7 +984,7 @@ namespace Arena
         /// keyboard back to the desk's edge at the drive, with a faint stitched rim round it.
         void BuildDeskMat()
         {
-            const float hx = 2.55f, z0 = -2.85f, z1 = -0.5f, top = 0.012f;
+            const float hx = 2.55f, z0 = -3.85f, z1 = -0.5f, top = 0.012f;
             float cz = (z0 + z1) / 2f, hz = (z1 - z0) / 2f;
             DeskPart("Desk mat", DeskBox(new D3(0f, top / 2f, cz), new D3(hx, top / 2f, hz)), DeskMat(new Color(0.018f, 0.02f, 0.026f), 0.08f, 0f));
             var rim = DeskMat(new Color(0.09f, 0.1f, 0.13f), 0.15f, 0f);
