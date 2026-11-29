@@ -973,10 +973,26 @@ namespace Arena
             deskBadgeMat = DeskMat(Color.white, 0.6f, 0.5f);
             BuildDeskDrive(dark);
             BuildDeskMonitor(graphite, dark);
+            BuildDeskMat();       // the dark mat under the computer and keyboard
             BuildDeskKeyboard();  // back on the desk (owner, Nov 29; the neon sign stays off: BuildDeskNeonSign is kept, unused)
             BuildDeskDisks();
             deskRoot.SetActive(false);
             deskCam.enabled = false;
+        }
+
+        /// A dark placemat on the desk under the drive and the keyboard (owner, Nov 29): a soft near-black pad from just in front of the
+        /// keyboard back to the desk's edge at the drive, with a faint stitched rim round it.
+        void BuildDeskMat()
+        {
+            const float hx = 2.55f, z0 = -2.85f, z1 = -0.5f, top = 0.012f;
+            float cz = (z0 + z1) / 2f, hz = (z1 - z0) / 2f;
+            DeskPart("Desk mat", DeskBox(new D3(0f, top / 2f, cz), new D3(hx, top / 2f, hz)), DeskMat(new Color(0.018f, 0.02f, 0.026f), 0.08f, 0f));
+            var rim = DeskMat(new Color(0.09f, 0.1f, 0.13f), 0.15f, 0f);
+            const float w = 0.025f, inset = 0.07f, ry = top + 0.001f;
+            DeskPart("Mat rim", DeskBox(new D3(0f, ry, z0 + inset), new D3(hx - inset, 0.001f, w / 2f)), rim);
+            DeskPart("Mat rim", DeskBox(new D3(0f, ry, z1 - inset), new D3(hx - inset, 0.001f, w / 2f)), rim);
+            DeskPart("Mat rim", DeskBox(new D3(-hx + inset, ry, cz), new D3(w / 2f, 0.001f, hz - inset)), rim);
+            DeskPart("Mat rim", DeskBox(new D3(hx - inset, ry, cz), new D3(w / 2f, 0.001f, hz - inset)), rim);
         }
 
         Light DeskLight(LightType type, D3 pos, D3 at, Color c, float intensity, float range, float angle, bool shadows)
