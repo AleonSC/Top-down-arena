@@ -22,8 +22,9 @@ namespace Arena
             deskPadCentre = new D3(mx, top + 0.004f, DeskKb.z + 0.12f);
             var glass = DeskMat(new Color(0.02f, 0.025f, 0.035f), 0.95f, 0.2f);
             DeskPart("Trackpad", DeskBox(deskPadCentre, new D3(PadHx, 0.004f, PadHz)), glass);
-            var rim = DeskMat(new Color(0.3f, 0.85f, 1f), 0.9f, 0f);
-            rim.SetColor("_EmissionColor", new Color(0.3f, 0.85f, 1f) * 0.9f);
+            var rim = DeskMat(BarCyan, 0.9f, 0f);
+            rim.SetColor("_EmissionColor", BarCyan * 0.9f);
+            deskPadRimMat = rim;  // (its colour follows the phone's hue, DeskPhone.cs)
             float ry = top + 0.006f, w = 0.008f;
             var c = deskPadCentre;
             DeskPart("Pad rim", DeskBox(new D3(c.x, ry, c.z - PadHz - w), new D3(PadHx + w * 2f, 0.003f, w)), rim);

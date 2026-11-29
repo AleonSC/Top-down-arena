@@ -40,6 +40,11 @@ namespace Arena
 
         void DrawDeskWhoNow(bool live, bool editing)
         {
+            if (deskHueOpen)
+            {
+                DrawDeskHuePicker();  // the phone's LED colour picker, modal (DeskPhone.cs)
+                return;
+            }
             if (editing)
             {
                 DrawWhoEditor(new Rect(W / 2f - 250f, 590f, 500f, 118f));

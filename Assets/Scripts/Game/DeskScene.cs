@@ -89,6 +89,7 @@ namespace Arena
             TickDeskKeys(Time.unscaledDeltaTime);
             TickDeskLights();
             TickDeskRack(Time.unscaledDeltaTime);
+            TickDeskPhone(Time.unscaledDeltaTime);
             TickDeskTrackpad();
             TickDeskNeonSign();
         }
@@ -634,6 +635,13 @@ namespace Arena
             {
                 deskHover = DeskZoom > 0.01f ? -1 : DeskPickKey(o, d);
                 deskRackHover = deskHover < 0 && DeskRackUnder(o, d);
+                deskPhoneHover = deskHover < 0 && !deskRackHover && DeskPhoneUnder(o, d);
+            }
+            if (e.type == EventType.MouseDown && e.button == 0 && deskPhoneHover)
+            {
+                OpenDeskHue();  // the phone clicked: the LED colour picker (DeskPhone.cs)
+                e.Use();
+                return false;
             }
             if (e.type == EventType.MouseDown && e.button == 0 && deskRackHover)
             {
@@ -654,7 +662,9 @@ namespace Arena
             {
                 DrawDeskTextures();
                 DrawDeskNeonGlow();  // the sign's halo, under the menus (DeskNeonSign.cs)
+                DrawDeskLightCone();  // the overhead light's beam (DeskLightCone.cs)
                 DrawDeskRackGlow();  // the light bar's halo and the hovered rack's (DeskRack.cs)
+                DrawDeskPhoneGlow();
             }
             return true;
         }
@@ -756,6 +766,7 @@ namespace Arena
                 foreach (var d in deskDisks)
                     d.faceMat.mainTexture = deskDiskRt;
                 DeskRackTextures(true, w, h);  // the rack's faces too (DeskRack.cs)
+                DeskPhoneTextures(true, w, h);
             }
             deskGlassMat.mainTextureScale = new Vector2(W * scale / w, H * scale / h);
             deskGlassMat.mainTextureOffset = new Vector2(offX / w, (h - offY - H * scale) / h);
@@ -770,6 +781,7 @@ namespace Arena
                 foreach (var d in deskDisks)
                     d.face.uv = CellUv(d.cell, w, h);
                 DeskRackTextures(false, w, h);
+                DeskPhoneTextures(false, w, h);
                 deskBackMesh.uv = CellUv(new Rect(0f, 0f, W, H), w, h);
             }
         }
@@ -837,6 +849,7 @@ namespace Arena
                             Ui.Fill(d.cell, diskClear.WithAlpha(1f - d.dim));
                     }
                 DrawDeskRackFaces();  // the rack's disks: each profile's own disk art (DeskRack.cs)
+                DrawDeskPhoneScreen();  // the phone's hue circle (DeskPhone.cs)
             }
             finally
             {
@@ -1005,6 +1018,8 @@ namespace Arena
             BuildDeskMonitor(graphite, dark);
             BuildDeskMat();       // the dark mat under the computer and keyboard
             BuildDeskRack();      // the disk rack left of the PC and the light bar right of it (DeskRack.cs)
+            BuildDeskPhone();     // the phone with the LED colour picker (DeskPhone.cs)
+            BuildDeskLightCone(); // a spot light above shining down in a cone (DeskLightCone.cs)
             BuildDeskKeyboard();  // back on the desk (owner, Nov 29; the neon sign stays off: BuildDeskNeonSign is kept, unused)
             BuildDeskTrackpad();  // the keyboard's trackpad (DeskTrackpad.cs)
             BuildDeskDisks();
