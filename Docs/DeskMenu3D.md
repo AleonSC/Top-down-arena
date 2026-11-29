@@ -59,6 +59,12 @@ Built from the mockup (approximate, WebGL): https://claude.ai/artifact/63FpHZF3G
 - Backdrops (`DeskBackdrops.cs`), a random one each game start: Synth horizon (the menu's scene, `DrawSynthScene`),
   Midnight study, Deep field, Rainy night, Server room; the desk top and lamp take its colours.
 
+## Underglow, real light (Nov 29)
+
+The drawn glow (the lip's emission, the cabinet's gradient skins, the UI halo) was too much and didn't wrap round the ledge. The
+strip is now real light: 7 spot lights under the front of the ledge and 4 under each side, in the gap between the ledge's edge
+and the cabinet, pointing down and a little in, per-pixel (`LightRenderMode.ForcePixel`) so all of them light the cabinet.
+
 ## Underglow, seen (Nov 29)
 
 The cabinet's front sits behind the menu's keys and its sides face away from the camera, so its glow didn't show. Now the lip's
