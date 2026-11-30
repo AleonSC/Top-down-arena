@@ -1948,14 +1948,9 @@ namespace Arena
                 p.DumpCd = Math.Max(0f, p.DumpCd - dt);  // the Railgun's Heat Dump (RailBeam.cs)
                 if (p.Weapon.Id != WeaponId.StaticShock && p.StaticOn)
                     ClearStaticShock(p);  // (StaticShock.cs)
-                if ((!IsFlameStream(p.Weapon.Id) || p.Downed) && (p.FtOn || p.FtBallOn))
-                    ClearFlameStream(p);  // (FlameStream.cs)
-                if (IsFlameStream(p.Weapon.Id))
-                {
-                    string ftSrc = CreditTo("weapon");
-                    TickFlameStream(p, dt);  // held, not fired (FlameStream.cs); it stops when you're down
-                    dmgSrc = ftSrc;
-                }
+                if ((!IsFlameStream(p.Weapon.Id) || p.Downed || !p.FtLive) && (p.FtOn || p.FtBallOn))
+                    ClearFlameStream(p);  // (FlameStream.cs: put away, down, or the weapon not in use last tick)
+                p.FtLive = false;
                 TickHiveCall(p, dt);  // Hive Call's clocks (HiveCenser.cs)
                 if (p.Weapon.Id != WeaponId.HiveCenser && p.HiveOn)
                     ClearHivePour(p);
@@ -2039,6 +2034,12 @@ namespace Arena
                     TickStonespear(p, dt);  // the slam, the hovering spears, the volley (Stonespear.cs)
                 else if (p.Weapon.Id == WeaponId.WindClash)
                     TickWindClash(p, dt);  // (WindClash.cs)
+                else if (IsFlameStream(p.Weapon.Id))
+                {
+                    string ftSrc = CreditTo("weapon");
+                    TickFlameStream(p, dt);  // the stream, its taps' cooldown and the ball; Fire is held, never a volley (FlameStream.cs)
+                    dmgSrc = ftSrc;
+                }
                 else if (p.Weapon.Id == WeaponId.WyvernStaff)
                     TickWyvernStaff(p, dt);  // the gale, the Cinder meter, the breath; Fire is held, never a volley (WyvernStaff.cs)
                 else if (p.Weapon.Id == WeaponId.FrostLance)

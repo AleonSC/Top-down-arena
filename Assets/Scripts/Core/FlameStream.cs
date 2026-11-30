@@ -63,10 +63,14 @@ namespace Arena
         public static float FtHalfW(WeaponId w, float t) => w == WeaponId.WaterGun ? 9f * (1f - 0.65f * t) + 1f : w == WeaponId.GaleGun ? 10f + 70f * t : 16f * (t + 0.3f);
 
         /// WeaponDef.Range of the stream weapons: as far as the stream reaches.
-        static float FtRangeOf(Game g, Player p, WeaponDef w, int x) => p.Def.BodyR + g.FtReach(p);
+        static float FtRangeOf(Game g, Player p, WeaponDef w, int x) => FtMuzzleOut(p) + g.FtReach(p);
 
-        /// Where the stream leaves the gun.
-        public static V2 FtMuzzle(Player p, V2 at, float aim) => at + V2.FromAngle(aim) * (p.Def.BodyR + 8f);
+        /// Where the stream leaves the gun, and how far that is from your middle.
+        public static V2 FtMuzzle(Player p, V2 at, float aim) => at + V2.FromAngle(aim) * FtMuzzleOut(p);
+        public static float FtMuzzleOut(Player p) => p.Def.BodyR + 8f;
+
+        /// How long the stream is from the muzzle to end on `cursor` (FtMinLen up to its reach).
+        public float FtLenTo(Player p, V2 at, V2 cursor) => Math.Max(FtMinLen, Math.Min(FtReach(p), cursor.DistanceTo(at) - FtMuzzleOut(p)));
 
         /// The stream's aim: your cursor's direction, held inside the cone round `facing`.
         public static float FtAimIn(float facing, float want) => facing + Math.Max(-FtConeHalf, Math.Min(FtConeHalf, MathX.WrapPi(want - facing)));
@@ -142,6 +146,7 @@ namespace Arena
         /// Host, from TickPlayers: the stream, its hits, and the ball.
         void TickFlameStream(Player p, float dt)
         {
+            p.FtLive = true;
             if (p.FtChain == null)
                 p.FtChain = new V2[FtSegs + 1];
             p.FtCool = Math.Max(0f, p.FtCool - dt);
@@ -173,7 +178,7 @@ namespace Arena
                 RetractFtChain(p.FtChain, mz, dt);
                 return;
             }
-            float reach = Math.Max(FtMinLen, Math.Min(FtReach(p), p.AimAt.DistanceTo(p.Pos)));
+            float reach = FtLenTo(p, p.Pos, p.AimAt);
             p.FtLen = EaseFtLen(p.FtLen, reach, dt);
             StepFtChain(p.FtChain, mz, want, p.FtLen, dt);
             if (p.FireCd > 0f)

@@ -1281,6 +1281,7 @@ namespace Arena
         public float FtFacing, FtLen, FtCool;  // ...the cone's middle, the stream's length, until it relights after a ball (replicated)
         public V2 FtBallPos;                // ...where the ball is (replicated)
         public byte FtBall;                 // ...the ball's durability, 0-100 (replicated)
+        public bool FtLive;                 // host: the stream weapon was in use this tick (TickFlameStream ran)
         public float FtHoldT, FtTapCd, FtBallDurF;  // host: Fire held so long, until a tap's wave can go again, the ball's durability unrounded
         public V2 FtBallVel;                // host: the ball's speed
         public V2[] FtChain;                // host: the stream's chain (each screen runs its own for the look)

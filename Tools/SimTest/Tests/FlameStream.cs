@@ -74,7 +74,7 @@ static partial class Program
         seenShots.Clear(); waves = 0;
         Step(0.8f, from + new V2(150f, 0f), true, false);
         Check(me.FtOn && mine.FtOn, "holding Fire runs the stream, and the other screen sees it");
-        Check(Math.Abs(me.FtLen - 150f) < 25f, "it reaches the cursor (" + me.FtLen.ToString("0") + " px for a cursor 150 px out)");
+        Check(Math.Abs(me.FtChain[Game.FtSegs].DistanceTo(from + new V2(150f, 0f))) < 6f, "it ends on the cursor (" + me.FtChain[Game.FtSegs].DistanceTo(from + new V2(150f, 0f)).ToString("0") + " px off)");
         Check(!g.Bullets.Values.Any(b => b.Owner == 2), "a held stream fires no bullets");
         Check(Hurt(near) > 30f && near.BurnT > 0f, "it burns what it touches (" + Hurt(near).ToString("0") + ")");
         Check(past.Hp >= 1e6f, "it stops at the cursor: an enemy past it is untouched");

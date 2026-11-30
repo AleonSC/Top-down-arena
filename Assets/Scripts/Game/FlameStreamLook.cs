@@ -70,7 +70,7 @@ namespace Arena
             if (p.Id == game.MyId)
             {
                 aim = Game.FtAimIn(p.FtFacing, (p.AimAt - p.Disp).Angle);
-                len = Mathf.Max(Game.FtMinLen, Mathf.Min(game.FtReach(p), p.AimAt.DistanceTo(p.Disp)));
+                len = game.FtLenTo(p, p.Disp, p.AimAt);
             }
             else
             {
