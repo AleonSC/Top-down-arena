@@ -516,7 +516,6 @@ namespace Arena
                 c.Dead = true;
         }
 
-        byte[] sendFrame = new byte[4096];  // reused by SendFrame: the length header and the message, one write
         static readonly byte[] keepAlive = new byte[0];
         readonly List<int> deadIds = new List<int>();  // reused by Poll
 
