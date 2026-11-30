@@ -166,6 +166,11 @@ namespace Arena
                 basePos = breach.Value + breachIn * 80f;  // (a squad forms up a little further in: its back row stands behind it)
             else if (RoomsOn && !at.HasValue)
                 basePos = RoomsRandomSpot(80f);  // anywhere on the map, away from you (Rooms.cs)
+            if (!at.HasValue && !breach.HasValue && PortalsOn && s.Form == SquadForm.Line)
+            {
+                OpenSquadPortal(s, id, basePos);  // a portal wave: the squad comes through its own portal (SpawnPortals.cs)
+                return;
+            }
             V2 fwd = breach.HasValue ? breachIn : (ArenaMid - basePos).Normalized(), across = fwd.Orthogonal();  // (through a breach: facing into the map)
             float spawnIn = SpawnRules.SpawnInOf(s.Form);  // a longer spawn-in under the squad's warning (SpawnRules.cs)
             V2 warnSum = V2.Zero;

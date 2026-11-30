@@ -47,6 +47,10 @@ The audit's findings and the owner's picks (all built; code `Core/SpawnRules.cs`
    of the wave's count (it is counted at the squads' own sizes), so a bigger party or a later wave meets bigger squads. Through a breach a line squeezes
    to 42 px spacing.
 
+8. **Squad portals**: on a portal wave a Line squad opens its own portal at its base spot (`OpenSquadPortal`, phases
+   `SquadOpening`/`SquadEmitting` = 5/6 on the wire's existing Phase byte): 1.3x, orange, opens over `SquadSpawnIn`, a member
+   out every 0.2 s with its SquadId and slot (`portalSquad`); sealed, the rest never come. Other forms spawn as before.
+
 ## Ideas not built
 
 Drop-ins on marked circles near players; a reinforcement caller enemy; an escort convoy with a loot carrier.

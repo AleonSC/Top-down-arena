@@ -80,5 +80,40 @@ static partial class Program
         var warn = g.Effects.FirstOrDefault(e => e.Kind == FxKind.SquadWarn);
         Check(warn != null && Math.Abs(warn.Dur - SpawnRules.SquadSpawnIn) < 1e-4f, "a squad comes in under its warning (" + (warn == null ? "none" : warn.Dur.ToString("0.0") + " s") + ")");
         Check(g.Enemies.Values.Where(e => e.SquadId > 0).All(e => Math.Abs(e.SpawnT - SpawnRules.SquadSpawnIn) < 0.05f), "its members spawn in for the warning's length");
+
+        // On a portal wave a Line squad comes through its own portal: opens over the warning, lets every member out.
+        var timedField = typeof(Game).GetField("timedWave", flags);
+        timedField.SetValue(g, true);
+        g.Enemies.Clear(); g.Effects.Clear();
+        var squadAt = typeof(Game).GetMethod("SpawnSquadAt", flags);
+        squadAt.Invoke(g, new object[] { a, null });
+        var sp = g.Enemies.Values.FirstOrDefault(e => e.Type == EnemyType.SpawnPortal);
+        Check(sp != null && sp.Phase == SpawnPortals.SquadOpening && g.PortalCargoCount() == a.Members.Length && g.Effects.Any(e => e.Kind == FxKind.SquadWarn),
+            "a Line squad on a portal wave opens its own squad portal under its warning (" + g.PortalCargoCount() + " inside)");
+        int sid = 0;
+        for (int i = 0; i < 300 && sp != null && g.Enemies.ContainsKey(sp.Id); i++)
+        {
+            foreach (var p in ps) p.Pos = Game.ArenaMid;
+            sp.Hp = sp.MaxHp;
+            s[0].Poll(); g.FixedStep(dt, new PlayerInput()); g.Update(dt);
+            var m = g.Enemies.Values.FirstOrDefault(e => e.SquadId > 0);
+            if (m != null) sid = m.SquadId;
+            foreach (var e in g.Enemies.Values) if (e.Type != EnemyType.SpawnPortal) e.Hp = e.MaxHp;
+        }
+        int outCount = g.Enemies.Values.Count(e => e.SquadId == sid && sid > 0);
+        Console.WriteLine("  squad portal: {0} of {1} members out, squad {2}", outCount, a.Members.Length, sid);
+        Check(outCount == a.Members.Length && g.PortalCargoCount() == 0, "the squad steps out of it, every member in its squad");
+        g.Enemies.Clear();
+        squadAt.Invoke(g, new object[] { a, null });
+        sp = g.Enemies.Values.First(e => e.Type == EnemyType.SpawnPortal);
+        int before = g.Score;
+        typeof(Game).GetMethod("PortalSealed", flags).Invoke(g, new object[] { sp });
+        g.Enemies.Remove(sp.Id);
+        Check(g.PortalCargoCount() == 0 && g.Score == before + a.Members.Length * SpawnPortals.SealScore, "sealing a squad portal cancels the squad and pays for each member");
+        var ring2 = new SquadDef { Name = "Riot", Form = SquadForm.RiotLine, Members = new[] { EnemyType.Grunt, EnemyType.Grunt } };
+        g.Enemies.Clear();
+        squadAt.Invoke(g, new object[] { ring2, null });
+        Check(!g.Enemies.Values.Any(e => e.Type == EnemyType.SpawnPortal), "other forms keep their own way in (a Riot Line: no portal)");
+        timedField.SetValue(g, false);
     }
 }

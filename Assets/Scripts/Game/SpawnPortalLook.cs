@@ -8,13 +8,14 @@ namespace Arena
     ///             bits stream in along 8 spokes over a round floor grid; violet, or red for a flank (it opens slower).
     ///   emitting  the lit segments chase round the ring, the core blinks like a cursor, chevrons show the burst's way.
     ///   closing   the whole thing shrinks shut.
+    /// A squad's portal (a Line squad on a portal wave) is orange and 1.3x the size, under the squad's warning.
     /// Flank portals also put a red arrow round your own player, pointing at the portal (DrawFlankArrows).
     /// Clients time the opening and closing from when they saw the phase change (the cargo and timers stay on the host).
     public partial class ArenaApp
     {
         static readonly Rgba PortalViolet = new Rgba(0.78f, 0.35f, 1f), PortalFlank = new Rgba(1f, 0.25f, 0.3f), PortalCore = new Rgba(0.05f, 0.02f, 0.09f);
 
-        struct PortalSeen { public byte Phase; public float Since; }
+        struct PortalSeen { public byte Phase; public float Since; public bool Squad; }  // Squad: it was a squad's portal (kept through its closing)
         readonly Dictionary<int, PortalSeen> portalSeen = new Dictionary<int, PortalSeen>();
 
         /// Seconds since this portal entered its current phase, on this machine.
@@ -26,7 +27,8 @@ namespace Arena
             {
                 if (portalSeen.Count > 64)
                     portalSeen.Clear();
-                s = new PortalSeen { Phase = e.Phase, Since = now };
+                bool squad = SpawnPortals.IsSquad(e.Phase) || portalSeen.TryGetValue(e.Id, out s) && s.Squad;
+                s = new PortalSeen { Phase = e.Phase, Since = now, Squad = squad };
                 portalSeen[e.Id] = s;
             }
             return now - s.Since;
@@ -35,9 +37,11 @@ namespace Arena
         void DrawSpawnPortal(Enemy e, V2 pos, float r, bool flash, bool spawning, float t)
         {
             float age = PortalAge(e);
-            bool flank = SpawnPortals.IsFlank(e.Phase);
-            var col = flank ? PortalFlank : PortalViolet;
-            float open = SpawnPortals.IsOpening(e.Phase) ? Mathf.Clamp01(age / (flank ? SpawnPortals.FlankOpenTime : SpawnPortals.OpenTime)) : 1f;
+            bool flank = SpawnPortals.IsFlank(e.Phase), squad = portalSeen[e.Id].Squad;
+            var col = flank ? PortalFlank : squad ? Game.SquadWarnColor : PortalViolet;
+            if (squad)
+                r = e.Def.Radius * SpawnPortals.SquadScale;  // a squad's portal: bigger, orange (Core/SpawnPortals.cs OpenSquadPortal)
+            float open = SpawnPortals.IsOpening(e.Phase) ? Mathf.Clamp01(age / SpawnPortals.OpenTimeOf(e.Phase)) : 1f;
             float size = e.Phase == SpawnPortals.Closing ? 1f - Mathf.Clamp01(age / SpawnPortals.CloseTime) : 1f;
             if (spawning)
                 size *= 0.4f;

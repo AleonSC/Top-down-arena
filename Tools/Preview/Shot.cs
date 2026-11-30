@@ -544,6 +544,19 @@ static partial class Shot {
       pput(EnemyType.Grunt, b.Pos + fwd * 55f + fwd.Orthogonal() * 18f).Facing = b.Facing;
       pput(EnemyType.Swarmer, b.Pos + fwd * 110f - fwd.Orthogonal() * 20f).Facing = b.Facing;
       pput(EnemyType.Grunt, b.Pos + fwd * 170f + fwd.Orthogonal() * 6f).Facing = b.Facing;
+      if (Environment.GetEnvironmentVariable("SQUADPORTAL") != null) {  // SQUADPORTAL=1: a Line squad's portal opening (orange, bigger, under its warning) and one letting the squad out
+        var osp = typeof(Game).GetMethod("OpenSquadPortal", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        pg.Effects.Clear();
+        osp.Invoke(pg, new object[] { Game.Squads[1], 901, new V2(330f, 130f) });
+        var sqa = System.Linq.Enumerable.Last(pg.Enemies.Values, e => e.Type == EnemyType.SpawnPortal); sqa.SpawnT = 0f; sqa.Spawning = false; sqa.Disp = sqa.Pos; phase(sqa, SpawnPortals.SquadOpening, 0.8f);
+        foreach (var fx in pg.Effects) fx.T = 0.8f;
+        osp.Invoke(pg, new object[] { Game.Squads[2], 902, new V2(1000f, 800f) });
+        var sqb = System.Linq.Enumerable.Last(pg.Enemies.Values, e => e.Type == EnemyType.SpawnPortal); sqb.SpawnT = 0f; sqb.Spawning = false; sqb.Disp = sqb.Pos; phase(sqb, SpawnPortals.SquadEmitting, 0.3f);
+        pg.Effects.RemoveAll(fx => fx.T < 0.5f && fx.Pos.DistanceTo(sqb.Pos) < 1f);
+        V2 sf = V2.FromAngle(sqb.Facing);
+        pput(EnemyType.Brute, sqb.Pos + sf * 60f).Facing = sqb.Facing;
+        pput(EnemyType.Brute, sqb.Pos + sf * 120f + sf.Orthogonal() * 25f).Facing = sqb.Facing;
+      }
       if (Environment.GetEnvironmentVariable("PORTALSURGE") != null) foreach (var o in new[] { a, b, c }) o.Winding = true;  // PORTALSURGE=1: a surge is on (faster chase, more bits)
       var sealAt = Environment.GetEnvironmentVariable("PORTALSEAL");  // PORTALSEAL=<0-1>: a portal shot closed that far through its flash, by the opening one
       if (sealAt != null) pg.Effects.Add(new Effect { Kind = FxKind.PortalSeal, Pos = new V2(1050f, 330f), Color = new Rgba(0.78f, 0.35f, 1f), Radius = d.Radius, Dur = SpawnPortals.SealFx, T = SpawnPortals.SealFx * float.Parse(sealAt, System.Globalization.CultureInfo.InvariantCulture) });
