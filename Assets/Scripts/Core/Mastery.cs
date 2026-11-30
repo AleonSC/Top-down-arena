@@ -51,7 +51,7 @@ namespace Arena
         bool casting, castMastered;
         float castPower = 1f;
         int castHits;
-        string dmgSrc;         // set around a hit: "weapon" or "shot" (null: not known; Combat.cs). A weapon's swings, beams,
+        string dmgSrc;         // set around a hit: "weapon", "shot" or "minion" (null: not known; Combat.cs, RunBreakdown.cs). A weapon's swings, beams,
                                // lobbed shots and lasting hits that land after it fired are credited with CreditTo.
 
         /// Credit the hits that follow to `src` ("weapon", "shot" or null); returns the old value, to put back after.

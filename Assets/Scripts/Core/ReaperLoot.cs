@@ -147,7 +147,7 @@ namespace Arena
         {
             if (e.Hp <= 0f || e.Def.IsBoss || e.Def.Xp <= 0 || e.Hp >= e.MaxHp * p.Stats.ReapBelow)
                 return;
-            p.Run.DamageDealt += e.Hp;
+            CreditDealt(p, e.Hp);
             e.Hp = 0f;
             e.LastHitBy = p.Id;
             if (!p.Downed)

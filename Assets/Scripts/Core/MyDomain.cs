@@ -97,7 +97,7 @@ namespace Arena
             if (Players.TryGetValue(e.LastHitBy, out p))
             {
                 float extra = dmg - dmg / e.DomainMult;  // (the stored hits were counted as they were stored: only the bonus is new)
-                p.Run.DamageDealt += Math.Min(extra, Math.Max(0f, e.Hp));
+                CreditDealt(p, Math.Min(extra, Math.Max(0f, e.Hp)));
                 p.Run.BiggestHit = Math.Max(p.Run.BiggestHit, dmg);
             }
             e.Hp -= dmg;

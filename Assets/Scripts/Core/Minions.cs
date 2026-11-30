@@ -302,7 +302,7 @@ namespace Arena
                     expired.Add(m);
                     continue;
                 }
-                dmgSrc = WeaponCompanion(m, owner) ? "weapon" : null;  // a summoner weapon's companions are the weapon (its bites, blasts and shots)
+                dmgSrc = WeaponCompanion(m, owner) ? "weapon" : "minion";  // a summoner weapon's companions are the weapon (its bites, blasts and shots); the rest count as minions (RunBreakdown.cs)
                 if (m.T >= 0f)
                 {
                     m.T -= dt;

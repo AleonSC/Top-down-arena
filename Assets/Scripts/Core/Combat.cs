@@ -94,6 +94,7 @@ namespace Arena
                 amount -= soak;
             }
             p.Run.DamageTaken += Math.Min(amount, Math.Max(0f, p.Hp));
+            NoteTaken(p, Math.Min(amount, Math.Max(0f, p.Hp)), source);  // by what, and where (RunBreakdown.cs)
             DamageEvent?.Invoke(p, Math.Min(amount, Math.Max(0f, p.Hp)), source);
             lastTaken = Math.Max(0f, amount);
             if (!IsHemomancer(p))  // a Hemomancer never takes wounds (owner Nov 26): its health is its resource
@@ -1151,6 +1152,7 @@ namespace Arena
             if (killer != null && e.Def.Xp > 0)
             {
                 killer.Run.Kills++;
+                NoteKill(killer, e.Type);
                 if (e.Elite)
                     killer.Run.EliteKills++;
                 if (e.Def.IsBoss)
@@ -1308,7 +1310,7 @@ namespace Arena
                     Slow(e, 2f, 1f - s.SlowOnHit);
                 }
                 e.LastHitBy = attacker;
-                p.Run.DamageDealt += Math.Min(dmg, Math.Max(0f, e.Hp));
+                CreditDealt(p, Math.Min(dmg, Math.Max(0f, e.Hp)));
                 if (e.Def.IsBoss)
                     p.Run.BossDamage += Math.Min(dmg, Math.Max(0f, e.Hp));
                 p.Run.BiggestHit = Math.Max(p.Run.BiggestHit, dmg);
@@ -1544,7 +1546,7 @@ namespace Arena
             Player p;
             if (Players.TryGetValue(by, out p))
             {
-                p.Run.DamageDealt += Math.Min(dmg, Math.Max(0f, e.Hp));
+                CreditDealt(p, Math.Min(dmg, Math.Max(0f, e.Hp)));
                 if (e.Def.IsBoss)
                     p.Run.BossDamage += Math.Min(dmg, Math.Max(0f, e.Hp));
                 e.LastHitBy = by;

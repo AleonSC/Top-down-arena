@@ -430,7 +430,7 @@ static partial class Program
         Test("eclipse", "the Eclipse's five phases and Totality", () => EclipseTest(Dt)),
         Test("variety", "elite traits and squads", () => VarietyTest(Dt)),
         Test("devourer", "the Devourer's three phases and last meal", () => DevourerTest(Dt)),
-        Test("recentruns", "Records > Recent runs: the run's curve, its file, the profile's run log", () => RecentRunsTest(Dt)),
+        Test("recentruns", "Records > Recent runs: the run's curve, its file, the profile's run log, the breakdowns (by source, enemy, what hurt you, where)", () => RecentRunsTest(Dt), () => RunBreakdownTest(Dt)),
         Test("pacman", "the Pac-Man maze game: maze, steering, tunnel, dots and pellets, the four role ghosts, lives, levels, the ghost house, co-op", () => PacmanTest(Dt)),
         Test("corelayouts", "core layouts (Docs/Mockups/core-layouts.html): ten floor plans for the Grid core, door lanes and the gate floor clear, one a run, a new one each Campaign map, synced and saved", () => CoreLayoutsTest(Dt)),
         Test("floorgrid", "the 50 px floor grid: the arena floor plans, cell layouts and pit variants, rolled room cover, the Survival room and the Wall Kick panels all sit on it", () => FloorGridTest()),

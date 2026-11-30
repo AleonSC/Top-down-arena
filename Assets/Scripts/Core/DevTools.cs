@@ -262,7 +262,7 @@ namespace Arena
                     continue;
                 if (p != null)
                 {
-                    p.Run.DamageDealt += e.Hp;
+                    CreditDealt(p, e.Hp);
                     if (e.Def.IsBoss)
                         p.Run.BossDamage += e.Hp;
                 }

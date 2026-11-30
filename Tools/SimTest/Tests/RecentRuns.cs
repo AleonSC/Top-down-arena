@@ -42,7 +42,7 @@ static partial class Program
         Check(back != null && back.Samples[1].V.Length == 1 && back.Samples[5].Get(1, TL.Dealt) == 1600f && back.Samples[5].Boss && !back.Samples[4].Boss, "a late joiner and the boss flag survive saving");
         string text = t.ToText();
         Check(RunTimeline.Parse(text.Substring(0, text.Length / 2)) == null, "a cut-off file is refused");
-        Check(RunTimeline.Parse(text.Replace("runlog 1", "runlog 99")) == null, "a newer format is refused");
+        Check(RunTimeline.Parse(text.Replace("runlog " + RunTimeline.FormatVersion, "runlog 99")) == null, "a newer format is refused");
         Check(RunTimeline.Parse("garbage") == null, "a file that isn't a timeline is refused");
 
         // The profile's log line carries the run's summary, and older lines still load.
@@ -217,5 +217,44 @@ static partial class Program
             Profile.Folder = was;
             try { Directory.Delete(folder2, true); } catch (IOException) { }
         }
+    }
+
+    /// The Tier 2 breakdowns (RunBreakdown.cs, Docs/RecentRuns.md phase 2): they add up to the totals, reach a guest with the
+    /// final tallies, and come back from the run file.
+    static void RunBreakdownTest(float dt)
+    {
+        int port = nextPort++;
+        var host = HostAs(new Session { AutoStart = 2, StartWave = 3 }, port, true, "Host", Role.Dps);
+        var client = JoinAs(port, true, "Friend", Role.Tank, 0);
+        var s = new[] { host, client };
+        WaitForGame(host, client, dt);
+        var g = host.Game;
+        Run(s, dt, 40f, () => g.Players.Values.All(p => p.Run.Kills >= 3 && p.Run.DamageTaken > 0f));
+        var me = g.Players[1];
+        var br = me.Run.Br;
+        Console.WriteLine("  breakdown: dealt {0:0} (weapon {1:0}, ability {2:0}, minion {3:0}, other {4:0}), kills {5} by type {6}, taken {7:0} by source {8:0}, grid {9:0}, casts {10}",
+            me.Run.DamageDealt, br.Dealt[0], br.Dealt[1], br.Dealt[2], br.Dealt[3], me.Run.Kills, br.Kills.Values.Sum(), me.Run.DamageTaken, br.Taken.Values.Sum(), br.Grid.Sum(), br.Casts.Count);
+        Check(me.Run.DamageDealt > 0f && Math.Abs(br.DealtTotal - me.Run.DamageDealt) < 0.5f && br.Dealt[(int)DealtSrc.Weapon] > 0f,
+            "damage dealt by source adds up to the total (most of it the weapon)");
+        Check(br.Kills.Values.Sum() == me.Run.Kills, "kills by enemy type add up to the kills");
+        var friend = g.Players[2];
+        Check(Math.Abs(friend.Run.Br.Taken.Values.Sum() - friend.Run.DamageTaken) < 0.5f && Math.Abs(friend.Run.Br.Grid.Sum() - friend.Run.DamageTaken) < 0.5f,
+            "damage taken by source, and on the map grid, add up to the total");
+        // The final tallies bring them to the guest.
+        typeof(Game).GetMethod("BroadcastRunStats", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, null);
+        PollBoth(host, client);
+        var seen = client.Game.Players[1].Run.Br;
+        Check(client.Game.RunStatsReady && Math.Abs(seen.DealtTotal - br.DealtTotal) < 0.5f && seen.Kills.Values.Sum() == br.Kills.Values.Sum()
+            && Math.Abs(seen.Grid.Sum() - br.Grid.Sum()) < 0.5f, "the breakdowns reach the guest with the final tallies");
+        // The run file keeps them.
+        var t = new RunTimeline();
+        int i = t.PlayerIndex(1, "Host", true);
+        t.Begin(0f, 3, false); t.Begin(10f, 3, false);
+        t.Players[i].Br = br;
+        var back = RunTimeline.Parse(t.ToText());
+        var bb = back?.Players[0].Br;
+        Check(bb != null && Math.Abs(bb.DealtTotal - br.DealtTotal) < 1f && bb.Kills.Values.Sum() == br.Kills.Values.Sum() && bb.Casts.Count == br.Casts.Count
+            && Math.Abs(bb.Taken.Values.Sum() - br.TakenTop().Sum(kv => kv.Value)) < 1f, "a run file keeps the breakdowns");
+        foreach (var x in s) x.Leave("");
     }
 }
