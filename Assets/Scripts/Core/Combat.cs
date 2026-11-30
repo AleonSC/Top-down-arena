@@ -6,6 +6,8 @@ namespace Arena
     /// Combat (host): bullets, collisions, damage to players and enemies, on-hit and on-kill effects, orbs.
     public partial class Game
     {
+        public const float RedShotGrace = 1.5f;  // a red aimed shot's hit grace, times the difficulty's Hit grace
+
         static string ShotSource(Bullet b) =>
             (b.Source.HasValue ? Defs.Get(b.Source.Value).Name : "Enemy") + (b.Kind == Defs.PierceShot ? " (aimed)" : "");
 
@@ -136,6 +138,7 @@ namespace Arena
             p.OverHp = 0f;
             p.Downed = true;
             p.Run.Downs++;
+            SendDownedBy(p, source);
             p.Revive = 0f;
             p.BarrierT = 0f;
             p.OverdriveT = 0f;
@@ -147,6 +150,18 @@ namespace Arena
             p.HiveOn = false;
             p.GustT = 0f;
             p.Firing = false;
+        }
+
+        /// Host: tell every game what downed this player (Msg.DownedBy), so the DOWNED band can say it.
+        void SendDownedBy(Player p, string source)
+        {
+            p.DownedBy = source ?? "Other";
+            if (!session.HasPeers)
+                return;
+            var w = Proto.Begin(Msg.DownedBy);
+            w.Write(p.Id);
+            w.Write(p.DownedBy);
+            session.Broadcast(Proto.End(w));
         }
 
         void RevivePlayer(Player p, float fraction, Player by = null)
@@ -971,7 +986,11 @@ namespace Arena
                 if (JuggOn(p))
                     JuggShot(p, b);  // the suit's armour takes it and throws flak back (Juggernaut.cs)
                 else
+                {
                     Damage(p, b.Dmg, ShotSource(b));
+                    if (b.Kind == Defs.PierceShot && lastTaken > 0f)
+                        p.InvulnT = Math.Max(p.InvulnT, D(DiffKnob.HitGrace) * RedShotGrace);  // a red shot's hit: longer grace, so a second red shot of the volley can't follow it straight in
+                }
                 scratchIds.Add(b.Id);
                 if (grounded)
                     RodShot(p, b, p.DevGod ? b.Dmg * EnemyDamageScale(Math.Max(1, Wave)) * (1f - RodCut) : lastTaken);  // (the preview's god mode takes nothing: show what it would have)

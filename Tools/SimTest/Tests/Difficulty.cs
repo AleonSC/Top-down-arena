@@ -15,7 +15,7 @@ static partial class Program
         // The numbers on their own: presets, typing, saving.
         var normal = new Difficulty();
         Check(normal.Level == DifficultyLevel.Normal && normal[DiffKnob.Regen] == 0f && Difficulty.Of(DifficultyLevel.Easy)[DiffKnob.Regen] == 0f && normal[DiffKnob.OrbChance] == 0.12f && normal[DiffKnob.ReviveTime] == 4f
-              && normal[DiffKnob.HitGrace] == 0.25f && normal[DiffKnob.BossBullets] == 0.6f && normal[DiffKnob.SoloHp] == 0.85f && normal[DiffKnob.DamagePerWave] == 0.03f,
+              && normal[DiffKnob.HitGrace] == 0.4f && normal[DiffKnob.BossBullets] == 0.6f && normal[DiffKnob.SoloHp] == 0.85f && normal[DiffKnob.DamagePerWave] == 0.03f,
             "Normal (and Easy): no passive regen (owner Nov 20), 12% orbs, 4 s revives, 0.25 s hit grace, adds get 60% in boss fights, solo enemies 85%, +3% damage a wave");
         var orb = Difficulty.Knobs[(int)DiffKnob.OrbChance];
         float typed;
@@ -120,7 +120,7 @@ static partial class Program
             d1, d11, d50, n11, grace);
         Check(Math.Abs(d11 / d1 - 1.3f) < 0.01f && Math.Abs(d50 / d1 - 2.47f) < 0.01f, "Normal: enemy damage grows 3% a wave (x1.3 at wave 11, x2.47 at 50)");
         Check(Math.Abs(n11 / d1 - 1.5f * 1.5f) < 0.01f, "Nightmare: 1.5x damage, growing 5% a wave");
-        Check(Math.Abs(grace - 0.25f) < 1e-4f, "Normal: 0.25 s of hit grace after a hit");
+        Check(Math.Abs(grace - 0.4f) < 1e-4f, "Normal: 0.4 s of hit grace after a hit");
 
         g.Wave = 10; g.BossSlot = true;
         g.Diff = new Difficulty();

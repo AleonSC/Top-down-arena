@@ -316,7 +316,7 @@ namespace Arena
             new KnobDef { Knob = DiffKnob.ReviveTime, Name = "Revive time", Desc = "How long it takes to get a downed ally up.",
                 Unit = KnobUnit.Seconds, Min = 1f, Max = 10f, Step = 0.5f, Presets = new[] { 3f, 4f, 5f, 6f } },
             new KnobDef { Knob = DiffKnob.HitGrace, Name = "Hit grace", Desc = "How long you can't be hit again after taking a hit.", HarderUp = false,
-                Unit = KnobUnit.Seconds, Min = 0.05f, Max = 1f, Step = 0.05f, Presets = new[] { 0.35f, 0.25f, 0.2f, 0.15f } },
+                Unit = KnobUnit.Seconds, Min = 0.05f, Max = 1f, Step = 0.05f, Presets = new[] { 0.5f, 0.4f, 0.3f, 0.2f } },  // (raised from 0.35/0.25/0.2/0.15 in the Nov 30 gameplay audit: two quick hits downed a DPS)
             new KnobDef { Knob = DiffKnob.Shooters, Name = "Shooters at once", Desc = "How many regular enemies take turns shooting at once (Normal: 4, up to 8 by wave 24; more with more players).",
                 Unit = KnobUnit.Times, Min = 0.25f, Max = 3f, Step = 0.05f, Presets = new[] { 0.75f, 1f, 1.25f, 1.5f } },
             // Boss approaches (Approaches.cs): flavour, the same on every preset. Blend = 85% with the ramp; Fully themed = 100% without.

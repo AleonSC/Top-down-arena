@@ -263,6 +263,14 @@ namespace Arena
                         ApplyCooldownCut(Me, ab, share);
                     break;
                 }
+                case Msg.DownedBy:  // what downed a player (Combat.cs SendDownedBy)
+                {
+                    int id = r.ReadInt32();
+                    string cause = r.ReadString();
+                    if (Players.TryGetValue(id, out var dp))
+                        dp.DownedBy = cause;
+                    break;
+                }
                 case Msg.SlotSet:  // a cooldown the host changed on its copy only: that player's own game takes it (ReaperLoot.cs)
                 {
                     int id = r.ReadInt32();

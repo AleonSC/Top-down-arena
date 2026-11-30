@@ -1228,6 +1228,7 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - **Abilities outlast the wave:** an ultimate or ability you cast runs to the end of its own clock: the wave ending doesn't cut it short, and one cast between waves plays out too (with nothing to hit). Your zones and timed summons stay until they run out. Only going down (where the ability says so) or the run ending stops them early. Deployable Covers, Decoy Dummies, Claymores and Knight banners still fold away as a wave is cleared.
 - **Timed waves:** a regular wave's enemies arrive over about 45 s instead of in one burst: a ramp-up (first 15%), three **surges** (at 20%, 48% and 76% of the window, about 7 s each) with quieter lulls between them (40% of the surge rate), then a taper as the wave dies down, and the wave ends when the last one is dead (the clear-up brings it to about a minute). Spawning waits while 14 + 3 every two waves (at most 60) foes are alive. Boss, Zombie Infection and room-by-room waves keep their own pacing. Enemies pick the nearest breach (or the nearest valid spot in the Expanding arena's rooms, of four) to a player that is at least 350 px away, so big maps don't feel empty.
 - **Spawn portals:** on a timed wave the single enemies come in **bursts** (3 on wave 1, one more every 8 waves, up to 8) through a **spawn portal**: a violet digital gate whose segmented ring fills like a loading bar while it opens (1 s) where the burst comes in (an edge, a layout's enemy gate, a spot in the Expanding arena's rooms, never within 160 px of a player, and always with its whole ring clear of walls and pillars), then lets one enemy out every 0.35 s, with chevrons pointing the way they'll come. Shoot it closed (200 health, scaling like an enemy's) before it empties and it blows apart in a white flash: **the rest of its burst is cancelled**: +5 score each, plus 2 gold each as coins in the Expanding arena. An empty portal shrinks shut with no reward. Up to 2 portals are open at once (3 in a surge, when their rings chase faster and more bits pour in); with none open for 4 s a smaller burst comes anyway. Squads, Nests and breach waves keep their own way in.
+- **Spawn distance:** a regular enemy never comes in closer than 350 px to a standing player: the Expanding arena picks a spot that far away, and the open arena and layouts try up to 12 edge spots for one (the farthest if the arena has none)
 - **Recycling:** in the Expanding arena and Survival, a regular enemy that stays more than 1800 px from every standing player for 4 s comes back in at a fresh spawn spot near the party (the usual spawn-in, 0.6 s), so stragglers left behind on a big map keep the pressure on. Bosses, mini-bosses, portals, Nests, a duel room's enemies and Bound Wraiths stay where they are.
 - **Flank portals:** from wave 5, one burst in 4 (never a wave's first) opens **behind the party**, opposite the way the players are aiming: a red portal that takes 1.6 s to open, and a red arrow round your player points at it.
 - The arena is 1600x900 and **wraps around for players**: walk off any edge and you come in on the opposite side.
@@ -1612,7 +1613,10 @@ big Dawn).
 ## Bosses
 
 **Red aimed shots.** A boss's red aimed shots are barbed spearheads with a black heart and a red streak, pointing where
-they fly. They hit for 30 and most blockers can't stop them (the walls and shields that say "red aimed shots too" can).
+they fly. They hit for 30 and most blockers can't stop them (the walls and shields that say "red aimed shots too" can). Every
+boss warns before a red volley: red lanes show where each red shot will go for 0.3 s (aimed then, so stepping aside
+dodges them), then the volley leaves (the Warden's fan 0.35 s; the Duelist's masquerade shot stays a guess). A red
+shot's hit gives 1.5x the usual hit grace. When you go down, the DOWNED band says what did it ("BY STORM HERALD (AIMED)").
 
 **Every boss sounds like itself.** Each mechanic has a sound for its warning and for its strike, from a palette of
 synthesized boss sounds: a rising whine before lasers and aimed attacks and a buzzing beam when they fire, a crack and
@@ -2114,7 +2118,7 @@ and green when it's easier. Hover a number for what it does.
 | Regeneration | 0 | **0** | 0 | 0 | 0-3 HP/s |
 | Health orb drops (small) | 18% | **12%** | 9% | 6% | 0-50% |
 | Revive time | 3 s | **4 s** | 5 s | 6 s | 1-10 s |
-| Hit grace (after a hit) | 0.35 s | **0.25 s** | 0.2 s | 0.15 s | 0.05-1 s |
+| Hit grace (after a hit; a red aimed shot gives 1.5x) | 0.5 s | **0.4 s** | 0.3 s | 0.2 s | 0.05-1 s |
 | Lives (respawns at the start of the wave you went down on) | 3 | **2** | 1 | 0 | 0-5 |
 | Mechanics (which fights and enemies the run uses) | Easy | **Normal** | Hard | Nightmare | any of the four |
 | Boss approach (the themed share of the wave before a boss) | 85% | **85%** | 85% | 85% | 0-100% |

@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 579: new `Msg.DownedBy` (host -> all: player int, string cause), what downed a player, for the DOWNED band.
 - 578: Fireball rework: `Msg.Spawn`'s flags byte adds bit 16 (a Fireball, Waterball or Earthball: then its charge, a byte 0-255, after the homing) and bit 32 (a ball swirling round its owner).
 - 577: bullet kind `Defs.DragonFang` moves from 89 (shared with `Defs.PaperCrane`) to 96, so a bullet's kind byte means something else to older builds (bullet kinds aren't in Session.IdsHash).
 - 576: Multiplayer readiness: new `Msg.SlotSet` (player int, slot byte, charges byte, timer float), `Msg.Goodbye` (string) and `Msg.Rejoin` (int length, RunSnapshot bytes); the snapshot adds the host's tick clock (float) after `SurvTime`, Ball Lightning's age and the Riot Captain's `PhaseT` (float) in the enemy sync, and the zone sync adds `Embers` (bool) for a Meteor and `Cap` (bool) for a Deployable Turret.

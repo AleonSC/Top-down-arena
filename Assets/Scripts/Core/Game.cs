@@ -351,6 +351,7 @@ namespace Arena
             Away.Clear();  // (Rejoin.cs)
             Enemies.Clear();
             Bullets.Clear();
+            ClearRedVolleys();  // (RedVolley.cs)
             Minions.Clear();
             Orbs.Clear();
             Coins.Clear();
@@ -1758,6 +1759,7 @@ namespace Arena
             TickWardenFaction(dt);  // WardenFaction.cs: tear gas with no Warden about, the Riot Shields' bash grace
             TickHoldingCells(dt);   // HoldingCell.cs: the Warden's net and cells
             TickPenumbral(dt);      // Penumbral.cs: Dusk Lobbers' pools drain
+            TickRedVolleys(dt);     // RedVolley.cs: bosses' warned red volleys leaving
             TickReaperFaction(dt);  // ReaperFaction.cs: the Bound Wraiths' tethers, the Scythe Wraiths' reaps
             TickWaves(dt);
             TickPaths(dt);    // Paths.cs: hazard floors

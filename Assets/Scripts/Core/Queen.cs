@@ -457,7 +457,7 @@ namespace Arena
                 case QueenTurn.Fan:  // aimed fan, with gaps wide enough to slip through even up close
                     e.FireT = 0.9f;
                     for (int i = 0; i < 5; i++)
-                        EnemyShot(e, aim + (i - 2) * 0.22f, 200f, Defs.PierceShot);
+                        WarnedShot(e, aim + (i - 2) * 0.22f, 200f, Defs.PierceShot);
                     break;
                 case QueenTurn.Rings:
                     e.FireT = 1.6f;

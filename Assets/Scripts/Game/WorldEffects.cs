@@ -150,6 +150,7 @@ namespace Arena
             d[(int)FxKind.DoubleBarrel] = (fx, f, t) => DrawDoubleBarrelFx(fx);  // TankAltLook.cs
             d[(int)FxKind.JuggShard] = (fx, f, t) => DrawJuggShardFx(fx);  // JuggernautLook.cs
             d[(int)FxKind.BossBeam] = (fx, f, t) => DrawBossBeamFx(fx);  // BossBeamLook.cs
+            d[(int)FxKind.RedWarn] = (fx, f, t) => DrawRedWarnFx(fx);  // RedVolleyLook.cs
             d[(int)FxKind.TaserHit] = (fx, f, t) => DrawTaserHitFx(fx);  // TaserLook.cs
             d[(int)FxKind.VenomDart] = (fx, f, t) => DrawVenomDartFx(fx);  // PoisonDartLook.cs, like the one below
             d[(int)FxKind.VenomSpread] = (fx, f, t) => DrawVenomSpreadFx(fx);
