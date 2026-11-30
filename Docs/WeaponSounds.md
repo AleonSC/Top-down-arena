@@ -1,6 +1,8 @@
 # Weapon sounds: unique audio for every weapon
 
-Status: **planned** (audit November 2026). Owner's pick: all four groups below get unique sounds, one step at a time.
+Status: **all 6 steps built** (November 2026): every weapon listed below has its own cues, in four banks: `Game/MeleeWeaponSoundBank.cs`,
+`ThrowWeaponSoundBank.cs`, `SpellWeaponSoundBank.cs`, `GunWeaponSoundBank.cs` (render with `Tools/SoundCheck/render.sh <prefix>`).
+Still shared on purpose: impact feedback (`Hit`, `Clang`, `Explode`), a few Alt fires, and the keepers named in step 6.
 Each step: a `Game/<Weapon>SoundBank.cs` per weapon (new `Sfx` ids, `python3 Tools/Ids/ids.py --fix`), cues raised where
 the weapon fires or lands, `Tools/SoundCheck/render.sh <prefix>` to listen, a CODEMAP line. New `Sfx` ids need no
 protocol bump (`Session.IdsHash`).
