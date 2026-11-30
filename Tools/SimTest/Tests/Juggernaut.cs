@@ -193,7 +193,10 @@ static partial class Program
         cast();
         g.State = MatchState.Intermission;
         tickJugg.Invoke(g, new object[] { dt });
-        Check(me.JuggT == 0f, "it ends when the wave is over");
+        Check(me.JuggT > 0f, "it runs on when the wave is over (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        tickJugg.Invoke(g, new object[] { dt });
+        Check(me.JuggT == 0f, "it ends when the run is over");
         g.State = MatchState.Fighting;
 
         // Mastered: 450 armour and 18 a shard.

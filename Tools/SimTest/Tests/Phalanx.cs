@@ -278,7 +278,7 @@ static partial class Program
         foreach (var e in g.Enemies.Values) e.Hp = 0f;
         for (int i = 0; i < 600 && g.State == MatchState.Fighting; i++) { Tick(1f / 60f); foreach (var e in g.Enemies.Values) e.Hp = 0f; }
         z = Line();
-        Check(g.State != MatchState.Fighting && (z == null || Game.PhalanxCrumbling(z)), "it crumbles when the wave ends");
+        Check(g.State != MatchState.Fighting && z != null && !Game.PhalanxCrumbling(z), "it stands on when the wave ends (AbilitiesRun)");
 
         // --- Mastered: 10 skeletons with 180 health ---
         me.MasteryXp[AbilityId.BonePhalanx] = 99999f;
