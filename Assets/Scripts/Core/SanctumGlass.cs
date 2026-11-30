@@ -57,7 +57,7 @@ namespace Arena
             p.GlassT = GlassTime;
             p.GlassHealed = 0f;
             p.GlassCap = GlassCap * p.Stats.GlassCapMult;
-            BroadcastFx(FxKind.Ring, p.GlassPos, GlassGold, 60f, 0.35f, Sfx.SpellHoly);
+            BroadcastFx(FxKind.Ring, p.GlassPos, GlassGold, 60f, 0.35f, Sfx.SanctumGlassRaise);
         }
 
         /// Host, from the enemy-bullet loop in Combat.cs: does a Sanctum Glass turn this shot into light? Every enemy shot that
@@ -83,7 +83,7 @@ namespace Arena
                     amount = Math.Min(amount, p.GlassCap - p.GlassHealed);
                     p.GlassHealed += amount;
                     glassMotes.Add(new GlassMote { Caster = p.Id, Target = to.Id, Amount = amount, T = GlassMoteT });
-                    BroadcastFx(FxKind.GlassMote, b.Pos, new V2(to.Id, p.Id), GlassColors[GlassPanelAt(p, b.Pos)], amount, GlassMoteT, Sfx.None);
+                    BroadcastFx(FxKind.GlassMote, b.Pos, new V2(to.Id, p.Id), GlassColors[GlassPanelAt(p, b.Pos)], amount, GlassMoteT, Sfx.SanctumGlassChime);
                     if (p.GlassHealed >= p.GlassCap - 0.01f)
                         ShatterGlass(p);
                 }
@@ -98,7 +98,7 @@ namespace Arena
         {
             if (p.GlassT <= 0f)
                 return;
-            BroadcastFx(FxKind.GlassShatter, p.GlassPos, new V2(p.GlassAim, 0f), GlassGold, GlassHalf(p), 0.9f, Sfx.FrostShatter);
+            BroadcastFx(FxKind.GlassShatter, p.GlassPos, new V2(p.GlassAim, 0f), GlassGold, GlassHalf(p), 0.9f, Sfx.SanctumGlassShatter);
             p.GlassT = 0f;
         }
 

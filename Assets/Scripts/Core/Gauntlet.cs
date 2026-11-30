@@ -73,11 +73,11 @@ namespace Arena
             {
                 V2 end = ClampToArena(p.Pos + dir * range, 10f);
                 float fly = hand.DistanceTo(end) / GauntletSpeed;
-                BroadcastFx(FxKind.GauntletThrow, hand, end, new Rgba(0.84f, 0.67f, 0.29f), p.Id * 10f, fly + GauntletBackTime + 0.05f, Sfx.SwingHeavy);
+                BroadcastFx(FxKind.GauntletThrow, hand, end, new Rgba(0.84f, 0.67f, 0.29f), p.Id * 10f, fly + GauntletBackTime + 0.05f, Sfx.GauntletThrow);
                 return;
             }
             float flight = Math.Max(0.05f, (hand.DistanceTo(hit.Pos) - 14f) / GauntletSpeed);
-            BroadcastFx(FxKind.GauntletThrow, hand, hit.Pos, new Rgba(0.84f, 0.67f, 0.29f), p.Id * 10f + 1f, flight + GauntletBrace + 0.05f, Sfx.SwingHeavy);
+            BroadcastFx(FxKind.GauntletThrow, hand, hit.Pos, new Rgba(0.84f, 0.67f, 0.29f), p.Id * 10f + 1f, flight + GauntletBrace + 0.05f, Sfx.GauntletThrow);
             gauntlets.Add(new GauntletRun { Owner = p.Id, Target = hit.Id, T = flight, Dir = dir, Power = power, Mastered = mastered });
         }
 
@@ -110,7 +110,7 @@ namespace Arena
                     e.ChallengeBy = p.Id;
                     p.GauntletDown = true;
                     p.GauntletRest = e.Pos - g.Dir * 16f + new V2(-g.Dir.Y, g.Dir.X) * 9f;
-                    Sounds.Add(Sfx.Clang);
+                    Sounds.Add(Sfx.GauntletSlap);
                     g.Phase = 1;
                     g.T = GauntletBrace;
                 }
@@ -133,7 +133,7 @@ namespace Arena
                     g.Phase = 2;
                     p.InvulnT = Math.Max(p.InvulnT, g.Dur + 0.12f);
                     CarryPlayer(p, g.To, g.Dur);
-                    BroadcastFx(FxKind.GauntletCharge, g.From, g.To, new Rgba(0.84f, 0.67f, 0.29f), p.Id, g.Dur + 0.8f, Sfx.Blink);
+                    BroadcastFx(FxKind.GauntletCharge, g.From, g.To, new Rgba(0.84f, 0.67f, 0.29f), p.Id, g.Dur + 0.8f, Sfx.GauntletCharge);
                 }
                 else
                 {
@@ -169,7 +169,7 @@ namespace Arena
                             Hold(e, 1f);  // stunned, as a Lance hook does
                         }
                     }
-                    BroadcastFx(FxKind.GauntletImpact, g.To + g.Dir * 16f, g.Dir, new Rgba(1f, 0.84f, 0.55f), p.Id, 0.6f, Sfx.Clang);
+                    BroadcastFx(FxKind.GauntletImpact, g.To + g.Dir * 16f, g.Dir, new Rgba(1f, 0.84f, 0.55f), p.Id, 0.6f, Sfx.GauntletImpact);
                 }
             }
             foreach (var e in Enemies.Values)
@@ -200,7 +200,7 @@ namespace Arena
                 return;
             p.GauntletDown = false;
             CutCooldown(p, AbilityId.Gauntlet, 1f);  // ReaperLoot.cs: that player's own game takes it off too
-            BroadcastFx(FxKind.GauntletBack, e.Pos, p.GauntletRest, new Rgba(0.84f, 0.67f, 0.29f, 1f), p.Id, GauntletReturnFx, Sfx.Clang);
+            BroadcastFx(FxKind.GauntletBack, e.Pos, p.GauntletRest, new Rgba(0.84f, 0.67f, 0.29f, 1f), p.Id, GauntletReturnFx, Sfx.GauntletReturn);
         }
 
         // --- Carried by an ability (the Gauntlet's charge, Bladed Dive's rush) ---------------------------------------

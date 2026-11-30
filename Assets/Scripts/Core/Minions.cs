@@ -1018,7 +1018,7 @@ namespace Arena
                     if (z.Kind == ZoneKind.Meteor)
                         BroadcastFx(FxKind.Meteor, z.Pos, z.Def.Color, z.Radius, 2.8f, Sfx.BigExplode);  // flash, ring, sparks and a scorch mark (ElementalistLooks.cs)
                     else
-                        BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius, 0.5f, Sfx.BigExplode);
+                        BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius, 0.5f, z.Kind == ZoneKind.HolySword ? Sfx.HallowedBladeLand : Sfx.BigExplode);  // (Hallowed Blade's sword lands)
                     Player caster;
                     if (z.Consecrates && Players.TryGetValue(z.Owner, out caster))
                     {

@@ -124,7 +124,7 @@ namespace Arena
             float r = id == AbilityId.AegisStandard ? StdShieldRadius : id == AbilityId.PilgrimsStandard ? PilgrimRadius : WarRadius;
             var z = AddZone(BannerKind(id), p, at, r, BannerTime + BannerFold);
             z.Cap = cap;
-            Sounds.Add(Sfx.Clang);
+            Sounds.Add(id == AbilityId.AegisStandard ? Sfx.AegisStandardPlant : id == AbilityId.PilgrimsStandard ? Sfx.PilgrimsStandardPlant : Sfx.WarStandardPlant);
         }
 
         /// The banner comes down: it stops working at once, folds over BannerFold s, and its owner's cooldown starts now.
@@ -133,6 +133,7 @@ namespace Arena
             if (!BannerOn(z))
                 return;
             z.Aim = 1f;
+            Sounds.Add(Sfx.StandardFold);
             z.Duration = BannerAge(z) + BannerFold;  // (keeps the age, so the ring stays where it got to)
             z.T = BannerFold;
             Player p;
