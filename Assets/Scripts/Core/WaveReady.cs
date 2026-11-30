@@ -31,11 +31,29 @@ namespace Arena
     /// The between-waves "ready" system. Each player presses Ready (or turns on Auto-ready, which is remembered between runs).
     /// The break's countdown only runs once everyone is ready: if everyone is on auto-ready it is the usual countdown
     /// (so a solo player with auto-ready keeps today's pace), otherwise it is a short one (ReadyCountdown) after the last
-    /// Ready. While anyone isn't ready the wave waits. The host keeps the flags (Player.Ready, Player.AutoReady) and sends
+    /// Ready. In co-op, once anyone is ready the rest have CoopBreakLimit before the wave starts anyway (with nobody ready
+    /// the wave waits). The host keeps the flags (Player.Ready, Player.AutoReady) and sends
     /// them with Msg.WaveReady; the wave's numbers and awards go out once, with Msg.WaveSummary.
     public partial class Game
     {
         public const float ReadyCountdown = 3f;  // seconds between the last Ready and the next wave
+        public const float CoopBreakLimit = 25f;  // in co-op, once anyone is ready, the slowest have this long (Nov 30 gameplay audit)
+
+        bool coopClock;  // host: the co-op break clock has started this break
+
+        /// Someone's ready but not everyone, with others to wait for: the co-op break clock runs (every game can tell).
+        public bool CoopClockOn
+        {
+            get
+            {
+                if (Players.Count < 2 || AllReady())
+                    return false;
+                foreach (var p in Players.Values)
+                    if (p.Ready || p.AutoReady)
+                        return true;
+                return false;
+            }
+        }
 
         public WaveSummary WaveReport;  // the wave just cleared (this one's numbers; null before the first clear)
 
@@ -48,6 +66,15 @@ namespace Arena
         {
             foreach (var p in Players.Values)
                 if (!p.Ready && !p.AutoReady)
+                    return false;
+            return true;
+        }
+
+        /// Everyone pressed Ready this break (auto-ready doesn't count): a Data Gate nobody went into closes (Challenges.cs).
+        bool AllPressedReady()
+        {
+            foreach (var p in Players.Values)
+                if (!p.Ready)
                     return false;
             return true;
         }
@@ -70,12 +97,22 @@ namespace Arena
             }
             if (AllAutoReady())
             {
-                timer -= dt;
+                timer = (coopClock ? Math.Min(timer, IntermissionTime) : timer) - dt;
                 return true;
             }
             if (AllReady())
             {
                 timer = Math.Min(timer, ReadyCountdown) - dt;
+                return true;
+            }
+            if (CoopClockOn)  // someone's ready: the rest have CoopBreakLimit, then the wave starts anyway
+            {
+                if (!coopClock)
+                {
+                    coopClock = true;
+                    timer = CoopBreakLimit;
+                }
+                timer -= dt;
                 return true;
             }
             return false;
@@ -280,7 +317,7 @@ namespace Arena
             else
             {
                 // Ready only means something during the break, and only once this player's own picks are done.
-                if (State != MatchState.Intermission || p.AutoReady || p.PendingPicks + p.PendingLegendary + p.PendingMods + p.PendingCards + p.PendingMilestones + p.PrizePicks > 0)
+                if (State != MatchState.Intermission || p.AutoReady && !GateUp || p.PendingPicks + p.PendingLegendary + p.PendingMods + p.PendingCards + p.PendingMilestones + p.PrizePicks > 0)
                     return;
                 if (p.Ready == value)
                     return;

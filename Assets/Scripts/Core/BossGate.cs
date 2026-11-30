@@ -3,8 +3,8 @@ using System;
 namespace Arena
 {
     /// The boss gate: in the break before a boss (Quick Play, the Campaign, a Boss Hunt), a summoning circle opens in the
-    /// middle of the hub, and the boss fight starts once every player still standing is in it. It takes the place of
-    /// Ready and Auto-ready for that break: the team goes when it's done shopping, building and picking. Downed players
+    /// middle of the hub, and the boss fight starts once every player still standing is in it or has pressed Start (from
+    /// anywhere: the beam-in brings them). Auto-ready doesn't count: the team goes when it's done shopping, building and picking. Downed players
     /// don't count. Bots walk into it (BotGate). Host-side; GateUp, GatePos and GateFill go out in every snapshot
     /// (SyncBossGate). The look is Game/BossGateLook.cs.
     public partial class Game
@@ -29,7 +29,8 @@ namespace Arena
             return PushOutOfProps(at, GateR * 0.5f);
         }
 
-        /// How many players are standing (alive) and how many of them are in the gate.
+        /// How many players are standing (alive) and how many of them are in the gate, or pressed Start anywhere (a vote from
+        /// afar: the beam-in brings them to the hub, BossBeam.cs; Nov 30 gameplay audit).
         public void GateCount(out int alive, out int inside)
         {
             alive = 0;
@@ -38,7 +39,7 @@ namespace Arena
                 if (!p.Downed)
                 {
                     alive++;
-                    if (p.Pos.CloserThan(GatePos, GateR))
+                    if (p.Ready || p.Pos.CloserThan(GatePos, GateR))
                         inside++;
                 }
         }

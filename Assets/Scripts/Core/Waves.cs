@@ -231,6 +231,7 @@ namespace Arena
             Cages.Clear();
             State = MatchState.Intermission;
             StateTimer = IntermissionTime;
+            coopClock = false;  // (WaveReady.cs)
             HuntMapNodeCleared();  // the hunt map moves on (HuntMapGame.cs)
             if (CurrentPath != PathId.None && Wave >= PathTo && LegDone)
                 FinishPath();  // its prize, then the plain arena for the boss (Paths.cs)

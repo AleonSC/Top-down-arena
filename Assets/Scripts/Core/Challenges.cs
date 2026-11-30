@@ -22,6 +22,7 @@ namespace Arena
         public static readonly ChallengeKind[] All = { ChallengeKind.Defend, ChallengeKind.MiniBoss, ChallengeKind.KillRush, ChallengeKind.HoldZones, ChallengeKind.Mirror };
 
         public const float PortalLife = 15f;    // seconds the portal stays open (counting only while nobody's choosing cards)
+        public const float PortalDecline = 6f;  // at most this long once everyone's ready and nobody's in it (everyone pressing Start: at once)
         public const float PortalR = 70f;       // stand this close to its middle to be in it
         public const float PortalFillTime = 1.6f;  // with everyone in it; with fewer it fills slower
         public const float IntroTime = 3f, ClaimTime = 1.4f, LostTime = 2.6f, AltarWait = 12f, AltarR = 46f;
@@ -249,6 +250,8 @@ namespace Arena
             }
             if (!AnyonePicking() && PathOffer == null && !ShopBlocksWave)
                 RoomT -= dt;
+            if (inside == 0 && !AnyonePicking() && AllReady())  // nobody wants it (Nov 30 gameplay audit): everyone pressed Start closes it now; all on auto-ready, it waits less
+                RoomT = Math.Min(RoomT, AllPressedReady() ? 0f : Challenges.PortalDecline);
             if (RoomT <= 0f)
             {
                 ChallengePhase = RoomPhase.None;

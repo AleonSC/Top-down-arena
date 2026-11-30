@@ -58,6 +58,17 @@ static partial class Program
             g.GateCount(out alive, out inside);
             Check(g.State == MatchState.Intermission && inside == 1 && alive == 2 && topFill == 0f, "one of two players in it: still waiting");
 
+            // A vote from afar: the host presses Start where it stands and counts as in (the beam-in brings it); taken back, it isn't.
+            g.SetMyReady(true);
+            float voteFill = 0f;
+            Run(s, dt, 0.6f, null, () => { keep(); voteFill = Math.Max(voteFill, g.GateFill); });
+            g.GateCount(out alive, out inside);
+            Console.WriteLine("  vote from afar: {0} of {1} count as in, fill {2:0.00}", inside, alive, voteFill);
+            Check(inside == 2 && voteFill > 0f && g.Players[1].Pos.DistanceTo(g.GatePos) > Game.GateR, "pressing Start from anywhere counts as being in the gate");
+            g.SetMyReady(false);
+            Run(s, dt, 1.5f, null, keep);
+            Check(g.State == MatchState.Intermission && g.GateFill < voteFill, "a vote taken back stops the fill");
+
             // The host's player is a bot: it walks in, and the boss comes.
             g.Bot = true;
             float t = 0f;

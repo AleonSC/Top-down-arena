@@ -159,6 +159,12 @@ namespace Arena
             V2 basePos = at.HasValue ? ClampToArena(at.Value, 50f)
                 : side == 0 ? new V2(Rand(lo.X + 150f, hi.X - 150f), lo.Y) : side == 1 ? new V2(Rand(lo.X + 150f, hi.X - 150f), hi.Y)
                 : side == 2 ? new V2(lo.X, Rand(lo.Y + 120f, hi.Y - 120f)) : new V2(hi.X, Rand(lo.Y + 120f, hi.Y - 120f));
+            for (int tries = 0; !at.HasValue && !RoomsOn && !LayoutOn && tries < 11 && NearestPlayerDist(basePos) < Rooms.SpawnClear; tries++)
+            {
+                side = rng.Next(4);  // the open arena: another edge spot, clear of the players (as SpawnSpot)
+                basePos = side == 0 ? new V2(Rand(lo.X + 150f, hi.X - 150f), lo.Y) : side == 1 ? new V2(Rand(lo.X + 150f, hi.X - 150f), hi.Y)
+                    : side == 2 ? new V2(lo.X, Rand(lo.Y + 120f, hi.Y - 120f)) : new V2(hi.X, Rand(lo.Y + 120f, hi.Y - 120f));
+            }
             V2 breachIn = V2.Zero;
             V2? breach = at.HasValue ? null : BreachSpot(60f, out breachIn);  // the Expanding arena: through one of the wave's breaches (Breaches.cs)
             if (breach.HasValue)
