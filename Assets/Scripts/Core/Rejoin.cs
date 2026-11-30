@@ -100,7 +100,9 @@ namespace Arena
 
     public partial class Game
     {
-        /// Host: players who dropped out of the run in progress, by id; their seat waits for them to join again (Rejoin.cs).
+        /// Players who dropped out of the run in progress, by id; their seat waits for them to join again. The host holds
+        /// them (HoldSeat); a client sets them aside when the snapshots stop naming them and takes them back when they do
+        /// again (GameNet.cs SetAsideUnseen / TakeBack), so every guest sees a rejoined teammate, not just the host.
         public readonly Dictionary<int, Player> Away = new Dictionary<int, Player>();
 
         /// Host: the away seat of the player with this name, or -1.
@@ -157,7 +159,7 @@ namespace Arena
             string err = RunSnapshot.Restore(this, data, out notes, RejoinKeeps);
             if (err != null)
                 return err;
-            Away.Clear();  // (the host's list)
+            Away.Clear();  // (the host's list, in the match we just loaded)
             if (!HangoutOn)
                 session.Screen = AppScreen.Game;
             DoLog("rejoined the run with " + Players.Count + " player(s)" + (notes.Length > 0 ? " (" + notes + ")" : ""));

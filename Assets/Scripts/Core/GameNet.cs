@@ -444,7 +444,7 @@ namespace Arena
                 for (int i = 0; i < count; i++)
                     snapSeen.Add(SyncPlayer(s, null));
                 snapSeen.Add(MyId);  // (never your own)
-                RemoveUnseen(Players);  // someone who left: the host dropped them (OnPeerLeft), so they go here too
+                SetAsideUnseen();  // someone who left: the host dropped them (OnPeerLeft), so they go here too
             }
             else
                 foreach (var p in Players.Values)
@@ -533,14 +533,31 @@ namespace Arena
                 all.Remove(id);
         }
 
-        void RemoveUnseen<T>(SortedDictionary<int, T> all)  // (the players)
+        /// A client: the players the last snapshot didn't mention left the run; they wait in Away (with their cards,
+        /// levels and class) in case they rejoin (Rejoin.cs), when TakeBack brings them back.
+        void SetAsideUnseen()
         {
             snapGone.Clear();
-            foreach (int id in all.Keys)
+            foreach (int id in Players.Keys)
                 if (!snapSeen.Contains(id))
                     snapGone.Add(id);
             foreach (int id in snapGone)
-                all.Remove(id);
+            {
+                Away[id] = Players[id];
+                Players.Remove(id);
+            }
+        }
+
+        /// A client: a snapshot names a player who left: they rejoined (the host put them back), so they're in the run again.
+        bool TakeBack(int id, out Player p)
+        {
+            if (!Away.TryGetValue(id, out p))
+                return false;
+            Away.Remove(id);
+            Players[id] = p;
+            lastDowned[id] = p.Downed;
+            lastLevel[id] = p.Level;
+            return true;
         }
 
         /// A player. p is null when reading: the id picks who it is. Your own position, aim, cooldowns, parry, and
@@ -550,7 +567,7 @@ namespace Arena
         {
             int id = p != null ? p.Id : 0;
             s.Int(ref id);
-            if (s.Reading && !Players.TryGetValue(id, out p))
+            if (s.Reading && !Players.TryGetValue(id, out p) && !TakeBack(id, out p))
                 p = snapSkip;
             bool known = p != snapSkip, mine = s.Reading && id == MyId;
             V2 pos = p.Pos;
