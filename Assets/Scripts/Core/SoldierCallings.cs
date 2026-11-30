@@ -91,22 +91,22 @@ namespace Arena
         {
             new WeaponDef { Id = WeaponId.SiegeCannon, Calling = CallingId.SiegeCannon, Kit = Kit.Soldier, Role = Role.Tank, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSiege(p, dir, muzzle, dmg, extra),
                 Speed = 480f, Life = 1.1f, Damage = 55f, BotRange = 340f, FireInterval = 1.25f, Name = "Siege Cannon", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 bomblet round each blast",
-                Desc = "Primary Fire: Huge, slow shells that burst and knock enemies back. You move 12% slower carrying it.", Sound = Sfx.ShotCannon },
+                Desc = "Primary Fire: Huge, slow shells that burst and knock enemies back. You move 12% slower carrying it.", Sound = Sfx.SiegeShot },
             new WeaponDef { Id = WeaponId.SlugBreacher, Calling = CallingId.SlugBreacher, Kit = Kit.Soldier, Role = Role.Tank, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSlug(p, dir, muzzle, dmg, extra),
                 Speed = 900f, Life = 0.55f, Damage = 38f, BotRange = 260f, FireInterval = 0.85f, Name = "Slug Breacher", ExtraDesc = "The slug goes through one more enemy and hits 25% harder",
-                Desc = "Primary Fire: One heavy slug that blows through enemies, stunning and shoving them.", Sound = Sfx.ShotShotgun },
+                Desc = "Primary Fire: One heavy slug that blows through enemies, stunning and shoving them.", Sound = Sfx.SlugShot },
             new WeaponDef { Id = WeaponId.DefibCannon, Calling = CallingId.DefibCannon, Kit = Kit.Soldier, Role = Role.Healer, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireDefib(p, dir, muzzle, dmg, extra),
                 Speed = 700f, Life = 0.8f, Damage = 26f, BotRange = 360f, FireInterval = 0.9f, Name = "Defib Cannon", ExtraDesc = "The shock goes through one more enemy",
-                Desc = "Primary Fire: Shocks that stun enemies and heal allies they pass. Every 5th is a full charge: twice as hard, and it stands up a downed ally it touches.", Sound = Sfx.SpellZap },
+                Desc = "Primary Fire: Shocks that stun enemies and heal allies they pass. Every 5th is a full charge: twice as hard, and it stands up a downed ally it touches.", Sound = Sfx.DefibShot },
             new WeaponDef { Id = WeaponId.NanoSprayer, Calling = CallingId.NanoSprayer, Kit = Kit.Soldier, Role = Role.Healer, Cone = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireNano(p, aim, dmg, extra),
                 Range = (g, p, w, x) => p.Def.BodyR + NanoReachOf(p), Damage = NanoDmg, Reach = NanoReach, BotRange = 150f, FireInterval = 0.12f, Name = "Nano Sprayer", ExtraDesc = "+20% wider mist, 15% stronger",
-                Desc = "Primary Fire: A mist of nanites that heals allies in it and corrodes enemies.", Sound = Sfx.None },
+                Desc = "Primary Fire: A mist of nanites that heals allies in it and corrodes enemies.", Sound = Sfx.NanoSpray },
             new WeaponDef { Id = WeaponId.Railspike, Calling = CallingId.Railspike, Kit = Kit.Soldier, Role = Role.Dps, Charge = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireSpike(p, dir, muzzle, dmg, extra),
                 Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult, Speed = 1800f, Life = 0.8f, Damage = SpikeMax, BotRange = 520f, FireInterval = 0.6f, Name = "Railspike", ExtraDesc = "+15% damage",
-                Desc = "Primary Fire: Hold to charge a steel spike that pierces everything across the arena. A full charge pins what it passes.", Sound = Sfx.ShotSniper },
+                Desc = "Primary Fire: Hold to charge a steel spike that pierces everything across the arena. A full charge pins what it passes.", Sound = Sfx.RailspikeShot },
             new WeaponDef { Id = WeaponId.RocketPod, Calling = CallingId.RocketPod, Kit = Kit.Soldier, Role = Role.Dps, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FirePod(p, aim, muzzle, dmg, extra),
                 Speed = 520f, Life = 1.3f, Damage = 14f, BotRange = 380f, FireInterval = 1.8f, Name = "Rocket Pod", AreaDesc = "blasts 25% wider", ExtraDesc = "+1 rocket a salvo",
-                Desc = "Primary Fire: A salvo of homing rockets that burst on what they hit.", Sound = Sfx.HeliShot },
+                Desc = "Primary Fire: A salvo of homing rockets that burst on what they hit.", Sound = Sfx.RocketPodShot },
         };
 
         // --- Cards ---------------------------------------------------------------------------------------------------------
@@ -211,7 +211,7 @@ namespace Arena
                 b.Full = true;
                 if (p.Stats.DefibClear)
                     b.Chain = DefibChain;
-                BroadcastFx(FxKind.Ring, muzzle, Defs.BulletColor(Defs.DefibBolt), 22f, 0.25f, Sfx.LightHeal);
+                BroadcastFx(FxKind.Ring, muzzle, Defs.BulletColor(Defs.DefibBolt), 22f, 0.25f, Sfx.DefibFull);  // (on top of the shot's DefibShot)
             }
         }
 
@@ -220,9 +220,26 @@ namespace Arena
 
         public static float NanoReachOf(Player p) => NanoReach * p.Stats.NanoReachMult * PierceReach(p);
 
+        /// Host: a held weapon's repeating cue (the Nano Sprayer's hiss, the Stasis Gun's hum), at most every `every` seconds a player.
+        readonly Dictionary<long, float> heldCueAt = new Dictionary<long, float>();
+        const float NanoHissEvery = 0.3f;  // (NanoSpray's takes are 0.5 s, so they overlap into one mist)
+
+        /// `silent`: only start the wait (a held weapon whose first moment has a sound of its own).
+        void HeldCue(Player p, Sfx sfx, float every, bool silent = false)
+        {
+            long key = ((long)p.Id << 16) | (ushort)sfx;
+            float at;
+            if (heldCueAt.TryGetValue(key, out at) && hostClock - at < every && hostClock >= at)
+                return;
+            heldCueAt[key] = hostClock;
+            if (!silent)
+                BroadcastSound(sfx);
+        }
+
         /// The Nano Sprayer: everything in the mist's cone, every FireInterval. Its look draws the mist from FiringSeen.
         void FireNano(Player p, float aim, float dmg, int extra)
         {
+            HeldCue(p, p.Weapon.Sound, NanoHissEvery);  // its soft hiss (GunWeaponSoundBank.cs): no bullet raises it
             float reach = p.Def.BodyR + NanoReachOf(p), arc = NanoHalfArc * (1f + 0.2f * extra) * AreaMult(p);
             foreach (var e in FoesInCircle(p.Pos, reach, by: p.Id))
                 if (InArc(p.Pos, aim, arc, e.Pos))

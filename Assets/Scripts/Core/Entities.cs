@@ -308,6 +308,7 @@ namespace Arena
         BruteDie,
         BruteGrunt,
         BruteStep,
+        BumbleSting,
         CatNap,  // Sleepy Cat (SleepyCatSoundBank.cs): the cat's yawn as it curls up, then a soft purr. Sent as the nap starts.
         CenserBell,
         CenserBless,
@@ -345,6 +346,8 @@ namespace Arena
         DecoyPop,
         DecoySqueak,
         DecoyThrow,  // Decoy Dummy (DecoyDummySoundBank.cs): the throw and puff-up, a hit's rubber squeak, the pop and zip, the deflate. Played by each screen from the zone and FxKind.DecoyHit/DecoyPop/DecoyFold, never sent.
+        DefibFull,
+        DefibShot,
         DiskClick,
         DiskEject,
         DiskFly,
@@ -358,6 +361,7 @@ namespace Arena
         DogmaDevour,
         DogmaHome,
         DogmaRoar,  // Dragon's Dogma (DogmaSoundBank.cs): the cast's roar, a devour, a big one bitten, it coiling back in. Sent.
+        DoubleBarrelShot,
         Downed,
         DtBlast,
         DtDrop,  // Deployable Turret (DeployTurretSoundBank.cs): the drop, a heavy round, the barrels spinning up, the overheat, the blast, the early dismount. Played by each screen from the zone, never sent.
@@ -394,6 +398,7 @@ namespace Arena
         GreatStarCatch,
         GreatStarThrow,  // The Shuriken's Great Star (NinjaSoundBank.cs; GreatStar.cs): the throw, the catch. Sent.
         GreatWindup,  // The Greatsword (GreatswordSoundBank.cs): the overhead rend's blade lifting, the guard going up, a bullet stopped on it, Temper full and the Rend. Sent by the host; the wind-up and the Rend use the Weapons volume.
+        GrenadeThump,
         HeliRotor,  // The Attack Helicopter (HeliSoundBank.cs), played by each game itself from the look: the rotor's loop, a chaingun round,
         HeliShot,
         HeliSpin,
@@ -469,6 +474,7 @@ namespace Arena
         MenuQuit,
         MenuRooms,
         Meow,  // Sleepy Cat (SleepyCatSoundBank.cs): one meow, three takes. Sent with each meow.
+        NanoSpray,
         NeonSpark,
         NinjaBlink,
         NinjaFanBurst,
@@ -524,10 +530,12 @@ namespace Arena
         RadiantCast,  // The Radiant Orb (RadiantOrb.cs): cast, a twinkle each tick that touches something, and fading out. Sent, so quieter for allies.
         RadiantFade,
         RadiantTouch,
+        RailspikeShot,
         RainCast,
         RainEnd,
         RainPatter,
         Revive,
+        RevolverShot,
         RiotAttack,
         RiotDie,
         RiotHup,
@@ -535,7 +543,10 @@ namespace Arena
         RiotStep,
         RiotWhoosh,
         RiotYell,  // The Rioter (RioterSoundBank.cs, the Mob voice): the yell on coming within earshot, the hit, the bottle's wind-up, its; throw (sent), the bottle breaking, the death, a running step. Played by each screen from what it sees (MeleeSounds.cs), never sent but the throw.
+        RivetFan,
+        RivetShot,
         Roar,
+        RocketPodShot,
         RodentPortal,
         RodentSqueak,  // Rodent Minigun (RodentSoundBank.cs): a rodent squeaking out of the portal (each shot, quiet), the portal tearing open (sent with the cast).
         RunContinue,
@@ -559,6 +570,8 @@ namespace Arena
         ShotSniper,
         ShotTurret,
         SiegeBell,  // Siege Bell (SiegeBellSoundBank.cs): the three tolls and the shockwave's thump in one take. Sent with the cast.
+        SiegeShot,
+        SlugShot,
         SpellArcane,
         SpellChainArc,
         SpellChainCone,
@@ -569,6 +582,7 @@ namespace Arena
         SpellPullStart,  // The Repulsion Cannon's Undertow (SoundBank.cs; Repulsion.cs): the inhale as the pull starts, a swirling hum repeated while it holds, and the; soft pop as it lets go. Sent by the host; named Spell so they use the Weapons volume.
         SpellPullStop,
         SpellZap,
+        StasisShot,
         StepThump,
         StepTick,
         StoneHit,
@@ -606,6 +620,7 @@ namespace Arena
         TwinNadeBoom,
         TwinNadeLaunch,
         TwinNadeLoad,  // Twin Rifle grenade tubes (TwinRifleSoundBank.cs): a tube loaded, a grenade fired, its blast.
+        TwinPistolsShot,
         TwinShear,
         TwinSpin,
         TwinThrow,

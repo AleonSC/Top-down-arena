@@ -75,7 +75,7 @@ namespace Arena
                 SpawnBullet(Defs.DpsShot, muzzle, V2.FromAngle(a) * BumbleShotSpeed * owner.Stats.ShotSpeedMult, 0f, BumbleRange * 1.15f / BumbleShotSpeed, dmg, owner.Id);
             }
             owner.Run.ShotsFired++;
-            Sounds.Add(Sfx.ShotSmg);
+            Sounds.Add(Sfx.BumbleSting);  // (GunWeaponSoundBank.cs)
             return false;
         }
 

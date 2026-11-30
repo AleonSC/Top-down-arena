@@ -63,7 +63,7 @@ namespace Arena
                 Desc = "Primary Fire: Summon a heavy Tank Bot that draws enemies and shoots nails.\n\nAlternative Fire: With the bot out, shove enemies away with a robotic fist.",
                 ExtraDesc = "the fist's arc reaches 15 px further" },
             new WeaponDef { Id = WeaponId.StasisGun, Range = (g, p, w, x) => StasisReach * p.Stats.ShotSpeedMult, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Healer, Choice = 0, Reach = StasisReach, Damage = 14f,
-                FireInterval = 0.1f, BotRange = 250f, Name = "Stasis Gun", Sound = Sfx.Ability,
+                FireInterval = 0.1f, BotRange = 250f, Name = "Stasis Gun", Sound = Sfx.StasisShot,
                 Desc = "Primary Fire: Summon a Medic Bot that shoots rivets and heals nearby allies.\n\nAlternative Fire: With the bot out, hold to freeze enemies in place at your cursor.",
                 ExtraDesc = "the stasis field is 8 px wider" },
             new WeaponDef { Id = WeaponId.VectorBlade, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Dps, Choice = 0, Melee = true, Reach = 88f, Grow = 12f, Damage = 24f,
@@ -71,11 +71,11 @@ namespace Arena
                 Desc = "Primary Fire: Summon a fast Assault Bot with a rapid rivet gun.\n\nAlternative Fire: With the bot out, swipe a cyan blade in front of you.",
                 ExtraDesc = "the swipe reaches 12 px further" },
             new WeaponDef { Id = WeaponId.BumbleRemote, Range = (g, p, w, x) => BumbleLeash, BotAlt = BumbleRemoteBotAlt, Kit = Kit.Engineer, Role = Role.Dps, Choice = 1, Damage = 7f, FireInterval = BumbleAuto, BotRange = 260f,
-                Name = "Bumble Remote", KeyLabel = "Bumble\nRemote", Sound = Sfx.ShotSmg, Companion = MinionKind.BumbleBot, CompanionCount = 1,
+                Name = "Bumble Remote", KeyLabel = "Bumble\nRemote", Sound = Sfx.BumbleSting, Companion = MinionKind.BumbleBot, CompanionCount = 1,
                 Desc = "You can't attack: a giant robot bee follows your cursor and fights for you. Enemies still go for you.\n\nPrimary Fire: Hold to double its stinger rate.\n\nAlternative Fire: Swarm Burst: it dives to your cursor, blasts enemies away and releases a swarm of bees.",
                 ExtraDesc = "one more stinger a shot and one more bee in the Swarm Burst" },
             new WeaponDef { Id = WeaponId.RivetGun, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireRivetGun(p, aim, muzzle, dmg, extra), BotAlt = RivetGunBotAlt, Kit = Kit.Engineer, Role = Role.Dps, Choice = 3, Speed = 900f, Life = 0.55f, Damage = 9f, FireInterval = 0.16f, BotRange = 420f,
-                Name = "Rivet Gun", Sound = Sfx.ShotPistol, ExtraDesc = "+1 rivet a shot, and one more in the Rivet Fan",
+                Name = "Rivet Gun", Sound = Sfx.RivetShot, ExtraDesc = "+1 rivet a shot, and one more in the Rivet Fan",
                 Desc = "Primary Fire: Drive a steady stream of rivets.\n\nAlternative Fire: Rivet Fan: fire " + RivetFanCount + " rivets in a wide fan at once (" + (int)RivetFanCd + " s cooldown)." },
         };
 

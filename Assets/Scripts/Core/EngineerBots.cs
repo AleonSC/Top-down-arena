@@ -20,6 +20,7 @@ namespace Arena
         public const float TankBotTaunt = 240f, MedicBotTaunt = 150f, AssaultBotTaunt = 150f;
         public const float MedicBotHealR = 110f;
         public const float FistHalf = 0.95f, FistShove = 180f;
+        const float StasisPulseEvery = 0.45f;  // the Stasis Gun's hum (HeldCue, SoldierCallings.cs)
         public const float StasisReach = 300f, StasisRadius = 60f, StasisGrow = 8f, StasisHold = 0.15f, StasisBossSlow = 0.5f;
         public const float BladeHalf = 1.1f, BotSummonPause = 0.4f;
 
@@ -130,7 +131,10 @@ namespace Arena
             {
                 z = AddZone(ZoneKind.Stasis, p, at, r, 100000f);
                 BroadcastFx(FxKind.Ring, at, z.Def.Color, r, 0.3f, Sfx.Freeze);
+                HeldCue(p, p.Weapon.Sound, 0f, silent: true);  // (its hum starts a pulse after the Freeze)
             }
+            else
+                HeldCue(p, p.Weapon.Sound, StasisPulseEvery);  // its icy hum, pulsing while held (GunWeaponSoundBank.cs; the field's first moment has Freeze)
             z.Pos = at;
             z.Radius = r;
             z.T = 100000f;
