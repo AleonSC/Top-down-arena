@@ -44,7 +44,7 @@ namespace Arena
                         gold -= v;
                         AddCoin(owner, v, false, at, 6f, 16f);
                     }
-                    if (vec)
+                    if (vec && !VectorsFull(owner))  // (none for a full stock)
                         AddCoin(owner, BonusLoot.VectorValue, true, at, 6f, 16f);
                     if (orb)
                         SpawnOrb(at, false, owner: owner);
