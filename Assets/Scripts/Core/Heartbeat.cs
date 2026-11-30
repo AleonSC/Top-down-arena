@@ -92,7 +92,7 @@ namespace Arena
             {
                 if (p.HbT <= 0f)
                     continue;
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.Heartbeat)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.Heartbeat)
                 {
                     EndHeartbeat(p);
                     continue;

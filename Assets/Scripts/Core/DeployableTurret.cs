@@ -95,7 +95,7 @@ namespace Arena
         void TickDeployTurret(Zone z, float dt)
         {
             Player p;
-            if (!Players.TryGetValue(z.Owner, out p) || p.Downed || !Battle)
+            if (!Players.TryGetValue(z.Owner, out p) || p.Downed || !AbilitiesRun)
             {
                 z.Quiet = true;  // you went down or the fight ended: it folds away with no blast
                 z.T = 0f;

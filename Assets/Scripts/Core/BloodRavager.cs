@@ -202,7 +202,7 @@ namespace Arena
             {
                 if (p.RvT <= 0f)
                     continue;
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.BloodRavager)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.BloodRavager)
                 {
                     EndRavager(p);
                     continue;

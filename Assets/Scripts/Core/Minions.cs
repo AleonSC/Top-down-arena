@@ -211,7 +211,7 @@ namespace Arena
         {
             var gone = new List<int>();
             foreach (var m in Minions.Values)
-                if (!m.Companion)
+                if (!m.Companion && !(m.T > 0f && Players.ContainsKey(m.Owner)))  // (a player's timed summon runs out its clock: AbilitiesRun)
                     gone.Add(m.Id);
             foreach (int id in gone)
                 Minions.Remove(id);

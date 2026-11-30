@@ -101,7 +101,7 @@ namespace Arena
             {
                 if (p.HsT <= 0f)
                     continue;
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.HeartOfTheSwarm)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.HeartOfTheSwarm)
                 {
                     EndSwarmHeart(p);
                     continue;

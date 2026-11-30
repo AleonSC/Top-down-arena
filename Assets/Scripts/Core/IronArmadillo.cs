@@ -112,7 +112,7 @@ namespace Arena
             {
                 if (p.ArmT <= 0f)
                     continue;
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.IronArmadillo)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.IronArmadillo)
                 {
                     EndArmadillo(p, false);
                     continue;

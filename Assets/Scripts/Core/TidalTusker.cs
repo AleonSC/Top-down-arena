@@ -89,7 +89,7 @@ namespace Arena
         void TickTusker(Zone z, float dt)
         {
             Player owner;
-            if (!Battle || !Players.TryGetValue(z.Owner, out owner))
+            if (!AbilitiesRun || !Players.TryGetValue(z.Owner, out owner))
             {
                 if (z.T > 0f)
                     BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.Tusker).Color, 50f, 0.5f, Sfx.None);

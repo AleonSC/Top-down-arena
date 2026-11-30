@@ -81,7 +81,7 @@ namespace Arena
             if (!RocketReady(z))
                 return;
             Player p;
-            if (!Players.TryGetValue(z.Owner, out p) || p.Downed || RocketOn(p) || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.RocketDrop
+            if (!Players.TryGetValue(z.Owner, out p) || p.Downed || RocketOn(p) || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.RocketDrop
                 || !p.Pos.CloserThan(z.Pos, RocketTakeR))
                 return;
             TakeRocket(p, z.Side == 1);
@@ -127,7 +127,7 @@ namespace Arena
             {
                 if (p.RocketT <= 0f)
                     continue;
-                if (p.RocketT <= dt || p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.RocketDrop)
+                if (p.RocketT <= dt || p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.RocketDrop)
                 {
                     EndRocket(p);
                     continue;

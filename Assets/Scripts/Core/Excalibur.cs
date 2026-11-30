@@ -125,7 +125,7 @@ namespace Arena
                 p.ExcT = Math.Max(0f, p.ExcT - dt);
                 p.ExcAge += dt;
                 p.ExcCd -= dt;
-                if (p.Slots[Upgrades.UltSlot].Id != AbilityId.Excalibur || p.Downed || !Battle)
+                if (p.Slots[Upgrades.UltSlot].Id != AbilityId.Excalibur || p.Downed || !AbilitiesRun)
                 {
                     EndExcalibur(p, false);
                     continue;

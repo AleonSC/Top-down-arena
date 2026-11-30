@@ -219,7 +219,10 @@ static partial class Program
         g.HorseInteract();
         g.State = MatchState.Intermission;
         step(dt * 2f);
-        Check(!Game.Riding(me) && horse() == null && me.SallyT == 0f, "between waves it folds away and you step out");
+        Check(horse() != null, "between waves it runs on (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        step(dt * 2f);
+        Check(!Game.Riding(me) && horse() == null && me.SallyT == 0f, "once the run is over it folds away and you step out");
         g.State = MatchState.Fighting;
         host.Leave(""); client.Leave("");
     }

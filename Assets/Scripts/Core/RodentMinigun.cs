@@ -119,7 +119,7 @@ namespace Arena
             {
                 if (p.RmT <= 0f)
                     continue;
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.RodentMinigun)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.RodentMinigun)
                 {
                     EndRodentMinigun(p);
                     continue;

@@ -100,7 +100,7 @@ namespace Arena
                 p.GlvT = Math.Max(0f, p.GlvT - dt);
                 p.GlvAge += dt;
                 p.GlvCd -= dt;
-                if (p.Slots[Upgrades.UltSlot].Id != AbilityId.RockGloves || p.Downed || !Battle)
+                if (p.Slots[Upgrades.UltSlot].Id != AbilityId.RockGloves || p.Downed || !AbilitiesRun)
                 {
                     EndRockGloves(p, false);
                     continue;
