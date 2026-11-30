@@ -424,7 +424,7 @@ namespace Arena
             if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out n))
                 return EnemyType.Warden;
             EnemyType t;
-            return Enum.TryParse(OldNames.Enemy(s), out t) && Enum.IsDefined(typeof(EnemyType), t) ? t : EnemyType.Warden;
+            return System.Enum.TryParse(OldNames.Enemy(s), out t) && System.Enum.IsDefined(typeof(EnemyType), t) ? t : EnemyType.Warden;
         }
         internal static float Fl(string s) => float.Parse(s.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture);
         internal static T Enum<T>(string s) where T : struct => (T)System.Enum.Parse(typeof(T), s.Trim());
