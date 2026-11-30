@@ -19,7 +19,7 @@ namespace Arena
             var info = Rank.Of(g.Before + (long)(g.Award.Total * Ease(k)));
             bool up = info.Rank > g.RankBefore;
             var col = RankLook.TierColor(info.Rank);
-            CrtUi.Begin(r);  // a CRT tube like the rest of the results (HudSummary.cs); gold rim on a rank up
+            DkPanel(r);  // a panel like the rest of the results (HudSummary.cs); gold rim on a rank up
             if (up)
             {
                 var rim = CrtStyle.Gold.WithAlpha(0.9f);
@@ -78,7 +78,6 @@ namespace Arena
             }
             else if (g.Award.ModNotes.Count > 0)
                 DrawOneLine(new Rect(tx, r.y + 50f, tw, 18f), string.Join(", ", g.Award.ModNotes.ToArray()), 11, 9, new Color(0.78f, 0.65f, 1f), false);
-            CrtUi.End(r, now, fxReduced);
         }
 
         /// A player's rank for the results cards: yours from the profile (it's just been paid out), the others' as the lobby knew it.
@@ -154,9 +153,11 @@ namespace Arena
             var col = RankLook.TierColor(info.Rank);
 
             // Left: you.
-            var left = new Rect(r.x, r.y, 700f, r.height);
-            DkBox(left, up ? CrtStyle.Gold : col, up ? 0.9f : 0.6f);
-            Ui.Label(new Rect(left.x + 26f, left.y + 16f, 300f, 16f), "YOUR RANK", 11, Ui.Muted, TextAnchor.MiddleLeft, true);
+            var left = new Rect(r.x, r.y, RackLW, r.height);  // (the results' columns, HudSummary.cs)
+            DkPanel(left);
+            if (up)
+                CrtKit.Frame(left, 2f, CrtStyle.Gold.WithAlpha(0.9f));
+            DlHeading(left.x + 16f, left.y + 12f, left.width - 32f, "YOUR RANK");
             float crossAt = barAt + 1.7f * 0.5f, since = rt - crossAt;
             float pop = up ? 1f + 0.22f * Mathf.Max(0f, Mathf.Sin(Mathf.Clamp(since * 4f, 0f, Mathf.PI))) : 1f;
             float bs = 112f * pop;
@@ -193,9 +194,9 @@ namespace Arena
             }
 
             // Right, top: the party's ranks.
-            var party = new Rect(r.x + 720f, r.y, r.width - 720f, 196f);
-            DkBox(party, Ui.Accent, 0.5f);
-            Ui.Label(new Rect(party.x + 22f, party.y + 14f, 200f, 16f), "PARTY", 11, Ui.Muted, TextAnchor.MiddleLeft, true);
+            var party = new Rect(r.x + RackR - RackL, r.y, RackRW, 196f);
+            DkPanel(party);
+            DlHeading(party.x + 16f, party.y + 12f, party.width - 32f, "PARTY");
             float py = party.y + 38f;
             foreach (var pl in game.Players.Values)
             {
@@ -210,8 +211,8 @@ namespace Arena
             }
 
             // Right, bottom: the reward you earned, or the next one.
-            var rw = new Rect(party.x, party.yMax + 16f, party.width, r.yMax - party.yMax - 16f);
-            DkBox(rw, CrtStyle.Gold, 0.4f);
+            var rw = new Rect(party.x, party.yMax + 12f, party.width, r.yMax - party.yMax - 12f);
+            DkPanel(rw);
             LadderRow shown = null;
             bool earned = false;
             if (g.Unlocked.Count > 0)
@@ -228,7 +229,7 @@ namespace Arena
                 foreach (var row in Ladder())
                     if (row.Rank > g.RankAfter) { shown = row; break; }
             bool got = earned && up;  // shown once the bar has crossed
-            Ui.Label(new Rect(rw.x + 22f, rw.y + 14f, 300f, 16f), earned ? (got ? "NEW REWARD" : "REWARD AT RANK " + shown.Rank) : "NEXT REWARD", 11, earned && got ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleLeft, true);
+            DlHeading(rw.x + 16f, rw.y + 12f, rw.width - 32f, earned ? (got ? "NEW REWARD" : "REWARD AT RANK " + shown.Rank) : "NEXT REWARD");
             if (shown == null)
                 Ui.Label(new Rect(rw.x + 22f, rw.y + 60f, rw.width - 44f, 40f), "You've earned every reward.", 15, Ui.Text, TextAnchor.UpperLeft, true, true);
             else
