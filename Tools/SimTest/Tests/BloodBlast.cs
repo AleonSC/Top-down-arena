@@ -26,7 +26,7 @@ static partial class Program
         var keep = new HashSet<Enemy>();
         Action clear = () => { foreach (var e in g.Enemies.Values) if (!keep.Contains(e)) e.Hp = 0f; };
         Func<V2, Enemy> dummy = at => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e6f; keep.Add(e); return e; };
-        Action<float> run = secs => Run(s, dt, secs, null, () => { clear(); hp.InvulnT = 1f; foreach (var e in keep) { e.FrozenT = 5f; } });
+        Action<float> run = secs => Run(s, dt, secs, null, () => { clear(); g.Orbs.Clear(); hp.InvulnT = 1f; foreach (var e in keep) { e.FrozenT = 5f; } });  // (no health orbs: a kill's drop would add to the heals measured)
         Action press = () => fire.Invoke(g, new object[] { hp, 0f, 0 });
         hp.Pos = hp.Disp = new V2(300f, 450f);
         clear(); run(0.3f);

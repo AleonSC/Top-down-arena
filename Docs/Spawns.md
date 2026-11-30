@@ -29,6 +29,28 @@ surges are **felt only** (no banner or sound); flanks get **a red arrow round yo
 - Wire: no new fields. `Phase` (0 opening, 1 emitting, 2/3 flank, 4 closing) and `Facing` ride the enemy snapshot;
   clients time the opening and closing from when they saw the phase change.
 
+## Spawn audit (built)
+
+The audit's findings and the owner's picks (all built; code `Core/SpawnRules.cs`, `Game/SquadWarnLook.cs`, suite `spawnrules`):
+
+1. **Safe distance**: squads and edge/gate singles had no distance from players (portals 160 px, Rooms 350 px). Now 300 px
+   for every regular spawn (`SafeSpot`, 8 tries then the farthest), squads 300 + 30 px a member; downed players count too.
+2. **Squad warning**: squads (70% of waves 1-12) came in with only the 0.9 s ghost. Now a `FxKind.SquadWarn` marker and a
+   1.5 s spawn-in, with a double orange arrow at the screen's edge when it forms up out of view (Line, Pincer, Around, Riot Line; the rings and squares that close round a player keep 0.9 s).
+3. **Catch-up**: direct timed spawns (breach waves) came one per tick (60 a second) once the alive cap freed up. Now at most
+   one unit every 0.25 s (a squad waits its size x that, up to 1 s).
+4. **Fronts**: each surge rolls one side (two from wave 10); its portals and squads take the spot most on that side.
+5. **Flanks**: 20 candidate spots instead of 12.
+6. **Alive cap**: +15% per player past the first.
+7. **Squad size**: +1 commonest member every 6 waves and per extra player, up to 1.6x (most 10); 2-3 grow to 4. Not the forms
+   laid out by count (Accretion, Honour, Storm Front, Last Light) nor squads with paired or boss members. The growth comes on top
+   of the wave's count (it is counted at the squads' own sizes), so a bigger party or a later wave meets bigger squads. Through a breach a line squeezes
+   to 42 px spacing.
+
+8. **Squad portals**: on a portal wave a Line squad opens its own portal at its base spot (`OpenSquadPortal`, phases
+   `SquadOpening`/`SquadEmitting` = 5/6 on the wire's existing Phase byte): 1.3x, orange, opens over `SquadSpawnIn`, a member
+   out every 0.2 s with its SquadId and slot (`portalSquad`); sealed, the rest never come. Other forms spawn as before.
+
 ## Ideas not built
 
 Drop-ins on marked circles near players; a reinforcement caller enemy; an escort convoy with a loot carrier.

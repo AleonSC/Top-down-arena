@@ -247,10 +247,13 @@ static partial class Program
 
         // The White hole: it pushes, and every enemy bullet turns round (on the client too). Then the Split.
         Run(s, dt, 12f, () => sing.Phase == Game.SingWhiteHole && sing.Sing.TurnT > 0.9f, safe);
-        var hb = g.Bullets.Values.FirstOrDefault(b => Defs.IsEnemyShot(b.Kind));
-        int hid = hb?.Id ?? -1;
-        V2 v0 = hb?.Vel ?? V2.Zero, cv0 = hid >= 0 && c.Bullets.ContainsKey(hid) ? c.Bullets[hid].Vel : V2.Zero;
+        // Every enemy shot's speed now; after 0.4 s the first that is still flying (on both screens) must have turned round.
+        var v0s = g.Bullets.Values.Where(b => Defs.IsEnemyShot(b.Kind)).ToDictionary(b => b.Id, b => b.Vel);
+        var cv0s = v0s.Keys.Where(id => c.Bullets.ContainsKey(id)).ToDictionary(id => id, id => c.Bullets[id].Vel);
         Run(s, dt, 0.4f, null, safe);
+        int hid = v0s.Keys.FirstOrDefault(id => g.Bullets.ContainsKey(id) && cv0s.ContainsKey(id) && c.Bullets.ContainsKey(id));
+        if (hid == 0) hid = -1;
+        V2 v0 = hid >= 0 ? v0s[hid] : V2.Zero, cv0 = hid >= 0 ? cv0s[hid] : V2.Zero;
         bool pushed = g.PullStrength < 0f;
         bool reversed = hid >= 0 && g.Bullets.ContainsKey(hid) && Vdot(g.Bullets[hid].Vel, v0) < 0f;
         bool clientReversed = hid >= 0 && c.Bullets.ContainsKey(hid) && Vdot(c.Bullets[hid].Vel, cv0) < 0f;

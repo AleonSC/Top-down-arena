@@ -867,7 +867,7 @@ namespace Arena
             foreach (var t in plan.ApproachSingles)
                 spawnQueue.Insert(rng.Next(spawnQueue.Count + 1), t);
             foreach (var s in plan.ApproachSquads)
-                squadQueue.Insert(rng.Next(squadQueue.Count + 1), s);
+                squadQueue.Insert(rng.Next(squadQueue.Count + 1), Sized(s));  // grown with the wave and the party (SpawnRules.cs)
             // The trickle: the new enemy comes last, after the wave's squads (SpawnNextSquad), alone, one at a time.
             spawnQueue.AddRange(plan.ApproachTrickle);
             stragglers = plan.ApproachTrickle.Count;

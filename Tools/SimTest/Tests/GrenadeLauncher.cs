@@ -25,6 +25,7 @@ static partial class Program
         g.DevSetGod(1, true); g.DevSetGod(2, true);
         Check(me.Weapon.Id == WeaponId.GrenadeLauncher && Defs.WeaponCount(Role.Tank, Kit.Soldier) == 4, "the Tank Soldier's fourth key is the Grenade Launcher (" + me.Weapon.Id + ")");
         var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
+        var squads = (List<SquadDef>)typeof(Game).GetField("squadQueue", flags).GetValue(g);  // (the wave's squads stay out too: only the dummies shoot)
         V2 from = new V2(400f, 450f);
         Func<EnemyType, V2, Enemy> Dummy = (type, at) =>
         {
@@ -38,12 +39,14 @@ static partial class Program
         {
             for (int f = 0; f < secs / dt; f++)
             {
-                me.Pos = from; queue.Clear();
+                me.Pos = from; queue.Clear(); squads.Clear();
                 foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = cursor, Fire = fire, WeaponAction = alt && f < 3 } : new PlayerInput()); }
                 enemyShots += g.Bullets.Values.Count(b => b.Owner == 0 && b.Life0 - b.Life < dt * 1.5f && (watched == null || b.Pos.DistanceTo(watched.Pos) < watched.Radius + 30f));
             }
         };
-        queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
+        queue.Clear(); squads.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
+        Action hold = () => Dummy(EnemyType.Grunt, new V2(1500f, 820f));  // (a quiet one far off holds the wave open: the queues stay empty, so nothing else comes in)
+        hold();
 
         // HE: one grenade flies to the cursor and bursts there, hurting what's close more than what's at the rim
         var mid = Dummy(EnemyType.Grunt, from + new V2(250f, 0f));
@@ -58,6 +61,7 @@ static partial class Program
 
         // six to a drum, then the reload, and nothing fires meanwhile
         g.Enemies.Clear(); g.Bullets.Clear();
+        hold();
         Step(2.6f, from + new V2(250f, 0f), true, false);
         Check(me.GlUsed == Game.GlDrum && me.GlReload > 0f, "the drum empties after six and reloads (used " + me.GlUsed + ", reload " + me.GlReload.ToString("0.00") + ")");
         Check(client.Game.Players[1].GlReload > 0f && client.Game.Players[1].GlUsed == me.GlUsed, "the other screen sees the reload");
@@ -105,6 +109,7 @@ static partial class Program
         Step(1.2f, from, false, false);
         Check(enemyShots > 0, "out of the smoke the grunt shoots again");
         g.Enemies.Clear();
+        hold();
         Check(me.GlSmokeUsed == 0, "the canister came back after 6 s (" + me.GlSmokeUsed + " spent)");
         for (int i = 0; i < 4; i++)
         {
