@@ -66,7 +66,7 @@ namespace Arena
                 Ring(z.Pos + f * (Game.BaMuzzle + 30f), 40f, 0.22f, Game.BaGold.WithAlpha(0.7f));
                 if (rider != null && rider == game.Me)
                     Shake(0.25f);
-                sounds?.Play(new SoundCue { Sfx = Sfx.ShotCannon, Ally = !mine, Quiet = mine ? 0f : game.QuietAt(z.Pos) }, Time.unscaledTime);
+                sounds?.Play(new SoundCue { Sfx = Sfx.BallistaLoose, Ally = !mine, Quiet = mine ? 0f : game.QuietAt(z.Pos) }, Time.unscaledTime);
             }
             v.Bolts = z.BoltsLeft;
             if (z.GuardFrac < v.Frac - 0.001f)
@@ -83,7 +83,7 @@ namespace Arena
                     Shake(0.4f);
                 if (Juicy)
                     Sparks(z.Pos, new Rgba(0.68f, 0.55f, 0.4f), 30, 380f, 0.8f, 4f);
-                sounds?.Play(new SoundCue { Sfx = Sfx.CoverBreak, Ally = !mine, Quiet = mine ? 0f : game.QuietAt(z.Pos) }, Time.unscaledTime);
+                sounds?.Play(new SoundCue { Sfx = Sfx.BallistaBreak, Ally = !mine, Quiet = mine ? 0f : game.QuietAt(z.Pos) }, Time.unscaledTime);
             }
             v.Recoil = Mathf.Max(0f, v.Recoil - dt * 5f);
             v.Flash = Mathf.Max(0f, v.Flash - dt);

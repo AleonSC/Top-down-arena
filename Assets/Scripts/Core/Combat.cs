@@ -112,7 +112,7 @@ namespace Arena
                 p.WardT = 0f;
                 p.Hp = Math.Max(1f, p.MaxHp * p.WardFrac);
                 p.InvulnT = Math.Max(p.InvulnT, p.WardInvuln);
-                BroadcastFx(FxKind.MartyrCast, p.Pos, p.Pos, new Rgba(0.9f, 0.15f, 0.25f), 2f + 10f * p.Id, Math.Max(MartyrFxTime, p.WardInvuln), Sfx.Revive);  // the halo spends itself (Game/MartyrLook.cs)
+                BroadcastFx(FxKind.MartyrCast, p.Pos, p.Pos, new Rgba(0.9f, 0.15f, 0.25f), 2f + 10f * p.Id, Math.Max(MartyrFxTime, p.WardInvuln), Sfx.MartyrWardBreak);  // the halo spends itself (Game/MartyrLook.cs)
             }
             DownIfDead(p, source);
         }
@@ -237,7 +237,7 @@ namespace Arena
                 b.Pierce = p.Stats.Pierce;
             }
             b.WeaponDmg = owner != 0 && (b.FromWeapon || dmgSrc == "weapon");
-            var sent = new Bullet { Id = b.Id, Kind = kind, Owner = owner, Pos = pos, Vel = vel, AngVel = angVel, Life = life, FromBoss = fromBoss, Homing = homing };
+            var sent = new Bullet { Id = b.Id, Kind = kind, Owner = owner, Pos = pos, Vel = vel, AngVel = angVel, Life = life, FromBoss = fromBoss, Homing = homing, SoundOverride = b.SoundOverride };
             pendingSpawns.Add(sent);
             b.Sent = sent;  // a shape set after this (EnemyShot) goes out with it
             return b;
@@ -310,7 +310,7 @@ namespace Arena
 
         static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.MedkitShot && kind != Defs.TreantSeed && kind != Defs.SteelShard && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.FoamGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt;
 
-        Bullet MakeBullet(int id, byte kind, int owner, V2 pos, V2 vel, float angVel, float life, bool fromBoss = false, float homing = 0f)
+        Bullet MakeBullet(int id, byte kind, int owner, V2 pos, V2 vel, float angVel, float life, bool fromBoss = false, float homing = 0f, Sfx? sound = null)
         {
             var b = new Bullet { Id = id, Kind = kind, Owner = owner, Pos = pos, Vel = vel, AngVel = angVel, Life = life, Life0 = life, FromBoss = fromBoss, Homing = homing, Radius = Defs.BulletRadius(kind) };
             Player shooter;
@@ -322,11 +322,30 @@ namespace Arena
             if (owner == 0 && kind != Defs.BottleShot)  // (a bottle has its own whoosh, RiotBrains.cs)
                 Sounds.Add(new SoundCue { Sfx = Sfx.EnemyShot, Quiet = QuietAt(pos) });  // quieter from across the arena (MeleeSounds.cs)
             else
-                Sounds.Add(new SoundCue { Sfx = ShotSound(kind, owner), Ally = owner != MyId });
+            {
+                var s = sound ?? ShotSound(kind, owner);
+                if (s != DefaultShotSound(kind, owner))
+                    b.SoundOverride = s;  // (the host sends it with Msg.Spawn: clients don't know the cast it came from)
+                Sounds.Add(new SoundCue { Sfx = s, Ally = owner != MyId });
+            }
             return b;
         }
 
+        /// Set around an ability's SpawnBullet calls: the sound its shots make (Sfx.None: silent; the cast has its own). Without it,
+        /// a shot spawned while casting is silent, and any other player's shot plays their weapon's sound (WeaponDef.Sound).
+        internal Sfx? shotSfx;
+
         Sfx ShotSound(byte kind, int owner)
+        {
+            if (shotSfx.HasValue)
+                return shotSfx.Value;
+            if (casting && !firingWeapon)
+                return Sfx.None;  // an ability's shot, not the weapon's (Mastery.cs BeginCast)
+            return DefaultShotSound(kind, owner);
+        }
+
+        /// The sound a shot of this kind makes without an ability's say (shotSfx): what a client plays unless Msg.Spawn says otherwise.
+        Sfx DefaultShotSound(byte kind, int owner)
         {
             if (kind == Defs.TurretShot || kind == Defs.MinionShot)
                 return Sfx.ShotTurret;
@@ -343,9 +362,11 @@ namespace Arena
             if (kind == Defs.RodentShot)
                 return Sfx.RodentSqueak;  // a Rodent Minigun rodent (RodentMinigun.cs, RodentSoundBank.cs)
             if (kind == Defs.Senbon)
-                return Sfx.Throw;  // a Senbon Seekers needle leaving the ring (SenbonSeekers.cs)
+                return Sfx.SenbonSeekersLaunch;  // a Senbon Seekers needle leaving the ring (SenbonSeekers.cs)
             if (kind == Defs.PaperCrane)
-                return Sfx.None;  // (a hundred of them: the cast's flutter is enough; HundredPaperCranes.cs)
+                return Sfx.HundredCranesLaunch;  // a crane peeling off the ring (a soft paper flick, throttled; HundredPaperCranes.cs)
+            if (kind == Defs.AstralBolt)
+                return Sfx.AstralProjectionBolt;  // the spirit's bolt, not the put-away weapon's sound (AstralProjection.cs)
             Player p;
             if (!Players.TryGetValue(owner, out p))
                 return Sfx.ShotRifle;
@@ -968,7 +989,7 @@ namespace Arena
                 if (p.BarrierHp <= 0f)
                 {
                     p.BarrierT = 0f;  // shattered
-                    BroadcastFx(FxKind.Boom, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.Hit);
+                    BroadcastFx(FxKind.Boom, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.BarrierShatter);
                 }
                 return true;
             }

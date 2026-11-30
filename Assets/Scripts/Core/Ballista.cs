@@ -102,7 +102,7 @@ namespace Arena
             z.Rider = 0;
             if (p.IsBot)
                 z.Rider = p.Id;  // a bot climbs straight on (its aim and trigger drive the bow)
-            Sounds.Add(Sfx.SwingHeavy);
+            Sounds.Add(Sfx.BallistaDrop);  // the frame whistling down (BaFall)
         }
 
         /// Host, every tick, for each ballista (TickZones): the landing, the rider, the turn, the bolts and the end.
@@ -128,7 +128,7 @@ namespace Arena
                         KnockEnemy(e, (e.Pos - z.Pos).Normalized() * 50f);
                     castHits++;
                 }
-                BroadcastFx(FxKind.Ring, z.Pos, BaGold, BaSlamR * 1.4f, 0.45f, Sfx.BossSlam);
+                BroadcastFx(FxKind.Ring, z.Pos, BaGold, BaSlamR * 1.4f, 0.45f, Sfx.BallistaLand);
             }
             if (z.Radius <= 0f)
                 return;  // breaking up
@@ -154,7 +154,9 @@ namespace Arena
         void LooseBolt(Zone z, Player r)
         {
             V2 d = V2.FromAngle(z.Aim);
+            shotSfx = Sfx.None;  // (the bow's twang is BallistaLook's Sfx.BallistaLoose)
             var b = SpawnBullet(Defs.BallistaBolt, z.Pos + d * BaMuzzle, d * BaSpeed, 0f, BaRange / BaSpeed, BaDamage * z.DmgMult * r.Stats.DmgMult, r.Id);
+            shotSfx = null;
             b.Pierce = 999;  // through everything
             b.Gusted = new HashSet<int>();  // (the enemies it has knocked, once each: TickBallistaBolts)
             b.Pins = z.Cap;
@@ -247,7 +249,7 @@ namespace Arena
             if (ridden != null)
             {
                 ridden.Rider = 0;  // off: you stand where the seat was
-                Sounds.Add(Sfx.Clang);
+                Sounds.Add(Sfx.BallistaMount);
                 return;
             }
             if (Seated(p) || TankOn(p) || ArmOn(p) || Riding(p))
@@ -256,7 +258,7 @@ namespace Arena
             if (z == null)
                 return;
             z.Rider = p.Id;
-            Sounds.Add(Sfx.Clang);
+            Sounds.Add(Sfx.BallistaMount);
             DoLog(p.Name + " mounts the ballista");
         }
     }

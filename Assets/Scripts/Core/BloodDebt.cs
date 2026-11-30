@@ -33,7 +33,7 @@ namespace Arena
             p.DebtT = DebtTime + p.Stats.DebtBonusTime;
             p.Debt = p.DebtOwed = took;
             p.DebtRepay = (mastered ? DebtMastered : 1f) * (1f + p.Stats.DebtRepay) * power;
-            BroadcastFx(FxKind.DebtSettle, p.Pos, new V2(p.Id, 2f), new Rgba(0.85f, 0.12f, 0.2f), took, DebtBorrowFx, Sfx.Roar);  // the blood it took bursting off you
+            BroadcastFx(FxKind.DebtSettle, p.Pos, new V2(p.Id, 2f), new Rgba(0.85f, 0.12f, 0.2f), took, DebtBorrowFx, Sfx.BloodDebtBorrow);  // the blood it took bursting off you
         }
 
         /// Host, from the class's kill hook: whoever landed the last hit pays back some of their debt.
@@ -55,12 +55,12 @@ namespace Arena
             p.Debt -= amount;
             Heal(p, amount, p, "Blood Debt");
             if (coins)
-                BroadcastFx(FxKind.DebtCoin, from, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), amount, DebtCoinFx, Sfx.None);
+                BroadcastFx(FxKind.DebtCoin, from, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), amount, DebtCoinFx, Sfx.BloodDebtCoin);
             if (p.Debt > 0.01f)
                 return;
             p.Debt = 0f;  // paid in full: a gold stamp, and the lifesteal stays a little longer
             p.DebtT += DebtPaidBonus;
-            BroadcastFx(FxKind.DebtSettle, p.Pos, new V2(p.Id, 1f), Rgba.Gold, p.DebtOwed, DebtPaidFx, Sfx.SpellHoly);
+            BroadcastFx(FxKind.DebtSettle, p.Pos, new V2(p.Id, 1f), Rgba.Gold, p.DebtOwed, DebtPaidFx, Sfx.BloodDebtPaid);
         }
 
         /// Host, every tick: the window runs out; whatever is still owed is lost.
@@ -77,7 +77,7 @@ namespace Arena
         void ForfeitDebt(Player p, bool show)
         {
             if (show && p.Debt > 0.5f)
-                BroadcastFx(FxKind.DebtSettle, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), p.Debt, DebtForfeitFx, Sfx.Hit);
+                BroadcastFx(FxKind.DebtSettle, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), p.Debt, DebtForfeitFx, Sfx.BloodDebtForfeit);
             p.DebtT = 0f;
             p.Debt = 0f;
         }

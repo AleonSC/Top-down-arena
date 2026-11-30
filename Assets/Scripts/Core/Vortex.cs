@@ -64,7 +64,7 @@ namespace Arena
             p.VortexMastered = mastered;
             p.VortexUp = true;
             p.UltT = p.VortexT;
-            BroadcastFx(FxKind.Ring, p.Pos, VortexAir, p.VortexR, VortexWindup, Sfx.SpellPullStart);
+            BroadcastFx(FxKind.Ring, p.Pos, VortexAir, p.VortexR, VortexWindup, Sfx.VortexCast);
         }
 
         /// It dies down (time, down, the wave over, the slot changed): everyone inside is flung out.
@@ -88,7 +88,7 @@ namespace Arena
                 HurtEnemy(e, dmg, p.Id);
                 p.VortexFlung++;
             }
-            BroadcastFx(FxKind.Ring, p.Pos, VortexGold, p.VortexR * 1.6f, 0.45f, Sfx.SpellPullStop);
+            BroadcastFx(FxKind.Ring, p.Pos, VortexGold, p.VortexR * 1.6f, 0.45f, Sfx.VortexRelease);
         }
 
         /// The wind moves it: not a heavy, a boss or something that never walks.
@@ -121,7 +121,7 @@ namespace Arena
                 if ((p.VortexHumT -= dt) <= 0f)
                 {
                     p.VortexHumT = VortexHumEvery;
-                    BroadcastSound(Sfx.SpellPullHum);
+                    BroadcastSound(Sfx.VortexHum);
                 }
                 // the swirl and the pull
                 foreach (var e in AllFoes(by: p.Id))

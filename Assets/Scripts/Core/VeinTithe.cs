@@ -65,7 +65,7 @@ namespace Arena
                 p.Tithed.Add(e.Id);
                 e.GraspT = Math.Max(e.GraspT, TitheHold);
             }
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), 150f, 0.6f, Sfx.Roar);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), 150f, 0.6f, Sfx.VeinTitheSpread);
         }
 
         /// Every tendril lets go. `snap` sends the let-go effect (not when the player's slot changed under them).
@@ -73,6 +73,8 @@ namespace Arena
         {
             if (p.TitheClock <= 0f)
                 return;
+            if (snap && p.Tithed.Count > 0)
+                BroadcastSound(Sfx.VeinTitheSnap);
             if (snap)
                 foreach (int id in p.Tithed)
                 {
@@ -109,6 +111,7 @@ namespace Arena
                 float cost = p.MaxHp * TitheRate(p) * dt;
                 if (cost <= 0f)
                     continue;
+                HeldCue(p, Sfx.VeinTitheThrob, 0.9f);  // the arteries pumping while they hold
                 PayHealth(p, cost / p.Stats.HealthCostMult, "Vein Tithe");  // (Bloodthirst doesn't cut it, as before)
                 if (AtHealthFloor(p))  // the blood floor: every artery lets go instead of downing you
                     EndTithe(p);

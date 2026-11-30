@@ -1841,11 +1841,13 @@ namespace Arena
                     w.Write(b.AngVel);
                     w.Write(b.Life);
                     bool ball = IsBallShot(b.Kind);
-                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2) | (ball ? 16 : 0) | (b.Swirl ? 32 : 0)));
+                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2) | (ball ? 16 : 0) | (b.Swirl ? 32 : 0) | (b.SoundOverride.HasValue ? 64 : 0)));
                     if (b.Homing > 0f)
                         w.Write(b.Homing);
                     if (ball)
                         w.Write((byte)Math.Round(b.Charge * 255f));  // its size (BallCharge.cs)
+                    if (b.SoundOverride.HasValue)
+                        w.Write((ushort)b.SoundOverride.Value);  // an ability's shot: its own sound, not the weapon's (Combat.cs ShotSound)
                 }
                 session.Broadcast(Proto.End(w));
                 pendingSpawns.Clear();

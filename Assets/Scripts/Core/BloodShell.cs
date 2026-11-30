@@ -54,7 +54,7 @@ namespace Arena
                 if (p.Slots[i].Id == AbilityId.BloodShell && p.Slots[i].Charges <= 0)
                     p.Slots[i].Timer = Cooldown(p, i);
             var blood = new Rgba(0.85f, 0.12f, 0.2f);
-            BroadcastFx(FxKind.ShellPop, p.Pos, new V2(p.Id, burst ? 1f : 0f), blood, ShellRadius, burst ? 0.7f : 0.35f, burst ? Sfx.Shockwave : Sfx.None);
+            BroadcastFx(FxKind.ShellPop, p.Pos, new V2(p.Id, burst ? 1f : 0f), blood, ShellRadius, burst ? 0.7f : 0.35f, burst ? Sfx.BloodShellBurst : Sfx.BloodShellDrop);
             if (!burst)
                 return;
             foreach (var e in Enemies.Values)
@@ -84,7 +84,7 @@ namespace Arena
             foreach (var q in Players.Values)
                 if (q != p && !q.Downed && q.Pos.CloserThan(p.Pos, ShellRadius))
                     Heal(q, heal, p);
-            BroadcastFx(FxKind.ShellHit, b.Pos, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), ShellRadius, 0.55f, Sfx.Hit);
+            BroadcastFx(FxKind.ShellHit, b.Pos, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), ShellRadius, 0.55f, Sfx.BloodShellHit);
         }
 
         /// Enemies can't be inside a shell: anything that is (at the cast, or pressed in) is moved to its skin and slid round it.

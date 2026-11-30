@@ -91,7 +91,7 @@ namespace Arena
                 e.RetargetT = Math.Max(e.RetargetT, 1f);
             }
             SpBurst(p, SpRiseRadius, SpRiseDamage, SpRiseKnock);
-            BroadcastFx(FxKind.SpiritInk, p.Pos, new V2(SpFxRise, p.Id), SpSeal, SpRiseRadius, SpRise + 0.4f, Sfx.Shockwave);
+            BroadcastFx(FxKind.SpiritInk, p.Pos, new V2(SpFxRise, p.Id), SpSeal, SpRiseRadius, SpRise + 0.4f, Sfx.SpiritAvatarRise);
         }
 
         /// Damage and a shove to every enemy within `radius` of you (the rise and the release).
@@ -120,7 +120,7 @@ namespace Arena
             if (p.Slots[Upgrades.UltSlot].Id == AbilityId.SpiritAvatar)
                 p.UltT = 0f;
             SpBurst(p, SpReleaseRadius, SpReleaseDamage, SpReleaseKnock);
-            BroadcastFx(FxKind.SpiritInk, p.Pos, new V2(SpFxRelease, p.Id), SpSeal, SpReleaseRadius, 1.1f, Sfx.BigExplode);
+            BroadcastFx(FxKind.SpiritInk, p.Pos, new V2(SpFxRelease, p.Id), SpSeal, SpReleaseRadius, 1.1f, Sfx.SpiritAvatarRelease);
         }
 
         readonly List<int> spSwallow = new List<int>();
@@ -177,7 +177,7 @@ namespace Arena
                 {
                     p.SpCleaves++;
                     p.SpHit.Clear();
-                    BroadcastFx(FxKind.SpiritInk, p.Pos, new V2(SpFxStroke, p.SpAng), SpSeal, SpReachOf(p), SpSweep + SpStrokeTime, Sfx.Shockwave);
+                    BroadcastFx(FxKind.SpiritInk, p.Pos, new V2(SpFxStroke, p.SpAng), SpSeal, SpReachOf(p), SpSweep + SpStrokeTime, Sfx.SpiritAvatarCleave);
                 }
                 float k = Math.Min(1f, (p.SpCastT - wind) / SpSweep);
                 p.SpWind = 1f + Math.Max(0.001f, k);

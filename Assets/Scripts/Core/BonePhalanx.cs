@@ -120,7 +120,7 @@ namespace Arena
                 z.Bones[i] = 255;
                 z.SpearT[i] = PhalanxSpearEvery * (0.5f + 0.5f * i / n);  // the first jabs ripple along the line
             }
-            BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.93f, 0.9f, 0.8f), PhalanxSpacing * n / 2f, 0.45f, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.93f, 0.9f, 0.8f), PhalanxSpacing * n / 2f, 0.45f, Sfx.PhalanxGate);
         }
 
         /// Host, from TickZones: the march, the spears, and the end.
@@ -295,7 +295,7 @@ namespace Arena
             }
             z.BoneHp[i] = 0f;
             z.Bones[i] = 0;
-            BroadcastFx(FxKind.PhalanxBreak, PhalanxWorld(z, -8f, PhalanxLane(i, z.BoneHp.Length)), V2.FromAngle(z.Aim), new Rgba(0.93f, 0.9f, 0.8f), 0f, PhalanxBreakFx, Sfx.Hit);
+            BroadcastFx(FxKind.PhalanxBreak, PhalanxWorld(z, -8f, PhalanxLane(i, z.BoneHp.Length)), V2.FromAngle(z.Aim), new Rgba(0.93f, 0.9f, 0.8f), 0f, PhalanxBreakFx, Sfx.PhalanxBoneBreak);
         }
 
         /// The end (or cut short): every skeleton left falls apart, one after another from the ends in.
@@ -315,7 +315,7 @@ namespace Arena
                 z.Bones[i] = 0;
             }
             z.T = Math.Min(z.T, PhalanxCrumble);
-            Sounds.Add(Sfx.Explode);
+            Sounds.Add(Sfx.PhalanxCrumble);
         }
 
         /// Host, from the enemy-bullet loop (Combat.cs): an enemy shot reaching a standing shield from the front stops there,

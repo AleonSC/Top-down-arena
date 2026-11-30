@@ -30,7 +30,7 @@ namespace Arena
             to.AdrenalineT = Math.Max(to.AdrenalineT, time);
             if (to != by)
                 castHits++;
-            BroadcastFx(FxKind.Ring, to.Pos, new Rgba(1f, 0.31f, 0.35f), 60f, 0.5f, Sfx.Ability);
+            BroadcastFx(FxKind.Ring, to.Pos, new Rgba(1f, 0.31f, 0.35f), 60f, 0.5f, Sfx.AdrenalineShot);
         }
     }
 }

@@ -880,7 +880,7 @@ namespace Arena
             {
                 case AbilityId.BloodShell:
                     RaiseShell(p, pw, cap);  // BloodShell.cs: held, not timed
-                    BroadcastFx(FxKind.ShellPop, p.Pos, new V2(p.Id, 2f), blood, ShellRadius, 0.5f, Sfx.Ability);  // forming
+                    BroadcastFx(FxKind.ShellPop, p.Pos, new V2(p.Id, 2f), blood, ShellRadius, 0.5f, Sfx.BloodShellForm);  // forming
                     return true;
                 case AbilityId.BloodWall:
                     OpenBloodWall(p, pw, cap);  // BloodWall.cs: a toggle, laid as you walk
@@ -900,7 +900,7 @@ namespace Arena
                         // Alone: it becomes a shield for you.
                         p.ShieldHp = Math.Max(p.ShieldHp, gift * pw);
                         p.ShieldT = Math.Max(p.ShieldT, ShellTime);
-                        BroadcastFx(FxKind.BloodShell, p.Pos, new V2(p.Id, 0f), blood, p.Def.BodyR, 0.45f, Sfx.SpellHoly);
+                        BroadcastFx(FxKind.BloodShell, p.Pos, new V2(p.Id, 0f), blood, p.Def.BodyR, 0.45f, Sfx.BloodGiftShield);
                         return true;
                     }
                     Heal(ally, gift, p);
@@ -908,8 +908,8 @@ namespace Arena
                         foreach (var q in Players.Values)
                             if (q != ally && !q.Downed && q.Pos.CloserThan(ally.Pos, GiftSplash))
                                 Heal(q, gift * 0.5f, p);
-                    BroadcastFx(FxKind.Drain, p.Pos, ally.Pos, blood, 10f, 0.5f, Sfx.None);  // your blood flowing into them
-                    BroadcastFx(FxKind.Ring, ally.Pos, blood, 50f, 0.4f, Sfx.SpellHoly);
+                    BroadcastFx(FxKind.Drain, p.Pos, ally.Pos, blood, 10f, 0.5f, Sfx.BloodGiftTransfuse);  // your blood flowing into them
+                    BroadcastFx(FxKind.Ring, ally.Pos, blood, 50f, 0.4f, Sfx.None);
                     return true;
                 }
                 case AbilityId.BloodFreeze:
@@ -934,7 +934,7 @@ namespace Arena
                         RevivePlayer(down, Math.Min(1f, (MartyrRevive + s.MartyrBonus) * pw), p);
                         down.InvulnT = Math.Max(down.InvulnT, 1.5f + s.MartyrInvuln);
                         castHits += 3;
-                        BroadcastFx(FxKind.MartyrCast, p.Pos, down.Pos, blood, 1f + 10f * down.Id, Math.Max(MartyrFxTime, 1.5f + s.MartyrInvuln), Sfx.Revive);  // Game/MartyrLook.cs (the shimmer lasts the invulnerability)
+                        BroadcastFx(FxKind.MartyrCast, p.Pos, down.Pos, blood, 1f + 10f * down.Id, Math.Max(MartyrFxTime, 1.5f + s.MartyrInvuln), Sfx.MartyrRevive);  // Game/MartyrLook.cs (the shimmer lasts the invulnerability)
                     }
                     else
                     {
@@ -944,7 +944,7 @@ namespace Arena
                         ward.WardFrac = Math.Min(1f, (MartyrRevive + s.MartyrBonus) * pw);
                         ward.WardInvuln = 1.5f + s.MartyrInvuln;
                         castHits += 2;
-                        BroadcastFx(FxKind.MartyrCast, p.Pos, ward.Pos, blood, 0f + 10f * ward.Id, MartyrFxTime, Sfx.SpellHoly);
+                        BroadcastFx(FxKind.MartyrCast, p.Pos, ward.Pos, blood, 0f + 10f * ward.Id, MartyrFxTime, Sfx.MartyrWard);
                     }
                     if (cap)
                         p.InvulnT = Math.Max(p.InvulnT, 2f);

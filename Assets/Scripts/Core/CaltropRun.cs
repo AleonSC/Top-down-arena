@@ -45,7 +45,7 @@ namespace Arena
             p.CaltropLast = p.Pos;
             p.CaltropPower = power;
             p.CaltropMastered = mastered;
-            BroadcastFx(FxKind.CaltropRun, p.Pos, p.Pos, Kits.Get(ZoneKind.Caltrop).Color, 30f, 0.4f, Sfx.Clang);
+            BroadcastFx(FxKind.CaltropRun, p.Pos, p.Pos, Kits.Get(ZoneKind.Caltrop).Color, 30f, 0.4f, Sfx.CaltropScatter);
         }
 
         /// Host, every tick (TickKnights): runs counting down and dropping caltrops along the way each runner went.
@@ -84,6 +84,7 @@ namespace Arena
         void DropCaltrop(Player p, V2 at, V2 dir)
         {
             p.CaltropLeft--;
+            Sounds.Add(Sfx.CaltropDrop);  // (throttled by its gap)
             float aim = (-dir).Angle + ((float)rng.NextDouble() * 2f - 1f) * CaltropScatter;
             V2 land = ClampToArena(at + V2.FromAngle(aim) * CaltropBounce, 8f);
             int uses = p.CaltropMastered ? CaltropUsesMastered : CaltropUses;

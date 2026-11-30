@@ -26,7 +26,7 @@ namespace Arena
                 HurtEnemy(e, QuakeSlamDamage * dmg, p.Id);
                 Slow(e, QuakeSlamSlow, 0.5f);
             }
-            BroadcastFx(FxKind.Boom, p.Pos, new Rgba(0.7f, 0.6f, 0.45f), QuakeSlamRadius, 0.4f, Sfx.Explode);
+            BroadcastFx(FxKind.Boom, p.Pos, new Rgba(0.7f, 0.6f, 0.45f), QuakeSlamRadius, 0.4f, Sfx.QuakeStomp);
 
             foreach (var old in Minions.Values)
                 if (old.Owner == p.Id && old.Kind == MinionKind.Burrower)
@@ -39,7 +39,7 @@ namespace Arena
             m.Aim = to.Length > 40f ? to.Angle : p.Aim;
             m.Capstone = cap;
             m.Burrowed = new HashSet<int>();
-            Sounds.Add(Sfx.Summon);
+            Sounds.Add(Sfx.QuakeBurrow);
         }
 
         /// Host, each tick: nothing until it breaks out, then it runs and bites.
@@ -49,7 +49,7 @@ namespace Arena
             if (!m.Stood && age >= BurrowerTelegraph)
             {
                 m.Stood = true;
-                Sounds.Add(Sfx.BigExplode);  // the breach
+                BroadcastSound(Sfx.QuakeBreach);  // the breach
             }
             if (age < BurrowerSurface || !Battle)
                 return;
@@ -58,7 +58,7 @@ namespace Arena
                 if (!m.SlamHit)
                 {
                     m.SlamHit = true;
-                    Sounds.Add(Sfx.Shockwave);
+                    BroadcastSound(Sfx.QuakeSink);
                 }
                 return;
             }

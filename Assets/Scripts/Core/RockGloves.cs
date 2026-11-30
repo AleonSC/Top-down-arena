@@ -67,7 +67,7 @@ namespace Arena
             p.GlvMastered = mastered;
             p.GlvUp = true;
             p.UltT = p.GlvT;
-            BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(TitanEarth + 1, 0f), ColEarth, 90f, TitanCrackTime, Sfx.StoneWind);
+            BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(TitanEarth + 1, 0f), ColEarth, 90f, TitanCrackTime, Sfx.GlovesGather);
         }
 
         /// It ends: on time with the shards; going down, the wave over or the slot changed without.
@@ -86,7 +86,7 @@ namespace Arena
             float first = RandAngle(), dmg = GlvShardDamage * p.Stats.DmgMult;
             for (int i = 0; i < ColBoulders; i++)
                 boulders.Add(new Boulder { From = p.Pos, Ang = first + MathX.Tau * i / ColBoulders, Dmg = dmg, Owner = p.Id, Hit = new System.Collections.Generic.HashSet<int>() });
-            BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(TitanEarth + 2, 0f), ColEarth, 50f, TitanRubbleTime, Sfx.Explode);
+            BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(TitanEarth + 2, 0f), ColEarth, 50f, TitanRubbleTime, Sfx.GlovesCrumble);
             BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(ColFxBoulders, first), ColEarth, ColRoll, ColRollTime + 0.35f, Sfx.None);
         }
 
@@ -149,7 +149,7 @@ namespace Arena
                     Embrittle(e, p.Id);  // earth: cracked for the next hits (Brittle.cs)
                     p.GlvHits++;
                 }
-                BroadcastFx(FxKind.TitanSlam, at, new V2(TitanEarth, 0f), ColEarth, reach, TitanCrackTime, Sfx.StoneSlam);
+                BroadcastFx(FxKind.TitanSlam, at, new V2(TitanEarth, 0f), ColEarth, reach, TitanCrackTime, Sfx.GlovesHaymaker);
                 return;
             }
             p.GlvCd = Math.Max(p.GlvCd, -GlvJabEvery * 0.5f) + GlvJabEvery;  // (keeps the leftover, so held Fire averages GlvJabEvery whatever the tick)
@@ -175,7 +175,7 @@ namespace Arena
                 any = true;
             }
             if (any)  // dust and a small crack where it lands
-                BroadcastFx(FxKind.TitanSlam, from + dir * len, new V2(ColFxStomp, 0f), ColEarth, 30f, 1.2f, Sfx.KnuckleImpact);
+                BroadcastFx(FxKind.TitanSlam, from + dir * len, new V2(ColFxStomp, 0f), ColEarth, 30f, 1.2f, Sfx.GlovesJab);
         }
 
         // --- Network: the player's Rock Gloves fields (SyncPlayer) ---

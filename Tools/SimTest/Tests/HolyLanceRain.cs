@@ -77,7 +77,7 @@ static partial class Program
         masteredField.SetValue(g, false);
         cast.Invoke(g, new object[] { me, U, mePos + new V2(200f, 0f) });
         var rainFx = g.Effects.FirstOrDefault(e => e.Kind == FxKind.HolyLanceRain);
-        Check(rainFx != null && (int)rainFx.Radius == me.Id && Math.Abs(rainFx.Color.A * 1000f - Game.LrRadius) < 0.5f && g.Sounds.Any(c => c.Sfx == Sfx.SpellHoly),
+        Check(rainFx != null && (int)rainFx.Radius == me.Id && Math.Abs(rainFx.Color.A * 1000f - Game.LrRadius) < 0.5f && g.Sounds.Any(c => c.Sfx == Sfx.HolyLanceRainCall),
             "casting it sends the circle to every screen (the caster's id, 340 px) with a holy sound");
 
         // the first spear: pin a grunt, a boss and a far grunt round its spot

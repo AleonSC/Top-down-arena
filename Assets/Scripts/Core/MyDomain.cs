@@ -69,7 +69,7 @@ namespace Arena
         void CastDomain(Player p, bool cap)
         {
             AddZone(ZoneKind.MyDomain, p, p.Pos, MdRadius, cap ? MdTimeMastered : MdTime);
-            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.MyDomain).Color, MdRadius, 0.5f, Sfx.SpellArcane);
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.MyDomain).Color, MdRadius, 0.5f, Sfx.MyDomainCast);
         }
 
         /// HurtEnemy, as the hit would land: an enemy held in stopped time stores it instead. True: stored.
@@ -102,7 +102,7 @@ namespace Arena
             }
             e.Hp -= dmg;
             e.Flash = 0.12f;
-            BroadcastFx(FxKind.DomainHit, e.Pos, Kits.Get(ZoneKind.MyDomain).Color, dmg, MdHitFx, Sfx.Hit);
+            BroadcastFx(FxKind.DomainHit, e.Pos, Kits.Get(ZoneKind.MyDomain).Color, dmg, MdHitFx, Sfx.MyDomainHit);
         }
 
         /// TickZones, as a domain ends: the enemy shots frozen in it crumble (the stored hits land on the enemies' next tick).
@@ -118,7 +118,7 @@ namespace Arena
                     BroadcastFx(FxKind.DomainSand, Bullets[gone[i]].Pos, Defs.BulletColor(Bullets[gone[i]].Kind), 5f, MdSandFx, Sfx.None);
                 KillBullet(gone[i]);  // (the clients are told)
             }
-            BroadcastFx(FxKind.DomainEnd, z.Pos, z.Def.Color, z.Radius, MdEndFx, Sfx.Shockwave);
+            BroadcastFx(FxKind.DomainEnd, z.Pos, z.Def.Color, z.Radius, MdEndFx, Sfx.MyDomainRelease);
         }
     }
 }

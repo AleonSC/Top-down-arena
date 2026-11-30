@@ -35,7 +35,7 @@ namespace Arena
                     ward.AegisHp = AegisCapacity * pw;
                     ward.AegisReflectMult = pw * (cap ? 2f : 1f) * (1f + s.AegisReflectBonus);
                     KeepOutOfAegis(0f);  // enemies already inside are put out at the rim
-                    BroadcastFx(FxKind.Ring, ward.Pos, new Rgba(0.84f, 1f, 0.97f), AegisRadius + 70f, 0.5f, Sfx.Ability);
+                    BroadcastFx(FxKind.Ring, ward.Pos, new Rgba(0.84f, 1f, 0.97f), AegisRadius + 70f, 0.5f, Sfx.AeroaegisCast);
                     break;
                 }
                 case AbilityId.FrostNova:
@@ -48,7 +48,7 @@ namespace Arena
                     }
                     if (cap)
                         EraseEnemyBullets(p.Pos, reach);
-                    BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.FrostShot), reach, FrostNovaFxTime + s.NovaFreezeBonus, Sfx.Freeze);  // lasts as long as the freeze: the frost stays on the ground (Game/FrostNovaLook.cs)
+                    BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.FrostShot), reach, FrostNovaFxTime + s.NovaFreezeBonus, Sfx.FrostNovaBurst);  // lasts as long as the freeze: the frost stays on the ground (Game/FrostNovaLook.cs)
                     break;
                 }
                 case AbilityId.FlameWall:
@@ -56,7 +56,7 @@ namespace Arena
                     var wall = AddZone(ZoneKind.FlameWall, p, target, 90f, 5f + s.FlameWallBonusTime);  // Inferno: longer, hotter
                     wall.ExtraSlow = cap ? 0.4f : 0f;
                     wall.DmgMult *= s.FlameWallBurnMult;
-                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.FlameWall).Color, 90f, 0.4f, Sfx.SpellFire);
+                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.FlameWall).Color, 90f, 0.4f, Sfx.FlameWallCast);
                     break;
                 }
                 case AbilityId.HealingRain:
@@ -64,7 +64,7 @@ namespace Arena
                     var rain = AddZone(ZoneKind.HealingRain, p, target, 130f * s.RainRadiusMult, cap ? 10f : 6f);  // Monsoon: wider, heals more
                     rain.ExtraRevive = cap ? 1f : 0f;
                     rain.HealMult *= s.RainHealMult;
-                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.HealingRain).Color, rain.Radius, 0.4f, Sfx.SpellHoly);
+                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.HealingRain).Color, rain.Radius, 0.4f, Sfx.HealRainCast);
                     break;
                 }
                 case AbilityId.GustGate:  // Gust Gate (GustGate.cs)
@@ -78,12 +78,12 @@ namespace Arena
                     var met = AddZone(ZoneKind.Meteor, p, target, 120f * s.MeteorRadiusMult, 0.9f);  // the zone is the warning; it hits when it expires
                     met.Embers = cap;
                     met.DmgMult *= s.MeteorDmgMult;  // Cataclysm
-                    Sounds.Add(Sfx.SpellFire);
+                    Sounds.Add(Sfx.MeteorFall);
                     break;
                 }
                 case AbilityId.Blizzard:
                     AddZone(ZoneKind.Blizzard, p, target, 130f * s.BlizzardRadiusMult, (cap ? 10f : 5f) + s.BlizzardBonusTime).Aim = p.Aim;  // Whiteout; a lane along your aim
-                    Sounds.Add(Sfx.Freeze);
+                    Sounds.Add(Sfx.BlizzardCast);
                     break;
                 case AbilityId.Tsunami:
                     CastTsunami(p, cap, pw);
@@ -114,7 +114,7 @@ namespace Arena
                         g.BlockHp *= s.GolemHpMult;  // Basalt Hide
                         g.MaxHp = g.BlockHp;         // (its health bar reads against this)
                     }
-                    Sounds.Add(Sfx.Summon);
+                    Sounds.Add(Sfx.GolemWallRise);
                     break;
                 }
                 case AbilityId.Earthquake:
@@ -134,7 +134,7 @@ namespace Arena
                     break;
                 case AbilityId.Phoenix:
                     SpawnMinion(MinionKind.Phoenix, p, p.Pos, 10f + s.PhoenixBonusTime);  // Rebirth Flame
-                    Sounds.Add(Sfx.Summon);
+                    Sounds.Add(Sfx.PhoenixCry);
                     break;
                 case AbilityId.SoulLantern:
                     SpawnSoulLantern(p, target, cap, pw);  // SoulLantern.cs
@@ -152,7 +152,7 @@ namespace Arena
                         bat.Ang = MathX.Tau * i / bats;
                         bat.Launch = BatGuardTime + i * (BatPeelSpan / bats);  // they circle you first, then peel off one by one
                     }
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.7f, 0.5f, 0.95f), 120f, 0.5f, Sfx.Summon);  // the bell toll
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.7f, 0.5f, 0.95f), 120f, 0.5f, Sfx.BatSwarmCall);  // the bell toll
                     break;
                 }
                 case AbilityId.Hydra:
@@ -164,7 +164,7 @@ namespace Arena
                     if (cap)
                         for (int i = 0; i < 3; i++)
                             SpawnMinion(MinionKind.Wolf, p, p.Pos + V2.FromAngle(MathX.Tau * i / 3f) * 30f, 6f);
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.5f, 0.3f), 120f, 0.4f, Sfx.Roar);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.5f, 0.3f), 120f, 0.4f, Sfx.AlphaHowl);
                     break;
                 default:
                     foreach (var cast in Classes.AbilityHooks)  // each class's KitDef.Ability (Knight.cs, Ninja.cs, Hemomancer.cs)
@@ -680,7 +680,7 @@ namespace Arena
                         if (q.Downed)
                         {
                             RevivePlayer(q, Math.Min(1f, (m.Mastered ? 1f : 0.5f) + owner.Stats.PhoenixReviveBonus), owner);  // Rebirth Flame
-                            BroadcastFx(FxKind.Ring, q.Pos, d.Color, PhoenixPulseRange, 0.6f, Sfx.Revive);  // a last, wide burst of fire
+                            BroadcastFx(FxKind.Ring, q.Pos, d.Color, PhoenixPulseRange, 0.6f, Sfx.PhoenixRebirth);  // a last, wide burst of fire
                             if (!m.Mastered)
                                 expired.Add(m);
                             break;
@@ -728,7 +728,7 @@ namespace Arena
                     if (m.Kind == MinionKind.ClotCrystal)
                         ClotShatter(m);  // ClotCrystals.cs
                     else
-                        BroadcastFx(FxKind.Boom, m.Pos, m.Def.Color, m.Def.BlockRadius * m.Scale, 0.3f, Sfx.Hit);
+                        BroadcastFx(FxKind.Boom, m.Pos, m.Def.Color, m.Def.BlockRadius * m.Scale, 0.3f, m.Kind == MinionKind.Wall ? Sfx.GolemWallCrumble : Sfx.Hit);  // (a Golem Wall golem crumbles)
                 }
                 return true;
             }
@@ -1016,9 +1016,9 @@ namespace Arena
                         HurtEnemy(e, z.Def.BlastDamage * z.DmgMult, z.Owner);
                     }
                     if (z.Kind == ZoneKind.Meteor)
-                        BroadcastFx(FxKind.Meteor, z.Pos, z.Def.Color, z.Radius, 2.8f, Sfx.BigExplode);  // flash, ring, sparks and a scorch mark (ElementalistLooks.cs)
+                        BroadcastFx(FxKind.Meteor, z.Pos, z.Def.Color, z.Radius, 2.8f, Sfx.MeteorImpact);  // flash, ring, sparks and a scorch mark (ElementalistLooks.cs)
                     else
-                        BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius, 0.5f, Sfx.BigExplode);
+                        BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius, 0.5f, z.Kind == ZoneKind.HolySword ? Sfx.HallowedBladeLand : Sfx.BigExplode);  // (Hallowed Blade's sword lands)
                     Player caster;
                     if (z.Consecrates && Players.TryGetValue(z.Owner, out caster))
                     {

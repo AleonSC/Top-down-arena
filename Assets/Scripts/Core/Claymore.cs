@@ -57,7 +57,7 @@ namespace Arena
             z.TickT = ClaymoreArm;
             z.Cap = cap;
             z.Marched = cap ? 1f : 0f;
-            BroadcastFx(FxKind.Ring, at, Kits.Get(ZoneKind.Claymore).Color, 14f, 0.25f, Sfx.Ability);
+            BroadcastFx(FxKind.Ring, at, Kits.Get(ZoneKind.Claymore).Color, 14f, 0.25f, Sfx.ClaymorePlant);  // (SoldierAbilitySoundBank.cs)
         }
 
         /// Removes a claymore without a blast; it goes at the end of this tick.
@@ -91,6 +91,8 @@ namespace Arena
                 z.TickT -= dt;
                 float span = z.Marched > 0f || !z.Cap ? ClaymoreArm : ClaymoreRearm;
                 z.GuardFrac = Math.Min(ClaymoreArmed, 1f - Math.Max(0f, z.TickT) / span);
+                if (z.GuardFrac >= ClaymoreArmed)
+                    BroadcastSound(Sfx.ClaymoreReady);  // armed: its click (SoldierAbilitySoundBank.cs)
                 return;
             }
             if (z.GuardFrac >= ClaymoreTripped)  // the fuse
@@ -106,7 +108,7 @@ namespace Arena
                     continue;
                 z.GuardFrac = ClaymoreTripped;
                 z.TickT = ClaymoreFuse;
-                BroadcastFx(FxKind.Ring, z.Pos, new Rgba(1f, 0.3f, 0.3f), 16f, 0.15f, Sfx.Pick);  // the beep
+                BroadcastFx(FxKind.Ring, z.Pos, new Rgba(1f, 0.3f, 0.3f), 16f, 0.15f, Sfx.ClaymoreBeep);  // the beep
                 break;
             }
         }

@@ -58,7 +58,7 @@ namespace Arena
             V2 at = ClampToArena(p.Pos + (target - p.Pos).LimitLength(RitReach), RitRadius * 0.6f);
             var z = AddZone(ZoneKind.BloodRitual, p, at, RitRadius, RitInscribe + RitOpen + (cap ? RitFloodMastered : RitFlood) + RitClose);
             z.Cap = cap;
-            BroadcastFx(FxKind.Ring, at, RitRed, RitRadius, 0.5f, Sfx.BossSplat);
+            BroadcastFx(FxKind.Ring, at, RitRed, RitRadius, 0.5f, Sfx.BloodRitualInscribe);
         }
 
         /// Blood imps out of this ritual right now.
@@ -91,7 +91,7 @@ namespace Arena
             if (!z.Landed)
             {
                 z.Landed = true;  // the flare as it opens
-                BroadcastFx(FxKind.Ring, z.Pos, RitRed, RitRadius * 1.4f, 0.45f, Sfx.Summon);
+                BroadcastFx(FxKind.Ring, z.Pos, RitRed, RitRadius * 1.4f, 0.45f, Sfx.BloodRitualPortal);
             }
             if (!RitOpenNow(z))
                 return;
@@ -114,7 +114,7 @@ namespace Arena
             {
                 for (int i = 0; i < RitBurst && z.Side < total; i++)
                     SpawnRitImp(z, p);
-                BroadcastFx(FxKind.Ring, z.Pos, RitRed, RitRadius, 0.35f, Sfx.None);
+                BroadcastFx(FxKind.Ring, z.Pos, RitRed, RitRadius, 0.35f, Sfx.BloodRitualImps);
                 return;
             }
             z.TickT += dt * RitRate;
@@ -244,7 +244,7 @@ namespace Arena
                 }
                 m.Wind = 1f;
                 if (m.BiteN++ % 2 == 0)
-                    BroadcastFx(FxKind.Slash, m.Pos, e.Pos, new Rgba(1f, 0.75f, 0.78f), 0.9f, 0.18f, Sfx.None);
+                    BroadcastFx(FxKind.Slash, m.Pos, e.Pos, new Rgba(1f, 0.75f, 0.78f), 0.9f, 0.18f, Sfx.BloodRitualClaw);
             }
             m.BlockHp -= RitSwat * (e.Def.IsBoss ? 2f : 1f) * dt;  // the enemy it clings to swats at it
             if (m.BlockHp <= 0f)
@@ -260,7 +260,7 @@ namespace Arena
         {
             foreach (var e in FoesInCircle(m.Pos, RitPopRadius, by: m.Owner))
                 HurtEnemy(e, RitPopDamage * m.Power, m.Owner);
-            BroadcastFx(FxKind.Boom, m.Pos, RitRed, RitPopRadius * 0.6f, 0.3f, Sfx.None);
+            BroadcastFx(FxKind.Boom, m.Pos, RitRed, RitPopRadius * 0.6f, 0.3f, Sfx.BloodRitualPop);
         }
 
         /// Host, from TickEnemies: a regular enemy a blood imp clawed in the last RitTaunt s goes for the imp, walking and shooting.

@@ -250,7 +250,8 @@ namespace Arena
                         byte flags = r.ReadByte();
                         float homing = (flags & 2) != 0 ? r.ReadSingle() : 0f;
                         float charge = (flags & 16) != 0 ? r.ReadByte() / 255f : -1f;
-                        var b = MakeBullet(id, kind, owner, pos, vel, angVel, life, (flags & 1) != 0, homing);
+                        Sfx? sound = (flags & 64) != 0 ? (Sfx)r.ReadUInt16() : (Sfx?)null;  // an ability's shot (Combat.cs ShotSound)
+                        var b = MakeBullet(id, kind, owner, pos, vel, angVel, life, (flags & 1) != 0, homing, sound);
                         b.Look = (ShotLook)((flags >> 2) & 3);
                         if (charge >= 0f)
                             SetBallCharge(b, charge);  // a Fireball, Waterball or Earthball's size (BallCharge.cs)

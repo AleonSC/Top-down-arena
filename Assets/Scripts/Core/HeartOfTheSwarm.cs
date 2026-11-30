@@ -54,7 +54,7 @@ namespace Arena
             p.HsMastered = mastered;
             p.HsPos = ClampToArena(p.AimAt, 40f);
             p.UltT = HsTotal;
-            BroadcastFx(FxKind.Ring, p.HsPos, HbBlood, 60f, 0.35f, Sfx.None);
+            BroadcastFx(FxKind.Ring, p.HsPos, HbBlood, 60f, 0.35f, Sfx.HeartOfTheSwarmForm);
         }
 
         void EndSwarmHeart(Player p)
@@ -75,7 +75,7 @@ namespace Arena
                 if (q != p && !q.Downed && q.Pos.CloserThan(p.HsPos, HsReach + q.Def.BodyR))
                 {
                     p.HsHealed += Heal(q, q.MaxHp * frac, p);
-                    BroadcastFx(FxKind.Ring, q.Pos, HbCrest, q.Def.BodyR + 10f, 0.3f, Sfx.None);
+                    BroadcastFx(FxKind.Ring, q.Pos, HbCrest, q.Def.BodyR + 10f, 0.3f, Sfx.HeartOfTheSwarmMend);
                 }
             foreach (var e in AllFoes(by: p.Id))
             {
@@ -91,7 +91,7 @@ namespace Arena
                 KnockEnemy(e, to * (pull / d));
                 p.HsPulls++;
             }
-            BroadcastFx(FxKind.Ring, p.HsPos, HbBlood, 80f, 0.25f, Sfx.Shockwave);
+            BroadcastFx(FxKind.Ring, p.HsPos, HbBlood, 80f, 0.25f, Sfx.HeartOfTheSwarmBeat);
         }
 
         /// Host, every tick: the clock, the heart following the cursor, the beats.

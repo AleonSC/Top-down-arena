@@ -134,7 +134,7 @@ namespace Arena
                     p.DomePos = p.Pos;
                     EraseEnemyBullets(p.Pos, DomeRadius + 30f);  // anything already in flight inside is gone
                     KeepOutOfDomes();  // enemies inside are put out at the edge (Dome.cs)
-                    BroadcastFx(FxKind.Ring, p.Pos, Rgba.Gold, DomeRadius, 0.6f, Sfx.Roar);
+                    BroadcastFx(FxKind.Ring, p.Pos, Rgba.Gold, DomeRadius, 0.6f, Sfx.FortressRaise);  // (SoldierAbilitySoundBank.cs)
                     break;
                 }
 
@@ -171,7 +171,7 @@ namespace Arena
                             e.SlowT = Math.Max(e.SlowT, e.FrozenT);
                         }
                     }
-                    BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.FrostShot), 900f, TombFxTime(cap), Sfx.Freeze);  // lasts the freeze plus the thaw; Game/GlacialTombLook.cs draws it
+                    BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.FrostShot), 900f, TombFxTime(cap), Sfx.GlacialTombCast);  // lasts the freeze plus the thaw; Game/GlacialTombLook.cs draws it
                     break;
 
                 case AbilityId.LightningRod:  // Tank: Elementalist, the second ultimate (LightningRod.cs)
@@ -289,7 +289,7 @@ namespace Arena
                         BroadcastFx(FxKind.Ring, q.Pos, new Rgba(0.4f, 1f, 0.55f), 90f, LifelinePlainRing, Sfx.None);
                         BroadcastFx(FxKind.Lifeline, p.Pos, new V2(q.Id, p.Id), new Rgba(0.35f, 1f, 0.55f), q.Pos.DistanceTo(p.Pos), LifelineFxTime, Sfx.None);
                     }
-                    Sounds.Add(Sfx.Ability);
+                    Sounds.Add(Sfx.LifelineSurge);  // (SoldierAbilitySoundBank.cs)
                     break;
 
                 case AbilityId.FieldHospital:  // Healer: Soldier, the second ultimate (FieldHospital.cs)
@@ -309,14 +309,14 @@ namespace Arena
                     float r = cap ? 300f : 200f;
                     EraseEnemyBullets(p.Pos, r);
                     AddZone(ZoneKind.Sanctum, p, p.Pos, r, 7f);
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Sanctum).Color, r, 0.6f, Sfx.SpellHoly);
+                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Sanctum).Color, r, 0.6f, Sfx.SanctumCast);
                     break;
                 }
 
                 case AbilityId.WorldTree:  // Healer: Summoner
                 {
                     AddZone(ZoneKind.Grove, p, p.Pos, WorldTreeRadius, cap ? WorldTreeTimeMastered : WorldTreeTime);  // butterflies leave it in waves (WorldTree.cs)
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Grove).Color, WorldTreeRadius, 0.6f, Sfx.Summon);
+                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Grove).Color, WorldTreeRadius, 0.6f, Sfx.WorldTreeGrow);
                     break;
                 }
 
@@ -358,7 +358,7 @@ namespace Arena
                     }
                     p.LegionT = 10f;
                     p.FrenzyT = Math.Max(p.FrenzyT, 10f);  // your other minions frenzy
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.3f, 0.3f), 140f, 0.5f, Sfx.Roar);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.3f, 0.3f), 140f, 0.5f, Sfx.LegionHowl);
                     break;
             }
         }

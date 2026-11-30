@@ -112,7 +112,7 @@ namespace Arena
             }
             p.InvulnT = Math.Max(p.InvulnT, run.T + target.DistanceTo(run.Home) / KnockSpeed + 0.2f);  // nothing touches the Knight on the way in or out
             oaths.Add(run);
-            BroadcastFx(FxKind.Link, p.Pos, target, new Rgba(0.6f, 0.78f, 1f), 0f, run.T + 0.1f, Sfx.SpellHoly);
+            BroadcastFx(FxKind.Link, p.Pos, target, new Rgba(0.6f, 0.78f, 1f), 0f, run.T + 0.1f, Sfx.OathCharge);
             BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.6f, 0.78f, 1f), 40f, 0.35f, Sfx.None);
             return true;
         }
@@ -158,7 +158,7 @@ namespace Arena
                         KnockPlayer(ally, (run.Dest - ally.Pos) / allyDist, allyDist);
                     ally.InvulnT = Math.Max(ally.InvulnT, run.T + 0.3f);
                     BroadcastFx(FxKind.Link, p.Pos, ally.Pos, new Rgba(1f, 0.9f, 0.5f), 0f, run.T + 0.1f, Sfx.None);
-                    BroadcastFx(FxKind.Ring, ally.Pos, new Rgba(1f, 0.9f, 0.5f), 60f, 0.4f, Sfx.None);
+                    BroadcastFx(FxKind.Ring, ally.Pos, new Rgba(1f, 0.9f, 0.5f), 60f, 0.4f, Sfx.OathGrab);
                     continue;
                 }
                 // The plant (or no ally to pull: plant where the charge ended).
@@ -167,7 +167,7 @@ namespace Arena
                 z.DamageCut = Math.Min(OathCutMax, OathCutBase + p.Stats.OathCut);
                 z.ExtraRevive = 1f;  // downed allies inside are revived twice as fast
                 z.Follow = run.Mastered;
-                BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.5f, Sfx.SpellHoly);
+                BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.5f, Sfx.OathWard);
                 if (run.Mastered && ally != null && ally.Downed)
                 {
                     RevivePlayer(ally, 0.25f, p);

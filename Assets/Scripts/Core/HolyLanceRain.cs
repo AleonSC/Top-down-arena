@@ -14,7 +14,7 @@ namespace Arena
     ///   FxKind.HolyLanceRain: one at the cast; Radius = the caster's id, Color.A = LrRadius / 1000, Dur = LrRainFxDur. The circle
     ///     is drawn round wherever the caster is.
     ///   FxKind.HolyLanceSpear: one per spear, sent as its warning starts; Pos = where it lands, Radius = the caster's id,
-    ///     Color.A = the glow's time / 10, Dur = LrWarn + the glow + LrFade. Its landing sends Sfx.LanceImpactSfx.
+    ///     Color.A = the glow's time / 10, Dur = LrWarn + the glow + LrFade. Its landing sends Sfx.HolyLanceLand.
     public partial class Game
     {
         public const float LrRain = 3f, LrWarn = 0.35f, LrRadius = 340f, LrHit = 55f, LrDamage = 30f, LrStun = 0.3f, LrShove = 30f;
@@ -56,7 +56,7 @@ namespace Arena
         {
             int n = cap ? LrCountMastered : LrCount;
             lanceRains.Add(new LanceRain { Owner = p.Id, Left = n, Gap = 0f, Every = LrRain / n, Glow = cap ? LrGlowMastered : LrGlowT });
-            BroadcastFx(FxKind.HolyLanceRain, p.Pos, Rgba.Gold.WithAlpha(LrRadius / 1000f), p.Id, LrRainFxDur, Sfx.SpellHoly);
+            BroadcastFx(FxKind.HolyLanceRain, p.Pos, Rgba.Gold.WithAlpha(LrRadius / 1000f), p.Id, LrRainFxDur, Sfx.HolyLanceRainCall);
         }
 
         /// Where the next spear around `c` lands: the best of LrTries random spots in the circle, the one farthest from the
@@ -151,7 +151,7 @@ namespace Arena
                 if (!e.Def.Heavy)
                     ShoveFrom(e, s.At, LrShove);
             }
-            BroadcastSound(Sfx.LanceImpactSfx);
+            BroadcastSound(Sfx.HolyLanceLand);
         }
     }
 }
