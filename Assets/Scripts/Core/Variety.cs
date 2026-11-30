@@ -14,6 +14,9 @@ namespace Arena
         public int From;              // the first wave it can show up in
         public EnemyType[] Members;   // front first
         public SquadForm Form;
+        public SquadDef Base;         // a grown copy's own squad (SpawnRules.cs Sized; null: this is one)
+        /// Its size before it grew: what the wave's count spent on it.
+        public int BaseSize => (Base ?? this).Members.Length;
     }
 
     /// How a squad arrives: in a line across its edge, split to opposite edges, or blinking in around a player.

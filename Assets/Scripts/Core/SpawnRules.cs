@@ -89,7 +89,7 @@ namespace Arena
                 int at = list.LastIndexOf(core) + 1;
                 for (int k = s.Members.Length; k < want; k++)
                     list.Insert(at, core);
-                g = new SquadDef { Name = s.Name, From = s.From, Members = list.ToArray(), Form = s.Form };
+                g = new SquadDef { Name = s.Name, From = s.From, Members = list.ToArray(), Form = s.Form, Base = s };
             }
             grownSquads[s] = g;
             return g;
