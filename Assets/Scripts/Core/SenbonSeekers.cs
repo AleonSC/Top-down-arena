@@ -48,7 +48,7 @@ namespace Arena
                 p.SbGapT = SbNewTime;  // (a fresh ring settles before its first launch)
             p.SbN = Math.Min(SbMaxOf(p), p.SbN + SbPer);
             p.SbNewT = SbNewTime;
-            BroadcastFx(FxKind.Ring, p.Pos, SbSteel, SbOrbitR + 14f, 0.35f, Sfx.NinjaFanOpen);
+            BroadcastFx(FxKind.Ring, p.Pos, SbSteel, SbOrbitR + 14f, 0.35f, Sfx.SenbonSeekersReady);
         }
 
         /// Host, every tick: the ring turns, and a needle leaves it for an enemy in range.
@@ -88,7 +88,9 @@ namespace Arena
             float a, r;
             SbSlot(i, p.SbN, p.SbClock, out a, out r);
             V2 from = p.Pos + V2.FromAngle(a) * r;
+            shotSfx = Sfx.SenbonSeekersLaunch;
             var b = SpawnBullet(Defs.Senbon, from, V2.FromAngle(a + MathX.Tau / 4f) * SbSpeed, 0f, SbLife, SbHit * p.SbPw * p.Stats.DmgMult * p.Stats.SbDmgMult, p.Id);
+            shotSfx = null;
             b.Senbon = true;
             b.HomeOn = best.Id;
             b.Pierce = 0;

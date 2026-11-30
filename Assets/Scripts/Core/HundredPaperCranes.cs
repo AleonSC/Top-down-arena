@@ -72,7 +72,7 @@ namespace Arena
             p.HpcN = (byte)HpcTotal(p, mastered);
             p.HpcGone = 0;
             p.UltT = HpcEnd;
-            BroadcastFx(FxKind.PaperCrane, p.Pos, p.Pos, HpcPaper, HpcFxCast, HpcFxCastT, Sfx.NinjaFanOpen);
+            BroadcastFx(FxKind.PaperCrane, p.Pos, p.Pos, HpcPaper, HpcFxCast, HpcFxCastT, Sfx.HundredCranesCast);
         }
 
         void EndCranes(Player p, bool scatter)
@@ -80,7 +80,7 @@ namespace Arena
             if (p.HpcT <= 0f)
                 return;
             if (scatter && p.HpcN > 0)
-                BroadcastFx(FxKind.PaperCrane, p.Pos, p.Pos, HpcPaper, HpcFxScatter, HpcFxScatterT, Sfx.None);
+                BroadcastFx(FxKind.PaperCrane, p.Pos, p.Pos, HpcPaper, HpcFxScatter, HpcFxScatterT, Sfx.HundredCranesScatter);
             p.HpcT = 0f;
             p.HpcN = 0;
             if (p.Slots[Upgrades.UltSlot].Id == AbilityId.HundredPaperCranes)
@@ -123,7 +123,9 @@ namespace Arena
             int i = p.HpcN - 1;
             float heading;
             V2 from = p.Pos + HpcSlot(i, p.HpcT, out heading);
+            shotSfx = Sfx.HundredCranesLaunch;
             var b = SpawnBullet(Defs.PaperCrane, from, V2.FromAngle(heading) * HpcSpeed, 0f, HpcLife, HpcDmg * p.Stats.DmgMult * p.Stats.HpcDmgMult, p.Id);
+            shotSfx = null;
             b.Crane = true;
             b.HomeOn = e.Id;
             b.Pierce = 0;

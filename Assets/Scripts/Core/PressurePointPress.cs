@@ -96,7 +96,7 @@ namespace Arena
             PppRuns.Add(r);
             p.UltT = PppEndAt(n);
             p.InvulnT = Math.Max(p.InvulnT, PppEndAt(n));
-            BroadcastFx(FxKind.PressurePoint, p.Pos, p.Pos, PppJade, PppFxMark, PppMark + 0.3f, Sfx.NinjaVanish);
+            BroadcastFx(FxKind.PressurePoint, p.Pos, p.Pos, PppJade, PppFxMark, PppMark + 0.3f, Sfx.PressurePointMark);
         }
 
         /// Host, every tick: each cast's presses and Seal on its clock.
@@ -133,7 +133,7 @@ namespace Arena
             BroadcastFx(FxKind.PressurePoint, r.At, land, PppJade, PppFxDash, PppFxDashT, Sfx.None);
             MovePlayer(p, land);
             r.At = land;
-            BroadcastFx(FxKind.PressurePoint, e.Pos, land, PppGold, PppFxPress, PppFxPressT, Sfx.NinjaStepStrike);
+            BroadcastFx(FxKind.PressurePoint, e.Pos, land, PppGold, PppFxPress, PppFxPressT, Sfx.PressurePointJab);
             HurtEnemy(e, PppDmg * p.Stats.DmgMult * p.Stats.PppDmgMult, p.Id);
             p.PppPresses++;
             if (e.Hp > 0f)
@@ -167,7 +167,7 @@ namespace Arena
                 BroadcastFx(FxKind.PressurePoint, r.At, home, PppJade, PppFxDash, PppFxDashT, Sfx.None);
             MovePlayer(p, home);
             r.At = home;
-            BroadcastFx(FxKind.PressurePoint, home, home, PppJade, PppFxSeal, PppFxSealT, Sfx.NinjaVanish);
+            BroadcastFx(FxKind.PressurePoint, home, home, PppJade, PppFxSeal, PppFxSealT, Sfx.PressurePointSeal);
             foreach (int id in r.Pressed)
             {
                 Enemy e;

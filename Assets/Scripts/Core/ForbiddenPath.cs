@@ -85,7 +85,7 @@ namespace Arena
             p.FpUp = true;
             p.UltT = p.FpT;
             p.InvulnT = Math.Max(p.InvulnT, FpShed);
-            BroadcastFx(FxKind.ForbiddenPath, p.Pos, p.Pos, FpRed, FpFxShed, 1.1f, Sfx.NinjaVanish);
+            BroadcastFx(FxKind.ForbiddenPath, p.Pos, p.Pos, FpRed, FpFxShed, 1.1f, Sfx.ForbiddenPathShed);
         }
 
         void EndForbiddenPath(Player p)
@@ -98,7 +98,7 @@ namespace Arena
             p.FpTarget = -1;
             if (p.Slots[Upgrades.UltSlot].Id == AbilityId.ForbiddenPath)
                 p.UltT = 0f;
-            BroadcastFx(FxKind.ForbiddenPath, p.Pos, p.Pos, FpRed, FpFxRevert, 0.7f, Sfx.NinjaVanish);
+            BroadcastFx(FxKind.ForbiddenPath, p.Pos, p.Pos, FpRed, FpFxRevert, 0.7f, Sfx.ForbiddenPathShed);
         }
 
         Enemy FpTargetOf(Player p)
@@ -224,7 +224,7 @@ namespace Arena
                     {
                         foreach (var e in FoesInCircle(p.Pos, FpPounceR, by: p.Id))
                             FpHit(p, e, FpPounceDmg);
-                        BroadcastFx(FxKind.ForbiddenPath, p.Pos, at, FpRed, FpFxPounce, 0.8f, Sfx.KatanaHit);
+                        BroadcastFx(FxKind.ForbiddenPath, p.Pos, at, FpRed, FpFxPounce, 0.8f, Sfx.ForbiddenPathClaw);
                     }
                     break;
                 case 2:  // Crescent Rake
@@ -234,7 +234,7 @@ namespace Arena
                             float aim = (at - p.Pos).IsZero ? p.Aim : (at - p.Pos).Angle;
                             foreach (var e in FoesInCone(p.Pos, aim, FpRakeHalf, FpRakeR, by: p.Id))
                                 FpHit(p, e, FpRakeDmg);
-                            BroadcastFx(FxKind.ForbiddenPath, p.Pos, p.Pos + V2.FromAngle(aim) * 10f, FpRed, k == 0 ? FpFxRake : FpFxRake2, 0.45f, Sfx.KatanaSwipe1);
+                            BroadcastFx(FxKind.ForbiddenPath, p.Pos, p.Pos + V2.FromAngle(aim) * 10f, FpRed, k == 0 ? FpFxRake : FpFxRake2, 0.45f, Sfx.ForbiddenPathClaw);
                         }
                     break;
                 case 3:  // Gnashing Spiral
@@ -258,7 +258,7 @@ namespace Arena
                         foreach (var e in FoesInCircle(jaws, FpJawR, by: p.Id))
                             if (e != target)
                                 FpHit(p, e, FpBiteDmg);
-                        BroadcastFx(FxKind.ForbiddenPath, jaws, at, FpRed, FpFxBite, 0.3f, Sfx.SwingHeavy);
+                        BroadcastFx(FxKind.ForbiddenPath, jaws, at, FpRed, FpFxBite, 0.3f, Sfx.ForbiddenPathBite);
                     }
                     if (now >= FpSpiralTime)
                         MovePlayer(p, TeleportLanding(at, FpSpiralPos(at, p.FpFrom, 1f), p.Def.BodyR));
@@ -273,7 +273,7 @@ namespace Arena
                             continue;
                         float go = FpRendPick + k * FpRendGap;
                         if (Crossed(before, now, go))
-                            BroadcastFx(FxKind.ForbiddenPath, p.Pos, e.Pos, FpRed, FpFxShade, 0.75f, Sfx.NinjaStepStrike);
+                            BroadcastFx(FxKind.ForbiddenPath, p.Pos, e.Pos, FpRed, FpFxShade, 0.75f, Sfx.ForbiddenPathClaw);
                         if (!Crossed(before, now, go + FpShadeRun))
                             continue;
                         if (e.Hp > 0f)
@@ -291,7 +291,7 @@ namespace Arena
                         p.FpAt = slam;
                         foreach (var e in FoesInCircle(slam, FpGateR, by: p.Id))
                             FpHit(p, e, FpGateDmg);
-                        BroadcastFx(FxKind.ForbiddenPath, slam, slam, FpRed, FpFxGate, 1.1f, Sfx.BossSlam);
+                        BroadcastFx(FxKind.ForbiddenPath, slam, slam, FpRed, FpFxGate, 1.1f, Sfx.ForbiddenPathGate);
                     }
                     if (Crossed(before, now, FpGateBurst))
                         foreach (var e in Enemies.Values)
