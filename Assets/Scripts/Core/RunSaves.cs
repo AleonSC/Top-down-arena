@@ -75,11 +75,12 @@ namespace Arena
                 save.HuntPath.AddRange(HuntRoute.Path);  // (the cleared rows only: a node already picked for the next step is picked again)
             }
             var seatOf = new Dictionary<int, int>();  // player id -> seat (the Expanding arena's room owners)
-            foreach (var p in Players.Values)
+            foreach (var p in SeatedPlayers())
             {
                 seatOf[p.Id] = save.Seats.Count;
                 LobbyEntry e;
-                session.Lobby.TryGetValue(p.Id, out e);
+                if (!session.Lobby.TryGetValue(p.Id, out e))
+                    session.AwayEntries.TryGetValue(p.Id, out e);  // (someone away keeps their seat: Rejoin.cs)
                 var seat = new SeatSave
                 {
                     Name = p.Name, Role = p.Role, Kit = p.Kit, Weapon = e != null ? e.Weapon : 0, Ability = e != null ? e.Ability : 0, Wild = e != null ? e.Wild : 0, Ult = p.UltPick,

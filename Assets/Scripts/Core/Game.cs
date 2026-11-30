@@ -348,6 +348,7 @@ namespace Arena
             WaveReport = null;  // (WaveReady.cs)
             Remaining = 0;
             Players.Clear();
+            Away.Clear();  // (Rejoin.cs)
             Enemies.Clear();
             Bullets.Clear();
             Minions.Clear();
@@ -398,6 +399,9 @@ namespace Arena
 
         public void OnPeerLeft(int id)
         {
+            HoldSeat(id);  // mid-run: their character waits for them to join again (Rejoin.cs)
+            if (Paused && PausedBy == id)
+                SetPaused(id, false);  // (whoever paused is gone: nobody else could see why it's stopped)
             Players.Remove(id);
             if (MapVotes.Remove(id) | MapLocked.Remove(id))
                 BroadcastHuntMap();  // a hunt-map vote from someone who left no longer counts (HuntMapGame.cs)
@@ -509,7 +513,12 @@ namespace Arena
             for (int i = 0; i < p.Slots.Length; i++)
             {
                 var s = p.Slots[i];
-                if (s.Id == AbilityId.None || s.Charges >= s.MaxCharges || StunHeld(p, s) || s.Id == AbilityId.BloodShell && p.ShellOn || s.Id == AbilityId.ArterialSpray && p.SprayOn || s.Id == AbilityId.TelekineticCrush || s.Id == AbilityId.KineticGrasp && p.KgHeld.Count > 0 && !p.KgThrown || s.Id == AbilityId.BloodWall && p.BloodWallOn || s.Id == AbilityId.LastStand && p.StandOn || s.Id == AbilityId.TrojanHorse && HorseOut(p) || HospPicks(s.Id) && HospitalOut(p) || s.Id == AbilityId.CaltropRun && p.CaltropT > 0f)
+                if (s.Id == AbilityId.TelekineticCrush && !IsHost)
+                {
+                    MirrorCrushSlot(p, s);  // the host's TickCrush runs the meter; a client's slot follows the synced one
+                    continue;
+                }
+                if (s.Id == AbilityId.None || s.Charges >= s.MaxCharges || StunHeld(p, s) || s.Id == AbilityId.BloodShell && p.ShellOn || s.Id == AbilityId.ArterialSpray && p.SprayOn || s.Id == AbilityId.TelekineticCrush || s.Id == AbilityId.KineticGrasp && p.KgHeld.Count > 0 && !p.KgThrown || s.Id == AbilityId.BloodWall && p.BloodWallOn || s.Id == AbilityId.LastStand && p.StandOn || IsBanner(s.Id) && ActiveBanner(p) != null || s.Id == AbilityId.TrojanHorse && HorseOut(p) || HospPicks(s.Id) && HospitalOut(p) || s.Id == AbilityId.CaltropRun && p.CaltropT > 0f)
                     continue;  // (the Stun Gun's cooldown waits until its shots are spent)
                 if (HangoutOn)
                 {

@@ -138,7 +138,10 @@ namespace Arena
             Player p;
             int slot = Upgrades.UltSlot;
             if (Players.TryGetValue(z.Owner, out p) && p.Slots[slot].Id == BannerId(z.Kind) && p.Slots[slot].Charges <= 0)
+            {
                 p.Slots[slot].Timer = Cooldown(p, slot);
+                SendSlot(p, slot);  // the cooldown starts at the lift, on that player's own game too
+            }
         }
 
         /// Every banner comes down (the wave is over: its zones are about to be cleared).

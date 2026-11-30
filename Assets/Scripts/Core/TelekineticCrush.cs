@@ -169,6 +169,28 @@ namespace Arena
                 BroadcastFx(FxKind.Ring, at, new Rgba(1f, 0.33f, 0.41f), radius * 1.6f, 0.4f, Sfx.None);
         }
 
+        /// A client (TickSlots): its slot follows the synced meter, as the host's TickCrush sets it (a charge while the grip
+        /// can open), so a guest can open it again once it refills. The host still checks the press.
+        void MirrorCrushSlot(Player p, AbilitySlot s)
+        {
+            s.MaxCharges = 1;
+            if (p.CrushOn)
+            {
+                s.Charges = 0;
+                s.Timer = p.CrushMeter / CrushDrain;
+            }
+            else if (p.CrushMeter >= CrushMinOn)
+            {
+                s.Charges = 1;
+                s.Timer = 0f;
+            }
+            else
+            {
+                s.Charges = 0;
+                s.Timer = (CrushMinOn - p.CrushMeter) * Math.Max(0.5f, Cooldown(p, Array.IndexOf(p.Slots, s)));
+            }
+        }
+
         /// Host, every tick (TickArcanist): the meter, the grip following the cursor, what it holds and catches, and the fliers.
         void TickCrush(float dt)
         {

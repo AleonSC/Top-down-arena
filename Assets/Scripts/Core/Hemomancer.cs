@@ -576,7 +576,10 @@ namespace Arena
                 castPaid = PayHealth(p, want, d.Name);
                 float owed = want * p.Stats.HealthCostMult;
                 if (owed > 0f && castPaid < owed - 0.01f && !p.Downed)
+                {
                     p.Slots[slot].Timer += Cooldown(p, slot) * (1f - castPaid / owed);
+                    SendSlot(p, slot);  // (that player's own game runs its cooldowns)
+                }
             }
             if (castPaid >= 1f)  // blood spurts off you: you can see what it cost
                 BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), castPaid, 0.55f, Sfx.None);

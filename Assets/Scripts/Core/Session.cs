@@ -73,6 +73,9 @@ namespace Arena
         BallistaMount, // client -> host: Interact by a Ballista: get on it, or off the one you ride (Ballista.cs)
         CallingSwap,  // client -> host: Swap weapon with a second-slot Soldier Calling (no body; SoldierCallings.cs)
         VeinRush,     // client -> host: Vein Rush's pool (byte op: 0 opened, 1 closed for free, 2 pour: slot byte, count byte, the points; 3 the vein so far: count byte, the points); host -> all: (owner int, count byte, the points) the vein a player is drawing (VeinRush.cs)
+        SlotSet,      // host -> all: one player's ability slot as the host has it (player int, slot byte, charges byte, timer float), for a cooldown changed on the host only (a Force Pact refund, a banner's cooldown from its lift, an underpaid blood cost); only that player's own game applies it (ReaperLoot.cs)
+        Goodbye,      // host -> all: the host is closing the game on purpose (string reason), so a client says so instead of "lost the connection"
+        Rejoin,       // host -> one client: you're back in the run you dropped out of: the whole match (int length, then RunSnapshot.Capture's bytes; Rejoin.cs)
 
         // Hello and Reject keep fixed values so every version can understand them, whatever else changes.
         Reject = 200,
@@ -138,7 +141,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 575;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 576;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -214,6 +217,8 @@ namespace Arena
         public int StartWave = 1;
 
         string joinName = "Player";
+        string joinAddress = "";
+        bool portMapped;  // this session asked the router for the port (PortMap.cs)
         int joinRole = 255;
         int joinWeapon, joinAbility, joinKit, joinWild, joinUlt;
         DateTime helloSentAt;
@@ -262,6 +267,8 @@ namespace Arena
                 return false;
             }
             Port = port;
+            PortMap.Open(port);  // ask the router to forward the port, and for the public address (PortMap.cs)
+            portMapped = true;
             MyId = 1;
             Lobby[1] = new LobbyEntry { Id = 1, Name = CleanName(name), Role = role, Kit = kit, Weapon = (byte)ClampWeapon(weapon), Ability = (byte)ClampAbility(ability), Wild = (byte)wild, Ult = (byte)ClampUltByte(ult) };
             ClampLoadout(Lobby[1]);
@@ -285,7 +292,8 @@ namespace Arena
         public void Join(string address, int port, string name, Role? role, int weapon = 0, int ability = 0, Kit kit = Kit.Soldier, int wild = 0, int ult = 0)
         {
             Leave("");
-            address = (address ?? "").Trim();
+            NetPeer.ParseAddress(address, port, out address, out port);  // ("1.2.3.4:7777" and "[::1]:7777" carry their own port)
+            joinAddress = address.Contains(":") ? "[" + address + "]" : address;
             try
             {
                 Net = NetPeer.Join(address, port);
@@ -305,7 +313,7 @@ namespace Arena
             joinWild = wild;
             joinUlt = ClampUltByte(ult);
             Connecting = true;
-            Status = "Connecting to " + address + ":" + port + "...";
+            Status = "Connecting to " + joinAddress + ":" + port + "...";
         }
 
         public void Leave(string status)
@@ -321,6 +329,16 @@ namespace Arena
             Diff = new Difficulty();
             Resume = null;
             Game.PingMs = 0f;  // (the lag chart's own round trip: LagNet.cs)
+            if (Net != null && IsHost && Net.PeerCount > 0)
+            {
+                var bye = Proto.Begin(Msg.Goodbye);  // (said on purpose: the guests don't read it as a lost connection)
+                bye.Write("The host closed the game.");
+                Net.Broadcast(Proto.End(bye));
+            }
+            AwayEntries.Clear();
+            if (portMapped)
+                PortMap.Close();  // (only the session that opened it: the lobby's preview has a session of its own)
+            portMapped = false;
             if (Net != null)
                 Net.Close();
             Net = null;
@@ -570,6 +588,9 @@ namespace Arena
                 Net.Broadcast(msg, length);
         }
 
+        /// The full-state snapshot: a guest whose link is behind skips this one (the next replaces it; NetPeer.BroadcastState).
+        public bool BroadcastState(byte[] msg, int length) => Net != null && IsHost && Net.BroadcastState(msg, length);
+
         // --- Host side ---------------------------------------------------------
 
         /// What reading a garbled or other-version message throws (a string length past the end, an id outside its table, ...),
@@ -594,10 +615,7 @@ namespace Arena
                     }
                     break;
                 case NetEventType.Disconnected:
-                    Lobby.Remove(ev.Peer);
-                    ForgetPeer(ev.Peer);  // (a new connection can get this id again: it mustn't inherit the old one's ping or cooldowns)
-                    Game.OnPeerLeft(ev.Peer);
-                    BroadcastLobby();
+                    PeerGone(ev.Peer);
                     break;
             }
         }
@@ -639,9 +657,11 @@ namespace Arena
                     var kit = ClampKit(r.ReadByte());
                     int wild = r.ReadByte();
                     int ult = r.ReadByte();
+                    if (Game.InRun && TryRejoin(peer, CleanName(name)))
+                        return;  // back in the run they dropped out of (Rejoin.cs)
                     if (Game.InRun || Lobby.Count >= MaxPlayers)  // (Practice is no run: a newcomer joins it, HangoutGame.cs)
                     {
-                        Reject(peer, Game.InRun ? "That game has already started. Ask the host to go back to the lobby, then join."
+                        Reject(peer, Game.InRun ? "That game has already started. Only a player who dropped out can join again (with the same name); ask the host to go back to the lobby to let you in."
                             : "That game is full (" + MaxPlayers + " players max).");
                         return;
                     }
@@ -1699,10 +1719,12 @@ namespace Arena
                     break;
                 }
                 case NetEventType.ConnectFailed:
-                    Leave("Could not connect. Check the address and port, and that the host is in the lobby.");
+                    Leave("Could not connect to " + joinAddress + ":" + Port + ". Check the address and port, and that the host is in the lobby. " +
+                          "Over the internet the host's router must forward port " + Port + " (TCP) to their computer, and their firewall must let the game in.");
                     break;
                 case NetEventType.Disconnected:
-                    Leave("Disconnected from the host (the game may already have been in progress).");
+                    Leave(Game.InRun ? "Lost the connection to the host. Join again with the same name to take your place back in the run."
+                        : "Lost the connection to the host.");
                     break;
                 case NetEventType.Data:
                     try
@@ -1729,6 +1751,12 @@ namespace Arena
                     break;
                 case Msg.Reject:
                     Leave(r.ReadString());
+                    break;
+                case Msg.Goodbye:
+                    Leave(r.ReadString());
+                    break;
+                case Msg.Rejoin:  // back in the run we dropped out of (Rejoin.cs)
+                    ClientRejoin(r);
                     break;
                 case Msg.LobbyPos:
                     ClientAvatarPositions(r);
