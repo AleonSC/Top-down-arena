@@ -71,7 +71,7 @@ namespace Arena
             if (p.FumaStance == 0)
             {
                 EnterFumaOrbit(p, 0f, p.Aim);
-                BroadcastSound(Sfx.SwingLight);
+                BroadcastSound(Sfx.FumaCatch);
                 return;
             }
             ReleaseFumaMinis(p);
@@ -79,7 +79,7 @@ namespace Arena
             p.FumaMove = 0;
             p.FumaStep = 0;
             p.FireCd = Math.Max(p.FireCd, 0.15f);
-            BroadcastSound(Sfx.SwingLight);
+            BroadcastSound(Sfx.FumaThrow);
         }
 
         void EnterFumaOrbit(Player p, float r0, float ang)
@@ -109,7 +109,7 @@ namespace Arena
             p.FumaCut.Clear();  // (a fresh move cuts what the circle just did)
             p.FireCd = (step == 2 ? FumaCycloneCd : FumaLashCd) / FireRate(p);
             p.Run.ShotsFired++;
-            BroadcastSound(step == 2 ? Sfx.SwingHeavy : Sfx.SwingLight);
+            BroadcastSound(step == 2 ? Sfx.FumaCyclone : Sfx.FumaLash);
         }
 
         /// Raising the parry with the Fuma Shuriken: in the Throw stance a star in flight is caught into orbit; in the Orbit stance it's Reversal.
@@ -133,7 +133,7 @@ namespace Arena
                     KillBullet(id);
                 }
                 EnterFumaOrbit(p, Math.Min(rel.Length, FumaReach), rel.IsZero ? p.Aim : rel.Angle);
-                BroadcastFx(FxKind.Ring, caught.Pos, FumaHot, 30f, 0.25f, Sfx.SwingLight);
+                BroadcastFx(FxKind.Ring, caught.Pos, FumaHot, 30f, 0.25f, Sfx.FumaCatch);
                 return;
             }
             p.FumaMove = 0;  // the parry cancels a Lash or Cyclone under way
@@ -156,7 +156,7 @@ namespace Arena
                     continue;
                 FumaHit(p, e, dmg);
             }
-            BroadcastFx(FxKind.Ring, p.Pos, FumaHot, FumaR(p) + FumaRevOut, 0.35f, Sfx.SwingHeavy);
+            BroadcastFx(FxKind.Ring, p.Pos, FumaHot, FumaR(p) + FumaRevOut, 0.35f, Sfx.FumaCyclone);
             BroadcastFx(FxKind.Ring, p.Pos, FumaInk, FumaR(p), 0.3f, Sfx.None);
         }
 
@@ -193,7 +193,7 @@ namespace Arena
                 b.Pierce = 0;
             }
             if (p.FumaMiniFrom.Count > 0)
-                BroadcastSound(Sfx.SwingLight);
+                BroadcastSound(Sfx.FumaLash);
             p.FumaMiniFrom.Clear();
             p.FumaMinis = 0;
         }

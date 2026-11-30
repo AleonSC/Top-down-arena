@@ -72,7 +72,7 @@ namespace Arena
                 Desc = "Primary Fire: Send one of the glyphs circling you at your cursor. Harm glyphs stick to an enemy and burn it, then seal in a burst; Mend glyphs stick to an ally and heal them.\n\nAlternative Fire: Switch between the Harm and Mend glyphs. Each set has its own five glyphs and only reloads while it is put away.",
                 ExtraDesc = "+1 glyph in each set" },
             new WeaponDef { Id = WeaponId.DancingBlades, BotAlt = DancingBladesBotAlt, Range = (g, p, w, x) => BladeReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Dps, Choice = 0, Speed = BladeOut, Life = BladeReach / BladeOut,
-                Damage = 10f, FireInterval = 0.3f, BotRange = 300f, Companion = MinionKind.ArcBlade, CompanionCount = 3, Name = "Dancing Blades", Sound = Sfx.SwingLight,
+                Damage = 10f, FireInterval = 0.3f, BotRange = 300f, Companion = MinionKind.ArcBlade, CompanionCount = 3, Name = "Dancing Blades", Sound = Sfx.DancingBladeCut,
                 Desc = "Primary Fire: Launch a floating sword that cuts, dances on the enemy, then returns.\n\nAlternative Fire: Call every sword home at once, cutting on the way.",
                 ExtraDesc = "+1 blade" },
         };
@@ -469,7 +469,7 @@ namespace Arena
             }
             if (any)
                 owner.Run.ShotsHit++;
-            BroadcastFx(FxKind.Spark, m.Pos, m.Def.Color, BladeSlashR * 0.5f, 0.18f, any ? Sfx.SwingLight : Sfx.None);  // the cut itself is the look's
+            BroadcastFx(FxKind.Spark, m.Pos, m.Def.Color, BladeSlashR * 0.5f, 0.18f, any ? Sfx.DancingBladeCut : Sfx.None);  // the cut itself is the look's
         }
 
         /// The Dancing Blades' dance, Crossing Cuts (drawn by ArcanistLook.cs DrawArcBlade; the host only times the slashes): where a
@@ -577,7 +577,7 @@ namespace Arena
                         any = true;
                     }
                 if (any)
-                    BroadcastSound(Sfx.SwingLight);
+                    BroadcastSound(Sfx.DancingBladeCross);
                 return true;
             }
             return false;

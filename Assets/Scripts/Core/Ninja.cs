@@ -71,17 +71,20 @@ namespace Arena
                     if (step == 0)
                     {
                         s = NewSwing(p, aim, w.Reach + grow, BoSlashArc, w.Damage * dmg);  // a cone slash
+                        s.Sound = Sfx.BoStaffSlash;
                     }
                     else if (step == 1)
                     {
                         s = NewSwing(p, aim, BoJabReach + grow, 0f, w.Damage * BoJabMult * dmg);  // a jab: a line straight ahead
                         s.HalfWidth = BoJabWidth;
                         s.Thrust = true;
+                        s.Sound = Sfx.BoStaffJab;
                     }
                     else
                     {
                         s = NewSwing(p, aim, BoSpinReach + grow, 360f, w.Damage * BoSpinMult * dmg * p.Stats.BoSpinDmgMult);  // the full spin (Iron Bo: harder)
                         s.Heavy = true;
+                        s.Sound = Sfx.BoStaffSpin;
                     }
                     QueueSwing(s);
                     break;
@@ -280,7 +283,7 @@ namespace Arena
                 Desc = "Primary Fire: Cut with the sickle, then throw the weight to drag an enemy to you.\n\nAlternative Fire: Whirl the weight around you, pulling enemies in." },
             new WeaponDef { Id = WeaponId.BoStaff, Range = (g, p, w, x) => MeleeReach(p, (p.BoStep == 1 ? BoJabReach : p.BoStep == 2 ? BoSpinReach : w.Reach) + w.Grow * x), BotAlt = BoStaffBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 1, Damage = 16f, Reach = 105f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach and +15% damage on every swing and the shove, and +20 px on the shove's push", Name = "Bo Staff", FireInterval = 0.47f,
                 Desc = "Primary Fire: A three-swing staff combo that cuts small bullets.\n\nAlternative Fire: Shove a wall of staff ahead of you." },
-            new WeaponDef { Id = WeaponId.FumaShuriken, Range = (g, p, w, x) => FumaReach * FumaSize(x) * p.Stats.ShotSpeedMult * PierceReach(p), BotAlt = FumaShurikenBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2, Life = 1.1f, Damage = 30f, BotRange = 300f, ExtraDesc = "+1 shuriken, looping the other way", Name = "Fuma Shuriken", FireInterval = 0.7f,
+            new WeaponDef { Id = WeaponId.FumaShuriken, Range = (g, p, w, x) => FumaReach * FumaSize(x) * p.Stats.ShotSpeedMult * PierceReach(p), BotAlt = FumaShurikenBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2, Life = 1.1f, Damage = 30f, BotRange = 300f, ExtraDesc = "+1 shuriken, looping the other way", Name = "Fuma Shuriken", FireInterval = 0.7f, Sound = Sfx.FumaThrow,
                 Desc = "Primary Fire: A giant star thrown in a loop that cuts everything both ways." },
             new WeaponDef { Id = WeaponId.Nodachi, BotAlt = NodachiBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 3, Damage = 20f, Reach = 150f, Melee = true, BotRange = 140f, ExtraDesc = "+1 ring after Tenchi's slam, 45 px farther out (60%)", Name = "Nodachi", FireInterval = 0.3f,
                 Desc = "Primary Fire: A tall katana with two five-step combo stances: wide sweeps, or fast jabs that block.\n\nAlternative Fire: Switch stance." },

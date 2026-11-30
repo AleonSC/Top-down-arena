@@ -59,7 +59,7 @@ namespace Arena
         {
             // each role's one weapon: a robot Engineer of the role, and a basic attack (EngineerBots.cs); it fills the class's other lobby places
             new WeaponDef { Id = WeaponId.IronFist, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Tank, Choice = 0, Melee = true, Reach = 95f, Grow = 15f, Damage = 10f,
-                FireInterval = 0.7f, BotRange = 80f, Name = "Iron Fist", Sound = Sfx.SwingHeavy,
+                FireInterval = 0.7f, BotRange = 80f, Name = "Iron Fist", Sound = Sfx.IronFistPunch,
                 Desc = "Primary Fire: Summon a heavy Tank Bot that draws enemies and shoots nails.\n\nAlternative Fire: With the bot out, shove enemies away with a robotic fist.",
                 ExtraDesc = "the fist's arc reaches 15 px further" },
             new WeaponDef { Id = WeaponId.StasisGun, Range = (g, p, w, x) => StasisReach * p.Stats.ShotSpeedMult, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Healer, Choice = 0, Reach = StasisReach, Damage = 14f,
@@ -67,7 +67,7 @@ namespace Arena
                 Desc = "Primary Fire: Summon a Medic Bot that shoots rivets and heals nearby allies.\n\nAlternative Fire: With the bot out, hold to freeze enemies in place at your cursor.",
                 ExtraDesc = "the stasis field is 8 px wider" },
             new WeaponDef { Id = WeaponId.VectorBlade, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Dps, Choice = 0, Melee = true, Reach = 88f, Grow = 12f, Damage = 24f,
-                FireInterval = 0.4f, BotRange = 75f, Name = "Vector Blade", Sound = Sfx.SwingLight,
+                FireInterval = 0.4f, BotRange = 75f, Name = "Vector Blade", Sound = Sfx.VectorBladeSlash,
                 Desc = "Primary Fire: Summon a fast Assault Bot with a rapid rivet gun.\n\nAlternative Fire: With the bot out, swipe a cyan blade in front of you.",
                 ExtraDesc = "the swipe reaches 12 px further" },
             new WeaponDef { Id = WeaponId.BumbleRemote, Range = (g, p, w, x) => BumbleLeash, BotAlt = BumbleRemoteBotAlt, Kit = Kit.Engineer, Role = Role.Dps, Choice = 1, Damage = 7f, FireInterval = BumbleAuto, BotRange = 260f,

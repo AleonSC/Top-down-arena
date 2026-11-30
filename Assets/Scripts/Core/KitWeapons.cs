@@ -33,6 +33,7 @@ namespace Arena
                 s.ClawSide = side;
                 s.Bleed = BearBleed * (1f + 0.25f * extra) * p.Stats.ClawBleedMult;
                 s.NoCut = true;  // claws, not a blade: they don't cut bullets
+                s.Sound = Sfx.BearClaw;
                 QueueSwing(s);
             }
         }

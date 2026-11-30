@@ -145,6 +145,7 @@ namespace Arena
                         s.Knock = HammerKnockMin + (HammerKnockMax - HammerKnockMin) * c;  // the shockwave: a charged slam shoves further
                         s.Heavy = true;
                         s.Thrust = true;
+                        s.Sound = Sfx.HammerSlam;
                         s.Delay = 0.2f * k;
                         QueueSwing(s);
                     }
@@ -172,6 +173,7 @@ namespace Arena
                     s.HealPerHit = 2f + p.Stats.StaffHealBonus;  // each enemy hit heals you and allies near you (as the Holy Mace did; Pilgrim's Staff: more)
                     s.HealRange = 220f;
                     s.HealHits = 4;
+                    s.Sound = Sfx.QuarterstaffSwipe;
                     QueueSwing(s);
                     break;
                 }
@@ -201,6 +203,7 @@ namespace Arena
                     s.Rapier = true;
                     s.Thrust = true;
                     s.MaxTargets = 1 + extra;
+                    s.Sound = Sfx.RapierThrust;
                     QueueSwing(s);
                     break;
                 }
