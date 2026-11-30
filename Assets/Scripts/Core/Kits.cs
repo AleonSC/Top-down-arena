@@ -191,7 +191,7 @@ namespace Arena
             [MinionKind.Imp] = new MinionDef { Name = "Imp", Radius = 8f, Sides = 3, Color = new Rgba(1f, 0.35f, 0.2f), Move = MinionMove.Chase, Speed = 240f,
                 Attack = MinionAttack.Explode, Damage = 70f, Range = 70f },
             [MinionKind.Bat] = new MinionDef { Name = "Bat", Radius = 6f, Sides = 3, Color = new Rgba(0.55f, 0.4f, 0.7f), Move = MinionMove.Chase, Speed = 320f,
-                Attack = MinionAttack.Bite, Interval = 0.4f, Damage = 6f },
+                Attack = MinionAttack.Bite, Interval = 0.4f, Damage = 1.5f },  // (was 6: a DPS Summoner with Bat Swarm out-damaged the others x14 by wave 30, Nov 30 balance audit)
             [MinionKind.Phoenix] = new MinionDef { Name = "Phoenix", Radius = 12f, Sides = 5, Color = new Rgba(1f, 0.6f, 0.2f), Move = MinionMove.Orbit, Speed = 1.8f, OrbitRadius = 70f,
                 Attack = MinionAttack.Shoot, Interval = 0.35f, Damage = 12f, Range = 450f },
             [MinionKind.Guardian] = new MinionDef { Name = "Guardian Spirit", Radius = 22f, Sides = 8, Color = new Rgba(0.55f, 0.75f, 1f), Move = MinionMove.FollowOwner, Speed = 400f,
@@ -217,7 +217,7 @@ namespace Arena
             [MinionKind.HiveBomber] = new MinionDef { Name = "Hive Bomber", Radius = 9f, Sides = 3, Color = new Rgba(1f, 0.5f, 0.18f), Move = MinionMove.Static,
                 Damage = 55f, Range = 70f },  // flown by QueenLoot.cs; bursts for Damage within Range
             [MinionKind.Scythe] = new MinionDef { Name = "Twin Scythe", Radius = 14f, Sides = 3, Color = new Rgba(1f, 0.35f, 0.6f), Move = MinionMove.Orbit, Speed = 2.4f, OrbitRadius = 60f,
-                Damage = 16f },  // moved and cuts by ReaperLoot.cs (Dusk's colour; the outer one is drawn in Dawn's)
+                Damage = 11f },  // (was 16: +49% a pick vs a boss, Nov 30 balance audit) moved and cuts by ReaperLoot.cs (Dusk's colour; the outer one is drawn in Dawn's)
             [MinionKind.ThrownScythe] = new MinionDef { Name = "Thrown Scythe", Radius = 22f, Sides = 3, Color = new Rgba(0.85f, 0.75f, 1f), Move = MinionMove.Static,
                 Damage = 45f },  // thrown by ReaperLoot.cs
             [MinionKind.Nimbus] = new MinionDef { Name = "Nimbus", Radius = 20f, Sides = 6, Color = new Rgba(0.62f, 0.74f, 1f), Move = MinionMove.FollowOwner, Speed = 600f },  // steered to your cursor and raining by Nimbus.cs

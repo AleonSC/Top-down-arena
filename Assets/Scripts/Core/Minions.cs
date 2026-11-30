@@ -14,7 +14,7 @@ namespace Arena
         public const float RainWetTime = 2f;  // Healing Rain soaks the enemies in it for this long after they leave
         // Alpha Call's Blood Scent: stacks per minion, and what each one adds to its speed and attack rate (2 stacks is about the old flat frenzy)
         public const int ScentStart = 2, ScentMax = 5;
-        public const float ScentSpeedPer = 0.16f, ScentRatePer = 0.5f, ScentLunge = 3f;
+        public const float ScentSpeedPer = 0.16f, ScentRatePer = 0.25f, ScentLunge = 3f;
 
         /// Where Blood Scent's stacks start for this owner (Pack Leader adds to it), below a lunge.
         static int ScentStartFor(Player owner) => Math.Min(ScentMax - 1, ScentStart + owner.Stats.ScentStartBonus);
@@ -145,6 +145,9 @@ namespace Arena
                 case AbilityId.BatSwarm:
                 {
                     int bats = cap ? 14 : 8;
+                    foreach (var old in Minions.Values)
+                        if (old.Owner == p.Id && old.Kind == MinionKind.Bat && old.T > 0.5f)
+                            old.T = 0.5f;  // a new swarm sends the last one home (overlapping swarms doubled the bats: Nov 30 balance audit)
                     for (int i = 0; i < bats; i++)
                     {
                         var bat = SpawnMinion(MinionKind.Bat, p, p.Pos + V2.FromAngle(MathX.Tau * i / bats) * 15f, 6f + s.BatBonusTime);
