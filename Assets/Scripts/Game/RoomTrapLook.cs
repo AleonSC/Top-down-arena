@@ -4,7 +4,8 @@ namespace Arena
 {
     /// A room's traps (RoomTraps.cs): a map turret is an embrasure set into its wall (an armoured half dome on a hazard collar, one heavy
     /// barrel through a turning slit, 75 degrees either side of straight out); a Dev Kit turret stands on the floor (a plate, a twin-barrelled head that tracks the nearest player),
-    /// a spike plate (a hatched grate whose slots jab steel points on the tick) and a slow field (a violet grid that sags under players on it); a shot-up turret is gone. Hidden while their room is dark.
+    /// a spike plate (a hatched grate on a slow cycle: dark, a glowing warning, steel points up) and a slow field (a violet grid that sags under players on it), each set
+    /// in a bolted recess with a pipe to the nearest wall (pulsing as a spike plate charges); a shot-up turret is gone. Hidden while their room is dark.
     public partial class ArenaApp
     {
         static readonly Rgba RoomTrapRed = new Rgba(1f, 0.3f, 0.34f), RoomTrapSteel = new Rgba(0.82f, 0.85f, 0.92f), RoomTrapViolet = new Rgba(0.62f, 0.42f, 1f);
@@ -13,36 +14,136 @@ namespace Arena
         {
             if (!game.ExpandingOn && game.DevTrapCount == 0)
                 return;
-            foreach (var tr in game.RoomTrapList)
+            float clock = game.TrapClock;
+            var traps = game.RoomTrapList;
+            foreach (var tr in traps)  // first the floor work: each plate's recess and its pipe to the wall, under every plate
+            {
+                if (tr.Kind == TrapKind.Turret || game.FogHidesStill(tr.Pos))
+                    continue;
+                bool spike = tr.Kind == TrapKind.Spike;
+                float pump = spike ? SpikePump(RoomTraps.SpikeCycleAt(clock, tr.Phase)) : 0.45f;
+                if (tr.PipeFrom.X != tr.PipeTo.X || tr.PipeFrom.Y != tr.PipeTo.Y)
+                    DrawTrapPipe(tr.PipeFrom, tr.PipeTo, spike ? new Rgba(1f, 0.36f, 0.3f) : RoomTrapViolet, pump, spike ? 150f : 36f, t);
+                DrawTrapRecess(tr.Pos, tr.HalfX, tr.HalfY);
+            }
+            foreach (var tr in traps)
             {
                 if (game.FogHidesStill(tr.Pos))  // (a trap you've seen stays shown)
                     continue;
-                if (tr.Kind == TrapKind.Spike) DrawSpikePlate(tr.Pos, tr.HalfX, tr.HalfY, t);
+                if (tr.Kind == TrapKind.Spike) DrawSpikePlate(tr.Pos, tr.HalfX, tr.HalfY, RoomTraps.SpikeCycleAt(clock, tr.Phase), t);
                 else if (tr.Kind == TrapKind.Slow) DrawSlowField(tr.Pos, tr.HalfX, tr.HalfY, t);
                 else if (tr.Face.X != 0f || tr.Face.Y != 0f) DrawEmbrasureTurret(tr.Pos, tr.Face, t);
                 else DrawTrapTurret(tr.Pos, t);
             }
         }
 
-        /// A recessed grate (a square, or a strip down a corridor), hatched red, with corner brackets; its slots jab steel points on the damage tick.
-        void DrawSpikePlate(V2 c, float hx, float hy, float t)
+        /// How hard a spike plate's pipe pumps at `ct` s into its cycle: building through the warning, a last surge as the spikes pop, still while down.
+        static float SpikePump(float ct)
+        {
+            float w = ct - RoomTraps.SpikeDown;
+            if (w < 0f)
+                return 0f;
+            if (w < RoomTraps.SpikeWarn)
+                return 0.25f + 0.75f * w / RoomTraps.SpikeWarn;
+            return Mathf.Clamp01(1f - (w - RoomTraps.SpikeWarn) / 0.4f);
+        }
+
+        /// A plate set into the floor: a cut a few pixels round it, shadowed on the top and left inner edges, lit on the bottom and right,
+        /// bolted at the corners and along the sides.
+        void DrawTrapRecess(V2 c, float hx, float hy)
+        {
+            const float lip = 4f;
+            float x0 = c.X - hx - lip, y0 = c.Y - hy - lip, x1 = c.X + hx + lip, y1 = c.Y + hy + lip;
+            FillRect(x0, y0, x1 - x0, y1 - y0, new Rgba(0.04f, 0.04f, 0.06f, 0.75f));
+            FillRect(x0, y0, x1 - x0, 2f, new Rgba(0f, 0f, 0f, 0.55f));  // (the shadowed lips)
+            FillRect(x0, y0, 2f, y1 - y0, new Rgba(0f, 0f, 0f, 0.55f));
+            FillRect(x0, y1 - 1f, x1 - x0, 1f, RoomTrapSteel.WithAlpha(0.22f));  // (the lit ones)
+            FillRect(x1 - 1f, y0, 1f, y1 - y0, RoomTrapSteel.WithAlpha(0.22f));
+            var bolt = RoomTrapSteel.WithAlpha(0.45f);
+            int nx = Mathf.Max(1, Mathf.RoundToInt(2f * hx / RoomTraps.Tile)), ny = Mathf.Max(1, Mathf.RoundToInt(2f * hy / RoomTraps.Tile));
+            for (int i = 0; i <= nx; i++)
+            {
+                float bx = x0 + 2f + (x1 - x0 - 4f) * i / nx;
+                FillRect(bx - 1f, y0 + 0.5f, 2f, 2f, bolt);
+                FillRect(bx - 1f, y1 - 2.5f, 2f, 2f, bolt);
+            }
+            for (int j = 1; j < ny; j++)
+            {
+                float by = y0 + 2f + (y1 - y0 - 4f) * j / ny;
+                FillRect(x0 + 0.5f, by - 1f, 2f, 2f, bolt);
+                FillRect(x1 - 2.5f, by - 1f, 2f, 2f, bolt);
+            }
+        }
+
+        /// A plate's pipe from the wall: a groove in the floor with a pipe in it, a socket on the wall, a collar at the plate, and pulses
+        /// running from the wall to the plate (`flow` 0-1 how strong, `speed` px/s).
+        void DrawTrapPipe(V2 plate, V2 wall, Rgba col, float flow, float speed, float t)
+        {
+            V2 d = plate - wall;
+            float len = d.Length;
+            if (len < 1f)
+                return;
+            V2 u = d / len;
+            Line(wall, plate, 9f, new Rgba(0.02f, 0.02f, 0.03f, 0.6f));
+            Line(wall, plate, 5f, new Rgba(0.2f, 0.21f, 0.25f, 0.9f));
+            Line(wall - new V2(u.Y, -u.X) * 1.2f, plate - new V2(u.Y, -u.X) * 1.2f, 1f, RoomTrapSteel.WithAlpha(0.3f));  // (the pipe's shine)
+            Line(wall, plate, 1.4f, col.WithAlpha(0.18f + 0.3f * flow));
+            for (float s = 22f; s < len - 6f; s += 22f)  // (bands round it)
+            {
+                V2 b = wall + u * s;
+                Line(b - u, b + u, 6.5f, new Rgba(0.12f, 0.12f, 0.15f, 0.95f));
+            }
+            if (flow > 0.01f)
+            {
+                const float gap = 26f;
+                float off = (t * speed) % gap;
+                for (float s = off; s < len; s += gap)
+                {
+                    V2 p = wall + u * s;
+                    float a = flow * Mathf.Clamp01(s / 10f) * Mathf.Clamp01((len - s) / 10f);
+                    Line(p - u * 3.5f, p + u * 3.5f, 3f, col.WithAlpha(0.85f * a));
+                }
+            }
+            V2 n = new V2(-u.Y, u.X);
+            Line(wall - n * 8f, wall + n * 8f, 6f, new Rgba(0.1f, 0.1f, 0.13f, 1f));  // the socket on the wall
+            Line(wall - n * 8f + u * 3f, wall + n * 8f + u * 3f, 1f, col.WithAlpha(0.35f + 0.5f * flow));
+            Line(plate - n * 6f - u * 2f, plate + n * 6f - u * 2f, 4f, new Rgba(0.14f, 0.14f, 0.18f, 1f));  // the collar at the plate
+        }
+
+        /// A recessed grate (a square, or a strip down a corridor), hatched red, with corner brackets, on a slow cycle (`ct` s into it,
+        /// RoomTraps.SpikeCycleAt): down, the slots dark; the warning, the slots and brackets glow, faster and faster, and the points peek;
+        /// up, steel points stand out of every slot; then they sink again.
+        void DrawSpikePlate(V2 c, float hx, float hy, float ct, float t)
         {
             var hot = new Rgba(1f, 0.36f, 0.3f);
-            float cyc = (t / RoomTraps.SpikeTick) % 1f, up = cyc < 0.35f ? Mathf.Sin(cyc / 0.35f * MathX.Pi) : 0f;
+            float warn = 0f, up = 0f, w = ct - RoomTraps.SpikeDown;
+            if (ct < 0.22f)
+                up = 1f - ct / 0.22f;  // (sinking back)
+            else if (w >= 0f && w < RoomTraps.SpikeWarn)
+                warn = w / RoomTraps.SpikeWarn;
+            else if (w >= RoomTraps.SpikeWarn)
+            {
+                float u = (w - RoomTraps.SpikeWarn) / 0.09f;
+                up = u >= 1f ? 1f : 1f - (1f - u) * (1f - u);  // (they pop)
+            }
+            float pulse = warn > 0f ? 0.5f + 0.5f * Mathf.Sin(t * (7f + 18f * warn) * MathX.Pi) : 0f;
+            float glow = Mathf.Max(up, warn * (0.35f + 0.65f * pulse));
             FillRect(c.X - hx, c.Y - hy, hx * 2f, hy * 2f, new Rgba(0.05f, 0.03f, 0.05f, 0.9f));
-            HatchRect(c.X - hx, c.Y - hy, hx * 2f, hy * 2f, hot.WithAlpha(0.13f));
-            NodeFrame(c.X - hx, c.Y - hy, hx * 2f, hy * 2f, 1f, hot.WithAlpha(0.35f));
-            TrapBrackets(c, hx, hy, Mathf.Min(13f, Mathf.Min(hx, hy) * 0.45f), 2f, hot.WithAlpha(0.95f));
+            HatchRect(c.X - hx, c.Y - hy, hx * 2f, hy * 2f, hot.WithAlpha(0.07f + 0.13f * glow));
+            NodeFrame(c.X - hx, c.Y - hy, hx * 2f, hy * 2f, 1f, hot.WithAlpha(0.22f + 0.3f * glow));
+            TrapBrackets(c, hx, hy, Mathf.Min(13f, Mathf.Min(hx, hy) * 0.45f), 2f, hot.WithAlpha(0.5f + 0.45f * glow));
+            if (up > 0.5f && w >= RoomTraps.SpikeWarn && w < RoomTraps.SpikeWarn + 0.25f)  // (the pop's flash)
+                FillRect(c.X - hx, c.Y - hy, hx * 2f, hy * 2f, hot.WithAlpha(0.18f * (1f - (w - RoomTraps.SpikeWarn) / 0.25f)));
             int nx = SpikeSlots(hx), ny = SpikeSlots(hy);  // an nx x ny field of slots
+            float peek = warn > 0f ? 1.5f + 2f * warn * pulse : 0f, l = Mathf.Max(2f + 9f * up, peek);
             for (int i = 0; i < nx; i++)
                 for (int j = 0; j < ny; j++)
                 {
                     V2 p = c + new V2((i + 0.5f - nx * 0.5f) * (hx * 2f / nx), (j + 0.5f - ny * 0.5f) * (hy * 2f / ny));
                     FillRect(p.X - 7f, p.Y - 2.5f, 14f, 5f, new Rgba(0f, 0f, 0f, 0.9f));
-                    FillRect(p.X - 7f, p.Y + 1.5f, 14f, 1f, hot.WithAlpha(0.4f + 0.6f * up));
-                    float l = 2f + 9f * up;
+                    FillRect(p.X - 7f, p.Y + 1.5f, 14f, 1f, hot.WithAlpha(0.15f + 0.85f * glow));
                     if (l > 2.5f)
-                        Tri3(p + new V2(0f, -l), p + new V2(-4f, 2f), p + new V2(4f, 2f), RoomTrapSteel.Mix(hot, 0.25f).WithAlpha(0.95f));
+                        Tri3(p + new V2(0f, -l), p + new V2(-4f, 2f), p + new V2(4f, 2f), RoomTrapSteel.Mix(hot, 0.25f + 0.3f * warn).WithAlpha(0.95f));
                 }
         }
 
