@@ -3245,6 +3245,8 @@ static partial class Shot {
         var off = ts.Length > 2 ? new V2(float.Parse(ts[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(ts[2], System.Globalization.CultureInfo.InvariantCulture)) : new V2(0f, 0f);
         me0.Pos = me0.Disp = near + off;
       }
+      string spikeAt = Environment.GetEnvironmentVariable("SPIKEAT");  // SPIKEAT=<s>: the spike plates' clock (RoomTraps.SpikeCycleAt; phase 0: down to 2.4, warning to 3.3, up to 4.8; phase 1 half a cycle on)
+      if (spikeAt != null) typeof(Game).GetField("hostClock", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, float.Parse(spikeAt, System.Globalization.CultureInfo.InvariantCulture));
       string fogAim = Environment.GetEnvironmentVariable("FOGAIM");  // FOGAIM=<degrees>[,trail]: every player faces that way (0 east, 90 south); "trail" first sweeps the cone round to there, exploring what it passes over (the explored memory)
       if (fogAim != null) {
         var fa = fogAim.Split(','); float fdeg = float.Parse(fa[0], System.Globalization.CultureInfo.InvariantCulture);

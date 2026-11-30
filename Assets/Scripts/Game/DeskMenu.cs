@@ -317,6 +317,10 @@ namespace Arena
                         DlLine(c + new V2(-0.32f * h, 0.62f * h), c + new V2(0.32f * h, 0.62f * h), w, col);
                         break;
                     }
+                case 13:  // choose: a tick
+                    DlLine(c + new V2(-0.55f * h, 0.02f * h), c + new V2(-0.15f * h, 0.45f * h), w, col);
+                    DlLine(c + new V2(-0.15f * h, 0.45f * h), c + new V2(0.6f * h, -0.45f * h), w, col);
+                    break;
                 case 12:  // play again: a loop arrow
                     {
                         DlRing(c, 0.5f * h, w, col, -MathX.Pi / 2f + 0.5f, MathX.Tau - 1.1f);

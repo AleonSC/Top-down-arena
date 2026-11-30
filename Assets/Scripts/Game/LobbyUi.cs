@@ -1664,6 +1664,8 @@ namespace Arena
 
         // --- Actions under the party -------------------------------------------------
 
+        readonly float[] lobbyActHover = new float[2];  // Ready, Start (DlHover)
+
         /// Ready and Start, the two big keys at the bottom of the party column (a guest's Ready takes the Start slot). Ready is lit
         /// once you are ready; Start is dim and dashed until everyone is.
         void DrawLobbyActions(LobbyEntry me)
@@ -1672,10 +1674,10 @@ namespace Arena
             bool host = session.IsHost, calm = fxReduced;
             bool ready = me != null && me.Ready;
             var readyRect = host ? new Rect(lx, LobbyReadyY, lw, LobbyReadyH) : new Rect(lx, LobbyStartY, lw, LobbyStartH);
-            LobbyGlowBox(readyRect);
-            if (host)
-                LobbyGlowBox(new Rect(lx, LobbyStartY, lw, LobbyStartH));
-            if (DkKey(readyRect, ready ? "READY!" : "READY?", ready, calm, PixelArt.Get("ui_check"), size: 22, minSize: 14, accent: ready ? Ui.Good : (Color?)null))
+            // The main menu's program keys (DeskMenu.cs), inside their slant: Ready green and lit once you are, Start gold once
+            // everyone is and dim until then.
+            if (DlProgramKey(lobbyActHover, 0, new Rect(readyRect.x + 14f, readyRect.y, readyRect.width - 28f, readyRect.height), 13, ready ? "READY!" : "READY?",
+                    ready ? "Click again to change your loadout" : "Click once your loadout is set", null, ready ? Ui.Good : (Color?)null, ready ? 1f : 0f, 1f, true))
                 session.RequestReady(!ready);
             int waiting = 0;  // other players who aren't ready yet
             foreach (var e in session.Lobby.Values)
@@ -1690,7 +1692,9 @@ namespace Arena
             if (host)
             {
                 bool startOn = session.AllReady && (!session.HuntMode || (session.LobbyHunt != null)) && !session.TrainingMode;  // (a locked hunt can't start; Training starts from its page)
-                if (DkKey(new Rect(lx, LobbyStartY, lw, LobbyStartH), "START", false, calm, PixelArt.Get("ui_play"), size: 22, minSize: 14, locked: !startOn))
+                if (DlProgramKey(lobbyActHover, 1, new Rect(lx + 14f, LobbyStartY, lw - 28f, LobbyStartH), 0, "START",
+                        startOn ? "Everyone's ready: start the run" : session.TrainingMode ? "Training starts from its page" : "Waits for everyone to ready up",
+                        null, startOn ? CrtStyle.Gold : CrtStyle.Dim, startOn ? 0.35f : 0f, 1f, startOn))
                     session.StartMatch();
             }
         }

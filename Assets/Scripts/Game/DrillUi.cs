@@ -342,6 +342,8 @@ namespace Arena
 
         static string DrillClock(float s) => (int)(s / 60f) + ":" + (s % 60f).ToString("00.0");
 
+        readonly float[] drillHover = new float[2];  // the result card's Retry and Back (DlHover)
+
         /// The result card in the middle once you're done: CLEAR, the time and medal, your best, the party, RETRY and BACK.
         void DrawDrillResult(DrillRunner d)
         {
@@ -349,9 +351,9 @@ namespace Arena
             int medal = Training.Medal(dr, d.Time);
             float best = (game.Profile ?? new Profile()).DrillBestTime(dr.Key);
             int others = game.DrillRunners.Count - 1;
-            float h = 230f + (others > 0 ? 26f + others * 22f : 0f);
-            var r = new Rect(W / 2f - 210f, H / 2f - h / 2f, 420f, h);
-            DkHud(r, MedalCol(medal));
+            float h = 244f + (others > 0 ? 26f + others * 22f : 0f);
+            var r = new Rect(W / 2f - 260f, H / 2f - h / 2f, 520f, h);
+            DkPanel(r);  // the main menu's panel (DeskMenu.cs), its medal along the top
             Ui.Fill(new Rect(r.x, r.y, r.width, 3f), MedalCol(medal).WithAlpha(0.85f));
             LobbyKit.Spaced(new Rect(r.x, r.y + 14f, r.width, 16f), "DRILL CLEAR", 12, TrainColor, TextAnchor.MiddleCenter, 3f);
             DkTitle(new Rect(r.x, r.y + 34f, r.width, 28f), dr.Name.ToUpperInvariant(), 22, Color.white, TextAnchor.MiddleCenter);
@@ -377,17 +379,17 @@ namespace Arena
                 }
                 y += 6f;
             }
-            var retry = new Rect(r.x + 24f, r.yMax - 58f, 176f, 40f);
-            var back = new Rect(r.xMax - 200f, r.yMax - 58f, 176f, 40f);
+            var retry = new Rect(r.x + 38f, r.yMax - 66f, 206f, 50f);  // the main menu's program keys (inside their slant)
+            var back = new Rect(r.xMax - 244f, r.yMax - 66f, 206f, 50f);
             bool host = session.IsHost;
             var ev = Event.current;
             bool keyRetry = host && ev.type == EventType.KeyDown && ev.keyCode == KeyCode.R;
             bool keyBack = host && ev.type == EventType.KeyDown && (ev.keyCode == KeyCode.B || ev.keyCode == KeyCode.Return);
             if (keyRetry || keyBack)
                 ev.Use();
-            if (DkKey(retry, "RETRY", true, FxCalm, size: 15, minSize: 11, accent: TrainColor, sub: host ? "R" : "THE HOST", locked: !host) && host || keyRetry)
+            if (DlProgramKey(drillHover, 0, retry, 12, "RETRY", host ? "Run it again" : "The host decides", host ? "R" : null, host ? TrainColor : CrtStyle.Dim, host ? 0.35f : 0f, 1f, host) || keyRetry)
                 session.StartDrill(game.Drill);
-            else if (DkKey(back, "BACK", false, FxCalm, size: 15, minSize: 11, sub: host ? "B  ·  TO TRAINING" : "THE HOST", locked: !host) && host || keyBack)
+            else if (DlProgramKey(drillHover, 1, back, 6, "BACK", host ? "To the training list" : "The host decides", host ? "B" : null, host ? (Color?)null : CrtStyle.Dim, 0f, 1f, host) || keyBack)
                 session.ReturnToLobby();
         }
     }

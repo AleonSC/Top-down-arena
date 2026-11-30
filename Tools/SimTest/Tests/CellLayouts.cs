@@ -157,7 +157,60 @@ static partial class Program
                 }
         Check(strips > 0 && stripsOk, "pinched slots grow strips along the open way, clear of every wall (" + strips + " strips)");
         var kinds = new HashSet<TrapKind>(); int empty = 0, total = 0;
-        for (int i = 0; i < 400; i++) { var k = RoomTraps.Roll(new DetRandom(i), i % 2 == 0); total++; if (k.HasValue) kinds.Add(k.Value); else empty++; }
-        Check(kinds.Count == 3 && empty > 100 && empty < 180, "a slot rolls a turret, a spike plate, a slow field or nothing (" + empty + " of " + total + " empty)");
+        for (int i = 0; i < 400; i++) { int fi = i; var k = RoomTraps.RollGroup(new DetRandom(i), i % 2 == 0, (RoomTraps.Theme)(i % 3), ref fi); total++; if (k.HasValue) kinds.Add(k.Value); else empty++; }
+        Check(kinds.Count == 3 && empty > 100 && empty < 180, "a slot group rolls a turret, a spike plate, a slow field or nothing (" + empty + " of " + total + " empty)");
+
+        // Placed, not scattered (owner Nov 30): mirror groups, one theme a cell, plates fitted to the walls, spike plates taking turns.
+        var plaza = RoomTraps.SlotGroups(CellLayouts.All[0].Traps);
+        Check(plaza.Count == 1 && plaza[0].Count == 4, "Open Plaza's four floor slots (a cross) roll as one group (" + string.Join(" | ", plaza.Select(gr => string.Join(",", gr))) + ")");
+        bool mirrored = true; int groupsPlaced = 0;
+        for (int li = 0; li < CellLayouts.All.Length; li++)
+            for (int rot = 0; rot < 4; rot++)
+            {
+                var tl = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = li, Rot = rot });
+                foreach (var gr in RoomTraps.SlotGroups(tl.Traps))
+                {
+                    if (gr.Count < 2)
+                        continue;
+                    var at = RoomTraps.PlaceGroup(tl.Walls, tl.Traps, gr, new List<float[]>(), RoomTraps.SlowSizes, 50f, 50f);
+                    if (at == null)
+                        continue;
+                    groupsPlaced++;
+                    for (int m = 1; m < gr.Count; m++)
+                    {
+                        int k = RoomTraps.ImageOf(tl.Traps[gr[0]], tl.Traps[gr[m]], RoomTraps.GroupTol * 2f);
+                        var img = RoomTraps.Image(new V2(at[0][0], at[0][1]), k);
+                        mirrored &= k > 0 && Math.Abs(img.X - at[m][0]) < 0.01f && Math.Abs(img.Y - at[m][1]) < 0.01f && at[m][2] == (RoomTraps.Swaps(k) ? at[0][3] : at[0][2]);
+                    }
+                }
+            }
+        Check(groupsPlaced > 20 && mirrored, "a group's plates are mirror images of each other: the same size, the same spot across the cell (" + groupsPlaced + " groups)");
+        int cellsBoth = 0, cellsTwoSpikes = 0, cellsAlternating = 0, fitted = 0, allPlates = 0;
+        for (int li = 0; li < CellLayouts.All.Length; li++)
+            for (int rot = 0; rot < 4; rot++)
+                for (int seed = 0; seed < 12; seed++)
+                {
+                    var plan = new CellLayouts.CellPlan { Layout = li, Rot = rot };
+                    var tw = CellLayouts.TurnedOf(plan).Walls;
+                    var cell = RoomTraps.CellTraps(plan, li * 7 + seed * 31, rot * 17 + seed).Where(t => t.Kind != TrapKind.Turret).ToList();
+                    if (cell.Any(t => t.Kind == TrapKind.Spike) && cell.Any(t => t.Kind == TrapKind.Slow)) cellsBoth++;
+                    var spikes = cell.Where(t => t.Kind == TrapKind.Spike).ToList();
+                    if (spikes.Count >= 2) { cellsTwoSpikes++; if (spikes.Select(t => t.Phase).Distinct().Count() == 2) cellsAlternating++; }
+                    foreach (var t in cell)
+                    {
+                        allPlates++;
+                        for (int axis = 0; axis < 2; axis++)
+                            for (int dir = -1; dir <= 1; dir += 2)
+                                if (RoomTraps.WallGap(tw, t.Pos.X, t.Pos.Y, t.HalfX, t.HalfY, axis, dir) < 0.5f) { fitted++; axis = 2; break; }
+                    }
+                }
+        Check(cellsBoth > 0, "some cells mix spike plates and slow fields (the Split theme: " + cellsBoth + " cells)");
+        Check(fitted > 0, "plates sit against the walls: spanning lanes, hugging pillars (" + fitted + " of " + allPlates + ")");
+        Check(cellsAlternating > 0, "spike plates in a cell take turns, half a cycle apart (" + cellsAlternating + " of " + cellsTwoSpikes + " cells with two or more)");
+        float upFrac = 0f;
+        for (int i = 0; i < 480; i++) upFrac += RoomTraps.SpikesUp(i * 0.01f, 0) ? 1f / 480f : 0f;
+        bool halves = true;
+        for (int i = 0; i < 200; i++) halves &= RoomTraps.SpikesUp(i * 0.137f, 1) == RoomTraps.SpikesUp(i * 0.137f + RoomTraps.SpikeCycle / 2f, 0);
+        Check(Math.Abs(upFrac - RoomTraps.SpikeUpFor / RoomTraps.SpikeCycle) < 0.02f && RoomTraps.SpikeCycle >= 4f && halves, "spikes are up " + (upFrac * 100f).ToString("0") + "% of a " + RoomTraps.SpikeCycle + " s cycle; phase 1 runs half a cycle behind");
     }
 }
