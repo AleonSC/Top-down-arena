@@ -35,7 +35,7 @@ namespace Arena
                 titan.Scale = 1.3f;
                 titan.BlockHp *= 1.3f;
             }
-            Sounds.Add(Sfx.Summon);
+            Sounds.Add(Sfx.TitanRise);
         }
 
         /// A shockwave at `at`: knocks enemies back and, for a slam, hurts them.
@@ -51,7 +51,7 @@ namespace Arena
                 if (dmg > 0f)
                     HurtEnemy(e, dmg, m.Owner);
             }
-            BroadcastFx(FxKind.TitanSlam, at, new V2(kind, 0f), m.Def.Color, reach, TitanCrackTime, kind == 0f ? Sfx.Shockwave : Sfx.BigExplode);
+            BroadcastFx(FxKind.TitanSlam, at, new V2(kind, 0f), m.Def.Color, reach, TitanCrackTime, m.Kind != MinionKind.Titan ? (kind == 0f ? Sfx.Shockwave : Sfx.BigExplode) : kind == 0f ? Sfx.TitanStomp : Sfx.TitanStand);  // (0: the slam, 1: standing up)
         }
 
         /// The last thing a titan does: its rubble (the look keeps the pile for a few seconds).
@@ -59,7 +59,7 @@ namespace Arena
         {
             if (!m.Stood)
                 return;
-            BroadcastFx(FxKind.TitanSlam, m.Pos, new V2(2f, 0f), m.Def.Color, m.Def.Radius * m.Scale, TitanRubbleTime, Sfx.Explode);
+            BroadcastFx(FxKind.TitanSlam, m.Pos, new V2(2f, 0f), m.Def.Color, m.Def.Radius * m.Scale, TitanRubbleTime, m.Kind == MinionKind.Titan ? Sfx.TitanCrumble : Sfx.Explode);
         }
 
         /// Host, each tick (m.Cd has already counted down).

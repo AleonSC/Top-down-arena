@@ -46,7 +46,8 @@ namespace Arena
             p.WallCount = 0;
             p.WallPower = power;
             p.WallMastered = mastered;
-            BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), 6f, 0.5f, Sfx.Ability);
+            BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), 6f, 0.5f, Sfx.BloodWallRise);
+            HeldCue(p, Sfx.BloodWallLay, WallLayEvery, silent: true);
         }
 
         /// Host, every tick (TickHemomancers): the drain ramps and the wall is laid along your path.
@@ -89,8 +90,11 @@ namespace Arena
                 z.ExtraSlow = p.WallMastered ? WallMasteredSlow : 0f;
                 p.WallPrev = z.Id;
                 d -= WallSpacing;
+                HeldCue(p, Sfx.BloodWallLay, WallLayEvery);  // the clot setting behind you
             }
         }
+
+        const float WallLayEvery = 0.3f;  // the laying cue's spacing while you walk
 
         /// The wall comes down (a second press, or you went down). What's laid stays; the cooldown starts now.
         void EndBloodWall(Player p)
@@ -99,6 +103,7 @@ namespace Arena
                 return;
             p.BloodWallOn = false;
             p.WallPrev = -1;
+            BroadcastSound(Sfx.BloodWallClose);
             for (int i = 0; i < p.Slots.Length; i++)
                 if (p.Slots[i].Id == AbilityId.BloodWall && p.Slots[i].Charges <= 0)
                     p.Slots[i].Timer = Cooldown(p, i);
@@ -224,7 +229,7 @@ namespace Arena
                 if (c.DistanceSq(b.Pos) > reach * reach)
                     continue;
                 V2 back = b.Vel.IsZero ? new V2(0f, -1f) : -b.Vel.Normalized();
-                BroadcastFx(FxKind.WallSplash, b.Pos, b.Pos + back * 20f, new Rgba(0.85f, 0.12f, 0.2f), b.Radius, 0.45f, Sfx.None);
+                BroadcastFx(FxKind.WallSplash, b.Pos, b.Pos + back * 20f, new Rgba(0.85f, 0.12f, 0.2f), b.Radius, 0.45f, Sfx.BloodWallSplat);
                 return true;
             }
             return false;

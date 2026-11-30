@@ -25,8 +25,13 @@ namespace Arena
 
         /// The warning at a breach wave's start (Game/BreachTour.cs): every camera flies to each breach in turn (Pan), holds
         /// while it flashes (Hold), then flies back to you (Back). Nothing spawns and nobody moves until it's over.
-        public const float Lead = 0.3f, Pan = 0.5f, Hold = 0.6f, Back = 0.8f;
-        public static float WarnTime(int count) => count <= 0 ? Telegraph : Math.Max(Telegraph, Lead + count * (Pan + Hold) + Back);
+        /// The whole tour takes at most TourMax: with many breaches each stop is quicker (it was up to 7.7 s with six; Nov 30
+        /// gameplay audit).
+        public const float Lead = 0.3f, Pan = 0.5f, Hold = 0.6f, Back = 0.8f, TourMax = 3.5f;
+        static float TourScale(int count) => count <= 0 ? 1f : Math.Min(1f, (TourMax - Lead - Back) / (count * (Pan + Hold)));
+        public static float PanFor(int count) => Pan * TourScale(count);
+        public static float HoldFor(int count) => Hold * TourScale(count);
+        public static float WarnTime(int count) => count <= 0 ? Telegraph : Math.Max(Telegraph, Lead + count * (PanFor(count) + HoldFor(count)) + Back);
 
         /// A breach wave brings Flood times the wave's enemies (bosses not), with room for half as many again alive at once.
         public const int Flood = 3;

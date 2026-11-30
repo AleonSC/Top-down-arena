@@ -108,12 +108,12 @@ namespace Arena
             if (mine >= BtMax && oldest != null)  // a 4th bursts the oldest
             {
                 Zones.Remove(oldest.Id);
-                BroadcastFx(FxKind.Boom, oldest.Pos, blood, 46f, 0.45f, Sfx.None);
+                BroadcastFx(FxKind.Boom, oldest.Pos, blood, 46f, 0.45f, Sfx.BloodTotemBurst);
             }
             var t = AddZone(ZoneKind.BloodTotem, p, at, BtReachOf(p), BtLife + p.Stats.BtBonusTime);
             t.Cap = mastered;
             t.TickT = BtDrainTick;
-            BroadcastFx(FxKind.Ring, at, blood, 40f, 0.35f, Sfx.SpellArcane);
+            BroadcastFx(FxKind.Ring, at, blood, 40f, 0.35f, Sfx.BloodTotemPlant);
         }
 
         /// Host, every tick: the veins slow what they hold (mastered: and drain it).

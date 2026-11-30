@@ -48,7 +48,7 @@ namespace Arena
                 g.FlyT = 0f;
                 g.Fizzle = cap ? 0f : VestFizzle;
             }
-            BroadcastFx(FxKind.Ring, p.Pos, VestInk, 46f, 0.3f, Sfx.PickupBig);
+            BroadcastFx(FxKind.Ring, p.Pos, VestInk, 46f, 0.3f, Sfx.VestStrip);  // (SoldierAbilitySoundBank.cs)
         }
 
         readonly System.Collections.Generic.List<int> fizzled = new System.Collections.Generic.List<int>();
@@ -67,7 +67,7 @@ namespace Arena
             }
             foreach (int id in fizzled)
             {
-                BroadcastFx(FxKind.Ring, Gadgets[id].Pos, new Rgba(0.6f, 0.62f, 0.7f), 20f, 0.3f, Sfx.None);
+                BroadcastFx(FxKind.Ring, Gadgets[id].Pos, new Rgba(0.6f, 0.62f, 0.7f), 20f, 0.3f, Sfx.VestExpire);
                 Gadgets.Remove(id);
             }
         }

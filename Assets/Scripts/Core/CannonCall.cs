@@ -72,7 +72,7 @@ namespace Arena
                 AddCannonBall(p, call, tally, ClampToArena(mark - dir * CcSideGap, 10f), CcLandT + CcStagger, sr, CcCore * CcSmallScale * (r / CcRadius), mult * CcSmallScale);
                 AddCannonBall(p, call, tally, ClampToArena(mark + dir * CcSideGap, 10f), CcLandT + 2f * CcStagger, sr, CcCore * CcSmallScale * (r / CcRadius), mult * CcSmallScale);
             }
-            Sounds.Add(Sfx.Ability);
+            Sounds.Add(Sfx.CannonCallFire);  // the far gun, the round whistling in (one take, to CcLandT)
         }
 
         void AddCannonBall(Player p, int call, CannonTally tally, V2 at, float land, float radius, float core, float mult)
@@ -133,12 +133,12 @@ namespace Arena
                     cannonShots.Add(s.Id);
             foreach (int id in cannonShots)
                 KillBullet(id);
-            BroadcastFx(FxKind.Boom, b.At, CcBoomColor, b.Radius, 0.4f, Sfx.BigExplode);
+            BroadcastFx(FxKind.Boom, b.At, CcBoomColor, b.Radius, 0.4f, Sfx.CannonCallLand);
             if (tally != null && !tally.Refunded && tally.Kills >= CcRefundKills)
             {
                 tally.Refunded = true;
                 CutCooldown(p, AbilityId.CannonCall, CcRefund);  // ReaperLoot.cs: that player's own game takes it off too
-                BroadcastFx(FxKind.DiveReset, b.At, new V2(p.Id, 0f), new Rgba(1f, 0.84f, 0.55f), 20f, BladedResetFx, Sfx.Clang);  // the gold reset flash (KnightDpsLook.cs)
+                BroadcastFx(FxKind.DiveReset, b.At, new V2(p.Id, 0f), new Rgba(1f, 0.84f, 0.55f), 20f, BladedResetFx, Sfx.CannonCallReload);  // the gold reset flash (KnightDpsLook.cs)
             }
         }
     }

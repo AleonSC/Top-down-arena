@@ -54,7 +54,7 @@ namespace Arena
             var z = AddZone(ZoneKind.Drawbridge, p, p.Pos + V2.FromAngle(aim) * BridgeHingeOut, BridgeLength, BridgeSlam + stand + BridgeCrumble);
             z.Aim = aim;
             z.Bursts = true;  // (not landed yet)
-            Sounds.Add(Sfx.BossRumble);
+            Sounds.Add(Sfx.DrawbridgeChains);  // the winch, the chains running out and snapping (one take, to BridgeSlam)
         }
 
         /// Host, from TickZones: the slam.
@@ -63,7 +63,7 @@ namespace Arena
             if (!z.Bursts || BridgeAge(z) < BridgeSlam)
                 return;
             z.Bursts = false;
-            Sounds.Add(Sfx.BossSlam);
+            Sounds.Add(Sfx.DrawbridgeSlam);
             foreach (var e in AllFoes(by: z.Owner))
             {
                 V2 l = BridgeLocal(z, e.Pos);

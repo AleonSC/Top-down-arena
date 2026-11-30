@@ -719,7 +719,7 @@ namespace Arena
                 case EclipseStage.Penumbra:
                 case EclipseStage.LastLight:  // as before: five piercing shots
                     for (int i = -2; i <= 2; i++)
-                        EnemyShot(e, aim + i * 0.14f, 210f, Defs.PierceShot);
+                        WarnedShot(e, aim + i * 0.14f, 210f, Defs.PierceShot);
                     break;
                 case EclipseStage.Echoes:  // a corona ring
                     e.Ang += 0.13f;

@@ -76,6 +76,7 @@ namespace Arena
         SlotSet,      // host -> all: one player's ability slot as the host has it (player int, slot byte, charges byte, timer float), for a cooldown changed on the host only (a Force Pact refund, a banner's cooldown from its lift, an underpaid blood cost); only that player's own game applies it (ReaperLoot.cs)
         Goodbye,      // host -> all: the host is closing the game on purpose (string reason), so a client says so instead of "lost the connection"
         Rejoin,       // host -> one client: you're back in the run you dropped out of: the whole match (int length, then RunSnapshot.Capture's bytes; Rejoin.cs)
+        DownedBy,     // host -> all: what downed a player (player int, string cause: the damage source, e.g. "Storm Herald (aimed)"), for the DOWNED band (Combat.cs DownIfDead, Game/DownedLooks.cs)
 
         // Hello and Reject keep fixed values so every version can understand them, whatever else changes.
         Reject = 200,
@@ -139,7 +140,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 580;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 582;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 

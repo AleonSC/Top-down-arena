@@ -67,7 +67,7 @@ namespace Arena
             AddAirRun(p, target, aim, 0f, true, dmg, radius, pw);
             if (cap)
                 AddAirRun(p, ClampToArena(target + aim * AirSecondGap, AirEdgeInset), aim, -AirSecondDelay, false, dmg, radius, pw);
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.36f, 0.26f), 22f, 0.25f, Sfx.Throw);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.36f, 0.26f), 22f, 0.25f, Sfx.AirstrikeCall);  // the radio call and the flare (SoldierAbilitySoundBank.cs)
         }
 
         void AddAirRun(Player p, V2 at, V2 aim, float t, bool flare, float dmg, float radius, float pw)
@@ -106,7 +106,7 @@ namespace Arena
                 if (!r.Whoosh && r.T >= AirJetT)
                 {
                     r.Whoosh = true;  // the jet's roar: a silent spark where it comes in
-                    BroadcastFx(FxKind.Spark, r.From, new Rgba(1f, 1f, 1f, 0f), 0f, 0.05f, Sfx.BossWhoosh);
+                    BroadcastFx(FxKind.Spark, r.From, new Rgba(1f, 1f, 1f, 0f), 0f, 0.05f, Sfx.AirstrikeJet);
                 }
                 int bombs = AirBombCount(len);
                 while (r.Next < bombs && r.T >= AirBombTime(r.Next))

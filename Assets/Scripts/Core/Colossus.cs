@@ -1006,7 +1006,7 @@ namespace Arena
             }
             e.FireT = 1.2f;
             for (int i = -1; i <= 1; i++)
-                EnemyShot(e, aim + i * 0.18f, 170f, Defs.PierceShot);
+                WarnedShot(e, aim + i * 0.18f, 170f, Defs.PierceShot);
         }
 
         // --- Sync -------------------------------------------------------------------------------------

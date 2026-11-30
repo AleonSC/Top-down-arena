@@ -578,7 +578,7 @@ namespace Arena
         void LichFan(Enemy e, float aim)
         {
             for (int i = -2; i <= 2; i++)
-                EnemyShot(e, aim + i * 0.15f, 190f, Defs.PierceShot);
+                WarnedShot(e, aim + i * 0.15f, 190f, Defs.PierceShot);
         }
 
         void LichRing(Enemy e)

@@ -76,7 +76,7 @@ namespace Arena
                 e.TargetId = p.Id;
                 e.RetargetT = time;
             }
-            BroadcastFx(FxKind.Ring, p.Pos, RodBlue, 110f, 0.45f, Sfx.SpellZap);
+            BroadcastFx(FxKind.Ring, p.Pos, RodBlue, 110f, 0.45f, Sfx.RodCast);
         }
 
         /// Damage(): the cut while the charge is up.
@@ -137,7 +137,7 @@ namespace Arena
                 Player p;
                 if (!Players.TryGetValue(c.Player, out p))
                     continue;
-                BroadcastFx(FxKind.RodGround, p.Pos, new V2(p.Id, c.Taken), RodBlue, c.Shot ? 1f : 2f, RodGroundFx, Sfx.None);
+                BroadcastFx(FxKind.RodGround, p.Pos, new V2(p.Id, c.Taken), RodBlue, c.Shot ? 1f : 2f, RodGroundFx, Sfx.RodAbsorb);
                 if (p.Downed)
                     continue;  // (the hit that put them down: the charge is gone with them)
                 Enemy shooter = null;
@@ -170,7 +170,7 @@ namespace Arena
             float mult = p.Stats.DmgMult;
             float bolt = RodBoltDamage * mult, arc = RodArcDamage * mult;
             bool alive = struck != null && Targetable(struck);
-            BroadcastFx(FxKind.RodBolt, at, new V2(p.Id, bolt), RodBlue, alive ? struck.Radius : 0f, RodBoltFx, Sfx.SpellZap);
+            BroadcastFx(FxKind.RodBolt, at, new V2(p.Id, bolt), RodBlue, alive ? struck.Radius : 0f, RodBoltFx, Sfx.RodStrike);
             var near = new List<Enemy>();
             foreach (var e in Enemies.Values)
                 if (e != struck && Targetable(e) && !DevourUnder(e) && !GutwormUnder(e) && e.Pos.CloserThan(at, RodArcReach + e.Radius))
@@ -184,7 +184,7 @@ namespace Arena
             {
                 if (near[i].Hp <= 0f)
                     continue;  // (a wet arc just finished it)
-                BroadcastFx(FxKind.RodArc, at, near[i].Pos, RodBlue, arc, RodArcFx, i == 0 ? Sfx.SpellChainArc : Sfx.None);
+                BroadcastFx(FxKind.RodArc, at, near[i].Pos, RodBlue, arc, RodArcFx, i == 0 ? Sfx.RodSpark : Sfx.None);
                 HurtEnemy(near[i], arc, p.Id);
             }
         }

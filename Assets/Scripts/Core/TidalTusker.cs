@@ -82,7 +82,7 @@ namespace Arena
             z.OwnerAt = p.Pos;
             z.Side = z.Rider = 0;
             p.UltT = dur;
-            BroadcastFx(FxKind.Ring, at, Kits.Get(ZoneKind.Tusker).Color, 70f, 0.8f, Sfx.WwCast);
+            BroadcastFx(FxKind.Ring, at, Kits.Get(ZoneKind.Tusker).Color, 70f, 0.8f, Sfx.TuskerTrumpet);
         }
 
         /// Host, every tick, for each elephant (TickZones).
@@ -212,8 +212,8 @@ namespace Arena
                 if (!Heavy(e))
                     ShoveFrom(e, z.Pos, TkSplashShove, V2.FromAngle(z.Aim));
             }
-            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.Tusker).Color, TkSplashR, 0.6f, Sfx.BossSlam);
-            BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.91f, 0.97f, 1f), TkStompR, 0.4f, Sfx.WwSplash);  // (the foam of the stomp)
+            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.Tusker).Color, TkSplashR, 0.6f, Sfx.TuskerStomp);
+            BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.91f, 0.97f, 1f), TkStompR, 0.4f, Sfx.None);  // (the foam of the stomp; TuskerStomp has the splash)
         }
 
         /// Wears a standing elephant (a shot or a bite); at 0 it rears for its stomp.

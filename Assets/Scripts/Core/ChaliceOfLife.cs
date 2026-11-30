@@ -46,7 +46,7 @@ namespace Arena
             float len = d.Length;
             V2 at = ClampToArena(len > ChReach ? p.Pos + d * (ChReach / len) : target, 30f);
             chalices.Add(new Chalice { Owner = p.Id, At = at, Mastered = cap });
-            BroadcastFx(FxKind.ChaliceOfLife, at, p.Pos, Rgba.Gold, p.Id, ChLife + ChFade, Sfx.SpellHoly);
+            BroadcastFx(FxKind.ChaliceOfLife, at, p.Pos, Rgba.Gold, p.Id, ChLife + ChFade, Sfx.ChaliceOfLifeCast);
         }
 
         /// Host, every tick: players who walk up to a chalice they haven't drunk from drink; a chalice everyone drank from, or one
@@ -82,7 +82,7 @@ namespace Arena
             Player o;
             if (Players.TryGetValue(c.Owner, out o))
                 o.Run.HealingDone += Math.Max(0f, q.Hp - before);
-            BroadcastFx(FxKind.ChaliceSip, c.At, q.Pos, new Rgba(0.49f, 1f, 0.69f), q.Id, Math.Max(ChFade, ChLife - c.T) + ChFade, Sfx.Revive);
+            BroadcastFx(FxKind.ChaliceSip, c.At, q.Pos, new Rgba(0.49f, 1f, 0.69f), q.Id, Math.Max(ChFade, ChLife - c.T) + ChFade, Sfx.ChaliceSip);
             DoLog("player " + q.Id + " drank from the Chalice of Life");
         }
     }

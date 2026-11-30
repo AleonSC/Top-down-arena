@@ -66,7 +66,7 @@ namespace Arena
                 BroadcastFx(FxKind.CloneMedicPuff, m.Pos, ScmInk, 0f, 0.6f, Sfx.None);
             }
             p.UltT = life;
-            BroadcastFx(FxKind.Ring, p.Pos, p.Pos, ScmJade, 80f, 0.5f, Sfx.NinjaVanish);
+            BroadcastFx(FxKind.Ring, p.Pos, p.Pos, ScmJade, 80f, 0.5f, Sfx.CloneMedicsCast);
         }
 
         /// Host: a clone goes (broken, on time, between waves, replaced): a puff of smoke, and its player heals ScmFadeHeal of
@@ -81,7 +81,7 @@ namespace Arena
             Player linked, owner;
             if (soaked > 0f && Players.TryGetValue(m.LinkTo, out linked) && !linked.Downed && Players.TryGetValue(m.Owner, out owner))
                 Heal(linked, soaked * ScmFadeHeal, owner);
-            BroadcastFx(FxKind.CloneMedicPuff, m.Pos, ScmInk, 1f, 0.7f, Sfx.None);
+            BroadcastFx(FxKind.CloneMedicPuff, m.Pos, ScmInk, 1f, 0.7f, Sfx.CloneMedicsPop);
         }
 
         /// Is this enemy shot heading for `q` (its line passes within their body plus ScmAimSlack, ahead of it)?
@@ -162,7 +162,7 @@ namespace Arena
                 float soaked;
                 scmSoaked.TryGetValue(m.Id, out soaked);
                 scmSoaked[m.Id] = soaked + dmg;
-                BroadcastFx(FxKind.CloneMedicPuff, b.Pos, ScmInk, 2f, 0.35f, Sfx.Hit);
+                BroadcastFx(FxKind.CloneMedicPuff, b.Pos, ScmInk, 2f, 0.35f, Sfx.CloneMedicsBlock);
                 if (m.Hp <= 0f)
                     CloneMedicGone(m, true);
                 return true;

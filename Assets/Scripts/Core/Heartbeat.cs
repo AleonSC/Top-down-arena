@@ -63,7 +63,7 @@ namespace Arena
             p.HbT = 0.0001f;
             p.HbMastered = mastered;
             p.UltT = HbTotal;
-            BroadcastFx(FxKind.Ring, p.Pos, HbBlood, 30f, 0.3f, Sfx.None);
+            BroadcastFx(FxKind.Ring, p.Pos, HbBlood, 30f, 0.3f, Sfx.HeartbeatWind);
         }
 
         void EndHeartbeat(Player p)
@@ -82,7 +82,7 @@ namespace Arena
             if (room > 0f)
                 p.HbPaid += PayHealth(p, Math.Min(room / p.Stats.HealthCostMult, p.MaxHp * HbCost), "Heartbeat");
             p.HbBeatCount++;
-            BroadcastFx(FxKind.Ring, p.Pos, HbBlood, 46f, 0.25f, Sfx.Shockwave);
+            BroadcastFx(FxKind.Ring, p.Pos, HbBlood, 46f, 0.25f, HbFired(p.HbT) >= HbBeats ? Sfx.HeartbeatFinal : Sfx.HeartbeatPulse);
         }
 
         /// Host, every tick: the clock, the beats and the waves' hits.

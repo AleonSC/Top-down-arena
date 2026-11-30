@@ -292,6 +292,8 @@ static partial class Shot {
     if (host.Game.Reapers != null) { var R = host.Game.Reapers; Console.WriteLine("reapers stage {0} turn {1} turnT {2:0.0} trans {3} {4:0.0} suck {5:0.0} trapped {6} holes {7}", R.Stage, R.Turn, R.TurnT, R.Trans, R.TransT, R.Suck, R.Trapped, R.Holes.Count); }
     // DEVOURAT=x,y[,deg]: pin the Devourer there, facing deg (default 90: down), for a close look at its body, with no shots about (use with ZOOM and CAMAT on the same spot).
     if (Environment.GetEnvironmentVariable("DEVOURAT") != null) { var da = Environment.GetEnvironmentVariable("DEVOURAT").Split(','); foreach (var e in host.Game.Enemies.Values) if (e.Type == EnemyType.Devourer) { e.Pos = new V2(float.Parse(da[0]), float.Parse(da[1])); e.Disp = e.Pos; e.Facing = (da.Length > 2 ? float.Parse(da[2]) : 90f) * MathX.Pi / 180f; } host.Game.Bullets.Clear(); }
+    // REDWARN=<EnemyType>,<age 0-0.3>: that boss 260 px above you with a warned red volley of three lanes aimed down, that long into the warning (RedVolleyLook.cs).
+    if (Environment.GetEnvironmentVariable("REDWARN") != null) { var rw = Environment.GetEnvironmentVariable("REDWARN").Split(','); var rb = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(host.Game, new object[] { (EnemyType)Enum.Parse(typeof(EnemyType), rw[0]), System.Linq.Enumerable.First(host.Game.Players.Values).Pos + new V2(0f, -260f), 0f, 0, false }); rb.SpawnT = 0f; rb.Disp = rb.Pos; host.Game.Bullets.Clear(); for (int ri = -1; ri <= 1; ri++) host.Game.Effects.Add(new Effect { Kind = FxKind.RedWarn, Pos = rb.Pos, Pos2 = rb.Pos + V2.FromAngle(MathX.Pi / 2f + ri * 0.15f) * Game.RedWarnLength, Color = new Rgba(1f, 0.15f, 0.12f), Radius = rb.Id, T = float.Parse(rw[1], System.Globalization.CultureInfo.InvariantCulture), Dur = Game.RedWarnTime }); }
     // LICHAT=x,y: pin the Lich there for a close look at its body (LichBodyLook.cs; use with ZOOM and CAMAT on the same spot).
     // LICHPRISON=<s since it began to rise>: one bone prison at (640, 560), its gap facing down, no shots (LichBodyLook.cs; use with LICH=0.5 CAMAT=640,560).
     if (Environment.GetEnvironmentVariable("LICHPRISON") != null) foreach (var e in host.Game.Enemies.Values) if (e.Type == EnemyType.Lich && e.Lich != null) { e.Lich.Prisons.Clear(); e.Lich.Prisons.Add(new BonePrison { Center = new V2(640f, 560f), Gap = MathX.Pi / 2f, T = float.Parse(Environment.GetEnvironmentVariable("LICHPRISON")) }); host.Game.Bullets.Clear(); }
@@ -505,6 +507,7 @@ static partial class Shot {
       host.Game.State = MatchState.Fighting; host.Game.Enemies.Clear(); host.Game.Bullets.Clear();
       Time.unscaledTime = 100f; trk.Invoke(app, null);                       // everyone seen standing
       me.Downed = true; me.Hp = 0f; Time.unscaledTime = 101f; trk.Invoke(app, null);  // the hit: down at 101 s
+      me.DownedBy = Environment.GetEnvironmentVariable("DOWNEDBY");  // DOWNEDBY=<cause>: what downed you, as Msg.DownedBy says it
       if (dp[0] == "down") Time.unscaledTime = 101f + dv;
       else if (dp[0] == "revive") {
         foreach (var o in host.Game.Players.Values) if (o != me) { o.Disp = o.Pos = me.Pos + new V2(-60f, 6f); o.Downed = false; }

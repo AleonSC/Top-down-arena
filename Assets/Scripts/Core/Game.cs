@@ -351,6 +351,7 @@ namespace Arena
             Away.Clear();  // (Rejoin.cs)
             Enemies.Clear();
             Bullets.Clear();
+            ClearRedVolleys();  // (RedVolley.cs)
             Minions.Clear();
             Orbs.Clear();
             Coins.Clear();
@@ -1766,6 +1767,7 @@ namespace Arena
             if (!SurvFrozen)  // (Survival holds the whole world while someone picks a card: no moves, no contact hits: SurvivalGame.cs)
             {
                 TickEnemies(dt * WorldRate);  // (slowed for a moment by a perfect parry: Parry.cs)
+                TickRedVolleys(dt * WorldRate);  // RedVolley.cs: bosses' warned red volleys leaving (after the bosses' turns moved on)
                 if (!ArenaHeld)  // (the fight paused round a Holding Cell: HoldingCell.cs)
                     TickRecycling(dt * WorldRate);  // stragglers far from everyone come back in near the party (Recycling.cs)
             }
@@ -1839,11 +1841,13 @@ namespace Arena
                     w.Write(b.AngVel);
                     w.Write(b.Life);
                     bool ball = IsBallShot(b.Kind);
-                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2) | (ball ? 16 : 0) | (b.Swirl ? 32 : 0)));
+                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2) | (ball ? 16 : 0) | (b.Swirl ? 32 : 0) | (b.SoundOverride.HasValue ? 64 : 0)));
                     if (b.Homing > 0f)
                         w.Write(b.Homing);
                     if (ball)
                         w.Write((byte)Math.Round(b.Charge * 255f));  // its size (BallCharge.cs)
+                    if (b.SoundOverride.HasValue)
+                        w.Write((ushort)b.SoundOverride.Value);  // an ability's shot: its own sound, not the weapon's (Combat.cs ShotSound)
                 }
                 session.Broadcast(Proto.End(w));
                 pendingSpawns.Clear();
@@ -2090,6 +2094,10 @@ namespace Arena
                     foreach (var q in Players.Values)
                         if (q != p && q.Pos.CloserThan(p.Pos, p.AuraRange))
                             Heal(q, AuraHealAt(p, q.Pos) * dt, p, AuraSource);
+                    // ...and slowly mends wounds, the Healer's own too (Nov 30 gameplay audit: wounds made the Healer matter less late in a boss's stretch).
+                    foreach (var q in Players.Values)
+                        if (q.Wound > 0f && !q.Downed && (q == p || q.Pos.CloserThan(p.Pos, p.AuraRange)))
+                            q.Wound = Math.Max(0f, q.Wound - q.MaxHp * AuraMend * p.Stats.AuraHealMult * dt);
                 }
             }
 

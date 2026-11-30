@@ -62,7 +62,7 @@ static partial class Program
         masteredField.SetValue(g, false);
         cast.Invoke(g, new object[] { me, U, mePos + new V2(400f, 0f) });
         var fx = g.Effects.FirstOrDefault(e => e.Kind == FxKind.ChaliceOfLife);
-        Check(fx != null && (int)fx.Radius == me.Id && Math.Abs(fx.Pos.DistanceTo(mePos) - Game.ChReach) < 1f && g.Sounds.Any(c => c.Sfx == Sfx.SpellHoly),
+        Check(fx != null && (int)fx.Radius == me.Id && Math.Abs(fx.Pos.DistanceTo(mePos) - Game.ChReach) < 1f && g.Sounds.Any(c => c.Sfx == Sfx.ChaliceOfLifeCast),
             "casting it drops the chalice 140 px toward the cursor (aimed 400 px away), on every screen, with a holy sound");
         V2 at = fx.Pos;
         step(1f);
@@ -76,7 +76,7 @@ static partial class Program
         Check(me.Wound == 0f && me.Hp >= me.MaxHp - 0.01f, "walking up to it clears your wounds and fills your health");
         Check(Math.Abs(me.OverHp - Game.ChOver) < 0.01f, "and gives 20 health past max");
         Check(Math.Abs(me.ShieldHp - Game.ChShield) < 0.01f && me.ShieldT > Game.ChShieldT - 0.2f, "and a 40 shield for 4 s");
-        Check(count(FxKind.ChaliceSip) == 1 && g.Sounds.Any(c => c.Sfx == Sfx.Revive), "the sip is sent to every screen with a sound");
+        Check(count(FxKind.ChaliceSip) == 1 && g.Sounds.Any(c => c.Sfx == Sfx.ChaliceSip), "the sip is sent to every screen with a sound");
         Check(me.Run.HealingDone > 0f, "the healing counts for the knight");
 
         me.Hp = me.MaxHp * 0.5f; me.Wound = 10f;

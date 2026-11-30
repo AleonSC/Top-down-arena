@@ -5,6 +5,8 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 582: new `Msg.DownedBy` (host -> all: player int, string cause), what downed a player, for the DOWNED band.
+- 581: Msg.Spawn: flag bit 64 says a ushort Sfx follows (after the ball's charge): an ability's shot carries its own sound, so clients don't play the shooter's weapon sound for it.
 - 580: the snapshot's enemy is packed: after id, type and position, one uint of flags (its twelve yes/no states, full health, and which of its mostly-zero fields follow), hp, maxHp only when not at full health, facing, then only the flagged fields (phase, status, bleed stacks, stars, needles, traits, bubble + cells, bleed hits, wet tenths, challenge by + time, variant, frost chill, blast stacks + owner, brands, elem + domain, cat nap, sigil). Then the whole snapshot after its type byte goes out with its zero runs squeezed (`ZeroRuns`, NetWriter.cs: a zero byte is followed by its run length 1-255); together about 65% fewer snapshot bytes. Floats and doubles are written through `NetWriter` (same bytes).
 - 579: Flamethrower rework: the player sync adds the stream weapons' state after Static Shock's (`SyncFlameStream`: FtOn bool, FtFacing float, FtLen float, FtBallOn bool, FtBallPos vec, FtBall byte, FtCool float); new WeaponAlt kinds 77 (a tap's wave) and 78 (the ball).
 - 578: Fireball rework: `Msg.Spawn`'s flags byte adds bit 16 (a Fireball, Waterball or Earthball: then its charge, a byte 0-255, after the homing) and bit 32 (a ball swirling round its owner).

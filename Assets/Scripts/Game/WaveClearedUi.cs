@@ -27,7 +27,7 @@ namespace Arena
 
         static bool AutoReadyPref
         {
-            get => PlayerPrefs.GetInt("auto_ready", 0) == 1;
+            get => PlayerPrefs.GetInt("auto_ready", 1) == 1;  // (on by default since the Nov 30 gameplay audit)
             set { PlayerPrefs.SetInt("auto_ready", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
@@ -51,9 +51,8 @@ namespace Arena
             if (WaveBoxUp(me) && GUIUtility.keyboardControl == 0 && Keybinds.Down(KeyAction.ReadyUp))
             {
                 if (game.GateUp)
-                    wcMin = true;  // before a boss the key folds the box away so you can walk to the boss gate (Core/BossGate.cs)
-                else
-                    PressReady(me);  // the start key works from every tab (Docs/RoundFlow.md)
+                    wcMin = true;  // before a boss the key folds the box away (you can walk to the boss gate), and votes to go from here (Core/BossGate.cs)
+                PressReady(me);  // the start key works from every tab (Docs/RoundFlow.md)
             }
         }
 
@@ -68,10 +67,10 @@ namespace Arena
         /// Pieces and service cards in your hand (the Build tab's count and the "saved for later" line).
         int WcPieces(Player me) => me == null ? 0 : Game.HandCount(me);
 
-        /// Auto-ready waits while the build window is open, and while you hold pieces in a building round and haven't opened the
-        /// build window this break (so Auto-ready never skips building by accident; pressing Start skips it on purpose).
+        /// Auto-ready waits while you're busy: the build window open, a shop open or stood in, or the box folded away to walk
+        /// to a shop or a chest. Pieces you hold no longer hold it (they keep for later; Nov 30 gameplay audit).
         bool WcHoldsAuto(Player me) => game.State == MatchState.Intermission
-            && (ExpandWindowUp || WaveBoxUp(me) && WcBuildAvail && !wcSawBuild && WcPieces(me) > 0);
+            && (ExpandWindowUp || ShopScreenUp(me) || game.ShopOpen && InPedestalShop(me) || wcMin);
 
         /// The break's order (owner, Nov 30): the card picks first, then the build map under a BUILD NOW? box (while you hold pieces in a
         /// building round), then the report (the box); from there Minimize to walk the arena, or Next to ready up. Build reopens the map
@@ -126,8 +125,8 @@ namespace Arena
         void PressReady(Player me)
         {
             wcSawBuild = true;
-            if (me.AutoReady)
-                return;
+            if (me.AutoReady && !game.GateUp)
+                return;  // (before a boss, auto-ready doesn't count: the press is your vote to go)
             game.SetMyReady(!me.Ready);
         }
 
@@ -293,7 +292,7 @@ namespace Arena
                     game.GateCount(out alive, out inside);
                     st = inside + " / " + alive + " IN THE GATE";
                 }
-                else if (me.AutoReady || game.AllAutoReady() || game.AllReady())
+                else if (me.AutoReady || game.AllAutoReady() || game.AllReady() || game.CoopClockOn)
                     st = "STARTS IN " + Mathf.CeilToInt(game.StateTimer);
                 else if (!string.IsNullOrEmpty(waiting) && waiting.StartsWith("Waiting for"))
                     st = waiting.ToUpperInvariant().Replace("…", "...");
@@ -638,6 +637,15 @@ namespace Arena
             float frac = 0f;
             if (!string.IsNullOrEmpty(waiting) && waiting.StartsWith("Waiting for"))
                 status = waiting;
+            else if (!all && game.CoopClockOn)
+            {
+                var slow = new List<string>();
+                foreach (var p in game.Players.Values)
+                    if (!p.Ready && !p.AutoReady)
+                        slow.Add(p.Id == game.MyId ? "you" : p.Name);
+                status = "Waiting for " + string.Join(" and ", slow.ToArray()) + " · wave " + (game.Wave + 1) + " in " + Mathf.CeilToInt(game.StateTimer);
+                frac = game.StateTimer / Game.CoopBreakLimit;
+            }
             else if (allAuto)
             {
                 status = "Wave " + (game.Wave + 1) + " starts in " + Mathf.CeilToInt(game.StateTimer);

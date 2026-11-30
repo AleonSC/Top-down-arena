@@ -169,11 +169,13 @@ namespace Arena
             p.RvGait = new RavagerGait();
             p.RvGait.Reset(p.Pos, p.Aim);
             p.UltT = p.RvLen;
-            BroadcastFx(FxKind.Ring, p.Pos, RvBloodHi, 60f, 0.35f, Sfx.SwingHeavy);
+            BroadcastFx(FxKind.Ring, p.Pos, RvBloodHi, 60f, 0.35f, Sfx.BloodRavagerBurst);
         }
 
         void EndRavager(Player p)
         {
+            if (p.RvT > 0f && !p.Downed)
+                BroadcastSound(Sfx.BloodRavagerCollapse);  // the legs fall apart
             p.RvT = 0f;
             p.RvLashes.Clear();
             p.RvGait = null;
@@ -224,6 +226,8 @@ namespace Arena
                 for (int i = 0; i < RavagerGait.Legs; i++)
                     if ((gait.Landed & (1 << i)) != 0)
                         RavagerStomp(p, gait.Foot[i], scale);
+                if (gait.Landed != 0)
+                    HeldCue(p, Sfx.BloodRavagerStep, 0.09f);  // the feet's wet ticks (at most one cue every 0.09 s)
                 if (gait.Vel.Length > RvRamSpeed)
                     foreach (var e in AllFoes(by: p.Id))
                     {
@@ -316,7 +320,7 @@ namespace Arena
             p.RvLashCd = RvLashGap * 0.5f;  // (half: the player's own game keeps the real gap; this only stops a flood)
             p.RvLashes.Add(new RavagerLash { Leg = leg, Target = best.Id });
             p.RvLashCount++;
-            BroadcastFx(FxKind.RavagerLash, gait.Foot[leg], new V2(leg, best.Id), RvBloodHi, p.Id, RvLashTime, Sfx.SwingLight);
+            BroadcastFx(FxKind.RavagerLash, gait.Foot[leg], new V2(leg, best.Id), RvBloodHi, p.Id, RvLashTime, Sfx.BloodRavagerLash);
         }
 
         float ravLocalCd, ravBuffered;

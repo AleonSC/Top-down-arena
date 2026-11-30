@@ -238,7 +238,7 @@ namespace Arena
         {
             p.InvulnT = Math.Max(p.InvulnT, RoyalDiveTime + 0.1f);
             dives.Add(new Dive { Owner = p.Id, Pos = target, T = RoyalDiveTime, Power = power, Mastered = mastered });
-            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.HoneyPool).Color, 40f, 0.3f, Sfx.Blink);
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.HoneyPool).Color, 40f, 0.3f, Sfx.RoyalDiveLeap);
         }
 
         /// Host, every tick (with the Knights' timers): dives land.
@@ -265,7 +265,7 @@ namespace Arena
                 }
                 EraseEnemyBullets(dv.Pos, RoyalDiveRadius);
                 AddZone(ZoneKind.HoneyPool, p, dv.Pos, dv.Mastered ? DivePoolMastered : DivePool, dv.Mastered ? DivePoolMasteredTime : DivePoolTime);
-                BroadcastFx(FxKind.Boom, dv.Pos, Kits.Get(ZoneKind.HoneyPool).Color, RoyalDiveRadius, 0.4f, Sfx.Explode);
+                BroadcastFx(FxKind.Boom, dv.Pos, Kits.Get(ZoneKind.HoneyPool).Color, RoyalDiveRadius, 0.4f, Sfx.RoyalDiveCrash);
                 BroadcastFx(FxKind.Ring, dv.Pos, new Rgba(1f, 0.9f, 0.55f), RoyalDiveRadius * 1.3f, 0.35f, Sfx.None);
             }
         }

@@ -61,7 +61,8 @@ namespace Arena
             p.BoilLen = BoilTime;
             p.BoilT = 0.0001f;
             p.UltT = p.BoilLen;
-            BroadcastFx(FxKind.Ring, p.Pos, BoilHot, 70f, 0.4f, Sfx.SpellHoly);
+            BroadcastFx(FxKind.Ring, p.Pos, BoilHot, 70f, 0.4f, Sfx.BloodBoilIgnite);
+            HeldCue(p, Sfx.BloodBoilSimmer, BoilSimmerEvery, silent: true);
         }
 
         /// It stops: a burst of steam (when it boiled at all), and everything goes back to normal. You keep your health.
@@ -73,8 +74,10 @@ namespace Arena
             if (p.Slots[Upgrades.UltSlot].Id == AbilityId.BloodBoil)
                 p.UltT = 0f;
             if (!p.Downed)
-                BroadcastFx(FxKind.BoilEnd, p.Pos, new V2(p.Id, 0f), BoilSteam, 60f, BoilEndTime, Sfx.None);
+                BroadcastFx(FxKind.BoilEnd, p.Pos, new V2(p.Id, 0f), BoilSteam, 60f, BoilEndTime, Sfx.BloodBoilSteam);
         }
+
+        const float BoilSimmerEvery = 0.7f;  // the held simmer's spacing
 
         /// How long the steam burst at the end lasts.
         public const float BoilEndTime = 1.2f;
@@ -97,6 +100,7 @@ namespace Arena
                     EndBoil(p);
                     continue;
                 }
+                HeldCue(p, Sfx.BloodBoilSimmer, BoilSimmerEvery);  // the blood bubbling while it boils
                 float room = p.Hp - p.MaxHp * BoilFloor;
                 if (room > 0f)
                     PayHealth(p, Math.Min(room / p.Stats.HealthCostMult, p.MaxHp * BoilDrain * dt), "Blood Boil");

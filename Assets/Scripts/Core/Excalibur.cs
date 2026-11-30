@@ -87,7 +87,7 @@ namespace Arena
             p.ExcMastered = mastered;
             p.ExcUp = true;
             p.UltT = p.ExcT;
-            BroadcastFx(FxKind.Excalibur, p.Pos, new V2(p.Id, 0f), ExcHoly, ExcFxDraw, ExcDraw, Sfx.LightNoon);
+            BroadcastFx(FxKind.Excalibur, p.Pos, new V2(p.Id, 0f), ExcHoly, ExcFxDraw, ExcDraw, Sfx.ExcaliburDraw);
         }
 
         /// It ends: on time with the burst; going down, the wave over or the slot changed without.
@@ -112,7 +112,7 @@ namespace Arena
                 HurtEnemy(e, dmg, p.Id);
                 p.ExcHits++;
             }
-            BroadcastFx(FxKind.Excalibur, p.Pos, p.Pos, ExcHoly, ExcFxBurst, ExcBurstFx, Sfx.LightRadiant);
+            BroadcastFx(FxKind.Excalibur, p.Pos, p.Pos, ExcHoly, ExcFxBurst, ExcBurstFx, Sfx.ExcaliburBurst);
         }
 
         /// Host, every tick: the clock, the swing, the waves, the ends.
@@ -178,7 +178,7 @@ namespace Arena
                 Range = ExcRange(judge, p.ExcMastered), Half = judge ? ExcJudgeHalf : ExcWaveHalf,
                 Dmg = (judge ? ExcJudgeWaveDamage : ExcWaveDamage) * p.Stats.DmgMult,
             });
-            Sounds.Add(judge ? Sfx.LightRadiant : p.ExcStep % 2 == 1 ? Sfx.LightCut1 : Sfx.LightCut2);
+            Sounds.Add(judge ? Sfx.ExcaliburJudgement : Sfx.ExcaliburSwing);
         }
 
         /// Host: the waves wait for the swing to come through, then fly out, hitting each enemy once and cutting shots.
@@ -202,7 +202,7 @@ namespace Arena
                     w.From = p.Pos;
                     w.R = ExcWaveFrom;
                     BroadcastFx(FxKind.Excalibur, w.From, w.From + V2.FromAngle(w.Aim) * w.Range, ExcGold, w.Judge ? ExcFxJudge : ExcFxWave,
-                        (w.Range - ExcWaveFrom) / ExcWaveSpeed + ExcWaveTail, w.Judge ? Sfx.SiegeBell : Sfx.None);
+                        (w.Range - ExcWaveFrom) / ExcWaveSpeed + ExcWaveTail, w.Judge ? Sfx.ExcaliburJudgeWave : Sfx.None);
                 }
                 float before = w.R;
                 w.R = Math.Min(w.Range, w.R + ExcWaveSpeed * dt);

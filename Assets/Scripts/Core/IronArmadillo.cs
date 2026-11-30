@@ -78,7 +78,7 @@ namespace Arena
             p.ArmLast = p.Pos;
             p.ArmBashCd = 0f;
             p.UltT = p.ArmT;
-            BroadcastFx(FxKind.Ring, p.Pos, ArmSpirit, ArmR + 40f, ArmCurl, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, p.Pos, ArmSpirit, ArmR + 40f, ArmCurl, Sfx.ArmadilloCurl);
         }
 
         /// It's over: on time the uncurl slam, otherwise (down, wave over, the ultimate swapped) quietly.
@@ -101,7 +101,7 @@ namespace Arena
                     ShoveFrom(e, p.Pos, ArmSlamShove);
             }
             p.ArmSlams++;
-            BroadcastFx(FxKind.Boom, p.Pos, ArmGold, ArmSlamR, 0.55f, Sfx.BossSlam);
+            BroadcastFx(FxKind.Boom, p.Pos, ArmGold, ArmSlamR, 0.55f, Sfx.ArmadilloUncurl);
             PropBlast(p.Pos, ArmSlamR, p.Id);
         }
 
@@ -160,7 +160,7 @@ namespace Arena
                     KnockEnemy(e, away * ((ArmFling + p.ArmSpd * ArmFlingPerSpeed) * (ShowcaseMode ? ArmShowFling : 1f)));
                     e.ImpactBy = p.Id + 1;
                     e.ImpactLast = -1;
-                    BroadcastFx(FxKind.Ring, e.Pos, ArmGold, e.Radius + 12f, 0.25f, Sfx.BruteBash);
+                    BroadcastFx(FxKind.Ring, e.Pos, ArmGold, e.Radius + 12f, 0.25f, Sfx.ArmadilloRam);
                 }
                 else
                 {
@@ -182,7 +182,7 @@ namespace Arena
             p.ArmBashes++;
             foreach (var e in FoesInCircle(at, ArmBashR, by: p.Id))
                 HurtEnemy(e, ArmBash * p.Stats.DmgMult, p.Id);
-            BroadcastFx(FxKind.Boom, at, ArmGold, ArmBashR, 0.4f, Sfx.StoneSlam);
+            BroadcastFx(FxKind.Boom, at, ArmGold, ArmBashR, 0.4f, Sfx.ArmadilloBounce);
             PropBlast(at, ArmBashR, p.Id);
         }
 

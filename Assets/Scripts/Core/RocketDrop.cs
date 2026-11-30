@@ -69,7 +69,7 @@ namespace Arena
             V2 at = ClampToArena(p.Pos + to, 60f);
             var z = AddZone(ZoneKind.RocketDrop, p, at, RocketSlamR, RocketCallIn + RocketOpen + RocketWait + RocketFold);
             z.Side = mastered ? 1 : 0;  // (host: a mastered launcher)
-            BroadcastFx(FxKind.Ring, at, new Rgba(1f, 0.3f, 0.25f), RocketSlamR, 0.5f, Sfx.LitTankFall);
+            BroadcastFx(FxKind.Ring, at, new Rgba(1f, 0.3f, 0.25f), RocketSlamR, 0.5f, Sfx.RocketCall);  // (SoldierAbilitySoundBank.cs)
         }
 
         /// Host, each tick for a Rocket Drop pod: the slam, and its owner taking the launcher.
@@ -96,7 +96,7 @@ namespace Arena
                 if (!Heavy(e))
                     ShoveFrom(e, z.Pos, RocketSlamShove);
             }
-            BroadcastFx(FxKind.Ring, z.Pos, RocketOrange, RocketSlamR, 0.45f, Sfx.LitTankLand);
+            BroadcastFx(FxKind.Ring, z.Pos, RocketOrange, RocketSlamR, 0.45f, Sfx.RocketPodLand);
             PropBlast(z.Pos, RocketSlamR, z.Owner);
         }
 
@@ -106,7 +106,7 @@ namespace Arena
             p.RocketT = p.UltT = mastered ? RocketTimeMastered : RocketTime;
             p.RocketMastered = mastered;
             p.RocketCd = 0.3f;
-            BroadcastFx(FxKind.Ring, p.Pos, Rgba.Gold, 40f, 0.4f, Sfx.PickupBig);
+            BroadcastFx(FxKind.Ring, p.Pos, Rgba.Gold, 40f, 0.4f, Sfx.RocketTake);
         }
 
         /// Host: you drop the empty tube (time, down, the wave over, or the ultimate swapped).
@@ -117,7 +117,7 @@ namespace Arena
             p.RocketT = 0f;
             if (p.Slots[Upgrades.UltSlot].Id == AbilityId.RocketDrop)
                 p.UltT = 0f;
-            BroadcastFx(FxKind.Ring, p.Pos, RocketOlive, 26f, 0.3f, Sfx.Clang);
+            BroadcastFx(FxKind.Ring, p.Pos, RocketOlive, 26f, 0.3f, Sfx.RocketTubeDrop);
         }
 
         /// Host, every tick: the launcher's time.
@@ -148,7 +148,9 @@ namespace Arena
             V2 from = p.Pos + dir * RocketMuzzle;
             float range = Math.Max(RocketMinRange, Math.Min(RocketRange, p.AimAt.IsZero ? RocketRange : p.AimAt.DistanceTo(p.Pos)));
             float life = Math.Max(0.05f, (range - RocketMuzzle) / RocketSpeed);
+            shotSfx = Sfx.RocketLaunch;
             var b = SpawnBullet(Defs.RocketShell, from, dir * RocketSpeed, 0f, life, RocketMid * p.Stats.DmgMult, p.Id);
+            shotSfx = null;
             b.Splash = RocketBlastR;
             b.Burst = 1;  // bursts where its flight ends (MoveBullets: RocketBurst)
             p.RocketShots++;
@@ -181,7 +183,9 @@ namespace Arena
             for (int i = 0; i < RocketBomblets; i++)
             {
                 V2 d = V2.FromAngle(turn + MathX.Tau * i / RocketBomblets);
+                shotSfx = Sfx.None;  // (the rocket's blast covers them)
                 var nb = SpawnBullet(Defs.GrenadeShot, b.Pos + d * 8f, d * 380f, 0f, 0.32f, RocketBombletDmg * mult, b.Owner);
+                shotSfx = null;
                 nb.Splash = RocketBombletR;
                 nb.Bomblet = true;
                 nb.Burst = 1;
