@@ -487,13 +487,7 @@ namespace Arena
                 case ColTurn.Aftershocks:  // rings of shots with two gaps that turn 20 degrees a ring
                     c.ActT = 0.7f;
                     c.ShockA += 20f * MathX.Pi / 180f;
-                    for (int i = 0; i < 30; i++)
-                    {
-                        float a = MathX.Tau * i / 30f;
-                        if (AngleGap(a, c.ShockA) < 0.32f || AngleGap(a, c.ShockA + MathX.Pi) < 0.32f)
-                            continue;
-                        EnemyShot(e, a, 170f, Defs.SmallShot);
-                    }
+                    EnemyRing(e, 30, 0f, 170f, Defs.SmallShot, c.ShockA, 0.32f, twin: true);
                     BroadcastFx(FxKind.Ring, e.Pos, ColStageColor(ColStage.Crumbling), 120f, 0.35f, c.TurnT < 0.5f ? Sfx.BossRumble : Sfx.BossPulse);  // the first one quakes
                     break;
                 case ColTurn.LavaStomps:  // a stomp every 1.5 s, three openings, and a pool where it stood

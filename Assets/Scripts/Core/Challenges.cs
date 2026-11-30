@@ -792,13 +792,7 @@ namespace Arena
         {
             const int n = 24;
             int gap = rng.Next(n);
-            for (int i = 0; i < n; i++)
-            {
-                int off = (i - gap + n) % n;
-                if (off < 4)
-                    continue;
-                EnemyShot(e, MathX.Tau * i / n, 150f, Defs.BigShot);
-            }
+            EnemyRing(e, n, 0f, 150f, Defs.BigShot, MathX.Tau * (gap + 1.5f) / n, 1.75f * MathX.Tau / n);  // (four slots open from slot `gap`)
             Sounds.Add(Sfx.BossPulse);
         }
 

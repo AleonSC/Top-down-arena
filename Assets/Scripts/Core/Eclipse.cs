@@ -247,9 +247,7 @@ namespace Arena
                     case EclipseTurn.Gravity:  // as before: the pull, with 4-way triple shots
                         s.ActT = 0.5f;
                         e.Ang += 0.3f;
-                        for (int d = 0; d < 4; d++)
-                            for (int k = 0; k < 3; k++)
-                                EnemyShot(e, e.Ang + MathX.Tau * d / 4f, 120f + k * 50f, Defs.SmallShot);
+                        EnemyRingLayers(e, 4, e.Ang, 120f, 50f, 3, Defs.SmallShot);
                         break;
                     case EclipseTurn.Crescents:
                         s.ActT = 1.2f;
@@ -278,13 +276,7 @@ namespace Arena
                     {
                         s.ActT = 1.6f;
                         float gap = (at - e.Pos).Angle + Rand(-1.2f, 1.2f), off = Rand(0f, 1f);
-                        for (int i = 0; i < 30; i++)
-                        {
-                            float a = off + MathX.Tau * i / 30f;
-                            if (MathX.AngleWithin(a, gap, 1.5f * MathX.Tau / 30f))
-                                continue;
-                            EnemyShot(e, a, 180f, Defs.BigShot);
-                        }
+                        EnemyRing(e, 30, off, 180f, Defs.BigShot, gap, 1.5f * MathX.Tau / 30f);
                         BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.85f, 0.63f, 0.4f), 120f, 0.4f, Sfx.BossSlam);  // the Colossus's stomp
                         break;
                     }

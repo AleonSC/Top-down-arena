@@ -513,8 +513,7 @@ namespace Arena
                 case WardenTurn.Cross:  // planted: straight streams up, down, left and right
                     e.FireT = 0.075f;
                     if (!w.Dashing)
-                        for (int k = 0; k < 4; k++)
-                            EnemyShot(e, MathX.Pi / 2f * k, 240f, Defs.SmallShot);
+                        EnemyRing(e, 4, 0f, 240f, Defs.SmallShot);
                     break;
                 case WardenTurn.Rioters:  // a slow shotgun from behind the shield
                     e.FireT = 1.4f;
@@ -543,8 +542,7 @@ namespace Arena
                         EnemyRing(e, 26, facing + MathX.Pi / 4f, 110f, Defs.BigShot);
                     }
                     if (into >= LastStandGap)  // the burst: straight streams along its four faces
-                        for (int k = 0; k < 4; k++)
-                            EnemyShot(e, facing + MathX.Pi / 2f * k, 240f, Defs.SmallShot);
+                        EnemyRing(e, 4, facing, 240f, Defs.SmallShot);
                     break;
                 }
                 default:  // a breather
