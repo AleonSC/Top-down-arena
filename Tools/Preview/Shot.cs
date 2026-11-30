@@ -549,6 +549,19 @@ static partial class Shot {
       if (sealAt != null) pg.Effects.Add(new Effect { Kind = FxKind.PortalSeal, Pos = new V2(1050f, 330f), Color = new Rgba(0.78f, 0.35f, 1f), Radius = d.Radius, Dur = SpawnPortals.SealFx, T = SpawnPortals.SealFx * float.Parse(sealAt, System.Globalization.CultureInfo.InvariantCulture) });
       Time.time = 100f;
     }
+    var squadWarnAt = Environment.GetEnvironmentVariable("SQUADWARN");  // SQUADWARN=<0-1>: two squads forming up under their warning, that far through the spawn-in (SquadWarnLook.cs)
+    if (squadWarnAt != null) {
+      var sg = host.Game; sg.Enemies.Clear(); sg.Bullets.Clear(); sg.Effects.Clear();
+      var ssq = typeof(Game).GetMethod("SpawnSquadAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+      var ssz = typeof(Game).GetMethod("Sized", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+      me.Pos = me.Disp = new V2(760f, 520f); me.Aim = -MathX.Pi / 2f;
+      ssq.Invoke(sg, new object[] { ssz.Invoke(sg, new object[] { Game.Squads[1] }), (V2?)new V2(800f, 90f) });
+      ssq.Invoke(sg, new object[] { ssz.Invoke(sg, new object[] { Game.Squads[2] }), (V2?)new V2(140f, 420f) });
+      float fu = float.Parse(squadWarnAt, System.Globalization.CultureInfo.InvariantCulture);
+      foreach (var fx in sg.Effects) if (fx.Kind == FxKind.SquadWarn) fx.T = fx.Dur * fu;
+      sg.Effects.RemoveAll(fx => fx.Kind != FxKind.SquadWarn || Environment.GetEnvironmentVariable("SQUADWARNOFF") != null);  // SQUADWARNOFF=1: the same without the warning (the old look)
+      foreach (var e in sg.Enemies.Values) { e.Disp = e.Pos; e.SpawnT = e.Def.IsBoss ? 0f : SpawnRules.SquadSpawnIn * (1f - fu); e.Spawning = e.SpawnT > 0f; }
+    }
     if (Environment.GetEnvironmentVariable("TAGS") != null) {  // TAGS=1: a set of enemies on first sight, each with its name tag (EnemyTagLook.cs); a fresh profile, so nothing is saved to yours
       var tg = host.Game; tg.Enemies.Clear(); tg.Bullets.Clear();
       tg.ProfileOverride = new Profile();

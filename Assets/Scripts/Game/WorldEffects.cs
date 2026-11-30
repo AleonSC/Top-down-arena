@@ -40,6 +40,7 @@ namespace Arena
             d[(int)FxKind.CameraWreck] = (fx, f, t) => DrawCameraWreck(fx, t);  // SecurityCameraLook.cs
             d[(int)FxKind.Target] = DrawFxTarget;
             d[(int)FxKind.PortalSeal] = (fx, f, t) => DrawPortalSeal(fx, f);  // SpawnPortalLook.cs
+            d[(int)FxKind.SquadWarn] = (fx, f, t) => DrawSquadWarn(fx, f, t);  // SquadWarnLook.cs
             d[(int)FxKind.PitFall] = (fx, f, t) => DrawPitFall(fx, f);  // PitLook.cs
             d[(int)FxKind.Graze] = (fx, f, t) => DrawGrazeFx(fx, f);  // GrazeLook.cs
             d[(int)FxKind.GasLob] = (fx, f, t) => DrawGasLobFx(fx, t);  // GasLobLook.cs

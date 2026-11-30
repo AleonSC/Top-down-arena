@@ -22,12 +22,11 @@ namespace Arena
         public const int FlankFrom = 3;            // flanks from this wave
         public const int FlankOdds = 4;            // one burst in this many is a flank (never the wave's first)
         public const int OpenMax = 2, SurgeOpenMax = 3;  // portals open at once (during a surge)
-        public const float ClearOfPlayers = 160f;  // a portal never opens this close to a player
         public const int SealGold = 2;             // gold per enemy still inside when it is shot closed (Expanding arena coins)
         public const int SealScore = 5;            // score per enemy still inside
         public const float SealFx = 0.6f;          // the sealed flash's length (SpawnPortalLook.cs)
-        public const float Quiet = 4f;
-        public const float Clearance = 60f;        // a portal's spot keeps this far from walls, pillars, props and the arena edge (its ring is ~46 px across)             // with nothing open this long, a part burst comes anyway (no dead air in a lull)
+        public const float Quiet = 4f;             // with nothing open this long, a part burst comes anyway (no dead air in a lull)
+        public const float Clearance = 60f;        // a portal's spot keeps this far from walls, pillars, props and the arena edge (its ring is ~46 px across)
 
         // Enemy.Phase of a portal (sent in the snapshot).
         public const byte Opening = 0, Emitting = 1, FlankOpening = 2, FlankEmitting = 3, Closing = 4;
@@ -146,20 +145,19 @@ namespace Arena
             return n > 0 ? sum / n : fallback;
         }
 
-        bool ClearOfPlayers(V2 pos)
-        {
-            foreach (var p in Players.Values)
-                if (!p.Downed && p.Pos.CloserThan(pos, SpawnPortals.ClearOfPlayers))
-                    return false;
-            return true;
-        }
+        /// A portal never opens within SpawnRules.SafeDist of a player, downed ones too (SpawnRules.cs).
+        bool ClearOfPlayers(V2 pos) => NearestPlayerDist(pos) >= SpawnRules.SafeDist;
 
+        /// Where a burst's portal opens: a spot its ring fits, clear of players; in a surge, the one most on that surge's
+        /// front (SpawnRules.cs), so a surge comes from one side (two from wave 10) instead of everywhere at once.
         V2 PortalSpot(float r)
         {
             int home;
             float c = Math.Max(r, SpawnPortals.Clearance);
-            V2 fallback = V2.Zero;
-            bool haveFit = false;
+            V2? front = NextFront();
+            V2 fallback = V2.Zero, best = V2.Zero;
+            bool haveFit = false, haveBest = false;
+            float bestScore = float.MinValue;
             for (int k = 0; k < 16; k++)
             {
                 V2 pos = ClearOfWalls(SpawnSpot(c, true, out home));
@@ -168,14 +166,22 @@ namespace Arena
                 if (!PortalFits(pos))
                     continue;  // (a gap too narrow for its ring: try another spot)
                 if (ClearOfPlayers(pos))
-                    return pos;
+                {
+                    if (!front.HasValue)
+                        return pos;
+                    float score = FrontScore(pos, front.Value);
+                    if (score > bestScore) { bestScore = score; best = pos; haveBest = true; }
+                    if (score > 0.85f || k >= 11)
+                        break;  // (on the front, or enough tries)
+                    continue;
+                }
                 if (!haveFit)
                 {
                     fallback = pos;
                     haveFit = true;
                 }
             }
-            return fallback;
+            return haveBest ? best : fallback;
         }
 
         /// No wall or pillar inside a portal's ring here.
@@ -202,7 +208,7 @@ namespace Arena
             V2 back = -aim.Normalized();
             V2 best = V2.Zero;
             float bestScore = float.MinValue;
-            for (int k = 0; k < 12; k++)
+            for (int k = 0; k < 20; k++)
             {
                 int home;
                 V2 s = ClearOfWalls(SpawnSpot(Math.Max(r, SpawnPortals.Clearance), true, out home));
