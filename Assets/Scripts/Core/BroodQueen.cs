@@ -87,7 +87,7 @@ namespace Arena
             if (age < BqDrop)
             {
                 m.Stacks = 0;
-                if (owner.Downed || !Battle)
+                if (owner.Downed || !AbilitiesRun)
                 {
                     owner.UltT = 0f;
                     return true;  // the thread snaps with nothing on it

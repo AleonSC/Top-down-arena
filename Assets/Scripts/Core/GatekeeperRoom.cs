@@ -59,6 +59,10 @@ namespace Arena
         /// Enemies attack, and minions and the kit's fight-only parts work, only while this is true.
         public bool Battle => State == MatchState.Fighting || DuelBetweenWaves || HangoutOn;  // (the Hangout is always a fight: spawners, turrets, summons; HangoutGame.cs)
 
+        /// A cast ability or ultimate runs on to the end of its own clock: in a fight and between waves (a wave ending or a cast
+        /// between waves no longer cuts it short and wastes its cooldown), not once the run is over.
+        public bool AbilitiesRun => Battle || State == MatchState.Intermission;
+
         /// A mini-boss duel is on between waves (every game: a live duel foe stands in an open mini-boss room).
         public bool DuelBetweenWaves { get; private set; }
 

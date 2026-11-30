@@ -177,7 +177,10 @@ static partial class Program
         step(Game.BaFall + 0.1f);
         g.State = MatchState.Intermission;
         step(0.1f);
-        Check(ballista() == null, "it folds away when the fight ends");
+        Check(ballista() != null, "it stays up between waves (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        step(0.1f);
+        Check(ballista() == null, "it folds away when the run ends");
 
         // --- Mastered and Windlass ----------------------------------------------------------------------------------------
         reset();

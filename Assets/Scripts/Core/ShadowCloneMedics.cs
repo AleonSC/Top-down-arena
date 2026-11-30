@@ -101,7 +101,7 @@ namespace Arena
         bool TickCloneMedic(Minion m, Player owner, float dt)
         {
             Player linked;
-            if (!Players.TryGetValue(m.LinkTo, out linked) || !Battle)
+            if (!Players.TryGetValue(m.LinkTo, out linked) || !AbilitiesRun)
             {
                 CloneMedicGone(m, false);
                 return false;

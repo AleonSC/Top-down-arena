@@ -91,7 +91,7 @@ namespace Arena
             {
                 if (!p.DogmaOn)
                     continue;
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.DragonsDogma)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.DragonsDogma)
                 {
                     EndDogma(p);
                     continue;

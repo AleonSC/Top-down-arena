@@ -164,6 +164,19 @@ static partial class Program
         Check(me.HpcT == 0f && me.HpcN == 0, "going down ends it");
         me.Downed = false;
 
+        // The wave ending doesn't (the user's bug: it vanished between waves); the run ending does.
+        reset();
+        foe(home + new V2(350f, 0f), 1e5f);
+        cast();
+        step(0.5f);
+        g.State = MatchState.Intermission;
+        step(0.1f);
+        Check(me.HpcT > 0f && me.HpcN > 0, "the wave ending doesn't end it (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        step(0.1f);
+        Check(me.HpcT == 0f && me.HpcN == 0, "the run ending ends it");
+        g.State = MatchState.Fighting;
+
         // Mastered: 130 cranes. Thousand Folds: 20 more, 15% harder.
         reset();
         me.MasteryXp[AbilityId.HundredPaperCranes] = Game.MasteryXpFor[Game.MasteryMax - 1];

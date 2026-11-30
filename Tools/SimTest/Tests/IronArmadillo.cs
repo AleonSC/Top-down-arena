@@ -179,7 +179,10 @@ static partial class Program
         cast();
         g.State = MatchState.Intermission;
         tick.Invoke(g, new object[] { dt });
-        Check(me.ArmT == 0f && me.UltT == 0f && me.ArmSlams == 0, "and when the wave is over");
+        Check(me.ArmT > 0f, "not when the wave is over (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        tick.Invoke(g, new object[] { dt });
+        Check(me.ArmT == 0f && me.UltT == 0f && me.ArmSlams == 0, "and when the run is over");
         g.State = MatchState.Fighting;
         host.Leave(""); client.Leave("");
 

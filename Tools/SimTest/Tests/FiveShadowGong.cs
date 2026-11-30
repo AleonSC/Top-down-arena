@@ -155,7 +155,10 @@ static partial class Program
         step(1.4f);
         g.State = MatchState.Intermission;
         typeof(Game).GetMethod("TickShadowGong", flags).Invoke(g, new object[] { dt });
-        Check(g.FsgRuns.Count == 0, "the wave ending stops it");
+        Check(g.FsgRuns.Count == 1, "the wave ending doesn't stop it (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        typeof(Game).GetMethod("TickShadowGong", flags).Invoke(g, new object[] { dt });
+        Check(g.FsgRuns.Count == 0, "the run ending stops it");
         g.State = MatchState.Fighting;
 
         // --- Mastered, Temple Bronze, the bot ----------------------------------------------------------------------------

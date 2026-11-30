@@ -106,7 +106,7 @@ namespace Arena
             {
                 var r = PppRuns[i];
                 Player p;
-                if (!Players.TryGetValue(r.Owner, out p) || !Battle || p.Downed)
+                if (!Players.TryGetValue(r.Owner, out p) || !AbilitiesRun || p.Downed)
                 {
                     PppRuns.RemoveAt(i);
                     continue;

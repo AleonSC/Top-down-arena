@@ -75,7 +75,7 @@ namespace Arena
         void TickLandShark(Zone z)
         {
             Player owner;
-            if (!Battle || !Players.TryGetValue(z.Owner, out owner))
+            if (!AbilitiesRun || !Players.TryGetValue(z.Owner, out owner))
             {
                 z.T = Math.Min(z.T, 0.001f);  // the wave is over
                 return;

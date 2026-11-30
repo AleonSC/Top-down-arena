@@ -86,7 +86,7 @@ namespace Arena
             {
                 if (p.BoilT <= 0f)
                     continue;
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.BloodBoil)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.BloodBoil)
                 {
                     EndBoil(p);
                     continue;

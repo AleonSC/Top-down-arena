@@ -109,7 +109,7 @@ namespace Arena
                     EndVortex(p, false);
                     continue;
                 }
-                if (p.VortexT <= 0f || p.Downed || !Battle)
+                if (p.VortexT <= 0f || p.Downed || !AbilitiesRun)
                 {
                     EndVortex(p, true);
                     continue;

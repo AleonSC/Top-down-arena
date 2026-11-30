@@ -105,7 +105,7 @@ namespace Arena
                 float was = p.SacAge;
                 p.SacAge += dt;
                 p.SacClawCd -= dt;
-                if (p.SacT <= 0f || p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.SacrificialRitual)
+                if (p.SacT <= 0f || p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.SacrificialRitual)
                 {
                     EndSacrifice(p);
                     continue;

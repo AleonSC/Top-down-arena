@@ -94,7 +94,7 @@ namespace Arena
             {
                 if (p.OmT <= 0f)
                     continue;
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.OniMask)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.OniMask)
                 {
                     EndOniMask(p);
                     continue;

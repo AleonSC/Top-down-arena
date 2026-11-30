@@ -135,7 +135,10 @@ static partial class Program
         cast();
         g.State = MatchState.Intermission;
         typeof(Game).GetMethod("TickMinions", flags).Invoke(g, new object[] { dt });
-        Check(clones() == 0, "they go between waves (" + clones() + " left, " + g.State + ")");
+        Check(clones() > 0, "they stay between waves (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        typeof(Game).GetMethod("TickMinions", flags).Invoke(g, new object[] { dt });
+        Check(clones() == 0, "they go when the run is over (" + clones() + " left, " + g.State + ")");
         reset();
         me.MasteryXp[AbilityId.ShadowCloneMedics] = 1e6f;
         cast();

@@ -146,7 +146,7 @@ namespace Arena
         /// Host: climb in (board) or drop out.
         void SetRide(Player p, bool board)
         {
-            if (p.Downed || !Battle)
+            if (p.Downed || !AbilitiesRun)
                 return;
             var z = HorseOf(p);
             if (z != null)
@@ -194,7 +194,7 @@ namespace Arena
         /// Host, from TickZones: the roll, the shove, and the riders kept on board.
         void TickHorse(Zone z, float dt)
         {
-            if (!Battle)
+            if (!AbilitiesRun)
             {
                 EndHorse(z, false, quiet: true);
                 return;
