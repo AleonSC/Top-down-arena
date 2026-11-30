@@ -168,7 +168,7 @@ namespace Arena
                 p.GolAge += dt;
                 p.GolPunchCd -= dt;
                 p.GolClotCd -= dt;
-                if (p.GolT <= 0f || p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.BloodGolem || (p.GolAge >= GolGather && was >= GolGather && p.GolArmor <= 0f))
+                if (p.GolT <= 0f || p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.BloodGolem || (p.GolAge >= GolGather && was >= GolGather && p.GolArmor <= 0f))
                 {
                     EndGolem(p);
                     continue;

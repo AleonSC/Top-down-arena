@@ -57,7 +57,7 @@ namespace Arena
             {
                 if (p.HeliGuns == 0)
                     continue;
-                if (p.UltT <= 0f || p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.AttackHelicopter)
+                if (p.UltT <= 0f || p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.AttackHelicopter)
                 {
                     EndHeli(p);
                     continue;

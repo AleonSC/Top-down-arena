@@ -10,7 +10,7 @@ static partial class Program
     {
         const int W = CoreLayouts.W, H = CoreLayouts.H;
         var doors = new List<int[]>();  // each door spot's lane: x0, y0, x1, y1 in the core's frame
-        foreach (int x in new[] { 300, 900, 1500, 2100 })
+        foreach (int x in new[] { 300, 900, 1500 })
         {
             doors.Add(new[] { x - CoreLayouts.LaneHalf, 0, x + CoreLayouts.LaneHalf, CoreLayouts.LaneDeep });
             doors.Add(new[] { x - CoreLayouts.LaneHalf, H - CoreLayouts.LaneDeep, x + CoreLayouts.LaneHalf, H });
@@ -56,7 +56,7 @@ static partial class Program
             if (pieces.Count < 40) { bad++; Console.WriteLine("  " + l.Name + ": only " + pieces.Count + " pieces"); }
         }
         Check(CoreLayouts.All.Length == 10 && names.Count == 10 && CoreLayouts.All.Select((l, i) => (int)l.Id == i).All(x => x) && bad == 0,
-            "ten core layouts of 40+ pieces each: inside the core, the 14 door lanes and the gate's floor clear, no slot too narrow to walk, no walled-off pocket (" + bad + " bad)");
+            "ten core layouts of 40+ pieces each: inside the core, the 12 door lanes and the gate's floor clear, no slot too narrow to walk, no walled-off pocket (" + bad + " bad)");
 
         // On the 50 px floor grid (the core's corner is on it): wall edges on grid lines, crates one to a square on its middle.
         {

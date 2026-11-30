@@ -120,7 +120,7 @@ namespace Arena
                 DrawRune(cursor + V2.FromAngle(-t * 0.5f + MathX.Tau * k / 4f) * R, 4.5f, t, ArcGold.WithAlpha(0.8f * open));
             foreach (var e in game.Enemies.Values)
             {
-                if (e.Hp <= 0f || e.SpawnT > 0f || !e.Disp.CloserThan(cursor, R + e.Radius))
+                if (e.Hp <= 0f || game.IsSpawning(e) || !e.Disp.CloserThan(cursor, R + e.Radius))
                     continue;
                 float r = e.Radius + 9f;
                 for (int k = 0; k < 4; k++)
@@ -240,7 +240,7 @@ namespace Arena
                 return;
             graspPickList.Clear();
             foreach (var e in game.Enemies.Values)
-                if (e.Hp > 0f && e.SpawnT <= 0f && !e.Def.IsBoss && !e.Elite && e.Pos.CloserThan(cursor, R + e.Radius) && e.Pos.CloserThan(p.Pos, Game.GraspRange + e.Radius))
+                if (e.Hp > 0f && !game.IsSpawning(e) && !e.Def.IsBoss && !e.Elite && e.Pos.CloserThan(cursor, R + e.Radius) && e.Pos.CloserThan(p.Pos, Game.GraspRange + e.Radius))
                     graspPickList.Add(e);
             graspPickList.Sort((x, y) => x.Pos.DistanceSq(cursor).CompareTo(y.Pos.DistanceSq(cursor)));
             int max = Game.Mastered(p, AbilityId.KineticGrasp) ? Game.GraspMaxMastered : Game.GraspMax;

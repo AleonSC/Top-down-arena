@@ -41,11 +41,13 @@ namespace Arena
             Enemy best = NearestEnemy(target, CanPact);  // (no `by`: a player's stand-in can't be bound)
             if (best == null)
             {
-                foreach (var sl in p.Slots)  // nothing to take: it fizzles and the cooldown is refunded
-                    if (sl.Id == AbilityId.ForcePact)
+                for (int i = 0; i < p.Slots.Length; i++)  // nothing to take: it fizzles and the cooldown is refunded
+                    if (p.Slots[i].Id == AbilityId.ForcePact)
                     {
+                        var sl = p.Slots[i];
                         sl.Charges = Math.Min(sl.MaxCharges, sl.Charges + 1);
                         sl.Timer = 0f;
+                        SendSlot(p, i);  // (that player's own game runs its cooldowns: it gets the refund too)
                     }
                 BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.6f, 0.6f, 0.7f), 40f, 0.3f, Sfx.None);
                 return;

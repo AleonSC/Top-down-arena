@@ -129,7 +129,7 @@ namespace Arena
             if (z.BoneHp == null || PhalanxCrumbling(z))
                 return;
             Player owner;
-            if (!Players.TryGetValue(z.Owner, out owner) || owner.Downed || !Battle)
+            if (!Players.TryGetValue(z.Owner, out owner) || owner.Downed || !AbilitiesRun)
             {
                 CrumblePhalanx(z);  // you went down, or the wave is over
                 return;

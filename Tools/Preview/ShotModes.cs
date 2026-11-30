@@ -332,6 +332,10 @@ static partial class Shot {
       set("glMaterial", new Material(null));
       set("addressList", "100.123.48.122, 192.168.1.163");
       if (Environment.GetEnvironmentVariable("INFO") != null) set("connInfoOpen", true);
+      var pm = Environment.GetEnvironmentVariable("PORTMAP");  // with INFO=1: the router's answer (Core/PortMap.cs): open, nat, failed, working
+      if (pm == "open" || pm == "nat") { PortMap.State = PortMap.Stage.Open; PortMap.ExternalIp = pm == "open" ? "203.0.113.57" : null; PortMap.Note = pm == "nat" ? "Your provider's network may block friends: Tailscale works." : null; }
+      else if (pm == "failed") { PortMap.State = PortMap.Stage.Failed; PortMap.Note = "Your router didn't answer (UPnP is off)."; }
+      else if (pm == "working") PortMap.State = PortMap.Stage.Working;
       if (Environment.GetEnvironmentVariable("WILDOPEN") != null) { set("wildOpenKit", int.Parse(Environment.GetEnvironmentVariable("WILDOPEN"))); set("wildOpenFor", int.Parse(Environment.GetEnvironmentVariable("WILDSLOT") ?? "0")); }  // WILDOPEN=<class>: that class open in the pick window
       if (Environment.GetEnvironmentVariable("WILDSLOT") != null) { set("wildPickOpen", int.Parse(Environment.GetEnvironmentVariable("WILDSLOT"))); set("wildPickFor", (int)host.MyId); }  // WILDSLOT=0-3 (with WILDCARD=1): that slot's pick window open
       if (Environment.GetEnvironmentVariable("VGEDIT") != null) { set("vgEditOpen", true); if (Environment.GetEnvironmentVariable("VGEDIT") != "1") { set("vgSelSt", 0); set("vgSelIdx", int.Parse(Environment.GetEnvironmentVariable("VGEDIT"))); } }  // VGEDIT=1: the Vowguard's chain editor open (LOADOUT=1,3,3,0); VGEDIT=<n>: with Valor step n selected
@@ -343,11 +347,11 @@ static partial class Shot {
       var car = Environment.GetEnvironmentVariable("CAROUSEL");  // CAROUSEL=row,first: a loadout carousel row (0 class, 1 weapon, 2 ability, 3 ultimate; 4-6 the Modifiers tab's Easier, Risky, Harder) scrolled to that key
       if (car != null) { var cq = car.Split(','); var cf = typeof(ArenaApp).GetField("carFirst", f2); var cp = typeof(ArenaApp).GetField("carPos", f2); var cs = typeof(ArenaApp).GetField("carSeen", f2);
         int crow = int.Parse(cq[0]), cfirst = int.Parse(cq[1]); ((int[])cf.GetValue(app))[crow] = cfirst; ((float[])cp.GetValue(app))[crow] = cfirst; ((int[])cs.GetValue(app))[crow] = -1; }
-      // SHOWCASEALT=1: ALT picked in the preview's strip; SHOWPAUSE=1 / SHOWSLOW=1: its PAUSE / SLOW keys on (ShowcaseDeck.cs); DECKSHUT=1: its strip minimised.
+      // SHOWCASEALT=1: ALT picked in the preview's strip; SHOWPAUSE=1 / SHOWSLOW=1: its PAUSE / SLOW keys on (ShowcaseDeck.cs); DECKOPEN=1: its strip shown.
       if (Environment.GetEnvironmentVariable("SHOWCASEALT") != null) set("showcaseAlt", true);
       if (Environment.GetEnvironmentVariable("SHOWPAUSE") != null) set("showcasePaused", true);
       if (Environment.GetEnvironmentVariable("SHOWSLOW") != null) set("showcaseSlow", true);
-      if (Environment.GetEnvironmentVariable("DECKSHUT") != null) { set("deckShut", true); set("deckShutLoaded", true); }  // DECKSHUT=1: the strip of four minimised by its chevron
+      if (Environment.GetEnvironmentVariable("DECKOPEN") != null) { set("deckShut", false); set("deckShutLoaded", true); }  // DECKOPEN=1: the strip of four shown (minimised by default)
       // SHOWCASEHUE=<0-1>: the preview light's hue picked (-1 the role's colour); HUEOPEN=1: the gear key's menu open.
       if (Environment.GetEnvironmentVariable("SHOWCASEHUE") != null) { set("showcaseHue", float.Parse(Environment.GetEnvironmentVariable("SHOWCASEHUE"))); set("showcaseHueLoaded", true); }
       if (Environment.GetEnvironmentVariable("HUEOPEN") != null) set("showcaseMenuOpen", true);

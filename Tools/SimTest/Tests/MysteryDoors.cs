@@ -394,7 +394,8 @@ static partial class Program
             var bl = spawnB.Invoke(g, new object[] { Defs.DpsShot, turret.Pos, V2.Zero, 0f, 1f, dmg, 1, false, 0f });
             return (bool)stops.Invoke(g, new[] { bl });
         };
-        var pushedOut = g.PushOutOfSolids(turret.Pos + new V2(4f, 0f), 9f);
+        var pushedOut = new[] { new V2(4f, 0f), new V2(-4f, 0f), new V2(0f, 4f), new V2(0f, -4f) }  // (from its open side: a wall turret's back is against a wall)
+            .Select(o => g.PushOutOfSolids(turret.Pos + o, 9f)).OrderByDescending(q => q.DistanceTo(turret.Pos)).First();
         Check(g.RoomTrapList.Any(tr => tr.Kind == TrapKind.Turret) && pushedOut.DistanceTo(turret.Pos) >= RoomTraps.TurretSolidR + 9f - 0.5f, "a room turret is a solid post: something on it is pushed clear (" + pushedOut.DistanceTo(turret.Pos).ToString("0") + " px)");
         int turretsBefore = g.RoomTrapList.Count(tr => tr.Kind == TrapKind.Turret);
         bool hurt = turretsBefore > 0 && shoot(1f) && g.RoomTrapList.Count(tr => tr.Kind == TrapKind.Turret) == turretsBefore;

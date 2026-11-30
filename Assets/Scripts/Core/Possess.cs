@@ -109,7 +109,7 @@ namespace Arena
                 p.PsLinkCd -= dt;
                 Enemy e;
                 bool lost = !Enemies.TryGetValue(p.PsEnemy, out e) || e.Hp <= 0f || e.PsBy != p.Id;
-                if (lost || p.PsT <= 0f || p.Downed || !Battle || !HasAbility(p, AbilityId.Possess))
+                if (lost || p.PsT <= 0f || p.Downed || !AbilitiesRun || !HasAbility(p, AbilityId.Possess))
                 {
                     EndPossess(p, lost ? null : e);
                     continue;

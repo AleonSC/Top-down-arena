@@ -6,16 +6,16 @@ namespace Arena
     public static partial class Expansion
     {
         public const int GridCell = 600;  // one cell: a 6 x 6 tile room
-        public const int GridX0 = -400, GridY0 = -400;  // the lattice origin: the core's top-left corner. Every grid room's walls sit on lines GridCell apart from here.
+        public const int GridX0 = -100, GridY0 = -450;  // the lattice origin: the core's top-left corner. Every grid room's walls sit on lines GridCell apart from here.
 
-        /// The core (Docs/GridRooms.md): the start room made 4 x 3 cells (2400 x 1800) by four rooms round it, built free when a Grid run begins, with the
+        /// The core (Docs/GridRooms.md): the start room made 3 x 3 cells (1800 x 1800) by four rooms round it, built free when a Grid run begins, with the
         /// walls between them and the start room open. Every wall of the core has a door spot on each cell.
         public static List<ExpansionRoom> GridCore() => new List<ExpansionRoom>
         {
-            new ExpansionRoom { Parent = 0, X = -400, Y = -400, W = 2400, H = 400, Kind = RoomKind.Combat },
-            new ExpansionRoom { Parent = 0, X = -400, Y = 900, W = 2400, H = 500, Kind = RoomKind.Combat },
-            new ExpansionRoom { Parent = 0, X = -400, Y = 0, W = 400, H = 900, Kind = RoomKind.Combat },
-            new ExpansionRoom { Parent = 0, X = 1600, Y = 0, W = 400, H = 900, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = -100, Y = -450, W = 1800, H = 450, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = -100, Y = 900, W = 1800, H = 450, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = -100, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = 1600, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat },
         };
 
         /// The walls inside the core opened up, so the core is one open room.
@@ -23,8 +23,8 @@ namespace Arena
         {
             new WallCut { Vertical = false, At = 0, From = 0, Till = 1600 }, new WallCut { Vertical = false, At = 900, From = 0, Till = 1600 },
             new WallCut { Vertical = true, At = 0, From = 0, Till = 900 }, new WallCut { Vertical = true, At = 1600, From = 0, Till = 900 },
-            new WallCut { Vertical = false, At = 0, From = -400, Till = 0 }, new WallCut { Vertical = false, At = 0, From = 1600, Till = 2000 },
-            new WallCut { Vertical = false, At = 900, From = -400, Till = 0 }, new WallCut { Vertical = false, At = 900, From = 1600, Till = 2000 },
+            new WallCut { Vertical = false, At = 0, From = -100, Till = 0 }, new WallCut { Vertical = false, At = 0, From = 1600, Till = 1700 },
+            new WallCut { Vertical = false, At = 900, From = -100, Till = 0 }, new WallCut { Vertical = false, At = 900, From = 1600, Till = 1700 },
         };
 
         /// One of the core's four rooms (they cost nothing and don't count towards the room cap).
@@ -128,6 +128,9 @@ namespace Arena
                                 return false;
                         return true;
                     });
+                    var exact = ends.FindAll(o => NodeTier((int)o.Mid.X, (int)o.Mid.Y) == tier);  // (its own tier first: a middle node doesn't overshoot to outer)
+                    if (exact.Count > 0)
+                        ends = exact;
                     if (ends.Count > 0)
                     {
                         var end = ends[rng.Int(Math.Max(1, ends.Count / 2))];
@@ -140,7 +143,7 @@ namespace Arena
             return null;
         }
 
-        const int MaxTierSteps = 8;  // how many more rooms out a node may go to reach its tier (outer: about 5 rooms off the core)
+        const int MaxTierSteps = 12;  // how many more rooms out a node may go to reach its tier (the sideways chains wander; outer: 4 or 5 rooms off the core)
     }
 
     public partial class Game

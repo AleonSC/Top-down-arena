@@ -31,6 +31,9 @@ namespace Arena
             return d.Grid;
         }
 
+        /// A grid over any set of walls, however few (World.SightGrid: room fog's line of sight).
+        public static SolidGrid Over(Solid[] solids) => new SolidGrid(solids);
+
         SolidGrid(Solid[] solids)
         {
             Of = solids;

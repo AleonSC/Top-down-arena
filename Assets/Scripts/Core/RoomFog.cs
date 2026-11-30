@@ -5,17 +5,18 @@ using System.IO;
 namespace Arena
 {
     /// Room fog (Docs/FogOfWar.md): a room the map gets after the core starts unseen (`ExpansionRoom.Unseen`): dark on the
-    /// maps and dim in the world. Players see through a line-of-sight cone (the way they aim, stopped by walls) plus a small
+    /// maps and dim in the world. Players see through a line-of-sight cone (the way they aim, stopped by walls; cover hides
+    /// what's behind it but the floor is explored over it) plus a small
     /// circle round them. Everything the cone sweeps over in an unseen room is explored for good (a grid of cells, shared by the
     /// team); an enemy, coin or pickup in an unseen room shows only while somebody is looking at it. Once most of a room (every
     /// box of its piece) is explored, the whole room is seen. Enemies still spawn in unseen rooms; bots scout them first.
     public static class RoomFog
     {
         public const float ConeReach = 900f;    // how far the cone sees
-        public const float ConeHalf = 0.7854f;  // half its angle: 45 degrees, a 90 degree cone
-        public const float CloseReach = 170f;   // the circle round a player: seen in every direction, walls still block it
+        public const float ConeHalf = 1.0472f;  // half its angle: 60 degrees, a 120 degree cone (90 left half the rooms a walk-through short of DoneShare)
+        public const float CloseReach = 250f;   // the circle round a player: seen in every direction, walls still block it (the corners by the door you came in)
         public const float Cell = 25f;          // an unseen room's explored grid: a quarter of a tile a cell
-        public const float DoneShare = 0.9f;    // the share of a room's cells explored that counts as seen (a pillar's shadow isn't a hunt)
+        public const float DoneShare = 0.85f;   // the share of a room's cells explored that counts as seen (a fin's shadow isn't a hunt)
         public const float WakeReach = 600f;    // a sleeping group wakes when somebody sees it from this close
         public const float WallInset = 16f;     // a cell or foe inside a wall's thickness is looked at up to its near face
         public const float RevealTime = 0.6f;   // the gold sweep across a room as it's seen (the look)
@@ -39,8 +40,9 @@ namespace Arena
         }
 
         /// Whether `p` is lit for someone standing at `from` aiming along `aim`: within the close circle or the cone, with no wall
-        /// between them.
-        public static bool Sees(World wd, V2 from, float aim, V2 p, float reach = ConeReach)
+        /// between them (and, with `cover`, no crate, pillar or cell layout wall either: what's behind cover is hidden, but exploring
+        /// sees the floor over it, so a room with cover still reveals on a walk through, owner Nov 30).
+        public static bool Sees(World wd, V2 from, float aim, V2 p, float reach = ConeReach, bool cover = true)
         {
             float dx = p.X - from.X, dy = p.Y - from.Y;
             float d2 = dx * dx + dy * dy;
@@ -51,36 +53,13 @@ namespace Arena
             if (d2 < 30f * 30f)
                 return true;
             float d = (float)Math.Sqrt(d2), k = (d - WallInset) / d;
-            return !Blocked(wd, from, new V2(from.X + dx * k, from.Y + dy * k));
+            var to = new V2(from.X + dx * k, from.Y + dy * k);
+            return cover ? !Blocked(wd, from, to) : !wd.WallGrid().Blocks(from, to, 0f);
         }
 
-        /// Whether a wall stands between two points.
-        public static bool Blocked(World wd, V2 a, V2 b)
-        {
-            var walls = wd.Walls();
-            float dx = b.X - a.X, dy = b.Y - a.Y;
-            for (int i = 0; i < walls.Length; i++)
-            {
-                var s = walls[i];
-                if (s.Round)
-                    continue;
-                float t0 = 0f, t1 = 1f;
-                if (Slab(a.X, dx, s.Pos.X - s.HW, s.Pos.X + s.HW, ref t0, ref t1) && Slab(a.Y, dy, s.Pos.Y - s.HH, s.Pos.Y + s.HH, ref t0, ref t1))
-                    return true;
-            }
-            return false;
-        }
-
-        static bool Slab(float o, float d, float lo, float hi, ref float t0, ref float t1)
-        {
-            if (Math.Abs(d) < 1e-6f)
-                return o >= lo && o <= hi;
-            float inv = 1f / d, ta = (lo - o) * inv, tb = (hi - o) * inv;
-            if (ta > tb) { float t = ta; ta = tb; tb = t; }
-            if (ta > t0) t0 = ta;
-            if (tb < t1) t1 = tb;
-            return t0 <= t1;
-        }
+        /// Whether a wall or a piece of cover (a crate, a pillar, a cell layout's wall) stands between two points. Only the
+        /// walls along the line are tested (World.SightGrid).
+        public static bool Blocked(World wd, V2 a, V2 b) => wd.SightGrid().Blocks(a, b, 0f);
 
         /// The explored grid of a box: its cells across and down.
         public static void Grid(RoomArea a, out int cols, out int rows)
@@ -117,6 +96,20 @@ namespace Arena
             foreach (var q in Players.Values)
                 if (!q.Downed && RoomFog.Sees(wd, q.Pos, q.Aim, p, reach))
                     return true;
+            return false;
+        }
+
+        /// Whether any standing player is close enough to a box for their cone to reach into it (the look skips the per-cell test otherwise).
+        public bool FogAnyNear(RoomArea a)
+        {
+            foreach (var q in Players.Values)
+            {
+                if (q.Downed)
+                    continue;
+                float cx = Math.Max(a.Min.X, Math.Min(q.Pos.X, a.Max.X)), cy = Math.Max(a.Min.Y, Math.Min(q.Pos.Y, a.Max.Y));
+                if (q.Pos.CloserThan(new V2(cx, cy), RoomFog.ConeReach))
+                    return true;
+            }
             return false;
         }
 
@@ -163,18 +156,17 @@ namespace Arena
         {
             if (room < 0 || room >= Expanded.Count || !Expanded[room].Unseen)
                 return room >= 0 && room < Expanded.Count ? 1f : 0f;
-            if (room >= fogCells.Length || fogCells[room] == null)
-                return 0f;
             int cols, rows;
             var wd = CurrentWorld;
             if (room + 1 >= wd.Areas.Length)
                 return 0f;
             RoomFog.Grid(wd.Areas[room + 1], out cols, out rows);
-            int n = 0, total = cols * rows;
-            for (int b = 0; b < total; b++)
-                if ((b >> 3) < fogCells[room].Length && (fogCells[room][b >> 3] & (1 << (b & 7))) != 0)
-                    n++;
-            return n / (float)total;
+            int n = 0;
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++)
+                    if (FogExplored(room, c, r))
+                        n++;
+            return n / (float)(cols * rows);
         }
 
         /// The share of the whole room (every box of its piece) explored.
@@ -293,7 +285,7 @@ namespace Arena
                     for (int r = r0; r <= r1; r++)
                         for (int c = c0; c <= c1; c++)
                         {
-                            if (FogExplored(room, c, r) || !RoomFog.Sees(wd, p.Pos, p.Aim, RoomFog.CellMid(a, c, r)))
+                            if (FogExplored(room, c, r) || !RoomFog.Sees(wd, p.Pos, p.Aim, RoomFog.CellMid(a, c, r), RoomFog.ConeReach, false))  // (over cover)
                                 continue;
                             FogSetCell(room, r * cols + c, bytes);
                             fogDirty = true;

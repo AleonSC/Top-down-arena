@@ -29,6 +29,31 @@ static partial class Program
         Check(back != null && back.Fog.Count == 1 && back.Fog[4] == "FF0F", "a save keeps the explored cells");
         var old = RunSave.Parse(save.ToText().Replace(line, line.Substring(0, line.LastIndexOf(' ', line.LastIndexOf(' ') - 1))));  // (before the Unseen and One-way fields)
         Check(old != null && !old.Rooms.Last().Unseen, "an old save's rooms are seen");
+
+        // Cover (owner Nov 30): a crate or pillar hides what's behind it, but exploring sees the floor over it.
+        var rnd = new Random(3);
+        var map = Expansion.GridCore().ToList();
+        for (int k = 0; k < 8; k++)
+            map.AddRange(Expansion.PlacementsFor(map, k % 2 == 0 ? PieceShape.Domino : PieceShape.Mono).OrderBy(_ => rnd.Next()).First().Rooms);
+        var wd = Expansion.Build(map);
+        bool coverHides = false;
+        foreach (var cv in wd.Cover)
+        {
+            float w = cv.Round ? cv.R : cv.HW;
+            V2 from = cv.Pos - new V2(w + 60f, 0f), to = cv.Pos + new V2(w + 60f, 0f);
+            if (RoomFog.Blocked(wd, from, to) || wd.WallGrid().Blocks(from, to, 0f))
+            {
+                if (wd.WallGrid().Blocks(from, to, 0f))
+                    continue;  // (a wall in the way too)
+                coverHides = !RoomFog.Sees(wd, from, 0f, to) && RoomFog.Sees(wd, from, 0f, to, RoomFog.ConeReach, false);
+                break;
+            }
+        }
+        Check(wd.Cover.Length > 0 && coverHides, "cover hides what's behind it, but exploring sees over it");
+        V2 o = new V2(0f, 0f);
+        var open = World.Single;  // (no walls)
+        Check(RoomFog.Sees(open, o, 0f, V2.FromAngle(0.95f) * 600f) && !RoomFog.Sees(open, o, 0f, V2.FromAngle(1.15f) * 600f), "a 120 degree cone");
+        Check(RoomFog.Sees(open, o, 0f, new V2(-240f, 0f)) && !RoomFog.Sees(open, o, 0f, new V2(-270f, 0f)), "a 250 px circle all round");
     }
 
     static void RoomFogGameTest(float dt)
@@ -75,7 +100,7 @@ static partial class Program
         // The cone: a player in the middle facing +x sees ahead (and the circle round them), not behind; walls stop it.
         var wd = g.CurrentWorld;
         var area = wd.Areas[aHead + 1];
-        Check(RoomFog.Sees(wd, mid, 0f, mid + new V2(250f, 0f)) && !RoomFog.Sees(wd, mid, 0f, mid + new V2(-250f, 0f)), "the cone sees ahead, not behind");
+        Check(RoomFog.Sees(wd, mid, 0f, mid + new V2(250f, 0f)) && !RoomFog.Sees(wd, mid, 0f, mid + new V2(-290f, 0f)), "the cone sees ahead, not behind");
         Check(RoomFog.Sees(wd, mid, 0f, mid + new V2(-100f, 0f)), "the close circle sees all round");
         Check(!RoomFog.Sees(wd, mid, 0f, mid + new V2(RoomFog.ConeReach + 50f, 0f)), "the cone has a reach");
         var wall = wd.Walls()[0];
@@ -84,11 +109,11 @@ static partial class Program
         Action face = () => { noPicks(); g.Players[1].Pos = mid; };
         Run(s, dt, 0.6f, null, face);
         int fc = (int)((mid.X + 200f - area.Min.X) / RoomFog.Cell), fr = (int)((mid.Y - area.Min.Y) / RoomFog.Cell);
-        int bc = (int)((mid.X - 260f - area.Min.X) / RoomFog.Cell);
+        int bc = (int)((mid.X - 290f - area.Min.X) / RoomFog.Cell);
         Check(g.Expanded[aHead].Unseen && cg.Expanded[aHead].Unseen, "a look from the middle doesn't see the whole room");
         Check(g.FogExplored(aHead, fc, fr) && !g.FogExplored(aHead, bc, fr), "the cone explores ahead and not behind");
         Check(cg.FogExplored(aHead, fc, fr) && !cg.FogExplored(aHead, bc, fr), "the friend's game has the same cells");
-        Check(!g.FogHides(mid + new V2(200f, 0f)) && g.FogHides(mid + new V2(-260f, 0f)), "what the cone is on shows, what it isn't on stays hidden");
+        Check(!g.FogHides(mid + new V2(200f, 0f)) && g.FogHides(mid + new V2(-290f, 0f)), "what the cone is on shows, what it isn't on stays hidden");
 
         float spin = 0f; int tick = 0;
         // (the stops are the middle, then the four corners and the four edge middles of the box, 110 px in: fins inside cast shadows, so a few spots in the middle leave the corners dark)

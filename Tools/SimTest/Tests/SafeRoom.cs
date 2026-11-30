@@ -51,9 +51,9 @@ static partial class Program
         };
 
         // --- The cast: the hospital's pick and cell ----------------------------------------------------------------------
-        V2 stand = new V2(1100f, -250f);
+        V2 stand = new V2(800f, -300f);
         me.Pos = stand;
-        var top = g.HospSpots(me).FirstOrDefault(q => q.Door.X == 1100f && q.Door.Y == -400f);
+        var top = g.HospSpots(me).FirstOrDefault(q => q.Door.X == 800f && q.Door.Y == -450f);
         Check(top.Free, "the hospital's pick lists the door above as free");
         Action ready = () => { me.Slots[Upgrades.UltSlot].Charges = 1; me.Slots[Upgrades.UltSlot].Timer = 0f; };
         ready();

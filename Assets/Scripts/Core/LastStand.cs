@@ -55,7 +55,7 @@ namespace Arena
             if (!p.StandOn)
                 return;
             p.StandT += dt;
-            if (p.Downed || !Battle)
+            if (p.Downed || !AbilitiesRun)
             {
                 EndStand(p, false);
                 return;

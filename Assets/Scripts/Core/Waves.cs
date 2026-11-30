@@ -203,6 +203,17 @@ namespace Arena
             Remaining = PendingEnemies();
         }
 
+        /// As a wave is cleared: the zones go, but for the players' own (ults, rains, smokes), which run out their clocks (AbilitiesRun).
+        void ClearWaveZones()
+        {
+            var gone = new List<int>();
+            foreach (var z in Zones.Values)
+                if (!Players.ContainsKey(z.Owner))
+                    gone.Add(z.Id);
+            foreach (int id in gone)
+                Zones.Remove(id);
+        }
+
         void WaveCleared()
         {
             EndRoomsWave();  // an unbeaten Gatekeeper duel ends with the wave (Rooms.cs)
@@ -215,7 +226,7 @@ namespace Arena
             FoldAllDecoys();  // and Decoy Dummies deflate (DecoyDummy.cs)
             FoldAllClaymores();  // and Claymores fold away (Claymore.cs)
             LiftAllBanners();  // the Knight banners come down: their cooldowns start (KnightBanners.cs)
-            Zones.Clear();
+            ClearWaveZones();
             Hazards.Clear();
             Cages.Clear();
             State = MatchState.Intermission;

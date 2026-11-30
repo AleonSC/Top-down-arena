@@ -108,7 +108,7 @@ namespace Arena
                 if (p.TankT <= 0f)
                     continue;
                 p.TankT = Math.Max(0f, p.TankT - dt);
-                if (p.TankT <= 0f || p.TankArmor <= 0f || p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.LiteralTank)
+                if (p.TankT <= 0f || p.TankArmor <= 0f || p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.LiteralTank)
                 {
                     EndTank(p);
                     continue;

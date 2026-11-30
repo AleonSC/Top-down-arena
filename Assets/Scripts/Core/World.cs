@@ -53,6 +53,8 @@ namespace Arena
         public float PortalR = 42f, PortalExit = 70f;
 
         Solid[] walls;
+        Solid[] sight;          // SightSolids
+        SolidGrid sightGrid, wallGrid;    // SightGrid, WallGrid
         readonly Dictionary<int, LayoutDef> plans = new Dictionary<int, LayoutDef>();
 
         /// A plain box the size of the classic arena: one area, no doors, no walls of its own.
@@ -240,6 +242,23 @@ namespace Arena
                 WallLine(l, s);
             return walls = l.ToArray();
         }
+
+        /// What stops a line of sight (room fog, RoomFog.cs): the walls and the cover inside the rooms (crates, pillars, a cell
+        /// layout's walls).
+        public Solid[] SightSolids()
+        {
+            if (sight != null)
+                return sight;
+            var l = new List<Solid>(Walls());
+            l.AddRange(Cover);
+            return sight = l.ToArray();
+        }
+
+        /// SightSolids sorted into cells, for quick line-of-sight tests (SolidGrid.cs).
+        public SolidGrid SightGrid() => sightGrid ?? (sightGrid = SolidGrid.Over(SightSolids()));
+
+        /// Walls() sorted into cells (room fog's exploring, which sees over cover).
+        public SolidGrid WallGrid() => wallGrid ?? (wallGrid = SolidGrid.Over(Walls()));
 
         /// Either side of each door, for the steering graph: routes from room to room go through these.
         IEnumerable<V2> DoorSpots()

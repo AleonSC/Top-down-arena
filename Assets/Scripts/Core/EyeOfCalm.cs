@@ -103,7 +103,7 @@ namespace Arena
                     EndEye(p, false);
                     continue;
                 }
-                if (p.EyeT <= 0f || p.Downed || !Battle)
+                if (p.EyeT <= 0f || p.Downed || !AbilitiesRun)
                 {
                     EndEye(p, true);
                     continue;

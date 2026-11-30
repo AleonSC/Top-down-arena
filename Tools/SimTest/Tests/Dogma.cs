@@ -138,7 +138,10 @@ static partial class Program
         cast();
         g.State = MatchState.Intermission;
         tick.Invoke(g, new object[] { dt });
-        Check(!me.DogmaOn && me.UltT == 0f, "it ends when the wave is over");
+        Check(me.DogmaOn, "it runs on when the wave is over (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        tick.Invoke(g, new object[] { dt });
+        Check(!me.DogmaOn && me.UltT == 0f, "it ends when the run is over");
         g.State = MatchState.Fighting;
         host.Leave(""); client.Leave("");
     }

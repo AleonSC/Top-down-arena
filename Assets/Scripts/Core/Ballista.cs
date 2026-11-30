@@ -108,7 +108,7 @@ namespace Arena
         /// Host, every tick, for each ballista (TickZones): the landing, the rider, the turn, the bolts and the end.
         void TickBallista(Zone z, float dt)
         {
-            if (!Battle)
+            if (!AbilitiesRun)
             {
                 z.Quiet = true;  // the fight ended: it folds away
                 z.Rider = 0;

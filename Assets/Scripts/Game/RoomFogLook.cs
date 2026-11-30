@@ -64,6 +64,7 @@ namespace Arena
         // DrawFogCells' scratch, reused for every fogged room each frame (cleared at the start).
         readonly Dictionary<long, int> fogOpen = new Dictionary<long, int>();
         readonly List<long> fogPrev = new List<long>(), fogCur = new List<long>();
+        int[] fogRow = new int[0];  // one row's cell states
 
         void DrawFogCells(int area, RoomArea a, float t)
         {
@@ -74,13 +75,18 @@ namespace Arena
             var cur = fogCur;
             open.Clear();
             prev.Clear();
+            if (fogRow.Length < cols)
+                fogRow = new int[cols];
+            bool near = game.FogAnyNear(a);  // (nobody's cone reaches the box: no cell is in sight, skip the line-of-sight tests)
             for (int r = 0; r <= rows; r++)
             {
                 cur.Clear();
+                for (int c = 0; r < rows && c < cols; c++)  // each cell's state once (the runs below compare neighbours)
+                    fogRow[c] = FogCellState(area, a, c, r, near);
                 for (int c = 0; r < rows && c < cols;)
                 {
-                    int state = FogCellState(area, a, c, r), c1 = c + 1;
-                    while (c1 < cols && FogCellState(area, a, c1, r) == state)
+                    int state = fogRow[c], c1 = c + 1;
+                    while (c1 < cols && fogRow[c1] == state)
                         c1++;
                     if (state < 2)
                         cur.Add(((long)(uint)c << 40) | ((long)(uint)c1 << 8) | (long)(uint)state);
@@ -111,9 +117,9 @@ namespace Arena
         }
 
         /// 0: unexplored, 1: explored but nobody is looking, 2: in somebody's cone or circle.
-        int FogCellState(int area, RoomArea a, int c, int r)
+        int FogCellState(int area, RoomArea a, int c, int r, bool near)
         {
-            if (game.FogSees(RoomFog.CellMid(a, c, r)))
+            if (near && game.FogSees(RoomFog.CellMid(a, c, r)))
                 return 2;
             return game.FogExplored(area - 1, c, r) ? 1 : 0;
         }

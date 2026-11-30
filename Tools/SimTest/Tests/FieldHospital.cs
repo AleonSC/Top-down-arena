@@ -63,12 +63,12 @@ static partial class Program
         };
 
         // --- The pick: free spots and taken ones -------------------------------------------------------------------------
-        V2 stand = new V2(1100f, -250f);  // by the core's top wall (the core: -400..2000 x -400..1400)
+        V2 stand = new V2(800f, -300f);  // by the core's top wall (the core: -100..1700 x -450..1350)
         me.Pos = stand;
         var spots = g.HospSpots(me);
         Check(spots.Count > 0 && spots.All(q => q.Door.CloserThan(me.Pos, Game.HospReach)), "the pick lists the door spots in reach (" + spots.Count + ")");
-        var top = spots.FirstOrDefault(q => q.Door.X == 1100f && q.Door.Y == -400f);
-        Check(top.Free && top.X == 800 && top.Y == -1000, "the spot on the wall above is free: a cell straight above it");
+        var top = spots.FirstOrDefault(q => q.Door.X == 800f && q.Door.Y == -450f);
+        Check(top.Free && top.X == 500 && top.Y == -1050, "the spot on the wall above is free: a cell straight above it");
         var side = spots.First(q => q.Free && !(q.X == top.X && q.Y == top.Y));
         g.MysteryDoors.Add(new MysteryDoor { X = (short)side.Door.X, Y = (short)side.Door.Y, Vertical = side.Side >= 2, Price = 9 });
         g.Nodes.Add(new MapNode { X = (short)(top.X + 300), Y = (short)(top.Y + 300), Kind = NodeKind.Shrine });

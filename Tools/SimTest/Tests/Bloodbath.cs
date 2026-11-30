@@ -250,13 +250,13 @@ static partial class Program
         Check(def.Bot(new BotSense { Me = probe, NearEnemies = 3 }) && !def.Bot(new BotSense { Me = probe, NearEnemies = 1 })
             && !def.Bot(new BotSense { Me = new Player { Hp = 35f, MaxHp = 100f }, NearEnemies = 5 }), "a bot casts it with several enemies close and over 40% health");
 
-        // It ends between waves (last: this clears the wave).
+        // It runs on between waves (AbilitiesRun: a player's zone outlasts the wave; last: this clears the wave).
         reset();
         cast();
         step(0.5f);
         waveCleared.Invoke(g, null);
         step(0.05f);
-        Check(bath() == null && drying() == null && me.UltT == 0f, "it ends between waves");
+        Check(bath() != null || drying() != null, "it runs on between waves");
         hostS.Leave(""); client.Leave("");
 
         BloodbathLobbyTest(dt);
