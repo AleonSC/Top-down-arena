@@ -93,6 +93,7 @@ namespace Arena
         FrostBreak,
         FrostBurst,
         FrostStep,
+        FtBurst,  // a stream weapon's ball bursting (Pos = where, Pos2.X = its WeaponId, Radius = the burst's reach; Core/FlameStream.cs, Game/FlameStreamLook.cs)
         GaleBlast,
         GaleCatch,
         GasLob,
@@ -1276,6 +1277,15 @@ namespace Arena
         public V2 LightPos, LightDisp;  // Searchlight: its pool (replicated), and where this screen draws it (Stun.cs)
         public bool RadiantOn;              // Radiant Orb: held out (replicated; RadiantOrb.cs)
         public bool StaticOn;               // Static Shock: the cone is out (replicated; StaticShock.cs)
+        public bool FtOn, FtBallOn;         // the Flamethrower and its variants: the stream is out; the ball is out (replicated; FlameStream.cs)
+        public float FtFacing, FtLen, FtCool;  // ...the cone's middle, the stream's length, until it relights after a ball (replicated)
+        public V2 FtBallPos;                // ...where the ball is (replicated)
+        public byte FtBall;                 // ...the ball's durability, 0-100 (replicated)
+        public float FtHoldT, FtTapCd, FtBallDurF;  // host: Fire held so long, until a tap's wave can go again, the ball's durability unrounded
+        public V2 FtBallVel;                // host: the ball's speed
+        public V2[] FtChain;                // host: the stream's chain (each screen runs its own for the look)
+        public readonly Dictionary<int, float> FtBallTouch = new Dictionary<int, float>();  // host: enemies the ball touched, until it can hurt each again
+        public V2 FtBallDisp, FtBallDispVel;  // where this screen draws the ball
         public float OverchargeT;           // Overcharge from a Static Shock: time left (replicated)
         public bool TtCharging;             // Twin Tessen: the Kamikaze Gust held back (replicated; TwinTessen.cs)
         public float TtCharge, TtGustCd;    // Twin Tessen: how long it has been held, until the gust can go again (replicated)

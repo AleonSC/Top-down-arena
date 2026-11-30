@@ -1316,6 +1316,7 @@ static partial class Shot {
     RedShotScene();  // REDSHOT=1: the red boss shots, barbed spears (ShotRedShot.cs)
     ChalkFireScene();  // CHALKFIRE=A|B|C (ShotChalkFire.cs)
     FlameWallScene();  // FLAMEWALL=<s since the cast> [FXOFF=1] (ShotFlameWall.cs)
+    FlameStreamScene();  // FLAMESTREAM=<s> [FTW=fire|water|gale] [FTMODE=stream|ball|tap] (ShotFlameStream.cs)
     PropsScene();  // PROPSHEET=1 (ShotProps.cs)
     LightingScene();  // LIGHTING=1|2|3 [LIGHTS=0] [LIGHTSOFT=0|1] [FLOORDIM=0-2] (ShotLighting.cs)
     LightPerf();  // LIGHTPERF=<enemies>,<shots>[,<blasts>] (ShotLighting.cs)

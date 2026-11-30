@@ -9,8 +9,8 @@ using Arena;
 // and homing, Radiant Orb, and the weapon-upgrade fixes.
 static partial class Program
 {
-    // The Flamethrower: a short stream whose flames hit the first enemy hardest, pass on through the rest for a third, and
-    // set them burning, which goes on after you stop.
+    // The Flamethrower: a held stream that hits the first enemy along it hardest, the rest for a third, and sets them
+    // burning, which goes on after you stop (FlameStream.cs; the stream's own suite is flamestream).
     static void FlamethrowerTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -38,13 +38,13 @@ static partial class Program
         run(1f, true);
         float n1 = near.MaxHp - near.Hp, b1 = behind.MaxHp - behind.Hp, f1 = far.MaxHp - far.Hp;
         bool burning = near.BurnT > 0f && behind.BurnT > 0f;
-        run(0.6f, false);  // the last flames burn out
+        run(0.6f, false);
         float h0 = near.Hp;
         run(1f, false);
         float afterwards = h0 - near.Hp;
         Console.WriteLine("  flamethrower: 1 s on two enemies in a row: {0:0} and {1:0} (one out of reach: {2:0}); burning {3}; {4:0.0} more in the next second from the fire",
             n1, b1, f1, burning, afterwards);
-        Check(n1 > 70f && b1 > 15f && n1 > b1 * 2f && f1 == 0f, "the Flamethrower's flames hit the first enemy hardest, carry on through it for less, and don't reach far");
+        Check(n1 > 70f && b1 > 15f && n1 > b1 * 2f && f1 == 0f, "the Flamethrower's stream hits the first enemy hardest, carries on through it for less, and doesn't reach far");
         Check(burning && Math.Abs(afterwards - Game.FlameBurn) < 1.5f, "what it hits keeps burning (" + Game.FlameBurn + " a second) after you stop");
         host.Leave("");
     }

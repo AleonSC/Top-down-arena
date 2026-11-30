@@ -1031,6 +1031,7 @@ namespace Arena
             UpdateReaperView(dt);  // Reapers.cs
             StepLightDisplay(dt);  // Searchlights (Stun.cs)
             StepRadiantDisplay(dt);    // Radiant Orbs (RadiantOrb.cs)
+            StepFtBallDisplay(dt);     // stream weapons' balls (FlameStream.cs)
             foreach (var p in Players.Values)
                 p.StunT = Math.Max(0f, p.StunT - dt);
             foreach (var p in Players.Values)
@@ -1251,6 +1252,7 @@ namespace Arena
             }
             LocalVeinCarry(me, dt);  // Vein Rush let go: you pour along the line you drew (VeinRush.cs)
             float bowRelease = LocalBow(me, firing && !Riding(me), dt);  // (in a Trojan Horse: arrows, no charge: TrojanHorse.cs)
+            LocalFlameTap(me, firing && !Riding(me), aimAt, dt);  // a stream weapon's tap sends a wave (FlameStream.cs)
             if (me.Downed)
                 DashT = 0f;
             else if (DashT > 0f)
@@ -1946,6 +1948,14 @@ namespace Arena
                 p.DumpCd = Math.Max(0f, p.DumpCd - dt);  // the Railgun's Heat Dump (RailBeam.cs)
                 if (p.Weapon.Id != WeaponId.StaticShock && p.StaticOn)
                     ClearStaticShock(p);  // (StaticShock.cs)
+                if ((!IsFlameStream(p.Weapon.Id) || p.Downed) && (p.FtOn || p.FtBallOn))
+                    ClearFlameStream(p);  // (FlameStream.cs)
+                if (IsFlameStream(p.Weapon.Id))
+                {
+                    string ftSrc = CreditTo("weapon");
+                    TickFlameStream(p, dt);  // held, not fired (FlameStream.cs); it stops when you're down
+                    dmgSrc = ftSrc;
+                }
                 TickHiveCall(p, dt);  // Hive Call's clocks (HiveCenser.cs)
                 if (p.Weapon.Id != WeaponId.HiveCenser && p.HiveOn)
                     ClearHivePour(p);
@@ -2051,7 +2061,7 @@ namespace Arena
                     TickTwinAuto(p, dt);  // the guns aim and fire on their own, no trigger (TwinAuto.cs)
                 else if (p.Weapon.Id == WeaponId.ArcKnuckles)
                     TickKnuckleFire(p, dt);  // a click is a move, held repeats, the Quake Punch charges while held (ArcKnucklesBrawl.cs)
-                else if (p.Weapon.Id != WeaponId.RadiantOrb && p.Weapon.Id != WeaponId.StaticShock && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RapierGuard && !p.HbSet && !p.RepelPull && !p.KusariWhirl && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
+                else if (p.Weapon.Id != WeaponId.RadiantOrb && p.Weapon.Id != WeaponId.StaticShock && !IsFlameStream(p.Weapon.Id) && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RapierGuard && !p.HbSet && !p.RepelPull && !p.KusariWhirl && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
                 {
                     p.FireCd = p.Weapon.FireInterval / FireRate(p);
                     FirePlayer(p);
