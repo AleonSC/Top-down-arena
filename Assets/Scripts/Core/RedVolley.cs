@@ -8,14 +8,14 @@ namespace Arena
     /// volley: the shots wait RedWarnTime while red lanes show where each red one will go (aimed now, so stepping aside
     /// dodges them), then leave from wherever the boss stands. The other shots of the same volley wait with them, so
     /// the volley keeps its shape. The Warden keeps its own fan warning (Warden.cs); the Duelist's mask shot stays a
-    /// guess on purpose.
+    /// guess on purpose. A volley whose boss changes turn or phase before it leaves is called off.
     /// The look is Game/RedVolleyLook.cs (FxKind.RedWarn: Pos = the boss then, Pos2 = the lane's far end, Radius = the
     /// boss's id, so the lane follows the boss, Dur = RedWarnTime).
     public partial class Game
     {
         public const float RedWarnTime = 0.3f, RedWarnLength = 320f;
 
-        struct PendingShot { public int Enemy; public float Ang, Speed, T; public byte Kind; }
+        struct PendingShot { public int Enemy, Step; public float Ang, Speed, T; public byte Kind; }
 
         readonly List<PendingShot> pendingShots = new List<PendingShot>();
         int warnedEnemy = -1;  // host: the enemy and frame of the last lane sent, so shots on one lane send one
@@ -26,7 +26,7 @@ namespace Arena
         /// Host: one shot of a warned volley. Red shots draw a lane; every shot leaves RedWarnTime later.
         void WarnedShot(Enemy e, float ang, float speed, byte kind)
         {
-            pendingShots.Add(new PendingShot { Enemy = e.Id, Ang = ang, Speed = speed, Kind = kind, T = RedWarnTime });
+            pendingShots.Add(new PendingShot { Enemy = e.Id, Step = e.Boss?.Step ?? -1, Ang = ang, Speed = speed, Kind = kind, T = RedWarnTime });
             if (kind != Defs.PierceShot)
                 return;
             if (warnedFrame == redFrame && warnedEnemy == e.Id && Math.Abs(warnedAng - ang) < 0.01f)
@@ -56,7 +56,8 @@ namespace Arena
                     continue;
                 }
                 pendingShots.RemoveAt(i);
-                if (Enemies.TryGetValue(s.Enemy, out var e) && e.Hp > 0f && State == MatchState.Fighting)
+                if (Enemies.TryGetValue(s.Enemy, out var e) && e.Hp > 0f && State == MatchState.Fighting
+                    && (e.Boss == null || e.Boss.Step == s.Step && e.Boss.TransT <= 0f))  // (a turn or phase changed under it: the volley is called off)
                     EnemyShot(e, s.Ang, s.Speed, s.Kind);
             }
         }

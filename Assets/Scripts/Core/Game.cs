@@ -1759,13 +1759,13 @@ namespace Arena
             TickWardenFaction(dt);  // WardenFaction.cs: tear gas with no Warden about, the Riot Shields' bash grace
             TickHoldingCells(dt);   // HoldingCell.cs: the Warden's net and cells
             TickPenumbral(dt);      // Penumbral.cs: Dusk Lobbers' pools drain
-            TickRedVolleys(dt);     // RedVolley.cs: bosses' warned red volleys leaving
             TickReaperFaction(dt);  // ReaperFaction.cs: the Bound Wraiths' tethers, the Scythe Wraiths' reaps
             TickWaves(dt);
             TickPaths(dt);    // Paths.cs: hazard floors
             if (!SurvFrozen)  // (Survival holds the whole world while someone picks a card: no moves, no contact hits: SurvivalGame.cs)
             {
                 TickEnemies(dt * WorldRate);  // (slowed for a moment by a perfect parry: Parry.cs)
+                TickRedVolleys(dt * WorldRate);  // RedVolley.cs: bosses' warned red volleys leaving (after the bosses' turns moved on)
                 if (!ArenaHeld)  // (the fight paused round a Holding Cell: HoldingCell.cs)
                     TickRecycling(dt * WorldRate);  // stragglers far from everyone come back in near the party (Recycling.cs)
             }
