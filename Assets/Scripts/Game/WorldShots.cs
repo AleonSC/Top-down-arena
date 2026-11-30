@@ -71,6 +71,11 @@ namespace Arena
 
         void DrawSmallShotLook(Bullet b, float t)
         {
+            if (Game.IsFtWave(b.Kind))
+            {
+                DrawFtWave(b, t);  // a stream weapon's tap: a wave of fire, water or wind (FlameStreamLook.cs)
+                return;
+            }
             if (!Defs.IsEnemyShot(b.Kind))
                 DrawShotMods(b, t);
             Rgba c = Defs.BulletColor(b.Kind);
@@ -144,11 +149,6 @@ namespace Arena
                 DrawBallShot(b, t);  // the Fireball, Waterball and Earthball (BallChargeLook.cs)
                 return;
             }
-            if (b.Kind == Defs.WaterJet)
-            {
-                DrawWaterJet(b, t);  // ElementGunLook.cs
-                return;
-            }
             if (DrawCallingShot(b, t))
                 return;  // a Soldier Calling weapon's shot (SoldierCallingsLook.cs)
             if (b.Kind == Defs.RocketShell)
@@ -164,22 +164,6 @@ namespace Arena
             if (b.Kind == Defs.RodentShot)
             {
                 DrawRodentShot(b, t);  // RodentMinigunLook.cs
-                return;
-            }
-            if (b.Kind == Defs.GaleShot)
-            {
-                DrawGaleShot(b, t);
-                return;
-            }
-            if (b.Kind == Defs.FlameShot)
-            {
-                // A Flamethrower flame: small and white-hot at the nozzle, swelling and reddening as it goes, then gone.
-                float age = 1f - Mathf.Clamp01(b.Life / Mathf.Max(0.01f, b.Life0)), r = 3.5f + 11f * age;
-                var hot = new Rgba(1f, 0.95f, 0.65f);
-                var col = age < 0.5f ? hot.Mix(Defs.BulletColor(b.Kind), age * 2f) : Defs.BulletColor(b.Kind).Mix(new Rgba(0.75f, 0.15f, 0.08f), (age - 0.5f) * 2f);
-                float a = 0.85f * (1f - age * age);
-                Circle(b.Pos, r * 1.7f, col.WithAlpha(0.18f * a), 12);
-                Circle(b.Pos, r, col.WithAlpha(a), 10);
                 return;
             }
             if (b.Kind == Defs.StunShot || b.Kind == Defs.StunBolt)  // the Stun Gun fires the Warden's own stun shots

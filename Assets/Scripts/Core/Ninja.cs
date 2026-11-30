@@ -1133,6 +1133,8 @@ namespace Arena
                 return;  // the Ofuda's Blast Ofuda (Ofuda.cs)
             if (LocalBloodletting(me, pressed, aimAt, dt))
                 return;  // the Acupuncture Needles' Bloodletting (AcupunctureNeedles.cs)
+            if (LocalFlameBall(me, pressed, aimAt))
+                return;  // the Flamethrower's (and its variants') ball (FlameStream.cs)
             if (LocalArcCannon(me, pressed, aimAt, dt))
                 return;  // Static Shock's Arc Cannon (StaticShock.cs)
             if (LocalHiveCall(me, pressed, aimAt, dt))
@@ -1395,6 +1397,16 @@ namespace Arena
             if (kind == WeaponAlt.HiveCall)
             {
                 HostHiveCall(p, target);  // the Hive Censer's Alt (HiveCenser.cs)
+                return;
+            }
+            if (kind == WeaponAlt.FlameWave)
+            {
+                HostFlameWave(p, target);  // a stream weapon's tap (FlameStream.cs)
+                return;
+            }
+            if (kind == WeaponAlt.FlameBall)
+            {
+                HostFlameBall(p);  // a stream weapon's Alt (FlameStream.cs)
                 return;
             }
             if (kind == WeaponAlt.ArcCannon)

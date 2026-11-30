@@ -366,7 +366,8 @@ namespace Arena
                 Sfx.ChickCut1, Sfx.ChickCut2, Sfx.ChickJab, Sfx.ChickSpin, Sfx.ChickShear, Sfx.ChickHit, Sfx.ChickHitHeavy, Sfx.ChickThrow, Sfx.ChickCross,
                 Sfx.NodNuki, Sfx.NodKesa, Sfx.NodMoon, Sfx.NodTenchi, Sfx.NodNagi, Sfx.NodKasumi, Sfx.NodNidan, Sfx.NodSenbon, Sfx.NodTsuka, Sfx.NodHiki,
                 Sfx.NodToStorm, Sfx.NodToGuard, Sfx.DtShot, Sfx.DtSpool, Sfx.LitTankEngine, Sfx.LitTankCannon, Sfx.LitTankFall,
-                Sfx.LitTankLand, Sfx.LitTankWarn, Sfx.LitTankHatch })
+                Sfx.LitTankLand, Sfx.LitTankWarn, Sfx.LitTankHatch, Sfx.FtFireLoop, Sfx.FtWaterLoop, Sfx.FtGaleLoop, Sfx.FtFireWave, Sfx.FtWaterWave,
+                Sfx.FtGaleWave, Sfx.FtBallForm, Sfx.FtFireBurst, Sfx.FtWaterBurst, Sfx.FtGaleBurst })
                 c[(int)s] = Category.Weapons;
             foreach (var s in new[] {
             Sfx.EnemyShot, Sfx.BossShift, Sfx.BossCharge, Sfx.BossPulse, Sfx.BossChime, Sfx.BossLaserWarn, Sfx.BossLaser, Sfx.BossSlam,
@@ -403,6 +404,7 @@ namespace Arena
             heliVoice = NewSource(owner, 64, true);     // the Attack Helicopter's rotor (HeliSoundBank.cs)
             litTankVoice = NewSource(owner, 64, true);  // A Literal Tank's engine (LitTankSoundBank.cs)
             galeHumVoice = NewSource(owner, 64, true);    // Gale Wall's field hum (GaleWallSoundBank.cs)
+            ftLoopVoice = NewSource(owner, 64, true);     // the Flamethrower's (and its variants') stream (FlameStreamSoundBank.cs)
             var folderFiles = OwnSoundFiles();          // the player's own sounds (decoded on the build thread)
             LoadProjectSounds(folderFiles);
             builder = new System.Threading.Thread(() => BuildAll(folderFiles)) { IsBackground = true, Name = "SoundBank build" };
@@ -469,6 +471,7 @@ namespace Arena
                 BuildRodent,  // RodentSoundBank.cs
                 BuildRioter,  // RioterSoundBank.cs
                 BuildGraze,  // GrazeSoundBank.cs
+                BuildFlameStream,  // FlameStreamSoundBank.cs
             };
             int next = -1;
             System.Threading.ThreadStart work = () =>

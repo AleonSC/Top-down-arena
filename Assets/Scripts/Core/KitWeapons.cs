@@ -10,7 +10,7 @@ namespace Arena
     {
         const float MinionChaseRange = 600f;
         public const float FireballBurn = 8f;  // the Fireball sets what it passes through burning: 8 a second (for FlameBurnTime)
-        public const float FlameBurn = 5f, FlameBurnTime = 3f, FlamePierced = 1f / 3f;  // the Flamethrower sets what it hits burning: 5 a second for 3 s; after the first enemy a flame does a third
+        public const float FlameBurn = 5f, FlameBurnTime = 3f, FlamePierced = 1f / 3f;  // the Flamethrower sets what it hits burning: 5 a second for 3 s; past the first enemy its stream does a third
 
         // --- Weapons -----------------------------------------------------------
 
@@ -74,24 +74,9 @@ namespace Arena
             {
                 // Elementalist
                 case WeaponId.Flamethrower:
-                {
-                    // A steady stream: two flames a burst (+1 and 25% more reach per extra projectile) that pass
-                    // through enemies and set them burning.
-                    float reach = w.Life * (1f + w.Grow * extra) * PierceReach(p) * p.Stats.FlameReachMult;  // the flames fly longer: Piercing Rounds and Napalm reach farther
-                    for (int i = 0; i < 2 + extra; i++)
-                    {
-                        var b = SpawnBullet(Defs.FlameShot, muzzle, V2.FromAngle(aim + Rand(-0.2f, 0.2f)) * (i == 0 ? w.Speed : Rand(0.8f * w.Speed, w.Speed)), 0f, reach, w.Damage * dmg, p.Id);  // the lead flame goes the whole way
-                        b.Pierce += 99;
-                        b.Ignite = FlameBurn * dmg * p.Stats.FlameBurnMult;  // (Napalm: hotter)
-                    }
-                    break;
-                }
-                case WeaponId.WaterGun:  // the Flamethrower's variants (ElementGuns.cs)
-                    FireWaterGun(p, aim, muzzle, dmg, extra);
-                    break;
+                case WeaponId.WaterGun:  // and its variants
                 case WeaponId.GaleGun:
-                    FireGaleGun(p, aim, muzzle, dmg, extra);
-                    break;
+                    break;  // held streams, never fired: TickFlameStream (FlameStream.cs)
                 case WeaponId.FrostLance:
                     break;  // its chain goes from TickFrostLance, never from FireVolley (FrostLance.cs)
                 case WeaponId.StormHammer:  // most of its damage is the smash; the electrified enemy's arcs are a little extra

@@ -275,6 +275,10 @@ namespace Arena
             TickLitTankSound();  // A Literal Tank's engine (LiteralTankLook.cs, LitTankSoundBank.cs)
             TickHeliSound();  // the Attack Helicopter's rotor (AttackHelicopterLook.cs, HeliSoundBank.cs)
             if (heard)
+                TickFlameStreamSounds();  // the streams' loop, the taps' waves, the balls forming and bursting (FlameStreamLook.cs)
+            else
+                sounds?.SetFtLoop(Sfx.None, 0f, 1f);
+            if (heard)
                 TickGaleWallSounds();  // Gale Wall's cast, catches, chime, unleash and hum (GaleWallLook.cs; before TickArcLockSounds, which marks effects heard)
             if (heard)
                 TickArcLockSounds();  // Arc Lightning's tags, hops, forks and charge hum (ArcLockSoundBank.cs)
