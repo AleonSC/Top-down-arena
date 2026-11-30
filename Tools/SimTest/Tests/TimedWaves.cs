@@ -20,6 +20,9 @@ static partial class Program
         Check(TimedWaves.Share(0f) == 0f && TimedWaves.Share(1f) == 1f && rising, "the arrival curve runs from 0 to 1 and never goes back");
         Check(first < mid && last < mid, "the wave ramps up and tapers off (" + first.ToString("0.00") + " / " + mid.ToString("0.00") + " / " + last.ToString("0.00") + ")");
 
+        Check(Breaches.WarnTime(6) <= Breaches.TourMax + 0.01f && Breaches.WarnTime(2) > Breaches.WarnTime(1),
+            "the breach tour never takes longer than " + Breaches.TourMax + " s (6 breaches: " + Breaches.WarnTime(6).ToString("0.0") + " s)");
+
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var queueField = typeof(Game).GetField("spawnQueue", flags);
         var squadField = typeof(Game).GetField("squadQueue", flags);
@@ -41,7 +44,9 @@ static partial class Program
         }
         Console.WriteLine("  timed wave {0}: {1} enemies, {2} still queued after 4 s, queue empty at {3:0} s, most alive at once {4}", g.Wave, total, left4, t, maxAlive);
         Check(left4 > 0, "a timed wave does not spawn everything at once");
-        Check(t >= 25f && t <= 60f, "a timed wave's spawning lasts most of its window (" + t.ToString("0") + " s)");
+        float win = TimedWaves.WindowFor(g.Wave);
+        Check(t >= win * TimedWaves.HurryFrom - 1f && t <= 60f, "a timed wave's spawning lasts most of its window (" + t.ToString("0") + " s of " + win.ToString("0") + ")");
+        Check(t <= win - 3f || maxAlive > TimedWaves.HurryAlive, "with the fight died down in the taper the rest come at once, not dripping in to the window's end (" + t.ToString("0") + " s of " + win.ToString("0") + ")");
         Check(maxAlive <= TimedWaves.AliveCap(g.Wave) + 8, "no more than the alive cap at once (" + maxAlive + ")");
         TimedWaves.Enabled = false;
     }

@@ -20,17 +20,17 @@ namespace Arena
             k = 0f;
             if (!game.BreachWarnOn)
                 return -1;
-            float t = game.BreachAge - Breaches.Lead, step = Breaches.Pan + Breaches.Hold;
             int n = game.ActiveBreaches.Length;
+            float t = game.BreachAge - Breaches.Lead, step = Breaches.PanFor(n) + Breaches.HoldFor(n);
             if (t < 0f)
                 return -1;
             int i = (int)(t / step);
             if (i >= n)
                 return -1;
             float s = t - i * step;
-            if (s < Breaches.Pan)
+            if (s < Breaches.PanFor(n))
                 return -1;
-            k = (s - Breaches.Pan) / Breaches.Hold;
+            k = (s - Breaches.PanFor(n)) / Breaches.HoldFor(n);
             return i;
         }
 
@@ -41,7 +41,7 @@ namespace Arena
             if (!game.BreachWarnOn)
                 return false;
             var bs = game.ActiveBreaches;
-            float t = game.BreachAge - Breaches.Lead, step = Breaches.Pan + Breaches.Hold;
+            float t = game.BreachAge - Breaches.Lead, step = Breaches.PanFor(bs.Length) + Breaches.HoldFor(bs.Length);
             if (bs.Length == 0 || t < 0f)
                 return true;
             int i = (int)(t / step);
@@ -53,7 +53,7 @@ namespace Arena
             }
             float u = t - i * step;
             V2 from = i == 0 ? home : TourSpot(bs[i - 1]);
-            focus = V2.Lerp(from, TourSpot(bs[i]), TourEase(Mathf.Clamp01(u / Breaches.Pan)));
+            focus = V2.Lerp(from, TourSpot(bs[i]), TourEase(Mathf.Clamp01(u / Breaches.PanFor(bs.Length))));
             return true;
         }
 
@@ -100,7 +100,7 @@ namespace Arena
                 tourSeen = at;
                 sounds?.Play(Sfx.BossSiren, 0.55f, Time.unscaledTime);  // (none in the preview tool)
             }
-            int shown = Mathf.Clamp((int)((age - Breaches.Lead) / (Breaches.Pan + Breaches.Hold)), 0, Mathf.Max(0, n - 1));  // (the breach the camera is on or flying to)
+            int shown = Mathf.Clamp((int)((age - Breaches.Lead) / (Breaches.PanFor(n) + Breaches.HoldFor(n))), 0, Mathf.Max(0, n - 1));  // (the breach the camera is on or flying to)
             string title = n == 1 ? "BREACH INCOMING" : "BREACH " + (shown + 1) + "/" + n;
             var red = new Color(1f, 0.3f, 0.32f);
             DrawScanBand(title, "WALL BREACHED  ·  HOSTILES INBOUND  ·  BRACE", "SYS> HULL BREACH\nSYS> CAM LINK " + (shown + 1).ToString("00"),

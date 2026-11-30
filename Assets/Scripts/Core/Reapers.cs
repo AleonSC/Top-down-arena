@@ -448,7 +448,7 @@ namespace Arena
                         BroadcastSound(Sfx.BossScythe);  // the first lines of the turn: a flick of the scythe
                     for (int l = -1; l <= 1; l++)
                         for (int k = 0; k < 6; k++)
-                            EnemyShot(e, aim + l * 0.5f, 140f + k * 35f, l == 0 ? Defs.PierceShot : Defs.SmallShot);
+                            WarnedShot(e, aim + l * 0.5f, 140f + k * 35f, l == 0 ? Defs.PierceShot : Defs.SmallShot);
                     break;
                 case ReaperTurn.Cross:  // a rotating cross
                     e.FireT = 0.9f;

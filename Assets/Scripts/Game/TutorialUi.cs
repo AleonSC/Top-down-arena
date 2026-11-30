@@ -26,9 +26,9 @@ namespace Arena
                 case TutorialStep.PickCard: return "Pick an upgrade card";
                 case TutorialStep.Ability: key = KeyLabel(KeyAction.Ability1); return "Use your ability";
                 case TutorialStep.Parry: key = KeyLabel(KeyAction.Parry); return "Raise your parry shield";
-                case TutorialStep.OpenBuild: return "Click BUILD at the top";
-                case TutorialStep.DrawRoom: return "Draw a room (click its corners)";
-                case TutorialStep.Vote: return "Vote it in";
+                case TutorialStep.OpenBuild: return "Open the BUILD tab in the wave box";
+                case TutorialStep.DrawRoom: return "Pick a piece and place it on the map";
+                case TutorialStep.Vote: return "Place a piece";  // (retired: no lesson uses it)
                 case TutorialStep.Gold: return "Collect gold";
                 case TutorialStep.Shop: return "Walk into the shop or Black Market";
             }

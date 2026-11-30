@@ -43,14 +43,14 @@ namespace Arena
                 case EnemyType.HiveQueen: return 2.5f;    // (was 3.5: also 273 s)
                 case EnemyType.ReaperOfDusk:
                 case EnemyType.ReaperOfDawn:
-                case EnemyType.DualReaper: return 1.2f;   // their phases already stretch the fight
+                case EnemyType.DualReaper: return 0.8f;   // their phases already stretch the fight (was 1.2: Good bots ran out the 300 s cap with 25-50% left, Nov 30 audit)
                 case EnemyType.Singularity: return 3f;
-                case EnemyType.Colossus: return 2.3f;     // its breathers and phase changes stretch the fight (Colossus.cs)
-                case EnemyType.Duelist: return 2.8f;
-                case EnemyType.Lich: return 3.2f;
-                case EnemyType.StormHerald: return 3.5f;
+                case EnemyType.Colossus: return 2f;       // its breathers and phase changes stretch the fight (Colossus.cs) (was 2.3: about 1.5x the early bosses' fights, Nov 30 audit)
+                case EnemyType.Duelist: return 1.8f;      // (was 2.8: about 2.3x the early bosses' fights, Nov 30 audit)
+                case EnemyType.Lich: return 1.5f;         // (was 3.2: about 2.6x the early bosses' fights with Good bots, Nov 30 audit; 1.9 still 2.2x)
+                case EnemyType.StormHerald: return 2.6f;  // (was 3.5: about 1.9x the early bosses' fights, Nov 30 audit)
                 case EnemyType.Devourer: return 1.7f;      // (was 2: two bots lost to it once Deployable Turret replaced Artillery Assault)
-                case EnemyType.Eclipse: return 5.5f;      // the final boss: five phases, about twice as long as the others (Eclipse.cs)
+                case EnemyType.Eclipse: return 3.5f;      // the final boss: five phases, about twice as long as the others (Eclipse.cs) (was 5.5: about 3.5x with Good bots, Nov 30 audit; 4.1 still 2.7x)
                 default: return 2.5f;
             }
         }
@@ -60,6 +60,7 @@ namespace Arena
 
         public const int StartingRerolls = 2;
         public const int BossRerolls = 2;
+        public const int MidRerolls = 1;  // everyone, after the 5th wave of each boss's ten (waves 5, 15, 25...; Nov 30 gameplay audit: rerolls were scarce outside the Soldier)
 
         // --- Health: regeneration, health orbs, reviving -------------------------------------------------------------
 
@@ -98,6 +99,7 @@ namespace Arena
         // HP/s an ally gets: AuraHealNear next to the Healer, falling in a straight line to AuraHealRim at the edge
         // (about 9 HP/s averaged over the circle; x the aura's heal multiplier). AuraHealAt has the curve.
         public const float AuraHealNear = 17f, AuraHealRim = 5f;
+        public const float AuraMend = 0.004f;  // a share of max health a second the Healer's aura mends off a wound (x the aura's heal multiplier): 24% a minute
         public const float AuraSelfHeal = 1f;  // HP/s the aura heals the Healer themselves (x the aura's heal multiplier)
         const string AuraSource = "aura";
         // A Healer's heals past full health become a shield: up to this share of the target's max health, for this long.

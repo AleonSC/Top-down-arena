@@ -470,6 +470,7 @@ namespace Arena
         public int RerollsNow;  // picking it also gives this many rerolls on the spot (Reroll Cache)
         public int VectorsNow;  // ...and this many vectors (Architect; the Expanding arena)
         public bool NeedsExpanding;  // only offered in the Expanding arena (the vector cards)
+        public bool FireRateCard;    // only fire rate (Quick Trigger, Hair Trigger): not offered for a weapon that ignores it (WeaponMods.IgnoresFireRate)
         public Rarity Rarity;
         public int MaxStacks = 99;
         public Role? Role;                          // only offered to this role
@@ -681,7 +682,7 @@ namespace Arena
         {
             // Common: small stat boosts
             new UpgradeDef { Rarity = Rarity.Common, Name = "Sharpened Rounds", Desc = "+10% damage", Apply = s => s.DmgMult += 0.1f },
-            new UpgradeDef { Rarity = Rarity.Common, Name = "Quick Trigger", Desc = "+10% fire rate", Apply = s => s.FireRateMult += 0.1f },
+            new UpgradeDef { Rarity = Rarity.Common, Name = "Quick Trigger", Desc = "+10% fire rate", FireRateCard = true, Apply = s => s.FireRateMult += 0.1f },
             new UpgradeDef { Rarity = Rarity.Common, MaxStacks = 4, Name = "Magnum Rounds", Desc = "Your shots are 15% bigger (area weapons: 15% wider areas)", Apply = s => s.ShotSizeMult += 0.15f },
             new UpgradeDef { Rarity = Rarity.Common, Name = "Light Boots", Desc = "+6% move speed", Apply = s => s.SpeedMult += 0.06f },
             new UpgradeDef { Rarity = Rarity.Common, Name = "Vitality", Desc = "+15 max HP", Apply = s => s.BonusHp += 15f },
@@ -691,7 +692,7 @@ namespace Arena
 
             // Uncommon: larger stat boosts
             new UpgradeDef { Rarity = Rarity.Uncommon, Name = "Hollow Points", Desc = "+20% damage", Apply = s => s.DmgMult += 0.2f },
-            new UpgradeDef { Rarity = Rarity.Uncommon, Name = "Hair Trigger", Desc = "+20% fire rate", Apply = s => s.FireRateMult += 0.2f },
+            new UpgradeDef { Rarity = Rarity.Uncommon, Name = "Hair Trigger", Desc = "+20% fire rate", FireRateCard = true, Apply = s => s.FireRateMult += 0.2f },
             new UpgradeDef { Rarity = Rarity.Uncommon, Name = "Sprinter", Desc = "+12% move speed", Apply = s => s.SpeedMult += 0.12f },
             new UpgradeDef { Rarity = Rarity.Uncommon, Name = "Fortitude", Desc = "+40 max HP", Apply = s => s.BonusHp += 40f },
             new UpgradeDef { Rarity = Rarity.Uncommon, Name = "Regeneration", Desc = "Regenerate 3 HP per second", Apply = s => s.Regen += 3f },
@@ -989,6 +990,8 @@ namespace Arena
                 return false;
             if (c.Weapon.HasValue && WeaponMods.Off(u, Defs.WeaponOf(c.Weapon.Value)))
                 return false;  // it would do nothing for your weapon (WeaponMods.cs)
+            if (u.FireRateCard && c.Weapon.HasValue && WeaponMods.IgnoresFireRate.Contains(c.Weapon.Value))
+                return false;  // a held weapon with no fire rate to speed up
             if (u.Kit.HasValue && !c.HasKit(u.Kit.Value))
                 return false;
             if (u.Role.HasValue && u.Role.Value != role)
@@ -1049,7 +1052,47 @@ namespace Arena
             float veryRare = Math.Min(10f, 3f + level * 0.5f) * (1f + st.RarityLuck);
             float rare = Math.Min(22f, 11f + level * 0.8f) * (1f + st.RarityLuck);
             var offer = RollWeighted(rng, c, new[] { 55f, 28f * (1f + st.RarityLuck), rare, veryRare }, 3 + Math.Min(2, st.OfferExtra + (c.FieldTraining ? Game.FieldTrainingCards : 0)));  // (Field Training: Soldier.cs)
-            return level == Game.CallingGuaranteeLevel ? WithCalling(rng, c, offer) : offer;
+            return WithBuildCard(rng, c, level == Game.CallingGuaranteeLevel ? WithCalling(rng, c, offer) : offer);  // (a Calling is a build card itself)
+        }
+
+        /// A card for your build (your class, weapon or abilities), not one every class shares.
+        public static bool BuildCard(UpgradeDef u) =>
+            u.Kit.HasValue || u.Weapons != null || u.RequiresAbility != AbilityId.None || u.ClassAbility || u.CallingTier > 0;
+
+        /// The build-card slot (Nov 30 gameplay audit: 72-83% of offered cards were the shared stat cards): an offer with no
+        /// card for your build swaps its commonest card for a build card of that rarity, or the nearest one that has one (lower
+        /// first). Most build cards are Rare, so the slot often brings one rarer card; Fortune and the level odds still roll the rest.
+        static int[] WithBuildCard(Random rng, OfferCtx c, int[] offer)
+        {
+            if (offer.Length == 0)
+                return offer;
+            int slot = 0;
+            for (int i = 0; i < offer.Length; i++)
+            {
+                if (BuildCard(All[offer[i]]))
+                    return offer;
+                if (All[offer[i]].Rarity < All[offer[slot]].Rarity)
+                    slot = i;
+            }
+            var want = All[offer[slot]].Rarity;
+            if (want > Rarity.VeryRare)
+                return offer;
+            var pool = new List<int>();
+            foreach (int step in new[] { 0, -1, -2, -3, 1, 2, 3 })
+            {
+                int r = (int)want + step;
+                if (r < 0 || r > (int)Rarity.VeryRare)
+                    continue;
+                for (int id = 0; id < All.Length; id++)
+                    if ((int)All[id].Rarity == r && BuildCard(All[id]) && Array.IndexOf(offer, id) < 0 && Available(id, c))
+                        for (int k = 0; k < WeightOf(id, c); k++)
+                            pool.Add(id);
+                if (pool.Count > 0)
+                    break;
+            }
+            if (pool.Count > 0)
+                offer[slot] = pool[rng.Next(pool.Count)];
+            return offer;
         }
 
         /// The Calling guarantee (Docs/Callings.md): a level-5 offer to someone with Summoner cards and no Calling yet

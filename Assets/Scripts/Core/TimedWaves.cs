@@ -16,6 +16,8 @@ namespace Arena
         public static readonly float[] Surges = { 0.2f, 0.48f, 0.76f };  // the surges' middles, as shares of the window
         public const float SurgeHalfWidth = 0.08f;  // each surge lasts 2 x this share of the window (about 7 s of 45)
         public const float SurgeLull = 0.4f;        // the arrival rate between surges, as a share of the rate at a surge's peak
+        public const float HurryFrom = 0.6f;  // from the taper on (share of the window), with HurryAlive foes or fewer left, the rest are due at once
+        public const int HurryAlive = 2;
 
         /// The spawn window: shorter in the first waves, so the opening isn't a wait for the last few enemies (24 s on wave 1, the full 45 s by wave 6).
         public static float WindowFor(int wave) => Math.Min(Window, 24f + 4f * Math.Max(0, wave - 1));
@@ -125,6 +127,8 @@ namespace Arena
             float x = timedClock / TimedWaves.WindowFor(Wave);
             TickFronts(x);  // a surge's attack fronts (SpawnRules.cs)
             int due = (int)Math.Ceiling(TimedWaves.Share(x) * timedTotal);
+            if (x >= TimedWaves.HurryFrom && Foes() <= TimedWaves.HurryAlive)
+                due = timedTotal;  // the fight has died down in the taper: the rest come now, not dripping in one by one (Nov 30 gameplay audit)
             if (PortalsOn)
             {
                 portalSurge = TimedWaves.InSurge(x);  // portals look busier in a surge (TickPortals)

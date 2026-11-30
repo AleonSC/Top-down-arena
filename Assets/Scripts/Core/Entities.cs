@@ -191,6 +191,7 @@ namespace Arena
         RailBeam,  // RailBeam: one stretch of a Railgun beam (Pos = from, Pos2 = to, Radius = its width, Color = gold for a perfect shot, A = 0.5 + charge / 2, Dur = the flash or the charged path after it); HeatDump: the Railgun's Heat Dump (Pos = the shooter, Pos2 = the cone's far middle, Radius = the heat dumped; Core/RailBeam.cs, Game/RailBeamLook.cs)
         RainRelease,
         RavagerLash,
+        RedWarn,  // a boss's red volley lane before it fires (Pos = the boss then, Pos2 = the far end, Radius = the boss's id; Core/RedVolley.cs, Game/RedVolleyLook.cs)
         Repulse,
         Ring,
         RiotBlock,
@@ -1206,6 +1207,7 @@ namespace Arena
         /// The most healing can bring you to: max health less the wound.
         public float HealCap => Math.Max(1f, MaxHp - Wound);
         public bool Downed;
+        public string DownedBy;  // what downed them last (Msg.DownedBy; not in the snapshot): the DOWNED band names it (Game/DownedLooks.cs)
         public int MomentumStacks;  // the DPS role passive (Momentum.cs)
         public float MomentumT;
         public int MomentumKills;   // kills toward the next stack (synced)

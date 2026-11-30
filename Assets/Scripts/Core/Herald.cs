@@ -505,7 +505,7 @@ namespace Arena
                 case HeraldTurn.Eye:  // its old volley: 3 piercing shots
                     e.FireT = 1f;
                     for (int i = -1; i <= 1; i++)
-                        EnemyShot(e, aim + i * 0.15f, 330f, Defs.PierceShot);
+                        WarnedShot(e, aim + i * 0.15f, 330f, Defs.PierceShot);
                     break;
                 case HeraldTurn.Thunderclap:  // rings of 36 with two gaps, each turned 25 degrees
                 {
@@ -524,7 +524,7 @@ namespace Arena
                     V2 at = tpos - HeraldWind(WindDrift) * flight;
                     float a = (at - e.Pos).Angle;
                     for (int i = -2; i <= 2; i++)
-                        EnemyShot(e, a + i * 0.12f, 260f, Defs.PierceShot);
+                        WarnedShot(e, a + i * 0.12f, 260f, Defs.PierceShot);
                     break;
                 }
                 default:  // its strikes, rods and the rest come from HeraldSpecial

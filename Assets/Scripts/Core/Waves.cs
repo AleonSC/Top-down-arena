@@ -131,6 +131,9 @@ namespace Arena
                         CloseBossGate();  // BossGate.cs
                         ResolveBuildRound();  // the building round closes as the wave starts: the winning room is built (ExpansionGame.cs)
                         FieldTrainingRerolls();  // a Soldier's free reroll each wave (Soldier.cs)
+                        if (ShownWave % 10 == 5)
+                            foreach (var p in Players.Values)
+                                p.Rerolls += MidRerolls;  // halfway to the boss: a reroll for everyone
                         SweepFloorLoot();  // each player's own coins, vector pickups and chest cards left lying about go to them (Coins.cs)
                         SaveRun();  // everyone has picked: the save slot holds the run from here (RunSaves.cs)
                         State = MatchState.Fighting;
@@ -231,6 +234,7 @@ namespace Arena
             Cages.Clear();
             State = MatchState.Intermission;
             StateTimer = IntermissionTime;
+            coopClock = false;  // (WaveReady.cs)
             HuntMapNodeCleared();  // the hunt map moves on (HuntMapGame.cs)
             if (CurrentPath != PathId.None && Wave >= PathTo && LegDone)
                 FinishPath();  // its prize, then the plain arena for the boss (Paths.cs)

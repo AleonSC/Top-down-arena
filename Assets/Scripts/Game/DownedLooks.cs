@@ -365,6 +365,13 @@ namespace Arena
 
         /// Your own DOWNED band (red, vitals dying to a flatline, a revive bar when an ally is on you) and, as you stand back
         /// up, the REVIVED band (a solid mint flash, then settled). Opens like the wave banners do (WaveBand.cs).
+        /// What downed you, as the host said it (Msg.DownedBy), ahead of the band's line: "BY STORM HERALD (AIMED) · ".
+        static string DownedCause(Player me)
+        {
+            string c = me.DownedBy;
+            return string.IsNullOrEmpty(c) || c == "Other" ? "" : "BY " + c.ToUpperInvariant() + " · ";
+        }
+
         void DrawDownedBand(Player me)
         {
             if (me == null || game.State != MatchState.Fighting)
@@ -384,7 +391,7 @@ namespace Arena
                 float prog = me.Revive, a = age - BandInTime;
                 var q = RescuerOf(s);
                 string by = q != null ? q.Name.ToUpperInvariant() : "AN ALLY";
-                string sub = prog > 0.005f ? by + " IS REVIVING YOU" : "AN ALLY CAN REVIVE YOU";
+                string sub = prog > 0.005f ? by + " IS REVIVING YOU" : DownedCause(me) + "AN ALLY CAN REVIVE YOU";
                 float amp = Mathf.Max(prog * 0.8f, Mathf.Clamp01(1f - a * 0.9f)), speed = 0.3f + prog * 0.5f, noise = prog <= 0.005f && a > 1.1f ? 0.05f : 0f;
                 DrawScanBand("DOWNED", sub, me.Name.ToUpperInvariant() + " · NO PULSE", "HP 0", prog > 0.005f ? prog : -1f, DownRedUi, Mathf.Clamp01(open), false, top, rc =>
                 {

@@ -556,7 +556,7 @@ namespace Arena
                             EnemyShot(e, aim + (i - 5) * 0.1f, 230f, Defs.SmallShot);
                     else
                         for (int k = 0; k < 3; k++)
-                            EnemyShot(e, aim, 260f + k * 40f, Defs.PierceShot);
+                            WarnedShot(e, aim, 260f + k * 40f, Defs.PierceShot);
                     break;
                 case DuelTurn.Flourish:  // a three-armed spiral of blades
                     e.FireT = 0.12f;

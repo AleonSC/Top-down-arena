@@ -351,6 +351,7 @@ namespace Arena
             Away.Clear();  // (Rejoin.cs)
             Enemies.Clear();
             Bullets.Clear();
+            ClearRedVolleys();  // (RedVolley.cs)
             Minions.Clear();
             Orbs.Clear();
             Coins.Clear();
@@ -1766,6 +1767,7 @@ namespace Arena
             if (!SurvFrozen)  // (Survival holds the whole world while someone picks a card: no moves, no contact hits: SurvivalGame.cs)
             {
                 TickEnemies(dt * WorldRate);  // (slowed for a moment by a perfect parry: Parry.cs)
+                TickRedVolleys(dt * WorldRate);  // RedVolley.cs: bosses' warned red volleys leaving (after the bosses' turns moved on)
                 if (!ArenaHeld)  // (the fight paused round a Holding Cell: HoldingCell.cs)
                     TickRecycling(dt * WorldRate);  // stragglers far from everyone come back in near the party (Recycling.cs)
             }
@@ -2092,6 +2094,10 @@ namespace Arena
                     foreach (var q in Players.Values)
                         if (q != p && q.Pos.CloserThan(p.Pos, p.AuraRange))
                             Heal(q, AuraHealAt(p, q.Pos) * dt, p, AuraSource);
+                    // ...and slowly mends wounds, the Healer's own too (Nov 30 gameplay audit: wounds made the Healer matter less late in a boss's stretch).
+                    foreach (var q in Players.Values)
+                        if (q.Wound > 0f && !q.Downed && (q == p || q.Pos.CloserThan(p.Pos, p.AuraRange)))
+                            q.Wound = Math.Max(0f, q.Wound - q.MaxHp * AuraMend * p.Stats.AuraHealMult * dt);
                 }
             }
 

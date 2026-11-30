@@ -56,6 +56,8 @@ static partial class Program
         Check(c.Players[1].Break == BreakStatus.Ready, "Ready shows as Ready, whatever the screen shows");
         Run(s, dt, 6f);
         Check(g.State == MatchState.Intermission, "one of two ready: still waiting");
+        Check(g.CoopClockOn && c.CoopClockOn && g.StateTimer < Game.CoopBreakLimit - 5f && g.StateTimer > 0f,
+            "one of two ready: the co-op break clock runs on both screens (" + g.StateTimer.ToString("0.0") + " s of " + Game.CoopBreakLimit + " left)");
         c.SetMyReady(true);
         Run(s, dt, 0.5f);
         Check(g.AllReady() && g.State == MatchState.Intermission, "both ready: the short countdown runs");
@@ -73,6 +75,15 @@ static partial class Program
         c.SetMyAutoReady(true); g.SetMyReady(true);
         Run(s, dt, Game.ReadyCountdown + 1.5f, () => g.State == MatchState.Fighting);
         Check(g.State == MatchState.Fighting, "one on auto-ready and the other pressing Ready starts the wave");
+        // The co-op break clock: one ready, the other never is; the wave starts anyway after CoopBreakLimit.
+        c.SetMyAutoReady(false);
+        Run(s, dt, 60, () => g.State == MatchState.Intermission, () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; });
+        Run(s, dt, 15, () => !g.AnyonePicking());
+        g.SetMyReady(true);
+        float waited = 0f;
+        Run(s, dt, Game.CoopBreakLimit + 3f, () => g.State == MatchState.Fighting, () => waited += dt);
+        Console.WriteLine("  co-op break clock: the wave started after {0:0.0} s with one of two ready", waited);
+        Check(g.State == MatchState.Fighting && waited > Game.CoopBreakLimit - 2f, "one of two ready: the wave starts by itself after " + Game.CoopBreakLimit + " s");
         s[0].Leave(""); s[1].Leave("");
     }
 }

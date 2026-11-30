@@ -10,7 +10,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # DAZE=1 (three enemies dazed round you; mode hud), ELEMSTATUS=1 (Brittle and Dazzled enemies round you, ElementStatusLook.cs; mode hud, ZOOM=2), BOW=0.9, MASTERY=1, BG=3 (background number for 'bg'), MOUSE=x,y (hover for lobby modes), SOLO=1,
 # menu: DESK=0 (the flat machine instead of the 3D desk's digital menu), DESK=standby[,load|eject,<s>] (the desk monitor's standby screen), PROFBOOT=<s> (opening the profile: the disk read, ProfileBoot.cs; 0 to 1.8), DESK=backdrop,<0-4> (the desk's backdrop: synth, study, space, rain, server), PLAY=1 (the Play picker; NOSAVES=1, MORE=1 extra saves, OLDER=1 the older runs, PAGE=n), MENUT=<s> (the clock: 3 = rooms built), BG=28 (Holo Floor).
 # records: SECTION=4 (Recent runs), RTAB=1 (Trends), RSEL=n (the open run), MOUSE=x,y (hover).
-# DOWNED=down:<s since the hit>|revive:<0-1>|up:<s since standing> (you downed, being revived, getting up; mode hud, 2 players).
+# DOWNED=down:<s since the hit>|revive:<0-1>|up:<s since standing> (you downed, being revived, getting up; mode hud, 2 players). DOWNEDBY=<cause> what downed you, e.g. "Storm Herald (aimed)".
 # DRILL=<steps done>,<seconds>[,done[,hits]] (a Training drill: Move and Aim, DRILLID=1 Dodge (DRILLHIT=1 just hit), DRILLID=2 Wall Kick, DRILLID=3 Shoot, DRILLID=4 Parry, DRILLID=5 Read the Tells; the drill card, the result card; mode hud).
 # CAMERA=1 (Security Cameras: sweeping, locking on, the alarm, a wreck; mode hud).
 # QUICKMET=<n> (the lobby's Quick Play tab with n bosses beaten; mode lobby).
@@ -37,6 +37,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # TUSKER=<s since the cast> [TUSKERCAP=1] (Tidal Tusker, ShotTusker.cs; ZOOM=1.6 CAMAT=640,450 shot.sh x hud 1 6 1).
 # DOMAIN=<s since the cast, from -1.5> [DOMAINCAP=1] (My Domain, ShotMyDomain.cs; ZOOM=1.05 CAMAT=640,500 shot.sh x hud 1 6 1; clip.sh live keeps you firing).
 # CAT=<s since the cast> [CATCAP=1] (Sleepy Cat, ShotSleepyCat.cs; ZOOM=1.3 CAMAT=560,500 shot.sh x hud 1 6 1).
+# REDWARN=<EnemyType>,<age 0-0.3> (a boss's warned red volley: three red lanes before it fires, RedVolleyLook.cs; mode hud, 1 player, ZOOM=1.4).
 # BALLS=<s> [BALLKIND=Fireball|Waterball|Earthball] [BALLHOLD=<s>] (the Fireball and its variants: taps, a full charge, the Swirl; ShotBalls.cs; ZOOM=1.4 CAMAT=600,500 shot.sh x hud 1 6 1).
 # ORACLE=<s since the cast> [ORACLECAP=1] (Tortoise Oracle, ShotTortoiseOracle.cs; ZOOM=1.3 CAMAT=720,520 shot.sh x hud 1 6 1).
 # FORBIDDEN=<s since the cast> [FPNEXT=<1-5>] (Forbidden Path, ShotForbiddenPath.cs; ZOOM=2.2 CAMAT=630,460 shot.sh x hud 1 6 1).
