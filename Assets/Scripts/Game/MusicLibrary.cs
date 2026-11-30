@@ -22,7 +22,7 @@ namespace Arena
         public const string Menu = "menu", Lobby = "lobby", Battle = "battle";
 
         /// Ids that are rendered on demand and let go again when nothing needs them (a few MB each).
-        public static bool IsTransient(string id) => id != null && (id.StartsWith("boss:") || id.StartsWith("juke:") || id.StartsWith(CustomMusic.IdPrefix));
+        public static bool IsTransient(string id) => id != null && (id.StartsWith("boss:", StringComparison.Ordinal) || id.StartsWith("juke:", StringComparison.Ordinal) || id.StartsWith(CustomMusic.IdPrefix, StringComparison.Ordinal));
 
         public static readonly string[] Moods = { "Chill", "Action", "Dark", "Epic", "Boss", "Custom" };
 

@@ -693,7 +693,7 @@ namespace Arena
             string keep2 = null;
             if (juke.Selected != null)
             {
-                if (juke.BossThemes && wanted.StartsWith("boss:"))
+                if (juke.BossThemes && wanted.StartsWith("boss:", StringComparison.Ordinal))
                     keep2 = juke.Selected;
                 else
                 {
