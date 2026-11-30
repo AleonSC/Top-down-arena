@@ -243,7 +243,15 @@ namespace Arena
             if (RoomsOn && mapRules)
                 return RoomsRandomSpot(radius);  // anywhere on the map, away from you (Rooms.cs)
             if (LayoutOn && mapRules)
-                return LayoutSpawn(m);  // through an enemy gate, or an edge the layout allows (LayoutRules.cs)
+                return SafeSpot(() => LayoutSpawn(m));  // through an enemy gate, or an edge the layout allows (LayoutRules.cs), never on top of a player (SpawnRules.cs)
+            if (!mapRules)
+                return EdgeSpot(lo, hi);  // (a boss: BossWaves sets its spot, this one is thrown away)
+            return SafeSpot(() => EdgeSpot(lo, hi));
+        }
+
+        /// A random spot along one of the open arena's edges.
+        V2 EdgeSpot(V2 lo, V2 hi)
+        {
             switch (rng.Next(4))
             {
                 case 0: return new V2(Rand(lo.X, hi.X), lo.Y);

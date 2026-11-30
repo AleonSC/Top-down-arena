@@ -14,6 +14,9 @@ namespace Arena
         public int From;              // the first wave it can show up in
         public EnemyType[] Members;   // front first
         public SquadForm Form;
+        public SquadDef Base;         // a grown copy's own squad (SpawnRules.cs Sized; null: this is one)
+        /// Its size before it grew: what the wave's count spent on it.
+        public int BaseSize => (Base ?? this).Members.Length;
     }
 
     /// How a squad arrives: in a line across its edge, split to opposite edges, or blinking in around a player.
@@ -115,14 +118,15 @@ namespace Arena
                         break;
                     }
                 }
+                var sized = Sized(pick);  // grown with the wave and the party (SpawnRules.cs): the growth comes on top of the wave's count
                 if (spent + pick.Members.Length > count * (recipe ? RecipeSquadShare + 0.1f : 0.8f))
                     break;
-                squadQueue.Add(pick);
+                squadQueue.Add(sized);
                 if (recipe)
-                    foreach (var m in pick.Members)
+                    foreach (var m in sized.Members)
                         plan.Kinds.Add(m);
                 spent += pick.Members.Length;
-                if (squadQueue.FindAll(q => q == pick).Count >= 2)
+                if (squadQueue.FindAll(q => q == sized).Count >= 2)
                     ok.Remove(pick);
             }
             return spent;
@@ -155,19 +159,22 @@ namespace Arena
         {
             int id = nextSquadId++, n = s.Members.Length;
             V2 lo = ArenaMin + new V2(50f, 50f), hi = ArenaMax - new V2(50f, 50f);
-            int side = at.HasValue ? 0 : rng.Next(4);
-            V2 basePos = at.HasValue ? ClampToArena(at.Value, 50f)
-                : side == 0 ? new V2(Rand(lo.X + 150f, hi.X - 150f), lo.Y) : side == 1 ? new V2(Rand(lo.X + 150f, hi.X - 150f), hi.Y)
-                : side == 2 ? new V2(lo.X, Rand(lo.Y + 120f, hi.Y - 120f)) : new V2(hi.X, Rand(lo.Y + 120f, hi.Y - 120f));
+            V2 basePos = at.HasValue ? ClampToArena(at.Value, 50f) : SquadBase(lo, hi, n);  // clear of players, on a surge's front (SpawnRules.cs)
             V2 breachIn = V2.Zero;
             V2? breach = at.HasValue ? null : BreachSpot(60f, out breachIn);  // the Expanding arena: through one of the wave's breaches (Breaches.cs)
             if (breach.HasValue)
                 basePos = breach.Value + breachIn * 80f;  // (a squad forms up a little further in: its back row stands behind it)
             else if (RoomsOn && !at.HasValue)
                 basePos = RoomsRandomSpot(80f);  // anywhere on the map, away from you (Rooms.cs)
-            else if (LayoutOn && !at.HasValue)
-                basePos = LayoutSquadBase();  // in front of an enemy gate (LayoutRules.cs)
+            if (!at.HasValue && !breach.HasValue && PortalsOn && s.Form == SquadForm.Line)
+            {
+                OpenSquadPortal(s, id, basePos);  // a portal wave: the squad comes through its own portal (SpawnPortals.cs)
+                return;
+            }
             V2 fwd = breach.HasValue ? breachIn : (ArenaMid - basePos).Normalized(), across = fwd.Orthogonal();  // (through a breach: facing into the map)
+            float spawnIn = SpawnRules.SpawnInOf(s.Form);  // a longer spawn-in under the squad's warning (SpawnRules.cs)
+            V2 warnSum = V2.Zero;
+            warnAt.Clear();
             Player target = null;
             var alive = AlivePlayersList();
             if (alive.Count > 0)
@@ -192,7 +199,7 @@ namespace Arena
                 else
                 {
                     bool behind = i > 0 && (type == EnemyType.Sniper || type == EnemyType.Mortar);
-                    pos = ClampToArena(basePos + across * ((i - (n - 1) / 2f) * 60f) - fwd * (behind ? 70f : 0f), 40f);
+                    pos = ClampToArena(basePos + across * ((i - (n - 1) / 2f) * (breach.HasValue ? 42f : 60f)) - fwd * (behind ? 70f : 0f), 40f);  // (through a breach the line squeezes in tighter)
                     if (s.Form == SquadForm.StormFront && type == EnemyType.Grounder)
                         pos = ClampToArena(pos + fwd * StormFrontGuard, 40f);  // the Grounders stand in front of the callers (Squall.cs)
                 }
@@ -202,10 +209,13 @@ namespace Arena
                     float pad = Defs.Get(type).Radius + 30f;
                     pos = new V2(Math.Max(room.Min.X + pad, Math.Min(room.Max.X - pad, pos.X)), Math.Max(room.Min.Y + pad, Math.Min(room.Max.Y - pad, pos.Y)));
                 }
-                var e = SpawnEnemyAt(type, pos, 0.9f, 0, RollElite(Defs.Get(type)));
+                var e = SpawnEnemyAt(type, pos, spawnIn, 0, RollElite(Defs.Get(type)));
                 e.SquadId = id;
                 e.SquadSlot = i;
+                warnSum += e.Pos;
+                warnAt.Add(e.Pos);
             }
+            SquadWarning(warnSum / Math.Max(1, n), fwd, spawnIn);
             spawnHome = -1;
             squadForms[id] = s.Form;
             if (s.Form == SquadForm.RiotLine)
