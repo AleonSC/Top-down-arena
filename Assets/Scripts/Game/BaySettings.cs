@@ -373,6 +373,13 @@ namespace Arena
             y = SetBar(y, w, "First-person", "Mouse turn speed (F8 view)", ref sens, live, calm, 0.05f, FpvSensText);
             if (Mathf.Abs(sens - FpvSensSetting) > 0.0001f)
                 SetFpvSens(sens);
+            float fov = FpvFovToBar(FpvFovSetting);
+            y = SetBar(y, w, "First-person FOV", "Field of view (F8 view)", ref fov, live, calm, 0f, FpvFovText);
+            if (Mathf.Abs(FpvFovFromBar(fov) - FpvFovSetting) > 0.01f)
+                SetFpvFov(FpvFovFromBar(fov));
+            bool inv = SetToggle(ref y, w, "Invert mouse Y", "First person: mouse forward looks down", FpvInvertSetting, live, calm);
+            if (inv != FpvInvertSetting)
+                SetFpvInvert(inv);
             float tilt = TdTiltToBar(TdTiltSetting);
             y = SetBar(y, w, "3D view", "Camera tilt from straight down (F8 view)", ref tilt, live, calm, 0f, TdTiltText);
             if (Mathf.Abs(TdTiltFromBar(tilt) - TdTiltSetting) > 0.01f)

@@ -37,6 +37,8 @@ namespace Arena
         /// The arena direction of a side of the wheel (as the screen shows it now).
         V2 KnuckleWheelDir(V2 side)
         {
+            if (ViewScreenDir(side, out V2 vd))
+                return vd;  // (a camera view: turned with it, Views/ViewMode.cs)
             V2 c = ScreenToArena(knWheelAt), a = ScreenToArena(knWheelAt + side * (40f * scale));
             return (a - c).Normalized();
         }
@@ -78,8 +80,8 @@ namespace Arena
         {
             if (!knWheelOpen || p.Id != game.MyId || p.Weapon.Id != WeaponId.ArcKnuckles || p.KnuckleStance != 0 || p.KnuckleMove == 0)
                 return;
-            V2 c = ScreenToArena(knWheelAt);
-            float px = ScreenToArena(knWheelAt + new V2(10f * scale, 0f)).DistanceTo(c) / 10f;  // arena units per screen pixel at the UI's scale
+            V2 c = pvView ? p.Disp : ScreenToArena(knWheelAt);  // (a camera view: on the floor round you, Views/ViewMode.cs)
+            float px = pvView ? 1f : ScreenToArena(knWheelAt + new V2(10f * scale, 0f)).DistanceTo(c) / 10f;  // arena units per screen pixel at the UI's scale
             float r = KnWheelR * px, hole = KnWheelHole * px;
             bool any = KnuckleWheelSide(out V2 hov);
             bool dash = p.KnuckleMove == 2 || p.KnuckleMove == 4;

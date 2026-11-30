@@ -11,12 +11,59 @@ namespace Arena
     /// weapon pips round you are left out; the crosshair stays in the middle of the screen.
     public partial class ArenaApp
     {
-        const float FpvEye = 26f, FpvFov = 74f;
+        const float FpvEye = 26f, FpvFovDefault = 74f, FpvFovMin = 60f, FpvFovMax = 100f;
         const float FpvMinAim = 70f, FpvMaxAim = 900f, FpvSens = 0.035f;
 
         bool fpvLoaded;
         float fpvSensV = 0.5f;   // Settings > Gameplay > First-person mouse, 0.05..1 (PlayerPrefs "fp_sens"): 0.5 is the default speed, each end 4x slower / faster
         float fpvYaw, fpvPitch = -0.12f;
+        float fpvFovV = FpvFovDefault;  // Settings > Gameplay > First-person FOV, degrees up and down the screen (PlayerPrefs "fp_fov")
+        bool fpvInvertV;                // Settings > Gameplay > Invert mouse Y (PlayerPrefs "fp_invert")
+
+        /// The First-person FOV setting (degrees, FpvFovMin..FpvFovMax), loaded the first time it's asked for.
+        float FpvFovSetting
+        {
+            get
+            {
+                FpvLoad();
+                return fpvFovV;
+            }
+        }
+
+        void SetFpvFov(float deg)
+        {
+            FpvLoad();
+            fpvFovV = Mathf.Clamp(Mathf.Round(deg), FpvFovMin, FpvFovMax);
+            PlayerPrefs.SetFloat("fp_fov", fpvFovV);
+            SavePrefsSoon();  // (a slider)
+        }
+
+        /// Invert mouse Y in first person (mouse forward looks down).
+        bool FpvInvertSetting
+        {
+            get
+            {
+                FpvLoad();
+                return fpvInvertV;
+            }
+        }
+
+        void SetFpvInvert(bool on)
+        {
+            FpvLoad();
+            fpvInvertV = on;
+            PlayerPrefs.SetInt("fp_invert", on ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        /// The FOV as a settings bar's 0..1 and back, and its text.
+        static float FpvFovToBar(float deg) => (deg - FpvFovMin) / (FpvFovMax - FpvFovMin);
+        static float FpvFovFromBar(float v) => Mathf.Round(FpvFovMin + Mathf.Clamp01(v) * (FpvFovMax - FpvFovMin));
+        static string FpvFovText(float v) => FpvFovFromBar(v).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "°";
+
+        /// A wheel steered by the mouse is open (ping, gadget, emote bar, Arc Knuckles): the look waits and the pointer is
+        /// free, so the mouse steers the wheel from the middle of the screen.
+        bool FpvWheelOpen => pingWheelOpen || gadgetWheelOpen || emoteBarOpen || knWheelOpen;
 
         /// This frame: first person on (in a run, with you on the field).
         bool fpvOn => viewNow == ViewMode.FirstPerson;
@@ -81,6 +128,8 @@ namespace Arena
                 return;
             fpvLoaded = true;
             fpvSensV = Mathf.Clamp(PlayerPrefs.GetFloat("fp_sens", 0.5f), 0.05f, 1f);
+            fpvFovV = Mathf.Clamp(PlayerPrefs.GetFloat("fp_fov", FpvFovDefault), FpvFovMin, FpvFovMax);
+            fpvInvertV = PlayerPrefs.GetInt("fp_invert", 0) == 1;
         }
 
         /// Every frame (ViewMode.cs UpdateViews): the mouse look and the cursor lock; `entered`: first person just came on.
@@ -93,7 +142,7 @@ namespace Arena
                 fpvYaw = me.Aim;  // start looking where you were aiming
                 fpvPitch = -0.12f;
             }
-            bool look = fpvOn && !cursorWantPointer && !game.Paused && !chatOpen;
+            bool look = fpvOn && !cursorWantPointer && !game.Paused && !chatOpen && !FpvWheelOpen;
             Cursor.lockState = look ? CursorLockMode.Locked : CursorLockMode.None;
             if (!look)
                 return;
@@ -105,7 +154,7 @@ namespace Arena
             }
             catch (ArgumentException) { }  // (no mouse axes in the Input Manager: no turning)
             fpvYaw = MathX.Fmod(fpvYaw + mx * k + MathX.Pi, MathX.Tau) - MathX.Pi;
-            fpvPitch = Mathf.Clamp(fpvPitch + my * k, -1.25f, 0.6f);
+            fpvPitch = Mathf.Clamp(fpvPitch + (fpvInvertV ? -my : my) * k, -1.25f, 0.6f);
         }
 
         /// The move keys (screen directions, W up) as an arena direction: turned with the camera, or with your look.
@@ -140,7 +189,7 @@ namespace Arena
             float cy = Mathf.Cos(fpvYaw), sy = Mathf.Sin(fpvYaw), cp = Mathf.Cos(fpvPitch), sp = Mathf.Sin(fpvPitch);
             PvBegin(new Vector3(me.Disp.X, me.Disp.Y, FpvEye), new Vector3(cy * cp, sy * cp, sp),
                 new Vector3(-sy, cy, 0f),  // (arena y runs down: a quarter turn clockwise is your right)
-                new Vector3(-cy * sp, -sy * sp, cp), FpvFov, true, 600f, 1600f);
+                new Vector3(-cy * sp, -sy * sp, cp), fpvFovV, true, 600f, 1600f);
         }
 
         /// After the arena (ViewEndWorld): your weapon in front of you, then what's behind you.

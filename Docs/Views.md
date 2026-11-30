@@ -1,9 +1,8 @@
 # Views: top-down, 3D and first person (design)
 
-Status: **step 4 built** (Nov 29): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D view in
-their folders, `Tools/Views/hooks.sh`, the 3D view's first polish, the first real models (the Engineer; every class as a
-figure). Next: more models (enemies, bosses, props: the owner picks), step 5 (first person fully playable).
-
+Status: **step 5 first pass built** (Nov 30): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D
+view in their folders, `Tools/Views/hooks.sh`, the 3D view's polish, the first real models (the Engineer; every class as a
+figure), and first person's first playability fixes. Next: the rest of step 5's audit, more models (the owner picks), step 6.
 ## Goal
 
 - Play the **whole game** in three views and switch between them at any time, to decide which one to keep:
@@ -70,7 +69,12 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    which things get models next (a sheet of previews per batch).
 5. **First person, fully playable**: audit and fix what doesn't work yet (ground-targeted abilities and their reticles,
    dashes and leaps, melee reach, interact prompts, map and minimap, downed/spectating, teammates' markers, menus and the
-   cursor lock); a test per fix where it touches input.
+   cursor lock); a test per fix where it touches input. **First pass built** (the owner's picks from the audit): the ping,
+   gadget, emote and Arc Knuckles wheels free the pointer while open (they were stuck on the locked mouse) and Arc
+   Knuckles' wheel lies round you turned with the camera; teammates out of view get a chevron and name on the crosshair
+   ring (red when downed); hover names pick the standing body under the crosshair; Settings: field of view (60–100°) and
+   invert mouse Y. No tests: these are all in the Unity front end, which the SimTest suites don't build. Still to audit:
+   ground-targeted reticles at long range, dashes and leaps, interact prompts, downed.
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 

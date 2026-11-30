@@ -137,7 +137,9 @@ namespace Arena
             {
                 if (e.Hp <= 0f || game.IsSpawning(e) || Game.IsPlanted(e.Type) || e.Type == EnemyType.SpawnPortal || tagUntil.ContainsKey(e.Id))
                     continue;
-                float d = e.Disp.DistanceTo(m) - e.Radius;
+                float d;
+                if (!ViewPointerOff(e.Disp, e.Radius, out d))  // (a camera view: the body standing under the pointer, Views/ViewMode.cs)
+                    d = e.Disp.DistanceTo(m) - e.Radius;
                 if (d < 10f && d < bestD)
                 {
                     best = e;

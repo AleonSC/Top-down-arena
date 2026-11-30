@@ -553,6 +553,15 @@ namespace Arena
                     float tilt2 = WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), TdTiltToBar(TdTiltSetting));
                     if (Mathf.Abs(TdTiltFromBar(tilt2) - TdTiltSetting) > 0.01f)
                         SetTdTilt(TdTiltFromBar(tilt2));
+                    bool inv2 = SwitchRow(new Rect(x + halfW + 36f, y, halfW, 54f), FpvInvertSetting, "Invert mouse Y", "First person: mouse forward looks down");  // (Views/FirstPerson)
+                    if (inv2 != FpvInvertSetting)
+                        SetFpvInvert(inv2);
+                    DashLine(x, y + 60f, w);
+                    y += 64f;
+                    WinLabel(new Rect(x, y + 6f, halfW - 226f, 48f), "Field of view", "First person (F8 view): " + FpvFovText(FpvFovToBar(FpvFovSetting)));  // (Views/FirstPerson)
+                    float fov2 = WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), FpvFovToBar(FpvFovSetting));
+                    if (Mathf.Abs(FpvFovFromBar(fov2) - FpvFovSetting) > 0.01f)
+                        SetFpvFov(FpvFovFromBar(fov2));
                     DashLine(x, y + 60f, w);
                     y += 64f;
                     // The network port (it used to sit on the main menu): hosting and joining both use it.

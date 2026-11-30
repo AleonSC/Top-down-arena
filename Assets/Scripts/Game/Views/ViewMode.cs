@@ -121,6 +121,50 @@ namespace Arena
         V2 ViewCrosshair() => viewNow == ViewMode.FirstPerson ? FpvScreenMid()
             : viewNow == ViewMode.ThreeD ? ScreenToArena(MouseScreen) : MouseArena();  // (3D: right under the pointer)
 
+        /// A direction on the screen (x right, y up) as an arena direction through a camera view's camera (false: Top-down,
+        /// the flat view's math applies). Arc Knuckles' wheel (ArcKnucklesWheel.cs).
+        bool ViewScreenDir(V2 screen, out V2 dir)
+        {
+            dir = default(V2);
+            if (!pvView || !pvCamReady)
+                return false;
+            V2 f = new V2(pvFwd.x, pvFwd.y), r = new V2(pvRight.x, pvRight.y);
+            if (f.Length < 1e-3f || r.Length < 1e-3f)
+                return false;
+            dir = (f.Normalized() * screen.Y + r.Normalized() * screen.X).Normalized();
+            return true;
+        }
+
+        /// Where the pointer aims on the screen in a camera view (GL pixels, y up): first person's crosshair in the middle,
+        /// the 3D view's pointer.
+        V2 ViewPointerPx => viewNow == ViewMode.FirstPerson ? new V2(UnityEngine.Screen.width / 2f, UnityEngine.Screen.height / 2f) : MouseScreen;
+
+        /// In a camera view: how far the pointer is from a standing body (round `at`, radius r) as the camera shows it, in arena
+        /// units at the body's distance (0 or less: on it); false in Top-down (measure on the floor). Hover names (EnemyTagLook.cs).
+        bool ViewPointerOff(V2 at, float r, out float off)
+        {
+            off = 0f;
+            if (!pvView || !pvCamReady)
+                return false;
+            var c = PvToCam(at.X, at.Y, r + 2f);
+            if (c.z < PvNear + r)
+            {
+                off = float.MaxValue;
+                return true;
+            }
+            float k = pvFocal / c.z;
+            V2 px = new V2(pvCx + c.x * k, pvCy + c.y * k);
+            off = (px - ViewPointerPx).Length / k - r;
+            return true;
+        }
+
+        /// DrawHud, over the arena: the view's own HUD labels (first person: out-of-view teammates' names).
+        void ViewHud()
+        {
+            if (viewNow == ViewMode.FirstPerson)
+                FpvDrawMateNames();
+        }
+
         /// An enemy shot ended (ShotsGone, Juice.cs).
         void ViewFoeShotGone(V2 pos, V2 vel, float radius, byte kind)
         {
