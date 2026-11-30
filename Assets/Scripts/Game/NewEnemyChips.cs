@@ -64,10 +64,7 @@ namespace Arena
             HudCrt(new Rect(r.x + 44f, r.y + 26f, 130f, 14f), JobNames[job], 14, jc);
             var tag = new Rect(r.xMax - 12f - 38f, r.y + 8f, 38f, 17f);
             Ui.Fill(tag, CrtStyle.Gold);
-            bool was = Ui.CrtFont;
-            Ui.CrtFont = true;
-            Ui.Label(tag, "NEW", 15, new Color(0.11f, 0.07f, 0f), TextAnchor.MiddleCenter, false);
-            Ui.CrtFont = was;
+            WcTagText(tag, "NEW", 15, new Color(0.11f, 0.07f, 0f));
             Ui.Label(new Rect(r.x + 14f, r.y + 42f, r.width - 26f, 34f), Game.EnemyNote(t), 12, CrtStyle.Dim, TextAnchor.UpperLeft, true, true);
         }
 

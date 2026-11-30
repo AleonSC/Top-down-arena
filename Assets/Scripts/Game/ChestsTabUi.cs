@@ -40,11 +40,10 @@ namespace Arena
         void DrawWcChests(Player me, float x, float y, bool calm)
         {
             var g = CrtStyle.Gold;
-            DrawWcHead(x, y, "CHESTS", g, calm);
+            DrawWcHead(x, y, "CHESTS", g, calm, "COLLECT ONE FROM HERE, OR WALK THERE FOR FREE");
             int fee = game.ChestCollectFee;
             WcTile(new Rect(x + 646f, y + 16f, 130f, 50f), fee + " G", "FEE TO COLLECT", calm);
             WcTile(new Rect(x + 786f, y + 16f, 132f, 50f), me.Gold.ToString(), "YOUR GOLD", calm);
-            HudCrt(new Rect(x + WcPad + 2f, y + 62f, 600f, 18f), "COLLECT ONE FROM HERE, OR WALK THERE FOR FREE", 16, CrtStyle.Dim);
             float rx = x + WcPad, ry = y + 84f;
             wcChestHot = -1;
             Vector2 mouse = Event.current.mousePosition;

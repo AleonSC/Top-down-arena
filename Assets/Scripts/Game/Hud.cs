@@ -225,7 +225,7 @@ namespace Arena
                     if (DrawWaveCleared(me, sub))  // the squad tally with Ready and Auto-ready (WaveClearedUi.cs)
                     {
                         if (!wcMin)
-                            DrawNewEnemyChips(WcY + WcH + 6f, FxCalm ? 1f : Mathf.Clamp01((Time.unscaledTime - wcBorn - 0.2f) / 0.3f));  // what the next wave brings that you haven't met (NewEnemyChips.cs)
+                            BreakLook(me, () => DrawNewEnemyChips(WcY + WcH + 6f, FxCalm ? 1f : Mathf.Clamp01((Time.unscaledTime - wcBorn - 0.2f) / 0.3f)));  // what the next wave brings that you haven't met (NewEnemyChips.cs)
                         break;
                     }
                     DrawBanner(game.Wave == 0 ? "GET READY" : game.BossNow ? "BOSS CLEARED" : "WAVE " + game.ShownWave + " CLEARED", sub, game.BossNow ? CrtStyle.Gold : Ui.Accent);
@@ -448,6 +448,12 @@ namespace Arena
         /// Glowing text in the CRT font (the HUD's screen text).
         void HudCrt(Rect r, string text, int size, Color c, TextAnchor align = TextAnchor.MiddleLeft)
         {
+            if (breakSans)  // a between-waves screen in the lobby's look (BreakLook.cs)
+            {
+                int s = SansSize(size);
+                Ui.Label(r, LobbyKit.Truncate(text, s, r.width), s, c, align, true);
+                return;
+            }
             bool was = Ui.CrtFont;
             Ui.CrtFont = true;
             CrtUi.Text(r, text, size, c, align, false, FxCalm);
