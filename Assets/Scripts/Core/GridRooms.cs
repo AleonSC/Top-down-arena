@@ -6,14 +6,14 @@ namespace Arena
     public static partial class Expansion
     {
         public const int GridCell = 600;  // one cell: a 6 x 6 tile room
-        public const int GridX0 = -100, GridY0 = -450;  // the lattice origin: the core's top-left corner. Every grid room's walls sit on lines GridCell apart from here.
+        public const int GridX0 = -100, GridY0 = -150;  // the lattice origin: the core's top-left corner. Every grid room's walls sit on lines GridCell apart from here.
 
-        /// The core (Docs/GridRooms.md): the start room made 3 x 3 cells (1800 x 1800) by four rooms round it, built free when a Grid run begins, with the
+        /// The core (Docs/GridRooms.md): the start room made 3 x 2 cells (1800 x 1200) by four rooms round it, built free when a Grid run begins, with the
         /// walls between them and the start room open. Every wall of the core has a door spot on each cell.
         public static List<ExpansionRoom> GridCore() => new List<ExpansionRoom>
         {
-            new ExpansionRoom { Parent = 0, X = -100, Y = -450, W = 1800, H = 450, Kind = RoomKind.Combat },
-            new ExpansionRoom { Parent = 0, X = -100, Y = 900, W = 1800, H = 450, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = -100, Y = -150, W = 1800, H = 150, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = -100, Y = 900, W = 1800, H = 150, Kind = RoomKind.Combat },
             new ExpansionRoom { Parent = 0, X = -100, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat },
             new ExpansionRoom { Parent = 0, X = 1600, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat },
         };
