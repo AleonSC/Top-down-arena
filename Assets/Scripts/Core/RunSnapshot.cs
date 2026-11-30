@@ -73,7 +73,11 @@ namespace Arena
 
         /// Put the snapshot's state on the live game. Returns null when it worked, or what went wrong (nothing changed then).
         /// `notes`: what was skipped (fields or methods that no longer exist), "" when everything matched.
-        public static string Restore(Game g, byte[] data, out string notes)
+        public static string Restore(Game g, byte[] data, out string notes) => Restore(g, data, out notes, null);
+
+        /// `keep`: fields left as they are on the live game (a rejoining guest's own machine-local state, Rejoin.cs). A load
+        /// with one is a rejoin, not a dev load: the run still counts.
+        public static string Restore(Game g, byte[] data, out string notes, Func<FieldInfo, bool> keep)
         {
             notes = "";
             Dictionary<string, object> fields;
@@ -98,6 +102,8 @@ namespace Arena
                     missing++;
                     continue;
                 }
+                if (keep != null && keep(f))
+                    continue;
                 try
                 {
                     f.SetValue(g, Fit(kv.Value, f.FieldType));
@@ -107,7 +113,7 @@ namespace Arena
                     missing++;
                 }
             }
-            g.AfterSnapshotLoad();
+            g.AfterSnapshotLoad(keep == null);
             if (missing > 0)
                 notes += missing + " old field" + (missing == 1 ? "" : "s") + " skipped";
             if (reader.Dropped > 0)
@@ -979,12 +985,13 @@ namespace Arena
     {
         /// Tidy-up after RunSnapshot.Restore: drop timed actions whose code changed since, rebuild the prop grid, no sounds from
         /// before, and the run no longer counts for records.
-        internal void AfterSnapshotLoad()
+        internal void AfterSnapshotLoad(bool devLoad = true)
         {
             katanaLater.RemoveAll(l => l.Run == null);
             System.Threading.Interlocked.Increment(ref PropStamp);
             Sounds.Clear();
-            DevUsed("loaded a run snapshot");
+            if (devLoad)
+                DevUsed("loaded a run snapshot");
         }
     }
 }

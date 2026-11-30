@@ -249,6 +249,30 @@ namespace Arena
             session.Broadcast(Proto.End(w));
         }
 
+        /// Send one ability slot as the host has it to that player's own game, which runs its own cooldowns: for a change
+        /// made on the host only (a refund, a cooldown restarted late). Solo and the host's own slots need nothing.
+        void SendSlot(Player p, int slot)
+        {
+            if (!IsHost || p.Id == MyId || slot < 0 || slot >= p.Slots.Length)
+                return;
+            var s = p.Slots[slot];
+            var w = Proto.Begin(Msg.SlotSet);
+            w.Write(p.Id);
+            w.Write((byte)slot);
+            w.Write((byte)Math.Max(0, Math.Min(255, s.Charges)));
+            w.Write(s.Timer);
+            session.Broadcast(Proto.End(w));
+        }
+
+        void ApplySlotSet(int slot, int charges, float timer)
+        {
+            if (Me == null || slot < 0 || slot >= Me.Slots.Length)
+                return;
+            var s = Me.Slots[slot];
+            s.Charges = Math.Min(s.MaxCharges, charges);
+            s.Timer = Math.Max(0f, timer);
+        }
+
         void ApplyCooldownCut(Player p, AbilityId id, float share)
         {
             foreach (var s in p.Slots)

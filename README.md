@@ -2863,9 +2863,18 @@ new random loadout and **x** removes it. Click a bot's card (it gets a gold rim)
 ability in the loadout panel, just like your own; click your own card to go back. With a bot's card chosen, type in the **Bot name** box above its preview to rename it. In the Hangout, bots stroll about the room and play emotes now and then (any emote, whatever their rank). Bots leave when you leave the lobby. A run with bots in the party isn't saved and isn't
 counted in Records, XP or ranks, like the F1 bot. It still plays like any run: a Campaign with bots is on the Expanding arena, with building rounds and lives.
 
-Without Tailscale, the host can forward **TCP port 7777** on their router to their PC and give the friend
-their public IP. On the same Wi-Fi, use the host's local `192.168.x.x` address. Windows Firewall may ask
+Without Tailscale: when you host, the game asks your router to open its port (UPnP) and the **!** popup's **Internet** line
+says how it went. Gold, with an address: give your friend that address. Red: forward **TCP port 7777** on your router to your PC
+by hand (or use Tailscale). The friend can type the address with a port (`203.0.113.5:7777`), a name, or an IPv6 address
+(`[2001:db8::1]:7777`). On the same Wi-Fi, use the host's local `192.168.x.x` address. Windows Firewall may ask
 the host to allow the game the first time they host; click **Allow**.
+
+**Dropping out and coming back.** If a friend's connection drops mid-run, their character leaves the run but keeps its seat.
+They join again with the **same name** and go straight back into the run as they were (level, cards, gold, class). A run saved
+while someone is away keeps their seat too. Someone new still can't join a run in progress. A guest whose link goes silent
+is dropped after 12 s. A slow guest no longer stalls the host: their data queues up and they skip snapshots until they catch up.
+When the host closes the game, guests see "The host closed the game."; a full game says it's full; a pause ends when the
+player who paused leaves.
 
 ### Lag chart (F5)
 

@@ -33,7 +33,15 @@ namespace Arena
         {
             public int Id;
             public TcpClient Tcp;
-            public NetworkStream Stream;
+            public Socket Sock;        // TCP: sends go out on a worker (BeginSend), so a slow peer never stalls the game (its bytes wait in Out)
+            public byte[] Out = new byte[0];  // TCP: framed bytes not handed to the socket yet, Out[OutStart..OutEnd)
+            public int OutStart, OutEnd;
+            public byte[] Chunk;       // TCP: the bytes of the send in flight (Out may move meanwhile)
+            public volatile int InFlight;      // its size, 0 when no send is in flight
+            public volatile bool SendFailed;   // the worker saw the link fail
+            public DateTime SendStarted;       // when the send in flight began
+            public int OutPending => OutEnd - OutStart + InFlight;
+            public bool Stuck;         // dropped for not taking our bytes: no last flush on the hang-up
             public Conn Remote;                                // loopback: the other end (null until the host accepts)
             public NetPeer Owner;                              // loopback: the peer this end belongs to
             public readonly Queue<byte[]> Inbox = new Queue<byte[]>();    // loopback: messages sent here, not yet read
@@ -50,14 +58,19 @@ namespace Arena
         /// A quiet link sends an empty frame this often, and a peer heard nothing from for PeerTimeout is dropped:
         /// a Wi-Fi drop otherwise leaves a half-open connection holding its lobby seat forever.
         public const double KeepAliveEvery = 2.0;
-        public static double PeerTimeout = 30.0;  // (the sim tests step games slower than real time and turn it off)
+        public static double PeerTimeout = 12.0;  // (the sim tests step games slower than real time and turn it off)
         DateTime lastPoll = DateTime.UtcNow;
 
         /// Host: how long a connection may stay without a Hello the game accepted, and the biggest frame it may send meanwhile.
         public const double HelloTimeout = 10.0;
         const int UngreetedMaxFrame = 1 << 16;
-        /// How long a send may block on a peer that stopped reading (a frozen or sleeping machine) before it is dropped.
-        public const int SendTimeoutMs = 2000;
+        /// Sends never block: what a peer's link can't take yet waits in its queue. A peer whose queue hasn't moved for
+        /// SendStuck seconds (a frozen or sleeping machine), or holds more than MaxBacklog bytes, is dropped.
+        public const double SendStuck = 10.0;
+        public const int MaxBacklog = 8 << 20;
+        /// A peer with more than this queued is "backlogged": the game skips its full-state snapshots (the next one
+        /// replaces them anyway) so a slow link catches up instead of falling seconds behind (Backlogged, BroadcastState).
+        public const int BacklogBytes = 48 << 10;
 
         /// Host: the game accepted this connection's Hello (it is in the lobby): no more join timeout or small-frame limit.
         public void Greet(int peer)
@@ -76,8 +89,7 @@ namespace Arena
         public int MaxClients = 1;
 
         TcpListener listener;
-        TcpClient pendingClient;
-        Task connectTask;
+        Task<TcpClient> connectTask;
         DateTime connectStarted;
         readonly Dictionary<int, Conn> conns = new Dictionary<int, Conn>();
         /// Host: the guests whose Hello the game accepted (Greet), not a connection still in its handshake (a run snapshot
@@ -134,9 +146,106 @@ namespace Arena
                 }
             }
             var peer = new NetPeer { IsHost = true };
-            peer.listener = new TcpListener(IPAddress.Any, port);
-            peer.listener.Start();
+            peer.listener = Listen(port);
             return peer;
+        }
+
+        /// Listen on IPv6 and IPv4 at once where the machine can (a friend may only have an IPv6 route), else IPv4 only.
+        /// A port already in use is still an error for the caller.
+        static TcpListener Listen(int port)
+        {
+            TcpListener l = null;
+            try
+            {
+                l = new TcpListener(IPAddress.IPv6Any, port);
+                l.Server.DualMode = true;
+                l.Start();
+                return l;
+            }
+            catch (SocketException e) when (e.SocketErrorCode == SocketError.AddressAlreadyInUse)
+            {
+                l?.Stop();
+                throw;
+            }
+            catch (Exception)
+            {
+                l?.Stop();  // (no IPv6 here, or no dual mode)
+            }
+            l = new TcpListener(IPAddress.Any, port);
+            l.Start();
+            return l;
+        }
+
+        /// What a player typed to join, split into a host and a port: "1.2.3.4", "1.2.3.4:7777", "name.example.com:7777",
+        /// "[2001:db8::1]:7777" or a bare IPv6 address. A missing or bad port gives `port` back. Leading "tcp://" and
+        /// spaces are dropped.
+        public static void ParseAddress(string text, int defaultPort, out string host, out int port)
+        {
+            host = (text ?? "").Trim();
+            port = defaultPort;
+            int scheme = host.IndexOf("://", StringComparison.Ordinal);
+            if (scheme >= 0)
+                host = host.Substring(scheme + 3);
+            host = host.TrimEnd('/');
+            string portText = null;
+            if (host.StartsWith("["))
+            {
+                int close = host.IndexOf(']');
+                if (close > 0)
+                {
+                    if (close + 1 < host.Length && host[close + 1] == ':')
+                        portText = host.Substring(close + 2);
+                    host = host.Substring(1, close - 1);
+                }
+            }
+            else
+            {
+                int colon = host.IndexOf(':');
+                if (colon >= 0 && colon == host.LastIndexOf(':'))  // one colon: host:port (two or more: a bare IPv6 address)
+                {
+                    portText = host.Substring(colon + 1);
+                    host = host.Substring(0, colon);
+                }
+            }
+            int p;
+            if (portText != null && int.TryParse(portText.Trim(), out p) && p > 0 && p < 65536)
+                port = p;
+            host = host.Trim();
+        }
+
+        /// Resolve the name off the main thread (a slow DNS must not freeze the game) and try its addresses, IPv4 first.
+        static async Task<TcpClient> ConnectTo(string host, int port)
+        {
+            IPAddress one;
+            IPAddress[] addrs = IPAddress.TryParse(host, out one) ? new[] { one }
+                : await Dns.GetHostAddressesAsync(host).ConfigureAwait(false);
+            Array.Sort(addrs, (a, b) => (a.AddressFamily == AddressFamily.InterNetwork ? 0 : 1).CompareTo(b.AddressFamily == AddressFamily.InterNetwork ? 0 : 1));
+            Exception last = null;
+            foreach (var a in addrs)
+            {
+                var t = new TcpClient(a.AddressFamily);
+                try
+                {
+                    await t.ConnectAsync(a, port).ConfigureAwait(false);
+                    return t;
+                }
+                catch (Exception e)
+                {
+                    last = e;
+                    t.Close();
+                }
+            }
+            throw last ?? new SocketException((int)SocketError.HostNotFound);
+        }
+
+        /// Give up on a connect still under way: whatever it ends with is closed, whenever that is.
+        static void Abandon(Task<TcpClient> t)
+        {
+            t?.ContinueWith(x =>
+            {
+                if (x.Status == TaskStatus.RanToCompletion)
+                    x.Result?.Close();
+            });
         }
 
         /// No network at all: a host nobody can reach (the lobby's loadout preview, Showcase).
@@ -147,8 +256,7 @@ namespace Arena
             if (Loopback)
                 return new NetPeer { IsHost = false, loopPort = port, loopJoining = true };
             var peer = new NetPeer { IsHost = false };
-            peer.pendingClient = new TcpClient();
-            peer.connectTask = peer.pendingClient.ConnectAsync(host, port);
+            peer.connectTask = ConnectTo(host, port);
             peer.connectStarted = DateTime.UtcNow;
             return peer;
         }
@@ -169,7 +277,7 @@ namespace Arena
                     try
                     {
                         tcp = listener.AcceptTcpClient();
-                        if (conns.Count >= MaxClients)
+                        if (conns.Count >= MaxClients + 2)  // (the slack lets the game say "full" itself, and a rejoiner in while its old link times out)
                         {
                             tcp.Close();
                             continue;
@@ -189,28 +297,30 @@ namespace Arena
             {
                 if (connectTask.IsCompleted)
                 {
-                    bool ok = !connectTask.IsFaulted && !connectTask.IsCanceled && pendingClient.Connected;
+                    var tcp = connectTask.Status == TaskStatus.RanToCompletion ? connectTask.Result : null;
+                    bool ok = tcp != null && tcp.Connected;
                     connectTask = null;
                     if (ok)
                     {
                         try
                         {
-                            AddConn(1, pendingClient);
+                            AddConn(1, tcp);
                         }
                         catch (Exception)
                         {
                             ok = false;  // (reset as soon as it connected)
-                            pendingClient.Close();
                         }
                     }
                     if (!ok)
+                    {
+                        tcp?.Close();
                         events.Add(new NetEvent { Type = NetEventType.ConnectFailed });
-                    pendingClient = ok ? null : pendingClient;
+                    }
                 }
                 else if ((DateTime.UtcNow - connectStarted).TotalSeconds > ConnectTimeout)
                 {
+                    Abandon(connectTask);
                     connectTask = null;
-                    pendingClient.Close();
                     events.Add(new NetEvent { Type = NetEventType.ConnectFailed });
                 }
             }
@@ -220,6 +330,9 @@ namespace Arena
             lastPoll = now;
             foreach (var c in conns.Values)
             {
+                Flush(c);
+                if (c.InFlight > 0 && (now - c.SendStarted).TotalSeconds > SendStuck && !stalled)
+                    c.Dead = c.Stuck = true;  // it stopped taking our bytes (a frozen or sleeping machine)
                 Read(c);
                 if (IsHost && !c.Greeted && (now - c.Since).TotalSeconds > HelloTimeout)
                     c.Dead = true;  // connected but never joined (a half-open or silent connection would hold a seat)
@@ -271,7 +384,7 @@ namespace Arena
             {
                 if (j.RemoteClosed)
                     continue;  // (it gave up before we got to it)
-                if (conns.Count >= MaxClients)
+                if (conns.Count >= MaxClients + 2)  // (as the TCP listener: the game itself says "full")
                 {
                     j.RemoteClosed = true;
                     continue;
@@ -291,7 +404,10 @@ namespace Arena
         void Hangup(Conn c)
         {
             if (c.Tcp != null)
+            {
+                LastFlush(c);  // (a Reject or Goodbye queued just before the hang-up still reaches them)
                 c.Tcp.Close();
+            }
             if (c.Remote != null)
                 c.Remote.RemoteClosed = true;
             c.Dead = true;
@@ -300,11 +416,9 @@ namespace Arena
         void AddConn(int id, TcpClient tcp)
         {
             tcp.NoDelay = true;  // (any of these can throw on a link reset at once: the callers catch it)
-            tcp.SendTimeout = SendTimeoutMs;  // a peer that stops reading can't freeze the game inside Send (it times out and is dropped)
             tcp.SendBufferSize = 1 << 18;
             tcp.ReceiveBufferSize = 1 << 18;
-            var stream = tcp.GetStream();
-            conns[id] = new Conn { Id = id, Tcp = tcp, Stream = stream };
+            conns[id] = new Conn { Id = id, Tcp = tcp, Sock = tcp.Client };
             events.Add(new NetEvent { Type = NetEventType.Connected, Peer = id });
         }
 
@@ -319,7 +433,7 @@ namespace Arena
             }
             try
             {
-                var sock = c.Tcp.Client;
+                var sock = c.Sock;
                 if (sock.Poll(0, SelectMode.SelectRead) && sock.Available == 0)
                 {
                     c.Dead = true;  // remote closed the connection
@@ -329,8 +443,11 @@ namespace Arena
                 {
                     if (c.Len == c.Buf.Length)
                         Array.Resize(ref c.Buf, c.Buf.Length * 2);
-                    int n = c.Stream.Read(c.Buf, c.Len, c.Buf.Length - c.Len);
-                    if (n <= 0)
+                    SocketError err;
+                    int n = sock.Receive(c.Buf, c.Len, c.Buf.Length - c.Len, SocketFlags.None, out err);
+                    if (err == SocketError.WouldBlock)
+                        break;
+                    if (err != SocketError.Success || n <= 0)
                     {
                         c.Dead = true;
                         return;
@@ -429,29 +546,106 @@ namespace Arena
                     c.Unsent.Add(copy);
                 return;
             }
-            try
+            int len = size + 4;
+            if (c.OutPending + len > MaxBacklog)
             {
-                int len = size + 4;
-                if (sendFrame.Length < len)
-                    sendFrame = new byte[Math.Max(len, sendFrame.Length * 2)];
-                sendFrame[0] = (byte)size;  // (little-endian length, as BitConverter.ToInt32 reads it)
-                sendFrame[1] = (byte)(size >> 8);
-                sendFrame[2] = (byte)(size >> 16);
-                sendFrame[3] = (byte)(size >> 24);
-                Buffer.BlockCopy(data, 0, sendFrame, 4, size);
-                c.Stream.Write(sendFrame, 0, len);
-                BytesOut += len;
-                c.LastOut = DateTime.UtcNow;
+                c.Dead = c.Stuck = true;  // far behind: a link this slow can't keep up with the game
+                return;
             }
-            catch (IOException)
+            // Queue the frame (the length, little-endian as BitConverter.ToInt32 reads it, then the message), then send
+            // what the socket takes now; the rest goes on the next Flush.
+            if (c.OutEnd == c.OutStart)
+                c.OutStart = c.OutEnd = 0;
+            if (c.OutEnd + len > c.Out.Length)
+            {
+                int pending = c.OutEnd - c.OutStart;
+                var buf = c.Out.Length >= pending + len ? c.Out : new byte[Math.Max(pending + len, Math.Max(4096, c.Out.Length * 2))];
+                Buffer.BlockCopy(c.Out, c.OutStart, buf, 0, pending);
+                c.Out = buf;
+                c.OutStart = 0;
+                c.OutEnd = pending;
+            }
+            c.Out[c.OutEnd] = (byte)size;
+            c.Out[c.OutEnd + 1] = (byte)(size >> 8);
+            c.Out[c.OutEnd + 2] = (byte)(size >> 16);
+            c.Out[c.OutEnd + 3] = (byte)(size >> 24);
+            Buffer.BlockCopy(data, 0, c.Out, c.OutEnd + 4, size);
+            c.OutEnd += len;
+            Flush(c);
+        }
+
+        /// The biggest send handed to the socket at once.
+        const int ChunkMax = 1 << 18;
+
+        /// Hand the next part of a TCP peer's queue to the socket, on a worker (BeginSend): never waits here, even when
+        /// the peer stops reading (Mono's Socket.Send waits for every byte, even on a non-blocking socket). One send in
+        /// flight at a time; the next starts on the next Flush after it's done (each SendFrame and each Poll).
+        void Flush(Conn c, bool closing = false)
+        {
+            if (c.Sock == null || c.Dead && !closing)
+                return;
+            if (c.SendFailed)
             {
                 c.Dead = true;
+                return;
             }
-            catch (ObjectDisposedException)
+            int n = Math.Min(c.OutEnd - c.OutStart, ChunkMax);
+            if (c.InFlight > 0 || n <= 0)
+                return;
+            if (c.Chunk == null || c.Chunk.Length < n)
+                c.Chunk = new byte[Math.Max(n, 16384)];
+            Buffer.BlockCopy(c.Out, c.OutStart, c.Chunk, 0, n);
+            c.OutStart += n;
+            c.InFlight = n;
+            c.SendStarted = DateTime.UtcNow;
+            BytesOut += n;
+            try
             {
+                c.Sock.BeginSend(c.Chunk, 0, n, SocketFlags.None, SendDone, c);
+            }
+            catch (Exception)
+            {
+                c.InFlight = 0;
                 c.Dead = true;
             }
         }
+
+        static void SendDone(IAsyncResult ar)
+        {
+            var c = (Conn)ar.AsyncState;
+            try
+            {
+                c.Sock.EndSend(ar);
+            }
+            catch (Exception)
+            {
+                c.SendFailed = true;  // (reset, or closed by us)
+            }
+            c.InFlight = 0;
+        }
+
+        /// Before hanging up: give what's still queued (a Reject, a Goodbye) a short chance to go out.
+        void LastFlush(Conn c)
+        {
+            if (c.Sock == null || c.Stuck)
+                return;
+            var until = DateTime.UtcNow.AddMilliseconds(300);
+            while (c.OutPending > 0 && !c.SendFailed && DateTime.UtcNow < until)
+            {
+                Flush(c, true);
+                System.Threading.Thread.Sleep(1);
+            }
+        }
+
+        /// The bytes waiting to go to a peer (0 when its link keeps up). The lag chart shows it (LagNet.cs).
+        public int Pending(int peer)
+        {
+            Conn c;
+            return conns.TryGetValue(peer, out c) ? c.OutPending : 0;
+        }
+
+        /// A peer far enough behind that a full-state snapshot should skip it this time (BacklogBytes).
+        public bool Backlogged(int peer) => Pending(peer) > BacklogBytes;
 
         readonly List<int> broadcastIds = new List<int>();  // reused by Broadcast
 
@@ -459,14 +653,53 @@ namespace Arena
 
         /// To every connection, except (host) one whose Hello the game hasn't accepted yet: it gets only the handshake's
         /// direct replies (Welcome, Reject, Pong) until Greet, which comes before the Lobby broadcast that follows a Hello.
-        public void Broadcast(byte[] data, int length)
+        public void Broadcast(byte[] data, int length) => Broadcast(data, length, false);
+
+        /// Broadcast a full-state message (the snapshot): a backlogged peer skips this one, as the next replaces it.
+        /// Returns true when someone skipped it (the caller makes the next one whole: its coins go as changes, Coins.cs).
+        public bool BroadcastState(byte[] data, int length) => Broadcast(data, length, true);
+
+        bool Broadcast(byte[] data, int length, bool state)
         {
+            bool skipped = false;
             broadcastIds.Clear();
             foreach (var c in conns.Values)
                 if (!IsHost || c.Greeted)
-                    broadcastIds.Add(c.Id);
+                {
+                    if (state && c.OutPending > BacklogBytes)
+                        skipped = true;
+                    else
+                        broadcastIds.Add(c.Id);
+                }
             foreach (int id in broadcastIds)
                 Send(id, data, length);
+            return skipped;
+        }
+
+        /// Host: a connection that just said Hello takes back the id of a player who dropped out of the run (a rejoin), so
+        /// every owner, slot and list keyed by that player's id stays theirs. A connection still on that id (a link that
+        /// died quietly and hasn't timed out yet) is hung up first, with no Disconnected event: the game has seen to it.
+        public bool Rebind(int from, int to)
+        {
+            Conn c, old;
+            if (from == to || !conns.TryGetValue(from, out c))
+                return false;
+            if (conns.TryGetValue(to, out old))
+            {
+                Hangup(old);
+                conns.Remove(to);
+            }
+            conns.Remove(from);
+            c.Id = to;
+            conns[to] = c;
+            return true;
+        }
+
+        /// How long since anything was heard from a peer (seconds; 0 for one we don't have).
+        public double SilentFor(int peer)
+        {
+            Conn c;
+            return conns.TryGetValue(peer, out c) ? (DateTime.UtcNow - c.LastIn).TotalSeconds : 0.0;
         }
 
         public void Kick(int peer)
@@ -494,10 +727,8 @@ namespace Arena
                 }
             if (listener != null)
                 listener.Stop();
-            if (pendingClient != null)
-                pendingClient.Close();
+            Abandon(connectTask);
             listener = null;
-            pendingClient = null;
             connectTask = null;
         }
 
