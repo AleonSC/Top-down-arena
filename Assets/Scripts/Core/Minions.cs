@@ -241,6 +241,28 @@ namespace Arena
             Minions.Remove(m.Id);
         }
 
+        /// A weapon companion's arrival sound (CompanionSoundBank.cs). Glyphs (GlyphScribe covers them) and wolves (WolfPack.cs) have none.
+        static Sfx CompanionRise(MinionKind k)
+        {
+            switch (k)
+            {
+                case MinionKind.Golem: return Sfx.GolemRise;
+                case MinionKind.Guard: return Sfx.GuardRise;
+                case MinionKind.Bear: return Sfx.BearRise;
+                case MinionKind.Wyvern: return Sfx.WyvernRise;
+                case MinionKind.Sprite: return Sfx.SpriteRise;
+                case MinionKind.Treant: return Sfx.TreantRise;
+                case MinionKind.Wisp: return Sfx.WispRise;
+                case MinionKind.Imp: return Sfx.ImpRise;
+                case MinionKind.ArcShard: return Sfx.ShardRise;
+                case MinionKind.ArcBlade: return Sfx.BladeRise;
+                case MinionKind.Nimbus: return Sfx.NimbusRise;
+                case MinionKind.BumbleBot: return Sfx.BumbleRise;
+                case MinionKind.LightOrb: return Sfx.LightOrbRise;
+                default: return Sfx.None;
+            }
+        }
+
         void TickMinions(float dt)
         {
             // Summoner weapons keep their companions topped up; the totem staff plants totems.
@@ -284,6 +306,9 @@ namespace Arena
                         var m = SpawnMinion(kind, p, p.Pos + RandDir() * 30f, kind == MinionKind.Golem ? GolemLife : -1f, true);
                         if (kind == MinionKind.LightOrb)
                             m.Ang = MathX.Tau * have / Math.Max(1, want);
+                        var rise = CompanionRise(kind);
+                        if (rise != Sfx.None)
+                            BroadcastSound(rise);  // its arrival (CompanionSoundBank.cs)
                         p.CompanionCd = kind == MinionKind.Imp ? w.CompanionRespawn / (1f + 0.5f * extra) / p.Stats.ImpRateMult : kind == MinionKind.Glyph ? 0.05f : 0.3f;  // (Imp Horde: faster; the glyphs all but at once)
                     }
                 }

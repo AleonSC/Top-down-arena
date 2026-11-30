@@ -31,21 +31,21 @@ namespace Arena
                 Sound = Sfx.None, AreaDesc = "the waves and the Tempest 25% bigger" },
             new WeaponDef { Id = WeaponId.StormHammer, BotAlt = StormHammerBotAlt, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 2, Speed = 460f, Life = 1.1f, Damage = 40f, BotRange = 260f, ExtraDesc = "+15% hammer damage, and the electrified enemy arcs to 1 more enemy", Name = "Storm Hammer", FireInterval = 0.7f,
                 Desc = "Primary Fire: Throw a hammer that smashes one enemy and arcs lightning to its neighbours.",
-                Sound = Sfx.SpellZap, AreaDesc = "the electrified enemy's lightning reaches 25% farther" },
+                Sound = Sfx.HammerHurl, AreaDesc = "the electrified enemy's lightning reaches 25% farther" },
             // Healer
             new WeaponDef { Id = WeaponId.RadiantOrb, Range = (g, p, w, x) => g.RadiantReach(p), Kit = Kit.Elementalist, Role = Role.Healer, Choice = 0, Damage = 8f, Reach = 520f, BotRange = 300f, ExtraDesc = "+1 light orb that circles your Radiant Orb (you, when it's not out), hurting enemies and healing allies it touches", Name = "Radiant Orb", FireInterval = 0.2f,
                 Desc = "Primary Fire: Hold to guide an orb of light: it burns enemies and heals allies it passes over.",
                 Sound = Sfx.SpellHoly, BarrageDesc = "+1 light orb per stack that circles your orb, hurting enemies and healing allies it touches" },
             new WeaponDef { Id = WeaponId.ChainLight, Cone = true, Range = (g, p, w, x) => LightConeLength(p, x), Kit = Kit.Elementalist, Role = Role.Healer, Choice = 1, Damage = 40f, BotRange = 240f, ExtraDesc = "+25% damage and a 15% longer cone", Name = "Chain Light", FireInterval = 0.5f,
                 Desc = "Primary Fire: A cone of light whose damage is shared between every enemy in it.",
-                Sound = Sfx.SpellZap, AreaDesc = "the cone of light 25% wider", Mods = WeaponMods.Say(ModId.Homing, "the cone of light 15% narrower and 10% stronger per stack, instead of bending shots: fewer enemies share its damage"), BarrageDesc = "+1 cone of light beside the first, sharing its own damage. Reaches more enemies; a lone one is still in one cone" },
+                Sound = Sfx.ChainLightCone, AreaDesc = "the cone of light 25% wider", Mods = WeaponMods.Say(ModId.Homing, "the cone of light 15% narrower and 10% stronger per stack, instead of bending shots: fewer enemies share its damage"), BarrageDesc = "+1 cone of light beside the first, sharing its own damage. Reaches more enemies; a lone one is still in one cone" },
             new WeaponDef { Id = WeaponId.Nimbus, Range = (g, p, w, x) => NimbusReach(p), BotAlt = NimbusBotAlt, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 2, Damage = 16f, Reach = 380f, BotRange = 300f, ExtraDesc = "+1 lightning strike on every click, landing in a ring round the cloud", Name = "Nimbus", FireInterval = 0.6f,
                 Desc = "Primary Fire: A storm cloud over your cursor: click to call lightning, and its rain heals allies and soaks enemies.\n\nAlternative Fire: The cloud becomes a hurricane that drags enemies in and heals allies.",
-                Sound = Sfx.SpellZap, AreaDesc = "the strike, the rain and the hurricane are 25% wider",
+                Sound = Sfx.NimbusBolt, AreaDesc = "the strike, the rain and the hurricane are 25% wider",
                 Companion = MinionKind.Nimbus, CompanionCount = 1 },
             new WeaponDef { Id = WeaponId.StaticShock, Range = (g, p, w, x) => StaticHand(p, p.Pos).DistanceTo(p.Pos) + StaticRangeOf(p), BotAlt = StaticShockBotAlt, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 3, Damage = 24f, Reach = Game.StaticRange, BotRange = 190f, ExtraDesc = "+1 enemy wired into the circuit and 15% more shock", Name = "Static Shock", FireInterval = Game.StaticTick,
                 Desc = "Primary Fire: Hold for a short cone of static that wires enemies into one circuit and shocks them, harder the longer they stay. Teammates it touches get Overcharge: faster movement and shots for 10 s.\n\nAlternative Fire: Arc Cannon: a giant ball of lightning rolls through everyone to your cursor and bursts into a stunning shock.",
-                Sound = Sfx.SpellZap, AreaDesc = "the cone and the Arc Cannon's burst 25% bigger" },
+                Sound = Sfx.StaticCrackle, AreaDesc = "the cone and the Arc Cannon's burst 25% bigger" },
             // DPS
             new WeaponDef { Id = WeaponId.Fireball, Charge = true, BotAlt = BallBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult * PierceReach(p), Kit = Kit.Elementalist, Role = Role.Dps, Choice = 0, Speed = 560f, Life = 0.85f, Damage = 16f, BotRange = 390f, ExtraDesc = "+1 fireball, fanned out", Name = "Fireball", FireInterval = Game.BallRecover,
                 Desc = "Primary Fire: Tap to spam small fireballs; hold to grow a big, slow one that rolls through enemies, sets them burning and bursts at the end.\n\nAlternative Fire: Swirl: the fireball whips once round you, hitting everything and eating enemy shots, and leaves a ring of fire.",
@@ -55,7 +55,7 @@ namespace Arena
                 Sound = Sfx.SpellZap, AreaDesc = "the tagging cone 25% wider", BarrageDesc = "+2 tags a stack (up to 16), and the chain grows with them" },
             new WeaponDef { Id = WeaponId.IceShards, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 2, Speed = 520f, Life = 1f, Damage = 7f, ExtraDesc = "+1 shard a cast, +2 in orbit, and faster launches", Name = "Ice Shards", FireInterval = 0.3f,
                 Desc = "Primary Fire: Ice shards orbit you, then launch homing at nearby enemies.",
-                Sound = Sfx.SpellArcane },
+                Sound = Sfx.IceShardsLaunch },
             new WeaponDef { Id = WeaponId.Stonespear, BotAlt = StonespearBotAlt, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 3, Speed = 900f, Life = 0.6f, Damage = 24f, BotRange = 420f, ExtraDesc = "+1 spear a side, and each click throws one more", Name = "Stonespear", FireInterval = 0.18f,
                 Desc = "Primary Fire: Slam the ground, then throw the earth spears that rise from it, one per click.\n\nAlternative Fire: Hurl every spear at once.",
                 Sound = Sfx.None, BarrageDesc = "each throw also flings a fanned copy of the spear (60% damage) that uses none up" },
@@ -69,10 +69,10 @@ namespace Arena
             // The Fireball's variants (Variants.cs; ElementBalls.cs)
             new WeaponDef { Id = WeaponId.Waterball, Charge = true, BotAlt = BallBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult * PierceReach(p), Kit = Kit.Elementalist, Role = Role.Dps, Choice = 4, Speed = 540f, Life = 0.85f, Damage = 13f, BotRange = 390f, ExtraDesc = "+1 waterball, fanned out", Name = "Waterball", Variant = true, FireInterval = Game.BallRecover,
                 Desc = "Primary Fire: Tap to spam small water balls; hold to grow a big one that soaks everything it rolls through (wet enemies are slowed) and splashes at the end.\n\nAlternative Fire: Swirl: the water ball whips once round you, shoving everything out and soaking it, and eats enemy shots.",
-                Sound = Sfx.WwSplash },
+                Sound = Sfx.WaterballLob },
             new WeaponDef { Id = WeaponId.Earthball, Charge = true, BotAlt = BallBotAlt, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 5, Speed = 480f, Life = 0.85f, Damage = 22f, BotRange = 380f, ExtraDesc = "+1 earthball, fanned out", Name = "Earthball", Variant = true, FireInterval = Game.BallRecover,
                 Desc = "Primary Fire: Tap to spam small rocks; hold to grow a heavy one. It stuns the first enemy it hits, longer the bigger it is, then shatters into rubble.\n\nAlternative Fire: Swirl: the rock whips once round you, stunning everything it hits, and eats enemy shots.",
-                Sound = Sfx.StoneThrow, AreaDesc = "the rubble 25% wider" },
+                Sound = Sfx.EarthballHurl, AreaDesc = "the rubble 25% wider" },
         };
 
         /// The Elementalist's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons

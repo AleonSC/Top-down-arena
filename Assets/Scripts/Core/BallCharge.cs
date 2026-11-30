@@ -244,7 +244,7 @@ namespace Arena
                 else
                     e.WetT = Math.Max(e.WetT, Lerp(WetTap, WetFull, c));
             }
-            BroadcastFx(FxKind.BallBurst, b.Pos, new V2(b.Kind, c), col, r, 0.55f, fire ? Sfx.Explode : Sfx.WwSplash);
+            BroadcastFx(FxKind.BallBurst, b.Pos, new V2(b.Kind, c), col, r, 0.55f, fire ? Sfx.Explode : Sfx.WaterballBurst);
             PropBlast(b.Pos, r, b.Owner);
         }
 

@@ -167,12 +167,12 @@ namespace Arena
             {
                 p.StarStance = 1;
                 RecallStars(p);
-                BroadcastFx(FxKind.Ring, p.Pos, GreatStarInk, 30f, 0.3f, Sfx.SwingLight);
+                BroadcastFx(FxKind.Ring, p.Pos, GreatStarInk, 30f, 0.3f, Sfx.ShurikenStance);
                 return;
             }
             p.StarStance = 0;
             p.FireCd = Math.Max(p.FireCd, 0.15f);
-            BroadcastSound(Sfx.SwingLight);
+            BroadcastSound(Sfx.ShurikenStance);
         }
 
         /// Throws the Great Star along a route (arena points; it starts at the thrower). Nothing happens unless it's in the hand.

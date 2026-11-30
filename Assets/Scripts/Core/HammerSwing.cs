@@ -78,7 +78,7 @@ namespace Arena
             }
             // The whole step, drawn from its age: Radius carries who and which step, Pos2 the reach along the aim.
             BroadcastFx(FxKind.HammerSwing, p.Pos, p.Pos + V2.FromAngle(aim) * reach, HamBrass, p.Id * 10 + step,
-                HammerSwingMotion.StepTotal(step), mill ? Sfx.GreatRaise : Sfx.SwingHeavy);
+                HammerSwingMotion.StepTotal(step), mill ? Sfx.HammerMill : Sfx.HammerSwing);
         }
 
         /// Host, from LandSwing: which way a Swing stance hit pushes what it hit. The sweeps bat it along the swing (a little

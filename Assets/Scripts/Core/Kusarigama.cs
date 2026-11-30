@@ -51,6 +51,7 @@ namespace Arena
                 var s = NewSwing(p, aim, KusariCutReach, KusariCutArc, w.Damage * dmg * KusariCutMult);
                 s.Stun = KusariCutStun;
                 s.NoCut = true;  // a chain, not a blade: it doesn't cut bullets
+                s.Sound = Sfx.KusariCut;
                 QueueSwing(s);
                 return;
             }
@@ -83,7 +84,7 @@ namespace Arena
             p.KusariHit = false;
             p.HookId = first != null ? first.Id : 0;
             p.HookT = KusariThrowTime;
-            BroadcastSound(Sfx.SwingLight);
+            BroadcastSound(Sfx.KusariThrow);
         }
 
         /// Host: a player pressed (on = true) or let go of the weapon-action key with the Kusarigama.
@@ -104,7 +105,7 @@ namespace Arena
             p.KusariHeld = 0f;
             p.KusariAng = p.Aim;
             p.KusariStep = 0;
-            BroadcastSound(Sfx.SwingLight);
+            BroadcastSound(Sfx.KusariWhirl);
         }
 
         void EndKusariThrow(Player p)
@@ -133,6 +134,7 @@ namespace Arena
             s.Heavy = true;
             s.NoCut = true;
             s.NoFx = true;  // drawn here, not as a slash
+            s.Sound = Sfx.KusariSnap;
             QueueSwing(s);
             BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 1f, 1f), KusariSnapRadius, 0.3f, Sfx.None);
             BroadcastFx(FxKind.Ring, p.Pos, KusariColor, KusariSnapRadius * 0.8f, 0.4f, Sfx.None);
@@ -218,7 +220,7 @@ namespace Arena
                 Hold(e, stun);
             }
             p.MeleeGraceT = MeleeContactGrace;
-            BroadcastFx(FxKind.Ring, e.Pos, KusariColor, e.Radius + 34f, 0.3f, Sfx.SwingHeavy);
+            BroadcastFx(FxKind.Ring, e.Pos, KusariColor, e.Radius + 34f, 0.3f, Sfx.KusariSnap);
         }
 
         void TickKusariWhirl(Player p, float dt)

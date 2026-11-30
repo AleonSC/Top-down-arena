@@ -163,7 +163,7 @@ namespace Arena
                     if (p.HfT >= HfRootTime || p.Pos.FartherThan(h.To, HfThrowRange * 1.6f))
                     {
                         HfSetMode(p, HfReel);
-                        BroadcastSound(Sfx.LanceHookOut);
+                        BroadcastSound(Sfx.FlailReel);
                     }
                     break;
                 }
@@ -227,7 +227,7 @@ namespace Arena
             h.Hit.Clear();
             p.FireCd = p.Weapon.FireInterval / FireRate(p);
             p.Run.ShotsFired++;
-            BroadcastSound(Sfx.SwingHeavy);
+            BroadcastSound(Sfx.FlailSwing);
         }
 
         void HfStartSpin(Player p, HfHost h)
@@ -236,7 +236,7 @@ namespace Arena
                 p.HfAng = (p.HfPos - p.Pos).IsZero ? p.Aim : (p.HfPos - p.Pos).Angle;
             HfSetMode(p, HfSpin);
             h.SpinCd.Clear();
-            BroadcastSound(Sfx.SwingLight);
+            BroadcastSound(Sfx.FlailSpin);
         }
 
         /// One enemy struck by the heart: damage, bleed and shove (a swing or a landing), the beat quickens, blood drops.
@@ -407,7 +407,7 @@ namespace Arena
             HfSetMode(p, HfFly);
             p.HfCd = HfThrowCd;
             p.Run.ShotsFired++;
-            BroadcastSound(Sfx.Throw);
+            BroadcastSound(Sfx.FlailThrow);
             return true;
         }
 

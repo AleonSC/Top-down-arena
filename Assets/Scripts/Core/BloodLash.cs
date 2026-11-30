@@ -84,6 +84,7 @@ namespace Arena
                     s.NoCut = true;  // a whip of blood, not a blade
                     s.Tip = s.Reach * LashTipFrom;
                     s.Links = 1;
+                    s.Sound = Sfx.LashCrack;  // (LandSwing plays it)
                     QueueSwing(s);
                     break;
                 }
@@ -93,6 +94,7 @@ namespace Arena
                     s.NoCut = true;
                     s.Taunt = LashTaunt;  // the Snap always lands with the tip: it taunts (no double damage)
                     s.Links = LashSnapLinks;
+                    s.Sound = Sfx.LashSnap;
                     s.Delay = LashSnapTime * 0.3f;
                     QueueSwing(s);
                     break;
@@ -175,7 +177,7 @@ namespace Arena
                 pulled++;
                 DropChain(p, k);
             }
-            BroadcastFx(FxKind.Ring, p.Pos, LashRed, p.Def.BodyR + 16f, 0.3f, pulled > 0 ? Sfx.SpellArcane : Sfx.SwingLight);
+            BroadcastFx(FxKind.Ring, p.Pos, LashRed, p.Def.BodyR + 16f, 0.3f, pulled > 0 ? Sfx.LashReap : Sfx.LashCrack);
             if (spent > 0)
                 AddClot(p, spent);
         }

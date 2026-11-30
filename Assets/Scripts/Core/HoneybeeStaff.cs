@@ -52,6 +52,7 @@ namespace Arena
                 b.Aim = -MathX.Pi / 2f;
             }
             p.Run.ShotsFired++;
+            BroadcastSound(Sfx.BeeHatch);
         }
 
         /// Harvest: a bee that flies out of a burst enemy, already moving (free: it doesn't count against BeeCap).
@@ -139,7 +140,7 @@ namespace Arena
                     HatchFreeBee(p, dead.Pos + V2.FromAngle(a) * 6f, V2.FromAngle(a) * 160f);
                 }
                 // Pos2: (the owner's id, bees); Radius: the enemy's size
-                BroadcastFx(FxKind.HoneyHarvest, dead.Pos, new V2(p.Id, n), Kits.Get(ZoneKind.HoneyPuddle).Color, dead.Radius, 0.9f, Sfx.Summon);
+                BroadcastFx(FxKind.HoneyHarvest, dead.Pos, new V2(p.Id, n), Kits.Get(ZoneKind.HoneyPuddle).Color, dead.Radius, 0.9f, Sfx.BeeHarvest);
                 return;
             }
         }
@@ -217,7 +218,7 @@ namespace Arena
                 return;
             p.HoneyOn = true;
             p.HoneyGlobT = 0f;
-            BroadcastSound(Sfx.Throw);
+            BroadcastSound(Sfx.HoneySpray);
         }
 
         /// Your own game: Alt with the Honeybee Staff is held, so both edges go to the host.
