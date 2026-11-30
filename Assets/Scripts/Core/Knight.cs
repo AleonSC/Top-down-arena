@@ -933,7 +933,7 @@ namespace Arena
                         p.WallPlate[k] = 255;
                     }
                     p.WallReflect = cap;
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.75f, 0.85f, 1f), 50f, 0.35f, Sfx.Clang);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.75f, 0.85f, 1f), 50f, 0.35f, Sfx.ShieldWallRaise);
                     return true;
                 case AbilityId.LeapSlam:
                     // The player's own game moves them (LocalControl); the slam lands where they come down.
@@ -941,7 +941,7 @@ namespace Arena
                     slams.Add(new Slam { Owner = p.Id, Pos = target, T = LeapTime, Power = pw, Mastered = cap,
                         Radius = SlamRadius * s.SlamRadiusMult, Stun = 1f + s.SlamStunBonus });
                     // The Bulwark look (Game/LeapSlamLook.cs) covers the whole leap, landing and stun from this one effect.
-                    BroadcastFx(FxKind.LeapSlam, p.Pos, target, LeapBoomColor.WithAlpha(cap ? 1f : 0.5f), p.Id * 1000f + SlamRadius * s.SlamRadiusMult, LeapTime + LeapFxTail + 1f + s.SlamStunBonus, Sfx.None);
+                    BroadcastFx(FxKind.LeapSlam, p.Pos, target, LeapBoomColor.WithAlpha(cap ? 1f : 0.5f), p.Id * 1000f + SlamRadius * s.SlamRadiusMult, LeapTime + LeapFxTail + 1f + s.SlamStunBonus, Sfx.LeapSlamJump);
                     return true;
                 case AbilityId.CavalryCall:
                     CastCavalryCall(p, target, cap, pw);  // CavalryCall.cs
@@ -976,7 +976,7 @@ namespace Arena
                         castHits++;
                         if (best != p)
                             BroadcastFx(FxKind.Link, p.Pos, best.Pos, new Rgba(1f, 0.95f, 0.6f), 0f, 0.5f, Sfx.None);
-                        BroadcastFx(FxKind.Ring, best.Pos, new Rgba(1f, 0.95f, 0.6f), 70f, 0.5f, Sfx.SpellHoly);
+                        BroadcastFx(FxKind.Ring, best.Pos, new Rgba(1f, 0.95f, 0.6f), 70f, 0.5f, Sfx.LayOnHands);
                         if (cap)
                             foreach (var q in Players.Values)
                                 if (q != best && !q.Downed && q.Pos.CloserThan(best.Pos, 200f))
@@ -1017,7 +1017,7 @@ namespace Arena
                     }
                     foreach (var at in spots)
                         AddZone(ZoneKind.HolySword, p, at, 200f, 0.6f).Consecrates = true;
-                    Sounds.Add(Sfx.SpellHoly);
+                    Sounds.Add(Sfx.HallowedBladeCall);
                     return true;
                 }
                 case AbilityId.Drawbridge:
@@ -1100,7 +1100,7 @@ namespace Arena
                 }
                 if (sl.Mastered)
                     EraseEnemyBullets(sl.Pos, 160f);
-                BroadcastFx(FxKind.Boom, sl.Pos, LeapBoomColor, sl.Radius, 0.4f, Sfx.Explode);
+                BroadcastFx(FxKind.Boom, sl.Pos, LeapBoomColor, sl.Radius, 0.4f, Sfx.LeapSlamLand);
             }
         }
 
@@ -1128,7 +1128,7 @@ namespace Arena
             if (p.WallPlateHp[plate] <= 0f)
             {
                 p.WallPlate[plate] = 0;
-                BroadcastFx(FxKind.Boom, at, new Rgba(0.75f, 0.85f, 1f), 26f, 0.3f, Sfx.Clang);
+                BroadcastFx(FxKind.Boom, at, new Rgba(0.75f, 0.85f, 1f), 26f, 0.3f, Sfx.ShieldWallBreak);
             }
             else
                 p.WallPlate[plate] = (byte)Math.Max(1, (int)Math.Ceiling(255f * p.WallPlateHp[plate] / p.WallPlateMax));

@@ -259,6 +259,7 @@ namespace Arena
         None,
         Ability,
         AdrenalineShot,
+        AegisStandardPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         AeroaegisCast,
         AirstrikeCall,
         AirstrikeJet,
@@ -282,6 +283,11 @@ namespace Arena
         ArmorFlare,
         ArmorLand,
         ArmorVestsOut,
+        BallistaBreak,  // Knight ability (KnightAbilitySoundBank.cs)
+        BallistaDrop,  // Knight ability (KnightAbilitySoundBank.cs)
+        BallistaLand,  // Knight ability (KnightAbilitySoundBank.cs)
+        BallistaLoose,  // Knight ability (KnightAbilitySoundBank.cs)
+        BallistaMount,  // Knight ability (KnightAbilitySoundBank.cs)
         BarrierRaise,
         BarrierShatter,
         BastionRaise,  // Bastion (ArcanistAbilitySoundBank.cs): the ring of force tiles rising round you.
@@ -303,6 +309,9 @@ namespace Arena
         BeeHarvest,
         BeeHatch,
         BigExplode,
+        BladedDiveCut,  // Knight ability (KnightAbilitySoundBank.cs)
+        BladedDiveReset,  // Knight ability (KnightAbilitySoundBank.cs)
+        BladedDiveRush,  // Knight ability (KnightAbilitySoundBank.cs)
         BladeRise,
         BlastCleave,
         BlastFlight,
@@ -370,7 +379,13 @@ namespace Arena
         BulwarkThrow,
         BumbleRise,
         BumbleSting,
+        CaltropDrop,  // Knight ability (KnightAbilitySoundBank.cs)
+        CaltropScatter,  // Knight ability (KnightAbilitySoundBank.cs)
+        CannonCallFire,  // Knight ability (KnightAbilitySoundBank.cs)
+        CannonCallLand,  // Knight ability (KnightAbilitySoundBank.cs)
+        CannonCallReload,  // Knight ability (KnightAbilitySoundBank.cs)
         CatNap,  // Sleepy Cat (SleepyCatSoundBank.cs): the cat's yawn as it curls up, then a soft purr. Sent as the nap starts.
+        CavalryCharge,  // Knight ability (KnightAbilitySoundBank.cs)
         CenserBell,
         CenserBless,
         CenserCatch,
@@ -385,6 +400,8 @@ namespace Arena
         CereSummon,  // Ceremonial Armor (CeremonialArmorSoundBank.cs): a plate summoned (a chime, the drop and the click into its slot, 0.55 s in), a plate shattering. Sent.
         ChainLightArc,
         ChainLightCone,
+        ChaliceOfLifeCast,  // Knight ability (KnightAbilitySoundBank.cs)
+        ChaliceSip,  // Knight ability (KnightAbilitySoundBank.cs)
         ChalkScratch,
         ChalkTap,
         ChickCatch,
@@ -405,6 +422,7 @@ namespace Arena
         ColossusRise,
         ColossusSlam,
         ColossusStomp,
+        ConsecrateCross,  // Knight ability (KnightAbilitySoundBank.cs)
         CoverBreak,
         CoverDeploy,  // Deployable Cover (CoverSoundBank.cs): the throw and build, the cover bursting, folding away, a shot ringing off it. Played by each screen from the zone and FxKind.CoverBreak/CoverFold/CoverHit, never sent.
         CoverFold,
@@ -439,6 +457,8 @@ namespace Arena
         DoubleBarrelShot,
         Downed,
         DragPylonDeploy,  // Drag Pylon (ArcanistAbilitySoundBank.cs): the spike driven in and its gravity field humming up.
+        DrawbridgeChains,  // Knight ability (KnightAbilitySoundBank.cs)
+        DrawbridgeSlam,  // Knight ability (KnightAbilitySoundBank.cs)
         DtBlast,
         DtDrop,  // Deployable Turret (DeployTurretSoundBank.cs): the drop, a heavy round, the barrels spinning up, the overheat, the blast, the early dismount. Played by each screen from the zone, never sent.
         DtHeat,
@@ -449,6 +469,11 @@ namespace Arena
         EmbolusRecall,
         EmbolusThrow,
         EnemyShot,
+        ExcaliburBurst,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburDraw,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburJudgement,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburJudgeWave,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburSwing,  // Knight ability (KnightAbilitySoundBank.cs)
         Explode,
         EyeCast,
         EyeHum,
@@ -498,6 +523,11 @@ namespace Arena
         GaleHum,
         GaleUnleash,
         GameOver,
+        GauntletCharge,  // Knight ability (KnightAbilitySoundBank.cs)
+        GauntletImpact,  // Knight ability (KnightAbilitySoundBank.cs)
+        GauntletReturn,  // Knight ability (KnightAbilitySoundBank.cs)
+        GauntletSlap,  // Knight ability (KnightAbilitySoundBank.cs)
+        GauntletThrow,  // Knight ability (KnightAbilitySoundBank.cs)
         GlacialTombCast,
         GlovesCrumble,
         GlovesGather,
@@ -531,6 +561,9 @@ namespace Arena
         HalberdSet,
         HalberdSweep,
         HalberdWheel,
+        HallowedBladeCall,  // Knight ability (KnightAbilitySoundBank.cs)
+        HallowedBladeLand,  // Knight ability (KnightAbilitySoundBank.cs)
+        HallowedBladePulse,  // Knight ability (KnightAbilitySoundBank.cs)
         HammerHurl,
         HammerMill,
         HammerSlam,
@@ -543,6 +576,8 @@ namespace Arena
         Hit,
         HiveCenserCall,
         HiveCenserPour,
+        HolyLanceLand,  // Knight ability (KnightAbilitySoundBank.cs)
+        HolyLanceRainCall,  // Knight ability (KnightAbilitySoundBank.cs)
         HoneyRaidBuzz,
         HoneyRaidSet,
         HoneyRaidSplash,
@@ -615,11 +650,16 @@ namespace Arena
         LashCrack,
         LashReap,
         LashSnap,
+        LastStandEnd,  // Knight ability (KnightAbilitySoundBank.cs)
+        LastStandPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         LaunchBeam,
         LaunchHud,
         LaunchLand,
         LaunchRipple,
         LaunchSweep,  // A run launching (LaunchIntro.cs): your own screen only, never sent.
+        LayOnHands,  // Knight ability (KnightAbilitySoundBank.cs)
+        LeapSlamJump,  // Knight ability (KnightAbilitySoundBank.cs)
+        LeapSlamLand,  // Knight ability (KnightAbilitySoundBank.cs)
         LeechDrain,
         LeechGrab,
         LegionHowl,
@@ -704,6 +744,9 @@ namespace Arena
         NunHit,
         NunSnap,  // The Nunchaku (NunchakuSoundBank.cs, the Storm set of Docs/Mockups/nunchaku-sounds.html): each combo step and the Twin Counter as; pressed, a stick landing, the windmill spinning up, a shot swatted. Sent.
         NunSwat,
+        OathCharge,  // Knight ability (KnightAbilitySoundBank.cs)
+        OathGrab,  // Knight ability (KnightAbilitySoundBank.cs)
+        OathWard,  // Knight ability (KnightAbilitySoundBank.cs)
         OctopusBurst,
         OctopusPop,
         OctopusSlap,
@@ -736,6 +779,7 @@ namespace Arena
         PickRise,  // The upgrade picker opening and closing (PickIntro.cs, PickOutro.cs): played on your own screen only, never sent.
         Pickup,
         PickupBig,
+        PilgrimsStandardPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         PistolWhipSwing,
         PoisonDartPuff,
         PoisonDartSpread,
@@ -803,6 +847,9 @@ namespace Arena
         SanctumCast,
         SanctumChime,
         SanctumFinale,
+        SanctumGlassChime,  // Knight ability (KnightAbilitySoundBank.cs)
+        SanctumGlassRaise,  // Knight ability (KnightAbilitySoundBank.cs)
+        SanctumGlassShatter,  // Knight ability (KnightAbilitySoundBank.cs)
         SanctumSigilBurst,
         SanctumSigilCast,  // Sanctum Sigil (ArcanistAbilitySoundBank.cs): the runes rising round you and one bursting.
         SanguineOrbCast,
@@ -810,6 +857,8 @@ namespace Arena
         ScytheThrowCatch,
         ShardFling,
         ShardRise,
+        ShieldWallBreak,  // Knight ability (KnightAbilitySoundBank.cs)
+        ShieldWallRaise,  // Knight ability (KnightAbilitySoundBank.cs)
         Shockwave,
         ShockwaveCast,  // Shockwave card (ArcanistAbilitySoundBank.cs): the ground-shaking wave.
         ShotAssault,
@@ -851,6 +900,7 @@ namespace Arena
         SpriteShot,
         StampedeCharge,
         StampedeGate,
+        StandardFold,  // Knight ability (KnightAbilitySoundBank.cs)
         StasisShot,
         StaticBuzz,
         StaticCrackle,
@@ -897,6 +947,12 @@ namespace Arena
         TitleKey,  // The menu title typing out (MenuIntro.cs, look B of Docs/Mockups/menu-typing-sounds.html): a key per letter, the space bar, and Enter on the last. Never sent.
         TitleSpace,
         TreantRise,
+        TrojanHorseArrow,  // Knight ability (KnightAbilitySoundBank.cs)
+        TrojanHorseBoard,  // Knight ability (KnightAbilitySoundBank.cs)
+        TrojanHorseBreak,  // Knight ability (KnightAbilitySoundBank.cs)
+        TrojanHorseHalt,  // Knight ability (KnightAbilitySoundBank.cs)
+        TrojanHorseRoll,  // Knight ability (KnightAbilitySoundBank.cs)
+        TrojanHorseSally,  // Knight ability (KnightAbilitySoundBank.cs)
         TsunamiCast,
         TsunamiReturn,
         TurretDeploy,
@@ -942,6 +998,7 @@ namespace Arena
         WallHum,  // A player touching a wall (WallHumSoundBank.cs): a looping hum, played locally, never sent.
         WallPush,  // retired with wall push, Nov 18: no sound
         Warhorn,  // Warhorn Volley (WarhornSoundBank.cs): the war horn and the whole volley after it (hiss, whistles, thuds, crackle) in one take. Sent.
+        WarStandardPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         WaterballBurst,
         WaterballLob,
         WaveClear,

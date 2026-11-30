@@ -25,7 +25,7 @@ namespace Arena
             p.StandT = 0f;
             p.StandMastered = mastered;
             p.StandAim = p.Aim;
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.55f, 0.78f, 1f), StandRadius + 30f, 0.5f, Sfx.Clang);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.55f, 0.78f, 1f), StandRadius + 30f, 0.5f, Sfx.LastStandPlant);
         }
 
         /// Pressing Last Stand again while it stands takes it down (no cooldown is spent for the press itself).
@@ -74,7 +74,7 @@ namespace Arena
             int slot = Upgrades.UltSlot;
             if (p.Slots[slot].Id == AbilityId.LastStand && p.Slots[slot].Charges <= 0)
                 p.Slots[slot].Timer = Cooldown(p, slot);
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.55f, 0.78f, 1f), StandRadius, 0.35f, cancelled ? Sfx.Clang : Sfx.None);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.55f, 0.78f, 1f), StandRadius, 0.35f, Sfx.LastStandEnd);
         }
 
         /// Does the planted barrier stop this enemy bullet? It must be down, cross the plates' circle and be inside the crescent.
