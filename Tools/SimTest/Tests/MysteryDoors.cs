@@ -407,6 +407,7 @@ static partial class Program
         // Spike plates (owner Nov 30): up and down on a slow cycle, one clock on both screens; they only hurt while up.
         Check(Math.Abs(cg.TrapClock - g.TrapClock) < 1.5f, "the friend's game keeps the spike plates' clock (" + cg.TrapClock.ToString("0.00") + " vs " + g.TrapClock.ToString("0.00") + ")");
         var stander = g.Players.Values.First();
+        g.DevSetGod(stander.Id, false);  // (god mode, set above, would hide every hit)
         g.DevPlaceTrap(TrapKind.Spike, stander.Pos, 50f);
         var plate = g.RoomTrapList.Last(tr => tr.Kind == TrapKind.Spike);
         var clockF = typeof(Game).GetField("hostClock", flags);
@@ -427,5 +428,6 @@ static partial class Program
         float upHurt = hurtBetween(RoomTraps.SpikeDown + RoomTraps.SpikeWarn + 0.02f, RoomTraps.SpikeCycle - 0.05f);
         Check(downHurt == 0f && upHurt > 0f, "a spike plate hurts only while its spikes are up (down and warning: " + downHurt.ToString("0") + ", up: " + upHurt.ToString("0") + ")");
         g.DevRemoveTrapAt(plate.Pos);
+        g.DevSetGod(stander.Id, true);
     }
 }
