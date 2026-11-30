@@ -731,6 +731,7 @@ namespace Arena
         public float BloodletCd;                      // host: until Bloodletting can go again (AcupunctureNeedles.cs)
         public V2 KunaiMark;                          // Dragon Fang Kunai: where it bit last or stopped, to blink to (replicated)
         public float KunaiMarkT;                      //   for this much longer (replicated)
+        public float FangBuffer;                      // host: a Dragon Fang click kept this much longer, to throw once one is ready (DragonFang.cs)
         public int KunaiCount;                        // host: kunai thrown (every KunaiShadowEvery-th is a shadow kunai)
         public int Light;                             // Lightbringer: its light gauge, hits landed toward a Radiant Noon or a Sunlance (replicated; Lightbringer.cs)
         public int Combo;                             // Twin Blades and Censer: the chain step last thrown, 1 to 5 (0: the next is the first), in the low 3 bits, and a count of steps thrown above them (replicated; your own game steps you forward when the count changes); ComboT: until the chain starts over (host)
