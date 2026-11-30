@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 583: the Flamethrower's stream turns all the way round: `SyncFlameStream` drops FtFacing (the cone's middle; float).
 - 582: new `Msg.DownedBy` (host -> all: player int, string cause), what downed a player, for the DOWNED band.
 - 581: Msg.Spawn: flag bit 64 says a ushort Sfx follows (after the ball's charge): an ability's shot carries its own sound, so clients don't play the shooter's weapon sound for it.
 - 580: the snapshot's enemy is packed: after id, type and position, one uint of flags (its twelve yes/no states, full health, and which of its mostly-zero fields follow), hp, maxHp only when not at full health, facing, then only the flagged fields (phase, status, bleed stacks, stars, needles, traits, bubble + cells, bleed hits, wet tenths, challenge by + time, variant, frost chill, blast stacks + owner, brands, elem + domain, cat nap, sigil). Then the whole snapshot after its type byte goes out with its zero runs squeezed (`ZeroRuns`, NetWriter.cs: a zero byte is followed by its run length 1-255); together about 65% fewer snapshot bytes. Floats and doubles are written through `NetWriter` (same bytes).

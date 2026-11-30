@@ -9,7 +9,7 @@ namespace Arena
     ///     aim, the host's length), so it bends as it sweeps. Fire: a wide orange haze, an orange body and a white-hot core,
     ///     flames swelling off it and smoke off the tip. Water: a cyan jet that thins and fades toward the tip, ending in a
     ///     constant splash (spray thrown back, ripples, a soft glow). Wind: a pale fan widening to the tip, a dashed white
-    ///     centre line running outward and curls of wind spread across it. Your own stream shows its 140 degree cone, dashed gold.
+    ///     centre line running outward and curls of wind spread across it.
     ///   - the tap's wave (the bullet kinds FlameShot, WaterJet, GaleShot): a puff of fire, a crescent of water, or three
     ///     wide crescents of wind, growing as they fly; trailing flames, droplets or curls.
     ///   - the ball: a white-hot fireball with flames trailing off its motion and embers; a wobbling water orb with a
@@ -69,12 +69,12 @@ namespace Arena
         {
             if (p.Id == game.MyId)
             {
-                aim = Game.FtAimIn(p.FtFacing, (p.AimAt - p.Disp).Angle);
+                aim = (p.AimAt - p.Disp).Angle;
                 len = game.FtLenTo(p, p.Disp, p.AimAt);
             }
             else
             {
-                aim = Game.FtAimIn(p.FtFacing, p.Aim);
+                aim = p.Aim;
                 len = Mathf.Max(Game.FtMinLen, p.FtLen);
             }
         }
@@ -317,7 +317,7 @@ namespace Arena
             }
         }
 
-        /// From DrawArenaContents, over the enemies: the cone, the streams, the balls and the particles.
+        /// From DrawArenaContents, over the enemies: the streams, the balls and the particles.
         void DrawFlameStreams(float t)
         {
             for (int i = 0; i < ftPartN; i++)
@@ -332,8 +332,6 @@ namespace Arena
                 FtView v;
                 if (!FtShows(p) || !ftViews.TryGetValue(p.Id, out v))
                     continue;
-                if (v.On && fxOn && p.Id == game.MyId)
-                    FtDrawCone(p, t);
                 if (v.On || v.Chain[0].DistanceTo(v.Chain[Game.FtSegs]) > 8f)
                     FtDrawStream(p, v, t);
                 if (p.FtBallOn)
@@ -375,21 +373,6 @@ namespace Arena
                     var col = w == WeaponId.WaterGun ? FtWater : w == WeaponId.GaleGun ? FtGaleLight : FtFire;
                     Arc(fx.Pos, 6f + (fx.Radius - 6f) * Mathf.Min(1f, e * 1.6f), 1f + 6f * (1f - f), col.WithAlpha(1f - f), 40);
                 }
-        }
-
-        void FtDrawCone(Player p, float t)
-        {
-            float r = game.FtReach(p) + 22f, a0 = p.FtFacing - Game.FtConeHalf, sweep = Game.FtConeHalf * 2f;
-            var col = Rgba.Gold;
-            const int Dashes = 22;
-            for (int i = 0; i < Dashes; i++)
-                Arc(p.Disp, r, 1.2f, col.WithAlpha(0.35f), 3, a0 + sweep * i / Dashes, sweep / Dashes * 0.55f);
-            foreach (float a in new[] { a0, a0 + sweep })
-            {
-                V2 d = V2.FromAngle(a);
-                for (float s = 18f; s < r; s += 10f)
-                    Line(p.Disp + d * s, p.Disp + d * Mathf.Min(r, s + 4f), 1.2f, col.WithAlpha(0.3f));
-            }
         }
 
         void FtDrawStream(Player p, FtView v, float t)

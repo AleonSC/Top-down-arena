@@ -1806,7 +1806,7 @@ namespace Arena
         public bool RadiantOn;              // Radiant Orb: held out (replicated; RadiantOrb.cs)
         public bool StaticOn;               // Static Shock: the cone is out (replicated; StaticShock.cs)
         public bool FtOn, FtBallOn;         // the Flamethrower and its variants: the stream is out; the ball is out (replicated; FlameStream.cs)
-        public float FtFacing, FtLen, FtCool;  // ...the cone's middle, the stream's length, until it relights after a ball (replicated)
+        public float FtLen, FtCool;  // ...the stream's length, until it relights after a ball (replicated)
         public V2 FtBallPos;                // ...where the ball is (replicated)
         public byte FtBall;                 // ...the ball's durability, 0-100 (replicated)
         public bool FtLive;                 // host: the stream weapon was in use this tick (TickFlameStream ran)

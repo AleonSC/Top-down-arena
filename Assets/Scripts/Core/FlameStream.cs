@@ -6,8 +6,7 @@ namespace Arena
     /// The Flamethrower and its variants, the Water Gun and the Gale Gun, as held streams (the owner's pick: the "Flamethrower
     /// Rework" mockup artifact, with its numbers).
     ///   Fire (held): after FtShow s of holding, a stream runs from your muzzle to your cursor (FtMinLen up to the weapon's
-    ///     Reach) and stays on it while you hold. It is locked into a cone FtConeHalf either side of where you aimed when it
-    ///     lit (Player.FtFacing); the cursor drags it round inside. It is a chain of FtSegs points that chase their place on
+    ///     Reach) and stays on it while you hold, all the way round you (360 degrees) as you move the cursor. It is a chain of FtSegs points that chase their place on
     ///     the line, the tip lagging most (StepFtChain), so it bends like a hose as you sweep. Every FtTick it hits each enemy
     ///     touching it (its half-width FtHalfW grows or narrows along it): the nearest to you the weapon's full rate, the rest
     ///     FlamePierced of it. Flamethrower: burns. Water Gun: soaks wet, and the tip splashes (FtSplashR: wet). Gale Gun:
@@ -21,12 +20,11 @@ namespace Arena
     ///     wears down (FtBallDur: FtBallDrain a second, FtBallTouch an enemy touch); let go or wear it out and it bursts
     ///     (FtBurstR), and the weapon takes FtRelight s to light again. A fireball burns, a water orb soaks and shoves, a
     ///     whirlwind pulls enemies in, slices and throws them out when it bursts.
-    /// Extra projectiles: +50% damage (+100% for the Water Gun) and 25% more reach each. Replicated: Player.FtOn, FtFacing,
+    /// Extra projectiles: +50% damage (+100% for the Water Gun) and 25% more reach each. Replicated: Player.FtOn,
     /// FtLen, FtBallOn, FtBallPos, FtBall, FtCool. Every screen runs its own chain. Look: Game/FlameStreamLook.cs.
     public partial class Game
     {
         public const int FtSegs = 22;
-        public const float FtConeHalf = 70f * MathX.Pi / 180f;   // the cone: 140 degrees across
         public const float FtShow = 0.12f, FtTap = 0.2f, FtTapCd = 0.22f, FtMinLen = 40f, FtGrow = 1400f;
         public const float FtTick = 0.1f, FtSplashR = 28f, FtGalePush = 18f;
         public const float FtWaveSpeed = 620f, FtWaveSlow = 0.6f;
@@ -71,9 +69,6 @@ namespace Arena
 
         /// How long the stream is from the muzzle to end on `cursor` (FtMinLen up to its reach).
         public float FtLenTo(Player p, V2 at, V2 cursor) => Math.Max(FtMinLen, Math.Min(FtReach(p), cursor.DistanceTo(at) - FtMuzzleOut(p)));
-
-        /// The stream's aim: your cursor's direction, held inside the cone round `facing`.
-        public static float FtAimIn(float facing, float want) => facing + Math.Max(-FtConeHalf, Math.Min(FtConeHalf, MathX.WrapPi(want - facing)));
 
         /// One step of the stream's chain toward the line from `mz` along `aim`, `len` long: each point eases to its place,
         /// the ones near the tip slower, so a sweep bends it (shared by the host's hits and every screen's look).
@@ -160,12 +155,10 @@ namespace Arena
                 RetractFtChain(p.FtChain, p.FtBallPos, dt);
                 return;
             }
-            float want = FtAimIn(p.FtFacing, (p.AimAt - p.Pos).Angle);
+            float want = (p.AimAt - p.Pos).Angle;  // anywhere round you
             bool on = hold && p.FtHoldT >= FtShow && p.FtCool <= 0f;
             if (on && !p.FtOn)
             {
-                p.FtFacing = p.Aim;  // the cone locks to where you aimed as it lights
-                want = FtAimIn(p.FtFacing, (p.AimAt - p.Pos).Angle);
                 p.FtLen = 0f;
                 ResetFtChain(p.FtChain, FtMuzzle(p, p.Pos, want));
                 p.FireCd = 0f;
@@ -521,7 +514,6 @@ namespace Arena
         void SyncFlameStream(NetSync s, Player p)
         {
             s.Bool(ref p.FtOn);
-            s.Float(ref p.FtFacing);
             s.Float(ref p.FtLen);
             s.Bool(ref p.FtBallOn);
             s.Vec(ref p.FtBallPos);
