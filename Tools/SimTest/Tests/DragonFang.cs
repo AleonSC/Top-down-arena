@@ -85,22 +85,48 @@ static partial class Program
         Console.WriteLine("  grid: {0} bitten ({1}), most out at once {2}", bitten.Count, string.Join(" ", bitten.Select(v => v.ToString("0"))), most);
         Check(bitten.Count == Game.DragonFangHits, "one throw bites 12 enemies (" + bitten.Count + ")");
         Check(grows, "each bite is 10% harder than the one before");
-        Check(Math.Abs(bitten[0] - 60f * me.Stats.DmgMult) < 1f, "the first bite is 60 (" + bitten[0].ToString("0.#") + ")");
-        Check(most == 1 && fangs() == 0, "one kunai at a time, and it's gone after the 12th bite");
+        Check(Math.Abs(bitten[0] - me.Weapon.Damage * me.Stats.DmgMult) < 1f, "the first bite is 38 (" + bitten[0].ToString("0.#") + ")");
+        Check(most == 1 && fangs() == 0, "one click throws one kunai, and it's gone after the 12th bite");
         Check(clientSaw, "the other screen sees the kunai");
         Check(me.KunaiMarkT > 0f, "the chain leaves the Kunai's mark");
 
-        // Held Fire with one out throws no second.
+        // Quick Draw: held Fire throws every 0.3 s, never more than two out; a third goes the moment one is gone.
         Clear();
-        pins[Dummy(from + new V2(250f, 0f))] = from + new V2(250f, 0f);
-        int held = 0;
-        for (int f = 0; f < 0.8f / dt; f++)
+        V2 far = from + new V2(700f, 0f);
+        int held = 0, thrown = 0;
+        float secondAt = -1f, el = 0f;
+        var seen = new HashSet<int>();
+        for (int f = 0; f < 1.2f / dt; f++, el += dt)
         {
             me.Pos = from; queue.Clear();
-            foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = from + new V2(250f, 0f), Fire = true } : new PlayerInput()); }
+            foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = far, Fire = true } : new PlayerInput()); }
             held = Math.Max(held, fangs());
+            foreach (var b in g.Bullets.Values.Where(b => b.Owner == 1 && b.Kind == Defs.DragonFang))
+                if (seen.Add(b.Id) && ++thrown == 2)
+                    secondAt = el;
         }
-        Check(held == 1, "holding Fire with a kunai out throws no second (" + held + " out)");
+        Console.WriteLine("  held: {0} thrown, most out {1}, the second at {2:0.00} s", thrown, held, secondAt);
+        Check(held == Game.DragonFangOutMax, "holding Fire puts two out at most (" + held + ")");
+        Check(secondAt > 0.25f && secondAt < 0.36f, "the second throw comes 0.3 s after the first (" + secondAt.ToString("0.00") + ")");
+        Check(thrown >= 3, "a third goes once one is gone (" + thrown + " thrown)");
+
+        // A click a little before the next kunai is ready is kept and throws it.
+        Clear();
+        Step(dt, far, true);
+        Step(0.15f, far, false);
+        Step(dt, far, true);  // (0.15 s early)
+        Step(0.3f, far, false);
+        Check(g.Bullets.Values.Count(b => b.Owner == 1 && b.Kind == Defs.DragonFang) == 2, "a click 0.15 s early is kept and throws when ready (" + fangs() + " out)");
+
+        // Running: it leaves the hand fast, eases to its speed, and carries some of your run.
+        Clear();
+        me.Motion = new V2(0f, 300f);
+        me.MotionFrom = me.Pos;
+        Step(dt, far, true);
+        var thrownB = g.Bullets.Values.FirstOrDefault(b => b.Owner == 1 && b.Kind == Defs.DragonFang);
+        Check(thrownB != null && thrownB.Vel.X > Game.DragonFangSpeed * 1.2f && thrownB.Vel.Y > 50f, "a throw leaves fast and carries your run (" + (thrownB != null ? thrownB.Vel.ToString() : "none") + ")");
+        Step(0.4f, far, false);
+        Check(thrownB != null && Math.Abs(thrownB.Vel.Length - Game.DragonFangSpeed * me.Stats.ShotSpeedMult) < 30f, "then eases to its speed (" + (thrownB != null ? thrownB.Vel.Length.ToString("0") : "none") + ")");
 
         // A lone target: off the arena's edges it comes back for it, 12 bites in all.
         Clear();
@@ -118,7 +144,7 @@ static partial class Program
         }
         float total = boss.MaxHp - boss.Hp, want = 0f;
         for (int k = 1; k <= Game.DragonFangHits; k++)
-            want += 60f * me.Stats.DmgMult * Game.DragonFangBiteMult(k);
+            want += me.Weapon.Damage * me.Stats.DmgMult * Game.DragonFangBiteMult(k);
         Console.WriteLine("  lone target: {0:0} damage (all 12 bites: {1:0}); the other screen saw bites {2}", total, want, string.Join(",", bites.OrderBy(v => v)));
         Check(Math.Abs(total - want) < 2f, "a lone target takes all 12 bites, off the edges (" + total.ToString("0") + " of " + want.ToString("0") + ")");
         Check(bites.Count == Game.DragonFangHits && bites.Max() == Game.DragonFangHits, "the other screen sees every bite and its count (FxKind.DragonFangBite)");
@@ -134,8 +160,8 @@ static partial class Program
         float da = a.MaxHp - a.Hp, db = b2.MaxHp - b2.Hp;
         float sum = 0f;
         for (int k = 1; k <= Game.DragonFangHits; k++)
-            sum += 60f * me.Stats.DmgMult * Game.DragonFangBiteMult(k);
-        float burst = 60f * me.Stats.DmgMult * Game.DragonFangBiteMult(Game.DragonFangHits) * Game.DragonFangBurstShare;
+            sum += me.Weapon.Damage * me.Stats.DmgMult * Game.DragonFangBiteMult(k);
+        float burst = me.Weapon.Damage * me.Stats.DmgMult * Game.DragonFangBiteMult(Game.DragonFangHits) * Game.DragonFangBurstShare;
         Console.WriteLine("  burst: the two took {0:0} + {1:0} = {2:0}; 12 bites {3:0} + the burst {4:0}", da, db, da + db, sum, burst);
         Check(Math.Abs(da + db - sum - burst) < 2f, "the 12th bite bursts for half of it on what's beside it");
 

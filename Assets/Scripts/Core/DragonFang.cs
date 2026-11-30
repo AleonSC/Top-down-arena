@@ -5,8 +5,10 @@ namespace Arena
 {
     /// The DPS Ninja's Dragon Fang Kunai (WeaponId.DragonFangKunai, took the Kunai's place; mockup claude.ai artifact
     /// "Dragon Fang Kunai", look A Fire Serpent):
-    ///   - Fire throws one huge kunai (bullet Defs.DragonFang) at the cursor. Only one is out at a time: Fire does nothing
-    ///     until it's gone (DragonFangOut), then the next is ready after DragonFangReady.
+    ///   - Fire throws one huge kunai (bullet Defs.DragonFang) at the cursor, a new one every FireInterval (Quick Draw, mockup
+    ///     claude.ai artifact "Kunai Throw Feel", look B), up to DragonFangOutMax out at once (DragonFangsOut); a click while
+    ///     none is ready is kept DragonFangBuffer s (FangBuffered). It leaves the hand at DragonFangLaunch times its speed,
+    ///     easing down to it (DragonFangEase), and carries DragonFangCarry of how you're running (Player.Motion).
     ///   - It bites one enemy (DragonFangBaseHits); each Dragon's Hunger card adds DragonFangHungerBites and each extra projectile
     ///     DragonFangExtraHits, up to DragonFangHits (DragonFangMax). Each bite sends it on to the nearest enemy it hasn't bitten
     ///     within DragonFangReach, DragonFangGrow (10%) harder each bite. With nobody new in reach it
@@ -22,7 +24,9 @@ namespace Arena
     {
         public const float DragonFangSpeed = 950f, DragonFangReach = 300f, DragonFangWallReach = 2000f, DragonFangGrow = 0.1f;
         public const int DragonFangHits = 12, DragonFangBaseHits = 1, DragonFangHungerBites = 4, DragonFangExtraHits = 2, DragonFangWalls = 2;
-        public const float DragonFangSeek = 2.2f, DragonFangReady = 0.5f, DragonFangBurstR = 120f, DragonFangBurstShare = 0.5f;
+        public const float DragonFangLaunch = 1.5f, DragonFangEase = 8f, DragonFangCarry = 0.6f, DragonFangBuffer = 0.2f;
+        public const int DragonFangOutMax = 2;
+        public const float DragonFangSeek = 2.2f, DragonFangBurstR = 120f, DragonFangBurstShare = 0.5f;
         public static readonly Rgba DragonFire = new Rgba(1f, 0.55f, 0.15f);
 
         class FangFlight
@@ -35,13 +39,27 @@ namespace Arena
         readonly Dictionary<int, FangFlight> fangs = new Dictionary<int, FangFlight>();  // host: bullet id -> its chain
         readonly List<int> fangGone = new List<int>();
 
-        /// Host: is this player's Dragon Fang still out?
-        public bool DragonFangOut(int owner)
+        /// Host: how many of this player's Dragon Fangs are out.
+        public int DragonFangsOut(int owner)
         {
+            int n = 0;
             foreach (var f in fangs.Values)
                 if (f.Owner == owner)
-                    return true;
-            return false;
+                    n++;
+            return n;
+        }
+
+        /// Host, each tick before the trigger is read: a Dragon Fang click is kept DragonFangBuffer s, so one made just before the
+        /// next kunai is ready still throws it. True while one is kept (or Fire is held).
+        bool FangBuffered(Player p, float dt)
+        {
+            if (p.Weapon.Id != WeaponId.DragonFangKunai)
+                return false;
+            if (p.Firing)
+                p.FangBuffer = DragonFangBuffer;
+            else
+                p.FangBuffer = Math.Max(0f, p.FangBuffer - dt);
+            return p.FangBuffer > 0f;
         }
 
         /// The most bites a throw of this player's gets: one, +DragonFangHungerBites a Dragon's Hunger card, +DragonFangExtraHits an
@@ -51,13 +69,18 @@ namespace Arena
         /// The n-th bite's damage against the first (n from 1): 1, 1.1, 1.21 ...
         public static float DragonFangBiteMult(int n) => (float)Math.Pow(1f + DragonFangGrow, Math.Max(0, n - 1));
 
-        /// Fire with the Dragon Fang Kunai (FireNinjaWeapon): one throw, unless one is already out.
+        /// Fire with the Dragon Fang Kunai (FireNinjaWeapon): one throw, unless DragonFangOutMax are already out (then the
+        /// trigger isn't spent: it throws the moment one is gone).
         void ThrowDragonFang(Player p, V2 dir, V2 muzzle, float dmg)
         {
-            if (DragonFangOut(p.Id))
+            if (DragonFangsOut(p.Id) >= DragonFangOutMax)
+            {
+                p.FireCd = 0f;
                 return;
+            }
+            p.FangBuffer = 0f;
             var w = p.Weapon;
-            var b = SpawnBullet(Defs.DragonFang, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
+            var b = SpawnBullet(Defs.DragonFang, muzzle, dir * w.Speed * DragonFangLaunch + p.Motion * DragonFangCarry, 0f, w.Life, w.Damage * dmg, p.Id);
             b.Pierce = 99;
             b.ShadowKunai = true;  // the Kunai's mark, where it bites last
             b.Pulled = true;       // (the host steers it: SendSteer)
@@ -104,14 +127,15 @@ namespace Arena
                     if (b != null)
                         KillBullet(b.Id);
                     fangGone.Add(kv.Key);
-                    if (p != null)
-                        p.FireCd = Math.Max(p.FireCd, DragonFangReady);
                     BroadcastFx(FxKind.DragonFangBite, f.Last, new V2(kv.Key, 0f), DragonFire, 30f + 4f * f.Hits, 0.5f, Sfx.None);  // the dragon fades here
                     continue;
                 }
                 b.Pierce = 99;
                 f.Last = b.Pos;
                 float speed = DragonFangSpeed * p.Stats.ShotSpeedMult;
+                float len = b.Vel.Length;
+                if (len > speed + 1f)  // the fast launch eases down to its speed
+                    b.Vel *= Math.Max(speed, len - (len - speed) * Math.Min(1f, dt * DragonFangEase)) / len;
                 Enemy e;
                 if (f.Target != 0 && (!TryFoe(f.Target, out e) || !Targetable(e) || f.Bitten.Contains(f.Target)))
                 {

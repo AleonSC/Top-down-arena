@@ -226,6 +226,7 @@ namespace Arena
             dtVis.Clear();  // DeployTurretLook.cs
             coverGhost.Clear();  // DeployableCoverLook.cs
             fangTrails.Clear();  // DragonFangLook.cs
+            kunaiThrown.Clear();
             decoySeen.Clear(); duelLastAt.Clear();  // DuelistBodyLook.cs
             floorLast.Clear(); floorVel.Clear();  // FloorGridLook.cs
             stepDue.Clear();  // FloorStylesLook.cs
@@ -775,6 +776,8 @@ namespace Arena
                 Player owner = null;
                 float cool;
                 bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
+                if (b.Kind == Defs.DragonFang && owner != null)
+                    OnKunaiThrow(owner, b);  // the throwing arm whips and the hand empties (DragonFangLook.cs; not by distance: at its launch speed a client may first see it well out)
                 if (fromGun && owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot)
                     OnRevolverShot(owner, b);  // the Revolver's smoke, brass and pan (GunBowLooks.cs)
                 else if (fromGun && owner.Weapon.Id == WeaponId.TwinPistols && b.Kind == Defs.HealerShot)
