@@ -79,4 +79,46 @@ static partial class Program
         foreach (var n in none)
             Console.WriteLine("    " + n);
     }
+
+    /// How well the bots play each weapon (Docs/BotAi.md step 3): each lobby weapon in a bot's hands (seat 1, its own
+    /// role and class) with a Tank Soldier and a Healer Elementalist, one Quick Play fight against the Warden after
+    /// wave 20; that seat's boss damage a second next to the weapon's measured damage a second (no upgrades, a frozen
+    /// target: Defs.WeaponDps), and how much of the fight it spent firing. A low ratio is a weapon the bot plays badly.
+    /// run.sh 1 1 botweapons [runs] [only=<name start>]
+    static void BotWeaponsReport(string[] args)
+    {
+        string only = args.FirstOrDefault(a => a.StartsWith("only="));
+        args = args.Where(a => !a.StartsWith("only=")).ToArray();
+        int runs = Arg(args, 3, 1);
+        Console.WriteLine("  {0,-22} {1,-5} {2,7} {3,7} {4,6} {5,5} {6,6}", "weapon", "role", "boss/s", "paper", "ratio", "fire", "downs");
+        foreach (var w in Defs.Weapons)
+        {
+            if (w == null || w.Calling != CallingId.None || w.Choice > 3)
+                continue;
+            if (only != null && !w.Name.StartsWith(only.Substring(5), StringComparison.OrdinalIgnoreCase))
+                continue;
+            string r = w.Role == Role.Tank ? "T" : w.Role == Role.Healer ? "H" : "D";
+            var seats = new List<string> { r + "/" + Classes.Get(w.Kit).Name + "/" + w.Choice };
+            if (w.Role != Role.Tank) seats.Add("T/S/0");
+            if (w.Role != Role.Healer) seats.Add("H/M/1");
+            if (w.Role != Role.Dps) seats.Add("D/S/0");
+            float dps = 0f, fire = 0f, up = 0f;
+            int downs = 0;
+            for (int run = 0; run < runs; run++)
+            {
+                var lab = LabFight(20, BotSkill.Good, seats.ToArray(), 5000 + run * 13 + (int)w.Id, EnemyType.Warden);
+                LabPlayerStats st;
+                if (lab.Stats.TryGetValue(1, out st) && lab.FightTime > 0f)
+                {
+                    dps += st.BossDamage / lab.FightTime;
+                    downs += st.Downs;
+                }
+                fire += lab.Host.Game.BotFireT; up += lab.Host.Game.BotUpT;
+                lab.Stop();
+            }
+            float paper = Defs.WeaponDps(w.Id);
+            Console.WriteLine("  {0,-22} {1,-5} {2,7:0} {3,7:0} {4,6} {5,4:0}% {6,6:0.0}", w.Name, r, dps / runs, paper,
+                paper > 0f ? (dps / runs / paper).ToString("0.00") : "-", fire / Math.Max(1f, up) * 100f, (float)downs / runs);
+        }
+    }
 }

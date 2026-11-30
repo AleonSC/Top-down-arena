@@ -35,7 +35,7 @@ namespace Arena
         internal static readonly WeaponDef[] SoldierWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Scattergun, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireScattergun(p, aim, muzzle, dmg, extra), BotAlt = ScattergunBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0, Speed = 520f, Life = 0.5f, Damage = 7f, BotRange = 210f, ExtraDesc = "+2 pellets and a 15% tighter cone", Name = "Scattergun", FireInterval = 0.45f,
+            new WeaponDef { Id = WeaponId.Scattergun, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireScattergun(p, aim, muzzle, dmg, extra), BotAlt = ScattergunBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0, Speed = 520f, Life = 0.5f, Damage = 7f, BotRange = 150f, ExtraDesc = "+2 pellets and a 15% tighter cone", Name = "Scattergun", FireInterval = 0.45f,
                 Desc = "Primary Fire: A short-range shotgun spread, brutal up close.\n\nAlternative Fire: Lob a shock grenade that stuns enemies where it lands.",
                 Sound = Sfx.ShotShotgun },
             new WeaponDef { Id = WeaponId.FlakCannon, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireFlak(p, dir, muzzle, dmg, extra), BotAlt = FlakCannonBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 1, Speed = 380f, Life = 1.1f, Damage = 30f, ExtraDesc = "Shells burst into 2 more bomblets", Name = "Flak Cannon", FireInterval = 0.8f,

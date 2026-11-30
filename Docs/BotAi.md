@@ -1,63 +1,92 @@
 # Bot AI overhaul
 
-Status: **steps 0-2 built** (Nov 29, 2026): the benchmark, boss reads, the last weapons' Alt rules. Tonight's scope
-(owner) ended there; steps 3-14 are picked and waiting, in the order below (the handoff list). Code: `Core/BotBrain.cs`
-and the `Bot*.cs` files next to it (CODEMAP "Bots, Boss Lab, lobby bots").
+Status: **all steps built** (0-2 Nov 29, 3-14 Nov 30, 2026; protocol 574 for step 8's `IsBot` in the snapshot). Code:
+`Core/BotBrain.cs` and the `Bot*.cs` files next to it (CODEMAP "Bots, Boss Lab, lobby bots"). Open ends at the bottom.
 
-## The benchmark
+## Measuring
 
-`Tools/SimTest/run.sh 1 1 botbench [runs] [wave] [skill 1-3] [trio | mix | seats...] [only=<boss>]`
-(`Tools/SimTest/Tests/BotBench.cs`): smart bots fight every boss in Quick Play fights (after `wave`, with the typical
-build for it) on fixed seeds, one row a boss and a `SCORE` line. Defaults: 4 runs, wave 20, Good, the trio T/S/0 D/S/0
-H/M/1 (about 20 minutes). `mix` gives every run a different class in each seat; `only=Lich` runs one boss. Compare a
-change against the line before it, same arguments. Fights are noisy (threads, timing): **2 runs a boss can't tell a
-small change from luck**; use the default 4, and 6+ for one boss. To compare with main, run the same line in a
-`git worktree` of `origin/main` at the same time.
+- **Boss fights:** `run.sh 1 1 botbench [runs] [wave] [skill 1-3] [trio | mix | seats...] [only=<boss>]`
+  (`Tests/BotBench.cs`): smart bots fight every boss in Quick Play fights (after `wave`, with its typical build) on fixed
+  seeds; one row a boss and a `SCORE` line. Defaults: 4 runs, wave 20, Good, the trio T/S/0 D/S/0 H/M/1 (~20 minutes).
+  **It's noisy and it depends on the machine's load**: the lab's fights run on real threads, so the same code scores
+  worse while other runs share the CPU (four at once: about twice the downs). Compare only runs made side by side (a
+  `git worktree` of `origin/main` started at the same moment) or both alone; 2 runs a boss can't tell a small change
+  from luck.
+- **Each weapon:** `run.sh 1 1 botweapons [runs] [only=<name>]`: each lobby weapon in a bot's hands against the Warden,
+  its boss damage a second next to its measured one (`Defs.WeaponDps`); median ratio 1.33 (the build's cards).
+- **Alt rules:** `run.sh 1 1 botalts` lists the weapons with no bot Alt rule.
+- **Survival:** `run.sh 1 1 survbal 4 1 2 3 15` (4 runs, 3 Good bots, a 15-minute cap). It repeats exactly for a seed,
+  so runs side by side are fine. **Waves:** `run.sh 1 1 arenabal 20 1` (a duo through 20 waves, Classic and Expanding).
 
-| Date | Change | SCORE (defaults: 4 runs) |
+| Date | Change | `botbench` SCORE (defaults) |
 | --- | --- | --- |
-| Nov 29 | main before steps 1-2 | won 16/40 (40%), boss HP left 28.8%, downs/fight 1.48, taken/fight 1146, fight 237s |
-| Nov 29 | steps 1-2 | won 15/40 (38%), boss HP left 29.0%, **downs/fight 0.83**, **taken/fight 860**, fight 243s |
+| Nov 29 | main before steps 1-2 (run beside the next) | won 16/40, boss HP left 28.8%, downs/fight 1.48, taken/fight 1146 |
+| Nov 29 | steps 1-2 | won 15/40, boss HP left 29.0%, **downs/fight 0.83**, **taken/fight 860** |
+| Nov 30 | step 4 (ultimate timing; beside the weapon report) | won 16/40, boss HP left 26.1%, downs/fight 0.70, taken/fight 865 |
+
+Other measures, main (steps 0-2) vs steps 3-14:
+- **Survival** (`survbal 4 1 2 3 15`): shortest run 7.2 -> 13.2 min, runs reaching the 15-minute cap 2/4 -> 3/4,
+  average phase 5.0 -> 5.8, level 23.3 -> 30.0.
+- **Waves** (`arenabal 20 1`): the duo lost at wave 3 (216 s) on main; with steps 3-14 it wins at wave 10 (716 s).
 
 What the numbers say:
-- **The bots fire almost all the time** (75-95% of the fight, mostly at the boss: the `fire` and `@boss` columns), so
-  the fights that time out are **damage-bound**, not aim-bound: Quick Play's boss health is sized for a 120 s fight with a
-  typical build, and the team does about 450-650 damage a second at wave 20 (the Colossus has 170k health: about 1400
-  would be needed). The Eclipse (600k health, five phases) can't finish in 300 s at all. A balance question, not a bot one.
-- Steps 1-2 cut downs by 44% and damage taken by 25%. By boss: Reaper of Dusk 4.8 downs -> 0 (lasers, the blast, the
-  hole), Duelist taken 1576 -> 882, Lich 1923 -> 1239, Singularity 1.3 downs -> 0.5.
-- **Still bad: the Colossus** (4-5 downs a fight, 70% of it its red aimed volley of three 30-damage shots). Tried and
-  dropped (no better over 6 runs): weighting shots by damage in the danger map, and ranking the bot's attention by it.
-  Next idea: its slabs and pillars are cover (`colCover`): stand behind one between volleys.
+- **The bots fire almost all the time** (75-95% of a fight, mostly at the boss), so the boss fights that time out are
+  **damage-bound**: Quick Play's boss health is sized for a 120 s fight, and the team does about 450-650 a second at
+  wave 20 (the Colossus has 170k health). The Eclipse (600k, five phases) can't finish in 300 s. A balance question.
+- **Still bad: the Colossus** (4-5 downs a fight, ~65% from its red aimed volleys). Weighting shots by damage in the
+  danger map, and ranking the bot's attention by it, were tried and dropped (no better over 6 runs). Step 12's cover
+  behind its plates helps only once the bot is hurt.
+- Two weapons play badly: the **Scattergun** (0.33 of its paper damage; its pellets spread, and paper is point blank)
+  and the **Spirit Fan** (0.35; a Healer's shove-and-heal gust, so low boss damage is fair).
 
 ## Steps (owner's picks, Nov 29)
 
 0. ✅ **Benchmark** (above).
-1. ✅ **Boss reads** (`Core/BotBosses.cs`, suite `botbosses`). The Warden, Colossus, Singularity, Storm Herald,
-   Devourer and Eclipse already had reads in `BotBrain.cs`; added: the Duelist (lunge and crossing lines, the dueling
-   circle, its guard: circle round it, hold fire into it), the Lich (soul sweep where it will be, soul beams, bone
-   prisons, diving spirits), the Reapers (the Dual Reaper's lasers and blast, its pillars as targets, the chased bot
-   leads it over a hole; Sundered's reaps), the Eclipse's moon (no shots into it, stand where it isn't in the way).
-   Hive Queen: nothing needed (won 4/4).
-2. ✅ **Alt rules for every weapon with an Alt** (`run.sh 1 1 botalts` lists the weapons with none; most have no Alt):
-   Wolf Whistle (an alpha for a boss or heavy), Blood Blast (Crimson Tide at two or more ahead or the boss), Spirit
-   Chalk (ignite a loop holding enemies), Nodachi and Vowguard (stance by incoming shots and crowd: a hail of four or more takes the guard stance), Orbit Shards
-   (Shard Guard held under a spray), Dancing Blades (recall when in danger). The Glyph Stylus already swaps by itself
-   (`TickGlyphs`); the Shuriken's Great Star needs a drawn route. The ultimates' Alts (Living Bolt, Blood Ravager,
-   Blood Golem, Iron Armadillo) belong to step 4. Known gap: bots don't draw Spirit Chalk loops, so Ignite seldom fires.
-3. Combo and stance weapons played like `BotKatana.cs` (Nodachi, Nunchaku, Twin Blades, Censer, Blood Brawler, ...).
-4. Smarter ultimate timing: keep them for bosses, crowds and phase changes; don't stack with a teammate's. Includes
-   the ultimates' Alts above.
-5. Roles: Tanks in front drawing fire, Healers healing in order of need, DPS focus-firing one target.
-6. Smarter revives: clear or shield first; never run into a death trap.
-7. Callouts in the run chat (`ChatBox.cs`): "need heal", "boss charging", "reviving you", "ult ready".
-8. Playing around humans: follow their lead, stay out of their line of fire, leave them their pickups.
-9. Shops and dealers: the Shop, Black Market, Arms Dealer and the boss card pick (`BotPicks.cs`, `Shop.cs` `BotShop`).
-10. Gadgets and deployables placed where they help (cover, mines, turrets).
-11. Room navigation: paths through Grid and Expanding rooms, doors, one-way doors, pits, fogged rooms.
-12. Using the terrain: cover from shooters, kiting round walls, shoving enemies into pits (and the Colossus's cover).
-13. Survival played properly (the owner's add; `survbal` measures it).
-14. Personalities: aggressive, cautious and support styles on top of the skill levels.
+1. ✅ **Boss reads** (`Core/BotBosses.cs`, suite `botbosses`): the Duelist (lunge and crossing lines, the dueling circle,
+   its guard: circle round it, hold fire into it), the Lich (soul sweep, soul beams, bone prisons, diving spirits), the
+   Reapers (the Dual Reaper's lasers and blast, its pillars as targets, the chased bot leads it over a hole; Sundered's
+   reaps), the Eclipse's moon (no shots into it). The Warden, Colossus, Singularity, Storm Herald, Devourer and Eclipse
+   already had reads in `BotBrain.cs`; the Hive Queen needs none (won 4/4).
+2. ✅ **Alt rules for every weapon with an Alt**: Wolf Whistle, Blood Blast, Spirit Chalk, Nodachi and Vowguard (stance by
+   incoming shots and crowd), Orbit Shards, Dancing Blades. The Glyph Stylus swaps by itself (`TickGlyphs`); the
+   Shuriken's Great Star needs a drawn route. Known gap: bots don't draw Spirit Chalk loops, so Ignite seldom fires.
+3. ✅ **Combo and stance weapons**: they all have Alt rules (Katana, Nodachi, Nunchaku, Twin Blades, Censer, Blood Brawler,
+   Arc Knuckles, Vowguard) and their chains play on while Fire is held; `botweapons` measures every weapon. Fixed from
+   it: a bot never stands farther off than its weapon reaches (`BotAnchor`; the Spirit Fan stood at 330 px with a 126 px
+   gust), and the Scattergun's bot range is 150 (was 210).
+4. ✅ **Ultimate timing** (`Core/BotUltimates.cs`): in a boss fight kept for the boss (not its adds, unless five are on
+   the bot), never into a boss that can't be hurt, at once into a window (the Lich's, the Dual Reaper trapped, the
+   Duelist staggered, Totality), and 3 s after a teammate's; in trouble its own rule decides. The Blood Golem's Hurl Clot
+   (its Alt while it's on) is used too.
+5. ✅ **Roles** (`Core/BotRoles.cs`, suite `botroles`): against a boss or a heavy the Tank stands between it and the team,
+   the others don't stand in front of the Tank; focus fire among enemies in reach (one a teammate aims at, a hurt one).
+6. ✅ **Revives**: the nearest bot goes, the others keep fighting (a downed ally doesn't bleed out); a nearer person
+   doesn't count, in case they aren't going.
+7. ✅ **Callouts** (`Core/BotCallouts.cs`): lobby bots only, in the run chat: "Need heal!", "I'm down!", "Getting X up",
+   "Ult ready", "Phase change, get ready", "It's open, burn it!"; each has its own wait and 6 s between any two.
+8. ✅ **Around people**: out of the line of fire of a person who's shooting, with them between waves, a healing orb left
+   to a more hurt person nearer to it. `Player.IsBot` now comes in every snapshot (protocol 574), so every machine's
+   bots tell people from bots (without it a guest's bots took each other for people and dodged each other's fire).
+9. ✅ **Shops and dealers** (`Core/BotShopping.cs`): in the Expanding arena bots walk to the vendor room they need between
+   waves (the Medic when hurt or without a revive token, the shop for a card worth its gold, else the Arms Dealer) and
+   buy there; at the Arms Dealer they buy the best-scored mod they can pay for. Before, they skipped vendor rooms.
+10. ✅ **Gadgets** (`Core/BotGadgets.cs`): bots use the gadget in hand (timed ones on while they help, Medkit when hurt,
+    EMP under a hail, throwables at a crowd or the boss). Placed abilities already land well (cover along the aim,
+    turrets at the feet, mines and totems on the target).
+11. ✅ **Room navigation**: pits are danger (`BotTerrain.cs`); routes round walls and through doors were already there
+    (`SteerDir`, scouting fogged rooms). Not done: One-way doors aren't planned around (a bot may walk at a closed side).
+12. ✅ **Terrain** (`Core/BotTerrain.cs`): hurt, a bot takes cover from a boss or heavy (behind a wall in the rooms, behind
+    the Colossus's plates and pillars). Not done: shoving enemies into pits.
+13. ✅ **Survival**: the team keeps together in the big room (each bot stays near its nearest teammate), and steps 5, 8
+    and 12 were narrowed after Survival runs showed them hurting in a crowd (the Tank's line and cover only against a
+    boss or heavy, focus only within reach).
+14. ✅ **Styles** (`Core/BotPersonality.cs`): lobby bots get one at random: Aggressive (nearer, smaller margin, ultimates
+    without waiting), Cautious (farther, wider margin, cover sooner), Support (stays by the most hurt teammate, always
+    revives); the F1 and lab bots stay Balanced.
 
-How to pick one up: read this file, then the step's code (CODEMAP); run `botbench` on main first for the "before"
-line, build, run it again, add both lines to the table; a new rule gets a check in `botweapon` or `botbosses`.
+## Open ends
+
+- The Colossus's volleys (above); Quick Play's boss health against a wave-20 team (a balance call).
+- The Scattergun bot (closer still, or Point-blank timing); Spirit Chalk loops; One-way doors; shoving into pits.
+- Black Market buildables (traps, teleporters) are bought but never placed by bots.
+- Styles aren't shown anywhere (the lobby's bot row could name them).

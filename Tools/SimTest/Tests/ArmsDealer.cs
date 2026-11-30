@@ -106,6 +106,16 @@ static partial class Program
         cg.Shop(ShopAction.Heal);
         Run(s, dt, 1f, () => friend.Hp >= friend.MaxHp, noPicks);
         Check(cg.HasMedicRoom && friend.Hp >= friend.MaxHp && friend.Gold == 200 - Game.HealPrice, "the friend heals there through the host");
+
+        // A bot picks its vendor (BotShopping.cs, Docs/BotAi.md step 9): the Medic when hurt or without a revive token, then
+        // the shop or the Arms Dealer, where it buys a mod it can pay for.
+        me.Hp = me.MaxHp * 0.4f; me.Gold = 300; me.ReviveToken = false;
+        bool medic = g.BotVendorFor(me) == RoomKind.Medic;
+        me.Hp = me.MaxHp; me.ReviveToken = true; me.Gold = 2000;
+        var v = g.BotVendorFor(me);
+        int pick = g.BotModFor(me);
+        Check(medic && (v == RoomKind.Shop || v == RoomKind.Arms) && pick >= 0 && Upgrades.All[pick].Rarity == Rarity.Mod,
+            "a bot heads for the Medic when hurt, else the shop or the Arms Dealer, and picks a mod it can pay for (" + v + ")");
     }
 }
 

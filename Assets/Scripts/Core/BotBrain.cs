@@ -105,6 +105,7 @@ namespace Arena
         void SmartBot(Player me, float dt, ref V2 move, ref V2 aimAt, ref bool firing, bool[] held, ref bool weaponAction, ref bool parry, ref bool dodge, ref bool dodgeHeld)
         {
             var sk = Skill(BotLevel);
+            sk.Margin = Math.Max(1f, sk.Margin + StyleMargin);  // its style (BotPersonality.cs)
             botClock += dt;
             if (!botAimSet)
             {
@@ -113,6 +114,7 @@ namespace Arena
             }
             me.Aim = botAim;
             TrackEnemies(dt);
+            TickCallouts(me);  // BotCallouts.cs
             if (me.Downed)
             {
                 move = V2.Zero;
@@ -126,6 +128,7 @@ namespace Arena
             }
 
             BotTargets(me, out Enemy target, out Enemy shootAt);
+            botRoleTarget = target;
             BotAllies(me, out Player downed, out Player lowest);
             V2 anchor = BotAnchor(me, target, ref downed, out float pref, out V2 routeWay);
 
@@ -134,7 +137,10 @@ namespace Arena
             if (botThinkT <= 0f)
             {
                 botThinkT = sk.Think;
-                botMove = ChooseMove(me, sk, anchor, pref, me.Role == Role.Healer && downed == null ? lowest : null, out BotDanger);
+                Player stay = (me.Role == Role.Healer || BotStyle == BotStyle.Support) && downed == null ? lowest : null;
+                if (stay == null && SurvivalOn)
+                    stay = NearestTeammate(me);  // Survival's big room: the team keeps together (BotRoles.cs)
+                botMove = ChooseMove(me, sk, anchor, pref, stay, out BotDanger);
             }
             move = botMove;
             if (!routeWay.IsZero && BotDanger < 1.2f)
@@ -177,7 +183,7 @@ namespace Arena
                 if (IsSpawning(e) || SoulBound(e) || e.Hp <= 0f || e.Dormant)
                     continue;  // (a dormant group: the bot scouts its room instead, RoomFog.cs)
                 float d = e.Pos.DistanceTo(me.Pos);
-                float score = e.Def.IsBoss ? d * 0.25f + e.Hp / Math.Max(1f, e.MaxHp) * 200f : d;
+                float score = e.Def.IsBoss ? d * 0.25f + e.Hp / Math.Max(1f, e.MaxHp) * 200f : FocusScore(me, e, d);  // (focus: BotRoles.cs)
                 if (e.Marked || e.MarkT > 0f)
                     score -= MarkFocus;  // the team's Mark for Death: everyone piles onto it
                 if (e.Type == EnemyType.Turnkey || e.Type == EnemyType.CellDoor && e.Phase == 1)
@@ -245,7 +251,10 @@ namespace Arena
         /// Where the bot would like to be and how far off (pref): the target at the weapon's range, a downed ally, a Last Stand's lee, or the next corner round a wall (routeWay).
         V2 BotAnchor(Player me, Enemy target, ref Player downed, out float pref, out V2 routeWay)
         {
-            pref = me.Weapon.BotRange - (me.Role == Role.Tank ? 40f : 0f);
+            pref = (me.Weapon.BotRange - (me.Role == Role.Tank ? 40f : 0f)) * StyleRange;  // (its style: BotPersonality.cs)
+            float reach = WeaponRange(me);
+            if (!me.Weapon.Melee && reach > 60f && pref > reach * 0.85f)
+                pref = reach * 0.85f + (target != null ? target.Radius : 0f);  // never stand farther off than the weapon reaches (a short Spirit Fan)
             if (me.Weapon.Melee)  // in swinging distance of the target's edge
                 pref = MeleeReach(me, MeleeRange(me.Weapon.Id)) * 0.7f + (target != null ? target.Radius : 0f);
             if (downed != null && RoomsOn)
@@ -262,7 +271,11 @@ namespace Arena
                 anchor = scout.Value;
                 pref = 0f;
             }
-            if (downed != null)
+            else if (target == null)
+                FollowHuman(me, ref anchor, ref pref);  // nothing to fight: stay with the team's person (BotRoles.cs)
+            bool reviving = downed != null && ReviverFor(me, downed) != null;  // (a nearer bot has it: keep fighting; BotRoles.cs)
+            botReviving = reviving ? downed : null;
+            if (reviving)
             {
                 anchor = downed.Pos;  // go pick them up
                 pref = 0f;
@@ -274,13 +287,13 @@ namespace Arena
             foreach (var q in Players.Values)
                 if (q.Id != me.Id && q.StandOn && !q.Downed && (stander == null || q.Pos.DistanceSq(me.Pos) < stander.Pos.DistanceSq(me.Pos)))
                     stander = q;
-            if (stander != null && downed == null && !me.StandOn)
+            if (stander != null && !reviving && !me.StandOn)
             {
                 anchor = stander.Pos - V2.FromAngle(stander.StandAim) * (StandRadius * 0.4f);
                 pref = 0f;
             }
 
-            if (downed == null && BossReadAnchor(me, ref anchor))
+            if (!reviving && BossReadAnchor(me, ref anchor))
                 pref = 0f;  // a boss to lead somewhere (BotBosses.cs)
 
             // --- The Rooms arena (Rooms.cs): with a wall between us and where we're going, head for the next corner or
@@ -395,6 +408,7 @@ namespace Arena
             float downedD = downed != null ? downed.Pos.DistanceTo(me.Pos) : 9999f;
             bool allyThreatened = AllyInTrouble(me);
             Player healSpot = downed ?? (lowest != null && lowest.Hp < lowest.MaxHp * 0.85f ? lowest : null);
+            WatchAllyUlts(me);
             for (int slot = 0; slot < Upgrades.SlotCount; slot++)
             {
                 var s = me.Slots[slot];
@@ -405,6 +419,8 @@ namespace Arena
                     botHeldLast[slot] = false;  // release so the next press counts
                     continue;
                 }
+                if (slot == Upgrades.UltSlot && !UltMoment(me, target, inDanger || downed != null))
+                    continue;  // its ultimate, kept for the right moment (BotUltimates.cs)
                 if (!WantAbility(s.Id, me, inDanger, allyHurt, downed != null, targetD, target != null, allyThreatened, downedD))
                     continue;
                 held[slot] = botHeldLast[slot] = true;
@@ -659,7 +675,7 @@ namespace Arena
                     AddBossReadDanger(ref d, me, sk, p, t, w, hitR);  // BotBosses.cs
                 }
                 AddEdgeDanger(ref d, p, hitR, ms, lockedArea);
-                float position = PlaceCost(me, ms, p, anchor, pref, stayNear, hitR);
+                float position = PlaceCost(me, ms, p, anchor, pref, stayNear, hitR) + HumanPlace(me, p);  // (out of a person's line of fire: walking only, not the dodge's choice; BotRoles.cs)
                 float steady = (dir - botMove).Length * 0.04f;  // don't jitter between equal options
                 float cost = d + position + steady;
                 if (cost < bestCost)
@@ -826,8 +842,8 @@ namespace Arena
             {
                 foreach (var o in Orbs.Values)
                 {
-                    if (!CanTake(me, o.Owner) || o.Vest)
-                        continue;  // (a teammate's copy: Coins.cs; a vest heals nothing)
+                    if (!CanTake(me, o.Owner) || o.Vest || OrbForSomeoneElse(me, o.Pos))
+                        continue;  // (a teammate's copy: Coins.cs; a vest heals nothing; a person needs it more: BotRoles.cs)
                     float od = o.Pos.DistanceTo(me.Pos) - 30f;
                     if (od < lureD) { lureD = od; ms.lurePos = o.Pos; ms.lureR = 30f; ms.lure = true; }
                 }
@@ -1147,6 +1163,7 @@ namespace Arena
                 }
                 else if (p.X < 20f || p.Y < 20f || p.X > Width - 20f || p.Y > Height - 20f)
                     d += 0.2f;
+                d += PitDanger(p, hitR);  // BotTerrain.cs
         }
 
         /// How well placed the step's end is: range to the anchor, near the ally to stay by, shadow or light, healing.
@@ -1165,6 +1182,8 @@ namespace Arena
                 if (ms.lure)
                     position += 0.3f * Math.Min(3f, Math.Max(0f, p.DistanceTo(ms.lurePos) - ms.lureR) / 150f);
                 position += BossReadPlace(me, p);  // round a guard's side (BotBosses.cs)
+                position += RolePlace(me, p);  // a Tank in front, the others behind it (BotRoles.cs)
+                position += CoverPlace(me, p);  // hurt: behind cover (BotTerrain.cs)
                 if (me.Hp < me.MaxHp * 0.7f)  // hurt: Sanctuary's healing pools are worth standing in (Paths.cs)
                     foreach (var pt in Patches.Values)
                         if (pt.Kind == PatchKind.Heal && pt.Pos.CloserThan(p, pt.Radius - 10f))

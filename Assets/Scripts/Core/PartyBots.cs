@@ -65,6 +65,8 @@ namespace Arena
             g.Bot = true;
             g.BotLevel = bot.Skill;
             g.BotRerolls = false;
+            g.BotCallouts = true;  // it talks in the run chat (BotCallouts.cs)
+            g.BotStyle = Game.RandomStyle(rng);  // and plays in its own way (BotPersonality.cs)
             bot.S.AnyEmote = true;
             bot.EmoteT = 2f + (float)rng.NextDouble() * 4f;
             var kit = (Kit)rng.Next(Defs.KitCount);

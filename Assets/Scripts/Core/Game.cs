@@ -1183,6 +1183,9 @@ namespace Arena
                 BotGate(me, ref move);      // into the boss gate (BossGate.cs)
                 BotHorse(me, ref move, dt); // climb into a Trojan Horse (TrojanHorse.cs)
                 BotMysteryDoor(me, ref move);  // open a mystery door it can pay for, between waves (MysteryDoors.cs)
+                BotVendorWalk(me, ref move);   // to the vendor room it wants, between waves (BotShopping.cs)
+                if (BotLevel != BotSkill.Off)
+                    BotGadget(me);             // the gadget in its hand (BotGadgets.cs)
                 BotTreasure(me, ref move);  // open the chest and take your item (Props.cs)
                 BotRoom(me, ref move);      // a portal, a zone, the crystal, the altar (Challenges.cs)
             }
