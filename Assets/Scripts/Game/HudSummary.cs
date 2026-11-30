@@ -32,15 +32,15 @@ namespace Arena
 
         static string Big(float v) => v >= 10000f ? (v / 1000f).ToString("0.#") + "k" : Mathf.RoundToInt(v).ToString();
 
-        // The results screen is the "Rack" of Docs/Mockups/crt-run-failed.html: separate blue CRT tubes (the lobby's) on the dark layer, the
-        // main menu's keycaps along the bottom. Left column (x 40, 740 wide): the title tube, the players' tubes, the rank strip. Right
+        // The results screen is the "Rack" of Docs/Mockups/crt-run-failed.html in the main menu's look (DeskMenu.cs): the loadout's
+        // bracketed panels (DkPanel) on the dark layer, the menu's slanted program keys along the bottom. Left column (x 40, 740 wide): the title tube, the players' tubes, the rank strip. Right
         // column (x 800, 440 wide): the four totals, then the run's damage-per-second and health charts (RunGraphs.cs).
         const float RackL = 40f, RackLW = 740f, RackR = 800f, RackRW = 440f, RackFull = 1200f;
         const float RackPlayersY = 180f, RackPlayersH = 362f, RackRankY = 554f, RackRankH = 72f;
 
         /// The end of a run: a big outlined title (GAME OVER in red, VICTORY! in gold) in its own tube, the totals, a tube per player
         /// (their class icon big on a hatched island in their colour, then their numbers with dot leaders and bars), the run's charts,
-        /// the rank strip, and the main menu's keycaps.
+        /// the rank strip, and the main menu's program keys.
         void DrawRunSummary()
         {
             bool won = game.State == MatchState.Victory;
@@ -63,7 +63,7 @@ namespace Arena
             if (won && game.Deathless)
                 sub += "  ·  DEATHLESS";  // won without using a life (Checkpoints.cs)
 
-            // The title tube. Before the title has glided up it is just the stamp in the middle of the screen.
+            // The title box. Before the title has glided up it is just the stamp in the middle of the screen.
             var titleBox = new Rect(RackL, 24f, RackLW, 140f);
             System.Action drawTitle = () =>
             {
@@ -82,11 +82,11 @@ namespace Arena
                     LobbyKit.Spaced(new Rect(titleBox.x, titleBox.y + 88f, titleBox.width, 30f), sub, 14, CrtStyle.Ink, TextAnchor.MiddleCenter, 3f));
             };
             if (EndLift > 0f)
-                RoundTube(titleBox, EndLift, false, drawTitle);
+                RackBox(titleBox, EndLift, false, drawTitle);
             else
                 drawTitle();
 
-            // Run totals: four small tubes, two by two.
+            // Run totals: four small boxes, two by two.
             int kills = 0;
             foreach (var p in game.Players.Values)
                 kills += p.Run.Kills;
@@ -99,7 +99,7 @@ namespace Arena
             {
                 var c = new Rect(RackR + (i % 2) * (tileW + 16f), 24f + (i / 2) * (tileH + 16f), tileW, tileH);
                 int ti = i;
-                RoundTube(c, EndTileIn(i), true, () =>  // each drops in (RunEnding.cs)
+                RackBox(c, EndTileIn(i), true, () =>  // each drops in (RunEnding.cs)
                 {
                     CrtUi.Title(new Rect(c.x, c.y + 3f, c.width, 38f), tiles[ti, 1], 36, CrtStyle.Gold, TextAnchor.MiddleCenter, fxReduced);
                     Ui.Label(new Rect(c.x, c.yMax - 20f, c.width, 14f), tiles[ti, 0], 10, CrtStyle.Dim, TextAnchor.MiddleCenter, true);
@@ -117,7 +117,7 @@ namespace Arena
             if (rankPage)
             {
                 float rk = EndCardIn(0);
-                RoundPart(rk, new Vector2(0f, 60f * (1f - Ease(rk))), () => DrawRankReport(new Rect(70f, 176f, W - 140f, 448f), now - rankPageAt));
+                RoundPart(rk, new Vector2(0f, 60f * (1f - Ease(rk))), () => DrawRankReport(new Rect(RackL, RackPlayersY, RackFull, RackRankY + RackRankH - RackPlayersY), now - rankPageAt));
             }
             else if (!game.RunStatsReady)
                 Ui.Label(new Rect(0f, RackPlayersY + 160f, W, 30f), "Collecting results…", 18, Ui.Muted, TextAnchor.MiddleCenter);
@@ -130,7 +130,7 @@ namespace Arena
                 {
                     var pr = new Rect(RackL + i * (pw + pgap), RackPlayersY, pw, RackPlayersH);
                     int pi = i;
-                    RoundTube(pr, EndCardIn(i), true, () => DrawPlayerSummary(players[pi], players, pr, now));
+                    RackBox(pr, EndCardIn(i), true, () => DrawPlayerSummary(players[pi], players, pr, now));
                 }
 
                 // The run's charts, from its timeline (RunTimeline.cs): damage per second over health, as the Recent runs page draws them.
@@ -141,7 +141,7 @@ namespace Arena
                 {
                     var cr = new Rect(RackR, RackPlayersY + c * (ch + 8f), cw, ch);
                     int ci = c;
-                    RoundTube(cr, chartsIn, false, () =>
+                    RackBox(cr, chartsIn, false, () =>
                     {
                         if (tl == null)
                         {
@@ -174,52 +174,74 @@ namespace Arena
                 });
             }
 
-            // The keys along the bottom, the main menu's keycaps: Leave and the rank report on the left, the host's choices after them.
-            float buttonsIn = EndButtonsIn;
+            // The keys along the bottom, the main menu's program keys (DeskMenu.cs): Leave and the rank report on the left, the host's
+            // choices after them. They come up last (RunEnding.cs).
+            DrawResultsKeys(won, rankPage, now);
+        }
+
+        readonly float[] resultsHover = new float[5];  // each results key's hover (DlHover)
+
+        struct ResultsKey
+        {
+            public string Name, Desc, Key;
+            public int Glyph;
+            public Color? Accent;  // (none: the menu's ink, lighting to its neon)
+            public bool Lit;
+            public System.Action Act;
+        }
+
+        /// The results' keys as the main menu's slanted program keys: a glyph, the name, a line under it and its keyboard key in a
+        /// box at the right. Play again is gold (as PLAY is), Leave red; a new rank lights the Rank report key.
+        void DrawResultsKeys(bool won, bool rankPage, float now)
+        {
+            float k = EndButtonsIn;
+            if (k <= 0f)
+                return;
             bool endless = won && game.Hunt == null && session.IsHost;  // (a Boss Hunt is over once its boss is: no endless)
-            RoundPart(buttonsIn, new Vector2(0f, 30f * (1f - Ease(buttonsIn))), () =>  // they come up last (RunEnding.cs)
+            bool ranked = game.RunStatsReady && game.LastGain != null, host = session.IsHost;
+            var keys = new List<ResultsKey>();
+            keys.Add(new ResultsKey { Name = "LEAVE", Desc = "Back to the main menu", Glyph = 4, Accent = CrtStyle.Danger, Act = () => session.Leave("") });
+            if (ranked)  // the two pages of the results
+                keys.Add(rankPage
+                    ? new ResultsKey { Name = "STATS", Desc = "Everyone's numbers", Glyph = 6, Act = () => resultsRankPage = false }
+                    : new ResultsKey { Name = "RANK REPORT", Desc = "The XP this run earned", Glyph = 11, Lit = game.LastGain.RankedUp, Act = () => OpenRankReport(now) });
+            if (host)
             {
-                float by = H - 82f, bh = 58f, gap = 22f;
-                bool ranked = game.RunStatsReady && game.LastGain != null, host = session.IsHost;
-                int count = 1 + (ranked ? 1 : 0) + (host ? (endless ? 3 : 2) : 0);
-                float kw = (RackFull - gap * (count - 1)) / count;
+                if (endless)
+                    keys.Add(new ResultsKey { Name = "KEEP GOING", Desc = "Endless waves from here", Key = "C", Glyph = 8, Act = () => game.ContinueEndless() });
+                keys.Add(new ResultsKey { Name = "PLAY AGAIN", Desc = "The same squad, a new run", Key = "R", Glyph = 12, Accent = CrtStyle.Gold, Act = () => session.StartMatch() });
+                keys.Add(new ResultsKey { Name = "BACK TO LOBBY", Desc = "Change classes and modes", Key = "L", Glyph = 6, Act = RecallToLobby });  // everyone beams out first (Recall.cs)
+            }
+
+            const float sk = 14f, gap = 30f, kh = 58f;
+            float lift = 30f * (1f - Ease(k)), by = H - 82f + lift;
+            int n = keys.Count;
+            float kw = (RackFull - 2f * sk - gap * (n - 1)) / n;
+            if (!host)
+                kw = Mathf.Min(kw, 290f);
+            RoundPart(k, Vector2.zero, () =>
+            {
+                float x = RackL + sk;
+                for (int i = 0; i < n; i++, x += kw + gap)
+                {
+                    float pulse = keys[i].Lit ? 0.55f + 0.45f * Mathf.Sin(now * 4f) : 0f;  // a new rank: the key breathes gold
+                    if (DlProgramKey(resultsHover, i, new Rect(x, by, kw, kh), keys[i].Glyph, keys[i].Name, keys[i].Desc, keys[i].Key,
+                            keys[i].Lit ? CrtStyle.Gold : keys[i].Accent, pulse, k, k >= 1f))
+                        keys[i].Act();
+                }
                 if (!host)
-                    kw = Mathf.Min(kw, 260f);
-                float x = RackL;
-                if (KeyUi.Key(new Rect(x, by, kw, bh), "Leave", PixelArt.Get("ui_power"), 22))
-                    session.Leave("");
-                x += kw + gap;
-                if (ranked)  // the two pages of the results
-                {
-                    bool lit = game.LastGain.RankedUp && !rankPage;  // a new rank: the key's lamp lights and a gold ring pulses
-                    var rankRect = new Rect(x, by, kw, bh);
-                    if (lit)
-                        Ui.PulseRing(KeyUi.Well(rankRect), Ui.GoldButton, now);
-                    if (KeyUi.Key(rankRect, rankPage ? "Stats" : "Rank report", PixelArt.Get(rankPage ? "ui_back" : "ui_trophy"), 22, lit))
-                    {
-                        if (rankPage)
-                            resultsRankPage = false;
-                        else
-                            OpenRankReport(now);
-                    }
-                    x += kw + gap;
-                }
-                if (host)
-                {
-                    if (endless)
-                    {
-                        if (KeyUi.Key(new Rect(x, by, kw, bh), "Keep going  [C]", PixelArt.Get("ui_star"), 22))
-                            game.ContinueEndless();
-                        x += kw + gap;
-                    }
-                    if (KeyUi.Key(new Rect(x, by, kw, bh), "Play again  [R]", PixelArt.Get("ui_play"), 22, true))
-                        session.StartMatch();
-                    x += kw + gap;
-                    if (KeyUi.Key(new Rect(x, by, kw, bh), "Back to lobby  [L]", PixelArt.Get("ui_back"), 22))
-                        RecallToLobby();  // everyone beams out first (Recall.cs)
-                }
-                else
-                    Ui.Label(new Rect(x, by, RackL + RackFull - x, bh), "Waiting for the host…", 16, Ui.Muted, TextAnchor.MiddleRight, true);
+                    Ui.Label(new Rect(x, by, RackL + RackFull - x, kh), "Waiting for the host…", 16, CrtStyle.Dim, TextAnchor.MiddleRight, true);
+            });
+        }
+
+        /// A box of the results (the lobby loadout's panel, DkPanel, as the main menu's) that comes in with `k` 0..1 (faded, rising
+        /// 30 px unless `slide` is off); `draw` runs inside it.
+        void RackBox(Rect r, float k, bool slide, System.Action draw)
+        {
+            RoundPart(k, slide ? new Vector2(0f, 30f * (1f - Ease(k))) : Vector2.zero, () =>
+            {
+                DkPanel(r);
+                draw();
             });
         }
 
