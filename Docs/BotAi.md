@@ -100,4 +100,4 @@ What the numbers say:
   the build break, on the grid in rings round the hub's middle (`BotShopping.cs`). The landmine and slow field do
   nothing yet and the teleporter needs two rooms, so bots leave those.
 - ✅ **Styles shown:** a key on each lobby bot's card shows its style and cycles it (LobbyUi.cs `DrawBotButtons`).
-- **Left for the owner:** Quick Play's boss health against a wave-20 team (a balance call, numbers above).
+- Quick Play's boss health: left as it is (owner, Nov 30): bots aren't who it's tuned for.
