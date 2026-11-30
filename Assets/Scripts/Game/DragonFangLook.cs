@@ -81,12 +81,20 @@ namespace Arena
         }
 
         readonly Dictionary<int, float> kunaiThrown = new Dictionary<int, float>();  // juiceClock of each player's last throw
+        readonly Dictionary<int, int> kunaiLastId = new Dictionary<int, int>();       // and the bullet id of that throw
         const float KunaiWhip = 0.18f, KunaiGone = 0.12f, KunaiPop = 0.1f, KunaiLean = 4f;
 
         /// A Dragon Fang has just left this player's hand (Juice.cs SeeShot).
-        void OnKunaiThrow(Player owner, Bullet b)
+        /// Each frame for each Dragon Fang (Juice.cs SeeShot): a newer one than this player's last, freshly thrown, is a throw.
+        /// (Not by distance from the hand: at its launch speed a client may first see it well out.)
+        void OnKunaiThrow(Bullet b)
         {
-            if (b.Life > owner.Weapon.Life - 0.25f)  // (only a fresh throw: not one already out when this screen joined)
+            Player owner;
+            int last;
+            if (!game.Players.TryGetValue(b.Owner, out owner) || kunaiLastId.TryGetValue(owner.Id, out last) && b.Id <= last)
+                return;
+            kunaiLastId[owner.Id] = b.Id;
+            if (b.Life > owner.Weapon.Life - 0.25f)  // (not one already out when this screen joined)
                 kunaiThrown[owner.Id] = juiceClock;
         }
 

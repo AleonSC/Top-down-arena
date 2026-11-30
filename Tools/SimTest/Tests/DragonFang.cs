@@ -50,6 +50,12 @@ static partial class Program
         Action Clear = () => { foreach (var d in dummies) d.Hp = 0f; dummies.Clear(); pins.Clear(); Step(0.3f, from, false); g.Enemies.Clear(); g.Bullets.Clear(); Step(0.1f, from, false); client.Game.Bullets.Clear(); client.Game.Effects.Clear(); me.FireCd = 0f; };
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
 
+        // Every bullet kind has its own number (the Dragon Fang once shared 89 with the paper crane, so it was drawn as one).
+        var kinds = typeof(Defs).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            .Where(fi => fi.IsLiteral && fi.FieldType == typeof(byte)).GroupBy(fi => (byte)fi.GetValue(null)).Where(k => k.Count() > 1)
+            .Select(k => k.Key + ": " + string.Join(", ", k.Select(fi => fi.Name))).ToList();
+        Check(kinds.Count == 0, "every bullet kind has its own number" + (kinds.Count > 0 ? " (" + string.Join("; ", kinds) + ")" : ""));
+
         // By default it bites one: the first enemy, then it's gone.
         V2 c0 = from + new V2(260f, 0f);
         var one = Dummy(c0); pins[one] = c0;

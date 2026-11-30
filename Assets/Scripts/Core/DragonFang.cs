@@ -66,6 +66,13 @@ namespace Arena
         /// extra projectile, never more than DragonFangHits.
         public int DragonFangMax(Player p) => Math.Min(DragonFangHits, DragonFangBaseHits + p.Stats.FangBites + DragonFangExtraHits * ExtraShots(p));
 
+        /// WeaponDef.Range (the aim line): how far a throw flies standing still, its fast launch easing down to its speed.
+        static float DragonFangRange(Game g, Player p, WeaponDef w, int x)
+        {
+            float speed = w.Speed * p.Stats.ShotSpeedMult;
+            return p.Def.BodyR + speed * w.Life + (DragonFangLaunch - 1f) * speed * (1f - (float)Math.Exp(-DragonFangEase * w.Life)) / DragonFangEase;
+        }
+
         /// The n-th bite's damage against the first (n from 1): 1, 1.1, 1.21 ...
         public static float DragonFangBiteMult(int n) => (float)Math.Pow(1f + DragonFangGrow, Math.Max(0, n - 1));
 
