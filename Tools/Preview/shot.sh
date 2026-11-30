@@ -93,6 +93,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # GAUNTLET=<clock s> (with GRIDCORE=1 EXPANDMAP=0: the Relic Gauntlet, RelicGauntlet.cs, at that laser clock; GAUNTLETAT=<0-1800> where you stand, GAUNTLETSPOT=<n>; ZOOM=0.45 sees it whole; clip.sh ... GAUNTLET=0:7:0.1 animates it).
 # ZOOM=1.8 (the scroll-wheel zoom on you, CameraZoom.cs).
 # MYKIT=<Kit>[,<Role>] (you as that class and role, holding its first weapon; with VIEW=3d ZOOM=6: its figure, Game/Views/Models/ClassFigure.cs).
+# PROPSHEET=1 (every prop and pickup in front of you; with VIEW=3d ZOOM=3 or FPV=0: their models, Game/Views/Models/PropModels.cs; ShotProps.cs).
 # VIEW=3d[,<tilt deg>] (the 3D view, Game/Views/ThreeD/: tilt from straight down, 35-70, 50 by default).
 # FPV=<yaw deg>|big[,<pitch deg>] (the first-person view looking that way, FirstPerson.cs; 0 east, 90 south; big: at the biggest enemy; <EnemyType>: at the nearest one (FPVNEAR=<units> you stand that close, FPVFACE=<deg> it turned that far from you, FPVVARIANT=<EnemyVariant>); coin: at the nearest coin; FPVHIT=<deg>[,<age>] a hit just came from that way; FPVKICK=<1-0>[,<swings>] the weapon mid-kick; FPVWEAPON=<WeaponId> hold that weapon).
 # MAPSTYLE=<0-2> (the map's dress: 1 Holo, the default; 0 old, 2 Blueprint; MapStyleLook.cs). MAPVIEW=<from>,<to>,<t> (the Map key's switch: 0 minimap, 1 full map, 2 off, t of the way; MapView.cs), MAPCYCLE=<s> (a scripted M, M, M for clip.sh); with EXPANDMAP=6 ZOOM=1.5.

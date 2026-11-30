@@ -253,6 +253,8 @@ namespace Arena
         {
             if (!pvProject)
                 return;
+            if (PvPropModel(p, at))
+                return;  // its real model (Views/Models/PropModels.cs)
             float hw = Game.HalfW(p), hh = Game.HalfH(p), lift = p.Pos.Y - at.Y;
             float h = p.Kind == PropKind.Chest ? 16f : p.Kind == PropKind.Crate ? 20f : 22f;
             var ink = p.Kind == PropKind.Crate ? Rgba.Gold : p.Kind == PropKind.HeavyCrate ? new Rgba(1f, 0.55f, 0.2f)
