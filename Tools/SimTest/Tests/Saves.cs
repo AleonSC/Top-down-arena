@@ -282,6 +282,12 @@ static partial class Program
         Check(tagBack.Valid && tagBack.TagSeen.Count == 2 && tagBack.TagSeen["Sniper"] == 2 && tagBack.TagSeen["Grunt"] == Profile.TagShows, "the name-tag counts read back from the profile file");
         Check(Profile.Parse("arena-profile 5\nruns 1 0 0\nend 1\n").TagSeen.Count == 0, "an older profile file loads with no name tags shown yet");
 
+        // The music player is per profile: a new one starts on the defaults, a chosen track (spaces and all) reads back.
+        var fresh = Profile.Parse(new Profile().ToText());
+        Check(fresh.JukeTrack == "" && !fresh.JukeShuffle && !fresh.JukeRepeatOne && fresh.JukeBossThemes, "a new profile's music player is on the defaults");
+        var jp = Profile.Parse(new Profile { JukeTrack = "custom:my song.wav", JukeShuffle = true, JukeBossThemes = false }.ToText());
+        Check(jp.JukeTrack == "custom:my song.wav" && jp.JukeShuffle && !jp.JukeRepeatOne && !jp.JukeBossThemes, "the music player's settings read back from the profile file");
+
         ProfileFileTest();
         ProfileStoreTest();
 

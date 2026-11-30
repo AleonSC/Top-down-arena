@@ -2814,7 +2814,7 @@ ten boss themes (plus the Riot Captain's *Riot Line*) there are ten extra moods 
 (Chill); *Neon Highway*, *Sunrise Run*, *Arcade Heist* and *Dust Road* (Action); *Haunted Hollow* and *Iron Rain* (Dark);
 *Last Stand* (Epic). Controls: Prev / Play-Pause / Next, Shuffle, Repeat (all, or this one), a progress bar, and
 "Boss themes still play" (on by default: a boss fight swaps in its own theme, then your track returns). Wheel scrolls the
-list. Your pick, shuffle and repeat are saved. Tracks render in the background the first time (a few seconds).
+list. Your pick, shuffle, repeat and boss themes are saved per profile (a new profile starts on Automatic with the defaults). Tracks render in the background the first time (a few seconds).
 
 **Your own music in Unity:** drop audio files into `Assets/Resources/Music` and they appear in the music player as
 *Custom* tracks, no setup (for long songs set the clip's Load Type to Streaming). For more control make a **Music Pack**
