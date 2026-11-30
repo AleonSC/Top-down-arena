@@ -35,7 +35,7 @@ namespace Arena
             p.StunShots = mastered ? StunGunMasteredShots : StunGunShots;
             p.FireCd = Math.Min(p.FireCd, 0.1f);
             p.BowRelease = 0f;
-            BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.StunBolt), 40f, 0.3f, Sfx.SpellZap);
+            BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.StunBolt), 40f, 0.3f, Sfx.StunGunDraw);
         }
 
         /// While the gun is out its slot's cooldown waits (TickSlots); it starts with the last shot.
@@ -50,7 +50,9 @@ namespace Arena
             p.FireCd = StunGunInterval / FireRate(p);
             V2 dir = V2.FromAngle(p.Aim);
             firingWeapon = true;  // it's your gun for now: weapon mods and legendaries ride its bolts
+            shotSfx = Sfx.StunGunBolt;
             SpawnBullet(Defs.StunBolt, p.Pos + dir * p.Def.BodyR, dir * StunBoltSpeed, 0f, StunBoltLife, StunBoltDamage * p.Stats.DmgMult, p.Id);
+            shotSfx = null;
             firingWeapon = false;
             p.StunShots--;
             if (p.StunShots == 0)

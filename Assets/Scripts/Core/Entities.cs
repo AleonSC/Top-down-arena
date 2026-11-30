@@ -261,12 +261,14 @@ namespace Arena
         AmmoKnife,
         AmmoSpin,
         AmmoStab,
+        ArcaneTetherPull,  // Arcane Tether (ArcanistAbilitySoundBank.cs): the cord cracking out and reeling the ally in.
         ArcCrack,
         ArcFizzle,
         ArcFork,
         ArcHop,
         ArcHum,
         ArcTag,  // Arc Lightning's lock-on (ArcLockSoundBank.cs): a tag, a hop, letting go, a Forked Volley bolt, a fizzle, and the charge hum (a loop). Never sent.
+        BastionRaise,  // Bastion (ArcanistAbilitySoundBank.cs): the ring of force tiles rising round you.
         BayBack,
         BayBeep,  // The main menu's bay (MenuMachine.cs, version 2 of Docs/Mockups/menu-bay-doors.html): beeps, the doors' servo whine (and backwards),; a clamp, the screen's power-on zap, the keys' whirr and tick, the box's lift, its seating thud, and a flap click per header letter. Never sent.
         BayClack,
@@ -295,6 +297,7 @@ namespace Arena
         BlastTideWave,
         BlastWhirl,
         Blink,
+        BlinkCast,  // Blink card (ArcanistAbilitySoundBank.cs): the teleport.
         BoneGuardShot,
         BoneWallRise,
         BoneWallThrow,
@@ -324,6 +327,7 @@ namespace Arena
         BrawlerFinisher,
         BrawlerGrip,
         BrawlerJab,
+        BreachCharge,  // Breach (ArcanistAbilitySoundBank.cs): the charge's arming beeps and the shaped blast through the wall.
         BruteBash,
         BruteDie,
         BruteGrunt,
@@ -398,6 +402,7 @@ namespace Arena
         DogmaRoar,  // Dragon's Dogma (DogmaSoundBank.cs): the cast's roar, a devour, a big one bitten, it coiling back in. Sent.
         DoubleBarrelShot,
         Downed,
+        DragPylonDeploy,  // Drag Pylon (ArcanistAbilitySoundBank.cs): the spike driven in and its gravity field humming up.
         DtBlast,
         DtDrop,  // Deployable Turret (DeployTurretSoundBank.cs): the drop, a heavy round, the barrels spinning up, the overheat, the blast, the early dismount. Played by each screen from the zone, never sent.
         DtHeat,
@@ -451,6 +456,9 @@ namespace Arena
         GolemHurl,
         GolemRise,
         GoreMortarLob,
+        GrandSigilBind,
+        GrandSigilInscribe,  // Grand Sigil (ArcanistAbilitySoundBank.cs): the circle inscribed, a glyph binding an enemy, the frozen shots released.
+        GrandSigilRelease,
         Graze,  // Graze (Graze.cs, GrazeSoundBank.cs): an enemy shot skimming past you. Played by your own screen, never sent.
         GreatBlock,
         GreatFull,
@@ -503,6 +511,9 @@ namespace Arena
         KatanaSwipe1,  // The Katana (KatanaSoundBank.cs, the Steel set of Docs/Mockups/katana-sounds.html; Katana.cs). Sent by the host: Senbon's swipes, the wind-up,; Hayate's dash (KatanaLunge), a cut landing (the first five use the Weapons volume), the strike's cut and a chime per hop.
         KatanaSwipe2,
         KatanaWindup,
+        KineticGraspBurst,
+        KineticGraspLift,  // Kinetic Grasp (ArcanistAbilitySoundBank.cs): the knot lifted, thrown, and bursting where it lands.
+        KineticGraspThrow,
         KnuckleArm,
         KnuckleCounter,
         KnuckleGrab,  // The dash chain (ArcKnucklesSoundBank.cs): the grab latching on, the throw. Sent.
@@ -561,6 +572,8 @@ namespace Arena
         LungerLeap,
         LungerPad,  // their footsteps
         LungerTell,
+        MedPylonDeploy,  // Med Pylon (ArcanistAbilitySoundBank.cs): the pylon planted, and its beam locking onto a teammate.
+        MedPylonLock,
         MenuEject,
         MenuHover,  // A saved run's row being hovered (RunRowHover in MenuHolo.cs, look A of Docs/Mockups/menu-hover-sounds.html): a tape-head tick. Never sent.
         MenuKey,
@@ -568,6 +581,9 @@ namespace Arena
         MenuQuit,
         MenuRooms,
         Meow,  // Sleepy Cat (SleepyCatSoundBank.cs): one meow, three takes. Sent with each meow.
+        MyDomainCast,  // My Domain (ArcanistAbilitySoundBank.cs): time stopping, a stored hit landing, time starting again.
+        MyDomainHit,
+        MyDomainRelease,
         NanoSpray,
         NeedleBloodlet,
         NeedleFlick,
@@ -612,6 +628,7 @@ namespace Arena
         OfudaThrow,
         OneWayBump,  // A One-way piece's door bumped from the wrong side (OneWayDoorSoundBank.cs): played by your own screen when it holds you back, never sent.
         OrbitalLaser,  // Orbital Laser (OrbitalSoundBank.cs): the whole strike in one take (uplink chirp, lock-on beeps, charge whine, the impact, the beam's roar, the sizzle). Sent.
+        OverdriveCast,  // Overdrive card (ArcanistAbilitySoundBank.cs): the engine revving up.
         PauseClose,
         PauseSettle,
         PauseType,  // The pause menu's sounds (WindowAnim.cs; the typing was its old glitch opening's): your own screen only, never sent.
@@ -626,6 +643,9 @@ namespace Arena
         Pickup,
         PickupBig,
         PistolWhipSwing,
+        PossessRelease,
+        PossessShot,
+        PossessTake,  // Possess (ArcanistAbilitySoundBank.cs): sliding into the enemy, its borrowed shots, snapping back to your body.
         ProfBar,
         ProfChord,
         ProfScratch,
@@ -660,13 +680,22 @@ namespace Arena
         RocketPodShot,
         RodentPortal,
         RodentSqueak,  // Rodent Minigun (RodentSoundBank.cs): a rodent squeaking out of the portal (each shot, quiet), the portal tearing open (sent with the cast).
+        RoyalDiveCrash,
+        RoyalDiveLeap,  // Royal Dive card (ArcanistAbilitySoundBank.cs): the buzzing leap and the honey crash.
         RunContinue,
         RunDelArm,
         RunDelete,
+        RunicArrayBlade,
+        RunicArrayOpen,  // Runic Array (ArcanistAbilitySoundBank.cs): the rift opening and each blade it lets out.
+        SanctumSigilBurst,
+        SanctumSigilCast,  // Sanctum Sigil (ArcanistAbilitySoundBank.cs): the runes rising round you and one bursting.
         SanguineOrbCast,
+        ScytheThrowCast,  // Scythe Throw card (ArcanistAbilitySoundBank.cs): the scythe whirling out, and caught.
+        ScytheThrowCatch,
         ShardFling,
         ShardRise,
         Shockwave,
+        ShockwaveCast,  // Shockwave card (ArcanistAbilitySoundBank.cs): the ground-shaking wave.
         ShotAssault,
         ShotBow,
         ShotCannon,
@@ -712,6 +741,8 @@ namespace Arena
         StoneStick,
         StoneThrow,
         StoneWind,
+        StunGunBolt,
+        StunGunDraw,  // Stun Gun card (ArcanistAbilitySoundBank.cs): the gun drawn and charged, and each bolt.
         Summon,
         SwarmerChomp,  // The melee rushers (MeleeSounds.cs, from Docs/Mockups/melee-enemy-sounds.html): made on every machine from the enemies' replicated state, never sent.
         SwarmerDie,
@@ -726,6 +757,10 @@ namespace Arena
         TankMineBurst,
         TankMineLaunch,
         TankShellLoad,
+        TelekineticCrushBlade,
+        TelekineticCrushFling,
+        TelekineticCrushGrip,  // Telekinetic Crush (ArcanistAbilitySoundBank.cs): the grip opening, the slam, the fling, its spectral blades.
+        TelekineticCrushSlam,
         TessenBloom,
         TessenFlick,
         TessenGust,
@@ -754,6 +789,7 @@ namespace Arena
         UiClick,
         UiHover,
         VectorBladeSlash,
+        VectorWallRaise,  // Vector Wall (ArcanistAbilitySoundBank.cs): the force tiles snapping up in a row.
         VeinTetherDrain,
         VeinTetherHum,
         Victory,

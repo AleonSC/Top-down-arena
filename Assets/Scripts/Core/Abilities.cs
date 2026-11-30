@@ -226,7 +226,7 @@ namespace Arena
                     break;
                 case AbilityId.Overdrive:
                     p.OverdriveT = OverdriveTime * pw;
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.4f, 0.3f), 60f, 0.4f, Sfx.Ability);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.4f, 0.3f), 60f, 0.4f, Sfx.OverdriveCast);
                     break;
                 case AbilityId.Blink:
                     p.InvulnT = Math.Max(p.InvulnT, 0.3f);
@@ -235,7 +235,7 @@ namespace Arena
                         EraseEnemyBullets(p.Pos, 120f);
                         EraseEnemyBullets(target, 120f);
                     }
-                    BroadcastFx(FxKind.Ring, target, new Rgba(0.7f, 0.6f, 1f), 40f, 0.35f, Sfx.Blink);
+                    BroadcastFx(FxKind.Ring, target, new Rgba(0.7f, 0.6f, 1f), 40f, 0.35f, Sfx.BlinkCast);
                     break;
                 case AbilityId.StunGun:
                     DrawStunGun(p, cap);  // Stun.cs

@@ -187,7 +187,7 @@ namespace Arena
             m.SentT = 0f;
             m.Aim = (goal - p.Pos).Angle;
             throwHits[m.Id] = new HashSet<int>();
-            Sounds.Add(new SoundCue { Sfx = Sfx.SwingHeavy, Ally = p.Id != MyId });
+            Sounds.Add(new SoundCue { Sfx = Sfx.ScytheThrowCast, Ally = p.Id != MyId });
         }
 
         /// Host, each tick for a thrown scythe: out to its point, then back to its owner. True once it's caught (it's
@@ -217,7 +217,7 @@ namespace Arena
                 if (back.Length <= ThrowBackSpeed * dt + owner.Def.BodyR)
                 {
                     CutCooldown(owner, AbilityId.ScytheThrow, m.Mastered ? ThrowCatchMastered : ThrowCatch);  // caught
-                    BroadcastFx(FxKind.Ring, owner.Pos, m.Def.Color, 30f, 0.25f, Sfx.Clang);
+                    BroadcastFx(FxKind.Ring, owner.Pos, m.Def.Color, 30f, 0.25f, Sfx.ScytheThrowCatch);
                     throwHits.Remove(m.Id);
                     return true;
                 }

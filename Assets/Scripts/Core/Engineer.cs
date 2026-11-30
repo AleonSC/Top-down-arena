@@ -214,7 +214,7 @@ namespace Arena
             var made = AddZone(kind, p, ClampToArena(target, 10f), med ? 0f : PylonRadius * (cap ? 1.4f : 1f) * p.Stats.PylonSizeMult, 100000f);  // (a Med Pylon has no field)
             if (med && cap)
                 made.HealMult *= MedBeamCapMult;
-            BroadcastFx(FxKind.Ring, target, Kits.Get(kind).Color, 40f, 0.35f, Sfx.Ability);
+            BroadcastFx(FxKind.Ring, target, Kits.Get(kind).Color, 40f, 0.35f, med ? Sfx.MedPylonDeploy : Sfx.DragPylonDeploy);
         }
 
         /// A Med Pylon's laser (host, every tick): it keeps its teammate (Zone.Rider, replicated) until they're full, downed or out of
@@ -237,6 +237,8 @@ namespace Arena
                     }
                 }
             }
+            if (cur != null && cur.Id != z.Rider)
+                BroadcastSound(Sfx.MedPylonLock);  // the beam locks onto a new teammate
             z.Rider = cur != null ? cur.Id : 0;
             if (cur != null)
                 Heal(cur, MedBeamHeal * z.HealMult * dt, PlayerOrNull(z.Owner));
@@ -326,7 +328,7 @@ namespace Arena
                     KnockEnemy(e, (away.Length < 1f ? -dir : away.Normalized()) * BreachShove);
                 }
             }
-            BroadcastFx(FxKind.BreachSmash, hit, hit + dir, new Rgba(1f, 0.71f, 0.28f), blast, BreachFxTime, Sfx.BigExplode);
+            BroadcastFx(FxKind.BreachSmash, hit, hit + dir, new Rgba(1f, 0.71f, 0.28f), blast, BreachFxTime, Sfx.BreachCharge);
             List<ExpansionRoom> made = null;
             if (wall.HasValue && IsHost && ExpandingOn && Expansion.BoughtCount(Expanded) < Expansion.MaxRooms)
             {
@@ -371,7 +373,7 @@ namespace Arena
                 var b = PlaceBlock(p, mid + side * ((i - (n - 1) / 2f) * VWallSpacing), cap ? 12f : VWallLife);
                 b.Aim = dir.Angle;
             }
-            BroadcastFx(FxKind.Ring, mid, Kits.Get(MinionKind.VectorBlock).Color, VWallSpacing * n / 2f, 0.35f, Sfx.Ability);
+            BroadcastFx(FxKind.Ring, mid, Kits.Get(MinionKind.VectorBlock).Color, VWallSpacing * n / 2f, 0.35f, Sfx.VectorWallRaise);
         }
 
         /// A ring of tiles round you with four gaps (mastered: the gaps fill in for the first 3 s).
@@ -387,7 +389,7 @@ namespace Arena
                 var b = PlaceBlock(p, p.Pos + V2.FromAngle(a) * BastionRadius, gap ? 3f : life);
                 b.Aim = a;
             }
-            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.VectorBlock).Color, BastionRadius, 0.5f, Sfx.Shockwave);
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.VectorBlock).Color, BastionRadius, 0.5f, Sfx.BastionRaise);
         }
 
         /// The one thing behind the wall: 0 vectors, 1 gold, 4 an ambush (only in a real room; vectors only in the Expanding arena).
