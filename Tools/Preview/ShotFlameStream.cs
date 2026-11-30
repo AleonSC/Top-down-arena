@@ -3,10 +3,10 @@ using System.Reflection;
 using Arena;
 using UnityEngine;
 
-// FLAMESTREAM=<s> [FTW=fire|water|gale] [FTMODE=stream|ball|tap]: the Flamethrower (or its variants) as a held stream
+// FLAMESTREAM=<s> [FTW=fire|water|gale] [FTMODE=stream|ball|tap|sweep]: the Flamethrower (or its variants) as a held stream
 // (Core/FlameStream.cs, Game/FlameStreamLook.cs), played through the real game: you at (520, 600), a pack of grunts ahead.
 //   stream: Fire held, the cursor sweeping round the cone; ball: Fire held, Alt at 0.5 s, then the ball dragged round the
-//   pack; tap: short presses, a wave every 0.37 s. Use with mode hud, 1 player.
+//   pack; sweep: Fire held, the cursor circling you; tap: short presses, a wave every 0.37 s. Use with mode hud, 1 player.
 static partial class Shot {
   static void FlameStreamScene() {
     string ts = Environment.GetEnvironmentVariable("FLAMESTREAM");
@@ -25,12 +25,14 @@ static partial class Shot {
     var keep = new V2[foes.Count];
     for (int i = 0; i < foes.Count; i++) keep[i] = foes[i].Pos;
     var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
+    bool sweep = mode == "sweep";
     int frames = Math.Max(2, (int)Math.Round(float.Parse(ts, ci) * 60f));
     for (int f = 0; f < frames; f++) {
       float t = f / 60f;
       V2 cursor; bool fire = true, alt = false;
       if (mode == "ball" && t > 0.55f) cursor = home + new V2(Mathf.Cos(t * 2.2f) * 200f, -200f + Mathf.Sin(t * 3.5f) * 90f);
       else if (mode == "tap") { float a = -MathX.Pi / 2f + Mathf.Sin(t * 2.4f) * 0.9f; cursor = home + V2.FromAngle(a) * 220f; fire = (f % 22) < 4; }
+      else if (sweep) { float a = -MathX.Pi / 2f + t * 2.6f; cursor = home + V2.FromAngle(a) * 200f; }  // FTMODE=sweep: the cursor round you
       else { float a = -MathX.Pi / 2f + Mathf.Sin(t * 1.3f) * 1.0f, r = 170f + 50f * Mathf.Sin(t * 0.7f); cursor = home + V2.FromAngle(a) * r; }
       if (mode == "ball") alt = f >= 30 && f < 33;
       for (int i = 0; i < foes.Count; i++) { foes[i].Pos = foes[i].Disp = keep[i]; foes[i].FireT = 99f; }

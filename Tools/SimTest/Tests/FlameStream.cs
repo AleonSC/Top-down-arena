@@ -85,13 +85,13 @@ static partial class Program
         Check(Math.Abs(me.FtLen - reach) < 5f && Math.Abs(reach - 240f) < 1f, "with the cursor far off it reaches 240 px (" + me.FtLen.ToString("0") + ")");
         Check(past.Hp >= 1e6f, "an enemy 320 px out is past its reach");
 
-        // The cone: it locked to where you aimed; the cursor straight up holds it 70 degrees off.
-        Step(0.3f, from + new V2(0f, -200f), true, false);
+        // All the way round: lit facing right, the cursor dragged straight up, then behind you, takes the stream there.
         var up = Dummy(from + new V2(0f, -150f));
-        var side = Dummy(from + V2.FromAngle(-70f * MathX.Pi / 180f) * 150f);
+        var behind = Dummy(from + new V2(-150f, 0f));
         Step(0.6f, from + new V2(0f, -200f), true, false);
-        Check(Math.Abs(me.FtFacing) < 0.05f, "the cone's middle is where you aimed as it lit (" + me.FtFacing.ToString("0.00") + ")");
-        Check(up.Hp >= 1e6f && side.Hp < 1e6f, "dragged past the cone's edge, the stream stays on the edge (straight up untouched, 70 degrees hit)");
+        Check(up.Hp < 1e6f, "dragged straight up while firing, the stream follows (" + Hurt(up).ToString("0") + ")");
+        Step(0.6f, from + new V2(-200f, 0f), true, false);
+        Check(behind.Hp < 1e6f && me.FtChain[Game.FtSegs].X < from.X - 100f, "and right round behind you: it turns a full 360 (" + Hurt(behind).ToString("0") + ")");
         Step(0.3f, from, false, false);
         Check(!me.FtOn, "letting go puts the stream away");
 
