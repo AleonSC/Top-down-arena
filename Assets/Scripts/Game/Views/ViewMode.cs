@@ -91,6 +91,8 @@ namespace Arena
         {
             if (!pvProject)
                 return;
+            if (viewNow == ViewMode.FirstPerson)
+                FpvAimMarker();  // (on the floor, inside the frame)
             PvEnd();
             if (viewNow == ViewMode.FirstPerson)
                 FpvEndWorld();

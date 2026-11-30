@@ -75,7 +75,12 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    Knuckles' wheel lies round you turned with the camera; teammates out of view get a chevron and name on the crosshair
    ring (red when downed); hover names pick the standing body under the crosshair; Settings: field of view (60–100°) and
    invert mouse Y. No tests: these are all in the Unity front end, which the SimTest suites don't build. Still to audit:
-   ground-targeted reticles at long range, dashes and leaps, interact prompts, downed.
+   ground-targeted reticles at long range, dashes and leaps, interact prompts, downed. **Second pass built**: a ring on
+   the floor where you aim (where a ground-targeted ability or leap lands; brighter when the aim is held at its nearest or
+   furthest); your own labels (DOWNED with its revive bar, LEVEL UP, your name) below the crosshair (they sat inside your
+   body, behind the camera); the eye sinks to the floor while you're downed and the weapon is put away. Checked and
+   already fine: dodges and dashes go where you look (the move keys turn with it), leaps and ground targets use the aim
+   point, interact and revive prompts follow the camera (ToUi).
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 
