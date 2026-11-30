@@ -51,7 +51,7 @@ namespace Arena
                 z.Aim = fly;
                 BroadcastFx(FxKind.BloodSeed, p.Pos, at, BgRed, 6f, fly, Sfx.None);
             }
-            BroadcastFx(FxKind.Ring, p.Pos, BgRed, 70f, 0.4f, Sfx.BossSplat);
+            BroadcastFx(FxKind.Ring, p.Pos, BgRed, 70f, 0.4f, Sfx.BloodGardenFling);
         }
 
         /// Host, every tick, for each sapling (TickZones): the slow, the siphon and the bulb.
@@ -62,7 +62,7 @@ namespace Arena
             if (!z.Landed)
             {
                 z.Landed = true;
-                BroadcastFx(FxKind.Ring, z.Pos, BgRed, 22f, 0.3f, Sfx.None);
+                BroadcastFx(FxKind.Ring, z.Pos, BgRed, 22f, 0.3f, Sfx.BloodGardenSprout);
             }
             foreach (var e in Enemies.Values)
             {
@@ -119,7 +119,7 @@ namespace Arena
             o.Blood = true;
             o.Boost = BgOrbHeal / BloodOrbHeal;
             o.Life = BgOrbLife;
-            BroadcastFx(FxKind.Ring, z.Pos, BgRed, z.Radius * 0.7f, 0.4f, Sfx.PickupBig);
+            BroadcastFx(FxKind.Ring, z.Pos, BgRed, z.Radius * 0.7f, 0.4f, Sfx.BloodGardenBloom);
             BroadcastFx(FxKind.Ring, z.Pos, new Rgba(1f, 0.55f, 0.6f), 30f, 0.3f, Sfx.None);
         }
     }

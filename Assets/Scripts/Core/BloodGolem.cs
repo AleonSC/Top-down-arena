@@ -107,7 +107,7 @@ namespace Arena
             float gap = take > 0 ? Math.Min(GolRipGap, GolRipSpan / take) : 0f;
             for (int i = 0; i < take; i++)
                 golRips.Add(new GolRip { Owner = p.Id, Enemy = ids[i], At = GolRipFrom + gap * i });
-            BroadcastFx(FxKind.Ring, p.Pos, GolRed, 46f, 0.5f, Sfx.BlastTideGather);
+            BroadcastFx(FxKind.Ring, p.Pos, GolRed, 46f, 0.5f, Sfx.BloodGolemGather);
         }
 
         /// From Damage: the blood armour takes what it can; returns what is left for shields and health.
@@ -153,7 +153,7 @@ namespace Arena
                     if (a != p && !a.Downed && a.Pos.CloserThan(p.Pos, GolBurstRadius))
                         Heal(a, a.MaxHp * GolBurstAllyHeal * left, p, "Blood Golem");
             }
-            BroadcastFx(FxKind.GolemFx, p.Pos, new V2(left, p.Id), GolRed, GolFxCollapse, GolCollapseDur, left > 0 ? Sfx.BlastTideWave : Sfx.Explode);
+            BroadcastFx(FxKind.GolemFx, p.Pos, new V2(left, p.Id), GolRed, GolFxCollapse, GolCollapseDur, Sfx.BloodGolemCollapse);
         }
 
         /// Host, every tick: the gather, the form, the swings, shedding, the clots, the end.
@@ -198,7 +198,7 @@ namespace Arena
                 // shedding: a chunk falls for every coat lost
                 int shown = (int)Math.Ceiling(p.GolArmor / p.GolPer - 1e-3f);
                 for (int i = shown; i < p.GolShown; i++)
-                    BroadcastFx(FxKind.GolemFx, p.Pos, p.Pos + V2.FromAngle(RandAngle()), GolRed, GolFxShed, GolShedDur, Sfx.BlastHit);
+                    BroadcastFx(FxKind.GolemFx, p.Pos, p.Pos + V2.FromAngle(RandAngle()), GolRed, GolFxShed, GolShedDur, Sfx.BloodGolemSplat);
                 p.GolShown = shown;
             }
             TickClots(dt);
@@ -249,7 +249,7 @@ namespace Arena
             foreach (var e in AllFoes(by: p.Id))
                 if (!Heavy(e) && e.Pos.CloserThan(p.Pos, GolFormRadius + e.Radius))
                     KnockEnemy(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * GolFormKnock);
-            BroadcastFx(FxKind.Ring, p.Pos, GolRed, GolFormRadius, 0.55f, Sfx.BigExplode);
+            BroadcastFx(FxKind.Ring, p.Pos, GolRed, GolFormRadius, 0.55f, Sfx.BloodGolemForm);
         }
 
         /// TickPlayers' fire branch while it's on: Fire punches (the weapon is put away; nothing during the gather).
@@ -277,7 +277,7 @@ namespace Arena
                     }
                     GolHit(p, e, GolSlamDamage * dmg);
                 }
-                BroadcastFx(FxKind.Ring, at, GolRed, GolSlamRadius, 0.4f, Sfx.Shockwave);
+                BroadcastFx(FxKind.Ring, at, GolRed, GolSlamRadius, 0.4f, Sfx.BloodGolemSlam);
                 return;
             }
             p.GolPunches++;
@@ -290,7 +290,7 @@ namespace Arena
                     KnockEnemy(e, AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim)) * GolFistKnock);
                 GolHit(p, e, GolFistDamage * dmg);
             }
-            BroadcastFx(FxKind.Slash, p.Pos, p.Pos + V2.FromAngle(p.Aim) * GolFistReach, GolRed, GolFistHalf, 0.22f, Sfx.BlastHit);
+            BroadcastFx(FxKind.Slash, p.Pos, p.Pos + V2.FromAngle(p.Aim) * GolFistReach, GolRed, GolFistHalf, 0.22f, Sfx.BloodGolemFist);
         }
 
         /// A golem hit: the damage and a blood stack (Blood Blast's, owned by you).
@@ -363,7 +363,7 @@ namespace Arena
                 target = p.Pos + d.Normalized() * GolClotRange;
             V2 from = p.Pos + V2.FromAngle(p.Aim) * 30f;
             golClots.Add(new GolClot { Owner = p.Id, At = target, T = GolClotFlight, Dmg = GolClotDamage * p.Stats.DmgMult });
-            BroadcastFx(FxKind.GolemFx, from, target, GolRed, GolFxClot, GolClotFlight + GolClotTail, Sfx.Throw);
+            BroadcastFx(FxKind.GolemFx, from, target, GolRed, GolFxClot, GolClotFlight + GolClotTail, Sfx.BloodGolemHurl);
         }
 
         void TickClots(float dt)
@@ -389,7 +389,7 @@ namespace Arena
                     }
                 if (p != null)
                     AddZone(ZoneKind.BloodPool, p, c.At, GolClotRadius, GolClotPool);
-                BroadcastFx(FxKind.Ring, c.At, GolRed, GolClotRadius, 0.4f, Sfx.WwSplash);
+                BroadcastFx(FxKind.Ring, c.At, GolRed, GolClotRadius, 0.4f, Sfx.BloodGolemSplat);
             }
         }
 

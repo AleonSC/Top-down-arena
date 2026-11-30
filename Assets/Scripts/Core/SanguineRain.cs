@@ -29,7 +29,7 @@ namespace Arena
             p.RainClock = 0.0001f;
             p.RainAcc = 0f;
             p.UltT = RainCast + (cap ? RainLenMastered : RainLen);
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), 120f, 0.5f, Sfx.SpellHoly);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), 120f, 0.5f, Sfx.SanguineRainSiphon);
         }
 
         /// Stop the rain: the drain stops at once and each ally's ring splashes away. `cancelled` is the healer pressing it again.
@@ -41,6 +41,8 @@ namespace Arena
             p.RainClock = 0f;
             p.RainAcc = 0f;
             p.UltT = 0f;
+            if (wasRaining)
+                BroadcastSound(Sfx.SanguineRainEnd);
             if (wasRaining)
                 foreach (var q in Players.Values)
                     if (q != p && !q.Downed)
@@ -62,7 +64,10 @@ namespace Arena
                     EndRain(p, false);
                     continue;
                 }
+                float was = p.RainClock;
                 p.RainClock += dt;
+                if (was < RainCast && p.RainClock >= RainCast)
+                    BroadcastSound(Sfx.SanguineRainSeed);  // the orb bursts, the beads fly
                 if (p.RainClock < RainCast)
                 {
                     PayHealth(p, p.MaxHp * RainUpfront * dt / RainCast, "Sanguine Rain");
@@ -71,6 +76,7 @@ namespace Arena
                 if (!RainRaining(p))
                     continue;
                 PayHealth(p, p.MaxHp * RainDrain * dt, "Sanguine Rain");
+                HeldCue(p, Sfx.SanguineRainPatter, 0.9f);  // the rain pattering
                 p.RainAcc += dt;
                 float frac = Mastered(p, AbilityId.SanguineRain) ? RainHealMastered : RainHeal;
                 while (p.RainAcc >= RainTick)

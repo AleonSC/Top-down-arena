@@ -269,7 +269,7 @@ namespace Arena
                     return;
                 p.VeinPoolT = VeinPoolTime + 0.3f;  // (slack for the trip back)
                 p.InvulnT = Math.Max(p.InvulnT, p.VeinPoolT);
-                BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), 30f, 0.3f, Sfx.None);
+                BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), 30f, 0.3f, Sfx.VeinRushSink);
                 return;
             }
             if (p.VeinPoolT > 0f)  // out of the pool: its own untouchability goes with it, and the vein comes off the other screens
@@ -329,7 +329,7 @@ namespace Arena
                 ApplyBleed(e, RushBleed * power, p.Id);
                 Heal(p, refund, p, "Vein Rush");
                 castHits++;
-                BroadcastFx(FxKind.VeinCut, e.Pos, dir, blood, p.Id * 1000f + e.Radius, VeinCutFxTime, Sfx.None);  // the slash, and its blood flying back to you
+                BroadcastFx(FxKind.VeinCut, e.Pos, dir, blood, p.Id * 1000f + e.Radius, VeinCutFxTime, Sfx.VeinRushCut);  // the slash, and its blood flying back to you
             }
             for (float d = TrailGap * 0.5f; d < len; d += TrailGap)  // the trail: a row of small pools along the line
             {
@@ -348,7 +348,7 @@ namespace Arena
                 if (seg < VeinFxChunk && i < line.Count - 1)
                     continue;
                 BroadcastFx(FxKind.VeinRush, line[a], line[i], blood, p.Id + 1000f * (float)Math.Round(along), along / VeinRushSpeed + seg / VeinRushSpeed + VeinRushFxTime,
-                    a == 0 ? Sfx.Blink : Sfx.None);
+                    a == 0 ? Sfx.VeinRushPour : Sfx.None);
                 along += seg;
                 seg = 0f;
                 a = i;
@@ -440,7 +440,7 @@ namespace Arena
             foreach (var e in AllFoes(by: z.Owner))
                 if (e.Pos.CloserThan(z.Pos, z.Radius + e.Radius + 6f))
                     HurtEnemy(e, TrailBurst * z.DmgMult, z.Owner);
-            BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius + 8f, 0.3f, Sfx.None);
+            BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius + 8f, 0.3f, Sfx.VeinRushBurst);
         }
     }
 }

@@ -50,7 +50,7 @@ namespace Arena
         void CastBloodFreeze(Player p, bool cap, float bonus)
         {
             freezeWaves.Add(new FreezeWave { Pos = p.Pos, Owner = p.Id, Bonus = bonus, Cap = cap });
-            BroadcastFx(FxKind.BloodFreeze, p.Pos, new V2(p.Id, FreezeTime + bonus), new Rgba(0.88f, 0.16f, 0.29f, cap ? 1f : 0.5f), FreezeMaxR, FreezeFxTime(bonus), Sfx.Freeze);
+            BroadcastFx(FxKind.BloodFreeze, p.Pos, new V2(p.Id, FreezeTime + bonus), new Rgba(0.88f, 0.16f, 0.29f, cap ? 1f : 0.5f), FreezeMaxR, FreezeFxTime(bonus), Sfx.BloodFreezeWave);
         }
 
         /// Host, every tick: the waves move out and freeze what they reach; the ice timers run down.
