@@ -220,9 +220,10 @@ namespace Arena
 
         public static float NanoReachOf(Player p) => NanoReach * p.Stats.NanoReachMult * PierceReach(p);
 
-        /// Host: a held weapon's repeating cue (the Nano Sprayer's hiss, the Stasis Gun's hum), at most every `every` seconds a player.
+        /// Host: a held weapon's repeating cue (the Nano Sprayer's hiss, the Stasis Gun's hum, the Leech Tendrils' drain, the Vein Tether's throb, Static Shock's crackle, the Wyvern's breath), at most every `every` seconds a player.
         readonly Dictionary<long, float> heldCueAt = new Dictionary<long, float>();
         const float NanoHissEvery = 0.3f;  // (NanoSpray's takes are 0.5 s, so they overlap into one mist)
+        const float LeechDrainEvery = 0.5f, VeinThrobEvery = 0.4f, StaticCrackleEvery = 0.4f, WyvernBreathEvery = 0.5f;  // the spell weapons' held cues
 
         /// `silent`: only start the wait (a held weapon whose first moment has a sound of its own).
         void HeldCue(Player p, Sfx sfx, float every, bool silent = false)

@@ -219,9 +219,12 @@ namespace Arena
                 if (p.Grasp.Count > 0)
                     p.Run.ShotsHit++;
                 if (p.Grasp.Count > had)
+                {
                     BroadcastSound(Sfx.LeechGrab);  // the tendrils latch on (SpellWeaponSoundBank.cs)
-                else if (p.Grasp.Count > 0 && p.Run.ShotsFired % 5 == 0)
-                    BroadcastSound(Sfx.LeechDrain);  // and drain, about every half second while they hold
+                    HeldCue(p, Sfx.LeechDrain, LeechDrainEvery, silent: true);  // (the drain follows a beat later)
+                }
+                else if (p.Grasp.Count > 0)
+                    HeldCue(p, Sfx.LeechDrain, LeechDrainEvery);  // and drain, every half second while they hold
             }
             pendingGrasps.Clear();
         }
@@ -365,8 +368,7 @@ namespace Arena
                 p.Run.ShotsFired++;
                 if (beamHits.Count > 0)
                     p.Run.ShotsHit++;
-                if (p.Run.ShotsFired % 5 == 1)  // the beam's throb, about every 0.4 s while held (SpellWeaponSoundBank.cs)
-                    BroadcastSound(beamHits.Count > 0 ? Sfx.VeinTetherDrain : Sfx.VeinTetherHum);
+                HeldCue(p, beamHits.Count > 0 ? Sfx.VeinTetherDrain : Sfx.VeinTetherHum, VeinThrobEvery);  // the beam's throb, from the press and every 0.4 s while held (SpellWeaponSoundBank.cs)
                 foreach (var e in beamHits)
                 {
                     float hit = beam.Dmg * NinjaHitMult(p.Id, Defs.VeinShot, e);

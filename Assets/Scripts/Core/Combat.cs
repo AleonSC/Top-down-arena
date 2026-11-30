@@ -334,6 +334,8 @@ namespace Arena
             Player p;
             if (!Players.TryGetValue(owner, out p))
                 return Sfx.ShotRifle;
+            if (kind == Defs.StarShot && p.Weapon.Id == WeaponId.FumaShuriken)
+                return Sfx.None;  // the Fuma's stolen stars flung back: the volley's one FumaLash is enough (FumaOrbit.cs ReleaseFumaMinis)
             return p.Weapon.Sound;  // WeaponDef.Sound
         }
 

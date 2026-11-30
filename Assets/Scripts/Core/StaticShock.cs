@@ -134,8 +134,7 @@ namespace Arena
             if (staticIn.Count > 0 || turret)
             {
                 p.Run.ShotsHit++;
-                if (p.Run.ShotsFired % 4 == 0)
-                    BroadcastSound(Sfx.StaticCrackle);  // the circuit fizzing, about every 0.4 s while it holds enemies (SpellWeaponSoundBank.cs)
+                HeldCue(p, Sfx.StaticCrackle, StaticCrackleEvery);  // the circuit fizzing, from the first contact and every 0.4 s while it holds enemies (SpellWeaponSoundBank.cs)
             }
         }
 
