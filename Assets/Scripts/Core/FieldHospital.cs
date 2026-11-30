@@ -216,7 +216,7 @@ namespace Arena
                 z = AddZone(kind, p, s0.Mid, Expansion.GridCell / 2f, HospLife);
                 z.Origin = s0.Door;
                 z.Aim = (s0.Door - s0.Mid).Angle;  // replicated: the way out (the door)
-                BroadcastFx(FxKind.Ring, s0.Door, new Rgba(1f, 0.8f, 0.3f), 120f, 0.6f, Sfx.Shockwave);
+                BroadcastFx(FxKind.Ring, s0.Door, new Rgba(1f, 0.8f, 0.3f), 120f, 0.6f, safe ? Sfx.SafeRoomSeal : Sfx.HospitalRaise);  // (SoldierAbilitySoundBank.cs)
             }
             else
             {
@@ -225,7 +225,7 @@ namespace Arena
                 z = AddZone(kind, p, at, HospTentRadius, HospLife);
                 z.Origin = at;
                 z.Aim = float.NaN;  // a tent: no door
-                BroadcastFx(FxKind.Ring, at, ink, HospTentRadius, 0.6f, Sfx.Shockwave);
+                BroadcastFx(FxKind.Ring, at, ink, HospTentRadius, 0.6f, safe ? Sfx.SafeRoomSeal : Sfx.HospitalRaise);
             }
             z.Cap = cap;
             if (safe)
@@ -233,13 +233,13 @@ namespace Arena
                 z.DamageCut = cap ? SafeRoomCutMastered : SafeRoomCut;
                 PlaceSafeKits(z);
                 castHits++;
-                Sounds.Add(Sfx.Ability);
+                Sounds.Add(Sfx.SafeRoomLock);  // its lock and generator
                 return;
             }
             z.TickT = 0.5f;  // the first orbs pop out as it opens
             z.HealBack = HospOrbHeal * z.HealMult;
             castHits++;
-            Sounds.Add(Sfx.Ability);
+            Sounds.Add(Sfx.HospitalOpen);  // its chime
         }
 
         /// Host: may this orb drift to this player? A hospital's orbs only go to players inside it (never through its walls).
@@ -299,7 +299,7 @@ namespace Arena
                 q.Wound = 0f;
                 q.Hp = Math.Max(q.Hp, q.HealCap);
                 q.OverHp = Math.Max(q.OverHp, q.MaxHp * HospOverFrac);
-                BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.4f, 1f, 0.55f), 110f, 0.6f, Sfx.Revive);
+                BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.4f, 1f, 0.55f), 110f, 0.6f, Sfx.HospitalShrine);
                 BroadcastFx(FxKind.Ring, q.Pos, new Rgba(1f, 0.85f, 0.35f), 60f, 0.5f, Sfx.None);
             }
             // The gate: enemies are put back out, their shots burn away.
@@ -354,7 +354,7 @@ namespace Arena
                 Orbs.Remove(id);
             if (!HospIsRoom(z) || Expansion.HospitalAt(Expanded, z.Pos) < 0)
             {
-                BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.4f, Sfx.None);
+                BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.4f, z.Kind == ZoneKind.SafeRoom ? Sfx.SafeRoomUnseal : Sfx.HospitalPack);
                 return;  // (a tent, or the map was reset under it)
             }
             V2 outward = V2.FromAngle(z.Aim), side = outward.Orthogonal();
@@ -367,7 +367,7 @@ namespace Arena
                 n++;
                 MovePlayer(q, to);
             }
-            BroadcastFx(FxKind.Ring, z.Origin, new Rgba(1f, 0.8f, 0.3f), 90f, 0.5f, n > 0 ? Sfx.Blink : Sfx.None);
+            BroadcastFx(FxKind.Ring, z.Origin, new Rgba(1f, 0.8f, 0.3f), 90f, 0.5f, z.Kind == ZoneKind.SafeRoom ? Sfx.SafeRoomUnseal : Sfx.HospitalPack);
             if (Expansion.RemoveHospital(Expanded, z.Pos))
             {
                 expWorld = null;

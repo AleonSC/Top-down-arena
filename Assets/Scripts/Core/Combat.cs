@@ -961,7 +961,7 @@ namespace Arena
                 if (p.BarrierHp <= 0f)
                 {
                     p.BarrierT = 0f;  // shattered
-                    BroadcastFx(FxKind.Boom, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.Hit);
+                    BroadcastFx(FxKind.Boom, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.BarrierShatter);
                 }
                 return true;
             }

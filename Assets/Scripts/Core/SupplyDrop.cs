@@ -59,7 +59,7 @@ namespace Arena
                 to = to.Normalized() * SupplyReach;
             V2 at = ClampToArena(p.Pos + to, 40f);
             AddZone(ZoneKind.SupplyDrop, p, at, SupplyRadius, SupplyCallIn + SupplyOpen + (cap ? SupplyTimeMastered : SupplyTime) + SupplyFold);
-            BroadcastFx(FxKind.Ring, at, new Rgba(1f, 0.35f, 0.4f), SupplyBlast, 0.5f, Sfx.Throw);
+            BroadcastFx(FxKind.Ring, at, new Rgba(1f, 0.35f, 0.4f), SupplyBlast, 0.5f, Sfx.SupplyFlare);  // (SoldierAbilitySoundBank.cs)
         }
 
         /// Host, each tick for a Supply Drop zone: the landing, the buff and the health packs.
@@ -94,7 +94,7 @@ namespace Arena
                 if (!e.Def.IsBoss)
                     Stun(e, SupplyStagger);
             }
-            BroadcastFx(FxKind.Ring, z.Pos, Rgba.Gold, SupplyBlast, 0.45f, Sfx.Explode);
+            BroadcastFx(FxKind.Ring, z.Pos, Rgba.Gold, SupplyBlast, 0.45f, Sfx.SupplyLand);
         }
 
         /// One health pack out of the crate, unless there are already enough of its own on the floor.
@@ -111,7 +111,7 @@ namespace Arena
             var orb = new Orb { Id = nextOrbId++, Med = true, Supply = z.Id, MedHeal = (cap ? SupplyPackHealMastered : SupplyPackHeal) * z.HealMult, Pos = at, Life = SupplyPackLife };
             orb.Disp = z.Pos;  // it pops out of the crate
             Orbs[orb.Id] = orb;
-            BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.4f, 1f, 0.55f), 40f, 0.3f, Sfx.None);
+            BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.4f, 1f, 0.55f), 40f, 0.3f, Sfx.SupplyPack);
         }
     }
 }

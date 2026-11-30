@@ -138,7 +138,7 @@ namespace Arena
                     p.BarrierT = BarrierTime + s.BarrierBonusTime;
                     p.BarrierMax = p.BarrierHp = BarrierCapacity * s.BarrierCapacityMult * pw;
                     p.BarrierReflect = cap;
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.Ability);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.BarrierRaise);  // (SoldierAbilitySoundBank.cs)
                     BarrierBlast(p);  // enemies inside are thrown out (Barrier.cs)
                     break;
                 case AbilityId.Roar:
@@ -150,7 +150,7 @@ namespace Arena
                     }
                     if (cap)
                         Knockback(p.Pos, 250f, 120f, 2f);
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.45f, 0.3f), 320f, 0.5f, Sfx.Roar);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.45f, 0.3f), 320f, 0.5f, Sfx.RoarTaunt);  // (SoldierAbilitySoundBank.cs)
                     break;
                 case AbilityId.DeployableTurret:
                     CastDeployTurret(p, target, cap);  // DeployableTurret.cs
@@ -180,7 +180,7 @@ namespace Arena
                     }
                     if (cap)
                         EraseAlong(from, target, 60f);
-                    BroadcastFx(FxKind.Ring, target, new Rgba(0.5f, 0.75f, 1f), 60f, 0.35f, Sfx.Blink);
+                    BroadcastFx(FxKind.Ring, target, new Rgba(0.5f, 0.75f, 1f), 60f, 0.35f, Sfx.BulldozeCharge);  // (SoldierAbilitySoundBank.cs)
                     break;
                 }
                 case AbilityId.Adrenaline:
@@ -218,7 +218,7 @@ namespace Arena
                     }
                     if (cap)
                         EraseEnemyBullets(p.Pos, range);
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.4f, 1f, 0.55f), range, 0.6f, Sfx.Ability);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.4f, 1f, 0.55f), range, 0.6f, Sfx.MendPulseWave);  // (SoldierAbilitySoundBank.cs)
                     break;
                 }
                 case AbilityId.Shockwave:

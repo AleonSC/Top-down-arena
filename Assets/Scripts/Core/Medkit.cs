@@ -15,7 +15,9 @@ namespace Arena
             V2 to = target - p.Pos;
             if (to.Length > MedkitReach)
                 to = to.Normalized() * MedkitReach;
+            shotSfx = Sfx.MedkitToss;
             var b = SpawnBullet(Defs.MedkitShot, p.Pos, to / MedkitFlight, 0f, MedkitFlight, 0f, p.Id);
+            shotSfx = null;
             b.Burst = (mastered ? MedkitOrbsMastered : MedkitOrbs) + p.Stats.MedkitExtraOrbs;  // host-only: marks it to land (MoveBullets) and says how many orbs (Field Surgeon: more)
             b.Dmg = ((mastered ? MedkitOrbHealMastered : MedkitOrbHeal) + p.Stats.MedkitHealBonus) * power;  // reused as the heal each orb carries
         }
@@ -31,7 +33,7 @@ namespace Arena
                 o.Disp = b.Pos;  // they pop out of the case
                 Orbs[o.Id] = o;
             }
-            BroadcastFx(FxKind.Ring, b.Pos, new Rgba(0.4f, 1f, 0.55f), 70f, 0.45f, Sfx.Ability);
+            BroadcastFx(FxKind.Ring, b.Pos, new Rgba(0.4f, 1f, 0.55f), 70f, 0.45f, Sfx.MedkitBurst);
         }
     }
 }
