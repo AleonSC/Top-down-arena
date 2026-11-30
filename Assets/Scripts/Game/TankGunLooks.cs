@@ -6,7 +6,7 @@ namespace Arena
     /// The Tank Soldier's three guns with Visual effects on (Docs/Mockups/tank-gun-animations.html). Drawing only: rounds,
     /// damage and timing stay in Core/Weapons.cs. With the effects off nothing here runs and the old models and shots draw
     /// as before. The lobby's loadout preview runs the same Juice pass, so it shows all of this too.
-    ///   Scattergun      pellet streaks, a shock ring, sparks and smoke; your own shot kicks the view along your aim (easing
+    ///   Scattergun      a shock ring, sparks and smoke; your own shot kicks the view along your aim (easing
     ///                   back) over a light rumble; a 13 px recoil kick over 0.14 s, then a pump: the front hand slides back and
     ///                   forward (0.14 to 0.34 s) and a red shell drops out of the side. The flechette shots are ShotLooks.cs's.
     ///   Flak Cannon     sparks and smoke (no muzzle flash), your own shot panning the view, a 0.3 s breech recoil, the orange bands glowing hot and cooling over
@@ -42,15 +42,12 @@ namespace Arena
         }
 
         /// WeaponLook.TankShot of the Scattergun, the "Breacher" shot (artifact "Scattergun Impact Rework", without its muzzle
-        /// flash): a streak down each pellet's lane, a shock ring and a smoke ring, sparks and smoke; your own shot also pans the
+        /// flash and pellet streaks): a shock ring and a smoke ring, sparks and smoke; your own shot also pans the
         /// view along your aim, easing back, over a light rumble (TankGunPan) (the shell drops out after the pump).
         void ScattergunShot(Player owner, TankSeen s, GunShot g)
         {
             V2 dir = g.Dir, side = g.Side, at = g.At;
             s.Ejected = false;
-            foreach (var b in game.Bullets.Values)  // a streak down each pellet's lane (the volley's pellets appeared this frame)
-                if (b.Owner == owner.Id && b.Kind == Defs.TankShot && b.Life0 - b.Life < 0.05f)
-                    AddPart(new Part { Kind = PStreak, Pos = at, Rot = b.Vel.Angle, A0 = Rnd(88f, 138f), Life = 0.05f, Max = 0.05f, Size = 2.6f, Col = ScatHot });
             Ring(at, 64f, 0.2f, ScatHot);                                                                            // the shock ring
             AddPart(new Part { Kind = PRing, Pos = at + dir * 10f, Life = 0.45f, Max = 0.45f, Size = 30f, Col = SmokeCol });  // the smoke ring
             Sparks(at + dir * 8f, ScatHot, 8, 380f, 0.14f, 1.4f);
