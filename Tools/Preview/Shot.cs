@@ -1133,6 +1133,7 @@ static partial class Shot {
           else if (Enum.TryParse(gp[0], true, out rc)) eg.Me.Hand[gi++] = (int)rc;
           else Console.Error.WriteLine("GRIDCARDS: no piece " + gc);
         }
+        if (Environment.GetEnvironmentVariable("WCASK") != null) typeof(ArenaApp).GetField("wcAsk", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(app, true);  // WCASK=1: the BUILD NOW? box over the build map (the break's first look, ExpansionUi.cs)
         if (Environment.GetEnvironmentVariable("GRIDSEL") != null) typeof(ArenaApp).GetField("expGridSlot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("GRIDSEL")));
         var gm = Environment.GetEnvironmentVariable("MOUSE"); if (gm != null) { var xy = gm.Split(','); Event.current.mousePosition = new Vector2(float.Parse(xy[0]), float.Parse(xy[1])); }
       }
