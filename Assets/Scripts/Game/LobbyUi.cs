@@ -582,6 +582,32 @@ namespace Arena
                 partyBots.Add(session);  // a bot takes the slot and plays with you
         }
 
+        /// The invite's internet lines: what the router said about forwarding the port (Core/PortMap.cs).
+        static void InternetLines(int port, out string main, out string note, out Color col)
+        {
+            note = PortMap.Note;
+            col = CrtStyle.Dim;
+            switch (PortMap.State)
+            {
+                case PortMap.Stage.Working:
+                    main = "Internet: asking your router to open port " + port + "...";
+                    break;
+                case PortMap.Stage.Open:
+                    string ip = PortMap.ExternalIp;
+                    main = ip != null ? "Internet: " + ip + "  (port " + port + " opened on your router)" : "Internet: port " + port + " opened on your router";
+                    col = CrtStyle.Gold;
+                    break;
+                case PortMap.Stage.Failed:
+                    main = "Internet: forward port " + port + " (TCP) to this PC";
+                    note = (note != null ? note + " " : "") + "Or use Tailscale.";
+                    col = CrtStyle.Danger;
+                    break;
+                default:
+                    main = "Internet: not checked";
+                    break;
+            }
+        }
+
         string[] InviteAddresses()
         {
             if (inviteSplit == null || !ReferenceEquals(inviteSplitOf, addressList))  // (split again only when the list changes)
@@ -615,7 +641,7 @@ namespace Arena
                     }
                     bx += AddressWidth(addr) + 6f;
                 }
-                h += 24f + rows * 32f + 20f;
+                h += 24f + rows * 32f + 20f + 44f;  // (+ the internet lines: InternetLines)
             }
             else
                 h += 22f;
@@ -656,6 +682,13 @@ namespace Arena
                 }
                 y += 32f;
                 Ui.Label(new Rect(x, y, w, 16f), "Filled = Tailscale address", 12, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
+                y += 24f;
+                string main, note;
+                Color col;
+                InternetLines(session.Port, out main, out note, out col);
+                Ui.Label(new Rect(x, y, w, 18f), main, 13, col, TextAnchor.MiddleLeft, true);
+                if (note != null)
+                    Ui.Label(new Rect(x, y + 20f, w, 16f), note, 11, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
             }
             else
                 Ui.Label(new Rect(x, y, w, 20f), "Connected. Pick your loadout and press Ready.", 14, CrtStyle.Ink, TextAnchor.MiddleLeft, true);

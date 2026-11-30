@@ -136,7 +136,7 @@ namespace Arena
                     continue;
                 p.ColT = Math.Max(0f, p.ColT - dt);
                 p.ColAge += dt;
-                if (p.ColT <= 0f || p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.StoneColossus)
+                if (p.ColT <= 0f || p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.StoneColossus)
                 {
                     EndColossus(p);
                     continue;

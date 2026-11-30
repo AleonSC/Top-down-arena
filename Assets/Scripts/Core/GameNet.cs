@@ -152,8 +152,8 @@ namespace Arena
             w.Write((byte)Msg.Snapshot);
             SyncSnapshot(new NetSync(w));  // (written even alone: a few fields the host draws from are worked out here, BarrierFrac and the like)
             w.Flush();
-            if (session.HasPeers)
-                session.Broadcast(snapBuf.GetBuffer(), (int)snapBuf.Length);  // (no copy: the transport frames it from the buffer)
+            if (session.HasPeers && session.BroadcastState(snapBuf.GetBuffer(), (int)snapBuf.Length))  // (no copy: the transport frames it from the buffer)
+                ForgetSentCoins();  // a guest behind on its link skipped this one: the next carries every coin, not just the changes
         }
 
         // --- Client-side replication ------------------------------------------
@@ -255,6 +255,16 @@ namespace Arena
                     float share = r.ReadSingle();
                     if (id == MyId && Me != null && !IsHost)
                         ApplyCooldownCut(Me, ab, share);
+                    break;
+                }
+                case Msg.SlotSet:  // a cooldown the host changed on its copy only: that player's own game takes it (ReaperLoot.cs)
+                {
+                    int id = r.ReadInt32();
+                    int slot = r.ReadByte();
+                    int charges = r.ReadByte();
+                    float timer = r.ReadSingle();
+                    if (id == MyId && !IsHost)
+                        ApplySlotSet(slot, charges, timer);
                     break;
                 }
                 case Msg.HangoutSpawners:  // HangoutSpawners.cs
@@ -400,6 +410,10 @@ namespace Arena
             s.Float(ref StateTimer);
             s.Int(ref Remaining);
             s.Float(ref SurvTime);  // Survival mode's clock (SurvivalGame.cs)
+            float clock = hostClock;
+            s.Float(ref clock);  // the host's tick clock: spike plates and the Relic Gauntlet's lasers keep time by it (RelicGauntlet.cs)
+            if (s.Reading && !IsHost)
+                relicGauntletOffset = clock - AnimT;
             s.Int(ref Score);
             s.Bool(ref Paused);
             s.Int(ref PausedBy);
@@ -958,6 +972,10 @@ namespace Arena
                 SyncSing(s, e);    // Singularity.cs
             else if (kind == EnemyType.StormHerald)
                 SyncHerald(s, e);  // Herald.cs
+            else if (kind == EnemyType.BallLightning)
+                s.Float(ref e.T);  // its age: the flicker before it pops (HeraldLook.cs)
+            else if (kind == EnemyType.RiotCaptain)
+                s.Float(ref e.PhaseT);  // its step's timer: the shotgun's muzzle flash (RiotCaptainLook.cs)
             else if (kind == EnemyType.Eclipse)
                 SyncEclipse(s, e); // Eclipse.cs
             else if (kind == EnemyType.Devourer)
@@ -1119,6 +1137,10 @@ namespace Arena
                 s.Float(ref z.GunCd);
                 s.Float(ref z.Marched);
             }
+            if (z.Kind == ZoneKind.Meteor)  // a mastered Meteor's burning ground, for its light (LightingLook.cs)
+                s.Bool(ref z.Embers);
+            if (z.Kind == ZoneKind.DeployTurret)  // mastered: the lane's pierce count (DeployTurretLook.cs)
+                s.Bool(ref z.Cap);
             if (z.Kind == ZoneKind.HoneyRaid)  // where the bee came in (HoneyRaid.cs)
                 s.Vec(ref z.Origin);
             if (z.Kind == ZoneKind.FieldHospital || z.Kind == ZoneKind.BlastOfuda)  // who has used its shrine (FieldHospital.cs); the enemy a Blast Ofuda rides, 0 on the ground (Ofuda.cs)

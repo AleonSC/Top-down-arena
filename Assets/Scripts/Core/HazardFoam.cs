@@ -91,7 +91,7 @@ namespace Arena
             {
                 if (p.FoamT <= 0f)
                     continue;
-                if (p.FoamT <= dt || p.FoamTank <= 0f || p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.HazardFoam)
+                if (p.FoamT <= dt || p.FoamTank <= 0f || p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.HazardFoam)
                 {
                     EndFoam(p);
                     continue;

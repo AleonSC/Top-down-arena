@@ -136,7 +136,7 @@ namespace Arena
                 if (!p.BubUp)
                     continue;
                 p.BubT = Math.Max(0f, p.BubT - dt);
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.StaticBubble)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.StaticBubble)
                 {
                     EndStaticBubble(p, false);
                     continue;

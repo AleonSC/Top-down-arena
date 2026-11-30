@@ -134,7 +134,7 @@ namespace Arena
                     continue;
                 p.SpT = Math.Max(0f, p.SpT - dt);
                 p.SpAge += dt;
-                if (p.SpT <= 0f || p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.SpiritAvatar)
+                if (p.SpT <= 0f || p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.SpiritAvatar)
                 {
                     EndSpirit(p);
                     continue;

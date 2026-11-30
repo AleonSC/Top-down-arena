@@ -97,6 +97,10 @@ notes (function names, message flow) are in `Docs/CodeNotes.md`, kept as a refer
   **`Session.ProtocolVersion` (see `Core/Session.cs`) must be bumped whenever any message layout changes** (a field read
   or written); `Session.IdsHash` (every enum and card, sent with Hello) catches builds with different ids, so new ids
   need no bump. Mismatched players are turned away with a clear message. New `Msg` values go at the end of the enum.
+  Sends never block (Net.cs queues per peer; a backlogged peer skips snapshots, so the next one carries the full coin list).
+  A guest's own game runs its ability cooldowns: a cooldown changed on the host only must reach it (`CutCooldown`, or
+  `SendSlot` → `Msg.SlotSet`). A guest who drops keeps their seat and rejoins by name (`Rejoin.cs`: the whole match goes
+  as `RunSnapshot` bytes, so a new `Game` field reaches a rejoiner by itself; a machine-local one belongs in `RejoinKeeps`).
 - **Rendering:** no sprites. The world is drawn with **GL immediate-mode triangles** in `OnPostRender`
   (arena 1600×900 scaled to the screen). The UI is **IMGUI** on a 1280×720 virtual canvas (`W`, `H`), scaled.
   Menus can draw game models on top of panels: `BeginUiGl()` / `UiModelAt(pos, zoom)` / `EndUiGl()` issue GL

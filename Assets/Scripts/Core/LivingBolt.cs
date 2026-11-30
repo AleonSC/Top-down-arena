@@ -119,7 +119,7 @@ namespace Arena
                 p.BoltT = Math.Max(0f, p.BoltT - dt);
                 p.BoltAge += dt;
                 p.BoltLockT -= dt;
-                if (p.Slots[Upgrades.UltSlot].Id != AbilityId.LivingBolt || p.Downed || !Battle)
+                if (p.Slots[Upgrades.UltSlot].Id != AbilityId.LivingBolt || p.Downed || !AbilitiesRun)
                     EndLivingBolt(p, false);
                 else if (p.BoltT <= 0f)
                     EndLivingBolt(p, true);

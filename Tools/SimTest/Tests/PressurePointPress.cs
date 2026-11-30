@@ -139,7 +139,10 @@ static partial class Program
         cast();
         g.State = MatchState.Intermission;
         typeof(Game).GetMethod("TickPressurePoint", flags).Invoke(g, new object[] { dt });
-        Check(g.PppRuns.Count == 0, "the wave ending stops it");
+        Check(g.PppRuns.Count == 1, "the wave ending doesn't stop it (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        typeof(Game).GetMethod("TickPressurePoint", flags).Invoke(g, new object[] { dt });
+        Check(g.PppRuns.Count == 0, "the run ending stops it");
         g.State = MatchState.Fighting;
 
         // --- Nobody in reach: you blink nowhere -----------------------------------------------------------------------------

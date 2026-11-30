@@ -130,7 +130,10 @@ static partial class Program
         cast();
         g.State = MatchState.Intermission;
         tickHelis.Invoke(g, new object[] { dt });
-        Check(me.HeliGuns == 0 && me.UltT == 0f, "it leaves when the wave is over");
+        Check(me.HeliGuns != 0 && me.UltT > 0f, "it stays when the wave is over (AbilitiesRun)");
+        g.State = MatchState.GameOver;
+        tickHelis.Invoke(g, new object[] { dt });
+        Check(me.HeliGuns == 0 && me.UltT == 0f, "it leaves when the run is over");
         g.State = MatchState.Fighting;
         host.Leave(""); client.Leave("");
     }

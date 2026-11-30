@@ -11,8 +11,8 @@ namespace Arena
     ///     left after the cranes already flying at it (HpcPick), so the first ones go for the healthiest, then they spread out.
     ///     With no enemy in reach the cranes wait in the ring. One whose enemy dies picks again. A crane is used up when it hits:
     ///     HpcDmg times your damage (Stats.HpcDmgMult).
-    ///   - At HpcEnd the cranes still in the ring scatter (no damage). It stops early if you go down, the wave ends or the slot
-    ///     changes; cranes already flying fly on.
+    ///   - At HpcEnd the cranes still in the ring scatter (no damage). It stops early if you go down, the run ends or the slot
+    ///     changes (a wave ending doesn't: AbilitiesRun); cranes already flying fly on.
     /// The Rare card Thousand Folds: HpcFoldsMore more cranes and HpcFoldsDmg harder hits, a stack.
     /// Replicated: Player.HpcT (seconds since the cast; 0 = off) and Player.HpcN (cranes in the ring); the ring follows from them
     /// (HpcSlot), the cranes in flight are ordinary bullets. Moments are FxKind.PaperCrane (Radius = HpcFx*). Drawn by
@@ -94,7 +94,7 @@ namespace Arena
             {
                 if (p.HpcT <= 0f)
                     continue;
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.HundredPaperCranes)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.HundredPaperCranes)
                 {
                     EndCranes(p, true);
                     continue;

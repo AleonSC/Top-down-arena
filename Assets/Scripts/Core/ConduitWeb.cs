@@ -173,7 +173,7 @@ namespace Arena
                 if (!p.CwUp)
                     continue;
                 p.CwT = Math.Max(0f, p.CwT - dt);
-                if (p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.ConduitWeb || p.CwT <= 0f)
+                if (p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.ConduitWeb || p.CwT <= 0f)
                 {
                     EndConduitWeb(p);
                     continue;

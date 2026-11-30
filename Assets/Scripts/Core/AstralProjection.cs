@@ -132,7 +132,7 @@ namespace Arena
                 if (!p.ApUp)
                     continue;
                 p.ApT = Math.Max(0f, p.ApT - dt);
-                if (p.ApT <= 0f || p.Downed || !Battle || p.Slots[Upgrades.UltSlot].Id != AbilityId.AstralProjection)
+                if (p.ApT <= 0f || p.Downed || !AbilitiesRun || p.Slots[Upgrades.UltSlot].Id != AbilityId.AstralProjection)
                 {
                     EndAstral(p);
                     continue;

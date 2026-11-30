@@ -85,7 +85,7 @@ namespace Arena
             {
                 var r = FsgRuns[i];
                 Player p;
-                if (!Players.TryGetValue(r.Owner, out p) || !Battle)
+                if (!Players.TryGetValue(r.Owner, out p) || !AbilitiesRun)
                 {
                     FsgRuns.RemoveAt(i);
                     continue;

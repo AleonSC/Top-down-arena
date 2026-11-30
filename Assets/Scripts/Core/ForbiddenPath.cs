@@ -186,7 +186,7 @@ namespace Arena
             {
                 if (!p.FpUp)
                     continue;
-                if (p.Slots[Upgrades.UltSlot].Id != AbilityId.ForbiddenPath || p.Downed || !Battle)
+                if (p.Slots[Upgrades.UltSlot].Id != AbilityId.ForbiddenPath || p.Downed || !AbilitiesRun)
                 {
                     EndForbiddenPath(p);
                     continue;

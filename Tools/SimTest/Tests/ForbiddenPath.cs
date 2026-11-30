@@ -170,6 +170,7 @@ static partial class Program
 
         // --- Going down ends it ---------------------------------------------------------------------------------------------
         reset();
+        pin(home + new V2(600f, 0f), 1e6f);  // (an enemy keeps the wave on: a cleared wave would revive you first)
         cast.Invoke(g, new object[] { me, U, aim });
         me.Downed = true;
         step(dt * 2);
