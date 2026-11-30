@@ -59,7 +59,7 @@ namespace Arena
                 p.RapierGuard = true;
                 p.RapierChargeF = 0f;
                 p.RapierCharge = 0;
-                BroadcastSound(Sfx.GreatRaise);
+                BroadcastSound(Sfx.RapierGuard);
                 return;
             }
             if (!p.RapierGuard)
@@ -120,7 +120,7 @@ namespace Arena
                 p.RapierChargeF = Math.Min(1f, p.RapierChargeF + RapierChargePerBullet);
             }
             if (guardStopped.Count > 0)
-                BroadcastSound(Sfx.GreatBlock);
+                BroadcastSound(Sfx.RapierParry);
         }
 
         /// Host: the lunge in flight cuts every enemy along its path once, each adding a stack of Tempo.
@@ -216,7 +216,7 @@ namespace Arena
             float aim = p.RapierFlourishAim, side = i % 2 == 0 ? -1f : 1f, reach = MeleeReach(p, p.Weapon.Reach) * 0.75f;
             bool full = p.RapierFlourishCharge >= RapierTempoMax;
             BroadcastFx(FxKind.Slash, p.Pos, p.Pos + V2.FromAngle(aim) * reach, full ? new Rgba(1f, 0.84f, 0.51f) : new Rgba(0.8f, 0.72f, 1f),
-                RapierFlourishArc * 0.5f, 0.2f, i == 0 ? Sfx.SwingHeavy : Sfx.SwingLight);
+                RapierFlourishArc * 0.5f, 0.2f, Sfx.RapierFlourish);
             float a = aim + side * RapierWaveSkew;
             var b = SpawnBullet(Defs.KnightWave, p.Pos + V2.FromAngle(aim) * p.Def.BodyR, V2.FromAngle(a) * RapierWaveSpeed, 0f,
                 RapierWaveRange / RapierWaveSpeed, RapierWaveDmg * p.Stats.DmgMult, p.Id);

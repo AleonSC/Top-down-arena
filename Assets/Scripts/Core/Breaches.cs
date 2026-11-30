@@ -271,10 +271,7 @@ namespace Arena
                     breachUsed = new int[bs.Length];
                 if (quota > 0 && breachUsed[i] >= quota)
                     continue;  // (this breach has had its share: it stays open, nothing more comes through)
-                float near = float.MaxValue;
-                foreach (var p in Players.Values)
-                    if (!p.Downed)
-                        near = Math.Min(near, p.Pos.DistanceTo(bs[i].Pos));
+                float near = NearestPlayerDist(bs[i].Pos);  // (downed players too: SpawnRules.cs)
                 dist[i] = near;
                 if (near >= Rooms.SpawnClear)
                     clear.Add(i);

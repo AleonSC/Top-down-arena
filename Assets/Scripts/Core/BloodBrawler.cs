@@ -143,7 +143,7 @@ namespace Arena
                 PayHealth(p, p.MaxHp * BfMoveCost, p.Weapon.Name);
             float d = p.Weapon.Damage * dmg;
             QueueBsMove(p, e, step, d, rate, false);
-            BroadcastFx(FxKind.BsBlow, e.Pos, new V2(e.Id, p.Id), BsRed, step, BsFxDur(step) / rate, step == BfSteps ? Sfx.SpellArcane : Sfx.SwingLight);
+            BroadcastFx(FxKind.BsBlow, e.Pos, new V2(e.Id, p.Id), BsRed, step, BsFxDur(step) / rate, step == BfSteps ? Sfx.BrawlerFinisher : Sfx.BrawlerJab);
             if (extra > 0)  // each extra projectile: the move lands on one more enemy near the mark too, at BfEchoMult (the nearest first)
             {
                 var near = new List<Enemy>();
@@ -260,7 +260,7 @@ namespace Arena
             V2 hold = p.Pos + fwd * (p.Def.BodyR + GripHold + t.Radius);
             BfYank(t, hold);
             Stun(t, stun);
-            BroadcastFx(FxKind.BsBlow, t.Pos, new V2(t.Id, p.Id), BsRed, BfCodeGrab, BfGrabFx, Sfx.SpellArcane);
+            BroadcastFx(FxKind.BsBlow, t.Pos, new V2(t.Id, p.Id), BsRed, BfCodeGrab, BfGrabFx, Sfx.BrawlerGrip);
             p.GripBound.Clear();
             float first = 0f;
             for (int i = 0; i < near.Count; i++)
@@ -316,7 +316,7 @@ namespace Arena
                 if (TryFoe(id, out o) && Targetable(o) && ((o.Pos - t.Pos).Dot(fwd.Orthogonal()) < 0f) == left)  // (left: the -Orthogonal side)
                     bsHits.Add(new BsHit { Owner = p.Id, Target = o.Id, Step = code, T = -BfPunchHit, Dmg = d });
             }
-            BroadcastFx(FxKind.BsBlow, t.Pos, new V2(t.Id, p.Id), BsRed, code, 0.3f, Sfx.SwingLight);
+            BroadcastFx(FxKind.BsBlow, t.Pos, new V2(t.Id, p.Id), BsRed, code, 0.3f, Sfx.BrawlerJab);
         }
 
         /// The stun ran out: the fists shove everything gripped away, harder for every punch.

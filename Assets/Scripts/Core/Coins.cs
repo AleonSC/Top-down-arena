@@ -124,11 +124,19 @@ namespace Arena
             DropVectorAt(e.Pos, big ? VectorDropBig : VectorDropSmall);
         }
 
-        /// A vector pickup worth value, dropped a little way from pos.
+        /// A vector pickup worth value, dropped a little way from pos (no copy for a player whose stock is full).
         void DropVectorAt(V2 pos, int value)
         {
             foreach (int owner in LootOwners())  // (a full copy each)
-                AddCoin(owner, value, true, pos, 10f, 14f);
+                if (!VectorsFull(owner))
+                    AddCoin(owner, value, true, pos, 10f, 14f);
+        }
+
+        /// Host: this owner's stock is at the cap, so new vector drops skip them (ones already lying wait, Coins.cs TickCoins).
+        bool VectorsFull(int owner)
+        {
+            Player p;
+            return owner != 0 && Players.TryGetValue(owner, out p) && p.Vectors >= p.VectorCap;
         }
 
         void TickCoins(float dt)

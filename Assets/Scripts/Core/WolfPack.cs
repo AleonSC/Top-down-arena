@@ -110,19 +110,19 @@ namespace Arena
             if (!full)
             {
                 var w = AddWolf(killer);
-                BroadcastFx(FxKind.Ring, w.Pos, w.Def.Color, 22f, 0.3f, Sfx.Summon);
+                BroadcastFx(FxKind.Ring, w.Pos, w.Def.Color, 22f, 0.3f, Sfx.WolfBark);
             }
             else if (worst != null)
             {
                 V2 at = worst.Pos;
                 Minions.Remove(worst.Id);  // a fresh wolf takes the wounded one's place
                 var w = AddWolf(killer, at);
-                BroadcastFx(FxKind.Ring, at, w.Def.Color, 22f, 0.3f, Sfx.Summon);
+                BroadcastFx(FxKind.Ring, at, w.Def.Color, 22f, 0.3f, Sfx.WolfBark);
             }
             else
             {
                 alpha.Hp = Math.Min(alpha.MaxHp, alpha.Hp + WolfMaxHp(killer, 1));
-                BroadcastFx(FxKind.Ring, alpha.Pos, alpha.Def.Color, 30f * alpha.Scale, 0.3f, Sfx.Summon);
+                BroadcastFx(FxKind.Ring, alpha.Pos, alpha.Def.Color, 30f * alpha.Scale, 0.3f, Sfx.WolfBark);
             }
         }
 
@@ -188,7 +188,7 @@ namespace Arena
             alpha.Alpha += small.Count;
             SetAlpha(p, alpha);
             alpha.Hp = Math.Min(alpha.MaxHp, hp);
-            BroadcastFx(FxKind.Ring, alpha.Pos, alpha.Def.Color, 34f * alpha.Scale, 0.4f, Sfx.Roar);
+            BroadcastFx(FxKind.Ring, alpha.Pos, alpha.Def.Color, 34f * alpha.Scale, 0.4f, Sfx.WolfHowl);
         }
 
         /// An alpha's size, bite and health pool for its Alpha wolves.

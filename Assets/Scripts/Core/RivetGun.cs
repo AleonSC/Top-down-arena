@@ -38,7 +38,7 @@ namespace Arena
                 float a = aim + RivetFanArc * ((float)i / (n - 1) - 0.5f);
                 SpawnBullet(Defs.DpsShot, muzzle, V2.FromAngle(a) * w.Speed, 0f, w.Life, w.Damage * p.Stats.DmgMult, p.Id);
             }
-            BroadcastSound(Sfx.ShotShotgun);
+            BroadcastSound(Sfx.RivetFan);  // (GunWeaponSoundBank.cs)
         }
 
         float rivetLocalCd;  // your own game: until the Rivet Fan is ready again

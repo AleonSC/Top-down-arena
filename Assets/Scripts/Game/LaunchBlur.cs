@@ -70,8 +70,8 @@ namespace Arena
                     }
                     var c = recCols[i];
                     c.a *= a;
-                    GL.Color(c);
-                    GL.Vertex(recVerts[i] + off);
+                    Gl.Color(c);
+                    Gl.Vertex(recVerts[i] + off);
                 }
                 if (inGlow)
                     SwitchToGlow(false);

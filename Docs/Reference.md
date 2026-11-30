@@ -56,7 +56,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Flamethrower | Tank | 0.06 s | 3 | 480 x 0.4 s | - | 94 | Primary Fire: A short stream of fire that burns everything it hits. |
+| Flamethrower | Tank | 0.06 s | 3 | 480 x 0.4 s | 240 | 94 | Primary Fire: Hold for a stream of fire that reaches your cursor and burns everything it touches; drag it round in front of you. Tap to send a burst of fire.  Alternative Fire: The stream breaks off into a fireball you drag round with your cursor while you hold Fire; let go and it bursts. |
 | Frost Lance | Tank | 0.4 s | 18 | - | 178 | 65 | Primary Fire: A five-step lance combo that chills, freezes, then shatters frozen enemies.  Alternative Fire: Absolute Zero: a freezing burst around you. |
 | Storm Hammer | Tank | 0.7 s | 40 | 460 x 1.1 s | - | 60 | Primary Fire: Throw a hammer that smashes one enemy and arcs lightning to its neighbours. |
 | Wind Clash | Tank | 0.34 s | 18 | - | 170 | 50 | Primary Fire: Hold for a wind combo that hurts and shoves every enemy it passes.  Alternative Fire: A storm around you hurts enemies and catches their shots, but slows you. |
@@ -68,8 +68,8 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Arc Lightning | Dps | 0.25 s | 16 | - | - | 116 | Primary Fire: Hold to tag up to 10 enemies, let go to chain lightning through them and stun.  Alternative Fire: Three forked bolts at the enemies nearest your cursor. |
 | Ice Shards | Dps | 0.3 s | 7 | 520 x 1 s | - | 70 | Primary Fire: Ice shards orbit you, then launch homing at nearby enemies. |
 | Stonespear | Dps | 0.18 s | 24 | 900 x 0.6 s | - | 60 | Primary Fire: Slam the ground, then throw the earth spears that rise from it, one per click.  Alternative Fire: Hurl every spear at once. |
-| Water Gun (variant) | Tank | 0.07 s | 5 | 640 x 0.55 s | - | 60 | Primary Fire: A long spray of water that splashes the enemy it hits and those near it: wet enemies are slowed. |
-| Gale Gun (variant) | Tank | 0.06 s | 2.5 | 560 x 0.4 s | - | 82 | Primary Fire: A blast of cutting wind that passes through enemies: it slices them (they bleed) and slows them. |
+| Water Gun (variant) | Tank | 0.07 s | 5 | 640 x 0.55 s | 370 | 60 | Primary Fire: Hold for a long jet of water to your cursor that tapers into a splash: wet enemies are slowed. Tap to send a wave that splashes.  Alternative Fire: The jet breaks off into a water orb you drag round while you hold Fire; let go and it splashes. |
+| Gale Gun (variant) | Tank | 0.06 s | 2.5 | 560 x 0.4 s | 260 | 82 | Primary Fire: Hold for a wide fan of cutting wind to your cursor: it slices enemies (they bleed) and slows them. Tap to send a wide gust.  Alternative Fire: The wind breaks off into a whirlwind you drag round while you hold Fire: it pulls enemies in, and throws them out when you let go. |
 | Waterball (variant) | Dps | 0.2 s | 13 | 540 x 0.85 s | - | 101 | Primary Fire: Tap to spam small water balls; hold to grow a big one that soaks everything it rolls through (wet enemies are slowed) and splashes at the end.  Alternative Fire: Swirl: the water ball whips once round you, shoving everything out and soaking it, and eats enemy shots. |
 | Earthball (variant) | Dps | 0.2 s | 22 | 480 x 0.85 s | - | 308 | Primary Fire: Tap to spam small rocks; hold to grow a heavy one. It stuns the first enemy it hits, longer the bigger it is, then shatters into rubble.  Alternative Fire: Swirl: the rock whips once round you, stunning everything it hits, and eats enemy shots. |
 

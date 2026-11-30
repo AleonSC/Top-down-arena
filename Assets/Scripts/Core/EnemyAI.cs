@@ -242,25 +242,14 @@ namespace Arena
             V2 lo = ArenaMin + new V2(m, m), hi = ArenaMax - new V2(m, m);  // along the edges (Narrow Pass: its walls)
             if (RoomsOn && mapRules)
                 return RoomsRandomSpot(radius);  // anywhere on the map, away from you (Rooms.cs)
-            // The open arena and the layouts: a few tries for a spot at least Rooms.SpawnClear from every player (as the
-            // rooms keep), else the farthest one tried (a small arena may have none that far).
-            V2 best = V2.Zero;
-            float bestNear = -1f;
-            for (int tries = 0; tries < 12; tries++)
-            {
-                V2 at = LayoutOn && mapRules ? LayoutSpawn(m) : EdgeSpot(lo, hi);  // (LayoutSpawn: an enemy gate, or an edge the layout allows; LayoutRules.cs)
-                float near = NearestPlayerDist(at);
-                if (near >= Rooms.SpawnClear)
-                    return at;
-                if (near > bestNear)
-                {
-                    bestNear = near;
-                    best = at;
-                }
-            }
-            return best;
+            if (LayoutOn && mapRules)
+                return SafeSpot(() => LayoutSpawn(m));  // through an enemy gate, or an edge the layout allows (LayoutRules.cs), never on top of a player (SpawnRules.cs)
+            if (!mapRules)
+                return EdgeSpot(lo, hi);  // (a boss: BossWaves sets its spot, this one is thrown away)
+            return SafeSpot(() => EdgeSpot(lo, hi));
         }
 
+        /// A random spot along one of the open arena's edges.
         V2 EdgeSpot(V2 lo, V2 hi)
         {
             switch (rng.Next(4))
@@ -270,16 +259,6 @@ namespace Arena
                 case 2: return new V2(lo.X, Rand(lo.Y, hi.Y));
                 default: return new V2(hi.X, Rand(lo.Y, hi.Y));
             }
-        }
-
-        /// How far the nearest standing player is (a huge number with none).
-        float NearestPlayerDist(V2 at)
-        {
-            float best = float.MaxValue;
-            foreach (var p in Players.Values)
-                if (!p.Downed)
-                    best = Math.Min(best, p.Pos.DistanceTo(at));
-            return best;
         }
 
         /// The Field guide's Bestiary shows it too.

@@ -547,10 +547,44 @@ static partial class Shot {
       pput(EnemyType.Grunt, b.Pos + fwd * 55f + fwd.Orthogonal() * 18f).Facing = b.Facing;
       pput(EnemyType.Swarmer, b.Pos + fwd * 110f - fwd.Orthogonal() * 20f).Facing = b.Facing;
       pput(EnemyType.Grunt, b.Pos + fwd * 170f + fwd.Orthogonal() * 6f).Facing = b.Facing;
+      if (Environment.GetEnvironmentVariable("SQUADPORTAL") != null) {  // SQUADPORTAL=1: a Line squad's portal opening (orange, bigger, under its warning) and one letting the squad out
+        var osp = typeof(Game).GetMethod("OpenSquadPortal", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        pg.Effects.Clear();
+        osp.Invoke(pg, new object[] { Game.Squads[1], 901, new V2(330f, 130f) });
+        var sqa = System.Linq.Enumerable.Last(pg.Enemies.Values, e => e.Type == EnemyType.SpawnPortal); sqa.SpawnT = 0f; sqa.Spawning = false; sqa.Disp = sqa.Pos; phase(sqa, SpawnPortals.SquadOpening, 0.8f);
+        foreach (var fx in pg.Effects) fx.T = 0.8f;
+        osp.Invoke(pg, new object[] { Game.Squads[2], 902, new V2(1000f, 800f) });
+        var sqb = System.Linq.Enumerable.Last(pg.Enemies.Values, e => e.Type == EnemyType.SpawnPortal); sqb.SpawnT = 0f; sqb.Spawning = false; sqb.Disp = sqb.Pos; phase(sqb, SpawnPortals.SquadEmitting, 0.3f);
+        pg.Effects.RemoveAll(fx => fx.T < 0.5f && fx.Pos.DistanceTo(sqb.Pos) < 1f);
+        V2 sf = V2.FromAngle(sqb.Facing);
+        pput(EnemyType.Brute, sqb.Pos + sf * 60f).Facing = sqb.Facing;
+        pput(EnemyType.Brute, sqb.Pos + sf * 120f + sf.Orthogonal() * 25f).Facing = sqb.Facing;
+      }
+      if (Environment.GetEnvironmentVariable("SQUADPINCER") != null) {  // SQUADPINCER=1: a Pincer squad's two portals opening across the party (Core/SpawnPortals.cs OpenPincerPortals)
+        pg.Enemies.Clear(); pg.Effects.Clear();
+        var opp = typeof(Game).GetMethod("OpenSquadPortal", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var pin = new SquadDef { Name = "Dusk and Dawn", Form = SquadForm.Pincer, Members = new[] { EnemyType.Mourner, EnemyType.Mourner, EnemyType.Acolyte, EnemyType.Acolyte, EnemyType.Acolyte, EnemyType.Acolyte } };
+        opp.Invoke(pg, new object[] { pin, 903, new V2(240f, 300f) });
+        foreach (var pe in pg.Enemies.Values) { pe.SpawnT = 0f; pe.Spawning = false; pe.Disp = pe.Pos; phase(pe, SpawnPortals.SquadOpening, 1.0f); }
+        foreach (var fx in pg.Effects) fx.T = 1.0f;
+      }
       if (Environment.GetEnvironmentVariable("PORTALSURGE") != null) foreach (var o in new[] { a, b, c }) o.Winding = true;  // PORTALSURGE=1: a surge is on (faster chase, more bits)
       var sealAt = Environment.GetEnvironmentVariable("PORTALSEAL");  // PORTALSEAL=<0-1>: a portal shot closed that far through its flash, by the opening one
       if (sealAt != null) pg.Effects.Add(new Effect { Kind = FxKind.PortalSeal, Pos = new V2(1050f, 330f), Color = new Rgba(0.78f, 0.35f, 1f), Radius = d.Radius, Dur = SpawnPortals.SealFx, T = SpawnPortals.SealFx * float.Parse(sealAt, System.Globalization.CultureInfo.InvariantCulture) });
       Time.time = 100f;
+    }
+    var squadWarnAt = Environment.GetEnvironmentVariable("SQUADWARN");  // SQUADWARN=<0-1>: two squads forming up under their warning, that far through the spawn-in (SquadWarnLook.cs)
+    if (squadWarnAt != null) {
+      var sg = host.Game; sg.Enemies.Clear(); sg.Bullets.Clear(); sg.Effects.Clear();
+      var ssq = typeof(Game).GetMethod("SpawnSquadAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+      var ssz = typeof(Game).GetMethod("Sized", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+      me.Pos = me.Disp = new V2(760f, 520f); me.Aim = -MathX.Pi / 2f;
+      ssq.Invoke(sg, new object[] { ssz.Invoke(sg, new object[] { Game.Squads[1] }), (V2?)new V2(800f, 90f) });
+      ssq.Invoke(sg, new object[] { ssz.Invoke(sg, new object[] { Game.Squads[2] }), (V2?)new V2(140f, 420f) });
+      float fu = float.Parse(squadWarnAt, System.Globalization.CultureInfo.InvariantCulture);
+      foreach (var fx in sg.Effects) if (fx.Kind == FxKind.SquadWarn) fx.T = fx.Dur * fu;
+      sg.Effects.RemoveAll(fx => fx.Kind != FxKind.SquadWarn || Environment.GetEnvironmentVariable("SQUADWARNOFF") != null);  // SQUADWARNOFF=1: the same without the warning (the old look)
+      foreach (var e in sg.Enemies.Values) { e.Disp = e.Pos; e.SpawnT = e.Def.IsBoss ? 0f : SpawnRules.SquadSpawnIn * (1f - fu); e.Spawning = e.SpawnT > 0f; }
     }
     if (Environment.GetEnvironmentVariable("TAGS") != null) {  // TAGS=1: a set of enemies on first sight, each with its name tag (EnemyTagLook.cs); a fresh profile, so nothing is saved to yours
       var tg = host.Game; tg.Enemies.Clear(); tg.Bullets.Clear();
@@ -1136,6 +1170,7 @@ static partial class Shot {
           else if (Enum.TryParse(gp[0], true, out rc)) eg.Me.Hand[gi++] = (int)rc;
           else Console.Error.WriteLine("GRIDCARDS: no piece " + gc);
         }
+        if (Environment.GetEnvironmentVariable("WCASK") != null) typeof(ArenaApp).GetField("wcAsk", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(app, true);  // WCASK=1: the BUILD NOW? box over the build map (the break's first look, ExpansionUi.cs)
         if (Environment.GetEnvironmentVariable("GRIDSEL") != null) typeof(ArenaApp).GetField("expGridSlot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("GRIDSEL")));
         var gm = Environment.GetEnvironmentVariable("MOUSE"); if (gm != null) { var xy = gm.Split(','); Event.current.mousePosition = new Vector2(float.Parse(xy[0]), float.Parse(xy[1])); }
       }
@@ -1208,7 +1243,8 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("HUDT") != null) { float ht = float.Parse(Environment.GetEnvironmentVariable("HUDT")); set("miniT", ht); }  // (the corner HUD easing in; the full console is retired)
     if (Environment.GetEnvironmentVariable("HUDMODE") != null) { int hm = int.Parse(Environment.GetEnvironmentVariable("HUDMODE")); set("hudMode", hm); set("miniT", hm < 2 ? 1f : 0f); }  // HUDMODE=0 corner (default), 1 on the player, 2 hidden
     var vtxBy = new System.Collections.Generic.Dictionary<string, int>();  // VTXTRACE=1: the frame's top vertex sources, printed (GL.Trace in Stubs.cs)
-    if (Environment.GetEnvironmentVariable("VTXTRACE") != null) GL.Trace = () => { var st = new System.Diagnostics.StackTrace(2, false); string key = ""; for (int fi = 0; fi < Math.Min(int.Parse(Environment.GetEnvironmentVariable("VTXDEPTH") ?? "5"), st.FrameCount); fi++) key += st.GetFrame(fi).GetMethod().Name + " < "; int c0; vtxBy.TryGetValue(key, out c0); vtxBy[key] = c0 + 1; };
+    if (Environment.GetEnvironmentVariable("VTXTRACE") != null) Gl.Batched = false;  // (the trace reads each vertex's call stack: GL immediate mode, GlBatch.cs)
+    if (Environment.GetEnvironmentVariable("VTXTRACE") != null) GL.Trace = () => { var st = new System.Diagnostics.StackTrace(3, false); string key = ""; for (int fi = 0; fi < Math.Min(int.Parse(Environment.GetEnvironmentVariable("VTXDEPTH") ?? "5"), st.FrameCount); fi++) key += st.GetFrame(fi).GetMethod().Name + " < "; int c0; vtxBy.TryGetValue(key, out c0); vtxBy[key] = c0 + 1; };
     if (GL.Trace != null) { int keep = GL.Tris.Count; Event.current = new Event { mousePosition = new Vector2 { x = -100, y = -100 } }; typeof(ArenaApp).GetMethod("DrawWorld", f2).Invoke(app, null); GL.Tris.RemoveRange(keep, GL.Tris.Count - keep); GL.Trace = null; }  // (one world frame traced; the shot itself drawn as usual below)
     // WIKISCREEN=<query>[,<page>]: the wiki as a screen over any mode (WikiPick.cs); WIKISHELF=<n> its shelf (0 All, 6 Bosses...), WIKISEL=<row> the selection. WIKIPICK=x,y: the Wiki key held with the pointer
     // there (the eyedropper): a first pass finds the text under it, as the game's frame before does, then is dropped.

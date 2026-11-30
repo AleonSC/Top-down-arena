@@ -21,10 +21,10 @@ namespace Arena
         internal static readonly WeaponDef[] SummonerWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.GolemStaff, Charge = true, Range = (g, p, w, x) => BoulderDistance(g.LiveDraw(p)) * p.Stats.ShotSpeedMult, Kit = Kit.Summoner, Role = Role.Tank, Choice = 0, Damage = 40f, BotRange = 380f, ExtraDesc = "+1 Golem (up to 3)", Name = "Golem Staff", FireInterval = 0.5f, Desc = "Primary Fire: Hold to heave a boulder that crushes where it lands; a stone Golem fights beside you.",
+            new WeaponDef { Id = WeaponId.GolemStaff, Charge = true, Range = (g, p, w, x) => BoulderDistance(g.LiveDraw(p)) * p.Stats.ShotSpeedMult, Kit = Kit.Summoner, Role = Role.Tank, Choice = 0, Damage = 40f, BotRange = 380f, ExtraDesc = "+1 Golem (up to 3)", Name = "Golem Staff", FireInterval = 0.5f, Sound = Sfx.GolemHurl, Desc = "Primary Fire: Hold to heave a boulder that crushes where it lands; a stone Golem fights beside you.",
                 Companion = MinionKind.Golem, CompanionCount = 1,
                 AreaDesc = "the boulder crushes 25% wider" },
-            new WeaponDef { Id = WeaponId.BoneGuard, BotAlt = BoneGuardBotAlt, Kit = Kit.Summoner, Role = Role.Tank, Choice = 1, Speed = 720f, Life = 0.8f, Damage = 7f, ExtraDesc = "+1 Skeleton Guard", Name = "Bone Guard", FireInterval = 0.3f,
+            new WeaponDef { Id = WeaponId.BoneGuard, BotAlt = BoneGuardBotAlt, Kit = Kit.Summoner, Role = Role.Tank, Choice = 1, Speed = 720f, Life = 0.8f, Damage = 7f, ExtraDesc = "+1 Skeleton Guard", Name = "Bone Guard", FireInterval = 0.3f, Sound = Sfx.BoneGuardShot,
                 Desc = "Primary Fire: Bone darts that cage enemies; skeleton guards block bullets and shoot caged enemies.\n\nAlternative Fire: Raise an Ossuary Wall.",
                 Companion = MinionKind.Guard, CompanionCount = 2 },
             new WeaponDef { Id = WeaponId.BearTotem, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBearClaws(p, aim, dmg, extra), Kit = Kit.Summoner, Role = Role.Tank, Choice = 2, Damage = 11f, Reach = 85f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach, 25% more bleed, and your Bear's bites hit enemies around its target", Name = "Bear Totem", FireInterval = 0.45f,
@@ -33,9 +33,9 @@ namespace Arena
             new WeaponDef { Id = WeaponId.WyvernStaff, Range = (g, p, w, x) => BreathReach, BotAlt = WyvernStaffBotAlt, Kit = Kit.Summoner, Role = Role.Tank, Choice = 3, Damage = 22f, BotRange = 300f, ExtraDesc = "+25% breath damage, and a 10% bigger gale and slam", Name = "Wyvern Staff", FireInterval = 0.1f,
                 Desc = "Primary Fire: A Wyvern slows and shoves enemies under it; hold to make it breathe fire.\n\nAlternative Fire: Wyrm Slam: a stunning dive.",
                 Companion = MinionKind.Wyvern, CompanionCount = 1,
-                Sound = Sfx.SpellFire, AreaDesc = "the gale and the slam are 15% wider" },
+                Sound = Sfx.WyvernRoar, AreaDesc = "the gale and the slam are 15% wider" },
             // Healer
-            new WeaponDef { Id = WeaponId.SpriteStaff, Kit = Kit.Summoner, Role = Role.Healer, Choice = 0, Speed = 540f, Life = 1f, Damage = 7f, ExtraDesc = "+1 Sprite", Name = "Sprite Staff", FireInterval = 0.5f,
+            new WeaponDef { Id = WeaponId.SpriteStaff, Kit = Kit.Summoner, Role = Role.Healer, Choice = 0, Speed = 540f, Life = 1f, Damage = 7f, ExtraDesc = "+1 Sprite", Name = "Sprite Staff", FireInterval = 0.5f, Sound = Sfx.SpriteShot,
                 Desc = "Primary Fire: A firefly that seeds an enemy and hops on; sprites heal whoever is hurt.",
                 Companion = MinionKind.Sprite, CompanionCount = 2 },
             new WeaponDef { Id = WeaponId.TreantRod, Range = (g, p, w, x) => MeleeReach(p, w.Reach + w.Grow * x), Kit = Kit.Summoner, Role = Role.Healer, Choice = 1, Damage = 15f, Reach = 250f, BotRange = 210f, ExtraDesc = "Your Treant grows 30% bigger: blocks more, hits harder and reaches farther", Name = "Treant Rod", FireInterval = 0.55f,
@@ -49,13 +49,13 @@ namespace Arena
                 Desc = "Primary Fire: Hold to pour insects from your cursor. They gather into swarms that wrap enemies (damage and slow) and shell allies in chitin, a barrier that wears off and is topped up near a swarm.\n\nAlternative Fire: Hive Call: every swarm rushes to your cursor.",
                 Sound = Sfx.None },
             // DPS
-            new WeaponDef { Id = WeaponId.WolfWhistle, BotAlt = WolfWhistleBotAlt, Kit = Kit.Summoner, Role = Role.Dps, Choice = 0, Speed = 720f, Life = 0.8f, Damage = 6.5f, ExtraDesc = "+1 starting wolf", Name = "Wolf Whistle", FireInterval = 0.3f,
+            new WeaponDef { Id = WeaponId.WolfWhistle, BotAlt = WolfWhistleBotAlt, Kit = Kit.Summoner, Role = Role.Dps, Choice = 0, Speed = 720f, Life = 0.8f, Damage = 6.5f, ExtraDesc = "+1 starting wolf", Name = "Wolf Whistle", FireInterval = 0.3f, Sound = Sfx.WolfWhistleShot,
                 Desc = "Primary Fire: Darts mark prey for your wolves; kills grow the pack.\n\nAlternative Fire: Merge the pack into an alpha.",
                 Companion = MinionKind.Wolf, CompanionCount = 1 },
             new WeaponDef { Id = WeaponId.WispLantern, Range = (g, p, w, x) => WispReach * PierceReach(p), Kit = Kit.Summoner, Role = Role.Dps, Choice = 1, Damage = 22f, BotRange = 340f, ExtraDesc = "+1 Wisp, and each shot sends one more", Name = "Wisp Lantern", FireInterval = 0.25f,
                 Desc = "Primary Fire: Wisps orbit you; each shot sends one to strike the nearest enemy and return.",
                 Companion = MinionKind.Wisp, CompanionCount = 3,
-                Sound = Sfx.SpellArcane, Mods = WeaponMods.Say(ModId.Homing, "wisps pick an enemy 50% farther from your cursor per stack, and one sent at empty ground turns onto an enemy near it. 5% less damage per stack") },
+                Sound = Sfx.WispSend, Mods = WeaponMods.Say(ModId.Homing, "wisps pick an enemy 50% farther from your cursor per stack, and one sent at empty ground turns onto an enemy near it. 5% less damage per stack") },
             new WeaponDef { Id = WeaponId.ImpCaller, Charge = true, Range = (g, p, w, x) => ImpReach * PierceReach(p), Kit = Kit.Summoner, Role = Role.Dps, Choice = 2, BotRange = 380f, ExtraDesc = "+1 Imp, and they arrive 50% faster", Name = "Imp Caller", FireInterval = 0.35f,
                 Desc = "Primary Fire: Imps wait by you: tap to send one to explode at your cursor.\n\nAlternative Fire: Hold to merge them into one big imp.",
                 Companion = MinionKind.Imp, CompanionCount = 5, CompanionRespawn = 1f,

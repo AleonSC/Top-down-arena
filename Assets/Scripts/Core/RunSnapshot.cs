@@ -41,7 +41,7 @@ namespace Arena
         public static byte[] Capture(Game g, string name)
         {
             var ms = new MemoryStream();
-            var w = new BinaryWriter(ms, Encoding.UTF8);
+            var w = new NetWriter(ms, Encoding.UTF8);
             w.Write(Magic);
             w.Write(Format);
             w.Write(name ?? "");
@@ -213,7 +213,7 @@ namespace Arena
                 r.ReadString();
                 int rest = (int)r.BaseStream.Position;
                 var ms = new MemoryStream();
-                var w = new BinaryWriter(ms, Encoding.UTF8);
+                var w = new NetWriter(ms, Encoding.UTF8);
                 w.Write(Magic);
                 w.Write(Format);
                 w.Write(name);

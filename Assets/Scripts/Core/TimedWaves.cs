@@ -50,12 +50,15 @@ namespace Arena
         }
 
         /// True in the busy middle of a surge (the spawner opens more portals at once: SpawnPortals.cs).
-        public static bool InSurge(float x)
+        public static bool InSurge(float x) => SurgeAt(x) >= 0;
+
+        /// Which surge x lies in (its busy middle, as InSurge), else -1 (SpawnRules.cs: each surge rolls its fronts).
+        public static int SurgeAt(float x)
         {
-            foreach (float c in Surges)
-                if (Math.Abs(x - c) < SurgeHalfWidth * 0.6f)
-                    return true;
-            return false;
+            for (int i = 0; i < Surges.Length; i++)
+                if (Math.Abs(x - Surges[i]) < SurgeHalfWidth * 0.6f)
+                    return i;
+            return -1;
         }
 
         const int Steps = 400;
@@ -107,6 +110,7 @@ namespace Arena
             timedTotal = QueuedUnits();
             timedClock = -spawnTimer;  // (the usual opening delay: 0.5 s, longer while the breaches flicker up)
             ResetPortals();  // SpawnPortals.cs
+            ResetFronts();  // SpawnRules.cs
         }
 
         /// Host: one tick of a timed wave's spawning (pacing Timed: Spawner.cs).
@@ -117,10 +121,11 @@ namespace Arena
             if (left > timedTotal)
                 timedTotal = left;  // (something added to the queue mid-wave)
             int spawned = timedTotal - left;
-            int cap = (int)Math.Ceiling(TimedWaves.AliveCap(Wave) * ExpansionScale);  // (a bigger Expanding map holds a bigger crowd: ExpansionGame.cs)
+            int cap = (int)Math.Ceiling(TimedWaves.AliveCap(Wave) * ExpansionScale * PartyAliveScale);  // (a bigger Expanding map holds a bigger crowd: ExpansionGame.cs)
             if (BreachesOn)
                 cap = (int)(cap * Breaches.AliveScale);
             float x = timedClock / TimedWaves.WindowFor(Wave);
+            TickFronts(x);  // a surge's attack fronts (SpawnRules.cs)
             int due = (int)Math.Ceiling(TimedWaves.Share(x) * timedTotal);
             if (x >= TimedWaves.HurryFrom && Foes() <= TimedWaves.HurryAlive)
                 due = timedTotal;  // the fight has died down in the taper: the rest come now, not dripping in one by one (Nov 30 gameplay audit)
@@ -130,8 +135,17 @@ namespace Arena
                 TickPortalSpawn(due - spawned, cap - Foes() - PortalCargoCount(), x);  // in bursts, through portals (SpawnPortals.cs)
                 return;
             }
-            if (spawned < due && Foes() < cap)
+            catchUpT -= dt;
+            if (spawned < due && Foes() < cap && catchUpT <= 0f)
+            {
                 SpawnNextEntry();
+                // At most one unit every CatchUpGap: a wave held at the alive cap trickles back in instead of flooding (SpawnRules.cs).
+                int units = Math.Max(1, left - QueuedUnits());
+                catchUpT = Math.Min(SpawnRules.CatchUpGapMax, SpawnRules.CatchUpGap * units);
+            }
         }
+
+        /// The alive cap's party share: 15% more per player past the first (SpawnRules.cs).
+        float PartyAliveScale => 1f + SpawnRules.AlivePerPlayer * Math.Max(0, Players.Count - 1);
     }
 }

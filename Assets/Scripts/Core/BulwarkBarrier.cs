@@ -150,7 +150,7 @@ namespace Arena
             s.Knock = BbKnock[step - 1];
             s.NoFx = true;  // the step's own effect draws it
             s.Bulwark = (byte)step;
-            s.Sound = step == 3 ? Sfx.KnuckleSlam : Sfx.LanceSweep;
+            s.Sound = step == 3 ? Sfx.BulwarkSlam : Sfx.BulwarkSwing;
             if (step == 3)
             {
                 s.Heavy = true;
@@ -172,7 +172,7 @@ namespace Arena
             p.BbSwingDur = BbThrowWind;
             float range = BbThrowRange + w.Grow * extra;
             shieldThrows.Add(new ShieldThrow { Owner = p.Id, Wait = BbThrowWind, Range = range, Dmg = w.Damage * dmg * BbThrowMult * (1f + 0.1f * extra) });
-            BroadcastFx(FxKind.BulwarkStep, p.Pos, p.Pos + V2.FromAngle(aim) * range, BbGlow, p.Id * 10 + 4, BbDur[3], Sfx.GreatRaise);
+            BroadcastFx(FxKind.BulwarkStep, p.Pos, p.Pos + V2.FromAngle(aim) * range, BbGlow, p.Id * 10 + 4, BbDur[3], Sfx.BulwarkBrace);
         }
 
         /// Host, every tick: wind-ups let go, thrown shields fly and cut, and come back to hand.
@@ -202,7 +202,7 @@ namespace Arena
                     th.From = p.Pos + V2.FromAngle(th.Aim) * BulwarkRadius(p);
                     th.Apex = ClampToArena(th.From + V2.FromAngle(th.Aim) * th.Range, 16f);
                     // The flight, drawn from its age: Pos where it left the hand, Pos2 its far end, Radius the thrower.
-                    BroadcastFx(FxKind.BulwarkThrow, th.From, th.Apex, BbGlow, p.Id, BbThrowFlight + BbThrowCatchFx, Sfx.LanceSweep);
+                    BroadcastFx(FxKind.BulwarkThrow, th.From, th.Apex, BbGlow, p.Id, BbThrowFlight + BbThrowCatchFx, Sfx.BulwarkThrow);
                 }
                 th.T += dt;
                 bool back;
@@ -213,7 +213,7 @@ namespace Arena
                     p.FireCd = Math.Min(p.FireCd, 0.12f);
                     p.Combo &= ~7;  // caught: the chain starts over at the Rim Cut
                     p.ComboT = 0f;
-                    BroadcastSound(Sfx.GreatBlock);
+                    BroadcastSound(Sfx.BulwarkSoak);
                     continue;
                 }
                 var hit = back ? th.HitBack : th.HitOut;
@@ -269,7 +269,7 @@ namespace Arena
             s.Thrust = true;
             s.NoFx = true;
             s.Bulwark = 4;
-            s.Sound = Sfx.KnuckleRocketHit;
+            s.Sound = Sfx.BulwarkSlam;
             s.Delay = time * BbBashLandAt;
             QueueSwing(s);
             if (full)
@@ -277,7 +277,7 @@ namespace Arena
             p.BbRam = 0f;
             p.BbStored = 0;
             // The dash, its impact and (at full Ram) the shards, drawn from its age: Radius carries who and the Ram spent.
-            BroadcastFx(FxKind.BulwarkBash, from, to, full ? BbGold : BbGlow, p.Id * 1000 + (int)Math.Round(ram), time + BbBashFxTail, Sfx.KnuckleRocket);
+            BroadcastFx(FxKind.BulwarkBash, from, to, full ? BbGold : BbGlow, p.Id * 1000 + (int)Math.Round(ram), time + BbBashFxTail, Sfx.BulwarkBash);
         }
 
         /// Host: the weapon-action key went down (on) or up with the Bulwark Barrier.
@@ -302,7 +302,7 @@ namespace Arena
                 return;
             p.BbBrace = true;
             p.BbIdle = 0f;
-            BroadcastSound(Sfx.GreatRaise);
+            BroadcastSound(Sfx.BulwarkBrace);
         }
 
         /// Host, every tick: the Brace held or dropped, Ram draining, shards leaving a full bash.
@@ -390,7 +390,7 @@ namespace Arena
                 p.BbRam = Math.Min(BbRamMax, p.BbRam + (big ? BbRamBig : BbRamShot) * p.Stats.BbRamMult);
                 p.BbStored = Math.Min(BbShardsMax, p.BbStored + 1);
                 bool nowFull = !wasFull && p.BbRam >= BbRamMax - 0.01f;
-                BroadcastFx(FxKind.BulwarkBlock, at, new V2(p.Id, 1), BbGlow, b.Radius, 0.3f, nowFull ? Sfx.GreatFull : sound ? Sfx.GreatBlock : Sfx.None);
+                BroadcastFx(FxKind.BulwarkBlock, at, new V2(p.Id, 1), BbGlow, b.Radius, 0.3f, nowFull ? Sfx.BulwarkFull : sound ? Sfx.BulwarkSoak : Sfx.None);
             }
             else
                 BroadcastFx(FxKind.BulwarkBlock, at, new V2(p.Id, 0), BbSpark, b.Radius, 0.25f, sound ? Sfx.Clang : Sfx.None);
@@ -417,7 +417,7 @@ namespace Arena
             if (!Heavy(e))
                 KnockEnemy(e, dir * BbMeleeShove);
             p.BbIdle = 0f;
-            BroadcastFx(FxKind.BulwarkBlock, p.Pos + dir * BulwarkRadius(p), new V2(p.Id, 2), BbGlow, e.Radius, 0.4f, nowFull ? Sfx.GreatFull : Sfx.Clang);
+            BroadcastFx(FxKind.BulwarkBlock, p.Pos + dir * BulwarkRadius(p), new V2(p.Id, 2), BbGlow, e.Radius, 0.4f, nowFull ? Sfx.BulwarkFull : Sfx.Clang);
             return true;
         }
 

@@ -89,6 +89,7 @@ namespace Arena
             pick.Duration = 1f;
             SetGlyph(pick, GlyFly, mend, p.GlyphMend);
             p.Run.ShotsFired++;
+            BroadcastSound(Sfx.GlyphScribe);  // (SpellWeaponSoundBank.cs)
         }
 
         /// The enemy nearest the cursor (within GlyphPick of it and GlyphReach of you) that doesn't carry GlyphStack of your glyphs; 0 none.
@@ -318,7 +319,7 @@ namespace Arena
                 ModHit(e, owner.Id, owner.Weapon.Damage * owner.Stats.DmgMult, Defs.ArcaneShot, (e.Pos - m.Goal).Normalized());  // the weapon's mods ride the brand
                 owner.Run.ShotsHit++;
             }
-            BroadcastFx(FxKind.Ring, at, mend ? GlyphMendColor : GlyphHarmColor, r + 22f, 0.3f, mend ? Sfx.SpellHoly : Sfx.SpellArcane);
+            BroadcastFx(FxKind.Ring, at, mend ? GlyphMendColor : GlyphHarmColor, r + 22f, 0.3f, mend ? Sfx.SpellHoly : Sfx.GlyphBrand);
             return GlyStuck;
         }
 

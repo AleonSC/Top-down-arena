@@ -145,15 +145,44 @@ namespace Arena
             if (snapBuf == null || snapWriter == null)
             {
                 snapBuf = new MemoryStream();
-                snapWriter = new BinaryWriter(snapBuf);
+                snapWriter = new NetWriter(snapBuf);
             }
             snapBuf.SetLength(0);
             var w = snapWriter;
             w.Write((byte)Msg.Snapshot);
             SyncSnapshot(new NetSync(w));  // (written even alone: a few fields the host draws from are worked out here, BarrierFrac and the like)
             w.Flush();
-            if (session.HasPeers && session.BroadcastState(snapBuf.GetBuffer(), (int)snapBuf.Length))  // (no copy: the transport frames it from the buffer)
+            if (!session.HasPeers)
+                return;
+            snapPacked[0] = (byte)Msg.Snapshot;  // the type, then the rest with its zero runs squeezed (ZeroRuns, NetWriter.cs)
+            int packed = ZeroRuns.Pack(snapBuf.GetBuffer(), 1, (int)snapBuf.Length - 1, ref snapPacked, 1);
+            if (session.BroadcastState(snapPacked, packed))  // (no copy: the transport frames it from the buffer)
                 ForgetSentCoins();  // a guest behind on its link skipped this one: the next carries every coin, not just the changes
+        }
+
+        byte[] snapPacked = new byte[4096];  // the snapshot as sent (SendSnapshot), and as received, unpacked (ReadPackedSnapshot)
+        byte[] snapUnpacked = new byte[4096];
+        MemoryStream snapIn;
+        BinaryReader snapInReader;
+
+        /// A received snapshot: its zero runs put back (ZeroRuns), then read like any message.
+        void ReadPackedSnapshot(BinaryReader r)
+        {
+            var ms = (MemoryStream)r.BaseStream;
+            var src = ms.GetBuffer();
+            int at = (int)ms.Position, len = (int)ms.Length - at;
+            int n = ZeroRuns.UnpackedLength(src, at, len);
+            if (snapIn == null || snapUnpacked.Length < n)
+            {
+                if (snapUnpacked.Length < n)
+                    snapUnpacked = new byte[Math.Max(n, snapUnpacked.Length * 2)];
+                snapIn = new MemoryStream(snapUnpacked, 0, snapUnpacked.Length, true, true);  // (a new one only when the buffer grows)
+                snapInReader = new BinaryReader(snapIn);
+            }
+            snapIn.SetLength(n);  // (first: growing a stream's length zeroes the bytes it takes in)
+            snapIn.Position = 0;
+            ZeroRuns.Unpack(src, at, len, ref snapUnpacked);
+            ReadSnapshot(snapInReader);
         }
 
         // --- Client-side replication ------------------------------------------
@@ -367,8 +396,8 @@ namespace Arena
                     ReadDevStats(r);
                     break;
                 case Msg.Snapshot:
-                    NoteSnapshotLag((int)r.BaseStream.Length);  // the lag chart (LagNet.cs)
-                    ReadSnapshot(r);
+                    NoteSnapshotLag((int)r.BaseStream.Length);  // the lag chart (LagNet.cs): the size as sent
+                    ReadPackedSnapshot(r);
                     break;
                 case Msg.Steer:
                     ReadSteer(r);
@@ -452,7 +481,7 @@ namespace Arena
                 for (int i = 0; i < count; i++)
                     snapSeen.Add(SyncPlayer(s, null));
                 snapSeen.Add(MyId);  // (never your own)
-                RemoveUnseen(Players);  // someone who left: the host dropped them (OnPeerLeft), so they go here too
+                SetAsideUnseen();  // someone who left: the host dropped them (OnPeerLeft), so they go here too
             }
             else
                 foreach (var p in Players.Values)
@@ -541,14 +570,31 @@ namespace Arena
                 all.Remove(id);
         }
 
-        void RemoveUnseen<T>(SortedDictionary<int, T> all)  // (the players)
+        /// A client: the players the last snapshot didn't mention left the run; they wait in Away (with their cards,
+        /// levels and class) in case they rejoin (Rejoin.cs), when TakeBack brings them back.
+        void SetAsideUnseen()
         {
             snapGone.Clear();
-            foreach (int id in all.Keys)
+            foreach (int id in Players.Keys)
                 if (!snapSeen.Contains(id))
                     snapGone.Add(id);
             foreach (int id in snapGone)
-                all.Remove(id);
+            {
+                Away[id] = Players[id];
+                Players.Remove(id);
+            }
+        }
+
+        /// A client: a snapshot names a player who left: they rejoined (the host put them back), so they're in the run again.
+        bool TakeBack(int id, out Player p)
+        {
+            if (!Away.TryGetValue(id, out p))
+                return false;
+            Away.Remove(id);
+            Players[id] = p;
+            lastDowned[id] = p.Downed;
+            lastLevel[id] = p.Level;
+            return true;
         }
 
         /// A player. p is null when reading: the id picks who it is. Your own position, aim, cooldowns, parry, and
@@ -558,7 +604,7 @@ namespace Arena
         {
             int id = p != null ? p.Id : 0;
             s.Int(ref id);
-            if (s.Reading && !Players.TryGetValue(id, out p))
+            if (s.Reading && !Players.TryGetValue(id, out p) && !TakeBack(id, out p))
                 p = snapSkip;
             bool known = p != snapSkip, mine = s.Reading && id == MyId;
             V2 pos = p.Pos;
@@ -726,6 +772,7 @@ namespace Arena
             SyncVowguard(s, p);  // Vowguard.cs
             SyncTwinPistols(s, p);  // TwinPistols.cs
             SyncStaticShock(s, p);  // StaticShock.cs
+            SyncFlameStream(s, p);  // FlameStream.cs
             SyncTwinTessen(s, p);  // TwinTessen.cs
             SyncHeartFlail(s, p);  // HeartFlail.cs
             SyncHiveCenser(s, p);  // HiveCenser.cs
@@ -800,6 +847,14 @@ namespace Arena
         }
 
         /// An enemy; returns its id. Reading, a new id brings a new enemy.
+        // SyncEnemy's flag word: its yes/no states, then which of its mostly-zero fields follow.
+        const uint EnSpawning = 1u << 0, EnElite = 1u << 1, EnWinding = 1u << 2, EnPenned = 1u << 3, EnDormant = 1u << 4, EnWet = 1u << 5,
+            EnVenom = 1u << 6, EnCharged = 1u << 7, EnSlowed = 1u << 8, EnHit = 1u << 9, EnKatanaShock = 1u << 10, EnDazed = 1u << 11,
+            EnFullHp = 1u << 12, EnPhase = 1u << 13, EnStatus = 1u << 14, EnBleedStacks = 1u << 15, EnStars = 1u << 16, EnNeedles = 1u << 17,
+            EnTraits = 1u << 18, EnBubble = 1u << 19, EnBleedHits = 1u << 20, EnWetTenths = 1u << 21, EnChallenge = 1u << 22,
+            EnVariant = 1u << 23, EnFrostChill = 1u << 24, EnBlast = 1u << 25, EnFpBrands = 1u << 26, EnElem = 1u << 27,
+            EnCatNap = 1u << 28, EnSigil = 1u << 29;
+
         int SyncEnemy(NetSync s, Enemy e)
         {
             int id = 0, type = 0;
@@ -863,64 +918,105 @@ namespace Arena
             if (s.Reading && type >= Defs.Enemies.Length)
                 throw new InvalidDataException("enemy type " + type + " out of range");  // (a garbled snapshot: Session drops the link)
             s.Vec(ref pos);
-            s.Float(ref hp);
-            s.Float(ref maxHp);
-            s.Bool(ref spawning);
-            s.Float(ref facing);
-            s.Byte(ref phase);
-            s.Bool(ref elite);
-            s.Byte(ref status);
-            s.Byte(ref bleedStacks);  // bleed stacks on it, drawn as drops gathering on it
-            s.Byte(ref stars);       // Shuriken stars stuck in it
-            s.Byte(ref needlesIn);   // Bloodletting needles stuck in it (AcupunctureNeedles.cs)
-            s.Byte(ref traits);      // elite traits and a bubble (Variety.cs)
-            s.Byte(ref bubble);
-            if (bubble > 0)
-                s.Int(ref cells);  // the bubble's twelve cells (Variety.cs)
-            s.Bool(ref winding);  // about to fire (Readability.cs)
-            s.Bool(ref penned);   // held in by a chalk loop (Chalk.cs)
-            s.Bool(ref dormant);  // asleep in an unseen room (DormantGroups.cs)
-            s.Byte(ref bleedHits);  // claw hits stacked on it, for the Bear Totem's scars (BearLooks.cs)
-            s.Bool(ref wet);        // soaked by a Tsunami (Tsunami.cs)
-            s.Byte(ref wetTenths);  // ...and its tenths of a second left, for the effect bar (Game/EffectBar.cs)
-            s.Bool(ref venom);      // Poison Dart's venom (PoisonDart.cs)
-            s.Bool(ref charged);    // charged by lightning (Charged.cs)
-            s.Bool(ref slowed);     // slowed by anything (Chill.cs; Chilled, in the status bits, is ice only)
-            s.Bool(ref hit);        // just hit: the white flash (not every drop in health, or a burning enemy would stay white)
-            int challengeBy = !s.Reading && e.ChallengeT > 0f ? e.ChallengeBy : 0;
-            s.Short(ref challengeBy);  // (a player id: a long-hosted game's ids pass 255)  a Gauntlet's Challenge: who threw it (0: none) and how long it has left (Gauntlet.cs)
+            int challengeBy = !s.Reading && e.ChallengeT > 0f ? e.ChallengeBy : 0;  // a Gauntlet's Challenge: who threw it (0: none) and how long it has left (Gauntlet.cs)
             float challengeT = !s.Reading && challengeBy > 0 ? e.ChallengeT : 0f;
-            if (challengeBy > 0)
-                s.Float(ref challengeT);
-            bool katanaShock = !s.Reading && e.KatanaShockT > 0f;
-            s.Bool(ref katanaShock);  // marked by a Momentum Burst (Katana.cs)
-            bool dazed = !s.Reading && e.Dazed;
-            s.Bool(ref dazed);  // dazed by a close-in hit: the stars over its head (Daze.cs)
-            int variant = !s.Reading ? (int)e.Variant : 0;
-            s.Byte(ref variant);  // a variant of its type (EnemyVariants.cs)
-            int frostChill = !s.Reading ? e.FrostChill : 0;
-            s.Byte(ref frostChill);  // the Frost Lance's chill on it (FrostLance.cs)
-            int blastStacks = !s.Reading ? e.BlastStacks : 0, blastOwner = !s.Reading ? e.BlastOwner : 0;
-            s.Byte(ref blastStacks);  // Blood Blast stacks on it, and whose (BloodBlast.cs)
-            if (blastStacks > 0)
-                s.Short(ref blastOwner);  // (a player id)
-            int fpBrands = !s.Reading ? e.FpBrands : 0;
-            s.Byte(ref fpBrands);  // Forbidden Path's Blood Brands on it (ForbiddenPath.cs)
+            bool katanaShock = !s.Reading && e.KatanaShockT > 0f;  // marked by a Momentum Burst (Katana.cs)
+            bool dazed = !s.Reading && e.Dazed;  // dazed by a close-in hit: the stars over its head (Daze.cs)
+            int variant = !s.Reading ? (int)e.Variant : 0;  // a variant of its type (EnemyVariants.cs)
+            int frostChill = !s.Reading ? e.FrostChill : 0;  // the Frost Lance's chill on it (FrostLance.cs)
+            int blastStacks = !s.Reading ? e.BlastStacks : 0, blastOwner = !s.Reading ? e.BlastOwner : 0;  // Blood Blast stacks on it, and whose (BloodBlast.cs)
+            int fpBrands = !s.Reading ? e.FpBrands : 0;  // Forbidden Path's Blood Brands on it (ForbiddenPath.cs)
             int elem = 0;
             if (!s.Reading)
             {
                 e.Brittle = e.BrittleT > 0f;
                 e.Dazzled = e.DazzleT > 0f;
-                elem = (e.Brittle ? 1 : 0) | (e.Dazzled ? 2 : 0) | (e.DomainStored >= 1f ? 4 : 0);
+                elem = (e.Brittle ? 1 : 0) | (e.Dazzled ? 2 : 0) | (e.DomainStored >= 1f ? 4 : 0);  // Brittle (Brittle.cs), Dazzled (Dazzled.cs), 4: hits stored in My Domain (MyDomain.cs)
             }
-            s.Byte(ref elem);  // Brittle (Brittle.cs), Dazzled (Dazzled.cs), and 4: hits stored in My Domain (MyDomain.cs)
             int domainStored = !s.Reading ? Math.Min(30000, (int)e.DomainStored) : 0;
-            if ((elem & 4) != 0)
-                s.Short(ref domainStored);
-            int catNap = !s.Reading ? e.CatNap : 0;
-            s.Byte(ref catNap);  // a Sleepy Cat's mark, or its sleep's tenths left (SleepyCat.cs)
-            int sigil = !s.Reading && e.SigilT > 0f ? Math.Min(255, 1 + (int)(e.SigilT * 60f)) : 0;
-            s.Byte(ref sigil);  // a Grand Sigil's rune bind: 1 + its age in 1/60 s, 0 none (Arcanist.cs; the look smooths it)
+            int catNap = !s.Reading ? e.CatNap : 0;  // a Sleepy Cat's mark, or its sleep's tenths left (SleepyCat.cs)
+            int sigil = !s.Reading && e.SigilT > 0f ? Math.Min(255, 1 + (int)(e.SigilT * 60f)) : 0;  // a Grand Sigil's rune bind: 1 + its age in 1/60 s, 0 none (Arcanist.cs; the look smooths it)
+            // Packed (protocol 580): one word of flags, the yes/no states and which of the mostly-zero fields follow, then
+            // the health, the facing and only the fields that aren't zero (a busy snapshot was about 70% zero bytes).
+            uint bits = 0;
+            if (!s.Reading)
+                bits = (spawning ? EnSpawning : 0) | (elite ? EnElite : 0) | (winding ? EnWinding : 0) | (penned ? EnPenned : 0)
+                    | (dormant ? EnDormant : 0) | (wet ? EnWet : 0) | (venom ? EnVenom : 0) | (charged ? EnCharged : 0) | (slowed ? EnSlowed : 0)
+                    | (hit ? EnHit : 0) | (katanaShock ? EnKatanaShock : 0) | (dazed ? EnDazed : 0) | (hp == maxHp ? EnFullHp : 0)
+                    | (phase != 0 ? EnPhase : 0) | (status != 0 ? EnStatus : 0) | (bleedStacks != 0 ? EnBleedStacks : 0)
+                    | (stars != 0 ? EnStars : 0) | (needlesIn != 0 ? EnNeedles : 0) | (traits != 0 ? EnTraits : 0) | (bubble > 0 ? EnBubble : 0)
+                    | (bleedHits != 0 ? EnBleedHits : 0) | (wetTenths != 0 ? EnWetTenths : 0) | (challengeBy > 0 ? EnChallenge : 0)
+                    | (variant != 0 ? EnVariant : 0) | (frostChill != 0 ? EnFrostChill : 0) | (blastStacks > 0 ? EnBlast : 0)
+                    | (fpBrands != 0 ? EnFpBrands : 0) | (elem != 0 ? EnElem : 0) | (catNap != 0 ? EnCatNap : 0) | (sigil != 0 ? EnSigil : 0);
+            s.UInt(ref bits);
+            s.Float(ref hp);
+            if ((bits & EnFullHp) == 0)
+                s.Float(ref maxHp);
+            else if (s.Reading)
+                maxHp = hp;
+            s.Float(ref facing);
+            if ((bits & EnPhase) != 0)
+                s.Byte(ref phase);
+            if ((bits & EnStatus) != 0)
+                s.Byte(ref status);
+            if ((bits & EnBleedStacks) != 0)
+                s.Byte(ref bleedStacks);  // bleed stacks on it, drawn as drops gathering on it
+            if ((bits & EnStars) != 0)
+                s.Byte(ref stars);  // Shuriken stars stuck in it
+            if ((bits & EnNeedles) != 0)
+                s.Byte(ref needlesIn);  // Bloodletting needles stuck in it (AcupunctureNeedles.cs)
+            if ((bits & EnTraits) != 0)
+                s.Byte(ref traits);  // elite traits and a bubble (Variety.cs)
+            if ((bits & EnBubble) != 0)
+            {
+                s.Byte(ref bubble);
+                s.Int(ref cells);  // the bubble's twelve cells (Variety.cs)
+            }
+            if ((bits & EnBleedHits) != 0)
+                s.Byte(ref bleedHits);  // claw hits stacked on it, for the Bear Totem's scars (BearLooks.cs)
+            if ((bits & EnWetTenths) != 0)
+                s.Byte(ref wetTenths);  // a Tsunami's soak: tenths of a second left, for the effect bar (Game/EffectBar.cs)
+            if ((bits & EnChallenge) != 0)
+            {
+                s.Short(ref challengeBy);  // (a player id: a long-hosted game's ids pass 255)
+                s.Float(ref challengeT);
+            }
+            if ((bits & EnVariant) != 0)
+                s.Byte(ref variant);
+            if ((bits & EnFrostChill) != 0)
+                s.Byte(ref frostChill);
+            if ((bits & EnBlast) != 0)
+            {
+                s.Byte(ref blastStacks);
+                s.Short(ref blastOwner);  // (a player id)
+            }
+            if ((bits & EnFpBrands) != 0)
+                s.Byte(ref fpBrands);
+            if ((bits & EnElem) != 0)
+            {
+                s.Byte(ref elem);
+                if ((elem & 4) != 0)
+                    s.Short(ref domainStored);
+            }
+            if ((bits & EnCatNap) != 0)
+                s.Byte(ref catNap);
+            if ((bits & EnSigil) != 0)
+                s.Byte(ref sigil);
+            if (s.Reading)
+            {
+                spawning = (bits & EnSpawning) != 0;
+                elite = (bits & EnElite) != 0;
+                winding = (bits & EnWinding) != 0;  // about to fire (Readability.cs)
+                penned = (bits & EnPenned) != 0;    // held in by a chalk loop (Chalk.cs)
+                dormant = (bits & EnDormant) != 0;  // asleep in an unseen room (DormantGroups.cs)
+                wet = (bits & EnWet) != 0;          // soaked by a Tsunami (Tsunami.cs)
+                venom = (bits & EnVenom) != 0;      // Poison Dart's venom (PoisonDart.cs)
+                charged = (bits & EnCharged) != 0;  // charged by lightning (Charged.cs)
+                slowed = (bits & EnSlowed) != 0;    // slowed by anything (Chill.cs; Chilled, in the status bits, is ice only)
+                hit = (bits & EnHit) != 0;          // just hit: the white flash (not every drop in health, or a burning enemy would stay white)
+                katanaShock = (bits & EnKatanaShock) != 0;
+                dazed = (bits & EnDazed) != 0;
+            }
             var kind = (EnemyType)type;
             if (s.Reading && !Enemies.TryGetValue(id, out e))
             {

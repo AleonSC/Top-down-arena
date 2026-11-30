@@ -124,6 +124,30 @@ static partial class Program
         a2.Leave("");
         h.Leave(""); a3.Leave("");
 
+        // 6b. Three players: when one guest rejoins, the other guest sees them again too (not just the host and the rejoiner).
+        port = nextPort++;
+        h = HostAs(new Session { AutoStart = 3, StartWave = 1 }, port, true, "Host", Role.Tank);
+        var b = JoinAs(port, true, "B", Role.Dps);
+        c = JoinAs(port, true, "C", Role.Healer);
+        for (int i = 0; i < 300 && (b.Screen != AppScreen.Game || c.Screen != AppScreen.Game); i++) { Step(h, dt); Step(b, dt); Step(c, dt); Nap(2); }
+        Run(new[] { h, b, c }, dt, 0.5f);
+        int bId = b.MyId;
+        h.Game.Players[bId].Level = 5;
+        Run(new[] { h, b, c }, dt, 0.5f);
+        b.Leave("");
+        Run(new[] { h, c }, dt, 1f);
+        bool gone = !c.Game.Players.ContainsKey(bId) && c.Game.Players.Count == 2;
+        var b2 = JoinAs(port, true, "B", Role.Dps);
+        for (int i = 0; i < 300 && b2.Screen != AppScreen.Game; i++) { Step(h, dt); Step(b2, dt); Step(c, dt); Nap(2); }
+        Run(new[] { h, b2, c }, dt, 1f);
+        Player onC;
+        bool back = c.Game.Players.TryGetValue(bId, out onC);
+        Console.WriteLine("  3 players: B gone on C {0}; back as {1} (was {2}); players host {3}, B {4}, C {5}; B's level on C {6}",
+            gone, b2.MyId, bId, h.Game.Players.Count, b2.Game.Players.Count, c.Game.Players.Count, back ? onC.Level : -1);
+        Check(gone && b2.MyId == bId && back && onC.Level == 5 && onC.Kit == h.Game.Players[bId].Kit && c.Game.Players.Count == 3 && b2.Game.Players.Count == 3,
+            "with three players, a guest who rejoins shows up again for the other guest (with their level and class)");
+        h.Leave(""); b2.Leave(""); c.Leave("");
+
         // 7. Cooldowns a guest's own game runs: Force Pact's refund reaches it; Telekinetic Crush opens again.
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;
         port = nextPort++;

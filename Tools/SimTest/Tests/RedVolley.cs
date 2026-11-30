@@ -67,26 +67,4 @@ static partial class Program
         Check(friend.Downed && cg.Players[2].DownedBy == "Storm Herald (aimed)", "going down sends what did it to every game (the DOWNED band names it)");
         s[0].Leave(""); s[1].Leave("");
     }
-
-    // Open-arena spawns (EnemyAI.cs SpawnSpot): no regular enemy comes in closer than Rooms.SpawnClear to a player, where the arena has room.
-    static void SafeSpawnTest(float dt)
-    {
-        var s = StartBuffed(dt, 1, 0);
-        var g = s[0].Game;
-        var spot = typeof(Game).GetMethod("SpawnSpot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        bool rooms = g.RoomsOn;
-        float worst = float.MaxValue;
-        foreach (var p in g.Players.Values)
-            p.Pos = new V2((g.ArenaMin.X + g.ArenaMax.X) / 2f, g.ArenaMin.Y + 60f);  // both on the top edge, where a top-edge spawn would land on them
-        for (int i = 0; i < 300; i++)
-        {
-            var args = new object[] { 16f, false, 0 };  // (mapRules false: the open arena's edges)
-            var at = (V2)spot.Invoke(g, args);
-            foreach (var p in g.Players.Values)
-                worst = Math.Min(worst, p.Pos.DistanceTo(at));
-        }
-        Console.WriteLine("  open-arena spawns: nearest of 300 to a player on the edge {0:0} px (rooms on {1})", worst, rooms);
-        Check(worst >= Rooms.SpawnClear, "an open-arena spawn keeps " + Rooms.SpawnClear + " px from every player");
-        s[0].Leave(""); s[1].Leave("");
-    }
 }

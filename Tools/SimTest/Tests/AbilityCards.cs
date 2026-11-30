@@ -751,8 +751,17 @@ static partial class Program
             "all nine Elementalist weapon cards exist, each for one Elementalist weapon");
         Func<WeaponId, string, int, List<Bullet>> fireE = (wid, card, n) => { arm(wid, card, n); g.Bullets.Clear(); fireS(); var got = g.Bullets.Values.OrderBy(x => x.Id).ToList(); g.Bullets.Clear(); return got; };
 
-        var fm0 = fireE(WeaponId.Flamethrower, "Napalm", 0)[0]; var fm1 = fireE(WeaponId.Flamethrower, "Napalm", 1)[0];
-        Check(near(fm1.Life / fm0.Life, 1.15f, 0.001f) && near(fm1.Ignite / fm0.Ignite, 1.4f, 0.001f), "Napalm: the stream reaches 15% farther and burns 40% hotter");
+        var ftWave = typeof(Game).GetMethod("HostFlameWave", flags);
+        Func<int, float[]> napalm = n =>
+        {
+            arm(WeaponId.Flamethrower, "Napalm", n);
+            g.Bullets.Clear(); me.FtCool = me.FtTapCd = 0f; me.FtBallOn = false;
+            ftWave.Invoke(g, new object[] { me, me.Pos + new V2(100f, 0f) });
+            var wb = g.Bullets.Values.First(); g.Bullets.Clear();
+            return new[] { g.FtReach(me), wb.Ignite };
+        };
+        var fm0 = napalm(0); var fm1 = napalm(1);
+        Check(near(fm1[0] / fm0[0], 1.15f, 0.001f) && near(fm1[1] / fm0[1], 1.4f, 0.001f), "Napalm: the stream reaches 15% farther and burns 40% hotter");
 
         arm(WeaponId.FrostLance, "Glacier", 0); float glR0 = g.WeaponRange(me) - me.Def.BodyR, glF0 = me.Stats.IceFreezeBonus;
         arm(WeaponId.FrostLance, "Glacier", 1); float glR1 = g.WeaponRange(me) - me.Def.BodyR, glF1 = me.Stats.IceFreezeBonus;

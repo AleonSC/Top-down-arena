@@ -93,7 +93,7 @@ namespace Arena
             if (hold && !p.StaticOn)
             {
                 p.FireCd = 0f;
-                Sounds.Add(new SoundCue { Sfx = Sfx.SpellZap, Ally = p.Id != MyId });
+                Sounds.Add(new SoundCue { Sfx = Sfx.StaticBuzz, Ally = p.Id != MyId });
             }
             p.StaticOn = hold;
             if (!hold || p.FireCd > 0f)
@@ -132,7 +132,10 @@ namespace Arena
                     Overcharge(q, p);
             p.Run.ShotsFired++;
             if (staticIn.Count > 0 || turret)
+            {
                 p.Run.ShotsHit++;
+                HeldCue(p, Sfx.StaticCrackle, StaticCrackleEvery);  // the circuit fizzing, from the first contact and every 0.4 s while it holds enemies (SpellWeaponSoundBank.cs)
+            }
         }
 
         // Room turrets (RoomTraps.cs) in a cone take the same growing shock. A hit on one sends a message and a ring, so the

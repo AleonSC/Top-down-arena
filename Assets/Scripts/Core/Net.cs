@@ -86,6 +86,8 @@ namespace Arena
 
         /// Every byte read and written so far (length prefixes included), for the lag chart's bandwidth (LagNet.cs).
         public long BytesIn, BytesOut;
+        /// Bytes sent per message type (its first byte, Msg), framing included: the perf report's bandwidth table.
+        public readonly long[] SentByMsg = new long[256];
         public int MaxClients = 1;
 
         TcpListener listener;
@@ -531,6 +533,8 @@ namespace Arena
 
         void SendFrame(Conn c, byte[] data, int size)
         {
+            if (size > 0)
+                SentByMsg[data[0]] += size + 4;
             c.LastOut = DateTime.UtcNow;
             if (c.Owner != null)
             {

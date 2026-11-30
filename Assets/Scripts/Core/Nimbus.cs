@@ -61,7 +61,7 @@ namespace Arena
             for (int k = 0; k <= extra; k++)
             {
                 V2 at = k == 0 ? centre : ClampToArena(centre + V2.FromAngle(MathX.Tau * k / Math.Max(1, extra) + Rand(0f, 1f)) * (NimbusSpread * AreaMult(p)), 10f);
-                BroadcastFx(FxKind.NimbusStrike, at, at, NimbusBoltColor, radius, NimbusStrikeFxTime, Sfx.SpellZap);
+                BroadcastFx(FxKind.NimbusStrike, at, at, NimbusBoltColor, radius, NimbusStrikeFxTime, Sfx.NimbusBolt);
                 foreach (var e in FoesInCircle(at, radius, by: p.Id))
                 {
                     anyHit = true;

@@ -209,6 +209,7 @@ namespace Arena
                         graspNew.Add(o);
                 graspFrom = p.Pos;
                 graspNew.Sort(graspByDist ?? (graspByDist = (a, b) => a.Pos.DistanceSq(graspFrom).CompareTo(b.Pos.DistanceSq(graspFrom))));
+                int had = p.Grasp.Count;
                 for (int i = 0; i < graspNew.Count && p.Grasp.Count < max; i++)
                 {
                     p.Grasp.Add(graspNew[i].Id);
@@ -217,6 +218,13 @@ namespace Arena
                 p.Run.ShotsFired++;
                 if (p.Grasp.Count > 0)
                     p.Run.ShotsHit++;
+                if (p.Grasp.Count > had)
+                {
+                    BroadcastSound(Sfx.LeechGrab);  // the tendrils latch on (SpellWeaponSoundBank.cs)
+                    HeldCue(p, Sfx.LeechDrain, LeechDrainEvery, silent: true);  // (the drain follows a beat later)
+                }
+                else if (p.Grasp.Count > 0)
+                    HeldCue(p, Sfx.LeechDrain, LeechDrainEvery);  // and drain, every half second while they hold
             }
             pendingGrasps.Clear();
         }
@@ -360,6 +368,7 @@ namespace Arena
                 p.Run.ShotsFired++;
                 if (beamHits.Count > 0)
                     p.Run.ShotsHit++;
+                HeldCue(p, beamHits.Count > 0 ? Sfx.VeinTetherDrain : Sfx.VeinTetherHum, VeinThrobEvery);  // the beam's throb, from the press and every 0.4 s while held (SpellWeaponSoundBank.cs)
                 foreach (var e in beamHits)
                 {
                     float hit = beam.Dmg * NinjaHitMult(p.Id, Defs.VeinShot, e);
@@ -654,34 +663,34 @@ namespace Arena
                 Desc = "Primary Fire: A four-step blood whip that chains enemies, then yanks them in.\n\nAlternative Fire: Hold for Martyr's Leash." },
             new WeaponDef { Id = WeaponId.GoreMortar, Charge = true, Range = (g, p, w, x) => ClotDistance(g.LiveDraw(p)) * p.Stats.ShotSpeedMult, Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 1, Damage = 34f, BotRange = 380f, ExtraDesc = "+1 glob, fanned out", Name = "Gore Mortar", FireInterval = 0.75f,
                 Desc = "Primary Fire: Hold to charge, then lob a blood clot that leaves a slowing pool.",
-                Sound = Sfx.SpellArcane, AreaDesc = "splash and pool 25% wider" },
+                Sound = Sfx.GoreMortarLob, AreaDesc = "splash and pool 25% wider" },
             new WeaponDef { Id = WeaponId.LeechTendrils, Cone = true, Range = (g, p, w, x) => p.Def.BodyR + g.GraspReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 2, Damage = 80f, Reach = 160f, Grow = 20f, BotRange = 130f, ExtraDesc = "+1 tendril and +20 px reach", Name = "Leech Tendrils", FireInterval = 0.1f,
                 Desc = "Primary Fire: Hold to grab and stun nearby enemies; they burst when the blood builds up.",
-                Sound = Sfx.SpellArcane, AreaDesc = "the tendrils reach across a 25% wider arc", Mods = WeaponMods.Say(ModId.Homing, "the tendrils reach across a 15% narrower arc and drain 10% harder per stack, instead of bending shots") },
+                Sound = Sfx.LeechGrab, AreaDesc = "the tendrils reach across a 25% wider arc", Mods = WeaponMods.Say(ModId.Homing, "the tendrils reach across a 15% narrower arc and drain 10% harder per stack, instead of bending shots") },
             new WeaponDef { Id = WeaponId.BloodBlast, BotAlt = BloodBlastBotAlt, Range = (g, p, w, x) => g.BlastNextReach(p), Kit = Kit.Hemomancer, Role = Role.Tank, Choice = 3, Damage = 22f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and reach", Name = "Blood Blast", FireInterval = 0.42f,
                 Desc = "Primary Fire: A six-step blood sword combo; every hit marks enemies, and their deaths heal you." },
             // Healer
-            new WeaponDef { Id = WeaponId.TransfusionDarts, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 850f, Life = 0.85f, Damage = 7f, ExtraDesc = "+1 dart, fanned out", Name = "Transfusion Darts", FireInterval = 0.2f,
+            new WeaponDef { Id = WeaponId.TransfusionDarts, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 0, Speed = 850f, Life = 0.85f, Damage = 7f, ExtraDesc = "+1 dart, fanned out", Name = "Transfusion Darts", FireInterval = 0.2f, Sound = Sfx.DartThrow,
                 Desc = "Primary Fire: Darts that heal hurt allies for more than they cost you." },
             new WeaponDef { Id = WeaponId.SanguineOrb, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 1.4f, Damage = 16f, ExtraDesc = "+1 orb, fanned out", Name = "Sanguine Orb", FireInterval = 0.45f, BotRange = 380f,
                 Desc = "Primary Fire: Homing orbs that make enemies bleed, or heal a hurt ally once charged.",
-                Sound = Sfx.SpellArcane },
+                Sound = Sfx.SanguineOrbCast },
             new WeaponDef { Id = WeaponId.VeinTether, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * (1f + w.Grow * x) * p.Stats.ShotSpeedMult, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 2, Damage = 4f, Reach = 350f, Grow = 0.25f, ExtraDesc = "+25% beam length and +25% damage", Name = "Vein Tether", FireInterval = 0.08f,
                 Desc = "Primary Fire: A draining beam that hurts enemies and heals you and the nearest ally.",
-                Sound = Sfx.SpellArcane, AreaDesc = "the beam 25% wider" },
+                Sound = Sfx.VeinTetherHum, AreaDesc = "the beam 25% wider" },
             new WeaponDef { Id = WeaponId.HeartFlail, Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area), Range = (g, p, w, x) => g.HfSpinROf(p) + HfHeartR, BotAlt = HeartFlailBotAlt, Kit = Kit.Hemomancer, Role = Role.Healer, Choice = 3, Damage = 18f, Reach = 105f, Melee = true, BotRange = 110f, ExtraDesc = "+1 blood drop a hit and 10% more reach", Name = "Heart Flail", FireInterval = 0.45f,
                 Desc = "Primary Fire: Click to swing a living heart that makes enemies bleed and sprays healing blood; hold to spin it, healing allies near you with every heartbeat. Hits quicken the beat: at 180 the next beat is a Cardiac Burst.\n\nAlternative Fire: Open Heart: throw the heart to your cursor, where it roots and heals every ally near it through its veins.",
                 Sound = Sfx.SwingHeavy, AreaDesc = "the heartbeat pulses, the Cardiac Burst and Open Heart's veins reach 25% farther" },
             // DPS
             new WeaponDef { Id = WeaponId.NeedleSwarm, BotAlt = NeedleSwarmBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 0, Damage = 4f, Reach = Game.NsReach, ExtraDesc = "+20 needles in the swarm, +5 wrapped round each enemy and 10% harder cuts, +4 in the burst", Name = "Needle Swarm", FireInterval = 0.1f, BotRange = 220f,
                 Desc = "A swarm of blood needles circles you, blocking shots. Lost needles are siphoned from your health.\n\nPrimary Fire: Hold to grow a tendril to the enemy nearest your cursor; it wraps them and cuts until they die.\n\nAlternative Fire: Throw a fan of needles from the swarm.",
-                Sound = Sfx.SpellArcane },
+                Sound = Sfx.NeedleSpray },
             new WeaponDef { Id = WeaponId.Implosion, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = ImplosionBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 1, Damage = 12f, Reach = 480f, ExtraDesc = "+1 implosion: the blast also hits the next enemy nearest the target (60% damage)", Name = "Implosion", FireInterval = 0.45f,
                 Desc = "Primary Fire: Click an enemy again and again to collapse its blood, each click harder; the 5th implodes it, pulling enemies in and blasting them.\n\nAlternative Fire: Burst its blood out as thorns that cut it and the enemies round it. Each Implosion click gives a charge back.",
-                Sound = Sfx.SpellArcane, AreaDesc = "the implosion's blast reaches 25% farther" },
+                Sound = Sfx.ImplodeSqueeze, AreaDesc = "the implosion's blast reaches 25% farther" },
             new WeaponDef { Id = WeaponId.BloodBrawler, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = BloodBrawlerBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Damage = 15f, Reach = 320f, ExtraDesc = "+1 echo: every move also lands on the next enemy nearest the mark (50% damage)", Name = "Blood Brawler", FireInterval = 0.22f,
                 Desc = "Primary Fire: Two blood fists on strings beat an enemy at mid range with a seven-move string.\n\nAlternative Fire: Grip & Pound: yank enemies in and stun them, punch them with every click, then shove them away.",
-                Sound = Sfx.SpellArcane },
+                Sound = Sfx.BrawlerJab },
             new WeaponDef { Id = WeaponId.EmbolusSpears, Range = (g, p, w, x) => EsRange, BotAlt = EmbolusSpearsBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 3, Speed = Game.EsSpeed, Damage = 30f, ExtraDesc = "+20% spear and blast damage", Name = "Embolus Spears", FireInterval = 0.25f, BotRange = 600f,
                 Desc = "Primary Fire: Throw a spear from each hand that pierces everything, then recall them to get health back.\n\nAlternative Fire: Burst the spears where they are.",
                 Sound = Sfx.Throw, AreaDesc = "the burst 25% wider" },

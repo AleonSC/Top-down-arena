@@ -58,7 +58,7 @@ namespace Arena
                     p.EsHits[i].Clear();  // they hit everything again on the way back
                 }
             p.FireCd = p.Weapon.FireInterval / FireRate(p);
-            BroadcastFx(FxKind.Ring, EsHand(p.Pos, p.Aim, 0), EsBlood, 10f, 0.2f, Sfx.Throw);
+            BroadcastFx(FxKind.Ring, EsHand(p.Pos, p.Aim, 0), EsBlood, 10f, 0.2f, Sfx.EmbolusRecall);
         }
 
         /// Fire: spear i leaves its hand for the cursor, paid for in health.
@@ -76,7 +76,7 @@ namespace Arena
             p.EsT[i] = 0f;
             p.EsHits[i].Clear();
             p.Run.ShotsFired++;
-            BroadcastFx(FxKind.Ring, h, EsBlood, 8f, 0.15f, Sfx.Throw);
+            BroadcastFx(FxKind.Ring, h, EsBlood, 8f, 0.15f, Sfx.EmbolusThrow);
         }
 
         /// Does a spear tip at `at` touch a wall, a pillar or the arena's edge?
