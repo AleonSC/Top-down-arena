@@ -23,6 +23,7 @@ Status: **all steps built** (0-2 Nov 29, 3-14 Nov 30, 2026; protocol 574 for ste
 | Nov 29 | main before steps 1-2 (run beside the next) | won 16/40, boss HP left 28.8%, downs/fight 1.48, taken/fight 1146 |
 | Nov 29 | steps 1-2 | won 15/40, boss HP left 29.0%, **downs/fight 0.83**, **taken/fight 860** |
 | Nov 30 | step 4 (ultimate timing; beside the weapon report) | won 16/40, boss HP left 26.1%, downs/fight 0.70, taken/fight 865 |
+| Nov 30 | main, then steps 3-14 (six runs at once: load) | main won 15/40, 26.2%, 1.03 downs; steps 3-14 with the Scattergun at its old range: won 16/40, 25.8%, 1.15 downs, taken 989 |
 
 Other measures, main (steps 0-2) vs steps 3-14:
 - **Survival** (`survbal 4 1 2 3 15`): shortest run 7.2 -> 13.2 min, runs reaching the 15-minute cap 2/4 -> 3/4,
@@ -53,7 +54,7 @@ What the numbers say:
 3. ✅ **Combo and stance weapons**: they all have Alt rules (Katana, Nodachi, Nunchaku, Twin Blades, Censer, Blood Brawler,
    Arc Knuckles, Vowguard) and their chains play on while Fire is held; `botweapons` measures every weapon. Fixed from
    it: a bot never stands farther off than its weapon reaches (`BotAnchor`; the Spirit Fan stood at 330 px with a 126 px
-   gust), and the Scattergun's bot range is 150 (was 210).
+   gust). (A Scattergun bot range of 150 was tried and dropped: the Tank stood point blank and its downs doubled.)
 4. ✅ **Ultimate timing** (`Core/BotUltimates.cs`): in a boss fight kept for the boss (not its adds, unless five are on
    the bot), never into a boss that can't be hurt, at once into a window (the Lich's, the Dual Reaper trapped, the
    Duelist staggered, Totality), and 3 s after a teammate's; in trouble its own rule decides. The Blood Golem's Hurl Clot
@@ -87,6 +88,6 @@ What the numbers say:
 ## Open ends
 
 - The Colossus's volleys (above); Quick Play's boss health against a wave-20 team (a balance call).
-- The Scattergun bot (closer still, or Point-blank timing); Spirit Chalk loops; One-way doors; shoving into pits.
+- The Scattergun bot (Point-blank timing without standing in the boss's face); Spirit Chalk loops; One-way doors; shoving into pits.
 - Black Market buildables (traps, teleporters) are bought but never placed by bots.
 - Styles aren't shown anywhere (the lobby's bot row could name them).
