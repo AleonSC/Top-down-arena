@@ -5,7 +5,8 @@ namespace Arena
 {
     /// The Turnkey, the Warden faction's trapper (drawn in Game/TurnkeyLook.cs). It never fights: it runs from every player
     /// near it (a little slower than any of them, and it slides along the arena's edge instead of backing into a corner)
-    /// and stops to work, which is the window to catch it.
+    /// and stops to work, which is the window to catch it. After TurnkeyGiveUp s, or as the wave's last foe, it gives up
+    /// running and walks at you (TurnkeyCornered), so it can't drag a wave out.
     ///   Plants a trap every TurnkeyTrapEvery s (TurnkeyPlant s standing still; its own spot, so a chase runs over them):
     ///     a Floor Mine (arms, then beeps and blows up when you step close; shoot it to blow it on enemies),
     ///     a Shackle Trap (arms, then snaps shut on the first player over it: rooted for SnareRoot s; shoot it to break it),
@@ -24,6 +25,9 @@ namespace Arena
     {
         public const float TurnkeyFlee = 340f, TurnkeyKeep = 430f, TurnkeyTrapEvery = 3.2f, TurnkeyPlant = 0.8f, TurnkeyBuild = 1.2f,
             TurnkeyDoorFirst = 4f, TurnkeyDoorEvery = 10f, TurnkeyEdge = 150f;
+        /// It gives up running after TurnkeyGiveUp s alive, or once nothing else is left to hold the wave: it comes at you
+        /// (still planting, no more doors), so it can't drag a wave out (TurnkeyCornered).
+        public const float TurnkeyGiveUp = 25f;
         public const int TurnkeyTraps = 3, TurnkeyDoors = 2;
         public const float FloorMineArm = 0.8f, FloorMineTrigger = 34f, FloorMineBeep = 0.35f, FloorMineBlast = 64f, FloorMineDamage = 22f, FloorMineEnemyDamage = 20f, TrapLife = 20f;
         public const float SnareArm = 0.8f, SnareTrigger = 26f, SnareRoot = 0.9f, SnareDamage = 8f, SnareLinger = 0.6f;
@@ -53,7 +57,7 @@ namespace Arena
                     speed = 0f;
                     return V2.Zero;
                 }
-                return g.TurnkeyRun(e, dir, dist);
+                return g.TurnkeyCornered(e) ? dir : g.TurnkeyRun(e, dir, dist);
             }
         }
 
@@ -64,6 +68,19 @@ namespace Arena
             t[(int)EnemyType.CellDoor] = new Brain { Move = still, Special = new CodeSpecial((g, e, p, dt) => g.DoorSpecial(e, dt)) };
             t[(int)EnemyType.FloorMine] = new Brain { Move = still, Special = new CodeSpecial((g, e, p, dt) => g.TrapSpecial(e, dt)) };
             t[(int)EnemyType.ShackleTrap] = new Brain { Move = still, Special = new CodeSpecial((g, e, p, dt) => g.TrapSpecial(e, dt)) };
+        }
+
+        /// Out of time, or the last of the wave (no one queued, no foe left but Turnkeys): it stops running (TurnkeyGiveUp).
+        public bool TurnkeyCornered(Enemy e)
+        {
+            if (e.T >= TurnkeyGiveUp)
+                return true;
+            if (QueuedUnits() > 0)
+                return false;
+            foreach (var o in Enemies.Values)
+                if (o.Type != EnemyType.Turnkey && !IsPlanted(o.Type) && !o.Dormant)
+                    return false;
+            return true;
         }
 
         V2 TurnkeyRun(Enemy e, V2 dir, float dist)
@@ -124,7 +141,7 @@ namespace Arena
             {
                 case 1:
                     V2 spot = V2.Zero, inward = V2.Zero;
-                    bool door = e.T2 <= 0f && Owned(e, EnemyType.CellDoor, false) < TurnkeyDoors && DoorSpot(e.Pos, out spot, out inward);
+                    bool door = e.T2 <= 0f && !TurnkeyCornered(e) && Owned(e, EnemyType.CellDoor, false) < TurnkeyDoors && DoorSpot(e.Pos, out spot, out inward);
                     e.Phase = (byte)(door ? 3 : 2);
                     e.PhaseT = door ? TurnkeyBuild : TurnkeyPlant;
                     if (door)

@@ -341,8 +341,8 @@ namespace Arena
                 e.Radius *= HuntMiniBossSize;
             }
             RollVariant(e, parent);  // EnemyVariants.cs
-            if (type == EnemyType.Rioter && Wave < BottleFromWave)
-                e.Phase = 2;  // no bottle yet (RiotBrains.cs)
+            if (type == EnemyType.Rioter && Wave < BottleFromWave && !LongLegs)
+                e.Phase = 2;  // no bottle yet (RiotBrains.cs; the Campaign's from its first wave, so waves 1-2 have a bite)
             if (d.IsBoss)
                 ScaleBoss(e);
             e.Hp = e.MaxHp;

@@ -4,7 +4,7 @@ namespace Arena
 {
     /// The Security Guard (Docs/Mockups/security-guard.html; drawn in Game/SecurityLook.cs): a Warden-faction shooter with a
     /// service pistol. It keeps SecurityRange away and strafes, keeping one side for SecurityStrafeMin..Max s (Enemy.PhaseT
-    /// counts it down), turns its pistol straight at you (no lead), then locks it for SecurityWindUp s with a red lane on the
+    /// counts it down), turns its pistol straight at you (no lead; from WardenSharpWave a part lead, SecurityAimAt), then locks it for SecurityWindUp s with a red lane on the
     /// floor while it keeps walking at SecurityAimPace, and fires one tracer round (Defs.TracerRound): semi-auto, one every
     /// SecurityEvery s. Seven shots empty the magazine; the reload takes SecurityReload s, during which it eases to a stop
     /// (SecurityEase s each way), doesn't shoot and is easy to rush.
@@ -39,12 +39,12 @@ namespace Arena
             return e.Winding ? v.LimitLength(1f) * SecurityAimPace * aimStrafe : v;
         }
 
-        /// It turns at SecurityTurn rad/s toward you (no lead); locked while it winds up.
+        /// It turns at SecurityTurn rad/s toward you (a veteran leads you a little: SecurityAimAt); locked while it winds up.
         void SecurityFace(Enemy e, V2 tpos, float dt)
         {
             if (e.Winding)
                 return;
-            float want = (tpos - e.Pos).Angle;
+            float want = (SecurityAimAt(e, tpos) - e.Pos).Angle;
             float diff = MathX.WrapPi(want - e.Facing);
             e.Facing += Math.Max(-SecurityTurn * dt, Math.Min(SecurityTurn * dt, diff));
         }

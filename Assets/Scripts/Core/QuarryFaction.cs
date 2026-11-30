@@ -132,7 +132,10 @@ namespace Arena
         bool quarryCover;  // set for each Collide: a pile or slab is down
 
         /// Where a Rock Hurler aims: the player at `tpos`, a little ahead of where they're heading.
-        V2 HurlerLead(V2 tpos)
+        V2 HurlerLead(V2 tpos) => ClampToArena(tpos + PlayerVelNear(tpos).LimitLength(HurlerLeadMax / HurlerLeadT) * HurlerLeadT, 60f);
+
+        /// Host: the smoothed velocity of the standing player nearest tpos (zero: none), measured in TickQuarryHost. For leading shots.
+        public V2 PlayerVelNear(V2 tpos)
         {
             Player best = null;
             foreach (var p in Players.Values)
@@ -141,7 +144,7 @@ namespace Arena
             V2 v = V2.Zero;
             if (best != null)
                 quarryVel.TryGetValue(best.Id, out v);
-            return ClampToArena(tpos + v.LimitLength(HurlerLeadMax / HurlerLeadT) * HurlerLeadT, 60f);
+            return v;
         }
 
         /// Host: a Slab Bearer's broken slab drops in front of it, standing across its facing.
@@ -185,7 +188,7 @@ namespace Arena
             return false;
         }
 
-        /// Host, each frame: players' movement (for the Rock Hurler's lead), and boulders landing.
+        /// Host, each frame: players' movement (for leads: the Rock Hurler's, a veteran Security Guard's), and boulders landing.
         void TickQuarryHost(float dt)
         {
             foreach (var p in Players.Values)

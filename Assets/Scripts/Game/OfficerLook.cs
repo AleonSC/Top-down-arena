@@ -73,12 +73,33 @@ namespace Arena
             OfficerTorso(pos, r, e.Facing, shirt);
             OfficerArm(pos - s * r * 0.9f, pos - s * r * 0.85f + f * r * 1.0f, 4.4f, shirt, OfficerSkin);  // the free arm
             OfficerArm(pos + s * r * 0.9f, hand, 4.4f, shirt, OfficerSkin);
+            bool sarge = e.Variant == EnemyVariant.Sergeant;
+            if (sarge)
+                SergeantChevrons(pos, r, f, s);
             OfficerCap(pos, r, e.Facing, GuardCap, GuardBadge);
+            if (sarge)
+                Arc(pos, r * 0.6f, 1.8f, GuardBadge, 28, 0f, MathX.Pi * 2f);  // the Sergeant's gold cap band
             GuardStick(hand - bd * 4f, tip, 3.6f, GuardBaton);
             GuardStick(hand + bd * 1.5f, hand + bd * 1.5f - bd.Orthogonal() * 6f, 3f, GuardBaton);  // the side handle
             Circle(hand, 3.6f * 0.62f, OfficerSkin, 20);  // the fist round the stick
             if (wind > 0.6f)
                 Circle(tip, 3.2f, Rgba.White.WithAlpha(0.85f), 12);
+        }
+
+        /// A Sergeant's rank (EnemyVariants.cs): two gold chevrons on each shoulder, pointing out.
+        void SergeantChevrons(V2 pos, float r, V2 f, V2 s)
+        {
+            for (int pass = 0; pass < 2; pass++)  // the ink under both, then the gold
+                for (int side = -1; side <= 1; side += 2)
+                    for (int k = 0; k < 2; k++)
+                    {
+                        V2 o = s * side;
+                        V2 apex = pos + o * (r * 0.56f + 3.2f + k * 3.4f), back = apex - o * 2.8f;
+                        float w = pass == 0 ? 3.2f : 1.7f;
+                        var c = pass == 0 ? GuardInk : GuardBadge;
+                        Cap(back + f * 3.4f, apex, w, c);
+                        Cap(back - f * 3.4f, apex, w, c);
+                    }
         }
 
         // --- Riot Shield ---------------------------------------------------------------------------------------------

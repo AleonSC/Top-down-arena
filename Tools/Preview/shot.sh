@@ -88,7 +88,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # PRISONERS=1 (Thugs and Shivs, both Shiv kinds walking, winding up and lunging; mode hud, ZOOM=3).
 # TURNKEY=1 (the Turnkey running, planting, building; Floor Mines, Shackle Traps, a Mop Slick; NINJA=0 ZOOM=2.2; TurnkeyLook.cs).
 # TKDOORS=1 [TKT=<s>] [TKCYCLE=1] [TKCLOSE=1] [TKBEEP=1] (Cell Doors in the outer wall: calm, due, opening, jammed, being built; the traps; EXPANDMAP=0 MAPVIEW=2,2,1 NINJA=0 ZOOM=2 shot.sh x hud 3; ShotCellDoor.cs).
-# WARDENCREW=1 (Guard, Riot Shield, Gas Grenadier, Taser Guard, Security Guard in a row; WARDENCREW=2 mid-move; NINJA=0 ZOOM=3.2; OfficerLook.cs).
+# WARDENCREW=1 (Guard, Riot Shield, Gas Grenadier, Taser Guard, Security Guard in a row; WARDENCREW=2 mid-move; WARDENCREW=3 a Guard and a Sergeant; NINJA=0 ZOOM=3.2; OfficerLook.cs).
 # GUARD=1 (the riot Guard walking, drawing back and swinging forehand, then backhand; mode hud, KNIGHT=1 ZOOM=2.6; GuardSwing.cs). GUARD=2: four Guards walking in at 200/150/110/70 px (the ready tell; ZOOM=2.2).
 # THUG=1 (the Thug walking, early and late in its punch wind-up, then mid-jab; mode hud, KNIGHT=1 ZOOM=2.6; ThugPunch.cs).
 # GASLOB=<s into the wind-up> (the Gas Grenadier's overhand lob: ring, arm, canister; mode hud; GasLobLook.cs).
