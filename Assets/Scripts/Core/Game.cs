@@ -1837,9 +1837,12 @@ namespace Arena
                     w.Write(b.Vel);
                     w.Write(b.AngVel);
                     w.Write(b.Life);
-                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2)));
+                    bool ball = IsBallShot(b.Kind);
+                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2) | (ball ? 16 : 0) | (b.Swirl ? 32 : 0)));
                     if (b.Homing > 0f)
                         w.Write(b.Homing);
+                    if (ball)
+                        w.Write((byte)Math.Round(b.Charge * 255f));  // its size (BallCharge.cs)
                 }
                 session.Broadcast(Proto.End(w));
                 pendingSpawns.Clear();

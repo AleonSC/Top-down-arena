@@ -45,6 +45,7 @@ static partial class Program
         var line = new[] { from + new V2(150f, 0f), from + new V2(230f, 10f), from + new V2(310f, -10f) };
         var row = line.Select(at => dummy(EnemyType.Grunt, at)).ToArray();
         me.Pos = from;
+        me.BowShotDraw = 5f;  // a full ball (taps and charging: ballcharge, Tests/BallCharge.cs)
         volley.Invoke(g, new object[] { me, 0f, 0 });
         var ball = g.Bullets.Values.FirstOrDefault(b => b.Owner == 1);
         Check(ball != null && ball.Kind == Defs.WaterballShot, "the Waterball fires a waterball");
@@ -81,7 +82,7 @@ static partial class Program
         var heavyType = HeavyFoe(moving: true);
         float grunt = stunOn(EnemyType.Grunt), heavy = stunOn(heavyType);
         Console.WriteLine("  earthball stun: grunt {0:0.00} s, {1} (heavy) {2:0.00} s", grunt, heavyType, heavy);
-        Check(grunt > 0.6f, "it stuns a regular enemy for about 0.8 s");
+        Check(grunt > 1.2f, "a full one stuns a regular enemy for about 1.6 s");
         Check(heavy > 0f && heavy < grunt, "a heavy is stunned for less");
         host.Leave("");
     }

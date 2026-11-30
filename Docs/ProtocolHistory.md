@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 577: Fireball rework: `Msg.Spawn`'s flags byte adds bit 16 (a Fireball, Waterball or Earthball: then its charge, a byte 0-255, after the homing) and bit 32 (a ball swirling round its owner).
 - 576: Multiplayer readiness: new `Msg.SlotSet` (player int, slot byte, charges byte, timer float), `Msg.Goodbye` (string) and `Msg.Rejoin` (int length, RunSnapshot bytes); the snapshot adds the host's tick clock (float) after `SurvTime`, Ball Lightning's age and the Riot Captain's `PhaseT` (float) in the enemy sync, and the zone sync adds `Embers` (bool) for a Meteor and `Cap` (bool) for a Deployable Turret.
 - 575: the final Msg.RunStats carries each player's run breakdowns after the tallies: id, damage dealt by source (4 floats), kills by enemy (byte count, type byte + int), damage taken by source (byte count, string + float), ability presses (short count, float time + ability byte), the 12 x 8 hit grid (96 floats) (Docs/RecentRuns.md phase 2).
 - 574: the player sync gains `IsBot` (bool) after Firing, so every machine's bots can tell people from bots (Docs/BotAi.md step 8).

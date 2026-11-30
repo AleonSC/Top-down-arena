@@ -1626,12 +1626,13 @@ static partial class Program
         var line = new[] { from + new V2(150f, 0f), from + new V2(230f, 10f), from + new V2(310f, -10f) };
         var row = dummies(line);
         me.Pos = from;
+        me.BowShotDraw = 5f;  // a full ball (a tap is small: ballcharge, Tests/BallCharge.cs)
         volley.Invoke(g, new object[] { me, 0f, 0 });
         var ball = g.Bullets.Values.FirstOrDefault(b => b.Owner == 1);
         play(row, line, 1.2f);
         Console.WriteLine("  fireball: radius {0}; hits {1:0.0} / {2:0.0} / {3:0.0}; all burning {4}", ball == null ? 0f : ball.Radius,
             row[0].MaxHp - row[0].Hp, row[1].MaxHp - row[1].Hp, row[2].MaxHp - row[2].Hp, row.All(e => e.BurnT > 0f || e.BurnDps > 0f));
-        Check(ball != null && ball.Kind == Defs.FireballShot && ball.Radius >= 15f && row.All(e => e.Hp < e.MaxHp) && row.All(e => e.BurnDps > 0f),
+        Check(ball != null && ball.Kind == Defs.FireballShot && ball.Radius >= 25f && row.All(e => e.Hp < e.MaxHp) && row.All(e => e.BurnDps > 0f),
             "the Fireball is big, rolls on through every enemy in its path and sets each burning");
 
         // It passes through everything already, so Piercing Rounds roll it 15% farther a stack instead.

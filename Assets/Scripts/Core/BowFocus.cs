@@ -130,7 +130,7 @@ namespace Arena
                 scatterLocalCd = ScatterCd;
                 ScatterLooses++;
                 bowDraw = -1f;                       // a draw in progress is dropped
-                bowCd = BowRecover / FireRate(me);   // and the next one waits for a fresh arrow
+                bowCd = BowRecoverOf(me) / FireRate(me);   // and the next one waits for a fresh arrow
                 if (IsHost)
                     HostWeaponDash(MyId, WeaponAlt.Scatter, aimAt);
                 else
