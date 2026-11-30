@@ -311,8 +311,16 @@ namespace Arena
             return b;
         }
 
+        /// Set around an ability's SpawnBullet calls: the sound its shots make (Sfx.None: silent; the cast has its own). Without it,
+        /// a shot spawned while casting is silent, and any other player's shot plays their weapon's sound (WeaponDef.Sound).
+        internal Sfx? shotSfx;
+
         Sfx ShotSound(byte kind, int owner)
         {
+            if (shotSfx.HasValue)
+                return shotSfx.Value;
+            if (casting && !firingWeapon)
+                return Sfx.None;  // an ability's shot, not the weapon's (Mastery.cs BeginCast)
             if (kind == Defs.TurretShot || kind == Defs.MinionShot)
                 return Sfx.ShotTurret;
             if (kind == Defs.NovaShot)
