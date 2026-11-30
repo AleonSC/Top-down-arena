@@ -971,6 +971,7 @@ namespace Arena
         {
             if (Event.current.type != EventType.Repaint || glMaterial == null || (uiGlBlocked && !pieceGlOn))
                 return false;  // (uiGlBlocked: the lobby sliding away, whose live models wait; LaunchIntro.cs)
+            Gl.InGui = true;  // (GL immediate mode in OnGUI: GlBatch.cs)
             Gl.Use(glMaterial);
             GL.PushMatrix();
             GL.LoadPixelMatrix();
@@ -997,6 +998,7 @@ namespace Arena
         void EndUiGl()
         {
             Gl.End();
+            Gl.InGui = false;
             GL.PopMatrix();
             glZoom = 1f;
             glAlpha = 1f;

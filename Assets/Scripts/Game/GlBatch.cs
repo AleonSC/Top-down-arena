@@ -16,6 +16,10 @@ namespace Arena
         /// Draw through meshes (false: GL immediate mode). Read at each Begin.
         public static bool Batched = true;
 
+        /// Set while drawing GL inside OnGUI (WorldRenderer's BeginUiGl..EndUiGl): GL immediate mode there, as a mesh drawn
+        /// with DrawMeshNow during an IMGUI repaint doesn't show in Unity (the LED colour ring, the menu cursor). Small draws.
+        public static bool InGui;
+
         static Material pass;
         static bool segBatched;
         static UnityEngine.Color cur = UnityEngine.Color.white;
@@ -36,7 +40,7 @@ namespace Arena
 
         public static void Begin()
         {
-            segBatched = Batched;
+            segBatched = Batched && !InGui;
             n = 0;
             if (!segBatched)
                 GL.Begin(GL.TRIANGLES);
