@@ -493,7 +493,7 @@ namespace Arena
         /// comes round your side (GuardFlank) instead of straight at you: a Guard pair from both sides.
         public const int WardenSharpWave = 6;
         public const float SecurityLead = 0.5f, GuardFlankMax = 130f, GuardFlankShare = 0.45f, GuardFlankClose = 90f;
-        public bool WardenSharp => ShownWave >= WardenSharpWave;
+        public bool WardenSharp => LongLegs && ShownWave >= WardenSharpWave;  // (the Campaign only)
 
         /// Host: where a Security Guard points: you, or (a veteran) part way to where you'll be when its round gets there.
         V2 SecurityAimAt(Enemy e, V2 tpos)

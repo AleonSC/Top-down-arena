@@ -83,6 +83,8 @@ namespace Arena
         }
 
         /// Host, every tick: send each wall's effect when it starts, burst its bombs on time, then burn the lane.
+        readonly List<Enemy> airHit = new List<Enemy>();  // host: an air run's targets this tick (TickAirstrikes)
+
         void TickAirstrikes(float dt)
         {
             for (int i = airRuns.Count - 1; i >= 0; i--)
@@ -111,7 +113,10 @@ namespace Arena
                 {
                     V2 at = r.From + dir * AirBombAlong(r.Next);
                     r.Next++;
+                    airHit.Clear();  // (gathered first: a hit can kill or spawn, and change Enemies under the loop)
                     foreach (var e in FoesInCircle(at, r.Radius, by: r.Owner))
+                        airHit.Add(e);
+                    foreach (var e in airHit)
                         HurtEnemy(e, r.Dmg, r.Owner);
                     BroadcastFx(FxKind.Boom, at, Defs.BulletColor(Defs.GrenadeShot), r.Radius, 0.35f, r.Next % 2 == 1 ? Sfx.Explode : Sfx.None);
                     PropBlast(at, r.Radius, r.Owner);      // sets barrels off (Props.cs)
@@ -124,13 +129,16 @@ namespace Arena
                     if (r.FireTick <= 0f)
                     {
                         r.FireTick += AirFireTick;
+                        airHit.Clear();
                         foreach (var e in AllFoes(by: r.Owner))
                         {
                             V2 rel = e.Pos - r.From;
                             float u = rel.Dot(dir), v = Math.Abs(rel.Dot(dir.Orthogonal()));
                             if (u > -e.Radius && u < len + e.Radius && v < AirFireHalf + e.Radius)
-                                HurtEnemy(e, r.FireDmg, r.Owner);
+                                airHit.Add(e);
                         }
+                        foreach (var e in airHit)
+                            HurtEnemy(e, r.FireDmg, r.Owner);
                     }
                 }
                 if (r.T >= fireEnd)
