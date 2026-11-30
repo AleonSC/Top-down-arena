@@ -195,35 +195,30 @@ namespace Arena
             if (!GUI.enabled)
                 rerollArmedAt = -99f;
             bool armed = RerollArmed;
-            var rerollR = new Rect(bx, by, rerollW, 48f);
+            var rerollR = new Rect(bx + 14f, by - 4f, rerollW - 28f, 56f);  // (inside the slant of the main menu's program keys)
+            bool canClick = GUI.enabled;
+            GUI.enabled = true;  // (the keys draw their own dim state: GUI.enabled would only halve the text, not the GL)
             if (canReroll)
             {
-                // The lobby's digital keys: Reroll is a plain key (orange and lit once armed), Choose is the dashed locked key
-                // until a card is picked, then lit with a lamp.
-                if (DkKey(rerollR, armed ? "CLICK AGAIN TO REROLL" : "REROLL", armed, fxReduced, PixelArt.Get("ui_arrow"), size: 22, minSize: 14, accent: armed ? RerollArmedTint : (Color?)null,
-                    locked: me.Rerolls <= 0 && !armed) && !opening)
+                // The main menu's program keys (DeskMenu.cs): Reroll in its ink (orange and lit once armed, a bar draining under
+                // it), Choose gold once a card is picked and dim until then.
+                string rdesc = me.Rerolls <= 0 ? "No rerolls left" : me.Rerolls + (me.Rerolls == 1 ? " reroll left" : " rerolls left") + "  ·  click twice";
+                if (DlProgramKey(pickHover, 0, rerollR, 12, armed ? "CLICK AGAIN" : "REROLL", armed ? "Swap these cards for new ones" : rdesc, null,
+                        armed ? RerollArmedTint : canClick ? (Color?)null : CrtStyle.Dim, armed ? 1f : 0f, Ui.Alpha, canClick && !opening))
                     RerollPress();
                 if (armed)
-                    Ui.Fill(new Rect(rerollR.x + 12f, rerollR.yMax - 7f, (rerollR.width - 24f) * (1f - (now - rerollArmedAt) / RerollArmTime), 3f), RerollArmedTint);
-                else
-                    Ui.Label(new Rect(rerollR.xMax - 66f, rerollR.y, 50f, rerollR.height), "×" + me.Rerolls, 15, new Color(1f, 1f, 1f, GUI.enabled ? 0.85f : 0.4f), TextAnchor.MiddleRight, true);
+                    Ui.Fill(new Rect(rerollR.x + 4f, rerollR.yMax + 3f, (rerollR.width - 8f) * (1f - (now - rerollArmedAt) / RerollArmTime), 3f), RerollArmedTint);
             }
-            GUI.enabled = picked && !game.RerollPending;
-            var chooseR = new Rect(chooseX, by, takeW, 48f);
-            if (DkKey(chooseR, me.OfferCards ? "TAKE CARD" : "CHOOSE UPGRADE", false, fxReduced, PixelArt.Get("ui_check"), size: 22, minSize: 14, locked: !picked) && !opening)
+            bool canChoose = picked && !game.RerollPending;
+            var chooseR = new Rect(chooseX + 14f, by - 4f, takeW - 28f, 56f);
+            if (DlProgramKey(pickHover, 1, chooseR, 13, me.OfferCards ? "TAKE CARD" : "CHOOSE UPGRADE", picked ? "Take the card you picked" : "Pick a card first",
+                    null, canChoose ? CrtStyle.Gold : CrtStyle.Dim, canChoose ? 0.35f : 0f, Ui.Alpha, canChoose && !opening))
                 ConfirmPick();
-            if (picked)  // the lamp: lit once there is something to choose
-            {
-                var lamp = new Rect(chooseR.x + 12f, chooseR.center.y - 5f, 10f, 10f);
-                Ui.Glow(lamp, new Color(0.24f, 1f, 0.54f), 0.35f);
-                Ui.Fill(lamp, new Color(0.24f, 1f, 0.54f));
-            }
             if (goldOffer)
             {
-                GUI.enabled = !game.RerollPending;
-                var goldR = new Rect(mid - takeW / 2f, by + 48f + 10f, takeW, 38f);
+                var goldR = new Rect(mid - takeW / 2f + 30f, by + 48f + 14f, takeW - 60f, 34f);
                 int amount = Game.GoldInsteadAmount(game.Wave);
-                if (DkKey(goldR, "GOLD INSTEAD  +" + amount, false, fxReduced, PixelArt.Get("ui_coin"), size: 17, minSize: 12, accent: CrtStyle.Gold) && !opening)
+                if (DlFlatButton(pickHover, 2, goldR, "GOLD INSTEAD  +" + amount, CrtStyle.Gold, false, !game.RerollPending && !opening) && !opening)
                     game.TakeGoldInstead();
             }
             DrawKeySwitch(me, by, canReroll ? mid : chooseX - bgap - keysW / 2f, keysW, rowAlpha, opening);
@@ -294,6 +289,7 @@ namespace Arena
         float rerollArmedAt = -99f;                 // when Reroll was clicked once (unscaled time), -99 = not armed
         const float RerollArmTime = 3f;             // seconds the second click has to come in
         static readonly Color RerollArmedTint = new Color(0.92f, 0.5f, 0.14f);
+        readonly float[] pickHover = new float[3];  // Reroll, Choose, Gold instead (DlHover)
         bool RerollArmed => Time.unscaledTime - rerollArmedAt < RerollArmTime;
         List<string> pickParts;                     // what the selected card changes, set each frame by the picker
         List<string>[] cardParts;                   // what each card changes (all cards show it; the picked one also by its key: pickParts)
