@@ -1,12 +1,12 @@
 # Ability sounds: unique audio for every ability
 
-Status: **in progress** (audit November 2026). Owner's pick: every group below gets its own sounds. Same recipe as
+Status: **built** (November 2026): every ability below has its own cues, in the seven `Game/<Kit>AbilitySoundBank.cs` banks. Same recipe as
 `Docs/WeaponSounds.md`: new `Sfx` ids named after the ability (`python3 Tools/Ids/ids.py --fix`), recipes in the kit's
 `Game/<Kit>AbilitySoundBank.cs`, swapped in where the ability casts, lands, holds and ends; impact feedback (`Hit`,
 `Clang`, `Explode`) stays shared. No protocol bump (`Session.IdsHash`).
 
-**Ability shots** (fixed): a bullet an ability spawns used to play the player's weapon sound (Combat.cs `ShotSound`). Now
-a shot spawned while casting is silent, and ability code sets `shotSfx = Sfx.X` around its `SpawnBullet` calls (then
+**Ability shots** (fixed, protocol 581): a bullet an ability spawns used to play the player's weapon sound (Combat.cs `ShotSound`).
+The host sends a shot's sound in `Msg.Spawn` when it isn't its kind's or weapon's own, so clients agree (test `abilityshots`). A shot spawned while casting is silent, and ability code sets `shotSfx = Sfx.X` around its `SpawnBullet` calls (then
 `shotSfx = null`) to give its shots a sound: Medkit, Ballista bolts, Hazard Foam globs, Astral Projection bolts,
 Lightning Rod, Possess, Rocket Drop, Soul Lantern, Telekinetic Crush, Blade Fan, Stun Gun.
 

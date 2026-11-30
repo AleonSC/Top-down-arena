@@ -314,6 +314,7 @@ static partial class Program
         Test("dome", "Fortress's dome: enemies and their shots stay out, player shots cross", () => DomeTest(Dt)),
         Test("barrierpush", "the Tank Soldier's Barrier: enemies are thrown out and held out", () => BarrierPushTest(Dt)),
         Test("aim", "aim precision, weapon range, the Frost Lance", () => AimTest(Dt), () => WeaponRangeTest(Dt), () => FrostLanceTest(Dt)),
+        Test("abilityshots", "an ability's shots play their own sound (shotSfx), on the host and on clients, never the weapon's", () => AbilityShotSoundsTest(Dt)),
         Test("weaponsounds", "the Repulsion Cannon's blast and Chain Light's cone and arcs make their own sounds", () => WeaponSoundsTest(Dt)),
         Test("extra", "extra projectiles upgrade every weapon its own way", () => WeaponExtraTest(Dt)),
         Test("storm", "the Storm Hammer", () => StormHammerTest(Dt)),

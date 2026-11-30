@@ -2020,6 +2020,7 @@ namespace Arena
     public class Bullet
     {
         public int Id;
+        public Sfx? SoundOverride;  // host: the sound it was spawned with when that isn't its kind's or weapon's own (an ability's shotSfx); sent in Msg.Spawn
         public byte Kind;
         public V2 Pos, Vel;
         public V2 Prev;           // host only: where it was before this tick's move (Combat.Enters), once HasPrev
