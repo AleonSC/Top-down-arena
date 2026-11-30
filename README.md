@@ -1850,9 +1850,11 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   - **Relic Gauntlet** (a hallway behind a mystery door, 40%): a line of 3 cells with a faction relic on a pedestal in the middle and a chest at the far end. The outer cells have void pits, wall turrets and moving lasers (two sweeping rails, then a spinner); a laser hurts and the middle cell is safe.
   - **Surprise and breach rooms** (Grid): a boss's surprise room is a 4-cell piece on the lattice (an L, a T or a square), a breach's Stash is the one cell behind it, and the gold breach's room and the Engineer's Breach land on the lattice too.
   - **Mini-bosses**: each boss cycle a sealed two-cell mini-boss room waits on the grid, one cell out from the map. Build a piece into the cell between to open it, then walk in to wake the coming boss's faction mini-boss (as before: the room locks, beat it for a prize pick).
-- **Building rounds**: every cleared wave opens a round (the wave box's **Build** tab or build panel, or **Build** on its minimized strip; the countdown never waits
-  for it, though Auto-ready waits until you've opened it while you hold pieces). Open it to place pieces from your hand on the map (above: **Grid**); everything you place is **built the moment you place it**, any number a round.
-  **Close** closes the window, **Done · ready up** closes it and readies you; either way the wave box comes back as its minimized strip. Nothing is built mid-wave.
+- **Building rounds**: every cleared wave opens a round. Once your card picks are done, the build map opens by itself (while you hold pieces) under a
+  **BUILD NOW?** box: **Yes** (Y) keeps you on the map, **No** (N or Esc) goes to the wave report and keeps your pieces. **Build** reopens the map any time in the
+  break (the wave box's **Build** tab or build panel, or **Build** on its minimized strip); the countdown never waits for it, though Auto-ready waits until you've
+  opened it while you hold pieces. Place pieces from your hand on the map (above: **Grid**); everything you place is **built the moment you place it**, any number a round.
+  **Done building** closes the window and goes back to the report (or to the minimized strip, when you opened it from there). Nothing is built mid-wave.
   (Room cards, Free draw, Open wall, wall push, Team vote and Team purse were removed on Nov 18.)
 - **Side walls**: every built room grows walls out from its own outer walls, one design rolled per room
   (the same on every machine): **Fins** (short stubs, one per ~5 tiles of wall), **Baffles** (long walls from alternate sides, a
@@ -1863,7 +1865,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
 - **The build screen's layout**: the tools down the left (**Pieces**, then **Teleporter** while you hold one, **Gate**, and **Trap** while you hold one; keys **1-4**) with a
   key to what the map's colours mean under them; the map in the middle (scroll to zoom, middle drag to pan) drawn as the real floor: each room's
   tile grid, the walls and side walls with their door gaps, and the cover, the lattice's door spots, this wave's breaches, gates and portals, each named in the map key;
-  on the right your vectors, the tool's name and live feedback, your hand of pieces, and **Close** and **Done · ready up**.
+  on the right your vectors, the tool's name and live feedback, your hand of pieces, and **Done building** (**Close** outside the break).
 - **The build screen's motion** (still with Reduced effects): it switches on like a tube (a bright line opens up and down), the tool rail and the
   panel slide in, the map prints top-down under a scan bar and your vectors count up. The piece under the mouse glides between door spots with
   marching edges and spins a quarter turn on **R**; a click where it fits nowhere shakes a red cross. The card you play flies from your hand to its
@@ -2323,15 +2325,14 @@ tag beside you) and **Hidden**; the old full bottom console is retired. Boss hea
 (a slim one stays when the HUD is hidden), and the "Hold TAB" hint is in the top-right corner for the first three waves (it fades out sooner once
 you've opened the Tab screen twice). A player's name tag rises clear of an Aeroaegis shell round them.
 
-**Between waves.** When the last enemy dies a **Wave n cleared** box drops in: a dark blue CRT screen like the menus',
+**Between waves.** The break goes in order: your card picks first, then the build map under **BUILD NOW?** (in a building round, while you hold pieces), then the report. The report is a **Wave n cleared** box: a dark blue CRT screen like the menus',
 its title gold after a boss. It shows the wave's **clear time** and **score**, a row per player with **kills, damage
 dealt and damage taken** for that wave, and **awards**: **Untouched** (took no damage), **Reviver** (stood a teammate up),
 and in a party **Most damage**, **Most kills** and **Most healing** (only for a single leader with something to show).
 A **Squad** row adds them up. The box has **tabs** along its top, opened in any order: **Results** (the numbers above, plus a
 gold **build panel** when a building round is open: the pieces in your hand by name, your vectors and **Open build map**),
 **Build · n** (n is the pieces in your hand; it opens the Expanding arena's build window, and pulses gold until you open it
-that break; closing the window (**Close**, or **Done · ready up**, which also readies you) folds the box into its minimized
-strip) and **Next wave** (the enemy types the next wave draws from, new ones marked NEW, a boss wave naming its boss, and
+that break; **Done building** comes back to the box) and **Next wave** (the enemy types the next wave draws from, new ones marked NEW, a boss wave naming its boss, and
 the **road to the next boss**) and, while any chest on the map is unopened, **Chests · n**: a row for each (its kind, what it
 gives each player, which way and how many seconds' walk) beside a map of the rooms with the chests on it, the fee and your
 gold. **Collect** opens one where it stands for **15 gold + 2 per wave**, paid by whoever presses it (dim when you can't
@@ -2340,13 +2341,13 @@ chest's vectors straight to each stock, each player's card at their own feet (ta
 the wave starts), a piece chest's or a Buildables chest's card at each player's feet too. Walking there stays free, and it only
 works between waves. In the arena, a small tag floats over every unopened **Gold** and **Vector** chest with what you get from it
 (**+56 GOLD**, **+24 VECTORS**; everyone gets the same), and **FULL** over a vector chest while your stock is full. Build and Next wave are left out when there is no building round (hunts, the last
-wave, a full map, other arenas): Results shows the next wave's panel then. Along the bottom of every tab: the **Start wave n**
-key (Y, bottom right), the **Auto-ready** switch, the status and the countdown bar. Skipping the build is fine (pieces keep
+wave, a full map, other arenas): Results shows the next wave's panel then. Along the bottom of every tab: the **Next**
+key (Y, bottom right: it readies you for the next wave), the **Auto-ready** switch, the status and the countdown bar. Skipping the build is fine (pieces keep
 for a later break): while you hold pieces, **n pieces saved for later** shows over the key. The next wave only starts once **everyone is ready**, **3 seconds** after the last Ready, and there is no
 timer while anyone is still waiting. **Auto-ready** is remembered between runs: you count as ready as soon as your upgrade
 picks are done, and when everyone has it on the countdown is the usual 4 seconds, so solo play with it on moves at the
 old pace (it is off by default). In a building round, with pieces in your hand, Auto-ready waits until you've opened the
-build window (or pressed Start) that break, so it never skips building by accident. At the right of each player's row a **status chip** shows what they're doing: **Picking** (upgrade picks still to make, orange), **Building** (the build window open, violet), **Shopping** (the shop open, gold), **Looting** (the box minimized, out in the arena), or, on the box, a small box for whether they're ready (a tick, an A for auto-ready, dashed while they aren't). **Minimize** (top right of the box) folds it into a slim strip at the top so you can walk to a shop or a chest; the strip (a slim, see-through bar with solid keys) keeps the next wave, the status, **Start**, **Build** (during a building round; gold until you open it) and **Open** (Y there readies you at once). It opens again at the next break.
+build window (or pressed Next) that break, so it never skips building by accident. At the right of each player's row a **status chip** shows what they're doing: **Picking** (upgrade picks still to make, orange), **Building** (the build window open, violet), **Shopping** (the shop open, gold), **Looting** (the box minimized, out in the arena), or, on the box, a small box for whether they're ready (a tick, an A for auto-ready, dashed while they aren't). **Minimize** (top right of the box) folds it into a slim strip at the top so you can walk to a shop or a chest; the strip (a slim, see-through bar with solid keys) keeps the next wave, the status, **Next**, **Build** (during a building round; gold until you open it) and **Open** (Y there readies you at once). It opens again at the next break.
 **The boss gate.** In the break before a boss (Quick Play, the Campaign, a Boss Hunt) there's no Ready: a **boss gate**, a
 red summoning circle with a skull in the middle, opens in the middle of the hub, and the fight starts once **every
 player still standing is in it** for 1.2 s (downed players don't count). Take your time to shop, build and pick first: there's no
