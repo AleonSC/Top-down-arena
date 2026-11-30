@@ -25,19 +25,19 @@ static partial class Program
         }
 
         Check(Expansion.PieceShapeRooms(core, PieceShape.Domino, 0, 2100, 0, out why) == null && why == "Off the grid", "a piece off the lattice is refused (" + why + ")");
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, 5000 + 600 - 200 - 0, -450, out why) == null, "far from the map is refused (" + why + ")");
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, -100, -450, out why) == null && why.StartsWith("Overlaps"), "on top of the core is refused (" + why + ")");
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 99, 1700, -450, out why) == null && why == "No such turn", "no such turn is refused");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, 5000 + 600 - 200 - 0, -150, out why) == null, "far from the map is refused (" + why + ")");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, -100, -150, out why) == null && why.StartsWith("Overlaps"), "on top of the core is refused (" + why + ")");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 99, 1700, -150, out why) == null && why == "No such turn", "no such turn is refused");
 
-        // Gaps: two singles on the core's right wall leave one cell between them; a piece fits in it if it fits, and nothing overlaps what is built.
+        // Gaps: two singles on the core's top wall leave one cell between them; a piece fits in it if it fits, and nothing overlaps what is built.
         var map = new List<ExpansionRoom>(core);
-        foreach (int y in new[] { -450, 750 })
+        foreach (int x in new[] { -100, 1100 })
         {
-            var r = Expansion.PieceShapeRooms(map, PieceShape.Mono, 0, 1700, y, out why);
-            Check(r != null, "a single at (1700, " + y + ") (" + why + ")");
+            var r = Expansion.PieceShapeRooms(map, PieceShape.Mono, 0, x, -750, out why);
+            Check(r != null, "a single at (" + x + ", -750) (" + why + ")");
             if (r != null) map.AddRange(r);
         }
-        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 2000 > r.X && 2000 < r.X1 && 450 > r.Y && 450 < r.Y1));
+        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 800 > r.X && 800 < r.X1 && -450 > r.Y && -450 < r.Y1));
         Check(coversGap(PieceShape.Mono) && coversGap(PieceShape.Domino) && coversGap(PieceShape.TriI) && coversGap(PieceShape.TetI) && coversGap(PieceShape.TetL), "the gap takes a single, a domino, a line of 3, a line of 4 and an L");
         bool clean = true;
         foreach (PieceShape p in Enum.GetValues(typeof(PieceShape)))
@@ -46,7 +46,7 @@ static partial class Program
                     foreach (var b in map)
                         clean &= !(r.X < b.X1 && b.X < r.X1 && r.Y < b.Y1 && b.Y < r.Y1);
         Check(clean, "no place for any piece overlaps a built room");
-        Check(!Expansion.PlacementsFor(map, PieceShape.TetI).Any(o => o.Rooms.Any(r => r.X <= 2000 && 2000 < r.X1 && r.Y < 450 && 450 < r.Y1 && r.W == 600 && r.H > 600)), "and a line of 4 standing up can't squeeze into the one-cell gap");
+        Check(!Expansion.PlacementsFor(map, PieceShape.TetI).Any(o => o.Rooms.Any(r => r.X < 800 && 800 < r.X1 && r.Y <= -450 && -450 < r.Y1 && r.H == 600 && r.W > 600)), "and a line of 4 lying down can't squeeze into the one-cell gap");
     }
 
     static void PieceCardsTest()

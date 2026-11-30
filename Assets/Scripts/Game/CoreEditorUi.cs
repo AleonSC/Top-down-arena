@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's CORE tab: the ten floor plans of the Grid run's 3 x 3 cell core (`CoreLayouts`). A plan is one quarter (or one half, for the turned ones) that the game mirrors
+    /// The Cell Editor's CORE tab: the ten floor plans of the Grid run's 3 x 2 cell core (`CoreLayouts`). A plan is one quarter (or one half, for the turned ones) that the game mirrors
     /// to the rest, so you edit that part (bright) and see the mirrored copies (dim) follow. Drag walls, click pillars and crates in, drag to move, right click removes;
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; fold.py puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
