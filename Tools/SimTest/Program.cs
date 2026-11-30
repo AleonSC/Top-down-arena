@@ -408,6 +408,7 @@ static partial class Program
         Test("redvolley", "every boss's red aimed shots warn with a red lane first (RedVolley.cs)", () => RedVolleyTest(Dt)),
         Test("downedby", "what downed a player reaches every game (Msg.DownedBy)", () => DownedByTest(Dt)),
         Test("safespawn", "open-arena spawns keep clear of players (EnemyAI.cs SpawnSpot)", () => SafeSpawnTest(Dt)),
+        Test("auditbalance", "the build-card slot, fire-rate cards on held weapons, the halfway reroll, the Healer mending wounds", () => AuditBalanceTest(Dt)),
         Test("bossrules", "boss numbers by mechanics tier (BossRules.cs): summons, escorts, rest pace", () => BossRulesTest(Dt)),
         Test("protocol", "the protocol guard (ProtocolGuard.cs): the wire read/write lines match Golden/protocol.txt for this ProtocolVersion, the version has its history line, Session.IdsHash tells builds with different ids or cards apart (PROTOCOL=update rewrites it)", () => ProtocolGuardTest()),
         Test("everyenemy", "every enemy type, bosses too, through one life over the network (EveryEnemy.cs): spawns, shows on the friend's screen, takes a hit both see, dies and is gone", () => EveryEnemyTest(Dt)),

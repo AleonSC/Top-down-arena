@@ -55,8 +55,9 @@ static partial class Program
         var luck = Enumerable.Repeat(U("Fortune"), 5).ToList();
         for (int n = 0; n < 4000; n++)
         {
-            foreach (int id in Upgrades.RollOffer(rA, new OfferCtx(Role.Dps, AbilityId.PoisonDart, none), 6)) if (Upgrades.All[id].Rarity >= Rarity.Rare) rare0++;
-            foreach (int id in Upgrades.RollOffer(rB, new OfferCtx(Role.Dps, AbilityId.PoisonDart, luck), 6)) if (Upgrades.All[id].Rarity >= Rarity.Rare) rare5++;
+            // (the shared cards only: the build-card slot brings a mostly-Rare class card into every offer whatever the luck, Upgrades.WithBuildCard)
+            foreach (int id in Upgrades.RollOffer(rA, new OfferCtx(Role.Dps, AbilityId.PoisonDart, none), 6)) if (Upgrades.All[id].Rarity >= Rarity.Rare && !Upgrades.BuildCard(Upgrades.All[id])) rare0++;
+            foreach (int id in Upgrades.RollOffer(rB, new OfferCtx(Role.Dps, AbilityId.PoisonDart, luck), 6)) if (Upgrades.All[id].Rarity >= Rarity.Rare && !Upgrades.BuildCard(Upgrades.All[id])) rare5++;
         }
         Console.WriteLine("  rare or better cards over 4000 offers: {0} without Fortune, {1} with 5 stacks", rare0, rare5);
         Check(rare5 > rare0 * 1.1, "Fortune makes rare cards turn up more often");

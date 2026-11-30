@@ -2081,6 +2081,10 @@ namespace Arena
                     foreach (var q in Players.Values)
                         if (q != p && q.Pos.CloserThan(p.Pos, p.AuraRange))
                             Heal(q, AuraHealAt(p, q.Pos) * dt, p, AuraSource);
+                    // ...and slowly mends wounds, the Healer's own too (Nov 30 gameplay audit: wounds made the Healer matter less late in a boss's stretch).
+                    foreach (var q in Players.Values)
+                        if (q.Wound > 0f && !q.Downed && (q == p || q.Pos.CloserThan(p.Pos, p.AuraRange)))
+                            q.Wound = Math.Max(0f, q.Wound - q.MaxHp * AuraMend * p.Stats.AuraHealMult * dt);
                 }
             }
 

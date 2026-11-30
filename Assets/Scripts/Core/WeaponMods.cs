@@ -24,6 +24,13 @@ namespace Arena
     /// weapon, give that weapon a Mods entry (WeaponMods.Say, WeaponMods.As, WeaponMods.Without).
     public static class WeaponMods
     {
+        /// Held weapons whose damage doesn't come in shots on a fire-rate clock: the fire-rate cards (UpgradeDef.FireRateCard)
+        /// do nothing for them, so they aren't offered (the upgradecov report, Nov 30 gameplay audit).
+        public static readonly HashSet<WeaponId> IgnoresFireRate = new HashSet<WeaponId>
+        {
+            WeaponId.AcupunctureNeedles, WeaponId.GlyphStylus, WeaponId.LeechTendrils, WeaponId.NeedleSwarm, WeaponId.Ofuda, WeaponId.SpiritChalk,
+        };
+
         /// Homing Rounds on a melee weapon: swings reach this much farther a stack (Knight.MeleeReach).
         public const float HomingReachPerStack = 0.1f;
 

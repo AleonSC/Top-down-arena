@@ -60,6 +60,7 @@ namespace Arena
 
         public const int StartingRerolls = 2;
         public const int BossRerolls = 2;
+        public const int MidRerolls = 1;  // everyone, after the 5th wave of each boss's ten (waves 5, 15, 25...; Nov 30 gameplay audit: rerolls were scarce outside the Soldier)
 
         // --- Health: regeneration, health orbs, reviving -------------------------------------------------------------
 
@@ -98,6 +99,7 @@ namespace Arena
         // HP/s an ally gets: AuraHealNear next to the Healer, falling in a straight line to AuraHealRim at the edge
         // (about 9 HP/s averaged over the circle; x the aura's heal multiplier). AuraHealAt has the curve.
         public const float AuraHealNear = 17f, AuraHealRim = 5f;
+        public const float AuraMend = 0.004f;  // a share of max health a second the Healer's aura mends off a wound (x the aura's heal multiplier): 24% a minute
         public const float AuraSelfHeal = 1f;  // HP/s the aura heals the Healer themselves (x the aura's heal multiplier)
         const string AuraSource = "aura";
         // A Healer's heals past full health become a shield: up to this share of the target's max health, for this long.
