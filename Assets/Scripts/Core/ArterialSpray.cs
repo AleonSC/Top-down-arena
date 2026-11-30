@@ -39,7 +39,8 @@ namespace Arena
             p.SprayTick = 0f;
             p.SprayPower = power;
             p.SprayMastered = mastered;
-            Sounds.Add(Sfx.Ability);
+            BroadcastSound(Sfx.ArterialSprayOpen);  // the vein opens (HemomancerAbilitySoundBank.cs)
+            HeldCue(p, Sfx.ArterialSprayGush, SprayGushEvery, silent: true);
             if (p.Hp <= p.MaxHp * SprayFloor + 0.01f)
                 CloseSpray(p, true);  // nothing left to spray
         }
@@ -61,6 +62,7 @@ namespace Arena
                 CloseSpray(p, true);
                 return;
             }
+            HeldCue(p, Sfx.ArterialSprayGush, SprayGushEvery);  // the jet's pulsing gush
             p.SprayTick -= dt;
             if (p.SprayTick > 0f)
                 return;
@@ -102,7 +104,11 @@ namespace Arena
                 if (p.Slots[i].Id == AbilityId.ArterialSpray && p.Slots[i].Charges <= 0)
                     p.Slots[i].Timer = Cooldown(p, i);
             if (sputter)
-                BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), 6f, 0.5f, Sfx.None);
+                BroadcastFx(FxKind.Bleed, p.Pos, new V2(p.Id, 0f), new Rgba(0.85f, 0.12f, 0.2f), 6f, 0.5f, Sfx.ArterialSprayClose);
+            else
+                BroadcastSound(Sfx.ArterialSprayClose);
         }
+
+        const float SprayGushEvery = 0.35f;  // the held gush's spacing (its takes are 0.45 s, so they run together)
     }
 }

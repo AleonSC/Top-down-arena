@@ -41,7 +41,7 @@ namespace Arena
             var s = p.Stats;
             float body = p.Def.BodyR, needleDmg = TbDamage * s.DmgMult * s.TbDmgMult * power;
             var blood = new Rgba(0.85f, 0.12f, 0.2f);
-            BroadcastFx(FxKind.ThornBloom, p.Pos, new V2(p.Id, p.Aim), blood, TbNeedles, TbBurstFx, Sfx.BlastWhirl);
+            BroadcastFx(FxKind.ThornBloom, p.Pos, new V2(p.Id, p.Aim), blood, TbNeedles, TbBurstFx, Sfx.ThornBloomBurst);
             var landed = new List<KeyValuePair<float, Enemy>>();  // (when the needle lands, the enemy) for the tendrils
             for (int i = 0; i < TbNeedles; i++)
             {
@@ -135,6 +135,7 @@ namespace Arena
                 if (!Players.TryGetValue(h.Owner, out p) || !TryFoe(h.Target, out e) || !Targetable(e))
                     continue;
                 HurtEnemy(e, h.Dmg, p.Id);
+                BroadcastSound(h.Needle ? Sfx.ThornBloomPierce : Sfx.ThornBloomTendril);
                 if (h.Needle)
                 {
                     ApplyBleed(e, TbBleed, p.Id);

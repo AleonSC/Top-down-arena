@@ -61,7 +61,7 @@ namespace Arena
             p.SacMastered = mastered;
             p.SacUp = true;
             p.UltT = p.SacT;
-            BroadcastFx(FxKind.Ring, p.Pos, SacRed, 60f, 0.6f, Sfx.BlastTideGather);
+            BroadcastFx(FxKind.Ring, p.Pos, SacRed, 60f, 0.6f, Sfx.SacrificialRitualRite);
         }
 
         /// The spikes close in: you die and rise as the spirit.
@@ -72,7 +72,7 @@ namespace Arena
             foreach (var e in Enemies.Values)
                 if (e.TargetId == p.Id)
                     e.RetargetT = 0f;
-            BroadcastFx(FxKind.Ring, p.Pos, SacRed, 80f, 0.5f, Sfx.BlastTideWave);
+            BroadcastFx(FxKind.Ring, p.Pos, SacRed, 80f, 0.5f, Sfx.SacrificialRitualDeath);
         }
 
         /// The spirit goes back to the body (or, ended in the rite, nothing happens).
@@ -91,7 +91,7 @@ namespace Arena
             p.Hp = Math.Max(1f, p.MaxHp * SacStored(p, p.SacMastered));
             p.SacReturns++;
             p.SacLastHp = p.Hp;
-            BroadcastFx(FxKind.Ring, p.Pos, SacRed, 90f, 0.6f, Sfx.Revive);
+            BroadcastFx(FxKind.Ring, p.Pos, SacRed, 90f, 0.6f, Sfx.SacrificialRitualReturn);
         }
 
         /// Host, every tick: the clock, the death, the claws' cooldown, the return.
@@ -136,7 +136,7 @@ namespace Arena
                     continue;
                 HurtEnemy(e, dmg, p.Id);
             }
-            BroadcastFx(FxKind.SacScythe, p.Pos, new V2(p.Aim, p.Id), SacRed, SacClawReach, SacClawFx, Sfx.BlastCleave);
+            BroadcastFx(FxKind.SacScythe, p.Pos, new V2(p.Aim, p.Id), SacRed, SacClawReach, SacClawFx, Sfx.SacrificialRitualScythe);
         }
 
         /// Host, an enemy died (HemomancerKit.OnKill): the spirit that killed it stores health.

@@ -74,7 +74,7 @@ namespace Arena
                 m.Aim = (m.Pos - p.Pos).Angle;
                 m.Stacks = CryRising;
             }
-            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.ClotCrystal).Color, CryRing, 0.4f, Sfx.SpellArcane);
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.ClotCrystal).Color, CryRing, 0.4f, Sfx.ClotCrystalsGrow);
         }
 
         static void CryEnter(Minion m, int state)
@@ -128,6 +128,7 @@ namespace Arena
             {
                 m.CryBullet = 0;
                 CryEnter(m, CryMelting);
+                BroadcastSound(Sfx.ClotCrystalsMelt);
                 m.CryFrom = m.Pos;
             }
             Bullet b;
@@ -169,6 +170,7 @@ namespace Arena
                         m.CryTo = to;
                         m.Aim = (to - m.Pos).Angle;
                         CryEnter(m, CryJerking);
+                        BroadcastSound(Sfx.ClotCrystalsSnap);  // the jerk at the shot
                     }
                     break;
                 case CryJerking:
@@ -203,7 +205,7 @@ namespace Arena
         void ClotShatter(Minion m)
         {
             m.CryBullet = 0;
-            BroadcastFx(FxKind.ClotShatter, m.Pos, new V2(m.Owner, 0f), m.Def.Color, m.Def.Radius, 0.7f, Sfx.Hit);
+            BroadcastFx(FxKind.ClotShatter, m.Pos, new V2(m.Owner, 0f), m.Def.Color, m.Def.Radius, 0.7f, Sfx.ClotCrystalsShatter);
         }
 
         /// Host: a crystal's time is up (TickMinions): what health it has left melts back into its owner.

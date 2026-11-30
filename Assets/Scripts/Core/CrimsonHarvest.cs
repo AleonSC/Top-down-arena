@@ -68,7 +68,7 @@ namespace Arena
             foreach (var e in Enemies.Values)
                 if (Targetable(e))
                     harvestTargets.Add(new HarvestTarget { Owner = p.Id, Enemy = e.Id, Start = HarvestStart(e.Pos.DistanceTo(ball), e.Id), Weight = HarvestWeight(e) });
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), 120f, 0.5f, Sfx.Roar);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), 120f, 0.5f, Sfx.CrimsonHarvestRip);
         }
 
         void ClearHarvest(Player p)
@@ -85,7 +85,7 @@ namespace Arena
                 return;
             V2 to = HarvestAimPoint(p, p.AimAt);
             harvests.Add(new HarvestShot { Owner = p.Id, To = to, Blood = p.HarvestBlood, Mult = p.Stats.DmgMult });
-            BroadcastFx(FxKind.HarvestThrow, p.Pos, to, new Rgba(0.85f, 0.12f, 0.2f), p.HarvestBlood, HarvestThrowT + HarvestTail, Sfx.Throw);
+            BroadcastFx(FxKind.HarvestThrow, p.Pos, to, new Rgba(0.85f, 0.12f, 0.2f), p.HarvestBlood, HarvestThrowT + HarvestTail, Sfx.CrimsonHarvestThrow);
             ClearHarvest(p);
         }
 
@@ -119,6 +119,8 @@ namespace Arena
                     if (t.Ticks >= HarvestTicks)
                         harvestTargets.RemoveAt(i);
                 }
+                if (p.HarvestClock >= HarvestRip)
+                    HeldCue(p, Sfx.CrimsonHarvestThrob, 0.8f);  // the full ball throbbing over you
                 if (p.HarvestClock >= HarvestRip + p.HarvestHold)
                     ThrowHarvest(p);
             }
@@ -153,6 +155,7 @@ namespace Arena
                 HurtEnemy(e, D * f, h.Owner);
             }
             Sounds.Add(Sfx.BigExplode);
+            BroadcastSound(Sfx.CrimsonHarvestSplash);  // the ball of blood bursting over the blast
         }
 
         // --- Network: the player's Crimson Harvest fields (SyncPlayer) ---

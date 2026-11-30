@@ -76,6 +76,7 @@ namespace Arena
             if (!BathOn(z))
                 return;
             z.Aim = 1f;
+            BroadcastSound(Sfx.BloodbathDrain);
             float age = BathAge(z);
             z.Duration = age + BathDry;  // (keeps the age, so the reach stays where it got to)
             z.T = BathDry;
@@ -83,6 +84,8 @@ namespace Arena
             if (Players.TryGetValue(z.Owner, out p))
                 p.UltT = 0f;
         }
+
+        const float BathGurgleEvery = 0.8f;  // the held gurgle's spacing
 
         /// How much an enemy in the pool is slowed: bosses least, Heavy enemies less than the rest.
         public static float BathSlowFor(Enemy e) => e.Def.IsBoss ? BathSlowBoss : e.Def.Heavy ? BathSlowHeavy : BathSlow;
@@ -95,7 +98,8 @@ namespace Arena
             var z = AddZone(ZoneKind.Bloodbath, p, p.Pos, cap ? BathRadiusMastered : BathRadius, BathTime + BathDry);
             z.HealBack = cap ? BathHealMastered : BathHeal;
             p.UltT = BathTime;  // the channel's time left (the buff ring under you, and the HUD)
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), z.Radius, 0.6f, Sfx.BossSplat);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.85f, 0.12f, 0.2f), z.Radius, 0.6f, Sfx.BloodbathFlood);
+            HeldCue(p, Sfx.BloodbathGurgle, BathGurgleEvery, silent: true);
         }
 
         /// Host, every tick, for each Bloodbath (TickZones): run the channel and drain its owner, slow what's in it, and every BathTick s
@@ -117,6 +121,7 @@ namespace Arena
                 EndBath(z);
                 return;
             }
+            HeldCue(p, Sfx.BloodbathGurgle, BathGurgleEvery);  // the pool bubbling while it's channelled
             foreach (var e in Enemies.Values)
             {
                 if (!Targetable(e) || !InBath(z, e.Pos, e.Radius))
