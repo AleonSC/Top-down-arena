@@ -356,6 +356,9 @@ namespace Arena
                 Sfx.NodToStorm, Sfx.NodToGuard, Sfx.DtShot, Sfx.DtSpool, Sfx.LitTankEngine, Sfx.LitTankCannon, Sfx.LitTankFall,
                 Sfx.LitTankLand, Sfx.LitTankWarn, Sfx.LitTankHatch })
                 c[(int)s] = Category.Weapons;
+            foreach (var list in new[] { MeleeWeaponsVolume(), ThrowWeaponsVolume(), SpellWeaponsVolume(), GunWeaponsVolume() })  // the weapon banks' own lists
+                foreach (var s in list)
+                    c[(int)s] = Category.Weapons;
             foreach (var s in new[] {
             Sfx.EnemyShot, Sfx.BossShift, Sfx.BossCharge, Sfx.BossPulse, Sfx.BossChime, Sfx.BossLaserWarn, Sfx.BossLaser, Sfx.BossSlam,
             Sfx.BossWhoosh, Sfx.BossSiren, Sfx.BossBuzz, Sfx.BossSplat, Sfx.BossGong, Sfx.BossScythe, Sfx.BossThunder, Sfx.BossWarp, Sfx.BossRumble,
@@ -448,6 +451,10 @@ namespace Arena
                 BuildRodent();  // RodentSoundBank.cs
                 BuildRioter();  // RioterSoundBank.cs
                 BuildGraze();  // GrazeSoundBank.cs
+                BuildMeleeWeapons();  // MeleeWeaponSoundBank.cs
+                BuildThrowWeapons();  // ThrowWeaponSoundBank.cs
+                BuildSpellWeapons();  // SpellWeaponSoundBank.cs
+                BuildGunWeapons();  // GunWeaponSoundBank.cs
                 BuildMenuHolo();  // MenuSoundBank.cs (last: it replaces some of the menu's older sounds)
             }
             catch (Exception ex)
