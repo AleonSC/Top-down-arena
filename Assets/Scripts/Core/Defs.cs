@@ -928,7 +928,7 @@ namespace Arena
             AstralBolt = 83,   // Astral Projection's bolt, shot from the spirit (AstralProjection.cs)
             BloodNeedle = 84,  // the Acupuncture Needles' Bloodletting needle: long, red-beaded; sticks and bleeds (AcupunctureNeedles.cs, Game/AcupunctureLook.cs)
             HorseArrow = 85,   // an arrow shot out of a Trojan Horse's side slit (TrojanHorse.cs, Game/TrojanHorseLook.cs)
-            DragonFang = 89,   // the Dragon Fang Kunai: one huge kunai bouncing from enemy to enemy (DragonFang.cs, Game/DragonFangLook.cs)
+            DragonFang = 96,   // the Dragon Fang Kunai: one huge kunai bouncing from enemy to enemy (DragonFang.cs, Game/DragonFangLook.cs)
             FoamGlob = 88,     // a Hazard Foam glob: flies over everything and lands as foam (HazardFoam.cs, Game/HazardFoamLook.cs)
             RocketShell = 87,  // a Rocket Drop rocket: bursts on what it touches, a wall, or at the cursor (RocketDrop.cs, Game/RocketDropLook.cs)
             PaperCrane = 89,   // a Hundred Paper Cranes crane homing on an enemy (HundredPaperCranes.cs, Game/HundredPaperCranesLook.cs)
