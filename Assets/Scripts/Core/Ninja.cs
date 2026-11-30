@@ -285,18 +285,18 @@ namespace Arena
             new WeaponDef { Id = WeaponId.Nodachi, BotAlt = NodachiBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 3, Damage = 20f, Reach = 150f, Melee = true, BotRange = 140f, ExtraDesc = "+1 ring after Tenchi's slam, 45 px farther out (60%)", Name = "Nodachi", FireInterval = 0.3f,
                 Desc = "Primary Fire: A tall katana with two five-step combo stances: wide sweeps, or fast jabs that block.\n\nAlternative Fire: Switch stance." },
             // Healer
-            new WeaponDef { Id = WeaponId.AcupunctureNeedles, BotAlt = AcupunctureNeedlesBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Speed = 900f, Life = 0.8f, Damage = 10f, ExtraDesc = "+1 healing needle, fanned out, and +1 Bloodletting needle", Name = "Acupuncture Needles", FireInterval = 0.18f,
+            new WeaponDef { Id = WeaponId.AcupunctureNeedles, BotAlt = AcupunctureNeedlesBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Speed = 900f, Life = 0.8f, Damage = 10f, ExtraDesc = "+1 healing needle, fanned out, and +1 Bloodletting needle", Name = "Acupuncture Needles", FireInterval = 0.18f, Sound = Sfx.NeedleFlick,
                 Desc = "Primary Fire: Fast needles that fly through enemies and stick in hurt teammates, healing over time. Five open the meridian for a burst of healing.\n\nAlternative Fire: Bloodletting, three needles that cut and bleed enemies. Five in one enemy burst at the pressure point; a dying enemy's needles fly back to heal the most hurt teammate." },
-            new WeaponDef { Id = WeaponId.SpiritFan, Range = StreamRange, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 0.3f, Damage = 6f, Grow = 0.25f, ExtraDesc = "+25% reach and +1 HP healed", Name = "Spirit Fan", FireInterval = 0.4f,
+            new WeaponDef { Id = WeaponId.SpiritFan, Range = StreamRange, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 0.3f, Damage = 6f, Grow = 0.25f, ExtraDesc = "+25% reach and +1 HP healed", Name = "Spirit Fan", FireInterval = 0.4f, Sound = Sfx.SpiritFanGust,
                 Desc = "Primary Fire: A short gust that heals allies and pushes small bullets back." },
-            new WeaponDef { Id = WeaponId.Ofuda, Range = (g, p, w, x) => p.Def.BodyR + TalismanRange * PierceReach(p), BotAlt = OfudaBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Speed = 380f, Life = 1.1f, Damage = 45f, ExtraDesc = "+1 talisman and +1 Blast Ofuda, fanned out", Name = "Ofuda", FireInterval = 0.45f,
+            new WeaponDef { Id = WeaponId.Ofuda, Range = (g, p, w, x) => p.Def.BodyR + TalismanRange * PierceReach(p), BotAlt = OfudaBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Speed = 380f, Life = 1.1f, Damage = 45f, ExtraDesc = "+1 talisman and +1 Blast Ofuda, fanned out", Name = "Ofuda", FireInterval = 0.45f, Sound = Sfx.OfudaThrow,
                 Desc = "Primary Fire: Healing Talisman: a paper charm that bends toward a hurt teammate at the end of its flight, heals them and bursts, healing teammates near, shoving enemies back and erasing small bullets.\n\nAlternative Fire: Blast Ofuda: a charm that flies straight, sticks to the enemy it hits and blows up; one that misses lands and blows up a moment later.",
                 AreaDesc = "the talisman's burst and the Blast Ofuda's blast 25% wider" },
             new WeaponDef { Id = WeaponId.TwinTessen, Mods = WeaponMods.As(ModId.Homing, WeaponKind.Area), BotAlt = TwinTessenBotAlt, BotAltHold = true, Kit = Kit.Ninja, Role = Role.Healer, Choice = 3, Damage = 10f, Reach = 105f, Melee = true, BotRange = 110f, ExtraDesc = "+15% damage, +2 petals a Petal Spin and a 10% wider gust", Name = "Twin Tessen", FireInterval = 0.2f,
                 Desc = "Primary Fire: A five-step dance of two war fans that heals the allies it brushes and ends in a petal wave.\n\nAlternative Fire: Hold to pull the fans back, let go for a massive gust that throws enemies back and heals allies.",
                 AreaDesc = "a 25% longer gust" },
             // DPS
-            new WeaponDef { Id = WeaponId.Shuriken, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, Speed = 700f, Life = 0.75f, Damage = 9f, ExtraDesc = "+1 star in the fan", Name = "Shuriken", FireInterval = 0.35f,
+            new WeaponDef { Id = WeaponId.Shuriken, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, Speed = 700f, Life = 0.75f, Damage = 9f, ExtraDesc = "+1 star in the fan", Name = "Shuriken", FireInterval = 0.35f, Sound = Sfx.ShurikenThrow,
                 Desc = "Primary Fire: Tight fans of stars that stick, then rip out and fly back.\n\nAlternative Fire: Switch to a huge star thrown along a route you draw." },
             new WeaponDef { Id = WeaponId.Katana, Range = (g, p, w, x) => p.KatanaStance == 0 ? MeleeReach(p, KatanaDashLen) : MeleeReach(p, w.Reach), BotAlt = KatanaBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 1, Damage = 20f, Reach = 120f, Melee = true, ExtraDesc = "+1: each dash strikes once more (60%), two more caltrops and a wider Momentum Burst", Name = "Katana", FireInterval = 0.3f,
                 Desc = "Primary Fire: Two stance combos: dashing slices, or cuts that end in caltrops.\n\nAlternative Fire: Switch stance." },
@@ -862,7 +862,7 @@ namespace Arena
                 n++;
             }
             if (n > 0)
-                BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.StarShot), 30f, 0.25f, Sfx.SwingLight);
+                BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.StarShot), 30f, 0.25f, Sfx.ShurikenRecall);
         }
 
         /// A stuck star rips out of its enemy (another full hit) and flies back to its thrower, cutting what it passes.

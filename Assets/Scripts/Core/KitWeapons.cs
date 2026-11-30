@@ -426,7 +426,7 @@ namespace Arena
                 big.Scale = 1f + 0.25f * (idle.Count - 1);
                 for (int i = 1; i < idle.Count; i++)
                     Minions.Remove(idle[i].Id);
-                BroadcastFx(FxKind.Ring, big.Pos, big.Def.Color, 30f * big.Scale, 0.3f, Sfx.Ability);
+                BroadcastFx(FxKind.Ring, big.Pos, big.Def.Color, 30f * big.Scale, 0.3f, Sfx.ImpMerge);
                 idle.RemoveRange(1, idle.Count - 1);
             }
             else
@@ -434,6 +434,7 @@ namespace Arena
                 var one = idle[0];  // a tap sends the oldest waiting imp
                 idle.Clear();
                 idle.Add(one);
+                BroadcastSound(Sfx.ImpSend);
             }
             foreach (var m in idle)
                 PickGoal(p, m, ImpReach * PierceReach(p));

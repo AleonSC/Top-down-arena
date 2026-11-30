@@ -30,6 +30,7 @@ namespace Arena
     ///   ChalkIgniteTime and the ring holds that long (or its own remaining time, if more). Needs a loop with enemies in it; cooldown ChalkIgniteCd.
     public partial class Game
     {
+        const float ChalkScratchEvery = 40f, ChalkScratchGap = 0.11f;  // a scratch sound every 40 px drawn, at most one each 0.11 s
         public const float ChalkSpeed = 700f, ChalkStep = 10f, ChalkLife = 10f, ChalkInk = 600f, ChalkDotR = 11f;
         public const float ChalkBurn = 26f, ChalkSlow = 0.3f, ChalkHeal = 10f, ChalkWear = 1.5f;  // ink fades out over ChalkLife s; with Warding Ink each bullet it stops takes ChalkWear s off the dot it hit
         public const float ChalkErase = 0.3f;  // a dot with less life than this is fading out (erased, or about to expire) and no longer counts as ink down
@@ -59,6 +60,7 @@ namespace Arena
             public V2 Tip;
             public bool Down;
             public int Stroke, LoopFrom;
+            public float Scratched, ScratchCd;  // px drawn since the last scratch sound; until the next can play
             public readonly List<InkDot> Dots = new List<InkDot>();
         }
 
@@ -125,6 +127,8 @@ namespace Arena
             {
                 h.Down = true;
                 h.Tip = target;
+                h.Scratched = 0f;
+                BroadcastSound(Sfx.ChalkTap);  // the chalk meets the floor
                 BeginStroke(p, h);
                 InkTip[p.Id] = h.Tip;
                 return;
@@ -145,6 +149,13 @@ namespace Arena
             }
             h.Tip = end;
             InkTip[p.Id] = h.Tip;
+            h.ScratchCd -= dt;
+            if ((h.Scratched += move) >= ChalkScratchEvery && h.ScratchCd <= 0f)
+            {
+                h.Scratched = 0f;
+                h.ScratchCd = ChalkScratchGap;
+                BroadcastSound(Sfx.ChalkScratch);  // the chalk scratching along as it draws
+            }
         }
 
         void BeginStroke(Player p, ChalkHand h)
