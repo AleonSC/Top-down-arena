@@ -10,7 +10,7 @@ exactly as it is**: doors are a second, cheaper way to grow the map.
 | Question | Decision |
 |---|---|
 | Replace drawing? | **No, alongside it.** |
-| How many | **1-2 new doors each cleared wave**, **cap 3** on the map. |
+| How many | **1-2 new doors each cleared wave**, **cap 3** on the map; each rolls within 600 px of a standing player when a spot there fits (`Mystery.NearTeam`, owner Nov 30), so it can be reached in the build break. |
 | Behind a door | ~~Combat room, loot, shop / Black Market, risk~~ **Changed Nov 17 (owner):** only **small or medium squares / rectangles** and **long hallways**. Square rooms usually hold enemies, sometimes nothing (rarer); a small room can be a **shop** or a **Black Market**; a hallway has a **chest at the very end**.  **Changed Nov 19 (owner):** a small room is never empty: a grouped pack of 25 of the current faction's basic enemy (even round a boss), services 4% each. |
 | Price | **~60% of drawing** a room of the same size (you don't pick shape or spot). |
 | When | **Any time**, mid-wave too; the room joins the fight at once. |

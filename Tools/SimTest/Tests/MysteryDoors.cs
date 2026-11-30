@@ -346,6 +346,20 @@ static partial class Program
         typeof(Game).GetMethod("RollMysteryDoors", flags).Invoke(g, null);
         Run(s, dt, 0.5f, null, hold);
         Check(g.MysteryDoors.Count > 0, "a door to try (" + g.MysteryDoors.Count + ")");
+        {   // Mystery.NearTeam: a new door's spots within reach of a standing player come first (NearTheTeam)
+            var opts = Expansion.GridMysteryOptions(g.Expanded, PieceShape.Mono);
+            var doorOf = typeof(Game).GetMethod("MysteryDoorOf", flags);
+            Func<SurpriseOption, V2?> at = o => { var args = new object[] { o, null, null }; return (bool)doorOf.Invoke(g, args) ? ((MysteryDoor)args[1]).Pos : (V2?)null; };
+            var spots = opts.Select(at).Where(v => v.HasValue).Select(v => v.Value).ToList();
+            V2 far = spots.OrderByDescending(v => v.DistanceTo(spots[0])).First();
+            var keep = g.Players.Values.ToDictionary(p => p.Id, p => p.Pos);
+            foreach (var p in g.Players.Values) p.Pos = far + new V2(0f, 40f);
+            var sorted = (List<SurpriseOption>)typeof(Game).GetMethod("NearTheTeam", flags).Invoke(g, new object[] { opts });
+            V2 firstAt = at(sorted.First(o => at(o).HasValue)).Value;
+            foreach (var p in g.Players.Values) p.Pos = keep[p.Id];
+            Check(spots.Count > 1 && firstAt.DistanceTo(far + new V2(0f, 40f)) < Mystery.NearTeam && sorted.Count == opts.Count,
+                "a new door's spots near the team come first, the rest kept as a fallback (" + spots.Count + " spots; first " + firstAt.DistanceTo(far).ToString("0") + " px from you)");
+        }
         var d = g.MysteryDoors.OrderBy(x => x.Price).First();
         var hp = g.Players[g.MyId]; var fp = g.Players[cg.MyId]; var cme = cg.Players[cg.MyId];
         foreach (var p in new[] { hp, fp, cme }) { p.VectorCap = 999; p.Vectors = d.Price + Mystery.BotReserve - 1; }
