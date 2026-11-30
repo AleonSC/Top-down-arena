@@ -274,6 +274,8 @@ namespace Arena
         BayVault,
         BayWhirr,
         BayZap,
+        BeeHarvest,
+        BeeHatch,
         BigExplode,
         BlastCleave,
         BlastFlight,
@@ -285,6 +287,9 @@ namespace Arena
         BlastTideWave,
         BlastWhirl,
         Blink,
+        BoneGuardShot,
+        BoneWallRise,
+        BoneWallThrow,
         BossBuzz,
         BossCage,
         BossCharge,
@@ -321,6 +326,8 @@ namespace Arena
         CenserWhirl,
         CereBreak,
         CereSummon,  // Ceremonial Armor (CeremonialArmorSoundBank.cs): a plate summoned (a chime, the drop and the click into its slot, 0.55 s in), a plate shattering. Sent.
+        ChalkScratch,
+        ChalkTap,
         ChickCatch,
         ChickCross,
         ChickCut1,  // The Rubber Chicken skin's sound pack for the Twin Blades (ChickenSoundBank.cs), one for each Twin cue: picked by the host from
@@ -341,6 +348,7 @@ namespace Arena
         CrtReady,
         CrtSweep,
         CrtType,
+        DartThrow,
         DecoyFold,
         DecoyPop,
         DecoySqueak,
@@ -365,6 +373,8 @@ namespace Arena
         DtLatch,
         DtShot,
         DtSpool,
+        EmbolusRecall,
+        EmbolusThrow,
         EnemyShot,
         Explode,
         FloodCast,  // Flood (FloodSoundBank.cs): the stamp and splash, the water lapping, the pool draining. Played by each screen from the pool's clock, never sent.
@@ -386,6 +396,7 @@ namespace Arena
         GaleHum,
         GaleUnleash,
         GameOver,
+        GolemHurl,
         Graze,  // Graze (Graze.cs, GrazeSoundBank.cs): an enemy shot skimming past you. Played by your own screen, never sent.
         GreatBlock,
         GreatFull,
@@ -398,7 +409,12 @@ namespace Arena
         HeliShot,
         HeliSpin,
         Hit,
+        HiveCenserCall,
+        HiveCenserPour,
+        HoneySpray,
         Hurt,
+        ImpMerge,
+        ImpSend,
         KatanaBurstSfx,  // The Katana's finishers (KatanaSoundBank.cs): the Momentum Burst's ground stab and shockwave, the caltrops thrown, caltrops flung or seeking. Sent.
         KatanaCaltrops,
         KatanaChain1,
@@ -438,6 +454,9 @@ namespace Arena
         LanceRelease,
         LanceSweep,
         LanceWall,
+        LashCrack,
+        LashReap,
+        LashSnap,
         LaunchBeam,
         LaunchHud,
         LaunchLand,
@@ -469,6 +488,9 @@ namespace Arena
         MenuQuit,
         MenuRooms,
         Meow,  // Sleepy Cat (SleepyCatSoundBank.cs): one meow, three takes. Sent with each meow.
+        NeedleBloodlet,
+        NeedleFlick,
+        NeedleMeridian,
         NeonSpark,
         NinjaBlink,
         NinjaFanBurst,
@@ -500,6 +522,9 @@ namespace Arena
         NunHit,
         NunSnap,  // The Nunchaku (NunchakuSoundBank.cs, the Storm set of Docs/Mockups/nunchaku-sounds.html): each combo step and the Twin Counter as; pressed, a stick landing, the windmill spinning up, a shot swatted. Sent.
         NunSwat,
+        OfudaBlastThrow,
+        OfudaBurst,
+        OfudaThrow,
         OneWayBump,  // A One-way piece's door bumped from the wrong side (OneWayDoorSoundBank.cs): played by your own screen when it holds you back, never sent.
         OrbitalLaser,  // Orbital Laser (OrbitalSoundBank.cs): the whole strike in one take (uplink chirp, lock-on beeps, charge whine, the impact, the beam's roar, the sizzle). Sent.
         PauseClose,
@@ -558,6 +583,9 @@ namespace Arena
         ShotSmg,
         ShotSniper,
         ShotTurret,
+        ShurikenRecall,
+        ShurikenStance,
+        ShurikenThrow,
         SiegeBell,  // Siege Bell (SiegeBellSoundBank.cs): the three tolls and the shockwave's thump in one take. Sent with the cast.
         SpellArcane,
         SpellChainArc,
@@ -569,6 +597,8 @@ namespace Arena
         SpellPullStart,  // The Repulsion Cannon's Undertow (SoundBank.cs; Repulsion.cs): the inhale as the pull starts, a swirling hum repeated while it holds, and the; soft pop as it lets go. Sent by the host; named Spell so they use the Weapons volume.
         SpellPullStop,
         SpellZap,
+        SpiritFanGust,
+        SpriteShot,
         StepThump,
         StepTick,
         StoneHit,
@@ -617,6 +647,9 @@ namespace Arena
         Warhorn,  // Warhorn Volley (WarhornSoundBank.cs): the war horn and the whole volley after it (hiss, whistles, thuds, crackle) in one take. Sent.
         WaveClear,
         WaveStart,
+        WolfBark,
+        WolfHowl,
+        WolfWhistleShot,
         WwBurst,
         WwCast,
         WwSplash,  // Water Ward (WaterWardSoundBank.cs): a drop splashing on an enemy, a drop eating a shot and bursting into mist, the cast. Sent.

@@ -67,7 +67,7 @@ namespace Arena
             Heal(q, MeridianHeal * NeedlePower(b) * DoseMultOf(b.Owner), owner, "Meridian Open");
             q.NeedleN = 0;
             q.NeedleT = 0f;
-            BroadcastFx(FxKind.NeedleBurst, q.Pos, new V2(0f, q.Id), NeedleJade, q.Def.BodyR, 0.55f, Sfx.SpellHoly);
+            BroadcastFx(FxKind.NeedleBurst, q.Pos, new V2(0f, q.Id), NeedleJade, q.Def.BodyR, 0.55f, Sfx.NeedleMeridian);
         }
 
         /// Host, every tick (TickNinjas): the needles in you heal until they fall out.
@@ -126,7 +126,7 @@ namespace Arena
             for (int i = 0; i < n; i++)
                 SpawnBullet(Defs.BloodNeedle, muzzle, V2.FromAngle(Fanned(aim, i, n, BloodFan)) * BloodSpeed, 0f, BloodRange * PierceReach(p) / BloodSpeed, dmg, p.Id);
             firingWeapon = was;
-            BroadcastSound(Sfx.ShotKunai);
+            BroadcastSound(Sfx.NeedleBloodlet);
         }
 
         /// A Bloodletting needle in an enemy (OnBulletHit): it sticks and bleeds; the fifth bursts at the pressure point.
