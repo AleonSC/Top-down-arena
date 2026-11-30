@@ -520,5 +520,80 @@ namespace Arena
                 if (b.Kind == Defs.FlameShot)
                     GlowDisc(b.Pos, b.Radius * 2.4f, FtFire, 0.35f);
         }
+
+        // ---- sounds (FlameStreamSoundBank.cs): from what this screen sees, nothing sent
+
+        readonly HashSet<int> ftHeardWaves = new HashSet<int>();
+        readonly HashSet<Effect> ftHeardBursts = new HashSet<Effect>();
+        readonly Dictionary<int, int> ftHeardState = new Dictionary<int, int>();  // per player: 0 off, 1 stream, 2 ball
+        readonly List<int> ftHeardGone = new List<int>();
+        readonly List<Effect> ftHeardFxGone = new List<Effect>();
+
+        static Sfx FtSfx(WeaponId w, int what) => what == 0 ? (w == WeaponId.WaterGun ? Sfx.FtWaterLoop : w == WeaponId.GaleGun ? Sfx.FtGaleLoop : Sfx.FtFireLoop)
+            : what == 1 ? (w == WeaponId.WaterGun ? Sfx.FtWaterWave : w == WeaponId.GaleGun ? Sfx.FtGaleWave : Sfx.FtFireWave)
+            : (w == WeaponId.WaterGun ? Sfx.FtWaterBurst : w == WeaponId.GaleGun ? Sfx.FtGaleBurst : Sfx.FtFireBurst);
+
+        static WeaponId FtWeaponOfWave(byte kind) => kind == Defs.WaterJet ? WeaponId.WaterGun : kind == Defs.GaleShot ? WeaponId.GaleGun : WeaponId.Flamethrower;
+
+        /// Every frame (ArenaApp): the loop for the loudest stream or ball, a whoosh for each new wave and a stream lighting,
+        /// a swell for a ball forming, and each burst.
+        void TickFlameStreamSounds()
+        {
+            if (sounds == null)
+                return;
+            float now = Time.unscaledTime;
+            foreach (var b in game.Bullets.Values)
+                if (Game.IsFtWave(b.Kind) && ftHeardWaves.Add(b.Id))
+                    sounds.PlayFt(FtSfx(FtWeaponOfWave(b.Kind), 1), now, b.Owner == game.MyId, b.Owner == game.MyId ? 0f : game.QuietAt(b.Pos));
+            ftHeardGone.Clear();
+            foreach (int id in ftHeardWaves)
+                if (!game.Bullets.ContainsKey(id))
+                    ftHeardGone.Add(id);
+            foreach (int id in ftHeardGone)
+                ftHeardWaves.Remove(id);
+            foreach (var fx in FxOf(FxKind.FtBurst))
+                if (fx.Kind == FxKind.FtBurst && ftHeardBursts.Add(fx))
+                {
+                    bool mine = Mathf.RoundToInt(fx.Pos2.Y) == game.MyId;
+                    sounds.PlayFt(FtSfx((WeaponId)Mathf.RoundToInt(fx.Pos2.X), 2), now, mine, mine ? 0f : game.QuietAt(fx.Pos));
+                }
+            ftHeardFxGone.Clear();
+            foreach (var fx in ftHeardBursts)
+                if (fx.T >= fx.Dur)
+                    ftHeardFxGone.Add(fx);
+            foreach (var fx in ftHeardFxGone)
+                ftHeardBursts.Remove(fx);
+            Sfx loop = Sfx.None;
+            float level = 0f, pitch = 1f;
+            foreach (var p in game.Players.Values)
+            {
+                int state = !FtShows(p) ? 0 : p.FtBallOn ? 2 : p.FtOn ? 1 : 0, was;
+                ftHeardState.TryGetValue(p.Id, out was);
+                ftHeardState[p.Id] = state;
+                if (state == 0)
+                    continue;
+                bool mine = p.Id == game.MyId;
+                V2 at = state == 2 ? p.FtBallDisp : p.Disp;
+                float quiet = mine ? 0f : game.QuietAt(at);
+                if (state == 1 && was == 0)
+                    sounds.PlayFt(FtSfx(p.Weapon.Id, 1), now, mine, quiet, 0.5f);  // the stream lighting
+                if (state == 2 && was != 2)
+                    sounds.PlayFt(Sfx.FtBallForm, now, mine, quiet);
+                float l = mine ? 1f : 0.35f * (1f - quiet);
+                if (l > level)
+                {
+                    level = l;
+                    loop = FtSfx(p.Weapon.Id, 0);
+                    pitch = state == 2 ? 1.2f : 1f;
+                }
+            }
+            ftHeardGone.Clear();
+            foreach (int id in ftHeardState.Keys)
+                if (!game.Players.ContainsKey(id))
+                    ftHeardGone.Add(id);
+            foreach (int id in ftHeardGone)
+                ftHeardState.Remove(id);
+            sounds.SetFtLoop(loop, level, pitch);
+        }
     }
 }

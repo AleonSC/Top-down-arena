@@ -169,5 +169,62 @@ static partial class Program
         Check(fireOff == 0f && galeOff > 0f, "the Gale Gun's fan catches an enemy 60 px off its line that the fire misses (" + galeOff.ToString("0") + ")");
         Console.WriteLine("  flame stream: near {0:0} in 0.8 s; wave {1:0.0}; reach {2:0}; gale off-line {3:0}", Hurt(near), Hurt(inLine), reach, galeOff);
         host.Leave("");
+        FlameStreamBotTest(dt);
+    }
+
+    /// The smart bot with the Flamethrower: taps waves at a lone enemy, holds the stream on a pack and breaks it into a
+    /// ball there, which it holds (drags) and lets burst.
+    static void FlameStreamBotTest(float dt)
+    {
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
+        var (s, g, bot) = BotWeaponSetup(dt, BotSkill.Expert, Role.Tank, 0, Kit.Elementalist);
+        Check(bot.Weapon.Id == WeaponId.Flamethrower, "the bot holds the Flamethrower");
+        var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
+        V2 center = new V2(Game.Width / 2f, Game.Height / 2f);
+        var keep = new Dictionary<Enemy, V2>();
+        Func<V2, Enemy> Dummy = at =>
+        {
+            var d = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, at, 0f, 0, false });
+            d.MaxHp = d.Hp = 1e6f; d.Speed = 0f; d.FireT = 99f; d.SpawnT = 0f;
+            keep[d] = at;
+            return d;
+        };
+        int waves = 0, balls = 0, bursts = 0, streamTicks = 0;
+        bool wasBall = false;
+        var seen = new HashSet<int>();
+        var heard = new HashSet<Effect>();
+        Action step = () =>
+        {
+            queue.Clear();
+            foreach (var e in g.Enemies.Values) if (!keep.ContainsKey(e)) e.Hp = 0f;
+            foreach (var kv in keep) { kv.Key.Pos = kv.Value; kv.Key.Hp = Math.Max(kv.Key.Hp, 1e5f); }
+            bot.Pos = center; g.Players[2].Pos = new V2(60f, 60f);
+            foreach (var b in g.Bullets.Values) if (b.Owner == bot.Id && Game.IsFtWave(b.Kind) && seen.Add(b.Id)) waves++;
+            foreach (var fx in g.Effects) if (fx.Kind == FxKind.FtBurst && heard.Add(fx)) bursts++;
+            if (bot.FtBallOn && !wasBall) balls++;
+            wasBall = bot.FtBallOn;
+            if (bot.FtOn) streamTicks++;
+        };
+        bot.Pos = center;
+        Run(s, dt, 0.5f, null, step);
+        // a lone grunt: taps
+        Dummy(center + new V2(150f, 0f));
+        waves = 0; streamTicks = 0;
+        Run(s, dt, 3f, null, step);
+        Console.WriteLine("  flame bot: lone enemy: {0} waves, stream {1} ticks", waves, streamTicks);
+        Check(waves >= 4 && streamTicks < 30, "the bot taps waves at a lone enemy (" + waves + " in 3 s) rather than holding the stream");
+        // a pack: the stream, then the ball
+        foreach (var e in keep.Keys) e.Hp = 0f;
+        keep.Clear();
+        Run(s, dt, 0.3f, null, step);
+        for (int i = 0; i < 5; i++)
+            Dummy(center + new V2(170f + (i % 2) * 30f, -60f + i * 30f));
+        streamTicks = 0; balls = 0; bursts = 0;
+        Run(s, dt, 8f, null, step);
+        Console.WriteLine("  flame bot: pack: stream {0} ticks, {1} balls, {2} bursts", streamTicks, balls, bursts);
+        Check(streamTicks > 30, "the bot holds the stream on a pack");
+        Check(balls >= 1 && bursts >= 1, "and breaks it into a ball there, which bursts (" + balls + " balls, " + bursts + " bursts)");
+        foreach (var x in s) x.Leave("");
     }
 }

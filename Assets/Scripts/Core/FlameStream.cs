@@ -320,8 +320,7 @@ namespace Arena
                 b.Ignite = FlameBurn * p.Stats.DmgMult * ExtraMult(p) * p.Stats.FlameBurnMult;
             p.FtLen = 0f;
             ResetFtChain(p.FtChain ?? (p.FtChain = new V2[FtSegs + 1]), FtMuzzle(p, p.Pos, aim));
-            Sounds.Add(new SoundCue { Sfx = p.Weapon.Sound, Ally = p.Id != MyId });
-            p.Run.ShotsFired++;
+            p.Run.ShotsFired++;  // (its sound: each screen, FlameStreamLook.cs)
         }
 
         /// Every game, as a wave moves (MoveBullets): its width grows as it goes.
@@ -365,7 +364,7 @@ namespace Arena
             p.FtBallDurF = FtBallDur;
             p.FtBall = (byte)FtBallDur;
             p.FtBallTouch.Clear();
-            BroadcastFx(FxKind.Ring, p.FtBallPos, Defs.BulletColor(FtWaveKind(p.Weapon.Id)), FtBallR(p), 0.25f, p.Weapon.Sound);
+            BroadcastFx(FxKind.Ring, p.FtBallPos, Defs.BulletColor(FtWaveKind(p.Weapon.Id)), FtBallR(p), 0.25f, Sfx.None);
         }
 
         /// Host: the ball follows your cursor while you hold Fire, touches, wears down, and bursts.
@@ -444,7 +443,7 @@ namespace Arena
                     KnockEnemy(e, away * (p.Weapon.Id == WeaponId.GaleGun ? 80f : 40f));  // a gust throws them out, a splash shoves
             }
             MeleeHitRoomTurrets(dmg, (q, lr) => q.WithinReach(at, r + lr));  // room turrets in the burst (RoomTraps.cs)
-            BroadcastFx(FxKind.FtBurst, at, new V2((float)p.Weapon.Id, 0f), Defs.BulletColor(FtWaveKind(p.Weapon.Id)), r, 0.6f, p.Weapon.Id == WeaponId.WaterGun ? Sfx.None : Sfx.Explode);
+            BroadcastFx(FxKind.FtBurst, at, new V2((float)p.Weapon.Id, p.Id), Defs.BulletColor(FtWaveKind(p.Weapon.Id)), r, 0.6f, Sfx.None);  // (its sound: each screen, FlameStreamLook.cs)
             if (p.Weapon.Id == WeaponId.WaterGun)
                 BroadcastFx(FxKind.WwSplash, at, at, WwColor, r, WwSplashT, Sfx.None);
             if (any)
@@ -484,6 +483,37 @@ namespace Arena
                 p.FtBallDisp += p.FtBallDispVel * dt;
                 p.FtBallDisp += (p.FtBallPos - p.FtBallDisp) * Math.Min(1f, dt * 2f);  // (kept near the host's)
             }
+        }
+
+        // ---- the smart bot (BotBrain.cs, BotWeaponAlt.cs)
+
+        /// The bot's trigger with a stream weapon: a ball out is held while there's something to drag it through; a lone
+        /// regular enemy within a wave's range gets taps (a press of 4 ticks every FtBotTapGap s); anything else gets the
+        /// stream held on it.
+        public const float FtBotTapGap = 0.3f, FtBotTapDown = 0.07f;
+
+        bool FlameBotFire(Player me, Enemy shootAt, bool firing)
+        {
+            if (me.FtBallOn)
+                return shootAt != null && shootAt.Pos.CloserThan(me.Pos, FtReach(me) + 200f);  // keep holding: the ball follows the aim to it
+            if (!firing || shootAt == null)
+                return firing;
+            bool lone = !shootAt.Def.IsBoss && EnemiesNear(shootAt.Pos, 130f) <= 1;
+            bool inWave = shootAt.Pos.DistanceTo(me.Pos) <= FtMuzzleOut(me) + FtWaveRange(me.Weapon.Id) * 0.9f;
+            if (lone && inWave && !me.FtOn)
+                return MathX.Fmod(botClock, FtBotTapGap) < FtBotTapDown;  // taps: each press is let go well inside FtTap
+            return true;
+        }
+
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): break the stream into a ball when it's on a pack (3 near its tip) or a boss.
+        static bool FlameBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        {
+            var me = v.Me;
+            if (!me.FtOn || me.FtBallOn || me.FtLen < 60f)
+                return false;
+            V2 tip = FtMuzzle(me, me.Pos, me.Aim) + V2.FromAngle(me.Aim) * me.FtLen;  // (the bot's own game has no chain: near enough)
+            bool worth = v.ShootAt != null && v.ShootAt.Def.IsBoss || g.EnemiesNear(tip, 120f) >= 3;
+            return g.Tap(worth, 3f);
         }
 
         // --- Network: the player's stream fields (SyncPlayer) ---

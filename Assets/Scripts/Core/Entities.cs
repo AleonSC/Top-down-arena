@@ -93,7 +93,7 @@ namespace Arena
         FrostBreak,
         FrostBurst,
         FrostStep,
-        FtBurst,  // a stream weapon's ball bursting (Pos = where, Pos2.X = its WeaponId, Radius = the burst's reach; Core/FlameStream.cs, Game/FlameStreamLook.cs)
+        FtBurst,  // a stream weapon's ball bursting (Pos = where, Pos2 = (its WeaponId, the owner's id), Radius = the burst's reach; Core/FlameStream.cs, Game/FlameStreamLook.cs)
         GaleBlast,
         GaleCatch,
         GasLob,
@@ -381,6 +381,16 @@ namespace Arena
         FrostSlam,
         FrostSlamWind,
         FrostWaltz,
+        FtBallForm,  // a stream weapon's stream breaking off into a ball (FlameStreamSoundBank.cs)
+        FtFireBurst,
+        FtFireLoop,  // the Flamethrower's stream (a loop)
+        FtFireWave,
+        FtGaleBurst,
+        FtGaleLoop,  // the Gale Gun's stream (a loop)
+        FtGaleWave,
+        FtWaterBurst,
+        FtWaterLoop,  // the Water Gun's stream (a loop)
+        FtWaterWave,
         GaleCast,  // Gale Wall (GaleWallSoundBank.cs): the cast, the field's hum (a loop), a catch, the full chime, the unleash. Played by each screen from what it sees, never sent.
         GaleCatch,
         GaleFull,
