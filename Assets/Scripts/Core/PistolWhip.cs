@@ -120,7 +120,7 @@ namespace Arena
             s.Stun = WhipStun;
             s.StarStun = true;        // stars, not ice (Daze.cs)
             s.NoFx = true;            // its look is FxKind.PistolWhip, sent now
-            s.Sound = Sfx.SwingHeavy;
+            s.Sound = Sfx.PistolWhipSwing;
             s.Delay = WhipWind;
             QueueSwing(s);
             BroadcastFx(FxKind.PistolWhip, p.Pos, p.Pos + V2.FromAngle(aim) * s.Reach, WhipColor, p.Id, WhipFxTime, Sfx.None);  // (Radius = their id)
