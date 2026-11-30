@@ -139,20 +139,23 @@ namespace Arena
                 expDragging = false;
                 expA = expB = V2.Zero;
             }
-            if (expModify)
-                DrawExpansionModify(t, calm);
-            else if (wcAsk)
+            BreakLook(me, () =>  // the lobby's look in your role's colour (BreakLook.cs)
             {
-                // The break's first look at the map: the build screen, still, under the BUILD NOW? box (its keys take the input).
-                TickBuildAskKeys();
-                bool noHit = Ui.NoHit;
-                Ui.NoHit = true;
-                DrawExpansionDraw(t, calm);
-                Ui.NoHit = noHit;
-                DrawBuildAsk(calm);
-            }
-            else
-                DrawExpansionDraw(t, calm);
+                if (expModify)
+                    DrawExpansionModify(t, calm);
+                else if (wcAsk)
+                {
+                    // The break's first look at the map: the build screen, still, under the BUILD NOW? box (its keys take the input).
+                    TickBuildAskKeys();
+                    bool noHit = Ui.NoHit;
+                    Ui.NoHit = true;
+                    DrawExpansionDraw(t, calm);
+                    Ui.NoHit = noHit;
+                    DrawBuildAsk(calm);
+                }
+                else
+                    DrawExpansionDraw(t, calm);
+            });
         }
 
         /// BUILD NOW?'s keys: Y or Enter builds, N or Esc goes to the report.
@@ -190,9 +193,9 @@ namespace Arena
             var g = CrtStyle.Gold;
             if (!calm)
                 Ui.Glow(r, g, 0.18f + 0.06f * Mathf.Sin(Time.unscaledTime * 3f));
-            DkPanel(r);
+            LobbyKit.Panel(r);
             CrtKit.Frame(r, 2f, g.WithAlpha(0.85f));
-            CrtUi.Title(new Rect(r.x + 28f, r.y + 20f, r.width - 56f, 50f), "BUILD NOW?", 44, g, TextAnchor.MiddleLeft, calm);
+            BreakTitle(new Rect(r.x + 28f, r.y + 20f, r.width - 56f, 50f), "BUILD NOW?", 44, g, TextAnchor.MiddleLeft, calm);
             Ui.Label(new Rect(r.x + 30f, r.y + 76f, r.width - 60f, 22f), "You hold " + n + (n == 1 ? " piece" : " pieces") + "  ·  " + (me == null ? 0 : me.Vectors) + " vectors", 16, Color.white, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(r.x + 30f, r.y + 98f, r.width - 60f, 20f), "Unplaced pieces stay in your hand. Build reopens the map all break.", 12, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
             float kw = (r.width - 60f - 14f) / 2f, ky = r.yMax - 76f;
@@ -205,7 +208,7 @@ namespace Arena
         /// The CRT window the room kit and draw screens sit in: a blue bezel round one phosphor screen.
         Rect CrtWindowBegin()
         {
-            CrtKit.LoadoutBox(new Rect(20f, 6f, W - 40f, H - 12f));
+            LobbyKit.Panel(new Rect(20f, 6f, W - 40f, H - 12f));  // the lobby's panel (BreakLook.cs)
             var S = new Rect(32f, 18f, W - 64f, H - 36f);
             CrtUi.Begin(S);
             return S;
@@ -223,7 +226,7 @@ namespace Arena
             }
             expKit = Mathf.Clamp(expKit, 0, kits.Count - 1);
             var win = CrtWindowBegin();
-            CrtUi.Title(new Rect(0, 22f, W, 56f), "ROOM KITS", 46, CrtStyle.Ink, TextAnchor.MiddleCenter, calm);
+            BreakTitle(new Rect(0, 22f, W, 56f), "ROOM KITS", 46, Color.white, TextAnchor.MiddleCenter, calm);
             Ui.Label(new Rect(0, 80f, W, 20f), "Pick a kit, then click a plain room  ·  one change per room, it can't be undone  ·  bosses give floors, won challenges give shops, the Black Market sells floors", 13, Ui.Muted, TextAnchor.MiddleCenter);
             float kw = 190f, kgap = 10f, kx = W / 2f - (kits.Count * kw + (kits.Count - 1) * kgap) / 2f;
             for (int i = 0; i < kits.Count; i++)
@@ -801,7 +804,7 @@ namespace Arena
         void DrawBuildRail(bool calm)
         {
             float x = 48f, w = 158f;
-            CrtUi.Title(new Rect(x, 26f, w, 40f), "BUILD", 32, CrtStyle.Ink, TextAnchor.MiddleLeft, calm);
+            BreakTitle(new Rect(x, 26f, w, 40f), "BUILD", 40, Color.white, TextAnchor.MiddleLeft, calm);
             Ui.Label(new Rect(x + 2f, 64f, w, 16f), "BUILT AS YOU PLACE IT", 10, Ui.Muted, TextAnchor.MiddleLeft, true);
             string[] names = { "PIECES", "TELEPORTER", "GATE", "TRAP" };
             // The tools shown: the buildables only while you own one (owner Nov 18).
@@ -922,7 +925,7 @@ namespace Arena
         /// Returns where the panel's next part goes.
         float DrawBuildPanelTop(Rect p, int pending, int gateDoor)
         {
-            DkSub(p, new Color(0.02f, 0.05f, 0.12f, 0.6f));
+            DkSub(p, CrtStyle.Surface(new Color(0.02f, 0.05f, 0.12f)).WithAlpha(0.6f));
             float x = p.x + 14f, w = p.width - 28f, y = p.y + 10f;
             int have = game.SpendableVectors(game.Me);
             Ui.Label(new Rect(x, y, w, 30f), "YOUR VECTORS", 11, Ui.Muted, TextAnchor.MiddleLeft, true);
