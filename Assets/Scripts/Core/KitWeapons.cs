@@ -132,6 +132,7 @@ namespace Arena
                     if (p.Orbiters < OrbitCap(extra, p))
                     {
                         p.Orbiters = Math.Min(OrbitCap(extra, p), p.Orbiters + n);
+                        BroadcastSound(Sfx.IceShardsForm);  // conjured into orbit (SpellWeaponSoundBank.cs)
                         break;
                     }
                     for (int i = 0; i < n; i++)
@@ -408,6 +409,7 @@ namespace Arena
                 return;
             PickGoal(p, pick, WispReach * PierceReach(p));  // Piercing Rounds send it farther
             p.Run.ShotsFired++;
+            BroadcastSound(Sfx.WispSend);  // (SpellWeaponSoundBank.cs)
         }
 
         /// The Imp Caller: a tap sends one imp waiting by you charging at what you're aiming at. Held to full charge
@@ -710,7 +712,7 @@ namespace Arena
                 aims[v] = aim + (v == 0 ? 0f : (v % 2 == 1 ? 1f : -1f) * step * ((v + 1) / 2));
             var light = Defs.BulletColor(Defs.HolyShot);
             for (int v = 0; v < n; v++)  // one cast sound, however many cones
-                BroadcastFx(FxKind.LightCone, p.Pos, p.Pos + V2.FromAngle(aims[v]) * reach, light, half, 0.3f, v == 0 ? Sfx.SpellChainCone : Sfx.None);
+                BroadcastFx(FxKind.LightCone, p.Pos, p.Pos + V2.FromAngle(aims[v]) * reach, light, half, 0.3f, v == 0 ? Sfx.ChainLightCone : Sfx.None);
             var hits = new List<Enemy>[n];
             for (int v = 0; v < n; v++)
                 hits[v] = new List<Enemy>();
@@ -757,7 +759,7 @@ namespace Arena
                     HurtEnemy(e, share, p.Id);
                     ModHit(e, p.Id, share, Defs.HolyShot, dir);  // weapon mods apply to each share
                     WetArcs(e.Pos, e, share, p.Id);  // Tsunami.cs
-                    BroadcastFx(FxKind.Bolt, from, e.Pos, light, 0f, 0.2f, firstArc ? Sfx.SpellChainArc : Sfx.None);
+                    BroadcastFx(FxKind.Bolt, from, e.Pos, light, 0f, 0.2f, firstArc ? Sfx.ChainLightArc : Sfx.None);
                     firstArc = false;
                 }
             }

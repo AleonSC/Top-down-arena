@@ -1,13 +1,233 @@
 namespace Arena
 {
     /// The spell weapons' own sounds (Docs/WeaponSounds.md, steps 4 and 5): weapons that shared SpellArcane, SpellZap, SpellFire or SpellFrost, or borrowed an ability's cue.
+    ///   Hemomancer   GoreMortarLob (a wet thoomp and a gloop rising), LeechGrab / LeechDrain (a lash that latches with a suck; a slurping gurgle
+    ///                while held), SanguineOrbCast (a lub-dub and a thick swirl), VeinTetherHum / VeinTetherDrain (a taut throbbing drone; wetter
+    ///                while it drains), NeedleReach / NeedleSpray (a sinew stretching out; a hissing fan of flechettes), ImplodeSqueeze /
+    ///                ImplodeBlast (a wet crunch; an in-rush to a crushing thud), BrawlerJab / BrawlerFinisher / BrawlerGrip (meaty slaps on
+    ///                a string; a two-fisted smash; strings snapping out and a yank).
+    ///   Arcanist     ShardFling (a glassy whirr and ping), GlyphScribe / GlyphBrand (a quick scribble and chime; a sizzling seal).
+    ///   Summoner     WispSend (a breathy ghostly whoo), WyvernRoar / WyvernBreath (a growl and a roar of fire; the torrent held).
+    ///   Elementalist FlameJet, WaterGunSpray, GaleGunGust (the streams: a dry hiss-roar, a pressured squirt, a whistling cut), IceShardsForm /
+    ///                IceShardsLaunch (tinkling crystals; an icy zing), HammerHurl / HammerThunder (a spinning buzzing whoosh; a clang and
+    ///                a close crack), ChainLightCone / ChainLightArc (a radiant chord flash; a glassy ping), NimbusBolt (a crack and rolling
+    ///                thunder under rain), StaticBuzz / StaticCrackle (a spin-up; a fizz and mains hum), EarthballHurl (a heavy grunt of
+    ///                stone), WaterballLob / WaterballBurst (a wobbly bloop; a big splash).
+    /// The fast streams (Flamethrower, Water Gun, Gale Gun) are short and quiet with a gap; the held ones (Leech, Vein, Wyvern, Static) are
+    /// raised every few ticks by their weapon code.
     public partial class SoundBank
     {
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
-        static Sfx[] SpellWeaponsVolume() => new Sfx[] { };
+        static Sfx[] SpellWeaponsVolume() => new Sfx[] {
+            Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.SanguineOrbCast, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.NeedleReach,
+            Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.ImplodeBlast, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrip, Sfx.ShardFling,
+            Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath, Sfx.FlameJet, Sfx.WaterGunSpray, Sfx.GaleGunGust,
+            Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.ChainLightCone, Sfx.ChainLightArc, Sfx.NimbusBolt,
+            Sfx.StaticBuzz, Sfx.StaticCrackle, Sfx.EarthballHurl, Sfx.WaterballLob, Sfx.WaterballBurst };
+
+        /// A random number between a and b (the recipes' own variety from take to take).
+        float SwRand(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+
+        /// The layer at k times its loudness.
+        static float[] SwGain(float[] a, float k)
+        {
+            for (int i = 0; i < a.Length; i++)
+                a[i] *= k;
+            return a;
+        }
 
         void BuildSpellWeapons()
         {
+            const Osc S = Osc.Sine, T = Osc.Triangle, Q = Osc.Square, W = Osc.Saw;
+
+            // --- Hemomancer: wet and visceral ---------------------------------------------------------------
+
+            // Gore Mortar: a heavy wet thoomp as the clot leaves, a gloop wobbling up as it flies, spatter and drips.
+            Set(Sfx.GoreMortarLob, Takes(3, () => Finish(Mix(
+                Tone(0.22f, S, SwRand(110f, 130f), 52f, 0.9f, lowpass: 0.3f, attack: 0.002f, decay: 2.5f),
+                Tremolo(Tone(0.38f, S, 170f, SwRand(380f, 460f), 0.45f, noise: 0.3f, lowpass: 0.1f, attack: 0.01f, decay: 1.8f), SwRand(26f, 34f), 0.7f),
+                Tone(0.15f, S, 900f, 300f, 0.25f, noise: 1f, lowpass: 0.25f, attack: 0.001f, decay: 3f),
+                Delay(Plips(0.3f, 4, 0.12f, 240f, 480f), 0.06f)), 0.5f)), 0.1f);
+
+            // Leech Tendrils: a lash that latches on with an upward suck; while held, a slow slurping gurgle.
+            Set(Sfx.LeechGrab, Takes(3, () => Finish(Mix(
+                Tone(0.08f, S, 2200f, 600f, 0.35f, noise: 1f, lowpass: 0.4f, attack: 0.001f, decay: 3f),
+                Delay(Tone(0.2f, S, SwRand(130f, 150f), 330f, 0.6f, noise: 0.25f, lowpass: 0.15f, attack: 0.003f, decay: 2.2f), 0.04f),
+                Delay(Tremolo(Tone(0.22f, S, 300f, 190f, 0.25f, noise: 0.6f, lowpass: 0.08f, decay: 2f), 40f, 0.6f), 0.05f)), 0.42f)), 0.12f);
+            Set(Sfx.LeechDrain, Takes(3, () => Finish(Mix(
+                Tremolo(Tone(0.5f, S, 95f, 70f, 0.5f, noise: 0.4f, lowpass: 0.07f, attack: 0.08f, decay: 1.2f), SwRand(8f, 11f), 0.8f),
+                Plips(0.45f, 5, 0.08f, 180f, 380f),
+                Reverse(Tone(0.3f, S, 400f, 150f, 0.2f, noise: 1f, lowpass: 0.1f, decay: 2f))), 0.3f)), 0.4f);
+
+            // Sanguine Orb: a heart's lub-dub under a thick, bubbling swirl.
+            Set(Sfx.SanguineOrbCast, Takes(3, () => Finish(Mix(
+                Tone(0.1f, S, 95f, 60f, 0.8f, attack: 0.003f, decay: 3f),
+                Delay(Tone(0.1f, S, 112f, 70f, 0.6f, attack: 0.003f, decay: 3f), 0.12f),
+                Tremolo(Tone(0.42f, T, SwRand(310f, 350f), 520f, 0.18f, noise: 0.2f, lowpass: 0.2f, attack: 0.03f, decay: 1.6f), 14f, 0.6f),
+                Plips(0.3f, 3, 0.08f, 300f, 600f)), 0.42f)), 0.1f);
+
+            // Vein Tether: a taut low drone with a slow throb; latched onto an enemy it turns wet, a pulsing suck.
+            System.Func<float[]> VeinDrone = () => Tremolo(Mix(
+                Tone(0.45f, W, 82f, 80f, 0.3f, lowpass: 0.05f, attack: 0.05f, decay: 0.8f),
+                Tone(0.45f, S, 164f, 166f, 0.2f, attack: 0.05f, decay: 0.8f)), 6f, 0.5f);
+            Set(Sfx.VeinTetherHum, Finish(VeinDrone(), 0.22f), 0.35f);
+            Set(Sfx.VeinTetherDrain, Takes(3, () => Finish(Mix(
+                VeinDrone(),
+                Tremolo(Tone(0.45f, S, 200f, 120f, 0.3f, noise: 0.5f, lowpass: 0.08f, attack: 0.04f, decay: 1f), 12f, 0.7f),
+                Plips(0.4f, 3, 0.06f, 200f, 420f)), 0.3f)), 0.35f);
+
+            // Needle Swarm: a tendril of needles stretching out, ratcheting and ending in a wet tick; the burst a hissing fan of flechettes.
+            Set(Sfx.NeedleReach, Takes(3, () => Finish(Mix(
+                Tremolo(Tone(0.22f, T, SwRand(560f, 640f), 1800f, 0.2f, noise: 0.3f, lowpass: 0.5f, attack: 0.02f, decay: 1.2f), 60f, 0.6f),
+                Delay(Tone(0.06f, S, 800f, 300f, 0.3f, noise: 0.5f, lowpass: 0.3f, attack: 0.001f, decay: 3f), 0.18f)), 0.3f)), 0.15f);
+            Set(Sfx.NeedleSpray, Takes(3, () => Finish(Mix(
+                Tone(0.2f, S, 7000f, 3000f, 0.3f, noise: 1f, lowpass: 0.7f, attack: 0.002f, decay: 2.5f),
+                SwGain(Crackle(0.2f, 14), 0.35f),
+                Tone(0.12f, S, 400f, 180f, 0.3f, noise: 0.5f, lowpass: 0.15f, attack: 0.001f, decay: 3f)), 0.45f)), 0.15f);
+
+            // Implosion: each Collapse a wet crunch squeezing in; the fifth an in-rush to a crushing thud and a low boom.
+            Set(Sfx.ImplodeSqueeze, Takes(3, () => Finish(Mix(
+                Reverse(Tone(0.12f, S, 500f, 200f, 0.4f, noise: 0.6f, lowpass: 0.2f, decay: 2f)),
+                Delay(Tone(0.12f, S, SwRand(220f, 260f), 90f, 0.7f, noise: 0.3f, lowpass: 0.2f, attack: 0.001f, decay: 3f), 0.11f),
+                Delay(SwGain(Crackle(0.08f, 5), 0.25f), 0.11f)), 0.4f)), 0.1f);
+            Set(Sfx.ImplodeBlast, Finish(Room(Mix(
+                Reverse(Tone(0.4f, S, 900f, 150f, 0.4f, noise: 0.9f, lowpass: 0.15f, decay: 2.5f)),
+                Delay(Tone(0.5f, S, 70f, 30f, 1f, lowpass: 0.3f, attack: 0.002f, decay: 2.4f), 0.4f),
+                Delay(Tone(0.25f, S, 600f, 200f, 0.35f, noise: 1f, lowpass: 0.2f, attack: 0.001f, decay: 2.5f), 0.4f),
+                Delay(Plips(0.4f, 6, 0.1f, 200f, 450f), 0.42f)), 0.2f), 0.6f), 0.2f);
+
+            // Blood Brawler: meaty slaps with the puppet string's twang; the last move a two-fisted smash; the grip strings snapping out and a yank.
+            Set(Sfx.BrawlerJab, Takes(4, () => Finish(Mix(
+                Tone(0.09f, S, SwRand(140f, 180f), 70f, 0.9f, noise: 0.3f, lowpass: 0.25f, attack: 0.001f, decay: 3f),
+                Tone(0.05f, S, 2500f, 900f, 0.25f, noise: 1f, lowpass: 0.5f, attack: 0.001f, decay: 3f),
+                Tone(0.15f, T, SwRand(200f, 240f), 200f, 0.08f, attack: 0.002f, decay: 2f)), 0.4f)), 0.06f);
+            Set(Sfx.BrawlerFinisher, Finish(Room(Mix(
+                Reverse(Tone(0.12f, S, 600f, 200f, 0.25f, noise: 1f, lowpass: 0.2f, decay: 2f)),
+                Delay(Tone(0.3f, S, 110f, 40f, 1f, noise: 0.25f, lowpass: 0.2f, attack: 0.001f, decay: 2.4f), 0.12f),
+                Delay(Tone(0.15f, S, 1800f, 400f, 0.35f, noise: 1f, lowpass: 0.35f, attack: 0.001f, decay: 3f), 0.12f),
+                Delay(Plips(0.35f, 6, 0.12f, 220f, 520f), 0.15f)), 0.2f), 0.6f), 0.15f);
+            Set(Sfx.BrawlerGrip, Finish(Mix(
+                Tremolo(Tone(0.25f, T, 300f, 900f, 0.2f, attack: 0.005f, decay: 1.5f), 45f, 0.5f),
+                Delay(Tone(0.2f, S, 140f, 260f, 0.6f, noise: 0.3f, lowpass: 0.15f, attack: 0.003f, decay: 2.2f), 0.12f),
+                Delay(Tone(0.08f, S, 160f, 70f, 0.7f, lowpass: 0.3f, attack: 0.001f, decay: 3f), 0.25f)), 0.5f), 0.2f);
+
+            // --- Arcanist -----------------------------------------------------------------------------------
+
+            // Orbit Shards: a glassy crystal struck as it leaves, a spinning whirr and a rush of air.
+            Set(Sfx.ShardFling, Takes(3, () => Finish(Mix(
+                Bell(0.35f, SwRand(1700f, 1950f), 0.25f),
+                Tone(0.2f, S, 3000f, 1200f, 0.2f, noise: 1f, lowpass: 0.5f, attack: 0.01f, decay: 2f),
+                Tremolo(Tone(0.25f, T, 900f, 1400f, 0.12f, attack: 0.01f, decay: 1.5f), 35f, 0.7f)), 0.35f)), 0.08f);
+
+            // Glyph Stylus: a quick scratchy scribble and two soft notes; a Harm glyph sticking sears and seals with a low resonance.
+            Set(Sfx.GlyphScribe, Takes(3, () => Finish(Mix(
+                Tremolo(Tone(0.14f, S, 3500f, 2500f, 0.25f, noise: 1f, lowpass: 0.55f, attack: 0.005f, decay: 1f), SwRand(20f, 32f), 0.85f),
+                Delay(Notes(new[] { 880f, 1320f }, 0.04f, T, 0.08f, 0.5f), 0.08f)), 0.3f)), 0.08f);
+            Set(Sfx.GlyphBrand, Finish(Mix(
+                Tone(0.3f, S, 5000f, 2000f, 0.2f, noise: 1f, lowpass: 0.6f, attack: 0.002f, decay: 2f),
+                Tone(0.25f, S, 330f, 320f, 0.25f, attack: 0.003f, decay: 2.5f),
+                Tone(0.2f, S, 495f, 490f, 0.12f, attack: 0.003f, decay: 2.5f)), 0.35f), 0.08f);
+
+            // --- Summoner -----------------------------------------------------------------------------------
+
+            // Wisp Lantern: a breathy ghostly whoo with a glimmer over it.
+            Set(Sfx.WispSend, Takes(3, () => Finish(Mix(
+                Tone(0.3f, S, SwRand(480f, 560f), 780f, 0.25f, noise: 0.5f, lowpass: 0.08f, attack: 0.05f, decay: 1.6f),
+                Tremolo(Tone(0.3f, S, 1250f, 1600f, 0.1f, attack: 0.03f, decay: 1.8f), 9f, 0.6f)), 0.3f)), 0.08f);
+
+            // Wyvern Staff: the breath starts with a growl and a roar of fire; while held, the torrent's crackling rush.
+            Set(Sfx.WyvernRoar, Finish(Mix(
+                Tremolo(Tone(0.6f, W, 95f, 70f, 0.4f, noise: 0.4f, lowpass: 0.06f, attack: 0.05f, decay: 1.4f), 22f, 0.55f),
+                Tone(0.7f, S, 400f, 250f, 0.5f, noise: 1f, lowpass: 0.12f, attack: 0.08f, decay: 1.6f),
+                SwGain(Crackle(0.6f, 18), 0.18f)), 0.55f), 0.3f);
+            Set(Sfx.WyvernBreath, Takes(3, () => Finish(Mix(
+                Tone(0.55f, S, 300f, 260f, 0.4f, noise: 1f, lowpass: 0.1f, attack: 0.08f, decay: 0.8f),
+                SwGain(Crackle(0.5f, 12), 0.15f),
+                Tone(0.55f, S, 70f, 65f, 0.2f, attack: 0.08f, decay: 0.8f)), 0.3f)), 0.4f);
+
+            // --- Elementalist -------------------------------------------------------------------------------
+
+            // The streams, short and quiet (they fire every 0.06-0.07 s): fire a dry hiss-roar, water a pressured squirt, wind a whistling cut.
+            Set(Sfx.FlameJet, Takes(4, () => Finish(Mix(
+                Tone(0.16f, S, SwRand(1100f, 1300f), 700f, 0.5f, noise: 1f, lowpass: 0.22f, attack: 0.01f, decay: 1.6f),
+                Tone(0.12f, S, 150f, 120f, 0.2f, noise: 0.5f, lowpass: 0.1f, attack: 0.01f, decay: 2f),
+                SwGain(Crackle(0.14f, 3), 0.12f)), 0.22f)), 0.09f);
+            Set(Sfx.WaterGunSpray, Takes(4, () => Finish(Mix(
+                Tone(0.14f, S, 4000f, 2500f, 0.35f, noise: 1f, lowpass: 0.45f, attack: 0.005f, decay: 1.8f),
+                Tone(0.08f, S, SwRand(280f, 340f), 700f, 0.3f, attack: 0.002f, decay: 3f),
+                Plips(0.12f, 2, 0.06f, 1200f, 2400f)), 0.2f)), 0.09f);
+            Set(Sfx.GaleGunGust, Takes(4, () => Finish(Mix(
+                Tone(0.16f, S, SwRand(1700f, 1900f), 900f, 0.3f, noise: 0.85f, lowpass: 0.35f, attack: 0.02f, decay: 1.5f),
+                Tone(0.16f, S, SwRand(2300f, 2500f), 1700f, 0.05f, attack: 0.02f, decay: 1.5f)), 0.2f)), 0.09f);
+
+            // Ice Shards: crystals tinkling into orbit; each launch an icy zing.
+            Set(Sfx.IceShardsForm, Takes(3, () => Finish(Mix(
+                Bell(0.25f, 2637f * SwRand(0.97f, 1.03f), 0.2f),
+                Delay(Bell(0.25f, 3136f, 0.16f), 0.04f),
+                Delay(Bell(0.25f, 3951f, 0.12f), 0.08f),
+                Reverse(Tone(0.2f, S, 6000f, 3000f, 0.1f, noise: 1f, lowpass: 0.6f, decay: 2f))), 0.3f)), 0.1f);
+            Set(Sfx.IceShardsLaunch, Takes(3, () => Finish(Mix(
+                Tone(0.14f, T, SwRand(2400f, 2800f), 1400f, 0.2f, attack: 0.002f, decay: 2.5f),
+                Tone(0.12f, S, 7000f, 4000f, 0.15f, noise: 1f, lowpass: 0.7f, attack: 0.001f, decay: 2.5f),
+                Bell(0.15f, 2200f, 0.1f)), 0.28f)), 0.08f);
+
+            // Storm Hammer: the throw a spinning whoomp-whoomp with an electric buzz; the smash a metal clang and a close crack of thunder.
+            Set(Sfx.HammerHurl, Takes(3, () => Finish(Mix(
+                Tremolo(Tone(0.35f, S, 500f, 200f, 0.5f, noise: 1f, lowpass: 0.18f, attack: 0.03f, decay: 1.6f), SwRand(12f, 16f), 0.6f),
+                Tremolo(Tone(0.3f, W, 180f, 120f, 0.2f, noise: 0.2f, lowpass: 0.3f, attack: 0.005f, decay: 2f), 60f, 0.5f),
+                SwGain(Crackle(0.3f, 10), 0.2f)), 0.5f)), 0.12f);
+            Set(Sfx.HammerThunder, Takes(3, () => Finish(Mix(
+                Tone(0.04f, S, 4000f, 1500f, 0.6f, noise: 1f, lowpass: 0.9f, attack: 0.0005f, decay: 3f),
+                Bell(0.4f, SwRand(170f, 190f), 0.3f),
+                SwGain(Crackle(0.25f, 30), 0.4f),
+                Delay(Room(Tone(0.6f, S, 120f, 50f, 0.6f, noise: 0.7f, lowpass: 0.05f, attack: 0.01f, decay: 2f), 0.3f), 0.03f)), 0.6f)), 0.1f);
+
+            // Chain Light: a radiant flash and a bright chord over a low hum; each arc a glassy ping.
+            Set(Sfx.ChainLightCone, Finish(Mix(
+                Tone(0.08f, S, 5000f, 2000f, 0.4f, noise: 1f, lowpass: 0.8f, attack: 0.001f, decay: 3f),
+                Tone(0.45f, S, 1047f, 1047f, 0.15f, attack: 0.01f, decay: 1.6f),
+                Tone(0.45f, S, 1319f, 1319f, 0.12f, attack: 0.02f, decay: 1.6f),
+                Tone(0.45f, S, 1568f, 1568f, 0.1f, attack: 0.03f, decay: 1.6f),
+                Tremolo(Tone(0.3f, Q, 220f, 180f, 0.08f, lowpass: 0.2f, decay: 2f), 50f, 0.5f)), 0.42f), 0.1f);
+            Set(Sfx.ChainLightArc, Takes(3, () => Finish(Mix(
+                Tone(0.05f, S, 3200f, 1600f, 0.4f, noise: 0.5f, lowpass: 0.7f, attack: 0.0005f, decay: 3f),
+                Bell(0.18f, 2093f * SwRand(0.97f, 1.03f), 0.18f)), 0.28f)), 0.05f);
+
+            // Nimbus: lightning from the cloud, a crack and thunder rolling away under a hiss of rain.
+            Set(Sfx.NimbusBolt, Takes(3, () => Finish(Mix(
+                Tone(0.06f, S, 3000f, 800f, 0.6f, noise: 1f, lowpass: 0.8f, attack: 0.0008f, decay: 3f),
+                SwGain(Crackle(0.15f, 20), 0.4f),
+                Delay(Tremolo(Tone(1.1f, S, 90f, 40f, 0.6f, noise: 0.8f, lowpass: 0.04f, attack: 0.06f, decay: 1.4f), SwRand(6f, 8f), 0.5f), 0.05f),
+                Delay(Tone(0.8f, S, 5000f, 4000f, 0.08f, noise: 1f, lowpass: 0.5f, attack: 0.15f, decay: 1.5f), 0.1f)), 0.55f)), 0.1f);
+
+            // Static Shock: an electric spin-up when the cone comes on; while it holds enemies, a fizz of static over a mains hum.
+            Set(Sfx.StaticBuzz, Finish(Mix(
+                Tone(0.25f, W, 120f, 480f, 0.25f, lowpass: 0.4f, attack: 0.01f, decay: 1.2f),
+                SwGain(Crackle(0.25f, 16), 0.3f)), 0.35f), 0.15f);
+            Set(Sfx.StaticCrackle, Takes(3, () => Finish(Mix(
+                SwGain(Crackle(0.35f, 40), 0.5f),
+                Tremolo(Tone(0.35f, Q, 60f, 60f, 0.12f, lowpass: 0.15f, attack: 0.02f, decay: 0.8f), 120f, 0.5f)), 0.22f)), 0.3f);
+
+            // Earthball: a heavy grunt of stone leaving the hand, gravel and a dull whoosh.
+            Set(Sfx.EarthballHurl, Takes(3, () => Finish(Mix(
+                Tone(0.12f, S, SwRand(130f, 150f), 70f, 0.9f, noise: 0.3f, lowpass: 0.2f, attack: 0.002f, decay: 2.6f),
+                StoneRubble(0.2f),
+                Tone(0.25f, S, 500f, 200f, 0.3f, noise: 1f, lowpass: 0.15f, attack: 0.03f, decay: 2f)), 0.5f)), 0.06f);
+
+            // Waterball: a wobbly bloop and slosh; its splash a whump, a sheet of spray and drops falling back.
+            Set(Sfx.WaterballLob, Takes(3, () => Finish(Mix(
+                Tone(0.14f, S, SwRand(180f, 220f), 700f, 0.6f, attack: 0.002f, decay: 2.5f),
+                Tremolo(Tone(0.3f, S, 500f, 350f, 0.2f, noise: 0.6f, lowpass: 0.12f, attack: 0.02f, decay: 1.8f), 16f, 0.6f),
+                Plips(0.2f, 3, 0.08f, 700f, 1400f)), 0.45f)), 0.06f);
+            Set(Sfx.WaterballBurst, Finish(Mix(
+                Tone(0.3f, S, 90f, 45f, 0.7f, attack: 0.002f, decay: 2.6f),
+                Tone(0.5f, S, 3000f, 800f, 0.45f, noise: 1f, lowpass: 0.35f, attack: 0.002f, decay: 2.4f),
+                Delay(Plips(0.6f, 10, 0.1f, 600f, 1800f), 0.08f)), 0.6f), 0.1f);
+
+            Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SanguineOrbCast, Sfx.NeedleReach, Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.BrawlerJab,
+                Sfx.ShardFling, Sfx.GlyphScribe, Sfx.WispSend, Sfx.FlameJet, Sfx.WaterGunSpray, Sfx.GaleGunGust, Sfx.IceShardsLaunch, Sfx.HammerHurl,
+                Sfx.ChainLightArc, Sfx.EarthballHurl, Sfx.WaterballLob);
+            Jitter(0.03f, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.LeechDrain, Sfx.WyvernBreath, Sfx.StaticCrackle);  // (held: kept steady)
         }
     }
 }

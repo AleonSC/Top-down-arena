@@ -117,7 +117,7 @@ namespace Arena
                 m.Wind = 1f;
                 m.Returning = false;
                 p.WyvTick = 0.0001f;  // (never exactly 0 while breathing: Game.cs clears the breath when the staff is put away)
-                BroadcastSound(Sfx.SpellFire);
+                BroadcastSound(Sfx.WyvernRoar);
             }
             bool breathing = m.Wind == 1f;
             p.Cinder = Math.Max(0f, Math.Min(CinderMax, p.Cinder + (CinderRegen + CinderPerFoe * p.WyvFoes - (breathing ? CinderDrain : 0f)) * dt));
@@ -177,6 +177,8 @@ namespace Arena
             p.Run.ShotsFired++;
             if (any)
                 p.Run.ShotsHit++;
+            if (p.Run.ShotsFired % 5 == 0)
+                BroadcastSound(Sfx.WyvernBreath);  // the torrent, about every half second (SpellWeaponSoundBank.cs)
         }
 
         readonly List<int> wyvShots = new List<int>();
