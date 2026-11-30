@@ -36,7 +36,7 @@ static partial class Program
                 client.Poll(); client.Game.FixedStep(dt, new PlayerInput()); client.Game.Update(dt);
             }
         };
-        Func<V2, V2, Bullet> shot = (pos, vel) => (Bullet)make.Invoke(g, new object[] { 9000 + g.Bullets.Count, Defs.BigShot, 0, pos, vel, 0f, 60f, false, 0f });
+        Func<V2, V2, Bullet> shot = (pos, vel) => (Bullet)make.Invoke(g, new object[] { 9000 + g.Bullets.Count, Defs.BigShot, 0, pos, vel, 0f, 60f, false, 0f, null });
         Action use = () => { g.ShowcaseSetAbility(AbilityId.LumenWard); me.Slots[2 - 2].Charges = 1; cast.Invoke(g, new object[] { 1, 0, new V2(800f, 450f), true }); };
         g.DevSetGod(1, true); g.DevSetGod(2, true);
         play(0.3f);

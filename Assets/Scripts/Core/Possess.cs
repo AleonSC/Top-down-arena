@@ -55,7 +55,7 @@ namespace Arena
             p.PsFireCd = 0.15f;
             e.PsBy = p.Id;
             e.StunT = 0f;
-            BroadcastFx(FxKind.Link, p.Pos, e.Pos, PsViolet, 0f, 0.35f, Sfx.SpellArcane);
+            BroadcastFx(FxKind.Link, p.Pos, e.Pos, PsViolet, 0f, 0.35f, Sfx.PossessTake);
             BroadcastFx(FxKind.Ring, e.Pos, PsGold, e.Radius + 26f, 0.45f, Sfx.None);
             MovePlayer(p, ClampToArena(e.Pos, p.Def.BodyR));
             PsLoseThem(p);
@@ -85,7 +85,7 @@ namespace Arena
             }
             MovePlayer(p, p.PsBody);
             BroadcastFx(FxKind.Link, from, p.PsBody, PsViolet, 0f, 0.3f, Sfx.None);
-            BroadcastFx(FxKind.Ring, p.PsBody, PsViolet, p.Def.BodyR + 16f, 0.45f, Sfx.SpellArcane);
+            BroadcastFx(FxKind.Ring, p.PsBody, PsViolet, p.Def.BodyR + 16f, 0.45f, Sfx.PossessRelease);
         }
 
         static bool HasAbility(Player p, AbilityId id)
@@ -154,8 +154,10 @@ namespace Arena
             int n = Math.Max(1, atk.Shots);
             for (int i = 0; i < n; i++)
             {
+                shotSfx = i == 0 ? Sfx.PossessShot : Sfx.None;  // (one sound a volley)
                 V2 dir = atk.Ring ? V2.FromAngle(MathX.Tau * i / n + AnimT) : V2.FromAngle(ang + (i - (n - 1) * 0.5f) * atk.Spread);
                 var b = SpawnBullet(Defs.ArcaneShot, p.Pos + dir * e.Radius, dir * 650f, 0f, atk.Range / 650f, dmg, p.Id);
+                shotSfx = null;
                 if (b != null)
                     b.Siphon = true;
             }

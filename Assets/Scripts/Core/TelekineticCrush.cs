@@ -89,7 +89,7 @@ namespace Arena
             p.CrushVel = V2.Zero;
             p.CrushT = 0f;
             p.CrushMastered = castMastered;
-            BroadcastFx(FxKind.Ring, at, z.Def.Color, z.Radius * 1.9f, 0.45f, Sfx.SpellArcane);
+            BroadcastFx(FxKind.Ring, at, z.Def.Color, z.Radius * 1.9f, 0.45f, Sfx.TelekineticCrushGrip);
         }
 
         /// Host: the grip closes. `burnout`: the meter ran dry (it locks); `drop`: you went down or the run ended (what it holds
@@ -139,9 +139,11 @@ namespace Arena
                 for (int k = 0; k < shots; k++)
                 {
                     V2 d = V2.FromAngle(dir.Angle + (shots > 1 ? (k / (float)(shots - 1) - 0.5f) * 0.7f : 0f));
+                    shotSfx = k == 0 ? Sfx.TelekineticCrushBlade : Sfx.None;  // (one sound a volley)
                     SpawnBullet(Defs.SpectralBlade, at + d * 12f, d * CrushBladeSpeed, 0f, CrushBladeLife, CrushBladeDmg * dm, p.Id);
+                    shotSfx = null;
                 }
-                BroadcastFx(FxKind.Ring, at, burnout ? new Rgba(1f, 0.33f, 0.41f) : col, radius * 0.4f, 0.3f, crushHeld.Count > 0 ? Sfx.Throw : Sfx.None);
+                BroadcastFx(FxKind.Ring, at, burnout ? new Rgba(1f, 0.33f, 0.41f) : col, radius * 0.4f, 0.3f, crushHeld.Count > 0 ? Sfx.TelekineticCrushFling : Sfx.None);
             }
             else
             {
@@ -158,12 +160,14 @@ namespace Arena
                 for (int k = 0; k < shots; k++)
                 {
                     V2 d = V2.FromAngle(MathX.Tau * k / shots + p.CrushT);
+                    shotSfx = k == 0 ? Sfx.TelekineticCrushBlade : Sfx.None;  // (one sound a volley)
                     SpawnBullet(Defs.SpectralBlade, at + d * 12f, d * CrushBladeSpeed, 0f, CrushBladeLife, CrushBladeDmg * dm, p.Id);
+                    shotSfx = null;
                 }
                 if (n > 0)
-                    BroadcastFx(FxKind.Boom, at, col, radius * 0.9f, 0.4f, Sfx.BigExplode);
+                    BroadcastFx(FxKind.Boom, at, col, radius * 0.9f, 0.4f, Sfx.TelekineticCrushSlam);
                 else
-                    BroadcastFx(FxKind.Ring, at, burnout ? new Rgba(1f, 0.33f, 0.41f) : col, radius * 0.5f, 0.3f, shots > 0 ? Sfx.SpellArcane : Sfx.None);
+                    BroadcastFx(FxKind.Ring, at, burnout ? new Rgba(1f, 0.33f, 0.41f) : col, radius * 0.5f, 0.3f, Sfx.None);  // (its blades have their own sound)
             }
             if (burnout)
                 BroadcastFx(FxKind.Ring, at, new Rgba(1f, 0.33f, 0.41f), radius * 1.6f, 0.4f, Sfx.None);

@@ -73,7 +73,7 @@ namespace Arena
             p.InvulnT = Math.Max(p.InvulnT, OmCastT);
             p.UltT = p.OmT;
             OmRefreshHp(p);
-            BroadcastFx(FxKind.OniMask, p.Pos, p.Pos, OmRed, OmFxCast, OmFxCastT, Sfx.DogmaRoar);
+            BroadcastFx(FxKind.OniMask, p.Pos, p.Pos, OmRed, OmFxCast, OmFxCastT, Sfx.OniMaskRoar);
         }
 
         void EndOniMask(Player p)
@@ -84,7 +84,7 @@ namespace Arena
             OmRefreshHp(p);
             if (p.Slots[Upgrades.UltSlot].Id == AbilityId.OniMask)
                 p.UltT = 0f;
-            BroadcastFx(FxKind.OniMask, p.Pos, p.Pos, OmRed, OmFxEnd, OmFxEndT, Sfx.NinjaVanish);
+            BroadcastFx(FxKind.OniMask, p.Pos, p.Pos, OmRed, OmFxEnd, OmFxEndT, Sfx.OniMaskOff);
         }
 
         /// Host, every tick: the mask's time running out.
@@ -122,7 +122,7 @@ namespace Arena
             killer.OmT += add;
             killer.OmLen += add;
             killer.UltT = killer.OmT;
-            BroadcastFx(FxKind.OniMask, killer.Pos, e.Pos, add > 0f ? OmGold : OmRed, OmFxKill, OmFxKillT, Sfx.None);
+            BroadcastFx(FxKind.OniMask, killer.Pos, e.Pos, add > 0f ? OmGold : OmRed, OmFxKill, OmFxKillT, add > 0f ? Sfx.OniMaskFeed : Sfx.None);
         }
 
         // --- Network: the player's Oni Mask fields (SyncPlayer) ---

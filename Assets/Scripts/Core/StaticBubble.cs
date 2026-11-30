@@ -70,7 +70,7 @@ namespace Arena
             p.BubUp = true;
             p.BubZapT = 0f;
             p.UltT = p.BubT;
-            BroadcastFx(FxKind.Ring, p.Pos, BubCyan, BubRadius + 20f, 0.35f, Sfx.SpellChainArc);
+            BroadcastFx(FxKind.Ring, p.Pos, BubCyan, BubRadius + 20f, 0.35f, Sfx.BubbleCast);
         }
 
         /// It goes: `burst` sets it off (full, or a smaller pop when time ran out); otherwise it just fades (down, wave over, slot changed).
@@ -122,7 +122,7 @@ namespace Arena
                 p.BubBursts++;
             else
                 p.BubFizzles++;
-            BroadcastFx(FxKind.StaticBurst, p.Pos, new V2(p.Id, full ? 1f : 0f), full ? BubViolet : BubCyan, reach, BubBurstFx, full ? Sfx.Shockwave : Sfx.SpellZap);
+            BroadcastFx(FxKind.StaticBurst, p.Pos, new V2(p.Id, full ? 1f : 0f), full ? BubViolet : BubCyan, reach, BubBurstFx, full ? Sfx.BubbleBurst : Sfx.BubbleFizzle);
         }
 
         readonly List<int> bubGone = new List<int>();
@@ -193,7 +193,7 @@ namespace Arena
                 if (fed && p.BubZapT <= 0f)
                 {
                     p.BubZapT = BubZapGap;
-                    BroadcastSound(Sfx.SpellZap);
+                    BroadcastSound(Sfx.BubbleFeed);
                 }
                 if (p.BubCharge >= BubFull || p.BubT <= 0f)
                     EndStaticBubble(p, true);

@@ -49,7 +49,7 @@ namespace Arena
             });
             p.UnbreakT = cap ? CavGuardTimeMastered : CavGuardTime;
             BroadcastFx(FxKind.CavalryCall, p.Pos, p.Pos + dir * CavRange, new Rgba(1f, 0.82f, 0.36f, cap ? 1f : 0.5f), cap ? 4f : 2f,
-                CavEndT + CavFadeT + 0.6f, Sfx.Clang);
+                CavEndT + CavFadeT + 0.6f, Sfx.CavalryCharge);
         }
 
         /// Host, every tick: ride the lancers and hit whatever their lances meet.

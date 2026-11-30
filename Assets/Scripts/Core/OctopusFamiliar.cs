@@ -97,7 +97,7 @@ namespace Arena
             m.Hp = m.MaxHp = (cap ? OctoHpMastered : OctoHp) * p.Stats.OctoHpMult;
             m.Mastered = cap;
             octoArms[m.Id] = new OctoArmSet();
-            BroadcastFx(FxKind.OctoInk, m.Pos, OctoColor, 0f, 0.6f, Sfx.Summon);  // Radius 0: the splash it pops out of
+            BroadcastFx(FxKind.OctoInk, m.Pos, OctoColor, 0f, 0.6f, Sfx.OctopusPop);  // Radius 0: the splash it pops out of
         }
 
         /// Host: the octopus bursts into ink and goes (its time is up, it was broken, or a new one replaced it).
@@ -112,7 +112,7 @@ namespace Arena
         void OctoBurst(Minion m)
         {
             octoArms.Remove(m.Id);
-            BroadcastFx(FxKind.OctoInk, m.Pos, OctoColor, 1f, 0.8f, Sfx.WwSplash);  // Radius 1: the burst
+            BroadcastFx(FxKind.OctoInk, m.Pos, OctoColor, 1f, 0.8f, Sfx.OctopusBurst);  // Radius 1: the burst
         }
 
         /// Host, each tick (Minions.cs). Returns false once the player it guards has gone.
@@ -203,7 +203,7 @@ namespace Arena
             }
             if (!linked.Downed)
                 Heal(linked, OctoHeal * m.Power, owner);
-            BroadcastFx(FxKind.Spark, e.Pos, e.Pos, new Rgba(0.95f, 0.85f, 1f), e.Radius + 6f, 0.25f, Sfx.Hit);  // the smack
+            BroadcastFx(FxKind.Spark, e.Pos, e.Pos, new Rgba(0.95f, 0.85f, 1f), e.Radius + 6f, 0.25f, Sfx.OctopusSlap);  // the smack
         }
     }
 }

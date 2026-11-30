@@ -75,7 +75,7 @@ namespace Arena
                 r.Targets[s] = new List<int>();
             FsgRuns.Add(r);
             p.UltT = FsgEndAt(per);
-            BroadcastFx(FxKind.GongShow, r.Gong, p.Pos, FsgGold, p.Id, FsgEndAt(per) + FsgGongFade, Sfx.NinjaVanish);
+            BroadcastFx(FxKind.GongShow, r.Gong, p.Pos, FsgGold, p.Id, FsgEndAt(per) + FsgGongFade, Sfx.ShadowGongDrop);
         }
 
         /// Host, every tick: each cast's strike, shadows, cuts, sheathe and smoke on its clock.
@@ -97,7 +97,7 @@ namespace Arena
                 {
                     r.Spawned = true;
                     for (int s = 0; s < FsgShadows; s++)
-                        BroadcastFx(FxKind.GongCut, r.At[s], r.At[s], FsgLilac, p.Id * 10 + s, FsgEndAt(r.Per) - r.T, s == 0 ? Sfx.NinjaVanish : Sfx.None);
+                        BroadcastFx(FxKind.GongCut, r.At[s], r.At[s], FsgLilac, p.Id * 10 + s, FsgEndAt(r.Per) - r.T, s == 0 ? Sfx.ShadowGongSmoke : Sfx.None);
                 }
                 for (int s = 0; s < FsgShadows; s++)
                     while (r.Done[s] < r.Targets[s].Count && r.T >= FsgChain + r.Done[s] * FsgHop + s * FsgStag)
@@ -109,7 +109,7 @@ namespace Arena
                     r.Departed = true;
                     for (int s = 0; s < FsgShadows; s++)
                         AddZone(ZoneKind.GongSmoke, p, r.At[s], FsgSmokeR * p.Stats.FsgSmokeMult, FsgPop + FsgSmokeLife);
-                    BroadcastFx(FxKind.Ring, r.From, r.From, FsgLilac, 10f, 0.05f, Sfx.NinjaVanish);
+                    BroadcastFx(FxKind.Ring, r.From, r.From, FsgLilac, 10f, 0.05f, Sfx.ShadowGongSmoke);
                 }
                 if (r.T >= FsgEndAt(r.Per))
                     FsgRuns.RemoveAt(i);
@@ -170,7 +170,7 @@ namespace Arena
                     cur = e.Pos;
                 }
             }
-            BroadcastFx(FxKind.Ring, r.Gong, r.Gong, FsgGold, FsgShockR, 0.6f, Sfx.BossGong);
+            BroadcastFx(FxKind.Ring, r.Gong, r.Gong, FsgGold, FsgShockR, 0.6f, Sfx.ShadowGongStrike);
         }
 
         /// One shadow's next cut: it flashes through the enemy and lands just past it.
@@ -182,7 +182,7 @@ namespace Arena
             V2 d = at - r.At[s];
             d = d.Length < 1f ? V2.FromAngle(p.Aim + s) : d.Normalized();
             V2 land = ClampToArena(at + d * FsgOver, 20f);
-            BroadcastFx(FxKind.GongCut, r.At[s], land, FsgGold, p.Id * 10 + s, FsgEndAt(r.Per) - r.T, s == 0 ? Sfx.NinjaStepStrike : Sfx.None);
+            BroadcastFx(FxKind.GongCut, r.At[s], land, FsgGold, p.Id * 10 + s, FsgEndAt(r.Per) - r.T, s == 0 ? Sfx.ShadowGongCut : Sfx.None);
             r.At[s] = land;
             int hits;
             r.Hits.TryGetValue(id, out hits);
@@ -207,7 +207,7 @@ namespace Arena
                     continue;
                 float dmg = r.Hits[id] * (Heavy(e) ? FsgHeavyCut : FsgCut) * p.Stats.DmgMult * p.Stats.FsgDmgMult;
                 V2 pos = e.Pos;
-                BroadcastFx(FxKind.GongSplit, pos, pos + r.Dir[id], e.Def.Color, e.Radius, 0.9f, first ? Sfx.KatanaStrikeCut : Sfx.None);
+                BroadcastFx(FxKind.GongSplit, pos, pos + r.Dir[id], e.Def.Color, e.Radius, 0.9f, first ? Sfx.ShadowGongSheathe : Sfx.None);
                 first = false;
                 HurtEnemy(e, dmg, p.Id);
                 if (e.Hp <= 0f)

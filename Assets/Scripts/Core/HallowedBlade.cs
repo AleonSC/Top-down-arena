@@ -38,6 +38,8 @@ namespace Arena
                 float start = HallowedPulseAt(k);
                 if (start > now || start + HallowedPulseRing <= before)
                     continue;  // not out yet, or already past everyone
+                if (start > before)
+                    Sounds.Add(Sfx.HallowedBladePulse);  // the pulse goes out (throttled by its gap: three swords pulse together)
                 foreach (var q in Players.Values)
                 {
                     float at = start + HallowedPulseRing * q.Pos.DistanceTo(z.Pos) / reach;  // when the ring reaches them

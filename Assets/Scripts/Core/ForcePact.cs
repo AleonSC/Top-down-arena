@@ -83,7 +83,7 @@ namespace Arena
             p.PactCd[0] = ForcePactBind;
             p.PactBinding[0] = true;
             p.PactAt[0] = at;
-            BroadcastFx(FxKind.PactBind, p.Pos, at, best.Def.Color, (float)best.Type, ForcePactBind, Sfx.Summon);
+            BroadcastFx(FxKind.PactBind, p.Pos, at, best.Def.Color, (float)best.Type, ForcePactBind, Sfx.PactChains);
             Enemies.Remove(best.Id);  // taken out of the wave: no kill, no reward
         }
 
@@ -125,7 +125,7 @@ namespace Arena
                 if (p.PactBinding[s])
                     BroadcastFx(FxKind.Ring, t.Pos, new Rgba(0.75f, 0.55f, 1f), 90f, 0.6f, Sfx.None);
                 else
-                    BroadcastFx(FxKind.PactRise, p.Pos, t.Pos, new Rgba(0.75f, 0.55f, 1f), (float)p.PactType[s], 0.5f, Sfx.Summon);
+                    BroadcastFx(FxKind.PactRise, p.Pos, t.Pos, new Rgba(0.75f, 0.55f, 1f), (float)p.PactType[s], 0.5f, Sfx.PactReturn);
                 p.PactBinding[s] = false;
             }
             p.PactRez = rez < 0f ? (byte)0 : (byte)Math.Max(1, Math.Min(255, (int)(rez * 255f)));
@@ -136,7 +136,7 @@ namespace Arena
         {
             owner.PactCd[m.PactSlot] = PactRespawn(owner);
             owner.PactBinding[m.PactSlot] = false;
-            BroadcastFx(FxKind.PactSnap, m.Pos, owner.Pos, new Rgba(0.75f, 0.55f, 1f), (float)m.Pact, 1f, Sfx.Hit);
+            BroadcastFx(FxKind.PactSnap, m.Pos, owner.Pos, new Rgba(0.75f, 0.55f, 1f), (float)m.Pact, 1f, Sfx.PactBreak);
         }
 
         struct ThrallAtk { public bool Melee, Ring; public float Dmg, Interval, Range, Spread; public int Shots; }

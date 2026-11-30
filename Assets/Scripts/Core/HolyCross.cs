@@ -49,7 +49,7 @@ namespace Arena
                     Owner = p.Id, Origin = p.Pos, Dir = d, Range = range, Heal = HolyHeal * pw, Dmg = HolyDamage * p.Stats.DmgMult * pw,
                     SwiftFor = HolySwiftTime + p.Stats.HolySwiftBonus, HitEnemies = enemies, HitPlayers = players
                 });
-                BroadcastFx(FxKind.HolyCross, p.Pos, p.Pos + d * range, new Rgba(1f, 0.85f, 0.4f), range, HolyTime + 0.4f, i == 0 ? Sfx.SpellHoly : Sfx.None);
+                BroadcastFx(FxKind.HolyCross, p.Pos, p.Pos + d * range, new Rgba(1f, 0.85f, 0.4f), range, HolyTime + 0.4f, i == 0 ? Sfx.ConsecrateCross : Sfx.None);
             }
         }
 

@@ -163,7 +163,7 @@ namespace Arena
             p.HorseCd = 0f;
             p.HorseBoards++;
             MovePlayer(p, z.Pos);
-            BroadcastFx(FxKind.Ring, z.Pos, HorseWood, 44f, 0.3f, Sfx.CoverDeploy);
+            BroadcastFx(FxKind.Ring, z.Pos, HorseWood, 44f, 0.3f, Sfx.TrojanHorseBoard);
         }
 
         /// Host: out of the horse, put down beside it in this direction.
@@ -188,7 +188,7 @@ namespace Arena
             z.Marched = 0f;
             z.HitAt = new System.Collections.Generic.Dictionary<int, float>();
             p.UltT = HorseTime;
-            BroadcastFx(FxKind.Ring, p.Pos, HorseGold, 70f, 0.45f, Sfx.CoverDeploy);
+            BroadcastFx(FxKind.Ring, p.Pos, HorseGold, 70f, 0.45f, Sfx.TrojanHorseRoll);
         }
 
         /// Host, from TickZones: the roll, the shove, and the riders kept on board.
@@ -212,7 +212,7 @@ namespace Arena
                 if (blocked || z.Marched >= limit)
                 {
                     z.Quiet = true;  // parked
-                    BroadcastFx(FxKind.Ring, z.Pos, HorseWood, 60f, 0.35f, Sfx.Clang);
+                    BroadcastFx(FxKind.Ring, z.Pos, HorseWood, 60f, 0.35f, Sfx.TrojanHorseHalt);
                 }
                 else
                 {
@@ -265,7 +265,7 @@ namespace Arena
                     if (!Heavy(e))
                         ShoveFrom(e, z.Pos, HorseSallyShove);
             if (!quiet)
-                BroadcastFx(FxKind.TrojanEnd, z.Pos, z.Pos + V2.FromAngle(z.Aim), HorseWood, broke ? 1f : 0f, 1.2f, broke ? Sfx.CoverBreak : Sfx.Roar);
+                BroadcastFx(FxKind.TrojanEnd, z.Pos, z.Pos + V2.FromAngle(z.Aim), HorseWood, broke ? 1f : 0f, 1.2f, broke ? Sfx.TrojanHorseBreak : Sfx.TrojanHorseSally);
             z.BlockHp = 0f;
             z.GuardFrac = 0f;
             z.T = 0f;
@@ -368,7 +368,9 @@ namespace Arena
             V2 dir = V2.FromAngle(p.Aim), head = V2.FromAngle(z.Aim), side = head.Orthogonal();
             float s = dir.Dot(side) >= 0f ? 1f : -1f;
             V2 from = z.Pos + side * (s * HorseSlit);
+            shotSfx = Sfx.TrojanHorseArrow;
             var b = SpawnBullet(Defs.HorseArrow, from, dir * HorseArrowSpeed, 0f, HorseArrowRange / HorseArrowSpeed, HorseArrowDmg * p.Stats.DmgMult, p.Id);
+            shotSfx = null;
             b.Pierce = HorseArrowPierce + (z.Cap ? 1 : 0);
             p.HorseArrows++;
         }

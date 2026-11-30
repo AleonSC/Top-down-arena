@@ -60,7 +60,7 @@ namespace Arena
                     e.GraspT = Math.Max(e.GraspT, ReelHold);
                 BroadcastFx(FxKind.Exsanguinate, e.Pos, new V2(e.Id, p.Id), blood.WithAlpha(heavy ? 1f : 0.5f), e.Radius, ExsShow + stagger, Sfx.None);
             }
-            BroadcastFx(FxKind.Exsanguinate, p.Pos, new V2(-1f, p.Id), blood, r, ExsCastFx, Sfx.Shockwave);  // the whips crack out
+            BroadcastFx(FxKind.Exsanguinate, p.Pos, new V2(-1f, p.Id), blood, r, ExsCastFx, Sfx.ExsanguinateLash);  // the whips crack out
         }
 
         readonly Dictionary<int, int> reelLanded = new Dictionary<int, int>();
@@ -105,7 +105,7 @@ namespace Arena
             {
                 Player p;
                 if (Players.TryGetValue(kv.Key, out p))
-                    BroadcastFx(FxKind.Exsanguinate, p.Pos, new V2(-2f, p.Id), new Rgba(0.85f, 0.12f, 0.2f), kv.Value, 0.5f, Sfx.Shockwave);
+                    BroadcastFx(FxKind.Exsanguinate, p.Pos, new V2(-2f, p.Id), new Rgba(0.85f, 0.12f, 0.2f), kv.Value, 0.5f, Sfx.ExsanguinateDrain);
             }
         }
     }

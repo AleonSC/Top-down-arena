@@ -45,7 +45,7 @@ namespace Arena
             bladedRuns.Add(new BladedRun { Owner = p.Id, From = p.Pos, To = to, Dur = BladedTime, Power = power, Mastered = mastered });
             p.InvulnT = Math.Max(p.InvulnT, BladedTime + 0.3f);
             CarryPlayer(p, to, BladedTime);
-            BroadcastFx(FxKind.DiveRush, p.Pos, to, new Rgba(0.94f, 0.77f, 0.38f), p.Id, BladedTime + BladedTail, Sfx.Blink);
+            BroadcastFx(FxKind.DiveRush, p.Pos, to, new Rgba(0.94f, 0.77f, 0.38f), p.Id, BladedTime + BladedTail, Sfx.BladedDiveRush);
         }
 
         /// Host, every tick: the cuts landing along the rush, and the reset on a kill.
@@ -94,10 +94,12 @@ namespace Arena
                 {
                     run.Reset = true;  // one kill is enough: the cooldown comes back
                     CutCooldown(p, AbilityId.BladedDive, 1f);  // ReaperLoot.cs: that player's own game takes it off too
-                    BroadcastFx(FxKind.DiveReset, e.Pos, new V2(p.Id, 0f), new Rgba(1f, 0.84f, 0.55f), e.Radius, BladedResetFx, Sfx.Clang);
+                    BroadcastFx(FxKind.DiveReset, e.Pos, new V2(p.Id, 0f), new Rgba(1f, 0.84f, 0.55f), e.Radius, BladedResetFx, Sfx.BladedDiveReset);
                 }
             }
-            Sounds.Add(any ? Sfx.Hit : Sfx.SwingHeavy);
+            Sounds.Add(Sfx.BladedDiveCut);
+            if (any)
+                Sounds.Add(Sfx.Hit);
         }
     }
 }

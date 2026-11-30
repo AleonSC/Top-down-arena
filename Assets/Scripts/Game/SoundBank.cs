@@ -480,6 +480,13 @@ namespace Arena
                 BuildSpellWeapons,  // SpellWeaponSoundBank.cs
                 BuildGunWeapons,  // GunWeaponSoundBank.cs
                 BuildCompanions,  // CompanionSoundBank.cs
+                BuildSoldierAbilities,  // SoldierAbilitySoundBank.cs
+                BuildKnightAbilities,  // KnightAbilitySoundBank.cs
+                BuildElementalistAbilities,  // ElementalistAbilitySoundBank.cs
+                BuildSummonerAbilities,  // SummonerAbilitySoundBank.cs
+                BuildHemomancerAbilities,  // HemomancerAbilitySoundBank.cs
+                BuildNinjaAbilities,  // NinjaAbilitySoundBank.cs
+                BuildArcanistAbilities,  // ArcanistAbilitySoundBank.cs
             };
             int next = -1;
             System.Threading.ThreadStart work = () =>

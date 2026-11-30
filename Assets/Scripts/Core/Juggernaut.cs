@@ -44,7 +44,7 @@ namespace Arena
                 e.TargetId = p.Id;
                 e.RetargetT = Math.Max(e.RetargetT, 1f);
             }
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.72f, 0.76f, 0.82f), 90f, JuggClamp, Sfx.Clang);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.72f, 0.76f, 0.82f), 90f, JuggClamp, Sfx.JuggSuitOn);  // (SoldierAbilitySoundBank.cs)
         }
 
         /// The suit comes off (time, armour gone, down, or the wave over).
@@ -56,7 +56,7 @@ namespace Arena
             p.JuggArmor = 0f;
             if (p.Slots[Upgrades.UltSlot].Id == AbilityId.JuggernautSuit)
                 p.UltT = 0f;
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.72f, 0.76f, 0.82f), 60f, 0.35f, Sfx.Clang);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.72f, 0.76f, 0.82f), 60f, 0.35f, Sfx.JuggShed);
         }
 
         /// Host, every tick.
@@ -136,7 +136,7 @@ namespace Arena
             p.JuggShards++;
             float dmg = (p.JuggMastered ? JuggShardMastered : JuggShard) * p.Stats.DmgMult;
             HurtEnemy(e, dmg, p.Id);
-            BroadcastFx(FxKind.JuggShard, b.Pos, e.Pos, new Rgba(1f, 0.82f, 0.45f), p.Id, JuggShardFx, Sfx.None);
+            BroadcastFx(FxKind.JuggShard, b.Pos, e.Pos, new Rgba(1f, 0.82f, 0.45f), p.Id, JuggShardFx, Sfx.JuggFlakPing);
         }
 
         /// The lobby preview: while you wear the suit, the dummies take turns shooting at you so the flak shows (Showcase.cs).

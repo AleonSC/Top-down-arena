@@ -60,7 +60,7 @@ namespace Arena
             p.ApPos = p.Pos;
             p.UltT = p.ApT;
             ApLoseThem(p);
-            BroadcastFx(FxKind.Ring, p.Pos, p.Pos, ApSpirit, 70f, 0.6f, Sfx.NinjaVanish);
+            BroadcastFx(FxKind.Ring, p.Pos, p.Pos, ApSpirit, 70f, 0.6f, Sfx.AstralProjectionOut);
         }
 
         /// Enemies after the caster's body look for someone else.
@@ -119,7 +119,7 @@ namespace Arena
             if (p.Slots[Upgrades.UltSlot].Id == AbilityId.AstralProjection)
                 p.UltT = 0f;
             BroadcastFx(FxKind.Ring, p.ApPos, p.ApPos, ApSpirit, 50f, 0.45f, Sfx.None);
-            BroadcastFx(FxKind.Ring, p.Pos, p.Pos, ApSpirit, 60f, 0.5f, Sfx.NinjaBlink);
+            BroadcastFx(FxKind.Ring, p.Pos, p.Pos, ApSpirit, 60f, 0.5f, Sfx.AstralProjectionReturn);
         }
 
         /// Host, every tick: the clock, the host (switching and falling), the spirit's lean, the heal and the bolts' cooldown.
@@ -152,7 +152,7 @@ namespace Arena
                         p.ApHost = next;
                         p.ApSwapCd = ApSwapCd;
                         p.ApSwaps++;
-                        BroadcastFx(FxKind.Ring, p.ApPos, p.ApPos, ApViolet, 30f, 0.35f, Sfx.NinjaBlink);
+                        BroadcastFx(FxKind.Ring, p.ApPos, p.ApPos, ApViolet, 30f, 0.35f, Sfx.AstralProjectionSwap);
                     }
                 }
                 else if (p.ApHost == p.Id && press && p.ApSwapCd <= 0f)
@@ -177,7 +177,9 @@ namespace Arena
             p.ApFireCd = 1f / (ApRate * FireRate(p));
             V2 d = p.AimAt - p.ApPos;
             d = d.Length < 1f ? V2.FromAngle(p.Aim) : d.Normalized();
+            shotSfx = Sfx.AstralProjectionBolt;
             SpawnBullet(Defs.AstralBolt, p.ApPos + d * 10f, d * ApBoltSpeed, 0f, ApBoltLife, ApDamage * p.Stats.DmgMult * p.Stats.ApDmgMult, p.Id);
+            shotSfx = null;
             p.ApBolts++;
         }
 

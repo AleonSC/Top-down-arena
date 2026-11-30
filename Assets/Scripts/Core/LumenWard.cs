@@ -23,7 +23,7 @@ namespace Arena
             z.Aim = d.LengthSq > 1f ? d.Angle : p.Aim;
             z.Freezes = mastered;
             z.Follow = true;  // the apex moves with you and the cone turns with your aim (TickLumen)
-            Sounds.Add(Sfx.SpellHoly);
+            Sounds.Add(Sfx.LumenWardCast);
         }
 
         /// The cone's current length and half angle (it fans open, then folds shut), and whether it is still working.

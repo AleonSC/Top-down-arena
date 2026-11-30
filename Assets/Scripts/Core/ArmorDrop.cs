@@ -54,7 +54,7 @@ namespace Arena
             V2 at = ClampToArena(p.Pos + to, 60f);
             var z = AddZone(ZoneKind.ArmorDrop, p, at, ArmorBlast, ArmorCallIn + ArmorOpen + ArmorVestLife + ArmorFold);
             z.Side = cap ? ArmorVestsMastered : ArmorVests;  // (host: how many vests it holds)
-            BroadcastFx(FxKind.Ring, at, new Rgba(1f, 0.35f, 0.4f), ArmorBlast, 0.5f, Sfx.Throw);
+            BroadcastFx(FxKind.Ring, at, new Rgba(1f, 0.35f, 0.4f), ArmorBlast, 0.5f, Sfx.ArmorFlare);  // (SoldierAbilitySoundBank.cs)
         }
 
         /// Host, each tick for an Armor Drop zone: the landing, the vests, folding once they're all gone.
@@ -64,8 +64,11 @@ namespace Arena
             if (before < ArmorCallIn && age >= ArmorCallIn)
                 ArmorImpact(z);
             if (before < open && age >= open)
+            {
                 for (int i = 0; i < z.Side; i++)
                     ThrowVest(z, i);
+                BroadcastSound(Sfx.ArmorVestsOut);  // the lid bangs open, the vests flap out
+            }
             if (age < open + 0.1f || z.T <= ArmorFold)
                 return;
             foreach (var o in Orbs.Values)
@@ -88,7 +91,7 @@ namespace Arena
                     e.Pos = ClampToArena(e.Pos + (away.IsZero ? RandDir() : away.Normalized()) * 40f, e.Radius);
                 }
             }
-            BroadcastFx(FxKind.Ring, z.Pos, Rgba.Gold, ArmorBlast, 0.45f, Sfx.Explode);
+            BroadcastFx(FxKind.Ring, z.Pos, Rgba.Gold, ArmorBlast, 0.45f, Sfx.ArmorLand);
         }
 
         /// One vest out of the crate, spread evenly round it.
@@ -110,7 +113,7 @@ namespace Arena
                 if (p.Downed || p.Armor >= ArmorCap || !p.Pos.CloserThan(o.Pos, p.Def.BodyR + ArmorVestR))
                     continue;
                 p.Armor = ArmorCap;
-                BroadcastFx(FxKind.Ring, o.Pos, new Rgba(0.62f, 0.85f, 1f), 46f, 0.45f, Sfx.PickupBig);
+                BroadcastFx(FxKind.Ring, o.Pos, new Rgba(0.62f, 0.85f, 1f), 46f, 0.45f, Sfx.ArmorDon);
                 return true;
             }
             return false;
@@ -126,7 +129,7 @@ namespace Arena
             if (p.Armor <= 0.01f)
             {
                 p.Armor = 0f;
-                BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.62f, 0.85f, 1f), 34f, 0.35f, Sfx.Clang);  // the shell cracks off
+                BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.62f, 0.85f, 1f), 34f, 0.35f, Sfx.ArmorCrack);  // the shell cracks off
             }
             return amount - soak;
         }

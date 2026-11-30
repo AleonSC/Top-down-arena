@@ -232,10 +232,14 @@ namespace Arena
             if (arrayMarks.Count == 0)
             {
                 V2 to = p.AimAt - from;
+                shotSfx = Sfx.RunicArrayBlade;
                 SpawnBullet(Defs.SpectralBlade, from, (to.Length > 1f ? to.Normalized() : f) * ArrayTop, 0f, ArrayShotLife * 0.6f, dmg, p.Id);
+                shotSfx = null;
                 return;
             }
+            shotSfx = Sfx.RunicArrayBlade;
             var b = SpawnBullet(Defs.SpectralBlade, from, (f * 0.4f + s).Normalized() * ArrayLaunch, 0f, ArrayShotLife, dmg, p.Id);
+            shotSfx = null;
             b.HomeOn = arrayMarks[n % arrayMarks.Count].Id;
             b.Homing = 0f;
             b.ArrayBlade = true;
@@ -774,7 +778,7 @@ namespace Arena
                     var z = AddZone(ZoneKind.SanctumSigil, p, p.Pos, SanctumRadius, castMastered ? 12f : SanctumTime);
                     z.Follow = true;
                     z.Aim = (1 << SanctumRunes) - 1;  // every rune up
-                    BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, SanctumRadius, 0.5f, Sfx.SpellHoly);
+                    BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, SanctumRadius, 0.5f, Sfx.SanctumSigilCast);
                     return true;
                 }
                 case AbilityId.TelekineticCrush:
@@ -783,7 +787,7 @@ namespace Arena
                 case AbilityId.RunicArray:
                     p.ArrayT = castMastered ? 9f : ArrayTime;
                     arrayRuns.Remove(p.Id);  // (a fresh rift opens again)
-                    BroadcastFx(FxKind.Ring, ArrayRift(p.Pos, p.Aim), new Rgba(0.78f, 0.62f, 1f), ArrayRiftH + 20f, 0.4f, Sfx.SpellArcane);
+                    BroadcastFx(FxKind.Ring, ArrayRift(p.Pos, p.Aim), new Rgba(0.78f, 0.62f, 1f), ArrayRiftH + 20f, 0.4f, Sfx.RunicArrayOpen);
                     return true;
             }
             return false;
@@ -855,7 +859,7 @@ namespace Arena
             graspRuns.Add(run);
             p.KgT = 0f;
             p.KgThrown = false;
-            BroadcastFx(FxKind.Ring, target, Kits.Get(MinionKind.ArcShard).Color, GraspPick, 0.35f, Sfx.SpellArcane);  // the pick ring snaps shut
+            BroadcastFx(FxKind.Ring, target, Kits.Get(MinionKind.ArcShard).Color, GraspPick, 0.35f, Sfx.KineticGraspLift);  // the pick ring snaps shut
             foreach (int id in run.Held)
                 BroadcastFx(FxKind.Link, p.Pos, KnotFoe(id).Pos, Kits.Get(MinionKind.ArcShard).Color, 0f, 0.35f, Sfx.None);
         }
@@ -869,7 +873,7 @@ namespace Arena
                     r.Flying = true;
                     r.Dir = V2.FromAngle(p.Aim);
                     p.KgThrown = true;
-                    BroadcastSound(Sfx.Throw);
+                    BroadcastSound(Sfx.KineticGraspThrow);
                 }
         }
 
@@ -984,7 +988,7 @@ namespace Arena
                     Stun(e, GraspStun);
                 }
             }
-            BroadcastFx(FxKind.GraspBurst, r.At, Kits.Get(MinionKind.ArcShard).Color, reach, GraspBurstFx, Sfx.Hit);
+            BroadcastFx(FxKind.GraspBurst, r.At, Kits.Get(MinionKind.ArcShard).Color, reach, GraspBurstFx, Sfx.KineticGraspBurst);
         }
 
         readonly List<int> graspCut = new List<int>();
@@ -997,7 +1001,7 @@ namespace Arena
             foreach (var e in AllFoes(by: p.Id))
                 if (e.Pos.CloserThan(z.Pos, z.Radius + e.Radius))
                     StartSigilBind(e);
-            BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, SigilRadius, 0.6f, Sfx.Shockwave);
+            BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, SigilRadius, 0.6f, Sfx.GrandSigilInscribe);
         }
 
         /// Runes rise round `e` (inside a Grand Sigil): they circle it SigilCircle s (slowed), then bind it SigilHold s (no moving or
@@ -1028,7 +1032,7 @@ namespace Arena
             {
                 Stun(e, SigilHold);  // the glyph snaps shut (no daze stars: GameNet hides them while SigilBound)
                 e.Winding = false;
-                BroadcastFx(FxKind.Ring, e.Pos, Kits.Get(ZoneKind.GrandSigil).Color, e.Radius + 24f, 0.25f, Sfx.SpellArcane);
+                BroadcastFx(FxKind.Ring, e.Pos, Kits.Get(ZoneKind.GrandSigil).Color, e.Radius + 24f, 0.25f, Sfx.GrandSigilBind);
             }
             if (e.SigilT >= SigilEnd)
             {
@@ -1062,13 +1066,15 @@ namespace Arena
                     spots.Add(b.Pos);
                 KillBullet(id);
             }
+            shotSfx = Sfx.None;  // (the release is one sound)
             foreach (var at in spots)
             {
                 V2 out1 = at - z.Pos;
                 var s = SpawnBullet(Defs.SpectralBlade, at, (out1.Length > 1f ? out1.Normalized() : V2.FromAngle(RandAngle())) * SigilShotSpeed, 0f, SigilShotLife, SigilShotDmg * z.DmgMult, owner.Id);
                 s.Pierce += 1;
             }
-            BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius + 30f, 0.45f, spots.Count > 0 ? Sfx.Shockwave : Sfx.None);
+            shotSfx = null;
+            BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius + 30f, 0.45f, Sfx.GrandSigilRelease);
         }
 
         // Kinetic Field and the sigil's rim, on every game (MoveBullets)
@@ -1139,7 +1145,7 @@ namespace Arena
             }
             ally.InvulnT = Math.Max(ally.InvulnT, time + 0.4f);
             Heal(ally, TetherHeal * castPower * (castMastered ? 2f : 1f), p);
-            BroadcastFx(FxKind.Link, p.Pos, ally.Pos, Kits.Get(ZoneKind.SanctumSigil).Color, 0f, time + 0.25f, Sfx.SpellHoly);
+            BroadcastFx(FxKind.Link, p.Pos, ally.Pos, Kits.Get(ZoneKind.SanctumSigil).Color, 0f, time + 0.25f, Sfx.ArcaneTetherPull);
             BroadcastFx(FxKind.Ring, dest, Kits.Get(ZoneKind.SanctumSigil).Color, 36f, 0.35f, Sfx.None);
         }
 
@@ -1250,7 +1256,7 @@ namespace Arena
                         KnockEnemy(e, (away.Length > 1f ? away.Normalized() : (at - z.Pos).Normalized()) * 60f);
                     }
                 }
-                BroadcastFx(FxKind.Boom, at, z.Def.Color, SanctumBurst, 0.35f, Sfx.SpellHoly);
+                BroadcastFx(FxKind.Boom, at, z.Def.Color, SanctumBurst, 0.35f, Sfx.SanctumSigilBurst);
             }
             z.Aim = left;
         }

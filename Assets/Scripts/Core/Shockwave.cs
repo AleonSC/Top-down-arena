@@ -38,7 +38,7 @@ namespace Arena
         {
             float range = cap ? ShockwaveCapRange : ShockwaveRange;
             shockRuns.Add(new ShockRun { Pos = p.Pos, Owner = p.Id, Range = range, Dmg = dmg * castPower });
-            BroadcastFx(FxKind.Shockwave, p.Pos, new V2(p.Id, 0f), ShockwaveColor, range, ShockwaveFxTime, Sfx.Shockwave);
+            BroadcastFx(FxKind.Shockwave, p.Pos, new V2(p.Id, 0f), ShockwaveColor, range, ShockwaveFxTime, Sfx.ShockwaveCast);
             int shots = 0;
             foreach (var b in Bullets.Values)
                 if (Defs.IsEnemyShot(b.Kind) && b.Pos.CloserThan(p.Pos, range))
