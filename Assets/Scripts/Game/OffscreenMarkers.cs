@@ -7,6 +7,7 @@ namespace Arena
     /// view pointing at each enemy and teammate you can't see, on the HUD canvas, under the rest of the HUD.
     ///   teammates  an arrow in their colour with a dark rim and their name just inside it; a downed teammate's arrow
     ///              pulses red and reads "NAME · DOWNED".
+    ///   squads     a squad forming up out of view (FxKind.SquadWarn): a double orange arrow with a ring that fills with its spawn-in.
     ///   enemies    a small red arrow each (elites orange, a little bigger); bosses a big crimson arrow with a ring.
     ///              The nearest MarkEnemyCap show; the farther one is, the smaller and fainter its arrow.
     ///   area       arrows sit inside the view, below the boss bars and clear of the bottom console (MarkArea); they fade in with the zoom, so
@@ -123,6 +124,19 @@ namespace Arena
                     var ink = c.Chest == ChestKind.Gold ? MarkChest : ChestInkOf(c.Chest);
                     MarkArrow(tip, dir, 12f, ink.WithAlpha(fade * pulse));
                     Arc(tip - dir * 5f, 16f, 2f, ink.WithAlpha(fade * 0.55f * pulse), 24);
+                }
+                foreach (var fx in game.Effects)  // a squad forming up out of view (FxKind.SquadWarn): a double orange arrow, its ring filling with the spawn-in
+                {
+                    if (fx.Kind != FxKind.SquadWarn || fx.Dur <= 0f || fx.T >= fx.Dur || OffBy(ToUi(fx.Pos), fx.Radius * UiWorldScale) <= 0f)
+                        continue;
+                    V2 at = ToUi(fx.Pos), dir = (at - mid).Normalized(), tip = EdgePoint(mid, at);
+                    float f = Mathf.Clamp01(fx.T / fx.Dur), pulse = 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 10f);
+                    var ink = fx.Color.WithAlpha(fade * pulse);
+                    MarkArrow(tip, dir, 15f, ink);
+                    MarkArrow(tip - dir * 14f, dir, 11f, ink.WithAlpha(ink.A * 0.7f));
+                    V2 c = tip - dir * 48f;
+                    Arc(c, 11f, 1.5f, fx.Color.WithAlpha(fade * 0.3f), 24);
+                    Arc(c, 11f, 3f, fx.Color.Mix(Rgba.White, 0.4f).WithAlpha(fade * 0.9f), 24, -MarkTau / 4f, MarkTau * f);
                 }
                 DrawGateMarker(mid, fade);  // the boss gate (BossGateLook.cs)
                 byte stashKind = (byte)(1 + (int)SurpriseShape.Stash);

@@ -60,14 +60,14 @@ namespace Arena
                 V2 dir = V2.FromAngle(p.Aim);
                 V2 muzzle = p.Pos + dir * p.Def.BodyR;  // (as every shot: the aim line is drawn to match)
                 SpawnBullet(Defs.HammerShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * (1f + HammerGrow * run.Extra) * run.Dmg, p.Id).Shock = 3 + run.Extra;
-                BroadcastSound(Sfx.Throw);
+                BroadcastSound(Sfx.HammerHurl);
             }
         }
 
         /// The hammer landed on an enemy: a bolt from the sky, a flash and a ring (FxKind.Strike, as the Nimbus's).
         void HammerStrikeFx(V2 at)
         {
-            BroadcastFx(FxKind.Strike, at, HammerStormColor, 54f, 0.5f, Sfx.None);
+            BroadcastFx(FxKind.Strike, at, HammerStormColor, 54f, 0.5f, Sfx.HammerThunder);
         }
 
         /// Host: a player pressed the weapon-action key with the Storm Hammer, aiming at `aimAt`.

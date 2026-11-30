@@ -169,7 +169,7 @@ static partial class Program
         build.Invoke(g, new object[] { 7 });
         // Count spawn rolls, not heads: swarmers come in fours.
         var squadField = typeof(Game).GetField("squadQueue", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        Func<int> Rolls = () => { var q = (List<EnemyType>)queueField.GetValue(g); return q.Count - q.Count(t => t == EnemyType.Swarmer) * 3 / 4 + ((List<SquadDef>)squadField.GetValue(g)).Sum(sq => sq.Members.Length); };  // and the squads (Variety.cs)
+        Func<int> Rolls = () => { var q = (List<EnemyType>)queueField.GetValue(g); return q.Count - q.Count(t => t == EnemyType.Swarmer) * 3 / 4 + ((List<SquadDef>)squadField.GetValue(g)).Sum(sq => sq.BaseSize); };  // and the squads at their own size (Variety.cs; the growth with wave and party comes on top: SpawnRules.cs)
         int plain = Rolls();
         g.CurrentPath = PathId.Sanctuary;
         build.Invoke(g, new object[] { 7 });

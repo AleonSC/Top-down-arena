@@ -94,7 +94,7 @@ namespace Arena
         {
             bool hold = p.Firing && !p.Downed && !p.ParryActive && p.SwallowT <= 0f && State != MatchState.GameOver;
             if (hold && !p.HiveOn)
-                Sounds.Add(new SoundCue { Sfx = Sfx.SpellZap, Ally = p.Id != MyId });
+                Sounds.Add(new SoundCue { Sfx = Sfx.HiveCenserPour, Ally = p.Id != MyId });
             V2 at = HivePourPoint(p.Pos, p.AimAt);
             V2 last;
             if (!hiveLastPour.TryGetValue(p.Id, out last) || !p.HiveOn)
@@ -398,7 +398,7 @@ namespace Arena
             p.HiveCallCd = HiveCallCd - 0.1f;  // (a little slack for the trip)
             p.HiveCallT = HiveCallTime;
             p.HiveCallAt = ClampToArena(target, 4f);
-            BroadcastFx(FxKind.HiveCall, p.HiveCallAt, new V2(p.Id, 0f), HiveGold, 60f, HiveCallTime, Sfx.SpellChainArc);
+            BroadcastFx(FxKind.HiveCall, p.HiveCallAt, new V2(p.Id, 0f), HiveGold, 60f, HiveCallTime, Sfx.HiveCenserCall);
         }
 
         /// Host, from TickPlayers: the Alt's clocks.

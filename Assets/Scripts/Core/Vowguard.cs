@@ -334,7 +334,7 @@ namespace Arena
                 s.Vg = 2;
                 QueueSwing(s);
             }
-            BroadcastFx(FxKind.Ring, p.Pos, p.VgStance == 0 ? VgGold : VgJade, 40f, 0.3f, p.VgStance == 0 ? Sfx.TwinCut2 : Sfx.GreatRaise);
+            BroadcastFx(FxKind.Ring, p.Pos, p.VgStance == 0 ? VgGold : VgJade, 40f, 0.3f, p.VgStance == 0 ? Sfx.VowCut : Sfx.VowGuard);
         }
 
         /// Host, every tick: steps' clocks, the chain's window, Cover Ally fading, the timed heals, domes and wards.

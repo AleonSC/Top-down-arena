@@ -334,6 +334,8 @@ namespace Arena
             Player p;
             if (!Players.TryGetValue(owner, out p))
                 return Sfx.ShotRifle;
+            if (kind == Defs.StarShot && p.Weapon.Id == WeaponId.FumaShuriken)
+                return Sfx.None;  // the Fuma's stolen stars flung back: the volley's one FumaLash is enough (FumaOrbit.cs ReleaseFumaMinis)
             return p.Weapon.Sound;  // WeaponDef.Sound
         }
 
@@ -414,7 +416,8 @@ namespace Arena
                     BendRoundLenses(b, dt);  // round a Lens's face (Infall.cs)
                 float arc = ArcShotSpeed(b);  // 0: frozen on a Grand Sigil's rim (it doesn't age either)
                 float oracle = OracleShotSpeed(b);  // (a slowed shot ages as slowly, so it keeps its reach)
-                b.Pos += b.Vel * (dt * SmokeSpeed(b) * WyvGaleSpeed(b) * oracle * arc);
+                b.Pos += b.Vel * (dt * SmokeSpeed(b) * WyvGaleSpeed(b) * oracle * arc * FtWaveSpeedMult(b));  // (a stream weapon's wave slows as it goes: FlameStream.cs)
+                GrowFtWave(b);
                 if (!wind.IsZero && !Lobbed(b.Kind) && arc > 0f)
                     b.Pos += wind * dt;
                 if (arc > 0f)
@@ -436,6 +439,8 @@ namespace Arena
                         landed.Add(b);  // (a rocket bursts at the arena's edge too: RocketDrop.cs)
                     if (IsHost && b.Life <= 0f && IsBallShot(b.Kind))
                         ballEnds.Add(b);  // a ball's burst, splash or crumble (BallCharge.cs)
+                    if (IsHost && b.Life <= 0f && b.Kind == Defs.WaterJet)
+                        FtWaveEnd(b);  // a water wave splashes where it ends (FlameStream.cs)
                     if (b.ShadowKunai)
                         ShadowKunaiLanded(b, b.Pos);  // a shadow kunai that missed marks where it stopped (host only: clients don't know which it was)
                 }
@@ -1411,11 +1416,6 @@ namespace Arena
                 HammerStrikeFx(e.Pos);  // a bolt from the sky where it landed (StormHammer.cs)
             if (b.Ignite > 0f)  // the Flamethrower and the Fireball: burning, the strongest fire on it counts
             {
-                if (!b.Pierced && b.Kind == Defs.FlameShot)  // a flame does full damage to the first enemy, a third to the ones behind
-                {
-                    b.Pierced = true;
-                    b.Dmg *= FlamePierced;
-                }
                 e.BurnT = Math.Max(e.BurnT, FlameBurnTime + b.IgniteBonus);
                 e.BurnDps = Math.Max(e.BurnDps, b.Ignite);
                 e.BurnBy = b.Owner;

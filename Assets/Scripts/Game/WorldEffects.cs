@@ -41,6 +41,7 @@ namespace Arena
             d[(int)FxKind.CameraWreck] = (fx, f, t) => DrawCameraWreck(fx, t);  // SecurityCameraLook.cs
             d[(int)FxKind.Target] = DrawFxTarget;
             d[(int)FxKind.PortalSeal] = (fx, f, t) => DrawPortalSeal(fx, f);  // SpawnPortalLook.cs
+            d[(int)FxKind.SquadWarn] = (fx, f, t) => DrawSquadWarn(fx, f, t);  // SquadWarnLook.cs
             d[(int)FxKind.PitFall] = (fx, f, t) => DrawPitFall(fx, f);  // PitLook.cs
             d[(int)FxKind.Graze] = (fx, f, t) => DrawGrazeFx(fx, f);  // GrazeLook.cs
             d[(int)FxKind.GasLob] = (fx, f, t) => DrawGasLobFx(fx, t);  // GasLobLook.cs
@@ -92,6 +93,7 @@ namespace Arena
             d[(int)FxKind.HoneyHarvest] = (fx, f, t) => DrawHoneyHarvestFx(fx);  // HoneybeeLook.cs
             d[(int)FxKind.WindWave] = (fx, f, t) => DrawWindWave(fx);  // WindClashLook.cs
             d[(int)FxKind.HiveCall] = (fx, f, t) => DrawHiveCallFx(fx);  // HiveCenserLook.cs
+            d[(int)FxKind.FtBurst] = (fx, f, t) => { };  // drawn with the streams (FlameStreamLook.cs)
             d[(int)FxKind.ArcBall] = (fx, f, t) => DrawArcBallPlain(fx);  // StaticShockLook.cs (Visual effects on: the glow pass)
             d[(int)FxKind.ArcBurst] = (fx, f, t) => DrawArcBurstPlain(fx);
             d[(int)FxKind.BlastCut] = (fx, f, t) => DrawBlastCut(fx);  // BloodBlastLook.cs

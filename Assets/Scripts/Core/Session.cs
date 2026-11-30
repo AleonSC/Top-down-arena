@@ -83,18 +83,16 @@ namespace Arena
 
     public static class Proto
     {
+        /// A message's writer, its type written (from a pool: NetWriter.cs). End it with End, and don't write to it after.
         public static BinaryWriter Begin(Msg m)
         {
-            var w = new BinaryWriter(new MemoryStream());
+            var w = NetWriter.Rent();
             w.Write((byte)m);
             return w;
         }
 
-        public static byte[] End(BinaryWriter w)
-        {
-            w.Flush();
-            return ((MemoryStream)w.BaseStream).ToArray();
-        }
+        /// The message's bytes; the writer goes back to the pool.
+        public static byte[] End(BinaryWriter w) => NetWriter.Finish(w);
 
         public static void Write(this BinaryWriter w, V2 v) { w.Write(v.X); w.Write(v.Y); }
         public static V2 ReadV2(this BinaryReader r) => new V2(r.ReadSingle(), r.ReadSingle());
@@ -141,7 +139,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 578;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 580;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 

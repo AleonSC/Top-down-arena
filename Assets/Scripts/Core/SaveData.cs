@@ -112,7 +112,7 @@ namespace Arena
             if (LivesUsed > 0) Line(sb, "lives", LivesUsed);
             if (IsHunt)
             {
-                Line(sb, "hunt", (int)HuntBoss + " " + HuntLength + " " + HuntSeed + " " + HuntClues);
+                Line(sb, "hunt", HuntBoss + " " + HuntLength + " " + HuntSeed + " " + HuntClues);
                 Line(sb, "huntpath", string.Join(",", HuntPath));
             }
             Line(sb, "score", Score);
@@ -209,7 +209,7 @@ namespace Arena
                         {
                             var p = val.Split(' ');
                             save.IsHunt = true;
-                            save.HuntBoss = (EnemyType)I(p[0]);
+                            save.HuntBoss = HuntBossFrom(p[0]);
                             save.HuntLength = I(p[1]);
                             save.HuntSeed = I(p[2]);
                             save.HuntClues = I(p[3]);
@@ -414,6 +414,18 @@ namespace Arena
 
         internal static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
         internal static int I(string s) => int.Parse(s.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture);
+
+        /// The `hunt` line's boss: saved by name (EnemyType is kept in name order, so its numbers shift as enemies are
+        /// added). Saves from before Nov 30 2026 hold a number; the Warden's was the only hunt then, so a number is the Warden.
+        internal static EnemyType HuntBossFrom(string s)
+        {
+            s = s.Trim();
+            int n;
+            if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out n))
+                return EnemyType.Warden;
+            EnemyType t;
+            return Enum.TryParse(OldNames.Enemy(s), out t) && Enum.IsDefined(typeof(EnemyType), t) ? t : EnemyType.Warden;
+        }
         internal static float Fl(string s) => float.Parse(s.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture);
         internal static T Enum<T>(string s) where T : struct => (T)System.Enum.Parse(typeof(T), s.Trim());
 

@@ -111,6 +111,7 @@ namespace Arena
         void Awake()
         {
             Game.StartDelay = LaunchFightAt;  // a longer GET READY than the sim default (LaunchIntro.cs)
+            Gl.Batched = PlayerPrefs.GetInt("gl_batch", 1) != 0;  // GL triangles drawn as meshes (GlBatch.cs); 0: GL immediate mode
             useGUILayout = false;  // nothing uses GUILayout or GUI.Window: skip the Layout pass, which ran all of OnGUI a second time per frame
             Application.runInBackground = true;  // keep hosting while alt-tabbed
             LookUpAddresses();
@@ -274,6 +275,10 @@ namespace Arena
             game.Sounds.Clear();
             TickLitTankSound();  // A Literal Tank's engine (LiteralTankLook.cs, LitTankSoundBank.cs)
             TickHeliSound();  // the Attack Helicopter's rotor (AttackHelicopterLook.cs, HeliSoundBank.cs)
+            if (heard)
+                TickFlameStreamSounds();  // the streams' loop, the taps' waves, the balls forming and bursting (FlameStreamLook.cs)
+            else
+                sounds?.SetFtLoop(Sfx.None, 0f, 1f);
             if (heard)
                 TickGaleWallSounds();  // Gale Wall's cast, catches, chime, unleash and hum (GaleWallLook.cs; before TickArcLockSounds, which marks effects heard)
             if (heard)
@@ -693,7 +698,7 @@ namespace Arena
             string keep2 = null;
             if (juke.Selected != null)
             {
-                if (juke.BossThemes && wanted.StartsWith("boss:"))
+                if (juke.BossThemes && wanted.StartsWith("boss:", StringComparison.Ordinal))
                     keep2 = juke.Selected;
                 else
                 {

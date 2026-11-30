@@ -911,13 +911,13 @@ namespace Arena
         {
             if (glMaterial == null)
                 return;
-            glMaterial.SetPass(0);
+            Gl.Use(glMaterial);
             GL.PushMatrix();
             GL.LoadPixelMatrix();
-            GL.Begin(GL.TRIANGLES);
+            Gl.Begin();
             drawScale = scale;
             DrawMenuBackground(Time.time);
-            GL.End();
+            Gl.End();
             GL.PopMatrix();
         }
 

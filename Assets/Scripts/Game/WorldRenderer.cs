@@ -30,10 +30,10 @@ namespace Arena
             if (glMaterial == null)
                 glMaterial = ColoredMaterial(BlendMode.OneMinusSrcAlpha);
             UpdateLayout();
-            glMaterial.SetPass(0);
+            Gl.Use(glMaterial);
             GL.PushMatrix();
             GL.LoadPixelMatrix();
-            GL.Begin(GL.TRIANGLES);
+            Gl.Begin();
             bool world = game.Running && session.Screen == AppScreen.Game;  // (Practice runs behind the lobby, drawn in its window: HangoutUi.cs)
             drawScale = world ? scale * WorldToUi : scale;
             if (world)
@@ -42,13 +42,14 @@ namespace Arena
                 DrawCrtLeaveBackdrop(Time.time);  // squashed with the screen, the lobby's then the menu's (LobbyCrtLeave.cs)
             else
                 DrawMenuBackground(Time.time);
-            GL.End();
+            Gl.End();
             GL.PopMatrix();
         }
 
         void DrawWorld()
         {
             UpdateJuice();  // visual effects catch up with this frame (Juice.cs)
+            StepFlameStreamLook();  // each stream's chain on this screen (FlameStreamLook.cs)
             UpdateDownedLooks();  // who went down or stood back up (DownedLooks.cs)
             if (ReplayHeldFrame())
                 return;  // hit-pause: last frame again
@@ -401,6 +402,7 @@ namespace Arena
             DrawWardenIntro(t);  // the Warden's entrance: its Lockdown cell (WardenIntro.cs)
             DrawVeinBeams(t);  // HemomancerLook.cs
             DrawRadiantOrbs(t);
+            DrawFlameStreams(t);  // the Flamethrower's (and its variants') streams, balls and particles (FlameStreamLook.cs)
             DrawLeechTendrils(t);
             DrawImplodeMark(t);
             DrawCollapseOver(t);  // the reworked Implosion: threads, sigils, the blast (ImplosionLook.cs)
@@ -969,10 +971,10 @@ namespace Arena
         {
             if (Event.current.type != EventType.Repaint || glMaterial == null || (uiGlBlocked && !pieceGlOn))
                 return false;  // (uiGlBlocked: the lobby sliding away, whose live models wait; LaunchIntro.cs)
-            glMaterial.SetPass(0);
+            Gl.Use(glMaterial);
             GL.PushMatrix();
             GL.LoadPixelMatrix();
-            GL.Begin(GL.TRIANGLES);
+            Gl.Begin();
             drawScale = scale;
             glAlpha = Ui.Alpha;  // models in a fading panel fade with it (the pause menu's run card, a window opening)
             if (pieceGlOn)  // a lobby piece arriving (LobbyEnter.cs): only its own models show, cut to its rect
@@ -994,7 +996,7 @@ namespace Arena
 
         void EndUiGl()
         {
-            GL.End();
+            Gl.End();
             GL.PopMatrix();
             glZoom = 1f;
             glAlpha = 1f;
@@ -1046,7 +1048,7 @@ namespace Arena
             }
             if (glAlpha < 1f)
                 glCur.a *= glAlpha;
-            GL.Color(glCur);
+            Gl.Color(glCur);
         }
 
         /// UI GL's opacity (BeginUiGl takes Ui.Alpha, EndUiGl puts it back to 1); the arena's own drawing is always 1.

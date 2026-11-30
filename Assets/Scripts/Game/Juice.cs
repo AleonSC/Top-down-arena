@@ -770,6 +770,8 @@ namespace Arena
                 OnKunaiThrow(b);  // the throwing arm whips and the hand empties; the fang draws its own dragon, no trail here (DragonFangLook.cs)
                 return;
             }
+            if (Game.IsFtWave(b.Kind))
+                return;  // a stream weapon's wave: its own flames, drops or curls (FlameStreamLook.cs)
             if (b.Kind == Defs.RodentShot || b.Kind == Defs.Senbon || b.Kind == Defs.PaperCrane)
                 return;  // a Rodent Minigun rodent (or a Senbon Seekers needle, which draws its own ink tail): no flash, trail or spark; it scampers off on its own (RodentMinigunLook.cs)
             ShotSeen s;
@@ -1270,6 +1272,7 @@ namespace Arena
             DrawFumaGlow();  // the Fuma Shuriken's trails and halos (FumaLook.cs)
             DrawArcShardGlow();  // the Orbit Shards' halos (ArcanistLook.cs)
             DrawGlyphGlow();  // the Glyph Stylus's glyphs' halos (GlyphStylusLook.cs)
+            DrawFlameStreamGlow();  // the streams', balls' and fire waves' light (FlameStreamLook.cs)
             bool crowded = partN > PartCalm;
             for (int i = 0; i < partN; i++)
             {
@@ -1492,7 +1495,7 @@ namespace Arena
                 recVerts.Add(v);
                 recCols.Add(glCur);
             }
-            GL.Vertex(v);
+            Gl.Vertex(v);
         }
 
         Material GlowMaterial()
@@ -1532,8 +1535,8 @@ namespace Arena
                     SwitchToGlow(false);
                     glow++;
                 }
-                GL.Color(recCols[i]);
-                GL.Vertex(recVerts[i]);
+                Gl.Color(recCols[i]);
+                Gl.Vertex(recVerts[i]);
             }
             return true;
         }
@@ -1546,9 +1549,9 @@ namespace Arena
                 pvGlowNow = on;  // first person: marked on the collected triangles (Views/Projection)
                 return;
             }
-            GL.End();
-            (on ? GlowMaterial() : glMaterial)?.SetPass(0);  // (null only in tools that draw without Unity)
-            GL.Begin(GL.TRIANGLES);
+            Gl.End();
+            Gl.Use(on ? GlowMaterial() : glMaterial);  // (null only in tools that draw without Unity)
+            Gl.Begin();
         }
 
         /// DrawWorld, after the arena's contents: the glow pass, recorded with the frame so a held frame replays it too.

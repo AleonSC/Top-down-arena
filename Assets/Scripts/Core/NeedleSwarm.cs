@@ -114,6 +114,7 @@ namespace Arena
                     p.NsLen[k] = 0f;
                     p.NsBound[k] = 0;
                     p.NsWrapAcc[k] = p.NsHurtT[k] = p.NsBleedT[k] = 0f;
+                    BroadcastSound(Sfx.NeedleReach);  // a tendril starts out (SpellWeaponSoundBank.cs)
                     return;
                 }
         }
@@ -220,7 +221,7 @@ namespace Arena
                 SpawnBullet(Defs.BloodShot, p.Pos + V2.FromAngle(a) * out_, V2.FromAngle(a) * NsBurstSpeed * (0.9f + 0.2f * ((i * 5) % n) / n), 0f, NsBurstLife, dmg, p.Id);
             }
             p.Run.ShotsFired += n;
-            BroadcastFx(FxKind.NeedleSwarm, p.Pos + V2.FromAngle(aim) * NsEdge, new V2(p.Id, 1f), NsBlood, n, 0.3f, Sfx.Throw);
+            BroadcastFx(FxKind.NeedleSwarm, p.Pos + V2.FromAngle(aim) * NsEdge, new V2(p.Id, 1f), NsBlood, n, 0.3f, Sfx.NeedleSpray);
         }
 
         /// Is there anything of a swarm to clear (ClearNeedleSwarm)?

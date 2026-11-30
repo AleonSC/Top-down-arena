@@ -566,18 +566,18 @@ namespace Arena
                     if (pvGlowOf[i] != glow)
                     {
                         glow = pvGlowOf[i];
-                        GL.End();
-                        (glow ? GlowMaterial() : glMaterial)?.SetPass(0);
-                        GL.Begin(GL.TRIANGLES);
+                        Gl.End();
+                        Gl.Use(glow ? GlowMaterial() : glMaterial);
+                        Gl.Begin();
                     }
                     PvEmit(i * 3, glow);
                 }
             }
             if (glow)
             {
-                GL.End();
-                glMaterial?.SetPass(0);
-                GL.Begin(GL.TRIANGLES);
+                Gl.End();
+                Gl.Use(glMaterial);
+                Gl.Begin();
             }
             pvV.Clear();
             pvC.Clear();
@@ -657,8 +657,8 @@ namespace Arena
                 else
                     c = new Color(c.r + (PvFog.R - c.r) * f, c.g + (PvFog.G - c.g) * f, c.b + (PvFog.B - c.b) * f, c.a);
             }
-            GL.Color(c);
-            GL.Vertex(new Vector3(v.x + pvShakeX, v.y + pvShakeY, 0f));
+            Gl.Color(c);
+            Gl.Vertex(new Vector3(v.x + pvShakeX, v.y + pvShakeY, 0f));
         }
     }
 }

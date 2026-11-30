@@ -33,7 +33,7 @@ namespace Arena
             float aim = toward.Length > 1f ? toward.Angle : p.Aim;  // along the cursor they pressed it at (their aim as the host last heard it can be a frame old)
             boShoves.Add(new BoShove { Owner = p.Id, Aim = aim, T = BoShoveWind });
             V2 dir = V2.FromAngle(aim);
-            BroadcastFx(FxKind.StaffShove, p.Pos, p.Pos + dir * BoShoveReachOf(p), BoStaffSage, BoShoveHalf, BoShoveTime + 0.45f, Sfx.SwingHeavy);
+            BroadcastFx(FxKind.StaffShove, p.Pos, p.Pos + dir * BoShoveReachOf(p), BoStaffSage, BoShoveHalf, BoShoveTime + 0.45f, Sfx.BoStaffShove);
         }
 
         /// Host, every tick: shoves that have finished their pull-back land. Everything in the bar (from your body out to its
