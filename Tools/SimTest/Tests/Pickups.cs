@@ -122,6 +122,18 @@ static partial class Program
         Run(s, dt, 0.3f);
         Check(!cg.Coins.ContainsKey(7202) && cg.Players[2].Gold == 120, "the client's screen agrees (its coins gone, its gold up)");
 
+        // A new vector drop skips a player whose stock is full (Coins.cs DropVectorAt): only their teammate gets a copy.
+        {
+            g.Coins.Clear();
+            g.Players[1].Vectors = g.Players[1].VectorCap;
+            g.Players[2].Vectors = 0;
+            typeof(Game).GetMethod("DropVectorAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(g, new object[] { new V2(1300f, 300f), Game.VectorDropSmall });
+            Check(!g.Coins.Values.Any(c => c.Vec && c.Owner == 1) && g.Coins.Values.Count(c => c.Vec && c.Owner == 2) == 1,
+                "a vector drop makes no copy for a full stock, one for a teammate with room");
+            g.Coins.Clear();
+        }
+
         // Coins in the snapshot (Coins.cs SyncCoins): resting coins are sent once, not every snapshot; the client still sees every
         // coin dropped, moved and taken, and a client that lost track is put right by the next full list.
         var sync = typeof(Game).GetMethod("SyncSnapshot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
