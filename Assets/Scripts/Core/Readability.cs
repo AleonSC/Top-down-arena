@@ -29,8 +29,10 @@ namespace Arena
         /// player, times the difficulty's Shooters at once.
         public int ShooterLimit => Math.Max(1, (int)Math.Round(Math.Min(8f, 4f + Wave / 6f) * (1f + 0.25f * (Math.Max(1, Players.Count) - 1)) * D(DiffKnob.Shooters)));
 
-        /// Does this enemy need a turn to shoot? Regular shooters do; bosses, melee and things that never fire don't.
-        static bool TakesTurns(Enemy e) => !IsSecurity(e.Type) && !e.Def.IsBoss && !e.Def.Melee && e.FireT < 50f && !Challenges.Own(e.Type) && !Zombies.Is(e.Type);  // (a room's mini-boss and shadows fire freely; a Spitter's glob isn't a bullet)
+        /// Does this enemy need a turn to shoot? Regular shooters do; bosses, melee and things that never fire don't. A dormant one
+        /// (asleep in an unseen room, DormantGroups.cs) neither queues nor holds a turn, or sleepers round the map would starve the
+        /// awake shooters (a woken room's Gas Grenadiers stood there without throwing).
+        static bool TakesTurns(Enemy e) => !e.Dormant && !IsSecurity(e.Type) && !e.Def.IsBoss && !e.Def.Melee && e.FireT < 50f && !Challenges.Own(e.Type) && !Zombies.Is(e.Type);  // (a room's mini-boss and shadows fire freely; a Spitter's glob isn't a bullet)
 
         readonly List<Enemy> turnScratch = new List<Enemy>();
 
