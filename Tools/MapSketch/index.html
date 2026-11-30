@@ -50,7 +50,7 @@ const TRAPS={slow:"#4da6ff",turret:"#ffb020",spike:"#ff3b3b"},GATE="#3fd6c4",GRI
 const CELL=600,GX0=-400,GY0=-400; // the game's grid lattice (Expansion.GridCell, GridX0/GridY0): a cell is a 6 x 6 tile room
 const PIECES=[["Single",[[0,0]]],["Domino",[[0,0],[1,0]]],["Line of 3",[[0,0],[1,0],[2,0]]],["Corner",[[0,0],[0,1],[1,1]]],["Line of 4",[[0,0],[1,0],[2,0],[3,0]]],
  ["Square",[[0,0],[1,0],[0,1],[1,1]]],["T",[[0,0],[1,0],[2,0],[1,1]]],["S",[[1,0],[2,0],[0,1],[1,1]]],["L",[[0,0],[0,1],[0,2],[1,2]]],
- ["Core",[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]]]]; // GridPieces.cs gridPieceBase order, then the 3 x 3 start core
+ ["Core",[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]]]; // GridPieces.cs gridPieceBase order, then the 3 x 2 start core
 const snapCell=(v,o)=>Math.round((v-o)/CELL)*CELL+o;
 function normCells(C){const mx=Math.min(...C.map(c=>c[0])),my=Math.min(...C.map(c=>c[1]));return C.map(c=>[c[0]-mx,c[1]-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0])}
 function cellsSize(C){return[Math.max(...C.map(c=>c[0]))+1,Math.max(...C.map(c=>c[1]))+1]}

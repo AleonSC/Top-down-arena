@@ -9,6 +9,16 @@ using Arena;
 // spots either side of them, a size cap, and a mix of shapes and kinds.
 static partial class Program
 {
+    // The first sealed mini-boss room waiting on the lattice (GridPieces.cs), or -1.
+    static int WaitingMini(List<ExpansionRoom> built)
+    {
+        var linked = Expansion.ConnectedAreas(built);
+        for (int i = 0; i < built.Count; i++)
+            if (built[i].Floating && built[i].Kind == RoomKind.Gatekeeper && !linked[i + 1])
+                return i;
+        return -1;
+    }
+
     static void ExpansionTest()
     {
         var none = new List<ExpansionRoom>();
@@ -275,25 +285,26 @@ static partial class Program
         // A new boss cycle places nodes only (owner, Nov 18: no floating shop, Black Market or Gatekeeper rooms; those come from room cards and mystery doors),
         // never fogged, the same on the client, adding no crowd and no spawns.
         var placeFloating = typeof(Game).GetMethod("PlaceFloatingRooms", flags);
-        int boughtNow = Expansion.BoughtCount(g.Expanded), allNow = g.Expanded.Count, nodesNow = g.Nodes.Count;
+        Func<Game, int> notMini = gg => gg.Expanded.Count - Expansion.GridMinisWaiting(gg.Expanded);  // (a sealed mini-boss room may be set waiting on the lattice: GridPieces.cs, below)
+        int boughtNow = Expansion.BoughtCount(g.Expanded), allNow = notMini(g), nodesNow = g.Nodes.Count;
         int waveHere = g.Wave;
         g.Wave = 11;
         float scale0 = g.ExpansionScale;
         placeFloating.Invoke(g, null);
         Run(s, dt, 3f, () => cg.Expanded.Count == g.Expanded.Count && cg.Nodes.Count == g.Nodes.Count);
-        Check(g.Expanded.Count == allNow && cg.Expanded.Count == allNow && Expansion.BoughtCount(g.Expanded) == boughtNow, "a new boss cycle places no floating rooms (no shop, Black Market or Gatekeeper)");
+        Check(notMini(g) == allNow && notMini(cg) == allNow && Expansion.BoughtCount(g.Expanded) == boughtNow, "a new boss cycle places no floating rooms (no shop, Black Market or Gatekeeper)");
         var newNodes = g.Nodes.Skip(nodesNow).ToList();  // (a node is skipped when the grown map has no room left for it, the big rule node most often)
         int newCount = newNodes.Count;
         Check(g.Nodes.Count(n => n.Kind == NodeKind.Shrine) >= 1 && newNodes.All(n => n.Kind == NodeKind.Shrine || n.Kind == NodeKind.Relic)
               && newNodes.All(n => !n.Hidden) && cg.Nodes.SequenceEqual(g.Nodes),
             "a new cycle places health shrines and its faction's relic nodes (owner Nov 20; no chest or rule nodes), none fogged, the same on the client");
         placeFloating.Invoke(g, null);
-        Check(g.Expanded.Count == allNow && g.Nodes.Count == nodesNow + newCount, "the same cycle places them only once");
+        Check(notMini(g) == allNow && Expansion.GridMinisWaiting(g.Expanded) <= 1 && g.Nodes.Count == nodesNow + newCount, "the same cycle places them only once");
         // A sealed room waiting on the lattice (the cycle's mini-boss room, GridPieces.cs): no crowd, no spawns, until a piece reaches it.
         {
             // (the game keeps one waiting, so use it; place one only if none does)
             bool waiting = Expansion.GridMinisWaiting(g.Expanded) > 0;
-            ExpansionRoom? mini = waiting ? (ExpansionRoom?)g.Expanded[g.Expanded.FindIndex(r => r.Floating)]
+            ExpansionRoom? mini = waiting ? (ExpansionRoom?)g.Expanded[WaitingMini(g.Expanded)]
                 : Expansion.GridMiniFor((int)typeof(Game).GetField("expandSeed", flags).GetValue(g), 1, g.Expanded, g.Nodes);
             Check(mini.HasValue, "a sealed mini-boss room waits on the lattice");
             if (mini.HasValue && !waiting) g.Expanded.Add(mini.Value);
@@ -303,7 +314,7 @@ static partial class Program
         var floatWorld = g.ExpansionWorld;
         Check(floatWorld.Areas.Skip(allNow + 1).All(a => a.Floating && a.Sealed) && Math.Abs(g.ExpansionScale - scale0) < 0.001f, "the room stays sealed and adds no crowd");
         {
-            int si = g.Expanded.FindIndex(r => r.Floating);
+            int si = WaitingMini(g.Expanded);  // (an earlier mini-boss room may already be reached: the core is small)
             var reach = si >= 0 ? Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).Where(o => { var m = new List<ExpansionRoom>(g.Expanded); m.AddRange(o.Rooms); return !Expansion.Build(m).Areas[si + 1].Sealed; }).ToList() : new List<Placement>();
             Check(reach.Count > 0, "a single cell can be built into the cell between, reaching it");
             if (reach.Count > 0)
