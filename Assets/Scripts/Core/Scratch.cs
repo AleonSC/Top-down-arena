@@ -46,6 +46,15 @@ namespace Arena
             return l;
         }
 
+        /// A copy of the players' ids (in id order). Give it back with `Free`.
+        List<int> SnapKeys(PlayerMap d)
+        {
+            var l = idLists.Rent();
+            foreach (int id in d.Keys)
+                l.Add(id);
+            return l;
+        }
+
         void Free(List<Enemy> l) => enemyLists.Return(l);
         void Free(List<int> l) => idLists.Return(l);
     }

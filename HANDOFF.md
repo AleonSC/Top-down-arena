@@ -101,7 +101,8 @@ notes (function names, message flow) are in `Docs/CodeNotes.md`, kept as a refer
   A guest's own game runs its ability cooldowns: a cooldown changed on the host only must reach it (`CutCooldown`, or
   `SendSlot` → `Msg.SlotSet`). A guest who drops keeps their seat and rejoins by name (`Rejoin.cs`: the whole match goes
   as `RunSnapshot` bytes, so a new `Game` field reaches a rejoiner by itself; a machine-local one belongs in `RejoinKeeps`).
-- **Rendering:** no sprites. The world is drawn with **GL immediate-mode triangles** in `OnPostRender`
+- **Rendering:** no sprites. The world is drawn with **GL triangles** in `OnPostRender`, through `Gl` (`GlBatch.cs`: each
+  Begin..End drawn as one mesh; PlayerPrefs `gl_batch` 0 for GL immediate mode)
   (arena 1600×900 scaled to the screen). The UI is **IMGUI** on a 1280×720 virtual canvas (`W`, `H`), scaled.
   Menus can draw game models on top of panels: `BeginUiGl()` / `UiModelAt(pos, zoom)` / `EndUiGl()` issue GL
   during IMGUI's Repaint (used by the lobby, the dev tools' enemy list and the pause menu).
@@ -319,7 +320,8 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Draw cost (lag):** `PERFRUN=70[,boss] PERFIDLE=50 Tools/Preview/shot.sh <name> hud 7 1 2` (`ShotPerf.cs`) plays a Quick
   Play breach wave (default the Twin Reapers' cult, two rooms built) with the bots standing still `PERFIDLE` s so a crowd
   builds, drawing every frame; every 2 s it prints enemies, particles, GL vertices a frame and draw ms, plus the top
-  vertex sources of one traced frame (`GL.Trace` in `Stubs.cs`). Unity's GL immediate mode pays per vertex, so the
+  vertex sources of one traced frame (`GL.Trace` in `Stubs.cs`), and the garbage a frame makes (drawing, and the host's sim at the end:
+  keep both near zero, a GC pause is a hitch). Every vertex still costs CPU, so the
   vertex count is what to cut (`OffScreen`, `SegsFor`, `CrowdTol` in `WorldRenderer.cs`; `PartCrowd` in `Juice.cs`; round-ended
   limbs use half discs, `Cap`/`HalfDisc` in `WardenLook.cs`). One frame: `CROWD=<n>` (a mob round you) with `VTXTRACE=1`. `PERFMAP=<n>`: on a grown
   map (the grid core and n pieces). Its stdout goes to `/dev/null` in `shot.sh`: run `mono shot.exe` in `Tools/Preview/out`.

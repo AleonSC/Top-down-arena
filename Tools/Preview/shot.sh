@@ -168,6 +168,10 @@ R=../../Assets/Scripts
 mkdir -p out
 mcs -langversion:7.2 -nowarn:414,169,649,219,618 -out:out/shot.exe Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs >/dev/null
 cd out
-mono shot.exe "$1" "${3:-6}" "${4:-12.2}" "${5:-1}" "$2" >/dev/null
+if [ -n "$PERFRUN$VTXTRACE" ]; then  # (their reports are the point: printed)
+  mono shot.exe "$1" "${3:-6}" "${4:-12.2}" "${5:-1}" "$2"
+else
+  mono shot.exe "$1" "${3:-6}" "${4:-12.2}" "${5:-1}" "$2" >/dev/null
+fi
 python3 ../shot.py "$1" "$1.png"
 echo "Tools/Preview/out/$1.png"

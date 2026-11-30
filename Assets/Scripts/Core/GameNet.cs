@@ -533,7 +533,7 @@ namespace Arena
                 all.Remove(id);
         }
 
-        void RemoveUnseen<T>(SortedDictionary<int, T> all)  // (the players)
+        void RemoveUnseen(PlayerMap all)  // (the players)
         {
             snapGone.Clear();
             foreach (int id in all.Keys)

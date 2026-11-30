@@ -149,9 +149,9 @@ namespace Arena
             }
             if (flash && muzzle.z > PvNear)
             {
-                GL.End();
-                GlowMaterial()?.SetPass(0);
-                GL.Begin(GL.TRIANGLES);
+                Gl.End();
+                Gl.Use(GlowMaterial());
+                Gl.Begin();
                 float cx = pvCx + muzzle.x / muzzle.z * pvFocal, cy = pvCy + muzzle.y / muzzle.z * pvFocal;
                 float r = pvFocal / muzzle.z * (shape == FpvVmShape.Gun ? 3.2f : 3.8f) * (0.6f + k * 0.6f);
                 var core = new Color(1f, 1f, 1f, 0.9f * k);
@@ -161,13 +161,13 @@ namespace Arena
                 {
                     float a0 = MathX.Tau * i / n + fpvVmSwings, a1 = MathX.Tau * (i + 1) / n + fpvVmSwings;
                     float r0 = r * (i % 2 == 0 ? 1f : 0.55f), r1 = r * ((i + 1) % 2 == 0 ? 1f : 0.55f);
-                    GL.Color(core); GL.Vertex(new Vector3(cx, cy, 0f));
-                    GL.Color(rim); GL.Vertex(new Vector3(cx + Mathf.Cos(a0) * r0, cy + Mathf.Sin(a0) * r0, 0f));
-                    GL.Color(rim); GL.Vertex(new Vector3(cx + Mathf.Cos(a1) * r1, cy + Mathf.Sin(a1) * r1, 0f));
+                    Gl.Color(core); Gl.Vertex(new Vector3(cx, cy, 0f));
+                    Gl.Color(rim); Gl.Vertex(new Vector3(cx + Mathf.Cos(a0) * r0, cy + Mathf.Sin(a0) * r0, 0f));
+                    Gl.Color(rim); Gl.Vertex(new Vector3(cx + Mathf.Cos(a1) * r1, cy + Mathf.Sin(a1) * r1, 0f));
                 }
-                GL.End();
-                glMaterial?.SetPass(0);
-                GL.Begin(GL.TRIANGLES);
+                Gl.End();
+                Gl.Use(glMaterial);
+                Gl.Begin();
             }
         }
 
@@ -225,8 +225,8 @@ namespace Arena
 
         void FpvVmOut(Vector3 v, Color c)
         {
-            GL.Color(c);
-            GL.Vertex(new Vector3(pvCx + v.x / v.z * pvFocal, pvCy + v.y / v.z * pvFocal, 0f));
+            Gl.Color(c);
+            Gl.Vertex(new Vector3(pvCx + v.x / v.z * pvFocal, pvCy + v.y / v.z * pvFocal, 0f));
         }
     }
 }
