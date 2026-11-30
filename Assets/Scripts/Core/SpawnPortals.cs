@@ -50,7 +50,7 @@ namespace Arena
     public partial class Game
     {
         readonly Dictionary<int, List<EnemyType>> portalCargo = new Dictionary<int, List<EnemyType>>();
-        readonly Dictionary<int, int[]> portalSquad = new Dictionary<int, int[]>();  // host: a squad portal's squad id and the next member's slot
+        readonly Dictionary<int, int[]> portalSquad = new Dictionary<int, int[]>();  // host: a squad portal's squad id, the next member's slot and the slot step
         readonly List<Enemy> scratchPortals = new List<Enemy>();
         int portalsThisWave, nextBurst;
         float lastBurstAt;
@@ -144,26 +144,75 @@ namespace Arena
 
         /// Host (SpawnSquadAt): a Line squad on a portal wave comes in through its own portal at its base spot: bigger and
         /// orange, it opens over the squad's warning and lets the members out in quick succession. Seal it and the members
-        /// still inside never come (paid out like a burst's).
+        /// still inside never come (paid out like a burst's). A Pincer squad splits between two of them on opposite sides of
+        /// the party, its members dealt out in turn (OpenPincerPortals).
         void OpenSquadPortal(SquadDef s, int squadId, V2 basePos)
         {
-            float r = Defs.Get(EnemyType.SpawnPortal).Radius;
-            V2 pos = ClearOfWalls(basePos);
-            if (!PortalFits(pos) || !ClearOfPlayers(pos))
-                pos = PortalSpot(r);
+            squadForms[squadId] = s.Form;
+            if (s.Form == SquadForm.Pincer)
+            {
+                OpenPincerPortals(s, squadId, basePos);
+                return;
+            }
+            OpenSquadPortalAt(SquadSpot(basePos), new List<EnemyType>(s.Members), squadId, 0, 1);
+            DoLog("squad: " + s.Name + " (portal)");
+        }
+
+        /// A Pincer squad: one portal at its base spot, one across the party from it; members 0, 2, 4... through the first,
+        /// 1, 3, 5... through the second (so Dusk and Dawn's two Mourners lead a side each).
+        void OpenPincerPortals(SquadDef s, int squadId, V2 basePos)
+        {
+            V2 a = SquadSpot(basePos);
+            V2 b = OppositeSpot(a);
+            var ca = new List<EnemyType>();
+            var cb = new List<EnemyType>();
+            for (int i = 0; i < s.Members.Length; i++)
+                (i % 2 == 0 ? ca : cb).Add(s.Members[i]);
+            OpenSquadPortalAt(a, ca, squadId, 0, 2);
+            OpenSquadPortalAt(b, cb, squadId, 1, 2);
+            DoLog("squad: " + s.Name + " (two portals)");
+        }
+
+        /// A squad portal's spot near pos: clear of walls and players, else a portal spot anywhere.
+        V2 SquadSpot(V2 pos)
+        {
+            pos = ClearOfWalls(pos);
+            return PortalFits(pos) && ClearOfPlayers(pos) ? pos : PortalSpot(Defs.Get(EnemyType.SpawnPortal).Radius);
+        }
+
+        /// Of a few portal spots, the one most across the party from a (a pincer's second side).
+        V2 OppositeSpot(V2 a)
+        {
+            V2 mid = PartyMiddle(ArenaMid), away = mid - a;
+            away = away.Length > 1f ? away.Normalized() : new V2(1f, 0f);
+            V2 best = a;
+            float bestScore = float.MinValue;
+            for (int k = 0; k < 16; k++)
+            {
+                int home;
+                V2 c = ClearOfWalls(SpawnSpot(SpawnPortals.Clearance, true, out home));
+                V2 d = c - mid;
+                float score = (d.Length > 1f ? d.Normalized().Dot(away) : 0f) - (ClearOfPlayers(c) ? 0f : 2f) - (PortalFits(c) ? 0f : 5f);
+                if (score > bestScore) { bestScore = score; best = c; }
+            }
+            return best;
+        }
+
+        /// One squad portal with this cargo; its members take slots first, first + step, ... in their squad.
+        Enemy OpenSquadPortalAt(V2 pos, List<EnemyType> cargo, int squadId, int firstSlot, int slotStep)
+        {
             var e = SpawnEnemyAt(EnemyType.SpawnPortal, pos, SpawnPortals.Appear, -1);
             e.Radius *= SpawnPortals.SquadScale;
             e.Phase = SpawnPortals.SquadOpening;
             e.PhaseT = SpawnPortals.SquadOpenTime;
             V2 to = PartyMiddle(ArenaMid) - e.Pos;
             e.Facing = to.Length > 1f ? to.Angle : 0f;
-            portalCargo[e.Id] = new List<EnemyType>(s.Members);
-            portalSquad[e.Id] = new[] { squadId, 0 };
-            squadForms[squadId] = s.Form;
+            portalCargo[e.Id] = cargo;
+            portalSquad[e.Id] = new[] { squadId, firstSlot, slotStep };
             portalsThisWave++;
             // The squad's warning round it (and its off-screen arrow: OffscreenMarkers.cs).
             BroadcastFx(FxKind.SquadWarn, e.Pos, e.Pos + V2.FromAngle(e.Facing) * 100f, SquadWarnColor, e.Radius * 2.4f, SpawnPortals.Appear + SpawnPortals.SquadOpenTime, Sfx.Summon);
-            DoLog("squad: " + s.Name + " (portal)");
+            return e;
         }
 
         /// The middle of the living players (or fallback when nobody is up).
@@ -298,7 +347,8 @@ namespace Arena
                             if (portalSquad.TryGetValue(e.Id, out sq))
                             {
                                 m.SquadId = sq[0];  // (a squad's member: it keeps with its squad, Variety.cs)
-                                m.SquadSlot = sq[1]++;
+                                m.SquadSlot = sq[1];
+                                sq[1] += sq[2];
                             }
                             e.PhaseT = SpawnPortals.IsSquad(e.Phase) ? SpawnPortals.SquadEmitEvery : SpawnPortals.EmitEvery;
                         }

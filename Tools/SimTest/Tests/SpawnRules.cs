@@ -110,6 +110,28 @@ static partial class Program
         typeof(Game).GetMethod("PortalSealed", flags).Invoke(g, new object[] { sp });
         g.Enemies.Remove(sp.Id);
         Check(g.PortalCargoCount() == 0 && g.Score == before + a.Members.Length * SpawnPortals.SealScore, "sealing a squad portal cancels the squad and pays for each member");
+        // A Pincer squad splits between two squad portals across the party, members dealt out in turn.
+        g.Enemies.Clear();
+        var pincer = new SquadDef { Name = "Test pincer", Form = SquadForm.Pincer, Members = new[] { EnemyType.Mourner, EnemyType.Mourner, EnemyType.Acolyte, EnemyType.Acolyte, EnemyType.Acolyte, EnemyType.Acolyte } };
+        foreach (var p in ps) p.Pos = Game.ArenaMid;
+        squadAt.Invoke(g, new object[] { pincer, null });
+        var pp = g.Enemies.Values.Where(e => e.Type == EnemyType.SpawnPortal).ToList();
+        float across = pp.Count == 2 ? (pp[0].Pos - Game.ArenaMid).Normalized().Dot((pp[1].Pos - Game.ArenaMid).Normalized()) : 1f;
+        Console.WriteLine("  pincer: {0} portals, {1} inside, sides dot {2:0.00}", pp.Count, g.PortalCargoCount(), across);
+        Check(pp.Count == 2 && pp.All(e => e.Phase == SpawnPortals.SquadOpening) && g.PortalCargoCount() == pincer.Members.Length && across < -0.3f,
+            "a Pincer squad opens two squad portals on opposite sides of the party");
+        for (int i = 0; i < 300 && g.PortalCargoCount() > 0; i++)
+        {
+            foreach (var p in ps) p.Pos = Game.ArenaMid;
+            foreach (var e in pp) e.Hp = e.MaxHp;
+            s[0].Poll(); g.FixedStep(dt, new PlayerInput()); g.Update(dt);
+            foreach (var e in g.Enemies.Values) if (e.Type != EnemyType.SpawnPortal) e.Hp = e.MaxHp;
+        }
+        var outP = g.Enemies.Values.Where(e => e.SquadId > 0 && e.Type != EnemyType.SpawnPortal).ToList();
+        var mourners = outP.Where(e => e.Type == EnemyType.Mourner).ToList();
+        bool split = mourners.Count == 2 && pp.Count == 2 && mourners.Select(m => pp.OrderBy(q => q.Pos.DistanceTo(m.Pos)).First().Id).Distinct().Count() == 2;
+        Check(outP.Count == pincer.Members.Length && outP.Select(e => e.SquadId).Distinct().Count() == 1 && outP.Select(e => e.SquadSlot).Distinct().Count() == outP.Count && split,
+            "both halves step out as one squad (slots " + string.Join(",", outP.Select(e => e.SquadSlot.ToString()).ToArray()) + "), a Mourner leading each side");
         var ring2 = new SquadDef { Name = "Riot", Form = SquadForm.RiotLine, Members = new[] { EnemyType.Grunt, EnemyType.Grunt } };
         g.Enemies.Clear();
         squadAt.Invoke(g, new object[] { ring2, null });

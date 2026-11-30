@@ -166,7 +166,7 @@ namespace Arena
                 basePos = breach.Value + breachIn * 80f;  // (a squad forms up a little further in: its back row stands behind it)
             else if (RoomsOn && !at.HasValue)
                 basePos = RoomsRandomSpot(80f);  // anywhere on the map, away from you (Rooms.cs)
-            if (!at.HasValue && !breach.HasValue && PortalsOn && s.Form == SquadForm.Line)
+            if (!at.HasValue && !breach.HasValue && PortalsOn && (s.Form == SquadForm.Line || s.Form == SquadForm.Pincer))
             {
                 OpenSquadPortal(s, id, basePos);  // a portal wave: the squad comes through its own portal (SpawnPortals.cs)
                 return;

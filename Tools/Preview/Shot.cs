@@ -557,6 +557,14 @@ static partial class Shot {
         pput(EnemyType.Brute, sqb.Pos + sf * 60f).Facing = sqb.Facing;
         pput(EnemyType.Brute, sqb.Pos + sf * 120f + sf.Orthogonal() * 25f).Facing = sqb.Facing;
       }
+      if (Environment.GetEnvironmentVariable("SQUADPINCER") != null) {  // SQUADPINCER=1: a Pincer squad's two portals opening across the party (Core/SpawnPortals.cs OpenPincerPortals)
+        pg.Enemies.Clear(); pg.Effects.Clear();
+        var opp = typeof(Game).GetMethod("OpenSquadPortal", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var pin = new SquadDef { Name = "Dusk and Dawn", Form = SquadForm.Pincer, Members = new[] { EnemyType.Mourner, EnemyType.Mourner, EnemyType.Acolyte, EnemyType.Acolyte, EnemyType.Acolyte, EnemyType.Acolyte } };
+        opp.Invoke(pg, new object[] { pin, 903, new V2(240f, 300f) });
+        foreach (var pe in pg.Enemies.Values) { pe.SpawnT = 0f; pe.Spawning = false; pe.Disp = pe.Pos; phase(pe, SpawnPortals.SquadOpening, 1.0f); }
+        foreach (var fx in pg.Effects) fx.T = 1.0f;
+      }
       if (Environment.GetEnvironmentVariable("PORTALSURGE") != null) foreach (var o in new[] { a, b, c }) o.Winding = true;  // PORTALSURGE=1: a surge is on (faster chase, more bits)
       var sealAt = Environment.GetEnvironmentVariable("PORTALSEAL");  // PORTALSEAL=<0-1>: a portal shot closed that far through its flash, by the opening one
       if (sealAt != null) pg.Effects.Add(new Effect { Kind = FxKind.PortalSeal, Pos = new V2(1050f, 330f), Color = new Rgba(0.78f, 0.35f, 1f), Radius = d.Radius, Dur = SpawnPortals.SealFx, T = SpawnPortals.SealFx * float.Parse(sealAt, System.Globalization.CultureInfo.InvariantCulture) });
