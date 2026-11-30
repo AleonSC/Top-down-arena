@@ -9,8 +9,8 @@ namespace Arena
     /// you back from your aim.
     /// Sprint: keep holding the key that started the dodge for SprintHold s and you burst into a sprint, SprintBoost faster,
     /// fading back to walking pace over SprintTime. A tap doesn't. Your own game only (it moves you), so nothing is sent.
-    /// Wall kick: a Dodge that runs into a wall or a solid prop bounces off it (the dash reflects and carries on) and the
-    /// dodge cooldown comes back at once, for one free dodge within DodgeCd. That free dodge can't kick again. Msg.Dodge
+    /// Wall kick: a Dodge that runs into a wall or a solid prop stops on it (a gold ring, no bounce) and the dodge
+    /// cooldown comes back at once, for one free dodge within DodgeCd, aimed wherever you like. That free dodge can't kick again. Msg.Dodge
     /// says when a dodge is the free one, so the host lets it in under the cooldown.
     public partial class Game
     {
@@ -30,9 +30,6 @@ namespace Arena
         public int Dodges;      // your own game: dodges made, counted up (the floor's burst ripple watches it; FloorGridLook.cs)
         public V2 DodgeFrom;    // your own game: where the last dodge started
         public const float KickMinPush = 0.5f, KickFacing = 0.35f;  // a push-out this many px, this square against the dash (dot), is a wall hit
-        public const float KickReach = 70f;  // a Dodge ending this close short of a wall stretches on to it and kicks
-        public const float KickDist = 150f, KickTime = 0.13f;  // the kickoff: a fresh dash this far, this fast (the Dodge is 95 px in 0.11 s)
-        bool kickReached;       // your own game: this Dodge already stretched on to a wall (once a dodge)
         bool kickDash;          // your own game: the dash running now is a Dodge that can still kick off a wall
         V2 kickDir;             // the Dodge's DashDir (another dash taking over changes it)
         float kickFreeT;        // your own game: seconds left to use the free dodge a wall kick gave back
@@ -78,7 +75,6 @@ namespace Arena
             bool free = kickFreeT > 0f;  // the dodge a wall kick gave back: it can't kick again
             kickFreeT = 0f;
             kickDash = !free;
-            kickReached = false;
             kickDir = dir;
             Dodges++;
             DodgeFrom = me.Pos;
@@ -101,7 +97,7 @@ namespace Arena
         }
 
         /// Your own game, after a push out of walls or props: `want` is where you were before it. A Dodge pushed back
-        /// square against its way bounces off (one bounce a dodge) and gives the cooldown back.
+        /// square against its way stops on the wall (one kick a dodge) and gives the cooldown back.
         void WallKick(Player me, V2 want)
         {
             if (!kickDash || DashT <= 0f || me.Downed || DashDir.X != kickDir.X || DashDir.Y != kickDir.Y)
@@ -113,43 +109,15 @@ namespace Arena
             float d = DashDir.Dot(n);
             if (d > -KickFacing)
                 return;  // glancing along the wall: slide on
-            DashDir = (DashDir - n * (2f * d)).Normalized();
-            DashT = KickTime;  // kick off harder than the dodge came in
-            dashSpeed = KickDist / KickTime;
+            DashT = 0f;  // the dash ends on the wall; the free dodge goes wherever you steer it
             kickDash = false;
             dodgeCd = 0f;
             kickFreeT = Defs.KitDodgeCd(me.Kit);
             WallKicks++;
             WallKickAt = me.Pos - n * me.Def.HitR;
-            Dodges++;  // the floor ripples again (FloorGridLook.cs)
-            DodgeFrom = me.Pos;
             AddFx(FxKind.Ring, WallKickAt, new Rgba(1f, 0.85f, 0.45f), 26f, 0.25f);
             Sounds.Add(Sfx.DodgeSwish);
             DrillNoteKick();  // the Wall Kick drill (DrillGame.cs)
-        }
-
-        /// Your own game, each dash tick before it moves: a kick-ready Dodge about to end with a wall within KickReach
-        /// straight ahead runs on until it reaches it (then WallKick bounces it off).
-        void KickReachOn(Player me, float dt)
-        {
-            if (!kickDash || kickReached || DashT > dt || DashDir.X != kickDir.X || DashDir.Y != kickDir.Y)
-                return;
-            float r = me.Def.HitR + PropPad, step = 6f;
-            for (float s = step; s <= KickReach + step * 0.5f; s += step)
-            {
-                V2 p = me.Pos + DashDir * (dashSpeed * DashT + s);
-                V2 o = p;
-                if (Props.Count > 0 || LayoutOn)
-                    o = PushOutOfProps(o, r);
-                if (Walled)
-                    o = KeepInArena(o, me.Def.BodyR);
-                V2 push = o - p;
-                if (push.Length < KickMinPush || DashDir.Dot(push.Normalized()) > -KickFacing)
-                    continue;
-                kickReached = true;
-                DashT += (s + step) / dashSpeed + dt;  // a little past it, and a tick more, so the dash is still on when the push-out registers the hit
-                return;
-            }
         }
 
         /// Host: a client dodged. They are invulnerable from now on for a moment.

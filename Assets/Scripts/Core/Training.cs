@@ -32,7 +32,7 @@ namespace Arena
             new TrainingDrill { Group = "MOVEMENT", Key = "dodge", Name = "Dodge", Keys = new[] { "CTRL" }, Gold = 20f, Silver = 30f, Built = true, Steps = DodgeSteps, StepNoun = "WALLS",
                 Goal = "Dodge through six bullet walls", Copy = "A dodge is a short dash with a blink of invulnerability. Dodge just as the wall reaches you." },
             new TrainingDrill { Group = "MOVEMENT", Key = "wallkick", Name = "Wall Kick", Keys = new[] { "CTRL", "HOLD CTRL" }, Gold = 15f, Silver = 25f, Built = true, Steps = KickSteps, StepNoun = "STEPS",
-                Goal = "Kick off three walls, reach the flag", Copy = "Dodge into a lit wall to bounce off it, with a free dodge back. Hold the key after a dodge to sprint." },
+                Goal = "Kick off three walls, reach the flag", Copy = "Dodge into a lit wall to get a free dodge back. Hold the key after a dodge to sprint." },
             new TrainingDrill { Group = "COMBAT", Key = "shoot", Name = "Shoot", Keys = new[] { "LMB" }, Gold = 25f, Silver = 40f, Built = true, Steps = ShootSteps, StepNoun = "TARGETS",
                 Goal = "Break twelve targets", Copy = "Hold left click to fire. The first stand still; then they slide, faster each time." },
             new TrainingDrill { Group = "COMBAT", Key = "parry", Name = "Parry", Keys = new[] { "RMB" }, Gold = 25f, Silver = 35f, Built = true, Steps = ParrySteps, StepNoun = "SHOTS",
