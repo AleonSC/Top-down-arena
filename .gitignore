@@ -29,3 +29,4 @@ Tools/SoundCheck/*.exe
 __pycache__/
 Tools/EnemyForge/out/
 Tools/EnemyForge/Enemy Forge/
+.claude/worktrees/
