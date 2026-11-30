@@ -437,7 +437,9 @@ namespace Arena
                 }
             }
             int mod = ExpandingOn && InArmsRoom(me) ? BotModPick(me) : -1;  // the Arms Dealer: the best mod it can pay for (BotShopping.cs)
-            if (mod >= 0 && botShopIdle < 2)
+            if (ExpandingOn && InBlackMarketRoom(me) && BotWantsTurret(me) && botShopIdle < 2)
+                Shop(ShopAction.BuyBuild, (int)BuildKind.Turret);  // the Black Market: a Turret, placed in the build break
+            else if (mod >= 0 && botShopIdle < 2)
                 Shop(ShopAction.BuyMod, mod);
             else if (best >= 0 && botShopIdle < 2)
                 Shop(ShopAction.Buy, best);

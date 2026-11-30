@@ -89,6 +89,9 @@ namespace Arena
             bot.S.Game.BotLevel = skill;
         }
 
+        /// How it plays (BotPersonality.cs): its lobby key cycles them.
+        public void SetStyle(PartyBot bot, BotStyle style) => bot.S.Game.BotStyle = style;
+
         /// A new random class, weapon and 1st ability for it (the role stays).
         public void Shuffle(PartyBot bot)
         {

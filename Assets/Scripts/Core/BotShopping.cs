@@ -18,6 +18,8 @@ namespace Arena
             bool hurt = me.Hp < me.MaxHp * 0.6f;
             if (HasMedicRoom && (hurt || !me.ReviveToken && me.Gold >= RevivePrice + 60))
                 return Arena.RoomKind.Medic;
+            if (HasBlackMarketRoom && BotWantsTurret(me))
+                return Arena.RoomKind.BlackMarket;
             if (HasShopRoom)
                 for (int i = 0; i < ShelfCount(me); i++)
                     if (me.Shelf[i] >= 0 && !Sold(me, i) && Price(me.Shelf[i]) <= me.Gold && Upgrades.Available(me.Shelf[i], OfferFor(me))
@@ -83,7 +85,35 @@ namespace Arena
             return best;
         }
 
+        /// A Turret is worth buying: none in the stash, fewer than the most it may have up, gold for it and some to spare.
+        bool BotWantsTurret(Player me) => me.Stash[(int)BuildKind.Turret] == 0 && TurretsOf(me.Id) < Market.TurretsEach
+            && me.Gold >= Market.Prices[(int)BuildKind.Turret] + 40;
+
+        float botPlaceT;  // the bot's clock at its last try to place a trap
+
+        /// In the build break, a Turret in the stash goes down: the first free spot (Expansion.PlaceSpot) in rings round the
+        /// hub's middle, where the fighting is (from the bot block in Game.cs).
+        void BotPlaceTurret(Player me)
+        {
+            if (!ExpandingOn || !ExpandOpen || me.Downed || me.Stash[(int)BuildKind.Turret] == 0 || TurretsOf(me.Id) >= Market.TurretsEach || botT - botPlaceT < 1f)
+                return;
+            botPlaceT = botT;
+            V2 mid = ExpansionWorld.Areas.Length > 0 ? ExpansionWorld.Areas[0].Mid : ArenaMid;
+            for (int ring = 1; ring <= 4; ring++)
+                for (int k = 0; k < 8; k++)
+                {
+                    V2 at = mid + V2.FromAngle(MathX.Tau * (k + 0.5f * ring) / 8f + me.Id) * (Market.PlaceClear * ring);
+                    at = new V2((float)Math.Round(at.X / Expansion.Step) * Expansion.Step, (float)Math.Round(at.Y / Expansion.Step) * Expansion.Step);  // (on the grid)
+                    if (Expansion.PlaceSpot(ExpansionWorld, Placed, at, out _))
+                    {
+                        PlaceBuild(BuildKind.Turret, (int)at.X, (int)at.Y);
+                        return;
+                    }
+                }
+        }
+
         /// Tests.
+        public bool BotWantsTurretNow(Player me) => BotWantsTurret(me);
         public int BotModFor(Player me) => BotModPick(me);
         public Arena.RoomKind? BotVendorFor(Player me) => BotVendorWanted(me);
     }

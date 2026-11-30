@@ -546,7 +546,7 @@ namespace Arena
 
         static void LobbyLabel(Rect r, string text, Color ink) => Ui.Label(new Rect(r.x, r.y, r.width, r.height), text, 10, ink, TextAnchor.MiddleCenter, true);
 
-        /// A bot's keys on its party card (the host's): its skill (click to change), a new random loadout, and remove.
+        /// A bot's keys on its party card (the host's): its style and skill (click to change), a new random loadout, and remove.
         void DrawBotButtons(Rect r, PartyBots.PartyBot bot)
         {
             bool calm = fxReduced;
@@ -564,6 +564,10 @@ namespace Arena
             x -= 62f;
             if (DkKey(new Rect(x, r.y + 8f, 58f, 20f), bot.Skill.ToString().ToUpper(), false, calm, size: 11, minSize: 8))
                 partyBots.SetSkill(bot, bot.Skill == BotSkill.Casual ? BotSkill.Good : bot.Skill == BotSkill.Good ? BotSkill.Expert : BotSkill.Casual);
+            x -= 74f;
+            var style = bot.S.Game.BotStyle;  // how it plays (BotPersonality.cs): click for the next
+            if (DkKey(new Rect(x, r.y + 8f, 70f, 20f), style.ToString().ToUpper(), false, calm, size: 11, minSize: 7))
+                partyBots.SetStyle(bot, (BotStyle)(((int)style + 1) % 4));
         }
 
         /// An empty seat: a dashed frame, "OPEN SLOT" and (for the host, while there is room) the "+ ADD A BOT" key.

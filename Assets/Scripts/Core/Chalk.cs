@@ -259,6 +259,52 @@ namespace Arena
             return true;
         }
 
+        // --- The smart bot's loops (Docs/BotAi.md) -------------------------------------------------------------------------
+
+        const float BotLoopR = 85f;  // the circle a bot draws round a group (its 534 px of line fit in the ink)
+        bool botLooping;
+        float botLoopA, botLoopDone, botLoopCd;
+        V2 botLoopAt;
+
+        /// The smart bot with the Spirit Chalk (from SmartBot): with three or more enemies bunched in reach (no boss: the
+        /// pen doesn't hold one), it draws a ring round them, the cursor going round a little slower than the chalk's tip
+        /// can follow, and lets go once round with a little overlap; WeaponDef.BotAlt then sets it alight.
+        void BotChalkLoop(Player me, float dt, Enemy target, ref V2 aimAt, ref bool firing)
+        {
+            if (me.Weapon.Id != WeaponId.SpiritChalk)
+            {
+                botLooping = false;
+                return;
+            }
+            botLoopCd -= dt;
+            if (botLoopCd > 0f)
+            {
+                firing = false;  // a ring just drawn: hold the line, or fresh ink rubs out its start (the cap) before it seals
+                return;
+            }
+            if (!botLooping)
+            {
+                if (target == null || target.Def.IsBoss || EnemiesNear(target.Pos, BotLoopR) < 3 || target.Pos.FartherThan(me.Pos, ChalkReach(me) - BotLoopR - 20f))
+                    return;
+                botLooping = true;
+                botLoopAt = target.Pos;
+                botLoopA = (me.Pos - target.Pos).Angle;  // start on the near side
+                botLoopDone = 0f;
+            }
+            float step = ChalkSpeed * 0.8f / BotLoopR * dt;
+            botLoopA += step;
+            botLoopDone += step;
+            aimAt = botLoopAt + V2.FromAngle(botLoopA) * BotLoopR;
+            firing = botLoopDone < MathX.Tau + 0.35f;
+            if (!firing)
+            {
+                botLooping = false;  // round: let go (the loop seals itself)
+                botLoopCd = ChalkSeal + 0.5f;
+            }
+        }
+
+        public int BotLoopsStarted => botLooping ? 1 : 0;  // (tests)
+
         /// WeaponDef.BotAlt: set a loop alight once it has penned something in (an unlit loop of yours and a penned
         /// enemy; the host spends nothing if they turn out to be apart).
         static bool SpiritChalkBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)

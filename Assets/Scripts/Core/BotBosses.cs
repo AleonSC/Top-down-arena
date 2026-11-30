@@ -199,7 +199,7 @@ namespace Arena
                 c += 0.7f;
             if (botMoonSun != null && MoonInTheWay(p, botMoonSun.Pos, 24f))
                 c += 0.5f;
-            return c;
+            return c + ColVolleyPlace(p);
         }
 
         /// The Eclipse's moon is on the line from `from` to `to` (pad: how close counts).
@@ -208,6 +208,23 @@ namespace Arena
             V2 m = MoonPos(botMoonSun, botMoonSun.Pos);
             return m.DistanceToSegment(from, to) < MoonRadius + pad && m.DistanceSq(from) < to.DistanceSq(from);
         }
+
+        /// The Colossus is throwing its rock volleys (ColossusFire's turns): three slow red shots aimed at you.
+        static bool ColVolleys(ColossusState c) => c.TransT <= 0f && c.ChargeLeft <= 0f && !c.Stagger && c.HoldT <= 0f
+            && (c.Stage == ColStage.LastStand || c.Stage == ColStage.Awakening && (c.Turn == ColTurn.Rest || c.Turn == ColTurn.Boulders)
+                || c.Stage == ColStage.Crumbling && c.Turn == ColTurn.Rest);
+
+        /// While it throws them, farther off is better: a slow shot from far gives more time, and the fan's gaps are wider.
+        float ColVolleyPlace(V2 p)
+        {
+            var e = TheColossus();
+            if (e == null || e.Colossus == null || !ColVolleys(e.Colossus))
+                return 0f;
+            float d = p.DistanceTo(e.Pos) - e.Radius;
+            return d < ColVolleyKeep ? 0.4f * (ColVolleyKeep - d) / ColVolleyKeep : 0f;
+        }
+
+        const float ColVolleyKeep = 340f;
 
         /// True when shooting `at` from here does no good: its guard would send the shot back, or the moon would soak it.
         bool BossReadHoldFire(Player me, Enemy at) => at != null

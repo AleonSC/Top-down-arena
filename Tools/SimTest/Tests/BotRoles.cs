@@ -82,6 +82,16 @@ static partial class Program
         Run(s, dt, 2f);
         Check(medkit && g.BotGadgetUses > uses1, "bot gadgets: a hurt bot uses its Medkit, and lobs a Grenade into a crowd");
 
+        // Pits (BotTerrain.cs): a step into one is danger; with a shoving weapon (this Tank's Scattergun) the bot lines
+        // up on the far side of an enemy from a pit, to drive it in.
+        {
+            V2 pitAt = a.Pos + new V2(150f, 0f);
+            var pits = new[] { new Solid { Pos = pitAt, HW = 40f, HH = 40f } };
+            float inPit = Game.BotPitDanger(pits, pitAt, 12f), beside = Game.BotPitDanger(pits, pitAt + new V2(0f, 120f), 12f);
+            float behind = Game.BotShovePlace(pits, bot, a, a.Pos - new V2(120f, 0f)), wrong = Game.BotShovePlace(pits, bot, a, a.Pos + new V2(0f, 120f));
+            Check(inPit > 0f && beside == 0f && behind < wrong, "bot terrain: a pit is danger, and a shoving bot lines up to drive its target into one");
+        }
+
         // Callouts (BotCallouts.cs): a lobby bot says it's down, once, in the run chat; the others say nothing.
         foreach (var o in g.Enemies.Values) o.Hp = 0f;
         ally.Pos = center + new V2(600f, 0f);
@@ -100,6 +110,39 @@ static partial class Program
         bool once = s[0].Chat.Count == before + 1;
         bot.Downed = false; bot.Hp = bot.MaxHp;
         Check(quiet && said && once, "bot callouts: a lobby bot says \"I'm down!\" once in the run chat; other bots don't talk");
+        foreach (var x in s) x.Leave("");
+        BotChalkLoopTest(dt);
+    }
+
+    /// The Spirit Chalk bot (Chalk.cs BotChalkLoop): it rings a bunched group in ink, the ring pens them, and it sets the ring alight.
+    static void BotChalkLoopTest(float dt)
+    {
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
+        V2 center = new V2(Game.Width / 2f, Game.Height / 2f);
+        var (s, g, bot) = BotWeaponSetup(dt, BotSkill.Good, Role.Healer, 2, Kit.Summoner);
+        foreach (var o in g.Enemies.Values) o.Hp = 0f;
+        Run(s, dt, 0.2f);
+        bot.Pos = center;
+        var group = new System.Collections.Generic.List<Enemy>();
+        for (int k = 0; k < 4; k++)
+        {
+            var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, center + new V2(220f + (k % 2) * 30f, (k / 2) * 30f - 15f), 0f, -7, false });
+            e.SpawnT = 0f; e.MaxHp = e.Hp = 5000f;
+            group.Add(e);
+        }
+        var spots = group.Select(e => e.Pos).ToList();
+        bool penned = false, lit = false;
+        for (float t = 0f; t < 8f && !(penned && lit); t += dt)
+        {
+            for (int k = 0; k < group.Count; k++) { group[k].Hp = Math.Max(group[k].Hp, 1000f); group[k].Pos = spots[k]; }  // (held still: the ring is drawn round where they stand)
+            bot.Pos = center;
+            Run(s, dt, dt);
+            penned |= group.Any(e => e.PenId != 0);
+            lit |= group.Any(e => e.BurnT > 0f);
+        }
+        Console.WriteLine("  chalk bot: penned {0}, set alight {1}", penned, lit);
+        Check(penned && lit, "bot chalk: a Spirit Chalk bot rings a bunched group in ink and sets the ring alight");
         foreach (var x in s) x.Leave("");
     }
 }

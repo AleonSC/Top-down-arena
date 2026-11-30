@@ -1,6 +1,6 @@
 # Bot AI overhaul
 
-Status: **all steps built** (0-2 Nov 29, 3-14 Nov 30, 2026; protocol 574 for step 8's `IsBot` in the snapshot). Code:
+Status: **all steps and open ends built** (0-2 Nov 29, 3-14 and the open ends Nov 30, 2026; protocol 574 for step 8's `IsBot` in the snapshot). Code:
 `Core/BotBrain.cs` and the `Bot*.cs` files next to it (CODEMAP "Bots, Boss Lab, lobby bots"). Open ends at the bottom.
 
 ## Measuring
@@ -85,9 +85,19 @@ What the numbers say:
     without waiting), Cautious (farther, wider margin, cover sooner), Support (stays by the most hurt teammate, always
     revives); the F1 and lab bots stay Balanced.
 
-## Open ends
+## Open ends (done Nov 30, after steps 3-14)
 
-- The Colossus's volleys (above); Quick Play's boss health against a wave-20 team (a balance call).
-- The Scattergun bot (Point-blank timing without standing in the boss's face); Spirit Chalk loops; One-way doors; shoving into pits.
-- Black Market buildables (traps, teleporters) are bought but never placed by bots.
-- Styles aren't shown anywhere (the lobby's bot row could name them).
+- ✅ **The Colossus's volleys:** while it throws them, a bot keeps 340 px off its edge (`BotBosses.cs` `ColVolleyPlace`):
+  over 8 runs each, side by side, downs 4.4 -> 3.3, taken 1778 -> 1589, its health left 20% -> 12%.
+- ✅ **The Scattergun:** point blank (105 px) on small fry; a boss or a heavy is kept at its range (150 doubled the
+  Tank's downs).
+- ✅ **Spirit Chalk loops** (`Chalk.cs` `BotChalkLoop`): with three or more bunched in reach (no boss), the bot draws a
+  ring round them, then holds the line while it seals; its Alt rule sets it alight. Test in `botroles`.
+- ✅ **One-way doors:** nothing to do: the routes already cross them only the way they open (`SteerDir`, OneWayDoors.cs).
+- ✅ **Shoving into pits** (`BotTerrain.cs` `ShovePlace`): a bot with a shoving weapon lines up on the far side of a
+  regular enemy from a pit near it.
+- ✅ **Black Market:** a bot with gold and fewer than 3 Turrets up walks to the Black Market, buys one and places it in
+  the build break, on the grid in rings round the hub's middle (`BotShopping.cs`). The landmine and slow field do
+  nothing yet and the teleporter needs two rooms, so bots leave those.
+- ✅ **Styles shown:** a key on each lobby bot's card shows its style and cycles it (LobbyUi.cs `DrawBotButtons`).
+- **Left for the owner:** Quick Play's boss health against a wave-20 team (a balance call, numbers above).

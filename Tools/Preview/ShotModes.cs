@@ -239,11 +239,12 @@ static partial class Shot {
         if (one) Profile.Current.VariantTiers[Defs.Weapon(Role.Tank, Kit.Knight, 1).Name] = 1;
         set("ascOpen", int.Parse(Environment.GetEnvironmentVariable("VARSLOT") ?? "1"));  // VARSLOT=<n>: which weapon key's window
       }
-      // BOTS=1: Aleon's seat is a bot (the host's skill, MIX and remove keys on its card); BOTS=edit: the host is also choosing that bot's loadout (its name box over the preview).
+      // BOTS=1: Aleon's seat is a bot (the host's style, skill, MIX and remove keys on its card); BOTS=edit: the host is also choosing that bot's loadout (its name box over the preview).
       if (Environment.GetEnvironmentVariable("BOTS") != null) {
         host.Lobby[2] = new LobbyEntry { Id = 2, Name = "Bot 1", Role = Role.Healer, Kit = Kit.Hemomancer, Weapon = 0, Ability = 0, Ready = true, Rank = 3 };
         var pbs = (PartyBots)typeof(ArenaApp).GetField("partyBots", f2).GetValue(app);
         var bs = new Session(); bs.MyId = 2; bs.Lobby[2] = host.Lobby[2];
+        bs.Game.BotStyle = BotStyle.Support;  // (its style key reads SUPPORT)
         pbs.Bots.Add(new PartyBots.PartyBot { S = bs, Skill = BotSkill.Good, Name = "Bot 1" });
         if (Environment.GetEnvironmentVariable("BOTS") == "edit") set("editBotId", 2);
       }

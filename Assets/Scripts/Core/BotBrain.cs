@@ -149,6 +149,7 @@ namespace Arena
 
             bool aimSettled = BotAim(me, sk, dt, ref shootAt, pref, ref aimAt);
             firing = BotFire(me, sk, dt, shootAt, pref, aimSettled, ref aimAt);
+            BotChalkLoop(me, dt, target, ref aimAt, ref firing);  // a Spirit Chalk ring round a group (Chalk.cs)
             BotUpT += dt;
             if (firing)
             {
@@ -255,6 +256,8 @@ namespace Arena
             float reach = WeaponRange(me);
             if (!me.Weapon.Melee && reach > 60f && pref > reach * 0.85f)
                 pref = reach * 0.85f + (target != null ? target.Radius : 0f);  // never stand farther off than the weapon reaches (a short Spirit Fan)
+            if (me.Weapon.Id == WeaponId.Scattergun && target != null && !target.Def.IsBoss && !target.Def.Heavy)
+                pref = Math.Min(pref, 105f);  // point blank (double damage within 120 px) on the small fry; a boss or a heavy is kept at its range
             if (me.Weapon.Melee)  // in swinging distance of the target's edge
                 pref = MeleeReach(me, MeleeRange(me.Weapon.Id)) * 0.7f + (target != null ? target.Radius : 0f);
             if (downed != null && RoomsOn)
@@ -1184,6 +1187,7 @@ namespace Arena
                 position += BossReadPlace(me, p);  // round a guard's side (BotBosses.cs)
                 position += RolePlace(me, p);  // a Tank in front, the others behind it (BotRoles.cs)
                 position += CoverPlace(me, p);  // hurt: behind cover (BotTerrain.cs)
+                position += ShovePlace(me, p);  // a shoving weapon: drive it toward a pit
                 if (me.Hp < me.MaxHp * 0.7f)  // hurt: Sanctuary's healing pools are worth standing in (Paths.cs)
                     foreach (var pt in Patches.Values)
                         if (pt.Kind == PatchKind.Heal && pt.Pos.CloserThan(p, pt.Radius - 10f))
