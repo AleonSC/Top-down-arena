@@ -108,7 +108,7 @@ namespace Arena
                 fan.Ang[n++] = Wrap(a0 - Eps); fan.Ang[n++] = Wrap(a0 + Eps);
                 fan.Ang[n++] = Wrap(a1 - Eps); fan.Ang[n++] = Wrap(a1 + Eps);
             }
-            Array.Sort(fan.Ang, 0, n);
+            SortAngles(fan.Ang, n);  // (not Array.Sort: under Mono it makes 128 B of garbage a call, once per light a frame)
             for (int i = 0; i < n; i++)
             {
                 float dx = (float)Math.Cos(fan.Ang[i]), dy = (float)Math.Sin(fan.Ang[i]);
@@ -204,6 +204,35 @@ namespace Arena
             lx0[ln] = x0 + ex * t0; ly0[ln] = y0 + ey * t0;
             lx1[ln] = x0 + ex * t1; ly1[ln] = y0 + ey * t1;
             ln++;
+        }
+
+        /// Sorts a[0..n) ascending in place, making no garbage (a heap sort: no recursion, n log n).
+        static void SortAngles(float[] a, int n)
+        {
+            for (int i = n / 2 - 1; i >= 0; i--)
+                SiftDown(a, i, n);
+            for (int end = n - 1; end > 0; end--)
+            {
+                float top = a[0];
+                a[0] = a[end];
+                a[end] = top;
+                SiftDown(a, 0, end);
+            }
+        }
+
+        static void SiftDown(float[] a, int i, int n)
+        {
+            float v = a[i];
+            for (int c = 2 * i + 1; c < n; c = 2 * i + 1)
+            {
+                if (c + 1 < n && a[c + 1] > a[c])
+                    c++;
+                if (a[c] <= v)
+                    break;
+                a[i] = a[c];
+                i = c;
+            }
+            a[i] = v;
         }
 
         static float Angle(float x, float y) => Wrap((float)Math.Atan2(y, x));

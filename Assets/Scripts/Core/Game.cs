@@ -58,7 +58,7 @@ namespace Arena
         public int Wave, Remaining, Score;
         public float StateTimer;
 
-        public readonly SortedDictionary<int, Player> Players = new SortedDictionary<int, Player>();
+        public readonly PlayerMap Players = new PlayerMap();  // in id order (PlayerMap.cs: a foreach makes no garbage)
         public readonly Dictionary<int, Enemy> Enemies = new Dictionary<int, Enemy>();
         public readonly Dictionary<int, Bullet> Bullets = new Dictionary<int, Bullet>();
         public readonly Dictionary<int, Minion> Minions = new Dictionary<int, Minion>();
@@ -1636,7 +1636,7 @@ namespace Arena
                 if (inputBuf == null || inputWriter == null)
                 {
                     inputBuf = new MemoryStream();
-                    inputWriter = new BinaryWriter(inputBuf);
+                    inputWriter = new NetWriter(inputBuf);
                 }
                 inputBuf.SetLength(0);
                 var w = inputWriter;  // reused: no new stream and array 60 times a second

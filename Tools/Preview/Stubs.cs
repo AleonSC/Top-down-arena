@@ -13,7 +13,10 @@ namespace UnityEngine {
   public class Transform { public Vector3 position, localScale; public Quaternion rotation; public void SetParent(Transform p, bool w){} }
   public enum LightType { Spot=0, Directional=1, Point=2 } public enum LightShadows { None=0, Hard=1, Soft=2 } public enum LightRenderMode { Auto=0, ForcePixel=1, ForceVertex=2 }
   public class Light : Behaviour { public LightType type; public Color color; public float intensity, range, spotAngle; public int cullingMask; public LightShadows shadows; public LightRenderMode renderMode; }
-  public class Mesh : Object { public Vector3[] vertices; public Vector2[] uv; public int[] triangles; public void RecalculateNormals(){} public void RecalculateBounds(){} }
+  public class Mesh : Object { public Vector3[] vertices; public Vector2[] uv; public int[] triangles; public void RecalculateNormals(){} public void RecalculateBounds(){} public UnityEngine.Rendering.IndexFormat indexFormat; public void MarkDynamic(){} public void Clear(){ vertices = null; colorsN = null; triangles = null; } public Color[] colorsN; public void SetVertices(Vector3[] v, int start, int len){ vertices = new Vector3[len]; System.Array.Copy(v, start, vertices, 0, len); } public void SetColors(Color[] c, int start, int len){ colorsN = new Color[len]; System.Array.Copy(c, start, colorsN, 0, len); } public void SetIndices(int[] ix, int start, int len, MeshTopology t, int sub, bool bounds){ triangles = new int[len]; System.Array.Copy(ix, start, triangles, 0, len); } }
+  public enum MeshTopology { Triangles = 0 }
+  /* DrawMeshNow: GlBatch.cs's meshes replayed through the GL stub, so the previews and RenderCheck draw them as GL immediate mode would */
+  public static class Graphics { public static void DrawMeshNow(Mesh m, Matrix4x4 at){ GL.Begin(GL.TRIANGLES); foreach (int i in m.triangles) { GL.Color(m.colorsN[i]); GL.Vertex(m.vertices[i]); } GL.End(); } }
   public class MeshFilter : Component { public Mesh sharedMesh; } public class Renderer : Component { public Material sharedMaterial; } public class MeshRenderer : Renderer {}
   public class RenderTexture : Texture { public RenderTexture(int w,int h,int d){} public static RenderTexture active; public bool Create(){return true;} public void Release(){} }
   public sealed class RenderSettings { public static Color ambientLight; public static UnityEngine.Rendering.AmbientMode ambientMode; }
@@ -129,7 +132,7 @@ namespace UnityEngine.Networking {
   public static class DownloadHandlerAudioClip { public static AudioClip GetContent(UnityWebRequest r){return null;} }
 }
 namespace UnityEngine.Rendering {
-  public enum BlendMode { One=1, SrcAlpha=5, OneMinusSrcAlpha=10 } public enum CullMode { Off=0 } public enum CompareFunction { Always=8 } public enum AmbientMode { Skybox=0, Trilight=1, Flat=3 }
+  public enum BlendMode { One=1, SrcAlpha=5, OneMinusSrcAlpha=10 } public enum IndexFormat { UInt16=0, UInt32=1 } public enum CullMode { Off=0 } public enum CompareFunction { Always=8 } public enum AmbientMode { Skybox=0, Trilight=1, Flat=3 }
 }
 namespace UnityEditor {
   public class InitializeOnLoadAttribute : Attribute {} public class MenuItem : Attribute { public MenuItem(string p){} }

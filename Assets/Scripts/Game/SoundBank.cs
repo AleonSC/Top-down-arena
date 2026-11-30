@@ -34,6 +34,8 @@ namespace Arena
         {
             public volatile float[][] Samples;  // the synthesised (or decoded) takes, until they're clips
             public AudioClip[] Clips, Muffled;
+            public volatile float[][] MuffledSamples;  // the muffled takes, filtered on a worker thread, until they're clips
+            public bool MuffleQueued;
             public bool Own;                    // from a file of the player's or the project's: the recipe's takes are dropped
             public float Gap;                   // shortest time between two plays of it
             public float Jitter = 0.08f;        // how far its pitch wanders from play to play (0.08 = +-4%)
@@ -43,7 +45,10 @@ namespace Arena
 
         static readonly int count = Enum.GetValues(typeof(Sfx)).Length;
         readonly Entry[] table;
-        readonly System.Random rng = new System.Random(7);       // the recipes' noise (the build thread only)
+        // The recipes' noise: one generator per build thread, re-seeded per bank (BuildAll), so each bank's sounds are the same
+        // whichever thread builds it and in whatever order.
+        [ThreadStatic] static System.Random buildRng;
+        static System.Random rng => buildRng ?? (buildRng = new System.Random(7));
         readonly System.Random playRng = new System.Random(11);  // pitch wander, footstep takes (the main thread)
         readonly System.Threading.Thread builder;
         volatile bool built;
@@ -165,9 +170,12 @@ namespace Arena
             System.Threading.ThreadPool.QueueUserWorkItem(_ => track.Samples = render());
         }
 
-        public static string BossTrackId(EnemyType boss) => "boss:" + boss;
+        // Track ids per enemy type, made once (UpdateMusic asks for them every frame of a run: no string building per frame).
+        static readonly string[] bossIds = new string[256], factionIds = new string[256];
+
+        public static string BossTrackId(EnemyType boss) => bossIds[(int)boss] ?? (bossIds[(int)boss] = "boss:" + boss);
         /// A faction's own wave battle track (only from a Music Pack, MusicPack.Factions; no generated version).
-        public static string FactionTrackId(EnemyType boss) => "faction:" + boss;
+        public static string FactionTrackId(EnemyType boss) => factionIds[(int)boss] ?? (factionIds[(int)boss] = "faction:" + boss);
 
         /// The faction's battle track when you gave it one (null otherwise), loaded and ready to switch to.
         public string RequestFactionTrack(EnemyType boss)
@@ -249,8 +257,12 @@ namespace Arena
                 t.ResumeAt = 0f;
         }
 
-        public void RequestBossTrack(EnemyType boss) =>
-            RequestTrack(BossTrackId(boss), () => GameMusic.Render(GameMusic.ForBoss(boss)), 0.55f);
+        public void RequestBossTrack(EnemyType boss)
+        {
+            string id = BossTrackId(boss);
+            if (!tracks.ContainsKey(id))  // (checked first: the render closure is only made when it's needed, not every frame)
+                RequestTrack(id, () => GameMusic.Render(GameMusic.ForBoss(boss)), 0.55f);
+        }
 
         /// Call every frame. wanted: the track that should be playing (null for silence);
         /// keep: another track to hold on to (the next boss's), so it's ready in time.
@@ -258,7 +270,7 @@ namespace Arena
         {
             if (musicVoices[0] == null)
                 return;
-            PumpClips(8);   // sound effects built at startup become clips, a few a frame
+            PumpClips();    // sound effects built at startup become clips, a few a frame
             UploadMusic();  // finished renders go into their clips
 
             if (MusicPaused != pauseApplied)
@@ -402,70 +414,105 @@ namespace Arena
             builder.Start();
         }
 
-        /// Every recipe, in a fixed order (they share one noise generator, so the order is part of each sound).
+        /// Every recipe, spread over a few threads: each bank (Build and each *SoundBank.cs's Build*) is one job with its own noise seed,
+        /// so the result doesn't depend on which thread runs it. Banks write only their own sounds; MenuHolo runs last, alone (it
+        /// replaces some of the menu's older sounds and reads their pitch wander).
         void BuildAll(List<KeyValuePair<Sfx, string[]>> folderFiles)
         {
             try
             {
                 DecodeOwnSounds(folderFiles);
-                Build();
-                BuildMelee();  // MeleeSoundBank.cs
-                BuildWallHum();  // WallHumSoundBank.cs
-                BuildArcLock();  // ArcLockSoundBank.cs
-                BuildNinja();  // NinjaSoundBank.cs
-                BuildKatana();  // KatanaSoundBank.cs
-                BuildGreatsword();  // GreatswordSoundBank.cs
-                BuildTwin();  // TwinSoundBank.cs
-                BuildChicken();  // ChickenSoundBank.cs (the Twin Blades' Rubber Chicken skin)
-                BuildKnuckles();  // ArcKnucklesSoundBank.cs
-                BuildLight();  // LightSoundBank.cs
-                BuildCenser();  // CenserSoundBank.cs
-                BuildLance();  // LanceSoundBank.cs
-                BuildParry();  // ParrySoundBank.cs
-                BuildTreant();  // TreantSoundBank.cs
-                BuildDodge();  // DodgeSoundBank.cs
-                BuildFootsteps();  // FootstepSoundBank.cs
-                BuildTankAlt();  // TankAltSoundBank.cs
-                BuildStonespear();  // StonespearSoundBank.cs
-                BuildSentryNova();  // SentryNovaSoundBank.cs
-                BuildBulletRain();  // BulletRainSoundBank.cs
-                BuildFireball();  // FireballSoundBank.cs
-                BuildNunchaku();  // NunchakuSoundBank.cs
-                BuildNodachi();  // NodachiSoundBank.cs
-                BuildHeli();  // HeliSoundBank.cs
-                BuildLitTank();  // LitTankSoundBank.cs
-                BuildFlood();  // FloodSoundBank.cs
-                BuildWaterWard();  // WaterWardSoundBank.cs
-                BuildGaleWall();  // GaleWallSoundBank.cs
-                BuildCover();  // CoverSoundBank.cs
-                BuildDecoy();  // DecoyDummySoundBank.cs
-                BuildDeployTurret();  // DeployTurretSoundBank.cs
-                BuildOneWayDoor();  // OneWayDoorSoundBank.cs
-                BuildDogma();  // DogmaSoundBank.cs
-                BuildCeremonialArmor();  // CeremonialArmorSoundBank.cs
-                BuildFrost();  // FrostSoundBank.cs
-                BuildBloodBlast();  // BloodBlastSoundBank.cs
-                BuildWarhorn();  // WarhornSoundBank.cs
-                BuildSiegeBell();  // SiegeBellSoundBank.cs
-                BuildSleepyCat();  // SleepyCatSoundBank.cs
-                BuildTwinRifle();  // TwinRifleSoundBank.cs
-                BuildOrbital();  // OrbitalSoundBank.cs
-                BuildRodent();  // RodentSoundBank.cs
-                BuildRioter();  // RioterSoundBank.cs
-                BuildGraze();  // GrazeSoundBank.cs
-                BuildMeleeWeapons();  // MeleeWeaponSoundBank.cs
-                BuildThrowWeapons();  // ThrowWeaponSoundBank.cs
-                BuildSpellWeapons();  // SpellWeaponSoundBank.cs
-                BuildGunWeapons();  // GunWeaponSoundBank.cs
-                BuildCompanions();  // CompanionSoundBank.cs
-                BuildMenuHolo();  // MenuSoundBank.cs (last: it replaces some of the menu's older sounds)
-                BuildFlameStream();  // FlameStreamSoundBank.cs (after the menu's: it shares the noise generator, so the others keep their sound)
             }
             catch (Exception ex)
             {
                 Debug.LogException(ex);
             }
+            Action[] banks =
+            {
+                Build,
+                BuildMelee,  // MeleeSoundBank.cs
+                BuildWallHum,  // WallHumSoundBank.cs
+                BuildArcLock,  // ArcLockSoundBank.cs
+                BuildNinja,  // NinjaSoundBank.cs
+                BuildKatana,  // KatanaSoundBank.cs
+                BuildGreatsword,  // GreatswordSoundBank.cs
+                BuildTwin,  // TwinSoundBank.cs
+                BuildChicken,  // ChickenSoundBank.cs (the Twin Blades' Rubber Chicken skin)
+                BuildKnuckles,  // ArcKnucklesSoundBank.cs
+                BuildLight,  // LightSoundBank.cs
+                BuildCenser,  // CenserSoundBank.cs
+                BuildLance,  // LanceSoundBank.cs
+                BuildParry,  // ParrySoundBank.cs
+                BuildTreant,  // TreantSoundBank.cs
+                BuildDodge,  // DodgeSoundBank.cs
+                BuildFootsteps,  // FootstepSoundBank.cs
+                BuildTankAlt,  // TankAltSoundBank.cs
+                BuildStonespear,  // StonespearSoundBank.cs
+                BuildSentryNova,  // SentryNovaSoundBank.cs
+                BuildBulletRain,  // BulletRainSoundBank.cs
+                BuildFireball,  // FireballSoundBank.cs
+                BuildNunchaku,  // NunchakuSoundBank.cs
+                BuildNodachi,  // NodachiSoundBank.cs
+                BuildHeli,  // HeliSoundBank.cs
+                BuildLitTank,  // LitTankSoundBank.cs
+                BuildFlood,  // FloodSoundBank.cs
+                BuildWaterWard,  // WaterWardSoundBank.cs
+                BuildGaleWall,  // GaleWallSoundBank.cs
+                BuildCover,  // CoverSoundBank.cs
+                BuildDecoy,  // DecoyDummySoundBank.cs
+                BuildDeployTurret,  // DeployTurretSoundBank.cs
+                BuildOneWayDoor,  // OneWayDoorSoundBank.cs
+                BuildDogma,  // DogmaSoundBank.cs
+                BuildCeremonialArmor,  // CeremonialArmorSoundBank.cs
+                BuildFrost,  // FrostSoundBank.cs
+                BuildBloodBlast,  // BloodBlastSoundBank.cs
+                BuildWarhorn,  // WarhornSoundBank.cs
+                BuildSiegeBell,  // SiegeBellSoundBank.cs
+                BuildSleepyCat,  // SleepyCatSoundBank.cs
+                BuildTwinRifle,  // TwinRifleSoundBank.cs
+                BuildOrbital,  // OrbitalSoundBank.cs
+                BuildRodent,  // RodentSoundBank.cs
+                BuildRioter,  // RioterSoundBank.cs
+                BuildGraze,  // GrazeSoundBank.cs
+                BuildFlameStream,  // FlameStreamSoundBank.cs
+                BuildMeleeWeapons,  // MeleeWeaponSoundBank.cs
+                BuildThrowWeapons,  // ThrowWeaponSoundBank.cs
+                BuildSpellWeapons,  // SpellWeaponSoundBank.cs
+                BuildGunWeapons,  // GunWeaponSoundBank.cs
+                BuildCompanions,  // CompanionSoundBank.cs
+            };
+            int next = -1;
+            System.Threading.ThreadStart work = () =>
+            {
+                for (int b; (b = System.Threading.Interlocked.Increment(ref next)) < banks.Length;)
+                    RunBank(banks[b], b);
+            };
+            // The game's main thread and the music renders need cores too: at most 4 builders, one core left free.
+            var helpers = new System.Threading.Thread[Math.Max(0, Math.Min(4, Environment.ProcessorCount - 1) - 1)];
+            for (int h = 0; h < helpers.Length; h++)
+            {
+                helpers[h] = new System.Threading.Thread(work) { IsBackground = true, Name = "SoundBank build " + (h + 1) };
+                helpers[h].Start();
+            }
+            work();
+            foreach (var h in helpers)
+                h.Join();
+            RunBank(BuildMenuHolo, banks.Length);  // MenuSoundBank.cs (last: it replaces some of the menu's older sounds)
             built = true;
+        }
+
+        /// One bank's recipes, with its own noise (bank 0, Build, keeps the original seed 7). A bank that throws leaves only its sounds silent.
+        void RunBank(Action bank, int index)
+        {
+            buildRng = new System.Random(7 + 7919 * index);
+            try
+            {
+                bank();
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+            }
         }
 
         void Build()
@@ -910,18 +957,23 @@ namespace Arena
         }
 
         int pumped = 1;
+        const int PumpBudget = 1 << 18;  // samples copied into clips a frame (~1 MB, 6 s of sound; the whole table in ~40 frames)
 
-        /// After the build, turn a few sounds a frame into clips, so no first play has to (UpdateMusic, every frame).
-        void PumpClips(int max)
+        /// After the build, turn sounds into clips a few a frame, so no first play has to (UpdateMusic, every frame). Paced by
+        /// how much audio is copied, not by count, so a frame of long sounds (Orbital Laser, Siege Bell) is no hitch.
+        void PumpClips()
         {
             if (!built || table == null || pumped >= count)
                 return;
-            for (int made = 0; pumped < count && made < max; pumped++)
-                if (table[pumped].Clips == null && table[pumped].Samples != null)
-                {
-                    ClipsOf((Sfx)pumped);
-                    made++;
-                }
+            for (int budget = PumpBudget; pumped < count && budget > 0; pumped++)
+            {
+                var takes = table[pumped].Samples;
+                if (table[pumped].Clips != null || takes == null)
+                    continue;
+                foreach (var t in takes)
+                    budget -= t.Length;
+                ClipsOf((Sfx)pumped);
+            }
         }
 
         public void Play(Sfx s, float volume, float now) => Play(s, volume, now, -1);
@@ -978,44 +1030,75 @@ namespace Arena
             var src = ClipsOf(s);
             if (src == null)
                 return;
-            if (e.Muffled == null)
-            {
-                var list = new AudioClip[src.Length];
-                double a = 1.0 - Math.Exp(-2.0 * Math.PI * MuffleHz / Rate);  // one-pole coefficient, applied twice
-                double hp = Math.Exp(-2.0 * Math.PI * MuffleLowHz / Rate);    // the high-pass's
-                for (int v = 0; v < src.Length; v++)
-                {
-                    var data = new float[src[v].samples * src[v].channels];
-                    if (!src[v].GetData(data, 0))
-                    {
-                        list[v] = src[v];  // (a compressed file of the player's: played as it is, just quieter)
-                        continue;
-                    }
-                    // Low-pass (a dull top), then high-pass (a thin bottom: deep booms barely change under the low-pass alone), then the
-                    // level is set to a fixed share of the original's, so a sound that was mostly low doesn't come out louder than it went in.
-                    double y1 = 0, y2 = 0, h = 0, prev = 0, eIn = 0, eOut = 0;
-                    for (int n = 0; n < data.Length; n++)
-                    {
-                        double x = data[n];
-                        y1 += a * (x - y1);
-                        y2 += a * (y1 - y2);
-                        h = hp * (h + y2 - prev);
-                        prev = y2;
-                        data[n] = (float)h;
-                        eIn += x * x;
-                        eOut += h * h;
-                    }
-                    float gain = eOut > 1e-12 ? Mathf.Min(1.6f, MuffleLevel * (float)Math.Sqrt(eIn / eOut)) : 1f;
-                    for (int n = 0; n < data.Length; n++)
-                        data[n] *= gain;
-                    list[v] = AudioClip.Create(src[v].name + "_muffled", data.Length / src[v].channels, src[v].channels, src[v].frequency, false);
-                    list[v].SetData(data, 0);
-                }
-                e.Muffled = list;
-            }
+            if (e.Muffled == null && !MakeMuffled(e, src))
+                return;  // being filtered on a worker thread (a few ms): only this first play is skipped
             e.LastMuffled = now;
             var takes = e.Muffled;
             PlayClip(takes[e.Next++ % takes.Length], volume, 1f + ((float)playRng.NextDouble() - 0.5f) * 0.08f);
+        }
+
+        /// The muffled clips from the filtered takes once the worker is done (true), or queue the filtering (false). The clips' samples
+        /// are read here (a copy), the filter runs on the thread pool, so the lobby preview's first plays don't stall the frame.
+        bool MakeMuffled(Entry e, AudioClip[] src)
+        {
+            var done = e.MuffledSamples;
+            if (done == null)
+            {
+                if (!e.MuffleQueued)
+                {
+                    e.MuffleQueued = true;
+                    var copies = new float[src.Length][];
+                    for (int v = 0; v < src.Length; v++)
+                    {
+                        copies[v] = new float[src[v].samples * src[v].channels];
+                        if (!src[v].GetData(copies[v], 0))
+                            copies[v] = null;  // (a compressed file of the player's: played as it is, just quieter)
+                    }
+                    System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+                    {
+                        foreach (var data in copies)
+                            if (data != null)
+                                MuffleFilter(data);
+                        e.MuffledSamples = copies;
+                    });
+                }
+                return false;
+            }
+            var list = new AudioClip[src.Length];
+            for (int v = 0; v < src.Length; v++)
+                if (done[v] == null)
+                    list[v] = src[v];
+                else
+                {
+                    list[v] = AudioClip.Create(src[v].name + "_muffled", done[v].Length / src[v].channels, src[v].channels, src[v].frequency, false);
+                    list[v].SetData(done[v], 0);
+                }
+            e.Muffled = list;
+            e.MuffledSamples = null;
+            return true;
+        }
+
+        /// Low-pass (a dull top), then high-pass (a thin bottom: deep booms barely change under the low-pass alone), then the level
+        /// is set to a fixed share of the original's, so a sound that was mostly low doesn't come out louder than it went in. In place.
+        static void MuffleFilter(float[] data)
+        {
+            double a = 1.0 - Math.Exp(-2.0 * Math.PI * MuffleHz / Rate);  // one-pole coefficient, applied twice
+            double hp = Math.Exp(-2.0 * Math.PI * MuffleLowHz / Rate);    // the high-pass's
+            double y1 = 0, y2 = 0, h = 0, prev = 0, eIn = 0, eOut = 0;
+            for (int n = 0; n < data.Length; n++)
+            {
+                double x = data[n];
+                y1 += a * (x - y1);
+                y2 += a * (y1 - y2);
+                h = hp * (h + y2 - prev);
+                prev = y2;
+                data[n] = (float)h;
+                eIn += x * x;
+                eOut += h * h;
+            }
+            float gain = eOut > 1e-12 ? Math.Min(1.6f, MuffleLevel * (float)Math.Sqrt(eIn / eOut)) : 1f;
+            for (int n = 0; n < data.Length; n++)
+                data[n] *= gain;
         }
 
         // --- Your own sounds -------------------------------------------------------------

@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using Arena;
@@ -8,6 +9,36 @@ static partial class Program
 {
     static void NetAuditFixesTest(float dt)
     {
+        // Snapshots go out with their zero runs squeezed (ZeroRuns, Core/NetWriter.cs): any bytes come back the same.
+        {
+            var rng = new Random(5);
+            byte[] packed = new byte[8], back = new byte[8];
+            bool same = true, shorter = true;
+            for (int t = 0; t < 2000 && same; t++)
+            {
+                int n = rng.Next(0, 4000);
+                var src = new byte[n + 1];
+                bool sparse = t % 2 == 0;
+                for (int i = 1; i <= n; i++)
+                    src[i] = rng.Next(sparse ? 4 : 1) == 0 ? (byte)rng.Next(1, 256) : (byte)0;
+                int end = ZeroRuns.Pack(src, 1, n, ref packed, 1);
+                int got = ZeroRuns.UnpackedLength(packed, 1, end - 1);
+                int m = ZeroRuns.Unpack(packed, 1, end - 1, ref back);
+                same = m == n && got == n;
+                for (int i = 0; i < n && same; i++)
+                    same = back[i] == src[i + 1];
+                if (sparse && n > 100)
+                    shorter &= end - 1 < n;
+            }
+            Check(same, "a snapshot's zero runs come back exactly (ZeroRuns: 2000 random buffers)");
+            Check(shorter, "a mostly-zero snapshot comes out shorter");
+            var w = new NetWriter(new System.IO.MemoryStream());
+            var bw = new System.IO.BinaryWriter(new System.IO.MemoryStream());
+            foreach (float f in new[] { 0f, -0f, 1.5f, -3.25e7f, float.NaN, float.MaxValue, float.Epsilon }) { w.Write(f); bw.Write(f); }
+            w.Write(Math.PI); bw.Write(Math.PI);
+            w.Flush(); bw.Flush();
+            Check(((System.IO.MemoryStream)w.BaseStream).ToArray().SequenceEqual(((System.IO.MemoryStream)bw.BaseStream).ToArray()), "NetWriter writes floats and doubles byte for byte as BinaryWriter does");
+        }
         var s = StartBuffed(dt, 1, 0);
         var host = s[0].Game;
         var client = s[1].Game;
