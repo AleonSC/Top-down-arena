@@ -1255,7 +1255,6 @@ namespace Arena
                 DashT = 0f;
             else if (DashT > 0f)
             {
-                KickReachOn(me, dt);  // a Dodge ending just short of a wall reaches on to it (Dodge.cs)
                 DashT -= dt;
                 me.Pos += DashDir * dashSpeed * dt;
                 bool iceDash = OnPathOf(PathId.FrozenLake) || FloorAt(me.Pos) == PathId.FrozenLake;
@@ -1323,7 +1322,7 @@ namespace Arena
             {
                 V2 kickWant = me.Pos;
                 me.Pos = PushOutOfProps(me.Pos, me.Def.HitR + PropPad);  // crates, barrels and a closed chest are solid (Props.cs)
-                WallKick(me, kickWant);  // a Dodge into it bounces off (Dodge.cs)
+                WallKick(me, kickWant);  // a Dodge into it stops and refunds (Dodge.cs)
             }
             if (!me.Downed && FoamUp())
                 me.Pos = PushOutOfFoam(me.Pos, me.Def.HitR + PropPad);  // Hazard Foam is solid to allies too (HazardFoam.cs)
@@ -1609,7 +1608,7 @@ namespace Arena
             V2 edgeWant = RoomsHold(before, me.Pos, me.Def.BodyR);  // (a room locks behind you: Rooms.cs)
             me.Pos = KeepInArena(edgeWant, me.Def.BodyR);
             if (Walled)
-                WallKick(me, edgeWant);  // a Dodge into the arena's wall bounces off (Dodge.cs)
+                WallKick(me, edgeWant);  // a Dodge into the arena's wall stops and refunds (Dodge.cs)
             me.Pos = KeepInMarshalCircles(before, me.Pos, me.Def.BodyR);  // a Marshal's circle holds you (CourtFaction.cs)
             me.Pos = RoomsPortal(me.Pos, ref me.PortalT, dt, me.Def.BodyR);  // wraparound portals (Rooms.cs)
             if (me.Pos.FartherThan(before, 600f))

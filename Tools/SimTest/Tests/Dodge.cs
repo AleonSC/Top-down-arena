@@ -100,7 +100,7 @@ static partial class Program
         play(Game.SprintTime, idle, idle);
         Check(g.Players[2].Sprint == 0 && client.Game.Players[1].Sprint == 0, "and its end");
 
-        // Wall kick: a client dodges into a crate, bounces back off it, and gets one free dodge the host lets in.
+        // Wall kick: a client dodges into a crate, stops on it (no bounce), and gets one free dodge the host lets in.
         play(Game.DodgeCd, idle, idle);
         g.AddProp(PropKind.Crate, new V2(700f, 450f));
         cliMe.Pos = new V2(620f, 450f); hostMe.Pos = new V2(300f, 200f);
@@ -108,35 +108,31 @@ static partial class Program
         int kicks0 = client.Game.WallKicks;
         float peak = 0f;
         play(0.25f, idle, f => { peak = Math.Max(peak, cliMe.Pos.X); return new PlayerInput { Dodge = f == 0, Move = f == 0 ? new V2(1f, 0f) : V2.Zero, AimAt = new V2(800f, 450f) }; });
-        Console.WriteLine("  wall kick: {0} kick(s), the client bounced {1:0} px back off the crate", client.Game.WallKicks - kicks0, peak - cliMe.Pos.X);
+        Console.WriteLine("  wall kick: {0} kick(s), the client ended {1:0} px back from where it hit the crate", client.Game.WallKicks - kicks0, peak - cliMe.Pos.X);
         Check(client.Game.WallKicks == kicks0 + 1, "a dodge into a crate kicks off it");
-        Check(cliMe.Pos.X < peak - 30f, "and bounces back the way it came");
+        Check(peak - cliMe.Pos.X < 3f, "and stops on it: no bounce back");
         g.Players[2].InvulnT = 0f;
         float inv2 = 0f; V2 k1 = cliMe.Pos;
         int kicks1 = client.Game.WallKicks;
-        for (int f = 0; f < 0.25f / dt; f++)  // the free dodge, straight back into the crate
+        for (int f = 0; f < 0.25f / dt; f++)  // the free dodge, away from the crate
         {
             host.Poll(); g.FixedStep(dt, idle(f)); g.Update(dt);
-            client.Poll(); client.Game.FixedStep(dt, new PlayerInput { Move = new V2(1f, 0f), Dodge = f == 0, AimAt = new V2(800f, 450f) }); client.Game.Update(dt);
+            client.Poll(); client.Game.FixedStep(dt, new PlayerInput { Move = new V2(-1f, 0f), Dodge = f == 0, AimAt = new V2(800f, 450f) }); client.Game.Update(dt);
             inv2 = Math.Max(inv2, g.Players[2].InvulnT);
         }
-        Console.WriteLine("  wall kick: the free dodge went {0:0} px, the host saw {1:0.00} s of invulnerability", cliMe.Pos.X - k1.X, inv2);
-        Check(cliMe.Pos.X > k1.X + 20f, "the kick gives the cooldown back: a dodge at once");
+        Console.WriteLine("  wall kick: the free dodge went {0:0} px, the host saw {1:0.00} s of invulnerability", k1.X - cliMe.Pos.X, inv2);
+        Check(cliMe.Pos.X < k1.X - 20f, "the kick gives the cooldown back: a dodge at once");
         Check(inv2 > 0.1f, "and the host lets the free dodge in");
         Check(client.Game.WallKicks == kicks1, "the free dodge doesn't kick again");
 
-        // Kick reach: a dodge that would end short of the crate (but within KickReach) runs on to it and kicks.
+        // No reach: a dodge that ends short of the crate doesn't stretch on to it.
         play(Game.DodgeCd + 0.2f, idle, idle);
         float face = 700f - Game.HalfW(PropKind.Crate) - cliMe.Def.HitR - 5f;  // where a push-out stops you
-        cliMe.Pos = new V2(face - Game.DodgeDist - Game.KickReach * 0.7f, 450f);
+        cliMe.Pos = new V2(face - Game.DodgeDist - 40f, 450f);
         play(0.2f, idle, idle);
-        float start = cliMe.Pos.X;
         int kicks2 = client.Game.WallKicks;
-        float peak2 = 0f;
-        play(0.35f, idle, f => { peak2 = Math.Max(peak2, cliMe.Pos.X); return new PlayerInput { Dodge = f == 0, Move = f == 0 ? new V2(1f, 0f) : V2.Zero, AimAt = new V2(800f, 450f) }; });
-        Console.WriteLine("  kick reach: from {0:0} px off the crate, {1} kick(s), kicked back {2:0} px", face - start, client.Game.WallKicks - kicks2, peak2 - cliMe.Pos.X);
-        Check(client.Game.WallKicks == kicks2 + 1, "a dodge ending just short of a crate reaches on and kicks");
-        Check(peak2 - cliMe.Pos.X > Game.DodgeDist * 1.2f, "and the kickoff carries further than a dodge");
+        play(0.35f, idle, f => new PlayerInput { Dodge = f == 0, Move = f == 0 ? new V2(1f, 0f) : V2.Zero, AimAt = new V2(800f, 450f) });
+        Check(client.Game.WallKicks == kicks2, "a dodge ending short of a crate doesn't reach on to it");
         // The Ninja: a shorter dodge cooldown, and a faster, longer sprint.
         hostMe.Kit = Kit.Ninja;
         play(Game.DodgeCd, idle, idle);
