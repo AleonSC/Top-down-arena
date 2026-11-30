@@ -317,6 +317,17 @@ namespace Arena
             p.GolKills++;
         }
 
+        /// The smart bot inside the Blood Golem (from AltRule, BotWeaponAlt.cs): Hurl Clot at what it's fighting when it's
+        /// in throwing range, while there's a coat to spare.
+        bool GolemClotBotAlt(AltView v)
+        {
+            var me = v.Me;
+            var e = v.ShootAt ?? v.Target;
+            if (e == null || golLocalCd > 0f || me.GolCoats <= 1.5f || !GolStanding(me) || e.Pos.FartherThan(me.Pos, GolClotRange * 0.9f))
+                return false;
+            return Tap(true, GolClotCd);
+        }
+
         /// Your own game: Alt while it's on. True whenever it's on (the weapon's own Alt is put away too).
         bool LocalGolemClot(Player me, V2 aimAt, bool pressed, float dt)
         {

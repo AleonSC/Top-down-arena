@@ -403,7 +403,8 @@ namespace Arena
         {
             if (ServiceRooms && !InServiceRoom(me))
             {
-                Shop(ShopAction.Done, 1);  // (the room shops: a bot doesn't walk to them)
+                if (!BotOnWayToVendor(me))
+                    Shop(ShopAction.Done, 1);  // (the room shops: done unless it's walking to the vendor it wants, BotShopping.cs)
                 return;
             }
             botShopIdle = me.Gold == botShopGold ? botShopIdle + 1 : 0;
@@ -435,7 +436,12 @@ namespace Arena
                     best = i;
                 }
             }
-            if (best >= 0 && botShopIdle < 2)
+            int mod = ExpandingOn && InArmsRoom(me) ? BotModPick(me) : -1;  // the Arms Dealer: the best mod it can pay for (BotShopping.cs)
+            if (ExpandingOn && InBlackMarketRoom(me) && BotWantsTurret(me) && botShopIdle < 2)
+                Shop(ShopAction.BuyBuild, (int)BuildKind.Turret);  // the Black Market: a Turret, placed in the build break
+            else if (mod >= 0 && botShopIdle < 2)
+                Shop(ShopAction.BuyMod, mod);
+            else if (best >= 0 && botShopIdle < 2)
                 Shop(ShopAction.Buy, best);
             else if (!me.ReviveToken && me.Gold >= RevivePrice && botShopIdle < 2)
                 Shop(ShopAction.Revive);

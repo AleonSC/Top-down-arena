@@ -93,6 +93,8 @@ namespace Arena
         bool AltRule(AltView v, float dt, ref bool firing, ref V2 aimAt)
         {
             bool late = DashT > 0f;  // the Alts read after a dash's check would lose the press (LocalWeaponDash)
+            if (GolOn(v.Me))
+                return GolemClotBotAlt(v);  // the Blood Golem takes the key while it's on (BloodGolem.cs)
             var rule = v.Me.Weapon.BotAlt;  // each weapon registers its own rule on its WeaponDef; none: never pressed
             return rule != null && rule(this, v, dt, late, ref firing, ref aimAt);
         }

@@ -65,6 +65,8 @@ namespace Arena
             g.Bot = true;
             g.BotLevel = bot.Skill;
             g.BotRerolls = false;
+            g.BotCallouts = true;  // it talks in the run chat (BotCallouts.cs)
+            g.BotStyle = Game.RandomStyle(rng);  // and plays in its own way (BotPersonality.cs)
             bot.S.AnyEmote = true;
             bot.EmoteT = 2f + (float)rng.NextDouble() * 4f;
             var kit = (Kit)rng.Next(Defs.KitCount);
@@ -86,6 +88,9 @@ namespace Arena
             bot.Skill = skill;
             bot.S.Game.BotLevel = skill;
         }
+
+        /// How it plays (BotPersonality.cs): its lobby key cycles them.
+        public void SetStyle(PartyBot bot, BotStyle style) => bot.S.Game.BotStyle = style;
 
         /// A new random class, weapon and 1st ability for it (the role stays).
         public void Shuffle(PartyBot bot)

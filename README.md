@@ -2976,6 +2976,17 @@ bot does the same thing again too). Files are kept in the profile's `snapshots` 
   lasers, leave its blast's reach before the pull starts, break its pillars first, and the bot it chases **leads it over
   a pillar's hole** to trap it; in Sundered they keep out of each reap's swing. With the **Eclipse**'s moon up they
   don't waste shots into it. Tests: `run.sh 1 1 botbosses`; measured with `run.sh 1 1 botbench` (Docs/BotAi.md).
+- **Bot teamwork and choices** (same bots): an **ultimate** is kept for the boss (not its adds), never used while the boss
+  can't be hurt, used at once when it's open (the Lich's window, the Dual Reaper trapped, the Duelist staggered,
+  Totality) and not on top of a teammate's. Against a boss or a heavy the **Tank** stands between it and the team; the
+  team focuses the enemy a teammate is on; **one** bot (the nearest) goes to a downed ally; bots step out of the line of
+  fire of a person who's shooting and leave them a healing orb they need more. In the Expanding arena bots **walk to the
+  vendor room** they need between waves (Medic, shop, Arms Dealer) and buy there; they use the **gadget** in hand; hurt,
+  they take **cover** from a boss (walls, the Colossus's plates), keep out of pits and, with a shoving weapon, drive enemies
+  into them; they buy and place **Turrets** from the Black Market; a Spirit Chalk bot rings a bunched group in ink and sets it
+  alight; in Survival they keep together.
+  **Lobby bots** post short **callouts** in the run chat ("Need heal!", "I'm down!", "Ult ready", ...) and each has a
+  **style**: Aggressive, Cautious, Support or Balanced (the key on its party card shows it; click to change). Tests: `run.sh 1 30 botroles`; Docs/BotAi.md.
 - **Bot dodge and sprint** (same bots): a bot **dodges** when every step it could walk still gets it hit and a dodge
   clears it (hits only count once the dodge's invulnerability ends; a shot a ready perfect parry would take is left to the
   parry), and when it has a long way to go (over 450 px past where it wants to be) with nothing to shoot and nothing

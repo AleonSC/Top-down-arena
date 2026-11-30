@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 574: the player sync gains `IsBot` (bool) after Firing, so every machine's bots can tell people from bots (Docs/BotAi.md step 8).
 - 573: Blood Brawler Puppet Fists (Docs/BloodBrawler.md): the player sync's Sympathy fields become Grip & Pound's: `GripT` (float), `GripSrc` (int), then a new `GripN` (byte, punches landed) before the `GripBound` list; WeaponAlt 45 is now Grip.
 - 572: Rivet Gun (DPS Engineer 4th weapon): `WeaponId.RivetGun`, `Msg.WeaponDash` kind 75 (Rivet Fan).
 - 571: Vein Rush drawn: the player sync adds `VeinPoolT` (float) after `SprayOn`; new `Msg.VeinRush`: client -> host (op byte; op 2 adds slot byte, count byte, points; op 3 count byte, points), host -> all (owner int, count byte, points).

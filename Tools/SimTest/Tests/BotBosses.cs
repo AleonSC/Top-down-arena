@@ -42,6 +42,17 @@ static partial class Program
         Check(inPrison > 0f && outPrison == 0f, "bot reads: a Lich's bone prison about to fire is danger inside, not out of it");
         li.Lich.Prisons.Clear();
 
+        // The Colossus's plates: hurt, the bot would rather stand behind one than in the open (BotTerrain.cs).
+        var co = boss(EnemyType.Colossus, center + new V2(-400f, 0f));
+        co.Colossus.Slabs.Clear(); co.Colossus.Pillars.Clear();
+        co.Colossus.Slabs.Add(new ColSlab { Pos = center + new V2(-200f, 0f), W = 30f, H = 120f, Hp = 10 });
+        bot.Hp = bot.MaxHp * 0.3f;
+        float behind = g.BotCoverPlace(bot, co, center), open = g.BotCoverPlace(bot, co, center + new V2(0f, 250f));
+        bot.Hp = bot.MaxHp;
+        float healthy = g.BotCoverPlace(bot, co, center + new V2(0f, 250f));
+        Check(behind == 0f && open > 0f && healthy == 0f, "bot terrain: hurt, it takes cover behind the Colossus's plate; at full health it doesn't care");
+        co.Colossus.Slabs.Clear();
+
         // The Dual Reaper's chase: the bot it chases heads past a hole, so it runs over it.
         var dr = boss(EnemyType.DualReaper, center + new V2(-300f, 0f));
         Run(s, dt, 0.1f);
@@ -62,6 +73,50 @@ static partial class Program
             Check(false, "bot reads: the Dual Reaper's fight starts in the test");
         foreach (var x in s) x.Leave("");
         BotStanceRulesTest(dt);
+        BotUltTimingTest(dt);
+    }
+
+    /// When the bot spends its ultimate (Core/BotUltimates.cs, Docs/BotAi.md step 4).
+    static void BotUltTimingTest(float dt)
+    {
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
+        V2 center = new V2(Game.Width / 2f, Game.Height / 2f);
+        var (s, g, bot) = BotWeaponSetup(dt, BotSkill.Good, Role.Dps, 0);
+        foreach (var o in g.Enemies.Values) o.Hp = 0f;
+        Run(s, dt, 0.1f);
+        bot.Pos = center;
+        // No boss: free to use, but not on top of a teammate's.
+        bool free = g.BotUltMoment(bot, null, false);
+        g.BotAllyUltNow();
+        bool stacked = g.BotUltMoment(bot, null, false);
+        bool trouble = g.BotUltMoment(bot, null, true);
+        Run(s, dt, 3.2f);
+        bool later = g.BotUltMoment(bot, null, false);
+        Check(free && !stacked && trouble && later, "bot ult: used freely, but not within 3 s of a teammate's (unless in trouble)");
+        // A boss: kept for it, not its adds; never into a phase change; at once into a window.
+        var lich = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Lich, center + new V2(0f, -300f), 0f, -7, false });
+        lich.SpawnT = 0f;
+        Run(s, dt, 0.05f);
+        var add = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, center + new V2(100f, 0f), 0f, -7, false });
+        add.SpawnT = 0f;
+        lich.Phase = Game.LichNormal; lich.Lich.TransT = 0f; lich.Lich.Window = 0f;
+        bool onAdd = g.BotUltMoment(bot, add, false), onBoss = g.BotUltMoment(bot, lich, false);
+        lich.Lich.TransT = 1f;
+        bool inShift = g.BotUltMoment(bot, lich, false);
+        lich.Lich.TransT = 0f; lich.Lich.Window = 5f;
+        g.BotAllyUltNow();
+        bool window = g.BotUltMoment(bot, lich, false);
+        Check(!onAdd && onBoss && !inShift && window, "bot ult: kept for the boss, not into a phase change, at once into the Lich's window");
+        // Styles (BotPersonality.cs): an Aggressive bot doesn't wait on a teammate's ultimate; a Balanced one does.
+        lich.Lich.Window = 0f;
+        g.BotAllyUltNow();
+        bool balancedWaits = !g.BotUltMoment(bot, lich, false);
+        g.BotStyle = BotStyle.Aggressive;
+        bool aggressiveGoes = g.BotUltMoment(bot, lich, false);
+        g.BotStyle = BotStyle.Balanced;
+        Check(balancedWaits && aggressiveGoes, "bot styles: an Aggressive bot spends its ultimate without waiting on a teammate's");
+        foreach (var x in s) x.Leave("");
     }
 
     /// The stance weapons' Alt rules (Docs/BotAi.md step 2), called straight: a hail of shots asks for the guard stance,
