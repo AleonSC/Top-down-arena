@@ -385,7 +385,7 @@ static partial class Program
         Check(RoomTraps.InArc(new V2(0f, 0f), new V2(0f, -1f), new V2(100f, -100f)) && !RoomTraps.InArc(new V2(0f, 0f), new V2(0f, -1f), new V2(100f, -10f)) && !RoomTraps.InArc(new V2(0f, 0f), new V2(0f, -1f), new V2(0f, 50f)) && RoomTraps.InArc(new V2(0f, 0f), new V2(0f, 0f), new V2(0f, 50f)),
             "a wall turret only aims 75 degrees either side of straight out; a free-standing one anywhere");
         var floorRng = new DetRandom(7); bool noFloorTurret = true;
-        for (int k = 0; k < 400; k++) noFloorTurret &= RoomTraps.Roll(floorRng, false) != TrapKind.Turret;
+        for (int k = 0; k < 400; k++) { int fi = k; noFloorTurret &= RoomTraps.RollGroup(floorRng, false, (RoomTraps.Theme)(k % 3), ref fi) != TrapKind.Turret; }
         Check(noFloorTurret, "a floor slot never rolls a turret");
         var stops = typeof(Game).GetMethod("RoomTrapStops", flags);
         var spawnB = typeof(Game).GetMethod("SpawnBullet", flags);
@@ -403,5 +403,31 @@ static partial class Program
         bool wrecked = turretsBefore > 0 && shoot(9999f) && g.RoomTrapList.Count(tr => tr.Kind == TrapKind.Turret) == turretsBefore - 1;
         PollBoth(host, client);
         Check(hurt && barSynced && wrecked && cg.RoomTrapList.Count(tr => tr.Kind == TrapKind.Turret) == turretsBefore - 1, "a room turret takes your shots, shows a health bar on both screens, is wrecked at zero health, and the friend's game loses it too (" + turretsBefore + " turrets)");
+
+        // Spike plates (owner Nov 30): up and down on a slow cycle, one clock on both screens; they only hurt while up.
+        Check(Math.Abs(cg.TrapClock - g.TrapClock) < 1.5f, "the friend's game keeps the spike plates' clock (" + cg.TrapClock.ToString("0.00") + " vs " + g.TrapClock.ToString("0.00") + ")");
+        var stander = g.Players.Values.First();
+        g.DevSetGod(stander.Id, false);  // (god mode, set above, would hide every hit)
+        g.DevPlaceTrap(TrapKind.Spike, stander.Pos, 50f);
+        var plate = g.RoomTrapList.Last(tr => tr.Kind == TrapKind.Spike);
+        var clockF = typeof(Game).GetField("hostClock", flags);
+        var tickTraps = typeof(Game).GetMethod("TickRoomTraps", flags);
+        Func<float, float, float> hurtBetween = (t0, t1) =>
+        {
+            stander.Pos = plate.Pos; stander.Downed = false; stander.InvulnT = 0f; stander.MaxHp = stander.Hp = 5000f;
+            float start = t0 - RoomTraps.SpikeCycleAt(0f, plate.Phase);  // (the clock where this plate's cycle is at t0)
+            float before = stander.Hp;
+            for (float t = t0; t < t1; t += 0.05f)
+            {
+                clockF.SetValue(g, start + (t - t0) + 1000f * RoomTraps.SpikeCycle);
+                tickTraps.Invoke(g, new object[] { 0.05f });
+            }
+            return before - stander.Hp;
+        };
+        float downHurt = hurtBetween(0.3f, RoomTraps.SpikeDown + RoomTraps.SpikeWarn - 0.05f);
+        float upHurt = hurtBetween(RoomTraps.SpikeDown + RoomTraps.SpikeWarn + 0.02f, RoomTraps.SpikeCycle - 0.05f);
+        Check(downHurt == 0f && upHurt > 0f, "a spike plate hurts only while its spikes are up (down and warning: " + downHurt.ToString("0") + ", up: " + upHurt.ToString("0") + ")");
+        g.DevRemoveTrapAt(plate.Pos);
+        g.DevSetGod(stander.Id, true);
     }
 }
