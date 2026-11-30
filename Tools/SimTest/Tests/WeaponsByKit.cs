@@ -1251,7 +1251,8 @@ static partial class Program
         bool allStill = lying.All(b => b.Vel.IsZero && !b.Tossed) && lying.All(b => b.Pos.DistanceTo(from) > 50f && b.Pos.DistanceTo(from) < 160f);
         Console.WriteLine("  katana caltrops: {0} thrown, all lying still 60-150 px out {1}", lying.Count, allStill);
         Check(lying.Count == Game.KatanaCaltropCount && allStill && heard(Sfx.KatanaCaltrops), "Caltrops throws 16 that lie still round you");
-        var stepper = dummy(lying[0].Pos, 1e5f);
+        var lone = lying.OrderByDescending(c => lying.Where(o => o != c).Min(o => o.Pos.DistanceTo(c.Pos))).First();  // (the one farthest from the rest: the stepper stands on that one only)
+        var stepper = dummy(lone.Pos, 1e5f);
         play(0.2f, new PlayerInput());
         Check(Math.Abs(took(stepper) - kw * Game.KatanaCaltropMult) < 0.5f && stepper.SlowT > 0f && cals().Count == Game.KatanaCaltropCount - 1, "an enemy that steps on one is hurt and slowed, and the caltrop breaks");
 

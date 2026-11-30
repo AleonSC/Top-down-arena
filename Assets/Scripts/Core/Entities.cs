@@ -93,6 +93,7 @@ namespace Arena
         FrostBreak,
         FrostBurst,
         FrostStep,
+        FtBurst,  // a stream weapon's ball bursting (Pos = where, Pos2 = (its WeaponId, the owner's id), Radius = the burst's reach; Core/FlameStream.cs, Game/FlameStreamLook.cs)
         GaleBlast,
         GaleCatch,
         GasLob,
@@ -210,6 +211,7 @@ namespace Arena
         Spark,
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)
+        SquadWarn,  // SquadWarn: a squad's warning over where it forms up (Pos = its middle, Pos2 = a point the way it faces, Radius = its spread, Dur = its spawn-in; Core/SpawnRules.cs, Game/SquadWarnLook.cs)
         StaffShove,
         StandHit,
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
@@ -380,6 +382,16 @@ namespace Arena
         FrostSlam,
         FrostSlamWind,
         FrostWaltz,
+        FtBallForm,  // a stream weapon's stream breaking off into a ball (FlameStreamSoundBank.cs)
+        FtFireBurst,
+        FtFireLoop,  // the Flamethrower's stream (a loop)
+        FtFireWave,
+        FtGaleBurst,
+        FtGaleLoop,  // the Gale Gun's stream (a loop)
+        FtGaleWave,
+        FtWaterBurst,
+        FtWaterLoop,  // the Water Gun's stream (a loop)
+        FtWaterWave,
         GaleCast,  // Gale Wall (GaleWallSoundBank.cs): the cast, the field's hum (a loop), a catch, the full chime, the unleash. Played by each screen from what it sees, never sent.
         GaleCatch,
         GaleFull,
@@ -1276,6 +1288,16 @@ namespace Arena
         public V2 LightPos, LightDisp;  // Searchlight: its pool (replicated), and where this screen draws it (Stun.cs)
         public bool RadiantOn;              // Radiant Orb: held out (replicated; RadiantOrb.cs)
         public bool StaticOn;               // Static Shock: the cone is out (replicated; StaticShock.cs)
+        public bool FtOn, FtBallOn;         // the Flamethrower and its variants: the stream is out; the ball is out (replicated; FlameStream.cs)
+        public float FtFacing, FtLen, FtCool;  // ...the cone's middle, the stream's length, until it relights after a ball (replicated)
+        public V2 FtBallPos;                // ...where the ball is (replicated)
+        public byte FtBall;                 // ...the ball's durability, 0-100 (replicated)
+        public bool FtLive;                 // host: the stream weapon was in use this tick (TickFlameStream ran)
+        public float FtHoldT, FtTapCd, FtBallDurF;  // host: Fire held so long, until a tap's wave can go again, the ball's durability unrounded
+        public V2 FtBallVel;                // host: the ball's speed
+        public V2[] FtChain;                // host: the stream's chain (each screen runs its own for the look)
+        public readonly Dictionary<int, float> FtBallTouch = new Dictionary<int, float>();  // host: enemies the ball touched, until it can hurt each again
+        public V2 FtBallDisp, FtBallDispVel;  // where this screen draws the ball
         public float OverchargeT;           // Overcharge from a Static Shock: time left (replicated)
         public bool TtCharging;             // Twin Tessen: the Kamikaze Gust held back (replicated; TwinTessen.cs)
         public float TtCharge, TtGustCd;    // Twin Tessen: how long it has been held, until the gust can go again (replicated)

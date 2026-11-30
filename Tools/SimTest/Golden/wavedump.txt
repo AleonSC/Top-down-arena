@@ -5,70 +5,70 @@ campaign w4: Thug Guard SecurityGuard | Thug Rioter*3 Shiv | Thug Rioter*3 Shiv
 campaign w5: SecurityGuard | SecurityGuard*3 Rioter*2 | RiotShield*4 Guard*5
 campaign w5 boss: Warden SecurityGuard*2
 campaign w6: Worker*3 | Soldier Worker*6 | RiotShield*2 Rioter*4
-campaign w7: RiotShield Thug CombShield Rioter*2 Soldier | Needler*3 Worker*2 | Soldier Worker*6
-campaign w8: Stinger TaserGuard GasGrenadier Shiv | Needler*3 Worker*2 | Needler*3 Worker*2 | CombShield*2 Worker*4
-campaign w9: CombShield Bumble Hornet SecurityGuard | Bumble Worker*3 Hornet | CombShield*2 Worker*4 | Soldier Worker*6
-campaign w10: Worker CombShield Worker CombShield Soldier | CombShield*4 Soldier*5 | Bumble Worker*3 Hornet | Needler*3 Worker*2
+campaign w7: RiotShield Thug CombShield Rioter*2 Soldier | Needler*4 Worker*2 | Soldier Worker*7
+campaign w8: Stinger TaserGuard GasGrenadier Shiv | Needler*4 Worker*2 | Needler*4 Worker*2 | CombShield*2 Worker*5
+campaign w9: CombShield Bumble Hornet SecurityGuard | Bumble Worker*4 Hornet | CombShield*2 Worker*5 | Soldier Worker*7
+campaign w10: Worker CombShield Worker CombShield Soldier | CombShield*4 Soldier*6 | Bumble Worker*4 Hornet | Needler*4 Worker*2
 campaign w10 boss: HiveQueen
-campaign w11: Needler Worker Wisp SecurityGuard Wisp*4 Turnkey Wisp*3 SecurityGuard Worker Needler Wisp | Needler*3 Worker*2 | Acolyte Wisp*6
-campaign w12: Rioter BoundWraith Wisp*3 TaserGuard Rioter | Acolyte Wisp*6 | Acolyte Wisp*6 | Soldier Worker*6
-campaign w13: Wisp Acolyte Shielder*5 Swarmer Wisp Swarmer Acolyte Swarmer Wisp Swarmer | Acolyte Wisp*6 | Gravedigger BoundWraith*2 | Acolyte Wisp*6 # Shielder Swarmer
+campaign w11: Needler Worker Wisp SecurityGuard Wisp*4 Turnkey Wisp*3 SecurityGuard Worker Needler Wisp | Needler*4 Worker*2 | Acolyte Wisp*7
+campaign w12: Rioter BoundWraith Wisp*3 TaserGuard Rioter | Acolyte Wisp*7 | Acolyte Wisp*7 | Soldier Worker*7
+campaign w13: Wisp Acolyte Shielder*5 Swarmer Wisp Swarmer Acolyte Swarmer Wisp Swarmer | Acolyte Wisp*8 | Gravedigger BoundWraith*2 | Acolyte Wisp*8 # Shielder Swarmer
 campaign w14: Acolyte*17 | Guard Rioter*6 Guard Rioter*6 Thug # Grunt Lunger
-campaign w15: Wisp Sniper Wisp Mortar Wisp Mortar Acolyte*2 | Acolyte Wisp*6 | Mourner*2 BoundWraith*2 Acolyte*6 | Acolyte Wisp*6 # Mortar Sniper
+campaign w15: Wisp Sniper Wisp Mortar Wisp Mortar Acolyte*2 | Acolyte Wisp*8 | Mourner*2 BoundWraith*2 Acolyte*6 | Acolyte Wisp*8 # Mortar Sniper
 campaign w15 boss: ReaperOfDusk ReaperOfDawn
-campaign w16: Wisp*6 VoidAcolyte Lamplighter Spinner VoidAcolyte*3 Spinner*2 Lamplighter Wisp*3 | VoidAcolyte Debris*6 | VoidAcolyte Debris*6 # Spinner Sniper
-campaign w17: Shielder*3 Collapsar VoidAcolyte Shielder*4 Collapsar Lunger*4 | Pulsar*2 | VoidAcolyte Debris*6 | Pulsar*2 | VoidAcolyte Debris*6 # Shielder Lunger
+campaign w16: Wisp*6 VoidAcolyte Lamplighter Spinner VoidAcolyte*3 Spinner*2 Lamplighter Wisp*3 | VoidAcolyte Debris*8 | VoidAcolyte Debris*8 # Spinner Sniper
+campaign w17: Shielder*3 Collapsar VoidAcolyte Shielder*4 Collapsar Lunger*4 | Pulsar*4 | VoidAcolyte Debris*8 | Pulsar*4 | VoidAcolyte Debris*8 # Shielder Lunger
 campaign w18: Collapsar*21 | SecurityGuard*3 Rioter*2 SecurityGuard*3 Rioter*2 Thug # Shielder Swarmer
-campaign w19: Shielder*2 Debris Lens Shielder Brute Pulsar Brute Pulsar*2 Debris | Pulsar*2 | Lens*2 VoidAcolyte*3 | Pulsar*2 | VoidAcolyte Debris*6 | Lens*2 VoidAcolyte*3 # Brute Shielder
-campaign w20: Mortar Debris Mortar Swarmer Debris Swarmer Debris Swarmer Debris Swarmer Graviton Collapsar Graviton | Graviton Collapsar Debris*3 | Graviton Collapsar Debris*3 | Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 # Mortar Swarmer
+campaign w19: Shielder*2 Debris Lens Shielder Brute Pulsar Brute Pulsar*2 Debris | Pulsar*4 | Lens*2 VoidAcolyte*6 | Pulsar*4 | VoidAcolyte Debris*9 | Lens*2 VoidAcolyte*6 # Brute Shielder
+campaign w20: Mortar Debris Mortar Swarmer Debris Swarmer Debris Swarmer Debris Swarmer Graviton Collapsar Graviton | Graviton Collapsar Debris*6 | Graviton Collapsar Debris*6 | Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 # Mortar Swarmer
 campaign w20 boss: Singularity Grunt Sniper Grunt
-campaign w21: Mortar Spinner Pulsar VoidAcolyte Pulsar VoidAcolyte*2 Mortar Quarryman VoidAcolyte Rubble Pulsar Quarryman Rubble | Quarryman Rubble*6 | Quarryman Rubble*6 | Pulsar*2 | Pulsar*2 # Spinner Mortar
+campaign w21: Mortar Spinner Pulsar VoidAcolyte Pulsar VoidAcolyte*2 Mortar Quarryman VoidAcolyte Rubble Pulsar Quarryman Rubble | Quarryman Rubble*9 | Quarryman Rubble*9 | Pulsar*4 | Pulsar*4 # Spinner Mortar
 campaign w22: Rubble*18 | Soldier Worker*6 Soldier Worker*6 Bumble # Shielder Brute
-campaign w23: Mortar*3 Geomancer Mortar*2 Brute RockHurler Brute SlabBearer Brute Geomancer*2 RockHurler Rubble | SlabBearer*2 Rubble*4 | Geomancer*3 | SlabBearer*2 Rubble*4 | Geomancer*3 # Brute Mortar
-campaign w24: Geomancer Grunt*2 Geomancer Stomper Quarryman Grunt Lunger Quarryman Stomper Rubble Lunger Rubble Geomancer | Geomancer*3 | Quarryman Rubble*6 | Quarryman Rubble*6 | Geomancer*3 # Lunger Grunt
-campaign w25: SlabBearer RockHurler Stomper Shielder Stomper SlabBearer Shielder Quarryman*2 Brute Stomper*2 | SlabBearer*2 Rubble*4 | Quarryman*2 RockHurler*2 | SlabBearer*4 Stomper RockHurler*2 Stomper | Quarryman*2 RockHurler*2 # Shielder Mortar Brute
+campaign w23: Mortar*3 Geomancer Mortar*2 Brute RockHurler Brute SlabBearer Brute Geomancer*2 RockHurler Rubble | SlabBearer*2 Rubble*7 | Geomancer*5 | SlabBearer*2 Rubble*7 | Geomancer*5 # Brute Mortar
+campaign w24: Geomancer Grunt*2 Geomancer Stomper Quarryman Grunt Lunger Quarryman Stomper Rubble Lunger Rubble Geomancer | Geomancer*5 | Quarryman Rubble*9 | Quarryman Rubble*9 | Geomancer*5 # Lunger Grunt
+campaign w25: SlabBearer RockHurler Stomper Shielder Stomper SlabBearer Shielder Quarryman*2 Brute Stomper*2 | SlabBearer*2 Rubble*8 | Quarryman*4 RockHurler*2 | SlabBearer*6 Stomper RockHurler*2 Stomper | Quarryman*4 RockHurler*2 # Shielder Mortar Brute
 campaign w25 boss: Colossus Grunt*5
-campaign w26: Sniper Fencer BladeDancer*2 Sniper*2 BladeDancer Fencer Swarmer*4 | Needler*3 Worker*2 Needler*3 Worker*2 Bumble | BladeDancer Fencer*6 | BladeDancer Fencer*6 # Shielder Sniper Swarmer
-campaign w27: Shielder Spinner Mortar Shielder*2 Parrier Spinner Harlequin Spinner*2 Parrier Mortar*2 Second Spinner Mortar | BladeDancer Fencer*6 | Second*3 Fencer*2 | BladeDancer Fencer*6 # Shielder Spinner Mortar
-campaign w28: Mortar*2 Grunt Mortar BladeDancer Mortar*3 Mummer Second Mortar Grunt | BladeDancer Fencer*6 | BladeDancer Fencer*6 | Second*3 Fencer*2 | Harlequin Mummer Fencer*3 # Grunt Mortar Shielder
-campaign w29: Fencer Spinner Fencer*2 Spinner Mummer Fencer BladeDancer Mummer BladeDancer Shielder Lunger*2 | Harlequin Mummer Fencer*3 | Harlequin Mummer Fencer*3 | Parrier*2 Fencer*4 | BladeDancer Fencer*6 # Shielder Lunger Spinner
-campaign w30: Mortar Sniper Harlequin Mortar*2 | BladeDancer Fencer*6 | BladeDancer Fencer*6 | Fencer*2 Gallant Fencer*5 Gallant Fencer*3 | Parrier*2 Fencer*4 # Sniper Mortar Spinner
+campaign w26: Sniper Fencer BladeDancer*2 Sniper*2 BladeDancer Fencer Swarmer*4 | Needler*3 Worker*2 Needler*3 Worker*2 Bumble | BladeDancer Fencer*9 | BladeDancer Fencer*9 # Shielder Sniper Swarmer
+campaign w27: Shielder Spinner Mortar Shielder*2 Parrier Spinner Harlequin Spinner*2 Parrier Mortar*2 Second Spinner Mortar | BladeDancer Fencer*9 | Second*6 Fencer*2 | BladeDancer Fencer*9 # Shielder Spinner Mortar
+campaign w28: Mortar*2 Grunt Mortar BladeDancer Mortar*3 Mummer Second Mortar Grunt | BladeDancer Fencer*9 | BladeDancer Fencer*9 | Second*6 Fencer*2 | Harlequin Mummer Fencer*6 # Grunt Mortar Shielder
+campaign w29: Fencer Spinner Fencer*2 Spinner Mummer Fencer BladeDancer Mummer BladeDancer Shielder Lunger*2 | Harlequin Mummer Fencer*6 | Harlequin Mummer Fencer*6 | Parrier*2 Fencer*8 | BladeDancer Fencer*9 # Shielder Lunger Spinner
+campaign w30: Mortar Sniper Harlequin Mortar*2 | BladeDancer Fencer*9 | BladeDancer Fencer*9 | Fencer*2 Gallant Fencer*5 Gallant Fencer*3 | Parrier*2 Fencer*8 # Sniper Mortar Spinner
 campaign w30 boss: Duelist
-campaign w31: Mummer Shambler Grunt Shambler*2 Grunt Spinner Shambler*2 Fencer Swarmer Shambler*2 Swarmer Shambler Swarmer*2 | Shambler*6 | Shambler*6 | Parrier*2 Fencer*4 | Second*3 Fencer*2 # Swarmer Spinner Grunt
-campaign w32: Shielder BladeDancer Shielder Runner*2 Swarmer Fencer Shambler Fencer Spitter Swarmer Spitter Shambler Runner Swarmer*2 | Runner*5 Shambler*2 | Runner*5 Shambler*2 | Shambler*6 | BladeDancer Fencer*6 # Shielder Mortar Swarmer
-campaign w33: Spinner Runner Shielder Grunt Shielder Runner Shambler Runner Grunt Shambler Crawler Shielder Grunt Crawler Runner Spitter Spinner Shielder Grunt Runner*2 | Bloater Shambler*2 Spitter*2 | Runner*5 Shambler*2 | Crawler*2 Shambler*3 # Shielder Spinner Grunt
-campaign w34: Shambler*3 Crawler Shambler*6 | SlabBearer*2 Rubble*4 SlabBearer*2 Rubble*4 Stomper | Crawler*2 Shambler*3 | Shambler*6 | Crawler*2 Shambler*3 # Mortar Brute Shielder
-campaign w35: Sniper Runner Mortar Runner Mortar Runner Lunger | Shambler*6 | Shambler*6 | Shambler*6 Mender*2 Runner*3 Shrieker GraveCaller*2 | Shambler*3 Runner*3 Shrieker # Lunger Sniper Mortar
+campaign w31: Mummer Shambler Grunt Shambler*2 Grunt Spinner Shambler*2 Fencer Swarmer Shambler*2 Swarmer Shambler Swarmer*2 | Shambler*10 | Shambler*10 | Parrier*2 Fencer*8 | Second*6 Fencer*2 # Swarmer Spinner Grunt
+campaign w32: Shielder BladeDancer Shielder Runner*2 Swarmer Fencer Shambler Fencer Spitter Swarmer Spitter Shambler Runner Swarmer*2 | Runner*8 Shambler*2 | Runner*8 Shambler*2 | Shambler*10 | BladeDancer Fencer*9 # Shielder Mortar Swarmer
+campaign w33: Spinner Runner Shielder Grunt Shielder Runner Shambler Runner Grunt Shambler Crawler Shielder Grunt Crawler Runner Spitter Spinner Shielder Grunt Runner*2 | Bloater Shambler*5 Spitter*2 | Runner*8 Shambler*2 | Crawler*2 Shambler*6 # Shielder Spinner Grunt
+campaign w34: Shambler*3 Crawler Shambler*6 | SlabBearer*2 Rubble*4 SlabBearer*2 Rubble*4 Stomper | Crawler*2 Shambler*6 | Shambler*10 | Crawler*2 Shambler*6 # Mortar Brute Shielder
+campaign w35: Sniper Runner Mortar Runner Mortar Runner Lunger | Shambler*10 | Shambler*10 | Shambler*6 Mender*2 Runner*3 Shrieker GraveCaller*2 | Shambler*6 Runner*3 Shrieker # Lunger Sniper Mortar
 campaign w35 boss: Lich
-campaign w36: Grunt DustDevil Shambler*2 Grunt Shambler Grunt Shambler SquallGunner DustDevil Swarmer*2 Shambler Bloater Swarmer Crawler Bloater SquallGunner*2 DustDevil Swarmer DustDevil*2 | Shambler*6 | SquallGunner DustDevil*6 | SquallGunner DustDevil*6 # Swarmer Lunger Grunt
-campaign w37: SquallGunner Mortar Grounder*2 Mortar Grounder Mortar*7 Grounder | SquallGunner DustDevil*6 | Stormcaller*2 DustDevil*3 | Stormcaller*2 DustDevil*3 | Pylon*2 | Pylon*2 | Swarmer*5 # Swarmer Mortar Lunger
+campaign w36: Grunt DustDevil Shambler*2 Grunt Shambler Grunt Shambler SquallGunner DustDevil Swarmer*2 Shambler Bloater Swarmer Crawler Bloater SquallGunner*2 DustDevil Swarmer DustDevil*2 | Shambler*10 | SquallGunner DustDevil*9 | SquallGunner DustDevil*9 # Swarmer Lunger Grunt
+campaign w37: SquallGunner Mortar Grounder*2 Mortar Grounder Mortar*7 Grounder | SquallGunner DustDevil*9 | Stormcaller*2 DustDevil*6 | Stormcaller*2 DustDevil*6 | Pylon*2 | Pylon*2 | Swarmer*8 # Swarmer Mortar Lunger
 campaign w38: Grounder*2 Pylon Grounder*3 Pylon*3 Grounder Pylon Grounder*2 Pylon Grounder*2 Pylon Grounder Pylon Grounder Pylon | BladeDancer Fencer*6 BladeDancer Fencer*6 Harlequin | Pylon*2 | Pylon*2 # Swarmer Sniper Grunt
-campaign w39: Grounder Thunderhead Brute Lineman DustDevil Pylon Lunger Grounder DustDevil Grounder DustDevil*2 Grounder DustDevil*4 Thunderhead Pylon DustDevil Grounder Thunderhead Lunger | Thunderhead Lineman DustDevil*3 | Pylon*2 | Pylon*2 | Brute*2 Lunger | Thunderhead Lineman DustDevil*3 # Swarmer Brute Lunger
-campaign w40: DustDevil Sniper DustDevil Sniper*2 SquallGunner Brute Stormcaller | Pylon*2 | Pylon*2 | Stormcaller*2 DustDevil*3 | Stormcaller*3 Grounder*2 Stormcaller*3 | Grounder*2 Stormcaller*3 | Grounder*2 Stormcaller*3 | Stormcaller*2 DustDevil*3 # Grunt Sniper Brute
+campaign w39: Grounder Thunderhead Brute Lineman DustDevil Pylon Lunger Grounder DustDevil Grounder DustDevil*2 Grounder DustDevil*4 Thunderhead Pylon DustDevil Grounder Thunderhead Lunger | Thunderhead Lineman DustDevil*6 | Pylon*2 | Pylon*2 | Brute*4 Lunger | Thunderhead Lineman DustDevil*6 # Swarmer Brute Lunger
+campaign w40: DustDevil Sniper DustDevil Sniper*2 SquallGunner Brute Stormcaller | Pylon*2 | Pylon*2 | Stormcaller*2 DustDevil*6 | Stormcaller*3 Grounder*2 Stormcaller*3 | Grounder*2 Stormcaller*6 | Grounder*2 Stormcaller*6 | Stormcaller*2 DustDevil*6 # Grunt Sniper Brute
 campaign w40 boss: StormHerald Sniper*5
-campaign w41: Gnawling Grounder Gnawling Sniper*2 Butcher BallLightning Butcher*2 Sniper Butcher Swarmer Gnawling Grounder Swarmer Stormcaller Swarmer*2 Butcher | Butcher Gnawling*6 | Butcher Gnawling*6 | Grounder*2 Stormcaller*3 | Grounder*2 Stormcaller*3 # Sniper Lunger Swarmer
-campaign w42: Butcher Gnawling*2 Butcher Gnawling Shielder Gnawling*2 Butcher Gnawling Butcher*3 | Butcher Gnawling*6 | Butcher Gnawling*6 | Acolyte*4 Lamplighter*2 Acolyte*4 Lamplighter*2 Gravedigger # Shielder Lunger Spinner
-campaign w43: Grunt*2 CarcassBearer Mortar*3 CarcassBearer HookThrower BileSpitter Grunt Mortar Brute*2 Butcher Brute | BileSpitter*3 | Butcher Gnawling*6 | Butcher*2 HookThrower*2 | Butcher Gnawling*6 | Butcher*2 HookThrower*2 # Mortar Grunt Brute
-campaign w44: Grunt Gulper Gnawling Mortar*2 Gnawling Mortar Swarmer HookThrower Swarmer Butcher Swarmer*2 Gulper | Butcher Gnawling*6 | BileSpitter*3 | BileSpitter*3 | Butcher*2 HookThrower*2 | Butcher*2 HookThrower*2 | Butcher Gnawling*6 # Swarmer Grunt Mortar
-campaign w45: Grunt Gnawling*4 BileSpitter Gnawling Gulper Grunt*2 MawPriest BileSpitter Lunger MawPriest | BileSpitter*3 | BileSpitter*3 | CarcassBearer*4 Gulper BileSpitter*2 Gulper | CarcassBearer*2 Gnawling*4 | CarcassBearer*2 Gnawling*4 # Spinner Lunger Grunt
+campaign w41: Gnawling Grounder Gnawling Sniper*2 Butcher BallLightning Butcher*2 Sniper Butcher Swarmer Gnawling Grounder Swarmer Stormcaller Swarmer*2 Butcher | Butcher Gnawling*9 | Butcher Gnawling*9 | Grounder*2 Stormcaller*6 | Grounder*2 Stormcaller*6 # Sniper Lunger Swarmer
+campaign w42: Butcher Gnawling*2 Butcher Gnawling Shielder Gnawling*2 Butcher Gnawling Butcher*3 | Butcher Gnawling*9 | Butcher Gnawling*9 | Acolyte*4 Lamplighter*2 Acolyte*4 Lamplighter*2 Gravedigger # Shielder Lunger Spinner
+campaign w43: Grunt*2 CarcassBearer Mortar*3 CarcassBearer HookThrower BileSpitter Grunt Mortar Brute*2 Butcher Brute | BileSpitter*5 | Butcher Gnawling*9 | Butcher*4 HookThrower*2 | Butcher Gnawling*9 | Butcher*4 HookThrower*2 # Mortar Grunt Brute
+campaign w44: Grunt Gulper Gnawling Mortar*2 Gnawling Mortar Swarmer HookThrower Swarmer Butcher Swarmer*2 Gulper | Butcher Gnawling*9 | BileSpitter*5 | BileSpitter*5 | Butcher*4 HookThrower*2 | Butcher*4 HookThrower*2 | Butcher Gnawling*9 # Swarmer Grunt Mortar
+campaign w45: Grunt Gnawling*4 BileSpitter Gnawling Gulper Grunt*2 MawPriest BileSpitter Lunger MawPriest | BileSpitter*5 | BileSpitter*5 | CarcassBearer*6 Gulper BileSpitter*2 Gulper | CarcassBearer*2 Gnawling*8 | CarcassBearer*2 Gnawling*8 # Spinner Lunger Grunt
 campaign w45 boss: Devourer
-campaign w46: CoronaPriest Grunt Ember CoronaPriest*2 Ember CoronaPriest Ember CoronaPriest Grunt | CoronaPriest Ember*6 | CoronaPriest Ember*6 | Parrier*2 Fencer*4 Parrier*2 Fencer*4 Harlequin | Brute*2 Lunger # Grunt Lunger Brute
-campaign w47: Moonward Gnomon Grunt Ember Grunt*3 Gnomon Heliograph Grunt Moonward Grunt*3 Heliograph Ember | CoronaPriest Ember*6 | Brute*2 Lunger | Heliograph*2 | Heliograph*2 | Brute*2 Lunger | CoronaPriest Ember*6 # Brute Lunger Grunt
-campaign w48: Grunt*2 Nova Gnomon Ember DuskLobber*2 Grunt CoronaPriest Grunt*2 | CoronaPriest Ember*6 | Swarmer*5 | CoronaPriest Ember*6 | DuskLobber Gnomon Ember*3 | DuskLobber Gnomon Ember*3 # Grunt Swarmer Lunger
-campaign w49: Spinner*2 Sickle CoronaPriest Shielder*2 Ember Moonward Sickle Swarmer*3 Ember Swarmer Ember Sickle | CoronaPriest Ember*6 | Heliograph*2 | Moonward*2 Sickle*2 | CoronaPriest Ember*6 | Heliograph*2 | Moonward*2 Sickle*2 # Swarmer Spinner Shielder
-campaign w50: Moonward Heliograph Ember Spinner Ember DuskLobber Sickle Spinner DuskLobber Shielder Heliograph DuskLobber*2 Sickle Ember Lunger | Heliograph*2 | Moonward*2 Sickle*2 | Heliograph*2 | Moonward*2 Sickle*2 | Heliograph Ember*2 Heliograph Ember*2 Heliograph Ember*2 Heliograph Ember*2 # Shielder Spinner Lunger
+campaign w46: CoronaPriest Grunt Ember CoronaPriest*2 Ember CoronaPriest Ember CoronaPriest Grunt | CoronaPriest Ember*9 | CoronaPriest Ember*9 | Parrier*2 Fencer*4 Parrier*2 Fencer*4 Harlequin | Brute*4 Lunger # Grunt Lunger Brute
+campaign w47: Moonward Gnomon Grunt Ember Grunt*3 Gnomon Heliograph Grunt Moonward Grunt*3 Heliograph Ember | CoronaPriest Ember*9 | Brute*4 Lunger | Heliograph*4 | Heliograph*4 | Brute*4 Lunger | CoronaPriest Ember*9 # Brute Lunger Grunt
+campaign w48: Grunt*2 Nova Gnomon Ember DuskLobber*2 Grunt CoronaPriest Grunt*2 | CoronaPriest Ember*9 | Swarmer*8 | CoronaPriest Ember*9 | DuskLobber Gnomon Ember*6 | DuskLobber Gnomon Ember*6 # Grunt Swarmer Lunger
+campaign w49: Spinner*2 Sickle CoronaPriest Shielder*2 Ember Moonward Sickle Swarmer*3 Ember Swarmer Ember Sickle | CoronaPriest Ember*9 | Heliograph*4 | Moonward*4 Sickle*2 | CoronaPriest Ember*9 | Heliograph*4 | Moonward*4 Sickle*2 # Swarmer Spinner Shielder
+campaign w50: Moonward Heliograph Ember Spinner Ember DuskLobber Sickle Spinner DuskLobber Shielder Heliograph DuskLobber*2 Sickle Ember Lunger | Heliograph*4 | Moonward*4 Sickle*2 | Heliograph*4 | Moonward*4 Sickle*2 | Heliograph Ember*2 Heliograph Ember*2 Heliograph Ember*2 Heliograph Ember*2 # Shielder Spinner Lunger
 campaign w50 boss: Eclipse
-campaign w51: Spinner Ember Rioter Guard Mortar Spinner Rioter Swarmer CoronaPriest Heliograph Guard*2 Swarmer*2 Rioter Swarmer Guard Rioter | Guard Rioter*6 | Heliograph*2 | CoronaPriest Ember*6 | Guard Rioter*6 | Heliograph*2 # Spinner Swarmer Mortar
-campaign w52: Rioter Mortar*3 Grunt Mortar Thug Mortar Rioter*2 RiotShield Mortar RiotShield Grunt Rioter Mortar Brute*2 RiotShield Brute*3 | Guard Rioter*6 | Guard Rioter*6 | SecurityGuard*3 Rioter*2 # Mortar Grunt Brute
-campaign w53: Rioter Sniper Rioter RiotShield Grunt Rioter Grunt Turnkey RiotShield Sniper Rioter Sniper Shiv Turnkey | Swarmer*5 | RiotShield*2 Rioter*4 | RiotShield*2 Rioter*4 | Thug Rioter*3 Shiv | Thug Rioter*3 Shiv # Sniper Grunt Swarmer
-campaign w54: Rioter Guard Rioter RiotShield Rioter*3 RiotShield Rioter RiotShield Guard Rioter*2 | RiotShield*2 Rioter*4 | Guard Rioter*6 | Guard Rioter*6 | BileSpitter*6 Gulper # Shielder Grunt Lunger
-campaign w55: RiotShield Rioter Mortar Rioter Mortar Guard GasGrenadier Mortar Lunger | RiotShield*4 Guard*5 | SecurityGuard*3 Rioter*2 | RiotShield*2 Rioter*4 | RiotShield*2 Rioter*4 | SecurityGuard*3 Rioter*2 # Lunger Swarmer Mortar
+campaign w51: Spinner Ember Rioter Guard Mortar Spinner Rioter Swarmer CoronaPriest Heliograph Guard*2 Swarmer*2 Rioter Swarmer Guard Rioter | Guard Rioter*9 | Heliograph*4 | CoronaPriest Ember*9 | Guard Rioter*9 | Heliograph*4 # Spinner Swarmer Mortar
+campaign w52: Rioter Mortar*3 Grunt Mortar Thug Mortar Rioter*2 RiotShield Mortar RiotShield Grunt Rioter Mortar Brute*2 RiotShield Brute*3 | Guard Rioter*9 | Guard Rioter*9 | SecurityGuard*6 Rioter*2 # Mortar Grunt Brute
+campaign w53: Rioter Sniper Rioter RiotShield Grunt Rioter Grunt Turnkey RiotShield Sniper Rioter Sniper Shiv Turnkey | Swarmer*8 | RiotShield*2 Rioter*8 | RiotShield*2 Rioter*8 | Thug Rioter*6 Shiv | Thug Rioter*6 Shiv # Sniper Grunt Swarmer
+campaign w54: Rioter Guard Rioter RiotShield Rioter*3 RiotShield Rioter RiotShield Guard Rioter*2 | RiotShield*2 Rioter*8 | Guard Rioter*9 | Guard Rioter*9 | BileSpitter*9 Gulper # Shielder Grunt Lunger
+campaign w55: RiotShield Rioter Mortar Rioter Mortar Guard GasGrenadier Mortar Lunger | RiotShield*4 Guard*6 | SecurityGuard*6 Rioter*2 | RiotShield*2 Rioter*8 | RiotShield*2 Rioter*8 | SecurityGuard*6 Rioter*2 # Lunger Swarmer Mortar
 campaign w55 boss: Warden SecurityGuard*27
-campaign w56: Grunt Shielder Worker*2 Grunt Swarmer*2 Soldier Swarmer RiotShield Soldier Swarmer Worker*3 Soldier | Soldier Worker*6 | Guard Rioter*6 | Soldier Worker*6 | RiotShield*2 Rioter*4 # Shielder Swarmer Grunt
-campaign w57: Sniper TaserGuard Worker Sniper TaserGuard Sniper CombShield TaserGuard Brute TaserGuard*7 | Needler*3 Worker*2 | Soldier Worker*6 | Needler*3 Worker*2 | Soldier Worker*6 # Brute Swarmer Sniper
-campaign w58: Soldier Worker Soldier*2 Worker Soldier Worker*3 Soldier*2 Worker*4 | Soldier Worker*6 | Soldier Worker*6 | Second*3 Fencer*2 Second*3 Fencer*2 Harlequin # Shielder Sniper Brute
-campaign w59: Worker CombShield Mortar Worker*2 Bumble Soldier Worker*2 Mortar Soldier Stinger Worker Mortar Bumble Mortar Swarmer*4 Bumble Worker | Soldier Worker*6 | CombShield*2 Worker*4 | Soldier Worker*6 # Lunger Swarmer Mortar
-campaign w60: Hornet Spinner*3 Swarmer*2 CombShield Swarmer*2 CombShield | CombShield*4 Soldier*5 | Needler*3 Worker*2 | Soldier Worker*6 | Soldier Worker*6 | Needler*3 Worker*2 # Swarmer Brute Spinner
+campaign w56: Grunt Shielder Worker*2 Grunt Swarmer*2 Soldier Swarmer RiotShield Soldier Swarmer Worker*3 Soldier | Soldier Worker*9 | Guard Rioter*9 | Soldier Worker*9 | RiotShield*2 Rioter*8 # Shielder Swarmer Grunt
+campaign w57: Sniper TaserGuard Worker Sniper TaserGuard Sniper CombShield TaserGuard Brute TaserGuard*7 | Needler*6 Worker*2 | Soldier Worker*9 | Needler*6 Worker*2 | Soldier Worker*9 # Brute Swarmer Sniper
+campaign w58: Soldier Worker Soldier*2 Worker Soldier Worker*3 Soldier*2 Worker*4 | Soldier Worker*9 | Soldier Worker*9 | Second*3 Fencer*2 Second*3 Fencer*2 Harlequin # Shielder Sniper Brute
+campaign w59: Worker CombShield Mortar Worker*2 Bumble Soldier Worker*2 Mortar Soldier Stinger Worker Mortar Bumble Mortar Swarmer*4 Bumble Worker | Soldier Worker*9 | CombShield*2 Worker*8 | Soldier Worker*9 # Lunger Swarmer Mortar
+campaign w60: Hornet Spinner*3 Swarmer*2 CombShield Swarmer*2 CombShield | CombShield*4 Soldier*6 | Needler*6 Worker*2 | Soldier Worker*9 | Soldier Worker*9 | Needler*6 Worker*2 # Swarmer Brute Spinner
 campaign w60 boss: HiveQueen
 quick w1: Rioter*12
 quick w2: Rioter*2 Guard Rioter*8
@@ -76,96 +76,96 @@ quick w3: SecurityGuard Guard RiotShield*4 Turnkey | SecurityGuard*3 Rioter*2
 quick w4: Thug | SecurityGuard*3 Rioter*2 | Guard Rioter*6
 quick w5: RiotShield Rioter*2 Guard Shiv Guard | Thug Rioter*3 Shiv | Thug Rioter*3 Shiv
 quick w6: SecurityGuard Thug Rioter*2 | Guard Rioter*6 | SecurityGuard*3 Rioter*2
-quick w7: Rioter*4 | Guard Rioter*6 | Guard Rioter*6
-quick w8: Thug Rioter TaserGuard Guard RiotShield SecurityGuard Guard RiotShield Rioter RiotShield | Thug Rioter*3 Shiv | SecurityGuard*3 Rioter*2
-quick w9: Rioter*2 GasGrenadier Thug*2 Turnkey | Thug Rioter*3 Shiv | RiotShield*2 Rioter*4 | SecurityGuard*3 Rioter*2
-quick w10: Guard RiotShield Shiv RiotShield Thug Rioter RiotShield Rioter GasGrenadier | RiotShield*2 Rioter*4 | RiotShield*4 Guard*5
+quick w7: Rioter*4 | Guard Rioter*7 | Guard Rioter*7
+quick w8: Thug Rioter TaserGuard Guard RiotShield SecurityGuard Guard RiotShield Rioter RiotShield | Thug Rioter*4 Shiv | SecurityGuard*4 Rioter*2
+quick w9: Rioter*2 GasGrenadier Thug*2 Turnkey | Thug Rioter*4 Shiv | RiotShield*2 Rioter*5 | SecurityGuard*4 Rioter*2
+quick w10: Guard RiotShield Shiv RiotShield Thug Rioter RiotShield Rioter GasGrenadier | RiotShield*2 Rioter*5 | RiotShield*4 Guard*6
 quick w10 boss: Warden SecurityGuard*5
-quick w11: Worker*2 Soldier*2 Worker Soldier Worker Soldier*2 Worker*3 | Soldier Worker*6 | Soldier Worker*6
-quick w12: Soldier Worker*5 Soldier Worker*3 Soldier Worker*3 | Soldier Worker*6 | Soldier Worker*6
-quick w13: CombShield Soldier*2 Worker Soldier*2 | Soldier Worker*6 | Soldier Worker*6 | Needler*3 Worker*2 | Needler*3 Worker*2 # Swarmer Shielder
-quick w14: Worker*2 Needler Worker HoneyLobber Needler Worker*2 Needler Worker HoneyLobber Worker*3 HoneyLobber Bumble HoneyLobber*2 Bumble*4 | Needler*3 Worker*2 | Needler*3 Worker*2 # Grunt Mortar
-quick w15: Worker*2 HoneyLobber*2 Bumble Worker Bumble Worker Hornet HoneyLobber Worker HoneyLobber Hornet Worker Bumble Worker Bumble HoneyLobber Worker Hornet HoneyLobber Worker | Bumble Worker*3 Hornet | Bumble Worker*3 Hornet # Mortar Lunger
-quick w16: Worker*4 CombShield Stinger HoneyLobber*2 Worker HoneyLobber*2 Worker*3 HoneyLobber Stinger CombShield*2 Stinger CombShield | CombShield*2 Worker*4 | CombShield*2 Worker*4 # Grunt Mortar
-quick w17: CombShield Bumble CombShield Bumble CombShield Soldier | CombShield*2 Worker*4 | CombShield*2 Worker*4 | Soldier Worker*6 | Soldier Worker*6 # Lunger Sniper
-quick w18: Soldier CombShield Soldier Worker CombShield*3 | Needler*3 Worker*2 | CombShield*2 Worker*4 | Soldier Worker*6 | Soldier Worker*6 # Mortar Brute
-quick w19: Bumble Worker*2 Stinger*2 Hornet Worker*2 Bumble Worker*2 Stinger Worker*2 Stinger Bumble Stinger Worker*2 Stinger Bumble*2 | Bumble Worker*3 Hornet | Bumble Worker*3 Hornet # Spinner Shielder
-quick w20: Hornet Worker Soldier Hornet | CombShield*2 Worker*4 | Soldier Worker*6 | CombShield*2 Worker*4 | CombShield*4 Soldier*5 # Sniper Mortar
+quick w11: Worker*2 Soldier*2 Worker Soldier Worker Soldier*2 Worker*3 | Soldier Worker*7 | Soldier Worker*7
+quick w12: Soldier Worker*5 Soldier Worker*3 Soldier Worker*3 | Soldier Worker*7 | Soldier Worker*7
+quick w13: CombShield Soldier*2 Worker Soldier*2 | Soldier Worker*8 | Soldier Worker*8 | Needler*5 Worker*2 | Needler*5 Worker*2 # Swarmer Shielder
+quick w14: Worker*2 Needler Worker HoneyLobber Needler Worker*2 Needler Worker HoneyLobber Worker*3 HoneyLobber Bumble HoneyLobber*2 Bumble*4 | Needler*5 Worker*2 | Needler*5 Worker*2 # Grunt Mortar
+quick w15: Worker*2 HoneyLobber*2 Bumble Worker Bumble Worker Hornet HoneyLobber Worker HoneyLobber Hornet Worker Bumble Worker Bumble HoneyLobber Worker Hornet HoneyLobber Worker | Bumble Worker*5 Hornet | Bumble Worker*5 Hornet # Mortar Lunger
+quick w16: Worker*4 CombShield Stinger HoneyLobber*2 Worker HoneyLobber*2 Worker*3 HoneyLobber Stinger CombShield*2 Stinger CombShield | CombShield*2 Worker*6 | CombShield*2 Worker*6 # Grunt Mortar
+quick w17: CombShield Bumble CombShield Bumble CombShield Soldier | CombShield*2 Worker*6 | CombShield*2 Worker*6 | Soldier Worker*8 | Soldier Worker*8 # Lunger Sniper
+quick w18: Soldier CombShield Soldier Worker CombShield*3 | Needler*5 Worker*2 | CombShield*2 Worker*6 | Soldier Worker*8 | Soldier Worker*8 # Mortar Brute
+quick w19: Bumble Worker*2 Stinger*2 Hornet Worker*2 Bumble Worker*2 Stinger Worker*2 Stinger Bumble Stinger Worker*2 Stinger Bumble*2 | Bumble Worker*6 Hornet | Bumble Worker*6 Hornet # Spinner Shielder
+quick w20: Hornet Worker Soldier Hornet | CombShield*2 Worker*7 | Soldier Worker*9 | CombShield*2 Worker*7 | CombShield*4 Soldier*6 # Sniper Mortar
 quick w20 boss: HiveQueen
-quick w21: Wisp*6 Acolyte Wisp*5 Acolyte Wisp*4 Acolyte | Acolyte Wisp*6 | Acolyte Wisp*6 # Sniper Shielder
-quick w22: Wisp Acolyte*2 Wisp*3 Acolyte Wisp*10 Acolyte Wisp | Acolyte Wisp*6 | Acolyte Wisp*6 # Shielder Spinner
-quick w23: Lamplighter Wisp*7 Lamplighter Gravedigger Acolyte Wisp Lamplighter Wisp | Acolyte*4 Lamplighter*2 | Acolyte Wisp*6 | Acolyte*4 Lamplighter*2 # Sniper Mortar
-quick w24: BoundWraith Lamplighter Acolyte BoundWraith Gravedigger Acolyte Gravedigger Lamplighter Acolyte BoundWraith*2 Gravedigger Lamplighter Acolyte*3 | Gravedigger BoundWraith*2 | Acolyte*4 Lamplighter*2 | Gravedigger BoundWraith*2 | Acolyte*4 Lamplighter*2 # Shielder Spinner
-quick w25: Wisp*4 ScytheWraith Wisp*2 ScytheWraith | Acolyte Wisp*6 | Acolyte*4 Lamplighter*2 | ScytheWraith*2 Shade*2 Wisp*3 | Acolyte*4 Lamplighter*2 # Swarmer Shielder Lunger
+quick w21: Wisp*6 Acolyte Wisp*5 Acolyte Wisp*4 Acolyte | Acolyte Wisp*9 | Acolyte Wisp*9 # Sniper Shielder
+quick w22: Wisp Acolyte*2 Wisp*3 Acolyte Wisp*10 Acolyte Wisp | Acolyte Wisp*9 | Acolyte Wisp*9 # Shielder Spinner
+quick w23: Lamplighter Wisp*7 Lamplighter Gravedigger Acolyte Wisp Lamplighter Wisp | Acolyte*7 Lamplighter*2 | Acolyte Wisp*9 | Acolyte*7 Lamplighter*2 # Sniper Mortar
+quick w24: BoundWraith Lamplighter Acolyte BoundWraith Gravedigger Acolyte Gravedigger Lamplighter Acolyte BoundWraith*2 Gravedigger Lamplighter Acolyte*3 | Gravedigger BoundWraith*2 | Acolyte*7 Lamplighter*2 | Gravedigger BoundWraith*2 | Acolyte*7 Lamplighter*2 # Shielder Spinner
+quick w25: Wisp*4 ScytheWraith Wisp*2 ScytheWraith | Acolyte Wisp*9 | Acolyte*8 Lamplighter*2 | ScytheWraith*2 Shade*2 Wisp*6 | Acolyte*8 Lamplighter*2 # Swarmer Shielder Lunger
 hunt w1: Rioter*12
 hunt w2: Guard*3 | Guard Rioter*6
 hunt w3: GasGrenadier SecurityGuard Rioter GasGrenadier Rioter RiotShield Turnkey | SecurityGuard*3 Rioter*2
 hunt w4: RiotShield Rioter*2 GasGrenadier | SecurityGuard*3 Rioter*2 | SecurityGuard*3 Rioter*2
 hunt w5: RiotShield Rioter*4 Shiv GasGrenadier Rioter SecurityGuard Rioter | RiotShield*2 Rioter*4
 hunt w6: Guard | SecurityGuard*3 Rioter*2 | Thug Rioter*3 Shiv | SecurityGuard*3 Rioter*2
-hunt w7: Shiv SecurityGuard TaserGuard | SecurityGuard*3 Rioter*2 | SecurityGuard*3 Rioter*2 | Thug Rioter*3 Shiv
-hunt w8: Guard Rioter Turnkey Rioter*2 TaserGuard Rioter | Guard Rioter*6 | RiotShield*2 Rioter*4
-hunt w9: Guard GasGrenadier RiotShield | Thug Rioter*3 Shiv | RiotShield*4 Guard*5 | SecurityGuard*3 Rioter*2
+hunt w7: Shiv SecurityGuard TaserGuard | SecurityGuard*4 Rioter*2 | SecurityGuard*4 Rioter*2 | Thug Rioter*4 Shiv
+hunt w8: Guard Rioter Turnkey Rioter*2 TaserGuard Rioter | Guard Rioter*7 | RiotShield*2 Rioter*5
+hunt w9: Guard GasGrenadier RiotShield | Thug Rioter*4 Shiv | RiotShield*4 Guard*6 | SecurityGuard*4 Rioter*2
 hunt w10 boss: Warden SecurityGuard*5
 campaign100 w1: Rioter*12
-campaign100 w2: Rioter*4 Turnkey Thug*2 | Guard*2 | Guard*2
+campaign100 w2: Rioter*4 Turnkey Thug*2 | Guard*4 | Guard*4
 campaign100 w3: SecurityGuard*2 Rioter*4 Guard | Thug Rioter*3 Shiv
 campaign100 w4: RiotShield GasGrenadier*2 | Thug Rioter*3 Shiv | Thug Rioter*3 Shiv
 campaign100 w5: TaserGuard Guard Turnkey TaserGuard | RiotShield*2 Rioter*4 | SecurityGuard*3 Rioter*2
 campaign100 w5 boss: Warden SecurityGuard*2
 campaign100 w6: Worker Shiv Worker*2 Shiv Thug Worker*4 Guard Worker*2 Shiv SecurityGuard Worker
-campaign100 w7: Worker*2 Soldier Guard Bumble*2 | Worker*5 | Soldier*2 | Worker*5
-campaign100 w8: Worker Bumble Needler Bumble Worker | Needler*3 Worker*2 | Bumble Worker*3 Hornet | Bumble Worker*3 Hornet
-campaign100 w9: CombShield Needler CombShield Worker HoneyLobber*2 | Bumble Worker*3 Hornet | CombShield*2 Worker*4 | Bumble Worker*3 Hornet
-campaign100 w10: Bumble Worker Bumble CombShield Bumble | Soldier Worker*6 | CombShield*2 Worker*4 | CombShield*2 Worker*4
+campaign100 w7: Worker*2 Soldier Guard Bumble*2 | Worker*6 | Soldier*4 | Worker*6
+campaign100 w8: Worker Bumble Needler Bumble Worker | Needler*4 Worker*2 | Bumble Worker*4 Hornet | Bumble Worker*4 Hornet
+campaign100 w9: CombShield Needler CombShield Worker HoneyLobber*2 | Bumble Worker*4 Hornet | CombShield*2 Worker*5 | Bumble Worker*4 Hornet
+campaign100 w10: Bumble Worker Bumble CombShield Bumble | Soldier Worker*7 | CombShield*2 Worker*5 | CombShield*2 Worker*5
 campaign100 w10 boss: HiveQueen
 campaign100 w11: Wisp Needler Wisp Worker Wisp*2 Soldier Wisp Soldier Bumble Rioter Soldier Rioter Wisp*3 TaserGuard Worker Wisp*5 Worker Wisp Soldier Bumble Wisp
-campaign100 w12: Soldier Acolyte Wisp Lamplighter Soldier Turnkey Wisp Thug Acolyte Wisp Acolyte Wisp*2 Lamplighter Thug Acolyte Wisp Acolyte Lamplighter*4 | Acolyte*4 Lamplighter*2
-campaign100 w13: Gravedigger Mortar Wisp*2 Gravedigger Lamplighter Wisp*2 Lamplighter Wisp Sniper Wisp Mortar Wisp*3 Gravedigger*2 | Acolyte Wisp*6 | Acolyte Wisp*6 # Mortar Sniper
+campaign100 w12: Soldier Acolyte Wisp Lamplighter Soldier Turnkey Wisp Thug Acolyte Wisp Acolyte Wisp*2 Lamplighter Thug Acolyte Wisp Acolyte Lamplighter*4 | Acolyte*5 Lamplighter*2
+campaign100 w13: Gravedigger Mortar Wisp*2 Gravedigger Lamplighter Wisp*2 Lamplighter Wisp Sniper Wisp Mortar Wisp*3 Gravedigger*2 | Acolyte Wisp*8 | Acolyte Wisp*8 # Mortar Sniper
 campaign100 w14: ScytheWraith*17 | Guard Rioter*6 Guard Rioter*6 Thug # Spinner Brute
-campaign100 w15: Acolyte Gravedigger Acolyte Gravedigger Sniper*2 Gravedigger Lamplighter BoundWraith Lamplighter*2 Acolyte Lunger Acolyte | Gravedigger BoundWraith*2 | Acolyte*4 Lamplighter*2 | Gravedigger BoundWraith*2 | Acolyte*4 Lamplighter*2 # Sniper Lunger
+campaign100 w15: Acolyte Gravedigger Acolyte Gravedigger Sniper*2 Gravedigger Lamplighter BoundWraith Lamplighter*2 Acolyte Lunger Acolyte | Gravedigger BoundWraith*2 | Acolyte*6 Lamplighter*2 | Gravedigger BoundWraith*2 | Acolyte*6 Lamplighter*2 # Sniper Lunger
 campaign100 w15 boss: ReaperOfDusk ReaperOfDawn
 campaign100 w16: Wisp Shielder Wisp*2 Gravedigger Wisp Debris*5 Sniper*2 Debris*2 Gravedigger Wisp*2 Debris Wisp*3 Lamplighter Debris Wisp Debris*2 Wisp Debris*3 Wisp Debris*2 # Sniper Shielder
-campaign100 w17: VoidAcolyte*2 Grunt Debris*2 Wisp VoidAcolyte Debris*2 Grunt Swarmer Debris Swarmer VoidAcolyte Wisp VoidAcolyte Swarmer VoidAcolyte Swarmer Debris*3 Wisp Lens*2 | Lens*2 VoidAcolyte*3 | Lens*2 VoidAcolyte*3 # Swarmer Grunt
-campaign100 w18: Spinner Shielder*3 Spinner*2 Shielder Spinner*2 Shielder*2 Spinner*2 Shielder Spinner Shielder*2 Pulsar*2 | Pulsar*2 | SecurityGuard*3 Rioter*2 SecurityGuard*3 Rioter*2 Thug # Shielder Spinner
+campaign100 w17: VoidAcolyte*2 Grunt Debris*2 Wisp VoidAcolyte Debris*2 Grunt Swarmer Debris Swarmer VoidAcolyte Wisp VoidAcolyte Swarmer VoidAcolyte Swarmer Debris*3 Wisp Lens*2 | Lens*2 VoidAcolyte*5 | Lens*2 VoidAcolyte*5 # Swarmer Grunt
+campaign100 w18: Spinner Shielder*3 Spinner*2 Shielder Spinner*2 Shielder*2 Spinner*2 Shielder Spinner Shielder*2 Pulsar*2 | Pulsar*4 | SecurityGuard*3 Rioter*2 SecurityGuard*3 Rioter*2 Thug # Shielder Spinner
 campaign100 w19: Debris Orbiter*3 VoidAcolyte*3 Rioter VoidAcolyte*3 Debris VoidAcolyte Debris Grunt Orbiter*2 Debris Orbiter*2 VoidAcolyte Rioter Orbiter Debris Orbiter VoidAcolyte Debris*3 VoidAcolyte Orbiter*2 # Grunt Lunger
-campaign100 w20: Mortar Debris Mortar Brute | Pulsar*2 | VoidAcolyte Debris*6 | Lens*2 VoidAcolyte*3 | VoidAcolyte Debris*6 | Lens*2 VoidAcolyte*3 | Pulsar*2 # Brute Mortar
+campaign100 w20: Mortar Debris Mortar Brute | Pulsar*4 | VoidAcolyte Debris*9 | Lens*2 VoidAcolyte*6 | VoidAcolyte Debris*9 | Lens*2 VoidAcolyte*6 | Pulsar*4 # Brute Mortar
 campaign100 w20 boss: Singularity Grunt Sniper Grunt
 campaign100 w21: Collapsar Debris*2 Rubble*3 Collapsar Rubble*5 Debris Pulsar Rubble*3 Collapsar Rubble*2 Shielder Debris Rubble*3 Pulsar Collapsar Sniper*2 Debris*2 Pulsar # Sniper Shielder
-campaign100 w22: Sniper Shielder*9 Stomper*2 | Shielder Sniper*2 | Shielder Sniper*2 | Soldier Worker*6 Soldier Worker*6 Bumble # Shielder Sniper
-campaign100 w23: Stomper Rubble Quarryman Stomper Spinner Stomper Shielder Quarryman Rubble Quarryman*3 Stomper Rubble Quarryman Rubble Stomper Shielder Quarryman*3 Driller*2 | Stomper Rubble*3 Driller | Stomper Rubble*3 Driller # Shielder Spinner
-campaign100 w24: Rubble*5 Mortar Rubble*4 Mortar Rubble*6 Lunger Rubble*4 RockHurler*2 | Stomper Rubble*3 Driller | Stomper Rubble*3 Driller # Lunger Mortar
-campaign100 w25: Rubble Shielder Quarryman Shielder Swarmer SlabBearer Swarmer Rubble Swarmer*2 | SlabBearer*2 Rubble*4 | Geomancer*3 | Quarryman*2 RockHurler*2 | Quarryman Rubble*6 | Geomancer*3 | Quarryman*2 RockHurler*2 # Swarmer Lunger Shielder
+campaign100 w22: Sniper Shielder*3 Sniper Shielder*3 Sniper Shielder Stomper*2 | Soldier Worker*6 Soldier Worker*6 Bumble | Shielder Sniper*4 | Shielder Sniper*4 # Shielder Sniper
+campaign100 w23: Stomper Rubble Quarryman Stomper Spinner Stomper Shielder Quarryman Rubble Quarryman*3 Stomper Rubble Quarryman Rubble Stomper Shielder Quarryman*3 Driller*2 | Stomper Rubble*6 Driller | Stomper Rubble*6 Driller # Shielder Spinner
+campaign100 w24: Rubble*5 Mortar Rubble*4 Mortar Rubble*6 Lunger Rubble*4 RockHurler*2 | Stomper Rubble*6 Driller | Stomper Rubble*6 Driller # Lunger Mortar
+campaign100 w25: Rubble Shielder Quarryman Shielder Swarmer SlabBearer Swarmer Rubble Swarmer*2 | SlabBearer*2 Rubble*8 | Geomancer*5 | Quarryman*4 RockHurler*2 | Quarryman Rubble*9 | Geomancer*5 | Quarryman*4 RockHurler*2 # Swarmer Lunger Shielder
 campaign100 w25 boss: Colossus Grunt*5
 campaign100 w26: Driller Fencer*6 Driller Fencer*8 Driller Fencer Driller Fencer*2 Driller*2 Fencer | Needler*3 Worker*2 Needler*3 Worker*2 Bumble # Brute Mortar Grunt
-campaign100 w27: Shielder BladeDancer*2 Rubble BladeDancer Shielder Quarryman Swarmer BladeDancer Swarmer Fencer*2 Swarmer BladeDancer Fencer Swarmer Fencer BladeDancer*4 Rubble Harlequin*2 | Fencer*5 | BladeDancer*2 | BladeDancer*2 | Fencer*5 # Shielder Swarmer Brute
-campaign100 w28: Harlequin Mortar Shielder Harlequin Shielder BladeDancer Harlequin BladeDancer Lunger BladeDancer Mummer*2 | Second*3 Fencer*2 | Second*3 Fencer*2 | BladeDancer Fencer*6 | BladeDancer Fencer*6 # Lunger Shielder Mortar
-campaign100 w29: Fencer Grunt BladeDancer Rioter Shielder Fencer BladeDancer Rioter Lunger Marshal*2 | Parrier*2 Fencer*4 | BladeDancer Fencer*6 | BladeDancer Fencer*6 | Parrier*2 Fencer*4 # Shielder Grunt Lunger
-campaign100 w30: Spinner*2 Second Fencer Parrier Second Shielder Brute Mummer Fencer*2 | Second*3 Fencer*2 | Parrier*2 Fencer*4 | Harlequin Mummer Fencer*3 | Harlequin Mummer Fencer*3 | Second*3 Fencer*2 # Shielder Brute Spinner
+campaign100 w27: Shielder BladeDancer*2 Rubble BladeDancer Shielder Quarryman Swarmer BladeDancer Swarmer Fencer*2 Swarmer BladeDancer Fencer Swarmer Fencer BladeDancer*4 Rubble Harlequin*2 | Fencer*8 | BladeDancer*4 | BladeDancer*4 | Fencer*8 # Shielder Swarmer Brute
+campaign100 w28: Harlequin Mortar Shielder Harlequin Shielder BladeDancer Harlequin BladeDancer Lunger BladeDancer Mummer*2 | Second*6 Fencer*2 | Second*6 Fencer*2 | BladeDancer Fencer*9 | BladeDancer Fencer*9 # Lunger Shielder Mortar
+campaign100 w29: Fencer Grunt BladeDancer Rioter Shielder Fencer BladeDancer Rioter Lunger Marshal*2 | Parrier*2 Fencer*8 | BladeDancer Fencer*9 | BladeDancer Fencer*9 | Parrier*2 Fencer*8 # Shielder Grunt Lunger
+campaign100 w30: Spinner*2 Second Fencer Parrier Second Shielder Brute Mummer Fencer*2 | Second*6 Fencer*2 | Parrier*2 Fencer*8 | Harlequin Mummer Fencer*6 | Harlequin Mummer Fencer*6 | Second*6 Fencer*2 # Shielder Brute Spinner
 campaign100 w30 boss: Duelist
-campaign100 w31: Mummer Shambler*2 Grunt*2 Fencer Second Fencer*2 Spinner Swarmer*4 Second*2 Mummer Shambler Mummer Harlequin Second Shambler*2 Mummer Fencer Harlequin Second Shambler | Shambler*6 | Shambler*6 # Swarmer Grunt Spinner
-campaign100 w32: Sniper Runner*2 Sniper BladeDancer Runner Shambler*2 Swarmer Guard Swarmer Shambler Swarmer Shambler*2 Runner*2 Swarmer Shambler Runner*2 BladeDancer*2 Runner*2 Spitter*2 | Runner*5 Shambler*2 | Runner*5 Shambler*2 # Spinner Swarmer Sniper
-campaign100 w33: Grunt Shambler Runner*3 Shambler Runner SecurityGuard Spitter Runner*4 Spitter Shambler Runner Shambler Runner Spitter*2 Runner Grunt Runner Mortar Bloater*2 | Shambler*2 | Shambler*2 | Bloater Shambler*2 Spitter*2 | Bloater Shambler*2 Spitter*2 # Mortar Grunt Sniper
+campaign100 w31: Mummer Shambler*2 Grunt*2 Fencer Second Fencer*2 Spinner Swarmer*4 Second*2 Mummer Shambler Mummer Harlequin Second Shambler*2 Mummer Fencer Harlequin Second Shambler | Shambler*10 | Shambler*10 # Swarmer Grunt Spinner
+campaign100 w32: Sniper Runner*2 Sniper BladeDancer Runner Shambler*2 Swarmer Guard Swarmer Shambler Swarmer Shambler*2 Runner*2 Swarmer Shambler Runner*2 BladeDancer*2 Runner*2 Spitter*2 | Runner*8 Shambler*2 | Runner*8 Shambler*2 # Spinner Swarmer Sniper
+campaign100 w33: Grunt Shambler Runner*3 Shambler Runner SecurityGuard Spitter Runner*4 Spitter Shambler Runner Shambler Runner Spitter*2 Runner Grunt Runner Mortar Bloater*2 | Shambler*4 | Shambler*4 | Bloater Shambler*5 Spitter*2 | Bloater Shambler*5 Spitter*2 # Mortar Grunt Sniper
 campaign100 w34: Bloater*24 Mender*2 | SlabBearer*2 Rubble*4 SlabBearer*2 Rubble*4 Stomper # Sniper Brute Spinner
-campaign100 w35: Runner*2 Shambler Runner*3 Shielder GraveCaller Spinner*3 Runner | Bloater Shambler*2 Spitter*2 | Runner*5 Shambler*2 | Bloater Shambler*2 Spitter*2 | Shambler*6 | Shambler*2 Spitter*2 GraveCaller # Shielder Mortar Spinner
+campaign100 w35: Runner*2 Shambler Runner*3 Shielder GraveCaller Spinner*3 Runner | Bloater Shambler*5 Spitter*2 | Runner*8 Shambler*2 | Bloater Shambler*5 Spitter*2 | Shambler*10 | Shambler*5 Spitter*2 GraveCaller # Shielder Mortar Spinner
 campaign100 w35 boss: Lich
 campaign100 w36: Mender Runner*3 Shambler*3 DustDevil Grunt Runner DustDevil*3 Bloater Runner Shambler DustDevil*2 Grunt DustDevil*3 Shambler DustDevil Shambler Runner Shambler DustDevil*2 Grunt DustDevil*3 Shambler*2 DustDevil Spinner DustDevil*4 # Grunt Spinner Shielder
 campaign100 w37: DustDevil*2 SquallGunner*3 Mortar SquallGunner DustDevil*2 SquallGunner DustDevil*3 Runner*2 DustDevil SquallGunner*3 Mortar DustDevil SquallGunner DustDevil SquallGunner DustDevil*2 Runner SquallGunner*2 DustDevil*2 SquallGunner*2 DustDevil SquallGunner Rioter DustDevil Lunger Rioter Grounder*2 # Lunger Mortar Spinner
 campaign100 w38: DustDevil*19 Pylon*2 | BladeDancer Fencer*6 BladeDancer Fencer*6 Harlequin | Pylon*2 | Pylon*2 # Brute Lunger Sniper
-campaign100 w39: Shielder DustDevil SquallGunner*3 Shielder DustDevil*5 SquallGunner*3 Swarmer DustDevil Swarmer SquallGunner*2 DustDevil Swarmer SquallGunner DustDevil*4 Swarmer DustDevil TaserGuard DustDevil*2 Lineman*2 | Thunderhead Lineman DustDevil*3 | Thunderhead Lineman DustDevil*3 # Swarmer Brute Shielder
-campaign100 w40: Sniper SquallGunner Mortar Sniper SquallGunner*2 Lunger | Grounder*2 Stormcaller*3 | Stormcaller*2 DustDevil*3 | Grounder*2 Stormcaller*3 | SquallGunner DustDevil*6 | SquallGunner DustDevil*6 | Pylon*2 | Pylon*2 # Lunger Sniper Mortar
+campaign100 w39: Shielder DustDevil SquallGunner*3 Shielder DustDevil*5 SquallGunner*3 Swarmer DustDevil Swarmer SquallGunner*2 DustDevil Swarmer SquallGunner DustDevil*4 Swarmer DustDevil TaserGuard DustDevil*2 Lineman*2 | Thunderhead Lineman DustDevil*6 | Thunderhead Lineman DustDevil*6 # Swarmer Brute Shielder
+campaign100 w40: Sniper SquallGunner Mortar Sniper SquallGunner*2 Lunger | Grounder*2 Stormcaller*6 | Stormcaller*2 DustDevil*6 | Grounder*2 Stormcaller*6 | SquallGunner DustDevil*9 | SquallGunner DustDevil*9 | Pylon*2 | Pylon*2 # Lunger Sniper Mortar
 campaign100 w40 boss: StormHerald Sniper*5
 campaign100 w41: DustDevil BallLightning SquallGunner Gnawling*8 DustDevil Gnawling Thunderhead Gnawling Thunderhead BallLightning Gnawling*3 DustDevil Gnawling BallLightning Gnawling DustDevil SquallGunner DustDevil SquallGunner*2 Gnawling DustDevil Gnawling*3 Shielder Gnawling Thunderhead Shielder*2 Brute # Brute Grunt Shielder
-campaign100 w42: Butcher*21 Gulper*2 | Acolyte*4 Lamplighter*2 Acolyte*4 Lamplighter*2 Gravedigger | Butcher*2 | Butcher*2 # Mortar Grunt Lunger
-campaign100 w43: Gulper Gnawling Butcher Gnawling Gulper Butcher Gnawling Butcher*2 Gnawling Gulper Gnawling Grunt*2 Gnawling Mortar Spinner Gulper MawPriest Gnawling Gutworm*2 | Butcher*2 | Butcher*2 | Butcher Gnawling*6 | Butcher Gnawling*6 # Mortar Grunt Spinner
-campaign100 w44: Gnawling Grunt Butcher CarcassBearer Shielder Grunt MawPriest*2 Gnawling MawPriest Gnawling Grunt BileSpitter*2 | Butcher Gnawling*6 | CarcassBearer*2 Gnawling*4 | CarcassBearer*2 Gnawling*4 | Butcher Gnawling*6 # Shielder Grunt Spinner
-campaign100 w45: HookThrower*2 Shielder*2 HookThrower Shielder Gnawling Brute BileSpitter | Butcher*2 HookThrower*2 | BileSpitter*3 | Butcher Gnawling*6 | CarcassBearer*2 Gnawling*4 | Butcher*2 HookThrower*2 | Butcher Gnawling*6 # Swarmer Shielder Brute
+campaign100 w42: Butcher*21 Gulper*2 | Acolyte*4 Lamplighter*2 Acolyte*4 Lamplighter*2 Gravedigger | Butcher*4 | Butcher*4 # Mortar Grunt Lunger
+campaign100 w43: Gulper Gnawling Butcher Gnawling Gulper Butcher Gnawling Butcher*2 Gnawling Gulper Gnawling Grunt*2 Gnawling Mortar Spinner Gulper MawPriest Gnawling Gutworm*2 | Butcher*4 | Butcher*4 | Butcher Gnawling*9 | Butcher Gnawling*9 # Mortar Grunt Spinner
+campaign100 w44: Gnawling Grunt Butcher CarcassBearer Shielder Grunt MawPriest*2 Gnawling MawPriest Gnawling Grunt BileSpitter*2 | Butcher Gnawling*9 | CarcassBearer*2 Gnawling*8 | CarcassBearer*2 Gnawling*8 | Butcher Gnawling*9 # Shielder Grunt Spinner
+campaign100 w45: HookThrower*2 Shielder*2 HookThrower Shielder Gnawling Brute BileSpitter | Butcher*4 HookThrower*2 | BileSpitter*5 | Butcher Gnawling*9 | CarcassBearer*2 Gnawling*8 | Butcher*4 HookThrower*2 | Butcher Gnawling*9 # Swarmer Shielder Brute
 campaign100 w45 boss: Devourer
 campaign100 w46: Ember HookThrower Ember*2 HookThrower Ember*2 HookThrower Ember HookThrower Ember*5 HookThrower Ember HookThrower Ember HookThrower Ember*7 | Parrier*2 Fencer*4 Parrier*2 Fencer*4 Harlequin # Grunt Brute Spinner
-campaign100 w47: Ember Sniper Gnawling Sniper Ember CoronaPriest Ember Gnawling Ember*6 CoronaPriest Spinner CoronaPriest Brute Ember CoronaPriest*3 Gnawling CoronaPriest Heliograph*2 | Ember*5 | CoronaPriest*2 | CoronaPriest*2 | Ember*5 # Shielder Brute Sniper
-campaign100 w48: Ember Grunt*2 Ember*3 CoronaPriest Grunt CoronaPriest Ember CoronaPriest*2 Heliograph*2 Swarmer*2 CoronaPriest Swarmer*2 Moonward*2 Heliograph CoronaPriest Gnomon*2 | Heliograph*2 | CoronaPriest Ember*6 | Heliograph*2 | CoronaPriest Ember*6 # Spinner Swarmer Grunt
-campaign100 w49: Gnomon*2 DuskLobber Gnomon Moonward Mortar Moonward Grunt Gnomon Ember Moonward Ember Moonward DuskLobber Moonward*2 Ember*2 Grunt Ember Moonward*2 Ember*3 DuskLobber Ember Shielder Ember Moonward Sickle*2 | Moonward*2 Sickle*2 | Moonward*2 Sickle*2 # Grunt Mortar Shielder
-campaign100 w50: Sickle Shielder Moonward Heliograph Shielder Heliograph Ember Moonward Sickle CoronaPriest Ember Shielder Sickle Brute | Moonward*2 Sickle*2 | Moonward*2 Sickle*2 | CoronaPriest Ember*6 | CoronaPriest Ember*6 | Heliograph*2 | Heliograph*2 # Mortar Brute Shielder
+campaign100 w47: Ember Sniper Gnawling Sniper Ember CoronaPriest Ember Gnawling Ember*6 CoronaPriest Spinner CoronaPriest Brute Ember CoronaPriest*3 Gnawling CoronaPriest Heliograph*2 | Ember*8 | CoronaPriest*4 | CoronaPriest*4 | Ember*8 # Shielder Brute Sniper
+campaign100 w48: Ember Grunt*2 Ember*3 CoronaPriest Grunt CoronaPriest Ember CoronaPriest*2 Heliograph*2 Swarmer*2 CoronaPriest Swarmer*2 Moonward*2 Heliograph CoronaPriest Gnomon*2 | Heliograph*4 | CoronaPriest Ember*9 | Heliograph*4 | CoronaPriest Ember*9 # Spinner Swarmer Grunt
+campaign100 w49: Gnomon*2 DuskLobber Gnomon Moonward Mortar Moonward Grunt Gnomon Ember Moonward Ember Moonward DuskLobber Moonward*2 Ember*2 Grunt Ember Moonward*2 Ember*3 DuskLobber Ember Shielder Ember Moonward Sickle*2 | Moonward*4 Sickle*2 | Moonward*4 Sickle*2 # Grunt Mortar Shielder
+campaign100 w50: Sickle Shielder Moonward Heliograph Shielder Heliograph Ember Moonward Sickle CoronaPriest Ember Shielder Sickle Brute | Moonward*4 Sickle*2 | Moonward*4 Sickle*2 | CoronaPriest Ember*9 | CoronaPriest Ember*9 | Heliograph*4 | Heliograph*4 # Mortar Brute Shielder
 campaign100 w50 boss: Eclipse
 campaign100leg2 w1: Rioter*6 Guard*2 | Rioter*5
 campaign100leg2 w2: Rioter*4 SecurityGuard*2 | Thug Rioter*3 Shiv
@@ -174,33 +174,33 @@ campaign100leg2 w4: Rioter Guard Rioter GasGrenadier Rioter*2 TaserGuard*2 | Thu
 campaign100leg2 w5: RiotShield GasGrenadier SecurityGuard Shiv Thug Guard | RiotShield*4 Guard*5 | Guard Rioter*6 Guard Rioter*6 Thug
 campaign100leg2 w5 boss: Warden SecurityGuard*2
 campaign100leg2 w6: Shiv Worker*6 Rioter Thug Worker*5 Rioter Soldier*2
-campaign100leg2 w7: Bumble Soldier Bumble Worker*3 Bumble Needler*2 | Soldier*2 | Bumble Worker*3 Hornet | Soldier*2
-campaign100leg2 w8: Soldier*2 Bumble CombShield*2 | Bumble Worker*3 Hornet | Needler*3 Worker*2 | Bumble Worker*3 Hornet
-campaign100leg2 w9: Worker CombShield Worker Stinger*2 | CombShield*2 Worker*4 | Bumble Worker*3 Hornet | CombShield*2 Worker*4
-campaign100leg2 w10: Worker Stinger Worker HoneyLobber Soldier CombShield Bumble Worker HoneyLobber Stinger Bumble CombShield HoneyLobber Bumble Worker | Soldier Worker*6 Soldier Worker*6 Bumble | CombShield*4 Soldier*5
+campaign100leg2 w7: Bumble Soldier Bumble Worker*3 Bumble Needler*2 | Soldier*4 | Bumble Worker*4 Hornet | Soldier*4
+campaign100leg2 w8: Soldier*2 Bumble CombShield*2 | Bumble Worker*4 Hornet | Needler*4 Worker*2 | Bumble Worker*4 Hornet
+campaign100leg2 w9: Worker CombShield Worker Stinger*2 | CombShield*2 Worker*5 | Bumble Worker*4 Hornet | CombShield*2 Worker*5
+campaign100leg2 w10: Worker Stinger Worker HoneyLobber Soldier CombShield Bumble Worker HoneyLobber Stinger Bumble CombShield HoneyLobber Bumble Worker | Soldier Worker*6 Soldier Worker*6 Bumble | CombShield*4 Soldier*6
 campaign100leg2 w10 boss: HiveQueen
-campaign100leg2 w11: Soldier Wisp*2 Worker Wisp TaserGuard Wisp RiotShield Worker Wisp Worker Rioter*2 Wisp*4 Worker Acolyte*2 | Acolyte Wisp*6
+campaign100leg2 w11: Soldier Wisp*2 Worker Wisp TaserGuard Wisp RiotShield Worker Wisp Worker Rioter*2 Wisp*4 Worker Acolyte*2 | Acolyte Wisp*7
 campaign100leg2 w12: GasGrenadier Wisp BoundWraith*2 Wisp BoundWraith Wisp RiotShield Wisp*4 RiotShield Wisp*5 BoundWraith*4 | Gravedigger BoundWraith*2 | Gravedigger BoundWraith*2
 campaign100leg2 w13: Acolyte*2 Wisp Acolyte GasGrenadier Wisp Acolyte GasGrenadier Mourner*2 Acolyte GasGrenadier Wisp Mourner Wisp Acolyte*2 Wisp Mourner Wisp*2 Acolyte Mourner*2 Wisp*2 Mourner Acolyte Mourner*4 # Brute Mortar
 campaign100leg2 w14: Wisp*18 | Guard Rioter*6 Guard Rioter*6 Thug # Shielder Brute
-campaign100leg2 w15: Wisp*2 Brute Wisp*2 Acolyte Brute Wisp*3 Mourner Acolyte Wisp*2 Lunger | Mourner*2 BoundWraith*2 Acolyte*6 | Acolyte Wisp*6 # Lunger Brute
+campaign100leg2 w15: Wisp*2 Brute Wisp*2 Acolyte Brute Wisp*3 Mourner Acolyte Wisp*2 Lunger | Mourner*2 BoundWraith*2 Acolyte*6 | Acolyte Wisp*8 # Lunger Brute
 campaign100leg2 w15 boss: ReaperOfDusk ReaperOfDawn
-campaign100leg2 w16: Acolyte Debris Mortar Debris*2 Mortar Acolyte Mortar Acolyte*2 Brute Gravedigger Debris Gravedigger Debris*2 VoidAcolyte*2 | VoidAcolyte Debris*6 | VoidAcolyte Debris*6 # Mortar Brute
+campaign100leg2 w16: Acolyte Debris Mortar Debris*2 Mortar Acolyte Mortar Acolyte*2 Brute Gravedigger Debris Gravedigger Debris*2 VoidAcolyte*2 | VoidAcolyte Debris*8 | VoidAcolyte Debris*8 # Mortar Brute
 campaign100leg2 w17: VoidAcolyte*2 Debris Lens Debris*2 Lens*2 VoidAcolyte Lens Debris Shielder Mortar Debris VoidAcolyte*2 Debris VoidAcolyte Lens Debris*2 Lens*2 Debris Shielder VoidAcolyte*2 Lens Debris*2 Graviton*2 # Shielder Mortar
-campaign100leg2 w18: Lunger*3 Brute Lunger Brute*4 Lunger*4 Collapsar*2 | SecurityGuard*3 Rioter*2 SecurityGuard*3 Rioter*2 Thug | Brute*2 Lunger | Brute*2 Lunger # Lunger Brute
+campaign100leg2 w18: Lunger*3 Brute Lunger Brute*4 Lunger*4 Collapsar*2 | SecurityGuard*3 Rioter*2 SecurityGuard*3 Rioter*2 Thug | Brute*4 Lunger | Brute*4 Lunger # Lunger Brute
 campaign100leg2 w19: Debris Collapsar Debris Pulsar Mortar Pulsar Collapsar*2 Mortar Collapsar Debris*2 Collapsar*3 Debris Collapsar*3 Pulsar Debris*4 Pulsar Lunger Collapsar*3 Debris WhiteDwarf*2 # Lunger Mortar
-campaign100leg2 w20: Pulsar Collapsar Shielder Collapsar Shielder Lunger Orbiter Debris*2 Collapsar Debris Orbiter*2 Pulsar Debris Pulsar | Pulsar*2 | Pulsar*2 | Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 # Lunger Shielder
+campaign100leg2 w20: Pulsar Collapsar Shielder Collapsar Shielder Lunger Orbiter Debris*2 Collapsar Debris Orbiter*2 Pulsar Debris Pulsar | Pulsar*4 | Pulsar*4 | Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 # Lunger Shielder
 campaign100leg2 w20 boss: Singularity Grunt Sniper Grunt
-campaign100leg2 w21: Spinner*2 Debris Rubble*2 Debris Rubble*2 Spinner Debris VoidAcolyte Rubble*2 Brute Rubble*3 Debris Rubble VoidAcolyte Quarryman*2 | Rubble*5 | Rubble*5 # Spinner Brute
+campaign100leg2 w21: Spinner*2 Debris Rubble*2 Debris Rubble*2 Spinner Debris VoidAcolyte Rubble*2 Brute Rubble*3 Debris Rubble VoidAcolyte Quarryman*2 | Rubble*8 | Rubble*8 # Spinner Brute
 campaign100leg2 w22: Shielder Mortar*2 Shielder Mortar Shielder*2 Mortar*2 Shielder Mortar*4 Shielder Mortar Geomancer*2 | Soldier Worker*6 Soldier Worker*6 Bumble # Mortar Shielder
-campaign100leg2 w23: Stomper*2 Rubble Spinner Rubble*3 Geomancer Stomper Geomancer Stomper Rubble Stomper Rubble Geomancer*2 Shielder Spinner Rubble*2 Stomper Geomancer Rubble Geomancer Stomper SlabBearer*2 | Geomancer*3 | Geomancer*3 # Spinner Shielder
-campaign100leg2 w24: Rubble*2 Mortar*2 Rubble*5 Brute Rubble*12 CinderPriest*2 | Stomper Rubble*3 Driller | Stomper Rubble*3 Driller # Brute Mortar
-campaign100leg2 w25: Quarryman*2 SlabBearer Rubble Stomper RockHurler*2 SlabBearer Quarryman SlabBearer RockHurler SlabBearer Stomper RockHurler SlabBearer*2 Quarryman RockHurler*2 Rubble Quarryman SlabBearer Rubble | SlabBearer*4 Stomper RockHurler*2 Stomper | Quarryman Rubble*6 Quarryman Rubble*6 Stomper # Swarmer Brute Lunger
+campaign100leg2 w23: Stomper*2 Rubble Spinner Rubble*3 Geomancer Stomper Geomancer Stomper Rubble Stomper Rubble Geomancer*2 Shielder Spinner Rubble*2 Stomper Geomancer Rubble Geomancer Stomper SlabBearer*2 | Geomancer*5 | Geomancer*5 # Spinner Shielder
+campaign100leg2 w24: Rubble*2 Mortar*2 Rubble*5 Brute Rubble*12 CinderPriest*2 | Stomper Rubble*6 Driller | Stomper Rubble*6 Driller # Brute Mortar
+campaign100leg2 w25: Quarryman*2 SlabBearer Rubble Stomper RockHurler*2 SlabBearer Quarryman SlabBearer RockHurler SlabBearer Stomper RockHurler SlabBearer*2 Quarryman RockHurler*2 Rubble Quarryman SlabBearer Rubble | SlabBearer*6 Stomper RockHurler*2 Stomper | Quarryman Rubble*6 Quarryman Rubble*6 Stomper # Swarmer Brute Lunger
 campaign100leg2 w25 boss: Colossus Grunt*5
-campaign100leg2 w26: Fencer*12 BladeDancer*2 | Needler*3 Worker*2 Needler*3 Worker*2 Bumble | Fencer*5 | Fencer*5 # Mortar Spinner Grunt
-campaign100leg2 w27: Harlequin Fencer BladeDancer Fencer Grunt Fencer BladeDancer RiotShield BladeDancer*2 Lunger Fencer*3 Harlequin*2 BladeDancer Second*2 | BladeDancer Fencer*6 | BladeDancer*2 | BladeDancer Fencer*6 # Lunger Spinner Grunt
-campaign100leg2 w28: Fencer Second Harlequin Fencer Second*3 BladeDancer*2 Spinner Fencer Spinner BladeDancer Spinner Fencer*2 Lunger Parrier*2 | BladeDancer Fencer*6 | Second*3 Fencer*2 | Second*3 Fencer*2 # Lunger Spinner Brute
-campaign100leg2 w29: Parrier Grunt*3 Parrier Fencer*3 Brute Parrier Fencer*2 Gallant*2 | Parrier*2 Fencer*4 | Harlequin Mummer Fencer*3 | Parrier*2 Fencer*4 | Harlequin Mummer Fencer*3 # Lunger Brute Grunt
+campaign100leg2 w26: Fencer*12 BladeDancer*2 | Needler*3 Worker*2 Needler*3 Worker*2 Bumble | Fencer*8 | Fencer*8 # Mortar Spinner Grunt
+campaign100leg2 w27: Harlequin Fencer BladeDancer Fencer Grunt Fencer BladeDancer RiotShield BladeDancer*2 Lunger Fencer*3 Harlequin*2 BladeDancer Second*2 | BladeDancer Fencer*9 | BladeDancer*4 | BladeDancer Fencer*9 # Lunger Spinner Grunt
+campaign100leg2 w28: Fencer Second Harlequin Fencer Second*3 BladeDancer*2 Spinner Fencer Spinner BladeDancer Spinner Fencer*2 Lunger Parrier*2 | BladeDancer Fencer*9 | Second*6 Fencer*2 | Second*6 Fencer*2 # Lunger Spinner Brute
+campaign100leg2 w29: Parrier Grunt*3 Parrier Fencer*3 Brute Parrier Fencer*2 Gallant*2 | Parrier*2 Fencer*8 | Harlequin Mummer Fencer*6 | Parrier*2 Fencer*8 | Harlequin Mummer Fencer*6 # Lunger Brute Grunt
 campaign100leg2 w30: Fencer Harlequin BladeDancer Marshal Fencer BladeDancer Harlequin Gallant Marshal Fencer Harlequin Marshal BladeDancer Gallant Harlequin Fencer Harlequin BladeDancer Marshal*2 Fencer | Fencer*2 Gallant Fencer*5 Gallant Fencer*3 | BladeDancer Fencer*6 BladeDancer Fencer*6 Harlequin # Grunt Sniper Swarmer
 campaign100leg2 w30 boss: Duelist
 zombie w1: Shambler*18
@@ -246,104 +246,104 @@ hard w4: Rioter*2 Shiv SecurityGuard GasGrenadier Thug | Guard Rioter*6
 hard w5:  | RiotShield*2 Rioter*4 | RiotShield*4 Guard*5
 hard w5 boss: Warden SecurityGuard*2
 hard w6: SecurityGuard Soldier*3 | Soldier Worker*6 | Thug Rioter*3 Shiv
-hard w7: RiotShield Rioter Worker Rioter Guard Worker | Needler*3 Worker*2 | Soldier Worker*6
-hard w8: TaserGuard Rioter*2 Stinger HoneyLobber Stinger Needler Stinger | Needler*3 Worker*2 | Soldier Worker*6
-hard w9: Hornet HoneyLobber Rioter*2 Worker | Needler*3 Worker*2 | Soldier Worker*6 | CombShield*2 Worker*4
-hard w10: CombShield Worker Soldier CombShield HoneyLobber | Needler*3 Worker*2 | CombShield*4 Soldier*5 | Bumble Worker*3 Hornet
+hard w7: RiotShield Rioter Worker Rioter Guard Worker | Needler*4 Worker*2 | Soldier Worker*7
+hard w8: TaserGuard Rioter*2 Stinger HoneyLobber Stinger Needler Stinger | Needler*4 Worker*2 | Soldier Worker*7
+hard w9: Hornet HoneyLobber Rioter*2 Worker | Needler*4 Worker*2 | Soldier Worker*7 | CombShield*2 Worker*5
+hard w10: CombShield Worker Soldier CombShield HoneyLobber | Needler*4 Worker*2 | CombShield*4 Soldier*6 | Bumble Worker*4 Hornet
 hard w10 boss: HiveQueen
-hard w11: Rioter*2 Wisp*2 HoneyLobber Wisp Stinger Rioter Wisp*3 Rioter Acolyte | Acolyte Wisp*6 | Soldier Worker*6
-hard w12: Wisp Rioter Worker Wisp Hornet Thug Wisp Rioter | Gravedigger BoundWraith*2 | Acolyte*4 Lamplighter*2 | Bumble Worker*3 Hornet | Acolyte*4 Lamplighter*2
-hard w13: Wisp*2 BoundWraith*2 Spinner*2 Acolyte Mortar Spinner Lamplighter Wisp Lamplighter Mortar*2 Spinner BoundWraith Spinner BoundWraith | Acolyte*4 Lamplighter*2 | Acolyte*4 Lamplighter*2 # Spinner Mortar
+hard w11: Rioter*2 Wisp*2 HoneyLobber Wisp Stinger Rioter Wisp*3 Rioter Acolyte | Acolyte Wisp*7 | Soldier Worker*7
+hard w12: Wisp Rioter Worker Wisp Hornet Thug Wisp Rioter | Gravedigger BoundWraith*2 | Acolyte*5 Lamplighter*2 | Bumble Worker*4 Hornet | Acolyte*5 Lamplighter*2
+hard w13: Wisp*2 BoundWraith*2 Spinner*2 Acolyte Mortar Spinner Lamplighter Wisp Lamplighter Mortar*2 Spinner BoundWraith Spinner BoundWraith | Acolyte*6 Lamplighter*2 | Acolyte*6 Lamplighter*2 # Spinner Mortar
 hard w14: Wisp*18 | Guard Rioter*6 Guard Rioter*6 Thug # Grunt Sniper
-hard w15: Wisp*2 Mourner Wisp BoundWraith Wisp BoundWraith Grunt Acolyte Grunt Wisp*3 Acolyte Wisp*2 Mortar | Mourner*2 BoundWraith*2 Acolyte*6 | Acolyte Wisp*6 # Grunt Mortar
+hard w15: Wisp*2 Mourner Wisp BoundWraith Wisp BoundWraith Grunt Acolyte Grunt Wisp*3 Acolyte Wisp*2 Mortar | Mourner*2 BoundWraith*2 Acolyte*6 | Acolyte Wisp*8 # Grunt Mortar
 hard w15 boss: ReaperOfDusk ReaperOfDawn
-hard w16: VoidAcolyte*2 Acolyte VoidAcolyte*2 Debris Sniper Wisp Sniper Swarmer Debris*3 Wisp Swarmer*2 VoidAcolyte Wisp VoidAcolyte*2 Swarmer | Acolyte Wisp*6 | VoidAcolyte Debris*6 # Swarmer Sniper
-hard w17: Wisp Debris*2 Spinner Debris Mourner Wisp Shielder Mourner Debris Spinner Debris Wisp*4 VoidAcolyte*2 | VoidAcolyte Debris*6 | VoidAcolyte Debris*6 # Shielder Spinner
+hard w16: VoidAcolyte*2 Acolyte VoidAcolyte*2 Debris Sniper Wisp Sniper Swarmer Debris*3 Wisp Swarmer*2 VoidAcolyte Wisp VoidAcolyte*2 Swarmer | Acolyte Wisp*8 | VoidAcolyte Debris*8 # Swarmer Sniper
+hard w17: Wisp Debris*2 Spinner Debris Mourner Wisp Shielder Mourner Debris Spinner Debris Wisp*4 VoidAcolyte*2 | VoidAcolyte Debris*8 | VoidAcolyte Debris*8 # Shielder Spinner
 hard w18: WhiteDwarf*21 | SecurityGuard*3 Rioter*2 SecurityGuard*3 Rioter*2 Thug # Swarmer Lunger
-hard w19: Pulsar Lens Grunt VoidAcolyte Grunt Pulsar Grunt Lunger Pulsar Lunger Lens | VoidAcolyte Debris*6 | Pulsar*2 | VoidAcolyte Debris*6 | Lens*2 VoidAcolyte*3 # Grunt Lunger
-hard w20: Sniper*2 Lens Lunger Debris*2 Lens Debris | Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 | Lens*2 VoidAcolyte*3 | VoidAcolyte Debris*6 # Sniper Lunger
+hard w19: Pulsar Lens Grunt VoidAcolyte Grunt Pulsar Grunt Lunger Pulsar Lunger Lens | VoidAcolyte Debris*9 | Pulsar*4 | VoidAcolyte Debris*9 | Lens*2 VoidAcolyte*6 # Grunt Lunger
+hard w20: Sniper*2 Lens Lunger Debris*2 Lens Debris | Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 Orbiter Debris*2 | Lens*2 VoidAcolyte*6 | VoidAcolyte Debris*9 # Sniper Lunger
 hard w20 boss: Singularity Grunt Sniper Grunt
-hard w21: Mortar VoidAcolyte Quarryman*2 Mortar Rubble Debris*2 Brute Rubble Debris | Quarryman Rubble*6 | Quarryman Rubble*6 | VoidAcolyte Debris*6 # Mortar Brute
+hard w21: Mortar VoidAcolyte Quarryman*2 Mortar Rubble Debris*2 Brute Rubble Debris | Quarryman Rubble*9 | Quarryman Rubble*9 | VoidAcolyte Debris*9 # Mortar Brute
 hard w22: RockHurler*18 | Soldier Worker*6 Soldier Worker*6 Bumble # Spinner Lunger
-hard w23: Mortar CinderPriest Quarryman*2 Spinner Quarryman Mortar CinderPriest Mortar Geomancer RockHurler Mortar Quarryman Spinner Mortar Quarryman*3 Spinner | Quarryman*2 RockHurler*2 | Quarryman*2 RockHurler*2 | Geomancer*3 | Geomancer*3 # Spinner Mortar
-hard w24: Driller SlabBearer Driller SlabBearer*2 Driller*2 Stomper*2 Quarryman Stomper SlabBearer Quarryman*3 SlabBearer Stomper*3 Shielder Quarryman Driller SlabBearer Driller SlabBearer Stomper Quarryman*2 Driller Shielder SlabBearer | Shielder Sniper*2 # Shielder Sniper
-hard w25: Driller SlabBearer Rubble*2 Spinner SlabBearer Mortar Shielder SlabBearer Rubble | Stomper Rubble*3 Driller | Stomper Rubble*3 Driller | SlabBearer*4 Stomper RockHurler*2 Stomper | SlabBearer*2 Rubble*4 # Shielder Mortar Spinner
+hard w23: Mortar CinderPriest Quarryman*2 Spinner Quarryman Mortar CinderPriest Mortar Geomancer RockHurler Mortar Quarryman Spinner Mortar Quarryman*3 Spinner | Quarryman*4 RockHurler*2 | Quarryman*4 RockHurler*2 | Geomancer*5 | Geomancer*5 # Spinner Mortar
+hard w24: Driller SlabBearer Driller SlabBearer*2 Driller*2 Stomper*2 Quarryman Stomper SlabBearer Quarryman*3 SlabBearer Stomper*3 Shielder Quarryman Driller SlabBearer Driller SlabBearer Stomper Quarryman*2 Driller Shielder SlabBearer | Shielder Sniper*4 # Shielder Sniper
+hard w25: Driller SlabBearer Rubble*2 Spinner SlabBearer Mortar Shielder SlabBearer Rubble | Stomper Rubble*6 Driller | Stomper Rubble*6 Driller | SlabBearer*6 Stomper RockHurler*2 Stomper | SlabBearer*2 Rubble*8 # Shielder Mortar Spinner
 hard w25 boss: Colossus Grunt*5
-hard w26: Mortar*2 Fencer BladeDancer Fencer*2 Mortar Swarmer*2 BladeDancer Swarmer*2 | Needler*3 Worker*2 Needler*3 Worker*2 Bumble | BladeDancer Fencer*6 | BladeDancer Fencer*6 # Swarmer Lunger Mortar
-hard w27: Mortar*3 BladeDancer Mortar*2 Sniper Mortar Sniper Parrier Marshal Lunger*3 BladeDancer Lunger | Second*3 Fencer*2 | BladeDancer Fencer*6 | BladeDancer Fencer*6 # Sniper Lunger Mortar
-hard w28: BladeDancer Sniper Second Parrier Fencer Shielder Fencer*2 Sniper Brute Parrier Brute*2 BladeDancer Harlequin Fencer*2 | Parrier*2 Fencer*4 | Second*3 Fencer*2 | Shielder Sniper*2 | Second*3 Fencer*2 # Brute Shielder Sniper
-hard w29: Fencer Marshal*2 Sniper Fencer Second Fencer Sniper Fencer Sniper Fencer Swarmer*2 Marshal Second Swarmer Second Swarmer | Harlequin Mummer Fencer*3 | Second*3 Fencer*2 | Second*3 Fencer*2 | Harlequin Mummer Fencer*3 # Sniper Swarmer Mortar
-hard w30: Fencer Harlequin Spinner Harlequin Marshal Fencer Mortar Marshal*2 Mortar Fencer Brute Harlequin*2 Gallant | Harlequin Mummer Fencer*3 | Harlequin Mummer Fencer*3 | Fencer*2 Gallant Fencer*5 Gallant Fencer*3 # Mortar Spinner Brute
+hard w26: Mortar*2 Fencer BladeDancer Fencer*2 Mortar Swarmer*2 BladeDancer Swarmer*2 | Needler*3 Worker*2 Needler*3 Worker*2 Bumble | BladeDancer Fencer*9 | BladeDancer Fencer*9 # Swarmer Lunger Mortar
+hard w27: Mortar*3 BladeDancer Mortar*2 Sniper Mortar Sniper Parrier Marshal Lunger*3 BladeDancer Lunger | Second*6 Fencer*2 | BladeDancer Fencer*9 | BladeDancer Fencer*9 # Sniper Lunger Mortar
+hard w28: BladeDancer Sniper Second Parrier Fencer Shielder Fencer*2 Brute*2 Parrier Brute*2 BladeDancer Harlequin Fencer*2 | Parrier*2 Fencer*8 | Second*6 Fencer*2 | Shielder Sniper*4 | Second*6 Fencer*2 # Brute Shielder Sniper
+hard w29: Fencer Marshal*2 Sniper Fencer Second Fencer Sniper Fencer Sniper Fencer Swarmer*2 Marshal Second Swarmer Second Swarmer | Harlequin Mummer Fencer*6 | Second*6 Fencer*2 | Second*6 Fencer*2 | Harlequin Mummer Fencer*6 # Sniper Swarmer Mortar
+hard w30: Fencer Harlequin Spinner Harlequin Marshal Fencer Mortar Marshal*2 Mortar Fencer Brute Harlequin*2 Gallant | Harlequin Mummer Fencer*6 | Harlequin Mummer Fencer*6 | Fencer*2 Gallant Fencer*5 Gallant Fencer*3 # Mortar Spinner Brute
 hard w30 boss: Duelist
-hard w31: Shambler*6 Shielder Shambler Spinner Second Shielder Shambler*5 Guard Shambler Fencer BladeDancer Shambler | Shambler*6 | Second*3 Fencer*2 | Second*3 Fencer*2 # Mortar Spinner Shielder
-hard w32: Gallant Mortar Second Runner Spitter Runner Second Gallant Shambler Gallant*2 Second Mortar Second Runner Second Gallant Brute Spitter | Shambler*6 | Runner*5 Shambler*2 | Shambler*6 # Brute Mortar Swarmer
-hard w33: Runner Bloater Sniper Shambler Crawler Runner Bloater Mortar Sniper Shambler*2 Runner Crawler Sniper Bloater Shambler Sniper | Crawler*2 Shambler*3 | Swarmer*5 | Shambler*6 | Shambler*3 Runner*3 Shrieker # Mortar Sniper Swarmer
-hard w34: Shambler*4 | SlabBearer*2 Rubble*4 SlabBearer*2 Rubble*4 Stomper | Shambler*6 | Shambler*6 | Crawler*2 Shambler*3 | Crawler*2 Shambler*3 # Sniper Brute Spinner
-hard w35: Spinner Shambler Runner*2 Spinner GraveCaller Shambler Spinner Mender Lunger Runner | Shambler*3 Runner*3 Shrieker | Shambler*6 Mender*2 Runner*3 Shrieker GraveCaller*2 | Runner*5 Shambler*2 # Lunger Brute Spinner
+hard w31: Shambler*6 Shielder Shambler Spinner Second Shielder Shambler*5 Guard Shambler Fencer BladeDancer Shambler | Shambler*10 | Second*6 Fencer*2 | Second*6 Fencer*2 # Mortar Spinner Shielder
+hard w32: Gallant Mortar Second Runner Spitter Runner Second Gallant Shambler Gallant*2 Second Mortar Second Runner Second Gallant Brute Spitter | Shambler*10 | Runner*8 Shambler*2 | Shambler*10 # Brute Mortar Swarmer
+hard w33: Runner Bloater Sniper Shambler Crawler Runner Bloater Mortar Sniper Shambler*2 Runner Crawler Sniper Bloater Shambler Sniper | Crawler*2 Shambler*6 | Swarmer*8 | Shambler*10 | Shambler*6 Runner*3 Shrieker # Mortar Sniper Swarmer
+hard w34: Shambler*4 | SlabBearer*2 Rubble*4 SlabBearer*2 Rubble*4 Stomper | Shambler*10 | Shambler*10 | Crawler*2 Shambler*6 | Crawler*2 Shambler*6 # Sniper Brute Spinner
+hard w35: Spinner Shambler Runner*2 Spinner GraveCaller Shambler Spinner Mender Lunger Runner | Shambler*6 Runner*3 Shrieker | Shambler*6 Mender*2 Runner*3 Shrieker GraveCaller*2 | Runner*8 Shambler*2 # Lunger Brute Spinner
 hard w35 boss: Lich
-hard w36: DustDevil Shambler Shielder SquallGunner*2 Runner Shambler GraveCaller SquallGunner DustDevil Grunt Runner DustDevil Shambler Shielder DustDevil Brute Runner DustDevil Shambler | SquallGunner DustDevil*6 | SquallGunner DustDevil*6 | Runner*5 Shambler*2 # Grunt Shielder Brute
-hard w37: Shielder Grunt*2 Thunderhead Stormcaller Grunt Stormcaller*2 Grunt*3 Shielder Grunt Brute Thunderhead Brute*4 | Pylon*2 | Stormcaller*2 DustDevil*3 | SquallGunner DustDevil*6 | Pylon*2 | Stormcaller*2 DustDevil*3 # Grunt Shielder Brute
-hard w38: Stormcaller DustDevil*2 Stormcaller DustDevil Stormcaller*2 DustDevil*6 Stormcaller*2 | Stormcaller*2 DustDevil*3 | BladeDancer Fencer*6 BladeDancer Fencer*6 Harlequin | Stormcaller*2 DustDevil*3 # Swarmer Brute Sniper
-hard w39: Grounder Lineman Spinner*2 DustDevil Thunderhead Grounder*2 Spinner Stormcaller Grounder Lineman | Brute*2 Lunger | Grounder*2 Stormcaller*3 | Stormcaller*2 DustDevil*3 | Thunderhead Lineman DustDevil*3 | Thunderhead Lineman DustDevil*3 | Grounder*2 Stormcaller*3 # Brute Spinner Lunger
-hard w40: Grounder Sniper*2 Thunderhead Grounder Sniper DustDevil Pylon*2 Grounder Thunderhead*2 Lunger | Stormcaller*3 Grounder*2 Stormcaller*3 | Pylon*2 | Stormcaller*2 DustDevil*3 | Pylon*2 | Stormcaller*2 DustDevil*3 | Grounder*2 Stormcaller*3 # Sniper Lunger Brute
+hard w36: DustDevil Shambler Shielder SquallGunner*2 Runner Shambler GraveCaller SquallGunner DustDevil Grunt Runner DustDevil Shambler Shielder DustDevil Brute Runner DustDevil Shambler | SquallGunner DustDevil*9 | SquallGunner DustDevil*9 | Runner*8 Shambler*2 # Grunt Shielder Brute
+hard w37: Shielder Grunt*2 Thunderhead Stormcaller Grunt Stormcaller*2 Grunt*3 Shielder Grunt Brute Thunderhead Brute*4 | Pylon*2 | Stormcaller*2 DustDevil*6 | SquallGunner DustDevil*9 | Pylon*2 | Stormcaller*2 DustDevil*6 # Grunt Shielder Brute
+hard w38: Stormcaller DustDevil*2 Stormcaller DustDevil Stormcaller*2 DustDevil*6 Stormcaller*2 | Stormcaller*2 DustDevil*6 | BladeDancer Fencer*6 BladeDancer Fencer*6 Harlequin | Stormcaller*2 DustDevil*6 # Swarmer Brute Sniper
+hard w39: Grounder Lineman Spinner*2 DustDevil Thunderhead Grounder*2 Spinner Stormcaller Grounder Lineman | Brute*4 Lunger | Grounder*2 Stormcaller*6 | Stormcaller*2 DustDevil*6 | Thunderhead Lineman DustDevil*6 | Thunderhead Lineman DustDevil*6 | Grounder*2 Stormcaller*6 # Brute Spinner Lunger
+hard w40: Grounder Sniper*2 Thunderhead Grounder Sniper DustDevil Pylon*2 Grounder Thunderhead*2 Lunger | Stormcaller*3 Grounder*2 Stormcaller*3 | Pylon*2 | Stormcaller*2 DustDevil*6 | Pylon*2 | Stormcaller*2 DustDevil*6 | Grounder*2 Stormcaller*6 # Sniper Lunger Brute
 hard w40 boss: StormHerald Sniper*5
 path-SwarmFields w6: Thug Rioter Worker GasGrenadier Rioter Soldier RiotShield Thug Worker | Soldier Worker*6
-path-SwarmFields w7: Needler Worker Rioter*2 SecurityGuard Needler*2 Shiv | Needler*3 Worker*2 | Needler*3 Worker*2
-path-SwarmFields w8: TaserGuard Worker Rioter*2 Soldier | Needler*3 Worker*2 | Bumble Worker*3 Hornet | Bumble Worker*3 Hornet
-path-SwarmFields w9: Thug Needler*3 HoneyLobber Stinger HoneyLobber Stinger Needler*2 CombShield | CombShield*2 Worker*4 | Needler*3 Worker*2
-path-SwarmFields w10: Hornet HoneyLobber | CombShield*2 Worker*4 | CombShield*4 Soldier*5 | Soldier Worker*6
+path-SwarmFields w7: Needler Worker Rioter*2 SecurityGuard Needler*2 Shiv | Needler*4 Worker*2 | Needler*4 Worker*2
+path-SwarmFields w8: TaserGuard Worker Rioter*2 Soldier | Needler*4 Worker*2 | Bumble Worker*4 Hornet | Bumble Worker*4 Hornet
+path-SwarmFields w9: Thug Needler*3 HoneyLobber Stinger HoneyLobber Stinger Needler*2 CombShield | CombShield*2 Worker*5 | Needler*4 Worker*2
+path-SwarmFields w10: Hornet HoneyLobber | CombShield*2 Worker*5 | CombShield*4 Soldier*6 | Soldier Worker*7
 path-SwarmFields w10 boss: HiveQueen
 path-SniperRidge w6: SecurityGuard RiotShield Rioter*2 Shiv Worker Soldier Worker Guard | Soldier Worker*6
-path-SniperRidge w7: CombShield Needler SecurityGuard Rioter Guard Rioter | Needler*3 Worker*2 | Soldier Worker*6
-path-SniperRidge w8: Rioter CombShield Bumble GasGrenadier Needler Bumble HoneyLobber Stinger Needler Hornet Soldier Worker Rioter | Soldier Worker*6
-path-SniperRidge w9: Worker CombShield HoneyLobber Rioter*2 Bumble Worker HoneyLobber CombShield Worker Bumble | Bumble Worker*3 Hornet | Soldier Worker*6
-path-SniperRidge w10: Worker Needler Soldier Stinger | CombShield*4 Soldier*5 | Needler*3 Worker*2 | CombShield*2 Worker*4
+path-SniperRidge w7: CombShield Needler SecurityGuard Rioter Guard Rioter | Needler*4 Worker*2 | Soldier Worker*7
+path-SniperRidge w8: Rioter CombShield Bumble GasGrenadier Needler Bumble HoneyLobber Stinger Needler Hornet Soldier Worker Rioter | Soldier Worker*7
+path-SniperRidge w9: Worker CombShield HoneyLobber Rioter*2 Bumble Worker HoneyLobber CombShield Worker Bumble | Bumble Worker*4 Hornet | Soldier Worker*7
+path-SniperRidge w10: Worker Needler Soldier Stinger | CombShield*4 Soldier*6 | Needler*4 Worker*2 | CombShield*2 Worker*5
 path-SniperRidge w10 boss: HiveQueen
 path-EliteGauntlet w6: Swarmer GasGrenadier Lunger SecurityGuard Worker Soldier Worker Soldier Guard Soldier Lunger Swarmer
 path-EliteGauntlet w7: Lunger HoneyLobber CombShield Swarmer Worker Grunt RiotShield Brute Rioter*2 Worker Soldier Needler Worker
-path-EliteGauntlet w8: Spinner Swarmer Sniper Rioter CombShield Rioter Sniper Needler Swarmer | CombShield*2 Worker*4
-path-EliteGauntlet w9: Worker Grunt Brute Guard Grunt Needler Lunger Spinner Bumble | Soldier Worker*6
-path-EliteGauntlet w10: Needler Stinger Swarmer HoneyLobber Shielder*2 Grunt Sniper Grunt | CombShield*4 Soldier*5
+path-EliteGauntlet w8: Spinner Swarmer Sniper Rioter CombShield Rioter Sniper Needler Swarmer | CombShield*2 Worker*5
+path-EliteGauntlet w9: Worker Grunt Brute Guard Grunt Needler Lunger Spinner Bumble | Soldier Worker*7
+path-EliteGauntlet w10: Needler Stinger Swarmer HoneyLobber Shielder*2 Grunt Sniper Grunt | CombShield*4 Soldier*6
 path-EliteGauntlet w10 boss: HiveQueen
 path-BurningGrounds w6: Guard Worker*2 Soldier | Soldier Worker*6 | SecurityGuard*3 Rioter*2
-path-BurningGrounds w7: CombShield Needler Worker Bumble Turnkey Bumble TaserGuard CombShield Worker Soldier*2 GasGrenadier Guard | Needler*3 Worker*2
-path-BurningGrounds w8: Hornet Rioter HoneyLobber Soldier RiotShield Rioter HoneyLobber Worker CombShield | CombShield*2 Worker*4 | Bumble Worker*3 Hornet
-path-BurningGrounds w9: GasGrenadier Needler HoneyLobber | Bumble Worker*3 Hornet | Soldier Worker*6 | Soldier Worker*6
-path-BurningGrounds w10: Bumble | CombShield*4 Soldier*5 | Soldier Worker*6 | Soldier Worker*6
+path-BurningGrounds w7: CombShield Needler Worker Bumble Turnkey Bumble TaserGuard CombShield Worker Soldier*2 GasGrenadier Guard | Needler*4 Worker*2
+path-BurningGrounds w8: Hornet Rioter HoneyLobber Soldier RiotShield Rioter HoneyLobber Worker CombShield | CombShield*2 Worker*5 | Bumble Worker*4 Hornet
+path-BurningGrounds w9: GasGrenadier Needler HoneyLobber | Bumble Worker*4 Hornet | Soldier Worker*7 | Soldier Worker*7
+path-BurningGrounds w10: Bumble | CombShield*4 Soldier*6 | Soldier Worker*7 | Soldier Worker*7
 path-BurningGrounds w10 boss: HiveQueen
 path-Sanctuary w6: Soldier*2 Rioter Soldier Sniper Rioter Spinner | Soldier Worker*6 | Thug Rioter*3 Shiv
-path-Sanctuary w7: RiotShield TaserGuard Needler*2 HoneyLobber Brute Soldier Rioter CombShield Soldier Bumble Brute Rioter CombShield Needler | Needler*3 Worker*2
-path-Sanctuary w8: Needler CombShield Rioter HoneyLobber Shiv Mortar Thug Sniper Rioter Hornet | CombShield*2 Worker*4 | Soldier Worker*6
-path-Sanctuary w9: CombShield Soldier Worker RiotShield Stinger Worker Brute Mortar | CombShield*2 Worker*4 | Bumble Worker*3 Hornet | Needler*3 Worker*2
-path-Sanctuary w10: Stinger Shielder HoneyLobber Shielder Bumble Soldier HoneyLobber | CombShield*4 Soldier*5 | Needler*3 Worker*2 | Needler*3 Worker*2
+path-Sanctuary w7: RiotShield TaserGuard Needler*2 HoneyLobber Brute Soldier Rioter CombShield Soldier Bumble Brute Rioter CombShield Needler | Needler*4 Worker*2
+path-Sanctuary w8: Needler CombShield Rioter HoneyLobber Shiv Mortar Thug Sniper Rioter Hornet | CombShield*2 Worker*5 | Soldier Worker*7
+path-Sanctuary w9: CombShield Soldier Worker RiotShield Stinger Worker Brute Mortar | CombShield*2 Worker*5 | Bumble Worker*4 Hornet | Needler*4 Worker*2
+path-Sanctuary w10: Stinger Shielder HoneyLobber Shielder Bumble Soldier HoneyLobber | CombShield*4 Soldier*6 | Needler*4 Worker*2 | Needler*4 Worker*2
 path-Sanctuary w10 boss: HiveQueen
 path-FrozenLake w6: Soldier Worker Soldier Guard | Thug Rioter*3 Shiv | Soldier Worker*6
-path-FrozenLake w7: CombShield Soldier Needler Worker Guard Soldier*2 GasGrenadier Rioter*2 CombShield | Soldier Worker*6
-path-FrozenLake w8: Worker*3 Bumble Stinger GasGrenadier CombShield Rioter*2 | CombShield*2 Worker*4 | Bumble Worker*3 Hornet
-path-FrozenLake w9: Stinger Rioter Worker Needler Rioter Worker | Soldier Worker*6 | Needler*3 Worker*2 | Bumble Worker*3 Hornet
-path-FrozenLake w10: Worker*2 CombShield | CombShield*4 Soldier*5 | Bumble Worker*3 Hornet | Soldier Worker*6
+path-FrozenLake w7: CombShield Soldier Needler Worker Guard Soldier*2 GasGrenadier Rioter*2 CombShield | Soldier Worker*7
+path-FrozenLake w8: Worker*3 Bumble Stinger GasGrenadier CombShield Rioter*2 | CombShield*2 Worker*5 | Bumble Worker*4 Hornet
+path-FrozenLake w9: Stinger Rioter Worker Needler Rioter Worker | Soldier Worker*7 | Needler*4 Worker*2 | Bumble Worker*4 Hornet
+path-FrozenLake w10: Worker*2 CombShield | CombShield*4 Soldier*6 | Bumble Worker*4 Hornet | Soldier Worker*7
 path-FrozenLake w10 boss: HiveQueen
 path-BloodMoon w6: SecurityGuard Worker Guard Worker SecurityGuard Guard SecurityGuard Worker SecurityGuard | Soldier Worker*6
-path-BloodMoon w7: Rioter*2 Worker TaserGuard HoneyLobber Soldier Worker Guard | Needler*3 Worker*2 | Needler*3 Worker*2
-path-BloodMoon w8: Turnkey HoneyLobber*2 Worker Guard SecurityGuard Stinger CombShield Hornet | Bumble Worker*3 Hornet | CombShield*2 Worker*4
-path-BloodMoon w9: Stinger*2 Needler Hornet Turnkey CombShield Needler Soldier Needler | Soldier Worker*6 | CombShield*2 Worker*4
-path-BloodMoon w10: Soldier Needler Soldier Needler Worker | CombShield*4 Soldier*5 | Bumble Worker*3 Hornet | Needler*3 Worker*2
+path-BloodMoon w7: Rioter*2 Worker TaserGuard HoneyLobber Soldier Worker Guard | Needler*4 Worker*2 | Needler*4 Worker*2
+path-BloodMoon w8: Turnkey HoneyLobber*2 Worker Guard SecurityGuard Stinger CombShield Hornet | Bumble Worker*4 Hornet | CombShield*2 Worker*5
+path-BloodMoon w9: Stinger*2 Needler Hornet Turnkey CombShield Needler Soldier Needler | Soldier Worker*7 | CombShield*2 Worker*5
+path-BloodMoon w10: Soldier Needler Soldier Needler Worker | CombShield*4 Soldier*6 | Bumble Worker*4 Hornet | Needler*4 Worker*2
 path-BloodMoon w10 boss: HiveQueen
 path-Fogbound w6: TaserGuard RiotShield TaserGuard Soldier Rioter Worker*2 GasGrenadier Rioter | Soldier Worker*6
-path-Fogbound w7: RiotShield Turnkey Bumble*3 Worker Shiv CombShield Worker Turnkey Soldier | Soldier Worker*6
-path-Fogbound w8: Bumble CombShield Needler Rioter CombShield Rioter Worker Guard Stinger CombShield | Needler*3 Worker*2 | Bumble Worker*3 Hornet
-path-Fogbound w9: Needler Bumble Worker Soldier Shiv | CombShield*2 Worker*4 | Bumble Worker*3 Hornet | CombShield*2 Worker*4
-path-Fogbound w10: CombShield Soldier Stinger CombShield Hornet CombShield Soldier Needler | Soldier Worker*6 | CombShield*4 Soldier*5
+path-Fogbound w7: RiotShield Turnkey Bumble*3 Worker Shiv CombShield Worker Turnkey Soldier | Soldier Worker*7
+path-Fogbound w8: Bumble CombShield Needler Rioter CombShield Rioter Worker Guard Stinger CombShield | Needler*4 Worker*2 | Bumble Worker*4 Hornet
+path-Fogbound w9: Needler Bumble Worker Soldier Shiv | CombShield*2 Worker*5 | Bumble Worker*4 Hornet | CombShield*2 Worker*5
+path-Fogbound w10: CombShield Soldier Stinger CombShield Hornet CombShield Soldier Needler | Soldier Worker*7 | CombShield*4 Soldier*6
 path-Fogbound w10 boss: HiveQueen
 path-NarrowPass w6: Worker RiotShield Turnkey Soldier Worker SecurityGuard Rioter RiotShield Rioter | Soldier Worker*6
-path-NarrowPass w7: Bumble*2 Turnkey Soldier SecurityGuard Thug TaserGuard Soldier | Needler*3 Worker*2 | Needler*3 Worker*2
-path-NarrowPass w8: Stinger Bumble Shiv Bumble Soldier RiotShield Soldier TaserGuard | Needler*3 Worker*2 | Soldier Worker*6
-path-NarrowPass w9: Guard Needler | CombShield*2 Worker*4 | Soldier Worker*6 | Soldier Worker*6
-path-NarrowPass w10: Needler Worker Hornet CombShield Worker | Needler*3 Worker*2 | CombShield*4 Soldier*5 | Needler*3 Worker*2
+path-NarrowPass w7: Bumble*2 Turnkey Soldier SecurityGuard Thug TaserGuard Soldier | Needler*4 Worker*2 | Needler*4 Worker*2
+path-NarrowPass w8: Stinger Bumble Shiv Bumble Soldier RiotShield Soldier TaserGuard | Needler*4 Worker*2 | Soldier Worker*7
+path-NarrowPass w9: Guard Needler | CombShield*2 Worker*5 | Soldier Worker*7 | Soldier Worker*7
+path-NarrowPass w10: Needler Worker Hornet CombShield Worker | Needler*4 Worker*2 | CombShield*4 Soldier*6 | Needler*4 Worker*2
 path-NarrowPass w10 boss: HiveQueen
 path-Bazaar w6: Rioter TaserGuard Rioter Worker Soldier*2 SecurityGuard Worker Soldier SecurityGuard Worker SecurityGuard Worker Soldier Worker*2
-path-Bazaar w7: Needler*2 TaserGuard CombShield Soldier SecurityGuard RiotShield CombShield*2 SecurityGuard CombShield | Soldier Worker*6
-path-Bazaar w8: Bumble Hornet HoneyLobber GasGrenadier*2 Bumble CombShield RiotShield | Soldier Worker*6 | Bumble Worker*3 Hornet
-path-Bazaar w9: RiotShield Worker Soldier*2 HoneyLobber CombShield | CombShield*2 Worker*4 | Bumble Worker*3 Hornet | Bumble Worker*3 Hornet
-path-Bazaar w10: Needler Worker | CombShield*4 Soldier*5 | CombShield*2 Worker*4 | Soldier Worker*6
+path-Bazaar w7: Needler*2 TaserGuard CombShield Soldier SecurityGuard RiotShield CombShield*2 SecurityGuard CombShield | Soldier Worker*7
+path-Bazaar w8: Bumble Hornet HoneyLobber GasGrenadier*2 Bumble CombShield RiotShield | Soldier Worker*7 | Bumble Worker*4 Hornet
+path-Bazaar w9: RiotShield Worker Soldier*2 HoneyLobber CombShield | CombShield*2 Worker*5 | Bumble Worker*4 Hornet | Bumble Worker*4 Hornet
+path-Bazaar w10: Needler Worker | CombShield*4 Soldier*6 | CombShield*2 Worker*5 | Soldier Worker*7
 path-Bazaar w10 boss: HiveQueen

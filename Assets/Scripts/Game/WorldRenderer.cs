@@ -49,6 +49,7 @@ namespace Arena
         void DrawWorld()
         {
             UpdateJuice();  // visual effects catch up with this frame (Juice.cs)
+            StepFlameStreamLook();  // each stream's chain on this screen (FlameStreamLook.cs)
             UpdateDownedLooks();  // who went down or stood back up (DownedLooks.cs)
             if (ReplayHeldFrame())
                 return;  // hit-pause: last frame again
@@ -401,6 +402,7 @@ namespace Arena
             DrawWardenIntro(t);  // the Warden's entrance: its Lockdown cell (WardenIntro.cs)
             DrawVeinBeams(t);  // HemomancerLook.cs
             DrawRadiantOrbs(t);
+            DrawFlameStreams(t);  // the Flamethrower's (and its variants') streams, balls and particles (FlameStreamLook.cs)
             DrawLeechTendrils(t);
             DrawImplodeMark(t);
             DrawCollapseOver(t);  // the reworked Implosion: threads, sigils, the blast (ImplosionLook.cs)

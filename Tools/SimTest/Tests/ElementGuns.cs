@@ -5,13 +5,13 @@ using Arena;
 // The Flamethrower's variants, the Water Gun and the Gale Gun (ElementGuns.cs).
 static partial class Program
 {
-    /// The Flamethrower's Variants window lists both; a Water Gun jet stops on the first enemy and splashes it and the enemies
-    /// near it wet (one farther away stays dry); a Gale Gun gust passes through, slicing (bleed) and slowing (Slowed, not
-    /// Chilled), a third of the damage behind the first.
+    /// The Flamethrower's Variants window lists both; a Water Gun wave (a tap) stops on the first enemy and splashes it and
+    /// the enemies near it wet (one farther away stays dry); a Gale Gun wave passes through, slicing (bleed) and shoving; the
+    /// Gale Gun's held stream slows (Slowed, not Chilled). (The streams themselves: the flamestream suite.)
     static void ElementGunsTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var volley = typeof(Game).GetMethod("FireVolley", flags);
+        var wave = typeof(Game).GetMethod("HostFlameWave", flags);
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
         Check(Variants.VariantOf(WeaponId.Flamethrower, 0) == WeaponId.WaterGun && Variants.VariantOf(WeaponId.Flamethrower, 1) == WeaponId.GaleGun,
             "the Flamethrower's Variants window holds the Water Gun (tier I) and the Gale Gun (tier II)");
@@ -44,12 +44,12 @@ static partial class Program
         var spots = new[] { from + new V2(160f, 0f), from + new V2(160f, 45f), from + new V2(160f, 160f) };
         var ds = spots.Select(dummy).ToArray();
         me.Pos = from;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
+        wave.Invoke(g, new object[] { me, from + new V2(300f, 0f) });
         var jet = g.Bullets.Values.FirstOrDefault(b => b.Owner == 1);
-        Check(jet != null && jet.Kind == Defs.WaterJet, "the Water Gun fires a water jet");
+        Check(jet != null && jet.Kind == Defs.WaterJet, "the Water Gun's tap sends a wave of water");
         play(ds, spots, 0.6f, false);
         Console.WriteLine("  water gun: hit {0:0.0} wet {1:0.0} s; beside {2:0.0} hp wet {3:0.0} s; far wet {4:0.0} s", ds[0].MaxHp - ds[0].Hp, ds[0].WetT, ds[1].MaxHp - ds[1].Hp, ds[1].WetT, ds[2].WetT);
-        Check(ds[0].Hp < ds[0].MaxHp && ds[0].WetT > 2f, "a jet hits the first enemy and soaks it");
+        Check(ds[0].Hp < ds[0].MaxHp && ds[0].WetT > 2f, "the wave hits the first enemy and soaks it");
         Check(ds[1].WetT > 2f && ds[1].Hp == ds[1].MaxHp, "the splash soaks the enemy beside it (without hurting it)");
         Check(ds[2].WetT == 0f, "an enemy out of the splash stays dry");
         Check(ds[0].BurnT <= 0f, "it sets nothing burning");
@@ -60,15 +60,16 @@ static partial class Program
         spots = new[] { from + new V2(100f, 0f), from + new V2(160f, 0f) };
         ds = spots.Select(dummy).ToArray();
         me.Pos = from;
-        volley.Invoke(g, new object[] { me, 0f, 0 });
-        Check(g.Bullets.Values.Any(b => b.Owner == 1 && b.Kind == Defs.GaleShot), "the Gale Gun fires gusts");
+        me.FtTapCd = 0f;
+        wave.Invoke(g, new object[] { me, from + new V2(300f, 0f) });
+        Check(g.Bullets.Values.Any(b => b.Owner == 1 && b.Kind == Defs.GaleShot), "the Gale Gun's tap sends a gust");
         play(ds, spots, 0.5f, false);
         float first = ds[0].MaxHp - ds[0].Hp, second = ds[1].MaxHp - ds[1].Hp;
         Console.WriteLine("  gale gun: first {0:0.0}, behind {1:0.0}; bleeding {2}/{3}, slow {4:0.00}/{5:0.00}", first, second, ds[0].BleedT > 0f, ds[1].BleedT > 0f, ds[0].SlowMult, ds[1].SlowMult);
-        Check(first > 0f && second > 0f, "gusts pass through enemies");
+        Check(first > 0f && second > 0f, "the gust passes through enemies");
         Check(ds[0].BleedT > 0f && ds[1].BleedT > 0f, "they slice what they pass (it bleeds)");
-        play(ds, spots, 0.2f, true);
-        Check(ds[0].SlowMult < 1f && ds[0].FrostChill == 0, "and slow it (Slowed, never chilled)");
+        play(ds, spots, 0.4f, true);
+        Check(ds[0].SlowMult < 1f && ds[0].FrostChill == 0, "the held stream slows it (Slowed, never chilled)");
         host.Leave("");
     }
 }

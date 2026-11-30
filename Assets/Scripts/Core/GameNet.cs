@@ -735,6 +735,7 @@ namespace Arena
             SyncVowguard(s, p);  // Vowguard.cs
             SyncTwinPistols(s, p);  // TwinPistols.cs
             SyncStaticShock(s, p);  // StaticShock.cs
+            SyncFlameStream(s, p);  // FlameStream.cs
             SyncTwinTessen(s, p);  // TwinTessen.cs
             SyncHeartFlail(s, p);  // HeartFlail.cs
             SyncHiveCenser(s, p);  // HiveCenser.cs
