@@ -73,6 +73,7 @@ namespace Arena
                 p.ClStage = stage;
                 p.ClT = 0f;
                 HitImplode(p, e, p.Weapon.Damage * ClStageDamage(stage) * power);
+                BroadcastSound(Sfx.ImplodeSqueeze);  // its blood squeezed tighter (SpellWeaponSoundBank.cs)
                 return;
             }
             p.ClTarget = 0;
@@ -82,7 +83,7 @@ namespace Arena
             falling.Add(new Falling { Owner = p.Id, Target = e.Id, Extra = extra, At = e.Pos, Power = power });
             if (!Heavy(e))
                 Stun(e, ImplodeFall + 0.15f);
-            BroadcastFx(FxKind.ImplosionBlast, e.Pos, ClRed, areaR, ImplodeFxTime, Sfx.SpellArcane);
+            BroadcastFx(FxKind.ImplosionBlast, e.Pos, ClRed, areaR, ImplodeFxTime, Sfx.ImplodeBlast);
         }
 
         /// Host, every tick: Collapse holding and dropping, falling enemies pulling the others in, then the blasts.

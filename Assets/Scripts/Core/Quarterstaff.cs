@@ -40,7 +40,7 @@ namespace Arena
             s.HealPerHit = StaffJabHeal;
             s.HealRange = 220f;
             s.HealHits = StaffJabHealHits;
-            s.Sound = Sfx.SwingHeavy;
+            s.Sound = Sfx.QuarterstaffJab;
             s.Delay = StaffJabWind;
             QueueSwing(s);
         }

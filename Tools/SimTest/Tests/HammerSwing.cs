@@ -109,7 +109,7 @@ static partial class Program
         Step(HammerSwingMotion.StepTotal(3), false, false);
         float mill = Game.HamMillMult * 80f * mult;
         Check(Math.Abs(back.MaxHp - back.Hp - mill) < 1f && Math.Abs(left.MaxHp - left.Hp - mill) < 1f, "the Millstone goes all round, behind you too, once each for " + mill.ToString("0") + " (" + (back.MaxHp - back.Hp).ToString("0.#") + ")");
-        Check(heard.Contains(Sfx.GreatRaise) && heard.Contains(Sfx.KnuckleImpactHeavy), "the Millstone has its own whoosh and heavy hit");
+        Check(heard.Contains(Sfx.HammerMill) && heard.Contains(Sfx.KnuckleImpactHeavy), "the Millstone has its own whoosh and heavy hit");
         me.FireCd = 0f; Step(dt * 2f, true, false);
         Check(TwinBladesMotion.StepOf(me.Combo) == 1, "and the chain goes round to the Hook");
 

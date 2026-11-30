@@ -88,7 +88,7 @@ namespace Arena
             var z = AddZone(ZoneKind.OssuaryWall, p, at, BoneWallHalf * AreaMult(p), BoneWallFlight + BoneWallLife);
             z.Aim = (at - p.Pos).Angle;
             p.BoneWallCd = BoneWallCd;
-            BroadcastFx(FxKind.Ring, p.Pos + V2.FromAngle(z.Aim) * p.Def.BodyR, Defs.BulletColor(Defs.BoneShot), 14f, 0.2f, Sfx.Throw);
+            BroadcastFx(FxKind.Ring, p.Pos + V2.FromAngle(z.Aim) * p.Def.BodyR, Defs.BulletColor(Defs.BoneShot), 14f, 0.2f, Sfx.BoneWallThrow);
         }
 
         /// Host, every tick: cooldowns, threads running out, walls landing.
@@ -113,7 +113,7 @@ namespace Arena
                 if (!z.Landed)
                 {
                     z.Landed = true;
-                    BroadcastFx(FxKind.Spark, z.Pos, z.Def.Color, 10f, 0.15f, Sfx.Summon);  // the femurs punch up out of the floor
+                    BroadcastFx(FxKind.Spark, z.Pos, z.Def.Color, 10f, 0.15f, Sfx.BoneWallRise);  // the femurs punch up out of the floor
                 }
                 ossuaryWalls.Add(z);
             }

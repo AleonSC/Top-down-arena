@@ -42,7 +42,7 @@ namespace Arena
         public const float TtChargeMin = 0.4f, TtChargeFull = 1.2f, TtGustCd = 9f, TtGustFx = 0.5f;
         public static readonly Rgba TtPaper = new Rgba(0.95f, 0.9f, 0.81f), TtPetal = new Rgba(1f, 0.76f, 0.82f),
             TtWind = new Rgba(0.35f, 0.85f, 0.91f), TtGold = Rgba.Gold, TtSun = new Rgba(0.85f, 0.26f, 0.31f);
-        static readonly Sfx[] TtSounds = { Sfx.SwingLight, Sfx.SwingLight, Sfx.SwingHeavy, Sfx.SwingHeavy, Sfx.SwingHeavy };
+        static readonly Sfx[] TtSounds = { Sfx.TessenFlick, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenBloom };
 
         public static float TtEase(float x) { x = Math.Max(0f, Math.Min(1f, x)); return 1f - (1f - x) * (1f - x) * (1f - x); }
 
@@ -289,7 +289,7 @@ namespace Arena
                     p.TtCharging = true;
                     p.TtCharge = 0f;
                     p.Combo &= ~7;
-                    BroadcastSound(Sfx.SwingLight);
+                    BroadcastSound(Sfx.TessenFlick);
                 }
             }
             else if (p.TtCharging)
@@ -351,7 +351,7 @@ namespace Arena
                 q.TtTailT = Math.Max(q.TtTailT, TtGustTail);
             }
             p.TtTailT = Math.Max(p.TtTailT, TtGustTail);
-            BroadcastFx(FxKind.TessenGust, p.Pos, new V2(aim, half), typhoon ? TtGold : TtWind, reach, TtGustFx, Sfx.BossWhoosh);
+            BroadcastFx(FxKind.TessenGust, p.Pos, new V2(aim, half), typhoon ? TtGold : TtWind, reach, TtGustFx, Sfx.TessenGust);
         }
 
         // --- Network: the player's Twin Tessen fields (SyncPlayer) ---

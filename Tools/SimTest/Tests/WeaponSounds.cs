@@ -44,7 +44,7 @@ static partial class Program
         }
         g2.Sounds.Clear();
         volley.Invoke(g2, new object[] { cl, 0f, 0 });
-        int cone = g2.Sounds.Count(s => s.Sfx == Sfx.SpellChainCone), arcs = g2.Sounds.Count(s => s.Sfx == Sfx.SpellChainArc);
+        int cone = g2.Sounds.Count(s => s.Sfx == Sfx.ChainLightCone), arcs = g2.Sounds.Count(s => s.Sfx == Sfx.ChainLightArc);
         Console.WriteLine("  chain light: {0} cone sound(s), {1} arc sound(s) for 4 enemies", cone, arcs);
         Check(cone == 1 && arcs == 1, "Chain Light plays a cast sound for its cone and one for its arcs (not one per enemy)");
 
@@ -52,7 +52,7 @@ static partial class Program
         g2.Enemies.Clear();
         g2.Sounds.Clear();
         volley.Invoke(g2, new object[] { cl, 0f, 0 });
-        Check(g2.Sounds.Count(s => s.Sfx == Sfx.SpellChainCone) == 1 && g2.Sounds.Count(s => s.Sfx == Sfx.SpellChainArc) == 0,
+        Check(g2.Sounds.Count(s => s.Sfx == Sfx.ChainLightCone) == 1 && g2.Sounds.Count(s => s.Sfx == Sfx.ChainLightArc) == 0,
             "an empty cone still flashes (the cast sound) but has no arcs");
     }
 }

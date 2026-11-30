@@ -100,7 +100,8 @@ notes (function names, message flow) are in `Docs/CodeNotes.md`, kept as a refer
   Sends never block (Net.cs queues per peer; a backlogged peer skips snapshots, so the next one carries the full coin list).
   A guest's own game runs its ability cooldowns: a cooldown changed on the host only must reach it (`CutCooldown`, or
   `SendSlot` → `Msg.SlotSet`). A guest who drops keeps their seat and rejoins by name (`Rejoin.cs`: the whole match goes
-  as `RunSnapshot` bytes, so a new `Game` field reaches a rejoiner by itself; a machine-local one belongs in `RejoinKeeps`).
+  as `RunSnapshot` bytes, so a new `Game` field reaches a rejoiner by itself; a machine-local one belongs in `RejoinKeeps`; the other guests keep the leaver in `Game.Away` and take them back when
+  the snapshots name them again).
 - **Rendering:** no sprites. The world is drawn with **GL triangles** in `OnPostRender`, through `Gl` (`GlBatch.cs`: each
   Begin..End drawn as one mesh; PlayerPrefs `gl_batch` 0 for GL immediate mode)
   (arena 1600×900 scaled to the screen). The UI is **IMGUI** on a 1280×720 virtual canvas (`W`, `H`), scaled.

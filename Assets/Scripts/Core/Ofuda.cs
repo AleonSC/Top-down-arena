@@ -117,7 +117,7 @@ namespace Arena
                 if (Targetable(e) && !Heavy(e) && e.Pos.WithinReach(b.Pos, r + e.Radius))
                     ShoveFrom(e, b.Pos, TalismanShove, b.Vel.Normalized());  // Knock.cs
             CutShotsNear(b.Pos, r);  // small enemy shots (TwinBlades.cs)
-            BroadcastFx(FxKind.TalismanBurst, b.Pos, TalismanGreen, r, 0.45f, Sfx.SpellHoly);
+            BroadcastFx(FxKind.TalismanBurst, b.Pos, TalismanGreen, r, 0.45f, Sfx.OfudaBurst);
             if (owner != null && hit != null)
                 owner.Run.ShotsHit++;
         }
@@ -168,7 +168,7 @@ namespace Arena
                 b.Burst = 1;  // lands where its flight ends (MoveBullets' landed list)
             }
             firingWeapon = was;
-            BroadcastSound(Sfx.ShotKunai);
+            BroadcastSound(Sfx.OfudaBlastThrow);
         }
 
         /// Host, in the shot loop: a Blast Ofuda touching an enemy sticks to it. True when it is spent.

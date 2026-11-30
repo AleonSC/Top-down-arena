@@ -369,6 +369,9 @@ namespace Arena
                 Sfx.LitTankLand, Sfx.LitTankWarn, Sfx.LitTankHatch, Sfx.FtFireLoop, Sfx.FtWaterLoop, Sfx.FtGaleLoop, Sfx.FtFireWave, Sfx.FtWaterWave,
                 Sfx.FtGaleWave, Sfx.FtBallForm, Sfx.FtFireBurst, Sfx.FtWaterBurst, Sfx.FtGaleBurst })
                 c[(int)s] = Category.Weapons;
+            foreach (var list in new[] { MeleeWeaponsVolume(), ThrowWeaponsVolume(), SpellWeaponsVolume(), GunWeaponsVolume() })  // the weapon banks' own lists
+                foreach (var s in list)
+                    c[(int)s] = Category.Weapons;
             foreach (var s in new[] {
             Sfx.EnemyShot, Sfx.BossShift, Sfx.BossCharge, Sfx.BossPulse, Sfx.BossChime, Sfx.BossLaserWarn, Sfx.BossLaser, Sfx.BossSlam,
             Sfx.BossWhoosh, Sfx.BossSiren, Sfx.BossBuzz, Sfx.BossSplat, Sfx.BossGong, Sfx.BossScythe, Sfx.BossThunder, Sfx.BossWarp, Sfx.BossRumble,
@@ -472,6 +475,11 @@ namespace Arena
                 BuildRioter,  // RioterSoundBank.cs
                 BuildGraze,  // GrazeSoundBank.cs
                 BuildFlameStream,  // FlameStreamSoundBank.cs
+                BuildMeleeWeapons,  // MeleeWeaponSoundBank.cs
+                BuildThrowWeapons,  // ThrowWeaponSoundBank.cs
+                BuildSpellWeapons,  // SpellWeaponSoundBank.cs
+                BuildGunWeapons,  // GunWeaponSoundBank.cs
+                BuildCompanions,  // CompanionSoundBank.cs
             };
             int next = -1;
             System.Threading.ThreadStart work = () =>

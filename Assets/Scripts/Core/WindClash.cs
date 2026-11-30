@@ -100,7 +100,7 @@ namespace Arena
                 Knock = WcKnock[step] * p.Stats.WcShoveMult,
             };
             windWaves.Add(w);
-            BroadcastFx(FxKind.WindWave, w.O, new V2(w.Aim, p.Id * 4 + step), WcColor, w.Scale, WcDur(step), step < 2 ? Sfx.SwingLight : Sfx.SwingHeavy);
+            BroadcastFx(FxKind.WindWave, w.O, new V2(w.Aim, p.Id * 4 + step), WcColor, w.Scale, WcDur(step), step < 2 ? Sfx.WindCrescent : step == 2 ? Sfx.WindLance : Sfx.WindRing);
             p.FireCd = WcGap[step] * (p.Weapon.FireInterval / WcBaseInterval) / FireRate(p);
             p.WcStep = (step + 1) % 4;
             p.WcIdle = 0f;
@@ -213,7 +213,7 @@ namespace Arena
             p.WcTempestCd = TempestCd;
             p.WcTempestT = TempestTime;
             p.WcTempestTick = TempestSpinUp;
-            BroadcastFx(FxKind.Ring, p.Pos, WcColor, TempestRadiusOf(p), 0.3f, Sfx.BossWhoosh);
+            BroadcastFx(FxKind.Ring, p.Pos, WcColor, TempestRadiusOf(p), 0.3f, Sfx.WindTempest);
         }
 
         /// Host, every tick: the storm round each player who has one up.

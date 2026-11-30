@@ -49,7 +49,9 @@ The audit's findings and the owner's picks (all built; code `Core/SpawnRules.cs`
 
 8. **Squad portals**: on a portal wave a Line squad opens its own portal at its base spot (`OpenSquadPortal`, phases
    `SquadOpening`/`SquadEmitting` = 5/6 on the wire's existing Phase byte): 1.3x, orange, opens over `SquadSpawnIn`, a member
-   out every 0.2 s with its SquadId and slot (`portalSquad`); sealed, the rest never come. Other forms spawn as before.
+   out every 0.2 s with its SquadId and slot (`portalSquad`); sealed, the rest never come. A Pincer squad opens two
+   (`OpenPincerPortals`): one at its base spot, one across the party (`OppositeSpot`), members 0, 2, 4... and 1, 3, 5...
+   (slots kept apart by a step of 2). Other forms spawn as before.
 
 ## Ideas not built
 

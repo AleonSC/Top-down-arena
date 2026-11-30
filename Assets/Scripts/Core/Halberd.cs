@@ -64,6 +64,7 @@ namespace Arena
                     h.Sweep = group;
                     h.Delay = HalberdMotion.StepCross(step, (step == 1 ? f : -f) * HalberdMotion.Sweep);
                     h.Silent = i > 0;  // one whoosh a sweep, as the first step lands
+                    h.Sound = Sfx.HalberdSweep;
                     h.NoFx = true;     // the step's effect draws it all
                     h.Halberd = (byte)step;
                     QueueSwing(h);
@@ -81,7 +82,7 @@ namespace Arena
                 h.Delay = HalberdMotion.ChopHit;
                 h.NoFx = true;
                 h.Halberd = 3;
-                h.Sound = Sfx.KnuckleSlam;
+                h.Sound = Sfx.HalberdChop;
                 QueueSwing(h);
             }
             else
@@ -96,6 +97,7 @@ namespace Arena
                     h.Delay = HalberdMotion.StepCross(4, rel);
                     h.Knock = HbWheelKnock;
                     h.Silent = i > 0;
+                    h.Sound = Sfx.HalberdSweep;
                     h.NoFx = true;
                     h.Halberd = 4;
                     QueueSwing(h);
@@ -103,7 +105,7 @@ namespace Arena
             }
             // The whole step, drawn from its age: Radius carries who and which step, Pos2 the reach along the aim.
             BroadcastFx(FxKind.HalberdStep, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, reach), HbGlow, p.Id * 10 + step,
-                HalberdMotion.StepTotal(step), step == 4 ? Sfx.GreatRaise : Sfx.None);
+                HalberdMotion.StepTotal(step), step == 4 ? Sfx.HalberdWheel : Sfx.None);
         }
 
         /// Raising the parry starts the chain over at the Sweep, and a step still winding up never lands.
@@ -142,7 +144,7 @@ namespace Arena
             p.HbPokeCd = Math.Max(p.HbPokeCd, 0.12f);  // (planting it takes a moment)
             p.Combo &= ~7;  // the chain starts over
             p.ComboT = 0f;
-            BroadcastSound(Sfx.GreatRaise);
+            BroadcastSound(Sfx.HalberdSet);
         }
 
         /// The enemy the set pike turns toward: the nearest within PikeScan (its edge), or null.
@@ -213,7 +215,7 @@ namespace Arena
             s.StarStun = true;
             s.Delay = PikeJab;
             s.NoFx = true;
-            s.Sound = Sfx.LanceJab;
+            s.Sound = Sfx.HalberdPike;
             QueueSwing(s);
             // The jab, drawn from its age: Pos2 the point at full reach, Radius the poker.
             BroadcastFx(FxKind.HalberdPoke, p.Pos, p.Pos + V2.FromAngle(p.HbPikeA) * reach, HbGlow, p.Id, PikeFxTime, Sfx.None);
@@ -238,7 +240,7 @@ namespace Arena
             s.Delay = HalberdMotion.LungeOut * 0.8f;
             s.NoFx = true;
             s.Halberd = 5;
-            s.Sound = Sfx.LanceBreach;
+            s.Sound = Sfx.HalberdLunge;
             QueueSwing(s);
             // Drawn as step 5 from its age (HalberdLook.cs): Pos2 the weapon's reach along the pike.
             BroadcastFx(FxKind.HalberdStep, p.Pos, p.Pos + V2.FromAngle(p.HbPikeA) * baseReach, HbGlow, p.Id * 10 + 5, HalberdMotion.StepTotal(5), Sfx.None);

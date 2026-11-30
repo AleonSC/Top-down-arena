@@ -188,11 +188,11 @@ namespace Arena
                 WeaponHurt(e, dmg, p.Id);
                 V2 away = (e.Pos - p.Pos).Normalized();
                 MeleeImpact(e, away, fwd);  // daze and the standard shove (MeleeHit.cs)
-                BroadcastFx(FxKind.Spark, e.Pos - away * e.Radius, new Rgba(1f, 0.76f, 0.24f), k == 2 ? 24f : 16f, 0.25f, Sfx.SwingLight);
+                BroadcastFx(FxKind.Spark, e.Pos - away * e.Radius, new Rgba(1f, 0.76f, 0.24f), k == 2 ? 24f : 16f, 0.25f, k == 2 ? Sfx.AmmoStab : Sfx.AmmoKnife);
             }
             Free(snap5);
             if (!hitAny)
-                BroadcastFx(FxKind.Ring, p.Pos + fwd * 40f, new Rgba(0.8f, 0.85f, 0.9f), 10f, 0.12f, Sfx.SwingLight);
+                BroadcastFx(FxKind.Ring, p.Pos + fwd * 40f, new Rgba(0.8f, 0.85f, 0.9f), 10f, 0.12f, k == 2 ? Sfx.AmmoStab : Sfx.AmmoKnife);
         }
 
         /// Host: each rifle swats the nearest enemy bullet in reach, if it is ready (one bullet each).
@@ -244,7 +244,7 @@ namespace Arena
             p.AmmoMove = 0;
             p.KnifeMove = 0;
             p.AmmoTick = 0f;
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.76f, 0.24f), AmmoSpinRadius, 0.3f, Sfx.SwingHeavy);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.76f, 0.24f), AmmoSpinRadius, 0.3f, Sfx.AmmoSpin);
         }
 
         void TickAmmoSpin(Player p, float dt)
