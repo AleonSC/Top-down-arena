@@ -5,7 +5,7 @@ namespace Arena
 {
     /// The Fireball, the Waterball and the Earthball (Core/BallCharge.cs), drawn as in Docs/Mockups/fireball-rework.html:
     ///   the balls   sized by their charge (Bullet.Radius): a fireball's glow, flame tongues trailing behind and a white-hot
-    ///               core, a flaring corona when full; a water ball that wobbles and stretches as it rolls, with a highlight,
+    ///               core, a ring of fire with orbiting embers when full; a water ball that wobbles and stretches as it rolls, with a highlight,
     ///               swirling streaks and, from half charge, caustics; a lump of rock (its shape from its id) with cracks
     ///               that glow molten as it charges. A swirling ball draws its sweep round you behind it.
     ///   charging    (DrawBallCharge) the ball growing at your staff tip, the embers, droplets or pebbles spiralling into it,
@@ -72,16 +72,60 @@ namespace Arena
                 float br = r * (0.95f - k * 0.5f) * (1f + 0.14f * fl);
                 GradDisc(at, br, new Rgba(1f, 0.74f, 0.27f, 0.55f * soft), FbEdge.WithAlpha(0f), 14);
             }
+            if (charge >= 0.99f)
+                DrawFireCorona(c, r, t, seed);  // full: behind the core, so it grows out from under it
             GradDisc(c, r * 1.08f, FbMid.WithAlpha(0.95f), FbEdge.WithAlpha(0f), 20);
             GradDisc(c, r * 0.72f, FbHot, FbMid.WithAlpha(0.6f), 18);
             GradDisc(c, r * 0.36f, FbCore, FbHot.WithAlpha(0.8f), 14);
-            if (charge >= 0.99f)
-                for (int i = 0; i < 10; i++)  // the corona's flares, turning
+        }
+
+        /// A full fireball's corona: a ring of fire turning round it, broken into flames, and three embers orbiting the
+        /// other way with tails.
+        void DrawFireCorona(V2 c, float r, float t, int seed)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                float rr = r * (1.35f + 0.25f * k), spin = (k == 0 ? 1.6f : -1.1f) * t;
+                for (int i = 0; i < 5; i++)
                 {
-                    float a = t * 2.2f + i * MathX.Tau / 10f, len = r * (0.45f + 0.35f * Mathf.Abs(Mathf.Sin(t * 13f + i * 2.3f)));
-                    V2 d = V2.FromAngle(a);
-                    Line(c + d * (r * 0.95f), c + d * (r * 0.95f + len), 2.2f, new Rgba(1f, 0.86f, 0.55f, 0.75f));
+                    float a0 = spin + i * MathX.Tau / 5f, sweep = 0.75f + 0.25f * Mathf.Sin(t * 5f + i + k);
+                    for (int j = 0; j < 6; j++)
+                    {
+                        float f = j / 6f;
+                        Arc(c, rr, (3.5f - k) * (1f - f * 0.7f), new Rgba(1f, 0.75f - 0.35f * f, 0.25f, (0.85f - 0.25f * k) * (1f - f)), 3, a0 - sweep * (f + 1f / 6f), sweep / 6f);
+                    }
                 }
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                float a = -t * 3.2f + i * MathX.Tau / 3f;
+                V2 at = c + V2.FromAngle(a) * (r * 1.5f), tang = V2.FromAngle(a + MathX.Pi / 2f);
+                FlameWisp(at, tang, r * 0.9f, r * 0.22f, -0.5f, new Rgba(1f, 0.9f, 0.55f, 0.9f), FbEdge.WithAlpha(0f));
+                GradDisc(at, r * 0.16f, FbCore, FbHot.WithAlpha(0.5f), 10);
+            }
+        }
+
+        /// A tongue of flame from `root` along `dir`: `len` long, `width` across at its widest, curling sideways by `bend`
+        /// (a share of its length), shading from `rootCol` to `tipCol` and tapering to a point.
+        void FlameWisp(V2 root, V2 dir, float len, float width, float bend, Rgba rootCol, Rgba tipCol)
+        {
+            const int n = 7;
+            V2 side = dir.Orthogonal(), prevL = root, prevR = root;
+            Rgba prevC = rootCol;
+            for (int i = 1; i <= n; i++)
+            {
+                float s = i / (float)n;
+                V2 p = root + dir * (len * s) + side * (bend * len * s * s);
+                V2 tan = (dir * len + side * (2f * bend * len * s)).Normalized(), nrm = tan.Orthogonal();
+                float w = width * 0.5f * Mathf.Sin(MathX.Pi * (0.25f + 0.75f * s)) * (1f - s * 0.3f);
+                var col = new Rgba(Mathf.Lerp(rootCol.R, tipCol.R, s), Mathf.Lerp(rootCol.G, tipCol.G, s), Mathf.Lerp(rootCol.B, tipCol.B, s), Mathf.Lerp(rootCol.A, tipCol.A, s));
+                V2 l = p + nrm * w, rt = p - nrm * w;
+                if (i == n)
+                    l = rt = p;
+                VTri(prevL, prevC, prevR, prevC, l, col);
+                VTri(prevR, prevC, rt, col, l, col);
+                prevL = l; prevR = rt; prevC = col;
+            }
         }
 
         /// The water ball: a mist round it, a wobbling body lit from one side, swirling streaks, caustics from half charge.
