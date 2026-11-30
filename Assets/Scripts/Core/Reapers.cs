@@ -453,9 +453,7 @@ namespace Arena
                 case ReaperTurn.Cross:  // a rotating cross
                     e.FireT = 0.9f;
                     e.Ang += 0.35f;
-                    for (int dd = 0; dd < 4; dd++)
-                        for (int k = 0; k < 3; k++)
-                            EnemyShot(e, e.Ang + MathX.Tau * dd / 4f, 120f + k * 50f, Defs.SmallShot);
+                    EnemyRingLayers(e, 4, e.Ang, 120f, 50f, 3, Defs.SmallShot);
                     break;
                 case ReaperTurn.Spiral:  // from its spot: Dusk clockwise, Dawn the other way
                 {

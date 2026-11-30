@@ -76,6 +76,7 @@ Rubble cc63500e6794004b at (682,459) phase 0 hp 1127 shots 0
 Runner 4260bf9320537560 at (799,450) phase 0 hp 728 shots 0
 ScytheWraith d19584fda62c7a68 at (962,430) phase 0 hp 728 shots 0
 Second 6baa105e5904c07f at (484,510) phase 1 hp 0 shots 30
+SecurityCamera a1b94810f19e3c8f at (480,450) phase 3 hp 0 shots 2
 SecurityGuard 03156358386d4920 at (538,635) phase 6 hp 0 shots 8
 ShackleTrap 5bc2f7f7081ef7b5 at (480,450) phase 1 hp 0 shots 0
 Shade 9e167c60aaecc1c8 at (513,495) phase 0 hp 147 shots 40

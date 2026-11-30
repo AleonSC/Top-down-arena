@@ -10,7 +10,7 @@ namespace Arena
     public partial class ArenaApp
     {
         int recentSel;          // the open run (index into Profile.Recent, newest first)
-        int recentTab;          // 0 Overview, 1 Trends
+        int recentTab;          // 0 Overview, 1 Damage, 2 Survival, 3 Team, 4 Trends (RunGraphsMore.cs has 1-3)
         int recentFirst;        // the first card shown in the strip
         int recentSelSeen = -1;
         string recentTlFile = "";
@@ -67,6 +67,7 @@ namespace Arena
                 Ui.Label(new Rect(x, top + 90f, w, 40f), "Finish a run and it shows up here, with graphs of how it went.", 14, Ui.Muted, TextAnchor.UpperLeft, false, true);
                 return;
             }
+            RecentRunKeys(runs);  // left and right step through them (RunGraphsMore.cs)
             recentSel = Mathf.Clamp(recentSel, 0, runs.Count - 1);
             if (recentSel != recentSelSeen)  // a run picked elsewhere (a Trends click): scroll the strip to it (the arrows scroll freely otherwise)
             {
@@ -122,12 +123,15 @@ namespace Arena
 
             // Tabs.
             float tby = ty + 58f;
-            string[] tabs = { "Overview", "Trends" };
+            string[] tabs = { "Overview", "Damage", "Survival", "Team", "Trends" };
             for (int i = 0; i < tabs.Length; i++)
-                if (DkKey(new Rect(x + i * 108f, tby, 100f, 30f), tabs[i].ToUpperInvariant(), i == recentTab, FxCalm, size: 15))
+                if (DkKey(new Rect(x + i * 102f, tby, 96f, 30f), tabs[i].ToUpperInvariant(), i == recentTab, FxCalm, size: 14, minSize: 10))
                     recentTab = i;
+            RecentDeleteKey(p, new Rect(x + w - 86f, tby + 3f, 86f, 24f));  // (pressed twice: RunGraphsMore.cs)
+            bool picker = recentTab == 1 || recentTab == 2;  // (the breakdown tabs put their player picker where the line goes)
             string line = RunTitle(cur) + (cur.Class.Length > 0 ? "  ·  " + cur.Class : "") + (cur.Players > 1 ? "  ·  " + cur.Players + " players" : "") + (cur.Mods.Length > 0 ? "  ·  " + cur.Mods.Replace("|", ", ") : "");
-            Ui.Label(new Rect(x + 200f, tby, w - 200f, 28f), line, 11, Ui.Muted, TextAnchor.MiddleRight);
+            if (!picker || cur.Players <= 1)
+                Ui.Label(new Rect(x + 520f, tby, w - 520f - 96f, 28f), line, 11, Ui.Muted, TextAnchor.MiddleRight);
 
             float cy = tby + 36f, ch = (DrawerPanel.yMax - 16f - cy - 8f) / 2f;
             if (recentTab == 0)
@@ -145,6 +149,18 @@ namespace Arena
                     DrawHealthChart(tl, new Rect(x, cy + ch + 8f, hw, ch));
                     DrawAccuracyChart(tl, new Rect(x + hw + 8f, cy + ch + 8f, hw, ch));
                 }
+            }
+            else if (recentTab <= 3)
+            {
+                var tl = TimelineFor(cur);
+                if (tl == null || tl.Players.Count == 0)
+                    NoBreakdown(new Rect(x, cy, w, ch * 2f + 8f));
+                else if (recentTab == 1)
+                    DrawDamageTab(tl, x, cy, w, ch);
+                else if (recentTab == 2)
+                    DrawSurvivalTab(tl, x, cy, w, ch);
+                else
+                    DrawTeamTab(tl, x, cy, w, ch);
             }
             else
             {

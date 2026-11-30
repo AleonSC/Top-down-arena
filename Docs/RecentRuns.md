@@ -1,6 +1,6 @@
 # Recent runs (Records tab with graphs)
 
-Status: **phase 1 built (Nov 2026, protocol unchanged, 167)**; phases 2 to 4 are still plans. Mockup: [`Mockups/recent-runs.html`](Mockups/recent-runs.html)
+Status: **all four phases built** (phase 1 Nov 2026, protocol unchanged; phases 2-4 Nov 30, protocol 575). Mockup: [`Mockups/recent-runs.html`](Mockups/recent-runs.html)
 (https://claude.ai/artifact/UE1ttduAmFgTuTaE7ZLeGr). Protocol version when written: 167.
 
 A fifth Records row, **Recent runs**: a strip of your last runs, and for the one you pick, stat tiles and graphs of
@@ -148,3 +148,20 @@ A run you leave before it ends (pause menu > quit, back to menu, closing the gam
 run. The strip and tiles say "QUIT" / "Quit"; the Rank page lists it as "Wave N · quit" with +0 XP. Same gate as the
 End record (not dev, bot, hunt, practice), and only if a curve had started. No protocol change. A quit run that you
 resume from its save later logs again when that run ends or is quit, so it can appear twice.
+
+## Phases 2-4 as built (Nov 30)
+
+- **Phase 2** (`Core/RunBreakdown.cs`, protocol 575): per player, damage dealt by source (Weapon, Abilities, Minions,
+  Other: the hit's `dmgSrc`, "minion" for summons that aren't the weapon's, or an ability being cast), kills by enemy
+  type, damage taken by what dealt it (the `Damage` source label; the top 8 kept), every ability press (time and id) and
+  a 12 x 8 grid of where damage was taken (the arena's or the rooms' bounds). The host keeps them; the final
+  Msg.RunStats sends them; the run file (format 2) keeps them as `bd`, `bk`, `bt`, `bc`, `bg` lines per player. Tests in
+  `recentruns`: the sources add up to the damage total, kills by type to the kills, the taken sources and the grid to
+  the damage taken; the guest gets them; the file keeps them.
+- **Phase 3** (`Game/RunGraphsMore.cs`): tabs **Damage** (by source, ability timeline, kills by enemy), **Survival**
+  (hurt most by, the heat map, health), **Team** (radar of six axes scaled to the party's best, party totals); a player
+  picker on Damage and Survival in party runs.
+- **Phase 4:** left / right arrows step through the runs; **DELETE**, pressed twice, removes a run and its file.
+  Hunts and challenge rooms still have no graphs.
+- Preview: `SECTION=4 RTAB=1|2|3 Tools/Preview/shot.sh x records` (the preview's runs get made-up breakdowns).
+

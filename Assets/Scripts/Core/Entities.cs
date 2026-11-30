@@ -47,6 +47,7 @@ namespace Arena
         CaltropBreak,
         CaltropHit,
         CaltropRun,
+        CameraWreck,  // a shot-down Security Camera's smoking wreck (SecurityCamera.cs, Game/SecurityCameraLook.cs)
         CannonCall,  // CannonCall: one ball of the DPS Knight's Cannon Call, sent at the cast (Pos = where the knight stood, Pos2 = where it lands, Radius = their id * 1000 + the blast radius, Color.A = the landing time / 4 s, Dur = the landing + Game.CcCraterT; Core/CannonCall.cs, Game/CannonCallLook.cs)
         Cauterize,
         CavalryCall,
@@ -667,7 +668,7 @@ namespace Arena
         public V2 Pos, Disp;
         public V2 Motion, MotionFrom;  // host only: how fast and which way they're moving, smoothed (Props.cs shoves crates with it; Variety.cs)
         public float Aim;
-        public bool IsBot;       // host: a bot plays this player (a lobby bot, or F1's "Bot plays for you"); sent in Msg.Input, so cursor pickups skip it (Coins.cs)
+        public bool IsBot;       // a bot plays this player (a lobby bot, or F1's "Bot plays for you"); sent in Msg.Input and every snapshot, so cursor pickups skip it (Coins.cs)
         public V2 AimAt;         // the point they're aiming at (Implosion picks the enemy under it; sent with inputs)
         public bool Firing;
         public bool FiringSeen;  // holding fire, as everyone's screen knows it (for drawing beams; synced in snapshots)

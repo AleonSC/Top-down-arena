@@ -15,6 +15,7 @@ namespace Arena
         public int Id;
         public string Name = "";
         public bool Mine;  // the player on this computer
+        public RunBreakdown Br;  // the Tier 2 breakdowns (format 2 on; null in older files: RunBreakdown.cs)
     }
 
     public class TimelineSample
@@ -32,7 +33,7 @@ namespace Arena
     /// beside the profile (RunTimelineStore) for the Records > Recent runs page. No Unity, no network.
     public class RunTimeline
     {
-        public const int FormatVersion = 1;
+        public const int FormatVersion = 2;  // 2: the breakdown lines (bd, bk, bt, bc, bg)
         public const float Every = 10f;
         public const int Channels = 10;
 
@@ -176,6 +177,8 @@ namespace Arena
                 }
                 sb.Append('\n');
             }
+            for (int p = 0; p < Players.Count; p++)
+                Players[p].Br?.AppendText(sb, p);
             RunSave.Line(sb, "end", 1);
             return sb.ToString();
         }
@@ -227,6 +230,17 @@ namespace Arena
                             t.Samples.Add(s);
                             break;
                         }
+                        case "bd":
+                        case "bk":
+                        case "bt":
+                        case "bc":
+                        case "bg":
+                        {
+                            int p = RunSave.I(f[0]);
+                            if (p >= 0 && p < t.Players.Count)
+                                (t.Players[p].Br ?? (t.Players[p].Br = new RunBreakdown())).ReadLine(key, f);
+                            break;
+                        }
                         case "end": end = true; break;
                     }
                 }
@@ -271,6 +285,24 @@ namespace Arena
         }
 
         /// The run's timeline, or null (no file, damaged, newer format).
+        /// Removes a run's file (the Recent runs page's delete); false if there was none or it couldn't go.
+        public static bool Delete(string id)
+        {
+            string dir = Dir;
+            if (dir == null || string.IsNullOrEmpty(id) || id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || id.Contains(".."))
+                return false;
+            try
+            {
+                string path = Path.Combine(dir, id + ".run");
+                if (!File.Exists(path))
+                    return false;
+                File.Delete(path);
+                return true;
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+        }
+
         public static RunTimeline Load(string id)
         {
             string dir = Dir;
@@ -346,6 +378,8 @@ namespace Arena
             timeline.Class = cls;
             timeline.Diff = Diff.Level.ToString();
             timeline.Mods = mods ?? "";
+            foreach (var p in Players.Values)  // the breakdowns (the host's own; a guest's from the final tallies: RunBreakdown.cs)
+                timeline.Players[timeline.PlayerIndex(p.Id, p.Name, p.Id == MyId)].Br = p.Run.Br;
             string id = RunTimelineStore.Save(timeline, Arena.Profile.RecentKept);
             timeline = null;
             return id;

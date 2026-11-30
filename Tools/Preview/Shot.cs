@@ -58,6 +58,25 @@ static partial class Shot {
         }
       }
       tl.Seconds = mins[i] * 60f;
+      // Their breakdowns (RunBreakdown.cs: the Damage, Survival and Team tabs).
+      EnemyType[] foes = { EnemyType.Grunt, EnemyType.Sniper, EnemyType.Swarmer, EnemyType.Shielder, EnemyType.Mortar, EnemyType.Spinner };
+      string[] hurts = { "Sniper", "Grunt (contact)", "The Warden", "Mortar", "Swarmer (contact)", "The Warden (aimed)", "Spinner", "Fire" };
+      AbilityId[] casts = { AbilityId.Barrier, AbilityId.ShieldWall, AbilityId.Fortress };
+      for (int pl = 0; pl < tot.Length; pl++) {
+        var br = new RunBreakdown();
+        float d = tot[pl].DamageDealt;
+        br.Dealt[0] = d * 0.62f; br.Dealt[1] = d * 0.21f; br.Dealt[2] = i == 3 ? d * 0.12f : 0f; br.Dealt[3] = d - br.Dealt[0] - br.Dealt[1] - br.Dealt[2];
+        int left = tot[pl].Kills;
+        for (int f = 0; f < foes.Length && left > 0; f++) { int k = f == foes.Length - 1 ? left : Math.Max(1, (int)(left * (0.45f - f * 0.05f))); br.Kills[foes[f]] = Math.Min(left, k); left -= Math.Min(left, k); }
+        float tk = tot[pl].DamageTaken;
+        for (int h = 0; h < hurts.Length; h++) br.Taken[hurts[h]] = tk * (h == hurts.Length - 1 ? 0.04f : 0.32f / (h + 1));
+        for (float ct = 20f; ct < tl.Seconds; ct += 25f + (float)rng.NextDouble() * 40f) br.Casts.Add(new CastMark { T = ct, Id = casts[(int)(ct / 37f) % (ct > tl.Seconds * 0.7f ? 3 : 2)] });
+        for (int gy = 0; gy < RunBreakdown.GridH; gy++) for (int gx = 0; gx < RunBreakdown.GridW; gx++) {
+          float dx = (gx - 5.5f - pl) / 3f, dy = (gy - 3.5f) / 2.2f;
+          br.Grid[gy * RunBreakdown.GridW + gx] = tk * 0.02f * (float)Math.Exp(-(dx * dx + dy * dy)) + (float)rng.NextDouble() * tk * 0.002f;
+        }
+        tl.Players[pl].Br = br;
+      }
       string fileId = RunTimelineStore.Save(tl, 99);
       pr.Recent.Add(new RankLog { Wave = tl.Wave, Result = won[i] ? 1 : 0, Xp = 300 + (int)(tl.Wave * 38), MultPct = 100, Mods = tl.Mods, Class = cls[i], Mode = modes[i], Seconds = tl.Seconds, Dealt = tot[0].DamageDealt, Taken = tot[0].DamageTaken, Heal = tot[0].HealingDone, Players = party[i], File = i == 6 ? "" : fileId });
     }

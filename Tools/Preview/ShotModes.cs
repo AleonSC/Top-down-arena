@@ -239,11 +239,12 @@ static partial class Shot {
         if (one) Profile.Current.VariantTiers[Defs.Weapon(Role.Tank, Kit.Knight, 1).Name] = 1;
         set("ascOpen", int.Parse(Environment.GetEnvironmentVariable("VARSLOT") ?? "1"));  // VARSLOT=<n>: which weapon key's window
       }
-      // BOTS=1: Aleon's seat is a bot (the host's skill, MIX and remove keys on its card); BOTS=edit: the host is also choosing that bot's loadout (its name box over the preview).
+      // BOTS=1: Aleon's seat is a bot (the host's style, skill, MIX and remove keys on its card); BOTS=edit: the host is also choosing that bot's loadout (its name box over the preview).
       if (Environment.GetEnvironmentVariable("BOTS") != null) {
         host.Lobby[2] = new LobbyEntry { Id = 2, Name = "Bot 1", Role = Role.Healer, Kit = Kit.Hemomancer, Weapon = 0, Ability = 0, Ready = true, Rank = 3 };
         var pbs = (PartyBots)typeof(ArenaApp).GetField("partyBots", f2).GetValue(app);
         var bs = new Session(); bs.MyId = 2; bs.Lobby[2] = host.Lobby[2];
+        bs.Game.BotStyle = BotStyle.Support;  // (its style key reads SUPPORT)
         pbs.Bots.Add(new PartyBots.PartyBot { S = bs, Skill = BotSkill.Good, Name = "Bot 1" });
         if (Environment.GetEnvironmentVariable("BOTS") == "edit") set("editBotId", 2);
       }
@@ -519,7 +520,7 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("NOWIN") == null) {
         if (mode == "records" || mode == "cosmetics" || mode == "profile") { set("profileTab", mode == "records" ? 2 : mode == "cosmetics" ? 0 : (Environment.GetEnvironmentVariable("TAB") != null ? int.Parse(Environment.GetEnvironmentVariable("TAB")) : 0)); typeof(ArenaApp).GetMethod("OpenCabWindow", f2).Invoke(app, new object[] { 3 }); set("cabWinInAt", Time.unscaledTime - winWin);  if (Environment.GetEnvironmentVariable("PROFACCENT") != null) set("profAccentLook", int.Parse(Environment.GetEnvironmentVariable("PROFACCENT"))); }
       }
-      if (Environment.GetEnvironmentVariable("RTAB") != null) set("recentTab", int.Parse(Environment.GetEnvironmentVariable("RTAB")));  // Recent runs: 0 Overview, 1 Trends (SECTION=4 opens the page)
+      if (Environment.GetEnvironmentVariable("RTAB") != null) set("recentTab", int.Parse(Environment.GetEnvironmentVariable("RTAB")));  // Recent runs: 0 Overview, 1 Damage, 2 Survival, 3 Team, 4 Trends (SECTION=4 opens the page)
       if (Environment.GetEnvironmentVariable("RSEL") != null) set("recentSel", int.Parse(Environment.GetEnvironmentVariable("RSEL")));
       set("drawerKey", (mode == "records" || mode == "cosmetics" || mode == "profile") ? "profile" : mode);
       // The profile (ProfileUi.cs): records opens its Records tab, cosmetics the Look tab, profile the tab in TAB (0 Look, 1 Rank, 2 Records, 3 Unlocks; default Look).

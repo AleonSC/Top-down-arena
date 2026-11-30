@@ -323,9 +323,7 @@ namespace Arena
         void CoronaRing(Enemy e, float aim)
         {
             int gap = e.Strafe >= 0f ? 1 : PriestSlots - 1;
-            for (int k = 0; k < PriestSlots; k++)
-                if (k != gap)
-                    EnemyShot(e, aim + k * MathX.Tau / PriestSlots, PriestShotSpeed, Defs.SmallShot);
+            EnemyRing(e, PriestSlots, aim, PriestShotSpeed, Defs.SmallShot, aim + gap * MathX.Tau / PriestSlots, 0.5f * MathX.Tau / PriestSlots);
             BroadcastFx(FxKind.Ring, e.Pos, e.Def.Color, 34f, 0.25f, Sfx.EnemyShot);
         }
 

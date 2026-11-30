@@ -722,8 +722,7 @@ namespace Arena
                 case DevourTurn.Hungry:  // its old hungry rings of big shots
                     e.FireT = 1.2f;
                     s.Fired++;
-                    for (int i = 0; i < 20; i++)
-                        EnemyShot(e, MathX.Tau * (i + (s.Fired % 2) * 0.5f) / 20f, 90f, Defs.BigShot);
+                    EnemyRing(e, 20, MathX.Tau * ((s.Fired % 2) * 0.5f) / 20f, 90f, Defs.BigShot);  // (every other one half a slot round)
                     break;
                 case DevourTurn.Vomit:  // a spray from its mouth, sweeping 70 degrees either side of you and back
                 {

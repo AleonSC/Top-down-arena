@@ -1,6 +1,6 @@
 # Arms Dealer and the boss card pick
 
-Status: **steps 1-3 built** (protocols 394-396): service cards, the Arms Dealer room, the boss card pick. Step 4 open. Planned Nov 17, 2026. Expanding arena with room cards on only. Builds on [`RoomCards.md`](RoomCards.md) (the hand, now [`GridPieces.md`](GridPieces.md)),
+Status: **all four steps built** (protocols 394-396; step 4 Nov 30, no wire change): service cards, the Arms Dealer room, the boss card pick, bots. Planned Nov 17, 2026. Expanding arena with room cards on only. Builds on [`RoomCards.md`](RoomCards.md) (the hand, now [`GridPieces.md`](GridPieces.md)),
 [`RoomModifiers.md`](RoomModifiers.md) (floor kits), [`MysteryDoors.md`](MysteryDoors.md) and [`Nodes.md`](Nodes.md) (the tiny shop / Black Market rooms).
 
 ## Decisions (owner)
@@ -34,7 +34,8 @@ Status: **steps 1-3 built** (protocols 394-396): service cards, the Arms Dealer 
    Built: `BossCards.cs` (`Offer`: codes, a Piece or `KitBase` + a PathId; `Game.BossCardPicks`, `BossCardUsable`, `GrantBossCard`, `BotBossCard`),
    `Player.PendingCards` / `OfferCards` (snapshot), the picker's BOSS SPOILS! cards (`Game/BossCardsUi.cs`), rerolls, the free boss card, Mini-boss
    card and Floor kit gone with cards on; a pick nobody can take is skipped. Preview mode `bosscards` (`BOSSFULL=1`). Suite `armsdealer`.
-4. **Bots and balance.** Bots pick cards (prefer a service card the map lacks, else a shape), buy mods at the Arms Dealer, play service
+4. (built) **Bots and balance.** Bots pick cards (BossCards.cs `BotBossCard`), buy mods at the Arms Dealer and walk to the vendor they need
+   (`BotShopping.cs`), and play a vendor card at the free spot nearest the hub (`GridPieces.cs` `BotPlayPieceCard`; test in `armsdealer`). As planned: bots pick cards (prefer a service card the map lacks, else a shape), buy mods at the Arms Dealer, play service
    cards near the hub; `vecbal` / sim runs to check bots still get mods; README, previews.
 
 Each step bumps `Session.ProtocolVersion`.

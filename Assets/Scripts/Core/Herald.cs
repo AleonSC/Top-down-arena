@@ -513,14 +513,7 @@ namespace Arena
                     e.Ang += 25f * MathX.Pi / 180f;
                     const int n = 36;
                     const float step = MathX.Tau / n;
-                    for (int i = 0; i < n; i++)
-                    {
-                        float a = e.Ang + step * (i + 0.5f);
-                        float off = MathX.Fmod(a - e.Ang, MathX.Pi);  // how far round from the nearer of the two gaps
-                        if (Math.Min(off, MathX.Pi - off) < 2f * step)
-                            continue;
-                        EnemyShot(e, a, 160f, Defs.SmallShot);
-                    }
+                    EnemyRing(e, n, e.Ang + step * 0.5f, 160f, Defs.SmallShot, e.Ang, 2f * step, twin: true);  // (the gaps at its heading and behind)
                     BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.56f, 0.82f, 1f), 160f, 0.4f, Sfx.BossThunder);
                     break;
                 }

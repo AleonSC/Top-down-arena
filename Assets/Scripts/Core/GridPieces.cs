@@ -262,10 +262,12 @@ namespace Arena
                 if (PieceMods.Loot.Get(mods) == 0)  // (a Loot piece's chest is guaranteed, not rolled)
                     RollRoomChest(made, "piece");  // (owner Nov 20: a shape piece may hold a chest, modifiers or not; RoomChests.cs)
                 PlantBonusLoot(made);  // (BonusLoot.cs: and a stash or two at its layout's loot slots)
+                PlantCamera(made);     // (SecurityCamera.cs: and now and then a camera in a corner)
             }  // (the room went out unseen in BuildNow's list: RoomFog.cs)
         }
 
-        /// Bot: plays the first card in its hand that fits somewhere, at the spot nearest what it builds toward (Pieces.cs BotCardGoal), else the first spot. False if none fits.
+        /// Bot: plays the first card in its hand that fits somewhere, at the spot nearest what it builds toward (Pieces.cs BotCardGoal), else the first spot;
+        /// a vendor (a service card, the Builder Shop) at the spot nearest the hub. False if none fits.
         bool BotPlayPieceCard()
         {
             var me = Me;
@@ -281,12 +283,14 @@ namespace Arena
                 if (options.Count == 0)
                     continue;
                 var pick = options[0];
-                if (goal.HasValue)
+                bool vendor = Expansion.IsServiceCard(card) || card == PieceCard.BuilderShop;
+                V2? aim = vendor ? (V2?)(ExpansionWorld.Areas.Length > 0 ? ExpansionWorld.Areas[0].Mid : ArenaMid) : goal;  // a vendor goes by the hub, where everyone passes (Docs/ArmsDealer.md step 4)
+                if (aim.HasValue)
                 {
                     float best = float.MaxValue;
                     foreach (var o in options)
                     {
-                        float d = o.Mid.DistanceTo(goal.Value);
+                        float d = o.Mid.DistanceTo(aim.Value);
                         if (d < best) { best = d; pick = o; }
                     }
                 }

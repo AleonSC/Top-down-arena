@@ -106,6 +106,45 @@ static partial class Program
         cg.Shop(ShopAction.Heal);
         Run(s, dt, 1f, () => friend.Hp >= friend.MaxHp, noPicks);
         Check(cg.HasMedicRoom && friend.Hp >= friend.MaxHp && friend.Gold == 200 - Game.HealPrice, "the friend heals there through the host");
+
+        // A bot picks its vendor (BotShopping.cs, Docs/BotAi.md step 9): the Medic when hurt or without a revive token, then
+        // the shop or the Arms Dealer, where it buys a mod it can pay for.
+        me.Hp = me.MaxHp * 0.4f; me.Gold = 300; me.ReviveToken = false;
+        bool medic = g.BotVendorFor(me) == RoomKind.Medic;
+        me.Hp = me.MaxHp; me.ReviveToken = true; me.Gold = 2000;
+        var v = g.BotVendorFor(me);
+        int pick = g.BotModFor(me);
+        Check(medic && (v == RoomKind.Shop || v == RoomKind.Arms) && pick >= 0 && Upgrades.All[pick].Rarity == Rarity.Mod,
+            "a bot heads for the Medic when hurt, else the shop or the Arms Dealer, and picks a mod it can pay for (" + v + ")");
+
+        // The Black Market: a bot with gold and no Turret up heads there for one, and places it in the build break.
+        V2 marketAt = play(PieceCard.Market);
+        me.Stash[(int)BuildKind.Turret] = 0; me.Gold = 400; me.Hp = me.MaxHp; me.ReviveToken = true;
+        bool wantsMarket = g.HasBlackMarketRoom && g.BotVendorFor(me) == RoomKind.BlackMarket;
+        me.Stash[(int)BuildKind.Turret] = 1;
+        bool satisfied = !g.BotWantsTurretNow(me);
+        g.Bot = true; g.BotLevel = BotSkill.Good;
+        g.ExpandOpen = true;
+        int placed0 = g.Placed.Count;
+        Run(s, dt, 2.5f, () => g.Placed.Count > placed0, noPicks);
+        bool down = g.Placed.Count > placed0 && g.Placed[g.Placed.Count - 1].Kind == BuildKind.Turret && me.Stash[(int)BuildKind.Turret] == 0;
+        g.Bot = false;
+        Console.WriteLine("  turret bot: wants market {0}, satisfied {1}, placed {2} (stash {3}, open {4}, state {5}, turrets {6})", wantsMarket, satisfied, g.Placed.Count - placed0, me.Stash[(int)BuildKind.Turret], g.ExpandOpen, g.State, g.TurretsOf(me.Id));
+        Check(wantsMarket && satisfied && down, "a bot buys a Turret at the Black Market and places it in the build break");
+
+        // A bot plays a vendor card by the hub (Docs/ArmsDealer.md step 4): the free spot nearest the hub's middle.
+        V2 hubMid = g.ExpansionWorld.Areas[0].Mid;
+        Array.Clear(me.Hand, 0, me.Hand.Length);
+        me.Hand[0] = (byte)PieceCard.Shop;
+        var spots = Expansion.PlacementsForCard(g.Expanded, g.Nodes, PieceCard.Shop);
+        float nearest = spots.Min(o => o.Mid.DistanceTo(hubMid)), farthest = spots.Max(o => o.Mid.DistanceTo(hubMid));
+        int rooms0 = g.Expanded.Count;
+        bool played = (bool)typeof(Game).GetMethod("BotPlayPieceCard", flags).Invoke(g, null);
+        Run(s, dt, 0.3f, () => g.Expanded.Count > rooms0, noPicks);
+        var built = g.Expanded[g.Expanded.Count - 1];
+        float at = new V2((built.X + built.X1) / 2f, (built.Y + built.Y1) / 2f).DistanceTo(hubMid);
+        Check(played && g.Expanded.Count > rooms0 && at <= nearest + 1f && (farthest - nearest < 1f || at < farthest),
+            "a bot plays a vendor card at the spot nearest the hub (" + (int)at + " px; spots " + (int)nearest + "-" + (int)farthest + ")");
     }
 }
 

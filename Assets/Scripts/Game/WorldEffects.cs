@@ -37,6 +37,7 @@ namespace Arena
             d[(int)FxKind.Debris] = (fx, f, t) => DrawDebrisFx(fx, f);  // PropsLook.cs
             d[(int)FxKind.Spark] = (fx, f, t) => Arc(fx.Pos, Mathf.Max(1f, fx.Radius * f), 2f, fx.Color.WithAlpha(1f - f), 12);
             d[(int)FxKind.Ring] = DrawFxRing;
+            d[(int)FxKind.CameraWreck] = (fx, f, t) => DrawCameraWreck(fx, t);  // SecurityCameraLook.cs
             d[(int)FxKind.Target] = DrawFxTarget;
             d[(int)FxKind.PortalSeal] = (fx, f, t) => DrawPortalSeal(fx, f);  // SpawnPortalLook.cs
             d[(int)FxKind.PitFall] = (fx, f, t) => DrawPitFall(fx, f);  // PitLook.cs

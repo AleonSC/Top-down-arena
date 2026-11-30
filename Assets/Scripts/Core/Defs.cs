@@ -97,6 +97,7 @@ namespace Arena
         Runner,
         ScytheWraith,
         Second,  // step 2: a Second plays like a Security Guard that throws dagger fans, a Marshal like a Gas Grenadier that draws a; dueling circle round you, a Gallant like a Taser Guard that salutes and lunges (a perfect parry leaves it open)
+        SecurityCamera,  // a room hazard: a dome camera in a corner that calls enemies on you (SecurityCamera.cs)
         SecurityGuard,  // the Warden's faction: a guard with a service pistol, seven tracer rounds a magazine (SecurityGuard.cs, Game/SecurityLook.cs)
         ShackleTrap,
         Shade,
@@ -588,6 +589,8 @@ namespace Arena
                 Picker = PickerGroup.Ranged, Blurb = "A prison janitor with a ring of keys. Runs from you, stops to plant mines, shackle traps and wet floors, and builds Cell Doors that let Rioters out. Corner it while it works." },
             [EnemyType.CellDoor] = new EnemyDef { Name = "Cell Door", Hp = 90f, Radius = 16f, Speed = 0f, Score = 4, Xp = 5, Sides = 4, Color = new Rgba(0.6f, 0.66f, 0.74f), Melee = true, Heavy = true,
                 Picker = PickerGroup.Hidden, Blurb = "A Turnkey's cell door, built into the arena's outer wall: its red beacon spins faster as a Rioter is due, then the gate slides open to let it out. It jams shut when its Turnkey dies." },
+            [EnemyType.SecurityCamera] = new EnemyDef { Name = "Security Camera", Hp = Game.CamHits, Radius = 15f, Speed = 0f, Score = 10, Xp = 8, Sides = 6, Color = new Rgba(1f, 0.74f, 0.3f), Melee = true, Heavy = true,
+                Picker = PickerGroup.Hidden, Blurb = "A dome camera in a room's corner sweeping a light. Caught in it for a moment, you set off the alarm and it calls enemies in; shoot it down (six hits) and it still calls a couple." },
             [EnemyType.FloorMine] = new EnemyDef { Name = "Floor Mine", Hp = 1f, Radius = 8f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(1f, 0.45f, 0.3f), Melee = true, Heavy = true,
                 Picker = PickerGroup.Hidden, Blurb = "A Turnkey's mine: arms, then beeps and blows when you step close. Shoot it to blow it on enemies." },
             [EnemyType.ShackleTrap] = new EnemyDef { Name = "Shackle Trap", Hp = 1f, Radius = 9f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(0.75f, 0.78f, 0.85f), Melee = true, Heavy = true,

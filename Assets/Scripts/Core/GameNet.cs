@@ -563,6 +563,10 @@ namespace Arena
             bool parrying = p.Parrying, firing = p.Firing;  // a client sees the host's Firing as FiringSeen
             s.Bool(ref parrying);
             s.Bool(ref firing);
+            bool isBot = p.IsBot;  // a bot plays them (everyone's bots tell people from bots by it: BotRoles.cs)
+            s.Bool(ref isBot);
+            if (s.Reading && p.Id != MyId)
+                p.IsBot = isBot;
             s.Float(ref p.ParryHp);
             s.Float(ref p.ParryBroken);
             bool shellOn = p.ShellOn;

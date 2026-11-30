@@ -5,7 +5,7 @@ using System.IO;
 namespace Arena
 {
     /// What one player did during a run, shown on the end-of-run screen.
-    public class RunStats
+    public partial class RunStats
     {
         public float DamageDealt, DamageTaken, HealingDone, BiggestHit;
         public float BossDamage;  // host only (Boss Lab)
@@ -104,6 +104,12 @@ namespace Arena
                 w.Write(s.ShotsHit);
                 w.Write(s.AbilitiesUsed);
             }
+            if (kind == Msg.RunStats)  // the final tallies bring the breakdowns too (RunBreakdown.cs)
+                foreach (var p in Players.Values)
+                {
+                    w.Write(p.Id);
+                    p.Run.Br.Write(w);
+                }
             return Proto.End(w);
         }
 
@@ -133,7 +139,17 @@ namespace Arena
                     p.Run = s;
             }
             if (final)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    int id = r.ReadInt32();
+                    var br = RunBreakdown.Read(r);
+                    Player p;
+                    if (Players.TryGetValue(id, out p))
+                        p.Run.Br = br;
+                }
                 RunStatsReady = true;
+            }
         }
     }
 }

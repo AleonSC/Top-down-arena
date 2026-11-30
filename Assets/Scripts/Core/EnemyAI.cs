@@ -1040,6 +1040,26 @@ namespace Arena
                 EnemyShot(e, offset + MathX.Tau * i / n, speed, kind, angVel);
         }
 
+        /// The same ring with a gap: no shot within `gapHalf` of `gapAt` (and of the opposite side too, with `twin`).
+        void EnemyRing(Enemy e, int n, float offset, float speed, byte kind, float gapAt, float gapHalf, bool twin = false)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float a = offset + MathX.Tau * i / n;
+                if (MathX.AngleWithin(a, gapAt, gapHalf) || twin && MathX.AngleWithin(a, gapAt + MathX.Pi, gapHalf))
+                    continue;
+                EnemyShot(e, a, speed, kind);
+            }
+        }
+
+        /// n directions, each a streak of `layers` shots, `speedStep` faster one after another (a nested ring).
+        void EnemyRingLayers(Enemy e, int n, float offset, float speed, float speedStep, int layers, byte kind)
+        {
+            for (int i = 0; i < n; i++)
+                for (int k = 0; k < layers; k++)
+                    EnemyShot(e, offset + MathX.Tau * i / n, speed + k * speedStep, kind);
+        }
+
         /// Death side effects. Returns true when this kill earns the boss rewards
         /// (rerolls and the big orb drop).
         bool OnEnemyKilled(Enemy e)
