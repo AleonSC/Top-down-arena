@@ -220,7 +220,13 @@ namespace Arena
                         float angVel = r.ReadSingle(), life = r.ReadSingle();
                         byte flags = r.ReadByte();
                         float homing = (flags & 2) != 0 ? r.ReadSingle() : 0f;
-                        MakeBullet(id, kind, owner, pos, vel, angVel, life, (flags & 1) != 0, homing).Look = (ShotLook)((flags >> 2) & 3);
+                        float charge = (flags & 16) != 0 ? r.ReadByte() / 255f : -1f;
+                        var b = MakeBullet(id, kind, owner, pos, vel, angVel, life, (flags & 1) != 0, homing);
+                        b.Look = (ShotLook)((flags >> 2) & 3);
+                        if (charge >= 0f)
+                            SetBallCharge(b, charge);  // a Fireball, Waterball or Earthball's size (BallCharge.cs)
+                        if ((flags & 32) != 0)
+                            SetSwirl(b, vel.Angle - MathX.Pi / 2f);  // it swirls round its owner, starting where it is
                     }
                     break;
                 }

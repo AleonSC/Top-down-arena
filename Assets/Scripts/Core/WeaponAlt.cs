@@ -78,5 +78,6 @@ namespace Arena
         public const byte HamStance = 73;         // Warhammer: Slam to Swing stance and back (HammerSwing.cs)
         public const byte Hemorrhage = 74;        // Implosion: Hemorrhage (Implosion.cs)
         public const byte RivetFan = 75;          // Rivet Gun: Rivet Fan (RivetGun.cs)
+        public const byte BallSwirl = 76;         // Fireball, Waterball, Earthball: the Swirl (BallCharge.cs)
     }
 }

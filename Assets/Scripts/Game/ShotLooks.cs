@@ -76,6 +76,11 @@ namespace Arena
         /// The glow pass's glow for a shot: the tracers' is the mockup's (14 px at 0.8), the rest the usual soft glow.
         void ShotGlow(Bullet b)
         {
+            if (Game.IsBallShot(b.Kind))
+            {
+                BallGlow(b);  // sized by its charge (BallChargeLook.cs)
+                return;
+            }
             if (b.Kind == Defs.SteelShard)
                 return;  // it carries its own glow (KnightDpsLook.cs)
             if (b.Kind == Defs.Caltrop)
@@ -265,15 +270,8 @@ namespace Arena
                 if (Rnd(0f, 1f) < dt * 40f)  // glints shed behind it, fading
                     AddPart(new Part { Kind = PSpark, Pos = b.Pos + back * (b.Radius + 4f) + new V2(Rnd(-3f, 3f), Rnd(-3f, 3f)), Vel = back * 12f + new V2(Rnd(-8f, 8f), Rnd(-8f, 8f)), Life = 0.45f, Max = 0.45f, Size = 2.2f, Col = new Rgba(0.82f, 0.96f, 1f) });
             }
-            else if (b.Kind == Defs.FireballShot)
-            {
-                if (Rnd(0f, 1f) < dt * 30f)
-                    AddPart(new Part { Kind = PSpark, Pos = b.Pos + new V2(Rnd(-4f, 4f), Rnd(-4f, 4f)), Vel = back * 60f + new V2(Rnd(-20f, 20f), Rnd(-35f, 0f)), Life = 0.35f, Max = 0.35f, Size = 2.4f, Col = new Rgba(1f, Rnd(0.5f, 0.9f), 0.25f) });
-                if (Rnd(0f, 1f) < dt * 12f)
-                    AddPart(new Part { Kind = PDust, Pos = b.Pos, Vel = new V2(Rnd(-10f, 10f), Rnd(-25f, -5f)), Life = 0.7f, Max = 0.7f, Size = 3.5f, Col = new Rgba(0.45f, 0.42f, 0.46f) });
-            }
-            else if (b.Kind == Defs.WaterballShot || b.Kind == Defs.EarthballShot)
-                EmitElementBall(b, back, dt);  // ElementBallLook.cs
+            else if (Game.IsBallShot(b.Kind))
+                EmitBall(b, back, dt);  // BallChargeLook.cs
             else if (b.Kind == Defs.FireflyShot)
             {
                 if (Rnd(0f, 1f) < dt * 45f)  // pollen glitter shed behind it

@@ -219,6 +219,8 @@ namespace Arena
                     DrawArcLockFlatCharge(p, p.Id == game.MyId, t);  // (Visual effects off; on, the glow pass has it: ArcLockLook.cs)
                 else if (p.Weapon.Id == WeaponId.GoreMortar && p.DrawT > 0f && !p.Downed)
                     DrawClotCharge(p, p.Id == game.MyId, t);  // GoreMortarLook.cs
+                else if (Game.IsBall(p.Weapon.Id) && p.DrawT > 0f && !p.Downed)
+                    DrawBallCharge(p, p.Id == game.MyId, t);  // the Fireball and its variants (BallChargeLook.cs)
             DrawBowFocusUi(t);  // your Mender's Bow: the Focus bar and Scatter's cooldown (BowFocusLook.cs)
         }
 

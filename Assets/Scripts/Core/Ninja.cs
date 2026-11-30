@@ -949,6 +949,8 @@ namespace Arena
                 return;  // the Bumble Remote's Swarm Burst (BumbleRemote.cs)
             if (LocalRivetFan(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Rivet Gun's Rivet Fan (RivetGun.cs)
+            if (LocalBallSwirl(me, pressed && !me.Downed && me.StunT <= 0f, dt))
+                return;  // the balls' Swirl (BallCharge.cs)
             if (SacOn(me))
                 return;  // Sacrificial Ritual: the spirit has no Alt (SacrificialRitual.cs)
             if (LocalGolemClot(me, aimAt, pressed && !me.Downed, dt))
@@ -1478,6 +1480,11 @@ namespace Arena
             if (kind == WeaponAlt.RivetFan)
             {
                 HostRivetFan(p, target);  // the Rivet Gun's Alt (RivetGun.cs)
+                return;
+            }
+            if (kind == WeaponAlt.BallSwirl)
+            {
+                HostBallSwirl(p, target);  // the balls' Swirl: target.X is the ball's charge (BallCharge.cs)
                 return;
             }
             if (kind == WeaponAlt.BumbleBurst)

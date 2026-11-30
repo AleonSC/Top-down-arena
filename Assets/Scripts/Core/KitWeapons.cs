@@ -109,21 +109,9 @@ namespace Arena
                     NimbusStrike(p, w.Damage * dmg, extra);  // lightning under the cloud (Nimbus.cs)
                     break;
                 case WeaponId.Fireball:
-                {
-                    // A big fireball that rolls on through everything, setting it all burning; extras fan out beside it.
-                    // It already passes through everything, so Piercing Rounds send it farther instead (15% a stack).
-                    for (int i = 0; i <= extra; i++)
-                    {
-                        var b = SpawnBullet(Defs.FireballShot, muzzle, V2.FromAngle(Fanned(aim, i, extra + 1, 0.22f)) * w.Speed, 0f, w.Life * PierceReach(p), w.Damage * dmg, p.Id);
-                        b.Pierce += 99;
-                        b.Ignite = FireballBurn * dmg * p.Stats.FireballBurnMult;  // (Wildfire: hotter, longer)
-                        b.IgniteBonus = p.Stats.FireballBurnBonus;
-                    }
-                    break;
-                }
                 case WeaponId.Waterball:
                 case WeaponId.Earthball:
-                    FireElementBall(p, p.Weapon, aim, muzzle, dmg, extra);  // the Fireball's variants (ElementBalls.cs)
+                    FireBall(p, p.Weapon, aim, muzzle, dmg, extra);  // a tap or a charged ball, extras fanned out (BallCharge.cs)
                     break;
                 case WeaponId.ArcLightning:
                     ArcChain(p, aim, (1f + ArcGrow * extra) * HomingCost(p) * dmg);  // the lock-on chain through every tag (ArcLock.cs)

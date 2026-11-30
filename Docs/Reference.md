@@ -64,14 +64,14 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Chain Light | Healer | 0.5 s | 40 | - | - | 80 | Primary Fire: A cone of light whose damage is shared between every enemy in it. |
 | Nimbus | Healer | 0.6 s | 16 | - | 380 | 26 | Primary Fire: A storm cloud over your cursor: click to call lightning, and its rain heals allies and soaks enemies.  Alternative Fire: The cloud becomes a hurricane that drags enemies in and heals allies. |
 | Static Shock | Healer | 0.1 s | 24 | - | 200 | 23 | Primary Fire: Hold for a short cone of static that wires enemies into one circuit and shocks them, harder the longer they stay. Teammates it touches get Overcharge: faster movement and shots for 10 s.  Alternative Fire: Arc Cannon: a giant ball of lightning rolls through everyone to your cursor and bursts into a stunning shock. |
-| Fireball | Dps | 0.5 s | 32 | 430 x 1.4 s | - | 71 | Primary Fire: A big, slow fireball that rolls through enemies and sets them burning. |
+| Fireball | Dps | 0.2 s | 16 | 560 x 0.85 s | - | 111 | Primary Fire: Tap to spam small fireballs; hold to grow a big, slow one that rolls through enemies, sets them burning and bursts at the end.  Alternative Fire: Swirl: the fireball whips once round you, hitting everything and eating enemy shots, and leaves a ring of fire. |
 | Arc Lightning | Dps | 0.25 s | 16 | - | - | 116 | Primary Fire: Hold to tag up to 10 enemies, let go to chain lightning through them and stun.  Alternative Fire: Three forked bolts at the enemies nearest your cursor. |
 | Ice Shards | Dps | 0.3 s | 7 | 520 x 1 s | - | 70 | Primary Fire: Ice shards orbit you, then launch homing at nearby enemies. |
 | Stonespear | Dps | 0.18 s | 24 | 900 x 0.6 s | - | 60 | Primary Fire: Slam the ground, then throw the earth spears that rise from it, one per click.  Alternative Fire: Hurl every spear at once. |
 | Water Gun (variant) | Tank | 0.07 s | 5 | 640 x 0.55 s | - | 60 | Primary Fire: A long spray of water that splashes the enemy it hits and those near it: wet enemies are slowed. |
 | Gale Gun (variant) | Tank | 0.06 s | 2.5 | 560 x 0.4 s | - | 82 | Primary Fire: A blast of cutting wind that passes through enemies: it slices them (they bleed) and slows them. |
-| Waterball (variant) | Dps | 0.5 s | 28 | 430 x 1.4 s | - | 56 | Primary Fire: A big, slow water ball that soaks everything it rolls through: wet enemies are slowed. |
-| Earthball (variant) | Dps | 0.6 s | 48 | 360 x 1.4 s | - | 82 | Primary Fire: A heavy rock ball that stuns the first enemy it hits, then shatters into rubble. |
+| Waterball (variant) | Dps | 0.2 s | 13 | 540 x 0.85 s | - | 101 | Primary Fire: Tap to spam small water balls; hold to grow a big one that soaks everything it rolls through (wet enemies are slowed) and splashes at the end.  Alternative Fire: Swirl: the water ball whips once round you, shoving everything out and soaking it, and eats enemy shots. |
+| Earthball (variant) | Dps | 0.2 s | 22 | 480 x 0.85 s | - | 308 | Primary Fire: Tap to spam small rocks; hold to grow a heavy one. It stuns the first enemy it hits, longer the bigger it is, then shatters into rubble.  Alternative Fire: Swirl: the rock whips once round you, stunning everything it hits, and eats enemy shots. |
 
 ### Summoner
 
