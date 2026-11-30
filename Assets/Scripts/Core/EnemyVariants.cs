@@ -4,7 +4,7 @@ namespace Arena
     /// so everything that asks "is it a Rioter?" still says yes). `Enemy.Variant` (0: the regular one) is rolled on the
     /// host at spawn from the enemy's id (no rng, so the rest of the run plays out the same) and replicated for the look.
     /// To add one: a value at the end of `EnemyVariant`, a row in `Table`, and the look reading `e.Variant`.
-    public enum EnemyVariant : byte { None = 0, BallAndChain = 1 }
+    public enum EnemyVariant : byte { None = 0, BallAndChain = 1, Sergeant = 2 }
 
     public class EnemyVariantDef
     {
@@ -23,14 +23,34 @@ namespace Arena
         public static readonly EnemyVariantDef[] VariantTable =
         {
             new EnemyVariantDef { Base = EnemyType.Rioter, Variant = EnemyVariant.BallAndChain, Chance = 0.3f, SpeedMult = 0.75f, MinWave = 3 },
+            new EnemyVariantDef { Base = EnemyType.Guard, Variant = EnemyVariant.Sergeant, Chance = 0f, HpMult = 1.5f },  // never rolled: MakeSergeant
         };
+
+        /// The Guard's Sergeant (gold chevrons, a gold cap band: OfficerLook.cs): on the Campaign's waves SergeantFrom-SergeantTo
+        /// (the last of the Warden's approach) the wave's first Guard comes in as one: half again the health, a little bigger,
+        /// a taste of elites before they start. One a wave (sergeantWave), never in the Warden's fight.
+        public const int SergeantFrom = 8, SergeantTo = 10;
+        public const float SergeantSize = 1.12f;
+        int sergeantWave;  // host: the shown wave that has had its Sergeant
+
+        bool MakeSergeant(Enemy e)
+        {
+            if (e.Type != EnemyType.Guard || e.Elite || !LongLegs || ShownWave < SergeantFrom || ShownWave > SergeantTo
+                || sergeantWave == ShownWave || TheWarden() != null)
+                return false;
+            sergeantWave = ShownWave;
+            e.Variant = EnemyVariant.Sergeant;
+            e.MaxHp *= VariantDef(EnemyType.Guard, EnemyVariant.Sergeant).HpMult;
+            e.Radius *= SergeantSize;
+            return true;
+        }
 
         public static float VariantChanceScale = 1f;  // tests: 0 never, a big number always
 
         /// Host, at spawn: maybe turn a fresh enemy into one of its variants (bosses and children never).
         void RollVariant(Enemy e, int parent)
         {
-            if (e.Def.IsBoss || parent != 0)
+            if (e.Def.IsBoss || parent != 0 || MakeSergeant(e))
                 return;
             float roll = IdRoll(e.Id, 7);  // CoreDrops.cs
             foreach (var v in VariantTable)

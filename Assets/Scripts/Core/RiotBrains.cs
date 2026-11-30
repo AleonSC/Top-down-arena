@@ -23,7 +23,7 @@ namespace Arena
             }
         }
 
-        /// From wave BottleFromWave, some Rioters (BottleChance of them, by id: every game can tell) carry one bottle and throw it at a
+        /// From wave BottleFromWave (the Campaign: from its first wave), some Rioters (BottleChance of them, by id: every game can tell) carry one bottle and throw it at a
         /// player BottleMin to BottleMax px away: a BottleWind s wind-up (Enemy.Phase 1: it raises its arm and a dashed line marks the
         /// throw, WardenLook.cs), then a bottle that spins out BottleLife s. Phase 2: no bottle (spawned before BottleFromWave, or
         /// thrown; it doesn't get another). Its first throw waits Enemy.LarderCd.
@@ -96,7 +96,7 @@ namespace Arena
 
             public override V2 Move(Game g, Enemy e, V2 tpos, V2 dir, float dist, float dt, ref float speed)
             {
-                var v = g.GuardMove(e, tpos);
+                var v = g.GuardMove(e, g.GuardFlank(e, tpos, dist));  // (a veteran Guard comes round your side: WardenFaction.cs)
                 if (charges)
                     speed *= g.SoldierCharge(e, dist);
                 return v;

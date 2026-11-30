@@ -9,6 +9,16 @@ static partial class Program
 {
     static void OneWayDoorsTest(float dt)
     {
+        // No trap (Expansion.KeepWayOut): two rooms (3, 4) whose every door from outside is one way in, from two One-way pieces
+        // (1, 2), like a seeded map that shut bots in for good: one of those doors goes both ways, and nothing else changes.
+        {
+            Func<int, int, sbyte, RoomDoor> mk = (a, b, pass) => new RoomDoor { A = a, B = b, Pass = pass };
+            var trap = new List<RoomDoor> { mk(0, 1, 0), mk(0, 2, 0), mk(1, 3, 1), mk(2, 4, 1), mk(3, 4, 0), mk(1, 2, 1) };
+            typeof(Expansion).GetMethod("KeepWayOut", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { trap, 5 });
+            int opened = trap.Count(d => d.Pass == 0) - 3;
+            Console.WriteLine("  trap: doors now " + string.Join(" ", trap.Select(d => d.A + (d.Pass > 0 ? ">" : d.Pass < 0 ? "<" : "=") + d.B).ToArray()));
+            Check(opened == 1 && (trap[2].Pass == 0 || trap[3].Pass == 0) && trap[5].Pass == 1, "rooms every door of which leads one way in get one door back both ways (only that one)");
+        }
         // The map: the Grid core and a One-way piece beside it with more than one door.
         var core = Expansion.GridCore();
         List<ExpansionRoom> rooms = null;

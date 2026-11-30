@@ -39,6 +39,61 @@ namespace Arena
                     d.Pass = (sbyte)(inward == bInside ? 1 : -1);
                     doors[i] = d;
                 }
+            KeepWayOut(doors, group.Length);
+        }
+
+        /// No trap: one-way doors from two pieces can still shut a group of rooms in (every door into it one way, in), or out. Until
+        /// every area reaches every other, the one-way door that keeps a part from the arena (area 0), or the arena from a part, goes both ways.
+        static void KeepWayOut(List<RoomDoor> doors, int areas)
+        {
+            for (int guard = 0; guard <= doors.Count; guard++)
+            {
+                var from0 = Reach(doors, areas, true);   // where you can walk to from the arena
+                var to0 = Reach(doors, areas, false);    // where you can walk back to the arena from
+                int fix = -1;
+                for (int i = 0; i < doors.Count && fix < 0; i++)
+                {
+                    var d = doors[i];
+                    if (d.Pass == 0)
+                        continue;
+                    int src = d.Pass > 0 ? d.B : d.A, dst = d.Pass > 0 ? d.A : d.B;  // the way it won't let you through
+                    if (from0[src] && !from0[dst] || !to0[src] && to0[dst])
+                        fix = i;
+                }
+                if (fix < 0)
+                    return;
+                var f = doors[fix];
+                f.Pass = 0;
+                doors[fix] = f;
+            }
+        }
+
+        /// The areas you can walk to from area 0 (forward) or back to area 0 from (backward), through the doors the ways they open.
+        static bool[] Reach(List<RoomDoor> doors, int areas, bool forward)
+        {
+            var seen = new bool[areas];
+            var stack = new Stack<int>();
+            seen[0] = true;
+            stack.Push(0);
+            while (stack.Count > 0)
+            {
+                int a = stack.Pop();
+                foreach (var d in doors)
+                {
+                    bool aToB = d.Pass >= 0, bToA = d.Pass <= 0;  // (Pass +1: only from A into B)
+                    int b = -1;
+                    if (d.A == a && (forward ? aToB : bToA))
+                        b = d.B;
+                    else if (d.B == a && (forward ? bToA : aToB))
+                        b = d.A;
+                    if (b >= 0 && b < areas && !seen[b])
+                    {
+                        seen[b] = true;
+                        stack.Push(b);
+                    }
+                }
+            }
+            return seen;
         }
 
         /// Is the room on the far side of this door (from the piece with group head h) one a one-way door would trap you in or shut you out of

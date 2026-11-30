@@ -399,16 +399,19 @@ static partial class Shot {
     }
     if (Environment.GetEnvironmentVariable("WARDENCREW") != null) {
       // WARDENCREW=1: the Warden's officers in a row facing you below: Guard, Riot Shield, Gas Grenadier, Taser Guard,
-      // Security Guard; WARDENCREW=2: the same caught mid-move (swinging, winding a bash, charging, just fired). KNIGHT=1 ZOOM=2.6.
+      // Security Guard; WARDENCREW=2: the same caught mid-move (swinging, winding a bash, charging, just fired); WARDENCREW=3: a
+      // Guard and a Sergeant (EnemyVariants.cs) side by side. KNIGHT=1 ZOOM=2.6.
       var gm = host.Game; gm.Bot = false; gm.Enemies.Clear(); gm.Bullets.Clear();
       bool act = Environment.GetEnvironmentVariable("WARDENCREW") == "2";
       me.Pos = me.Disp = new V2(1010f, 640f); me.InvulnT = 1f; me.Aim = -MathX.Pi / 2f;
       foreach (var pl in gm.Players.Values) if (pl != me) pl.Pos = pl.Disp = new V2(300f, 200f);
       var spawn = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
-      var types = new[] { EnemyType.Guard, EnemyType.RiotShield, EnemyType.GasGrenadier, EnemyType.TaserGuard, EnemyType.SecurityGuard };
+      bool sarge = Environment.GetEnvironmentVariable("WARDENCREW") == "3";
+      var types = sarge ? new[] { EnemyType.Guard, EnemyType.Guard } : new[] { EnemyType.Guard, EnemyType.RiotShield, EnemyType.GasGrenadier, EnemyType.TaserGuard, EnemyType.SecurityGuard };
       for (int i = 0; i < types.Length; i++) {
-        var at = new V2(1010f + (i - 2) * 66f, 555f);
+        var at = sarge ? new V2(1010f + (i - 0.5f) * 70f, 560f) : new V2(1010f + (i - 2) * 66f, 555f);
         var en = (Enemy)spawn.Invoke(gm, new object[] { types[i], at, 0f, 0, false });
+        if (sarge && i == 1) { en.Variant = EnemyVariant.Sergeant; en.Radius = Defs.Get(EnemyType.Guard).Radius * Game.SergeantSize; }
         en.SpawnT = 0f; en.Pos = en.Disp = at; en.Facing = (me.Pos - at).Angle;
         if (types[i] == EnemyType.RiotShield) en.Phase = (byte)((act ? Game.RiotWinding : Game.RiotWalk) << 3);
         if (types[i] == EnemyType.TaserGuard) en.Winding = act;

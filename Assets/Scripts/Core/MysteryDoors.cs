@@ -108,6 +108,7 @@ namespace Arena
         public const int PriceBase = 4, PricePerCell = 5;  // a door's price (PriceForCells)
         public const int Cap = 3;              // doors on the map at once
         public const float UseRange = 150f;    // stand this close to open or save one
+        public const float NearTeam = 600f;    // a new door rolls this close to a standing player when it can (reachable in one build break)
         public const float Behind = 30f;       // the planned room has floor this far behind the door's wall
 
         /// How many new doors a cleared wave rolls: 1 or 2, seeded (the same on every machine).
@@ -249,7 +250,7 @@ namespace Arena
                 bool placed = false;
                 for (int t = 0; t < nShapes && !placed; t++)
                 {
-                    var opts = Expansion.GridMysteryOptions(Expanded, pieces[(first + t) % pieces.Length]);
+                    var opts = NearTheTeam(Expansion.GridMysteryOptions(Expanded, pieces[(first + t) % pieces.Length]));
                     int top = Math.Min(opts.Count, 8);  // (the best spots: closing loops, not stretching the map)
                     int start = rg.Int(Math.Max(1, top));
                     for (int k = 0; k < opts.Count && !placed; k++)
@@ -271,6 +272,28 @@ namespace Arena
             }
             mysteryMapCount = Expanded.Count;
             BroadcastExpansion();
+        }
+
+        /// A door's spots, those within Mystery.NearTeam of a standing player first (in their order), so the team can reach it in the
+        /// build break; the rest after them, still a fallback when none is near.
+        List<SurpriseOption> NearTheTeam(List<SurpriseOption> opts)
+        {
+            var near = new List<SurpriseOption>();
+            var far = new List<SurpriseOption>();
+            foreach (var o in opts)
+            {
+                MysteryDoor d; V2 behind;
+                bool close = false;
+                if (MysteryDoorOf(o, out d, out behind))
+                    foreach (var p in Players.Values)
+                        if (!p.Downed && p.Pos.CloserThan(d.Pos, Mystery.NearTeam))
+                            close = true;
+                (close ? near : far).Add(o);
+            }
+            if (near.Count == 0)
+                return opts;
+            near.AddRange(far);
+            return near;
         }
 
         /// Host, every tick: when the map changed (a room drawn, a gift), each door's room is checked again. One that no longer fits is

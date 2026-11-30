@@ -32,6 +32,14 @@ static partial class Program
             var inSquads = new Dictionary<int, int>();
             var singles = new Dictionary<int, int>();
             int seenKey = -1;
+            var sarges = new Dictionary<int, HashSet<int>>();
+            var plainGuards = new Dictionary<int, HashSet<int>>();
+            var lead = new Dictionary<int, float>();
+            var flankOff = new Dictionary<int, float>();
+            var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", flags);
+            var aimAt = typeof(Game).GetMethod("SecurityAimAt", flags);
+            var flank = typeof(Game).GetMethod("GuardFlank", flags);
+            var vel = (Dictionary<int, V2>)typeof(Game).GetField("quarryVel", flags).GetValue(g);
             Run(s, dt, 300f, () => g.BossSlot && g.State == MatchState.Fighting, () =>
             {
                 NoPicks();
@@ -49,7 +57,24 @@ static partial class Program
                         inSquads[key] = squadQ.Sum(sq => sq.Members.Length);
                         singles[key] = spawnQ.Count + g.Enemies.Count;
                         squads[key] = names;
+                        sarges[key] = new HashSet<int>();
+                        plainGuards[key] = new HashSet<int>();
+                        if (key >= 7 && key <= 9)  // (the queues are cleared below, so two Guards of our own: is the first a Sergeant?)
+                            for (int k = 0; k < 2; k++)
+                                spawnAt.Invoke(g, new object[] { EnemyType.Guard, g.Players[1].Pos + new V2(200f + 40f * k, 0f), 0f, 0, false });
+                        if (key == 4 || key == 6)  // the veterans (WardenSharp, from wave 6): a Security Guard's lead, a Guard's flank
+                        {
+                            var me = g.Players[1];
+                            var sg = new Enemy { Type = EnemyType.SecurityGuard, Pos = me.Pos + new V2(0f, -300f) };  // (bodies of their own, outside the game)
+                            foreach (var p in g.Players.Values) vel[p.Id] = new V2(200f, 0f);
+                            lead[key] = ((V2)aimAt.Invoke(g, new object[] { sg, me.Pos }) - me.Pos).Length;
+                            var gd = new Enemy { Type = EnemyType.Guard, Pos = me.Pos + new V2(0f, -400f) };
+                            flankOff[key] = ((V2)flank.Invoke(g, new object[] { gd, me.Pos, 400f }) - me.Pos).Length;
+                        }
                     }
+                    foreach (var e in g.Enemies.Values)
+                        if (e.Type == EnemyType.Guard)
+                            (e.Variant == EnemyVariant.Sergeant ? sarges[key] : plainGuards[key]).Add(e.Id);
                     spawnQ.Clear();
                     squadQ.Clear();
                     foreach (var e in g.Enemies.Values) e.Hp = 0f;
@@ -70,6 +95,13 @@ static partial class Program
                 "the Riot Shield first comes on wave 6, the Gas Grenadier on 7 and the Taser Guard on 8 (first waves: " + first(EnemyType.RiotShield) + ", " + first(EnemyType.GasGrenadier) + ", " + first(EnemyType.TaserGuard) + ")");
             var before5 = new HashSet<EnemyType>(Enumerable.Range(1, 4).SelectMany(w => waves[w]));
             Check(waves[5].All(t => before5.Contains(t) || t == EnemyType.Shiv), "wave 5 is a recap: nothing new in it (bar the Shiv, which the Yard squad carries and the chart gives no intro wave)");
+            Console.WriteLine("  Sergeants by wave: {0}", string.Join(" ", Enumerable.Range(1, 10).Select(w => w + ":" + (sarges.ContainsKey(w) ? sarges[w].Count + "/" + (sarges[w].Count + plainGuards[w].Count) : "-"))));
+            Check(Enumerable.Range(1, 7).All(w => !sarges.ContainsKey(w) || sarges[w].Count == 0), "no Sergeant before wave 8");
+            Check(sarges[7].Count == 0 && plainGuards[7].Count >= 2, "wave 7's Guards are plain");
+            Check(Enumerable.Range(8, 2).All(w => sarges[w].Count == 1 && plainGuards[w].Count >= 1), "waves 8 and 9 each have one Sergeant (the wave's first Guard), the rest plain");
+            Console.WriteLine("  veterans: Security Guard lead at wave 4 {0:0} px, wave 6 {1:0} px; Guard flank offset at 400 px: wave 4 {2:0}, wave 6 {3:0}", lead[4], lead[6], flankOff[4], flankOff[6]);
+            Check(lead[4] < 1f && lead[6] > 80f && lead[6] < 150f, "from wave 6 a Security Guard leads a moving player by about half (none before)");
+            Check(flankOff[4] < 1f && Math.Abs(flankOff[6] - Game.GuardFlankMax) < 1f, "from wave 6 a Guard heads for your side, not straight at you (not before)");
             Check(squads[2].All(n => n == "Rioter pack") && !squads[1].Any() && squads[4].All(n => n == "Yard" || n == "Guard pair"),
                 "squads only hold enemies you have met: a Rioter pack on wave 2, Yard and Guard pair by wave 4");
             Check(squads.ContainsKey(10) && squads[10].Contains("Riot line") && !Enumerable.Range(1, 9).Any(w => squads.ContainsKey(w) && squads[w].Contains("Riot line")), "the Riot line is wave 10's exam, and only there");

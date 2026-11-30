@@ -484,5 +484,38 @@ namespace Arena
                         DamageOverTime(p, GasDps * 0.25f, "Tear gas");
             }
         }
+    
+
+        // --- Veteran officers (Campaign wave WardenSharpWave on) ------------------------------------------------------------
+
+        /// From shown wave WardenSharpWave the Warden's officers fight smarter, not tougher: a Security Guard leads you by
+        /// SecurityLead of a full lead (a steady strafe no longer dodges it; a change of direction still does), and a Guard
+        /// comes round your side (GuardFlank) instead of straight at you: a Guard pair from both sides.
+        public const int WardenSharpWave = 6;
+        public const float SecurityLead = 0.5f, GuardFlankMax = 130f, GuardFlankShare = 0.45f, GuardFlankClose = 90f;
+        public bool WardenSharp => LongLegs && ShownWave >= WardenSharpWave;  // (the Campaign only)
+
+        /// Host: where a Security Guard points: you, or (a veteran) part way to where you'll be when its round gets there.
+        V2 SecurityAimAt(Enemy e, V2 tpos)
+        {
+            if (e.Type != EnemyType.SecurityGuard || !WardenSharp)
+                return tpos;
+            float t = SecurityWindUp + e.Pos.DistanceTo(tpos) / SecurityBulletSpeed;
+            return tpos + PlayerVelNear(tpos).LimitLength(400f) * (t * SecurityLead);
+        }
+
+        /// Host: a veteran Guard's goal: a point beside you, GuardFlankShare of the way past GuardFlankClose (at most
+        /// GuardFlankMax), so it curls round; a squad's Guards take alternate sides. Not in the Warden's fight (its riot).
+        V2 GuardFlank(Enemy e, V2 tpos, float dist)
+        {
+            if (e.Type != EnemyType.Guard || !WardenSharp || TheWarden() != null)
+                return tpos;
+            float off = Math.Min(GuardFlankMax, (dist - GuardFlankClose) * GuardFlankShare);
+            if (off <= 0f)
+                return tpos;
+            float side = e.SquadId != 0 ? (e.SquadSlot % 2 == 0 ? 1f : -1f) : e.Strafe;
+            V2 to = (tpos - e.Pos) / Math.Max(1f, dist);
+            return tpos + to.Orthogonal() * (side * off);
+        }
     }
 }

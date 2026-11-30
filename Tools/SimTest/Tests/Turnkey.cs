@@ -96,6 +96,24 @@ static partial class Program
         tk.Hp = 0f;
         quiet();
 
+        // Gives up (TurnkeyCornered): past TurnkeyGiveUp s alive, or as the wave's last foe, it walks at you instead.
+        me.Pos = home;
+        tk = put(EnemyType.Turnkey, home + new V2(-320f, 0f));
+        Run(s, dt, 0.1f, null, () => { hold(); me.Pos = home; });
+        bool freshRuns = !g.TurnkeyCornered(tk);
+        g.Enemies.Remove(anchor.Id);
+        bool lastGivesUp = g.TurnkeyCornered(tk);
+        g.Enemies[anchor.Id] = anchor;
+        tk.T = Game.TurnkeyGiveUp + 1f;
+        Run(s, dt, 1.5f, null, () => { hold(); me.Pos = home; tk.Phase = 1; tk.PhaseT = 99f; tk.T2 = 99f; });
+        float closed = tk.Pos.DistanceTo(home);
+        Console.WriteLine("  gives up: fresh with another foe left: running {0}; the last foe: gives up {1}; after {2} s: 320 -> {3:0} px from you in 1.5 s",
+            freshRuns, lastGivesUp, Game.TurnkeyGiveUp, closed);
+        Check(freshRuns && lastGivesUp, "a Turnkey keeps running while another foe is left, and gives up as the wave's last");
+        Check(closed < 150f, "after TurnkeyGiveUp s it walks at you instead of running");
+        tk.Hp = 0f;
+        quiet();
+
         // Works: plants traps, builds a door that lets Rioters out; the friend's game sees it all.
         me.Pos = home;
         tk = put(EnemyType.Turnkey, home + new V2(-380f, 0f));
