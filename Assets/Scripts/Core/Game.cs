@@ -1636,7 +1636,7 @@ namespace Arena
                 if (inputBuf == null || inputWriter == null)
                 {
                     inputBuf = new MemoryStream();
-                    inputWriter = new BinaryWriter(inputBuf);
+                    inputWriter = new NetWriter(inputBuf);
                 }
                 inputBuf.SetLength(0);
                 var w = inputWriter;  // reused: no new stream and array 60 times a second
