@@ -2,7 +2,7 @@
 
 Status: **step 5 first pass built** (Nov 30): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D
 view in their folders, `Tools/Views/hooks.sh`, the 3D view's polish, the first real models (the Engineer; every class as a
-figure), and first person's first playability fixes. Next: the rest of step 5's audit, more models (the owner picks), step 6.
+figure), and first person's first playability fixes. Next: the rest of step 5's audit, more models (enemies, bosses: the owner picks), step 6.
 ## Goal
 
 - Play the **whole game** in three views and switch between them at any time, to decide which one to keep:
@@ -65,7 +65,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 4. **First models** — **built** (the models' solids in `Models/Solids.cs` go straight into the projection, skipping
    the card; the 3D Engineer with the rivet gun is the first; the owner picked player classes next: every class and role
    stands as a figure (`Models/ClassFigure.cs`: solid body in its colours and build, its own arms, weapon and head drawing
-   laid flat at chest and head height)): the `Models/` registry, the 3D Engineer as its first entry in both views, then the owner picks
+   laid flat at chest and head height); then props and pickups (`Models/PropModels.cs`: holo or wooden crates, barrels,
+   chests with a lid that opens, pots; coins, vector pickups and orbs as turning solids)): the `Models/` registry, the 3D Engineer as its first entry in both views, then the owner picks
    which things get models next (a sheet of previews per batch).
 5. **First person, fully playable**: audit and fix what doesn't work yet (ground-targeted abilities and their reticles,
    dashes and leaps, melee reach, interact prompts, map and minimap, downed/spectating, teammates' markers, menus and the
@@ -74,7 +75,12 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    Knuckles' wheel lies round you turned with the camera; teammates out of view get a chevron and name on the crosshair
    ring (red when downed); hover names pick the standing body under the crosshair; Settings: field of view (60–100°) and
    invert mouse Y. No tests: these are all in the Unity front end, which the SimTest suites don't build. Still to audit:
-   ground-targeted reticles at long range, dashes and leaps, interact prompts, downed.
+   ground-targeted reticles at long range, dashes and leaps, interact prompts, downed. **Second pass built**: a ring on
+   the floor where you aim (where a ground-targeted ability or leap lands; brighter when the aim is held at its nearest or
+   furthest); your own labels (DOWNED with its revive bar, LEVEL UP, your name) below the crosshair (they sat inside your
+   body, behind the camera); the eye sinks to the floor while you're downed and the weapon is put away. Checked and
+   already fine: dodges and dashes go where you look (the move keys turn with it), leaps and ground targets use the aim
+   point, interact and revive prompts follow the camera (ToUi).
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 

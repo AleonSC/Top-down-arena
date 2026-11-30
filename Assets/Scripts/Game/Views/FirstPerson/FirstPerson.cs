@@ -17,6 +17,8 @@ namespace Arena
         bool fpvLoaded;
         float fpvSensV = 0.5f;   // Settings > Gameplay > First-person mouse, 0.05..1 (PlayerPrefs "fp_sens"): 0.5 is the default speed, each end 4x slower / faster
         float fpvYaw, fpvPitch = -0.12f;
+        float fpvEyeNow = FpvEye;  // the eye's height this frame: FpvEye, sinking to FpvDownEye while you're downed
+        const float FpvDownEye = 9f;
         float fpvFovV = FpvFovDefault;  // Settings > Gameplay > First-person FOV, degrees up and down the screen (PlayerPrefs "fp_fov")
         bool fpvInvertV;                // Settings > Gameplay > Invert mouse Y (PlayerPrefs "fp_invert")
 
@@ -173,7 +175,7 @@ namespace Arena
             if (me == null)
                 return new V2(AW / 2f, AH / 2f);
             float sp = Mathf.Sin(fpvPitch), cp = Mathf.Cos(fpvPitch);
-            float dist = sp < -0.01f ? FpvEye / -sp * cp : FpvMaxAim;
+            float dist = sp < -0.01f ? fpvEyeNow / -sp * cp : FpvMaxAim;
             return me.Pos + V2.FromAngle(fpvYaw) * Mathf.Clamp(dist, FpvMinAim, FpvMaxAim);
         }
 
@@ -187,9 +189,28 @@ namespace Arena
             if (me == null)
                 return;
             float cy = Mathf.Cos(fpvYaw), sy = Mathf.Sin(fpvYaw), cp = Mathf.Cos(fpvPitch), sp = Mathf.Sin(fpvPitch);
-            PvBegin(new Vector3(me.Disp.X, me.Disp.Y, FpvEye), new Vector3(cy * cp, sy * cp, sp),
+            fpvEyeNow = Mathf.MoveTowards(fpvEyeNow, me.Downed ? FpvDownEye : FpvEye, Mathf.Min(0.1f, Time.deltaTime) * 60f);
+            PvBegin(new Vector3(me.Disp.X, me.Disp.Y, fpvEyeNow), new Vector3(cy * cp, sy * cp, sp),
                 new Vector3(-sy, cy, 0f),  // (arena y runs down: a quarter turn clockwise is your right)
                 new Vector3(-cy * sp, -sy * sp, cp), fpvFovV, true, 600f, 1600f);
+        }
+
+        /// Before the projected frame is drawn (ViewEndWorld): a small ring on the floor where you aim (FpvAimPoint), so a
+        /// ground-targeted ability or a leap shows where it lands; brighter when the crosshair is off the floor (looking up, or
+        /// at your feet) and the aim is held at the nearest or furthest point.
+        void FpvAimMarker()
+        {
+            var me = game.Me;
+            if (me == null || me.Downed)
+                return;
+            V2 at = FpvAimPoint();
+            float sp = Mathf.Sin(fpvPitch), floor = sp < -0.01f ? fpvEyeNow / -sp * Mathf.Cos(fpvPitch) : float.MaxValue;
+            bool held = floor < FpvMinAim || floor > FpvMaxAim;
+            pvMode = 0;
+            PvGroupAt(float.MaxValue);
+            var ink = CrtStyle.Ink;
+            Arc(at, 9f, 1.6f, new Rgba(ink.r, ink.g, ink.b, held ? 0.75f : 0.35f), 20);
+            Circle(at, 1.8f, new Rgba(ink.r, ink.g, ink.b, held ? 0.9f : 0.5f), 8);
         }
 
         /// After the arena (ViewEndWorld): your weapon in front of you, then what's behind you.
