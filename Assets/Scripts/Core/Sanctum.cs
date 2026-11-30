@@ -21,6 +21,9 @@ namespace Arena
         {
             float now = z.Duration - z.T, before = now - dt;
             var owner = PlayerOrNull(z.Owner);
+            for (int k = 0; k < SanctumPulses; k++)  // each pulse leaving the middle chimes; the last one rings out
+                if (SanctumPulseAt(k) > before && SanctumPulseAt(k) <= now)
+                    BroadcastSound(k == SanctumPulses - 1 ? Sfx.SanctumFinale : Sfx.SanctumChime);
             foreach (var q in Players.Values)
             {
                 float dist = q.Pos.DistanceTo(z.Pos);

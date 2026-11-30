@@ -171,7 +171,7 @@ namespace Arena
                             e.SlowT = Math.Max(e.SlowT, e.FrozenT);
                         }
                     }
-                    BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.FrostShot), 900f, TombFxTime(cap), Sfx.Freeze);  // lasts the freeze plus the thaw; Game/GlacialTombLook.cs draws it
+                    BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.FrostShot), 900f, TombFxTime(cap), Sfx.GlacialTombCast);  // lasts the freeze plus the thaw; Game/GlacialTombLook.cs draws it
                     break;
 
                 case AbilityId.LightningRod:  // Tank: Elementalist, the second ultimate (LightningRod.cs)
@@ -309,7 +309,7 @@ namespace Arena
                     float r = cap ? 300f : 200f;
                     EraseEnemyBullets(p.Pos, r);
                     AddZone(ZoneKind.Sanctum, p, p.Pos, r, 7f);
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Sanctum).Color, r, 0.6f, Sfx.SpellHoly);
+                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Sanctum).Color, r, 0.6f, Sfx.SanctumCast);
                     break;
                 }
 

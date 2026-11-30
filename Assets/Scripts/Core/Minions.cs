@@ -35,7 +35,7 @@ namespace Arena
                     ward.AegisHp = AegisCapacity * pw;
                     ward.AegisReflectMult = pw * (cap ? 2f : 1f) * (1f + s.AegisReflectBonus);
                     KeepOutOfAegis(0f);  // enemies already inside are put out at the rim
-                    BroadcastFx(FxKind.Ring, ward.Pos, new Rgba(0.84f, 1f, 0.97f), AegisRadius + 70f, 0.5f, Sfx.Ability);
+                    BroadcastFx(FxKind.Ring, ward.Pos, new Rgba(0.84f, 1f, 0.97f), AegisRadius + 70f, 0.5f, Sfx.AeroaegisCast);
                     break;
                 }
                 case AbilityId.FrostNova:
@@ -48,7 +48,7 @@ namespace Arena
                     }
                     if (cap)
                         EraseEnemyBullets(p.Pos, reach);
-                    BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.FrostShot), reach, FrostNovaFxTime + s.NovaFreezeBonus, Sfx.Freeze);  // lasts as long as the freeze: the frost stays on the ground (Game/FrostNovaLook.cs)
+                    BroadcastFx(FxKind.Ring, p.Pos, Defs.BulletColor(Defs.FrostShot), reach, FrostNovaFxTime + s.NovaFreezeBonus, Sfx.FrostNovaBurst);  // lasts as long as the freeze: the frost stays on the ground (Game/FrostNovaLook.cs)
                     break;
                 }
                 case AbilityId.FlameWall:
@@ -56,7 +56,7 @@ namespace Arena
                     var wall = AddZone(ZoneKind.FlameWall, p, target, 90f, 5f + s.FlameWallBonusTime);  // Inferno: longer, hotter
                     wall.ExtraSlow = cap ? 0.4f : 0f;
                     wall.DmgMult *= s.FlameWallBurnMult;
-                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.FlameWall).Color, 90f, 0.4f, Sfx.SpellFire);
+                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.FlameWall).Color, 90f, 0.4f, Sfx.FlameWallCast);
                     break;
                 }
                 case AbilityId.HealingRain:
@@ -64,7 +64,7 @@ namespace Arena
                     var rain = AddZone(ZoneKind.HealingRain, p, target, 130f * s.RainRadiusMult, cap ? 10f : 6f);  // Monsoon: wider, heals more
                     rain.ExtraRevive = cap ? 1f : 0f;
                     rain.HealMult *= s.RainHealMult;
-                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.HealingRain).Color, rain.Radius, 0.4f, Sfx.SpellHoly);
+                    BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.HealingRain).Color, rain.Radius, 0.4f, Sfx.HealRainCast);
                     break;
                 }
                 case AbilityId.GustGate:  // Gust Gate (GustGate.cs)
@@ -78,12 +78,12 @@ namespace Arena
                     var met = AddZone(ZoneKind.Meteor, p, target, 120f * s.MeteorRadiusMult, 0.9f);  // the zone is the warning; it hits when it expires
                     met.Embers = cap;
                     met.DmgMult *= s.MeteorDmgMult;  // Cataclysm
-                    Sounds.Add(Sfx.SpellFire);
+                    Sounds.Add(Sfx.MeteorFall);
                     break;
                 }
                 case AbilityId.Blizzard:
                     AddZone(ZoneKind.Blizzard, p, target, 130f * s.BlizzardRadiusMult, (cap ? 10f : 5f) + s.BlizzardBonusTime).Aim = p.Aim;  // Whiteout; a lane along your aim
-                    Sounds.Add(Sfx.Freeze);
+                    Sounds.Add(Sfx.BlizzardCast);
                     break;
                 case AbilityId.Tsunami:
                     CastTsunami(p, cap, pw);
@@ -1016,7 +1016,7 @@ namespace Arena
                         HurtEnemy(e, z.Def.BlastDamage * z.DmgMult, z.Owner);
                     }
                     if (z.Kind == ZoneKind.Meteor)
-                        BroadcastFx(FxKind.Meteor, z.Pos, z.Def.Color, z.Radius, 2.8f, Sfx.BigExplode);  // flash, ring, sparks and a scorch mark (ElementalistLooks.cs)
+                        BroadcastFx(FxKind.Meteor, z.Pos, z.Def.Color, z.Radius, 2.8f, Sfx.MeteorImpact);  // flash, ring, sparks and a scorch mark (ElementalistLooks.cs)
                     else
                         BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius, 0.5f, Sfx.BigExplode);
                     Player caster;

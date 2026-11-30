@@ -6,7 +6,7 @@ namespace Arena
     /// (variant A, Vortex): a ring of wind GgRadius px round at your cursor (up to GgReach away) for GgLife s.
     ///   boost: a player (you included) whose step crosses the ring's edge, either way, gets Player.GustT = GgBoostT s of up to
     ///     +GgBoost move speed (full until the last GgFade s, then fading out: GustMult). Each player once per GgRetrigger s; a new
-    ///     pass refreshes it. FxKind.Ring at the player (the whoosh) with Sfx.DodgeSwish.
+    ///     pass refreshes it. FxKind.Ring at the player (the whoosh) with Sfx.GustGateBoost.
     ///   push: enemies inside are pushed gently out from its middle, GgPush px/s (heavies half, bosses not at all); the cast
     ///     shoves the ones already inside GgCastPush px.
     /// Mastered: the ring is GgMasteredSize times as wide and pushes twice as hard. Its Rare card Jet Stream adds
@@ -35,7 +35,7 @@ namespace Arena
                     WindHit(e, PushDir(z, e));  // Wind.cs
                     KnockEnemy(e, PushDir(z, e) * GgCastPush * (e.Def.Heavy ? 0.5f : 1f) * (cap ? 2f : 1f));
                 }
-            BroadcastFx(FxKind.Ring, target, GgColor, z.Radius, 0.45f, Sfx.GaleCast);
+            BroadcastFx(FxKind.Ring, target, GgColor, z.Radius, 0.45f, Sfx.GustGateCast);
         }
 
         static V2 PushDir(Zone z, Enemy e)
@@ -65,7 +65,7 @@ namespace Arena
                 {
                     q.GustT = boostT;
                     q.GustCd = GgRetrigger;
-                    BroadcastFx(FxKind.Ring, q.Pos, GgColor, 46f, 0.4f, Sfx.DodgeSwish);
+                    BroadcastFx(FxKind.Ring, q.Pos, GgColor, 46f, 0.4f, Sfx.GustGateBoost);
                 }
             }
             float push = GgPush * (z.Cap ? 2f : 1f) * dt;

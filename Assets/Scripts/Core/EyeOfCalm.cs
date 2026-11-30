@@ -58,7 +58,7 @@ namespace Arena
             p.EyeMastered = mastered;
             p.EyeUp = true;
             p.UltT = p.EyeT;
-            BroadcastFx(FxKind.Ring, p.Pos, EyeStorm, EyeRadius + 30f, 0.4f, Sfx.SpellPullStart);
+            BroadcastFx(FxKind.Ring, p.Pos, EyeStorm, EyeRadius + 30f, 0.4f, Sfx.EyeCast);
         }
 
         /// It ends (time, down, the wave over, the slot changed): `gust` blows the wall outward.
@@ -83,7 +83,7 @@ namespace Arena
                 HurtEnemy(e, dmg, p.Id);
                 p.EyeFlung++;
             }
-            BroadcastFx(FxKind.EyeGust, p.Pos, new V2(p.Id, p.EyeMastered ? 1f : 0f), EyeGold, R, EyeGustFx, Sfx.SpellPullStop);
+            BroadcastFx(FxKind.EyeGust, p.Pos, new V2(p.Id, p.EyeMastered ? 1f : 0f), EyeGold, R, EyeGustFx, Sfx.EyeRelease);
         }
 
         readonly List<int> eyeGone = new List<int>();
@@ -112,7 +112,7 @@ namespace Arena
                 if ((p.EyeHumT -= dt) <= 0f)
                 {
                     p.EyeHumT = EyeHumEvery;
-                    BroadcastSound(Sfx.SpellPullHum);
+                    BroadcastSound(Sfx.EyeHum);
                 }
                 // the calm eye heals the allies in it
                 foreach (var q in Players.Values)

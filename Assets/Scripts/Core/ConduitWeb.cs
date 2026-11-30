@@ -133,7 +133,7 @@ namespace Arena
             p.CwUp = true;
             p.UltT = p.CwT;
             cwFirst.RemoveWhere(k => (int)(k >> 32) == p.Id);
-            BroadcastFx(FxKind.Ring, p.Pos, StaticBlue, p.CwR, CwGrow, Sfx.SpellChainArc);
+            BroadcastFx(FxKind.Ring, p.Pos, StaticBlue, p.CwR, CwGrow, Sfx.WebCast);
         }
 
         /// It ends (time, down, the wave over, the slot changed): the enemies still wired stay stunned CwStunAfter s more.
@@ -208,7 +208,7 @@ namespace Arena
                     continue;
                 p.CwPulses++;
                 if (cwIn.Count > 0)
-                    BroadcastSound(Sfx.SpellZap);
+                    BroadcastSound(Sfx.WebPulse);
                 foreach (var q in Players.Values)
                     if (q != p && !q.Downed && q.Pos.CloserThan(p.Pos, reach + q.Def.BodyR))
                         p.CwHealed += Heal(q, CwHeal, p);
