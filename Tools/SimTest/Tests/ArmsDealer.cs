@@ -131,6 +131,20 @@ static partial class Program
         g.Bot = false;
         Console.WriteLine("  turret bot: wants market {0}, satisfied {1}, placed {2} (stash {3}, open {4}, state {5}, turrets {6})", wantsMarket, satisfied, g.Placed.Count - placed0, me.Stash[(int)BuildKind.Turret], g.ExpandOpen, g.State, g.TurretsOf(me.Id));
         Check(wantsMarket && satisfied && down, "a bot buys a Turret at the Black Market and places it in the build break");
+
+        // A bot plays a vendor card by the hub (Docs/ArmsDealer.md step 4): the free spot nearest the hub's middle.
+        V2 hubMid = g.ExpansionWorld.Areas[0].Mid;
+        Array.Clear(me.Hand, 0, me.Hand.Length);
+        me.Hand[0] = (byte)PieceCard.Shop;
+        var spots = Expansion.PlacementsForCard(g.Expanded, g.Nodes, PieceCard.Shop);
+        float nearest = spots.Min(o => o.Mid.DistanceTo(hubMid)), farthest = spots.Max(o => o.Mid.DistanceTo(hubMid));
+        int rooms0 = g.Expanded.Count;
+        bool played = (bool)typeof(Game).GetMethod("BotPlayPieceCard", flags).Invoke(g, null);
+        Run(s, dt, 0.3f, () => g.Expanded.Count > rooms0, noPicks);
+        var built = g.Expanded[g.Expanded.Count - 1];
+        float at = new V2((built.X + built.X1) / 2f, (built.Y + built.Y1) / 2f).DistanceTo(hubMid);
+        Check(played && g.Expanded.Count > rooms0 && at <= nearest + 1f && (farthest - nearest < 1f || at < farthest),
+            "a bot plays a vendor card at the spot nearest the hub (" + (int)at + " px; spots " + (int)nearest + "-" + (int)farthest + ")");
     }
 }
 

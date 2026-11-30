@@ -1980,6 +1980,8 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   facing the room it was built from: the **shop** has **two doors** (that wall and the one opposite), the **Black Market** and **Arms Dealer**
   **one** (pedestals on the other three walls), the **Medic** **three** (pedestals on one side wall). Nothing is built off, or opens through,
   a pedestal wall. Gold and the shop's open/closed state are as before: the room shops stay open until the wave starts.
+  Bots play a vendor card at the free spot nearest the hub, walk to the vendor they need between waves and buy there (a mod at the
+  Arms Dealer, a Turret at the Black Market, heals at the Medic).
 - **Black Market**: its four buildables (Teleporter pair 150, Turret 120, Landmine 80, Slow field 90) on pedestals, each greyed once your stash
   of it is full (5).
 - **Arms Dealer** ([`Docs/ArmsDealer.md`](Docs/ArmsDealer.md)): a tiny green room from its service card or a mystery door, every weapon mod on a
