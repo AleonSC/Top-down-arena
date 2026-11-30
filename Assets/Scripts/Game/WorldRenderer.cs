@@ -342,19 +342,25 @@ namespace Arena
             foreach (var o in game.Orbs.Values)
                 if (game.MinePickup(o.Owner) && !game.FogHides(o.Pos))  // (teammates' copies of a drop aren't shown: Core/Coins.cs)
                 {
-                    PvStandPickup(o.Disp, o.Id, 9f);  // (first person: stood up, bobbing, Views/Projection)
-                    DrawOrb(o, t);
+                    if (o.Vest || o.Med || !PvPickupModel(o.Disp, o.Id, 9f, 2, t, o.Blood, o.Big, o.Life))  // (a camera view: a turning gem, Views/Models/PropModels.cs)
+                    {
+                        PvStandPickup(o.Disp, o.Id, 9f);  // (first person: stood up, bobbing, Views/Projection)
+                        DrawOrb(o, t);
+                    }
                     PvFloor();
                 }
             foreach (var c in game.Coins.Values)
             {
                 if (!game.MinePickup(c.Owner) || game.FogHidesStill(c.Pos))  // (in an unseen room: hidden, RoomFog.cs)
                     continue;
-                PvStandPickup(c.Disp, c.Id, c.Radius);  // (first person, Views/Projection)
-                if (c.Vec)
-                    DrawVectorPickup(c, t);  // VectorPickupLook.cs
-                else
-                    DrawCoin(c, t);  // CoinLook.cs
+                if (!PvPickupModel(c.Disp, c.Id, c.Radius, c.Vec ? 1 : 0, t))  // (a camera view: a turning coin or cube, Views/Models/PropModels.cs)
+                {
+                    PvStandPickup(c.Disp, c.Id, c.Radius);  // (first person, Views/Projection)
+                    if (c.Vec)
+                        DrawVectorPickup(c, t);  // VectorPickupLook.cs
+                    else
+                        DrawCoin(c, t);  // CoinLook.cs
+                }
                 PvFloor();
             }
             DrawVectorBursts(t);  // a Stash's cache or a vector pickup flying into whoever took it (VectorGainLook.cs)
