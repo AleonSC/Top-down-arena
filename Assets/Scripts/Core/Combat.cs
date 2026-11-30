@@ -336,9 +336,11 @@ namespace Arena
             if (kind == Defs.RodentShot)
                 return Sfx.RodentSqueak;  // a Rodent Minigun rodent (RodentMinigun.cs, RodentSoundBank.cs)
             if (kind == Defs.Senbon)
-                return Sfx.Throw;  // a Senbon Seekers needle leaving the ring (SenbonSeekers.cs)
+                return Sfx.SenbonSeekersLaunch;  // a Senbon Seekers needle leaving the ring (SenbonSeekers.cs)
             if (kind == Defs.PaperCrane)
-                return Sfx.None;  // (a hundred of them: the cast's flutter is enough; HundredPaperCranes.cs)
+                return Sfx.HundredCranesLaunch;  // a crane peeling off the ring (a soft paper flick, throttled; HundredPaperCranes.cs)
+            if (kind == Defs.AstralBolt)
+                return Sfx.AstralProjectionBolt;  // the spirit's bolt, not the put-away weapon's sound (AstralProjection.cs)
             Player p;
             if (!Players.TryGetValue(owner, out p))
                 return Sfx.ShotRifle;

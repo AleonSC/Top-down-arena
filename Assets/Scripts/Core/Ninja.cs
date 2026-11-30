@@ -44,6 +44,7 @@ namespace Arena
         const float SubShield = 60f, SubShieldTime = 6f, WardRadius = 140f, WardTime = 8f;
         const float VanishTime = 3f, AmbushGrace = 1f, FanDamage = 18f, KunaiBonus = 0.5f;
         public const float OrbitTime = 4f, BladeOrbitR = 60f, OrbitTurns = 2.2f, OrbitSpin = 0.25f, OrbitCutGap = 0.5f, OrbitBladeR = 8f;  // Blade Fan: how long the kunai circle you, how far out, turns a second, how long they take to spiral out, the gap between cuts on one enemy, a kunai's reach
+        const float BlossomWindEvery = 1.2f;
         const float BlossomTime = 5f, BlossomHeal = 20f, BlossomClear = 100f, LotusRange = 350f, LotusDamage = 100f, LotusStagger = 0.11f, LotusStaggerCap = 0.07f, LotusStain = 2.2f;
         public static readonly Rgba LotusCrimson = new Rgba(1f, 0.18f, 0.42f);
 
@@ -248,6 +249,7 @@ namespace Arena
             p.OrbitN = 0;
             if (n <= 0)
                 return;
+            shotSfx = Sfx.None;  // (the volley's one NinjaFanBurst below)
             for (int i = 0; i < n; i++)
             {
                 V2 from = OrbitBladeAt(p, i, el), d = (from - p.Pos).Normalized();
@@ -255,6 +257,7 @@ namespace Arena
                     d = V2.FromAngle(MathX.Tau * i / n);
                 SpawnBullet(Defs.KunaiShot, from, d * 600f, 0f, 0.7f, FanDamage * p.Stats.DmgMult, p.Id).Pierce += 1;
             }
+            shotSfx = null;
             Sounds.Add(Sfx.NinjaFanBurst);
         }
 
@@ -499,7 +502,7 @@ namespace Arena
                 case AbilityId.ShadowClone:
                 {
                     SpawnCloneWall(p, CloneWallTime + s.CloneBonusTime, pw * s.CloneHpMult * (cap ? 2f : 1f));  // CloneWall.cs
-                    Sounds.Add(Sfx.Summon);
+                    BroadcastSound(Sfx.ShadowCloneSeal);
                     return true;
                 }
                 case AbilityId.SmokeBomb:
@@ -508,7 +511,7 @@ namespace Arena
                     z.DamageCut = SmokeCut;
                     if (cap)
                         z.ExtraSlow = 0.4f;
-                    BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, z.Radius, 0.4f, Sfx.Throw);
+                    BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, z.Radius, 0.4f, Sfx.SmokeBombPop);
                     return true;
                 }
                 case AbilityId.CeremonialArmor:  // Ceremonial Armor (CeremonialArmor.cs)
@@ -527,7 +530,7 @@ namespace Arena
                     p.DashRadius = FootprintRadius * s.MistRadiusMult;
                     p.DashLast = p.Pos;
                     DropFootprint(p, p.Aim);
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Mist).Color, 80f, 0.45f, Sfx.SpellHoly);
+                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Mist).Color, 80f, 0.45f, Sfx.HealingDashMist);
                     return true;
                 }
                 case AbilityId.Substitution:
@@ -543,7 +546,7 @@ namespace Arena
                     if (cap)
                         z.Pos = p.Pos;
                     z.Soak = z.SoakMax = WardSoakMax * pw;
-                    BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.45f, Sfx.SpellHoly);
+                    BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.45f, Sfx.SpiritWardSeal);
                     return true;
                 }
                 case AbilityId.ShadowStep:
@@ -591,12 +594,12 @@ namespace Arena
                     int n = cap ? ThousandClonesCapstone : ThousandClonesCount;
                     foreach (var spot in CloneSpots(p, n))
                         SpawnClone(p, spot, -1f, s.DmgMult);  // life -1: no timer, they last until killed or the round ends
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.Clone).Color, 90f, 0.5f, Sfx.Summon);
+                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.Clone).Color, 90f, 0.5f, Sfx.ThousandClonesCast);
                     return true;
                 }
                 case AbilityId.BlossomStorm:
                     p.UltT = cap ? 8f : BlossomTime;
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.7f, 0.85f), 160f, 0.6f, Sfx.SpellHoly);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.7f, 0.85f), 160f, 0.6f, Sfx.BlossomStormCast);
                     return true;
                 case AbilityId.DeathLotus:
                 {
@@ -684,7 +687,7 @@ namespace Arena
                 guard.InvulnT = Math.Max(guard.InvulnT, 1f);
             }
             castHits++;
-            BroadcastFx(FxKind.Ring, mine, new Rgba(0.55f, 1f, 0.8f), 35f, 0.35f, Sfx.Blink);
+            BroadcastFx(FxKind.Ring, mine, new Rgba(0.55f, 1f, 0.8f), 35f, 0.35f, Sfx.SubstitutionLog);
             BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.55f, 1f, 0.8f), 35f, 0.35f, Sfx.None);
         }
 
@@ -1676,7 +1679,7 @@ namespace Arena
                 foreach (var q in Players.Values)
                     if (!q.Downed && q.Pos.WithinReach(z.Pos, z.Radius))
                         Heal(q, heal, PlayerOrNull(z.Owner));
-            BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.45f, z.Soak <= 0f ? Sfx.Clang : Sfx.None);
+            BroadcastFx(FxKind.Ring, z.Pos, z.Def.Color, z.Radius, 0.45f, z.Soak <= 0f ? Sfx.SpiritWardBreak : Sfx.None);
         }
 
         void TickNinjas(float dt)
@@ -1710,6 +1713,8 @@ namespace Arena
                 TickCereArmor(p, dt);  // Ceremonial Armor's plates (CeremonialArmor.cs)
                 TickSenbon(p, dt);  // Senbon Seekers' needles (SenbonSeekers.cs)
                 if (p.UltT > 0f && p.Slots[Upgrades.UltSlot].Id == AbilityId.BlossomStorm)
+                {
+                    HeldCue(p, Sfx.BlossomStormWind, BlossomWindEvery);  // the petals' wind while it lasts (SoldierCallings.cs)
                     foreach (var q in Players.Values)
                     {
                         if (q.Downed)
@@ -1717,6 +1722,7 @@ namespace Arena
                         Heal(q, BlossomHeal * dt, p);
                         EraseEnemyBullets(q.Pos, BlossomClear);
                     }
+                }
             }
             foreach (var m in clones)
             {

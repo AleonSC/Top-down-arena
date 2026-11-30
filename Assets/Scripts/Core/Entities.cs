@@ -286,11 +286,17 @@ namespace Arena
         ArterialSprayClose,
         ArterialSprayGush,
         ArterialSprayOpen,
+        AstralProjectionBolt,
+        AstralProjectionOut,
+        AstralProjectionReturn,
+        AstralProjectionSwap,
         BallistaBreak,  // Knight ability (KnightAbilitySoundBank.cs)
         BallistaDrop,  // Knight ability (KnightAbilitySoundBank.cs)
         BallistaLand,  // Knight ability (KnightAbilitySoundBank.cs)
         BallistaLoose,  // Knight ability (KnightAbilitySoundBank.cs)
         BallistaMount,  // Knight ability (KnightAbilitySoundBank.cs)
+        BambooGroveBlock,
+        BambooGroveBurst,
         BarrierRaise,
         BarrierShatter,
         BastionRaise,  // Bastion (ArcanistAbilitySoundBank.cs): the ring of force tiles rising round you.
@@ -370,6 +376,8 @@ namespace Arena
         BloodWallLay,
         BloodWallRise,
         BloodWallSplat,
+        BlossomStormCast,
+        BlossomStormWind,
         BoltCharge,
         BoltDash,
         BoltDischarge,
@@ -445,6 +453,8 @@ namespace Arena
         CereSummon,  // Ceremonial Armor (CeremonialArmorSoundBank.cs): a plate summoned (a chime, the drop and the click into its slot, 0.55 s in), a plate shattering. Sent.
         ChainLightArc,
         ChainLightCone,
+        ChakraReservesRefresh,
+        ChakraReservesThread,
         ChaliceOfLifeCast,  // Knight ability (KnightAbilitySoundBank.cs)
         ChaliceSip,  // Knight ability (KnightAbilitySoundBank.cs)
         ChalkScratch,
@@ -463,6 +473,9 @@ namespace Arena
         ClaymoreBeep,
         ClaymorePlant,
         ClaymoreReady,
+        CloneMedicsBlock,
+        CloneMedicsCast,
+        CloneMedicsPop,
         ClotCrystalsGrow,
         ClotCrystalsMelt,
         ClotCrystalsShatter,
@@ -546,6 +559,10 @@ namespace Arena
         FoamSpray,
         FoamSputter,
         FoamStrap,
+        ForbiddenPathBite,
+        ForbiddenPathClaw,
+        ForbiddenPathGate,
+        ForbiddenPathShed,
         FortressRaise,
         Freeze,
         FrostBackhand,
@@ -624,6 +641,7 @@ namespace Arena
         HammerSlam,
         HammerSwing,
         HammerThunder,
+        HealingDashMist,
         HealRainCast,
         HeartbeatFinal,
         HeartbeatPulse,
@@ -647,6 +665,9 @@ namespace Arena
         HospitalPack,
         HospitalRaise,
         HospitalShrine,
+        HundredCranesCast,
+        HundredCranesLaunch,
+        HundredCranesScatter,
         Hurt,
         HydraRise,
         IceShardsForm,
@@ -818,6 +839,9 @@ namespace Arena
         OfudaBurst,
         OfudaThrow,
         OneWayBump,  // A One-way piece's door bumped from the wrong side (OneWayDoorSoundBank.cs): played by your own screen when it holds you back, never sent.
+        OniMaskFeed,
+        OniMaskOff,
+        OniMaskRoar,
         OracleGong,
         OrbitalLaser,  // Orbital Laser (OrbitalSoundBank.cs): the whole strike in one take (uplink chirp, lock-on beeps, charge whine, the impact, the beam's roar, the sizzle). Sent.
         OverdriveCast,  // Overdrive card (ArcanistAbilitySoundBank.cs): the engine revving up.
@@ -850,6 +874,9 @@ namespace Arena
         PossessRelease,
         PossessShot,
         PossessTake,  // Possess (ArcanistAbilitySoundBank.cs): sliding into the enemy, its borrowed shots, snapping back to your body.
+        PressurePointJab,
+        PressurePointMark,
+        PressurePointSeal,
         ProfBar,
         ProfChord,
         ProfScratch,
@@ -927,6 +954,14 @@ namespace Arena
         SanguineRainSiphon,
         ScytheThrowCast,  // Scythe Throw card (ArcanistAbilitySoundBank.cs): the scythe whirling out, and caught.
         ScytheThrowCatch,
+        SenbonSeekersLaunch,
+        SenbonSeekersReady,
+        ShadowCloneSeal,
+        ShadowGongCut,
+        ShadowGongDrop,
+        ShadowGongSheathe,
+        ShadowGongSmoke,
+        ShadowGongStrike,
         ShardFling,
         ShardRise,
         ShieldWallBreak,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -955,6 +990,7 @@ namespace Arena
         SiegeBell,  // Siege Bell (SiegeBellSoundBank.cs): the three tolls and the shockwave's thump in one take. Sent with the cast.
         SiegeShot,
         SlugShot,
+        SmokeBombPop,
         SoulLanternLight,
         SoulLanternWisp,
         SpellArcane,
@@ -967,7 +1003,12 @@ namespace Arena
         SpellPullStart,  // The Repulsion Cannon's Undertow (SoundBank.cs; Repulsion.cs): the inhale as the pull starts, a swirling hum repeated while it holds, and the; soft pop as it lets go. Sent by the host; named Spell so they use the Weapons volume.
         SpellPullStop,
         SpellZap,
+        SpiritAvatarCleave,
+        SpiritAvatarRelease,
+        SpiritAvatarRise,
         SpiritFanGust,
+        SpiritWardBreak,
+        SpiritWardSeal,
         SpriteRise,
         SpriteShot,
         StampedeCharge,
@@ -985,6 +1026,7 @@ namespace Arena
         StoneWind,
         StunGunBolt,
         StunGunDraw,  // Stun Gun card (ArcanistAbilitySoundBank.cs): the gun drawn and charged, and each bolt.
+        SubstitutionLog,
         Summon,
         SupplyFlare,
         SupplyLand,
@@ -1013,6 +1055,7 @@ namespace Arena
         ThornBloomBurst,
         ThornBloomPierce,
         ThornBloomTendril,
+        ThousandClonesCast,
         Throw,
         TitanCrumble,
         TitanRise,

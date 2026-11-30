@@ -54,7 +54,7 @@ namespace Arena
                 RefreshCooldowns(q);
             if (q != p)
                 castHits++;
-            BroadcastFx(FxKind.ChakraThread, p.Pos, q.Pos, new Rgba(0.37f, 0.95f, 0.82f), q.Id + (refresh ? 0.5f : 0f), CrFxDur, Sfx.SpellHoly);
+            BroadcastFx(FxKind.ChakraThread, p.Pos, q.Pos, new Rgba(0.37f, 0.95f, 0.82f), q.Id + (refresh ? 0.5f : 0f), CrFxDur, refresh ? Sfx.ChakraReservesRefresh : Sfx.ChakraReservesThread);
         }
 
         /// Every ability but the ultimate (and Chakra Reserves) back to full charges, on the host and on that player's own game.

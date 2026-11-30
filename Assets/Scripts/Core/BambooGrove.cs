@@ -57,7 +57,7 @@ namespace Arena
             var g = new Grove { Owner = p.Id, Pos = p.Pos, R = BgRadiusOf(p), Power = power, Fence = mastered ? BgFenceMastered : BgFence };
             groves.Add(g);
             BroadcastFx(FxKind.BambooGrove, g.Pos, new V2(p.Id, g.Fence), new Rgba(0.5f, 0.69f, 0.29f), g.R,
-                BgFenceStart + g.Fence + BgRetract, Sfx.StoneSlam);
+                BgFenceStart + g.Fence + BgRetract, Sfx.BambooGroveBurst);
         }
 
         /// Host, every tick: the wave strikes what it reaches, bleeds start as stuns end, groves end.
@@ -149,7 +149,7 @@ namespace Arena
                 float d = b.Pos.DistanceTo(g.Pos);
                 if (Math.Abs(d - g.R) > BgFenceBand + b.Radius)
                     continue;
-                BroadcastFx(FxKind.Spark, b.Pos, new Rgba(0.75f, 0.85f, 0.5f), 6f, 0.2f, Sfx.None);
+                BroadcastFx(FxKind.Spark, b.Pos, new Rgba(0.75f, 0.85f, 0.5f), 6f, 0.2f, Sfx.BambooGroveBlock);
                 return true;
             }
             return false;
