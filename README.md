@@ -1880,10 +1880,11 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   Anything beyond its edge is clipped, and teammates off the window show as dots on its edge.
 - **Room fog** ([`Docs/FogOfWar.md`](Docs/FogOfWar.md)): every room the map gets after the core (pieces, mystery-door rooms, surprise
   rooms, breach Stashes, the mini-boss room) starts **unseen**: dark with a **?** on the minimap and the build map, and under a dark,
-  slowly hatched veil in the world (its walls, doors and breaches stay bright). You see through a **line-of-sight cone**: 90 degrees the
-  way you aim, 9 tiles long, plus a 1.7 tile circle round you; walls and fins stop it, so you can look in through a doorway. Everything
+  slowly hatched veil in the world (its walls, doors and breaches stay bright). You see through a **line-of-sight cone**: 120 degrees the
+  way you aim, 9 tiles long, plus a 2.5 tile circle round you; walls and fins stop it, so you can look in through a doorway. Cover
+  (crates, pillars, a cell layout's walls) **hides what's behind it**, but you still explore the floor over it. Everything
   the cone sweeps over is **explored for good** for the whole team (it stays dimly lit and lightens the room on the maps), but awake enemies
-  and orbs in an unseen room show only while somebody's cone or circle is on them. Things that never move (room traps, coins, sleeping groups) **stay shown once the ground under them is explored**, even if the room isn't fully clear. Once about 90% of a room is explored the
+  and orbs in an unseen room show only while somebody's cone or circle is on them. Things that never move (room traps, coins, sleeping groups) **stay shown once the ground under them is explored**, even if the room isn't fully clear. Once about 85% of a room is explored the
   whole room is seen (a gold scan line lifts the rest of the veil). A sleeping group wakes when a player sees it from within 6 tiles.
   Enemies still spawn in unseen rooms. The core, and the room kept through a map reset, start seen. With nothing to fight, bots walk
   to the nearest unexplored spot (nearest by the walk through its room's door), looking that way.
