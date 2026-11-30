@@ -20,9 +20,9 @@ namespace Arena
         internal static readonly WeaponDef[] ElementalistWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Flamethrower, Range = StreamRange, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 0, Speed = 480f, Life = 0.4f, Damage = 3f, Grow = 0.25f, BotRange = 160f, ExtraDesc = "+1 flame a burst and 25% more reach", Name = "Flamethrower", KeyLabel = "Flame-\nthrower", FireInterval = 0.06f,
-                Desc = "Primary Fire: A short stream of fire that burns everything it hits.",
-                Sound = Sfx.FlameJet },
+            new WeaponDef { Id = WeaponId.Flamethrower, Range = FtRangeOf, BotAlt = FlameBotAlt, Reach = 240f, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 0, Speed = 480f, Life = 0.4f, Damage = 3f, Grow = 0.25f, BotRange = 160f, ExtraDesc = "+50% damage and 25% more reach", Name = "Flamethrower", KeyLabel = "Flame-\nthrower", FireInterval = 0.06f,
+                Desc = "Primary Fire: Hold for a stream of fire that reaches your cursor and burns everything it touches; drag it round in front of you. Tap to send a burst of fire.\n\nAlternative Fire: The stream breaks off into a fireball you drag round with your cursor while you hold Fire; let go and it bursts.",
+                Sound = Sfx.SpellFire },
             new WeaponDef { Id = WeaponId.FrostLance, Range = (g, p, w, x) => p.Def.BodyR + FlArcR * AreaMult(p) * (1f + 0.1f * x) * p.Stats.IceReachMult, BotAlt = FrostLanceBotAlt, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 1, Damage = 18f, Reach = 178f, BotRange = 160f, ExtraDesc = "20% more damage and 10% more reach", Name = "Frost Lance", FireInterval = 0.4f,
                 Desc = "Primary Fire: A five-step lance combo that chills, freezes, then shatters frozen enemies.\n\nAlternative Fire: Absolute Zero: a freezing burst around you.",
                 Sound = Sfx.SpellFrost, AreaDesc = "every sweep, crystal and blast is 25% bigger" },
@@ -60,12 +60,12 @@ namespace Arena
                 Desc = "Primary Fire: Slam the ground, then throw the earth spears that rise from it, one per click.\n\nAlternative Fire: Hurl every spear at once.",
                 Sound = Sfx.None, BarrageDesc = "each throw also flings a fanned copy of the spear (60% damage) that uses none up" },
             // The Flamethrower's variants (Variants.cs; ElementGuns.cs)
-            new WeaponDef { Id = WeaponId.WaterGun, Range = StreamRange, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 4, Speed = 640f, Life = 0.55f, Damage = 5f, Grow = 0.25f, BotRange = 300f, ExtraDesc = "+1 jet a burst and 25% more reach", Name = "Water Gun", Variant = true, FireInterval = 0.07f,
-                Desc = "Primary Fire: A long spray of water that splashes the enemy it hits and those near it: wet enemies are slowed.",
-                Sound = Sfx.WaterGunSpray },
-            new WeaponDef { Id = WeaponId.GaleGun, Range = StreamRange, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 5, Speed = 560f, Life = 0.4f, Damage = 2.5f, Grow = 0.25f, BotRange = 180f, ExtraDesc = "+1 gust a burst and 25% more reach", Name = "Gale Gun", Variant = true, FireInterval = 0.06f,
-                Desc = "Primary Fire: A blast of cutting wind that passes through enemies: it slices them (they bleed) and slows them.",
-                Sound = Sfx.GaleGunGust },
+            new WeaponDef { Id = WeaponId.WaterGun, Range = FtRangeOf, BotAlt = FlameBotAlt, Reach = 370f, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 4, Speed = 640f, Life = 0.55f, Damage = 5f, Grow = 0.25f, BotRange = 300f, ExtraDesc = "+100% damage and 25% more reach", Name = "Water Gun", Variant = true, FireInterval = 0.07f,
+                Desc = "Primary Fire: Hold for a long jet of water to your cursor that tapers into a splash: wet enemies are slowed. Tap to send a wave that splashes.\n\nAlternative Fire: The jet breaks off into a water orb you drag round while you hold Fire; let go and it splashes.",
+                Sound = Sfx.SpellFrost },
+            new WeaponDef { Id = WeaponId.GaleGun, Range = FtRangeOf, BotAlt = FlameBotAlt, Reach = 260f, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 5, Speed = 560f, Life = 0.4f, Damage = 2.5f, Grow = 0.25f, BotRange = 180f, ExtraDesc = "+50% damage and 25% more reach", Name = "Gale Gun", Variant = true, FireInterval = 0.06f,
+                Desc = "Primary Fire: Hold for a wide fan of cutting wind to your cursor: it slices enemies (they bleed) and slows them. Tap to send a wide gust.\n\nAlternative Fire: The wind breaks off into a whirlwind you drag round while you hold Fire: it pulls enemies in, and throws them out when you let go.",
+                Sound = Sfx.GaleHum },
             // The Fireball's variants (Variants.cs; ElementBalls.cs)
             new WeaponDef { Id = WeaponId.Waterball, Charge = true, BotAlt = BallBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult * PierceReach(p), Kit = Kit.Elementalist, Role = Role.Dps, Choice = 4, Speed = 540f, Life = 0.85f, Damage = 13f, BotRange = 390f, ExtraDesc = "+1 waterball, fanned out", Name = "Waterball", Variant = true, FireInterval = Game.BallRecover,
                 Desc = "Primary Fire: Tap to spam small water balls; hold to grow a big one that soaks everything it rolls through (wet enemies are slowed) and splashes at the end.\n\nAlternative Fire: Swirl: the water ball whips once round you, shoving everything out and soaking it, and eats enemy shots.",

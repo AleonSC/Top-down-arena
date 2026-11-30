@@ -8,7 +8,7 @@ namespace Arena
     ///                a string; a two-fisted smash; strings snapping out and a yank).
     ///   Arcanist     ShardFling (a glassy whirr and ping), GlyphScribe / GlyphBrand (a quick scribble and chime; a sizzling seal).
     ///   Summoner     WispSend (a breathy ghostly whoo), WyvernRoar / WyvernBreath (a growl and a roar of fire; the torrent held).
-    ///   Elementalist FlameJet, WaterGunSpray, GaleGunGust (the streams: a dry hiss-roar, a pressured squirt, a whistling cut), IceShardsForm /
+    ///   Elementalist IceShardsForm /
     ///                IceShardsLaunch (tinkling crystals; an icy zing), HammerHurl / HammerThunder (a spinning buzzing whoosh; a clang and
     ///                a close crack), ChainLightCone / ChainLightArc (a radiant chord flash; a glassy ping), NimbusBolt (a crack and rolling
     ///                thunder under rain), StaticBuzz / StaticCrackle (a spin-up; a fizz and mains hum), EarthballHurl (a heavy grunt of
@@ -21,7 +21,7 @@ namespace Arena
         static Sfx[] SpellWeaponsVolume() => new Sfx[] {
             Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.SanguineOrbCast, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.NeedleReach,
             Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.ImplodeBlast, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrip, Sfx.ShardFling,
-            Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath, Sfx.FlameJet, Sfx.WaterGunSpray, Sfx.GaleGunGust,
+            Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath,
             Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.ChainLightCone, Sfx.ChainLightArc, Sfx.NimbusBolt,
             Sfx.StaticBuzz, Sfx.StaticCrackle, Sfx.EarthballHurl, Sfx.WaterballLob, Sfx.WaterballBurst };
 
@@ -147,19 +147,6 @@ namespace Arena
 
             // --- Elementalist -------------------------------------------------------------------------------
 
-            // The streams, short and quiet (they fire every 0.06-0.07 s): fire a dry hiss-roar, water a pressured squirt, wind a whistling cut.
-            Set(Sfx.FlameJet, Takes(4, () => Finish(Mix(
-                Tone(0.16f, S, SwRand(1100f, 1300f), 700f, 0.5f, noise: 1f, lowpass: 0.22f, attack: 0.01f, decay: 1.6f),
-                Tone(0.12f, S, 150f, 120f, 0.2f, noise: 0.5f, lowpass: 0.1f, attack: 0.01f, decay: 2f),
-                SwGain(Crackle(0.14f, 3), 0.12f)), 0.22f)), 0.09f);
-            Set(Sfx.WaterGunSpray, Takes(4, () => Finish(Mix(
-                Tone(0.14f, S, 4000f, 2500f, 0.35f, noise: 1f, lowpass: 0.45f, attack: 0.005f, decay: 1.8f),
-                Tone(0.08f, S, SwRand(280f, 340f), 700f, 0.3f, attack: 0.002f, decay: 3f),
-                Plips(0.12f, 2, 0.06f, 1200f, 2400f)), 0.2f)), 0.09f);
-            Set(Sfx.GaleGunGust, Takes(4, () => Finish(Mix(
-                Tone(0.16f, S, SwRand(1700f, 1900f), 900f, 0.3f, noise: 0.85f, lowpass: 0.35f, attack: 0.02f, decay: 1.5f),
-                Tone(0.16f, S, SwRand(2300f, 2500f), 1700f, 0.05f, attack: 0.02f, decay: 1.5f)), 0.2f)), 0.09f);
-
             // Ice Shards: crystals tinkling into orbit; each launch an icy zing.
             Set(Sfx.IceShardsForm, Takes(3, () => Finish(Mix(
                 Bell(0.25f, 2637f * SwRand(0.97f, 1.03f), 0.2f),
@@ -225,7 +212,7 @@ namespace Arena
                 Delay(Plips(0.6f, 10, 0.1f, 600f, 1800f), 0.08f)), 0.6f), 0.1f);
 
             Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SanguineOrbCast, Sfx.NeedleReach, Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.BrawlerJab,
-                Sfx.ShardFling, Sfx.GlyphScribe, Sfx.WispSend, Sfx.FlameJet, Sfx.WaterGunSpray, Sfx.GaleGunGust, Sfx.IceShardsLaunch, Sfx.HammerHurl,
+                Sfx.ShardFling, Sfx.GlyphScribe, Sfx.WispSend, Sfx.IceShardsLaunch, Sfx.HammerHurl,
                 Sfx.ChainLightArc, Sfx.EarthballHurl, Sfx.WaterballLob);
             Jitter(0.03f, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.LeechDrain, Sfx.WyvernBreath, Sfx.StaticCrackle);  // (held: kept steady)
         }
