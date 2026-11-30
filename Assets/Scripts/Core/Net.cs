@@ -553,6 +553,9 @@ namespace Arena
             }
             // Queue the frame (the length, little-endian as BitConverter.ToInt32 reads it, then the message), then send
             // what the socket takes now; the rest goes on the next Flush.
+            BytesOut += len;
+            lock (c)
+            {
             if (c.OutEnd == c.OutStart)
                 c.OutStart = c.OutEnd = 0;
             if (c.OutEnd + len > c.Out.Length)
@@ -570,6 +573,7 @@ namespace Arena
             c.Out[c.OutEnd + 3] = (byte)(size >> 24);
             Buffer.BlockCopy(data, 0, c.Out, c.OutEnd + 4, size);
             c.OutEnd += len;
+            }
             Flush(c);
         }
 
@@ -578,34 +582,78 @@ namespace Arena
 
         /// Hand the next part of a TCP peer's queue to the socket, on a worker (BeginSend): never waits here, even when
         /// the peer stops reading (Mono's Socket.Send waits for every byte, even on a non-blocking socket). One send in
-        /// flight at a time; the next starts on the next Flush after it's done (each SendFrame and each Poll).
+        /// flight at a time; when it's done the worker starts the next itself (SendDone), so the link stays busy.
+        /// Out and InFlight are shared with that worker: changed only under lock (c).
         void Flush(Conn c, bool closing = false)
         {
             if (c.Sock == null || c.Dead && !closing)
                 return;
             if (c.SendFailed)
             {
-                c.Dead = true;
+                if (!closing)
+                    c.Dead = true;
                 return;
             }
-            int n = Math.Min(c.OutEnd - c.OutStart, ChunkMax);
-            if (c.InFlight > 0 || n <= 0)
-                return;
-            if (c.Chunk == null || c.Chunk.Length < n)
-                c.Chunk = new byte[Math.Max(n, 16384)];
-            Buffer.BlockCopy(c.Out, c.OutStart, c.Chunk, 0, n);
-            c.OutStart += n;
-            c.InFlight = n;
-            c.SendStarted = DateTime.UtcNow;
-            BytesOut += n;
+            if (!StartSend(c, true))
+                c.Dead = true;
+        }
+
+        /// A queue this small goes out at once, on this thread, when the socket says it has room: a writable TCP socket
+        /// has a good part of its 256 KB buffer free, so the write can't wait. Bigger, or with a send already in flight
+        /// (a slow link), it goes on the worker. (Straight away matters: the other end may read in the same moment.)
+        const int DirectMax = 64 << 10;
+
+        /// Start the next send if none is in flight. False: the socket refused it (closed or reset).
+        static bool StartSend(Conn c, bool direct = false)
+        {
+            int n;
+            lock (c)
+            {
+                n = Math.Min(c.OutEnd - c.OutStart, ChunkMax);
+                if (c.InFlight > 0 || n <= 0)
+                    return true;
+                if (direct && n <= DirectMax)
+                {
+                    try
+                    {
+                        if (c.Sock.Poll(0, SelectMode.SelectWrite))
+                        {
+                            SocketError err;
+                            int sent = c.Sock.Send(c.Out, c.OutStart, n, SocketFlags.None, out err);
+                            if (err != SocketError.Success)
+                            {
+                                c.SendFailed = true;
+                                return false;
+                            }
+                            c.OutStart += sent;
+                            return true;
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        c.SendFailed = true;
+                        return false;
+                    }
+                    n = Math.Min(c.OutEnd - c.OutStart, ChunkMax);
+                }
+                if (c.Chunk == null || c.Chunk.Length < n)
+                    c.Chunk = new byte[Math.Max(n, 16384)];
+                Buffer.BlockCopy(c.Out, c.OutStart, c.Chunk, 0, n);
+                c.OutStart += n;
+                c.InFlight = n;
+                c.SendStarted = DateTime.UtcNow;
+            }
             try
             {
                 c.Sock.BeginSend(c.Chunk, 0, n, SocketFlags.None, SendDone, c);
+                return true;
             }
             catch (Exception)
             {
-                c.InFlight = 0;
-                c.Dead = true;
+                lock (c)
+                    c.InFlight = 0;
+                c.SendFailed = true;
+                return false;
             }
         }
 
@@ -620,7 +668,10 @@ namespace Arena
             {
                 c.SendFailed = true;  // (reset, or closed by us)
             }
-            c.InFlight = 0;
+            lock (c)
+                c.InFlight = 0;
+            if (!c.SendFailed)
+                StartSend(c);  // (the next part, straight away)
         }
 
         /// Before hanging up: give what's still queued (a Reject, a Goodbye) a short chance to go out.
