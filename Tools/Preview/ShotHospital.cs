@@ -27,13 +27,13 @@ static partial class Shot {
     slot.Id = safe ? AbilityId.SafeRoom : AbilityId.FieldHospital; slot.Charges = 1; slot.Timer = 0f;
     me.Slots[Upgrades.UltSlot] = slot;
     bool grid = gm.HospOnGrid;
-    V2 home = grid ? new V2(800f, -300f) : new V2(800f, 470f);
+    V2 home = grid ? new V2(800f, -20f) : new V2(800f, 470f);
     me.Pos = me.Disp = home;
     var ally = (Player)null;
     foreach (var q in gm.Players.Values) if (q != me) { ally = q; q.Pos = q.Disp = home + new V2(-160f, 80f); q.Hp = q.MaxHp * 0.4f; }
     if (grid && hs == "pick" && gm.MysteryDoors.Count == 0)  // a mystery door on the top wall, one spot along (the pick only: it has no plan behind it)
-      gm.MysteryDoors.Add(new MysteryDoor { X = 200, Y = -450, Vertical = false, Price = 9 });
-    V2 door = new V2(800f, -450f);
+      gm.MysteryDoors.Add(new MysteryDoor { X = 200, Y = -150, Vertical = false, Price = 9 });
+    V2 door = new V2(800f, -150f);
     if (hs == "pick") {
       gm.HospPickSlot = Upgrades.UltSlot;
       me.AimAt = door + new V2(20f, -120f);
