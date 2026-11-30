@@ -111,6 +111,7 @@ namespace Arena
         void Awake()
         {
             Game.StartDelay = LaunchFightAt;  // a longer GET READY than the sim default (LaunchIntro.cs)
+            Gl.Batched = PlayerPrefs.GetInt("gl_batch", 1) != 0;  // GL triangles drawn as meshes (GlBatch.cs); 0: GL immediate mode
             useGUILayout = false;  // nothing uses GUILayout or GUI.Window: skip the Layout pass, which ran all of OnGUI a second time per frame
             Application.runInBackground = true;  // keep hosting while alt-tabbed
             LookUpAddresses();
@@ -697,7 +698,7 @@ namespace Arena
             string keep2 = null;
             if (juke.Selected != null)
             {
-                if (juke.BossThemes && wanted.StartsWith("boss:"))
+                if (juke.BossThemes && wanted.StartsWith("boss:", StringComparison.Ordinal))
                     keep2 = juke.Selected;
                 else
                 {

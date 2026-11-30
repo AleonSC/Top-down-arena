@@ -80,7 +80,7 @@ namespace Arena
         /// A lobby entry's loadout as one string, to notice a change (class, weapon, abilities, ultimate, perks, chains).
         string PracticeKey(LobbyEntry e)
         {
-            var w = new BinaryWriter(new MemoryStream());
+            var w = new NetWriter(new MemoryStream());
             WriteStartPlayer(w, e);
             w.Flush();
             return Convert.ToBase64String(((MemoryStream)w.BaseStream).ToArray());

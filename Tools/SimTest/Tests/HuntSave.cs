@@ -20,6 +20,11 @@ static partial class Program
             Check(back != null && back.IsHunt && back.HuntBoss == EnemyType.Warden && back.HuntLength == 20 && back.HuntSeed == 4242 && back.HuntClues == 3 && back.HuntPath.SequenceEqual(made.HuntPath) && back.Summary.Contains("step 10 of 20"),
                 "a hunt's save reads back (boss, length, map seed, clues, cleared path)");
             Check(!RunSave.Parse(new RunSave { Id = "c1", Wave = 4, Seats = { new SeatSave() } }.ToText()).IsHunt, "a Campaign save isn't a hunt");
+            var text = made.ToText();
+            Check(text.Contains("hunt Warden "), "the hunt's boss is saved by name, not by its number (EnemyType numbers shift as enemies are added)");
+            var oldText = System.Text.RegularExpressions.Regex.Replace(text, "hunt Warden ", "hunt 117 ");  // a save from before Nov 30 2026 (the Warden was 117)
+            var old = RunSave.Parse(oldText, "h0");
+            Check(old != null && old.IsHunt && old.HuntBoss == EnemyType.Warden && Hunts.Get(old.HuntBoss) != null, "an old save's numbered hunt boss loads as the Warden (the only hunt then)");
 
             // The 20-step hunt keeps its own records beside the ten-step one's; a perk's unlock counts both.
             var rp = new Profile();

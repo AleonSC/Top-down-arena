@@ -184,16 +184,16 @@ namespace Arena
                 Color c0 = new Color(col.r, col.g, col.b, col.a * f0), c1 = new Color(col.r, col.g, col.b, col.a * f1);
                 V2 i0 = FpvRingAt(a0, radius - w * 0.5f), o0 = FpvRingAt(a0, radius + w * 0.5f);
                 V2 i1 = FpvRingAt(a1, radius - w * 0.5f), o1 = FpvRingAt(a1, radius + w * 0.5f);
-                GL.Color(c0); GL.Vertex(new Vector3(i0.X, i0.Y, 0f)); GL.Color(c0); GL.Vertex(new Vector3(o0.X, o0.Y, 0f)); GL.Color(c1); GL.Vertex(new Vector3(o1.X, o1.Y, 0f));
-                GL.Color(c0); GL.Vertex(new Vector3(i0.X, i0.Y, 0f)); GL.Color(c1); GL.Vertex(new Vector3(o1.X, o1.Y, 0f)); GL.Color(c1); GL.Vertex(new Vector3(i1.X, i1.Y, 0f));
+                Gl.Color(c0); Gl.Vertex(new Vector3(i0.X, i0.Y, 0f)); Gl.Color(c0); Gl.Vertex(new Vector3(o0.X, o0.Y, 0f)); Gl.Color(c1); Gl.Vertex(new Vector3(o1.X, o1.Y, 0f));
+                Gl.Color(c0); Gl.Vertex(new Vector3(i0.X, i0.Y, 0f)); Gl.Color(c1); Gl.Vertex(new Vector3(o1.X, o1.Y, 0f)); Gl.Color(c1); Gl.Vertex(new Vector3(i1.X, i1.Y, 0f));
             }
         }
 
         static void FpvScreenTri(V2 a, V2 b, V2 c, Color col)
         {
-            GL.Color(col); GL.Vertex(new Vector3(a.X, a.Y, 0f));
-            GL.Color(col); GL.Vertex(new Vector3(b.X, b.Y, 0f));
-            GL.Color(col); GL.Vertex(new Vector3(c.X, c.Y, 0f));
+            Gl.Color(col); Gl.Vertex(new Vector3(a.X, a.Y, 0f));
+            Gl.Color(col); Gl.Vertex(new Vector3(b.X, b.Y, 0f));
+            Gl.Color(col); Gl.Vertex(new Vector3(c.X, c.Y, 0f));
         }
     }
 }

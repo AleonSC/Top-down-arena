@@ -96,7 +96,7 @@ namespace Arena
         {
             readonly FoeQuery q;
             Dictionary<int, Enemy>.ValueCollection.Enumerator it;
-            SortedDictionary<int, Player>.ValueCollection.Enumerator players;
+            PlayerMap.ValueEnumerator players;
             bool onPlayers;
             readonly bool pvp;
             Enemy current;

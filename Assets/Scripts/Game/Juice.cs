@@ -1495,7 +1495,7 @@ namespace Arena
                 recVerts.Add(v);
                 recCols.Add(glCur);
             }
-            GL.Vertex(v);
+            Gl.Vertex(v);
         }
 
         Material GlowMaterial()
@@ -1535,8 +1535,8 @@ namespace Arena
                     SwitchToGlow(false);
                     glow++;
                 }
-                GL.Color(recCols[i]);
-                GL.Vertex(recVerts[i]);
+                Gl.Color(recCols[i]);
+                Gl.Vertex(recVerts[i]);
             }
             return true;
         }
@@ -1549,9 +1549,9 @@ namespace Arena
                 pvGlowNow = on;  // first person: marked on the collected triangles (Views/Projection)
                 return;
             }
-            GL.End();
-            (on ? GlowMaterial() : glMaterial)?.SetPass(0);  // (null only in tools that draw without Unity)
-            GL.Begin(GL.TRIANGLES);
+            Gl.End();
+            Gl.Use(on ? GlowMaterial() : glMaterial);  // (null only in tools that draw without Unity)
+            Gl.Begin();
         }
 
         /// DrawWorld, after the arena's contents: the glow pass, recorded with the frame so a held frame replays it too.

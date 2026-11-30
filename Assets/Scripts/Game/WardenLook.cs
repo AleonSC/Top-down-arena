@@ -777,7 +777,7 @@ namespace Arena
         void AlarmVertex(V2 p, float a)
         {
             glCur = alarmCol.WithAlpha(a);
-            GL.Color(glCur);
+            Gl.Color(glCur);
             Vtx(Px(p));  // through Vtx, so a held frame replays it (Juice.cs)
         }
 
