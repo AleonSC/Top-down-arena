@@ -112,8 +112,7 @@ namespace Arena
                     AddCoin(owner, v, false, e.Pos, 8f, 14f);
                 }
             }
-            DropVector(e);
-            DropGadget(e);  // Gadgets.cs: now and then a Magnet
+            DropVector(e);  // (no gadgets: those come from Gadget chests only, RoomChests.cs)
         }
 
         void DropVector(Enemy e)

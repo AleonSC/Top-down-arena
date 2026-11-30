@@ -84,23 +84,8 @@ static partial class Program
         Run(s, dt, 0.3f, null, Quiet);
         Check(g.Players[2].Gadget == GadgetId.None && g.Gadgets.Count == 1 && g.Gadgets.Values.First().Left > 4.5f, "going down drops it at your feet, switched off, with its time");
 
-        // Drops: an Expanding arena kill drops one now and then, never more than one per player.
-        int max = 0;
-        var drop = typeof(Game).GetMethod("DropGadget", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        var e0 = g.Enemies.Values.FirstOrDefault();
-        if (e0 == null)
-        {
-            var spawn = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            e0 = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(900f, 300f), 0f, 0, false });
-        }
-        g.Gadgets.Clear();
-        for (int i = 0; i < 2000; i++)
-        {
-            drop.Invoke(g, new object[] { e0 });
-            max = Math.Max(max, g.Gadgets.Count);
-        }
-        Check(max >= 1 && g.Gadgets.Values.GroupBy(x => x.Owner * 100 + (int)x.Kind).All(x => x.Count() == 1), "kills drop gadgets now and then, at most one of each kind per player (" + max + ")");
-        Check(g.Gadgets.Values.Select(x => x.Kind).Distinct().Count() >= 6 && !g.Gadgets.Values.Any(x => x.Kind == GadgetId.Lodestone), "every kind but the Lodestone drops from kills (" + g.Gadgets.Values.Select(x => x.Kind).Distinct().Count() + " kinds)");
+        // No kill drops (owner Nov 30): gadgets come from Gadget chests only.
+        Check(typeof(Game).GetMethod("DropGadget", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance) == null, "kills drop no gadgets");
 
         // The bag: a second gadget goes in the bag, the wheel's pick swaps it into the hand (over the network too), a used-up one is replaced from the bag.
         var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;

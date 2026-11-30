@@ -24,6 +24,11 @@ static partial class Program
         Check(Math.Abs(rate - Expansion.RoomChestChance) < 2f, "a new room holds a chest about " + Expansion.RoomChestChance + "% of the time (" + rate.ToString("0.0") + "%)");
         Check(counts[(int)ChestKind.Gold] > counts[(int)ChestKind.Piece] && counts[(int)ChestKind.Piece] > counts[(int)ChestKind.Upgrade] && counts[(int)ChestKind.Upgrade] > counts[(int)ChestKind.Relic]
               && counts.All(c => c > 0), "every chest kind turns up, the better ones rarer (" + string.Join(",", counts) + ")");
+        int gadgetHits = 0;
+        for (int i = 0; i < n; i++)
+            if (Expansion.RollGadgetChest(rng)) gadgetHits++;
+        float gRate = gadgetHits * 100f / n;
+        Check(Math.Abs(gRate - Expansion.GadgetChestChance) < 2f, "a new room holds a Gadget chest besides about " + Expansion.GadgetChestChance + "% of the time (" + gRate.ToString("0.0") + "%)");
         var rolled = new MapNode { X = 5000, Y = 450, Kind = NodeKind.Chest, Rule = (byte)((int)ChestKind.Relic + 1) };
         Check(Expansion.NodeChestKind(7, rolled, true) == ChestKind.Relic && Expansion.NodeChestKind(7, new MapNode { X = 5000, Y = 450, Kind = NodeKind.Chest }, true) == Expansion.NodeChestKind(7, 5000, 450, true),
             "a room's chest keeps its rolled kind; a plain chest node still rolls by tier");
@@ -53,8 +58,9 @@ static partial class Program
             play.Invoke(g, new object[] { me.Id, 0, o.Orient, o.X, o.Y });
             return g.Expanded.Skip(before).ToList();
         };
-        int keep = Expansion.RoomChestChance;
+        int keep = Expansion.RoomChestChance, keepGadget = Expansion.GadgetChestChance;
         Expansion.RoomChestChance = 100;
+        Expansion.GadgetChestChance = 0;
         int nodes0 = g.Nodes.Count;
         var made = place(Expansion.MakePieceCardMods(PieceShape.Domino, PieceMods.Floor.Set(0, (int)PathId.BurningGrounds)), PieceShape.Domino);
         var chestNode = g.Nodes.Skip(nodes0).FirstOrDefault();
@@ -79,8 +85,28 @@ static partial class Program
         int nodes1b = g.Nodes.Count;
         place(Expansion.MakePieceCardMods(PieceShape.Mono, PieceMods.Loot.Set(0, (int)ChestKind.Gold + 1)), PieceShape.Mono);
         Check(g.Nodes.Count == nodes1b + 1 && g.Nodes.Last().Rule == (int)ChestKind.Gold + 1, "and only that one: a Loot piece skips the random room chest");
+        // A Gadget chest besides (owner Nov 30): rolled apart from the room chest, in a cell of its own; none in a one-cell room that holds a chest.
+        Expansion.GadgetChestChance = 100;
+        int nodes1c = g.Nodes.Count;
+        var both = place(Expansion.MakePieceCard(PieceShape.Domino), PieceShape.Domino);
+        var bothNodes = g.Nodes.Skip(nodes1c).ToList();
+        Check(bothNodes.Count == 2 && bothNodes.Count(nd => nd.Rule == (int)ChestKind.Gadget + 1) >= 1 && bothNodes[0].Pos.DistanceTo(bothNodes[1].Pos) > Expansion.GridCell / 2f
+              && bothNodes.All(nd => both.Any(r => Expansion.NodeEncloses(r, nd))), "a piece holds a room chest and a Gadget chest besides, in different cells");
+        Check(g.Props.Values.Count(p => p.Kind == PropKind.Chest && p.Chest == ChestKind.Gadget) >= 1, "the Gadget chest comes out at once");
+        int nodes1d = g.Nodes.Count;
+        place(Expansion.MakePieceCard(PieceShape.Mono), PieceShape.Mono);
+        Check(g.Nodes.Count == nodes1d + 1, "a one-cell room with a chest has no room for a Gadget chest");
+        Expansion.RoomChestChance = 0;
+        int nodes1e = g.Nodes.Count;
+        place(Expansion.MakePieceCard(PieceShape.Mono), PieceShape.Mono);
+        Check(g.Nodes.Count == nodes1e + 1 && g.Nodes.Last().Rule == (int)ChestKind.Gadget + 1, "a room with no room chest may still hold a Gadget chest");
+        Expansion.GadgetChestChance = 0;
+        int nodes1f = g.Nodes.Count;
+        place(Expansion.MakePieceCard(PieceShape.Mono), PieceShape.Mono);
+        Check(g.Nodes.Count == nodes1f, "with both rolls against it a piece holds none");
         nodes1 = g.Nodes.Count;
         Expansion.RoomChestChance = keep;
+        Expansion.GadgetChestChance = keepGadget;
         Run(s, dt, 0.5f, () => cg.Nodes.Count == g.Nodes.Count, noPicks);
         Check(cg.Nodes.SequenceEqual(g.Nodes), "the client gets the room chests");
 

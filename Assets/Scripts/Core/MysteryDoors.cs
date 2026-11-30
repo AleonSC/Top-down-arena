@@ -481,6 +481,7 @@ namespace Arena
             if (kind == MysteryKind.Enemies || kind == MysteryKind.Empty)
             {
                 RollRoomChest(rooms, "mystery room");  // (owner Nov 20: a mystery room may hold a chest too, but never a vendor's)
+                RollGadgetChest(rooms, "mystery room");
                 PlantBonusLoot(rooms);  // (BonusLoot.cs)
             }
             if (State == MatchState.Fighting)
