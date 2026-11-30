@@ -2,7 +2,7 @@
 
 Status: **all 6 steps built** (November 2026): every weapon listed below has its own cues, in four banks: `Game/MeleeWeaponSoundBank.cs`,
 `ThrowWeaponSoundBank.cs`, `SpellWeaponSoundBank.cs`, `GunWeaponSoundBank.cs` (render with `Tools/SoundCheck/render.sh <prefix>`).
-The Flamethrower, Water Gun and Gale Gun got their own stream sounds in main's stream rework (FlameStreamSoundBank.cs). Still shared on purpose: impact feedback (`Hit`, `Clang`, `Explode`), a few Alt fires, and the keepers named in step 6.
+The Flamethrower, Water Gun and Gale Gun got their own stream sounds in main's stream rework (FlameStreamSoundBank.cs). Companions (golems, skeletons, imps, sprites, ...) each get an arrival sound as they (re)appear (`Game/CompanionSoundBank.cs`). Still shared on purpose: impact feedback (`Hit`, `Clang`, `Explode`), a few Alt fires, and the keepers named in step 6.
 Each step: a `Game/<Weapon>SoundBank.cs` per weapon (new `Sfx` ids, `python3 Tools/Ids/ids.py --fix`), cues raised where
 the weapon fires or lands, `Tools/SoundCheck/render.sh <prefix>` to listen, a CODEMAP line. New `Sfx` ids need no
 protocol bump (`Session.IdsHash`).

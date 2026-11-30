@@ -457,6 +457,7 @@ namespace Arena
                 BuildThrowWeapons();  // ThrowWeaponSoundBank.cs
                 BuildSpellWeapons();  // SpellWeaponSoundBank.cs
                 BuildGunWeapons();  // GunWeaponSoundBank.cs
+                BuildCompanions();  // CompanionSoundBank.cs
                 BuildMenuHolo();  // MenuSoundBank.cs (last: it replaces some of the menu's older sounds)
                 BuildFlameStream();  // FlameStreamSoundBank.cs (after the menu's: it shares the noise generator, so the others keep their sound)
             }
