@@ -104,7 +104,7 @@ namespace Arena
                 HurtEnemy(e, ColRiseDamage * dmg, p.Id);
                 Embrittle(e, p.Id);  // earth: cracked for the next hits (Brittle.cs)
             }
-            BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(TitanEarth + 1, 0f), ColEarth, ColRiseRadius, TitanCrackTime, Sfx.BigExplode);
+            BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(TitanEarth + 1, 0f), ColEarth, ColRiseRadius, TitanCrackTime, Sfx.ColossusRise);
         }
 
         public static readonly Rgba ColEarth = new Rgba(0.63f, 0.55f, 0.45f);
@@ -123,7 +123,7 @@ namespace Arena
             float first = RandAngle(), dmg = ColBoulderDamage * p.Stats.DmgMult;
             for (int i = 0; i < ColBoulders; i++)
                 boulders.Add(new Boulder { From = p.Pos, Ang = first + MathX.Tau * i / ColBoulders, Dmg = dmg, Owner = p.Id, Hit = new HashSet<int>() });
-            BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(TitanEarth + 2, 0f), ColEarth, 50f, TitanRubbleTime, Sfx.Explode);
+            BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(TitanEarth + 2, 0f), ColEarth, 50f, TitanRubbleTime, Sfx.ColossusCrumble);
             BroadcastFx(FxKind.TitanSlam, p.Pos, new V2(ColFxBoulders, first), ColEarth, ColRoll, ColRollTime + 0.35f, Sfx.None);
         }
 
@@ -207,7 +207,7 @@ namespace Arena
                 HurtEnemy(e, dmg, p.Id);
                 Embrittle(e, p.Id);  // earth: cracked for the next hits (Brittle.cs)
             }
-            BroadcastFx(FxKind.TitanSlam, at, new V2(ColFxStomp, 0f), ColEarth, ColStompRadius * 1.3f, 2.2f, Sfx.BruteStep);
+            BroadcastFx(FxKind.TitanSlam, at, new V2(ColFxStomp, 0f), ColEarth, ColStompRadius * 1.3f, 2.2f, Sfx.ColossusStomp);
         }
 
         void ColSlamLand(Player p)
@@ -227,7 +227,7 @@ namespace Arena
                 HurtEnemy(e, dmg, p.Id);
                 Embrittle(e, p.Id);  // earth: cracked for the next hits (Brittle.cs)
             }
-            BroadcastFx(FxKind.TitanSlam, at, new V2(TitanEarth, 0f), ColEarth, reach, TitanCrackTime, Sfx.Shockwave);
+            BroadcastFx(FxKind.TitanSlam, at, new V2(TitanEarth, 0f), ColEarth, reach, TitanCrackTime, Sfx.ColossusSlam);
         }
 
         void TickBoulders(float dt)

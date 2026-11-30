@@ -62,7 +62,7 @@ namespace Arena
             var f = new FlashFireBurst { Owner = p.Id, Pos = p.Pos, R = FfRadiusOf(p), Power = castPower, Life = mastered ? FfLifeMastered : FfLife };
             flashFires.Add(f);
             BroadcastFx(FxKind.FlashFire, f.Pos, new V2(p.Id, f.Life), new Rgba(1f, 0.43f, 0.1f), f.R,
-                FfFireStart + f.Life + FfFade, Sfx.SpellFire);
+                FfFireStart + f.Life + FfFade, Sfx.FlashFireCast);
         }
 
         /// Host, every tick: the ring strikes what it passes, the ground hurts and slows what's in it, and as a fire goes

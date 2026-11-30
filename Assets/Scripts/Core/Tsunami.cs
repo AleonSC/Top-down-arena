@@ -31,7 +31,7 @@ namespace Arena
         void CastTsunami(Player p, bool mastered, float power)
         {
             LaunchWave(p.Id, p.Pos, V2.FromAngle(p.Aim), TsunamiDamage * p.Stats.DmgMult * power, (mastered ? WetTimeMastered : WetTime) * power + p.Stats.WetBonusTime,
-                mastered, Sfx.Freeze, TsunamiHalfWidth * p.Stats.TsunamiWidthMult);
+                mastered, Sfx.TsunamiCast, TsunamiHalfWidth * p.Stats.TsunamiWidthMult);
         }
 
         void LaunchWave(int owner, V2 origin, V2 dir, float dmg, float wetFor, bool comeBack, Sfx sound, float halfWidth)
@@ -66,7 +66,7 @@ namespace Arena
                     continue;
                 waves.RemoveAt(i);
                 if (w.ComeBack)  // the second pass wets only (no damage) and doesn't come back again
-                    LaunchWave(w.Owner, w.Origin + w.Dir * TsunamiRange, -w.Dir, 0f, w.WetFor, false, Sfx.None, w.HalfWidth);
+                    LaunchWave(w.Owner, w.Origin + w.Dir * TsunamiRange, -w.Dir, 0f, w.WetFor, false, Sfx.TsunamiReturn, w.HalfWidth);
             }
         }
 

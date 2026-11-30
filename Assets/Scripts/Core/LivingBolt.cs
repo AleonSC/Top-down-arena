@@ -79,7 +79,7 @@ namespace Arena
             p.BoltMastered = mastered;
             p.BoltUp = true;
             p.UltT = p.BoltT;
-            BroadcastFx(FxKind.Ring, p.Pos, BoltViolet, 70f, BoltChannel, Sfx.SpellChainArc);
+            BroadcastFx(FxKind.Ring, p.Pos, BoltViolet, 70f, BoltChannel, Sfx.BoltCharge);
         }
 
         /// It ends: on time with the discharge; going down, the wave over or the slot changed without.
@@ -103,7 +103,7 @@ namespace Arena
                 p.BoltDischarged++;
                 BroadcastFx(FxKind.RodArc, p.Pos, e.Pos, BoltGold, dmg, 0.3f, Sfx.None);
             }
-            BroadcastFx(FxKind.Ring, p.Pos, BoltGold, DischargeRadius, 0.4f, Sfx.Shockwave);
+            BroadcastFx(FxKind.Ring, p.Pos, BoltGold, DischargeRadius, 0.4f, Sfx.BoltDischarge);
         }
 
         float residueTickT;
@@ -182,7 +182,7 @@ namespace Arena
             }
             var z = AddZone(ZoneKind.StaticResidue, p, from + path * 0.5f, len * 0.5f, p.BoltMastered ? ResidueTimeMastered : ResidueTime);
             z.Aim = dir.Angle;
-            BroadcastFx(FxKind.LivingBolt, from, to, BoltCyan, p.Id, BoltDashFx, Sfx.SpellZap);
+            BroadcastFx(FxKind.LivingBolt, from, to, BoltCyan, p.Id, BoltDashFx, Sfx.BoltDash);
         }
 
         float boltLocalCd, boltBuffered;
