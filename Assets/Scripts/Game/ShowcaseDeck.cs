@@ -14,7 +14,7 @@ namespace Arena
         const int DeckMain = 0, DeckAlt = 1, DeckAbility = 2, DeckUlt = 3, DeckSlots = 4;
         const float DeckStripFull = 78f;  // the strip of four under the stage
         float DeckStripH => DeckShut ? 0f : DeckStripFull;  // (0 while the chevron has it minimised)
-        bool deckShut, deckShutLoaded;  // the strip minimised by the chevron key (kept in PlayerPrefs)
+        bool deckShut, deckShutLoaded;  // the strip minimised by the chevron key (the default; kept in PlayerPrefs)
         readonly Showcase[] deck = new Showcase[DeckSlots];
         readonly int[] deckKey = new int[DeckSlots];  // the loadout each loop was last shown (a change rebuilds it, one loop a frame)
         int deckStage;              // the loop on the stage
@@ -31,7 +31,7 @@ namespace Arena
             {
                 if (!deckShutLoaded)
                 {
-                    deckShut = PlayerPrefs.GetInt("showcase_strip_shut", 0) == 1;
+                    deckShut = PlayerPrefs.GetInt("showcase_strip_open", 0) == 0;  // (minimised by default)
                     deckShutLoaded = true;
                 }
                 return deckShut;
@@ -234,7 +234,7 @@ namespace Arena
             if (DkKey(fold, "", Ui.Neutral, false, 10))
             {
                 deckShut = !DeckShut;
-                PlayerPrefs.SetInt("showcase_strip_shut", deckShut ? 1 : 0);
+                PlayerPrefs.SetInt("showcase_strip_open", deckShut ? 0 : 1);
             }
             FoldChevron(fold.center, !deckShut, fold.Contains(e.mousePosition) ? CrtStyle.Gold : CrtStyle.Ink);
             if (showcaseSlow && !showcasePaused)
