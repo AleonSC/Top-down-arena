@@ -396,6 +396,8 @@ namespace Arena
                 firing = false;
             else if (IsBall(me.Weapon.Id) && bowDraw >= 0f && EnemiesNear(me.Pos, 170f) > 0)
                 firing = false;  // a ball weapon: spam taps at enemies up close, charge the rest (BallCharge.cs)
+            else if (IsFlameStream(me.Weapon.Id))
+                firing = FlameBotFire(me, shootAt, firing);  // hold the stream, tap waves at a lone enemy, drag the ball (FlameStream.cs)
             else if (me.Weapon.Id == WeaponId.GoreMortar && bowDraw >= BowMinDraw
                 && ClotDistance(BowCharge(me, bowDraw)) * me.Stats.ShotSpeedMult >= aimAt.DistanceTo(me.Pos))
                 firing = false;  // the Gore Mortar: let go once the clot would land on what it's aimed at

@@ -770,6 +770,8 @@ namespace Arena
                 OnKunaiThrow(b);  // the throwing arm whips and the hand empties; the fang draws its own dragon, no trail here (DragonFangLook.cs)
                 return;
             }
+            if (Game.IsFtWave(b.Kind))
+                return;  // a stream weapon's wave: its own flames, drops or curls (FlameStreamLook.cs)
             if (b.Kind == Defs.RodentShot || b.Kind == Defs.Senbon || b.Kind == Defs.PaperCrane)
                 return;  // a Rodent Minigun rodent (or a Senbon Seekers needle, which draws its own ink tail): no flash, trail or spark; it scampers off on its own (RodentMinigunLook.cs)
             ShotSeen s;
@@ -1270,6 +1272,7 @@ namespace Arena
             DrawFumaGlow();  // the Fuma Shuriken's trails and halos (FumaLook.cs)
             DrawArcShardGlow();  // the Orbit Shards' halos (ArcanistLook.cs)
             DrawGlyphGlow();  // the Glyph Stylus's glyphs' halos (GlyphStylusLook.cs)
+            DrawFlameStreamGlow();  // the streams', balls' and fire waves' light (FlameStreamLook.cs)
             bool crowded = partN > PartCalm;
             for (int i = 0; i < partN; i++)
             {

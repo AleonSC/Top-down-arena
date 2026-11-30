@@ -988,6 +988,16 @@ static partial class Program
                     if (Math.Abs(reached - range) <= 2f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (poured at " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
+                if (Game.IsFlameStream(w.Id))
+                {
+                    // No shots: a held stream runs to the cursor, no farther than its reach (FlameStream.cs).
+                    V2 stand = new V2(120f, 450f);
+                    for (int f = 0; f < 60; f++) { me.Pos = stand; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f), Fire = true }); }
+                    float reached = me.FtChain != null ? me.FtChain[Game.FtSegs].DistanceTo(stand) : 0f;
+                    for (int f = 0; f < 10; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
+                    if (Math.Abs(reached - range) <= 3f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (reached " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
                 if (w.Id == WeaponId.Nimbus || w.Id == WeaponId.SpiritChalk)
                 {
                     // No shots: the cloud drifts to your cursor (and no further than its leash); the chalk draws to it (and no further than its reach).
