@@ -65,7 +65,7 @@ namespace Arena
             m.SeedCd = 1.5f;      // the first web spit
             m.HurtT = 0.3f;       // the bite clock (her first bite a beat after she lands)
             p.UltT = dur;
-            BroadcastFx(FxKind.Ring, at, BqViolet, BqLandRadius, 0.5f, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, at, BqViolet, BqLandRadius, 0.5f, Sfx.BroodQueenDrop);
         }
 
         int BroodlingsOut(Minion queen)
@@ -101,7 +101,7 @@ namespace Arena
                 foreach (var e in FoesInCircle(m.Pos, BqLandRadius, by: m.Owner))
                     HurtEnemy(e, BqLandDmg * dmgMult, m.Owner);
                 AddBroodWeb(owner, m.Pos, BqLandRadius, BqLandWeb);
-                BroadcastFx(FxKind.Ring, m.Pos, BqViolet, BqLandRadius * 1.3f, 0.4f, Sfx.BossSlam);
+                BroadcastFx(FxKind.Ring, m.Pos, BqViolet, BqLandRadius * 1.3f, 0.4f, Sfx.BroodQueenLand);
             }
             m.Wind = Math.Max(0f, m.Wind - dt * 4f);
             if (BqClimbing(m))
@@ -207,7 +207,7 @@ namespace Arena
                 if (at != null)
                 {
                     AddBroodWeb(owner, at.Pos, BqWebRadius, BqWebTime);
-                    BroadcastFx(FxKind.Spark, m.Pos, at.Pos, new Rgba(0.93f, 0.9f, 1f), 6f, 0.25f, Sfx.None);
+                    BroadcastFx(FxKind.Spark, m.Pos, at.Pos, new Rgba(0.93f, 0.9f, 1f), 6f, 0.25f, Sfx.BroodQueenSpit);
                 }
             }
             return false;

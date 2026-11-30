@@ -82,7 +82,7 @@ namespace Arena
             if (dist < 16f + who.Def.BodyR * 0.5f)
             {
                 Heal(who, m.HealRate, owner, "World Tree");
-                BroadcastFx(FxKind.Ring, who.Pos, new Rgba(0.75f, 1f, 0.6f), 30f, 0.35f, Sfx.None);
+                BroadcastFx(FxKind.Ring, who.Pos, new Rgba(0.75f, 1f, 0.6f), 30f, 0.35f, Sfx.WorldTreeButterfly);
                 return true;
             }
             V2 dir = to / Math.Max(1f, dist);

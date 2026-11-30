@@ -19,7 +19,7 @@ namespace Arena
                     old.T = 0.01f;  // a new hydra replaces the last
             var m = SpawnMinion(MinionKind.Hydra, p, target, HydraTime * power + p.Stats.HydraBonusTime);  // Venom Glands: it stays longer
             m.LinkTo = castMastered ? 4 : 3;
-            BroadcastFx(FxKind.Ring, m.Pos, m.Def.Color, 90f, 0.5f, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, m.Pos, m.Def.Color, 90f, 0.5f, Sfx.HydraRise);
         }
 
         /// Host, each tick. m.Cd has already counted down (faster with fire rate and frenzy). A head fires every 0.6 s,

@@ -93,7 +93,7 @@ namespace Arena
             z.Landed = false;   // the glob has splashed
             z.Congealed = false;  // the honey has set
             z.TickT = 0f;
-            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.HoneyRaid).Color, 46f, 0.5f, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.HoneyRaid).Color, 46f, 0.5f, Sfx.HoneyRaidBuzz);
         }
 
         /// Host, every tick, for each Honey Raid (TickZones; the drips on the way are HoneyRaidDrips): the splash, the pool's slow, burn and heal, the set.
@@ -110,13 +110,13 @@ namespace Arena
                 foreach (var e in Enemies.Values)
                     if (Targetable(e) && e.Pos.WithinReach(z.Pos, HrSplash + e.Radius))
                         HurtEnemy(e, HrSplashDmg * z.DmgMult, z.Owner);
-                BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.HoneyRaid).Color, z.Radius, 0.5f, Sfx.BossSplat);
+                BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.HoneyRaid).Color, z.Radius, 0.5f, Sfx.HoneyRaidSplash);
             }
             bool set = !z.Congealed && HrSetting(z);
             if (set)
             {
                 z.Congealed = true;
-                BroadcastFx(FxKind.Ring, z.Pos, new Rgba(1f, 0.94f, 0.75f), z.Radius, 0.35f, Sfx.None);
+                BroadcastFx(FxKind.Ring, z.Pos, new Rgba(1f, 0.94f, 0.75f), z.Radius, 0.35f, Sfx.HoneyRaidSet);
             }
             foreach (var e in Enemies.Values)
             {

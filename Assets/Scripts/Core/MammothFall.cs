@@ -76,7 +76,7 @@ namespace Arena
             z.Side = 0;
             z.HitAt = new Dictionary<int, float>();
             p.UltT = dur;
-            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Mammoth).Color, 46f, 0.5f, Sfx.RodentPortal);
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Mammoth).Color, 46f, 0.5f, Sfx.MammothRift);
         }
 
         /// Host, every tick, for each mammoth (TickZones).
@@ -138,7 +138,7 @@ namespace Arena
                 if (!Heavy(e) && d > 1f)
                     KnockEnemy(e, (e.Pos - z.Pos).Normalized() * MfWaveShove);
             }
-            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.Mammoth).Color, z.Radius, 0.45f, Sfx.BossSlam);
+            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.Mammoth).Color, z.Radius, 0.45f, Sfx.MammothSlam);
         }
 
         /// The rampage: charge the nearest enemy near the crater, trampling whatever it runs into.

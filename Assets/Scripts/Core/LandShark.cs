@@ -68,7 +68,7 @@ namespace Arena
             var z = AddZone(ZoneKind.LandShark, p, ClampToArena(target, 20f), radius, LandSharkLife);
             z.Aim = aim;
             z.Leg = -1;  // (0 once it has bitten)
-            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.LandShark).Color, radius * 0.5f, 0.35f, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.LandShark).Color, radius * 0.5f, 0.35f, Sfx.LandSharkSurface);
         }
 
         /// Host, every tick, for each Land Shark (TickZones): slow what wades in, then bite everything in the puddle once.
@@ -101,7 +101,7 @@ namespace Arena
                 Stun(e, LandSharkStun);
                 BroadcastFx(FxKind.Spark, e.Pos, e.Pos, new Rgba(1f, 1f, 1f), e.Radius + 4f, 0.3f, Sfx.Hit);
             }
-            BroadcastFx(FxKind.Ring, z.Pos, color, z.Radius, 0.4f, Sfx.BossChomp);
+            BroadcastFx(FxKind.Ring, z.Pos, color, z.Radius, 0.4f, Sfx.LandSharkBite);
         }
     }
 }

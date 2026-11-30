@@ -23,7 +23,7 @@ namespace Arena
                     old.T = 0.01f;  // a new lantern replaces the last
             var m = SpawnMinion(MinionKind.SoulLantern, p, linked.Pos + LanternOffset, (mastered ? LanternMasteredTime : LanternTime) * power);
             m.LinkTo = linked.Id;
-            BroadcastFx(FxKind.Ring, m.Pos, m.Def.Color, 60f, 0.5f, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, m.Pos, m.Def.Color, 60f, 0.5f, Sfx.SoulLanternLight);
         }
 
         /// Host, each tick. Returns false once the player it was linked to has gone.
@@ -45,8 +45,10 @@ namespace Arena
             {
                 m.Cd = 0.6f;
                 V2 dir = V2.FromAngle(m.Aim);
+                shotSfx = Sfx.SoulLanternWisp;
                 SpawnBullet(Defs.WispShot, m.Pos + dir * 12f, dir * LanternFlameSpeed, 0f, LanternFlameRange / LanternFlameSpeed,
                     LanternFlameDamage * owner.Stats.DmgMult * m.Power, m.Owner);
+                shotSfx = null;
             }
             return true;
         }

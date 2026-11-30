@@ -114,7 +114,7 @@ namespace Arena
                         g.BlockHp *= s.GolemHpMult;  // Basalt Hide
                         g.MaxHp = g.BlockHp;         // (its health bar reads against this)
                     }
-                    Sounds.Add(Sfx.Summon);
+                    Sounds.Add(Sfx.GolemWallRise);
                     break;
                 }
                 case AbilityId.Earthquake:
@@ -134,7 +134,7 @@ namespace Arena
                     break;
                 case AbilityId.Phoenix:
                     SpawnMinion(MinionKind.Phoenix, p, p.Pos, 10f + s.PhoenixBonusTime);  // Rebirth Flame
-                    Sounds.Add(Sfx.Summon);
+                    Sounds.Add(Sfx.PhoenixCry);
                     break;
                 case AbilityId.SoulLantern:
                     SpawnSoulLantern(p, target, cap, pw);  // SoulLantern.cs
@@ -152,7 +152,7 @@ namespace Arena
                         bat.Ang = MathX.Tau * i / bats;
                         bat.Launch = BatGuardTime + i * (BatPeelSpan / bats);  // they circle you first, then peel off one by one
                     }
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.7f, 0.5f, 0.95f), 120f, 0.5f, Sfx.Summon);  // the bell toll
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.7f, 0.5f, 0.95f), 120f, 0.5f, Sfx.BatSwarmCall);  // the bell toll
                     break;
                 }
                 case AbilityId.Hydra:
@@ -164,7 +164,7 @@ namespace Arena
                     if (cap)
                         for (int i = 0; i < 3; i++)
                             SpawnMinion(MinionKind.Wolf, p, p.Pos + V2.FromAngle(MathX.Tau * i / 3f) * 30f, 6f);
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.5f, 0.3f), 120f, 0.4f, Sfx.Roar);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.5f, 0.3f), 120f, 0.4f, Sfx.AlphaHowl);
                     break;
                 default:
                     foreach (var cast in Classes.AbilityHooks)  // each class's KitDef.Ability (Knight.cs, Ninja.cs, Hemomancer.cs)
@@ -680,7 +680,7 @@ namespace Arena
                         if (q.Downed)
                         {
                             RevivePlayer(q, Math.Min(1f, (m.Mastered ? 1f : 0.5f) + owner.Stats.PhoenixReviveBonus), owner);  // Rebirth Flame
-                            BroadcastFx(FxKind.Ring, q.Pos, d.Color, PhoenixPulseRange, 0.6f, Sfx.Revive);  // a last, wide burst of fire
+                            BroadcastFx(FxKind.Ring, q.Pos, d.Color, PhoenixPulseRange, 0.6f, Sfx.PhoenixRebirth);  // a last, wide burst of fire
                             if (!m.Mastered)
                                 expired.Add(m);
                             break;
@@ -728,7 +728,7 @@ namespace Arena
                     if (m.Kind == MinionKind.ClotCrystal)
                         ClotShatter(m);  // ClotCrystals.cs
                     else
-                        BroadcastFx(FxKind.Boom, m.Pos, m.Def.Color, m.Def.BlockRadius * m.Scale, 0.3f, Sfx.Hit);
+                        BroadcastFx(FxKind.Boom, m.Pos, m.Def.Color, m.Def.BlockRadius * m.Scale, 0.3f, m.Kind == MinionKind.Wall ? Sfx.GolemWallCrumble : Sfx.Hit);  // (a Golem Wall golem crumbles)
                 }
                 return true;
             }

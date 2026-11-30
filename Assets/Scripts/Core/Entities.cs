@@ -258,6 +258,7 @@ namespace Arena
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
         None,
         Ability,
+        AlphaHowl,
         AmmoKnife,
         AmmoSpin,
         AmmoStab,
@@ -267,6 +268,11 @@ namespace Arena
         ArcHop,
         ArcHum,
         ArcTag,  // Arc Lightning's lock-on (ArcLockSoundBank.cs): a tag, a hop, letting go, a Forked Volley bolt, a fizzle, and the charge hum (a loop). Never sent.
+        ArmadilloBounce,
+        ArmadilloCurl,
+        ArmadilloRam,
+        ArmadilloUncurl,
+        BatSwarmCall,
         BayBack,
         BayBeep,  // The main menu's bay (MenuMachine.cs, version 2 of Docs/Mockups/menu-bay-doors.html): beeps, the doors' servo whine (and backwards),; a clamp, the screen's power-on zap, the keys' whirr and tick, the box's lift, its seating thud, and a flap click per header letter. Never sent.
         BayClack,
@@ -324,6 +330,9 @@ namespace Arena
         BrawlerFinisher,
         BrawlerGrip,
         BrawlerJab,
+        BroodQueenDrop,
+        BroodQueenLand,
+        BroodQueenSpit,
         BruteBash,
         BruteDie,
         BruteGrunt,
@@ -450,6 +459,8 @@ namespace Arena
         GlyphScribe,
         GolemHurl,
         GolemRise,
+        GolemWallCrumble,
+        GolemWallRise,
         GoreMortarLob,
         Graze,  // Graze (Graze.cs, GrazeSoundBank.cs): an enemy shot skimming past you. Played by your own screen, never sent.
         GreatBlock,
@@ -478,8 +489,12 @@ namespace Arena
         Hit,
         HiveCenserCall,
         HiveCenserPour,
+        HoneyRaidBuzz,
+        HoneyRaidSet,
+        HoneyRaidSplash,
         HoneySpray,
         Hurt,
+        HydraRise,
         IceShardsForm,
         IceShardsLaunch,
         ImplodeBlast,
@@ -531,6 +546,8 @@ namespace Arena
         LanceRelease,
         LanceSweep,
         LanceWall,
+        LandSharkBite,
+        LandSharkSurface,
         LashCrack,
         LashReap,
         LashSnap,
@@ -541,6 +558,7 @@ namespace Arena
         LaunchSweep,  // A run launching (LaunchIntro.cs): your own screen only, never sent.
         LeechDrain,
         LeechGrab,
+        LegionHowl,
         LevelUp,
         LightCut1,  // The Lightbringer (LightSoundBank.cs): Dawn and Mercy Cuts, Noon (from the click: the swell up to the blow, then the chord) and a Radiant Noon,; a cut landing, a crescent healing and warding an ally, the Sunlance gathering and released, and your own key with too little light.
         LightCut2,
@@ -561,6 +579,9 @@ namespace Arena
         LungerLeap,
         LungerPad,  // their footsteps
         LungerTell,
+        MammothRift,
+        MammothSlam,
+        MendingWebSpin,
         MenuEject,
         MenuHover,  // A saved run's row being hovered (RunRowHover in MenuHolo.cs, look A of Docs/Mockups/menu-hover-sounds.html): a tape-head tick. Never sent.
         MenuKey,
@@ -607,15 +628,28 @@ namespace Arena
         NunHit,
         NunSnap,  // The Nunchaku (NunchakuSoundBank.cs, the Storm set of Docs/Mockups/nunchaku-sounds.html): each combo step and the Twin Counter as; pressed, a stick landing, the windmill spinning up, a shot swatted. Sent.
         NunSwat,
+        OctopusBurst,
+        OctopusPop,
+        OctopusSlap,
         OfudaBlastThrow,
         OfudaBurst,
         OfudaThrow,
         OneWayBump,  // A One-way piece's door bumped from the wrong side (OneWayDoorSoundBank.cs): played by your own screen when it holds you back, never sent.
+        OracleGong,
         OrbitalLaser,  // Orbital Laser (OrbitalSoundBank.cs): the whole strike in one take (uplink chirp, lock-on beeps, charge whine, the impact, the beam's roar, the sizzle). Sent.
+        PactBreak,
+        PactChains,
+        PactReturn,
         PauseClose,
         PauseSettle,
         PauseType,  // The pause menu's sounds (WindowAnim.cs; the typing was its old glitch opening's): your own screen only, never sent.
         PerfectParry,  // A perfect parry (Parry.cs; ParrySoundBank.cs): a bright ping and the needle leaving. Sent; the Effects volume.
+        PhalanxBoneBreak,
+        PhalanxCrumble,
+        PhalanxGate,
+        PhoenixCry,
+        PhoenixPulse,
+        PhoenixRebirth,
         Pick,
         PickAbsorb,
         PickCardLand,
@@ -632,6 +666,10 @@ namespace Arena
         ProfSelect,  // The profile picker and the menu trading places (ProfileTransition.cs): your own screen only, never sent.
         ProfSweep,
         ProfSweepBack,
+        QuakeBreach,
+        QuakeBurrow,
+        QuakeSink,
+        QuakeStomp,
         QuarterstaffJab,
         QuarterstaffSwipe,
         RadiantCast,  // The Radiant Orb (RadiantOrb.cs): cast, a twinkle each tick that touches something, and fading out. Sent, so quieter for allies.
@@ -689,6 +727,8 @@ namespace Arena
         SiegeBell,  // Siege Bell (SiegeBellSoundBank.cs): the three tolls and the shockwave's thump in one take. Sent with the cast.
         SiegeShot,
         SlugShot,
+        SoulLanternLight,
+        SoulLanternWisp,
         SpellArcane,
         SpellChainArc,
         SpellChainCone,
@@ -702,6 +742,8 @@ namespace Arena
         SpiritFanGust,
         SpriteRise,
         SpriteShot,
+        StampedeCharge,
+        StampedeGate,
         StasisShot,
         StaticBuzz,
         StaticCrackle,
@@ -731,12 +773,18 @@ namespace Arena
         TessenGust,
         TessenScissor,
         Throw,
+        TitanCrumble,
+        TitanRise,
+        TitanStand,
+        TitanStomp,
         TitleEnter,
         TitleKey,  // The menu title typing out (MenuIntro.cs, look B of Docs/Mockups/menu-typing-sounds.html): a key per letter, the space bar, and Enter on the last. Never sent.
         TitleSpace,
         TreantRise,
         TurretDeploy,
         TurretFold,
+        TuskerStomp,
+        TuskerTrumpet,
         TwinCatch,
         TwinCross,
         TwinCut1,  // The Twin Blades (TwinSoundBank.cs, the Crescent Waltz): the Rising and Falling Cuts, a jab, the Pirouette, the Crescent Shear, a cut landing (and a heavy one),; Twin Fang thrown, its burst where the sabres cross, and the catch. Sent by the host; all but the catch use the Weapons volume.
@@ -783,6 +831,8 @@ namespace Arena
         WolfBark,
         WolfHowl,
         WolfWhistleShot,
+        WorldTreeButterfly,
+        WorldTreeGrow,
         WwBurst,
         WwCast,
         WwSplash,  // Water Ward (WaterWardSoundBank.cs): a drop splashing on an enemy, a drop eating a shot and bursting into mist, the cast. Sent.

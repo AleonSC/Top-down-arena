@@ -93,7 +93,7 @@ namespace Arena
             z.Origin = gate;
             z.Trampled = new HashSet<int>();
             z.Slammed = new HashSet<int>();
-            BroadcastFx(FxKind.Ring, gate, new Rgba(0.5f, 0.88f, 0.67f), StampedeSpacing * (n - 1) / 2f, 0.45f, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, gate, new Rgba(0.5f, 0.88f, 0.67f), StampedeSpacing * (n - 1) / 2f, 0.45f, Sfx.StampedeGate);
         }
 
         /// Host, every tick, for each Stampede (TickZones): walk the line, trample and shove what it meets.
@@ -113,6 +113,7 @@ namespace Arena
             if (leg != z.Leg && leg >= 0)
             {
                 z.Leg = leg;
+                BroadcastSound(Sfx.StampedeCharge);  // the herd thunders off (and back)
                 z.Trampled.Clear();  // the way back tramples again
                 z.Slammed.Clear();
             }
