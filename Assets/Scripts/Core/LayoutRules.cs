@@ -95,6 +95,16 @@ namespace Arena
             ClearProps(false);
             foreach (var c in d.Crates)
                 AddProp(c.Heavy ? PropKind.HeavyCrate : PropKind.Crate, c.Pos);
+            coreCrates = RoomsOn ? CurrentWorld.Core : CoreLayoutId.None;  // (Props.cs BreakProps)
+        }
+
+        /// PickLayout will bring a new floor plan as wave `wave` starts.
+        bool LayoutRepicks(int wave)
+        {
+            if (!LayoutsOn || D(DiffKnob.ArenaLayouts) < 0.5f || !ModeRules.Extras || ShowcaseMode)
+                return false;
+            int cycle = Hunt != null ? 0 : (wave - 1) / 5;
+            return cycle != layoutCycle || Layout == LayoutId.Open;
         }
 
         void SyncLayout(NetSync s)

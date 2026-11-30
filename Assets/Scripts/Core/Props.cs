@@ -293,10 +293,44 @@ namespace Arena
 
         // --- Spawning (host) ------------------------------------------------------------------------
 
+        bool breakProps;  // host: this break's crates and barrels are down already (BreakProps); cleared as the wave starts
+        CoreLayoutId coreCrates = CoreLayoutId.None;  // host: the core plan whose own crates are on the floor (None after a clear)
+
+        /// Host, once each break (Waves.cs): the coming regular wave's crates and barrels go down now, so they stand in the
+        /// arena through the countdown instead of popping in as it ends. Only while the arena standing now is the wave's
+        /// (ArenaSettled); not before a boss (its arena is cleared) or in Survival (its own props).
+        void BreakProps()
+        {
+            if (breakProps || !PropsOn || !ModeRules.Extras || ShowcaseMode || SurvivalOn || InRoom || BossStartsNext)
+                return;
+            int next = LongLegs && Wave > 0 && !BossSlot && Leg == 0 ? Wave : Wave + 1;  // (the wave that comes next: Waves.cs)
+            if (!ArenaSettled(next))
+                return;  // (walls rise or a new floor plan comes as the wave starts: its crates come with it)
+            breakProps = true;
+            var core = RoomsOn ? CurrentWorld.Core : CoreLayoutId.None;
+            if (core != CoreLayoutId.None && coreCrates != core)
+                layoutFresh = true;  // the core's own crates (the same whatever the hub's plan) go down now too
+            ArenaProps(next);
+        }
+
+        /// The arena the coming wave is played in is up already: Expanding's walled world is raised, and no new floor plan
+        /// comes in as the wave starts (PickLayout) that would bring crates of its own (a core's crates don't change with it).
+        bool ArenaSettled(int next)
+        {
+            if (ArenaKind == ArenaLayout.Expanding && !RoomsOn)
+                return false;
+            if (RoomsOn && CurrentWorld.Core != CoreLayoutId.None)
+                return true;
+            return !LayoutRepicks(next);
+        }
+
         /// At the start of each wave: bosses get a clear arena; regular waves top the crates and barrels up to the
-        /// wave's numbers (what's left from the last wave stays), and now and then bring a chest.
+        /// wave's numbers (what's left from the last wave stays; usually the break put them down already: BreakProps),
+        /// and now and then bring a chest.
         void WaveProps()
         {
+            bool placed = breakProps;
+            breakProps = false;
             if (!PropsOn || !ModeRules.Extras || ShowcaseMode)
                 return;
             if (BossNow)
@@ -304,23 +338,36 @@ namespace Arena
                 ClearProps(true);
                 return;
             }
+            if (placed && layoutFresh && RoomsOn && CurrentWorld.Core != CoreLayoutId.None && coreCrates == CurrentWorld.Core)
+                layoutFresh = false;  // (the hub's first plan: the core's crates went down in the break already)
+            if (!placed || layoutFresh)  // (a new floor plan as the wave starts brings its own cover with it)
+                ArenaProps(Wave);
+            else
+                ClearStrayProps();  // (the wave's arena may be smaller than the break's)
+            bool chest = Wave >= 2 && rng.NextDouble() < ChestChance * Pace;  // (a Campaign: half as often, twice the waves)
+            if (!chest && ContrabandChest())
+            {
+                chest = true;  // Contraband: the first wave after each boss always has one (Contraband.cs)
+                DoLog("Contraband: a cycle chest");
+            }
+            if (chest)
+                TrySpawnChest(ChestKind.Upgrade);
+        }
+
+        /// The arena's crates and barrels for `wave`: the floor plan's own, then topped up to the wave's numbers.
+        void ArenaProps(int wave)
+        {
             PlaceLayoutCrates();  // a new cycle's floor plan brings its own cover (LayoutRules.cs)
-            // Anything left outside the arena (Narrow Pass's walls closing in) goes, and the boss fight's health barrels.
-            var outside = new List<int>();
-            foreach (var p in Props.Values)
-                if (p.Kind == PropKind.HealthBarrel || ClampToArena(p.Pos, Math.Max(HalfW(p), HalfH(p))).DistanceTo(p.Pos) > 0.5f)
-                    outside.Add(p.Id);
-            foreach (int id in outside)
-                Props.Remove(id);
+            ClearStrayProps();
             int crates = 0;
             foreach (var p in Props.Values)
                 if (IsCrate(p))
                     crates++;
             bool clutter = Has(RunMod.Cluttered);
-            int crateGoal = clutter ? ClutterTarget(Wave) : CrateTarget(Wave);
+            int crateGoal = clutter ? ClutterTarget(wave) : CrateTarget(wave);
             for (int tries = 0; crates < crateGoal && tries < (clutter ? 300 : 20); tries++)
             {
-                var kind = Wave >= (clutter ? 8 : 12) && rng.NextDouble() < 0.35 ? PropKind.HeavyCrate : PropKind.Crate;
+                var kind = wave >= (clutter ? 8 : 12) && rng.NextDouble() < 0.35 ? PropKind.HeavyCrate : PropKind.Crate;
                 V2 at;
                 if (!FreeSpot(HalfW(kind), out at, true))  // (on a square of the floor grid, RoomTraps.Tile)
                     break;
@@ -338,18 +385,21 @@ namespace Arena
                     }
                 }
             }
-            if (Wave >= 3 && rng.NextDouble() < BarrelChance(Wave))  // (the first waves are melee rushers: nothing to blow up yet)
+            if (wave >= 3 && rng.NextDouble() < BarrelChance(wave))  // (the first waves are melee rushers: nothing to blow up yet)
                 TryAdd(PropKind.Barrel);
-            if (Wave >= 20 && rng.NextDouble() < 0.15)
+            if (wave >= 20 && rng.NextDouble() < 0.15)
                 TryAdd(PropKind.Barrel);
-            bool chest = Wave >= 2 && rng.NextDouble() < ChestChance * Pace;  // (a Campaign: half as often, twice the waves)
-            if (!chest && ContrabandChest())
-            {
-                chest = true;  // Contraband: the first wave after each boss always has one (Contraband.cs)
-                DoLog("Contraband: a cycle chest");
-            }
-            if (chest)
-                TrySpawnChest(ChestKind.Upgrade);
+        }
+
+        /// Anything left outside the arena (Narrow Pass's walls closing in) goes, and the boss fight's health barrels.
+        void ClearStrayProps()
+        {
+            var outside = new List<int>();
+            foreach (var p in Props.Values)
+                if (p.Kind == PropKind.HealthBarrel || ClampToArena(p.Pos, Math.Max(HalfW(p), HalfH(p))).DistanceTo(p.Pos) > 0.5f)
+                    outside.Add(p.Id);
+            foreach (int id in outside)
+                Props.Remove(id);
         }
 
         void TryAdd(PropKind kind)
@@ -458,6 +508,7 @@ namespace Arena
                     BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.8f, 0.75f, 0.6f, 0.6f), 30f, 0.3f, Sfx.None);
             Props.Clear();
             chestSources.Clear();
+            coreCrates = CoreLayoutId.None;
             Loots.Clear();
         }
 

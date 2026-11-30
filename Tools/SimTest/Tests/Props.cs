@@ -307,5 +307,28 @@ static partial class Program
         Check(g.State == MatchState.Intermission && g.Loots.Count == 0 && g.Players.Values.Sum(p => p.Taken.Count) >= takenBefore + 2,
             "bots open the chest and take their items, and the wave goes on");
         host.Leave(""); client.Leave("");
+
+        // The Expanding arena's crates stand in it through the opening countdown (BreakProps), not popping in as it ends,
+        // and the wave keeps those same crates.
+        {
+            int bport = nextPort++;
+            var bh = HostAs(new Session { AutoStart = 1 }, bport, false, "Host", Role.Tank);
+            bh.Diff.Set(DiffKnob.ArenaExpanding, 1f);
+            bh.StartMatch();
+            var bg = bh.Game;
+            for (int i = 0; i < 30; i++) Step(bh, dt);
+            var during = bg.Props.Keys.OrderBy(k => k).ToList();
+            bool inBreak = bg.State == MatchState.Intermission && bg.RoomsOn;
+            for (int f = 0; f < 60 * 30 && bg.State != MatchState.Fighting; f++)
+            {
+                Step(bh, dt);
+                foreach (var p in bg.Players.Values) { p.PendingPicks = p.PendingCards = 0; p.Offer = null; }
+            }
+            var after = bg.Props.Values.Where(p => Game.IsCrate(p)).Select(p => p.Id).OrderBy(k => k).ToList();
+            Console.WriteLine("  opening countdown: {0} props; wave {1}: {2} crates", during.Count, bg.Wave, after.Count);
+            Check(inBreak && during.Count >= Game.CrateTarget(1) && bg.State == MatchState.Fighting && after.SequenceEqual(during),
+                "the arena's crates are down through the opening countdown, the same ones once the wave starts");
+            bh.Leave("");
+        }
     }
 }

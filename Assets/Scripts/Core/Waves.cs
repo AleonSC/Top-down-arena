@@ -92,6 +92,7 @@ namespace Arena
                         TickSurvivalPicks();  // Survival: the clock is frozen while someone picks a level-up card (SurvivalGame.cs)
                         break;
                     }
+                    BreakProps();  // the coming wave's crates and barrels stand through the break (Props.cs)
                     if (ChallengePhase == RoomPhase.Portal)
                         TickPortal(dt);  // a challenge room's portal is open (Challenges.cs)
                     // The countdown waits while anyone is still choosing upgrades, for the host to pick a path, and for the shop.
