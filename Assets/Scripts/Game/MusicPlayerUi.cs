@@ -162,22 +162,38 @@ namespace Arena
             }
         }
 
+        /// The music player's settings are the active profile's (Profile.Juke*): read at start and on choosing a profile,
+        /// so a new profile starts on the defaults. Settings kept in PlayerPrefs by older builds move into the profile once.
         void LoadJukebox()
         {
-            juke.Shuffle = PlayerPrefs.GetInt("juke_shuffle", 0) == 1;
-            juke.RepeatOne = PlayerPrefs.GetInt("juke_repeat1", 0) == 1;
-            juke.BossThemes = PlayerPrefs.GetInt("juke_boss", 1) == 1;
-            string id = PlayerPrefs.GetString("juke_track", "");
-            juke.Select(id.Length == 0 ? null : id, false);
+            var p = Profile.Current;
+            if (PlayerPrefs.HasKey("juke_track") || PlayerPrefs.HasKey("juke_shuffle"))
+            {
+                p.JukeShuffle = PlayerPrefs.GetInt("juke_shuffle", 0) == 1;
+                p.JukeRepeatOne = PlayerPrefs.GetInt("juke_repeat1", 0) == 1;
+                p.JukeBossThemes = PlayerPrefs.GetInt("juke_boss", 1) == 1;
+                p.JukeTrack = PlayerPrefs.GetString("juke_track", "");
+                foreach (var k in new[] { "juke_shuffle", "juke_repeat1", "juke_boss", "juke_track" })
+                    PlayerPrefs.DeleteKey(k);
+                PlayerPrefs.Save();
+                p.Save();
+            }
+            juke.Shuffle = p.JukeShuffle;
+            juke.RepeatOne = p.JukeRepeatOne;
+            juke.BossThemes = p.JukeBossThemes;
+            juke.Select(p.JukeTrack.Length == 0 ? null : p.JukeTrack, false);
+            sounds.MusicPaused = false;
+            jukeLastTime = 0f;
         }
 
         void SaveJukebox()
         {
-            PlayerPrefs.SetInt("juke_shuffle", juke.Shuffle ? 1 : 0);
-            PlayerPrefs.SetInt("juke_repeat1", juke.RepeatOne ? 1 : 0);
-            PlayerPrefs.SetInt("juke_boss", juke.BossThemes ? 1 : 0);
-            PlayerPrefs.SetString("juke_track", juke.Selected ?? "");
-            PlayerPrefs.Save();
+            var p = Profile.Current;
+            p.JukeShuffle = juke.Shuffle;
+            p.JukeRepeatOne = juke.RepeatOne;
+            p.JukeBossThemes = juke.BossThemes;
+            p.JukeTrack = juke.Selected ?? "";
+            p.Save();
         }
 
         void PlayTrack(string id)
