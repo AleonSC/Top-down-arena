@@ -47,8 +47,8 @@ namespace Arena
                 Desc = "Primary Fire: Hold for a short cone of static that wires enemies into one circuit and shocks them, harder the longer they stay. Teammates it touches get Overcharge: faster movement and shots for 10 s.\n\nAlternative Fire: Arc Cannon: a giant ball of lightning rolls through everyone to your cursor and bursts into a stunning shock.",
                 Sound = Sfx.SpellZap, AreaDesc = "the cone and the Arc Cannon's burst 25% bigger" },
             // DPS
-            new WeaponDef { Id = WeaponId.Fireball, Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult * PierceReach(p), Kit = Kit.Elementalist, Role = Role.Dps, Choice = 0, Speed = 430f, Life = 1.4f, Damage = 32f, BotRange = 390f, ExtraDesc = "+1 fireball, fanned out", Name = "Fireball", FireInterval = 0.5f,
-                Desc = "Primary Fire: A big, slow fireball that rolls through enemies and sets them burning.",
+            new WeaponDef { Id = WeaponId.Fireball, Charge = true, BotAlt = BallBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult * PierceReach(p), Kit = Kit.Elementalist, Role = Role.Dps, Choice = 0, Speed = 560f, Life = 0.85f, Damage = 16f, BotRange = 390f, ExtraDesc = "+1 fireball, fanned out", Name = "Fireball", FireInterval = Game.BallRecover,
+                Desc = "Primary Fire: Tap to spam small fireballs; hold to grow a big, slow one that rolls through enemies, sets them burning and bursts at the end.\n\nAlternative Fire: Swirl: the fireball whips once round you, hitting everything and eating enemy shots, and leaves a ring of fire.",
                 Sound = Sfx.ShotFireball },
             new WeaponDef { Id = WeaponId.ArcLightning, Charge = true, Range = (g, p, w, x) => ArcReach(p), BotAlt = ArcLightningBotAlt, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 1, Damage = 16f, BotRange = 320f, ExtraDesc = "+25% damage", Name = "Arc Lightning", FireInterval = 0.25f,
                 Desc = "Primary Fire: Hold to tag up to 10 enemies, let go to chain lightning through them and stun.\n\nAlternative Fire: Three forked bolts at the enemies nearest your cursor.",
@@ -67,11 +67,11 @@ namespace Arena
                 Desc = "Primary Fire: A blast of cutting wind that passes through enemies: it slices them (they bleed) and slows them.",
                 Sound = Sfx.GaleHum },
             // The Fireball's variants (Variants.cs; ElementBalls.cs)
-            new WeaponDef { Id = WeaponId.Waterball, Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult * PierceReach(p), Kit = Kit.Elementalist, Role = Role.Dps, Choice = 4, Speed = 430f, Life = 1.4f, Damage = 28f, BotRange = 390f, ExtraDesc = "+1 waterball, fanned out", Name = "Waterball", Variant = true, FireInterval = 0.5f,
-                Desc = "Primary Fire: A big, slow water ball that soaks everything it rolls through: wet enemies are slowed.",
+            new WeaponDef { Id = WeaponId.Waterball, Charge = true, BotAlt = BallBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult * PierceReach(p), Kit = Kit.Elementalist, Role = Role.Dps, Choice = 4, Speed = 540f, Life = 0.85f, Damage = 13f, BotRange = 390f, ExtraDesc = "+1 waterball, fanned out", Name = "Waterball", Variant = true, FireInterval = Game.BallRecover,
+                Desc = "Primary Fire: Tap to spam small water balls; hold to grow a big one that soaks everything it rolls through (wet enemies are slowed) and splashes at the end.\n\nAlternative Fire: Swirl: the water ball whips once round you, shoving everything out and soaking it, and eats enemy shots.",
                 Sound = Sfx.WwSplash },
-            new WeaponDef { Id = WeaponId.Earthball, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 5, Speed = 360f, Life = 1.4f, Damage = 48f, BotRange = 380f, ExtraDesc = "+1 earthball, fanned out", Name = "Earthball", Variant = true, FireInterval = 0.6f,
-                Desc = "Primary Fire: A heavy rock ball that stuns the first enemy it hits, then shatters into rubble.",
+            new WeaponDef { Id = WeaponId.Earthball, Charge = true, BotAlt = BallBotAlt, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 5, Speed = 480f, Life = 0.85f, Damage = 22f, BotRange = 380f, ExtraDesc = "+1 earthball, fanned out", Name = "Earthball", Variant = true, FireInterval = Game.BallRecover,
+                Desc = "Primary Fire: Tap to spam small rocks; hold to grow a heavy one. It stuns the first enemy it hits, longer the bigger it is, then shatters into rubble.\n\nAlternative Fire: Swirl: the rock whips once round you, stunning everything it hits, and eats enemy shots.",
                 Sound = Sfx.StoneThrow, AreaDesc = "the rubble 25% wider" },
         };
 

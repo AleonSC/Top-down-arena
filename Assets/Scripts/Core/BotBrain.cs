@@ -394,6 +394,8 @@ namespace Arena
                 firing = !BowInZone(me, bowDraw) && bowDraw < BowFull(me) + BowFocusPeriod;  // the Mender's Bow: let go in the Focus bar's zone (one sweep at most: BowFocus.cs)
             else if (ChargesNow(me) && bowDraw >= BowFull(me))
                 firing = false;
+            else if (IsBall(me.Weapon.Id) && bowDraw >= 0f && EnemiesNear(me.Pos, 170f) > 0)
+                firing = false;  // a ball weapon: spam taps at enemies up close, charge the rest (BallCharge.cs)
             else if (me.Weapon.Id == WeaponId.GoreMortar && bowDraw >= BowMinDraw
                 && ClotDistance(BowCharge(me, bowDraw)) * me.Stats.ShotSpeedMult >= aimAt.DistanceTo(me.Pos))
                 firing = false;  // the Gore Mortar: let go once the clot would land on what it's aimed at

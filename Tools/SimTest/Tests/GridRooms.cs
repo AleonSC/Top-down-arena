@@ -9,14 +9,14 @@ static partial class Program
 {
     static void GridRoomsTest()
     {
-        var empty = Expansion.GridCore();  // (the start room with its core: 3 x 3 cells)
+        var empty = Expansion.GridCore();  // (the start room with its core: 3 x 2 cells)
         Check(empty.All(Expansion.IsGridCore) && Expansion.BoughtCount(empty) == 0, "the core is four free rooms that don't count towards the room cap");
         var cw = Expansion.Build(empty, Expansion.GridCoreCuts());
         Check(cw.Doors.Count(d => d.Width >= 100) == 8 && cw.Doors.Any(d => d.Width == 1600), "the core's inner walls are opened: eight gaps, the hub's walls full width (" + string.Join(",", cw.Doors.Select(d => d.Width)) + ")");
         Func<float, float, bool> walled = (px, py) => cw.Walls().Any(c => Math.Abs(c.Pos.X - px) <= c.HW && Math.Abs(c.Pos.Y - py) <= c.HH);
-        Check(!walled(800f, 0f) && !walled(800f, 900f) && !walled(0f, 450f) && !walled(1600f, 450f) && walled(800f, -450f), "no wall stands across the middle of the hub's four sides, but the core's outer wall does: one open room");
+        Check(!walled(800f, 0f) && !walled(800f, 900f) && !walled(0f, 450f) && !walled(1600f, 450f) && walled(800f, -150f), "no wall stands across the middle of the hub's four sides, but the core's outer wall does: one open room");
         var rooms = Expansion.PlacementsFor(empty, PieceShape.Mono);
-        Check(rooms.Count == 12, "twelve door spots round the core: three on each side (" + rooms.Count + ")");
+        Check(rooms.Count == 10, "ten door spots round the core: three top, three bottom, two each side (" + rooms.Count + ")");
         Check(rooms.All(o => (o.Rooms[0].X - Expansion.GridX0) % 600 == 0 && (o.Rooms[0].Y - Expansion.GridY0) % 600 == 0 && o.Rooms[0].W == 600 && o.Rooms[0].H == 600), "every one is a 6 x 6 cell on the one lattice");
         var right = rooms.First(o => o.Side == 3);
         Check(right.Rooms[0].X == 1700 && right.SX == 1700, "the right wall's spots hang off x = 1700, the core's edge");

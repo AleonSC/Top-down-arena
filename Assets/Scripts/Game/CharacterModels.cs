@@ -137,6 +137,8 @@ namespace Arena
             Rgba RC = p.Def.Color;
             float[] sh = ModelBuild[role];
             mO = p.Disp; mAim = p.Aim; mDir = V2.FromAngle(p.Aim); mSide = new V2(-mDir.Y, mDir.X); mU = r / 18f; mT = t;
+            if (p.Weapon.Id == WeaponId.DragonFangKunai)
+                mO += mDir * KunaiLeanPx(p);  // a Dragon Fang throw leans you into it (DragonFangLook.cs)
             if (p.Weapon.Id == WeaponId.OutOfAmmo)
                 AmmoBody(p);  // the body turns and leans with the move (OutOfAmmoLook.cs)
             mO -= mDir * TwinJolt(p);  // the Twin Rifle's recoil jolts the whole body back (TwinRifleFx.cs)
@@ -214,6 +216,8 @@ namespace Arena
                 FlHandPose(p, ref rhx, ref rhy, ref lhx, ref lhy);  // both hands on the lance's shaft, wherever it swings (FrostLanceLook.cs)
             float whipRot;
             WhipHandPose(p, ref rhx, ref rhy, out whipRot);  // the Revolver swung round for a Pistol Whip (PistolWhipLook.cs)
+            if (p.Weapon.Id == WeaponId.DragonFangKunai)
+                KunaiHandPose(p, ref rhx, ref rhy);  // the throwing arm whips out and back (DragonFangLook.cs)
             float bowOx = 0f, bowOy = 0f;
             bool bowHands = p.Weapon.Id == WeaponId.MendersBow && BowHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out bowOx, out bowOy);  // a hand on the string, or fetching an arrow (BowFocusLook.cs)
             rhx -= gKick; lhx -= gKick + gPump * wk;
@@ -975,6 +979,14 @@ namespace Arena
 
         void DrawHeldKunai(Player p, float t, int hold)
         {
+            float k = KunaiInHand(p);  // gone as it's thrown, flicked back into the hand when the next is ready (DragonFangLook.cs)
+            if (k <= 0f)
+                return;
+            if (k < 1f)
+            {
+                float e = EaseOut3(k);
+                MFrame(mOx, mOy, mAng - (1f - e) * 1.4f, mWs * (0.5f + 0.5f * e), mMir);
+            }
             MLine(-1f, 0f, 5f, 0f, 2.2f, Hx(0x2a2a2a)); MArc(-4f, 0f, 3f, 0f, MathX.Tau, 1.2f, MSteel); MPoly(MSteel, 5f, 0f, 10f, -3f, 18f, 0f, 10f, 3f);
         }
 

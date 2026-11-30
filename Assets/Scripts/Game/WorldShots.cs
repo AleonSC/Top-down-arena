@@ -9,25 +9,6 @@ namespace Arena
     /// Ninja shots, shot mods) and the in-world charge overlays (bow draw, hammer and boulder charge, revolver cylinder).
     public partial class ArenaApp
     {
-        /// The Fireball: a big ball of flame, white-hot at its heart, with fire streaming off behind it.
-        void DrawFireball(Bullet b, Rgba c, float t)
-        {
-            V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized(), side = dir.Orthogonal();
-            float r = b.Radius;
-            var ember = new Rgba(0.85f, 0.2f, 0.05f);
-            float soft = FireballSoftness();  // the haze and trail thin out as more fireballs fly together
-            for (int k = 0; k < 6; k++)  // the trail: puffs of flame falling behind and cooling
-            {
-                float f = MathX.Fmod(t * 3.5f + k / 6f + b.Id * 0.13f, 1f);
-                V2 at = b.Pos - dir * (r * 0.4f + f * r * 2.6f) + side * (Mathf.Sin(t * 13f + k * 2.1f) * r * 0.35f * f);
-                Circle(at, r * (0.75f - 0.45f * f), c.Mix(ember, f).WithAlpha(0.75f * soft * (1f - f)), 10);
-            }
-            Circle(b.Pos, r * (1.6f + 0.1f * Mathf.Sin(t * 25f + b.Id)), c.WithAlpha(0.22f * soft), 16);  // heat haze
-            Circle(b.Pos, r, c, 16);
-            Circle(b.Pos + dir * (r * 0.15f), r * 0.65f, new Rgba(1f, 0.78f, 0.3f), 14);
-            Circle(b.Pos + dir * (r * 0.25f), r * 0.32f, new Rgba(1f, 0.97f, 0.8f), 10);
-        }
-
         int fireballsFrame = -1;
         float fireballsSoft = 1f;
 
@@ -158,19 +139,9 @@ namespace Arena
                 DrawBoulder(b, c, t);
                 return;
             }
-            if (b.Kind == Defs.FireballShot)
+            if (Game.IsBallShot(b.Kind))
             {
-                DrawFireball(b, c, t);
-                return;
-            }
-            if (b.Kind == Defs.WaterballShot)
-            {
-                DrawWaterball(b, c, t);  // ElementBallLook.cs
-                return;
-            }
-            if (b.Kind == Defs.EarthballShot)
-            {
-                DrawEarthball(b, c, t);
+                DrawBallShot(b, t);  // the Fireball, Waterball and Earthball (BallChargeLook.cs)
                 return;
             }
             if (b.Kind == Defs.WaterJet)

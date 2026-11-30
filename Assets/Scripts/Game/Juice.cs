@@ -226,6 +226,7 @@ namespace Arena
             dtVis.Clear();  // DeployTurretLook.cs
             coverGhost.Clear();  // DeployableCoverLook.cs
             fangTrails.Clear();  // DragonFangLook.cs
+            kunaiThrown.Clear(); kunaiLastId.Clear();
             decoySeen.Clear(); duelLastAt.Clear();  // DuelistBodyLook.cs
             floorLast.Clear(); floorVel.Clear();  // FloorGridLook.cs
             stepDue.Clear();  // FloorStylesLook.cs
@@ -764,6 +765,11 @@ namespace Arena
         /// One shot this frame: its muzzle flash when it's new, then its trail and emissions.
         void SeeShot(Bullet b, float dt)
         {
+            if (b.Kind == Defs.DragonFang)
+            {
+                OnKunaiThrow(b);  // the throwing arm whips and the hand empties; the fang draws its own dragon, no trail here (DragonFangLook.cs)
+                return;
+            }
             if (b.Kind == Defs.RodentShot || b.Kind == Defs.Senbon || b.Kind == Defs.PaperCrane)
                 return;  // a Rodent Minigun rodent (or a Senbon Seekers needle, which draws its own ink tail): no flash, trail or spark; it scampers off on its own (RodentMinigunLook.cs)
             ShotSeen s;

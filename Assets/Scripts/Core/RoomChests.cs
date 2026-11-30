@@ -8,6 +8,9 @@ namespace Arena
     public static partial class Expansion
     {
         public static int RoomChestChance = 30;  // percent (a field: tests set it): a placed piece or opened mystery room holds a chest
+        /// Percent (a field: tests set it): a placed piece or opened mystery room also holds a Gadget chest, rolled apart from its room chest
+        /// (owner Nov 30: gadgets come only from chests now, no kill drops).
+        public static int GadgetChestChance = 35;
 
         /// How often each ChestKind turns up (by ChestKind order: Upgrade, Gold, Vector, Relic, Piece, Buildable, Gadget): the better the chest, the rarer.
         public static readonly int[] RoomChestWeights = { 8, 30, 25, 3, 16, 10, 8 };
@@ -19,6 +22,9 @@ namespace Arena
                 return null;
             return RollChestKind(rng);
         }
+
+        /// Whether a new room holds a Gadget chest besides its room chest (GadgetChestChance).
+        public static bool RollGadgetChest(DetRandom rng) => rng.Int(100) < GadgetChestChance;
 
         /// A chest kind by rarity (RoomChestWeights): what a Loot piece guarantees, and what a room's chest roll holds.
         public static ChestKind RollChestKind(DetRandom rng)
@@ -70,7 +76,36 @@ namespace Arena
             if (!IsHost || made == null || made.Count == 0)
                 return;
             var cells = Expansion.CellMiddles(made);
-            V2 at = cells[rng.Int(cells.Count)];
+            AddRoomChestNode(cells[rng.Int(cells.Count)], what, kind);
+        }
+
+        /// Host: a new basic piece or mystery room may also hold a Gadget chest (Expansion.RollGadgetChest), in a cell no other chest, relic or
+        /// shrine stands in (none if every cell is taken).
+        void RollGadgetChest(IList<ExpansionRoom> made, string what)
+        {
+            if (!IsHost || made == null || made.Count == 0)
+                return;
+            var rng = new DetRandom(expandSeed * 577 + Expanded.Count * 41 + Nodes.Count * 17 + made[0].X * 5 + made[0].Y * 11 + Wave * 3);
+            if (!Expansion.RollGadgetChest(rng))
+                return;
+            var cells = Expansion.CellMiddles(made);
+            int start = rng.Int(cells.Count);
+            for (int i = 0; i < cells.Count; i++)
+            {
+                V2 at = cells[(start + i) % cells.Count];
+                var spot = Expansion.NodeSpotIn(Expanded, new MapNode { X = (short)at.X, Y = (short)at.Y, Kind = NodeKind.Chest }, null);
+                bool taken = false;
+                foreach (var nd in Nodes)
+                    taken |= Expansion.CentresInRoom(nd.Kind) && Expansion.NodeSpotIn(Expanded, nd, null).DistanceTo(spot) < Expansion.GridCell / 2f;
+                if (taken)
+                    continue;
+                AddRoomChestNode(at, what, ChestKind.Gadget);
+                return;
+            }
+        }
+
+        void AddRoomChestNode(V2 at, string what, ChestKind kind)
+        {
             Nodes.Add(new MapNode { X = (short)at.X, Y = (short)at.Y, Kind = NodeKind.Chest, Rule = (byte)((int)kind + 1) });
             DoLog("the " + what + " holds a " + kind + " chest at " + (int)at.X + "," + (int)at.Y);
             expWorld = null;  // (its chest stands where the rebuilt world says: TickNodes, after the caller builds the room)

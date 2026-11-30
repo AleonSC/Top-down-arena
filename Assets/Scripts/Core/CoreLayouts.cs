@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// The core's floor plans (Docs/Mockups/core-layouts.html): ten hand-made layouts for the
-    /// Grid run's 3 x 3 cell core. Each keeps the 12 door spots and the boss gate's floor in the middle clear.
+    /// Grid run's 3 x 2 cell core. Each keeps the 10 door spots and the boss gate's floor in the middle clear.
     /// Walls are the only hard obstacles (a pillar is a square wall block, one or two squares); every other obstacle is crates, always a
     /// pair, a 2 x 2 block, or a heavy pair. Everything sits on the 50 px floor grid (RoomTraps.Tile; the core's corner is on it): walls
     /// one square thick with their edges on grid lines, crates one to a square on its middle.
@@ -15,12 +15,12 @@ namespace Arena
         public CoreLayoutId Id;
         public string Name, Blurb;
         public bool Turned;     // false: Pieces are the top-left quarter, mirrored to all four; true: the left half, turned 180 degrees for the right
-        public int[][] Pieces;  // in the core's own frame (0..1800 x 0..1800): {0, x, y, w, h} wall, {1, x, y, r} pillar, {2, x, y} crate, {3, x, y} heavy crate
+        public int[][] Pieces;  // in the core's own frame (0..1800 x 0..1200): {0, x, y, w, h} wall, {1, x, y, r} pillar, {2, x, y} crate, {3, x, y} heavy crate
     }
 
     public static class CoreLayouts
     {
-        public const int W = 1800, H = 1800;  // the core: 3 x 3 cells
+        public const int W = 1800, H = 1200;  // the core: 3 x 2 cells
         public const int GateClear = 260;      // nothing within this of the core's middle (the boss gate and the boss fight's floor)
         public const int LaneHalf = 110, LaneDeep = 240;  // each door spot's lane: this wide either side, this deep into the room
 
@@ -29,25 +29,25 @@ namespace Arena
         public static readonly CoreLayout[] All =
         {
             new CoreLayout { Id = CoreLayoutId.Colonnade, Name = "Colonnade", Turned = false, Blurb = "A nave of pillar rows leads from every door to the gate. Short screens and crate stacks make side aisles to flank down.",
-                Pieces = new[] { P(0, 100, 550, 50, 200), P(0, 50, 450, 100, 50), P(0, 250, 300, 50, 50), P(0, 400, 300, 50, 50), P(0, 800, 300, 50, 50), P(0, 300, 500, 50, 50), P(0, 500, 500, 50, 50), P(0, 700, 500, 50, 50), P(0, 300, 700, 50, 50), P(2, 525, 725), P(2, 575, 725), P(3, 475, 675), P(3, 525, 675), P(2, 75, 725) } },
+                Pieces = new[] { P(0, 500, 100, 50, 50), P(0, 700, 100, 50, 50), P(0, 500, 200, 50, 50), P(0, 700, 200, 50, 50), P(0, 300, 250, 50, 100), P(0, 500, 300, 50, 50), P(0, 300, 400, 50, 50), P(0, 500, 400, 50, 50), P(0, 100, 500, 50, 50), P(0, 300, 500, 50, 50), P(0, 500, 500, 50, 50), P(2, 675, 325), P(2, 725, 325), P(2, 125, 475), P(2, 175, 475), P(3, 375, 575), P(3, 425, 575) } },
             new CoreLayout { Id = CoreLayoutId.Citadel, Name = "Citadel", Turned = false, Blurb = "Two broken rings of wall round the gate. The outer ring opens at the middle doors; the inner one only at the corners, so the fight spirals in.",
-                Pieces = new[] { P(0, 450, 550, 200, 50), P(0, 450, 550, 50, 200), P(0, 50, 550, 100, 50), P(0, 450, 550, 50, 50), P(2, 275, 275), P(2, 325, 275), P(2, 275, 475), P(2, 325, 475), P(2, 275, 525), P(2, 325, 525), P(2, 575, 475), P(2, 625, 475) } },
+                Pieces = new[] { P(0, 500, 150, 200, 50), P(0, 250, 250, 200, 50), P(0, 250, 300, 50, 150), P(0, 450, 350, 200, 50), P(0, 450, 400, 50, 100), P(3, 75, 125), P(3, 125, 125), P(2, 325, 475), P(2, 375, 475), P(2, 525, 525), P(2, 575, 525) } },
             new CoreLayout { Id = CoreLayoutId.CircuitBoard, Name = "Circuit Board", Turned = false, Blurb = "Thin traces wired between pads, a chip block on each side of the top middle. Lots of long sight lines broken at right angles.",
-                Pieces = new[] { P(0, 350, 300, 50, 200), P(0, 400, 500, 250, 50), P(0, 50, 550, 50, 50), P(0, 200, 700, 250, 50), P(2, 625, 575), P(2, 575, 575), P(2, 125, 525), P(2, 175, 525), P(2, 375, 675), P(2, 475, 725), P(2, 575, 375), P(2, 625, 375), P(2, 575, 425), P(2, 625, 425), P(2, 525, 825), P(2, 575, 825) } },
+                Pieces = new[] { P(0, 450, 100, 200, 50), P(0, 600, 150, 50, 100), P(0, 250, 250, 300, 50), P(0, 500, 300, 50, 100), P(0, 250, 400, 50, 150), P(0, 50, 450, 100, 100), P(2, 625, 375), P(2, 675, 375), P(2, 525, 475), P(2, 575, 475), P(3, 325, 575), P(3, 375, 575) } },
             new CoreLayout { Id = CoreLayoutId.Bastions, Name = "Bastions", Turned = false, Blurb = "A walled fort in each quarter, open toward the gate, with crates inside to hold. Flank walls along the edges stop easy wraps round them.",
-                Pieces = new[] { P(0, 150, 600, 200, 50), P(0, 450, 400, 50, 100), P(0, 750, 250, 50, 200), P(2, 425, 625), P(2, 475, 625), P(3, 275, 475), P(2, 525, 725), P(2, 575, 725), P(3, 625, 325), P(3, 675, 325), P(2, 775, 575), P(2, 825, 575), P(2, 575, 475), P(2, 625, 475) } },
+                Pieces = new[] { P(0, 550, 150, 150, 50), P(0, 300, 300, 250, 50), P(0, 300, 350, 50, 150), P(0, 50, 550, 100, 50), P(2, 525, 75), P(2, 575, 75), P(3, 425, 425), P(3, 475, 425), P(2, 475, 525), P(2, 525, 525) } },
             new CoreLayout { Id = CoreLayoutId.Terraces, Name = "Terraces", Turned = false, Blurb = "Stepped walls run like stairs down toward the gate, one big flight and one small per quarter. Every step is a corner to peek from.",
-                Pieces = new[] { P(0, 250, 400, 50, 100), P(0, 250, 500, 200, 50), P(0, 400, 500, 50, 100), P(0, 400, 600, 150, 50), P(0, 450, 250, 200, 50), P(0, 600, 250, 50, 100), P(0, 600, 350, 150, 50), P(2, 525, 725), P(2, 575, 725), P(2, 675, 525), P(2, 725, 525), P(2, 275, 575), P(2, 325, 575) } },
+                Pieces = new[] { P(0, 550, 100, 100, 50), P(0, 600, 150, 100, 50), P(0, 650, 200, 50, 50), P(0, 250, 250, 150, 50), P(0, 350, 300, 50, 50), P(0, 350, 350, 150, 50), P(0, 450, 400, 50, 50), P(0, 450, 450, 150, 50), P(2, 525, 325), P(2, 575, 325), P(2, 125, 525), P(2, 175, 525), P(3, 275, 575), P(3, 325, 575) } },
             new CoreLayout { Id = CoreLayoutId.ShatteredPlaza, Name = "Shattered Plaza", Turned = true, Blurb = "Broken shards of wall in stepped diagonals and fallen pillar rubble. Turned 180° instead of mirrored, so each side reads differently.",
-                Pieces = new[] { P(0, 100, 500, 100, 50), P(0, 150, 550, 100, 50), P(0, 200, 600, 100, 50), P(0, 300, 600, 50, 50), P(0, 400, 250, 100, 50), P(0, 500, 300, 50, 150), P(0, 50, 1250, 150, 50), P(0, 450, 1300, 200, 50), P(0, 600, 1150, 50, 200), P(0, 250, 850, 100, 100), P(0, 700, 600, 50, 50), P(0, 750, 1450, 50, 50), P(2, 375, 925), P(2, 425, 925), P(3, 275, 325), P(2, 525, 825), P(2, 575, 825), P(2, 375, 1475), P(2, 425, 1475), P(3, 775, 1525), P(3, 825, 1525), P(2, 825, 325), P(2, 875, 325) } },
+                Pieces = new[] { P(0, 500, 100, 100, 50), P(0, 550, 150, 100, 50), P(0, 250, 250, 100, 50), P(0, 300, 300, 100, 50), P(0, 550, 350, 50, 50), P(0, 100, 450, 50, 50), P(0, 100, 500, 100, 50), P(0, 350, 700, 50, 50), P(0, 350, 750, 100, 50), P(0, 700, 850, 50, 50), P(0, 600, 900, 100, 50), P(0, 500, 1000, 100, 50), P(2, 425, 525), P(2, 475, 525), P(3, 325, 675), P(3, 375, 675), P(2, 475, 875), P(2, 525, 875), P(2, 525, 1075), P(2, 575, 1075), P(2, 75, 1125), P(2, 125, 1125) } },
             new CoreLayout { Id = CoreLayoutId.HedgeMaze, Name = "Hedge Maze", Turned = false, Blurb = "A maze ring round an open middle. Crates sit in the dead ends; the gate floor stays clear for bosses.",
-                Pieces = new[] { P(0, 250, 300, 50, 200), P(0, 100, 550, 300, 50), P(0, 350, 450, 50, 150), P(0, 400, 300, 200, 50), P(0, 600, 300, 50, 150), P(0, 750, 400, 100, 50), P(0, 50, 700, 150, 50), P(0, 450, 600, 50, 200), P(0, 300, 750, 200, 50), P(2, 625, 575), P(2, 675, 575), P(2, 175, 675), P(2, 225, 675), P(3, 525, 375), P(3, 575, 375), P(2, 825, 275), P(2, 875, 275) } },
+                Pieces = new[] { P(0, 450, 100, 300, 50), P(0, 450, 150, 50, 100), P(0, 250, 250, 250, 50), P(0, 250, 300, 50, 150), P(0, 400, 350, 250, 50), P(0, 600, 400, 50, 100), P(0, 100, 500, 200, 50), P(2, 625, 225), P(2, 675, 225), P(2, 525, 475), P(2, 575, 475) } },
             new CoreLayout { Id = CoreLayoutId.Reactor, Name = "Reactor", Turned = false, Blurb = "A ring of pillars round the gate like a reactor core, spokes out to the walls and a big coolant tower in each quarter.",
-                Pieces = new[] { P(0, 450, 500, 100, 50), P(0, 450, 500, 50, 100), P(0, 900, 250, 50, 150), P(0, 550, 750, 50, 50), P(0, 650, 650, 50, 50), P(0, 750, 550, 50, 50), P(2, 375, 425), P(2, 425, 425), P(2, 375, 475), P(2, 425, 475), P(3, 275, 625), P(3, 325, 625) } },
+                Pieces = new[] { P(0, 600, 100, 50, 100), P(0, 700, 250, 50, 50), P(0, 850, 250, 50, 50), P(0, 300, 300, 100, 100), P(0, 650, 350, 50, 50), P(0, 50, 450, 150, 50), P(0, 550, 500, 50, 50), P(0, 400, 550, 50, 50), P(2, 325, 425), P(2, 375, 425), P(3, 125, 575), P(3, 175, 575) } },
             new CoreLayout { Id = CoreLayoutId.Trenches, Name = "Trenches", Turned = true, Blurb = "Long trench walls cross the room in staggered rows with gaps to push through. Crate lines sit behind each trench.",
-                Pieces = new[] { P(0, 550, 350, 350, 50), P(0, 50, 650, 100, 50), P(0, 250, 650, 400, 50), P(0, 50, 1150, 350, 50), P(0, 500, 1150, 150, 50), P(0, 550, 1400, 350, 50), P(0, 400, 900, 50, 50), P(2, 125, 475), P(2, 175, 475), P(2, 125, 525), P(2, 175, 525), P(3, 325, 725), P(3, 375, 725), P(2, 75, 1075), P(2, 125, 1075), P(2, 75, 1125), P(2, 125, 1125), P(2, 575, 1375), P(2, 625, 1375), P(2, 775, 1475), P(2, 825, 1475), P(2, 475, 525), P(2, 525, 525), P(2, 275, 1275), P(2, 325, 1275) } },
+                Pieces = new[] { P(0, 450, 150, 250, 50), P(0, 250, 250, 300, 50), P(0, 650, 250, 200, 50), P(0, 50, 450, 200, 50), P(0, 400, 450, 200, 50), P(0, 150, 700, 250, 50), P(0, 500, 700, 150, 50), P(0, 350, 850, 250, 50), P(0, 650, 900, 200, 50), P(0, 450, 950, 50, 50), P(0, 450, 1000, 250, 50), P(2, 375, 325), P(2, 425, 325), P(2, 675, 325), P(2, 725, 325), P(2, 125, 525), P(2, 175, 525), P(3, 275, 775), P(3, 325, 775), P(2, 525, 1075), P(2, 575, 1075) } },
             new CoreLayout { Id = CoreLayoutId.Pinball, Name = "Pinball", Turned = false, Blurb = "Bumper pillars of every size and short deflector walls. Hard to line up shots, easy to dodge round: good for swarm waves.",
-                Pieces = new[] { P(0, 450, 300, 50, 50), P(0, 50, 550, 50, 50), P(0, 550, 450, 100, 100), P(0, 750, 400, 50, 50), P(3, 375, 725), P(3, 425, 725), P(2, 375, 575), P(2, 425, 575), P(2, 325, 525), P(2, 375, 525), P(2, 525, 725), P(2, 575, 725) } },
+                Pieces = new[] { P(0, 600, 150, 50, 50), P(0, 600, 250, 150, 50), P(0, 450, 300, 50, 50), P(0, 300, 350, 100, 100), P(0, 150, 450, 100, 100), P(0, 450, 500, 50, 50), P(0, 400, 550, 50, 50), P(2, 525, 75), P(2, 575, 75), P(2, 475, 475), P(2, 525, 475), P(3, 75, 575), P(3, 125, 575) } },
         };
 
         public static CoreLayout Get(CoreLayoutId id) => id < CoreLayoutId.None ? All[(int)id] : null;

@@ -14,7 +14,7 @@ static partial class Program
         List<ExpansionRoom> rooms = null;
         World w = null;
         int first = core.Count + 1;
-        foreach (var shape in new[] { PieceShape.Domino, PieceShape.TetL, PieceShape.TetI })
+        foreach (var shape in new[] { PieceShape.Domino, PieceShape.TetL, PieceShape.TetI, PieceShape.TriL })
         {
             foreach (var o in Expansion.PlacementsFor(core, shape))
             {
@@ -22,11 +22,11 @@ static partial class Program
                 l.AddRange(o.Rooms.Select(q => PieceMods.ApplyRoom(q, PieceMods.OneWay.Set(0, 1))));
                 var tw = Expansion.Build(l, Expansion.GridCoreCuts());
                 int outs = tw.Doors.Count(d => (d.A >= first) != (d.B >= first));
-                if (outs >= 3) { rooms = l; w = tw; break; }
+                if (outs >= 2) { rooms = l; w = tw; break; }
             }
             if (w != null) break;
         }
-        Check(w != null, "a piece beside the core has three or more doors");
+        Check(w != null, "a piece beside the core has two or more doors (the 3 x 2 core: one each to two of its rooms)");
         if (w == null) return;
         Func<World, int, List<RoomDoor>> outsOf = (wd, from) => wd.Doors.Where(d => (d.A >= from) != (d.B >= from)).ToList();
         var outs0 = outsOf(w, first);

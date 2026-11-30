@@ -18,6 +18,7 @@ namespace Arena
         ArcFork,
         ArcLink,
         ArcTag,
+        BallBurst,  // a Fireball, Waterball or Earthball ending (Pos = where, Pos2 = (its shot kind, its charge), Radius = the burst's reach, or the ball's size when it only burns out; Core/BallCharge.cs, Game/BallChargeLook.cs)
         BambooGrove,  // BambooGrove: the Tank Ninja's Bamboo Grove for its life (Pos = the middle, Pos2 = (the caster's id, the fence's life), Radius = its radius; Core/BambooGrove.cs, Game/BambooGroveLook.cs)
         BarrierPush,  // an enemy bounced off a Tank Soldier's Barrier (Pos = where it touched, Pos2 = the bubble's centre, Radius = its radius; Core/Barrier.cs, Game/BarrierLook.cs)
         BathHeal,
@@ -731,6 +732,7 @@ namespace Arena
         public float BloodletCd;                      // host: until Bloodletting can go again (AcupunctureNeedles.cs)
         public V2 KunaiMark;                          // Dragon Fang Kunai: where it bit last or stopped, to blink to (replicated)
         public float KunaiMarkT;                      //   for this much longer (replicated)
+        public float FangBuffer;                      // host: a Dragon Fang click kept this much longer, to throw once one is ready (DragonFang.cs)
         public int KunaiCount;                        // host: kunai thrown (every KunaiShadowEvery-th is a shadow kunai)
         public int Light;                             // Lightbringer: its light gauge, hits landed toward a Radiant Noon or a Sunlance (replicated; Lightbringer.cs)
         public int Combo;                             // Twin Blades and Censer: the chain step last thrown, 1 to 5 (0: the next is the first), in the low 3 bits, and a count of steps thrown above them (replicated; your own game steps you forward when the count changes); ComboT: until the chain starts over (host)
@@ -1109,6 +1111,7 @@ namespace Arena
         public float Cinder = Game.CinderMax;  // Wyvern Staff: the Cinder meter (replicated; WyvernStaff.cs)
         public float WyvSlamCd, WyvTick, WyvFoes;  // host: the Wyrm Slam cooling down, the breath's next tick, enemies in the gale (WyvernStaff.cs)
         public float RivetReadyAt;  // host: when the Rivet Gun's Rivet Fan is ready again, on the host clock (RivetGun.cs)
+        public float SwirlReadyAt;  // host: when a ball weapon's Swirl is ready again, on the host clock (BallCharge.cs)
         public float BumbleCd;  // host: the Bumble Remote's Swarm Burst cooling down (BumbleRemote.cs)
         public float HoneyFill = Game.HoneyMax;  // Honeybee Staff: the honey meter (replicated; HoneybeeStaff.cs)
         public bool HoneyOn;                   // Honeybee Staff: spraying (replicated)
@@ -1487,6 +1490,10 @@ namespace Arena
         public bool HasPrev;
         public float AngVel, Life, Radius, Dmg;
         public float Life0;       // its lifetime when fired (for drawing it aging: the Flamethrower's flames)
+        public float Charge;      // replicated: a Fireball, Waterball or Earthball's charge, 0 a tap to 1 full (its size: BallCharge.cs)
+        public bool Swirl;        // replicated: a ball swirling round its owner (the balls' Alt), from SwirlA0 (BallCharge.cs)
+        public float SwirlA0;     // the angle round its owner a swirling ball started at (clients: from its Vel)
+        public System.Collections.Generic.HashSet<int> Swept;  // host: the enemies a swirling ball has hit (each once)
         public int Owner, Pierce, LastHit;
         public int PrevHit;       // host: the enemy hit before LastHit, so a piercing shot inside two overlapping enemies doesn't hit them by turns
         public int Shooter;       // host only: the enemy that fired it, when known (0: not known); the Juggernaut Suit's flak goes back at it

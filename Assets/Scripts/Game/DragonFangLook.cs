@@ -9,6 +9,9 @@ namespace Arena
     ///     Pos2.Y, the bites so far): longer, wider, hotter; legs from the 4th bite, a fire mane from the 8th, white-hot at the 12th.
     ///   - DrawDragonFangFx (WorldEffects): a bite's flash and snapping jaws; Pos2.Y 0 is the dragon fading in embers.
     /// With Visual effects off: the kunai, a short orange trail and a plain ring a bite.
+    /// The throw (Quick Draw, mockup claude.ai artifact "Kunai Throw Feel", look B; Visual effects on): the arm whips out and
+    /// back (KunaiHandPose), you lean into it (KunaiLeanPx), the hand is empty until the next kunai flicks into it
+    /// (KunaiInHand), and stays empty with two out.
     public partial class ArenaApp
     {
         class FangTrail
@@ -75,6 +78,64 @@ namespace Arena
             }
             FangBody(path, 100f + 380f * f, f, t);
             DrawFangDragon(fangPts, f, t, tr.Snap / 0.18f);
+        }
+
+        readonly Dictionary<int, float> kunaiThrown = new Dictionary<int, float>();  // juiceClock of each player's last throw
+        readonly Dictionary<int, int> kunaiLastId = new Dictionary<int, int>();       // and the bullet id of that throw
+        const float KunaiWhip = 0.18f, KunaiGone = 0.12f, KunaiPop = 0.1f, KunaiLean = 4f;
+
+        /// A Dragon Fang has just left this player's hand (Juice.cs SeeShot).
+        /// Each frame for each Dragon Fang (Juice.cs SeeShot): a newer one than this player's last, freshly thrown, is a throw.
+        /// (Not by distance from the hand: at its launch speed a client may first see it well out.)
+        void OnKunaiThrow(Bullet b)
+        {
+            Player owner;
+            int last;
+            if (!game.Players.TryGetValue(b.Owner, out owner) || kunaiLastId.TryGetValue(owner.Id, out last) && b.Id <= last)
+                return;
+            kunaiLastId[owner.Id] = b.Id;
+            if (b.Life > owner.Weapon.Life - 0.25f)  // (not one already out when this screen joined)
+                kunaiThrown[owner.Id] = juiceClock;
+        }
+
+        /// Seconds since this player's last throw (99 with Visual effects off or never).
+        float KunaiAge(Player p)
+        {
+            float at;
+            return Juicy && kunaiThrown.TryGetValue(p.Id, out at) ? juiceClock - at : 99f;
+        }
+
+        /// The whip, 0 -> 1 -> 0 over KunaiWhip after a throw.
+        float KunaiWhipK(Player p)
+        {
+            float a = KunaiAge(p);
+            return a < KunaiWhip ? Mathf.Sin(MathX.Pi * a / KunaiWhip) : 0f;
+        }
+
+        /// The throwing hand whips forward and across.
+        void KunaiHandPose(Player p, ref float rhx, ref float rhy)
+        {
+            float w = KunaiWhipK(p);
+            rhx += 9f * w;
+            rhy -= 7f * w;
+        }
+
+        /// How far the body leans into a throw, px along the aim.
+        float KunaiLeanPx(Player p) => KunaiLean * KunaiWhipK(p);
+
+        /// How much of the held kunai shows: 0 just thrown or with DragonFangOutMax out, popping back to 1 as the next is ready.
+        float KunaiInHand(Player p)
+        {
+            if (!Juicy)
+                return 1f;
+            int n = 0;
+            foreach (var b in game.Bullets.Values)
+                if (b.Owner == p.Id && b.Kind == Defs.DragonFang)
+                    n++;
+            if (n >= Game.DragonFangOutMax)
+                return 0f;
+            float back = Mathf.Max(KunaiGone, p.Weapon.FireInterval - KunaiPop);
+            return Mathf.Clamp01((KunaiAge(p) - back) / KunaiPop);
         }
 
         void PruneFangTrails()

@@ -1286,7 +1286,7 @@ static partial class Shot {
     MammothFallScene();  // MAMMOTH=<s since the cast> (ShotMammothFall.cs)
     BroodQueenScene();  // BROOD=<s since the cast> (ShotBroodQueen.cs)
     RocketDropScene();  // ROCKETDROP=<s since the cast> [ROCKETCAP=1]: the DPS Soldier's Rocket Drop (ShotRocketDrop.cs)
-    DragonFangScene();  // FANG=<bites> [FANGAFTER=<s>]: the DPS Ninja's Dragon Fang Kunai (ShotDragonFang.cs)
+    DragonFangScene();  // FANG=<bites> [FANGAFTER=<s>] [FANGTHROW=<s>]: the DPS Ninja's Dragon Fang Kunai (ShotDragonFang.cs)
     HazardFoamScene();  // FOAM=<s since the cast> [FOAMCAP=1] [FOAMFIZZ=1]: the Healer Soldier's Hazard Foam (ShotHazardFoam.cs)
     BloodRitualScene();  // RITUAL=<s since the cast> [RITUALCAP=1]: the DPS Hemomancer's Blood Ritual (ShotBloodRitual.cs)
     KnightBannersScene();  // BANNER=aegis|pilgrim|war [BANNERT=<s>] [BANNERCAP=1]: the Knight banner ultimates (ShotKnightBanners.cs)
@@ -1294,6 +1294,7 @@ static partial class Shot {
     ForbiddenPathScene();  // FORBIDDEN=<s since the cast> (ShotForbiddenPath.cs)
     HoneyRaidScene();  // HONEY=<s since the cast> [HONEYCAP=1]: the Healer Summoner's Honey Raid (ShotHoneyRaid.cs)
     SleepyCatScene();  // CAT=<s since the cast> [CATCAP=1]: the Healer Summoner's Sleepy Cat (ShotSleepyCat.cs)
+    BallsScene();  // BALLS=<s> [BALLKIND=<WeaponId>] [BALLHOLD=<s>]: the Fireball and its variants (ShotBalls.cs)
     MyDomainScene();  // DOMAIN=<s since the cast> [DOMAINCAP=1]: the Tank Arcanist's My Domain (ShotMyDomain.cs)
     TortoiseOracleScene();  // ORACLE=<s since the cast> [ORACLECAP=1]: the Healer Summoner's Tortoise Oracle (ShotTortoiseOracle.cs)
     CloneMedicsScene();  // CLONEMEDICS=<s since the cast> [CMHP=<0-1>]: the Healer Ninja's Shadow Clone Medics (ShotCloneMedics.cs)
@@ -3036,7 +3037,7 @@ static partial class Shot {
       V2[] eAt = { new V2(500f, 470f), new V2(430f, 430f), new V2(700f, 640f), new V2(800f, 300f) };
       for (int k = 0; k < ee.Count; k++) { ee[k].Pos = ee[k].Disp = k < eAt.Length ? eAt[k] : new V2(1400f, 120f + 60f * k); ee[k].SpawnT = 0f; ee[k].Spawning = false; }
       for (int k = 0; k < 2 && k < ee.Count; k++) { ee[k].WetT = 4f; ee[k].Wet = true; ee[k].WetPeak = 4f; ee[k].WetLeft = 3f - k; }
-      if (ee.Count > 2) { ee[2].StunT = ee[2].FrozenT = 0.6f; ee[2].Dazed = true; gm.Effects.Add(new Effect { Kind = FxKind.Debris, Pos = ee[2].Pos, Pos2 = ee[2].Pos, Color = Defs.BulletColor(Defs.EarthballShot), Radius = Game.EarthRubble, Dur = 0.45f, T = 0.08f }); }
+      if (ee.Count > 2) { ee[2].StunT = ee[2].FrozenT = 0.6f; ee[2].Dazed = true; gm.Effects.Add(new Effect { Kind = FxKind.Debris, Pos = ee[2].Pos, Pos2 = ee[2].Pos, Color = Defs.BulletColor(Defs.EarthballShot), Radius = Game.RubbleFull, Dur = 0.45f, T = 0.08f }); }
     }
     if (Environment.GetEnvironmentVariable("HEMO") != null) {
       // Bleed drops: enemies with 1 to 4 bleed stacks (4 is one short of the Needle Swarm's burst).

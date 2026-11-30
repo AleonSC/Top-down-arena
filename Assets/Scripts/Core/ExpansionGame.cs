@@ -121,7 +121,7 @@ namespace Arena
         /// the killer's own, like their copy of any vector pickup).
         void GrantVectorKill(Player killer, V2 at)
         {
-            if (ExpandingOn && killer != null && killer.Run.Kills > 0 && killer.Run.Kills % VectorKillEvery == 0)
+            if (ExpandingOn && killer != null && killer.Run.Kills > 0 && killer.Run.Kills % VectorKillEvery == 0 && !VectorsFull(killer.Id))
                 AddCoin(killer.Id, 1, true, at, 10f, 14f);  // (the killer's own reward: theirs alone, not a copy each)
         }
 

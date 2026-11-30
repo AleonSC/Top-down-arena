@@ -1255,7 +1255,6 @@ namespace Arena
                 DashT = 0f;
             else if (DashT > 0f)
             {
-                KickReachOn(me, dt);  // a Dodge ending just short of a wall reaches on to it (Dodge.cs)
                 DashT -= dt;
                 me.Pos += DashDir * dashSpeed * dt;
                 bool iceDash = OnPathOf(PathId.FrozenLake) || FloorAt(me.Pos) == PathId.FrozenLake;
@@ -1323,7 +1322,7 @@ namespace Arena
             {
                 V2 kickWant = me.Pos;
                 me.Pos = PushOutOfProps(me.Pos, me.Def.HitR + PropPad);  // crates, barrels and a closed chest are solid (Props.cs)
-                WallKick(me, kickWant);  // a Dodge into it bounces off (Dodge.cs)
+                WallKick(me, kickWant);  // a Dodge into it stops and refunds (Dodge.cs)
             }
             if (!me.Downed && FoamUp())
                 me.Pos = PushOutOfFoam(me.Pos, me.Def.HitR + PropPad);  // Hazard Foam is solid to allies too (HazardFoam.cs)
@@ -1609,7 +1608,7 @@ namespace Arena
             V2 edgeWant = RoomsHold(before, me.Pos, me.Def.BodyR);  // (a room locks behind you: Rooms.cs)
             me.Pos = KeepInArena(edgeWant, me.Def.BodyR);
             if (Walled)
-                WallKick(me, edgeWant);  // a Dodge into the arena's wall bounces off (Dodge.cs)
+                WallKick(me, edgeWant);  // a Dodge into the arena's wall stops and refunds (Dodge.cs)
             me.Pos = KeepInMarshalCircles(before, me.Pos, me.Def.BodyR);  // a Marshal's circle holds you (CourtFaction.cs)
             me.Pos = RoomsPortal(me.Pos, ref me.PortalT, dt, me.Def.BodyR);  // wraparound portals (Rooms.cs)
             if (me.Pos.FartherThan(before, 600f))
@@ -1837,9 +1836,12 @@ namespace Arena
                     w.Write(b.Vel);
                     w.Write(b.AngVel);
                     w.Write(b.Life);
-                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2)));
+                    bool ball = IsBallShot(b.Kind);
+                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2) | (ball ? 16 : 0) | (b.Swirl ? 32 : 0)));
                     if (b.Homing > 0f)
                         w.Write(b.Homing);
+                    if (ball)
+                        w.Write((byte)Math.Round(b.Charge * 255f));  // its size (BallCharge.cs)
                 }
                 session.Broadcast(Proto.End(w));
                 pendingSpawns.Clear();
@@ -2049,7 +2051,7 @@ namespace Arena
                     TickTwinAuto(p, dt);  // the guns aim and fire on their own, no trigger (TwinAuto.cs)
                 else if (p.Weapon.Id == WeaponId.ArcKnuckles)
                     TickKnuckleFire(p, dt);  // a click is a move, held repeats, the Quake Punch charges while held (ArcKnucklesBrawl.cs)
-                else if (p.Weapon.Id != WeaponId.RadiantOrb && p.Weapon.Id != WeaponId.StaticShock && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && p.Firing && !p.ParryActive && !p.RapierGuard && !p.HbSet && !p.RepelPull && !p.KusariWhirl && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
+                else if (p.Weapon.Id != WeaponId.RadiantOrb && p.Weapon.Id != WeaponId.StaticShock && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RapierGuard && !p.HbSet && !p.RepelPull && !p.KusariWhirl && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
                 {
                     p.FireCd = p.Weapon.FireInterval / FireRate(p);
                     FirePlayer(p);

@@ -6,7 +6,7 @@ namespace Arena
     /// The "WAVE n CLEARED" box between waves, in the lobby's CRT (look A, "One tube", of Docs/Mockups/crt-wave-cleared.html): one CRT
     /// tube where the old card was, with the title and the wave's two numbers, a row per player (kills, damage, damage taken, award
     /// tags and a ready mark), a Squad row, the next wave's enemy types and the road to the next boss, and along the bottom the Ready
-    /// key (Start wave n, on every tab), the Auto-ready switch, the status and the countdown. Colours come from CrtStyle.cs (they follow the CRT colour setting);
+    /// key (Next: readies you, on every tab), the Auto-ready switch, the status and the countdown. Colours come from CrtStyle.cs (they follow the CRT colour setting);
     /// the frame from RoundWindows.cs. Core side: Core/WaveReady.cs.
     public partial class ArenaApp
     {
@@ -20,6 +20,9 @@ namespace Arena
         const float WcStripAlpha = 0.6f;  // the minimized strip's panel: see-through
         const float WcStripKeyBack = 0.88f;  // the strip's keys sit on near-solid backs
         bool wcMin;                   // minimized to a strip at the top so you can walk to a shop or a chest (until the next break)
+        bool wcBuildAsked;            // this break's first look at the build map is done (it opens once, after the card picks, while you hold pieces)
+        bool wcAsk;                   // the build map is up under its BUILD NOW? box (Yes keeps you there, No goes to the report)
+        bool wcBackToMin;             // the build window was opened from the minimized strip: closing it goes back there, not to the report
         Rect wcStripHit;              // the strip's rect as last drawn (a click on it isn't a shot)
 
         static bool AutoReadyPref
@@ -36,7 +39,7 @@ namespace Arena
                 autoReadySent = -1;
                 return;
             }
-            TickWcSteps();
+            TickWcSteps(me);
             if (game.State == MatchState.Intermission)  // the host shows your status chip from this (Core/WaveReady.cs)
                 game.SetMyBreakUi(ExpandWindowUp ? Game.BreakUiBuild : ShopScreenUp(me) || game.ShopOpen && InPedestalShop(me) ? Game.BreakUiShop : wcMin ? Game.BreakUiOut : Game.BreakUiBox);
             int pref = (AutoReadyPref || game.Bot) && !WcHoldsAuto(me) ? 1 : 0;  // (a bot playing for you readies itself)  // Auto-ready only counts once you reach the Ready step
@@ -70,7 +73,10 @@ namespace Arena
         bool WcHoldsAuto(Player me) => game.State == MatchState.Intermission
             && (ExpandWindowUp || WaveBoxUp(me) && WcBuildAvail && !wcSawBuild && WcPieces(me) > 0);
 
-        void TickWcSteps()
+        /// The break's order (owner, Nov 30): the card picks first, then the build map under a BUILD NOW? box (while you hold pieces in a
+        /// building round), then the report (the box); from there Minimize to walk the arena, or Next to ready up. Build reopens the map
+        /// from the box's tab or the strip at any time in the break, and closing it goes back to where you opened it from.
+        void TickWcSteps(Player me)
         {
             if (game.State != MatchState.Intermission)
             {
@@ -78,18 +84,34 @@ namespace Arena
                 wcSawWindow = false;
                 wcSawBuild = false;
                 wcMin = false;
+                wcBuildAsked = false;
+                wcAsk = false;
+                wcBackToMin = false;
                 return;
+            }
+            // Once the picks are done (the box would show now): open the build map with its question, once a break.
+            if (!wcBuildAsked && WaveBoxUp(me) && !LaunchHoldsBanner)
+            {
+                wcBuildAsked = true;
+                if (WcBuildAvail && WcPieces(me) > 0 && !game.Bot && !me.Ready)
+                {
+                    WcOpenBuild();
+                    wcAsk = true;
+                }
             }
             if (expOpen && game.ExpandOpen)
             {
+                if (!wcSawWindow)
+                    wcBackToMin = wcMin;  // (where closing it goes back to)
                 wcSawWindow = true;
                 wcSawBuild = true;
             }
             else if (wcSawWindow)
             {
                 wcSawWindow = false;
-                wcStep = 0;  // closing the build window (Close, Done · ready up, Decide later, Esc) folds the box into the strip
-                wcMin = true;  // at the top so you can walk the arena you built
+                wcAsk = false;
+                wcStep = 0;  // closing the build window (Done building, No, Esc) goes back to the report
+                wcMin = wcBackToMin;  // (or to the strip, when it was opened from there)
             }
         }
 
@@ -298,7 +320,7 @@ namespace Arena
                     DlFlatButton(wcHover, 6, rb, "TO THE GATE", CrtStyle.Dim, false, false);
                 else if (me.AutoReady)
                     DlFlatButton(wcHover, 6, rb, "AUTO-READY", CrtStyle.Dim, false, false);
-                else if (DlFlatButton(wcHover, 6, rb, me.Ready ? "READY" : "START  [" + key + "]", me.Ready ? Ui.Good : CrtStyle.Gold, me.Ready, true))
+                else if (DlFlatButton(wcHover, 6, rb, me.Ready ? "READY" : "NEXT  [" + key + "]", me.Ready ? Ui.Good : CrtStyle.Gold, me.Ready, true))
                     PressReady(me);
                 if (build && DlFlatButton(wcHover, 7, bb, "BUILD", WcPieces(me) > 0 && !wcSawBuild ? CrtStyle.Gold : CrtStyle.Ink, false, true))
                     WcOpenBuild();
@@ -585,7 +607,7 @@ namespace Arena
             string next = WcNextName();
             if (me.AutoReady)
                 DlProgramKey(wcHover, 5, WcStartKey(r), 12, "AUTO-READY", "Starts on its own", null, CrtStyle.Dim, 0f, wcFade, false);
-            else if (DlProgramKey(wcHover, 5, WcStartKey(r), 0, me.Ready ? "READY" : "START " + next, me.Ready ? "Waiting for the squad · again to undo" : "Ready up for the next wave",
+            else if (DlProgramKey(wcHover, 5, WcStartKey(r), 0, me.Ready ? "READY" : "NEXT", me.Ready ? "Waiting for the squad · again to undo" : "Ready up for " + next.ToLowerInvariant(),
                          key, me.Ready ? Ui.Good : CrtStyle.Gold, me.Ready ? 1f : 0f, wcFade, true))
                 PressReady(me);
             // Skipping the build is fine (pieces keep for later), but never by accident: the key says what it leaves in your hand.

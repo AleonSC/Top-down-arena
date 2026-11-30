@@ -3,6 +3,11 @@
 Status: **built, all five steps** (steps 1 and 4 no protocol change; steps 2, 3 and 5 protocol 414). Decided with the owner on Nov 18, 2026. Mockup (approximate HTML): https://claude.ai/artifact/3TnYbQxWmeuuRYe5tduhUn Build one step at a
 time ("start on step N").
 
+**Nov 30 update (owner):** the break now goes in order: card picks, then the build map opens once under a **BUILD NOW?** box
+(Yes keeps you there, No goes to the report; only while you hold pieces), then the report. The start key reads **NEXT** and readies
+you; the build window's one key is **Done building** (back to the report, or the strip if opened from there). Build still reopens the
+map from the box's tab or the strip any time in the break. Mockup: https://claude.ai/artifact/73aUbmVcRHn8LowSzdGX4y
+
 ## Why
 
 The break between waves (`Game/WaveClearedUi.cs`, `Core/WaveReady.cs`) is slow:
