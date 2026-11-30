@@ -87,7 +87,7 @@ namespace Arena
                 if (old.Kind == ZoneKind.TortoiseOracle && old.Owner == p.Id)
                     old.T = Math.Min(old.T, 0.01f);  // one each: a new cast replaces the old circle
             AddZone(ZoneKind.TortoiseOracle, p, target, cap ? ToRadiusMastered : ToRadius, ToTime);
-            BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.TortoiseOracle).Color, cap ? ToRadiusMastered : ToRadius, 0.6f, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, target, Kits.Get(ZoneKind.TortoiseOracle).Color, cap ? ToRadiusMastered : ToRadius, 0.6f, Sfx.OracleGong);
         }
     }
 }

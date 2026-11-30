@@ -316,7 +316,7 @@ namespace Arena
                 case AbilityId.WorldTree:  // Healer: Summoner
                 {
                     AddZone(ZoneKind.Grove, p, p.Pos, WorldTreeRadius, cap ? WorldTreeTimeMastered : WorldTreeTime);  // butterflies leave it in waves (WorldTree.cs)
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Grove).Color, WorldTreeRadius, 0.6f, Sfx.Summon);
+                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Grove).Color, WorldTreeRadius, 0.6f, Sfx.WorldTreeGrow);
                     break;
                 }
 
@@ -358,7 +358,7 @@ namespace Arena
                     }
                     p.LegionT = 10f;
                     p.FrenzyT = Math.Max(p.FrenzyT, 10f);  // your other minions frenzy
-                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.3f, 0.3f), 140f, 0.5f, Sfx.Roar);
+                    BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.3f, 0.3f), 140f, 0.5f, Sfx.LegionHowl);
                     break;
             }
         }

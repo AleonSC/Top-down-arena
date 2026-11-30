@@ -23,9 +23,13 @@ namespace Arena
                 return;
             float age = m.Duration - m.T, before = age - dt;
             if (before < dt * 0.5f || Math.Floor(age / PhoenixPulse) != Math.Floor(before / PhoenixPulse))
+            {
                 foreach (var q in Players.Values)
                     if (!q.Downed && q.Hp > 0f && q.Pos.CloserThan(m.Pos, PhoenixPulseRange))
                         Heal(q, q.MaxHp * PhoenixPulseHeal, owner);
+                if (before >= dt * 0.5f)
+                    BroadcastSound(Sfx.PhoenixPulse);  // (not on the cast: PhoenixCry)
+            }
         }
     }
 }

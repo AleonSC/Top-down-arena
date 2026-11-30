@@ -200,7 +200,7 @@ namespace Arena
             var z = AddZone(ZoneKind.MendingWeb, p, (a + b) * 0.5f, Math.Max(1f, ab.Length * 0.5f), WebLife + p.Stats.WebLifeBonus);
             z.Aim = (float)Math.Atan2(ab.Y, ab.X);
             z.Cap = cap;
-            BroadcastFx(FxKind.Ring, a, WebColor, 16f, 0.3f, Sfx.Summon);
+            BroadcastFx(FxKind.Ring, a, WebColor, 16f, 0.3f, Sfx.MendingWebSpin);
         }
 
         /// Host, every tick, for each web once it's built: heal allies in the band, slow and poison enemies in it.
