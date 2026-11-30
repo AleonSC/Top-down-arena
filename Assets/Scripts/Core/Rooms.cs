@@ -144,10 +144,7 @@ namespace Arena
                 at = RandomInRooms(radius + 30f, radius + 30f);
                 if (NearSolid(at, radius + 8f))
                     continue;
-                float nearest = float.MaxValue;
-                foreach (var p in Players.Values)
-                    if (!p.Downed)
-                        nearest = Math.Min(nearest, p.Pos.DistanceTo(at));
+                float nearest = NearestPlayerDist(at);  // (downed players too: SpawnRules.cs)
                 if (nearest < Rooms.SpawnClear)
                     continue;
                 found++;
