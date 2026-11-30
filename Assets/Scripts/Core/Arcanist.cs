@@ -63,12 +63,12 @@ namespace Arena
         internal static readonly WeaponDef[] ArcanistWeapons =
         {
             new WeaponDef { Id = WeaponId.OrbitShards, BotAlt = OrbitShardsBotAlt, BotAltHold = true, Range = (g, p, w, x) => ShardReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Tank, Choice = 0, Speed = ShardOut, Life = ShardReach / ShardOut,
-                Damage = 18f, FireInterval = 0.3f, BotRange = 260f, Companion = MinionKind.ArcShard, CompanionCount = 4, Name = "Orbit Shards", Sound = Sfx.SpellArcane,
+                Damage = 18f, FireInterval = 0.3f, BotRange = 260f, Companion = MinionKind.ArcShard, CompanionCount = 4, Name = "Orbit Shards", Sound = Sfx.ShardFling,
                 Desc = "Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.\n\nAlternative Fire: Hold to pull the shards in tight and catch every bullet, but you move slower; let go to fire the caught bullets back. Tap to drive the shards forward as one piercing lance.",
                 ExtraDesc = "+1 shard, and one more flung with each click" },
             new WeaponDef { Id = WeaponId.GlyphStylus, Range = (g, p, w, x) => GlyphReach, Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Healer, Choice = 0,
                 Speed = GlyphSpeed, Life = GlyphReach / GlyphSpeed, Damage = 6f,  // Damage: a Harm glyph's burn each second (GlyphStylus.cs)
-                FireInterval = 0.22f, BotRange = 380f, Companion = MinionKind.Glyph, CompanionCount = GlyphSet, Name = "Glyph Stylus", Sound = Sfx.SpellArcane,
+                FireInterval = 0.22f, BotRange = 380f, Companion = MinionKind.Glyph, CompanionCount = GlyphSet, Name = "Glyph Stylus", Sound = Sfx.GlyphScribe,
                 Desc = "Primary Fire: Send one of the glyphs circling you at your cursor. Harm glyphs stick to an enemy and burn it, then seal in a burst; Mend glyphs stick to an ally and heal them.\n\nAlternative Fire: Switch between the Harm and Mend glyphs. Each set has its own five glyphs and only reloads while it is put away.",
                 ExtraDesc = "+1 glyph in each set" },
             new WeaponDef { Id = WeaponId.DancingBlades, BotAlt = DancingBladesBotAlt, Range = (g, p, w, x) => BladeReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Dps, Choice = 0, Speed = BladeOut, Life = BladeReach / BladeOut,
@@ -175,6 +175,8 @@ namespace Arena
             pick.Cd = 0f;
             ArcHits(pick).Clear();
             p.Run.ShotsFired++;
+            if (kind == MinionKind.ArcShard)
+                BroadcastSound(Sfx.ShardFling);  // (SpellWeaponSoundBank.cs)
         }
 
         readonly Dictionary<int, HashSet<int>> arcHits = new Dictionary<int, HashSet<int>>();  // shard or blade -> enemies it cut on this leg
