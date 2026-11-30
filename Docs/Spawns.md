@@ -36,7 +36,7 @@ The audit's findings and the owner's picks (all built; code `Core/SpawnRules.cs`
 1. **Safe distance**: squads and edge/gate singles had no distance from players (portals 160 px, Rooms 350 px). Now 300 px
    for every regular spawn (`SafeSpot`, 8 tries then the farthest), squads 300 + 30 px a member; downed players count too.
 2. **Squad warning**: squads (70% of waves 1-12) came in with only the 0.9 s ghost. Now a `FxKind.SquadWarn` marker and a
-   1.5 s spawn-in (Line, Pincer, Around, Riot Line; the rings and squares that close round a player keep 0.9 s).
+   1.5 s spawn-in, with a double orange arrow at the screen's edge when it forms up out of view (Line, Pincer, Around, Riot Line; the rings and squares that close round a player keep 0.9 s).
 3. **Catch-up**: direct timed spawns (breach waves) came one per tick (60 a second) once the alive cap freed up. Now at most
    one unit every 0.25 s (a squad waits its size x that, up to 1 s).
 4. **Fronts**: each surge rolls one side (two from wave 10); its portals and squads take the spot most on that side.

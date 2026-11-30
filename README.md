@@ -1380,7 +1380,7 @@ waves keep their share of rushers (a melee squad as often as a melee enemy used 
 Squads **grow**: one more of their commonest member every 6 waves (wave 7, 13, ...) and one more per extra player, up to
 1.6x their own size (most 10); squads of 2-3 come as at least 4. Rings and squares that close round you keep their size.
 A squad comes in under a **warning**: orange corner brackets close in over where it forms up, a dashed ring fills and
-chevrons out in front show the way it will come, while its members fade in (1.5 s; the forms that close round you keep 0.9 s).
+chevrons out in front show the way it will come (out of view, a double orange arrow at the screen's edge points at it, its ring filling the same way), while its members fade in (1.5 s; the forms that close round you keep 0.9 s).
 
 **Fair spawns.** Nothing regular comes in within 300 px of a player, downed ones too (squads keep 300 px plus their line's
 width). Each surge of a timed wave comes from **one side** of the party (two sides from wave 10): its portals and squads
