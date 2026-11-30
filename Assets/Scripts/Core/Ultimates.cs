@@ -134,7 +134,7 @@ namespace Arena
                     p.DomePos = p.Pos;
                     EraseEnemyBullets(p.Pos, DomeRadius + 30f);  // anything already in flight inside is gone
                     KeepOutOfDomes();  // enemies inside are put out at the edge (Dome.cs)
-                    BroadcastFx(FxKind.Ring, p.Pos, Rgba.Gold, DomeRadius, 0.6f, Sfx.Roar);
+                    BroadcastFx(FxKind.Ring, p.Pos, Rgba.Gold, DomeRadius, 0.6f, Sfx.FortressRaise);  // (SoldierAbilitySoundBank.cs)
                     break;
                 }
 
@@ -289,7 +289,7 @@ namespace Arena
                         BroadcastFx(FxKind.Ring, q.Pos, new Rgba(0.4f, 1f, 0.55f), 90f, LifelinePlainRing, Sfx.None);
                         BroadcastFx(FxKind.Lifeline, p.Pos, new V2(q.Id, p.Id), new Rgba(0.35f, 1f, 0.55f), q.Pos.DistanceTo(p.Pos), LifelineFxTime, Sfx.None);
                     }
-                    Sounds.Add(Sfx.Ability);
+                    Sounds.Add(Sfx.LifelineSurge);  // (SoldierAbilitySoundBank.cs)
                     break;
 
                 case AbilityId.FieldHospital:  // Healer: Soldier, the second ultimate (FieldHospital.cs)

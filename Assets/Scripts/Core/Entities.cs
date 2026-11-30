@@ -258,6 +258,9 @@ namespace Arena
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
         None,
         Ability,
+        AdrenalineShot,
+        AirstrikeCall,
+        AirstrikeJet,
         AmmoKnife,
         AmmoSpin,
         AmmoStab,
@@ -268,6 +271,13 @@ namespace Arena
         ArcHop,
         ArcHum,
         ArcTag,  // Arc Lightning's lock-on (ArcLockSoundBank.cs): a tag, a hop, letting go, a Forked Volley bolt, a fizzle, and the charge hum (a loop). Never sent.
+        ArmorCrack,
+        ArmorDon,
+        ArmorFlare,
+        ArmorLand,
+        ArmorVestsOut,
+        BarrierRaise,
+        BarrierShatter,
         BastionRaise,  // Bastion (ArcanistAbilitySoundBank.cs): the ring of force tiles rising round you.
         BayBack,
         BayBeep,  // The main menu's bay (MenuMachine.cs, version 2 of Docs/Mockups/menu-bay-doors.html): beeps, the doors' servo whine (and backwards),; a clamp, the screen's power-on zap, the keys' whirr and tick, the box's lift, its seating thud, and a flap click per header letter. Never sent.
@@ -332,6 +342,7 @@ namespace Arena
         BruteDie,
         BruteGrunt,
         BruteStep,
+        BulldozeCharge,
         BulwarkBash,
         BulwarkBrace,
         BulwarkFull,
@@ -369,6 +380,9 @@ namespace Arena
         ChickSpin,
         ChickThrow,
         Clang,  // Knight swings, and a shield taking a hit
+        ClaymoreBeep,
+        ClaymorePlant,
+        ClaymoreReady,
         CoverBreak,
         CoverDeploy,  // Deployable Cover (CoverSoundBank.cs): the throw and build, the cover bursting, folding away, a shot ringing off it. Played by each screen from the zone and FxKind.CoverBreak/CoverFold/CoverHit, never sent.
         CoverFold,
@@ -421,6 +435,11 @@ namespace Arena
         FloodCast,  // Flood (FloodSoundBank.cs): the stamp and splash, the water lapping, the pool draining. Played by each screen from the pool's clock, never sent.
         FloodDrain,
         FloodLap,
+        FoamBreak,
+        FoamSpray,
+        FoamSputter,
+        FoamStrap,
+        FortressRaise,
         Freeze,
         FrostBackhand,
         FrostBreak,
@@ -487,6 +506,10 @@ namespace Arena
         HiveCenserCall,
         HiveCenserPour,
         HoneySpray,
+        HospitalOpen,
+        HospitalPack,
+        HospitalRaise,
+        HospitalShrine,
         Hurt,
         IceShardsForm,
         IceShardsLaunch,
@@ -496,6 +519,9 @@ namespace Arena
         ImpRise,
         ImpSend,
         IronFistPunch,
+        JuggFlakPing,
+        JuggShed,
+        JuggSuitOn,
         KatanaBurstSfx,  // The Katana's finishers (KatanaSoundBank.cs): the Momentum Burst's ground stab and shockwave, the caltrops thrown, caltrops flung or seeking. Sent.
         KatanaCaltrops,
         KatanaChain1,
@@ -553,6 +579,7 @@ namespace Arena
         LeechDrain,
         LeechGrab,
         LevelUp,
+        LifelineSurge,
         LightCut1,  // The Lightbringer (LightSoundBank.cs): Dawn and Mercy Cuts, Noon (from the click: the swell up to the blow, then the chord) and a Radiant Noon,; a cut landing, a crescent healing and warding an ally, the Sunlance gathering and released, and your own key with too little light.
         LightCut2,
         LightHeal,
@@ -572,8 +599,11 @@ namespace Arena
         LungerLeap,
         LungerPad,  // their footsteps
         LungerTell,
+        MedkitBurst,
+        MedkitToss,
         MedPylonDeploy,  // Med Pylon (ArcanistAbilitySoundBank.cs): the pylon planted, and its beam locking onto a teammate.
         MedPylonLock,
+        MendPulseWave,
         MenuEject,
         MenuHover,  // A saved run's row being hovered (RunRowHover in MenuHolo.cs, look A of Docs/Mockups/menu-hover-sounds.html): a tape-head tick. Never sent.
         MenuKey,
@@ -643,6 +673,8 @@ namespace Arena
         Pickup,
         PickupBig,
         PistolWhipSwing,
+        PoisonDartPuff,
+        PoisonDartSpread,
         PossessRelease,
         PossessShot,
         PossessTake,  // Possess (ArcanistAbilitySoundBank.cs): sliding into the enemy, its borrowed shots, snapping back to your body.
@@ -677,7 +709,13 @@ namespace Arena
         RivetFan,
         RivetShot,
         Roar,
+        RoarTaunt,
+        RocketCall,
+        RocketLaunch,
+        RocketPodLand,
         RocketPodShot,
+        RocketTake,
+        RocketTubeDrop,
         RodentPortal,
         RodentSqueak,  // Rodent Minigun (RodentSoundBank.cs): a rodent squeaking out of the portal (each shot, quiet), the portal tearing open (sent with the cast).
         RoyalDiveCrash,
@@ -687,6 +725,9 @@ namespace Arena
         RunDelete,
         RunicArrayBlade,
         RunicArrayOpen,  // Runic Array (ArcanistAbilitySoundBank.cs): the rift opening and each blade it lets out.
+        SafeRoomLock,
+        SafeRoomSeal,
+        SafeRoomUnseal,
         SanctumSigilBurst,
         SanctumSigilCast,  // Sanctum Sigil (ArcanistAbilitySoundBank.cs): the runes rising round you and one bursting.
         SanguineOrbCast,
@@ -744,6 +785,9 @@ namespace Arena
         StunGunBolt,
         StunGunDraw,  // Stun Gun card (ArcanistAbilitySoundBank.cs): the gun drawn and charged, and each bolt.
         Summon,
+        SupplyFlare,
+        SupplyLand,
+        SupplyPack,
         SwarmerChomp,  // The melee rushers (MeleeSounds.cs, from Docs/Mockups/melee-enemy-sounds.html): made on every machine from the enemies' replicated state, never sent.
         SwarmerDie,
         SwarmerPatter,
@@ -792,6 +836,8 @@ namespace Arena
         VectorWallRaise,  // Vector Wall (ArcanistAbilitySoundBank.cs): the force tiles snapping up in a row.
         VeinTetherDrain,
         VeinTetherHum,
+        VestExpire,
+        VestStrip,
         Victory,
         VowBash,
         VowCharge,

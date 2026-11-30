@@ -69,7 +69,7 @@ namespace Arena
             p.FoamTank = mastered ? FoamTankMastered : FoamTankMax;
             p.FoamMastered = mastered;
             p.FoamGlobT = 0f;
-            BroadcastFx(FxKind.Ring, p.Pos, FoamYellow, 40f, 0.4f, Sfx.TankGasHiss);
+            BroadcastFx(FxKind.Ring, p.Pos, FoamYellow, 40f, 0.4f, Sfx.FoamStrap);  // (SoldierAbilitySoundBank.cs)
         }
 
         /// Host: the sprayer comes off (time, empty, down, the wave over, or the ultimate swapped).
@@ -81,7 +81,7 @@ namespace Arena
             p.FoamTank = 0f;
             if (p.Slots[Upgrades.UltSlot].Id == AbilityId.HazardFoam)
                 p.UltT = 0f;
-            BroadcastFx(FxKind.Ring, p.Pos, FoamYellow, 26f, 0.3f, Sfx.Clang);
+            BroadcastFx(FxKind.Ring, p.Pos, FoamYellow, 26f, 0.3f, Sfx.FoamSputter);
         }
 
         /// Host, every tick: the sprayer's time.
@@ -126,7 +126,9 @@ namespace Arena
             float want = p.AimAt.IsZero ? FoamRange : p.AimAt.DistanceTo(from);
             float range = Math.Max(FoamMinRange, Math.Min(FoamRange, want)) * Rand(0.86f, 1.05f);
             float speed = FoamSpeed * Rand(0.92f, 1.08f);
+            shotSfx = Sfx.FoamSpray;  // (its Set gap thins sixteen a second to a steady spray)
             var b = SpawnBullet(Defs.FoamGlob, from, dir * speed, 0f, range / speed, 0f, p.Id);
+            shotSfx = null;
             b.Burst = 1;  // lands where it stops (MoveBullets: LandFoam)
             p.FoamGlobs++;
         }
@@ -190,7 +192,7 @@ namespace Arena
             z.GuardFrac = z.SoakMax > 0f ? MathX.Clamp01(z.Soak / z.SoakMax) : 0f;
             if (z.Soak > 0f)
                 return;
-            BroadcastFx(FxKind.Debris, z.Pos, FoamCream, z.Radius * 1.6f, 0.45f, Sfx.Hit);
+            BroadcastFx(FxKind.Debris, z.Pos, FoamCream, z.Radius * 1.6f, 0.45f, Sfx.FoamBreak);
             z.T = 0f;  // gone at the next zone tick
         }
 

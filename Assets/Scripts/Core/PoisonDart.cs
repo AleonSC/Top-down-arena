@@ -31,7 +31,7 @@ namespace Arena
             HurtEnemy(best, VenomHit * p.Stats.DmgMult, p.Id);
             Envenom(best, VenomDps * p.Stats.DmgMult * p.Stats.VenomMult * power, p.Id, VenomReach + p.Stats.VenomReachBonus,
                 mastered ? VenomJumpsMastered : VenomJumps, mastered ? 1f : VenomFalloff);
-            BroadcastFx(FxKind.VenomDart, p.Pos, best.Pos, VenomGreen, best.Id, VenomDartFly + VenomTime, Sfx.Throw);  // (it lives as long as the venom: the dart stays stuck in it)
+            BroadcastFx(FxKind.VenomDart, p.Pos, best.Pos, VenomGreen, best.Id, VenomDartFly + VenomTime, Sfx.PoisonDartPuff);  // (it lives as long as the venom: the dart stays stuck in it)
         }
 
         /// Puts the venom on an enemy (a stronger one already on it is kept, but the time starts over).
@@ -73,12 +73,12 @@ namespace Arena
             int n = Math.Min(dead.VenomJumps, venomNear.Count);
             float dps = dead.VenomDps * dead.VenomFalloff;
             if (n == 0)  // nobody near: it still bursts (Pos2 = Pos: no glob)
-                BroadcastFx(FxKind.VenomSpread, dead.Pos, dead.Pos, VenomGreen, 0f, VenomSplashLife, Sfx.Ability);
+                BroadcastFx(FxKind.VenomSpread, dead.Pos, dead.Pos, VenomGreen, 0f, VenomSplashLife, Sfx.PoisonDartSpread);
             for (int i = 0; i < n; i++)  // Radius = the glob's number: the first one also draws the burst and the puddle
             {
                 var e = venomNear[i];
                 Envenom(e, dps, dead.VenomBy, reach, dead.VenomJumps, dead.VenomFalloff);
-                BroadcastFx(FxKind.VenomSpread, dead.Pos, e.Pos, VenomGreen, i, i == 0 ? VenomSplashLife : VenomGlobFly + 0.45f, i == 0 ? Sfx.Ability : Sfx.None);
+                BroadcastFx(FxKind.VenomSpread, dead.Pos, e.Pos, VenomGreen, i, i == 0 ? VenomSplashLife : VenomGlobFly + 0.45f, i == 0 ? Sfx.PoisonDartSpread : Sfx.None);
             }
             dead.VenomT = 0f;
             dead.VenomDps = 0f;
