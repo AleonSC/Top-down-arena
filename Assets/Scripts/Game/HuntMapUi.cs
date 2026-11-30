@@ -33,6 +33,8 @@ namespace Arena
 
         static Rgba HmRgba(Color c, float a = 1f) => new Rgba(c.r, c.g, c.b, c.a * a);
 
+        readonly float[] huntHover = new float[1];  // Lock in vote (DlHover)
+
         void DrawHuntMap(HuntMap map, HuntDef hunt, float t)
         {
             if (map == null)
@@ -58,9 +60,9 @@ namespace Arena
 
             // ---- The map (left) ----
             var mapR = new Rect(24f, 58f, 484f, 644f);
-            LobbyKit.Panel(mapR);
-            LobbyKit.Spaced(new Rect(mapR.x + 16f, mapR.y + 8f, 200f, 16f), "SECTOR MAP", 10, CrtStyle.Dim, TextAnchor.MiddleLeft, 2.4f);
-            LobbyKit.Spaced(new Rect(mapR.xMax - 216f, mapR.y + 8f, 200f, 16f), "START AT TOP", 10, CrtStyle.Dim, TextAnchor.MiddleRight, 2.4f);
+            DkPanel(mapR);  // the main menu's panel and heading (DeskMenu.cs)
+            DlHeading(mapR.x + 16f, mapR.y + 8f, mapR.width - 32f - 100f, "SECTOR MAP");
+            LobbyKit.Spaced(new Rect(mapR.xMax - 116f, mapR.y + 8f, 100f, 16f), "START AT TOP", 9, CrtStyle.Dim, TextAnchor.MiddleRight, 1.6f);
             float[] laneX = { mapR.center.x - 120f, mapR.center.x, mapR.center.x + 120f };
             var rowY = new float[map.Length];
             float content = 58f + (map.Length - 1) * 58f + 40f;   // a long hunt's map is taller than the panel: it scrolls to keep the next rows in view
@@ -214,7 +216,7 @@ namespace Arena
                 LobbyKit.Heading(x, y, w, "DETAIL", "", calm);
                 y += 36f;
                 var dr = new Rect(x, y, w, 96f);
-                LobbyKit.Panel(dr);
+                DkPanel(dr);
                 Ui.Label(new Rect(dr.x + 16f, dr.y + 10f, w - 32f, 22f), HuntMap.Name(dn.Type).ToUpperInvariant(), 16, dc, TextAnchor.MiddleLeft, true);
                 Ui.Label(new Rect(dr.x + 16f, dr.y + 34f, w - 280f, 40f), HuntMap.Blurb(dn.Type), 12, CrtStyle.Body, TextAnchor.UpperLeft, false, true);
                 LobbyKit.Tile(new Rect(dr.xMax - 250f, dr.y + 16f, 110f, 56f), HuntMap.Danger(dn.Type) > 0 ? new string('■', HuntMap.Danger(dn.Type)) : "-", "DANGER", calm);
@@ -223,13 +225,11 @@ namespace Arena
             }
 
             bool locked = game.MapLocked.Contains(me);
-            var lr = new Rect(x, H - 24f - 46f - 22f, w, 40f);
-            GUI.enabled = myVote >= 0;
-            if (DkKey(lr, locked ? "LOCKED  ·  TAP TO CHANGE" : "LOCK IN VOTE", locked, calm, accent: PhosGreen, size: 15))
-            {
+            var lr = new Rect(x + 14f, H - 24f - 50f - 22f, w - 28f, 50f);  // the main menu's program key (inside its slant)
+            bool canLock = myVote >= 0;
+            if (DlProgramKey(huntHover, 0, lr, 13, locked ? "LOCKED IN" : "LOCK IN VOTE", locked ? "Click to change your vote" : canLock ? "Your pick: " + HuntMap.Name(map.Rows[step][choices[myVote]].Type) : "Pick a sector first",
+                    null, !canLock ? CrtStyle.Dim : PhosGreen, locked ? 1f : canLock ? 0.3f : 0f, 1f, canLock))
                 game.SendHuntVote(myVote, !locked);
-            }
-            GUI.enabled = true;
             Ui.Label(new Rect(x, lr.yMax + 4f, w, 18f), myVote < 0 ? "Pick a sector first (1-3)" : locked ? "Waiting for the others" : "The next fight starts when everyone has locked in, or the timer ends", 11, Ui.Muted, TextAnchor.MiddleCenter);
 
             DrawHuntGlyphs();
