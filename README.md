@@ -1886,6 +1886,14 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   whole room is seen (a gold scan line lifts the rest of the veil). A sleeping group wakes when a player sees it from within 6 tiles.
   Enemies still spawn in unseen rooms. The core, and the room kept through a map reset, start seen. With nothing to fight, bots walk
   to the nearest unexplored spot (nearest by the walk through its room's door), looking that way.
+- **Security cameras** (Docs/SecurityCamera.md): from wave 4, about one built piece in three gets a **dome camera** in an
+  inner corner of its room (the corner farthest from the doors), its plate against the walls. Its soft **gold light**
+  sweeps the room; touch it and it **locks on** (the light follows you, warming to red, a gold ring filling round the
+  dome): **0.7 s** in the light raises the **alarm** (red light, a pulse, a siren), and **4** of the faction's basic enemy
+  come in through red rings near it 0.9 s later; then it rests 3 s, dark, before sweeping again. Step out of the light and
+  the lock drains. **Shoot it down** (six hits, whatever they hit for): it still calls **2**, drops coins and leaves a
+  smoking wreck. It never blocks shots, doesn't count for the wave, and enemies ignore it. Bots keep out of the light
+  and shoot it. Tests: `run.sh 1 30 camera`; preview `CAMERA=1 Tools/Preview/shot.sh x hud`.
 - **Dormant groups**: when a piece card with the **combat** modifier is built (a plain or floor-only piece holds far fewer: each of its slots has a **20%** chance, and may hold none), each of its cells' **sleeper slots** (2-4 a cell, fixed by the cell's layout) has a **65%** chance, and **every cell is guaranteed at least one group** of holding a sleeping group of the faction
   enemies of the wave it was built on (one type per group; 3 enemies, one more every 15 waves, at most 6), clustered in the cell's middle.
   They stand still with drifting z's over them: no moving, no shooting, and they don't hold the wave open. When the room is seen, or

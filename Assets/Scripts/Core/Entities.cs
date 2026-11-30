@@ -47,6 +47,7 @@ namespace Arena
         CaltropBreak,
         CaltropHit,
         CaltropRun,
+        CameraWreck,  // a shot-down Security Camera's smoking wreck (SecurityCamera.cs, Game/SecurityCameraLook.cs)
         CannonCall,  // CannonCall: one ball of the DPS Knight's Cannon Call, sent at the cast (Pos = where the knight stood, Pos2 = where it lands, Radius = their id * 1000 + the blast radius, Color.A = the landing time / 4 s, Dur = the landing + Game.CcCraterT; Core/CannonCall.cs, Game/CannonCallLook.cs)
         Cauterize,
         CavalryCall,

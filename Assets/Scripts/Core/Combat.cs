@@ -1323,6 +1323,8 @@ namespace Arena
             }
             if (DomainStores(e, dmg))
                 return;  // held in My Domain's stopped time: stored, landing as it lets go (MyDomain.cs)
+            if (e.Type == EnemyType.SecurityCamera)
+                dmg = CameraHit(e);  // every hit is one of its six (SecurityCamera.cs)
             e.Hp -= dmg;
             e.Flash = 0.06f;
             if (p != null && p.Stats.ReapBelow > 0f)

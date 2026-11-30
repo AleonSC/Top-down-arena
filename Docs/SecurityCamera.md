@@ -1,6 +1,6 @@
 # Security camera
 
-**Status: planned** (no code yet). Mockup: `Docs/Mockups/security-camera.html` (approximate HTML; the owner picked design A, Dome).
+**Status: built** (Nov 30, 2026; all three steps; no protocol change: its state rides the enemy sync's phase and facing). Mockup: `Docs/Mockups/security-camera.html` (approximate HTML; the owner picked design A, Dome).
 
 A room hazard: a camera in a room's inner corner sweeps a search light. If it catches a player it calls enemies in near itself. Shooting it down still calls some, but fewer.
 
@@ -19,3 +19,16 @@ A room hazard: a camera in a room's inner corner sweeps a search light. If it ca
 1. **Core:** a new `EnemyType` at the end (before `None`); corner placement; sweep, lock, alarm, cooldown and wreck state; the spawn rings (reusing the spawn portal's "loading" ring); snapshot sync and a protocol bump; test suite.
 2. **Look:** `Game/SecurityCameraLook.cs`: the dome, cone, lock ring, alarm pulse and wreck; a preview switch; README section.
 3. **Bots and tuning:** bots step out of the light or shoot the camera; session report counters.
+
+## As built (Nov 30)
+
+- Core `Core/SecurityCamera.cs`: `EnemyType.SecurityCamera` (planted, not a trap: it has a health bar and is shot down;
+  `IsPlanted` keeps it out of the wave count and contact damage), its brain (`CameraSpecial`), `PlantCamera` from
+  `GridPieces.cs` as a piece is built. Numbers: reach 320 px, a 0.3 rad half cone, a 0.75 rad sweep either side of the
+  corner's middle at 0.55 rad/s, the lock follows at 2.4 rad/s, 0.7 s to the alarm, the lock drains at 1/s.
+- Six hits: `Combat.cs` `HurtEnemy` counts each hit as 1 (its health is pinned to 6, no wave scaling).
+- Look `Game/SecurityCameraLook.cs`: a guest times the lock ring from when it saw the lock begin (the host's T2 isn't
+  sent), so its ring can lag a little behind a drain.
+- Bots: its light is danger in `BotBosses.cs` (they step out); they shoot it like any enemy.
+- Suite `camera`; preview `CAMERA=1` (mode hud).
+

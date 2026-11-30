@@ -273,6 +273,21 @@ static partial class Shot {
         if (++k == 3) break;
       }
     }
+    if (Environment.GetEnvironmentVariable("CAMERA") != null) {
+      // CAMERA=1: Security Cameras (SecurityCamera.cs) side by side: locking on (the ring filling), sweeping, the alarm, and a shot-down wreck (mode hud).
+      var gm = host.Game; gm.Bot = false; gm.Enemies.Clear(); gm.Bullets.Clear();
+      me.Pos = me.Disp = new V2(640f, 560f); me.InvulnT = 1f; me.Aim = MathX.Pi / 2f;  // (aiming away: no aim highlight on a camera)
+      foreach (var pl in gm.Players.Values) if (pl != me) pl.Pos = pl.Disp = new V2(300f, 700f);
+      var spawn = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
+      byte[] phases = { Game.CamLock, Game.CamSweep, Game.CamAlarm };  // (the middle one, nearest you, wears the target marker)
+      for (int i = 0; i < 3; i++) {
+        var at = new V2(160f + i * 360f, 200f);
+        var en = (Enemy)spawn.Invoke(gm, new object[] { EnemyType.SecurityCamera, at, 0f, 0, false });
+        en.SpawnT = 0f; en.Pos = en.Disp = at; en.Ang = MathX.Pi / 4f; en.Facing = en.Ang + (i - 1) * 0.35f;
+        en.Phase = phases[i]; en.T2 = phases[i] == Game.CamLock ? 0.6f : 0f;
+      }
+      gm.Effects.Add(new Effect { Kind = FxKind.CameraWreck, Pos = new V2(1140f, 420f), Radius = 18f, Dur = Game.CamWreckTime, T = 1f });
+    }
     if (Environment.GetEnvironmentVariable("RIOTERS") != null) {
       // RIOTERS=1: a pack of Rioters (two Ball and Chains) closing on you, a Guard and a Thug behind (mode hud; ZOOM=3 for a close look).
       var gm = host.Game; gm.Bot = false; gm.Enemies.Clear(); gm.Bullets.Clear();

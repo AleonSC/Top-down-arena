@@ -9,6 +9,7 @@ namespace Arena
     /// weighed in where the bot likes to stand (BossReadPlace) and whether it fires (BossReadHoldFire).
     public partial class Game
     {
+        readonly List<Enemy> botCams = new List<Enemy>();   // Security Cameras sweeping or locked (SecurityCamera.cs): out of the light
         readonly List<Enemy> botDuels = new List<Enemy>();  // the Duelist and the Court's Blade Dancers with a dash on (Duelist.cs)
         float botDuelRing;                                   // the dueling circle's radius round the middle (0: none)
         Enemy botGuard;                                      // a Duelist with its guard up: its front sends shots back
@@ -20,6 +21,7 @@ namespace Arena
         void ReadBossReads(Player me)
         {
             botDuels.Clear();
+            botCams.Clear();
             botDuelRing = 0f;
             botGuard = null;
             botLich = null;
@@ -28,6 +30,8 @@ namespace Arena
             botMoonSun = ecl != null && ecl.Eclipse.MoonD > 0f && ecl.Eclipse.TransT <= 0f ? ecl : null;
             foreach (var e in Enemies.Values)
             {
+                if (e.Type == EnemyType.SecurityCamera && e.Hp > 0f && (e.Phase == CamSweep || e.Phase == CamLock))
+                    botCams.Add(e);
                 if (e.Type == EnemyType.Lich && e.Lich != null && !IsSpawning(e) && e.Hp > 0f)
                 {
                     botLich = e;
@@ -67,6 +71,9 @@ namespace Arena
                 d += w * 2.5f;
             if (botLich != null)
                 AddLichDanger(ref d, sk, botLich, p, t, w, hitR);
+            foreach (var cam in botCams)  // a camera's light: being seen for long calls enemies in
+                if (InCameraLight(cam, p, hitR + sk.Margin + 8f))
+                    d += w * 1.2f;
             if (Reapers != null)
                 AddReaperDanger(ref d, sk, Reapers, p, t, w, hitR);
         }

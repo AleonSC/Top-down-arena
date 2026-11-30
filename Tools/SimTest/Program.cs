@@ -649,6 +649,7 @@ static partial class Program
         Test("labtest", "the Boss Lab", () => BossLabTest(Dt)),
         Test("botbosses", "the smart bot's boss reads (the Duelist's lunge and guard, the Lich's prisons, leading the Dual Reaper over a hole), its stance rules and when it spends its ultimate", () => BotBossReadsTest(Dt)),
         Test("botroles", "the smart bot's team roles: focus fire, a Tank between the target and its team, one bot revives, callouts in the chat", () => BotRolesTest(Dt)),
+        Test("camera", "the Security Camera: planted in a corner, sweeps, locks on, the alarm calls four, rests, shot down in six hits calls two and leaves a wreck", () => SecurityCameraTest(Dt)),
         Test("botweapon", "the smart bot's parry and weapon Alts", () => BotParryTest(Dt), () => BotAltTest(Dt), () => BotKatanaTest(Dt)),
         Test("pickheld", "level-up cards held while an awake enemy is near between waves (Game.PickHeld)", () => PickHeldTest(Dt)),
         Test("botpicks", "the bots' level-up picks and shopping", () => BotPicksTest(Dt), () => BotShopTest(Dt)),
