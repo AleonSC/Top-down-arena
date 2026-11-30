@@ -100,6 +100,16 @@ namespace Arena
                 col.a = (0.25f + 0.75f * near) * (d < 110f ? pulse : 1f);
                 FpvChevron((e.Disp - me.Disp).Angle - fpvYaw, ring + 16f * u, (8f + 9f * near) * u * (big ? 1.3f : 1f), col);
             }
+            // Teammates you can't see: a bigger chevron further out in their role's colour (red and pulsing when downed); their
+            // names on the HUD (FpvDrawMateNames).
+            float downPulse = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 8f);
+            foreach (var p in game.Players.Values)
+            {
+                if (p.Id == game.MyId || FpvOnScreen(p.Disp, p.Def.BodyR))
+                    continue;
+                var col = p.Downed ? new Color(1f, 0.3f, 0.3f, downPulse) : p.Def.Color.ToColor();
+                FpvChevron((p.Disp - me.Disp).Angle - fpvYaw, ring + FpvMateRing * u, 13f * u, col);
+            }
             // Enemy shots coming at you from out of view.
             foreach (var b in game.Bullets.Values)
             {
@@ -111,6 +121,28 @@ namespace Arena
                     continue;
                 float near = 1f - d / FpvShotRange;
                 FpvChevron((b.Pos - me.Disp).Angle - fpvYaw, ring - 14f * u, (5f + 4f * near) * u, new Color(1f, 0.6f, 0.2f, 0.3f + 0.6f * near));
+            }
+        }
+
+        const float FpvMateRing = 44f;  // (screen pixels at 720 high) the teammates' chevrons, past the enemies'
+
+        /// DrawHud (ViewHud): each out-of-view teammate's name (and DOWNED) just past their chevron on the ring.
+        void FpvDrawMateNames()
+        {
+            var me = game.Me;
+            if (!fpvOn || !pvCamReady || me == null)
+                return;
+            float u = UnityEngine.Screen.height / 720f, ring = 230f * u;
+            foreach (var p in game.Players.Values)
+            {
+                if (p.Id == game.MyId || FpvOnScreen(p.Disp, p.Def.BodyR))
+                    continue;
+                float rel = (p.Disp - me.Disp).Angle - fpvYaw;
+                V2 g = FpvRingAt(rel, ring + (FpvMateRing + 30f) * u);
+                float x = (g.X - offX) / scale, y = (UnityEngine.Screen.height - g.Y - offY) / scale;
+                string name = p.Downed ? p.Name + " · DOWNED" : p.Name;
+                var col = p.Downed ? new Color(1f, 0.55f, 0.55f, 1f) : p.Def.Color.ToColor();
+                Ui.Label(new Rect(x - 90f, y - 9f, 180f, 18f), name, 11, col, TextAnchor.MiddleCenter, true);
             }
         }
 

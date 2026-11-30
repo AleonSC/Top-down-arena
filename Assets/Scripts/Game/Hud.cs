@@ -109,6 +109,7 @@ namespace Arena
             }
 
             DrawOffscreenMarkers();  // zoomed in: arrows to the enemies and teammates off the edge (OffscreenMarkers.cs)
+            ViewHud();  // a view's own labels (first person: teammates behind you, Views/ViewMode.cs)
             DrawRoomsMinimap();  // the Rooms arena's minimap, top right (RoomsLook.cs)
             DrawGateHint();      // by a shutter gate: the key to shut it (GateLook.cs)
             DrawHorseHint();     // by or in a Trojan Horse: the key to climb in or leave (TrojanHorseLook.cs)
