@@ -89,7 +89,8 @@ use your damage and attack-speed bonuses too.
 **DPS** (every class): **Momentum**, the role passive. Every 3 kills you land add a stack (up to 5, so 15 kills to fill it), and each stack gives +3% move speed and +3% fire rate (+15% at full). The stacks age out together after 4 s without a kill (every kill refreshes the timer, and the kills toward the next stack are lost too), and going down drops them. A gold power-up aura burns round you, climbing in jagged spikes that swell smoothly with every kill, taller and brighter with each stack; at 4 its core turns white-hot, at 5 it crackles with lightning and pulses, each tier fades in rather than popping, and it gutters softly in the last second before the stacks fade, then sinks away. Only kills that give XP count (not target dummies); a Wildcard has no role passive, so no Momentum.
 
 **Healers** (every class): the healing aura heals allies within 170 px, more the closer they stand: 17 HP/s right next to you,
-falling evenly to 5 HP/s at the rim (about 9 HP/s averaged over the circle), and you for 1 HP/s. The aura's glow fades out the same way, and a tether to each ally in it is brighter the closer they are. Each
+falling evenly to 5 HP/s at the rim (about 9 HP/s averaged over the circle), and you for 1 HP/s. It also **mends wounds**,
+yours and theirs: 0.4% of max health a second off the wound (24% a minute; x the aura's heal multiplier). The aura's glow fades out the same way, and a tether to each ally in it is brighter the closer they are. Each
 **Sanctuary** card adds the base rate again (2x, then 3x; and 40% reach) and +1 HP/s for you. A Healer's healing past
 someone's full health becomes a shield (up to 20% of their max health, for 4 s; the aura's own ticks don't count).
 Healer abilities work alone too: the **Adrenaline Shot** goes to you, **Chakra Reserves** goes on you at half strength, **Spirit Ward** takes your own
@@ -1131,7 +1132,10 @@ Upgrades with a stack cap show squares that fill with how many you hold (the nex
 ability and its key) shows on the card itself. Hold **Tab** for all your stats. Boss rewards say **BOSS REWARD!** (legendary cards)
 or **WEAPON MOD** (a grid of every mod you can take). Don't like the cards? **Reroll** (or R) for a fresh set: the first click
 (or press) arms it (the button turns orange and reads CLICK AGAIN TO REROLL for 3 seconds), the second rerolls. You
-start with 2 rerolls and everyone gets 2 more for each boss killed. Where a shop will take gold (the Bazaar, the Expanding arena), a normal level-up also has a **GOLD INSTEAD** key under the buttons: skip the cards for 20 gold plus 2 every two waves. Boss rewards, weapon mods, milestones and challenge prizes can't be swapped. The next wave waits until everyone have chosen.
+start with 2 rerolls, everyone gets 1 more after the 5th wave of each boss's ten (waves 5, 15, 25...) and 2 more for each boss killed.
+**Every offer has a card for your build:** an offer with no card for your class, weapon or abilities swaps its commonest
+card for one (of the nearest rarity that has one; most are Rare). Quick Trigger and Hair Trigger aren't offered for the
+held weapons that ignore fire rate (Leech Tendrils, Needle Swarm, Spirit Chalk, Acupuncture Needles, Ofuda, Glyph Stylus). Where a shop will take gold (the Bazaar, the Expanding arena), a normal level-up also has a **GOLD INSTEAD** key under the buttons: skip the cards for 20 gold plus 2 every two waves. Boss rewards, weapon mods, milestones and challenge prizes can't be swapped. The next wave waits until everyone have chosen.
 
 **Repeat copies give less.** The plain stat cards you can take any number of times (Sharpened Rounds, Quick Trigger,
 Light Boots, Vitality, Mending, Focus, Hollow Points, Hair Trigger, Sprinter, Fortitude, Regeneration, Clarity) are
@@ -1625,6 +1629,10 @@ they fly. They hit for 30 and most blockers can't stop them (the walls and shiel
 boss warns before a red volley: red lanes show where each red shot will go for 0.3 s (aimed then, so stepping aside
 dodges them), then the volley leaves (the Warden's fan 0.35 s; the Duelist's masquerade shot stays a guess). A red
 shot's hit gives 1.5x the usual hit grace. When you go down, the DOWNED band says what did it ("BY STORM HERALD (AIMED)").
+
+**Fight lengths (Nov 30 2026).** The later bosses' health was cut so their fights come closer to the first bosses' (measured
+with Good bots in Quick Play): the Twin Reapers -33%, Colossus -13%, Duelist -36%, Lich -53%, Storm Herald -26%,
+Eclipse -36% (still about twice as long as the others).
 
 **Every boss sounds like itself.** Each mechanic has a sound for its warning and for its strike, from a palette of
 synthesized boss sounds: a rising whine before lasers and aimed attacks and a buzzing beam when they fire, a crack and
