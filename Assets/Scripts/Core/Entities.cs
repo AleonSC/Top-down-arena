@@ -61,6 +61,7 @@ namespace Arena
         CenserStep,
         CereBlock,
         CereBreak,
+        ChainRod,  // Chain Light's Lightning Rod standing (Pos = the rod, Pos2 = its planter, Radius = its arcs' reach; SoldierElementAlts.cs, Game/RodFlareLook.cs)
         ChakraThread,  // ChakraThread: Chakra Reserves' thread and lotus (Pos = the caster, Pos2 = the teammate, Radius = their id + 0.5 when it refreshed their cooldowns, Dur = Game.CrFxDur; Core/ChakraReserves.cs, Game/ChakraReservesLook.cs)
         ChaliceOfLife,  // Chalice of Life standing where it dropped (ChaliceOfLife.cs, ChaliceOfLifeLook.cs)
         ChaliceSip,  // a player drinking from a Chalice of Life (it also counts the sips for the liquid level)
@@ -166,6 +167,7 @@ namespace Arena
         Link,
         LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
         LootStreak,  // the last six bosses' legendaries (LateLoot.cs): a bright cut from Pos to Pos2, Radius its width, in Color (LateLootLook.cs)
+        MagDump,  // the Burst SMG's Mag Dump running (Radius = the gunner's id; Pos2 = the muzzle's way; SoldierElementAlts.cs, Game/SmgDumpLook.cs)
         MartyrCast,
         Meteor,
         MountTracer,  // a Soldier Calling's shoulder mount firing (Pos = the mount, Pos2 = where; SoldierCallings.cs, Game/SoldierCallingsLook.cs)
@@ -196,6 +198,7 @@ namespace Arena
         PitFall,  // PitFall: a body falling into a pit (Pos = where it fell, Pos2 = the rim it climbed out on, Radius = its size, Color = its colour with A 1 a player (climbs out), 0.5 an enemy (dies); Core/Pits.cs, Game/PitLook.cs)
         PortalSeal,
         PressurePoint,  // PressurePoint: a Pressure Point Press moment (Radius = Game.PppFx*; Core/PressurePointPress.cs, Game/PressurePointPressLook.cs)
+        RadiantFlare,  // the Radiant Orb's Flare (Pos = the burst, Pos2 = the caster, Radius = its reach; Game/RodFlareLook.cs)
         RailBeam,  // RailBeam: one stretch of a Railgun beam (Pos = from, Pos2 = to, Radius = its width, Color = gold for a perfect shot, A = 0.5 + charge / 2, Dur = the flash or the charged path after it); HeatDump: the Railgun's Heat Dump (Pos = the shooter, Pos2 = the cone's far middle, Radius = the heat dumped; Core/RailBeam.cs, Game/RailBeamLook.cs)
         RainRelease,
         RavagerLash,
@@ -219,6 +222,7 @@ namespace Arena
         Shockwave,
         SiegeBell,  // SiegeBell: the Tank Knight's Siege Bell for its life (Pos = the bell, Pos2 = (the caster's id, the stun), Radius = the shockwave's reach; Core/SiegeBell.cs, Game/SiegeBellLook.cs)
         Slash,
+        SmgOverheat,  // the Burst SMG overheated after a Mag Dump (Radius = the gunner's id; Game/SmgDumpLook.cs)
         Spark,
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)

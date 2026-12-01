@@ -68,8 +68,12 @@ namespace Arena
                 case WeaponId.RadiantOrb:
                     break;  // held on the cursor instead of fired (RadiantOrb.cs); extra projectiles become Light Orbs circling you (TickMinions)
                 case WeaponId.ChainLight:
-                    LightCone(p, aim, w.Damage * (1f + LightConeGrow * extra) * ConeFocus(p) * dmg, extra);  // Homing Rounds condense it (AreaMult narrows it)
+                {
+                    float total = w.Damage * (1f + LightConeGrow * extra) * ConeFocus(p) * dmg;
+                    LightCone(p, aim, total, extra);  // Homing Rounds condense it (AreaMult narrows it)
+                    ChainRodArcs(p, total);  // a Lightning Rod standing arcs too (SoldierElementAlts.cs)
                     break;
+                }
                 case WeaponId.Nimbus:
                     NimbusStrike(p, w.Damage * dmg, extra);  // lightning under the cloud (Nimbus.cs)
                     break;
