@@ -136,6 +136,7 @@ namespace Arena
             Keybinds.Load();  // Settings → Keybinds (Keybinds.cs)
             LoadFxSettings();  // Juice.cs
             LoadCamLean();     // CameraLean.cs
+            LoadAimPicks();    // AimPickLook.cs
             LoadCamZoom();     // CameraZoom.cs
             LoadHoverNames();  // EnemyTagLook.cs
             LoadNameLabels();
@@ -580,7 +581,8 @@ namespace Arena
         /// Esc on every screen, and the end-of-run keys (retry, restart, lobby, continue).
         void HandleEscAndEndKeys(Player me, bool menuUp)
         {
-            bool escTaken = EscPressed && (pacEscFrame == Time.frameCount || HandleScreenEsc() || WikiPickEsc());  // (WikiPickEsc: Esc cancels the wiki's PICK)  // the top tool screen (F1 menu, Boss Lab setup) takes Esc first (UiScreens.cs)
+            bool escTaken = EscPressed && (pacEscFrame == Time.frameCount || HandleScreenEsc() || WikiPickEsc()
+                || session.Screen == AppScreen.Game && !menuUp && game.CancelPicks());  // (an ability's ghost or pick up: Esc puts it away, AimPick.cs)  // (WikiPickEsc: Esc cancels the wiki's PICK)  // the top tool screen (F1 menu, Boss Lab setup) takes Esc first (UiScreens.cs)
             if (session.Screen != AppScreen.Game && EscPressed && !escTaken)
             {
                 if (CloseSkinDrop())
@@ -742,6 +744,7 @@ namespace Arena
                 input = new PlayerInput { AimAt = input.AimAt };  // no moving or shooting behind the menu
             if (session.Screen == AppScreen.Lobby && game.Practicing)
                 input = PracticeInput(input);  // Practice behind the lobby: your keys only while its window is up and the mouse is over it (HangoutUi.cs)
+            game.AimPicksOn = aimPicks;  // the ability ghosts (AimPick.cs)
             game.FixedStep(Time.fixedDeltaTime * EndSpeed, input);
             partyBots.Step(session, Time.fixedDeltaTime);  // (PartyBots.cs)
             ShowcaseFixedStep(Time.fixedDeltaTime);  // the lobby's loadout preview (LobbyUi.cs)

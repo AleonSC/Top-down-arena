@@ -577,6 +577,9 @@ namespace Arena
                     float fov2 = WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), FpvFovToBar(FpvFovSetting));
                     if (Mathf.Abs(FpvFovFromBar(fov2) - FpvFovSetting) > 0.01f)
                         SetFpvFov(FpvFovFromBar(fov2));
+                    bool aims2 = SwitchRow(new Rect(x + halfW + 36f, y, halfW, 54f), aimPicks, "Aim abilities first", "A ghost first: click casts, right click or Esc cancels");  // (AimPickLook.cs)
+                    if (aims2 != aimPicks)
+                        SetAimPicks(aims2);
                     DashLine(x, y + 60f, w);
                     y += 64f;
                     // The network port (it used to sit on the main menu): hosting and joining both use it.
