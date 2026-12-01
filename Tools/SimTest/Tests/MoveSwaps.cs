@@ -157,3 +157,112 @@ static partial class Program
         }
 }
 }
+
+// Grapple (Grapple.cs, Docs/MoveSwaps.md step 4): the Dodge key fires a hook; a light enemy is yanked in and stunned, a heavy
+// one reels you to it, a wall reels you to it untouchable, nothing in range does nothing; a client's press works the same.
+static partial class Program
+{
+    static void GrappleTest(float dt)
+    {
+        var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", bf);
+        Func<string, int> Card = name => Array.FindIndex(Upgrades.All, u => u.Name == name);
+        var grapple = Upgrades.All[Card("Grapple")];
+        Check(grapple.Rarity == Rarity.VeryRare && !Game.SwapAvailable(grapple, new System.Collections.Generic.List<int> { Card("Phase Shift") })
+            && !Game.SwapAvailable(Upgrades.All[Card("Phase Shift")], new System.Collections.Generic.List<int> { Card("Grapple") })
+            && Game.SwapAvailable(Upgrades.All[Card("Bubble")], new System.Collections.Generic.List<int> { Card("Grapple") }),
+            "Grapple is a Very Rare Dodge swap: it and Phase Shift exclude each other, Bubble stays");
+
+        var s = StartBuffed(dt, 1, 0);
+        s[0].Game.Bot = s[1].Game.Bot = false;
+        Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
+        var g = s[0].Game;
+        var cg = s[1].Game;
+        var me = g.Players[1];
+        var ally = g.Players[2];
+        g.GrantUpgrade(1, Card("Grapple"));
+        g.GrantUpgrade(2, Card("Grapple"));
+        var keep = new System.Collections.Generic.HashSet<int>();
+        PlayerInput hostIn = new PlayerInput(), clientIn = new PlayerInput();
+        bool heard = false;
+        Action<int> step = frames =>
+        {
+            for (int f = 0; f < frames; f++)
+            {
+                foreach (var e in g.Enemies.Values) if (!keep.Contains(e.Id)) e.Pos = new V2(-600f, -600f); else e.FireT = 99f;
+                s[0].Poll(); g.FixedStep(dt, hostIn); g.Update(dt);
+                s[1].Poll(); cg.FixedStep(dt, clientIn); cg.Update(dt);
+                foreach (var c in g.Sounds) heard |= c.Sfx == Sfx.GrappleLatch;
+                hostIn.Dodge = clientIn.Dodge = false;
+            }
+        };
+        Func<EnemyType, V2, Enemy> foe = (type, at) =>
+        {
+            var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false });
+            e.SpawnT = 0f; e.Hp = e.MaxHp = 5000f; e.Speed = 0f; e.FireT = 99f;
+            keep.Add(e.Id);
+            return e;
+        };
+        V2 mid = (g.ArenaMin + g.ArenaMax) * 0.5f;
+        step(30);
+
+        // A light enemy: yanked to you, hurt and stunned.
+        me.Pos = mid;
+        var grunt = foe(EnemyType.Grunt, mid + new V2(220f, 0f));
+        hostIn = new PlayerInput { AimAt = grunt.Pos, Dodge = true };
+        step(1);
+        hostIn.AimAt = grunt.Pos;
+        step(30);
+        float gap = grunt.Pos.DistanceTo(me.Pos);
+        Console.WriteLine("  grapple: grunt {0:0} px away after the yank, frozen {1:0.00} s, hurt {2:0}", gap, grunt.FrozenT, grunt.MaxHp - grunt.Hp);
+        Check(gap < 60f && grunt.FrozenT > 0f && grunt.Hp < grunt.MaxHp && heard, "a light enemy is yanked to you, hurt and stunned (the hook clanks)");
+        
+        keep.Remove(grunt.Id); grunt.Hp = 0f;
+        step(140);
+
+        // A heavy enemy: you're reeled to it, it stays put.
+        me.Pos = mid;
+        var brute = foe(EnemyType.RiotCaptain, mid + new V2(0f, 240f));
+        V2 bruteAt = brute.Pos;
+        hostIn = new PlayerInput { AimAt = brute.Pos, Dodge = true };
+        step(1);
+        hostIn.AimAt = brute.Pos;
+        step(40);
+        Console.WriteLine("  grapple: reeled to the Riot Captain, {0:0} px apart; it moved {1:0} px", me.Pos.DistanceTo(brute.Pos), brute.Pos.DistanceTo(bruteAt));
+        Check(me.Pos.DistanceTo(brute.Pos) < 60f && brute.Pos.DistanceTo(bruteAt) < 5f, "a heavy enemy reels you to it instead");
+        keep.Remove(brute.Id); brute.Hp = 0f;
+        step(140);
+
+        // Nothing in range: nothing moves.
+        me.Pos = mid;
+        hostIn = new PlayerInput { AimAt = mid + new V2(-100f, -100f), Dodge = true };
+        step(1);
+        hostIn.AimAt = mid + new V2(-100f, -100f);
+        step(30);
+        Check(me.Pos.DistanceTo(mid) < 2f, "a hook that catches nothing comes back and leaves you where you were");
+        step(120);
+
+        // A wall (the arena's edge): reeled to it, untouchable on the way.
+        V2 nearEdge = new V2(g.ArenaMax.X - 200f, mid.Y);
+        me.Pos = nearEdge;
+        hostIn = new PlayerInput { AimAt = nearEdge + new V2(300f, 0f), Dodge = true };
+        step(1);
+        hostIn.AimAt = nearEdge + new V2(300f, 0f);
+        float invul = 0f;
+        for (int i = 0; i < 40; i++) { step(1); if (me.Pos.X > nearEdge.X + 40f && me.Pos.X < g.ArenaMax.X - 60f) invul = Math.Max(invul, me.InvulnT); }
+        Console.WriteLine("  grapple: reeled to the wall, {0:0} px from it, untouchable {1:0.00} s on the way", g.ArenaMax.X - me.Pos.X, invul);
+        Check(g.ArenaMax.X - me.Pos.X < 40f && invul > 0f, "a wall reels you to it, untouchable on the way");
+        step(140);
+
+        // A client's press: reeled to the wall on its own screen.
+        V2 cStart = new V2(g.ArenaMin.X + 200f, mid.Y + 120f);
+        ally.Pos = cg.Me.Pos = cStart;
+        step(2);
+        clientIn = new PlayerInput { AimAt = cStart + new V2(-300f, 0f), Dodge = true };
+        step(1);
+        clientIn.AimAt = cStart + new V2(-300f, 0f);
+        step(45);
+        Console.WriteLine("  grapple (client): {0:0} px from the wall", cg.Me.Pos.X - g.ArenaMin.X);
+        Check(cg.Me.Pos.X - g.ArenaMin.X < 40f, "a client's Grapple reels it to the wall too");
+    }
+}

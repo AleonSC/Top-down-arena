@@ -507,6 +507,7 @@ Weapons get no perfect-parry bonus on their own: each comes as a Rare card for t
 | Card | Replaces | Effect |
 |---|---|---|
 | **Phase Shift** | Dodge | No dash: you turn into a violet ghost where you stand for 0.6 s (two echoes drift off you, a ring shimmers round you). Shots and blows pass through you; you walk at half speed and can't shoot. 1.6 s cooldown (a Ninja's 30% shorter). No wall kick; holding the key still starts a sprint. A hollow glassy whoosh plays |
+| **Grapple** | Dodge | Fires a hook along your aim (320 px, gold claws on a snaking rope). A wall, pillar, crate or the arena's edge reels you to it at 900 px/s, untouchable on the way; a light enemy is yanked to you, hurt (12) and stunned 0.6 s; a heavy enemy or a boss reels you to it instead. Nothing in range: the hook comes back empty. 2.2 s cooldown (a Ninja's 30% shorter); no sprint, no wall kick. A zip as it leaves, a clank as it bites |
 | **Bubble** | Parry | A dome 70 px round you instead of the arc, with a gauge all round its rim. Enemy shots inside it crawl at a quarter speed; one that still reaches you hits the dome, which soaks 60 (Reinforced Guard adds 25% a stack) and then breaks for 3 s. Melee enemies are pushed out of it. No perfect parry; you move at full speed but can't shoot. Red aimed shots go straight through |
 | **Mirror Guard** | Weapon mod (x3) | Each blocked bullet has a 25% chance to fly back at enemies |
 

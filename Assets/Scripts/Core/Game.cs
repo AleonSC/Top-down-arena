@@ -1745,6 +1745,7 @@ namespace Arena
             TickHalberd(dt);  // Halberd.cs: Ground Rend's blade cutting its crack
             TickBulwark(dt);  // BulwarkBarrier.cs: the Brace held or dropped, Ram draining, a full bash's shards
             TickLance(dt);  // Lance.cs: Hook & Haul's cooldown and hooks landing
+            TickGrapple(dt);  // the Grapple card's hooks landing (Grapple.cs)
             TickCenser(dt);      // Censer.cs: the rite forgetting its place, Censer Cast landing
             TickKatanaLater(dt);  // Katana.cs: the Katana's timed cuts, the Momentum Burst, the caltrops
             TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand

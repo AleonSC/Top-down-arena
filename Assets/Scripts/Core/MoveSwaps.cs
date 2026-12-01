@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// What your Dodge key does (Docs/MoveSwaps.md): the plain Dodge, or a Very Rare card's swap.
-    public enum DodgeKind : byte { Dodge, PhaseShift }
+    public enum DodgeKind : byte { Dodge, PhaseShift, Grapple }
 
     /// What your Parry key does: the plain shield, or a Very Rare card's swap.
     public enum ParryKind : byte { Shield, Bubble }
@@ -26,7 +26,7 @@ namespace Arena
         public static bool Phased(Player p) => p.PhaseShiftT > 0f && !p.Downed;
 
         /// This player's Dodge cooldown (the class's, longer for Phase Shift).
-        public static float DodgeCdOf(Player p) => Defs.KitDodgeCd(p.Kit) * (p.Stats.Dodge == DodgeKind.PhaseShift ? PhaseCd / DodgeCd : 1f);
+        public static float DodgeCdOf(Player p) => Defs.KitDodgeCd(p.Kit) * (p.Stats.Dodge == DodgeKind.PhaseShift ? PhaseCd / DodgeCd : p.Stats.Dodge == DodgeKind.Grapple ? GrappleCd / DodgeCd : 1f);
 
         public static bool Bubbled(Player p) => p.Stats.Parry == ParryKind.Bubble;
 
@@ -46,12 +46,12 @@ namespace Arena
         /// cards (Wide Guard, Riposte, Counterstance, Light Guard) leave once you hold a Parry swap.
         public static bool SwapAvailable(UpgradeDef u, List<int> taken)
         {
-            bool dodgeSwap = u.Name == "Phase Shift", parrySwap = u.Name == "Bubble";
+            bool dodgeSwap = u.Name == "Phase Shift" || u.Name == "Grapple", parrySwap = u.Name == "Bubble";
             if (!dodgeSwap && !parrySwap && !u.ShieldCard)
                 return true;
             var s = new Stats();
             foreach (int t in taken)
-                if (Upgrades.All[t].Apply != null && (Upgrades.All[t].Name == "Phase Shift" || Upgrades.All[t].Name == "Bubble"))
+                if (Upgrades.All[t].Apply != null && (Upgrades.All[t].Name == "Phase Shift" || Upgrades.All[t].Name == "Grapple" || Upgrades.All[t].Name == "Bubble"))
                     Upgrades.All[t].Apply(s);
             if (dodgeSwap)
                 return s.Dodge == DodgeKind.Dodge;
