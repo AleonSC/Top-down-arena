@@ -421,9 +421,12 @@ namespace Arena
                     V2 pos = r.ReadV2(), pos2 = r.ReadV2();
                     Rgba color = r.ReadRgba();
                     float radius = r.ReadSingle(), dur = r.ReadSingle();
+                    var sound = (Sfx)r.ReadUInt16();
+                    if (kind == FxKind.LivingBolt && (int)radius == MyId)
+                        break;  // your own dash: your game drew it already, without the lag (LivingBolt.cs)
                     AddFx(kind, pos, color, radius, dur);
                     Effects[Effects.Count - 1].Pos2 = pos2;
-                    Sounds.Add((Sfx)r.ReadUInt16());
+                    Sounds.Add(sound);
                     if (kind == FxKind.PerfectParry && color.A > 0.75f)
                         StartWorldSlow();  // the host's world slowed: this one's shots slow with it (Parry.cs)
                     break;

@@ -974,15 +974,17 @@ swirling hum while it blows, and its pop at the fling. Bots cast it with four or
 
 **Living Bolt** (DPS Elementalist, key 1 of the lobby's Ultimate row, picked instead of Bullet Rain, 80 s): for **0.5 s**
 arcs gather onto you (you can't move or attack), then you're **electrified for 10 s**. Your weapon is put away and Fire is
-the dash: each **click blinks you to the cursor**, up to **260 px** (walls and props stop it short), as often as you like
-with only **0.12 s** between dashes (a click in that gap goes as soon as it ends), and you can't be hurt for the blink.
-Every enemy within 30 px of the path is **shocked**: **40** and a 0.3 s stun (heavies and bosses: the damage only); it's
+the dash: each **click streaks you to the cursor in 0.09 s**, up to **260 px** (walls and props stop it short), as often as you like
+with only **0.12 s** between dashes (a click in that gap goes as soon as it ends), and you can't be hurt for the dash.
+Every enemy within 30 px of the path is **shocked**: **40** and a 0.3 s stun (heavies and bosses: the damage only) as you pass it; it's
 lightning, so wet enemies arc on. Each path stays live as **static residue** for **3 s**: **12 a second** to enemies
 touching it (once a tick, however many trails cross). When the 10 s run out you **discharge**: 60 to every enemy within
 130 px. Going down or the run ending stops it at once, with no discharge. All damage is by your damage. The look: violet
 arcs jumping inward for the channel; then a cyan halo with arcs on your body and the time left draining round you in
-gold, flickering violet over the last 2 s; each dash is a jagged violet-and-white bolt with branches, afterimages along
-it and a ring where you land; the residue is a faint lane with a thin bolt crackling along it. Sounds: a chain-arc
+gold, flickering violet over the last 2 s; each dash is a **comet**: you become a white-hot orb streaking along the path with three
+strands twisting behind it, the path lights up behind you and you land in a starburst of arcs and two rings; the residue
+is a faint lane with a thin bolt crackling along it, and the lanes of a zigzag join smoothly at the turns, each turn
+marked by a glowing knot. Sounds: a chain-arc
 crackle at the cast, a zap for each dash, a boom for the discharge. Bots cast it with a target within 380 px. Mastered:
 13 s, and the residue stays 5 s.
 
