@@ -97,6 +97,35 @@ static partial class Program
         hostAbility.Invoke(g, new object[] { 1, 0, mePos + new V2(600f, 0f), false });
         Check(me.Slots[0].Charges >= 1 || me.Slots[0].Timer < 14f * 0.5f, "nothing in reach: most of the cooldown back");
 
+        // Deep Mark (Rare): the mark lasts 2 s longer and its burst reaches 30% wider.
+        var recalc = typeof(Game).GetMethod("Recalc", flags);
+        me.Taken.Add(Array.FindIndex(Upgrades.All, u => u.Name == "Deep Mark"));
+        recalc.Invoke(g, new object[] { me });
+        pinned.Clear();
+        var m2 = add(EnemyType.Brute, new V2(750f, 450f), 5000f);
+        var wide = add(EnemyType.Brute, new V2(750f, 450f + Game.RuinSplash + m2.Radius * 2f + 10f), 5000f);  // past the old splash, inside the new one
+        step(0.1f);
+        me.Slots[0].Timer = 0f; me.Slots[0].Charges = 1;
+        hostAbility.Invoke(g, new object[] { 1, 0, m2.Pos, false });
+        Check(m2.RuinT > Game.RuinTime + 1.9f, "Deep Mark: the mark lasts 2 s longer (" + m2.RuinT.ToString("0.0") + " s)");
+        hurt.Invoke(g, new object[] { m2, 100f, 1 });
+        float w0 = wide.Hp;
+        step(Game.RuinTime + 2.2f);
+        Check(m2.RuinT <= 0f && w0 - wide.Hp > 15f, "Deep Mark: the burst reaches an enemy past the old splash (" + (w0 - wide.Hp) + ")");
+
+        // Crushing Will (Rare, Telekinetic Crush): every card the DPS Arcanist's 1st abilities have, one below very rare.
+        me.Taken.Add(Array.FindIndex(Upgrades.All, u => u.Name == "Crushing Will"));
+        recalc.Invoke(g, new object[] { me });
+        Check(Math.Abs(me.Stats.CrushGripMult - 1.2f) < 0.001f && Math.Abs(me.Stats.CrushSlamMult - 1.3f) < 0.001f, "Crushing Will: Telekinetic Crush's grip 20% wider, its slam 30% harder");
+        // Heavy Knot (Kinetic Grasp) and Soul Anchor (Arcane Tether): their stats.
+        me.Taken.Add(Array.FindIndex(Upgrades.All, u => u.Name == "Heavy Knot"));
+        me.Taken.Add(Array.FindIndex(Upgrades.All, u => u.Name == "Soul Anchor"));
+        recalc.Invoke(g, new object[] { me });
+        Check(Math.Abs(me.Stats.GraspHitMult - 1.3f) < 0.001f && Math.Abs(me.Stats.GraspBurstMult - 1.25f) < 0.001f, "Heavy Knot: Kinetic Grasp's knot 30% harder, its burst 25% wider");
+        Check(Math.Abs(me.Stats.ArcTetherReach - 1.25f) < 0.001f && Math.Abs(me.Stats.ArcTetherHeal - 1.4f) < 0.001f, "Soul Anchor: Arcane Tether reaches 25% farther, heals 40% more");
+        foreach (var ab in new[] { AbilityId.TelekineticCrush, AbilityId.SigilOfRuin, AbilityId.PhaseStep, AbilityId.KineticGrasp, AbilityId.ArcaneTether, AbilityId.Possess })
+            Check(Upgrades.All.Count(u => u.RequiresAbility == ab && u.Rarity == Rarity.Rare) == 1, ab + " has a Rare card");
+
         foreach (var x in s) x.Leave("");
     }
 
@@ -156,6 +185,19 @@ static partial class Program
         press = true;
         step(dt);
         Check(me.Pos.DistanceTo(at3) < 5f, "with no charge left, nothing happens");
+
+        // Unstable Rune (Rare): the rune blows up 40% harder and 25% wider.
+        var recalc = typeof(Game).GetMethod("Recalc", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        me.Taken.Add(Array.FindIndex(Upgrades.All, u => u.Name == "Unstable Rune"));
+        recalc.Invoke(g, new object[] { me });
+        step(0.5f);
+        me.Pos = me.Disp = start;
+        e.Pos = start + new V2(0f, Game.PhaseBlast + e.Radius + 8f);  // (past the old blast, inside the new one)
+        me.Slots[0].Charges = 2; me.Slots[0].Timer = 0f;
+        float hpR = e.Hp;
+        press = true;
+        step(Game.PhaseDelay + 0.2f);
+        Check(Math.Abs(hpR - e.Hp - Game.PhaseDmg * 1.4f) < 0.5f, "Unstable Rune: the rune hits 40% harder, reaching an enemy just past its old blast (" + (hpR - e.Hp) + ")");
 
         foreach (var x in s) x.Leave("");
     }
