@@ -353,6 +353,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("FLOORDIM") != null) set("floorDim", int.Parse(Environment.GetEnvironmentVariable("FLOORDIM")));  // FLOORDIM=0-2: the floor dim under the lights
     if (Environment.GetEnvironmentVariable("UTIME") != null) Time.unscaledTime = float.Parse(Environment.GetEnvironmentVariable("UTIME"), System.Globalization.CultureInfo.InvariantCulture);  // UTIME=7.3: the UI clock (animated looks: frames, name effects)  // FXOFF=1: Visual effects off (the plain looks)
     ArenaScenes();
+    GrappleSwingScene();  // SWING=<s> [SWINGREL=<s>] (ShotGrappleSwing.cs, a mockup; after ArenaScenes, which puts you back)
     WolfPoses();  // WOLFPACK=lineup: each wolf's stride and bite (ShotWolfPack.cs)
     GadgetsWheelScene();  // GADGETS=wheel (ShotGadgets.cs)
     VectorGainScene();  // VECGAIN=<s since> [VECGAINN=10] (ShotScenes.cs)
