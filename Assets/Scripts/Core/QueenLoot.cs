@@ -19,7 +19,7 @@ namespace Arena
         void TickHiveDrones(Player p, float dt)
         {
             p.DroneBossCd -= dt;
-            int want = p.Stats.HiveDrones, have = 0;
+            int want = DroneCount(p), have = 0;  // (Hive Swarm: BossPerks2.cs)
             Minion surplus = null;
             foreach (var m in Minions.Values)
                 if (m.Owner == p.Id && m.Kind == MinionKind.HiveDrone)
@@ -40,7 +40,7 @@ namespace Arena
         }
 
         /// Drones sent at once: one a stack (the first stack brings two drones, so one stays on guard).
-        static int DronesPerSend(Player p) => Math.Max(1, p.Stats.HiveDrones - 1);
+        static int DronesPerSend(Player p) => Math.Max(1, DroneCount(p) - 1);
 
         /// Send the idle drones nearest the target out to sting it, one a stack (field changes only: safe inside any loop).
         void SendDrone(Player p, Enemy target)
@@ -69,7 +69,7 @@ namespace Arena
         /// KillEffects: a kill sends a drone at the nearest enemy within DroneReach of it.
         void DroneOnKill(Player p, Enemy dead)
         {
-            if (p.Stats.HiveDrones <= 0)
+            if (DroneCount(p) <= 0)
                 return;
             var next = BounceTarget(dead.Pos, dead.Id, DroneReach);
             if (next != null)

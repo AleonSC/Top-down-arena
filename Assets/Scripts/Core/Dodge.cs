@@ -94,7 +94,7 @@ namespace Arena
             }
             V2 dir = !move.IsZero ? move.Normalized() : -V2.FromAngle(me.Aim);  // no direction held: step back from your aim
             DashDir = dir;
-            dashSpeed = DodgeDist / DodgeTime;
+            dashSpeed = DodgeDistFor(me) / DodgeTime;  // (Escape Velocity: BossPerks2.cs)
             DashT = DodgeTime;
             dodgeCd = Defs.KitDodgeCd(me.Kit);
             bool free = kickFreeT > 0f;  // the dodge a wall kick gave back: it can't kick again
@@ -109,6 +109,7 @@ namespace Arena
             if (IsHost)
             {
                 me.GhostT = me.Stats.GhostTime;  // Ghost Step (the host resolves damage; a client's comes in OnDodge)
+                LandslideDodge(me, me.Pos);  // Landslide (BossPerks2.cs)
                 DrillDodged(me.Id);  // the Dodge drill (DrillGame.cs)
                 LateLootDodge(me, me.Pos);  // Fault Line and the other dodge cards (LateLoot.cs)
             }
@@ -170,6 +171,7 @@ namespace Arena
             else
                 p.InvulnT = Math.Max(p.InvulnT, DodgeInvuln);
             p.GhostT = p.Stats.GhostTime;  // Ghost Step
+            LandslideDodge(p, from);  // Landslide (BossPerks2.cs)
             DrillDodged(p.Id);  // the Dodge drill (DrillGame.cs)
             LateLootDodge(p, from.FartherThan(p.Pos, DodgeDist * 3f) ? p.Pos : from);  // (a start far from where the host has them: theirs is stale)
         }

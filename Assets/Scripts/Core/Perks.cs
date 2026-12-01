@@ -5,7 +5,7 @@ namespace Arena
 {
     /// Perks: one-per-boss rules you bring into a run, unlocked by winning that boss's Boss Hunt. See Docs/RiotGear.md and
     /// Docs/BossHuntsAndPerks.md. New ids go at the end, before None (they will be sent over the network).
-    public enum PerkId : byte { RiotGear, Contraband, SweetTooth, DeathsDoor, TimeDilation, Stoneset, PointOfHonour, SoulJar, Tailwind, HeartyAppetite, FirstLight, None }
+    public enum PerkId : byte { RiotGear, Contraband, SweetTooth, DeathsDoor, TimeDilation, Stoneset, PointOfHonour, SoulJar, Tailwind, HeartyAppetite, FirstLight, HiveSwarm, Reaping, EscapeVelocity, Landslide, Flourish, SoulTithe, StaticCharge, SecondCourse, Afterglow, None }
 
     public class PerkDef
     {
@@ -18,6 +18,8 @@ namespace Arena
         public Func<Profile, bool> Unlock;
         /// False: listed but not playable yet (its effect isn't built), so it can't be equipped even if unlocked.
         public bool Built;
+        /// A boss's second perk (won on Hard or Nightmare), not its first.
+        public bool Second;
     }
 
     public static class Perks
@@ -33,6 +35,17 @@ namespace Arena
         public const float StonesetPush = 0.6f;                             // Stoneset: knockback, wind and boss shoves move you this much
         public const float HonourWindow = 1.25f, HonourMult = 1.25f, HonourTime = 2f;  // Point of Honour: a longer perfect parry window; a perfect parry: more damage for a while
         public const float TailwindSpeed = 1.1f;                            // Tailwind: move speed while you aren't firing
+
+        // The second perks (BossPerks2.cs).
+        public const float ReapingBelow = 0.15f, ReapingRefund = 0.5f;      // Reaping: a kill on an enemy this low takes this off your 1st ability's cooldown
+        public const float EscapeDodge = 1.25f;                             // Escape Velocity: dodges go this much farther
+        public const float LandslideR = 90f, LandslidePush = 70f;           // Landslide: a dodge shoves enemies this near this far
+        public const int FlourishEvery = 3;                                 // Flourish: every 3rd hit within FlourishGap of the last
+        public const float FlourishGap = 2f, FlourishMult = 1.5f;
+        public const float StaticIdle = 1f, StaticReach = 160f, StaticShare = 0.5f;  // Static Charge: idle this long, the next hit arcs to 2 enemies this near for this share
+        public const int StaticJumps = 2;
+        public const float SecondCourseCap = 0.2f;                          // Second Course: an orb's overflow becomes overhealth up to this share of max health
+        public const float AfterglowRate = 2f;                              // Afterglow: cooldowns run this much faster while a boss can't be hurt
 
         public const int MaxSlots = 3;
 
@@ -50,7 +63,7 @@ namespace Arena
             },
             new PerkDef
             {
-                Id = PerkId.Contraband, Boss = EnemyType.Warden, Name = "Contraband", Built = true,
+                Id = PerkId.Contraband, Boss = EnemyType.Warden, Name = "Contraband", Built = true, Second = true,
                 Line = "Free chest each cycle",
                 Tip = "A treasure chest turns up on the first wave after each boss, and your item from any chest is rare or better. Teammates still get their own item from the same chest.",
                 UnlockText = "Win the Warden Hunt on Hard or Nightmare",
@@ -74,7 +87,35 @@ namespace Arena
                 "Every level-up offer shows one more card (up to five)."),
             First(PerkId.FirstLight, EnemyType.Eclipse, "First Light", "First pick rare or better",
                 "Your first level-up offer of a run is all rare or better cards, like a challenge prize."),
+            Second(PerkId.HiveSwarm, EnemyType.HiveQueen, "Hive Swarm", "A Hive Drone flies with you",
+                "A Hive Drone circles you all run, as the Hive Queen's legendary gives: it blocks shots, flies out to sting, and heals you a little coming home. With Hive Drones you get one more."),
+            Second(PerkId.Reaping, EnemyType.ReaperOfDusk, "Reaping", "Finishing blows cool your 1st",
+                "Killing an enemy that was below 15% health takes 0.5 seconds off your 1st ability's cooldown."),
+            Second(PerkId.EscapeVelocity, EnemyType.Singularity, "Escape Velocity", "Dodges go 25% farther",
+                "Your dodge carries you 25% farther in the same time."),
+            Second(PerkId.Landslide, EnemyType.Colossus, "Landslide", "Your dodge shoves enemies",
+                "Dodging shoves the regular enemies within 90 px of where you started 70 px away (bosses stand firm)."),
+            Second(PerkId.Flourish, EnemyType.Duelist, "Flourish", "Every 3rd hit +50%",
+                "Every third hit you land, each within 2 seconds of the last, does 50% more damage."),
+            Second(PerkId.SoulTithe, EnemyType.Lich, "Soul Tithe", "+1 reroll per boss",
+                "Each boss the party beats gives you one more reroll."),
+            Second(PerkId.StaticCharge, EnemyType.StormHerald, "Static Charge", "Rest, then your hit arcs",
+                "After a second without firing, your next hit arcs to the 2 nearest enemies within 160 px for half its damage."),
+            Second(PerkId.SecondCourse, EnemyType.Devourer, "Second Course", "Orb overflow becomes a shield",
+                "A health orb's heal past your max health becomes overhealth, up to 20% of your max, and orbs come to you at full health while there's room."),
+            Second(PerkId.Afterglow, EnemyType.Eclipse, "Afterglow", "Cooldowns x2 in boss breaks",
+                "While a boss can't be hurt (changing phase and the like), your abilities cool down twice as fast."),
         };
+
+        /// A boss's second perk: unlocked by winning its Boss Hunt on Hard or Nightmare.
+        static PerkDef Second(PerkId id, EnemyType boss, string name, string line, string tip)
+        {
+            var d = First(id, boss, name, line, tip);
+            d.UnlockText += " on Hard or Nightmare";
+            d.Unlock = p => p.HuntWinsHard(boss) > 0;
+            d.Second = true;
+            return d;
+        }
 
         /// A boss's first perk: unlocked by winning its Boss Hunt.
         static PerkDef First(PerkId id, EnemyType boss, string name, string line, string tip)
