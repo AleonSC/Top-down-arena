@@ -6,6 +6,7 @@ class JuiceCheck {
   static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS " : "FAIL ") + what); if (!ok) fails++; }
   static void Main() {
     UnityEngine.Screen.width = 1280; UnityEngine.Screen.height = 720;
+    Gl.Batched = false;  // GL immediate mode (GlBatch.cs): DrawWorld is called without OnPostRender's Gl.Begin..End, so a batch still open at its end was never drawn
     UnityEngine.Time.unscaledDeltaTime = 1f / 60f;
     var f2 = BindingFlags.NonPublic | BindingFlags.Instance;
     var s = new Session { StartWave = 4 };
