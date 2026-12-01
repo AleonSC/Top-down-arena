@@ -90,17 +90,18 @@ namespace Arena
             // --- Summoner ---
             { WeaponId.BoneGuard, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => g.ShowcaseSkeletons(me, 3)) },  // Ossuary Fusion (6 s cooldown), with skeletons to fuse
             // The Wolf Whistle: Alt merges the pack into the alpha; kills would grow the pack (10 each), too slow for a preview, so it is topped up first.
+            { WeaponId.BearTotem, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },      // Frenzy (7 s cooldown): a dash of swipes through the dummies
             { WeaponId.WolfWhistle, (g, me, t, dt) => Fill(Tap(t, dt, 6f, 2f), () => g.ShowcaseWolves(me, 4)) },
-            { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },
+            { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },       // the Rivet Fan (5 s cooldown)
             { WeaponId.SpiritFan, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },       // the Spirit Gale (6 s cooldown)
             // The robot weapons: the preview never pulls the trigger, so the robot is put out first (and you hurt, for Triage).
             { WeaponId.IronFist, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },     // Ram (8 s cooldown)
             { WeaponId.StasisGun, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },    // Triage (8 s cooldown)
             { WeaponId.VectorBlade, (g, me, t, dt) => Primed(t, dt, 10.5f, 1.5f, () => g.ShowcaseBot(me)) }, // Overdrive (10 s cooldown)
-            { WeaponId.Fireball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },
-            { WeaponId.IceShards, (g, me, t, dt) => Hold(t, 6f, 2f, 2.5f) },      // the Shard Spin, held        // the Swirl (3 s cooldown)
+            { WeaponId.Fireball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },        // the Swirl (3 s cooldown)
+            { WeaponId.IceShards, (g, me, t, dt) => Hold(t, 6f, 2f, 2.5f) },      // the Shard Spin, held
             { WeaponId.Waterball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },
-            { WeaponId.Earthball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },        // the Rivet Fan (5 s cooldown)
+            { WeaponId.Earthball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },
             { WeaponId.BumbleRemote, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },    // the Swarm Burst (6 s cooldown)
             { WeaponId.WyvernStaff, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },     // the Wyrm Slam (7 s cooldown)
             { WeaponId.GolemStaff, (g, me, t, dt) => Tap(t, dt, 7.5f, 2.5f) },      // Rally (7 s cooldown; the Golem has stood up by then)
