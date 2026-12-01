@@ -33,6 +33,9 @@ namespace Arena
 
         public static float SpikeDamage(int wave) => 6f + 0.4f * Math.Max(0, wave);
         public static float TurretDamage(int wave) => 8f + 0.5f * Math.Max(0, wave);
+        /// A turret's magazine: its shots for the map (then it hangs empty and dark until the map resets); it fires only at a player
+        /// it can see (no wall or cover on the line, `Game.TurretSees`).
+        public const int TurretAmmo = 24;
         public const float TurretHitR = 26f, TurretSolidR = 24f;  // (a turret is a solid post: nothing walks through it)
         /// A map turret sits in a wall (owner Nov 24): `SnapReach` how far its slot looks for a wall straight up, down, left or right,
         /// `WallOut` how far its middle stands out from the wall's face, `ArcCos` the cosine of its 75 degree half arc of fire.
@@ -595,6 +598,33 @@ namespace Arena
         readonly Dictionary<long, float> trapHpFrac = new Dictionary<long, float>();
         readonly Dictionary<long, float> trapHitAt = new Dictionary<long, float>();
 
+        /// Every game: the shots each turret has fired this map, by its place (host: counted as it fires; sent in Msg.TrapAmmo and Msg.ExpandState).
+        readonly Dictionary<long, int> trapShots = new Dictionary<long, int>();
+
+        public int TurretAmmoLeft(V2 pos) => Math.Max(0, RoomTraps.TurretAmmo - (trapShots.TryGetValue(TrapKey(pos), out int n) ? n : 0));
+
+        /// Whether a turret at `from` can see `to`: no wall or cover (crate, pillar, cell layout wall) between them.
+        public bool TurretSees(V2 from, V2 to)
+        {
+            var w = CurrentWorld;
+            return w == null || !RoomFog.Blocked(w, from, to);
+        }
+
+        /// Where a turret's laser pointer from `from` along `dir` meets the first wall or cover (or `max` out).
+        public V2 TurretLaserEnd(V2 from, V2 dir, float max)
+        {
+            var w = CurrentWorld;
+            if (w == null || !RoomFog.Blocked(w, from, from + dir * max))
+                return from + dir * max;
+            float lo = 0f, hi = max;
+            for (int k = 0; k < 9; k++)
+            {
+                float mid = (lo + hi) * 0.5f;
+                if (RoomFog.Blocked(w, from, from + dir * mid)) hi = mid; else lo = mid;
+            }
+            return from + dir * lo;
+        }
+
         public float TurretHpFrac(V2 pos) => trapHpFrac.TryGetValue(TrapKey(pos), out float f) ? f : 1f;
         public float TurretHitAgo(V2 pos) => trapHitAt.TryGetValue(TrapKey(pos), out float t) ? AnimT - t : 99f;
 
@@ -752,6 +782,31 @@ namespace Arena
             {
                 w.Write((short)(k >> 32)); w.Write((short)(int)(k & 0xFFFFFFFF));
             }
+            w.Write((ushort)trapShots.Count);  // (then the shots each turret has fired: its ammo, for a game that joins late)
+            foreach (var kv in trapShots)
+            {
+                w.Write((short)(kv.Key >> 32)); w.Write((short)(int)(kv.Key & 0xFFFFFFFF)); w.Write((byte)Math.Min(255, kv.Value));
+            }
+        }
+
+        /// Host: a turret fired one of its shots; everyone's game counts it (the ammo gauge, an empty turret's look).
+        void SpendTurretShot(V2 pos)
+        {
+            long key = TrapKey(pos);
+            trapShots.TryGetValue(key, out int n);
+            trapShots[key] = ++n;
+            var tw = Proto.Begin(Msg.TrapAmmo);
+            tw.Write((short)Math.Round(pos.X)); tw.Write((short)Math.Round(pos.Y)); tw.Write((byte)Math.Min(255, n));
+            session.Broadcast(Proto.End(tw));
+            if (n >= RoomTraps.TurretAmmo)
+                DoLog("a room turret runs out of ammo");
+        }
+
+        void ReadTrapAmmo(BinaryReader r)
+        {
+            int x = r.ReadInt16(), y = r.ReadInt16(), n = r.ReadByte();
+            if (!IsHost)
+                trapShots[TrapKey(new V2(x, y))] = n;
         }
 
         void ReadTrapWrecks(BinaryReader r)
@@ -769,6 +824,19 @@ namespace Arena
                 trapWrecks.UnionWith(set);
                 roomTrapKey = int.MinValue;
             }
+            int m = r.ReadUInt16();
+            var shots = new Dictionary<long, int>();
+            for (int i = 0; i < m; i++)
+            {
+                int x = r.ReadInt16(), y = r.ReadInt16();
+                shots[((long)x << 32) ^ (uint)y] = r.ReadByte();
+            }
+            if (!IsHost)
+            {
+                trapShots.Clear();
+                foreach (var kv in shots)
+                    trapShots[kv.Key] = kv.Value;
+            }
         }
 
         /// Host, on a map reset: the turrets come back with the new map.
@@ -778,6 +846,7 @@ namespace Arena
             trapHp.Clear();
             trapHpFrac.Clear();
             trapHitAt.Clear();
+            trapShots.Clear();  // (full magazines again)
             roomTrapKey = int.MinValue;
         }
 
@@ -817,12 +886,12 @@ namespace Arena
                                 cd = RoomTraps.SpikeTick;  // (everyone on it is hurt; the plate then waits a tick)
                             }
                 }
-                else if (cd <= 0f)
+                else if (cd <= 0f && TurretAmmoLeft(t.Pos) > 0)
                 {
                     Player best = null;
                     float bd = RoomTraps.TurretRange * RoomTraps.TurretRange;
                     foreach (var p in Players.Values)
-                        if (!p.Downed && (p.Pos - t.Pos).LengthSq < bd && RoomTraps.InArc(t.Pos, t.Face, p.Pos))
+                        if (!p.Downed && (p.Pos - t.Pos).LengthSq < bd && RoomTraps.InArc(t.Pos, t.Face, p.Pos) && TurretSees(t.Pos, p.Pos))
                         {
                             bd = (p.Pos - t.Pos).LengthSq;
                             best = p;
@@ -830,8 +899,9 @@ namespace Arena
                     if (best != null)
                     {
                         V2 dir = (best.Pos - t.Pos).Normalized();
-                        SpawnBullet(Defs.SmallShot, t.Pos + dir * 26f, dir * RoomTraps.TurretShotSpeed, 0f, RoomTraps.TurretLife, RoomTraps.TurretDamage(Wave), 0);
+                        SpawnBullet(Defs.SmallShot, t.Pos + dir * (t.Face.X != 0f || t.Face.Y != 0f ? 20f : 22f), dir * RoomTraps.TurretShotSpeed, 0f, RoomTraps.TurretLife, RoomTraps.TurretDamage(Wave), 0);  // (from the one-tile barrel's tip: RoomTrapLook.cs EmbBarrel, FreeBarrel)
                         cd = RoomTraps.TurretInterval;
+                        SpendTurretShot(t.Pos);
                     }
                 }
                 trapCd[i] = Math.Max(cd, 0f);
