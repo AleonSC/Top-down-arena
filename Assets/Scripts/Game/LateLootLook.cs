@@ -30,6 +30,9 @@ namespace Arena
                 case MinionKind.MaskDouble:
                     DrawMaskDouble(m, t);  // DuelistLootLook.cs
                     return true;
+                case MinionKind.WailSpirit:
+                    DrawWailSpirit(m, t);  // LichLootLook.cs
+                    return true;
             }
             return false;
         }
@@ -50,6 +53,12 @@ namespace Arena
                     return true;
                 case ZoneKind.HangingBlade:
                     DrawHangingBlade(z, t);  // DuelistLootLook.cs
+                    return true;
+                case ZoneKind.BonePrison:
+                    DrawBonePrisonZone(z, t);  // LichLootLook.cs
+                    return true;
+                case ZoneKind.GraveHands:
+                    DrawGraveZone(z, t);
                     return true;
             }
             return false;

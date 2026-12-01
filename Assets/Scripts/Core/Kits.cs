@@ -52,6 +52,7 @@ namespace Arena
         Treant,
         Turret,
         VectorBlock,  // one tile of a Vector Wall or Bastion: stops enemy shots until its soak is gone or it times out (Engineer.cs)
+        WailSpirit,  // Wailing Spirits (the Lich's legendary): circles you, dives at what you hit; Wind 1 while diving (LichLoot.cs)
         Wall,
         WardenGuard,  // Warden's Guard (legendary): walks with you and fights; it has health, and comes back after it falls (Stun.cs)
         Wisp,
@@ -95,6 +96,7 @@ namespace Arena
         BloodSapling,  // a Blood Garden sapling (BloodGarden.cs): see its ZoneDef
         BloodTotem,
         BloodWall,
+        BonePrison,  // Bone Prison: Pos its middle, Radius the Lich's PrisonR, Aim the gap (LichLoot.cs)
         BoneSpear,
         BroodWeb,  // a Brood Queen web (BroodQueen.cs): slows enemies on it
         BulletRain,
@@ -114,6 +116,7 @@ namespace Arena
         Flood,
         GongSmoke,
         GrandSigil,
+        GraveHands,  // Grave Hands: a grave, spent by the first enemy on it (LichLoot.cs)
         Grove,
         GustGate,
         HallowedBlade,
@@ -229,6 +232,7 @@ namespace Arena
                 Damage = 35f, BlockRadius = 20f, BlockCapacity = 300f },  // walks and stomps by ColossusLoot.cs
             [MinionKind.MaskDouble] = new MinionDef { Name = "Masked Double", Radius = 13f, Sides = 8, Color = new Rgba(0.71f, 0.61f, 1f), Move = MinionMove.Static,
                 Interval = 0.4f, Damage = 12f, Range = 360f, BlockRadius = 16f, BlockCapacity = 80f },  // throws blades by DuelistLoot.cs; breaks when worn out
+            [MinionKind.WailSpirit] = new MinionDef { Name = "Wailing Spirit", Radius = 8f, Sides = 6, Color = new Rgba(0.37f, 0.85f, 1f), Move = MinionMove.Static },  // circles and dives by LichLoot.cs
             [MinionKind.ThrownScythe] = new MinionDef { Name = "Thrown Scythe", Radius = 22f, Sides = 3, Color = new Rgba(0.85f, 0.75f, 1f), Move = MinionMove.Static,
                 Damage = 45f },  // thrown by ReaperLoot.cs
             [MinionKind.Nimbus] = new MinionDef { Name = "Nimbus", Radius = 20f, Sides = 6, Color = new Rgba(0.62f, 0.74f, 1f), Move = MinionMove.FollowOwner, Speed = 600f },  // steered to your cursor and raining by Nimbus.cs
@@ -326,6 +330,8 @@ namespace Arena
             [ZoneKind.CaveIn] = new ZoneDef { Name = "Cave-in Pillar", Color = new Rgba(0.78f, 0.62f, 0.45f), BlockCapacity = 600f },  // blocks enemy bullets (the shared zone block)
             [ZoneKind.FaultLine] = new ZoneDef { Name = "Fault Line", Color = new Rgba(1f, 0.48f, 0.23f) },
             [ZoneKind.HangingBlade] = new ZoneDef { Name = "Hanging Blade", Color = new Rgba(0.8f, 0.85f, 1f) },  // DuelistLoot.cs
+            [ZoneKind.BonePrison] = new ZoneDef { Name = "Bone Prison", Color = new Rgba(0.91f, 0.89f, 0.8f) },  // LichLoot.cs
+            [ZoneKind.GraveHands] = new ZoneDef { Name = "Grave", Color = new Rgba(0.43f, 1f, 0.69f) },
             [ZoneKind.Claymore] = new ZoneDef { Name = "Claymore", Color = new Rgba(1f, 0.48f, 0.3f) },  // the DPS Soldier's 3rd choice (Claymore.cs): Pos the mine, Aim its facing, Radius the trigger's reach, GuardFrac its state, Marched a mastered spare blast
             [ZoneKind.Mammoth] = new ZoneDef { Name = "Mammoth Fall", Color = new Rgba(0.65f, 0.49f, 1f) },  // the DPS Summoner's third ultimate (MammothFall.cs): Pos the mammoth, Origin where it lands, Radius the shockwave, Aim its heading, Side its prey
             [ZoneKind.ArmorDrop] = new ZoneDef { Name = "Armor Drop", Color = new Rgba(0.62f, 0.85f, 1f) },  // the Tank Soldier's fourth ultimate (ArmorDrop.cs): Pos the crate, Radius the landing's blast; its timer gives the phase (flare, landing, open, fold)

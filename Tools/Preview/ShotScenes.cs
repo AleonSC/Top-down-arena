@@ -299,6 +299,29 @@ static partial class Shot {
       hang.T = float.Parse(Environment.GetEnvironmentVariable("DUELISTLOOT") == "1" ? "0.3" : Environment.GetEnvironmentVariable("DUELISTLOOT")); hang.Aim = 0f;
       host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = me.Pos + new V2(-10f, -20f), Pos2 = me.Pos + new V2(230f, -230f), Color = new Rgba(1f, 0.84f, 0.42f), Radius = 9f, Dur = 0.3f, T = 0.12f });
     }
+    if (Environment.GetEnvironmentVariable("LICHLOOT") != null) {
+      // The Lich's legendaries: three Wailing Spirits round you (one diving), a Bone Prison up at the cursor
+      // (LICHLOOT=<s since cast>) and two graves from your kills.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Wailing Spirits")); host.Game.GrantUpgrade(1, UL("Bone Prison")); host.Game.GrantUpgrade(1, UL("Grave Hands"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(600f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      var sm = typeof(Game).GetMethod("SpawnMinion", bf);
+      for (int i = 0; i < 3; i++) {
+        var sp = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.WailSpirit, me, me.Pos, -1f, true });
+        float a = 0.6f + 2.1f * i;
+        sp.Pos = sp.Disp = i == 2 ? me.Pos + new V2(150f, -60f) : me.Pos + V2.FromAngle(a) * Game.WailOrbit;
+        if (i == 2) sp.Wind = 1f;
+      }
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      string lv = Environment.GetEnvironmentVariable("LICHLOOT");
+      float since = lv == "1" ? 1.3f : float.Parse(lv);
+      var pr = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.BonePrison, me, me.Pos + new V2(320f, -20f), Game.PrisonR, Game.BoneTime });
+      pr.T = Game.BoneTime - since; pr.Aim = MathX.Pi;
+      var g1 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.GraveHands, me, me.Pos + new V2(-150f, 110f), Game.GraveR, Game.GraveTime }); g1.T = 6f; g1.Aim = 0.15f;
+      var g2 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.GraveHands, me, me.Pos + new V2(-60f, 170f), Game.GraveR, Game.GraveTime }); g2.T = 9f; g2.Aim = -0.2f;
+    }
     if (Environment.GetEnvironmentVariable("IMPLODE") != null) {
       // Implosion: the cursor on an enemy (its target marker), and implosions going off at IMPLODE=<0..1> of the way through.
       me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.Implosion); me.Kit = Kit.Hemomancer; host.Game.Bot = false;

@@ -28,6 +28,14 @@ namespace Arena
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Duelist, MaxStacks = 3, Name = "Hanging Blades",
                 Desc = "Your dodge leaves a blade hanging where it started. 1.2 s later it fires out both ways across your path, cutting through everything (30 each). +15 damage per stack",
                 Apply = s => s.HangingBlades += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Lich, MaxStacks = 3, Name = "Wailing Spirits",
+                Desc = "Your kills raise the Lich's wailing spirits: they circle you (up to 3), and when you hit an enemy one dives at it (35). More stacks: +2 spirits",
+                Apply = s => s.WailingSpirits += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Lich, Grants = AbilityId.BonePrison, Name = "Bone Prison",
+                Desc = "New ability: raise the Lich's ring of bones round your cursor for 4 s. Enemies inside can only get out through the gap facing you, and the bones fire inward every 0.5 s (15)" },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Lich, MaxStacks = 3, Name = "Grave Hands",
+                Desc = "Your kills leave graves for 10 s. The next enemy to step on one is grabbed by dead hands: 20 damage and held in place for 1.5 s (bosses aren't held). +0.5 s per stack",
+                Apply = s => s.GraveHands += 1 },
         };
 
         /// Their abilities (2nd, 3rd or 4th keys only). (Upgrades.Abilities gathers them.)
@@ -49,6 +57,14 @@ namespace Arena
                 Capstone = "+50% damage, and half the cooldown back when it kills.",
                 Bot = b => b.HaveTarget && b.TargetD > 80f && b.TargetD < SaluteRange,
             },
+            new AbilityDef
+            {
+                Id = AbilityId.BonePrison,
+                Name = "Bone Prison", Icon = "boneprison", Cooldown = 14f,
+                Desc = "A ring of bones at your cursor: enemies inside are held and stabbed.",
+                Capstone = "Lasts 6 s, and the bones hit 50% harder.",
+                Bot = b => b.HaveTarget && b.TargetD < BoneCastRange,
+            },
         };
 
         // --- Hooks ---------------------------------------------------------------------------
@@ -58,6 +74,7 @@ namespace Arena
         {
             TickLateDodges(dt);
             TickSalutes(dt);  // DuelistLoot.cs
+            TickWailCooldowns(dt);  // LichLoot.cs
             foreach (var p in Players.Values)
                 TickSentinels(p, dt);  // ColossusLoot.cs
         }
@@ -73,6 +90,9 @@ namespace Arena
                     return true;
                 case MinionKind.MaskDouble:
                     MoveDouble(m, owner, dt);  // DuelistLoot.cs
+                    return true;
+                case MinionKind.WailSpirit:
+                    MoveSpirit(m, owner, dt, out gone);  // LichLoot.cs
                     return true;
             }
             return false;
@@ -90,6 +110,12 @@ namespace Arena
                 case ZoneKind.CaveIn:
                     if (z.BlockHp <= 0f)
                         z.T = 0f;  // worn through: it crumbles
+                    return true;
+                case ZoneKind.BonePrison:
+                    TickBonePrison(z, dt);  // LichLoot.cs
+                    return true;
+                case ZoneKind.GraveHands:
+                    TickGraveHands(z);
                     return true;
             }
             return false;
@@ -113,6 +139,35 @@ namespace Arena
                     BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius + 10f, 0.35f, Sfx.None);
                     break;
             }
+        }
+
+        bool lateHurting;  // host: one of these cards' own hits is landing (so it doesn't set off LateLootHit again)
+
+        /// HurtEnemy from one of these cards, without setting off the on-hit cards.
+        void LateHurt(Enemy e, float dmg, int owner)
+        {
+            lateHurting = true;
+            try { HurtEnemy(e, dmg, owner); }
+            finally { lateHurting = false; }
+        }
+
+        /// Host, from HurtEnemy (a player's hit, before it lands): the on-hit cards. Field changes only: it can run
+        /// inside any loop.
+        void LateLootHit(Player p, Enemy e)
+        {
+            if (lateHurting)
+                return;
+            if (p.Stats.WailingSpirits > 0)
+                SpiritOnHit(p, e);  // LichLoot.cs
+        }
+
+        /// Host, from KillEffects (the death sweep): the on-kill cards.
+        void LateLootKill(Player p, Enemy dead)
+        {
+            if (p.Stats.WailingSpirits > 0)
+                RaiseSpirit(p, dead);  // LichLoot.cs
+            if (p.Stats.GraveHands > 0)
+                DigGrave(p, dead);
         }
 
         // --- Dodges --------------------------------------------------------------------------

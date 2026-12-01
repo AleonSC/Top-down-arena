@@ -42,6 +42,7 @@ namespace Arena
         BloodWall,
         BlossomStorm,
         BonePhalanx,  // the Tank Summoner's second ultimate (BonePhalanx.cs), picked on the lobby's Ultimate row
+        BonePrison,  // the Lich's legendary: a 2nd, 3rd or 4th ability (LichLoot.cs)
         Breach,  // the Engineer's ultimate (Engineer.cs)
         BroodQueen,  // the DPS Summoner's fourth ultimate (BroodQueen.cs), key 3 of the lobby's Ultimate row
         Bulldoze,
@@ -403,6 +404,7 @@ namespace Arena
         public int HiveDrones, Bombers;
         public int Sentinel, FaultLine;         // the Colossus's Stone Sentinel and Fault Line stacks (ColossusLoot.cs)
         public int Masquerade, HangingBlades;   // the Duelist's Masquerade and Hanging Blades stacks (DuelistLoot.cs)
+        public int WailingSpirits, GraveHands;  // the Lich's Wailing Spirits and Grave Hands stacks (LichLoot.cs)
         public int TwinScythes;                 // the Twin Reapers' Twin Scythes stacks (ReaperLoot.cs)
         public float ReapBelow, ReapBossBonus;  // Final Reap: reaps regular enemies below this health; more damage to bosses below 30% (ReaperLoot.cs)  // the Hive Queen's Hive Drones (how many) and Bomber Escort (bombers a launch) (QueenLoot.cs)
         public float Lifesteal, BroodChance, ExecuteBonus, CritChance, KillHeal, ImpactSplash, SlowOnHit, SlowedBonus;

@@ -243,6 +243,9 @@ namespace Arena
                 case AbilityId.RoyalDive:
                     StartRoyalDive(p, target, pw, cap);  // QueenLoot.cs
                     break;
+                case AbilityId.BonePrison:
+                    CastBonePrison(p, target, cap);  // LichLoot.cs
+                    break;
                 case AbilityId.Salute:
                     StartSalute(p, target, pw, cap);  // DuelistLoot.cs
                     break;
