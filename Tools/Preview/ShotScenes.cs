@@ -2953,17 +2953,13 @@ static partial class Shot {
       int cid = 9000;
       foreach (var q in new[] { new V2(980f, 400f), new V2(1050f, 500f), new V2(960f, 540f), new V2(1100f, 420f) }) {
         bool big = cid == 9003;
-        host.Game.Coins[++cid] = new Coin { Id = cid, Vec = true, Value = big ? Game.VectorDropBig : Game.VectorDropSmall, Pos = q, Disp = q };
+        host.Game.Coins[++cid] = new Coin { Id = cid, Value = big ? Game.VectorDropBig : Game.VectorDropSmall, Pos = q, Disp = q };
       }
       host.Game.Coins[9100] = new Coin { Id = 9100, Value = 5, Pos = new V2(1000f, 470f), Disp = new V2(1000f, 470f) };
       host.Game.Coins[9101] = new Coin { Id = 9101, Value = 1, Pos = new V2(1030f, 450f), Disp = new V2(1030f, 450f) };
-      host.Game.Coins[9102] = new Coin { Id = 9102, Vec = true, Value = 1, Pos = new V2(860f, 560f), Disp = new V2(860f, 560f) };  // a kill's 1-vector pickup
+      host.Game.Coins[9102] = new Coin { Id = 9102, Value = 1, Pos = new V2(860f, 560f), Disp = new V2(860f, 560f) };  // a kill's 1-vector pickup
       if (Environment.GetEnvironmentVariable("PICKOWN") != null)  // PICKOWN=1: per-player pickups (Docs/RoundFlow.md step 3): every other one is a teammate's copy (hidden); use 2 players
         foreach (var co in host.Game.Coins.Values) co.Owner = co.Id % 2 == 0 ? me.Id + 1 : me.Id;
-      if (Environment.GetEnvironmentVariable("VECFULL") != null) {  // VECFULL=1: your stock is full, so they wait ("FULL" over them, the chip pulsing amber)
-        me.Vectors = me.VectorCap;
-        typeof(ArenaApp).GetField("vecFullNear", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(app, true);
-      }
     }
     if (Environment.GetEnvironmentVariable("COINPILE") != null) {
       // COINPILE=raw|merged: the gold from a dozen kills lying round you; merged: after it has condensed (Core/Coins.cs MergeCoins). Mode hud.
@@ -3028,7 +3024,7 @@ static partial class Shot {
       foreach (var q in new[] { new V2(900f, 420f), new V2(960f, 520f), new V2(1050f, 380f), new V2(640f, 600f), new V2(560f, 360f), new V2(1150f, 560f) }) {
         ++cid; host.Game.Coins[cid] = new Coin { Id = cid, Value = cid % 2 == 0 ? 5 : 1, Pos = q, Disp = q };
       }
-      host.Game.Coins[9300] = new Coin { Id = 9300, Vec = true, Value = Game.VectorDropSmall, Pos = new V2(870f, 600f), Disp = new V2(870f, 600f) };
+      host.Game.Coins[9300] = new Coin { Id = 9300, Value = Game.VectorDropSmall, Pos = new V2(870f, 600f), Disp = new V2(870f, 600f) };
       var fl = host.Game.SpawnGadget(GadgetId.Magnet, new V2(500f, 640f), 3.5f);
       var th = host.Game.SpawnGadget(GadgetId.Magnet, new V2(1200f, 300f), Game.MagnetTime);
       th.From = new V2(1100f, 380f); th.To = new V2(1340f, 260f); th.FlyT = Game.GadgetFlyTime * 0.45f; th.Pos = th.Disp = V2.Lerp(th.From, th.To, 0.45f);
@@ -3379,7 +3375,7 @@ static partial class Shot {
         var xc = (PieceCard)Enum.Parse(typeof(PieceCard), xcard, true);
         var xco = Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono);
         int xci = Math.Min(xco.Count - 1, int.Parse(Environment.GetEnvironmentVariable("CARDSPOT") ?? "0"));
-        if (xci >= 0) { var r2 = xco[xci].Rooms[0]; r2.Owner = 1; r2.Kind = Expansion.CardRoomKind(xc); xg.Expanded.Add(r2); foreach (var pl in xg.Players.Values) { if (Environment.GetEnvironmentVariable("SHOPGOLD") != null) pl.Gold = int.Parse(Environment.GetEnvironmentVariable("SHOPGOLD")); if (Environment.GetEnvironmentVariable("SHOPGOLD") != null && !xg.ShopOpen) typeof(Game).GetMethod("OpenShop", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(xg, null); pl.Pos = pl.Disp = xco[xci].Mid + new V2(float.Parse(Environment.GetEnvironmentVariable("CARDDX") ?? "0"), float.Parse(Environment.GetEnvironmentVariable("CARDDY") ?? "0")); } }  // (CARDDX/CARDDY=<px>: stand that far right of / below the room's middle; SHOPGOLD=<n>: your gold, the shop open with a shelf)
+        if (xci >= 0) { var r2 = xco[xci].Rooms[0]; r2.Owner = 1; r2.Kind = Expansion.CardRoomKind(xc); xg.Expanded.Add(r2); foreach (var pl in xg.Players.Values) { if (Environment.GetEnvironmentVariable("SHOPGOLD") != null) pl.Vectors = int.Parse(Environment.GetEnvironmentVariable("SHOPGOLD")); if (Environment.GetEnvironmentVariable("SHOPGOLD") != null && !xg.ShopOpen) typeof(Game).GetMethod("OpenShop", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(xg, null); pl.Pos = pl.Disp = xco[xci].Mid + new V2(float.Parse(Environment.GetEnvironmentVariable("CARDDX") ?? "0"), float.Parse(Environment.GetEnvironmentVariable("CARDDY") ?? "0")); } }  // (CARDDX/CARDDY=<px>: stand that far right of / below the room's middle; SHOPGOLD=<n>: your gold, the shop open with a shelf)
         else Console.Error.WriteLine("CARDROOM: no spot fits");
         if (xci >= 0 && Environment.GetEnvironmentVariable("CARDABOVE") != null) {  // CARDABOVE=1: a plain room built on the card room's far side (a second door)
           var mid = xco[xci].Mid; var ups = Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono).FindAll(o => Math.Abs(o.Mid.X - mid.X) < 1f && o.Mid.Y < mid.Y);
@@ -3388,7 +3384,7 @@ static partial class Shot {
         if (Environment.GetEnvironmentVariable("SHOPDONE") != null) { xg.ShopOpen = true; xg.State = MatchState.Intermission; foreach (var pl in xg.Players.Values) pl.ShopDone = true; }  // SHOPDONE=1 (with CARDROOM=shop|market|arms|medic): the room shop open, you done with it: the F tag to open it again (ExpansionUi.cs DrawShopReopenHint)
         if (Environment.GetEnvironmentVariable("BUILDEROPEN") != null) {  // BUILDEROPEN=1 (with CARDROOM=buildershop): a build round, so the Builder Shop's shelf shows (BuilderShopUi.cs)
           xg.ExpandOpen = true; xg.State = MatchState.Intermission;
-          foreach (var pl in xg.Players.Values) { pl.Vectors = int.Parse(Environment.GetEnvironmentVariable("BUILDERVEC") ?? "40"); pl.VectorCap = 90; pl.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono); pl.Hand[1] = (int)Expansion.MakePieceCard(PieceShape.TetL); }
+          foreach (var pl in xg.Players.Values) { pl.Vectors = int.Parse(Environment.GetEnvironmentVariable("BUILDERVEC") ?? "40"); pl.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono); pl.Hand[1] = (int)Expansion.MakePieceCard(PieceShape.TetL); }
         }
       }
       string xow = Environment.GetEnvironmentVariable("ONEWAY");  // ONEWAY=domino|tetl|...: a One-way piece on the lattice (the spot with the most one-way doors; OneWayDoors.cs), everyone by its first one-way door
@@ -3542,7 +3538,7 @@ static partial class Shot {
             ((System.Collections.Generic.List<V2>)typeof(Game).GetField("mysteryBehind", mfl).GetValue(xg)).Add((V2)args[2]);
             ((System.Collections.Generic.List<MysteryKind>)typeof(Game).GetField("mysteryKinds", mfl).GetValue(xg)).Add(MysteryKind.Chest);
             Player op = null; foreach (var pq in xg.Players.Values) { op = pq; break; }
-            op.Vectors = op.VectorCap = 999; op.Pos = op.Disp = hd.Pos;
+            op.Vectors = 999; op.Pos = op.Disp = hd.Pos;
             typeof(Game).GetMethod("OpenMysteryDoor", mfl).Invoke(xg, new object[] { op, 0 });
             var hr = o.Rooms[0]; V2 hm = new V2((hr.X + hr.X1) / 2f, (hr.Y + hr.Y1) / 2f);
             xg.MysteryOpened.Clear(); int hi = 0; foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = hm + new V2(30f * hi, 0f); hi++; }
@@ -3551,7 +3547,7 @@ static partial class Shot {
         }
         string mop = Environment.GetEnvironmentVariable("MYSTERYOPEN");  // MYSTERYOPEN=<s>: the first door opened that long ago (the reveal)
         if (mop != null && xg.MysteryDoors.Count > 0) {
-          var md0 = xg.MysteryDoors[0]; Player opener = null; foreach (var pq in xg.Players.Values) { opener = pq; break; } opener.Pos = opener.Disp = md0.Pos; opener.Vectors = opener.VectorCap = 999;
+          var md0 = xg.MysteryDoors[0]; Player opener = null; foreach (var pq in xg.Players.Values) { opener = pq; break; } opener.Pos = opener.Disp = md0.Pos; opener.Vectors = 999;
           typeof(Game).GetMethod("OpenMysteryDoor", mfl).Invoke(xg, new object[] { opener, 0 });
           xg.MysteryOpened.Clear(); xg.MysteryOpened.Add(new System.Collections.Generic.KeyValuePair<MysteryDoor, float>(md0, xg.AnimT - float.Parse(mop, System.Globalization.CultureInfo.InvariantCulture)));
           V2 into0 = md0.Vertical ? new V2(1f, 0f) : new V2(0f, 1f); if (xg.CurrentWorld.AreaAt(md0.Pos - into0 * 60f) < 0) into0 = into0 * -1f;

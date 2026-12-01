@@ -19,7 +19,7 @@ static partial class Program
             var made = new RunSave { Id = "t1", Wave = 12, Score = 3456, Mods = RunMod.Lucky | RunMod.Frenzy, Endless = false, RunTime = 754.5f,
                 CurrentPath = PathId.Bazaar, PathFrom = 11, PathTo = 14, LastPath = PathId.Bazaar };
             made.Route.Add(PathId.SwarmFields); made.Route.Add(PathId.Bazaar);
-            var seat = new SeatSave { Name = "Anthony", Role = Role.Healer, Kit = Kit.Ninja, Weapon = 2, Ability = 1, Level = 9, Xp = 41.5f, Rerolls = 3, Gold = 120, ReviveToken = true, HpFrac = 0.75f };
+            var seat = new SeatSave { Name = "Anthony", Role = Role.Healer, Kit = Kit.Ninja, Weapon = 2, Ability = 1, Level = 9, Xp = 41.5f, Rerolls = 3, Vectors = 120, ReviveToken = true, HpFrac = 0.75f };
             seat.Taken.Add(Upgrades.All[0].Name); seat.Taken.Add(Upgrades.All[5].Name);
             seat.CardAbilities[1] = AbilityId.PoisonDart.ToString();
             seat.Mastery["PoisonDart"] = 123.5f;
@@ -29,9 +29,13 @@ static partial class Program
             var bs = back?.Seats.FirstOrDefault();
             Console.WriteLine("  save text: {0} lines, read back wave {1}, seat {2} ({3}), {4} upgrades, mastery {5}", made.ToText().Split('\n').Length, back?.Wave, bs?.Name, bs?.Summary, bs?.Taken.Count, bs?.Mastery.Values.FirstOrDefault());
             Check(back != null && back.Wave == 12 && back.Score == 3456 && back.Mods == made.Mods && back.CurrentPath == PathId.Bazaar && back.PathTo == 14 && back.Route.Count == 2
-                && bs.Role == Role.Healer && bs.Kit == Kit.Ninja && bs.Weapon == 2 && bs.Level == 9 && bs.Gold == 120 && bs.ReviveToken && Math.Abs(bs.HpFrac - 0.75f) < 0.01f
+                && bs.Role == Role.Healer && bs.Kit == Kit.Ninja && bs.Weapon == 2 && bs.Level == 9 && bs.Vectors == 120 && bs.ReviveToken && Math.Abs(bs.HpFrac - 0.75f) < 0.01f
                 && bs.Taken.SequenceEqual(seat.Taken) && bs.CardAbilities[1] == "PoisonDart" && Math.Abs(bs.Mastery["PoisonDart"] - 123.5f) < 0.01f && bs.Run.Kills == 77,
                 "a saved run's text reads back the same (upgrades and abilities by name)");
+            // One currency (Docs/OneCurrency.md): a save from before has a "gold" line; it loads as vectors (÷ 2.5) on top of any vectors it had.
+            var oldGold = RunSave.Parse(made.ToText().Replace("vectors 120 0 0", "gold 50\nvectors 7 70 0"), "t0")?.Seats.FirstOrDefault();
+            Check(!made.ToText().Contains("\ngold ") && oldGold != null && oldGold.LegacyGold == 50 && oldGold.Vectors == 7 && Math.Max(0, oldGold.Vectors) + Game.GoldToVectors(oldGold.LegacyGold) == 27,
+                "a save no longer writes gold; an old save's 50 gold comes back as 20 vectors on top of its 7");
             // Saves from before the classes were renamed in the code (Kit.Mage, Kit.BloodMage) still load.
             seat.Kit = Kit.Elementalist;
             var oldMage = RunSave.Parse(made.ToText().Replace("Healer Elementalist ", "Healer Mage "));
@@ -80,13 +84,13 @@ static partial class Program
             Run(s, dt, 40f, () => g.State == MatchState.Intermission && g.Wave == 3 && !g.AnyonePicking());
             var me2 = g.Players[2];
             me2.MasteryXp[me2.FirstAbility] = 75f;
-            me2.Gold = 55;
+            me2.Vectors = 55;
             int wantLevel = me2.Level, wantTaken = me2.Taken.Count, wantScore = g.Score;
             host.Leave("");  // the host first, so the save still has both seats
             client.Leave("");
             sv = SaveStore.List().FirstOrDefault();
-            Console.WriteLine("  quit between waves: saved wave {0}, the friend level {1} with {2} upgrades, gold {3}, mastery {4}", sv?.Wave, sv?.Seats[1].Level, sv?.Seats[1].Taken.Count, sv?.Seats[1].Gold, sv?.Seats[1].Mastery.Values.FirstOrDefault());
-            Check(sv != null && sv.Wave == 3 && sv.Seats[1].Taken.Count == wantTaken && sv.Seats[1].Gold == 55 && sv.Score == wantScore, "leaving between waves saves the run there");
+            Console.WriteLine("  quit between waves: saved wave {0}, the friend level {1} with {2} upgrades, gold {3}, mastery {4}", sv?.Wave, sv?.Seats[1].Level, sv?.Seats[1].Taken.Count, sv?.Seats[1].Vectors, sv?.Seats[1].Mastery.Values.FirstOrDefault());
+            Check(sv != null && sv.Wave == 3 && sv.Seats[1].Taken.Count == wantTaken && sv.Seats[1].Vectors == 55 && sv.Score == wantScore, "leaving between waves saves the run there");
 
             // Continue it: the host opens the saved run; the friend joins under another name and gets the free seat.
             port = nextPort++;
@@ -104,10 +108,10 @@ static partial class Program
             var pal = g.Players.Values.FirstOrDefault(p => p.Name == "Pal");
             var palC = c.Players.Values.FirstOrDefault(p => p.Name == "Pal");
             Console.WriteLine("  continued: wave {0} (client {1}), score {2} (client {3}); Pal is a {4} {5}, level {6} (client {7}), {8} upgrades (client {9}), gold {10}, mastery {11:0}",
-                g.Wave, c.Wave, g.Score, c.Score, pal?.Role, pal == null ? "" : Defs.KitName(pal.Kit), pal?.Level, palC?.Level, pal?.Taken.Count, palC?.Taken.Count, pal?.Gold, pal == null ? 0f : pal.MasteryXp.Values.FirstOrDefault());
+                g.Wave, c.Wave, g.Score, c.Score, pal?.Role, pal == null ? "" : Defs.KitName(pal.Kit), pal?.Level, palC?.Level, pal?.Taken.Count, palC?.Taken.Count, pal?.Vectors, pal == null ? 0f : pal.MasteryXp.Values.FirstOrDefault());
             Check(g.Running && g.Resumed && c.Resumed && g.Wave == 3 && c.Wave == 3 && g.Score == wantScore && c.Score == wantScore, "continuing starts the next wave with the run's score, on both games");
             Check(pal != null && pal.Role == Role.Dps && pal.Kit == Kit.Elementalist && pal.Level == wantLevel && palC?.Level == wantLevel && pal.Taken.Count == wantTaken && palC?.Taken.Count == wantTaken
-                && pal.Gold == 55 && pal.MasteryXp.Values.Any(v => v >= 74f), "a player in a seat gets back its class, level, picks, gold and mastery (seen on their own game)");
+                && pal.Vectors == 55 && pal.MasteryXp.Values.Any(v => v >= 74f), "a player in a seat gets back its class, level, picks, gold and mastery (seen on their own game)");
             Run(s, dt, 15f, () => g.State == MatchState.Fighting);
             Check(g.Wave == 4 && SaveStore.List().Count == 1 && SaveStore.List()[0].Id == sv.Id, "the continued run plays on and keeps saving to its slot");
 

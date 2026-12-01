@@ -90,7 +90,7 @@ namespace Arena
                     continue;
                 foreach (var p in Players.Values)
                 {
-                    if (p.Downed || p.Vectors >= p.VectorCap || p.Pos.X < r.X || p.Pos.X > r.X1 || p.Pos.Y < r.Y || p.Pos.Y > r.Y1)
+                    if (p.Downed || p.Pos.X < r.X || p.Pos.X > r.X1 || p.Pos.Y < r.Y || p.Pos.Y > r.Y1)
                         continue;
                     r.Claimed = true;
                     Expanded[i] = r;

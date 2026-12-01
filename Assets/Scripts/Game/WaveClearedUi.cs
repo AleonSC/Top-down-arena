@@ -461,7 +461,7 @@ namespace Arena
                 y += 20f;
                 shown++;
             }
-            HudCrt(new Rect(x, r.yMax - 72f, w, 18f), "VECTORS  " + me.Vectors + " / " + me.VectorCap, 17, CrtStyle.Dim);
+            HudCrt(new Rect(x, r.yMax - 72f, w, 18f), "VECTORS  " + me.Vectors, 17, CrtStyle.Dim);
             if (DkKey(new Rect(x, r.yMax - 48f, w, 38f), "OPEN BUILD MAP", false, calm, size: 20, minSize: 13, accent: n > 0 ? g : (Color?)null))
                 WcOpenBuild();
         }

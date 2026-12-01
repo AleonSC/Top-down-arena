@@ -217,12 +217,12 @@ static partial class Program
         me.Shelf[0] = vitality; me.Shelf[1] = boots; me.Shelf[2] = points;
         for (int i = 3; i < me.Shelf.Length; i++) me.Shelf[i] = -1;
         me.ShelfLen = 3; me.ShelfSold = 0; me.Restocks = 9;  // (no adding stock in this test)
-        me.Gold = 170; me.ReviveToken = true;
+        me.Vectors = 170; me.ReviveToken = true;
         me.DevGod = false; me.Hp = me.MaxHp * 0.3f;
         int had = me.Taken.Count;
         g.Bot = true; g.BotLevel = BotSkill.Good; g.BotRerolls = false;
         Run(s, dt, 8f, () => me.ShopDone, noPicks);
-        Console.WriteLine("  bot shop: done {0}, health {1:0}/{2:0}, gold left {3}, bought {4}", me.ShopDone, me.Hp, me.MaxHp, me.Gold,
+        Console.WriteLine("  bot shop: done {0}, health {1:0}/{2:0}, gold left {3}, bought {4}", me.ShopDone, me.Hp, me.MaxHp, me.Vectors,
             string.Join(", ", me.Taken.GetRange(had, me.Taken.Count - had).ConvertAll(id => Upgrades.All[id].Name)));
         Check(me.ShopDone, "the bot finishes shopping");
         Check(me.Hp >= me.MaxHp - 0.5f, "a badly hurt bot heals at the shop");

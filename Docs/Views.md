@@ -39,7 +39,7 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 ```
 
 - **The seam**: the hook lines in `WorldRenderer.cs`, `Juice.cs`, `PropsLook.cs`, `LightingLook.cs`, `CameraLean.cs`,
-  `ArenaApp.cs`, `LaunchBlur.cs`, `WardenLook.cs`, `CoinLook.cs`, `EnemyPresenceLook.cs` call only `Pv*` (projection) or
+  `ArenaApp.cs`, `LaunchBlur.cs`, `WardenLook.cs`, `PickupSlateLook.cs`, `EnemyPresenceLook.cs` call only `Pv*` (projection) or
   `View*` members (ViewMode.cs), each a no-op in Top-down; only the settings rows (`MenuDrawer.cs`, `BaySettings.cs`) and
   the preview (`Tools/Preview/Shot.cs`) name first person's `Fpv*` directly. CODEMAP's "Views" group lists the files.
 - **Retiring**: drop `FirstPerson/` → remove its `ViewMode` value and cases, and the lines `Tools/Views/hooks.sh Fpv`

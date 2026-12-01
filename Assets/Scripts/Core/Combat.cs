@@ -1234,8 +1234,7 @@ namespace Arena
             if (ExpandingOn)
                 DropCoins(e);  // Coins.cs: gold lies on the ground as coins that never despawn
             else if (OnPathOf(PathId.Bazaar) || ServiceRooms)
-                GrantGold(e);  // Shop.cs
-            GrantVectorKill(killer, e.Pos);  // and a vector pickup every VectorKillEvery kills (ExpansionGame.cs)
+                GrantKillVectors(e);  // Shop.cs
             MomentumKill(killer, e);  // DPS role passive (Momentum.cs)
             OniKill(killer, e);  // an Oni Mask kill adds time (OniMask.cs)
             if (e.Def.Xp > 0)

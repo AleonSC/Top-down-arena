@@ -21,8 +21,7 @@ namespace Arena
             : k == ChestKind.Relic ? "RELIC CHEST" : k == ChestKind.Piece ? "PIECE CHEST" : k == ChestKind.Gadget ? "GADGET CHEST" : "BUILDABLES CHEST";
 
         /// What it gives each player, one line.
-        string ChestGives(ChestKind k) => k == ChestKind.Gold ? (Game.ChestGold + Game.ChestGoldPerWave * Mathf.Max(1, game.Wave)) + " GOLD EACH"
-            : k == ChestKind.Vector ? (Game.VectorChestPickups * Game.VectorDropSmall) + " VECTORS EACH" : k == ChestKind.Piece ? "PIECE CARDS"
+        string ChestGives(ChestKind k) => k == ChestKind.Gold || k == ChestKind.Vector ? game.VectorChestEach + " VECTORS EACH" : k == ChestKind.Piece ? "PIECE CARDS"
             : k == ChestKind.Buildable ? "A BUILD EACH" : k == ChestKind.Gadget ? "A GADGET EACH" : "A CARD EACH";
 
         static readonly string[] Compass = { "EAST", "SOUTH-EAST", "SOUTH", "SOUTH-WEST", "WEST", "NORTH-WEST", "NORTH", "NORTH-EAST" };
@@ -43,7 +42,7 @@ namespace Arena
             DrawWcHead(x, y, "CHESTS", g, calm, "COLLECT ONE FROM HERE, OR WALK THERE FOR FREE");
             int fee = game.ChestCollectFee;
             WcTile(new Rect(x + 646f, y + 16f, 130f, 50f), fee + " G", "FEE TO COLLECT", calm);
-            WcTile(new Rect(x + 786f, y + 16f, 132f, 50f), me.Gold.ToString(), "YOUR GOLD", calm);
+            WcTile(new Rect(x + 786f, y + 16f, 132f, 50f), me.Vectors.ToString(), "YOUR VECTORS", calm);
             float rx = x + WcPad, ry = y + 84f;
             wcChestHot = -1;
             Vector2 mouse = Event.current.mousePosition;
@@ -59,7 +58,7 @@ namespace Arena
                 DrawChestIcon(new Rect(row.x + 12f, row.y + 12f, 36f, 28f), c.Kind);
                 Ui.Label(new Rect(row.x + 62f, row.y + 7f, 300f, 20f), ChestKindName(c.Kind) + "  ·  " + ChestGives(c.Kind), 14, Color.white, TextAnchor.MiddleLeft, true);
                 HudCrt(new Rect(row.x + 62f, row.y + 28f, 320f, 16f), ChestWay(me, c.Pos), 15, CrtStyle.Dim);
-                bool afford = me.Gold >= fee;
+                bool afford = me.Vectors >= fee;
                 if (DkKey(new Rect(row.xMax - 186f, row.y + 8f, 176f, 36f), afford ? "COLLECT · " + fee + " G" : "NEED " + fee + " G", false, calm, size: 18, minSize: 12,
                         enabled: afford, accent: afford ? g : (Color?)null))
                     game.CollectChest(c);
@@ -72,7 +71,7 @@ namespace Arena
 
         readonly List<ChestSpot> rewardChests = new List<ChestSpot>();
 
-        /// In the arena: over every unopened Gold and Vector chest, a small pill with what you get from it ("+56 GOLD", "+24 VECTORS"; each
+        /// In the arena: over every unopened Vector chest, a small pill with what you get from it ("+44 VECTORS"; each
         /// player gets the same), bobbing gently; "FULL" over a vector chest while your stock is full. Other kinds have no number to show.
         void DrawChestRewardTags()
         {
@@ -85,30 +84,22 @@ namespace Arena
             {
                 if (c.Kind != ChestKind.Gold && c.Kind != ChestKind.Vector)
                     continue;
-                bool vec = c.Kind == ChestKind.Vector;
-                int n = vec ? Game.VectorChestPickups * Game.VectorDropSmall : Game.ChestGold + Game.ChestGoldPerWave * Mathf.Max(1, game.Wave);
+                int n = game.VectorChestEach;  // (the Gold chest is folded into the Vector chest: Docs/OneCurrency.md)
                 float bob = FxCalm ? 0f : 2.5f * Mathf.Sin(t * 2.4f + c.Id);
                 V2 at = ToUi(c.Pos + new V2(0f, -(Game.ChestH / 2f + 30f))) + new V2(0f, -16f + bob);  // (over the lid and its glow, at any zoom)
                 if (at.X < -80f || at.X > W + 80f || at.Y < -30f || at.Y > H + 30f)
                     continue;
-                var ink = vec ? new Color(0.3f, 0.88f, 1f) : CrtStyle.Gold;
-                string text = "+" + n + (vec ? " VECTORS" : " GOLD");
+                var ink = new Color(0.3f, 0.88f, 1f);
+                string text = "+" + n + " VECTORS";
                 float tw = Ui.TextWidth(text, 14, true) + 30f;
                 var r = new Rect(at.X - tw / 2f, at.Y - 12f, tw, 24f);
                 Ui.Pill(r, new Color(0.01f, 0.02f, 0.05f, 0.82f));
                 CrtKit.Frame(r, 1f, ink.WithAlpha(0.75f));
-                // its pickup's mark at the left: a coin, or the vector pickup's diamond
+                // the vector pickup's plus at the left
                 var m = new Rect(r.x + 8f, r.center.y - 4f, 8f, 8f);
-                if (vec)
-                {
-                    Ui.Fill(new Rect(m.x + 2f, m.y, 4f, 8f), ink);
-                    Ui.Fill(new Rect(m.x, m.y + 2f, 8f, 4f), ink);
-                }
-                else
-                    Ui.Dot(m, ink);
+                Ui.Fill(new Rect(m.x + 2f, m.y, 4f, 8f), ink);
+                Ui.Fill(new Rect(m.x, m.y + 2f, 8f, 4f), ink);
                 Ui.Label(new Rect(r.x + 18f, r.y, r.width - 22f, r.height), text, 14, ink, TextAnchor.MiddleCenter, true);
-                if (vec && me.Vectors >= me.VectorCap)
-                    FullTag(new V2(at.X, r.y - 12f), 1f);  // (it waits: VectorGainLook.cs)
             }
         }
 

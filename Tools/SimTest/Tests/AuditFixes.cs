@@ -102,10 +102,11 @@ static partial class Program
         g.Coins.Clear();
         var boss = new Enemy { Def = Defs.Get(EnemyType.Warden), Pos = at };
         drop.Invoke(g, new object[] { boss });
-        int gold = g.Coins.Values.Where(k => !k.Vec).Sum(k => k.Value), coins = g.Coins.Values.Count(k => !k.Vec);
-        int want = (int)Math.Round(boss.Def.Xp * Game.GoldPerXp);
-        Console.WriteLine("  audit: boss drops {0} gold in {1} coins (want {2})", gold, coins, want);
-        Check(gold == want && coins <= Game.MaxCoinsPerKill, "a boss kill drops all its gold in at most 6 coins");
+        int owners = Math.Max(1, g.Players.Count);
+        int gold = g.Coins.Values.Sum(k => k.Value), coins = g.Coins.Count;
+        int want = owners * ((int)Math.Round(boss.Def.Xp * Game.VectorsPerXp) + Game.VectorDropBig);  // (and a boss always drops a big bonus pickup)
+        Console.WriteLine("  audit: boss drops {0} vectors in {1} pickups (want {2})", gold, coins, want);
+        Check(gold == want && coins <= owners * (Game.MaxCoinsPerKill + 1), "a boss kill drops all its vectors in at most 6 pickups (+ its big bonus one) for each player");
 
         // Stop clears the per-run lists (a stale entry keyed by enemy id would land on the next run's enemies).
         var steer = typeof(Game).GetField("steerMem", flags);

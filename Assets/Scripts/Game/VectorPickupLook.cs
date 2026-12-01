@@ -12,7 +12,7 @@ namespace Arena
             bool big = c.Value >= Coin.VectorDropBigAt;
             float r = c.Radius * 1.1f, bob = Mathf.Sin(t * 3f + c.Id) * 1.2f;
             V2 p = c.Disp + new V2(0f, bob);
-            PickupShadow(c.Disp, r, 1.2f - bob);  // CoinLook.cs
+            PickupShadow(c.Disp, r, 1.2f - bob);  // PickupSlateLook.cs
             Circle(p, r * 2f, VectorNeon.WithAlpha(0.07f), 14);
             FillRect(p.X - r, p.Y - r, r * 2f, r * 2f, PickupSlab);
             if (!fxReduced)

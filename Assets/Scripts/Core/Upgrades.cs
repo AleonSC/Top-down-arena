@@ -215,7 +215,6 @@ namespace Arena
         public float DmgMult = 1f, FireRateMult = 1f, SpeedMult = 1f, CdMult = 1f, DamageTaken = 1f;
         public float BonusHp, Regen;
         public int ExtraShots, Pierce;
-        public int VectorCap;  // the Expanding arena: vectors you can hold beyond the base (Docs/VectorBuilding.md)
         public int Fan;  // Barrage: extra copies of every shot, fanned out to the sides
         public int[] UseBonus = new int[4];  // extra uses per ability: 1st, 2nd, 3rd, 4th (the Extra Use card)
         public float BarrierRadiusMult = 1f, BarrierBonusTime, BarrierCapacityMult = 1f;
@@ -917,8 +916,7 @@ namespace Arena
         /// The Expanding arena's vector cards (Docs/VectorBuilding.md).
         static UpgradeDef[] VectorCards() => new[]
         {
-            new UpgradeDef { Rarity = Rarity.Uncommon, MaxStacks = 4, NeedsExpanding = true, Name = "Deep Inkwell", Desc = "Hold 20 more vectors (the Expanding arena)", Apply = s => s.VectorCap += 20 },
-            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 3, NeedsExpanding = true, Name = "Architect", Desc = "Hold 40 more vectors, and gain 20 now (the Expanding arena)", VectorsNow = 20, Apply = s => s.VectorCap += 40 },
+            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 3, NeedsExpanding = true, Name = "Architect", Desc = "Gain 20 vectors now (the Expanding arena)", VectorsNow = 20, Apply = s => { } },
         };
 
         /// The milestone pool and the Milestone Compass.

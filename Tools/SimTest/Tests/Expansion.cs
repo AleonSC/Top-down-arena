@@ -614,15 +614,15 @@ static partial class Program
         PutBoth(hubAt, hubAt);
         Quiet();
         Run(s, dt, 0.3f);
-        foreach (var p in g.Players.Values) p.Gold = 0;
+        foreach (var p in g.Players.Values) p.Vectors = 0;
         g.Coins.Clear();
         for (int i = 0; i < 4; i++) spawnEnemyAt.Invoke(g, new object[] { EnemyType.Grunt, shopAt + new V2(30f * i, 0f), 0f, 0, false });
         Quiet();
         Run(s, dt, 0.5f);
         // Each player gets a full copy of every drop (Docs/RoundFlow.md step 3): their own coins, which only they can take.
-        int coinGold = g.Coins.Values.Where(c => !c.Vec && c.Owner == 2).Sum(c => c.Value);  // (a rare vector pickup among them adds vectors, not gold)
-        int ownGold1 = g.Coins.Values.Where(c => !c.Vec && c.Owner == 1).Sum(c => c.Value);
-        Check(g.Coins.Count > 0 && cg.Coins.Count == g.Coins.Count && g.Players.Values.All(p => p.Gold == 0), "kills drop coins that stay on the ground, on both screens, until someone walks over them (" + g.Coins.Count + "/" + cg.Coins.Count + " coins, " + g.Players[1].Gold + "/" + g.Players[2].Gold + " held, " + coinGold + " gold)");
+        int coinGold = g.Coins.Values.Where(c => c.Owner == 2).Sum(c => c.Value);  // (a rare bonus pickup among them: every player gets its copy too)
+        int ownGold1 = g.Coins.Values.Where(c => c.Owner == 1).Sum(c => c.Value);
+        Check(g.Coins.Count > 0 && cg.Coins.Count == g.Coins.Count && g.Players.Values.All(p => p.Vectors == 0), "kills drop coins that stay on the ground, on both screens, until someone walks over them (" + g.Coins.Count + "/" + cg.Coins.Count + " coins, " + g.Players[1].Vectors + "/" + g.Players[2].Vectors + " held, " + coinGold + " gold)");
         Check(coinGold > 0 && ownGold1 == coinGold && g.Coins.Values.All(c => c.Owner == 1 || c.Owner == 2), "every coin is one player's copy, the same gold each (" + ownGold1 + "/" + coinGold + ")");
         PutBoth(hubAt, shopAt + new V2(45f, 0f));
         Func<bool> p2Done = () => !g.Coins.Values.Any(c => c.Owner == 2);
@@ -632,60 +632,57 @@ static partial class Program
             PutBoth(hubAt, g.Coins.Values.First(c => c.Owner == 2).Pos);
             Run(s, dt, 0.5f, p2Done);
         }
-        Check(p2Done() && g.Players[2].Gold == coinGold && g.Players[1].Gold == 0 && g.Coins.Values.Any(c => c.Owner == 1),
-            "the player who walks over the coins gets their own gold, and their teammate's copies stay (" + g.Players[2].Pos.DistanceTo(shopAt) + " away, " + g.Players[1].Gold + "/" + g.Players[2].Gold + "/" + coinGold + ")");
+        Check(p2Done() && g.Players[2].Vectors == coinGold && g.Players[1].Vectors == 0 && g.Coins.Values.Any(c => c.Owner == 1),
+            "the player who walks over the coins gets their own gold, and their teammate's copies stay (" + g.Players[2].Pos.DistanceTo(shopAt) + " away, " + g.Players[1].Vectors + "/" + g.Players[2].Vectors + "/" + coinGold + ")");
         g.Coins.Clear();
         // Vector pickups (Coins.cs, Docs/VectorBuilding.md): the rare drop adds vectors to whoever walks over it, waits while their stock is full, and shows on both screens.
         var vp = g.Players[2];
         int vpWas = vp.Vectors, p1Was = g.Players[1].Vectors;
         vp.Vectors = 10;
         g.Coins.Clear();
-        g.Coins[9001] = new Coin { Id = 9001, Vec = true, Value = Game.VectorDropSmall, Pos = vp.Pos, Disp = vp.Pos };
+        g.Coins[9001] = new Coin { Id = 9001, Value = Game.VectorDropSmall, Pos = vp.Pos, Disp = vp.Pos };
         Run(s, dt, 0.2f);
-        Check(cg.Coins.Values.Any(c => c.Vec && c.Value == Game.VectorDropSmall) || g.Coins.Count == 0, "a vector pickup reaches the other screen with its flag");
+        Check(cg.Coins.Values.Any(c => c.Value == Game.VectorDropSmall) || g.Coins.Count == 0, "a vector pickup reaches the other screen");
         Run(s, dt, 2f, () => g.Coins.Count == 0);
         Check(g.Coins.Count == 0 && vp.Vectors == 10 + Game.VectorDropSmall && g.Players[1].Vectors == p1Was, "walking over a vector pickup adds its vectors to that player only (" + vp.Vectors + ")");
-        vp.Vectors = vp.VectorCap;
-        g.Coins[9002] = new Coin { Id = 9002, Vec = true, Value = Game.VectorDropBig, Pos = vp.Pos, Disp = vp.Pos };
-        Run(s, dt, 1f);
-        Check(g.Coins.ContainsKey(9002) && vp.Vectors == vp.VectorCap, "a vector pickup waits while the stock is full");
-        vp.Vectors = vp.VectorCap - 5;
+        vp.Vectors = 500;
+        g.Coins[9002] = new Coin { Id = 9002, Value = Game.VectorDropBig, Pos = vp.Pos, Disp = vp.Pos };
         Run(s, dt, 1f, () => g.Coins.Count == 0);
-        Check(g.Coins.Count == 0 && vp.Vectors == vp.VectorCap, "and is taken once there is room, never past the cap");
+        Check(g.Coins.Count == 0 && vp.Vectors == 500 + Game.VectorDropBig, "there is no cap: a big stock still takes a pickup (Docs/OneCurrency.md)");
         g.Coins.Clear();
         vp.Vectors = vpWas;
         PutBoth(hubAt, hubAt);
         Quiet();
         for (int k = 0; k < 5 && g.Enemies.Count > 0; k++) { Run(s, dt, 0.2f); Quiet(); }  // (what Quiet killed may leave something behind: a Splitting elite's Shards)
         Run(s, dt, 30f, () => g.State == MatchState.Intermission, NoPicks);
-        Run(s, dt, 1f, () => cg.Players[1].Vectors == g.Players[1].Vectors, NoPicks);  // (the wave's vectors reach the client with the next snapshot)
+        Run(s, dt, 1f, () => cg.Players[1].Vectors == g.Players[1].Vectors && cg.Players[2].Vectors == g.Players[2].Vectors, NoPicks);  // (the wave's vectors reach the client with the next snapshot)
         Check(g.State == MatchState.Intermission && g.ShopOpen && cg.ShopOpen, "the wave after a boss ends with the shop open, on both screens");
         Check(g.Players.Values.All(p => p.Shelf.Any(u => u >= 0)), "everyone has a shelf");
-        Check(g.Players.Values.All(p => p.Vectors >= Game.VectorStart + Game.VectorWaveGain) && cg.Players[1].Vectors == g.Players[1].Vectors, "a cleared wave gives everyone " + Game.VectorWaveGain + " vectors, and the client sees them (" + g.Players[1].Vectors + ")");
+        Check(cg.Players[1].Vectors == g.Players[1].Vectors && cg.Players[2].Vectors == g.Players[2].Vectors, "the client sees everyone's vectors (" + g.Players[1].Vectors + ")");  // (the wave gain itself: ExpandingVectorsTest; this test sets vectors by hand round the wave's end)
         // The room shops: upgrades and restocks only in the shop room, sales in either room, heals and revives in neither (the Medic sells them), nothing in the hub.
         Check(g.ServiceRooms && !g.ShopBlocksWave, "with a shop and a Black Market room the shop never holds the countdown");
         V2 vendorAt = g.CurrentWorld.Areas[6].Mid;
         var pm = g.Players[1];
-        pm.Gold = 1000; pm.Hp = pm.MaxHp * 0.5f; pm.Pos = pm.Disp = hubAt;
+        pm.Vectors = 1000; pm.Hp = pm.MaxHp * 0.5f; pm.Pos = pm.Disp = hubAt;
         int slot = Enumerable.Range(0, Game.ShelfSize).First(i => pm.Shelf[i] >= 0);
         g.Shop(ShopAction.Buy, slot);
         g.Shop(ShopAction.Heal);
-        Check(pm.Gold == 1000 && pm.Hp < pm.MaxHp * 0.6f, "in the hub you can neither buy nor heal");
+        Check(pm.Vectors == 1000 && pm.Hp < pm.MaxHp * 0.6f, "in the hub you can neither buy nor heal");
         pm.Pos = pm.Disp = vendorAt;
         g.Shop(ShopAction.Buy, slot);
-        Check(pm.Gold == 1000, "the Black Market sells no upgrades");
+        Check(pm.Vectors == 1000, "the Black Market sells no upgrades");
         g.Shop(ShopAction.Heal);
-        Check(pm.Gold == 1000 && pm.Hp < pm.MaxHp * 0.6f, "the Black Market doesn't heal (only the Medic does)");
+        Check(pm.Vectors == 1000 && pm.Hp < pm.MaxHp * 0.6f, "the Black Market doesn't heal (only the Medic does)");
         pm.Pos = pm.Disp = shopAt;
-        int gold1 = pm.Gold;
+        int gold1 = pm.Vectors;
         g.Shop(ShopAction.Buy, slot);
-        Check(pm.Gold < gold1, "the shop room sells upgrades");
+        Check(pm.Vectors < gold1, "the shop room sells upgrades");
         pm.Hp = pm.MaxHp * 0.5f;
-        int gold2 = pm.Gold;
+        int gold2 = pm.Vectors;
         g.Shop(ShopAction.Heal);
-        Check(pm.Gold == gold2 && pm.Hp < pm.MaxHp * 0.6f, "nor does the shop room");
+        Check(pm.Vectors == gold2 && pm.Hp < pm.MaxHp * 0.6f, "nor does the shop room");
         g.Shop(ShopAction.BuyBuild, 0);
-        Check(pm.Gold == gold2 && pm.Stash[0] == 0, "buildables are only sold at the Black Market");
+        Check(pm.Vectors == gold2 && pm.Stash[0] == 0, "buildables are only sold at the Black Market");
         g.Shop(ShopAction.Done, 1);
         client.Game.Shop(ShopAction.Done, 1);
         Run(s, dt, 0.5f);
@@ -693,10 +690,10 @@ static partial class Program
         g.Shop(ShopAction.Done, 0);
         Run(s, dt, 0.2f);
         Check(!pm.ShopDone && g.ShopOpen, "Done undone: shopping again");
-        int gold3 = pm.Gold;
+        int gold3 = pm.Vectors;
         g.Shop(ShopAction.Buy, Enumerable.Range(0, Game.ShelfSize).FirstOrDefault(i => pm.Shelf[i] >= 0 && !Game.Sold(pm, i)));
-        Check(pm.Gold < gold3, "and buying works again after reopening");
-        Check(pm.Gold > 0, "the room shop keeps your gold (" + pm.Gold + ")");
+        Check(pm.Vectors < gold3, "and buying works again after reopening");
+        Check(pm.Vectors > 0, "the room shop keeps your gold (" + pm.Vectors + ")");
 
         // The cleared wave opened a building round; it doesn't hold the wave up, and it closes as the next wave starts.
         Check(g.ExpandOpen && cg.ExpandOpen && g.ShopOpen, "the cleared wave opened a building round, on both screens, beside the open room shop");
@@ -1168,10 +1165,10 @@ static partial class Program
         cg.ProposeExpandLink(link);
         Run(s, dt, 0.5f, () => false);
         Check(g.Links.Count == 0, "a portal pair is refused without a teleporter in the stash");
-        g.Players[1].Gold = 200;
+        g.Players[1].Vectors = 200;
         g.ShopOpen = true;
         g.Shop(ShopAction.BuyBuild, (int)BuildKind.Teleporter);
-        Check(g.Players[1].Stash[0] == 1 && g.Players[1].Gold == 200 - Market.Prices[0], "the Black Market sells a teleporter for gold into the stash");
+        Check(g.Players[1].Stash[0] == 1 && g.Players[1].Vectors == 200 - Market.Prices[0], "the Black Market sells a teleporter for gold into the stash");
         g.Shop(ShopAction.BuyBuild, (int)BuildKind.Landmine);
         g.ShopOpen = false;
         g.Players[2].Stash[0] = 1;
@@ -1222,12 +1219,11 @@ static partial class Program
 
     static bool Strip(RoomArea a) => Math.Min(a.Size.X, a.Size.Y) <= Expansion.StripMax;
 
-    // Vectors (ExpansionGame.cs, Docs/VectorBuilding.md step 1): the start, the cap, a cleared wave, every 25 kills, a boss refill, synced.
+    // Vectors (ExpansionGame.cs, Docs/VectorBuilding.md step 1, Docs/OneCurrency.md): the start, a cleared wave, a boss top-up, no cap, synced.
     static void ExpandingVectorsTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var grantWave = typeof(Game).GetMethod("GrantVectorsForWave", flags);
-        var grantKill = typeof(Game).GetMethod("GrantVectorKill", flags);
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
         var client = JoinAs(port, false, "Friend", Role.Dps);
@@ -1235,39 +1231,31 @@ static partial class Program
         WaitForGame(host, client, dt);
         var g = host.Game; var cg = client.Game;
         var p1 = g.Players[1];
-        Check(p1.Vectors == Game.VectorStart && p1.VectorCap == Game.VectorCapBase && Game.VectorStart < Game.VectorCapBase, "everyone starts with " + Game.VectorStart + " vectors and a cap of " + Game.VectorCapBase);
+        Check(p1.Vectors == 0, "outside the Expanding arena everyone starts with no vectors (kills earn them)");
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f); cg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
+        p1.Vectors = Game.VectorStart;
         g.Wave = 6; g.BossSlot = false;
         grantWave.Invoke(g, null);
         Check(p1.Vectors == Game.VectorStart + Game.VectorWaveGain, "a cleared wave gives " + Game.VectorWaveGain + " (" + p1.Vectors + ")");
-        p1.Vectors = p1.VectorCap - 2;
+        p1.Vectors = 400;
         grantWave.Invoke(g, null);
-        Check(p1.Vectors == p1.VectorCap, "gains stop at the cap");
-        p1.Run.Kills = Game.VectorKillEvery - 1; p1.Vectors = 10;
-        g.Coins.Clear();
-        V2 killAt = p1.Pos + new V2(300f, 0f);
-        grantKill.Invoke(g, new object[] { p1, killAt });
-        Check(p1.Vectors == 10 && g.Coins.Count == 0, "kills before the " + Game.VectorKillEvery + "th give nothing yet");
-        p1.Run.Kills = Game.VectorKillEvery;
-        grantKill.Invoke(g, new object[] { p1, killAt });
-        Check(p1.Vectors == 10 && g.Coins.Values.Count(c => c.Vec && c.Value == 1 && c.Pos.DistanceTo(killAt) < 40f) == 1, "the " + Game.VectorKillEvery + "th kill drops a 1-vector pickup where the enemy fell (not given straight away)");
-        g.Coins.Clear();
-        p1.Vectors = 11;
-        p1.Vectors = 3;
+        Check(p1.Vectors == 400 + Game.VectorWaveGain, "there is no cap: gains keep coming (" + p1.Vectors + ")");
+        foreach (var p in g.Players.Values) p.Vectors = 3;
         g.Wave = 10; g.BossSlot = true;
         grantWave.Invoke(g, null);
-        Check(g.Players.Values.All(p => p.Vectors == p.VectorCap + Game.VectorBossBonus), "a cleared boss wave refills everyone to the cap and adds " + Game.VectorBossBonus + " on top");
+        Check(g.Players.Values.All(p => p.Vectors == Game.VectorBossFloor), "a cleared boss wave tops everyone up to " + Game.VectorBossFloor);
         grantWave.Invoke(g, null);
-        Check(p1.Vectors == p1.VectorCap + Game.VectorBossBonus, "and doesn't stack with itself");
+        Check(p1.Vectors == Game.VectorBossFloor, "and doesn't stack with itself");
+        p1.Vectors = 300;
+        grantWave.Invoke(g, null);
+        Check(p1.Vectors == 300, "a stock above the top-up is left alone");
         g.Wave = 6; g.BossSlot = false;
-        grantWave.Invoke(g, null);
-        Check(p1.Vectors == p1.VectorCap + Game.VectorBossBonus, "ordinary gains leave a stock above the cap alone");
         Run(s, dt, 0.5f);
-        Check(cg.Players[1].Vectors == p1.Vectors && cg.Players[2].Vectors == g.Players[2].Vectors && cg.Players[1].VectorCap == p1.VectorCap, "the client sees everyone's vectors");
-        // The cap cards (Core/Upgrades.cs): offered only in the Expanding arena, they raise the cap; Architect also gives vectors now.
+        Check(cg.Players[1].Vectors == p1.Vectors && cg.Players[2].Vectors == g.Players[2].Vectors, "the client sees everyone's vectors");
+        // Architect (Core/Upgrades.cs): offered only in the Expanding arena, it gives vectors now (Deep Inkwell, a cap card, is retired).
         int inkwell = Array.FindIndex(Upgrades.All, u => u.Name == "Deep Inkwell"), architect = Array.FindIndex(Upgrades.All, u => u.Name == "Architect");
-        Check(inkwell >= 0 && architect >= 0 && Upgrades.All[inkwell].NeedsExpanding && Upgrades.All[architect].NeedsExpanding, "the two vector cards exist and only come in the Expanding arena");
-        Check(!Upgrades.Available(inkwell, new OfferCtx(g.Players[1].Role, g.Players[1].FirstAbility, new List<int>())) && Upgrades.Available(inkwell, new OfferCtx(g.Players[1].Role, g.Players[1].FirstAbility, new List<int>(), null, true)), "a vector card is only available in the Expanding arena");
+        Check(inkwell < 0 && architect >= 0 && Upgrades.All[architect].NeedsExpanding, "Architect only comes in the Expanding arena; Deep Inkwell is gone");
+        Check(!Upgrades.Available(architect, new OfferCtx(g.Players[1].Role, g.Players[1].FirstAbility, new List<int>())) && Upgrades.Available(architect, new OfferCtx(g.Players[1].Role, g.Players[1].FirstAbility, new List<int>(), null, true)), "a vector card is only available in the Expanding arena");
         var rolls = new Random(5);
         int offeredPlain = 0, offeredExpanding = 0;
         for (int i = 0; i < 400; i++)
@@ -1277,18 +1265,12 @@ static partial class Program
             foreach (int u in Upgrades.RollOffer(rolls, new OfferCtx(g.Players[1].Role, g.Players[1].FirstAbility, new List<int>(), null, true), 1 + i % 20))
                 offeredExpanding += Upgrades.All[u].NeedsExpanding ? 1 : 0;
         }
-        Check(offeredPlain == 0 && offeredExpanding > 0, "level-up offers hold a vector card only in the Expanding arena (" + offeredExpanding + " of 1200 cards)");
+        Check(offeredPlain == 0, "outside the Expanding arena no level-up offer holds a vector card (Architect is a milestone, offered with the milestones; " + offeredExpanding + " in Expanding offers)");
         p1.Vectors = 5;
-        g.GrantUpgrade(1, inkwell);
-        Check(p1.VectorCap == Game.VectorCapBase + 20 && p1.Vectors == 5, "Deep Inkwell raises the cap by 20 and gives nothing now");
         g.GrantUpgrade(1, architect);
-        Check(p1.VectorCap == Game.VectorCapBase + 60 && p1.Vectors == 25, "Architect raises it by 40 more and gives 20 vectors now (" + p1.VectorCap + ", " + p1.Vectors + ")");
+        Check(p1.Vectors == 25, "Architect gives 20 vectors now (" + p1.Vectors + ")");
         Run(s, dt, 0.6f);
-        Check(cg.Players[1].VectorCap == p1.VectorCap && cg.Players[1].Vectors == p1.Vectors, "the client sees the new cap");
-        g.Wave = 10; g.BossSlot = true;
-        grantWave.Invoke(g, null);
-        Check(p1.Vectors == p1.VectorCap + Game.VectorBossBonus, "a boss refill fills the raised cap (" + p1.Vectors + " of " + p1.VectorCap + " + " + Game.VectorBossBonus + ")");
-        g.Wave = 6; g.BossSlot = false;
+        Check(cg.Players[1].Vectors == p1.Vectors, "the client sees them");
         g.Diff.Set(DiffKnob.ArenaExpanding, 0f);
         p1.Vectors = 5;
         grantWave.Invoke(g, null);

@@ -34,7 +34,7 @@ namespace Arena
             float r = o.Radius, pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f + o.Id);
             float bob = 2.5f * Mathf.Sin(t * 3f + o.Id);
             V2 at = o.Disp + new V2(0f, bob);
-            PickupShadow(o.Disp, o.Radius, 2.5f - bob);  // CoinLook.cs
+            PickupShadow(o.Disp, o.Radius, 2.5f - bob);  // PickupSlateLook.cs
             Circle(at, r * 2.2f, col.WithAlpha(0.08f + 0.05f * pulse), 20);  // (it breathes through its glow)
             SlateDisc(at, r + 1f, col);
             float arm = r * 0.55f, w = o.Tiny ? 2f : 3f;
@@ -54,7 +54,7 @@ namespace Arena
             float r = o.Radius * (1f + 0.12f * b3);
             float bob = 2.5f * Mathf.Sin(t * 3f + o.Id);
             V2 at = o.Disp + new V2(0f, bob);
-            PickupShadow(o.Disp, o.Radius, 2.5f - bob);  // CoinLook.cs
+            PickupShadow(o.Disp, o.Radius, 2.5f - bob);  // PickupSlateLook.cs
             Circle(at, r * 2.4f, BloodOrbCol.WithAlpha(0.10f + 0.12f * b3), 20);
             SlateDisc(at, r + 1f, BloodOrbNeon);
             // the drop: a round bottom and a point on top

@@ -13,7 +13,7 @@ namespace Arena
         public static int GadgetChestChance = 25;
 
         /// How often each ChestKind turns up (by ChestKind order: Upgrade, Gold, Vector, Relic, Piece, Buildable, Gadget): the better the chest, the rarer.
-        public static readonly int[] RoomChestWeights = { 8, 30, 25, 3, 16, 10, 8 };
+        public static readonly int[] RoomChestWeights = { 8, 0, 55, 3, 16, 10, 8 };  // (Gold 0: folded into Vector, Docs/OneCurrency.md)
 
         /// The chest a new room rolls, or null for none.
         public static ChestKind? RollRoomChest(DetRandom rng)
@@ -39,7 +39,7 @@ namespace Arena
                 if (roll < 0)
                     return (ChestKind)k;
             }
-            return ChestKind.Gold;
+            return ChestKind.Vector;
         }
 
         /// The middles of every lattice cell these boxes cover.

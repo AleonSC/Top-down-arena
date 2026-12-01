@@ -136,10 +136,7 @@ namespace Arena
                             nearest = p;
                 if (nearest == null)
                     continue;
-                if (c.Vec)
-                    AddVectors(nearest, c.Value);
-                else
-                    nearest.Gold += c.Value;
+                AddVectors(nearest, c.Value);
                 gone.Add(c.Id);
             }
             foreach (int id in gone)

@@ -68,7 +68,7 @@ static partial class Program
             if (!g.HuntCheckpointed) { host.Leave(""); c.Leave(""); return; }
             Run(s, dt, 1f);
             var sv = SaveStore.List().FirstOrDefault();
-            int wantLevel = g.Players.Values.First(p => p.Name == "A").Level, wantClues = g.HuntRoute.Clues, wantGold = g.Players.Values.First(p => p.Name == "A").Gold;
+            int wantLevel = g.Players.Values.First(p => p.Name == "A").Level, wantClues = g.HuntRoute.Clues, wantGold = g.Players.Values.First(p => p.Name == "A").Vectors;
             Console.WriteLine("  checkpoint: {0}", sv == null ? "none" : sv.Summary);
             Check(sv != null && sv.IsHunt && sv.Wave == 10 && sv.HuntLength == 20 && sv.HuntPath.Count == 10 && sv.HuntClues == wantClues && sv.Seats.Count == 2 && sv.HuntBoss == EnemyType.Warden,
                 "the checkpoint is a hunt save at step 10 with both seats");
@@ -96,7 +96,7 @@ static partial class Program
             var a2 = g2.Players.Values.First(p => p.Name == "A");
             Check(g2.Running && g2.Resumed && g2.Hunt != null && g2.HuntLength == 20 && g2.HuntRoute != null && g2.HuntRoute.Step == 10 && g2.HuntRoute.Clues == wantClues && g2.Wave == 10 && cg.HuntRoute != null && cg.HuntRoute.Step == 10 && cg.HuntRoute.Clues == wantClues,
                 "the hunt resumes at the vote for step 11, with its map and clues, on both games");
-            Check(a2.Level == wantLevel && a2.Gold == wantGold, "the build and gold come back");
+            Check(a2.Level == wantLevel && a2.Vectors == wantGold, "the build and gold come back");
             Run(s2, dt, 60f * 40f, () => g2.State == MatchState.GameOver || g2.State == MatchState.Victory, () =>
             {
                 if (g2.State == MatchState.Fighting && g2.Foes() == 0) { foreach (var pr in g2.Props.Values.Where(pr => pr.Kind == PropKind.Chest).ToList()) g2.Props.Remove(pr.Id); g2.Loots.Clear(); }

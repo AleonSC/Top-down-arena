@@ -82,7 +82,7 @@ namespace Arena
             float r = o.Radius, hw = r * 1.15f, hh = r * 0.9f;
             float bob = 2.5f * Mathf.Sin(t * 3f + o.Id);
             V2 at = o.Disp + new V2(0f, bob);
-            PickupShadow(o.Disp, o.Radius, 2.5f - bob);  // CoinLook.cs
+            PickupShadow(o.Disp, o.Radius, 2.5f - bob);  // PickupSlateLook.cs
             Circle(at, r * 2.2f, KitGreen.WithAlpha(0.08f + 0.05f * pulse), 20);
             FillRect(at.X - hw, at.Y - hh, hw * 2f, hh * 2f, PickupSlab);
             if (!fxReduced)

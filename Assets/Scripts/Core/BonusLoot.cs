@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Bonus loot (owner Nov 20): a built room's cells hold a small stash at their layout's loot slot (`CellLayout.Loot`): some gold coins,
-    /// now and then a small vector pickup or a health orb. Everyone gets a full copy, like any drop. A plain Combat or floor room only.
+    /// Bonus loot (owner Nov 20): a built room's cells hold a small stash at their layout's loot slot (`CellLayout.Loot`): some small vector pickups,
+    /// now and then a bigger one or a health orb. Everyone gets a full copy, like any drop. A plain Combat or floor room only.
     public static class BonusLoot
     {
         public static float Chance = 0.6f;          // (static: tests set it) each slot: the chance it holds a stash
@@ -12,7 +12,7 @@ namespace Arena
         public const int VectorValue = 4;
 
         /// The gold in a stash on this wave: four to six coins' worth of 5.
-        public static int Gold(int wave) => 15 + 2 * Math.Max(0, wave);
+        public static int Vectors(int wave) => 6 + Math.Max(0, wave);  // (vectors: Docs/OneCurrency.md)
 
         public static bool Eligible(ExpansionRoom r) => (r.Kind == RoomKind.Combat || r.Kind == RoomKind.Floor) && !r.Floating && CellLayouts.OnLattice(r);
     }
@@ -37,15 +37,15 @@ namespace Arena
                 bool vec = roll.Float() < BonusLoot.VectorChance, orb = roll.Float() < BonusLoot.OrbChance;
                 foreach (int owner in LootOwners())  // (a full copy each)
                 {
-                    int gold = BonusLoot.Gold(Wave);
+                    int gold = BonusLoot.Vectors(Wave);
                     while (gold > 0)
                     {
                         int v = Math.Min(5, gold);
                         gold -= v;
-                        AddCoin(owner, v, false, at, 6f, 16f);
+                        AddCoin(owner, v, at, 6f, 16f);
                     }
-                    if (vec && !VectorsFull(owner))  // (none for a full stock)
-                        AddCoin(owner, BonusLoot.VectorValue, true, at, 6f, 16f);
+                    if (vec)
+                        AddCoin(owner, BonusLoot.VectorValue, at, 6f, 16f);
                     if (orb)
                         SpawnOrb(at, false, owner: owner);
                 }

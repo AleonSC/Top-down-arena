@@ -124,6 +124,7 @@ static partial class Program
                 // a player (the client's own game moves them)
                 var friend = g.Players[2];
                 friend.Hp = friend.MaxHp; friend.InvulnT = 0f;
+                g.Orbs.Clear();  // (a health orb from the kills above can lie where they climb out and heal the fall away)
                 Run(s, dt, 0.2f, null, calm);
                 cg.Me.Pos = pit.Pos;
                 int falls = g.PlayerFalls;

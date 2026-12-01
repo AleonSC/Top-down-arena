@@ -290,6 +290,8 @@ namespace Arena
             ReadSurvivalStart(r);  // SurvivalGame.cs
             HangoutRead(r.ReadBoolean());  // HangoutGame.cs
             DrillRead(r.ReadSByte());  // DrillGame.cs
+            foreach (var p in entries)
+                p.Vectors = ExpandingOn ? VectorStart : 0;  // the one currency (Docs/OneCurrency.md): the Expanding arena starts you with some to build with, elsewhere kills earn it (a continued run's own: RunSaves.cs)
             if (resumed && !IsHost)
                 foreach (var p in entries)
                     p.Level = 1;  // a continued run: the host sends everyone's levels and picks next (Head Start doesn't apply again)
@@ -425,7 +427,6 @@ namespace Arena
             }
             Relics.Apply(p.Relic, p.Stats);  // Relics.cs
             ApplyStatOverrides(p);
-            p.VectorCap = VectorCapBase + p.Stats.VectorCap;  // the Expanding arena's vector cap (ExpansionGame.cs)
             float oldMax = p.MaxHp;
             p.MaxHp = (p.BaseHp + p.Stats.BonusHp) * OmHpMult(p);  // (Oni Mask: OniMask.cs)
             if (p.MaxHp > oldMax && !p.Downed)
@@ -619,17 +620,17 @@ namespace Arena
         public void TakeGoldInstead()
         {
             var me = Me;
-            if (!CanGoldInstead(me) || RerollPending)
+            if (!CanVectorsInstead(me) || RerollPending)
                 return;
             Sounds.Add(Sfx.Pick);
             if (IsHost)
             {
-                HostPick(MyId, GoldInsteadIndex);
+                HostPick(MyId, VectorsInsteadIndex);
             }
             else
             {
                 var w = Proto.Begin(Msg.Pick);
-                w.Write((byte)GoldInsteadIndex);
+                w.Write((byte)VectorsInsteadIndex);
                 w.Write((byte)0);
                 session.SendToHost(Proto.End(w));
                 me.Offer = null;
@@ -678,15 +679,15 @@ namespace Arena
             Player p;
             if (!Players.TryGetValue(id, out p) || p.Offer == null || State != MatchState.Intermission)
                 return;
-            if (index == GoldInsteadIndex)  // gold instead of a card: the pick is used up, nothing is granted
+            if (index == VectorsInsteadIndex)  // gold instead of a card: the pick is used up, nothing is granted
             {
-                if (!CanGoldInstead(p))
+                if (!CanVectorsInstead(p))
                     return;
-                int gold = GoldInsteadAmount(Wave);
-                p.Gold += gold;
+                int gold = VectorsInsteadAmount(Wave);
+                p.Vectors += gold;
                 p.PendingPicks = Math.Max(0, p.PendingPicks - 1);
                 NextOffer(p);
-                DoLog(p.Role + " took " + gold + " gold instead of a card");
+                DoLog(p.Role + " took " + gold + " vectors instead of a card");
                 BroadcastUpgrades(p);  // (tells a client its pick landed, so it takes offers again: no card was taken to say so)
                 SendSnapshot();
                 return;
@@ -818,7 +819,7 @@ namespace Arena
             p.Taken.Add(upgrade);
             Recalc(p);
             if (ExpandingOn)
-                AddVectors(p, Upgrades.All[upgrade].VectorsNow);  // Architect: vectors now, up to the new cap
+                AddVectors(p, Upgrades.All[upgrade].VectorsNow);  // Architect: vectors now
             BroadcastUpgrades(p);
         }
 

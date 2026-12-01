@@ -56,7 +56,7 @@ namespace Arena
             var chip = new Rect(W / 2f - 300f, 34f, 600f, 46f);
             Ui.Pill(chip, new Color(0f, 0f, 0f, 0.75f));
             Ui.Fill(new Rect(chip.x + 4f, chip.y + 7f, 3f, chip.height - 14f), new Color(0.37f, 0.94f, 1f, 0.6f));
-            Ui.Label(new Rect(chip.x + 16f, chip.y + 3f, 400f, 22f), "BUILD ROOMS" + (game.RoomTokens.Count > 0 ? "  ·  " + game.RoomTokens.Count + " KIT" + (game.RoomTokens.Count == 1 ? "" : "S") : "") + "  ·  " + game.Expanded.Count + " ROOMS  ·  YOUR VECTORS " + me.Vectors + " / " + me.VectorCap, 13, new Color(0.37f, 0.94f, 1f), TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(chip.x + 16f, chip.y + 3f, 400f, 22f), "BUILD ROOMS" + (game.RoomTokens.Count > 0 ? "  ·  " + game.RoomTokens.Count + " KIT" + (game.RoomTokens.Count == 1 ? "" : "S") : "") + "  ·  " + game.Expanded.Count + " ROOMS  ·  YOUR VECTORS " + me.Vectors, 13, new Color(0.37f, 0.94f, 1f), TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(chip.x + 16f, chip.y + 23f, 400f, 18f), "Build freely with your own vectors  ·  the wave starts in " + Mathf.CeilToInt(game.StateTimer) + " s", 11, Ui.Muted, TextAnchor.MiddleLeft);
             if (DkKey(new Rect(chip.xMax - 170f, chip.y + 7f, 156f, 32f), "BUILD", false, calm, size: 15, rawSize: true))
                 expOpen = true;
@@ -87,8 +87,8 @@ namespace Arena
                 Ui.Label(new Rect(0, 150f + dy, W, 22f), "Done shopping  ·  waiting for the others", 14, Ui.Muted, TextAnchor.MiddleCenter, true);
                 return;
             }
-            Ui.Label(new Rect(0, 130f + dy, W, 26f), "THE SHOP IS OPEN  ·  walk into the gold room on the minimap", 18, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(0, 156f + dy, W, 20f), "You have " + me.Gold + " gold. Leftover gold becomes XP when the shop closes.", 13, Ui.Muted, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(0, 130f + dy, W, 26f), "THE SHOP IS OPEN  ·  walk into the shop room on the minimap", 18, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(0, 156f + dy, W, 20f), "You have " + me.Vectors + " vectors. Leftover vectors become XP when the shop closes.", 13, Ui.Muted, TextAnchor.MiddleCenter);
             if (DkKey(new Rect(W / 2f - 120f, 180f + dy, 240f, 32f), "SKIP THE SHOP", false, calm, size: 18, rawSize: true))
                 game.Shop(ShopAction.Done, 1);
         }
@@ -284,7 +284,7 @@ namespace Arena
                 V2 p0 = M(new V2(r.X, r.Y));
                 Ui.Label(new Rect(p0.X + 3f, p0.Y + 2f, 200f, 14f), KindName(r).ToUpperInvariant(), 10, KindInk(r.Kind, r.Floor).ToColor(), TextAnchor.UpperLeft, true);
             }
-            string line = kit.Kind == RoomKind.Floor ? FloorBlurb(kit.Floor) : "A shop room: kills drop personal gold and the shop opens in the break after each boss.";
+            string line = kit.Kind == RoomKind.Floor ? FloorBlurb(kit.Floor) : "A shop room: the shop opens in the break after each boss; spend your vectors there.";
             Ui.Label(new Rect(0, map.yMax + 10f, W, 22f), hover >= 0 ? "Click to turn this room into: " + kit.Name + ".  " + line : line, 14, hover >= 0 ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleCenter, true);
             if (DkKey(new Rect(W / 2f - 120f, map.yMax + 44f, 240f, 34f), "BACK", false, calm, size: 20, rawSize: true))
                 expModify = false;
@@ -932,7 +932,7 @@ namespace Arena
             var numR = new Rect(x, y - 2f, w, 34f);
             CrtUi.Text(new Rect(numR.x, numR.y + WalletTickDrop, numR.width, numR.height), WalletShown(have).ToString(), 30, CrtStyle.Gold, TextAnchor.MiddleRight, true, FxCalm);  // counting and rolling (BuildMotion.cs)
             y += 36f;
-            int cap = Mathf.Max(Mathf.Max(have, game.Me != null ? game.Me.VectorCap : have), 1);
+            int cap = Mathf.Max(Mathf.Max(have, pending), 1);  // (the bar: what you have, and what the plan leaves)
             var bar = new Rect(x, y, w, 8f);
             Ui.Fill(bar, new Color(0f, 0f, 0f, 0.5f));
             CrtKit.Frame(bar, 1f, new Color(1f, 1f, 1f, 0.12f));
@@ -1006,7 +1006,7 @@ namespace Arena
             if (game.HasBlackMarketRoom) where.Add("Black Market");
             if (game.HasArmsRoom) where.Add("Arms Dealer");
             if (game.HasMedicRoom) where.Add("Medic");
-            string text = "SHOP OPEN  ·  " + me.Gold + " GOLD  ·  walk into the " + (where.Count > 1 ? string.Join(", ", where.GetRange(0, where.Count - 1).ToArray()) + " or " + where[where.Count - 1] : where.Count == 1 ? where[0] : "shop");
+            string text = "SHOP OPEN  ·  " + me.Vectors + " VECTORS  ·  walk into the " + (where.Count > 1 ? string.Join(", ", where.GetRange(0, where.Count - 1).ToArray()) + " or " + where[where.Count - 1] : where.Count == 1 ? where[0] : "shop");
             float w = 30f + text.Length * 6.2f;
             var chip = new Rect(x, y, w, 20f);
             Ui.Pill(chip, new Color(0f, 0f, 0f, 0.55f));
@@ -1020,19 +1020,12 @@ namespace Arena
             var me = game.Me;
             if (!game.ExpandingOn || me == null)
                 return false;
-            bool full = me.Vectors >= me.VectorCap;
-            string text = "VECTORS  " + VectorChipCount(me) + " / " + me.VectorCap + (full ? "  FULL" : "");  // (counting up as vectors come in, VectorGainLook.cs)
+            string text = "VECTORS  " + VectorChipCount(me);  // (counting up as vectors come in, VectorGainLook.cs)
             float w = 30f + text.Length * 6.4f;
             var chip = new Rect(x, y, w, 20f);
             vecChipRect = chip;
             float lit = VectorChipFlash;
             var ink = Color.Lerp(new Color(0.37f, 0.94f, 1f), Color.white, 0.6f * lit);
-            if (full && vecFullNear)  // a pickup or Stash waiting by you: the chip pulses amber (VectorGainLook.cs)
-            {
-                float fp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f);
-                ink = Color.Lerp(ink, VecFullInk, 0.7f + 0.3f * fp);
-                Ui.Glow(chip, VecFullInk, 0.4f + 0.4f * fp);
-            }
             Ui.Glow(chip, new Color(0.3f, 0.88f, 1f), 0.9f * lit);
             Ui.Pill(chip, Color.Lerp(new Color(0f, 0f, 0f, 0.55f), new Color(0.05f, 0.3f, 0.4f, 0.9f), lit));
             Ui.Fill(new Rect(chip.x + 3f, chip.y + 4f, 3f, chip.height - 8f), ink);

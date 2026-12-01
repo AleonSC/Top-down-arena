@@ -95,13 +95,13 @@ static partial class Program
         Player away;
         bool held = h.Game.Away.TryGetValue(oldId, out away) && !h.Game.Players.ContainsKey(oldId);
         away.Level = 7;
-        away.Gold = 321;
+        away.Vectors = 321;
         var a2 = JoinAs(port, true, "A", Role.Healer);
         for (int i = 0; i < 300 && a2.Screen != AppScreen.Game; i++) { Step(h, dt); Step(a2, dt); Nap(2); }
         var me = a2.Game.Me;
         Console.WriteLine("  held: {0}; back as id {1} (was {2}), level {3}, gold {4}, players {5}/{6}, screen {7}",
-            held, a2.MyId, oldId, me != null ? me.Level : -1, me != null ? me.Gold : -1, a2.Game.Players.Count, h.Game.Players.Count, a2.Screen);
-        Check(held && a2.MyId == oldId && me != null && me.Level == 7 && me.Gold == 321 && me.Role == Role.Dps && h.Game.Players.ContainsKey(oldId) && h.Game.Away.Count == 0,
+            held, a2.MyId, oldId, me != null ? me.Level : -1, me != null ? me.Vectors : -1, a2.Game.Players.Count, h.Game.Players.Count, a2.Screen);
+        Check(held && a2.MyId == oldId && me != null && me.Level == 7 && me.Vectors == 321 && me.Role == Role.Dps && h.Game.Players.ContainsKey(oldId) && h.Game.Away.Count == 0,
             "a guest who left mid-run joins again by name and gets their own character back (same id, level, gold, class)");
         Run(new[] { h, a2 }, dt, 3f);
         Console.WriteLine("  3 s on: client running {0}, wave {1}/{2}, enemies {3}/{4}", a2.Game.Running, a2.Game.Wave, h.Game.Wave, a2.Game.Enemies.Count, h.Game.Enemies.Count);

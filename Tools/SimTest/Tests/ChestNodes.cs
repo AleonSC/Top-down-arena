@@ -56,21 +56,21 @@ static partial class Program
         Check(!g.PropsHoldWave(), "a node's chest never holds the wave");
         Run(s, dt, 0.5f, null, noPicks);
         Check(g.Props.Values.Count(p => p.Kind == PropKind.Chest) == 1, "ticking again does not stack a second chest on it");
-        int coins0 = g.Coins.Values.Count(c => c.Vec);
+        int coins0 = g.Coins.Count;
         int vec0 = g.Players.Values.Sum(p => p.Vectors);
         var me = g.Players[1];
         me.Pos = me.Disp = mid + new V2(10f, 0f);
         Run(s, dt, 0.5f, () => g.Nodes[0].Spent, noPicks);
-        Check(g.Nodes[0].Spent && g.Coins.Values.Count(c => c.Vec) - coins0 + (g.Players.Values.Sum(p => p.Vectors) > vec0 ? Game.VectorChestPickups : 0) >= Game.VectorChestPickups,
+        Check(g.Nodes[0].Spent && g.Coins.Count - coins0 + (g.Players.Values.Sum(p => p.Vectors) > vec0 ? Game.VectorChestPickups : 0) >= Game.VectorChestPickups,
             "touching it opens it: " + Game.VectorChestPickups + " vector pickups burst out and the node is spent");
         Run(s, dt, 3f, () => g.Players.Values.Sum(p => p.Vectors) >= vec0 + Game.VectorChestPickups * Game.VectorDropSmall, noPicks);
-        Check(g.Players.Values.Sum(p => p.Vectors) >= vec0 + Game.VectorChestPickups * Game.VectorDropSmall || g.Players.Values.All(p => p.Vectors >= p.VectorCap),
+        Check(g.Players.Values.Sum(p => p.Vectors) >= vec0 + Game.VectorChestPickups * Game.VectorDropSmall,
             "and the players pick up " + Game.VectorChestPickups * Game.VectorDropSmall + " vectors (" + vec0 + " -> " + g.Players.Values.Sum(p => p.Vectors) + ")");
         Run(s, dt, 1f, () => cg.Nodes.Count == 1 && cg.Nodes[0].Spent, noPicks);
         Check(cg.Nodes[0].Spent, "the client sees it spent");
         int coins1 = g.Coins.Count;
         Run(s, dt, 0.5f, null, noPicks);
-        Check(g.Nodes[0].Spent && g.Coins.Values.Count(c => c.Vec) <= coins1 && g.Props.Values.Count(p => p.Kind == PropKind.Chest && !p.Open) == 0, "it opens only once, and the spent node puts no chest back");
+        Check(g.Nodes[0].Spent && g.Coins.Count <= coins1 && g.Props.Values.Count(p => p.Kind == PropKind.Chest && !p.Open) == 0, "it opens only once, and the spent node puts no chest back");
 
         // The one spawn call: a chest with a hook calls it once as it opens; a plain one holds the wave; the legacy vector chest node is a chest node now.
         int hooked = 0;

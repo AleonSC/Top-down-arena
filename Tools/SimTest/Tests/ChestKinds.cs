@@ -18,10 +18,10 @@ static partial class Program
             seen.Add(k);
             if (k != Expansion.NodeChestKind(7, x, y, true)) unstable++;
             if (Expansion.NodeChestKind(7, x, y, false) == ChestKind.Piece) cardsOff++;
-            if (tier == 0 ? k != ChestKind.Gold && k != ChestKind.Vector : tier == 1 ? k != ChestKind.Piece && k != ChestKind.Buildable && k != ChestKind.Gadget : k != ChestKind.Upgrade) wrongTier++;
+            if (tier == 0 ? k != ChestKind.Vector : tier == 1 ? k != ChestKind.Piece && k != ChestKind.Buildable && k != ChestKind.Gadget : k != ChestKind.Upgrade) wrongTier++;
         }
-        Check(seen.SetEquals(new[] { ChestKind.Gold, ChestKind.Vector, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget, ChestKind.Upgrade }) && unstable == 0 && wrongTier == 0,
-            "a chest node's kind follows its tier: Gold or Vector inner, Piece chest, Buildables or Gadget chest middle, Upgrade outer, the same each time (" + string.Join(",", seen) + ")");
+        Check(seen.SetEquals(new[] { ChestKind.Vector, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget, ChestKind.Upgrade }) && unstable == 0 && wrongTier == 0,
+            "a chest node's kind follows its tier: Vector inner (no Gold: Docs/OneCurrency.md), Piece chest, Buildables or Gadget chest middle, Upgrade outer, the same each time (" + string.Join(",", seen) + ")");
         Check(Expansion.NodeTier((int)Game.Width + Expansion.TierMid - 10, 450) == 0 && Expansion.NodeTier((int)Game.Width + Expansion.TierMid, 450) == 1
             && Expansion.NodeTier(800, -Expansion.TierOuter) == 2 && Expansion.NodeTier(800, 450) == 0, "tiers by distance from the hub's wall (15 and 25 tiles)");
         Check(Expansion.NodeTier((int)Game.Width + Expansion.TierMid, -Expansion.TierMid) == 1 && Expansion.NodeTier(-Expansion.TierOuter, -Expansion.TierMid) == 2
@@ -52,25 +52,25 @@ static partial class Program
         V2 at = new V2(800f, 300f);
 
         // Each kind reaches the client, and opening it pays its own reward only.
-        foreach (var kind in new[] { ChestKind.Upgrade, ChestKind.Gold, ChestKind.Buildable })
+        foreach (var kind in new[] { ChestKind.Upgrade, ChestKind.Vector, ChestKind.Buildable })
         {
             g.Props.Clear(); g.Loots.Clear(); g.Coins.Clear();
             var c = g.AddProp(PropKind.Chest, at); c.Chest = kind;
             Run(s, dt, 1f, () => cg.Props.ContainsKey(c.Id), noPicks);
             Check(cg.Props.ContainsKey(c.Id) && cg.Props[c.Id].Chest == kind, kind + " chest: the client sees its kind");
             int stash0 = g.Players.Values.Sum(p => p.Stash.Sum(b => b));
-            int gold = g.Players.Count * (Game.ChestGold + Game.ChestGoldPerWave * g.Wave);  // (each player's own burst: Docs/RoundFlow.md step 3)
             open.Invoke(g, new object[] { c, false });  // (not remote: RemoteChests.cs)
-            int coins = g.Coins.Values.Count(q => !q.Vec), coinGold = g.Coins.Values.Where(q => !q.Vec).Sum(q => q.Value);
+            int coins = g.Coins.Count, coinGold = g.Coins.Values.Sum(q => q.Value);
             int stash = g.Players.Values.Sum(p => p.Stash.Sum(b => b)) - stash0;
             switch (kind)
             {
                 case ChestKind.Upgrade:
                     Check(g.Players.Values.All(p => g.Loots.Values.Any(l => l.Owner == p.Id && l.Kind == LootKind.Upgrade)) && coins == 0 && stash == 0, "Upgrade: every player gets their own card, nothing else");
                     break;
-                case ChestKind.Gold:
-                    Check(coins == Game.ChestGoldCoins * g.Players.Count && coinGold == gold && g.Loots.Count == 0 && g.Players.Values.All(p => g.Coins.Values.Count(q => q.Owner == p.Id) == Game.ChestGoldCoins),
-                        "Gold: " + Game.ChestGoldCoins + " coins for each player, worth " + gold + " in all, burst out (" + coins + " worth " + coinGold + "), no cards");
+                case ChestKind.Vector:  // (it took the Gold chest in: Docs/OneCurrency.md)
+                    int each = Game.VectorChestRingPickups + Game.VectorChestPickups;
+                    Check(coins == each * g.Players.Count && coinGold == g.Players.Count * g.VectorChestEach && g.Loots.Count == 0 && g.Players.Values.All(p => g.Coins.Values.Count(q => q.Owner == p.Id) == each),
+                        "Vector: " + each + " pickups for each player, worth " + g.VectorChestEach + " each, burst out (" + coins + " worth " + coinGold + "), no cards");
                     break;
                 case ChestKind.Buildable:  // a build card each, to take or throw away (nothing in the stash yet)
                     Check(stash == 0 && coins == 0 && g.Players.Values.All(p => g.Loots.Values.Count(l => l.Owner == p.Id && l.Kind == LootKind.Build && l.Item >= 0 && l.Item < Market.Count) == 1),

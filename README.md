@@ -182,7 +182,7 @@ an orange safety vest and a yellow hard hat with a headlamp, in its role's trim;
   old one up. Mastered: 40% wider.
 - **Breach** (ultimate, 70 s): a vector hammer smashes the wall you aim at (up to 220 px): 80 damage and a shove within
   140 px. In the **Expanding arena** a free random room (Stash, Cross, L or T hall, Ring or Chamfer) opens behind the
-  wall with one thing in it: **vectors** (+10), **gold** (40) or an **ambush** (two elite enemies of the wave's own types, shown as "?"). The loot
+  wall with one thing in it: **vectors** (+10), more **vectors** (16, as small pickups) or an **ambush** (two elite enemies of the wave's own types, shown as "?"). The loot
   waits in the middle of the room in a pulsing ring: the first player to walk up to it takes it (a Stash holds its usual
   vector cache instead). Elsewhere, or with no wall in reach, the blast and the loot (no ambush) land at your cursor at
   once. Mastered: the blast is twice as wide.
@@ -1187,7 +1187,7 @@ or **WEAPON MOD** (a grid of every mod you can take). Don't like the cards? **Re
 start with 2 rerolls, everyone gets 1 more after the 5th wave of each boss's ten (waves 5, 15, 25...) and 2 more for each boss killed.
 **Every offer has a card for your build:** an offer with no card for your class, weapon or abilities swaps its commonest
 card for one (of the nearest rarity that has one; most are Rare). Quick Trigger and Hair Trigger aren't offered for the
-held weapons that ignore fire rate (Leech Tendrils, Needle Swarm, Spirit Chalk, Acupuncture Needles, Ofuda, Glyph Stylus). Where a shop will take gold (the Bazaar, the Expanding arena), a normal level-up also has a **GOLD INSTEAD** key under the buttons: skip the cards for 20 gold plus 2 every two waves. Boss rewards, weapon mods, milestones and challenge prizes can't be swapped. The next wave waits until everyone have chosen.
+held weapons that ignore fire rate (Leech Tendrils, Needle Swarm, Spirit Chalk, Acupuncture Needles, Ofuda, Glyph Stylus). Where a shop will take vectors (the Bazaar, the Expanding arena), a normal level-up also has a **VECTORS INSTEAD** key under the buttons: skip the cards for 8 vectors plus 1 a wave. Boss rewards, weapon mods, milestones and challenge prizes can't be swapped. The next wave waits until everyone have chosen.
 
 **Repeat copies give less.** The plain stat cards you can take any number of times (Sharpened Rounds, Quick Trigger,
 Light Boots, Vitality, Mending, Focus, Hollow Points, Hair Trigger, Sprinter, Fortitude, Regeneration, Clarity) are
@@ -1859,7 +1859,7 @@ Bosses are always the standard fight. A path changes the enemy mix and the arena
 | **Blood Moon** | 3 | No health orbs and no regeneration, but every kill heals its killer 2 HP (+0.1 every two waves) |
 | **Fogbound** | 2 | A mist hides everything more than about 350 px from every player (shared sight: stay close) |
 | **Narrow Pass** | 2 | Glowing canyon walls close in to a 1120 x 720 pass: no wrapping round the edges, and bullets stop at the walls |
-| **Bazaar** | 1 | The usual enemies, but every kill drops gold; its prize is a shop (below) instead of the heal and rerolls |
+| **Bazaar** | 1 | The usual enemies, but every kill drops vectors; its prize is a shop (below) instead of the heal and rerolls |
 
 A chip above the wave panel shows the path and the waves left. The
 mist rolls in and the walls close in during the countdown before a path's first wave, and lift before the boss.
@@ -1867,8 +1867,9 @@ Design notes and the decisions behind them are in `Docs/Paths.md`.
 
 ### The Bazaar's shop
 
-On the Bazaar's waves every kill gives **every player the same gold** (0.3 per point of XP the kill is worth: about
-325 each over waves 11-20, rising to about 1000 by wave 80); your gold shows above the wave panel. After its last
+**Vectors are the one currency** (Docs/OneCurrency.md): gold and coins are gone, and every price below is in vectors.
+On the Bazaar's waves every kill gives **every player the same vectors** (0.12 per point of XP the kill is worth: about
+130 each over waves 11-20, rising to about 400 by wave 80); your vectors show above the wave panel. After its last
 wave, everyone gets a shop before the boss:
 
 - **Two categories** open first: **Upgrades** (your shelf) and **Services**, each panel showing a peek of what's inside and the
@@ -1877,16 +1878,16 @@ wave, everyone gets a shop before the boss:
   keys to bring one to the middle, and click the middle one to buy it. **< Back** (or Esc) returns to the categories; the
   two tabs switch between them. Add stock jumps to the new cards.
 - **Your shelf** (rolled for your class): three cards, two upgrades and a legendary (a weapon mod if no legendary is left). Prices by rarity: common
-  40, uncommon 60, rare 100, very rare 160, weapon mod 200, legendary 280.
+  16, uncommon 24, rare 40, very rare 64, weapon mod 80, milestone 96, legendary 112.
 - **Services:** add stock (two more cards on the shelf, none you already see: an upgrade, then a weapon mod and a
-  legendary in turn; 25, then +25 each time, no limit: past 31 cards the oldest bought ones drop off to make room),
-  sell an upgrade (pays half its shelf price; one stack, and abilities it gave go too), full heal (40), and a revive token (120; one at a
+  legendary in turn; 10, then +10 each time, no limit: past 31 cards the oldest bought ones drop off to make room),
+  sell an upgrade (pays half its shelf price; one stack, and abilities it gave go too), full heal (16), and a revive token (48; one at a
   time: when you go down you get back up 2 s later at half health, and it isn't game over while it's waiting).
-- **Give** sends a teammate 10, 50, 100 or all of your gold. Giving to someone who's already done reopens their
+- **Give** sends a teammate some or all of your vectors. Giving to someone who's already done reopens their
   shop so they can choose what to do with it.
 - **No timer:** the shop closes when everyone has clicked **Done shopping** (click again to keep shopping until the
   last player is done). After a minute the host can close it for everyone. When it closes, each player's leftover
-  gold becomes their own XP (1 gold = 1 XP).
+  vectors become their own XP (1 vector = 2.5 XP).
 
 ## Expanding arena
 
@@ -1899,11 +1900,10 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
 
 **Crowds on a big map.** Enemies come in within 1500 px of a player (never a straggler across the map), in the emptiest room there, so rooms you built get their share. Waves 1-20 add up to 2.4x enemies on a big map (1.1 per extra hub of floor); later waves up to 1.4x.
 
-- **Your own drops:** in co-op every player gets a **full copy** of each drop: coins, vector pickups, health orbs and Magnets (a Gold chest's coins and a breach's gold too). You only see your own and only you can pick them up (your Magnet pulls only yours); a teammate's copy stays where it fell. Every 8th kill's 1-vector pickup is the killer's alone. A player who leaves takes their copies with them. **As the next wave starts, your own coins, vector pickups and unclaimed chest cards still lying about come to you** (your coins stream in and **+n GOLD COLLECTED** pops over you), so readying early loses nothing; a vector pickup waits while your stock is full, a chest card that no longer fits your build is thrown away, and health orbs and Magnets stay where they are.
-- **Gold coins:** every kill drops its gold as coins (5-gold and 1-gold, at most 6; a boss's or an elite's last coin carries the rest). They never despawn, turn on the floor as gold diamond chips on a dark slab (the Slate look; vector pickups and health orbs are slab tiles and discs with scanlines in cyan and green), and drift to you within 90 px. **They condense:** your coins that have lain still 1.2 s merge with any within 26 px into one coin worth them all (a bigger chip: 10+, 25+ and 60+ gold are about 1.5x, 2x and 2.5x a 5-gold coin, and 25+ shows bigger on the minimap), so the floor doesn't fill up late in a run. Only you hear (and see the flash of) your own pickups: coins, vector pickups, health orbs and your own gadget copies. **Hover:** put your **cursor** over a coin or a vector pickup (not gadgets, orbs or cards) and you take it on the spot, however far away you stand (bots don't get it).
-- **Vector pickups:** a rare drop that adds vectors (a dark cyan tile with scanlines and a plus, a white dot running round its edge; big ones have an amber ring). A normal kill drops one 1 time in 60 (+6), an elite 1 time in 8 (+12), a boss always (+12). Like coins they never despawn and drift to the nearest living player within 90 px, but only one whose stock isn't full: it waits for you to spend some. **No new vector pickups drop for you while your stock is full** (kills, the every-8th-kill pickup, vector chests, breaches and bonus loot skip your copy; teammates with room still get theirs). While you're full, pickups near you show **FULL** (a Stash's **+10** too) and the **VECTORS** chip turns amber and pulses. The vectors go to whoever collects it, never past their cap. Whenever your vectors go up, **+n VECTORS** pops over you, shards fly into the **VECTORS** chip, and the chip lights up and counts up; the show scales with the amount (a +1 is a small blip, +12 the whole thing).
+- **Your own drops:** in co-op every player gets a **full copy** of each drop: vector pickups, health orbs and Magnets (a chest's burst and a breach's vectors too). You only see your own and only you can pick them up (your Magnet pulls only yours); a teammate's copy stays where it fell. A player who leaves takes their copies with them. **As the next wave starts, your own vector pickups and unclaimed chest cards still lying about come to you** (they stream in and **+n VECTORS COLLECTED** pops over you), so readying early loses nothing; a chest card that no longer fits your build is thrown away, and health orbs and Magnets stay where they are.
+- **Vector pickups** (one currency, [`Docs/OneCurrency.md`](Docs/OneCurrency.md): gold coins are gone): every kill drops its vectors as pickups (5s and 1s, at most 6; a boss's or an elite's last one carries the rest), drawn as dark cyan tiles with scanlines and a plus, a white dot running round the edge (12+ get an amber ring). On top, a normal kill drops a bonus one 1 time in 60 (+6), an elite 1 time in 8 (+12), a boss always (+12). They never despawn and drift to the nearest living player within 90 px. **They condense:** your pickups that have lain still 1.2 s merge with any within 26 px into one worth them all (bigger at 12+, 25+ and 60+, and 25+ shows bigger on the minimap's cyan dots), so the floor doesn't fill up late in a run. Only you hear (and see the flash of) your own pickups: vector pickups, health orbs and your own gadget copies. **Hover:** put your **cursor** over a vector pickup (not gadgets, orbs or cards) and you take it on the spot, however far away you stand (bots don't get it). There is **no cap** on vectors. Whenever your vectors go up, **+n VECTORS** pops over you, shards fly into the **VECTORS** chip, and the chip lights up and counts up; the show scales with the amount (a +1 is a small blip, +12 the whole thing). The Engineer's Draftsman (+25%) counts on every pickup.
 - **Gadgets:** you carry one gadget in your free hand and up to **4 more in a bag**. **Tap X** to use the one in hand; **hold X and let go** to throw it to a teammate where you aim (up to 340 px, a dotted arc shows the landing; they catch it or pick it up with the time and uses it has left). **Hold C** to open the **gadget wheel** at your cursor (Settings → Keybinds → **Gadget wheel**): a slice for the gadget in hand and one for each in the bag; let go on a slice to swap it into your hand, in the middle to cancel. A chip over the keys shows what's in hand (its time or uses: "GRENADE x2") and a row of icons for the bag, one tile per slot with its gadget and its uses or seconds left, so you needn't open the wheel to check; a used-up gadget is replaced from the bag. Going down drops the one in hand at your feet. **Gadget chests** (red, a magnet on the lock) drop **one gadget on the floor** (a Lodestone 3 times in 27, every other kind 2 in 27), shared: whoever walks over it first takes it. Gadget chests are the only source of gadgets (kills don't drop them): besides its room chest, every basic piece a player places and every mystery room that opens to enemies or empty has a **25% chance to hold a Gadget chest** in a cell of its own.
-  - **Magnet** (red horseshoe; timed, 60 s): switched on, every coin and vector pickup on the map flies to you (ahead of anyone else's reach); tap again to switch it off and save the rest.
+  - **Magnet** (red horseshoe; timed, 60 s): switched on, every vector pickup on the map flies to you (ahead of anyone else's reach); tap again to switch it off and save the rest.
   - **Energy Drink** (lime can with a bolt; timed, 60 s): switched on, you move **60% faster** (speed lines trail you, a lime ring shows the time left).
   - **Shield Generator** (blue disc; timed, 20 s): switched on, a blue dome **66 px** round you wipes out every enemy bullet that comes into it (not beams or unblockable shots).
   - **Cloak** (indigo; timed, 15 s): switched on, enemies can't pick you out: you fade and they shoot at where they last saw you (as the Ninja's Vanish).
@@ -1912,11 +1912,9 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   - **Lodestone** (cyan, a house in a ring; **3 uses**): tap to cast for **3 s**, then you're set down by the hub's middle and one use is spent; a hit, a swap or tapping X again breaks the cast (the 3 s start over, no use spent); it won't cast in the hub.
   - **Medkit** (white case, red cross; **3 uses**, was the Defib Kit): tap to **clear your wound** and heal **30% of your max health**. It isn't spent while you're at full health with no wound, and taps 0.6 s apart count once. It no longer revives anyone.
   - **Throwables** (**3 charges** each, one every 0.6 s; a tap lobs one to your cursor, 60 to 340 px): the **Grenade** (khaki) bursts for **90** in 95 px (half at the edge) with a small shove; the **Smoke Bomb** (teal can) opens into a 115 px smoke cloud for 7 s: enemies in it are slowed and can't attack (bosses only slowed); the **Gas Grenade** (purple can) opens into a 100 px purple cloud for 6 s that deals **22 a second** and slows 30%; the **Incendiary** (a burning bottle) leaves **85 px of burning ground** for 5 s (Flame Wall damage, it doesn't block bullets). The **Land Mine** (olive, a blinking light) lies armed where it lands for 45 s; the first enemy to step on it sets it off for **100** in 95 px (the Flak Cannon's mine burst, which also shreds enemy bullets). Their damage grows 15% a wave with your damage bonus, as enemy health does.
-- **Vectors**: every player holds a building budget (chip under the wave plate, "Vectors 40 / 70"): pieces are free; vectors pay for gates, mystery doors and the Builder Shop's cards.
-  You start with 40 and can hold 70; each cleared wave gives 4 (8 in Quick Play), every 8th kill drops a small 1-vector pickup where the enemy fell, and a cleared boss wave refills
-  everyone to the cap and adds 20 on top. Two cards raise the cap, in the Expanding arena only: **Deep Inkwell** (uncommon, +20,
-  stacks to 4) and the milestone card **Architect** (+40 and 20 vectors now, stacks to 3). The **Black Market** also sells a **Vector pack**: +20 vectors for 50 gold, as
-  many as you can afford, and it can take you past the cap.
+- **Vectors**: the one currency (chip under the wave plate, "Vectors 40"): pieces are free; vectors pay for gates, mystery doors, the Builder Shop's cards and every shop.
+  You start with 40, with **no cap**; kills drop them as pickups, each cleared wave gives 4 (8 in Quick Play), and a cleared boss wave tops
+  everyone up to 90. The milestone card **Architect** (Expanding arena only, stacks to 3) gives 20 vectors now.
 - **Grid** (**the only building mode**: the lobby's Building row is gone since Nov 18). Design: [`Docs/GridRooms.md`](Docs/GridRooms.md) and [`Docs/GridPieces.md`](Docs/GridPieces.md). A saved run from before keeps its old building mode. Rooms are built on a grid from **pieces** (below): every room hangs off a glowing **door spot** on a built room's wall. A door always sits in the middle of one cell: where rooms share several cells of wall, it goes in the middle cell (of the two middle ones, the one on the new room's side).
   - **The core**: the run starts with the start room grown to 3 x 2 cells (1800 x 1200, a tight ring round the hub so the team has to build out) by four free rooms round it, the walls between them open, so there are 10 door spots (three top and bottom, two each side) round the core. Every room sits on one lattice of 6-tile cells.
   - **Core layouts** ([`Docs/Mockups/core-layouts.html`](Docs/Mockups/core-layouts.html)): the core has one of ten hand-made floor plans of walls, pillars and crates: **Colonnade** (pillar rows down a nave), **Citadel** (two broken rings of wall round the gate), **Circuit Board** (thin traces between pads, two chip blocks), **Bastions** (a walled fort in each quarter, open toward the middle), **Terraces** (stepped walls like stairs down to the gate), **Shattered Plaza** (broken wall shards and pillar rubble, turned 180° rather than mirrored), **Hedge Maze** (a maze ring round an open middle), **Reactor** (a pillar ring round the gate, spokes and four coolant towers), **Trenches** (long staggered trench walls with crate lines) and **Pinball** (bumper pillars of every size and short deflectors). One is picked at random each run; the Campaign picks a new one (never the last) at each map reset, so every faction gets its own, and its ten maps see all ten. Every plan keeps the 10 door lanes and the gate's floor in the middle clear (bosses fight there), and sits on the 50 px floor grid: walls one square thick with their edges on grid lines, crates one to a square (the Cell Editor's Core tab snaps to it too). The plan takes the place of the boss cycle's arena layout in the hub and of the core rooms' random cover; its crates are already standing when the run starts, through the opening countdown.
@@ -1956,7 +1954,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   (**Room kits** button on the build window): pick a kit, click a plain Combat room, and it becomes a **Shop** room or a **Floor**
   room (a path's ground and rules inside that room only, and its XP bonus). One change per room, permanent; floating rooms keep their job.
   A cleared **boss** wave gives a Floor kit (a floor not on the map yet when one is left), a won **challenge room** gives a Shop kit,
-  and the **Black Market** sells a Floor kit for 200 gold.
+  and the **Black Market** sells a Floor kit for 80 vectors.
 - **Minimap**: top right (the Map key, M, cycles it, the full map and no map), a fixed-size window that follows you (centred on you, held inside the map; the whole map when it fits). It's a holo tactical screen: a faint lattice grid, scanlines and a sweep (enemies show only where it has just passed: each pings as the line crosses it, stays a second, then fades; bosses always show), bracket corners, a *MAP · W<wave>* tab with the hostiles left, players as arrows along their aim (yours with a pulsing ring), and the box your screen shows as corner brackets; the full map adds sector letters and numbers along its edges. Gold coins show as small gold dots on it.
   Anything beyond its edge is clipped, and teammates off the window show as dots on its edge.
 - **Room fog** ([`Docs/FogOfWar.md`](Docs/FogOfWar.md)): every room the map gets after the core (pieces, mystery-door rooms, surprise
@@ -1965,7 +1963,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   way you aim, 9 tiles long, plus a 2.5 tile circle round you; walls and fins stop it, so you can look in through a doorway. Cover
   (crates, pillars, a cell layout's walls) **hides what's behind it**, but you still explore the floor over it. Everything
   the cone sweeps over is **explored for good** for the whole team (it stays dimly lit and lightens the room on the maps), but awake enemies
-  and orbs in an unseen room show only while somebody's cone or circle is on them. Things that never move (room traps, coins, sleeping groups) **stay shown once the ground under them is explored**, even if the room isn't fully clear. Once about 85% of a room is explored the
+  and orbs in an unseen room show only while somebody's cone or circle is on them. Things that never move (room traps, vector pickups, sleeping groups) **stay shown once the ground under them is explored**, even if the room isn't fully clear. Once about 85% of a room is explored the
   whole room is seen (a gold scan line lifts the rest of the veil). A sleeping group wakes when a player sees it from within 6 tiles.
   Enemies still spawn in unseen rooms. The core, and the room kept through a map reset, start seen. With nothing to fight, bots walk
   to the nearest unexplored spot (nearest by the walk through its room's door), looking that way.
@@ -1974,7 +1972,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   sweeps the room; touch it and it **locks on** (the light follows you, warming to red, a gold ring filling round the
   dome): **0.7 s** in the light raises the **alarm** (red light, a pulse, a siren), and **4** of the faction's basic enemy
   come in through red rings near it 0.9 s later; then it rests 3 s, dark, before sweeping again. Step out of the light and
-  the lock drains. **Shoot it down** (six hits, whatever they hit for): it still calls **2**, drops coins and leaves a
+  the lock drains. **Shoot it down** (six hits, whatever they hit for): it still calls **2**, drops vectors and leaves a
   smoking wreck. It never blocks shots, doesn't count for the wave, and enemies ignore it. Bots keep out of the light
   and shoot it. Tests: `run.sh 1 30 camera`; preview `CAMERA=1 Tools/Preview/shot.sh x hud`.
 - **Dormant groups**: when a piece card with the **combat** modifier is built (a plain or floor-only piece holds far fewer: each of its slots has a **20%** chance, and may hold none), each of its cells' **sleeper slots** (2-4 a cell, fixed by the cell's layout) has a **65%** chance, and **every cell is guaranteed at least one group** of holding a sleeping group of the faction
@@ -1991,13 +1989,13 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   longer placed on the map: they come from **service cards** and **mystery doors** only (old saves keep their sealed rooms, which still open when a built room
   shares 2 tiles of wall with one).
   A chest node is locked until you build a **room** that encloses it (a normal combat room with enemies); a claimed chest node holds a real treasure chest of one of four **kinds**, rolled from the map (its marker and tip show which):
-  **Node tiers:** chest, vector chest and relic nodes hold better prizes the farther they sit from the hub's wall (measured in square zones, so a corner counts by its farther side): **inner** (under 15 tiles: Gold or vector chests),
+  **Node tiers:** chest, vector chest and relic nodes hold better prizes the farther they sit from the hub's wall (measured in square zones, so a corner counts by its farther side): **inner** (under 15 tiles: Vector chests),
   **middle** (15 to 25 tiles: Gadget chests (1 in 4), Piece chests or Buildables chests; Buildables with room cards off) and **outer** (25+ tiles: Upgrade chests or relics). A node's tier shows round its
   marker as corner brackets in bronze, silver or gold and a row of three square cells, one filled per tier; its tip names the tier, and its minimap square gets an edge and halo in the same metal. The first cycle's ring round the hub is two inner, two middle and two outer nodes; each later cycle adds an outer relic and a chest whose tier takes turns (middle, outer, inner), so the better prizes are always out there to build toward.
-  **Gold** (gold trim, a coin: bursts open like a relic node, a big spinning coin climbing out, and spills 14 gold coins worth 40 + 4 per wave for each player, for anyone to pick up), **Piece chest** (orange, a T piece on the lock: every player gets their own piece to **take** into their hand or **discard**, like an upgrade chest's item; the card says whether your hand is full),
+  **Vector** (cyan: bursts open like a relic node into 4 big vector pickups and a ring of 8 small ones, 24 + 16 + 2 per wave for each player, every player their own; it took the old Gold chest in), **Piece chest** (orange, a T piece on the lock: every player gets their own piece to **take** into their hand or **discard**, like an upgrade chest's item; the card says whether your hand is full),
   **Buildables** (pink, blueprint grid, a wrench: every player gets their own Black Market build card, a kind with room under the 5 cap, to **take** into their stash or **discard**) or **Upgrade** (green, chevrons: every
   player gets their own item, like a wave chest). It opens once and never holds the wave up. No cover stands on a node. Nothing respawns: new ones
-  appear around the current map. A **vector chest** is the other inner-tier kind alongside Gold (cyan, chevrons on the base and the vector arrow on the lock). Every chest node holds a real treasure chest, vector chests included: once a room encloses one, touch it and it bursts open (flash, rings, the lid up, the vector arrow climbing out and shooting off) into 4 vector pickups (24 vectors) that fly to the nearest player. Nothing drops within 10 tiles of the start room.
+  appear around the current map. A **vector chest** is the inner-tier kind (cyan, chevrons on the base and the vector arrow on the lock). Every chest node holds a real treasure chest, vector chests included: once a room encloses one, touch it and it bursts open (flash, rings, the lid up, the vector arrow climbing out and shooting off) into 4 vector pickups (24 vectors) that fly to the nearest player. Nothing drops within 10 tiles of the start room.
   Bots build toward chest and relic nodes (and an old save's sealed rooms; they don't walk to chests' loot).
   Old saves with shop or Black Market nodes still work: a room round one becomes that shop.
 - **Relic nodes**: every other boss cycle (the first, third, ...) also places a **relic node** (a violet diamond; once claimed, a violet **Relic chest** with cut corners and a gem on the lock). Build a room round it and walk up to
@@ -2014,7 +2012,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   click **KEEP** on the one you want. Most votes wins, a tie goes to the host's pick, no votes keep the biggest; it ends early once
   everyone has voted. The kept room is rebuilt free next to the hub, same shape (turned if it fits better), kind, theme and look.
   Your **room kits are kept**, and each player gets **half the vectors they spent on the old map back**, on top of
-  the boss refill. Coins still lying in the old rooms go to the nearest player. The run's last boss doesn't reset anything.
+  the boss refill. Vector pickups still lying in the old rooms go to the nearest player. The run's last boss doesn't reset anything.
   Leaving during the vote saves it: Continue opens it again. The old rooms fold into the hub as blue outlines, the kept room
   builds in gold and keeps a thin gold rim, and a **MAP n / 10** banner shows the vectors you got back.
   ([`Docs/MapReset.md`](Docs/MapReset.md))
@@ -2029,7 +2027,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   scan line and a **STASH** chip, and stays for good (no vote, no cost; it stops within 2 rooms of the map's size cap, and a breach only opens on a wall with space behind it for a Stash). The breach itself **never closes**:
   each breach lets its share of the wave in (the wave's enemies split evenly over its breaches), then nothing more comes through it; if every breach has had its share the rest come in at the usual spots. When zoomed out, a teal edge arrow points to a cache nobody has taken.
 - **Mystery doors** (Docs/MysteryDoors.md): every cleared wave puts **1 or 2 sealed doors** on the map's outer wall (at most **3** at once): a magenta-violet hologram over a dark plate, with corner brackets and a white **?**, and a **? price** tag over it (red when you can't afford it). They show as violet marks on the minimap and the build map (*MYSTERY DOOR* in its key). A room is already rolled behind each, but you can't see what it is. Stand by one and press **F** (Interact) to pay its price from your own vectors (**4 + 5 a cell** behind it: 9 for one cell, 24 for four) and it opens at once, **mid-wave too**; the room is yours, like one you placed: the hologram splits and slides into the wall and a ring goes out from the doorway. **What's behind** (never shown; roughly): a piece on the lattice. A third of doors open a **small room** (one cell), **never empty**: usually a pack of **25 of the current faction's basic enemy** (Rioters in a Warden stretch, Swarmers where the boss has no faction yet) **asleep** in the room's sleeper slots (they wake when you see them, as in any dormant group), and sometimes a **shop**, a **Black Market**, an **Arms Dealer** or a **Medic** (each 1 in 25). A third open a **medium room** (a domino, an L of three, or a square, T, S or L of four cells): usually **sleeping groups** (they stay asleep in the fog until a player's view reaches them or the room is revealed), sometimes **empty**. The rest open a **long hallway** (a straight line of three or four cells) with a **treasure chest at the far end**. Enemies opened between waves come out as the next wave starts (on a breach wave, once the breach warning is over and everyone can move again); around a boss the medium rooms come empty, but a small room's pack still comes. Bigger rooms cost more. Doors nobody opened **expire when the next wave is cleared**, unless a player **saves** one: press **B** by a door (it turns lime, *SAVED* on its tag). Each player saves **one** door at a time (saving another moves your save, B on your own lets it go, and you can't take over someone else's); a saved door stays until it's opened. If a piece takes a door's space, the door gets another room behind the same spot, or goes. **Bots** open doors too: between waves a bot walks to the nearest door it can pay for while keeping 10 vectors back for building.
-- **Teleporters (portals)**: buy a **Teleporter pair** (150 gold) at the **Black Market** (the Black Market room), then on the draw screen switch to
+- **Teleporters (portals)**: buy a **Teleporter pair** (60 vectors) at the **Black Market** (the Black Market room), then on the draw screen switch to
   **Teleporter** and click a room's **outer wall**, then another room's outer wall (the tool only lands on walls: it snaps to the nearest outer
   wall, shown as a ghost portal, and a click on the floor does nothing): the pair is **built at once** from your stash (no
   vectors). Like the classic arena's edge gates, each end turns **2 tiles of that wall into a portal**: a dark gap in its pair's colour inside
@@ -2038,7 +2036,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   one side and nothing on the other, 2 tiles of plain wall (no corner or door in it), nothing standing just in front, 150 px from a door and
   250 px from another portal; breaches never open on a portal's wall. At most **3 pairs**, not counted as rooms. **Dismantle** a pair in a build round: with the Teleporter tool, click either built end (it turns red) and the pair comes down, the teleporter going back to your stash. Bots don't build them. (Pairs
   from older saves, standing in the middle of a room, still work as floor portals.)
-- **Black Market turret and traps**: the Black Market also sells a **Turret** (120), a **Landmine** (80) and a **Slow field** (90). Switch the
+- **Black Market turret and traps**: the Black Market also sells a **Turret** (48), a **Landmine** (32) and a **Slow field** (36). Switch the
   draw screen to **Trap**, pick one from your stash and click a spot in a room (90 px off walls, 150 px from doors, 120 px from portals and other
   traps; at most 12 on the map). A stash holds at most 5 of a kind.
   - **Turret**: a heavy teal sentry on four feet, ringed in its owner's colour, with a twin-barrelled head that tracks the nearest enemy. In a wave it
@@ -2065,7 +2063,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   upgrades and add stock in the **shop room**, buildables at the **Black Market** (one Buildables category, like the Arms Dealer and the Medic; it sells nothing else); selling, the Floor kit and the Vector pack are the shop room's only. Heals and revive tokens are only sold at the **Medic** (below). Gold and your shelf carry over between waves
   (the shelf is new each boss cycle). The **shop room** has no screen: its wares stand on **pedestals** along two facing walls, your shelf's
   unsold cards on one (up to 4) and Add stock, Sell upgrade, Vector pack and Floor kit on the other, each turning on a framed slab plate over a slab plinth lit in its colour (relic nodes use the same pedestal),
-  with a coin price beside it. Stand at one: a panel names it, says what it does and **F  BUY** buys it (Sell opens the sell list); sold-out spots
+  with a vector price beside it. Stand at one: a panel names it, says what it does and **F  BUY** buys it (Sell opens the sell list); sold-out spots
   stand empty until you add stock. **Every vendor room works this way** (shop, Black Market, Arms Dealer, Medic): no stall, no screen, no
   cover, a runner in its colour from the door(s), its wares on pedestals along the walls without doors. On the grid, counted from the wall
   facing the room it was built from: the **shop** has **two doors** (that wall and the one opposite), the **Black Market** and **Arms Dealer**
@@ -2073,11 +2071,11 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   a pedestal wall. Gold and the shop's open/closed state are as before: the room shops stay open until the wave starts.
   Bots play a vendor card at the free spot nearest the hub, walk to the vendor they need between waves and buy there (a mod at the
   Arms Dealer, a Turret at the Black Market, heals at the Medic).
-- **Black Market**: its four buildables (Teleporter pair 150, Turret 120, Landmine 80, Slow field 90) on pedestals, each greyed once your stash
+- **Black Market**: its four buildables (Teleporter pair 60, Turret 48, Landmine 32, Slow field 36) on pedestals, each greyed once your stash
   of it is full (5).
 - **Arms Dealer** ([`Docs/ArmsDealer.md`](Docs/ArmsDealer.md)): a tiny green room from its service card or a mystery door, every weapon mod on a
-  pedestal. While the shop is open, buy **any weapon mod** for gold: **150** for your first stack of a mod, **250** the second,
-  **400** the third (3 stacks at most, as before; a maxed one greys out). It sells nothing else. In the Expanding arena this is the only place to get weapon mods (bosses give the card pick instead).
+  pedestal. While the shop is open, buy **any weapon mod** for vectors: **60** for your first stack of a mod, **100** the second,
+  **160** the third (3 stacks at most, as before; a maxed one greys out). It sells nothing else. In the Expanding arena this is the only place to get weapon mods (bosses give the card pick instead).
   Its card comes like the other service cards: wave drops, chests and the boss card pick.
 - **Medic**: a tiny rose room from its service card (wave drops, chests, the boss pick) or a mystery door, with a
   **Full heal** (40) and a **Revive token** (120; one at a time) on its pedestals. It is the only room shop that sells them (the Bazaar's shop, which has no rooms, still does).
@@ -2437,12 +2435,12 @@ gold **build panel** when a building round is open: the pieces in your hand by n
 that break; **Done building** comes back to the box) and **Next wave** (the enemy types the next wave draws from, new ones marked NEW, a boss wave naming its boss, and
 the **road to the next boss**) and, while any chest on the map is unopened, **Chests · n**: a row for each (its kind, what it
 gives each player, which way and how many seconds' walk) beside a map of the rooms with the chests on it, the fee and your
-gold. **Collect** opens one where it stands for **15 gold + 2 per wave**, paid by whoever presses it (dim when you can't
-afford it); everyone gets their share as if you'd walked there: a Gold chest's gold straight into each wallet, a vector
-chest's vectors straight to each stock, each player's card at their own feet (take it or throw it away; it's swept to you as
+vectors. **Collect** opens one where it stands for **6 vectors + 1 per wave**, paid by whoever presses it (dim when you can't
+afford it); everyone gets their share as if you'd walked there: a Vector chest's vectors straight into each
+wallet, each player's card at their own feet (take it or throw it away; it's swept to you as
 the wave starts), a piece chest's or a Buildables chest's card at each player's feet too. Walking there stays free, and it only
-works between waves. In the arena, a small tag floats over every unopened **Gold** and **Vector** chest with what you get from it
-(**+56 GOLD**, **+24 VECTORS**; everyone gets the same), and **FULL** over a vector chest while your stock is full. Build and Next wave are left out when there is no building round (hunts, the last
+works between waves. In the arena, a small tag floats over every unopened **Vector** chest with what you get from it
+(**+44 VECTORS** at wave 2; everyone gets the same). Build and Next wave are left out when there is no building round (hunts, the last
 wave, a full map, other arenas): Results shows the next wave's panel then. Along the bottom of every tab: the **Next**
 key (bottom right: it folds the report into the bar at the top; it doesn't ready you), the **Auto-ready** switch, the status and the countdown bar. The **bar** at the top is
 three keys side by side: **Summary** (the report again), **Build** (the build map; gold until you open it, locked without a building round) and **Ready**
@@ -3055,9 +3053,8 @@ its fields the game's keys are off. Outside a run only VIEW and LABS show.
   cards; pick whose build it is for with several players). Click one and it drops a few steps in front of that player exactly as a treasure
   chest's item does: only they see it, walk onto it, then **F** takes it and **B** throws it away (the wave waits for it, like a chest's). Only
   upgrades their build could be offered are clickable (greyed: another class, a missing ability or weapon). Marks the run as a dev run.
-- **PARTY > ITEMS & CHESTS… (host, in a run):** pick whose it is with several players. **GOLD +10 / +50 / +250 / +1000** and **VECTORS
-  +1 / +5 / +20 / +100** scatter that much in front of them as their own coins or vector pickups: walk over them (a full vector wallet
-  leaves vectors lying). Click a gadget (Magnet, Recall, Energy Drink) and a full
+- **PARTY > ITEMS & CHESTS… (host, in a run):** pick whose it is with several players. **VECTORS +5 / +20 / +100 / +500** scatter that much
+  in front of them as their own vector pickups: walk over them. Click a gadget (Magnet, Recall, Energy Drink) and a full
   one drops in front of that player as their own copy: walk onto it to pick it up. Click a chest (Upgrade, Gold, Vector, Relic, Piece,
   Buildables, Gadget) and one stands in front of them, opened like any chest (everyone gets their own item); it doesn't hold the wave. Click a relic (every one, by boss faction) and it goes
   straight into their relic slot, replacing the old one (hover for what it does); **REMOVE RELIC** empties the slot. Marks the run as a dev run.
@@ -3133,7 +3130,7 @@ bot does the same thing again too). Files are kept in the profile's `snapshots` 
   (a tank values health and damage taken, a healer cooldowns), counts cards made for its weapon, class or ability above
   other special cards, adds for rarity and a new ability while a key is free, and values a card it already has less as
   its copies weaken. At the shop it heals first when under half health, then buys the shelf card worth the most for its
-  gold (skipping cards worth little to it), a revive token if it has none, adds stock only with gold to spare, tops up
+  vectors (skipping cards worth little to it), a revive token if it has none, adds stock only with vectors to spare, tops up
   its health, and is done. Tests: `Tools/SimTest/run.sh 1 30 botpicks`.
 
 **The bots** play like a person. They plan a short way ahead, moving in the 8 WASD directions to avoid where

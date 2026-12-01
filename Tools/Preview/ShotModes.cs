@@ -723,12 +723,12 @@ static partial class Shot {
         set("statsTab", int.Parse(Environment.GetEnvironmentVariable("STATSTAB")));
         if (Environment.GetEnvironmentVariable("STATSTAB") == "3" && Environment.GetEnvironmentVariable("INVEMPTY") == null) {  // STATSTAB=3: the Inventory page, stocked (INVEMPTY=1: nothing held, Classic arena)
           g.Diff.Set(DiffKnob.ArenaExpanding, 1f);
-          me.Gold = 245; me.Vectors = 52; me.VectorCap = 90; me.ReviveToken = true; me.Gadget = GadgetId.Magnet; me.GadgetLeft = 6.4f; me.Relic = RelicId.WallBounce;
+          me.Vectors = 52; me.ReviveToken = true; me.Gadget = GadgetId.Magnet; me.GadgetLeft = 6.4f; me.Relic = RelicId.WallBounce;
           me.Hand[0] = (int)PieceCard.Ring; me.Hand[1] = (int)PieceCard.Hall; me.Hand[2] = (int)PieceCard.Cross; me.Hand[3] = (int)PieceCard.MiniBoss;
           me.Stash[(int)BuildKind.Teleporter] = 1; me.Stash[(int)BuildKind.Turret] = 3;
           g.RoomTokens.Add(new RoomToken { Kind = RoomKind.Floor, Floor = PathId.FrozenLake }); g.RoomTokens.Add(new RoomToken { Kind = RoomKind.Shop });
           g.ExpandOpen = Environment.GetEnvironmentVariable("INVOPEN") != null;  // INVOPEN=1: a build round is open (cards and buildables are usable; MOUSE=x,y hovers one)
-          foreach (var tm2 in g.Players.Values) if (tm2.Id != me.Id) { tm2.Gold = 90; tm2.Vectors = 18; tm2.VectorCap = 70; tm2.Hand[0] = (int)PieceCard.Box; tm2.Hand[1] = (int)PieceCard.THall; tm2.Stash[(int)BuildKind.Landmine] = 2; tm2.Relic = RelicId.WallBounce; }
+          foreach (var tm2 in g.Players.Values) if (tm2.Id != me.Id) { tm2.Vectors = 18; tm2.Hand[0] = (int)PieceCard.Box; tm2.Hand[1] = (int)PieceCard.THall; tm2.Stash[(int)BuildKind.Landmine] = 2; tm2.Relic = RelicId.WallBounce; }
           if (Environment.GetEnvironmentVariable("INVVIEW") != null) set("invView", int.Parse(Environment.GetEnvironmentVariable("INVVIEW")));  // INVVIEW=<player id>: a teammate's inventory
           var im = Environment.GetEnvironmentVariable("MOUSE"); if (im != null) { var xy = im.Split(','); Event.current.mousePosition = new Vector2(float.Parse(xy[0]), float.Parse(xy[1])); }
           if (Environment.GetEnvironmentVariable("INVFULL") != null) { foreach (var fl in new[] { PathId.SniperRidge, PathId.SwarmFields, PathId.Sanctuary, PathId.BurningGrounds }) g.RoomTokens.Add(new RoomToken { Kind = RoomKind.Floor, Floor = fl }); me.Hand[4] = (int)PieceCard.Box; me.Hand[5] = (int)PieceCard.LHall; }  // INVFULL=1: six kits (the list scrolls) and a full hand
@@ -771,9 +771,9 @@ static partial class Shot {
       g.CurrentPath = PathId.None;
       if (Environment.GetEnvironmentVariable("MARKET") != null) g.ShopOpen = true;
       int k = 0;
-      foreach (var p in g.Players.Values) { p.Gold = k == 0 ? 252 : k == 1 ? 112 : 162; p.ShopDone = k == 2; k++; }
+      foreach (var p in g.Players.Values) { p.Vectors = k == 0 ? 252 : k == 1 ? 112 : 162; p.ShopDone = k == 2; k++; }
       me.ShelfSold = 1 << 2; me.Hp = me.MaxHp * 0.6f;
-      g.ShopNotices.Add(new ShopNotice { Text = "Mira gave you 40 gold", Life = 2f });
+      g.ShopNotices.Add(new ShopNotice { Text = "Mira gave you 16 vectors", Life = 2f });
       int sel = Environment.GetEnvironmentVariable("SHOPSEL") != null ? int.Parse(Environment.GetEnvironmentVariable("SHOPSEL")) : 0;
       typeof(ArenaApp).GetField("shopSel", f2).SetValue(app, sel);
       typeof(ArenaApp).GetField("shopTurn", f2).SetValue(app, (float)sel);

@@ -21,9 +21,7 @@ namespace Arena
             new[] { "hp", "your health" },
             new[] { "maxhp", "your most health" },
             new[] { "hp%", "health, 0..1" },
-            new[] { "gold", "your gold" },
             new[] { "vectors", "your vectors" },
-            new[] { "vectorcap", "the most vectors you hold" },
             new[] { "pieces", "room cards in your hand" },
             new[] { "rerolls", "your rerolls" },
             new[] { "kills", "your kills this wave" },
@@ -55,9 +53,8 @@ namespace Arena
                 case "hp": return me == null ? 0.0 : Math.Ceiling(me.Hp);
                 case "maxhp": return me == null ? 0.0 : Math.Ceiling(me.MaxHp);
                 case "hp%": return me == null || me.MaxHp <= 0f ? 0.0 : Math.Max(0.0, Math.Min(1.0, me.Hp / me.MaxHp));
-                case "gold": return (double)(me?.Gold ?? 0);
+                case "gold":  // (an old layout's word: one currency, Docs/OneCurrency.md)
                 case "vectors": return (double)(me?.Vectors ?? 0);
-                case "vectorcap": return (double)(me?.VectorCap ?? 0);
                 case "pieces": return (double)(me == null ? 0 : Game.HandCount(me));
                 case "rerolls": return (double)(me?.Rerolls ?? 0);
                 case "kills": return (double)(line?.Kills ?? 0);

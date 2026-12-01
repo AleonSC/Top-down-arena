@@ -22,8 +22,8 @@ static partial class Program
         }
         float rate = hits * 100f / n;
         Check(Math.Abs(rate - Expansion.RoomChestChance) < 2f, "a new room holds a chest about " + Expansion.RoomChestChance + "% of the time (" + rate.ToString("0.0") + "%)");
-        Check(counts[(int)ChestKind.Gold] > counts[(int)ChestKind.Piece] && counts[(int)ChestKind.Piece] > counts[(int)ChestKind.Upgrade] && counts[(int)ChestKind.Upgrade] > counts[(int)ChestKind.Relic]
-              && counts.All(c => c > 0), "every chest kind turns up, the better ones rarer (" + string.Join(",", counts) + ")");
+        Check(counts[(int)ChestKind.Vector] > counts[(int)ChestKind.Piece] && counts[(int)ChestKind.Piece] > counts[(int)ChestKind.Upgrade] && counts[(int)ChestKind.Upgrade] > counts[(int)ChestKind.Relic]
+              && counts[(int)ChestKind.Gold] == 0 && counts.Where((c, k) => k != (int)ChestKind.Gold).All(c => c > 0), "every chest kind but the retired Gold one turns up, the better ones rarer (" + string.Join(",", counts) + ")");
         int gadgetHits = 0;
         for (int i = 0; i < n; i++)
             if (Expansion.RollGadgetChest(rng)) gadgetHits++;

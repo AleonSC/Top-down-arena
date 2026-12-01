@@ -95,7 +95,7 @@ static partial class Program
         {
             var bd = g.MysteryDoors[g.MysteryDoors.Count - 1];
             place(fp, cme, new V2(Game.Width / 2f, Game.Height / 2f));
-            fp.Vectors = cme.Vectors = bd.Price + 3; fp.VectorCap = cme.VectorCap = 500;
+            fp.Vectors = cme.Vectors = bd.Price + 3;
             int nd = g.MysteryDoors.Count, nr = g.Expanded.Count;
             g.ExpandOpen = false;
             cg.BuyMysteryDoor(cg.MysteryDoors.FindIndex(x => x.X == bd.X && x.Y == bd.Y));
@@ -149,7 +149,7 @@ static partial class Program
         {
             var m = g.MysteryDoors[0];
             place(hp, null, m.Pos);
-            hp.Vectors = 500; hp.VectorCap = 500;
+            hp.Vectors = 500;
             int before = g.Expanded.Count;
             g.UseMysteryDoor(false);
             Check(g.Expanded.Count > before && hp.Vectors == 500 - m.Price, "a door opens mid-wave too, for its price");
@@ -201,7 +201,7 @@ static partial class Program
         UseMap(new[] { g, cg }, list);
         typeof(Game).GetField("expandSeed", flags).SetValue(g, 777);
         var hp = g.Players[g.MyId];
-        hp.Vectors = hp.VectorCap = 999;
+        hp.Vectors = 999;
 
         // A real roll: hallways open at one end, nothing touching their sides.
         for (int w = 3; w < 40; w++)
@@ -365,7 +365,7 @@ static partial class Program
         }
         var d = g.MysteryDoors.OrderBy(x => x.Price).First();
         var hp = g.Players[g.MyId]; var fp = g.Players[cg.MyId]; var cme = cg.Players[cg.MyId];
-        foreach (var p in new[] { hp, fp, cme }) { p.VectorCap = 999; p.Vectors = d.Price + Mystery.BotReserve - 1; }
+        foreach (var p in new[] { hp, fp, cme }) { p.Vectors = d.Price + Mystery.BotReserve - 1; }
         hp.Pos = hp.Disp = d.Pos + (d.Vertical ? new V2(-70f, 0f) : new V2(0f, -70f));
         if (g.CurrentWorld.AreaAt(hp.Pos) < 0) hp.Pos = hp.Disp = d.Pos - (hp.Pos - d.Pos);
         int rooms0 = g.Expanded.Count, doors0 = g.MysteryDoors.Count;

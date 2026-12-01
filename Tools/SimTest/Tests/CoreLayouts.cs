@@ -112,7 +112,7 @@ static partial class Program
 
         // Saves keep the layout and the ones used; an older save has none (a fresh pick on Continue).
         var made = new RunSave { Id = "c1", Wave = 12, LongRun = true, HasExpansion = true, ExpandSeed = 77, FloatCycle = 2, MapNumber = 3, CoreLayout = CoreLayoutId.Trenches, CoreLayoutsUsed = 0x105 };
-        made.Seats.Add(new SeatSave { Name = "A", Vectors = 30, VectorCap = 70 });
+        made.Seats.Add(new SeatSave { Name = "A", Vectors = 30 });
         var back = RunSave.Parse(made.ToText(), "c1");
         var old = RunSave.Parse(made.ToText().Replace("expand 77 2 3 0 8 261", "expand 77 2 3 0"), "c0");
         Check(back != null && back.CoreLayout == CoreLayoutId.Trenches && back.CoreLayoutsUsed == 0x105 && old != null && old.CoreLayout == CoreLayoutId.None,

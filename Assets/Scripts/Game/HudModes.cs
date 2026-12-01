@@ -331,20 +331,11 @@ namespace Arena
 
             // What you carry: one slim row each above the wave, as the teammates sit above your health (only what this run has)
             float ry = wr.y - TNum("hud.carry.gap", 30f, 0f, 400f);  // (clear of the brackets)
-            if (game.ExpandingOn)
+            if (game.ExpandingOn || me.Vectors > 0 || game.CurrentPath == PathId.Bazaar)  // the one currency (Docs/OneCurrency.md)
             {
-                bool vfull = me.Vectors >= me.VectorCap;
-                Color vc = Color.Lerp(vfull ? CrtStyle.Gold : new Color(0.37f, 0.94f, 1f), Color.white, 0.6f * VectorChipFlash);  // (flashes as vectors come in: VectorGainLook.cs)
-                if (vfull && vecFullNear)  // a pickup or Stash waiting by you: pulse amber
-                    vc = vc.ScaleAlpha(0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5f));
-                MiniRow(wr, ry, "VECTORS", VectorChipCount(me) + " / " + me.VectorCap, vc, a, -1f);  // (the number only)
+                Color vc = Color.Lerp(new Color(0.37f, 0.94f, 1f), Color.white, 0.6f * VectorChipFlash);  // (flashes as vectors come in: VectorGainLook.cs)
+                MiniRow(wr, ry, "VECTORS", game.ExpandingOn ? VectorChipCount(me).ToString() : NumText.Of(me.Vectors), vc, a, -1f);  // (the number only)
                 vecChipRect = new Rect(wr.xMax - 60f, ry, 60f, 16f);  // where the shards land
-                ry -= 22f;
-            }
-            if (me.Gold > 0 || game.CurrentPath == PathId.Bazaar)
-            {
-                MiniRow(wr, ry, "GOLD", NumText.Of(me.Gold), CrtStyle.Gold, a, -1f);
-                Ui.Icon(new Rect(wr.xMax - CrtUi.TitleWidth(NumText.Of(me.Gold), 16) - 20f, ry + 1f, 14f, 14f), PixelArt.Get("ui_coin"), Color.white.ScaleAlpha(a));
                 ry -= 22f;
             }
             if (game.LivesMax > 0)

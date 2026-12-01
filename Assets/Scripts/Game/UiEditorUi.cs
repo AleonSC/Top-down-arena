@@ -229,11 +229,11 @@ namespace Arena
                 var cards = new[] { Expansion.MakePieceCard(PieceShape.Mono), Expansion.MakePieceCard(PieceShape.Domino), Expansion.MakePieceCard(PieceShape.TriL), PieceCard.Shop, Expansion.MakePieceCard(PieceShape.TetT), PieceCard.Medic };
                 for (int k = 0; k < uiedPieces && k < me.Hand.Length; k++)
                     me.Hand[k] = (int)cards[k];
-                var ckinds = new[] { ChestKind.Upgrade, ChestKind.Gold, ChestKind.Buildable, ChestKind.Piece, ChestKind.Upgrade, ChestKind.Gold };
+                var ckinds = new[] { ChestKind.Upgrade, ChestKind.Vector, ChestKind.Buildable, ChestKind.Piece, ChestKind.Upgrade, ChestKind.Vector };
                 var cspots = new[] { new V2(1750f, 200f), new V2(150f, 1100f), new V2(1700f, 1150f), new V2(-250f, 300f), new V2(900f, -250f), new V2(1850f, 650f) };
                 for (int k = 0; k < uiedChests && k < cspots.Length; k++)
                     g.AddProp(PropKind.Chest, cspots[k]).Chest = ckinds[k];
-                me.Gold = 112;
+                me.Vectors = 112;
                 g.WaveReport = rep;
                 uiedSampleSession = s;
                 return g;
@@ -930,7 +930,7 @@ namespace Arena
                 case UiElKind.Box: e.W = 200f; e.H = 80f; e.Text = ""; e.Size = 13; break;
                 case UiElKind.Panel: e.W = 260f; e.H = 160f; e.Text = "PANEL"; e.Size = 14; e.Color = "Head"; break;
                 case UiElKind.Header: e.W = 260f; e.H = 32f; e.Text = "HEADER"; e.Size = 22; break;
-                case UiElKind.Text: e.W = 240f; e.H = 24f; e.Text = "You have {gold} gold"; e.Size = 14; e.Color = "Body"; break;
+                case UiElKind.Text: e.W = 240f; e.H = 24f; e.Text = "You have {vectors} vectors"; e.Size = 14; e.Color = "Body"; break;
                 case UiElKind.Key: e.W = 160f; e.H = 36f; e.Text = "READY"; e.Size = 16; e.Action = "ready"; break;
                 case UiElKind.Switch: e.W = 180f; e.H = 24f; e.Text = "Auto-ready"; e.Action = "autoready"; e.Value = "{autoready}"; break;
                 case UiElKind.Dropdown: e.W = 180f; e.H = 30f; e.Choices = "Results|Next wave|Chests"; e.Action = "tab"; break;
@@ -1602,7 +1602,7 @@ namespace Arena
             list(cols[1], "SHOW WHEN  (! = not)", UiShow.Names, "{0}");
             list(cols[2], "ACTIONS", UiActions.All, "{0}");
             Ui.Label(new Rect(cols[1].x, r.yMax - 110f, cols[1].width + cols[2].width + 16f, 90f),
-                "Formats: {gold:n0} 1,250 · {hp%:%} 82% · {name:upper}\nKeys: arrows nudge (Shift 10) · Del · Ctrl+Z / Y undo, redo · Ctrl+C / V copy, paste · Ctrl+D duplicate · H hides the panels\nSAVE writes UiEdits.txt; python3 Tools/UiEdits/fold.py bakes it into the game.", 11, CrtStyle.Body, TextAnchor.UpperLeft, true, true);
+                "Formats: {vectors:n0} 1,250 · {hp%:%} 82% · {name:upper}\nKeys: arrows nudge (Shift 10) · Del · Ctrl+Z / Y undo, redo · Ctrl+C / V copy, paste · Ctrl+D duplicate · H hides the panels\nSAVE writes UiEdits.txt; python3 Tools/UiEdits/fold.py bakes it into the game.", 11, CrtStyle.Body, TextAnchor.UpperLeft, true, true);
         }
     }
 }

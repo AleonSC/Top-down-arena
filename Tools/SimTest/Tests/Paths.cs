@@ -376,13 +376,13 @@ static partial class Program
         g.Wave = 7; g.BossSlot = false; g.State = MatchState.Fighting;
         foreach (var e in g.Enemies.Values) e.Hp = 0f;
         Step(host, dt);
-        int gold0 = me.Gold, friend0 = friend.Gold;
+        int gold0 = me.Vectors, friend0 = friend.Vectors;
         var grunt = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(900f, 300f), 0f, 0, false });
         grunt.Elite = false; grunt.Hp = 0f; grunt.LastHitBy = 2;
         Step(host, dt);
-        int each = (int)Math.Round(Defs.Get(EnemyType.Grunt).Xp * Game.GoldPerXp);
+        int each = (int)Math.Round(Defs.Get(EnemyType.Grunt).Xp * Game.VectorsPerXp);
         Run(s, dt, 0.3f);
-        Check(each > 0 && me.Gold - gold0 == each && friend.Gold - friend0 == each && client.Game.Players[2].Gold == friend.Gold,
+        Check(each > 0 && me.Vectors - gold0 == each && friend.Vectors - friend0 == each && client.Game.Players[2].Vectors == friend.Vectors,
             "a kill on the Bazaar gives every player the same gold (" + each + " for a grunt), and clients see it");
 
         // Gold instead of a card: a level-up offer on the Bazaar can be swapped for gold; boss rewards can't.
@@ -390,20 +390,20 @@ static partial class Program
         me.Offer = Upgrades.RollOffer(new Random(4), OfferCtx.Of(me, false), me.Level);
         me.OfferLegendary = false; me.OfferMod = false; me.OfferMilestone = false; me.OfferPrize = false;
         me.PendingPicks = 1; me.PendingMods = me.PendingCards = 0; me.PendingMilestones = 0; me.PrizePicks = 0; me.LegendaryQueue.Clear();
-        int goldBefore = me.Gold;
+        int goldBefore = me.Vectors;
         g.TakeGoldInstead();
-        Check(me.Gold == goldBefore + Game.GoldInsteadAmount(7) && me.PendingPicks == 0 && me.Offer == null, "gold instead of a card pays the wave's amount and uses the pick up (" + (me.Gold - goldBefore) + " gold at wave 7)");
-        Check(Game.GoldInsteadAmount(20) > Game.GoldInsteadAmount(7), "gold instead grows with the wave");
+        Check(me.Vectors == goldBefore + Game.VectorsInsteadAmount(7) && me.PendingPicks == 0 && me.Offer == null, "gold instead of a card pays the wave's amount and uses the pick up (" + (me.Vectors - goldBefore) + " gold at wave 7)");
+        Check(Game.VectorsInsteadAmount(20) > Game.VectorsInsteadAmount(7), "gold instead grows with the wave");
         me.Offer = Upgrades.RollOffer(new Random(4), OfferCtx.Of(me, false), me.Level);
         me.OfferLegendary = true; me.PendingPicks = 1;
-        goldBefore = me.Gold;
+        goldBefore = me.Vectors;
         g.TakeGoldInstead();
-        Check(me.Gold == goldBefore && me.Offer != null, "a boss reward can't be swapped for gold");
+        Check(me.Vectors == goldBefore && me.Offer != null, "a boss reward can't be swapped for gold");
         me.OfferLegendary = false; me.Offer = null; me.PendingPicks = 0;
         g.State = MatchState.Fighting;
 
         // The shop opens after its last wave, and the next wave waits for it.
-        me.Gold = 400; friend.Gold = 1000;
+        me.Vectors = 400; friend.Vectors = 1000;
         g.Wave = 9; g.BossSlot = false; g.PathTo = 9;
         cleared.Invoke(g, null);
         NoPicks();
@@ -421,27 +421,27 @@ static partial class Program
         int bought = friend.Shelf[slot], price = Game.Price(bought), have = Upgrades.Count(friend.Taken, bought);
         client.Game.Shop(ShopAction.Buy, slot);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(Upgrades.Count(friend.Taken, bought) == have + 1 && friend.Gold == 1000 - price && Game.Sold(cme, slot), "buying takes the gold and gives the upgrade (" + Upgrades.All[bought].Name + " for " + price + ")");
+        Check(Upgrades.Count(friend.Taken, bought) == have + 1 && friend.Vectors == 1000 - price && Game.Sold(cme, slot), "buying takes the gold and gives the upgrade (" + Upgrades.All[bought].Name + " for " + price + ")");
         client.Game.Shop(ShopAction.Buy, slot);
         Run(s, dt, 0.3f, null, NoPicks);
         Check(Upgrades.Count(friend.Taken, bought) == have + 1, "a shelf item can only be bought once");
         friend.Hp = friend.MaxHp * 0.5f;
-        int before = friend.Gold;
+        int before = friend.Vectors;
         client.Game.Shop(ShopAction.Heal);
         client.Game.Shop(ShopAction.Revive);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(friend.Hp >= friend.MaxHp && friend.ReviveToken && cme.ReviveToken && friend.Gold == before - Game.HealPrice - Game.RevivePrice, "full heal and a revive token");
+        Check(friend.Hp >= friend.MaxHp && friend.ReviveToken && cme.ReviveToken && friend.Vectors == before - Game.HealPrice - Game.RevivePrice, "full heal and a revive token");
         client.Game.Shop(ShopAction.Revive);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(friend.Gold == before - Game.HealPrice - Game.RevivePrice, "only one revive token at a time");
-        int goldPre = friend.Gold;
+        Check(friend.Vectors == before - Game.HealPrice - Game.RevivePrice, "only one revive token at a time");
+        int goldPre = friend.Vectors;
         client.Game.Shop(ShopAction.Sell, bought);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(Upgrades.Count(friend.Taken, bought) == have && friend.Gold == goldPre + Game.SellPrice(bought) && Game.SellPrice(bought) == price / 2, "selling an upgrade takes one stack away and pays half its shelf price (" + Game.SellPrice(bought) + ")");
-        before = friend.Gold;
+        Check(Upgrades.Count(friend.Taken, bought) == have && friend.Vectors == goldPre + Game.SellPrice(bought) && Game.SellPrice(bought) == price / 2, "selling an upgrade takes one stack away and pays half its shelf price (" + Game.SellPrice(bought) + ")");
+        before = friend.Vectors;
         client.Game.Shop(ShopAction.Restock);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(friend.Restocks == 1 && friend.Gold == before - 25 && Game.Sold(friend, slot) && Game.RestockPrice(friend) == 50 && Game.ShelfCount(friend) == Game.ShelfSize + Game.StockSize, "Add stock adds two cards and keeps what you bought; the next one costs more");
+        Check(friend.Restocks == 1 && friend.Vectors == before - 10 && Game.Sold(friend, slot) && Game.RestockPrice(friend) == 20 && Game.ShelfCount(friend) == Game.ShelfSize + Game.StockSize, "Add stock adds two cards and keeps what you bought; the next one costs more");
         int fresh = 0, dupes = 0;
         for (int i = Game.ShelfSize; i < Game.ShelfSize + Game.StockSize; i++)
         {
@@ -449,30 +449,30 @@ static partial class Program
             if (friend.Shelf[i] >= 0 && Array.IndexOf(friend.Shelf, friend.Shelf[i]) != i) dupes++;
         }
         Check(fresh >= 1 && dupes == 0 && cme.Restocks == 1 && cme.Shelf[Game.ShelfSize] == friend.Shelf[Game.ShelfSize] && cme.ShelfSold == friend.ShelfSold, "the new cards are real, not repeats, and the client sees the longer shelf (" + fresh + " new)");
-        friend.Gold = 100000;
+        friend.Vectors = 100000;
         for (int k = 0; k < 20; k++)
         {
             client.Game.Shop(ShopAction.Restock);
             Run(s, dt, 0.3f, null, NoPicks);
         }
-        Check(friend.Restocks == 21 && Game.ShelfCount(friend) == Game.MaxShelf && friend.ShelfSold == 0 && Game.ShelfCount(cme) == Game.MaxShelf && Game.RestockPrice(friend) == 25 + 25 * 21,
+        Check(friend.Restocks == 21 && Game.ShelfCount(friend) == Game.MaxShelf && friend.ShelfSold == 0 && Game.ShelfCount(cme) == Game.MaxShelf && Game.RestockPrice(friend) == 10 + 10 * 21,
             "Add stock has no limit: past " + Game.MaxShelf + " cards the bought one drops off first (" + friend.Restocks + " adds, " + Game.ShelfCount(friend) + " cards)");
-        friend.Gold = before - 25;
+        friend.Vectors = before - 10;
 
         // Giving gold, and giving to someone who's done reopens their shop.
         client.Game.Shop(ShopAction.Done, 1);
         Run(s, dt, 0.3f, null, NoPicks);
         Check(friend.ShopDone && g.ShopOpen, "one player done: the shop stays open for the others");
-        before = friend.Gold;
+        before = friend.Vectors;
         g.Shop(ShopAction.Give, 2, 50);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(friend.Gold == before + 50 && me.Gold == 350 && !friend.ShopDone && client.Game.ShopNotices.Exists(n => n.Text.Contains("gave you 50")),
+        Check(friend.Vectors == before + 50 && me.Vectors == 350 && !friend.ShopDone && client.Game.ShopNotices.Exists(n => n.Text.Contains("gave you 50")),
             "giving gold moves it, tells them, and reopens a done player's shop");
 
         // Everyone done: the shop closes and leftover gold becomes each player's own XP.
         Func<Player, float> TotalXp = p => { float t = p.Xp; for (int l = 1; l < p.Level; l++) t += Defs.XpToNext(l); return t; };
         float xpMe = TotalXp(me), xpFriend = TotalXp(friend);
-        int goldMe = me.Gold, goldFriend = friend.Gold;
+        int goldMe = me.Vectors, goldFriend = friend.Vectors;
         g.Shop(ShopAction.Close);
         Run(s, dt, 0.3f, null, NoPicks);
         Check(g.ShopOpen, "the host can't close the shop early");
@@ -480,8 +480,8 @@ static partial class Program
         client.Game.Shop(ShopAction.Done, 1);
         Run(s, dt, 0.5f);
         Console.WriteLine("  bazaar: leftover gold {0} and {1} -> XP {2:0} and {3:0}", goldMe, goldFriend, TotalXp(me) - xpMe, TotalXp(friend) - xpFriend);
-        Check(!g.ShopOpen && !client.Game.ShopOpen && me.Gold == 0 && friend.Gold == 0
-            && Math.Abs(TotalXp(me) - xpMe - goldMe * Game.GoldToXp) < 0.5f && Math.Abs(TotalXp(friend) - xpFriend - goldFriend * Game.GoldToXp) < 0.5f,
+        Check(!g.ShopOpen && !client.Game.ShopOpen && me.Vectors == 0 && friend.Vectors == 0
+            && Math.Abs(TotalXp(me) - xpMe - goldMe * Game.VectorToXp) < 0.5f && Math.Abs(TotalXp(friend) - xpFriend - goldFriend * Game.VectorToXp) < 0.5f,
             "when everyone is done the shop closes and leftover gold becomes each player's own XP");
         NoPicks();
         Run(s, dt, 0.1f, null, NoPicks);  // (the clock starts: WaveReady.cs)
@@ -517,7 +517,7 @@ static partial class Program
         for (int f = 0; f < 60 * 20 && !(g.State == MatchState.Fighting && g.Enemies.Count > 0); f++) Step(host, dt);
         g.CurrentPath = PathId.Bazaar; g.PathFrom = 6; g.PathTo = 9; g.Wave = 9; g.BossSlot = false;
         foreach (var e in g.Enemies.Values) e.Hp = 0f;
-        g.Players[1].Gold = 300;
+        g.Players[1].Vectors = 300;
         int taken = g.Players[1].Taken.Count;
         cleared.Invoke(g, null);
         for (int f = 0; f < 60 * 25 && g.State != MatchState.Fighting; f++) Step(host, dt);

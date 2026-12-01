@@ -18,7 +18,7 @@ static partial class Program
     sealed class ArenaRound
     {
         public int Wave, Rooms, Proposals, BuiltCost, BuiltOwner;
-        public int[] Vectors, Caps;
+        public int[] Vectors;
         public float Scale;
     }
 
@@ -64,7 +64,7 @@ static partial class Program
             {
                 if (g.ExpandOpen && openRound == null)
                 {
-                    openRound = new ArenaRound { Wave = g.ShownWave, Rooms = g.Expanded.Count, Vectors = g.Players.Values.Select(p => p.Vectors).ToArray(), Caps = g.Players.Values.Select(p => p.VectorCap).ToArray(), Scale = g.ExpansionScale };
+                    openRound = new ArenaRound { Wave = g.ShownWave, Rooms = g.Expanded.Count, Vectors = g.Players.Values.Select(p => p.Vectors).ToArray(), Scale = g.ExpansionScale };
                     roomsBefore = g.Expanded.Count; peakProps = 0;
                 }
                 if (openRound != null)

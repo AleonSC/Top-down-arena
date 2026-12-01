@@ -714,7 +714,7 @@ namespace Arena
             roomTrapKey = int.MinValue;  // (rebuilt without it)
             BroadcastFx(FxKind.Boom, t.Pos, new Rgba(1f, 0.5f, 0.3f), 70f, 0.4f, Sfx.Explode);
             foreach (int owner in LootOwners())  // (a few coins, a full copy each)
-                AddCoin(owner, 5, false, t.Pos, 8f, 14f);
+                AddCoin(owner, 5, t.Pos, 8f, 14f);
             DoLog("a room turret is destroyed");
             BroadcastExpansion();
         }

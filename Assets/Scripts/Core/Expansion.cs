@@ -257,16 +257,16 @@ namespace Arena
         public const int NodeApart = 800;                 // and at least this far from every other node
         public const int MaxNodesWaiting = 8;             // unclaimed nodes on the map at once
 
-        /// A chest node's kind (Props.cs ChestKind), by its tier (NodeTier): inner Gold or Vector (a coin seeded from the spot), middle Piece chest or Buildables
+        /// A chest node's kind (Props.cs ChestKind), by its tier (NodeTier): inner Vector, middle Piece chest or Buildables
         /// (Buildables with room cards off), outer Upgrade.
         public static ChestKind NodeChestKind(int seed, MapNode n, bool cards)
-            => n.Kind == NodeKind.Chest && n.Rule > 0 && n.Rule <= RoomChestWeights.Length ? (ChestKind)(n.Rule - 1) : NodeChestKind(seed, n.X, n.Y, cards);
+            => n.Kind == NodeKind.Chest && n.Rule > 0 && n.Rule <= RoomChestWeights.Length ? Game.OneCurrencyChest((ChestKind)(n.Rule - 1)) : NodeChestKind(seed, n.X, n.Y, cards);
 
         public static ChestKind NodeChestKind(int seed, int x, int y, bool cards)
         {
             int tier = NodeTier(x, y);
             if (tier != 1)
-                return tier == 0 ? (InnerCoin(seed, x, y) ? ChestKind.Gold : ChestKind.Vector) : ChestKind.Upgrade;
+                return tier == 0 ? ChestKind.Vector : ChestKind.Upgrade;  // (inner: the Vector chest, which took the Gold chest in: Docs/OneCurrency.md)
             if (new DetRandom(seed * 31 + x * 7919 + y * 104729 + 9).Int(4) == 0)
                 return ChestKind.Gadget;  // (1 in 4 middle-tier chests; its own roll, so the rest of the map stays as it was)
             var r = new DetRandom(seed * 31 + x * 7919 + y * 104729 + 5);
@@ -296,7 +296,7 @@ namespace Arena
         /// The tier a later cycle's node is placed at: a relic outer (it only holds one there), a chest by turns middle, outer, inner; a vein anywhere.
         public static int CycleTier(NodeKind kind, int cycle) => kind == NodeKind.Relic ? 2 : IsChest(kind) ? (cycle + 1) % 3 : 0;
 
-        /// A tiered prize node (a chest or relic) takes the kind its tier holds: inner a chest (Gold or Vector),
+        /// A tiered prize node (a chest or relic) takes the kind its tier holds: inner a Vector chest,
         /// middle a chest (piece or buildables), outer an upgrade chest or a relic; seeded from the spot. Other nodes are unchanged.
         public static MapNode Tiered(int seed, MapNode n)
         {
@@ -308,7 +308,7 @@ namespace Arena
             return n;
         }
 
-        /// The coin a spot is seeded with: inner tier Gold (heads) or Vector chest, outer tier chest or relic.
+        /// The coin a spot is seeded with: an outer tier chest (heads) or relic.
         static bool InnerCoin(int seed, int x, int y) => new DetRandom(seed * 53 + x * 6007 + y * 7151 + 11).Int(2) == 0;
 
         public static bool IsChest(NodeKind k) => k == NodeKind.Chest;

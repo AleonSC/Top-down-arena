@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// One thing the first-run tutorial asks you to do (Tutorial.cs).
-    public enum TutorialStep : byte { Move, Aim, Shoot, Dodge, PickCard, Ability, Parry, OpenBuild, DrawRoom, Vote, Gold, Shop }
+    public enum TutorialStep : byte { Move, Aim, Shoot, Dodge, PickCard, Ability, Parry, OpenBuild, DrawRoom, Vote, Vectors, Shop }
 
     /// A group of tutorial steps shown together on the prompt.
     public class TutorialLesson
@@ -29,8 +29,8 @@ namespace Arena
                 Steps = new[] { TutorialStep.OpenBuild, TutorialStep.DrawRoom } },  // (DrawRoom: placing a piece; drawn rooms and the Vote step retired Nov 18)
             new TutorialLesson { Title = "YOUR KIT", When = "During a wave", Hint = "Your ability recharges. The parry shield blocks shots.",
                 Steps = new[] { TutorialStep.Ability, TutorialStep.Parry } },
-            new TutorialLesson { Title = "GOLD AND THE SHOP", When = "Once a shop room is connected", Hint = "Kills drop gold once a shop or Black Market room joins the map.",
-                Steps = new[] { TutorialStep.Gold, TutorialStep.Shop } },
+            new TutorialLesson { Title = "VECTORS AND THE SHOP", When = "Once a shop room is connected", Hint = "Kills drop vectors: walk over them, then spend them in a shop or Black Market room.",
+                Steps = new[] { TutorialStep.Vectors, TutorialStep.Shop } },
         };
 
         public const float MoveNeeded = 0.8f, AimNeeded = 400f, ShootNeeded = 0.5f, ParryNeeded = 0.25f;  // seconds held / px the aim travelled
@@ -40,7 +40,7 @@ namespace Arena
         float moveT, aimDist, shootT, parryT;
         V2 lastAim;
         bool aimSet;
-        int takenAtStart, boughtAtStart, goldBefore;
+        int takenAtStart, boughtAtStart, vectorsBefore;
 
         public bool Done(TutorialStep s) => done.Contains(s);
 
@@ -91,7 +91,7 @@ namespace Arena
             Active = g.Quick && me != null && prof != null && !prof.TutorialDone && !g.Bot && !g.Quiet && !g.Unrecorded;
             takenAtStart = me != null ? me.Taken.Count : 0;
             boughtAtStart = Expansion.BoughtCount(g.Expanded);
-            goldBefore = me != null ? me.Gold : 0;
+            vectorsBefore = me != null ? me.Vectors : 0;
         }
 
         /// A step the front end saw (opening the build screen).
@@ -135,9 +135,9 @@ namespace Arena
                 done.Add(TutorialStep.DrawRoom);
                 done.Add(TutorialStep.Vote);  // (retired with Team vote: done with the room, Nov 18)
             }
-            if (me.Gold > goldBefore)
-                done.Add(TutorialStep.Gold);
-            goldBefore = Math.Min(goldBefore, me.Gold);
+            if (me.Vectors > vectorsBefore)
+                done.Add(TutorialStep.Vectors);
+            vectorsBefore = Math.Min(vectorsBefore, me.Vectors);
             if (g.InServiceRoom(me))
                 done.Add(TutorialStep.Shop);
             if (Current < 0)

@@ -179,7 +179,7 @@ namespace Arena
 
             // Reroll and choose, the lobby's fancy buttons. Reroll takes a second click to confirm: the first arms it (the
             // button turns orange and a bar drains over RerollArmTime), and the button never changes size, so both stay put.
-            bool goldOffer = game.CanGoldInstead(me);  // level-up offers where a shop will take gold: a slim key under the row
+            bool goldOffer = game.CanVectorsInstead(me);  // level-up offers where a shop will take gold: a slim key under the row
             by = Mathf.Min(by, H - (goldOffer ? 120f : 70f));
             bool wasEnabled = GUI.enabled;
             bool picked = selectedCard >= 0 && selectedCard < me.Offer.Length && (!me.OfferCards || game.BossCardUsable(me, me.Offer[selectedCard]));
@@ -215,8 +215,8 @@ namespace Arena
             if (goldOffer)
             {
                 var goldR = new Rect(mid - takeW / 2f + 30f, by + 48f + 14f, takeW - 60f, 34f);
-                int amount = Game.GoldInsteadAmount(game.Wave);
-                if (DlFlatButton(pickHover, 2, goldR, "GOLD INSTEAD  +" + amount, CrtStyle.Gold, false, !game.RerollPending && !opening) && !opening)
+                int amount = Game.VectorsInsteadAmount(game.Wave);
+                if (DlFlatButton(pickHover, 2, goldR, "VECTORS INSTEAD  +" + amount, CrtStyle.Vector, false, !game.RerollPending && !opening) && !opening)
                     game.TakeGoldInstead();
             }
             NotePart("pick.keys", new Rect(Mathf.Min(rerollR.x, chooseR.x), by - 4f, Mathf.Max(rerollR.xMax, chooseR.xMax) - Mathf.Min(rerollR.x, chooseR.x), 56f));

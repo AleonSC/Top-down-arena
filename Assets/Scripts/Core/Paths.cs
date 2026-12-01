@@ -90,7 +90,7 @@ namespace Arena
                 Showcase = new[] { EnemyType.Brute, EnemyType.Lunger, EnemyType.Grunt } },
             new PathDef { Id = PathId.Bazaar, Name = "Bazaar", Kind = "Market", Danger = 1,
                 Blurb = "A trading town on the road.",
-                Rules = new[] { "The usual enemies, but every kill drops gold", "Everyone gets the same gold, and can give it away", "Gold you don't spend becomes XP" },
+                Rules = new[] { "The usual enemies, but every kill drops vectors", "Everyone gets the same vectors, and can give them away", "Vectors you don't spend become XP" },
                 Floor = new Rgba(0.3f, 0.2f, 0.1f), Accent = Rgba.Gold, Prize = "A shop",
                 Showcase = new[] { EnemyType.Grunt, EnemyType.Mortar, EnemyType.Sniper } },
         };
