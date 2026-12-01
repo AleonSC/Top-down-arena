@@ -1,7 +1,7 @@
 # Arcanist: telekinesis, runes and enchantments
 
 Status: **step 1 built** (Nov 21, 2026; protocol 462); Healer key 2 Possess built (Nov 29, protocol 569): one weapon, 1st ability and ultimate per role, the Kinetic Field passive,
-looks and icons. DPS weapons 2-3 planned Dec 1 (Singularity Orb, Grimoire; see below). Next: more weapons and abilities per role (each role has two locked weapon keys and two locked ability keys),
+looks and icons. DPS weapons 2-3 built Dec 1 (Rift Orb, Grimoire; see below); DPS abilities 2-3 built Dec 1 (Sigil of Ruin, Phase Step; protocol 586). Next: more weapons and abilities per role (each role has two locked weapon keys and two locked ability keys),
 class cards, bot Alt rules. Numbers are first guesses. Previews: `ARCANIST=tank|healer|dps Tools/Preview/shot.sh x hud`,
 `KIT=7 Tools/Preview/shot.sh x kitgrid`.
 
@@ -39,28 +39,44 @@ host's death, going down or the wave's end: back to the statue, the host hollowe
 reach: 80% of the cooldown back. Mastered: 7 s. Decided Nov 29: key 2 (Tether stays on key 1), solo enemies wander, the
 statue takes 50% from stray shots.
 
-## DPS weapons 2 and 3 (planned Dec 1, not built)
+## DPS weapons 2 and 3 (built Dec 1)
 
-The DPS Arcanist's two locked weapon keys. Decided Dec 1: Singularity Orb first, then Grimoire. Numbers are first guesses
-and should come out near Dancing Blades' damage per second against a group.
+The DPS Arcanist's two locked weapon keys, now open. Decided Dec 1: 2 orbs out at once, the pull takes regular enemies and only
+slows heavy ones, Alt holds the Grimoire's page; the Singularity Orb was renamed **Rift Orb** (the Singularity is the wave-40
+boss). Numbers are first guesses, raised after a DPS measure, then raised again on the owner's ask (single target: Rift Orb 95, Grimoire 93; Dancing Blades 117).
 
-**Step 1: Singularity Orb.** Fire (0.9 s) lobs a violet orb at the cursor (260 px/s, up to 380 px). When it lands, it stays
-put for 4 s as a 60 px well that pulls in regular enemies (heavy enemies are only slowed by 40%; bosses aren't affected, the
-same rule as Telekinetic Crush) and deals 8 damage a second to everything inside. **2 orbs at most**: a 3rd shot collapses the
-oldest. **Alt** collapses every orb you have out: 25 damage, +6 for each enemy inside (up to +30), in 80 px, then a short shove
-outward. An orb whose time runs out collapses at half damage. Each extra projectile: +1 orb allowed out. Looks: a dark core
-with a violet accretion ring and gold runes falling into it; enemies being pulled stretch toward it. Bots: collapse when 3 or
-more enemies are inside.
+**Rift Orb** (`Core/RiftOrb.cs`). Fire (0.8 s) lobs an orb at the cursor (420 px/s, up to 380 px). Where it lands it opens
+for 4 s as a 60 px well (area cards widen it) that pulls in regular enemies (170 px/s), slows heavy ones by 40%, leaves bosses
+be, and grinds everything inside for 20 a second. 2 orbs at most: a 3rd shot collapses the oldest. **Alt** collapses every orb
+you have out: 45 damage, +8 for each enemy inside (up to 5), in 80 px, then a shove outward. An orb whose time runs out
+collapses at half. Each extra projectile: +1 orb out, and every orb 20% stronger. Bots collapse with 3 enemies inside (2 when
+in danger). Each orb is a zone (no protocol field).
 
-**Step 2: Grimoire.** A floating spellbook beside you. Each Fire (0.3 s) casts the open page, then turns to the next:
-**Bolt** (piercing arcane bolt, 22) → **Chain arc** (hits the enemy nearest the cursor for 14, then jumps to 2 more within
-120 px) → **Nova** (90 px ring around you, 18, and a small shove). **Alt** holds the page: it stays open and Fire repeats it at
-60% damage until you press Alt again (a gold bookmark shows it's held). Each extra projectile: Bolt +1 bolt (fanned), Chain
-+1 jump, Nova +1 ring (delayed 0.15 s). Looks: an indigo tome whose pages flip; the open page's glyph glows over the book.
-Bots: hold Nova when 3 or more enemies are within 90 px.
+**Grimoire** (`Core/Grimoire.cs`). A spellbook companion at your shoulder; the page lives in the book (`Minion.Stacks`). Each
+Fire (0.25 s) casts the open page, then turns to the next: **Bolt** (piercing bolt, 40, 2 pierces) → **Chain arc** (the enemy
+nearest the cursor for 34, then 2 jumps within 120 px) → **Nova** (90 px ring round you, 30, a small shove). **Alt** holds
+the page: Fire repeats it at 60% until Alt again. Each extra projectile: Bolt +1 bolt (fanned), Chain +1 jump, Nova +1 ring
+(wider, 0.15 s later). Bots hold the Nova when 3 enemies are within 90 px.
 
-Each step: `Core/` logic (weapon companions or zones like the other Arcanist weapons), looks, a test in the `arcanist`
-suite, a `Tools/Preview` shot, README, a `CODEMAP.md` line for new files, and a protocol bump only if a wire layout changes.
+Looks: `Game/RiftGrimoireLook.cs`; preview `ARCANIST=rift|grimoire [GRHELD=1] Tools/Preview/shot.sh x hud`. Test:
+`Tools/SimTest/run.sh 1 1 riftgrimoire`.
+
+## DPS abilities 2 and 3 (built Dec 1, protocol 586)
+
+The DPS Arcanist's two locked ability keys. Chosen Dec 1: Sigil of Ruin (key 2) and Phase Step (key 3). Numbers are first guesses.
+
+**Sigil of Ruin** (14 s): marks the enemy nearest the cursor (within 450 px of you; bosses too) with a gold glyph for 5 s. It
+stores 40% of all damage the enemy takes, then bursts: the stored amount on it, half to everything within 80 px. If the enemy
+dies before then, it bursts at once. Nothing in reach: 80% of the cooldown comes back. Mastered: stores 55%. Plays well with
+Dancing Blades and Runic Array, which land many small hits on one target.
+
+**Phase Step** (8 s, 2 charges): blink up to 220 px toward the cursor (not through walls). A rune stays where you started and
+blows up 0.6 s later (35 damage in 70 px, a small shove). You can't be hurt during the blink. Mastered: 3 charges.
+
+Built: `Core/SigilOfRuin.cs` (the mark in `Enemy.RuinT`/`RuinStored`, replicated by `SyncEnemy`'s `EnRuin`; `RuinStore` from
+`HurtEnemy`, the burst from `TickEnemy` or `OnKill`) and `Core/PhaseStep.cs` (your own game blinks you as Blink does; the host's rune
+in `phaseRunes`); looks `Game/SigilOfRuinLook.cs`, `Game/PhaseStepLook.cs`; preview `ARCANIST=ruin [ZOOM=1.7] shot.sh x hud`; test
+suite `arcdps`.
 
 ## Open questions
 

@@ -340,6 +340,36 @@ namespace Arena
                 "..vv........",
                 ".v..........",
             },
+            ["sigilofruin"] = new[]  // a gold eye-glyph over a marked enemy, cracks of the burst round it (SigilOfRuin.cs)
+            {
+                ".....y......",
+                "....yYy.....",
+                "...yYwYy....",
+                "....yYy.....",
+                ".y...y...y..",
+                "..Y.rrr.Y...",
+                "...rrrrr....",
+                "Yy.rryrr.yY.",
+                "...rrrrr....",
+                "..Y.rrr.Y...",
+                ".y.......y..",
+                "............",
+            },
+            ["phasestep"] = new[]  // a violet streak from a rune to you, the rune about to blow (PhaseStep.cs)
+            {
+                "........vv..",
+                ".......vwwv.",
+                ".......vwwv.",
+                "......V.vv..",
+                ".....V......",
+                "....V.......",
+                "..yVy.......",
+                ".yvvvy......",
+                "yvvwvvy.....",
+                ".yvvvy......",
+                "..yVy.......",
+                "...y........",
+            },
             ["telekineticcrush"] = new[]  // enemies pulled into a slam (Arcanist.cs)
             {
                 "r..........r",

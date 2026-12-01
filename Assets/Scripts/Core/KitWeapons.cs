@@ -168,7 +168,8 @@ namespace Arena
                 case WeaponId.BumbleRemote: return w.CompanionCount;  // one Bumble Bot; extra projectiles are more stingers and bees (BumbleRemote.cs)
                 case WeaponId.WyvernStaff: return w.CompanionCount;  // one Wyvern; extra projectiles make its breath, gale and slam stronger (WyvernStaff.cs)
                 case WeaponId.GolemStaff: return Math.Min(3, w.CompanionCount + extra);
-                case WeaponId.GlyphStylus: return 2 * (w.CompanionCount + extra);  // a Harm and a Mend set (GlyphStylus.cs)
+                case WeaponId.GlyphStylus: return 2 * (w.CompanionCount + extra);
+                case WeaponId.Grimoire: return w.CompanionCount;  // one book; extra projectiles make its pages stronger (Grimoire.cs)  // a Harm and a Mend set (GlyphStylus.cs)
                 default: return w.Companion == MinionKind.None ? 0 : w.CompanionCount + extra
                     + (w.Id == WeaponId.WispLantern ? p.Stats.WispExtra : w.Id == WeaponId.ImpCaller ? p.Stats.ImpExtra : 0);  // (Will-o'-Wisp, Imp Horde)
             }

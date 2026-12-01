@@ -804,15 +804,89 @@ namespace Arena
         }
         }
 
+        /// A dark ironwood pole (leather grip, gold bands, a gem pommel) topped with a carved jade wyvern head: swept gold horns, frilled
+        /// wing-fins with gold ribs, glowing eyes and open jaws clutching a faceted gem. The gem is wind-teal at rest (wisps circling it)
+        /// and warms toward ember as Cinder fills; breathing, it burns orange with flame tongues and sparks.
         void DrawHeldWyvernStaff(Player p, float t, int hold)
         {
-            MLine(-8f, 0f, 18f, 0f, 2.6f, Hx(0x6b4a2b));  // a pole topped with a carved wyvern head holding a teal gem
-            MPoly(Hx(0x2f9a90), 17f, -3.2f, 25f, -2.2f, 29f, 0f, 25f, 2.2f, 17f, 3.2f);
-            MLine(19f, -3f, 15f, -7f, 1.4f, Hx(0xf2c14e)); MLine(19f, 3f, 15f, 7f, 1.4f, Hx(0xf2c14e));
-            MCirc(23f, -1.6f, 0.9f, Hx(0xf2c14e), 5); MCirc(23f, 1.6f, 0.9f, Hx(0xf2c14e), 5);
-            float glow = p.Firing ? 0.5f + 0.2f * Mathf.Sin(t * 30f) : 0.18f;
-            MCirc(30f, 0f, 7f, Hx(p.Firing ? 0xff7a3d : 0x6fe0cf, glow), 12);
-            MCirc(30f, 0f, 3.2f, Hx(p.Firing ? 0xffd76a : 0x9ff3e6), 8);
+            Rgba jade = Hx(0x23786f), jadeDark = Hx(0x0f4440), jadeLite = Hx(0x6fd6c6), gold = Hx(0xf2c14e), goldDark = Hx(0xa8782a);
+            float cinder = Mathf.Clamp01(p.Cinder / Game.CinderMax), pulse = 0.5f + 0.5f * Mathf.Sin(t * 3f);
+            Rgba gem = p.Firing ? Hx(0xff7a3d) : Hx(0x5fe0cf).Mix(Hx(0xffb05a), cinder * 0.35f);
+            Rgba gemLite = p.Firing ? Hx(0xffe08a) : Hx(0xc8fff6);
+
+            // the pole: ironwood with a lit edge, a gem pommel, a wrapped grip and gold bands
+            MLine(-9f, 0f, 17f, 0f, 3.2f, Hx(0x3a2416));
+            MLine(-8f, -0.7f, 16f, -0.7f, 0.9f, Hx(0x8a6240));
+            MCirc(-10f, 0f, 2.4f, goldDark, 10); MCirc(-10f, 0f, 1.7f, gold, 10); MCirc(-10f, 0f, 0.9f, gem, 6);
+            for (int i = 0; i < 4; i++)
+                MLine(-5.5f + i * 2f, -1.8f, -4.3f + i * 2f, 1.8f, 1f, Hx(0x5a3420));
+            MLine(3.5f, -2f, 3.5f, 2f, 1.4f, gold); MLine(12f, -2f, 12f, 2f, 1.4f, gold);
+
+            // wing-fins flaring back from the collar: jade membranes, gold ribs, scalloped edges
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                float[] w = { 15f, 2f, 10f, 12f, 8.5f, 8.5f, 4f, 8f, 6f, 5f, 2.5f, 4f, 11f, 2.5f };  // a bat wing: root, tip, scallop, finger, scallop, finger, pole
+                float[] o = new float[w.Length], n = new float[w.Length];
+                for (int k = 0; k < w.Length; k += 2)
+                {
+                    o[k] = w[k]; o[k + 1] = w[k + 1] * sd;
+                    n[k] = 15f + (w[k] - 15f) * 0.72f; n[k + 1] = (2f + (w[k + 1] - 2f) * 0.72f) * sd;
+                }
+                MPoly(jadeDark, o); MPoly(jade, n);
+                MLine(15f, 2f * sd, 10f, 12f * sd, 0.75f, gold); MLine(15f, 2f * sd, 4f, 8f * sd, 0.45f, goldDark); MLine(15f, 2f * sd, 2.5f, 4f * sd, 0.45f, goldDark);
+                MCirc(10f, 12f * sd, 0.8f, gold, 5);
+            }
+
+            // the head: collar, swept horns, jade skull with a ridge of scales, glowing eyes
+            MCirc(16.5f, 0f, 3.2f, goldDark, 12); MCirc(16.5f, 0f, 2.4f, gold, 12);
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                MPoly(goldDark, 19.2f, 3.1f * sd, 13f, 6.6f * sd, 20.4f, 3.9f * sd);
+                MPoly(gold, 19.6f, 3.3f * sd, 13f, 6.6f * sd, 20.2f, 3.7f * sd);
+            }
+            MPoly(jadeDark, 25.5f, 0f, 24.3f, -3.3f, 21f, -4.4f, 17.5f, -3.6f, 17.5f, 3.6f, 21f, 4.4f, 24.3f, 3.3f);
+            MPoly(jade, 25f, 0f, 23.8f, -2.6f, 21f, -3.5f, 18.3f, -2.8f, 18.3f, 2.8f, 21f, 3.5f, 23.8f, 2.6f);
+            MLine(18.5f, 0f, 24.5f, 0f, 0.9f, jadeDark);
+            for (int i = 0; i < 3; i++) MCirc(19.3f + i * 1.9f, 0f, 0.55f, jadeLite, 5);
+            MCirc(22f, -2.2f, 1.1f, gem.WithAlpha(0.3f + 0.2f * pulse), 6); MCirc(22f, 2.2f, 1.1f, gem.WithAlpha(0.3f + 0.2f * pulse), 6);
+            MCirc(22f, -2.2f, 0.55f, gemLite, 5); MCirc(22f, 2.2f, 0.55f, gemLite, 5);
+
+            // the open jaws curling round the gem, teeth on their inner edges
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                MPoly(jadeDark, 23.5f, 2.2f * sd, 26.5f, 4.6f * sd, 30f, 5.4f * sd, 33.6f, 3.6f * sd, 31f, 3.4f * sd, 28f, 3f * sd, 25f, 1.4f * sd);
+                MPoly(jade, 24.2f, 2.3f * sd, 27f, 4.1f * sd, 30f, 4.7f * sd, 32.4f, 3.7f * sd, 28f, 3.2f * sd);
+                for (int k = 0; k < 3; k++) { float x = 27f + k * 2f; MPoly(MBone, x, 3.1f * sd, x + 1.2f, 3.2f * sd, x + 0.6f, 2.1f * sd); }
+            }
+
+            // the gem: a soft glow, then a four-faceted diamond with a glint
+            float glow = p.Firing ? 0.45f + 0.2f * Mathf.Sin(t * 30f) : 0.16f + 0.08f * pulse + 0.1f * cinder;
+            MCirc(31f, 0f, p.Firing ? 9.5f : 7.5f, gem.WithAlpha(glow * 0.6f), 16);
+            MCirc(31f, 0f, p.Firing ? 6f : 5f, gem.WithAlpha(glow), 14);
+            Rgba gemDark = gem.Mix(Hx(0x0b2a33), 0.45f);
+            MPoly(gemLite, 31f, 0f, 27.4f, 0f, 31f, -3f); MPoly(gem, 31f, 0f, 31f, -3f, 34.6f, 0f);
+            MPoly(gem, 31f, 0f, 34.6f, 0f, 31f, 3f); MPoly(gemDark, 31f, 0f, 31f, 3f, 27.4f, 0f);
+            MCirc(30f, -1f, 0.8f, MWhite, 5);
+
+            if (p.Firing)
+            {
+                for (int i = 0; i < 4; i++)  // flame tongues licking forward off the gem
+                {
+                    float ph = t * 14f + i * 1.7f, len = 4f + 2.5f * (0.5f + 0.5f * Mathf.Sin(ph)), y = (i - 1.5f) * 1.6f;
+                    MPoly(Hx(i % 2 == 0 ? 0xff9a3d : 0xffd76a, 0.75f), 33.5f, y - 0.9f, 33.5f + len, y + Mathf.Sin(ph * 1.3f) * 0.8f, 33.5f, y + 0.9f);
+                }
+                for (int i = 0; i < 3; i++)  // sparks drifting back off the jaws
+                {
+                    float d = (t * 1.6f + i * 0.33f) % 1f, sy = (i - 1f) * 4f + Mathf.Sin(t * 9f + i) * 1.5f;
+                    MCirc(31f - d * 14f, sy * (1f + d), 0.9f * (1f - d), Hx(0xffc46a, 1f - d), 5);
+                }
+            }
+            else
+                for (int i = 0; i < 2; i++)  // wind wisps circling the gem
+                {
+                    float a = t * 2.4f + i * MathX.Pi;
+                    MArc(31f, 0f, 6.5f + i * 1.2f, a, a + 1.3f, 0.7f, Hx(0xbff7ee, 0.55f));
+                }
         }
 
         void DrawHeldImpCaller(Player p, float t, int hold)

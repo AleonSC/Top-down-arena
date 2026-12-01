@@ -72,7 +72,7 @@ namespace Arena
         public CoreLayoutId CoreLayout = CoreLayoutId.None;  // the core's floor plan (CoreLayouts.cs); None in older saves
         public int CoreLayoutsUsed;
         public bool KeepsakePending;  // left during the keepsake vote (MapReset.cs): it opens again on Continue
-        public int ExpandSeed, FloatCycle = -1, MapNumber = 1;  // MapNumber: which map of the run (MapReset.cs)
+        public int ExpandSeed, FloatCycle = -1, MiniCycle = -2, MapNumber = 1;  // MapNumber: which map of the run (MapReset.cs); MiniCycle: the boss cycle whose mini-boss room is placed (-2: an older save)
         public readonly List<ExpansionRoom> Rooms = new List<ExpansionRoom>();
         public readonly Dictionary<int, string> Fog = new Dictionary<int, string>();  // room fog: a box's explored cells as hex (RoomFog.cs)
         public readonly List<WallCut> Cuts = new List<WallCut>();
@@ -126,7 +126,7 @@ namespace Arena
             Line(sb, "route", string.Join(",", Route));
             if (HasExpansion)
             {
-                Line(sb, "expand", ExpandSeed + " " + FloatCycle + " " + MapNumber + " " + (KeepsakePending ? 1 : 0) + " " + (int)CoreLayout + " " + CoreLayoutsUsed);
+                Line(sb, "expand", ExpandSeed + " " + FloatCycle + " " + MapNumber + " " + (KeepsakePending ? 1 : 0) + " " + (int)CoreLayout + " " + CoreLayoutsUsed + " " + MiniCycle);
                 foreach (var r in Rooms)
                     Line(sb, "room", string.Join(" ", new object[] { r.Parent, r.X, r.Y, r.W, r.H, r.Kind, r.Floor, r.Price, r.Owner, r.Floating ? 1 : 0, r.Piece, r.Surprise, r.Claimed ? 1 : 0, r.Mini, r.Unseen ? 1 : 0, r.OneWay ? 1 : 0 }));
                 foreach (var kv in Fog)
@@ -248,6 +248,7 @@ namespace Arena
                             save.KeepsakePending = p.Length > 3 && I(p[3]) == 1;
                             save.CoreLayout = p.Length > 4 && I(p[4]) >= 0 && I(p[4]) < (int)CoreLayoutId.None ? (CoreLayoutId)I(p[4]) : CoreLayoutId.None;
                             save.CoreLayoutsUsed = p.Length > 5 ? I(p[5]) : 0;
+                            save.MiniCycle = p.Length > 6 ? I(p[6]) : -2;
                             break;
                         }
                         case "room":

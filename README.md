@@ -55,8 +55,8 @@ no hover tips.
   health and never takes wounds; full health (see below).
 - **Engineer** (a locked class: win a run to unlock it; open to everyone for now): a builder who works in vectors; one robot weapon, one 1st ability and one ultimate per role for now (its other keys
   are locked); full health, 95% speed (see below).
-- **Arcanist**: telekinesis, runes and enchantments; one weapon, one 1st ability (the Healer two) and one ultimate per role for now (its other keys
-  are locked); 90% health (see below).
+- **Arcanist**: telekinesis, runes and enchantments; one weapon (the DPS three), one 1st ability (the Healer two) and one ultimate per role for now
+  (its other keys are locked); 90% health (see below).
 
 | | Soldier | Elementalist | Summoner |
 |---|---|---|---|
@@ -242,7 +242,7 @@ ignore it and keep coming for you. While you're down it hovers over you and hold
 ### The Arcanist
 
 A mage of telekinesis, runes and enchantments: violet force and gold glyphs (Docs/Arcanist.md). Each role has one weapon, one
-1st ability (the Healer two: Possess on key 2) and one ultimate for now; the lobby locks its other keys. It wears indigo robes and a deep hood with a gold
+1st ability (the Healer two: Possess on key 2; the DPS three: Sigil of Ruin on key 2, Phase Step on key 3) and one ultimate for now; the lobby locks its other keys. It wears indigo robes and a deep hood with a gold
 circlet, small runes drifting round its head. 90% health, normal speed.
 
 - **Kinetic Field** (passive): enemy bullets within 90 px of an Arcanist fly at 75% speed (a faint dashed ring shows it).
@@ -311,6 +311,19 @@ The **DPS** Arcanist:
   spot for 1 s, slashing everything within 42 px four times (10 each; it dashes back and forth through the enemy in a star
   of crossing cuts, one through the middle on each slash), and flies back. **Alt** calls every blade home at
   once, cutting on the way. Each extra projectile: +1 blade.
+- **Rift Orb** (weapon 2): Fire (0.8 s) lobs a violet orb at your cursor (420 px/s, up to 380 px; Piercing Rounds send it
+  farther). It flies over everything and opens where it lands as a 60 px rift for 4 s: it pulls regular enemies in (170 px/s,
+  even ones walking away), slows heavy enemies 40%, leaves bosses where they are, and grinds everything inside for 20 a second.
+  **Two orbs** can be out at once; a third shot collapses the oldest. **Alt** collapses every orb you have out: 45 damage to
+  everything within 80 px, +8 for each enemy caught inside (up to 5), and a shove outward. An orb whose time runs out
+  collapses on its own at half strength. A gold pip over the rift counts each enemy it has caught. Each extra projectile:
+  +1 orb out at once, and every orb 20% stronger.
+- **Grimoire** (weapon 3): a violet spellbook floats at your shoulder. Each Fire (0.25 s) casts the open page, then the
+  book turns to the next: **Bolt** (a piercing arcane bolt, 40, through 2 enemies) → **Chain arc** (hits the enemy nearest
+  your cursor within 120 px of it for 34, then jumps to 2 more within 120 px) → **Nova** (a 90 px ring round you, 30 and
+  a small shove). The open page's glyph floats by the book. **Alt** holds the page (a gold bookmark): Fire repeats it at 60%
+  damage until you press Alt again. Bots hold the Nova when crowded. Each extra projectile: Bolt +1 bolt (fanned), Chain
+  +1 jump, Nova +1 wider ring 0.15 s later.
 - **Telekinetic Crush** (1st ability, a toggle on a **force meter**, no cooldown): press to open a 70 px grip at your cursor.
   It follows the cursor on a springy lag (up to 420 px from you) and lifts the regular enemies it touches, up to 6: they're
   carried round inside it, can't move or shoot, and take 6 damage a second. Heavy enemies are only slowed 60%; bosses aren't
@@ -323,6 +336,13 @@ The **DPS** Arcanist:
   up); it takes 25% to open. Run it dry and the grip lets go on its own and burns out for 1.5 s. The grip is a violet ring
   with a turning gold halo of runes and the meter round it, a tether of motes back to your hand, flickering red under 25%;
   the meter also rings your feet, and the key shows it as a percent ("ON" while open). Mastered: the grip is 40% wider.
+- **Sigil of Ruin** (1st ability, key 2, 14 s): marks the enemy nearest your cursor (within 450 px of you; bosses too) with a
+  gold eye-glyph for 5 s. It stores 40% of all damage the enemy takes (the gold number over it), then bursts: the stored
+  amount on the enemy, and half to everything within 80 px. If the enemy dies first, it bursts at once on the ones around it.
+  Nothing in reach: 80% of the cooldown comes back. Mastered: stores 55%.
+- **Phase Step** (1st ability, key 3, 8 s, 2 charges): blink up to 220 px toward your cursor (never into a wall), untouchable
+  for 0.3 s. A violet rune stays where you stood and blows up 0.6 s later: 35 damage to everything within 70 px and a short
+  shove. Mastered: a 3rd charge.
 - **Runic Array** (ultimate, 65 s): a rune rift tears open behind you for 6 s. After 0.45 s it pours spectral swords on its
   own, 10 a second (8 damage each), each curving in on the next enemy within 130 px of your cursor (a gold ring marks them);
   with none there they fly straight at the cursor. Mastered: 9 s.
@@ -1869,7 +1889,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   - **Mystery doors** (Grid): the room behind is a piece on the lattice, any of the nine shapes (small: a single; medium: a domino, corner, square, T, S or L; hallway: a line of 3 or 4); a shop, Black Market, Arms Dealer or Medic behind one is exactly one cell. A new door turns up within about 600 px of one of you when a spot there fits, so you can reach it in the build break.
   - **Relic Gauntlet** (a hallway behind a mystery door, 40%): a line of 3 cells with a faction relic on a pedestal in the middle and a chest at the far end. The outer cells have void pits, wall turrets and moving lasers (two sweeping rails, then a spinner); a laser hurts and the middle cell is safe.
   - **Surprise and breach rooms** (Grid): a boss's surprise room is a 4-cell piece on the lattice (an L, a T or a square), a breach's Stash is the one cell behind it, and the gold breach's room and the Engineer's Breach land on the lattice too.
-  - **Mini-bosses**: each boss cycle a sealed two-cell mini-boss room waits on the grid, one cell out from the map. Build a piece into the cell between to open it, then walk in to wake the coming boss's faction mini-boss (as before: the room locks, beat it for a prize pick).
+  - **Mini-bosses**: each boss cycle, from its fifth wave (in the Campaign and Quick Play), a sealed two-cell mini-boss room waits on the grid, one cell out from the map. Build a piece into the cell between to open it, then walk in to wake the coming boss's faction mini-boss (as before: the room locks, beat it for a prize pick).
 - **Building rounds**: every cleared wave opens a round. Once your card picks are done, the build map opens by itself (while you hold pieces) under a
   **BUILD NOW?** box: **Yes** (Y) keeps you on the map, **No** (N or Esc) goes to the wave report and keeps your pieces. **Build** reopens the map any time in the
   break (the wave box's **Build** tab or build panel, or **Build** on the bar at the top); the countdown never waits for it, and Auto-ready waits while

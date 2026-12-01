@@ -42,6 +42,7 @@ namespace Arena
                 case AbilityId.Bulldoze:
                 case AbilityId.ShadowStep:
                 case AbilityId.Blink:
+                case AbilityId.PhaseStep:
                 case AbilityId.RoyalDive:
                 case AbilityId.VeinRush:  // Vein Rush
                     return true;

@@ -1584,6 +1584,11 @@ namespace Arena
                         me.Pos = target;
                         DashT = 0f;
                         break;
+                    case AbilityId.PhaseStep:
+                        target = PhaseLanding(me, aimAt);  // PhaseStep.cs
+                        me.Pos = target;
+                        DashT = 0f;
+                        break;
                 }
                 if (IsHost)
                 {

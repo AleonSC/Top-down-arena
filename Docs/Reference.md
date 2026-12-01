@@ -167,8 +167,8 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Glyph Stylus | Healer | 0.22 s | 6 | 520 x 0.81 s | - | 38 | Primary Fire: Send one of the glyphs circling you at your cursor. Harm glyphs stick to an enemy and burn it, then seal in a burst; Mend glyphs stick to an ally and heal them.  Alternative Fire: Switch between the Harm and Mend glyphs. Each set has its own five glyphs and only reloads while it is put away. |
 | Glyph Stylus | Healer | 0.22 s | 6 | 520 x 0.81 s | - | 38 | Primary Fire: Send one of the glyphs circling you at your cursor. Harm glyphs stick to an enemy and burn it, then seal in a burst; Mend glyphs stick to an ally and heal them.  Alternative Fire: Switch between the Harm and Mend glyphs. Each set has its own five glyphs and only reloads while it is put away. |
 | Dancing Blades | Dps | 0.3 s | 10 | 950 x 0.4 s | - | 117 | Primary Fire: Launch a floating sword that cuts, dances on the enemy, then returns.  Alternative Fire: Call every sword home at once, cutting on the way. |
-| Dancing Blades | Dps | 0.3 s | 10 | 950 x 0.4 s | - | 117 | Primary Fire: Launch a floating sword that cuts, dances on the enemy, then returns.  Alternative Fire: Call every sword home at once, cutting on the way. |
-| Dancing Blades | Dps | 0.3 s | 10 | 950 x 0.4 s | - | 117 | Primary Fire: Launch a floating sword that cuts, dances on the enemy, then returns.  Alternative Fire: Call every sword home at once, cutting on the way. |
+| Rift Orb | Dps | 0.8 s | 20 | 420 x 0.9 s | - | 95 | Primary Fire: Lob an orb that opens a rift where it lands, pulling enemies in and grinding them for 4 s. Two can be out at once.  Alternative Fire: Collapse every orb at once, harder for each enemy caught inside. |
+| Grimoire | Dps | 0.25 s | 40 | 820 x 0.55 s | - | 93 | Primary Fire: Cast the open page of your spellbook, then turn to the next: a piercing Bolt, a Chain arc that jumps between enemies, then a Nova round you.  Alternative Fire: Hold the open page so every cast repeats it, at 60% damage; again to let go. |
 
 ## Abilities
 
@@ -376,6 +376,8 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Possess | Healer | 1st, choice 2 | 14 s | - | It lasts 7 s. | Take over the regular enemy nearest your cursor for 5 s and fight with its attack; half its damage heals your most-hurt ally. Your body is left behind as a statue, and enemies ignore you both. |
 | Sanctum Sigil | Healer | ultimate | 80 s | - | It lasts 12 s. | A healing circle follows you and its runes burst on enemies. |
 | Telekinetic Crush | Dps | 1st, choice 1 | 8.5 s | - | The grip is 40% wider. | Toggle a grip at your cursor that lifts enemies and drags them round, on a force meter. Let go to slam them together, or fling them into walls. |
+| Sigil of Ruin | Dps | 1st, choice 2 | 14 s | - | It stores 55%. | Mark the enemy nearest your cursor for 5 s. It stores 40% of the damage it takes, then bursts for that much, and half to the enemies around it. |
+| Phase Step | Dps | 1st, choice 3 | 8 s (+1 charges) | - | A 3rd charge. | Blink toward your cursor, untouchable on the way. A rune left where you stood blows up a moment later. |
 | Runic Array | Dps | ultimate | 65 s | - | It lasts 9 s. | Open a rune rift behind you that pours homing blades at enemies near your cursor. |
 
 ## Enemies

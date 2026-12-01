@@ -6,7 +6,9 @@ namespace Arena
     ///                while it drains), NeedleReach / NeedleSpray (a sinew stretching out; a hissing fan of flechettes), ImplodeSqueeze /
     ///                ImplodeBlast (a wet crunch; an in-rush to a crushing thud), BrawlerJab / BrawlerFinisher / BrawlerGrip (meaty slaps on
     ///                a string; a two-fisted smash; strings snapping out and a yank).
-    ///   Arcanist     ShardFling (a glassy whirr and ping), GlyphScribe / GlyphBrand (a quick scribble and chime; a sizzling seal).
+    ///   Arcanist     ShardFling (a glassy whirr and ping), GlyphScribe / GlyphBrand (a quick scribble and chime; a sizzling seal),
+    ///                RiftOrbLob / RiftOrbCollapse (a hollow warbling whoom; an in-rush to a deep gold thump), GrimoireBolt / GrimoireArc /
+    ///                GrimoireNova (a page flick and a bright zip; a crackling glassy arc; a whooshing chord ring).
     ///   Summoner     WispSend (a breathy ghostly whoo), WyvernRoar / WyvernBreath (a growl and a roar of fire; the torrent held).
     ///   Elementalist IceShardsForm /
     ///                IceShardsLaunch (tinkling crystals; an icy zing), HammerHurl / HammerThunder (a spinning buzzing whoosh; a clang and
@@ -21,7 +23,7 @@ namespace Arena
         static Sfx[] SpellWeaponsVolume() => new Sfx[] {
             Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.SanguineOrbCast, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.NeedleReach,
             Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.ImplodeBlast, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrip, Sfx.ShardFling,
-            Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath,
+            Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.RiftOrbLob, Sfx.RiftOrbCollapse, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.GrimoireNova, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath,
             Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.ChainLightCone, Sfx.ChainLightArc, Sfx.NimbusBolt,
             Sfx.StaticBuzz, Sfx.StaticCrackle, Sfx.EarthballHurl, Sfx.WaterballLob, Sfx.WaterballBurst };
 
@@ -128,6 +130,28 @@ namespace Arena
                 Tone(0.25f, S, 330f, 320f, 0.25f, attack: 0.003f, decay: 2.5f),
                 Tone(0.2f, S, 495f, 490f, 0.12f, attack: 0.003f, decay: 2.5f)), 0.35f), 0.08f);
 
+            // Rift Orb: a hollow warbling whoom as it's lobbed; its collapse rushes in and lands as a deep thump under a gold chime.
+            Set(Sfx.RiftOrbLob, Takes(3, () => Finish(Mix(
+                Tremolo(Tone(0.3f, S, SwRand(170f, 200f), 120f, 0.35f, attack: 0.01f, decay: 1.8f), SwRand(11f, 15f), 0.6f),
+                Tone(0.25f, S, 2400f, 900f, 0.12f, noise: 1f, lowpass: 0.25f, attack: 0.02f, decay: 2f)), 0.35f)), 0.08f);
+            Set(Sfx.RiftOrbCollapse, Finish(Mix(
+                Tone(0.22f, S, 300f, 1400f, 0.18f, noise: 1f, lowpass: 0.3f, attack: 0.15f, decay: 0.5f),
+                Delay(Tone(0.45f, S, 110f, 42f, 0.7f, attack: 0.002f, decay: 2.6f), 0.18f),
+                Delay(Bell(0.5f, 660f, 0.22f), 0.2f),
+                Delay(Bell(0.5f, 990f, 0.12f), 0.22f)), 0.6f), 0.1f);
+
+            // Grimoire: a page flick and a bright zip for the Bolt; a crackling glassy arc for the Chain; a whooshing chord for the Nova.
+            Set(Sfx.GrimoireBolt, Takes(3, () => Finish(Mix(
+                Tone(0.05f, S, 4200f, 3000f, 0.18f, noise: 1f, lowpass: 0.7f, attack: 0.002f, decay: 2f),
+                Delay(Tone(0.14f, T, SwRand(1300f, 1500f), 600f, 0.22f, attack: 0.004f, decay: 2f), 0.03f)), 0.25f)), 0.07f);
+            Set(Sfx.GrimoireArc, Takes(3, () => Finish(Mix(
+                Tremolo(Tone(0.22f, S, 5000f, 2600f, 0.22f, noise: 1f, lowpass: 0.6f, attack: 0.003f, decay: 2f), SwRand(45f, 60f), 0.9f),
+                Bell(0.3f, SwRand(1700f, 1900f), 0.16f)), 0.35f)), 0.08f);
+            Set(Sfx.GrimoireNova, Finish(Mix(
+                Tone(0.4f, S, 600f, 2600f, 0.25f, noise: 1f, lowpass: 0.25f, attack: 0.03f, decay: 1.6f),
+                Notes(new[] { 523f, 659f, 784f }, 0.07f, T, 0.3f, 0.4f),
+                Tone(0.3f, S, 160f, 90f, 0.35f, attack: 0.003f, decay: 2.4f)), 0.45f), 0.08f);
+
             // --- Summoner -----------------------------------------------------------------------------------
 
             // Wisp Lantern: a breathy ghostly whoo with a glimmer over it.
@@ -212,7 +236,7 @@ namespace Arena
                 Delay(Plips(0.6f, 10, 0.1f, 600f, 1800f), 0.08f)), 0.6f), 0.1f);
 
             Jitter(0.06f, Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.SanguineOrbCast, Sfx.NeedleReach, Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.BrawlerJab,
-                Sfx.ShardFling, Sfx.GlyphScribe, Sfx.WispSend, Sfx.IceShardsLaunch, Sfx.HammerHurl,
+                Sfx.ShardFling, Sfx.GlyphScribe, Sfx.RiftOrbLob, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.WispSend, Sfx.IceShardsLaunch, Sfx.HammerHurl,
                 Sfx.ChainLightArc, Sfx.EarthballHurl, Sfx.WaterballLob);
             Jitter(0.03f, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.LeechDrain, Sfx.WyvernBreath, Sfx.StaticCrackle);  // (held: kept steady)
         }

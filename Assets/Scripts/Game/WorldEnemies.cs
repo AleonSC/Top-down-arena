@@ -335,6 +335,9 @@ namespace Arena
                 case ZoneKind.ArcCrush:
                     DrawArcCrush(z, t);  // ArcanistLook.cs
                     return;
+                case ZoneKind.RiftOrb:
+                    DrawRiftOrb(z, t);  // RiftGrimoireLook.cs (its own time arc)
+                    return;
                 case ZoneKind.Flood:
                     DrawFlood(z, t);  // FloodLook.cs (its own time ring when Visual effects are off)
                     return;
@@ -544,6 +547,11 @@ namespace Arena
             if (m.Kind == MinionKind.ArcShard)
             {
                 DrawArcShard(m, t);  // ArcanistLook.cs
+                return;
+            }
+            if (m.Kind == MinionKind.Grimoire)
+            {
+                DrawGrimoire(m, t);  // RiftGrimoireLook.cs
                 return;
             }
             if (m.Kind == MinionKind.ArcBlade)

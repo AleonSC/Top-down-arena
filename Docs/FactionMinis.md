@@ -17,7 +17,7 @@ Nov 13, 2026. Builds on [`FloatingRooms.md`](FloatingRooms.md) (the sealed mini-
 ## How it works (step 1, built)
 
 - `FactionMinis.For(boss)` names each faction's mini-boss; `Game.MiniBossNow()` is the next boss's faction's.
-- The Expanding arena's sealed mini-boss room (`RoomKind.Gatekeeper`, kept for saves) stores its foe when it is placed
+- The Expanding arena's sealed mini-boss room turns up on each boss cycle's fifth wave (`Game.MiniRoomWave`, owner Dec 1; it was there from the cycle's first), and (`RoomKind.Gatekeeper`, kept for saves) stores its foe when it is placed
   (`ExpansionRoom.Mini`, synced in `Msg.ExpandState`, saved as the room line's 14th field), so a room placed in the Warden's cycle
   stays a Riot Captain room. Old saves' rooms (no foe) take the current cycle's. The map labels the room with its mini-boss's name.
 - The Rooms arena's vault spawns `MiniBossNow()`; the Gatekeeper's Data Gate is back in the Rooms arena's gate pool.

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// The Expanding arena's balance: a duo of Good bots plays the same seed on the Classic arena and on the Expanding
-// arena, and each regular wave's numbers are printed side by side: how long it took, the damage each player
+// The Expanding arena's balance: a duo of Good bots plays the same Campaign seed on the Classic arena (the Simple Arena
+// modifier) and on the Expanding arena, and each regular (shown) wave's numbers are printed side by side: how long it took, the damage each player
 // took (as a share of their max health), how many threats were in a 1x view at once (on average and at worst; Classic's
 // view is the whole arena), and downs. Run: run.sh 1 1 arenabal [last wave] [seed]
 static partial class Program
@@ -30,12 +30,18 @@ static partial class Program
     static Dictionary<int, ArenaWave> PlayArena(float dt, int lastWave, int seed, out string ending, bool expanding = false)
     {
         arenaRounds = new List<ArenaRound>();
+        bool keepLong = Game.LongRunDefault, keepQuick = Session.QuickDefault;
+        Game.LongRunDefault = true;    // the Campaign's 100 waves (a report doesn't get a test's defaults: Program.Seeded)...
+        Session.QuickDefault = false;  // ...and not Quick Play, a new profile's default mode; waves are the shown ones (Game.ShownWave)
         Game.SeedForTests(seed);
         var host = new Session { AutoStart = 2, StartWave = 1 };
         host.Game.Bot = true; host.Game.BotLevel = BotSkill.Good; host.Game.BotRerolls = false;
         int port = nextPort++;
         host.Host(port, "A", Role.Tank, 0);
         host.Diff.Set(DiffKnob.ArenaExpanding, expanding ? 1f : 0f);  // (after Host: hosting starts from the saved lobby)
+        host.Diff.Set(DiffKnob.Campaign, 1f);  // (the Campaign's buildup: its factions' lessons)
+        if (!expanding)
+            host.SetModifier(RunMod.SimpleArena, true);  // "Classic": the Campaign's open arena, no building (Rooms.cs ArenaKind; Expanding is the Campaign's own)
         var c = new Session(); c.Game.Bot = true; c.Game.BotLevel = BotSkill.Good; c.Game.BotRerolls = false;
         c.Join("127.0.0.1", port, "B", Role.Dps, 0);
         WaitForGame(host, c, dt);
@@ -50,7 +56,7 @@ static partial class Program
         var downs0 = new Dictionary<int, int>();
         ArenaRound openRound = null;
         int roomsBefore = 0, peakProps = 0;
-        for (int f = 0; f < 60 * 60 * 90 && g.State != MatchState.GameOver && g.State != MatchState.Victory && g.Wave <= lastWave; f++)
+        for (int f = 0; f < 60 * 60 * 90 && g.State != MatchState.GameOver && g.State != MatchState.Victory && g.ShownWave <= lastWave; f++)
         {
             Step(host, dt); Step(c, dt);
             foreach (var p in g.Players.Values) { p.PendingMods = p.PendingCards = 0; }
@@ -58,7 +64,7 @@ static partial class Program
             {
                 if (g.ExpandOpen && openRound == null)
                 {
-                    openRound = new ArenaRound { Wave = g.Wave, Rooms = g.Expanded.Count, Vectors = g.Players.Values.Select(p => p.Vectors).ToArray(), Caps = g.Players.Values.Select(p => p.VectorCap).ToArray(), Scale = g.ExpansionScale };
+                    openRound = new ArenaRound { Wave = g.ShownWave, Rooms = g.Expanded.Count, Vectors = g.Players.Values.Select(p => p.Vectors).ToArray(), Caps = g.Players.Values.Select(p => p.VectorCap).ToArray(), Scale = g.ExpansionScale };
                     roomsBefore = g.Expanded.Count; peakProps = 0;
                 }
                 if (openRound != null)
@@ -88,21 +94,21 @@ static partial class Program
                     bool was;
                     downSeen.TryGetValue(p.Id, out was);
                     if (p.Downed && !was)
-                        Console.WriteLine("  [{0}] wave {1} t={2:0}: player {3} down at {4:0},{5:0} (area {6}, locked {7}); near: {8}", expanding ? "E" : "C", g.Wave, g.RunTime, p.Id, p.Pos.X, p.Pos.Y,
+                        Console.WriteLine("  [{0}] wave {1} t={2:0}: player {3} down at {4:0},{5:0} (area {6}, locked {7}); near: {8}", expanding ? "E" : "C", g.ShownWave, g.RunTime, p.Id, p.Pos.X, p.Pos.Y,
                             g.AreaAt(p.Pos), g.AreaLocked(g.AreaAt(p.Pos)),
                             string.Join(", ", g.Enemies.Values.Where(e => e.Pos.DistanceTo(p.Pos) < 300f).Select(e => e.Type.ToString())));
                     downSeen[p.Id] = p.Downed;
                 }
             bool fighting = g.State == MatchState.Fighting && !g.BossNow && !g.InRoom;
-            if (fighting && curWave != g.Wave)
+            if (fighting && curWave != g.ShownWave)
             {
-                curWave = g.Wave;
-                if (Environment.GetEnvironmentVariable("ARENADBG") != null) Console.WriteLine("  [{0}] wave {1}: roomsUp {2} arena {3} path {4} mods {5}", expanding ? "E" : "C", g.Wave, g.RoomsUp, g.ArenaKind, g.CurrentPath, g.Mods);
-                cur = waves[g.Wave] = new ArenaWave();
+                curWave = g.ShownWave;
+                if (Environment.GetEnvironmentVariable("ARENADBG") != null) Console.WriteLine("  [{0}] wave {1}: roomsUp {2} arena {3} path {4} mods {5}", expanding ? "E" : "C", g.ShownWave, g.RoomsUp, g.ArenaKind, g.CurrentPath, g.Mods);
+                cur = waves[g.ShownWave] = new ArenaWave();
                 startT = g.RunTime;
                 foreach (var p in g.Players.Values) { taken0[p.Id] = p.Run.DamageTaken; downs0[p.Id] = p.Run.Downs; }
             }
-            if (cur != null && curWave == g.Wave)
+            if (cur != null && curWave == g.ShownWave)
             {
                 if (fighting)
                 {
@@ -110,7 +116,7 @@ static partial class Program
                     if (cur.Length > StallSeconds && Environment.GetEnvironmentVariable("ARENADBG") == null) { stalled = true; break; }  // a wave that never ends (bots that can't reach the last foes): stop, say so
                     if (cur.Length > 150f && !dumped && Environment.GetEnvironmentVariable("ARENADBG") != null)
                     {
-                        Console.WriteLine("  STUCK wave {0}: remaining {1}, foes {2}", g.Wave, g.Remaining, g.Foes());
+                        Console.WriteLine("  STUCK wave {0}: remaining {1}, foes {2}", g.ShownWave, g.Remaining, g.Foes());
                         foreach (var e in g.Enemies.Values) Console.WriteLine("    {0} at {1:0},{2:0} home {3} hp {4:0} spawnT {5}", e.Type, e.Pos.X, e.Pos.Y, e.Home, e.Hp, e.SpawnT);
                         if (g.RoomsOn) foreach (var e in g.Enemies.Values) { var w = g.CurrentWorld; int ai = w.AreaAt(e.Pos); Console.WriteLine("    {0} is in area {1} {2} {3:0},{4:0}-{5:0},{6:0} (floating {7}, sealed {8}); {9} areas", e.Type, ai, w.Areas[ai].Name, w.Areas[ai].Min.X, w.Areas[ai].Min.Y, w.Areas[ai].Max.X, w.Areas[ai].Max.Y, w.Areas[ai].Floating, w.Areas[ai].Sealed, w.Areas.Length); }
                         foreach (var p in g.Players.Values) Console.WriteLine("    player {0} at {1:0},{2:0} downed {3}", p.Id, p.Pos.X, p.Pos.Y, p.Downed);
@@ -145,11 +151,14 @@ static partial class Program
                 }
             }
         }
-        ending = (stalled ? "STALLED (a wave ran over " + StallSeconds + " s) at wave " : g.State + " at wave ") + g.Wave + " (" + g.RunTime.ToString("0") + " s)";
+        ending = (stalled ? "STALLED (a wave ran over " + StallSeconds + " s) at wave " : g.State + " at wave ") + g.ShownWave + " (" + g.RunTime.ToString("0") + " s)";
         arenaNodeStats = !expanding ? "" : string.Join(", ", new[] { NodeKind.Chest, NodeKind.Relic }.Select(k =>
             k + " " + g.Nodes.Count(n => n.Kind == k && Expansion.NodeClaimed(g.Expanded, n)) + "/" + g.Nodes.Count(n => n.Kind == k) + " claimed, " + g.Nodes.Count(n => n.Kind == k && n.Spent) + " spent").ToArray());
+        foreach (int k in waves.Keys.Where(k => k > lastWave).ToList()) waves.Remove(k);  // (the next wave starts before the loop ends)
         foreach (var w in waves.Values) if (w.Samples > 0) { w.ViewAvg /= w.Samples; w.Shots /= w.Samples; }
         host.Leave(""); c.Leave("");
+        Game.LongRunDefault = keepLong;
+        Session.QuickDefault = keepQuick;
         return waves;
     }
 
