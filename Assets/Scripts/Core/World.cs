@@ -221,15 +221,26 @@ namespace Arena
             }
             gaps.Sort((p, q) => p[0].CompareTo(q[0]));
             float a = s.From, t = Rooms.WallT / 2f;
+            if (Corner(s, s.From))  // (a wall meeting another at a corner runs on half a wall to fill the corner's outside square)
+                a -= t;
             gaps.Add(null);
             foreach (var g in gaps)
             {
-                float b = g == null ? s.Till : g[0] - g[1];
+                float b = g == null ? s.Till + (Corner(s, s.Till) ? t : 0f) : g[0] - g[1];
                 if (b - a > 1f)
                     to.Add(s.Vertical ? Box(s.At - t, a, s.At + t, b) : Box(a, s.At - t, b, s.At + t));
                 if (g != null)
                     a = g[0] + g[1];
             }
+        }
+
+        /// Does a wall at right angles to s reach the point at `end` along s (its line through it, or one of its ends on it)?
+        bool Corner(WallSpan s, float end)
+        {
+            foreach (var o in Spans)
+                if (o.Vertical != s.Vertical && Math.Abs(o.At - end) < 0.5f && s.At >= o.From - 0.5f && s.At <= o.Till + 0.5f)
+                    return true;
+            return false;
         }
 
         /// The walls between the areas and round the world (cut at the doors).
