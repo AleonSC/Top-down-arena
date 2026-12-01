@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    public enum TrapKind : byte { Turret, Spike, Slow }
+    public enum TrapKind : byte { Turret, Spike, Slow, Laser }
 
     /// A room trap (owner Nov 20): stands at a trap slot of a cell layout (`CellLayout.Traps`) in a Combat room.
     public struct RoomTrap
@@ -13,6 +13,7 @@ namespace Arena
         public TrapKind Kind;
         public float HalfX, HalfY;  // a spike plate's or slow field's half width and half height (a square, or a strip in a corridor; 0 for a turret)
         public V2 Face;             // a turret set into a wall (the embrasure): the way out of the wall; zero for a free-standing one (Dev Kit)
+        public V2 To;               // a laser's far end (Pos is its near one): a Cell Editor set trap (owner Dec 1)
         public byte Phase;          // a spike plate's half of the cycle (0 or 1: RoomTraps.SpikeCycleAt)
     }
 
@@ -488,6 +489,10 @@ namespace Arena
             return list;
         }
 
+        /// A set laser as a beam at `clock` (on and off as the Relic Gauntlet's: `RelicGauntlet.Power`; phase 1 half a cycle behind).
+        public static RelicBeam LaserBeam(RoomTrap t, float clock)
+            => RelicGauntlet.Power(new RelicBeam { A = t.Pos, B = t.To, Half = t.HalfX }, clock, (t.Phase & 1) * RelicGauntlet.LaserCycle * 0.5f);
+
         /// A layout's hand-set traps (`CellLayout.SetTraps`, turned): exactly as set, no roll. A spike plate's phase is the one set,
         /// the other way round in every other cell (as rolled ones are).
         public static List<RoomTrap> SetTrapsOf(int[][] set, int cellPhase)
@@ -498,6 +503,8 @@ namespace Arena
                 var kind = (TrapKind)s[0];
                 if (kind == TrapKind.Turret)
                     list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), Kind = kind });
+                else if (kind == TrapKind.Laser)
+                    list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), To = new V2(s[3], s[4]), Kind = kind, HalfX = RelicGauntlet.BeamHalf, Phase = (byte)((s[5] + cellPhase) & 1) });
                 else
                     list.Add(new RoomTrap { Pos = new V2(s[1] + s[3] / 2f, s[2] + s[4] / 2f), Kind = kind, HalfX = s[3] / 2f, HalfY = s[4] / 2f,
                         Phase = kind == TrapKind.Spike ? (byte)((s[5] + cellPhase) & 1) : (byte)0 });
@@ -539,7 +546,7 @@ namespace Arena
                     if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
                         continue;
                     foreach (var t in CellTraps(plan, cx, cy))
-                        list.Add(new RoomTrap { Pos = new V2(o.X + t.Pos.X, o.Y + t.Pos.Y), Kind = t.Kind, HalfX = t.HalfX, HalfY = t.HalfY, Phase = t.Phase });
+                        list.Add(new RoomTrap { Pos = new V2(o.X + t.Pos.X, o.Y + t.Pos.Y), To = new V2(o.X + t.To.X, o.Y + t.To.Y), Kind = t.Kind, HalfX = t.HalfX, HalfY = t.HalfY, Phase = t.Phase });
                 }
             }
             return list;
@@ -759,7 +766,18 @@ namespace Arena
                     continue;
                 trapCd.TryGetValue(i, out float cd);
                 cd -= dt;
-                if (t.Kind == TrapKind.Spike)
+                if (t.Kind == TrapKind.Laser)
+                {
+                    var beam = RoomTraps.LaserBeam(t, TrapClock);
+                    if (cd <= 0f && beam.Live)
+                        foreach (var p in Players.Values)
+                            if (Hittable(p) && RelicGauntlet.Touches(beam, p.Pos, p.Def.HitR * 0.5f))
+                            {
+                                Damage(p, RelicGauntlet.LaserDamage(Wave), "Laser");
+                                cd = RelicGauntlet.HurtEvery;
+                            }
+                }
+                else if (t.Kind == TrapKind.Spike)
                 {
                     if (!RoomTraps.SpikesUp(TrapClock, t.Phase))
                         cd = 0f;  // (down: the next pop hurts at once)

@@ -83,7 +83,7 @@ namespace Arena
         }
 
         /// A beam's on/off state at clock time t; the rails and the spinner are half a cycle apart, so one group is always on.
-        static RelicBeam Power(RelicBeam b, float t, float phase)
+        public static RelicBeam Power(RelicBeam b, float t, float phase)
         {
             float k = MathX.Fmod(t + phase, LaserCycle), on = LaserCycle - LaserOff;
             b.Live = k < on;

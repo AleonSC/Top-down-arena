@@ -3421,6 +3421,21 @@ static partial class Shot {
         }
         else Console.Error.WriteLine("PITCELL: no one-cell spot rolls " + pitCell);
       }
+      string setCell = Environment.GetEnvironmentVariable("SETCELL");  // SETCELL=1: a one-cell Combat room of Four Pillars with set traps (spike plates, slow lanes, turrets, lasers) and pits (Cell Editor, CellLayout.SetTraps); everyone 150 px left of its middle
+      if (setCell != null) {
+        var lay = CellLayoutEdits.Clone(CellLayouts.All[1]);
+        lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 0, 240, 175, 0, 0, 0 }, new[] { 3, 450, 225, 450, 375, 0 }, new[] { 3, 125, 200, 125, 400, 0 } };
+        lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 } };
+        CellLayoutEdits.Set(1, lay);
+        foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
+          var sr = po.Rooms[0]; sr.Kind = RoomKind.Combat;
+          CellLayouts.CellOf(sr.X + 1, sr.Y + 1, out int scx, out int scy);
+          CellLayouts.ForcePlan(scx, scy, new CellLayouts.CellPlan { Layout = 1 });
+          xg.Expanded.Add(sr); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
+          foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(sr.X + 150, sr.Y + 300);
+          break;
+        }
+      }
       string xat = Environment.GetEnvironmentVariable("EXPANDAT");  // EXPANDAT=x,y: every player stands there
       if (xat != null) { var xa = Array.ConvertAll(xat.Split(','), int.Parse); foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(xa[0], xa[1]); }
       if (Environment.GetEnvironmentVariable("TURRETS") != null) {  // TURRETS=1: three Black Market turrets round player 1 (5, 3 and 1 waves left; TurretLook.cs)

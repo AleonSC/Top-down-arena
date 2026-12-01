@@ -77,6 +77,46 @@ static partial class Program
                 + fine + parsed + exact + turned + snaps + flagged + back + ")");
         }
 
+        // lasers, pits and a set chest (Cell Editor): saved and read back, a laser's ends turn with the cell and it goes on and off, a room
+        // over the cell finds its chest
+        {
+            var saved = CellLayoutEdits.Original(1);
+            var edit = CellLayoutEdits.Clone(saved);
+            edit.SetTraps = new[] { new[] { 3, 450, 225, 450, 375, 1 } };
+            edit.Pits = new[] { new[] { 250, 100, 100, 50 } };
+            edit.Chest = (int)ChestKind.Relic + 1;
+            bool fine = CellLayoutEdits.Problems(edit).Count == 0;
+            CellLayoutEdits.Set(1, edit);
+            string file = CellLayoutEdits.Serialize();
+            CellLayoutEdits.Revert(1);
+            bool parsed = CellLayoutEdits.Parse(file) == 1 && CellLayouts.All[1].Pits.Length == 1 && CellLayouts.All[1].Chest == (int)ChestKind.Relic + 1 && CellLayouts.All[1].SetTraps[0][0] == 3;
+            var l1 = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1, Rot = 1 }, 0, 0);
+            bool turned = l1.Count == 1 && l1[0].Kind == TrapKind.Laser && l1[0].Pos.DistanceTo(new V2(375, 450)) < 0.01f && l1[0].To.DistanceTo(new V2(225, 450)) < 0.01f
+                && CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = 1, Rot = 1 }).Pits[0][0] == 450;
+            int on = 0, off = 0;
+            for (float t = 0f; t < RelicGauntlet.LaserCycle; t += 0.05f)
+                if (RoomTraps.LaserBeam(l1[0], t).Live) on++; else off++;
+            var beam = RoomTraps.LaserBeam(l1[0], RelicGauntlet.LaserCycle * 0.5f + 0.1f);  // (phase 1: on from half a cycle)
+            bool cycles = on > off && off > 0 && beam.Live && RelicGauntlet.Touches(beam, new V2(300, 452), 10f) && !RelicGauntlet.Touches(beam, new V2(300, 500), 10f);
+            var badEdit = CellLayoutEdits.Clone(edit);
+            badEdit.Pits = new[] { new[] { 250, 250, 100, 100 } };  // (under the chest)
+            badEdit.SetTraps = new[] { new[] { 3, 100, 100, 110, 100, 0 } };  // (too short)
+            int flagged = CellLayoutEdits.Problems(badEdit).Count;
+            var core = new List<ExpansionRoom>(Expansion.GridCore());
+            var lone = Expansion.PlacementsFor(core, PieceShape.Mono).First().Rooms[0];
+            CellLayouts.CellOf(lone.X + 1, lone.Y + 1, out int ocx, out int ocy);
+            CellLayouts.ForcePlan(ocx, ocy, new CellLayouts.CellPlan { Layout = 1 });
+            var all = new List<ExpansionRoom>(core) { lone };
+            var chests = Game.SetChestsIn(new List<ExpansionRoom> { lone }, all);
+            bool chestFound = chests.Count == 1 && chests[0].Value == (int)ChestKind.Relic + 1 && chests[0].Key.DistanceTo(new V2(lone.X + 300, lone.Y + 300)) < 0.01f;
+            CellLayouts.ClearForced();
+            CellLayoutEdits.Revert(1);
+            bool back = CellLayouts.All[1].Pits.Length == 0 && CellLayouts.All[1].Chest == 0;
+            Check(fine && parsed && turned && cycles && flagged == 2 && chestFound && back,
+                "set lasers, pits and a set chest are saved and read back; a laser turns with the cell, goes on and off and hurts along its line; a room over the cell finds its chest ("
+                + fine + parsed + turned + cycles + flagged + chestFound + back + ")");
+        }
+
         var rooms = new List<ExpansionRoom>(Expansion.GridCore());
         var spot = Expansion.PlacementsFor(rooms, PieceShape.TetO).First();
         rooms.AddRange(spot.Rooms);

@@ -18,14 +18,29 @@ namespace Arena
             if (!game.ExpandingOn && game.DevTrapCount == 0)
                 return;
             float clock = game.TrapClock;
+            int li = 0;
             foreach (var tr in game.RoomTrapList)
             {
                 if (game.FogHidesStill(tr.Pos))  // (a trap you've seen stays shown)
                     continue;
-                if (tr.Kind == TrapKind.Spike) DrawSpikePlate(tr.Pos, tr.HalfX, tr.HalfY, RoomTraps.SpikeCycleAt(clock, tr.Phase), t);
+                if (tr.Kind == TrapKind.Laser) DrawLaserTrap(tr, clock, t, li++);
+                else if (tr.Kind == TrapKind.Spike) DrawSpikePlate(tr.Pos, tr.HalfX, tr.HalfY, RoomTraps.SpikeCycleAt(clock, tr.Phase), t);
                 else if (tr.Kind == TrapKind.Slow) DrawSlowField(tr.Pos, tr.HalfX, tr.HalfY, t);
                 else if (tr.Face.X != 0f || tr.Face.Y != 0f) DrawEmbrasureTurret(tr.Pos, tr.Face, t);
                 else DrawTrapTurret(tr.Pos, t);
+            }
+        }
+
+        /// A set laser (Cell Editor): an emitter at each end, the beam between them on and off as the Relic Gauntlet's (`DrawGauntletBeam`).
+        void DrawLaserTrap(RoomTrap tr, float clock, float t, int i)
+        {
+            var b = RoomTraps.LaserBeam(tr, clock);
+            DrawGauntletBeam(b, t, i, 0.85f + 0.15f * Mathf.Sin(t * 18f));
+            foreach (var end in new[] { tr.Pos, tr.To })
+            {
+                Circle(end, 9f, new Rgba(0.08f, 0.1f, 0.14f, 0.95f), 14);
+                Arc(end, 10f, 2.5f, LaserRed.WithAlpha(b.Live ? 0.9f : 0.35f + 0.5f * b.Warm), 14);
+                Circle(end, 3.5f, LaserRed.WithAlpha(b.Live ? 1f : 0.4f), 10);
             }
         }
 

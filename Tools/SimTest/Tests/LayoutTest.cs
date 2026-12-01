@@ -42,6 +42,30 @@ static partial class Program
         Check(why == "" && g.Expanded.Count > rooms && CellLayouts.TryPlan(all, cx, cy, out got) && (got.Layout == 4 || got.Layout == 9) && me.Pos.X > last.X - 700 && me.Pos.X < last.X1 + 700,
             "TEST LAYOUT builds the piece with the asked layouts and stands the player in it (" + why + ")");
         CellLayouts.ClearForced();
+
+        // a layout's set chest and laser (Cell Editor): TEST builds the cell with that chest in its middle, and the laser hurts whoever stands in it
+        {
+            var saved = CellLayoutEdits.Original(1);
+            var ed = CellLayoutEdits.Clone(saved);
+            ed.SetTraps = new[] { new[] { (int)TrapKind.Laser, 100, 150, 100, 450, 0 } };
+            ed.Chest = (int)ChestKind.Gadget + 1;
+            CellLayoutEdits.Set(1, ed);
+            int nodes = g.Nodes.Count;
+            string w2 = g.DevTestCells(PieceShape.Mono, 0, new[] { new CellLayouts.CellPlan { Layout = 1 } });
+            var cell = g.Expanded[g.Expanded.Count - 1];
+            bool chest = w2 == "" && g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Gadget + 1) && n.X == cell.X + 300 && n.Y == cell.Y + 300);
+            bool laser = g.RoomTrapList.Any(t => t.Kind == TrapKind.Laser && t.Pos.DistanceTo(new V2(cell.X + 100, cell.Y + 150)) < 0.01f);
+            float hp0 = g.Me.Hp;
+            for (int f = 0; f < 60 * 8 && g.Me.Hp >= hp0; f++)
+            {
+                g.Me.Pos = g.Me.Disp = new V2(cell.X + 100, cell.Y + 300);
+                Step(host, dt);
+            }
+            bool hurt = g.Me.Hp < hp0;
+            CellLayouts.ClearForced();
+            CellLayoutEdits.Revert(1);
+            Check(chest && laser && hurt, "TEST on a layout with a set chest and laser: the chest stands in the cell's middle and the laser hurts (" + w2 + chest + laser + hurt + ")");
+        }
         var core = CoreLayouts.All[2];
         int cpieces = CoreLayouts.Expanded(core.Id).Count;
         var cedit = CoreLayoutEdits.Original(2).Concat(new[] { new[] { 2, 330, 330 } }).ToArray();

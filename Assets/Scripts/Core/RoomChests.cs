@@ -64,6 +64,8 @@ namespace Arena
         {
             if (!IsHost || made == null || made.Count == 0)
                 return;
+            if (PlaceSetChests(made, what))
+                return;  // (a layout's set chest takes the rolled one's place)
             var rng = new DetRandom(expandSeed * 911 + Expanded.Count * 37 + Nodes.Count * 13 + made[0].X * 7 + made[0].Y * 3 + Wave);
             var kind = Expansion.RollRoomChest(rng);
             if (!kind.HasValue)
@@ -103,6 +105,36 @@ namespace Arena
                 AddRoomChestNode(at, what, ChestKind.Gadget);
                 return;
             }
+        }
+
+        /// The chest each of these rooms' cells has set in the Cell Editor (`CellLayout.Chest`; a variant takes its plain layout's), from
+        /// every lattice cell's plan.
+        internal static List<KeyValuePair<V2, int>> SetChestsIn(IList<ExpansionRoom> made, IList<ExpansionRoom> all)
+        {
+            var list = new List<KeyValuePair<V2, int>>();
+            var plans = CellLayouts.Plans(all);
+            foreach (var r in made)
+                if (CellLayouts.OnLattice(r))
+                    foreach (var o in CellLayouts.CellOrigins(r))
+                    {
+                        CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
+                        if (CellLayouts.TryPlan(plans, cx, cy, out var plan) && CellLayouts.All[plan.Layout].Chest != 0)
+                            list.Add(new KeyValuePair<V2, int>(new V2(o.X + CellLayouts.Cell / 2, o.Y + CellLayouts.Cell / 2), CellLayouts.All[plan.Layout].Chest));
+                    }
+            return list;
+        }
+
+        /// Host: put the chests these rooms' layouts set (`CellLayout.Chest`) in their cells' middles. True if any cell set one (a kind or
+        /// never): then the room's chest roll is skipped.
+        internal bool PlaceSetChests(IList<ExpansionRoom> made, string what)
+        {
+            if (!IsHost || made == null || made.Count == 0)
+                return false;
+            var set = SetChestsIn(made, Expanded);
+            foreach (var kv in set)
+                if (kv.Value > 0 && kv.Value <= (int)ChestKind.Generic + 1)
+                    AddRoomChestNode(kv.Key, what, (ChestKind)(kv.Value - 1));
+            return set.Count > 0;
         }
 
         void AddRoomChestNode(V2 at, string what, ChestKind kind)

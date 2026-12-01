@@ -30,17 +30,34 @@ def set_traps(text):
     out = []
     for p in text.split(';'):
         k, x, y, w, h, ph = (int(v) for v in p.split(','))
-        out.append('Turret(%d, %d)' % (x, y) if k == 0 else 'Spike(%d, %d, %d, %d, %d)' % (x, y, w, h, ph) if k == 1 else 'Slow(%d, %d, %d, %d)' % (x, y, w, h))
+        out.append('Turret(%d, %d)' % (x, y) if k == 0 else 'Spike(%d, %d, %d, %d, %d)' % (x, y, w, h, ph) if k == 1
+                   else 'Slow(%d, %d, %d, %d)' % (x, y, w, h) if k == 2 else 'Laser(%d, %d, %d, %d, %d)' % (x, y, w, h, ph))
     return 'new[] { ' + ', '.join(out) + ' }'
 
 
-def entry(name, walls, sleepers, traps, loot, placed=''):
+CHESTS = ['Upgrade', 'Gold', 'Vector', 'Relic', 'Piece', 'Buildable', 'Gadget', 'Generic']  # (ChestKind order, Props.cs)
+
+
+def pits_of(text):
+    """Pits (x,y,w,h or x,y,r;...) as W(...) boxes and C(...) round pits."""
+    items = [[int(v) for v in p.split(',')] for p in text.split(';')]
+    return 'new[] { ' + ', '.join(('C(%d, %d, %d)' if len(it) == 3 else 'W(%d, %d, %d, %d)') % tuple(it) for it in items) + ' }'
+
+
+def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest=''):
+    more = ''
+    if placed:
+        more += ',\n                SetTraps = ' + set_traps(placed)
+    if pits:
+        more += ',\n                Pits = ' + pits_of(pits)
+    if chest and int(chest) != 0:
+        c = int(chest)
+        more += ',\n                Chest = ' + ('CellLayout.ChestNever' if c < 0 else '(int)ChestKind.%s + 1' % CHESTS[c - 1])
     return ('new CellLayout { Name = "%s",\n'
             '                Walls = %s,\n'
             '                Sleepers = %s,\n'
             '                Traps = %s,\n'
-            '                Loot = %s%s }') % (name, points(walls, 4, 'W'), points(sleepers, 2, 'P'), points(traps, 3, 'T'), points(loot, 2, 'P'),
-                                    (',\n                SetTraps = ' + set_traps(placed)) if placed else '')
+            '                Loot = %s%s }') % (name, points(walls, 4, 'W'), points(sleepers, 2, 'P'), points(traps, 3, 'T'), points(loot, 2, 'P'), more)
 
 
 hub_path = os.path.join(root, 'HubLayoutEdits.txt')
@@ -117,7 +134,7 @@ for raw in open(edits_path).read().split('\n'):
     if not line or line.startswith('#!'):
         continue
     f = line.split('\t')
-    if len(f) not in (5, 6):
+    if len(f) not in (5, 6, 7, 8):
         keep.append(line)
         continue
     pat = re.compile(r'new CellLayout \{ Name = "%s",.*?\} \}' % re.escape(f[0]), re.S)
