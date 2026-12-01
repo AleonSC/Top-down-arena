@@ -43,11 +43,12 @@ namespace Arena
 
         public static float ParryArc(Player p) => HalfArc(p);
 
-        bool PerfectNow(Player p) => !Bubbled(p) && p.ParryPerfect && p.ParryHeld < PerfectParry + p.Stats.PerfectBonus;
+        bool PerfectNow(Player p) => !Bubbled(p) && p.ParryPerfect && p.ParryHeld < PerfectParry + p.Stats.PerfectBonus + HonourWindowBonus(p);  // (Point of Honour: BossPerks.cs)
 
         void TickParry(Player p, float dt)
         {
             p.CounterT = Math.Max(0f, p.CounterT - dt);
+            p.HonourT = Math.Max(0f, p.HonourT - dt);
             p.ParryBroken = Math.Max(0f, p.ParryBroken - dt);
             p.ParryBumpT = Math.Max(0f, p.ParryBumpT - dt);
             p.ParryHp = Math.Min(p.ParryHp, ParryMax(p));  // (a Bubble soaks less than the shield)
@@ -91,6 +92,7 @@ namespace Arena
             {
                 if (p.Stats.CounterFireRate > 0f)
                     p.CounterT = CounterTime;  // Counterstance
+                HonourParried(p);  // Point of Honour (BossPerks.cs)
                 ArmVgFaith(p);  // the Vowguard's Faith fills (Vowguard.cs)
                 ArmKnuckleCounter(p);  // the Arc Knuckles' next press is the Counter Hammer (ArcKnuckles.cs)
                 PrimeRime(p);  // the Frost Lance's next step is a Rime Counter (FrostLance.cs)

@@ -20,6 +20,8 @@ jobs:
         run: python3 Tools/SimTest/ci_coverage.py
       - name: Id lists in name order
         run: python3 Tools/Ids/ids.py
+      - name: UI Editor edits baked as fold.py writes them
+        run: python3 Tools/UiEdits/fold.py --check
       - name: Core suite
         run: Tools/SimTest/run.sh
   features:

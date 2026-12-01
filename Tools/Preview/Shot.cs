@@ -137,6 +137,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("RANDOM") == null) Game.SeedForTests(1);  // the same rolls every run, so uishots.sh -r can compare pixels (RANDOM=1: as random as the game)
     Shot.args = args; wave = int.Parse(args[1]); seconds = float.Parse(args[2]); players = int.Parse(args[3]);
     UnityEngine.Screen.width = 1280; UnityEngine.Screen.height = 720;
+    Gl.Batched = false;  // GL immediate mode (GlBatch.cs): the tools call DrawWorld without OnPostRender's Gl.Begin..End, so a batch still open at its end (the first-person frame's near cards, enemy bodies) was never drawn
     if (Environment.GetEnvironmentVariable("CRTHUE") != null) CrtUi.Hue = float.Parse(Environment.GetEnvironmentVariable("CRTHUE"), System.Globalization.CultureInfo.InvariantCulture);  // CRT colour: the shared hue (0..1; -1 the blue)
     host = new Session { AutoStart = players, StartWave = wave }; host.Game.Bot = true;
     PerfRunSetup();  // PERFRUN=: Quick Play on the Expanding arena (ShotPerf.cs)
@@ -1264,6 +1265,7 @@ static partial class Shot {
     if (wikiPickEnv != null) typeof(ArenaApp).GetMethod("PickEndGui", f2).Invoke(app, null);
     if (Environment.GetEnvironmentVariable("WIKISCREEN") != null) { Event.current.type = EventType.Repaint; set("glMaterial", new Material(null)); GL.ToUi = true; typeof(ArenaApp).GetMethod("DrawScreens", f2).Invoke(app, null); GL.ToUi = false; }  // (GL.ToUi: a page's live model, WikiDossier.cs)
     if (wikiPickEnv != null) { Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("DrawWikiPickTag", f2).Invoke(app, null); }
+    UiEdPreview();  // UIED=: the UI Editor over the mode (ShotUiEditor.cs)
     if (vtxBy.Count > 0) { Console.WriteLine("vertices {0}", System.Linq.Enumerable.Sum(vtxBy.Values)); foreach (var kv in System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(vtxBy, k => k.Value), 14)) Console.WriteLine("  {0,7} {1}", kv.Value, kv.Key); }
     Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("DrawCabEdges", f2).Invoke(app, null);  // the cabinet menus' soft edges, as ArenaApp.OnGUI draws them (CrtWindows.cs)
     using (var w = new BinaryWriter(File.Create(args[0] + ".tris"))) foreach (var v in GL.Tris) w.Write(v);

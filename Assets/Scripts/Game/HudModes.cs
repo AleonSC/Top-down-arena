@@ -48,6 +48,10 @@ namespace Arena
                 MiniOnPlayer(me, a);
             else if (hudMode == HudCorner)
                 MiniCorners(me, a);
+            float alphaWas = Ui.Alpha;
+            Ui.Alpha *= a;
+            DrawUiLayer("hud");  // the elements built on the HUD in the UI Editor (UiTuneDraw.cs)
+            Ui.Alpha = alphaWas;
         }
 
         // ---- The CRT pieces both partial HUDs share (Docs/Mockups/crt-hud-modes.html) --------------------------------------------
@@ -204,7 +208,7 @@ namespace Arena
             bool low = !me.Downed && frac < MiniLow;
 
             // Health (or the revive)
-            var hr = new Rect(40f, H - 110f, 230f, 76f);
+            var hr = TRect("hud.health", new Rect(40f, H - 110f, 230f, 76f), true);  // (UI Editor: "hud.*")
             Color hc = me.Downed || low ? red : ink;
             MiniBrackets(hr, hc, a);
             if (me.Downed)
@@ -216,7 +220,7 @@ namespace Arena
             else
             {
                 string hp = NumText.Of(Mathf.CeilToInt(me.Hp));
-                MiniText(new Rect(hr.x, hr.y, hr.width, 16f), "HEALTH", 16, dim, a);
+                MiniText(new Rect(hr.x, hr.y, hr.width, 16f), TText("hud.text.health", "HEALTH"), 16, dim, a);
                 MiniText(new Rect(hr.x, hr.y + 12f, hr.width, 50f), hp, 52, hc, a);
                 string max = NumText.Of("/ ", Mathf.CeilToInt(me.MaxHp));
                 float mx = hr.x + CrtUi.TitleWidth(hp, 52) + 8f;
@@ -256,10 +260,12 @@ namespace Arena
             MiniScan(new Rect(hr.x - 4f, hr.y - 4f, hr.width + 8f, hr.height + 8f), a);
 
             // Teammates: one slim row each, stacked above your health
-            float ty = hr.y - 36f;  // (clear of the brackets)
+            float ty = hr.y - TNum("hud.mates.gap", 36f, 0f, 400f);  // (clear of the brackets)
+            float mateStep = TNum("hud.mates.step", 28f, 16f, 80f);
+            bool mates = TShow("hud.show.mates");
             foreach (var p in game.Players.Values)
             {
-                if (p.Id == game.MyId)
+                if (p.Id == game.MyId || !mates)
                     continue;
                 float pf = Mathf.Clamp01(p.Hp / Mathf.Max(1f, p.MaxHp));
                 bool plow = !p.Downed && pf < MiniLow;
@@ -271,14 +277,14 @@ namespace Arena
                 MiniCells(new Rect(row.x, row.y + 17f, row.width, 4f), p.Downed ? p.Revive : pf, 20, pc, plow ? MiniBlink(a) : a);
                 MiniWoundCells(new Rect(row.x, row.y + 17f, row.width, 4f), p, 20, a);
                 MiniBloodFloor(new Rect(row.x, row.y + 17f, row.width, 4f), p, 20, a);
-                ty -= 28f;
+                ty -= mateStep;
             }
 
             // The keys: each keycap over its seconds left (RDY when ready), a six-cell recharge bar and the ability's name; the ultimate in
             // gold with its charge. A column is as wide as its name.
-            if (!me.Downed)
+            if (!me.Downed && TShow("hud.show.keys"))
             {
-                const float minW = 62f, gap = 16f;
+                float minW = TNum("hud.keys.minw", 62f, 30f, 200f), gap = TNum("hud.keys.gap", 16f, 0f, 80f);
                 const int nameSize = 14;
                 float total = 0f;
                 int shown = 0;
@@ -289,7 +295,8 @@ namespace Arena
                         shown++;
                     }
                 total += Mathf.Max(0, shown - 1) * gap;
-                float x = W / 2f - total / 2f, y = H - 104f;
+                var kb = TRect("hud.keys", new Rect(W / 2f - 200f, H - 106f, 400f, 84f), true);  // (the keys centred in it)
+                float x = kb.center.x - total / 2f, y = kb.y + 2f;
                 for (int i = 0; i < Upgrades.SlotCount; i++)
                 {
                     if (!MiniSlot(me, i, out bool ready, out float f))
@@ -310,20 +317,20 @@ namespace Arena
                     MiniMastery(me, i, new Rect(x, y, colW, 80f), y, a);  // cells, level and its moments (HudMastery.cs)
                     x += colW + gap;
                 }
-                MiniScan(new Rect(W / 2f - total / 2f - 12f, y - 2f, total + 24f, 84f), a);
+                MiniScan(new Rect(kb.center.x - total / 2f - 12f, y - 2f, total + 24f, 84f), a);
             }
 
             // The wave and the enemies left
-            var wr = new Rect(W - 240f, H - 110f, 200f, 76f);  // bottom right, level with the health: the minimap keeps the top right
+            var wr = TRect("hud.wave", new Rect(W - 240f, H - 110f, 200f, 76f), true);  // bottom right, level with the health: the minimap keeps the top right
             MiniBrackets(wr, ink, a);
             MiniText(new Rect(wr.x, wr.y, wr.width, 16f), MiniWave(), 16, dim, a, TextAnchor.MiddleRight);
             var myDrill = game.MyDrill;  // a drill counts its beacons instead (DrillGame.cs)
             MiniText(new Rect(wr.x, wr.y + 12f, wr.width, 50f), myDrill != null ? (Training.Drills[game.Drill].Steps - myDrill.Step).ToString() : game.Remaining.ToString(), 52, ink, a, TextAnchor.MiddleRight);
-            MiniText(new Rect(wr.x, wr.y + 60f, wr.width, 16f), myDrill != null ? Training.Drills[game.Drill].StepNoun + " LEFT" : "ENEMIES LEFT", 16, dim, a, TextAnchor.MiddleRight);
+            MiniText(new Rect(wr.x, wr.y + 60f, wr.width, 16f), myDrill != null ? Training.Drills[game.Drill].StepNoun + " LEFT" : TText("hud.text.enemies", "ENEMIES LEFT"), 16, dim, a, TextAnchor.MiddleRight);
             MiniScan(new Rect(wr.x - 4f, wr.y - 4f, wr.width + 8f, wr.height + 8f), a);
 
             // What you carry: one slim row each above the wave, as the teammates sit above your health (only what this run has)
-            float ry = wr.y - 30f;  // (clear of the brackets)
+            float ry = wr.y - TNum("hud.carry.gap", 30f, 0f, 400f);  // (clear of the brackets)
             if (game.ExpandingOn)
             {
                 bool vfull = me.Vectors >= me.VectorCap;

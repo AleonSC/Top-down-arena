@@ -3,6 +3,7 @@ using System; using System.IO; using System.Reflection; using System.Collections
 class Harness {
   static void Main(string[] args) {
     UnityEngine.Screen.width = 1280; UnityEngine.Screen.height = 720;
+    typeof(Game).Assembly.GetType("Arena.Gl")?.GetField("Batched")?.SetValue(null, false);  // GL immediate mode (GlBatch.cs; by reflection: older refs lack it): DrawWorld is called without OnPostRender's Gl.Begin..End, so a batch still open at its end was never drawn
     var f2 = BindingFlags.NonPublic | BindingFlags.Instance;
     // Every game's other random sources (side rolls, bots) repeatable, as the sim tests do (by reflection: older refs may lack it).
     var seed = typeof(Game).GetMethod("SeedForTests", BindingFlags.Public | BindingFlags.Static); if (seed != null) seed.Invoke(null, new object[] { 1 });

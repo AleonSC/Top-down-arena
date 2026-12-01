@@ -210,6 +210,11 @@ namespace Arena
             DrawLobbyProxGlow();  // the frames near the cursor light up (LobbyFx.cs), under the tips
             DrawLockedTip();  // on top of the loadout
             DrawTip(true);
+            NotePart("lobby.title", LobbyTitleRect);  // (the UI Editor's handles: UiTuneDraw.cs)
+            NotePart("lobby.mode", LobbyModeRect);
+            NotePart("lobby.body", LobbyBodyRect);
+            NotePart("lobby.tabs", new Rect(LobbySavedKey.x, LobbyTabY, LobbyModsKey.xMax - LobbySavedKey.x, LobbyTabH));
+            DrawUiLayer("lobby");  // the elements built on the lobby in the UI Editor
             if (connInfoOpen)
                 DrawConnInfo(infoPanel);
         }
@@ -1546,6 +1551,8 @@ namespace Arena
                         UpdateJuice();  // (PAUSE holds the effects and damage numbers still too)
                     DrawJuiceFloor();
                 }
+                if (!showcasePaused)
+                    StepFlameStreamLook();  // the stream weapons' chains on this stage (FlameStreamLook.cs)
                 DrawArenaContents(sg.AnimT);
                 if (fx)
                     DrawJuiceParts();

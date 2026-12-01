@@ -41,6 +41,10 @@ namespace Arena
 
         static readonly Dictionary<WeaponId, Demo> Table = new Dictionary<WeaponId, Demo>
         {
+            // The Flamethrower and its variants: the stream breaks into a ball 0.7 s into each 5 s loop (Showcase holds Fire round it).
+            { WeaponId.Flamethrower, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
+            { WeaponId.WaterGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
+            { WeaponId.GaleGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             // The Bo Staff: the shove, partway into a chain so the reset shows.
             { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffShove) },
             // The Twin Rifle: hits would load the tubes (60 of them each), too slow for a preview, so an empty pair is refilled just before the press.

@@ -2280,12 +2280,21 @@ what the seat was saved with. Equipped perks are saved with your profile.
 |---|---|---|---|
 | **Riot Gear** | The Warden | winning the Warden Hunt | A riot-shield plate blocks the next hit that would hurt you: no health lost, no damage counted, and half a second of invulnerability. Then the shield takes **30 s** to come back (the timer keeps running between waves and while you're downed). You start every run with it ready. It blocks one hit from an enemy: a shot, a swing, a blast, a boss slam. **Burning, gas, acid, lava and other damage-over-time ticks go through** and don't spend it. |
 | **Contraband** | The Warden | winning the Warden Hunt on the Hard or Nightmare preset | **A treasure chest always turns up on the first wave after each boss** (waves 11, 21, 31...) when anyone in the party has it, on top of the random ones (not in Boss Hunts). **Your own item from any chest is rare or better** (never uncommon); teammates still get their own normal item from the same chest. See `Docs/Contraband.md`. |
+| **Sweet Tooth** | Hive Queen | winning the Hive Queen Hunt | Health orbs heal you **30% more** and drift to you from **1.5x** as far away. |
+| **Death's Door** | Twin Reapers | winning the Twin Reapers Hunt | **Once a run**, a hit that would put you down leaves you at **1 health** and untouchable for **1.5 s** (a violet ring). A saved run remembers it's spent. |
+| **Time Dilation** | Singularity | winning the Singularity Hunt | Enemy shots within **60 px** of you move **30% slower** (they age as slowly, so they keep their reach). |
+| **Stoneset** | Colossus | winning the Colossus Hunt | Knockback (a Riot Shield's bash and the like), the Storm Herald's wind and a boss's shove move you **40% less**. |
+| **Point of Honour** | Duelist | winning the Duelist Hunt | Your perfect parry window is **25% longer**, and a perfect parry gives you **25% more damage for 2 s**. |
+| **Soul Jar** | Lich | winning the Lich Hunt | You start every new run with a **revive token** (as bought from the Medic: when you go down, you get back up by yourself). |
+| **Tailwind** | Storm Herald | winning the Storm Herald Hunt | You move **10% faster** while you aren't firing. |
+| **Hearty Appetite** | Devourer | winning the Devourer Hunt | Every level-up offer shows **one more card** (five at most, with Wide Choice or Field Training). |
+| **First Light** | Eclipse | winning the Eclipse Hunt | Your **first level-up offer** of a run is all **rare or better** cards, like a challenge prize. A saved run remembers it's spent. |
 
 The plate hovers at your side and swings toward the nearest incoming enemy shot (resting behind you otherwise). While the shield
 recharges a ghost plate fills along its length, and it pops back when ready. A block flashes the plate white, throws sparks off
 the impact and breaks the plate into three pieces that fly off (with visual effects reduced or off, only the flash). A small
 **Riot Gear** chip above the ability bar's XP strip fills from the bottom and shows the seconds left, then READY. Teammates' plates
-show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear's place. Other bosses' perks come later: the view shows them as locked placeholders. Runs don't yet note which perks were used (a
+show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear's place. Every boss has a perk; the view lists all eleven (each with its own pixel icon), locked ones saying which hunt opens them. Runs don't yet note which perks were used (a
 "no perks" record variant is planned). Plan and build notes: `Docs/RiotGear.md`, `Docs/BossHuntsAndPerks.md`.
 
 ## Controls
@@ -3019,7 +3028,7 @@ its fields the game's keys are off. Outside a run only VIEW and LABS show.
   game, and stay on top of upgrades they pick later; **Reset stats** goes back to what their upgrades give.
   Also **God mode** (takes no damage), **Full heal**, **Level up** (an extra upgrade pick) and **Max mastery**
   (every ability they have to mastery 5). Joining players can see everyone's stats but not change them.
-- **VIEW drawer:** **place traps** (host, in a run): pick Turret, Spike or Slow and a size, then click the arena to put one down (right click takes one away, **CLEAR** all of them); and a bot that plays for you. **LABS drawer:** the **Cell Editor**.
+- **VIEW drawer:** **place traps** (host, in a run): pick Turret, Spike or Slow and a size, then click the arena to put one down (right click takes one away, **CLEAR** all of them); and a bot that plays for you. **LABS drawer:** the **Cell Editor** and the **UI Editor** (Docs/UiEditor.md): pick a screen (Wave cleared, Corner HUD, Upgrade picker, Shop, Lobby), then drag and resize its parts (the tally's columns too), change its numbers, switches, words and tab order, and build your own boxes, panels, headers, text, keys, switches, dropdowns, fields, bars, tags and dividers, with live values (`{gold:n0}`, `{wave}`, `{hp%}`), a rule for when each shows (`break !solo`) and an action for keys, switches and dropdowns (Ready, Auto-ready, open the build map, the box's tabs, ...). **SAMPLE** shows the Wave cleared window with made-up data (players, statuses, pieces, chests, the strip), **LIVE** edits the screen behind; **PLAY** lets you click through to try it. Arrows nudge (Shift 10), Del, Ctrl+Z / Y / C / V / D, H hides the panels, **?** lists the values, show words and actions. **SAVE** writes `UiEdits.txt`, which the game loads at start; `python3 Tools/UiEdits/fold.py` bakes it into every build.
   **Account rank** (PARTY drawer) sets this computer's rank without playing for it: **+1**, **+10**,
   **30**, **MAX** (1000) and **RESET** (rank 1). Cosmetics the new rank hasn't reached come off. **MAX** also
   unlocks everything (every Boss Hunt, every perk, all perk slots, the Wildcard; saved on the profile) and **RESET** locks it

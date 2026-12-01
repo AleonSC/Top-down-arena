@@ -10,7 +10,8 @@ namespace Arena
     /// (`Graphics.DrawMeshNow`, under the same GL matrices and material), instead of two native calls a vertex in GL immediate
     /// mode: a busy wave is 100k+ vertices a frame. Each End in a frame gets a mesh of its own from a pool, so a mesh is never
     /// changed after it was drawn that frame. Not batched (PlayerPrefs `gl_batch` 0, or after a mesh draw fails once), it's plain
-    /// GL immediate mode, as before. The preview tools' stub replays the mesh through its GL, so RenderCheck covers this path.
+    /// GL immediate mode, as before. The preview tools (Tools/Preview, RenderCheck) draw unbatched: they call DrawWorld without
+    /// OnPostRender's Begin..End, so the batch still open at its end would never be drawn.
     public static class Gl
     {
         /// Draw through meshes (false: GL immediate mode). Read at each Begin.

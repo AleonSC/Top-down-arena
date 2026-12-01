@@ -147,6 +147,7 @@ namespace Arena
             InitLobbyCrt();  // build the lobby CRT's textures now, not on the New run boot's first frame (LobbyCrt.cs)
             InitSaveFolders();  // saved runs and the profile (SavesUi.cs)
             LoadCellLayoutEdits();  // cell layouts edited in the Cell Editor (CellEditorUi.cs)
+            LoadUiEdits();  // UI Editor edits (UiTuneDraw.cs)
             ParseCommandLine();
         }
 

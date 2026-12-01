@@ -19,13 +19,13 @@ namespace Arena
         /// Back to the menu (top left).
         static Rect LobbyBackKey => new Rect(PartyX, LobbyHeadY, LobbyHeadKey, LobbyHeadKey);
         /// The LOBBY_ title, right of Back.
-        static Rect LobbyTitleRect => new Rect(PartyX + 54f, LobbyHeadY, 250f, LobbyHeadKey);
+        static Rect LobbyTitleRect => UiBoxRect("lobby.title", PartyX + 54f, LobbyHeadY, 250f, LobbyHeadKey);  // (UI Editor: "lobby.*")
         /// Where the title's text sits in LobbyTitleRect: the menu's entrance flies VECTOR SECTOR: ARENA here as it turns into LOBBY.
         static V2 LobbyTitleAnchor => new V2(LobbyTitleRect.x + 34f, LobbyTitleRect.center.y);
         /// The "!" connection key, at the column's right end (shown while the mouse is over it).
         static Rect LobbyInfoKey => new Rect(PartyX + PartyW - LobbyHeadKey, LobbyHeadY, LobbyHeadKey, LobbyHeadKey);
         /// Campaign / Boss Hunt / Survival (or the Resume banner).
-        static Rect LobbyModeRect => new Rect(PartyX, 82f, PartyW, 52f);
+        static Rect LobbyModeRect => UiBoxRect("lobby.mode", PartyX, 82f, PartyW, 52f);
         /// "PARTY (n/3)", the line over the party cards.
         static Rect LobbyPartyLabel => new Rect(PartyX, 146f, 220f, 22f);
         const float PartyTop = 176f;      // the top of the first party card
@@ -37,12 +37,13 @@ namespace Arena
 
         const float LobbyBodyTop = 70f;   // the top of the big screen (under the tab keys)
         /// The big screen's rectangle (the loadout, the tabs' bodies and the Hangout); the menu card grows into it (LobbyEnter.cs).
-        static readonly Rect LobbyBodyRect = new Rect(440f, LobbyBodyTop, 804f, 614f);
+        static Rect LobbyBodyRect => UiBoxRect("lobby.body", 440f, LobbyBodyTop, 804f, 614f);
         /// The tab row: folder tabs standing on the big screen's top edge, as tall as the header row's keys: the Saved star, Loadout,
         /// Difficulty and Modifiers from the left, Practice alone at the right end. (The modes' own pages are on the Game Mode
         /// screen, ModeScreenUi.cs.)
         const float LobbyTabY = 34f, LobbyTabH = LobbyBodyTop - LobbyTabY;
-        const float LobbyLoadoutKeyW = 150f, LobbySavedW = 40f;
+        static float LobbyLoadoutKeyW => TNum("lobby.tab.w", 150f, 60f, 300f);
+        const float LobbySavedW = 40f;
         /// The Saved loadouts star (FavoritesUi.cs): a small tab at the far left, before the Loadout tab.
         static Rect LobbySavedKey => new Rect(LobbyBodyRect.x + 30f, LobbyTabY, LobbySavedW, LobbyTabH);
         /// The Loadout tab, fixed right of the star (lit on the loadout and on the Perks view it opens).

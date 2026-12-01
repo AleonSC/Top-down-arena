@@ -277,6 +277,7 @@ namespace Arena
         /// Host: knock a player back. Players move on their own game, so it's sent to theirs (or done here for the host's own).
         void KnockPlayer(Player p, V2 dir, float dist)
         {
+            dist *= PushTaken(p);  // Stoneset (BossPerks.cs)
             if (p.Id == MyId)
                 StartKnock(dir, dist);
             var w = Proto.Begin(Msg.Knock);

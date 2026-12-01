@@ -800,7 +800,7 @@ namespace Arena
             else if (p.PendingPicks > 0)
             {
                 p.PendingMilestones = 0;  // (only reached with the milestone pool used up)
-                p.Offer = Upgrades.RollOffer(rng, OfferFor(p), p.Level);
+                p.Offer = FirstLightOffer(p) ?? Upgrades.RollOffer(rng, OfferFor(p), p.Level);  // (First Light: BossPerks.cs)
             }
             else
                 p.Offer = null;
@@ -1269,7 +1269,7 @@ namespace Arena
                 LocalArmRoll(me, move, aimAt, firing && !HoldControls, dt);  // Iron Armadillo: rolling, not walking (IronArmadillo.cs)
             else
             {
-                V2 want = move * me.Speed * SprintMult * (me.ParryActive && !me.Stats.ParryNoSlow && !Bubbled(me) ? ParrySlow : 1f) * (Phased(me) ? PhaseSlow : 1f) * (bowDraw >= 0f ? BowDrawSlow : 1f) * HoneySlowAt(me.Pos) * CrowdSlow(me) * RelicSpeedAt(me);  // CrowdSlow: Rioters piled on you (RiotBrains.cs)
+                V2 want = move * me.Speed * SprintMult * (me.ParryActive && !me.Stats.ParryNoSlow && !Bubbled(me) ? ParrySlow : 1f) * (Phased(me) ? PhaseSlow : 1f) * (bowDraw >= 0f ? BowDrawSlow : 1f) * HoneySlowAt(me.Pos) * CrowdSlow(me) * RelicSpeedAt(me) * TailwindFor(me, firing);  // CrowdSlow: Rioters piled on you (RiotBrains.cs)
                 if (OnPathOf(PathId.FrozenLake) || FloorAt(me.Pos) == PathId.FrozenLake)
                 {
                     // Frozen Lake (Paths.cs): speed builds toward where you're heading and carries on when you let go.
@@ -1300,7 +1300,7 @@ namespace Arena
             if (!me.Downed && DashT <= 0f)
                 me.Pos += WellDriftAt(me.Pos) * dt;  // the Singularity's corner wells (Singularity.cs)
             if (!me.Downed && DashT <= 0f)
-                me.Pos += HeraldWind(WindPush) * dt;  // the Storm Herald's Gale (Herald.cs)
+                me.Pos += HeraldWind(WindPush) * (dt * PushTaken(me));  // the Storm Herald's Gale (Herald.cs; Stoneset: BossPerks.cs)
             if (!me.Downed && DashT <= 0f)
                 me.Pos += DevourPull(me.Pos) * dt;  // the Devourer breathing in (Devourer.cs)
             if ((me.StunT > 0f || me.StandOn || me.WarpT > 0f) && !me.Downed)
@@ -1344,7 +1344,7 @@ namespace Arena
             if (shoveT > 0f)
             {
                 shoveT -= dt;
-                me.Pos += shoveDir * BossShoveSpeed * dt;
+                me.Pos += shoveDir * BossShoveSpeed * (dt * PushTaken(me));  // (Stoneset: BossPerks.cs)
             }
             ApplyKnock(me, dt);  // a Riot Shield's bash (WardenFaction.cs)
             if (PinSwallowed(me))  // inside the Devourer you go where it goes (Devourer.cs)
