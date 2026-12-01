@@ -26,7 +26,8 @@ namespace Arena
         {
             public V2 Last, Dir = new V2(1f, 0f);
             public bool Seen, Dashing;
-            public float Speed, S, SV, StepPhase = 0.75f, SkidCd, GhostCd;
+            public float Speed, S, SV, StepPhase = 0.75f, SkidCd, GhostCd, Raw;
+            public V2 RawDir;
             public int Foot = 1;
             public readonly FeelGhost[] Ghosts = new FeelGhost[FeelGhostMax];
             public int GhostN;
@@ -39,7 +40,24 @@ namespace Arena
         V2 bodyC, bodyAx, bodyOff;
         float bodyAlong = 1f, bodyAcross = 1f;
 
-        void ClearMoveFeel() => feel.Clear();
+        float feelAnimT = -1f;  // game.AnimT when speeds were last measured
+
+        void ClearMoveFeel()
+        {
+            feel.Clear();
+            feelAnimT = -1f;
+        }
+
+        /// The game time since this was last asked (0 on a frame no game step ran), or -1 for no measure (a new game, a long
+        /// hold). Positions move only in the game's fixed 60 Hz steps, so a speed is the distance over this, not over the
+        /// frame's dt: at a higher frame rate a step frame would read several times your speed and the next one 0, and a
+        /// sprint would flicker over FeelDashSpeed (the camera kicked and the body squashed again and again).
+        static float GameStepDt(float animT, ref float last)
+        {
+            float d = last < 0f ? -1f : animT - last;
+            last = animT;
+            return d < 0f || d > 0.25f ? -1f : d;
+        }
 
         /// Each frame from UpdateJuice (dt already 0 while paused or held).
         void TickMoveFeel(float dt)
@@ -47,17 +65,24 @@ namespace Arena
             if (dt <= 0f)
                 return;
             var me = game.Me;
+            float stepDt = GameStepDt(game.AnimT, ref feelAnimT);
             foreach (var p in game.Players.Values)
             {
                 FeelState s;
                 if (!feel.TryGetValue(p.Id, out s))
                     feel[p.Id] = s = new FeelState();
                 V2 d = p.Disp - s.Last;
-                bool jump = !s.Seen || d.Length > FeelJump;  // a wrap round the edge, a blink or a respawn: not movement
+                bool jump = !s.Seen || d.Length > FeelJump || stepDt < 0f;  // a wrap round the edge, a blink or a respawn: not movement
                 s.Last = p.Disp;
                 s.Seen = true;
-                float raw = jump || p.Downed ? 0f : d.Length / dt;
-                V2 rawDir = raw > 1f ? d / d.Length : V2.Zero;
+                if (jump || p.Downed)
+                    s.Raw = 0f;
+                else if (stepDt > 0f)
+                    s.Raw = d.Length / stepDt;  // (no step this frame: the last speed holds)
+                if (stepDt != 0f)
+                    s.RawDir = s.Raw > 1f ? d / d.Length : V2.Zero;
+                float raw = s.Raw;
+                V2 rawDir = s.RawDir;
                 bool dashing = raw > FeelDashSpeed;
                 float before = s.Speed;
                 s.Speed += (raw - s.Speed) * (1f - Mathf.Exp(-dt * (dashing ? 40f : 18f)));  // (smooths the snapshots' uneven steps)
