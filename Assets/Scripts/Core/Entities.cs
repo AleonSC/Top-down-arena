@@ -1283,6 +1283,7 @@ namespace Arena
         public bool WallUp { get { for (int i = 0; i < WallPlates; i++) if (WallPlate[i] > 0) return true; return false; } }
         public float VanishT;                         // Ninja: Vanish (replicated)
         public float GrappleCd;                       // host: the Grapple card's cooldown (Grapple.cs)
+        public float GrappleSwingT;                   // host: seconds a Grapple swing may still run, untouchable (Grapple.cs; not sent)
         public byte MaelstromN;                          // the Maelstrom card: shots circling you (replicated; Maelstrom.cs)
         public float PhaseShiftT;                     // Phase Shift (the Dodge swap card): seconds of ghost left (replicated; MoveSwaps.cs)
         public int PlateN;                            // Ninja: Ceremonial Armor's plates up (replicated; CeremonialArmor.cs)

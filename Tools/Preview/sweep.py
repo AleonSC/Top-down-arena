@@ -33,7 +33,7 @@ def compile_to(work):
     srcs = ['Stubs.cs'] + sorted(f for f in os.listdir(HERE) if f.startswith('Shot') and f.endswith('.cs'))
     cmd = ['mcs', '-langversion:7.2', '-nowarn:414,169,649,219,618', '-out:' + os.path.join(work, 'shot.exe')] + srcs
     for d in ('Core', 'Game'):
-        cmd += sorted(os.path.join(SRC, d, f) for f in os.listdir(os.path.join(SRC, d)) if f.endswith('.cs'))
+        cmd += sorted(os.path.join(r, f) for r, _, fs in os.walk(os.path.join(SRC, d)) for f in fs if f.endswith('.cs'))  # (Game/Views/<view>/ too)
     r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True)
     if r.returncode: die('compile failed:\n' + '\n'.join(l for l in r.stdout.splitlines() if 'error' in l)[:3000])
 
