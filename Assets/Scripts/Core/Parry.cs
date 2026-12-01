@@ -34,22 +34,23 @@ namespace Arena
         void StartWorldSlow() => WorldSlowT = PerfectSlowTime;
 
         /// How much the shield soaks for this player (Reinforced Guard raises it).
-        public static float ParryMax(Player p) => ParryCapacity * p.Stats.ParryCapacityMult;
+        public static float ParryMax(Player p) => (Bubbled(p) ? BubbleSoak : ParryCapacity) * p.Stats.ParryCapacityMult;
 
-        static float HalfArc(Player p) => Math.Min(MathX.Pi * 0.8f, ParryHalfArc * (p.Kit == Kit.Knight ? KnightParryArc : 1f) * p.Stats.ParryArcMult);
+        static float HalfArc(Player p) => Bubbled(p) ? MathX.Pi : Math.Min(MathX.Pi * 0.8f, ParryHalfArc * (p.Kit == Kit.Knight ? KnightParryArc : 1f) * p.Stats.ParryArcMult);
 
         /// How far past this player's body the shield sticks out (a Knight's further).
-        public static float ParryReachOf(Player p) => p.Kit == Kit.Knight ? KnightParryReach : ParryReach;
+        public static float ParryReachOf(Player p) => Bubbled(p) ? BubbleRadius - p.Def.BodyR : p.Kit == Kit.Knight ? KnightParryReach : ParryReach;
 
         public static float ParryArc(Player p) => HalfArc(p);
 
-        bool PerfectNow(Player p) => p.ParryPerfect && p.ParryHeld < PerfectParry + p.Stats.PerfectBonus;
+        bool PerfectNow(Player p) => !Bubbled(p) && p.ParryPerfect && p.ParryHeld < PerfectParry + p.Stats.PerfectBonus;
 
         void TickParry(Player p, float dt)
         {
             p.CounterT = Math.Max(0f, p.CounterT - dt);
             p.ParryBroken = Math.Max(0f, p.ParryBroken - dt);
             p.ParryBumpT = Math.Max(0f, p.ParryBumpT - dt);
+            p.ParryHp = Math.Min(p.ParryHp, ParryMax(p));  // (a Bubble soaks less than the shield)
             if (p.ParryActive)
             {
                 if (p.ParryHeld <= 0f)
@@ -112,7 +113,7 @@ namespace Arena
                 p.ParryBroken = ParryBreakTime;
                 BroadcastFx(FxKind.Shatter, p.Pos, p.Pos + V2.FromAngle(p.Aim) * (p.Def.BodyR + ParryReachOf(p) * 0.55f), new Rgba(0.55f, 0.9f, 1f), HalfArc(p), ShatterTime, Sfx.Clang);
             }
-            return p.Stats.MirrorChance > 0f && rng.NextDouble() < p.Stats.MirrorChance;  // Mirror Guard
+            return !Bubbled(p) && p.Stats.MirrorChance > 0f && rng.NextDouble() < p.Stats.MirrorChance;  // Mirror Guard
         }
 
         public const float ParryShove = 45f;        // a melee enemy bumping the shield slides back this far

@@ -453,7 +453,7 @@ namespace Arena
                     BendRoundLenses(b, dt);  // round a Lens's face (Infall.cs)
                 float arc = ArcShotSpeed(b);  // 0: frozen on a Grand Sigil's rim (it doesn't age either)
                 float oracle = OracleShotSpeed(b);  // (a slowed shot ages as slowly, so it keeps its reach)
-                b.Pos += b.Vel * (dt * SmokeSpeed(b) * WyvGaleSpeed(b) * oracle * arc * FtWaveSpeedMult(b));  // (a stream weapon's wave slows as it goes: FlameStream.cs)
+                b.Pos += b.Vel * (dt * SmokeSpeed(b) * WyvGaleSpeed(b) * oracle * arc * BubbleShotSpeed(b) * FtWaveSpeedMult(b));  // (the Bubble: MoveSwaps.cs)  // (a stream weapon's wave slows as it goes: FlameStream.cs)
                 GrowFtWave(b);
                 if (!wind.IsZero && !Lobbed(b.Kind) && arc > 0f)
                     b.Pos += wind * dt;
@@ -916,7 +916,9 @@ namespace Arena
             bool blockable = !Defs.Unblockable(b.Kind);
             if (ArmStops(p, b))
                 return true;  // Iron Armadillo: shots ricochet off the shell (IronArmadillo.cs)
-            if (p.ParryActive && InParryArc(p, b.Pos, b.Radius))
+            if (BubbleStops(p, b))
+                return true;  // the Bubble: a shot that crawls through the dome to you hits it instead (MoveSwaps.cs)
+            if (p.ParryActive && !Bubbled(p) && InParryArc(p, b.Pos, b.Radius))
             {
                 // The parry stops anything in front of it, even shots barriers can't.
                 scratchIds.Add(b.Id);
