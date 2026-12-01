@@ -191,16 +191,16 @@ namespace Arena
                 DrawLobbyBody(lobbyTab, me, body, t);
 
             // The tab row, drawn over the big screen's top edge so the lit tab opens into it (folder tabs, LobbyKit.FolderTab).
-            bool onLoadout = lobbyTab == 0 || lobbyTab == PerkTab;
+            bool onLoadout = lobbyTab == 0;
             if (session.Resume == null)
                 DrawFavoritesKey(LobbySavedKey, calm);  // the Saved loadouts star (FavoritesUi.cs), left of the Loadout tab
             LobbyGlowBox(LobbyLoadoutKey);
             if (LobbyKit.FolderTab(LobbyLoadoutKey, session.Resume != null ? "SEATS" : "LOADOUT", onLoadout && !favOpen))
             {
-                lobbyTab = 0;  // the fixed Loadout tab (LobbyLayout.cs); Perks opens from a key on the loadout
+                lobbyTab = 0;  // the fixed Loadout tab (LobbyLayout.cs)
                 CloseFavorites();  // (also closes the Saved loadouts drawer)
             }
-            DrawLobbyTabs();  // Difficulty, Modifiers and the Hangout (LobbyLayout.cs)
+            DrawLobbyTabs();  // Perks, Difficulty, Modifiers and Practice (LobbyLayout.cs)
             DrawLobbyActions(me);
             LobbyGlowBox(LobbyBackKey);
             LobbyGlowBox(LobbyLoadoutKey);
@@ -384,11 +384,10 @@ namespace Arena
             }
         }
 
-        /// The mode's own tab keys right of the Saved star (Loadout and Perks have their own keys; Difficulty and Modifiers are rows over Ready).
-        /// The tab row after Loadout: Difficulty and Modifiers (each naming what's set when it isn't the default), and Practice
-        /// alone at the right end. A second click on an open tab goes back to the loadout.
-        int modsTabFor = -1;
-        string modsTabName;
+        /// The tab row after Loadout: Perks (equipped / slots; not on a resumed run's seats), Difficulty and Modifiers (with the count
+        /// set), and Practice alone at the right end. A second click on an open tab goes back to the loadout.
+        int modsTabFor = -1, perksTabFor = -1;
+        string modsTabName, perksTabName;
 
         void DrawLobbyTabs()
         {
@@ -398,15 +397,24 @@ namespace Arena
                 modsTabFor = mods;  // (the label is made when the count changes, not every event)
                 modsTabName = mods > 0 ? "MODIFIERS  (" + mods + ")" : "MODIFIERS";
             }
-            for (int k = 0; k < 3; k++)
+            var prof = session.Game.Profile;
+            int perkKey = Perks.Equipped(prof).Count * 100 + Perks.Slots(prof);
+            if (perkKey != perksTabFor)
             {
-                var rect = k == 0 ? LobbyDiffKey : k == 1 ? LobbyModsKey : LobbyPracticeKey;
-                int tab = k == 0 ? 3 : k == 1 ? 2 : PracticeTab;
+                perksTabFor = perkKey;
+                perksTabName = "PERKS  " + (perkKey / 100) + "/" + (perkKey % 100);
+            }
+            for (int k = 0; k < 4; k++)
+            {
+                if (k == 0 && session.Resume != null)
+                    continue;  // (a resumed run keeps the perks it was saved with)
+                var rect = k == 0 ? LobbyPerksKey : k == 1 ? LobbyDiffKey : k == 2 ? LobbyModsKey : LobbyPracticeKey;
+                int tab = k == 0 ? PerkTab : k == 1 ? 3 : k == 2 ? 2 : PracticeTab;
                 bool on = lobbyTab == tab;
                 LobbyGlowBox(rect);
-                if (LobbyKit.FolderTab(rect, k == 0 ? "DIFFICULTY" : k == 1 ? modsTabName : "PRACTICE", on))
+                if (LobbyKit.FolderTab(rect, k == 0 ? perksTabName : k == 1 ? "DIFFICULTY" : k == 2 ? modsTabName : "PRACTICE", on))
                 {
-                    if (k == 2 && !on)  // Practice: the party's shared room in this window (Session.StartHangout, HangoutUi.cs)
+                    if (k == 3 && !on)  // Practice: the party's shared room in this window (Session.StartHangout, HangoutUi.cs)
                     {
                         OpenPractice();
                         continue;
@@ -771,8 +779,6 @@ namespace Arena
             DrawShowcaseKeys(me, view, roleColor);  // (outside DrawShowcase: that draws on Repaint only, and the keys need the mouse; ShowcaseDeck.cs)
             // The role / class title (look B: the role small over the class), then the stats.
             DrawRoleClassTitle(new Rect(lx, r.y + BottomTop, lw, 58f), me, roleColor, calm);
-            if (self && session.Resume == null)
-                DrawPerksKey(new Rect(lx, r.y + BottomTop, lw, 58f), calm);  // PerksUi.cs: opens the Perks view
             int hp = (int)(Defs.Get(me.Role).Hp * Defs.KitHpMult(me.Kit));
             var wdef = Defs.Weapon(me.Role, me.Kit, me.Weapon);
             previewPlayer.Role = me.Role;  // (set here too: the party cards' live models set it, but they can be paused)
