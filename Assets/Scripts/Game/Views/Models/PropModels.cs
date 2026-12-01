@@ -38,10 +38,7 @@ namespace Arena
                     else M3WoodCrate(p.Kind == PropKind.HeavyCrate, hw, hh, h);
                     break;
                 case PropKind.Barrel:
-                    M3Barrel(hw, h, BarrelRed, false);
-                    break;
-                case PropKind.HealthBarrel:
-                    M3Barrel(hw, h, new Rgba(0.2f, 0.62f, 0.32f), true);
+                    M3Barrel(hw, h, BarrelRed);
                     break;
                 case PropKind.Chest:
                     M3Chest(p, hw, hh, h);
@@ -126,7 +123,7 @@ namespace Arena
             m3Bias = 0f;
         }
 
-        void M3Barrel(float r, float h, Rgba body, bool health)
+        void M3Barrel(float r, float h, Rgba body)
         {
             M3Cyl(0f, 0f, m3Lift, r * 0.92f, r * 0.92f, h, 16, body);
             m3Bias = 0.3f;
@@ -134,15 +131,6 @@ namespace Arena
             M3Cyl(0f, 0f, m3Lift + h * 0.22f, r, r, 1.8f, 16, hoop);
             M3Cyl(0f, 0f, m3Lift + h * 0.72f, r, r, 1.8f, 16, hoop);
             M3Cyl(0f, 0f, m3Lift + h - 1.2f, r * 0.96f, r * 0.96f, 1.2f, 16, hoop);
-            if (health)  // a white cross on four sides
-                for (int i = 0; i < 4; i++)
-                {
-                    float a = MathX.Tau * i / 4f + 0.4f;
-                    Vector3 o = new Vector3(Mathf.Cos(a) * r * 0.95f, Mathf.Sin(a) * r * 0.95f, m3Lift + h * 0.47f);
-                    Vector3 ax = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f), ay = new Vector3(-Mathf.Sin(a), Mathf.Cos(a), 0f);
-                    M3OBox(o, ax, ay, Vector3.forward, new Vector3(0.3f, 3.6f, 1.2f), MWhite, false);
-                    M3OBox(o, ax, ay, Vector3.forward, new Vector3(0.3f, 1.2f, 3.6f), MWhite, false);
-                }
             m3Bias = 0f;
         }
 

@@ -49,9 +49,6 @@ namespace Arena
                     case PropKind.Barrel:
                         DrawBarrel(p, at, a, t);  // looks A (Hologram) when Visual effects are on
                         break;
-                    case PropKind.HealthBarrel:
-                        DrawHealthBarrel(p, at, a, t);
-                        break;
                     case PropKind.Chest:
                         DrawChest(p, at, a, t);
                         break;
@@ -99,15 +96,21 @@ namespace Arena
             Line(a, b, w, col);
         }
 
-        /// A neon tube for the crates: a wide soft halo, the coloured line and a white-hot core.
-        void NeonLine(V2 a, V2 b, float w, Rgba col)
+        /// The Slate props' line (crates, barrels; owner's pick, Dec 2026): one soft halo under a crisp line.
+        void SlateLine(V2 a, V2 b, float w, Rgba col)
         {
-            Line(a, b, w + 12f, col.WithAlpha(col.A * 0.06f));
-            Line(a, b, w + 5f, col.WithAlpha(col.A * 0.18f));
-            Line(a, b, w + 2f, col.WithAlpha(col.A * 0.4f));
+            Line(a, b, w + 5f, col.WithAlpha(col.A * 0.10f));
             Line(a, b, w, col);
-            Line(a, b, w * 0.45f, col.Mix(new Rgba(1f, 1f, 1f), 0.7f).WithAlpha(col.A));
         }
+
+        void SlateArc(V2 c, float r, float w, Rgba col, int segs)
+        {
+            Arc(c, r, w + 4f, col.WithAlpha(col.A * 0.10f), segs);
+            Arc(c, r, w, col, segs);
+        }
+
+        static readonly Rgba PropSlab = new Rgba(0.07f, 0.08f, 0.10f);  // the dark slab under a Slate crate or barrel
+
 
         void DrawCrateHolo(Prop p, V2 c, float al, float t)
         {
@@ -117,7 +120,8 @@ namespace Arena
             // Breakable cover is warm (amber, heavy: orange) so it never reads as a wall or pillar, which keep the cool boss ink.
             var tint = heavy ? PropHoloOrange : PropHoloAmber;
             var col = (hp < 0.34f ? PropHoloPink : tint).WithAlpha(al);
-            // The projected pane and its scanlines.
+            // The slab under it (like the Slate walls), then the projected pane and its scanlines.
+            FillRect(c.X - h, c.Y - h, h * 2f, h * 2f, PropSlab.WithAlpha(al));
             FillRect(c.X - h, c.Y - h, h * 2f, h * 2f, tint.WithAlpha((heavy ? 0.13f : 0.11f) * al));
             if (!fxReduced)
                 for (float y = -h + 1f; y < h; y += 3f)
@@ -139,16 +143,18 @@ namespace Arena
                         j++;
                     float a = -h + 2f * h * i / n, b = -h + 2f * h * j / n;
                     if (side == 0)
-                        NeonLine(c + new V2(a, -h), c + new V2(b, -h), lw, col);
+                        SlateLine(c + new V2(a, -h), c + new V2(b, -h), lw, col);
                     else if (side == 1)
-                        NeonLine(c + new V2(h, a), c + new V2(h, b), lw, col);
+                        SlateLine(c + new V2(h, a), c + new V2(h, b), lw, col);
                     else if (side == 2)
-                        NeonLine(c + new V2(b, h), c + new V2(a, h), lw, col);
+                        SlateLine(c + new V2(b, h), c + new V2(a, h), lw, col);
                     else
-                        NeonLine(c + new V2(-h, b), c + new V2(-h, a), lw, col);
+                        SlateLine(c + new V2(-h, b), c + new V2(-h, a), lw, col);
                     i = j;
                 }
-            // The brace across, in five pieces (ids 24-28).
+            // The brace across, in five pieces (ids 24-28), and the heavy crate's inner plate: at half strength.
+            var frameCol = col;
+            col = col.WithAlpha(col.A * 0.45f);
             float inset = heavy ? 9f : 6f, span = 2f * h - 2f * inset, flip = (seed & 8) != 0 ? -1f : 1f;
             for (int i = 0; i < 5; )
             {
@@ -161,33 +167,34 @@ namespace Arena
                 while (j < 5 && HoloOn(4 * n + j, seed, dmg, t))
                     j++;
                 float f1 = i / 5f, f2 = j / 5f;
-                NeonLine(c + new V2(-h + inset + span * f1, flip * (-h + inset + span * f1)), c + new V2(-h + inset + span * f2, flip * (-h + inset + span * f2)), 1f, col);
+                SlateLine(c + new V2(-h + inset + span * f1, flip * (-h + inset + span * f1)), c + new V2(-h + inset + span * f2, flip * (-h + inset + span * f2)), 1f, col);
                 i = j;
             }
             if (heavy)
             {
                 float x0 = -h + 7f, s2 = 2f * h - 14f;
-                NeonLine(c + new V2(x0, x0), c + new V2(x0 + s2, x0), 1f, col);
-                NeonLine(c + new V2(x0 + s2, x0), c + new V2(x0 + s2, x0 + s2), 1f, col);
-                NeonLine(c + new V2(x0 + s2, x0 + s2), c + new V2(x0, x0 + s2), 1f, col);
-                NeonLine(c + new V2(x0, x0 + s2), c + new V2(x0, x0), 1f, col);
+                SlateLine(c + new V2(x0, x0), c + new V2(x0 + s2, x0), 1f, col);
+                SlateLine(c + new V2(x0 + s2, x0), c + new V2(x0 + s2, x0 + s2), 1f, col);
+                SlateLine(c + new V2(x0 + s2, x0 + s2), c + new V2(x0, x0 + s2), 1f, col);
+                SlateLine(c + new V2(x0, x0 + s2), c + new V2(x0, x0), 1f, col);
                 for (int i = 0; i < 4; i++)
                 {
                     float nx = (i & 1) != 0 ? h - 9f : -h + 5f, ny = (i & 2) != 0 ? h - 9f : -h + 5f;
                     FillRect(c.X + nx - 2f, c.Y + ny - 2f, 8f, 8f, col.WithAlpha(col.A * 0.12f));
                     FillRect(c.X + nx, c.Y + ny, 4f, 4f, col);
                 }
-                NeonLine(c + new V2(-4f, 0f), c + new V2(4f, 0f), 1f, col);
-                NeonLine(c + new V2(0f, -4f), c + new V2(0f, 4f), 1f, col);
+                SlateLine(c + new V2(-4f, 0f), c + new V2(4f, 0f), 1f, col);
+                SlateLine(c + new V2(0f, -4f), c + new V2(0f, 4f), 1f, col);
             }
+            col = frameCol;
             // Corner brackets, always whole, so the crate stays readable however worn.
             float L = heavy ? 11f : 9f, bw = 2.8f, e = bw / 2f;
             for (int i = 0; i < 4; i++)
             {
                 float sx = (i & 1) != 0 ? 1f : -1f, sy = (i & 2) != 0 ? 1f : -1f;
                 V2 corner = c + new V2(sx * h, sy * h);
-                NeonLine(corner + new V2(sx * e, 0f), corner + new V2(-sx * L, 0f), bw, col);
-                NeonLine(corner + new V2(0f, sy * e), corner + new V2(0f, -sy * L), bw, col);
+                SlateLine(corner + new V2(sx * e, 0f), corner + new V2(-sx * L, 0f), bw, col);
+                SlateLine(corner + new V2(0f, sy * e), corner + new V2(0f, -sy * L), bw, col);
             }
             // A worn crate glitches: now and then a bright slice jumps across it.
             if (dmg > 0f && !fxReduced && MathX.Fmod(t * 0.7f + seed * 0.13f, 1f) < 0.07f)
@@ -247,18 +254,19 @@ namespace Arena
 
         void DrawBarrelHolo(V2 c, float r, float a)
         {
+            Circle(c, r, PropSlab.WithAlpha(a), 24);
             HoloDisc(c, r, new Rgba(1f, 0.35f, 0.35f, 0.08f * a), new Rgba(1f, 0.55f, 0.55f, 0.10f * a));
             var red = PropHoloRed.WithAlpha(a);
-            GlowArc(c, r, 1.8f, red, 32);
+            SlateArc(c, r, 1.8f, red, 32);
             Arc(c, r - 4f, 1f, red.WithAlpha(0.7f * a), 28);
             Arc(c, r * 0.5f, 1f, red.WithAlpha(0.6f * a), 20);
             // The hazard triangle, outlined in amber.
             var am = PropHoloAmber.WithAlpha(a);
             V2 top = c + new V2(0f, -6f), bl = c + new V2(-5.5f, 4f), br = c + new V2(5.5f, 4f);
-            GlowLine(top, br, 1.4f, am);
-            GlowLine(br, bl, 1.4f, am);
-            GlowLine(bl, top, 1.4f, am);
-            GlowLine(c + new V2(0f, -2.5f), c + new V2(0f, 0.8f), 1.6f, am);
+            SlateLine(top, br, 1.4f, am);
+            SlateLine(br, bl, 1.4f, am);
+            SlateLine(bl, top, 1.4f, am);
+            SlateLine(c + new V2(0f, -2.5f), c + new V2(0f, 0.8f), 1.6f, am);
             Circle(c + new V2(0f, 2.4f), 0.9f, am, 6);
         }
 
@@ -320,7 +328,11 @@ namespace Arena
             if (lit)
                 c += new V2(Mathf.Sin(t * 90f), Mathf.Cos(t * 77f)) * 1.5f;
             if (fxOn)
+            {
+                if (!lit)  // a slight red glow that pulses, so a barrel reads as danger from across the arena
+                    Circle(c, r * 2.1f, new Rgba(1f, 0.25f, 0.2f, (0.05f + 0.07f * (0.5f + 0.5f * Mathf.Sin(t * 3.2f + p.Id))) * a), 22);
                 DrawBarrelHolo(c, r, a);
+            }
             else
             {
             Circle(c, r, BarrelRed.Darkened(0.4f).WithAlpha(a), 22);
@@ -348,35 +360,6 @@ namespace Arena
                     Line(c + new V2(0f, -r) + d * 2f, c + new V2(0f, -r) + d * 7f, 1.5f, new Rgba(1f, 0.85f, 0.4f, 0.9f));
                 }
             }
-        }
-
-        /// A boss fight's health barrel: green with iron hoops and a white cross on the lid, glowing softly so it
-        /// shows through the bullets.
-        void DrawHealthBarrel(Prop p, V2 c, float a, float t)
-        {
-            float r = Game.BarrelR, pulse = 0.5f + 0.5f * Mathf.Sin(t * 3.5f + p.Id);
-            var green = new Rgba(0.25f, 0.68f, 0.35f);
-            Circle(c, r + 8f + 3f * pulse, new Rgba(0.4f, 1f, 0.5f, (0.08f + 0.07f * pulse) * a), 24);
-            if (fxOn)
-            {
-                var hg = new Rgba(0.36f, 1f, 0.54f, a);
-                HoloDisc(c, r, hg.WithAlpha(0.09f * a), new Rgba(0.59f, 1f, 0.7f, 0.10f * a));
-                GlowArc(c, r, 1.8f, hg, 32);
-                GlowArc(c, r - 4f, 1f, hg.WithAlpha(0.7f * a), 28);
-                var wh = new Rgba(1f, 1f, 1f, a);
-                FillRect(c.X - 5.5f, c.Y - 10.5f, 11f, 21f, wh.WithAlpha(0.12f * a));
-                FillRect(c.X - 10.5f, c.Y - 5.5f, 21f, 11f, wh.WithAlpha(0.12f * a));
-                FillRect(c.X - 2.5f, c.Y - 7.5f, 5f, 15f, wh);
-                FillRect(c.X - 7.5f, c.Y - 2.5f, 15f, 5f, wh);
-                return;
-            }
-            Circle(c, r, green.Darkened(0.45f).WithAlpha(a), 22);
-            Circle(c, r - 2f, green.WithAlpha(a), 22);
-            Arc(c, r - 4f, 2f, PropIron.WithAlpha(a), 22);
-            Circle(c + new V2(-r * 0.35f, -r * 0.35f), r * 0.35f, new Rgba(0.6f, 0.95f, 0.65f, 0.25f * a), 12);  // a sheen
-            var white = new Rgba(1f, 1f, 1f, a);
-            FillRect(c.X - 2.5f, c.Y - 7.5f, 5f, 15f, white);
-            FillRect(c.X - 7.5f, c.Y - 2.5f, 15f, 5f, white);
         }
 
         void DrawChest(Prop p, V2 c, float a, float t)

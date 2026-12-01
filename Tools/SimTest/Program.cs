@@ -356,6 +356,7 @@ static partial class Program
         Test("healerfive", "Censer, Spirit Fan, Ofuda, Sprite Staff and Totem Staff", () => HealerFiveTest(Dt)),
         Test("grapple", "the Grapple card: a light enemy yanked in and stunned, a heavy one or a wall reels you (untouchable), a miss does nothing, a client's press", () => GrappleTest(Dt)),
         Test("maelstrom", "the Maelstrom card: shots bend in and circle you (up to 8, red shots not), flung along your aim as you let go, the client sees them", () => MaelstromTest(Dt)),
+        Test("botmoveswaps", "smart bots with the move swap cards: Phase Shift under walls of shots, Grapple a light enemy, Bubble under fire, Maelstrom catches and flings", () => BotMoveSwapsTest(Dt)),
         Test("moveswaps", "Move swap cards: Phase Shift (ghost, no dash, half speed, no shooting, cooldown, client) and Bubble (dome slows shots, soaks 60, no perfect parry, full speed); the pool rules", () => MoveSwapsTest(Dt)),
         Test("gustgate", "Gust Gate: crossing the ring boosts speed 80% for 3 s, enemies inside pushed out, ends on time, mastered wider", () => GustGateTest(Dt)),
         Test("healingrain", "Healing Rain: heals allies inside, slows enemies, ends on time, mastered lasts 10 s", () => HealingRainTest(Dt)),
