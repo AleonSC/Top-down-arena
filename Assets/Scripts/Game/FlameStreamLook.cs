@@ -31,6 +31,26 @@ namespace Arena
             public bool On, Seen;
         }
         readonly Dictionary<int, FtView> ftViews = new Dictionary<int, FtView>();
+        readonly Dictionary<int, V2> ftNozzle = new Dictionary<int, V2>();  // per player: the drawn gun's nozzle, along and across the aim from Disp
+
+        /// From the held gun's look: where its nozzle is drawn (model point x, y), kept relative to the body and aim so the stream starts there.
+        void FtMarkNozzle(Player p, float x, float y)
+        {
+            if (mHeldOwner != p || mMir)
+                return;  // (only the right hand's gun in the world model, not a mirrored second one)
+            V2 d = MW(x, y) - p.Disp, f = V2.FromAngle(p.Aim);
+            ftNozzle[p.Id] = new V2(d.X * f.X + d.Y * f.Y, f.X * d.Y - f.Y * d.X);
+        }
+
+        /// Where the stream leaves the gun: the drawn nozzle when the model has drawn one, else the aim line's muzzle.
+        V2 FtNozzleAt(Player p, float aim)
+        {
+            V2 o;
+            if (!ftNozzle.TryGetValue(p.Id, out o))
+                return Game.FtMuzzle(p, p.Disp, aim);
+            V2 f = V2.FromAngle(aim);
+            return p.Disp + f * o.X + new V2(-f.Y, f.X) * o.Y;
+        }
         float ftLastT = -1f;
         readonly List<int> ftDrop = new List<int>();
 
@@ -101,7 +121,7 @@ namespace Arena
                 FtAimOf(p, out aim, out len);
                 if (p.FtOn)
                 {
-                    V2 mz = Game.FtMuzzle(p, p.Disp, aim);
+                    V2 mz = FtNozzleAt(p, aim);
                     if (!v.On)
                     {
                         v.Len = 0f;
@@ -118,7 +138,7 @@ namespace Arena
                 {
                     v.On = false;
                     v.Len = Mathf.Max(0f, v.Len - Game.FtGrow * dt);
-                    Game.RetractFtChain(v.Chain, p.FtBallOn ? p.FtBallDisp : Game.FtMuzzle(p, p.Disp, p.Aim), dt);
+                    Game.RetractFtChain(v.Chain, p.FtBallOn ? p.FtBallDisp : FtNozzleAt(p, p.Aim), dt);
                 }
                 if (p.FtBallOn && fxOn && dt > 0f)
                     FtEmitBall(p, dt);

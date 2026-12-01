@@ -13,6 +13,7 @@ namespace Arena
             MCirc(9f, -6.5f, 1.4f, Hx(0xe8fbff), 6); MRect(22f, -1.5f, 6f, 3f, Hx(0xc9a14a));
             float drip = Mathf.Repeat(t * 1.6f, 1f);
             MCirc(28f, 2f + drip * 4f, 1.2f * (1f - drip), Hx(0x4fd2e8), 6);
+            FtMarkNozzle(p, 28f, 0f);  // the stream starts here (FlameStreamLook.cs)
         }
 
         void DrawHeldGaleGun(Player p, float t, int hold)
@@ -27,6 +28,7 @@ namespace Arena
             MRect(7f, -2.4f, 20f, 4.8f, Hx(0xb9c7d2)); MRect(25f, -3.2f, 4f, 6.4f, Hx(0x7c8894));
             float c = Mathf.Repeat(t * 3f, 1f);
             MArc(31f + c * 5f, 0f, 2f + c * 3f, -1.2f, 1.2f, 1.2f, Hx(0xe8f7ff, 0.8f * (1f - c)));
+            FtMarkNozzle(p, 29f, 0f);  // the stream starts here (FlameStreamLook.cs)
         }
     }
 }
