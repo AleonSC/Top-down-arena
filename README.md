@@ -2861,7 +2861,8 @@ so they never change the fight or what your friend sees):
   them; with Bending its lines also bow away from every player like a stretched sheet and trail a little behind them as
   they move. Static keeps the lines straight and only shows the colour. Kill ripples run through it either way, and a
   Dodge sends a small, quick ripple from where it started that lights the lines in your colour (your own dodges
-  only). The keys under the title pick the floor's **pattern** (Bending / Static is the small lamp key beside it);
+  only). The floor stays rigid at walls, pillars, traps and pits: the bend fades out over the square next to them, so
+  their edges stay straight. The keys under the title pick the floor's **pattern** (Bending / Static is the small lamp key beside it);
   each works in every arena and reacts the same way (bends round players unless Static, their colour near them,
   ripples from kills and your Dodge):
   - **Grid** (the default): the grid above.
