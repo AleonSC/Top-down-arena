@@ -289,18 +289,17 @@ static partial class Program
 
         dummy.Hp = 0f; g.Zones.Clear();
 
-        // Gadget chests: one each, into the hand or the bag; a full one spills at your feet (your own copy).
+        // Gadget chests: one gadget on the floor, shared (anyone's), nothing straight into a hand.
         foreach (var q in g.Players.Values)
         {
             q.Gadget = GadgetId.None;
             for (int i = 0; i < q.BagKind.Length; i++) q.BagKind[i] = GadgetId.None;
         }
         g.Gadgets.Clear();
-        var chestGive = typeof(Game).GetMethod("GiveChestGadget", bf);
-        chestGive.Invoke(g, new object[] { g.Players[1], a });
-        Check(g.Players[1].Gadget != GadgetId.None && g.Gadgets.Count == 0, "a Gadget chest's gadget goes in your hand");
-        for (int i = 0; i < 12; i++) chestGive.Invoke(g, new object[] { g.Players[1], a });
-        Check(g.Players[1].BagKind.All(k => k != GadgetId.None) && g.Gadgets.Count > 0 && g.Gadgets.Values.All(x => x.Owner == 1), "with the hand and bag full the rest spills as your own copies");
+        var chestDrop = typeof(Game).GetMethod("DropChestGadget", bf);
+        chestDrop.Invoke(g, new object[] { a });
+        Check(g.Players.Values.All(q => q.Gadget == GadgetId.None) && g.Gadgets.Count == 1 && g.Gadgets.Values.First().Owner == 0
+            && g.Gadgets.Values.First().Pos.CloserThan(a, 40f), "a Gadget chest drops one gadget on the floor by it, anyone's");
 
         // The F1 dock's Spawn-a-gadget-or-relic sheet (Core/DevTools.cs): a full gadget at the player's feet as their own copy; a relic straight into the slot.
         g.Gadgets.Clear();

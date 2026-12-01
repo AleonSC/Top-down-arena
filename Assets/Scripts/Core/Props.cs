@@ -694,10 +694,14 @@ namespace Arena
                     }
                     break;
                 }
-                case ChestKind.Gadget:  // a gadget each, into the hand or the bag (Gadgets.cs)
-                    foreach (var pl in Players.Values)
-                        GiveChestGadget(pl, remote ? pl.Pos : c.Pos);
+                case ChestKind.Gadget:  // one gadget on the floor, anyone's (Gadgets.cs); collected remotely, at the first player's feet
+                {
+                    V2 at = c.Pos;
+                    if (remote)
+                        foreach (var pl in Players.Values) { at = pl.Pos; break; }
+                    DropChestGadget(at);
                     break;
+                }
                 case ChestKind.Piece:  // a piece each (Grid runs), to take or throw away
                 {
                     if (!ExpandingOn)

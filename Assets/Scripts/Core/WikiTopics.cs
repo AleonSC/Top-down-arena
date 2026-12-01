@@ -86,7 +86,7 @@ namespace Arena
             new Thing("Vector chest", true, (int)ChestKind.Vector, "An Expanding arena chest: a burst of vector pickups, every player their own (it took the Gold chest in)."),
             new Thing("Piece chest", true, (int)ChestKind.Piece, "The orange chest that gives every player a piece card."),
             new Thing("Buildables chest", true, (int)ChestKind.Buildable, "An Expanding arena chest: one Black Market buildable each."),
-            new Thing("Gadget chest", true, (int)ChestKind.Gadget, "The red chest that gives every player a gadget."),
+            new Thing("Gadget chest", true, (int)ChestKind.Gadget, "The red chest that drops one gadget on the floor, for anyone to take."),
         };
     }
 }

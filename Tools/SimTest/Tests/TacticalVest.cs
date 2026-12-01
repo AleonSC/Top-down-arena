@@ -93,6 +93,16 @@ static partial class Program
         Check(!g.Gadgets.ContainsKey(drops[2].Id) && client.Game.Gadgets.Count == 0, "left on the floor, it fizzles out after 12 s (the client's goes too)");
         Check(me.Gadget == drops[0].Kind && me.BagKind.Contains(drops[1].Kind), "the ones you carry stay");
 
+        // Once you've taken one, throwing it makes it anyone's: a teammate catches it.
+        var throwHeld = typeof(Game).GetMethod("DropHeldGadget", flags);
+        GadgetId thrown = me.Gadget;
+        friendAt = me.Pos + new V2(150f, 0f); step(dt);
+        throwHeld.Invoke(g, new object[] { me, friendAt });
+        Check(g.Gadgets.Values.Any(x => x.Kind == thrown && x.Owner == 0), "thrown from your hand, a vest gadget is anyone's");
+        step(Game.GadgetFlyTime + 0.2f);
+        Check(friend.Gadget == thrown && me.Gadget != thrown, "and a teammate catches it");
+        friend.Gadget = GadgetId.None; friendAt = new V2(1400f, 900f); mePos = home; step(dt);
+
         // A full hand and bag leaves them on the floor.
         me.Gadget = GadgetId.Medkit; me.GadgetUses = 3;
         for (int i = 0; i < me.BagKind.Length; i++) { me.BagKind[i] = GadgetId.Magnet; me.BagLeft[i] = 10f; }
