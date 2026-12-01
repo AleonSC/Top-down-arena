@@ -184,12 +184,14 @@ namespace Arena
             float hp = game.TurretHpFrac(home), ago = game.TurretHitAgo(home);
             float hit = Mathf.Clamp01(1f - ago / 0.2f);  // 1 at the moment of a hit, gone in 0.2 s
             V2 c = home + new V2(Mathf.Sin(ago * 95f + home.X), Mathf.Cos(ago * 83f + home.Y)) * (3.5f * hit);  // it shudders
-            float aim = t * 0.5f + home.X * 0.01f, best = RoomTraps.TurretRange * RoomTraps.TurretRange;
+            int ammo = game.TurretAmmoLeft(home);
+            float aim = ammo > 0 ? t * 0.5f + home.X * 0.01f : home.X * 0.01f, best = RoomTraps.TurretRange * RoomTraps.TurretRange;
             bool locked = false;
+            V2 target = home;
             foreach (var p in game.Players.Values)
             {
                 float d = (p.Pos - c).LengthSq;
-                if (!p.Downed && d < best) { best = d; aim = (p.Pos - c).Angle; locked = true; }
+                if (ammo > 0 && !p.Downed && d < best && game.TurretSees(home, p.Pos)) { best = d; aim = (p.Pos - c).Angle; locked = true; target = p.Pos; }
             }
             for (int k = 0; k < 4; k++)
             {
@@ -235,18 +237,46 @@ namespace Arena
                     Line(c + V2.FromAngle(a) * run, c + V2.FromAngle(a) * (run + 8f), 2f, new Rgba(1f, 0.8f, 0.4f, 1f - ago / 0.35f));
                 }
 
+            if (ammo <= 0)  // out of ammo: dark, the barrel still
+                Circle(c, FreeR + 1f, new Rgba(0.02f, 0.01f, 0.03f, 0.55f), 24);
+            else
+                DrawTurretLaser(c + dir * (FreeBarrel + 2f), dir, locked, target, t);
+            DrawTurretGauges(new V2(c.X, c.Y - 30f), hp, hit, ammo);
+        }
+
+        /// A turret's laser pointer: a thin red beam from the muzzle to the first wall or cover in its way, or to the player it has
+        /// in sight (brighter, a dot on you and a pulsing muzzle: it fires only along a clear line).
+        void DrawTurretLaser(V2 muzzle, V2 dir, bool locked, V2 target, float t)
+        {
+            V2 end = locked ? target : game.TurretLaserEnd(muzzle, dir, RoomTraps.TurretRange);
+            float a = locked ? 1f : 0.55f;
+            Line(muzzle, end, 3f, RoomTrapRed.WithAlpha(0.12f * a));
+            Line(muzzle, end, 1f, RoomTrapRed.Mix(Rgba.White, 0.25f).WithAlpha(0.7f * a));
+            float flash = 0.5f + 0.5f * Mathf.Sin(t * 20f);
+            Circle(end, locked ? 3f + 1.5f * flash : 2.5f, RoomTrapRed.Mix(Rgba.White, 0.4f).WithAlpha(locked ? 0.9f : 0.6f), 10);
+            Circle(end, locked ? 7f : 5f, RoomTrapRed.WithAlpha(0.15f * a), 12);
+            if (locked)
+                Circle(muzzle, 3.5f + 2f * flash, new Rgba(1f, 0.8f, 0.7f, 0.35f + 0.4f * flash), 10);
+        }
+
+        /// A turret's bars, centred on `b`: its health (once hurt) and, under it, its ammo left (once it has fired; empty: a dark slot).
+        void DrawTurretGauges(V2 b, float hp, float hit, int ammo)
+        {
+            const float bw = 28f, bh = 3.5f, ah = 2f;
+            float x = b.X - bw / 2f, y = b.Y - bh / 2f;
             if (hp < 1f)
             {
-                float flashT = hit;
-                float bw = 28f, bh = 3.5f, bx = c.X - bw / 2f, by = c.Y - 31f;
-                FillRect(bx - 1f, by - 1f, bw + 2f, bh + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
-                FillRect(bx, by, bw * hp, bh, RoomTrapRed.Mix(new Rgba(1f, 1f, 1f), flashT).WithAlpha(0.95f));
-                NodeFrame(bx - 1f, by - 1f, bw + 2f, bh + 2f, 1f, RoomTrapRed.WithAlpha(0.8f));
+                FillRect(x - 1f, y - 1f, bw + 2f, bh + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
+                FillRect(x, y, bw * hp, bh, RoomTrapRed.Mix(Rgba.White, hit).WithAlpha(0.95f));
+                NodeFrame(x - 1f, y - 1f, bw + 2f, bh + 2f, 1f, RoomTrapRed.WithAlpha(0.8f));
+                y += bh + 3f;
             }
-            if (locked)
+            if (ammo < RoomTraps.TurretAmmo)
             {
-                float flash = 0.5f + 0.5f * Mathf.Sin(t * 20f);
-                Circle(c + dir * (FreeBarrel + 2f), 3.5f + 2f * flash, new Rgba(1f, 0.8f, 0.7f, 0.35f + 0.4f * flash), 10);
+                var amber = new Rgba(1f, 0.72f, 0.25f);
+                FillRect(x - 1f, y - 1f, bw + 2f, ah + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
+                FillRect(x, y, bw * ammo / RoomTraps.TurretAmmo, ah, amber.WithAlpha(0.95f));
+                NodeFrame(x - 1f, y - 1f, bw + 2f, ah + 2f, 1f, (ammo > 0 ? amber : RoomTrapRed).WithAlpha(0.6f));
             }
         }
 
@@ -266,13 +296,14 @@ namespace Arena
             float baseAng = n.Angle;
             const float lim = 75f * Mathf.Deg2Rad;
 
-            float ang = Mathf.Sin(t * 0.8f + home.X * 0.01f) * 0.9f, best = RoomTraps.TurretRange * RoomTraps.TurretRange;
+            int ammo = game.TurretAmmoLeft(home);
+            float ang = ammo > 0 ? Mathf.Sin(t * 0.8f + home.X * 0.01f) * 0.9f : 0.5f, best = RoomTraps.TurretRange * RoomTraps.TurretRange;
             bool locked = false;
             V2 target = home;
             foreach (var p in game.Players.Values)
             {
                 float d = (p.Pos - home).LengthSq;
-                if (p.Downed || d >= best || !RoomTraps.InArc(home, n, p.Pos))
+                if (ammo <= 0 || p.Downed || d >= best || !RoomTraps.InArc(home, n, p.Pos) || !game.TurretSees(home, p.Pos))
                     continue;
                 best = d;
                 var v = p.Pos - f;
@@ -316,21 +347,11 @@ namespace Arena
                     Line(dome + V2.FromAngle(a) * run, dome + V2.FromAngle(a) * (run + 6f), 2f, new Rgba(1f, 0.8f, 0.4f, 1f - ago / 0.35f));
                 }
 
-            V2 muzzle = c + dir * (EmbBarrel + 2f);
-            if (locked)  // a thin sight line to you and a pulsing muzzle
-            {
-                float flash = 0.5f + 0.5f * Mathf.Sin(t * 20f);
-                Line(muzzle, muzzle + dir * Mathf.Min(260f, (target - muzzle).Length), 1f, RoomTrapRed.WithAlpha(0.22f));
-                Circle(muzzle, 3.5f + 2f * flash, new Rgba(1f, 0.8f, 0.7f, 0.35f + 0.4f * flash), 10);
-            }
-            if (hp < 1f)
-            {
-                float bw = 28f, bh = 3.5f;
-                V2 b = Mathf.Abs(n.Y) > 0.5f ? c + n * 38f : c + n * 18f + new V2(0f, -30f);  // (out past the dome; on a side wall, above it)
-                FillRect(b.X - bw / 2f - 1f, b.Y - bh / 2f - 1f, bw + 2f, bh + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
-                FillRect(b.X - bw / 2f, b.Y - bh / 2f, bw * hp, bh, RoomTrapRed.Mix(Rgba.White, hit).WithAlpha(0.95f));
-                NodeFrame(b.X - bw / 2f - 1f, b.Y - bh / 2f - 1f, bw + 2f, bh + 2f, 1f, RoomTrapRed.WithAlpha(0.8f));
-            }
+            if (ammo <= 0)  // out of ammo: dark, the barrel still
+                Arc(c, EmbR / 2f, EmbR + 1f, new Rgba(0.02f, 0.01f, 0.03f, 0.55f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+            else
+                DrawTurretLaser(c + dir * (EmbBarrel + 2f), dir, locked, target, t);
+            DrawTurretGauges(Mathf.Abs(n.Y) > 0.5f ? c + n * 38f : c + n * 18f + new V2(0f, -30f), hp, hit, ammo);  // (out past the dome; on a side wall, above it)
         }
 
         /// A map turret's body in neon outline: a thin wall strip with hazard ticks, a see-through half dome with a glowing rim and

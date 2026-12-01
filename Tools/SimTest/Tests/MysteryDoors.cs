@@ -430,6 +430,26 @@ static partial class Program
         PollBoth(host, client);
         Check(hurt && barSynced && wrecked && cg.RoomTrapList.Count(tr => tr.Kind == TrapKind.Turret) == turretsBefore - 1, "a room turret takes your shots, shows a health bar on both screens, is wrecked at zero health, and the friend's game loses it too (" + turretsBefore + " turrets)");
 
+        // Turret ammo and sight (owner Dec 1): a turret sees only along a clear line (not through the wall it's set in) and runs dry.
+        var t2 = g.RoomTrapList.First(tr => tr.Kind == TrapKind.Turret);
+        Check(!g.TurretSees(t2.Pos, t2.Pos - t2.Face * 80f) && g.TurretSees(t2.Pos, t2.Pos + t2.Face * 20f), "a wall turret can't see through its wall, but sees just in front of it");
+        V2 laserEnd = g.TurretLaserEnd(t2.Pos, t2.Face * -1f, 300f);
+        Check(laserEnd.DistanceTo(t2.Pos) < 40f, "its laser pointer stops at the wall (" + laserEnd.DistanceTo(t2.Pos).ToString("0") + " px)");
+        var spend = typeof(Game).GetMethod("SpendTurretShot", flags);
+        bool fullFirst = g.TurretAmmoLeft(t2.Pos) == RoomTraps.TurretAmmo;
+        for (int k = 0; k < RoomTraps.TurretAmmo - 1; k++)
+            spend.Invoke(g, new object[] { t2.Pos });
+        PollBoth(host, client);
+        bool oneLeft = g.TurretAmmoLeft(t2.Pos) == 1 && cg.TurretAmmoLeft(t2.Pos) == 1;
+        spend.Invoke(g, new object[] { t2.Pos });
+        PollBoth(host, client);
+        Check(fullFirst && oneLeft && g.TurretAmmoLeft(t2.Pos) == 0 && cg.TurretAmmoLeft(t2.Pos) == 0, "a turret starts with " + RoomTraps.TurretAmmo + " shots, each one counted on both screens, then it's empty");
+        var shotsF = (System.Collections.Generic.Dictionary<long, int>)typeof(Game).GetField("trapShots", flags).GetValue(g);
+        shotsF.Clear(); typeof(Game).GetMethod("BroadcastExpansion", flags).Invoke(g, null);  // (the map's state again: the friend's game takes the full magazines from it)
+        PollBoth(host, client);
+        Check(cg.TurretAmmoLeft(t2.Pos) == RoomTraps.TurretAmmo, "the map's state carries each turret's ammo");
+        shotsF[((long)(int)Math.Round(t2.Pos.X) << 32) ^ (uint)(int)Math.Round(t2.Pos.Y)] = RoomTraps.TurretAmmo;
+
         // Spike plates (owner Nov 30): up and down on a slow cycle, one clock on both screens; they only hurt while up.
         Check(Math.Abs(cg.TrapClock - g.TrapClock) < 1.5f, "the friend's game keeps the spike plates' clock (" + cg.TrapClock.ToString("0.00") + " vs " + g.TrapClock.ToString("0.00") + ")");
         var stander = g.Players.Values.First();

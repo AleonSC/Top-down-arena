@@ -315,6 +315,9 @@ namespace Arena
                 case Msg.TrapHit:
                     ReadTrapHit(r);  // RoomTraps.cs
                     break;
+                case Msg.TrapAmmo:
+                    ReadTrapAmmo(r);  // RoomTraps.cs
+                    break;
                 case Msg.FogCells:
                     ReadFogCells(r);  // RoomFog.cs
                     break;
