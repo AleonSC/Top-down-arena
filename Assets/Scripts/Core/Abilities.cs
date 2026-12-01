@@ -243,6 +243,24 @@ namespace Arena
                 case AbilityId.RoyalDive:
                     StartRoyalDive(p, target, pw, cap);  // QueenLoot.cs
                     break;
+                case AbilityId.BonePrison:
+                    CastBonePrison(p, target, cap);  // LichLoot.cs
+                    break;
+                case AbilityId.RodCage:
+                    PlantRod(p, target, cap);  // HeraldLoot.cs
+                    break;
+                case AbilityId.Swallow:
+                    StartSwallow(p, cap);  // DevourerLoot.cs
+                    break;
+                case AbilityId.Totality:
+                    StartTotality(p, cap);  // EclipseLoot.cs
+                    break;
+                case AbilityId.Salute:
+                    StartSalute(p, target, pw, cap);  // DuelistLoot.cs
+                    break;
+                case AbilityId.MeteorCall:
+                    CastMeteorCall(p, target, cap);  // ColossusLoot.cs
+                    break;
                 case AbilityId.ScytheThrow:
                     ThrowScythe(p, target, pw, cap);  // ReaperLoot.cs
                     break;
