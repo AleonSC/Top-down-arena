@@ -82,6 +82,7 @@ wave-cleared      hud       4 12.2 3 WAVECLEARED=1 NOISY=1
 wave-cleared-solo hud       4 12.2 1 WAVECLEARED=1
 wave-cleared-boss hud       4 12.2 1 WAVECLEARED=boss
 wave-cleared-in   hud       4 12.2 1 WAVECLEARED=1 WCT=0.15
+wave-cleared-bar  hud       4 12.2 3 WAVECLEARED=1 WCMIN=1 EXPANDVOTE=4 EXPANDCHIP=1
 picker            picker
 path              hud       PATHOFFER=bazaar
 shop              shop
