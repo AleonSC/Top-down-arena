@@ -30,16 +30,20 @@ static partial class Program
 
         // Coins: the host stands on its own coin and on its teammate's; only its own is taken.
         g.Players[1].Gold = g.Players[2].Gold = 0;
+        pickups = 0; clientHeard.Clear();  // (Program.cs Step: the host's pickup sounds, every sound the client heard)
         g.Coins[7001] = new Coin { Id = 7001, Value = 5, Owner = 1, Pos = a, Disp = a };
         g.Coins[7002] = new Coin { Id = 7002, Value = 5, Owner = 2, Pos = a + new V2(4f, 0f), Disp = a };
         Run(s, dt, 0.1f, null, () => { Quiet(); Put(); });
         Check(cg.Coins.ContainsKey(7002) && cg.Coins[7002].Owner == 2 && cg.MinePickup(cg.Coins[7002].Owner) && (!cg.Coins.ContainsKey(7001) || !cg.MinePickup(cg.Coins[7001].Owner)),
             "the owner reaches the client, which shows its own coin and hides its teammate's");
         Run(s, dt, 1f, null, () => { Quiet(); Put(); });
+        Check(pickups > 0 && !clientHeard.Contains(Sfx.Pickup), "only the player who took a coin hears it, not their teammate (GameNet.cs PickupFx)");
         Check(!g.Coins.ContainsKey(7001) && g.Coins.ContainsKey(7002) && g.Players[1].Gold == 5 && g.Players[2].Gold == 0, "standing on both, a player takes only their own coin (" + g.Players[1].Gold + " gold)");
         b = a;
+        pickups = 0; clientHeard.Clear();
         Run(s, dt, 1f, () => !g.Coins.ContainsKey(7002), () => { Quiet(); Put(); });
         Check(!g.Coins.ContainsKey(7002) && g.Players[2].Gold == 5, "its owner walks over it and takes it");
+        Check(clientHeard.Contains(Sfx.Pickup) && pickups == 0, "a guest hears their own pickup; the host doesn't");
         b = new V2(900f, 450f);
 
         // Hover: a coin or vector pickup under the cursor is taken from across the room, each takes only their own copy, and a full stock refuses a vector.
@@ -157,6 +161,27 @@ static partial class Program
         cg.Coins.Clear();  // (the client lost track)
         Run(s, dt, Game.CoinFullEvery * 3 * dt + 0.3f, null, () => { Quiet(); Put(); });
         Check(cg.Coins.Count == g.Coins.Count, "a full list puts a client that lost track right within " + (Game.CoinFullEvery * 3 * dt).ToString("0.0") + " s (" + cg.Coins.Count + "/" + g.Coins.Count + ")");
+        // Coins condense (Coins.cs MergeCoins): an owner's gold coins lying still near each other become one worth them all; another
+        // owner's, vector pickups and a coin far off stay apart, and the client sees the merged coin's new value.
+        g.Coins.Clear();
+        V2 pile = new V2(700f, 900f);
+        for (int i = 0; i < 10; i++)
+        {
+            var at = pile + V2.FromAngle(i * 0.9f) * (3f + i * 1.5f);
+            g.Coins[9000 + i] = new Coin { Id = 9000 + i, Value = i < 5 ? 1 : 5, Owner = 2, Pos = at, Disp = at };
+            g.Coins[9100 + i] = new Coin { Id = 9100 + i, Value = 1, Owner = 1, Pos = at, Disp = at };
+        }
+        g.Coins[9200] = new Coin { Id = 9200, Value = Game.VectorDropSmall, Vec = true, Owner = 2, Pos = pile, Disp = pile };
+        g.Coins[9201] = new Coin { Id = 9201, Value = 5, Owner = 2, Pos = pile + new V2(200f, 0f), Disp = pile };
+        Run(s, dt, 0.5f, null, () => { Quiet(); Put(); });
+        Check(g.Coins.Count == 22, "fresh drops don't condense yet (" + g.Coins.Count + " coins)");
+        Run(s, dt, Game.CoinMergeRest + 0.6f, null, () => { Quiet(); Put(); });
+        var gold2 = g.Coins.Values.Where(c => !c.Vec && c.Owner == 2 && c.Id != 9201).ToList();
+        var gold1 = g.Coins.Values.Where(c => !c.Vec && c.Owner == 1).ToList();
+        Check(gold2.Count == 1 && gold2[0].Value == 30 && gold1.Count == 1 && gold1[0].Value == 10 && g.Coins.ContainsKey(9200) && g.Coins.ContainsKey(9201) && g.Coins[9201].Value == 5,
+            "resting coins condense per owner, worth the same in all; vector pickups and far coins stay apart (" + g.Coins.Count + " coins: " + string.Join(",", g.Coins.Values.Select(c => c.Owner + ":" + c.Value)) + ")");
+        Check(gold2.Count == 1 && cg.Coins.ContainsKey(gold2[0].Id) && cg.Coins[gold2[0].Id].Value == 30 && cg.Coins.Count == g.Coins.Count && gold2[0].Radius > new Coin { Value = 5 }.Radius,
+            "the client sees the merged coin's new value, drawn bigger (" + cg.Coins.Count + "/" + g.Coins.Count + ")");
         g.Coins.Clear();
         g.Bot = true;  // (the smart bot plays the host and aims where it likes)
         BloodOrbChecks(g, cg, s, dt, Quiet, Put);
