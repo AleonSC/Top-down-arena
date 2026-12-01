@@ -6,7 +6,7 @@ namespace Arena
     /// from the side instead, drawn as an upright sprite (feet on the floor, x across, y up the screen) from the same parts
     /// and colours as their flat look.
     ///   Rioter   (WardenLook.cs) the prisoner in the orange jumpsuit standing: legs running, cuffed fists throwing
-    ///            haymakers toward you, the bottle held out or cocked over the head on its wind-up; from behind, the
+    ///            haymakers toward you, the bottle (big, glowing green, drawn over the body) held out or cocked over the head on its wind-up; from behind, the
     ///            number band and the back of the head. The Ball and Chain stoops, its iron ball rolling on the floor
     ///            behind it on a chain from the ankle. The rally ring and the bottle's warning line stay on the floor.
     public partial class ArenaApp
@@ -105,6 +105,12 @@ namespace Arena
             if (facing)
                 for (int j = -1; j <= 1; j += 2)
                     PvRioterArm(P, j, w, shoulderY, lean, p, col, true, bottle && j == 1, winding && j == 1, k, chain);
+            if (bottle)  // big, over everything, with a green glow behind it, so a bottle Rioter stands out in a pack (as WardenLook.cs)
+            {
+                Circle(pvBottleAt, 9f * k, BottleTell.WithAlpha(0.16f), 20);
+                Circle(pvBottleAt, 6f * k, BottleTell.WithAlpha(0.22f), 20);
+                DrawBottle(pvBottleAt, pvBottleAng, 12f * k);
+            }
             PvCardAgain(pos, r);  // back to its card for what DrawEnemy adds after the body
         }
 
@@ -128,8 +134,14 @@ namespace Arena
             Circle(hand, fist * k + RioterInkW, RioterInk, 16);
             Circle(hand, fist * k, RioterSkin, 16);
             Line(hand + new V2(-fist * k, fist * 0.6f * k), hand + new V2(fist * k, fist * 0.6f * k), 1.3f * k, RioterChain);  // the cuff
-            if (bottle)
-                DrawBottle(hand + new V2(0f, -5f * k), -MathX.Pi / 2f + (winding ? 0.4f * j : 0f), 7f * k);
+            if (bottle)  // drawn by PvRioter last, over the body (seen from behind the arm is behind it)
+            {
+                pvBottleAt = hand + new V2(0f, -6f * k);
+                pvBottleAng = -MathX.Pi / 2f + (winding ? 0.4f * j : 0f);
+            }
         }
+
+        V2 pvBottleAt;
+        float pvBottleAng;
     }
 }
