@@ -84,7 +84,8 @@ namespace Arena
             // The Wolf Whistle: Alt merges the pack into the alpha; kills would grow the pack (10 each), too slow for a preview, so it is topped up first.
             { WeaponId.WolfWhistle, (g, me, t, dt) => Fill(Tap(t, dt, 6f, 2f), () => g.ShowcaseWolves(me, 4)) },
             { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },
-            { WeaponId.Fireball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },        // the Swirl (3 s cooldown)
+            { WeaponId.Fireball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },
+            { WeaponId.IceShards, (g, me, t, dt) => Hold(t, 6f, 2f, 2.5f) },      // the Shard Spin, held        // the Swirl (3 s cooldown)
             { WeaponId.Waterball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },
             { WeaponId.Earthball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },        // the Rivet Fan (5 s cooldown)
             { WeaponId.BumbleRemote, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },    // the Swarm Burst (6 s cooldown)

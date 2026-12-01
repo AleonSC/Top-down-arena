@@ -2,7 +2,7 @@ namespace Arena
 {
     /// Every weapon Alt id: the kind byte of Msg.WeaponDash (LocalWeaponDash / HostWeaponDash, Ninja.cs). This is the one
     /// registry of taken numbers. The values go over the network, so never renumber one; a new Alt takes the next free
-    /// number (43 is free: it was the Strider; the next new one is 79). The "classes" sim test (WeaponAltIdsTest,
+    /// number (43 is free: it was the Strider; the next new one is 81). The "classes" sim test (WeaponAltIdsTest,
     /// Tools/SimTest/Tests/Classes.cs) fails on a repeated value.
     public static class WeaponAlt
     {
@@ -81,7 +81,9 @@ namespace Arena
         public const byte BallSwirl = 76;         // Fireball, Waterball, Earthball: the Swirl (BallCharge.cs)
         public const byte FlameWave = 77;         // the Flamethrower and its variants: a tap's wave (FlameStream.cs)
         public const byte FlameBall = 78;         // the Flamethrower and its variants: the stream breaks off into a ball (FlameStream.cs)
-        public const byte RiftCollapse = 79;      // Rift Orb: collapse every orb (RiftOrb.cs)
-        public const byte GrimoireHold = 80;      // Grimoire: hold the open page, or let it go (Grimoire.cs)
+        public const byte SpinOn = 79;            // Ice Shards: Shard Spin on (IceShardSpin.cs)
+        public const byte SpinOff = 80;           // Ice Shards: Shard Spin off
+        public const byte RiftCollapse = 81;      // Rift Orb: collapse every orb (RiftOrb.cs)
+        public const byte GrimoireHold = 82;      // Grimoire: hold the open page, or let it go (Grimoire.cs)
     }
 }
