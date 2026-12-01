@@ -33,7 +33,7 @@ namespace Arena
     /// game's load (enemies, shots, effects), garbage collections and memory, with wave, boss and storm marks, turned into
     /// one self-contained HTML page (charts as inline SVG, no scripts) to send to whoever's looking into it. Plain C#: the
     /// clock is whatever `now` the caller passes. Docs/PerfReport.md.
-    public class PerfRecorder
+    public partial class PerfRecorder
     {
         public const float HitchMs = 50f;         // a frame longer than this is a hitch (under 20 fps for a moment)
         public const int MaxFrames = 1000000;   // about an hour at 280 fps; recording stops itself there
@@ -257,6 +257,9 @@ namespace Arena
         /// The finished page. `title`: the game's name and version for the heading.
         public string Html(string title)
         {
+            if (!string.IsNullOrEmpty(title))
+                Title = title;
+            title = Title;
             var sb = new StringBuilder(64 * 1024);
             var secs = PerSecond();
             float dur = Seconds(Stopped);
@@ -328,7 +331,7 @@ namespace Arena
             foreach (var kv in Info)
                 sb.Append("<tr><th>").Append(Esc(kv.Key)).Append("</th><td>").Append(Esc(kv.Value)).Append("</td></tr>");
             sb.Append("</table></section>");
-            sb.Append("<footer>Made by the game's F3 performance recorder. Frame times are the time between frames as the game saw them (unscaled).</footer>");
+            sb.Append("<footer>Made by the game's F3 performance recorder; the raw frames are in the .csv next to this page. Frame times are the time between frames as the game saw them (unscaled).</footer>");
             sb.Append("</main></body></html>");
             return sb.ToString();
         }

@@ -47,6 +47,46 @@ static partial class Program
         if (!string.IsNullOrEmpty(sample))
             File.WriteAllText(sample, html);
 
+        // --- CSV and comparing -------------------------------------------------------------------
+        rec.Title = "Test, \"build\" 2";
+        rec.Info.Add(new System.Collections.Generic.KeyValuePair<string, string>("GPU", "Old GPU, 2 GB"));
+        string csv = rec.ToCsv();
+        var back = PerfRecorder.FromCsv(csv);
+        Check(csv.StartsWith(PerfRecorder.CsvMagic) && csv.Contains(PerfRecorder.CsvColumns) && csv.Split('\n').Length > rec.Frames.Count, "the CSV has a header, the columns and a row a frame");
+        Check(back != null && back.Frames.Count == rec.Frames.Count && back.Marks.Count == rec.Marks.Count && back.Title == rec.Title && back.StartedAt == rec.StartedAt, "it loads back: frames, marks, the title (with a comma and quotes), the start");
+        Check(back != null && Math.Abs(back.AvgFps - rec.AvgFps) < 0.5f && back.Hitches == rec.Hitches && back.GcCount == rec.GcCount && Math.Abs(back.Seconds(back.Stopped) - rec.Seconds(rec.Stopped)) < 0.01f, "with the same numbers");
+        Check(back != null && back.Frames[100].Load.Wave == rec.Frames[100].Load.Wave && back.Frames[rec.Frames.Count - 1].Load.Boss == "Warden" && back.Info.Count == 2 && back.Info[1].Value == "Old GPU, 2 GB", "the load, the boss and the system lines");
+        Check(PerfRecorder.FromCsv("t,frame_ms\n1,2") == null, "a file that isn't a capture is refused");
+        // B: the same fight 30% quicker and without the GC hitches, on a different GPU.
+        var fast = new PerfRecorder();
+        fast.Start(0, new DateTime(2026, 12, 1, 13, 0, 0));
+        double tb = 0;
+        for (int i = 0; i < rec.Frames.Count; i++)
+        {
+            var f = rec.Frames[i];
+            float ms = f.Ms > PerfRecorder.HitchMs ? 20f : f.Ms * 0.7f;
+            tb += ms / 1000.0;
+            fast.AddFrame(tb, ms / 1000f, f.SimMs * 0.7f, f.UpdMs, f.GuiMs, 0, 90L << 20, f.Load);
+        }
+        fast.Stop(tb);
+        fast.Info.Add(new System.Collections.Generic.KeyValuePair<string, string>("GPU", "New GPU"));
+        string cmp = PerfRecorder.CompareHtml(back, PerfRecorder.FromCsv(fast.ToCsv()), "perf-before", "perf-after");
+        foreach (var part in new[] { "Performance comparison", "B is faster", "1% low", "Where the time goes", "By wave", "By shots in the air", "GPU</b> differs", "perf-before", "</html>" })
+            Check(cmp.Contains(part), "the comparison has " + part);
+        Check(!cmp.Contains("NaN") && !cmp.Contains("Infinity") && !cmp.Contains("<script"), "the comparison is clean and self-contained");
+        Check(PerfRecorder.CompareHtml(fast, rec, "a", "b").Contains("B is slower"), "and the other way round reads slower");
+        string cmpSample = Environment.GetEnvironmentVariable("PERF_COMPARE_HTML");
+        if (!string.IsNullOrEmpty(cmpSample))
+            File.WriteAllText(cmpSample, cmp);
+        string dir = Path.Combine(Path.GetTempPath(), "perftest-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        Check(PerfRecorder.NewestTwo(dir) == null, "fewer than two captures: nothing to compare");
+        foreach (var n in new[] { "perf-20261201-120000.csv", "perf-20261201-090000.csv", "perf-20261130-235959.csv", "compare-x.html" })
+            File.WriteAllText(Path.Combine(dir, n), csv);
+        var two = PerfRecorder.NewestTwo(dir);
+        Check(two != null && Path.GetFileName(two[0]) == "perf-20261201-090000.csv" && Path.GetFileName(two[1]) == "perf-20261201-120000.csv", "Shift+F3 picks the two newest, older first");
+        Directory.Delete(dir, true);
+
         // A smooth capture reads Smooth; an empty one doesn't break.
         var calm = new PerfRecorder();
         calm.Start(0, DateTime.Now);

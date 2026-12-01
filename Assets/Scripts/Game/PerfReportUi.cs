@@ -14,9 +14,12 @@ namespace Arena
         readonly PerfRecorder perf = new PerfRecorder();
         long perfSimTicks, perfUpdStart, perfGuiTicks;
         float perfSimPrev, perfUpdPrev, perfGuiPrev;
-        string perfSaved;       // the last report's path, for the "saved" note
+        string perfSaved;       // the last report's path, for the note
+        string perfNote;        // the note's heading ("Performance report saved ...")
         float perfSavedAt = -99f;
         string perfError;
+
+        static string PerfDir => Path.Combine(Application.persistentDataPath, "PerfReports");
 
         static float PerfMs(long ticks) => (float)(ticks * 1000.0 / Stopwatch.Frequency);
 
@@ -35,7 +38,9 @@ namespace Arena
                 PerfStop();
             if (Input.GetKeyDown(KeyCode.F3) && GUIUtility.keyboardControl == 0)
             {
-                if (perf.Recording)
+                if (!perf.Recording && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
+                    PerfCompareNewest();
+                else if (perf.Recording)
                     PerfStop();
                 else
                     PerfStart();
@@ -63,11 +68,14 @@ namespace Arena
                 perf.NetSummary = game.Lag.Summary(game.LagNow, session.IsHost, LagName);
             try
             {
-                string dir = Path.Combine(Application.persistentDataPath, "PerfReports");
+                string dir = PerfDir;
                 Directory.CreateDirectory(dir);
-                string path = Path.Combine(dir, "perf-" + perf.StartedAt.ToString("yyyyMMdd-HHmmss") + ".html");
+                string stem = Path.Combine(dir, "perf-" + perf.StartedAt.ToString("yyyyMMdd-HHmmss"));
+                string path = stem + ".html";
                 File.WriteAllText(path, perf.Html("Top-Down Arena " + Application.version + " · protocol " + Session.ProtocolVersion));
+                File.WriteAllText(stem + ".csv", perf.ToCsv());  // the raw frames, and what Shift+F3 compares
                 perfSaved = path;
+                perfNote = "Performance report saved (+ .csv) · opened in your browser";
                 Application.OpenURL("file:///" + path.Replace('\\', '/'));
             }
             catch (Exception e)
@@ -75,6 +83,39 @@ namespace Arena
                 perfError = e.Message;
             }
             perfSavedAt = Time.unscaledTime;
+        }
+
+        /// Shift+F3: the two newest captures side by side (older = A, newer = B), saved and opened like a report.
+        void PerfCompareNewest()
+        {
+            perfError = null;
+            perfSavedAt = Time.unscaledTime;
+            try
+            {
+                var two = PerfRecorder.NewestTwo(PerfDir);
+                if (two == null)
+                {
+                    perfError = "Record two captures with F3 first (they're compared oldest to newest)";
+                    return;
+                }
+                var a = PerfRecorder.FromCsv(File.ReadAllText(two[0]));
+                var b = PerfRecorder.FromCsv(File.ReadAllText(two[1]));
+                if (a == null || b == null)
+                {
+                    perfError = "A capture couldn't be read: " + Path.GetFileName(a == null ? two[0] : two[1]);
+                    return;
+                }
+                string na = Path.GetFileNameWithoutExtension(two[0]), nb = Path.GetFileNameWithoutExtension(two[1]);
+                string path = Path.Combine(PerfDir, "compare-" + na.Replace("perf-", "") + "-vs-" + nb.Replace("perf-", "") + ".html");
+                File.WriteAllText(path, PerfRecorder.CompareHtml(a, b, na, nb));
+                perfSaved = path;
+                perfNote = "Comparison saved · opened in your browser";
+                Application.OpenURL("file:///" + path.Replace('\\', '/'));
+            }
+            catch (Exception e)
+            {
+                perfError = e.Message;
+            }
         }
 
         /// The System section: the machine, the window and the settings that bound the frame rate.
@@ -123,7 +164,7 @@ namespace Arena
             var s = new Rect(W * 0.5f - 230f, 6f, 460f, 40f);
             bool ok = perfError == null;
             DkHud(s, ok ? Ui.Good : CrtStyle.HudDanger);
-            Ui.Label(new Rect(s.x + 12f, s.y + 3f, s.width - 24f, 18f), ok ? "Performance report saved · opened in your browser" : "Couldn't save the report", 11, ok ? Ui.Good : CrtStyle.HudDanger, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(s.x + 12f, s.y + 3f, s.width - 24f, 18f), ok ? perfNote : "Performance report", 11, ok ? Ui.Good : CrtStyle.HudDanger, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(s.x + 12f, s.y + 19f, s.width - 24f, 16f), ok ? perfSaved : perfError, 9, Ui.Muted, TextAnchor.MiddleLeft, false);
             Ui.Alpha = 1f;
         }
