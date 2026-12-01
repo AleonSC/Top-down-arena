@@ -30,13 +30,16 @@ namespace Arena
             }
             var wd = game.CurrentWorld;
             float now = Time.unscaledTime;
+            WallView();  // only the rooms near the view (LayoutLook.cs): each fogged room is a grid of cells to look at
             for (int i = 1; i < wd.Areas.Length; i++)
             {
                 var a = wd.Areas[i];
+                bool seen = WallSeen(a.Min.X, a.Min.Y, a.Max.X, a.Max.Y);
                 if (game.AreaUnseen(i))
                 {
-                    fogDark.Add(i);
-                    DrawFogCells(i, a, t);
+                    fogDark.Add(i);  // (off screen too: the lift starts when it's seen, wherever it is)
+                    if (seen)
+                        DrawFogCells(i, a, t);
                     continue;
                 }
                 if (fogDark.Remove(i))
@@ -50,6 +53,8 @@ namespace Arena
                     fogLift.Remove(i);
                     continue;
                 }
+                if (!seen)
+                    continue;
                 // The lift: the veil pulls back left to right behind a gold scan line, a soft gold flash over what's uncovered.
                 float x = Mathf.Lerp(a.Min.X, a.Max.X, k);
                 var rest = new RoomArea { Min = new V2(x, a.Min.Y), Max = a.Max };
@@ -78,15 +83,20 @@ namespace Arena
             if (fogRow.Length < cols)
                 fogRow = new int[cols];
             bool near = game.FogAnyNear(a);  // (nobody's cone reaches the box: no cell is in sight, skip the line-of-sight tests)
-            for (int r = 0; r <= rows; r++)
+            // Only the cells near the view (WallView): the hatching is laid across the world, so what shows is the same.
+            int cLo = Mathf.Max(0, Mathf.FloorToInt((wvX0 - a.Min.X) / RoomFog.Cell)), cHi = Mathf.Min(cols, Mathf.CeilToInt((wvX1 - a.Min.X) / RoomFog.Cell));
+            int rLo = Mathf.Max(0, Mathf.FloorToInt((wvY0 - a.Min.Y) / RoomFog.Cell)), rHi = Mathf.Min(rows, Mathf.CeilToInt((wvY1 - a.Min.Y) / RoomFog.Cell));
+            if (cLo >= cHi || rLo >= rHi)
+                return;
+            for (int r = rLo; r <= rHi; r++)
             {
                 cur.Clear();
-                for (int c = 0; r < rows && c < cols; c++)  // each cell's state once (the runs below compare neighbours)
+                for (int c = cLo; r < rHi && c < cHi; c++)  // each cell's state once (the runs below compare neighbours)
                     fogRow[c] = FogCellState(area, a, c, r, near);
-                for (int c = 0; r < rows && c < cols;)
+                for (int c = cLo; r < rHi && c < cHi;)
                 {
                     int state = fogRow[c], c1 = c + 1;
-                    while (c1 < cols && fogRow[c1] == state)
+                    while (c1 < cHi && fogRow[c1] == state)
                         c1++;
                     if (state < 2)
                         cur.Add(((long)(uint)c << 40) | ((long)(uint)c1 << 8) | (long)(uint)state);

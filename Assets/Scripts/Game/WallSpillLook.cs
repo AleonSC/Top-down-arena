@@ -84,6 +84,60 @@ namespace Arena
         /// with a quarter fan past each end at half strength, so the two edges meeting at a box's corner round it off.
         void SpillBand(V2 p0, V2 p1, V2 n, float w, Rgba col, float a)
         {
+            if (glClipOn)  // (a clipped preview: through VTri's clipping)
+            {
+                SpillBandWorld(p0, p1, n, w, col, a);
+                return;
+            }
+            // The same triangles as SpillBandWorld, in the same order, but each corner put on screen once (Px) rather
+            // than once for every triangle it's in: a wall edge was 66 of them a band, now 22.
+            Rgba on = col.WithAlpha(a), mid = col.WithAlpha(a * 0.38f), off = col.WithAlpha(0f);
+            V2 m = n * (w * 0.3f), o = n * w;
+            Vector3 P0 = Px(p0), P1 = Px(p1), M0 = Px(p0 + m), M1 = Px(p1 + m), O0 = Px(p0 + o), O1 = Px(p1 + o);
+            VTriPx(O0, off, O1, off, M1, mid);
+            VTriPx(O0, off, M1, mid, M0, mid);
+            VTriPx(M0, mid, M1, mid, P1, on);
+            VTriPx(M0, mid, P1, on, P0, on);
+            V2 along = (p1 - p0).Normalized();
+            SpillFanPx(p1, P1, n, along, w, col, a * 0.5f);
+            SpillFanPx(p0, P0, n, -along, w, col, a * 0.5f);
+        }
+
+        // The quarter fan's directions (cos, sin of i/3 of a right angle), as SpillFan works them out.
+        static readonly float[] SpillFanCos = { Mathf.Cos(0f), Mathf.Cos(MathX.Pi / 2f * 1 / 3), Mathf.Cos(MathX.Pi / 2f * 2 / 3), Mathf.Cos(MathX.Pi / 2f * 3 / 3) };
+        static readonly float[] SpillFanSin = { Mathf.Sin(0f), Mathf.Sin(MathX.Pi / 2f * 1 / 3), Mathf.Sin(MathX.Pi / 2f * 2 / 3), Mathf.Sin(MathX.Pi / 2f * 3 / 3) };
+        readonly Vector3[] spillOut = new Vector3[4], spillIn = new Vector3[4];
+
+        /// SpillFan with each point put on screen once; `cPx` is c already on screen.
+        void SpillFanPx(V2 c, Vector3 cPx, V2 n, V2 e, float w, Rgba col, float a)
+        {
+            Rgba on = col.WithAlpha(a), mid = col.WithAlpha(a * 0.38f), off = col.WithAlpha(0f);
+            for (int i = 0; i <= 3; i++)
+            {
+                V2 d = n * SpillFanCos[i] + e * SpillFanSin[i];
+                spillOut[i] = Px(c + d * w);
+                spillIn[i] = Px(c + d * (w * 0.3f));
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                VTriPx(spillOut[i], off, spillOut[i + 1], off, spillIn[i + 1], mid);
+                VTriPx(spillOut[i], off, spillIn[i + 1], mid, spillIn[i], mid);
+                VTriPx(spillIn[i], mid, spillIn[i + 1], mid, cPx, on);
+            }
+        }
+
+        /// VTri for corners already on screen.
+        void VTriPx(Vector3 pa, Rgba ca, Vector3 pb, Rgba cb, Vector3 pc, Rgba cc)
+        {
+            if (OffScreen(pa, pb, pc))
+                return;
+            SetColor(ca); Vtx(pa);
+            SetColor(cb); Vtx(pb);
+            SetColor(cc); Vtx(pc);
+        }
+
+        void SpillBandWorld(V2 p0, V2 p1, V2 n, float w, Rgba col, float a)
+        {
             Rgba on = col.WithAlpha(a), mid = col.WithAlpha(a * 0.38f), off = col.WithAlpha(0f);
             V2 m = n * (w * 0.3f), o = n * w;
             VTri(p0 + o, off, p1 + o, off, p1 + m, mid);
