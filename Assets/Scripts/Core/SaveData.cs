@@ -146,7 +146,7 @@ namespace Arena
             {
                 sb.Append("seat\n");
                 Line(sb, "name", s.Name);
-                Line(sb, "class", s.Role + " " + s.Kit + " " + s.Weapon + " " + s.Ability + " " + s.Wild + " " + s.Ult);
+                Line(sb, "class", s.Role + " " + s.Kit + " " + s.Weapon + " " + s.Ability + " " + s.Wild + " " + s.Ult + " " + WeaponName(s.Role, s.Kit, s.Weapon) + " " + AbilityName(s.Role, s.Kit, s.Ability));  // (the names: a slot number points at another weapon if a class's list changes)
                 Line(sb, "level", s.Level);
                 Line(sb, "xp", s.Xp);
                 Line(sb, "rerolls", s.Rerolls);
@@ -331,6 +331,11 @@ namespace Arena
                     s.Ability = Math.Max(0, Math.Min(top - 1, I(p[3])));
                     s.Wild = p.Length > 4 ? Math.Max(0, Math.Min(3 * Defs.WildcardChoices - 1, I(p[4]))) : 0;  // (saves from before Wildcard have no fifth number)
                     s.Ult = p.Length > 5 ? Upgrades.ClampUlt(s.Role, s.Kit, I(p[5])) : 0;  // (saves from before the Ultimate row's picks have no sixth)
+                    if (p.Length > 7)  // the weapon's and ability's names (saves from before Dec 2026 have only the slot numbers)
+                    {
+                        s.Weapon = WeaponSlotOf(s.Role, s.Kit, p[6], s.Weapon);
+                        s.Ability = AbilitySlotOf(s.Role, s.Kit, p[7], s.Ability);
+                    }
                     break;
                 }
                 case "level": s.Level = Math.Max(1, I(val)); break;
@@ -413,6 +418,39 @@ namespace Arena
         }
 
         internal static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+        /// A loadout's weapon and 1st ability saved by name beside their slot numbers: a slot number points at another
+        /// weapon if a class's list is reordered or loses one, a name finds the same weapon (or keeps the number when it's gone).
+        internal static string WeaponName(Role role, Kit kit, int slot)
+        {
+            try { return Defs.Weapon(role, kit, slot).Id.ToString(); }
+            catch (Exception) { return "-"; }
+        }
+
+        internal static string AbilityName(Role role, Kit kit, int choice)
+        {
+            try { return Upgrades.FirstAbility(role, kit, choice).ToString(); }
+            catch (Exception) { return "-"; }
+        }
+
+        /// The slot of the weapon saved by this name for this class, or `fallback` (the saved slot) when it has none by that name.
+        internal static int WeaponSlotOf(Role role, Kit kit, string name, int fallback)
+        {
+            for (int i = 0; i < Defs.WeaponLimit(role, kit); i++)
+                if (WeaponName(role, kit, i) == name)
+                    return i;
+            return fallback;
+        }
+
+        internal static int AbilitySlotOf(Role role, Kit kit, string name, int fallback)
+        {
+            name = OldNames.Ability(name);
+            int top = role == Role.Wildcard ? Defs.WildcardChoices : Upgrades.FirstAbilityChoices;
+            for (int i = 0; i < top; i++)
+                if (AbilityName(role, kit, i) == name)
+                    return i;
+            return fallback;
+        }
+
         internal static int I(string s) => int.Parse(s.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture);
 
         /// The `hunt` line's boss: saved by name (EnemyType is kept in name order, so its numbers shift as enemies are

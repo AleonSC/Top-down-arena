@@ -473,6 +473,34 @@ static partial class Program
             File.Delete(Path.Combine(data, "profiles", other, "profile.txt.bak"));
             var ls = ProfileStore.List();
             Check(ls.Count == 2 && ls.Any(p => p.Id == other), "a damaged profile is still listed");
+
+            // Ids by name: a seat's and a saved loadout's weapon and ability carry their names, so a class's reordered list
+            // still finds them (a line without names keeps its slot numbers); a run file's ability casts are names too.
+            var w1 = Defs.Weapon(Role.Dps, Kit.Soldier, 1).Id;
+            var a2 = Upgrades.FirstAbility(Role.Dps, Kit.Soldier, 2);
+            var seatText = new RunSave { Id = "n1", Wave = 3, Seats = { new SeatSave { Name = "A", Role = Role.Dps, Kit = Kit.Soldier, Weapon = 1, Ability = 2 } } }.ToText();
+            Check(seatText.Contains(" " + w1 + " " + a2), "a seat's class line ends with its weapon's and ability's names (" + w1 + ", " + a2 + ")");
+            var moved = RunSave.Parse(seatText.Replace("Dps Soldier 1 2 ", "Dps Soldier 0 0 "), "n2");  // as if the list had moved them
+            Check(moved != null && moved.Seats[0].Weapon == 1 && moved.Seats[0].Ability == 2, "the names win over slot numbers that point elsewhere now");
+            var oldSeat = RunSave.Parse(seatText.Replace(" " + w1 + " " + a2, ""), "n3");
+            Check(oldSeat != null && oldSeat.Seats[0].Weapon == 1 && oldSeat.Seats[0].Ability == 2, "a save from before the names keeps its slot numbers");
+            var fav = new FavLoadout { Role = Role.Dps, Kit = Kit.Soldier, Weapon = 1, Ability = 2, Name = "Mine" };
+            string favLine = Favorites.ToLine(fav);
+            var favMoved = Favorites.FromLine(favLine.Replace(" 1 2 ", " 0 0 "));
+            var favOld = Favorites.FromLine(favLine.Replace(" " + w1 + " " + a2, ""));
+            Check(favMoved.Weapon == 1 && favMoved.Ability == 2 && favOld.Weapon == 1 && favOld.Ability == 2 && favMoved.Name == "Mine",
+                "a saved loadout finds its weapon and ability by name too, and an older line keeps its numbers");
+            var br = new RunBreakdown();
+            br.Casts.Add(new CastMark { T = 1.5f, Id = AbilityId.Barrier });
+            var brText = new System.Text.StringBuilder();
+            br.AppendText(brText, 0);
+            string castLine = brText.ToString().Split('\n').First(l => l.StartsWith("bc "));
+            var back = new RunBreakdown();
+            back.ReadLine("bc", castLine.Split(' ').Skip(1).ToArray());
+            var oldCasts = new RunBreakdown();
+            oldCasts.ReadLine("bc", new[] { "0", "1.5:7", "2.5:Barrier" });
+            Check(castLine.Contains(":Barrier") && back.Casts.Count == 1 && back.Casts[0].Id == AbilityId.Barrier && oldCasts.Casts.Count == 1,
+                "a run file's ability casts are saved by name; an old numbered one is skipped (it may name another ability now)");
         }
         finally
         {
