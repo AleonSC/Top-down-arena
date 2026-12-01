@@ -957,6 +957,8 @@ namespace Arena
                 return;  // the Bumble Remote's Swarm Burst (BumbleRemote.cs)
             if (LocalRivetFan(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Rivet Gun's Rivet Fan (RivetGun.cs)
+            if (LocalLateAlts(me, aimAt, weaponAction, pressed && !me.Downed && me.StunT <= 0f, released, dt))
+                return;  // the Alts of the weapons that had none (LateAlts.cs)
             if (LocalBallSwirl(me, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the balls' Swirl (BallCharge.cs)
             if (SacOn(me))
@@ -1277,6 +1279,8 @@ namespace Arena
                 return;
             }
             var w = p.Weapon;
+            if (HostLateAlts(p, kind, target))
+                return;  // the Alts of the weapons that had none (LateAlts.cs)
             if (HostArcanistDash(p, kind))
                 return;  // Shard Guard and the blades' recall (Arcanist.cs)
             if (HostTessenDash(p, kind))

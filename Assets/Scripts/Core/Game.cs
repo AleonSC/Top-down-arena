@@ -1767,6 +1767,7 @@ namespace Arena
             TickBloodBlast(dt);  // BloodBlast.cs: Blood Blast's returning blood
             TickTide(dt);       // BloodBlast.cs: Crimson Tides gathering and rolling out
             TickBearClaws(dt);  // BearClaws.cs: the Bear Hug's chain, Frenzy's guard and cooldown
+            TickLateAlts(dt);   // LateAlts.cs: the Alts of the weapons that had none
             TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, chill and Absolute Zero
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place
             TickArcKnuckles(dt);  // ArcKnuckles.cs: an unused Counter Hammer fading

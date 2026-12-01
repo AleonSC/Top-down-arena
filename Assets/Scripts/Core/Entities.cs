@@ -1204,7 +1204,7 @@ namespace Arena
         public float Timer;  // time until the next charge comes back
     }
 
-    public class Player
+    public partial class Player  // (partial: the late Alts keep their fields beside their code, LateAlts.cs)
     {
         public int Id;
         public Role Role;
