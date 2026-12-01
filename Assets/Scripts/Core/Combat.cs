@@ -1333,6 +1333,7 @@ namespace Arena
                     dmg *= Modifiers.HuntedDamage;  // Hunted: the quarry hits twice as hard (Modifiers.cs)
                 dmg *= BloodDamageMult(p);   // Blood Price
                 dmg *= TitheOutput(p);       // Vein Tithe: 40% less while you hold the arena (VeinTithe.cs)
+                dmg *= LateDamageMult(p);    // Totality (LateLoot.cs)
                 if (s.ExecuteBonus > 0f && e.Hp < e.MaxHp * ExecuteBelow)
                     dmg *= 1f + s.ExecuteBonus;
                 if (s.SlowedBonus > 0f && e.SlowT > 0f && e.SlowMult < 1f)  // Graviton Rounds: slowed enemies take more

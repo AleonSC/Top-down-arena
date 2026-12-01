@@ -279,6 +279,7 @@ namespace Arena
             DrawWardenYard(t);   // the Warden's searchlight, gates and doors (WardenLook.cs)
             DrawHoldingCells(t);  // the Warden's Holding Cells and their padlocks (HoldingCellLook.cs)
             DrawPlayerSearchlights(t);
+            DrawLateLootPlayers(t);  // the last six bosses' legendaries on their players: Corona (LateLootLook.cs)
             DrawQueenFloor(t);   // the Hive Queen's wax cells, dive shadow and spray (QueenLook.cs)
             DrawReaperFloor(t);  // the Reapers' holes, lasers and reap marks (ReaperLook.cs)
             DrawHeraldFloor(t);  // the Storm Herald's rain, wind and dark sky (HeraldLook.cs)

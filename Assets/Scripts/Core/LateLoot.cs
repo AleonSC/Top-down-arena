@@ -52,6 +52,14 @@ namespace Arena
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Devourer, MaxStacks = 3, Name = "Jaws",
                 Desc = "Every 5th hit on the same enemy, the Devourer's jaws snap shut on it: 60 damage. A small enemy (120 health or less) is eaten whole, healing you 5. More stacks: every 4th hit, then every 3rd",
                 Apply = s => s.Jaws += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Eclipse, MaxStacks = 3, Name = "Echo",
+                Desc = "A little eclipse follows you. Every 12 s it casts its echoes of the other bosses in turn: the Colossus's stomp, the Lich's soul sweep, the Herald's strikes, the Singularity's pull. More stacks: every 10 s, then 8 s",
+                Apply = s => s.Echo += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Eclipse, Grants = AbilityId.Totality, Name = "Totality",
+                Desc = "New ability: the Eclipse's totality. For 4 s the dark falls round you: enemies lose track of you, and your hits deal 50% more" },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Eclipse, MaxStacks = 3, Name = "Corona",
+                Desc = "The Eclipse's ring of light circles you 70 px out: enemies in it burn (20 a second), and small enemy bullets that cross it burn away. More stacks: +10 a second and a ring 15 px wider",
+                Apply = s => s.Corona += 1 },
         };
 
         /// Their abilities (2nd, 3rd or 4th keys only). (Upgrades.Abilities gathers them.)
@@ -97,6 +105,14 @@ namespace Arena
                 Capstone = "18 damage per bullet eaten.",
                 Bot = b => b.BotDanger > 2f,
             },
+            new AbilityDef
+            {
+                Id = AbilityId.Totality,
+                Name = "Totality", Icon = "totality", Cooldown = 25f,
+                Desc = "The dark falls round you: enemies lose you, and your hits deal +50%.",
+                Capstone = "It lasts 6 s.",
+                Bot = b => b.BotDanger > 2.5f || b.HaveTarget && b.TargetD < 300f,
+            },
         };
 
         // --- Hooks ---------------------------------------------------------------------------
@@ -109,6 +125,7 @@ namespace Arena
             TickWailCooldowns(dt);  // LichLoot.cs
             TickSwallows(dt);  // DevourerLoot.cs
             TickJaws();
+            TickTotality();  // EclipseLoot.cs
             PruneOrbSplits();  // HeraldLoot.cs
             foreach (var p in Players.Values)
             {
@@ -116,6 +133,8 @@ namespace Arena
                 TickStormOrbs(p);  // HeraldLoot.cs
                 TickCalmEye(p, dt);
                 TickTunnelWorms(p);  // DevourerLoot.cs
+                TickEchoes(p);  // EclipseLoot.cs
+                TickCorona(p, dt);
             }
         }
 
@@ -142,6 +161,9 @@ namespace Arena
                     return true;
                 case MinionKind.BileBall:
                     gone = MoveBileBall(m, owner, dt);
+                    return true;
+                case MinionKind.EclipseEcho:
+                    MoveEcho(m, owner, dt);  // EclipseLoot.cs
                     return true;
             }
             return false;
@@ -173,6 +195,8 @@ namespace Arena
                     return true;  // kept on its player by TickCalmEye
                 case ZoneKind.SwallowCone:
                     return true;  // kept on its player by TickSwallows (DevourerLoot.cs)
+                case ZoneKind.Totality:
+                    return true;  // on its player (EclipseLoot.cs)
 
             }
             return false;
@@ -219,6 +243,9 @@ namespace Arena
             if (p.Stats.Jaws > 0)
                 JawsOnHit(p, e);  // DevourerLoot.cs
         }
+
+        /// Host, from HurtEnemy (a player's hit): what these cards multiply it by.
+        float LateDamageMult(Player p) => TotalityHit(p);  // EclipseLoot.cs
 
         /// Host, from KillEffects (the death sweep): the on-kill cards.
         void LateLootKill(Player p, Enemy dead)

@@ -252,6 +252,9 @@ namespace Arena
                 case AbilityId.Swallow:
                     StartSwallow(p, cap);  // DevourerLoot.cs
                     break;
+                case AbilityId.Totality:
+                    StartTotality(p, cap);  // EclipseLoot.cs
+                    break;
                 case AbilityId.Salute:
                     StartSalute(p, target, pw, cap);  // DuelistLoot.cs
                     break;

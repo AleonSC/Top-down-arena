@@ -61,6 +61,9 @@ namespace Arena
                 case MinionKind.BileBall:
                     DrawBileBall(m, t);
                     return true;
+                case MinionKind.EclipseEcho:
+                    DrawEclipseEcho(m, t);  // EclipseLootLook.cs
+                    return true;
             }
             return false;
         }
@@ -96,6 +99,9 @@ namespace Arena
                     return true;
                 case ZoneKind.SwallowCone:
                     DrawSwallowCone(z, t);  // DevourerLootLook.cs
+                    return true;
+                case ZoneKind.Totality:
+                    DrawTotalityZone(z, t);  // EclipseLootLook.cs
                     return true;
             }
             return false;

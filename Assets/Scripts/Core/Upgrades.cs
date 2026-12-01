@@ -170,6 +170,7 @@ namespace Arena
         TidalTusker,  // the Tank Summoner's fourth ultimate (TidalTusker.cs), key 3 of the lobby's Ultimate row
         Titan,
         TortoiseOracle,  // the Healer Summoner's third ultimate (TortoiseOracle.cs), key 2 of the lobby's Ultimate row
+        Totality,  // the Eclipse's legendary: a 2nd, 3rd or 4th ability (EclipseLoot.cs)
         TrojanHorse,  // the Tank Knight's second ultimate (TrojanHorse.cs), key 1 of the lobby's Ultimate row
         Tsunami,  // Tsunami (Tsunami.cs) took Arcane Surge's place (and number); Gust Gate (GustGate.cs) took Energy Ward's
         Turret,
@@ -409,6 +410,7 @@ namespace Arena
         public int WailingSpirits, GraveHands;  // the Lich's Wailing Spirits and Grave Hands stacks (LichLoot.cs)
         public int StormOrb, CalmEye;           // the Storm Herald's Storm Orb and Calm Eye stacks (HeraldLoot.cs)
         public int TunnelWorm, Jaws;            // the Devourer's Tunnel Worm and Jaws stacks (DevourerLoot.cs)
+        public int Echo, Corona;                // the Eclipse's Echo and Corona stacks (EclipseLoot.cs)
         public int TwinScythes;                 // the Twin Reapers' Twin Scythes stacks (ReaperLoot.cs)
         public float ReapBelow, ReapBossBonus;  // Final Reap: reaps regular enemies below this health; more damage to bosses below 30% (ReaperLoot.cs)  // the Hive Queen's Hive Drones (how many) and Bomber Escort (bombers a launch) (QueenLoot.cs)
         public float Lifesteal, BroodChance, ExecuteBonus, CritChance, KillHeal, ImpactSplash, SlowOnHit, SlowedBonus;

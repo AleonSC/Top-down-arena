@@ -25,6 +25,7 @@ namespace Arena
         CloneWall,  // Shadow Clone: one of nine afterimages in a wall that soaks bullets and gets shoved by players; it does nothing else (CloneWall.cs)
         ClotCrystal,  // Clot Crystals (the Healer Hemomancer's 4th choice): circles its owner and jerks at enemy bullets in reach to eat them (ClotCrystals.cs)
         Demon,  // the Demon Calling's demon: hovers at its owner's shoulder hurling fireballs (Callings.cs)
+        EclipseEcho,  // Echo (the Eclipse's legendary): casts its echoes; LinkTo the next one, Wind its wind-up (EclipseLoot.cs)
         Fairy,  // the Fairy Calling's fairy: tends the most hurt ally, healing them; untargetable (Callings.cs)
         Glyph,  // the Glyph Stylus's glyphs: a Harm and a Mend set circle the Healer Arcanist, sent to stick to enemies or allies (GlyphStylus.cs)
         Golem,
@@ -164,6 +165,7 @@ namespace Arena
         SwallowCone,  // Swallow's inhale: on its player, Aim their aim (DevourerLoot.cs)
         TearGas,
         TortoiseOracle,
+        Totality,  // Totality: the dark round its player while it lasts (EclipseLoot.cs)
         ToxicGas,
         TrojanHorse,
         Tusker,
@@ -242,6 +244,7 @@ namespace Arena
             [MinionKind.StormOrb] = new MinionDef { Name = "Storm Orb", Radius = 12f, Sides = 8, Color = new Rgba(0.63f, 0.82f, 1f), Move = MinionMove.Static, Speed = 160f },  // drifts, zaps and splits by HeraldLoot.cs
             [MinionKind.TunnelWorm] = new MinionDef { Name = "Tunnel Worm", Radius = 12f, Sides = 8, Color = new Rgba(0.88f, 0.42f, 0.48f), Move = MinionMove.Static },  // tunnels and bursts by DevourerLoot.cs
             [MinionKind.BileBall] = new MinionDef { Name = "Bile Ball", Radius = 12f, Sides = 8, Color = new Rgba(0.78f, 0.88f, 0.35f), Move = MinionMove.Static },  // flown by DevourerLoot.cs
+            [MinionKind.EclipseEcho] = new MinionDef { Name = "Echo", Radius = 11f, Sides = 8, Color = Rgba.Gold, Move = MinionMove.Static },  // floats and casts by EclipseLoot.cs
             [MinionKind.ThrownScythe] = new MinionDef { Name = "Thrown Scythe", Radius = 22f, Sides = 3, Color = new Rgba(0.85f, 0.75f, 1f), Move = MinionMove.Static,
                 Damage = 45f },  // thrown by ReaperLoot.cs
             [MinionKind.Nimbus] = new MinionDef { Name = "Nimbus", Radius = 20f, Sides = 6, Color = new Rgba(0.62f, 0.74f, 1f), Move = MinionMove.FollowOwner, Speed = 600f },  // steered to your cursor and raining by Nimbus.cs
@@ -344,6 +347,7 @@ namespace Arena
             [ZoneKind.StormRod] = new ZoneDef { Name = "Lightning Rod", Color = new Rgba(0.63f, 0.82f, 1f) },  // HeraldLoot.cs
             [ZoneKind.CalmEye] = new ZoneDef { Name = "Calm Eye", Color = new Rgba(0.63f, 0.82f, 1f) },
             [ZoneKind.SwallowCone] = new ZoneDef { Name = "Swallow", Color = new Rgba(0.78f, 0.88f, 0.35f) },  // DevourerLoot.cs
+            [ZoneKind.Totality] = new ZoneDef { Name = "Totality", Color = new Rgba(1f, 0.3f, 0.26f) },  // EclipseLoot.cs
             [ZoneKind.Claymore] = new ZoneDef { Name = "Claymore", Color = new Rgba(1f, 0.48f, 0.3f) },  // the DPS Soldier's 3rd choice (Claymore.cs): Pos the mine, Aim its facing, Radius the trigger's reach, GuardFrac its state, Marched a mastered spare blast
             [ZoneKind.Mammoth] = new ZoneDef { Name = "Mammoth Fall", Color = new Rgba(0.65f, 0.49f, 1f) },  // the DPS Summoner's third ultimate (MammothFall.cs): Pos the mammoth, Origin where it lands, Radius the shockwave, Aim its heading, Side its prey
             [ZoneKind.ArmorDrop] = new ZoneDef { Name = "Armor Drop", Color = new Rgba(0.62f, 0.85f, 1f) },  // the Tank Soldier's fourth ultimate (ArmorDrop.cs): Pos the crate, Radius the landing's blast; its timer gives the phase (flare, landing, open, fold)

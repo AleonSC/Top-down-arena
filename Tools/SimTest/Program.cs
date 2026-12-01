@@ -335,6 +335,7 @@ static partial class Program
         Test("lichloot", "the Lich's legendaries: Wailing Spirits, Bone Prison, Grave Hands", () => LichLootTest(Dt)),
         Test("heraldloot", "the Storm Herald's legendaries: Storm Orb, Rod Cage, Calm Eye", () => HeraldLootTest(Dt)),
         Test("devourerloot", "the Devourer's legendaries: Tunnel Worm, Swallow, Jaws", () => DevourerLootTest(Dt)),
+        Test("eclipseloot", "the Eclipse's legendaries: Echo, Totality, Corona", () => EclipseLootTest(Dt)),
         Test("queenloot", "the Hive Queen's legendaries: Hive Drones, Royal Dive, Bomber Escort", () => QueenLootTest(Dt)),
         Test("captain", "the Riot Captain: its shield, the charge into a wall, the whistle, its attacks, its room over the network; its room turns up on a cycle's fifth wave", () => RiotCaptainTest(Dt), () => MiniRoomWaveTest(Dt)),
         Test("guardswing", "the riot Guard swings its baton fast, forehand then backhand, only when you're close and without stopping", () => GuardSwingTest(Dt)),

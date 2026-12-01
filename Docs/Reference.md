@@ -196,6 +196,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Starburst | Tank | card | 9 s | - | Fires 48 shots instead of 24. | Fire a ring of heavy shots. |
 | Stun Gun | Tank | card | 14 s | - | Nine shots instead of six. | Your next shots are stun bolts. |
 | Swallow | Tank | card | 14 s | - | 18 damage per bullet eaten. | Eat the enemy bullets ahead of you, then spit them back as one bile ball. |
+| Totality | Tank | card | 25 s | - | It lasts 6 s. | The dark falls round you: enemies lose you, and your hits deal +50%. |
 | Turret | Tank | card | 20 s | - | Deploys two turrets. | Deploy a turret that shoots for a while. |
 | Mend Pulse | Healer | 1st, choice 1 | 10 s | - | Also erases enemy bullets within its range. | Heal everyone nearby and revive downed allies. |
 | Adrenaline Shot | Healer | 1st, choice 2 | 14 s | - | Also gives the nearest other ally within 250 px a half-length (4 s) dose. | Boost a player's speed and fire rate and cut their damage taken. |

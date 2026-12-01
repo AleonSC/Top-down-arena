@@ -359,6 +359,20 @@ static partial class Shot {
       host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = j + new V2(r, -r * 0.6f), Pos2 = j + new V2(-r, -r * 0.6f), Color = tooth, Radius = -9f, Dur = 0.4f, T = 0.08f });
       host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = j + new V2(-r, r * 0.6f), Pos2 = j + new V2(r, r * 0.6f), Color = tooth, Radius = -9f, Dur = 0.4f, T = 0.08f });
     }
+    if (Environment.GetEnvironmentVariable("ECLIPSELOOT") != null) {
+      // The Eclipse's legendaries: the Echo winding up its Lich echo (ECLIPSELOOT=<wind 0-1>), your Corona, and a teammate
+      // in their Totality.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Echo")); host.Game.GrantUpgrade(1, UL("Totality")); host.Game.GrantUpgrade(1, UL("Corona"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(520f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      string ev = Environment.GetEnvironmentVariable("ECLIPSELOOT");
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.EclipseEcho) { m.Pos = m.Disp = me.Pos + new V2(-40f, -45f); m.Wind = ev == "1" ? 0.7f : float.Parse(ev); m.LinkTo = 1; }
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      var dark = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.Totality, me, me.Pos + new V2(420f, 0f), Game.DarkReach, Game.DarkTime });
+      dark.T = 2.6f;
+    }
     if (Environment.GetEnvironmentVariable("IMPLODE") != null) {
       // Implosion: the cursor on an enemy (its target marker), and implosions going off at IMPLODE=<0..1> of the way through.
       me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.Implosion); me.Kit = Kit.Hemomancer; host.Game.Bot = false;
