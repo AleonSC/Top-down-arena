@@ -2,7 +2,7 @@ using System; using UnityEngine;
 using Arena;
 
 // PROPSHEET=1: every prop and pickup in a row in front of you (Game/Views/Models/PropModels.cs): a crate, a heavy crate (worn
-// to a quarter), a barrel, a health barrel, a pot, a chest closed and one open; below them gold coins, vector pickups and orbs
+// to a quarter), a barrel, a pot, a chest closed and one open; below them gold coins, vector pickups and orbs
 // (green, blood, big). Use with VIEW=3d ZOOM=3 or FPV=0, e.g. PROPSHEET=1 VIEW=3d ZOOM=3 shot.sh x hud 3 1 1.
 static partial class Shot {
   static void PropsScene() {
@@ -13,12 +13,12 @@ static partial class Shot {
     V2 home = new V2(800f, 640f);
     foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(200f, 800f);
     me.Pos = me.Disp = home; me.Aim = -MathX.Pi / 2f;
-    var kinds = new[] { PropKind.Crate, PropKind.HeavyCrate, PropKind.Barrel, PropKind.HealthBarrel, PropKind.Pot, PropKind.Chest, PropKind.Chest };
+    var kinds = new[] { PropKind.Crate, PropKind.HeavyCrate, PropKind.Barrel, PropKind.Pot, PropKind.Chest, PropKind.Chest };
     for (int i = 0; i < kinds.Length; i++) {
       var p = new Prop { Id = 9100 + i, Kind = kinds[i], Pos = new V2(520f + i * 80f, 470f), Age = 5f };
       p.Hp = p.MaxHp = 4f;
       if (kinds[i] == PropKind.HeavyCrate) p.Hp = 1f;
-      if (i == 6) p.Open = true;
+      if (i == 5) p.Open = true;
       gm.Props[p.Id] = p;
     }
     int id = 9200;

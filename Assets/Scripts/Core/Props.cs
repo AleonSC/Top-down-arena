@@ -10,9 +10,8 @@ namespace Arena
     ///   smashing crates and setting off other barrels.
     /// Chest: rare treasure. Touch it to open it: every player gets their own item (an upgrade card or a legendary),
     ///   which only they can see. Walk onto it, then take it (G) or discard it (X). The wave waits for both.
-    /// HealthBarrel: boss fights only. A green barrel with a white cross drops in now and then; shoot it or walk
-    ///   into it and it breaks into health orbs.
-    /// Pot is retired (no longer placed or drawn); its slot stays so the wire numbers don't move.
+    /// Pot and HealthBarrel are retired (no longer placed or drawn; health barrels went in Dec 2026); their slots stay
+    /// so the wire numbers don't move.
     public enum PropKind : byte { Crate, HeavyCrate, Pot, Barrel, Chest, HealthBarrel }
 
     /// What a chest holds, and so how it looks (Game/ChestLooks.cs). A wave's chest is Upgrade (everyone's own card);
@@ -107,7 +106,7 @@ namespace Arena
 
         // --- Shapes ---------------------------------------------------------------------------------
 
-        public static bool Round(Prop p) => p.Kind == PropKind.Barrel || p.Kind == PropKind.HealthBarrel;
+        public static bool Round(Prop p) => p.Kind == PropKind.Barrel;
         public static float PropRadius(Prop p) => BarrelR;
         public static float HalfW(PropKind k) => k == PropKind.Crate ? CrateSize / 2f : k == PropKind.HeavyCrate ? HeavyCrateSize / 2f : k == PropKind.Chest ? ChestW / 2f : BarrelR;
         public static float HalfH(PropKind k) => k == PropKind.Chest ? ChestH / 2f : HalfW(k);
@@ -116,10 +115,8 @@ namespace Arena
         /// Crates and barrels come with the arena (its floor plan and the wave's cover): already standing, no drop-in.
         public static bool NoDropIn(PropKind k) => k == PropKind.Crate || k == PropKind.HeavyCrate || k == PropKind.Barrel;
         public static bool IsCrate(Prop p) => p.Kind == PropKind.Crate || p.Kind == PropKind.HeavyCrate;
-        /// You can't walk through it (health barrels smash instead; an open chest is just treasure).
-        public static bool Solid(Prop p) => p.Kind != PropKind.HealthBarrel && !(p.Kind == PropKind.Chest && p.Open);
-        /// Breaks when you walk into it or shoot it (your shots carry on).
-        static bool Smashable(Prop p) => p.Kind == PropKind.HealthBarrel;
+        /// You can't walk through it (an open chest is just treasure).
+        public static bool Solid(Prop p) => !(p.Kind == PropKind.Chest && p.Open);
 
         public static bool PropCovers(Prop p, V2 pos, float pad)
         {
@@ -391,12 +388,12 @@ namespace Arena
                 TryAdd(PropKind.Barrel);
         }
 
-        /// Anything left outside the arena (Narrow Pass's walls closing in) goes, and the boss fight's health barrels.
+        /// Anything left outside the arena (Narrow Pass's walls closing in) goes.
         void ClearStrayProps()
         {
             var outside = new List<int>();
             foreach (var p in Props.Values)
-                if (p.Kind == PropKind.HealthBarrel || ClampToArena(p.Pos, Math.Max(HalfW(p), HalfH(p))).DistanceTo(p.Pos) > 0.5f)
+                if (ClampToArena(p.Pos, Math.Max(HalfW(p), HalfH(p))).DistanceTo(p.Pos) > 0.5f)
                     outside.Add(p.Id);
             foreach (int id in outside)
                 Props.Remove(id);
@@ -519,54 +516,12 @@ namespace Arena
             Loots.Clear();
             lootSent.Clear();
             nextPropId = nextLootId = 1;
-            bossBarrelT = BossBarrelFirst;
-        }
-
-        // --- Health barrels in boss fights (host) ---------------------------------------------------
-
-        const float BossBarrelFirst = 15f, BossBarrelMin = 18f, BossBarrelMax = 26f;
-        const int BossBarrelCap = 2, BossBarrelOrbs = 2;
-        float bossBarrelT = BossBarrelFirst;
-
-        /// While a boss is up, a health barrel drops in every 18-26 s (the first after 15 s), two at most at once,
-        /// somewhere clear of the players and the boss.
-        void TickBossBarrels(float dt)
-        {
-            if (!PropsOn || !ModeRules.Extras || ShowcaseMode || State != MatchState.Fighting || !BossNow)
-            {
-                bossBarrelT = BossBarrelFirst;
-                return;
-            }
-            Enemy boss = null;
-            foreach (var e in Enemies.Values)
-                if (e.Def.IsBoss && e.Hp > 0f)
-                {
-                    boss = e;
-                    break;
-                }
-            if (boss == null || (bossBarrelT -= dt) > 0f)
-                return;
-            bossBarrelT = Rand(BossBarrelMin, BossBarrelMax);
-            int up = 0;
-            foreach (var p in Props.Values)
-                if (p.Kind == PropKind.HealthBarrel)
-                    up++;
-            if (up >= BossBarrelCap)
-                return;
-            for (int i = 0; i < 30; i++)
-            {
-                V2 at = RandomInArena(120f);
-                if (at.CloserThan(boss.Pos, boss.Radius + 120f) || !SpotClear(at, BarrelR, 120f))
-                    continue;
-                AddProp(PropKind.HealthBarrel, at);
-                return;
-            }
         }
 
         // --- Hits (host) ----------------------------------------------------------------------------
 
         /// In Collide, for each bullet: does a prop stop it? Crates stop enemy shots (each one wears it down), barrels
-        /// stop every shot and go off, health barrels smash under your shots (which carry on).
+        /// stop every shot and go off.
         bool PropStops(Bullet b)
         {
             bool enemy = Defs.IsEnemyShot(b.Kind);
@@ -586,10 +541,6 @@ namespace Arena
                     case PropKind.Barrel:
                         LightBarrel(p, enemy ? 0 : b.Owner, BarrelFuse);
                         return true;
-                    case PropKind.HealthBarrel:
-                        if (!enemy)
-                            p.Hp = 0f;  // smashed; the shot carries on
-                        continue;
                 }
             }
             return false;
@@ -604,7 +555,7 @@ namespace Arena
             BroadcastFx(FxKind.Spark, p.Pos, new Rgba(1f, 0.6f, 0.2f), 20f, fuse, Sfx.Hit);
         }
 
-        /// Your blasts (grenades, Explosive Rounds, flak) set barrels off and smash health barrels in reach.
+        /// Your blasts (grenades, Explosive Rounds, flak) set barrels off in reach.
         void PropBlast(V2 at, float radius, int owner)
         {
             if (Props.Count == 0 || owner == 0)
@@ -615,14 +566,12 @@ namespace Arena
                     continue;
                 if (p.Kind == PropKind.Barrel)
                     LightBarrel(p, owner, BarrelChainFuse);
-                else if (Smashable(p))
-                    p.Hp = 0f;
             }
         }
 
         readonly List<Prop> propsGone = new List<Prop>();
 
-        /// Host, each tick: fuses, touches (health barrels smash, chests open), breaks and blasts; items whose owner left go.
+        /// Host, each tick: fuses, touches (chests open), breaks and blasts; items whose owner left go.
         void TickProps(float dt)
         {
             if (Props.Count == 0 && Loots.Count == 0)
@@ -638,15 +587,12 @@ namespace Arena
                     propsGone.Add(p);
                     continue;
                 }
-                if (p.Hp > 0f && (Smashable(p) || p.Kind == PropKind.Chest && !p.Open))
+                if (p.Hp > 0f && p.Kind == PropKind.Chest && !p.Open)
                     foreach (var pl in Players.Values)
                     {
                         if (pl.Downed || !PropCovers(p, pl.Pos, pl.Def.HitR + PropPad + (p.Kind == PropKind.Chest ? ChestTouch : 0f)))
                             continue;
-                        if (Smashable(p))
-                            p.Hp = 0f;
-                        else
-                            OpenChest(p);
+                        OpenChest(p);
                         break;
                     }
                 if (p.Hp <= 0f)
@@ -681,11 +627,6 @@ namespace Arena
                     break;
                 case PropKind.Barrel:
                     ExplodeBarrel(p);
-                    break;
-                case PropKind.HealthBarrel:
-                    BroadcastFx(FxKind.Debris, p.Pos, new Rgba(0.35f, 0.75f, 0.4f), 30f, 0.45f, Sfx.PickupBig);
-                    for (int i = 0; i < BossBarrelOrbs; i++)
-                        SpawnOrb(p.Pos + V2.FromAngle(rng.Next(360) * MathX.Pi / 180f) * 14f, false);
                     break;
                 case PropKind.Chest:
                     BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.85f, 0.4f, 0.6f), 34f, 0.4f, Sfx.None);

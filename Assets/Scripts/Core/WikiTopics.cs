@@ -81,7 +81,6 @@ namespace Arena
             new Thing("Crate", false, (int)PropKind.Crate, "Cover: enemy shots stop at it and wear it down; your shots fly over it. Solid to walk into."),
             new Thing("Heavy crate", false, (int)PropKind.HeavyCrate, "A crate that takes twice the hits: cover from enemy shots, solid to walk into."),
             new Thing("Barrel", false, (int)PropKind.Barrel, "Rare. Any shot sets it fizzing; 0.4 s later it blows up, hurting enemies (a lot) and players (a little), smashing crates and setting off other barrels."),
-            new Thing("Health barrel", false, (int)PropKind.HealthBarrel, "Boss fights only: a green barrel with a white cross drops in now and then; shoot it or walk into it and it breaks into health orbs."),
             new Thing("Upgrade chest", true, (int)ChestKind.Upgrade, "A wave's rare treasure: touch it to open it, and every player gets their own item (an upgrade card or a legendary) that only they can see. Walk onto it, then take it (Interact) or discard it. The wave waits for both."),
             new Thing("Gold chest", true, (int)ChestKind.Gold, "An Expanding arena chest: a burst of coins."),
             new Thing("Piece chest", true, (int)ChestKind.Piece, "The orange chest that gives every player a piece card."),

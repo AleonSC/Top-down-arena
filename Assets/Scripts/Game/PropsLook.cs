@@ -49,9 +49,6 @@ namespace Arena
                     case PropKind.Barrel:
                         DrawBarrel(p, at, a, t);  // looks A (Hologram) when Visual effects are on
                         break;
-                    case PropKind.HealthBarrel:
-                        DrawHealthBarrel(p, at, a, t);
-                        break;
                     case PropKind.Chest:
                         DrawChest(p, at, a, t);
                         break;
@@ -331,7 +328,11 @@ namespace Arena
             if (lit)
                 c += new V2(Mathf.Sin(t * 90f), Mathf.Cos(t * 77f)) * 1.5f;
             if (fxOn)
+            {
+                if (!lit)  // a slight red glow that pulses, so a barrel reads as danger from across the arena
+                    Circle(c, r * 2.1f, new Rgba(1f, 0.25f, 0.2f, (0.05f + 0.07f * (0.5f + 0.5f * Mathf.Sin(t * 3.2f + p.Id))) * a), 22);
                 DrawBarrelHolo(c, r, a);
+            }
             else
             {
             Circle(c, r, BarrelRed.Darkened(0.4f).WithAlpha(a), 22);
@@ -359,35 +360,6 @@ namespace Arena
                     Line(c + new V2(0f, -r) + d * 2f, c + new V2(0f, -r) + d * 7f, 1.5f, new Rgba(1f, 0.85f, 0.4f, 0.9f));
                 }
             }
-        }
-
-        /// A boss fight's health barrel: green with iron hoops and a white cross on the lid, glowing softly so it
-        /// shows through the bullets.
-        void DrawHealthBarrel(Prop p, V2 c, float a, float t)
-        {
-            float r = Game.BarrelR, pulse = 0.5f + 0.5f * Mathf.Sin(t * 3.5f + p.Id);
-            var green = new Rgba(0.25f, 0.68f, 0.35f);
-            Circle(c, r + 8f + 3f * pulse, new Rgba(0.4f, 1f, 0.5f, (0.08f + 0.07f * pulse) * a), 24);
-            if (fxOn)
-            {
-                var hg = new Rgba(0.36f, 1f, 0.54f, a);
-                HoloDisc(c, r, hg.WithAlpha(0.09f * a), new Rgba(0.59f, 1f, 0.7f, 0.10f * a));
-                GlowArc(c, r, 1.8f, hg, 32);
-                GlowArc(c, r - 4f, 1f, hg.WithAlpha(0.7f * a), 28);
-                var wh = new Rgba(1f, 1f, 1f, a);
-                FillRect(c.X - 5.5f, c.Y - 10.5f, 11f, 21f, wh.WithAlpha(0.12f * a));
-                FillRect(c.X - 10.5f, c.Y - 5.5f, 21f, 11f, wh.WithAlpha(0.12f * a));
-                FillRect(c.X - 2.5f, c.Y - 7.5f, 5f, 15f, wh);
-                FillRect(c.X - 7.5f, c.Y - 2.5f, 15f, 5f, wh);
-                return;
-            }
-            Circle(c, r, green.Darkened(0.45f).WithAlpha(a), 22);
-            Circle(c, r - 2f, green.WithAlpha(a), 22);
-            Arc(c, r - 4f, 2f, PropIron.WithAlpha(a), 22);
-            Circle(c + new V2(-r * 0.35f, -r * 0.35f), r * 0.35f, new Rgba(0.6f, 0.95f, 0.65f, 0.25f * a), 12);  // a sheen
-            var white = new Rgba(1f, 1f, 1f, a);
-            FillRect(c.X - 2.5f, c.Y - 7.5f, 5f, 15f, white);
-            FillRect(c.X - 7.5f, c.Y - 2.5f, 15f, 5f, white);
         }
 
         void DrawChest(Prop p, V2 c, float a, float t)
