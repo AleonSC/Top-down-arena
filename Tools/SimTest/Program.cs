@@ -186,9 +186,21 @@ static partial class Program
     {
         int ghosts = 0;
         foreach (var b in s[1].Game.Bullets.Values)
-            if (!s[0].Game.Bullets.ContainsKey(b.Id))
+            if (IsGhost(s, b))
                 ghosts++;
         return ghosts;
+    }
+
+    /// A client bullet the host doesn't have, unless the client drops it itself on its next tick: it leaves the arena
+    /// (MoveBullets' edge, 40 px out on an open arena), which the host, a tick ahead, has already seen.
+    static bool IsGhost(Session[] s, Bullet b)
+    {
+        if (s[0].Game.Bullets.ContainsKey(b.Id))
+            return false;
+        var g = s[1].Game;
+        float m = g.Walled ? 0f : 40f;
+        V2 n = b.Pos + b.Vel * Dt, lo = g.ArenaMin, hi = g.ArenaMax;
+        return !(n.X < lo.X - m || n.Y < lo.Y - m || n.X > hi.X + m || n.Y > hi.Y + m);
     }
 
     static bool BossAlive(Session s)
