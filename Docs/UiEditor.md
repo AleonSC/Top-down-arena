@@ -67,6 +67,9 @@ one line per tunable or element, loaded at start. `Tools/UiEdits/fold.py` writes
    (`menu.panel`), for the pause and the lobby's Esc menu alike.
 10. **SAMPLE for every screen but the lobby**: the corner HUD, the picker (three cards, which one is picked) and the shop
    (a shelf of four) from the made-up game; the pause menu or its Settings drawn settled, never clickable.
+11. **The other Esc-menu windows** (Dec 1): How to play, Records and the Quit question share `menu.cab` / `menu.panel`;
+   SAMPLE shows each (MENU, SETTINGS, HOW TO, RECORDS, QUIT); show words `main`, `settings`, `howto`, `records`, `quit` put an
+   element on one window (the editor applies them while editing too, so each window shows its own).
 
 ## As built
 
