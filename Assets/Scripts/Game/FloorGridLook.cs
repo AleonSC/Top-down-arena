@@ -94,7 +94,73 @@ namespace Arena
                 foreach (var t in game.RoomTrapList)
                     if (t.Kind != TrapKind.Turret)  // (a turret sits in its wall)
                         AddRigid(t.Pos.X, t.Pos.Y, t.HalfX, t.HalfY, false);
+            FileFloorRigid();
         }
+
+        // floorRigid filed in square cells (each one listed in every cell within FloorStiffR of it), so FloorGive checks only
+        // the few near a point instead of every wall in view (a grown map shows hundreds; the floor asks thousands of times a frame).
+        float rigidCell = 64f, rigidX0, rigidY0;
+        int rigidCols, rigidRows;
+        int[] rigidStart = new int[1], rigidItems = new int[0];
+
+        void RigidCells(FloorRigid r, out int cx0, out int cy0, out int cx1, out int cy1)
+        {
+            float x0 = r.Round ? r.X0 - r.R : r.X0, x1 = r.Round ? r.X0 + r.R : r.X1;
+            float y0 = r.Round ? r.Y0 - r.R : r.Y0, y1 = r.Round ? r.Y0 + r.R : r.Y1;
+            cx0 = Mathf.Clamp((int)((x0 - FloorStiffR - rigidX0) / rigidCell), 0, rigidCols - 1);
+            cx1 = Mathf.Clamp((int)((x1 + FloorStiffR - rigidX0) / rigidCell), 0, rigidCols - 1);
+            cy0 = Mathf.Clamp((int)((y0 - FloorStiffR - rigidY0) / rigidCell), 0, rigidRows - 1);
+            cy1 = Mathf.Clamp((int)((y1 + FloorStiffR - rigidY0) / rigidCell), 0, rigidRows - 1);
+        }
+
+        void FileFloorRigid()
+        {
+            rigidCols = rigidRows = 0;
+            if (floorRigid.Count == 0)
+                return;
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            foreach (var r in floorRigid)
+            {
+                x0 = Mathf.Min(x0, r.Round ? r.X0 - r.R : r.X0); x1 = Mathf.Max(x1, r.Round ? r.X0 + r.R : r.X1);
+                y0 = Mathf.Min(y0, r.Round ? r.Y0 - r.R : r.Y0); y1 = Mathf.Max(y1, r.Round ? r.Y0 + r.R : r.Y1);
+            }
+            // (the view box when following you; an edge wall can reach far past it)
+            x0 = Mathf.Max(x0, rigidLo.X) - FloorStiffR; y0 = Mathf.Max(y0, rigidLo.Y) - FloorStiffR;
+            x1 = Mathf.Min(x1, rigidHi.X) + FloorStiffR; y1 = Mathf.Min(y1, rigidHi.Y) + FloorStiffR;
+            rigidCell = Mathf.Max(64f, Mathf.Max(x1 - x0, y1 - y0) / 96f);  // (at most ~96 x 96 cells)
+            rigidX0 = x0;
+            rigidY0 = y0;
+            rigidCols = Mathf.Max(1, Mathf.CeilToInt((x1 - x0) / rigidCell));
+            rigidRows = Mathf.Max(1, Mathf.CeilToInt((y1 - y0) / rigidCell));
+            int n = rigidCols * rigidRows;
+            if (rigidStart.Length < n + 1)
+                rigidStart = new int[n + 1];
+            System.Array.Clear(rigidStart, 0, n + 1);
+            for (int i = 0; i < floorRigid.Count; i++)  // count each cell's, then lay them out (cell c's are rigidItems[start[c]..start[c+1]])
+            {
+                RigidCells(floorRigid[i], out int cx0, out int cy0, out int cx1, out int cy1);
+                for (int cy = cy0; cy <= cy1; cy++)
+                    for (int cx = cx0; cx <= cx1; cx++)
+                        rigidStart[cy * rigidCols + cx + 1]++;
+            }
+            for (int c = 0; c < n; c++)
+                rigidStart[c + 1] += rigidStart[c];
+            if (rigidItems.Length < rigidStart[n])
+                rigidItems = new int[rigidStart[n] * 2];
+            var fill = rigidFill;
+            if (fill.Length < n)
+                fill = rigidFill = new int[n * 2];
+            System.Array.Copy(rigidStart, fill, n);
+            for (int i = 0; i < floorRigid.Count; i++)
+            {
+                RigidCells(floorRigid[i], out int cx0, out int cy0, out int cx1, out int cy1);
+                for (int cy = cy0; cy <= cy1; cy++)
+                    for (int cx = cx0; cx <= cx1; cx++)
+                        rigidItems[fill[cy * rigidCols + cx]++] = i;
+            }
+        }
+
+        int[] rigidFill = new int[0];
 
         V2 rigidLo, rigidHi;  // GatherFloorRigid's view box
 
@@ -118,9 +184,16 @@ namespace Arena
         /// How freely the floor bends at (x, y): 0 on or in a wall, pillar, trap or pit, easing up to 1 FloorStiffR px off.
         float FloorGive(float x, float y)
         {
+            if (rigidCols == 0)
+                return 1f;
+            int cx = (int)Mathf.Floor((x - rigidX0) / rigidCell), cy = (int)Mathf.Floor((y - rigidY0) / rigidCell);
+            if (cx < 0 || cy < 0 || cx >= rigidCols || cy >= rigidRows)
+                return 1f;  // (nothing within FloorStiffR: the cells reach that far past every one)
+            int c = cy * rigidCols + cx;
             float best = FloorStiffR * FloorStiffR;
-            foreach (var r in floorRigid)
+            for (int k = rigidStart[c], end = rigidStart[c + 1]; k < end; k++)
             {
+                var r = floorRigid[rigidItems[k]];
                 float d2;
                 if (r.Round)
                 {

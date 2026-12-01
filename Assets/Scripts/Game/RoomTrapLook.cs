@@ -36,7 +36,19 @@ namespace Arena
         {
             var b = RoomTraps.LaserBeam(tr, clock);
             DrawGauntletBeam(b, t, i, 0.85f + 0.15f * Mathf.Sin(t * 18f));
-            foreach (var end in new[] { tr.Pos, tr.To })
+            if (tr.Motion == CellLayout.LaserSweep)  // (the rails its emitters slide along)
+                foreach (var end in new[] { tr.Pos, tr.To })
+                {
+                    V2 d = tr.To - tr.Pos, n = new V2(d.Y, -d.X) / Mathf.Max(d.Length, 0.01f);
+                    Line(end, end + n * tr.Amount, 3f, LaserRed.WithAlpha(0.3f));
+                }
+            if (tr.Motion == CellLayout.LaserSpin)  // (its hub)
+            {
+                V2 hub = (tr.Pos + tr.To) * 0.5f;
+                Circle(hub, 12f, new Rgba(0.08f, 0.1f, 0.14f, 0.95f), 16);
+                Arc(hub, 13f, 2.5f, LaserRed.WithAlpha(b.Live ? 0.9f : 0.35f), 16);
+            }
+            foreach (var end in new[] { b.A, b.B })
             {
                 Circle(end, 9f, new Rgba(0.08f, 0.1f, 0.14f, 0.95f), 14);
                 Arc(end, 10f, 2.5f, LaserRed.WithAlpha(b.Live ? 0.9f : 0.35f + 0.5f * b.Warm), 14);
@@ -178,76 +190,113 @@ namespace Arena
             return q + off;
         }
 
+        // A free-standing turret fits one floor tile (RoomTraps.Tile, 50 px): the plate's radius (its feet tucked inside) and the barrel's reach.
+        const float FreeR = 20f, FreeBarrel = 22f;
+
         void DrawTrapTurret(V2 home, float t)
         {
             float hp = game.TurretHpFrac(home), ago = game.TurretHitAgo(home);
             float hit = Mathf.Clamp01(1f - ago / 0.2f);  // 1 at the moment of a hit, gone in 0.2 s
             V2 c = home + new V2(Mathf.Sin(ago * 95f + home.X), Mathf.Cos(ago * 83f + home.Y)) * (3.5f * hit);  // it shudders
-            float aim = t * 0.5f + home.X * 0.01f, best = RoomTraps.TurretRange * RoomTraps.TurretRange;
+            int ammo = game.TurretAmmoLeft(home);
+            float aim = ammo > 0 ? t * 0.5f + home.X * 0.01f : home.X * 0.01f, best = RoomTraps.TurretRange * RoomTraps.TurretRange;
             bool locked = false;
+            V2 target = home;
             foreach (var p in game.Players.Values)
             {
                 float d = (p.Pos - c).LengthSq;
-                if (!p.Downed && d < best) { best = d; aim = (p.Pos - c).Angle; locked = true; }
+                if (ammo > 0 && !p.Downed && d < best && game.TurretSees(home, p.Pos)) { best = d; aim = (p.Pos - c).Angle; locked = true; target = p.Pos; }
             }
             for (int k = 0; k < 4; k++)
             {
-                var f = c + V2.FromAngle(MathX.Tau / 8f + k * MathX.Tau / 4f) * 27f;
-                FillRect(f.X - 6f, f.Y - 6f, 12f, 12f, RoomTrapRed.WithAlpha(0.1f));
-                NodeFrame(f.X - 6f, f.Y - 6f, 12f, 12f, 1.5f, RoomTrapRed.WithAlpha(0.75f));
+                var f = c + V2.FromAngle(MathX.Tau / 8f + k * MathX.Tau / 4f) * 19f;
+                FillRect(f.X - 5f, f.Y - 5f, 10f, 10f, RoomTrapRed.WithAlpha(0.1f));
+                NodeFrame(f.X - 5f, f.Y - 5f, 10f, 10f, 1.5f, RoomTrapRed.WithAlpha(0.75f));
             }
-            Circle(c, 25f, RoomTrapRed.WithAlpha(0.07f), 24);  // see-through, the floor showing: a glowing rim
-            Arc(c, 25f, 6f, RoomTrapRed.WithAlpha(0.1f), 24);
-            Arc(c, 25f, 2f, RoomTrapRed.Mix(new Rgba(1f, 1f, 1f), hit).WithAlpha(0.95f), 24);
+            Circle(c, FreeR, RoomTrapRed.WithAlpha(0.07f), 24);  // see-through, the floor showing: a glowing rim
+            Arc(c, FreeR, 5f, RoomTrapRed.WithAlpha(0.1f), 24);
+            Arc(c, FreeR, 2f, RoomTrapRed.Mix(new Rgba(1f, 1f, 1f), hit).WithAlpha(0.95f), 24);
             var dir = V2.FromAngle(aim);
             var side = new V2(-dir.Y, dir.X);
             for (int s = -1; s <= 1; s += 2)
-                GlowLine(c + side * (4.5f * s) + dir * 6f, c + side * (4.5f * s) + dir * 32f, 1.6f, RoomTrapRed.WithAlpha(0.95f));
-            Circle(c, 12f, RoomTrapRed.WithAlpha(0.12f), 16);
-            Arc(c, 12f, 2f, RoomTrapRed, 16);
+                GlowLine(c + side * (3.5f * s) + dir * 5f, c + side * (3.5f * s) + dir * FreeBarrel, 1.5f, RoomTrapRed.WithAlpha(0.95f));
+            Circle(c, 9f, RoomTrapRed.WithAlpha(0.12f), 16);
+            Arc(c, 9f, 2f, RoomTrapRed, 16);
             if (hit > 0f)  // a white flash over the plate
-                Circle(c, 25f, new Rgba(1f, 1f, 1f, 0.55f * hit), 24);
+                Circle(c, FreeR, new Rgba(1f, 1f, 1f, 0.55f * hit), 24);
 
             // Damage shows on the plate: cracks, then smoke, then sparks and a glow of heat.
             if (hp < 0.66f)
             {
-                Line(c + new V2(-14f, -9f), c + new V2(-3f, 1f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
-                Line(c + new V2(-3f, 1f), c + new V2(2f, 12f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
+                Line(c + new V2(-11f, -7f), c + new V2(-2f, 1f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
+                Line(c + new V2(-2f, 1f), c + new V2(2f, 10f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
             }
             if (hp < 0.33f)
             {
-                Line(c + new V2(13f, -10f), c + new V2(5f, -1f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
-                Line(c + new V2(5f, -1f), c + new V2(9f, 11f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
-                Circle(c, 25f, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24);
+                Line(c + new V2(10f, -8f), c + new V2(4f, -1f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
+                Line(c + new V2(4f, -1f), c + new V2(7f, 9f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
+                Circle(c, FreeR, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24);
             }
             if (hp < 0.5f)
                 for (int k = 0; k < 3; k++)  // smoke drifting up
                 {
                     float ph = (t * 0.7f + k / 3f) % 1f;
-                    Circle(c + new V2(Mathf.Sin(ph * 6f + k * 2f) * 5f, -20f - ph * 34f), 4f + ph * 8f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
+                    Circle(c + new V2(Mathf.Sin(ph * 6f + k * 2f) * 5f, -16f - ph * 30f), 3f + ph * 7f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
                 }
             if (ago < 0.35f)  // sparks fly off the hit
                 for (int k = 0; k < 7; k++)
                 {
                     float a = (home.X * 0.37f + k * 0.9f + (k % 2) * 2.1f) * 1.7f;
-                    float run = 18f + ago * 190f * (0.6f + 0.15f * (k % 3));
+                    float run = 14f + ago * 190f * (0.6f + 0.15f * (k % 3));
                     Line(c + V2.FromAngle(a) * run, c + V2.FromAngle(a) * (run + 8f), 2f, new Rgba(1f, 0.8f, 0.4f, 1f - ago / 0.35f));
                 }
 
+            if (ammo <= 0)  // out of ammo: dark, the barrel still
+                Circle(c, FreeR + 1f, new Rgba(0.02f, 0.01f, 0.03f, 0.55f), 24);
+            else
+                DrawTurretLaser(c + dir * (FreeBarrel + 2f), dir, locked, target, t);
+            DrawTurretGauges(new V2(c.X, c.Y - 30f), hp, hit, ammo);
+        }
+
+        /// A turret's laser pointer: a thin red beam from the muzzle to the first wall or cover in its way, or to the player it has
+        /// in sight (brighter, a dot on you and a pulsing muzzle: it fires only along a clear line).
+        void DrawTurretLaser(V2 muzzle, V2 dir, bool locked, V2 target, float t)
+        {
+            V2 end = locked ? target : game.TurretLaserEnd(muzzle, dir, RoomTraps.TurretRange);
+            float a = locked ? 1f : 0.55f;
+            Line(muzzle, end, 3f, RoomTrapRed.WithAlpha(0.12f * a));
+            Line(muzzle, end, 1f, RoomTrapRed.Mix(Rgba.White, 0.25f).WithAlpha(0.7f * a));
+            float flash = 0.5f + 0.5f * Mathf.Sin(t * 20f);
+            Circle(end, locked ? 3f + 1.5f * flash : 2.5f, RoomTrapRed.Mix(Rgba.White, 0.4f).WithAlpha(locked ? 0.9f : 0.6f), 10);
+            Circle(end, locked ? 7f : 5f, RoomTrapRed.WithAlpha(0.15f * a), 12);
+            if (locked)
+                Circle(muzzle, 3.5f + 2f * flash, new Rgba(1f, 0.8f, 0.7f, 0.35f + 0.4f * flash), 10);
+        }
+
+        /// A turret's bars, centred on `b`: its health (once hurt) and, under it, its ammo left (once it has fired; empty: a dark slot).
+        void DrawTurretGauges(V2 b, float hp, float hit, int ammo)
+        {
+            const float bw = 28f, bh = 3.5f, ah = 2f;
+            float x = b.X - bw / 2f, y = b.Y - bh / 2f;
             if (hp < 1f)
             {
-                float flashT = hit;
-                float bw = 46f, bh = 6f, bx = c.X - bw / 2f, by = c.Y - 46f;
-                FillRect(bx - 1f, by - 1f, bw + 2f, bh + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
-                FillRect(bx, by, bw * hp, bh, RoomTrapRed.Mix(new Rgba(1f, 1f, 1f), flashT).WithAlpha(0.95f));
-                NodeFrame(bx - 1f, by - 1f, bw + 2f, bh + 2f, 1.5f, RoomTrapRed.WithAlpha(0.8f));
+                FillRect(x - 1f, y - 1f, bw + 2f, bh + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
+                FillRect(x, y, bw * hp, bh, RoomTrapRed.Mix(Rgba.White, hit).WithAlpha(0.95f));
+                NodeFrame(x - 1f, y - 1f, bw + 2f, bh + 2f, 1f, RoomTrapRed.WithAlpha(0.8f));
+                y += bh + 3f;
             }
-            if (locked)
+            if (ammo < RoomTraps.TurretAmmo)
             {
-                float flash = 0.5f + 0.5f * Mathf.Sin(t * 20f);
-                Circle(c + dir * 34f, 4f + 2f * flash, new Rgba(1f, 0.8f, 0.7f, 0.35f + 0.4f * flash), 10);
+                var amber = new Rgba(1f, 0.72f, 0.25f);
+                FillRect(x - 1f, y - 1f, bw + 2f, ah + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
+                FillRect(x, y, bw * ammo / RoomTraps.TurretAmmo, ah, amber.WithAlpha(0.95f));
+                NodeFrame(x - 1f, y - 1f, bw + 2f, ah + 2f, 1f, (ammo > 0 ? amber : RoomTrapRed).WithAlpha(0.6f));
             }
         }
+
+        // A map turret fits one floor tile along its wall (RoomTraps.Tile, 50 px): the half dome's radius, the wall strip's half
+        // length and the barrel's reach from the dome's middle.
+        const float EmbR = 23f, EmbHalf = 24f, EmbBarrel = 32f;
 
         /// A map turret in its wall: the neon body (DrawEmbrasureBody), the barrel turning
         /// (clamped to its arc, locked on the nearest player in it, a thin sight line), then the same damage as the floor turret's.
@@ -261,13 +310,14 @@ namespace Arena
             float baseAng = n.Angle;
             const float lim = 75f * Mathf.Deg2Rad;
 
-            float ang = Mathf.Sin(t * 0.8f + home.X * 0.01f) * 0.9f, best = RoomTraps.TurretRange * RoomTraps.TurretRange;
+            int ammo = game.TurretAmmoLeft(home);
+            float ang = ammo > 0 ? Mathf.Sin(t * 0.8f + home.X * 0.01f) * 0.9f : 0.5f, best = RoomTraps.TurretRange * RoomTraps.TurretRange;
             bool locked = false;
             V2 target = home;
             foreach (var p in game.Players.Values)
             {
                 float d = (p.Pos - home).LengthSq;
-                if (p.Downed || d >= best || !RoomTraps.InArc(home, n, p.Pos))
+                if (ammo <= 0 || p.Downed || d >= best || !RoomTraps.InArc(home, n, p.Pos) || !game.TurretSees(home, p.Pos))
                     continue;
                 best = d;
                 var v = p.Pos - f;
@@ -282,50 +332,40 @@ namespace Arena
 
             DrawEmbrasureBody(c, n, dir, red);
             if (hit > 0f)
-                Arc(c, 17f, 34f, new Rgba(1f, 1f, 1f, 0.55f * hit), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+                Arc(c, EmbR / 2f, EmbR, new Rgba(1f, 1f, 1f, 0.55f * hit), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
 
-            V2 dome = c + n * 18f;  // damage shows on the dome: cracks, then smoke, then sparks and a glow of heat
+            V2 dome = c + n * (EmbR * 0.53f);  // damage shows on the dome: cracks, then smoke, then sparks and a glow of heat
             var crack = new Rgba(1f, 0.7f, 0.5f, 0.85f);
             if (hp < 0.66f)
             {
-                Line(P(-26f, 6f), P(-16f, 14f), 1.5f, crack);
-                Line(P(-16f, 14f), P(-18f, 24f), 1.5f, crack);
+                Line(P(-17f, 4f), P(-10f, 9f), 1.5f, crack);
+                Line(P(-10f, 9f), P(-12f, 16f), 1.5f, crack);
             }
             if (hp < 0.33f)
             {
-                Line(P(24f, 8f), P(15f, 16f), 1.5f, crack);
-                Line(P(15f, 16f), P(20f, 27f), 1.5f, crack);
-                Arc(c, 17f, 34f, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+                Line(P(16f, 5f), P(10f, 10f), 1.5f, crack);
+                Line(P(10f, 10f), P(13f, 18f), 1.5f, crack);
+                Arc(c, EmbR / 2f, EmbR, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
             }
             if (hp < 0.5f)
                 for (int k = 0; k < 3; k++)  // smoke drifting up
                 {
                     float ph = (t * 0.7f + k / 3f) % 1f;
-                    Circle(dome + new V2(Mathf.Sin(ph * 6f + k * 2f) * 5f, -8f - ph * 34f), 4f + ph * 8f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
+                    Circle(dome + new V2(Mathf.Sin(ph * 6f + k * 2f) * 4f, -6f - ph * 28f), 3f + ph * 6f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
                 }
             if (ago < 0.35f)  // sparks fly off the hit
                 for (int k = 0; k < 7; k++)
                 {
                     float a = baseAng + Mathf.Sin(home.X * 0.37f + k * 1.9f) * 1.4f;
-                    float run = 18f + ago * 190f * (0.6f + 0.15f * (k % 3));
-                    Line(dome + V2.FromAngle(a) * run, dome + V2.FromAngle(a) * (run + 8f), 2f, new Rgba(1f, 0.8f, 0.4f, 1f - ago / 0.35f));
+                    float run = 12f + ago * 190f * (0.6f + 0.15f * (k % 3));
+                    Line(dome + V2.FromAngle(a) * run, dome + V2.FromAngle(a) * (run + 6f), 2f, new Rgba(1f, 0.8f, 0.4f, 1f - ago / 0.35f));
                 }
 
-            V2 muzzle = c + dir * 50f;
-            if (locked)  // a thin sight line to you and a pulsing muzzle
-            {
-                float flash = 0.5f + 0.5f * Mathf.Sin(t * 20f);
-                Line(muzzle, muzzle + dir * Mathf.Min(260f, (target - muzzle).Length), 1f, RoomTrapRed.WithAlpha(0.22f));
-                Circle(muzzle, 3.5f + 2f * flash, new Rgba(1f, 0.8f, 0.7f, 0.35f + 0.4f * flash), 10);
-            }
-            if (hp < 1f)
-            {
-                float bw = 46f, bh = 6f;
-                V2 b = Mathf.Abs(n.Y) > 0.5f ? c + n * 50f : c + n * 30f + new V2(0f, -44f);  // (out past the dome; on a side wall, above it)
-                FillRect(b.X - bw / 2f - 1f, b.Y - bh / 2f - 1f, bw + 2f, bh + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
-                FillRect(b.X - bw / 2f, b.Y - bh / 2f, bw * hp, bh, RoomTrapRed.Mix(Rgba.White, hit).WithAlpha(0.95f));
-                NodeFrame(b.X - bw / 2f - 1f, b.Y - bh / 2f - 1f, bw + 2f, bh + 2f, 1.5f, RoomTrapRed.WithAlpha(0.8f));
-            }
+            if (ammo <= 0)  // out of ammo: dark, the barrel still
+                Arc(c, EmbR / 2f, EmbR + 1f, new Rgba(0.02f, 0.01f, 0.03f, 0.55f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+            else
+                DrawTurretLaser(c + dir * (EmbBarrel + 2f), dir, locked, target, t);
+            DrawTurretGauges(Mathf.Abs(n.Y) > 0.5f ? c + n * 38f : c + n * 18f + new V2(0f, -30f), hp, hit, ammo);  // (out past the dome; on a side wall, above it)
         }
 
         /// A map turret's body in neon outline: a thin wall strip with hazard ticks, a see-through half dome with a glowing rim and
@@ -334,25 +374,25 @@ namespace Arena
         {
             var tg = new V2(-n.Y, n.X);
             float baseAng = n.Angle;
-            GlowLine(c + tg * -42f + n * -2f, c + tg * 42f + n * -2f, 1.5f, RoomTrapRed.WithAlpha(0.7f));
+            GlowLine(c + tg * -EmbHalf + n * -2f, c + tg * EmbHalf + n * -2f, 1.5f, RoomTrapRed.WithAlpha(0.7f));
             for (int k = -3; k <= 3; k++)
                 if (k != 0)
-                    Line(c + tg * (k * 12f - 2f) + n * -6f, c + tg * (k * 12f + 2f) + n * 1f, 1.5f, RoomTrapRed.WithAlpha(0.45f));
-            Arc(c, 17f, 34f, RoomTrapRed.WithAlpha(0.07f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
-            Arc(c, 34f, 6f, red.WithAlpha(0.1f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);  // (the rim's glow)
-            Arc(c, 34f, 2f, red.WithAlpha(0.95f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
-            Arc(c, 22f, 1.2f, RoomTrapRed.WithAlpha(0.45f), 20, baseAng - MathX.Pi / 2f, MathX.Pi);
+                    Line(c + tg * (k * 7f - 1.5f) + n * -5f, c + tg * (k * 7f + 1.5f) + n * 1f, 1.5f, RoomTrapRed.WithAlpha(0.45f));
+            Arc(c, EmbR / 2f, EmbR, RoomTrapRed.WithAlpha(0.07f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+            Arc(c, EmbR, 5f, red.WithAlpha(0.1f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);  // (the rim's glow)
+            Arc(c, EmbR, 2f, red.WithAlpha(0.95f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+            Arc(c, EmbR * 0.65f, 1.2f, RoomTrapRed.WithAlpha(0.45f), 20, baseAng - MathX.Pi / 2f, MathX.Pi);
             for (int k = 1; k < 6; k++)
             {
                 var r = V2.FromAngle(baseAng - MathX.Pi / 2f + MathX.Pi * k / 6f);
-                Line(c + r * 24f, c + r * 31f, 1.2f, RoomTrapRed.WithAlpha(0.35f));
+                Line(c + r * (EmbR * 0.7f), c + r * (EmbR * 0.91f), 1.2f, RoomTrapRed.WithAlpha(0.35f));
             }
             var side = new V2(-dir.Y, dir.X);
-            GlowLine(c + dir * 10f + side * 3f, c + dir * 48f + side * 3f, 1.4f, red.WithAlpha(0.95f));
-            GlowLine(c + dir * 10f - side * 3f, c + dir * 48f - side * 3f, 1.4f, red.WithAlpha(0.95f));
-            GlowLine(c + dir * 46f + side * 7f, c + dir * 46f - side * 7f, 2f, red);
-            Arc(c, 9f, 2f, red.WithAlpha(0.95f), 14);
-            Circle(c, 3f, red, 8);
+            GlowLine(c + dir * 7f + side * 2.2f, c + dir * EmbBarrel + side * 2.2f, 1.3f, red.WithAlpha(0.95f));
+            GlowLine(c + dir * 7f - side * 2.2f, c + dir * EmbBarrel - side * 2.2f, 1.3f, red.WithAlpha(0.95f));
+            GlowLine(c + dir * (EmbBarrel - 2f) + side * 5f, c + dir * (EmbBarrel - 2f) - side * 5f, 2f, red);
+            Arc(c, 6.5f, 2f, red.WithAlpha(0.95f), 14);
+            Circle(c, 2.5f, red, 8);
         }
     }
 }

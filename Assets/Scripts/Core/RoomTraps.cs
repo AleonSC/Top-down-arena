@@ -14,6 +14,8 @@ namespace Arena
         public float HalfX, HalfY;  // a spike plate's or slow field's half width and half height (a square, or a strip in a corridor; 0 for a turret)
         public V2 Face;             // a turret set into a wall (the embrasure): the way out of the wall; zero for a free-standing one (Dev Kit)
         public V2 To;               // a laser's far end (Pos is its near one): a Cell Editor set trap (owner Dec 1)
+        public byte Motion;         // a laser's motion (CellLayout.LaserStill / LaserSweep / LaserSpin) and its amount (sweep px; spin: + clockwise)
+        public short Amount;
         public byte Phase;          // a spike plate's half of the cycle (0 or 1: RoomTraps.SpikeCycleAt)
     }
 
@@ -31,6 +33,9 @@ namespace Arena
 
         public static float SpikeDamage(int wave) => 6f + 0.4f * Math.Max(0, wave);
         public static float TurretDamage(int wave) => 8f + 0.5f * Math.Max(0, wave);
+        /// A turret's magazine: its shots for the map (then it hangs empty and dark until the map resets); it fires only at a player
+        /// it can see (no wall or cover on the line, `Game.TurretSees`).
+        public const int TurretAmmo = 24;
         public const float TurretHitR = 26f, TurretSolidR = 24f;  // (a turret is a solid post: nothing walks through it)
         /// A map turret sits in a wall (owner Nov 24): `SnapReach` how far its slot looks for a wall straight up, down, left or right,
         /// `WallOut` how far its middle stands out from the wall's face, `ArcCos` the cosine of its 75 degree half arc of fire.
@@ -491,7 +496,32 @@ namespace Arena
 
         /// A set laser as a beam at `clock` (on and off as the Relic Gauntlet's: `RelicGauntlet.Power`; phase 1 half a cycle behind).
         public static RelicBeam LaserBeam(RoomTrap t, float clock)
-            => RelicGauntlet.Power(new RelicBeam { A = t.Pos, B = t.To, Half = t.HalfX }, clock, (t.Phase & 1) * RelicGauntlet.LaserCycle * 0.5f);
+        {
+            LaserEnds(t, clock, out V2 a, out V2 b);
+            return RelicGauntlet.Power(new RelicBeam { A = a, B = b, Half = t.HalfX }, clock, (t.Phase & 1) * RelicGauntlet.LaserCycle * 0.5f);
+        }
+
+        /// A set laser's ends at `clock`: still; sweeping (there and back across itself, over RelicGauntlet.SweepPeriod, to its left
+        /// for a plus Amount); or spinning about its middle (a turn in RelicGauntlet.SpinPeriod, clockwise for a plus Amount).
+        public static void LaserEnds(RoomTrap t, float clock, out V2 a, out V2 b)
+        {
+            a = t.Pos; b = t.To;
+            V2 d = b - a;
+            float len = d.Length;
+            if (len < 0.01f || t.Motion == CellLayout.LaserStill)
+                return;
+            if (t.Motion == CellLayout.LaserSweep)
+            {
+                V2 n = new V2(d.Y / len, -d.X / len);  // (its left, seen from a toward b, with y down the screen)
+                V2 off = n * (t.Amount * RelicGauntlet.Tri(clock, RelicGauntlet.SweepPeriod));
+                a += off; b += off;
+                return;
+            }
+            V2 mid = (a + b) * 0.5f;
+            float ang = (t.Amount >= 0 ? 1f : -1f) * clock / RelicGauntlet.SpinPeriod * MathX.Tau, c = (float)Math.Cos(ang), s = (float)Math.Sin(ang);
+            V2 h = (b - a) * 0.5f, r = new V2(h.X * c - h.Y * s, h.X * s + h.Y * c);
+            a = mid - r; b = mid + r;
+        }
 
         /// A layout's hand-set traps (`CellLayout.SetTraps`, turned): exactly as set, no roll. A spike plate's phase is the one set,
         /// the other way round in every other cell (as rolled ones are).
@@ -504,7 +534,8 @@ namespace Arena
                 if (kind == TrapKind.Turret)
                     list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), Kind = kind });
                 else if (kind == TrapKind.Laser)
-                    list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), To = new V2(s[3], s[4]), Kind = kind, HalfX = RelicGauntlet.BeamHalf, Phase = (byte)((s[5] + cellPhase) & 1) });
+                    list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), To = new V2(s[3], s[4]), Kind = kind, HalfX = RelicGauntlet.BeamHalf, Phase = (byte)((s[5] + cellPhase) & 1),
+                        Motion = s.Length > 7 ? (byte)s[6] : (byte)0, Amount = s.Length > 7 ? (short)s[7] : (short)0 });
                 else
                     list.Add(new RoomTrap { Pos = new V2(s[1] + s[3] / 2f, s[2] + s[4] / 2f), Kind = kind, HalfX = s[3] / 2f, HalfY = s[4] / 2f,
                         Phase = kind == TrapKind.Spike ? (byte)((s[5] + cellPhase) & 1) : (byte)0 });
@@ -547,7 +578,7 @@ namespace Arena
                         continue;
                     foreach (var t in CellTraps(plan, cx, cy))  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
                         list.Add(new RoomTrap { Pos = CellLayouts.ToWorld(o, t.Pos.X, t.Pos.Y), To = t.Kind == TrapKind.Laser ? CellLayouts.ToWorld(o, t.To.X, t.To.Y) : V2.Zero, Kind = t.Kind,
-                            HalfX = t.Kind == TrapKind.Laser ? t.HalfX : t.HalfX * CellLayouts.Scale, HalfY = t.HalfY * CellLayouts.Scale, Phase = t.Phase });
+                            HalfX = t.Kind == TrapKind.Laser ? t.HalfX : t.HalfX * CellLayouts.Scale, HalfY = t.HalfY * CellLayouts.Scale, Phase = t.Phase, Motion = t.Motion, Amount = (short)Math.Round(t.Amount * CellLayouts.Scale) });  // (a slide's reach too)
                 }
             }
             return list;
@@ -567,6 +598,33 @@ namespace Arena
         /// Every game, for the look: a damaged turret's health left (0-1) and when it was last hit, by its place.
         readonly Dictionary<long, float> trapHpFrac = new Dictionary<long, float>();
         readonly Dictionary<long, float> trapHitAt = new Dictionary<long, float>();
+
+        /// Every game: the shots each turret has fired this map, by its place (host: counted as it fires; sent in Msg.TrapAmmo and Msg.ExpandState).
+        readonly Dictionary<long, int> trapShots = new Dictionary<long, int>();
+
+        public int TurretAmmoLeft(V2 pos) => Math.Max(0, RoomTraps.TurretAmmo - (trapShots.TryGetValue(TrapKey(pos), out int n) ? n : 0));
+
+        /// Whether a turret at `from` can see `to`: no wall or cover (crate, pillar, cell layout wall) between them.
+        public bool TurretSees(V2 from, V2 to)
+        {
+            var w = CurrentWorld;
+            return w == null || !RoomFog.Blocked(w, from, to);
+        }
+
+        /// Where a turret's laser pointer from `from` along `dir` meets the first wall or cover (or `max` out).
+        public V2 TurretLaserEnd(V2 from, V2 dir, float max)
+        {
+            var w = CurrentWorld;
+            if (w == null || !RoomFog.Blocked(w, from, from + dir * max))
+                return from + dir * max;
+            float lo = 0f, hi = max;
+            for (int k = 0; k < 9; k++)
+            {
+                float mid = (lo + hi) * 0.5f;
+                if (RoomFog.Blocked(w, from, from + dir * mid)) hi = mid; else lo = mid;
+            }
+            return from + dir * lo;
+        }
 
         public float TurretHpFrac(V2 pos) => trapHpFrac.TryGetValue(TrapKey(pos), out float f) ? f : 1f;
         public float TurretHitAgo(V2 pos) => trapHitAt.TryGetValue(TrapKey(pos), out float t) ? AnimT - t : 99f;
@@ -725,6 +783,31 @@ namespace Arena
             {
                 w.Write((short)(k >> 32)); w.Write((short)(int)(k & 0xFFFFFFFF));
             }
+            w.Write((ushort)trapShots.Count);  // (then the shots each turret has fired: its ammo, for a game that joins late)
+            foreach (var kv in trapShots)
+            {
+                w.Write((short)(kv.Key >> 32)); w.Write((short)(int)(kv.Key & 0xFFFFFFFF)); w.Write((byte)Math.Min(255, kv.Value));
+            }
+        }
+
+        /// Host: a turret fired one of its shots; everyone's game counts it (the ammo gauge, an empty turret's look).
+        void SpendTurretShot(V2 pos)
+        {
+            long key = TrapKey(pos);
+            trapShots.TryGetValue(key, out int n);
+            trapShots[key] = ++n;
+            var tw = Proto.Begin(Msg.TrapAmmo);
+            tw.Write((short)Math.Round(pos.X)); tw.Write((short)Math.Round(pos.Y)); tw.Write((byte)Math.Min(255, n));
+            session.Broadcast(Proto.End(tw));
+            if (n >= RoomTraps.TurretAmmo)
+                DoLog("a room turret runs out of ammo");
+        }
+
+        void ReadTrapAmmo(BinaryReader r)
+        {
+            int x = r.ReadInt16(), y = r.ReadInt16(), n = r.ReadByte();
+            if (!IsHost)
+                trapShots[TrapKey(new V2(x, y))] = n;
         }
 
         void ReadTrapWrecks(BinaryReader r)
@@ -742,6 +825,19 @@ namespace Arena
                 trapWrecks.UnionWith(set);
                 roomTrapKey = int.MinValue;
             }
+            int m = r.ReadUInt16();
+            var shots = new Dictionary<long, int>();
+            for (int i = 0; i < m; i++)
+            {
+                int x = r.ReadInt16(), y = r.ReadInt16();
+                shots[((long)x << 32) ^ (uint)y] = r.ReadByte();
+            }
+            if (!IsHost)
+            {
+                trapShots.Clear();
+                foreach (var kv in shots)
+                    trapShots[kv.Key] = kv.Value;
+            }
         }
 
         /// Host, on a map reset: the turrets come back with the new map.
@@ -751,6 +847,7 @@ namespace Arena
             trapHp.Clear();
             trapHpFrac.Clear();
             trapHitAt.Clear();
+            trapShots.Clear();  // (full magazines again)
             roomTrapKey = int.MinValue;
         }
 
@@ -790,12 +887,12 @@ namespace Arena
                                 cd = RoomTraps.SpikeTick;  // (everyone on it is hurt; the plate then waits a tick)
                             }
                 }
-                else if (cd <= 0f)
+                else if (cd <= 0f && TurretAmmoLeft(t.Pos) > 0)
                 {
                     Player best = null;
                     float bd = RoomTraps.TurretRange * RoomTraps.TurretRange;
                     foreach (var p in Players.Values)
-                        if (!p.Downed && (p.Pos - t.Pos).LengthSq < bd && RoomTraps.InArc(t.Pos, t.Face, p.Pos))
+                        if (!p.Downed && (p.Pos - t.Pos).LengthSq < bd && RoomTraps.InArc(t.Pos, t.Face, p.Pos) && TurretSees(t.Pos, p.Pos))
                         {
                             bd = (p.Pos - t.Pos).LengthSq;
                             best = p;
@@ -803,8 +900,9 @@ namespace Arena
                     if (best != null)
                     {
                         V2 dir = (best.Pos - t.Pos).Normalized();
-                        SpawnBullet(Defs.SmallShot, t.Pos + dir * 26f, dir * RoomTraps.TurretShotSpeed, 0f, RoomTraps.TurretLife, RoomTraps.TurretDamage(Wave), 0);
+                        SpawnBullet(Defs.SmallShot, t.Pos + dir * (t.Face.X != 0f || t.Face.Y != 0f ? 20f : 22f), dir * RoomTraps.TurretShotSpeed, 0f, RoomTraps.TurretLife, RoomTraps.TurretDamage(Wave), 0);  // (from the one-tile barrel's tip: RoomTrapLook.cs EmbBarrel, FreeBarrel)
                         cd = RoomTraps.TurretInterval;
+                        SpendTurretShot(t.Pos);
                     }
                 }
                 trapCd[i] = Math.Max(cd, 0f);

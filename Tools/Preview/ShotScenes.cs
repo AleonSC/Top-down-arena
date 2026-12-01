@@ -546,7 +546,7 @@ static partial class Shot {
       Action<TrapKind, float, float, float, float> put = (k, x, y, hx, hy) => list.Add(new RoomTrap { Kind = k, Pos = new V2(x, y), HalfX = hx, HalfY = hy });
       if (snap) {
         put(TrapKind.Spike, 800f, 300f, 50f, 50f); put(TrapKind.Spike, 475f, 525f, 75f, 25f); put(TrapKind.Spike, 425f, 275f, 25f, 25f);
-        put(TrapKind.Slow, 875f, 525f, 75f, 75f); put(TrapKind.Spike, 625f, 225f, 25f, 25f);
+        put(TrapKind.Slow, 875f, 525f, 75f, 75f); put(TrapKind.Spike, 625f, 225f, 25f, 25f); put(TrapKind.Turret, 725f, 425f, 0f, 0f);  // (a free-standing turret on one tile)
       } else {
         put(TrapKind.Spike, 812f, 287f, 42f, 42f); put(TrapKind.Spike, 470f, 541f, 64f, 24f); put(TrapKind.Spike, 418f, 262f, 24f, 24f);
         put(TrapKind.Slow, 861f, 533f, 64f, 64f); put(TrapKind.Spike, 637f, 218f, 24f, 24f);
@@ -3421,18 +3421,24 @@ static partial class Shot {
         }
         else Console.Error.WriteLine("PITCELL: no one-cell spot rolls " + pitCell);
       }
-      string setCell = Environment.GetEnvironmentVariable("SETCELL");  // SETCELL=1: a one-cell Combat room of Four Pillars with set traps (spike plates, slow lanes, turrets, lasers) and pits (Cell Editor, CellLayout.SetTraps); everyone 150 px left of its middle
+      string setCell = Environment.GetEnvironmentVariable("SETCELL");  // SETCELL=1: a one-cell Combat room of Four Pillars with set traps (spike plates, slow lanes, a turret, a sweeping and a spinning laser), pits, a set Gadget chest and set enemies (SETAT=<s>: the trap clock) (Cell Editor, CellLayout.SetTraps); everyone 150 px left of its middle
       if (setCell != null) {
         var lay = CellLayoutEdits.Clone(CellLayouts.All[1]);
-        lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 0, 240, 175, 0, 0, 0 }, new[] { 3, 450, 225, 450, 375, 0 }, new[] { 3, 125, 200, 125, 400, 0 } };
-        lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 } };
+        lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 0, 240, 175, 0, 0, 0 }, new[] { 3, 450, 225, 450, 375, 0, 1, 100 }, new[] { 3, 125, 225, 125, 375, 0, 2, 1 } };
+        lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 }, new[] { 225, 475, 25 } };
+        lay.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 475, 525 } }; lay.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 450, 2) };
         CellLayoutEdits.Set(1, lay);
         foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
-          var sr = po.Rooms[0]; sr.Kind = RoomKind.Combat;
+          var sr = po.Rooms[0]; sr.Kind = RoomKind.Combat; sr.Owner = 1;
           CellLayouts.CellOf(sr.X + 1, sr.Y + 1, out int scx, out int scy);
           CellLayouts.ForcePlan(scx, scy, new CellLayouts.CellPlan { Layout = 1 });
           xg.Expanded.Add(sr); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
           foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(sr.X + 150, sr.Y + 300);
+          xg.RoomsUp = true;  // (so the sleepers snap into the new room, not the hub)
+          var made = new System.Collections.Generic.List<ExpansionRoom> { sr }; var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+          typeof(Game).GetMethod("PlantDormantGroups", bf).Invoke(xg, new object[] { made, false, null, 0, false, null });
+          typeof(Game).GetMethod("PlaceSetChests", bf).Invoke(xg, new object[] { made, "preview" });
+          if (Environment.GetEnvironmentVariable("SETAT") != null) { float sa = float.Parse(Environment.GetEnvironmentVariable("SETAT"), System.Globalization.CultureInfo.InvariantCulture); typeof(Game).GetField("hostClock", bf).SetValue(xg, sa); }
           break;
         }
       }
@@ -3488,6 +3494,8 @@ static partial class Shot {
       xg.RoomsUp = true; xg.LayoutAge = 5f;
       string trapHp = Environment.GetEnvironmentVariable("TRAPHP");  // TRAPHP=<0-1>: every room turret is damaged to that health (its health bar, RoomTrapLook.cs)
       if (trapHp != null) { var nth = typeof(Game).GetMethod("NoteTrapHit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); foreach (var tr in xg.RoomTrapList.ToArray()) if (tr.Kind == TrapKind.Turret) nth.Invoke(xg, new object[] { tr.Pos, float.Parse(trapHp, System.Globalization.CultureInfo.InvariantCulture) }); }
+      string trapAmmo = Environment.GetEnvironmentVariable("TRAPAMMO");  // TRAPAMMO=<shots left>: every room turret has that much ammo left (its ammo bar; 0: empty and dark, RoomTrapLook.cs)
+      if (trapAmmo != null) { var shots = (System.Collections.Generic.Dictionary<long, int>)typeof(Game).GetField("trapShots", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xg); foreach (var tr in xg.RoomTrapList.ToArray()) if (tr.Kind == TrapKind.Turret) shots[((long)(int)Math.Round(tr.Pos.X) << 32) ^ (uint)(int)Math.Round(tr.Pos.Y)] = RoomTraps.TurretAmmo - int.Parse(trapAmmo); }
       string wtStand = Environment.GetEnvironmentVariable("TURRETSTAND");  // TURRETSTAND=dx,dy: you stand that far from the room turret nearest you (RoomTrapLook.cs)
       if (wtStand != null) { var ws = wtStand.Split(','); foreach (var pl in xg.Players.Values) { V2 nr = pl.Pos; float wb = float.MaxValue; foreach (var r in xg.RoomTrapList) if (r.Kind == TrapKind.Turret && (r.Pos - pl.Pos).LengthSq < wb) { wb = (r.Pos - pl.Pos).LengthSq; nr = r.Pos; } pl.Pos = pl.Disp = nr + new V2(float.Parse(ws[0]), float.Parse(ws[1])); } }
       string mreset = Environment.GetEnvironmentVariable("MAPRESET");  // MAPRESET=<s since the reset>: the map just reset (MapResetLook.cs): the old rooms folding in, the biggest one kept, map 2, 27 vectors back

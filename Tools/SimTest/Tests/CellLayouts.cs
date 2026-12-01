@@ -117,6 +117,45 @@ static partial class Program
                 + fine + parsed + turned + cycles + flagged + chestFound + back + ")");
         }
 
+        // round pits, moving lasers, set chests and set enemies (Cell Editor): saved and read back (enemies by name), turned with the cell
+        {
+            var saved = CellLayoutEdits.Original(1);
+            var edit = CellLayoutEdits.Clone(saved);
+            edit.Pits = new[] { new[] { 225, 475, 25 } };
+            edit.SetTraps = new[] { new[] { 3, 450, 225, 450, 375, 0, CellLayout.LaserSweep, 100 }, new[] { 3, 125, 225, 125, 375, 0, CellLayout.LaserSpin, 1 } };
+            edit.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 475, 100 } };
+            edit.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 450, 2) };
+            bool fine = CellLayoutEdits.Problems(edit).Count == 0;
+            CellLayoutEdits.Set(1, edit);
+            string file = CellLayoutEdits.Serialize();
+            CellLayoutEdits.Revert(1);
+            var back = CellLayoutEdits.Parse(file) == 1 ? CellLayouts.All[1] : null;
+            bool parsed = back != null && back.Pits[0].Length == 3 && back.SetTraps[0].Length == 8 && back.SetTraps[1][6] == CellLayout.LaserSpin && back.Chests.Length == 1
+                && back.Spawns.Length == 2 && back.Spawns[1].Type == EnemyType.BileSpitter && back.Spawns[1].Count == 2 && file.Contains("Brute:125,75,3");
+            var tq = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = 1, Rot = 1 });  // ((x, y) -> (600 - y, x))
+            bool turned = tq.Pits[0][0] == 125 && tq.Pits[0][1] == 225 && tq.Pits[0][2] == 25 && tq.Chests[0][1] == 500 && tq.Chests[0][2] == 475
+                && tq.Spawns[0].X == 525 && tq.Spawns[0].Y == 125 && tq.Spawns[0].Type == EnemyType.Brute;
+            var lasers = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1 }, 0, 0);
+            RoomTraps.LaserEnds(lasers[0], 0f, out V2 s0a, out V2 s0b);
+            RoomTraps.LaserEnds(lasers[0], RelicGauntlet.SweepPeriod * 0.5f, out V2 s1a, out V2 s1b);  // (the far end of its sweep: 100 to its left, seen from 450,225 toward 450,375)
+            RoomTraps.LaserEnds(lasers[1], RelicGauntlet.SpinPeriod * 0.25f, out V2 p1a, out V2 p1b);  // (a quarter turn clockwise: lying across)
+            bool moves = s0a.DistanceTo(new V2(450, 225)) < 0.01f && s1a.DistanceTo(new V2(550, 225)) < 0.5f && s1b.DistanceTo(new V2(550, 375)) < 0.5f
+                && Math.Abs(p1a.Y - 300f) < 0.5f && Math.Abs(p1b.Y - 300f) < 0.5f && Math.Abs(Math.Abs(p1b.X - p1a.X) - 150f) < 0.5f && p1a.X > p1b.X;
+            var turnedLasers = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1, Rot = 1 }, 0, 0);
+            RoomTraps.LaserEnds(turnedLasers[0], RelicGauntlet.SweepPeriod * 0.5f, out V2 t1a, out _);
+            bool turnsToo = t1a.DistanceTo(new V2(375, 550)) < 0.5f;  // ((550, 225) turned)
+            var badEdit = CellLayoutEdits.Clone(edit);
+            badEdit.SetTraps = new[] { new[] { 3, 500, 225, 500, 375, 0, CellLayout.LaserSweep, 150 } };  // (sweeps out of the cell: to its left, east)
+            badEdit.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 175, 175 } };  // (in a pillar)
+            badEdit.Spawns = new[] { new SetSpawn(EnemyType.Brute, 225, 475, 1) };  // (in the round pit)
+            int flagged = CellLayoutEdits.Problems(badEdit).Count;
+            bool unknown = CellLayoutEdits.SplitSpawns("NoSuchEnemy:1,2,3;Brute:4,5,6").Length == 1;
+            CellLayoutEdits.Revert(1);
+            Check(fine && parsed && turned && moves && turnsToo && flagged == 3 && unknown,
+                "round pits, sweeping and spinning lasers, set chests and set enemies are saved (enemies by name) and read back, turn with the cell, move as set, and are flagged when out of place ("
+                + fine + parsed + turned + moves + turnsToo + flagged + unknown + ")");
+        }
+
         var rooms = new List<ExpansionRoom>(Expansion.GridCore());
         var spot = Expansion.PlacementsFor(rooms, PieceShape.TetO).First();
         rooms.AddRange(spot.Rooms);

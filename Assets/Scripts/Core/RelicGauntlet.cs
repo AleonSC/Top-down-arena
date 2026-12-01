@@ -79,7 +79,7 @@ namespace Arena
                 to.Add(new RoomTrap { Pos = ToWorld(r, p[0], p[1]), Kind = TrapKind.Turret });
         }
 
-        static float Tri(float t, float period)
+        public static float Tri(float t, float period)
         {
             float k = MathX.Fmod(t, period) / period;
             return k < 0.5f ? k * 2f : 2f - k * 2f;
