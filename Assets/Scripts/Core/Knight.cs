@@ -21,7 +21,7 @@ namespace Arena
         public byte Great;            // a Greatsword chain hit (Game.GreatMove; GreatswordChain.cs): the parry takes back one still winding up, a ring draws as one
         public int Waves;             // sword waves launched as it lands (the Greatsword's Eclipse with extra projectiles)
         public float WaveDmg;
-        public bool Staff;            // each enemy it hits adds a Jab stack (the Quarterstaff's swipes; Quarterstaff.cs)
+        public byte StaffStep;        // a Quarterstaff step (1 Sweep, 2 Return Sweep, 3 Lantern Slam; Quarterstaff.cs): its hits fill Radiance
         public bool Thrust;           // a forward jab (Lance, Halberd, Rapier): drawn as a thrust, not a sweep
         public float Stun;            // freezes what it hits for this long (not bosses)
         public bool StarStun;         // the Stun is a plain stun (Daze.cs Stun: stars, not ice; the Arc Knuckles)
@@ -165,20 +165,8 @@ namespace Arena
                     FireHalberd(p, aim, dmg, extra);  // Reaper's Wheel's next step (Halberd.cs)
                     break;
                 case WeaponId.Quarterstaff:
-                {
-                    // The Quarterstaff: a wide swipe that knocks enemies back and parries bullets as it goes. Every enemy it
-                    // hits adds a Jab stack (Quarterstaff.cs); the screen's look alternates a left and a right swipe.
-                    var s = NewSwing(p, aim, w.Reach, StaffSwipeArc, w.Damage * dmg);
-                    s.Knock = StaffKnock;
-                    s.Deflect = true;
-                    s.Staff = true;
-                    s.HealPerHit = 2f + p.Stats.StaffHealBonus;  // each enemy hit heals you and allies near you (as the Holy Mace did; Pilgrim's Staff: more)
-                    s.HealRange = 220f;
-                    s.HealHits = 4;
-                    s.Sound = Sfx.QuarterstaffSwipe;
-                    QueueSwing(s);
+                    FireQuarterstaff(p, aim, dmg, extra);  // Sweep, Return Sweep, Lantern Slam (Quarterstaff.cs)
                     break;
-                }
                 case WeaponId.Lightbringer:
                     FireLightbringer(p, aim, dmg, extra);  // Dawn, Mercy, Noon (Lightbringer.cs)
                     break;
@@ -490,8 +478,8 @@ namespace Arena
             }
             if (s.LightKind > 0)  // a Lightbringer step: the gauge, its crescents or its ring's healing (Lightbringer.cs)
                 LightLanded(p, s, origin, circleAt, hits.Count);
-            if (hits.Count > 0 && s.Staff)  // a Quarterstaff swipe landed: a Jab stack for every enemy hit, up to its limit
-                p.StaffStacks = (byte)Math.Min(StaffCap(p), p.StaffStacks + hits.Count);
+            if (s.StaffStep > 0)  // a Quarterstaff step landed: Radiance for every enemy hit, the Slam's ring bats bullets (Quarterstaff.cs)
+                StaffLanded(p, s, circleAt, hits.Count);
             if (hits.Count > 0 && p.Weapon.Melee && !s.Silent)
                 p.MeleeGraceT = MeleeContactGrace;  // you're in the thick of it: touching bodies don't hurt for a moment
             if (hits.Count > 0 && s.TwinKind > 0)
@@ -619,7 +607,7 @@ namespace Arena
                 CutBullets(origin, s.Aim, (s.Reach + p.Def.BodyR * 0.5f) * p.Stats.CutReachMult, full ? MathX.Pi : s.HalfArc, s.CutAll, s.HalfWidth);  // Plate Armour: farther out
         }
 
-        const float StaffKnock = 70f, DeflectSpeed = 520f, DeflectDamage = 12f;
+        const float DeflectSpeed = 520f, DeflectDamage = 12f;
 
         /// The Quarterstaff parries as it swings: enemy bullets in the arc (big orbs too, but never red aimed shots) are
         /// batted back out the way the staff was swinging, as the swinger's own holy shots.
@@ -731,8 +719,8 @@ namespace Arena
             new WeaponDef { Id = WeaponId.BulwarkBarrier, BotAlt = BulwarkBarrierBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Damage = 12f, Reach = 80f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Shield Bash damage", Name = "Bulwark Barrier", FireInterval = 0.3f,
                 Desc = "Primary Fire: A shield that stops every shot at your front, plus a three-hit combo that ends in a stun.\n\nAlternative Fire: Hold to brace, then bash with a dash." },
             // Healer
-            new WeaponDef { Id = WeaponId.Quarterstaff, BotAlt = QuarterstaffBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Healer, Choice = 0, Damage = 18f, Reach = 120f, Melee = true, ExtraDesc = "+1 Jab stack limit (3 to start)", Name = "Quarterstaff", FireInterval = 0.5f,
-                Desc = "Primary Fire: Staff swipes that knock enemies and bullets back, and heal you and allies.\n\nAlternative Fire: Spend a Jab stack on a cone jab." },
+            new WeaponDef { Id = WeaponId.Quarterstaff, BotAlt = QuarterstaffBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Healer, Choice = 0, Damage = 12f, Reach = 120f, Melee = true, ExtraDesc = "The Lantern Slam's ring 10% wider", Name = "Quarterstaff", FireInterval = 0.5f,
+                Desc = "Primary Fire: Sweep, Return Sweep, then a Lantern Slam that stuns. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets." },
             new WeaponDef { Id = WeaponId.Lightbringer, Range = (g, p, w, x) => Math.Max(MeleeReach(p, w.Reach), p.Def.BodyR + 600f * 0.45f * p.Stats.ShotSpeedMult), BotAlt = LightbringerBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 1, Damage = 17f, Reach = 80f, Melee = true, ExtraDesc = "+1 crescent of light on Dawn and Mercy, fanned out, and +30 px on the Sunburst", Name = "Lightbringer", FireInterval = 0.5f,
                 Desc = "Primary Fire: A three-step sword combo that heals allies it passes and ends in a healing ring.\n\nAlternative Fire: Fire a Sunlance that heals the ally nearest your cursor." },
             new WeaponDef { Id = WeaponId.Censer, BotAlt = CenserBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 2, Damage = 13f, Reach = 85f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach, +1 HP on every heal and +1 Ember", Name = "Censer", FireInterval = 0.26f,
@@ -790,8 +778,8 @@ namespace Arena
                 Apply = s => { s.HalberdReachMult += 0.15f; s.HalberdSweepBonus += 10f * MathX.Pi / 180f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BulwarkBarrier }, MaxStacks = 2, Name = "Iron Boss", Desc = "Bulwark Barrier: Ram fills 30% faster, and the Shield Bash and its shards hit 30% harder",
                 Apply = s => { s.BbRamMult += 0.3f; s.BbBashMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Quarterstaff }, MaxStacks = 2, Name = "Pilgrim's Staff", Desc = "Each Quarterstaff hit heals 1 more, and you can store 1 more Jab stack",
-                Apply = s => { s.StaffHealBonus += 1f; s.StaffExtraStacks += 1; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Quarterstaff }, MaxStacks = 2, Name = "Pilgrim's Staff", Desc = "Each Quarterstaff hit heals 1 more, and Radiance fills 25% faster",
+                Apply = s => { s.StaffHealBonus += 1f; s.StaffGainMult += 0.25f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Lightbringer }, MaxStacks = 2, Name = "Daybreak", Desc = "The light gauge fills 30% faster and the Sunlance heals 30% more",
                 Apply = s => { s.LightGainMult += 0.3f; s.SunlanceHealMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Censer }, MaxStacks = 2, Name = "Thick Incense", Desc = "The Censer's incense clouds are 30% bigger and last 2 s longer",

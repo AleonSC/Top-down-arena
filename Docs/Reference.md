@@ -98,7 +98,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Lance | Tank | 0.24 s | 14 | - | 178 | 60 | Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.  Alternative Fire: Hook the nearest enemy and haul it in. |
 | Halberd | Tank | 0.6 s | 30 | - | 200 | 48 | Primary Fire: A long, thin sweep that hits each enemy once. |
 | Bulwark Barrier | Tank | 0.3 s | 12 | - | 80 | 45 | Primary Fire: A shield that stops every shot at your front, plus a three-hit combo that ends in a stun.  Alternative Fire: Hold to brace, then bash with a dash. |
-| Quarterstaff | Healer | 0.5 s | 18 | - | 120 | 36 | Primary Fire: Staff swipes that knock enemies and bullets back, and heal you and allies.  Alternative Fire: Spend a Jab stack on a cone jab. |
+| Quarterstaff | Healer | 0.5 s | 12 | - | 120 | 36 | Primary Fire: Sweep, Return Sweep, then a Lantern Slam that stuns. Swings bat bullets back and heal you and allies.  Alternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets. |
 | Lightbringer | Healer | 0.5 s | 17 | - | 80 | 58 | Primary Fire: A three-step sword combo that heals allies it passes and ends in a healing ring.  Alternative Fire: Fire a Sunlance that heals the ally nearest your cursor. |
 | Censer | Healer | 0.26 s | 13 | - | 85 | 35 | Primary Fire: A three-step censer swing that heals allies and leaves incense that makes enemy shots stray.  Alternative Fire: Throw the censer to your cursor for a burst and a big healing cloud. |
 | Vowguard | Healer | 0.3 s | 16 | - | 115 | 74 | Primary Fire: A sword and shield with two stances and chains you build in the lobby.  Alternative Fire: Switch stance. |

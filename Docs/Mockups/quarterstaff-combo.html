@@ -1,0 +1,434 @@
+<title>Quarterstaff Combo Rework</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: header, one live stage (the 3-step combo then the chosen alt fire, looping), a key-frame strip, combo cards,
+   alt-fire cards (click to show), current-vs-proposed table. Approximate: browser canvas, not the game's draw code.
+   Colour: the Healer's pale gold on a night-green arena, enemies brick red, heal green (same tokens as quarterstaff-rework.html). */
+:root{
+  --bg:#ecefea; --fg:#1b221a; --muted:#566255; --panel:#f8faf6; --line:#cdd5ca; --chip:#dfe5da; --chip-on:#1b221a; --chip-on-fg:#f3f6ef; --accent:#a0720f;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1311; --fg:#e6ece2; --muted:#92a090; --panel:#171d19; --line:#2b352e; --chip:#232c26; --chip-on:#e6ece2; --chip-on-fg:#0f1311; --accent:#ffd36a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1311; --fg:#e6ece2; --muted:#92a090; --panel:#171d19; --line:#2b352e; --chip:#232c26; --chip-on:#e6ece2; --chip-on-fg:#0f1311; --accent:#ffd36a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;margin:0;
+  padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:38px}
+header h1{font:700 clamp(34px,6vw,58px)/1 var(--display);letter-spacing:.01em;text-transform:uppercase;margin:0 0 12px;text-wrap:balance}
+header p{margin:0;max-width:68ch;color:var(--muted)}
+h2{font:700 26px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0 0 12px}
+.frame{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#0b110e;max-width:100%}
+canvas{display:block;width:100%;height:auto}
+#stage{aspect-ratio:1000/560}
+#strip{aspect-ratio:1000/260}
+.bar{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.group>span{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.chip{font:600 14px var(--body);padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--chip);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-fg);border-color:var(--chip-on)}
+.chip:hover{border-color:var(--muted)}
+.chip:focus-visible,.card:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.hint{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:76ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;text-align:left;font:inherit;color:inherit}
+button.card{cursor:pointer}
+button.card[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.card h3{font:700 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0}
+.card .tag{font:500 12px var(--mono);color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.card p{margin:0;font-size:14.5px;color:var(--muted)}
+.card ul{margin:0;padding-left:18px;font-size:14.5px}
+.card li{margin:2px 0}
+.num{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.chip,.card{transition:none}}
+</style>
+
+<main>
+<header>
+  <h1>Quarterstaff: three steps and a big Alt</h1>
+  <p>The Healer Knight's staff keeps its Beacon look, its bullet batting and its heal-on-hit. The left-right swipes become a
+  <b>Sweep, Return Sweep, Lantern Slam</b> chain, and the Jab stacks become a <b>Radiance</b> gauge that the weapon-action key spends
+  all at once. Three Alt fires to pick from below. Browser mockup, so the look is approximate.</p>
+</header>
+
+<section>
+  <div class="bar">
+    <div class="group" id="altChips"><span>Alt fire</span></div>
+    <div class="group" id="speedChips"><span>Speed</span></div>
+  </div>
+  <div class="frame"><canvas id="stage" width="2000" height="1120"></canvas></div>
+  <p class="hint">Training dummies spring back after each hit so the whole chain reads in one loop. Radiance starts at 45 (left from an
+  earlier combo); this combo fills it, then the Alt spends it all.</p>
+</section>
+
+<section>
+  <h2>Key frames</h2>
+  <div class="frame"><canvas id="strip" width="2000" height="520"></canvas></div>
+</section>
+
+<section>
+  <h2>The combo</h2>
+  <div class="cards">
+    <div class="card"><span class="tag">Step 1 · 0.45 s</span><h3>Sweep</h3>
+      <p>Right-to-left swipe, the opener.</p>
+      <ul class="num"><li>130°, 120 px, 12 damage</li><li>knockback 70 px</li><li>bats small bullets and big orbs</li><li>heals you + allies in 220 px: 2 per enemy</li><li>+6 Radiance per enemy</li></ul></div>
+    <div class="card"><span class="tag">Step 2 · 0.45 s</span><h3>Return Sweep</h3>
+      <p>Back the other way, a little wider and longer.</p>
+      <ul class="num"><li>150°, 135 px, 14 damage</li><li>knockback 80 px</li><li>bats bullets, as Step 1</li><li>heals 2 per enemy</li><li>+6 Radiance per enemy</li></ul></div>
+    <div class="card"><span class="tag">Step 3 · 0.8 s</span><h3>Lantern Slam</h3>
+      <p>Staff goes overhead (0.45 s wind-up), lantern slams down 100 px ahead.</p>
+      <ul class="num"><li>115 px ring, 40 damage, stun 0.6 s</li><li>knockback 120 px, outward</li><li>bats every bullet in the ring</li><li>heals allies in 220 px for 6</li><li>+10 Radiance per enemy</li></ul></div>
+  </div>
+  <p class="hint">Chain resets 0.8 s after the last step. Cycle 1.55 s, 60 damage a target: about 39 a second vs 36 now (+8%), and most of it
+  lands in the Slam, so the rhythm matters.</p>
+</section>
+
+<section>
+  <h2>Alt fire: pick one</h2>
+  <div class="cards" id="altCards"></div>
+  <p class="hint"><b>Chosen: Lighthouse</b>, with the heavier Slam. All three cost a full Radiance gauge (100). With 3 enemies in reach, one combo fills about 66, so it's up every second combo.</p>
+</section>
+
+<section>
+  <h2>Now vs proposed</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Now</th><th>Proposed</th></tr></thead>
+    <tbody>
+      <tr><td>Primary</td><td>Alternating 130° swipes, 18 dmg, every 0.5 s</td><td>Sweep 12 → Return Sweep 14 → Lantern Slam 40 (ring, stun 0.6 s)</td></tr>
+      <tr><td>Damage / s</td><td class="num">36</td><td class="num">39 (single target), more on groups</td></tr>
+      <tr><td>Healing</td><td>2 per enemy hit, up to 8 a swipe</td><td>Same on Sweeps; the Slam heals 6 flat</td></tr>
+      <tr><td>Resource</td><td>Jab stacks: 1 per enemy hit, 3 max</td><td>Radiance 0-100: +6 per Sweep hit, +10 per Slam hit, never fades</td></tr>
+      <tr><td>Alt</td><td>Spend 1 stack: 48° jab, 30 dmg</td><td>Spend all 100: one of the three big moves above</td></tr>
+      <tr><td>Pilgrim's Staff</td><td>+1 heal per hit, +1 stack limit</td><td>+1 heal per hit, Radiance fills 25% faster</td></tr>
+      <tr><td>Extra projectiles</td><td>+1 Jab stack limit each</td><td>+10% Slam ring size each</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+
+<script>
+(function(){
+const W=1000,H=560,D=Math.PI/180;
+const GOLD='255,211,106',HEAL='110,231,160',RED='200,80,60',WHITE='255,255,255',ALLYC='106,176,255';
+const P0={x:330,y:290};
+const ENEMIES=[{x:445,y:235},{x:460,y:300},{x:432,y:360},{x:610,y:250},{x:640,y:345}];
+const ALLIES=[{x:225,y:385},{x:735,y:175}];
+const T1=[0.34,0.62],T2=[0.80,1.08],SLAM_UP=[1.28,1.50],SLAM_HIT=1.56,ALT0=2.25,LOOP=5.8;
+const L={x:600,y:295}; // vault landing
+const ALTS={
+  vault:{name:'Pilgrim\'s Vault',tag:'Mobility + burst',desc:'Plant the staff and pole-vault to the cursor, untouchable in the air, then land in a giant Slam.',
+    stats:['up to 300 px, 0.4 s in the air','170 px ring, 80 damage, stun 0.8 s','knockback 160 px','allies in 260 px: heal 30 + 15 shield for 4 s'],peak:2.9},
+  beam:{name:'Lighthouse',tag:'Sustained beam',desc:'Plant the staff at your feet. The lantern throws a beam that follows your aim for 2 s; you can\'t move.',
+    stats:['440 px long, 28° wide, 2 s','45 damage a second','allies in the beam heal 18 a second','erases small bullets and big orbs (not red shots)'],peak:3.25},
+  whirl:{name:'Beacon Whirl',tag:'Hold to spin',desc:'Hold: the staff whirls overhead, a ring of light that bats everything back. Ends in a flare.',
+    stats:['up to 2.4 s, 160 px ring, move at 70%','50 damage a second in the ring','bats every bullet, big orbs too (not red)','allies in the ring heal 20 a second; flare 40 dmg, 200 px'],peak:3.0}
+};
+let alt='beam',speed=1,t=0,last=null;
+
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,f){return a+(b-a)*f;}
+function easeIO(f){return 0.5-0.5*Math.cos(Math.PI*clamp(f,0,1));}
+function easeOut(f){f=clamp(f,0,1);return 1-Math.pow(1-f,3);}
+function rgba(c,a){return 'rgba('+c+','+clamp(a,0,1)+')';}
+function dir(a){return{x:Math.cos(a),y:Math.sin(a)};}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function angTo(a,b){return Math.atan2(b.y-a.y,b.x-a.x);}
+function prog(t,r){return clamp((t-r[0])/(r[1]-r[0]),0,1);}
+
+/* ---------- the timeline: every hit, heal and bullet worked out once per alt ---------- */
+const sw1=[70*D,-65*D],sw2=[-75*D,75*D];
+function sweepAng(s,r,t){return lerp(s[0],s[1],easeIO(prog(t,r)));}
+function passTime(s,r,target){for(let i=0;i<=400;i++){const tt=r[0]+(r[1]-r[0])*i/400;const a=sweepAng(s,r,tt);if((s[1]-s[0])>0?a>=target:a<=target)return tt;}return r[1];}
+function playerPos(t){
+  if(alt==='vault'){
+    if(t<2.35)return{x:P0.x,y:P0.y,h:0};
+    if(t<2.75){const f=(t-2.35)/0.4;return{x:lerp(P0.x,L.x,easeIO(f)),y:lerp(P0.y,L.y,f),h:Math.sin(Math.PI*f)*58};}
+    if(t<4.9)return{x:L.x,y:L.y,h:0};
+    const f=easeIO((t-4.9)/0.7);return{x:lerp(L.x,P0.x,f),y:lerp(L.y,P0.y,f),h:0};
+  }
+  if(alt==='whirl'){
+    const f=t<2.3?0:t<4.45?easeIO((t-2.3)/2.15):1-easeIO((t-4.6)/0.9);return{x:P0.x+50*f,y:P0.y,h:0};
+  }
+  return{x:P0.x,y:P0.y,h:0};
+}
+function beamAim(t){return 0.42*Math.sin(2*Math.PI*(t-2.5)/2.0);}
+let EV=[],BUL=[];
+function build(){
+  EV=[];BUL=[];
+  const hit=(t,i,dmg,from,kb,gain,col)=>{const e=ENEMIES[i],a=angTo(from,e);EV.push({k:'hit',t:t,i:i,dmg:dmg,kx:Math.cos(a)*kb,ky:Math.sin(a)*kb,gain:gain||0,col:col||WHITE});};
+  const heal=(t,who,n)=>EV.push({k:'heal',t:t,who:who,n:n});
+  const near=ENEMIES.slice(0,3).map(e=>angTo(P0,e));
+  // Step 1, Step 2: each near dummy as the staff passes it; batted bullets at set angles
+  [[sw1,T1,6],[sw2,T2,6]].forEach(([s,r,g],k)=>{
+    near.forEach((a,i)=>{const th=passTime(s,r,a);hit(th,i,k?16:14,P0,k?70:60,g);heal(th+0.02,'self',2);heal(th+0.02,0,2);});
+    const ba=k?-20*D:15*D,th=passTime(s,r,ba);BUL.push({th:th,hx:P0.x+Math.cos(ba)*122,hy:P0.y+Math.sin(ba)*122,ix:Math.cos(ba+0.25),iy:Math.sin(ba+0.25),ox:Math.cos(ba),oy:Math.sin(ba),big:k===1,mode:'bat'});
+  });
+  // Step 3: the Slam
+  const C={x:P0.x+100,y:P0.y};
+  [0,1,2].forEach(i=>hit(SLAM_HIT,i,30,C,120,10,GOLD));
+  heal(SLAM_HIT+0.03,'self',6);heal(SLAM_HIT+0.03,0,6);
+  [-40,35].forEach(a=>{const ba=a*D;BUL.push({th:SLAM_HIT,hx:C.x+Math.cos(ba)*95,hy:C.y+Math.sin(ba)*95,ix:Math.cos(ba),iy:Math.sin(ba),ox:Math.cos(ba),oy:Math.sin(ba),big:false,mode:'bat'});});
+  if(alt==='vault'){
+    [0,1,3,4].forEach(i=>{if(dist(ENEMIES[i],L)<=186)hit(2.76,i,80,L,160,0,GOLD);});
+    heal(2.8,'self',30);heal(2.8,1,30);
+  }else if(alt==='beam'){
+    for(let tk=2.5;tk<=4.45;tk+=0.25){const a=beamAim(tk);
+      ENEMIES.forEach((e,i)=>{const d=dist(P0,e),da=Math.abs(Math.atan2(Math.sin(angTo(P0,e)-a),Math.cos(angTo(P0,e)-a)));if(d<450&&da<16*D)hit(tk,i,11,P0,10,0,GOLD);});
+      ALLIES.forEach((al,j)=>{const d=dist(P0,al),da=Math.abs(Math.atan2(Math.sin(angTo(P0,al)-a),Math.cos(angTo(P0,al)-a)));if(d<450&&da<16*D)heal(tk,j,5);});
+    }
+    for(let k=0;k<7;k++){const th=2.6+k*0.27,a=beamAim(th),r=190+(k%3)*70;BUL.push({th:th,hx:P0.x+Math.cos(a)*r,hy:P0.y+Math.sin(a)*r,ix:Math.cos(a+(k%2?1.2:-1.2)),iy:Math.sin(a+(k%2?1.2:-1.2)),ox:0,oy:0,big:k===3,mode:'erase'});}
+  }else{
+    for(let tk=2.4;tk<=4.4;tk+=0.2){const p=playerPos(tk);
+      ENEMIES.forEach((e,i)=>{if(dist(p,e)<176)hit(tk,i,10,p,14,0,GOLD);});
+      if(dist(p,ALLIES[0])<176)heal(tk,0,4);heal(tk+0.01,'self',4);
+    }
+    const pf=playerPos(4.45);ENEMIES.forEach((e,i)=>{if(dist(pf,e)<216)hit(4.47,i,40,pf,90,0,GOLD);});
+    for(let k=0;k<9;k++){const th=2.45+k*0.22,a=(-150+k*41)*D,p=playerPos(th);BUL.push({th:th,hx:p.x+Math.cos(a)*160,hy:p.y+Math.sin(a)*160,ix:Math.cos(a+0.2),iy:Math.sin(a+0.2),ox:Math.cos(a),oy:Math.sin(a),big:k===4,mode:'bat'});}
+  }
+}
+function pulse(s,hold){if(s<0)return 0;if(s<0.12)return easeOut(s/0.12);if(s<hold)return 1;return Math.max(0,1-easeIO((s-hold)/0.45));}
+function enemyState(i,t){
+  let x=ENEMIES[i].x,y=ENEMIES[i].y,flash=0;
+  EV.forEach(e=>{if(e.k!=='hit'||e.i!==i)return;const s=t-e.t,p=pulse(s,0.2);x+=e.kx*p;y+=e.ky*p;if(s>=0&&s<0.12)flash=Math.max(flash,1-s/0.12);});
+  return{x:x,y:y,flash:flash};
+}
+function radiance(t){
+  if(t>=ALT0)return Math.max(0,100*(1-(t-ALT0)/0.35))*(t<LOOP-0.3?1:0);
+  let v=45;EV.forEach(e=>{if(e.k==='hit'&&e.t<=t)v+=e.gain;});return Math.min(100,v);
+}
+
+/* ---------- drawing ---------- */
+function drawArena(c){
+  c.fillStyle='#0b110e';c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(120,160,130,0.06)';c.lineWidth=1;
+  for(let x=0;x<=W;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
+  for(let y=0;y<=H;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+  const g=c.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,W*0.7);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.5)');c.fillStyle=g;c.fillRect(0,0,W,H);
+}
+function seg(c,a,b,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
+function poly(c,o,r,n,rot,col){c.fillStyle=col;c.beginPath();for(let i=0;i<n;i++){const a=rot+i*2*Math.PI/n;const px=o.x+Math.cos(a)*r,py=o.y+Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();c.fill();}
+// The Beacon staff: iron shaft, steel bands, rear spike, hexagon lantern with a crystal lit by Radiance.
+function drawStaff(c,o,ang,tip,lit,opt){
+  opt=opt||{};const d=dir(ang),s={x:-d.y,y:d.x},len=158*(1-0.5*(opt.lift||0));
+  const head=opt.centered?{x:o.x+d.x*len/2,y:o.y+d.y*len/2}:{x:o.x+d.x*tip,y:o.y+d.y*tip};
+  const rear={x:head.x-d.x*len,y:head.y-d.y*len};
+  if(!opt.noArms){
+    const h1=opt.centered?{x:o.x-d.x*22,y:o.y-d.y*22}:{x:o.x+d.x*14,y:o.y+d.y*14},h2=opt.centered?{x:o.x+d.x*22,y:o.y+d.y*22}:{x:o.x+d.x*46,y:o.y+d.y*46};
+    const sL={x:o.x+s.x*13,y:o.y+s.y*13},sR={x:o.x-s.x*13,y:o.y-s.y*13};
+    seg(c,sL,h1,7.4,'#121419');seg(c,sL,h1,5.2,'#ccb866');seg(c,sR,h2,7.4,'#121419');seg(c,sR,h2,5.2,'#ccb866');
+    [h1,h2].forEach(h=>{c.fillStyle='#7d5a2e';c.beginPath();c.arc(h.x,h.y,4.6,0,7);c.fill();});
+  }
+  const hb={x:head.x-d.x*8,y:head.y-d.y*8};
+  seg(c,rear,hb,7.4,'#121419');seg(c,rear,hb,5.4,'#4a515f');
+  seg(c,{x:rear.x+s.x*1.2,y:rear.y+s.y*1.2},{x:head.x-d.x*14+s.x*1.2,y:head.y-d.y*14+s.y*1.2},1.2,'rgba(153,163,184,0.8)');
+  for(let i=0;i<3;i++){const k=(26+46*i)*len/158,b={x:head.x-d.x*k,y:head.y-d.y*k};seg(c,{x:b.x-d.x*1.6,y:b.y-d.y*1.6},{x:b.x+d.x*1.6,y:b.y+d.y*1.6},9,'#99a3b8');}
+  c.fillStyle='#bac2d4';c.beginPath();c.moveTo(rear.x-d.x*10,rear.y-d.y*10);c.lineTo(rear.x+s.x*3.5,rear.y+s.y*3.5);c.lineTo(rear.x-s.x*3.5,rear.y-s.y*3.5);c.fill();
+  const L2=Math.max(lit,opt.bright||0);
+  if(L2>0){const g=c.createRadialGradient(head.x,head.y,2,head.x,head.y,12+26*L2);g.addColorStop(0,rgba(GOLD,0.55*L2+0.1));g.addColorStop(1,rgba(GOLD,0));c.fillStyle=g;c.beginPath();c.arc(head.x,head.y,12+26*L2,0,7);c.fill();}
+  poly(c,head,10.5,6,ang+0.52,'#99a3b8');poly(c,head,8.3,6,ang+0.52,'#0f1219');
+  poly(c,head,6.2,4,ang,L2>0.05?rgba(L2>0.95?WHITE:GOLD,0.55+0.45*L2):'#6b7590');
+  return head;
+}
+function drawBody(c,p,col,rim,r,flash){
+  c.fillStyle='rgba(0,0,0,0.35)';c.beginPath();c.ellipse(p.x,p.y+(p.h||0)+r*0.5,r*1.05,r*0.5,0,0,7);c.fill();
+  const y=p.y-(p.h||0)*0.0;c.fillStyle=col;c.beginPath();c.arc(p.x,y,r,0,7);c.fill();
+  c.lineWidth=2.5;c.strokeStyle=rim;c.stroke();
+  if(flash>0){c.fillStyle=rgba(WHITE,0.8*flash);c.beginPath();c.arc(p.x,y,r,0,7);c.fill();}
+}
+function drawDummy(c,e,i){
+  drawBody(c,e,'#7a2c22','#c8503c',16,e.flash);
+  c.strokeStyle='rgba(255,200,180,0.55)';c.lineWidth=2;c.beginPath();c.moveTo(e.x-6,e.y-6);c.lineTo(e.x+6,e.y+6);c.moveTo(e.x+6,e.y-6);c.lineTo(e.x-6,e.y+6);c.stroke();
+}
+function wedge(c,o,r0,r1,a0,a1,col){c.fillStyle=col;c.beginPath();c.arc(o.x,o.y,r1,a0,a1,a1<a0);c.arc(o.x,o.y,r0,a1,a0,a1>=a0);c.closePath();c.fill();}
+function sweepFx(c,o,s,r,t,reach){
+  const f=prog(t,r);if(t<r[0]||t>r[1]+0.25)return;
+  const fade=t>r[1]?1-(t-r[1])/0.25:1,cur=sweepAng(s,r,t),N=14;
+  for(let k=0;k<N;k++){const a0=lerp(s[0],cur,k/N),a1=lerp(s[0],cur,(k+1)/N);wedge(c,o,36,reach,a0,a1,rgba(GOLD,0.22*fade*Math.pow((k+1)/N,2)));}
+  c.strokeStyle=rgba(GOLD,0.9*fade);c.lineWidth=3;c.beginPath();c.arc(o.x,o.y,reach,s[0],cur,cur<s[0]);c.stroke();
+  c.strokeStyle=rgba(WHITE,0.7*fade);c.lineWidth=1.5;c.beginPath();c.arc(o.x,o.y,reach-6,lerp(s[0],cur,0.7),cur,cur<s[0]);c.stroke();
+}
+function ring(c,o,r,s,col,maxR){
+  if(s<0||s>0.6)return;const g=easeOut(s/0.18),fade=1-clamp((s-0.15)/0.45,0,1);const R=r*g;
+  c.fillStyle=rgba(col,0.18*fade);c.beginPath();c.arc(o.x,o.y,R,0,7);c.fill();
+  c.strokeStyle=rgba(col,0.95*fade);c.lineWidth=4;c.beginPath();c.arc(o.x,o.y,R,0,7);c.stroke();
+  c.strokeStyle=rgba(WHITE,0.6*fade);c.lineWidth=1.5;c.beginPath();c.arc(o.x,o.y,R*0.82,0,7);c.stroke();
+  // cracks
+  c.strokeStyle=rgba(col,0.7*fade);c.lineWidth=2;for(let k=0;k<8;k++){const a=k*Math.PI/4+0.3;c.beginPath();c.moveTo(o.x+Math.cos(a)*10,o.y+Math.sin(a)*10);c.lineTo(o.x+Math.cos(a+0.12)*R*0.5,o.y+Math.sin(a+0.12)*R*0.5);c.lineTo(o.x+Math.cos(a)*R*0.75,o.y+Math.sin(a)*R*0.75);c.stroke();}
+}
+function healRing(c,o,r,s){if(s<0||s>0.7)return;const f=s/0.7;c.strokeStyle=rgba(HEAL,0.6*(1-f));c.lineWidth=3;c.beginPath();c.arc(o.x,o.y,r*easeOut(f),0,7);c.stroke();}
+function drawBullets(c,t){
+  BUL.forEach(b=>{
+    const s=t-b.th,sp=420,rad=b.big?9:4.5;
+    if(s<-1.1||s>0.9)return;
+    let x,y,col;
+    if(s<0){x=b.hx-b.ix*s*sp*-1;y=b.hy-b.iy*s*sp*-1;x=b.hx+b.ix*(-s)*sp;y=b.hy+b.iy*(-s)*sp;col=RED;}
+    else if(b.mode==='erase'){if(s<0.25){c.strokeStyle=rgba(GOLD,1-s/0.25);c.lineWidth=2;for(let k=0;k<6;k++){const a=k*Math.PI/3;c.beginPath();c.moveTo(b.hx+Math.cos(a)*4,b.hy+Math.sin(a)*4);c.lineTo(b.hx+Math.cos(a)*(6+s*60),b.hy+Math.sin(a)*(6+s*60));c.stroke();}}return;}
+    else{x=b.hx+b.ox*s*sp*1.3;y=b.hy+b.oy*s*sp*1.3;col=GOLD;
+      if(s<0.12){c.fillStyle=rgba(WHITE,1-s/0.12);c.beginPath();c.arc(b.hx,b.hy,12,0,7);c.fill();}}
+    if(x<-20||x>W+20||y<-20||y>H+20)return;
+    c.fillStyle=rgba(col,0.25);c.beginPath();c.arc(x,y,rad*2.2,0,7);c.fill();
+    c.fillStyle=rgba(col,1);c.beginPath();c.arc(x,y,rad,0,7);c.fill();
+    c.fillStyle=rgba(WHITE,0.8);c.beginPath();c.arc(x,y,rad*0.45,0,7);c.fill();
+  });
+}
+function floaters(c,t){
+  c.font='700 15px "IBM Plex Mono",monospace';c.textAlign='center';
+  const pp=playerPos(t);
+  EV.forEach(e=>{const s=t-e.t;if(s<0||s>0.85)return;const a=1-easeIO((s-0.45)/0.4);
+    let x,y,txt,col;
+    if(e.k==='hit'){const en=enemyState(e.i,e.t+0.1);x=en.x+((e.i*13+Math.round(e.t*10))%3-1)*10;y=en.y-24-s*36;txt='-'+e.dmg;col=e.col;}
+    else{const who=e.who==='self'?pp:ALLIES[e.who];x=who.x+14;y=who.y-26-s*32;txt='+'+e.n;col=HEAL;}
+    c.fillStyle='rgba(0,0,0,'+0.6*a+')';c.fillText(txt,x+1,y+1);c.fillStyle=rgba(col,a);c.fillText(txt,x,y);
+  });
+}
+function pips(c,p,v){
+  for(let k=0;k<5;k++){const a=Math.PI+(k-2)*0.32,cx=p.x+Math.cos(a)*30,cy=p.y+Math.sin(a)*30,on=clamp(v/20-k,0,1);
+    c.save();c.translate(cx,cy);c.rotate(Math.PI/4);c.fillStyle='rgba(20,24,30,0.9)';c.fillRect(-4.5,-4.5,9,9);
+    if(on>0){c.fillStyle=rgba(GOLD,0.35+0.65*on);c.fillRect(-3.5,-3.5,7,7*on);}c.restore();}
+}
+function stepOf(t){if(t<0.30)return-1;if(t<0.76)return 0;if(t<1.24)return 1;if(t<ALT0-0.1)return 2;if(t<4.9)return 3;return-1;}
+function hud(c,t){
+  const v=radiance(t),labels=['1 · Sweep','2 · Return Sweep','3 · Lantern Slam','Alt · '+ALTS[alt].name],st=stepOf(t);
+  c.textAlign='left';c.font='700 34px "Barlow Condensed","Arial Narrow",sans-serif';
+  c.fillStyle=rgba(st===3?GOLD:WHITE,st<0?0.25:0.95);c.fillText(st<0?'Ready':labels[st].toUpperCase(),28,52);
+  // Radiance bar
+  const bx=W-268,by=30,bw=240;c.font='500 12px "IBM Plex Mono",monospace';c.fillStyle='rgba(230,236,226,0.7)';c.fillText('RADIANCE',bx,by-6);
+  c.textAlign='right';c.fillText(Math.round(v)+' / 100',bx+bw,by-6);
+  c.fillStyle='rgba(255,255,255,0.08)';c.fillRect(bx,by,bw,10);c.fillStyle=rgba(v>=100?WHITE:GOLD,0.9);c.fillRect(bx,by,bw*v/100,10);
+  for(let k=1;k<5;k++){c.fillStyle='#0b110e';c.fillRect(bx+bw*k/5-1,by,2,10);}
+  // timeline
+  const segs=[[0.30,0.76,'Sweep'],[0.80,1.24,'Return'],[1.28,2.0,'Slam'],[ALT0,4.8,'Alt']],ty=H-26,tx=28,tw=W-56;
+  c.font='500 11px "IBM Plex Mono",monospace';c.textAlign='left';
+  segs.forEach((sg,k)=>{const x0=tx+tw*sg[0]/LOOP,x1=tx+tw*sg[1]/LOOP,on=k===st;c.fillStyle=on?rgba(k===3?GOLD:WHITE,0.85):'rgba(255,255,255,0.14)';c.fillRect(x0,ty,x1-x0,5);c.fillStyle=on?'rgba(255,255,255,0.9)':'rgba(255,255,255,0.4)';c.fillText(sg[2].toUpperCase(),x0,ty-7);});
+  c.fillStyle='#fff';c.fillRect(tx+tw*t/LOOP-1,ty-3,2,11);
+}
+function drawScene(c,t){
+  drawArena(c);
+  const pp=playerPos(t),v=radiance(t),lit=v/100;
+  // reach guides (faint)
+  c.setLineDash([4,6]);c.strokeStyle='rgba(255,211,106,0.10)';c.lineWidth=1;c.beginPath();c.arc(P0.x,P0.y,135,0,7);c.stroke();c.setLineDash([]);
+  // alt ground effects under bodies
+  if(alt==='beam'&&t>2.42&&t<4.6){
+    const a=beamAim(clamp(t,2.5,4.45)),on=easeOut((t-2.42)/0.12)*(t>4.45?1-(t-4.45)/0.15:1),hd={x:P0.x+Math.cos(a)*18,y:P0.y+Math.sin(a)*18};
+    const g=c.createRadialGradient(hd.x,hd.y,10,hd.x,hd.y,440);g.addColorStop(0,rgba(GOLD,0.55*on));g.addColorStop(0.7,rgba(GOLD,0.18*on));g.addColorStop(1,rgba(GOLD,0));
+    c.fillStyle=g;c.beginPath();c.moveTo(hd.x,hd.y);c.arc(hd.x,hd.y,440,a-14*D,a+14*D);c.closePath();c.fill();
+    c.strokeStyle=rgba(WHITE,0.35*on);c.lineWidth=2;c.beginPath();c.moveTo(hd.x,hd.y);c.lineTo(hd.x+Math.cos(a)*440,hd.y+Math.sin(a)*440);c.stroke();
+  }
+  if(alt==='whirl'&&t>2.3&&t<4.5){
+    const on=easeOut((t-2.3)/0.15),R=160;
+    c.fillStyle=rgba(GOLD,0.07*on);c.beginPath();c.arc(pp.x,pp.y,R,0,7);c.fill();
+    for(let k=0;k<3;k++){const a0=t*14+k*2.094;c.strokeStyle=rgba(GOLD,0.75*on);c.lineWidth=5;c.beginPath();c.arc(pp.x,pp.y,R,a0,a0+1.1);c.stroke();
+      c.strokeStyle=rgba(WHITE,0.5*on);c.lineWidth=2;c.beginPath();c.arc(pp.x,pp.y,R-7,a0+0.6,a0+1.1);c.stroke();}
+    c.strokeStyle=rgba(GOLD,0.25*on);c.lineWidth=1.5;c.beginPath();c.arc(pp.x,pp.y,R,0,7);c.stroke();
+  }
+  ring(c,{x:P0.x+100,y:P0.y},115,t-SLAM_HIT,GOLD);
+  healRing(c,P0,220,t-SLAM_HIT);
+  if(alt==='vault'){ring(c,L,170,t-2.76,GOLD);healRing(c,L,260,t-2.78);
+    if(t>2.15&&t<2.75){c.fillStyle=rgba(GOLD,0.5);c.beginPath();c.arc(P0.x+140,P0.y,5,0,7);c.fill();}
+    if(t>1.9&&t<2.35){const a=easeOut((t-1.9)/0.3);c.setLineDash([6,6]);c.strokeStyle=rgba(GOLD,0.5*a);c.lineWidth=2;c.beginPath();c.arc(L.x,L.y,170,0,7);c.stroke();c.setLineDash([]);
+      c.strokeStyle=rgba(WHITE,0.7*a);c.beginPath();c.moveTo(L.x-10,L.y);c.lineTo(L.x+10,L.y);c.moveTo(L.x,L.y-10);c.lineTo(L.x,L.y+10);c.stroke();}}
+  if(alt==='whirl')ring(c,playerPos(4.45),200,t-4.47,GOLD);
+  sweepFx(c,P0,sw1,T1,t,125);sweepFx(c,P0,sw2,T2,t,135);
+  // bodies
+  ALLIES.forEach((a,j)=>{let fl=0;EV.forEach(e=>{if(e.k==='heal'&&e.who===j){const s=t-e.t;if(s>=0&&s<0.2)fl=Math.max(fl,1-s/0.2);}});
+    drawBody(c,a,'#24476e','#6ab0ff',15,0);if(fl>0){c.strokeStyle=rgba(HEAL,fl);c.lineWidth=3;c.beginPath();c.arc(a.x,a.y,20+6*(1-fl),0,7);c.stroke();}});
+  ENEMIES.forEach((e,i)=>drawDummy(c,enemyState(i,t),i));
+  drawBullets(c,t);
+  // player + staff
+  const pose=staffPose(t,pp);
+  const lift=pp.h||0;
+  c.fillStyle='rgba(0,0,0,0.35)';c.beginPath();c.ellipse(pp.x,pp.y+9,18*(1-lift/150),8*(1-lift/150),0,0,7);c.fill();
+  const body={x:pp.x,y:pp.y-lift},sc=1+lift/160;
+  c.save();c.translate(body.x,body.y);c.scale(sc,sc);c.translate(-body.x,-body.y);
+  c.fillStyle='#e9e2cc';c.beginPath();c.arc(body.x,body.y,17,0,7);c.fill();c.lineWidth=3;c.strokeStyle='#d9b24c';c.stroke();
+  c.fillStyle='#f6f0dc';c.beginPath();c.arc(body.x,body.y,8,0,7);c.fill();
+  pips(c,body,v);
+  if(pose.planted){drawStaff(c,body,pose.ang,pose.tip,lit,{noArms:false,bright:pose.bright});}
+  else drawStaff(c,body,pose.ang,pose.tip,lit,pose);
+  c.restore();
+  floaters(c,t);
+  hud(c,t);
+}
+function staffPose(t,pp){
+  const ready={ang:0.38,tip:104,bright:0};
+  if(t<T1[0]-0.06)return ready;
+  if(t<T1[0])return{ang:lerp(0.38,sw1[0]+0.1,easeIO((t-T1[0]+0.06)/0.06)),tip:110};
+  if(t<T2[0]-0.06)return{ang:sweepAng(sw1,T1,t),tip:125,bright:t<T1[1]?0.3:0};
+  if(t<T2[0])return{ang:lerp(sw1[1],sw2[0],easeIO((t-T2[0]+0.06)/0.06)),tip:125};
+  if(t<SLAM_UP[0])return{ang:sweepAng(sw2,T2,t),tip:135,bright:t<T2[1]?0.3:0};
+  if(t<SLAM_UP[1]){const f=easeIO(prog(t,SLAM_UP));return{ang:lerp(sw2[1],-0.05,f),tip:lerp(135,62,f),lift:f,bright:f};}
+  if(t<SLAM_HIT){const f=(t-SLAM_UP[1])/(SLAM_HIT-SLAM_UP[1]);return{ang:0,tip:lerp(62,100,f*f),lift:1-f*f,bright:1};}
+  if(t<1.95)return{ang:0,tip:100,bright:Math.max(0,1-(t-SLAM_HIT)/0.3)};
+  if(alt==='vault'){
+    if(t<2.15)return{ang:lerp(0,0.38,easeIO((t-1.95)/0.2)),tip:104};
+    const plant={x:P0.x+140,y:P0.y};
+    if(t<2.35)return{ang:0,tip:lerp(104,140,easeIO((t-2.15)/0.2)),bright:0.4};
+    if(t<2.6){const a=angTo(pp,plant);return{ang:a,tip:clamp(dist(pp,plant),20,160),bright:0.6};}
+    if(t<2.76){const f=(t-2.6)/0.16;return{ang:0,tip:lerp(60,95,f*f),lift:1-f*f,bright:1};}
+    if(t<4.9)return{ang:t<3.1?0:lerp(0,0.38,easeIO((t-3.1)/0.3)),tip:lerp(95,104,clamp((t-3.1)/0.3,0,1)),bright:Math.max(0,1-(t-2.76)/0.4)};
+    return ready;
+  }
+  if(alt==='beam'){
+    if(t<2.25)return{ang:lerp(0,0.38,easeIO((t-1.95)/0.3)),tip:104};
+    if(t<4.5){const a=t<2.5?0:beamAim(clamp(t,2.5,4.45));const f=easeIO((t-2.25)/0.2);return{ang:a,tip:lerp(104,40,f),lift:f,bright:f,centered:false};}
+    if(t<4.8){const f=easeIO((t-4.5)/0.3);return{ang:lerp(beamAim(4.45),0.38,f),tip:lerp(40,104,f),lift:1-f};}
+    return ready;
+  }
+  // whirl
+  if(t<2.3)return{ang:lerp(0,0.38,easeIO((t-1.95)/0.3)),tip:104};
+  if(t<4.45)return{ang:t*14,tip:0,centered:true,bright:0.8};
+  if(t<4.6)return{ang:0,tip:100,bright:1-(t-4.45)/0.15};
+  return ready;
+}
+
+/* ---------- stage, strip, controls ---------- */
+const stage=document.getElementById('stage'),sc=stage.getContext('2d');
+const strip=document.getElementById('strip'),stc=strip.getContext('2d');
+let off=document.createElement('canvas');off.width=2*W;off.height=2*H;const oc=off.getContext('2d');
+function drawStage(){sc.setTransform(2,0,0,2,0,0);drawScene(sc,t);}
+function drawStrip(){
+  const save=t;const frames=[[0.52,'1 · Sweep',P0],[1.00,'2 · Return Sweep',P0],[SLAM_HIT+0.07,'3 · Lantern Slam',{x:P0.x+50,y:P0.y}],[ALTS[alt].peak,'Alt · '+ALTS[alt].name,alt==='vault'?{x:L.x-20,y:L.y}:alt==='beam'?{x:P0.x+150,y:P0.y}:{x:P0.x+40,y:P0.y}]];
+  stc.setTransform(1,0,0,1,0,0);stc.fillStyle='#0b110e';stc.fillRect(0,0,2000,520);
+  const fw=500,fh=520,zoom=alt==='beam'?[1,1,1,0.62]:[1,1,1,0.8];
+  frames.forEach((f,k)=>{
+    oc.setTransform(2,0,0,2,0,0);drawSceneNoHud(oc,f[0]);
+    const z=zoom[k],sw=fw/(2*z),sh=fh/(2*z);
+    stc.drawImage(off,2*(f[2].x-sw/2),2*(f[2].y-sh/2),2*sw,2*sh,k*fw,0,fw,fh);
+    stc.fillStyle='rgba(11,17,14,0.75)';stc.fillRect(k*fw,fh-56,fw,56);
+    stc.font='700 30px "Barlow Condensed","Arial Narrow",sans-serif';stc.textAlign='left';stc.fillStyle=k===3?'#ffd36a':'#e6ece2';stc.fillText(f[1].toUpperCase(),k*fw+20,fh-18);
+    if(k)stc.fillStyle='#2b352e',stc.fillRect(k*fw-1,0,2,fh);
+  });
+  t=save;
+}
+function drawSceneNoHud(c,tt){const h=hud;hudOff=true;drawScene(c,tt);hudOff=false;}
+let hudOff=false;const hudReal=hud;hud=function(c,tt){if(!hudOff)hudReal(c,tt);};
+function chips(id,items,get,set){const g=document.getElementById(id);items.forEach(([v,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.type='button';
+  b.onclick=()=>{set(v);sync();};b.dataset.v=v;g.appendChild(b);});}
+function sync(){
+  document.querySelectorAll('#altChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===alt));
+  document.querySelectorAll('#speedChips .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===speed));
+  document.querySelectorAll('#altCards .card').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===alt));
+}
+function setAlt(v){if(v===alt)return;alt=v;build();t=0;drawStrip();}
+chips('altChips',Object.keys(ALTS).map(k=>[k,ALTS[k].name]),()=>alt,setAlt);
+chips('speedChips',[[1,'1×'],[0.5,'½×'],[0.25,'¼×'],[0,'Pause']],()=>speed,v=>{speed=v;});
+const ac=document.getElementById('altCards');
+Object.keys(ALTS).forEach(k=>{const a=ALTS[k],b=document.createElement('button');b.type='button';b.className='card';b.dataset.v=k;
+  b.innerHTML='<span class="tag">'+a.tag+' · costs 100 Radiance</span><h3>'+a.name+'</h3><p>'+a.desc+'</p><ul class="num">'+a.stats.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
+  b.onclick=()=>{setAlt(k);sync();document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'center'});};ac.appendChild(b);});
+const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce)speed=0.5;
+build();sync();drawStrip();t=0.52;drawStage();t=0;
+function frame(now){if(last!==null){t=(t+Math.min(0.05,(now-last)/1000)*speed)%LOOP;}last=now;drawStage();requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawStrip);
+})();
+</script>
