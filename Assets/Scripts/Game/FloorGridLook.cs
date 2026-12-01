@@ -112,7 +112,8 @@ namespace Arena
                 float front = r.T * 700f;
                 bendZones.Add(new BendZone { C = r.Pos, In = Mathf.Max(0f, front - 70f), Out = front + 70f });
             }
-            if (bendZones.Count == 0)
+            rigidAll = SightFloorOn;  // (SightFloorLook.cs: every one in view, for the tiles to keep clear of)
+            if (bendZones.Count == 0 && !rigidAll)
             {
                 FileFloorRigid();
                 return;
@@ -201,6 +202,7 @@ namespace Arena
         int[] rigidFill = new int[0];
 
         V2 rigidLo, rigidHi;  // GatherFloorRigid's view box
+        bool rigidAll;        // gather every one in view, not only those near a bend
 
         void AddRigidSolids(Solid[] solids)
         {
@@ -213,7 +215,7 @@ namespace Arena
 
         void AddRigid(float cx, float cy, float hw, float hh, bool round)
         {
-            if (cx + hw < rigidLo.X || cx - hw > rigidHi.X || cy + hh < rigidLo.Y || cy - hh > rigidHi.Y || !NearBend(cx - hw, cy - hh, cx + hw, cy + hh))
+            if (cx + hw < rigidLo.X || cx - hw > rigidHi.X || cy + hh < rigidLo.Y || cy - hh > rigidHi.Y || !(rigidAll || NearBend(cx - hw, cy - hh, cx + hw, cy + hh)))
                 return;
             floorRigid.Add(round ? new FloorRigid { X0 = cx, Y0 = cy, R = hw, Round = true }
                 : new FloorRigid { X0 = cx - hw, Y0 = cy - hh, X1 = cx + hw, Y1 = cy + hh });
@@ -222,11 +224,18 @@ namespace Arena
         /// How freely the floor bends at (x, y): 0 on or in a wall, pillar, trap or pit, easing up to 1 FloorStiffR px off.
         float FloorGive(float x, float y)
         {
+            float t = FloorRigidDist(x, y) / FloorStiffR;
+            return t >= 1f ? 1f : t * t * (3f - 2f * t);
+        }
+
+        /// How far (x, y) is from the nearest gathered wall, pillar, trap or pit, up to FloorStiffR (0 on or in one).
+        float FloorRigidDist(float x, float y)
+        {
             if (rigidCols == 0)
-                return 1f;
+                return FloorStiffR;
             int cx = (int)Mathf.Floor((x - rigidX0) / rigidCell), cy = (int)Mathf.Floor((y - rigidY0) / rigidCell);
             if (cx < 0 || cy < 0 || cx >= rigidCols || cy >= rigidRows)
-                return 1f;  // (nothing within FloorStiffR: the cells reach that far past every one)
+                return FloorStiffR;  // (nothing within FloorStiffR: the cells reach that far past every one)
             int c = cy * rigidCols + cx;
             float best = FloorStiffR * FloorStiffR;
             for (int k = rigidStart[c], end = rigidStart[c + 1]; k < end; k++)
@@ -255,8 +264,7 @@ namespace Arena
                         return 0f;
                 }
             }
-            float t = Mathf.Sqrt(best) / FloorStiffR;
-            return t >= 1f ? 1f : t * t * (3f - 2f * t);
+            return Mathf.Sqrt(best);
         }
 
         /// Your Dodge sends a small, short ripple through the grid from where it started (your own dodges only: the
@@ -278,6 +286,8 @@ namespace Arena
         /// A floor point moved by the players (when bending) and by kill ripples.
         V2 FloorWarp(float x, float y)
         {
+            if (SightFloorOn)
+                return new V2(x, y);  // (the Sightline floor never bends, nor what's drawn on it)
             V2 at = new V2(x, y), p = Juicy ? Warp(x, y) : at;
             if (!FloorBends)
                 return FloorRigidOff(at, p - at);
