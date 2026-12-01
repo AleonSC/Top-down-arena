@@ -34,12 +34,12 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Scattergun | Tank | 0.45 s | 7 | 520 x 0.5 s | - | 154 | Primary Fire: A short-range shotgun spread, brutal up close.  Alternative Fire: Lob a shock grenade that stuns enemies where it lands. |
 | Siege Cannon | Tank | 1.25 s | 55 | 480 x 1.1 s | - | 0 | Primary Fire: Huge, slow shells that burst and knock enemies back. You move 12% slower carrying it. |
 | Slug Breacher | Tank | 0.85 s | 38 | 900 x 0.55 s | - | 0 | Primary Fire: One heavy slug that blows through enemies, stunning and shoving them. |
-| Flak Cannon | Tank | 0.8 s | 30 | 380 x 1.1 s | - | 36 | Primary Fire: Shells that burst in the air at your cursor and destroy enemy bullets.  Alternative Fire: Lay a proximity shell that bursts when an enemy steps on it. |
+| Flak Cannon | Tank | 0.8 s | 39 | 380 x 1.1 s | - | 36 | Primary Fire: Shells that burst in the air at your cursor and destroy enemy bullets.  Alternative Fire: Lay a proximity shell that bursts when an enemy steps on it. |
 | Riot Repeater | Tank | 0.18 s | 11 | 600 x 0.8 s | - | 60 | Primary Fire: Steady shots that suppress enemies so they shoot slower.  Alternative Fire: Lob tear gas that slows and suppresses. |
-| Grenade Launcher | Tank | 0.42 s | 34 | 900 x 0.42 s | - | 49 | Primary Fire: Lob a drum of grenades that burst where they land.  Alternative Fire: Swap to smoke that slows enemies and stops them attacking. |
+| Grenade Launcher | Tank | 0.42 s | 44 | 900 x 0.42 s | - | 49 | Primary Fire: Lob a drum of grenades that burst where they land.  Alternative Fire: Swap to smoke that slows enemies and stops them attacking. |
 | Defib Cannon | Healer | 0.9 s | 26 | 700 x 0.8 s | - | 0 | Primary Fire: Shocks that stun enemies and heal allies they pass. Every 5th is a full charge: twice as hard, and it stands up a downed ally it touches. |
 | Nano Sprayer | Healer | 0.12 s | 2.2 | - | 170 | 0 | Primary Fire: A mist of nanites that heals allies in it and corrodes enemies. |
-| Repulsion Cannon | Healer | 0.7 s | 6 | - | 240 | 9 | Primary Fire: Blasts enemies away in a cone and knocks health orbs loose.  Alternative Fire: Hold to pull enemies in. |
+| Repulsion Cannon | Healer | 0.7 s | 9 | - | 240 | 9 | Primary Fire: Blasts enemies away in a cone and knocks health orbs loose.  Alternative Fire: Hold to pull enemies in. |
 | Revolver | Healer | 0.5 s | 50 | 700 x 1.1 s | - | 100 | Primary Fire: Click to fire a hard, aimed shot, click again to pull the hammer back: it shoots as fast as you click. Hold to load Fan the Hammer one round at a time (up to 6), let go to fan them all in a cone (harder on stunned enemies).  Alternative Fire: Pistol Whip: swing the gun across the arc in front of you, stunning everything it hits for 1 s and cutting small shots (2 s cooldown). |
 | Mender's Bow | Healer | 0.9 s | 0 | - | - | 40 | Primary Fire: Hold to draw, release to fire a piercing arrow that heals allies it passes. |
 | Twin Pistols | Healer | 0.16 s | 10 | 780 x 0.8 s | - | 60 | Primary Fire: A pistol in each hand, firing in turn; hits knock health orbs loose.  Alternative Fire: Laser Sights: both guns fire together for harder rounds. |
@@ -64,8 +64,8 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Chain Light | Healer | 0.5 s | 40 | - | - | 80 | Primary Fire: A cone of light whose damage is shared between every enemy in it. |
 | Nimbus | Healer | 0.6 s | 16 | - | 380 | 26 | Primary Fire: A storm cloud over your cursor: click to call lightning, and its rain heals allies and soaks enemies.  Alternative Fire: The cloud becomes a hurricane that drags enemies in and heals allies. |
 | Static Shock | Healer | 0.1 s | 24 | - | 200 | 23 | Primary Fire: Hold for a short cone of static that wires enemies into one circuit and shocks them, harder the longer they stay. Teammates it touches get Overcharge: faster movement and shots for 10 s.  Alternative Fire: Arc Cannon: a giant ball of lightning rolls through everyone to your cursor and bursts into a stunning shock. |
-| Fireball | Dps | 0.2 s | 16 | 560 x 0.85 s | - | 111 | Primary Fire: Tap to spam small fireballs; hold to grow a big, slow one that rolls through enemies, sets them burning and bursts at the end.  Alternative Fire: Swirl: the fireball whips once round you, hitting everything and eating enemy shots, and leaves a ring of fire. |
-| Arc Lightning | Dps | 0.25 s | 16 | - | - | 116 | Primary Fire: Hold to tag up to 10 enemies, let go to chain lightning through them and stun.  Alternative Fire: Three forked bolts at the enemies nearest your cursor. |
+| Fireball | Dps | 0.2 s | 13 | 560 x 0.85 s | - | 111 | Primary Fire: Tap to spam small fireballs; hold to grow a big, slow one that rolls through enemies, sets them burning and bursts at the end.  Alternative Fire: Swirl: the fireball whips once round you, hitting everything and eating enemy shots, and leaves a ring of fire. |
+| Arc Lightning | Dps | 0.25 s | 22 | - | - | 116 | Primary Fire: Hold to tag up to 10 enemies, let go to chain lightning through them and stun.  Alternative Fire: Three forked bolts at the enemies nearest your cursor. |
 | Ice Shards | Dps | 0.3 s | 7 | 520 x 1 s | - | 70 | Primary Fire: Ice shards orbit you, then launch homing at nearby enemies. |
 | Stonespear | Dps | 0.18 s | 24 | 900 x 0.6 s | - | 60 | Primary Fire: Slam the ground, then throw the earth spears that rise from it, one per click.  Alternative Fire: Hurl every spear at once. |
 | Water Gun (variant) | Tank | 0.07 s | 5 | 640 x 0.55 s | 370 | 60 | Primary Fire: Hold for a long jet of water to your cursor that tapers into a splash: wet enemies are slowed. Tap to send a wave that splashes.  Alternative Fire: The jet breaks off into a water orb you drag round while you hold Fire; let go and it splashes. |
@@ -113,7 +113,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 |---|---|---|---|---|---|---|---|
 | Kusarigama | Tank | 0.55 s | 26 | - | 280 | 37 | Primary Fire: Cut with the sickle, then throw the weight to drag an enemy to you.  Alternative Fire: Whirl the weight around you, pulling enemies in. |
 | Bo Staff | Tank | 0.47 s | 16 | - | 105 | 48 | Primary Fire: A three-swing staff combo that cuts small bullets.  Alternative Fire: Shove a wall of staff ahead of you. |
-| Fuma Shuriken | Tank | 0.7 s | 30 | - | - | 6 | Primary Fire: A giant star thrown in a loop that cuts everything both ways. |
+| Fuma Shuriken | Tank | 0.7 s | 39 | - | - | 6 | Primary Fire: A giant star thrown in a loop that cuts everything both ways. |
 | Nodachi | Tank | 0.3 s | 20 | - | 150 | 52 | Primary Fire: A tall katana with two five-step combo stances: wide sweeps, or fast jabs that block.  Alternative Fire: Switch stance. |
 | Acupuncture Needles | Healer | 0.18 s | 10 | 900 x 0.8 s | - | 63 | Primary Fire: Fast needles that fly through enemies and stick in hurt teammates, healing over time. Five open the meridian for a burst of healing.  Alternative Fire: Bloodletting, three needles that cut and bleed enemies. Five in one enemy burst at the pressure point; a dying enemy's needles fly back to heal the most hurt teammate. |
 | Spirit Fan | Healer | 0.4 s | 6 | 420 x 0.3 s | - | 75 | Primary Fire: A short gust that heals allies and pushes small bullets back. |
@@ -128,8 +128,8 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Blood Lash | Tank | 0.32 s | 24 | - | 130 | 96 | Primary Fire: A four-step blood whip that chains enemies, then yanks them in.  Alternative Fire: Hold for Martyr's Leash. |
-| Gore Mortar | Tank | 0.75 s | 34 | - | - | 133 | Primary Fire: Hold to charge, then lob a blood clot that leaves a slowing pool. |
+| Blood Lash | Tank | 0.32 s | 19 | - | 130 | 96 | Primary Fire: A four-step blood whip that chains enemies, then yanks them in.  Alternative Fire: Hold for Martyr's Leash. |
+| Gore Mortar | Tank | 0.75 s | 27 | - | - | 133 | Primary Fire: Hold to charge, then lob a blood clot that leaves a slowing pool. |
 | Leech Tendrils | Tank | 0.1 s | 80 | - | 160 | 31 | Primary Fire: Hold to grab and stun nearby enemies; they burst when the blood builds up. |
 | Blood Blast | Tank | 0.42 s | 22 | - | 115 | 53 | Primary Fire: A six-step blood sword combo; every hit marks enemies, and their deaths heal you. |
 | Transfusion Darts | Healer | 0.2 s | 7 | 850 x 0.85 s | - | 32 | Primary Fire: Darts that heal hurt allies for more than they cost you. |
@@ -139,7 +139,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Needle Swarm | Dps | 0.1 s | 4 | - | 260 | 140 | A swarm of blood needles circles you, blocking shots. Lost needles are siphoned from your health.  Primary Fire: Hold to grow a tendril to the enemy nearest your cursor; it wraps them and cuts until they die.  Alternative Fire: Throw a fan of needles from the swarm. |
 | Implosion | Dps | 0.45 s | 12 | - | 480 | 109 | Primary Fire: Click an enemy again and again to collapse its blood, each click harder; the 5th implodes it, pulling enemies in and blasting them.  Alternative Fire: Burst its blood out as thorns that cut it and the enemies round it. Each Implosion click gives a charge back. |
 | Blood Brawler | Dps | 0.22 s | 15 | - | 320 | 108 | Primary Fire: Two blood fists on strings beat an enemy at mid range with a seven-move string.  Alternative Fire: Grip & Pound: yank enemies in and stun them, punch them with every click, then shove them away. |
-| Embolus Spears | Dps | 0.25 s | 30 | 1100 x 0 s | - | 63 | Primary Fire: Throw a spear from each hand that pierces everything, then recall them to get health back.  Alternative Fire: Burst the spears where they are. |
+| Embolus Spears | Dps | 0.25 s | 42 | 1100 x 0 s | - | 63 | Primary Fire: Throw a spear from each hand that pierces everything, then recall them to get health back.  Alternative Fire: Burst the spears where they are. |
 
 ### Engineer
 

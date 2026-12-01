@@ -756,7 +756,7 @@ namespace Arena
             new UpgradeDef { Rarity = Rarity.Legendary, Unoffered = true, MaxStacks = 3, Name = "Brood Mother", Desc = "40% of your kills spawn a mini-turret for 6 seconds, and hitting a boss spawns one every 8 seconds. More stacks, more turrets from kills",
                 Apply = s => s.BroodChance += 0.4f },
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.ReaperOfDusk, MaxStacks = 3, Name = "Twin Scythes",
-                Desc = "Two of the Reapers' scythes circle you in opposite directions, cutting enemies they pass (16) and slicing small enemy bullets out of the air. Every 1.6 s each reaps out at the nearest enemy within 240 px and flies back. 2nd stack: faster (every 1.1 s); 3rd: a third scythe",
+                Desc = "Two of the Reapers' scythes circle you in opposite directions, cutting enemies they pass (11) and slicing small enemy bullets out of the air. Every 1.6 s each reaps out at the nearest enemy within 240 px and flies back. 2nd stack: faster (every 1.1 s); 3rd: a third scythe",
                 Apply = s => s.TwinScythes += 1 },
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.ReaperOfDusk, MaxStacks = 3, Name = "Final Reap",
                 Desc = "When your hit leaves an enemy below 25% health, a phantom scythe reaps it and heals you 3 (not bosses). Your hits on a boss below 40% health deal double damage. More stacks: reap below 30%, then 35%; bosses x2.5, then x3",
@@ -773,8 +773,8 @@ namespace Arena
                 Apply = s => s.ImpactSplash += 45f },
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Singularity, MaxStacks = 3, Name = "Graviton Rounds", Desc = "Enemies you hit are slowed by 40% for 2 seconds, and slowed enemies take 15% more damage from you",
                 Apply = s => { s.SlowOnHit = Math.Min(0.7f, s.SlowOnHit + 0.4f); s.SlowedBonus += 0.15f; } },
-            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Singularity, MaxStacks = 3, Name = "Dark Matter", Desc = "Shots pierce 1 more enemy and deal 35% more damage",
-                Apply = s => { s.Pierce += 1; s.DmgMult += 0.35f; } },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Singularity, MaxStacks = 3, Name = "Dark Matter", Desc = "Shots pierce 1 more enemy and deal 25% more damage",
+                Apply = s => { s.Pierce += 1; s.DmgMult += 0.25f; } },  // (was 35%: the best card everywhere, Nov 30 balance audit)
 
         }, WeaponMods.Cards(), ClassAbilityCards(), Milestones(), VectorCards(), Game.SoldierCards, Game.ElementalistCards, Game.SummonerCards,
             Game.KnightCards, Game.NinjaCards, Game.HemomancerCards, Game.EngineerCards, Game.SoldierCallingCards);

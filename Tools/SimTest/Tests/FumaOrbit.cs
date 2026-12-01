@@ -41,8 +41,9 @@ static partial class Program
         });
         float orbitHit = taken(ring);
         bool clientOrbit = client.Game.Players[1].FumaStance == 1;
-        Console.WriteLine("  fuma orbit: stance {0}, cut {1:0.0} in 1.2 s, client sees it {2} (pose drift {3:0.0} px)", hp.FumaStance, orbitHit, clientOrbit, drift);
-        Check(hp.FumaStance == 1 && orbitHit >= hp.Weapon.Damage * Game.FumaOrbitMult * 2f && clientOrbit && drift < 1f,
+        Console.WriteLine("  fuma orbit: stance {0}, cut {1:0.000} (need {4:0.000}) in 1.2 s, client sees it {2} (pose drift {3:0.0} px)", hp.FumaStance, orbitHit, clientOrbit, drift, hp.Weapon.Damage * Game.FumaOrbitMult * 2f);
+        // (each pass is rounded to an eighth of a point, so allow a little under two full passes)
+        Check(hp.FumaStance == 1 && orbitHit >= hp.Weapon.Damage * Game.FumaOrbitMult * 2f - 0.15f && clientOrbit && drift < 1f,
             "the weapon-action key sets the Fuma circling you, cutting what it passes, on the same circle on every screen");
 
         // The circling star slices small enemy bullets out of the air (not big orbs).

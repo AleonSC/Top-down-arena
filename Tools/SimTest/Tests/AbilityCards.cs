@@ -173,7 +173,7 @@ static partial class Program
         var bt0 = mine(MinionKind.Bat)[0]; float btD = bt0.Duration, btP = bt0.Power;
         castWith(AbilityId.BatSwarm, "Blood Bats", 2, there);
         var bt2 = mine(MinionKind.Bat)[0];
-        Check(near(bt2.Duration - btD, 4f, 0.01f) && near(bt2.Power / btP, 1.8f, 0.01f), "Blood Bats: bats bite 40% harder and hunt 2 s longer per card");
+        Check(near(bt2.Duration - btD, 2f, 0.01f) && near(bt2.Power / btP, 1.5f, 0.01f), "Blood Bats: bats bite 25% harder and hunt 1 s longer per card");
 
         castWith(AbilityId.Hydra, "Venom Glands", 0, there);
         float hD = mine(MinionKind.Hydra)[0].Duration;

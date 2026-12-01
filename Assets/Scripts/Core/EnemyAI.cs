@@ -18,7 +18,7 @@ namespace Arena
         // at ShieldDecay of its strength a second, cracking as it goes (Phase 1-3), until it shatters (Phase 4).
         const float ShieldShare = 0.6f, ShieldDecay = 0.03f;
         public const byte ShieldBroken = 4;
-        const float TwinReviveTime = 6f;
+        const float TwinReviveTime = 10f;  // (was 6: Normal bots kept missing the window and timed out, Nov 30 balance audit)
         const float TwinReviveHp = 0.6f;       // a revived Reaper comes back with this much health
         const float SoulBondGap = 0.1f;        // the more-hurt Reaper turns immune once it's this far behind...
         const float SoulBondRelease = 0.03f;   // ...until the other one is brought back within this

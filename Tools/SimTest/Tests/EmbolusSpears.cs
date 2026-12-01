@@ -57,7 +57,7 @@ static partial class Program
         Click();
         Check(me.EsSt[1] != Game.EsInHand && Math.Abs(me.EsPaid[1] - cost) < 0.5f && me.Hp < full - 2f * cost + 6f, "the second throws the right one, another 20% (hits steal a little back: " + me.Hp.ToString("0.#") + ")");
         float aOut = a.MaxHp - a.Hp, bOut = b.MaxHp - b.Hp;
-        Check(aOut > 50f && bOut > 50f && aOut < 2.2f * 30f * 1.5f, "both spears pierce both enemies on the line, once each (" + aOut.ToString("0") + ", " + bOut.ToString("0") + ")");
+        Check(aOut > 50f && bOut > 50f && aOut < 2.2f * Defs.WeaponOf(WeaponId.EmbolusSpears).Damage * 1.5f, "both spears pierce both enemies on the line, once each (" + aOut.ToString("0") + ", " + bOut.ToString("0") + ")");
         Step(1.5f, far, false, false);
         Check(me.EsSt[0] == Game.EsStuck && me.EsSt[1] == Game.EsStuck, "both stick in the wall");
         float edge = g.ArenaMax.X;
