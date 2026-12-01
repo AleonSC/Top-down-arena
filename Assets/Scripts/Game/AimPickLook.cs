@@ -82,6 +82,15 @@ namespace Arena
                     Circle(at, ringR, col.WithAlpha(0.22f + 0.1f * pulse), 24);  // you, where you'd land
                     Arc(at, ringR, 2f, col.WithAlpha(0.9f), 24);
                     Arc(at, ringR + 6f + 3f * pulse, 1.3f, col.WithAlpha(0.45f), 24);
+                    float slam = game.AimPickRadius(me);
+                    if (slam > 0f)
+                    {
+                        // the slam where you land: a soft fill, its edge and turning ticks, like a placed spot's ring
+                        Circle(at, slam, col.WithAlpha(0.08f + 0.04f * pulse), 64);
+                        Arc(at, slam, 2.5f, col.WithAlpha(0.85f), 64);
+                        for (int k = 0; k < 4; k++)
+                            Arc(at, slam + 6f, 2f, col.WithAlpha(0.7f), 6, spin + k * MathX.Tau / 4f, 0.35f);
+                    }
                     break;
                 default:
                     ringR = spec.Radius;

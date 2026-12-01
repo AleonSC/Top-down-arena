@@ -35,7 +35,7 @@ namespace Arena
         static AimSpec Ally(float range = 0f) => new AimSpec(AimShape.Ally, 0f, range);
         static AimSpec Mate(float range = 0f) => new AimSpec(AimShape.Mate, 0f, range);
         static AimSpec Foe(float range = 0f) => new AimSpec(AimShape.Foe, 0f, range);
-        static AimSpec Dash(float range) => new AimSpec(AimShape.Dash, 0f, range);
+        static AimSpec Dash(float range, float slam = 0f) => new AimSpec(AimShape.Dash, slam, range);
 
         /// Every ability with a ghost, keyed by id (the rest cast on the key, as before).
         public static readonly Dictionary<AbilityId, AimSpec> AimSpecs = new Dictionary<AbilityId, AimSpec>
@@ -97,11 +97,11 @@ namespace Arena
             [AbilityId.ShadowStep] = Foe(StepRange),
             [AbilityId.SigilOfRuin] = Foe(RuinReach),
             // Dashes and blinks: where you'd land
-            [AbilityId.BladedDive] = Dash(BladedRange),
+            [AbilityId.BladedDive] = Dash(BladedRange, BladedSlashR),
             [AbilityId.Blink] = Dash(BlinkRange),
-            [AbilityId.LeapSlam] = Dash(LeapRange),
+            [AbilityId.LeapSlam] = Dash(LeapRange, SlamRadius),
             [AbilityId.PhaseStep] = Dash(PhaseRange),
-            [AbilityId.RoyalDive] = Dash(RoyalDiveRange),
+            [AbilityId.RoyalDive] = Dash(RoyalDiveRange, RoyalDiveRadius),
             [AbilityId.Salute] = Dash(SaluteRange),
         };
 
@@ -149,6 +149,16 @@ namespace Arena
                 if (!IsSpawning(e) && !SoulBound(e) && (range <= 0f || e.Pos.CloserThan(me.Pos, range)) && (best == null || e.Pos.DistanceSq(aimAt) < best.Pos.DistanceSq(aimAt)))
                     best = e;
             return best;
+        }
+
+        /// The ghost's ring: what lands at the spot, or the slam where a dash lands, with your cards' size on it (0: none).
+        public float AimPickRadius(Player me)
+        {
+            if (AimPickSlot < 0)
+                return 0f;
+            var id = me.Slots[AimPickSlot].Id;
+            float r = AimSpecOf(id).Radius;
+            return id == AbilityId.LeapSlam ? r * me.Stats.SlamRadiusMult : r;
         }
 
         /// The key pressed: up comes the ghost (nothing is spent; no charge left: nothing happens).

@@ -107,6 +107,9 @@ static partial class Program
         hin.Ultimate = true; frames(1); hin.Ultimate = false; frames(1);
         Check(g.AimPickSlot < 0 && !g.BannerPress(me, Upgrades.UltSlot), "with the banner up its key lifts it, no ghost");
 
+        // A dash with a slam shows the slam's ring where you land (bigger with your cards).
+        Check(Game.AimSpecOf(AbilityId.LeapSlam).Radius > 0f && Game.AimSpecOf(AbilityId.Blink).Radius == 0f, "Leap Slam's ghost has its slam ring, Blink's none");
+
         // Every table entry is a real ability.
         Check(Game.AimSpecs.Keys.All(id => id != AbilityId.None && Upgrades.Ability(id) != null), "every ghost is for a real ability");
         host.Leave(""); client.Leave("");
