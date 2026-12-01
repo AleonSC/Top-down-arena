@@ -9,7 +9,7 @@
 The board stores only edits on top of the seed, so a fresh seed never loses them:
   groupsAdded [{id, name}]   groupNames {gid: name}      fileGroup {path: gid}      newFiles {path: gid}
   typeMoves {"path#Type": path}   marks {path or "path#Type": "split"|"delete"}   renames {path: name}
-  links [{a, b, k}] (k: uses | must-not-use | merge-into)   notes {path, "path#Type" or "group:gid": text}
+  links [{a, b, k}] (a, b: a path or "group:gid"; k: uses | must-not-use | merge-into)   notes {path, "path#Type" or "group:gid": text}
 """
 import json, os, re, subprocess, sys
 
@@ -121,6 +121,8 @@ def plan(state_path):
     types = {f"{f['p']}#{t[0]}" for f in s["files"] for t in f["t"]}
 
     def gone(key):
+        if key.startswith("group:"):
+            return "" if key[6:] in names else " **(no such group)**"
         return "" if key.split("#")[0] in known and ("#" not in key or key in types) else " **(not in the code now)**"
 
     out = ["# Code map board: plan", ""]
@@ -139,8 +141,11 @@ def plan(state_path):
     section("Types moved to another file", [f"- `{k.split('#')[1]}` from `{k.split('#')[0]}` -> `{v}`{gone(k)}"
                                             for k, v in st.get("typeMoves", {}).items()])
     section("Marked", [f"- {m.upper()}: `{k}`{gone(k)}" for k, m in st.get("marks", {}).items()])
-    section("Links", [f"- `{l['a']}` **{l['k']}** `{l['b']}`{gone(l['a'])}{gone(l['b'])}" for l in st.get("links", [])])
-    section("Notes", [f"- `{k}`: {v}" for k, v in st.get("notes", {}).items() if v.strip()])
+    def show(k):
+        return f"group **{names.get(k[6:], k[6:])}**" if k.startswith("group:") else f"`{k}`"
+
+    section("Links", [f"- {show(l['a'])} **{l['k']}** {show(l['b'])}{gone(l['a'])}{gone(l['b'])}" for l in st.get("links", [])])
+    section("Notes", [f"- {show(k)}: {v}" for k, v in st.get("notes", {}).items() if v.strip()])
     if len(out) == 2:
         out.append("No edits yet.")
     print("\n".join(out))
