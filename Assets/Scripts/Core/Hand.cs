@@ -121,8 +121,14 @@ namespace Arena
                 }
         }
 
+        /// A wave card pick comes every WaveCardEvery waves (by the shown wave: 5, 10, 15, ...); the starting pick still comes first.
+        public const int WaveCardEvery = 5;
+
+        /// Whether the build round after this (shown) wave deals a wave card pick.
+        public static bool WaveCardRound(int shownWave) => shownWave > 0 && shownWave % WaveCardEvery == 0;
+
         /// Host, as a build round opens: anyone not dealt yet (a seat the run start missed) with an empty hand gets the starting piece pick (StartCardOffer: one of two, first),
-        /// then everyone a wave card pick (WaveCardOffer: take one of two, after any boss pick).
+        /// then, every WaveCardEvery waves, everyone a wave card pick (WaveCardOffer: take one of two, after any boss pick).
         void DealRoundCards()
         {
             if (!IsHost || !ExpandingOn || !ModeRules.RunEvents)
@@ -138,8 +144,11 @@ namespace Arena
                         p.PendingCards++;
                     }
                 }
-                p.PendingCards++;
-                p.WavePicks++;
+                if (WaveCardRound(ShownWave))
+                {
+                    p.PendingCards++;
+                    p.WavePicks++;
+                }
                 if (p.Offer == null)
                     NextOffer(p);
             }

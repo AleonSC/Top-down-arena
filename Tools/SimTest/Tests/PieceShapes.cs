@@ -204,7 +204,12 @@ static partial class Program
         Check(g.Expanded.Count == 4 && cg.Expanded.Count == 4, "the core is up first");
 
         // The first build round deals the hand: the starting pick (one of two pieces), then a wave card pick (the round's basic piece or a dropped card), and the friend's game has them.
+        Check(!Game.WaveCardRound(4) && Game.WaveCardRound(5) && !Game.WaveCardRound(6) && Game.WaveCardRound(10) && !Game.WaveCardRound(0), "a wave card pick comes every five waves (5, 10, ...)");
         foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = p.WavePicks = 0; p.LegendaryQueue.Clear(); p.Offer = null; }
+        typeof(Game).GetMethod("OpenBuildRound", flags).Invoke(g, null);
+        Check(g.Players[2].StartPick && g.Players[2].PendingCards == 1 && g.Players[2].WavePicks == 0, "after wave 6 only the starting pick comes (no wave pick)");
+        foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = p.WavePicks = 0; p.LegendaryQueue.Clear(); p.Offer = null; p.CardsDealt = false; p.StartPick = false; }
+        g.Wave = 5;  // (a fifth wave cleared: the round deals a wave card pick)
         typeof(Game).GetMethod("OpenBuildRound", flags).Invoke(g, null);
         var friend = g.Players[2];
         var fought = g.State;

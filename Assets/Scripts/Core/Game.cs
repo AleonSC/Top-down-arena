@@ -1047,9 +1047,12 @@ namespace Arena
                 // Snap instead of sliding across the screen when the player wraps around an edge.
                 p.Disp = p.Id == MyId || Math.Abs(p.Disp.X - p.Pos.X) > Width / 2f || Math.Abs(p.Disp.Y - p.Pos.Y) > Height / 2f
                     ? p.Pos : V2.Lerp(p.Disp, p.Pos, k);
+            if (!IsHost)
+                NetSmoothEnemies(dt);  // a guest: each enemy between the snapshots either side of its render clock (NetSmooth.cs)
             foreach (var e in Enemies.Values)
             {
-                e.Disp = e.Disp.FartherThan(e.Pos, 600f) ? e.Pos : V2.Lerp(e.Disp, e.Pos, k);  // (a jump through a Rooms portal: snap, don't slide)
+                if (IsHost)
+                    e.Disp = e.Disp.FartherThan(e.Pos, 600f) ? e.Pos : V2.Lerp(e.Disp, e.Pos, k);  // (a jump through a Rooms portal: snap, don't slide)
                 if (IsSwordsman(e.Type) || IsSecurity(e.Type) || IsInfall(e.Type) || IsPenumbral(e.Type) || IsSquall(e.Type))  // (the Security Guard's, the Infall's and the Court's looks are timed the same way)
                 {
                     if (e.Phase != e.SeenPhase)

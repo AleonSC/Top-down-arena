@@ -42,6 +42,7 @@ static partial class Shot {
       if (trace) GL.Trace = () => { var st = new StackTrace(3, false); string key = ""; for (int fi = 0; fi < Math.Min(6, st.FrameCount); fi++) key += st.GetFrame(fi).GetMethod().Name + " < "; by[key] = by.TryGetValue(key, out int c0) ? c0 + 1 : 1; };
       GL.Tris.Clear(); GUI.Log.Clear(); Event.current = new Event { mousePosition = new Vector2 { x = -100, y = -100 } };
       typeof(ArenaApp).GetField("holdT", f2).SetValue(app, 0f);
+      if (g.RoomsOn) { typeof(ArenaApp).GetField("camFollow", f2).SetValue(app, true); if (g.Me != null) typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, g.Me.Disp); }  // the rooms' following camera, as in the game (CameraZoom.cs: its culling)
       long a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); draw.Invoke(app, null); sw.Stop(); GL.Trace = null; long da = GC.GetAllocatedBytesForCurrentThread() - a0;
       if (!trace) { alloc += da; ms += sw.Elapsed.TotalMilliseconds; worst = Math.Max(worst, sw.Elapsed.TotalMilliseconds); frames++; }
       int v = GL.Tris.Count / 6; verts += v; maxV = Math.Max(maxV, v); maxP = Math.Max(maxP, (int)partN.GetValue(app));
@@ -106,3 +107,4 @@ static partial class Shot {
     Environment.Exit(0);
   }
 }
+

@@ -67,8 +67,9 @@ namespace Arena
             if (d.HasHold)
                 DrawHoldPoint(d.HoldPos, d.HoldR, t, a);
             a *= WallBrightness;
+            WallView();
             foreach (var s in d.Solids)  // discs one by one; boxes merged below so corners and crossings read as one solid
-                if (s.Round && (!s.Edge || !game.Walled))
+                if (s.Round && (!s.Edge || !game.Walled) && WallSeen(s.Pos.X - s.R, s.Pos.Y - s.R - lift, s.Pos.X + s.R, s.Pos.Y + s.R))
                     DrawSolid(s, s.Edge ? 0f : lift, s.Edge, a);
             if (!game.Walled)
                 DrawSolidUnion(SolidUnion.For(d.Solids, true, ref edgeUnion), 0f, true, a);
@@ -105,6 +106,31 @@ namespace Arena
 
         SolidUnion wallUnion, edgeUnion;  // cached: rebuilt only when the boxes change
 
+        // What of the walls is near the view: following you round a grown map, only that is drawn (a big Expanding map has
+        // hundreds of wall boxes, each slab a scanline every 4 px: building them all every frame was most of a frame's cost).
+        const float WallViewPad = 120f;  // past the screen's edge: outlines, the lift, the camera lean
+        float wvX0, wvY0, wvX1, wvY1;
+
+        /// Sets the wall view for this frame: the camera's view when it follows you (CameraZoom.cs), else everything.
+        void WallView()
+        {
+            if (CamZoomed && !pvView)
+            {
+                V2 vh = ViewHalf();  // (the turned screen's reach, CameraRotate.cs)
+                wvX0 = camFocus.X - vh.X - WallViewPad; wvX1 = camFocus.X + vh.X + WallViewPad;
+                wvY0 = camFocus.Y - vh.Y - WallViewPad; wvY1 = camFocus.Y + vh.Y + WallViewPad;
+            }
+            else
+            {
+                wvX0 = wvY0 = -1e9f;
+                wvX1 = wvY1 = 1e9f;
+            }
+        }
+
+        bool WallSeen(float x0, float y0, float x1, float y1) => x1 >= wvX0 && x0 <= wvX1 && y1 >= wvY0 && y0 <= wvY1;
+
+        bool WallSeenAt(V2 p, float r) => WallSeen(p.X - r, p.Y - r, p.X + r, p.Y + r);
+
         /// The boxes as one solid: each spot filled once (the scanlines lined up across them), and the outline only
         /// round the outside, so corners, T-joins and crossings have no seams.
         void DrawSolidUnion(SolidUnion u, float lift, bool edge, float a)
@@ -114,7 +140,13 @@ namespace Arena
             float lw = edge ? 1.5f : 2f;
             var f = u.Fills;
             for (int i = 0; i < f.Length; i += 4)
-                SlateSlab(f[i], f[i + 1] - lift, f[i + 2], f[i + 3], a);
+            {
+                // Cut to the view (the scanlines sit on a world-fixed grid, so what shows is drawn the same).
+                float x0 = Mathf.Max(f[i], wvX0), y0 = Mathf.Max(f[i + 1] - lift, wvY0);
+                float x1 = Mathf.Min(f[i] + f[i + 2], wvX1), y1 = Mathf.Min(f[i + 1] - lift + f[i + 3], wvY1);
+                if (x1 > x0 && y1 > y0)
+                    SlateSlab(x0, y0, x1 - x0, y1 - y0, a);
+            }
             UnionOutline(u, lift, 10f, Ink.WithAlpha(WallHoloRim * a));  // (half of it falls inside: the hologram's brighter rim)
             UnionOutline(u, lift, lw + 8f, Ink.WithAlpha(0.10f * a));
             UnionOutline(u, lift, lw, Ink.WithAlpha(0.85f * a));
@@ -143,6 +175,8 @@ namespace Arena
             {
                 bool flat = g[i + 1] == g[i + 3];
                 float ext = flat ? e : 0f;
+                if (!WallSeen(Mathf.Min(g[i], g[i + 2]) - ext, Mathf.Min(g[i + 1], g[i + 3]) - lift, Mathf.Max(g[i], g[i + 2]) + ext, Mathf.Max(g[i + 1], g[i + 3]) - lift))
+                    continue;
                 Line(new V2(g[i] - ext, g[i + 1] - lift), new V2(g[i + 2] + ext, g[i + 3] - lift), width, c);
             }
         }

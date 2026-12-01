@@ -165,8 +165,13 @@ namespace Arena
 
         /// Host: a guest whose link is this far behind (the newest snapshot sent to them against the newest they say they
         /// applied, in host-clock seconds) skips snapshots until they catch up, so a slow link shows a fresh state a
-        /// moment late instead of a queue of stale ones seconds late. Generous enough for a 250 ms round trip.
-        public const float SnapAckLag = 0.3f;
+        /// moment late instead of a queue of stale ones seconds late. On top of the guest's own round trip (SnapAckLagFor):
+        /// a fixed 0.3 s skipped snapshots all the time over a slow or relayed link (a VPN such as Tailscale going through
+        /// a relay is 150-300 ms with jitter), and every skip froze the enemies, then jumped them: rubber banding.
+        public const float SnapAckLag = 0.3f, SnapAckPingK = 1.5f, SnapAckLagMax = 1.2f;
+
+        /// Host: how far behind this guest may be before snapshots are skipped: SnapAckLag plus 1.5 of their round trip, at most SnapAckLagMax.
+        public static float SnapAckLagFor(float pingMs) => Math.Min(SnapAckLagMax, SnapAckLag + SnapAckPingK * Math.Max(0f, pingMs) / 1000f);
         public static bool SnapAckSkip = true;  // (off in the sim tests, which step the host alone and read a guest only when they check it)
         readonly Dictionary<int, float> snapAcked = new Dictionary<int, float>();   // host: per guest, the clock they last acknowledged
         readonly Dictionary<int, float> snapSentAt = new Dictionary<int, float>();  // host: per guest, the clock of the last snapshot sent to them
@@ -185,7 +190,7 @@ namespace Arena
             float acked, sent;
             int skipped;
             snapSkipped.TryGetValue(peer, out skipped);
-            if (SnapAckSkip && skipped < SnapSkipMax && snapAcked.TryGetValue(peer, out acked) && acked > 0f && snapSentAt.TryGetValue(peer, out sent) && sent - acked > SnapAckLag)
+            if (SnapAckSkip && skipped < SnapSkipMax && snapAcked.TryGetValue(peer, out acked) && acked > 0f && snapSentAt.TryGetValue(peer, out sent) && sent - acked > SnapAckLagFor(session.PeerPingMs(peer)))
             {
                 snapSkipped[peer] = skipped + 1;
                 return true;
@@ -536,6 +541,7 @@ namespace Arena
             {
                 relicGauntletOffset = clock - AnimT;
                 snapClockSeen = clock;  // acknowledged in our next Msg.Input (SnapshotBehind)
+                NoteSnapClock(clock);   // the enemies' interpolation timeline (NetSmooth.cs)
             }
             s.Int(ref Score);
             s.Bool(ref Paused);
@@ -1113,17 +1119,21 @@ namespace Arena
                 dazed = (bits & EnDazed) != 0;
             }
             var kind = (EnemyType)type;
+            bool fresh = false;
             if (s.Reading && !Enemies.TryGetValue(id, out e))
             {
                 var d = Defs.Get(kind);
                 e = new Enemy { Id = id, Type = kind, Def = d, Radius = d.Radius, Pos = pos, Disp = pos, Hp = hp };
                 Enemies[id] = e;
+                fresh = true;
             }
             if (s.Reading)
             {
                 if (hit)
                     e.Flash = Math.Max(e.Flash, 0.06f);
                 e.Pos = pos;
+                if (!IsHost)
+                    NoteNetPos(e, pos, snapClockSeen, fresh);  // (NetSmooth.cs)
                 e.Hp = hp;
                 e.MaxHp = maxHp;
                 e.KatanaShocked = katanaShock;
