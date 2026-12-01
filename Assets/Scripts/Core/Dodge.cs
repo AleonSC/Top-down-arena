@@ -85,6 +85,7 @@ namespace Arena
             {
                 me.GhostT = me.Stats.GhostTime;  // Ghost Step (the host resolves damage; a client's comes in OnDodge)
                 DrillDodged(me.Id);  // the Dodge drill (DrillGame.cs)
+                LateLootDodge(me, me.Pos);  // Fault Line and the other dodge cards (LateLoot.cs)
             }
             AddFx(FxKind.Ring, me.Pos, new Rgba(0.75f, 0.85f, 1f), 22f, 0.25f);
             Sounds.Add(Sfx.DodgeSwish);  // your own screen only
@@ -123,7 +124,7 @@ namespace Arena
         /// Host: a client dodged. They are invulnerable from now on for a moment.
         public void OnDodge(int peer, BinaryReader r)
         {
-            r.ReadV2();
+            V2 from = r.ReadV2();  // where it started
             bool free = r.ReadBoolean();  // the free dodge from a wall kick
             Player p;
             if (!Players.TryGetValue(peer, out p) || p.Downed)
@@ -139,6 +140,7 @@ namespace Arena
             p.InvulnT = Math.Max(p.InvulnT, DodgeInvuln);
             p.GhostT = p.Stats.GhostTime;  // Ghost Step
             DrillDodged(p.Id);  // the Dodge drill (DrillGame.cs)
+            LateLootDodge(p, from.FartherThan(p.Pos, DodgeDist * 3f) ? p.Pos : from);  // (a start far from where the host has them: theirs is stale)
         }
     }
 }

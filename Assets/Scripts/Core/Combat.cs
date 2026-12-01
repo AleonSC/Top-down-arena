@@ -1338,10 +1338,12 @@ namespace Arena
                     dmg *= Modifiers.HuntedDamage;  // Hunted: the quarry hits twice as hard (Modifiers.cs)
                 dmg *= BloodDamageMult(p);   // Blood Price
                 dmg *= TitheOutput(p);       // Vein Tithe: 40% less while you hold the arena (VeinTithe.cs)
+                dmg *= LateDamageMult(p);    // Totality (LateLoot.cs)
                 if (s.ExecuteBonus > 0f && e.Hp < e.MaxHp * ExecuteBelow)
                     dmg *= 1f + s.ExecuteBonus;
                 if (s.SlowedBonus > 0f && e.SlowT > 0f && e.SlowMult < 1f)  // Graviton Rounds: slowed enemies take more
                     dmg *= 1f + s.SlowedBonus;
+                LateLootHit(p, e);  // the last six bosses' on-hit legendaries (LateLoot.cs)
                 if (s.HiveDrones > 0 && e.Def.IsBoss)
                     DroneOnBossHit(p, e);  // Hive Drones: a sting every few seconds while you hit a boss (QueenLoot.cs)
                 if (s.BroodChance > 0f && e.Def.IsBoss && p.BroodCd <= 0f)  // Brood Mother: hitting a boss brings turrets
@@ -1617,6 +1619,7 @@ namespace Arena
                 p.Hp = Math.Max(p.Hp, Math.Min(p.HealCap, p.Hp + s.KillHeal));
             }
             DroneOnKill(p, e);  // Hive Drones (QueenLoot.cs)
+            LateLootKill(p, e);  // the last six bosses' on-kill legendaries (LateLoot.cs)
             for (float c = s.BroodChance; c > 0f; c -= 1f)  // over 100% (three stacks): a sure turret, and a chance at another
                 if (rng.NextDouble() < c)
                     SpawnMinion(MinionKind.Turret, p, e.Pos, BroodTurretTime);

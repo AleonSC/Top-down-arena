@@ -45,7 +45,7 @@ class JuiceCheck {
     var a = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(500f, 300f), 0f, 0, false });
     a.SpawnT = 0f;
     frame(); tick();
-    a.Hp -= 20f;
+    typeof(Game).GetMethod("HurtEnemy", f2).Invoke(g, new object[] { a, 20f, 1 });  // a real hit (it raises Flash: health worn down by burning or poison alone doesn't flash)
     frame();
     Check((bool)typeof(ArenaApp).GetMethod("JuiceFlash", f2).Invoke(app, new object[] { a }) && (float)typeof(ArenaApp).GetMethod("JuiceScale", f2).Invoke(app, new object[] { a }) >= 1f,
       "a hit enemy flashes white (and bulges)");
@@ -135,7 +135,7 @@ class JuiceCheck {
     frame();
     int greenSparks = countParts(0, 1f);
     Console.WriteLine("  orb picked up: {0} green sparks (before: {1})", greenSparks, beforeOrb);
-    Check(greenSparks >= beforeOrb + 10, "picking up a health orb pulses green on you");
+    Check(greenSparks >= beforeOrb + 8 && countParts(14, -1f) >= 1, "picking up a health orb pulses green on you, a + rising off you");  // (OrbLook.cs DataBurst: 8 sparks for a small orb, PPlusUp)
 
     // Dust: setting off kicks up a puff at your feet.
     int beforeDust = countParts(4, -1f);
@@ -178,7 +178,7 @@ class JuiceCheck {
     var shot = (Bullet)sb.Invoke(g, new object[] { Defs.SmallShot, me.Pos + new V2(30f, 0f), new V2(-200f, 0f), 0f, 3f, 10f, 0, false, 0f });
     frame();
     g.Bullets.Remove(shot.Id);
-    frame();
+    for (int i = 0; i < 30 && countParts(7, -1f) == 0; i++) frame();  // (the parry holds the picture a moment: effects wait for it)
     me.Parrying = false;
     Check(countParts(7, -1f) >= 1, "a parried shot ricochets off, tumbling");
 

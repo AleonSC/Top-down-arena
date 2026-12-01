@@ -42,6 +42,7 @@ namespace Arena
         BloodWall,
         BlossomStorm,
         BonePhalanx,  // the Tank Summoner's second ultimate (BonePhalanx.cs), picked on the lobby's Ultimate row
+        BonePrison,  // the Lich's legendary: a 2nd, 3rd or 4th ability (LichLoot.cs)
         Breach,  // the Engineer's ultimate (Engineer.cs)
         BroodQueen,  // the DPS Summoner's fourth ultimate (BroodQueen.cs), key 3 of the lobby's Ultimate row
         Bulldoze,
@@ -114,6 +115,7 @@ namespace Arena
         MendingWeb,
         MendPulse,
         Meteor,
+        MeteorCall,  // the Colossus's legendary: a 2nd, 3rd or 4th ability (ColossusLoot.cs)
         MyDomain,  // the Tank Arcanist's second ultimate (MyDomain.cs), key 1 of the lobby's Ultimate row
         OctopusFamiliar,  // the Healer Summoner's 4th choice (OctopusFamiliar.cs), the lobby's 4th choice
         OniMask,  // the DPS Ninja's fourth ultimate (OniMask.cs), key 3 of the lobby's Ultimate row
@@ -128,11 +130,13 @@ namespace Arena
         Roar,
         RocketDrop,  // the DPS Soldier's fourth ultimate (RocketDrop.cs), key 3 of the lobby's Ultimate row
         RockGloves,  // the DPS Elementalist's fourth ultimate (RockGloves.cs), key 3 of the lobby's Ultimate row
+        RodCage,  // the Storm Herald's legendary: a 2nd, 3rd or 4th ability (HeraldLoot.cs)
         RodentMinigun,  // the DPS Summoner's second ultimate (RodentMinigun.cs), key 1 of the lobby's Ultimate row
         RoyalDive,  // the Hive Queen's legendary: a 2nd, 3rd or 4th ability (QueenLoot.cs)
         RunicArray,  // the Arcanist's 1st abilities and ultimates (Arcanist.cs)
         SacrificialRitual,  // the Tank Hemomancer's fourth ultimate (SacrificialRitual.cs), key 3 of the lobby's Ultimate row
         SafeRoom,  // the Tank and Healer Engineer's 1st abilities and ultimates (Engineer.cs, step 4)
+        Salute,  // the Duelist's legendary: a 2nd, 3rd or 4th ability (DuelistLoot.cs)
         Sanctum,
         SanctumGlass,  // the Healer Knight's 4th choice (SanctumGlass.cs), the lobby's 4th choice
         SanctumSigil,
@@ -158,6 +162,7 @@ namespace Arena
         StunGun,  // the Warden's legendary: a 2nd, 3rd or 4th ability (Stun.cs)
         Substitution,
         SupplyDrop,  // the Healer Soldier's third ultimate (SupplyDrop.cs), key 2 of the lobby's Ultimate row
+        Swallow,  // the Devourer's legendary: a 2nd, 3rd or 4th ability (DevourerLoot.cs)
         TacticalVest,  // the DPS Soldier's 4th choice (TacticalVest.cs), the lobby's 4th choice
         TelekineticCrush,
         ThornBloom,  // the DPS Hemomancer's 4th choice (ThornBloom.cs), the lobby's 4th choice
@@ -165,6 +170,7 @@ namespace Arena
         TidalTusker,  // the Tank Summoner's fourth ultimate (TidalTusker.cs), key 3 of the lobby's Ultimate row
         Titan,
         TortoiseOracle,  // the Healer Summoner's third ultimate (TortoiseOracle.cs), key 2 of the lobby's Ultimate row
+        Totality,  // the Eclipse's legendary: a 2nd, 3rd or 4th ability (EclipseLoot.cs)
         TrojanHorse,  // the Tank Knight's second ultimate (TrojanHorse.cs), key 1 of the lobby's Ultimate row
         Tsunami,  // Tsunami (Tsunami.cs) took Arcane Surge's place (and number); Gust Gate (GustGate.cs) took Energy Ward's
         Turret,
@@ -399,6 +405,12 @@ namespace Arena
         // Legendary weapon upgrades from bosses.
         public int Guards, Searchlight, SplitShots;  // Warden's Guard companions and Searchlight stacks (Stun.cs)
         public int HiveDrones, Bombers;
+        public int Sentinel, FaultLine;         // the Colossus's Stone Sentinel and Fault Line stacks (ColossusLoot.cs)
+        public int Masquerade, HangingBlades;   // the Duelist's Masquerade and Hanging Blades stacks (DuelistLoot.cs)
+        public int WailingSpirits, GraveHands;  // the Lich's Wailing Spirits and Grave Hands stacks (LichLoot.cs)
+        public int StormOrb, CalmEye;           // the Storm Herald's Storm Orb and Calm Eye stacks (HeraldLoot.cs)
+        public int TunnelWorm, Jaws;            // the Devourer's Tunnel Worm and Jaws stacks (DevourerLoot.cs)
+        public int Echo, Corona;                // the Eclipse's Echo and Corona stacks (EclipseLoot.cs)
         public int TwinScythes;                 // the Twin Reapers' Twin Scythes stacks (ReaperLoot.cs)
         public float ReapBelow, ReapBossBonus;  // Final Reap: reaps regular enemies below this health; more damage to bosses below 30% (ReaperLoot.cs)  // the Hive Queen's Hive Drones (how many) and Bomber Escort (bombers a launch) (QueenLoot.cs)
         public float Lifesteal, BroodChance, ExecuteBonus, CritChance, KillHeal, ImpactSplash, SlowOnHit, SlowedBonus;
@@ -514,6 +526,7 @@ namespace Arena
             Game.OniUltimates,  // (on its own line, as below)
             Game.GardenUltimates,  // (on its own line, as below)
             Game.ChaliceUltimates,  // (on its own line, as below)
+            Game.LateBossAbilities,  // the last six bosses' legendary abilities (LateLoot.cs)
             Game.OracleUltimates, Game.CatUltimates, Game.DomainUltimates,  // (on its own line, so parallel sessions appending to the line below don't clash)
             Game.UltimateAbilities, Game.WardenAbilities, Game.QueenAbilities, Game.ReaperAbilities, Game.SecondUltimates, Game.DogmaUltimates, Game.TankUltimates, Game.ColossusUltimates, Game.VortexUltimates, Game.BoltUltimates, Game.SpiritUltimates, Game.SupplyUltimates, Game.ArmorUltimates, Game.RocketUltimates, Game.OrbitalUltimates, Game.FireUltimates, Game.GloveUltimates, Game.RodentUltimates, Game.MammothUltimates, Game.BroodQueenUltimates, Game.TuskerUltimates, Game.HoneyUltimates, Game.RavagerUltimates, Game.BoilUltimates, Game.BallistaUltimates, Game.ExcaliburUltimates, Game.FpUltimates, Game.CraneUltimates, Game.AstralUltimates, Game.ArmUltimates, Game.StaticBubbleUltimates, Game.EyeUltimates, Game.ConduitUltimates, Game.HorseUltimates, Game.GolemUltimates, Game.SacrificeUltimates, Game.HeartbeatUltimates, Game.SwarmHeartUltimates, Game.BannerUltimates, Game.LanceRainUltimates, Game.GongUltimates, Game.PressUltimates, Game.FoamUltimates, Game.RitualUltimates));  // the classes' own, then the shared and boss-loot ones
 
@@ -786,7 +799,8 @@ namespace Arena
                 Apply = s => { s.Pierce += 1; s.DmgMult += 0.25f; } },  // (was 35%: the best card everywhere, Nov 30 balance audit)
 
         }, WeaponMods.Cards(), ClassAbilityCards(), Milestones(), VectorCards(), Game.SoldierCards, Game.ElementalistCards, Game.SummonerCards,
-            Game.KnightCards, Game.NinjaCards, Game.HemomancerCards, Game.EngineerCards, Game.SoldierCallingCards, Game.ArcanistCards);
+            Game.KnightCards, Game.NinjaCards, Game.HemomancerCards, Game.EngineerCards, Game.SoldierCallingCards, Game.ArcanistCards,
+            Game.LateBossCards);  // the last six bosses' legendaries (LateLoot.cs)
 
         /// After a boss: every weapon mod you can still take, to choose from.
         public static int[] ModOffer(OfferCtx c)
