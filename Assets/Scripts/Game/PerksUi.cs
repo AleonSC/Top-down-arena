@@ -60,8 +60,6 @@ namespace Arena
                 slots = Mathf.Max(1, equipped.Count);
             }
             LobbyKit.Panel(r);  // the lobby screen (LobbyKit.cs)
-            if (DkKey(new Rect(r.xMax - 128f, r.y + 8f, 110f, 26f), "< LOADOUT", false, fxReduced, size: 13, minSize: 10))
-                lobbyTab = 0;  // back to the loadout (the Perks view opens from its Perks key)
 
             // --- Left: the slots
             float lx = r.x + 18f, lw = 236f;
