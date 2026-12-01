@@ -303,7 +303,7 @@ namespace Arena
                     tip = e.Pos + (p.Pos - e.Pos).Normalized() * e.Radius;
                 else if (!r.Landed)
                     tip = r.At - r.Dir * (Math.Max(0f, r.T) * GrappleSpeed);  // (where it is in its flight)
-                BroadcastFx(FxKind.GrappleHook, p.Pos, tip, GrappleInk, GrappleCode(p.Id, GrappleLet, -1), GrappleBack, Sfx.None);
+                BroadcastFx(FxKind.GrappleHook, p.Pos, tip, GrappleInk, GrappleCode(p.Id, GrappleLet, -1), SwingMax + 0.5f + GrappleBack, Sfx.None);  // (drawn for GrappleBack; kept as long as the swing's own effect could be, which it stops)
                 if (p.GrappleSwingT > 0f)
                     p.InvulnT = Math.Max(p.InvulnT, SwingGrace);
                 p.GrappleSwingT = 0f;

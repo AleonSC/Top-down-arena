@@ -757,7 +757,7 @@ namespace Arena
             new UpgradeDef { Rarity = Rarity.VeryRare, Grants = AbilityId.Starburst, Name = "Starburst", Desc = "New ability: fire a ring of 24 heavy shots" },
             new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 1, Name = "Phase Shift", Desc = "Your Dodge becomes Phase Shift: no dash, you turn to a ghost where you stand for 0.6 s. Shots and blows pass through you; you walk at half speed and can't shoot. 1.6 s cooldown",
                 Apply = s => s.Dodge = DodgeKind.PhaseShift },
-            new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 1, Name = "Grapple", Desc = "Your Dodge becomes a Grapple: fire a hook along your aim (320 px). A wall, pillar or crate reels you to it, untouchable; a light enemy is yanked to you and stunned; a heavy one or a boss reels you to it. 2.2 s cooldown",
+            new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 1, Name = "Grapple", Desc = "Your Dodge becomes a Grapple: fire a hook along your aim (420 px). Hold it on a wall, pillar, crate, heavy enemy or boss to swing round it, untouchable, reeling in; a move key along the swing speeds it up. Let go to fly off with all that speed. A light enemy is yanked to you and stunned. 2.2 s cooldown, from letting go",
                 Apply = s => s.Dodge = DodgeKind.Grapple },
             new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 1, Name = "Maelstrom", Desc = "Your Parry becomes a Maelstrom: while you hold it, enemy shots near you bend in and circle you (up to 8). Let go and they're flung along your aim as needles, 50% harder. No perfect parry; it doesn't stop blows",
                 Apply = s => s.Parry = ParryKind.Maelstrom },
