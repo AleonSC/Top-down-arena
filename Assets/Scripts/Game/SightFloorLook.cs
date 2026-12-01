@@ -4,8 +4,8 @@ namespace Arena
 {
     /// The Sightline floor (Settings > Visual effects > Arena floor: SIGHT, the default; mockup
     /// https://claude.ai/artifact/96y3sPr13S8cCtemxbDXoF, C): 25 px LED tiles (half a floor square, so traps sit on whole
-    /// tiles) that never move. Tiles a player can see within SightReach light in their colour, in five steps (a pixel
-    /// display, not a gradient), brightest by them; walls, pillars and cover throw hard shadows (the room fog's sight
+    /// tiles) that never move. Tiles a player can see within SightReach light in their colour, fading smoothly out from
+    /// them; walls, pillars and cover throw hard shadows (the room fog's sight
     /// lines, World.SightGrid). A ripple lights the tiles its front crosses that its origin can see. A tile touching a wall,
     /// pillar, trap or pit is left out, so every obstacle meets a clean edge. Never bends (FloorWarp); purely cosmetic.
     public partial class ArenaApp
@@ -34,7 +34,8 @@ namespace Arena
             return sightFloorGrid;
         }
 
-        static float SightStep(float v) => Mathf.Round(Mathf.Clamp01(v) * 4f) / 4f;  // five brightness steps
+        /// The light's falloff from a player: full by them, easing smoothly to nothing at SightReach (owner: no steps).
+        static float SightFade(float v) { v = Mathf.Clamp01(v); return v * v * (3f - 2f * v); }
 
         /// The tiles in lo..hi (world-anchored), lit by what each player can see and by the ripples.
         void DrawSightFloor(V2 lo, V2 hi, Rgba grid)
@@ -62,7 +63,7 @@ namespace Arena
                         float dx = cx - f.Pos.X, dy = cy - f.Pos.Y;
                         if (dx * dx + dy * dy >= SightReach * SightReach)
                             continue;
-                        float v = SightStep(1f - Mathf.Sqrt(dx * dx + dy * dy) / SightReach);
+                        float v = SightFade(1f - Mathf.Sqrt(dx * dx + dy * dy) / SightReach);
                         if (v <= lit || (sight != null && sight.Blocks(f.Pos, at, 0f)))
                             continue;
                         lit = v;
@@ -70,9 +71,9 @@ namespace Arena
                     }
                     if (lit > 0f)
                     {
-                        FillRect(x0, y0, x1 - x0, y1 - y0, ink.Mix(pcol, 0.55f).WithAlpha(0.03f + lit * 0.3f));
-                        if (lit >= 0.75f)  // the brightest steps: a lit core in the tile
-                            FillRect(cx - 3.5f, cy - 3.5f, 7f, 7f, ink.Mix(pcol, 0.8f).WithAlpha(0.35f + (lit - 0.75f) * 1.2f));
+                        FillRect(x0, y0, x1 - x0, y1 - y0, ink.Mix(pcol, 0.55f).WithAlpha(lit * 0.16f));
+                        if (lit > 0.5f)  // right by them: a faint lit core in the tile
+                            FillRect(cx - 3.5f, cy - 3.5f, 7f, 7f, ink.Mix(pcol, 0.8f).WithAlpha((lit - 0.5f) * 0.4f));
                     }
                     // the ripples: a stepped band at each front, only where its origin can see
                     float ring = 0f;
@@ -85,14 +86,14 @@ namespace Arena
                         float d = (at - r.Pos).Length, band = 1f - Mathf.Abs(d - r.T * 700f) / 30f;
                         if (band <= 0f)
                             continue;
-                        float v = SightStep(band * fade * Mathf.Min(1f, r.Power + 0.4f));
+                        float v = SightFade(band) * fade * Mathf.Min(1f, r.Power + 0.4f);
                         if (v <= ring || (sight != null && sight.Blocks(r.Pos, at, 0f)))
                             continue;
                         ring = v;
                         rcol = r.Col.A > 0f ? r.Col : flash;
                     }
                     if (ring > 0f)
-                        FillRect(x0, y0, x1 - x0, y1 - y0, rcol.WithAlpha(0.35f * ring));
+                        FillRect(x0, y0, x1 - x0, y1 - y0, rcol.WithAlpha(0.22f * ring));
                 }
         }
     }
