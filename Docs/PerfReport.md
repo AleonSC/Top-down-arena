@@ -16,17 +16,17 @@ friend* → *Performance report (F3)*.
 | Marks | `PerfRecorder.NoteEvents`: wave starts, a boss arriving, a bullet storm (450+ enemy shots), game over / victory |
 | The page | `PerfRecorder.Html`: inline CSS and SVG, no scripts or fetches, light/dark by system setting |
 | Saved to | `Application.persistentDataPath/PerfReports/perf-yyyyMMdd-HHmmss.html` and `.csv` |
-| CSV | `PerfCompare.cs` `ToCsv`/`FromCsv`: `# Top-Down Arena performance capture,1`, then `# Title`, `# Started`, `# Seconds`, `# Info,key,value`, `# Mark,t,kind,label`; then `CsvColumns` and a row a frame (`other_ms` and `event` are for spreadsheets, ignored on load) |
-| Compare (Shift+F3) | `NewestTwo` (name order = time order), `CompareHtml(a, b)`: verdict from the average of the avg-FPS and 1%-low changes (within 3%: about the same), fairness warnings, numbers with changes, overlaid FPS, CPU-split bars, spread, by shots, by wave, system |
+| CSV | `PerfCompare.cs` `ToCsv`/`FromCsv`: `# Top-Down Arena performance capture,1`, then `# Title`, `# Started`, `# Seconds`, `# Summary,frames,avg_fps,low1,verdict` (for the picker), `# Info,key,value`, `# Mark,t,kind,label`; then `CsvColumns` and a row a frame (`other_ms` and `event` are for spreadsheets, ignored on load) |
+| Compare (Shift+F3) | the Compare captures window (`Game/PerfPickUi.cs`, a modal `UiScreen`): `Catalog` lists `perf-*.csv` newest first from their `#` lines (an old CSV without `# Summary` is read whole), A/B keys per row (default: second newest / newest), COMPARE, SWAP, OPEN FOLDER; `CompareHtml(a, b)`: verdict from the average of the avg-FPS and 1%-low changes (within 3%: about the same), fairness warnings, numbers with changes, overlaid FPS, CPU-split bars, spread, by shots, by wave, system |
 
 Limits: up to 1,000,000 frames (it stops itself and saves). Hitch = a frame over 50 ms.
 
 ## Checking it
 
 - `Tools/SimTest/run.sh 1 1 perf`; `PERF_HTML=/path/x.html` and `PERF_COMPARE_HTML=/path/y.html` write the made-up pages to look at.
+- `PERFPICK=1|one|none Tools/Preview/shot.sh x hud`: the Compare captures window with made-up captures.
 
 ## Ideas not built
 
-- Picking any two captures to compare in-game (today: the two newest).
 - Custom timing scopes (e.g. per-system `Begin/End`) for finer splits than sim / update / UI.
 - GPU time (needs `FrameTimingManager`, off by default in builds).

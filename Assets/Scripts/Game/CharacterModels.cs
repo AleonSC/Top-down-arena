@@ -627,6 +627,7 @@ namespace Arena
             MRect(-6f, -3f, 10f, 6f, MDark); MRect(2f, -2.2f, 22f, 4.4f, Hx(0x7a3b22)); MCirc(26f, 0f, 3.2f, Hx(0x2a2a2a), 8);
             MPoly(new Rgba(1f, 0.59f, 0.16f, 0.85f), 28f, 0f, 28f, -2f, 36f + Mathf.Sin(t * 20f) * 2f, 0f, 28f, 2f);
             MRect(0f, 5f, 14f, 6f, Hx(0xb8442a)); MLine(6f, 5f, 6f, 11f, 1.4f, Hx(0xffd24a));
+            FtMarkNozzle(p, 28f, 0f);  // the stream starts here (FlameStreamLook.cs)
         }
 
         void DrawHeldFrostLance(Player p, float t, int hold)

@@ -85,6 +85,18 @@ static partial class Program
             File.WriteAllText(Path.Combine(dir, n), csv);
         var two = PerfRecorder.NewestTwo(dir);
         Check(two != null && Path.GetFileName(two[0]) == "perf-20261201-090000.csv" && Path.GetFileName(two[1]) == "perf-20261201-120000.csv", "Shift+F3 picks the two newest, older first");
+        // The picker's list: newest first, from the "#" lines; a CSV from before the Summary line is read whole; junk skipped.
+        File.WriteAllText(Path.Combine(dir, "perf-20261201-130000.csv"), fast.ToCsv());
+        var lines = new System.Collections.Generic.List<string>(csv.Split('\n'));
+        lines.RemoveAll(l => l.StartsWith("# Summary"));
+        File.WriteAllText(Path.Combine(dir, "perf-20261201-090000.csv"), string.Join("\n", lines));
+        File.WriteAllText(Path.Combine(dir, "perf-20261202-000000.csv"), "not a capture");
+        var cat = PerfRecorder.Catalog(dir);
+        Console.WriteLine("  perf catalog: " + string.Join(", ", cat.Select(c => c.Name + " " + c.AvgFps.ToString("0") + "/" + c.Low1.ToString("0") + " " + c.Verdict)));
+        Check(cat.Count == 4 && cat[0].Name == "perf-20261201-130000" && cat[3].Name == "perf-20261130-235959", "every capture listed, newest first, the junk file skipped");
+        Check(Math.Abs(cat[0].AvgFps - fast.AvgFps) < 0.5f && cat[0].Frames == fast.Frames.Count && cat[0].Verdict == fast.Verdict(out why) && cat[0].StartedAt == fast.StartedAt, "a line's numbers come from the Summary");
+        var old = cat.First(c => c.Name == "perf-20261201-090000");
+        Check(Math.Abs(old.AvgFps - rec.AvgFps) < 0.5f && old.Verdict == "Rough" && old.Title == rec.Title, "an older CSV without it is read whole");
         Directory.Delete(dir, true);
 
         // A smooth capture reads Smooth; an empty one doesn't break.

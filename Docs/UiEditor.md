@@ -58,6 +58,8 @@ one line per tunable or element, loaded at start. `Tools/UiEdits/fold.py` writes
 4. **Bake into the game.** `Tools/UiEdits/fold.py` → `Core/UiEdits.Generated.cs`, CI check that the file folds.
 5. **Corner HUD** (`HudModes.cs`): the health, keys and wave blocks (`hud.health`, `hud.keys`, `hud.wave`), teammate and
    carry rows' spacing, key widths, words.
+   Each carried row (`hud.vectors`, `hud.lives`, `hud.relic`, `hud.path`, `hud.sector`) and each teammate's row (`hud.mate1`..`3`)
+   is its own part, dragged alone (its `.x` / `.y` offset from where it stacks; owner, Dec 1).
 6. **Upgrade picker** (`HudPicker.cs`): the cards row (`pick.cards`: x, y, card size, gap), the title, the Reroll / Choose
    row, words.
 7. **Shop** (`ShopUi.cs`): the heading, wallet, the carousel (`shop.rail`: y, card size, spacing), the category panels, the

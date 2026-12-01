@@ -1251,6 +1251,9 @@ namespace Arena
             bool coverClick = LocalCoverPick(me, aimAt, input.Fire && !Bot, input.Parry && !Bot, ref firing, ref parry);  // Deployable Cover: Fire plants the ghost, Parry turns it (DeployableCover.cs)
             if (CoverPickSlot >= 0)
                 me.Parrying = false;  // (the shield stays down while Parry turns the ghost)
+            bool aimClick = LocalAimPick(me, input.Fire && !Bot, input.Parry && !Bot, ref firing, ref parry);  // a ghost up: Fire casts it, Parry cancels it (AimPick.cs)
+            if (!parry)
+                me.Parrying = false;  // (the shield stays down while aiming, and under the right click that cancelled)
             if (LocalVeinDraw(me, aimAt, parry && !Bot, dt))  // Vein Rush: sunk in the pool, drawing the vein: rooted (VeinRush.cs)
             {
                 move = V2.Zero;
@@ -1374,7 +1377,23 @@ namespace Arena
             {
                 bool pressed = held[slot] && !abilityWasDown[slot];
                 abilityWasDown[slot] = held[slot];
-                if (OathPickSlot == slot)
+                if (AimPickSlot == slot)
+                {
+                    if (pressed)
+                    {
+                        AimPickSlot = -1;  // the key again: put the ghost away, nothing spent (AimPick.cs)
+                        continue;
+                    }
+                    pressed = aimClick;  // the click is the cast, at the cursor
+                    if (pressed)
+                        AimPickSlot = -1;
+                }
+                else if (pressed && !me.Downed && AimPicks(me, slot))
+                {
+                    StartAimPick(me, slot);  // up comes the ghost: click to cast, the key again, right click or Esc to cancel
+                    continue;
+                }
+                else if (OathPickSlot == slot)
                 {
                     if (pressed)
                     {
