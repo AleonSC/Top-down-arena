@@ -44,6 +44,7 @@ namespace Arena
             roundBuilt++;
             PlantDormantGroups(made, false, null, 0, false, DormantGroups.PlainChance);
             PlantBonusLoot(made);
+            PlaceSetChests(made, "test piece");  // (a layout's set chest: RoomChests.cs)
             BroadcastExpansion();
             Me.Pos = spot.Mid;
             DoLog("dev: layout test piece at " + spot.X + "," + spot.Y);
