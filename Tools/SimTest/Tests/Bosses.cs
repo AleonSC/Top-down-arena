@@ -324,6 +324,8 @@ static partial class Program
         Unjail();
         while (w.Warden.Turn != WardenTurn.Light) { Clear(); me.Pos = new V2(60f, 60f); Step(s[0], dt); Step(s[1], dt); }
         friend.Pos = new V2(1400f, 800f);
+        V2 fAt = cg.Players[2].Pos;  // where the friend's own game has it (it keeps where it stands)
+        w.Warden.Light = fAt + (Game.ArenaMid - fAt).Normalized() * 300f;  // the light starts 2 s off: the Fork Bolt (~1.5 s) lands first (from wherever the last turn left it, it could take most of the budget to arrive)
         bool stunned = false, clientStunned = false, caught = false, netted = false;
         int guardsUp = 0;
         Run(s, dt, 8f, () => g.CellOf(friend) != null, () =>

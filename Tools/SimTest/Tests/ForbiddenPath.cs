@@ -141,6 +141,7 @@ static partial class Program
         me.Hp = me.MaxHp * 0.5f;
         target.Hp = 1f;
         float hpBefore = me.Hp;
+        me.InvulnT = Game.FpLeap + 0.1f;  // (only the heal: no contact hits from the ring round where you land)
         fire = true;
         step(Game.FpLeap + 0.02f);
         Check(me.FpKills >= 1 && me.Hp > hpBefore + me.MaxHp * Game.FpKillHeal * 0.8f, "a kill heals 5% of your max health");

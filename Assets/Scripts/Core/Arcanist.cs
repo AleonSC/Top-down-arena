@@ -657,7 +657,7 @@ namespace Arena
         {
             if (g.botAltWas)
                 return g.botAltHoldT < 2.5f && v.Incoming >= 1;
-            return !late && g.Tap(v.Incoming >= 3, 1f);
+            return !late && g.Tap(v.Incoming >= 2, 1f);  // (2: spread-out enemies seldom line up 3 shots at once, EnemySpacing.cs)
         }
 
         /// WeaponDef.BotAlt: call the blades home when things turn dangerous and they're all out (the host's blades; a

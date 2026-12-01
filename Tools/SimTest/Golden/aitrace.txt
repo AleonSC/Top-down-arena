@@ -29,7 +29,7 @@ Gatekeeper 8d4d0c15af6f82b5 at (659,594) phase 0 hp 980 shots 63
 Geomancer 65ecdb84a21cf6f5 at (611,709) phase 0 hp 0 shots 0
 Gnawling 84a4e1841dca2b2b at (682,458) phase 0 hp 1127 shots 0
 Gnomon b5fd11cade882c8c at (800,450) phase 0 hp 1015 shots 0
-GraveCaller 857f31277e2691ab at (516,599) phase 0 hp 0 shots 0
+GraveCaller d9c5805e63577b44 at (516,599) phase 0 hp 0 shots 0
 Gravedigger be5727d5ed793df2 at (647,450) phase 0 hp 805 shots 0
 Graviton 486d92b43dbbf85b at (588,209) phase 0 hp 0 shots 0
 GravityWell 05f22ddbe821310a at (485,439) phase 0 hp 0 shots 0
@@ -68,7 +68,7 @@ Pulsar 2ccfedef1c8945da at (493,541) phase 2 hp 0 shots 0
 Pylon 9228227e422d9c76 at (744,311) phase 1 hp 378 shots 0
 Quarryman 4b5995949e112a11 at (690,450) phase 0 hp 1281 shots 0
 ReaperPillar f84317bbc3ee66c5 at (480,450) phase 0 hp 0 shots 0
-RiotCaptain 4af6d3049db152f4 at (948,450) phase 0 hp 252 shots 48
+RiotCaptain 42f61c38504485ee at (948,450) phase 0 hp 252 shots 48
 Rioter ad8ddfc13a41ed8f at (679,459) phase 2 hp 1057 shots 1
 RiotShield 9ea18aed51ddc36a at (924,412) phase 44 hp 872 shots 0
 RockHurler 463907b486eac806 at (511,311) phase 0 hp 0 shots 24
@@ -76,7 +76,7 @@ Rubble cc63500e6794004b at (682,459) phase 0 hp 1127 shots 0
 Runner 4260bf9320537560 at (799,450) phase 0 hp 728 shots 0
 ScytheWraith d19584fda62c7a68 at (962,430) phase 0 hp 728 shots 0
 Second 6baa105e5904c07f at (484,510) phase 1 hp 0 shots 30
-SecurityCamera a1b94810f19e3c8f at (480,450) phase 3 hp 0 shots 2
+SecurityCamera a1f527846ea038db at (480,450) phase 3 hp 0 shots 2
 SecurityGuard 03156358386d4920 at (538,635) phase 6 hp 0 shots 8
 ShackleTrap 5bc2f7f7081ef7b5 at (480,450) phase 1 hp 0 shots 0
 Shade 9e167c60aaecc1c8 at (513,495) phase 0 hp 147 shots 40
@@ -102,7 +102,7 @@ Swarmer 55e7e1a6fedc2df9 at (686,450) phase 0 hp 1169 shots 0
 TaserGuard 38bcfc7a8d475080 at (534,270) phase 0 hp 0 shots 4
 Thug 95cc84cdb10305c2 at (647,450) phase 0 hp 805 shots 0
 Thunderhead d609e5e15974e444 at (800,450) phase 1 hp 1505 shots 0
-Turnkey 8d1f3ff0c53dc7af at (490,268) phase 1 hp 0 shots 1
+Turnkey cf31110936961415 at (483,252) phase 1 hp 0 shots 1
 VoidAcolyte df338943a68428e2 at (480,465) phase 0 hp 0 shots 18
 WhiteDwarf 5e27ec9d5f29fb43 at (819,311) phase 1 hp 189 shots 17
 Wisp b6f4b3d0167da287 at (688,450) phase 0 hp 1225 shots 0

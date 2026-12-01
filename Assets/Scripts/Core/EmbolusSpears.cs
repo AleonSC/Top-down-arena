@@ -258,7 +258,7 @@ namespace Arena
             if (late || !(EsOut(me.EsSt[0]) || EsOut(me.EsSt[1])))
                 return false;
             foreach (var en in g.Enemies.Values)
-                if (!g.IsSpawning(en) && en.Hp > 0f && g.EnemiesNear(en.Pos, 90f) >= 2 && EsNear(me, en.Pos, 90f))
+                if (!g.IsSpawning(en) && en.Hp > 0f && g.EnemiesNear(en.Pos, 90f + BotCrowdPad) >= 2 && EsNear(me, en.Pos, 90f))
                     return g.Tap(true, 1f);
             return false;
         }

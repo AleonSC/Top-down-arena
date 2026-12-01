@@ -318,7 +318,7 @@ static partial class Program
                     int g = Ghosts(s);
                     if (g > 0)
                         foreach (var b in s[1].Game.Bullets.Values)
-                            if (!s[0].Game.Bullets.ContainsKey(b.Id))
+                            if (IsGhost(s, b))
                                 ghostKinds.Add(b.Kind + (b.Source != EnemyType.Grunt ? " from " + b.Source : "") + " life " + b.Life.ToString("0.00") + " at frame " + frame);
                     ghosts += g;
                 }

@@ -414,7 +414,10 @@ namespace Arena
 
         readonly List<int> pickAlive = new List<int>(), pickTanks = new List<int>();  // (PickTarget runs per enemy, every tick when everyone is down)
 
-        int PickTarget()
+        int PickTarget() => PickTargetFor(null);
+
+        /// The player e goes for (null: anyone's pick, no pack split).
+        int PickTargetFor(Enemy e)
         {
             var alive = pickAlive;
             var tanks = pickTanks;
@@ -442,7 +445,7 @@ namespace Arena
                 return 0;
             if (tanks.Count > 0 && rng.NextDouble() < 0.7)
                 return tanks[rng.Next(tanks.Count)];
-            return alive[rng.Next(alive.Count)];
+            return SplitPick(e, alive);  // a pack splits between players (EnemySpacing.cs)
         }
 
         // --- Per-tick behaviour ------------------------------------------------
@@ -501,6 +504,7 @@ namespace Arena
             PullStrength = 0f;
             propPlansLeft = PropPlansPerTick;  // route searches round crates this tick (PropRoute.cs)
             CountEnemyShots();
+            NotePulls(dt);  // moved since the last tick by a pull or shove: no spacing for a moment (EnemySpacing.cs)
             PrepareVariety();  // squads and Commanders (Variety.cs)
             PrepareAccretion();  // the Accretion rings' bands (Infall.cs)
             AssignShooterTurns(dt);  // only so many regular shooters at once (Readability.cs)
@@ -594,7 +598,7 @@ namespace Arena
                 }
                 else if (e.RetargetT <= 0f || target == null || target.Downed || ApAway(target) || PsOn(target) || Riding(target) || HoldingCells.Count > 0 && Jailed(target))
                 {
-                    e.TargetId = PickTarget();
+                    e.TargetId = PickTargetFor(e);
                     e.RetargetT = 3f;
                     Players.TryGetValue(e.TargetId, out target);
                 }
@@ -735,6 +739,8 @@ namespace Arena
             var list = separateEnemies;
             list.Clear();
             list.AddRange(Enemies.Values);
+            foreach (var e in list)
+                e.SpaceV = e.SpreadV = V2.Zero;
             for (int i = 0; i < list.Count; i++)
             {
                 for (int j = i + 1; j < list.Count; j++)
@@ -752,10 +758,14 @@ namespace Arena
                         V2 push = dir * (minD - l);
                         a.Pos -= push * wa;
                         b.Pos += push * wb;
+                        d = b.Pos - a.Pos;
+                        l2 = d.LengthSq;
                     }
+                    SpacePair(a, b, d, l2);  // personal space and the spread round the player (EnemySpacing.cs)
                 }
             }
             KeepEnemiesInRooms();
+            NoteSpaceAt();
         }
 
         /// The Rooms and Expanding arenas: an enemy that ends a tick outside every room (crowding, a shove or a blink took it
@@ -897,6 +907,7 @@ namespace Arena
                 dir = LayoutDir(e, tpos, dir);  // round a wall that's in the way (LayoutRules.cs)
             if (IsHost && dist > 0.01f && !e.Def.IsBoss && Props.Count > 0)
                 dir = PropDir(e, dir);  // round crates and barrels if there's a way; shove them if not (Props.cs)
+            SpreadStrafe(e, dir);  // a shooter strafes away from the ones beside it, round its player (EnemySpacing.cs)
             V2 v = V2.Zero;
             float speed = e.Speed * BruteSpeedMult(e);  // Brutes enrage as they are shot (BruteEnrage.cs)
             var brain = BrainOf(e.Type);
@@ -925,14 +936,15 @@ namespace Arena
             }
             if (RoomsOn && !e.Def.IsBoss && !e.Def.Melee && e.Home < 0 && dist > 0.01f && SegBlocked(ActiveLayout, e.Pos, tpos, 4f))
                 v = dir;  // the Rooms map: a shooter with a wall between it and you comes round (steered) instead of holding its distance behind the wall
-            v = SquadMove(e, tpos, dir, v);  // squads keep together (Variety.cs)
+            V2 squadV = SquadMove(e, tpos, dir, v);  // squads keep together (Variety.cs)
+            v = squadV.X == v.X && squadV.Y == v.Y ? SpaceMove(e, v) : squadV;  // personal space, unless a squad is placing it (EnemySpacing.cs)
             if (e.Type == EnemyType.Worker)
                 speed *= WorkerPackSpeed(e);  // a crowd of Workers runs faster (HiveBees.cs)
             if (HasTrait(e, EliteTrait.Hasted))
                 speed *= HasteMult;
             // A Security Guard keeps its side on its own timer (SecurityGuard.cs); Debris keeps its spiral's side, a Pulsar its sweep's
             // (Infall.cs) (the roll still happens, keeping the RNG sequence).
-            if (rng.NextDouble() < dt * 0.3 && !IsSecurity(e.Type) && !PulsarLocked(e) && !HelioLocked(e) && e.Type != EnemyType.Debris && e.Type != EnemyType.SquallGunner)
+            if (rng.NextDouble() < dt * 0.3 && StrafeFree(e) && !SpreadSteers(e))  // (a shooter spreading out keeps its side: EnemySpacing.cs)
                 e.Strafe = -e.Strafe;
             if (StomperPlanted(e))
                 speed = 0f;  // a Stomper stands still while its foot is up (QuarryFaction.cs)
