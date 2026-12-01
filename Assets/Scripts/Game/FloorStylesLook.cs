@@ -12,16 +12,17 @@ namespace Arena
     ///   Seismo   horizontal phosphor lines every 16 px (every 4th brighter) with a slow refresh band rolling down; they
     ///            lift into a bump round players that leans behind them, and shake like a seismograph as a ring passes
     ///   Plates   32 px bevelled plates that sink under and round players and flip like a split-flap board as a ring passes
+    ///   Sight    25 px LED tiles that light where a player can see (SightFloorLook.cs)
     ///   Circuit  seeded traces on a 32 px grid (straight runs, 45 degree bends, pads); they bow like the grid, and kills,
     ///            dodges and footsteps send pulses racing along them
     public partial class ArenaApp
     {
-        public static readonly string[] FloorStyleNames = { "Grid", "Flux", "Seismo", "Plates", "Circuit" };
+        public static readonly string[] FloorStyleNames = { "Grid", "Flux", "Seismo", "Plates", "Circuit", "Sight" };
         int floorStyle;  // pref "floor_style": 0 the Pressure grid, then FloorStyleNames' order
         public static int PreviewFloorStyle = -1;  // the preview's FLOORSTYLE=<n>
         int FloorStyle => PreviewFloorStyle >= 0 ? PreviewFloorStyle : floorStyle;
 
-        /// The pattern keys in Settings > Visual effects (WinChoices' keys, smaller text so five fit in half the panel).
+        /// The pattern keys in Settings > Visual effects (WinChoices' keys, smaller text so six fit in half the panel).
         int FloorStyleChoices(Rect r, int value, bool dim)
         {
             float gap = 4f, w = (r.width - gap * (FloorStyleNames.Length - 1)) / FloorStyleNames.Length;
@@ -40,6 +41,7 @@ namespace Arena
                 case 1: DrawFluxFloor(lo, hi, grid); break;
                 case 2: DrawSeismoFloor(lo, hi, grid); break;
                 case 3: DrawPlateFloor(lo, hi, grid); break;
+                case SightFloorStyle: DrawSightFloor(lo, hi, grid); break;
                 default: DrawCircuitFloor(areaLo, areaHi, lo, hi, grid); break;
             }
         }
