@@ -36,6 +36,14 @@ namespace Arena
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Lich, MaxStacks = 3, Name = "Grave Hands",
                 Desc = "Your kills leave graves for 10 s. The next enemy to step on one is grabbed by dead hands: 20 damage and held in place for 1.5 s (bosses aren't held). +0.5 s per stack",
                 Apply = s => s.GraveHands += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.StormHerald, MaxStacks = 3, Name = "Storm Orb",
+                Desc = "A ball of the Herald's lightning drifts to the biggest crowd near you, zapping an enemy every 0.5 s (14). Your shots that pass through it arc to the 2 nearest enemies (10 each). More stacks: +7 zap damage and +1 arc",
+                Apply = s => s.StormOrb += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.StormHerald, Grants = AbilityId.RodCage, Name = "Rod Cage",
+                Desc = "New ability (3 charges): plant one of the Herald's lightning rods at your cursor for 12 s. Your rods arc to each other: enemies touching the lightning between them take 25 every 0.4 s" },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.StormHerald, MaxStacks = 3, Name = "Calm Eye",
+                Desc = "Stand still for 1 s and the eye of the storm settles on you: while you stay, lightning strikes an enemy within 260 px every 0.5 s (30). Moving breaks it. +15 damage per stack",
+                Apply = s => s.CalmEye += 1 },
         };
 
         /// Their abilities (2nd, 3rd or 4th keys only). (Upgrades.Abilities gathers them.)
@@ -65,6 +73,14 @@ namespace Arena
                 Capstone = "Lasts 6 s, and the bones hit 50% harder.",
                 Bot = b => b.HaveTarget && b.TargetD < BoneCastRange,
             },
+            new AbilityDef
+            {
+                Id = AbilityId.RodCage,
+                Name = "Rod Cage", Icon = "rodcage", Cooldown = 5f, ExtraCharges = 2,
+                Desc = "Plant a lightning rod; your rods arc to each other, hurting what's between.",
+                Capstone = "Rods also zap enemies within 80 px of them.",
+                Bot = b => b.HaveTarget && b.TargetD < RodRange,
+            },
         };
 
         // --- Hooks ---------------------------------------------------------------------------
@@ -75,8 +91,13 @@ namespace Arena
             TickLateDodges(dt);
             TickSalutes(dt);  // DuelistLoot.cs
             TickWailCooldowns(dt);  // LichLoot.cs
+            PruneOrbSplits();  // HeraldLoot.cs
             foreach (var p in Players.Values)
+            {
                 TickSentinels(p, dt);  // ColossusLoot.cs
+                TickStormOrbs(p);  // HeraldLoot.cs
+                TickCalmEye(p, dt);
+            }
         }
 
         /// Host, from the minion loop: moves a minion of these cards. True when it was one (`gone`: remove it).
@@ -93,6 +114,9 @@ namespace Arena
                     return true;
                 case MinionKind.WailSpirit:
                     MoveSpirit(m, owner, dt, out gone);  // LichLoot.cs
+                    return true;
+                case MinionKind.StormOrb:
+                    MoveStormOrb(m, owner, dt);  // HeraldLoot.cs
                     return true;
             }
             return false;
@@ -117,6 +141,12 @@ namespace Arena
                 case ZoneKind.GraveHands:
                     TickGraveHands(z);
                     return true;
+                case ZoneKind.StormRod:
+                    TickRod(z, dt);  // HeraldLoot.cs
+                    return true;
+                case ZoneKind.CalmEye:
+                    return true;  // kept on its player by TickCalmEye
+
             }
             return false;
         }

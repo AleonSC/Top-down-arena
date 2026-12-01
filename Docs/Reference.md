@@ -188,6 +188,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Bone Prison | Tank | card | 14 s | - | Lasts 6 s, and the bones hit 50% harder. | A ring of bones at your cursor: enemies inside are held and stabbed. |
 | Meteor Call | Tank | card | 16 s | - | Five meteors. | Three meteors at your cursor; each leaves a pillar that blocks bullets. |
 | Overdrive | Tank | card | 18 s | - | +1 extra projectile while it lasts. | Double your fire rate for a few seconds. |
+| Rod Cage | Tank | card | 5 s (+2 charges) | - | Rods also zap enemies within 80 px of them. | Plant a lightning rod; your rods arc to each other, hurting what's between. |
 | Royal Dive | Tank | card | 12 s | - | A wider honey pool (150 px) that lasts 6 s. | Leap and crash down at your cursor, leaving a honey pool. |
 | Salute | Tank | card | 10 s | - | +50% damage, and half the cooldown back when it kills. | Dash through the enemy under your cursor, cutting it (150) and all you pass. |
 | Scythe Throw | Tank | card | 9 s | - | Catching it takes 60% off, and it cuts 50% harder. | Throw a giant scythe that cuts out and back; catch it to cool down faster. |

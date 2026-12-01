@@ -1,6 +1,6 @@
 # Legendaries for the last six bosses
 
-Status: **building** (Dec 1 2026): the Colossus's, Duelist's and Lich's sets are built (ColossusLoot.cs, DuelistLoot.cs, LichLoot.cs). Bone Prison mastered: 6 s and +50% (not gapless: the gap is what funnels enemies at you). Salute has no bow before the dash (a gold flourish at the start instead): a delay would leave you standing in fire. The owner chose the set below (each card one of the boss's own moves turned to
+Status: **building** (Dec 1 2026): the Colossus's, Duelist's, Lich's and Storm Herald's sets are built (ColossusLoot.cs, DuelistLoot.cs, LichLoot.cs, HeraldLoot.cs). Bone Prison mastered: 6 s and +50% (not gapless: the gap is what funnels enemies at you). Salute has no bow before the dash (a gold flourish at the start instead): a delay would leave you standing in fire. The owner chose the set below (each card one of the boss's own moves turned to
 your side, like the Warden's). Built one boss at a time, in Campaign order: Colossus, Duelist, Lich, Storm Herald,
 Devourer, Eclipse. The first proposal (Nov 30) is kept at the end for reference.
 

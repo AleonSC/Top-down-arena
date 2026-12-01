@@ -322,6 +322,23 @@ static partial class Shot {
       var g1 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.GraveHands, me, me.Pos + new V2(-150f, 110f), Game.GraveR, Game.GraveTime }); g1.T = 6f; g1.Aim = 0.15f;
       var g2 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.GraveHands, me, me.Pos + new V2(-60f, 170f), Game.GraveR, Game.GraveTime }); g2.T = 9f; g2.Aim = -0.2f;
     }
+    if (Environment.GetEnvironmentVariable("HERALDLOOT") != null) {
+      // The Storm Herald's legendaries: the Storm Orb out by you, three Rod Cage rods arcing to each other, and the
+      // Calm Eye on you (you've stood still), with a strike landing.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Storm Orb")); host.Game.GrantUpgrade(1, UL("Rod Cage")); host.Game.GrantUpgrade(1, UL("Calm Eye"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(560f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.StormOrb) { m.Pos = m.Disp = me.Pos + new V2(110f, -110f); }
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      System.Func<ZoneKind, V2, float, float, float, Zone> Z = (k, at, r, dur, left) => { var z = (Zone)az.Invoke(host.Game, new object[] { k, me, at, r, dur }); z.T = left; return z; };
+      Z(ZoneKind.StormRod, me.Pos + new V2(330f, -150f), Game.RodR, Game.RodLife, 9f);
+      Z(ZoneKind.StormRod, me.Pos + new V2(520f, -20f), Game.RodR, Game.RodLife, 10f);
+      Z(ZoneKind.StormRod, me.Pos + new V2(340f, 130f), Game.RodR, Game.RodLife, 11f);
+      Z(ZoneKind.CalmEye, me.Pos, Game.CalmR, 3600f, 3598f);
+      host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = me.Pos + new V2(-170f, -300f), Pos2 = me.Pos + new V2(-170f, 20f), Color = new Rgba(0.9f, 0.95f, 1f), Radius = 6f, Dur = 0.25f, T = 0.05f });
+    }
     if (Environment.GetEnvironmentVariable("IMPLODE") != null) {
       // Implosion: the cursor on an enemy (its target marker), and implosions going off at IMPLODE=<0..1> of the way through.
       me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.Implosion); me.Kit = Kit.Hemomancer; host.Game.Bot = false;

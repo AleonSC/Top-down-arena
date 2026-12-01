@@ -246,6 +246,9 @@ namespace Arena
                 case AbilityId.BonePrison:
                     CastBonePrison(p, target, cap);  // LichLoot.cs
                     break;
+                case AbilityId.RodCage:
+                    PlantRod(p, target, cap);  // HeraldLoot.cs
+                    break;
                 case AbilityId.Salute:
                     StartSalute(p, target, pw, cap);  // DuelistLoot.cs
                     break;

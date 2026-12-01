@@ -33,6 +33,9 @@ namespace Arena
                 case MinionKind.WailSpirit:
                     DrawWailSpirit(m, t);  // LichLootLook.cs
                     return true;
+                case MinionKind.StormOrb:
+                    DrawStormOrb(m, t);  // HeraldLootLook.cs
+                    return true;
             }
             return false;
         }
@@ -59,6 +62,12 @@ namespace Arena
                     return true;
                 case ZoneKind.GraveHands:
                     DrawGraveZone(z, t);
+                    return true;
+                case ZoneKind.StormRod:
+                    DrawStormRod(z, t);  // HeraldLootLook.cs
+                    return true;
+                case ZoneKind.CalmEye:
+                    DrawCalmEye(z, t);
                     return true;
             }
             return false;

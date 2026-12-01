@@ -130,6 +130,7 @@ namespace Arena
         Roar,
         RocketDrop,  // the DPS Soldier's fourth ultimate (RocketDrop.cs), key 3 of the lobby's Ultimate row
         RockGloves,  // the DPS Elementalist's fourth ultimate (RockGloves.cs), key 3 of the lobby's Ultimate row
+        RodCage,  // the Storm Herald's legendary: a 2nd, 3rd or 4th ability (HeraldLoot.cs)
         RodentMinigun,  // the DPS Summoner's second ultimate (RodentMinigun.cs), key 1 of the lobby's Ultimate row
         RoyalDive,  // the Hive Queen's legendary: a 2nd, 3rd or 4th ability (QueenLoot.cs)
         RunicArray,  // the Arcanist's 1st abilities and ultimates (Arcanist.cs)
@@ -405,6 +406,7 @@ namespace Arena
         public int Sentinel, FaultLine;         // the Colossus's Stone Sentinel and Fault Line stacks (ColossusLoot.cs)
         public int Masquerade, HangingBlades;   // the Duelist's Masquerade and Hanging Blades stacks (DuelistLoot.cs)
         public int WailingSpirits, GraveHands;  // the Lich's Wailing Spirits and Grave Hands stacks (LichLoot.cs)
+        public int StormOrb, CalmEye;           // the Storm Herald's Storm Orb and Calm Eye stacks (HeraldLoot.cs)
         public int TwinScythes;                 // the Twin Reapers' Twin Scythes stacks (ReaperLoot.cs)
         public float ReapBelow, ReapBossBonus;  // Final Reap: reaps regular enemies below this health; more damage to bosses below 30% (ReaperLoot.cs)  // the Hive Queen's Hive Drones (how many) and Bomber Escort (bombers a launch) (QueenLoot.cs)
         public float Lifesteal, BroodChance, ExecuteBonus, CritChance, KillHeal, ImpactSplash, SlowOnHit, SlowedBonus;
