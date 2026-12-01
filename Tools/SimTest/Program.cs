@@ -131,6 +131,7 @@ static partial class Program
     // Start a bot match at a given wave with both players buffed so they survive a while.
     static Session[] StartBuffed(float dt, int wave, int damageStacks, Action<Session> setup = null)
     {
+        if (Environment.GetEnvironmentVariable("TEAMSWAP") == "1") return StartTeam(dt, wave, setup);
         int port = nextPort++;
         var host = new Session { AutoStart = 2, StartWave = wave % 5 == 0 ? -wave : wave };  // (a multiple of 5 starts at its boss)
         host.Game.Bot = true;
