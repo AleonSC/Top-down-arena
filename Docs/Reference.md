@@ -79,7 +79,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 |---|---|---|---|---|---|---|---|
 | Golem Staff | Tank | 0.5 s | 40 | - | - | 79 | Primary Fire: Hold to heave a boulder that crushes where it lands; a stone Golem fights beside you. |
 | Bone Guard | Tank | 0.3 s | 7 | 720 x 0.8 s | - | 37 | Primary Fire: Bone darts that cage enemies; skeleton guards block bullets and shoot caged enemies.  Alternative Fire: Raise an Ossuary Wall. |
-| Bear Totem | Tank | 0.45 s | 11 | - | 85 | 99 | Primary Fire: Quick claw swipes that make enemies bleed; a Bear mauls nearby enemies. |
+| Bear Totem | Tank | 0.45 s | 11 | - | 85 | 105 | Primary Fire: Bear Hug, two claw hooks, then both arms clap shut, dragging enemies in and crushing them; every hit bleeds. A Bear mauls nearby enemies.  Alternative Fire: Frenzy, a barrage of swipes that carries you forward. |
 | Wyvern Staff | Tank | 0.1 s | 22 | - | - | 12 | Primary Fire: A Wyvern slows and shoves enemies under it; hold to make it breathe fire.  Alternative Fire: Wyrm Slam: a stunning dive. |
 | Sprite Staff | Healer | 0.5 s | 7 | 540 x 1 s | - | 14 | Primary Fire: A firefly that seeds an enemy and hops on; sprites heal whoever is hurt. |
 | Treant Rod | Healer | 0.55 s | 15 | - | 250 | 34 | Primary Fire: A thorny root whips out along your aim; your Treant blocks bullets and heals along its root. |

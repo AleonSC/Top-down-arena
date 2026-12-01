@@ -42,7 +42,7 @@ namespace Arena
             { WeaponId.Nunchaku, 95f },
             { WeaponId.GolemStaff, 79f },
             { WeaponId.BoneGuard, 37f },
-            { WeaponId.BearTotem, 99f },
+            { WeaponId.BearTotem, 105f },
             { WeaponId.SpriteStaff, 14f },
             { WeaponId.TreantRod, 34f },
             { WeaponId.SpiritChalk, 26f },

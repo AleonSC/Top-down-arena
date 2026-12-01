@@ -308,13 +308,13 @@ static partial class Program
         float afterFirst = hp0 - front.Hp;
         Play(0.15f, false);
         float afterBoth = hp0 - front.Hp;
-        Console.WriteLine("  bear totem: first swipe {0:0.0}, both {1:0.0}, claw effects {2}, bleed {3:0.0}/s for {4:0.0} s", afterFirst, afterBoth, claws, front.BleedDps, front.BleedT);
-        Check(claws == 2 && sides == 0 && afterFirst > 5f && afterBoth > afterFirst * 1.8f, "one attack is two quick swipes, raking one way then back");
+        Console.WriteLine("  bear totem: first hook {0:0.0}, after {1:0.0}, claw effects {2}, bleed {3:0.0}/s for {4:0.0} s", afterFirst, afterBoth, claws, front.BleedDps, front.BleedT);
+        Check(claws == 1 && sides == -1 && afterFirst > 5f && Math.Abs(afterBoth - afterFirst) < 2f, "one press is one Hook: the right hand rakes across");
         Check(behind.Hp == behind0, "the claws only hit in front of you");
         Check(front.BleedT > 2.5f && front.BleedDps > 0f, "a claw hit makes the enemy bleed");
         Play(0.2f, false);
         Check(client.Game.Enemies.ContainsKey(front.Id) && client.Game.Enemies[front.Id].Bleeding, "other players see the bleeding");
-        Check(front.BleedHits == 2 && client.Game.Enemies[front.Id].BleedHits == 2, "each claw hit is a stack, and other players see how many (" + front.BleedHits + " here, " + client.Game.Enemies[front.Id].BleedHits + " there)");
+        Check(front.BleedHits == 1 && client.Game.Enemies[front.Id].BleedHits == 1, "each claw hit is a stack, and other players see how many (" + front.BleedHits + " here, " + client.Game.Enemies[front.Id].BleedHits + " there)");
         float hp1 = front.Hp;
         Play(1f, false);
         float bled = hp1 - front.Hp;
@@ -323,10 +323,66 @@ static partial class Program
         Play(1f, false);
         Check(bled > 1f && front.Hp == hp2 && front.BleedT <= 0f && !client.Game.Enemies[front.Id].Bleeding, "bleeding hurts over time (" + bled.ToString("0.0") + " in a second), then stops after 3 s");
         Check(front.BleedHits == 0 && client.Game.Enemies[front.Id].BleedHits == 0, "the stacks clear when the bleeding stops");
+        // The Bear Hug: hold Fire from a fresh chain and watch the steps and their claws.
+        int stepsSeen = 0, pairs = 0;
+        claws = 0; sides = 0;
+        for (int f = 0; f < 72; f++)
+        {
+            int before = claws, sideBefore = sides;
+            Play(1f / 60f, true);
+            stepsSeen |= 1 << Game.BearStepOf(me.Combo);
+            if (claws - before == 2 && sides == sideBefore)
+                pairs++;  // the Crush: both hands at once, from either side
+        }
+        Console.WriteLine("  bear hug: claw effects {0} in 1.2 s, steps seen {1}, crush pairs {2}", claws, Convert.ToString(stepsSeen, 2), pairs);
+        Check(stepsSeen == 0b1110 && pairs == 1 && claws >= 4 && claws <= 5, "held Fire plays Hook, Hook, Crush (both hands clap shut at once)");
         Play(4f, true);
-        float perHit = 11f * me.Stats.DmgMult * 0.3f;
-        Check(front.BleedDps > perHit * 3f && front.BleedDps <= perHit * 5f + 0.01f, "bleed stacks with each hit, up to five hits' worth (" + front.BleedDps.ToString("0.0") + "/s)");
+        float perHit = 12f * me.Stats.DmgMult * 0.3f, crushBleed = 30f * me.Stats.DmgMult * 0.3f;
+        Check(front.BleedDps > perHit * 3f && front.BleedDps <= crushBleed * 5f + 0.01f, "bleed stacks with each hit, up to five hits' worth (" + front.BleedDps.ToString("0.0") + "/s)");
         Check(front.BleedHits >= 3 && front.BleedHits <= 5 && client.Game.Enemies[front.Id].BleedHits == front.BleedHits, "the stack count tops out at five and is the same on every screen (" + front.BleedHits + ")");
+
+        // The Crush drags a light enemy in toward the point in front of you; a heavy one stays put.
+        Play(1.5f, false);  // the chain starts over
+        var fireClaws = typeof(Game).GetMethod("FireBearClaws", flags);
+        Func<EnemyType, V2, float> crushPull = (type, at) =>
+        {
+            var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false });
+            e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; keep.Add(e);
+            me.Pos = new V2(700f, 450f);
+            me.Combo = 2; me.ComboT = 1f;
+            fireClaws.Invoke(g, new object[] { me, 0f, 1f, 0 });
+            V2 hugAt = new V2(700f + Game.HugPoint, 450f);
+            float d0 = e.Pos.DistanceTo(hugAt), hp = e.Hp;
+            for (int f = 0; f < 30; f++)
+            {
+                me.Pos = new V2(700f, 450f); e.FrozenT = 1f;
+                host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(900f, 450f) }); g.Update(dt);
+                foreach (var o in g.Enemies.Values) if (!keep.Contains(o)) o.Hp = 0f;
+            }
+            float moved = d0 - e.Pos.DistanceTo(hugAt);
+            Check(hp - e.Hp > 20f, type + ": the Crush hits once for its full blow (" + (hp - e.Hp).ToString("0") + ")");
+            keep.Remove(e); e.Hp = 0f;
+            return moved;
+        };
+        float pulled = crushPull(EnemyType.Grunt, new V2(760f, 510f)), heavy = crushPull(EnemyType.Gatekeeper, new V2(770f, 520f));
+        Console.WriteLine("  bear hug crush: a grunt dragged {0:0} px nearer, the Gatekeeper {1:0} px", pulled, heavy);
+        Check(pulled > 20f && pulled <= Game.HugPull + 12f && Math.Abs(heavy) < 3f, "the Crush drags a light enemy in toward the point in front of you; a heavy one stays put");
+
+        // Frenzy (Alt): swipes as you dash forward, the guard while it runs, and the cooldown.
+        var dash = typeof(Game).GetMethod("HostWeaponDash", flags);
+        float fhp = front.Hp;
+        claws = 0; sides = 0;
+        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Frenzy, new V2(900f, 450f) });
+        Check(me.BearFrenzyT > 0f && me.BearFrenzyCd > 6f && Game.FrenzyCut(me) > 0.25f, "Frenzy starts: you take less damage while it runs");
+        Play(1.2f, false);
+        float frenzyDmg = fhp - front.Hp;
+        Console.WriteLine("  frenzy: claw effects {0}, damage {1:0}", claws, frenzyDmg);
+        Check(claws == Game.FrenzySwipes + 2 && frenzyDmg > (Game.FrenzySwipes * Game.FrenzySwipeDmg + Game.FrenzyFinDmg) * 0.9f, "Frenzy is eight swipes then the crossing finisher (hit once)");
+        Check(me.BearFrenzyT <= 0f && Game.FrenzyCut(me) == 0f, "the guard ends with it");
+        claws = 0;
+        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Frenzy, new V2(900f, 450f) });
+        Play(1f, false);
+        Check(claws == 0, "Frenzy waits for its cooldown");
         host.Leave(""); client.Leave("");
     }
 
