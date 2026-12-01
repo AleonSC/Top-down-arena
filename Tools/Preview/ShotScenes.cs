@@ -546,7 +546,7 @@ static partial class Shot {
       Action<TrapKind, float, float, float, float> put = (k, x, y, hx, hy) => list.Add(new RoomTrap { Kind = k, Pos = new V2(x, y), HalfX = hx, HalfY = hy });
       if (snap) {
         put(TrapKind.Spike, 800f, 300f, 50f, 50f); put(TrapKind.Spike, 475f, 525f, 75f, 25f); put(TrapKind.Spike, 425f, 275f, 25f, 25f);
-        put(TrapKind.Slow, 875f, 525f, 75f, 75f); put(TrapKind.Spike, 625f, 225f, 25f, 25f);
+        put(TrapKind.Slow, 875f, 525f, 75f, 75f); put(TrapKind.Spike, 625f, 225f, 25f, 25f); put(TrapKind.Turret, 725f, 425f, 0f, 0f);  // (a free-standing turret on one tile)
       } else {
         put(TrapKind.Spike, 812f, 287f, 42f, 42f); put(TrapKind.Spike, 470f, 541f, 64f, 24f); put(TrapKind.Spike, 418f, 262f, 24f, 24f);
         put(TrapKind.Slow, 861f, 533f, 64f, 64f); put(TrapKind.Spike, 637f, 218f, 24f, 24f);
@@ -3488,6 +3488,8 @@ static partial class Shot {
       xg.RoomsUp = true; xg.LayoutAge = 5f;
       string trapHp = Environment.GetEnvironmentVariable("TRAPHP");  // TRAPHP=<0-1>: every room turret is damaged to that health (its health bar, RoomTrapLook.cs)
       if (trapHp != null) { var nth = typeof(Game).GetMethod("NoteTrapHit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); foreach (var tr in xg.RoomTrapList.ToArray()) if (tr.Kind == TrapKind.Turret) nth.Invoke(xg, new object[] { tr.Pos, float.Parse(trapHp, System.Globalization.CultureInfo.InvariantCulture) }); }
+      string trapAmmo = Environment.GetEnvironmentVariable("TRAPAMMO");  // TRAPAMMO=<shots left>: every room turret has that much ammo left (its ammo bar; 0: empty and dark, RoomTrapLook.cs)
+      if (trapAmmo != null) { var shots = (System.Collections.Generic.Dictionary<long, int>)typeof(Game).GetField("trapShots", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xg); foreach (var tr in xg.RoomTrapList.ToArray()) if (tr.Kind == TrapKind.Turret) shots[((long)(int)Math.Round(tr.Pos.X) << 32) ^ (uint)(int)Math.Round(tr.Pos.Y)] = RoomTraps.TurretAmmo - int.Parse(trapAmmo); }
       string wtStand = Environment.GetEnvironmentVariable("TURRETSTAND");  // TURRETSTAND=dx,dy: you stand that far from the room turret nearest you (RoomTrapLook.cs)
       if (wtStand != null) { var ws = wtStand.Split(','); foreach (var pl in xg.Players.Values) { V2 nr = pl.Pos; float wb = float.MaxValue; foreach (var r in xg.RoomTrapList) if (r.Kind == TrapKind.Turret && (r.Pos - pl.Pos).LengthSq < wb) { wb = (r.Pos - pl.Pos).LengthSq; nr = r.Pos; } pl.Pos = pl.Disp = nr + new V2(float.Parse(ws[0]), float.Parse(ws[1])); } }
       string mreset = Environment.GetEnvironmentVariable("MAPRESET");  // MAPRESET=<s since the reset>: the map just reset (MapResetLook.cs): the old rooms folding in, the biggest one kept, map 2, 27 vectors back
