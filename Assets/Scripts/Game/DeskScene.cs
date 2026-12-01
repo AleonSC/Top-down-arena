@@ -415,7 +415,7 @@ namespace Arena
         }
 
         /// Who's playing?'s carousel with the desk up (in place of DrawCarousel): clicks on the 3D disks (a side one comes to the
-        /// middle, the middle one goes in), and Rename / Delete under the middle one while managing.
+        /// middle, the middle one goes in; hit where each disk comes to rest), and Rename / Delete under the middle one while managing.
         void DrawDeskCarousel(bool live)
         {
             DeskDisk mid = null;
@@ -424,16 +424,22 @@ namespace Arena
                 if (deskDisks[i].shown && deskDisks[i] != deskFlyer)
                     order.Add(deskDisks[i]);
             order.Sort((a, b) => Mathf.Abs(b.off).CompareTo(Mathf.Abs(a.off)));
+            // Clicks hit each disk where it comes to rest (its place once the carousel stops easing and the disks finish rising out of
+            // the rack), not where it is drawn this frame: Ui.HitArea wants the press and the release in one rect, and a disk still
+            // rising ~340 px in its first 0.3 s left a quick click on it with nothing.
+            float settle = whoCarPos - whoCarTarget;
+            live &= DeskCarouselOut;  // (not while the disks sink back into the rack)
             foreach (var d in order)
             {
-                if (Mathf.Abs(d.off) < 0.3f)
+                float rest = d.off + settle;
+                if (Mathf.Abs(rest) < 0.5f)
                 {
                     mid = d;
                     continue;
                 }
-                if (Mathf.Abs(d.off) < 2.5f && live && whoEdit == null && Ui.HitArea(DeskDiskRect(d)) && !carDragged)
+                if (Mathf.Abs(rest) < 2.5f && live && whoEdit == null && Ui.HitArea(DeskCarRect(rest, out _)) && !carDragged)
                 {
-                    whoCarTarget = Mathf.Round(whoCarTarget) + Mathf.Round(d.off);
+                    whoCarTarget = Mathf.Round(whoCarTarget) + Mathf.Round(rest);
                     MenuSound(Sfx.MenuKey, 0.45f);
                 }
             }
@@ -442,10 +448,9 @@ namespace Arena
             var p = WhoAt(mid.profile);
             if (p == null)
                 return;
-            var mr = DeskDiskRect(mid);
             if (whoManage && whoEdit == null)
-                DrawManageChips(mr, p);
-            else if (live && whoEdit == null && Ui.HitArea(mr) && !carDragged)
+                DrawManageChips(DeskDiskRect(mid), p);
+            else if (live && whoEdit == null && Ui.HitArea(DeskCarRect(0f, out _)) && !carDragged)
                 ChooseProfile(p.Id);
         }
 
