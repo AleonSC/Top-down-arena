@@ -40,7 +40,7 @@ namespace Arena
             { WeaponId.Earthball, 308f },
             { WeaponId.GolemStaff, 58f },
             { WeaponId.BoneGuard, 48f },
-            { WeaponId.BearTotem, 102f },
+            { WeaponId.BearTotem, 105f },
             { WeaponId.WyvernStaff, 12f },
             { WeaponId.SpriteStaff, 14f },
             { WeaponId.TreantRod, 27f },

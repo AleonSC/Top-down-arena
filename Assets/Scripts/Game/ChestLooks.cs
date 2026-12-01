@@ -2,10 +2,11 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The chests' look with Visual effects on (Core ChestKind, Props.cs): a hologram chest in its kind's ink, with its own trim, an emblem
-    /// on the lock plate, and once open light pouring out with the emblem rising out of it. Upgrade (green, chevrons), Gold (coin),
-    /// Vector (the vector arrow, also the vector chest node), Relic (violet, cut corners, a gem; the relic node), Piece chest (orange, a
-    /// floor-plan card) and Buildables (pink, blueprint grid, a wrench). Preview: CHESTLOOKS=1 (Tools/Preview/ShotChests.cs).
+    /// The chests' look with Visual effects on (Core ChestKind, Props.cs), "Slate minimal" (owner's pick, Dec 2026): a dark slab with a
+    /// faint hologram in its kind's ink, one crisp outline and lid seam, and its emblem big on a framed slab plate; once open, light pours
+    /// out with the emblem rising out of it. Upgrade (green, chevrons), Gold (coin), Vector (the vector arrow, also the vector chest node),
+    /// Relic (violet, cut corners, a gem; the relic node), Piece chest (orange, a floor-plan card), Buildables (pink, blueprint grid, a
+    /// wrench) and Gadget (red, a magnet). Preview: CHESTLOOKS=1 (Tools/Preview/ShotChests.cs).
     public partial class ArenaApp
     {
         static readonly Rgba[] ChestKindInk =  // by ChestKind
@@ -32,17 +33,13 @@ namespace Arena
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 3f + (int)look);
             float open = isOpen ? Mathf.Clamp01(openT / 0.25f) : 0f;
             bool spill = isOpen && openT < 2.5f;
-            if (!isOpen)
-                Circle(c, hw + 14f + 4f * pulse, ink.WithAlpha((0.08f + 0.06f * pulse) * a), 28);
+            if (!isOpen)  // waiting: it lights the floor round it faintly in its ink, breathing
+                GradDisc(c, hw + 70f + 8f * pulse, ink.WithAlpha((0.13f + 0.05f * pulse) * a), ink.WithAlpha(0f), 32);  // (BallChargeLook.cs)
             else if (spill)
-                for (int i = 0; i < 4; i++)  // light pours up in its ink
-                {
-                    float w = hw * (1.1f - i * 0.22f), up = 70f + i * 20f;
-                    SetColor(ink.Mix(new Rgba(1f, 1f, 1f), 0.3f).WithAlpha(0.1f * a));
-                    Quad(new V2(c.X - hw * 0.8f, c.Y - hh + 4f), new V2(c.X + hw * 0.8f, c.Y - hh + 4f), new V2(c.X + w, c.Y - hh - up), new V2(c.X - w, c.Y - hh - up));
-                }
+                ChestLight(c, hw, hh, ink, openT, a);  // light pours up out of it
 
             // Body: faint fill and scanlines.
+            FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, PickupSlab.WithAlpha(a));  // the dark slab (the Slate look, CoinLook.cs)
             var fill = ink.WithAlpha(0.09f * a);
             FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, fill);
             if (!fxReduced)
@@ -51,8 +48,12 @@ namespace Arena
             if (look == ChestKind.Buildable)  // blueprint grid
                 for (float gx = -hw + 8f; gx < hw; gx += 8f)
                     FillRect(c.X + gx - 0.5f, c.Y - hh, 1f, hh * 2f, ink.WithAlpha(0.22f * a));
-            if (spill)
-                FillRect(c.X - hw + 5f, c.Y - hh + 4f, hw * 2f - 10f, hh - 2f, hot.WithAlpha(0.55f * a));
+            if (spill)  // lit from inside: brightest under the lid
+            {
+                float glow = ChestLightK(openT);
+                GradQuad(new V2(c.X - hw + 3f, c.Y - hh + 2f), new V2(c.X + hw - 3f, c.Y - hh + 2f), new V2(c.X + hw - 3f, c.Y + hh * 0.4f),
+                    new V2(c.X - hw + 3f, c.Y + hh * 0.4f), hot.WithAlpha(0.75f * glow * a), ink.WithAlpha(0.05f * glow * a));
+            }
 
             // Outline: Relic has cut corners, the rest a box.
             float ch = look == ChestKind.Relic ? 7f : 0f;
@@ -63,102 +64,60 @@ namespace Arena
             };
             for (int i = 0; i < 8; i++)
                 if (ch > 0f || i % 2 == 0)
-                    GlowLine(o[i], o[(i + 1) % 8], 1.5f, col);
+                    SlateLine(o[i], o[(i + 1) % 8], 1.5f, col);
             if (ch == 0f)
                 for (int i = 1; i < 8; i += 2)
-                    GlowLine(o[i], o[(i + 1) % 8], 1.5f, col);
+                    SlateLine(o[i], o[(i + 1) % 8], 1.5f, col);
 
             // Lid: the seam, or lifted away as an outline.
             if (isOpen)
             {
                 float ly = c.Y - hh - 18f * open, lh = hh * 0.9f;
                 var lid = col.WithAlpha(0.7f * a);
-                GlowLine(new V2(c.X - hw, ly), new V2(c.X + hw, ly), 1.2f, lid);
-                GlowLine(new V2(c.X + hw, ly), new V2(c.X + hw, ly + lh), 1.2f, lid);
-                GlowLine(new V2(c.X + hw, ly + lh), new V2(c.X - hw, ly + lh), 1.2f, lid);
-                GlowLine(new V2(c.X - hw, ly + lh), new V2(c.X - hw, ly), 1.2f, lid);
+                SlateLine(new V2(c.X - hw, ly), new V2(c.X + hw, ly), 1.2f, lid);
+                SlateLine(new V2(c.X + hw, ly), new V2(c.X + hw, ly + lh), 1.2f, lid);
+                SlateLine(new V2(c.X + hw, ly + lh), new V2(c.X - hw, ly + lh), 1.2f, lid);
+                SlateLine(new V2(c.X - hw, ly + lh), new V2(c.X - hw, ly), 1.2f, lid);
             }
             else
-                GlowLine(new V2(c.X - hw, c.Y - hh * 0.15f), new V2(c.X + hw, c.Y - hh * 0.15f), 1.5f, col);
-
-            // Trim: each kind its own.
-            switch (look)
-            {
-                case ChestKind.Gold:  // two straps
-                    GlowLine(new V2(c.X - hw * 0.55f, c.Y - hh), new V2(c.X - hw * 0.55f, c.Y + hh), 1f, col);
-                    GlowLine(new V2(c.X + hw * 0.55f, c.Y - hh), new V2(c.X + hw * 0.55f, c.Y + hh), 1f, col);
-                    break;
-                case ChestKind.Vector:  // chevrons along the base
-                    for (int s = -1; s <= 1; s += 2)
-                        for (int k = 0; k < 2; k++)
-                        {
-                            float x = c.X + s * (hw - 6f - k * 5f), y = c.Y + hh - 6f;
-                            GlowLine(new V2(x - s * 2.5f, y - 3f), new V2(x + s * 0.5f, y), 1f, col);
-                            GlowLine(new V2(x + s * 0.5f, y), new V2(x - s * 2.5f, y + 3f), 1f, col);
-                        }
-                    break;
-                case ChestKind.Upgrade:  // up ticks on both sides
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        float x = c.X + s * hw * 0.7f;
-                        GlowLine(new V2(x, c.Y + hh - 3f), new V2(x, c.Y - hh * 0.15f + 4f), 1f, col);
-                        GlowLine(new V2(x - 3f, c.Y - hh * 0.15f + 7f), new V2(x, c.Y - hh * 0.15f + 4f), 1f, col);
-                        GlowLine(new V2(x + 3f, c.Y - hh * 0.15f + 7f), new V2(x, c.Y - hh * 0.15f + 4f), 1f, col);
-                    }
-                    break;
-                case ChestKind.Relic:  // rune dots in the cut corners
-                    for (int i = 0; i < 4; i++)
-                    {
-                        float sx = (i & 1) != 0 ? 1f : -1f, sy = (i & 2) != 0 ? 1f : -1f;
-                        Circle(c + new V2(sx * (hw - 7f), sy * (hh - 6f)), 1.4f, hot, 6);
-                    }
-                    break;
-                case ChestKind.Piece:  // pieces stacked on the lid
-                    for (int k = 0; k < 3; k++)
-                        GlowLine(new V2(c.X - hw + 6f + k * 2f, c.Y - hh - 3f - k * 2.5f), new V2(c.X + hw - 6f - k * 2f, c.Y - hh - 3f - k * 2.5f), 0.9f, col.WithAlpha((0.75f - 0.2f * k) * a));
-                    break;
-                case ChestKind.Gadget:  // two steel pole tips on the lid
-                    for (int k = -1; k <= 1; k += 2)
-                        GlowLine(new V2(c.X + k * 5f, c.Y - hh - 1f), new V2(c.X + k * 5f, c.Y - hh - 5f), 1.6f, MagSteel.WithAlpha(0.9f * a));
-                    break;
-                case ChestKind.Buildable:  // hazard ticks on the base
-                    for (float x = -hw + 4f; x < hw - 4f; x += 6f)
-                        GlowLine(new V2(c.X + x, c.Y + hh - 1.5f), new V2(c.X + x + 3f, c.Y + hh - 5f), 1f, col.WithAlpha(0.8f * a));
-                    break;
-            }
-
-            // Corner brackets (Relic's are its cut corners).
-            if (look != ChestKind.Relic)
-            {
-                const float L = 9f, e = 1.4f;
-                for (int i = 0; i < 4; i++)
-                {
-                    float sx = (i & 1) != 0 ? 1f : -1f, sy = (i & 2) != 0 ? 1f : -1f;
-                    V2 corner = c + new V2(sx * hw, sy * hh);
-                    GlowLine(corner + new V2(sx * e, 0f), corner + new V2(-sx * L, 0f), 2.8f, col);
-                    GlowLine(corner + new V2(0f, sy * e), corner + new V2(0f, -sy * L), 2.8f, col);
-                }
-            }
+                SlateLine(new V2(c.X - hw, c.Y - hh * 0.15f), new V2(c.X + hw, c.Y - hh * 0.15f), 1.5f, col);
 
             if (!isOpen)
             {
                 // The emblem plate on the seam.
                 V2 m = c + new V2(0f, 1f);
-                SetColor(ink.WithAlpha(0.22f * a));
-                Quad(m + new V2(-8f, -8f), m + new V2(8f, -8f), m + new V2(8f, 8f), m + new V2(-8f, 8f));
-                ChestEmblem(look, m, 1f, col, hot, a);
+                FillRect(m.X - 11f, m.Y - 11f, 22f, 22f, PickupSlab.WithAlpha(a));
+                SlateLine(m + new V2(-11f, -11f), m + new V2(11f, -11f), 1.2f, col);
+                SlateLine(m + new V2(11f, -11f), m + new V2(11f, 11f), 1.2f, col);
+                SlateLine(m + new V2(11f, 11f), m + new V2(-11f, 11f), 1.2f, col);
+                SlateLine(m + new V2(-11f, 11f), m + new V2(-11f, -11f), 1.2f, col);
+                ChestEmblem(look, m, 1.25f, col, hot, a);
             }
-            else if (spill)
+        }
+
+        /// How bright an opening chest's light is, openT seconds after it opened: up fast, holding, then fading out by 2.5 s.
+        static float ChestLightK(float openT) => Mathf.Clamp01(openT / 0.15f) * (1f - Mathf.Clamp01((openT - 1.6f) / 0.9f));
+
+        /// The light pouring up out of an open chest in its ink: a wide soft fan and a brighter core, both brightest at the chest's
+        /// mouth and fading to nothing above, with a few motes drifting up through it.
+        void ChestLight(V2 c, float hw, float hh, Rgba ink, float openT, float a)
+        {
+            float k = ChestLightK(openT) * a;
+            if (k <= 0f)
+                return;
+            var hot = ink.Mix(new Rgba(1f, 1f, 1f), 0.55f);
+            float mouth = c.Y - hh + 2f, up = 120f;
+            GradQuad(new V2(c.X - hw * 0.9f, mouth), new V2(c.X + hw * 0.9f, mouth), new V2(c.X + hw * 1.5f, mouth - up), new V2(c.X - hw * 1.5f, mouth - up),
+                ink.WithAlpha(0.22f * k), ink.WithAlpha(0f));
+            GradQuad(new V2(c.X - hw * 0.55f, mouth), new V2(c.X + hw * 0.55f, mouth), new V2(c.X + hw * 0.8f, mouth - up * 0.8f), new V2(c.X - hw * 0.8f, mouth - up * 0.8f),
+                hot.WithAlpha(0.30f * k), hot.WithAlpha(0f));
+            if (fxReduced)
+                return;
+            for (int i = 0; i < 6; i++)  // motes
             {
-                // What's inside rises out of the light.
-                float k = Mathf.Clamp01((openT - 0.1f) / 0.6f);
-                for (int i = 0; i < 3; i++)
-                {
-                    float kk = Mathf.Clamp01(k * 1.4f - i * 0.2f);
-                    if (kk <= 0f) continue;
-                    V2 at = c + new V2((i - 1) * 13f, -hh - 14f - 34f * kk - (i == 1 ? 10f : 0f));
-                    ChestEmblem(look, at, i == 1 ? 1.1f : 0.75f, col.WithAlpha(a * Mathf.Min(1f, kk * 2f)), hot.WithAlpha(a * Mathf.Min(1f, kk * 2f)), a);
-                }
+                float f = MathX.Fmod(openT * 0.6f + i * 0.17f, 1f), x = c.X + (PropHash(i * 7 + 3) - 0.5f) * hw * 1.4f * (0.6f + f);
+                float y = mouth - up * 0.9f * f;
+                FillRect(x - 1f, y - 1f, 2f, 2f, hot.WithAlpha(0.8f * k * Mathf.Sin(f * Mathf.PI)));
             }
         }
 

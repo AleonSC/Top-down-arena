@@ -227,6 +227,12 @@ namespace Arena
             }
             foreach (var fx in game.Effects)
                 EffectLight(fx);
+            foreach (var p in game.Props.Values)  // a chest opening floods the room with its light from its mouth (NodeLook.cs ChestBurstK)
+                if (p.Kind == PropKind.Chest && p.Open && p.OpenT < 2.4f)
+                {
+                    float k = ChestBurstK(p.OpenT);
+                    AddLight(p.Pos - new V2(0f, Game.ChestH / 2f + 6f), 300f, 0.5f * k, ChestInkOf(p.Chest).Mix(new Rgba(1f, 1f, 1f), 0.3f));
+                }
             foreach (var z in game.Zones.Values)
             {
                 float fade = Mathf.Clamp01(z.T / 0.6f);  // gone in its last moments

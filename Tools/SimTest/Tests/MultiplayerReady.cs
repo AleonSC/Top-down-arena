@@ -174,6 +174,7 @@ static partial class Program
 
         // 6d. Lag compensation: a new enemy shot is drawn one round trip ahead on a guest's screen (where the host will judge
         // it against the guest's position), at most ShotLeadMax; a player's own shots aren't moved.
+        var flags0 = BindingFlags.NonPublic | BindingFlags.Instance;
         var spawnShot = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
         Func<float, byte, int, float> lead = (pingMs, kind, owner) =>
         {
@@ -190,6 +191,22 @@ static partial class Program
         Console.WriteLine("  enemy shot lead on the guest: ping 0 -> {0:0.0} px, 100 ms -> {1:0.0} px, 900 ms -> {2:0.0} px; a player's shot at 100 ms -> {3:0.0} px", lead0, lead100, lead900, own);
         Check(Math.Abs(lead0) < 1f && Math.Abs(lead100 - 30f) < 1f && Math.Abs(lead900 - 300f * Game.ShotLeadMax) < 1f && Math.Abs(own) < 1f,
             "a guest draws a new enemy shot one round trip ahead (capped), so a shot dodged on their screen is dodged on the host's");
+        // A guest acknowledges only in Msg.Input, which it doesn't send while paused: one behind when a pause starts must
+        // still get a snapshot now and then (SnapSkipMax), or it never sees the unpause and stays frozen.
+        var acks = (System.Collections.Generic.Dictionary<int, float>)typeof(Game).GetField("snapAcked", flags0).GetValue(h.Game);
+        var sentAt = (System.Collections.Generic.Dictionary<int, float>)typeof(Game).GetField("snapSentAt", flags0).GetValue(h.Game);
+        Game.SnapAckSkip = true;
+        acks[a.MyId] = 1f; sentAt[a.MyId] = 5f;  // (4 s behind, and no new acknowledgement coming)
+        int sentOfMany = 0;
+        for (int i = 0; i < 3 * Game.SnapSkipMax; i++)
+        {
+            if (!h.Game.SnapshotBehind(a.MyId))
+                sentOfMany++;
+            sentAt[a.MyId] = 5f;
+        }
+        Game.SnapAckSkip = false;
+        Console.WriteLine("  a silent guest 4 s behind: {0} of {1} snapshots still sent", sentOfMany, 3 * Game.SnapSkipMax);
+        Check(sentOfMany >= 2 && sentOfMany <= 4, "a guest behind who stops acknowledging (paused) still gets about one snapshot a second, so the unpause reaches them");
         h.Leave(""); a.Leave("");
 
         // 7. Cooldowns a guest's own game runs: Force Pact's refund reaches it; Telekinetic Crush opens again.

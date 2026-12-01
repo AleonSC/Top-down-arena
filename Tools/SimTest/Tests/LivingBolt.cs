@@ -113,15 +113,19 @@ static partial class Program
         foreach (var e in new[] { onPath, heavy, offPath }) e.FrozenT = 0f;
         aim = home + new V2(1000f, 0f);
         click();
+        float midway = me.Pos.DistanceTo(home);
+        bool notYet = onPath.Hp == onPath.MaxHp || heavy.Hp == heavy.MaxHp;
+        step(Game.BoltTravel);
+        Check(midway > 20f && midway < Game.BoltRange - 10f && notYet, "a dash travels: part way along after two ticks, the far enemy not shocked yet");
         float moved = me.Pos.DistanceTo(home);
         Console.WriteLine("  livingbolt: a click 1000 px away moved {0:0} px; the grunt on the path took {1:0}, the heavy {2:0}, the one off it {3:0}",
             moved, onPath.MaxHp - onPath.Hp, heavy.MaxHp - heavy.Hp, offPath.MaxHp - offPath.Hp);
-        Check(Math.Abs(moved - Game.BoltRange) < 2f && me.BoltDashes == 1, "a click blinks you to the cursor, 260 px at most");
+        Check(Math.Abs(moved - Game.BoltRange) < 2f && me.BoltDashes == 1, "a click streaks you to the cursor in 0.09 s, 260 px at most");
         Check(onPath.MaxHp - onPath.Hp >= Game.BoltDamage * dmg - 0.5f && onPath.StunT > 0f, "an enemy on the path is shocked (40) and stunned");
         Check(heavy.MaxHp - heavy.Hp >= Game.BoltDamage * dmg - 0.5f && heavy.StunT <= 0f, "a heavy (" + heavyType + ") is hurt but not stunned");
         Check(offPath.Hp == offPath.MaxHp, "one off the path is left alone");
         Check(g.Effects.Any(e => e.Kind == FxKind.LivingBolt) && g.Zones.Values.Count(z => z.Kind == ZoneKind.StaticResidue) == 1, "with the bolt's look and one residue lane");
-        Check(me.InvulnT > 0f || me.BoltDashes == 1, "you can't be hurt for the blink");
+        Check(me.InvulnT > 0f || me.BoltDashes == 1, "you can't be hurt for the dash");
 
         // Holding Fire doesn't repeat; the lockout stops a click straight after.
         fire = true;
@@ -193,6 +197,7 @@ static partial class Program
         Check(Math.Abs(me.BoltT - (Game.BoltChannel + Game.BoltTimeMastered)) < 1e-3f, "mastered: 13 s");
         step(Game.BoltChannel + dt);
         click();
+        step(Game.BoltTravel);
         var lane = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.StaticResidue);
         Check(lane != null && lane.Duration == Game.ResidueTimeMastered, "mastered: the residue stays 5 s");
         me.MasteryXp.Remove(AbilityId.LivingBolt);

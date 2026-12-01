@@ -54,6 +54,16 @@ static partial class Program
         Check(me.Orbiters == 6 && touching.IceSlowT > 0f, "spinning shards stay in the ring instead of launching, and chill what they cut");
         Step(0.5f, false);
         Check(!me.ShardSpin && !client.Game.Players[1].ShardSpin, "letting go of Alt ends the spin");
+        // Boarding a Trojan Horse (or the Literal Tank) mid-spin: the let-go never reaches the host (HostWeaponDash returns
+        // early while riding), so the spin ends on boarding instead of cutting from inside and blocking the next launch.
+        Step(0.3f, true);
+        bool before = me.ShardSpin;
+        me.HorseId = 999;  // (aboard: HostWeaponDash drops the let-go)
+        typeof(Game).GetMethod("TickShardSpin", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { dt });
+        bool riding = Game.Riding(me), spinRiding = me.ShardSpin;
+        me.HorseId = 0;
+        Console.WriteLine("  shard spin before boarding {0}, aboard {1} (riding {2})", before, spinRiding, riding);
+        Check(before && riding && !spinRiding, "boarding a ride or tank ends the spin");
         host.Leave(""); client.Leave("");
     }
 }

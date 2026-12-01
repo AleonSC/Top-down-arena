@@ -1068,7 +1068,9 @@ static partial class Shot {
           V2 a = path[i], b = path[i + 1], d = b - a;
           gm.Zones[9000 + i] = new Zone { Id = 9000 + i, Kind = ZoneKind.StaticResidue, Owner = me.Id, Pos = a + d * 0.5f, Radius = d.Length * 0.5f, Aim = d.Angle, T = left[i], Duration = Game.ResidueTime };
         }
-        gm.Effects.Add(new Effect { Kind = FxKind.LivingBolt, Pos = at2, Pos2 = from, Color = Game.BoltCyan, Radius = me.Id, Dur = Game.BoltDashFx, T = 0.05f });
+        float fxAge = float.Parse(Environment.GetEnvironmentVariable("BOLTFX") ?? "0.14");  // BOLTFX=<s into the last dash>: 0.03 mid-streak (you are the orb), 0.14 just landed
+        gm.Effects.Add(new Effect { Kind = FxKind.LivingBolt, Pos = at2, Pos2 = from, Color = Game.BoltCyan, Radius = me.Id, Dur = Game.BoltDashFx, T = fxAge });
+        if (fxAge < Game.BoltTravel) me.Pos = me.Disp = V2.Lerp(at2, from, Game.BoltHeadAt(fxAge));  // mid-streak: you are at its head
         gm.Effects.Add(new Effect { Kind = FxKind.RodArc, Pos = new V2(690f, 510f), Pos2 = spots[1], Color = Game.BoltCyan, Radius = 40f, Dur = 0.22f, T = 0.04f });
       }
     }
