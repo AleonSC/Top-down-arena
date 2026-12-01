@@ -261,9 +261,12 @@ static partial class Program
         RelicGauntlet.Beams(gr, g.RelicGauntletClock, gb);
         Check(gb.Count == 3 && gb.All(b => RelicGauntlet.ToLocal(gr, b.A).X < 600f || RelicGauntlet.ToLocal(gr, b.A).X > 1200f || RelicGauntlet.ToLocal(gr, b.B).X > 1200f), "three beams, all in the outer cells");
         g.State = MatchState.Fighting;
-        hp.Hp = hp.MaxHp; hp.InvulnT = 0f;
         V2 onBeam = (gb[0].A + gb[0].B) * 0.5f;
         hp.Pos = hp.Disp = onBeam;
+        hp.Hp = hp.MaxHp; hp.InvulnT = 1f;  // mid-dodge (or any invulnerability): the beam goes through you
+        for (int i = 0; i < 4; i++) typeof(Game).GetMethod("TickRelicGauntlets", flags).Invoke(g, new object[] { dt });
+        Check(hp.Hp == hp.MaxHp, "a laser doesn't hurt an invulnerable player (a dodge)");
+        hp.Hp = hp.MaxHp; hp.InvulnT = 0f;
         float hpBefore = hp.Hp;
         for (int i = 0; i < 4; i++) typeof(Game).GetMethod("TickRelicGauntlets", flags).Invoke(g, new object[] { dt });
         Check(hp.Hp < hpBefore, "a laser hurts a player standing on it");

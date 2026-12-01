@@ -134,7 +134,7 @@ namespace Arena
                 RelicGauntlet.Beams(room, RelicGauntletClock, beamBuf);
                 foreach (var p in Players.Values)
                 {
-                    if (p.Downed || p.Pos.X < room.X || p.Pos.X > room.X1 || p.Pos.Y < room.Y || p.Pos.Y > room.Y1)
+                    if (!Hittable(p) || p.Pos.X < room.X || p.Pos.X > room.X1 || p.Pos.Y < room.Y || p.Pos.Y > room.Y1)  // (Hittable: not through a dodge or other invulnerability)
                         continue;
                     relicGauntletCd.TryGetValue(p.Id, out float cd);
                     if (cd > 0f)
