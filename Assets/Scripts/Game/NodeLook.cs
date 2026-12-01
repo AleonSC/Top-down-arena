@@ -147,8 +147,8 @@ namespace Arena
 
         internal static float PreviewOpenAge = -1f;  // preview RELICOPEN=<s> / VECOPEN=<s>: every spent relic or vector chest node opened that long ago
 
-        /// A chest opening (the relic and vector chest nodes, and every chest prop): the chest shakes and flashes, the lid flies up, rings burst out in its ink, light pours up with
-        /// its emblems rising, and the prize (the relic's gem, or the vector arrow) climbs out, spins and shoots off; then it settles dim with the lid up.
+        /// A chest opening (the relic and vector chest nodes, and every chest prop): the chest shakes and flashes, the lid flies up, a ring bursts out in its ink, light pours up
+        /// out of it, and the prize (the relic's gem, or the vector arrow) climbs out, spins and shoots off; then it settles dim with the lid up.
         void DrawNodeOpening(V2 c, float t, float age, ChestKind kind, float fade = 1f)
         {
             if (age >= 3f)
@@ -162,55 +162,64 @@ namespace Arena
             DrawOpeningFx(c, t, age, kind, fade);
         }
 
-        /// A chest opening's burst over the chest (the hologram's, or the plain wooden one's): the flash, two rings, sparks, and the prize climbing out,
-        /// turning, then shooting off. age: seconds since it opened; fade scales it all.
+        /// A chest opening's burst over the chest (the hologram's, or the plain wooden one's), the Slate burst (owner's pick, Dec 2026):
+        /// a short flash, one crisp ring with ticks flung out on it, and the prize alone on a framed slab plate (its frame drawing in from
+        /// the corners) climbing out of the chest's light, turning, then shooting off. age: seconds since it opened; fade scales it all.
         void DrawOpeningFx(V2 c, float t, float age, ChestKind kind, float fade)
         {
             if (age >= 2.1f)
                 return;
             var ink = ChestInkOf(kind);
+            var hot = ink.Mix(new Rgba(1f, 1f, 1f), 0.5f);
             float hw = Game.ChestW / 2f, hh = Game.ChestH / 2f;
-            if (age < 0.3f)  // the flash
+            if (age < 0.18f)  // the flash
+                FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, hot.WithAlpha(0.5f * (1f - age / 0.18f) * fade));
+            float rk = Mathf.Clamp01(age / 0.6f);
+            if (rk < 1f)  // the ring and its ticks
             {
-                float f = 1f - age / 0.3f;
-                FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, new Rgba(1f, 1f, 1f, 0.6f * f * fade));
-                Circle(c, hw + 18f, ink.Mix(new Rgba(1f, 1f, 1f), 0.5f).WithAlpha(0.35f * f * fade), 28);
-            }
-            for (int k = 0; k < 2; k++)  // two rings bursting out
-            {
-                float rk = Mathf.Clamp01((age - k * 0.15f) / 0.7f);
-                if (rk <= 0f || rk >= 1f)
-                    continue;
-                GlowArc(c, 30f + 120f * rk, 2.5f - k, ink.WithAlpha(0.8f * (1f - rk) * fade), 40);
-            }
-            for (int k = 0; k < 8; k++)  // sparks flung out
-            {
-                float sk = Mathf.Clamp01(age / 0.6f);
-                if (sk >= 1f)
-                    break;
-                V2 d = V2.FromAngle(k * MathX.Tau / 8f + 0.3f);
-                GlowLine(c + d * (20f + 70f * sk), c + d * (30f + 90f * sk), 1.5f, ink.Mix(new Rgba(1f, 1f, 1f), 0.5f).WithAlpha((1f - sk) * fade));
-            }
-            // The prize climbs out (0.2-1.2 s), hangs spinning, then shoots up and away (1.6-2.1 s).
-            if (age > 0.2f && age < 2.1f)
-            {
-                float rise = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - 0.2f) / 1f)), go = Mathf.Clamp01((age - 1.6f) / 0.5f);
-                float scale = 0.6f + 0.8f * rise + 0.6f * go, al = (1f - go) * fade;
-                V2 p = c + new V2(0f, -hh - 20f - 70f * rise - 160f * go * go + Mathf.Sin(t * 4f) * 2f * rise);
-                Circle(p, 18f * scale, ink.WithAlpha(0.18f * al), 20);
-                float spin = Mathf.Cos(age * 6f);  // turning: squash it side to side
-                if (kind == ChestKind.Gold)
-                    CoinSpin(p, scale, spin, ink.WithAlpha(al));
-                else if (kind == ChestKind.Vector)
-                    VectorMark(p, 0.75f * scale * Mathf.Max(0.3f, Mathf.Abs(spin)), ink.Mix(new Rgba(1f, 1f, 1f), 0.4f).WithAlpha(al));
-                else if (kind == ChestKind.Relic)
-                    RelicGemSpin(p, scale, spin, ink.WithAlpha(al));
-                else  // Upgrade, Piece chest, Buildables: their emblem, turning (ChestLooks.cs)
+                SlateArc(c, 30f + 100f * rk, 1.5f, ink.WithAlpha(0.9f * (1f - rk) * fade), 40);
+                for (int k = 0; k < 8; k++)
                 {
-                    var em = ink.WithAlpha(al);
-                    ChestEmblem(kind, p, 1.6f * scale * Mathf.Max(0.3f, Mathf.Abs(spin)), em, ink.Mix(new Rgba(1f, 1f, 1f), 0.6f).WithAlpha(al), al);
+                    V2 d = V2.FromAngle(k * MathX.Tau / 8f + 0.3f);
+                    SlateLine(c + d * (34f + 80f * rk), c + d * (40f + 86f * rk), 1.5f, hot.WithAlpha((1f - rk) * fade));
                 }
             }
+            // The prize climbs out (0.2-1.2 s), hangs turning, then shoots up and away (1.6-2.1 s).
+            if (age > 0.2f)
+            {
+                float rise = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - 0.2f) / 1f)), go = Mathf.Clamp01((age - 1.6f) / 0.5f);
+                float scale = 0.8f + 0.5f * rise, al = (1f - go) * fade;
+                V2 p = c + new V2(0f, -hh - 26f - 60f * rise - 160f * go * go + Mathf.Sin(t * 4f) * 2f * rise);
+                PrizePlate(p, scale, Mathf.Cos(age * 4f), kind, ink, al, Mathf.Clamp01((age - 0.2f) / 0.5f));
+            }
+        }
+
+        /// A chest's prize on a framed slab plate: the slab with its ink's scanlines, the frame drawn in from the corners (frameK 0-1), and
+        /// the prize turning on it (spin -1..1): the coin, the vector arrow, the relic's gem, or the kind's emblem.
+        void PrizePlate(V2 p, float scale, float spin, ChestKind kind, Rgba ink, float al, float frameK)
+        {
+            float s = 15f * scale;
+            FillRect(p.X - s, p.Y - s, s * 2f, s * 2f, PickupSlab.WithAlpha(0.9f * al));
+            if (!fxReduced)
+                for (float y = p.Y - s + 1f; y < p.Y + s; y += 3f)
+                    FillRect(p.X - s, y, s * 2f, 1f, ink.WithAlpha(0.12f * al));
+            float L = Mathf.Min(s, s * frameK + 4f);
+            for (int i = 0; i < 4; i++)
+            {
+                float sx = (i & 1) != 0 ? 1f : -1f, sy = (i & 2) != 0 ? 1f : -1f;
+                V2 corner = p + new V2(sx * s, sy * s);
+                SlateLine(corner, corner + new V2(-sx * L, 0f), 1.5f, ink.WithAlpha(al));
+                SlateLine(corner, corner + new V2(0f, -sy * L), 1.5f, ink.WithAlpha(al));
+            }
+            float turn = Mathf.Max(0.3f, Mathf.Abs(spin));
+            if (kind == ChestKind.Gold)
+                CoinSpin(p, scale * 0.9f, spin, ink.WithAlpha(al));
+            else if (kind == ChestKind.Vector)
+                VectorMark(p, 0.7f * scale * turn, ink.Mix(new Rgba(1f, 1f, 1f), 0.4f).WithAlpha(al));
+            else if (kind == ChestKind.Relic)
+                RelicGemSpin(p, scale * 0.9f, spin, ink.WithAlpha(al));
+            else  // Upgrade, Piece chest, Buildables, Gadget: their emblem, turning (ChestLooks.cs)
+                ChestEmblem(kind, p, 1.4f * scale * turn, ink.WithAlpha(al), ink.Mix(new Rgba(1f, 1f, 1f), 0.6f).WithAlpha(al), al);
         }
 
         /// A big gold coin turning: an ellipse squashed by spin (-1..1), its rim, and a bright mark on the face.

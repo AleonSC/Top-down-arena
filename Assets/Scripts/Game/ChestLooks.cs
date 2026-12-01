@@ -36,12 +36,7 @@ namespace Arena
             if (!isOpen)
                 Circle(c, hw + 14f + 4f * pulse, ink.WithAlpha((0.08f + 0.06f * pulse) * a), 28);
             else if (spill)
-                for (int i = 0; i < 4; i++)  // light pours up in its ink
-                {
-                    float w = hw * (1.1f - i * 0.22f), up = 70f + i * 20f;
-                    SetColor(ink.Mix(new Rgba(1f, 1f, 1f), 0.3f).WithAlpha(0.1f * a));
-                    Quad(new V2(c.X - hw * 0.8f, c.Y - hh + 4f), new V2(c.X + hw * 0.8f, c.Y - hh + 4f), new V2(c.X + w, c.Y - hh - up), new V2(c.X - w, c.Y - hh - up));
-                }
+                ChestLight(c, hw, hh, ink, openT, a);  // light pours up out of it
 
             // Body: faint fill and scanlines.
             FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, PickupSlab.WithAlpha(a));  // the dark slab (the Slate look, CoinLook.cs)
@@ -53,8 +48,12 @@ namespace Arena
             if (look == ChestKind.Buildable)  // blueprint grid
                 for (float gx = -hw + 8f; gx < hw; gx += 8f)
                     FillRect(c.X + gx - 0.5f, c.Y - hh, 1f, hh * 2f, ink.WithAlpha(0.22f * a));
-            if (spill)
-                FillRect(c.X - hw + 5f, c.Y - hh + 4f, hw * 2f - 10f, hh - 2f, hot.WithAlpha(0.55f * a));
+            if (spill)  // lit from inside: brightest under the lid
+            {
+                float glow = ChestLightK(openT);
+                GradQuad(new V2(c.X - hw + 3f, c.Y - hh + 2f), new V2(c.X + hw - 3f, c.Y - hh + 2f), new V2(c.X + hw - 3f, c.Y + hh * 0.4f),
+                    new V2(c.X - hw + 3f, c.Y + hh * 0.4f), hot.WithAlpha(0.75f * glow * a), ink.WithAlpha(0.05f * glow * a));
+            }
 
             // Outline: Relic has cut corners, the rest a box.
             float ch = look == ChestKind.Relic ? 7f : 0f;
@@ -94,17 +93,31 @@ namespace Arena
                 SlateLine(m + new V2(-11f, 11f), m + new V2(-11f, -11f), 1.2f, col);
                 ChestEmblem(look, m, 1.25f, col, hot, a);
             }
-            else if (spill)
+        }
+
+        /// How bright an opening chest's light is, openT seconds after it opened: up fast, holding, then fading out by 2.5 s.
+        static float ChestLightK(float openT) => Mathf.Clamp01(openT / 0.15f) * (1f - Mathf.Clamp01((openT - 1.6f) / 0.9f));
+
+        /// The light pouring up out of an open chest in its ink: a wide soft fan and a brighter core, both brightest at the chest's
+        /// mouth and fading to nothing above, with a few motes drifting up through it.
+        void ChestLight(V2 c, float hw, float hh, Rgba ink, float openT, float a)
+        {
+            float k = ChestLightK(openT) * a;
+            if (k <= 0f)
+                return;
+            var hot = ink.Mix(new Rgba(1f, 1f, 1f), 0.55f);
+            float mouth = c.Y - hh + 2f, up = 120f;
+            GradQuad(new V2(c.X - hw * 0.9f, mouth), new V2(c.X + hw * 0.9f, mouth), new V2(c.X + hw * 1.5f, mouth - up), new V2(c.X - hw * 1.5f, mouth - up),
+                ink.WithAlpha(0.22f * k), ink.WithAlpha(0f));
+            GradQuad(new V2(c.X - hw * 0.55f, mouth), new V2(c.X + hw * 0.55f, mouth), new V2(c.X + hw * 0.8f, mouth - up * 0.8f), new V2(c.X - hw * 0.8f, mouth - up * 0.8f),
+                hot.WithAlpha(0.30f * k), hot.WithAlpha(0f));
+            if (fxReduced)
+                return;
+            for (int i = 0; i < 6; i++)  // motes
             {
-                // What's inside rises out of the light.
-                float k = Mathf.Clamp01((openT - 0.1f) / 0.6f);
-                for (int i = 0; i < 3; i++)
-                {
-                    float kk = Mathf.Clamp01(k * 1.4f - i * 0.2f);
-                    if (kk <= 0f) continue;
-                    V2 at = c + new V2((i - 1) * 13f, -hh - 14f - 34f * kk - (i == 1 ? 10f : 0f));
-                    ChestEmblem(look, at, i == 1 ? 1.1f : 0.75f, col.WithAlpha(a * Mathf.Min(1f, kk * 2f)), hot.WithAlpha(a * Mathf.Min(1f, kk * 2f)), a);
-                }
+                float f = MathX.Fmod(openT * 0.6f + i * 0.17f, 1f), x = c.X + (PropHash(i * 7 + 3) - 0.5f) * hw * 1.4f * (0.6f + f);
+                float y = mouth - up * 0.9f * f;
+                FillRect(x - 1f, y - 1f, 2f, 2f, hot.WithAlpha(0.8f * k * Mathf.Sin(f * Mathf.PI)));
             }
         }
 
