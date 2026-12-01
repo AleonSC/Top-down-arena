@@ -421,6 +421,11 @@ namespace Arena
                     V2 pos = r.ReadV2(), pos2 = r.ReadV2();
                     Rgba color = r.ReadRgba();
                     float radius = r.ReadSingle(), dur = r.ReadSingle();
+                    if (kind == FxKind.LivingBolt && (int)radius == MyId)
+                    {
+                        r.ReadUInt16();
+                        break;  // your own dash: your game drew it already, without the lag (LivingBolt.cs)
+                    }
                     AddFx(kind, pos, color, radius, dur);
                     Effects[Effects.Count - 1].Pos2 = pos2;
                     Sounds.Add((Sfx)r.ReadUInt16());

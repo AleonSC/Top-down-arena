@@ -1349,7 +1349,7 @@ namespace Arena
             DrawOfficerGlow();  // the Warden's officers: halo and lit kit (OfficerGlowLook.cs)
             DrawEnemyPresenceGlow();  // a soft glow round regular enemies (EnemyPresenceLook.cs)
             foreach (var p in game.Players.Values)
-                if (!p.Downed)
+                if (!p.Downed && !BoltHides(p))
                     GlowPlayer(p);
         }
 
