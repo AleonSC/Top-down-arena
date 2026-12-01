@@ -12,7 +12,7 @@ namespace Arena
         public const int VectorValue = 4;
 
         /// The gold in a stash on this wave: four to six coins' worth of 5.
-        public static int Gold(int wave) => 15 + 2 * Math.Max(0, wave);
+        public static int Gold(int wave) => 6 + Math.Max(0, wave);  // (vectors: Docs/OneCurrency.md)
 
         public static bool Eligible(ExpansionRoom r) => (r.Kind == RoomKind.Combat || r.Kind == RoomKind.Floor) && !r.Floating && CellLayouts.OnLattice(r);
     }
@@ -44,7 +44,7 @@ namespace Arena
                         gold -= v;
                         AddCoin(owner, v, false, at, 6f, 16f);
                     }
-                    if (vec && !VectorsFull(owner))  // (none for a full stock)
+                    if (vec)
                         AddCoin(owner, BonusLoot.VectorValue, true, at, 6f, 16f);
                     if (orb)
                         SpawnOrb(at, false, owner: owner);

@@ -18,7 +18,8 @@ namespace Arena
         public readonly string[] CardAbilities = { "", "", "" };        // the 2nd, 3rd and 4th abilities (by name)
         public readonly List<string> Perks = new List<string>();  // the perks they brought (by name; a continued run can't change them)
         public readonly List<string> PerksSpent = new List<string>();  // the once-a-run perks already used (Death's Door, First Light: BossPerks.cs)
-        public int Level = 1, Rerolls, Gold;
+        public int Level = 1, Rerolls;
+        public int LegacyGold;  // a save from before one currency (Docs/OneCurrency.md): its gold, loaded as vectors (Game.GoldToVectors); never written
         public RelicId Relic = RelicId.None;  // the relic slot (Relics.cs)
         public ulong ShrinesUsed;  // the health shrines they've used (Shrines.cs)
         public float OverHp;       // and the health past max one gave them
@@ -27,8 +28,8 @@ namespace Arena
         public bool ReviveToken;
         public readonly Dictionary<string, float> Mastery = new Dictionary<string, float>();  // ability name -> XP
         public RunStats Run = new RunStats();
-        // The Expanding arena (ExpansionGame.cs): the seat's vectors and its shop room shelf (kept until the next boss cycle).
-        public int Vectors = -1, VectorCap = -1, MapSpent;  // MapSpent: vectors spent on this map (MapReset.cs);                   // -1: not saved (a save from another arena, or from before)
+        // The seat's vectors (the one currency) and its shop room shelf (kept until the next boss cycle).
+        public int Vectors = -1, MapSpent;  // MapSpent: vectors spent on this map (MapReset.cs); Vectors -1: not saved (an old save from another arena)
         public readonly List<string> Shelf = new List<string>();   // upgrade names by slot, "" for an empty slot
         public int ShelfSold, Restocks;
         public readonly int[] Stash = new int[Market.Count];       // Black Market buys not yet placed, by BuildKind
@@ -151,7 +152,6 @@ namespace Arena
                 Line(sb, "level", s.Level);
                 Line(sb, "xp", s.Xp);
                 Line(sb, "rerolls", s.Rerolls);
-                Line(sb, "gold", s.Gold);
                 if (s.Relic != RelicId.None) Line(sb, "relic", s.Relic);
                 if (s.Wound > 0f) Line(sb, "wound", F(s.Wound));
                 if (s.ShrinesUsed != 0 || s.OverHp > 0f) Line(sb, "shrine", s.ShrinesUsed.ToString(CultureInfo.InvariantCulture) + " " + F(s.OverHp));
@@ -160,7 +160,7 @@ namespace Arena
                 Line(sb, "keys", string.Join(",", s.CardAbilities));
                 if (s.Perks.Count > 0) Line(sb, "perks", string.Join(",", s.Perks));
                 if (s.PerksSpent.Count > 0) Line(sb, "perksspent", string.Join(",", s.PerksSpent));
-                if (s.Vectors >= 0) Line(sb, "vectors", s.Vectors + " " + s.VectorCap + " " + s.MapSpent);
+                if (s.Vectors >= 0) Line(sb, "vectors", s.Vectors + " 0 " + s.MapSpent);  // (the 0: where the retired vector cap stood)
                 if (Array.Exists(s.Stash, n => n > 0)) Line(sb, "stash", string.Join(" ", s.Stash));
                 if (s.Hand.Count > 0) Line(sb, "hand", string.Join(" ", s.Hand));
                 if (s.Shelf.Count > 0)
@@ -344,7 +344,7 @@ namespace Arena
                 case "level": s.Level = Math.Max(1, I(val)); break;
                 case "xp": s.Xp = Fl(val); break;
                 case "rerolls": s.Rerolls = Math.Max(0, I(val)); break;
-                case "gold": s.Gold = Math.Max(0, I(val)); break;
+                case "gold": s.LegacyGold = Math.Max(0, I(val)); break;  // (an old save: Game.GoldToVectors)
                 case "relic": s.Relic = Enum<RelicId>(val); break;
                 case "wound": s.Wound = Math.Max(0f, Fl(val)); break;
                 case "shrine":
@@ -382,7 +382,6 @@ namespace Arena
                 {
                     var p = val.Split(' ');
                     s.Vectors = Math.Max(0, I(p[0]));
-                    s.VectorCap = Math.Max(0, I(p[1]));
                     s.MapSpent = p.Length > 2 ? Math.Max(0, I(p[2])) : 0;
                     break;
                 }

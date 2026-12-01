@@ -150,7 +150,7 @@ namespace Arena
             string bossName = hunt != null ? Defs.Get(hunt.Boss).Name : "Boss";
             LobbyKit.Tile(new Rect(x, y, tw, 50f), bossName.ToUpperInvariant(), "TARGET", calm);
             LobbyKit.Tile(new Rect(x + (tw + 10f), y, tw, 50f), System.Math.Min(step + 1, map.Length) + " / " + map.Length, "STEP", calm);
-            LobbyKit.Tile(new Rect(x + 2f * (tw + 10f), y, tw, 50f), (game.Me != null ? game.Me.Gold : 0).ToString(), "GOLD", calm);
+            LobbyKit.Tile(new Rect(x + 2f * (tw + 10f), y, tw, 50f), (game.Me != null ? game.Me.Vectors : 0).ToString(), "GOLD", calm);
             LobbyKit.Tile(new Rect(x + 3f * (tw + 10f), y, tw, 50f), map.Clues + " / " + HuntMap.MaxClues, "BOSS CLUES", calm);
             if (map.Clues > 0)
             {

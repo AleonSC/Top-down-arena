@@ -91,7 +91,7 @@ namespace Arena
                 if (DkKey(kr, "+" + golds[i], goldInk, false, 11) && host)
                     devItemNote = game.DevSpawnCoins(who.Id, golds[i], false) ? "Dropped " + golds[i] + " gold in front of " + whoName + ": walk over the coins." : "Couldn't drop it.";
                 if (host && kr.Contains(ev.mousePosition))
-                    hoverNote = "Scatter " + golds[i] + " gold as coins in front of " + whoName + " (" + (who.Id == game.MyId ? "your" : "their") + " own; walk over them). Has " + who.Gold + ".";
+                    hoverNote = "Scatter " + golds[i] + " gold as coins in front of " + whoName + " (" + (who.Id == game.MyId ? "your" : "their") + " own; walk over them). Has " + who.Vectors + ".";
             }
             lx += 24f;
             Ui.Label(new Rect(lx, lr.y, 66f, lr.height), "VECTORS", 10, vecInk, TextAnchor.MiddleLeft, true);
@@ -102,7 +102,7 @@ namespace Arena
                 if (DkKey(kr, "+" + vecs[i], vecInk, false, 11) && host)
                     devItemNote = game.DevSpawnCoins(who.Id, vecs[i], true) ? "Dropped " + vecs[i] + " vector" + (vecs[i] > 1 ? "s" : "") + " in front of " + whoName + ": walk over them." : "Couldn't drop it.";
                 if (host && kr.Contains(ev.mousePosition))
-                    hoverNote = "Scatter " + vecs[i] + " vector" + (vecs[i] > 1 ? "s" : "") + " as pickups in front of " + whoName + ". Has " + who.Vectors + "/" + who.VectorCap + " (a full wallet leaves them lying).";
+                    hoverNote = "Scatter " + vecs[i] + " vector" + (vecs[i] > 1 ? "s" : "") + " as pickups in front of " + whoName + ". Has " + who.Vectors + ".";
             }
 
             // Chests: every kind, drawn as it stands in the arena; a click puts one in front of the player.

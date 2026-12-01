@@ -29,31 +29,31 @@ static partial class Program
         g.Coins.Clear(); g.Orbs.Clear(); g.Gadgets.Clear();
 
         // Coins: the host stands on its own coin and on its teammate's; only its own is taken.
-        g.Players[1].Gold = g.Players[2].Gold = 0;
+        g.Players[1].Vectors = g.Players[2].Vectors = 0;
         g.Coins[7001] = new Coin { Id = 7001, Value = 5, Owner = 1, Pos = a, Disp = a };
         g.Coins[7002] = new Coin { Id = 7002, Value = 5, Owner = 2, Pos = a + new V2(4f, 0f), Disp = a };
         Run(s, dt, 0.1f, null, () => { Quiet(); Put(); });
         Check(cg.Coins.ContainsKey(7002) && cg.Coins[7002].Owner == 2 && cg.MinePickup(cg.Coins[7002].Owner) && (!cg.Coins.ContainsKey(7001) || !cg.MinePickup(cg.Coins[7001].Owner)),
             "the owner reaches the client, which shows its own coin and hides its teammate's");
         Run(s, dt, 1f, null, () => { Quiet(); Put(); });
-        Check(!g.Coins.ContainsKey(7001) && g.Coins.ContainsKey(7002) && g.Players[1].Gold == 5 && g.Players[2].Gold == 0, "standing on both, a player takes only their own coin (" + g.Players[1].Gold + " gold)");
+        Check(!g.Coins.ContainsKey(7001) && g.Coins.ContainsKey(7002) && g.Players[1].Vectors == 5 && g.Players[2].Vectors == 0, "standing on both, a player takes only their own coin (" + g.Players[1].Vectors + " gold)");
         b = a;
         Run(s, dt, 1f, () => !g.Coins.ContainsKey(7002), () => { Quiet(); Put(); });
-        Check(!g.Coins.ContainsKey(7002) && g.Players[2].Gold == 5, "its owner walks over it and takes it");
+        Check(!g.Coins.ContainsKey(7002) && g.Players[2].Vectors == 5, "its owner walks over it and takes it");
         b = new V2(900f, 450f);
 
         // Hover: a coin or vector pickup under the cursor is taken from across the room, each takes only their own copy, and a full stock refuses a vector.
         {
             var far = new V2(1500f, 700f);
-            g.Players[1].Gold = 0; g.Players[1].Vectors = 0; g.Players[2].Gold = 0;
+            g.Players[1].Vectors = 0; g.Players[2].Vectors = 0;
             g.Coins[7010] = new Coin { Id = 7010, Value = 5, Owner = 1, Pos = far, Disp = far };
             g.Coins[7011] = new Coin { Id = 7011, Value = 5, Owner = 2, Pos = far + new V2(3f, 0f), Disp = far };
             g.Coins[7012] = new Coin { Id = 7012, Value = 6, Owner = 1, Vec = true, Pos = far + new V2(8f, 0f), Disp = far };
             aimOverride = far;
             Run(s, dt, 0.1f, null, () => { Quiet(); Put(); });
             aimOverride = null;
-            Check(!g.Coins.ContainsKey(7010) && !g.Coins.ContainsKey(7012) && g.Players[1].Gold == 5 && g.Players[1].Vectors > 0, "hovering the cursor over your own coin and vector pickup takes them from across the room");
-            Check(g.Players[2].Gold >= 5 && g.Players[1].Gold == 5, "each player's hover takes only their own copy (host " + g.Players[1].Gold + ", friend " + g.Players[2].Gold + ")");
+            Check(!g.Coins.ContainsKey(7010) && !g.Coins.ContainsKey(7012) && g.Players[1].Vectors == 11, "hovering the cursor over your own coin and vector pickup takes them from across the room");
+            Check(g.Players[2].Vectors >= 5 && g.Players[1].Vectors == 11, "each player's hover takes only their own copy (host " + g.Players[1].Vectors + ", friend " + g.Players[2].Vectors + ")");
             g.Coins.Clear();
         }
 
@@ -100,9 +100,9 @@ static partial class Program
         Run(s, dt, 60, () => g.State == MatchState.Intermission, () => { Quiet(); Put(); });
         Check(g.State == MatchState.Intermission, "(a break to sweep at)");
         g.Coins.Clear(); g.Orbs.Clear();
-        foreach (var p in g.Players.Values) { p.Gold = 100; p.AutoReady = true; }
+        foreach (var p in g.Players.Values) { p.Vectors = 100; p.AutoReady = true; }
         g.Players[2].Vectors = 10;
-        g.Players[1].Vectors = g.Players[1].VectorCap;
+        g.Players[1].Vectors = 400;  // (a big stock: there is no cap, Docs/OneCurrency.md)
         g.Coins[7201] = new Coin { Id = 7201, Value = 5, Owner = 1, Pos = new V2(1300f, 150f), Disp = new V2(1300f, 150f) };
         g.Coins[7202] = new Coin { Id = 7202, Value = 20, Owner = 2, Pos = new V2(1300f, 200f), Disp = new V2(1300f, 200f) };
         g.Coins[7203] = new Coin { Id = 7203, Vec = true, Value = 6, Owner = 2, Pos = new V2(1300f, 250f), Disp = new V2(1300f, 250f) };
@@ -113,24 +113,24 @@ static partial class Program
         int vec2 = g.Players[2].Vectors;
         Run(s, dt, 30, () => g.State == MatchState.Fighting, () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.Offer = null; } Put(); });
         Check(g.State == MatchState.Fighting, "(the next wave started)");
-        Check(g.Players[1].Gold == 105 && g.Players[2].Gold == 120 && !g.Coins.ContainsKey(7201) && !g.Coins.ContainsKey(7202),
-            "as the wave starts each player's own coins go to them (" + g.Players[1].Gold + "/" + g.Players[2].Gold + ")");
+        Check(g.Players[1].Vectors == 400 + 5 + 6 && g.Players[2].Vectors == 10 + 20 + 6 && !g.Coins.ContainsKey(7201) && !g.Coins.ContainsKey(7202),
+            "as the wave starts each player's own coins go to them (" + g.Players[1].Vectors + "/" + g.Players[2].Vectors + ")");
         Check(!g.Coins.ContainsKey(7203) && g.Players[2].Vectors > vec2, "...and their own vector pickups (" + vec2 + " -> " + g.Players[2].Vectors + ")");
-        Check(g.Coins.ContainsKey(7204), "a vector pickup waits while its player's stock is full");
+        Check(!g.Coins.ContainsKey(7204), "a big stock still takes its vector pickups (no cap)");
         Check(g.Coins.ContainsKey(7205) && g.Orbs.ContainsKey(7206), "anyone's coins and health orbs stay where they are");
         Check(!g.Loots.ContainsKey(7301), "an unclaimed chest card is dealt with as the wave starts (taken if it still fits)");
         Run(s, dt, 0.3f);
-        Check(!cg.Coins.ContainsKey(7202) && cg.Players[2].Gold == 120, "the client's screen agrees (its coins gone, its gold up)");
+        Check(!cg.Coins.ContainsKey(7202) && cg.Players[2].Vectors == g.Players[2].Vectors, "the client's screen agrees (its coins gone, its vectors up)");
 
         // A new vector drop skips a player whose stock is full (Coins.cs DropVectorAt): only their teammate gets a copy.
         {
             g.Coins.Clear();
-            g.Players[1].Vectors = g.Players[1].VectorCap;
+            g.Players[1].Vectors = 900;
             g.Players[2].Vectors = 0;
             typeof(Game).GetMethod("DropVectorAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 .Invoke(g, new object[] { new V2(1300f, 300f), Game.VectorDropSmall });
-            Check(!g.Coins.Values.Any(c => c.Vec && c.Owner == 1) && g.Coins.Values.Count(c => c.Vec && c.Owner == 2) == 1,
-                "a vector drop makes no copy for a full stock, one for a teammate with room");
+            Check(g.Coins.Values.Count(c => c.Vec && c.Owner == 1) == 1 && g.Coins.Values.Count(c => c.Vec && c.Owner == 2) == 1,
+                "a vector drop makes a copy for every player, however many vectors they hold");
             g.Coins.Clear();
         }
 

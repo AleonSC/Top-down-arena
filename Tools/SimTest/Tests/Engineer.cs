@@ -121,22 +121,22 @@ static partial class Program
             Check(client.Game.Nodes.Count(n => n.Kind == NodeKind.BreachLoot) == g.Nodes.Count(n => n.Kind == NodeKind.BreachLoot), "the client sees the loot");
             // Walking up to it takes it (here a supply crate: 40 gold in coins).
             g.Nodes.Add(new MapNode { X = 700, Y = 700, Kind = NodeKind.BreachLoot, Rule = 1 });
-            int coins = g.Coins.Count, gold = g.Players.Values.Sum(q => q.Gold);
+            int coins = g.Coins.Count, gold = g.Players.Values.Sum(q => q.Vectors);
             mePos = new V2(700f, 700f);
             step(0.2f);
             var taken = g.Nodes.Last(n => n.Kind == NodeKind.BreachLoot);
-            Check(taken.Spent && (g.Coins.Count > coins || g.Players.Values.Sum(q => q.Gold) > gold), "walking up to the loot takes it (a supply crate drops its gold)");
+            Check(taken.Spent && (g.Coins.Count > coins || g.Players.Values.Sum(q => q.Vectors) > gold), "walking up to the loot takes it (a supply crate drops its gold)");
             mePos = new V2(800f, 80f);
 
             // Draftsman (step 2): +25% vectors from every gain, part-vectors carried over.
             var addVectors = typeof(Game).GetMethod("AddVectors", flags);
-            me.VectorCap = 500; me.Vectors = 0; me.DraftCarry = 0f;
+            me.Vectors = 0; me.DraftCarry = 0f;
             addVectors.Invoke(g, new object[] { me, 8 });
             Check(me.Vectors == 10, "Draftsman: 8 vectors come in as 10");
             addVectors.Invoke(g, new object[] { me, 1 }); addVectors.Invoke(g, new object[] { me, 1 }); addVectors.Invoke(g, new object[] { me, 1 }); addVectors.Invoke(g, new object[] { me, 1 });
             Check(me.Vectors == 15, "four single vectors come in as five (the quarters add up)");
             var friend = g.Players[2];
-            friend.VectorCap = 500; friend.Vectors = 0;
+            friend.Vectors = 0;
             addVectors.Invoke(g, new object[] { friend, 8 });
             Check(friend.Vectors == 8, "only the Engineer gets Draftsman's bonus");
 

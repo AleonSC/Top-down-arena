@@ -19,7 +19,7 @@ namespace Arena
     /// a Buildables chest's builds as usual. Walking there stays free. Client -> host: Msg.CollectChest (id int).
     public partial class Game
     {
-        public const int ChestCollectBase = 15, ChestCollectPerWave = 2;
+        public const int ChestCollectBase = 6, ChestCollectPerWave = 1;
 
         /// What collecting a chest remotely costs now: 15 + 2 per wave.
         public int ChestCollectFee => ChestCollectBase + ChestCollectPerWave * Math.Max(1, ShownWave);
@@ -64,15 +64,15 @@ namespace Arena
             if (!IsHost || !CanCollectChests || !Players.TryGetValue(playerId, out by))
                 return;
             int fee = ChestCollectFee;
-            if (by.Gold < fee)
+            if (by.Vectors < fee)
                 return;
             Prop c;
             if (!Props.TryGetValue(id, out c) || c.Kind != PropKind.Chest || c.Open || c.Hp <= 0f)
                 return;
-            by.Gold -= fee;
+            by.Vectors -= fee;
             OpenChest(c, true);
             BroadcastFx(FxKind.Ring, by.Pos, new Rgba(1f, 0.85f, 0.4f), 46f, 0.4f, Sfx.PickupBig);  // (on whoever paid)
-            DoLog(by.Role + " collected a chest from afar for " + fee + " gold");
+            DoLog(by.Role + " collected a chest from afar for " + fee + " vectors");
             SendSnapshot();
         }
     }

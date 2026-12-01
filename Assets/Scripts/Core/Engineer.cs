@@ -28,7 +28,7 @@ namespace Arena
         // --- Numbers ---
         public const float PylonRadius = 130f, PylonSlow = 0.55f, PylonBossSlow = 0.8f, PylonReach = 320f, PylonLinger = 0.6f;
         public const float BreachRange = 220f, BreachRadius = 140f, BreachHitDmg = 80f, BreachShove = 90f, BreachFxTime = 1.3f;
-        public const int BreachGold = 40, BreachVectors = 10;
+        public const int BreachGold = 16, BreachVectors = 10;  // (both vectors now: Docs/OneCurrency.md)
         public const float DraftsmanMult = 1.25f;
         public const int VWallTiles = 5;
         public const float VWallReach = 220f, VWallSpacing = 36f, VWallLife = 8f, BastionRadius = 130f, BastionLife = 10f;
@@ -445,11 +445,11 @@ namespace Arena
                 case 1:
                     if (ExpandingOn)
                         foreach (int owner in LootOwners())  // (a full copy each: Coins.cs)
-                            for (int i = 0; i < BreachGold / 5; i++)
-                                AddCoin(owner, 5, false, at, 8f, 18f);
+                            for (int left = BreachGold; left > 0; left -= 5)
+                                AddCoin(owner, Math.Min(5, left), false, at, 8f, 18f);
                     else
                         foreach (var q in Players.Values)
-                            q.Gold += BreachGold;
+                            q.Vectors += BreachGold;
                     break;
                 default:
                     var ambush = AmbushPool();  // (the wave's own types: MysteryDoors.cs)

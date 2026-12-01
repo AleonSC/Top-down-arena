@@ -47,7 +47,8 @@ namespace Arena
         bool shopSingle;               // this frame's shop has one category (the Arms Dealer, the Medic, the Black Market): no category panels
 
         // The Bazaar shop sells heals and revives; in the room shops only the Medic does (Medic.cs).
-        static readonly int[] BazaarServices = { 0, 1, 2, 3 }, AllServices = { 0, 1, 2, 3, 4, 5 }, ShopRoomServices = { 0, 1, 4, 5 }, MarketItems = { 6, 7, 8, 9 }, MedicItems = { 2, 3 };
+        static readonly int[] BazaarServices = { 0, 1, 2, 3 }, AllServices = { 0, 1, 2, 3, 4 }, ShopRoomServices = { 0, 1, 4 },  // (5, the vector pack, is retired: one currency, Docs/OneCurrency.md)
+                                     MarketItems = { 6, 7, 8, 9 }, MedicItems = { 2, 3 };
         static readonly string[] ServiceNames = { "Add stock", "Sell upgrade", "Full heal", "Revive token", "Floor kit", "Vector pack" };
 
         /// Esc in the shop or Black Market: closes a popup, then the open category, then leaves (Done shopping).
@@ -99,12 +100,12 @@ namespace Arena
             var wallet = TRect("shop.wallet", new Rect(W - 210f, 22f, 190f, 54f), true);
             Ui.Pill(wallet, new Color(0.16f, 0.12f, 0.03f, 0.92f));
             Ui.Icon(new Rect(wallet.x + 12f, wallet.y + 13f, 28f, 28f), PixelArt.Get("ui_coin"));
-            Ui.Label(new Rect(wallet.x + 48f, wallet.y + 5f, 80f, 44f), me.Gold.ToString(), 26, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(wallet.x + 48f, wallet.y + 5f, 80f, 44f), me.Vectors.ToString(), 26, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(wallet.x + 112f, wallet.y + 7f, 74f, 40f), game.ServiceRooms ? "your gold" : "your gold\nleftover → XP", 10, new Color(1f, 0.85f, 0.6f, 0.75f), TextAnchor.MiddleLeft);
 
             // The list: the shelf's cards, then the services.
             int count = market || arms || medic ? 0 : Game.ShelfCount(me);  // (the Black Market, the Arms Dealer and the Medic have no shelf)
-            int[] svc = arms ? ArmsItems : medic ? MedicItems : market ? MarketItems : game.ServiceRooms ? ShopRoomServices : game.ExpandingOn ? AllServices : BazaarServices;  // (the room kit and vector pack are sold in the Expanding arena)
+            int[] svc = arms ? ArmsItems : medic ? MedicItems : market ? MarketItems : game.ServiceRooms ? ShopRoomServices : game.ExpandingOn ? AllServices : BazaarServices;  // (the room kit is sold in the Expanding arena)
             int nSvc = svc.Length, n = count + nSvc, split = arms || medic || market ? nSvc : count, nSecond = n - split;
             shopSingle = arms || medic || market;
             if (shopSingle)
@@ -273,7 +274,7 @@ namespace Arena
                 Ui.Label(new Rect(x0, by, areaW, 18f), "Leftover gold becomes XP when everyone is done", 13, Ui.Muted, TextAnchor.MiddleRight, true);
             var doneRect = new Rect(x0, by + 30f, TNum("shop.done.w", 320f, 160f, 600f), 48f);
             NotePart("shop.done", new Rect(x0, by, areaW, 78f));
-            string doneText = me.ShopDone ? "Done ✓   (click to keep shopping)" : game.ServiceRooms ? "Done shopping" : "Done shopping  ·  " + me.Gold + " gold → +" + Mathf.RoundToInt(me.Gold * Game.GoldToXp) + " XP";
+            string doneText = me.ShopDone ? "Done ✓   (click to keep shopping)" : game.ServiceRooms ? "Done shopping" : "Done shopping  ·  " + me.Vectors + " vectors → +" + Mathf.RoundToInt(me.Vectors * Game.VectorToXp) + " XP";
             if (DkKey(doneRect, doneText, Ui.Primary, me.ShopDone, 15) && !popup)
                 game.Shop(ShopAction.Done, me.ShopDone ? 0 : 1);
             DrawShopTeam(me, new Rect(doneRect.xMax + 16f, doneRect.y + 6f, areaW - doneRect.width - 30f, 36f), popup);
@@ -307,19 +308,19 @@ namespace Arena
             if (k >= 40)
             {
                 int id = Game.ModIds[k - 40];
-                if (shopAtArms && Upgrades.Available(id, game.OfferFor(me)) && me.Gold >= Game.RoomTypePrice(me, id))
+                if (shopAtArms && Upgrades.Available(id, game.OfferFor(me)) && me.Vectors >= Game.RoomTypePrice(me, id))
                     game.Shop(ShopAction.BuyMod, id);
                 return;
             }
             int price = ServicePrice(me, k, out bool used);
-            if (used || me.Gold < price || !SvcAllowed(k, atShop, atBlackMarket))
+            if (used || me.Vectors < price || !SvcAllowed(k, atShop, atBlackMarket))
                 return;
             if (k >= 6)
                 game.Shop(ShopAction.BuyBuild, k - 6);
             else if (k == 1)
                 shopSellOpen = true;
             else
-                game.Shop(k == 0 ? ShopAction.Restock : k == 2 ? ShopAction.Heal : k == 4 ? ShopAction.RoomKit : k == 5 ? ShopAction.Vectors : ShopAction.Revive);
+                game.Shop(k == 0 ? ShopAction.Restock : k == 2 ? ShopAction.Heal : k == 4 ? ShopAction.RoomKit : ShopAction.Revive);
         }
 
         /// Where a service is sold in the room shops (Game.ServiceAllowed): Add stock in the shop room, buildables at the Black Market, mods at the
@@ -375,7 +376,7 @@ namespace Arena
                 if (shopAtArms)
                     foreach (int id in Game.ModIds)
                         if (!Upgrades.Available(id, game.OfferFor(me))) maxed++;
-                string sub = c == 1 ? (market ? "Sales, floor kits and vector packs." : game.ServiceRooms ? "Restock, sell, floor kits and vector packs." : "Restock, sell, heal, revive" + (svc.Length > 4 ? ", build" : "") + ".")
+                string sub = c == 1 ? (market ? "Sales and floor kits." : game.ServiceRooms ? "Restock, sell and floor kits." : "Restock, sell, heal, revive" + (svc.Length > 4 ? ", build" : "") + ".")
                     : shopAtArms ? Game.ModIds.Length + " mods" + (maxed > 0 ? "  ·  " + maxed + " maxed" : "") + "  ·  priced by your stacks" : market ? "Teleporters and traps for your stash." : count + " cards on your shelf" + (bought > 0 ? "  ·  " + bought + " bought" : "");
                 Ui.Label(new Rect(r.x + 16f, r.y + 90f, r.width - 32f, 20f), sub, 13, Ui.Text, TextAnchor.MiddleCenter, true);
                 Ui.Fill(new Rect(r.x + 50f, r.y + 120f, r.width - 100f, 1f), ac.WithAlpha(0.4f));
@@ -432,7 +433,7 @@ namespace Arena
 
                 // The cheapest thing inside, and the open key.
                 if (cheapest < int.MaxValue)
-                    DrawPriceTag(new Rect(r.center.x - 70f, r.y + 226f, 140f, 26f), cheapest, me.Gold >= cheapest, "From ");
+                    DrawPriceTag(new Rect(r.center.x - 70f, r.y + 226f, 140f, 26f), cheapest, me.Vectors >= cheapest, "From ");
                 else if (empty || c == 0)
                     Ui.Label(new Rect(r.x, r.y + 226f, r.width, 26f), empty ? "Nothing on the shelf" : "All bought", 13, Ui.Muted, TextAnchor.MiddleCenter, true);
                 var key = new Rect(r.center.x - 90f, r.yMax - 52f, 180f, 36f);
@@ -475,7 +476,6 @@ namespace Arena
                 case 1: used = me.Taken.Count == 0; return 0;  // (selling pays you)
                 case 2: used = me.Hp >= me.MaxHp || me.Downed; return Game.HealPrice;
                 case 4: used = game.RoomTokens.Count >= Expansion.MaxTokens; return Game.RoomKitPrice;
-                case 5: used = false; return Game.VectorPackPrice;
                 default: used = me.ReviveToken; return Game.RevivePrice;
             }
         }
@@ -484,7 +484,7 @@ namespace Arena
         void DrawBuildCard(Player me, int kind, Rect r, bool selected, float t, bool allowed)
         {
             int price = Market.Prices[kind], have = me.Stash[kind];
-            bool full = have >= Market.StashMax, afford = me.Gold >= price && allowed && !full;
+            bool full = have >= Market.StashMax, afford = me.Vectors >= price && allowed && !full;
             Color rc = BlackMarketInk.ToColor();
             float dim = afford || full ? 1f : 0.5f;
             Ui.Glow(r, rc, selected ? 0.5f + 0.1f * Mathf.Sin(t * 4f) : 0.14f * dim);
@@ -504,9 +504,9 @@ namespace Arena
             if (selected && !full)
                 DrawPickStrip(new Rect(r.x + 10f, r.yMax - 50f, r.width - 20f, 0f), 13, true, new List<string> { "Stash  " + have + " → " + (have + 1) }, -1, false);
             if (selected)
-                DrawPriceTag(new Rect(r.center.x - 55f, r.yMax - 38f, 110f, 28f), price, me.Gold >= price, afford ? "Buy · " : "");
+                DrawPriceTag(new Rect(r.center.x - 55f, r.yMax - 38f, 110f, 28f), price, me.Vectors >= price, afford ? "Buy · " : "");
             else
-                DrawPriceTag(new Rect(r.center.x - 34f, r.yMax - 38f, 68f, 26f), price, me.Gold >= price);
+                DrawPriceTag(new Rect(r.center.x - 34f, r.yMax - 38f, 68f, 26f), price, me.Vectors >= price);
         }
 
         /// A buildable's mark, drawn with rings and bars in the middle of `tile` (the shop card, the draw screen's stash).
@@ -550,7 +550,7 @@ namespace Arena
         {
             Color rc = Upgrades.RarityColor(u.Rarity).ToColor();
             int price = Game.Price(me.Shelf[index]);
-            bool afford = me.Gold >= price;
+            bool afford = me.Vectors >= price;
             float dim = sold || !afford ? 0.5f : 1f;
             // The picker's holographic screen (HudPicker.DrawHolo) in the rarity colour, with the same glow and outline.
             Ui.Glow(r, rc, selected ? 0.55f + 0.1f * Mathf.Sin(t * 4f) : 0.2f * dim);
@@ -599,7 +599,7 @@ namespace Arena
             var u = Upgrades.All[id];
             Color rc = Upgrades.RarityColor(Rarity.Mod).ToColor(), ak = ArmsInk.ToColor();
             int held = Upgrades.Count(me.Taken, id), price = Game.RoomTypePrice(me, id);
-            bool maxed = !Upgrades.Available(id, game.OfferFor(me)), afford = me.Gold >= price;
+            bool maxed = !Upgrades.Available(id, game.OfferFor(me)), afford = me.Vectors >= price;
             float dim = maxed || !afford ? 0.5f : 1f;
             Ui.Glow(r, rc, selected ? 0.55f + 0.1f * Mathf.Sin(t * 4f) : 0.2f * dim);
             DrawHolo(r, rc, t);
@@ -655,7 +655,7 @@ namespace Arena
                 return;
             }
             int price = ServicePrice(me, k, out bool used);
-            bool afford = me.Gold >= price && shopping && !used && allowed;
+            bool afford = me.Vectors >= price && shopping && !used && allowed;
             Color rc = shopAtMedic ? MedicInk.ToColor() : CrtStyle.Gold;  // (the Medic's heals in its rose)
             float dim = afford || used ? 1f : 0.5f;
             string desc;
@@ -677,10 +677,6 @@ namespace Arena
                 case 4:
                     desc = used ? "Kit slots are full" : "Turn a room into a hazard floor.";
                     parts = used ? null : new List<string> { "Kit slots  " + game.RoomTokens.Count + "/" + Expansion.MaxTokens + " → " + (game.RoomTokens.Count + 1) + "/" + Expansion.MaxTokens };
-                    break;
-                case 5:
-                    desc = Game.VectorPack + " more vectors to build with. Can go past your cap.";
-                    parts = new List<string> { "Vectors  " + me.Vectors + " → " + (me.Vectors + Game.VectorPack) };
                     break;
                 default:
                     desc = me.ReviveToken ? "You have one" : "Get back up once if you go down.";
@@ -708,18 +704,18 @@ namespace Arena
             else if (k == 1)
                 Ui.Label(new Rect(r.x + 8f, r.yMax - 38f, r.width - 16f, 26f), "Sells for 50%", 14, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
             else if (selected)
-                DrawPriceTag(new Rect(r.center.x - 55f, r.yMax - 38f, 110f, 28f), price, me.Gold >= price, afford ? "Buy · " : "");
+                DrawPriceTag(new Rect(r.center.x - 55f, r.yMax - 38f, 110f, 28f), price, me.Vectors >= price, afford ? "Buy · " : "");
             else
-                DrawPriceTag(new Rect(r.center.x - 34f, r.yMax - 38f, 68f, 26f), price, me.Gold >= price);
+                DrawPriceTag(new Rect(r.center.x - 34f, r.yMax - 38f, 68f, 26f), price, me.Vectors >= price);
         }
 
         /// Above the wave panel, with the path chip: your Bazaar gold, while you're on the Bazaar or have some.
         bool DrawGoldChip(float x, float y)
         {
             var me = game.Me;
-            if (me == null || (me.Gold <= 0 && game.CurrentPath != PathId.Bazaar))
+            if (me == null || (me.Vectors <= 0 && game.CurrentPath != PathId.Bazaar))
                 return false;
-            string text = me.Gold + " gold";
+            string text = me.Vectors + " gold";
             var chip = new Rect(x, y, 34f + Ui.TextWidth(text, 11, true) + 10f, 20f);
             Ui.Pill(chip, new Color(0f, 0f, 0f, 0.55f));
             Ui.Fill(new Rect(chip.x + 3f, chip.y + 4f, 3f, chip.height - 8f), CrtStyle.Gold);
@@ -747,7 +743,7 @@ namespace Arena
                 if (p.Id == game.MyId)
                     continue;
                 // [role] Name  Shopping  (coin) 112  [Give]
-                string state = p.ShopDone ? "Done" : "Shopping", gold = p.Gold.ToString();
+                string state = p.ShopDone ? "Done" : "Shopping", gold = p.Vectors.ToString();
                 float nw = Ui.TextWidth(p.Name, 12, true), sw2 = Ui.TextWidth(state, 11), gw = Ui.TextWidth(gold, 12, true);
                 float w = 32f + nw + 8f + sw2 + 12f + 18f + gw + 10f + 48f;
                 var chip = new Rect(x, area.y, w, area.height);
@@ -778,15 +774,15 @@ namespace Arena
             var pop = new Rect(Mathf.Min(givingChip.x, W - 290f), givingChip.y - 104f, 270f, 96f);
             DkBox(pop, CrtStyle.Gold, 0.9f);
             Ui.Label(new Rect(pop.x + 12f, pop.y + 8f, pop.width - 24f, 18f), "Give " + giving.Name + " gold", 13, Color.white, TextAnchor.MiddleLeft, true);
-            int[] amounts = { 10, 50, 100, me.Gold };
+            int[] amounts = { 10, 50, 100, me.Vectors };
             for (int k = 0; k < amounts.Length; k++)
             {
                 bool all = k == amounts.Length - 1;
                 var b = new Rect(pop.x + 12f + k * 62f, pop.y + 32f, all ? 60f : 56f, 28f);
-                bool ok = amounts[k] > 0 && me.Gold >= amounts[k];
+                bool ok = amounts[k] > 0 && me.Vectors >= amounts[k];
                 bool was = GUI.enabled;
                 GUI.enabled = ok;
-                if (DkKey(b, all ? "All " + me.Gold : amounts[k].ToString(), Ui.GoldButton, false, 12))
+                if (DkKey(b, all ? "All " + me.Vectors : amounts[k].ToString(), Ui.GoldButton, false, 12))
                 {
                     game.Shop(ShopAction.Give, giving.Id, amounts[k]);
                     shopGiveTo = 0;

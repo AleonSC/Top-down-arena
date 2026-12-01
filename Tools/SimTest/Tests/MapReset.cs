@@ -17,9 +17,9 @@ static partial class Program
 
         // A save keeps the map number and each seat's spending; an older save is the first map with nothing spent.
         var made = new RunSave { Id = "m1", Wave = 12, LongRun = true, HasExpansion = true, ExpandSeed = 77, FloatCycle = 2, MapNumber = 3, KeepsakePending = true };
-        made.Seats.Add(new SeatSave { Name = "A", Vectors = 30, VectorCap = 70, MapSpent = 44 });
+        made.Seats.Add(new SeatSave { Name = "A", Vectors = 30, MapSpent = 44 });
         var back = RunSave.Parse(made.ToText(), "m1");
-        var old = RunSave.Parse(made.ToText().Replace("expand 77 2 3 1 10 0", "expand 77 2").Replace("vectors 30 70 44", "vectors 30 70"), "m0");
+        var old = RunSave.Parse(made.ToText().Replace("expand 77 2 3 1 10 0", "expand 77 2").Replace("vectors 30 0 44", "vectors 30 70"), "m0");
         Check(back != null && back.MapNumber == 3 && back.Seats[0].MapSpent == 44 && back.Seats[0].Vectors == 30 && back.KeepsakePending, "a save keeps the map number, what each seat spent on it and a keepsake vote left open");
         Check(old != null && old.MapNumber == 1 && old.Seats[0].MapSpent == 0 && old.Seats[0].Vectors == 30 && !old.KeepsakePending, "an older save is the first map, nothing spent, no vote");
 
@@ -60,6 +60,8 @@ static partial class Program
             var s = new[] { host, client };
             WaitForGame(host, client, dt);
             var g = host.Game; var cg = client.Game;
+            Check(g.ExpandingOn && g.Players.Values.All(p => p.Vectors == Game.VectorStart) && cg.Players.Values.All(p => p.Vectors == Game.VectorStart),
+                "an Expanding run starts everyone with " + Game.VectorStart + " vectors, on every game (Docs/OneCurrency.md)");
             g.DevSetGod(1, true); g.DevSetGod(2, true);
             Action noPicks = () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; } };
             bool killBoss = false;
@@ -100,7 +102,7 @@ static partial class Program
             Check(a.Vectors == 20 && a.MapSpent == 40 && b.MapSpent == 15, "spending vectors counts towards the map's refund (" + a.MapSpent + ", " + b.MapSpent + ")");
             int coinId = 990001;
             g.Coins[coinId] = new Coin { Id = coinId, Value = 7, Pos = new V2(Game.Width + 500, 450), Disp = new V2(Game.Width + 500, 450) };
-            int gold0 = g.Players.Values.Sum(p => p.Gold);
+            int gold0 = g.Players.Values.Sum(p => p.Vectors);
             typeof(Game).GetMethod("BroadcastExpansion", flags).Invoke(g, null);
             Run(s, dt, 1f, () => cg.Expanded.Count == roomBoxes.Count, quiet);
             Check(cg.Expanded.Count == roomBoxes.Count, "the client has the rooms");
@@ -119,7 +121,7 @@ static partial class Program
             Check(g.KeepsakeVotes.TryGetValue(2, out int cv) && cv == domAt && g.KeepsakeOpen, "the client's vote reaches the host; the vote stays open for the host");
             g.CastKeepsakeVote(monoAt);  // a tie: the host's pick, the smaller room
             Run(s, dt, 1f, () => cg.MapNumber == 2, noPicks);
-            int cap = a.VectorCap + Game.VectorBossBonus;
+            int cap = Game.VectorBossFloor;  // (the boss top-up)
             Console.WriteLine("  after the boss: map {0} (client {1}), rooms {2}/{3}, nodes {4}, kits {5}, vectors {6} {7} (refill {8}), refund {9}",
                 g.MapNumber, cg.MapNumber, g.Expanded.Count, cg.Expanded.Count, g.Nodes.Count, g.RoomTokens.Count, a.Vectors, b.Vectors, cap, g.MapRefund);
             Check(g.MapNumber == 2 && cg.MapNumber == 2 && cg.MapResetAge < 2f, "the boss's death starts map 2 on every game");
@@ -132,9 +134,10 @@ static partial class Program
                 "a tie keeps the host's pick: the single cell, rebuilt against the fresh core on every game");
             Check(g.Nodes.Count == 0 && cg.Nodes.Count == 0, "the old map's other rooms and nodes are gone on every game");
             Check(g.RoomTokens.Count >= 1 && g.RoomTokens.Exists(t => t.Kind == RoomKind.Shop) && cg.RoomTokens.Count == g.RoomTokens.Count, "the team's room kits are kept");
-            Check(a.Vectors == cap + 20 && b.Vectors == cap + 7 && a.MapSpent == 0 && b.MapSpent == 0 && g.MapRefund == 27,
+            int extraA = a.Vectors - cap - 20, extraB = b.Vectors - cap - 7;  // (the stray 7-vector coin went to one of them)
+            Check(extraA + extraB == 7 && (extraA == 0 || extraA == 7) && a.MapSpent == 0 && b.MapSpent == 0 && g.MapRefund == 27,
                 "each player gets half their spending back on top of the boss refill (" + a.Vectors + ", " + b.Vectors + ")");
-            Check(!g.Coins.ContainsKey(coinId) && g.Players.Values.Sum(p => p.Gold) >= gold0 + 7, "a coin left in an old room goes to a player");
+            Check(!g.Coins.ContainsKey(coinId) && g.Players.Values.Sum(p => p.Vectors) >= gold0 + 7, "a coin left in an old room goes to a player");
             Check(g.Players.Values.All(p => p.Pos.X >= 0 && p.Pos.X <= Game.Width && p.Pos.Y >= 0 && p.Pos.Y <= Game.Height), "everyone is in the hub");
 
             // Building goes on: the fresh map takes a room, and its spending counts for the next reset.

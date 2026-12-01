@@ -91,7 +91,7 @@ namespace Arena
             Active = g.Quick && me != null && prof != null && !prof.TutorialDone && !g.Bot && !g.Quiet && !g.Unrecorded;
             takenAtStart = me != null ? me.Taken.Count : 0;
             boughtAtStart = Expansion.BoughtCount(g.Expanded);
-            goldBefore = me != null ? me.Gold : 0;
+            goldBefore = me != null ? me.Vectors : 0;
         }
 
         /// A step the front end saw (opening the build screen).
@@ -135,9 +135,9 @@ namespace Arena
                 done.Add(TutorialStep.DrawRoom);
                 done.Add(TutorialStep.Vote);  // (retired with Team vote: done with the room, Nov 18)
             }
-            if (me.Gold > goldBefore)
+            if (me.Vectors > goldBefore)
                 done.Add(TutorialStep.Gold);
-            goldBefore = Math.Min(goldBefore, me.Gold);
+            goldBefore = Math.Min(goldBefore, me.Vectors);
             if (g.InServiceRoom(me))
                 done.Add(TutorialStep.Shop);
             if (Current < 0)

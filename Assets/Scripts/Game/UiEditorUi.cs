@@ -233,7 +233,7 @@ namespace Arena
                 var cspots = new[] { new V2(1750f, 200f), new V2(150f, 1100f), new V2(1700f, 1150f), new V2(-250f, 300f), new V2(900f, -250f), new V2(1850f, 650f) };
                 for (int k = 0; k < uiedChests && k < cspots.Length; k++)
                     g.AddProp(PropKind.Chest, cspots[k]).Chest = ckinds[k];
-                me.Gold = 112;
+                me.Vectors = 112;
                 g.WaveReport = rep;
                 uiedSampleSession = s;
                 return g;

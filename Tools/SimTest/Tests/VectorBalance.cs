@@ -34,14 +34,13 @@ static partial class Program
         Console.WriteLine("  average | {0:0} {1:0} s | {2:0}% {3:0}% taken | downs {4} {5}", Avg(classic, x => x.Length), Avg(expanding, x => x.Length), Avg(classic, x => x.TakenPct), Avg(expanding, x => x.TakenPct),
             classic.Values.Sum(x => x.Downs), expanding.Values.Sum(x => x.Downs));
         Console.WriteLine();
-        Console.WriteLine("  round after wave | rooms | crowd x | vectors held / cap (each player) | proposals | built (cost, by)");
+        Console.WriteLine("  round after wave | rooms | crowd x | vectors held (each player)       | proposals | built (cost, by)");
         foreach (var r in rounds)
             Console.WriteLine("  {0,16} | {1,5} | {2,7:0.00} | {3,-32} | {4,9} | {5}", r.Wave, r.Rooms, r.Scale,
-                string.Join("  ", r.Vectors.Select((v, i) => v + "/" + r.Caps[i]).ToArray()), r.Proposals, r.BuiltCost > 0 ? r.BuiltCost + " by " + r.BuiltOwner : "nothing");
+                string.Join("  ", r.Vectors.Select(v => v.ToString()).ToArray()), r.Proposals, r.BuiltCost > 0 ? r.BuiltCost + " by " + r.BuiltOwner : "nothing");
         int built = rounds.Count(r => r.BuiltCost > 0);
-        int atCap = rounds.Sum(r => r.Vectors.Where((v, i) => v >= r.Caps[i]).Count()), seats = rounds.Sum(r => r.Vectors.Length);
         Console.WriteLine("  nodes claimed/placed at the end: {0}", arenaNodeStats);
-        Console.WriteLine("  {0} rounds, {1} rooms built, {2} of {3} player-rounds opened at the cap (income wasted), average cost {4:0.0} vectors",
-            rounds.Count, built, atCap, seats, built == 0 ? 0f : (float)rounds.Where(r => r.BuiltCost > 0).Average(r => r.BuiltCost));
+        Console.WriteLine("  {0} rounds, {1} rooms built, average cost {2:0.0} vectors",
+            rounds.Count, built == 0 ? 0f : (float)rounds.Where(r => r.BuiltCost > 0).Average(r => r.BuiltCost));
     }
 }

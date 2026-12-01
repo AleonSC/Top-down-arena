@@ -37,16 +37,16 @@ static partial class Program
             "walking over it picks it up (both screens), switched off");
 
         // Switched on: coins far out of the 90 px reach fly in.
-        g.Players[1].Gold = 0;
+        g.Players[1].Vectors = 0;
         for (int i = 0; i < 6; i++)
             g.Coins[5000 + i] = new Coin { Id = 5000 + i, Value = 5, Pos = new V2(1300f, 150f + i * 40f), Disp = new V2(1300f, 150f + i * 40f) };
         Run(s, dt, 0.5f, null, () => { Quiet(); Put(); });
-        Check(g.Coins.Count == 6 && g.Players[1].Gold == 0, "switched off, far coins stay put");
+        Check(g.Coins.Count == 6 && g.Players[1].Vectors == 0, "switched off, far coins stay put");
         g.UseGadget();
         Run(s, dt, 3f, () => g.Coins.Count == 0, () => { Quiet(); Put(); });
         float left = g.Players[1].GadgetLeft;
-        Check(g.Coins.Count == 0 && g.Players[1].Gold == 30 && g.Players[1].GadgetOn && cg.Players[1].GadgetOn && left < Game.MagnetTime && left > Game.MagnetTime - 3.5f,
-            "switched on, every coin on the map flies to the holder (" + g.Players[1].Gold + "/" + g.Players[2].Gold + " gold, " + g.Coins.Count + " coins, " + left.ToString("0.0") + " s left)");
+        Check(g.Coins.Count == 0 && g.Players[1].Vectors == 30 && g.Players[1].GadgetOn && cg.Players[1].GadgetOn && left < Game.MagnetTime && left > Game.MagnetTime - 3.5f,
+            "switched on, every coin on the map flies to the holder (" + g.Players[1].Vectors + "/" + g.Players[2].Vectors + " gold, " + g.Coins.Count + " coins, " + left.ToString("0.0") + " s left)");
         g.UseGadget();
         Run(s, dt, 0.5f, null, () => { Quiet(); Put(); });
         left = g.Players[1].GadgetLeft;
@@ -318,10 +318,10 @@ static partial class Program
         Check(g.DevSpawnCoins(2, 250, false) && g.Coins.Values.Where(c => !c.Vec).Sum(c => c.Value) == 250 && g.Coins.Values.All(c => c.Owner == 2) && g.Coins.Count <= 40,
             "the dev spawn scatters the gold as the player's own coins");
         Check(g.DevSpawnCoins(2, 20, true) && g.Coins.Values.Where(c => c.Vec).Sum(c => c.Value) == 20, "and vectors as vector pickups");
-        int gold0 = g.Players[2].Gold;
+        int gold0 = g.Players[2].Vectors;
         foreach (var c in g.Coins.Values) c.Pos = c.Disp = g.Players[2].Pos;
         Run(s, dt, 0.5f, null, () => { Quiet(); Put(); });
-        Check(g.Players[2].Gold == gold0 + 250 && cg.Players[2].Gold == gold0 + 250, "walking over them gives the gold (both screens)");
+        Check(g.Players[2].Vectors == gold0 + 270 && cg.Players[2].Vectors == gold0 + 270, "walking over them gives the coins and the vector pickups, all vectors now (both screens)");
         int chestsBefore = g.Props.Values.Count(q => q.Kind == PropKind.Chest);
         Check(!cg.DevSpawnChest(2, ChestKind.Gold), "only the host can spawn a chest");
         Check(g.DevSpawnChest(1, ChestKind.Gold) && g.DevSpawnChest(1, ChestKind.Gold), "the dev spawn puts chests in front of the player");

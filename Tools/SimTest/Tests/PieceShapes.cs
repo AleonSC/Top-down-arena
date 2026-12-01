@@ -112,7 +112,7 @@ static partial class Program
         Check(spoils.Length == BossCards.OfferSize && spoils.Distinct().Count() == spoils.Length && spoils.All(c => BossCards.IsKit(c) || Expansion.IsGridPieceCard((PieceCard)c)) && !spoils.Contains((int)PieceCard.MiniBoss), "a Grid boss pick: pieces, service cards and floor kits, no Mini-boss card");
         Check(new Difficulty().ToText() == "Normal" && Difficulty.Parse("Normal").SameAs(new Difficulty()), "a preset saves as its name alone (the retired building knobs aren't written)");
         var save = new RunSave();
-        var seat = new SeatSave { Vectors = 30, VectorCap = 70 };
+        var seat = new SeatSave { Vectors = 30 };
         seat.Hand.AddRange(new[] { (int)Expansion.MakePieceCard(PieceShape.TetL, PathId.Fogbound), (int)Expansion.MakePieceCard(PieceShape.Mono), (int)PieceCard.Shop });
         save.Seats.Add(seat);
         var back = RunSave.Parse(save.ToText());

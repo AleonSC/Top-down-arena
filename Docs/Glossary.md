@@ -120,6 +120,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **placement** | one legal spot and turn for a piece card, at a door spot | `Placement`, `PlacementsFor` |
 | **piece chest** | the orange chest that gives every player a piece card | `ChestKind.Piece` |
 | **Builder Shop** | the only place piece cards are bought, with vectors | `BuilderShop` |
+| **vectors** | the one currency, in every mode: shops, services, building; no cap. Never "gold" for money (gold and coins were folded in, Docs/OneCurrency.md) | `Player.Vectors` |
 | **Black Market** | sells buildables; never "vendor" | `RoomKind.BlackMarket` |
 | **card** | never the bare word for a piece card: upgrade cards and milestone cards only | |
 

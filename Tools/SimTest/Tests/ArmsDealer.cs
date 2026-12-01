@@ -38,49 +38,49 @@ static partial class Program
         Check(g.HasArmsRoom && g.ServiceRooms, "an Arms Dealer room makes the room shops open");
         g.ShopOpen = true;
         int mod = Game.ModIds[0];
-        me.Gold = 2000;
+        me.Vectors = 2000;
 
         me.Pos = me.Disp = hubAt;
         g.Shop(ShopAction.BuyMod, mod);
-        Check(me.Gold == 2000 && Upgrades.Count(me.Taken, mod) == 0, "in the hub the Arms Dealer sells nothing");
+        Check(me.Vectors == 2000 && Upgrades.Count(me.Taken, mod) == 0, "in the hub the Arms Dealer sells nothing");
         me.Pos = me.Disp = shopAt;
         g.Shop(ShopAction.BuyMod, mod);
-        Check(me.Gold == 2000 && Upgrades.Count(me.Taken, mod) == 0, "nor in the shop room");
+        Check(me.Vectors == 2000 && Upgrades.Count(me.Taken, mod) == 0, "nor in the shop room");
 
         me.Pos = me.Disp = armsAt;
-        int gold = me.Gold;
+        int gold = me.Vectors;
         bool rising = true;
         for (int k = 0; k < Upgrades.All[mod].MaxStacks; k++)
         {
             int price = Game.RoomTypePrice(me, mod);
             rising &= price == Game.ModPrices[Math.Min(k, Game.ModPrices.Length - 1)];
             g.Shop(ShopAction.BuyMod, mod);
-            rising &= me.Gold == gold - price && Upgrades.Count(me.Taken, mod) == k + 1;
-            gold = me.Gold;
+            rising &= me.Vectors == gold - price && Upgrades.Count(me.Taken, mod) == k + 1;
+            gold = me.Vectors;
         }
         Check(rising, "in its room: " + Upgrades.All[mod].Name + " for " + string.Join(", ", Game.ModPrices) + " gold, a stack each");
         g.Shop(ShopAction.BuyMod, mod);
-        Check(me.Gold == gold && Upgrades.Count(me.Taken, mod) == Upgrades.All[mod].MaxStacks, "a maxed mod isn't sold again");
+        Check(me.Vectors == gold && Upgrades.Count(me.Taken, mod) == Upgrades.All[mod].MaxStacks, "a maxed mod isn't sold again");
         int notMod = Enumerable.Range(0, Upgrades.All.Length).First(i => Upgrades.All[i].Rarity == Rarity.Common);
         g.Shop(ShopAction.BuyMod, notMod);
-        Check(me.Gold == gold && !me.Taken.Contains(notMod), "it only sells weapon mods");
-        me.Gold = 100;
+        Check(me.Vectors == gold && !me.Taken.Contains(notMod), "it only sells weapon mods");
+        me.Vectors = Game.ModPrices[0] - 1;
         g.Shop(ShopAction.BuyMod, Game.ModIds[1]);
-        Check(me.Gold == 100 && Upgrades.Count(me.Taken, Game.ModIds[1]) == 0, "not without the gold");
-        me.Gold = 500; me.Hp = me.MaxHp * 0.5f;
+        Check(me.Vectors == Game.ModPrices[0] - 1 && Upgrades.Count(me.Taken, Game.ModIds[1]) == 0, "not without the vectors");
+        me.Vectors = 500; me.Hp = me.MaxHp * 0.5f;
         g.Shop(ShopAction.Heal);
         g.Shop(ShopAction.Revive);
-        Check(me.Gold == 500 && me.Hp < me.MaxHp * 0.6f && !me.ReviveToken, "it sells no heals or revives (the Medic does)");
+        Check(me.Vectors == 500 && me.Hp < me.MaxHp * 0.6f && !me.ReviveToken, "it sells no heals or revives (the Medic does)");
 
         // The friend buys through the host, standing in the room.
         var friend = g.Players[2];
-        friend.Gold = 300; friend.Pos = friend.Disp = armsAt;
+        friend.Vectors = 300; friend.Pos = friend.Disp = armsAt;
         int fm = Game.ModIds[2];
         PollBoth(host, client);
         cg.Shop(ShopAction.BuyMod, fm);
         Run(s, dt, 1f, () => Upgrades.Count(friend.Taken, fm) == 1, noPicks);
         Run(s, dt, 0.5f, null, noPicks);
-        Check(Upgrades.Count(friend.Taken, fm) == 1 && friend.Gold == 300 - Game.ModPrices[0] && cg.Players[2].Gold == friend.Gold, "the friend buys a mod too, and sees their gold drop");
+        Check(Upgrades.Count(friend.Taken, fm) == 1 && friend.Vectors == 300 - Game.ModPrices[0] && cg.Players[2].Vectors == friend.Vectors, "the friend buys a mod too, and sees their gold drop");
 
         // No guaranteed card: the Arms Dealer card comes only from the drop tables, like the other service cards.
         Check(typeof(Game).GetMethod("GuaranteeArmsCard", flags) == null && Expansion.ServiceCards.Contains(PieceCard.Arms)
@@ -90,28 +90,28 @@ static partial class Program
         V2 medicAt = play(PieceCard.Medic);
         Check(g.HasMedicRoom && Expansion.CardRoomKind(PieceCard.Medic) == RoomKind.Medic, "a Medic card builds a Medic");
         me.Pos = me.Disp = medicAt;
-        me.Gold = 500; me.Hp = me.MaxHp * 0.5f; me.ReviveToken = false;
+        me.Vectors = 500; me.Hp = me.MaxHp * 0.5f; me.ReviveToken = false;
         int taken = me.Taken.Count;
         g.Shop(ShopAction.Heal);
-        Check(me.Gold == 500 - Game.HealPrice && me.Hp >= me.MaxHp, "the Medic heals you to full for " + Game.HealPrice);
+        Check(me.Vectors == 500 - Game.HealPrice && me.Hp >= me.MaxHp, "the Medic heals you to full for " + Game.HealPrice);
         g.Shop(ShopAction.Revive);
-        Check(me.ReviveToken && me.Gold == 500 - Game.HealPrice - Game.RevivePrice, "and sells a revive token for " + Game.RevivePrice);
-        int g3 = me.Gold;
+        Check(me.ReviveToken && me.Vectors == 500 - Game.HealPrice - Game.RevivePrice, "and sells a revive token for " + Game.RevivePrice);
+        int g3 = me.Vectors;
         g.Shop(ShopAction.Sell, me.Taken[0]);
         g.Shop(ShopAction.BuyMod, Game.ModIds[3]);
         g.Shop(ShopAction.BuyBuild, 0);
-        Check(me.Gold == g3 && me.Taken.Count == taken && me.Stash[0] == 0, "it sells nothing else and buys nothing back");
-        friend.Gold = 200; friend.Hp = friend.MaxHp * 0.5f; friend.Pos = friend.Disp = medicAt;
+        Check(me.Vectors == g3 && me.Taken.Count == taken && me.Stash[0] == 0, "it sells nothing else and buys nothing back");
+        friend.Vectors = 200; friend.Hp = friend.MaxHp * 0.5f; friend.Pos = friend.Disp = medicAt;
         PollBoth(host, client);
         cg.Shop(ShopAction.Heal);
         Run(s, dt, 1f, () => friend.Hp >= friend.MaxHp, noPicks);
-        Check(cg.HasMedicRoom && friend.Hp >= friend.MaxHp && friend.Gold == 200 - Game.HealPrice, "the friend heals there through the host");
+        Check(cg.HasMedicRoom && friend.Hp >= friend.MaxHp && friend.Vectors == 200 - Game.HealPrice, "the friend heals there through the host");
 
         // A bot picks its vendor (BotShopping.cs, Docs/BotAi.md step 9): the Medic when hurt or without a revive token, then
         // the shop or the Arms Dealer, where it buys a mod it can pay for.
-        me.Hp = me.MaxHp * 0.4f; me.Gold = 300; me.ReviveToken = false;
+        me.Hp = me.MaxHp * 0.4f; me.Vectors = 300; me.ReviveToken = false;
         bool medic = g.BotVendorFor(me) == RoomKind.Medic;
-        me.Hp = me.MaxHp; me.ReviveToken = true; me.Gold = 2000;
+        me.Hp = me.MaxHp; me.ReviveToken = true; me.Vectors = 2000;
         var v = g.BotVendorFor(me);
         int pick = g.BotModFor(me);
         Check(medic && (v == RoomKind.Shop || v == RoomKind.Arms) && pick >= 0 && Upgrades.All[pick].Rarity == Rarity.Mod,
@@ -119,7 +119,7 @@ static partial class Program
 
         // The Black Market: a bot with gold and no Turret up heads there for one, and places it in the build break.
         V2 marketAt = play(PieceCard.Market);
-        me.Stash[(int)BuildKind.Turret] = 0; me.Gold = 400; me.Hp = me.MaxHp; me.ReviveToken = true;
+        me.Stash[(int)BuildKind.Turret] = 0; me.Vectors = 400; me.Hp = me.MaxHp; me.ReviveToken = true;
         bool wantsMarket = g.HasBlackMarketRoom && g.BotVendorFor(me) == RoomKind.BlackMarket;
         me.Stash[(int)BuildKind.Turret] = 1;
         bool satisfied = !g.BotWantsTurretNow(me);

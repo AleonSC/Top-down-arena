@@ -30,7 +30,7 @@ namespace Arena
         public const int TurretsEach = 3;      // turrets one player may have standing at once
 
         public static readonly string[] Names = { "Teleporter pair", "Turret", "Landmine", "Slow field" };
-        public static readonly int[] Prices = { 150, 120, 80, 90 };
+        public static readonly int[] Prices = { 60, 48, 32, 36 };  // (vectors: Docs/OneCurrency.md)
         public static readonly string[] Blurbs =
         {
             "Two portals in two rooms. Step in one, come out the other. Enemies use them too.",

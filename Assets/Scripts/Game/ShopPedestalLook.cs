@@ -12,8 +12,8 @@ namespace Arena
     /// Preview: GRIDCORE=1 EXPANDMAP=0 CARDROOM=shop|market|arms|medic CARDABOVE=1 SHOPGOLD=90 ZOOM=0.9 shot.sh x hud 1 0 1 (CARDDX/CARDDY=<px>: stand there).
     public partial class ArenaApp
     {
-        static readonly int[] PedestalServices = { 0, 1, 5, 4 };  // Add stock, Sell upgrade, Vector pack, Floor kit (ShopUi.cs service ids; the last drops first in a small room)
-        static readonly Rgba SellInk = new Rgba(0.75f, 0.8f, 0.9f), VectorInk = new Rgba(0.45f, 0.85f, 1f), ReviveInk = new Rgba(1f, 0.9f, 0.55f);
+        static readonly int[] PedestalServices = { 0, 1, 4 };  // Add stock, Sell upgrade, Floor kit (ShopUi.cs service ids; the last drops first in a small room)
+        static readonly Rgba SellInk = new Rgba(0.75f, 0.8f, 0.9f), ReviveInk = new Rgba(1f, 0.9f, 0.55f);
         static readonly string[] BuildNames = { "Teleporter", "Turret", "Landmine", "Slow field" };
         static readonly string[] BuildBlurbs = { "A pair of pads that link two rooms. Placed from the build map.", "A sentry that fires at what comes near.", "Blows up under the first enemy to step on it.", "Slows every enemy inside it." };
 
@@ -182,7 +182,7 @@ namespace Arena
             w.Price = me != null ? ServicePrice(me, k, out used) : 0;
             w.Used = used; w.At = at; w.Wall = wall; w.Service = k;
             w.Rows = PixelArt.RowsOf(ServiceIcons[k]); w.Name = ServiceNames[k]; w.Desc = ServiceBlurb(me, k);
-            w.Ink = k == 1 ? SellInk : k == 5 ? VectorInk : k == 2 ? MedicInk : k == 3 ? ReviveInk : ShopInk;
+            w.Ink = k == 1 ? SellInk : k == 2 ? MedicInk : k == 3 ? ReviveInk : ShopInk;
             return w;
         }
 
@@ -194,8 +194,7 @@ namespace Arena
                 case 1: return me != null && me.Taken.Count == 0 ? "You have nothing to sell." : "Sell one stack for half its shelf price.";
                 case 2: return me != null && me.Hp >= me.MaxHp ? "You're at full health." : "Back to full health.";
                 case 3: return me != null && me.ReviveToken ? "You have one." : "Get back up once if you go down.";
-                case 4: return "Turn a room into a hazard floor.";
-                default: return Game.VectorPack + " more vectors to build with. Can go past your cap.";
+                default: return "Turn a room into a hazard floor.";
             }
         }
 
@@ -360,7 +359,7 @@ namespace Arena
                 var it = wares[i];
                 if (it.Empty || !open || i == near)
                     continue;  // (the one you stand at: its panel says it)
-                bool afford = me.Gold >= it.Price;
+                bool afford = me.Vectors >= it.Price;
                 bool side = it.Wall == ShopPedestals.West || it.Wall == ShopPedestals.East;
                 V2 p = ToUi(it.At + (side ? new V2(it.Wall == ShopPedestals.West ? 78f : -78f, 4f) : new V2(0f, 52f)));  // (beside it, toward the middle; under it on a north or south wall)
                 var r = new Rect(p.X - 30f, p.Y - 9f, 60f, 18f);
@@ -388,9 +387,9 @@ namespace Arena
             Ui.Label(new Rect(panel.x + 10f, panel.y + 4f, panel.width - 20f, 20f), w.Name.ToUpperInvariant(), 13, w.Ink.ToColor(), TextAnchor.MiddleCenter, true);
             Ui.Label(new Rect(panel.x + 8f, panel.y + 23f, panel.width - 16f, 48f), w.Desc ?? "", 10, Ui.Text, TextAnchor.UpperCenter, false, true);
             string key = Keybinds.KeyName(Keybinds.Get(KeyAction.Interact)).ToUpperInvariant();
-            bool can = open && !w.Used && (w.Service == 1 || me.Gold >= w.Price);
+            bool can = open && !w.Used && (w.Service == 1 || me.Vectors >= w.Price);
             string verb = !open ? "OPENS AFTER THE WAVE" : w.Used ? (w.Service == 1 ? "NOTHING TO SELL" : w.Service == 4 ? "KIT SLOTS FULL" : w.Service == 2 ? "YOU'RE AT FULL HEALTH" : w.Service == 3 ? "YOU HAVE ONE" : w.Build >= 0 ? "STASH FULL" : "CAN'T TAKE MORE")
-                : w.Service == 1 ? key + "  SELL" : me.Gold < w.Price ? "NEED " + (w.Price - me.Gold) + " MORE GOLD" : key + "  BUY  ·  " + w.Price;
+                : w.Service == 1 ? key + "  SELL" : me.Vectors < w.Price ? "NEED " + (w.Price - me.Vectors) + " MORE GOLD" : key + "  BUY  ·  " + w.Price;
             var b = new Rect(q.X - 84f, panel.yMax - 24f, 168f, 20f);
             Ui.Pill(b, can ? CrtStyle.Gold : new Color(0f, 0f, 0f, 0.65f));
             Ui.Label(b, verb, 11, can ? new Color(0.12f, 0.08f, 0.02f) : CrtStyle.Danger, TextAnchor.MiddleCenter, true);
@@ -409,7 +408,7 @@ namespace Arena
             if (near < 0 || wares[near].Empty)
                 return false;
             var w = wares[near];
-            if (w.Used || w.Service != 1 && me.Gold < w.Price)
+            if (w.Used || w.Service != 1 && me.Vectors < w.Price)
                 return true;  // (nothing happens: the tag says why)
             if (me.ShopDone)
                 game.Shop(ShopAction.Done, 0);  // (Done elsewhere: back to shopping; the host reads it before the buy)
@@ -422,7 +421,7 @@ namespace Arena
             else if (w.Service == 1)
                 shopSellOpen = true;
             else
-                game.Shop(w.Service == 0 ? ShopAction.Restock : w.Service == 2 ? ShopAction.Heal : w.Service == 3 ? ShopAction.Revive : w.Service == 4 ? ShopAction.RoomKit : ShopAction.Vectors);
+                game.Shop(w.Service == 0 ? ShopAction.Restock : w.Service == 2 ? ShopAction.Heal : w.Service == 3 ? ShopAction.Revive : ShopAction.RoomKit);
             return true;
         }
 

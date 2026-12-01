@@ -16,16 +16,16 @@ namespace Arena
         Arena.RoomKind? BotVendorWanted(Player me)
         {
             bool hurt = me.Hp < me.MaxHp * 0.6f;
-            if (HasMedicRoom && (hurt || !me.ReviveToken && me.Gold >= RevivePrice + 60))
+            if (HasMedicRoom && (hurt || !me.ReviveToken && me.Vectors >= RevivePrice + 24))
                 return Arena.RoomKind.Medic;
             if (HasBlackMarketRoom && BotWantsTurret(me))
                 return Arena.RoomKind.BlackMarket;
             if (HasShopRoom)
                 for (int i = 0; i < ShelfCount(me); i++)
-                    if (me.Shelf[i] >= 0 && !Sold(me, i) && Price(me.Shelf[i]) <= me.Gold && Upgrades.Available(me.Shelf[i], OfferFor(me))
+                    if (me.Shelf[i] >= 0 && !Sold(me, i) && Price(me.Shelf[i]) <= me.Vectors && Upgrades.Available(me.Shelf[i], OfferFor(me))
                         && BotCardScore(me, me.Shelf[i]) >= BotShopWorth)
                         return Arena.RoomKind.Shop;
-            if (HasArmsRoom && me.Gold >= 150)
+            if (HasArmsRoom && me.Vectors >= 60)
                 return Arena.RoomKind.Arms;
             return null;
         }
@@ -77,7 +77,7 @@ namespace Arena
             foreach (int id in ModIds)
             {
                 int price = RoomTypePrice(me, id);
-                if (price > me.Gold || !Upgrades.Available(id, ctx))
+                if (price > me.Vectors || !Upgrades.Available(id, ctx))
                     continue;
                 float score = BotCardScore(me, id);
                 if (score > bestScore) { bestScore = score; best = id; }
@@ -87,7 +87,7 @@ namespace Arena
 
         /// A Turret is worth buying: none in the stash, fewer than the most it may have up, gold for it and some to spare.
         bool BotWantsTurret(Player me) => me.Stash[(int)BuildKind.Turret] == 0 && TurretsOf(me.Id) < Market.TurretsEach
-            && me.Gold >= Market.Prices[(int)BuildKind.Turret] + 40;
+            && me.Vectors >= Market.Prices[(int)BuildKind.Turret] + 16;
 
         float botPlaceT;  // the bot's clock at its last try to place a trap
 

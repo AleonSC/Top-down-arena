@@ -9,7 +9,7 @@ namespace Arena
     public partial class Game
     {
         /// What your 1st, 2nd and 3rd stack of a mod cost (first guesses).
-        public static readonly int[] ModPrices = { 150, 250, 400 };
+        public static readonly int[] ModPrices = { 60, 100, 160 };  // (vectors: Docs/OneCurrency.md)
 
         static int[] modIds;
 
@@ -57,9 +57,9 @@ namespace Arena
             if (upgrade < 0 || upgrade >= Upgrades.All.Length || Upgrades.All[upgrade].Rarity != Rarity.Mod || !Upgrades.Available(upgrade, OfferFor(p)))
                 return false;
             int price = RoomTypePrice(p, upgrade);
-            if (p.Gold < price)
+            if (p.Vectors < price)
                 return false;
-            p.Gold -= price;
+            p.Vectors -= price;
             GrantUpgrade(p.Id, upgrade);
             DoLog(p.Role + " bought " + Upgrades.All[upgrade].Name + " from the Arms Dealer for " + price);
             return true;

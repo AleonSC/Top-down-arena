@@ -341,7 +341,7 @@ static partial class Shot {
       foreach (int k in new[] { 0, 3, 9 }) host.Game.Spawners[k].On = true;
       me.Pos = me.Disp = host.Game.Spawners[0].Pos + new V2(0f, 10f);
     }
-    if (Environment.GetEnvironmentVariable("GOLD") != null) me.Gold = int.Parse(Environment.GetEnvironmentVariable("GOLD"));  // the Bazaar's gold on the HUD
+    if (Environment.GetEnvironmentVariable("GOLD") != null) me.Vectors = int.Parse(Environment.GetEnvironmentVariable("GOLD"));  // the Bazaar's gold on the HUD
     set = (n, v) => typeof(ArenaApp).GetField(n, f2).SetValue(app, v);
     // LICHSHED=<0-1>: the Lich that far through shedding its cloak as the Final Rite starts (LichBodyLook.cs; use with LICH=0.05).
     if (Environment.GetEnvironmentVariable("LICHSHED") != null) set("lichShedForce", float.Parse(Environment.GetEnvironmentVariable("LICHSHED")));
@@ -1137,7 +1137,7 @@ static partial class Shot {
         var cspots = new[] { new V2(1750f, 200f), new V2(150f, 1100f), new V2(1700f, 1150f), new V2(-250f, 300f), new V2(900f, -250f), new V2(1850f, 650f) };
         int cn = int.Parse(Environment.GetEnvironmentVariable("WCCHESTS"));
         for (int k = 0; k < cn && k < cspots.Length; k++) { var cp = wg.AddProp(PropKind.Chest, cspots[k]); cp.Chest = ckinds[k]; }
-        wg.Me.Gold = Environment.GetEnvironmentVariable("WCGOLD") != null ? int.Parse(Environment.GetEnvironmentVariable("WCGOLD")) : 112;
+        wg.Me.Vectors = Environment.GetEnvironmentVariable("WCGOLD") != null ? int.Parse(Environment.GetEnvironmentVariable("WCGOLD")) : 112;
       }
       if (Environment.GetEnvironmentVariable("WCSTATUS") != null) {  // WCSTATUS=pbslr-: each player's status chip in id order (picking, building, shopping, looting, ready, none)
         var wids = new System.Collections.Generic.List<int>(wg.Players.Keys); wids.Sort(); string ws = Environment.GetEnvironmentVariable("WCSTATUS");
@@ -1237,7 +1237,7 @@ static partial class Shot {
       bool atBlackMarket = Environment.GetEnvironmentVariable("EXPANDSHOP") == "3";  bool atArms = Environment.GetEnvironmentVariable("EXPANDSHOP") == "4";  // EXPANDSHOP=4: the Arms Dealer (ArmsDealer.cs; MODSHELD=a,b gives you those mods first)  // EXPANDSHOP=3: you're in the vendor's room (the Black Market); with CARDS=1 its room cards too (Pieces.cs); SHOPCAT=0|1 opens a category
       string xw; var xr = Box(1600, 300, 600, 300).Value; xr.Kind = atArms ? RoomKind.Arms : atBlackMarket ? RoomKind.BlackMarket : RoomKind.Shop; xg.Expanded.Add(xr); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
       var xa = Array.Find(xg.CurrentWorld.Areas, a => a.Kind == xr.Kind);  // (the scene may have rooms of its own: find the shop's)
-      foreach (var pl in xg.Players.Values) { pl.Gold = 180; pl.Vectors = 40; pl.Pos = pl.Disp = Environment.GetEnvironmentVariable("EXPANDSHOP") != "1" ? xa.Mid : new V2(800f, 450f); if (Environment.GetEnvironmentVariable("CARDS") != null) { pl.Hand[0] = (int)PieceCard.Box; pl.Hand[1] = (int)PieceCard.Hall; } }
+      foreach (var pl in xg.Players.Values) { pl.Vectors = 180; pl.Vectors = 40; pl.Pos = pl.Disp = Environment.GetEnvironmentVariable("EXPANDSHOP") != "1" ? xa.Mid : new V2(800f, 450f); if (Environment.GetEnvironmentVariable("CARDS") != null) { pl.Hand[0] = (int)PieceCard.Box; pl.Hand[1] = (int)PieceCard.Hall; } }
       if (Environment.GetEnvironmentVariable("MODSHELD") != null) foreach (var mn in Environment.GetEnvironmentVariable("MODSHELD").Split(',')) { int mi = Array.FindIndex(Upgrades.All, u => u.Name == mn); if (mi >= 0) xg.GrantUpgrade(xg.MyId, mi); else Console.Error.WriteLine("MODSHELD: no upgrade " + mn); }
       if (Environment.GetEnvironmentVariable("SHOPCAT") != null) typeof(ArenaApp).GetField("shopCat", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("SHOPCAT")));
       typeof(Game).GetMethod("OpenShop", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(xg, null);

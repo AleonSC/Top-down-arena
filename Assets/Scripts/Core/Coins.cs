@@ -25,8 +25,7 @@ namespace Arena
         const float CoinHoverRange = 14f;
         public const int MaxCoinsPerKill = 6;
         /// Vector pickups (Docs/VectorBuilding.md): a rare drop that adds vectors to whoever collects it. A normal kill drops one
-        /// 1 time in VectorDropChance, an elite 1 in 8 (a big one), a boss always (a big one). It never despawns and waits while
-        /// your stock is full.
+        /// 1 time in VectorDropChance, an elite 1 in 8 (a big one), a boss always (a big one). It never despawns.
         public const int VectorDropSmall = 6, VectorDropBig = 12, VectorDropChance = 60;
         readonly List<int> scratchCoinsGone = new List<int>();
         readonly List<int> lootOwners = new List<int>();
@@ -50,8 +49,7 @@ namespace Arena
         static bool CanTake(Player p, int owner) => owner == 0 || owner == p.Id;
 
         /// Host, as the next wave starts (Docs/RoundFlow.md step 4): every player's own coins, vector pickups and unclaimed chest cards
-        /// still lying about go straight to them, so readying early loses nothing. A vector pickup waits while its player's stock is
-        /// full (as on the floor); a card that no longer fits their build is thrown away. Health orbs and Magnets stay where they are,
+        /// still lying about go straight to them, so readying early loses nothing. A card that no longer fits their build is thrown away. Health orbs and Magnets stay where they are,
         /// and so does anything anyone's (Owner 0). The app shows "+n GOLD" from the coins it saw go (LootSweepLook.cs).
         void SweepFloorLoot()
         {
@@ -63,13 +61,9 @@ namespace Arena
                 if (c.Owner == 0 || !Players.TryGetValue(c.Owner, out p))
                     continue;
                 if (c.Vec)
-                {
-                    if (p.Vectors >= p.VectorCap)
-                        continue;
                     AddVectors(p, c.Value);
-                }
                 else
-                    p.Gold += c.Value;
+                    p.Vectors += c.Value;
                 gone.Add(c.Id);
             }
             foreach (int id in gone)
@@ -103,7 +97,7 @@ namespace Arena
         {
             foreach (int owner in LootOwners())  // (a full copy each)
             {
-                int gold = (int)Math.Round(e.Def.Xp * (e.Elite ? 3 : 1) * GoldPerXp);  // (not scaled by Pace, unlike the Bazaar's GrantGold: the owner's choice, Nov 2026; this rate felt right in play)
+                int gold = (int)Math.Round(e.Def.Xp * (e.Elite ? 3 : 1) * VectorsPerXp);  // (not scaled by Pace, unlike the Bazaar's GrantGold: the owner's choice, Nov 2026; this rate felt right in play)
                 int n = 0;
                 while (gold > 0)
                 {
@@ -124,19 +118,11 @@ namespace Arena
             DropVectorAt(e.Pos, big ? VectorDropBig : VectorDropSmall);
         }
 
-        /// A vector pickup worth value, dropped a little way from pos (no copy for a player whose stock is full).
+        /// A vector pickup worth value, dropped a little way from pos (a copy each).
         void DropVectorAt(V2 pos, int value)
         {
-            foreach (int owner in LootOwners())  // (a full copy each)
-                if (!VectorsFull(owner))
-                    AddCoin(owner, value, true, pos, 10f, 14f);
-        }
-
-        /// Host: this owner's stock is at the cap, so new vector drops skip them (ones already lying wait, Coins.cs TickCoins).
-        bool VectorsFull(int owner)
-        {
-            Player p;
-            return owner != 0 && Players.TryGetValue(owner, out p) && p.Vectors >= p.VectorCap;
+            foreach (int owner in LootOwners())
+                AddCoin(owner, value, true, pos, 10f, 14f);
         }
 
         void TickCoins(float dt)
@@ -154,7 +140,7 @@ namespace Arena
                 }
                 Player hover = null;
                 foreach (var p in Players.Values)
-                    if (!p.Downed && !p.IsBot && CanTake(p, c.Owner) && (!c.Vec || p.Vectors < p.VectorCap) && p.AimAt.CloserThan(c.Pos, CoinHoverRange + c.Radius))
+                    if (!p.Downed && !p.IsBot && CanTake(p, c.Owner) && p.AimAt.CloserThan(c.Pos, CoinHoverRange + c.Radius))
                     {
                         hover = p;
                         break;
@@ -167,12 +153,12 @@ namespace Arena
                 }
                 Player nearest = null;
                 foreach (var p in Players.Values)  // a switched-on Magnet (Gadgets.cs) pulls it from anywhere, ahead of anyone's reach
-                    if (CanTake(p, c.Owner) && MagnetOn(p) && (!c.Vec || p.Vectors < p.VectorCap) && (nearest == null || p.Pos.DistanceSq(c.Pos) < nearest.Pos.DistanceSq(c.Pos)))
+                    if (CanTake(p, c.Owner) && MagnetOn(p) && (nearest == null || p.Pos.DistanceSq(c.Pos) < nearest.Pos.DistanceSq(c.Pos)))
                         nearest = p;
                 bool pulled = nearest != null;
                 if (!pulled)
                     foreach (var p in Players.Values)
-                        if (!p.Downed && CanTake(p, c.Owner) && (!c.Vec || p.Vectors < p.VectorCap) && p.Pos.CloserThan(c.Pos, CoinMagnetRange) &&
+                        if (!p.Downed && CanTake(p, c.Owner) && p.Pos.CloserThan(c.Pos, CoinMagnetRange) &&
                             (nearest == null || p.Pos.DistanceSq(c.Pos) < nearest.Pos.DistanceSq(c.Pos)))
                             nearest = p;
                 if (nearest == null)
@@ -198,7 +184,7 @@ namespace Arena
             }
             else
             {
-                p.Gold += c.Value;
+                p.Vectors += c.Value;
                 BroadcastFx(FxKind.Spark, c.Pos, Rgba.Gold, 12f, 0.25f, Sfx.Pickup);
             }
         }

@@ -85,17 +85,16 @@ namespace Arena
 
         // --- Vectors (Docs/VectorBuilding.md, step 1) ------------------------------------------------------------
 
-        /// Each player's drawing budget: 1 vector = 1 tile of new wall (Expansion.Cost). Start with VectorStart, hold up to VectorCap
-        /// (VectorCapBase for now), +VectorWaveGain for each cleared wave, a 1-vector pickup every VectorKillEvery kills, and a cleared boss wave
-        /// refills everyone to the cap and VectorBossBonus on top.
-        public const int VectorStart = 40, VectorCapBase = 70, VectorWaveGain = 8, VectorBossBonus = 20, VectorKillEvery = 8;
+        /// Vectors, the one currency (Docs/OneCurrency.md; no cap). In the Expanding arena everyone starts with VectorStart, gains
+        /// +VectorWaveGain for each cleared wave, and a cleared boss wave tops everyone up to VectorBossFloor (the old cap of 70 + 20).
+        public const int VectorStart = 40, VectorWaveGain = 8, VectorBossFloor = 90;
 
-        /// Host: gains stop at the cap (a stock already above it, from a boss, is left alone).
+        /// Host: vectors from the Expanding arena's own sources (waves, Architect, Stashes, vector pickups).
         void AddVectors(Player p, int n)
         {
             n = Draftsman(p, n);  // the Engineer's passive: +25% (Engineer.cs)
-            if (n > 0 && p.Vectors < p.VectorCap)
-                p.Vectors = Math.Min(p.VectorCap, p.Vectors + n);
+            if (n > 0)
+                p.Vectors += n;
         }
 
         /// Host, when a wave is cleared: a boss wave refills everyone (downed too), any other gives a few.
@@ -109,26 +108,15 @@ namespace Arena
             DropWaveCards(boss);  // Pieces.cs
             foreach (var p in Players.Values)
             {
-                p.VectorCap = VectorCapBase + p.Stats.VectorCap;
                 if (boss)
-                    p.Vectors = Math.Max(p.Vectors, p.VectorCap + VectorBossBonus);
+                    p.Vectors = Math.Max(p.Vectors, VectorBossFloor);
                 else
                     AddVectors(p, LongLegs ? VectorWaveGain / 2 : VectorWaveGain);  // (a Campaign has twice the waves)
             }
         }
 
-        /// Host, on a kill: every VectorKillEvery kills a player has made drop a small vector pickup where the enemy fell (Coins.cs;
-        /// the killer's own, like their copy of any vector pickup).
-        void GrantVectorKill(Player killer, V2 at)
-        {
-            if (ExpandingOn && killer != null && killer.Run.Kills > 0 && killer.Run.Kills % VectorKillEvery == 0 && !VectorsFull(killer.Id))
-                AddCoin(killer.Id, 1, true, at, 10f, 14f);  // (the killer's own reward: theirs alone, not a copy each)
-        }
-
         void SyncVectors(NetSync s, Player p)
         {
-            s.Short(ref p.Vectors);
-            s.Short(ref p.VectorCap);
             for (int i = 0; i < p.Hand.Length; i++)
                 s.Short(ref p.Hand[i]);  // room cards (Pieces.cs): 2 bytes, a shape card carries its modifiers in its code
         }
@@ -190,7 +178,6 @@ namespace Arena
                     return InMedicRoom(p);
                 case ShopAction.Sell:
                 case ShopAction.RoomKit:
-                case ShopAction.Vectors:
                     return InShopRoom(p);
                 case ShopAction.BuyBuild:
                     return InBlackMarketRoom(p);
@@ -731,10 +718,8 @@ namespace Arena
         /// Host, saving the run: this player's vectors and shop room shelf.
         static void SaveExpansionSeat(Player p, SeatSave seat)
         {
-            seat.Vectors = p.Vectors;
             for (int i = 0; i < Market.Count; i++)
                 seat.Stash[i] = p.Stash[i];
-            seat.VectorCap = p.VectorCap;
             seat.MapSpent = p.MapSpent;
             foreach (var c in p.Hand)
                 if (c != 0) seat.Hand.Add(c);
@@ -797,12 +782,7 @@ namespace Arena
                 if (!ResumeSeats.TryGetValue(p.Id, out idx) || idx < 0 || idx >= save.Seats.Count)
                     continue;
                 var s = save.Seats[idx];
-                if (s.Vectors >= 0)
-                {
-                    p.Vectors = s.Vectors;
-                    p.VectorCap = Math.Max(VectorCapBase, s.VectorCap);
-                    p.MapSpent = Math.Max(0, s.MapSpent);
-                }
+                p.MapSpent = Math.Max(0, s.MapSpent);  // (the vectors themselves: RunSaves.cs)
                 for (int i = 0; i < MaxShelf; i++)
                 {
                     string name = i < s.Shelf.Count ? s.Shelf[i] : "";

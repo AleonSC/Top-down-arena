@@ -149,9 +149,7 @@ namespace Arena
         {
             LobbyKit.Heading(r.x + 12f, r.y + 10f, r.width - 24f, "Wallet", null, FxCalm);
             float tw = (r.width - 36f) / 2f;
-            HoloTile(new Rect(r.x + 12f, r.y + 46f, tw, 64f), me.Gold.ToString(), "Gold");
-            bool expanding = game.ExpandingOn;
-            HoloTile(new Rect(r.x + 24f + tw, r.y + 46f, tw, 64f), expanding ? me.Vectors + " / " + me.VectorCap : "—", "Vectors",new Color(0.55f, 0.9f, 1f));
+            HoloTile(new Rect(r.x + 12f, r.y + 46f, tw * 2f + 12f, 64f), me.Vectors.ToString(), "Vectors", new Color(0.55f, 0.9f, 1f));  // (the one currency: Docs/OneCurrency.md)
             var rows = new string[,]
             {
                 { "Revive token", me.ReviveToken ? "1" : "0" },

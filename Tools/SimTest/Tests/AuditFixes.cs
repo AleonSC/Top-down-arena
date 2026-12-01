@@ -103,7 +103,7 @@ static partial class Program
         var boss = new Enemy { Def = Defs.Get(EnemyType.Warden), Pos = at };
         drop.Invoke(g, new object[] { boss });
         int gold = g.Coins.Values.Where(k => !k.Vec).Sum(k => k.Value), coins = g.Coins.Values.Count(k => !k.Vec);
-        int want = (int)Math.Round(boss.Def.Xp * Game.GoldPerXp);
+        int want = (int)Math.Round(boss.Def.Xp * Game.VectorsPerXp);
         Console.WriteLine("  audit: boss drops {0} gold in {1} coins (want {2})", gold, coins, want);
         Check(gold == want && coins <= Game.MaxCoinsPerKill, "a boss kill drops all its gold in at most 6 coins");
 

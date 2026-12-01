@@ -163,7 +163,7 @@ static partial class Program
         g.CurrentPath = PathId.Bazaar; g.PathFrom = 6; g.PathTo = 9; g.Wave = 9; g.BossSlot = false;
         for (int f = 0; f < 60 * 20 && !(g.State == MatchState.Fighting && g.Enemies.Count > 0); f++) Step(host, dt);
         foreach (var e in g.Enemies.Values) e.Hp = 0f;
-        me.Gold = 300;
+        me.Vectors = 300;
         int taken = me.Taken.Count;
         cleared.Invoke(g, null);
         bool opened = false;

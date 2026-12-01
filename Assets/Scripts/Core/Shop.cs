@@ -10,7 +10,7 @@ namespace Arena
     /// gold to teammates. There's no timer: the shop closes when everyone has clicked Done (the host can close it
     /// after a minute), and each player's leftover gold becomes their XP. Host-authoritative: clients send
     /// Msg.Shop requests and see the result in the snapshot.
-    public enum ShopAction : byte { Buy, Restock, Sell, Heal, Revive, Done, Give, Close, RoomKit, Vectors, BuyBuild, BuyCard, BuyMod }  // (BuyCard: retired, the Black Market's old card shelf; BuyBuild: the Black Market, arg = BuildKind; BuyMod: the Arms Dealer, arg = upgrade id)
+    public enum ShopAction : byte { Buy, Restock, Sell, Heal, Revive, Done, Give, Close, RoomKit, Vectors, BuyBuild, BuyCard, BuyMod }  // (Vectors: retired, the Black Market's vector pack; BuyCard: retired, the Black Market's old card shelf; BuyBuild: the Black Market, arg = BuildKind; BuyMod: the Arms Dealer, arg = upgrade id)
 
     public class ShopNotice
     {
@@ -23,28 +23,30 @@ namespace Arena
         public const int ShelfSize = 3;                 // the first stock: two upgrades, then a legendary or a weapon mod
         public const int StockSize = 2;                 // each Add stock: an upgrade and a legendary or weapon mod (turn about)
         public const int MaxShelf = 31;                 // the most cards a shelf holds (a bit each in ShelfSold); Add stock has no limit: past this, old cards drop off
-        public const float GoldPerXp = 0.3f;            // gold dropped per point of XP a kill gives
-        public const float GoldToXp = 1f;               // XP per leftover gold when the shop closes
+        public const float VectorsPerXp = 0.12f;        // vectors dropped per point of XP a kill gives (the old 0.3 gold ÷ 2.5)
+        public const float VectorToXp = 2.5f;           // XP per leftover vector when the Bazaar closes (the old 1 per gold)
         public const float ShopHostCloseAfter = 60f;    // the host can close the shop for everyone after this long
-        public const int HealPrice = 40, RevivePrice = 120, RoomKitPrice = 200;
-        public const int VectorPackPrice = 50, VectorPack = 20;  // the Black Market's vector pack (Expanding arena; may go past the cap)
+        public const int HealPrice = 16, RevivePrice = 48, RoomKitPrice = 80;
+
+        /// One currency (Docs/OneCurrency.md): an old gold amount in vectors (÷ 2.5, rounded; old saves).
+        public static int GoldToVectors(int gold) => gold <= 0 ? 0 : (gold * 2 + 2) / 5;
         const float TokenReviveTime = 2f;               // a revive token gets you up this long after you go down
 
         public bool ShopOpen;      // the Bazaar's shop is open (replicated)
         public float ShopT;        // how long it's been open (replicated)
-        public readonly List<ShopNotice> ShopNotices = new List<ShopNotice>();  // "Mira gave you 40 gold" (local)
+        public readonly List<ShopNotice> ShopNotices = new List<ShopNotice>();  // "Mira gave you 16 vectors" (local)
 
         public static int Price(int upgrade)
         {
             switch (Upgrades.All[upgrade].Rarity)
             {
-                case Rarity.Common: return 40;
-                case Rarity.Uncommon: return 60;
-                case Rarity.Rare: return 100;
-                case Rarity.VeryRare: return 160;
-                case Rarity.Mod: return 200;
-                case Rarity.Milestone: return 240;
-                default: return 280;  // legendary
+                case Rarity.Common: return 16;
+                case Rarity.Uncommon: return 24;
+                case Rarity.Rare: return 40;
+                case Rarity.VeryRare: return 64;
+                case Rarity.Mod: return 80;
+                case Rarity.Milestone: return 96;
+                default: return 112;  // legendary
             }
         }
 
@@ -52,7 +54,7 @@ namespace Arena
         public static int SellPrice(int upgrade) => Price(upgrade) / 2;
 
         /// "Gold instead" on a level-up offer: gold now, scaling with the wave, for taking no card.
-        public const int GoldInsteadBase = 20, GoldInsteadPerWave = 2;
+        public const int GoldInsteadBase = 8, GoldInsteadPerWave = 1;
         public const int GoldInsteadIndex = 255;        // Msg.Pick's index for "gold instead"
         public static int GoldInsteadAmount(int wave) => GoldInsteadBase + GoldInsteadPerWave * Math.Max(0, wave);
 
@@ -62,8 +64,8 @@ namespace Arena
         /// Level-up offers can be swapped for gold; boss rewards, mods, milestones and prizes can't.
         public bool CanGoldInstead(Player p) => p != null && p.Offer != null && !p.OfferLegendary && !p.OfferMod && !p.OfferCards && !p.OfferMilestone && !p.OfferPrize && GoldUseful;
 
-        /// Add stock: the price of the next one (25, then +25 each time).
-        public static int RestockPrice(Player p) => 25 + 25 * Math.Min(p.Restocks, 255);
+        /// Add stock: the price of the next one (10, then +10 each time).
+        public static int RestockPrice(Player p) => 10 + 10 * Math.Min(p.Restocks, 255);
 
         /// How many cards are on a player's shelf now: the first stock, plus StockSize per Add stock (MaxShelf at most).
         public static int ShelfCount(Player p) => Math.Max(0, Math.Min(MaxShelf, p.ShelfLen));
@@ -87,11 +89,11 @@ namespace Arena
         /// Host: a kill on the Bazaar's waves gives every player the same gold.
         void GrantGold(Enemy e)
         {
-            int gold = (int)Math.Round(e.Def.Xp * (e.Elite ? 3 : 1) * GoldPerXp * Pace);  // (a Campaign: half, twice the waves)
+            int gold = (int)Math.Round(e.Def.Xp * (e.Elite ? 3 : 1) * VectorsPerXp * Pace);  // (a Campaign: half, twice the waves)
             if (gold <= 0)
                 return;
             foreach (var p in Players.Values)
-                p.Gold += gold;
+                p.Vectors += gold;
             BroadcastFx(FxKind.Spark, e.Pos, Rgba.Gold, 14f, 0.35f, Sfx.None);
         }
 
@@ -204,18 +206,18 @@ namespace Arena
                     if (!shopping || arg < 0 || arg >= ShelfCount(p) || Sold(p, arg) || p.Shelf[arg] < 0)
                         return;
                     int u = p.Shelf[arg], price = Price(u);
-                    if (p.Gold < price || !Upgrades.Available(u, OfferFor(p)))
+                    if (p.Vectors < price || !Upgrades.Available(u, OfferFor(p)))
                         return;
-                    p.Gold -= price;
+                    p.Vectors -= price;
                     p.ShelfSold |= 1 << arg;
                     GrantUpgrade(id, u);
                     DoLog(p.Role + " bought " + Upgrades.All[u].Name + " for " + price);
                     break;
                 }
                 case ShopAction.Restock:
-                    if (!shopping || p.Gold < RestockPrice(p))
+                    if (!shopping || p.Vectors < RestockPrice(p))
                         return;
-                    p.Gold -= RestockPrice(p);
+                    p.Vectors -= RestockPrice(p);
                     while (ShelfCount(p) + StockSize > MaxShelf)
                         DropShelfCard(p);
                     RollStock(p, ShelfCount(p), StockSize - 1, p.Restocks % 2 == 1);  // Add stock: two more cards after the ones already there
@@ -225,7 +227,7 @@ namespace Arena
                 case ShopAction.Sell:
                     if (!shopping || arg < 0 || arg >= Upgrades.All.Length || !p.Taken.Contains(arg))
                         return;
-                    p.Gold += SellPrice(arg);
+                    p.Vectors += SellPrice(arg);
                     p.Taken.Remove(arg);
                     Recalc(p);
                     p.Hp = Math.Min(p.Hp, p.MaxHp);
@@ -233,35 +235,28 @@ namespace Arena
                     DoLog(p.Role + " sold " + Upgrades.All[arg].Name + " for " + SellPrice(arg));
                     break;
                 case ShopAction.Heal:
-                    if (!shopping || p.Gold < HealPrice || p.Downed || p.Hp >= p.MaxHp && p.Wound <= 0f)
+                    if (!shopping || p.Vectors < HealPrice || p.Downed || p.Hp >= p.MaxHp && p.Wound <= 0f)
                         return;
-                    p.Gold -= HealPrice;
+                    p.Vectors -= HealPrice;
                     p.Wound = 0f;  // the Medic's heal clears wounds too
                     p.Hp = p.MaxHp;
                     break;
                 case ShopAction.Revive:
-                    if (!shopping || p.Gold < RevivePrice || p.ReviveToken)
+                    if (!shopping || p.Vectors < RevivePrice || p.ReviveToken)
                         return;
-                    p.Gold -= RevivePrice;
+                    p.Vectors -= RevivePrice;
                     p.ReviveToken = true;
                     break;
                 case ShopAction.RoomKit:  // the Black Market sells a Floor kit to the team (Docs/RoomModifiers.md)
-                    if (!shopping || p.Gold < RoomKitPrice || !ExpandingOn || RoomTokens.Count >= Expansion.MaxTokens)
+                    if (!shopping || p.Vectors < RoomKitPrice || !ExpandingOn || RoomTokens.Count >= Expansion.MaxTokens)
                         return;
-                    p.Gold -= RoomKitPrice;
+                    p.Vectors -= RoomKitPrice;
                     GrantRoomToken(Expansion.FloorToken(expandSeed, Wave * 7 + id, Expanded, RoomTokens));
                     break;
-                case ShopAction.Vectors:  // the Black Market sells vectors (Expanding arena); a bought pack may go past the cap
-                    if (!shopping || p.Gold < VectorPackPrice || !ExpandingOn)
-                        return;
-                    p.Gold -= VectorPackPrice;
-                    p.Vectors += VectorPack;
-                    DoLog(p.Role + " bought " + VectorPack + " vectors");
-                    break;
                 case ShopAction.BuyBuild:  // the Black Market sells something to build into the buyer's stash (Market.cs)
-                    if (!shopping || !ExpandingOn || !Market.Valid(arg) || p.Gold < Market.Prices[arg] || p.Stash[arg] >= Market.StashMax)
+                    if (!shopping || !ExpandingOn || !Market.Valid(arg) || p.Vectors < Market.Prices[arg] || p.Stash[arg] >= Market.StashMax)
                         return;
-                    p.Gold -= Market.Prices[arg];
+                    p.Vectors -= Market.Prices[arg];
                     p.Stash[arg]++;
                     DoLog(p.Role + " bought a " + Market.Names[arg].ToLowerInvariant() + " for " + Market.Prices[arg]);
                     break;
@@ -275,11 +270,11 @@ namespace Arena
                 case ShopAction.Give:
                 {
                     Player to;
-                    int amount = Math.Min(arg2, p.Gold);
+                    int amount = Math.Min(arg2, p.Vectors);
                     if (arg == id || amount <= 0 || !Players.TryGetValue(arg, out to))
                         return;
-                    p.Gold -= amount;
-                    to.Gold += amount;
+                    p.Vectors -= amount;
+                    to.Vectors += amount;
                     to.ShopDone = false;  // giving to someone who's done reopens their shop, so they can choose
                     var w = Proto.Begin(Msg.ShopGift);
                     w.Write(id);
@@ -287,7 +282,7 @@ namespace Arena
                     w.Write(amount);
                     session.Broadcast(Proto.End(w));
                     GiftNotice(id, arg, amount);
-                    DoLog(p.Role + " gave " + to.Role + " " + amount + " gold");
+                    DoLog(p.Role + " gave " + to.Role + " " + amount + " vectors");
                     break;
                 }
                 case ShopAction.Close:
@@ -317,13 +312,13 @@ namespace Arena
             bool keep = ServiceRooms;
             foreach (var p in Players.Values)
             {
-                if (p.Gold > 0 && !keep)
+                if (p.Vectors > 0 && !keep)
                 {
-                    GrantXpTo(p, p.Gold * GoldToXp);
-                    DoLog(p.Role + ": " + p.Gold + " leftover gold -> XP");
+                    GrantXpTo(p, p.Vectors * VectorToXp);
+                    DoLog(p.Role + ": " + p.Vectors + " leftover vectors -> XP");
                 }
                 if (!keep)
-                    p.Gold = 0;
+                    p.Vectors = 0;
                 p.ShopDone = false;
                 if (!ServiceRooms)  // (the room shops keep a shelf until the next boss cycle)
                 {
@@ -374,9 +369,9 @@ namespace Arena
             if (!Players.TryGetValue(from, out a) || !Players.TryGetValue(to, out b))
                 return;
             if (to == MyId)
-                ShopNotices.Add(new ShopNotice { Text = a.Name + " gave you " + amount + " gold", Life = 3f });
+                ShopNotices.Add(new ShopNotice { Text = a.Name + " gave you " + amount + " vectors", Life = 3f });
             else if (from == MyId)
-                ShopNotices.Add(new ShopNotice { Text = "You gave " + b.Name + " " + amount + " gold", Life = 3f });
+                ShopNotices.Add(new ShopNotice { Text = "You gave " + b.Name + " " + amount + " vectors", Life = 3f });
             if (to == MyId || from == MyId)
                 Sounds.Add(Sfx.Pickup);
         }
@@ -407,8 +402,8 @@ namespace Arena
                     Shop(ShopAction.Done, 1);  // (the room shops: done unless it's walking to the vendor it wants, BotShopping.cs)
                 return;
             }
-            botShopIdle = me.Gold == botShopGold ? botShopIdle + 1 : 0;
-            botShopGold = me.Gold;
+            botShopIdle = me.Vectors == botShopGold ? botShopIdle + 1 : 0;
+            botShopGold = me.Vectors;
             if (botShopIdle >= 3)
             {
                 botShopIdle = 0;
@@ -417,7 +412,7 @@ namespace Arena
                 return;
             }
             bool hurt = !me.Downed && me.Hp < me.MaxHp;
-            if (hurt && me.Hp < me.MaxHp * 0.5f && me.Gold >= HealPrice && botShopIdle == 0)
+            if (hurt && me.Hp < me.MaxHp * 0.5f && me.Vectors >= HealPrice && botShopIdle == 0)
             {
                 Shop(ShopAction.Heal);
                 return;
@@ -426,7 +421,7 @@ namespace Arena
             float bestValue = 0f;
             for (int i = 0; i < ShelfCount(me); i++)
             {
-                if (me.Shelf[i] < 0 || Sold(me, i) || Price(me.Shelf[i]) > me.Gold || !Upgrades.Available(me.Shelf[i], OfferFor(me)))
+                if (me.Shelf[i] < 0 || Sold(me, i) || Price(me.Shelf[i]) > me.Vectors || !Upgrades.Available(me.Shelf[i], OfferFor(me)))
                     continue;
                 float score = BotCardScore(me, me.Shelf[i]);
                 float value = score / Price(me.Shelf[i]);  // worth per gold
@@ -443,11 +438,11 @@ namespace Arena
                 Shop(ShopAction.BuyMod, mod);
             else if (best >= 0 && botShopIdle < 2)
                 Shop(ShopAction.Buy, best);
-            else if (!me.ReviveToken && me.Gold >= RevivePrice && botShopIdle < 2)
+            else if (!me.ReviveToken && me.Vectors >= RevivePrice && botShopIdle < 2)
                 Shop(ShopAction.Revive);
-            else if (me.Gold >= RestockPrice(me) + 100 && me.Restocks < 3 && botShopIdle < 2)
+            else if (me.Vectors >= RestockPrice(me) + 40 && me.Restocks < 3 && botShopIdle < 2)
                 Shop(ShopAction.Restock);
-            else if (hurt && me.Hp < me.MaxHp * 0.85f && me.Gold >= HealPrice)
+            else if (hurt && me.Hp < me.MaxHp * 0.85f && me.Vectors >= HealPrice)
                 Shop(ShopAction.Heal);
             else
             {
@@ -460,7 +455,7 @@ namespace Arena
 
         void SyncShop(NetSync s, Player p)
         {
-            s.Int(ref p.Gold);
+            s.Int(ref p.Vectors);
             s.Bool(ref p.ShopDone);
             s.Bool(ref p.ReviveToken);
             s.Bool(ref p.SecondWind);  // Modifiers.cs

@@ -673,7 +673,7 @@ namespace Arena
                 case ChestKind.Gold:
                     if (remote)
                         foreach (var pl in Players.Values)
-                            pl.Gold += ChestGold + ChestGoldPerWave * Math.Max(1, Wave);
+                            pl.Vectors += ChestGold + ChestGoldPerWave * Math.Max(1, Wave);
                     else
                         DropGoldBurst(c.Pos, ChestGold + ChestGoldPerWave * Math.Max(1, Wave));  // (each player's own burst, the same gold each as before)
                     break;
@@ -727,7 +727,7 @@ namespace Arena
         }
 
         /// A Gold chest's payout per player (spilled as coins anyone can pick up), and how many coins it spills.
-        public const int ChestGold = 40, ChestGoldPerWave = 4, ChestGoldCoins = 14;
+        public const int ChestGold = 16, ChestGoldPerWave = 2, ChestGoldCoins = 8;  // (vectors: Docs/OneCurrency.md)
 
         /// A chest item's colour: an upgrade's rarity, the Buildables pink, the piece orange.
         public static Rgba LootInk(Loot l) => l.Kind == LootKind.Build ? new Rgba(1f, 0.4f, 0.72f) : l.Kind == LootKind.Card ? new Rgba(1f, 0.55f, 0.3f)

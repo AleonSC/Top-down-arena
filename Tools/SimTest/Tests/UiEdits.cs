@@ -68,7 +68,7 @@ static partial class Program
         s.HostOffline(Role.Tank, Kit.Soldier, 0, 0, 1);
         var g = s.Game;
         g.HostStart();
-        g.Me.Gold = 345;
+        g.Me.Vectors = 345;
         g.State = MatchState.Intermission;
         Check(UiTokens.Fill("{gold} {players} {level}", g) == "345 2 1", "values read the game (" + UiTokens.Fill("{gold} {players} {level}", g) + ")");
         Check(UiShow.Holds(g, true, "") && UiShow.Holds(g, true, "break party host") && !UiShow.Holds(g, true, "fight") && !UiShow.Holds(g, false, "host") && UiShow.Holds(g, true, "!solo, break"),
