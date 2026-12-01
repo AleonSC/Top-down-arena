@@ -297,6 +297,9 @@ namespace Arena
         /// 0 before `from` along the stream, easing up to 1 at its end (smoothstep): for fading a band's tail.
         static float FtTail(float k, float from) { float x = Mathf.Clamp01((k - from) / (1f - from)); return x * x * (3f - 2f * x); }
 
+        /// `start` at the nozzle, easing up to 1 by `to` along the stream (smoothstep): for a band growing out of the nozzle.
+        static float FtHead(float k, float to, float start) { float x = Mathf.Clamp01(k / to); return start + (1f - start) * x * x * (3f - 2f * x); }
+
         void FtBand(V2[] c, System.Func<float, float> half, Rgba col, System.Func<float, float> alpha)
         {
             V2 pl = default(V2), pr = default(V2);
@@ -385,9 +388,9 @@ namespace Arena
             {
                 case WeaponId.Flamethrower:
                 {
-                    // no hard cut at the end: the bands thin and fade over the last stretch into a soft glow
-                    FtBand(c, k => 13f * (1f - 0.35f * FtTail(k, 0.55f)), FtFireHaze, k => 0.18f * (1f - FtTail(k, 0.55f)));
-                    FtBand(c, k => 6f * (1f - 0.5f * FtTail(k, 0.65f)), FtFire, k => 0.5f * (1f - FtTail(k, 0.65f)));
+                    // no hard cuts: the bands grow out of the nozzle, then thin and fade over the last stretch into a soft glow
+                    FtBand(c, k => 13f * FtHead(k, 0.3f, 0.15f) * (1f - 0.35f * FtTail(k, 0.55f)), FtFireHaze, k => 0.18f * FtHead(k, 0.3f, 0f) * (1f - FtTail(k, 0.55f)));
+                    FtBand(c, k => 6f * FtHead(k, 0.2f, 0.3f) * (1f - 0.5f * FtTail(k, 0.65f)), FtFire, k => 0.5f * FtHead(k, 0.15f, 0.2f) * (1f - FtTail(k, 0.65f)));
                     FtBand(c, k => 2f * (1f - 0.6f * FtTail(k, 0.7f)), FtFireCore, k => 0.8f * (1f - FtTail(k, 0.7f)));
                     var tip = c[Game.FtSegs - 2];
                     GradDisc(tip, 16f, FtFire.WithAlpha(0.22f), FtFireHaze.WithAlpha(0f), 14);
