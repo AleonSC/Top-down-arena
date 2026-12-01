@@ -261,6 +261,25 @@ static partial class Shot {
       var thrown = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.ThrownScythe, me, me.Pos + new V2(220f, -110f), 2f, false });
       thrown.Disp = thrown.Pos;
     }
+    if (Environment.GetEnvironmentVariable("COLOSSUSLOOT") != null) {
+      // The Colossus's legendaries: the Stone Sentinel winding up a stomp behind you, Meteor Call's meteors coming down
+      // (one landed: its pillar), and a Fault Line crack about to erupt along your last dodge.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Stone Sentinel")); host.Game.GrantUpgrade(1, UL("Meteor Call")); host.Game.GrantUpgrade(1, UL("Fault Line"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(640f, 480f); me.Aim = -0.2f; me.AimAt = me.Pos + V2.FromAngle(me.Aim) * 300f;
+      var foes = new System.Collections.Generic.List<Enemy>(host.Game.Enemies.Values);
+      for (int i = 0; i < foes.Count; i++) { foes[i].Pos = foes[i].Disp = me.Pos + V2.FromAngle(-0.2f + 0.5f * (i - 1)) * (300f + 30f * i); }
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.StoneSentinel) { m.Pos = m.Disp = me.Pos + new V2(-70f, 30f); m.Aim = -0.4f; m.Wind = float.Parse(Environment.GetEnvironmentVariable("COLOSSUSLOOT") == "1" ? "0.7" : Environment.GetEnvironmentVariable("COLOSSUSLOOT")); }
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      System.Func<ZoneKind, V2, float, float, float, Zone> Z = (k, at, r, dur, left) => { var z = (Zone)az.Invoke(host.Game, new object[] { k, me, at, r, dur }); z.T = left; return z; };
+      V2 mid = me.Pos + new V2(330f, -40f);
+      Z(ZoneKind.MeteorCall, mid + new V2(-40f, -90f), Game.MeteorCallR, 1.25f, 0.9f).Aim = -1.9f;
+      Z(ZoneKind.MeteorCall, mid + new V2(70f, 60f), Game.MeteorCallR, 1.5f, 0.25f).Aim = -1.3f;
+      Z(ZoneKind.CaveIn, mid, Game.CaveInR, Game.CaveInTime, 5.2f).Aim = 0.4f;
+      var crack = Z(ZoneKind.FaultLine, me.Pos + new V2(-40f, 150f), 160f, Game.FaultWait, 0.15f); crack.Aim = -0.15f;
+    }
     if (Environment.GetEnvironmentVariable("IMPLODE") != null) {
       // Implosion: the cursor on an enemy (its target marker), and implosions going off at IMPLODE=<0..1> of the way through.
       me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.Implosion); me.Kit = Kit.Hemomancer; host.Game.Bot = false;

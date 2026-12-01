@@ -1405,6 +1405,21 @@ namespace Arena
                 ".....kk.....",
                 ".....k......",
             },
+            ["meteorcall"] = new[]
+            {
+                "..........o.",
+                "........oy..",
+                "......oyy...",
+                "....kMMy....",
+                "...kMmmMk...",
+                "...MmoymM...",
+                "...MmyomM...",
+                "...kMmmMk...",
+                "....kMMk....",
+                "............",
+                ".GGG.mm.GGG.",
+                "GGGGmMMmGGGG",
+            },
             ["royaldive"] = new[]
             {
                 "..y..y..y...",

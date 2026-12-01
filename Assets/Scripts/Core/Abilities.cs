@@ -243,6 +243,9 @@ namespace Arena
                 case AbilityId.RoyalDive:
                     StartRoyalDive(p, target, pw, cap);  // QueenLoot.cs
                     break;
+                case AbilityId.MeteorCall:
+                    CastMeteorCall(p, target, cap);  // ColossusLoot.cs
+                    break;
                 case AbilityId.ScytheThrow:
                     ThrowScythe(p, target, pw, cap);  // ReaperLoot.cs
                     break;

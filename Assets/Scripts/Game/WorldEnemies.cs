@@ -62,6 +62,8 @@ namespace Arena
             var d = z.Def;
             var c = d.Color;
             float timeLeft = MathX.Clamp01(z.T / Mathf.Max(0.01f, z.Duration));
+            if (DrawLateZone(z, t))
+                return;  // the last six bosses' legendaries (LateLootLook.cs)
             switch (z.Kind)
             {
                 case ZoneKind.Meteor:  // warning circle that fills in while the meteor falls (ElementalistLooks.cs)
@@ -499,6 +501,8 @@ namespace Arena
                 DrawThrall(m, t);  // ForcePactLook.cs
                 return;
             }
+            if (DrawLateMinion(m, t))
+                return;  // the last six bosses' legendaries (LateLootLook.cs)
             if (m.Kind == MinionKind.WardenGuard)
             {
                 DrawWardenGuard(m, t);  // WardenLook.cs

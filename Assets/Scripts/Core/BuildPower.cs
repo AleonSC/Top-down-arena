@@ -22,7 +22,7 @@ namespace Arena
             float projectiles = (1f + 0.4f * s.ExtraShots) * (1f + 0.3f * s.Fan);  // measured: a Multishot pick ~+40%, a Barrage pick ~+20-40%
             float crits = 1f + Math.Min(1f, s.CritChance);
             float bossCards = (1f + 0.2f * s.ExecuteBonus) * (1f + 0.2f * s.ReapBossBonus) * (1f + s.SlowedBonus) * (1f + 0.5f * s.BurnFrac);
-            float helpers = 1f + 0.2f * s.Guards + 0.15f * s.HiveDrones + 0.2f * s.TwinScythes + 0.1f * s.Bombers + (s.Searchlight > 0 ? 0.25f : 0f);
+            float helpers = 1f + 0.2f * s.Guards + 0.15f * s.HiveDrones + 0.2f * s.TwinScythes + 0.1f * s.Bombers + 0.12f * s.Sentinel + (s.Searchlight > 0 ? 0.25f : 0f);
             return dmg * rate * projectiles * crits * bossCards * helpers;
         }
 

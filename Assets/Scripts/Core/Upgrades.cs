@@ -114,6 +114,7 @@ namespace Arena
         MendingWeb,
         MendPulse,
         Meteor,
+        MeteorCall,  // the Colossus's legendary: a 2nd, 3rd or 4th ability (ColossusLoot.cs)
         MyDomain,  // the Tank Arcanist's second ultimate (MyDomain.cs), key 1 of the lobby's Ultimate row
         OctopusFamiliar,  // the Healer Summoner's 4th choice (OctopusFamiliar.cs), the lobby's 4th choice
         OniMask,  // the DPS Ninja's fourth ultimate (OniMask.cs), key 3 of the lobby's Ultimate row
@@ -393,6 +394,7 @@ namespace Arena
         // Legendary weapon upgrades from bosses.
         public int Guards, Searchlight, SplitShots;  // Warden's Guard companions and Searchlight stacks (Stun.cs)
         public int HiveDrones, Bombers;
+        public int Sentinel, FaultLine;         // the Colossus's Stone Sentinel and Fault Line stacks (ColossusLoot.cs)
         public int TwinScythes;                 // the Twin Reapers' Twin Scythes stacks (ReaperLoot.cs)
         public float ReapBelow, ReapBossBonus;  // Final Reap: reaps regular enemies below this health; more damage to bosses below 30% (ReaperLoot.cs)  // the Hive Queen's Hive Drones (how many) and Bomber Escort (bombers a launch) (QueenLoot.cs)
         public float Lifesteal, BroodChance, ExecuteBonus, CritChance, KillHeal, ImpactSplash, SlowOnHit, SlowedBonus;
@@ -507,6 +509,7 @@ namespace Arena
             Game.OniUltimates,  // (on its own line, as below)
             Game.GardenUltimates,  // (on its own line, as below)
             Game.ChaliceUltimates,  // (on its own line, as below)
+            Game.LateBossAbilities,  // the last six bosses' legendary abilities (LateLoot.cs)
             Game.OracleUltimates, Game.CatUltimates, Game.DomainUltimates,  // (on its own line, so parallel sessions appending to the line below don't clash)
             Game.UltimateAbilities, Game.WardenAbilities, Game.QueenAbilities, Game.ReaperAbilities, Game.SecondUltimates, Game.DogmaUltimates, Game.TankUltimates, Game.ColossusUltimates, Game.VortexUltimates, Game.BoltUltimates, Game.SpiritUltimates, Game.SupplyUltimates, Game.ArmorUltimates, Game.RocketUltimates, Game.OrbitalUltimates, Game.FireUltimates, Game.GloveUltimates, Game.RodentUltimates, Game.MammothUltimates, Game.BroodQueenUltimates, Game.TuskerUltimates, Game.HoneyUltimates, Game.RavagerUltimates, Game.BoilUltimates, Game.BallistaUltimates, Game.ExcaliburUltimates, Game.FpUltimates, Game.CraneUltimates, Game.AstralUltimates, Game.ArmUltimates, Game.StaticBubbleUltimates, Game.EyeUltimates, Game.ConduitUltimates, Game.HorseUltimates, Game.GolemUltimates, Game.SacrificeUltimates, Game.HeartbeatUltimates, Game.SwarmHeartUltimates, Game.BannerUltimates, Game.LanceRainUltimates, Game.GongUltimates, Game.PressUltimates, Game.FoamUltimates, Game.RitualUltimates));  // the classes' own, then the shared and boss-loot ones
 
@@ -779,7 +782,8 @@ namespace Arena
                 Apply = s => { s.Pierce += 1; s.DmgMult += 0.25f; } },  // (was 35%: the best card everywhere, Nov 30 balance audit)
 
         }, WeaponMods.Cards(), ClassAbilityCards(), Milestones(), VectorCards(), Game.SoldierCards, Game.ElementalistCards, Game.SummonerCards,
-            Game.KnightCards, Game.NinjaCards, Game.HemomancerCards, Game.EngineerCards, Game.SoldierCallingCards);
+            Game.KnightCards, Game.NinjaCards, Game.HemomancerCards, Game.EngineerCards, Game.SoldierCallingCards,
+            Game.LateBossCards);  // the last six bosses' legendaries (LateLoot.cs)
 
         /// After a boss: every weapon mod you can still take, to choose from.
         public static int[] ModOffer(OfferCtx c)

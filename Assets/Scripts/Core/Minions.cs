@@ -268,6 +268,7 @@ namespace Arena
 
         void TickMinions(float dt)
         {
+            TickLateLoot(dt);  // the last six bosses' legendaries (LateLoot.cs)
             // Summoner weapons keep their companions topped up; the totem staff plants totems.
             foreach (var p in Players.Values)
             {
@@ -468,6 +469,13 @@ namespace Arena
                 if (IsTitanLike(m.Kind))
                 {
                     TickTitan(m, owner, dt, speed, dmg, reach);  // Titan.cs
+                    continue;
+                }
+                bool lateGone;
+                if (MoveLateMinion(m, owner, dt, out lateGone))  // the last six bosses' legendaries (LateLoot.cs)
+                {
+                    if (lateGone)
+                        expired.Add(m);
                     continue;
                 }
                 if (m.Kind == MinionKind.HiveDrone)
@@ -811,6 +819,8 @@ namespace Arena
                     expired.Add(z);
                     continue;
                 }
+                if (TickLateZone(z, dt))
+                    continue;  // the last six bosses' legendaries (LateLoot.cs)
                 if (z.Kind == ZoneKind.MendingWeb)
                 {
                     TickWeb(z, dt);  // a band between two walls, not a circle (MendingWeb.cs)
@@ -1016,6 +1026,7 @@ namespace Arena
                     TurretBlow(z);  // the overheat blast (DeployableTurret.cs)
                 if (z.Kind == ZoneKind.Ward)
                     WardEnds(z);  // Ninja.cs
+                LateZoneEnds(z);  // the last six bosses' legendaries (LateLoot.cs)
                 if (z.Def.BlastDamage > 0f)  // the meteor lands
                 {
                     foreach (var e in FoesInCircle(z.Pos, z.Radius, by: z.Owner))
