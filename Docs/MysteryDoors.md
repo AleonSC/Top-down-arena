@@ -120,6 +120,7 @@ A hallway behind a door is now a **Relic Gauntlet** 40% of the time (`Mystery.Ga
 - A line of **3 cells** (`MysteryKind.Gauntlet`, always `TriI`, door on a short end), marked `Surprise == 1 + SurpriseShape.Gauntlet` (`RelicGauntlet.Mark`): bare floor, no layout walls, no enemies.
 - **Middle cell**: a faction relic on its pedestal (`RelicGauntlet.RelicFor`, any of the 20; a relic `MapNode`), safe floor. **Far end**: a chest node, the greedy prize.
 - **Near cell**: 4 void pits and two sweep lasers in anti-phase (`SweepPeriod` 4.4 s). **Far cell**: 4 void pits and a two armed spinning laser (`SpinPeriod` 7 s). 4 wall turrets in all (the normal room turrets, `RoomTraps.For`).
+- Each laser group goes off for `LaserOff` 2 s every `LaserCycle` 7 s (rails and spinner half a cycle apart; the last `LaserWarm` 0.7 s a harmless flicker) and tapers to a point at both ends (`Taper`, `Touches`: the hurt follows the shape).
 - A laser hurts `LaserDamage(wave)` (10 + 0.6 a wave), at most every 0.7 s a player (host, `TickRelicGauntlets`). Pits fall as usual (`Pits.cs`).
 - The beams are a pure function of a clock: the host's, sent at the end of `Msg.ExpandState` (protocol 460), kept on a client as an offset (`RelicGauntletClock`).
 - Files: `Core/RelicGauntlet.cs`, `Game/RelicGauntletLook.cs`; test `MysteryContentsTest` (suite `mysterydoor`); preview `GAUNTLET=<clock s> GRIDCORE=1 EXPANDMAP=0 [GAUNTLETAT=<u>] ZOOM=0.45` (`clip.sh ... GAUNTLET=0:7:0.1` for the animation).
