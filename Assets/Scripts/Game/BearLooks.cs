@@ -6,9 +6,10 @@ namespace Arena
 {
     /// The Bear Totem in style A, "Raked" (Docs/Mockups/bear-totem.html, the owner's pick), ported from the mockup's numbers
     /// (arena px = the mockup's canvas px). Drawing only, on each screen: hits, reach, bleed and timing are the game's own.
-    ///   - A claw on each hand: a fur-cuffed gauntlet with three ivory claws that stretches out as the arm swings. The first
-    ///     swipe is the left hand, raking across; the second is the right, raking back (DrawBearHands, from DrawPlayerModel).
-    ///     Which hand and how far along it is come from the swipe's own FxKind.Claw effect, so nothing is sent for it.
+    ///   - A claw on each hand: a fur-cuffed gauntlet with three ivory claws that stretches out as the arm swings. A rake one
+    ///     way is the left hand, the other way the right (DrawBearHands, from DrawPlayerModel): the Bear Hug's Hooks are one
+    ///     each, its Crush both at once from either side, and Frenzy's swipes take turns (Core/BearClaws.cs). Which hand and how
+    ///     far along it is come from the swipe's own FxKind.Claw effect, so nothing is sent for it.
     ///   - The claws' trail: three comet-shaped gouges that follow the claw tips, a red scar behind them and a few flicked
     ///     drops (DrawBearClawFx, from DrawEffect). With Visual effects off the old arcs are drawn (DrawClawFx).
     ///   - The totem itself, a carved bear-head medallion on the back, glowing warm on each rake.

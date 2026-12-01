@@ -963,6 +963,8 @@ namespace Arena
                 return;  // Blood Golem: Alt is Hurl Clot, the weapon's own is put away (BloodGolem.cs)
             if (LocalTide(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Blood Blast's Crimson Tide (BloodBlast.cs)
+            if (LocalFrenzy(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
+                return;  // the Bear Totem's Frenzy: a dash of swipes (BearClaws.cs)
             if (LocalZero(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Frost Lance's Absolute Zero (FrostLance.cs)
             if (LocalHeatDump(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
@@ -1488,6 +1490,11 @@ namespace Arena
             if (kind == WeaponAlt.Tide)
             {
                 HostTide(p, target);  // the Blood Blast's Alt (BloodBlast.cs)
+                return;
+            }
+            if (kind == WeaponAlt.Frenzy)
+            {
+                HostFrenzy(p, target);  // the Bear Totem's Alt (BearClaws.cs)
                 return;
             }
             if (kind == WeaponAlt.Tempest)

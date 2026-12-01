@@ -69,6 +69,7 @@ namespace Arena
             amount *= 1f - VgCover(p);  // Cover Ally (Vowguard.cs)
             amount *= 1f - NodArmor(p);  // the Nodachi's Storm wind-ups (Nodachi.cs)
             amount *= 1f - ClotCut(p);      // Blood Lash's Clot
+            amount *= 1f - FrenzyCut(p);    // the Bear Totem's Frenzy (BearClaws.cs)
             amount = PackSoak(p, amount);  // the Wolf Whistle's pack takes a share (WolfPack.cs)
             amount = LeashSoak(p, amount);  // Martyr's Leash sends a share down the chains (BloodLash.cs)
             amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (Ninja.cs)

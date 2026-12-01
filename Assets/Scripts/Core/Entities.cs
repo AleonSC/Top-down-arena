@@ -1265,6 +1265,7 @@ namespace Arena
         public int Light;                             // Lightbringer: its light gauge, hits landed toward a Radiant Noon or a Sunlance (replicated; Lightbringer.cs)
         public int Combo;                             // Twin Blades and Censer: the chain step last thrown, 1 to 5 (0: the next is the first), in the low 3 bits, and a count of steps thrown above them (replicated; your own game steps you forward when the count changes); ComboT: until the chain starts over (host)
         public float ComboT;
+        public float BearFrenzyT, BearFrenzyCd;  // host: the Bear Totem's Frenzy running (less damage taken) and its cooldown (BearClaws.cs)
         public byte KnuckleDashes;                    // Arc Knuckles: dashes and lunges started (the Rocket Dash, the Brawl stance's Pull Punch, Slip Dashes and the step in to a punch; replicated: your own game moves you when it changes)
         public V2 KnuckleDashTo;                      //   where the last one ends (replicated: the host picked it)
         public byte KnuckleStance;                    // Arc Knuckles: 0 Brawl, 1 Rocket (replicated; the weapon-action key swaps; ArcKnucklesBrawl.cs)

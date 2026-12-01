@@ -2471,10 +2471,16 @@ static partial class Shot {
           else fx(FxKind.HalberdStep, to, me.Id * 10 + hs, 0f, HalberdMotion.StepTotal(hs));
           break;
         }
-        case WeaponId.BearTotem:  // two claw swipes (left hand across, right hand back), a Bear beside you and the three enemies bleeding (BLEEDHITS=<stacks>, default 3)
+        case WeaponId.BearTotem:  // BEARSTEP=1|2 a Hook, 3 the Crush (default: both hands clapping in), frenzy Frenzy's swipes; a Bear beside you and the three enemies bleeding (BLEEDHITS=<stacks>, default 3); Core/BearClaws.cs
         {
-          foreach (int sd in new[] { 1, -1 })
-            gm.Effects.Add(new Effect { Kind = FxKind.Claw, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim + sd * 0.12f) * reach, Color = Game.BearClawColor, Radius = sd * 55f * MathX.Pi / 180f, T = st - (sd > 0 ? 0f : 0.12f), Dur = 0.2f });
+          string bs = Environment.GetEnvironmentVariable("BEARSTEP") ?? "3";
+          me.AegisT = 0f; me.BarrierT = 0f;  // (a clear look at the claws)
+          Action<float, float, float, float, float> claw = (aim, half, side, r, t0) =>
+            gm.Effects.Add(new Effect { Kind = FxKind.Claw, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(aim) * r, Color = Game.BearClawColor, Radius = side * half, T = st - t0, Dur = 0.2f });
+          float deg = MathX.Pi / 180f;
+          if (bs == "1" || bs == "2") claw(me.Aim, Game.BearHookArc / 2f * deg, bs == "1" ? -1f : 1f, reach, 0f);
+          else if (bs == "frenzy") { float gap = Game.FrenzyDash / (Game.FrenzySwipes + 1); for (int i = 0; i < 2; i++) claw(me.Aim, Game.FrenzyArc / 2f * deg, i == 0 ? 1f : -1f, Game.FrenzyReach, i * gap); }
+          else foreach (float sd in new[] { 1f, -1f }) claw(me.Aim - sd * Game.BearCrushArc / 4f * deg, Game.BearCrushArc / 4f * deg, sd, reach + Game.BearCrushReach, 0f);
           int hits = int.Parse(Environment.GetEnvironmentVariable("BLEEDHITS") ?? "3");
           foreach (var en in gm.Enemies.Values) if (!en.Def.IsBoss && (en.Pos - me.Pos).Length < 130f) { en.Bleeding = hits > 0; en.BleedHits = hits; }
           var bearAt = me.Pos + new V2(-60f, 70f);
