@@ -1383,6 +1383,7 @@ static partial class Shot {
     ShockwaveScene();  // SHOCK=<s since the cast> [SHOCKCAP=1] [FXOFF=1] (ShotShockwave.cs)
     CereScene();  // CERE=<plates>,<s since the last cast>[,1 hurt] (ShotCeremonial.cs)
     SenbonScene();  // SENBON=<needles>[,<s since the last cast>[,<enemies>]] [SENBONCAP=1] (ShotSenbon.cs)
+    SpriteStaffScene();  // SPRITESTAFF=<s> [SPRITEPATH=<file>] (ShotSpriteStaff.cs)
     HeliScene();  // HELI=<s since the cast> [HELICAP=1] [FXOFF=1] (ShotHeli.cs)
     OrbitalScene();  // ORBITAL=<s since the cast> [ORBCAP=1] [FXOFF=1] (ShotOrbital.cs)
     TankLookScene();  // TANKLOOK=<-1|0-2> (ShotTankLook.cs)
