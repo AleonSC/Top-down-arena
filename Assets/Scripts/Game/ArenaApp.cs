@@ -244,6 +244,7 @@ namespace Arena
 
         void Update()
         {
+            PerfUpdateBegin();  // F3: the performance recorder takes the frame that just ended (PerfReportUi.cs)
             TickFrameSystems();
             TickDesk();  // the 3D desk behind the menus (DeskScene.cs)
             var me = game.Me;
@@ -259,6 +260,7 @@ namespace Arena
             UpdateWorldKeys(me, menuUp);
             HandleEscAndEndKeys(me, menuUp);
             UpdateViews();  // F8, the view, first person's mouse look (Views/ViewMode.cs)
+            PerfUpdateEnd();
         }
 
         /// The game, the network, bots, sounds and every per-frame animation tick.
@@ -718,6 +720,7 @@ namespace Arena
 
         void FixedUpdate()
         {
+            long perfFrom = PerfMark();  // the step's time, network included, for the performance report (PerfReportUi.cs)
             session.Poll();
             var input = new PlayerInput
             {
@@ -748,6 +751,7 @@ namespace Arena
             game.FixedStep(Time.fixedDeltaTime * EndSpeed, input);
             partyBots.Step(session, Time.fixedDeltaTime);  // (PartyBots.cs)
             ShowcaseFixedStep(Time.fixedDeltaTime);  // the lobby's loadout preview (LobbyUi.cs)
+            PerfAddSim(perfFrom);
         }
 
         /// Forget the highlighted card whenever a new set of cards is shown.
@@ -824,6 +828,7 @@ namespace Arena
 
         void OnGUI()
         {
+            long perfFrom = PerfMark();  // (PerfReportUi.cs)
             UpdateLayout();
             Ui.Init();
             Ui.Alpha = 1f;  // a fade that was left unrestored (an early return or an error mid-draw) must not carry into this frame: it left the round windows' dark layer and the path cards invisible
@@ -922,12 +927,15 @@ namespace Arena
             DrawCabEdges();  // the cabinet menus' soft edges, over them (CrtWindows.cs)
             DrawSkipStatic();  // an intro just skipped: the channel flip over everything (SkipStatic.cs)
             DrawMenuCursor();  // the equipped crosshair over the menus (CursorLooks.cs)
+            DrawPerfRecorder();  // F3: the REC pill, then where the report went (PerfReportUi.cs)
             bool clicked = Ui.TakeClick();
             ClickLogEnd(clicked);
             if (Ui.EndHoverFrame() && sounds != null && !clicked)
                 sounds.PlayUiHover(Time.unscaledTime, fxReduced);  // the glassy tick when the mouse moves onto a button
             if (clicked && sounds != null)
                 sounds.PlayUiClick(Time.unscaledTime, session.Screen == AppScreen.Lobby);  // and the click when one is pressed (the lobby's: the settings tiles' light tick)
+
+            PerfAddGui(perfFrom);
         }
     }
 }
