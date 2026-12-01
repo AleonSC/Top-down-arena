@@ -118,7 +118,7 @@ namespace Arena
         GreatRend,
         GrimoireArc,  // the Grimoire's Chain arc jumping from Pos to Pos2 (Radius = which jump, 0 first; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
         GrimoireNova,  // the Grimoire's Nova ring round Pos (Radius = its reach; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
-        HalberdPoke,
+        HalberdRend,
         HalberdStep,
         HammerSlam,
         HammerStance,  // HammerStance: the Warhammer flipped to the other stance (Pos = the player, Pos2 = (id, the new stance)); HammerSwing: a Swing stance step, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 10 + step, Dur = HammerSwingMotion.StepTotal); HammerSwingHit: a step connecting (Pos = where, Pos2 = (id, step), Radius = enemies hit; Core/HammerSwing.cs, Game/HammerSwingLook.cs)
@@ -646,9 +646,8 @@ namespace Arena
         GustGateBoost,
         GustGateCast,
         HalberdChop,
-        HalberdLunge,
-        HalberdPike,
-        HalberdSet,
+        HalberdDrag,
+        HalberdRend,
         HalberdSweep,
         HalberdWheel,
         HallowedBladeCall,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -1676,12 +1675,12 @@ namespace Arena
         public float BbRam;                    // Bulwark Barrier: Ram soaked into the shield, 0-100 (replicated: the pips)
         public byte BbBashes;                  // Bulwark Barrier: Shield Bashes started (replicated; your own game dashes when it changes)
         public V2 BbBashTo;                    //   where the last one ends (replicated)
-        public bool HbSet;                     // Halberd: the pike is set, the weapon-action key held (replicated: the slow, the look; Halberd.cs)
-        public float HbPikeA;                  // Halberd: where the set pike points, turning on its own to the nearest enemy (replicated)
-        public bool HbHeld;                    // host: the Halberd's weapon-action key is down (the pike is set again after a stun)
-        public float HbPokeCd;                 // host: until the set pike can poke again
-        public int HbPokes, HbLunges;          // host: pokes and Pike Lunges so far (tests)
-        public float HbLungeCd;                // host: until letting go of the pike lunges again
+        public bool HbRend;                    // Halberd: the blade dragged along the floor, Ground Rend (replicated: the slow, the look; Halberd.cs)
+        public bool HbHeld;                    // host: the Halberd's weapon-action key is down
+        public float HbRendCd, HbRendT;        // host: until Ground Rend can start again; how long this drag has gone on
+        public readonly List<V2> HbCrack = new List<V2>();  // host: the crack cut so far, a point every Game.RendSeg px
+        public float HbCrackLen;               // host: its length
+        public int HbRends;                    // host: rends so far (tests)
         public bool BbHeld;                    // host: the weapon-action key is down (the Brace comes back up after a bash or a stun)
         public float BbMeleeT;                 // host: until a body leaning on the braced plate counts again (BulwarkMelee)
         public float BbLock, BbIdle, BbBlockT; // host: until the Brace can rise again, since it dropped (Ram drains after BbRamHold), until a block can sound again
@@ -1881,7 +1880,7 @@ namespace Arena
         public float RiotT;  // Riot Gear: seconds until the shield is back, 0 = ready (RiotGear.cs)
         public readonly AbilitySlot[] Slots = { new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot() };  // Upgrades.SlotCount
 
-        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (RapierGuard ? Game.RapierStanceSlow : 1f) * (KusariWhirl ? Game.KusariWhirlSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (FlZeroT > Game.ZeroDur - Game.ZeroCharge ? Game.ZeroSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (HbSet ? Game.PikeSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (TpLaserT > 0f ? Game.TpLaserSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this);
+        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (RapierGuard ? Game.RapierStanceSlow : 1f) * (KusariWhirl ? Game.KusariWhirlSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (FlZeroT > Game.ZeroDur - Game.ZeroCharge ? Game.ZeroSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (HbRend ? Game.RendSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (TpLaserT > 0f ? Game.TpLaserSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this);
         public float BarrierRadius => Game.BarrierRadius * Stats.BarrierRadiusMult;
         public float AuraRange => Game.AuraRange * Stats.AuraRangeMult;
     }

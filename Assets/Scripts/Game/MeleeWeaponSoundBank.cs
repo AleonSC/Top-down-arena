@@ -12,7 +12,7 @@ namespace Arena
     ///   IronFistPunch / VectorBladeSlash  the Engineer's robot fist (servo, piston, clank) and energy blade (a buzzing hum).
     ///   Flail*         the Heart Flail: wet whooshes and a heartbeat (lub-dub), the reel creaking back.
     ///   Ammo*          Out of Ammo's knife (swish, stab) and the rifles' spin; PistolWhipSwing the gun butt with a rattle.
-    ///   Halberd*       a long polearm: the wide sweep, the overhead chop, the wheel, the pike's poke, lunge and planting.
+    ///   Halberd*       a long polearm: the wide sweep, the overhead chop, the wheel, the blade grinding along the floor (Ground Rend's drag) and the crack erupting.
     ///   Bulwark*       a kite shield: flat plate whumps, the slam, the spinning throw, the bash, the brace, soaking and Ram full.
     ///   Vow*           the Vowguard's holy sword and shield: steel with a soft bell over it.
     ///   DancingBlade*  the Arcanist's floating blades: a glassy detuned sing, several together for the crossing cut.
@@ -26,7 +26,7 @@ namespace Arena
             Sfx.BoStaffShove, Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
             Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
             Sfx.FlailThrow, Sfx.FlailReel, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
-            Sfx.HalberdWheel, Sfx.HalberdPike, Sfx.HalberdLunge, Sfx.HalberdSet, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkBash,
+            Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkBash,
             Sfx.BulwarkBrace, Sfx.VowCut, Sfx.VowThrust, Sfx.VowBash, Sfx.VowSpin, Sfx.VowCleave, Sfx.VowCharge, Sfx.VowSlam, Sfx.VowGuard, Sfx.VowStep,
             Sfx.DancingBladeCut, Sfx.DancingBladeCross, Sfx.BearClaw };
 
@@ -230,19 +230,15 @@ namespace Arena
             Set(Sfx.HalberdWheel, Finish(Mix(
                 Tremolo(MwWhoosh(0.55f, 180f, 380f, 0.28f, 0.28f, attack: 0.12f, decay: 1.3f), 4.5f, 0.6f),
                 Tone(0.5f, S, 1500f, 2200f, 0.04f, noise: 1f, lowpass: 0.6f, attack: 0.15f, decay: 1.5f)), 0.52f), 0.1f);
-            Set(Sfx.HalberdPike, Takes(2, () => Finish(Mix(
-                MwWhoosh(0.08f, 400f, 1100f, 0.16f, 0.5f, attack: 0.005f, decay: 2.2f),
-                Delay(Tone(0.025f, Q, 1600f, 1400f, 0.05f, lowpass: 0.45f, decay: 3f), 0.05f),
-                Delay(MwThump(0.06f, 180f, 110f, 0.12f), 0.05f)), 0.36f)), 0.05f);
-            Set(Sfx.HalberdLunge, Finish(Room(Mix(
-                Reverse(MwWhoosh(0.2f, 250f, 500f, 0.08f, 0.35f, decay: 1f)),
-                Delay(MwWhoosh(0.2f, 300f, 1200f, 0.25f, 0.6f, attack: 0.005f, decay: 2f), 0.18f),
-                Delay(MwThump(0.22f, 120f, 55f, 0.3f), 0.22f),
-                Delay(Bell(0.35f, 1250f, 0.03f), 0.23f)), 0.15f), 0.58f), 0.12f);
-            Set(Sfx.HalberdSet, Finish(Mix(
-                MwThump(0.16f, 140f, 70f, 0.4f),
-                Tone(0.04f, S, 1500f, 700f, 0.08f, noise: 1f, lowpass: 0.6f, decay: 3f),
-                Delay(Tremolo(Tone(0.18f, W, 220f, 200f, 0.03f, lowpass: 0.15f, attack: 0.03f, decay: 1.5f), 35f, 0.7f), 0.05f)), 0.44f), 0.1f);
+            Set(Sfx.HalberdDrag, Takes(2, () => Finish(Mix(
+                Tremolo(Tone(0.26f, S, 900f, 700f, 0.1f, noise: 1f, lowpass: 0.35f, attack: 0.03f, decay: 1.6f), 32f, 0.6f),
+                Crackle(0.22f, 5),
+                Tone(0.2f, W, 120f, 100f, 0.05f, lowpass: 0.12f, attack: 0.04f, decay: 1.8f)), 0.32f)), 0.06f);
+            Set(Sfx.HalberdRend, Finish(Room(Mix(
+                Tremolo(Tone(0.45f, S, 160f, 60f, 0.2f, noise: 1f, lowpass: 0.2f, attack: 0.04f, decay: 1.2f), 18f, 0.5f),
+                MwThump(0.3f, 90f, 38f, 0.55f),
+                Delay(Tone(0.06f, S, 2400f, 800f, 0.12f, noise: 1f, lowpass: 0.7f, decay: 3f), 0.03f),
+                Delay(Crackle(0.4f, 10), 0.06f)), 0.2f), 0.6f), 0.12f);
 
             // ---- Bulwark Barrier: a kite shield, broad and flat.
             Set(Sfx.BulwarkSwing, Takes(2, () => Finish(Mix(
@@ -329,7 +325,7 @@ namespace Arena
                 Crackle(0.12f, 6),
                 Tremolo(Tone(0.18f, W, 95f, 75f, 0.07f, lowpass: 0.1f, attack: 0.02f, decay: 1.8f), 28f, 0.6f)), 0.36f)), 0.06f);
 
-            Jitter(0.06f, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.HalberdSweep, Sfx.HalberdChop, Sfx.HalberdWheel, Sfx.HalberdLunge,
+            Jitter(0.06f, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.HalberdSweep, Sfx.HalberdChop, Sfx.HalberdWheel, Sfx.HalberdRend,
                 Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkBash, Sfx.BulwarkFull, Sfx.VowCleave, Sfx.VowSlam, Sfx.VowDome, Sfx.VowGuard, Sfx.WindTempest,
                 Sfx.TessenGust, Sfx.FlailSwing);
         }

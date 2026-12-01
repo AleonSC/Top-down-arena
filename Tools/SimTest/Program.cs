@@ -360,7 +360,7 @@ static partial class Program
         Test("quarterstaff", "the Quarterstaff", () => { QuarterstaffTest(Dt); QuarterstaffStacksTest(Dt); }),
         Test("greatsword", "the Greatsword's ten-step chain and Moonwheel", () => GreatswordTest(Dt)),
         Test("knuckles", "the Arc Knuckles: the Brawl stance and its click wheel, Wall Slam, parry reset, Counter Hammer, the Rocket stance", () => ArcKnucklesTest(Dt)),
-        Test("tankknight", "the Warhammer's charged slam, the Halberd's Reaper's Wheel and Set the Pike", () => TankKnightTest(Dt)),
+        Test("tankknight", "the Warhammer's charged slam, the Halberd's Reaper's Wheel and Ground Rend", () => TankKnightTest(Dt)),
         Test("revolver", "the Revolver's trigger: clicks alternate fire and hammer pull", () => RevolverReloadTest(Dt)),
         Test("bow", "the Mender's Bow", () => BowTest(Dt)),
         Test("bear", "the Bear Totem", () => BearTotemTest(Dt)),
