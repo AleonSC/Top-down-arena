@@ -114,6 +114,7 @@ namespace Arena
         GlassMote,
         GlassShatter,
         GolemFx,  // GolemFx: Blood Golem (Radius = the kind: Game.GolFxShed a coat falling off (Pos = the golem, Pos2 = Pos + the way it falls), GolFxCollapse its burst (Pos2 = (coats left, the Hemomancer's id)), GolFxClot a Hurl Clot in flight then its splash (Pos = from, Pos2 = where it lands, Dur = Game.GolClotFlight + GolClotTail); Core/BloodGolem.cs, Game/BloodGolemLook.cs); GolemFx: Blood Golem (Radius = the kind: Game.GolFxShed a coat falling off (Pos = the golem, Pos2 = Pos + the way it falls), GolFxCollapse its burst (Pos2 = (coats left, the Hemomancer's id)), GolFxClot a Hurl Clot in flight then its splash (Pos = from, Pos2 = where it lands, Dur = Game.GolClotFlight + GolClotTail); Core/BloodGolem.cs, Game/BloodGolemLook.cs)
+        GolemRally,
         GongCut,
         GongShow,  // GongShow: Five Shadow Gong's gong for the whole cast (Pos = the gong, Pos2 = where the Ninja stood, Radius = their id, Dur = the cast + the gong's fade); GongCut: a shadow appearing (Pos = Pos2) or cutting from Pos to Pos2, lasting until the shadows vanish (Radius = the Ninja's id * 10 + the shadow); GongSplit: an enemy cut at the sheathe (Pos = it, Pos2 = Pos + the cut's way, Radius = its size, Color = its colour; Core/FiveShadowGong.cs, Game/FiveShadowGongLook.cs)
         GongSplit,
@@ -144,6 +145,7 @@ namespace Arena
         HoneyHarvest,
         Implode,
         ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
+        ImpSacrifice,
         IonTrail,
         Jab,
         JuggShard,
@@ -217,8 +219,10 @@ namespace Arena
         RodBolt,
         RodGround,
         RootLash,
+        RootSnare,
         RuinBurst,
         SacScythe,
+        SeedBloom,
         Sentry,
         ShadowStep,
         Shatter,
@@ -252,6 +256,7 @@ namespace Arena
         ThornTendril,
         TitanSlam,
         TitheSnap,
+        TreantReplant,
         TrojanEnd,  // TrojanEnd: a Trojan Horse coming down (Pos = the horse, Pos2 = one px along its heading, Radius = 1 it broke / 0 Sally Forth, Dur = the planks' tumble; Core/TrojanHorse.cs, Game/TrojanHorseLook.cs)
         Tsunami,
         TwinFang,
@@ -268,6 +273,7 @@ namespace Arena
         WarhornVolley,  // WarhornVolley: the DPS Knight's Warhorn Volley, sent once at the cast (Pos = where they stood, Pos2 = the lane's far end, Radius = their id, Color.A = the lane's half width / 1000, Dur = Game.VolFxDur; Core/WarhornVolley.cs, Game/WarhornVolleyLook.cs);
         WindCatch,
         WindWave,
+        WispNova,
         WwBurst,
         WwSplash,
         WyvernSlam,

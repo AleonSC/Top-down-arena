@@ -1432,6 +1432,7 @@ static partial class Shot {
     ForbiddenPathScene();  // FORBIDDEN=<s since the cast> (ShotForbiddenPath.cs)
     HoneyRaidScene();  // HONEY=<s since the cast> [HONEYCAP=1]: the Healer Summoner's Honey Raid (ShotHoneyRaid.cs)
     SleepyCatScene();  // CAT=<s since the cast> [CATCAP=1]: the Healer Summoner's Sleepy Cat (ShotSleepyCat.cs)
+    SummonerAltsScene();  // SUMALT=rally|bloom|replant|nova|sacrifice,<s since the press>: the Summoner's late Alts (ShotSummonerAlts.cs)
     BallsScene();  // BALLS=<s> [BALLKIND=<WeaponId>] [BALLHOLD=<s>]: the Fireball and its variants (ShotBalls.cs)
     MyDomainScene();  // DOMAIN=<s since the cast> [DOMAINCAP=1]: the Tank Arcanist's My Domain (ShotMyDomain.cs)
     TortoiseOracleScene();  // ORACLE=<s since the cast> [ORACLECAP=1]: the Healer Summoner's Tortoise Oracle (ShotTortoiseOracle.cs)
