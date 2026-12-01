@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Arena
@@ -12,18 +13,134 @@ namespace Arena
             (EnemyType.Swarmer, 1), (EnemyType.Brute, 3), (EnemyType.Lunger, 5),
         };
 
-        /// The regular types that join on wave n: the ones its pool has and the last wave's didn't, plus the rushers that unlock then.
-        public static List<EnemyType> NewTypesAt(int n)
+        /// The regular types the next fight brings, from the state between waves (the same rules as BuildWave, without its
+        /// rolls): `all` the types it draws from (the boss factions' first), `fresh` the ones it brings for the first time
+        /// (a Campaign lesson's star, a member's debut, a lesson's new members, a faction member the approach reaches now, or a
+        /// regular type the pool or the rushers gain). Both empty when the boss is next. The new-enemy chips and the Next
+        /// wave panel read it on every screen (Game/NewEnemyChips.cs, Game/WaveClearedUi.cs).
+        public void NextFightTypes(List<EnemyType> all, List<EnemyType> fresh)
         {
-            var res = new List<EnemyType>();
+            if (BossNext)
+            {
+                all.Clear();
+                fresh.Clear();
+                return;
+            }
+            FightTypes(NextTrackWave, LongLegs ? ShownWave + 1 : 0, all, fresh);
+        }
+
+        /// The same for track wave n, fought as shown wave `shown` (0: not a Campaign's legs).
+        public void FightTypes(int n, int shown, List<EnemyType> all, List<EnemyType> fresh)
+        {
+            all.Clear();
+            fresh.Clear();
+            int at = shown >= 1 ? (shown - 1) % 10 + 1 : n - Bosses.LastBossWave(n);  // (the wave of the boss's approach: ApproachWaveOf)
+            int step = ApproachStepAt(n);
+            float themed = 0f;
+            if (CampaignOn)
+            {
+                if (step > 0)
+                    foreach (var sl in Approaches.Campaign(n, shown))
+                    {
+                        themed = 1f;
+                        if (sl.Current)
+                            FactionTypes(sl.Faction, n, step, at, shown, all, fresh);
+                        else
+                            foreach (var m in sl.Faction.Members)
+                                if (shown <= 0 || sl.Pool > 0f || m.Fade >= at)  // (the last boss's faction fading out: BuildApproach)
+                                    Add(all, m.Type);
+                    }
+            }
+            else
+            {
+                themed = ApproachShare(n);
+                if (themed > 0f)
+                {
+                    var f = ModeRules.BossBuildup ? FactionFor(ApproachBossAt(n)) : Approaches.For(ApproachBossAt(n));
+                    if (f != null)
+                        FactionTypes(f, n, step, at, shown, all, fresh);
+                }
+            }
+            if (themed >= 1f && n < RecipeFrom)
+                return;  // (a fully themed wave before the recipe: the factions' enemies only)
+            foreach (var t in WavePool(n))
+                Add(all, t);
+            foreach (var m in MeleeUnlocks)
+                if (m.From <= n && (n >= RecipeFrom || MeleeShare(n) > 0f))
+                    Add(all, m.Type);
+            if (CampaignOn)
+                return;  // (a Campaign's regular mix only fills in late, by the rolls: never called new)
             var before = n > 1 ? WavePool(n - 1) : new List<EnemyType>();
             foreach (var t in WavePool(n))
                 if (!before.Contains(t))
-                    res.Add(t);
+                    Add(fresh, t);
             foreach (var m in MeleeUnlocks)
                 if (m.From == n)
-                    res.Add(m.Type);
-            return res;
+                    Add(fresh, m.Type);
+        }
+
+        /// A boss faction's part of a wave: its lesson in a Campaign (the star, the members it adds), else the members the
+        /// approach reaches (new: the ones it reaches this step), and the debuts either way.
+        void FactionTypes(FactionDef f, int n, int step, int at, int shown, List<EnemyType> all, List<EnemyType> fresh)
+        {
+            foreach (var m in f.Members)
+                if (m.Debut != 0 && m.Debut == at)
+                {
+                    Add(fresh, m.Type);
+                    Add(all, m.Type);
+                }
+            var l = LessonAt(f, shown);
+            if (l == null)
+            {
+                foreach (var m in f.Members)
+                    if (m.From <= step)
+                    {
+                        Add(all, m.Type);
+                        if (m.From == step)
+                            Add(fresh, m.Type);
+                    }
+                foreach (var q in f.Squads)
+                    if (q.From <= step)
+                        SquadTypes(q, all);
+                if (f.Finale != null && f.Finale.From <= step && Bosses.FinaleWave(n))
+                    SquadTypes(f.Finale, all);
+                return;
+            }
+            if (l.Star.HasValue)
+            {
+                Add(fresh, l.Star.Value);
+                Add(all, l.Star.Value);
+            }
+            bool firstLesson = (shown - 1) % 10 == 0;  // (a cycle's first lesson: its members are the faction's first; later ones add each newcomer as the star)
+            foreach (var m in l.Members ?? f.Members)
+            {
+                Add(all, m.Type);
+                if (firstLesson && l.Members != null)
+                    Add(fresh, m.Type);
+            }
+            var squads = l.Squads == null ? f.Squads : Array.FindAll(f.Squads, q => Array.IndexOf(l.Squads, q.Name) >= 0);
+            if (l.Squads != null)
+                squads = Concat(squads, Array.FindAll(f.LessonSquads, q => Array.IndexOf(l.Squads, q.Name) >= 0));
+            foreach (var q in squads)
+                SquadTypes(q, all);
+            if (l.Also != null)
+                foreach (var q in f.Squads)
+                    if (q.Name == l.Also)
+                        SquadTypes(q, all);
+            if (l.Finale && f.Finale != null)
+                SquadTypes(f.Finale, all);
+        }
+
+        static void SquadTypes(SquadDef q, List<EnemyType> all)
+        {
+            foreach (var t in q.Members)
+                Add(all, t);
+        }
+
+        static void Add(List<EnemyType> list, EnemyType t)
+        {
+            if (!list.Contains(t))
+                list.Add(t);
         }
 
         /// One line on what the enemy does and how to answer it; "" for a type without one. Short enough for two lines of a chip.
@@ -97,6 +214,10 @@ namespace Arena
                 case EnemyType.Mourner: return "Weeps a twin spiral, then rests. Push in while it rests.";
                 case EnemyType.Sniper: return "One fast aimed shot. Watch its aim line, then move.";
                 case EnemyType.SecurityGuard: return "Locks on, then fires tracers straight at you. Keep moving, rush it as it reloads.";
+                case EnemyType.Rioter: return "Weaves at you in pairs, throwing punches. Don't get surrounded.";
+                case EnemyType.Guard: return "Swings its nightstick; the amber arc shows the reach. Stay out of it.";
+                case EnemyType.RiotShield: return "Its shield stops shots and bashes you back. Go round it, or break it.";
+                case EnemyType.GasGrenadier: return "Lobs tear gas at the ring. Walk out before it lands; the cloud hurts.";
                 case EnemyType.Turnkey: return "Runs from you planting traps and cell doors. Chase it down while it works.";
                 case EnemyType.TaserGuard: return "Charges, then fires a white bolt that stuns. Strafe or parry it.";
                 case EnemyType.Brute: case EnemyType.Thug: case EnemyType.Gravedigger: return "A slow, heavy rusher. Back off and keep firing.";

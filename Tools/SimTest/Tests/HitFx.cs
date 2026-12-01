@@ -156,25 +156,72 @@ static partial class Program
         Check(g.Effects.Exists(fx => fx.Kind == FxKind.Target), "a Mortar's bomb comes with a landing ring");
     }
 
-    /// The new-enemy chips: which types a wave brings, and a note for each.
+    /// The new-enemy chips: which types a fight brings for the first time (Game.FightTypes, the same rules as BuildWave), and a note for each.
     static void NewEnemiesTest()
     {
-        Check(Game.NewTypesAt(1).Contains(EnemyType.Grunt) && Game.NewTypesAt(1).Contains(EnemyType.Swarmer), "wave 1 brings the Grunt and the Swarmer");
-        Check(Game.NewTypesAt(9).SequenceEqual(new[] { EnemyType.Shielder }), "wave 9 brings the Shielder only");
-        Check(Enumerable.Range(1, 40).All(n => Game.NewTypesAt(n).All(BasicFaction.Types.Contains)), "every type a wave brings as new is a basic one (BasicFaction.cs)");
-        Check(Game.NewTypesAt(5).Contains(EnemyType.Lunger), "wave 5 brings the Lunger");
-        var missing = new List<EnemyType>();
-        for (int n = 1; n <= 40; n++)
-            foreach (var t in Game.NewTypesAt(n))
-                if (Game.EnemyNote(t).Length == 0 || Game.EnemyNote(t).Length > 70)
-                    missing.Add(t);
-        Check(missing.Count == 0, "every new type has a note of up to 70 characters" + (missing.Count > 0 ? " (" + string.Join(", ", missing) + ")" : ""));
+        var np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var build = typeof(Game).GetMethod("BuildWave", np);
+        var spawnQ = typeof(Game).GetField("spawnQueue", np);
+        var squadQ = typeof(Game).GetField("squadQueue", np);
+        bool keepLong = Game.LongRunDefault;
+        Game.LongRunDefault = true;
+        // A Campaign's first 30 fights: what each one's builds hold, against what the chips call new.
         var seen = new HashSet<EnemyType>();
+        var freshSeen = new HashSet<EnemyType>();
+        var notThere = new List<string>();
+        var missed = new List<string>();
+        var noNote = new List<EnemyType>();
         bool dup = false;
-        for (int n = 1; n <= 40; n++)
-            foreach (var t in Game.NewTypesAt(n))
-                dup |= !seen.Add(t);
-        Check(!dup, "no type is new twice");
+        var dupes = new List<string>();
+        List<EnemyType> fresh1 = null, fresh4 = null, fresh11 = null;
+        for (int sw = 1; sw <= 30; sw++)
+        {
+            int tw = (sw + 1) / 2;
+            var all = new List<EnemyType>();
+            var fresh = new List<EnemyType>();
+            var drawn = new HashSet<EnemyType>();
+            for (int r = 0; r < 12; r++)
+            {
+                Game.SeedForTests(100 * sw + r);
+                var cg = new Session().Game;
+                cg.LongRun = true; cg.Wave = tw; cg.Leg = (sw - 1) % 2; cg.BossSlot = false;
+                if (r == 0)
+                    cg.FightTypes(tw, sw, all, fresh);
+                build.Invoke(cg, new object[] { tw });
+                foreach (var t in ((List<EnemyType>)spawnQ.GetValue(cg)).Concat(((List<SquadDef>)squadQ.GetValue(cg)).SelectMany(x => x.Members)))
+                    drawn.Add(t);
+            }
+            if (sw == 1) fresh1 = fresh;
+            if (sw == 4) fresh4 = fresh;
+            if (sw == 11) fresh11 = fresh;
+            foreach (var t in fresh)
+            {
+                if (!drawn.Contains(t)) notThere.Add(sw + ":" + t);
+                if (!freshSeen.Add(t)) { dup = true; dupes.Add(sw + ":" + t); }
+                if (Game.EnemyNote(t).Length == 0 || Game.EnemyNote(t).Length > 90) noNote.Add(t);
+            }
+            foreach (var t in drawn)
+                if (!all.Contains(t)) missed.Add(sw + ":" + t);
+            seen.UnionWith(drawn);
+        }
+        Game.LongRunDefault = keepLong;
+        Check(fresh1.SequenceEqual(new[] { EnemyType.Rioter }), "a Campaign's wave 1 brings the Rioter (the Warden's first lesson), not the old Grunt and Swarmer (" + string.Join(", ", fresh1) + ")");
+        Check(fresh4.SequenceEqual(new[] { EnemyType.SecurityGuard }), "wave 4 brings the Security Guard, its lesson's star (" + string.Join(", ", fresh4) + ")");
+        Check(fresh11.SequenceEqual(new[] { EnemyType.Worker }), "wave 11 brings the Worker, the Hive's first lesson (" + string.Join(", ", fresh11) + ")");
+        Check(notThere.Count == 0, "every type called new is in that fight's builds" + (notThere.Count > 0 ? " (" + string.Join(", ", notThere) + ")" : ""));
+        Check(missed.Count == 0, "every type a fight's builds hold is in its list (the Next wave panel)" + (missed.Count > 0 ? " (" + string.Join(", ", missed.Take(12)) + ")" : ""));
+        Check(noNote.Count == 0, "every new type has a note of up to 90 characters (two lines of a chip)" + (noNote.Count > 0 ? " (" + string.Join(", ", noNote) + ")" : ""));
+        Check(!dup, "no type is new twice" + (dup ? " (" + string.Join(", ", dupes) + ")" : ""));
+        // An old 50-wave run with the approach turned off: the regular pool as before.
+        var og = new Session().Game;
+        og.Diff.Set(DiffKnob.ApproachShare, 0f);
+        og.Diff.Set(DiffKnob.Campaign, 0f);
+        var oa = new List<EnemyType>();
+        var of = new List<EnemyType>();
+        og.FightTypes(1, 0, oa, of);
+        Check(of.Contains(EnemyType.Grunt) && of.Contains(EnemyType.Swarmer), "without approaches, wave 1 brings the Grunt and the Swarmer");
+        og.FightTypes(9, 0, oa, of);
+        Check(of.SequenceEqual(new[] { EnemyType.Shielder }), "and wave 9 the Shielder only (" + string.Join(", ", of) + ")");
     }
 
     static void WaveMixReport()

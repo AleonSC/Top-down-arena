@@ -19,7 +19,7 @@ namespace Arena
         /// A chest node's colour once seen: its chest kind's ink (Gold, Piece chest, Buildables or Upgrade).
         Rgba NodeInkOfChest(MapNode n) => !n.Hidden && n.Kind == NodeKind.Chest ? ChestInkOf(game.NodeChestKind(n)) : NodeInkOf(n);
 
-        static readonly string[] ChestKindNames = { "Upgrade chest", "Gold chest", "Vector chest", "Relic chest", "Piece chest", "Buildables chest", "Gadget chest" };
+        static readonly string[] ChestKindNames = { "Upgrade chest", "Gold chest", "Vector chest", "Relic chest", "Piece chest", "Buildables chest", "Gadget chest", "Generic chest" };
 
         /// A node's name for tips and the legend ("Unknown" while fogged).
         string NodeName(MapNode n) => n.Hidden ? "Unknown node" : n.Kind == NodeKind.Shrine ? "Health shrine" : n.Kind == NodeKind.Chest ? ChestKindNames[(int)game.NodeChestKind(n)] : n.Kind == NodeKind.Relic ? "Relic: " + Relics.Name(Relics.Held(n)) : NodeName(n.Kind);
@@ -45,6 +45,8 @@ namespace Arena
                     case ChestKind.Vector: return "Build a room round it and touch the chest: it bursts into vector pickups, every player their own.";
                     case ChestKind.Piece: return "Build a room round it and touch the chest: every player gets a piece card.";
                     case ChestKind.Buildable: return "Build a room round it and touch the chest: every player gets a Black Market build in their stash.";
+                    case ChestKind.Gadget: return "Build a room round it and touch the chest: it drops a gadget for anyone to take.";
+                    case ChestKind.Generic: return "Build a room round it and touch the chest: every player rolls their own drop. Usually vectors or a card; now and then a gadget, piece, build or room kit; rarely a rare-to-legendary card or a relic.";
                     default: return "Build a room round it and touch the chest: every player gets their own upgrade card.";
                 }
             return "Build a room round it to claim it.";

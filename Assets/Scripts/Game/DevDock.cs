@@ -354,6 +354,8 @@ namespace Arena
         float DrawDockLabs(Rect inner)
         {
             var col = DkStack.Column(inner, 6f);
+            if (DkKey(col.Next(36f), "BOSS LAB (WATCH BOTS FIGHT ANY BOSS)", CrtStyle.Gold, false, 13))
+                OpenBossLab();  // BossLabUi.cs
             if (DkKey(col.Next(36f), "CELL EDITOR (ROOM LAYOUTS)", CrtStyle.Gold, false, 13))
                 OpenCellEditor();  // CellEditorUi.cs
             if (DkKey(col.Next(36f), "UI EDITOR (ANY SCREEN)", CrtStyle.Gold, false, 13))

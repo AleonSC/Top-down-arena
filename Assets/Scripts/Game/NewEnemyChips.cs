@@ -10,21 +10,23 @@ namespace Arena
     /// seen the enemy. At most three chips; boss waves show none. Front end only.
     public partial class ArenaApp
     {
-        const float ChipW = 320f, ChipH = 80f, ChipGap = 12f;  // (room for a two-line note: the longest are about 70 characters)
+        const float ChipW = 250f, ChipH = 60f, ChipGap = 10f;  // (room for a two-line note: the longest are about 90 characters)
         const int ChipMax = 3;
         readonly List<EnemyType> chipTypes = new List<EnemyType>();
-        int chipWave = -1;  // (the wave after this one, doubled; plus one when the boss comes first)
+        readonly List<EnemyType> chipAll = new List<EnemyType>(), chipFresh = new List<EnemyType>();
+        int chipWave = -1;  // (the fight the chips are for: track wave, shown wave and whether the boss comes first)
 
-        /// The types to show for the wave after this one: new on it, not yet met, with a note.
-        List<EnemyType> ChipsFor(int next)
+        /// The types to show for the next fight: new on it (Game.NextFightTypes), not yet met, with a note.
+        List<EnemyType> ChipsFor()
         {
-            int key = next * 2 + (game.BossNext ? 1 : 0);
+            int key = game.NextTrackWave * 4096 + game.ShownWave * 2 + (game.BossNext ? 1 : 0);
             if (chipWave != key || game.Profile == null)
             {
                 chipWave = key;
                 chipTypes.Clear();
-                if (game.Profile != null && !game.BossNext)
-                    foreach (var t in Game.NewTypesAt(next))
+                game.NextFightTypes(chipAll, chipFresh);
+                if (game.Profile != null)
+                    foreach (var t in chipFresh)
                     {
                         game.Profile.TagSeen.TryGetValue(t.ToString(), out int met);
                         if (met == 0 && Game.EnemyNote(t).Length > 0 && chipTypes.Count < ChipMax)
@@ -37,7 +39,7 @@ namespace Arena
         /// Draws the chips in a centred row, their tops at `top`, fading in over `ease` (0-1).
         void DrawNewEnemyChips(float top, float ease)
         {
-            var list = ChipsFor(game.NextTrackWave);
+            var list = ChipsFor();
             if (list.Count == 0 || ease <= 0f)
                 return;
             float oldAlpha = Ui.Alpha;
@@ -59,13 +61,13 @@ namespace Arena
             Ui.Fill(r, CrtStyle.Bg.WithAlpha(0.95f));  // opaque enough to read over the arena
             CrtKit.SoftBox(r, CrtStyle.Ink, false, false, false);
             Ui.Fill(new Rect(r.x, r.y, 3f, r.height), jc);  // the job's colour down the left edge
-            DrawJobGlyph(new Rect(r.x + 14f, r.y + 8f, 20f, 20f), (EnemyJob)job, jc);
-            HudCrt(new Rect(r.x + 44f, r.y + 5f, 170f, 22f), d.Name.ToUpperInvariant(), 22, Color.white);
-            HudCrt(new Rect(r.x + 44f, r.y + 26f, 130f, 14f), JobNames[job], 14, jc);
-            var tag = new Rect(r.xMax - 12f - 38f, r.y + 8f, 38f, 17f);
+            DrawJobGlyph(new Rect(r.x + 10f, r.y + 6f, 16f, 16f), (EnemyJob)job, jc);
+            HudCrt(new Rect(r.x + 32f, r.y + 4f, 160f, 17f), d.Name.ToUpperInvariant(), 17, Color.white);
+            HudCrt(new Rect(r.x + 32f, r.y + 20f, 120f, 12f), JobNames[job], 11, jc);
+            var tag = new Rect(r.xMax - 8f - 32f, r.y + 6f, 32f, 14f);
             Ui.Fill(tag, CrtStyle.Gold);
-            WcTagText(tag, "NEW", 15, new Color(0.11f, 0.07f, 0f));
-            Ui.Label(new Rect(r.x + 14f, r.y + 42f, r.width - 26f, 34f), Game.EnemyNote(t), 12, CrtStyle.Dim, TextAnchor.UpperLeft, true, true);
+            WcTagText(tag, "NEW", 12, new Color(0.11f, 0.07f, 0f));
+            Ui.Label(new Rect(r.x + 10f, r.y + 33f, r.width - 18f, 26f), Game.EnemyNote(t), 10, CrtStyle.Dim, TextAnchor.UpperLeft, true, true);
         }
 
         /// The job marker's shape in HUD space (the same five shapes as the one under the enemy, JobMarkerLook.cs).

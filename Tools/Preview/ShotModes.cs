@@ -78,6 +78,8 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("RANKPAGE") != null) { set("rankGainSeen", gg.LastGain); set("resultsRankPage", true); set("rankPageAt", float.Parse(Environment.GetEnvironmentVariable("RANKPAGE"), System.Globalization.CultureInfo.InvariantCulture)); }  // RANKPAGE=<start time>: the rank report, that many seconds in (-10: all of it)
       typeof(ArenaApp).GetMethod(gg.RetryReady ? "DrawLifePrompt" : "DrawRunSummary", f2).Invoke(app, null);
     }
+    else if (mode == "lab" || mode == "labsetup")
+      LabShotDraw();  // ShotBossLab.cs
     else if (mode == "huntmap")
     {
       // The hunt map screen (HuntMapUi.cs): HMSEED=<n> the map (default 5), HMSTEP=<n> rows cleared (default 4), HMVOTE=1 you have voted for

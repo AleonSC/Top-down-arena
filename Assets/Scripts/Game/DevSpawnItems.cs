@@ -96,7 +96,7 @@ namespace Arena
 
             // Chests: every kind, drawn as it stands in the arena; a click puts one in front of the player.
             Ui.Label(col.Next(16f), "CHESTS", 10, CrtStyle.Head, TextAnchor.MiddleLeft, true);
-            var chestKinds = new[] { ChestKind.Upgrade, ChestKind.Vector, ChestKind.Relic, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget };  // (no Gold: folded into Vector)
+            var chestKinds = new[] { ChestKind.Upgrade, ChestKind.Vector, ChestKind.Relic, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget, ChestKind.Generic };  // (no Gold: folded into Vector)
             var cc = DkStack.Cells(col.Next(62f), chestKinds.Length, 6f);
             for (int i = 0; i < cc.Length; i++)
             {
@@ -158,7 +158,7 @@ namespace Arena
                 {
                     UiClip(cc[i]);
                     UiModelAt(new V2(cc[i].center.x, cc[i].y + 25f), 0.55f);
-                    DrawChestLook(V2.Zero, host ? 1f : 0.45f, t, (ChestKind)i, false, 0f);
+                    DrawChestLook(V2.Zero, host ? 1f : 0.45f, t, chestKinds[i], false, 0f);
                 }
                 glZoom = 1f;
                 glShift = V2.Zero;

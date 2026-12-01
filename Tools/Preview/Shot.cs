@@ -139,20 +139,23 @@ static partial class Shot {
     UnityEngine.Screen.width = 1280; UnityEngine.Screen.height = 720;
     Gl.Batched = false;  // GL immediate mode (GlBatch.cs): the tools call DrawWorld without OnPostRender's Gl.Begin..End, so a batch still open at its end (the first-person frame's near cards, enemy bodies) was never drawn
     if (Environment.GetEnvironmentVariable("CRTHUE") != null) CrtUi.Hue = float.Parse(Environment.GetEnvironmentVariable("CRTHUE"), System.Globalization.CultureInfo.InvariantCulture);  // CRT colour: the shared hue (0..1; -1 the blue)
-    host = new Session { AutoStart = players, StartWave = wave }; host.Game.Bot = true;
-    PerfRunSetup();  // PERFRUN=: Quick Play on the Expanding arena (ShotPerf.cs)
     melee = Environment.GetEnvironmentVariable("KNIGHT") ?? Environment.GetEnvironmentVariable("NINJA") ?? Environment.GetEnvironmentVariable("BLOOD");
     meleeKit = Environment.GetEnvironmentVariable("NINJA") != null ? Kit.Ninja : Environment.GetEnvironmentVariable("BLOOD") != null ? Kit.Hemomancer : Kit.Knight;
     var rodEnv = Environment.GetEnvironmentVariable("ROD");  // ROD=<seconds since the cast>: you take Lightning Rod (the tank Elementalist's second ultimate) and cast it that long before the shot
-    host.Host(7990 + new System.Random().Next(500), "Anthony", Role.Tank, melee != null ? int.Parse(melee) : 0, 0, melee != null ? meleeKit : Kit.Elementalist, 0, (rodEnv != null && melee == null) || Environment.GetEnvironmentVariable("DOGMA") != null ? 1 : 0);  // (DOGMA=: Dragon's Dogma, key 1 of the Tank Ninja's Ultimate row)
-    others = new System.Collections.Generic.List<Session>();
-    string[] names = { "Aleon", "Sam" }; Role[] roles = { Role.Dps, Role.Healer }; Kit[] kits = melee != null ? new[] { meleeKit, meleeKit } : new[] { Kit.Soldier, Kit.Summoner };
-    for (int i = 1; i < players; i++) { var c = new Session(); c.Game.Bot = true; c.Join("127.0.0.1", host.Port, names[i-1], roles[i-1], 0, 0, kits[i-1]); others.Add(c); }
-    if (players == 1) host.StartMatch();
-    for (int i = 0; i < 600 && !host.Game.Running; i++) { Step(host); foreach (var c in others) Step(c); Thread.Sleep(2); }
-    // Some upgrades so the bars have content.
+    if (!LabShotSetup()) {  // mode lab: a Boss Lab fight instead (ShotBossLab.cs)
+      host = new Session { AutoStart = players, StartWave = wave }; host.Game.Bot = true;
+      PerfRunSetup();  // PERFRUN=: Quick Play on the Expanding arena (ShotPerf.cs)
+      host.Host(7990 + new System.Random().Next(500), "Anthony", Role.Tank, melee != null ? int.Parse(melee) : 0, 0, melee != null ? meleeKit : Kit.Elementalist, 0, (rodEnv != null && melee == null) || Environment.GetEnvironmentVariable("DOGMA") != null ? 1 : 0);  // (DOGMA=: Dragon's Dogma, key 1 of the Tank Ninja's Ultimate row)
+      others = new System.Collections.Generic.List<Session>();
+      string[] names = { "Aleon", "Sam" }; Role[] roles = { Role.Dps, Role.Healer }; Kit[] kits = melee != null ? new[] { meleeKit, meleeKit } : new[] { Kit.Soldier, Kit.Summoner };
+      for (int i = 1; i < players; i++) { var c = new Session(); c.Game.Bot = true; c.Join("127.0.0.1", host.Port, names[i-1], roles[i-1], 0, 0, kits[i-1]); others.Add(c); }
+      if (players == 1) host.StartMatch();
+      for (int i = 0; i < 600 && !host.Game.Running; i++) { Step(host); foreach (var c in others) Step(c); Thread.Sleep(2); }
+      // Some upgrades so the bars have content.
+    }
     for (int f = 0; f < seconds * 60; f++) {
       Step(host); foreach (var c in others) Step(c); if (f % 4 == 0) Thread.Sleep(1);
+      LabShotWatch();  // (ShotBossLab.cs)
       foreach (var p in host.Game.Players.Values) { p.InvulnT = 1f; }
       var rainEnv = Environment.GetEnvironmentVariable("RAIN");  // RAIN=<seconds since the cast>: a Bullet Rain zone in the middle of the arena
       if (rainEnv != null && f == Math.Max(0, (int)((seconds - float.Parse(rainEnv)) * 60)) && host.Game.Players.ContainsKey(1))
@@ -347,6 +350,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("LICHSHED") != null) set("lichShedForce", float.Parse(Environment.GetEnvironmentVariable("LICHSHED")));
     if (Environment.GetEnvironmentVariable("RANDOM") == null) set("juiceRng", new System.Random(1));  // (Juice.cs rolls its own)
     set("session", host); set("game", host.Game); set("scale", 1f); set("drawScale", 1280f / Game.Width);
+    LabShotApp();  // mode lab (ShotBossLab.cs)
     if (Environment.GetEnvironmentVariable("FXOFF") != null) set("fxOn", false);
     if (Environment.GetEnvironmentVariable("LIGHTS") == "0") set("lightsOn", false);  // LIGHTS=0: Dynamic lighting off (LightingLook.cs)
     if (Environment.GetEnvironmentVariable("LIGHTSOFT") != null) set("lightsSoft", Environment.GetEnvironmentVariable("LIGHTSOFT") == "1");  // LIGHTSOFT=0|1: hard or soft shadow edges

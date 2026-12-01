@@ -12,8 +12,9 @@ namespace Arena
         /// (owner Nov 30: gadgets come only from chests now, no kill drops).
         public static int GadgetChestChance = 25;
 
-        /// How often each ChestKind turns up (by ChestKind order: Upgrade, Gold, Vector, Relic, Piece, Buildable, Gadget): the better the chest, the rarer.
-        public static readonly int[] RoomChestWeights = { 8, 0, 55, 3, 16, 10, 8 };  // (Gold 0: folded into Vector, Docs/OneCurrency.md)
+        /// How often each ChestKind turns up (by ChestKind order: Upgrade, Gold, Vector, Relic, Piece, Buildable, Gadget, Generic): the better the
+        /// chest, the rarer; the Generic chest (anything, GenericChest.cs) the most common (owner Dec 1).
+        public static readonly int[] RoomChestWeights = { 8, 0, 55, 3, 16, 10, 8, 60 };  // (Gold 0: folded into Vector, Docs/OneCurrency.md)
 
         /// The chest a new room rolls, or null for none.
         public static ChestKind? RollRoomChest(DetRandom rng)

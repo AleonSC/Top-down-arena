@@ -6,7 +6,7 @@ namespace Arena
     /// faint hologram in its kind's ink, one crisp outline and lid seam, and its emblem big on a framed slab plate; once open, light pours
     /// out with the emblem rising out of it. Upgrade (green, chevrons), Gold (coin), Vector (the vector arrow, also the vector chest node),
     /// Relic (violet, cut corners, a gem; the relic node), Piece chest (orange, a floor-plan card), Buildables (pink, blueprint grid, a
-    /// wrench) and Gadget (red, a magnet). Preview: CHESTLOOKS=1 (Tools/Preview/ShotChests.cs).
+    /// wrench), Gadget (red, a magnet) and Generic (pale silver, a die: anything can be in it). Preview: CHESTLOOKS=1 (Tools/Preview/ShotChests.cs).
     public partial class ArenaApp
     {
         static readonly Rgba[] ChestKindInk =  // by ChestKind
@@ -18,6 +18,7 @@ namespace Arena
             new Rgba(1f, 0.55f, 0.3f),    // Piece chest
             new Rgba(1f, 0.4f, 0.72f),    // Buildables (Black Market)
             new Rgba(0.92f, 0.2f, 0.22f), // Gadget chest (MagRed)
+            Game.GenericInk,              // Generic chest (pale silver)
         };
 
         static Rgba ChestInkOf(ChestKind k) => (int)k < ChestKindInk.Length ? ChestKindInk[(int)k] : ChestKindInk[0];
@@ -173,6 +174,19 @@ namespace Arena
                 case ChestKind.Gadget:  // a horseshoe magnet
                     DrawMagnetShape(m + new V2(0f, -2f * s), 3.2f * s, -Mathf.PI / 2f, hot.A, false);
                     break;
+                case ChestKind.Generic:  // a die showing five: anything can be in it
+                {
+                    float h = 5.6f * s;
+                    SetColor(col.WithAlpha(0.3f * col.A));
+                    Quad(m + new V2(-h, -h), m + new V2(h, -h), m + new V2(h, h), m + new V2(-h, h));
+                    GlowLine(m + new V2(-h, -h), m + new V2(h, -h), 1.2f, hot); GlowLine(m + new V2(h, -h), m + new V2(h, h), 1.2f, hot);
+                    GlowLine(m + new V2(h, h), m + new V2(-h, h), 1.2f, hot); GlowLine(m + new V2(-h, h), m + new V2(-h, -h), 1.2f, hot);
+                    float q = 2.9f * s, pip = 1.1f * s;
+                    Circle(m, pip, hot, 8);
+                    for (int k = 0; k < 4; k++)
+                        Circle(m + new V2(k % 2 == 0 ? -q : q, k < 2 ? -q : q), pip, hot, 8);
+                    break;
+                }
                 case ChestKind.Buildable:  // a wrench
                 {
                     V2 head = m + new V2(3f, -3f) * s, tail = m + new V2(-5f, 5f) * s;
