@@ -318,7 +318,7 @@ static partial class Program
 
         // Virulence: 30% stronger, 60 px further.
         var vir = Upgrades.All.FirstOrDefault(u => u.Name == "Virulence");
-        Check(vir != null && vir.RequiresAbility == AbilityId.PoisonDart && !Upgrades.All.Any(u => u.Name == "Phase Step"), "Virulence (in Phase Step's place) goes with Poison Dart");
+        Check(vir != null && vir.RequiresAbility == AbilityId.PoisonDart && !Upgrades.All.Any(u => u.Name == "Phase Step" && u.RequiresAbility == AbilityId.PoisonDart), "Virulence (in the old Phase Step card's place) goes with Poison Dart (Phase Step is now the DPS Arcanist's)");
         g.Enemies.Clear(); spots.Clear();
         g.GrantUpgrade(1, Array.IndexOf(Upgrades.All, vir));
         var t3 = pin(new V2(800f, 450f));

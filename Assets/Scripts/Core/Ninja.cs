@@ -979,6 +979,8 @@ namespace Arena
                 return;  // the Heart Flail's Open Heart (HeartFlail.cs)
             if (LocalHoneySpray(me, pressed, released, aimAt))
                 return;  // the Honeybee Staff's honey spray, held (HoneybeeStaff.cs)
+            if (LocalShardSpin(me, pressed, released, aimAt))
+                return;  // Ice Shards' Shard Spin, held (IceShardSpin.cs)
             if (LocalNunGuard(me, aimAt, pressed, dt))
                 return;  // the Nunchaku's guard switch (Nunchaku.cs)
             if (LocalVowguard(me, aimAt, pressed, dt))
@@ -1279,6 +1281,8 @@ namespace Arena
                 return;  // the Heart Flail's Open Heart (HeartFlail.cs)
             if (HostHoneyDash(p, kind))
                 return;  // the Honeybee Staff's spray (HoneybeeStaff.cs)
+            if (HostShardSpinDash(p, kind))
+                return;  // Ice Shards' Shard Spin (IceShardSpin.cs)
             if (kind == WeaponAlt.WhirlOn || kind == WeaponAlt.WhirlOff)
             {
                 HostKusariWhirl(p, kind == WeaponAlt.WhirlOn);

@@ -363,6 +363,12 @@ namespace Arena
                     m.Pos = ClampToArena(m.Pos, d.Radius);
                     continue;
                 }
+                if (m.Kind == MinionKind.Grimoire && m.Companion)
+                {
+                    MoveGrimoire(m, owner, dt);  // the Grimoire's book (Grimoire.cs; before the shared moves, which use Stacks)
+                    m.Pos = ClampToArena(m.Pos, d.Radius);
+                    continue;
+                }
                 if (m.Kind == MinionKind.ClotCrystal)
                 {
                     TickClotCrystal(m, owner, dt);  // ClotCrystals.cs
@@ -792,7 +798,7 @@ namespace Arena
                     z.Pos = follow.Pos;
                 if (z.T <= 0f)
                 {
-                    if (z.Kind == ZoneKind.GrandSigil || z.Kind == ZoneKind.MyDomain)
+                    if (z.Kind == ZoneKind.GrandSigil || z.Kind == ZoneKind.MyDomain || z.Kind == ZoneKind.RiftOrb)
                         ArcZoneEnds(z);  // the sigil sends its frozen shots back; My Domain's crumble (Arcanist.cs, MyDomain.cs)
                     if (z.Kind == ZoneKind.TrojanHorse)
                         EndHorse(z, false);  // Sally Forth (TrojanHorse.cs)

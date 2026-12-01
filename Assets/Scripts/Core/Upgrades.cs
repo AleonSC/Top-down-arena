@@ -119,6 +119,7 @@ namespace Arena
         OniMask,  // the DPS Ninja's fourth ultimate (OniMask.cs), key 3 of the lobby's Ultimate row
         OrbitalLaser,  // the DPS Soldier's third ultimate (OrbitalLaser.cs), key 2 of the lobby's Ultimate row
         Overdrive,
+        PhaseStep,
         Phoenix,
         PilgrimsStandard,  // the Healer Knight's second ultimate (KnightBanners.cs), key 1
         PoisonDart,
@@ -144,6 +145,7 @@ namespace Arena
         ShieldWall,
         Shockwave,
         SiegeBell,  // the Tank Knight's 4th choice (SiegeBell.cs), the lobby's 4th choice
+        SigilOfRuin,
         SleepyCat,  // the Healer Summoner's fourth ultimate (SleepyCat.cs), key 3 of the lobby's Ultimate row
         SmokeBomb,
         SoulLantern,

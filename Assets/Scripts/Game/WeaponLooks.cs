@@ -237,6 +237,10 @@ namespace Arena
                                                      Hold = 3 });
             L(WeaponId.DancingBlades, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldArcGlyph(p, t, hold),  // the Arcanist casts from an open palm (ArcanistLook.cs)
                                                        Hold = 3 });
+            L(WeaponId.RiftOrb, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldArcGlyph(p, t, hold),  // the Arcanist casts from an open palm (ArcanistLook.cs)
+                                                       Hold = 3 });
+            L(WeaponId.Grimoire, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldArcGlyph(p, t, hold),  // the Arcanist casts from an open palm (ArcanistLook.cs)
+                                                       Hold = 3 });
             L(WeaponId.GlyphStylus, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldGlyphStylus(p, t, hold) });  // ArcanistLook.cs
             // ---- The Soldier's Calling weapons (SoldierCallingsLook.cs)
             L(WeaponId.SiegeCannon, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldSiegeCannon(p, t, hold), Hold = 1, HoldOffX = 16f });

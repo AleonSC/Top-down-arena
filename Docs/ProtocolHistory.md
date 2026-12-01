@@ -5,6 +5,9 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 587: the player snapshot carries `Player.BoneCharge` (a byte: the Bone Guard's hits toward the next skeleton) after `PackKills`; the enemy status bit 32 is now `BoneMarked` (was `Caged`) (BoneGuard.cs).
+- 586: `SyncEnemy`: flag bit 30 (`EnRuin`) adds a byte (Sigil of Ruin's tenths left) and a short (its stored damage) (SigilOfRuin.cs).
+- 585: the player snapshot carries `Player.ShardSpin` (Ice Shards' held Alt, the Shard Spin) after `Orbiters`.
 - 584: `Msg.Input` ends with a float: the host clock of the last snapshot the guest applied (the host skips snapshots to a guest more than 0.3 s behind, `Game.SnapshotBehind`).
 - 583: the Flamethrower's stream turns all the way round: `SyncFlameStream` drops FtFacing (the cone's middle; float).
 - 582: new `Msg.DownedBy` (host -> all: player int, string cause), what downed a player, for the DOWNED band.

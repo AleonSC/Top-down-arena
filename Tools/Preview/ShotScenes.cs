@@ -727,6 +727,25 @@ static partial class Shot {
         en.FrozenT = stunned ? 99f : 0f; en.Frozen = stunned;
       }
     }
+    if (Environment.GetEnvironmentVariable("STORMSLAM") != null) {
+      // The Storm Hammer's Thunder Slam (StormHammerLook.cs): STORMSLAM=<seconds after impact> (the cracks cool over 2.2 s), with the
+      // player and enemies standing on the cracks (drawn in the floor pass, under them). Use with mode hud.
+      var gm = host.Game; gm.Bot = false;
+      foreach (var e in gm.Enemies.Values) e.Hp = 0f;
+      gm.Bullets.Clear(); gm.Effects.Clear();
+      me.Kit = Kit.Elementalist; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank);
+      me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.StormHammer);
+      float st = float.Parse(Environment.GetEnvironmentVariable("STORMSLAM"));
+      V2 at = new V2(800f, 450f);
+      me.Pos = me.Disp = at + new V2(-40f, 30f); me.Aim = -0.64f; me.AimAt = at;
+      gm.Effects.Add(new Effect { Kind = FxKind.HammerSlam, Pos = at, Pos2 = me.Pos, Color = Game.HammerStormColor, Radius = Game.HammerSlamRadius, Dur = 2.4f, T = st });
+      float[,] spots = { { 0.3f, 70f }, { 1.6f, 95f }, { 2.6f, 60f }, { 3.9f, 110f }, { 5.0f, 80f } };
+      for (int i = 0; i < 5; i++) {
+        V2 p = at + V2.FromAngle(spots[i, 0]) * spots[i, 1];
+        var en = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(gm, new object[] { i == 1 ? EnemyType.Brute : EnemyType.Grunt, p, 0f, 0, false });
+        en.Hp = en.MaxHp = 1e6f; en.Pos = en.Disp = p;
+      }
+    }
     if (Environment.GetEnvironmentVariable("CAVALRY") != null) {
       // A Tank Knight's Cavalry Call look (CavalryCallLook.cs): CAVALRY=<seconds after the cast> (lancers appear 0.45 s, ride 0.85 s to 2.75 s), CAVMASTERED=1 for four lancers, CAVAIM=<radians>. Use with mode hud.
       var gm = host.Game; gm.Bot = false;
@@ -1282,6 +1301,7 @@ static partial class Shot {
     MendingWebScene();  // SPIDERWEB=<s since the cast> or SPIDERWEBPICK=1 (ShotMendingWeb.cs)
     FlashFireScene();  // FLASHFIRE=<s since the cast> [FLASHCAP=1] (ShotFlashFire.cs)
     RockGlovesScene();  // GLOVES=<s since the cast> [GLOVESIDLE=1] (ShotRockGloves.cs)
+    IceSpinScene();  // ICESPIN=<s of Alt held> (ShotIceSpin.cs)
     ExcaliburScene();  // EXCALIBUR=<s since the cast> [EXCIDLE=1] [EXCEND=1] (ShotExcalibur.cs)
     BloodRavagerScene();  // RAVAGER=<s since the cast> [RAVAGERCLICK=0] [RAVAGERSTILL=1] (ShotBloodRavager.cs)
     BloodBoilScene();  // BOIL=<s since the cast> [BOILHP=<0-1>] [BOILEND=1] (ShotBloodBoil.cs)

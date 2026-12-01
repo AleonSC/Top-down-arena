@@ -1371,6 +1371,7 @@ namespace Arena
             }
             if (DomainStores(e, dmg))
                 return;  // held in My Domain's stopped time: stored, landing as it lets go (MyDomain.cs)
+            RuinStore(e, dmg);  // Sigil of Ruin's mark stores its share (SigilOfRuin.cs)
             if (e.Type == EnemyType.SecurityCamera)
                 dmg = CameraHit(e);  // every hit is one of its six (SecurityCamera.cs)
             e.Hp -= dmg;

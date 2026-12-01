@@ -783,6 +783,7 @@ namespace Arena
             s.Byte(ref p.PackKills);
             s.Byte(ref p.BoneCharge);  // the Bone Guard's charge toward the next skeleton (BoneGuard.cs)
             s.Byte(ref p.Orbiters);
+            SyncShardSpin(s, p);  // IceShardSpin.cs
             s.Byte(ref p.Combo);
             SyncArcKnuckles(s, p);  // ArcKnuckles.cs
             SyncKatana(s, p);  // Katana.cs
@@ -917,7 +918,7 @@ namespace Arena
             EnFullHp = 1u << 12, EnPhase = 1u << 13, EnStatus = 1u << 14, EnBleedStacks = 1u << 15, EnStars = 1u << 16, EnNeedles = 1u << 17,
             EnTraits = 1u << 18, EnBubble = 1u << 19, EnBleedHits = 1u << 20, EnWetTenths = 1u << 21, EnChallenge = 1u << 22,
             EnVariant = 1u << 23, EnFrostChill = 1u << 24, EnBlast = 1u << 25, EnFpBrands = 1u << 26, EnElem = 1u << 27,
-            EnCatNap = 1u << 28, EnSigil = 1u << 29;
+            EnCatNap = 1u << 28, EnSigil = 1u << 29, EnRuin = 1u << 30;
 
         int SyncEnemy(NetSync s, Enemy e)
         {
@@ -999,6 +1000,8 @@ namespace Arena
             }
             int domainStored = !s.Reading ? Math.Min(30000, (int)e.DomainStored) : 0;
             int catNap = !s.Reading ? e.CatNap : 0;  // a Sleepy Cat's mark, or its sleep's tenths left (SleepyCat.cs)
+            int ruinT = !s.Reading && e.RuinT > 0f ? Math.Min(255, (int)Math.Ceiling(e.RuinT * 10f)) : 0;  // Sigil of Ruin's mark: tenths left (SigilOfRuin.cs)
+            int ruinStored = !s.Reading ? Math.Min(30000, (int)e.RuinStored) : 0;
             int sigil = !s.Reading && e.SigilT > 0f ? Math.Min(255, 1 + (int)(e.SigilT * 60f)) : 0;  // a Grand Sigil's rune bind: 1 + its age in 1/60 s, 0 none (Arcanist.cs; the look smooths it)
             // Packed (protocol 580): one word of flags, the yes/no states and which of the mostly-zero fields follow, then
             // the health, the facing and only the fields that aren't zero (a busy snapshot was about 70% zero bytes).
@@ -1011,7 +1014,7 @@ namespace Arena
                     | (stars != 0 ? EnStars : 0) | (needlesIn != 0 ? EnNeedles : 0) | (traits != 0 ? EnTraits : 0) | (bubble > 0 ? EnBubble : 0)
                     | (bleedHits != 0 ? EnBleedHits : 0) | (wetTenths != 0 ? EnWetTenths : 0) | (challengeBy > 0 ? EnChallenge : 0)
                     | (variant != 0 ? EnVariant : 0) | (frostChill != 0 ? EnFrostChill : 0) | (blastStacks > 0 ? EnBlast : 0)
-                    | (fpBrands != 0 ? EnFpBrands : 0) | (elem != 0 ? EnElem : 0) | (catNap != 0 ? EnCatNap : 0) | (sigil != 0 ? EnSigil : 0);
+                    | (fpBrands != 0 ? EnFpBrands : 0) | (elem != 0 ? EnElem : 0) | (catNap != 0 ? EnCatNap : 0) | (sigil != 0 ? EnSigil : 0) | (ruinT != 0 ? EnRuin : 0);
             s.UInt(ref bits);
             s.Float(ref hp);
             if ((bits & EnFullHp) == 0)
@@ -1066,6 +1069,11 @@ namespace Arena
                 s.Byte(ref catNap);
             if ((bits & EnSigil) != 0)
                 s.Byte(ref sigil);
+            if ((bits & EnRuin) != 0)
+            {
+                s.Byte(ref ruinT);
+                s.Short(ref ruinStored);
+            }
             if (s.Reading)
             {
                 spawning = (bits & EnSpawning) != 0;
@@ -1106,6 +1114,8 @@ namespace Arena
                 e.DomainStored = (elem & 4) != 0 ? domainStored : 0f;
                 e.CatNap = (byte)catNap;
                 e.SigilT = sigil > 0 ? (sigil - 1) / 60f + 0.0001f : 0f;
+                e.RuinT = ruinT / 10f;
+                e.RuinStored = ruinStored;
                 e.BlastOwner = blastStacks > 0 ? blastOwner : 0;
                 e.Spawning = spawning;
                 e.Facing = facing;

@@ -286,6 +286,7 @@ static partial class Program
         Run(s2, dt, 9f, null, () =>
         {
             hold(); g2.Me.Pos = spot; taser.TargetId = 1; taser.RetargetT = 99f;
+            if (g2.State == MatchState.Intermission) g2.StateTimer = Math.Min(g2.StateTimer, 0.1f);  // (a cleared wave's break is skipped: the test fights on)
             t0 += dt;
             if (taser.Winding && !tWound) { tWound = true; firstWind = t0; }
             if (!seenBolt && g2.Bullets.Values.Any(b => b.Kind == Defs.TaserBolt)) { seenBolt = true; boltAt = t0; }
