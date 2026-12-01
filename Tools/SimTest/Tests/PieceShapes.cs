@@ -140,6 +140,54 @@ static partial class Program
         int area = core.Count + 1;
         Check(Expansion.GridMinisWaiting(map) == 0 && !w.Areas[area].Sealed && w.Areas[area].Kind == RoomKind.Gatekeeper, "built, it joins the map: the mini-boss room is open");
         Check(Expansion.GridSpots(map).Any(sp => sp.SX == m.X || sp.SX == m.X1 || sp.SY == m.Y || sp.SY == m.Y1), "and its walls get door spots");
+
+        // A grown map (the grid core and 24 pieces): the search only looks round each stepping cell now. It must find
+        // the same room a search of every door spot did, and quickly (it was a 200 ms, 50 MB hitch on the host).
+        var big = Expansion.GridCore();
+        for (int k = 0; k < 24; k++) { var mo = Expansion.PlacementsFor(big, k % 3 == 0 ? PieceShape.TetL : k % 3 == 1 ? PieceShape.TetT : PieceShape.TriI); if (mo.Count == 0) break; big.AddRange(mo[(k * 7) % mo.Count].Rooms); }
+        Expansion.GridMiniFor(1, 0, big, new List<MapNode>());  // (warm)
+        bool same = true; double worst = 0;
+        for (int seed = 1; seed <= 6; seed++)
+            for (int cycle = 0; cycle < 3; cycle++)
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var got = Expansion.GridMiniFor(seed, cycle, big, new List<MapNode>());
+                worst = Math.Max(worst, sw.Elapsed.TotalMilliseconds);
+                var want = GridMiniEverySpot(seed, cycle, big);
+                same &= got.HasValue == want.HasValue && (!got.HasValue || got.Value.X == want.Value.X && got.Value.Y == want.Value.Y && got.Value.W == want.Value.W && got.Value.H == want.Value.H);
+            }
+        Console.WriteLine("  a mini-boss room on a {0}-room map: worst {1:0.0} ms", big.Count, worst);
+        Check(same, "on a grown map the mini-boss room is the one a search of every door spot finds");
+        Check(worst < 100.0, "and it's found without a hitch");
+    }
+
+    /// GridMiniFor as it was (every door spot of the map searched), to check the quick one against.
+    static ExpansionRoom? GridMiniEverySpot(int seed, int cycle, List<ExpansionRoom> built)
+    {
+        var rng = new DetRandom(seed * 6007 + cycle * 811 + 71);
+        var firsts = Expansion.PlacementsFor(built, PieceShape.Mono);
+        firsts.Sort((p, q) => q.Mid.DistanceTo(Game.ArenaMid).CompareTo(p.Mid.DistanceTo(Game.ArenaMid)));
+        for (int tries = 0; tries < Math.Min(firsts.Count, 24); tries++)
+        {
+            var step = firsts[(rng.Int(Math.Max(1, firsts.Count / 2)) + tries) % firsts.Count];
+            var map = new List<ExpansionRoom>(built);
+            map.AddRange(step.Rooms);
+            var ok = new List<ExpansionRoom>();
+            foreach (var o in Expansion.PlacementsFor(map, PieceShape.Domino))
+            {
+                var r = o.Rooms[0];
+                if (o.Rooms.Count != 1)
+                    continue;
+                bool clear = !(r.X - 1 < (int)Game.Width && 0 < r.X1 + 1 && r.Y - 1 < (int)Game.Height && 0 < r.Y1 + 1);  // (the hub)
+                foreach (var b in built)
+                    clear &= !(r.X - 1 < b.X1 && b.X < r.X1 + 1 && r.Y - 1 < b.Y1 && b.Y < r.Y1 + 1);
+                if (clear)
+                    ok.Add(r);
+            }
+            if (ok.Count > 0)
+                return ok[rng.Int(ok.Count)];
+        }
+        return null;
     }
 
     // Owner Nov 18: a Grid run's boss surprise rooms and breach rooms (Stashes, the gold breach's room, the Engineer's Breach) sit on the lattice.
@@ -204,7 +252,12 @@ static partial class Program
         Check(g.Expanded.Count == 4 && cg.Expanded.Count == 4, "the core is up first");
 
         // The first build round deals the hand: the starting pick (one of two pieces), then a wave card pick (the round's basic piece or a dropped card), and the friend's game has them.
+        Check(!Game.WaveCardRound(4) && Game.WaveCardRound(5) && !Game.WaveCardRound(6) && Game.WaveCardRound(10) && !Game.WaveCardRound(0), "a wave card pick comes every five waves (5, 10, ...)");
         foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = p.WavePicks = 0; p.LegendaryQueue.Clear(); p.Offer = null; }
+        typeof(Game).GetMethod("OpenBuildRound", flags).Invoke(g, null);
+        Check(g.Players[2].StartPick && g.Players[2].PendingCards == 1 && g.Players[2].WavePicks == 0, "after wave 6 only the starting pick comes (no wave pick)");
+        foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = p.WavePicks = 0; p.LegendaryQueue.Clear(); p.Offer = null; p.CardsDealt = false; p.StartPick = false; }
+        g.Wave = 5;  // (a fifth wave cleared: the round deals a wave card pick)
         typeof(Game).GetMethod("OpenBuildRound", flags).Invoke(g, null);
         var friend = g.Players[2];
         var fought = g.State;

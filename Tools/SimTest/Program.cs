@@ -424,6 +424,7 @@ static partial class Program
         Test("meleesounds", "melee rushers' sounds: quieter with distance, distinct deaths that merge", () => MeleeSoundsTest(Dt)),
         Test("late", "waves 11-13: new enemies and elites", () => LateGameEnemies(Dt)),
         Test("mpready", "multiplayer readiness: joining by ip:port and IPv6, the router's port forward, full and host-closed messages, a pause let go by a leaver, rejoining a run (also on a silent link), a guest's Force Pact refund and Telekinetic Crush", () => MultiplayerReadyTest(Dt)),
+        Test("netsmooth", "a guest's enemies between snapshots: smooth over a jittery link (no rubber banding), close to the host's", () => NetSmoothTest(Dt)),
         Test("netaudit", "network fixes from the late Nov 2026 audit: 255+ zones, shots keep their look through a pause, a leaver vanishes on every screen", () => NetAuditFixesTest(Dt)),
         Test("spinner", "Spinners", () => SpinnerTest(Dt)),
         Test("shielder", "Shielders' shields wearing down", () => ShielderTest(Dt)),

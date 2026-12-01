@@ -141,7 +141,16 @@ namespace Arena
                 var step = firsts[(rng.Int(Math.Max(1, firsts.Count / 2)) + tries) % firsts.Count];
                 var map = new List<ExpansionRoom>(built);
                 map.AddRange(step.Rooms);
-                var outs = PlacementsFor(map, PieceShape.Domino);
+                // Only spots on the stepping cell: a room must touch nothing else of the map, and every piece covers its spot's
+                // cell, so a spot by the built map can't give one (searching every spot of a big map was a 200 ms hitch).
+                var stepRooms = step.Rooms;
+                var outs = PlacementsFor(map, PieceShape.Domino, sp =>
+                {
+                    foreach (var sr in stepRooms)
+                        if (Overlaps(sp.X - 1, sp.Y - 1, sp.X + GridCell + 1, sp.Y + GridCell + 1, sr.X, sr.Y, sr.X1, sr.Y1))
+                            return true;
+                    return false;
+                });
                 var ok = new List<ExpansionRoom>();
                 foreach (var o in outs)
                 {

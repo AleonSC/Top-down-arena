@@ -319,6 +319,8 @@ namespace Arena
             bool changed = false;
             bool on = SetToggle(ref y, w, "Visual effects", "Glow, sparks, shattering enemies, lighting", fxOn, live, calm);
             if (on != fxOn) { fxOn = on; changed = true; }
+            int glow = SetChoices(ref y, w, "Glow", "How bright flashes, glows and lights are", GlowNames, fxGlow, live, calm, !fxOn);
+            if (glow != fxGlow) { fxGlow = glow; changed = true; }
             bool lit = SetToggle(ref y, w, "Lighting", "Shots, blasts and fire light the floor and cast shadows", lightsOn, live, calm, off: !fxOn);
             if (lit != lightsOn) { lightsOn = lit; changed = true; }
             int edge = SetChoices(ref y, w, "Shadows", "Hard lines, or soft and blurred", new[] { "Hard shadows", "Soft shadows" }, lightsSoft ? 1 : 0, live, calm, !fxOn || !lightsOn);

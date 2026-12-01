@@ -637,6 +637,11 @@ namespace Arena
             WinLabel(new Rect(x + half + 36f, y, half, 24f), "Floor dim", null, lightDim);
             int dim = WinChoices(new Rect(x + half + 36f, y + 28f, half, 34f), FloorDimNames, floorDim, lightDim);
             if (dim != floorDim) { floorDim = dim; changed = true; }
+            // Glow: the strength of the additive glow and the floor lights (Juice.cs GlowLevels)
+            y += 72f;
+            WinLabel(new Rect(x, y, half, 24f), "Glow", null, !fxOn);
+            int glow = WinChoices(new Rect(x, y + 28f, half, 34f), GlowNames, fxGlow, !fxOn);
+            if (glow != fxGlow) { fxGlow = glow; changed = true; }
             if (changed)
                 SaveFxSettings();
         }

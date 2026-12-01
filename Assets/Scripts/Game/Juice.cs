@@ -29,11 +29,19 @@ namespace Arena
         bool FxCalm => fxReduced || !fxOn;
         float mateShotAlpha = 1f;  // how opaque other players' shots are drawn, 0.25..1 (Settings > Gameplay > Teammate shots)
         int fxShake = 1;  // 0 off, 1 low (the default), 2 full
+        /// Glow: how strong the additive glow (flashes, rings, sparks' halos) and the floor lights are, 0 Low .. 3 Full
+        /// (Settings > Visual effects). The default, Medium, takes the edge off the big flashes (a Storm Hammer slam
+        /// whited out the screen at full strength).
+        int fxGlow = 1;
+        public static readonly string[] GlowNames = { "Low", "Medium", "High", "Full" };
+        public static readonly float[] GlowLevels = { 0.4f, 0.6f, 0.8f, 1f };
+        float GlowK => GlowLevels[Mathf.Clamp(fxGlow, 0, GlowLevels.Length - 1)];
 
         void LoadFxSettings()
         {
             fxOn = PlayerPrefs.GetInt("fx_on", 1) == 1;
             fxShake = Mathf.Clamp(PlayerPrefs.GetInt("fx_shake", 1), 0, 2);
+            fxGlow = Mathf.Clamp(PlayerPrefs.GetInt("fx_glow", 1), 0, GlowNames.Length - 1);
             fxNumbers = PlayerPrefs.GetInt("fx_numbers", 1) == 1;
             fxReduced = PlayerPrefs.GetInt("fx_reduced", 0) == 1;
             fxCallouts = PlayerPrefs.GetInt("fx_callouts", 1) == 1;  // AbilityLooks.cs
@@ -56,6 +64,7 @@ namespace Arena
         {
             PlayerPrefs.SetInt("fx_on", fxOn ? 1 : 0);
             PlayerPrefs.SetInt("fx_shake", fxShake);
+            PlayerPrefs.SetInt("fx_glow", fxGlow);
             PlayerPrefs.SetInt("fx_numbers", fxNumbers ? 1 : 0);
             PlayerPrefs.SetInt("fx_reduced", fxReduced ? 1 : 0);
             PlayerPrefs.SetInt("fx_callouts", fxCallouts ? 1 : 0);
@@ -1562,7 +1571,9 @@ namespace Arena
                 return;
             if (recording || blurRec) recGlowFrom.Add(recVerts.Count);
             SwitchToGlow(true);
+            glGlowK = GlowK;  // the Glow setting dims everything drawn in the glow pass (SetColor, WorldRenderer.cs)
             DrawGlowPass();
+            glGlowK = 1f;
             SwitchToGlow(false);
             if (recording || blurRec) recGlowTo.Add(recVerts.Count);
         }

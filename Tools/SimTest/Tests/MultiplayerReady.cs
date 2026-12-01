@@ -204,6 +204,18 @@ static partial class Program
                 sentOfMany++;
             sentAt[a.MyId] = 5f;
         }
+        // A slow link (a VPN relay): the allowance grows with the guest's round trip, so a 250 ms ping isn't skipped half the time.
+        acks[a.MyId] = 4.55f; sentAt[a.MyId] = 5f;  // (0.45 s behind: a 250 ms round trip and a little jitter)
+        var pings = (System.Collections.Generic.Dictionary<int, float>)typeof(Session).GetField("peerPing", flags0).GetValue(h);
+        pings[a.MyId] = 0f;
+        bool skipFast = h.Game.SnapshotBehind(a.MyId);
+        acks[a.MyId] = 4.55f; sentAt[a.MyId] = 5f;
+        pings[a.MyId] = 250f;
+        bool skipSlow = h.Game.SnapshotBehind(a.MyId);
+        pings[a.MyId] = 0f;
+        acks[a.MyId] = 1f; sentAt[a.MyId] = 5f;
+        Check(skipFast && !skipSlow && Math.Abs(Game.SnapAckLagFor(250f) - 0.675f) < 0.001f && Game.SnapAckLagFor(5000f) == Game.SnapAckLagMax,
+            "a guest 0.45 s behind is skipped on a fast link but not with a 250 ms round trip (the allowance follows their ping, capped)");
         Game.SnapAckSkip = false;
         Console.WriteLine("  a silent guest 4 s behind: {0} of {1} snapshots still sent", sentOfMany, 3 * Game.SnapSkipMax);
         Check(sentOfMany >= 2 && sentOfMany <= 4, "a guest behind who stops acknowledging (paused) still gets about one snapshot a second, so the unpause reaches them");
