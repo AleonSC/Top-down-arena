@@ -491,16 +491,30 @@ namespace Arena
         /// The floor grid at p (owner Dec 1): a grid piece's cell has its own, CellLayouts.Square px squares from Inset in off its lattice
         /// lines (so the walls sit in the gutter between cells, never across a square); everywhere else (the hub, the core, rooms off the
         /// lattice) the world's 50 px grid from (0, 0). Returns the square's size; origin is a grid crossing.
-        public float FloorGridAt(V2 p, out V2 origin)
+        public float FloorGridAt(V2 p, out V2 origin) => FloorGridAt(p, out origin, out _);
+
+        /// A Grid run's map has its core (the core's floor then has its own grid, CoreLayouts.InnerMin).
+        public bool HasGridCore => Expanded.Exists(Expansion.IsGridCore);
+
+        /// The same, with the square's height too (the core's squares are a hair off square: CoreLayouts.SquareW / SquareH).
+        public float FloorGridAt(V2 p, out V2 origin, out float stepY)
         {
+            if (HasGridCore && p.X >= Expansion.GridX0 && p.X <= Expansion.GridX0 + CoreLayouts.W && p.Y >= Expansion.GridY0 && p.Y <= Expansion.GridY0 + CoreLayouts.H)
+            {
+                origin = CoreLayouts.InnerMin;
+                stepY = CoreLayouts.SquareH;
+                return CoreLayouts.SquareW;
+            }
             foreach (var r in Expanded)
                 if (p.X >= r.X && p.X <= r.X1 && p.Y >= r.Y && p.Y <= r.Y1 && CellLayouts.OnLattice(r) && !Expansion.IsGridCore(r))
                 {
                     CellLayouts.CellOf(Math.Min(p.X, r.X1 - 1), Math.Min(p.Y, r.Y1 - 1), out int cx, out int cy);
                     origin = new V2(Expansion.GridX0 + cx * Expansion.GridCell + CellLayouts.Inset, Expansion.GridY0 + cy * Expansion.GridCell + CellLayouts.Inset);
+                    stepY = CellLayouts.Square;
                     return CellLayouts.Square;
                 }
             origin = V2.Zero;
+            stepY = RoomTraps.Tile;
             return RoomTraps.Tile;
         }
     }

@@ -366,8 +366,8 @@ namespace Arena
                 // Often a second one alongside: a little wall to hide behind.
                 if (crates < crateGoal && rng.NextDouble() < 0.45)
                 {
-                    float step = FloorGridAt(at, out _);  // (the next square over: the world's 50 px, or a grid piece's cell's own)
-                    V2 next = at + (rng.Next(2) == 0 ? new V2(rng.Next(2) == 0 ? step : -step, 0f) : new V2(0f, rng.Next(2) == 0 ? step : -step));
+                    float step = FloorGridAt(at, out _, out float stepY);  // (the next square over: the world's 50 px, the core's or a grid piece's cell's own)
+                    V2 next = at + (rng.Next(2) == 0 ? new V2(rng.Next(2) == 0 ? step : -step, 0f) : new V2(0f, rng.Next(2) == 0 ? stepY : -stepY));
                     if (SpotClear(next, HalfW(kind), 0f))
                     {
                         AddProp(kind, next);
@@ -455,8 +455,8 @@ namespace Arena
                 at = RandomInArena(110f);
                 if (onGrid)  // (a grid piece's cell has its own grid: Game.FloorGridAt)
                 {
-                    float sq = FloorGridAt(at, out V2 go);
-                    at = new V2(go.X + ((float)Math.Floor((at.X - go.X) / sq) + 0.5f) * sq, go.Y + ((float)Math.Floor((at.Y - go.Y) / sq) + 0.5f) * sq);
+                    float sq = FloorGridAt(at, out V2 go, out float sqy);
+                    at = new V2(go.X + ((float)Math.Floor((at.X - go.X) / sq) + 0.5f) * sq, go.Y + ((float)Math.Floor((at.Y - go.Y) / sqy) + 0.5f) * sqy);
                 }
                 if (SpotClear(at, size, 170f))
                     return true;
