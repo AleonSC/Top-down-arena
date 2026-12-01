@@ -238,10 +238,10 @@ namespace Arena
             if (hp < 1f)
             {
                 float flashT = hit;
-                float bw = 40f, bh = 5f, bx = c.X - bw / 2f, by = c.Y - 36f;
+                float bw = 28f, bh = 3.5f, bx = c.X - bw / 2f, by = c.Y - 31f;
                 FillRect(bx - 1f, by - 1f, bw + 2f, bh + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
                 FillRect(bx, by, bw * hp, bh, RoomTrapRed.Mix(new Rgba(1f, 1f, 1f), flashT).WithAlpha(0.95f));
-                NodeFrame(bx - 1f, by - 1f, bw + 2f, bh + 2f, 1.5f, RoomTrapRed.WithAlpha(0.8f));
+                NodeFrame(bx - 1f, by - 1f, bw + 2f, bh + 2f, 1f, RoomTrapRed.WithAlpha(0.8f));
             }
             if (locked)
             {
@@ -325,11 +325,11 @@ namespace Arena
             }
             if (hp < 1f)
             {
-                float bw = 40f, bh = 5f;
-                V2 b = Mathf.Abs(n.Y) > 0.5f ? c + n * 38f : c + n * 22f + new V2(0f, -34f);  // (out past the dome; on a side wall, above it)
+                float bw = 28f, bh = 3.5f;
+                V2 b = Mathf.Abs(n.Y) > 0.5f ? c + n * 38f : c + n * 18f + new V2(0f, -30f);  // (out past the dome; on a side wall, above it)
                 FillRect(b.X - bw / 2f - 1f, b.Y - bh / 2f - 1f, bw + 2f, bh + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
                 FillRect(b.X - bw / 2f, b.Y - bh / 2f, bw * hp, bh, RoomTrapRed.Mix(Rgba.White, hit).WithAlpha(0.95f));
-                NodeFrame(b.X - bw / 2f - 1f, b.Y - bh / 2f - 1f, bw + 2f, bh + 2f, 1.5f, RoomTrapRed.WithAlpha(0.8f));
+                NodeFrame(b.X - bw / 2f - 1f, b.Y - bh / 2f - 1f, bw + 2f, bh + 2f, 1f, RoomTrapRed.WithAlpha(0.8f));
             }
         }
 
