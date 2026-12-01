@@ -697,7 +697,7 @@ namespace Arena
             float share = ApproachShare(n);
             if (share <= 0f)
                 return;
-            var f = ModeRules.BossBuildup ? FactionFor(ApproachBossAt(n)) : Approaches.For(ApproachBossAt(n));  // (Quick Play, a hunt: a boss with no faction yet brings the basic one, BasicFaction.cs)
+            var f = ModeRules.BossBuildup ? FactionFor(ApproachBossAt(n)) : Approaches.For(ApproachBossAt(n));  // (Quick Play, a hunt: a boss with no faction would bring the basic one, BasicFaction.cs; every boss has one now)
             int themed1 = Math.Min(count, (int)Math.Round(of * share));
             if (themed1 <= 0)
                 return;

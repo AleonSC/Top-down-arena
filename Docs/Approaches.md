@@ -1,6 +1,6 @@
 # Boss approaches: design plan
 
-Status: **step 1 built** (the framework and the Warden's faction, November 2026); the **Lich's faction is built too, out of order, as zombies** (below); the rest planned. Decisions below were made with the owner; numbers are first
+Status: **built: all ten bosses have a faction** (`Core/Approaches.cs`: Warden, Hive Queen, Twin Reapers, Singularity, Colossus, Duelist, Lich (as zombies), Storm Herald, Devourer, Eclipse; checked Dec 2026). The wave numbers below are the old track waves (a boss every 5th): double them for the 100-wave Campaign. Decisions below were made with the owner; numbers are first
 guesses to tune in play-testing and the Boss Lab.
 
 > **Campaign update:** the Campaign is now 100 waves with a boss after every **10th** (Docs/RunLength.md), so an approach

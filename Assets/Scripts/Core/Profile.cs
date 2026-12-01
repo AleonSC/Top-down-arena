@@ -337,7 +337,7 @@ namespace Arena
 
         public void RunStarted() => RunsStarted++;
 
-        /// Wins (wave 50) with a role, over every class.
+        /// Wins (the last boss beaten) with a role, over every class.
         public int WinsWithRole(Role role)
         {
             int n = 0;
@@ -361,7 +361,7 @@ namespace Arena
             BestWave = Math.Max(BestWave, wave);
         }
 
-        /// A run finished: won (beat wave 50) or lost (everyone down). Returns unlocks newly earned.
+        /// A run finished: won (beat the last boss: track wave 50, shown wave 100) or lost (everyone down). Returns unlocks newly earned.
         public List<UnlockDef> RunEnded(bool won, int wave, int score, bool endless, RunMod mods, Role role, Kit kit, RunStats stats, float time)
         {
             if (won) RunsWon++;
