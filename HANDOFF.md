@@ -21,7 +21,7 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
 - **Players** pick a **role** (Tank, Healer, DPS) × **class/kit** (Soldier, Elementalist, Summoner, Knight, Ninja, Engineer,
   Hemomancer, Arcanist; old saves may still say `Mage`/`BloodMage`, loaded by `KitFromSave`), then one of 3 weapons and one of 3 1st abilities. Each role × kit has an ultimate (F). Very rare
   cards add 2nd, 3rd or 4th abilities. Abilities level up with use (**mastery** 1-5, capstone at 5). **Perks** (unlocked by
-  winning a Boss Hunt, e.g. Riot Gear) are equipped in the lobby.
+  winning a Boss Hunt; one per boss at least, e.g. Riot Gear, Death's Door: `Perks.cs`, `BossPerks.cs`) are equipped in the lobby.
 - **The ten bosses, in Campaign order:** Warden, Hive Queen, Twin Reapers, Singularity, Colossus, Duelist, Lich,
   Storm Herald, Devourer, Eclipse (`Game.BossCycle`, EnemyAI.cs). **Every boss has its own faction** of themed enemies,
   squads and a finale set piece (`Approaches.cs`: Warden's prison, Hive, Dusk and Dawn cult, Infall, Quarry, Masked

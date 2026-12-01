@@ -16,6 +16,10 @@ namespace Arena
         {
             p.Perks = ids;
             p.RiotT = 0f;
+            p.DeathsDoorUsed = p.FirstLightUsed = false;
+            p.HonourT = 0f;
+            if (HasPerk(p, PerkId.SoulJar) && ResumeFrom == null)
+                p.ReviveToken = true;  // Soul Jar (BossPerks.cs): a new run starts with a revive token (a continued run keeps what it saved)
         }
 
         /// Host: the perks this lobby entry takes into the run. None in the lobby preview or the Boss Lab

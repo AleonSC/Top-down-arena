@@ -261,6 +261,7 @@ static partial class Shot {
         var pp = host.Game.ProfileOverride = new Profile(); pp.BossBeaten(EnemyType.Warden, 5); pp.HuntEnded(EnemyType.Warden, true, 300f);
         if (Environment.GetEnvironmentVariable("PERKS") == "2" || Environment.GetEnvironmentVariable("PERKS") == "3") pp.RunsWon = 1;
         if (Environment.GetEnvironmentVariable("PERKS") == "3") pp.HuntEnded(EnemyType.Warden, true, 280f, true);  // PERKS=3: also won on Hard, so Contraband is unlocked
+        if (Environment.GetEnvironmentVariable("PERKS") == "4") { pp.RunsWon = 1; foreach (var hb in Game.BossCycle) { pp.BossBeaten(hb, 5); pp.HuntEnded(hb, true, 300f); } }  // PERKS=4: every hunt won once (each boss's first perk)
         Perks.Equip(pp, PerkId.RiotGear);
         host.Lobby[1].PerkIds = new[] { PerkId.RiotGear }; if (host.Lobby.ContainsKey(2)) host.Lobby[2].PerkIds = new[] { PerkId.RiotGear };
       }
@@ -378,12 +379,13 @@ static partial class Shot {
         bool great = false;
         foreach (var gp in sc.Game.Players.Values) great |= gp.Weapon.Id == WeaponId.Greatsword;
         // The Deployable Turret's look eases its drop and guns frame by frame (DeployTurretLook.cs): let it see each step too.
-        var juiceUp = typeof(ArenaApp).GetMethod("UpdateJuice", f2); var dtLook = typeof(ArenaApp).GetMethod("UpdateDeployTurrets", f2); var gameF = typeof(ArenaApp).GetField("game", f2);
+        var juiceUp = typeof(ArenaApp).GetMethod("UpdateJuice", f2); var dtLook = typeof(ArenaApp).GetMethod("UpdateDeployTurrets", f2); var gameF = typeof(ArenaApp).GetField("game", f2); var ftLook = typeof(ArenaApp).GetMethod("StepFlameStreamLook", f2);
         for (int f = 0; f < (int)(st * 60f); f++) {
           Time.unscaledDeltaTime = 1f / 60f;  // (the effects' clock)
           foreach (var other in deck) if (other != null && other != sc) other.Step(1f / 60f);  // (the strip's loops: schematics, no look to feed)
           sc.Step(1f / 60f);
           { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); juiceUp.Invoke(app, null); gameF.SetValue(app, real); }  // the stage's effects and damage numbers, frame by frame (Juice.cs)
+          { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); ftLook.Invoke(app, null); gameF.SetValue(app, real); }  // the stream weapons' chains, frame by frame (FlameStreamLook.cs)
           if (System.Linq.Enumerable.Any(sc.Game.Zones.Values, z => z.Kind == ZoneKind.DeployTurret)) { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); dtLook.Invoke(app, new object[] { sc.Game.AnimT }); gameF.SetValue(app, real); }
           if (!great) continue;
           Time.unscaledTime += 1f / 60f;
