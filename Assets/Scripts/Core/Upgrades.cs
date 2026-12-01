@@ -1141,7 +1141,7 @@ namespace Arena
             return true;
         }
 
-        static int[] RollWeighted(Random rng, OfferCtx c, float[] weights, int count)
+        internal static int[] RollWeighted(Random rng, OfferCtx c, float[] weights, int count)  // (internal: the contentfuzz odds test, Upgrades tests)
         {
             var offer = new int[count];
             var used = new List<int>();

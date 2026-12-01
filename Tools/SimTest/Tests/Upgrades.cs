@@ -450,7 +450,7 @@ static partial class Program
         float triOdds = 3f * triCards / (3f * triCards + others);
         Console.WriteLine("  odds measured on " + triRole + " " + triKit + " (" + triAbility + ")");
         for (int n = 0; n < 4000; n++)
-            foreach (int id in Upgrades.RollOffer(rng, new OfferCtx(triRole, triAbility, new List<int>()), 20))
+            foreach (int id in Upgrades.RollWeighted(rng, new OfferCtx(triRole, triAbility, new List<int>()), new[] { 55f, 28f, 22f, 10f }, 3))  // the rarity roll alone: RollOffer's build-card slot would add class cards for a class with few others
                 if (Upgrades.All[id].Rarity == Rarity.VeryRare)
                 {
                     veryRare++;
