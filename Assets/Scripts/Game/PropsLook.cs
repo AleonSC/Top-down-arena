@@ -476,7 +476,7 @@ namespace Arena
                 Circle(l.Pos + new V2(0f, 2f), 10f * grow, new Rgba(0f, 0f, 0f, 0.3f), 16);  // its shadow
                 PvStandSprite(l.Pos, 0f, -26f);  // (first person: the item at head height)
                 V2 c = l.Pos + new V2(0f, -58f - 4f * Mathf.Sin(l.Age * 2.5f) - 20f * (1f - grow));
-                if (isUp && u.Rarity == Rarity.Legendary)
+                if (isUp && u.Rarity == Rarity.Legendary || l.Kind == LootKind.Relic)
                     for (int k = 0; k < 6; k++)
                     {
                         V2 d = V2.FromAngle(t * 0.8f + k * MathX.Tau / 6f);
@@ -492,6 +492,15 @@ namespace Arena
                 FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, face ? rc.Darkened(0.78f) : rc.Darkened(0.55f));
                 if (face && isUp)
                     DrawIconGl(PixelArt.RowsFor(u), c, 27f * grow * pop, cos);
+                else if (face && l.Kind == LootKind.Relic)  // a relic: its artefact in its faction's ink
+                {
+                    Rgba ri;
+                    int shape;
+                    RelicStyle((RelicId)Mathf.Clamp(l.Item, 0, Relics.Count - 1), out ri, out shape);
+                    RelicGlyph(c, 0.55f * grow * pop, shape, ri, cos);
+                }
+                else if (face && l.Kind == LootKind.Kit)  // a room kit: the floor kit's icon
+                    DrawIconGl(PixelArt.RowsOf("floorkit"), c, 27f * grow * pop, cos);
                 else if (face)  // a build or a piece: its chest's emblem
                     ChestEmblem(l.Kind == LootKind.Build ? ChestKind.Buildable : ChestKind.Piece, c, 1.1f * grow * pop * Mathf.Max(0.15f, Mathf.Abs(cos)), rc, rc.Mix(new Rgba(1f, 1f, 1f), 0.5f), 1f);
                 else
@@ -617,7 +626,7 @@ namespace Arena
             Ui.Pill(new Rect(r.x - 6f, r.y - 6f, r.width + 12f, r.height + 12f), rc.WithAlpha(0.16f + 0.06f * Mathf.Sin(now * 4f)));
             DkBox(r, rc, 1f);
             Ui.Pill(new Rect(r.x + 3f, r.y + 3f, r.width - 6f, 92f), rc.WithAlpha(0.08f));
-            if (up && u.Rarity == Rarity.Legendary)
+            if (up && u.Rarity == Rarity.Legendary || l.Kind == LootKind.Relic)
             {
                 float sweep = MathX.Fmod(now * 0.6f, 1.6f) - 0.3f;
                 GUI.BeginGroup(r);
@@ -625,7 +634,8 @@ namespace Arena
                 GUI.EndGroup();
             }
             Ui.Label(new Rect(r.x + 12f, r.y + 10f, 120f, 16f), "FROM A CHEST", 10, CrtStyle.Gold.WithAlpha(0.9f), TextAnchor.MiddleLeft, true);
-            string rarity = up ? Upgrades.RarityName(u.Rarity) : l.Kind == LootKind.Build ? "BUILD" : Expansion.IsServiceCard((PieceCard)l.Item) ? "ROOM CARD" : "PIECE CARD";
+            string rarity = up ? Upgrades.RarityName(u.Rarity) : l.Kind == LootKind.Build ? "BUILD" : l.Kind == LootKind.Relic ? "RELIC" : l.Kind == LootKind.Kit ? "ROOM KIT"
+                : Expansion.IsServiceCard((PieceCard)l.Item) ? "ROOM CARD" : "PIECE CARD";
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.xMax - rw - 12f, r.y + 8f, rw, 20f);
             Ui.Pill(ribbon, rc.WithAlpha(0.85f));
@@ -642,6 +652,23 @@ namespace Arena
                 desc = Upgrades.DescFor(u, me.Weapon);
                 if (u.Grants != AbilityId.None)
                     desc += "  (on your first free key; move it in the Tab menu)";
+            }
+            else if (l.Kind == LootKind.Relic)
+            {
+                var rel = (RelicId)Mathf.Clamp(l.Item, 0, Relics.Count - 1);
+                Ui.Dot(new Rect(tile.center.x - 18f, tile.center.y - 18f + bobY, 36f, 36f), rc, true);
+                Ui.Dot(new Rect(tile.center.x - 8f, tile.center.y - 8f + bobY, 16f, 16f), Color.Lerp(rc, Color.white, 0.5f));
+                name = Relics.Name(rel);
+                desc = Relics.Desc(rel) + (me.Relic != RelicId.None ? "  Takes the place of your " + Relics.Name(me.Relic) + "." : "  Fills your relic slot.");
+            }
+            else if (l.Kind == LootKind.Kit)
+            {
+                var kit = Game.KitOf(l.Item);
+                Ui.Icon(new Rect(tile.x + 8f, tile.y + 8f + bobY, 48f, 48f), PixelArt.Get("floorkit"), rc);
+                name = kit.Name;
+                int held = game.RoomTokens.Count;
+                desc = (kit.Kind == RoomKind.Shop ? "Turns a Combat room into a shop." : "Turns a Combat room into this path's floor.")
+                    + (held >= Expansion.MaxTokens ? "  The team's kits are full (" + held + " / " + Expansion.MaxTokens + ")." : "  Goes to the team's kits (" + held + " / " + Expansion.MaxTokens + "): spend it from the build window.");
             }
             else if (l.Kind == LootKind.Build)
             {

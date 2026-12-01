@@ -82,11 +82,12 @@ namespace Arena
             new Thing("Crate", false, (int)PropKind.Crate, "Cover: enemy shots stop at it and wear it down; your shots fly over it. Solid to walk into."),
             new Thing("Heavy crate", false, (int)PropKind.HeavyCrate, "A crate that takes twice the hits: cover from enemy shots, solid to walk into."),
             new Thing("Barrel", false, (int)PropKind.Barrel, "Rare. Any shot sets it fizzing; 0.4 s later it blows up, hurting enemies (a lot) and players (a little), smashing crates and setting off other barrels."),
-            new Thing("Upgrade chest", true, (int)ChestKind.Upgrade, "A wave's rare treasure: touch it to open it, and every player gets their own item (an upgrade card or a legendary) that only they can see. Walk onto it, then take it (Interact) or discard it. The wave waits for both."),
+            new Thing("Upgrade chest", true, (int)ChestKind.Upgrade, "A rare room chest (or a Boss Hunt Ambush's reward): touch it to open it, and every player gets their own item (an upgrade card or a legendary) that only they can see. Walk onto it, then take it (Interact) or discard it."),
             new Thing("Vector chest", true, (int)ChestKind.Vector, "An Expanding arena chest: a burst of vector pickups, every player their own (it took the Gold chest in)."),
             new Thing("Piece chest", true, (int)ChestKind.Piece, "The orange chest that gives every player a piece card."),
             new Thing("Buildables chest", true, (int)ChestKind.Buildable, "An Expanding arena chest: one Black Market buildable each."),
             new Thing("Gadget chest", true, (int)ChestKind.Gadget, "The red chest that drops one gadget on the floor, for anyone to take."),
+            new Thing("Generic chest", true, (int)ChestKind.Generic, "The silver room chest that can hold anything: every player rolls their own drop. Mostly vectors or a common card; sometimes a gadget, piece, build or room kit; rarely a rare, very rare or legendary card, and once in a thousand a relic."),
         };
     }
 }

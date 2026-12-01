@@ -253,10 +253,13 @@ namespace Arena
             GadgetId.GasGrenade, GadgetId.GasGrenade, GadgetId.Incendiary, GadgetId.Incendiary, GadgetId.Cloak, GadgetId.Cloak, GadgetId.OverclockChip, GadgetId.OverclockChip,
             GadgetId.LandMine, GadgetId.LandMine, GadgetId.Emp, GadgetId.Emp };
 
+        /// Host: a gadget by the Gadget chest's weights (ChestGadgets; also a Generic chest's gadget).
+        GadgetId RollChestGadget() => ChestGadgets[GadgetRng.Next(ChestGadgets.Length)];
+
         /// Host: what a Gadget chest holds (ChestGadgets): one gadget on the floor near `at`, shared: anyone's to pick up.
         void DropChestGadget(V2 at)
         {
-            GadgetId kind = ChestGadgets[GadgetRng.Next(ChestGadgets.Length)];
+            GadgetId kind = RollChestGadget();
             SpawnGadget(kind, ClampToArena(at + V2.FromAngle((float)GadgetRng.NextDouble() * MathX.Tau) * 24f, 14f), GadgetTime(kind));
         }
 

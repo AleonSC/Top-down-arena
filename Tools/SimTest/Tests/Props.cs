@@ -61,6 +61,7 @@ static partial class Program
         // Clear the field for the checks below.
         Quiet();
         g.Props.Clear();
+        g.AddProp(PropKind.Chest, new V2(1500f, 850f));  // (an unopened chest holds the wave, so killing its enemies doesn't start the break; there are no wave chests to do it by chance)
         Run(s, dt, 0.4f, null, Quiet);
         var me = g.Players[1]; var friend = g.Players[2];
         me.Pos = new V2(200f, 200f); friend.Pos = new V2(1400f, 200f); cg.Players[2].Pos = friend.Pos;

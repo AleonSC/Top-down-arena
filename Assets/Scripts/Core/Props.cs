@@ -14,10 +14,10 @@ namespace Arena
     /// so the wire numbers don't move.
     public enum PropKind : byte { Crate, HeavyCrate, Pot, Barrel, Chest, HealthBarrel }
 
-    /// What a chest holds, and so how it looks (Game/ChestLooks.cs). A wave's chest is Upgrade (everyone's own card);
-    /// an Expanding chest node rolls Gold (a burst of coins), Piece chest (a piece each), Buildables (one Black Market build each) or Upgrade.
-    /// Vector and Relic are the vector chest and relic nodes' looks (they are nodes, not props). New kinds go at the end.
-    public enum ChestKind : byte { Upgrade, Gold, Vector, Relic, Piece, Buildable, Gadget }
+    /// What a chest holds, and so how it looks (Game/ChestLooks.cs). An Ambush's chest is Upgrade (everyone's own card); a room's chest
+    /// rolls its kind (RoomChests.cs): Vector, Piece chest (a piece each), Buildables (one Black Market build each), Upgrade, Gadget, Relic or
+    /// Generic (everyone's own roll on a loot table, GenericChest.cs). Gold is retired (folded into Vector). New kinds go at the end.
+    public enum ChestKind : byte { Upgrade, Gold, Vector, Relic, Piece, Buildable, Gadget, Generic }
 
     public class Prop
     {
@@ -60,9 +60,10 @@ namespace Arena
         public float Age;
     }
 
-    /// What a chest item is: an upgrade card (Upgrade), a Black Market build for your stash (Build: Item is the Market kind), or a
-    /// piece or service card for your hand (Card: Item is its Piece). New values go at the end.
-    public enum LootKind : byte { Upgrade, Build, Card }
+    /// What a chest item is: an upgrade card (Upgrade), a Black Market build for your stash (Build: Item is the Market kind), a
+    /// piece or service card for your hand (Card: Item is its Piece), a relic for your slot (Relic: Item is its RelicId) or a room kit for
+    /// the team (Kit: Item is GenericChest's KitItem code). New values go at the end.
+    public enum LootKind : byte { Upgrade, Build, Card, Relic, Kit }
 
     /// A chest's item for one player. Everyone's game has every item, but only its owner's draws it. Its owner takes it or throws it away.
     public class Loot
@@ -82,7 +83,7 @@ namespace Arena
         const float ChestStayOpen = 2.5f;     // an opened chest stays this long, then goes
         const float PropPad = 5f;             // players are kept this far past their hit dot from solid props
         const float ChestTouch = 12f;         // touching a chest (beyond that) opens it
-        const float ChestChance = 0.08f, ChestLegendaryChance = 0.2f;
+        const float ChestLegendaryChance = 0.2f;
         const float BarrelHurt = 16f;         // to players caught in a blast (before the run's enemy damage scaling)
 
         public readonly Dictionary<int, Prop> Props = new Dictionary<int, Prop>();
@@ -322,8 +323,8 @@ namespace Arena
         }
 
         /// At the start of each wave: bosses get a clear arena; regular waves top the crates and barrels up to the
-        /// wave's numbers (what's left from the last wave stays; usually the break put them down already: BreakProps),
-        /// and now and then bring a chest.
+        /// wave's numbers (what's left from the last wave stays; usually the break put them down already: BreakProps).
+        /// No chest comes with a wave (owner Dec 1): loot comes from the rooms' chests (RoomChests.cs).
         void WaveProps()
         {
             bool placed = breakProps;
@@ -341,14 +342,6 @@ namespace Arena
                 ArenaProps(Wave);
             else
                 ClearStrayProps();  // (the wave's arena may be smaller than the break's)
-            bool chest = Wave >= 2 && rng.NextDouble() < ChestChance * Pace;  // (a Campaign: half as often, twice the waves)
-            if (!chest && ContrabandChest())
-            {
-                chest = true;  // Contraband: the first wave after each boss always has one (Contraband.cs)
-                DoLog("Contraband: a cycle chest");
-            }
-            if (chest)
-                TrySpawnChest(ChestKind.Upgrade);
         }
 
         /// The arena's crates and barrels for `wave`: the floor plan's own, then topped up to the wave's numbers.
@@ -702,6 +695,9 @@ namespace Arena
                     DropChestGadget(at);
                     break;
                 }
+                case ChestKind.Generic:  // everyone's own roll on the loot table (GenericChest.cs)
+                    OpenGenericChest(c, remote);
+                    break;
                 case ChestKind.Piece:  // a piece each (Grid runs), to take or throw away
                 {
                     if (!ExpandingOn)
@@ -732,6 +728,7 @@ namespace Arena
 
         /// A chest item's colour: an upgrade's rarity, the Buildables pink, the piece orange.
         public static Rgba LootInk(Loot l) => l.Kind == LootKind.Build ? new Rgba(1f, 0.4f, 0.72f) : l.Kind == LootKind.Card ? new Rgba(1f, 0.55f, 0.3f)
+            : l.Kind == LootKind.Relic ? RelicLootInk : l.Kind == LootKind.Kit ? KitLootInk(l.Item)
             : l.Upgrade >= 0 && l.Upgrade < Upgrades.All.Length ? Upgrades.RarityColor(Upgrades.All[l.Upgrade].Rarity) : new Rgba(0.4f, 1f, 0.5f);
 
         /// What a Vector chest gives each player in all: its big pickups and the ring of small ones (the old Gold chest's).
@@ -741,25 +738,29 @@ namespace Arena
         public static ChestKind OneCurrencyChest(ChestKind k) => k == ChestKind.Gold ? ChestKind.Vector : k;
 
         static Rgba ChestFxInk(ChestKind k) => k == ChestKind.Vector || k == ChestKind.Gold ? new Rgba(0.3f, 0.88f, 1f) : k == ChestKind.Piece ? new Rgba(1f, 0.55f, 0.3f) : k == ChestKind.Gadget ? new Rgba(0.92f, 0.2f, 0.22f)
-            : k == ChestKind.Buildable ? new Rgba(1f, 0.4f, 0.72f) : new Rgba(0.4f, 1f, 0.5f);
+            : k == ChestKind.Buildable ? new Rgba(1f, 0.4f, 0.72f) : k == ChestKind.Generic ? GenericInk : new Rgba(0.4f, 1f, 0.5f);
 
         /// Host: a Vector chest's ring of small pickups, `perPlayer` vectors for each player (their own copy), spread round pos (VectorChestRingPickups
         /// each, the last carrying what's left).
         void DropVectorRing(V2 pos, int perPlayer)
         {
             foreach (int owner in LootOwners())
+                DropVectorRingFor(owner, pos, perPlayer);
+        }
+
+        /// Host: a ring of small vector pickups worth `amount` round pos, for one owner only.
+        void DropVectorRingFor(int owner, V2 pos, int amount)
+        {
+            int gold = amount, each = Math.Max(1, gold / VectorChestRingPickups);
+            for (int k = 0; k < VectorChestRingPickups && gold > 0; k++)
             {
-                int gold = perPlayer, each = Math.Max(1, gold / VectorChestRingPickups);
-                for (int k = 0; k < VectorChestRingPickups && gold > 0; k++)
-                {
-                    int v = k == VectorChestRingPickups - 1 ? gold : Math.Min(gold, each);
-                    gold -= v;
-                    var c = new Coin { Id = nextCoinId++, Value = v, Owner = owner };
-                    float ang = k * MathX.Tau / VectorChestRingPickups + (float)rng.NextDouble() * 0.3f;
-                    c.Pos = ClampToArena(pos + V2.FromAngle(ang) * (34f + 30f * (float)rng.NextDouble()), 12f);
-                    c.Disp = c.Pos;
-                    Coins[c.Id] = c;
-                }
+                int v = k == VectorChestRingPickups - 1 ? gold : Math.Min(gold, each);
+                gold -= v;
+                var c = new Coin { Id = nextCoinId++, Value = v, Owner = owner };
+                float ang = k * MathX.Tau / VectorChestRingPickups + (float)rng.NextDouble() * 0.3f;
+                c.Pos = ClampToArena(pos + V2.FromAngle(ang) * (34f + 30f * (float)rng.NextDouble()), 12f);
+                c.Disp = c.Pos;
+                Coins[c.Id] = c;
             }
         }
 
@@ -788,6 +789,8 @@ namespace Arena
         /// A chest item's name ("Turret", "L piece", an upgrade's name).
         public static string LootName(Loot l) => l.Kind == LootKind.Build ? (l.Item >= 0 && l.Item < Market.Count ? Market.Names[l.Item] : "build")
             : l.Kind == LootKind.Card ? Expansion.CardName((PieceCard)l.Item) + " card"
+            : l.Kind == LootKind.Relic ? (l.Item >= 0 && l.Item < Relics.Count ? Relics.Name((RelicId)l.Item) : "relic")
+            : l.Kind == LootKind.Kit ? KitOf(l.Item).Name
             : l.Upgrade >= 0 && l.Upgrade < Upgrades.All.Length ? Upgrades.All[l.Upgrade].Name : "item";
 
         /// Host: player p takes chest item l; false when it no longer fits (an upgrade they can't have, a full stash or hand).
@@ -803,6 +806,10 @@ namespace Arena
                     return true;
                 case LootKind.Card:
                     return GiveCard(p, (PieceCard)l.Item, "chest");
+                case LootKind.Relic:
+                    return TakeRelicLoot(p, l.Item);  // GenericChest.cs
+                case LootKind.Kit:
+                    return TakeKitLoot(p, l.Item);
                 default:
                     if (!Upgrades.Available(l.Upgrade, OfferFor(p)))
                         return false;
@@ -818,20 +825,27 @@ namespace Arena
         {
             if (rng.NextDouble() < ChestLegendaryChance)
             {
-                int cycles = Math.Max(1, (Wave - 1) / 5 + 1);  // the bosses beaten, and the next
-                var boss = BossSchedule.Campaign.BossAt(5 * (1 + rng.Next(cycles)));  // (the Campaign's order; Quick Play gives it the run's bosses)
-                if (IsReaper(boss))
-                    boss = EnemyType.ReaperOfDusk;
-                var offer = Upgrades.LegendaryOffer(rng, boss, OfferFor(p));
-                int u = offer[rng.Next(offer.Length)];
-                if (Upgrades.Available(u, OfferFor(p)) && Upgrades.All[u].Rarity == Rarity.Legendary)
-                    return u;
+                int leg = RollChestLegendary(p);
+                if (leg >= 0)
+                    return leg;
             }
             double roll = rng.NextDouble();
             var want = roll < 0.2 ? Rarity.Uncommon : roll < 0.65 ? Rarity.Rare : Rarity.VeryRare;
             if (want == Rarity.Uncommon && HasPerk(p, PerkId.Contraband))
                 want = Rarity.Rare;  // Contraband: rare or better
             return Upgrades.RandomOfRarity(rng, want, OfferFor(p));
+        }
+
+        /// A legendary for this player from a boss met so far, or the next one; -1 when the roll gives none they can take.
+        int RollChestLegendary(Player p)
+        {
+            int cycles = Math.Max(1, (Wave - 1) / 5 + 1);  // the bosses beaten, and the next
+            var boss = BossSchedule.Campaign.BossAt(5 * (1 + rng.Next(cycles)));  // (the Campaign's order; Quick Play gives it the run's bosses)
+            if (IsReaper(boss))
+                boss = EnemyType.ReaperOfDusk;
+            var offer = Upgrades.LegendaryOffer(rng, boss, OfferFor(p));
+            int u = offer[rng.Next(offer.Length)];
+            return Upgrades.Available(u, OfferFor(p)) && Upgrades.All[u].Rarity == Rarity.Legendary ? u : -1;
         }
 
         /// Host: does the wave have to wait (an unopened chest, or an item nobody has dealt with)?
