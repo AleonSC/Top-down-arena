@@ -180,6 +180,7 @@ namespace Arena
         GoreMortar,
         Greatsword,
         GrenadeLauncher,
+        Grimoire,
         Halberd,
         HeartFlail,  // the Healer Hemomancer's fourth (HeartFlail.cs): a living heart on a chain of veins, Open Heart on Alt
         HiveCenser,  // the Healer Summoner's fourth (HiveCenser.cs): insects poured from the cursor that swarm enemies and shell allies, Hive Call on Alt
@@ -209,6 +210,7 @@ namespace Arena
         Rapier,
         RepulsionCannon,
         Revolver,
+        RiftOrb,
         RiotRepeater,
         RivetGun,  // the DPS Engineer's fourth (RivetGun.cs): rivets, and the Rivet Fan on Alt
         RocketPod,
@@ -939,6 +941,7 @@ namespace Arena
             RailSpikeShot = 93, // a Railspike spike: through everything (SoldierCallings.cs)
             PodRocket = 94,    // a Rocket Pod rocket: homes in and bursts (SoldierCallings.cs)
             MinigunRound = 95, // a Shoulder Minigun round (SoldierCallings.cs)
+            GrimoireBolt = 97, // the Grimoire's Bolt page: a violet arcane bolt that pierces (Grimoire.cs, Game/RiftGrimoireLook.cs)
             EarthballShot = 72; // the Earthball: stops on the first enemy, stuns it and breaks into rubble (ElementBalls.cs, Game/ElementBallLook.cs)
 
         public static bool IsEnemyShot(byte kind) => kind >= 10 && kind < 20 || kind == CrescentShot || kind == TaserBolt || kind == TracerRound || kind == StingBolt || kind == MagmaBolt || kind == ThrownDagger || kind == EmberSpark || kind == BottleShot;
@@ -1040,6 +1043,7 @@ namespace Arena
             Row(table, WaterJet, radius: 5f, color: new Rgba(0.31f, 0.82f, 0.91f));
             Row(table, GaleShot, radius: 8f, color: new Rgba(0.85f, 0.97f, 1f));
             Row(table, EarthballShot, radius: 16f, color: new Rgba(0.82f, 0.6f, 0.36f));
+            Row(table, GrimoireBolt, radius: 6f, color: new Rgba(0.78f, 0.62f, 1f));  // the Grimoire's Bolt page
             Row(table, SpectralBlade, radius: 5f, color: new Rgba(0.78f, 0.62f, 1f));  // Runic Array's and the Grand Sigil's spectral blades  // (R over 0.8: its rubble isn't read as a crate's, PropsLook.IsCrateDebris)
             Row(table, HoneyShot, radius: 9f, color: new Rgba(1f, 0.67f, 0.16f), damage: 14f);  // the Hive Queen's nectar spray
             Row(table, HollowShot, radius: 7f, color: new Rgba(0.9f, 0.91f, 1f), damage: 0f);  // a Duelist decoy's shot: a harmless ring; the Duelist's decoys fire these: they pass through you

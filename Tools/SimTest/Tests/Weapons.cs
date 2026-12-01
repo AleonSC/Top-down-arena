@@ -685,6 +685,13 @@ static partial class Program
                 case WeaponId.TreantRod: ok = Math.Abs(b[4] - 1.6f) < 0.01f; break;       // a bigger treant
                 case WeaponId.Quarterstaff: ok = me.StaffStacks == Game.StaffBaseStacks + 2; break;  // each extra projectile stores one more Jab stack (the swipes fill it)
                 case WeaponId.GolemStaff: ok = a[2] == 1 && b[2] == 3; break;
+                case WeaponId.RiftOrb:  // more orbs out at once, each stronger (RiftOrb.cs)
+                {
+                    me.Stats.ExtraShots = 2;
+                    ok = g.RiftCap(me) == Game.RiftMax + 2 && ratio > 1.1f;
+                    me.Stats.ExtraShots = 0;
+                    break;
+                }
                 case WeaponId.HeartFlail:  // the heart swings and spins 10% farther each, and each swing hit squeezes one more blood drop (HeartFlail.cs)
                 {
                     me.Stats.ExtraShots = 0;
@@ -1013,6 +1020,18 @@ static partial class Program
                     foreach (var m in g.Minions.Values) if (m.Owner == 1 && m.Kind == MinionKind.Nimbus) reached = Math.Max(reached, m.Pos.DistanceTo(stand));
                     foreach (var d in g.Ink) reached = Math.Max(reached, d.Pos.DistanceTo(stand));
                     if (Math.Abs(reached - range) <= 12f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (reached " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
+                if (w.Id == WeaponId.RiftOrb)
+                {
+                    // The orb lands at the cursor, no farther than its reach.
+                    V2 stand = new V2(120f, 450f);
+                    for (int f = 0; f < 3; f++) { me.Pos = stand; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
+                    volley.Invoke(g, new object[] { me, 0f, extra });
+                    for (int f = 0; f < 90; f++) { me.Pos = stand; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
+                    float reached = 0f;
+                    foreach (var z in g.Zones.Values) if (z.Owner == 1 && z.Kind == ZoneKind.RiftOrb && z.Landed) reached = Math.Max(reached, z.Pos.DistanceTo(stand));
+                    if (Math.Abs(reached - range) <= 4f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (landed " + reached.ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
                 volley.Invoke(g, new object[] { me, 0f, extra });

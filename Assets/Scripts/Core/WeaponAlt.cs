@@ -83,5 +83,7 @@ namespace Arena
         public const byte FlameBall = 78;         // the Flamethrower and its variants: the stream breaks off into a ball (FlameStream.cs)
         public const byte SpinOn = 79;            // Ice Shards: Shard Spin on (IceShardSpin.cs)
         public const byte SpinOff = 80;           // Ice Shards: Shard Spin off
+        public const byte RiftCollapse = 81;      // Rift Orb: collapse every orb (RiftOrb.cs)
+        public const byte GrimoireHold = 82;      // Grimoire: hold the open page, or let it go (Grimoire.cs)
     }
 }
