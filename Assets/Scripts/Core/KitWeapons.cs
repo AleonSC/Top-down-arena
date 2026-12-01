@@ -503,8 +503,8 @@ namespace Arena
                     p.Orbiters = 0;
                     continue;
                 }
-                if (p.LaunchCd > 0f || State == MatchState.GameOver)
-                    continue;
+                if (p.LaunchCd > 0f || p.ShardSpin || State == MatchState.GameOver)
+                    continue;  // (spinning: they stay in the ring, IceShardSpin.cs)
                 var e = NearestEnemy(p.Pos, LaunchRange * p.Stats.LaunchRangeMult, by: p.Id);  // (Frozen Halo: farther)
                 if (e == null)
                     continue;

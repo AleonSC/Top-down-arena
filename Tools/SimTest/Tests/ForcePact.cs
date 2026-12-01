@@ -67,6 +67,7 @@ static partial class Program
             Check(t0 != null && Math.Abs(t0.MaxHp - (Defs.Get(EnemyType.Brute).Hp * 2.5f + 15f * g.Wave)) < 0.5f, "its health is the type's 2.5x plus 15 a wave");
 
             // It fights enemies near you, not ones far away.
+            for (int k = 0; k < 20 * 30 && g.State != MatchState.Fighting; k++) run(1f / 30f);  // (thralls fight in a wave: wait out the break)
             var near = make(EnemyType.Grunt, new V2(420f, 450f));
             var far = make(EnemyType.Grunt, new V2(1500f, 450f));
             run(4f);

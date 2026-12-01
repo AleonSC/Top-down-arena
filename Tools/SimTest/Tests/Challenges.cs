@@ -221,7 +221,7 @@ static partial class Program
         hostAt = new V2(100f, 100f); friendAt = new V2(1500f, 800f);
         Run(s, dt, Challenges.PortalLife + 1f, () => g.ChallengePhase == RoomPhase.None, () => { noPicks(); hold(); });
         bool closed = g.ChallengePhase == RoomPhase.None && g.State == MatchState.Intermission;
-        Run(s, dt, 6f, () => g.State == MatchState.Fighting, () => { noPicks(); hold(); });
+        Run(s, dt, Game.AutoReadyCountdown + 2f, () => g.State == MatchState.Fighting, () => { noPicks(); hold(); });
         Check(closed && g.State == MatchState.Fighting && g.Wave == wave + 1, "a portal nobody enters closes after a while, and the next wave comes as usual");
 
         // Records: each room played and won is kept in the profile, and survives saving.
