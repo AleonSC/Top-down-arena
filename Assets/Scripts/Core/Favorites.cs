@@ -93,9 +93,11 @@ namespace Arena
             return string.Join(",", p.PerkNames) != before;
         }
 
-        /// "fav" line: role kit weapon ability wild ultimate perks|name (perks comma-separated, "-" for none).
+        /// "fav" line: role kit weapon ability wild ultimate perks weaponName abilityName|name (perks comma-separated, "-" for
+        /// none; the names find the same weapon and ability if a class's list changes, RunSave.WeaponSlotOf; older lines lack them).
         public static string ToLine(FavLoadout f) =>
-            (int)f.Role + " " + (int)f.Kit + " " + f.Weapon + " " + f.Ability + " " + f.Wild + " " + f.Ult + " " + (f.Perks.Count > 0 ? string.Join(",", f.Perks) : "-") + "|" + f.Name;
+            (int)f.Role + " " + (int)f.Kit + " " + f.Weapon + " " + f.Ability + " " + f.Wild + " " + f.Ult + " " + (f.Perks.Count > 0 ? string.Join(",", f.Perks) : "-")
+            + " " + RunSave.WeaponName(f.Role, f.Kit, f.Weapon) + " " + RunSave.AbilityName(f.Role, f.Kit, f.Ability) + "|" + f.Name;
 
         public static FavLoadout FromLine(string val)
         {
@@ -114,6 +116,11 @@ namespace Arena
             if (q[6] != "-")
                 foreach (var n in q[6].Split(','))
                     if (n.Length > 0) f.Perks.Add(n);
+            if (q.Length > 8)
+            {
+                f.Weapon = (byte)RunSave.WeaponSlotOf(f.Role, f.Kit, q[7], f.Weapon);
+                f.Ability = (byte)RunSave.AbilitySlotOf(f.Role, f.Kit, q[8], f.Ability);
+            }
             f.Name = val.Substring(bar + 1).Trim();
             if (f.Name.Length == 0)
                 f.Name = Defs.KitName(f.Kit);

@@ -120,7 +120,7 @@ namespace Arena
             foreach (var kv in TakenTop()) sb.Append(' ').Append(Tok(kv.Key).Replace(':', ';')).Append(':').Append(RunSave.F(kv.Value));
             sb.Append('\n');
             sb.Append("bc ").Append(p);
-            foreach (var c in Casts) sb.Append(' ').Append(RunSave.F(c.T)).Append(':').Append((int)c.Id);
+            foreach (var c in Casts) sb.Append(' ').Append(RunSave.F(c.T)).Append(':').Append(c.Id);  // (by name: AbilityId numbers shift as abilities are added)
             sb.Append('\n');
             sb.Append("bg ").Append(p);
             foreach (var g in Grid) sb.Append(' ').Append(RunSave.F(g));
@@ -139,7 +139,7 @@ namespace Arena
                     for (int i = 1; i < f.Length; i++)
                     {
                         var kv = f[i].Split(':');
-                        if (kv.Length == 2 && Enum.TryParse(kv[0], out EnemyType t)) Kills[t] = RunSave.I(kv[1]);
+                        if (kv.Length == 2 && kv[0].Length > 0 && !char.IsDigit(kv[0][0]) && Enum.TryParse(OldNames.Enemy(kv[0]), out EnemyType t)) Kills[t] = RunSave.I(kv[1]);
                     }
                     break;
                 case "bt":
@@ -153,7 +153,8 @@ namespace Arena
                     for (int i = 1; i < f.Length; i++)
                     {
                         var kv = f[i].Split(':');
-                        if (kv.Length == 2) Casts.Add(new CastMark { T = RunSave.Fl(kv[0]), Id = (AbilityId)RunSave.I(kv[1]) });
+                        if (kv.Length == 2 && kv[1].Length > 0 && !char.IsDigit(kv[1][0]) && Enum.TryParse(OldNames.Ability(kv[1]), out AbilityId id))
+                            Casts.Add(new CastMark { T = RunSave.Fl(kv[0]), Id = id });  // (a number, from a file before Dec 2026, can't be trusted: skipped)
                     }
                     break;
                 case "bg":
