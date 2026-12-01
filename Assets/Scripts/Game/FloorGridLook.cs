@@ -46,7 +46,6 @@ namespace Arena
             floorRigid.Clear();
             if (!Juicy)
                 return;
-            GatherFloorRigid();
             if (PreviewDashBurst >= 0f)  // (by the player highest up the screen, clear of the HUD)
             {
                 Player top = null;
@@ -74,11 +73,50 @@ namespace Arena
                 floorVel[p.Id] = v;
                 floorPulls.Add(new FloorPull { Pos = p.Disp, Vel = game.Paused ? V2.Zero : v, Col = p.Def.Color });
             }
+            GatherFloorRigid();
         }
 
-        /// The walls, pillars, traps and pits in view (FloorWarp keeps the floor rigid near them).
+        /// Where the floor can bend this frame: round each player (when bending) and each ripple's ring. Only the walls, traps
+        /// and pits near one are gathered; with none, nothing is (and FloorWarp never asks).
+        struct BendZone { public V2 C; public float In, Out; }
+        readonly List<BendZone> bendZones = new List<BendZone>();
+
+        bool NearBend(float x0, float y0, float x1, float y1)
+        {
+            x0 -= FloorStiffR; y0 -= FloorStiffR; x1 += FloorStiffR; y1 += FloorStiffR;
+            foreach (var z in bendZones)
+            {
+                float nx = Mathf.Max(0f, Mathf.Max(x0 - z.C.X, z.C.X - x1)), ny = Mathf.Max(0f, Mathf.Max(y0 - z.C.Y, z.C.Y - y1));
+                if (nx * nx + ny * ny > z.Out * z.Out)
+                    continue;  // the box is past the zone's outer edge
+                if (z.In > 0f)
+                {
+                    float fx = Mathf.Max(Mathf.Abs(x0 - z.C.X), Mathf.Abs(x1 - z.C.X)), fy = Mathf.Max(Mathf.Abs(y0 - z.C.Y), Mathf.Abs(y1 - z.C.Y));
+                    if (fx * fx + fy * fy < z.In * z.In)
+                        continue;  // the box is inside the ring's hole
+                }
+                return true;
+            }
+            return false;
+        }
+
+        /// The walls, pillars, traps and pits in view and near a bend (FloorWarp keeps the floor rigid near them).
         void GatherFloorRigid()
         {
+            bendZones.Clear();
+            if (FloorBends)
+                foreach (var f in floorPulls)
+                    bendZones.Add(new BendZone { C = f.Pos, In = 0f, Out = FloorR * 3f });
+            foreach (var r in ripples)  // (Juice.cs Warp: points within 70 px of the front)
+            {
+                float front = r.T * 700f;
+                bendZones.Add(new BendZone { C = r.Pos, In = Mathf.Max(0f, front - 70f), Out = front + 70f });
+            }
+            if (bendZones.Count == 0)
+            {
+                FileFloorRigid();
+                return;
+            }
             float pad = FloorStiffR + FloorViewPad;
             rigidLo = new V2(float.MinValue, float.MinValue);
             rigidHi = new V2(float.MaxValue, float.MaxValue);
@@ -175,7 +213,7 @@ namespace Arena
 
         void AddRigid(float cx, float cy, float hw, float hh, bool round)
         {
-            if (cx + hw < rigidLo.X || cx - hw > rigidHi.X || cy + hh < rigidLo.Y || cy - hh > rigidHi.Y)
+            if (cx + hw < rigidLo.X || cx - hw > rigidHi.X || cy + hh < rigidLo.Y || cy - hh > rigidHi.Y || !NearBend(cx - hw, cy - hh, cx + hw, cy + hh))
                 return;
             floorRigid.Add(round ? new FloorRigid { X0 = cx, Y0 = cy, R = hw, Round = true }
                 : new FloorRigid { X0 = cx - hw, Y0 = cy - hh, X1 = cx + hw, Y1 = cy + hh });
