@@ -32,14 +32,36 @@ namespace Arena
     /// The break's countdown only runs once everyone is ready: if everyone is on auto-ready it is the usual countdown
     /// (so a solo player with auto-ready keeps today's pace), otherwise it is a short one (ReadyCountdown) after the last
     /// Ready. In co-op, once anyone is ready the rest have CoopBreakLimit before the wave starts anyway (with nobody ready
-    /// the wave waits). The host keeps the flags (Player.Ready, Player.AutoReady) and sends
+    /// the wave waits). The clock holds while anyone not yet ready has the build map open (up to BuildHoldMax a break). The host keeps the flags (Player.Ready, Player.AutoReady) and sends
     /// them with Msg.WaveReady; the wave's numbers and awards go out once, with Msg.WaveSummary.
     public partial class Game
     {
         public const float ReadyCountdown = 3f;  // seconds between the last Ready and the next wave
         public const float CoopBreakLimit = 25f;  // in co-op, once anyone is ready, the slowest have this long (Nov 30 gameplay audit)
 
+        public const float BuildHoldMax = 45f;  // the most the break's clock holds for builders in one break
+
         bool coopClock;  // host: the co-op break clock has started this break
+        float buildHeld;  // host: how long the clock has held for builders this break
+
+        /// Someone not yet ready has the build map open: the break's clock holds for them (up to BuildHoldMax a break). Every game can
+        /// tell from the status chips; the cap is the host's.
+        public bool AnyoneBuilding()
+        {
+            foreach (var p in Players.Values)
+                if (p.Break == BreakStatus.Building)
+                    return true;
+            return false;
+        }
+
+        /// The time the break's clock runs this tick: none while someone builds (until the hold's cap).
+        float ClockRun(float dt)
+        {
+            if (!AnyoneBuilding() || buildHeld >= BuildHoldMax)
+                return dt;
+            buildHeld += dt;
+            return 0f;
+        }
 
         /// Someone's ready but not everyone, with others to wait for: the co-op break clock runs (every game can tell).
         public bool CoopClockOn
@@ -97,12 +119,12 @@ namespace Arena
             }
             if (AllAutoReady())
             {
-                timer = (coopClock ? Math.Min(timer, IntermissionTime) : timer) - dt;
+                timer = (coopClock ? Math.Min(timer, IntermissionTime) : timer) - ClockRun(dt);
                 return true;
             }
             if (AllReady())
             {
-                timer = Math.Min(timer, ReadyCountdown) - dt;
+                timer = Math.Min(timer, ReadyCountdown) - ClockRun(dt);
                 return true;
             }
             if (CoopClockOn)  // someone's ready: the rest have CoopBreakLimit, then the wave starts anyway
@@ -112,7 +134,7 @@ namespace Arena
                     coopClock = true;
                     timer = CoopBreakLimit;
                 }
-                timer -= dt;
+                timer -= ClockRun(dt);
                 return true;
             }
             return false;

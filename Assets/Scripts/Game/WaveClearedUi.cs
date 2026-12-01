@@ -316,7 +316,7 @@ namespace Arena
                     st = inside + " / " + alive + " IN THE GATE";
                 }
                 else if (me.AutoReady || game.AllAutoReady() || game.AllReady() || game.CoopClockOn)
-                    st = WcNextName() + " IN " + Mathf.CeilToInt(game.StateTimer);
+                    st = (game.AnyoneBuilding() ? WcBuilders() + " BUILDING · " : "") + WcNextName() + " IN " + Mathf.CeilToInt(game.StateTimer);
                 else
                 {
                     int ready = 0, all = 0;
@@ -330,6 +330,20 @@ namespace Arena
                 }
                 HudCrt(new Rect(r.x, r.yMax + 4f, r.width, 16f), st, 14, CrtStyle.Dim, TextAnchor.MiddleCenter);
             });
+        }
+
+        /// Who has the build map open, for the bar's status ("SAM", "YOU", "2").
+        string WcBuilders()
+        {
+            string one = null;
+            int n = 0;
+            foreach (var p in game.Players.Values)
+                if (p.Break == BreakStatus.Building)
+                {
+                    n++;
+                    one = p.Id == game.MyId ? "YOU" : p.Name.ToUpperInvariant();
+                }
+            return n == 1 ? one : n.ToString();
         }
 
         /// The squad's tally (Results) or the same rows with the ready marks (Ready); a Squad total row for more than one player.
