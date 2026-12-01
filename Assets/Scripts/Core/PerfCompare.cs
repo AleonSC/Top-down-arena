@@ -33,6 +33,8 @@ namespace Arena
             sb.Append("# Title,").Append(Csv(Title)).Append('\n');
             sb.Append("# Started,").Append(StartedAt.ToString("yyyy-MM-ddTHH:mm:ss", Inv)).Append('\n');
             sb.Append("# Seconds,").Append(G(Seconds(Stopped))).Append('\n');
+            string why;
+            sb.Append("# Summary,").Append(Frames.Count).Append(',').Append(G(AvgFps)).Append(',').Append(G(FpsLow(0.01f))).Append(',').Append(Verdict(out why)).Append('\n');  // for the picker's list
             foreach (var kv in Info)
                 sb.Append("# Info,").Append(Csv(kv.Key)).Append(',').Append(Csv(kv.Value)).Append('\n');
             foreach (var m in Marks)
@@ -132,6 +134,69 @@ namespace Arena
             r.Started = 0;
             r.Stopped = secs;
             return r;
+        }
+
+        /// The picker's line for a saved capture (Shift+F3's list): read from the CSV's "#" lines (an older CSV without the
+        /// Summary line is loaded whole once).
+        public class PerfCapture
+        {
+            public string Path, Name, Title, Verdict;
+            public DateTime StartedAt;
+            public float Seconds, AvgFps, Low1;
+            public int Frames;
+        }
+
+        /// One capture's line, or null if the file isn't a capture.
+        public static PerfCapture Describe(string path)
+        {
+            var c = new PerfCapture { Path = path, Name = System.IO.Path.GetFileNameWithoutExtension(path), Title = "", Verdict = "" };
+            bool summary = false;
+            using (var r = new StreamReader(path))
+            {
+                string first = r.ReadLine();
+                if (first == null || !first.StartsWith(CsvMagic, StringComparison.Ordinal))
+                    return null;
+                string line;
+                while ((line = r.ReadLine()) != null && line.StartsWith("#", StringComparison.Ordinal))
+                {
+                    var f = Fields(line.TrimEnd('\r'));
+                    if (f[0] == "# Title" && f.Count > 1) c.Title = f[1];
+                    else if (f[0] == "# Started" && f.Count > 1 && DateTime.TryParseExact(f[1], "yyyy-MM-ddTHH:mm:ss", Inv, DateTimeStyles.None, out DateTime d)) c.StartedAt = d;
+                    else if (f[0] == "# Seconds" && f.Count > 1) c.Seconds = Fl(f[1]);
+                    else if (f[0] == "# Summary" && f.Count > 4)
+                    {
+                        c.Frames = In(f[1]); c.AvgFps = Fl(f[2]); c.Low1 = Fl(f[3]); c.Verdict = f[4];
+                        summary = true;
+                    }
+                }
+            }
+            if (!summary)
+            {
+                var whole = FromCsv(File.ReadAllText(path));
+                if (whole == null)
+                    return null;
+                string why;
+                c.Frames = whole.Frames.Count; c.AvgFps = whole.AvgFps; c.Low1 = whole.FpsLow(0.01f); c.Verdict = whole.Verdict(out why);
+            }
+            return c;
+        }
+
+        /// Every capture in `dir`, newest first (unreadable files skipped).
+        public static List<PerfCapture> Catalog(string dir)
+        {
+            var list = new List<PerfCapture>();
+            if (dir == null || !Directory.Exists(dir))
+                return list;
+            var files = new List<string>(Directory.GetFiles(dir, "perf-*.csv"));
+            files.Sort(StringComparer.Ordinal);
+            for (int i = files.Count - 1; i >= 0; i--)
+            {
+                PerfCapture c = null;
+                try { c = Describe(files[i]); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                if (c != null)
+                    list.Add(c);
+            }
+            return list;
         }
 
         /// The two newest captures in `dir` (older first), or null when there are fewer than two.
@@ -330,7 +395,7 @@ namespace Arena
                 }
                 sb.Append("</table></section>");
             }
-            sb.Append("<footer>Made by the game's performance recorder (Shift+F3 compares the two newest captures). Green: B is better by 3% or more; red: worse.</footer></main></body></html>");
+            sb.Append("<footer>Made by the game's performance recorder (Shift+F3 picks the captures to compare). Green: B is better by 3% or more; red: worse.</footer></main></body></html>");
             return sb.ToString();
         }
 
