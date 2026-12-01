@@ -36,8 +36,23 @@ namespace Arena
         /// At start: the saved edits (the file, else the baked ones).
         void LoadUiEdits()
         {
+            UiShow.Extra = UiMenuWord;
             try { UiEdits.Load(UiEditPath); }
             catch (Exception e) { Debug.Log("Couldn't read " + UiEditPath + ": " + e.Message); UiEdits.ReadBaked(); }
+        }
+
+        /// The Esc menu's window words for show rules (UiShow.Extra): which window is out.
+        bool? UiMenuWord(string w)
+        {
+            switch (w)
+            {
+                case "main": return !pauseSettings && !pauseHowTo && !pauseRecords && !pauseConfirmLobby;
+                case "settings": return pauseSettings;
+                case "howto": return pauseHowTo;
+                case "records": return pauseRecords;
+                case "quit": return pauseConfirmLobby;
+            }
+            return null;
         }
 
         /// A part's box from the origin (ox, oy), the edit or the default; noted for the editor.
@@ -155,7 +170,7 @@ namespace Arena
             {
                 if (e.Screen != screen || e.Hidden)
                     continue;
-                if (!editing && !UiShow.Holds(game, host, e.Show))
+                if (!UiShow.Holds(game, host, e.Show, editing))  // (editing: only the Esc menu's window words, so each window shows its own)
                     continue;
                 Rect r;
                 if (!UiElRect(e, out r))
