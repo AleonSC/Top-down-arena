@@ -49,7 +49,7 @@ namespace Arena
             castHits++;
             p.PsUp = true;
             p.PsMastered = castMastered;
-            p.PsT = ShowcaseMode ? PsShowcase : castMastered ? PsTimeMastered : PsTime;  // (the loadout preview: short, so its 3.5 s loop shows the snap-back and casts again)
+            p.PsT = ShowcaseMode ? PsShowcase : (castMastered ? PsTimeMastered : PsTime) + p.Stats.PsBonusTime;  // (Deep Possession: longer)  // (the loadout preview: short, so its 3.5 s loop shows the snap-back and casts again)
             p.PsEnemy = e.Id;
             p.PsBody = p.Pos;
             p.PsFireCd = 0.15f;
@@ -194,7 +194,7 @@ namespace Arena
             }
             if (best == null)
                 return;
-            p.PsHealed += Heal(best, dmg * PsSiphon, p);
+            p.PsHealed += Heal(best, dmg * PsSiphon * p.Stats.PsSiphonMult, p);  // (Deep Possession: more)
             if (p.PsLinkCd <= 0f)
             {
                 p.PsLinkCd = PsLinkEvery;

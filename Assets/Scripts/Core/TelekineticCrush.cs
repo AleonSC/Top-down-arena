@@ -83,7 +83,7 @@ namespace Arena
             if (p.CrushOn)
                 return;
             V2 at = CrushTarget(p, target);
-            var z = AddZone(ZoneKind.ArcCrush, p, at, CrushRadiusOf(castMastered), CrushZoneLife);
+            var z = AddZone(ZoneKind.ArcCrush, p, at, CrushRadiusOf(castMastered) * p.Stats.CrushGripMult, CrushZoneLife);  // (Crushing Will: wider)
             p.CrushOn = true;
             p.CrushZone = z.Id;
             p.CrushVel = V2.Zero;
@@ -148,7 +148,7 @@ namespace Arena
             else
             {
                 int n = crushHeld.Count;
-                float dmg = (CrushSlamDmg + CrushSlamPer * Math.Min(CrushSlamPerMax, Math.Max(0, n - 1))) * dm;
+                float dmg = (CrushSlamDmg + CrushSlamPer * Math.Min(CrushSlamPerMax, Math.Max(0, n - 1))) * dm * p.Stats.CrushSlamMult;  // (Crushing Will: harder)
                 foreach (var e in crushHeld)
                 {
                     KnuckleCarry(e, at + (e.Pos - at) * 0.35f);  // crushed in together
