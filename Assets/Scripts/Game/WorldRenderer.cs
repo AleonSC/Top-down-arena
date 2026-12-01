@@ -1051,8 +1051,13 @@ namespace Arena
             }
             if (glAlpha < 1f)
                 glCur.a *= glAlpha;
+            if (glGlowK < 1f)  // the glow pass, at the Glow setting's strength (GlowPass, Juice.cs)
+                glCur.a *= glGlowK;
             Gl.Color(glCur);
         }
+
+        /// The glow pass's strength while it draws (1 outside it).
+        static float glGlowK = 1f;
 
         /// UI GL's opacity (BeginUiGl takes Ui.Alpha, EndUiGl puts it back to 1); the arena's own drawing is always 1.
         static float glAlpha = 1f;

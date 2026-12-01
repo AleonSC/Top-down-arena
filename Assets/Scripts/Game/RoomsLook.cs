@@ -103,10 +103,11 @@ namespace Arena
         {
             var wd = game.CurrentWorld;
             V2 lo = wd.Min, hi = wd.Max;
+            WallView();  // only the rooms near the view, when the camera follows you round a grown map (LayoutLook.cs)
             for (int i = 0; i < wd.Areas.Length; i++)
             {
                 var a = wd.Areas[i];
-                if (a.Hub || CoreArea(i))
+                if (a.Hub || CoreArea(i) || !WallSeen(a.Min.X, a.Min.Y, a.Max.X, a.Max.Y))
                     continue;
                 var tint = a.Surprise > 0 ? SurpriseInk(a.Surprise).WithAlpha(0.06f) : a.Floating || TinyService(a) ? KindInk(a.Kind, a.Floor).WithAlpha(a.Sealed ? 0.05f : 0.08f) : a.Owner != 0 && a.Kind == RoomKind.Combat ? OwnerInk(a.Owner).WithAlpha(0.06f) : a.Kind == RoomKind.Shop ? ShopTint : a.Kind == RoomKind.Builder ? BuilderInk.WithAlpha(0.07f) : a.Kind == RoomKind.Floor ? Paths.Get(a.Floor).Accent.WithAlpha(0.07f)
                     : a.Hall ? HallTint : OpenRoomTint;
@@ -130,12 +131,14 @@ namespace Arena
                 DrawRelicSheet();
             if (game.ArenaKind == ArenaLayout.Expanding)
                 for (int i = 0; i < game.Nodes.Count; i++)
-                    DrawNodeMark(game.Nodes[i], Expansion.NodeClaimed(game.Expanded, game.Nodes[i]), game.NodeSpot(i), i);
+                    if (WallSeenAt(game.NodeSpot(i), 200f))
+                        DrawNodeMark(game.Nodes[i], Expansion.NodeClaimed(game.Expanded, game.Nodes[i]), game.NodeSpot(i), i);
             if (game.ArenaKind == ArenaLayout.Expanding)
             {
                 // The Expanding map isn't a full box: the grid runs inside each room only.
                 foreach (var a in wd.Areas)  // (the Pressure grid, FloorGridLook.cs)
-                    DrawFloorGrid(a.Min, a.Max, new V2(Mathf.Ceil(a.Min.X / FloorStep) * FloorStep, Mathf.Ceil(a.Min.Y / FloorStep) * FloorStep), grid);
+                    if (WallSeen(a.Min.X, a.Min.Y, a.Max.X, a.Max.Y))
+                        DrawFloorGrid(a.Min, a.Max, new V2(Mathf.Ceil(a.Min.X / FloorStep) * FloorStep, Mathf.Ceil(a.Min.Y / FloorStep) * FloorStep), grid);
             }
             else
                 DrawFloorGrid(lo, hi, new V2(Mathf.Ceil(lo.X / FloorStep) * FloorStep, Mathf.Ceil(lo.Y / FloorStep) * FloorStep), grid);
@@ -150,7 +153,7 @@ namespace Arena
             }
             for (int i = 0; i < wd.Doors.Length; i++)
             {
-                if (wd.Seam(i) || CoreSeam(wd, i))
+                if (!WallSeenAt(wd.Doors[i].Pos, wd.Doors[i].W) || wd.Seam(i) || CoreSeam(wd, i))
                     continue;
                 var d = wd.Doors[i];
                 if (d.Pass != 0)
@@ -161,8 +164,9 @@ namespace Arena
                 var col = DoorInk;
                 V2 j0 = d.Pos - d.Along * (d.W / 2f), j1 = d.Pos + d.Along * (d.W / 2f), t = d.Across * (Rooms.WallT * 0.9f);
                 PhosDash(j0, j1, 10f, 8f, 0f, 1.5f, col.WithAlpha(0.4f * a2));
-                foreach (var j in new[] { j0, j1 })
+                for (int e = 0; e < 2; e++)  // (both jambs; no array a door a frame)
                 {
+                    V2 j = e == 0 ? j0 : j1;
                     Line(j - t, j + t, 6f, col.WithAlpha(0.2f * a2));
                     Line(j - t, j + t, 2.5f, col.WithAlpha(a2));
                 }

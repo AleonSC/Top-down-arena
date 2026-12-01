@@ -134,33 +134,86 @@ namespace Arena
                 return;
             }
             for (float x = first.X; x <= hi.X + 0.5f; x += FloorStep)
-            {
-                bool near = warpAll || bend && NearFloorPull(x, true, reach);
-                if (!near)
-                    Line(new V2(x, lo.Y), new V2(x, hi.Y), 1f, grid);
-                else
-                    for (float y = lo.Y; y < hi.Y; y += FloorSeg)
-                        Line(FloorWarp(x, y), FloorWarp(x, Mathf.Min(y + FloorSeg, hi.Y)), 1f, grid);
-            }
+                FloorLine(true, x, lo.Y, hi.Y, warpAll, bend, reach, grid);
             for (float y = first.Y; y <= hi.Y + 0.5f; y += FloorStep)
-            {
-                bool near = warpAll || bend && NearFloorPull(y, false, reach);
-                if (!near)
-                    Line(new V2(lo.X, y), new V2(hi.X, y), 1f, grid);
-                else
-                    for (float x = lo.X; x < hi.X; x += FloorSeg)
-                        Line(FloorWarp(x, y), FloorWarp(Mathf.Min(x + FloorSeg, hi.X), y), 1f, grid);
-            }
+                FloorLine(false, y, lo.X, hi.X, warpAll, bend, reach, grid);
             DrawFloorGlow(lo, hi, first, grid);
         }
 
-        bool NearFloorPull(float at, bool vertical, float reach)
+        readonly List<float> floorSpans = new List<float>();  // FloorLine's bent stretches: start, end, start, end, ...
+
+        /// One grid line, at `at` across, from `a` to `b` along (vertical: x = at, y from a to b). Only the stretches
+        /// something can bend are cut into FloorSeg pieces and warped: a kill's ripple moves points in a ring round it
+        /// (Juice.cs Warp: within 70 px of its front) and a player within FloorR * 3 of them, the line within `reach` of
+        /// them (FloorWarp). Everywhere else the offset is exactly zero, so the rest is drawn as straight lines: the same
+        /// picture as cutting the whole line (every line in view was, while any ripple ran: most of a fight).
+        void FloorLine(bool vertical, float at, float a, float b, bool warpAll, bool bend, float reach, Rgba grid)
         {
-            foreach (var f in floorPulls)
-                if (Mathf.Abs((vertical ? f.Pos.X : f.Pos.Y) - at) < reach)
-                    return true;
-            return false;
+            var sp = floorSpans;
+            sp.Clear();
+            if (warpAll)
+                foreach (var r in ripples)
+                {
+                    float rr = r.T * 700f + 70f, d = at - (vertical ? r.Pos.X : r.Pos.Y);
+                    if (Mathf.Abs(d) >= rr)
+                        continue;
+                    float h = Mathf.Sqrt(rr * rr - d * d), c = vertical ? r.Pos.Y : r.Pos.X;
+                    AddFloorSpan(c - h, c + h);
+                }
+            if (bend)
+                foreach (var f in floorPulls)
+                {
+                    float d = at - (vertical ? f.Pos.X : f.Pos.Y), rr = FloorR * 3f;
+                    if (Mathf.Abs(d) >= reach)
+                        continue;
+                    float h = Mathf.Sqrt(Mathf.Max(0f, rr * rr - d * d)), c = vertical ? f.Pos.Y : f.Pos.X;
+                    AddFloorSpan(c - h, c + h);
+                }
+            float pos = a;
+            for (int i = 0; i < sp.Count; i += 2)
+            {
+                // On the segment marks (a + k FloorSeg), as when the whole line was cut.
+                float s0 = Mathf.Max(pos, a + Mathf.Floor((sp[i] - a) / FloorSeg) * FloorSeg), s1 = Mathf.Min(b, a + Mathf.Ceil((sp[i + 1] - a) / FloorSeg) * FloorSeg);
+                if (s1 <= s0)
+                    continue;
+                if (s0 > pos)
+                    Line(FloorAt(vertical, at, pos), FloorAt(vertical, at, s0), 1f, grid);
+                V2 prev = FloorWarpAt(vertical, at, s0);
+                for (float t = s0; t < s1; t += FloorSeg)
+                {
+                    V2 next = FloorWarpAt(vertical, at, Mathf.Min(t + FloorSeg, b));
+                    Line(prev, next, 1f, grid);
+                    prev = next;
+                }
+                pos = Mathf.Max(pos, Mathf.Min(b, s0 + Mathf.Ceil((s1 - s0) / FloorSeg - 0.001f) * FloorSeg));
+            }
+            if (pos < b)
+                Line(FloorAt(vertical, at, pos), FloorAt(vertical, at, b), 1f, grid);
         }
+
+        /// A stretch into floorSpans, kept sorted and merged.
+        void AddFloorSpan(float s, float e)
+        {
+            var sp = floorSpans;
+            int i = 0;
+            while (i < sp.Count && sp[i] < s)
+                i += 2;
+            sp.Insert(i, e);
+            sp.Insert(i, s);
+            for (int k = 0; k + 2 < sp.Count;)  // merge the ones that now meet
+            {
+                if (sp[k + 2] <= sp[k + 1])
+                {
+                    sp[k + 1] = Mathf.Max(sp[k + 1], sp[k + 3]);
+                    sp.RemoveRange(k + 2, 2);
+                }
+                else
+                    k += 2;
+            }
+        }
+
+        static V2 FloorAt(bool vertical, float at, float t) => vertical ? new V2(at, t) : new V2(t, at);
+        V2 FloorWarpAt(bool vertical, float at, float t) => vertical ? FloorWarp(at, t) : FloorWarp(t, at);
 
         /// Near each player the lines and crossings take their colour, strongest right by them.
         void DrawFloorGlow(V2 lo, V2 hi, V2 first, Rgba grid)
@@ -182,11 +235,19 @@ namespace Arena
                 float sx0 = lo.X + Mathf.Floor((x0 - lo.X) / FloorSeg) * FloorSeg;
                 float sy0 = lo.Y + Mathf.Floor((y0 - lo.Y) / FloorSeg) * FloorSeg;
                 for (float x = gx0; x <= x1 + 0.5f; x += FloorStep)
+                {
+                    bool had = false;  // (the last piece's warped end: the next one starts there)
+                    V2 end = default(V2);
                     for (float y = sy0; y < y1; y += FloorSeg)
-                        FloorGlowSeg(new V2(x, y), new V2(x, Mathf.Min(y + FloorSeg, hi.Y)), f.Pos, col);
+                        had = FloorGlowSeg(new V2(x, y), new V2(x, Mathf.Min(y + FloorSeg, hi.Y)), f.Pos, col, had, ref end);
+                }
                 for (float y = gy0; y <= y1 + 0.5f; y += FloorStep)
+                {
+                    bool had = false;
+                    V2 end = default(V2);
                     for (float x = sx0; x < x1; x += FloorSeg)
-                        FloorGlowSeg(new V2(x, y), new V2(Mathf.Min(x + FloorSeg, hi.X), y), f.Pos, col);
+                        had = FloorGlowSeg(new V2(x, y), new V2(Mathf.Min(x + FloorSeg, hi.X), y), f.Pos, col, had, ref end);
+                }
                 for (float x = gx0; x <= x1 + 0.5f; x += FloorStep)  // the crossings: small lit squares
                     for (float y = gy0; y <= y1 + 0.5f; y += FloorStep)
                     {
@@ -234,12 +295,17 @@ namespace Arena
             Line(FloorWarp(a.X, a.Y), FloorWarp(b.X, b.Y), 1.5f, r.Col.WithAlpha(0.55f * band * fade));
         }
 
-        void FloorGlowSeg(V2 a, V2 b, V2 who, Rgba col)
+        /// One lit piece of a line near a player; `had`: `end` already holds a's warped point (the last piece's end).
+        /// Returns whether `end` now holds b's.
+        bool FloorGlowSeg(V2 a, V2 b, V2 who, Rgba col, bool had, ref V2 end)
         {
             float k = FloorFalloff((a + b) * 0.5f, who);
             if (k < 0.04f)
-                return;
-            Line(FloorWarp(a.X, a.Y), FloorWarp(b.X, b.Y), 1f, col.WithAlpha(0.32f * k));
+                return false;
+            V2 wa = had ? end : FloorWarp(a.X, a.Y);
+            end = FloorWarp(b.X, b.Y);
+            Line(wa, end, 1f, col.WithAlpha(0.32f * k));
+            return true;
         }
 
         static float FloorFalloff(V2 at, V2 who)

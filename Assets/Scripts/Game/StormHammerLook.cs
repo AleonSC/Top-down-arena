@@ -252,8 +252,8 @@ namespace Arena
                     float a = fx.T, R = fx.Radius;
                     V2 c = fx.Pos;
                     float f = Mathf.Max(0f, 1f - a / 0.22f);
-                    GlowDisc(c, 150f * f + 26f, HammerBlue, 0.9f * f);
-                    GlowDisc(c, 40f * f + 12f, HammerHot, f);
+                    GlowDisc(c, 150f * f + 26f, HammerBlue, 0.55f * f);  // (toned down: the flash whited out the screen)
+                    GlowDisc(c, 40f * f + 12f, HammerHot, 0.7f * f);
                     float wr = R * EaseOut3(Mathf.Clamp01(a / 0.5f)), wa = Mathf.Max(0f, 1f - a / 0.62f);
                     if (wa <= 0f || wr < 2f)
                         continue;
@@ -286,7 +286,7 @@ namespace Arena
                         if (f > 0f && a >= Game.HammerThrowRelease)
                         {
                             V2 hand = p.Disp + dir * 44f;
-                            GlowDisc(hand, 70f * f + 18f, HammerBlue, 0.8f * f);
+                            GlowDisc(hand, 70f * f + 18f, HammerBlue, 0.55f * f);
                             for (int m = 0; m < 8 && fxOn; m++)
                                 Square(hand + V2.FromAngle(p.Aim - 0.8f + m * 0.23f) * ((1f - f) * 56f + 8f), 3f, HammerHot.WithAlpha(f));
                         }

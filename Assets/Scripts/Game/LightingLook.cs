@@ -332,7 +332,7 @@ namespace Arena
         {
             if (a < 0.02f || reach < 8f)
                 return;
-            a *= PvLightK(at);  // (first person: dimmer at your feet, Views/Projection)
+            a *= PvLightK(at) * GlowK;  // (first person: dimmer at your feet, Views/Projection; the Glow setting, Juice.cs)
             if (a < 0.02f)
                 return;
             if (col.R + col.G + col.B < 0.3f)
