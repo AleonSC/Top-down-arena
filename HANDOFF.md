@@ -98,6 +98,10 @@ notes (function names, message flow) are in `Docs/CodeNotes.md`, kept as a refer
   or written); `Session.IdsHash` (every enum and card, sent with Hello) catches builds with different ids, so new ids
   need no bump. Mismatched players are turned away with a clear message. New `Msg` values go at the end of the enum.
   Sends never block (Net.cs queues per peer; a backlogged peer skips snapshots, so the next one carries the full coin list).
+  Guests send back the clock of the last snapshot they applied with each `Msg.Input`; the host skips snapshots to a guest
+  more than 0.3 s behind (`Game.SnapshotBehind`), as the system's send buffer would otherwise hold seconds of them.
+  Lag compensation: a guest draws each new enemy shot one round trip ahead (`LeadEnemyShot`, at most 0.2 s), where the
+  host will judge it against the guest's reported position.
   A guest's own game runs its ability cooldowns: a cooldown changed on the host only must reach it (`CutCooldown`, or
   `SendSlot` → `Msg.SlotSet`). A guest who drops keeps their seat and rejoins by name (`Rejoin.cs`: the whole match goes
   as `RunSnapshot` bytes, so a new `Game` field reaches a rejoiner by itself; a machine-local one belongs in `RejoinKeeps`; the other guests keep the leaver in `Game.Away` and take them back when

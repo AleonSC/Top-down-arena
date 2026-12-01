@@ -71,6 +71,10 @@ namespace Arena
         /// A peer with more than this queued is "backlogged": the game skips its full-state snapshots (the next one
         /// replaces them anyway) so a slow link catches up instead of falling seconds behind (Backlogged, BroadcastState).
         public const int BacklogBytes = 48 << 10;
+        /// Host: asked before a full-state message goes to a peer; true skips it for them. The game says a peer is behind
+        /// when they haven't yet acknowledged a recent enough snapshot (Game.SnapshotBehind): the bytes queued here can't
+        /// see what is still sitting in the system's own send buffer, which on a slow link holds seconds of snapshots.
+        public Func<int, bool> StateBehind;
 
         /// Host: the game accepted this connection's Hello (it is in the lobby): no more join timeout or small-frame limit.
         public void Greet(int peer)
@@ -720,7 +724,7 @@ namespace Arena
             foreach (var c in conns.Values)
                 if (!IsHost || c.Greeted)
                 {
-                    if (state && c.OutPending > BacklogBytes)
+                    if (state && (c.OutPending > BacklogBytes || (StateBehind != null && StateBehind(c.Id))))
                         skipped = true;
                     else
                         broadcastIds.Add(c.Id);

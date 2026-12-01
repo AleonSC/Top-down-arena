@@ -140,7 +140,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 583;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 584;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -258,6 +258,7 @@ namespace Arena
             {
                 Net = NetPeer.Host(port);
                 Net.MaxClients = MaxPlayers - 1;
+                Net.StateBehind = peer => Game.SnapshotBehind(peer);  // a guest behind on their link skips snapshots (GameNet.cs)
             }
             catch (SocketException e)
             {

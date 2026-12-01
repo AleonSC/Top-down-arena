@@ -148,6 +148,50 @@ static partial class Program
             "with three players, a guest who rejoins shows up again for the other guest (with their level and class)");
         h.Leave(""); b2.Leave(""); c.Leave("");
 
+        // 6c. A guest whose link falls behind (they stop taking snapshots in) is skipped once they're 0.3 s behind, so
+        // the snapshots don't pile up in the system's send buffer; they get them again as soon as they catch up.
+        Game.SnapAckSkip = true;
+        port = nextPort++;
+        h = HostAs(new Session { AutoStart = 2, StartWave = 1 }, port, true, "Host", Role.Tank);
+        a = JoinAs(port, true, "A", Role.Dps);
+        WaitForGame(h, a, dt);
+        int snapMsg = (int)Msg.Snapshot;
+        Run(new[] { h, a }, dt, 1f);
+        long s0 = h.Net.SentByMsg[snapMsg];
+        Run(new[] { h, a }, dt, 1f);
+        long keptUp = h.Net.SentByMsg[snapMsg] - s0;
+        s0 = h.Net.SentByMsg[snapMsg];
+        Run(new[] { h }, dt, 1f);  // (A reads nothing: as if its link had stalled)
+        long stalled = h.Net.SentByMsg[snapMsg] - s0;
+        Run(new[] { h, a }, dt, 0.5f);
+        s0 = h.Net.SentByMsg[snapMsg];
+        Run(new[] { h, a }, dt, 1f);
+        long caughtUp = h.Net.SentByMsg[snapMsg] - s0;
+        Console.WriteLine("  snapshot bytes a second: keeping up {0}, stalled {1}, caught up {2}", keptUp, stalled, caughtUp);
+        Check(keptUp > 0 && stalled < keptUp * 0.5f && caughtUp > keptUp * 0.7f,
+            "a guest behind on their link skips snapshots until they catch up (not a queue of stale ones), then gets them again");
+        Game.SnapAckSkip = false;
+
+        // 6d. Lag compensation: a new enemy shot is drawn one round trip ahead on a guest's screen (where the host will judge
+        // it against the guest's position), at most ShotLeadMax; a player's own shots aren't moved.
+        var spawnShot = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
+        Func<float, byte, int, float> lead = (pingMs, kind, owner) =>
+        {
+            Run(new[] { h, a }, dt, 0.1f);
+            var b0 = (Bullet)spawnShot.Invoke(h.Game, new object[] { kind, new V2(300f, 300f), new V2(300f, 0f), 0f, 5f, 5f, owner, false, 0f });
+            V2 sent = b0.Pos;
+            Step(h, dt);
+            a.Game.PingMs = pingMs;
+            for (int i = 0; i < 5 && !a.Game.Bullets.ContainsKey(b0.Id); i++) { a.Poll(); Nap(1); }
+            Bullet onA;
+            return a.Game.Bullets.TryGetValue(b0.Id, out onA) ? onA.Pos.X - sent.X : -999f;
+        };
+        float lead0 = lead(0f, Defs.SmallShot, 0), lead100 = lead(100f, Defs.SmallShot, 0), lead900 = lead(900f, Defs.SmallShot, 0), own = lead(100f, Defs.DpsShot, h.MyId);
+        Console.WriteLine("  enemy shot lead on the guest: ping 0 -> {0:0.0} px, 100 ms -> {1:0.0} px, 900 ms -> {2:0.0} px; a player's shot at 100 ms -> {3:0.0} px", lead0, lead100, lead900, own);
+        Check(Math.Abs(lead0) < 1f && Math.Abs(lead100 - 30f) < 1f && Math.Abs(lead900 - 300f * Game.ShotLeadMax) < 1f && Math.Abs(own) < 1f,
+            "a guest draws a new enemy shot one round trip ahead (capped), so a shot dodged on their screen is dodged on the host's");
+        h.Leave(""); a.Leave("");
+
         // 7. Cooldowns a guest's own game runs: Force Pact's refund reaches it; Telekinetic Crush opens again.
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;
         port = nextPort++;
