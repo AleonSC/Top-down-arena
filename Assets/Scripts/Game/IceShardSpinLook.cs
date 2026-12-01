@@ -49,5 +49,26 @@ namespace Arena
                 IceShard(at, pt, 7f + 2f * spin, 2.8f, 1f);
             }
         }
+
+        /// Every frame: the Shard Spin's whirl (IceSpinSoundBank.cs) for the loudest spinning ring in sight: yours at full
+        /// volume, an ally's quieter and fainter with distance; off when nothing spins or the game isn't heard.
+        void TickIceSpinSound(bool heard)
+        {
+            float level = 0f, shards = 0f;
+            if (heard)
+                foreach (var p in game.Players.Values)
+                {
+                    if (!p.ShardSpin || p.Orbiters <= 0 || p.Downed)
+                        continue;
+                    bool mine = p.Id == game.MyId;
+                    float l = mine ? 1f : 0.35f * (1f - game.QuietAt(p.Disp));
+                    if (l > level)
+                    {
+                        level = l;
+                        shards = Mathf.Clamp01(p.Orbiters / (float)Game.OrbitCap(0, p));
+                    }
+                }
+            sounds?.SetIceSpin(level, shards);
+        }
     }
 }

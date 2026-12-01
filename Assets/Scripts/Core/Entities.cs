@@ -673,6 +673,7 @@ namespace Arena
         HydraRise,
         IceShardsForm,
         IceShardsLaunch,
+        IceSpinWhirl,  // Ice Shards' Shard Spin (IceSpinSoundBank.cs): a looping whirl, played locally, never sent.
         ImplodeBlast,
         ImplodeSqueeze,
         ImpMerge,
