@@ -111,6 +111,8 @@ namespace Arena
         GraspBurst,  // Kinetic Grasp's thrown knot landing (Radius = the burst's reach; Core/Arcanist.cs, Game/ArcanistLook.cs)
         Graze,
         GreatRend,
+        GrimoireArc,  // the Grimoire's Chain arc jumping from Pos to Pos2 (Radius = which jump, 0 first; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
+        GrimoireNova,  // the Grimoire's Nova ring round Pos (Radius = its reach; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
         HalberdPoke,
         HalberdStep,
         HammerSlam,
@@ -193,6 +195,7 @@ namespace Arena
         RavagerLash,
         RedWarn,  // a boss's red volley lane before it fires (Pos = the boss then, Pos2 = the far end, Radius = the boss's id; Core/RedVolley.cs, Game/RedVolleyLook.cs)
         Repulse,
+        RiftCollapse,  // a Rift Orb collapsing at Pos (Radius = the burst's reach, Pos2.X = how many it caught; Core/RiftOrb.cs, Game/RiftGrimoireLook.cs)
         Ring,
         RiotBlock,
         RocketBlast,
@@ -625,6 +628,9 @@ namespace Arena
         GreatStarThrow,  // The Shuriken's Great Star (NinjaSoundBank.cs; GreatStar.cs): the throw, the catch. Sent.
         GreatWindup,  // The Greatsword (GreatswordSoundBank.cs): the overhead rend's blade lifting, the guard going up, a bullet stopped on it, Temper full and the Rend. Sent by the host; the wind-up and the Rend use the Weapons volume.
         GrenadeThump,
+        GrimoireArc,
+        GrimoireBolt,
+        GrimoireNova,
         GuardRise,
         GustGateBoost,
         GustGateCast,
@@ -673,6 +679,7 @@ namespace Arena
         HydraRise,
         IceShardsForm,
         IceShardsLaunch,
+        IceSpinWhirl,  // Ice Shards' Shard Spin (IceSpinSoundBank.cs): a looping whirl, played locally, never sent.
         ImplodeBlast,
         ImplodeSqueeze,
         ImpMerge,
@@ -903,6 +910,8 @@ namespace Arena
         RapierThrust,
         Revive,
         RevolverShot,
+        RiftOrbCollapse,
+        RiftOrbLob,
         RiotAttack,
         RiotDie,
         RiotHup,
@@ -1252,6 +1261,7 @@ namespace Arena
         public byte PackKills;                        // Wolf Whistle: kills towards the next wolf (replicated; WolfPack.cs)
         public bool PackStarted;                      // host: the Wolf Whistle's starting wolves came
         public int Orbiters;                          // Ice Shards: shards circling you, waiting for an enemy (replicated)
+        public bool ShardSpin;                        // Ice Shards: Alt held, the orbit spinning as a contact ring (replicated; IceShardSpin.cs)
         public float LaunchCd;                        // host: until the next one launches
         public int NeedleN;                           // Acupuncture Needles in you, each healing over time (replicated: drawn in your body)
         public float NeedleT;                         // until they fall out (replicated); each new one renews it

@@ -38,6 +38,7 @@ static partial class Program
             me.Hp = me.MaxHp;
             var e = (Enemy)spawn.Invoke(g, new object[] { t, at, 0f, 0, false });
             e.SpawnT = 0f; e.Spawning = false;
+            for (int k = 0; k < 20 * 60 && g.State != MatchState.Fighting; k++) { Step(host, dt); e.Pos = at; }  // (a cleared wave's break first; it waits where it was put)
             return e;
         };
         Action<float, Action> run = (secs, each) => { for (int f = 0; f < secs * 60; f++) { Quiet(); me.Pos = me.Disp = new V2(900f, 400f); Step(host, dt); each?.Invoke(); } };

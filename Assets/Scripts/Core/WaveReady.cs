@@ -36,7 +36,19 @@ namespace Arena
     /// them with Msg.WaveReady; the wave's numbers and awards go out once, with Msg.WaveSummary.
     public partial class Game
     {
-        public const float ReadyCountdown = 3f;  // seconds between the last Ready and the next wave
+        public const float ReadyCountdown = 5f;  // seconds between the last Ready and the next wave
+        public const float AutoReadyCountdown = 10f;  // the break's clock when everyone is on Auto-ready
+
+        int clockKind;  // host: which clock runs this break (0 none, 1 everyone auto-ready, 2 everyone ready, 3 the co-op clock)
+
+        /// Switching to clock `kind`: a fresh clock starts at `full`; one already running only gets shorter.
+        void StartClock(ref float timer, int kind, float full)
+        {
+            if (clockKind == kind)
+                return;
+            timer = clockKind == 0 ? full : Math.Min(timer, full);
+            clockKind = kind;
+        }
         public const float CoopBreakLimit = 25f;  // in co-op, once anyone is ready, the slowest have this long (Nov 30 gameplay audit)
 
         public const float BuildHoldMax = 45f;  // the most the break's clock holds for builders in one break
@@ -119,12 +131,14 @@ namespace Arena
             }
             if (AllAutoReady())
             {
-                timer = (coopClock ? Math.Min(timer, IntermissionTime) : timer) - ClockRun(dt);
+                StartClock(ref timer, 1, AutoReadyCountdown);
+                timer -= ClockRun(dt);
                 return true;
             }
             if (AllReady())
             {
-                timer = Math.Min(timer, ReadyCountdown) - ClockRun(dt);
+                StartClock(ref timer, 2, ReadyCountdown);
+                timer -= ClockRun(dt);
                 return true;
             }
             if (CoopClockOn)  // someone's ready: the rest have CoopBreakLimit, then the wave starts anyway
@@ -134,9 +148,11 @@ namespace Arena
                     coopClock = true;
                     timer = CoopBreakLimit;
                 }
+                clockKind = 3;
                 timer -= ClockRun(dt);
                 return true;
             }
+            clockKind = 0;  // (nobody ready: the next clock starts from its full length)
             return false;
         }
 

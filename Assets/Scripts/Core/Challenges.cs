@@ -599,6 +599,7 @@ namespace Arena
             ChallengeNow = ChallengeKind.None;
             State = MatchState.Intermission;
             StateTimer = IntermissionTime;
+            clockKind = 0;  // (the break's clock starts afresh: WaveReady.cs)
             foreach (var p in Players.Values)
             {
                 if (p.Downed)
