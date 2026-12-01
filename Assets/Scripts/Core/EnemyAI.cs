@@ -218,9 +218,9 @@ namespace Arena
 
             // From wave 12, regular enemies can show up as tougher elites.
             bool elite = RollElite(d);
-            if (huntMiniBossDue && type == EnemyType.RiotShield)
+            if (huntMiniBossDue && type == HuntMiniboss)
             {
-                huntMiniBossDue = false;  // the long hunt's step 10: the faction's miniboss, a huge elite Riot Shield (HuntMapGame.cs)
+                huntMiniBossDue = false;  // the long hunt's step 10: the faction's miniboss, a huge elite of its wall type (the Warden's Riot Shield; HuntMapGame.cs)
                 huntMiniBossNow = true;
                 elite = true;
             }
@@ -262,10 +262,12 @@ namespace Arena
         }
 
         /// The Field guide's Bestiary shows it too.
-        public float SpawnHp(EnemyType type, int wave)
+        /// asCampaign: the wave is a Campaign wave even in a long hunt (a hunt boss's own wave, HuntBossHp).
+        public float SpawnHp(EnemyType type, int wave, bool asCampaign = false)
         {
             var d = Defs.Get(type);
-            wave = StrengthWave(wave);  // (a long hunt's steps count half a wave each: Hunts.cs)
+            if (!asCampaign)
+                wave = StrengthWave(wave);  // (a long hunt's steps count half a wave each: Hunts.cs)
             if (type == EnemyType.Gatekeeper || type == EnemyType.Shadow || FactionMinis.Is(type))  // a challenge or mini-boss room's: a share of a boss's (Challenges.cs)
                 return BossEquivalentHp(wave) * (type == EnemyType.Shadow ? Challenges.ShadowShare : Challenges.MiniBossShare);
             float hp = d.Hp * (1f + 0.15f * (wave - 1)) * PartyHpScale(d.IsBoss);
@@ -342,7 +344,7 @@ namespace Arena
                 e.MaxHp *= 2.5f;
                 e.Radius *= EliteSize;
             }
-            if (huntMiniBossNow && type == EnemyType.RiotShield)
+            if (huntMiniBossNow && type == HuntMiniboss)
             {
                 huntMiniBossNow = false;
                 e.MaxHp *= HuntMiniBossHp;
@@ -372,10 +374,11 @@ namespace Arena
         /// health for the same reason (LateBossScaling), so the bigger of the two counts, not both together.
         void ScaleBoss(Enemy e)
         {
-            if (Quick)
+            if (Quick || Hunt != null)
             {
-                // Quick Play: about a two-minute fight at any wave (QuickPlay.cs), plus the strong-build boost.
-                e.MaxHp = QuickBossHp(e.Type, Wave);
+                // Quick Play: about a two-minute fight at any wave (QuickPlay.cs); a Boss Hunt: the same rule at the hunt's
+                // strength (HuntBossHp). Plus the strong-build boost.
+                e.MaxHp = Hunt != null ? HuntBossHp(e.Type) : QuickBossHp(e.Type, Wave);
                 e.PowerScale = BossPowerScale();
                 e.MaxHp *= e.PowerScale;
             }

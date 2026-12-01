@@ -5,14 +5,14 @@ using Arena;
 
 // The hunt map's balance (Docs/HuntMap.md, step 6): a duo of Good bots plays the same maps along different routes (a safe one, an
 // Elite one, a random one), and each run's outcome, time, damage taken and build are printed, with a summary per route.
-//   run.sh 1 1 huntbal [maps] [first seed] [bot skill 1-3]
+//   run.sh 1 1 huntbal [maps] [first seed] [bot skill 1-3] [routes]; HUNTBOSS=<EnemyType> hunts another boss (the Warden by default)
 static partial class Program
 {
     sealed class HuntBalRun
     {
         public string Route = "", Ending = "";
         public bool Won;
-        public float Time, TakenPct, Clues;
+        public float Time, TakenPct, Clues, BossTime;
         public int Wave, Downs, Level, Elites, Fights;
     }
 
@@ -35,11 +35,12 @@ static partial class Program
         var prng = new Random(seed * 31 + 7);
         var host = new Session { AutoStart = 2, StartWave = 1 };
         var hp = host.Game.ProfileOverride = new Profile();
-        hp.BossBeaten(EnemyType.Warden, 5);
+        hp.BossBeaten(HuntBalBoss, 5);
         host.Game.Bot = true; host.Game.BotLevel = skill; host.Game.BotRerolls = false;
         int port = nextPort++;
         host.Host(port, "A", Role.Tank, 0);
         host.SetMode(GameMode.Hunt);
+        host.SetHuntBoss(HuntBalBoss);
         host.SetHuntMapMode(policy != "plain");
         host.SetHuntLong(policy != "plain");
         host.Game.HuntMapSeed = seed;
@@ -60,7 +61,7 @@ static partial class Program
         var run = new HuntBalRun();
         var types = new List<string>();
         int lastStep = 0;
-        float idle = 0f, waveStart = 0f;
+        float idle = 0f, waveStart = 0f, bossStart = -1f;
         int curWave = -1, wavesDowns0 = 0;
         string curType = null;
         var taken0 = new Dictionary<int, float>();
@@ -81,6 +82,8 @@ static partial class Program
                     types.Add(HuntMap.Name(g.HuntRoute.Rows[st][g.HuntRoute.Path[st]].Type).Substring(0, 2));
                 lastStep = g.HuntRoute.Step;
             }
+            if (bossStart < 0f && g.State == MatchState.Fighting && g.BossNow)
+                bossStart = g.RunTime;
             bool fighting = g.State == MatchState.Fighting && !g.BossNow;
             if (fighting && g.Wave != curWave)
             {
@@ -102,6 +105,7 @@ static partial class Program
         }
         run.Won = g.State == MatchState.Victory;
         run.Time = g.RunTime;
+        run.BossTime = bossStart < 0f ? 0f : g.RunTime - bossStart;
         run.Wave = g.Wave;
         run.Downs = g.Players.Values.Sum(p => p.Run.Downs);
         run.TakenPct = g.Players.Values.Average(p => 100f * p.Run.DamageTaken / Math.Max(1f, p.MaxHp));
@@ -115,9 +119,19 @@ static partial class Program
         return run;
     }
 
+    static EnemyType HuntBalBoss
+    {
+        get
+        {
+            EnemyType t;
+            var name = Environment.GetEnvironmentVariable("HUNTBOSS");
+            return name != null && Enum.TryParse(name, out t) ? t : EnemyType.Warden;
+        }
+    }
+
     static void HuntMapBalanceReport(float dt, int maps, int firstSeed, BotSkill skill, string only)
     {
-        Console.WriteLine("  Good bot duo (skill {0}), {1} maps from seed {2}. Route = the nodes cleared (Sk Skirmish, El Elite, Am Ambush, Co Contraband, Re Rest, Sh Shop, Ga Gamble).", (int)skill, maps, firstSeed);
+        Console.WriteLine("  " + Hunts.Get(HuntBalBoss).Name + ": good bot duo (skill {0}), {1} maps from seed {2}. Route = the nodes cleared (Sk Skirmish, El Elite, Am Ambush, Co Contraband, Re Rest, Sh Shop, Ga Gamble).", (int)skill, maps, firstSeed);
         var all = new Dictionary<string, List<HuntBalRun>>();
         foreach (var policy in huntPolicies.Keys.Where(k => only == null || only.Split(',').Contains(k)))
         {
@@ -126,17 +140,17 @@ static partial class Program
             {
                 var r = PlayHuntMap(dt, firstSeed + m, policy, skill);
                 runs.Add(r);
-                Console.WriteLine("  {0,-6} seed {1,3}: {2,-14} {3,5:0} s  taken {4,4:0}%  downs {5}  level {6,2}  clues {7}  {8}", policy, firstSeed + m, r.Ending, r.Time, r.TakenPct, r.Downs, r.Level, r.Clues, r.Route);
+                Console.WriteLine("  {0,-6} seed {1,3}: {2,-14} {3,5:0} s  boss {9,4:0} s  taken {4,4:0}%  downs {5}  level {6,2}  clues {7}  {8}", policy, firstSeed + m, r.Ending, r.Time, r.TakenPct, r.Downs, r.Level, r.Clues, r.Route, r.BossTime);
             }
         }
         Console.WriteLine("  node type          | waves | avg length s | avg dmg taken % max HP | downs");
         foreach (var kv in huntNodeWaves.OrderBy(k => k.Key))
             Console.WriteLine("  {0,-18} | {1,5} | {2,12:0} | {3,22:0} | {4,5}", kv.Key, kv.Value.Count, kv.Value.Average(x => x[0]), kv.Value.Average(x => x[1]), (int)kv.Value.Sum(x => x[2]));
-        Console.WriteLine("  route   | won   | avg time | avg dmg taken % | avg downs | avg level | avg fights | avg Elites");
+        Console.WriteLine("  route   | won   | avg time | boss s (won) | avg dmg taken % | avg downs | avg level | avg fights | avg Elites");
         foreach (var kv in all)
         {
             var r = kv.Value;
-            Console.WriteLine("  {0,-7} | {1,2}/{2,-2} | {3,7:0} s | {4,15:0} | {5,9:0.0} | {6,9:0.0} | {7,10:0.0} | {8,10:0.0}", kv.Key, r.Count(x => x.Won), r.Count, r.Average(x => x.Time), r.Average(x => x.TakenPct), r.Average(x => (float)x.Downs), r.Average(x => (float)x.Level), r.Average(x => (float)x.Fights), r.Average(x => (float)x.Elites));
+            Console.WriteLine("  {0,-7} | {1,2}/{2,-2} | {3,7:0} s | {9,13:0} | {4,15:0} | {5,9:0.0} | {6,9:0.0} | {7,10:0.0} | {8,10:0.0}", kv.Key, r.Count(x => x.Won), r.Count, r.Average(x => x.Time), r.Average(x => x.TakenPct), r.Average(x => (float)x.Downs), r.Average(x => (float)x.Level), r.Average(x => (float)x.Fights), r.Average(x => (float)x.Elites), r.Where(x => x.Won).Select(x => x.BossTime).DefaultIfEmpty(0f).Average());
         }
     }
 }

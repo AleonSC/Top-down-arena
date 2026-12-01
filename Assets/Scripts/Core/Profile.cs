@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace Arena
@@ -33,8 +34,18 @@ namespace Arena
         public static readonly List<UnlockDef> All = new List<UnlockDef>
         {
             new UnlockDef { Id = "class-engineer", Name = "Engineer", Desc = "Win a run: the Engineer class (open to everyone for now)", Earned = p => p.RunsWon > 0 },
-            new UnlockDef { Id = "hunt-warden", Name = "Warden Hunt", Desc = "Beat the Warden in a run: hunt it any time from the lobby's Boss Hunt", Earned = p => p.Beaten(EnemyType.Warden) > 0 },
-        };
+        }.Concat(HuntUnlocks()).ToList();
+
+        /// One per Boss Hunt (Hunts.cs): beat its boss in a run to open it.
+        static IEnumerable<UnlockDef> HuntUnlocks()
+        {
+            foreach (var h in Hunts.All)
+            {
+                var boss = h.Boss;
+                string name = Defs.Get(boss).Name, who = boss == EnemyType.ReaperOfDusk ? "the Twin Reapers" : name.StartsWith("The ") ? "the " + name.Substring(4) : "the " + name;
+                yield return new UnlockDef { Id = h.UnlockId, Name = h.Name, Desc = "Beat " + who + " in a run: hunt " + (boss == EnemyType.ReaperOfDusk ? "them" : "it") + " any time from the lobby's Boss Hunt", Earned = p => p.Beaten(boss) > 0 };
+            }
+        }
 
         public static UnlockDef Get(string id) => All.Find(u => u.Id == id);
     }

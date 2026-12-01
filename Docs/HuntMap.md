@@ -117,7 +117,7 @@ The map isn't only a menu: what you pick shapes the boss fight.
 - **Too samey:** if most nodes are plain fights, the choice is cosmetic. Elite, Contraband and Gamble need distinct feel.
 - **A safe route wins:** if rest and shop routes always beat the boss, add a cost (fewer legendaries that way).
 - **Co-op:** a vote needs a timeout so one idle player can't stall the hunt (20 s).
-- **Later bosses:** each hunt needs its faction's waves first (only the Warden has one), so the map applies to the Warden Hunt first.
+- **Later bosses:** built (Dec 2026): every boss has a hunt map, its faction's wall as the miniboss.
 
 ## Decisions (owner, Nov 2026)
 

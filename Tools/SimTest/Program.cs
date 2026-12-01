@@ -629,6 +629,7 @@ static partial class Program
         Test("huntsave", "a Boss Hunt saves once, at its step-10 checkpoint; Continue picks it up there (HuntMapGame.cs, SaveData.cs): the text, the lobby, the resumed map and build, the save going when the hunt ends", () => { }, () => HuntSaveTest(Dt)),
         Test("recycle", "enemy recycling (Recycling.cs): a straggler far from every player comes back in near the party", () => RecyclingTest(Dt)),
         Test("survival", "Survival (Survival.cs): the pressure curve, faction phases, the cap, squads, Elites, the same seed gives the same run", () => SurvivalTest(), () => SurvivalNetTest(Dt), () => SurvivalModsTest(Dt)),
+        Test("huntsall", "every boss's Boss Hunt (Hunts.cs): one per boss with its unlock and faction miniboss, every boss at the hunt's strength (HuntBossHp), the late bosses' hunts played", () => HuntsAllTest(Dt)),
         Test("hunts", "Boss Hunts: locked until the boss is beaten, the hunt's waves, winning it, its records", () => HuntTest(Dt)),
         Test("wiki", "the in-game wiki: an entry with text for every class, weapon, ability, card, perk and enemy; search; references both ways", WikiTest),
         Test("perks", "perks: unlock rules, slots, equipping (one per boss), the profile line; Riot Gear: block, grace, 30 s recharge, burns go through; Contraband: the cycle chest and rare-or-better items", () => PerksTest(Dt), () => RiotGearTest(Dt), () => ContrabandTest(Dt)),

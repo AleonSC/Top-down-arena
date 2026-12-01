@@ -42,7 +42,8 @@ Status: **all four steps built** (Nov 2026; step 3: the step-10 checkpoint save 
 ## Open
 
 - Built: the Warden's miniboss is an existing enemy, the **Riot Shield** (owner: "the riot guard guy") as an elite with 4x health and 1.5x size (`HuntMinibossHp`, `HuntMinibossSize`); its escort is the node's wave (an Elite-style wave with the set piece). Other factions pick theirs when they get a hunt.
-- Do the later bosses' hunts (no factions yet) come as 10-only until they have one?
+- Built (Dec 2026): every boss has a hunt, with its faction's wall as the miniboss (`HuntDef.Miniboss`: Comb Shield, Gravedigger,
+  Collapsar, Slab Bearer, Parrier, Bloater, Grounder, Carcass Bearer, Moonward) and the boss at the hunt's strength (`Game.HuntBossHp`).
 
 ## Tuning (step 4, Nov 2026)
 
