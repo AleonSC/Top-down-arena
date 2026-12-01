@@ -62,12 +62,15 @@ one line per tunable or element, loaded at start. `Tools/UiEdits/fold.py` writes
    row, words.
 7. **Shop** (`ShopUi.cs`): the heading, wallet, the carousel (`shop.rail`: y, card size, spacing), the category panels, the
    Done row.
-8. **Lobby** (`LobbyLayout.cs`): the big screen (`lobby.body`), mode card, title, tab width. Pause and settings menus are not
-   editable yet: the next screens to add (HANDOFF.md "UI Editor" says how).
+8. **Lobby** (`LobbyLayout.cs`): the big screen (`lobby.body`), mode card, title, tab width.
+9. **Pause and settings menus** (Dec 1, "do the next"; `MenuDrawer.cs`): the cabinet (`menu.cab`) and the window beside it
+   (`menu.panel`), for the pause and the lobby's Esc menu alike.
+10. **SAMPLE for every screen but the lobby**: the corner HUD, the picker (three cards, which one is picked) and the shop
+   (a shelf of four) from the made-up game; the pause menu or its Settings drawn settled, never clickable.
 
 ## As built
 
-- SAMPLE is the Wave cleared window only (a made-up offline game); the other screens are LIVE: open them in the game first.
+- SAMPLE draws every screen but the lobby from a made-up offline game (the lobby is LIVE: it's one key away).
 - A part with a box (dashed outline) drags and resizes; a part worked out from numbers (`pick.cards`, `shop.rail`) drags by its
   `.x` / `.y` and shows its numbers under ITS VALUES; a part with a fixed height resizes sideways only.
 - Elements anchor to the screen or to a part (they move with it) and draw after the screen's own UI, faded with it.

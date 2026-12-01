@@ -12,13 +12,19 @@ namespace Arena
     public partial class ArenaApp
     {
         // The floating cabinet: 24 px in from the left, top and bottom; CabW x CabH is the inside of its 1 px outline.
-        const float CabX = 24f, CabY = 24f, CabW = 378f, CabH = 670f;
+        // (UI Editor: "menu.cab" moves and sizes it, "menu.panel" the window beside it)
+        static UiBox CabBox => UiTune.Box("menu.cab", new UiBox(24f, 24f, 378f, 670f));
+        static float CabX => CabBox.X;
+        static float CabY => CabBox.Y;
+        static float CabW => CabBox.W;
+        static float CabH => CabBox.H;
         // The drawer stops short of whatever sits to its right by the margin that box has to the screen's other edge: the lobby's loadout box
         // is LobbyBodyRect (440 to 1244 of 1280), so a 36 px gap, and the window the drawer opens takes the same place (DrawerPanel). This is the
         // standard placement for every drawer menu; the drawer's contents are CabInW wide (rows CabRowW) inside it.
-        const float CabInW = CabW - 50f, CabRowW = CabW - 66f;
-        const float DrawerSlideW = CabX + CabW + 2f + 40f;  // how far it slides to be out of sight, its glow included
-        static readonly Rect DrawerPanelHome = new Rect(440f, 40f, 804f, 640f);  // the open section, right of the drawer: where the lobby's loadout box is
+        static float CabInW => CabW - 50f;
+        static float CabRowW => CabW - 66f;
+        static float DrawerSlideW => CabX + CabW + 2f + 40f;  // how far it slides to be out of sight, its glow included
+        static Rect DrawerPanelHome => UiBoxRect("menu.panel", 440f, 40f, 804f, 640f);  // the open section, right of the drawer: where the lobby's loadout box is
         static Rect? drawerPanelAt;  // the full-screen profile's section area while it draws one (ProfileScreen.cs)
         static Rect DrawerPanel => drawerPanelAt ?? DrawerPanelHome;
 
@@ -165,6 +171,17 @@ namespace Arena
             finally { CrtStyle.Accent = oldAccent; deskLook = false; }
             cabNeon = false;
             docking = false;
+            DrawMenuUiLayer();
+        }
+
+        /// The pause and lobby Esc menus' parts for the UI Editor, and the elements built on them ("menu").
+        void DrawMenuUiLayer()
+        {
+            if (pauseRecords)
+                return;
+            NotePart("menu.cab", new Rect(CabX, CabY, CabW, CabH));
+            NotePart("menu.panel", DrawerPanelHome);
+            DrawUiLayer("menu");
         }
 
         void DrawLobbyMenuIn()
