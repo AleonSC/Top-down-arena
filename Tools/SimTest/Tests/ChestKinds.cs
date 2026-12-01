@@ -103,7 +103,7 @@ static partial class Program
 
         // A Piece chest node: a room round it, the chest comes out as Piece chest, opening it deals a card each and no upgrade card.
         UseMap(new[] { g }, GridMap(PieceShape.TetI));  // (a line of four cells east of the core: the chest out at its far end, a middle-tier spot)
-        var far = g.Expanded.Skip(4).OrderBy(r => -r.X1).First();
+        var far = g.Expanded.Skip(2).OrderBy(r => -r.X1).First();
         var node = new MapNode { X = (short)(far.X1 - Expansion.GridCell / 2), Y = (short)((far.Y + far.Y1) / 2), Kind = NodeKind.Chest };
         var seedField = typeof(Game).GetField("expandSeed", flags);
         int sd = 1;

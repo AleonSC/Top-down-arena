@@ -241,7 +241,7 @@ static partial class Program
         int nodes0 = g.Nodes.Count;
         var hall = open(PieceShape.TetI, MysteryKind.Chest);
         var hr = hall.Count == 1 ? hall[0] : default(ExpansionRoom);
-        Check(hall.Count == 1 && Math.Max(hr.W, hr.H) == 2400 && Math.Min(hr.W, hr.H) == 600, "a hallway is a line of four cells (" + hr.W + " x " + hr.H + ")");
+        Check(hall.Count == 1 && Math.Max(hr.W, hr.H) == 4 * Expansion.GridCell && Math.Min(hr.W, hr.H) == Expansion.GridCell, "a hallway is a line of four cells (" + hr.W + " x " + hr.H + ")");
         var chestNode = g.Nodes.Count == nodes0 + 1 ? g.Nodes.Last() : default(MapNode);
         float doorToChest = chestNode.Pos.DistanceTo(lastDoor.Pos);
         Check(g.Nodes.Count == nodes0 + 1 && chestNode.Kind == NodeKind.Chest && Expansion.NodeClaimed(g.Expanded, chestNode) && doorToChest > 600f, "its chest is away from the door (" + doorToChest.ToString("0") + " px from the door)");
@@ -252,7 +252,7 @@ static partial class Program
         int nodesG = g.Nodes.Count;
         var gaunt = open(PieceShape.TriI, MysteryKind.Gauntlet);
         var gr = gaunt.Count == 1 ? gaunt[0] : default(ExpansionRoom);
-        Check(gaunt.Count == 1 && RelicGauntlet.Is(gr) && Math.Max(gr.W, gr.H) == 1800 && Math.Min(gr.W, gr.H) == 600, "a Relic Gauntlet is a line of three cells, marked (" + gr.W + " x " + gr.H + ")");
+        Check(gaunt.Count == 1 && RelicGauntlet.Is(gr) && Math.Max(gr.W, gr.H) == 3 * Expansion.GridCell && Math.Min(gr.W, gr.H) == Expansion.GridCell, "a Relic Gauntlet is a line of three cells, marked (" + gr.W + " x " + gr.H + ")");
         var relicNode = g.Nodes.Count == nodesG + 2 ? g.Nodes[nodesG] : default(MapNode);
         Check(g.Nodes.Count == nodesG + 2 && relicNode.Kind == NodeKind.Relic && relicNode.Pos.DistanceTo(RelicGauntlet.RelicSpot(gr)) < 2f && Relics.IsFaction((RelicId)(relicNode.Rule - 1)) && g.Nodes[nodesG + 1].Kind == NodeKind.Chest,
             "its relic stands in the middle cell and a chest at the far end");
@@ -287,7 +287,7 @@ static partial class Program
         typeof(Game).GetMethod("ResetMysteryDoors", flags).Invoke(g, null);
 
         var shop = open(PieceShape.Mono, MysteryKind.Shop);
-        Check(shop.Count == 1 && shop[0].W == 600 && shop[0].H == 600 && shop[0].Kind == RoomKind.Shop && g.HasShopRoom, "a small room (one cell) can be a shop");
+        Check(shop.Count == 1 && shop[0].W == Expansion.GridCell && shop[0].H == Expansion.GridCell && shop[0].Kind == RoomKind.Shop && g.HasShopRoom, "a small room (one cell) can be a shop");
         var vendor = open(PieceShape.Mono, MysteryKind.BlackMarket);
         Check(vendor.Count == 1 && vendor[0].Kind == RoomKind.BlackMarket && g.HasBlackMarketRoom, "or a Black Market");
         var armsRoom = open(PieceShape.Mono, MysteryKind.Arms);
@@ -303,7 +303,7 @@ static partial class Program
         int e0 = g.Enemies.Count;
         var med = open(PieceShape.TetO, MysteryKind.Enemies);
         var asleep = g.Enemies.Values.Where(e => e.Dormant && med.Any(r => e.Pos.X >= r.X && e.Pos.X <= r.X1 && e.Pos.Y >= r.Y && e.Pos.Y <= r.Y1)).ToList();
-        Check(med.Count == 1 && med[0].W == 1200 && med[0].H == 1200 && asleep.Count >= DormantGroups.GroupSize(g.Wave) && asleep.Count == g.Enemies.Count - e0,
+        Check(med.Count == 1 && med[0].W == 2 * Expansion.GridCell && med[0].H == 2 * Expansion.GridCell && asleep.Count >= DormantGroups.GroupSize(g.Wave) && asleep.Count == g.Enemies.Count - e0,
             "mid-wave a medium room's enemies are planted asleep in it, not sprung (" + asleep.Count + " asleep)");
         var slots = CellLayouts.SleeperSlots(med, g.Expanded);
         Check(asleep.All(e => slots.Any(sl => sl.DistanceTo(e.Pos) < 100f)), "each stands at one of the layout's sleeper slots");
@@ -318,7 +318,7 @@ static partial class Program
 
         e0 = g.Enemies.Count;
         var empty = open(PieceShape.Domino, MysteryKind.Empty);
-        Check(empty.Count == 1 && empty[0].W * empty[0].H == 2 * 600 * 600 && empty[0].Kind == RoomKind.Combat && g.Enemies.Count == e0, "an empty room (7 x 6 here) is just floor");
+        Check(empty.Count == 1 && empty[0].W * empty[0].H == 2 * Expansion.GridCell * Expansion.GridCell && empty[0].Kind == RoomKind.Combat && g.Enemies.Count == e0, "an empty room (7 x 6 here) is just floor");
 
         // Bonus loot (BonusLoot.cs): a stash at each loot slot of a plain room.
         float lootChance = BonusLoot.Chance;

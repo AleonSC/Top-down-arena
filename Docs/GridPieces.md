@@ -8,7 +8,7 @@ Status: **plan agreed with the owner; steps 1-4 built, step 5 in part (Grid is t
 |---|---|
 | Default | **Grid is the default Building mode.** |
 | Piece source | **A hand of pieces**, with the card sources that exist today (starting hand, +1 a round, wave and boss drops, chests, the Builder Shop). |
-| Shapes | **Polyominoes of 1 to 4 cells** (a cell is a 6 x 6 tile room, 600 px): single, domino, the two trominoes (I, L), the five tetrominoes (I, O, T, S, L). Rotate (R) and mirror. |
+| Shapes | **Polyominoes of 1 to 4 cells** (a cell is a 9 x 9 tile room, 900 px since Dec 1): single, domino, the two trominoes (I, L), the five tetrominoes (I, O, T, S, L). Rotate (R) and mirror. |
 | Placement | **Only at door spots**: one cell of the piece must sit on a door spot of a built room, the piece overlaps nothing and every cell is on the lattice. |
 | Cards become pieces | The room cards **are** the grid pieces. A card is a **shape** plus any **modifiers** ([`PieceMods.md`](PieceMods.md)): a floor, combat, or both. An L piece can carry any of them. |
 | Shops and the Black Market | **Always one cell** (the smallest piece), so they are easy to place. |

@@ -5,15 +5,13 @@ namespace Arena
 {
     public static partial class Expansion
     {
-        public const int GridCell = 600;  // one cell: a 6 x 6 tile room
-        public const int GridX0 = -100, GridY0 = -150;  // the lattice origin: the core's top-left corner. Every grid room's walls sit on lines GridCell apart from here.
+        public const int GridCell = 900;  // one cell: a 9 x 9 tile room (owner Dec 1: was 600; the layouts drawn for 600 are scaled in, CellLayouts.ToWorld)
+        public const int GridX0 = -100, GridY0 = 0;  // the lattice origin: the core's top-left corner. Every grid room's walls sit on lines GridCell apart from here.
 
-        /// The core (Docs/GridRooms.md): the start room made 3 x 2 cells (1800 x 1200) by four rooms round it, built free when a Grid run begins, with the
-        /// walls between them and the start room open. Every wall of the core has a door spot on each cell.
+        /// The core (Docs/GridRooms.md): the start room made 2 x 1 cells (1800 x 900) by a 100 px room each side of it, built free when a Grid run
+        /// begins, with the walls between them and the start room open. Every wall of the core has a door spot on each cell.
         public static List<ExpansionRoom> GridCore() => new List<ExpansionRoom>
         {
-            new ExpansionRoom { Parent = 0, X = -100, Y = -150, W = 1800, H = 150, Kind = RoomKind.Combat },
-            new ExpansionRoom { Parent = 0, X = -100, Y = 900, W = 1800, H = 150, Kind = RoomKind.Combat },
             new ExpansionRoom { Parent = 0, X = -100, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat },
             new ExpansionRoom { Parent = 0, X = 1600, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat },
         };
@@ -21,10 +19,7 @@ namespace Arena
         /// The walls inside the core opened up, so the core is one open room.
         public static List<WallCut> GridCoreCuts() => new List<WallCut>
         {
-            new WallCut { Vertical = false, At = 0, From = 0, Till = 1600 }, new WallCut { Vertical = false, At = 900, From = 0, Till = 1600 },
             new WallCut { Vertical = true, At = 0, From = 0, Till = 900 }, new WallCut { Vertical = true, At = 1600, From = 0, Till = 900 },
-            new WallCut { Vertical = false, At = 0, From = -100, Till = 0 }, new WallCut { Vertical = false, At = 0, From = 1600, Till = 1700 },
-            new WallCut { Vertical = false, At = 900, From = -100, Till = 0 }, new WallCut { Vertical = false, At = 900, From = 1600, Till = 1700 },
         };
 
         /// One of the core's four rooms (they cost nothing and don't count towards the room cap).
@@ -150,7 +145,7 @@ namespace Arena
 
     public partial class Game
     {
-        /// Host, every frame: a Grid run's bare map (a new run, or after a map reset) gets its core: four free rooms round the start room, the walls between opened.
+        /// Host, every frame: a Grid run's bare map (a new run, or after a map reset) gets its core: a free room each side of the start room, the walls between opened.
         void TickGridCore()
         {
             if (!IsHost || !ExpandingOn || Expanded.Count > 0)

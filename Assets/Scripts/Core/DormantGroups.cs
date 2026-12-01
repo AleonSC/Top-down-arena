@@ -127,7 +127,7 @@ namespace Arena
                         cells.Add(CellLayouts.CellKey(cx, cy));
                         foreach (var s in set)
                         {
-                            V2 mid = new V2(o.X + s.X, o.Y + s.Y);
+                            V2 mid = CellLayouts.ToWorld(o, s.X, s.Y);  // (design frame to the cell)
                             int n = Math.Max(1, s.Count);
                             for (int k = 0; k < n; k++)
                             {

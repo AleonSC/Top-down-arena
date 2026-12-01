@@ -42,7 +42,7 @@ static partial class Program
         for (int cx = -12; cx < 12; cx++)
             for (int cy = -12; cy < 12; cy++)
             {
-                var r = new ExpansionRoom { X = Expansion.GridX0 + cx * 600, Y = Expansion.GridY0 + cy * 600, W = 600, H = 600 };
+                var r = new ExpansionRoom { X = Expansion.GridX0 + cx * Expansion.GridCell, Y = Expansion.GridY0 + cy * Expansion.GridCell, W = Expansion.GridCell, H = Expansion.GridCell };
                 CellLayouts.TryPlan(CellLayouts.Plans(new List<ExpansionRoom> { r }), cx, cy, out var a);
                 CellLayouts.TryPlan(CellLayouts.Plans(new List<ExpansionRoom> { r }), cx, cy, out var b);
                 if (a.Variant != b.Variant || a.Layout != b.Layout) differ++;
@@ -84,12 +84,12 @@ static partial class Program
             Action calm = () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; } foreach (var id in g.Enemies.Keys.Where(k => !keep.Contains(k)).ToList()) g.Enemies.Remove(id); };
             Run(s, dt, 20f, () => g.State == MatchState.Fighting && g.Wave == 6, calm);
             foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true; }
-            Run(s, dt, 0.6f, () => cg.Expanded.Count == 4, calm);
+            Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, calm);
             var me = g.Players[1];
             me.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono);
             var spot = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
             g.PlayPieceCard(0, spot.Orient, spot.X, spot.Y);
-            Run(s, dt, 1f, () => g.Expanded.Count == 5 && cg.Expanded.Count == 5, calm);
+            Run(s, dt, 1f, () => g.Expanded.Count == 3 && cg.Expanded.Count == 3, calm);
             for (int i = 0; i < g.Expanded.Count; i++) { var r = g.Expanded[i]; r.Unseen = false; g.Expanded[i] = r; }
             Run(s, dt, 0.3f, null, calm);
             var pits = g.ActivePits;

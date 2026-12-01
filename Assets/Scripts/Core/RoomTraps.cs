@@ -576,8 +576,9 @@ namespace Arena
                     CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
                     if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
                         continue;
-                    foreach (var t in CellTraps(plan, cx, cy))
-                        list.Add(new RoomTrap { Pos = new V2(o.X + t.Pos.X, o.Y + t.Pos.Y), To = new V2(o.X + t.To.X, o.Y + t.To.Y), Kind = t.Kind, HalfX = t.HalfX, HalfY = t.HalfY, Phase = t.Phase, Motion = t.Motion, Amount = t.Amount });
+                    foreach (var t in CellTraps(plan, cx, cy))  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
+                        list.Add(new RoomTrap { Pos = CellLayouts.ToWorld(o, t.Pos.X, t.Pos.Y), To = t.Kind == TrapKind.Laser ? CellLayouts.ToWorld(o, t.To.X, t.To.Y) : V2.Zero, Kind = t.Kind,
+                            HalfX = t.Kind == TrapKind.Laser ? t.HalfX : t.HalfX * CellLayouts.Scale, HalfY = t.HalfY * CellLayouts.Scale, Phase = t.Phase, Motion = t.Motion, Amount = (short)Math.Round(t.Amount * CellLayouts.Scale) });  // (a slide's reach too)
                 }
             }
             return list;

@@ -124,9 +124,9 @@ namespace Arena
                         int chest = CellLayouts.All[plan.Layout].Chest;
                         var placed = CellLayouts.TurnedOf(plan).Chests;
                         if (chest != 0 && (chest > 0 || placed.Length == 0))
-                            list.Add(new KeyValuePair<V2, int>(new V2(o.X + CellLayouts.Cell / 2, o.Y + CellLayouts.Cell / 2), chest));
+                            list.Add(new KeyValuePair<V2, int>(new V2(o.X + Expansion.GridCell / 2, o.Y + Expansion.GridCell / 2), chest));
                         foreach (var c in placed)
-                            list.Add(new KeyValuePair<V2, int>(new V2(o.X + c[1], o.Y + c[2]), c[0]));
+                            list.Add(new KeyValuePair<V2, int>(CellLayouts.ToWorld(o, c[1], c[2]), c[0]));
                     }
             return list;
         }

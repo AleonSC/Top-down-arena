@@ -28,7 +28,7 @@ static partial class Program
             UseMap(new[] { g }, Expansion.GridCore()); g.Nodes.Clear(); seedField.SetValue(g, sd);
             g.BossSlot = true; g.State = MatchState.Intermission;
             give.Invoke(g, null);
-            if (g.Expanded.Count == 4) continue;
+            if (g.Expanded.Count == 2) continue;
             tries++;
             if (g.Nodes.Count > 0 && Expansion.IsChest(g.Nodes[0].Kind) && !Expansion.NodeClaimed(g.Expanded, g.Nodes[0])) gotChest++;
         }
@@ -38,7 +38,7 @@ static partial class Program
         // bursts into vector pickups when touched, spends the node, and never holds the wave.
         foreach (var gg in new[] { g, cg }) gg.Nodes.Clear();
         UseMap(new[] { g, cg }, GridMap(PieceShape.Mono));
-        var cell = g.Expanded[4];  // (a single cell east of the core)
+        var cell = g.Expanded[2];  // (a single cell east of the core)
         var mid = new V2((cell.X + cell.X1) / 2f, (cell.Y + cell.Y1) / 2f);
         int vseed = 1;
         while (Expansion.NodeChestKind(vseed, (int)mid.X, (int)mid.Y, true) != ChestKind.Vector && vseed < 200) vseed++;

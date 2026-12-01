@@ -88,9 +88,10 @@ namespace Arena
             // the floor's own lines through the plate, lit
             {
                 var line = hot.WithAlpha(0.2f + 0.5f * glow);
-                for (float x = x0 + RoomTraps.Tile; x < x1 - 1f; x += RoomTraps.Tile)
+                float sq = game.FloorGridAt(c, out _);  // (a grid piece's cell has its own grid: Game.FloorGridAt)
+                for (float x = x0 + sq; x < x1 - 1f; x += sq)
                     WLine(new V2(x, y0), new V2(x, y1), 1.2f, line, false);
-                for (float y = y0 + RoomTraps.Tile; y < y1 - 1f; y += RoomTraps.Tile)
+                for (float y = y0 + sq; y < y1 - 1f; y += sq)
                     WLine(new V2(x0, y), new V2(x1, y), 1.2f, line, false);
                 WRect(x0, y0, x1, y1, 1.6f, hot.WithAlpha(0.5f + 0.45f * glow), true);
             }
@@ -105,7 +106,8 @@ namespace Arena
             }
             // The points: a 25 px lattice of small pyramids seen from above: a dim dot while down, swelling through the warning, a
             // bright steel point standing up.
-            int nx = Mathf.Max(1, Mathf.RoundToInt(2f * hx / (RoomTraps.Tile * 0.5f))), ny = Mathf.Max(1, Mathf.RoundToInt(2f * hy / (RoomTraps.Tile * 0.5f)));
+            float sqp = game.FloorGridAt(c, out _);
+            int nx = Mathf.Max(1, Mathf.RoundToInt(2f * hx / (sqp * 0.5f))), ny = Mathf.Max(1, Mathf.RoundToInt(2f * hy / (sqp * 0.5f)));
             float r = 2f + 2.5f * warn * pulse + 4.5f * up;
             var steel = RoomTrapSteel.Mix(hot, 0.35f - 0.2f * up);
             for (int i = 0; i < nx; i++)
@@ -139,14 +141,14 @@ namespace Arena
             float x0 = c.X - hx, y0 = c.Y - hy, x1 = c.X + hx, y1 = c.Y + hy;
             WFill(x0, y0, x1, y1, vi.WithAlpha(0.05f));
             // The lines every 25 px: the floor's own (every 50) bright, the halves between them dim; all sag under players.
-            const float half = RoomTraps.Tile * 0.5f;
+            float sq = game.FloorGridAt(c, out _), half = sq * 0.5f;  // (a grid piece's cell has its own grid: Game.FloorGridAt)
             for (int axis = 0; axis < 2; axis++)
             {
                 float lo = axis == 0 ? x0 : y0, hi = axis == 0 ? x1 : y1, alo = axis == 0 ? y0 : x0, ahi = axis == 0 ? y1 : x1;
                 int steps = Mathf.Max(4, Mathf.CeilToInt((ahi - alo) / 8f));
                 for (float u = lo + half; u < hi - 1f; u += half)
                 {
-                    bool major = Mathf.Abs(u / RoomTraps.Tile - Mathf.Round(u / RoomTraps.Tile)) < 0.01f;
+                    bool major = Mathf.Abs((u - lo) / sq - Mathf.Round((u - lo) / sq)) < 0.01f;  // (the plate's edges are on the grid)
                     V2 prev = default; float prevSag = 0f;
                     for (int s = 0; s <= steps; s++)
                     {

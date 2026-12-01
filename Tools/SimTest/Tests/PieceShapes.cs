@@ -18,26 +18,28 @@ static partial class Program
         foreach (var kv in expect)
         {
             var opts = Expansion.PlacementsFor(core, kv.Key);
-            bool aligned = opts.All(o => o.Rooms.All(r => (r.X - Expansion.GridX0) % 600 == 0 && (r.Y - Expansion.GridY0) % 600 == 0 && r.W % 600 == 0 && r.H % 600 == 0));
+            int gc = Expansion.GridCell;
+            bool aligned = opts.All(o => o.Rooms.All(r => (r.X - Expansion.GridX0) % gc == 0 && (r.Y - Expansion.GridY0) % gc == 0 && r.W % gc == 0 && r.H % gc == 0));
             bool free = opts.All(o => o.Rooms.All(r => r.Price == 0));
             bool openRoom = opts.All(o => { var m = new List<ExpansionRoom>(core); m.AddRange(o.Rooms); return Expansion.GroupOf(m, core.Count).Count == o.Rooms.Count && Expansion.BoughtCount(m) == 0 + 1; });
             Check(opts.Count > 0 && aligned && free && openRoom, Expansion.PieceShapeName(kv.Key) + ": " + opts.Count + " places round the core, every box on the lattice, free, one open room");
         }
 
         Check(Expansion.PieceShapeRooms(core, PieceShape.Domino, 0, 2100, 0, out why) == null && why == "Off the grid", "a piece off the lattice is refused (" + why + ")");
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, 5000 + 600 - 200 - 0, -150, out why) == null, "far from the map is refused (" + why + ")");
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, -100, -150, out why) == null && why.StartsWith("Overlaps"), "on top of the core is refused (" + why + ")");
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 99, 1700, -150, out why) == null && why == "No such turn", "no such turn is refused");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, 8000 - 100, 0, out why) == null, "far from the map is refused (" + why + ")");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, -100, 0, out why) == null && why.StartsWith("Overlaps"), "on top of the core is refused (" + why + ")");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 99, 1700, 0, out why) == null && why == "No such turn", "no such turn is refused");
 
-        // Gaps: two singles on the core's top wall leave one cell between them; a piece fits in it if it fits, and nothing overlaps what is built.
+        // Gaps: a single on the core's top left and one up the right side leave one cell between them over the core; a piece fits in it if it
+        // fits, and nothing overlaps what is built.
         var map = new List<ExpansionRoom>(core);
-        foreach (int x in new[] { -100, 1100 })
+        foreach (var at in new[] { new[] { -100, -900 }, new[] { 1700, 0 }, new[] { 1700, -900 } })
         {
-            var r = Expansion.PieceShapeRooms(map, PieceShape.Mono, 0, x, -750, out why);
-            Check(r != null, "a single at (" + x + ", -750) (" + why + ")");
+            var r = Expansion.PieceShapeRooms(map, PieceShape.Mono, 0, at[0], at[1], out why);
+            Check(r != null, "a single at (" + at[0] + ", " + at[1] + ") (" + why + ")");
             if (r != null) map.AddRange(r);
         }
-        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 800 > r.X && 800 < r.X1 && -450 > r.Y && -450 < r.Y1));
+        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 1250 > r.X && 1250 < r.X1 && -450 > r.Y && -450 < r.Y1));
         Check(coversGap(PieceShape.Mono) && coversGap(PieceShape.Domino) && coversGap(PieceShape.TriI) && coversGap(PieceShape.TetI) && coversGap(PieceShape.TetL), "the gap takes a single, a domino, a line of 3, a line of 4 and an L");
         bool clean = true;
         foreach (PieceShape p in Enum.GetValues(typeof(PieceShape)))
@@ -46,7 +48,7 @@ static partial class Program
                     foreach (var b in map)
                         clean &= !(r.X < b.X1 && b.X < r.X1 && r.Y < b.Y1 && b.Y < r.Y1);
         Check(clean, "no place for any piece overlaps a built room");
-        Check(!Expansion.PlacementsFor(map, PieceShape.TetI).Any(o => o.Rooms.Any(r => r.X < 800 && 800 < r.X1 && r.Y <= -450 && -450 < r.Y1 && r.H == 600 && r.W > 600)), "and a line of 4 lying down can't squeeze into the one-cell gap");
+        Check(!Expansion.PlacementsFor(map, PieceShape.TetI).Any(o => o.Rooms.Any(r => r.X < 1250 && 1250 < r.X1 && r.Y <= -450 && -450 < r.Y1 && r.H == Expansion.GridCell && r.W > Expansion.GridCell)), "and a line of 4 lying down can't squeeze into the one-cell gap");
     }
 
     static void PieceCardsTest()
@@ -127,11 +129,12 @@ static partial class Program
         Check(mini.HasValue, "a mini-boss room finds a spot off the core");
         if (!mini.HasValue) return;
         var m = mini.Value;
-        bool lattice = (m.X - Expansion.GridX0) % 600 == 0 && (m.Y - Expansion.GridY0) % 600 == 0 && (m.W == 1200 && m.H == 600 || m.W == 600 && m.H == 1200);
+        int gc = Expansion.GridCell;
+        bool lattice = (m.X - Expansion.GridX0) % gc == 0 && (m.Y - Expansion.GridY0) % gc == 0 && (m.W == 2 * gc && m.H == gc || m.W == gc && m.H == 2 * gc);
         Check(m.Floating && m.Kind == RoomKind.Gatekeeper && lattice && Expansion.GridMiniFor(9, 0, core, new List<MapNode>()).Value.Equals(m), "it is two cells on the lattice, a floating mini-boss room, the same each time (" + m.X + "," + m.Y + " " + m.W + "x" + m.H + ")");
         var map = new List<ExpansionRoom>(core) { m };
         Check(Expansion.GridMinisWaiting(map) == 1 && Expansion.BoughtCount(map) == 0 && !core.Any(c => c.X < m.X1 + 1 && m.X - 1 < c.X1 && c.Y < m.Y1 + 1 && m.Y - 1 < c.Y1), "it waits sealed, apart from the map, and isn't a bought room");
-        Check(!Expansion.GridSpots(map).Any(sp => sp.X >= m.X - 600 && sp.X < m.X1 && sp.Y >= m.Y - 600 && sp.Y < m.Y1 && (sp.SX == m.X || sp.SX == m.X1 || sp.SY == m.Y || sp.SY == m.Y1)), "a sealed room has no door spots of its own");
+        Check(!Expansion.GridSpots(map).Any(sp => sp.X >= m.X - gc && sp.X < m.X1 && sp.Y >= m.Y - gc && sp.Y < m.Y1 && (sp.SX == m.X || sp.SX == m.X1 || sp.SY == m.Y || sp.SY == m.Y1)), "a sealed room has no door spots of its own");
         var bridge = Expansion.PlacementsFor(map, PieceShape.Mono).FirstOrDefault(o => o.Rooms.Any(r => (r.X1 == m.X || r.X == m.X1) && r.Y < m.Y1 && m.Y < r.Y1 || (r.Y1 == m.Y || r.Y == m.Y1) && r.X < m.X1 && m.X < r.X1));
         Check(bridge.Rooms != null, "a single fits in the cell between the map and the mini-boss room");
         if (bridge.Rooms == null) return;
@@ -194,16 +197,17 @@ static partial class Program
     static void GridSurpriseTest()
     {
         var core = Expansion.GridCore();
-        Func<ExpansionRoom, bool> onLattice = r => (r.X - Expansion.GridX0) % 600 == 0 && (r.Y - Expansion.GridY0) % 600 == 0 && r.W % 600 == 0 && r.H % 600 == 0;
+        int gc = Expansion.GridCell;
+        Func<ExpansionRoom, bool> onLattice = r => (r.X - Expansion.GridX0) % gc == 0 && (r.Y - Expansion.GridY0) % gc == 0 && r.W % gc == 0 && r.H % gc == 0;
         var stash = Expansion.GridSurpriseOptions(core, SurpriseShape.Stash, new V2(2100f, 500f));
-        Check(stash.Count > 0 && stash.All(o => o.Rooms.Count == 1 && o.Rooms[0].W == 600 && o.Rooms[0].H == 600 && onLattice(o.Rooms[0]) && o.Rooms[0].X < 2100 && 2100 < o.Rooms[0].X1 && o.Rooms[0].Surprise == 1 + (int)SurpriseShape.Stash && o.Rooms[0].Price == 0),
+        Check(stash.Count > 0 && stash.All(o => o.Rooms.Count == 1 && o.Rooms[0].W == gc && o.Rooms[0].H == gc && onLattice(o.Rooms[0]) && o.Rooms[0].X < 2100 && 2100 < o.Rooms[0].X1 && o.Rooms[0].Surprise == 1 + (int)SurpriseShape.Stash && o.Rooms[0].Price == 0),
             "a Stash behind a breach on the core's right wall is the cell behind it, free, marked a Stash (" + stash.Count + ")");
         foreach (var shape in new[] { SurpriseShape.Ring, SurpriseShape.Cross, SurpriseShape.LHall, SurpriseShape.THall, SurpriseShape.Chamfer })
         {
             string why = null;
             var pick = Expansion.SurpriseFor(5, 11, core, shape, out why);
             int area = pick.HasValue ? pick.Value.Rooms.Sum(r => r.W * r.H) : 0;
-            Check(pick.HasValue && pick.Value.Rooms.All(onLattice) && area == 4 * 600 * 600 && pick.Value.Rooms.All(r => r.Surprise == 1 + (int)shape) && Expansion.SurpriseFor(5, 11, core, shape, out why).Value.X == pick.Value.X,
+            Check(pick.HasValue && pick.Value.Rooms.All(onLattice) && area == 4 * gc * gc && pick.Value.Rooms.All(r => r.Surprise == 1 + (int)shape) && Expansion.SurpriseFor(5, 11, core, shape, out why).Value.X == pick.Value.X,
                 "a boss's " + Expansion.SurpriseName(shape) + " gift is a 4-cell piece on the lattice, the same each time");
         }
     }
@@ -248,8 +252,8 @@ static partial class Program
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 4, noPicks);
-        Check(g.Expanded.Count == 4 && cg.Expanded.Count == 4, "the core is up first");
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+        Check(g.Expanded.Count == 2 && cg.Expanded.Count == 2, "the core is up first");
 
         // The first build round deals the hand: the starting pick (one of two pieces), then a wave card pick (the round's basic piece or a dropped card), and the friend's game has them.
         Check(!Game.WaveCardRound(4) && Game.WaveCardRound(5) && !Game.WaveCardRound(6) && Game.WaveCardRound(10) && !Game.WaveCardRound(0), "a wave card pick comes every five waves (5, 10, ...)");
@@ -286,8 +290,8 @@ static partial class Program
         var card = (PieceCard)friend.Hand[0];
         var opt = Expansion.PlacementsFor(g.Expanded, Expansion.ShapeOfPieceCard(card)).First();
         cg.PlayPieceCard(0, opt.Orient, opt.X, opt.Y);
-        Run(s, dt, 1f, () => cg.Expanded.Count == 4 + opt.Rooms.Count, noPicks);
-        Check(g.Expanded.Count == 4 + opt.Rooms.Count && cg.Expanded.Count == g.Expanded.Count && g.Expanded.Skip(4).All(r => r.Owner == 2 && r.Kind == Arena.RoomKind.Combat), "the friend's piece is built at once on both screens, all its boxes theirs");
+        Run(s, dt, 1f, () => cg.Expanded.Count == 2 + opt.Rooms.Count, noPicks);
+        Check(g.Expanded.Count == 2 + opt.Rooms.Count && cg.Expanded.Count == g.Expanded.Count && g.Expanded.Skip(2).All(r => r.Owner == 2 && r.Kind == Arena.RoomKind.Combat), "the friend's piece is built at once on both screens, all its boxes theirs");
         Run(s, dt, 0.5f, () => Game.HandCount(cg.Players[2]) == 1, noPicks);
         Check(Game.HandCount(friend) == 1 && Game.HandCount(cg.Players[2]) == 1 && friend.Vectors == vec && Expansion.BoughtCount(g.Expanded) == 1, "the card leaves the hand, it cost nothing, and the open room counts as one room");
 
@@ -314,7 +318,7 @@ static partial class Program
         cg.PlayPieceCard(0, 0, so.X, so.Y);
         Run(s, dt, 1f, () => g.Expanded.Count > n2, noPicks);
         var shop = g.Expanded.Last();
-        Check(g.Expanded.Count == n2 + 1 && shop.Kind == Arena.RoomKind.Shop && shop.W == 600 && shop.H == 600, "a Shop card builds one cell as a shop");
+        Check(g.Expanded.Count == n2 + 1 && shop.Kind == Arena.RoomKind.Shop && shop.W == Expansion.GridCell && shop.H == Expansion.GridCell, "a Shop card builds one cell as a shop");
 
         // A stall card (service card or Builder Shop) can't go on a chest, vector chest or relic node; a plain piece can.
         var spot = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
@@ -352,8 +356,8 @@ static partial class Program
             foreach (SurpriseOption pl in plans)
             {
                 seen++;
-                lattice &= pl.Rooms.All(r => (r.X - Expansion.GridX0) % 600 == 0 && (r.Y - Expansion.GridY0) % 600 == 0 && r.W % 600 == 0 && r.H % 600 == 0) && pl.Price > 0;
-                if (pl.Rooms.Count == 1 && pl.Rooms[0].W == pl.Rooms[0].H) cellSmall &= pl.Rooms[0].W == 600;
+                lattice &= pl.Rooms.All(r => (r.X - Expansion.GridX0) % Expansion.GridCell == 0 && (r.Y - Expansion.GridY0) % Expansion.GridCell == 0 && r.W % Expansion.GridCell == 0 && r.H % Expansion.GridCell == 0) && pl.Price > 0;
+                if (pl.Rooms.Count == 1 && pl.Rooms[0].W == pl.Rooms[0].H) cellSmall &= pl.Rooms[0].W == Expansion.GridCell;
             }
         }
         Check(seen > 0 && lattice && cellSmall, "mystery door rooms are pieces on the lattice, priced, a small one exactly a cell (" + seen + " plans)");

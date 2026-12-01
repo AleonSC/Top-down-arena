@@ -108,7 +108,7 @@ static partial class Program
             CellLayouts.ForcePlan(ocx, ocy, new CellLayouts.CellPlan { Layout = 1 });
             var all = new List<ExpansionRoom>(core) { lone };
             var chests = Game.SetChestsIn(new List<ExpansionRoom> { lone }, all);
-            bool chestFound = chests.Count == 1 && chests[0].Value == (int)ChestKind.Relic + 1 && chests[0].Key.DistanceTo(new V2(lone.X + 300, lone.Y + 300)) < 0.01f;
+            bool chestFound = chests.Count == 1 && chests[0].Value == (int)ChestKind.Relic + 1 && chests[0].Key.DistanceTo(new V2(lone.X + Expansion.GridCell / 2, lone.Y + Expansion.GridCell / 2)) < 0.01f;
             CellLayouts.ClearForced();
             CellLayoutEdits.Revert(1);
             bool back = CellLayouts.All[1].Pits.Length == 0 && CellLayouts.All[1].Chest == 0;
@@ -190,8 +190,9 @@ static partial class Program
                     {
                         int d = has(cx, cy - 1) ? 0 : has(cx + 1, cy) ? 1 : has(cx, cy + 1) ? 2 : 3;
                         float dx = d == 1 ? 1 : d == 3 ? -1 : 0, dy = d == 2 ? 1 : d == 0 ? -1 : 0;
-                        float ox = Expansion.GridX0 + cx * 600 + 300, oy = Expansion.GridY0 + cy * 600 + 300;
-                        if (CellLayouts.Blocked(new V2(ox + dx * 140, oy + dy * 140), 6f, plans) || !CellLayouts.Blocked(new V2(ox - dx * 140, oy - dy * 140), 6f, plans)) badRole++;
+                        float ox = Expansion.GridX0 + cx * Expansion.GridCell + Expansion.GridCell / 2, oy = Expansion.GridY0 + cy * Expansion.GridCell + Expansion.GridCell / 2;
+                        float k = 140f * CellLayouts.Scale;  // (140 px in the design frame)
+                        if (CellLayouts.Blocked(new V2(ox + dx * k, oy + dy * k), 6f, plans) || !CellLayouts.Blocked(new V2(ox - dx * k, oy - dy * k), 6f, plans)) badRole++;
                     }
                 }
             }
@@ -203,7 +204,7 @@ static partial class Program
         for (int cx = -5; cx < 15; cx++)
             for (int cy = -5; cy < 15; cy++)
             {
-                var single = new List<ExpansionRoom> { new ExpansionRoom { X = Expansion.GridX0 + cx * 600, Y = Expansion.GridY0 + cy * 600, W = 600, H = 600 } };
+                var single = new List<ExpansionRoom> { new ExpansionRoom { X = Expansion.GridX0 + cx * Expansion.GridCell, Y = Expansion.GridY0 + cy * Expansion.GridCell, W = Expansion.GridCell, H = Expansion.GridCell } };
                 CellLayouts.TryPlan(CellLayouts.Plans(single), cx, cy, out var pl1);
                 seen.Add(pl1.Layout);
             }
@@ -229,8 +230,13 @@ static partial class Program
         Check(RoomTraps.For(shop).Count == 0, "a shop gets none");
         var plates = t1.Where(t => t.Kind != TrapKind.Turret).ToList();
         Check(plates.Count > 0 && plates.All(t => t.HalfX >= 24f && t.HalfY >= 24f) && plates.Select(t => t.HalfX + t.HalfY * 1000f).Distinct().Count() > 1, "spike plates and slow fields come in different sizes (" + string.Join("/", plates.Select(t => t.HalfX + "x" + t.HalfY).Distinct()) + ")");
-        Func<float, bool> onLine = v => Math.Abs(v / RoomTraps.Tile - Math.Round(v / RoomTraps.Tile)) < 0.001f;
-        Check(plates.All(t => onLine(t.Pos.X - t.HalfX) && onLine(t.Pos.X + t.HalfX) && onLine(t.Pos.Y - t.HalfY) && onLine(t.Pos.Y + t.HalfY)), "every plate's edges lie on the floor grid");
+        Func<float, int, bool> onLine = (v, o) =>  // (a lattice cell's own floor grid: CellLayouts.Square px squares, Inset in from its lines)
+        {
+            float u = (((v - o) % Expansion.GridCell) + Expansion.GridCell) % Expansion.GridCell - CellLayouts.Inset;
+            return Math.Abs(u / CellLayouts.Square - Math.Round(u / CellLayouts.Square)) < 0.001f;
+        };
+        Check(plates.All(t => onLine(t.Pos.X - t.HalfX, Expansion.GridX0) && onLine(t.Pos.X + t.HalfX, Expansion.GridX0) && onLine(t.Pos.Y - t.HalfY, Expansion.GridY0) && onLine(t.Pos.Y + t.HalfY, Expansion.GridY0)),
+            "every plate's edges lie on its cell's floor grid");
         bool fits = true;
         foreach (var l in CellLayouts.All)
             foreach (var s in l.Traps)

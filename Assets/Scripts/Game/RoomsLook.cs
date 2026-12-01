@@ -22,6 +22,25 @@ namespace Arena
         const int TinySide = Expansion.GridCell > Expansion.ShopRoomSide + Expansion.Step ? Expansion.GridCell : Expansion.ShopRoomSide + Expansion.Step;
 
         /// The mark in the middle of a floating room: a ring, and a coin ring (shop), a plus (Black Market), a crosshair (Arms Dealer), a pill (Medic) or a diamond (Gatekeeper).
+        /// A room's floor grid: a grid piece's cells each get their own (owner Dec 1: CellLayouts.Square px squares from Inset in off the
+        /// lattice lines, so the walls stand in the gutter between cells and never across a square); anything else the world's 50 px grid.
+        void DrawRoomFloor(RoomArea a, ExpansionRoom? room, Rgba grid)
+        {
+            if (room.HasValue && CellLayouts.OnLattice(room.Value) && !Expansion.IsGridCore(room.Value))
+            {
+                FloorStep = CellLayouts.Square;
+                foreach (var o in CellLayouts.CellOrigins(room.Value))
+                {
+                    V2 lo = new V2(o.X + CellLayouts.Inset, o.Y + CellLayouts.Inset), hi = new V2(o.X + Expansion.GridCell - CellLayouts.Inset, o.Y + Expansion.GridCell - CellLayouts.Inset);
+                    if (WallSeen(lo.X, lo.Y, hi.X, hi.Y))
+                        DrawFloorGrid(lo, hi, lo, grid);
+                }
+                FloorStep = RoomTraps.Tile;
+                return;
+            }
+            DrawFloorGrid(a.Min, a.Max, new V2(Mathf.Ceil(a.Min.X / FloorStep) * FloorStep, Mathf.Ceil(a.Min.Y / FloorStep) * FloorStep), grid);
+        }
+
         void DrawFloatingMark(RoomArea a)
         {
             if (!a.Sealed && a.PedestalWalls != 0)  // a vendor room: its wares on pedestals along its walls (ShopPedestalLook.cs)
@@ -139,9 +158,12 @@ namespace Arena
             if (game.ArenaKind == ArenaLayout.Expanding)
             {
                 // The Expanding map isn't a full box: the grid runs inside each room only.
-                foreach (var a in wd.Areas)  // (the Pressure grid, FloorGridLook.cs)
+                for (int ai = 0; ai < wd.Areas.Length; ai++)  // (the Pressure grid, FloorGridLook.cs)
+                {
+                    var a = wd.Areas[ai];
                     if (WallSeen(a.Min.X, a.Min.Y, a.Max.X, a.Max.Y))
-                        DrawFloorGrid(a.Min, a.Max, new V2(Mathf.Ceil(a.Min.X / FloorStep) * FloorStep, Mathf.Ceil(a.Min.Y / FloorStep) * FloorStep), grid);
+                        DrawRoomFloor(a, ai > 0 && ai <= game.Expanded.Count ? game.Expanded[ai - 1] : (ExpansionRoom?)null, grid);
+                }
             }
             else
                 DrawFloorGrid(lo, hi, new V2(Mathf.Ceil(lo.X / FloorStep) * FloorStep, Mathf.Ceil(lo.Y / FloorStep) * FloorStep), grid);

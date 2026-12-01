@@ -58,18 +58,19 @@ static partial class Program
             int nodes = g.Nodes.Count;
             string w2 = g.DevTestCells(PieceShape.Mono, 0, new[] { new CellLayouts.CellPlan { Layout = 1 } });
             var cell = g.Expanded[g.Expanded.Count - 1];
-            bool chest = w2 == "" && g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Gadget + 1) && n.X == cell.X + 300 && n.Y == cell.Y + 300);
-            var relicAt = new V2(cell.X + 475, cell.Y + 100);
-            bool placed = g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Relic + 1) && n.Pos.DistanceTo(relicAt) < 0.5f)
-                && g.ExpansionWorld.NodeSpots.Any(p => p.DistanceTo(relicAt) < 0.5f);
+            bool chest = w2 == "" && g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Gadget + 1) && n.X == cell.X + Expansion.GridCell / 2 && n.Y == cell.Y + Expansion.GridCell / 2);
+            var co = new V2(cell.X, cell.Y);  // (the cell's corner: design-frame spots go through CellLayouts.ToWorld)
+            var relicAt = CellLayouts.ToWorld(co, 475, 100);
+            bool placed = g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Relic + 1) && n.Pos.DistanceTo(relicAt) < 1f)
+                && g.ExpansionWorld.NodeSpots.Any(p => p.DistanceTo(relicAt) < 1f);
             var newOnes = g.Enemies.Values.Where(e => !sleepersBefore.Contains(e.Id) && e.Dormant).ToList();
-            bool spawned = newOnes.Count == 3 && newOnes.All(e => e.Type == EnemyType.Brute && e.Pos.DistanceTo(new V2(cell.X + 125, cell.Y + 75)) < 70f);
-            bool wallKept = g.ExpansionWorld.Cover.Any(c => c.Pos.DistanceTo(new V2(cell.X + 300, cell.Y + 225)) < 0.5f && Math.Abs(c.HW - 100f) < 0.5f);
-            bool laser = g.RoomTrapList.Any(t => t.Kind == TrapKind.Laser && t.Pos.DistanceTo(new V2(cell.X + 100, cell.Y + 150)) < 0.01f);
+            bool spawned = newOnes.Count == 3 && newOnes.All(e => e.Type == EnemyType.Brute && e.Pos.DistanceTo(CellLayouts.ToWorld(co, 125, 75)) < 70f * CellLayouts.Scale);
+            bool wallKept = g.ExpansionWorld.Cover.Any(c => c.Pos.DistanceTo(CellLayouts.ToWorld(co, 300, 225)) < 0.5f && Math.Abs(c.HW - 100f * CellLayouts.Scale) < 0.5f);
+            bool laser = g.RoomTrapList.Any(t => t.Kind == TrapKind.Laser && t.Pos.DistanceTo(CellLayouts.ToWorld(co, 100, 150)) < 0.01f);
             float hp0 = g.Me.Hp;
             for (int f = 0; f < 60 * 8 && g.Me.Hp >= hp0; f++)
             {
-                g.Me.Pos = g.Me.Disp = new V2(cell.X + 100, cell.Y + 300);
+                g.Me.Pos = g.Me.Disp = CellLayouts.ToWorld(new V2(cell.X, cell.Y), 100, 300);
                 Step(host, dt);
             }
             bool hurt = g.Me.Hp < hp0;

@@ -119,7 +119,7 @@ static partial class Program
         Action noPicks = () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; } };
         Run(s, dt, 20f, () => g.State == MatchState.Fighting && g.Wave == 6, noPicks);
         foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true; }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 4, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
         foreach (var e in g.Enemies.Values) e.Hp = 0f;
         var card = Expansion.MakePieceCardMods(PieceShape.TetL, PieceMods.OneWay.Set(0, 1));
         Check(Expansion.CardName(card).StartsWith("One-way") && PieceMods.Blurb(PieceMods.OneWay.Set(0, 1)).Contains("one-way") && Expansion.CardPrice(card) == 4 * 6 + 8, "a One-way card names it, says it, and costs 8 more (" + Expansion.CardName(card) + ")");

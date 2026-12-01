@@ -148,7 +148,10 @@ namespace Arena
                 if (!plans.TryGetValue(Key(cx, cy), out var plan))
                     continue;
                 foreach (var p in TurnedOf(plan).Pits)
-                    to.Add(p.Length == 3 ? World.Pillar(o.X + p[0], o.Y + p[1], p[2]) : World.Box(o.X + p[0], o.Y + p[1], o.X + p[0] + p[2], o.Y + p[1] + p[3]));
+                {
+                    if (p.Length == 3) { var c = ToWorld(o, p[0], p[1]); to.Add(World.Pillar(c.X, c.Y, p[2] * Scale)); }
+                    else to.Add(BoxToWorld(o, p));
+                }
             }
         }
     }
