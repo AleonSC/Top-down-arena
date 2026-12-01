@@ -140,7 +140,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 592;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 593;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -586,6 +586,13 @@ namespace Arena
         {
             if (Net != null && IsHost)
                 Net.Broadcast(msg, length);
+        }
+
+        /// Host: a message for one guest (their player id is their peer id).
+        public void SendTo(int peer, byte[] msg)
+        {
+            if (Net != null && IsHost && peer != MyId)
+                Net.Send(peer, msg);
         }
 
         /// The full-state snapshot: a guest whose link is behind skips this one (the next replaces it; NetPeer.BroadcastState).

@@ -477,7 +477,7 @@ namespace Arena
                 V2 c = M(co.Disp);
                 if (!InMap(c))
                     continue;
-                float s = co.Value >= 5 ? 2.5f : 1.5f;
+                float s = co.Value >= 25 ? 3.5f : co.Value >= 5 ? 2.5f : 1.5f;  // (merged coins: Coins.cs MergeCoins)
                 MapRect(c.X - s - 0.5f, c.Y - s - 0.5f, 2f * s + 1f, 2f * s + 1f, new Rgba(0.02f, 0.03f, 0.06f, 0.8f));
                 MapRect(c.X - s, c.Y - s, 2f * s, 2f * s, Rgba.Gold);
             }

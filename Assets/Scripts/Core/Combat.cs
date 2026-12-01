@@ -1748,7 +1748,7 @@ namespace Arena
                     float hpBefore = nearest.Hp;
                     nearest.Hp = Math.Max(nearest.Hp, Math.Min(nearest.HealCap, nearest.Hp + orbHeal));
                     SecondCourseOverflow(nearest, orbHeal, hpBefore);  // Second Course: the overflow becomes overhealth (BossPerks2.cs)
-                    BroadcastFx(FxKind.Ring, o.Pos, o.Blood ? new Rgba(0.9f, 0.12f, 0.2f) : new Rgba(0.4f, 1f, 0.5f), o.Big || o.Blood ? 40f : 25f, 0.35f, o.Big ? Sfx.PickupBig : Sfx.Pickup);
+                    PickupFx(nearest, FxKind.Ring, o.Pos, o.Blood ? new Rgba(0.9f, 0.12f, 0.2f) : new Rgba(0.4f, 1f, 0.5f), o.Big || o.Blood ? 40f : 25f, 0.35f, o.Big ? Sfx.PickupBig : Sfx.Pickup);
                     gone.Add(o.Id);
                 }
             }
