@@ -165,7 +165,7 @@ namespace Arena
             }
         }
 
-        static readonly string[] MapLegend = { "You", "Team", "Enemies", "Bosses", "Chests, coins", "Doors" };
+        static readonly string[] MapLegend = { "You", "Team", "Enemies", "Bosses", "Chests, vectors", "Doors" };
         static readonly Rgba[] MapLegendInk =  // (Team is drawn in each teammate's colour: its swatch is split)
         {
             new Rgba(1f, 1f, 1f, 0.9f), new Rgba(0.4f, 1f, 0.55f), new Rgba(1f, 0.32f, 0.36f), new Rgba(1f, 0.62f, 0.3f),

@@ -121,6 +121,9 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **piece chest** | the orange chest that gives every player a piece card | `ChestKind.Piece` |
 | **Builder Shop** | the only place piece cards are bought, with vectors | `BuilderShop` |
 | **vectors** | the one currency, in every mode: shops, services, building; no cap. Never "gold" for money (gold and coins were folded in, Docs/OneCurrency.md) | `Player.Vectors` |
+| **vector pickup** | a vector drop on the floor (kills, chests, bonus loot); never "coin" | `Coin`, `Coins.cs` |
+| **Vector chest** | the cyan chest that bursts into vector pickups; it took the Gold chest in | `ChestKind.Vector` |
+| **Vectors instead** | the level-up key that skips the cards for vectors | `VectorsInsteadAmount` |
 | **Black Market** | sells buildables; never "vendor" | `RoomKind.BlackMarket` |
 | **card** | never the bare word for a piece card: upgrade cards and milestone cards only | |
 

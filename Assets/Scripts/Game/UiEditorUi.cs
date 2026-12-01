@@ -930,7 +930,7 @@ namespace Arena
                 case UiElKind.Box: e.W = 200f; e.H = 80f; e.Text = ""; e.Size = 13; break;
                 case UiElKind.Panel: e.W = 260f; e.H = 160f; e.Text = "PANEL"; e.Size = 14; e.Color = "Head"; break;
                 case UiElKind.Header: e.W = 260f; e.H = 32f; e.Text = "HEADER"; e.Size = 22; break;
-                case UiElKind.Text: e.W = 240f; e.H = 24f; e.Text = "You have {gold} gold"; e.Size = 14; e.Color = "Body"; break;
+                case UiElKind.Text: e.W = 240f; e.H = 24f; e.Text = "You have {vectors} vectors"; e.Size = 14; e.Color = "Body"; break;
                 case UiElKind.Key: e.W = 160f; e.H = 36f; e.Text = "READY"; e.Size = 16; e.Action = "ready"; break;
                 case UiElKind.Switch: e.W = 180f; e.H = 24f; e.Text = "Auto-ready"; e.Action = "autoready"; e.Value = "{autoready}"; break;
                 case UiElKind.Dropdown: e.W = 180f; e.H = 30f; e.Choices = "Results|Next wave|Chests"; e.Action = "tab"; break;
@@ -1602,7 +1602,7 @@ namespace Arena
             list(cols[1], "SHOW WHEN  (! = not)", UiShow.Names, "{0}");
             list(cols[2], "ACTIONS", UiActions.All, "{0}");
             Ui.Label(new Rect(cols[1].x, r.yMax - 110f, cols[1].width + cols[2].width + 16f, 90f),
-                "Formats: {gold:n0} 1,250 · {hp%:%} 82% · {name:upper}\nKeys: arrows nudge (Shift 10) · Del · Ctrl+Z / Y undo, redo · Ctrl+C / V copy, paste · Ctrl+D duplicate · H hides the panels\nSAVE writes UiEdits.txt; python3 Tools/UiEdits/fold.py bakes it into the game.", 11, CrtStyle.Body, TextAnchor.UpperLeft, true, true);
+                "Formats: {vectors:n0} 1,250 · {hp%:%} 82% · {name:upper}\nKeys: arrows nudge (Shift 10) · Del · Ctrl+Z / Y undo, redo · Ctrl+C / V copy, paste · Ctrl+D duplicate · H hides the panels\nSAVE writes UiEdits.txt; python3 Tools/UiEdits/fold.py bakes it into the game.", 11, CrtStyle.Body, TextAnchor.UpperLeft, true, true);
         }
     }
 }

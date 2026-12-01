@@ -87,8 +87,8 @@ namespace Arena
                 Ui.Label(new Rect(0, 150f + dy, W, 22f), "Done shopping  ·  waiting for the others", 14, Ui.Muted, TextAnchor.MiddleCenter, true);
                 return;
             }
-            Ui.Label(new Rect(0, 130f + dy, W, 26f), "THE SHOP IS OPEN  ·  walk into the gold room on the minimap", 18, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(0, 156f + dy, W, 20f), "You have " + me.Vectors + " gold. Leftover gold becomes XP when the shop closes.", 13, Ui.Muted, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(0, 130f + dy, W, 26f), "THE SHOP IS OPEN  ·  walk into the shop room on the minimap", 18, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(0, 156f + dy, W, 20f), "You have " + me.Vectors + " vectors. Leftover vectors become XP when the shop closes.", 13, Ui.Muted, TextAnchor.MiddleCenter);
             if (DkKey(new Rect(W / 2f - 120f, 180f + dy, 240f, 32f), "SKIP THE SHOP", false, calm, size: 18, rawSize: true))
                 game.Shop(ShopAction.Done, 1);
         }
@@ -284,7 +284,7 @@ namespace Arena
                 V2 p0 = M(new V2(r.X, r.Y));
                 Ui.Label(new Rect(p0.X + 3f, p0.Y + 2f, 200f, 14f), KindName(r).ToUpperInvariant(), 10, KindInk(r.Kind, r.Floor).ToColor(), TextAnchor.UpperLeft, true);
             }
-            string line = kit.Kind == RoomKind.Floor ? FloorBlurb(kit.Floor) : "A shop room: kills drop personal gold and the shop opens in the break after each boss.";
+            string line = kit.Kind == RoomKind.Floor ? FloorBlurb(kit.Floor) : "A shop room: the shop opens in the break after each boss; spend your vectors there.";
             Ui.Label(new Rect(0, map.yMax + 10f, W, 22f), hover >= 0 ? "Click to turn this room into: " + kit.Name + ".  " + line : line, 14, hover >= 0 ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleCenter, true);
             if (DkKey(new Rect(W / 2f - 120f, map.yMax + 44f, 240f, 34f), "BACK", false, calm, size: 20, rawSize: true))
                 expModify = false;
@@ -1006,7 +1006,7 @@ namespace Arena
             if (game.HasBlackMarketRoom) where.Add("Black Market");
             if (game.HasArmsRoom) where.Add("Arms Dealer");
             if (game.HasMedicRoom) where.Add("Medic");
-            string text = "SHOP OPEN  ·  " + me.Vectors + " GOLD  ·  walk into the " + (where.Count > 1 ? string.Join(", ", where.GetRange(0, where.Count - 1).ToArray()) + " or " + where[where.Count - 1] : where.Count == 1 ? where[0] : "shop");
+            string text = "SHOP OPEN  ·  " + me.Vectors + " VECTORS  ·  walk into the " + (where.Count > 1 ? string.Join(", ", where.GetRange(0, where.Count - 1).ToArray()) + " or " + where[where.Count - 1] : where.Count == 1 ? where[0] : "shop");
             float w = 30f + text.Length * 6.2f;
             var chip = new Rect(x, y, w, 20f);
             Ui.Pill(chip, new Color(0f, 0f, 0f, 0.55f));

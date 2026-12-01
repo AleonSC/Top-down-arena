@@ -57,7 +57,7 @@ namespace Arena
 
         /// Host, as the next wave starts (Docs/RoundFlow.md step 4): every player's own coins, vector pickups and unclaimed chest cards
         /// still lying about go straight to them, so readying early loses nothing. A card that no longer fits their build is thrown away. Health orbs and Magnets stay where they are,
-        /// and so does anything anyone's (Owner 0). The app shows "+n GOLD" from the coins it saw go (LootSweepLook.cs).
+        /// and so does anything anyone's (Owner 0). The app shows "+n VECTORS" from the pickups it saw go (LootSweepLook.cs).
         void SweepFloorLoot()
         {
             var gone = scratchCoinsGone;
@@ -101,7 +101,7 @@ namespace Arena
         {
             foreach (int owner in LootOwners())  // (a full copy each)
             {
-                int gold = (int)Math.Round(e.Def.Xp * (e.Elite ? 3 : 1) * VectorsPerXp);  // (not scaled by Pace, unlike the Bazaar's GrantGold: the owner's choice, Nov 2026; this rate felt right in play)
+                int gold = (int)Math.Round(e.Def.Xp * (e.Elite ? 3 : 1) * VectorsPerXp);  // (not scaled by Pace, unlike the Bazaar's GrantKillVectors: the owner's choice, Nov 2026; this rate felt right in play)
                 int n = 0;
                 while (gold > 0)
                 {

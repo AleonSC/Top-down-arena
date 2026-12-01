@@ -774,6 +774,21 @@ namespace Arena
                 "...kkkkkk...",
                 "............",
             },
+            ["ui_vector"] = new[]  // the vector pickup's tile (VectorPickupLook.cs): the one currency's mark, Docs/OneCurrency.md
+            {
+                "............",
+                ".cccccccccw.",
+                ".ckkkkkkkkc.",
+                ".ckBBccBBkc.",
+                ".ckkkcckkkc.",
+                ".ckcccccckc.",
+                ".ckcccccckc.",
+                ".ckkkcckkkc.",
+                ".ckBBccBBkc.",
+                ".ckkkkkkkkc.",
+                ".cccccccccc.",
+                "............",
+            },
             ["ui_close"] = new[]
             {
                 "............",

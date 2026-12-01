@@ -53,16 +53,16 @@ namespace Arena
         /// Selling a held upgrade at the shop pays half what the shelf charges for it.
         public static int SellPrice(int upgrade) => Price(upgrade) / 2;
 
-        /// "Gold instead" on a level-up offer: gold now, scaling with the wave, for taking no card.
-        public const int GoldInsteadBase = 8, GoldInsteadPerWave = 1;
-        public const int GoldInsteadIndex = 255;        // Msg.Pick's index for "gold instead"
-        public static int GoldInsteadAmount(int wave) => GoldInsteadBase + GoldInsteadPerWave * Math.Max(0, wave);
+        /// "Vectors instead" on a level-up offer: vectors now, scaling with the wave, for taking no card.
+        public const int VectorsInsteadBase = 8, VectorsInsteadPerWave = 1;
+        public const int VectorsInsteadIndex = 255;        // Msg.Pick's index for "vectors instead"
+        public static int VectorsInsteadAmount(int wave) => VectorsInsteadBase + VectorsInsteadPerWave * Math.Max(0, wave);
 
         /// Gold is only worth having where a shop will take it (the same rule as the kill drops).
-        public bool GoldUseful => HuntMapOn || ExpandingOn || (OnPath && CurrentPath == PathId.Bazaar) || ServiceRooms;
+        public bool VectorsUseful => HuntMapOn || ExpandingOn || (OnPath && CurrentPath == PathId.Bazaar) || ServiceRooms;
 
         /// Level-up offers can be swapped for gold; boss rewards, mods, milestones and prizes can't.
-        public bool CanGoldInstead(Player p) => p != null && p.Offer != null && !p.OfferLegendary && !p.OfferMod && !p.OfferCards && !p.OfferMilestone && !p.OfferPrize && GoldUseful;
+        public bool CanVectorsInstead(Player p) => p != null && p.Offer != null && !p.OfferLegendary && !p.OfferMod && !p.OfferCards && !p.OfferMilestone && !p.OfferPrize && VectorsUseful;
 
         /// Add stock: the price of the next one (10, then +10 each time).
         public static int RestockPrice(Player p) => 10 + 10 * Math.Min(p.Restocks, 255);
@@ -87,7 +87,7 @@ namespace Arena
         public static bool Sold(Player p, int slot) => (p.ShelfSold & (1 << slot)) != 0;
 
         /// Host: a kill on the Bazaar's waves gives every player the same gold.
-        void GrantGold(Enemy e)
+        void GrantKillVectors(Enemy e)
         {
             int gold = (int)Math.Round(e.Def.Xp * (e.Elite ? 3 : 1) * VectorsPerXp * Pace);  // (a Campaign: half, twice the waves)
             if (gold <= 0)

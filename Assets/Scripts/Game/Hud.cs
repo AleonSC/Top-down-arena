@@ -255,7 +255,7 @@ namespace Arena
             if (!tabHeld && game.Running)
                 DrawStashLabels();  // the +10 over a Stash's cache (SurpriseLook.cs)
             if (!tabHeld && game.Running)
-                DrawChestRewardTags();  // "+56 GOLD" / "+24 VECTORS" over Gold and Vector chests (ChestsTabUi.cs)
+                DrawChestRewardTags();  // "+44 VECTORS" over Vector chests (ChestsTabUi.cs)
             if (!tabHeld && game.Running)
                 DrawDomainHud();  // My Domain's seconds left and stored hits (MyDomainLook.cs)
             if (!tabHeld && game.Running)
@@ -267,7 +267,7 @@ namespace Arena
             if (!tabHeld && game.Running)
                 DrawHiveHud();  // "SLOWED" under enemies a Hive Censer swarm wraps (HiveCenserLook.cs)  // Overcharge's seconds and its pop (StaticShockLook.cs)
             if (!tabHeld && game.Running)
-                DrawLootSweepHud();  // "+86 GOLD" and your coins streaming in as the wave starts (LootSweepLook.cs)
+                DrawLootSweepHud();  // "+86 VECTORS" and your pickups streaming in as the wave starts (LootSweepLook.cs)
             if (tabHeld)
                 DrawRunStatsScreen(me, false);  // RunStatsUi.cs
             else if (me != null && game.State != MatchState.GameOver && game.State != MatchState.Victory)

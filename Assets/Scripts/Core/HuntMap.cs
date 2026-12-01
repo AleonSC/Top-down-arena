@@ -325,7 +325,7 @@ namespace Arena
                 case HuntNodeType.Ambush: return "A short, fast wave from every side.";
                 case HuntNodeType.Contraband: return "A fight in the dark. Win it for a rare-or-better card.";
                 case HuntNodeType.Rest: return "No fight. Everyone heals to full and gets a reroll and an upgrade pick.";
-                case HuntNodeType.Shop: return "The Bazaar. Spend the gold you have earned this hunt.";
+                case HuntNodeType.Shop: return "The Bazaar. Spend the vectors you have earned this hunt.";
                 case HuntNodeType.Gamble: return "Unknown until you arrive: a Skirmish, an Elite (the curse), an Ambush or a Contraband (the gift).";
                 case HuntNodeType.Boss: return "The boss, at its full strength.";
                 case HuntNodeType.MiniBoss: return "The faction's miniboss: a huge riot shield with its squad. Beat it for a clue and a rare-or-better card.";
@@ -338,7 +338,7 @@ namespace Arena
         {
             switch (t)
             {
-                case HuntNodeType.Skirmish: return "Gold + XP";
+                case HuntNodeType.Skirmish: return "Vectors + XP";
                 case HuntNodeType.Elite: return "Boss clue";
                 case HuntNodeType.Ambush: return "XP + a chest";
                 case HuntNodeType.Contraband: return "Rare+ card";

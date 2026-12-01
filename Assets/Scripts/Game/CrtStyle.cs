@@ -97,7 +97,8 @@ namespace Arena
         public static Color Body => OnScreen(new Color(0.76f, 0.80f, 0.91f));  // body text on a screen (the lobby)
         public static Color Desc => OnScreen(new Color(0.55f, 0.7f, 0.97f));   // small descriptions on a screen (the drawer menus)
         public static Color Head => OnScreen(new Color(0.35f, 0.85f, 0.91f));  // section headings (the mockup's teal)
-        public static readonly Color Gold = new Color(1f, 0.8f, 0.35f);       // number tiles, highlights, coins (the one gold; was also CrtStyle.Gold)
+        public static readonly Color Gold = new Color(1f, 0.8f, 0.35f);       // number tiles, highlights (the one gold; was also CrtStyle.Gold)
+        public static readonly Color Vector = new Color(0.3f, 0.88f, 1f);     // vectors, the one currency (Docs/OneCurrency.md): wallets, prices, pickups
         public static readonly Color Steel = new Color(0.62f, 0.85f, 1f);     // the Tank's Ironhide shield on the HUD (Ironhide.cs; IronhideLook.cs draws the same in the world)
         public const float TextGlow = 0.16f;  // CrtUi.Text: the four faint copies round glowing text
 

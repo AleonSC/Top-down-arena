@@ -68,7 +68,7 @@ static partial class Program
                     Check(g.Players.Values.All(p => g.Loots.Values.Any(l => l.Owner == p.Id && l.Kind == LootKind.Upgrade)) && coins == 0 && stash == 0, "Upgrade: every player gets their own card, nothing else");
                     break;
                 case ChestKind.Vector:  // (it took the Gold chest in: Docs/OneCurrency.md)
-                    int each = Game.ChestGoldCoins + Game.VectorChestPickups;
+                    int each = Game.VectorChestRingPickups + Game.VectorChestPickups;
                     Check(coins == each * g.Players.Count && coinGold == g.Players.Count * g.VectorChestEach && g.Loots.Count == 0 && g.Players.Values.All(p => g.Coins.Values.Count(q => q.Owner == p.Id) == each),
                         "Vector: " + each + " pickups for each player, worth " + g.VectorChestEach + " each, burst out (" + coins + " worth " + coinGold + "), no cards");
                     break;

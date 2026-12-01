@@ -370,7 +370,7 @@ namespace Arena
                     Ui.Label(r, it.Service == 4 ? "FULL" : it.Service == 2 ? "FULL HP" : it.Service == 3 ? "HAVE ONE" : "MAXED", 10, Ui.Muted, TextAnchor.MiddleCenter, true);
                 else
                 {
-                    Ui.Icon(new Rect(r.x + 6f, r.y + 3f, 12f, 12f), PixelArt.Get("ui_coin"), afford ? 1f : 0.5f);
+                    Ui.Icon(new Rect(r.x + 6f, r.y + 3f, 12f, 12f), PixelArt.Get("ui_vector"), afford ? 1f : 0.5f);
                     Ui.Label(new Rect(r.x + 18f, r.y, r.width - 20f, r.height), it.Price.ToString(), 11, afford ? CrtStyle.Gold : CrtStyle.Danger, TextAnchor.MiddleCenter, true);
                 }
             }
@@ -389,7 +389,7 @@ namespace Arena
             string key = Keybinds.KeyName(Keybinds.Get(KeyAction.Interact)).ToUpperInvariant();
             bool can = open && !w.Used && (w.Service == 1 || me.Vectors >= w.Price);
             string verb = !open ? "OPENS AFTER THE WAVE" : w.Used ? (w.Service == 1 ? "NOTHING TO SELL" : w.Service == 4 ? "KIT SLOTS FULL" : w.Service == 2 ? "YOU'RE AT FULL HEALTH" : w.Service == 3 ? "YOU HAVE ONE" : w.Build >= 0 ? "STASH FULL" : "CAN'T TAKE MORE")
-                : w.Service == 1 ? key + "  SELL" : me.Vectors < w.Price ? "NEED " + (w.Price - me.Vectors) + " MORE GOLD" : key + "  BUY  ·  " + w.Price;
+                : w.Service == 1 ? key + "  SELL" : me.Vectors < w.Price ? "NEED " + (w.Price - me.Vectors) + " MORE VECTORS" : key + "  BUY  ·  " + w.Price;
             var b = new Rect(q.X - 84f, panel.yMax - 24f, 168f, 20f);
             Ui.Pill(b, can ? CrtStyle.Gold : new Color(0f, 0f, 0f, 0.65f));
             Ui.Label(b, verb, 11, can ? new Color(0.12f, 0.08f, 0.02f) : CrtStyle.Danger, TextAnchor.MiddleCenter, true);

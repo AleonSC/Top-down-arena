@@ -620,17 +620,17 @@ namespace Arena
         public void TakeGoldInstead()
         {
             var me = Me;
-            if (!CanGoldInstead(me) || RerollPending)
+            if (!CanVectorsInstead(me) || RerollPending)
                 return;
             Sounds.Add(Sfx.Pick);
             if (IsHost)
             {
-                HostPick(MyId, GoldInsteadIndex);
+                HostPick(MyId, VectorsInsteadIndex);
             }
             else
             {
                 var w = Proto.Begin(Msg.Pick);
-                w.Write((byte)GoldInsteadIndex);
+                w.Write((byte)VectorsInsteadIndex);
                 w.Write((byte)0);
                 session.SendToHost(Proto.End(w));
                 me.Offer = null;
@@ -679,11 +679,11 @@ namespace Arena
             Player p;
             if (!Players.TryGetValue(id, out p) || p.Offer == null || State != MatchState.Intermission)
                 return;
-            if (index == GoldInsteadIndex)  // gold instead of a card: the pick is used up, nothing is granted
+            if (index == VectorsInsteadIndex)  // gold instead of a card: the pick is used up, nothing is granted
             {
-                if (!CanGoldInstead(p))
+                if (!CanVectorsInstead(p))
                     return;
-                int gold = GoldInsteadAmount(Wave);
+                int gold = VectorsInsteadAmount(Wave);
                 p.Vectors += gold;
                 p.PendingPicks = Math.Max(0, p.PendingPicks - 1);
                 NextOffer(p);

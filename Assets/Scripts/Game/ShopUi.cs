@@ -96,12 +96,12 @@ namespace Arena
             Ui.Label(tagRect, tag, 11, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
             DkTitle(new Rect(0f, 46f + headY, W, 44f), game.ServiceRooms ? (atShop ? "THE SHOP" : arms ? "THE ARMS DEALER" : medic ? "THE MEDIC" : "THE BLACK MARKET") : "THE BAZAAR", 34, market || arms || medic ? mk : CrtStyle.Gold, TextAnchor.MiddleCenter);
             if (TShow("shop.show.blurb"))
-                Ui.Label(new Rect(0f, 92f + headY, W, 18f), arms ? "Every weapon mod, up to 3 stacks each. Each stack you hold makes the next one dearer." : medic ? "The only place that patches you up. A revive token gets you back up once." : market ? "Teleporters and traps wait in your stash until you place them." : game.ServiceRooms ? "Your gold and shelf stay with you between waves." : "Spend your gold before the boss. Whatever's left becomes XP.", 13, Ui.Muted, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(0f, 92f + headY, W, 18f), arms ? "Every weapon mod, up to 3 stacks each. Each stack you hold makes the next one dearer." : medic ? "The only place that patches you up. A revive token gets you back up once." : market ? "Teleporters and traps wait in your stash until you place them." : game.ServiceRooms ? "Your vectors and shelf stay with you between waves." : "Spend your vectors before the boss. Whatever's left becomes XP.", 13, Ui.Muted, TextAnchor.MiddleCenter, true);
             var wallet = TRect("shop.wallet", new Rect(W - 210f, 22f, 190f, 54f), true);
-            Ui.Pill(wallet, new Color(0.16f, 0.12f, 0.03f, 0.92f));
-            Ui.Icon(new Rect(wallet.x + 12f, wallet.y + 13f, 28f, 28f), PixelArt.Get("ui_coin"));
-            Ui.Label(new Rect(wallet.x + 48f, wallet.y + 5f, 80f, 44f), me.Vectors.ToString(), 26, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(wallet.x + 112f, wallet.y + 7f, 74f, 40f), game.ServiceRooms ? "your gold" : "your gold\nleftover → XP", 10, new Color(1f, 0.85f, 0.6f, 0.75f), TextAnchor.MiddleLeft);
+            Ui.Pill(wallet, new Color(0.02f, 0.1f, 0.14f, 0.92f));
+            Ui.Icon(new Rect(wallet.x + 12f, wallet.y + 13f, 28f, 28f), PixelArt.Get("ui_vector"));
+            Ui.Label(new Rect(wallet.x + 48f, wallet.y + 5f, 80f, 44f), me.Vectors.ToString(), 26, CrtStyle.Vector, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(wallet.x + 112f, wallet.y + 7f, 74f, 40f), game.ServiceRooms ? "your vectors" : "your vectors\nleftover → XP", 10, new Color(0.6f, 0.92f, 1f, 0.75f), TextAnchor.MiddleLeft);
 
             // The list: the shelf's cards, then the services.
             int count = market || arms || medic ? 0 : Game.ShelfCount(me);  // (the Black Market, the Arms Dealer and the Medic have no shelf)
@@ -271,7 +271,7 @@ namespace Arena
                     game.Shop(ShopAction.Close);
             }
             else if (!game.ServiceRooms)  // (the room shops keep your gold: nothing becomes XP)
-                Ui.Label(new Rect(x0, by, areaW, 18f), "Leftover gold becomes XP when everyone is done", 13, Ui.Muted, TextAnchor.MiddleRight, true);
+                Ui.Label(new Rect(x0, by, areaW, 18f), "Leftover vectors become XP when everyone is done", 13, Ui.Muted, TextAnchor.MiddleRight, true);
             var doneRect = new Rect(x0, by + 30f, TNum("shop.done.w", 320f, 160f, 600f), 48f);
             NotePart("shop.done", new Rect(x0, by, areaW, 78f));
             string doneText = me.ShopDone ? "Done ✓   (click to keep shopping)" : game.ServiceRooms ? "Done shopping" : "Done shopping  ·  " + me.Vectors + " vectors → +" + Mathf.RoundToInt(me.Vectors * Game.VectorToXp) + " XP";
@@ -285,9 +285,9 @@ namespace Arena
                 var nt = game.ShopNotices[i];
                 float w = Ui.TextWidth(nt.Text, 14, true) + 50f;
                 var r = new Rect(W - 20f - w, 82f + i * 30f, w, 26f);  // under the wallet
-                Ui.Pill(r, new Color(0.16f, 0.12f, 0.03f, 0.95f * Mathf.Clamp01(nt.Life * 2f)));
-                Ui.Icon(new Rect(r.x + 10f, r.y + 5f, 16f, 16f), PixelArt.Get("ui_coin"), Mathf.Clamp01(nt.Life * 2f));
-                Ui.Label(new Rect(r.x + 32f, r.y, w - 36f, r.height), nt.Text, 14, CrtStyle.Gold.WithAlpha(Mathf.Clamp01(nt.Life * 2f)), TextAnchor.MiddleLeft, true);
+                Ui.Pill(r, new Color(0.02f, 0.1f, 0.14f, 0.95f * Mathf.Clamp01(nt.Life * 2f)));
+                Ui.Icon(new Rect(r.x + 10f, r.y + 5f, 16f, 16f), PixelArt.Get("ui_vector"), Mathf.Clamp01(nt.Life * 2f));
+                Ui.Label(new Rect(r.x + 32f, r.y, w - 36f, r.height), nt.Text, 14, CrtStyle.Vector.WithAlpha(Mathf.Clamp01(nt.Life * 2f)), TextAnchor.MiddleLeft, true);
             }
 
             DrawUiLayer("shop");  // the elements built on the shop in the UI Editor (UiTuneDraw.cs)
@@ -709,30 +709,30 @@ namespace Arena
                 DrawPriceTag(new Rect(r.center.x - 34f, r.yMax - 38f, 68f, 26f), price, me.Vectors >= price);
         }
 
-        /// Above the wave panel, with the path chip: your Bazaar gold, while you're on the Bazaar or have some.
+        /// Above the wave panel, with the path chip: your vectors on the Bazaar, while you're on it or have some.
         bool DrawGoldChip(float x, float y)
         {
             var me = game.Me;
             if (me == null || (me.Vectors <= 0 && game.CurrentPath != PathId.Bazaar))
                 return false;
-            string text = me.Vectors + " gold";
+            string text = me.Vectors + " vectors";
             var chip = new Rect(x, y, 34f + Ui.TextWidth(text, 11, true) + 10f, 20f);
             Ui.Pill(chip, new Color(0f, 0f, 0f, 0.55f));
-            Ui.Fill(new Rect(chip.x + 3f, chip.y + 4f, 3f, chip.height - 8f), CrtStyle.Gold);
-            Ui.Icon(new Rect(chip.x + 12f, chip.y + 3f, 14f, 14f), PixelArt.Get("ui_coin"));
-            Ui.Label(new Rect(chip.x + 30f, chip.y, chip.width - 30f, chip.height), text, 11, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+            Ui.Fill(new Rect(chip.x + 3f, chip.y + 4f, 3f, chip.height - 8f), CrtStyle.Vector);
+            Ui.Icon(new Rect(chip.x + 12f, chip.y + 3f, 14f, 14f), PixelArt.Get("ui_vector"));
+            Ui.Label(new Rect(chip.x + 30f, chip.y, chip.width - 30f, chip.height), text, 11, CrtStyle.Vector, TextAnchor.MiddleLeft, true);
             return true;
         }
 
-        /// A gold price: a coin and the amount (red when you can't afford it).
+        /// A price in vectors: the vector mark and the amount (red when you can't afford it).
         void DrawPriceTag(Rect r, int price, bool afford, string prefix = "")
         {
-            Ui.Pill(r, afford ? CrtStyle.Gold.WithAlpha(prefix.Length > 0 ? 0.32f : 0.16f) : new Color(1f, 0.35f, 0.3f, 0.14f));
-            Ui.Icon(new Rect(r.x + 8f, r.y + r.height / 2f - 7f, 14f, 14f), PixelArt.Get("ui_coin"), afford ? 1f : 0.6f);
-            Ui.Label(new Rect(r.x + 26f, r.y, r.width - 30f, r.height), prefix + price, 13, afford ? CrtStyle.Gold : new Color(1f, 0.55f, 0.5f), TextAnchor.MiddleLeft, true);
+            Ui.Pill(r, afford ? CrtStyle.Vector.WithAlpha(prefix.Length > 0 ? 0.32f : 0.16f) : new Color(1f, 0.35f, 0.3f, 0.14f));
+            Ui.Icon(new Rect(r.x + 8f, r.y + r.height / 2f - 7f, 14f, 14f), PixelArt.Get("ui_vector"), afford ? 1f : 0.6f);
+            Ui.Label(new Rect(r.x + 26f, r.y, r.width - 30f, r.height), prefix + price, 13, afford ? CrtStyle.Vector : new Color(1f, 0.55f, 0.5f), TextAnchor.MiddleLeft, true);
         }
 
-        /// Your teammates' gold and whether they're done, each with a Give button (and its popup).
+        /// Your teammates' vectors and whether they're done, each with a Give button (and its popup).
         void DrawShopTeam(Player me, Rect area, bool popup)
         {
             float x = area.x;
@@ -742,7 +742,7 @@ namespace Arena
             {
                 if (p.Id == game.MyId)
                     continue;
-                // [role] Name  Shopping  (coin) 112  [Give]
+                // [role] Name  Shopping  (vector) 112  [Give]
                 string state = p.ShopDone ? "Done" : "Shopping", gold = p.Vectors.ToString();
                 float nw = Ui.TextWidth(p.Name, 12, true), sw2 = Ui.TextWidth(state, 11), gw = Ui.TextWidth(gold, 12, true);
                 float w = 32f + nw + 8f + sw2 + 12f + 18f + gw + 10f + 48f;
@@ -754,8 +754,8 @@ namespace Arena
                 cx += nw + 8f;
                 Ui.Label(new Rect(cx, chip.y, sw2 + 4f, chip.height), state, 11, p.ShopDone ? Ui.Good : Ui.Muted, TextAnchor.MiddleLeft);
                 cx += sw2 + 12f;
-                Ui.Icon(new Rect(cx, chip.y + 11f, 14f, 14f), PixelArt.Get("ui_coin"));
-                Ui.Label(new Rect(cx + 18f, chip.y, gw + 4f, chip.height), gold, 12, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+                Ui.Icon(new Rect(cx, chip.y + 11f, 14f, 14f), PixelArt.Get("ui_vector"));
+                Ui.Label(new Rect(cx + 18f, chip.y, gw + 4f, chip.height), gold, 12, CrtStyle.Vector, TextAnchor.MiddleLeft, true);
                 if ((!popup || shopGiveTo == p.Id) && DkKey(new Rect(chip.xMax - 48f, chip.y + 7f, 40f, 22f), "Give", Ui.GoldButton, false, 11))
                     shopGiveTo = shopGiveTo == p.Id ? 0 : p.Id;
                 if (shopGiveTo == p.Id)
@@ -772,9 +772,9 @@ namespace Arena
             }
             // The Give popup above the teammate's chip.
             var pop = new Rect(Mathf.Min(givingChip.x, W - 290f), givingChip.y - 104f, 270f, 96f);
-            DkBox(pop, CrtStyle.Gold, 0.9f);
-            Ui.Label(new Rect(pop.x + 12f, pop.y + 8f, pop.width - 24f, 18f), "Give " + giving.Name + " gold", 13, Color.white, TextAnchor.MiddleLeft, true);
-            int[] amounts = { 10, 50, 100, me.Vectors };
+            DkBox(pop, CrtStyle.Vector, 0.9f);
+            Ui.Label(new Rect(pop.x + 12f, pop.y + 8f, pop.width - 24f, 18f), "Give " + giving.Name + " vectors", 13, Color.white, TextAnchor.MiddleLeft, true);
+            int[] amounts = { 5, 20, 40, me.Vectors };
             for (int k = 0; k < amounts.Length; k++)
             {
                 bool all = k == amounts.Length - 1;

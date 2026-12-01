@@ -42,7 +42,7 @@ namespace Arena
             DrawWcHead(x, y, "CHESTS", g, calm, "COLLECT ONE FROM HERE, OR WALK THERE FOR FREE");
             int fee = game.ChestCollectFee;
             WcTile(new Rect(x + 646f, y + 16f, 130f, 50f), fee + " G", "FEE TO COLLECT", calm);
-            WcTile(new Rect(x + 786f, y + 16f, 132f, 50f), me.Vectors.ToString(), "YOUR GOLD", calm);
+            WcTile(new Rect(x + 786f, y + 16f, 132f, 50f), me.Vectors.ToString(), "YOUR VECTORS", calm);
             float rx = x + WcPad, ry = y + 84f;
             wcChestHot = -1;
             Vector2 mouse = Event.current.mousePosition;
@@ -71,7 +71,7 @@ namespace Arena
 
         readonly List<ChestSpot> rewardChests = new List<ChestSpot>();
 
-        /// In the arena: over every unopened Gold and Vector chest, a small pill with what you get from it ("+56 GOLD", "+24 VECTORS"; each
+        /// In the arena: over every unopened Vector chest, a small pill with what you get from it ("+44 VECTORS"; each
         /// player gets the same), bobbing gently; "FULL" over a vector chest while your stock is full. Other kinds have no number to show.
         void DrawChestRewardTags()
         {

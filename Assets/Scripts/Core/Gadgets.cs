@@ -27,7 +27,7 @@ namespace Arena
     /// GadgetBagSize more in a bag; the Gadget wheel key (or holding the Gadget key) opens a wheel to swap (Game/GadgetWheel.cs).
     /// Tap the Gadget key to use the one in hand; hold it to throw it where you aim (a teammate catches it or picks it up with the time
     /// and uses it has left). Going down drops it.
-    ///   Timed (switched on and off, a total time spent in bits): the Magnet (every coin and vector pickup on the map flies to you), the
+    ///   Timed (switched on and off, a total time spent in bits): the Magnet (every vector pickup on the map flies to you), the
     ///     Energy Drink (EnergySpeed move speed), the Shield Generator (a dome that wipes enemy bullets out, ShieldGenR round you).
     ///   The Lodestone: a LodestoneChannel cast (a hit or a swap breaks it) carries you to the hub's middle; LodestoneUses casts.
     ///   The Medkit: MedkitUses taps, each clears your wound and heals MedkitHeal of your max health (UseMedkit).
@@ -72,7 +72,7 @@ namespace Arena
         {
             switch (g)
             {
-                case GadgetId.Magnet: return "Timed, 60 s: switched on, every coin and vector pickup on the map flies to you; tap again to switch it off and save the rest.";
+                case GadgetId.Magnet: return "Timed, 60 s: switched on, every vector pickup on the map flies to you; tap again to switch it off and save the rest.";
                 case GadgetId.Lodestone: return "Carries you to the hub's middle after a 3 s cast. 3 uses.";
                 case GadgetId.EnergyDrink: return "You move 60% faster while it's on (60 s in all).";
                 case GadgetId.ShieldGenerator: return "A dome that wipes out enemy bullets round you while it's on (20 s in all).";
@@ -120,7 +120,7 @@ namespace Arena
         /// A gadget the Gadget key lobs a charge of (the Grenade, the Smoke Bomb, the Gas Grenade, the Incendiary).
         public static bool Throwable(GadgetId g) => g == GadgetId.Grenade || g == GadgetId.SmokeBomb || g == GadgetId.GasGrenade || g == GadgetId.Incendiary || g == GadgetId.LandMine;
 
-        /// This player's Magnet is pulling (coins and vector pickups from anywhere fly to them; Coins.cs).
+        /// This player's Magnet is pulling (vector pickups from anywhere fly to them; Coins.cs).
         public static bool MagnetOn(Player p) => p.Gadget == GadgetId.Magnet && p.GadgetOn && !p.Downed;
 
         /// This player's Energy Drink is on: they move EnergySpeed times as fast (Player.Speed).

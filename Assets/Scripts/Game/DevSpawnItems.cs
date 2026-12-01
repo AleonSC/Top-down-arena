@@ -176,7 +176,7 @@ namespace Arena
                 EndUiGl();
             }
 
-            string idle = !host ? "Only the host can spawn items." : "Click gold, vectors, a gadget or a chest to put it in front of them, or a relic to hold it (marks the run as a dev run).";
+            string idle = !host ? "Only the host can spawn items." : "Click vectors, a gadget or a chest to put it in front of them, or a relic to hold it (marks the run as a dev run).";
             string line = hoverNote.Length > 0 ? hoverNote : devItemNote.Length > 0 && host ? devItemNote : idle;
             Ui.Label(new Rect(r.x, r.yMax - 20f, r.width, 18f), line, 11, hoverNote.Length == 0 && devItemNote.Length > 0 && host ? CrtStyle.Gold : CrtStyle.Desc);
         }

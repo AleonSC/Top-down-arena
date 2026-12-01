@@ -392,8 +392,8 @@ static partial class Program
         me.PendingPicks = 1; me.PendingMods = me.PendingCards = 0; me.PendingMilestones = 0; me.PrizePicks = 0; me.LegendaryQueue.Clear();
         int goldBefore = me.Vectors;
         g.TakeGoldInstead();
-        Check(me.Vectors == goldBefore + Game.GoldInsteadAmount(7) && me.PendingPicks == 0 && me.Offer == null, "gold instead of a card pays the wave's amount and uses the pick up (" + (me.Vectors - goldBefore) + " gold at wave 7)");
-        Check(Game.GoldInsteadAmount(20) > Game.GoldInsteadAmount(7), "gold instead grows with the wave");
+        Check(me.Vectors == goldBefore + Game.VectorsInsteadAmount(7) && me.PendingPicks == 0 && me.Offer == null, "gold instead of a card pays the wave's amount and uses the pick up (" + (me.Vectors - goldBefore) + " gold at wave 7)");
+        Check(Game.VectorsInsteadAmount(20) > Game.VectorsInsteadAmount(7), "gold instead grows with the wave");
         me.Offer = Upgrades.RollOffer(new Random(4), OfferCtx.Of(me, false), me.Level);
         me.OfferLegendary = true; me.PendingPicks = 1;
         goldBefore = me.Vectors;

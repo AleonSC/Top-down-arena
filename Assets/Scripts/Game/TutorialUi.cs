@@ -29,7 +29,7 @@ namespace Arena
                 case TutorialStep.OpenBuild: return "Open the BUILD tab in the wave box";
                 case TutorialStep.DrawRoom: return "Pick a piece and place it on the map";
                 case TutorialStep.Vote: return "Place a piece";  // (retired: no lesson uses it)
-                case TutorialStep.Gold: return "Collect gold";
+                case TutorialStep.Vectors: return "Collect vectors";
                 case TutorialStep.Shop: return "Walk into the shop or Black Market";
             }
             return s.ToString();

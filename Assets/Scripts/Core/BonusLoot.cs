@@ -12,7 +12,7 @@ namespace Arena
         public const int VectorValue = 4;
 
         /// The gold in a stash on this wave: four to six coins' worth of 5.
-        public static int Gold(int wave) => 6 + Math.Max(0, wave);  // (vectors: Docs/OneCurrency.md)
+        public static int Vectors(int wave) => 6 + Math.Max(0, wave);  // (vectors: Docs/OneCurrency.md)
 
         public static bool Eligible(ExpansionRoom r) => (r.Kind == RoomKind.Combat || r.Kind == RoomKind.Floor) && !r.Floating && CellLayouts.OnLattice(r);
     }
@@ -37,7 +37,7 @@ namespace Arena
                 bool vec = roll.Float() < BonusLoot.VectorChance, orb = roll.Float() < BonusLoot.OrbChance;
                 foreach (int owner in LootOwners())  // (a full copy each)
                 {
-                    int gold = BonusLoot.Gold(Wave);
+                    int gold = BonusLoot.Vectors(Wave);
                     while (gold > 0)
                     {
                         int v = Math.Min(5, gold);
