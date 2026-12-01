@@ -348,7 +348,7 @@ namespace Arena
         public int GripBonus; public float GripStunBonus;                  // Blood Brawler: Puppeteer (BloodBrawler.cs)
         // Summoner weapon cards (Docs/UpgradePools.md step 10)
         public float StaffGolemTough = 1f, BoulderSplashMult = 1f;         // Golem Staff: Granite Golem
-        public float CageBonusTime, SkeletonRateMult = 1f;                 // Bone Guard: Ossuary
+        public int BoneSkelBonus; public float BoneSkelDmgMult = 1f;       // Bone Guard: Ossuary (more skeletons, harder hits)
         public float ClawReachMult = 1f, ClawBleedMult = 1f;               // Bear Totem: Deep Claws
         public float CrushGripMult = 1f, CrushSlamMult = 1f;               // Telekinetic Crush: Crushing Will
         public float RuinBonusTime, RuinSplashMult = 1f;                   // Sigil of Ruin: Deep Mark

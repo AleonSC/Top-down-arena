@@ -20,7 +20,7 @@ namespace Arena
             if (p.Id == game.MyId)
             {
                 float cd = p.Weapon.Id == WeaponId.FlakCannon ? game.MineLocalCd / Game.MineCd : p.Weapon.Id == WeaponId.RiotRepeater ? game.GasLocalCd / Game.TearGasCd
-                    : p.Weapon.Id == WeaponId.BoneGuard ? game.BoneWallLocalCd / Game.BoneWallCd
+                    : p.Weapon.Id == WeaponId.BoneGuard ? game.BoneFuseLocalCd / Game.BoneFuseCd
                     : p.Weapon.Id == WeaponId.Nimbus ? game.StormLocalCd / Game.NimbusStormCd
                     : p.Weapon.Id == WeaponId.WindClash ? game.TempestLocalCd / Game.TempestCd
                     : p.Weapon.Id == WeaponId.TwinTessen ? p.TtGustCd / Game.TtGustCd  // (the Twin Tessen's Kamikaze Gust: TwinTessen.cs)
@@ -34,10 +34,10 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.BearTotem ? game.FrenzyLocalCd / Game.FrenzyCd  // (the Bear Totem's Frenzy: BearClaws.cs)
                     : Game.IsBall(p.Weapon.Id) ? game.SwirlLocalCd / Game.SwirlCd  // (the balls' Swirl: BallCharge.cs)
                     : p.Weapon.Id == WeaponId.FrostLance ? game.ZeroLocalCd / Game.ZeroCd
-                    : p.Weapon.Id == WeaponId.SpiritChalk ? game.IgniteLocalCd / Game.ChalkIgniteCd : 0f;  // (the Frost Lance's Absolute Zero: FrostLance.cs)  // (Wind Clash's Tempest: WindClash.cs)  // (the Nimbus's Eye of the Storm: Nimbus.cs)  // (the Bone Guard's Ossuary Wall: BoneGuard.cs)
+                    : p.Weapon.Id == WeaponId.SpiritChalk ? game.IgniteLocalCd / Game.ChalkIgniteCd : 0f;  // (the Frost Lance's Absolute Zero: FrostLance.cs)  // (Wind Clash's Tempest: WindClash.cs)  // (the Nimbus's Eye of the Storm: Nimbus.cs)  // (the Bone Guard's Ossuary Fusion: BoneGuard.cs)
                 if (cd > 0f)
                 {
-                    Rgba col = p.Weapon.Id == WeaponId.WyvernStaff ? Game.WyvColor : p.Weapon.Id == WeaponId.BumbleRemote ? Game.BumbleGold : p.Weapon.Id == WeaponId.FlakCannon ? MineAmber : p.Weapon.Id == WeaponId.BoneGuard ? Defs.BulletColor(Defs.BoneShot) : p.Weapon.Id == WeaponId.Nimbus ? Game.NimbusBoltColor : p.Weapon.Id == WeaponId.WindClash ? Game.WcColor : p.Weapon.Id == WeaponId.TwinTessen ? Game.TtWind : p.Weapon.Id == WeaponId.StaticShock ? Game.CannonViolet : p.Weapon.Id == WeaponId.HiveCenser ? Game.HiveGold : p.Weapon.Id == WeaponId.Ofuda ? Game.OfudaRed : p.Weapon.Id == WeaponId.AcupunctureNeedles ? Game.NeedleBlood : p.Weapon.Id == WeaponId.BloodBlast ? new Rgba(0.88f, 0.12f, 0.24f) : p.Weapon.Id == WeaponId.BearTotem ? Game.BearClawColor : p.Weapon.Id == WeaponId.FrostLance ? Game.FlColor : p.Weapon.Id == WeaponId.SpiritChalk ? new Rgba(1f, 0.55f, 0.15f) : Game.IsBall(p.Weapon.Id) ? Defs.BulletColor(Game.BallShotOf(p.Weapon.Id)) : GasPale;
+                    Rgba col = p.Weapon.Id == WeaponId.WyvernStaff ? Game.WyvColor : p.Weapon.Id == WeaponId.BumbleRemote ? Game.BumbleGold : p.Weapon.Id == WeaponId.FlakCannon ? MineAmber : p.Weapon.Id == WeaponId.BoneGuard ? Game.BoneSoul : p.Weapon.Id == WeaponId.Nimbus ? Game.NimbusBoltColor : p.Weapon.Id == WeaponId.WindClash ? Game.WcColor : p.Weapon.Id == WeaponId.TwinTessen ? Game.TtWind : p.Weapon.Id == WeaponId.StaticShock ? Game.CannonViolet : p.Weapon.Id == WeaponId.HiveCenser ? Game.HiveGold : p.Weapon.Id == WeaponId.Ofuda ? Game.OfudaRed : p.Weapon.Id == WeaponId.AcupunctureNeedles ? Game.NeedleBlood : p.Weapon.Id == WeaponId.BloodBlast ? new Rgba(0.88f, 0.12f, 0.24f) : p.Weapon.Id == WeaponId.BearTotem ? Game.BearClawColor : p.Weapon.Id == WeaponId.FrostLance ? Game.FlColor : p.Weapon.Id == WeaponId.SpiritChalk ? new Rgba(1f, 0.55f, 0.15f) : Game.IsBall(p.Weapon.Id) ? Defs.BulletColor(Game.BallShotOf(p.Weapon.Id)) : GasPale;
                     Arc(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 28);
                     Arc(p.Disp, p.Def.BodyR + 7f, 2f, col.WithAlpha(0.6f), 28, -MathX.Pi / 2f, MathX.Tau * (1f - cd));
                 }

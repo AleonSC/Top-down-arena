@@ -320,7 +320,7 @@ static partial class Program
         Test("storm", "the Storm Hammer", () => StormHammerTest(Dt)),
         Test("stormslam", "the Storm Hammer's Alt slam", () => StormHammerSlamTest(Dt)),
         Test("golem", "the Golem Staff's boulder", () => GolemStaffTest(Dt)),
-        Test("boneguard", "the Bone Guard's cages", () => BoneGuardTest(Dt)),
+        Test("boneguard", "the Bone Guard's combo, skeletons and Colossus", () => BoneGuardTest(Dt)),
         Test("lightcone", "Chain Light's cone", () => LightConeTest(Dt)),
         Test("sanguine", "the Sanguine Orb", () => SanguineOrbTest(Dt)),
         Test("fireball", "the Fireball and Arc Lightning", () => FireballArcTest(Dt)),

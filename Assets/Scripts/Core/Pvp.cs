@@ -61,7 +61,7 @@ namespace Arena
         readonly Dictionary<int, float> wallPushAt = new Dictionary<int, float>();
         public const float PvpWallPushGap = 0.12f;  // a wall's push-out goes to a player's game at most this often
 
-        /// Host, PvP: another player's wall (Blood Wall, Ossuary Wall) pushes q out by `push`. Players move on their own game, so
+        /// Host, PvP: another player's Blood Wall pushes q out by `push`. Players move on their own game, so
         /// it's a knockback (KnockPlayer), sent no more often than PvpWallPushGap.
         void PvpWallPush(Player q, V2 push)
         {
@@ -125,7 +125,7 @@ namespace Arena
                 TickWet(s, dt);
                 TickBurn(s, dt);
                 TickBleed(s, dt);
-                TickBoneCage(s, dt);
+                TickCage(s, dt);
                 TickPoison(s, dt);
                 TickNeedlesIn(s, dt);
                 TickVenom(s, dt);
@@ -149,7 +149,7 @@ namespace Arena
                     KnockPlayer(q, s.KnockLeft, s.KnockLeft.Length * PvpStatus);
                 s.FrozenT = s.StunT = s.SlowT = s.SlowT2 = s.DazeT = s.GraspT = s.BsLiftT = 0f;  // (taken over: the player's own timers run them now)
                 if (s.CageT > dt)
-                    s.CageT = dt;  // (ends next tick, through TickBoneCage, so the cage's own immunity starts)
+                    s.CageT = dt;  // (ends next tick, through TickCage)
                 s.SlowMult = s.SlowMult2 = 1f;
                 s.KnockLeft = default(V2);
             }

@@ -100,6 +100,8 @@ static partial class Program
                 e.SpawnT = 0f; e.MaxHp = e.Hp = 99999f;
                 mine.Add(e);
             }
+            if (wid == WeaponId.BoneGuard)
+                g.ShowcaseSkeletons(bot, Game.BoneSkelMax(bot));  // a full squad to fuse (hits would take 6 each)
             int presses0 = g.BotAltPresses;
             for (float t = 0f; t < 10f; t += dt)
             {

@@ -51,7 +51,7 @@ namespace Arena
             new Topic("Dazzled", "Dazzled by light (the Radiant Orb, Chain Light, standing in a Lumen Ward): for 3 s its shots stray up to 25° either way (bosses 12°)."),
             new Topic("Stunned", "Held in place, with stars over its head: can't move or shoot until it wears off. On you: a Taser Guard's Fork Bolt stops you moving for a moment."),
             new Topic("Dazed", "Dazed by a close-in hit: can't attack for a moment, then can't be dazed again for a while."),
-            new Topic("Caged", "Caged by a third Bone Guard dart: can't move or shoot."),
+            new Topic("Bone Mark", "Hit by a Bone Guard club: for 4 s its Skeleton Guards and Bone Colossus go for it first and hit it 25% harder."),
             new Topic("Marked", "Mark for Death: takes extra damage while the mark lasts."),
             new Topic("Poisoned", "Senbon Seekers' poison: damage over time that stacks."),
             new Topic("Venom", "Poison Dart's venom: damage over time that spreads to enemies nearby when it dies."),

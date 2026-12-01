@@ -2998,14 +2998,6 @@ static partial class Shot {
         z.T = z.Duration - age; z.Congealed = age >= Game.PoolCongeal;
       }
     }
-    if (Environment.GetEnvironmentVariable("CAGE") != null) {
-      // The Bone Guard: an enemy caged by its darts, the Skeleton Guards shooting at it.
-      me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.BoneGuard); me.Kit = Kit.Summoner; host.Game.Bot = false;
-      me.Pos = me.Disp = new V2(500f, 450f);
-      foreach (var e in host.Game.Enemies.Values) { e.Pos = e.Disp = new V2(680f, 430f); e.Caged = true; break; }
-      var sbc = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
-      for (int k = 0; k < 2; k++) sbc.Invoke(host.Game, new object[] { Defs.MinionShot, me.Pos + new V2(60f + 40f * k, -10f - 20f * k), new V2(650f, -40f), 0f, 0.5f, 8f, 1, false, 0f });
-    }
     if (Environment.GetEnvironmentVariable("WETBAR") != null) {
       // The effect bar (EffectBar.cs): three wet enemies round you, one just soaked, one half dry, one nearly dry; the middle one hurt.
       me.Pos = me.Disp = new V2(640f, 420f); host.Game.Bot = false;
