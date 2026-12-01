@@ -74,7 +74,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # MOMENT=multi|clear|level|lowhp|marks MOMENTN=<n> MOMENTT=<s> MULTISTYLE=1 (the juice moments: multikill call, last kill, level shock, heartbeat, floor marks; ShotJuice.cs).
 # SHOCK=<s since the cast> (the Shockwave ability played through the game; SHOCKCAP=1 mastered; ShotShockwave.cs).
 # FLAMEWALL=<s since the cast> (Flame Wall cast at your cursor, shots flying in; ShotFlameWall.cs).
-# FLAMESTREAM=<s> [FTW=fire|water|gale] [FTMODE=stream|ball|tap] (the Flamethrower and its variants: the held stream, Alt's ball, taps' waves; ShotFlameStream.cs; mode hud, 1 player).
+# FLAMESTREAM=<s> [FTW=fire|water|gale] [FTMODE=stream|ball|tap|sweep] (the Flamethrower and its variants: the held stream, Alt's ball, taps' waves; ShotFlameStream.cs; mode hud, 1 player).
 # TURRET=<s> / NOVA=<s> since the cast (the Turret and Nova abilities played through the game; ABILCAP=1 mastered, TURRETEND=1 its last seconds; ShotSentryNova.cs).
 # WOLFPACK=pack|alpha|merge WOLFT=<s> (the Wolf Whistle's pack hunting three grunts: four wolves with two hurt and kill pips, an alpha of three, or five merging at 0.6 s; ShotWolfPack.cs).
 # BONEGUARD=<s into the scene> (the Bone Guard's Marrow Tether, then its Ossuary Wall Alt at 1.6 s; ShotBoneGuard.cs).

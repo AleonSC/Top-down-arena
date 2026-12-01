@@ -168,7 +168,7 @@ namespace Arena
             bool calm = FxCalm;
             if (wcMin)
             {
-                DrawWcStrip(me, waiting, calm);
+                BreakLook(me, () => DrawWcStrip(me, waiting, calm));
                 return true;
             }
             // Drops in over a third of a second (at once with Reduced effects), over a light dark layer.
@@ -177,7 +177,12 @@ namespace Arena
             RoundBackdrop(WaveClearedDark * ease);
             var r = new Rect(W / 2f - WcW / 2f, WcY - 26f * (1f - ease), WcW, WcH);
             wcFade = ease;
-            RackBox(r, ease, false, () => DrawWaveClearedBox(me, r, rep, waiting, calm));  // the main menu's panel, fading in (HudSummary.cs)
+            // The lobby's panel in your role's colour with its folder tabs standing on the top edge (BreakLook.cs), fading in.
+            RoundPart(ease, Vector2.zero, () => BreakLook(me, () =>
+            {
+                LobbyKit.Panel(new Rect(r.x, r.y + WcTabTop, r.width, r.height - WcTabTop));
+                DrawWaveClearedBox(me, r, rep, waiting, calm);
+            }));
             return true;
         }
 
@@ -185,7 +190,7 @@ namespace Arena
         float wcFade = 1f;  // the box fading in (the start key's GL fades by hand)
 
         // Inside the panel: the tabs along the top, then the step: the tally takes the left 596 px, a panel the right 278, the keys the bottom 72.
-        const float WcPad = 22f, WcTallyW = 596f, WcRowH = 52f, WcRowStep = 58f, WcSquadH = 38f, WcTabH = 40f;
+        const float WcPad = 22f, WcTallyW = 596f, WcRowH = 52f, WcRowStep = 58f, WcSquadH = 38f, WcTabH = 40f, WcTabTop = 32f;  // (the panel starts WcTabTop down: the tabs stand on it)
 
         /// The box itself, at `r`: the tabs, the tab's content, and the start key along the bottom (on every tab).
         void DrawWaveClearedBox(Player me, Rect r, WaveSummary rep, string waiting, bool calm)
@@ -202,9 +207,8 @@ namespace Arena
                 // Head: WAVE n CLEARED (gold after a boss) with the blinking cursor, and the wave's two numbers.
                 string title = boss ? "BOSS CLEARED" : "WAVE " + game.ShownWave + " CLEARED";
                 Color tc = boss ? CrtStyle.Gold : ink;
-                DrawWcHead(x, y, title, tc, calm);
-                if (boss && game.LivesMax > 0)  // the boss is down: the run's checkpoint is here now (Core/Checkpoints.cs)
-                    HudCrt(new Rect(x + WcPad + 2f, y + 62f, 400f, 18f), "CHECKPOINT SAVED  ·  " + (game.LivesLeft == 1 ? "1 LIFE" : game.LivesLeft + " LIVES") + " LEFT", 16, CrtStyle.Gold);
+                bool saved = boss && game.LivesMax > 0;  // the boss is down: the run's checkpoint is here now (Core/Checkpoints.cs)
+                DrawWcHead(x, y, title, boss ? tc : Color.white, calm, saved ? "CHECKPOINT SAVED  ·  " + (game.LivesLeft == 1 ? "1 LIFE" : game.LivesLeft + " LIVES") + " LEFT" : "WAVE REPORT");
                 WcTile(new Rect(x + 646f, y + 16f, 130f, 50f), FormatClear(rep.ClearTime), "CLEAR TIME", calm);
                 WcTile(new Rect(x + 786f, y + 16f, 132f, 50f), "+" + rep.ScoreGain, "SCORE", calm);
                 DrawWcTally(x, y, rep, calm, marks);
@@ -217,18 +221,19 @@ namespace Arena
                 DrawWcChests(me, x, y, calm);  // ChestsTabUi.cs
             else
             {
-                DrawWcHead(x, y, "NEXT: " + WcNextName(), ink, calm);
+                DrawWcHead(x, y, WcNextName(), Color.white, calm, "UP NEXT");
                 DrawWcTally(x, y, rep, calm, marks);
                 DrawNextPanel(new Rect(x + 640f, y + 84f, 278f, 222f));  // (room for the "saved for later" line under it)
             }
             DrawReadyBar(me, new Rect(x + WcPad, y + 338f, WcW - 2f * WcPad, 58f), waiting, calm);
         }
 
-        void DrawWcHead(float x, float y, string title, Color tc, bool calm)
+        /// The step's title: a small spaced caption in the heading colour over the title in the lobby's bold caps (its class name).
+        void DrawWcHead(float x, float y, string title, Color tc, bool calm, string caption)
         {
-            CrtUi.Title(new Rect(x + WcPad, y + 12f, 600f, 56f), title, 52, tc, TextAnchor.MiddleLeft, calm);
-            if (calm || Mathf.FloorToInt(Time.unscaledTime * 2f) % 2 == 0)
-                Ui.Fill(new Rect(x + WcPad + CrtUi.TitleWidth(title, 52) + 6f, y + 27f, 14f, 28f), tc);
+            LobbyKit.Spaced(new Rect(x + WcPad, y + 12f, 400f, 16f), caption, 11, CrtStyle.Head, TextAnchor.MiddleLeft, 1.56f);
+            BreakTitle(new Rect(x + WcPad, y + 28f, 600f, 40f), title.ToUpperInvariant(), 52, tc, TextAnchor.MiddleLeft, calm);
+            Ui.Fill(new Rect(x + WcPad, y + 70f, 76f, 2f), CrtStyle.Ink.WithAlpha(0.6f));  // the short lit underline under the lobby's class name
         }
 
         /// RESULTS / BUILD · n / NEXT WAVE / CHESTS · n along the top of the tube, in any order: the tab you are on is lit. Build opens the build window
@@ -236,34 +241,33 @@ namespace Arena
         /// Results is shown (it carries the next wave's panel then). Chests shows while any chest is unopened (ChestsTabUi.cs).
         void DrawWcTabs(Player me, Rect r, int step, bool calm)
         {
-            float tw = 160f, gap = 10f, x = r.x + WcPad, ty = r.y + 10f;
+            float tw = 150f, gap = 4f, x = r.x + WcPad, ty = r.y, th = WcTabTop;
             int tabs = 1 + (WcBuildAvail ? 2 : 0);
-            Color ink = CrtStyle.Ink;
-            if (DlFlatButton(wcHover, 0, new Rect(x, ty, tw, 34f), "RESULTS", ink, step == 0, true) && step != 0)
+            if (LobbyKit.FolderTab(new Rect(x, ty, tw, th), "RESULTS", step == 0) && step != 0)
                 wcStep = 0;
             if (WcBuildAvail)
             {
                 int n = WcPieces(me);
-                var br = new Rect(x + tw + gap, ty, tw, 34f);
+                var br = new Rect(x + tw + gap, ty, tw, th);
                 bool nudge = n > 0 && !wcSawBuild;
                 if (nudge)  // a gold frame round the tab, breathing (steady with Reduced effects)
                 {
                     float a = calm ? 0.9f : 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5f);
                     var g = CrtStyle.Gold;
                     Ui.Fill(br, g.WithAlpha(0.12f * a));
-                    CrtKit.Frame(new Rect(br.x - 2f, br.y - 2f, br.width + 4f, br.height + 4f), 2f, g.WithAlpha(a));
+                    Ui.Fill(new Rect(br.x + 1f, br.y, br.width - 2f, 2f), g.WithAlpha(a));  // (and a gold bar along its top)
+                    CrtKit.Frame(new Rect(br.x - 2f, br.y - 2f, br.width + 4f, br.height + 2f), 1f, g.WithAlpha(a));
                 }
-                if (DlFlatButton(wcHover, 1, br, n > 0 ? "BUILD · " + n : "BUILD", nudge ? CrtStyle.Gold : ink, false, true))
+                if (LobbyKit.FolderTab(br, n > 0 ? "BUILD · " + n : "BUILD", false))
                     WcOpenBuild();
-                if (DlFlatButton(wcHover, 2, new Rect(x + 2f * (tw + gap), ty, tw, 34f), game.GateUp ? "THE BOSS" : "NEXT WAVE", ink, step == 2, true) && step != 2)
+                if (LobbyKit.FolderTab(new Rect(x + 2f * (tw + gap), ty, tw, th), game.GateUp ? "THE BOSS" : "NEXT WAVE", step == 2) && step != 2)
                     wcStep = 2;
             }
-            if (WcChestsAvail && DlFlatButton(wcHover, 3, new Rect(x + tabs * (tw + gap), ty, tw, 34f), "CHESTS · " + wcChests.Count, ink, step == 3, true) && step != 3)
+            if (WcChestsAvail && LobbyKit.FolderTab(new Rect(x + tabs * (tw + gap), ty, tw, th), "CHESTS · " + wcChests.Count, step == 3) && step != 3)
                 wcStep = 3;
-            // Minimize (top right): the box folds into a strip at the top so you can walk to a shop or a chest.
-            if (DlFlatButton(wcHover, 4, new Rect(r.xMax - WcPad - 160f, ty, 160f, 34f), "MINIMIZE  _", ink, false, true))
+            // Minimize (top right, where the lobby has Practice): the box folds into a strip at the top so you can walk to a shop or a chest.
+            if (LobbyKit.FolderTab(new Rect(r.xMax - WcPad - tw, ty, tw, th), "MINIMIZE  _", false))
                 wcMin = true;
-            Ui.Fill(new Rect(r.x + WcPad, r.y + WcTabH + 6f, r.width - 2f * WcPad, 1f), CrtStyle.Ink.WithAlpha(0.3f));
         }
 
         /// The minimized box: a slim, see-through tube at the top (under the door chip when one is up) with the next wave, the status, Ready,
@@ -280,7 +284,7 @@ namespace Arena
             {
                 float washWas = LobbyKit.WashAlpha;
                 LobbyKit.WashAlpha = WcStripAlpha;  // see-through, as the menu's panels over its scene
-                CrtKit.LoadoutBox(r, false);  // the menu's panel (without its corners: the strip is slim)
+                LobbyKit.Panel(r, false);  // the lobby's panel (without its corners: the strip is slim)
                 LobbyKit.WashAlpha = washWas;
                 bool boss = game.BossNow;
                 string next = boss || game.GateUp ? "NEXT: THE BOSS" : "NEXT: WAVE " + (game.Hunt != null ? game.Wave + 1 : game.ShownWave + 1);
@@ -298,10 +302,6 @@ namespace Arena
                     st = waiting.ToUpperInvariant().Replace("…", "...");
                 else
                     st = me.Ready ? "WAITING FOR THE SQUAD" : "NO TIMER YET";
-                bool was = Ui.CrtFont;
-                Ui.CrtFont = true;
-                st = LobbyKit.Truncate(st, 13, info - 16f, false);
-                Ui.CrtFont = was;
                 HudCrt(new Rect(r.x + 12f, r.y + 24f, info - 16f, 16f), st, 13, CrtStyle.Dim);
                 var rb = new Rect(r.x + info, r.y + kTop, rw, kh);
                 float ox = rb.xMax + kGap;
@@ -309,21 +309,22 @@ namespace Arena
                 if (build)
                     ox += bw + kGap;
                 var ob = new Rect(ox, r.y + kTop, ow, kh);
-                var back = new Color(0.01f, 0.03f, 0.07f, WcStripKeyBack);  // solid backs: the keys don't wash out over the arena
+                var back = CrtStyle.Bg.WithAlpha(WcStripKeyBack);  // solid backs: the keys don't wash out over the arena
                 Ui.Fill(rb, back);
                 if (build)
                     Ui.Fill(bb, back);
                 Ui.Fill(ob, back);
                 string key = Keybinds.KeyName(Keybinds.Get(KeyAction.ReadyUp)).ToUpperInvariant();
+                // The lobby's keys (DkKey).
                 if (game.GateUp)
-                    DlFlatButton(wcHover, 6, rb, "TO THE GATE", CrtStyle.Dim, false, false);
+                    DkKey(rb, "TO THE GATE", false, calm, size: 15, rawSize: true, isStatic: true);
                 else if (me.AutoReady)
-                    DlFlatButton(wcHover, 6, rb, "AUTO-READY", CrtStyle.Dim, false, false);
-                else if (DlFlatButton(wcHover, 6, rb, me.Ready ? "READY" : "NEXT  [" + key + "]", me.Ready ? Ui.Good : CrtStyle.Gold, me.Ready, true))
+                    DkKey(rb, "AUTO-READY", false, calm, size: 15, rawSize: true, isStatic: true);
+                else if (DkKey(rb, me.Ready ? "READY" : "NEXT  [" + key + "]", me.Ready, calm, size: 15, rawSize: true, accent: me.Ready ? Ui.Good : CrtStyle.Gold))
                     PressReady(me);
-                if (build && DlFlatButton(wcHover, 7, bb, "BUILD", WcPieces(me) > 0 && !wcSawBuild ? CrtStyle.Gold : CrtStyle.Ink, false, true))
+                if (build && DkKey(bb, "BUILD", false, calm, size: 15, rawSize: true, accent: WcPieces(me) > 0 && !wcSawBuild ? CrtStyle.Gold : (Color?)null))
                     WcOpenBuild();
-                if (DlFlatButton(wcHover, 8, ob, "OPEN", CrtStyle.Ink, false, true))
+                if (DkKey(ob, "OPEN", false, calm, size: 15, rawSize: true))
                     wcMin = false;
             });
         }
@@ -361,21 +362,23 @@ namespace Arena
         {
             var g = CrtStyle.Gold;
             int n = WcPieces(me);
-            CrtKit.Dashed(r, 2f, n > 0 ? g.WithAlpha(0.85f) : CrtStyle.Ink.WithAlpha(0.45f));
+            LobbyKit.Panel(r, false, false);
+            if (n > 0)
+                CrtKit.Frame(r, 1f, g.WithAlpha(0.7f));  // gold while pieces wait in your hand
             float x = r.x + 14f, y = r.y + 12f, w = r.width - 28f;
-            HudCrt(new Rect(x, y, w, 18f), "BUILD THE ARENA", 18, CrtStyle.Dim);
+            LobbyKit.Heading(x, y - 10f, w, "Build the arena", null, calm, 13);
             y += 24f;
-            CrtUi.Title(new Rect(x, y, 60f, 40f), n.ToString(), 38, n > 0 ? g : CrtStyle.Dim, TextAnchor.MiddleLeft, calm);
-            HudCrt(new Rect(x + 50f, y + 9f, w - 50f, 22f), n == 1 ? "PIECE IN HAND" : "PIECES IN HAND", 20, n > 0 ? g : CrtStyle.Dim);
+            BreakTitle(new Rect(x, y, 60f, 40f), n.ToString(), 38, n > 0 ? g : CrtStyle.Dim, TextAnchor.MiddleLeft, calm);
+            HudCrt(new Rect(x + 34f, y + 9f, w - 34f, 22f), n == 1 ? "PIECE IN HAND" : "PIECES IN HAND", 20, n > 0 ? g : CrtStyle.Dim);
             y += 44f;
             int shown = 0;
             foreach (var c in me.Hand)  // the cards by name, three at most
             {
                 if (c == (int)PieceCard.None)
                     continue;
-                if (shown == 3)
+                if (shown == (n > 3 ? 2 : 3))  // (two names and "+n more" when there are more than three: the vectors line sits under them)
                 {
-                    HudCrt(new Rect(x, y, w, 18f), "+" + (n - 3) + " MORE", 17, CrtStyle.Dim);
+                    HudCrt(new Rect(x, y, w, 18f), "+" + (n - shown) + " MORE", 17, CrtStyle.Dim);
                     y += 20f;
                     break;
                 }
@@ -393,6 +396,11 @@ namespace Arena
         /// A number tile: the value big in gold, its name small under it, in a faint lit box.
         void WcTile(Rect r, string value, string name, bool calm)
         {
+            if (breakSans)
+            {
+                LobbyKit.Tile(r, value, name, calm);  // the lobby's number tile (its weapon's per swing, swings / s)
+                return;
+            }
             var ink = CrtStyle.Ink;
             Ui.Fill(r, ink.WithAlpha(0.09f));
             CrtKit.Frame(r, 1f, ink.WithAlpha(0.45f));
@@ -443,7 +451,7 @@ namespace Arena
             if (chip != null)
             {
                 Color cc = BreakChipColor(st);
-                float cw = CrtUi.TitleWidth(chip, 13) + 8f;
+                float cw = WcTagWidth(chip, 13) + 8f;
                 var cr = new Rect(row.xMax - 4f - cw, cy - 10f, cw, 20f);
                 Ui.Fill(cr, cc.WithAlpha(0.16f));
                 CrtKit.Frame(cr, 1f, cc);
@@ -455,15 +463,12 @@ namespace Arena
             float ax = x + WcColAwards;
             foreach (var a in AwardList(line.Awards))
             {
-                float w = CrtUi.TitleWidth(a.Item1, 15) + 8f;
+                float w = WcTagWidth(a.Item1, 15) + 8f;
                 if (ax + w > limit)
                     break;
                 var tag = new Rect(ax, cy - 9f, w, 18f);
                 Ui.Fill(tag, a.Item2 ? CrtStyle.Ink : CrtStyle.Gold);
-                bool was = Ui.CrtFont;
-                Ui.CrtFont = true;
-                Ui.Label(tag, a.Item1, 15, a.Item2 ? CrtStyle.Bg : new Color(0.11f, 0.07f, 0f), TextAnchor.MiddleCenter, false);
-                Ui.CrtFont = was;
+                WcTagText(tag, a.Item1, 15, a.Item2 ? CrtStyle.Bg : new Color(0.11f, 0.07f, 0f));
                 ax += w + 3f;
             }
 
@@ -486,6 +491,23 @@ namespace Arena
                 CrtKit.Dashed(dot, 2f, CrtStyle.Dim);
         }
 
+        /// A tag's text width: the pixel font's, or the lobby's small bold sans on a lobby screen (BreakLook.cs).
+        float WcTagWidth(string text, int crtSize) => breakSans ? Ui.TextWidth(text, SansSize(crtSize) - 1, true) + 4f : CrtUi.TitleWidth(text, crtSize);
+
+        /// An inverse-video tag's text (award tags, NEW).
+        void WcTagText(Rect r, string text, int crtSize, Color c)
+        {
+            if (breakSans)
+            {
+                Ui.Label(r, text, SansSize(crtSize) - 1, c, TextAnchor.MiddleCenter, true);
+                return;
+            }
+            bool was = Ui.CrtFont;
+            Ui.CrtFont = true;
+            Ui.Label(r, text, crtSize, c, TextAnchor.MiddleCenter, false);
+            Ui.CrtFont = was;
+        }
+
         /// A status chip's colour: picking orange, building violet, shopping gold, out looting the ink.
         static Color BreakChipColor(BreakStatus st) => st == BreakStatus.Picking ? new Color(1f, 0.54f, 0.24f) : st == BreakStatus.Building ? new Color(0.76f, 0.55f, 1f)
             : st == BreakStatus.Shopping ? CrtStyle.Gold : CrtStyle.Ink;
@@ -506,17 +528,17 @@ namespace Arena
         void DrawNextPanel(Rect r)
         {
             var ink = CrtStyle.Ink;
-            CrtKit.Dashed(r, 1f, ink.WithAlpha(0.45f));
+            LobbyKit.Panel(r, false, false);
             float x = r.x + 14f, y = r.y + 12f, w = r.width - 28f;
             int next = game.Hunt != null ? game.Wave + 1 : game.ShownWave + 1;  // (shown: a Campaign counts to 100)
             bool bossNext = game.BossNext;  // the boss after wave Wave comes before wave Wave + 1
-            HudCrt(new Rect(x, y, w, 18f), bossNext ? "NEXT: BOSS" : "NEXT: WAVE " + next, 18, CrtStyle.Dim);
+            LobbyKit.Heading(x, y - 10f, w, bossNext ? "Next: boss" : "Next: wave " + next, null, FxCalm, 13);
             y += 26f;
             if (bossNext)
             {
                 var d = Defs.Get(game.BossAt(game.Hunt != null ? next : game.Wave));
                 Ui.Dot(new Rect(x, y + 6f, 12f, 12f), d.Color.ToColor());
-                CrtUi.Title(new Rect(x + 22f, y, w - 22f, 26f), d.Name.ToUpperInvariant(), 26, CrtStyle.Gold, TextAnchor.MiddleLeft, FxCalm);
+                BreakTitle(new Rect(x + 22f, y, w - 22f, 26f), d.Name.ToUpperInvariant(), 26, CrtStyle.Gold, TextAnchor.MiddleLeft, FxCalm);
                 y += 28f;
                 HudCrt(new Rect(x, y, w, 20f), "A BOSS WAVE", 20, CrtStyle.Dim);
             }
@@ -541,10 +563,7 @@ namespace Arena
                     {
                         var chip = new Rect(r.xMax - 14f - 38f, y + 2f, 38f, 17f);
                         Ui.Fill(chip, CrtStyle.Gold);
-                        bool was = Ui.CrtFont;
-                        Ui.CrtFont = true;
-                        Ui.Label(chip, "NEW", 15, new Color(0.11f, 0.07f, 0f), TextAnchor.MiddleCenter, false);
-                        Ui.CrtFont = was;
+                        WcTagText(chip, "NEW", 15, new Color(0.11f, 0.07f, 0f));
                     }
                     y += step;
                 }
@@ -559,7 +578,7 @@ namespace Arena
             int steps = game.Hunt != null ? Mathf.Clamp(next - prev, 1, 10) : game.ShownEnd(next) - game.ShownEnd(prev) + 1;  // a run: the cycle's five (a Campaign's or a Quick Play's ten) waves and the boss
             int done = Mathf.Clamp(game.Hunt != null ? game.Wave - prev : game.ShownWave - game.ShownEnd(prev), 0, game.Hunt != null ? steps : steps - 1);
             string boss = Defs.Get(game.BossAt(next)).Name;
-            HudCrt(new Rect(r.x, r.y, r.width, 18f), "ROAD TO " + boss.ToUpperInvariant(), 18, CrtStyle.Dim);
+            LobbyKit.Heading(r.x, r.y - 10f, r.width, "Road to " + boss, null, FxCalm, 13);
             float gap = 4f, w = (r.width - gap * (steps - 1)) / steps;
             var ink = CrtStyle.Ink;
             for (int i = 0; i < steps; i++)
@@ -666,10 +685,13 @@ namespace Arena
             }
             var sr = new Rect(r.x + 280f, r.y + 10f, r.width - 280f - 350f, 26f);  // between the switch and the Ready key
             string st = status.ToUpperInvariant().Replace("…", "...");
-            bool was = Ui.CrtFont;
-            Ui.CrtFont = true;  // (measured in the CRT font it's drawn in)
-            st = LobbyKit.Truncate(st, 18, sr.width, false);
-            Ui.CrtFont = was;
+            if (!breakSans)
+            {
+                bool was = Ui.CrtFont;
+                Ui.CrtFont = true;  // (measured in the CRT font it's drawn in)
+                st = LobbyKit.Truncate(st, 18, sr.width, false);
+                Ui.CrtFont = was;
+            }
             HudCrt(sr, st, 18, frac > 0f ? ink : CrtStyle.Dim, TextAnchor.MiddleRight);
             var bar = new Rect(r.x, r.yMax - 4f, r.width, 10f);
             Ui.Fill(bar, new Color(1f, 1f, 1f, 0.08f));
