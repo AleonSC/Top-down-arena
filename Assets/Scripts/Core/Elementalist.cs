@@ -21,7 +21,7 @@ namespace Arena
         {
             // Tank
             new WeaponDef { Id = WeaponId.Flamethrower, Range = FtRangeOf, BotAlt = FlameBotAlt, Reach = 240f, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 0, Speed = 480f, Life = 0.4f, Damage = 3f, Grow = 0.25f, BotRange = 160f, ExtraDesc = "+50% damage and 25% more reach", Name = "Flamethrower", KeyLabel = "Flame-\nthrower", FireInterval = 0.06f,
-                Desc = "Primary Fire: Hold for a stream of fire that reaches your cursor and burns everything it touches; drag it round in front of you. Tap to send a burst of fire.\n\nAlternative Fire: The stream breaks off into a fireball you drag round with your cursor while you hold Fire; let go and it bursts.",
+                Desc = "Primary Fire: Hold for a stream of fire that reaches your cursor and burns everything it touches; drag it all the way round you. Tap to send a burst of fire.\n\nAlternative Fire: The stream breaks off into a fireball you drag round with your cursor while you hold Fire; let go and it bursts.",
                 Sound = Sfx.SpellFire },
             new WeaponDef { Id = WeaponId.FrostLance, Range = (g, p, w, x) => p.Def.BodyR + FlArcR * AreaMult(p) * (1f + 0.1f * x) * p.Stats.IceReachMult, BotAlt = FrostLanceBotAlt, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 1, Damage = 18f, Reach = 178f, BotRange = 160f, ExtraDesc = "20% more damage and 10% more reach", Name = "Frost Lance", FireInterval = 0.4f,
                 Desc = "Primary Fire: A five-step lance combo that chills, freezes, then shatters frozen enemies.\n\nAlternative Fire: Absolute Zero: a freezing burst around you.",
