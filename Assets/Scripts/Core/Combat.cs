@@ -445,6 +445,8 @@ namespace Arena
                     SteerCrane(b, dt);  // a Hundred Paper Cranes crane (host only: HundredPaperCranes.cs)
                 else if (b.ArrayBlade)
                     SteerArrayBlade(b, dt);  // a Runic Array blade (host only: Arcanist.cs)
+                else if (b.Kind == Defs.FireflyShot)
+                    SteerFirefly(b, dt);  // a Sprite Staff sprite fluttering to an enemy (host only: KitWeapons.cs)
                 else if (b.HomeOn != 0)
                     SteerSpear(b, dt);  // a Stonespear volley spear (host only: Stonespear.cs)
                 else if (b.Talisman)

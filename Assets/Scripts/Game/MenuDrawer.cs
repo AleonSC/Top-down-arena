@@ -853,7 +853,7 @@ namespace Arena
             new HowTo { Name = "Modifiers and perks", Icon = "snow", Color = new Color(0.65f, 0.92f, 1f), Intro = "Rules you set before a run, in the lobby.",
                 Tips = new[,] { { "Difficulty", "Easy to Nightmare, or Custom with every number on a slider. The host sets it.", "icon:ui_gear" },
                     { "Modifiers", "Rules for the whole run, like Glass Cannon or Hunted. Some make it easier. The host picks them.", "icon:ui_skull" },
-                    { "Perks", "Your own rules, picked in the lobby's Perks view: win a boss's Boss Hunt to unlock its perk. One slot to start, more as you win.", "icon:perk_bag" },
+                    { "Perks", "Your own rules, picked in the lobby's Perks tab: win a boss's Boss Hunt to unlock its perk. One slot to start, more as you win.", "icon:perk_bag" },
                     { "Paths", "With Simple Arena on, the host picks a path after each boss. More skulls: harder waves, better prize. The Bazaar has a shop.", "11" } } },
             new HowTo { Name = "Playing together", Icon = "link", Color = new Color(0.55f, 1f, 0.6f), Intro = "Up to three players, one hosting.",
                 Tips = new[,] { { "Co-op", "1 to 3 players: one hosts, the others join (Tailscale makes this easy).", "6" }, { "Reviving", "Stand by a downed ally to bring them back. Healers and some upgrades do it faster.", "3" },

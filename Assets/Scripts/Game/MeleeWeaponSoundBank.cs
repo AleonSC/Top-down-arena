@@ -21,7 +21,7 @@ namespace Arena
     {
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] MeleeWeaponsVolume() => new Sfx[] {
-            Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffJab, Sfx.RapierThrust, Sfx.RapierGuard,
+            Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffBeam, Sfx.RapierThrust, Sfx.RapierGuard,
             Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariWhirl, Sfx.KusariSnap, Sfx.BoStaffSlash, Sfx.BoStaffJab, Sfx.BoStaffSpin,
             Sfx.BoStaffShove, Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
             Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
@@ -78,10 +78,22 @@ namespace Arena
                 MwWhoosh(0.2f, 330f, 720f, 0.2f, 0.5f, attack: 0.05f, decay: 1.6f),
                 Tone(0.18f, S, 900f, 1400f, 0.04f, noise: 1f, lowpass: 0.6f, attack: 0.08f, decay: 2f),
                 Delay(MwWood(420f, 0.05f), 0.1f)), 0.38f)), 0.06f);
-            Set(Sfx.QuarterstaffJab, Finish(Mix(
-                MwWhoosh(0.08f, 500f, 1300f, 0.18f, 0.6f, attack: 0.005f, decay: 2.2f),
-                Delay(MwWood(560f, 0.12f), 0.05f),
-                Delay(Bell(0.35f, 1760f, 0.02f), 0.06f)), 0.4f), 0.06f);
+            // the Lantern Slam: a heavy downward rush, the iron-shod staff cracking the floor, and the lantern's bell ringing out
+            Set(Sfx.QuarterstaffSlam, Finish(Room(Mix(
+                MwWhoosh(0.14f, 420f, 150f, 0.2f, 0.4f, attack: 0.08f, decay: 1.3f),
+                Delay(MwThump(0.36f, 90f, 36f, 0.65f), 0.1f),
+                Delay(Tone(0.06f, S, 1600f, 500f, 0.14f, noise: 1f, lowpass: 0.55f, decay: 2.6f), 0.1f),
+                Delay(MwWood(300f, 0.1f), 0.1f),
+                Delay(Partials(0.9f, 880f, 0.05f, new[] { 1f, 1.5f, 2.01f, 3f }, new[] { 1f, 0.6f, 0.4f, 0.2f }, new[] { 1f, 0.7f, 0.5f, 0.3f }, 0.002f), 0.11f)), 0.25f), 0.6f), 0.1f);
+            // the Lighthouse: the lantern catching with a rising chime, then a warm humming chord that swells and fades with the beam
+            Set(Sfx.QuarterstaffBeam, Finish(Room(Mix(
+                Tone(0.25f, S, 300f, 900f, 0.05f, noise: 0.6f, lowpass: 0.5f, attack: 0.15f, decay: 1.4f),
+                Delay(Bell(0.8f, 1320f, 0.04f), 0.22f),
+                Delay(Tremolo(Mix(
+                    Tone(2.1f, S, 220f, 220f, 0.09f, attack: 0.08f, decay: 0.5f),
+                    Tone(2.1f, S, 330f, 331f, 0.06f, attack: 0.1f, decay: 0.5f),
+                    Tone(2.1f, T, 440f, 442f, 0.035f, lowpass: 0.4f, attack: 0.12f, decay: 0.6f),
+                    Tone(2.1f, S, 660f, 662f, 0.02f, noise: 0.3f, lowpass: 0.5f, attack: 0.2f, decay: 0.7f)), 7f, 0.25f), 0.22f)), 0.3f), 0.55f), 0.1f);
 
             // ---- Rapier: a thin, light fencing blade.
             Set(Sfx.RapierThrust, Takes(3, () => Finish(Mix(

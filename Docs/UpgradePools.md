@@ -166,7 +166,7 @@ sharpens what the weapon already does and doesn't repeat a general card (damage,
 | Warhammer | Quake Hammer | The slam circle is 20% wider and stuns 0.3 s longer |
 | Lance | Breacher | Breaching Thrust shoves 30% farther, and Impact damage is 50% higher |
 | Halberd | Long Haft | The blade reaches 15% farther and sweeps 20° wider |
-| Quarterstaff | Pilgrim's Staff | Each hit heals 1 more, and you can store 1 more Jab stack |
+| Quarterstaff | Pilgrim's Staff | Each hit heals 1 more, and Radiance fills 25% faster |
 | Lightbringer | Daybreak | The light gauge fills 30% faster and the Sunlance heals 30% more |
 | Censer | Thick Incense | Incense clouds are 30% bigger and last 2 s longer |
 | Twin Blades | Whirling Sabres | The thrown sabres follow the cursor 25% longer and hit 30% harder |
@@ -176,7 +176,7 @@ sharpens what the weapon already does and doesn't repeat a general card (damage,
 
 Built (owner approved all ten): in `Game.KnightCards`, each with `Weapons = { its weapon }`. Hooks: `Game.HammerR`
 (the slam and its charge outline, `WorldShots.cs`), the Breaching Thrust's `Knock` and `LanceBump` / `LanceWallImpact`,
-the Halberd's reach and `sweep`, the Quarterstaff's `HealPerHit` and `StaffCap`, `LightLanded` (`Player.LightCarry`
+the Halberd's reach and `sweep`, the Quarterstaff's `HealPerHit` and `StaffGainMult`, `LightLanded` (`Player.LightCarry`
 keeps the fraction) and `LandSunlance`, `AddZone` for every `ZoneKind.Incense` cloud, `HostTwinFang` and `FangHurt`,
 `TickRapier`'s grace and the Rapier's skewer cap,
 `KnuckleLockTarget` / `HostRocketDash` (and the reticle in `ArcKnucklesLook.cs`) and the Twin Hammer's stun.
