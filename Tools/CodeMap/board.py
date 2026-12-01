@@ -2,7 +2,8 @@
 """The code map board's data (the board itself is a published page; see HANDOFF §3).
 
   Tools/CodeMap/board.py seed [out.json]   every source file under Assets/Scripts with its CODEMAP group, its
-                                           CODEMAP line and the types it declares (default Tools/CodeMap/out/board.json)
+                                           CODEMAP line (else its first /// comment), a one-line summary of it
+                                           and the types it declares (default Tools/CodeMap/out/board.json)
   Tools/CodeMap/board.py plan state.json   the owner's edits (the board's saved state) as a Markdown plan, checked
                                            against the code as it is now
 
@@ -78,6 +79,31 @@ def types_of(path):
     return out
 
 
+def doc_comment(path):
+    """The file's first /// comment block (XML tags dropped), for files with no CODEMAP line of their own."""
+    run = []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        t = line.strip()
+        if t.startswith("///"):
+            run.append(t[3:].strip())
+        elif run:
+            break
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", " ".join(run))).strip()
+
+
+def short(d):
+    """A one-line summary of a description: no code ticks, no (asides), the first clause, about 110 characters."""
+    d = d.replace("`", "").replace("**", "")
+    prev = None
+    while prev != d:
+        prev, d = d, re.sub(r"\s*\([^()]*\)", "", d)
+    d = re.sub(r"\s+([:;,.])", r"\1", re.sub(r"\s+", " ", d)).strip()
+    d = re.split(r";\s|\.\s", d)[0].rstrip(":,. ")
+    if len(d) > 110:
+        d = d[:110].rsplit(" ", 1)[0].rstrip(":,;") + "…"
+    return d[:1].upper() + d[1:]
+
+
 def seed(out):
     groups, lead, named = codemap()
     files = []
@@ -88,7 +114,8 @@ def seed(out):
             full = os.path.join(dirpath, f)
             p = os.path.relpath(full, src)
             g, d = lead.get(p) or named.get(p) or (-1, "")
-            files.append({"p": p, "g": g, "d": d[:400], "n": sum(1 for _ in open(full, encoding="utf-8", errors="replace")),
+            d = d or doc_comment(full)
+            files.append({"p": p, "g": g, "d": d[:400], "s": short(d), "n": sum(1 for _ in open(full, encoding="utf-8", errors="replace")),
                           "t": types_of(full)})
     if any(f["g"] < 0 for f in files):
         groups.append("Not in CODEMAP")

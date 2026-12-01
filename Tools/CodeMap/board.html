@@ -70,6 +70,8 @@ main { flex: 1; min-height: 0; display: flex; }
 .card .menu { opacity: 0; }
 .card:hover .menu, .card:focus-within .menu { opacity: 1; }
 @media (hover: none) { .card .menu { opacity: 1; } }
+.sum { color: var(--muted); font-size: 11.5px; margin-top: 2px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; cursor: pointer; }
+.card.open .sum { -webkit-line-clamp: unset; }
 .desc { color: var(--muted); font-size: 11.5px; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card.open .desc { -webkit-line-clamp: unset; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
@@ -188,8 +190,8 @@ function groups() {
   return gs;
 }
 function files() {
-  const out = seed.files.map(f => ({ p: f.p, home: "g" + f.g, d: f.d, n: f.n, t: f.t, isNew: false }));
-  for (const [p, g] of Object.entries(st.newFiles)) out.push({ p, home: g, d: "", n: 0, t: [], isNew: true });
+  const out = seed.files.map(f => ({ p: f.p, home: "g" + f.g, d: f.d, s: f.s || "", n: f.n, t: f.t, isNew: false }));
+  for (const [p, g] of Object.entries(st.newFiles)) out.push({ p, home: g, d: "", s: "", n: 0, t: [], isNew: true });
   for (const f of out) f.g = st.fileGroup[f.p] || f.home;
   return out;
 }
@@ -307,6 +309,7 @@ function card(f, byPath) {
   return `<article class="${cls}" draggable="true" data-p="${esc(f.p)}">
     <div class="top"><span class="fname" title="${esc(f.p)}"><span class="dir">${esc(dir(f.p))}</span>${esc(rn || base(f.p))}${rn ? `<span class="was">${esc(base(f.p))}</span>` : ""}</span>
       <span class="lines">${f.isNew ? "new" : f.n}</span><button class="ic menu" type="button" data-act="fmenu" title="File options">⋯</button></div>
+    ${f.s && !full ? `<div class="sum" data-act="expand" title="${esc(f.d.replace(/`/g, ""))}">${esc(f.s)}</div>` : ""}
     ${f.d && full ? `<div class="desc" data-act="expand">${esc(f.d.replace(/`/g, ""))}</div>` : ""}
     ${chips ? `<div class="chips">${chips}</div>` : ""}
     ${tags ? `<div class="tags">${tags}</div>` : ""}
