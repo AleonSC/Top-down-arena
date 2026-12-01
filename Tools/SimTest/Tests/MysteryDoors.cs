@@ -270,6 +270,14 @@ static partial class Program
         float hpBefore = hp.Hp;
         for (int i = 0; i < 4; i++) typeof(Game).GetMethod("TickRelicGauntlets", flags).Invoke(g, new object[] { dt });
         Check(hp.Hp < hpBefore, "a laser hurts a player standing on it");
+        var offB = new List<RelicBeam>();
+        RelicGauntlet.Beams(gr, RelicGauntlet.LaserCycle - 1f, offB);
+        var onB = new List<RelicBeam>();
+        RelicGauntlet.Beams(gr, 1f, onB);
+        Check(!offB[0].Live && !offB[1].Live && offB[2].Live && onB.All(b => b.Live) && !RelicGauntlet.Touches(offB[0], (offB[0].A + offB[0].B) * 0.5f, 10f),
+            "the lasers go off every so often (rails and spinner half a cycle apart), and an off beam doesn't touch");
+        Check(RelicGauntlet.Taper(0f) == 0f && RelicGauntlet.Taper(0.5f) == 1f && !RelicGauntlet.Touches(onB[2], onB[2].A + (onB[2].B - onB[2].A).Normalized() * 2f + new V2(-(onB[2].B - onB[2].A).Normalized().Y, (onB[2].B - onB[2].A).Normalized().X) * 5f, 1f),
+            "a beam tapers to a point at its ends (its tip doesn't hurt beside it)");
         hp.Pos = hp.Disp = RelicGauntlet.RelicSpot(gr);
         hp.InvulnT = 0f; hpBefore = hp.Hp = hp.MaxHp;
         for (int i = 0; i < 4; i++) typeof(Game).GetMethod("TickRelicGauntlets", flags).Invoke(g, new object[] { dt });

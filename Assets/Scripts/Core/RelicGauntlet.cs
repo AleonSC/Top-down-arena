@@ -4,17 +4,20 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// A laser beam, as a segment in world px with a half width (the red line a gauntlet's emitters throw).
+    /// A laser beam, as a segment in world px with a half width at its thickest (the red line a gauntlet's emitters throw). It tapers to a point
+    /// at both ends (`RelicGauntlet.Taper`). Live: it's on and hurts; off, Since is how long ago it went out and Warm (0-1) its flicker back on.
     public struct RelicBeam
     {
         public V2 A, B;
         public float Half;
+        public bool Live;
+        public float Since, Warm;
     }
 
     /// The Relic Gauntlet (Docs/MysteryDoors.md, owner Nov 21): a mystery door's 3 cell hallway. Its middle cell holds a faction relic on a
     /// pedestal, its two outer cells are hazard cells (void pits, room turrets and moving lasers), its far end holds a chest. The room is
     /// marked by `Surprise == 1 + SurpriseShape.Gauntlet`, so every machine derives the pits, turrets and lasers from the room alone (no wire data,
-    /// but a clock: `Game.RelicGauntletClock`). Lasers hurt whoever touches them (`TickRelicGauntlets`, host). Look: Game/GauntletLook.cs.
+    /// but a clock: `Game.RelicGauntletClock`). Lasers hurt whoever touches them (`TickRelicGauntlets`, host) and go off every so often (`LaserCycle`). Look: Game/GauntletLook.cs.
     /// Layout in the room's own units: u along the hallway (0-1800), v across it (0-600); the near cell is 0-600, the relic cell 600-1200, the far cell 1200-1800.
     public static class RelicGauntlet
     {
@@ -22,6 +25,8 @@ namespace Arena
         public const float SweepPeriod = 4.4f, SpinPeriod = 7f;  // a sweep rail's there-and-back, the spinner's full turn (s)
         public const float BeamHalf = 6f, SpinArm = 270f;
         public const float HurtEvery = 0.7f;                     // a player touched by a beam is hurt at most this often
+        public const float LaserCycle = 7f, LaserOff = 2f, LaserWarm = 0.7f;  // each laser group: on for 5 s, off for 2 s (its last 0.7 s a harmless flicker)
+        public const float TaperEnd = 0.3f;                      // the share of a beam's half length (from each end) that narrows to a point
         public static float LaserDamage(int wave) => 10f + 0.6f * Math.Max(0, wave);
 
         public static byte Mark => (byte)(1 + (int)SurpriseShape.Gauntlet);
@@ -77,16 +82,47 @@ namespace Arena
             return k < 0.5f ? k * 2f : 2f - k * 2f;
         }
 
+        /// A beam's on/off state at clock time t; the rails and the spinner are half a cycle apart, so one group is always on.
+        static RelicBeam Power(RelicBeam b, float t, float phase)
+        {
+            float k = MathX.Fmod(t + phase, LaserCycle), on = LaserCycle - LaserOff;
+            b.Live = k < on;
+            b.Since = b.Live ? 0f : k - on;
+            b.Warm = k > LaserCycle - LaserWarm ? (k - (LaserCycle - LaserWarm)) / LaserWarm : 0f;
+            return b;
+        }
+
         /// The beams of one gauntlet at clock time t: two sweep rails in anti-phase across the near cell, a two armed spinner in the far cell.
         public static void Beams(ExpansionRoom r, float t, List<RelicBeam> to)
         {
             float a = 90f + 420f * Tri(t, SweepPeriod), b = 600f - a;
-            to.Add(new RelicBeam { A = ToWorld(r, a, 0f), B = ToWorld(r, a, Width), Half = BeamHalf });
-            to.Add(new RelicBeam { A = ToWorld(r, b, 0f), B = ToWorld(r, b, Width), Half = BeamHalf });
+            to.Add(Power(new RelicBeam { A = ToWorld(r, a, 0f), B = ToWorld(r, a, Width), Half = BeamHalf }, t, 0f));
+            to.Add(Power(new RelicBeam { A = ToWorld(r, b, 0f), B = ToWorld(r, b, Width), Half = BeamHalf }, t, 0f));
             float ang = t / SpinPeriod * MathX.Tau;
             V2 c = ToWorld(r, 1500f, 300f);
             V2 arm = new V2((float)Math.Cos(ang), (float)Math.Sin(ang)) * SpinArm;
-            to.Add(new RelicBeam { A = c - arm, B = c + arm, Half = BeamHalf });
+            to.Add(Power(new RelicBeam { A = c - arm, B = c + arm, Half = BeamHalf }, t, LaserCycle * 0.5f));
+        }
+
+        /// A beam's width along it (s 0-1 from A to B) as a share of its thickest: full in the middle, curving to a point at each end.
+        public static float Taper(float s)
+        {
+            float e = Math.Min(s, 1f - s) * 2f / TaperEnd;  // 0 at an end, 1 where the taper starts
+            if (e >= 1f)
+                return 1f;
+            float u = 1f - Math.Max(0f, e);
+            return 1f - u * u;
+        }
+
+        /// Whether a body of radius rad at p touches a live beam (its tapered shape: the thin tips hurt less far out).
+        public static bool Touches(RelicBeam b, V2 p, float rad)
+        {
+            if (!b.Live)
+                return false;
+            V2 ab = b.B - b.A;
+            float len2 = ab.X * ab.X + ab.Y * ab.Y;
+            float s = len2 > 0f ? Math.Max(0f, Math.Min(1f, ((p.X - b.A.X) * ab.X + (p.Y - b.A.Y) * ab.Y) / len2)) : 0f;
+            return p.DistanceToSegment(b.A, b.B) < b.Half * Taper(s) + rad;
         }
 
         /// The rail posts and the spinner's hub, for the look: (a, b) pairs of emitter ends and the hub.
@@ -140,7 +176,7 @@ namespace Arena
                     if (cd > 0f)
                         continue;
                     foreach (var b in beamBuf)
-                        if (p.Pos.DistanceToSegment(b.A, b.B) < b.Half + p.Def.HitR * 0.5f)
+                        if (RelicGauntlet.Touches(b, p.Pos, p.Def.HitR * 0.5f))
                         {
                             Damage(p, RelicGauntlet.LaserDamage(Wave), "Laser");
                             relicGauntletCd[p.Id] = RelicGauntlet.HurtEvery;
