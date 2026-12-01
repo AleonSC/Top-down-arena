@@ -937,7 +937,7 @@ namespace Arena
             LocalLanceStep(me, dt);  // the Lance's steps forward (Lance.cs)
             if (LocalLanceHook(me, aimAt, pressed))
                 return;  // the Lance's Hook & Haul (Lance.cs)
-            if (LocalHalberd(me, aimAt, pressed, released))
+            if (LocalHalberd(me, aimAt, pressed, released, dt))
                 return;  // the Halberd's Ground Rend, held (Halberd.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
                 return;  // the Bulwark Barrier's Brace, held, and its bash and steps moving you (BulwarkBarrier.cs)

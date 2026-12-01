@@ -633,6 +633,22 @@ static partial class Program
             Console.WriteLine("  ground rend tap: ahead took {0:0}; tap again inside the cooldown: dragging {1}, rends {2}", ahead.MaxHp - ahead.Hp, again, me.HbRends - rends1);
             Check(ahead.Hp < ahead.MaxHp, "a tap rends a short straight line out along the aim");
             Check(!again && me.HbRends == rends1, "a tap right after does nothing (cooldown)");
+            // A guest's own screen: a press inside the cooldown (which the host refuses) doesn't slow them and drag the blade.
+            var cg = s[1].Game;
+            var mine = cg.Me;
+            var oldWeapon = mine.Weapon;
+            mine.Weapon = me.Weapon;
+            var local = typeof(Game).GetMethod("LocalHalberd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Func<bool, bool> press = down => { local.Invoke(cg, new object[] { mine, mine.Pos, down, false, dt }); return mine.HbRend; };
+            mine.HbRend = true; press(false);  // (dragging, as the snapshot had it)
+            mine.HbRend = false; press(false);  // (the snapshot after the eruption: the blade came up)
+            bool inCd = press(true);
+            mine.HbRend = false;
+            for (int f = 0; f < 200; f++) press(false);
+            bool afterCd = press(true);
+            mine.HbRend = false; mine.HbRendCd = 0f; mine.Weapon = oldWeapon;
+            Console.WriteLine("  guest's own Ground Rend: a press inside the cooldown drags {0}, after it {1}", inCd, afterCd);
+            Check(!inCd && afterCd, "a guest's press inside the Rend cooldown doesn't slow them on their own screen; after it, it does at once");
         }
         s[0].Leave(""); s[1].Leave("");
     }

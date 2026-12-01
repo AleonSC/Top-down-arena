@@ -236,15 +236,26 @@ namespace Arena
 
         // --- Your own game ------------------------------------------------------------------------------------------
 
+        bool hbRendSeen;  // a guest: your blade was dragged last tick (LocalHalberd)
+
         /// Your own game, every tick: the weapon-action key's edges go to the host (the blade is dragged). True while the Halberd is out.
-        bool LocalHalberd(Player me, V2 aimAt, bool pressed, bool released)
+        bool LocalHalberd(Player me, V2 aimAt, bool pressed, bool released, float dt)
         {
             if (me.Weapon.Id != WeaponId.Halberd)
                 return false;
+            if (!IsHost)
+            {
+                // A guest's own guess at the host's RendCd (HbRendCd isn't sent): from the blade coming up, so a press
+                // the host will refuse doesn't slow you and drag the blade on your screen for a round trip.
+                me.HbRendCd = Math.Max(0f, me.HbRendCd - dt);
+                if (hbRendSeen && !me.HbRend)
+                    me.HbRendCd = RendCd / FireRate(me) - 0.1f;  // (a little slack for the host's own timer)
+                hbRendSeen = me.HbRend;
+            }
             if (pressed || released)
             {
                 byte kind = pressed ? WeaponAlt.RendOn : WeaponAlt.RendOff;
-                if (!IsHost && pressed && !me.Downed && me.StunT <= 0f)
+                if (!IsHost && pressed && !me.Downed && me.StunT <= 0f && me.HbRendCd <= 0f)
                     me.HbRend = true;  // (the slow starts at once on your own screen; the host's snapshot agrees)
                 else if (!IsHost && released)
                     me.HbRend = false;
