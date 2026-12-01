@@ -8,7 +8,8 @@ namespace Arena
     ///   Hemomancer   DartThrow (a wet thwip); EmbolusThrow (a heavy wet whoosh), EmbolusRecall (a slurp drawing them home);
     ///                LashCrack (a whip of blood cracking), LashSnap (a longer lash, a double crack, chain clinks), LashReap (chains reeled in).
     ///   Summoner     ChalkTap, ChalkScratch (chalk on stone, every 40 px drawn); GolemHurl (a stone growl and a heavy scrape);
-    ///                BoneGuardShot (two dry bone knocks), BoneWallThrow (a rattling bundle), BoneWallRise (femurs crunching up);
+    ///                BoneClubSwing, BoneClubCrush (the femur club's whooshes), BoneClubHit, BoneClubSmash (its hits),
+    ///                SkeletonSlash, BoneCrumble (a skeleton falls apart), BoneFuse (Ossuary Fusion), BoneColossusSlam;
     ///                SpriteShot (a fairy's three-note twinkle); WolfWhistleShot (a short whistle), WolfBark (a wolf joins), WolfHowl (the alpha);
     ///                ImpSend (an imp's cackle and a flame whoosh), ImpMerge (an infernal swell); BeeHatch (a buzz), BeeHarvest (a swarm
     ///                bursting out), HoneySpray (a sticky squirt); HiveCenserPour (censer clinks and a rising swarm), HiveCenserCall (a swarm surge).
@@ -19,7 +20,7 @@ namespace Arena
         {
             Sfx.ShurikenThrow, Sfx.SpiritFanGust, Sfx.NeedleFlick, Sfx.NeedleBloodlet, Sfx.OfudaThrow, Sfx.OfudaBlastThrow,
             Sfx.DartThrow, Sfx.EmbolusThrow, Sfx.EmbolusRecall, Sfx.LashCrack, Sfx.LashSnap, Sfx.ChalkScratch, Sfx.GolemHurl,
-            Sfx.BoneGuardShot, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
+            Sfx.BoneClubSwing, Sfx.BoneClubCrush, Sfx.BoneClubHit, Sfx.BoneClubSmash, Sfx.SpriteShot, Sfx.WolfWhistleShot, Sfx.ImpSend, Sfx.BeeHatch, Sfx.HoneySpray, Sfx.HiveCenserPour,
         };
 
         /// A layer made louder or quieter (in place).
@@ -178,26 +179,51 @@ namespace Arena
                 Delay(Tone(0.3f, S, 300f, 110f, 0.3f, noise: 1f, lowpass: 0.18f, attack: 0.03f, decay: 1.6f), 0.08f),
                 Delay(Tone(0.12f, S, 110f, 50f, 0.4f, lowpass: 0.2f, decay: 2.5f), 0.08f)), 0.15f), 0.6f), 0.1f);
 
-            // Bone Guard: a bone dart: two dry knocks and a short whoosh.
-            Set(Sfx.BoneGuardShot, Finish(Mix(
-                TwKnock(900f, 0.4f),
-                Delay(TwKnock(1250f, 0.3f), 0.035f),
-                Tone(0.1f, S, 700f, 350f, 0.1f, noise: 0.9f, lowpass: 0.35f, attack: 0.01f, decay: 1.8f)), 0.32f), 0.06f);
-
-            // Ossuary Wall thrown: a bundle of bones rattling through the air.
-            var rattle = new float[6][];
-            for (int i = 0; i < 6; i++)
-                rattle[i] = Delay(TwKnock(800f + (i * 137) % 600, 0.3f), 0.02f + i * 0.035f + (i % 2) * 0.01f);
-            Set(Sfx.BoneWallThrow, Finish(Mix(Mix(rattle),
-                Tone(0.3f, S, 500f, 250f, 0.2f, noise: 1f, lowpass: 0.25f, attack: 0.03f, decay: 1.4f)), 0.45f), 0.1f);
-
-            // The femurs punch up out of the floor: a low thud, a crunch and a clatter.
-            var clatter = new float[5][];
-            for (int i = 0; i < 5; i++)
-                clatter[i] = Delay(TwKnock(700f + i * 160f, 0.25f), 0.03f + i * 0.04f);
-            Set(Sfx.BoneWallRise, Finish(Room(Mix(Mix(clatter),
-                Tone(0.2f, S, 120f, 55f, 0.5f, noise: 0.3f, lowpass: 0.2f, decay: 2.2f),
-                TwGain(Crackle(0.3f, 26), 0.25f)), 0.12f), 0.55f), 0.12f);
+            // Bone Guard, the femur club: a sweep (a low whoosh with a bone creak), the Crush (a heavier, longer whoosh with a grunt of air).
+            Set(Sfx.BoneClubSwing, Finish(Mix(
+                Tone(0.16f, S, 520f, 210f, 0.3f, noise: 1f, lowpass: 0.22f, attack: 0.03f, decay: 1.5f),
+                Delay(TwKnock(620f, 0.12f), 0.02f)), 0.3f), 0.08f);
+            Set(Sfx.BoneClubCrush, Finish(Mix(
+                Tone(0.26f, S, 380f, 120f, 0.38f, noise: 1f, lowpass: 0.16f, attack: 0.08f, decay: 1.4f),
+                Tone(0.2f, W, 95f, 60f, 0.2f, lowpass: 0.1f, attack: 0.06f, decay: 1.6f),
+                Delay(TwKnock(520f, 0.14f), 0.05f)), 0.36f), 0.1f);
+            // A club hit (a dull bone thock) and the Crush landing (a deep crack and splintering).
+            Set(Sfx.BoneClubHit, Finish(Mix(
+                TwKnock(420f, 0.5f),
+                Tone(0.08f, W, 160f, 90f, 0.35f, lowpass: 0.25f, decay: 2.5f),
+                TwGain(Crackle(0.06f, 6), 0.15f)), 0.4f), 0.06f);
+            var splinter = new float[4][];
+            for (int i = 0; i < 4; i++)
+                splinter[i] = Delay(TwKnock(900f + i * 230f, 0.18f), 0.03f + i * 0.03f);
+            Set(Sfx.BoneClubSmash, Finish(Room(Mix(Mix(splinter),
+                TwKnock(300f, 0.6f),
+                Tone(0.18f, W, 120f, 48f, 0.5f, noise: 0.2f, lowpass: 0.15f, decay: 2.2f),
+                TwGain(Crackle(0.18f, 20), 0.25f)), 0.1f), 0.5f), 0.1f);
+            // A Skeleton Guard's slash: a short rib-blade swish and a click.
+            Set(Sfx.SkeletonSlash, Finish(Mix(
+                Tone(0.09f, S, 1400f, 600f, 0.18f, noise: 1f, lowpass: 0.45f, attack: 0.01f, decay: 1.8f),
+                Delay(TwKnock(1100f, 0.2f), 0.04f)), 0.24f), 0.05f);
+            // A skeleton falling apart: a clatter of bones tumbling to the floor.
+            var tumble = new float[7][];
+            for (int i = 0; i < 7; i++)
+                tumble[i] = Delay(TwKnock(650f + (i * 211) % 700, 0.26f - i * 0.02f), 0.02f + i * 0.05f + (i % 3) * 0.012f);
+            Set(Sfx.BoneCrumble, Finish(Room(Mix(Mix(tumble),
+                Tone(0.12f, W, 140f, 70f, 0.3f, lowpass: 0.2f, decay: 2.4f)), 0.12f), 0.55f), 0.12f);
+            // Ossuary Fusion: bones rattling in on a rising rush, then a low crunching knit and a hollow boom.
+            var rattleIn = new float[8][];
+            for (int i = 0; i < 8; i++)
+                rattleIn[i] = Delay(TwKnock(700f + (i * 157) % 650, 0.18f + i * 0.015f), 0.03f + i * 0.045f);
+            Set(Sfx.BoneFuse, Finish(Room(Mix(Mix(rattleIn),
+                Tone(0.45f, S, 180f, 700f, 0.18f, noise: 1f, lowpass: 0.2f, attack: 0.3f, decay: 0.8f),
+                Delay(Tone(0.4f, W, 70f, 42f, 0.5f, noise: 0.2f, lowpass: 0.12f, decay: 1.8f), 0.42f),
+                Delay(TwGain(Crackle(0.3f, 30), 0.3f), 0.4f)), 0.2f), 0.6f), 0.2f);
+            // The Bone Colossus's fist: a heavy thud into the floor, bones rattling with it.
+            Set(Sfx.BoneColossusSlam, Finish(Room(Mix(
+                Tone(0.3f, W, 85f, 38f, 0.7f, noise: 0.25f, lowpass: 0.12f, decay: 2f),
+                TwKnock(380f, 0.4f),
+                Delay(TwKnock(760f, 0.2f), 0.05f),
+                Delay(TwKnock(980f, 0.16f), 0.09f),
+                TwGain(Crackle(0.25f, 18), 0.25f)), 0.15f), 0.55f), 0.14f);
 
             // Sprite Staff: a firefly: a fairy's quick three-note twinkle over a shimmer.
             Set(Sfx.SpriteShot, Finish(Mix(
@@ -272,7 +298,7 @@ namespace Arena
                 TwBuzz(0.6f, 200f, 420f, 0.15f, 37f, attack: 0.25f, decay: 0.8f),
                 Delay(Bell(0.7f, 1560f, 0.08f), 0.02f)), 0.2f), 0.55f), 0.2f);
 
-            Jitter(0.12f, Sfx.ShurikenThrow, Sfx.NeedleFlick, Sfx.DartThrow, Sfx.BoneGuardShot, Sfx.WolfWhistleShot, Sfx.BeeHatch, Sfx.ChalkScratch, Sfx.WolfBark);
+            Jitter(0.12f, Sfx.ShurikenThrow, Sfx.NeedleFlick, Sfx.DartThrow, Sfx.BoneClubSwing, Sfx.BoneClubHit, Sfx.SkeletonSlash, Sfx.WolfWhistleShot, Sfx.BeeHatch, Sfx.ChalkScratch, Sfx.WolfBark);
         }
     }
 }

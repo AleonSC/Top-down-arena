@@ -1751,7 +1751,6 @@ namespace Arena
             TickBloodBlast(dt);  // BloodBlast.cs: Blood Blast's returning blood
             TickTide(dt);       // BloodBlast.cs: Crimson Tides gathering and rolling out
             TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, chill and Absolute Zero
-            TickBoneGuard(dt);  // BoneGuard.cs: marrow threads running out, Ossuary Walls landing
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place
             TickArcKnuckles(dt);  // ArcKnuckles.cs: an unused Counter Hammer fading
             TickSteelWalls(dt);  // Knight.cs: Greatsword crescents stopping bullets
@@ -1802,7 +1801,6 @@ namespace Arena
             KeepOffCovers();  // Deployable Cover (DeployableCover.cs): enemies can't walk through its plates
             KeepOffFoam(dt);  // Hazard Foam (HazardFoam.cs): enemies can't walk through it; they chew it, bosses plough through
             KeepOffGroveFences();  // Bamboo Grove's fence (BambooGrove.cs): enemies stay outside it
-            KeepOffOssuaryWalls(dt);  // the Bone Guard's Ossuary Wall (BoneGuard.cs): pushes enemies back, darts those against it
             KeepOffPhalanx();    // the Bone Phalanx's shields (BonePhalanx.cs)
             TickMinions(dt);
             TickTurrets(dt);  // Turret.cs: the Black Market's turrets shoot

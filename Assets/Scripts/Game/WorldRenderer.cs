@@ -173,6 +173,9 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.WolfWhistle)
                     DrawPackPips(p);  // WolfLook.cs
+            foreach (var p in game.Players.Values)
+                if (p.Weapon.Id == WeaponId.BoneGuard)
+                    DrawBoneHud(p);  // the skeleton charge and squad (BoneGuardLook.cs)
             if (game.Me != null && !game.Me.Downed && game.Me.ArrayT > 0f)
                 DrawArrayLock(game.Me, cursor, t);  // Runic Array's lock ring (ArcanistLook.cs)
             if (game.Me != null && game.Me.Kit == Kit.Arcanist)
@@ -450,6 +453,7 @@ namespace Arena
                 DrawBulwarkHeld(p, t);  // the Bulwark Barrier round your front half, and its Ram pips (BulwarkBarrierLook.cs)
                 DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)
                 DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
+                DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
                 DrawHammerIdle(p, t);  // the Warhammer held at the ready (MeleeLooks.cs)
                 DrawStunned(p, t);  // WardenLook.cs
                 DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)

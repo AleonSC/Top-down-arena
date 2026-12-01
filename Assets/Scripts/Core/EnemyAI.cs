@@ -527,7 +527,7 @@ namespace Arena
                 TickWind(e, dt);   // Wind.cs
                 TickChill(e, dt);  // Chill.cs
                 TickBleed(e, dt);  // KitWeapons.cs
-                TickBoneCage(e, dt);  // KitWeapons.cs
+                TickCage(e, dt);  // KitWeapons.cs
                 TickPoison(e, dt);  // Ninja.cs
                 TickNeedlesIn(e, dt);  // AcupunctureNeedles.cs
                 TickVenom(e, dt);   // Poison Dart (PoisonDart.cs)

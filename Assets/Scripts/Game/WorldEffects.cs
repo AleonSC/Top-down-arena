@@ -223,7 +223,11 @@ namespace Arena
             d[(int)FxKind.ShadowStep] = (fx, f, t) => DrawShadowStepFx(fx);  // ShadowStepLook.cs
             d[(int)FxKind.LeapSlam] = (fx, f, t) => DrawLeapSlamFx(fx);  // LeapSlamLook.cs
             d[(int)FxKind.LightCone] = (fx, f, t) => DrawLightConeFx(fx, f, t);
-            d[(int)FxKind.MarrowLink] = (fx, f, t) => DrawMarrowLinkFx(fx, f, t);  // BoneGuardLook.cs
+            d[(int)FxKind.BoneSwing] = (fx, f, t) => { };  // drawn with its swinger (DrawBoneGuard, BoneGuardLook.cs)
+            d[(int)FxKind.BoneRise] = (fx, f, t) => DrawBoneRiseFx(fx, f, t);  // BoneGuardLook.cs
+            d[(int)FxKind.BoneCrumble] = (fx, f, t) => DrawBoneCrumbleFx(fx, f, t);
+            d[(int)FxKind.BoneFuse] = (fx, f, t) => DrawBoneFuseFx(fx, f, t);
+            d[(int)FxKind.BoneSlam] = (fx, f, t) => DrawBoneSlamFx(fx, f, t);
             d[(int)FxKind.BloodCoat] = (fx, f, t) => DrawBloodCoatFx(fx, f, t);  // HemomancerLook.cs
             d[(int)FxKind.ArcTag] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcLink] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)

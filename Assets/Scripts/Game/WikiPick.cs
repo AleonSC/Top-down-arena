@@ -309,7 +309,7 @@ namespace Arena
         static void WikiStatusesOn(Enemy e, List<WikiEntry> into)
         {
             WikiStatusIf(e.Frozen, "Frozen", into);
-            WikiStatusIf(e.Caged, "Caged", into);
+            WikiStatusIf(e.BoneMarked, "Bone Mark", into);
             WikiStatusIf(e.Dazed, "Dazed", into);
             WikiStatusIf(e.Burning, "Burning", into);
             WikiStatusIf(e.Bleeding || e.BleedStacks > 0, "Bleeding", into);

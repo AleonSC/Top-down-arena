@@ -131,19 +131,16 @@ static partial class Program
             Check(me.Pos.DistanceTo(onWall) < 1f, "your own Blood Wall never pushes you (its health cost is the drain, as before)");
             typeof(Game).GetMethod("EndBloodWall", F).Invoke(g, new object[] { me });
             g.Zones.Clear();
-            // Ossuary Wall: the host throws one across the client.
-            me.Weapon = Defs.WeaponOf(WeaponId.BoneGuard); me.BoneWallCd = 0f;
+            // A Bone Guard's Skeleton Guard goes for another player.
+            me.Weapon = Defs.WeaponOf(WeaponId.BoneGuard);
             me.Pos = me.Disp = new V2(400f, 600f);
-            V2 at = new V2(620f, 600f);
-            typeof(Game).GetMethod("HostOssuaryWall", F).Invoke(g, new object[] { me, at });
-            tickIn((int)((Game.BoneWallFlight + 0.2f) / dt), new PlayerInput { AimAt = at });
+            V2 at = new V2(470f, 600f);
+            typeof(Game).GetMethod("RaiseSkeleton", F).Invoke(g, new object[] { me, 0 });
             them.Hp = them.MaxHp;
-            them.Pos = them.Disp = client.Game.Me.Pos = client.Game.Me.Disp = at;
             float hpO = them.Hp;
-            for (int i = 0; i < 90; i++) { them.InvulnT = 0f; me.Pos = me.Disp = new V2(400f, 600f); tickIn(1, new PlayerInput { AimAt = at }); }
-            Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.OssuaryWall) && them.Hp < hpO, "another player's Ossuary Wall darts you (" + (hpO - them.Hp).ToString("0.0") + ")");
-            Check(client.Game.Me.Pos.DistanceTo(at) > 8f, "...and pushes you off it (" + client.Game.Me.Pos.DistanceTo(at).ToString("0") + " px)");
-            g.Zones.Clear();
+            for (int i = 0; i < 150; i++) { them.InvulnT = 0f; me.Pos = me.Disp = new V2(400f, 600f); them.Pos = them.Disp = client.Game.Me.Pos = client.Game.Me.Disp = at; tickIn(1, new PlayerInput { AimAt = at }); }
+            Check(them.Hp < hpO, "another player's Skeleton Guard slashes you (" + (hpO - them.Hp).ToString("0.0") + ")");
+            g.Minions.Clear();
         }
 
         // Every weapon, fire and Alt, at a player: nothing throws, and most of them land.

@@ -125,7 +125,7 @@ namespace Arena
                 TickWet(s, dt);
                 TickBurn(s, dt);
                 TickBleed(s, dt);
-                TickBoneCage(s, dt);
+                TickCage(s, dt);
                 TickPoison(s, dt);
                 TickNeedlesIn(s, dt);
                 TickVenom(s, dt);
@@ -149,7 +149,7 @@ namespace Arena
                     KnockPlayer(q, s.KnockLeft, s.KnockLeft.Length * PvpStatus);
                 s.FrozenT = s.StunT = s.SlowT = s.SlowT2 = s.DazeT = s.GraspT = s.BsLiftT = 0f;  // (taken over: the player's own timers run them now)
                 if (s.CageT > dt)
-                    s.CageT = dt;  // (ends next tick, through TickBoneCage, so the cage's own immunity starts)
+                    s.CageT = dt;  // (ends next tick, through TickCage)
                 s.SlowMult = s.SlowMult2 = 1f;
                 s.KnockLeft = default(V2);
             }

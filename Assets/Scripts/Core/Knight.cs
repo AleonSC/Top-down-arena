@@ -52,6 +52,7 @@ namespace Arena
         public bool LightRadiant;     // a Radiant Noon: three times the healing, a ward on everyone in the ring
         public int LightWaves;        // Dawn's and Mercy's crescents of light
         public float LightWaveDmg;
+        public byte BoneStep;         // a Bone Guard combo step (1 Sweep, 2 Backhand, 3 Crush; BoneGuard.cs): its hits mark and charge
         public byte CenserStep;       // a Censer step (1-3; Censer.cs): its hits light Embers, and it leaves incense as it lands
         public byte LanceKind;        // a Lance step (1-4; Lance.cs): its hits are cued and spark, and what it shoves can Impact; Hook & Haul takes back one still winding up
         public float LanceAcross;     // the Lance's Wide Sweep: the way its swing bats what it hits (LanceKnockDir)
@@ -581,6 +582,8 @@ namespace Arena
                 TessenLanded(p, s, origin, hits.Count);  // Breeze, the healing, Tailwind and petals (TwinTessen.cs)
             if (s.KatanaMove > 0)
                 KatanaLanded(p, s, hits);  // each cut's look, a killing dash bringing the next step at once, the hit cue (Katana.cs)
+            if (s.BoneStep > 0)
+                BoneClubLanded(p, s, hits);  // marks and the skeleton charge (BoneGuard.cs)
             if (s.CenserStep > 0)
                 CenserLanded(p, s, hits.Count);  // Embers, the Benediction's bonus heal and the step's incense (Censer.cs)
             if (s.HealSpin > 0f)

@@ -476,6 +476,11 @@ namespace Arena
                 ResetCenserChain(p);  // Censer.cs
                 return;
             }
+            if (p.Weapon.Id == WeaponId.BoneGuard)
+            {
+                ResetBoneCombo(p);  // BoneGuard.cs
+                return;
+            }
             if (p.Weapon.Id == WeaponId.Lance)
             {
                 ResetLanceChain(p);  // Lance.cs

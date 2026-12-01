@@ -781,6 +781,7 @@ namespace Arena
             s.Float(ref p.SpinUp);
             s.Int(ref p.PreyId);
             s.Byte(ref p.PackKills);
+            s.Byte(ref p.BoneCharge);  // the Bone Guard's charge toward the next skeleton (BoneGuard.cs)
             s.Byte(ref p.Orbiters);
             s.Byte(ref p.Combo);
             SyncArcKnuckles(s, p);  // ArcKnuckles.cs
@@ -967,7 +968,7 @@ namespace Arena
                 e.Chilled = !e.Frozen && (e.FrostChill > 0 || e.IceSlowT > 0f);  // ice only (Chill.cs)
                 e.Slowed = slowed;
                 e.Bleeding = e.BleedT > 0f;
-                status = (byte)((e.Marked ? 1 : 0) | (e.Burning ? 2 : 0) | (e.Chilled ? 4 : 0) | (e.Frozen ? 8 : 0) | (e.Bleeding ? 16 : 0) | (e.Caged ? 32 : 0) | (e.Suppress >= SuppressShown ? 64 : 0) | (e.PoisonT > 0f ? 128 : 0));
+                status = (byte)((e.Marked ? 1 : 0) | (e.Burning ? 2 : 0) | (e.Chilled ? 4 : 0) | (e.Frozen ? 8 : 0) | (e.Bleeding ? 16 : 0) | (e.BoneMarked ? 32 : 0) | (e.Suppress >= SuppressShown ? 64 : 0) | (e.PoisonT > 0f ? 128 : 0));
                 bleedStacks = e.BleedStacks;
                 stars = e.StarsStuck;
                 needlesIn = e.NeedlesIn;
@@ -1115,7 +1116,7 @@ namespace Arena
                 e.Chilled = (status & 4) != 0;
                 e.Frozen = (status & 8) != 0;
                 e.Bleeding = (status & 16) != 0;
-                e.Caged = (status & 32) != 0;
+                e.BoneMarked = (status & 32) != 0;  // a Bone Guard mark (BoneGuard.cs)
                 e.Suppressed = (status & 64) != 0;
                 e.Poisoned = (status & 128) != 0;
                 e.BleedStacks = bleedStacks;

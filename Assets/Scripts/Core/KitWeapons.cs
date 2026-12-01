@@ -135,7 +135,6 @@ namespace Arena
                     b.Burst = 1;  // marks it as landing (MoveBullets)
                     break;
                 }
-                case WeaponId.BoneGuard:
                 case WeaponId.WolfWhistle:
                     SpawnBullet(Defs.BoneShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
                     break;
@@ -752,57 +751,12 @@ namespace Arena
                 p.Run.ShotsHit++;
         }
 
-        /// Bone Guard: darts stick in enemies; the third within BoneDartHold cages it (not bosses). Caged enemies
-        /// can't move or shoot, and the Skeleton Guards shoot at them instead of biting.
-        public const int BoneCageHits = 3;
-        public const float BoneDartHold = 3f, BoneCageTime = 1.5f, BoneCageImmune = 1f, GuardShotRange = 320f;
-
-        void BoneDartHit(Bullet b, Enemy e)
+        /// Host, every tick for each enemy: a hold (CageT) runs out, and a Bone Guard mark fades (BoneGuard.cs).
+        void TickCage(Enemy e, float dt)
         {
-            Player p;
-            if (b.Kind != Defs.BoneShot || !Players.TryGetValue(b.Owner, out p) || p.Weapon.Id != WeaponId.BoneGuard)
-                return;
-            LinkBoneDart(p, e);  // the Marrow Tether (BoneGuard.cs)
-            ApplyBoneDart(p, e);
-        }
-
-        /// Host: one Bone Guard dart sticks in `e` (a dart, or an Ossuary Wall it's pressed against); the third cages it.
-        void ApplyBoneDart(Player p, Enemy e)
-        {
-            if (e.Def.IsBoss || e.CageT > 0f || e.CageImmuneT > 0f)
-                return;
-            e.BoneDartT = BoneDartHold;
-            if (++e.BoneDarts < BoneCageHits)
-                return;
-            e.BoneDarts = 0;
-            e.CageT = BoneCageTime + p.Stats.CageBonusTime;  // (Ossuary: longer)
-            e.Caged = true;
-            BroadcastFx(FxKind.Ring, e.Pos, Defs.BulletColor(Defs.BoneShot), e.Radius + 16f, 0.3f, Sfx.Hit);
-            YankMarrow(e, e.CageT);  // threaded enemies are reeled in (BoneGuard.cs)
-        }
-
-        /// Host, every tick for each enemy: the darts fall out in time, and a cage breaks.
-        void TickBoneCage(Enemy e, float dt)
-        {
-            if (e.BoneDarts > 0 && (e.BoneDartT -= dt) <= 0f)
-                e.BoneDarts = 0;
-            e.CageImmuneT -= dt;
-            if (e.CageT > 0f && (e.CageT -= dt) <= 0f)
-            {
-                e.CageImmuneT = BoneCageImmune;
-                BroadcastFx(FxKind.Spark, e.Pos, Defs.BulletColor(Defs.BoneShot), e.Radius + 10f, 0.25f, Sfx.None);
-            }
-            e.Caged = e.CageT > 0f;
-        }
-
-        /// The nearest caged enemy a Skeleton Guard can shoot at, if any.
-        Enemy NearestCaged(V2 from)
-        {
-            Enemy best = null;
-            foreach (var e in Enemies.Values)
-                if (e.CageT > 0f && e.Hp > 0f && e.Pos.CloserThan(from, GuardShotRange) && (best == null || e.Pos.DistanceSq(from) < best.Pos.DistanceSq(from)))
-                    best = e;
-            return best;
+            if (e.CageT > 0f)
+                e.CageT -= dt;
+            TickBoneMark(e, dt);
         }
 
         /// The Golem Staff's boulder: how far it lands (from your centre, before Velocity Rounds) and how long it

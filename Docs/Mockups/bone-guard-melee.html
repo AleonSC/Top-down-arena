@@ -1,0 +1,618 @@
+<title>Bone Guard Melee</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;800&family=Barlow:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Field-manual look like the other mockups: one card per mechanic, looping canvases drawn top-down at game scale
+   (1 canvas px = 1 game px, a player is 18 px wide). Single dark look by choice: it mirrors the game. */
+:root {
+  --bg: #0a0d10; --panel: #11161b; --line: #242d36; --fg: #e7eef3; --muted: #92a1ad; --soft: #cfdae2;
+  --amber: #ffb547; --teal: #6fe3c4; --bone: #ece4cc; --soul: #9ff2d6;
+  --display: "Oxanium", system-ui, sans-serif; --body: "Barlow", system-ui, sans-serif; --data: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.55 var(--body); }
+.wrap { max-width: 1100px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 22px; }
+h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+h2 { font-size: 22px; font-weight: 800; letter-spacing: .03em; }
+p { margin: 0; max-width: 72ch; color: var(--soft); }
+.eyebrow { font: 600 11px var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--amber); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bar button { font: 600 12px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--soft); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+.bar button[aria-pressed="true"] { color: var(--bg); background: var(--amber); border-color: var(--amber); }
+.bar button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.concept { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; }
+.head { display: grid; gap: 4px; }
+.tag { font: 800 13px var(--display); letter-spacing: .12em; color: var(--teal); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+figcaption { font: 600 11px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+canvas { width: 100%; max-width: 100%; aspect-ratio: 1 / 1; background: #070910; border: 1px solid var(--line); border-radius: 8px; display: block; cursor: pointer; }
+canvas.wide { aspect-ratio: 2 / 1; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 15px; }
+dt { font: 600 11px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+dd { margin: 0; color: var(--soft); min-width: 0; }
+.num { font-family: var(--data); font-size: 13px; color: var(--bone); }
+@media (max-width: 480px) { dl { grid-template-columns: 1fr; } dt { padding-top: 6px; } }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Tank · Summoner · weapon rework</div>
+    <h1>Bone Guard, melee</h1>
+    <p>The darts become a femur club. Three swings, the last shoves; every hit marks the enemy for your skeletons and charges the next one. Alt fuses your skeletons into one Bone Colossus. Click a canvas to pause it.</p>
+  </header>
+
+  <div class="bar" role="group" aria-label="Playback speed">
+    <button type="button" data-speed="1" aria-pressed="true">1× speed</button>
+    <button type="button" data-speed="0.35" aria-pressed="false">Slow-mo 0.35×</button>
+  </div>
+
+  <section class="concept">
+    <div class="head"><span class="tag">MODELS</span><h2>Club, skeleton, colossus</h2>
+      <p>Left to right: today's skeleton, the new Skeleton Guard (cracked skull, soul-lit eyes, ribs, scapula buckler, rib-blade, walk cycle), the Bone Colossus, and three club shapes to choose from.</p></div>
+    <figure><canvas class="wide" data-scene="M" width="720" height="360" aria-label="Model sheet: old skeleton, new skeleton, Bone Colossus and three bone weapons"></canvas><figcaption>Model sheet · zoomed 3× / 1.6× / 2.4×</figcaption></figure>
+  </section>
+
+  <section class="concept">
+    <div class="head"><span class="tag">FIRE · BONE COMBO</span><h2>Sweep, backhand, crushing shove</h2>
+      <p>Hits mark enemies (teal rune). Six hits fill the charge ring round your feet and a skeleton claws up out of the floor, then goes for the marked.</p></div>
+    <div class="pair">
+      <figure><canvas data-scene="F1" width="360" height="360" aria-label="Three-hit combo with marks and a summon"></canvas><figcaption>Fire · 3-hit combo → marks → summon</figcaption></figure>
+      <figure><canvas data-scene="F2" width="360" height="360" aria-label="Charge stops at three skeletons and resumes when one dies"></canvas><figcaption>Fire · 0 → 3 skeletons, charge locks, one dies, charge resumes</figcaption></figure>
+    </div>
+    <dl>
+      <dt>Combo</dt><dd><span class="num">12 · 12 · 20</span> dmg, 60 px reach, <span class="num">0.32 s</span> a swing; hit 3 shoves <span class="num">60 px</span> (not bosses or heavies). The combo resets after <span class="num">0.8 s</span> without a swing.</dd>
+      <dt>Mark</dt><dd>Each hit marks for <span class="num">4 s</span>. Skeletons pick marked enemies first and deal <span class="num">+25%</span> to them.</dd>
+      <dt>Charge</dt><dd><span class="num">6</span> hits summon a skeleton (each enemy hit counts). Start at <span class="num">0</span>, max <span class="num">3</span>; at max the ring locks grey until one dies. Skeleton: <span class="num">90 HP</span>, slash <span class="num">10</span>, blocks shots.</dd>
+    </dl>
+  </section>
+
+  <section class="concept">
+    <div class="head"><span class="tag">ALT · OSSUARY FUSION</span><h2>Fuse the squad into a Bone Colossus</h2>
+      <p>Alt drags every skeleton to your cursor and fuses them; the Colossus's health is the sum of what they had left. While it stands, Alt feeds it your new skeletons, adding their health.</p></div>
+    <div class="pair">
+      <figure><canvas data-scene="A1" width="360" height="360" aria-label="Three skeletons fuse into a Bone Colossus"></canvas><figcaption>Alt · fuse 3 → Colossus (HP = sum)</figcaption></figure>
+      <figure><canvas data-scene="A2" width="360" height="360" aria-label="A new skeleton is fused into the Colossus, raising its health"></canvas><figcaption>Alt again · feed it a skeleton (+HP, grows)</figcaption></figure>
+    </div>
+    <dl>
+      <dt>Colossus</dt><dd>One at most, made only by Alt. Slam <span class="num">35</span> in <span class="num">50 px</span> every <span class="num">1.4 s</span>, goes for marked enemies, blocks shots. Does not count toward the 3, so charge keeps building.</dd>
+      <dt>Alt</dt><dd>Cooldown <span class="num">6 s</span>; no skeletons: nothing happens, no cooldown. Each skeleton fed also grows it a little (size caps at 1.5×).</dd>
+    </dl>
+  </section>
+</div>
+
+<script>
+(() => {
+const TAU = Math.PI * 2, PI = Math.PI;
+const BONE = '#ece4cc', BONE2 = '#a8997a', BONE3 = '#6f6450', SOCK = '#1a1410', ENE = '#e0584a', ENE2 = '#5e1d1a',
+      SOUL = '#9ff2d6', TEAL = '#6fe3c4', AMB = '#ffb547', BUL = '#ff8a3d', PL = '#6fe3c4', BG = '#070910', RUST = '#8a5a3c';
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eo = t => 1 - Math.pow(1 - cl(t), 3), eio = t => { t = cl(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+const lp = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
+const caption = (t, list) => { let s = ''; for (const [at, txt] of list) if (t >= at) s = txt; return s; };
+
+/* ---------- primitives ---------- */
+function floor(c, w = 360, h = 360) {
+  c.fillStyle = BG; c.fillRect(0, 0, w, h);
+  c.strokeStyle = 'rgba(255,255,255,.035)'; c.lineWidth = 1;
+  for (let i = 30; i < w; i += 30) { c.beginPath(); c.moveTo(i + .5, 0); c.lineTo(i + .5, h); c.stroke(); }
+  for (let i = 30; i < h; i += 30) { c.beginPath(); c.moveTo(0, i + .5); c.lineTo(w, i + .5); c.stroke(); }
+}
+function shadow(c, x, y, r, al = .4) { c.fillStyle = `rgba(0,0,0,${al})`; c.beginPath(); c.ellipse(x + 2, y + 4, r, r * .6, 0, 0, TAU); c.fill(); }
+function glowDot(c, x, y, r, col, al) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(159,242,214,0)'); c.globalAlpha = al; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1; }
+
+/* The femur club, drawn along +x from the grip (0,0). kind: 0 femur club, 1 jawbone cleaver, 2 spine flail */
+function weapon(c, kind = 0, k = 1) {
+  c.save(); c.scale(k, k); c.lineCap = 'round';
+  if (kind === 0) {
+    c.strokeStyle = BONE3; c.lineWidth = 5.4; c.beginPath(); c.moveTo(0, 0); c.lineTo(22, 0); c.stroke();
+    c.strokeStyle = BONE; c.lineWidth = 4; c.beginPath(); c.moveTo(-1, 0); c.lineTo(22, 0); c.stroke();
+    c.fillStyle = BONE; c.beginPath(); c.arc(25, -2.6, 4.2, 0, TAU); c.arc(25, 2.8, 4, 0, TAU); c.fill();
+    c.strokeStyle = BONE2; c.lineWidth = 1; c.beginPath(); c.arc(25, -2.6, 4.2, -2.2, .6); c.arc(25, 2.8, 4, -.6, 2.2); c.stroke();
+    c.fillStyle = BONE2; c.beginPath(); c.arc(-1.5, 0, 3, 0, TAU); c.fill();
+    c.strokeStyle = RUST; c.lineWidth = 1.2; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(2 + i * 2, -2.4); c.lineTo(3.4 + i * 2, 2.4); c.stroke(); }
+    c.fillStyle = BONE; for (const [x, y] of [[18, -2.6], [14, 2.6], [20, 2.4]]) { c.beginPath(); c.moveTo(x - 1.4, y); c.lineTo(x, y + Math.sign(y) * 3.4); c.lineTo(x + 1.4, y); c.fill(); }
+  } else if (kind === 1) {
+    c.strokeStyle = RUST; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-2, 0); c.lineTo(8, 0); c.stroke();
+    c.fillStyle = BONE; c.strokeStyle = BONE2; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(6, -2); c.quadraticCurveTo(18, -9, 30, -5); c.quadraticCurveTo(26, 2, 6, 3); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#fffaf0'; for (let i = 0; i < 6; i++) { const x = 11 + i * 3.2; c.beginPath(); c.moveTo(x, 1.6 - i * .5); c.lineTo(x + 1.4, 4.4 - i * .5); c.lineTo(x + 2.8, 1.4 - i * .5); c.fill(); }
+  } else {
+    c.strokeStyle = RUST; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-2, 0); c.lineTo(7, 0); c.stroke();
+    for (let i = 0; i < 5; i++) { const x = 9 + i * 3.6, y = Math.sin(i * .9) * 1.6; c.fillStyle = i % 2 ? BONE2 : BONE; c.beginPath(); c.ellipse(x, y, 2, 2.6, 0, 0, TAU); c.fill(); }
+    c.fillStyle = BONE; c.beginPath(); c.arc(30, 0, 5.2, 0, TAU); c.fill();
+    c.fillStyle = SOCK; c.beginPath(); c.arc(32.4, -1.9, 1.3, 0, TAU); c.arc(32.4, 1.9, 1.3, 0, TAU); c.fill();
+    c.fillStyle = BONE; for (const a of [-1.2, 1.2, 2.4, -2.4]) { c.beginPath(); c.moveTo(30 + Math.cos(a - .3) * 5, Math.sin(a - .3) * 5); c.lineTo(30 + Math.cos(a) * 8.5, Math.sin(a) * 8.5); c.lineTo(30 + Math.cos(a + .3) * 5, Math.sin(a + .3) * 5); c.fill(); }
+  }
+  c.restore();
+}
+
+/* The player with the club. wa = club angle (absolute), raise = 0..1 shortens the club (held overhead). */
+function player(c, x, y, a, wa, o = {}) {
+  shadow(c, x, y, 10);
+  c.save(); c.translate(x, y);
+  const hand = { x: Math.cos(wa) * 8, y: Math.sin(wa) * 8 };
+  c.save(); c.translate(hand.x, hand.y); c.rotate(wa); c.scale(1 - (o.raise || 0) * .45, 1); weapon(c, o.kind || 0); c.restore();
+  c.rotate(a);
+  c.fillStyle = '#1d2a31'; c.strokeStyle = PL; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 9, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = PL; c.beginPath(); c.moveTo(9, 0); c.lineTo(4.5, -3.2); c.lineTo(4.5, 3.2); c.fill();
+  c.restore();
+}
+/* Swing trail: a fading wedge behind the club between angles a0 → a1 (progress f). */
+function trail(c, x, y, a0, a1, f, al = 1) {
+  if (f <= 0 || al <= 0) return;
+  const cur = lerp(a0, a1, f), back = lerp(a0, a1, Math.max(0, f - .55)), dir = a1 > a0 ? 1 : -1;
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const u0 = lerp(back, cur, i / n), u1 = lerp(back, cur, (i + 1) / n);
+    c.fillStyle = `rgba(236,228,204,${.32 * al * (i + 1) / n})`;
+    c.beginPath(); c.arc(x, y, 40, u0, u1, dir < 0); c.arc(x, y, 16, u1, u0, dir > 0); c.closePath(); c.fill();
+  }
+  c.strokeStyle = `rgba(255,250,240,${.8 * al})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 40, Math.min(back, cur), Math.max(back, cur)); c.stroke();
+}
+
+function enemy(c, x, y, a, o = {}) {
+  const r = o.r || 10;
+  shadow(c, x, y, r + 1);
+  c.save(); c.translate(x, y); c.rotate(a);
+  c.fillStyle = o.dead ? '#2a1918' : ENE2; c.strokeStyle = ENE; c.lineWidth = 2;
+  c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = '#ffd9a8'; c.fillRect(r * .4, -r * .45, 3, 2); c.fillRect(r * .4, r * .25, 3, 2);
+  if (o.flash > 0) { c.fillStyle = `rgba(255,255,255,${o.flash * .8})`; c.beginPath(); c.arc(0, 0, r + .5, 0, TAU); c.fill(); }
+  c.restore();
+}
+/* Mark: a rotating teal rune ring with a tiny skull sigil above. */
+function mark(c, x, y, t, al, r = 15) {
+  if (al <= 0) return;
+  c.save(); c.translate(x, y); c.globalAlpha = al;
+  c.rotate(t * 1.4); c.strokeStyle = SOUL; c.lineWidth = 1.4;
+  for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(0, 0, r, i * TAU / 3 + .2, i * TAU / 3 + 1.7); c.stroke(); c.beginPath(); c.moveTo(Math.cos(i * TAU / 3 + 1.95) * (r - 3), Math.sin(i * TAU / 3 + 1.95) * (r - 3)); c.lineTo(Math.cos(i * TAU / 3 + 1.95) * (r + 3), Math.sin(i * TAU / 3 + 1.95) * (r + 3)); c.stroke(); }
+  c.rotate(-t * 1.4);
+  const by = -r - 9 + Math.sin(t * 4) * 1.2;
+  glowDot(c, 0, by, 9, 'rgba(159,242,214,.5)', al);
+  c.globalAlpha = al; c.fillStyle = SOUL; c.beginPath(); c.arc(0, by, 3.6, 0, TAU); c.fill(); c.fillRect(-2.2, by + 2, 4.4, 2.4);
+  c.fillStyle = BG; c.beginPath(); c.arc(-1.3, by - .2, .9, 0, TAU); c.arc(1.3, by - .2, .9, 0, TAU); c.fill();
+  c.restore();
+}
+
+/* New Skeleton Guard. o: walk (phase), swing (0..1), rise (0..1), crumble (0..1), k (scale), hp */
+function skel(c, x, y, a, o = {}) {
+  const k = o.k || 1, rise = o.rise === undefined ? 1 : o.rise, cr = o.crumble || 0;
+  if (rise <= 0) return;
+  if (cr > 0) { bonePile(c, x, y, a, cr, k); return; }
+  shadow(c, x, y, 9 * k * rise, .4 * rise);
+  c.save(); c.translate(x, y); c.scale(k * lerp(.55, 1, rise), k * lerp(.55, 1, rise)); c.rotate(a);
+  c.globalAlpha = cl(rise * 1.6);
+  const w = o.walk || 0, st = Math.sin(w) * 3.4, sw = o.swing === undefined ? -1 : o.swing;
+  c.lineCap = 'round';
+  // feet
+  c.fillStyle = BONE2; c.beginPath(); c.ellipse(-2 + st, -4, 2.4, 1.5, 0, 0, TAU); c.ellipse(-2 - st, 4, 2.4, 1.5, 0, 0, TAU); c.fill();
+  // pelvis + spine
+  c.strokeStyle = BONE2; c.lineWidth = 2.2; c.beginPath(); c.arc(-5, 0, 3.6, PI * .55, PI * 1.45); c.stroke();
+  c.strokeStyle = BONE; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-6, 0); c.lineTo(3, 0); c.stroke();
+  c.fillStyle = BONE; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-5 + i * 2.2, 0, .9, 0, TAU); c.fill(); }
+  // ribs
+  c.strokeStyle = BONE; c.lineWidth = 1.2;
+  for (let i = 0; i < 4; i++) { const bx = 2 - i * 1.9, sp = 5.2 - i * .5; c.beginPath(); c.moveTo(bx, 0); c.quadraticCurveTo(bx - 1, -sp, bx - 3, -sp + .6); c.moveTo(bx, 0); c.quadraticCurveTo(bx - 1, sp, bx - 3, sp - .6); c.stroke(); }
+  // soul spark in the chest
+  glowDot(c, -.5, 0, 4, 'rgba(159,242,214,.8)', .5 + Math.sin((o.t || 0) * 6) * .2);
+  // clavicle
+  c.strokeStyle = BONE; c.lineWidth = 1.8; c.beginPath(); c.moveTo(3, -6.4); c.lineTo(3.5, 6.4); c.stroke();
+  // left arm: scapula buckler
+  const la = -st * .08;
+  c.save(); c.translate(3, -6.4); c.rotate(la);
+  c.strokeStyle = BONE2; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, 0); c.lineTo(5, -1.2); c.stroke();
+  c.fillStyle = BONE2; c.strokeStyle = BONE; c.lineWidth = 1; c.beginPath(); c.moveTo(4, -5); c.lineTo(9, -2.5); c.lineTo(8.4, 1.6); c.lineTo(4.4, 2.6); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle = BONE3; c.beginPath(); c.moveTo(5, -3.6); c.lineTo(8.2, 0); c.stroke();
+  c.restore();
+  // right arm: rib-blade
+  const bladeA = sw < 0 ? .5 + st * .05 : lerp(1.5, -1.1, eo(sw));
+  c.save(); c.translate(3.5, 6.4); c.rotate(bladeA - .5);
+  c.strokeStyle = BONE2; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, 0); c.lineTo(5, .8); c.stroke();
+  c.translate(5, .8); c.rotate(-.3);
+  c.strokeStyle = RUST; c.lineWidth = 2; c.beginPath(); c.moveTo(-1, 0); c.lineTo(2, 0); c.stroke();
+  c.fillStyle = BONE; c.beginPath(); c.moveTo(2, -1.4); c.quadraticCurveTo(9, -2.6, 15, 0); c.quadraticCurveTo(9, 1.4, 2, 1.4); c.closePath(); c.fill();
+  c.restore();
+  if (sw >= 0 && sw < 1) { c.strokeStyle = `rgba(255,250,240,${.7 * (1 - sw)})`; c.lineWidth = 1.6; c.beginPath(); c.arc(4, 6, 17, lerp(1.2, -.9, eo(sw)) - .6, lerp(1.2, -.9, eo(sw)) + .4); c.stroke(); }
+  // skull
+  c.fillStyle = BONE; c.beginPath(); c.ellipse(5.4, 0, 4.4, 4.8, 0, 0, TAU); c.fill();
+  c.fillStyle = BONE2; c.beginPath(); c.ellipse(9.3, 0, 1.6, 2.6, 0, 0, TAU); c.fill();   // jaw
+  c.fillStyle = '#fffaf0'; c.fillRect(10.2, -1.6, .9, 1); c.fillRect(10.2, -.3, .9, 1); c.fillRect(10.2, 1, .9, 1);
+  c.strokeStyle = BONE3; c.lineWidth = .8; c.beginPath(); c.moveTo(3, -3.6); c.lineTo(4.4, -1.6); c.lineTo(3.6, -.6); c.stroke(); // crack
+  c.fillStyle = SOCK; c.beginPath(); c.arc(7.6, -1.9, 1.35, 0, TAU); c.arc(7.6, 1.9, 1.35, 0, TAU); c.fill();
+  c.globalAlpha = cl(rise * 1.6) * (o.eyes === undefined ? 1 : o.eyes);
+  glowDot(c, 7.9, -1.9, 3.2, 'rgba(159,242,214,.95)', .8); glowDot(c, 7.9, 1.9, 3.2, 'rgba(159,242,214,.95)', .8);
+  c.fillStyle = SOUL; c.beginPath(); c.arc(7.9, -1.9, .75, 0, TAU); c.arc(7.9, 1.9, .75, 0, TAU); c.fill();
+  c.restore();
+  if (o.hp !== undefined) hpBar(c, x, y - 17 * k, 20, o.hp, 1);
+}
+/* Today's skeleton (for the before/after) */
+function oldSkel(c, x, y, a, k) {
+  c.save(); c.translate(x, y); c.scale(k, k); c.rotate(a);
+  c.strokeStyle = BONE2; c.lineWidth = 1.6; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-9, 0); c.lineTo(0, 0); c.stroke();
+  for (let i = 0; i < 3; i++) { const bx = -2 - i * 2.6; c.beginPath(); c.moveTo(bx, 0); c.quadraticCurveTo(bx - 1, -5, bx - 3, -5.5); c.moveTo(bx, 0); c.quadraticCurveTo(bx - 1, 5, bx - 3, 5.5); c.stroke(); }
+  c.fillStyle = BONE; c.beginPath(); c.arc(2, 0, 4.6, 0, TAU); c.fill();
+  c.fillStyle = SOCK; c.beginPath(); c.arc(4, -1.8, 1.3, 0, TAU); c.arc(4, 1.8, 1.3, 0, TAU); c.fill();
+  c.restore();
+}
+function bonePile(c, x, y, a, f, k = 1) {
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const ba = a + i * 2.4, r = (3 + (i % 4) * 2.4) * eo(f) * k, bx = x + Math.cos(ba) * r, by = y + Math.sin(ba) * r;
+    c.save(); c.translate(bx, by); c.rotate(ba * 1.7 + f * 3 * (i % 2 ? 1 : -1)); c.globalAlpha = 1 - seg(f, .7, 1) * .6;
+    c.strokeStyle = i === 0 ? BONE : BONE2; c.lineWidth = i === 0 ? 3 : 1.6; c.lineCap = 'round';
+    if (i === 0) { c.fillStyle = BONE; c.beginPath(); c.arc(0, 0, 3.6 * k, 0, TAU); c.fill(); c.fillStyle = SOCK; c.beginPath(); c.arc(1.4, -1.2, .9, 0, TAU); c.arc(1.4, 1.2, .9, 0, TAU); c.fill(); }
+    else { c.beginPath(); c.moveTo(-3 * k, 0); c.lineTo(3 * k, 0); c.stroke(); }
+    c.restore();
+  }
+  c.globalAlpha = 1;
+}
+/* Bone Colossus. o: k (size), slam (0..1), walk, t */
+function colossus(c, x, y, a, o = {}) {
+  const k = o.k || 1, w = o.walk || 0, st = Math.sin(w) * 5, t = o.t || 0, form = o.form === undefined ? 1 : o.form;
+  shadow(c, x, y, 22 * k, .5);
+  c.save(); c.translate(x, y); c.scale(k * form, k * form); c.rotate(a); c.lineCap = 'round';
+  // feet
+  c.fillStyle = BONE2; c.beginPath(); c.ellipse(-5 + st, -9, 5, 3, 0, 0, TAU); c.ellipse(-5 - st, 9, 5, 3, 0, 0, TAU); c.fill();
+  // spine plates + tail
+  c.strokeStyle = BONE2; c.lineWidth = 3; c.beginPath(); c.moveTo(-20, Math.sin(t * 3) * 2); c.quadraticCurveTo(-14, 0, -6, 0); c.stroke();
+  c.fillStyle = BONE; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-16 + i * 4, -2.4); c.lineTo(-14 + i * 4, -5.4); c.lineTo(-12 + i * 4, -2.4); c.fill(); }
+  // pelvis
+  c.strokeStyle = BONE2; c.lineWidth = 4; c.beginPath(); c.arc(-8, 0, 7, PI * .6, PI * 1.4); c.stroke();
+  // ribcage with soul core
+  const pulse = .6 + Math.sin(t * 5) * .2;
+  glowDot(c, 0, 0, 16, 'rgba(159,242,214,.9)', pulse);
+  c.fillStyle = SOUL; c.beginPath(); c.arc(0, 0, 3.4 + Math.sin(t * 5), 0, TAU); c.fill();
+  c.strokeStyle = BONE; c.lineWidth = 2.4;
+  for (let i = 0; i < 5; i++) { const bx = 7 - i * 3.4, sp = 12 - i * 1.1; c.beginPath(); c.moveTo(bx, 0); c.quadraticCurveTo(bx - 2, -sp, bx - 6, -sp + 1.4); c.moveTo(bx, 0); c.quadraticCurveTo(bx - 2, sp, bx - 6, sp - 1.4); c.stroke(); }
+  c.strokeStyle = BONE; c.lineWidth = 3; c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.stroke();
+  // shoulders: a fused skull pauldron on each side
+  for (const s of [-1, 1]) {
+    c.fillStyle = BONE2; c.beginPath(); c.ellipse(8, s * 15, 5.6, 6.4, 0, 0, TAU); c.fill();
+    c.fillStyle = BONE; c.beginPath(); c.arc(9, s * 15, 4.2, 0, TAU); c.fill();
+    c.fillStyle = SOCK; c.beginPath(); c.arc(11.2, s * 15 - 1.5, 1, 0, TAU); c.arc(11.2, s * 15 + 1.5, 1, 0, TAU); c.fill();
+    glowDot(c, 11.4, s * 15, 3, 'rgba(159,242,214,.7)', .5);
+  }
+  // arms + fists (right arm slams)
+  const sl = o.slam === undefined ? -1 : o.slam;
+  for (const s of [-1, 1]) {
+    const reach = s > 0 && sl >= 0 ? (sl < .5 ? lerp(10, 4, eo(sl * 2)) : lerp(4, 26, eo((sl - .5) * 4))) : 12 + (s * st) * .4;
+    const ex = 12 + reach, ey = s * (19 - (s > 0 && sl >= 0 && sl < .5 ? 3 : 0));
+    c.strokeStyle = BONE2; c.lineWidth = 4.2; c.beginPath(); c.moveTo(9, s * 17); c.lineTo(ex - 4, ey); c.stroke();
+    c.strokeStyle = BONE; c.lineWidth = 2.2; c.beginPath(); c.moveTo(9, s * 17); c.lineTo(ex - 4, ey); c.stroke();
+    c.fillStyle = BONE; c.beginPath(); c.arc(ex, ey, 5.4, 0, TAU); c.fill();
+    c.fillStyle = BONE2; for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(ex + 3.6, ey - 3 + j * 3, 1.5, 0, TAU); c.fill(); }
+  }
+  // head: horned skull
+  c.fillStyle = BONE2; c.beginPath(); c.moveTo(14, -6); c.quadraticCurveTo(10, -16, 2, -17); c.quadraticCurveTo(9, -12, 11, -5); c.fill();
+  c.beginPath(); c.moveTo(14, 6); c.quadraticCurveTo(10, 16, 2, 17); c.quadraticCurveTo(9, 12, 11, 5); c.fill();
+  c.fillStyle = BONE; c.beginPath(); c.ellipse(16, 0, 7, 7.4, 0, 0, TAU); c.fill();
+  c.fillStyle = BONE2; c.beginPath(); c.ellipse(22.4, 0, 2.6, 4.2, 0, 0, TAU); c.fill();
+  c.fillStyle = SOCK; c.beginPath(); c.arc(19.4, -3, 2, 0, TAU); c.arc(19.4, 3, 2, 0, TAU); c.fill();
+  glowDot(c, 19.8, -3, 6, 'rgba(159,242,214,.95)', .9); glowDot(c, 19.8, 3, 6, 'rgba(159,242,214,.95)', .9);
+  c.fillStyle = SOUL; c.beginPath(); c.arc(19.8, -3, 1.1, 0, TAU); c.arc(19.8, 3, 1.1, 0, TAU); c.fill();
+  c.restore();
+}
+function hpBar(c, x, y, w, f, al, grow = 0) {
+  c.globalAlpha = al;
+  c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(x - w / 2 - 1, y - 1, w + 2, 5);
+  c.fillStyle = TEAL; c.fillRect(x - w / 2, y, w * cl(f), 3);
+  if (grow > 0) { c.fillStyle = `rgba(255,250,240,${grow})`; c.fillRect(x - w / 2, y, w * cl(f), 3); }
+  c.globalAlpha = 1;
+}
+/* Charge ring at the feet: 6 segments. locked: grey with a bar across. */
+function chargeRing(c, x, y, n, locked, pop = 0) {
+  for (let i = 0; i < 6; i++) {
+    const a0 = -PI / 2 + i * TAU / 6 + .07, a1 = a0 + TAU / 6 - .14;
+    c.strokeStyle = locked ? 'rgba(146,161,173,.45)' : i < n ? TEAL : 'rgba(111,227,196,.16)'; c.lineWidth = 3;
+    c.beginPath(); c.arc(x, y, 16, a0, a1); c.stroke();
+  }
+  if (locked) { c.fillStyle = 'rgba(146,161,173,.9)'; c.font = '600 9px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText('MAX', x, y + 29); c.textAlign = 'left'; }
+  if (pop > 0) ring(c, x, y, 16 + (1 - pop) * 14, pop, SOUL, 2);
+}
+function ring(c, x, y, r, al, col = BONE, w = 2) { if (al <= 0) return; c.strokeStyle = col; c.globalAlpha = al; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); c.globalAlpha = 1; }
+function spark(c, x, y, age, col = BONE, s = 1) {
+  if (age < 0 || age > .3) return; const f = age / .3;
+  c.strokeStyle = col; c.globalAlpha = 1 - f; c.lineWidth = 1.6;
+  for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + .4, r1 = (3 + f * 6) * s, r2 = (7 + f * 10) * s; c.beginPath(); c.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); c.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); c.stroke(); }
+  c.globalAlpha = 1;
+}
+function dmg(c, x, y, txt, age, col = AMB) {
+  if (age < 0 || age > .8) return;
+  c.globalAlpha = 1 - age / .8; c.fillStyle = col; c.font = '600 12px "IBM Plex Mono", monospace'; c.textAlign = 'center';
+  c.fillText(txt, x, y - 16 - age * 22); c.globalAlpha = 1; c.textAlign = 'left';
+}
+function cursor(c, x, y) { c.strokeStyle = AMB; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.moveTo(x - 10, y); c.lineTo(x - 3, y); c.moveTo(x + 3, y); c.lineTo(x + 10, y); c.moveTo(x, y - 10); c.lineTo(x, y - 3); c.moveTo(x, y + 3); c.lineTo(x, y + 10); c.stroke(); }
+function hud(c, tag, alt, cap) {
+  c.font = '800 11px Oxanium, sans-serif';
+  const w = c.measureText(tag).width + 14;
+  c.fillStyle = alt ? AMB : PL; c.fillRect(10, 10, w, 18); c.fillStyle = BG; c.fillText(tag, 17, 23);
+  if (cap) {
+    c.font = '600 12px Barlow, sans-serif'; const cw = c.measureText(cap).width + 16;
+    c.fillStyle = 'rgba(10,13,16,.85)'; c.fillRect(10, 330, cw, 20); c.fillStyle = '#e7eef3'; c.fillText(cap, 18, 344);
+  }
+}
+/* Skeleton slots, top right: n filled of max, plus a colossus pip */
+function slots(c, n, max = 3, col = 0) {
+  for (let i = 0; i < max; i++) {
+    const x = 296 + i * 18, y = 20;
+    c.globalAlpha = i < n ? 1 : .22; c.fillStyle = BONE; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.fill(); c.fillRect(x - 3.6, y + 3, 7.2, 4);
+    c.fillStyle = SOCK; c.beginPath(); c.arc(x - 2.2, y, 1.5, 0, TAU); c.arc(x + 2.2, y, 1.5, 0, TAU); c.fill();
+  }
+  c.globalAlpha = 1;
+  if (col) { c.fillStyle = SOUL; c.font = '800 10px Oxanium, sans-serif'; c.textAlign = 'right'; c.fillText('COLOSSUS', 350, 42); c.textAlign = 'left'; }
+}
+/* Summon: cracks + dirt, then the skeleton claws up */
+function summonFx(c, x, y, f) {
+  if (f <= 0 || f >= 1.4) return;
+  const a = cl(1.4 - f);
+  c.strokeStyle = `rgba(159,242,214,${.6 * a})`; c.lineWidth = 1.4;
+  for (let i = 0; i < 6; i++) { const ca = i * TAU / 6 + .3, r = 14 * eo(f * 2); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(ca) * r, y + Math.sin(ca) * r * .8); c.lineTo(x + Math.cos(ca + .3) * r * 1.2, y + Math.sin(ca + .3) * r); c.stroke(); }
+  glowDot(c, x, y, 20, 'rgba(159,242,214,.7)', .5 * a);
+  c.fillStyle = `rgba(111,100,80,${a})`;
+  for (let i = 0; i < 8; i++) { const da = i * .8, r = 6 + f * 22; c.beginPath(); c.arc(x + Math.cos(da) * r, y + Math.sin(da) * r - Math.sin(f * PI) * 6, 1.4, 0, TAU); c.fill(); }
+}
+
+/* ---------- combo timing shared by F1/F2 ---------- */
+const SW = [ // [start, dur, from, to] relative angles; third is a slam
+  [0, .2, -1.3, 1.3], [.32, .2, 1.3, -1.3], [.64, .26, -.1, .05]
+];
+/* Club angle + trail for a combo starting at t0 facing `face`. Returns {wa, raise, trailFn, hits[]} */
+function combo(t, t0, face) {
+  const u = t - t0;
+  let wa = face + .9, raise = 0, tr = null;
+  if (u >= 0 && u < 1.15) {
+    if (u < SW[1][0]) { const f = eo(seg(u, 0, .2)); wa = face + lerp(-1.3, 1.3, f); tr = [face - 1.3, face + 1.3, seg(u, 0, .2), 1 - seg(u, .2, .32)]; }
+    else if (u < SW[2][0] - .08) { const f = eo(seg(u, .32, .52)); wa = face + lerp(1.3, -1.3, f); tr = [face + 1.3, face - 1.3, seg(u, .32, .52), 1 - seg(u, .52, .6)]; }
+    else if (u < .78) { wa = face - lerp(1.3, 2.4, eo(seg(u, .56, .78))); raise = seg(u, .56, .78); }
+    else { const f = eo(seg(u, .78, .88)); wa = face + lerp(-2.4, 0, f); raise = 1 - f; if (u > .88) { wa = face; raise = 0; } }
+  }
+  return { wa, raise, tr };
+}
+
+/* ---------- scenes ---------- */
+const scenes = {};
+
+/* F1: combo, marks, a summon, the skeleton goes for the marked */
+scenes.F1 = { L: 6.4, draw(c, t) {
+  floor(c);
+  const P = { x: 120, y: 182 }, face = 0, T0 = .7;
+  const base = [{ x: 166, y: 150 }, { x: 172, y: 184 }, { x: 163, y: 216 }];
+  const hitT = [], k = [];
+  const E = base.map((b, i) => {
+    const ea = ang(P, b), approach = 1 - eo(seg(t, 0, .6));
+    // hit times: swing 1 passes the enemy, swing 2 passes it back, slam lands at .84
+    const rel = ea - face, h1 = T0 + .2 * cl((rel + 1.3) / 2.6), h2 = T0 + .32 + .2 * cl((1.3 - rel) / 2.6), h3 = T0 + .84;
+    hitT.push([h1, h2, h3]);
+    const sh = eo(seg(t, h3, h3 + .35)) * 60;
+    return { x: b.x + Math.cos(ea) * (sh + approach * 40), y: b.y + Math.sin(ea) * (sh + approach * 40), a: ea + PI, ea };
+  });
+  // charge: hits so far
+  const allHits = hitT.flat().sort((a, b) => a - b);
+  const nHit = allHits.filter(h => t >= h).length;
+  const summonAt = allHits[5], charge = nHit >= 6 ? nHit - 6 : nHit;
+  const S0 = { x: 92, y: 140 };
+  // skeleton: rises after summon, then runs to marked E[0], slashes
+  const sRise = seg(t, summonAt + .05, summonAt + .65);
+  const tgt = E[0], run = eo(seg(t, 2.3, 3.0)), sPos = lp(S0, { x: tgt.x - 18, y: tgt.y - 6 }, run);
+  const slashes = [3.15, 3.6, 4.05, 4.5];
+  // floor fx under everyone
+  summonFx(c, S0.x, S0.y, (t - summonAt) / .7);
+  if (t > T0 + .84 && t < T0 + 1.3) { const f = seg(t, T0 + .84, T0 + 1.3); c.strokeStyle = `rgba(236,228,204,${.7 * (1 - f)})`; c.lineWidth = 3; c.beginPath(); c.arc(P.x, P.y, 30 + f * 70, -.75, .75); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.arc(P.x, P.y, 22 + f * 55, -.6, .6); c.stroke(); }
+  // enemies + marks
+  E.forEach((e, i) => {
+    const lastHit = Math.max(...hitT[i].filter(h => t >= h), -9);
+    let fl = cl(1 - (t - lastHit) / .15);
+    slashes.forEach(s => { if (i === 0 && t >= s + .1 && t < s + .25) fl = Math.max(fl, 1 - (t - s - .1) / .15); });
+    enemy(c, e.x, e.y, e.a, { flash: fl });
+    if (t >= hitT[i][0]) mark(c, e.x, e.y, t, cl((t - hitT[i][0]) / .15));
+  });
+  // skeleton
+  if (t > summonAt) {
+    let sw = -1; for (const s of slashes) if (t >= s && t < s + .3) sw = (t - s) / .3;
+    const aim = run > 0 ? ang(sPos, tgt) : -.4;
+    skel(c, sPos.x, sPos.y, aim, { rise: sRise, walk: t * 14 * (run > 0 && run < 1 ? 1 : 0), swing: sw, t });
+  }
+  // player + club
+  const cb = combo(t, T0, face);
+  if (cb.tr) trail(c, P.x, P.y, cb.tr[0], cb.tr[1], cb.tr[2], cb.tr[3]);
+  player(c, P.x, P.y, face, cb.wa, { raise: cb.raise });
+  chargeRing(c, P.x, P.y, charge, false, cl(1 - (t - summonAt) / .4) * (t >= summonAt ? 1 : 0));
+  // numbers + sparks
+  E.forEach((e, i) => hitT[i].forEach((h, j) => { spark(c, e.x, e.y, t - h, j === 2 ? AMB : BONE, j === 2 ? 1.3 : 1); dmg(c, e.x, e.y, j === 2 ? '20' : '12', t - h); }));
+  slashes.forEach(s => { spark(c, E[0].x, E[0].y, t - s - .1, SOUL); dmg(c, E[0].x + 8, E[0].y, '12', t - s - .1, SOUL); });
+  slots(c, t >= summonAt ? 1 : 0);
+  hud(c, 'FIRE', false, caption(t, [[0, 'Enemies close in'], [T0, 'Sweep · backhand · each hit marks'], [summonAt, '6 hits: a skeleton claws up'], [T0 + .84, 'Hit 3 crushes and shoves 60 px'], [2.3, 'It goes for the marked: +25%']]));
+} };
+
+/* F2: charge 0 → 3, locks at max, one dies, charge resumes. A heavy Brute soaks hits (heavies aren't shoved). */
+scenes.F2 = { L: 9, draw(c, t) {
+  floor(c);
+  const P = { x: 118, y: 196 }, B = { x: 168, y: 192 }, face = ang(P, B);
+  const combos = [.3, 1.3, 2.3, 3.3, 4.3, 5.3, 6.3, 7.3];   // each combo: 3 hits on the Brute
+  const hits = []; combos.forEach(c0 => hits.push(c0 + .1, c0 + .42, c0 + .84));
+  const deathAt = 6.0;
+  // walk through the hits: charge 6 per skeleton, none while at 3
+  let charge = 0, n = 0; const summons = []; let lockedHits = [];
+  for (const h of hits) {
+    if (h > t) break;
+    const alive = n - (h > deathAt + .3 ? 1 : 0);
+    if (alive >= 3) { lockedHits.push(h); continue; }
+    charge++; if (charge === 6) { charge = 0; n++; summons.push(h); }
+  }
+  const alive = n - (t > deathAt + .3 ? 1 : 0), locked = alive >= 3;
+  const spots = [{ x: 150, y: 140 }, { x: 205, y: 150 }, { x: 200, y: 238 }, { x: 150, y: 244 }];
+  // brute
+  const lastHit = Math.max(...hits.filter(h => t >= h), -9);
+  enemy(c, B.x, B.y, PI, { r: 17, flash: cl(1 - (t - lastHit) / .15) });
+  mark(c, B.x, B.y, t, cl((t - hits[0]) / .15), 22);
+  c.fillStyle = 'rgba(224,88,74,.85)'; c.font = '600 9px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText('HEAVY', B.x, B.y + 34); c.textAlign = 'left';
+  // a shot kills skeleton 2 (index 1)
+  if (t > deathAt - .5 && t < deathAt) { const f = seg(t, deathAt - .5, deathAt); const from = { x: 360, y: 120 }, p = lp(from, spots[1], f); c.fillStyle = BUL; c.beginPath(); c.arc(p.x, p.y, 4, 0, TAU); c.fill(); }
+  summons.forEach((s, i) => {
+    const sp = spots[i], dead = i === 1 && t > deathAt;
+    summonFx(c, sp.x, sp.y, (t - s) / .7);
+    const sw = ((t * 1.6 + i * .37) % 1);
+    skel(c, sp.x, sp.y, ang(sp, B), { rise: seg(t, s + .05, s + .6), swing: t > s + .7 ? sw : -1, t, crumble: dead ? seg(t, deathAt, deathAt + .5) : 0 });
+  });
+  if (t > deathAt) spark(c, spots[1].x, spots[1].y, t - deathAt, BUL, 1.4);
+  const cb = combo(t, Math.max(...combos.filter(c0 => c0 <= t), -9), face);
+  if (cb.tr) trail(c, P.x, P.y, cb.tr[0], cb.tr[1], cb.tr[2], cb.tr[3]);
+  player(c, P.x, P.y, face, cb.wa, { raise: cb.raise });
+  const lastSum = summons.length ? summons[summons.length - 1] : -9;
+  chargeRing(c, P.x, P.y, charge, locked, t >= lastSum ? cl(1 - (t - lastSum) / .4) : 0);
+  hits.forEach(h => { if (h <= t) { spark(c, B.x - 14, B.y, t - h); dmg(c, B.x, B.y - 8, lockedHits.includes(h) ? '12' : '12', t - h, lockedHits.includes(h) ? '#92a1ad' : AMB); } });
+  slots(c, alive);
+  hud(c, 'FIRE', false, caption(t, [[0, 'Start with 0 skeletons'], [summons[0] || 99, '6 hits → 1'], [summons[2] || 99, '3 of 3: the ring locks, no charge'], [deathAt, 'One falls…'], [deathAt + .6, '…and the charge picks up again']]));
+} };
+
+/* A1: three skeletons fuse into the Colossus at the cursor */
+scenes.A1 = { L: 7.2, draw(c, t) {
+  floor(c);
+  const P = { x: 96, y: 186 }, C = { x: 208, y: 178 }, E = { x: 292, y: 176 };
+  const S = [{ x: 150, y: 120, hp: 1 }, { x: 132, y: 250, hp: .9 }, { x: 214, y: 236, hp: .55 }];
+  const ALT = 1.1, PULL = [1.25, 1.95], FORM = [2.0, 2.8];
+  const hpSum = 90 + 81 + 50;
+  // enemy
+  const eHit = [3.9, 5.3];
+  const eAt = { x: E.x - eo(seg(t, 0, 3.5)) * 20, y: E.y };
+  enemy(c, eAt.x, eAt.y, PI, { flash: Math.max(...eHit.map(h => t >= h ? cl(1 - (t - h) / .2) : 0)) });
+  mark(c, eAt.x, eAt.y, t, 1);
+  // threads + skeletons being dragged
+  S.forEach((s, i) => {
+    const f = eio(seg(t, PULL[0] + i * .08, PULL[1]));
+    if (t > ALT && f < 1) { c.strokeStyle = `rgba(159,242,214,${.7 * (1 - f)})`; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.lineDashOffset = -t * 30; c.beginPath(); c.moveTo(C.x, C.y); c.lineTo(lerp(s.x, C.x, f), lerp(s.y, C.y, f)); c.stroke(); c.setLineDash([]); }
+    if (f < .85) {
+      const sw = t < ALT ? ((t * 1.3 + i * .4) % 1) : -1, p = lp(s, C, f);
+      skel(c, p.x, p.y, ang(s, t < ALT ? eAt : C) + f * 6, { t, swing: sw, k: 1 - f * .5, hp: t < ALT ? s.hp : undefined });
+    }
+  });
+  // vortex of bones
+  if (t > PULL[0] + .4 && t < FORM[1] + .1) {
+    const v = seg(t, PULL[0] + .4, FORM[0] + .2), out = 1 - seg(t, FORM[0] + .3, FORM[1]);
+    glowDot(c, C.x, C.y, 40, 'rgba(159,242,214,.7)', .6 * v * out);
+    for (let i = 0; i < 18; i++) {
+      const a = i * 1.7 + t * (5 + i % 3), r = (8 + (i % 5) * 5) * (1 - v * .5) + 4;
+      c.save(); c.translate(C.x + Math.cos(a) * r, C.y + Math.sin(a) * r * .8); c.rotate(a * 2); c.globalAlpha = v * out;
+      c.strokeStyle = i % 3 ? BONE2 : BONE; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-3.5, 0); c.lineTo(3.5, 0); c.stroke(); c.restore();
+    }
+    c.globalAlpha = 1;
+  }
+  // colossus
+  if (t > FORM[0] + .2) {
+    const form = eo(seg(t, FORM[0] + .2, FORM[1])), walk = seg(t, 3.0, 3.6);
+    const pos = lp(C, { x: eAt.x - 40, y: eAt.y }, eo(walk));
+    let sl = -1; for (const h of eHit) if (t >= h - .5 && t < h + .3) sl = (t - (h - .5)) / .8;
+    colossus(c, pos.x, pos.y, ang(pos, eAt), { form, t, walk: walk > 0 && walk < 1 ? t * 9 : 0, slam: sl });
+    if (t < FORM[1] + .3) ring(c, C.x, C.y, 26 + seg(t, FORM[1] - .2, FORM[1] + .3) * 40, 1 - seg(t, FORM[1] - .2, FORM[1] + .3), SOUL, 3);
+    hpBar(c, pos.x, pos.y - 34, 44, form, form);
+    if (form > .9) { c.globalAlpha = cl((t - FORM[1]) / .3); c.fillStyle = SOUL; c.font = '600 10px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText(`${hpSum} HP`, pos.x, pos.y - 39); c.textAlign = 'left'; c.globalAlpha = 1; }
+    eHit.forEach(h => { if (t >= h) { const f = seg(t, h, h + .4); ring(c, eAt.x - 6, eAt.y, 10 + f * 40, 1 - f, BONE, 3); spark(c, eAt.x, eAt.y, t - h, AMB, 1.4); dmg(c, eAt.x, eAt.y, '35', t - h); } });
+  }
+  if (t > ALT - .3 && t < FORM[1]) cursor(c, C.x, C.y);
+  if (t > ALT && t < ALT + .35) ring(c, P.x, P.y, 14 + (t - ALT) * 60, 1 - (t - ALT) / .35, AMB, 2);
+  player(c, P.x, P.y, ang(P, C), ang(P, C) + .9);
+  chargeRing(c, P.x, P.y, t < ALT ? 2 : 2, false);
+  slots(c, t < PULL[1] ? 3 : 0, 3, t > FORM[1]);
+  hud(c, t < ALT ? 'FIRE' : 'ALT', t >= ALT, caption(t, [[0, '3 skeletons, some hurt (90 · 81 · 50)'], [ALT, 'Alt: drag them to the cursor'], [FORM[0], 'They fuse…'], [FORM[1], `Bone Colossus: ${hpSum} HP, the sum`], [3.7, 'Slams the marked, 35 in 50 px']]));
+} };
+
+/* A2: the Colossus stands; a new skeleton is summoned and fed into it */
+scenes.A2 = { L: 6.8, draw(c, t) {
+  floor(c);
+  const P = { x: 92, y: 200 }, K = { x: 210, y: 176 }, S = { x: 120, y: 132 };
+  const SUM = .4, ALT = 2.1, PULL = [2.2, 2.9], ABS = 2.95;
+  const hp0 = 160, max0 = 221, add = 90;
+  const fed = t > ABS;
+  const hp = fed ? hp0 + add * eo(seg(t, ABS, ABS + .5)) : hp0, max = fed ? max0 + add * eo(seg(t, ABS, ABS + .5)) : max0;
+  const kk = 1 + (fed ? .08 * eo(seg(t, ABS, ABS + .5)) : 0);
+  // enemies the colossus slams
+  const E = { x: 268, y: 196 }, sl = (t % 2.2) / 2.2;
+  enemy(c, E.x, E.y, PI, { flash: sl > .45 && sl < .55 ? 1 : 0 }); mark(c, E.x, E.y, t, 1);
+  // small skeleton
+  summonFx(c, S.x, S.y, (t - SUM) / .7);
+  const f = eio(seg(t, PULL[0], PULL[1]));
+  if (t > SUM && f < .95) {
+    if (t > ALT) { c.strokeStyle = `rgba(159,242,214,${.8 * (1 - f)})`; c.lineWidth = 1.6; c.setLineDash([4, 4]); c.lineDashOffset = -t * 30; c.beginPath(); c.moveTo(K.x, K.y); c.lineTo(lerp(S.x, K.x, f), lerp(S.y, K.y, f)); c.stroke(); c.setLineDash([]); }
+    const p = lp(S, K, f);
+    skel(c, p.x, p.y, ang(S, K) + f * 5, { rise: seg(t, SUM + .05, SUM + .6), t, k: 1 - f * .5, hp: t < ALT ? 1 : undefined });
+  }
+  // colossus
+  colossus(c, K.x, K.y, ang(K, E), { k: kk, t, slam: sl < .4 ? -1 : (sl - .4) / .6 * 1.0 });
+  if (sl > .5 && sl < .9) { const g = (sl - .5) / .4; ring(c, E.x - 4, E.y, 10 + g * 40, 1 - g, BONE, 3); }
+  if (fed && t < ABS + .6) { const g = seg(t, ABS, ABS + .6); ring(c, K.x, K.y, 24 + g * 34, 1 - g, SOUL, 3); glowDot(c, K.x, K.y, 40, 'rgba(159,242,214,.8)', .6 * (1 - g)); }
+  // HP bar: width follows max HP
+  const bw = 44 * max / max0;
+  hpBar(c, K.x, K.y - 36 * kk, bw, hp / max, 1, fed ? cl(1 - (t - ABS) / .5) : 0);
+  c.fillStyle = SOUL; c.font = '600 10px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillText(`${Math.round(hp)} / ${Math.round(max)}`, K.x, K.y - 41 * kk); c.textAlign = 'left';
+  if (fed) dmg(c, K.x + 30, K.y - 20, '+90', t - ABS, SOUL);
+  if (t > ALT - .3 && t < PULL[1]) cursor(c, K.x, K.y);
+  if (t > ALT && t < ALT + .35) ring(c, P.x, P.y, 14 + (t - ALT) * 60, 1 - (t - ALT) / .35, AMB, 2);
+  player(c, P.x, P.y, ang(P, K), ang(P, K) + .9);
+  chargeRing(c, P.x, P.y, t < SUM ? 5 : 0, false, t >= SUM ? cl(1 - (t - SUM) / .4) : 0);
+  slots(c, t > SUM && t < PULL[1] ? 1 : 0, 3, 1);
+  hud(c, t < ALT ? 'FIRE' : 'ALT', t >= ALT, caption(t, [[0, 'The Colossus stands at 160 / 221'], [SUM, 'A new skeleton is charged'], [ALT, 'Alt: feed it in'], [ABS, '+90 HP, max too, and it grows']]));
+} };
+
+/* M: model sheet, 720×360 */
+scenes.M = { L: 6, W: 720, draw(c, t) {
+  floor(c, 720, 360);
+  const lab = (x, y, s, col = '#92a1ad') => { c.fillStyle = col; c.font = '600 11px Oxanium, sans-serif'; c.textAlign = 'center'; c.fillText(s, x, y); c.textAlign = 'left'; };
+  // dividers
+  c.strokeStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(130.5, 20); c.lineTo(130.5, 340); c.moveTo(310.5, 20); c.lineTo(310.5, 340); c.moveTo(530.5, 20); c.lineTo(530.5, 340); c.stroke();
+  oldSkel(c, 65, 170, -PI / 2, 3);
+  lab(65, 300, 'TODAY'); lab(65, 316, 'r 10 · 4 sides', '#5b6873');
+  const sw = (t % 1.6) / 1.6;
+  skel(c, 220, 175, -PI / 2, { k: 3, walk: t * 6, swing: sw < .45 ? sw / .45 : -1, t });
+  lab(220, 300, 'SKELETON GUARD', BONE); lab(220, 316, 'skull · ribs · buckler · rib-blade', '#5b6873');
+  const cs = (t % 2.4) / 2.4;
+  colossus(c, 420, 185, -PI / 2, { k: 1.6, t, walk: t * 3, slam: cs > .5 ? (cs - .5) / .5 : -1 });
+  lab(420, 300, 'BONE COLOSSUS', SOUL); lab(420, 316, 'r ~22 · soul core · skull pauldrons', '#5b6873');
+  const names = ['A · FEMUR CLUB', 'B · JAWBONE CLEAVER', 'C · SPINE FLAIL'];
+  for (let i = 0; i < 3; i++) {
+    const y = 80 + i * 90;
+    c.save(); c.translate(578, y); c.rotate(Math.sin(t * 1.4 + i) * .08); weapon(c, i, 2.4); c.restore();
+    lab(625, y + 32, names[i], i === 0 ? AMB : '#92a1ad');
+  }
+  lab(625, 24, 'CLUB (A drawn in scenes)');
+} };
+
+/* ---------- loop ---------- */
+let speed = 1;
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+const views = [...document.querySelectorAll('canvas[data-scene]')].map(cv => {
+  const s = scenes[cv.dataset.scene], W = s.W || 360;
+  cv.width = W * dpr; cv.height = 360 * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const v = { cv, c, s, W, t: s.L * .45, paused: reduce, visible: true };
+  cv.addEventListener('click', () => { v.paused = !v.paused; });
+  return v;
+});
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { const v = views.find(x => x.cv === en.target); if (v) v.visible = en.isIntersecting; })) : null;
+if (io) views.forEach(v => io.observe(v.cv));
+function render(v) {
+  const L = v.s.L, t = v.t % L;
+  v.c.save(); v.s.draw(v.c, t); v.c.restore();
+  const fade = Math.max(cl(1 - t / .2), cl((t - (L - .2)) / .2));
+  if (fade > 0) { v.c.fillStyle = `rgba(7,9,16,${fade})`; v.c.fillRect(0, 0, v.W, 360); }
+  if (v.paused) { v.c.fillStyle = 'rgba(255,181,71,.9)'; v.c.fillRect(v.W - 26, 12, 4, 14); v.c.fillRect(v.W - 19, 12, 4, 14); }
+}
+views.forEach(render);
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  views.forEach(v => { if (!v.visible) return; if (!v.paused) v.t += dt * speed; render(v); });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+document.querySelectorAll('.bar button').forEach(b => b.addEventListener('click', () => {
+  speed = +b.dataset.speed;
+  document.querySelectorAll('.bar button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+})();
+</script>

@@ -1355,11 +1355,14 @@ static partial class Program
 
     static void BoneGuardTest(float dt)
     {
-        // The Bone Guard: darts stick in enemies and the third cages one (not bosses); caged enemies can't move, and the
-        // Skeleton Guards shoot at them. A broken cage can't be rebuilt for a moment.
+        // The Bone Guard (BoneGuard.cs): a three-step femur club combo whose hits mark enemies and charge Skeleton Guards (0 to
+        // start, 3 at most, no charge while full), the Crush's shove, and Alt's Ossuary Fusion into the Bone Colossus.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var dart = typeof(Game).GetMethod("BoneDartHit", flags);
+        var fuse = typeof(Game).GetMethod("HostBoneFuse", flags);
+        var raise = typeof(Game).GetMethod("RaiseSkeleton", flags);
+        var hurt = typeof(Game).GetMethod("HurtGuard", flags);
+        var pick = typeof(Game).GetMethod("SkelTarget", flags);
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2 }, port, false, "Tank", Role.Tank, 1, 0, Kit.Summoner);
         var client = JoinAs(port, false, "Healer", Role.Healer, 0);
@@ -1369,102 +1372,125 @@ static partial class Program
         Run(s, dt, 6, () => g.State == MatchState.Fighting);
         var me = g.Players[1];
         g.DevSetGod(1, true); g.DevSetGod(2, true);
-        Check(me.Weapon.Id == WeaponId.BoneGuard, "the Summoner Tank's second weapon is the Bone Guard");
+        Check(me.Weapon.Id == WeaponId.BoneGuard && me.Weapon.Melee, "the Summoner Tank's second weapon is the Bone Guard, a melee weapon");
         g.Bot = client.Game.Bot = false;
-        V2 from = new V2(500f, 450f), at = new V2(650f, 450f);
-        Enemy target = null;
-        var seen = new HashSet<int>();
-        int guardShots = 0;
-        Action<float, bool> play = (secs, fire) =>
+        V2 from = new V2(500f, 450f);
+        var mine = new List<Enemy>();
+        var pins = new Dictionary<Enemy, V2>();
+        Func<EnemyType, V2, Enemy> dummy = (type, at) =>
+        {
+            var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false });
+            pins[e] = at;
+            e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; e.FireT = 99f; e.CageT = 999f;  // held still, no shots
+            mine.Add(e);
+            return e;
+        };
+        Func<int> skeletons = () => g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.Guard && !Game.IsColossus(m));
+        int maxStep = 0;
+        Action<float, bool, V2> play = (secs, fire, aimAt) =>
         {
             for (int f = 0; f < secs * 60; f++)
             {
-                foreach (var e in g.Enemies.Values) if (e != target) e.Hp = 0f;
+                foreach (var e in g.Enemies.Values) if (!mine.Contains(e)) e.Hp = 0f;
+                foreach (var e in mine) { e.FireT = 99f; if (e.CageT > 0f) { e.Pos = pins[e]; e.KnockLeft = default(V2); } }
                 me.Pos = from;
-                if (target != null) { target.Pos = at; target.FireT = 99f; }
-                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = fire, AimAt = at }); g.Update(dt);
+                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = fire, AimAt = aimAt }); g.Update(dt);
                 client.Poll(); client.Game.FixedStep(dt, new PlayerInput()); client.Game.Update(dt);
-                foreach (var b in g.Bullets.Values)
-                    if (b.Owner == 1 && b.Kind == Defs.MinionShot && seen.Add(b.Id)) guardShots++;
+                maxStep = Math.Max(maxStep, me.Combo & 7);
             }
         };
-        play(0.3f, false);
-        target = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false });
-        target.Hp = target.MaxHp = 1e6f; target.SpawnT = 0f;
-        play(0.3f, false);
-        int shotsBefore = guardShots;
-        float caged = -1f;
-        for (int f = 0; f < 120 && caged < 0f; f++) { play(1f / 60f, true); if (target.CageT > 0f) caged = f / 60f; }
-        Console.WriteLine("  bone guard: caged after {0:0.00} s of firing (guard shots before {1})", caged, shotsBefore);
-        Check(caged > 0f && caged < 1.2f && Math.Abs(target.CageT - Game.BoneCageTime) < 0.1f, "three Bone Guard darts in one enemy cage it for 1.5 s");
-        play(0.6f, false);
-        bool clientSaw = client.Game.Enemies.ContainsKey(target.Id) && client.Game.Enemies[target.Id].Caged;
-        int shotsWhileCaged = guardShots - shotsBefore;
-        Console.WriteLine("  bone guard: guard shots while caged {0}, client sees the cage {1}", shotsWhileCaged, clientSaw);
-        Check(shotsBefore == 0 && shotsWhileCaged >= 2 && clientSaw, "the Skeleton Guards shoot at a caged enemy (not before), and everyone sees the cage");
-        play(1f, false);
-        Check(target.CageT <= 0f && !target.Caged && target.CageImmuneT > 0f, "the cage breaks after 1.5 s");
-        var bone = new Bullet { Kind = Defs.BoneShot, Owner = 1 };
-        for (int k = 0; k < 3; k++) dart.Invoke(g, new object[] { bone, target });
-        bool rebuiltAtOnce = target.CageT > 0f;
-        play(Game.BoneCageImmune + 0.1f, false);
-        for (int k = 0; k < 3; k++) dart.Invoke(g, new object[] { bone, target });
-        Check(!rebuiltAtOnce && target.CageT > 0f, "a broken cage can't be rebuilt for a second, then it can");
-        var boss = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Warden, at, 0f, 0, false });
-        for (int k = 0; k < 3; k++) dart.Invoke(g, new object[] { bone, boss });
-        Check(boss.CageT <= 0f, "bosses can't be caged");
-        boss.Hp = 0f;
+        play(0.3f, false, from + new V2(100f, 0f));
+        g.Minions.Clear();
+        Check(skeletons() == 0 && me.BoneCharge == 0, "you start with no skeletons and no charge");
 
-        // Marrow Tether: a dart in A, then one in B within a second, threads them; caging B reels A in 40 px and slows it.
-        var spawnBullet = typeof(Game).GetMethod("SpawnBullet", flags);
-        Func<V2, Enemy> foe = pos => { var x = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, pos, 0f, 0, false }); x.Hp = x.MaxHp = 1e6f; x.SpawnT = 0f; x.FireT = 99f; return x; };
-        target.Hp = 0f; target = null;
-        play(0.2f, false);
-        var ea = foe(new V2(650f, 330f)); var eb = foe(new V2(650f, 470f));
-        dart.Invoke(g, new object[] { bone, ea });
-        dart.Invoke(g, new object[] { bone, eb });
-        host.Poll(); client.Poll();
-        client.Game.FixedStep(dt, new PlayerInput()); client.Game.Update(dt);
-        bool clientThread = client.Game.Effects.Exists(x => x.Kind == FxKind.MarrowLink && x.Radius < 0.5f);
-        dart.Invoke(g, new object[] { bone, eb }); dart.Invoke(g, new object[] { bone, eb });
-        Console.WriteLine("  marrow tether: B caged {0}, A pulled {1:0} px, A slowed {2:0.00} for {3:0.0} s, client sees the thread {4}", eb.CageT > 0f, ea.KnockLeft.Length, ea.SlowMult, ea.SlowT, clientThread);
-        Check(eb.CageT > 0f && Math.Abs(ea.KnockLeft.Length - Game.MarrowYank) < 1f && (ea.KnockLeft.Y > 0f) && Math.Abs(ea.SlowMult - (1f - Game.MarrowSlow)) < 0.01f && clientThread,
-            "a dart in one enemy then another threads them; caging one reels the other 40 px toward it and slows it 30% (everyone sees the thread)");
-        var ec = foe(new V2(650f, 600f));
-        g.Players[1].BoneLinkT = 0f;
-        dart.Invoke(g, new object[] { bone, ec });
-        for (int k = 0; k < 2; k++) dart.Invoke(g, new object[] { bone, ec });
-        Check(ec.CageT > 0f && ec.KnockLeft.Length < 0.1f && ea.KnockLeft.Length < Game.MarrowYank + 1f, "darts more than a second apart don't thread (no pull)");
-        ea.Hp = eb.Hp = ec.Hp = 0f;
-        play(0.2f, false);
+        // Three grunts in reach: the combo marks them and its hits raise skeletons.
+        V2 front = from + new V2(40f, 0f);
+        dummy(EnemyType.Grunt, front + new V2(0f, -18f));
+        var b = dummy(EnemyType.Grunt, front);
+        dummy(EnemyType.Grunt, front + new V2(0f, 18f));
+        play(0.4f, true, front);
+        Enemy cb;
+        bool clientMark = client.Game.Enemies.TryGetValue(b.Id, out cb) && cb.BoneMarked;
+        Check(b.BoneMarkT > 0f && b.Hp < b.MaxHp && clientMark, "a club hit marks the enemy (everyone sees the rune)");
+        int first = -1;
+        for (int f = 0; f < 240 && first < 0; f++) { play(1f / 60f, true, front); if (skeletons() > 0) first = f; }
+        Check(first >= 0 && skeletons() == 1, "hits charge a skeleton: it claws up beside you");
+        play(4f, true, front);
+        var cme = client.Game.Players[1];
+        Console.WriteLine("  bone guard: steps reached {0}, skeletons {1}, charge host {2} client {3}", maxStep, skeletons(), me.BoneCharge, cme.BoneCharge);
+        Check(maxStep == 3, "Fire runs the Sweep, Backhand and Crush");
+        Check(skeletons() == Game.BoneSkelBase && me.BoneCharge == 0 && cme.BoneCharge == 0, "at most 3 skeletons, and a full squad holds no charge");
+        play(1f, true, front);
+        Check(skeletons() == Game.BoneSkelBase && me.BoneCharge == 0, "while full, hits charge nothing");
 
-        // Ossuary Wall: Alt lobs a femur palisade across your aim; enemy shots stop on it, enemies can't cross it and pressing
-        // on it darts them until they're caged. 8 s cooldown.
-        var wallAlt = typeof(Game).GetMethod("HostWeaponDash", flags);
-        wallAlt.Invoke(g, new object[] { 1, 29, new V2(650f, 450f) });
-        Zone wall = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.OssuaryWall);
-        wallAlt.Invoke(g, new object[] { 1, 29, new V2(650f, 300f) });
-        int walls = g.Zones.Values.Count(z => z.Kind == ZoneKind.OssuaryWall);
-        Check(wall != null && walls == 1 && Math.Abs(wall.Pos.X - 650f) < 1f && g.Players[1].BoneWallCd > 7f, "Alt throws one Ossuary Wall to the cursor, then waits out its cooldown");
-        play(Game.BoneWallFlight + 0.1f, false);
-        var shot = (Bullet)spawnBullet.Invoke(g, new object[] { Defs.SmallShot, new V2(720f, 455f), new V2(-300f, 0f), 0f, 3f, 10f, 0, false, 0f });
-        bool shotStopped = false;
-        for (int f = 0; f < 30 && !shotStopped; f++) { play(1f / 60f, false); shotStopped = !g.Bullets.ContainsKey(shot.Id); }
-        Check(shotStopped && shot.Pos.X > 640f, "an enemy shot stops on the Ossuary Wall");
-        var walker = foe(new V2(760f, 450f));  // (the friend is held beside you below, so the walker comes this way whichever of you it picks)
-        target = walker; at = walker.Pos;
-        float minX = 999f, cagedAt = -1f;
-        for (int f = 0; f < 150; f++)
-        {
-            for (int k = 0; k < 1; k++) { me.Pos = from; client.Game.Players[2].Pos = client.Game.Players[2].Disp = g.Players[2].Pos = from + new V2(0f, 40f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = from + new V2(-50f, 0f) }); g.Update(dt); client.Poll(); client.Game.FixedStep(dt, new PlayerInput()); client.Game.Update(dt); }
-            minX = Math.Min(minX, walker.Pos.X);
-            if (cagedAt < 0f && walker.CageT > 0f) cagedAt = f / 60f;
-        }
-        bool clientWall = client.Game.Zones.Values.Any(z => z.Kind == ZoneKind.OssuaryWall);
-        Console.WriteLine("  ossuary wall: walker got to x {0:0} (wall at 650), caged after {1:0.00} s, client sees the wall {2}", minX, cagedAt, clientWall);
-        Check(minX > 650f + Game.BoneWallThick && cagedAt > 0f && cagedAt < Game.BoneWallLife && clientWall, "an enemy can't walk through the wall, and pressing on it cages it (everyone sees the wall)");
-        play(Game.BoneWallLife, false);
-        Check(!g.Zones.Values.Any(z => z.Kind == ZoneKind.OssuaryWall), "the wall crumbles after 3 s");
+        // One falls: the charge picks up again.
+        var victim = g.Minions.Values.First(m => m.Owner == 1 && m.Kind == MinionKind.Guard);
+        hurt.Invoke(g, new object[] { victim, 1e6f });
+        bool crumbled = g.Effects.Exists(x => x.Kind == FxKind.BoneCrumble);
+        play(0.5f, true, front);
+        Check(crumbled && (skeletons() == Game.BoneSkelBase - 1 && me.BoneCharge > 0 || skeletons() == Game.BoneSkelBase), "a fallen skeleton crumbles, and hits charge again");
+
+        // The skeletons go for marked enemies first.
+        var near = dummy(EnemyType.Grunt, from + new V2(-60f, 0f));
+        var sk = g.Minions.Values.First(m => m.Owner == 1 && m.Kind == MinionKind.Guard);
+        near.BoneMarkT = 0f;
+        var picked = (Enemy)pick.Invoke(g, new object[] { sk, me, Game.SkelLeash });
+        Check(picked != null && picked.BoneMarkT > 0f, "a skeleton goes for a marked enemy over an unmarked one");
+        near.Hp = 0f; mine.Remove(near);
+
+        // The Crush shoves a grunt (not a heavy).
+        foreach (var e in mine) e.Hp = 0f;
+        mine.Clear();
+        play(0.9f, false, front);
+        var loose = dummy(EnemyType.Grunt, front); loose.CageT = 0f; loose.Speed = 0f;
+        var brute = dummy(EnemyType.Brute, from + new V2(0f, 60f));
+        me.Combo = 2; me.ComboT = 0.5f; me.FireCd = 0f;  // the next press is the Crush
+        V2 before = loose.Pos;
+        play(0.9f, true, front);
+        float moved = loose.Pos.DistanceTo(before);
+        Console.WriteLine("  bone guard: the Crush moved a grunt {0:0} px", moved);
+        Check(moved > Game.BoneCrushKnock * 0.6f, "the Crush shoves what it hits back");
+        loose.Hp = 0f; brute.Hp = 0f; mine.Clear();
+
+        // Ossuary Fusion: every skeleton into the Colossus, its health their sum.
+        g.Minions.Clear();
+        me.BoneFuseCd = 0f;
+        for (int k = 0; k < 3; k++) raise.Invoke(g, new object[] { me, k });
+        var sks = g.Minions.Values.Where(m => m.Owner == 1 && m.Kind == MinionKind.Guard).ToList();
+        sks[2].Hp *= 0.5f;
+        float sum = sks.Sum(m => m.Hp), maxSum = sks.Sum(m => m.MaxHp);
+        V2 cursor = from + new V2(150f, 0f);
+        fuse.Invoke(g, new object[] { me, cursor });
+        var big = g.Minions.Values.FirstOrDefault(m => m.Owner == 1 && Game.IsColossus(m));
+        play(0.2f, false, cursor);
+        bool clientBig = client.Game.Minions.Values.Any(m => m.Owner == 1 && Game.IsColossus(m));
+        Check(big != null && skeletons() == 0 && Math.Abs(big.Hp - sum) < 0.5f && Math.Abs(big.MaxHp - maxSum) < 0.5f && big.Pos.DistanceTo(cursor) < 2f && me.BoneFuseCd > 5f && clientBig,
+            "Alt fuses every skeleton into one Bone Colossus at the cursor, its health their sum (everyone sees it)");
+
+        // Feed it: a new skeleton's health is added and it grows.
+        float hp0 = big.Hp, max0 = big.MaxHp, sc0 = big.Scale;
+        raise.Invoke(g, new object[] { me, 0 });
+        me.BoneFuseCd = 0f;
+        fuse.Invoke(g, new object[] { me, from });
+        Check(g.Minions.Values.Count(m => m.Owner == 1 && Game.IsColossus(m)) == 1 && skeletons() == 0 && big.MaxHp > max0 && big.Hp > hp0 && big.Scale > sc0,
+            "with the Colossus up, Alt feeds it new skeletons: more health, and it grows");
+        for (int k = 0; k < 6; k++) { raise.Invoke(g, new object[] { me, k % 3 }); me.BoneFuseCd = 0f; fuse.Invoke(g, new object[] { me, from }); }
+        Check(big.MaxHp <= Game.ColossusCap * g.EnemyDamageScale(Math.Max(1, g.Wave)) * me.Stats.MinionToughMult + 0.5f && big.Scale <= Game.ColossusScale * Game.ColossusGrowMax + 0.01f,
+            "its health is capped at 400 (wave-scaled) and it stops growing at 1.5x");
+
+        // No skeletons: Alt does nothing and costs nothing.
+        me.BoneFuseCd = 0f;
+        int before2 = g.Minions.Count;
+        fuse.Invoke(g, new object[] { me, from });
+        Check(me.BoneFuseCd == 0f && g.Minions.Count == before2, "with no skeletons, Alt does nothing (no cooldown)");
+
+        // The Colossus slams a marked enemy in front of it.
+        var foe = dummy(EnemyType.Grunt, big.Pos + new V2(45f, 0f));
+        foe.BoneMarkT = 99f;
+        big.Cd = 0f;
+        for (int f = 0; f < 150; f++) { foe.BoneMarkT = 99f; play(1f / 60f, false, from); }
+        bool slammed = g.Effects.Exists(x => x.Kind == FxKind.BoneSlam) || foe.Hp < foe.MaxHp;
+        Check(slammed && foe.Hp < foe.MaxHp, "the Colossus walks to a marked enemy and slams it");
         host.Leave(""); client.Leave("");
     }
 

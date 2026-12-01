@@ -135,7 +135,8 @@ namespace Arena
             // ---- Summoner
             L(WeaponId.GolemStaff, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldGolemStaff(p, t, hold),
                                                     Hold = 3 });
-            L(WeaponId.BoneGuard, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldBoneGuard(p, t, hold) });
+            L(WeaponId.BoneGuard, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldBoneGuard(p, t, hold),
+                                                   Arms = (a, p) => a.fxOn && !p.Downed });  // the femur club in its own hands (BoneGuardLook.cs)
             L(WeaponId.WyvernStaff, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldWyvernStaff(p, t, hold),
                                                      Hold = 3 });
             L(WeaponId.BearTotem, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldBearTotem(p, t, hold) });
