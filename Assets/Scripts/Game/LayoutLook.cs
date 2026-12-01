@@ -6,11 +6,10 @@ namespace Arena
     /// its teal player gates and enemy gates (drawn as plain wall), the Bunker's hold point, and the HUD chip.
     public partial class ArenaApp
     {
-        // Phosphor vector look (Docs/Mockups/arena-layouts-digital.html, style A, cyan palette): glowing outlines with a
-        // faint fill and diagonal hatching, dashed pillar cores, teal chevrons, enemy gates drawn as plain wall.
+        // Slate look (cyan palette by default, the boss's colour as a run nears it): dark slabs with a faint hologram and
+        // one crisp outline (SlateSlab), teal chevrons, enemy gates drawn as plain wall.
         static readonly Rgba Cyan = new Rgba(0.373f, 0.941f, 1f), GateTeal = new Rgba(0.247f, 0.839f, 0.769f);
         Rgba Ink = Cyan, WallFill = Cyan, NeonCore = Cyan;  // NeonCore: the white-hot line down the middle of each outline
-        static readonly float[] EdgePasses = { 27.5f, 14.5f, 6.5f, 1.5f, 0.75f };  // this frame's outline and fill/hatch colours (WallInk)
 
         public static EnemyType? WallBossOverride;  // previews: the boss the walls are themed for
 
@@ -54,6 +53,9 @@ namespace Arena
         /// How bright the walls, pillars and edge gates draw (1 = full): well under, so the fight reads over them (owner's pick, Nov 2026; previews: WALLGLOW).
         public static float WallBrightness = 0.45f;
 
+        /// How strongly the floor grid and the walls' light on the floor (WallSpillLook.cs) draw: lowered with the Slate walls (Dec 2026) so the floor stays quiet.
+        public static float FloorGridAmt = 0.5f, WallSpillAmt = 0.35f;
+
         /// Under the props: walls and pillars (they rise out of the floor when a new cycle starts), then the edge gates.
         void DrawLayout(float t)
         {
@@ -75,56 +77,61 @@ namespace Arena
                 DrawEdgeGates(d, t, a);
         }
 
-        /// One wall, pillar or stretch of edge wall: tinted fill, hatching, glowing outline.
+        /// One wall, pillar or stretch of edge wall: a slate slab with a faint hologram in the wall colour, one crisp outline.
         void DrawSolid(Solid s, float lift, bool edge, float a)
         {
             V2 c = s.Pos - new V2(0f, lift);
-            float lw = edge ? 1.5f : 2.5f;
+            float lw = edge ? 1.5f : 2f;
             if (s.Round)
             {
-                Circle(c, s.R, WallFill.WithAlpha(0.13f * a), 24);
-                HatchCircle(c, s.R, WallFill.WithAlpha(0.30f * a));
-                Arc(c, s.R, lw + 26f, Ink.WithAlpha(0.07f * a), 28);
-                Arc(c, s.R, lw + 13f, Ink.WithAlpha(0.16f * a), 28);
-                Arc(c, s.R, lw + 5f, Ink.WithAlpha(0.40f * a), 28);
-                Arc(c, s.R, lw, Ink.WithAlpha(a), 28);
-                Arc(c, s.R, lw * 0.5f, NeonCore.WithAlpha(a), 28);
-                int n = Mathf.Max(6, Mathf.RoundToInt(MathX.Tau * s.R * 0.55f / 10f));
-                for (int i = 0; i < n; i++)
-                    Arc(c, s.R * 0.55f, 1.5f, Ink.WithAlpha(0.7f * a), 3, MathX.Tau * i / n, MathX.Tau / n * 0.5f);
-                Line(c - new V2(s.R * 0.3f, 0f), c + new V2(s.R * 0.3f, 0f), 1.5f, Ink.WithAlpha(0.7f * a));
-                Line(c - new V2(0f, s.R * 0.3f), c + new V2(0f, s.R * 0.3f), 1.5f, Ink.WithAlpha(0.7f * a));
+                Circle(c, s.R, Slate.WithAlpha(a), 24);
+                Circle(c, s.R, Ink.WithAlpha(WallHoloTint * a), 24);
+                for (float y = Mathf.Ceil((c.Y - s.R) / WallScanStep) * WallScanStep; y < c.Y + s.R; y += WallScanStep)
+                {
+                    float dy = y - c.Y, hw = Mathf.Sqrt(Mathf.Max(0f, s.R * s.R - dy * dy));
+                    FillRect(c.X - hw, y, 2f * hw, 1f, Ink.WithAlpha(WallHoloScan * a));
+                }
+                Arc(c, s.R - 4f, 8f, Ink.WithAlpha(WallHoloRim * a), 28);
+                Arc(c, s.R, lw + 8f, Ink.WithAlpha(0.10f * a), 28);
+                Arc(c, s.R, lw, Ink.WithAlpha(0.85f * a), 28);
                 return;
             }
-            float x = c.X - s.HW, y = c.Y - s.HH, w = s.HW * 2f, h = s.HH * 2f;
-            FillRect(x, y, w, h, WallFill.WithAlpha(0.13f * a));
-            HatchRect(x, y, w, h, WallFill.WithAlpha(0.30f * a));
-            OutlineRect(x, y, w, h, lw + 26f, Ink.WithAlpha(0.07f * a));
-            OutlineRect(x, y, w, h, lw + 13f, Ink.WithAlpha(0.16f * a));
-            OutlineRect(x, y, w, h, lw + 5f, Ink.WithAlpha(0.40f * a));
-            OutlineRect(x, y, w, h, lw, Ink.WithAlpha(a));
-            OutlineRect(x, y, w, h, lw * 0.5f, NeonCore.WithAlpha(a));
+            float x = c.X - s.HW, y0 = c.Y - s.HH, w = s.HW * 2f, h = s.HH * 2f;
+            SlateSlab(x, y0, w, h, a);
+            OutlineRect(x + 4f, y0 + 4f, w - 8f, h - 8f, 8f, Ink.WithAlpha(WallHoloRim * a));
+            OutlineRect(x, y0, w, h, lw + 8f, Ink.WithAlpha(0.10f * a));
+            OutlineRect(x, y0, w, h, lw, Ink.WithAlpha(0.85f * a));
         }
 
         SolidUnion wallUnion, edgeUnion;  // cached: rebuilt only when the boxes change
 
-        /// The boxes as one solid: each spot filled and hatched once (the hatching lined up across them), and the
-        /// glowing outline only round the outside, so corners, T-joins and crossings have no seams.
+        /// The boxes as one solid: each spot filled once (the scanlines lined up across them), and the outline only
+        /// round the outside, so corners, T-joins and crossings have no seams.
         void DrawSolidUnion(SolidUnion u, float lift, bool edge, float a)
         {
             if (u == null || u.Fills.Length == 0)
                 return;
-            float lw = edge ? 1.5f : 2.5f;
+            float lw = edge ? 1.5f : 2f;
             var f = u.Fills;
             for (int i = 0; i < f.Length; i += 4)
-                FillRect(f[i], f[i + 1] - lift, f[i + 2], f[i + 3], WallFill.WithAlpha(0.13f * a));
-            for (int i = 0; i < f.Length; i += 4)
-                HatchWorld(f[i], f[i + 1], f[i + 2], f[i + 3], lift, WallFill.WithAlpha(0.30f * a));
-            UnionOutline(u, lift, lw + 26f, Ink.WithAlpha(0.07f * a));
-            UnionOutline(u, lift, lw + 13f, Ink.WithAlpha(0.16f * a));
-            UnionOutline(u, lift, lw + 5f, Ink.WithAlpha(0.40f * a));
-            UnionOutline(u, lift, lw, Ink.WithAlpha(a));
-            UnionOutline(u, lift, lw * 0.5f, NeonCore.WithAlpha(a));
+                SlateSlab(f[i], f[i + 1] - lift, f[i + 2], f[i + 3], a);
+            UnionOutline(u, lift, 10f, Ink.WithAlpha(WallHoloRim * a));  // (half of it falls inside: the hologram's brighter rim)
+            UnionOutline(u, lift, lw + 8f, Ink.WithAlpha(0.10f * a));
+            UnionOutline(u, lift, lw, Ink.WithAlpha(0.85f * a));
+        }
+
+        // The Slate look (owner's pick, Dec 2026; claude.ai artifact "Arena redesign"): a dark slab, and over it a faint
+        // hologram in the wall colour (a tint, 1 px scanlines every 4 px on a world-fixed grid, a soft rim inside the edge).
+        static readonly Rgba Slate = new Rgba(0.07f, 0.11f, 0.15f);
+        const float WallHoloTint = 0.07f, WallHoloScan = 0.10f, WallHoloRim = 0.06f, WallScanStep = 4f;
+
+        /// A wall box's slab and hologram (no outline).
+        void SlateSlab(float x, float y, float w, float h, float a)
+        {
+            FillRect(x, y, w, h, Slate.WithAlpha(a));
+            FillRect(x, y, w, h, Ink.WithAlpha(WallHoloTint * a));
+            for (float yy = Mathf.Ceil(y / WallScanStep) * WallScanStep; yy < y + h; yy += WallScanStep)
+                FillRect(x, yy, w, Mathf.Min(1f, y + h - yy), Ink.WithAlpha(WallHoloScan * a));
         }
 
         /// The outside edges; the horizontal ones run half a width past their ends to square off every corner.
@@ -137,20 +144,6 @@ namespace Arena
                 bool flat = g[i + 1] == g[i + 3];
                 float ext = flat ? e : 0f;
                 Line(new V2(g[i] - ext, g[i + 1] - lift), new V2(g[i + 2] + ext, g[i + 3] - lift), width, c);
-            }
-        }
-
-        /// 45 degree lines every 12 px on a world-fixed grid (x + y a multiple of 12), clipped to the box, so boxes
-        /// side by side hatch as one.
-        void HatchWorld(float x, float y, float w, float h, float lift, Rgba c)
-        {
-            float c0 = Mathf.Ceil((x + y) / 12f) * 12f, c1 = x + w + y + h;
-            for (float k = c0; k < c1; k += 12f)
-            {
-                float x0 = Mathf.Max(x, k - (y + h)), x1 = Mathf.Min(x + w, k - y);
-                if (x1 - x0 < 0.35f)
-                    continue;
-                Line(new V2(x0, k - x0 - lift), new V2(x1, k - x1 - lift), 1.5f, c);
             }
         }
 
@@ -175,19 +168,6 @@ namespace Arena
             }
         }
 
-        void HatchCircle(V2 c, float r, Rgba col)
-        {
-            float bx = c.X - r, by = c.Y - r, bh = r * 2f;
-            for (float k = -bh; k < bh; k += 12f)
-            {
-                float px = bx + k - c.X, py = by + bh - c.Y;
-                float b = px - py, disc = b * b - 2f * (px * px + py * py - r * r);
-                if (disc <= 0f)
-                    continue;
-                float sq = Mathf.Sqrt(disc), u0 = (-b - sq) / 2f, u1 = (-b + sq) / 2f;
-                Line(new V2(bx + k + u0, by + bh - u0), new V2(bx + k + u1, by + bh - u1), 1.5f, col);
-            }
-        }
 
         /// A dashed segment; phase shifts the dashes along it.
         void PhosDash(V2 a, V2 b, float dash, float gap, float phase, float width, Rgba c)
@@ -242,17 +222,14 @@ namespace Arena
                 float w = alongX ? g.Len : thick, h = alongX ? thick : g.Len;
                 float x = cx - w / 2f, y = cy - h / 2f;
                 // Drawn as plain edge wall (red is the breaches' colour; enemies show where they come in with portals):
-                // fill and world-aligned hatching like its neighbours, the long sides outlined, no end caps, so it joins them.
-                FillRect(x, y, w, h, WallFill.WithAlpha(0.13f * a));
-                HatchWorld(x, y, w, h, 0f, WallFill.WithAlpha(0.30f * a));
+                // the same slab and hologram as its neighbours, the long sides outlined, no end caps, so it joins them.
+                SlateSlab(x, y, w, h, a);
                 V2 s0 = new V2(x, y), s1 = alongX ? new V2(x + w, y) : new V2(x, y + h);
                 V2 q0 = alongX ? new V2(x, y + h) : new V2(x + w, y), q1 = new V2(x + w, y + h);
-                foreach (var pass in EdgePasses)
-                {
-                    var col = (pass < 1f ? NeonCore : Ink).WithAlpha((pass > 20f ? 0.07f : pass > 10f ? 0.16f : pass > 5f ? 0.40f : 1f) * a);
-                    Line(s0, s1, pass, col);
-                    Line(q0, q1, pass, col);
-                }
+                Line(s0, s1, 9.5f, Ink.WithAlpha(0.10f * a));
+                Line(q0, q1, 9.5f, Ink.WithAlpha(0.10f * a));
+                Line(s0, s1, 1.5f, Ink.WithAlpha(0.85f * a));
+                Line(q0, q1, 1.5f, Ink.WithAlpha(0.85f * a));
             }
         }
 

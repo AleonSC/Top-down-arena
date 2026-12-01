@@ -21,7 +21,7 @@ namespace Arena
             var d = game.ActiveLayout;
             if (d == null)
                 return;
-            float a = Mathf.Clamp01(game.LayoutAge / 0.9f);  // comes up with the walls as they rise
+            float a = Mathf.Clamp01(game.LayoutAge / 0.9f) * WallSpillAmt;  // comes up with the walls as they rise
             if (a <= 0.01f)
                 return;
             V2 lo = new V2(-1e9f, -1e9f), hi = new V2(1e9f, 1e9f);
