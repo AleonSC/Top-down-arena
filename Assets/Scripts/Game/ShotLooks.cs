@@ -228,18 +228,8 @@ namespace Arena
                     Line(b.Pos, b.Pos + dir * 3.5f, 1.1f, new Rgba(1f, 0.47f, 0.51f, 0.9f));
                     return true;
                 case WeaponId.SpriteStaff:
-                {
-                    // A firefly: a pale pollen trail, two flickering wings and a white-hot core.
-                    TaperTrail(b, 14, 4f, c, 0.55f);
-                    float flap = 0.5f + 0.5f * Mathf.Sin(t * 60f + b.Id);
-                    Rgba wing = new Rgba(0.75f, 1f, 0.9f, 0.55f);
-                    SetColor(wing);
-                    Tri(b.Pos - dir * 1f, b.Pos - dir * 8f + side * (4f + 5f * flap), b.Pos - dir * 3f + side * 2f);
-                    Tri(b.Pos - dir * 1f, b.Pos - dir * 8f - side * (4f + 5f * flap), b.Pos - dir * 3f - side * 2f);
-                    Circle(b.Pos, r * 0.9f, c, 10);
-                    Circle(b.Pos, 2.4f, Rgba.White, 8);
+                    DrawFlutterSprite(b, dir, c, t);
                     return true;
-                }
                 case WeaponId.GolemStaff:
                     return false;  // drawn by DrawBoulder (WorldShots.cs); only its glow is set here (ShotGlow: none, it's a rock)
                 case WeaponId.IceShards:
@@ -251,6 +241,32 @@ namespace Arena
                 }
             }
             return false;
+        }
+
+        static readonly Rgba SpriteWing = new Rgba(0.62f, 1f, 0.84f), SpriteWingEye = new Rgba(1f, 0.85f, 0.4f), SpriteWingRim = new Rgba(0.1f, 0.45f, 0.38f, 0.9f);
+
+        /// The Sprite Staff's shot: a little glowing sprite on butterfly wings (it weaves to its enemy: Game.SteerFirefly).
+        /// Seen from above, wings beating up and down look wide open, then thin as they fold.
+        void DrawFlutterSprite(Bullet b, V2 dir, Rgba c, float t)
+        {
+            TaperTrail(b, 7, 3f, c, 0.3f);
+            Circle(b.Pos, 9f, c.WithAlpha(0.14f), 14);
+            float beat = t * 26f + b.Id * 1.3f, open = 0.2f + 0.8f * Mathf.Abs(Mathf.Sin(beat));
+            float a0 = dir.Angle;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                // The forewing, out and a little forward; the hindwing, smaller, out and back.
+                float fa = a0 + s * (MathX.Pi / 2f - 0.5f), ha = a0 + s * (MathX.Pi / 2f + 0.65f);
+                float fl = 3.5f + 9f * open, hl = 2.5f + 6f * open;
+                V2 fc = b.Pos + V2.FromAngle(fa) * (fl * 0.5f + 0.5f), hc = b.Pos + V2.FromAngle(ha) * (hl * 0.5f + 0.5f);
+                Ellipse(hc, hl * 0.5f + 1f, 4f, ha, SpriteWingRim, 10);  // a dark rim so the wings read on the glow
+                Ellipse(fc, fl * 0.5f + 1f, 5f, fa, SpriteWingRim, 12);
+                Ellipse(hc, hl * 0.5f, 3f, ha, SpriteWing.WithAlpha(0.85f), 10);
+                Ellipse(fc, fl * 0.5f, 4f, fa, SpriteWing.WithAlpha(0.9f), 12);
+                Ellipse(fc + V2.FromAngle(fa) * (fl * 0.15f), fl * 0.22f, 1.8f, fa, SpriteWingEye.WithAlpha(0.9f), 8);  // the eyespot
+            }
+            Line(b.Pos - dir * 4.5f, b.Pos + dir * 2f, 2.2f, c);  // the body
+            Circle(b.Pos + dir * 3f, 2.1f, Rgba.White, 8);  // the glowing head
         }
 
         /// UpdateJuice, for each shot still flying: what it sheds as it goes (smoke, embers, dust, drips).

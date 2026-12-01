@@ -224,7 +224,9 @@ namespace Arena
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)
         SquadWarn,  // SquadWarn: a squad's warning over where it forms up (Pos = its middle, Pos2 = a point the way it faces, Radius = its spread, Dur = its spawn-in; Core/SpawnRules.cs, Game/SquadWarnLook.cs)
+        StaffBeam,  // StaffBeam: the Quarterstaff's Lighthouse, drawn from its age (Pos = the caster, Pos2 = one px along their aim, Radius = their id, Dur = Game.LhPlant + Game.LhTime + Game.LhRecover; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
         StaffShove,
+        StaffStep,  // StaffStep: one Quarterstaff chain step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
         StandHit,
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
         SteelHit,
@@ -913,7 +915,8 @@ namespace Arena
         QuakeBurrow,
         QuakeSink,
         QuakeStomp,
-        QuarterstaffJab,
+        QuarterstaffBeam,
+        QuarterstaffSlam,
         QuarterstaffSwipe,
         RadiantCast,  // The Radiant Orb (RadiantOrb.cs): cast, a twinkle each tick that touches something, and fading out. Sent, so quieter for allies.
         RadiantFade,
@@ -1441,8 +1444,9 @@ namespace Arena
         public float WallPlateMax;                                    // host: what each plate started with
         public bool WallReflect;                         // host: mastered Shield Wall
         public int SwingCount;  // host: Knight weapon state
-        public byte StaffStacks;     // Quarterstaff: Jab stacks stored, 0 to 3 plus one per extra projectile (replicated, drawn on the staff and as pips behind you)
-        public float StaffJabCd;     // host: the Quarterstaff's jab cools down for this long
+        public byte Radiance;        // Quarterstaff: the Radiance gauge, 0 to 100 (replicated, lights the lantern and the pips behind you; Quarterstaff.cs)
+        public bool StaffBeam;       // Quarterstaff: the Lighthouse is planted (replicated: your own game roots you)
+        public float StaffBeamT, StaffBeamAim;  // host: how long the Lighthouse has run, and where its beam points (it follows your aim at Game.LhTurn)
         public byte TwinNades;       // Twin Rifle: grenades loaded in the tubes, 0 to 2 (replicated; TwinGrenades.cs)
         public byte TwinNext;        // Twin Rifle: the tube the weapon-action key fires next, 0 left, 1 right (replicated)
         public byte TwinCharge;      // Twin Rifle: hits toward the next grenade, 0 to TwinNadeHits (replicated)
@@ -2107,6 +2111,7 @@ namespace Arena
         public float HealBurst;   // host only: heals allies near where it bursts (the Ninja's Ofuda)
         public float Pool, PoolTime;  // host only: leaves a Blood Pool this big, for this long, where it lands (the Gore Mortar)
         public int Burst;         // host only: mortar bombs burst into this many bullets when they land
+        public float Course, FlySpeed;  // host only: a Sprite Staff sprite's heading under its flutter, and its cruising speed (SteerFirefly, KitWeapons.cs)
         public int Hops;          // host only: a Sprite Staff firefly hops to this many more unseeded enemies when it lands (KitWeapons.cs)
         public int Chain;         // host only: lightning jumps to this many more enemies
         public int Shock;         // host only: electrifies the enemy it hits, which arcs to this many others round it (the Storm Hammer)

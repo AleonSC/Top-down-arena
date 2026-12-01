@@ -168,9 +168,7 @@ namespace Arena
             L(WeaponId.Quarterstaff, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldQuarterstaff(p, t, hold),
                                                       Hold = 1, HoldOffX = 8f,
                                                       Arms = (a, p) => a.fxOn && !p.Downed,  // QuarterstaffLook.cs
-                                                      MeleeColor = new Rgba(1f, 0.88f, 0.54f),
-                                                      Rest = (Player p, ref float ang, ref float reach, ref float bend) => { ang -= 0.3f; reach *= 0.85f; return true; },
-                                                      Model = (a, m) => a.DrawQuarterstaffModel(m.O, m.Ang, m.Reach, m.Alpha, m.Col, m.Bright, m.Bend, m.Arm, a.ownerOfModel) });
+                                                      MeleeColor = new Rgba(1f, 0.88f, 0.54f) });
             L(WeaponId.Lightbringer, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldLightbringer(p, t, hold),
                                                       Arms = (a, p) => true, Pauldrons = true,  // LightbringerLook.cs
                                                       MeleeColor = new Rgba(1f, 0.94f, 0.62f) });

@@ -108,7 +108,7 @@ namespace Arena
             { WeaponId.Rapier, (g, me, t, dt) => Tap(t, dt, 6f, 1f) || Tap(t, dt, 6f, 4f) },
             { WeaponId.BulwarkBarrier, (g, me, t, dt) => Hold(t, 7f, 1f, 3f) },      // Brace, held
             // The Quarterstaff: Jab spends its stacks while the key is down.
-            { WeaponId.Quarterstaff, (g, me, t, dt) => { if (Hold(t, 5f, 1.8f, 0.7f)) me.StaffStacks = (byte)Game.StaffBaseStacks; return Hold(t, 5f, 2.5f, 1f); } },
+            { WeaponId.Quarterstaff, (g, me, t, dt) => { if (Hold(t, 5f, 1.8f, 0.7f)) me.Radiance = (byte)Game.RadianceMax; return Hold(t, 5f, 2.5f, 0.3f); } },
             // --- Ninja ---
             { WeaponId.Kusarigama, (g, me, t, dt) => Hold(t, 6f, 1f, 2.5f) },        // the whirl, held; let go for the snap
             { WeaponId.FumaShuriken, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) || Tap(t, dt, 6f, 4.5f) },  // Orbit, then Throw again

@@ -1384,6 +1384,7 @@ static partial class Shot {
     ShockwaveScene();  // SHOCK=<s since the cast> [SHOCKCAP=1] [FXOFF=1] (ShotShockwave.cs)
     CereScene();  // CERE=<plates>,<s since the last cast>[,1 hurt] (ShotCeremonial.cs)
     SenbonScene();  // SENBON=<needles>[,<s since the last cast>[,<enemies>]] [SENBONCAP=1] (ShotSenbon.cs)
+    SpriteStaffScene();  // SPRITESTAFF=<s> [SPRITEPATH=<file>] (ShotSpriteStaff.cs)
     HeliScene();  // HELI=<s since the cast> [HELICAP=1] [FXOFF=1] (ShotHeli.cs)
     OrbitalScene();  // ORBITAL=<s since the cast> [ORBCAP=1] [FXOFF=1] (ShotOrbital.cs)
     TankLookScene();  // TANKLOOK=<-1|0-2> (ShotTankLook.cs)
@@ -2635,11 +2636,27 @@ static partial class Shot {
           int bid = 9001; gm.Minions[bid] = new Minion { Id = bid, Owner = me.Id, Kind = MinionKind.Bear, Pos = bearAt, Disp = bearAt, Aim = me.Aim, T = -1f, Companion = true };
           break;
         }
-        case WeaponId.Quarterstaff:  // STAFFJAB=1 the jab's cone (else the swipe), STACKS=<n> Jab stacks held
-          me.StaffStacks = (byte)int.Parse(Environment.GetEnvironmentVariable("STACKS") ?? "2");
-          if (Environment.GetEnvironmentVariable("STAFFJAB") == "1") fx(FxKind.Slash, me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, Game.StaffJabReach), -Game.StaffJabArc * MathX.Pi / 360f, 0f, 0.24f);
-          else fx(FxKind.Slash, to, Game.StaffSwipeArc * MathX.Pi / 360f, 0f, 0.16f);
+        case WeaponId.Quarterstaff:  // STAFFSTEP=1..3 a step of the chain (default 1), STAFFSTEP=beam the Lighthouse (SWING = seconds after the press), RADIANCE=<0-100> (default 60)
+        {
+          string qs = Environment.GetEnvironmentVariable("STAFFSTEP") ?? "1";
+          me.Radiance = (byte)int.Parse(Environment.GetEnvironmentVariable("RADIANCE") ?? "60");
+          if (qs == "beam") {
+            me.StaffBeam = true;
+            gm.Effects.Add(new Effect { Kind = FxKind.StaffBeam, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim), Color = Game.StaffGold, Radius = me.Id, T = st, Dur = Game.LhPlant + Game.LhTime + Game.LhRecover });
+            int qj = 0;  // enemies down the beam, one off to the side
+            foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; float a = me.Aim + (qj == 2 ? 0.7f : (qj - 0.5f) * 0.12f); en.Pos = en.Disp = me.Pos + V2.FromAngle(a) * (qj == 2 ? 200f : 230f + 110f * qj); if (++qj >= 3) break; }
+            foreach (var q in gm.Players.Values) if (q.Id != me.Id) { q.Pos = q.Disp = me.Pos + V2.FromAngle(me.Aim + 0.05f) * 150f; break; }
+          }
+          else {
+            int qi = int.Parse(qs);
+            me.Combo = (1 << 3) | qi;
+            var qd = QuarterstaffMotion.Steps[qi - 1];
+            float qr = me.Weapon.Reach + (qi == 2 ? Game.StaffReturnReach : 0f);
+            gm.Effects.Add(new Effect { Kind = FxKind.StaffStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * qr, Color = Game.StaffGold, Radius = me.Id * 10 + qi, T = st, Dur = qi == 3 ? qd.Dur * qd.Land + Game.StaffSlamLinger : qd.Dur + QuarterstaffMotion.Recover });
+            if (qi == 3) { int qj = 0; foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; en.Pos = en.Disp = me.Pos + V2.FromAngle(me.Aim) * Game.StaffSlamAt + V2.FromAngle(qj * 2.1f + 0.4f) * 70f; if (++qj >= 3) break; } }
+          }
           break;
+        }
         case WeaponId.Greatsword:  // GREATSTEP=1..10 a step of the chain (SWING = seconds after the press: its own pose, then its Slash, ring or lance once it lands), GREATSTEP=wheel the Moonwheel 180 px out
         {
           string gsn = Environment.GetEnvironmentVariable("GREATSTEP") ?? "1";

@@ -1341,6 +1341,7 @@ namespace Arena
             DrawHeartbeatGlow();  // Heartbeat's heart and wave crests (HeartbeatLook.cs)
             DrawSwarmHeartGlow();  // Heart of the Swarm's heart (HeartOfTheSwarmLook.cs)
             DrawVgGlow();     // the Vowguard's blade, gem and shield core (VowguardLook.cs)
+            DrawStaffGlow();  // the Quarterstaff's Slam and Lighthouse (QuarterstaffLook.cs)
             DrawLightGlow();  // the Lightbringer's Sundial, Sunrise crescents, Spear, ward plates and marks (LightbringerFxLook.cs)
             foreach (var e in game.Enemies.Values)
                 if (e.Def.IsBoss && !game.IsSpawning(e))
