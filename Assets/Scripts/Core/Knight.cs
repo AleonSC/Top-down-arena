@@ -58,7 +58,7 @@ namespace Arena
         public float LanceAcross;     // the Lance's Wide Sweep: the way its swing bats what it hits (LanceKnockDir)
         public byte Ham;              // a Warhammer Swing stance step (1 Hook, 2 Backhand, 3 Millstone; HammerSwing.cs): its hit cue and push, and the parry takes back one still winding up
         public float HamAcross;       // the way a Swing stance sweep bats what it hits (HamKnockDir)
-        public byte Halberd;          // a Reaper's Wheel step (1-4) or the Pike Lunge (5; Halberd.cs): the parry takes back one still winding up
+        public byte Halberd;          // a Reaper's Wheel step (1-4; Halberd.cs): the parry takes back one still winding up
         public byte Bulwark;          // a Bulwark Barrier hit (1-3 the chain, 4 the Shield Bash; BulwarkBarrier.cs): the parry takes back a chain step still winding up
         public byte Knuckle;          // an Arc Knuckles hit (its KnuckleHitCue kind; ArcKnuckles.cs): the parry takes back one still winding up
         public V2 KnuckleKnock;       // a Drive Punch: what it hits is sent this far this way (ArcKnucklesBrawl.cs)
@@ -723,7 +723,7 @@ namespace Arena
                 Desc = "Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer.\n\nAlternative Fire: Switch to the Swing stance: wide sweeps round you that bat enemies aside, ending in a full spin." },
             new WeaponDef { Id = WeaponId.Lance, Range = (g, p, w, x) => MeleeReach(p, p.LancePrimed || TwinBladesMotion.StepOf(p.Combo) == 3 ? w.Reach + BreachExtraReach + w.Grow * x : w.Reach), BotAlt = LanceBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Damage = 14f, Reach = 178f, Grow = 30f, Melee = true, ExtraDesc = "The Breaching Thrust: +30 px reach, 24 px wider and +60 px knockback", Name = "Lance", FireInterval = 0.24f,
                 Desc = "Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.\n\nAlternative Fire: Hook the nearest enemy and haul it in." },
-            new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every step and poke", Name = "Halberd", FireInterval = 0.6f,
+            new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every step and the rend", Name = "Halberd", FireInterval = 0.6f,
                 Desc = "Primary Fire: A long, thin sweep that hits each enemy once." },
             new WeaponDef { Id = WeaponId.BulwarkBarrier, BotAlt = BulwarkBarrierBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Damage = 12f, Reach = 80f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Shield Bash damage", Name = "Bulwark Barrier", FireInterval = 0.3f,
                 Desc = "Primary Fire: A shield that stops every shot at your front, plus a three-hit combo that ends in a stun.\n\nAlternative Fire: Hold to brace, then bash with a dash." },
