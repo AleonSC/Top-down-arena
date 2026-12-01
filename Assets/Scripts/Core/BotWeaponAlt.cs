@@ -119,7 +119,7 @@ namespace Arena
         static bool RiotRepeaterBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var e = v.ShootAt;
-            return !late && e != null && v.InReach && g.Tap(g.GasLocalCd <= 0f && (e.Def.IsBoss || g.EnemiesNear(e.Pos, TearGasRadius + 30f) >= 3), 2f);  // (+30: enemies keep a little apart, EnemySpacing.cs; the cloud lingers as they walk in)
+            return !late && e != null && v.InReach && g.Tap(g.GasLocalCd <= 0f && (e.Def.IsBoss || g.EnemiesNear(e.Pos, TearGasRadius + BotCrowdPad) >= 3), 2f);  // (the cloud lingers as they walk in)
         }
 
         /// WeaponDef.BotAlt: Heat Dump on a crowd in front once it's hot, or on anything in its face.

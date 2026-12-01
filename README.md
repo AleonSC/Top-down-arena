@@ -1386,7 +1386,7 @@ the faction of a boss with no faction (every boss has one now, so this is a fall
 **Last stand** set piece before the boss). These eight are the only plain enemies: the old ones no faction used were removed
 (Nov 18).
 
-**Spacing.** Regular enemies keep a little room round each other (about their own width), shooters after the same player spread round them (anything within ~46° of another drifts aside) so their shots come from several sides, and in co-op a pack splits between players (a player that many enemies nearby already go for is less likely to be picked; a squad keeps one target). Bosses, heavies, squads in formation and stunned or frozen enemies are left as they are.
+**Spacing.** Walking regular enemies steer to keep a little room round each other (about their own width), shooters after the same player strafe the way that spreads them round you (anything within ~46° of another, 120-750 px out) so their shots come from several sides, and in co-op a pack splits between players (a player that many enemies nearby already go for is less likely to be picked; a squad keeps one target). It only turns their moves, never speeds them up, and leaves bosses, heavies, squads, enemies with their own footwork (Pylons, Security Guards, ...) and anything just pulled or shoved (wells and vortexes keep their crowds).
 
 **Job markers.** A small bar and shape under each regular enemy shows its job: orange dot = Pressure (shoots), red chevron = Hunter (runs at you), yellow ring = Zoner (takes ground), violet diamond = Disruptor (breaks your position), cyan square = Anchor (kill it first). Bosses get none.
 

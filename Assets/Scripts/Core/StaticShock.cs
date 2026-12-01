@@ -348,7 +348,7 @@ namespace Arena
         static bool StaticShockBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var e = v.ShootAt;
-            return !late && e != null && v.ShootD < CannonReach && g.Tap(g.ArcLocalCd <= 0f && (e.Def.IsBoss || g.EnemiesNear(e.Pos, CannonBurstR) >= 3), 1f);
+            return !late && e != null && v.ShootD < CannonReach && g.Tap(g.ArcLocalCd <= 0f && (e.Def.IsBoss || g.EnemiesNear(e.Pos, CannonBurstR + BotCrowdPad) >= 3), 1f);
         }
     }
 }

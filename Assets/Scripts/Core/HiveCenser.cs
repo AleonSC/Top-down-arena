@@ -480,7 +480,7 @@ namespace Arena
         {
             var me = v.Me;
             var e = v.ShootAt;
-            return !late && e != null && v.ShootD < HiveReach && g.Tap(g.HiveLocalCd <= 0f && g.Swarms.Exists(sw => sw.Owner == me.Id) && (e.Def.IsBoss || g.EnemiesNear(e.Pos, 120f) >= 3), 1f);
+            return !late && e != null && v.ShootD < HiveReach && g.Tap(g.HiveLocalCd <= 0f && g.Swarms.Exists(sw => sw.Owner == me.Id) && (e.Def.IsBoss || g.EnemiesNear(e.Pos, 120f + BotCrowdPad) >= 3), 1f);
         }
     }
 }

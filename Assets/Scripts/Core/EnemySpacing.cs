@@ -3,57 +3,80 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Enemy spacing (host): regular enemies keep a little room round each other, shooters spread round the player they're
+    /// Enemy spacing (host): walking regular enemies steer to keep a little room round each other, shooters spread round the player they're
     /// after instead of firing from one clump, and a pack splits between players in co-op. Without it a wave piled into one
     /// blob whose shots all left from one spot and read as one attack.
     public partial class Game
     {
-        /// Personal space: two regular enemies closer than this times their radii added are eased apart (a soft push).
+        /// Personal space: a regular enemy walking closer than this times their radii added to another steers away from it.
         public const float SpaceMult = 1.8f;
-        /// How fast the soft push closes the gap (a share of the shortfall a second).
-        public const float SpaceRate = 4f;
+        /// How much personal space bends a walking enemy's own move (its move is at most 1).
+        public const float SpacePull = 1.2f;
         /// Shooters after the same player, less than this angle apart round them (radians, 46°), drift apart round the player.
         public const float SpreadArc = 0.8f;
-        /// Only shooters this near their player spread (a far one is still coming in).
-        public const float SpreadReach = 750f;
-        /// How much the spread bends a shooter's own move (its move is at most 1, so over 1 the spread leads while it lasts).
-        public const float SpreadPull = 1.5f;
+        /// Only shooters this far from their player spread (a far one is still coming in; one up close is in a scrap).
+        public const float SpreadMin = 120f, SpreadReach = 750f;
+        /// The least push round the player that picks a shooter's strafe side (1 = another shooter on the same line).
+        public const float SpreadMinPush = 0.15f;
+        /// The smart bot's crowd checks (an Alt that wants enemies bunched) reach this much further, as enemies keep apart.
+        public const float BotCrowdPad = 30f;
+
         /// Picking a player: one that this many enemies near you already go for is half as likely to be picked.
         public const float SplitNear = 320f;
 
         /// Same squad: it keeps its own shape (a riot line, a ring, Snipers behind their Shielder, ...).
         static bool SameSquad(Enemy a, Enemy b) => a.SquadId != 0 && a.SquadId == b.SquadId;
 
-        /// Stunned, frozen or flung: it isn't walking, so it doesn't step aside (a Reap's yank keeps them touching you).
-        static bool NotWalking(Enemy e) => e.StunT > 0f || e.FrozenT > 0f || e.KnockLeft.LengthSq > 0.01f;
-
         static bool Spreads(Enemy e) => !e.Def.Melee && !Heavy(e) && e.TargetId != 0;
 
-        /// One pair, after the hard push (d = b - a, l2 its length squared): the soft push and the spread. From the separation
+        /// Something other than its own walk moved it a moment ago (a pull, a well, a shove): it spaces out once that's over,
+        /// so wells and vortexes keep their crowds.
+        public const float PulledHold = 0.4f;
+
+        /// Start of the enemy tick: an enemy that moved since the last one was moved by something else.
+        void NotePulls(float dt)
+        {
+            foreach (var e in Enemies.Values)
+            {
+                e.PulledT = Math.Max(0f, e.PulledT - dt);
+                if (e.T > 0f && (e.Pos - e.SpaceAt).LengthSq > 0.25f || e.KnockLeft.LengthSq > 0.01f)
+                    e.PulledT = PulledHold;
+            }
+        }
+
+        /// End of the enemy tick: where each one stands.
+        void NoteSpaceAt()
+        {
+            foreach (var e in Enemies.Values)
+                e.SpaceAt = e.Pos;
+        }
+
+        /// One pair, after the hard push (d = b - a, l2 its length squared): personal space and the spread, both steering
+        /// (Enemy.SpreadV), so pulls, shoves and enemies standing still are left as they are. From the separation
         /// loop in TickEnemies.
-        void SpacePair(Enemy a, Enemy b, V2 d, float l2, float dt)
+        void SpacePair(Enemy a, Enemy b, V2 d, float l2)
         {
             if (a.Def.IsBoss || b.Def.IsBoss || SameSquad(a, b))
                 return;
-            float want = (a.Radius + b.Radius) * SpaceMult;
+            bool pa = a.PulledT > 0f, pb = b.PulledT > 0f;
+            float minD = a.Radius + b.Radius, want = minD * SpaceMult;
             if (l2 < want * want && l2 > 0.000001f)  // (squared first: no square root for the pairs far apart)
             {
                 float l = (float)Math.Sqrt(l2);
-                bool ha = Heavy(a) || NotWalking(a), hb = Heavy(b) || NotWalking(b);
-                float wa = ha ? 0f : (hb ? 1f : 0.5f);
-                float wb = hb ? 0f : (ha ? 1f : 0.5f);
-                V2 push = d / l * ((want - l) * Math.Min(1f, SpaceRate * dt));
-                a.Pos -= push * wa;
-                b.Pos += push * wb;
+                V2 away = d / l * (SpacePull * Math.Min(1f, (want - l) / (want - minD)));  // full at touching
+                if (!Heavy(a) && !pa && !pb)
+                    a.SpaceV -= away;
+                if (!Heavy(b) && !pa && !pb)
+                    b.SpaceV += away;
             }
-            if (a.TargetId != b.TargetId || !Spreads(a) || !Spreads(b))
+            if (pa || pb || a.TargetId != b.TargetId || !Spreads(a) || !Spreads(b))
                 return;
             Player p;
             if (!Players.TryGetValue(a.TargetId, out p))
                 return;
             V2 ra = a.Pos - p.Pos, rb = b.Pos - p.Pos;
             float la = ra.Length, lb = rb.Length;
-            if (la < 1f || lb < 1f || la > SpreadReach || lb > SpreadReach)
+            if (la < SpreadMin || lb < SpreadMin || la > SpreadReach || lb > SpreadReach)
                 return;
             float gap = MathX.WrapPi(rb.Angle - ra.Angle);  // b's turn from a, round the player
             if (Math.Abs(gap) >= SpreadArc)
@@ -65,13 +88,32 @@ namespace Arena
             b.SpreadV += tb * (side * w);
         }
 
-        /// The spread bends a moving shooter's own move round its player (standing still stays still; a squad placing it
-        /// keeps its place: MoveEnemy skips this then).
-        V2 SpreadMove(Enemy e, V2 v)
+        /// Personal space turns a walking enemy's own move, at the speed it had (standing still stays still; a squad placing
+        /// it keeps its place: MoveEnemy skips this then).
+        V2 SpaceMove(Enemy e, V2 v)
         {
-            if (e.SpreadV.LengthSq < 0.0001f || v.LengthSq < 0.0001f)
+            if (e.SpaceV.LengthSq < 0.0001f || v.LengthSq < 0.0001f)
                 return v;
-            return v + e.SpreadV.LimitLength(1f) * SpreadPull;
+            float speed = Math.Min(1f, v.Length);
+            V2 bent = v + e.SpaceV.LimitLength(1.5f);
+            return bent.LengthSq < 0.0001f ? v : bent.Normalized() * speed;  // (it turns the move, never speeds it up)
+        }
+
+        /// Its strafe is its own: Security Guards, Debris, a Pulsar's sweep and the like keep their side on their own timers.
+        bool StrafeFree(Enemy e) => !IsSecurity(e.Type) && !PulsarLocked(e) && !HelioLocked(e) && e.Type != EnemyType.Debris && e.Type != EnemyType.SquallGunner;
+
+        /// A shooter with others close beside it round its player picks its strafe side.
+        bool SpreadSteers(Enemy e) => e.SpreadV.LengthSq > SpreadMinPush * SpreadMinPush;
+
+        /// The spread: a shooter strafes the way round its player that leads away from the shooters beside it. Only the side
+        /// of its strafe changes, so its speed and its own way of moving stay (an enemy that doesn't strafe is left as it is).
+        void SpreadStrafe(Enemy e, V2 dir)
+        {
+            if (!SpreadSteers(e) || dir.IsZero || !StrafeFree(e))
+                return;
+            float along = e.SpreadV.Dot(dir.Orthogonal());
+            if (Math.Abs(along) > SpreadMinPush)
+                e.Strafe = along > 0f ? Math.Abs(e.Strafe) : -Math.Abs(e.Strafe);
         }
 
         /// A pack splits between players (a squad keeps to one): a player that k enemies near e already go for is 1/(1+k) as likely.

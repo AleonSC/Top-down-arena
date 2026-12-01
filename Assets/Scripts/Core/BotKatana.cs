@@ -123,7 +123,7 @@ namespace Arena
                 if (cur == 1 && oi <= 1)  // Hayate's dash-cuts: close on a far target, or slip a volley untouchable
                     want = v.ShootD > 150f && v.ShootD < 330f || v.Incoming >= 2;
                 else if (cur == 0 && oi <= 1 && ci < 3)  // Senbon's wide sweeps: a crowd hugging the bot
-                    want = EnemiesNear(me.Pos, 110f) >= 3;
+                    want = EnemiesNear(me.Pos, 110f + BotCrowdPad) >= 3;
                 if (want)
                 {
                     botKatCancelCd = 2.5f;  // rolled once a window, so it's only sometimes

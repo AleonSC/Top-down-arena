@@ -1,14 +1,14 @@
 portals f180 wave 1 remaining 21
 portals f210 SpawnPortal (1283,810) rem 22
 portals f288 Rioter (1259,775) rem 22
-portals f309 Swarmer (1263,784) rem 22
+portals f309 Swarmer (1261,785) rem 22
 portals f330 Swarmer (1245,816) rem 22
-portals f351 Rioter (1249,807) rem 22
+portals f351 Rioter (1247,806) rem 22
 portals f506 SpawnPortal (389,60) rem 21
 portals f614 Swarmer (433,77) rem 18
 portals f627 Swarmer (395,107) rem 18
 portals f640 Swarmer (404,106) rem 18
-portals f653 Swarmer (393,106) rem 18
+portals f653 Swarmer (392,107) rem 18
 portals f666 Swarmer (419,96) rem 18
 portals f786 SpawnPortal (1510,161) rem 18
 portals f864 Swarmer (1471,157) rem 14
@@ -51,7 +51,7 @@ portals f3194 SpawnPortal (90,553) rem 17
 portals f3208 Swarmer (123,694) rem 17
 portals f3272 Swarmer (124,535) rem 16
 portals f3293 Swarmer (125,537) rem 15
-portals f3314 Swarmer (125,547) rem 14
+portals f3314 Swarmer (124,547) rem 14
 portals f3333 SpawnPortal (1171,810) rem 15
 portals f3411 Swarmer (1158,773) rem 11
 portals f3432 Swarmer (1132,812) rem 11
@@ -60,7 +60,7 @@ portals f3567 Swarmer (362,780) rem 8
 portals f3588 Swarmer (375,806) rem 8
 portals f3637 SpawnPortal (90,611) rem 6
 portals f3715 Swarmer (123,632) rem 6
-portals f3736 Swarmer (120,624) rem 6
+portals f3736 Swarmer (121,624) rem 6
 portals f3757 Swarmer (123,591) rem 6
 portals f4560 wave 3 remaining 21
 portals f4590 SpawnPortal (908,90) rem 22
@@ -72,9 +72,9 @@ portals f4984 SpawnPortal (1540,419) rem 21
 portals f5000 Swarmer (1445,783) rem 21
 portals f5092 Thug (1493,453) rem 20
 portals f5105 Rioter (1494,396) rem 20
-portals f5118 Rioter (1508,452) rem 20
+portals f5118 Rioter (1508,451) rem 20
 portals f5131 Rioter (1504,455) rem 20
-portals f5144 Shiv (1489,433) rem 20
+portals f5144 Shiv (1489,434) rem 20
 portals f5358 SpawnPortal (90,256) rem 13
 portals f5436 Brute (130,284) rem 13
 portals f5457 Swarmer (125,272) rem 13
