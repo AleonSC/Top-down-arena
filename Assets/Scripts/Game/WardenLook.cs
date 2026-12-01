@@ -562,6 +562,7 @@ namespace Arena
         {
             V2 body = pos - f * r * 0.1f;
             float fr = r * 0.25f;
+            V2 bottleAt = pos;
             for (int k = -1; k <= 1; k += 2)
             {
                 float punch = Mathf.Max(0f, p * k);  // each arm shoots out in turn
@@ -573,12 +574,20 @@ namespace Arena
                 Circle(hand, fr, RioterSkin, 24);  // the fist
                 Arc(hand - f * r * 0.1f, fr + 0.6f, 1.6f, RioterChain, 24, facing + MathX.Pi * 0.55f, MathX.Pi * 0.9f);  // the cuff, at the wrist
                 if (bottle && k == 1)
-                    DrawBottle(hand + f * r * 0.1f, throwing ? facing + MathX.Pi * 0.5f : facing, r * 0.5f);
+                    bottleAt = hand;
             }
             Oval(body, r * 0.52f + RioterInkW, r * 1.0f + RioterInkW, facing, RioterInk);
             Oval(body, r * 0.52f, r * 1.0f, facing, col);  // the shoulders
             Cap(pos - f * r * 0.42f - s * r * 0.52f, pos - f * r * 0.42f + s * r * 0.52f, 2.6f, RioterNumber);  // the number band
             RioterHead(pos + f * r * 0.12f, r * 0.42f, f, new Rgba(0.4f, 0.28f, 0.2f, 0.95f));
+            if (bottle)  // drawn last, big and over the body, with a green glow behind it, so a bottle Rioter stands out in a pack
+            {
+                float ang = throwing ? facing + MathX.Pi * 0.5f : facing - MathX.Pi * 0.25f;
+                V2 c = bottleAt + V2.FromAngle(ang) * r * 0.3f;
+                Circle(c, r * 0.75f, BottleTell.WithAlpha(0.16f), 24);
+                Circle(c, r * 0.5f, BottleTell.WithAlpha(0.22f), 24);
+                DrawBottle(c, ang, r * 0.95f);
+            }
         }
 
         /// A glass bottle (a Rioter's in hand, and thrown): green body, neck and a pale glint, lying along `ang`.

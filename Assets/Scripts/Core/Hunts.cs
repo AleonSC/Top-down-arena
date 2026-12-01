@@ -2,8 +2,8 @@ using System;
 
 namespace Arena
 {
-    /// A Boss Hunt: a short run that ends with one boss (the lobby's third mode). Beat a boss in a full run to unlock
-    /// its hunt. A hunt is ten waves: nine built only from the boss's own enemies (its faction, Approaches.cs), tougher
+    /// A Boss Hunt: a short run that ends with one boss (the lobby's third mode). Every boss has one; beat a boss in a full
+    /// run to unlock its hunt. A hunt is ten waves: nine built only from the boss's own enemies (its faction, Approaches.cs), tougher
     /// ones joining as they go and its set piece on waves 5 and 9, then the boss on wave 10. Beating it ends the run.
     /// Hunts don't save, don't open challenge portals or offer paths, and keep their own records (Profile.HuntEnded).
     /// "A boss every five waves" doesn't hold in a hunt: code that asks which waves have bosses uses the run's BossSchedule (Game.Bosses).
@@ -13,19 +13,34 @@ namespace Arena
         public EnemyType Boss;
         public int HomeWave;     // the wave it's met at in a full run (for the lobby's text)
         public string Name, UnlockId;
+        public EnemyType Miniboss;  // the long hunt's step 10: this faction's enemy, as a huge elite (HuntMapGame.cs)
     }
 
     public static class Hunts
     {
         public const int Length = 10;      // waves in the short hunt, the boss's (the last) included
         public const int LongLength = 20;  // the long hunt (Docs/LongHunt.md); a run's own length is Game.HuntLength
+        public const float BossHpShare = 0.85f;  // of Quick Play's boss health (Game.HuntBossHp): keeps the Warden's fight about a minute, as before
 
-        /// Only the Warden so far: every boss has a faction for the build-up waves now (Approaches.cs), but later bosses
-        /// will need the party handed a build that fits their strength (levels, legendaries and mods).
+        /// One hunt per boss, in the Campaign's order. No starting build: every boss is fought at the hunt's strength, its
+        /// health set by Quick Play's rule (Game.HuntBossHp), so a later boss's hunt is as winnable as the Warden's.
+        /// The miniboss is each faction's wall: the enemy its shield squad is built round.
         public static readonly HuntDef[] All =
         {
-            new HuntDef { Boss = EnemyType.Warden, HomeWave = 5, Name = "Warden Hunt", UnlockId = "hunt-warden" },
+            Def(EnemyType.Warden, "Warden Hunt", "hunt-warden", EnemyType.RiotShield),
+            Def(EnemyType.HiveQueen, "Hive Queen Hunt", "hunt-hive-queen", EnemyType.CombShield),
+            Def(EnemyType.ReaperOfDusk, "Twin Reapers Hunt", "hunt-twin-reapers", EnemyType.Gravedigger),
+            Def(EnemyType.Singularity, "Singularity Hunt", "hunt-singularity", EnemyType.Collapsar),
+            Def(EnemyType.Colossus, "Colossus Hunt", "hunt-colossus", EnemyType.SlabBearer),
+            Def(EnemyType.Duelist, "Duelist Hunt", "hunt-duelist", EnemyType.Parrier),
+            Def(EnemyType.Lich, "Lich Hunt", "hunt-lich", EnemyType.Bloater),
+            Def(EnemyType.StormHerald, "Storm Herald Hunt", "hunt-storm-herald", EnemyType.Grounder),
+            Def(EnemyType.Devourer, "Devourer Hunt", "hunt-devourer", EnemyType.CarcassBearer),
+            Def(EnemyType.Eclipse, "Eclipse Hunt", "hunt-eclipse", EnemyType.Moonward),
         };
+
+        static HuntDef Def(EnemyType boss, string name, string unlock, EnemyType mini) =>
+            new HuntDef { Boss = boss, HomeWave = QuickPlay.HomeWave(boss), Name = name, UnlockId = unlock, Miniboss = mini };
 
         /// How far into its faction a build-up wave reaches, 1 to 4 (as the four approach waves of a run): enemies and
         /// squads marked From 2, 3, 4 join as the hunt goes on.
@@ -54,6 +69,11 @@ namespace Arena
         public int StrengthWave(int wave) => Hunt != null && HuntLength > Hunts.Length && wave > 0 ? (wave * Hunts.Length + HuntLength - 1) / HuntLength : wave;
 
         public int HuntWave => Hunt == null ? 0 : Math.Max(0, Wave);
+
+        /// A Boss Hunt's boss health: Quick Play's rule (its Campaign health at its own wave, grown or shrunk by how hard a
+        /// typical build hits at the hunt's last wave against its own) at the hunt's strength, so every boss is about the
+        /// same fight here whatever wave it's met at in a run. No starting build: the party's own levels are enough.
+        public float HuntBossHp(EnemyType type) => QuickBossHp(type, StrengthWave(HuntLength)) * Hunts.BossHpShare;
 
         /// The run's last wave: 50 (before endless), or a hunt's tenth.
         public int LastWave => Hunt != null ? HuntLength : Quick ? QuickPlay.Length : MaxWave;

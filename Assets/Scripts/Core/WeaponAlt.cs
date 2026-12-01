@@ -32,7 +32,7 @@ namespace Arena
         public const byte Lock = 26;              // Twin Rifle Auto: lock
         public const byte Spin = 27;              // Out of Ammo: spin
         public const byte Both = 28;              // Double Barrel: both barrels
-        public const byte BoneWall = 29;          // Bone Guard: bone wall (TankAlts.cs)
+        public const byte BoneFuse = 29;          // Bone Guard: Ossuary Fusion (BoneGuard.cs)
         public const byte Volley = 30;            // Stonespear: volley
         public const byte Pack = 31;              // Wolf Pack
         public const byte Fork = 32;              // Arc Lock: fork

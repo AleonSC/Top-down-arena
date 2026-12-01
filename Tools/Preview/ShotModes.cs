@@ -311,6 +311,7 @@ static partial class Shot {
       // HUNT=<n>: Boss Hunt mode, its tab (the Warden's hunt open, won once), the nth boss on top (n > 1: a never-met "???" boss).
       if (Environment.GetEnvironmentVariable("HUNT") != null) { host.Mode = GameMode.Hunt; var hpr = host.Game.ProfileOverride = new Profile(); hpr.BossBeaten(EnemyType.Warden, 5); hpr.HuntEnded(EnemyType.Warden, true, 312f); hpr.HuntEnded(EnemyType.Warden, false, 200f);
         int hn; if (int.TryParse(Environment.GetEnvironmentVariable("HUNT"), out hn) && hn > 1) host.HuntBoss = BossSchedule.Campaign.BossAt(Math.Min(hn, 10) * 5);
+        int hb; if (int.TryParse(Environment.GetEnvironmentVariable("HUNTBEATEN"), out hb)) for (int b = 2; b <= Math.Min(hb, 10); b++) hpr.BossBeaten(BossSchedule.Campaign.BossAt(b * 5), b * 5);  // HUNTBEATEN=<n>: the first n bosses beaten (their hunts open)
         if (Environment.GetEnvironmentVariable("HUNTMAP") != null) host.HuntMapMode = true; }  // HUNTMAP=1: the Boss Hunt tab with the hunt map switch on
       if (Environment.GetEnvironmentVariable("CLIENT") != null) host.MyId = 2;
       // FAVS=1: the Saved loadouts drawer open with four favourites (FavoritesUi.cs); FAVS=name: naming a fifth; FAVS=sure: deleting the second; FAVS=rename: renaming the second; FAVS=key: closed, the gold Saved star showing.

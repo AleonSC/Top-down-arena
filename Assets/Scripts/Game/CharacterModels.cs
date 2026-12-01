@@ -730,12 +730,6 @@ namespace Arena
             MLine(-12f, 0f, 28f, 0f, 3.2f, MWood); MPoly(Hx(0x8d8a82), 30f, 0f, 26f, -6f, 34f, -4f, 36f, 3f, 30f, 7f, 24f, 3f); MCirc(30f, 0f, 5f, Hx(0xffb03a, 0.3f), 10); MCirc(30f, 0f, 2.5f, Hx(0xffb03a), 8);
         }
 
-        void DrawHeldBoneGuard(Player p, float t, int hold)
-        {
-            MLine(-10f, 0f, 26f, 0f, 3f, MBone); MCirc(30f, 0f, 5.5f, MBone, 10); MCirc(31f, -2f, 1.2f, Hx(0x1b2026), 6); MCirc(31f, 2f, 1.2f, Hx(0x1b2026), 6); MRect(28f, 3.5f, 6f, 2.2f, MBone);
-            for (int i = 0; i < 2; i++) { float a = t * 2.5f + i * MathX.Pi; MCirc(30f + Mathf.Cos(a) * 10f, Mathf.Sin(a) * 10f, 1.8f, MBone, 6); }
-        }
-
         void DrawHeldBearTotem(Player p, float t, int hold)
         {
             MRect(-4f, -5f, 6f, 10f, Hx(0x8a5a36)); MCirc(2f, 0f, 4.5f, Hx(0x6b4a2e), 10);

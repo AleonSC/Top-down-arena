@@ -1531,9 +1531,9 @@ namespace Arena
                 HostSmokeLob(p, target);  // the Grenade Launcher's Alt (GrenadeLauncher.cs)
                 return;
             }
-            if (kind == WeaponAlt.BoneWall)
+            if (kind == WeaponAlt.BoneFuse)
             {
-                HostOssuaryWall(p, target);  // the Bone Guard's Alt (BoneGuard.cs)
+                HostBoneFuse(p, target);  // the Bone Guard's Alt (BoneGuard.cs)
                 return;
             }
             if (kind == WeaponAlt.Both)

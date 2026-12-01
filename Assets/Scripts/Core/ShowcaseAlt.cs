@@ -80,7 +80,7 @@ namespace Arena
             { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 14.5f, 1.5f) },     // Absolute Zero (14 s cooldown)
             { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // the slam (6 s cooldown)
             // --- Summoner ---
-            { WeaponId.BoneGuard, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },       // an Ossuary Wall (8 s cooldown)
+            { WeaponId.BoneGuard, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => g.ShowcaseSkeletons(me, 3)) },  // Ossuary Fusion (6 s cooldown), with skeletons to fuse
             // The Wolf Whistle: Alt merges the pack into the alpha; kills would grow the pack (10 each), too slow for a preview, so it is topped up first.
             { WeaponId.WolfWhistle, (g, me, t, dt) => Fill(Tap(t, dt, 6f, 2f), () => g.ShowcaseWolves(me, 4)) },
             { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },

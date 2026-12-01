@@ -33,7 +33,7 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
   - **Campaign** (the main mode): **100 waves, a boss after every 10th** (Warden after 10, Hive Queen after 20, ...
     Eclipse after 100), then optional endless. Saved, with **lives** (Difficulty: Easy 3, Normal 2, Hard 1).
   - **Boss Hunt** (`Hunts.cs`): 20 steps of one boss's faction (a save at step 10), the boss at step 20 (`Docs/LongHunt.md`). Opens once that boss is beaten
-    anywhere; winning unlocks its perk. **Only the Warden has a hunt so far.** Optional **Hunt map** (node choices).
+    anywhere; winning unlocks its perk. **Every boss has a hunt** (each boss at the hunt's strength: `Game.HuntBossHp`). Optional **Hunt map** (node choices).
   - **Survival** (`Survival.cs`): no waves, one clock, factions join every 4 min, one big walled room, ends when all
     are down.
 - **Track waves vs shown waves (important):** the Campaign is the old 50-wave track with **each track wave fought
@@ -361,7 +361,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   fire/pools). Others: `LOBBYTAB=n` (lobby tab, e.g. Modifiers), `BOTS=1|edit` (a bot in Aleon's seat; `edit` also opens its loadout), 
   `DEVDRAWER=1..4` / `DEVSIDE=1` / `DEVSHEET=4..7` (F1 dock: drawer, stat editor, sheet: upgrades, enemies, snapshots, gadgets, chests and relics; `SPAWNERMODE=1` the enemy sheet's Spawner row), `DEVSPAWNER=1` (two dev spawner pads in the world), `SHOCK=<s>` (the Shockwave ability that long after the cast, played through the game; `SHOCKCAP=1` mastered), `HAMMER=1` (Storm
   Hammers in flight and an electrified enemy arcing), `BOULDER=<draw secs>` (the Golem Staff charging, with its
-  landing marker, and boulders in flight), `CAGE=1` (a Bone Guard cage, with guard shots), `WYVERN=<s>` (the Wyvern Staff hovering, then breathing; `WYALT=1` the slam), `WEAPONS5=1` (Fuma
+  landing marker, and boulders in flight), `WYVERN=<s>` (the Wyvern Staff hovering, then breathing; `WYALT=1` the slam), `WEAPONS5=1` (Fuma
   Shuriken, Chain Light, Sanguine Orb coating, Fireballs and Arc Lightning in one scene), `HEMO=1` (enemies with 1-4
   bleed stacks), `NEEDLESWARM=<s held>` (`NSALT=<s>`: the Needle Swarm's tendrils, wraps and Alt fan), `HOOK=whirl` or `HOOK=<0..0.65 s into the throw>` (a Kusarigama's whirl, or its thrown weight). Env flags: `KNIGHT=<weapon>`,
   `POSE=1`, `THRUST=<0..1>`, `BOW=<draw>`, `MASTERY=1`, `KIT=n` with mode `kitgrid` (every role and weapon of a class,

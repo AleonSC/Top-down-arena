@@ -843,11 +843,6 @@ namespace Arena
                 scratchIds.Add(b.Id);  // a Drawbridge's rail: everything stops there, red aimed shots too (Drawbridge.cs)
                 return;
             }
-            if (OssuaryStops(b))
-            {
-                scratchIds.Add(b.Id);  // an Ossuary Wall: enemy shots stop on it (BoneGuard.cs)
-                return;
-            }
             if (GaleStops(b))
             {
                 scratchIds.Add(b.Id);  // a Gale Wall: everything stops in its lens, red aimed shots too, and charges it (GaleWall.cs)
@@ -1436,7 +1431,6 @@ namespace Arena
             StunBoltHit(b, e);  // Stun.cs
             PsShotHit(b);  // a possessed enemy's shot: Soul Siphon (Possess.cs)
             CallShotHit(b, e);  // a Soldier Calling weapon's shot (SoldierCallings.cs)
-            BoneDartHit(b, e);  // the Bone Guard's darts cage what they stick in (KitWeapons.cs)
             WolfDartHit(b, e);  // the Wolf Whistle's darts mark the pack's prey (KitWeapons.cs)
             SuppressHit(b, e);  // Riot Repeater rounds slow its shooting (Weapons.cs)
             TwinShedHit(b, e);  // Twin Pistols rounds knock health orbs loose (TwinPistols.cs)

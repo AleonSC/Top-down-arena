@@ -42,7 +42,27 @@ Status: **all four steps built** (Nov 2026; step 3: the step-10 checkpoint save 
 ## Open
 
 - Built: the Warden's miniboss is an existing enemy, the **Riot Shield** (owner: "the riot guard guy") as an elite with 4x health and 1.5x size (`HuntMinibossHp`, `HuntMinibossSize`); its escort is the node's wave (an Elite-style wave with the set piece). Other factions pick theirs when they get a hunt.
-- Do the later bosses' hunts (no factions yet) come as 10-only until they have one?
+- Built (Dec 2026): every boss has a hunt, with its faction's wall as the miniboss (`HuntDef.Miniboss`: Comb Shield, Gravedigger,
+  Collapsar, Slab Bearer, Parrier, Bloater, Grounder, Carcass Bearer, Moonward) and the boss at the hunt's strength (`Game.HuntBossHp`).
+
+## Every boss (Dec 2026)
+
+`HUNTBOSS=<boss> run.sh 1 1 huntbal 6 1 2 random` (6 maps each, a duo of Good bots; boss health `Game.HuntBossHp`: Quick Play's rule x0.85):
+
+| Hunt | Won | Boss fight (won) | Avg level |
+|---|---|---|---|
+| Warden | 6/6 | 62 s (was 59 s) | 16.2 |
+| Hive Queen | 6/6 | 51 s | 15.8 |
+| Twin Reapers | 6/6 | 63 s | 15.3 |
+| Singularity | 6/6 | 90 s | 15.2 |
+| Colossus | 6/6 | 83 s | 16.8 |
+| Duelist | 4/6 | 74 s | 14.5 |
+| Lich | 6/6 | 110 s | 16.7 |
+| Storm Herald | 5/6 | 84 s | 15.3 |
+| Devourer | 6/6 | 91 s | 17.3 |
+| Eclipse | 6/6 | 110 s | 14.7 |
+
+Both Duelist losses came at steps 13-14 (its Masked Court waves), not at the boss; the Storm Herald's one loss was the boss.
 
 ## Tuning (step 4, Nov 2026)
 

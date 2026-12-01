@@ -6,6 +6,7 @@ Before bumping, `git fetch origin main` and take main's number + 1, so two sessi
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
 - 587: the Halberd's Alt is Ground Rend: a player's snapshot has `HbRend` (bool) in place of `HbSet` (bool) and `HbPikeA` (float); `Msg.WeaponDash` kinds 58-59 are `RendOn`/`RendOff`; `FxKind.HalberdPoke` is gone, new `HalberdRend` (Halberd.cs).
+- 587: the player snapshot carries `Player.BoneCharge` (a byte: the Bone Guard's hits toward the next skeleton) after `PackKills`; the enemy status bit 32 is now `BoneMarked` (was `Caged`) (BoneGuard.cs).
 - 586: `SyncEnemy`: flag bit 30 (`EnRuin`) adds a byte (Sigil of Ruin's tenths left) and a short (its stored damage) (SigilOfRuin.cs).
 - 585: the player snapshot carries `Player.ShardSpin` (Ice Shards' held Alt, the Shard Spin) after `Orbiters`.
 - 584: `Msg.Input` ends with a float: the host clock of the last snapshot the guest applied (the host skips snapshots to a guest more than 0.3 s behind, `Game.SnapshotBehind`).
