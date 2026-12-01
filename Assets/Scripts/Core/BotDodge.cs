@@ -82,9 +82,20 @@ namespace Arena
             if (parry || !BotCanDodge(me))
                 return;
             DodgeSkillOf(BotLevel, out float nerve, out float gap, out float sprintGap);
+            if (me.Stats.Dodge == DodgeKind.Grapple)
+            {
+                BotGrapple(me, nerve, gap, ref dodge);  // a hook for a light enemy, not an escape (BotMoveSwaps.cs)
+                return;
+            }
+            bool phase = me.Stats.Dodge == DodgeKind.PhaseShift;
+            if (phase && BotPhase(me, nerve, gap))
+            {
+                dodge = true;  // a ghost where it stands when it can't walk out (BotMoveSwaps.cs)
+                return;
+            }
 
             // --- Evade: a hit it can't walk out of, and a dodge that clears it. A ready perfect parry takes shots instead.
-            if (botDashDanger < 99f && botWalkDanger >= nerve && botDashDanger < botWalkDanger * 0.35f && botClock - botLastDodge >= gap
+            if (!phase && botDashDanger < 99f && botWalkDanger >= nerve && botDashDanger < botWalkDanger * 0.35f && botClock - botLastDodge >= gap
                 && !(me.ParryBroken <= 0f && botParryDown >= BotParryRearm && me.ParryHp >= ParryMax(me) * 0.4f && FirstHit(me, 0.45f, out _, out _, out _)))
             {
                 move = botDashDir;

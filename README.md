@@ -495,6 +495,8 @@ Very Rare cards that replace the Dodge or the Parry on the same key (any class; 
 swap takes Wide Guard, Riposte, Counterstance and Light Guard out of the pool (Reinforced Guard still adds to it); weapons'
 perfect-parry cards don't trigger, but raising it still cancels an attack chain like the shield does.
 
+Smart bots use them too: a ghost when a wall of shots can't be walked out of, the hook on a light enemy when it's calm, the dome under fire, and the Maelstrom to collect shots and fling them at the nearest enemy.
+
 Weapons get no perfect-parry bonus on their own: each comes as a Rare card for that weapon, and these leave the pool once you hold Bubble.
 
 | Card | Weapon | A perfect parry... |

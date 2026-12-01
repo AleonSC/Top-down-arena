@@ -1,6 +1,6 @@
 # Move swaps: cards that replace the Dodge and the Parry
 
-Status: **steps 1-5 built** (Phase Shift and Bubble, protocol 589; the weapons' perfect-parry cards; Grapple; Maelstrom (the Magnet), protocol 590, Dec 1, 2026); step 6 to do. Owner picked four cards:
+Status: **all six steps built** (Phase Shift and Bubble, protocol 589; the weapons' perfect-parry cards; Grapple; Maelstrom (the Magnet), protocol 590; bots and the wiki, Dec 1, 2026). Owner picked four cards:
 **Grapple** and **Phase Shift** (Dodge), **Magnet** and **Bubble** (Parry).
 
 ## Decisions (owner, Dec 1)
@@ -17,7 +17,7 @@ Status: **steps 1-5 built** (Phase Shift and Bubble, protocol 589; the weapons' 
 - A swap card replaces the move on the same key, with the same cooldown.
 - Cards that only work with the old move leave the pool once you hold a swap: Wide Guard, Riposte, Counterstance and Light
   Guard leave with a Parry swap; Reinforced Guard stays (it adds to the swap's soak); Ghost Step stays (it triggers on any dodge).
-- Bots: a bot with a swap presses it like the plain move for now (step 6 gives it its own rule).
+- Bots: each swap has its own bot rule (BotMoveSwaps.cs).
 - Wire: the cards are already sent, so owning a swap costs nothing; each move adds its own replicated fields.
 
 ## Dodge swaps (today: 95 px dash, 0.22 s invulnerable, 1.1 s cooldown, sprint, wall kick)
@@ -49,4 +49,4 @@ Status: **steps 1-5 built** (Phase Shift and Bubble, protocol 589; the weapons' 
 3. ~~Weapons' perfect-parry bonuses move to Rare weapon cards~~ Done: Rime Counter (Frost Lance), Steadfast Faith (Vowguard), Counter Hammer (Arc Knuckles), Star Thief (Fuma Shuriken: only the kept star; Reversal and the star catch happen on raising the parry, not on a perfect one, so they stay).
 4. ~~Grapple~~ Done (Grapple.cs): played out on the host from the existing Alt message (`WeaponAlt.Grapple`) and knockback, so no wire change. Not built: the free dodge on reaching a wall (the reel is the host's knockback, so your own game doesn't see the arrival).
 5. ~~Magnet~~ Done as **Maelstrom** (Maelstrom.cs): the game already has a Magnet and a Lodestone gadget, so the card took a name of its own. Shots spiral in (the bend tightens with closeness and speed, so a fast shot can't circle you forever), are caught at 40 px, and fly as needles on letting go. Protocol 590 (`Player.MaelstromN`).
-6. Bots (they don't treat the swaps specially yet), Training drills with a swap held, wiki entries.
+6. ~~Bots, Training, wiki~~ Done: smart bots use each swap their own way (BotMoveSwaps.cs: Phase Shift when a hit can't be walked out of, Grapple to hook a light enemy when calm, Bubble raised under fire and held while shots are inside, Maelstrom collects shots and turns on the nearest enemy to fling them); a wiki topic, Move swap. Training drills are left as they are: everyone in a drill is a plain recruit with no cards, so the swaps never apply there.

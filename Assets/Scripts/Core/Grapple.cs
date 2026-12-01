@@ -25,7 +25,9 @@ namespace Arena
         /// Your own game: the Dodge key with the Grapple card (from LocalDodge). The cooldown is yours; the host plays it out.
         void LocalGrapple(Player me)
         {
-            V2 aimAt = me.Pos + V2.FromAngle(me.Aim) * GrappleRange;
+            float aim = float.IsNaN(botGrappleAim) ? me.Aim : botGrappleAim;  // (a smart bot aims its hook at an enemy: BotMoveSwaps.cs)
+            botGrappleAim = float.NaN;
+            V2 aimAt = me.Pos + V2.FromAngle(aim) * GrappleRange;
             if (IsHost)
             {
                 HostGrapple(me, aimAt);

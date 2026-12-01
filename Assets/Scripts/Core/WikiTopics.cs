@@ -18,6 +18,7 @@ namespace Arena
             new Topic("2nd, 3rd and 4th abilities", "Filled by very rare upgrade cards during a run."),
             new Topic("Dodge", "A tiny dash with a moment of invulnerability; double tap a movement key does it too."),
             new Topic("Parry", "Hold for the shield toward your cursor (right click by default)."),
+            new Topic("Move swap", "A Very Rare card that replaces your Dodge (Phase Shift, Grapple) or your Parry (Bubble, Maelstrom) on the same key; one of each a run. Weapons' perfect-parry extras are cards of their own (Rime Counter, Steadfast Faith, Counter Hammer, Star Thief)."),
             new Topic("Interact", "The one \"use what you stand by\" key (F by default): take a chest item, open a mystery door, shut a gate, open a room shop again."),
             new Topic("Level", "Your XP level in a run: each level-up brings upgrade cards, and every 10 levels a milestone card."),
             new Topic("Rank", "Your profile's progress across runs; rank rewards unlock cosmetics (frames, trails, backgrounds, cursors...)."),
