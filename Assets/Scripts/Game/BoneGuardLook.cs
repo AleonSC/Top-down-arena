@@ -255,7 +255,7 @@ namespace Arena
             if (age < 0f || age > 0.55f)
                 return;
             float k01 = age / 0.55f;
-            V2 dir = V2.FromAngle(aim), side = dir.Orthogonal(), at = o + dir * 48f;
+            V2 dir = V2.FromAngle(aim), at = o + dir * 48f;
             // the shove wave rolling out ahead
             float wr = 28f + 90f * ClubEase(k01);
             Arc(o, wr, 5f * (1f - k01), OssuBone.WithAlpha(0.55f * (1f - k01)), 20, aim - 0.8f, 1.6f);
