@@ -3,6 +3,7 @@ namespace Arena
     /// The Arcanist's and the Engineer's, and the card-only abilities' ability and ultimate sounds (Docs/AbilitySounds.md): abilities that used only shared cues, borrowed
     /// another weapon's or ability's, or had none. All on the Effects volume.
     ///   Arcanist (glass, sigils, telekinesis): ArcaneTetherPull; KineticGrasp Lift/Throw/Burst; Possess Take/Shot/Release;
+    ///     SigilOfRuin Mark/Burst; PhaseStep Blink/Burst;
     ///     TelekineticCrush Grip/Slam/Fling/Blade; GrandSigil Inscribe/Bind/Release [U]; MyDomain Cast/Hit/Release [U];
     ///     RunicArray Open/Blade [U]; SanctumSigil Cast/Burst [U]
     ///   Engineer (machines, pylons, force fields, charges): DragPylonDeploy; MedPylon Deploy/Lock; VectorWallRaise; BastionRaise [U];
@@ -130,6 +131,33 @@ namespace Arena
                 Tone(0.6f, S, 800f, 4000f, 0.2f, noise: 1f, lowpass: 0.3f, attack: 0.35f, decay: 0.8f),
                 Delay(Tone(0.5f, S, 90f, 38f, 0.7f, attack: 0.002f, decay: 2.5f), 0.58f),                              // the snap
                 Delay(Tone(0.4f, S, 3000f, 300f, 0.35f, noise: 1f, lowpass: 0.4f, attack: 0.001f, decay: 3f), 0.58f)), 0.3f), 0.85f), 0.2f);
+
+            // Sigil of Ruin: a low gong struck as the glyph brands the enemy (a dark minor bell over it); its burst a cracking,
+            // shattering boom with a bright falling chime.
+            Set(Sfx.SigilOfRuinMark, Finish(Room(Mix(
+                Tone(0.12f, S, 2600f, 900f, 0.25f, noise: 0.6f, lowpass: 0.45f, attack: 0.001f, decay: 4f),             // the brand
+                Tone(0.7f, S, 98f, 90f, 0.45f, attack: 0.002f, decay: 1.3f),                                            // the gong
+                Partials(0.8f, 392f, 0.18f, new[] { 1f, 1.19f, 2.4f }, new[] { 1f, 0.6f, 0.35f }, new[] { 1f, 0.8f, 0.6f }, 0.003f),  // a dark bell
+                Delay(Bell(0.5f, 1568f, 0.08f), 0.06f)), 0.3f), 0.6f), 0.08f);
+            Set(Sfx.SigilOfRuinBurst, Finish(Room(Mix(
+                Tone(0.5f, S, 140f, 34f, 0.85f, attack: 0.001f, decay: 2.6f),                                           // the boom
+                Tone(0.35f, Q, 1200f, 160f, 0.3f, noise: 0.9f, lowpass: 0.35f, attack: 0.001f, decay: 3f),              // the crack
+                Tone(0.25f, S, 5000f, 1500f, 0.25f, noise: 1f, lowpass: 0.6f, attack: 0.001f, decay: 3.5f),
+                Delay(Bell(0.6f, 1760f, 0.14f), 0.03f),                                                                  // gold shards
+                Delay(Bell(0.5f, 1318f, 0.1f), 0.09f)), 0.25f), 0.8f), 0.08f);
+
+            // Phase Step: a quick hollow zip out of place (a reversed whoosh into a pop); its rune going off, a short sharp
+            // implosion and a violet thump.
+            Set(Sfx.PhaseStepBlink, Finish(Mix(
+                Reverse(Tone(0.18f, S, 3200f, 900f, 0.3f, noise: 0.9f, lowpass: 0.35f, decay: 2.5f)),                   // the zip
+                Tone(0.2f, T, 500f, 1800f, 0.25f, lowpass: 0.5f, attack: 0.002f, decay: 2f),
+                Delay(Tone(0.08f, S, 1400f, 600f, 0.3f, attack: 0.001f, decay: 3f), 0.16f),                             // the pop out
+                Delay(Tone(0.4f, S, 220f, 240f, 0.08f, attack: 0.01f, decay: 1.5f), 0.18f)), 0.55f), 0.06f);         // the rune humming
+            Set(Sfx.PhaseStepBurst, Finish(Mix(
+                Reverse(Tone(0.12f, S, 2400f, 800f, 0.2f, noise: 0.7f, lowpass: 0.4f, decay: 2f)),                      // drawn in
+                Delay(Tone(0.35f, S, 160f, 45f, 0.7f, attack: 0.001f, decay: 3f), 0.11f),                               // the thump
+                Delay(Tone(0.25f, S, 3000f, 600f, 0.3f, noise: 1f, lowpass: 0.4f, attack: 0.001f, decay: 3f), 0.11f),
+                Delay(Bell(0.4f, 1480f, 0.08f), 0.12f)), 0.7f), 0.06f);
 
             // Runic Array [U]: a rift tears open behind you with a rising chord; each blade it lets out is a bright shing.
             Set(Sfx.RunicArrayOpen, Finish(Room(Mix(

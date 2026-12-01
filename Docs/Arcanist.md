@@ -1,7 +1,7 @@
 # Arcanist: telekinesis, runes and enchantments
 
 Status: **step 1 built** (Nov 21, 2026; protocol 462); Healer key 2 Possess built (Nov 29, protocol 569): one weapon, 1st ability and ultimate per role, the Kinetic Field passive,
-looks and icons. DPS weapons 2-3 built Dec 1 (Rift Orb, Grimoire; see below). Next: more weapons and abilities per role (each role has two locked weapon keys and two locked ability keys),
+looks and icons. DPS weapons 2-3 built Dec 1 (Rift Orb, Grimoire; see below); DPS abilities 2-3 built Dec 1 (Sigil of Ruin, Phase Step; protocol 586). Next: more weapons and abilities per role (each role has two locked weapon keys and two locked ability keys),
 class cards, bot Alt rules. Numbers are first guesses. Previews: `ARCANIST=tank|healer|dps Tools/Preview/shot.sh x hud`,
 `KIT=7 Tools/Preview/shot.sh x kitgrid`.
 
@@ -60,6 +60,23 @@ the page: Fire repeats it at 60% until Alt again. Each extra projectile: Bolt +1
 
 Looks: `Game/RiftGrimoireLook.cs`; preview `ARCANIST=rift|grimoire [GRHELD=1] Tools/Preview/shot.sh x hud`. Test:
 `Tools/SimTest/run.sh 1 1 riftgrimoire`.
+
+## DPS abilities 2 and 3 (built Dec 1, protocol 586)
+
+The DPS Arcanist's two locked ability keys. Chosen Dec 1: Sigil of Ruin (key 2) and Phase Step (key 3). Numbers are first guesses.
+
+**Sigil of Ruin** (14 s): marks the enemy nearest the cursor (within 450 px of you; bosses too) with a gold glyph for 5 s. It
+stores 40% of all damage the enemy takes, then bursts: the stored amount on it, half to everything within 80 px. If the enemy
+dies before then, it bursts at once. Nothing in reach: 80% of the cooldown comes back. Mastered: stores 55%. Plays well with
+Dancing Blades and Runic Array, which land many small hits on one target.
+
+**Phase Step** (8 s, 2 charges): blink up to 220 px toward the cursor (not through walls). A rune stays where you started and
+blows up 0.6 s later (35 damage in 70 px, a small shove). You can't be hurt during the blink. Mastered: 3 charges.
+
+Built: `Core/SigilOfRuin.cs` (the mark in `Enemy.RuinT`/`RuinStored`, replicated by `SyncEnemy`'s `EnRuin`; `RuinStore` from
+`HurtEnemy`, the burst from `TickEnemy` or `OnKill`) and `Core/PhaseStep.cs` (your own game blinks you as Blink does; the host's rune
+in `phaseRunes`); looks `Game/SigilOfRuinLook.cs`, `Game/PhaseStepLook.cs`; preview `ARCANIST=ruin [ZOOM=1.7] shot.sh x hud`; test
+suite `arcdps`.
 
 ## Open questions
 

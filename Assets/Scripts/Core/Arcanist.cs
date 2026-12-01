@@ -28,7 +28,8 @@ namespace Arena
             Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireArcanist(p, aim, muzzle, dmg, extra),
             Ability = (g, p, id, target) => g.ArcanistAbility(p, id, target),
             Tick = (g, dt) => g.TickArcanist(dt),
-            TickEnemy = (g, e, dt) => { g.TickSigilBind(e, dt); g.TickDomainHold(e); },  // (My Domain's stored hits: MyDomain.cs)
+            TickEnemy = (g, e, dt) => { g.TickSigilBind(e, dt); g.TickDomainHold(e); g.TickRuin(e, dt); },  // (My Domain's stored hits: MyDomain.cs; Sigil of Ruin: SigilOfRuin.cs)
+            OnKill = (g, e) => g.RuinOnKill(e),  // a Sigil of Ruin mark bursts on the ones around (SigilOfRuin.cs)
         };
 
         // --- Numbers ---
@@ -132,6 +133,22 @@ namespace Arena
                 Desc = "Toggle a grip at your cursor that lifts enemies and drags them round, on a force meter. Let go to slam them together, or fling them into walls.",
                 Capstone = "The grip is 40% wider.",
                 Bot = b => b.HaveTarget && b.TargetD < CrushLeash,
+            },
+            new AbilityDef
+            {
+                Id = AbilityId.SigilOfRuin, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 1,
+                Name = "Sigil of Ruin", Icon = "sigilofruin", Cooldown = 14f,
+                Desc = "Mark the enemy nearest your cursor for 5 s. It stores 40% of the damage it takes, then bursts for that much, and half to the enemies around it.",
+                Capstone = "It stores 55%.",
+                Bot = b => b.HaveTarget && b.TargetD < RuinReach,
+            },
+            new AbilityDef
+            {
+                Id = AbilityId.PhaseStep, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 2, ExtraCharges = 1, CapstoneCharge = true,
+                Name = "Phase Step", Icon = "phasestep", Cooldown = 8f,
+                Desc = "Blink toward your cursor, untouchable on the way. A rune left where you stood blows up a moment later.",
+                Capstone = "A 3rd charge.",
+                Bot = b => b.BotDanger > 2.5f,
             },
             new AbilityDef
             {
@@ -808,6 +825,12 @@ namespace Arena
                     BroadcastFx(FxKind.Ring, p.Pos, z.Def.Color, SanctumRadius, 0.5f, Sfx.SanctumSigilCast);
                     return true;
                 }
+                case AbilityId.SigilOfRuin:
+                    CastRuin(p, target);  // SigilOfRuin.cs
+                    return true;
+                case AbilityId.PhaseStep:
+                    CastPhaseStep(p, target);  // PhaseStep.cs (target: where you landed)
+                    return true;
                 case AbilityId.TelekineticCrush:
                     OpenCrush(p, target);  // TelekineticCrush.cs: a toggle on a meter
                     return true;
@@ -1183,6 +1206,7 @@ namespace Arena
         void TickArcanist(float dt)
         {
             arcClock += dt;
+            TickPhaseRunes(dt);  // Phase Step's runes (PhaseStep.cs)
             TickGrimoire(dt);  // a Nova's later rings (Grimoire.cs)
             foreach (var p in Players.Values)
             {

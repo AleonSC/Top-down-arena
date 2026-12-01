@@ -21,6 +21,8 @@ using Arena;
 //     grunt, a Chain arc across three grunts and a Nova ring.
 //   dps: Dancing Blades (one dancing on a Brute, DANCE=<s> into its Crossing Cuts, default 0.4; one flying, one waiting), Runic Array's rift open
 //     with blades curving in, a Telekinetic Crush grip open (three grunts lifted, three caught shots, the meter at 62%).
+//   ruin: Sigil of Ruin on a Brute (3.2 s left, 86 stored) and on a grunt about to burst, a burst going off; Phase Step's rune just
+//     left with its streak to you, and an older one about to blow.
 static partial class Shot {
   static void ArcanistScene() {
     string mode = Environment.GetEnvironmentVariable("ARCANIST");
@@ -38,6 +40,8 @@ static partial class Shot {
     foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(-400f, -400f);
     bool shardsMode = mode == "shards", graspMode = mode == "grasp";
     if (shardsMode || graspMode) mode = "tank";
+    bool ruinMode = mode == "ruin";
+    if (ruinMode) mode = "dps";
     string glyphMode = mode == "glyphs" || mode == "glyphsmend" ? mode : null;
     if (glyphMode != null) mode = "healer";
     me.Role = mode == "tank" ? Role.Tank : mode == "healer" ? Role.Healer : Role.Dps; me.Def = Defs.Get(me.Role);
@@ -52,7 +56,22 @@ static partial class Shot {
     Func<MinionKind, V2, Minion> companion = (k, p) => { var m = (Minion)spawnM.Invoke(gm, new object[] { k, me, p, -1f, true }); m.Pos = m.Disp = p; return m; };
     Func<ZoneKind, V2, float, float, float, Zone> zone = (k, p, r, dur, left) => { var z = (Zone)addZ.Invoke(gm, new object[] { k, me, p, r, dur }); z.T = left; return z; };
     Func<byte, V2, V2, int, Bullet> shot = (k, p, v, owner) => { var b = (Bullet)spawnB.Invoke(gm, new object[] { k, p, v, 0f, 3f, 10f, owner, false, 0f }); b.Pos = p; return b; };
-    if (graspMode) {
+    if (ruinMode) {  // Sigil of Ruin and Phase Step (SigilOfRuin.cs, PhaseStep.cs; their looks in Game/SigilOfRuinLook.cs, PhaseStepLook.cs)
+      me.Slots[0].Id = AbilityId.SigilOfRuin; me.Slots[1].Id = AbilityId.PhaseStep; me.Slots[1].MaxCharges = 2; me.Slots[1].Charges = 1; me.Slots[1].Timer = 3f;
+      me.Pos = me.Disp = new V2(640f, 520f); me.Aim = -0.5f;
+      var brute = put(EnemyType.Brute, me.Pos + new V2(220f, -150f), MathX.Pi); brute.StunT = 0f;
+      brute.RuinT = 3.2f; brute.RuinStored = 86f; brute.RuinShare = Game.RuinShare; brute.RuinBy = me.Id;
+      put(EnemyType.Grunt, brute.Pos + new V2(70f, 40f), MathX.Pi); put(EnemyType.Grunt, brute.Pos + new V2(-60f, 60f), MathX.Pi);
+      var g2 = put(EnemyType.Grunt, me.Pos + new V2(-330f, -230f), 0f); g2.RuinT = 0.6f; g2.RuinStored = 24f;
+      gm.Effects.Add(new Effect { Kind = FxKind.RuinBurst, Pos = me.Pos + new V2(400f, 60f), Color = Game.RuinGold, Radius = Game.RuinSplash + 14f, Dur = 0.55f, T = 0.55f * 0.25f });
+      put(EnemyType.Grunt, me.Pos + new V2(380f, 40f), MathX.Pi);
+      V2 left = me.Pos + new V2(-Game.PhaseRange, 0f);
+      gm.Effects.Add(new Effect { Kind = FxKind.PhaseRune, Pos = left, Pos2 = me.Pos, Color = Game.PhaseViolet, Radius = Game.PhaseBlast, Dur = Game.PhaseDelay, T = Game.PhaseDelay * 0.2f });
+      for (int i = 0; i < 2; i++) put(EnemyType.Grunt, left + new V2(-40f + i * 60f, 45f - i * 80f), 0f);
+      V2 old = me.Pos + new V2(-150f, 170f);
+      gm.Effects.Add(new Effect { Kind = FxKind.PhaseRune, Pos = old, Pos2 = old + new V2(220f, 0f), Color = Game.PhaseViolet, Radius = Game.PhaseBlast, Dur = Game.PhaseDelay, T = Game.PhaseDelay * 0.85f });
+      Console.Error.WriteLine("ruin");
+    } else if (graspMode) {
       string phase = Environment.GetEnvironmentVariable("GRASP") ?? "hold";
       me.Pos = me.Disp = new V2(560f, 500f); me.Aim = -0.35f;
       var held = new List<Enemy>();

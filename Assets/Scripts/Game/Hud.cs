@@ -259,6 +259,8 @@ namespace Arena
             if (!tabHeld && game.Running)
                 DrawDomainHud();  // My Domain's seconds left and stored hits (MyDomainLook.cs)
             if (!tabHeld && game.Running)
+                DrawRuinHud();  // Sigil of Ruin's stored damage over each mark (SigilOfRuinLook.cs)
+            if (!tabHeld && game.Running)
                 DrawVectorGainHud();  // "+10 VECTORS" over you and the shards into the chip (VectorGainLook.cs)
             if (!tabHeld && game.Running)
                 DrawOverchargeHud();

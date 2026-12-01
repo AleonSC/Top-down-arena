@@ -376,6 +376,8 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Possess | Healer | 1st, choice 2 | 14 s | - | It lasts 7 s. | Take over the regular enemy nearest your cursor for 5 s and fight with its attack; half its damage heals your most-hurt ally. Your body is left behind as a statue, and enemies ignore you both. |
 | Sanctum Sigil | Healer | ultimate | 80 s | - | It lasts 12 s. | A healing circle follows you and its runes burst on enemies. |
 | Telekinetic Crush | Dps | 1st, choice 1 | 8.5 s | - | The grip is 40% wider. | Toggle a grip at your cursor that lifts enemies and drags them round, on a force meter. Let go to slam them together, or fling them into walls. |
+| Sigil of Ruin | Dps | 1st, choice 2 | 14 s | - | It stores 55%. | Mark the enemy nearest your cursor for 5 s. It stores 40% of the damage it takes, then bursts for that much, and half to the enemies around it. |
+| Phase Step | Dps | 1st, choice 3 | 8 s (+1 charges) | - | A 3rd charge. | Blink toward your cursor, untouchable on the way. A rune left where you stood blows up a moment later. |
 | Runic Array | Dps | ultimate | 65 s | - | It lasts 9 s. | Open a rune rift behind you that pours homing blades at enemies near your cursor. |
 
 ## Enemies

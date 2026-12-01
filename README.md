@@ -242,7 +242,7 @@ ignore it and keep coming for you. While you're down it hovers over you and hold
 ### The Arcanist
 
 A mage of telekinesis, runes and enchantments: violet force and gold glyphs (Docs/Arcanist.md). Each role has one weapon, one
-1st ability (the Healer two: Possess on key 2) and one ultimate for now; the lobby locks its other keys. It wears indigo robes and a deep hood with a gold
+1st ability (the Healer two: Possess on key 2; the DPS three: Sigil of Ruin on key 2, Phase Step on key 3) and one ultimate for now; the lobby locks its other keys. It wears indigo robes and a deep hood with a gold
 circlet, small runes drifting round its head. 90% health, normal speed.
 
 - **Kinetic Field** (passive): enemy bullets within 90 px of an Arcanist fly at 75% speed (a faint dashed ring shows it).
@@ -336,6 +336,13 @@ The **DPS** Arcanist:
   up); it takes 25% to open. Run it dry and the grip lets go on its own and burns out for 1.5 s. The grip is a violet ring
   with a turning gold halo of runes and the meter round it, a tether of motes back to your hand, flickering red under 25%;
   the meter also rings your feet, and the key shows it as a percent ("ON" while open). Mastered: the grip is 40% wider.
+- **Sigil of Ruin** (1st ability, key 2, 14 s): marks the enemy nearest your cursor (within 450 px of you; bosses too) with a
+  gold eye-glyph for 5 s. It stores 40% of all damage the enemy takes (the gold number over it), then bursts: the stored
+  amount on the enemy, and half to everything within 80 px. If the enemy dies first, it bursts at once on the ones around it.
+  Nothing in reach: 80% of the cooldown comes back. Mastered: stores 55%.
+- **Phase Step** (1st ability, key 3, 8 s, 2 charges): blink up to 220 px toward your cursor (never into a wall), untouchable
+  for 0.3 s. A violet rune stays where you stood and blows up 0.6 s later: 35 damage to everything within 70 px and a short
+  shove. Mastered: a 3rd charge.
 - **Runic Array** (ultimate, 65 s): a rune rift tears open behind you for 6 s. After 0.45 s it pours spectral swords on its
   own, 10 a second (8 damage each), each curving in on the next enemy within 130 px of your cursor (a gold ring marks them);
   with none there they fly straight at the cursor. Mastered: 9 s.
