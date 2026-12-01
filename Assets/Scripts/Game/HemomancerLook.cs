@@ -136,8 +136,8 @@ namespace Arena
             var c = Defs.BulletColor(Defs.VeinShot);
             foreach (var p in game.Players.Values)
             {
-                if (!game.BeamOn(p))
-                    continue;
+                if (!game.BeamOn(p) || VeinSnapped(p))
+                    continue;  // (Snap breaks it a moment: HemomancerAltsLook.cs)
                 float range = p.Weapon.Reach * (1f + p.Weapon.Grow * game.ExtraShots(p)) * p.Stats.ShotSpeedMult;
                 for (int v = 0; v <= p.Stats.Fan; v++)  // Barrage: a beam per stack, fanned like the shots
                 {

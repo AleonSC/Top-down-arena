@@ -71,6 +71,8 @@ static partial class Shot {
     BoneGuardScene();  // BONEGUARD=<s into the scene> [FXOFF=1] (ShotBoneGuard.cs)
     CarrierScene();  // CARRIER=1 (ShotCarrier.cs)
     KnightDpsScene();  // KNIGHTDPS=steel|gauntlet|dive|bridge KDT=<s> (ShotKnightDps.cs)
+    SoldierElementAltsScene();  // SEALT=magdump|overheat|flare|rod[,<s>] (ShotSoldierElementAlts.cs)
+    NinjaEngineerAltsScene();  // NEALT=gale|bulldoze|triage|overdrive [NEALTT=<s>] (ShotNinjaEngineerAlts.cs)
     if (Environment.GetEnvironmentVariable("POSE") != null) { host.Game.Bot = false; me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; }
     if (Environment.GetEnvironmentVariable("BOW") != null) { me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 2); host.Game.Bot = false; me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; me.DrawT = float.Parse(Environment.GetEnvironmentVariable("BOW")); }
     if (Environment.GetEnvironmentVariable("TREANT") != null) {
@@ -1411,6 +1413,7 @@ static partial class Shot {
     SiegeBellScene();  // BELL=<s since the cast> [BELLCAP=1] (ShotSiegeBell.cs)
     ClotCrystalsScene();  // CLOTCRYSTALS=<s since the cast> [CRYCAP=1] [CRYHURT=<0-1>] (ShotClotCrystals.cs)
     BloodTotemScene();  // TOTEM=<s since the last plant> [TOTEMCAP=1] (ShotBloodTotem.cs)
+    HemomancerAltsScene();  // HEMOALT=pool|reel|bond|outpour|snap [HEMOALTT=<s after the press>] (ShotHemomancerAlts.cs)
     ChakraScene();  // CHAKRA=<s since the cast> [CHAKRACAP=1] (ShotChakra.cs)
     OctopusScene();  // OCTO=<s since the cast> [OCTOHP=<0-1>] or OCTOPICK=1 (ShotOctopus.cs)
     MendingWebScene();  // SPIDERWEB=<s since the cast> or SPIDERWEBPICK=1 (ShotMendingWeb.cs)
@@ -1432,6 +1435,7 @@ static partial class Shot {
     ForbiddenPathScene();  // FORBIDDEN=<s since the cast> (ShotForbiddenPath.cs)
     HoneyRaidScene();  // HONEY=<s since the cast> [HONEYCAP=1]: the Healer Summoner's Honey Raid (ShotHoneyRaid.cs)
     SleepyCatScene();  // CAT=<s since the cast> [CATCAP=1]: the Healer Summoner's Sleepy Cat (ShotSleepyCat.cs)
+    SummonerAltsScene();  // SUMALT=rally|bloom|replant|nova|sacrifice,<s since the press>: the Summoner's late Alts (ShotSummonerAlts.cs)
     BallsScene();  // BALLS=<s> [BALLKIND=<WeaponId>] [BALLHOLD=<s>]: the Fireball and its variants (ShotBalls.cs)
     MyDomainScene();  // DOMAIN=<s since the cast> [DOMAINCAP=1]: the Tank Arcanist's My Domain (ShotMyDomain.cs)
     TortoiseOracleScene();  // ORACLE=<s since the cast> [ORACLECAP=1]: the Healer Summoner's Tortoise Oracle (ShotTortoiseOracle.cs)

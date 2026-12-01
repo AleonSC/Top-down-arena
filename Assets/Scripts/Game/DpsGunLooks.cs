@@ -48,7 +48,7 @@ namespace Arena
         // the pose the model reads while it draws (set by DpsGunPose)
         bool mDpsOn;
         float mTwinKick, mTwinClimb;  // the Twin Rifle's recoil, back along each barrel and turned outward (TwinSpreadPose)
-        float mBolt, mDHeat, mCharge = 1f, mDAge = 99f, mSpinPhase, mSpinUp, mRailHeat, mRailShotC = 1f;
+        float mBolt, mDHeat, mCharge = 1f, mDAge = 99f, mSpinPhase, mSpinUp, mRailHeat, mRailShotC = 1f, mSmgHeat;
         bool mRailPerfect;
 
         /// A gun's shot as Juice saw it appear, for WeaponLook.DpsShot and TankShot: the aim, its left, the round's heading
@@ -162,7 +162,11 @@ namespace Arena
         }
 
         /// WeaponLook.DpsTick of the Burst SMG: its barrels turn, faster as it spins up.
-        void BurstSmgTick(Player p, DpsSeen s, float dt) => s.Phase = MathX.Fmod(s.Phase + dt * (6f + 60f * p.SpinUp), MathX.Tau);
+        void BurstSmgTick(Player p, DpsSeen s, float dt)
+        {
+            s.Phase = MathX.Fmod(s.Phase + dt * (6f + 60f * p.SpinUp), MathX.Tau);
+            SmgSteam(p, SmgOverheatOf(p.Id), dt);  // overheated after a Mag Dump (SmgDumpLook.cs)
+        }
 
         /// WeaponLook.DpsTick of the Railgun: a fired Railgun's coils steam.
         void RailgunTick(Player p, DpsSeen s, float dt)
@@ -189,7 +193,7 @@ namespace Arena
             if (!dpsSeen.TryGetValue(p.Id, out s))
                 s = dpsIdle;
             float age = juiceClock - s.T;
-            mDAge = age; mBolt = 0f; mTwinKick = mTwinClimb = 0f; mDHeat = 0f; mCharge = 1f; mSpinUp = 0f; mSpinPhase = s.Phase;
+            mDAge = age; mBolt = 0f; mTwinKick = mTwinClimb = 0f; mDHeat = 0f; mCharge = 1f; mSpinUp = 0f; mSmgHeat = 0f; mSpinPhase = s.Phase;
             LookOf(p.Weapon.Id).DpsPose(this, p, s, age, ref kick);  // the weapon's own (WeaponLook.DpsPose)
         }
 
@@ -229,6 +233,7 @@ namespace Arena
         void BurstSmgPose(Player p, DpsSeen s, float age, ref float kick)
         {
             mSpinUp = p.SpinUp;
+            mSmgHeat = SmgOverheatOf(p.Id);  // (SmgDumpLook.cs)
             if (age < SmgKick)
                 kick = (1.6f + 1.4f * p.SpinUp) * Sq(1f - age / SmgKick);
         }
@@ -421,6 +426,8 @@ namespace Arena
         {
             float sp = mSpinUp, hot = Mathf.Clamp01(sp * 2f), white = Mathf.Clamp01(sp * 2f - 1f);
             var tube = MSteel.Mix(SmgHot, hot).Mix(SmgWhite, white);  // steel to white-hot as it spins up
+            if (mSmgHeat > 0f)
+                tube = tube.Mix(SmgCherry, Mathf.Clamp01(mSmgHeat * 1.6f));  // cherry red, cooling, after a Mag Dump (SmgDumpLook.cs)
             MRect(-6f, -2.5f, 8f, 5f, MDark); MRect(0f, -3.4f, 14f, 6.8f, Hx(0x4a5560)); MRect(4f, 2f, 5f, 8f, Hx(0x22272e));
             for (int i = 0; i < 3; i++)
             {
@@ -430,6 +437,8 @@ namespace Arena
             MRect(14f, -3.6f, 2.4f, 7.2f, MDark);
             if (sp > 0.3f)
                 MCirc(25f, 0f, 1.6f + 2f * sp, SmgHot.WithAlpha(0.6f * sp), 8);
+            if (mSmgHeat > 0f)
+                MCirc(25f, 0f, 3f + 2f * mSmgHeat, SmgCherry.WithAlpha(0.7f * mSmgHeat), 8);  // the muzzle glowing
         }
     }
 }

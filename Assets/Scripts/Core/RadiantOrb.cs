@@ -22,7 +22,7 @@ namespace Arena
         /// Host, from TickPlayers: casting the orb, moving it toward the cursor, and its touch.
         void TickRadiantOrb(Player p, float dt)
         {
-            bool hold = p.Firing && !p.Downed && !p.ParryActive && State != MatchState.GameOver;
+            bool hold = p.Firing && !p.Downed && !p.ParryActive && State != MatchState.GameOver && !FlareGone(p);  // (a Flare: SoldierElementAlts.cs)
             if (!hold)
             {
                 if (p.RadiantOn)

@@ -126,7 +126,7 @@ namespace Arena
             if (!session.HasPeers)
                 return;  // playing alone: nobody to tell (no message built)
             var w = Proto.Begin(Msg.Fx);
-            w.Write((byte)kind);
+            w.Write((ushort)kind);
             w.Write(pos);
             w.Write(pos2);
             w.Write(color);
@@ -431,7 +431,7 @@ namespace Arena
                 }
                 case Msg.Fx:
                 {
-                    var kind = (FxKind)r.ReadByte();
+                    var kind = (FxKind)r.ReadUInt16();
                     V2 pos = r.ReadV2(), pos2 = r.ReadV2();
                     Rgba color = r.ReadRgba();
                     float radius = r.ReadSingle(), dur = r.ReadSingle();

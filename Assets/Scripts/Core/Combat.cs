@@ -72,6 +72,7 @@ namespace Arena
             amount *= 1f - FrenzyCut(p);    // the Bear Totem's Frenzy (BearClaws.cs)
             amount = PackSoak(p, amount);  // the Wolf Whistle's pack takes a share (WolfPack.cs)
             amount = LeashSoak(p, amount);  // Martyr's Leash sends a share down the chains (BloodLash.cs)
+            amount = BondSoak(p, amount);  // Blood Bond moves a share onto the Hemomancer (HemomancerAlts.cs)
             amount = WardSoak(p, amount);  // a Spirit Ward near you takes it first (Ninja.cs)
             amount = JuggSoak(p, amount);  // then the Juggernaut Suit's armour (Juggernaut.cs)
             amount = GolSoak(p, amount);  // then Blood Golem's coats (BloodGolem.cs)
@@ -629,7 +630,7 @@ namespace Arena
                     BroadcastSound(Sfx.LightWard);
                     return true;
                 }
-                if (Heal(p, b.HealAlly * (b.Dmg / 9f), PlayerOrNull(b.Owner)) > 0f && b.Kind == Defs.KnightWave)
+                if (Heal(p, b.HealAlly * (b.Dmg / 9f) * BondHeal(b, p), PlayerOrNull(b.Owner)) > 0f && b.Kind == Defs.KnightWave)  // (BondHeal: Blood Bond, HemomancerAlts.cs)
                 {
                     LightMark(p, 1, 0f, false);  // a Lightbringer crescent (the only healing sword wave)
                     BroadcastSound(Sfx.LightHeal);

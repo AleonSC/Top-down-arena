@@ -80,20 +80,35 @@ namespace Arena
             { WeaponId.RepulsionCannon, (g, me, t, dt) => Fill(Hold(t, 6f, 1.5f, 1.8f), () => me.RepelMeter = 100) },
             // The Double Barrel: both barrels, reloaded in between.
             { WeaponId.DoubleBarrel, (g, me, t, dt) => Tap(t, dt, DoubleEvery, DoubleAt) },
+            { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },        // Mag Dump (8 s cooldown): it empties on its own, then overheats
             // --- Elementalist ---
             { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 14.5f, 1.5f) },     // Absolute Zero (14 s cooldown)
             { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // the slam (6 s cooldown)
+            { WeaponId.RadiantOrb, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },      // Flare at the cursor (6 s cooldown; the orb isn't out without the trigger)
+            // Chain Light: the Storm Rod among the dummies, then casts (ALT FIRE never pulls the trigger) so its arcs show.
+            { WeaponId.ChainLight, (g, me, t, dt) => { if (me.ChainRodT > 0f) g.ShowcaseChainLight(me); return Tap(t, dt, 10.5f, 1.5f); } },
             // --- Summoner ---
             { WeaponId.BoneGuard, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => g.ShowcaseSkeletons(me, 3)) },  // Ossuary Fusion (6 s cooldown), with skeletons to fuse
             // The Wolf Whistle: Alt merges the pack into the alpha; kills would grow the pack (10 each), too slow for a preview, so it is topped up first.
+            { WeaponId.BearTotem, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },      // Frenzy (7 s cooldown): a dash of swipes through the dummies
             { WeaponId.WolfWhistle, (g, me, t, dt) => Fill(Tap(t, dt, 6f, 2f), () => g.ShowcaseWolves(me, 4)) },
-            { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },
-            { WeaponId.Fireball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },
-            { WeaponId.IceShards, (g, me, t, dt) => Hold(t, 6f, 2f, 2.5f) },      // the Shard Spin, held        // the Swirl (3 s cooldown)
+            { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },       // the Rivet Fan (5 s cooldown)
+            { WeaponId.SpiritFan, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },       // the Spirit Gale (6 s cooldown)
+            // The robot weapons: the preview never pulls the trigger, so the robot is put out first (and you hurt, for Triage).
+            { WeaponId.IronFist, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },     // Ram (8 s cooldown)
+            { WeaponId.StasisGun, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },    // Triage (8 s cooldown)
+            { WeaponId.VectorBlade, (g, me, t, dt) => Primed(t, dt, 10.5f, 1.5f, () => g.ShowcaseBot(me)) }, // Overdrive (10 s cooldown)
+            { WeaponId.Fireball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },        // the Swirl (3 s cooldown)
+            { WeaponId.IceShards, (g, me, t, dt) => Hold(t, 6f, 2f, 2.5f) },      // the Shard Spin, held
             { WeaponId.Waterball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },
-            { WeaponId.Earthball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },        // the Rivet Fan (5 s cooldown)
+            { WeaponId.Earthball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },
             { WeaponId.BumbleRemote, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },    // the Swarm Burst (6 s cooldown)
             { WeaponId.WyvernStaff, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },     // the Wyrm Slam (7 s cooldown)
+            { WeaponId.GolemStaff, (g, me, t, dt) => Tap(t, dt, 7.5f, 2.5f) },      // Rally (7 s cooldown; the Golem has stood up by then)
+            { WeaponId.SpriteStaff, (g, me, t, dt) => Tap(t, dt, 6.5f, 2.5f) },     // Bloom (6 s cooldown), once fireflies have seeded the dummies
+            { WeaponId.TreantRod, (g, me, t, dt) => Tap(t, dt, 8.5f, 2f) },         // Replant (8 s cooldown)
+            { WeaponId.WispLantern, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // Nova (6 s cooldown)
+            { WeaponId.ImpCaller, (g, me, t, dt) => Tap(t, dt, 5.5f, 2f) },         // Sacrifice (5 s cooldown), with the imps waiting
             // The Honeybee Staff: the honey spray, held while the meter lasts.
             { WeaponId.HoneybeeStaff, (g, me, t, dt) => Hold(t, 6f, 1.5f, 2f) },
             { WeaponId.TwinTessen, (g, me, t, dt) => Hold(t, 10f, 1.5f, 1.2f) },  // the Kamikaze Gust: held back, let go (9 s cooldown)
@@ -125,6 +140,12 @@ namespace Arena
             { WeaponId.NeedleSwarm, (g, me, t, dt) => Tap(t, dt, 5f, 3f) },     // a fan of needles out of the swarm every 5 s
             { WeaponId.EmbolusSpears, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => StickSpears(g, me)) },     // burst the spears
             { WeaponId.BloodBlast, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // the Crimson Tide (8 s cooldown)
+            // The late Alts (HemomancerAlts.cs): the preview never fires in ALT FIRE, so each stages what Fire would have made.
+            { WeaponId.GoreMortar, (g, me, t, dt) => Primed(t, dt, 6f, 2f, () => { var e = Dummy(g, me); if (e != null && g.Zones.Count == 0) g.AddZone(ZoneKind.BloodPool, me, e.Pos, Game.ClotPoolRadius, Game.ClotPoolTime); }) },  // Burst Pool on a pool round the dummy
+            { WeaponId.LeechTendrils, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { foreach (var e in g.Enemies.Values) if (me.Grasp.Count < 3 && e.Hp > 0f) { me.Grasp.Add(e.Id); me.GraspCharge.Add(0.3f); } }) },  // Reel the dummies in
+            { WeaponId.TransfusionDarts, (g, me, t, dt) => Tap(t, dt, 13f, 1.5f) },  // Blood Bond on a stand-in teammate (12 s cooldown)
+            { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // Outpour a filled reserve
+            { WeaponId.VeinTether, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { var e = Dummy(g, me); if (e != null) g.SnapStage(me, e, 60f); }) },  // Snap, the beam's last 2 s staged on the dummy
             // --- Fourth weapons ---
             { WeaponId.ArcKnuckles, (g, me, t, dt) => Tap(t, dt, 3f, 1.5f) },       // Rocket Dash
             { WeaponId.Stonespear, (g, me, t, dt) => Primed(t, dt, 4f, 2f, () => { if (me.SsMask == 0) { int n = g.SsSideCount(me); me.SsSide = n; me.SsMask = (1 << (2 * n)) - 1; me.SsAge = 0f; } }) },          // the spear volley
@@ -212,7 +233,7 @@ namespace Arena
         }
 
         /// Alts that go through a teammate (the Lightbringer's Sunlance): the preview brings stand-in teammates and aims the press at one.
-        public static bool NeedsAlly(WeaponId id) => id == WeaponId.Lightbringer;
+        public static bool NeedsAlly(WeaponId id) => id == WeaponId.Lightbringer || id == WeaponId.TransfusionDarts;  // (Blood Bond: HemomancerAlts.cs)
 
         public static bool Off;  // tests: the preview never presses Alt (to compare a run with and without it)
 
