@@ -324,6 +324,15 @@ namespace Arena
                 AddWolf(me);
         }
 
+        /// The Bone Guard's preview: skeletons rise until there are `count` to fuse (hits would take 6 each).
+        public void ShowcaseSkeletons(Player me, int count)
+        {
+            if (me.Weapon.Id != WeaponId.BoneGuard)
+                return;
+            for (int have = SkeletonsOf(me); have < count; have++)
+                RaiseSkeleton(me, have);
+        }
+
         static V2 AllySpot(int k) => Showcase.Home + new V2(k == 0 ? -130f : 130f, 35f);
         V2 AllyNow(int k) => AllySpot(k) + Sway(showT, k + 3, 28f);
 

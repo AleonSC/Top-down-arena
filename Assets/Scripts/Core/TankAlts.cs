@@ -35,7 +35,7 @@ namespace Arena
             scatLocalCd = Math.Max(0f, scatLocalCd - dt);
             mineLocalCd = Math.Max(0f, mineLocalCd - dt);
             gasLocalCd = Math.Max(0f, gasLocalCd - dt);
-            boneWallLocalCd = Math.Max(0f, boneWallLocalCd - dt);
+            boneFuseLocalCd = Math.Max(0f, boneFuseLocalCd - dt);
             if (!pressed)
                 return false;
             byte kind;
@@ -59,11 +59,10 @@ namespace Arena
                     gasLocalCd = TearGasCd;
                     kind = WeaponAlt.Gas;
                     break;
-                case WeaponId.BoneGuard:  // (the Tank Summoner's Ossuary Wall: BoneGuard.cs)
-                    if (boneWallLocalCd > 0f)
+                case WeaponId.BoneGuard:  // (the Tank Summoner's Ossuary Fusion: BoneGuard.cs)
+                    if (!LocalBoneFuse(me, aimAt))
                         return false;
-                    boneWallLocalCd = BoneWallCd;
-                    kind = WeaponAlt.BoneWall;
+                    kind = WeaponAlt.BoneFuse;
                     break;
                 default:
                     return false;

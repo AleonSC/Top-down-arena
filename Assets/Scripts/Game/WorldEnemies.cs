@@ -163,9 +163,6 @@ namespace Arena
                 case ZoneKind.SmokeShell:  // the Grenade Launcher's smoke (GrenadeLauncherLook.cs)
                     DrawGlSmoke(z, t);
                     return;
-                case ZoneKind.OssuaryWall:  // the Bone Guard's Alt (BoneGuardLook.cs)
-                    DrawOssuaryWall(z, t);
-                    return;
                 case ZoneKind.BlastOfuda:  // a Blast Ofuda stuck to an enemy or lying lit, its fuse burning (OfudaLook.cs)
                     DrawBlastOfuda(z, t);
                     return;
@@ -568,6 +565,11 @@ namespace Arena
                 DrawWolf(m, t);  // WolfLook.cs
                 return;
             }
+            if (m.Kind == MinionKind.Guard)
+            {
+                DrawSkeleton(m, t);  // a Skeleton Guard or the Bone Colossus (BoneGuardLook.cs)
+                return;
+            }
             if (m.Kind == MinionKind.Bear)
             {
                 DrawBear(m, t);  // BearLooks.cs
@@ -808,8 +810,8 @@ namespace Arena
             }
             if (e.BubbleFrac > 0f && !spawning && !e.Def.IsBoss)
                 DrawShieldBar(e, pos, r);  // BubbleLook.cs
-            if (e.Caged)
-                DrawBoneCage(pos, r, t);
+            if (e.BoneMarked && !spawning)
+                DrawBoneMark(e, pos, r, t);  // BoneGuardLook.cs
             if (e.BleedStacks > 0)
                 DrawBleedDrops(e, pos, r, t);  // HemomancerLook.cs
             if (e.BlastStacks > 0 && !spawning)
@@ -1266,22 +1268,6 @@ namespace Arena
                 for (int j = -1; j <= 1; j++)
                     Line(at + s * (j * 3f) + d * 4f, at + s * (j * 3f) - d * 3f, 1.6f, c.WithAlpha(0.85f));
             }
-        }
-
-        /// A Bone Guard cage round a caged enemy: a ring of bone bars closing in on it.
-        void DrawBoneCage(V2 pos, float r, float t)
-        {
-            var bone = Defs.BulletColor(Defs.BoneShot);
-            float cr = r + 6f;
-            Circle(pos, cr, bone.WithAlpha(0.08f), 20);
-            for (int k = 0; k < 7; k++)  // the bars, seen from above: short ribs pointing in
-            {
-                V2 d = V2.FromAngle(MathX.Tau * k / 7f + 0.2f);
-                Line(pos + d * (cr - 4f), pos + d * (cr + 3f), 3f, bone);
-                Circle(pos + d * (cr + 3f), 2.2f, bone, 6);
-            }
-            Arc(pos, cr, 2f, bone.WithAlpha(0.9f), 28);
-            Arc(pos, cr + 5f, 1.2f, bone.WithAlpha(0.5f + 0.2f * Mathf.Sin(t * 6f)), 28);
         }
 
         /// A row of small icons over an enemy, one per status: white snowflake in ice = frozen, blue snowflake = chilled (ice), grey-white chevrons =

@@ -33,6 +33,11 @@ namespace Arena
         BloodShell,
         BoilEnd,  // BoilEnd: Blood Boil ending, a burst of steam off the Hemomancer (Pos = where, Pos2.X = their id; Core/BloodBoil.cs, Game/BloodBoilLook.cs)
         Bolt,
+        BoneCrumble,  // a Skeleton Guard or the Bone Colossus falling apart (Pos = it, Pos2 = Pos + its facing, Radius = its Scale; Core/BoneGuard.cs, Game/BoneGuardLook.cs)
+        BoneFuse,  // Ossuary Fusion: Radius 0 a skeleton's bones flying from Pos to Pos2; 1 the Colossus fed at Pos, 2 it forms there (Core/BoneGuard.cs)
+        BoneRise,  // a Skeleton Guard clawing up out of the floor at Pos (Core/BoneGuard.cs)
+        BoneSlam,  // the Bone Colossus's fist landing at Pos (Pos2 - Pos its facing, Radius the slam's; Core/BoneGuard.cs)
+        BoneSwing,  // one Bone Guard combo step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/BoneGuard.cs)
         Boom,
         BossBeam,
         BreachSmash,
@@ -160,7 +165,6 @@ namespace Arena
         LightStep,
         Link,
         LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
-        MarrowLink,
         MartyrCast,
         Meteor,
         MountTracer,  // a Soldier Calling's shoulder mount firing (Pos = the mount, Pos2 = where; SoldierCallings.cs, Game/SoldierCallingsLook.cs)
@@ -387,9 +391,13 @@ namespace Arena
         BoltCharge,
         BoltDash,
         BoltDischarge,
-        BoneGuardShot,
-        BoneWallRise,
-        BoneWallThrow,
+        BoneClubCrush,
+        BoneClubHit,
+        BoneClubSmash,
+        BoneClubSwing,
+        BoneColossusSlam,
+        BoneCrumble,
+        BoneFuse,
         BossBuzz,
         BossCage,
         BossCharge,
@@ -1005,6 +1013,7 @@ namespace Arena
         SiegeShot,
         SigilOfRuinBurst,
         SigilOfRuinMark,
+        SkeletonSlash,
         SlugShot,
         SmokeBombPop,
         SoulLanternLight,
@@ -1472,8 +1481,8 @@ namespace Arena
         public float ScatCd, MineCd, GasCd;  // host: the Tank Soldier's Alt fires cool down (TankAlts.cs)
         public float ChalkIgniteCd;  // host: the Spirit Chalk's Alt (ignite your loops) cooling down (Chalk.cs)
         public float NimbusStormCd, NimbusStormT, NimbusZapT;  // host: the Nimbus's Eye of the Storm cooling down, blowing, until its next bolt (Nimbus.cs)
-        public float BoneWallCd, BoneLinkT;  // host: the Bone Guard's Ossuary Wall cooling down; time left to link your next dart to the last (BoneGuard.cs)
-        public int BoneLastHit = -1;         // host: the enemy your last Bone Guard dart hit
+        public float BoneFuseCd;             // host: the Bone Guard's Ossuary Fusion cooling down (BoneGuard.cs)
+        public byte BoneCharge;              // Bone Guard: enemies hit toward the next Skeleton Guard (replicated: the ring under your feet; BoneGuard.cs)
                 public byte RepelMeter;      // Repulsion Cannon: the Undertow meter, 0 to 100, filled by blasts that hit (replicated; Repulsion.cs)
         public float RepelMeterF;    // host: the exact meter
         public byte RailHeat;        // Railgun: the heat meter, 0 to 100, filled by shots, emptied by Heat Dump (replicated; RailBeam.cs)
@@ -1966,10 +1975,9 @@ namespace Arena
         public float ReelT, ReelHeal, ReelDmg;  // host: seconds into its reel (negative while staggered), and what it drains when it lands
         public V2 ReelFrom;                 // host: where it was hooked
         public bool ReelCap;                // host: the cast was mastered (it lands slowed)
-        public int BoneDarts;               // host: Bone Guard darts stuck in it (the third cages it; Minions.cs)
-        public float BoneDartT, CageT, CageImmuneT;  // host: until the darts fall out; caged (can't move or shoot); until darts count again
-        public bool Caged;                  // replicated, for drawing (and the Skeleton Guards' aim)
-        public float WallDartT;             // host: until an Ossuary Wall it's pressed against darts it again (BoneGuard.cs)
+        public float CageT;                 // host: held where it stands (can't move or shoot; tests pin enemies with it, PvP turns it into a stun)
+        public float BoneMarkT;             // host: marked by a Bone Guard hit for this long (its skeletons go for it and hit it harder; BoneGuard.cs)
+        public bool BoneMarked;             // replicated, for drawing the rune
         public float FsgSmokeT;              // host: in a Five Shadow Gong smoke cloud (it shoots slower; FiveShadowGong.cs)
         public float SmokeT;                 // host: jammed in a Grenade Launcher smoke cloud (no attacking; GrenadeLauncher.cs)
         public float DazeT, DazeImmuneT;    // host: dazed by a close-in hit (no attacking), and until it can be dazed again (Daze.cs)

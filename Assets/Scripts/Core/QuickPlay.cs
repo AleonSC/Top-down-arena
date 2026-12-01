@@ -107,7 +107,7 @@ namespace Arena
                     ratio += TypicalPower(p.Role, p.FirstAbility, Math.Max(1, wave)) / Math.Max(0.01f, TypicalPower(p.Role, p.FirstAbility, home));
                 ratio /= Players.Count;
             }
-            return SpawnHp(type, home) * ratio * (QuickPlay.FightSeconds / QuickPlay.HomeFightSeconds);
+            return SpawnHp(type, home, true) * ratio * (QuickPlay.FightSeconds / QuickPlay.HomeFightSeconds);
         }
     }
 }

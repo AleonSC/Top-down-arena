@@ -285,7 +285,11 @@ namespace Arena
                     TickWolfPack(p);  // the pack grows with kills instead (WolfPack.cs)
                 else
                     p.PackStarted = false;
-                if (kind != MinionKind.None && w.Id != WeaponId.WolfWhistle)
+                if (w.Id == WeaponId.BoneGuard)
+                    TickBoneSquad(p, dt);  // skeletons are raised by club hits instead (BoneGuard.cs)
+                else
+                    p.BoneCharge = 0;
+                if (kind != MinionKind.None && w.Id != WeaponId.WolfWhistle && w.Id != WeaponId.BoneGuard)
                 {
                     int want = CompanionCount(p), have = 0;
                     Minion surplus = null;
@@ -397,8 +401,7 @@ namespace Arena
                 else if (!scent && m.Stacks != 0)
                     m.Stacks = 0;
                 float speed = d.Speed * PackSpeed(m) * (scent ? 1f + ScentSpeedPer * m.Stacks : frenzy ? 1.6f : 1f) * (m.NoFrenzy && owner.LegionT > 0f ? LegionSpeed : 1f);
-                float rate = owner.Stats.FireRateMult * (scent ? 1f + ScentRatePer * m.Stacks : frenzy ? 2f : 1f)
-                    * (m.Kind == MinionKind.Guard && m.Companion && owner.Weapon.Id == WeaponId.BoneGuard ? owner.Stats.SkeletonRateMult : 1f);  // (Ossuary: Bone Guard's skeletons shoot faster)
+                float rate = owner.Stats.FireRateMult * (scent ? 1f + ScentRatePer * m.Stacks : frenzy ? 2f : 1f);
                 float dmg = d.Damage * owner.Stats.DmgMult * (frenzy ? 1.3f : 1f) * m.Scale * m.Power;
                 float reach = d.Range * m.Scale;
                 m.Cd -= dt * rate;
@@ -406,6 +409,11 @@ namespace Arena
                 if (IsCalling(m.Kind))
                 {
                     TickCalling(m, owner, dt, speed, dmg);  // Callings.cs
+                    continue;
+                }
+                if (m.Kind == MinionKind.Guard)
+                {
+                    TickSkeleton(m, owner, dt, speed, dmg);  // the Bone Guard's skeletons and Colossus (BoneGuard.cs)
                     continue;
                 }
                 if (m.Kind == MinionKind.Bee)
@@ -619,18 +627,6 @@ namespace Arena
                     }
                     case MinionAttack.Bite:
                     {
-                        Enemy caged = m.Kind == MinionKind.Guard ? NearestCaged(m.Pos) : null;
-                        if (caged != null)  // Skeleton Guards shoot at enemies the Bone Guard has caged
-                        {
-                            m.Aim = (caged.Pos - m.Pos).Angle;
-                            if (m.Cd <= 0f && Battle)
-                            {
-                                m.Cd = d.Interval;
-                                V2 dir = V2.FromAngle(m.Aim);
-                                SpawnBullet(Defs.MinionShot, m.Pos + dir * d.Radius, dir * 650f, 0f, GuardShotRange / 650f, dmg, m.Owner);
-                            }
-                            break;
-                        }
                         var e = target ?? NearestEnemy(m.Pos, d.Radius * m.Scale + 40f, by: owner.Id);
                         if (e != null && m.Cd <= 0f && e.Pos.CloserThan(m.Pos, e.Radius + d.Radius * m.Scale + 6f))
                         {

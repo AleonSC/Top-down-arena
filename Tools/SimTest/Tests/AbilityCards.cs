@@ -630,16 +630,9 @@ static partial class Program
         var bo1b = kitShot(WeaponId.GolemStaff, "Granite Golem", 1);
         Check(near(gg1 / gg0, 1.4f, 0.001f) && near(bo1b.Splash / bo0b.Splash, 1.2f, 0.001f), "Granite Golem: the staff's Golem takes 40% more and the boulder crushes 20% wider");
 
-        var boneHit = typeof(Game).GetMethod("BoneDartHit", flags);
-        Func<int, float> cage = n =>
-        {
-            arm(WeaponId.BoneGuard, "Ossuary", n);
-            var e = enemyAt(there);
-            for (int k = 0; k < 3; k++) boneHit.Invoke(g, new object[] { new Bullet { Kind = Defs.BoneShot, Owner = me.Id }, e });
-            return e.CageT;
-        };
-        float cg0 = cage(0), cg1 = cage(1);
-        Check(near(cg1 - cg0, 0.5f, 0.001f) && near(me.Stats.SkeletonRateMult, 1.3f, 0.001f), "Ossuary: cages hold 0.5 s longer and the skeletons shoot 30% faster");
+        arm(WeaponId.BoneGuard, "Ossuary", 0); int os0 = Game.BoneSkelMax(me);
+        arm(WeaponId.BoneGuard, "Ossuary", 1); int os1 = Game.BoneSkelMax(me);
+        Check(os1 == os0 + 1 && near(me.Stats.BoneSkelDmgMult, 1.2f, 0.001f), "Ossuary: the Bone Guard keeps one more skeleton, and they hit 20% harder");
 
         var bear = typeof(Game).GetMethod("FireBearClaws", flags);
         Func<int, List<Swing>> claws = n => { arm(WeaponId.BearTotem, "Deep Claws", n); bear.Invoke(g, new object[] { me, 0f, 1f, 0 }); var got = swings().ToList(); swings().Clear(); return got; };

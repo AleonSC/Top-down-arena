@@ -43,10 +43,10 @@ static partial class Program
         WaitForLobby(host, client);
         Sync();
         host.SetMode(GameMode.Hunt);
-        host.SetHuntBoss(EnemyType.HiveQueen);  // no hunt for her yet: ignored
+        host.SetHuntBoss(EnemyType.HiveQueen);  // the host hasn't beaten her: locked, ignored
         host.HuntMapMode = false; host.HuntLong = false;  // (this test is the plain ten waves; the hunt map is the default now)
         Sync();
-        Check(client.HuntMode && client.HuntBoss == EnemyType.Warden && host.HuntBoss == EnemyType.Warden, "the friend's lobby shows the Boss Hunt and its boss (only bosses with a hunt can be picked)");
+        Check(client.HuntMode && client.HuntBoss == EnemyType.Warden && host.HuntBoss == EnemyType.Warden, "the friend's lobby shows the Boss Hunt and its boss (only hunts the host has opened can be picked)");
         client.RequestReady(true); host.RequestReady(true); Sync();
         host.StartMatch();
         WaitForGame(host, client, dt);
