@@ -14,6 +14,11 @@ namespace Arena
         public int[][] Traps;     // each: x, y, wall (1: leans on a wall, so a turret is likelier there)
         public int[][] Loot;      // each: x, y (a bonus loot stash: gold, now and then vectors or a health orb; BonusLoot.cs)
         public int[][] Pits = new int[0][];  // each: x, y, w, h (a box) or x, y, r (a round pit): voids in the floor (Pits.cs)
+        /// Traps set by hand in the Cell Editor (owner Dec 1): each kind (a `TrapKind`), x, y, w, h, phase. A spike plate or slow field is
+        /// the box x, y, w, h (whole floor squares); a turret stands at x, y (w = h = 0) and goes into the nearest wall as a rolled one does;
+        /// phase (0/1) is a spike plate's half of the cycle. A layout with any takes exactly these (`RoomTraps.CellTraps`) instead of
+        /// rolling its trap slots, and never rolls a variant.
+        public int[][] SetTraps = new int[0][];
     }
 
     /// The layouts that replace the random obstacles in grid rooms (owner Nov 20): `Pick` seeds one per cell from its place on
@@ -35,6 +40,9 @@ namespace Arena
         static int[] W(int x, int y, int w, int h) => new[] { x, y, w, h };
         static int[] P(int x, int y) => new[] { x, y };
         static int[] T(int x, int y, int wall) => new[] { x, y, wall };
+        static int[] Turret(int x, int y) => new[] { (int)TrapKind.Turret, x, y, 0, 0, 0 };                                    // set traps (`CellLayout.SetTraps`)
+        static int[] Spike(int x, int y, int w, int h, int phase) => new[] { (int)TrapKind.Spike, x, y, w, h, phase };
+        static int[] Slow(int x, int y, int w, int h) => new[] { (int)TrapKind.Slow, x, y, w, h, 0 };
 
         public static readonly CellLayout[] All =
         {
@@ -175,7 +183,7 @@ namespace Arena
         /// A layout turned `rot` quarter turns clockwise about the cell's middle: (x, y) goes to (600 - y, x).
         public sealed class Turned
         {
-            public int[][] Walls, Sleepers, Loot, Traps, Pits;
+            public int[][] Walls, Sleepers, Loot, Traps, Pits, SetTraps;
         }
 
         static readonly Dictionary<int, Turned> turnedCache = new Dictionary<int, Turned>();
@@ -197,12 +205,13 @@ namespace Arena
                     return t;
                 var l = LayoutOf(plan);
                 int k = plan.Rot & 3;
-                t = new Turned { Walls = new int[l.Walls.Length][], Sleepers = new int[l.Sleepers.Length][], Loot = new int[l.Loot.Length][], Traps = new int[l.Traps.Length][], Pits = new int[l.Pits.Length][] };
+                t = new Turned { Walls = new int[l.Walls.Length][], Sleepers = new int[l.Sleepers.Length][], Loot = new int[l.Loot.Length][], Traps = new int[l.Traps.Length][], Pits = new int[l.Pits.Length][], SetTraps = new int[l.SetTraps.Length][] };
                 for (int i = 0; i < l.Walls.Length; i++) t.Walls[i] = TurnRect(l.Walls[i], k);
                 for (int i = 0; i < l.Sleepers.Length; i++) t.Sleepers[i] = TurnPoint(l.Sleepers[i], k);
                 for (int i = 0; i < l.Loot.Length; i++) t.Loot[i] = TurnPoint(l.Loot[i], k);
                 for (int i = 0; i < l.Traps.Length; i++) t.Traps[i] = TurnPoint(l.Traps[i], k);
                 for (int i = 0; i < l.Pits.Length; i++) t.Pits[i] = l.Pits[i].Length == 3 ? TurnPoint(l.Pits[i], k) : TurnRect(l.Pits[i], k);
+                for (int i = 0; i < l.SetTraps.Length; i++) t.SetTraps[i] = TurnSetTrap(l.SetTraps[i], k);
                 turnedCache[key] = t;
             }
             return t;
@@ -218,6 +227,15 @@ namespace Arena
                 int t = ww; ww = hh; hh = t;
             }
             return new[] { x, y, ww, hh };
+        }
+
+        /// A set trap (kind, x, y, w, h, phase) turned: a plate's box, a turret's point.
+        static int[] TurnSetTrap(int[] s, int k)
+        {
+            var r = (int[])s.Clone();
+            var at = s[0] == (int)TrapKind.Turret ? TurnPoint(new[] { s[1], s[2] }, k) : TurnRect(new[] { s[1], s[2], s[3], s[4] }, k);
+            Array.Copy(at, 0, r, 1, at.Length);
+            return r;
         }
 
         static int[] TurnPoint(int[] p, int k)
@@ -278,7 +296,7 @@ namespace Arena
                 foreach (var c in list)
                 {
                     var plan = PlanOf(cells, c[0], c[1]);
-                    if (vary)
+                    if (vary && All[plan.Layout].SetTraps.Length == 0)  // (set traps keep their layout plain: a variant's pits could swallow them)
                         plan.Variant = RollVariant(plan.Layout, c[0], c[1]);
                     plans[Key(c[0], c[1])] = plan;
                 }

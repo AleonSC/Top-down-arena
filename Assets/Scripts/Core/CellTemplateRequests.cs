@@ -49,8 +49,8 @@ namespace Arena
                 {
                     if (f[0] == "DELETE" && f.Length == 2)
                         Deletes.Add(f[1]);
-                    else if (f[0] == "NEW" && f.Length == 6)
-                        Mine.Add(new CellLayout { Name = f[1], Walls = CellLayoutEdits.Split(f[2], 4), Sleepers = CellLayoutEdits.Split(f[3], 2), Traps = CellLayoutEdits.Split(f[4], 3), Loot = CellLayoutEdits.Split(f[5], 2), Pits = new int[0][] });
+                    else if (f[0] == "NEW" && (f.Length == 6 || f.Length == 7))
+                        Mine.Add(CellLayoutEdits.FromFields(f, 1));
                     else
                         continue;
                     n++;

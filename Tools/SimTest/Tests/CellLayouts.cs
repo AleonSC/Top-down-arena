@@ -49,6 +49,34 @@ static partial class Program
                 "an edited layout is saved as one line, read back, used by the turned copies and reverts");
         }
 
+        // set traps (the Cell Editor's SPIKES / SLOW / TURRET): saved in the line, read back, built exactly as set and turned with the cell
+        {
+            var saved = CellLayoutEdits.Original(1);  // (Four Pillars: pillars at 150 and 400)
+            var edit = CellLayoutEdits.Clone(saved);
+            edit.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 1 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 0, 240, 175, 0, 0, 0 } };
+            bool fine = CellLayoutEdits.Problems(edit).Count == 0;
+            CellLayoutEdits.Set(1, edit);
+            string file = CellLayoutEdits.Serialize();
+            CellLayoutEdits.Revert(1);
+            bool parsed = CellLayoutEdits.Parse(file) == 1 && CellLayouts.All[1].SetTraps.Length == 3 && CellLayouts.All[1].SetTraps[0][5] == 1;
+            var s0 = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1, Rot = 0 }, 0, 0);
+            var s1 = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1, Rot = 1 }, 0, 0);
+            bool exact = s0.Count == 3 && s0[0].Kind == TrapKind.Spike && s0[0].Pos.DistanceTo(new V2(225, 225)) < 0.01f && s0[0].HalfX == 25f && s0[0].Phase == 1
+                && s0[1].Kind == TrapKind.Slow && s0[1].Pos.DistanceTo(new V2(500, 125)) < 0.01f && s0[1].HalfX == 50f && s0[1].HalfY == 75f
+                && s0[2].Kind == TrapKind.Turret && s0[2].Pos.DistanceTo(new V2(240, 175)) < 0.01f;
+            bool turned = s1.Count == 3 && s1[1].Pos.DistanceTo(new V2(475, 500)) < 0.01f && s1[1].HalfX == 75f && s1[1].HalfY == 50f;  // ((x, y) -> (600 - y, x), sides swapped)
+            bool snaps = RoomTraps.SnapInCell(edit.Walls, 240, 175, out V2 at, out V2 face) && Math.Abs(at.X - (200 + RoomTraps.WallOut)) < 0.01f && face.X == 1f
+                && !RoomTraps.SnapInCell(new int[0][], 300, 60, out _, out _);  // (a doorway is no wall)
+            var badEdit = CellLayoutEdits.Clone(edit);
+            badEdit.SetTraps = new[] { new[] { 1, 150, 150, 50, 50, 0 }, new[] { 0, 300, 300, 0, 0, 0 }, new[] { 2, 0, 50, 50, 50, 0 } };
+            int flagged = CellLayoutEdits.Problems(badEdit).Count;
+            CellLayoutEdits.Revert(1);
+            bool back = CellLayouts.All[1].SetTraps.Length == 0 && RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1, Rot = 0 }, 0, 0).All(t => t.Kind != TrapKind.Turret || t.HalfX == 0f);
+            Check(fine && parsed && exact && turned && snaps && flagged == 3 && back,
+                "set traps are saved, read back and built exactly as set (turned with the cell); a plate in a wall or on the edge, or a turret with no wall, is flagged ("
+                + fine + parsed + exact + turned + snaps + flagged + back + ")");
+        }
+
         var rooms = new List<ExpansionRoom>(Expansion.GridCore());
         var spot = Expansion.PlacementsFor(rooms, PieceShape.TetO).First();
         rooms.AddRange(spot.Rooms);
