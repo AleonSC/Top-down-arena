@@ -39,19 +39,22 @@ namespace Arena
         /// The big screen's rectangle (the loadout, the tabs' bodies and the Hangout); the menu card grows into it (LobbyEnter.cs).
         static Rect LobbyBodyRect => UiBoxRect("lobby.body", 440f, LobbyBodyTop, 804f, 614f);
         /// The tab row: folder tabs standing on the big screen's top edge, as tall as the header row's keys: the Saved star, Loadout,
-        /// Difficulty and Modifiers from the left, Practice alone at the right end. (The modes' own pages are on the Game Mode
+        /// Perks | Difficulty and Modifiers from the left, Practice alone at the right end. (The modes' own pages are on the Game Mode
         /// screen, ModeScreenUi.cs.)
         const float LobbyTabY = 34f, LobbyTabH = LobbyBodyTop - LobbyTabY;
-        static float LobbyLoadoutKeyW => TNum("lobby.tab.w", 150f, 60f, 300f);
+        static float LobbyLoadoutKeyW => TNum("lobby.tab.w", 136f, 60f, 300f);
         const float LobbySavedW = 40f;
         /// The Saved loadouts star (FavoritesUi.cs): a small tab at the far left, before the Loadout tab.
         static Rect LobbySavedKey => new Rect(LobbyBodyRect.x + 30f, LobbyTabY, LobbySavedW, LobbyTabH);
-        /// The Loadout tab, fixed right of the star (lit on the loadout and on the Perks view it opens).
+        /// The Loadout tab, fixed right of the star.
         static Rect LobbyLoadoutKey => new Rect(LobbySavedKey.xMax + 4f, LobbyTabY, LobbyLoadoutKeyW, LobbyTabH);
         const float LobbyTabKeyGap = 4f;
-        /// Difficulty and Modifiers, Loadout-sized, right after the Loadout tab.
-        static Rect LobbyDiffKey => new Rect(LobbyLoadoutKey.xMax + LobbyTabKeyGap, LobbyTabY, LobbyLoadoutKeyW, LobbyTabH);
-        static Rect LobbyModsKey => new Rect(LobbyDiffKey.xMax + LobbyTabKeyGap, LobbyTabY, LobbyLoadoutKeyW, LobbyTabH);
+        /// Two fused pairs, Loadout + Perks and Difficulty + Modifiers, a gap apart, each under a caption (DrawTabGroups, LobbyUi.cs).
+        const float LobbyTabGroupGap = 18f;
+        const float LobbyPerksKeyW = 112f, LobbyDiffKeyW = 120f, LobbyModsKeyW = 132f;
+        static Rect LobbyPerksKey => new Rect(LobbyLoadoutKey.xMax + 0f, LobbyTabY, LobbyPerksKeyW, LobbyTabH);
+        static Rect LobbyDiffKey => new Rect(LobbyPerksKey.xMax + LobbyTabGroupGap, LobbyTabY, LobbyDiffKeyW, LobbyTabH);
+        static Rect LobbyModsKey => new Rect(LobbyDiffKey.xMax + 0f, LobbyTabY, LobbyModsKeyW, LobbyTabH);
         /// Practice (HangoutUi.cs), alone at the big screen's right end.
         static Rect LobbyPracticeKey => new Rect(LobbyBodyRect.xMax - 30f - LobbyLoadoutKeyW, LobbyTabY, LobbyLoadoutKeyW, LobbyTabH);
 

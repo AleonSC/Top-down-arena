@@ -18,17 +18,6 @@ namespace Arena
         string perkNote = "";
         float perkNoteUntil;
 
-        /// The loadout's Perks key: "PERKS n/m" with the equipped perks' icons; a click opens the Perks view (lobbyTab = PerkTab).
-        void DrawPerksKey(Rect title, bool calm)
-        {
-            var prof = session.Game.Profile;
-            var equipped = Perks.Equipped(prof);
-            string label = "PERKS  " + equipped.Count + "/" + Perks.Slots(prof);
-            var kr = new Rect(title.xMax - 124f, title.y + 18f, 124f, 32f);  // right of the class name, under the preview
-            if (DkKey(kr, label, false, calm, equipped.Count > 0 ? PerkIcon(equipped[0]) : null, colorIcon: true, size: 13, minSize: 10))
-                lobbyTab = PerkTab;
-        }
-
         static Texture2D PerkIcon(PerkId id)
         {
             switch (id)
@@ -71,8 +60,6 @@ namespace Arena
                 slots = Mathf.Max(1, equipped.Count);
             }
             LobbyKit.Panel(r);  // the lobby screen (LobbyKit.cs)
-            if (DkKey(new Rect(r.xMax - 128f, r.y + 8f, 110f, 26f), "< LOADOUT", false, fxReduced, size: 13, minSize: 10))
-                lobbyTab = 0;  // back to the loadout (the Perks view opens from its Perks key)
 
             // --- Left: the slots
             float lx = r.x + 18f, lw = 236f;

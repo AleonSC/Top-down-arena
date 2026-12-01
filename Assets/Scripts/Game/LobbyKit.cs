@@ -309,7 +309,7 @@ namespace Arena
         /// A folder tab standing on a panel's top edge (the lobby's Loadout, Saved star and mode tabs): its bottom is the panel's top line.
         /// Lit, it takes the role colour and opens into the panel (the line under it is wiped); unlit, a dim tab behind the panel.
         /// Returns true on a click.
-        public static bool FolderTab(Rect r, string text, bool on, Texture2D icon = null, Color? iconTint = null)
+        public static bool FolderTab(Rect r, string text, bool on, Texture2D icon = null, Color? iconTint = null, bool joinL = false, bool joinR = false)
         {
             r = CrtKit.Snap(r);  // (its 1 px rims on whole pixels at any UI scale)
             bool hover = r.Contains(Event.current.mousePosition);
@@ -321,8 +321,12 @@ namespace Arena
                 Ui.Fill(r, fill);
                 Color rim = on ? washCol : washCol.WithAlpha(hover ? 0.55f : 0.32f);
                 Ui.Fill(new Rect(r.x, r.y, r.width, 1f), rim);              // top
-                Ui.Fill(new Rect(r.x, r.y, 1f, r.height), rim);             // sides, down to the panel's line
-                Ui.Fill(new Rect(r.xMax - 1f, r.y, 1f, r.height), rim);
+                // sides, down to the panel's line; a side joined to its pair's other tab is a short dim divider (unless lit)
+                var div = washCol.WithAlpha(0.22f);
+                if (!joinL || on) Ui.Fill(new Rect(r.x, r.y, 1f, r.height), rim);
+                else Ui.Fill(new Rect(r.x, r.y + 9f, 1f, r.height - 18f), div);
+                if (!joinR || on) Ui.Fill(new Rect(r.xMax - 1f, r.y, 1f, r.height), rim);
+                else Ui.Fill(new Rect(r.xMax - 1f, r.y + 9f, 1f, r.height - 18f), div);
                 if (on)
                 {
                     Ui.Glow(new Rect(r.x + 1f, r.y, r.width - 2f, 2f), washCol, 0.25f);
