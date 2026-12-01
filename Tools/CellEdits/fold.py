@@ -29,9 +29,11 @@ def set_traps(text):
     """Set traps (kind,x,y,w,h,phase;...) as Turret(x, y) / Spike(x, y, w, h, phase) / Slow(x, y, w, h)."""
     out = []
     for p in text.split(';'):
-        k, x, y, w, h, ph = (int(v) for v in p.split(','))
+        v = [int(n) for n in p.split(',')]
+        k, x, y, w, h, ph = v[:6]
+        laser = 'Laser(%d, %d, %d, %d, %d)' % (x, y, w, h, ph) if len(v) < 8 or v[6] == 0 else 'Laser(%d, %d, %d, %d, %d, %d, %d)' % (x, y, w, h, ph, v[6], v[7])
         out.append('Turret(%d, %d)' % (x, y) if k == 0 else 'Spike(%d, %d, %d, %d, %d)' % (x, y, w, h, ph) if k == 1
-                   else 'Slow(%d, %d, %d, %d)' % (x, y, w, h) if k == 2 else 'Laser(%d, %d, %d, %d, %d)' % (x, y, w, h, ph))
+                   else 'Slow(%d, %d, %d, %d)' % (x, y, w, h) if k == 2 else laser)
     return 'new[] { ' + ', '.join(out) + ' }'
 
 
@@ -44,7 +46,7 @@ def pits_of(text):
     return 'new[] { ' + ', '.join(('C(%d, %d, %d)' if len(it) == 3 else 'W(%d, %d, %d, %d)') % tuple(it) for it in items) + ' }'
 
 
-def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest=''):
+def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest='', spawns='', chests=''):
     more = ''
     if placed:
         more += ',\n                SetTraps = ' + set_traps(placed)
@@ -53,6 +55,19 @@ def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest=''):
     if chest and int(chest) != 0:
         c = int(chest)
         more += ',\n                Chest = ' + ('CellLayout.ChestNever' if c < 0 else '(int)ChestKind.%s + 1' % CHESTS[c - 1])
+    if spawns:
+        items = []
+        for p in spawns.split(';'):
+            enemy, nums = p.split(':')
+            x, y, n = (int(v) for v in nums.split(','))
+            items.append('S(EnemyType.%s, %d, %d, %d)' % (enemy, x, y, n))
+        more += ',\n                Spawns = new[] { ' + ', '.join(items) + ' }'
+    if chests:
+        items = []
+        for p in chests.split(';'):
+            k, x, y = (int(v) for v in p.split(','))
+            items.append('Ch(ChestKind.%s, %d, %d)' % (CHESTS[k - 1], x, y))
+        more += ',\n                Chests = new[] { ' + ', '.join(items) + ' }'
     return ('new CellLayout { Name = "%s",\n'
             '                Walls = %s,\n'
             '                Sleepers = %s,\n'
@@ -134,7 +149,7 @@ for raw in open(edits_path).read().split('\n'):
     if not line or line.startswith('#!'):
         continue
     f = line.split('\t')
-    if len(f) not in (5, 6, 7, 8):
+    if len(f) not in (5, 6, 7, 8, 9, 10):
         keep.append(line)
         continue
     pat = re.compile(r'new CellLayout \{ Name = "%s",.*?\} \}' % re.escape(f[0]), re.S)

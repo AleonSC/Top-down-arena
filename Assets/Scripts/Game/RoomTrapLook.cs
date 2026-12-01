@@ -36,7 +36,19 @@ namespace Arena
         {
             var b = RoomTraps.LaserBeam(tr, clock);
             DrawGauntletBeam(b, t, i, 0.85f + 0.15f * Mathf.Sin(t * 18f));
-            foreach (var end in new[] { tr.Pos, tr.To })
+            if (tr.Motion == CellLayout.LaserSweep)  // (the rails its emitters slide along)
+                foreach (var end in new[] { tr.Pos, tr.To })
+                {
+                    V2 d = tr.To - tr.Pos, n = new V2(d.Y, -d.X) / Mathf.Max(d.Length, 0.01f);
+                    Line(end, end + n * tr.Amount, 3f, LaserRed.WithAlpha(0.3f));
+                }
+            if (tr.Motion == CellLayout.LaserSpin)  // (its hub)
+            {
+                V2 hub = (tr.Pos + tr.To) * 0.5f;
+                Circle(hub, 12f, new Rgba(0.08f, 0.1f, 0.14f, 0.95f), 16);
+                Arc(hub, 13f, 2.5f, LaserRed.WithAlpha(b.Live ? 0.9f : 0.35f), 16);
+            }
+            foreach (var end in new[] { b.A, b.B })
             {
                 Circle(end, 9f, new Rgba(0.08f, 0.1f, 0.14f, 0.95f), 14);
                 Arc(end, 10f, 2.5f, LaserRed.WithAlpha(b.Live ? 0.9f : 0.35f + 0.5f * b.Warm), 14);

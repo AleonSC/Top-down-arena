@@ -190,7 +190,7 @@ static partial class Program
             foreach (var p in g.Players.Values) { p.InvulnT = 1f; p.Hp = p.MaxHp; p.Downed = false; p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = p.PrizePicks = p.PendingMilestones = 0; p.Offer = null; p.LegendaryQueue.Clear(); }
             foreach (var e in g.Enemies.Values) if (!e.Def.IsBoss && g.Enemies.Count > 0 && g.State == MatchState.Fighting && e.Hp > 0f && g.RunTime % 3f < 0.02f) e.Hp = 0f;
         };
-        int lastWave = 0, rounds = 0;
+        int lastWave = 0, rounds = 0, fullSkips = 0;
         bool firstRound = false;
         var line = new List<string>();
         Run(s, dt, 1500f, () => g.Wave == 10 && g.BossSlot && g.State == MatchState.Fighting, () =>
@@ -199,15 +199,17 @@ static partial class Program
             if (g.State == MatchState.Intermission && g.Wave != lastWave && g.Wave < 10)
             {
                 lastWave = g.Wave;
+                bool full = Expansion.BoughtCount(g.Expanded) >= Expansion.MaxRooms;  // (a full map holds no build round: OpenBuildRound)
                 if (g.ExpandOpen) rounds++;
+                else if (full) fullSkips++;
                 if (g.Wave == 1) firstRound = g.ExpandOpen && c.ExpandOpen;
                 line.Add(g.Wave + ":" + string.Join("/", g.Players.Values.Select(p => p.Vectors)) + " r" + Expansion.BoughtCount(g.Expanded));
             }
         });
         int built = Expansion.BoughtCount(g.Expanded);
         Console.WriteLine("  vectors (host/friend) and rooms built after each wave: {0}", string.Join("  ", line));
-        Console.WriteLine("  by the boss after wave 10: {0} build rounds, {1} rooms built", rounds, built);
-        Check(firstRound && rounds >= 8, "a build round opens after wave 1 and after every wave on the way to the boss");
+        Console.WriteLine("  by the boss after wave 10: {0} build rounds, {1} rooms built, {2} waves with the map full", rounds, built, fullSkips);
+        Check(firstRound && rounds + fullSkips >= 8, "a build round opens after wave 1 and after every wave on the way to the boss (none once the map is full)");
         Check(built >= 3, "two bots build several rooms in a Quick Play's ten waves (vectors keep up)");
         host.Leave(""); client.Leave("");
     }

@@ -107,7 +107,8 @@ namespace Arena
             }
         }
 
-        /// The chest each of these rooms' cells has set in the Cell Editor (`CellLayout.Chest`; a variant takes its plain layout's), from
+        /// The chests these rooms' cells set in the Cell Editor (`CellLayout.Chest` in the middle, `CellLayout.Chests` where they were put; -1: none,
+        /// so no roll; a variant takes its plain layout's), from
         /// every lattice cell's plan.
         internal static List<KeyValuePair<V2, int>> SetChestsIn(IList<ExpansionRoom> made, IList<ExpansionRoom> all)
         {
@@ -118,8 +119,14 @@ namespace Arena
                     foreach (var o in CellLayouts.CellOrigins(r))
                     {
                         CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
-                        if (CellLayouts.TryPlan(plans, cx, cy, out var plan) && CellLayouts.All[plan.Layout].Chest != 0)
-                            list.Add(new KeyValuePair<V2, int>(new V2(o.X + CellLayouts.Cell / 2, o.Y + CellLayouts.Cell / 2), CellLayouts.All[plan.Layout].Chest));
+                        if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
+                            continue;
+                        int chest = CellLayouts.All[plan.Layout].Chest;
+                        var placed = CellLayouts.TurnedOf(plan).Chests;
+                        if (chest != 0 && (chest > 0 || placed.Length == 0))
+                            list.Add(new KeyValuePair<V2, int>(new V2(o.X + CellLayouts.Cell / 2, o.Y + CellLayouts.Cell / 2), chest));
+                        foreach (var c in placed)
+                            list.Add(new KeyValuePair<V2, int>(new V2(o.X + c[1], o.Y + c[2]), c[0]));
                     }
             return list;
         }

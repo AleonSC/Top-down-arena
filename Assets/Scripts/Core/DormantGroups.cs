@@ -71,8 +71,11 @@ namespace Arena
             int groups = 0, size = groupSize > 0 ? groupSize : DormantGroups.GroupSize(Wave);
             var plans = Expanded.Exists(Expansion.IsGridCore) ? CellLayouts.Plans(Expanded) : null;
             var mids = plans != null ? CellLayouts.SleeperSlots(boxes, Expanded) : new List<V2>();  // (a cell layout's sleeper slots; rooms off the lattice use their cells' middles)
+            var setCells = plans != null ? PlantSetSpawns(boxes, plans, roll, ref groups) : null;  // (a layout's set enemies, Cell Editor: those cells roll none)
+            if (setCells != null && setCells.Count > 0)
+                mids.RemoveAll(m => { CellLayouts.CellOf(m.X, m.Y, out int scx, out int scy); return setCells.Contains(CellLayouts.CellKey(scx, scy)); });
             bool slots = mids.Count > 0;
-            if (!slots)
+            if (!slots && (setCells == null || setCells.Count == 0))
                 mids = DormantGroups.CellMids(boxes);
             var cellOf = new List<long>(mids.Count);  // each slot's lattice cell: a Combat piece guarantees a group in every cell (owner Nov 20)
             foreach (var m in mids)
@@ -104,6 +107,38 @@ namespace Arena
             if (groups > 0)
                 DoLog(groups + " dormant group(s) of " + size + " wait in a new room");
             return groups;
+        }
+
+        /// Host: the enemies these boxes' cell layouts set by hand (`CellLayout.Spawns`, turned with the cell), asleep round their spots; returns the
+        /// cells that set any (their sleeper spots roll nothing). Counts each spot as a group.
+        HashSet<long> PlantSetSpawns(IList<ExpansionRoom> boxes, Dictionary<long, CellLayouts.CellPlan> plans, DetRandom roll, ref int groups)
+        {
+            var cells = new HashSet<long>();
+            foreach (var b in boxes)
+                if (CellLayouts.OnLattice(b))
+                    foreach (var o in CellLayouts.CellOrigins(b))
+                    {
+                        CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
+                        if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
+                            continue;
+                        var set = CellLayouts.TurnedOf(plan).Spawns;
+                        if (set.Length == 0)
+                            continue;
+                        cells.Add(CellLayouts.CellKey(cx, cy));
+                        foreach (var s in set)
+                        {
+                            V2 mid = new V2(o.X + s.X, o.Y + s.Y);
+                            int n = Math.Max(1, s.Count);
+                            for (int k = 0; k < n; k++)
+                            {
+                                var e = SpawnEnemyAt(s.Type, CellLayouts.Clear(DormantGroups.Spot(mid, k, n), mid, plans), 0f, 0);
+                                e.Dormant = true;
+                                e.Facing = (float)(roll.Float() * MathX.Tau);
+                            }
+                            groups++;
+                        }
+                    }
+            return cells;
         }
 
         /// Host: every dormant enemy in the room at `at` wakes (the room seen, or one of them hit).

@@ -3421,18 +3421,24 @@ static partial class Shot {
         }
         else Console.Error.WriteLine("PITCELL: no one-cell spot rolls " + pitCell);
       }
-      string setCell = Environment.GetEnvironmentVariable("SETCELL");  // SETCELL=1: a one-cell Combat room of Four Pillars with set traps (spike plates, slow lanes, turrets, lasers) and pits (Cell Editor, CellLayout.SetTraps); everyone 150 px left of its middle
+      string setCell = Environment.GetEnvironmentVariable("SETCELL");  // SETCELL=1: a one-cell Combat room of Four Pillars with set traps (spike plates, slow lanes, a turret, a sweeping and a spinning laser), pits, a set Gadget chest and set enemies (SETAT=<s>: the trap clock) (Cell Editor, CellLayout.SetTraps); everyone 150 px left of its middle
       if (setCell != null) {
         var lay = CellLayoutEdits.Clone(CellLayouts.All[1]);
-        lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 0, 240, 175, 0, 0, 0 }, new[] { 3, 450, 225, 450, 375, 0 }, new[] { 3, 125, 200, 125, 400, 0 } };
-        lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 } };
+        lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 0, 240, 175, 0, 0, 0 }, new[] { 3, 450, 225, 450, 375, 0, 1, 100 }, new[] { 3, 125, 225, 125, 375, 0, 2, 1 } };
+        lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 }, new[] { 225, 475, 25 } };
+        lay.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 475, 525 } }; lay.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 450, 2) };
         CellLayoutEdits.Set(1, lay);
         foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
-          var sr = po.Rooms[0]; sr.Kind = RoomKind.Combat;
+          var sr = po.Rooms[0]; sr.Kind = RoomKind.Combat; sr.Owner = 1;
           CellLayouts.CellOf(sr.X + 1, sr.Y + 1, out int scx, out int scy);
           CellLayouts.ForcePlan(scx, scy, new CellLayouts.CellPlan { Layout = 1 });
           xg.Expanded.Add(sr); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
           foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(sr.X + 150, sr.Y + 300);
+          xg.RoomsUp = true;  // (so the sleepers snap into the new room, not the hub)
+          var made = new System.Collections.Generic.List<ExpansionRoom> { sr }; var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+          typeof(Game).GetMethod("PlantDormantGroups", bf).Invoke(xg, new object[] { made, false, null, 0, false, null });
+          typeof(Game).GetMethod("PlaceSetChests", bf).Invoke(xg, new object[] { made, "preview" });
+          if (Environment.GetEnvironmentVariable("SETAT") != null) { float sa = float.Parse(Environment.GetEnvironmentVariable("SETAT"), System.Globalization.CultureInfo.InvariantCulture); typeof(Game).GetField("hostClock", bf).SetValue(xg, sa); }
           break;
         }
       }

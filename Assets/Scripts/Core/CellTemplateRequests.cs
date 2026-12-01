@@ -49,7 +49,7 @@ namespace Arena
                 {
                     if (f[0] == "DELETE" && f.Length == 2)
                         Deletes.Add(f[1]);
-                    else if (f[0] == "NEW" && (f.Length >= 6 && f.Length <= 9))
+                    else if (f[0] == "NEW" && (f.Length >= 6 && f.Length <= 11))
                         Mine.Add(CellLayoutEdits.FromFields(f, 1));
                     else
                         continue;

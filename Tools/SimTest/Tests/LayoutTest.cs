@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
@@ -49,11 +50,21 @@ static partial class Program
             var ed = CellLayoutEdits.Clone(saved);
             ed.SetTraps = new[] { new[] { (int)TrapKind.Laser, 100, 150, 100, 450, 0 } };
             ed.Chest = (int)ChestKind.Gadget + 1;
+            ed.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 475, 100 } };
+            ed.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3) };
+            ed.Walls = ed.Walls.Concat(new[] { new[] { 200, 200, 200, 50 } }).ToArray();  // (the Vault's wall, 50 px off the middle chest)
             CellLayoutEdits.Set(1, ed);
+            var sleepersBefore = new HashSet<int>(g.Enemies.Keys);
             int nodes = g.Nodes.Count;
             string w2 = g.DevTestCells(PieceShape.Mono, 0, new[] { new CellLayouts.CellPlan { Layout = 1 } });
             var cell = g.Expanded[g.Expanded.Count - 1];
             bool chest = w2 == "" && g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Gadget + 1) && n.X == cell.X + 300 && n.Y == cell.Y + 300);
+            var relicAt = new V2(cell.X + 475, cell.Y + 100);
+            bool placed = g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Relic + 1) && n.Pos.DistanceTo(relicAt) < 0.5f)
+                && g.ExpansionWorld.NodeSpots.Any(p => p.DistanceTo(relicAt) < 0.5f);
+            var newOnes = g.Enemies.Values.Where(e => !sleepersBefore.Contains(e.Id) && e.Dormant).ToList();
+            bool spawned = newOnes.Count == 3 && newOnes.All(e => e.Type == EnemyType.Brute && e.Pos.DistanceTo(new V2(cell.X + 125, cell.Y + 75)) < 70f);
+            bool wallKept = g.ExpansionWorld.Cover.Any(c => c.Pos.DistanceTo(new V2(cell.X + 300, cell.Y + 225)) < 0.5f && Math.Abs(c.HW - 100f) < 0.5f);
             bool laser = g.RoomTrapList.Any(t => t.Kind == TrapKind.Laser && t.Pos.DistanceTo(new V2(cell.X + 100, cell.Y + 150)) < 0.01f);
             float hp0 = g.Me.Hp;
             for (int f = 0; f < 60 * 8 && g.Me.Hp >= hp0; f++)
@@ -64,7 +75,8 @@ static partial class Program
             bool hurt = g.Me.Hp < hp0;
             CellLayouts.ClearForced();
             CellLayoutEdits.Revert(1);
-            Check(chest && laser && hurt, "TEST on a layout with a set chest and laser: the chest stands in the cell's middle and the laser hurts (" + w2 + chest + laser + hurt + ")");
+            Check(chest && placed && wallKept && spawned && laser && hurt, "TEST on a layout with set chests, enemies and a laser: a chest in the middle (its layout's walls beside it kept) and one where it was put, exactly the set enemies asleep at their spot, and the laser hurts ("
+                + w2 + chest + placed + wallKept + spawned + "/" + string.Join(",", newOnes.Select(e => e.Type + "@" + (int)(e.Pos.X - cell.X) + "," + (int)(e.Pos.Y - cell.Y))) + laser + hurt + ")");
         }
         var core = CoreLayouts.All[2];
         int cpieces = CoreLayouts.Expanded(core.Id).Count;
