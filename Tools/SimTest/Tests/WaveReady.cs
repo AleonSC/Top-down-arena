@@ -10,6 +10,7 @@ static partial class Program
         var s = StartTeam(dt, 3);
         var g = s[0].Game;
         var c = s[1].Game;
+        var h = s[2].Game;  // (the test team's Healer does what the client does, so "the other player" is both of them)
         Run(s, dt, 15, () => g.State == MatchState.Fighting);
         // Pretend the host did the work this wave: more kills and damage than the client.
         g.Players[1].Run.Kills += 10; g.Players[1].Run.DamageDealt += 500f;
@@ -18,7 +19,7 @@ static partial class Program
         Check(g.State == MatchState.Intermission, "the wave is cleared");
         Run(s, dt, 0.5f);
         var rep = g.WaveReport;
-        Check(rep != null && rep.Wave == g.Wave && rep.Lines.Count == 2, "the host has the wave's summary: " + (rep == null ? "none" : rep.Lines.Count + " lines"));
+        Check(rep != null && rep.Wave == g.Wave && rep.Lines.Count == 3, "the host has the wave's summary: " + (rep == null ? "none" : rep.Lines.Count + " lines"));
         var l1 = rep.For(1); var l2 = rep.For(2);
         Check(l1.Kills >= 10 && l1.Damage >= 500f && l2.Kills >= 3, "each player's kills and damage are this wave's: " + l1.Kills + "/" + l2.Kills);
         Check((l1.Awards & WaveAward.MostKills) != 0 && (l1.Awards & WaveAward.MostDamage) != 0 && (l2.Awards & (WaveAward.MostKills | WaveAward.MostDamage)) == 0,
@@ -31,7 +32,7 @@ static partial class Program
         Check(g.State == MatchState.Fighting, "with everyone on auto-ready the next wave starts by itself");
 
         // Switch to manual: the next break waits.
-        g.SetMyAutoReady(false); c.SetMyAutoReady(false);
+        g.SetMyAutoReady(false); c.SetMyAutoReady(false); h.SetMyAutoReady(false);
         Run(s, dt, 0.5f);
         Check(!g.Players[1].AutoReady && !g.Players[2].AutoReady && !c.Players[1].AutoReady && !c.Players[2].AutoReady, "Auto-ready off reaches the host and the other player");
         Run(s, dt, 60, () => g.State == MatchState.Intermission, () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; });
@@ -58,7 +59,7 @@ static partial class Program
         Check(g.State == MatchState.Intermission, "one of two ready: still waiting");
         Check(g.CoopClockOn && c.CoopClockOn && g.StateTimer < Game.CoopBreakLimit - 5f && g.StateTimer > 0f,
             "one of two ready: the co-op break clock runs on both screens (" + g.StateTimer.ToString("0.0") + " s of " + Game.CoopBreakLimit + " left)");
-        c.SetMyReady(true);
+        c.SetMyReady(true); h.SetMyReady(true);
         Run(s, dt, 0.5f);
         Check(g.AllReady() && g.State == MatchState.Intermission, "both ready: the short countdown runs");
         Run(s, dt, Game.ReadyCountdown + 1.5f, () => g.State == MatchState.Fighting);
@@ -72,11 +73,11 @@ static partial class Program
         g.SetMyReady(false); Run(s, dt, 0.3f);
         Check(!g.Players[1].Ready && !c.Players[1].Ready, "Ready can be undone");
         // One on auto-ready counts as ready.
-        c.SetMyAutoReady(true); g.SetMyReady(true);
+        c.SetMyAutoReady(true); h.SetMyAutoReady(true); g.SetMyReady(true);
         Run(s, dt, Game.ReadyCountdown + 1.5f, () => g.State == MatchState.Fighting);
         Check(g.State == MatchState.Fighting, "one on auto-ready and the other pressing Ready starts the wave");
         // The co-op break clock: one ready, the other never is; the wave starts anyway after CoopBreakLimit.
-        c.SetMyAutoReady(false);
+        c.SetMyAutoReady(false); h.SetMyAutoReady(false);
         Run(s, dt, 60, () => g.State == MatchState.Intermission, () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; });
         Run(s, dt, 15, () => !g.AnyonePicking());
         g.SetMyReady(true);

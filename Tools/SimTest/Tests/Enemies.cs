@@ -29,7 +29,7 @@ static partial class Program
                     {
                         if (e.Def.Melee) melee++; else ranged++;
                         Enemy he;
-                        if (e.Def.Melee && e.Type != EnemyType.Shard && Approaches.Of(e.Type) == null && s[0].Game.Enemies.TryGetValue(e.Id, out he) && he.SquadId == 0) loneMelee++;  // (a boss faction's approach brings its own singles: Approaches.cs)
+                        if (e.Def.Melee && e.Type != EnemyType.Shard && e.Type != EnemyType.Swarmer && Approaches.Of(e.Type) == null && s[0].Game.Enemies.TryGetValue(e.Id, out he) && he.SquadId == 0) loneMelee++;  // (a boss faction's approach brings its own singles: Approaches.cs; the recipe's Swarmers come in packs of 4: WaveRecipe.cs PackOf)
                     }
                     leapSeen |= e.Type == EnemyType.Lunger && e.Phase == 2;
                 }
@@ -42,7 +42,7 @@ static partial class Program
             else if (wave == 7)
                 Check(melee > 0 && ranged > 0, "wave 7 mixes melee and shooters");
             else
-                Check(loneMelee == 0 && ranged > 0, "from wave 13 melee only comes in squads (" + melee + " in squads)");
+                Check(loneMelee == 0 && ranged > 0, "from wave 13 melee only comes in squads or Swarmer packs (" + melee + " in squads)");
             s[0].Leave(""); s[1].Leave("");
         }
 
@@ -235,7 +235,7 @@ static partial class Program
     {
         foreach (int wave in new[] { 25, 30, 35, 40, 45, 50 })
         {
-            var s = StartTeam(dt, wave, damage: 60);
+            var s = StartTeam(dt, wave, damage: 20);
             Run(s, dt, 10, () => BossAlive(s[0]));
             EnemyType boss = EnemyType.Grunt;
             foreach (var e in s[0].Game.Enemies.Values)

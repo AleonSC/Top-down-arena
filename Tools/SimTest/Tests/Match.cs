@@ -690,8 +690,8 @@ static partial class Program
                     if (Defs.IsEnemyShot(b.Kind) && b.Pos.DistanceTo(tank.Pos) < tank.BarrierRadius + 20f)
                         nearby++;
             });
-            Console.WriteLine("  regular wave: {0} enemy bullet sightings at the barrier, barrier at {1:F0}/360", nearby, tank.BarrierHp);
-            Check(nearby > 0 && heldUp && tank.BarrierHp == 360f, "regular waves can't wear a Barrier down");
+            Console.WriteLine("  regular wave: {0} enemy bullet sightings at the barrier, barrier at {1:F0}/{2:F0}", nearby, tank.BarrierHp, tank.BarrierMax);
+            Check(nearby > 0 && heldUp && tank.BarrierHp == tank.BarrierMax, "regular waves can't wear a Barrier down");  // (at its max: the Tank's bot may recast its own, bigger with its cards)
             s[0].Leave(""); s[1].Leave("");
         }
     }

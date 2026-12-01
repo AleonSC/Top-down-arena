@@ -47,6 +47,7 @@ namespace Arena
                 float turn = MathX.WrapPi(want - have);
                 float max = Math.Max(MaelstromBend, 2.2f * speed / Math.Max(10f, to.Length)) * dt;  // (tighter than its distance: a fast shot spirals in instead of circling you)
                 b.Vel = V2.FromAngle(have + Math.Max(-max, Math.Min(max, turn))) * speed;
+                b.Pulled = true;  // the host sends its new course (SendSteer): clients don't bend it, so they'd keep it on the old one
                 return;
             }
         }
