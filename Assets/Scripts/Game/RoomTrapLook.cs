@@ -259,7 +259,7 @@ namespace Arena
                 target = p.Pos;
             }
             ang = Mathf.Clamp(ang, -lim, lim);
-            V2 dir = n * Mathf.Cos(ang) + tg * Mathf.Sin(ang), side = new V2(-dir.Y, dir.X);
+            V2 dir = n * Mathf.Cos(ang) + tg * Mathf.Sin(ang);
             var red = RoomTrapRed.Mix(Rgba.White, hit);
             System.Func<float, float, V2> P = (x, y) => f + tg * x + n * y;
 
