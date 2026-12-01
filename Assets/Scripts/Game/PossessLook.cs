@@ -67,13 +67,18 @@ namespace Arena
             }
         }
 
+        readonly System.Collections.Generic.Dictionary<int, float> psTotal = new System.Collections.Generic.Dictionary<int, float>();
+
         /// The enemies players are in, marked over everything in the arena.
         void DrawPossessTop(float t)
         {
             foreach (var p in game.Players.Values)
             {
                 if (!Game.PsOn(p))
+                {
+                    psTotal.Remove(p.Id);  // (the next cast measures its own length)
                     continue;
+                }
                 var e = game.PsHostOf(p);
                 float r = e != null ? e.Radius : 14f;
                 V2 c = p.Disp;
@@ -81,7 +86,10 @@ namespace Arena
                 Circle(c, r + 8f + pulse * 2f, Game.PsViolet.WithAlpha(0.16f * fade), 28);
                 Arc(c, r + 5f, 2f, Game.PsViolet.WithAlpha(0.75f * fade), 28);
                 // the time left: a gold ring over a faint track
-                float total = p.PsT > Game.PsTime ? Game.PsTimeMastered : Game.PsTime, ring = r + 16f;
+                float seen;  // the possession's full length: the longest time left seen this cast (Deep Possession adds to it)
+                psTotal.TryGetValue(p.Id, out seen);
+                psTotal[p.Id] = seen = Mathf.Max(seen, p.PsT);
+                float total = Mathf.Max(seen, p.PsT > Game.PsTime ? Game.PsTimeMastered : Game.PsTime), ring = r + 16f;
                 Arc(c, ring, 2.5f, Game.PsGold.WithAlpha(0.22f * fade), 32);
                 Arc(c, ring, 2.5f, Game.PsGold.WithAlpha(0.95f * fade), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(p.PsT / total));
                 // three runes turning on the ring

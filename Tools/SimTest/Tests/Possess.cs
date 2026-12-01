@@ -108,6 +108,21 @@ static partial class Program
         Check(!me.PsUp, "it ends after " + Game.PsTime + " s");
         ctrl = mePos;
 
+        // Deep Possession (Rare): 1.5 s longer.
+        var recalc = typeof(Game).GetMethod("Recalc", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        me.Taken.Add(Array.FindIndex(Upgrades.All, u => u.Name == "Deep Possession"));
+        recalc.Invoke(g, new object[] { me });
+        step(0.5f);
+        aimAt = grunt.Pos;
+        me.Slots[0].Timer = 0f; me.Slots[0].Charges = 1;
+        hostAbility.Invoke(g, new object[] { 1, 0, aimAt, false });
+        ctrl = me.Pos;
+        step(Game.PsTime + 1.1f);
+        Check(me.PsUp && Math.Abs(me.Stats.PsSiphonMult - 1.3f) < 0.001f, "Deep Possession: still in it 1.1 s past the usual time; the siphon heals 30% more");
+        step(0.6f);
+        Check(!me.PsUp, "Deep Possession: it ends after " + (Game.PsTime + 1.5f) + " s");
+        ctrl = mePos;
+
         // Nobody in reach: most of the cooldown comes back.
         g.Enemies.Clear();
         me.Slots[0].Timer = 0f; me.Slots[0].Charges = 1;
