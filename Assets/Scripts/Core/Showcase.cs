@@ -16,6 +16,7 @@ namespace Arena
 
         readonly Session session = new Session();
         const float NeedlesHurtEvery = 4f;
+        public const float FtLoop = 5f, FtHoldFor = 3.2f, FtTapEvery = 0.36f, FtLetGo = 3.6f;  // the stream weapons' loop (above)
         public bool AltFire;  // the lobby's ALT FIRE key: press the weapon's Alt on a loop (ShowcaseAlt.cs); with no trigger; off (MAIN FIRE) just the trigger. An ability or ultimate demo does neither.
         bool altShown;
         public bool Idle;  // the lobby's IDLE key: the character stands still and holds fire, and the dummies hold their spots
@@ -196,6 +197,15 @@ namespace Arena
             }
             if (AltFire)
                 input.Fire = false;  // ALT FIRE: only the Alt, never the trigger
+            if (firing && Game.IsFlameStream(me.Weapon.Id))
+            {
+                // The Flamethrower and its variants (FlameStream.cs), on a 5 s loop. MAIN FIRE: the stream held and swept across
+                // the dummies, then a run of taps (waves). ALT FIRE: the stream held, broken into a ball (ShowcaseAlt), the ball
+                // dragged across the dummies, then let go to burst.
+                float p = MathX.Fmod(t, FtLoop);
+                input.Fire = AltFire ? p < FtLetGo : p < FtHoldFor || MathX.Fmod(p - FtHoldFor, FtTapEvery) < Game.FtBotTapDown;
+                input.AimAt = Home + new V2((float)Math.Sin(t * 1.4f) * Distance * 0.45f, -Distance);
+            }
             if (demoAbility && !Game.Seated(me) && Game.BallistaNear(me.Pos) != null)
                 Game.UseBallista();  // the Ballista: climb on (Ballista.cs)
             if (demoAbility && Game.Seated(me))

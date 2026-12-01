@@ -56,7 +56,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Flamethrower | Tank | 0.06 s | 3 | 480 x 0.4 s | 240 | 94 | Primary Fire: Hold for a stream of fire that reaches your cursor and burns everything it touches; drag it round in front of you. Tap to send a burst of fire.  Alternative Fire: The stream breaks off into a fireball you drag round with your cursor while you hold Fire; let go and it bursts. |
+| Flamethrower | Tank | 0.06 s | 3 | 480 x 0.4 s | 240 | 94 | Primary Fire: Hold for a stream of fire that reaches your cursor and burns everything it touches; drag it all the way round you. Tap to send a burst of fire.  Alternative Fire: The stream breaks off into a fireball you drag round with your cursor while you hold Fire; let go and it bursts. |
 | Frost Lance | Tank | 0.4 s | 18 | - | 178 | 65 | Primary Fire: A five-step lance combo that chills, freezes, then shatters frozen enemies.  Alternative Fire: Absolute Zero: a freezing burst around you. |
 | Storm Hammer | Tank | 0.7 s | 40 | 460 x 1.1 s | - | 60 | Primary Fire: Throw a hammer that smashes one enemy and arcs lightning to its neighbours.  Alternative Fire: Thunder Slam: drive the hammer into the floor ahead; a shockwave of lightning runs out around you, hurting, shoving and electrifying every enemy it crosses (6 s cooldown). |
 | Wind Clash | Tank | 0.34 s | 18 | - | 170 | 50 | Primary Fire: Hold for a wind combo that hurts and shoves every enemy it passes.  Alternative Fire: A storm around you hurts enemies and catches their shots, but slows you. |
