@@ -41,17 +41,19 @@ namespace Arena
                 cardParts = null;
             bool opening = PickIntroPlaying(me);  // the cards are still flying out of you: nothing can be chosen yet
             RoundBackdrop(PickerDark * (introFull ? Seg(IntroElapsed, 0f, 0.3f) : 1f));  // (RoundWindows.cs)
-            const float cardW = 270f, cardH = 384f, gap = 30f;
-            float mid = W / 2f;
+            // (UI Editor: "pick.*"; the cards row is centred, its part "pick.cards" moves it)
+            float cardW = TNum("pick.cards.w", 270f, 120f, 500f), cardH = TNum("pick.cards.h", 384f, 160f, 600f), gap = 30f;
+            float mid = W / 2f + TNum("pick.cards.x", 0f, -600f, 600f);
+            float cardsTop = TNum("pick.cards.y", 150f, 60f, 400f), titleRest = TNum("pick.title.y", 72f, 20f, 300f);
 
             // Heading: a big outlined title in the offer's colour, and a line under it.
             Color theme = me.OfferLegendary ? Upgrades.RarityColor(Rarity.Legendary).ToColor()
                 : me.OfferMilestone ? Upgrades.RarityColor(Rarity.Milestone).ToColor()
                 : me.OfferMod ? Upgrades.RarityColor(Rarity.Mod).ToColor() : me.OfferCards ? BossCardsTheme : me.OfferPrize ? Upgrades.RarityColor(Rarity.VeryRare).ToColor() : CrtStyle.Gold;
-            string title = me.OfferLegendary ? (game.PrizeLegendary(me) ? "CHALLENGE PRIZE!" : "BOSS REWARD!") : me.OfferMod ? "WEAPON MOD" : me.OfferStart ? "STARTING PIECE" : me.OfferWave ? "WAVE SPOILS" : me.OfferCards ? "BOSS SPOILS!" : me.OfferMilestone ? "MILESTONE!" : me.OfferPrize ? "CHALLENGE PRIZE!" : "LEVEL UP!";
+            string title = me.OfferLegendary ? (game.PrizeLegendary(me) ? "CHALLENGE PRIZE!" : "BOSS REWARD!") : me.OfferMod ? "WEAPON MOD" : me.OfferStart ? "STARTING PIECE" : me.OfferWave ? "WAVE SPOILS" : me.OfferCards ? "BOSS SPOILS!" : me.OfferMilestone ? "MILESTONE!" : me.OfferPrize ? "CHALLENGE PRIZE!" : TText("pick.text.levelup", "LEVEL UP!");
             float titleY, band;
             int titleSize;
-            PickTitleMotion(72f, 54, out titleY, out titleSize, out band);  // a full opening pops it in the middle first
+            PickTitleMotion(titleRest, UiTune.I("pick.title.size", 54, 16, 120), out titleY, out titleSize, out band);  // a full opening pops it in the middle first
             if (band > 0f)
                 for (int k = 0; k < 7; k++)  // a dark band behind it, soft at the edges
                     Ui.Fill(new Rect(0f, titleY - 70f + k * 20f, W, 20f), new Color(0f, 0f, 0f, 0.55f * band * Mathf.Sin((k + 0.5f) / 7f * Mathf.PI)));
@@ -65,11 +67,12 @@ namespace Arena
             string sub = me.OfferLegendary ? "PICK A LEGENDARY UPGRADE" : me.OfferMod ? "PICK HOW YOUR SHOTS BEHAVE" : me.OfferStart ? "PICK ONE TO START YOUR HAND" : me.OfferWave ? "PICK ONE PIECE FOR YOUR HAND" : me.OfferCards ? "PICK A CARD OR A FLOOR KIT  ·  WEAPON MODS ARE AT THE ARMS DEALER" : me.OfferMilestone ? "LEVEL " + me.Level + "  ·  PICK ONE MILESTONE UPGRADE" : me.OfferPrize ? "RARE OR BETTER  ·  PICK ONE" : "LEVEL " + me.Level + "  ·  PICK ONE";
             if (more > 0)
                 sub += "  ·  " + more + " MORE AFTER THIS";
-            if (titleY <= 73f)
-                LobbyKit.Spaced(new Rect(0f, 102f, W, 20f), sub, 14, CrtStyle.Head, TextAnchor.MiddleCenter, 3f);
+            NotePart("pick.title", titleR);
+            if (titleY <= titleRest + 1f && TShow("pick.show.sub"))
+                LobbyKit.Spaced(new Rect(0f, titleRest + TNum("pick.sub.gap", 30f, 0f, 200f), W, 20f), sub, 14, CrtStyle.Head, TextAnchor.MiddleCenter, 3f);
 
             bool grid = me.OfferMod;  // weapon mods: a grid of small cards (Wide Choice's 4th and 5th level-up cards are tall ones, narrower)
-            float tw = me.Offer.Length <= 4 ? cardW : 224f, tg = me.Offer.Length <= 4 ? 40f : 30f;  // (the mod grid keeps `gap`)
+            float tw = me.Offer.Length <= 4 ? cardW : 224f, tg = me.Offer.Length <= 4 ? TNum("pick.cards.gap", 40f, 0f, 200f) : 30f;  // (the mod grid keeps `gap`)
             if (pickCardRects.Length != me.Offer.Length)
                 pickCardRects = new Rect[me.Offer.Length];  // where each card is, for the outro when one is taken
             float by;
@@ -90,7 +93,8 @@ namespace Arena
             {
                 float x0 = mid - (me.Offer.Length * tw + (me.Offer.Length - 1) * tg) / 2f;
                 for (int i = 0; i < me.Offer.Length; i++)
-                    slots[i] = new Rect(x0 + i * (tw + tg), 150f, tw, cardH);
+                    slots[i] = new Rect(x0 + i * (tw + tg), cardsTop, tw, cardH);
+                NotePart("pick.cards", new Rect(x0, cardsTop, me.Offer.Length * tw + (me.Offer.Length - 1) * tg, cardH));
             }
             DrawPickIntroUnder(me, slots, me.Offer.Length);  // the pillar out of you, and streaks behind the cards (PickIntro.cs)
             if (grid)
@@ -118,7 +122,7 @@ namespace Arena
             }
             else
             {
-                const float top = 150f;
+                float top = cardsTop;
                 for (int i = 0; i < me.Offer.Length; i++)
                 {
                     var u = me.OfferCards ? null : Upgrades.All[me.Offer[i]];
@@ -141,7 +145,7 @@ namespace Arena
                         pickKey = 0;
                     }
                 }
-                by = top + cardH + 28f;
+                by = top + cardH + TNum("pick.keys.gap", 28f, 0f, 200f);
             }
             DrawPickIntroOver(me, slots, me.Offer.Length);  // a ring as each card lands (PickIntro.cs)
 
@@ -186,7 +190,7 @@ namespace Arena
             bool wasEnabled = GUI.enabled;
             bool picked = selectedCard >= 0 && selectedCard < me.Offer.Length && (!me.OfferCards || game.BossCardUsable(me, me.Offer[selectedCard]));
             bool canReroll = !me.OfferLegendary && !me.OfferMod && !me.OfferMilestone && !me.OfferPrize && !me.OfferWave;  // (nor a challenge room's prize)  // boss rewards can't be rerolled: no button
-            const float rerollW = 300f, takeW = 300f, bgap = 18f, keysW = 230f;
+            float rerollW = TNum("pick.keys.w", 300f, 160f, 500f), takeW = rerollW, bgap = 18f, keysW = 230f;
             float bx = canReroll ? mid - (rerollW + bgap + takeW) / 2f : mid - takeW / 2f - rerollW - bgap;
             float spread = keySwitch * (keysW + bgap * 2f) / 2f;  // with Reroll: each button moves half the switch and its gaps outward
             float chooseX = bx + rerollW + bgap + (canReroll ? spread : keySwitch * (keysW + bgap) / 2f);  // (with no Reroll, Choose just moves right of the switch)
@@ -221,7 +225,9 @@ namespace Arena
                 if (DlFlatButton(pickHover, 2, goldR, "GOLD INSTEAD  +" + amount, CrtStyle.Gold, false, !game.RerollPending && !opening) && !opening)
                     game.TakeGoldInstead();
             }
+            NotePart("pick.keys", new Rect(Mathf.Min(rerollR.x, chooseR.x), by - 4f, Mathf.Max(rerollR.xMax, chooseR.xMax) - Mathf.Min(rerollR.x, chooseR.x), 56f));
             DrawKeySwitch(me, by, canReroll ? mid : chooseX - bgap - keysW / 2f, keysW, rowAlpha, opening);
+            DrawUiLayer("pick");  // the elements built on the picker in the UI Editor (UiTuneDraw.cs)
             SyncSelection(me);  // notes when these cards appeared, for the reroll lock (ArenaApp.cs)
             GUI.enabled = wasEnabled;
             Ui.Alpha = 1f;

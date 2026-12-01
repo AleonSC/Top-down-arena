@@ -1,6 +1,7 @@
 # UI Editor: change any screen's layout and build your own UI in game
 
-Status: **planned, nothing built.** Decided with the owner on Dec 1, 2026. Build one step at a time ("start on step N").
+Status: **built, all eight steps** (owner: "build all", Dec 1, 2026). Code: `Core/UiTune.cs`, `Core/UiDoc.cs`, `Core/UiTokens.cs`,
+`Core/UiEdits.cs`, `Game/UiTuneDraw.cs`, `Game/UiEditorUi.cs`; suite `uiedits`; preview `UIED=wc [UIEDELS=1] shot.sh x hud`.
 No protocol change in any step: edits are the look only, and custom actions call the same local code the real keys do.
 
 ## Decisions (owner, Dec 1)
@@ -55,7 +56,19 @@ one line per tunable or element, loaded at start. `Tools/UiEdits/fold.py` writes
    `{countdown}`, ... with formats like `{gold:n0}`), show-when rules (in the break, solo, host, holding pieces), actions
    (Ready, Open build, Auto-ready, Tab n, Minimize); dropdowns bind to a choice list.
 4. **Bake into the game.** `Tools/UiEdits/fold.py` → `Core/UiEdits.Generated.cs`, CI check that the file folds.
-5. **Corner HUD** (`HudModes.cs`, `HudLayout.cs`) as tunables.
-6. **Upgrade picker** (`HudPicker.cs`).
-7. **Shop** (`ShopUi.cs`).
-8. **Lobby and menus** (lobby loadout boxes, pause, settings).
+5. **Corner HUD** (`HudModes.cs`): the health, keys and wave blocks (`hud.health`, `hud.keys`, `hud.wave`), teammate and
+   carry rows' spacing, key widths, words.
+6. **Upgrade picker** (`HudPicker.cs`): the cards row (`pick.cards`: x, y, card size, gap), the title, the Reroll / Choose
+   row, words.
+7. **Shop** (`ShopUi.cs`): the heading, wallet, the carousel (`shop.rail`: y, card size, spacing), the category panels, the
+   Done row.
+8. **Lobby** (`LobbyLayout.cs`): the big screen (`lobby.body`), mode card, title, tab width. Pause and settings menus are not
+   editable yet: the next screens to add (HANDOFF.md "UI Editor" says how).
+
+## As built
+
+- SAMPLE is the Wave cleared window only (a made-up offline game); the other screens are LIVE: open them in the game first.
+- A part with a box (dashed outline) drags and resizes; a part worked out from numbers (`pick.cards`, `shop.rail`) drags by its
+  `.x` / `.y` and shows its numbers under ITS VALUES; a part with a fixed height resizes sideways only.
+- Elements anchor to the screen or to a part (they move with it) and draw after the screen's own UI, faded with it.
+- Edits are local to each machine's look: no protocol change. Actions call the same code as the real keys.
