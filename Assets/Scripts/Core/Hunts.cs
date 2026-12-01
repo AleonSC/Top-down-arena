@@ -20,8 +20,8 @@ namespace Arena
         public const int Length = 10;      // waves in the short hunt, the boss's (the last) included
         public const int LongLength = 20;  // the long hunt (Docs/LongHunt.md); a run's own length is Game.HuntLength
 
-        /// Only the Warden so far: a hunt needs the boss's faction for its build-up waves (only the Warden has one), and
-        /// later bosses will need the party handed a build that fits their strength (levels, legendaries and mods).
+        /// Only the Warden so far: every boss has a faction for the build-up waves now (Approaches.cs), but later bosses
+        /// will need the party handed a build that fits their strength (levels, legendaries and mods).
         public static readonly HuntDef[] All =
         {
             new HuntDef { Boss = EnemyType.Warden, HomeWave = 5, Name = "Warden Hunt", UnlockId = "hunt-warden" },

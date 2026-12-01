@@ -1332,7 +1332,7 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 **The basic faction.** Outside the boss factions, the waves use eight plain enemies, one per role: **Swarmer** (rusher, in
 fours), **Brute** (tank), **Lunger** (charger), **Grunt** (gunner), **Sniper**, **Spinner** (spray), **Mortar** (artillery)
 and **Shielder** (guard). They fill the Campaign's mix around the factions, and in Quick Play and Boss Hunt they stand in as
-the faction of any boss that has no faction yet (squads Rush, Firing line, Brute pack, Shield wall and Barrage, and the
+the faction of a boss with no faction (every boss has one now, so this is a fallback; squads Rush, Firing line, Brute pack, Shield wall and Barrage, and the
 **Last stand** set piece before the boss). These eight are the only plain enemies: the old ones no faction used were removed
 (Nov 18).
 

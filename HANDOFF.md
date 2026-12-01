@@ -19,7 +19,7 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
 - **What:** a 1-3 player **co-op top-down bullet hell** made in **Unity 6** (`6000.6.7f1`, Unity 6.6; built-in render
   pipeline). The owner plays it with a friend over **Tailscale** (one hosts, the other joins by IP).
 - **Players** pick a **role** (Tank, Healer, DPS) × **class/kit** (Soldier, Elementalist, Summoner, Knight, Ninja, Engineer,
-  Hemomancer; old saves may still say `Mage`/`BloodMage`, loaded by `KitFromSave`), then one of 3 weapons and one of 3 1st abilities. Each role × kit has an ultimate (F). Very rare
+  Hemomancer, Arcanist; old saves may still say `Mage`/`BloodMage`, loaded by `KitFromSave`), then one of 3 weapons and one of 3 1st abilities. Each role × kit has an ultimate (F). Very rare
   cards add 2nd, 3rd or 4th abilities. Abilities level up with use (**mastery** 1-5, capstone at 5). **Perks** (unlocked by
   winning a Boss Hunt, e.g. Riot Gear) are equipped in the lobby.
 - **The ten bosses, in Campaign order:** Warden, Hive Queen, Twin Reapers, Singularity, Colossus, Duelist, Lich,
@@ -32,7 +32,7 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
     Has the tutorial. No paths, Data Gates, lives or saves.
   - **Campaign** (the main mode): **100 waves, a boss after every 10th** (Warden after 10, Hive Queen after 20, ...
     Eclipse after 100), then optional endless. Saved, with **lives** (Difficulty: Easy 3, Normal 2, Hard 1).
-  - **Boss Hunt** (`Hunts.cs`): 10 waves of one boss's faction, the boss on wave 10. Opens once that boss is beaten
+  - **Boss Hunt** (`Hunts.cs`): 20 steps of one boss's faction (a save at step 10), the boss at step 20 (`Docs/LongHunt.md`). Opens once that boss is beaten
     anywhere; winning unlocks its perk. **Only the Warden has a hunt so far.** Optional **Hunt map** (node choices).
   - **Survival** (`Survival.cs`): no waves, one clock, factions join every 4 min, one big walled room, ends when all
     are down.
@@ -410,13 +410,13 @@ The October 2026 audit and its work plan are done; the full notes (and the Novem
   `LocalControl` (`Bot` without a `BotLevel`) is *not* dead: most sim tests and `--bot` rely on it.
 - **Paths** are built but untuned (Frozen Lake's grip, Fogbound's 350 px sight, Narrow Pass's 1120 x 720, fire
   damage); planned but not built: a route strip in the Tab menu, the route in the run summary. Open: should waves 1-4 get a path choice? See [`Docs/Paths.md`](Docs/Paths.md).
-- **Boss approaches:** see the status line of [`Docs/Approaches.md`](Docs/Approaches.md) for which factions are built.
-- **Campaign as a themed-enemy buildup (idea, not designed):** the campaign accumulates each boss's themed enemies;
+- **Boss approaches:** built for all ten bosses (status line of [`Docs/Approaches.md`](Docs/Approaches.md)).
+- **Campaign as a themed-enemy buildup (built: `Approaches.Campaign`, §1):** the campaign accumulates each boss's themed enemies;
   after a boss falls they phase out slowly while the next boss's faction phases in, and some squads or enemies can
   return later on. The **Boss Hunt** should then be an enhanced version of those themed mobs (more types, more of
   them, tougher squads). Design: [`Docs/Campaign.md`](Docs/Campaign.md).
 - **Legendaries for the last six bosses (proposal):** the Colossus to the Eclipse have no legendaries of their own (their offer is leftovers from the first four). Proposals, three cards and an alternative each: [`Docs/BossLegendaries.md`](Docs/BossLegendaries.md).
-- **Checkpoints and lives (planned):** every boss kill is a checkpoint; a wipe can retry from it while lives last
+- **Checkpoints and lives (built, protocol 279):** every boss kill is a checkpoint; a wipe can retry from it while lives last
   (by difficulty: 3/2/1/0), at a score cut. Design: [`Docs/Checkpoints.md`](Docs/Checkpoints.md).
-- **100-wave Campaign (planned):** two main modes (Campaign, Boss Hunt); a boss every 10 waves, each cycle teaching its
+- **100-wave Campaign (built, protocol 273):** two main modes (Campaign, Boss Hunt); a boss every 10 waves, each cycle teaching its
   boss, arena style per cycle, scaling by effective wave. Design: [`Docs/RunLength.md`](Docs/RunLength.md).
