@@ -18,6 +18,8 @@ namespace Arena
         V2 lean;                 // how far the picture is shifted, in arena units (the world is drawn at position - lean)
         V2 leanLast;             // your drawn position last frame, for your speed
         bool leanHasLast;
+        float leanAnimT = -1f;   // game.AnimT at leanLast (speeds over game steps: MoveFeel.cs's GameStepDt)
+        V2 leanVel;              // your speed, held between game steps
         float leanPxX, leanPxY;  // lean in screen pixels while the world is drawn (set in DrawWorld, cleared in EndJuiceFrame)
 
         void LoadCamLean() => camLean = PlayerPrefs.GetInt("cam_lean", 1) == 1;
@@ -42,6 +44,8 @@ namespace Arena
             {
                 lean = V2.Zero;
                 leanHasLast = false;
+                leanAnimT = -1f;
+                leanVel = V2.Zero;
                 return;
             }
             if (game.Paused)
@@ -49,13 +53,15 @@ namespace Arena
             V2 target = V2.Zero;
             if (live)
             {
-                V2 vel = V2.Zero;
-                if (leanHasLast && dt > 0.0001f)
+                float stepDt = GameStepDt(game.AnimT, ref leanAnimT);
+                if (!leanHasLast || stepDt < 0f)
+                    leanVel = V2.Zero;
+                else if (stepDt > 0f)  // (no game step this frame: the last speed holds)
                 {
                     V2 d = me.Disp - leanLast;
-                    if (d.Length < 120f)  // (a wrap round the edge or a teleport is a jump, not speed)
-                        vel = d * (1f / dt);
+                    leanVel = d.Length < 120f ? d * (1f / stepDt) : V2.Zero;  // (a wrap round the edge or a teleport is a jump, not speed)
                 }
+                V2 vel = leanVel;
                 V2 toAim = MouseArena() - me.Disp;
                 float reach = Mathf.Clamp01(toAim.Length / LeanReach);
                 V2 aim = toAim.Length > 1f ? toAim.Normalized() : V2.Zero;

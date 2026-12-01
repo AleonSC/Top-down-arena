@@ -352,6 +352,9 @@ namespace Arena
             int hud = SetChoices(ref y, w, "HUD", Keybinds.KeyName(Keybinds.Get(KeyAction.ToggleHud)) + " cycles it; a slim boss bar stays when it's hidden", HudModeNames, hudMode, live, calm);
             if (hud != hudMode)
                 SetHudMode(hud);
+            bool aims = SetToggle(ref y, w, "Aim abilities first", "Placed and targeted abilities show a ghost: click casts, right click or Esc cancels", aimPicks, live, calm);
+            if (aims != aimPicks)
+                SetAimPicks(aims);
             bool lean = SetToggle(ref y, w, "Camera lean", "The view eases toward where you aim and move", camLean, live, calm);
             if (lean != camLean)
                 SetCamLean(lean);

@@ -65,8 +65,8 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
 - **Lobby settings:** Difficulty tab (Easy/Normal/Hard/Nightmare/Custom, lives, Campaign buildup), Modifiers tab
   (Glass Cannon, Tough Crowd, Frenzy, Swift Foes, Famine, Lucky, Simple Arena, ...).
 - **Profile:** rank XP and Cores, records per mode, **Recent runs** with graphs, saved loadouts.
-- **Dev tools (F1):** a dock over the live game (`DevDock.cs`: God / Full heal / Skip wave / Kill all, WAVE / PARTY /
-  VIEW / LABS drawers, stat editor, run snapshots). Bots fight any boss from the command line (`run.sh 1 1 lab`, `Core/BossLab.cs`).
+- **Dev tools (F1):** a movable, sizable window over the live game (`DevDock.cs`: God / Full heal / Skip wave / Kill all, WAVE / PARTY /
+  VIEW / LABS tabs, stat editor, run snapshots; `DevWindow.cs`: drag, size, fold, AUTO HIDE). Bots fight any boss from the command line (`run.sh 1 1 lab`, `Core/BossLab.cs`).
 
 ## 2. How the code is organised
 
@@ -292,6 +292,7 @@ The lobby fits about 8 class cards in a row before they get too small.
     break (or that seed found an edge): check it with `SEED=random` a few times before blaming the seed.
   - **Test team:** `StartTeam(dt, wave)` (`Tests/Team.cs`, Docs/TestTeam.md): the default players for tests, three plain Good Soldier bots (Tank, DPS, Healer) that play the fight; `run.sh 1 1 teambosses` reports them against every boss.
   - **Bot benchmark:** `run.sh 1 1 botbench [runs] [wave] [skill] [trio | mix | seats]`: smart bots vs every boss on fixed seeds, one `SCORE` line to compare bot changes; its log of scores and the bot plan are in `Docs/BotAi.md`.
+  - Boss Lab in Unity (watch bots fight any boss, take a seat over, debug overlay, graphs, heatmaps): README "Boss Lab", `Docs/BossLabWatch.md`; suite `labwatch`, previews `shot.sh x labsetup` / `x lab`.
   - Boss Lab batch from the CLI: `run.sh 1 1 lab <wave> <skill 1-3> <runs> <seat> [seat] [seat]`, seats like `T/K/1`
     (Tank Knight, second weapon; `M` = Elementalist, `U` = Summoner, `N` = Ninja, `B` = Hemomancer, or the start of
     any class's name, e.g. `D/Hemo/0`).
@@ -365,7 +366,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   `BG=0..9`), `pause`, `kitgrid`, `legendary`, ... Path flags: `PATHOFFER=1|2|3|4` (the choice screen with each pair
   of paths), `PATHON=<PathId number>` (in-arena look of that path; 8 = Fogbound, 9 = Narrow Pass), `PATCHES=1` (sample
   fire/pools). Others: `LOBBYTAB=n` (lobby tab, e.g. Modifiers), `BOTS=1|edit` (a bot in Aleon's seat; `edit` also opens its loadout), 
-  `DEVDRAWER=1..4` / `DEVSIDE=1` / `DEVSHEET=4..7` (F1 dock: drawer, stat editor, sheet: upgrades, enemies, snapshots, gadgets, chests and relics; `SPAWNERMODE=1` the enemy sheet's Spawner row), `DEVSPAWNER=1` (two dev spawner pads in the world), `SHOCK=<s>` (the Shockwave ability that long after the cast, played through the game; `SHOCKCAP=1` mastered), `HAMMER=1` (Storm
+  `DEVDRAWER=1..4` / `DEVSIDE=1` / `DEVSHEET=4..7` / `DEVWIN=x,y,w,h` / `DEVFOLD=1` / `DEVFADE=<0-1>` (F1 dock (window: place, folded, AUTO HIDE faded that far in): drawer, stat editor, sheet: upgrades, enemies, snapshots, gadgets, chests and relics; `SPAWNERMODE=1` the enemy sheet's Spawner row), `DEVSPAWNER=1` (two dev spawner pads in the world), `SHOCK=<s>` (the Shockwave ability that long after the cast, played through the game; `SHOCKCAP=1` mastered), `HAMMER=1` (Storm
   Hammers in flight and an electrified enemy arcing), `BOULDER=<draw secs>` (the Golem Staff charging, with its
   landing marker, and boulders in flight), `WYVERN=<s>` (the Wyvern Staff hovering, then breathing; `WYALT=1` the slam), `WEAPONS5=1` (Fuma
   Shuriken, Chain Light, Sanguine Orb coating, Fireballs and Arc Lightning in one scene), `HEMO=1` (enemies with 1-4

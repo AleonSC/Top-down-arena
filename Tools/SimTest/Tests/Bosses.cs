@@ -305,7 +305,7 @@ static partial class Program
         // Count: its turns in order, holding still for the spiral.
         var seen = new List<WardenTurn>();
         V2 spiralAt = V2.Zero; bool spiralMoved = false;
-        Run(s, dt, 27f, null, () =>
+        Run(s, dt, 33f, null, () =>
         {
             Clear();
             var t = w.Warden.Turn;
@@ -314,8 +314,8 @@ static partial class Program
             me.Pos = new V2(200f, 800f); friend.Pos = new V2(1400f, 800f);
         });
         Console.WriteLine("  warden count turns: " + string.Join(", ", seen));
-        Check(seen.Count >= 7 && seen[0] == WardenTurn.Rings && seen[2] == WardenTurn.Spiral && seen[4] == WardenTurn.Fan && seen[6] == WardenTurn.Light && seen[1] == WardenTurn.Rest,
-            "Count: orb rings, spiral, aimed fan, searchlight, with a breather between each");
+        Check(seen.Count >= 7 && seen[0] == WardenTurn.Rings && seen[2] == WardenTurn.Fan && seen[4] == WardenTurn.Light && seen[6] == WardenTurn.Spiral && seen[1] == WardenTurn.Rest,
+            "Count: orb rings, aimed fan, searchlight, spiral, with a breather between each");
         Check(!spiralMoved, "the Warden holds still while it spirals");
         Check(cg.Enemies.ContainsKey(w.Id) && cg.Enemies[w.Id].Warden != null && cg.Enemies[w.Id].Warden.Stage == WardenStage.Count, "clients see the Warden's phase");
 
@@ -559,6 +559,8 @@ static partial class Program
         var wear = typeof(Game).GetMethod("WearShield", flags);
         var hurtW = typeof(Game).GetMethod("HurtEnemy", flags);
         float shieldMax = w.Warden.RiotShieldMax;
+        w.Warden.RiotShield = shieldMax;  // from whole (the rioters' first second may already have worn it)
+        front = w.Pos + V2.FromAngle(w.Warden.Aux) * 200f;  // (it has been turning its shield toward its target)
         wear.Invoke(g, new object[] { w, shieldMax * 0.6f });
         bool cracked = Game.WardenShieldCrack(w.Warden) == 2 && (bool)blocks.Invoke(g, new object[] { w, front });
         wear.Invoke(g, new object[] { w, shieldMax });

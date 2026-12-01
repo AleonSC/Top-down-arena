@@ -136,6 +136,7 @@ namespace Arena
             Keybinds.Load();  // Settings → Keybinds (Keybinds.cs)
             LoadFxSettings();  // Juice.cs
             LoadCamLean();     // CameraLean.cs
+            LoadAimPicks();    // AimPickLook.cs
             LoadCamZoom();     // CameraZoom.cs
             LoadHoverNames();  // EnemyTagLook.cs
             LoadNameLabels();
@@ -271,6 +272,7 @@ namespace Arena
             PacmanUpdate();  // the Pac-Man game, when a Pac profile's Play opened it (PacmanUi.cs)
             game.Update(Time.deltaTime * EndSpeed);  // slowed as a run ends (RunEnding.cs)
             partyBots.Update(Time.deltaTime);  // bots in the lobby's open slots (PartyBots.cs)
+            LabFrame(Time.deltaTime);  // the Boss Lab's other seats and its keys (BossLabUi.cs)
             bool heard = !(session.Screen == AppScreen.Lobby && game.Practicing && !PracticeShown);  // (Practice is heard only while its window is up: HangoutUi.cs)
             foreach (var sfx in game.Sounds)
                 if (heard)
@@ -362,7 +364,7 @@ namespace Arena
             Keybinds.SetPickerNumbers(choosing && !tabHeld ? Mathf.Min(me.Offer.Length, CardKeys.Length) : 0);  // its card keys win over a bound number key
             bool pathChoice = session.Screen == AppScreen.Game && (game.PathOffer != null || game.HuntMapVoting || ExpandWindowUp);
             bool shopping = session.Screen == AppScreen.Game && (ShopScreenUp(me) || PedestalSellUp(me));  // the Bazaar's shop covers the arena (ShopUi.cs)
-            bool overlay = menuUp || wikiPicking || choosing || tabHeld || pathChoice || shopping || game.State == MatchState.GameOver || game.State == MatchState.Victory || MouseOnDock() || WaveBoxShown(me) || MouseOnWcStrip(me) || MouseOnBuilderShop(me);  // (the Builder Shop's shelf, BuilderShopUi.cs; the Wave cleared box has buttons: a click on Ready must not fire, ping or emote)
+            bool overlay = menuUp || wikiPicking || choosing || tabHeld || pathChoice || shopping || game.State == MatchState.GameOver || game.State == MatchState.Victory || MouseOnDock() || MouseOnLabBar() || WaveBoxShown(me) || MouseOnWcStrip(me) || MouseOnBuilderShop(me);  // (the Builder Shop's shelf, BuilderShopUi.cs; the Wave cleared box has buttons: a click on Ready must not fire, ping or emote)
             TickEmoteBar(session.Screen == AppScreen.Game && me != null && !me.Downed && !overlay);  // EmoteBar.cs: while it's open a click picks an emote
             TickPing(session.Screen == AppScreen.Game && me != null && !me.Downed && !overlay && !emoteBarOpen);  // PingLooks.cs: tap to ping, hold for the wheel
             TickChat(session.Screen == AppScreen.Game && me != null && !menuUp && !choosing && !tabHeld && !pathChoice && !shopping);  // ChatBox.cs: Enter opens the chat line
@@ -582,7 +584,10 @@ namespace Arena
         /// Esc on every screen, and the end-of-run keys (retry, restart, lobby, continue).
         void HandleEscAndEndKeys(Player me, bool menuUp)
         {
-            bool escTaken = EscPressed && (pacEscFrame == Time.frameCount || HandleScreenEsc() || WikiPickEsc());  // (WikiPickEsc: Esc cancels the wiki's PICK)  // the top tool screen (F1 menu, Boss Lab setup) takes Esc first (UiScreens.cs)
+            bool escTaken = EscPressed && (pacEscFrame == Time.frameCount || HandleScreenEsc() || WikiPickEsc()
+                || session.Screen == AppScreen.Game && !menuUp && game.CancelPicks());  // (an ability's ghost or pick up: Esc puts it away, AimPick.cs)  // (WikiPickEsc: Esc cancels the wiki's PICK)  // the top tool screen (F1 menu, Boss Lab setup) takes Esc first (UiScreens.cs)
+            if (LabEsc(EscPressed, escTaken))
+                return;  // a Boss Lab fight: Esc goes back to its setup, and the end-of-run keys aren't the lab's (BossLabUi.cs)
             if (session.Screen != AppScreen.Game && EscPressed && !escTaken)
             {
                 if (CloseSkinDrop())
@@ -745,6 +750,12 @@ namespace Arena
                 input = new PlayerInput { AimAt = input.AimAt };  // no moving or shooting behind the menu
             if (session.Screen == AppScreen.Lobby && game.Practicing)
                 input = PracticeInput(input);  // Practice behind the lobby: your keys only while its window is up and the mouse is over it (HangoutUi.cs)
+            if (LabFixedStep(input))  // a Boss Lab fight steps every seat itself, at its speed (BossLabUi.cs)
+            {
+                PerfAddSim(perfFrom);
+                return;
+            }
+            game.AimPicksOn = aimPicks;  // the ability ghosts (AimPick.cs)
             game.FixedStep(Time.fixedDeltaTime * EndSpeed, input);
             partyBots.Step(session, Time.fixedDeltaTime);  // (PartyBots.cs)
             ShowcaseFixedStep(Time.fixedDeltaTime);  // the lobby's loadout preview (LobbyUi.cs)
@@ -870,7 +881,10 @@ namespace Arena
                         DrawProfile();  // ProfileUi.cs
                     }
                     else
+                    {
                         DrawMenu();
+                        DrawLabMenuKey();  // BOSS LAB at the bottom right (BossLabUi.cs)
+                    }
                     break;
                 case AppScreen.Lobby:
                     if (LobbyCrtLeaving)
@@ -904,6 +918,7 @@ namespace Arena
                     DrawLaunchWave();    // WAVE 1 popping in as a launched run's fight starts (LaunchIntro.cs)
                     DrawLobbyLeaving();  // the lobby sliding away as the run launches (LaunchIntro.cs)
                     DrawPickOutro();  // an upgrade just taken: the cards flying back into you (PickOutro.cs)
+                    DrawLabHud();  // the Boss Lab's bar, labels, graphs and end card (BossLabUi.cs)
                     if ((PauseMenuWanted || pauseAnim > 0f) && !ModalScreenOpen)
                     {
                         Ui.MenuFont = true;

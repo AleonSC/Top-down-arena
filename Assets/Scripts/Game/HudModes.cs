@@ -263,14 +263,16 @@ namespace Arena
             float ty = hr.y - TNum("hud.mates.gap", 36f, 0f, 400f);  // (clear of the brackets)
             float mateStep = TNum("hud.mates.step", 28f, 16f, 80f);
             bool mates = TShow("hud.show.mates");
+            int mateN = 0;
             foreach (var p in game.Players.Values)
             {
                 if (p.Id == game.MyId || !mates)
                     continue;
+                int mk = Mathf.Min(mateN++, HudMateKeys.Length - 1);
                 float pf = Mathf.Clamp01(p.Hp / Mathf.Max(1f, p.MaxHp));
                 bool plow = !p.Downed && pf < MiniLow;
                 Color pc = p.Downed || plow ? red : ink;
-                var row = new Rect(hr.x, ty, hr.width, 22f);
+                var row = HudRow(mk, true, hr.x, ty, hr.width, 22f);  // (UI Editor: each teammate's row drags on its own)
                 MiniText(new Rect(row.x, row.y, 110f, 16f), p.Name.ToUpperInvariant(), 16, dim, a);
                 MiniText(new Rect(row.x + 110f, row.y, row.width - 110f, 16f),
                     p.Downed ? "DOWNED " + Mathf.RoundToInt(p.Revive * 100f) + "%" : Mathf.CeilToInt(p.Hp) + (p.OverHp > 0f ? "+" + Mathf.CeilToInt(p.OverHp) : "") + " / " + Mathf.CeilToInt(p.MaxHp), 16, pc, a, TextAnchor.MiddleRight);
@@ -334,39 +336,60 @@ namespace Arena
             if (game.ExpandingOn || me.Vectors > 0 || game.CurrentPath == PathId.Bazaar)  // the one currency (Docs/OneCurrency.md)
             {
                 Color vc = Color.Lerp(new Color(0.37f, 0.94f, 1f), Color.white, 0.6f * VectorChipFlash);  // (flashes as vectors come in: VectorGainLook.cs)
-                MiniRow(wr, ry, "VECTORS", game.ExpandingOn ? VectorChipCount(me).ToString() : NumText.Of(me.Vectors), vc, a, -1f);  // (the number only)
-                vecChipRect = new Rect(wr.xMax - 60f, ry, 60f, 16f);  // where the shards land
+                var vr = HudRow(0, false, wr.x, ry, wr.width, 16f);  // (UI Editor: each carried row drags on its own)
+                MiniRow(vr, vr.y, "VECTORS", game.ExpandingOn ? VectorChipCount(me).ToString() : NumText.Of(me.Vectors), vc, a, -1f);  // (the number only)
+                vecChipRect = new Rect(vr.xMax - 60f, vr.y, 60f, 16f);  // where the shards land
                 ry -= 22f;
             }
             if (game.LivesMax > 0)
             {
                 int max = game.LivesMax, left = game.LivesLeft, n = Mathf.Min(max, 5);
-                MiniText(new Rect(wr.x, ry, wr.width, 16f), "LIVES", 16, dim, a);
+                var lr = HudRow(1, false, wr.x, ry, wr.width, 16f);
+                MiniText(lr, "LIVES", 16, dim, a);
                 var heart = PixelArt.Get("mod_secondwind");
                 for (int i = 0; i < n; i++)
-                    Ui.Icon(new Rect(wr.xMax - (n - i) * 15f, ry + 2f, 12f, 12f), heart, i < left ? LifeRed.ScaleAlpha(a) : new Color(1f, 1f, 1f, 0.18f * a));
+                    Ui.Icon(new Rect(lr.xMax - (n - i) * 15f, lr.y + 2f, 12f, 12f), heart, i < left ? LifeRed.ScaleAlpha(a) : new Color(1f, 1f, 1f, 0.18f * a));
                 ry -= 22f;
             }
             if (me.Relic != RelicId.None)
             {
-                MiniRow(wr, ry, "RELIC", Relics.Name(me.Relic).ToUpperInvariant(), RelicInk.ToColor(), a, -1f);
+                var rr = HudRow(2, false, wr.x, ry, wr.width, 16f);
+                MiniRow(rr, rr.y, "RELIC", Relics.Name(me.Relic).ToUpperInvariant(), RelicInk.ToColor(), a, -1f);
                 ry -= 22f;
             }
             var path = Paths.Get(game.CurrentPath);
             if (path != null)
             {
                 int pl = game.PathWavesLeft;
-                MiniRow(wr, ry, path.Name.ToUpperInvariant(), game.OnPath ? pl + " LEFT" : "NEXT WAVE", path.Accent.ToColor(), a, -1f);
+                var pr = HudRow(3, false, wr.x, ry, wr.width, 16f);
+                MiniRow(pr, pr.y, path.Name.ToUpperInvariant(), game.OnPath ? pl + " LEFT" : "NEXT WAVE", path.Accent.ToColor(), a, -1f);
                 ry -= 22f;
             }
             if (game.HuntMapOn && game.HuntRoute != null && game.Hunt != null)
             {
-                MiniRow(wr, ry, "SECTOR", (game.HuntRoute.Step + 1) + " / " + game.HuntRoute.Length, ink, a, -1f);
+                var sr = HudRow(4, false, wr.x, ry, wr.width, 16f);
+                MiniRow(sr, sr.y, "SECTOR", (game.HuntRoute.Step + 1) + " / " + game.HuntRoute.Length, ink, a, -1f);
                 ry -= 22f;
             }
         }
 
         /// A slim right-column row: the label left, the value right in c, and (frac >= 0) a cell bar under it.
+        // The UI Editor's keys for the rows stacked over the wave and your health: each moves by its own ".x" / ".y" (made once, so
+        // a frame builds no strings).
+        static readonly string[] HudCarryKeys = { "hud.vectors", "hud.lives", "hud.relic", "hud.path", "hud.sector" };
+        static readonly string[] HudMateKeys = { "hud.mate1", "hud.mate2", "hud.mate3" };
+        static readonly string[] HudCarryX = Array.ConvertAll(HudCarryKeys, k => k + ".x"), HudCarryY = Array.ConvertAll(HudCarryKeys, k => k + ".y");
+        static readonly string[] HudMateX = Array.ConvertAll(HudMateKeys, k => k + ".x"), HudMateY = Array.ConvertAll(HudMateKeys, k => k + ".y");
+
+        /// Row i of the carried rows (or the teammates', `mate`) in its stacked place, moved by its own offset; noted as a part to drag.
+        Rect HudRow(int i, bool mate, float x, float y, float w, float h)
+        {
+            var keys = mate ? HudMateKeys : HudCarryKeys;
+            var r = new Rect(x + TNum((mate ? HudMateX : HudCarryX)[i], 0f, -1280f, 1280f), y + TNum((mate ? HudMateY : HudCarryY)[i], 0f, -720f, 720f), w, h);
+            NotePart(keys[i], r);
+            return r;
+        }
+
         void MiniRow(Rect col, float y, string label, string value, Color c, float a, float frac)
         {
             MiniText(new Rect(col.x, y, 110f, 16f), label, 16, CrtStyle.Dim, a);

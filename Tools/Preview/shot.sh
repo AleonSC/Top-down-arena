@@ -115,6 +115,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # BELL=<s since the cast> [BELLCAP=1 mastered] (the Tank Knight's Siege Bell played through the game, ZOOM=1.3 shot.sh x hud 1 6 1: bell down 0-0.22, tolls 0.3/0.8/1.3, shockwave 1.3-1.75, bell gone 2.45, stuns to ~3.8; use 0.4, 1.0, 1.45, 1.6, 2.4; ShotSiegeBell.cs).
 # CHAKRA=<s since the cast> [CHAKRACAP=1 mastered] (the Healer Ninja's Chakra Reserves on a hurt teammate, ZOOM=2 shot.sh x hud 1 6 2: thread 0-0.22, lotus to 0.95, Surge to 5; use 0.1, 0.3, 0.6, 2.0; ShotChakra.cs).
 # CLONEMEDICS=<s since the cast> [CMHP=<0-1>] (the Healer Ninja's Shadow Clone Medics: a clone by each of three players stepping into the grunts' shots, ZOOM=1.6 shot.sh x hud; try 0.15, 1.5, 9.5; ShotCloneMedics.cs).
+# AIMPICK=<AbilityId> (an ability's ghost while aiming, cursor on a teammate at 820,420 beside grunts: AIMPICK=BulletRain ZOOM=1.4 shot.sh x hud 1 6 2; ShotAimPick.cs).
 # OCTO=<s since the cast> [OCTOHP=<0-1>] or OCTOPICK=1 (the Healer Summoner's Octopus Familiar guarding a teammate among grunts, ZOOM=2 shot.sh x hud 1 6 2: pops out by 0.45, arms slap from then; use 0.2, 0.5, 1.4; ShotOctopus.cs).
 # ROD=<s since the cast> (you take Lightning Rod, the tank Elementalist's second ultimate, and cast it that long before the shot; mode hud).
 # TANKALT=<s> (the Tank Soldier's Alt fires: Double Barrel that long after firing, shells pips, Proximity Shells, Tear Gas; TankAltLook.cs).
@@ -160,6 +161,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # BLOODWALL=<s> BWCLOCK=<s> (the tank Hemomancer laying a Blood Wall, ShotBloodWall.cs; mode hud, 2 players).
 # CAST="Poison Dart" DARTKILL=<s> (its target dies that long after the cast, so the poison spreads; CASTT after it shows the globs).
 # CLOT=<draw s> (the Gore Mortar charging, clots in flight, a wet pool and a congealed one; mode hud).
+# PERFPICK=1|one|none (Shift+F3's Compare captures window with made-up captures, ShotPerfPick.cs; mode hud).
 # LAG=pill|chart|guest LAGFROZEN=1 (the lag chart with made-up numbers, ShotLag.cs; mode hud, 3 players).
 # FUMA=orbit|lash|cyclone|steal FUMAT=<clock s> (with NINJA=2: the Fuma Shuriken's Orbit stance; FumaLook.cs).
 # WARDENINTRO=<s> (the Warden's entrance that far in: the cell closing, the padlock, the break, the scan band; WardenIntro.cs; e.g. shot.sh x hud 5 3 2).

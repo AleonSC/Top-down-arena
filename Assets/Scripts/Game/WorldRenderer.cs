@@ -94,6 +94,7 @@ namespace Arena
                 Line(new V2(AW - 2, 2), new V2(AW - 2, AH - 2), 3f, border);
             }
             DrawMapFold();  // the Campaign's map reset: the old rooms fold into the hub (MapResetLook.cs)
+            DrawLabHeat();  // the Boss Lab's heatmap on the floor (BossLabLook.cs)
 
             DrawJuiceFloor();  // scorch marks and shot trails (Juice.cs)
             DrawFrostNovaGround();  // Frost Nova's cracks and frosted ground, under everything (FrostNovaLook.cs)
@@ -123,6 +124,7 @@ namespace Arena
 
             if (!ViewOwnsAim && !ViewOverlaysInWorld)  // (first person: none of it; 3D: drawn above, Views/ViewMode.cs)
                 DrawPlayerOverlays(t, MouseArena(), aimLine);  // the aim line, and each weapon's pips, meters and charges
+            DrawLabWorld(t);  // the Boss Lab: each bot's plan (BossLabLook.cs)
 
             // Crosshair
             V2 m = ViewCrosshair();  // (first person: the middle of the screen, Views/ViewMode.cs)
@@ -621,6 +623,8 @@ namespace Arena
                 DrawOathPick(p, t);  // Guardian's Oath waiting for you to click the ally to grab (GuardiansOathLook.cs)
             if (p.Id == game.MyId && game.OctoPickSlot >= 0)
                 DrawOctoPick(p, t);  // Octopus Familiar waiting for you to click a player (OctopusFamiliarLook.cs)
+            if (p.Id == game.MyId && game.AimPickSlot >= 0)
+                DrawAimPick(p, t);  // an ability's ghost at the cursor, waiting for the click (AimPickLook.cs)
             if (p.Id == game.MyId && game.WebPickSlot >= 0)
                 DrawWebPick(p, t);  // Mending Web waiting for you to click two walls (MendingWebLook.cs)
             if (p.Weapon.Id == WeaponId.DragonFangKunai && p.KunaiMarkT > 0f)  // the shadow kunai's mark: blink there with a double-tap
@@ -1330,6 +1334,8 @@ namespace Arena
         {
             V2 dir = V2.FromAngle(me.Aim);
             V2 from = me.Disp + dir * (me.Def.BodyR + 8f);
+            if (Game.IsFlameStream(me.Weapon.Id))
+                from = FtNozzleAt(me, me.Aim);  // from the drawn nozzle, under the stream (FlameStreamLook.cs)
             // Out to the crosshair, but never past where your shots (or swings) stop.
             float range = Mathf.Max(game.WeaponRange(me) - me.Def.BodyR - 8f, 20f);
             float toCursor = cursor.DistanceTo(me.Disp) - me.Def.BodyR - 8f;

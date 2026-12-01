@@ -13,7 +13,7 @@ namespace Arena
 
         public static readonly Phase[] All =
         {
-            new Phase(EnemyType.Warden, "Count", "100–65%", "It sways through the middle firing orb rings, a spiral and aimed fans, then an 18 s searchlight from the corner tower follows you while Taser Guards do the stunning; get stunned or linger in the light and a shackle ring closes in. Lead the light across the Warden to blind it for 3 s (exposed: no firing, +50% damage)."),
+            new Phase(EnemyType.Warden, "Count", "100–65%", "It sways through the middle firing orb rings and aimed fans, then an 18 s searchlight from the corner tower follows you while Taser Guards do the stunning, then a spiral; get stunned or linger in the light and a shackle ring closes in. Lead the light across the Warden to blind it for 3 s (exposed: no firing, +50% damage)."),
             new Phase(EnemyType.Warden, "Lockdown", "65–30%", "A cross of static shots (dash, plant, fire, four times) alongside three gates: walls of push bullets with two doors that sweep across. Six hits break a gate's gold lock and open a third door. Then a tear gas barrage with clear lanes between."),
             new Phase(EnemyType.Warden, "Riot", "30–0%", "Cell doors burst open and rioters pour out, attacking whoever is nearest, the Warden too; guards with batons follow. Its riot shield soaks hits from the front: break it and it takes 50% more for the rest of that turn; then a telegraphed baton charge."),
             new Phase(EnemyType.HiveQueen, "Swarm", "100–65%", "She sways along the top: drones (she's shielded while they live, and they heal her if they fly back), bombers that swoop out and dive in from the side, aimed fans and orb rings."),

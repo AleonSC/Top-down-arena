@@ -139,20 +139,23 @@ static partial class Shot {
     UnityEngine.Screen.width = 1280; UnityEngine.Screen.height = 720;
     Gl.Batched = false;  // GL immediate mode (GlBatch.cs): the tools call DrawWorld without OnPostRender's Gl.Begin..End, so a batch still open at its end (the first-person frame's near cards, enemy bodies) was never drawn
     if (Environment.GetEnvironmentVariable("CRTHUE") != null) CrtUi.Hue = float.Parse(Environment.GetEnvironmentVariable("CRTHUE"), System.Globalization.CultureInfo.InvariantCulture);  // CRT colour: the shared hue (0..1; -1 the blue)
-    host = new Session { AutoStart = players, StartWave = wave }; host.Game.Bot = true;
-    PerfRunSetup();  // PERFRUN=: Quick Play on the Expanding arena (ShotPerf.cs)
     melee = Environment.GetEnvironmentVariable("KNIGHT") ?? Environment.GetEnvironmentVariable("NINJA") ?? Environment.GetEnvironmentVariable("BLOOD");
     meleeKit = Environment.GetEnvironmentVariable("NINJA") != null ? Kit.Ninja : Environment.GetEnvironmentVariable("BLOOD") != null ? Kit.Hemomancer : Kit.Knight;
     var rodEnv = Environment.GetEnvironmentVariable("ROD");  // ROD=<seconds since the cast>: you take Lightning Rod (the tank Elementalist's second ultimate) and cast it that long before the shot
-    host.Host(7990 + new System.Random().Next(500), "Anthony", Role.Tank, melee != null ? int.Parse(melee) : 0, 0, melee != null ? meleeKit : Kit.Elementalist, 0, (rodEnv != null && melee == null) || Environment.GetEnvironmentVariable("DOGMA") != null ? 1 : 0);  // (DOGMA=: Dragon's Dogma, key 1 of the Tank Ninja's Ultimate row)
-    others = new System.Collections.Generic.List<Session>();
-    string[] names = { "Aleon", "Sam" }; Role[] roles = { Role.Dps, Role.Healer }; Kit[] kits = melee != null ? new[] { meleeKit, meleeKit } : new[] { Kit.Soldier, Kit.Summoner };
-    for (int i = 1; i < players; i++) { var c = new Session(); c.Game.Bot = true; c.Join("127.0.0.1", host.Port, names[i-1], roles[i-1], 0, 0, kits[i-1]); others.Add(c); }
-    if (players == 1) host.StartMatch();
-    for (int i = 0; i < 600 && !host.Game.Running; i++) { Step(host); foreach (var c in others) Step(c); Thread.Sleep(2); }
-    // Some upgrades so the bars have content.
+    if (!LabShotSetup()) {  // mode lab: a Boss Lab fight instead (ShotBossLab.cs)
+      host = new Session { AutoStart = players, StartWave = wave }; host.Game.Bot = true;
+      PerfRunSetup();  // PERFRUN=: Quick Play on the Expanding arena (ShotPerf.cs)
+      host.Host(7990 + new System.Random().Next(500), "Anthony", Role.Tank, melee != null ? int.Parse(melee) : 0, 0, melee != null ? meleeKit : Kit.Elementalist, 0, (rodEnv != null && melee == null) || Environment.GetEnvironmentVariable("DOGMA") != null ? 1 : 0);  // (DOGMA=: Dragon's Dogma, key 1 of the Tank Ninja's Ultimate row)
+      others = new System.Collections.Generic.List<Session>();
+      string[] names = { "Aleon", "Sam" }; Role[] roles = { Role.Dps, Role.Healer }; Kit[] kits = melee != null ? new[] { meleeKit, meleeKit } : new[] { Kit.Soldier, Kit.Summoner };
+      for (int i = 1; i < players; i++) { var c = new Session(); c.Game.Bot = true; c.Join("127.0.0.1", host.Port, names[i-1], roles[i-1], 0, 0, kits[i-1]); others.Add(c); }
+      if (players == 1) host.StartMatch();
+      for (int i = 0; i < 600 && !host.Game.Running; i++) { Step(host); foreach (var c in others) Step(c); Thread.Sleep(2); }
+      // Some upgrades so the bars have content.
+    }
     for (int f = 0; f < seconds * 60; f++) {
       Step(host); foreach (var c in others) Step(c); if (f % 4 == 0) Thread.Sleep(1);
+      LabShotWatch();  // (ShotBossLab.cs)
       foreach (var p in host.Game.Players.Values) { p.InvulnT = 1f; }
       var rainEnv = Environment.GetEnvironmentVariable("RAIN");  // RAIN=<seconds since the cast>: a Bullet Rain zone in the middle of the arena
       if (rainEnv != null && f == Math.Max(0, (int)((seconds - float.Parse(rainEnv)) * 60)) && host.Game.Players.ContainsKey(1))
@@ -347,6 +350,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("LICHSHED") != null) set("lichShedForce", float.Parse(Environment.GetEnvironmentVariable("LICHSHED")));
     if (Environment.GetEnvironmentVariable("RANDOM") == null) set("juiceRng", new System.Random(1));  // (Juice.cs rolls its own)
     set("session", host); set("game", host.Game); set("scale", 1f); set("drawScale", 1280f / Game.Width);
+    LabShotApp();  // mode lab (ShotBossLab.cs)
     if (Environment.GetEnvironmentVariable("FXOFF") != null) set("fxOn", false);
     if (Environment.GetEnvironmentVariable("LIGHTS") == "0") set("lightsOn", false);  // LIGHTS=0: Dynamic lighting off (LightingLook.cs)
     if (Environment.GetEnvironmentVariable("LIGHTSOFT") != null) set("lightsSoft", Environment.GetEnvironmentVariable("LIGHTSOFT") == "1");  // LIGHTSOFT=0|1: hard or soft shadow edges
@@ -1255,6 +1259,7 @@ static partial class Shot {
     var wikiPickEnv = Environment.GetEnvironmentVariable("WIKIPICK");
     // WIKIBOSS=<EnemyType>,<health 0-1>: a boss alive at that health (the wiki dock's THIS FIGHT, WikiDock.cs; with WIKISCREEN and 2 players).
     if (Environment.GetEnvironmentVariable("WIKIBOSS") != null) { var wb = Environment.GetEnvironmentVariable("WIKIBOSS").Split(','); var be = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(host.Game, new object[] { (EnemyType)Enum.Parse(typeof(EnemyType), wb[0]), new V2(640f, 300f), 0f, 0, false }); be.Hp = be.MaxHp * float.Parse(wb[1], System.Globalization.CultureInfo.InvariantCulture); }
+    if (Environment.GetEnvironmentVariable("PERFPICK") != null) { Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("DrawScreens", f2).Invoke(app, null); }  // Shift+F3's window over the run (ShotPerfPick.cs)
     if (Environment.GetEnvironmentVariable("WIKISCREEN") != null) { var wq = Environment.GetEnvironmentVariable("WIKISCREEN").Split(','); set("sounds", System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(SoundBank))); typeof(ArenaApp).GetMethod("OpenWiki", f2).Invoke(app, new object[] { wq.Length > 1 ? Wiki.Find(wq[1]) : null }); set("wikiQuery", wq[0]); set("wikiOpenedAt", -100f); if (Environment.GetEnvironmentVariable("WIKISHELF") != null) set("wikiShelf", int.Parse(Environment.GetEnvironmentVariable("WIKISHELF"))); if (Environment.GetEnvironmentVariable("WIKISEL") != null) set("wikiSel", int.Parse(Environment.GetEnvironmentVariable("WIKISEL"))); }
     if (wikiPickEnv != null) { var wp = wikiPickEnv.Split(','); set("wikiPicking", true); Event.current.mousePosition = new Vector2(float.Parse(wp[0]), float.Parse(wp[1])); Input.mousePosition = new Vector3(float.Parse(wp[0]), Screen.height - float.Parse(wp[1]), 0f);
       int tris0 = GL.Tris.Count, log0 = GUI.Log.Count; Event.current.type = EventType.Repaint;
