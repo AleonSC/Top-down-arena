@@ -253,14 +253,11 @@ namespace Arena
             GadgetId.GasGrenade, GadgetId.GasGrenade, GadgetId.Incendiary, GadgetId.Incendiary, GadgetId.Cloak, GadgetId.Cloak, GadgetId.OverclockChip, GadgetId.OverclockChip,
             GadgetId.LandMine, GadgetId.LandMine, GadgetId.Emp, GadgetId.Emp };
 
-        /// Host: what a Gadget chest holds for this player (ChestGadgets). Into the hand or bag, else on the floor at `at` (their own copy).
-        void GiveChestGadget(Player pl, V2 at)
+        /// Host: what a Gadget chest holds (ChestGadgets): one gadget on the floor near `at`, shared: anyone's to pick up.
+        void DropChestGadget(V2 at)
         {
             GadgetId kind = ChestGadgets[GadgetRng.Next(ChestGadgets.Length)];
-            if (GiveGadget(pl, kind, GadgetTime(kind)))
-                return;
-            var g = SpawnGadget(kind, ClampToArena(at + V2.FromAngle((float)GadgetRng.NextDouble() * MathX.Tau) * 24f, 14f), GadgetTime(kind));
-            g.Owner = pl.Id;
+            SpawnGadget(kind, ClampToArena(at + V2.FromAngle((float)GadgetRng.NextDouble() * MathX.Tau) * 24f, 14f), GadgetTime(kind));
         }
 
         /// Host: a gadget lying on the floor at pos (also the F1 dock and tests), with its full uses.
