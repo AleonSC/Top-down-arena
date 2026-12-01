@@ -100,6 +100,8 @@ namespace Arena
         public static readonly Color Gold = new Color(1f, 0.8f, 0.35f);       // number tiles, highlights (the one gold; was also CrtStyle.Gold)
         public static readonly Color Vector = new Color(0.3f, 0.88f, 1f);     // vectors, the one currency (Docs/OneCurrency.md): wallets, prices, pickups
         public static readonly Color Steel = new Color(0.62f, 0.85f, 1f);     // the Tank's Ironhide shield on the HUD (Ironhide.cs; IronhideLook.cs draws the same in the world)
+        public static readonly Color TrapRed = new Color(1f, 0.3f, 0.34f);      // room traps (RoomTrapLook.cs): spike plates and turrets, as the Cell Editor draws them
+        public static readonly Color TrapViolet = new Color(0.62f, 0.42f, 1f);  // ...and slow fields
         public const float TextGlow = 0.16f;  // CrtUi.Text: the four faint copies round glowing text
 
         // The big boxes and the screen round them (the lobby, and the drawer menus that sit on its loadout box)
