@@ -24,11 +24,15 @@ namespace Arena
                 col = col.WithAlpha(0.35f);
             if (p.Flash > 0f)
                 col = Rgba.White;
+            if (Game.Phased(p))  // Phase Shift: a ghost (MoveSwapsLook.cs)
+                col = col.WithAlpha(p.Id == game.MyId ? 0.4f : 0.3f);
             if (p.VanishT > 0f && !p.Downed)  // Vanish: barely there (a little clearer on your own screen)
                 col = col.WithAlpha(p.Id == game.MyId ? 0.45f : 0.18f);
 
             if (!preview && !p.Downed)
-                DrawVeinPool(p, t);  // Vein Rush's pool under you while you draw the vein (VeinRushLook.cs)
+                DrawVeinPool(p, t);
+            if (!preview)
+                DrawPhaseShift(p, t);  // MoveSwapsLook.cs  // Vein Rush's pool under you while you draw the vein (VeinRushLook.cs)
             if (p.Id == game.MyId && fxOn)
                 DrawDashStreak(p, t);  // Comet Streak (SoldierLooks.cs)
             else if (p.Id == game.MyId && game.DashT > 0f)

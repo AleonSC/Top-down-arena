@@ -17,8 +17,8 @@ namespace Arena
         UiScreen screenUiEd;
         bool uiEdOpen => screenUiEd != null && screenUiEd.IsOpen;
 
-        static readonly string[] UiEdScreens = { "wc", "hud", "pick", "shop", "lobby" };
-        static readonly string[] UiEdScreenNames = { "Wave cleared", "Corner HUD", "Upgrade picker", "Shop", "Lobby" };
+        static readonly string[] UiEdScreens = { "wc", "hud", "pick", "shop", "lobby", "menu" };
+        static readonly string[] UiEdScreenNames = { "Wave cleared", "Corner HUD", "Upgrade picker", "Shop", "Lobby", "Pause & settings" };
         static readonly int[] UiEdGrids = { 1, 2, 5, 10 };
 
         int uiedScreen;
@@ -60,7 +60,10 @@ namespace Arena
         const float UiEdTop = 40f, UiEdSideW = 224f;
 
         string UiEdPrefix => UiEdScreens[uiedScreen] + ".";
-        bool UiEdSampleNow => uiedSample && UiEdScreens[uiedScreen] == "wc";
+        /// The screens SAMPLE can draw from made-up data (the lobby is always LIVE: it's one key away).
+        static bool UiEdHasSample(string screen) => screen != "lobby";
+        bool UiEdSampleNow => uiedSample && UiEdHasSample(UiEdScreens[uiedScreen]);
+        bool uiedMenuSettings;  // SAMPLE of the pause menu: its Settings window
 
         void OpenUiEditor()
         {
@@ -209,7 +212,8 @@ namespace Arena
                 {
                     var p = g.Players[ids[i]];
                     p.Name = names[i % 3];
-                    p.Offer = null;
+                    p.Offer = null;  // (the starting piece pick HostStart dealt)
+                    p.OfferStart = p.OfferWave = p.OfferCards = p.OfferLegendary = p.OfferMod = p.OfferMilestone = p.OfferPrize = false;
                     p.PendingPicks = 0;
                     rep.Lines.Add(new WaveLine { Id = p.Id, Kills = new[] { 18, 21, 13 }[i % 3], Damage = new[] { 2140f, 2880f, 1310f }[i % 3], Taken = new[] { 0f, 96f, 22f }[i % 3],
                         Awards = !uiedAwards ? WaveAward.None : new[] { WaveAward.Untouched, WaveAward.MostDamage | WaveAward.MostKills, WaveAward.Reviver }[i % 3] });
@@ -241,15 +245,41 @@ namespace Arena
             }
         }
 
-        /// Draws the Wave cleared window from the made-up game (its own tab and strip state, the real break's kept aside).
+        /// Draws the picked screen from the made-up game (the Wave cleared box keeps its own tab and strip state, the real break's kept aside).
         void UiEdDrawSample()
         {
+            float alphaWas = Ui.Alpha;
+            var colorWas = GUI.color;
+            try { UiEdDrawSampleIn(); }
+            finally
+            {
+                Ui.Alpha = alphaWas;
+                GUI.color = colorWas;
+                cabEdgeVis = 0f;  // (the menu sample's soft screen edges: the editor isn't in the cabinet)
+            }
+        }
+
+        void UiEdDrawSampleIn()
+        {
+            string screen = UiEdScreens[uiedScreen];
+            if (screen == "menu")
+            {
+                UiEdDrawMenuSample();
+                return;
+            }
             var g = UiEdSampleGame();
             if (g == null || g.Me == null)
                 return;
+            var me = g.Me;
             var realGame = game;
             var realSession = session;
             int step = wcStep; bool min = wcMin, saw = wcSawBuild; float born = wcBorn; int wave = wcWave;
+            string offerWas = shownOffer; int selWas = selectedCard;
+            shownOffer = sampleShownOffer;  // (the picker's own "cards seen", so its opening plays once, not every frame)
+            if (screen != "pick")
+                me.Offer = null;  // (one screen at a time: the cards would hide the box)
+            g.ShopOpen = screen == "shop";
+            int modeWas = hudMode; float miniWas = miniT;
             game = g;
             session = uiedSampleSession;
             wcStep = sampleStep; wcMin = sampleMin; wcSawBuild = sampleSawBuild;
@@ -258,8 +288,39 @@ namespace Arena
             try
             {
                 Ui.Fill(new Rect(0f, 0f, W, H), new Color(0.01f, 0.012f, 0.02f, 0.82f));  // (the screen behind, out of the way)
-                if (!DrawWaveCleared(g.Me, ""))
-                    Ui.Label(new Rect(0f, 300f, W, 30f), "The sample's box isn't up (" + uiedNote + ")", 16, CrtStyle.Dim, TextAnchor.MiddleCenter, true);
+                if (screen == "wc")
+                {
+                    if (!DrawWaveCleared(me, ""))
+                        Ui.Label(new Rect(0f, 300f, W, 30f), "The sample's box isn't up (" + uiedNote + ")", 16, CrtStyle.Dim, TextAnchor.MiddleCenter, true);
+                }
+                else if (screen == "hud")
+                {
+                    hudMode = HudCorner;
+                    miniT = 1f;
+                    DrawMiniHud(me);
+                }
+                else if (screen == "pick")
+                {
+                    if (me.Offer == null)
+                        me.Offer = UiEdSampleCards(g, 3, 0);
+                    SyncSelection(me);
+                    offerShownAt = Time.unscaledTime - 10f;  // (settled: the opening isn't what's being edited)
+                    introFull = false;
+                    selectedCard = sampleCard;
+                    DrawUpgradePicker(me);
+                    sampleCard = selectedCard;
+                }
+                else if (screen == "shop")
+                {
+                    if (me.ShelfLen == 0)
+                    {
+                        var cards = UiEdSampleCards(g, 4, 3);
+                        for (int i = 0; i < cards.Length && i < me.Shelf.Length; i++)
+                            me.Shelf[i] = cards[i];
+                        me.ShelfLen = cards.Length;
+                    }
+                    DrawShop(me, Time.unscaledTime);
+                }
             }
             finally
             {
@@ -267,7 +328,55 @@ namespace Arena
                 game = realGame;
                 session = realSession;
                 wcStep = step; wcMin = min; wcSawBuild = saw; wcBorn = born; wcWave = wave;
+                sampleShownOffer = shownOffer;
+                shownOffer = offerWas; selectedCard = selWas;
+                hudMode = modeWas; miniT = miniWas;
             }
+        }
+
+        int sampleCard = 1;  // the picker sample's picked card
+        string sampleShownOffer = "";
+
+        /// `n` upgrade cards you could be offered, skipping the first `skip` (the picker's cards, the shop's shelf).
+        static int[] UiEdSampleCards(Game g, int n, int skip)
+        {
+            var l = new List<int>();
+            var ctx = g.OfferFor(g.Me);
+            for (int i = 0; i < Upgrades.All.Length && l.Count < n; i++)
+                if (Upgrades.Available(i, ctx) && skip-- <= 0)
+                    l.Add(i);
+            return l.ToArray();
+        }
+
+        /// The pause menu (or its Settings window) as it opens over a run, settled; drawn only, so nothing on it can be pressed.
+        void UiEdDrawMenuSample()
+        {
+            if (Event.current.type != EventType.Repaint)
+                return;
+            float openWas = winOpenAt, closeWas = winCloseK, freezeWas = winFreeze;
+            bool setWas = pauseSettings, noHit = Ui.NoHit;
+            winOpenAt = WinNow - 10f;
+            winCloseK = 0f;
+            winFreeze = 0f;
+            pauseSettings = uiedMenuSettings;
+            Ui.NoHit = true;
+            var oldAccent = CrtStyle.Accent;
+            try
+            {
+                Ui.Fill(new Rect(0f, 0f, W, H), new Color(0.01f, 0.012f, 0.02f, 0.82f));
+                docking = true;
+                CrtStyle.Accent = ModeColor();
+                DrawPauseWindow();
+            }
+            finally
+            {
+                CrtStyle.Accent = oldAccent;
+                docking = false;
+                winOpenAt = openWas; winCloseK = closeWas; winFreeze = freezeWas;
+                pauseSettings = setWas;
+                Ui.NoHit = noHit;
+            }
+            DrawMenuUiLayer();
         }
 
         // --- The window ------------------------------------------------------------------------------------------------
@@ -290,8 +399,8 @@ namespace Arena
                 if (hit != -1)
                     uiedDrop = 0;
             }
-            if (UiEdSampleNow && (uiedPlay || Event.current.type == EventType.Repaint))
-                UiEdDrawSample();
+            if (UiEdSampleNow && (uiedPlay && UiEdScreens[uiedScreen] != "menu" || Event.current.type == EventType.Repaint))
+                UiEdDrawSample();  // (the pause menu's sample is the real menu: drawn only, never clicked)
             if (!uiedPlay)
             {
                 UiEdCanvas();
@@ -349,8 +458,7 @@ namespace Arena
             {
                 uiedScreen = i;
                 UiEdPick(null, -1, null);
-                if (UiEdScreens[i] != "wc")
-                    uiedSample = false;
+                uiedSample = UiEdHasSample(UiEdScreens[i]);
             }
             else if (uiedDrop == 2 && e != null)
             {
@@ -421,7 +529,7 @@ namespace Arena
                 uiedDrop = uiedDrop == 1 ? 0 : 1;
                 uiedDropRect = sr;
             }
-            bool wc = UiEdScreens[uiedScreen] == "wc";
+            bool wc = UiEdHasSample(UiEdScreens[uiedScreen]);
             var src = DkStack.Cells(row.Next(150f), 2, 4f);
             bool was = GUI.enabled;
             GUI.enabled = was && wc;
@@ -1018,7 +1126,26 @@ namespace Arena
                 }
                 y += rowH + 3f;
             };
+            string screen = UiEdScreens[uiedScreen];
+            if (screen == "menu")
+            {
+                if (shown(rowH))
+                {
+                    var mc = DkStack.Cells(new Rect(list.x, y, list.width, rowH), 2, 4f);
+                    if (DkChoice(mc[0], "MENU", !uiedMenuSettings, Ui.Primary)) uiedMenuSettings = false;
+                    if (DkChoice(mc[1], "SETTINGS", uiedMenuSettings, Ui.Primary)) uiedMenuSettings = true;
+                }
+                y += rowH + 10f;
+                return y;
+            }
             stepper("PLAYERS", uiedParty, 1, 3, v => uiedParty = v);
+            if (screen == "pick")
+                stepper("PICKED", sampleCard + 1, 0, 3, v => sampleCard = v - 1);
+            if (screen != "wc")
+            {
+                y += 6f;
+                return y;
+            }
             stepper("PIECES", uiedPieces, 0, 6, v => uiedPieces = v);
             stepper("CHESTS", uiedChests, 0, 6, v => uiedChests = v);
             stepper("WAVE", uiedWave, 1, 30, v => uiedWave = v);

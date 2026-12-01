@@ -185,12 +185,18 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Armor Drop | Tank | ultimate | 80 s | - | The crate holds a 4th vest. | Call in a crate that hits enemies where it lands, then opens: 3 ballistic vests, 50 armor each. Armor never regenerates. |
 | Deployable Cover | Tank | 1st, choice 5 | 12 s (+1 charges) | - | Covers take 600 damage, and each charge comes back 25% sooner. | Plant steel cover that stops enemy bullets while your team shoots through. |
 | Blink | Tank | card | 7 s | - | Erases enemy bullets where you leave and where you land. | Teleport toward your cursor. |
+| Bone Prison | Tank | card | 14 s | - | Lasts 6 s, and the bones hit 50% harder. | A ring of bones at your cursor: enemies inside are held and stabbed. |
+| Meteor Call | Tank | card | 16 s | - | Five meteors. | Three meteors at your cursor; each leaves a pillar that blocks bullets. |
 | Overdrive | Tank | card | 18 s | - | +1 extra projectile while it lasts. | Double your fire rate for a few seconds. |
+| Rod Cage | Tank | card | 5 s (+2 charges) | - | Rods also zap enemies within 80 px of them. | Plant a lightning rod; your rods arc to each other, hurting what's between. |
 | Royal Dive | Tank | card | 12 s | - | A wider honey pool (150 px) that lasts 6 s. | Leap and crash down at your cursor, leaving a honey pool. |
+| Salute | Tank | card | 10 s | - | +50% damage, and half the cooldown back when it kills. | Dash through the enemy under your cursor, cutting it (150) and all you pass. |
 | Scythe Throw | Tank | card | 9 s | - | Catching it takes 60% off, and it cuts 50% harder. | Throw a giant scythe that cuts out and back; catch it to cool down faster. |
 | Shockwave | Tank | card | 14 s | - | The wave runs out 300 px. | A shockwave erases bullets and shoves enemies back. |
 | Starburst | Tank | card | 9 s | - | Fires 48 shots instead of 24. | Fire a ring of heavy shots. |
 | Stun Gun | Tank | card | 14 s | - | Nine shots instead of six. | Your next shots are stun bolts. |
+| Swallow | Tank | card | 14 s | - | 18 damage per bullet eaten. | Eat the enemy bullets ahead of you, then spit them back as one bile ball. |
+| Totality | Tank | card | 25 s | - | It lasts 6 s. | The dark falls round you: enemies lose you, and your hits deal +50%. |
 | Turret | Tank | card | 20 s | - | Deploys two turrets. | Deploy a turret that shoots for a while. |
 | Mend Pulse | Healer | 1st, choice 1 | 10 s | - | Also erases enemy bullets within its range. | Heal everyone nearby and revive downed allies. |
 | Adrenaline Shot | Healer | 1st, choice 2 | 14 s | - | Also gives the nearest other ally within 250 px a half-length (4 s) dose. | Boost a player's speed and fire rate and cut their damage taken. |

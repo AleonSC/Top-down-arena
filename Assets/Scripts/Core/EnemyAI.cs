@@ -603,6 +603,7 @@ namespace Arena
                 tpos = NinjaTarget(e, target, tpos);  // Shadow Clones draw them off; Vanish loses them (Ninja.cs)
                 tpos = RobotTarget(e, tpos);  // an Engineer's robot draws in enemies near it (Engineer.cs)
                 tpos = DecoyTarget(e, tpos);  // a Decoy Dummy draws in enemies near it (DecoyDummy.cs)
+                tpos = MaskTarget(e, tpos);  // a Masquerade double draws in regular enemies near it (DuelistLoot.cs)
                 tpos = ImpTarget(e, tpos);  // a Blood Ritual imp that clawed it draws it off (BloodRitual.cs)
                 tpos = TuskerTarget(e, tpos);  // a Tidal Tusker's elephant draws in regular enemies near it (TidalTusker.cs)  // a Decoy Dummy draws in enemies near it (DecoyDummy.cs)
                 tpos = HorseTarget(e, target, tpos);  // everyone up is in a Trojan Horse: they go for it (TrojanHorse.cs)

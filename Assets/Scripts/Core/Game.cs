@@ -1145,7 +1145,7 @@ namespace Arena
             bool parry = input.Parry || HoldParry, weaponAction = input.WeaponAction;  // (the smart bot sets its own: BotBrain.cs)
             bool dodgePress = input.Dodge, dodgeHeld = input.DodgeHeld;  // (and its own dodge: BotDodge.cs)
             me.Parrying = parry && !me.Downed;
-            bool firing = input.Fire && !me.Downed && !me.ParryActive;  // can't shoot behind the shield
+            bool firing = input.Fire && !me.Downed && !me.ParryActive && !Phased(me);  // can't shoot behind the shield (or as a Phase Shift ghost)
             var held = heldScratch;  // (one array, filled each tick)
             held[0] = input.Ability; held[1] = input.AbilityQ; held[2] = input.AbilityE; held[3] = input.AbilityShift; held[4] = input.Ultimate;
 
@@ -1154,7 +1154,7 @@ namespace Arena
                 botT += dt;
                 SmartBot(me, dt, ref move, ref aimAt, ref firing, held, ref weaponAction, ref parry, ref dodgePress, ref dodgeHeld);  // BotBrain.cs
                 me.Parrying = parry && !me.Downed;
-                if (me.ParryActive)
+                if (me.ParryActive || Phased(me))
                     firing = false;
             }
             else if (Bot)
@@ -1269,7 +1269,7 @@ namespace Arena
                 LocalArmRoll(me, move, aimAt, firing && !HoldControls, dt);  // Iron Armadillo: rolling, not walking (IronArmadillo.cs)
             else
             {
-                V2 want = move * me.Speed * SprintMult * (me.ParryActive && !me.Stats.ParryNoSlow ? ParrySlow : 1f) * (bowDraw >= 0f ? BowDrawSlow : 1f) * HoneySlowAt(me.Pos) * CrowdSlow(me) * RelicSpeedAt(me) * TailwindFor(me, firing);  // CrowdSlow: Rioters piled on you (RiotBrains.cs)
+                V2 want = move * me.Speed * SprintMult * (me.ParryActive && !me.Stats.ParryNoSlow && !Bubbled(me) ? ParrySlow : 1f) * (Phased(me) ? PhaseSlow : 1f) * (bowDraw >= 0f ? BowDrawSlow : 1f) * HoneySlowAt(me.Pos) * CrowdSlow(me) * RelicSpeedAt(me) * TailwindFor(me, firing);  // CrowdSlow: Rioters piled on you (RiotBrains.cs)
                 if (OnPathOf(PathId.FrozenLake) || FloorAt(me.Pos) == PathId.FrozenLake)
                 {
                     // Frozen Lake (Paths.cs): speed builds toward where you're heading and carries on when you let go.
@@ -1536,6 +1536,16 @@ namespace Arena
                         var spot = Bot || HospPickSlot < 0 ? (HospSpot?)null : HospPickTarget(me, aimAt);
                         target = spot.HasValue ? spot.Value.Door : Bot ? HospBotTarget(me) : aimAt;  // FieldHospital.cs: the door you clicked (outside a Grid run: the tent goes at the cursor)
                         HospPickSlot = -1;
+                        break;
+                    }
+                    case AbilityId.Salute:
+                    {
+                        // The Duelist's salute strike: carried through the enemy under the cursor; the host cuts the line (DuelistLoot.cs).
+                        target = SaluteEnd(me.Pos, aimAt, me.Def.BodyR);
+                        float dist = target.DistanceTo(me.Pos);
+                        DashDir = dist > 1f ? (target - me.Pos) / dist : V2.Zero;
+                        DashT = SaluteTime;
+                        dashSpeed = dist / SaluteTime;
                         break;
                     }
                     case AbilityId.RoyalDive:
@@ -1888,6 +1898,7 @@ namespace Arena
                 TickGraze(p, dt);  // Graze.cs
                 p.BarrierT = Math.Max(0f, p.BarrierT - dt);
                 p.InvulnT = Math.Max(0f, p.InvulnT - dt);
+                p.PhaseShiftT = Math.Max(0f, p.PhaseShiftT - dt);  // Phase Shift (MoveSwaps.cs)
                 TickRiot(p, dt);
                 p.OverdriveT = Math.Max(0f, p.OverdriveT - dt);
                 p.AdrenalineT = Math.Max(0f, p.AdrenalineT - dt);

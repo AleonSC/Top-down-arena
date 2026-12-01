@@ -165,6 +165,7 @@ namespace Arena
         LightStep,
         Link,
         LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
+        LootStreak,  // the last six bosses' legendaries (LateLoot.cs): a bright cut from Pos to Pos2, Radius its width, in Color (LateLootLook.cs)
         MartyrCast,
         Meteor,
         MountTracer,  // a Soldier Calling's shoulder mount firing (Pos = the mount, Pos2 = where; SoldierCallings.cs, Game/SoldierCallingsLook.cs)
@@ -872,6 +873,7 @@ namespace Arena
         PhalanxBoneBreak,
         PhalanxCrumble,
         PhalanxGate,
+        PhaseShift,  // Phase Shift (MoveSwaps.cs; DodgeSoundBank.cs): a hollow glassy whoosh as you turn to a ghost. Your own screen only; the Effects volume.
         PhaseStepBlink,
         PhaseStepBurst,
         PhoenixCry,
@@ -1257,6 +1259,7 @@ namespace Arena
         public readonly byte[] WallPlate = new byte[WallPlates];  // Shield Wall (replicated): each plate's health, 0 = broken; the wall is up while any plate is left
         public bool WallUp { get { for (int i = 0; i < WallPlates; i++) if (WallPlate[i] > 0) return true; return false; } }
         public float VanishT;                         // Ninja: Vanish (replicated)
+        public float PhaseShiftT;                     // Phase Shift (the Dodge swap card): seconds of ghost left (replicated; MoveSwaps.cs)
         public int PlateN;                            // Ninja: Ceremonial Armor's plates up (replicated; CeremonialArmor.cs)
         public float PlateClock, PlateNewT, PlateMax; // ...their turning clock, the newest one's drop-in left, a full plate's health (replicated)
         public readonly float[] PlateHp = new float[Game.CerePlateMax];  // ...each plate's health (replicated as a byte of PlateMax)

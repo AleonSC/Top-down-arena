@@ -197,6 +197,7 @@ namespace Arena
             try { DrawPauseWindow(); }
             finally { CrtStyle.Accent = oldAccent; deskLook = false; }
             docking = false;
+            DrawMenuUiLayer();  // (MenuDrawer.cs)
             winFreeze = 0f;
             if (closing)
             {
