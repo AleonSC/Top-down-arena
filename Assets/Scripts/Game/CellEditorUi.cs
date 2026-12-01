@@ -8,12 +8,14 @@ namespace Arena
     /// The Cell Editor (F1 > LABS > CELL EDITOR): pick any of the grid cell layouts (`CellLayouts.All`), see it at full size and
     /// drag out walls, click to put sleeper, trap and loot spots, right click (or the ERASE tool) to remove. SAVE puts every edit
     /// into the game for the rooms built from then on and writes CellLayoutEdits.txt (`CellLayoutEdits`; fold.py writes it into
-    /// the code). Numbers are cell-local, 0..600, snapped to 10.
+    /// the code). Numbers are cell-local, 0..600, snapped to 10. SPIKES / SLOW drag out a plate on whole floor squares and TURRET
+    /// clicks one in (shown in the wall it goes into): a layout with set traps (`CellLayout.SetTraps`) gets exactly those, no roll.
     public partial class ArenaApp
     {
-        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Erase }
+        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Erase, Spikes, Slow, Turret }
 
-        static readonly string[] CellToolNames = { "WALL", "SLEEPER", "TRAP", "WALL TRAP", "LOOT", "ERASE" };
+        static readonly string[] CellToolNames = { "WALL", "SLEEPER", "TRAP SLOT", "WALL SLOT", "LOOT", "ERASE" };
+        static readonly string[] CellSetToolNames = { "SPIKES", "SLOW", "TURRET" };  // (the set traps: CellTool.Spikes on)
         const int CellSnap = 25, CellWallSnap = 50, CellMinWall = 50;  // the floor grid (RoomTraps.Tile): wall corners on its lines, walls a square thick; spots on lines or square middles
 
         UiScreen screenCellEd;
@@ -31,6 +33,12 @@ namespace Arena
         int cedSel = -1;                            // the selected wall: its corners can be dragged
         int cedCorner = -1;                         // a corner being dragged (0 top left, 1 top right, 2 bottom left, 3 bottom right)
         Vector2 cedAnchor;                          // ...and the opposite corner, which stays put
+        bool cedPlating;                            // a spike plate or slow field being dragged out, from the floor square cedPlateFrom
+        Vector2 cedPlateFrom, cedPlateTo;
+        int cedSetMove = -1;                        // a set trap being dragged (its index in SetTraps), grabbed at cedSetGrab from cedSetOrig
+        Vector2 cedSetGrab;
+        Vector2 cedSetOrig;
+        bool cedSetMoved;
 
         static string CellReqPath => Application.isEditor
             ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", CellTemplateRequests.FileName))
@@ -62,6 +70,8 @@ namespace Arena
             cedWallIdx = -1;
             cedSel = -1;
             cedCorner = -1;
+            cedPlating = false;
+            cedSetMove = -1;
             cedMine = -1;
             cedNote = "";
             cellEditorOpen = true;
@@ -182,6 +192,13 @@ namespace Arena
                         return true;
                     }
                 }
+            int st = CedSetAt(l, x, y);
+            if (st >= 0)
+            {
+                CedPush();
+                l.SetTraps = CedRemove(l.SetTraps, st);
+                return true;
+            }
             for (int i = l.Walls.Length - 1; i >= 0; i--)
             {
                 var w = l.Walls[i];
@@ -208,6 +225,38 @@ namespace Arena
                 }
             set = idx = -1;
             return false;
+        }
+
+        /// The newest set trap under a cell-local point (a plate's box, a turret's spot or where it sits in the wall), or -1.
+        static int CedSetAt(CellLayout l, float x, float y)
+        {
+            for (int i = l.SetTraps.Length - 1; i >= 0; i--)
+            {
+                var t = l.SetTraps[i];
+                if (t[0] == (int)TrapKind.Turret)
+                {
+                    float dx = t[1] - x, dy = t[2] - y;
+                    if (dx * dx + dy * dy <= 16f * 16f)
+                        return i;
+                    if (RoomTraps.SnapInCell(l.Walls, t[1], t[2], out V2 at, out _) && (at.X - x) * (at.X - x) + (at.Y - y) * (at.Y - y) <= 16f * 16f)
+                        return i;
+                }
+                else if (x >= t[1] && x <= t[1] + t[3] && y >= t[2] && y <= t[2] + t[4])
+                    return i;
+            }
+            return -1;
+        }
+
+        static Vector2 CedSquareOf(float x, float y) => new Vector2(  // (a floor square's column and row)
+            Mathf.Clamp(Mathf.FloorToInt(x / RoomTraps.Tile), 0, CellLayouts.Cell / (int)RoomTraps.Tile - 1),
+            Mathf.Clamp(Mathf.FloorToInt(y / RoomTraps.Tile), 0, CellLayouts.Cell / (int)RoomTraps.Tile - 1));
+
+        /// The plate a drag over floor squares makes (kind, x, y, w, h, phase): every square from `a` to `b`.
+        static int[] CedPlateOf(CellTool tool, Vector2 a, Vector2 b)
+        {
+            int t = (int)RoomTraps.Tile;
+            int x0 = (int)Mathf.Min(a.x, b.x), y0 = (int)Mathf.Min(a.y, b.y), w = (int)Mathf.Abs(a.x - b.x) + 1, h = (int)Mathf.Abs(a.y - b.y) + 1;
+            return new[] { (int)(tool == CellTool.Slow ? TrapKind.Slow : TrapKind.Spike), x0 * t, y0 * t, w * t, h * t, 0 };
         }
 
         /// The newest wall under a cell-local point, or -1.
@@ -257,7 +306,7 @@ namespace Arena
         void DrawCellEditor()
         {
             var panel = DevPanel;
-            string sub = cedTab == 0 ? "Drag out walls (drag a wall to move it, Shift draws over one), click to place spots, drag a spot to move it, right click to remove. SAVE keeps the edits. Esc to close."
+            string sub = cedTab == 0 ? "Drag out walls and plates, click spots and turrets in, drag to move, right click to remove; click a spike plate to switch its beat. SAVE keeps the edits."
                 : cedTab == 1 ? "A piece as the game builds it: every cell's layout together. Click a cell to edit its layout. Esc to close."
                 : cedTab == 2 ? "The hub's floor plans (1600 x 900): drag walls and crates, right click to remove. SAVE keeps the edits. Esc to close."
                 : "The core's ten floor plans: edit the bright part, the dim copies are its mirrors. Drag walls, click pillars and crates in, right click to remove. Esc to close.";
@@ -272,6 +321,8 @@ namespace Arena
                     cedDragging = false;
                     cedMoveSet = -1;
                     cedWallIdx = -1;
+                    cedPlating = false;
+                    cedSetMove = -1;
                     coreDragging = false;
                     coreMoveIdx = -1;
                     hubDragging = false;
@@ -309,6 +360,8 @@ namespace Arena
                     cedDragging = false;
                     cedMoveSet = -1;
                     cedWallIdx = -1;
+                    cedPlating = false;
+                    cedSetMove = -1;
                     l = CedLayout();
                 }
             }
@@ -322,6 +375,8 @@ namespace Arena
                     cedDragging = false;
                     cedMoveSet = -1;
                     cedWallIdx = -1;
+                    cedPlating = false;
+                    cedSetMove = -1;
                     l = CedLayout();
                 }
 
@@ -334,9 +389,19 @@ namespace Arena
             var tools = new Rect(cell.xMax + 16f, body.y, body.xMax - cell.xMax - 16f, body.height);
             var tc = DkStack.Column(tools, 4f);
             Ui.Heading(tools.x, tc.Next(20f).y, tools.width, "Tool");
-            for (int i = 0; i < CellToolNames.Length; i++)
-                if (DkChoice(tc.Next(26f), CellToolNames[i], (int)cedTool == i, CrtStyle.Gold))
-                    cedTool = (CellTool)i;
+            for (int i = 0; i < CellToolNames.Length; i += 2)  // (two to a row)
+            {
+                var tp = DkStack.Cells(tc.Next(26f), 2, 4f);
+                for (int j = 0; j < 2; j++)
+                    if (DkChoice(tp[j], CellToolNames[i + j], (int)cedTool == i + j, CrtStyle.Gold))
+                        cedTool = (CellTool)(i + j);
+            }
+            tc.Space(2f);
+            Ui.Label(tc.Next(16f), "Set traps (replace the rolled slots)", 10, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+            var setRow = DkStack.Cells(tc.Next(26f), 3, 4f);
+            for (int i = 0; i < 3; i++)
+                if (DkChoice(setRow[i], CellSetToolNames[i], (int)cedTool == (int)CellTool.Spikes + i, i == 1 ? CrtStyle.TrapViolet : CrtStyle.TrapRed))
+                    cedTool = CellTool.Spikes + i;
             tc.Space(6f);
             var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
             bool canUndo = cedUndo.Count > 0;
@@ -356,6 +421,7 @@ namespace Arena
                 l.Sleepers = new int[0][];
                 l.Traps = new int[0][];
                 l.Loot = new int[0][];
+                l.SetTraps = new int[0][];
             }
             if (DkKey(tc.Next(26f), "REVERT", Ui.Neutral, false, 11))
             {
@@ -438,7 +504,8 @@ namespace Arena
             tc.Space(4f);
             var info = tc.Rest();
             var problems = CellLayoutEdits.Problems(l);
-            string text = l.Walls.Length + " walls, " + l.Sleepers.Length + " sleepers, " + l.Traps.Length + " traps, " + l.Loot.Length + " loot";
+            string text = l.Walls.Length + " walls, " + l.Sleepers.Length + " sleepers, " + l.Traps.Length + " trap slots, " + l.Loot.Length + " loot"
+                + (l.SetTraps.Length > 0 ? ", " + l.SetTraps.Length + " set traps (used instead of the slots)" : "");
             Ui.Label(new Rect(info.x, info.y, info.width, 42f), text, 10, Ui.Muted, TextAnchor.UpperLeft, false, true);
             float y = info.y + 44f;
             foreach (var p in problems)
@@ -479,12 +546,15 @@ namespace Arena
             }
             foreach (var s in l.Sleepers)
                 Ui.Dot(Spot(s[0], s[1], 11f), CrtStyle.Head);
+            float slotA = l.SetTraps.Length > 0 ? 0.3f : 1f;  // (set traps replace the slots: dimmed)
             foreach (var t in l.Traps)
             {
-                Ui.Dot(Spot(t[0], t[1], 9f), CrtStyle.Danger);
+                Ui.Dot(Spot(t[0], t[1], 9f), CrtStyle.Danger.WithAlpha(slotA));
                 if (t[2] == 1)
-                    Ui.Dot(Spot(t[0], t[1], 14f), CrtStyle.Danger, true);
+                    Ui.Dot(Spot(t[0], t[1], 14f), CrtStyle.Danger.WithAlpha(slotA), true);
             }
+            for (int i = 0; i < l.SetTraps.Length; i++)
+                CedDrawSetTrap(At, Spot, l, l.SetTraps[i], i == cedSetMove ? 0.75f : 1f);
             foreach (var p in l.Loot)
                 Ui.Dot(Spot(p[0], p[1], 9f), CrtStyle.Gold);
             if (cedSel >= l.Walls.Length)
@@ -527,6 +597,26 @@ namespace Arena
                     cedMoveSet = ms;
                     cedMoveIdx = mi;
                 }
+                else if (e.button == 0 && cedTool != CellTool.Wall && CedSetAt(l, lx, ly) >= 0)
+                {
+                    CedPush();  // grab a set trap: it follows the mouse (a plate square by square); a click on a spike plate flips its phase
+                    cedSetMove = CedSetAt(l, lx, ly);
+                    cedSetGrab = new Vector2(lx, ly);
+                    cedSetOrig = new Vector2(l.SetTraps[cedSetMove][1], l.SetTraps[cedSetMove][2]);
+                    cedSetMoved = false;
+                }
+                else if (e.button == 0 && (cedTool == CellTool.Spikes || cedTool == CellTool.Slow))
+                {
+                    cedSel = -1;
+                    cedPlating = true;
+                    cedPlateFrom = cedPlateTo = CedSquareOf(lx, ly);
+                }
+                else if (e.button == 0 && cedTool == CellTool.Turret)
+                {
+                    cedSel = -1;
+                    CedPush();
+                    l.SetTraps = CedAdd(l.SetTraps, new[] { (int)TrapKind.Turret, sx, sy, 0, 0, 0 });
+                }
                 else if (e.button == 0 && cedTool == CellTool.Wall && !e.shift && CedWallAt(l, lx, ly) >= 0)
                 {
                     CedPush();  // grab a wall (hold Shift to draw a new one over it)
@@ -561,6 +651,48 @@ namespace Arena
                 sp[1] = sy;
                 if (e.type == EventType.MouseUp)
                     cedMoveSet = -1;
+                e.Use();
+            }
+            else if (cedSetMove >= 0 && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
+            {
+                var t = l.SetTraps[cedSetMove];
+                int nx, ny, tile = (int)RoomTraps.Tile;
+                if (t[0] == (int)TrapKind.Turret)
+                {
+                    nx = sx;
+                    ny = sy;
+                }
+                else
+                {
+                    nx = Mathf.Clamp((int)cedSetOrig.x + Mathf.RoundToInt((lx - cedSetGrab.x) / tile) * tile, 0, CellLayouts.Cell - t[3]);
+                    ny = Mathf.Clamp((int)cedSetOrig.y + Mathf.RoundToInt((ly - cedSetGrab.y) / tile) * tile, 0, CellLayouts.Cell - t[4]);
+                }
+                cedSetMoved |= Mathf.Abs(lx - cedSetGrab.x) > 6f || Mathf.Abs(ly - cedSetGrab.y) > 6f;
+                if (cedSetMoved)
+                {
+                    t[1] = nx;
+                    t[2] = ny;
+                }
+                if (e.type == EventType.MouseUp)
+                {
+                    if (!cedSetMoved && t[0] == (int)TrapKind.Spike)
+                    {
+                        t[5] ^= 1;
+                        cedNote = "Spike plate on beat " + (t[5] == 0 ? "A" : "B") + ": plates on the other beat rise half a cycle later.";
+                    }
+                    cedSetMove = -1;
+                }
+                e.Use();
+            }
+            else if (cedPlating && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
+            {
+                cedPlateTo = CedSquareOf(lx, ly);
+                if (e.type == EventType.MouseUp)
+                {
+                    cedPlating = false;
+                    CedPush();
+                    l.SetTraps = CedAdd(l.SetTraps, CedPlateOf(cedTool, cedPlateFrom, cedPlateTo));
+                }
                 e.Use();
             }
             else if (cedCorner >= 0 && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
@@ -599,10 +731,68 @@ namespace Arena
                 CrtKit.Frame(r, 1f, CrtStyle.Gold);
                 Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), w[2] + " x " + w[3], 10, CrtStyle.Gold, TextAnchor.LowerLeft, true);
             }
+            else if (cedPlating)
+            {
+                var pl = CedPlateOf(cedTool, cedPlateFrom, cedPlateTo);
+                CedDrawSetTrap(At, Spot, l, pl, 0.6f);
+                var r = At(pl[1], pl[2], pl[3], pl[4]);
+                Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), pl[3] + " x " + pl[4], 10, pl[0] == (int)TrapKind.Slow ? CrtStyle.TrapViolet : CrtStyle.TrapRed, TextAnchor.LowerLeft, true);
+            }
+            else if (over && cedSetMove < 0 && (cedTool == CellTool.Spikes || cedTool == CellTool.Slow))
+            {
+                var sq = CedSquareOf(lx, ly);
+                CedDrawSetTrap(At, Spot, l, CedPlateOf(cedTool, sq, sq), 0.35f);
+            }
+            else if (over && cedSetMove < 0 && cedTool == CellTool.Turret)
+                CedDrawSetTrap(At, Spot, l, new[] { (int)TrapKind.Turret, sx, sy, 0, 0, 0 }, 0.45f);
             else if (over && cedTool != CellTool.Wall && cedTool != CellTool.Erase)
                 Ui.Dot(Spot(sx, sy, 9f), (cedTool == CellTool.Sleeper ? CrtStyle.Head : cedTool == CellTool.Loot ? CrtStyle.Gold : CrtStyle.Danger).WithAlpha(0.5f));
             if (over)
                 Ui.Label(new Rect(cell.x + 6f, cell.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, Ui.Muted);
+        }
+        /// A set trap on the canvas, as the room will have it: a spike plate's red squares, studded, with its beat (A/B); a slow field's
+        /// violet lattice; a turret in the wall it goes into, its barrel pointing out (no wall in reach: a red ring and a question mark).
+        void CedDrawSetTrap(Func<float, float, float, float, Rect> At, Func<float, float, float, Rect> Spot, CellLayout l, int[] t, float a)
+        {
+            if (t[0] == (int)TrapKind.Turret)
+            {
+                if (RoomTraps.SnapInCell(l.Walls, t[1], t[2], out V2 at, out V2 face))
+                {
+                    Ui.Dot(Spot(t[1], t[2], 3f), CrtStyle.TrapRed.WithAlpha(0.5f * a));
+                    float bx = face.X != 0f ? (face.X > 0f ? at.X : at.X - 20f) : at.X - 3f, by = face.Y != 0f ? (face.Y > 0f ? at.Y : at.Y - 20f) : at.Y - 3f;
+                    Ui.Fill(At(bx, by, face.X != 0f ? 20f : 6f, face.Y != 0f ? 20f : 6f), CrtStyle.TrapRed.WithAlpha(a));
+                    Ui.Dot(Spot(at.X, at.Y, 13f), new Color(0.06f, 0.03f, 0.05f, a));
+                    Ui.Dot(Spot(at.X, at.Y, 13f), CrtStyle.TrapRed.WithAlpha(a), true);
+                    Ui.Dot(Spot(at.X, at.Y, 5f), CrtStyle.TrapRed.WithAlpha(a));
+                }
+                else
+                {
+                    Ui.Dot(Spot(t[1], t[2], 13f), CrtStyle.Danger.WithAlpha(a), true);
+                    Ui.Label(Spot(t[1], t[2], 13f), "?", 11, CrtStyle.Danger.WithAlpha(a), TextAnchor.MiddleCenter, true);
+                }
+                return;
+            }
+            bool spike = t[0] == (int)TrapKind.Spike;
+            var c = spike ? CrtStyle.TrapRed : CrtStyle.TrapViolet;
+            var r = At(t[1], t[2], t[3], t[4]);
+            Ui.Fill(r, c.WithAlpha(0.2f * a));
+            const float step = 25f;
+            if (spike)
+            {
+                for (float y = t[2] + step / 2f; y < t[2] + t[4]; y += step)
+                    for (float x = t[1] + step / 2f; x < t[1] + t[3]; x += step)
+                        Ui.Dot(Spot(x, y, 3.5f), c.WithAlpha(0.7f * a));
+            }
+            else
+            {
+                for (float x = t[1] + step; x < t[1] + t[3] - 1f; x += step)
+                    Ui.Fill(At(x, t[2], 1.5f, t[4]), c.WithAlpha(0.6f * a));
+                for (float y = t[2] + step; y < t[2] + t[4] - 1f; y += step)
+                    Ui.Fill(At(t[1], y, t[3], 1.5f), c.WithAlpha(0.6f * a));
+            }
+            CrtKit.Frame(r, 1.5f, c.WithAlpha(a));
+            if (spike)
+                Ui.Label(new Rect(r.x + 3f, r.y + 1f, 20f, 14f), t[5] == 0 ? "A" : "B", 10, c.WithAlpha(a), TextAnchor.UpperLeft, true);
         }
     }
 }

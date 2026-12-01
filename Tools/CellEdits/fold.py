@@ -25,12 +25,22 @@ def points(text, n, fn):
     return 'new[] { ' + ', '.join('%s(%s)' % (fn, ', '.join(str(v) for v in it)) for it in items) + ' }'
 
 
-def entry(name, walls, sleepers, traps, loot):
+def set_traps(text):
+    """Set traps (kind,x,y,w,h,phase;...) as Turret(x, y) / Spike(x, y, w, h, phase) / Slow(x, y, w, h)."""
+    out = []
+    for p in text.split(';'):
+        k, x, y, w, h, ph = (int(v) for v in p.split(','))
+        out.append('Turret(%d, %d)' % (x, y) if k == 0 else 'Spike(%d, %d, %d, %d, %d)' % (x, y, w, h, ph) if k == 1 else 'Slow(%d, %d, %d, %d)' % (x, y, w, h))
+    return 'new[] { ' + ', '.join(out) + ' }'
+
+
+def entry(name, walls, sleepers, traps, loot, placed=''):
     return ('new CellLayout { Name = "%s",\n'
             '                Walls = %s,\n'
             '                Sleepers = %s,\n'
             '                Traps = %s,\n'
-            '                Loot = %s }') % (name, points(walls, 4, 'W'), points(sleepers, 2, 'P'), points(traps, 3, 'T'), points(loot, 2, 'P'))
+            '                Loot = %s%s }') % (name, points(walls, 4, 'W'), points(sleepers, 2, 'P'), points(traps, 3, 'T'), points(loot, 2, 'P'),
+                                    (',\n                SetTraps = ' + set_traps(placed)) if placed else '')
 
 
 hub_path = os.path.join(root, 'HubLayoutEdits.txt')
@@ -107,7 +117,7 @@ for raw in open(edits_path).read().split('\n'):
     if not line or line.startswith('#!'):
         continue
     f = line.split('\t')
-    if len(f) != 5:
+    if len(f) not in (5, 6):
         keep.append(line)
         continue
     pat = re.compile(r'new CellLayout \{ Name = "%s",.*?\} \}' % re.escape(f[0]), re.S)

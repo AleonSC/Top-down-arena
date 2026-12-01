@@ -687,6 +687,14 @@ static partial class Shot {
       { var pr = kv.Split(':'); var v = Environment.GetEnvironmentVariable(pr[0]); if (v != null) typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, int.Parse(v)); }
       if (Environment.GetEnvironmentVariable("COREID") != null) typeof(ArenaApp).GetField("coreIndex", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("COREID")));
       if (Environment.GetEnvironmentVariable("HUBID") != null) typeof(ArenaApp).GetField("hubId", f2).SetValue(app, (LayoutId)int.Parse(Environment.GetEnvironmentVariable("HUBID")));
+      if (Environment.GetEnvironmentVariable("CEDTOOL") != null) typeof(ArenaApp).GetField("cedTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CellTool", f2), int.Parse(Environment.GetEnvironmentVariable("CEDTOOL"))));
+      if (Environment.GetEnvironmentVariable("CEDTRAPS") != null)  // set traps on the layout (CEDTRAPS=1): a pair of spike plates on two beats, a slow lane, two turrets
+      {
+        var lay = CellLayoutEdits.Clone(CellLayouts.All[ci]);
+        lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 0, 175, 75, 0, 0, 0 }, new[] { 0, 425, 525, 0, 0, 0 }, new[] { 0, 240, 175, 0, 0, 0 } };
+        var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
+        typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
+      }
       Event.current.type = EventType.Repaint; set("glMaterial", new Material(null));
       typeof(ArenaApp).GetMethod("DrawCellEditor", f2).Invoke(app, null);
     }

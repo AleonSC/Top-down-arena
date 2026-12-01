@@ -34,6 +34,7 @@ namespace Arena
             Traps = CopyOf(l.Traps),
             Loot = CopyOf(l.Loot),
             Pits = CopyOf(l.Pits),
+            SetTraps = CopyOf(l.SetTraps ?? new int[0][]),
         };
 
         static int[][] CopyOf(int[][] a)
@@ -122,7 +123,27 @@ namespace Arena
                     break;
                 }
             if (l.Sleepers.Length == 0) list.Add("no sleeper spot");
-            if (l.Traps.Length == 0) list.Add("no trap spot");
+            var plates = new List<float[]>();
+            foreach (var t in l.SetTraps)
+            {
+                if (t[0] == (int)TrapKind.Turret)
+                {
+                    if (!RoomTraps.SnapInCell(l.Walls, t[1], t[2], out _, out _))
+                        list.Add("a turret at " + t[1] + ", " + t[2] + " has no wall to sit in (one straight out within " + (int)RoomTraps.SnapReach + ")");
+                    continue;
+                }
+                float hx = t[3] / 2f, hy = t[4] / 2f, x = t[1] + hx, y = t[2] + hy;
+                if (t[3] <= 0 || t[4] <= 0 || t[1] % (int)RoomTraps.Tile != 0 || t[2] % (int)RoomTraps.Tile != 0 || t[3] % (int)RoomTraps.Tile != 0 || t[4] % (int)RoomTraps.Tile != 0)
+                    list.Add("a set trap isn't on whole floor squares");
+                else if (!RoomTraps.PlateClear(new int[0][], x, y, hx, hy))
+                    list.Add("a set trap at " + t[1] + ", " + t[2] + " is on the cell's edge squares (the room's wall can stand there)");
+                else if (!RoomTraps.PlateClear(l.Walls, x, y, hx, hy))
+                    list.Add("a set trap at " + t[1] + ", " + t[2] + " is in a wall");
+                else if (RoomTraps.Overlaps(plates, x, y, hx, hy))
+                    list.Add("two set traps overlap");
+                plates.Add(new[] { x, y, hx, hy });
+            }
+            if (l.Traps.Length == 0 && l.SetTraps.Length == 0) list.Add("no trap spot");
             if (l.Loot.Length == 0) list.Add("no loot spot");
             return list;
         }
@@ -141,8 +162,17 @@ namespace Arena
             return sb.ToString();
         }
 
-        /// One layout as a line: name, then walls, sleepers, traps and loot (`x,y,w,h;...`), tab separated.
-        public static string Line(CellLayout l) => l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot);
+        /// One layout as a line: name, then walls, sleepers, traps and loot (`x,y,w,h;...`), tab separated, and its set traps
+        /// (kind,x,y,w,h,phase) when it has any.
+        public static string Line(CellLayout l) => l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot)
+            + (l.SetTraps != null && l.SetTraps.Length > 0 ? "\t" + Join(l.SetTraps) : "");
+
+        /// A layout from a line's fields (from `at`: name, walls, sleepers, traps, loot, and set traps if there).
+        internal static CellLayout FromFields(string[] f, int at) => new CellLayout
+        {
+            Name = f[at], Walls = Split(f[at + 1], 4), Sleepers = Split(f[at + 2], 2), Traps = Split(f[at + 3], 3), Loot = Split(f[at + 4], 2),
+            Pits = new int[0][], SetTraps = f.Length > at + 5 ? Split(f[at + 5], 6) : new int[0][],
+        };
 
         internal static int[][] Split(string s, int n)
         {
@@ -167,7 +197,7 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), tab separated.\n");
+            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), set traps (kind 0 turret 1 spike 2 slow,x,y,w,h,phase; optional), tab separated.\n");
             sb.Append("#! Write them into the code with: python3 Tools/CellEdits/fold.py\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
                 if (IsEdited(i))
@@ -186,14 +216,14 @@ namespace Arena
                 if (line.Length == 0 || line.StartsWith("#!"))
                     continue;
                 var f = line.Split('\t');
-                if (f.Length != 5)
+                if (f.Length != 5 && f.Length != 6)
                     continue;
                 int index = Array.FindIndex(CellLayouts.All, l => l.Name == f[0]);
                 if (index < 0)
                     continue;
                 try
                 {
-                    Set(index, new CellLayout { Name = f[0], Walls = Split(f[1], 4), Sleepers = Split(f[2], 2), Traps = Split(f[3], 3), Loot = Split(f[4], 2) });
+                    Set(index, FromFields(f, 0));
                     n++;
                 }
                 catch (FormatException)

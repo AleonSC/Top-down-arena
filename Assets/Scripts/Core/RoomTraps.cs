@@ -69,6 +69,25 @@ namespace Arena
             }
         }
 
+        /// `SnapToWall` inside one cell (cell-local, for the Cell Editor): the layout's walls and the cell's four edges, but for their
+        /// doorways, count as walls (an edge is one in the game only where the room ends there).
+        public static bool SnapInCell(int[][] walls, float x, float y, out V2 pos, out V2 face)
+        {
+            float c = CellLayouts.Cell, t = 1000f, d0 = (c - Rooms.DoorW) / 2f, d1 = (c + Rooms.DoorW) / 2f;
+            var boxes = new List<Solid>();
+            foreach (var w in walls)
+                boxes.Add(World.Box(w[0], w[1], w[0] + w[2], w[1] + w[3]));
+            boxes.Add(World.Box(-t, -t, d0, 0f)); boxes.Add(World.Box(d1, -t, c + t, 0f));      // (top, either side of its door)
+            boxes.Add(World.Box(-t, c, d0, c + t)); boxes.Add(World.Box(d1, c, c + t, c + t));  // (bottom)
+            boxes.Add(World.Box(-t, -t, 0f, d0)); boxes.Add(World.Box(-t, d1, 0f, c + t));      // (left)
+            boxes.Add(World.Box(c, -t, c + t, d0)); boxes.Add(World.Box(c, d1, c + t, c + t));  // (right)
+            pos = new V2(x, y); face = new V2(0f, 0f);
+            float best = SnapReach;
+            bool found = false;
+            SnapTry(boxes.ToArray(), new V2(x, y), ref best, ref pos, ref face, ref found);
+            return found;
+        }
+
         /// Can a turret facing `face` (zero: free-standing, any way) aim at `to` from `from`? A wall turret turns 75 degrees either side of straight out.
         public static bool InArc(V2 from, V2 face, V2 to)
         {
@@ -419,6 +438,8 @@ namespace Arena
         {
             var list = new List<RoomTrap>();
             var turned = CellLayouts.TurnedOf(plan);
+            if (turned.SetTraps.Length > 0)
+                return SetTrapsOf(turned.SetTraps, (cx + cy) & 1);
             var slots = turned.Traps;
             var sizeRng = new DetRandom(cx * 40503 ^ cy * 69069 ^ 0x1b873593);
             var rng = new DetRandom(cx * 83492791 ^ cy * 2654435 ^ 0x2545f491);
@@ -463,6 +484,23 @@ namespace Arena
                     plates.Add(p);
                     list.Add(new RoomTrap { Pos = new V2(p[0], p[1]), Kind = kind.Value, HalfX = p[2], HalfY = p[3], Phase = phase });
                 }
+            }
+            return list;
+        }
+
+        /// A layout's hand-set traps (`CellLayout.SetTraps`, turned): exactly as set, no roll. A spike plate's phase is the one set,
+        /// the other way round in every other cell (as rolled ones are).
+        public static List<RoomTrap> SetTrapsOf(int[][] set, int cellPhase)
+        {
+            var list = new List<RoomTrap>();
+            foreach (var s in set)
+            {
+                var kind = (TrapKind)s[0];
+                if (kind == TrapKind.Turret)
+                    list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), Kind = kind });
+                else
+                    list.Add(new RoomTrap { Pos = new V2(s[1] + s[3] / 2f, s[2] + s[4] / 2f), Kind = kind, HalfX = s[3] / 2f, HalfY = s[4] / 2f,
+                        Phase = kind == TrapKind.Spike ? (byte)((s[5] + cellPhase) & 1) : (byte)0 });
             }
             return list;
         }
