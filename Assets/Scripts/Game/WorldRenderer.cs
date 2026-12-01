@@ -1330,6 +1330,8 @@ namespace Arena
         {
             V2 dir = V2.FromAngle(me.Aim);
             V2 from = me.Disp + dir * (me.Def.BodyR + 8f);
+            if (Game.IsFlameStream(me.Weapon.Id))
+                from = FtNozzleAt(me, me.Aim);  // from the drawn nozzle, under the stream (FlameStreamLook.cs)
             // Out to the crosshair, but never past where your shots (or swings) stop.
             float range = Mathf.Max(game.WeaponRange(me) - me.Def.BodyR - 8f, 20f);
             float toCursor = cursor.DistanceTo(me.Disp) - me.Def.BodyR - 8f;
