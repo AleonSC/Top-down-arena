@@ -17,7 +17,7 @@ namespace Arena
         public static float PreviewDashBurst = -1f;  // the preview's DASHBURST=<s>: a dash burst that old
 
         const float FloorViewPad = 96f;  // DrawFloorGrid's cut round the view: more than a line ever bends
-        const float FloorSeg = 16f, FloorR = 120f, FloorPush = 9f, FloorDrag = 0.035f;
+        const float FloorSeg = 25f, FloorR = 120f, FloorPush = 9f, FloorDrag = 0.035f;
         float FloorStep = RoomTraps.Tile;  // the grid's square: the world's 50 px, or a grid piece's cell's own (CellLayouts.Square) while DrawRoomFloor draws one
 
         struct FloorPull { public V2 Pos, Vel; public Rgba Col; }
@@ -296,8 +296,8 @@ namespace Arena
 
         V2 FloorRigidOff(V2 at, V2 off)
         {
-            if (off.X == 0f && off.Y == 0f || floorRigid.Count == 0)
-                return at + off;
+            if (off.X * off.X + off.Y * off.Y < 0.0625f || floorRigid.Count == 0)
+                return at + off;  // (under a quarter pixel: nothing to see, so no wall check)
             return at + off * FloorGive(at.X, at.Y);
         }
 
