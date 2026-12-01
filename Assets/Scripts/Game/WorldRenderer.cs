@@ -628,16 +628,8 @@ namespace Arena
                 Line(m + new V2(-6f, -6f), m + new V2(5f, 5f), 3f, shade);  // the knife, stuck in the ground
                 Line(m + new V2(-8f, -3f), m + new V2(-3f, -8f), 2f, shade.WithAlpha(0.8f));
             }
-            if (p.Weapon.Id == WeaponId.IceShards && p.Orbiters > 0)  // Ice Shards waiting in orbit
-            {
-                for (int i = 0; i < p.Orbiters; i++)  // ice shards circling you, each tumbling a little round its own centre
-                {
-                    V2 at = Game.OrbiterPos(p.Disp, i, p.Orbiters, game.AnimT), d = (at - p.Disp).Normalized();
-                    V2 pt = (d.Orthogonal() * Mathf.Cos(Mathf.Sin(t * 2f + i) * 0.5f) + d * Mathf.Sin(Mathf.Sin(t * 2f + i) * 0.5f)).Normalized();  // the tangent, rocking
-                    Circle(at, 6f, IceCol.WithAlpha(0.25f), 8);
-                    IceShard(at, pt, 7f, 2.8f, 1f);
-                }
-            }
+            if (p.Weapon.Id == WeaponId.IceShards && p.Orbiters > 0)  // Ice Shards waiting in orbit, or spinning (IceShardSpinLook.cs)
+                DrawIceOrbit(p, t);
             if (p.Weapon.Id == WeaponId.Lightbringer && p.Light > 0)  // the light gauge: pips filling round you, a halo once it's full
             {
                 bool full = p.Light >= Game.LightMax;

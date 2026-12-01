@@ -279,6 +279,7 @@ namespace Arena
                 TickFlameStreamSounds();  // the streams' loop, the taps' waves, the balls forming and bursting (FlameStreamLook.cs)
             else
                 sounds?.SetFtLoop(Sfx.None, 0f, 1f);
+            TickIceSpinSound(heard);  // Ice Shards' Shard Spin whirl (IceShardSpinLook.cs)
             if (heard)
                 TickGaleWallSounds();  // Gale Wall's cast, catches, chime, unleash and hum (GaleWallLook.cs; before TickArcLockSounds, which marks effects heard)
             if (heard)
