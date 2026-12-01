@@ -94,8 +94,8 @@ namespace Arena
             { WeaponId.OrbitShards, 122f },
             { WeaponId.GlyphStylus, 38f },
             { WeaponId.DancingBlades, 117f },
-            { WeaponId.RiftOrb, 64f },
-            { WeaponId.Grimoire, 58f },
+            { WeaponId.RiftOrb, 95f },
+            { WeaponId.Grimoire, 93f },
         };
     }
 }

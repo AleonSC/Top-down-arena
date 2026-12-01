@@ -18,8 +18,8 @@ namespace Arena
         public const int GrBolt = 0, GrArc = 1, GrNova = 2, GrPages = 3, GrHeldBit = 4;
         public const float GrBoltSpeed = 820f, GrBoltLife = 0.55f, GrFan = 0.12f;
         public const int GrBoltPierce = 2, GrArcJumps = 2;
-        public const float GrArcDmg = 20f, GrArcPick = 120f, GrArcReach = 440f, GrArcHop = 120f;
-        public const float GrNovaR = 90f, GrNovaDmg = 24f, GrNovaShove = 30f, GrNovaEcho = 0.15f, GrNovaStep = 1.35f;
+        public const float GrArcDmg = 34f, GrArcPick = 120f, GrArcReach = 440f, GrArcHop = 120f;
+        public const float GrNovaR = 90f, GrNovaDmg = 30f, GrNovaShove = 30f, GrNovaEcho = 0.15f, GrNovaStep = 1.35f;
         public const float GrHeldMult = 0.6f, GrHover = 36f, GrFlip = 4f;
 
         public static readonly string[] GrPageNames = { "Bolt", "Chain arc", "Nova" };

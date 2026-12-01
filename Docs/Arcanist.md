@@ -43,18 +43,18 @@ statue takes 50% from stray shots.
 
 The DPS Arcanist's two locked weapon keys, now open. Decided Dec 1: 2 orbs out at once, the pull takes regular enemies and only
 slows heavy ones, Alt holds the Grimoire's page; the Singularity Orb was renamed **Rift Orb** (the Singularity is the wave-40
-boss). Numbers are first guesses, raised after a DPS measure (single target: Rift Orb 64, Grimoire 58; both are crowd weapons).
+boss). Numbers are first guesses, raised after a DPS measure, then raised again on the owner's ask (single target: Rift Orb 95, Grimoire 93; Dancing Blades 117).
 
 **Rift Orb** (`Core/RiftOrb.cs`). Fire (0.8 s) lobs an orb at the cursor (420 px/s, up to 380 px). Where it lands it opens
 for 4 s as a 60 px well (area cards widen it) that pulls in regular enemies (170 px/s), slows heavy ones by 40%, leaves bosses
-be, and grinds everything inside for 12 a second. 2 orbs at most: a 3rd shot collapses the oldest. **Alt** collapses every orb
-you have out: 30 damage, +8 for each enemy inside (up to 5), in 80 px, then a shove outward. An orb whose time runs out
+be, and grinds everything inside for 20 a second. 2 orbs at most: a 3rd shot collapses the oldest. **Alt** collapses every orb
+you have out: 45 damage, +8 for each enemy inside (up to 5), in 80 px, then a shove outward. An orb whose time runs out
 collapses at half. Each extra projectile: +1 orb out, and every orb 20% stronger. Bots collapse with 3 enemies inside (2 when
 in danger). Each orb is a zone (no protocol field).
 
 **Grimoire** (`Core/Grimoire.cs`). A spellbook companion at your shoulder; the page lives in the book (`Minion.Stacks`). Each
-Fire (0.25 s) casts the open page, then turns to the next: **Bolt** (piercing bolt, 26, 2 pierces) → **Chain arc** (the enemy
-nearest the cursor for 20, then 2 jumps within 120 px) → **Nova** (90 px ring round you, 24, a small shove). **Alt** holds
+Fire (0.25 s) casts the open page, then turns to the next: **Bolt** (piercing bolt, 40, 2 pierces) → **Chain arc** (the enemy
+nearest the cursor for 34, then 2 jumps within 120 px) → **Nova** (90 px ring round you, 30, a small shove). **Alt** holds
 the page: Fire repeats it at 60% until Alt again. Each extra projectile: Bolt +1 bolt (fanned), Chain +1 jump, Nova +1 ring
 (wider, 0.15 s later). Bots hold the Nova when 3 enemies are within 90 px.
 

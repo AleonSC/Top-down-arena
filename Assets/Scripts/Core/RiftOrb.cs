@@ -18,7 +18,7 @@ namespace Arena
     {
         public const float RiftFly = 420f, RiftReach = 380f, RiftFlyR = 11f, RiftR = 60f, RiftTime = 4f, RiftPull = 170f, RiftPullBand = 24f;
         public const float RiftHeavySlow = 0.6f, RiftTick = 0.25f, RiftExtraPower = 0.2f;
-        public const float RiftBurst = 80f, RiftBurstDmg = 30f, RiftBurstPer = 8f, RiftShove = 45f, RiftFizzle = 0.5f;
+        public const float RiftBurst = 80f, RiftBurstDmg = 45f, RiftBurstPer = 8f, RiftShove = 45f, RiftFizzle = 0.5f;
         public const int RiftMax = 2, RiftBurstPerMax = 5;
 
         readonly List<Zone> riftMine = new List<Zone>();

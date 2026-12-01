@@ -76,11 +76,11 @@ namespace Arena
                 Desc = "Primary Fire: Launch a floating sword that cuts, dances on the enemy, then returns.\n\nAlternative Fire: Call every sword home at once, cutting on the way.",
                 ExtraDesc = "+1 blade" },
             new WeaponDef { Id = WeaponId.RiftOrb, BotAlt = RiftOrbBotAlt, Range = (g, p, w, x) => RiftReach * PierceReach(p), Kit = Kit.Arcanist, Role = Role.Dps, Choice = 1, Speed = RiftFly, Life = RiftReach / RiftFly,
-                Damage = 12f, FireInterval = 0.8f, BotRange = 320f, Name = "Rift Orb", Sound = Sfx.RiftOrbLob,  // Damage: the well's grind each second (RiftOrb.cs)
+                Damage = 20f, FireInterval = 0.8f, BotRange = 320f, Name = "Rift Orb", Sound = Sfx.RiftOrbLob,  // Damage: the well's grind each second (RiftOrb.cs)
                 Desc = "Primary Fire: Lob an orb that opens a rift where it lands, pulling enemies in and grinding them for 4 s. Two can be out at once.\n\nAlternative Fire: Collapse every orb at once, harder for each enemy caught inside.",
                 ExtraDesc = "+1 orb out at once, and every orb 20% stronger" },
             new WeaponDef { Id = WeaponId.Grimoire, BotAlt = GrimoireBotAlt, Range = (g, p, w, x) => GrBoltSpeed * GrBoltLife, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 2, Speed = GrBoltSpeed, Life = GrBoltLife,
-                Damage = 26f, FireInterval = 0.25f, BotRange = 360f, Companion = MinionKind.Grimoire, CompanionCount = 1, Name = "Grimoire", Sound = Sfx.GrimoireBolt,  // Damage: the Bolt page (Grimoire.cs)
+                Damage = 40f, FireInterval = 0.25f, BotRange = 360f, Companion = MinionKind.Grimoire, CompanionCount = 1, Name = "Grimoire", Sound = Sfx.GrimoireBolt,  // Damage: the Bolt page (Grimoire.cs)
                 Desc = "Primary Fire: Cast the open page of your spellbook, then turn to the next: a piercing Bolt, a Chain arc that jumps between enemies, then a Nova round you.\n\nAlternative Fire: Hold the open page so every cast repeats it, at 60% damage; again to let go.",
                 ExtraDesc = "Bolt +1 bolt, Chain +1 jump, Nova +1 ring" },
         };
