@@ -1,6 +1,6 @@
 # Move swaps: cards that replace the Dodge and the Parry
 
-Status: **steps 1-2 built** (Phase Shift and Bubble, protocol 589, Dec 1, 2026); steps 3-6 to do. Owner picked four cards:
+Status: **steps 1-3 built** (Phase Shift and Bubble, protocol 589; the weapons' perfect-parry cards, Dec 1, 2026); steps 4-6 to do. Owner picked four cards:
 **Grapple** and **Phase Shift** (Dodge), **Magnet** and **Bubble** (Parry).
 
 ## Decisions (owner, Dec 1)
@@ -46,7 +46,7 @@ Status: **steps 1-2 built** (Phase Shift and Bubble, protocol 589, Dec 1, 2026);
 
 1. ~~Core: the card defs, pool rules, wire, protocol bump; suite `moveswaps`.~~ Done.
 2. ~~Phase Shift and Bubble: logic, look, sounds, previews.~~ Done.
-3. Weapons' perfect-parry bonuses move to Rare weapon cards (Rime Counter, Faith fill, Counter Hammer, Fuma Reversal).
+3. ~~Weapons' perfect-parry bonuses move to Rare weapon cards~~ Done: Rime Counter (Frost Lance), Steadfast Faith (Vowguard), Counter Hammer (Arc Knuckles), Star Thief (Fuma Shuriken: only the kept star; Reversal and the star catch happen on raising the parry, not on a perfect one, so they stay).
 4. Grapple: the hook, reel, yank; look and sounds; previews.
 5. Magnet: orbit, fling; look and sounds; previews.
 6. Bots (they don't treat the swaps specially yet), Training drills with a swap held, wiki entries.

@@ -107,6 +107,8 @@ namespace Arena
                 Apply = s => { s.SurgeRate += 0.25f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Flamethrower }, MaxStacks = 2, Name = "Napalm", Desc = "The Flamethrower's stream reaches 15% farther, and its burn is 40% hotter",
                 Apply = s => { s.FlameReachMult += 0.15f; s.FlameBurnMult += 0.4f; } },
+            new UpgradeDef { ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FrostLance }, MaxStacks = 1, Name = "Rime Counter", Desc = "A perfect parry primes the Frost Lance's Rime Counter: the next step skips its wind-up and adds one more chill",
+                Apply = s => s.RimeCounter = true },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FrostLance }, MaxStacks = 2, Name = "Glacier", Desc = "The Frost Lance reaches 20% farther, and its freezes last 0.6 s longer",
                 Apply = s => { s.IceReachMult += 0.2f; s.IceFreezeBonus += 0.6f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.StormHammer }, MaxStacks = 2, Name = "Forked Thunder", Desc = "The Storm Hammer's lightning arcs to 1 more enemy, and its arcs hit 40% harder",

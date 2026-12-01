@@ -127,5 +127,33 @@ static partial class Program
             step(30);
         }
         Check(me.ParryBroken > 0f && !Game.BubbleOn(me), "the dome breaks once it has soaked 60");
-    }
+            // Step 3: weapons get no perfect-parry bonus by default; each comes back as a Rare card for that weapon (and leaves with Bubble).
+        var bonus = new[] {
+            new { Card = "Rime Counter", Weapon = WeaponId.FrostLance, Call = "PrimeRime" },
+            new { Card = "Steadfast Faith", Weapon = WeaponId.Vowguard, Call = "ArmVgFaith" },
+            new { Card = "Counter Hammer", Weapon = WeaponId.ArcKnuckles, Call = "ArmKnuckleCounter" },
+            new { Card = "Star Thief", Weapon = WeaponId.FumaShuriken, Call = "FumaSteal" } };
+        foreach (var x in bonus)
+        {
+            var u = Upgrades.All[Card(x.Card)];
+            Check(u.Rarity == Rarity.Rare && u.Weapons != null && u.Weapons.Length == 1 && u.Weapons[0] == x.Weapon && u.ShieldCard && !Game.SwapAvailable(u, bubble),
+                x.Card + " is a Rare card for its weapon only, and leaves the pool with Bubble");
+            var p = ally;
+            p.Taken.Clear();
+            p.Weapon = Defs.WeaponOf(x.Weapon);
+            recalc.Invoke(g, new object[] { p });
+            p.Weapon = Defs.WeaponOf(x.Weapon);
+            p.FumaStance = 1; p.FumaMinis = 0; p.FumaMiniFrom.Clear(); p.FlRime = false; p.VgFaith = 0; p.KnuckleArmed = false;
+            Func<bool> got = () => p.FlRime || p.VgFaith > 0 || p.KnuckleArmed || p.FumaMinis > 0;
+            var m = typeof(Game).GetMethod(x.Call, bf);
+            object[] args = x.Call == "FumaSteal" ? new object[] { p, new Bullet { Kind = Defs.SmallShot } } : new object[] { p };
+            m.Invoke(g, args);
+            bool without = got();
+            p.Taken.Add(Card(x.Card));
+            recalc.Invoke(g, new object[] { p });
+            p.Weapon = Defs.WeaponOf(x.Weapon);
+            m.Invoke(g, args);
+            Check(!without && got(), x.Card + ": a perfect parry gives the " + x.Weapon + " its bonus only with the card");
+        }
+}
 }

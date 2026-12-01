@@ -8,7 +8,7 @@ namespace Arena
     ///   - Rocket: the Rocket Dash and its chain (Flurry, Grab & Throw, Rocket Punch; ArcKnucklesChain.cs) on Fire, one move a click,
     ///     with no windows to hit: KnuckleRocketIdle without a click and it's back to the dash.
     ///   - Parry: raising it cancels a punch still winding up and sends the stance back to its first move (ResetAttackChains). A
-    ///     perfect parry also arms the Counter Hammer (Player.KnuckleArmed): the next click, in either stance, is a gold ground slam.
+    ///     perfect parry with the Counter Hammer card also arms it (Player.KnuckleArmed): the next click, in either stance, is a gold ground slam.
     ///     It fades after KnuckleArmTime unused.
     /// Each punch is one effect (FxKind.KnuckleStep, its Radius = id * 10 + its look: 1 a jab, 2 a cross, 3 the Pin Punch, 4 the Quake
     /// Punch, 5 the Counter Hammer), each dash and lunge one (FxKind.KnuckleDash), drawn from their age (Game/ArcKnucklesLook.cs).
@@ -97,8 +97,8 @@ namespace Arena
         /// Host: a perfect parry with the Arc Knuckles out arms the Counter Hammer (from ParryHit, Parry.cs).
         void ArmKnuckleCounter(Player p)
         {
-            if (p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed)
-                return;
+            if (p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed || !p.Stats.CounterHammer)
+                return;  // (only with the Counter Hammer card: Docs/MoveSwaps.md)
             if (!p.KnuckleArmed)
                 BroadcastSound(Sfx.KnuckleArm);
             p.KnuckleArmed = true;

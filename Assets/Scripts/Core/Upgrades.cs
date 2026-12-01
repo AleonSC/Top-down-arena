@@ -419,6 +419,7 @@ namespace Arena
         public bool ParryNoSlow;
         public DodgeKind Dodge;  // a move swap card (MoveSwaps.cs): what the Dodge key does
         public ParryKind Parry;  // ...and the Parry key
+        public bool RimeCounter, SteadfastFaith, CounterHammer, StarThief;  // weapons' perfect-parry cards (Docs/MoveSwaps.md step 3): Frost Lance, Vowguard, Arc Knuckles, Fuma Shuriken
         public float IronBonus, IronDelayCut, IronRegenMult = 1f;  // Ironhide cards (Ironhide.cs): Iron Plates, Quick Refit
         public bool SharedPlating;  // ...and Shared Plating
 
