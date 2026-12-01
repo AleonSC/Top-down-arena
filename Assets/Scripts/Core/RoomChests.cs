@@ -10,7 +10,7 @@ namespace Arena
         public static int RoomChestChance = 30;  // percent (a field: tests set it): a placed piece or opened mystery room holds a chest
         /// Percent (a field: tests set it): a placed piece or opened mystery room also holds a Gadget chest, rolled apart from its room chest
         /// (owner Nov 30: gadgets come only from chests now, no kill drops).
-        public static int GadgetChestChance = 35;
+        public static int GadgetChestChance = 25;
 
         /// How often each ChestKind turns up (by ChestKind order: Upgrade, Gold, Vector, Relic, Piece, Buildable, Gadget): the better the chest, the rarer.
         public static readonly int[] RoomChestWeights = { 8, 30, 25, 3, 16, 10, 8 };
