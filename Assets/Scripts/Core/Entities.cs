@@ -1252,6 +1252,7 @@ namespace Arena
         public byte PackKills;                        // Wolf Whistle: kills towards the next wolf (replicated; WolfPack.cs)
         public bool PackStarted;                      // host: the Wolf Whistle's starting wolves came
         public int Orbiters;                          // Ice Shards: shards circling you, waiting for an enemy (replicated)
+        public bool ShardSpin;                        // Ice Shards: Alt held, the orbit spinning as a contact ring (replicated; IceShardSpin.cs)
         public float LaunchCd;                        // host: until the next one launches
         public int NeedleN;                           // Acupuncture Needles in you, each healing over time (replicated: drawn in your body)
         public float NeedleT;                         // until they fall out (replicated); each new one renews it
