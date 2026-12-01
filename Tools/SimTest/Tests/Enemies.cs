@@ -334,7 +334,7 @@ static partial class Program
                 Run(s, dt, 1);
                 Check(s[0].Game.State == MatchState.Victory && s[1].Game.State == MatchState.Victory, "beating The Eclipse at wave 50 wins the game on both screens");
                 s[0].Game.ContinueEndless();
-                Run(s, dt, 12, () => s[1].Game.Wave > 50 && s[1].Game.State == MatchState.Fighting);
+                Run(s, dt, Game.AutoReadyCountdown + 8f, () => s[1].Game.Wave > 50 && s[1].Game.State == MatchState.Fighting);
                 Check(s[1].Game.Endless && s[1].Game.Wave == 51, "endless mode carries on past wave 50");
                 s[0].Leave(""); s[1].Leave("");
                 continue;
