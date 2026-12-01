@@ -353,6 +353,9 @@ namespace Arena
         public float CrushGripMult = 1f, CrushSlamMult = 1f;               // Telekinetic Crush: Crushing Will
         public float RuinBonusTime, RuinSplashMult = 1f;                   // Sigil of Ruin: Deep Mark
         public float PhaseRuneMult = 1f, PhaseRuneWide = 1f;               // Phase Step: Unstable Rune
+        public float GraspHitMult = 1f, GraspBurstMult = 1f;               // Kinetic Grasp: Heavy Knot
+        public float ArcTetherReach = 1f, ArcTetherHeal = 1f;              // Arcane Tether: Soul Anchor
+        public float PsBonusTime, PsSiphonMult = 1f;                       // Possess: Deep Possession
         public int FireflyHopBonus; public float StaffSpriteHealMult = 1f; // Sprite Staff: Wildfire Seeds
         public float RootReachMult = 1f, RootHealMult = 1f;                // Treant Rod: Deep Roots
         public float TakedownMult = 1f, TakedownStunBonus;                 // Wolf Whistle: Alpha Pack

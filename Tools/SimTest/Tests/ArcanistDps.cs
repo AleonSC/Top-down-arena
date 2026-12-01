@@ -117,7 +117,13 @@ static partial class Program
         me.Taken.Add(Array.FindIndex(Upgrades.All, u => u.Name == "Crushing Will"));
         recalc.Invoke(g, new object[] { me });
         Check(Math.Abs(me.Stats.CrushGripMult - 1.2f) < 0.001f && Math.Abs(me.Stats.CrushSlamMult - 1.3f) < 0.001f, "Crushing Will: Telekinetic Crush's grip 20% wider, its slam 30% harder");
-        foreach (var ab in new[] { AbilityId.TelekineticCrush, AbilityId.SigilOfRuin, AbilityId.PhaseStep })
+        // Heavy Knot (Kinetic Grasp) and Soul Anchor (Arcane Tether): their stats.
+        me.Taken.Add(Array.FindIndex(Upgrades.All, u => u.Name == "Heavy Knot"));
+        me.Taken.Add(Array.FindIndex(Upgrades.All, u => u.Name == "Soul Anchor"));
+        recalc.Invoke(g, new object[] { me });
+        Check(Math.Abs(me.Stats.GraspHitMult - 1.3f) < 0.001f && Math.Abs(me.Stats.GraspBurstMult - 1.25f) < 0.001f, "Heavy Knot: Kinetic Grasp's knot 30% harder, its burst 25% wider");
+        Check(Math.Abs(me.Stats.ArcTetherReach - 1.25f) < 0.001f && Math.Abs(me.Stats.ArcTetherHeal - 1.4f) < 0.001f, "Soul Anchor: Arcane Tether reaches 25% farther, heals 40% more");
+        foreach (var ab in new[] { AbilityId.TelekineticCrush, AbilityId.SigilOfRuin, AbilityId.PhaseStep, AbilityId.KineticGrasp, AbilityId.ArcaneTether, AbilityId.Possess })
             Check(Upgrades.All.Count(u => u.RequiresAbility == ab && u.Rarity == Rarity.Rare) == 1, ab + " has a Rare card");
 
         foreach (var x in s) x.Leave("");

@@ -163,6 +163,12 @@ namespace Arena
         /// class's list (Docs/UpgradePools.md).
         internal static readonly UpgradeDef[] ArcanistCards =
         {
+            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.KineticGrasp, MaxStacks = 2, Name = "Heavy Knot", Desc = "Kinetic Grasp's thrown knot hits 30% harder and bursts 25% wider",
+                Apply = s => { s.GraspHitMult += 0.3f; s.GraspBurstMult += 0.25f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.ArcaneTether, MaxStacks = 2, Name = "Soul Anchor", Desc = "Arcane Tether reaches 25% farther and heals 40% more",
+                Apply = s => { s.ArcTetherReach += 0.25f; s.ArcTetherHeal += 0.4f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Possess, MaxStacks = 2, Name = "Deep Possession", Desc = "Possess lasts 1.5 s longer and its siphon heals 30% more",
+                Apply = s => { s.PsBonusTime += 1.5f; s.PsSiphonMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.TelekineticCrush, MaxStacks = 2, Name = "Crushing Will", Desc = "Telekinetic Crush's grip is 20% wider and its slam hits 30% harder",
                 Apply = s => { s.CrushGripMult += 0.2f; s.CrushSlamMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SigilOfRuin, MaxStacks = 2, Name = "Deep Mark", Desc = "Sigil of Ruin's mark lasts 2 s longer and its burst reaches 30% wider",
@@ -1030,7 +1036,7 @@ namespace Arena
         /// The thrown knot lands: each held enemy and everything within the burst is hurt, knocked out from the middle and stunned.
         void BurstGrasp(GraspRun r, Player p, float knotR)
         {
-            float dmg = GraspHit * p.Stats.DmgMult * r.Power, reach = r.Mastered ? GraspBurstMastered : GraspBurst;
+            float dmg = GraspHit * p.Stats.DmgMult * p.Stats.GraspHitMult * r.Power, reach = (r.Mastered ? GraspBurstMastered : GraspBurst) * p.Stats.GraspBurstMult;  // (Heavy Knot: harder, wider)
             foreach (var e in AllFoes(by: p.Id))
             {
                 bool held = r.Held.Contains(e.Id);
@@ -1186,7 +1192,7 @@ namespace Arena
         {
             Player ally = null;
             foreach (var q in Players.Values)
-                if (q.Id != p.Id && q.Pos.WithinReach(p.Pos, TetherRange + q.Def.BodyR) && (ally == null || q.Pos.DistanceSq(target) < ally.Pos.DistanceSq(target)))
+                if (q.Id != p.Id && q.Pos.WithinReach(p.Pos, TetherRange * p.Stats.ArcTetherReach + q.Def.BodyR) && (ally == null || q.Pos.DistanceSq(target) < ally.Pos.DistanceSq(target)))
                     ally = q;
             if (ally == null)
             {
@@ -1206,7 +1212,7 @@ namespace Arena
                     KnockPlayer(ally, path / dist, dist);
             }
             ally.InvulnT = Math.Max(ally.InvulnT, time + 0.4f);
-            Heal(ally, TetherHeal * castPower * (castMastered ? 2f : 1f), p);
+            Heal(ally, TetherHeal * castPower * (castMastered ? 2f : 1f) * p.Stats.ArcTetherHeal, p);  // (Soul Anchor: more)
             BroadcastFx(FxKind.Link, p.Pos, ally.Pos, Kits.Get(ZoneKind.SanctumSigil).Color, 0f, time + 0.25f, Sfx.ArcaneTetherPull);
             BroadcastFx(FxKind.Ring, dest, Kits.Get(ZoneKind.SanctumSigil).Color, 36f, 0.35f, Sfx.None);
         }
