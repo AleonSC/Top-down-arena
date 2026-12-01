@@ -349,6 +349,7 @@ namespace Arena
             Remaining = 0;
             Players.Clear();
             Away.Clear();  // (Rejoin.cs)
+            ForgetSnapAcks(-1);
             Enemies.Clear();
             Bullets.Clear();
             ClearRedVolleys();  // (RedVolley.cs)
@@ -401,6 +402,7 @@ namespace Arena
         public void OnPeerLeft(int id)
         {
             HoldSeat(id);  // mid-run: their character waits for them to join again (Rejoin.cs)
+            ForgetSnapAcks(id);
             if (Paused && PausedBy == id)
                 SetPaused(id, false);  // (whoever paused is gone: nobody else could see why it's stopped)
             Players.Remove(id);
@@ -1653,6 +1655,7 @@ namespace Arena
                 w.Write(me.Sprint);  // the Dodge's sprint, for the others' wake (Dodge.cs)
                 w.Write(Bot);
                 w.Write(me.KnuckleSteer);  // the Arc Knuckles' click wheel (ArcKnucklesBrawl.cs)
+                w.Write(snapClockSeen);  // the last snapshot we applied: the host holds snapshots back while we're behind (GameNet.cs SnapshotBehind)
                 w.Flush();
                 session.SendToHost(inputBuf.GetBuffer(), (int)inputBuf.Length);
             }

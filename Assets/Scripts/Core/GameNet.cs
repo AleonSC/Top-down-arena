@@ -22,6 +22,9 @@ namespace Arena
             byte sprint = r.ReadByte();
             bool bot = r.ReadBoolean();
             byte steer = r.ReadByte();
+            float acked = r.ReadSingle();  // the host clock of the last snapshot this guest applied (SnapshotBehind)
+            if (Finite(acked))
+                snapAcked[peer] = acked;
             Player p;
             if (!Players.TryGetValue(peer, out p))
                 return;
@@ -160,6 +163,59 @@ namespace Arena
                 ForgetSentCoins();  // a guest behind on its link skipped this one: the next carries every coin, not just the changes
         }
 
+        /// Host: a guest whose link is this far behind (the newest snapshot sent to them against the newest they say they
+        /// applied, in host-clock seconds) skips snapshots until they catch up, so a slow link shows a fresh state a
+        /// moment late instead of a queue of stale ones seconds late. Generous enough for a 250 ms round trip.
+        public const float SnapAckLag = 0.3f;
+        readonly Dictionary<int, float> snapAcked = new Dictionary<int, float>();   // host: per guest, the clock they last acknowledged
+        readonly Dictionary<int, float> snapSentAt = new Dictionary<int, float>();  // host: per guest, the clock of the last snapshot sent to them
+        float snapClockSeen;  // a guest: the clock of the last snapshot applied, sent back with each input
+
+        /// Host (Net.StateBehind, asked per guest as a snapshot goes out): true skips this snapshot for them. A guest who
+        /// hasn't acknowledged any snapshot of this run yet (0, or a clock from before it) is never held back.
+        internal bool SnapshotBehind(int peer)
+        {
+            float acked, sent;
+            if (snapAcked.TryGetValue(peer, out acked) && acked > 0f && snapSentAt.TryGetValue(peer, out sent) && sent - acked > SnapAckLag)
+                return true;
+            snapSentAt[peer] = hostClock;
+            return false;
+        }
+
+        /// Host: forget a guest's snapshot acknowledgements (they left, or a new run starts).
+        void ForgetSnapAcks(int peer)
+        {
+            if (peer < 0)
+            {
+                snapAcked.Clear();
+                snapSentAt.Clear();
+                return;
+            }
+            snapAcked.Remove(peer);
+            snapSentAt.Remove(peer);
+        }
+
+        /// A guest: the most an enemy shot is moved on when it arrives (seconds of flight), however bad the round trip.
+        public const float ShotLeadMax = 0.2f;
+
+        /// A guest: move a new enemy shot on by one round trip. It reached us half a round trip after the host fired it,
+        /// and the position we send back reaches the host half a round trip later, when the host checks it against the
+        /// shot: drawn one round trip ahead, the shot is where the host will judge it, so a shot dodged on our screen is
+        /// dodged on the host's too (instead of hitting from about 24 px behind at 80 ms and 300 px/s).
+        void LeadEnemyShot(Bullet b)
+        {
+            float lead = Math.Min(ShotLeadMax, Math.Max(0f, PingMs / 1000f));
+            const float step = 1f / 60f;
+            for (float t = lead; t > 0f && b.Life > 0f; t -= step)
+            {
+                float dt = Math.Min(step, t);
+                if (b.AngVel != 0f)
+                    b.Vel = b.Vel.Rotated(b.AngVel * dt);
+                b.Pos += b.Vel * dt;
+                b.Life -= dt;
+            }
+        }
+
         byte[] snapPacked = new byte[4096];  // the snapshot as sent (SendSnapshot), and as received, unpacked (ReadPackedSnapshot)
         byte[] snapUnpacked = new byte[4096];
         MemoryStream snapIn;
@@ -257,6 +313,8 @@ namespace Arena
                             SetBallCharge(b, charge);  // a Fireball, Waterball or Earthball's size (BallCharge.cs)
                         if ((flags & 32) != 0)
                             SetSwirl(b, vel.Angle - MathX.Pi / 2f);  // it swirls round its owner, starting where it is
+                        else if (owner == 0 && Defs.IsEnemyShot(kind))
+                            LeadEnemyShot(b);  // drawn where the host will judge it against us (lag compensation)
                     }
                     break;
                 }
@@ -457,7 +515,10 @@ namespace Arena
             float clock = hostClock;
             s.Float(ref clock);  // the host's tick clock: spike plates and the Relic Gauntlet's lasers keep time by it (RelicGauntlet.cs)
             if (s.Reading && !IsHost)
+            {
                 relicGauntletOffset = clock - AnimT;
+                snapClockSeen = clock;  // acknowledged in our next Msg.Input (SnapshotBehind)
+            }
             s.Int(ref Score);
             s.Bool(ref Paused);
             s.Int(ref PausedBy);
