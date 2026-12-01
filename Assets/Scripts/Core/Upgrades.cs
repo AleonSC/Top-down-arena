@@ -322,7 +322,7 @@ namespace Arena
         public float BbRamMult = 1f, BbBashMult = 1f;                     // Bulwark Barrier: Iron Boss
         public float BreachKnockMult = 1f, ImpactMult = 1f;                // Lance: Breacher
         public float HalberdReachMult = 1f, HalberdSweepBonus;             // Halberd: Long Haft (sweep bonus in radians, each side)
-        public float StaffHealBonus; public int StaffExtraStacks;          // Quarterstaff: Pilgrim's Staff
+        public float StaffHealBonus, StaffGainMult = 1f;                  // Quarterstaff: Pilgrim's Staff
         public float LightGainMult = 1f, SunlanceHealMult = 1f;            // Lightbringer: Daybreak
         public float IncenseSizeMult = 1f, IncenseBonusTime;               // Censer: Thick Incense
         public float FangTimeMult = 1f, FangDmgMult = 1f;                  // Twin Blades: Whirling Sabres

@@ -12,7 +12,7 @@ namespace Arena
         public const byte Recall = 4;             // Shuriken: the stars come back
         public const byte KatanaStance = 5;       // Katana: stance
         public const byte Shove = 6;              // Bo Staff: shove
-        public const byte Jab = 7;                // Quarterstaff: jab
+        public const byte Beam = 7;               // Quarterstaff: the Lighthouse
         public const byte WhirlOff = 10;          // Kusarigama: whirl off
         public const byte HammerSlam = 11;        // Storm Hammer: slam
         public const byte Lance = 12;             // Lightbringer: lance
