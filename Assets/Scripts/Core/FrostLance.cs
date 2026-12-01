@@ -20,7 +20,7 @@ namespace Arena
     ///   Glacier longer; bosses never freeze, they only slow). A shattering hit (the Avalanche Slam, Absolute Zero's second wave)
     ///   on a frozen enemy breaks the ice for FlShatterMult x the damage (FxKind.FrostBurst Radius 1).
     ///   Parry: raising the shield cancels the step in your hands (its hits still to come never land; FxKind.FrostBreak shows
-    ///   the lance bursting) but keeps your place in the chain. A perfect parry primes the Rime Counter (Player.FlRime,
+    ///   the lance bursting) but keeps your place in the chain. A perfect parry with the Rime Counter card primes it (Player.FlRime,
     ///   replicated): the next step skips its wind-up (FlWind) and adds one more chill.
     ///   Alt (Msg.WeaponDash WeaponAlt.Zero): Absolute Zero. A ZeroCharge s charge (you move at ZeroSlow and can't attack), then a
     ///   white wave ZeroR round where you cast it: ZeroMult x the damage and ZeroChill chill (freezing all but bosses); at
@@ -208,7 +208,7 @@ namespace Arena
         /// A perfect parry with the Frost Lance out primes the Rime Counter.
         void PrimeRime(Player p)
         {
-            if (p.Weapon.Id == WeaponId.FrostLance)
+            if (p.Weapon.Id == WeaponId.FrostLance && p.Stats.RimeCounter)  // (only with the Rime Counter card)
                 p.FlRime = true;
         }
 

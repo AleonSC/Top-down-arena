@@ -7,7 +7,7 @@ namespace Arena
     ///     is out catches it straight into the Orbit stance, circling from where it was.
     ///   - Orbit stance (1, the weapon-action key): the star circles you at FumaOrbitR and cuts what it passes, small enemy bullets too. Fire Lashes it out
     ///     across your aim (one way, then back), and every third press is the Cyclone, a wide lap. Raising the parry is Reversal: the
-    ///     orbit flips and spins faster for a while, and everything in its ring is cut. A perfect parry steals the shot instead of
+    ///     orbit flips and spins faster for a while, and everything in its ring is cut. With the Star Thief card a perfect parry steals the shot instead of
     ///     sending it back: it circles you as a small star, then flies at whoever fired it.
     ///   - The circle is worked out from a clock (FumaPose): the host replicates the clock and an anchor, and each screen runs its own
     ///     copy of the clock between snapshots (Game/FumaLook.cs), so the star moves as smoothly as the mockup on every screen.
@@ -171,7 +171,7 @@ namespace Arena
         /// A perfect parry in the Orbit stance keeps the shot as a small star (instead of a needle). False: send it back as usual.
         bool FumaSteal(Player p, Bullet b)
         {
-            if (p.Weapon.Id != WeaponId.FumaShuriken || p.FumaStance != 1 || p.FumaMinis >= FumaStealCap || b.Kind == Defs.StunShot || b.Kind == Defs.TaserBolt || b.Kind == Defs.StingBolt)
+            if (p.Weapon.Id != WeaponId.FumaShuriken || !p.Stats.StarThief || p.FumaStance != 1 || p.FumaMinis >= FumaStealCap || b.Kind == Defs.StunShot || b.Kind == Defs.TaserBolt || b.Kind == Defs.StingBolt)
                 return false;
             p.FumaMiniFrom.Add(b.Shooter);
             p.FumaMinis = (byte)p.FumaMiniFrom.Count;

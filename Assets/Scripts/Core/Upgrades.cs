@@ -429,6 +429,9 @@ namespace Arena
         // Parry upgrades.
         public float ParryCapacityMult = 1f, ParryArcMult = 1f, PerfectBonus, ReflectMult = 1f, CounterFireRate, MirrorChance;
         public bool ParryNoSlow;
+        public DodgeKind Dodge;  // a move swap card (MoveSwaps.cs): what the Dodge key does
+        public ParryKind Parry;  // ...and the Parry key
+        public bool RimeCounter, SteadfastFaith, CounterHammer, StarThief;  // weapons' perfect-parry cards (Docs/MoveSwaps.md step 3): Frost Lance, Vowguard, Arc Knuckles, Fuma Shuriken
         public float IronBonus, IronDelayCut, IronRegenMult = 1f;  // Ironhide cards (Ironhide.cs): Iron Plates, Quick Refit
         public bool SharedPlating;  // ...and Shared Plating
 
@@ -507,6 +510,7 @@ namespace Arena
         public bool PicksSlot;                      // the Extra Use card: you choose the ability (1st-4th) it goes on when you pick it
         public CallingId Calling;                   // a Calling (CallingTier 1) or one of its cards (2; 3 the capstone) (Callings.cs)
         public byte CallingTier;
+        public bool ShieldCard;                     // only works with the plain parry shield: leaves the pool once you hold a Parry swap (MoveSwaps.cs)
         public Action<Stats> Apply;
         public ModId Mod;                           // the weapon mod it is (WeaponMods.cs); None for every other card
         public Dictionary<WeaponKind, KindEffect> ByKind;  // what it does instead for some kinds of weapon (WeaponMods.Kinds); a weapon's own Mods entry wins
@@ -724,7 +728,7 @@ namespace Arena
                 Apply = s => s.IronBonus += Game.IronPlatesBonus },
             new UpgradeDef { Rarity = Rarity.Uncommon, Role = Role.Tank, MaxStacks = 3, Name = "Quick Refit", Desc = "Ironhide starts refilling 0.5 s sooner and refills 25% faster",
                 Apply = s => { s.IronDelayCut += Game.IronRefitCut; s.IronRegenMult += Game.IronRefitRegen; } },
-            new UpgradeDef { Rarity = Rarity.Uncommon, MaxStacks = 2, Name = "Wide Guard", Desc = "Your parry shield covers a 30% wider arc", Apply = s => s.ParryArcMult += 0.3f },
+            new UpgradeDef { ShieldCard = true, Rarity = Rarity.Uncommon, MaxStacks = 2, Name = "Wide Guard", Desc = "Your parry shield covers a 30% wider arc", Apply = s => s.ParryArcMult += 0.3f },
 
             // Rare: ability upgrades and weapon mods
             new UpgradeDef { Rarity = Rarity.Rare, MaxStacks = UseSlots, PicksSlot = true, Name = "Extra Use", Desc = "+1 use for one ability: you choose which (1st, 2nd, 3rd or 4th)" },
@@ -741,17 +745,21 @@ namespace Arena
                 Apply = s => s.Fan += 1, ByKind = WeaponMods.Kinds(WeaponKind.Melee, new KindEffect { Desc = "Every swing also throws a sword wave, fanned out to the side. Stack it into a wall of steel" }) },
             new UpgradeDef { Rarity = Rarity.Rare, MaxStacks = 2, Name = "Piercing Rounds", Desc = "Shots pass through two more enemies. Weapons whose shots already pass through everything, or that have none, reach 15% farther instead", Apply = s => s.Pierce += 2,
                 ByKind = WeaponMods.Kinds(WeaponKind.Melee, new KindEffect { Desc = "Your swings reach 15% farther per stack, and sword waves pass through more enemies" }) },
-            new UpgradeDef { Rarity = Rarity.Rare, MaxStacks = 2, Name = "Riposte", Desc = "Perfect-parry window is 0.12 s longer and reflected shots deal double damage",
+            new UpgradeDef { ShieldCard = true, Rarity = Rarity.Rare, MaxStacks = 2, Name = "Riposte", Desc = "Perfect-parry window is 0.12 s longer and reflected shots deal double damage",
                 Apply = s => { s.PerfectBonus += 0.12f; s.ReflectMult += 1f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, MaxStacks = 2, Name = "Counterstance", Desc = "A perfect parry gives +50% fire rate for 2.5 s",
+            new UpgradeDef { ShieldCard = true, Rarity = Rarity.Rare, MaxStacks = 2, Name = "Counterstance", Desc = "A perfect parry gives +50% fire rate for 2.5 s",
                 Apply = s => s.CounterFireRate += 0.5f },
-            new UpgradeDef { Rarity = Rarity.Rare, MaxStacks = 1, Name = "Light Guard", Desc = "You don't slow down while parrying", Apply = s => s.ParryNoSlow = true },
+            new UpgradeDef { ShieldCard = true, Rarity = Rarity.Rare, MaxStacks = 1, Name = "Light Guard", Desc = "You don't slow down while parrying", Apply = s => s.ParryNoSlow = true },
 
             // Very rare: a new 2nd, 3rd or 4th ability
             new UpgradeDef { Rarity = Rarity.VeryRare, Grants = AbilityId.Shockwave, Name = "Shockwave", Desc = "New ability: a shockwave runs out from you, erasing enemy bullets and shoving enemies back" },
             new UpgradeDef { Rarity = Rarity.VeryRare, Grants = AbilityId.Overdrive, Name = "Overdrive", Desc = "New ability: double fire rate for 5 seconds" },
             new UpgradeDef { Rarity = Rarity.VeryRare, Grants = AbilityId.Blink, Name = "Blink", Desc = "New ability: teleport toward your cursor" },
             new UpgradeDef { Rarity = Rarity.VeryRare, Grants = AbilityId.Starburst, Name = "Starburst", Desc = "New ability: fire a ring of 24 heavy shots" },
+            new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 1, Name = "Phase Shift", Desc = "Your Dodge becomes Phase Shift: no dash, you turn to a ghost where you stand for 0.6 s. Shots and blows pass through you; you walk at half speed and can't shoot. 1.6 s cooldown",
+                Apply = s => s.Dodge = DodgeKind.PhaseShift },
+            new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 1, Name = "Bubble", Desc = "Your Parry becomes the Bubble: a dome all round you. Enemy shots inside it crawl at a quarter speed, melee enemies are pushed out, and it soaks 60 before it breaks. No perfect parry; you move at full speed",
+                Apply = s => s.Parry = ParryKind.Bubble },
             new UpgradeDef { Rarity = Rarity.VeryRare, Grants = AbilityId.Turret, Name = "Turret", Desc = "New ability: deploy a turret that shoots for 10 seconds" },
 
             // Legendary: unique weapon upgrades, only from killing bosses (three per boss).
@@ -1007,6 +1015,8 @@ namespace Arena
             var u = All[id];
             if (u.Unoffered)
                 return false;
+            if (!Game.SwapAvailable(u, taken))
+                return false;  // one swap per move; shield cards leave with a Parry swap (MoveSwaps.cs)
             if (u.NeedsExpanding && !c.Expanding)
                 return false;  // the vector cards are for the Expanding arena
             if (u.Weapons != null && (!c.Weapon.HasValue || Array.IndexOf(u.Weapons, c.Weapon.Value) < 0))

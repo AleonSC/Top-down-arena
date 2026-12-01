@@ -715,12 +715,14 @@ namespace Arena
                 DrawBloodMoon(p, t);
             if (p.FrenzyT > 0f)  // Alpha Call
                 Arc(p.Disp, p.Def.BodyR + 9f, 2f, new Rgba(1f, 0.5f, 0.3f, 0.7f), 16, t * 6f, MathX.Pi);
-            if (p.ParryActive)
+            if (p.ParryActive && Game.Bubbled(p))
+                DrawBubble(p, t);  // the Bubble swap card (MoveSwapsLook.cs)
+            else if (p.ParryActive)
                 DrawParryShield(p, t);
             else if (p.ParryBroken > 0f && !p.Downed)  // broken: cracked pieces until it's back
                 for (int k = 0; k < 3; k++)
                     Arc(p.Disp, p.Def.BodyR + 9f, 2f, new Rgba(1f, 0.45f, 0.45f, 0.35f), 4, p.Aim - 0.8f + k * 0.6f, 0.35f);
-            else if (p.Id == game.MyId && p.ParryHp < Game.ParryMax(p))  // lowered and refilling: your own gauge, faintly
+            else if (p.Id == game.MyId && p.ParryHp < Game.ParryMax(p) && !Game.Bubbled(p))  // lowered and refilling: your own gauge, faintly
                 DrawParryGauge(p, t, 0.4f);
             if (p.DomeT > 0f)  // Fortress: the dome (DomeLook.cs)
                 DrawFortressDome(p, t);
