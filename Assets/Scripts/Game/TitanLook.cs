@@ -128,7 +128,8 @@ namespace Arena
         void DrawTitan(Minion m, float t)
         {
             float age = m.Duration > 0f ? m.Duration - m.T : 99f;
-            V2 p = m.Disp;
+            float rallyLift = GolemRallyLift(m);  // a Golem on a Rally leap is up in the air (SummonerAltsLook.cs)
+            V2 p = m.Disp - new V2(0f, rallyLift);
             float sc = m.Scale * TitanUnit;
             float reach = m.Def.Range * m.Scale, ringR = 120f * 2f * m.Scale;
             // feet: the distance it walked since the last frame turns the stride
@@ -176,8 +177,8 @@ namespace Arena
                     TitanStone(p + V2.FromAngle(a) * dd, (8f + TH(i + 8f) * 10f) * m.Scale * (1f - crum * 0.5f), i * 4.1f, 5, 0f, 1f - crum);
                 }
 
-            if (!Game.TitanBlocking(m))
-                return;
+            if (!Game.TitanBlocking(m) || rallyLift > 0f)
+                return;  // (in the air on a Rally: no soak ring, and its fists up are the leap, not a slam to telegraph)
             // the soak ring and bar
             float g = Mathf.Clamp01(m.GuardFrac);
             Arc(p, m.Def.BlockRadius * m.Scale, 2f + 2f * g, TitanLite.Mix(TitanGlow, 0.4f).WithAlpha(0.25f + 0.35f * g), 48);

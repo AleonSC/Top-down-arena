@@ -432,7 +432,7 @@ namespace Arena
             Enemy e = null;
             if (m.GoalEnemy == 0 || !TryFoe(m.GoalEnemy, out e) || e.Hp <= 0f)
                 e = null;  // sent at a point, or its target is gone
-            if (e == null && owner.Stats.Homing > 0f && !m.Returning)
+            if (e == null && owner.Stats.Homing > 0f && !m.Returning && !WispOnNova(m))  // (a Nova's wisps fly straight: SummonerAlts.cs)
             {
                 e = NearestEnemy(m.Pos, HomingRange, by: owner.Id);  // Homing Rounds: lock onto an enemy close by instead
                 if (e != null)
