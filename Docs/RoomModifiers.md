@@ -8,5 +8,6 @@ Status: **built** (protocol 254). Owner's idea: change an existing room into a p
 - **Spending**: only in an open building round, from the build window's Room kits screen (`Msg.ExpandApply`: kit index, room index; the host
   checks `Expansion.CanRetype`). One change per room, permanent, Combat rooms only.
 - The dormant Shop/Floor rules (`FloorAt`, `FloorBonusAt`, shop-room gold) start working in a room once its kind changes.
-- Gaining a kit pops a card on every screen (`RoomKitToastLook.cs`, client-side: no message).
-- Not done: a flash when a room changes, a Gatekeeper-room source, balance numbers (kit rates and price are first guesses).
+- Gaining a kit pops a card on every screen (`RoomKitLook.cs`, client-side: no message).
+- Spending one flashes the room on every screen: the world, its new name, the build and Room kits maps (`RoomKitLook.cs`).
+- Not done: a Gatekeeper-room source, balance numbers (kit rates and price are first guesses).

@@ -273,6 +273,7 @@ namespace Arena
                     float pulse = 0.6f + 0.4f * Mathf.Sin(t * 5f);
                     RoomMapRect(p0.X, p0.Y, p1.X - p0.X, p1.Y - p0.Y, (can ? pick : ink).WithAlpha(can ? 0.35f * pulse : a.Hub ? 0.16f : 0.12f));
                     RimFrame(wd, i, M, can ? 2.5f : 1f, (can ? pick : ink).WithAlpha(0.85f));
+                    DrawKitSpentOnMap(wd, i, M);  // (RoomKitLook.cs)
                 }
                 EndUiGl();
             }
@@ -505,6 +506,7 @@ namespace Arena
                         DrawFogMapBox(p0, p1, game.FogRoomShare(ai - 1));  // an unseen room: dark, a "?" below (RoomFogLook.cs)
                     if (a.Floating || a.Sealed)  // (a built room's outline is its walls, drawn below: a rim would run across the door gaps)
                         RimFrame(wd, ai, M, 1.5f, ink.WithAlpha(0.8f * ghost));
+                    DrawKitSpentOnMap(wd, ai, M);  // a room kit just spent on it (RoomKitLook.cs)
                 }
                 DrawHoloSolids(wd, M, k, map);  // walls, fins and cover over the floors (BuildMapLook.cs)
                 foreach (var nd in game.Nodes)  // the nodes still waiting for a room built round them (claimed ones are part of their room)

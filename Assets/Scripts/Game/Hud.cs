@@ -121,7 +121,8 @@ namespace Arena
             DrawCoverPickHint();  // Deployable Cover's placing keys, or why it can't go there (DeployableCoverLook.cs)
             DrawZoomHint();      // the open Rooms map: "scroll to zoom out" (CameraZoom.cs)
             DrawGateToast(me);   // the boss gate just opened (BossGateLook.cs)
-            DrawKitToasts();     // the team just gained a room kit (RoomKitToastLook.cs)
+            DrawKitToasts();     // the team just gained a room kit (RoomKitLook.cs)
+            DrawKitSpentLabels();  // a room kit just spent: the room's new name over it (RoomKitLook.cs)
             DrawDevSpawnerTags();  // DevSpawnerLook.cs
             DrawHangoutSpawnerTags();  // the Hangout spawner you stand on: its enemy and the keys (HangoutSpawnerLook.cs)
             DrawEnemyTags();  // an enemy type's name and job for its first few sightings (EnemyTagLook.cs)

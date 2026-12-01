@@ -8,8 +8,134 @@ namespace Arena
     /// kit's name, what it does, and the team's kits as pips with the new one lit. A chime plays; it drains over
     /// KitToastTime and fades. Several at once stack (at most 3). Client-side: it watches the synced list, so no message.
     /// Preview: KITTOAST=shop,FrozenLake,... [KITAGE=<s>] (Tools/Preview/ShotRoomKit.cs).
+    /// Spending one flashes the room it changed (KitSpentTime): in the world (DrawKitSpentRoom: a wash in the new kind's
+    /// colour, a scan line, a bright rim, its new name rising off it), and on the Room kits map and the build map
+    /// (DrawKitSpentOnMap). Also client-side: a plain room's kind changing in the synced map. Preview KITSPENT=<room>[,<s>].
     public partial class ArenaApp
     {
+        public const float KitSpentTime = 1.6f;  // seconds a changed room flashes
+        readonly Dictionary<int, float> kitSpent = new Dictionary<int, float>();  // room index (into Game.Expanded) -> Time.unscaledTime it changed
+        readonly List<ExpansionRoom> kitRoomsWas = new List<ExpansionRoom>();
+        Game kitRoomsGame;
+        int kitRoomsFrame = -1;
+        internal float kitSpentAgeOverride = -1f;  // Tools/Preview: a fixed age
+
+        /// Once a frame: a room that was plain and is now a shop or a floor, same box, was just given a kit.
+        void WatchKitRooms()
+        {
+            if (kitRoomsFrame == Time.frameCount || kitSpentAgeOverride >= 0f)
+                return;
+            kitRoomsFrame = Time.frameCount;
+            var rooms = game.Expanded;
+            float now = Time.unscaledTime;
+            if (kitRoomsGame != game)
+            {
+                kitRoomsGame = game;
+                kitSpent.Clear();
+            }
+            else
+                for (int i = 0; i < rooms.Count && i < kitRoomsWas.Count; i++)
+                {
+                    ExpansionRoom o = kitRoomsWas[i], n = rooms[i];
+                    if (o.X == n.X && o.Y == n.Y && o.W == n.W && o.H == n.H && o.Kind == RoomKind.Combat && (n.Kind == RoomKind.Shop || n.Kind == RoomKind.Floor))
+                        kitSpent[i] = now;
+                }
+            kitRoomsWas.Clear();
+            kitRoomsWas.AddRange(rooms);
+        }
+
+        /// Tools/Preview: room i just took a kit, age seconds ago.
+        internal void PreviewKitSpent(int room, float age)
+        {
+            kitRoomsGame = game;
+            kitRoomsWas.Clear();
+            kitRoomsWas.AddRange(game.Expanded);
+            kitSpentAgeOverride = age;
+            kitSpent.Clear();
+            kitSpent[room] = Time.unscaledTime;
+        }
+
+        /// How far through its flash area i's room is (0 to 1), or -1 if it isn't flashing.
+        float KitSpentK(int area)
+        {
+            WatchKitRooms();
+            float born;
+            if (area < 1 || !kitSpent.TryGetValue(area - 1, out born))
+                return -1f;
+            float age = kitSpentAgeOverride >= 0f ? kitSpentAgeOverride : Time.unscaledTime - born;
+            if (age >= KitSpentTime)
+            {
+                if (kitSpentAgeOverride < 0f)
+                    kitSpent.Remove(area - 1);
+                return -1f;
+            }
+            return Mathf.Clamp01(age / KitSpentTime);
+        }
+
+        static Rgba KitRoomInk(RoomArea a) => a.Kind == RoomKind.Shop ? ShopInk : Paths.Get(a.Floor).Accent;
+
+        /// DrawRoomsFloor: one box of a room that just took a kit (area i).
+        void DrawKitSpentRoom(World wd, int i, RoomArea a)
+        {
+            float k = KitSpentK(i);
+            if (k < 0f)
+                return;
+            var ink = KitRoomInk(a);
+            float flash = (1f - k) * (1f - k);
+            FillRect(a.Min.X, a.Min.Y, a.Size.X, a.Size.Y, ink.WithAlpha(0.3f * flash));
+            if (!FxCalm)
+            {
+                float y = a.Min.Y + a.Size.Y * Mathf.Clamp01(k * 1.4f);  // the scan line: the new floor rolls in top to bottom
+                float sa = Mathf.Clamp01(1f - k * 1.4f);
+                Line(new V2(a.Min.X, y), new V2(a.Max.X, y), 9f, ink.WithAlpha(0.25f * sa));
+                Line(new V2(a.Min.X, y), new V2(a.Max.X, y), 3f, Rgba.White.WithAlpha(0.9f * sa));
+            }
+            var rim = ink.WithAlpha(0.95f * flash + 0.1f);
+            foreach (var seg in wd.Rim(i, 10f))
+                Line(seg[0], seg[1], 3f + 3f * flash, rim);
+        }
+
+        /// The HUD: a room that just took a kit says what it became, rising off its middle.
+        void DrawKitSpentLabels()
+        {
+            if (!game.ExpandingOn && kitSpentAgeOverride < 0f)
+                return;
+            var wd = game.CurrentWorld;
+            for (int i = 1; i < wd.Areas.Length; i++)
+            {
+                float k = KitSpentK(i);
+                var a = wd.Areas[i];
+                if (k < 0f || i - 1 >= game.Expanded.Count || Expansion.HeadOf(game.Expanded, i - 1) != i - 1)
+                    continue;  // (one label for a room of several boxes)
+                V2 at = ToUi(a.Mid);
+                float al = Mathf.Clamp01(k / 0.1f) * Mathf.Clamp01((1f - k) / 0.3f);
+                float rise = FxCalm ? 0f : 26f * k;
+                var ink = KitRoomInk(a).ToColor();
+                string name = a.Kind == RoomKind.Shop ? "SHOP" : Paths.Get(a.Floor).Name.ToUpperInvariant() + " FLOOR";
+                Ui.Shadowed(new Rect(at.X - 200f, at.Y - 30f - rise, 400f, 30f), name, 24, ink.WithAlpha(al));
+                Ui.Label(new Rect(at.X - 200f, at.Y - 2f - rise, 400f, 18f), "ROOM KIT SPENT", 11, new Color(1f, 1f, 1f, 0.75f * al), TextAnchor.MiddleCenter, true);
+            }
+        }
+
+        /// The Room kits map and the build map (ExpansionUi.cs), inside their GL pass: area i, just changed, flashes.
+        void DrawKitSpentOnMap(World wd, int i, System.Func<V2, V2> M)
+        {
+            float k = KitSpentK(i);
+            if (k < 0f)
+                return;
+            var a = wd.Areas[i];
+            var ink = KitRoomInk(a);
+            float flash = (1f - k) * (1f - k);
+            V2 p0 = M(a.Min), p1 = M(a.Max);
+            RoomMapRect(p0.X, p0.Y, p1.X - p0.X, p1.Y - p0.Y, ink.WithAlpha(0.55f * flash));
+            RimFrame(wd, i, M, 2.5f, ink.WithAlpha(0.4f + 0.6f * flash));
+            if (!FxCalm)  // a ring of its outline pushing out
+            {
+                float g = 4f + 14f * k;
+                RoomMapFrame(p0.X - g, p0.Y - g, p1.X - p0.X + 2f * g, p1.Y - p0.Y + 2f * g, 2f, ink.WithAlpha(0.8f * (1f - k)));
+            }
+        }
+
         public const float KitToastTime = 4.5f;  // seconds a kit's popup stays up
         const float KitToastW = 460f, KitToastH = 78f, KitToastY = 176f;  // (under the boss gate's toast)
 

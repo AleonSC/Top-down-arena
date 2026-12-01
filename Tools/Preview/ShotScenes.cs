@@ -3609,5 +3609,6 @@ static partial class Shot {
         pl.Pos = pl.Disp = bp;
       }
     }
+    KitSpentScene();  // KITSPENT=<room|auto>[,<s>] [KITSPENTKIT=shop|<PathId>] with EXPANDMAP (ShotRoomKit.cs)
   }
 }
