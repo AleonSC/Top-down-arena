@@ -15,7 +15,7 @@ namespace Arena
         public float Rest;
         /// Gold coins grow as they condense (MergeCoins): 1, 5, 10+, 25+, 60+.
         public float Radius => Vec ? (Value >= VectorDropBigAt ? 11f : Value <= 2 ? 6f : 8f)
-            : Value >= 60 ? 11f : Value >= 25 ? 9.5f : Value >= 10 ? 8.2f : Value >= 5 ? 7f : 5f;
+            : Value >= 60 ? 17f : Value >= 25 ? 13.5f : Value >= 10 ? 10.5f : Value >= 5 ? 7f : 5f;
         public const int VectorDropBigAt = 12;
     }
 
