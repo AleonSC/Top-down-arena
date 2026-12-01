@@ -788,6 +788,8 @@ namespace Arena
         LungerLeap,
         LungerPad,  // their footsteps
         LungerTell,
+        MaelstromCatch,  // the Maelstrom card (Maelstrom.cs; DodgeSoundBank.cs): a soft magnetic blip as a shot is caught. Sent.
+        MaelstromFling,  // ...and the caught shots flung: a rising snap. Sent.
         MammothRift,
         MammothSlam,
         MartyrRevive,
@@ -1263,6 +1265,7 @@ namespace Arena
         public bool WallUp { get { for (int i = 0; i < WallPlates; i++) if (WallPlate[i] > 0) return true; return false; } }
         public float VanishT;                         // Ninja: Vanish (replicated)
         public float GrappleCd;                       // host: the Grapple card's cooldown (Grapple.cs)
+        public byte MaelstromN;                          // the Maelstrom card: shots circling you (replicated; Maelstrom.cs)
         public float PhaseShiftT;                     // Phase Shift (the Dodge swap card): seconds of ghost left (replicated; MoveSwaps.cs)
         public int PlateN;                            // Ninja: Ceremonial Armor's plates up (replicated; CeremonialArmor.cs)
         public float PlateClock, PlateNewT, PlateMax; // ...their turning clock, the newest one's drop-in left, a full plate's health (replicated)

@@ -1,6 +1,6 @@
 # Move swaps: cards that replace the Dodge and the Parry
 
-Status: **steps 1-4 built** (Phase Shift and Bubble, protocol 589; the weapons' perfect-parry cards; Grapple, Dec 1, 2026); steps 5-6 to do. Owner picked four cards:
+Status: **steps 1-5 built** (Phase Shift and Bubble, protocol 589; the weapons' perfect-parry cards; Grapple; Maelstrom (the Magnet), protocol 590, Dec 1, 2026); step 6 to do. Owner picked four cards:
 **Grapple** and **Phase Shift** (Dodge), **Magnet** and **Bubble** (Parry).
 
 ## Decisions (owner, Dec 1)
@@ -48,5 +48,5 @@ Status: **steps 1-4 built** (Phase Shift and Bubble, protocol 589; the weapons' 
 2. ~~Phase Shift and Bubble: logic, look, sounds, previews.~~ Done.
 3. ~~Weapons' perfect-parry bonuses move to Rare weapon cards~~ Done: Rime Counter (Frost Lance), Steadfast Faith (Vowguard), Counter Hammer (Arc Knuckles), Star Thief (Fuma Shuriken: only the kept star; Reversal and the star catch happen on raising the parry, not on a perfect one, so they stay).
 4. ~~Grapple~~ Done (Grapple.cs): played out on the host from the existing Alt message (`WeaponAlt.Grapple`) and knockback, so no wire change. Not built: the free dodge on reaching a wall (the reel is the host's knockback, so your own game doesn't see the arrival).
-5. Magnet: orbit, fling; look and sounds; previews.
+5. ~~Magnet~~ Done as **Maelstrom** (Maelstrom.cs): the game already has a Magnet and a Lodestone gadget, so the card took a name of its own. Shots spiral in (the bend tightens with closeness and speed, so a fast shot can't circle you forever), are caught at 40 px, and fly as needles on letting go. Protocol 590 (`Player.MaelstromN`).
 6. Bots (they don't treat the swaps specially yet), Training drills with a swap held, wiki entries.

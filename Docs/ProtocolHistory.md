@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 590: the player snapshot carries `Player.MaelstromN` (a byte: the Maelstrom card's caught shots) after `PhaseShiftT` (Maelstrom.cs).
 - 589: the player snapshot carries `Player.PhaseShiftT` (a float: the Phase Shift ghost's seconds left) after `InvulnT` (MoveSwaps.cs).
 - 588: the Halberd's Alt is Ground Rend: a player's snapshot has `HbRend` (bool) in place of `HbSet` (bool) and `HbPikeA` (float); `Msg.WeaponDash` kinds 58-59 are `RendOn`/`RendOff`; `FxKind.HalberdPoke` is gone, new `HalberdRend` (Halberd.cs).
 - 587: the player snapshot carries `Player.BoneCharge` (a byte: the Bone Guard's hits toward the next skeleton) after `PackKills`; the enemy status bit 32 is now `BoneMarked` (was `Caged`) (BoneGuard.cs).

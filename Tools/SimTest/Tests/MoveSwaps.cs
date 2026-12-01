@@ -266,3 +266,76 @@ static partial class Program
         Check(cg.Me.Pos.X - g.ArenaMin.X < 40f, "a client's Grapple reels it to the wall too");
     }
 }
+
+// Maelstrom (Maelstrom.cs, Docs/MoveSwaps.md step 5): hold the Parry key and enemy shots near you bend in and circle you (up to
+// 8, red aimed shots not); let go and they fly along your aim as needles, 1.5x; the key rests 0.8 s; the client sees the count.
+static partial class Program
+{
+    static void MaelstromTest(float dt)
+    {
+        var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var shoot = typeof(Game).GetMethod("SpawnBullet", bf);
+        Func<string, int> Card = name => Array.FindIndex(Upgrades.All, u => u.Name == name);
+        var card = Upgrades.All[Card("Maelstrom")];
+        Check(card.Rarity == Rarity.VeryRare && !Game.SwapAvailable(card, new System.Collections.Generic.List<int> { Card("Bubble") })
+            && !Game.SwapAvailable(Upgrades.All[Card("Bubble")], new System.Collections.Generic.List<int> { Card("Maelstrom") })
+            && Game.SwapAvailable(card, new System.Collections.Generic.List<int> { Card("Grapple") }),
+            "Maelstrom is a Very Rare Parry swap: it and Bubble exclude each other, a Dodge swap doesn't");
+
+        var s = StartBuffed(dt, 1, 0);
+        s[0].Game.Bot = s[1].Game.Bot = false;
+        Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
+        var g = s[0].Game;
+        var cg = s[1].Game;
+        var me = g.Players[1];
+        g.GrantUpgrade(1, Card("Maelstrom"));
+        PlayerInput hostIn = new PlayerInput();
+        Action<int> step = frames =>
+        {
+            for (int f = 0; f < frames; f++)
+            {
+                foreach (var e in g.Enemies.Values) { e.FireT = 99f; e.Speed = 0f; e.Pos = new V2(-600f, -600f); }
+                s[0].Poll(); g.FixedStep(dt, hostIn); g.Update(dt);
+                s[1].Poll(); cg.FixedStep(dt, new PlayerInput()); cg.Update(dt);
+            }
+        };
+        Func<byte, V2, V2, Bullet> shot = (kind, at, vel) => (Bullet)shoot.Invoke(g, new object[] { kind, at, vel, 0f, 5f, 10f, 0, false, 0f });
+        V2 mid = (g.ArenaMin + g.ArenaMax) * 0.5f;
+        step(20);
+        me.Pos = mid; me.Hp = me.MaxHp;
+        V2 aim = mid + new V2(300f, 0f);
+        hostIn = new PlayerInput { AimAt = aim, Parry = true };
+        step(2);
+
+        // A shot passing 70 px off you bends in and is caught.
+        shot(10, mid + new V2(-100f, -70f), new V2(300f, 0f));
+        step(40);
+        Console.WriteLine("  maelstrom: {0} caught after a near miss, hp {1:0}/{2:0}", me.MaelstromN, me.Hp, me.MaxHp);
+        Check(me.MaelstromN == 1 && me.Hp >= me.MaxHp - 0.01f, "a shot passing near you bends in and is caught, circling you");
+        Check(cg.Players[1].MaelstromN == 1, "the client sees the shot circling (MaelstromN is in the snapshot)");
+
+        // A red aimed shot isn't caught.
+        shot(Defs.PierceShot, mid + new V2(-80f, 0f), new V2(300f, 0f));
+        step(30);
+        Check(me.MaelstromN == 1 && me.Hp < me.MaxHp, "a red aimed shot goes through and hits you");
+        me.Hp = me.MaxHp;
+        me.InvulnT = 0f;
+
+        // Up to 8: the rest hit you.
+        for (int i = 0; i < 10; i++)
+            shot(10, mid + V2.FromAngle(i * 0.6f) * 90f, -V2.FromAngle(i * 0.6f) * 200f);
+        step(40);
+        Console.WriteLine("  maelstrom: {0} circling after 10 more, hp {1:0}/{2:0}", me.MaelstromN, me.Hp, me.MaxHp);
+        Check(me.MaelstromN == Game.MaelstromCap && me.Hp < me.MaxHp, "it holds 8; shots past that hit you");
+
+        // Let go: they fly along your aim as needles, and the key rests.
+        int before = g.Bullets.Values.Count(b => b.Owner == me.Id && b.Kind == Defs.ParryNeedle);
+        hostIn = new PlayerInput { AimAt = aim };
+        step(2);
+        var flung = g.Bullets.Values.Where(b => b.Owner == me.Id && b.Kind == Defs.ParryNeedle).ToList();
+        bool along = flung.All(b => Math.Abs(MathX.WrapPi(b.Vel.Angle - 0f)) < 0.4f);
+        Console.WriteLine("  maelstrom: let go, {0} needles flung, {1:0} damage each, rest {2:0.00} s", flung.Count - before, flung.Count > 0 ? flung[0].Dmg : 0f, me.ParryBroken);
+        Check(me.MaelstromN == 0 && flung.Count - before == Game.MaelstromCap && along, "letting go flings every caught shot along your aim");
+        Check(flung.Count > 0 && flung[0].Dmg >= 12f * Game.MaelstromMult * me.Stats.DmgMult * 0.99f && me.ParryBroken > 0f, "each hits 1.5x a parried needle, and the key rests");
+    }
+}

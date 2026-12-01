@@ -760,6 +760,8 @@ namespace Arena
                 Apply = s => s.Dodge = DodgeKind.PhaseShift },
             new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 1, Name = "Grapple", Desc = "Your Dodge becomes a Grapple: fire a hook along your aim (320 px). A wall, pillar or crate reels you to it, untouchable; a light enemy is yanked to you and stunned; a heavy one or a boss reels you to it. 2.2 s cooldown",
                 Apply = s => s.Dodge = DodgeKind.Grapple },
+            new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 1, Name = "Maelstrom", Desc = "Your Parry becomes a Maelstrom: while you hold it, enemy shots near you bend in and circle you (up to 8). Let go and they're flung along your aim as needles, 50% harder. No perfect parry; it doesn't stop blows",
+                Apply = s => s.Parry = ParryKind.Maelstrom },
             new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 1, Name = "Bubble", Desc = "Your Parry becomes the Bubble: a dome all round you. Enemy shots inside it crawl at a quarter speed, melee enemies are pushed out, and it soaks 60 before it breaks. No perfect parry; you move at full speed",
                 Apply = s => s.Parry = ParryKind.Bubble },
             new UpgradeDef { Rarity = Rarity.VeryRare, Grants = AbilityId.Turret, Name = "Turret", Desc = "New ability: deploy a turret that shoots for 10 seconds" },
