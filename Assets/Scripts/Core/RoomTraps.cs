@@ -802,7 +802,7 @@ namespace Arena
                     if (best != null)
                     {
                         V2 dir = (best.Pos - t.Pos).Normalized();
-                        SpawnBullet(Defs.SmallShot, t.Pos + dir * 26f, dir * RoomTraps.TurretShotSpeed, 0f, RoomTraps.TurretLife, RoomTraps.TurretDamage(Wave), 0);
+                        SpawnBullet(Defs.SmallShot, t.Pos + dir * (t.Face.X != 0f || t.Face.Y != 0f ? 20f : 26f), dir * RoomTraps.TurretShotSpeed, 0f, RoomTraps.TurretLife, RoomTraps.TurretDamage(Wave), 0);  // (a wall turret's one-tile barrel ends nearer: RoomTrapLook.cs EmbBarrel)
                         cd = RoomTraps.TurretInterval;
                     }
                 }

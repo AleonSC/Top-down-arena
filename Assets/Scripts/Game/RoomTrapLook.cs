@@ -247,6 +247,10 @@ namespace Arena
             }
         }
 
+        // A map turret fits one floor tile along its wall (RoomTraps.Tile, 50 px): the half dome's radius, the wall strip's half
+        // length and the barrel's reach from the dome's middle.
+        const float EmbR = 23f, EmbHalf = 24f, EmbBarrel = 32f;
+
         /// A map turret in its wall: the neon body (DrawEmbrasureBody), the barrel turning
         /// (clamped to its arc, locked on the nearest player in it, a thin sight line), then the same damage as the floor turret's.
         void DrawEmbrasureTurret(V2 home, V2 n, float t)
@@ -280,36 +284,36 @@ namespace Arena
 
             DrawEmbrasureBody(c, n, dir, red);
             if (hit > 0f)
-                Arc(c, 17f, 34f, new Rgba(1f, 1f, 1f, 0.55f * hit), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+                Arc(c, EmbR / 2f, EmbR, new Rgba(1f, 1f, 1f, 0.55f * hit), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
 
-            V2 dome = c + n * 18f;  // damage shows on the dome: cracks, then smoke, then sparks and a glow of heat
+            V2 dome = c + n * (EmbR * 0.53f);  // damage shows on the dome: cracks, then smoke, then sparks and a glow of heat
             var crack = new Rgba(1f, 0.7f, 0.5f, 0.85f);
             if (hp < 0.66f)
             {
-                Line(P(-26f, 6f), P(-16f, 14f), 1.5f, crack);
-                Line(P(-16f, 14f), P(-18f, 24f), 1.5f, crack);
+                Line(P(-17f, 4f), P(-10f, 9f), 1.5f, crack);
+                Line(P(-10f, 9f), P(-12f, 16f), 1.5f, crack);
             }
             if (hp < 0.33f)
             {
-                Line(P(24f, 8f), P(15f, 16f), 1.5f, crack);
-                Line(P(15f, 16f), P(20f, 27f), 1.5f, crack);
-                Arc(c, 17f, 34f, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+                Line(P(16f, 5f), P(10f, 10f), 1.5f, crack);
+                Line(P(10f, 10f), P(13f, 18f), 1.5f, crack);
+                Arc(c, EmbR / 2f, EmbR, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
             }
             if (hp < 0.5f)
                 for (int k = 0; k < 3; k++)  // smoke drifting up
                 {
                     float ph = (t * 0.7f + k / 3f) % 1f;
-                    Circle(dome + new V2(Mathf.Sin(ph * 6f + k * 2f) * 5f, -8f - ph * 34f), 4f + ph * 8f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
+                    Circle(dome + new V2(Mathf.Sin(ph * 6f + k * 2f) * 4f, -6f - ph * 28f), 3f + ph * 6f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
                 }
             if (ago < 0.35f)  // sparks fly off the hit
                 for (int k = 0; k < 7; k++)
                 {
                     float a = baseAng + Mathf.Sin(home.X * 0.37f + k * 1.9f) * 1.4f;
-                    float run = 18f + ago * 190f * (0.6f + 0.15f * (k % 3));
-                    Line(dome + V2.FromAngle(a) * run, dome + V2.FromAngle(a) * (run + 8f), 2f, new Rgba(1f, 0.8f, 0.4f, 1f - ago / 0.35f));
+                    float run = 12f + ago * 190f * (0.6f + 0.15f * (k % 3));
+                    Line(dome + V2.FromAngle(a) * run, dome + V2.FromAngle(a) * (run + 6f), 2f, new Rgba(1f, 0.8f, 0.4f, 1f - ago / 0.35f));
                 }
 
-            V2 muzzle = c + dir * 50f;
+            V2 muzzle = c + dir * (EmbBarrel + 2f);
             if (locked)  // a thin sight line to you and a pulsing muzzle
             {
                 float flash = 0.5f + 0.5f * Mathf.Sin(t * 20f);
@@ -318,8 +322,8 @@ namespace Arena
             }
             if (hp < 1f)
             {
-                float bw = 46f, bh = 6f;
-                V2 b = Mathf.Abs(n.Y) > 0.5f ? c + n * 50f : c + n * 30f + new V2(0f, -44f);  // (out past the dome; on a side wall, above it)
+                float bw = 40f, bh = 5f;
+                V2 b = Mathf.Abs(n.Y) > 0.5f ? c + n * 38f : c + n * 22f + new V2(0f, -34f);  // (out past the dome; on a side wall, above it)
                 FillRect(b.X - bw / 2f - 1f, b.Y - bh / 2f - 1f, bw + 2f, bh + 2f, new Rgba(0.02f, 0.01f, 0.02f, 0.9f));
                 FillRect(b.X - bw / 2f, b.Y - bh / 2f, bw * hp, bh, RoomTrapRed.Mix(Rgba.White, hit).WithAlpha(0.95f));
                 NodeFrame(b.X - bw / 2f - 1f, b.Y - bh / 2f - 1f, bw + 2f, bh + 2f, 1.5f, RoomTrapRed.WithAlpha(0.8f));
@@ -332,25 +336,25 @@ namespace Arena
         {
             var tg = new V2(-n.Y, n.X);
             float baseAng = n.Angle;
-            GlowLine(c + tg * -42f + n * -2f, c + tg * 42f + n * -2f, 1.5f, RoomTrapRed.WithAlpha(0.7f));
+            GlowLine(c + tg * -EmbHalf + n * -2f, c + tg * EmbHalf + n * -2f, 1.5f, RoomTrapRed.WithAlpha(0.7f));
             for (int k = -3; k <= 3; k++)
                 if (k != 0)
-                    Line(c + tg * (k * 12f - 2f) + n * -6f, c + tg * (k * 12f + 2f) + n * 1f, 1.5f, RoomTrapRed.WithAlpha(0.45f));
-            Arc(c, 17f, 34f, RoomTrapRed.WithAlpha(0.07f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
-            Arc(c, 34f, 6f, red.WithAlpha(0.1f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);  // (the rim's glow)
-            Arc(c, 34f, 2f, red.WithAlpha(0.95f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
-            Arc(c, 22f, 1.2f, RoomTrapRed.WithAlpha(0.45f), 20, baseAng - MathX.Pi / 2f, MathX.Pi);
+                    Line(c + tg * (k * 7f - 1.5f) + n * -5f, c + tg * (k * 7f + 1.5f) + n * 1f, 1.5f, RoomTrapRed.WithAlpha(0.45f));
+            Arc(c, EmbR / 2f, EmbR, RoomTrapRed.WithAlpha(0.07f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+            Arc(c, EmbR, 5f, red.WithAlpha(0.1f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);  // (the rim's glow)
+            Arc(c, EmbR, 2f, red.WithAlpha(0.95f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+            Arc(c, EmbR * 0.65f, 1.2f, RoomTrapRed.WithAlpha(0.45f), 20, baseAng - MathX.Pi / 2f, MathX.Pi);
             for (int k = 1; k < 6; k++)
             {
                 var r = V2.FromAngle(baseAng - MathX.Pi / 2f + MathX.Pi * k / 6f);
-                Line(c + r * 24f, c + r * 31f, 1.2f, RoomTrapRed.WithAlpha(0.35f));
+                Line(c + r * (EmbR * 0.7f), c + r * (EmbR * 0.91f), 1.2f, RoomTrapRed.WithAlpha(0.35f));
             }
             var side = new V2(-dir.Y, dir.X);
-            GlowLine(c + dir * 10f + side * 3f, c + dir * 48f + side * 3f, 1.4f, red.WithAlpha(0.95f));
-            GlowLine(c + dir * 10f - side * 3f, c + dir * 48f - side * 3f, 1.4f, red.WithAlpha(0.95f));
-            GlowLine(c + dir * 46f + side * 7f, c + dir * 46f - side * 7f, 2f, red);
-            Arc(c, 9f, 2f, red.WithAlpha(0.95f), 14);
-            Circle(c, 3f, red, 8);
+            GlowLine(c + dir * 7f + side * 2.2f, c + dir * EmbBarrel + side * 2.2f, 1.3f, red.WithAlpha(0.95f));
+            GlowLine(c + dir * 7f - side * 2.2f, c + dir * EmbBarrel - side * 2.2f, 1.3f, red.WithAlpha(0.95f));
+            GlowLine(c + dir * (EmbBarrel - 2f) + side * 5f, c + dir * (EmbBarrel - 2f) - side * 5f, 2f, red);
+            Arc(c, 6.5f, 2f, red.WithAlpha(0.95f), 14);
+            Circle(c, 2.5f, red, 8);
         }
     }
 }
