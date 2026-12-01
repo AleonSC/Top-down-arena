@@ -2,8 +2,8 @@
 
 Status: **the Warden Hunt is built** (Nov 2026: `Core/Hunts.cs`, `Game/HuntUi.cs`, `hunts` test suite). It is now the
 **20-step hunt** with a save at step 10 ([`LongHunt.md`](LongHunt.md); the ten-wave hunt below is the first version).
-Every boss has a faction now (`Core/Approaches.cs`); the later bosses' hunts still need a starting build that fits
-their strength. **Perks: the framework, Riot Gear and Contraband are built** ([`Contraband.md`](Contraband.md)) (Nov 2026: `Core/Perks.cs`, `Core/RiotGear.cs`, `Game/PerksUi.cs`, `Game/RiotGearLook.cs`, `perks` test suite; see [`RiotGear.md`](RiotGear.md)). Not built yet: the other bosses' perks, their second and third unlocks, and the no-perks record variant. Two features that make one loop:
+**Every boss has a hunt** (Dec 2026, `huntsall` test suite): no starting builds (owner): every boss is fought at the hunt's
+strength, its health set by Quick Play's rule (`Game.HuntBossHp`), and each faction's wall is its miniboss (`HuntDef.Miniboss`). **Perks: the framework, Riot Gear and Contraband are built** ([`Contraband.md`](Contraband.md)) (Nov 2026: `Core/Perks.cs`, `Core/RiotGear.cs`, `Game/PerksUi.cs`, `Game/RiotGearLook.cs`, `perks` test suite; see [`RiotGear.md`](RiotGear.md)). Not built yet: the other bosses' perks, their second and third unlocks, and the no-perks record variant. Two features that make one loop:
 
 ```
 Full run ──beat a boss──▶ unlocks its Boss Hunt

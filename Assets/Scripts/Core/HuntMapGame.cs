@@ -44,9 +44,9 @@ namespace Arena
         public const double HuntEliteChance = 0.3;
         bool HuntEliteSquad => HuntMapOn && State == MatchState.Fighting && (HuntNodeNow == HuntNodeType.Elite || HuntNodeNow == HuntNodeType.MiniBoss);
 
-        /// The long hunt's miniboss (step 10): a Riot Shield (the Warden's wall) as an elite with this many times the health, and bigger.
+        /// The long hunt's miniboss (step 10): the faction's wall (HuntDef.Miniboss; the Warden's Riot Shield) as an elite with this many times the health, and bigger.
         public const float HuntMiniBossHp = 4f, HuntMiniBossSize = 1.5f;
-        bool huntMiniBossDue, huntMiniBossNow;   // host: the next Riot Shield out of the queue is the miniboss
+        bool huntMiniBossDue, huntMiniBossNow;   // host: the next of the hunt's miniboss type (HuntDef.Miniboss) out of the queue is the miniboss
 
         /// A Boss Hunt's save: written once, when the miniboss at step 10 has been beaten and everyone has picked their rewards, and kept
         /// until the hunt ends (Continue resumes at the vote for step 11). The pause menu says whether it is on disk.
@@ -272,6 +272,9 @@ namespace Arena
             }
         }
 
+        /// The enemy type the long hunt's miniboss is (a huge elite one): the hunt's faction's wall, the Warden's Riot Shield.
+        EnemyType HuntMiniboss => Hunt != null ? Hunt.Miniboss : EnemyType.RiotShield;
+
         /// The XP an Ambush pays: about a kill's worth for each enemy it threw at you more than a plain wave would (grows with the wave).
         public static float HuntAmbushXp(int wave) => 30f + 6f * Math.Max(0, wave);
 
@@ -282,7 +285,7 @@ namespace Arena
             huntMiniBossDue = false;
             if (IsHost && HuntMapOn && HuntNodeNow == HuntNodeType.MiniBoss)
             {
-                spawnQueue.Insert(0, EnemyType.RiotShield);
+                spawnQueue.Insert(0, HuntMiniboss);
                 huntMiniBossDue = true;
                 DoLog("hunt map: the miniboss");
             }

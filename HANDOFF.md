@@ -33,7 +33,7 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
   - **Campaign** (the main mode): **100 waves, a boss after every 10th** (Warden after 10, Hive Queen after 20, ...
     Eclipse after 100), then optional endless. Saved, with **lives** (Difficulty: Easy 3, Normal 2, Hard 1).
   - **Boss Hunt** (`Hunts.cs`): 20 steps of one boss's faction (a save at step 10), the boss at step 20 (`Docs/LongHunt.md`). Opens once that boss is beaten
-    anywhere; winning unlocks its perk. **Only the Warden has a hunt so far.** Optional **Hunt map** (node choices).
+    anywhere; winning unlocks its perk. **Every boss has a hunt** (each boss at the hunt's strength: `Game.HuntBossHp`). Optional **Hunt map** (node choices).
   - **Survival** (`Survival.cs`): no waves, one clock, factions join every 4 min, one big walled room, ends when all
     are down.
 - **Track waves vs shown waves (important):** the Campaign is the old 50-wave track with **each track wave fought
