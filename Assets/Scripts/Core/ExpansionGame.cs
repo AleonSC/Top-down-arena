@@ -66,6 +66,9 @@ namespace Arena
         public World ExpansionWorld => expWorld ?? (expWorld = Expansion.Build(Expanded, Openings, Links, Nodes, CoreLayout));
 
         /// More floor means more enemies (Rooms.EnemyDamageMult also makes its enemies hit harder).
+        /// A lattice cell counts as the old 600 px cell's floor towards the crowd (owner Dec 1: the cells grew to 900 px for room to move, not for more enemies).
+        const float LatticeCrowdShare = 600f * 600f / (Expansion.GridCell * Expansion.GridCell);
+
         public float ExpansionScale
         {
             get
@@ -73,9 +76,10 @@ namespace Arena
                 if (!RoomsOn || !ExpandingOn)
                     return 1f;
                 float area = 0f;
-                foreach (var a in ExpansionWorld.Areas)
-                    if (!a.Sealed)
-                        area += a.Size.X * a.Size.Y;  // (a sealed floating room adds no crowd)
+                var areas = ExpansionWorld.Areas;
+                for (int i = 0; i < areas.Length; i++)
+                    if (!areas[i].Sealed)  // (a sealed floating room adds no crowd)
+                        area += areas[i].Size.X * areas[i].Size.Y * (i > 0 && i <= Expanded.Count && CellLayouts.OnLattice(Expanded[i - 1]) ? LatticeCrowdShare : 1f);
                 float ratio = area / (Width * Height) - 1f;
                 if (Wave <= EarlyWaves)  // the first ten waves: the crowd was thin on a big map, rooms stayed empty
                     return Math.Min(MaxExpandScaleEarly, 1f + ExpandScaleRateEarly * ratio);

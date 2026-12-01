@@ -18,7 +18,7 @@ static partial class Program
         Action noPicks = () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; p.InvulnT = 1f; } };
         Run(s, dt, 20f, () => g.State == MatchState.Fighting && g.Wave == 6, noPicks);
         foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true; }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 4, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
         var friend = g.Players[2];
         for (int k = 0; k < 2; k++)  // two plain dominoes: a near room and a far one
         {
@@ -29,9 +29,9 @@ static partial class Program
             cg.PlayPieceCard(0, a.Orient, a.X, a.Y);
             Run(s, dt, 1f, () => cg.Expanded.Count > n0, noPicks);
         }
-        Check(g.Expanded.Count >= 6, "two rooms built (" + g.Expanded.Count + " boxes)");
+        Check(g.Expanded.Count >= 4, "two rooms built (" + g.Expanded.Count + " boxes)");
         var before = new HashSet<int>(g.Enemies.Keys);
-        g.PlantDormantGroups(g.Expanded.Skip(4).Take(1).ToList(), true, EnemyType.GasGrenadier, 3, true);
+        g.PlantDormantGroups(g.Expanded.Skip(2).Take(1).ToList(), true, EnemyType.GasGrenadier, 3, true);
         var awake = g.Enemies.Values.Where(e => !before.Contains(e.Id)).ToList();
         before = new HashSet<int>(g.Enemies.Keys);
         var far = g.Expanded.Skip(g.Expanded.Count - 1).ToList();
@@ -40,7 +40,7 @@ static partial class Program
         var asleep = g.Enemies.Values.Where(e => !before.Contains(e.Id)).ToList();
         Check(awake.Count >= 3 && asleep.Count > 2 * g.ShooterLimit, "a near room of grenadiers and a far room of sleeping shooters (" + awake.Count + ", " + asleep.Count + " over a limit of " + g.ShooterLimit + ")");
         foreach (var e in awake) e.Dormant = false;
-        var room = g.Expanded[4];
+        var room = g.Expanded[2];
         var mid = new V2((room.X + room.X1) / 2f, (room.Y + room.Y1) / 2f);
         var throws = new Dictionary<int, int>(); var last = new Dictionary<int, float>();
         bool sleeperTurn = false;

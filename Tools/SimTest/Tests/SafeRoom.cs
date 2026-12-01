@@ -33,7 +33,7 @@ static partial class Program
         Check(me.Slots[Upgrades.UltSlot].Id == AbilityId.SafeRoom, "in the match the host's ultimate is the Safe Room");
 
         foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.MysteryDoors.Clear(); gg.ExpandOpen = true; }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 4, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
         Check(g.HospOnGrid, "a Grid run: the Safe Room opens a cell");
         var ally = g.Players[client.MyId];
         var mine = new HashSet<int>();

@@ -71,8 +71,8 @@ static partial class Program
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 4, noPicks);
-        Check(g.Expanded.Count == 4 && g.Expanded.All(r => !r.Unseen) && cg.Expanded.All(r => !r.Unseen), "the core starts seen");
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+        Check(g.Expanded.Count == 2 && g.Expanded.All(r => !r.Unseen) && cg.Expanded.All(r => !r.Unseen), "the core starts seen");
 
         // Two pieces: both go up unseen on both screens.
         var friend = g.Players[2];
@@ -80,13 +80,13 @@ static partial class Program
         friend.Hand[1] = (int)Expansion.MakePieceCard(PieceShape.Mono);
         var a = Expansion.PlacementsFor(g.Expanded, PieceShape.Domino).First();
         cg.PlayPieceCard(0, a.Orient, a.X, a.Y);
-        Run(s, dt, 1f, () => cg.Expanded.Count == 4 + a.Rooms.Count, noPicks);
+        Run(s, dt, 1f, () => cg.Expanded.Count == 2 + a.Rooms.Count, noPicks);
         int aHead = 4, bHead = g.Expanded.Count;
         var b = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First(o => !o.Rooms.Any(r => r.X < g.Expanded[aHead].X1 + 100 && r.X1 > g.Expanded[aHead].X - 100 && r.Y < g.Expanded[aHead].Y1 + 100 && r.Y1 > g.Expanded[aHead].Y - 100));
         int slot = Array.FindIndex(friend.Hand, h => h == (int)Expansion.MakePieceCard(PieceShape.Mono));
         cg.PlayPieceCard(slot, b.Orient, b.X, b.Y);
         Run(s, dt, 1f, () => cg.Expanded.Count == bHead + b.Rooms.Count, noPicks);
-        Check(g.Expanded.Count == bHead + b.Rooms.Count && g.Expanded.Skip(4).All(r => r.Unseen) && cg.Expanded.Skip(4).All(r => r.Unseen), "new pieces go up unseen, every box, on both screens");
+        Check(g.Expanded.Count == bHead + b.Rooms.Count && g.Expanded.Skip(2).All(r => r.Unseen) && cg.Expanded.Skip(2).All(r => r.Unseen), "new pieces go up unseen, every box, on both screens");
         Check(RoomFog.UnseenCount(g.Expanded) == 2, "two unseen rooms");
         Run(s, dt, 0.3f, null, noPicks);
 
@@ -144,16 +144,16 @@ static partial class Program
         g.BotLevel = BotSkill.Good;
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f);
         g.Expanded.Clear(); g.Nodes.Clear(); g.ExpandOpen = true;
-        Run(s, dt, 0.6f, () => g.Expanded.Count == 4, noPicks);
+        Run(s, dt, 0.6f, () => g.Expanded.Count == 2, noPicks);
         var me = g.Players.Values.First();
         me.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono);
         var opt = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
         g.PlayPieceCard(0, opt.Orient, opt.X, opt.Y);
-        Run(s, dt, 1f, () => g.Expanded.Count == 5, noPicks);
-        Check(g.Expanded.Count == 5 && g.Expanded[4].Unseen, "the bot's room goes up unseen");
+        Run(s, dt, 1f, () => g.Expanded.Count == 3, noPicks);
+        Check(g.Expanded.Count == 3 && g.Expanded[2].Unseen, "the bot's room goes up unseen");
         Action calm = () => { noPicks(); g.Enemies.Clear(); };
-        Run(s, dt, 25f, () => !g.Expanded[4].Unseen, calm);
-        Check(!g.Expanded[4].Unseen, "with nothing to fight the bot scouts it");
+        Run(s, dt, 25f, () => !g.Expanded[2].Unseen, calm);
+        Check(!g.Expanded[2].Unseen, "with nothing to fight the bot scouts it");
         host.Leave("");
     }
 
@@ -162,7 +162,7 @@ static partial class Program
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         Check(DormantGroups.GroupSize(1) == 3 && DormantGroups.GroupSize(15) == 4 && DormantGroups.GroupSize(99) == 6, "groups grow from 3 to 6 over the run");
-        Check(DormantGroups.CellMids(new[] { new ExpansionRoom { X = 0, Y = 0, W = 1200, H = 600 } }).Count == 2, "a two-cell box has two cells");
+        Check(DormantGroups.CellMids(new[] { new ExpansionRoom { X = 0, Y = 0, W = 2 * Expansion.GridCell, H = Expansion.GridCell } }).Count == 2, "a two-cell box has two cells");
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
         var client = JoinAs(port, false, "Friend", Role.Dps);
@@ -176,7 +176,7 @@ static partial class Program
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 4, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
         float chance = DormantGroups.CellChance;
         DormantGroups.CellChance = 1f;
         try
@@ -186,11 +186,11 @@ static partial class Program
             var a = Expansion.PlacementsFor(g.Expanded, PieceShape.Domino).First();
             var before = new HashSet<int>(g.Enemies.Keys);
             cg.PlayPieceCard(0, a.Orient, a.X, a.Y);
-            Run(s, dt, 1f, () => cg.Expanded.Count > 4, noPicks);
+            Run(s, dt, 1f, () => cg.Expanded.Count > 2, noPicks);
             var sleepers = g.Enemies.Values.Where(e => !before.Contains(e.Id) && e.Dormant).ToList();
             int size = DormantGroups.GroupSize(g.Wave);
             var pool = g.DormantPool(g.Wave);
-            int slotCount = CellLayouts.SleeperSlots(g.Expanded.Skip(4).ToList(), g.Expanded).Count;
+            int slotCount = CellLayouts.SleeperSlots(g.Expanded.Skip(2).ToList(), g.Expanded).Count;
             Check(sleepers.Count == slotCount * size && slotCount >= 2, "a Combat piece: every sleeper slot of its two cells holds a group of " + size + " (" + sleepers.Count + " over " + slotCount + " slots)");
             Check(sleepers.All(e => pool.Contains(e.Type)) && pool.All(t => !Defs.Get(t).IsBoss), "they are the wave's faction enemies (" + string.Join(",", pool) + ")");
             Check(sleepers.All(e => g.UnseenAt(e.Pos)), "they sleep in the unseen room");

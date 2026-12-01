@@ -30,7 +30,7 @@ namespace Arena
             for (int i = 0; i < cells.Length; i++)
             {
                 int cx, cy;
-                CellLayouts.CellOf(spot.X + 1 + cells[i][0] * CellLayouts.Cell, spot.Y + 1 + cells[i][1] * CellLayouts.Cell, out cx, out cy);
+                CellLayouts.CellOf(spot.X + 1 + cells[i][0] * Expansion.GridCell, spot.Y + 1 + cells[i][1] * Expansion.GridCell, out cx, out cy);
                 CellLayouts.ForcePlan(cx, cy, plans[i]);
             }
             DevUsed("tested a cell layout");

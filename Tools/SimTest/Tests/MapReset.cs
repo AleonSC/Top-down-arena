@@ -130,7 +130,7 @@ static partial class Program
             Check(cg.MapRefunds.TryGetValue(2, out int cback) && cback == 7 && cg.MapRefunds.TryGetValue(1, out int hback) && hback == 20, "the client knows what each player got back");
             Check(g.MapsInRun == 10, "a Campaign plays ten maps (" + g.MapsInRun + ")");
             Check(!g.KeepsakeOpen && !cg.KeepsakeOpen && g.ExpandOpen && cg.ExpandOpen, "the vote is over once everyone voted; the build round opens on the new map");
-            Check(g.Expanded.Count == 5 && cg.Expanded.Count == 5 && g.Expanded.Take(4).All(Expansion.IsGridCore) && g.Expanded[4].W * g.Expanded[4].H == 600 * 600 && g.KeptHead == 4 && cg.KeptHead == 4,
+            Check(g.Expanded.Count == 3 && cg.Expanded.Count == 3 && g.Expanded.Take(2).All(Expansion.IsGridCore) && g.Expanded[2].W * g.Expanded[2].H == Expansion.GridCell * Expansion.GridCell && g.KeptHead == 4 && cg.KeptHead == 4,
                 "a tie keeps the host's pick: the single cell, rebuilt against the fresh core on every game");
             Check(g.Nodes.Count == 0 && cg.Nodes.Count == 0, "the old map's other rooms and nodes are gone on every game");
             Check(g.RoomTokens.Count >= 1 && g.RoomTokens.Exists(t => t.Kind == RoomKind.Shop) && cg.RoomTokens.Count == g.RoomTokens.Count, "the team's room kits are kept");

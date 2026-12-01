@@ -39,8 +39,8 @@ static partial class Program
                 }
         Check(off == 0 && CellLayouts.Cell % (int)T == 0 && Expansion.GridX0 % (int)T == 0, "the 18 cell layouts and their pit variants, turned every way: walls and pits on the grid (" + off + " off)");
 
-        // Rolled cover: the random obstacles of rooms with no hand-made plan (here the core's rooms built without one).
-        var plain = Expansion.Build(Expansion.GridCore(), Expansion.GridCoreCuts());
+        // Rolled cover: the random obstacles of rooms with no hand-made plan (here a plain room off the lattice).
+        var plain = Expansion.Build(new List<ExpansionRoom> { new ExpansionRoom { Parent = 0, X = 1600, Y = 100, W = 800, H = 600, Kind = RoomKind.Combat } });
         off = plain.Cover.Count(s => !on(s));
         Check(plain.Cover.Length > 0 && off == 0, "a room's rolled cover (pillars, bars, Ls, blocks) sits on the grid (" + plain.Cover.Length + " pieces, " + off + " off)");
 

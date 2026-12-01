@@ -53,12 +53,12 @@ static partial class Program
             int nodes = g.Nodes.Count;
             string w2 = g.DevTestCells(PieceShape.Mono, 0, new[] { new CellLayouts.CellPlan { Layout = 1 } });
             var cell = g.Expanded[g.Expanded.Count - 1];
-            bool chest = w2 == "" && g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Gadget + 1) && n.X == cell.X + 300 && n.Y == cell.Y + 300);
+            bool chest = w2 == "" && g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Gadget + 1) && n.X == cell.X + Expansion.GridCell / 2 && n.Y == cell.Y + 300);
             bool laser = g.RoomTrapList.Any(t => t.Kind == TrapKind.Laser && t.Pos.DistanceTo(new V2(cell.X + 100, cell.Y + 150)) < 0.01f);
             float hp0 = g.Me.Hp;
             for (int f = 0; f < 60 * 8 && g.Me.Hp >= hp0; f++)
             {
-                g.Me.Pos = g.Me.Disp = new V2(cell.X + 100, cell.Y + 300);
+                g.Me.Pos = g.Me.Disp = new V2(cell.X + 100, cell.Y + Expansion.GridCell / 2);
                 Step(host, dt);
             }
             bool hurt = g.Me.Hp < hp0;

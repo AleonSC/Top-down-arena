@@ -113,7 +113,7 @@ static partial class Program
         var east = Expansion.PlacementsFor(Expansion.GridCore(), PieceShape.Mono).First(o => o.Side == 3).Rooms[0];
         var owned = east; owned.Owner = 2;
         var ownedWorld = Expansion.Build(new List<ExpansionRoom>(Expansion.GridCore()) { owned });
-        Check(ownedWorld.Areas[5].Owner == 2 && ownedWorld.Areas[0].Owner == 0, "a built room remembers who placed it (the hub nobody)");
+        Check(ownedWorld.Areas[3].Owner == 2 && ownedWorld.Areas[0].Owner == 0, "a built room remembers who placed it (the hub nobody)");
     }
 
     // The Expanding arena in a run (ExpansionGame.cs): the Arena setting, the purse, the vote on the offer, the bought
@@ -177,10 +177,10 @@ static partial class Program
         // The setting: the arena is its walled world: the hub and the Grid core round it (GridRooms.cs).
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f); cg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
         Check(g.ArenaKind == ArenaLayout.Expanding && g.ExpandingOn, "the Expanding setting makes the Expanding arena");
-        Run(s, dt, 1f, () => cg.Expanded.Count == 4);
+        Run(s, dt, 1f, () => cg.Expanded.Count == 2);
         pickRooms.Invoke(g, null);
         Run(s, dt, 0.3f);
-        Check(g.RoomsOn && cg.RoomsOn && g.Walled && cg.Walled && !g.EdgesGated && g.CurrentWorld == g.ExpansionWorld && g.Expanded.Count == 4 && cg.Expanded.Count == 4 && g.Expanded.All(Expansion.IsGridCore),
+        Check(g.RoomsOn && cg.RoomsOn && g.Walled && cg.Walled && !g.EdgesGated && g.CurrentWorld == g.ExpansionWorld && g.Expanded.Count == 2 && cg.Expanded.Count == 2 && g.Expanded.All(Expansion.IsGridCore),
             "the Expanding arena is walled (no wrap round the edges) and starts with its core, on both screens");
 
         // A building round opens: everyone sees it.
@@ -191,7 +191,7 @@ static partial class Program
         // Building: the friend plays a single cell; it goes up at once, theirs, free, and the round stays open.
         int clientBefore = g.Players[2].Vectors;
         var first = PlayPieceCard(s, dt, g, cg, PieceShape.Mono);
-        Check(first.HasValue && g.Expanded.Count == 5 && g.Expanded[4].Owner == 2 && g.Players[2].Vectors == clientBefore && cg.Expanded.Count == 5 && cg.Expanded[4].Equals(g.Expanded[4]) && g.ExpandOpen,
+        Check(first.HasValue && g.Expanded.Count == 3 && g.Expanded[2].Owner == 2 && g.Players[2].Vectors == clientBefore && cg.Expanded.Count == 3 && cg.Expanded[2].Equals(g.Expanded[2]) && g.ExpandOpen,
             "a piece is built at once: the friend's, free, both screens agree, and the round stays open");
         resolveRound.Invoke(g, null);  // (what the next wave's start does)
         Run(s, dt, 3f, () => !g.ExpandOpen && !cg.ExpandOpen);
@@ -199,7 +199,7 @@ static partial class Program
         // The room comes up on the next regular wave, with its walls and a bigger crowd; boss waves stay in the middle.
         pickRooms.Invoke(g, null);
         Run(s, dt, 0.4f);
-        Check(g.RoomsOn && cg.RoomsOn && g.CurrentWorld.Areas.Length == 6 && g.ArenaMax.DistanceTo(g.CurrentWorld.Max) < 0.01f && cg.CurrentWorld.Areas.Length == 6 && g.Walled,
+        Check(g.RoomsOn && cg.RoomsOn && g.CurrentWorld.Areas.Length == 4 && g.ArenaMax.DistanceTo(g.CurrentWorld.Max) < 0.01f && cg.CurrentWorld.Areas.Length == 4 && g.Walled,
             "the built room is up on a regular wave: the hub, the core and the piece, walled, the same on the client");
         Check(g.LayoutOn && g.ActiveLayout.Name.Contains("Expanding") && g.ActiveLayout.Solids.Length >= g.CurrentWorld.Walls().Length, "its walls are part of the floor plan (" + g.ActiveLayout.Name + ")");
         Check(g.ExpansionScale > 1f && g.ExpansionScale <= Game.MaxExpandScaleEarly, "a bigger map means a bigger crowd (x" + g.ExpansionScale.ToString("0.00") + ")");
@@ -511,7 +511,7 @@ static partial class Program
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f); cg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
         Run(s, dt, 1200f, () => g.Wave >= 6 && g.State == MatchState.Fighting);  // (a Grid run starts with its core: a bigger crowd, slower waves)
         Console.WriteLine("  by wave " + g.Wave + ": " + g.Expanded.Count + " rooms built (owners " + string.Join(",", g.Expanded.Select(r => r.Owner.ToString()).ToArray()) + "), vectors " + string.Join("/", g.Players.Values.Select(p => p.Vectors.ToString()).ToArray()));
-        Check(g.Expanded.Count > 4 && cg.Expanded.Count == g.Expanded.Count, "bot players play pieces: the map grows past its core (" + g.Expanded.Count + " boxes)");
+        Check(g.Expanded.Count > 2 && cg.Expanded.Count == g.Expanded.Count, "bot players play pieces: the map grows past its core (" + g.Expanded.Count + " boxes)");
         Check(!g.ExpandOpen && !cg.ExpandOpen, "no building round is left open once the wave starts (" + g.State + ", wave " + g.Wave + ")");
     }
 }
@@ -914,7 +914,7 @@ static partial class Program
         Check(cand.All(c => !(c.Key.Vertical && Math.Abs(c.Key.Pos.X - 1600f) < 1f && c.Key.Pos.Y > 100f && c.Key.Pos.Y < 700f)), "never on the wall the hub and the room share");
         var gridCand = Breaches.Candidates(Expansion.Build(Expansion.GridCore(), Expansion.GridCoreCuts()));
         Func<float, int, bool> mid = (v, o) => Math.Abs((((v - o) % Expansion.GridCell) + Expansion.GridCell) % Expansion.GridCell - Expansion.GridCell / 2f) < 0.5f;
-        Check(gridCand.Count >= 10 && gridCand.All(c => c.Key.Vertical ? mid(c.Key.Pos.Y, Expansion.GridY0) : mid(c.Key.Pos.X, Expansion.GridX0)),
+        Check(gridCand.Count >= 6 && gridCand.All(c => c.Key.Vertical ? mid(c.Key.Pos.Y, Expansion.GridY0) : mid(c.Key.Pos.X, Expansion.GridX0)),
             "the core's breach spots sit at the middle of each cell's outer wall (" + gridCand.Count + " spots)");
         float hubW = cand.Where(c => c.Key.Area == 0).Max(c => c.Value), endW = cand.Where(c => c.Key.Area == 1).Max(c => c.Value);
         Check(endW > hubW, "a dead end's outer wall breaks more often than the hub's (" + endW.ToString("0.00") + " vs " + hubW.ToString("0.00") + ")");

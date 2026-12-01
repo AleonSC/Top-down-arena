@@ -43,7 +43,7 @@ static partial class Program
 
         // A Grid run: the core.
         foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.MysteryDoors.Clear(); gg.ExpandOpen = true; }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 4, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
         Check(g.HospOnGrid && cg.HospOnGrid, "a Grid run: the hospital opens a cell");
         var me = g.Players[1];
         var ally = g.Players[client.MyId];
@@ -93,7 +93,7 @@ static partial class Program
         Check(Expansion.BoughtCount(g.Expanded) == bought0, "it isn't counted as a built room");
         Run(s, dt, 0.5f, () => cg.Expanded.Any(r => r.Kind == RoomKind.Hospital), noPicks);
         Check(cg.Expanded.Any(r => r.Kind == RoomKind.Hospital) && cg.Zones.Values.Any(q => q.Kind == ZoneKind.FieldHospital), "the other screen gets the room and the zone");
-        Check(!Expansion.GridSpots(g.Expanded).Any(q => q.SY == top.Y || ((q.SX == top.X || q.SX == top.X + 600) && q.SY > top.Y && q.SY < top.Y + 600)),
+        Check(!Expansion.GridSpots(g.Expanded).Any(q => q.SY == top.Y || ((q.SX == top.X || q.SX == top.X + Expansion.GridCell) && q.SY > top.Y && q.SY < top.Y + Expansion.GridCell)),
             "nothing can be built off the hospital: it has no door spots");
         V2 inside = z.Pos + new V2(-120f, 120f), inside2 = z.Pos + new V2(120f, 120f);
         step(0.8f, inside, inside2);
@@ -135,9 +135,9 @@ static partial class Program
         Check(!g.Bullets.ContainsKey(bad), "an enemy shot inside burns away");
 
         // A piece built next to it later hangs off the core, never the hospital.
-        var pl = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).Where(q => q.X == top.X - 600 && q.Y == top.Y + 600 - 600).ToList();
+        var pl = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).Where(q => q.X == top.X - Expansion.GridCell && q.Y == top.Y).ToList();
         if (pl.Count == 0)
-            pl = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).Where(q => q.Rooms.Any(r => r.X1 == top.X || r.X == top.X + 600)).ToList();
+            pl = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).Where(q => q.Rooms.Any(r => r.X1 == top.X || r.X == top.X + Expansion.GridCell)).ToList();
         int hi = Expansion.HospitalAt(g.Expanded, z.Pos);
         if (pl.Count > 0)
         {

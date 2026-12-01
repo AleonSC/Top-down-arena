@@ -17,7 +17,8 @@ namespace Arena
         public static float PreviewDashBurst = -1f;  // the preview's DASHBURST=<s>: a dash burst that old
 
         const float FloorViewPad = 96f;  // DrawFloorGrid's cut round the view: more than a line ever bends
-        const float FloorStep = RoomTraps.Tile, FloorSeg = 16f, FloorR = 120f, FloorPush = 9f, FloorDrag = 0.035f;
+        const float FloorSeg = 16f, FloorR = 120f, FloorPush = 9f, FloorDrag = 0.035f;
+        float FloorStep = RoomTraps.Tile;  // the grid's square: the world's 50 px, or a grid piece's cell's own (CellLayouts.Square) while DrawRoomFloor draws one
 
         struct FloorPull { public V2 Pos, Vel; public Rgba Col; }
         readonly List<FloorPull> floorPulls = new List<FloorPull>();

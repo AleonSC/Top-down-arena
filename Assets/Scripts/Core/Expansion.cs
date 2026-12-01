@@ -88,12 +88,12 @@ namespace Arena
     {
         public const int MaxTokens = 6;          // room kits the team can hold
         public const int MaxRooms = 24;          // bought rooms (the hub is extra)
-        public const int MaxWidth = 8000, MaxHeight = 5000;  // the whole map's bounding box (owner Nov 13: was 6400 x 4000, raised so far-out rooms and nodes still fit)
+        public const int MaxWidth = 12000, MaxHeight = 7500;  // the whole map's bounding box (owner Nov 13: was 6400 x 4000, raised so far-out rooms and nodes still fit; x1.5 with the 900 px cells, Dec 1)
         public const int Step = 100;             // rooms slide along a wall in steps of this
         public const int MinDoorRun = 200;       // a room must share at least this much wall with its parent (a door, plus a margin): 2 tiles, so a 2-wide room can join end on
         public const int Milestone = 5;          // an offer every this many waves
         public const int MinSide = 200;          // a drawn room's shortest side (any shape between these: no hallways, just rooms)
-        public const int MaxArea = 1440000;  // a room's floor at most: 144 tiles
+        public const int MaxArea = 4 * GridCell * GridCell;  // a room's floor at most: a 4 cell piece
 
         public static readonly int[][] Shapes =
         {
@@ -254,7 +254,7 @@ namespace Arena
         // --- Map nodes (Docs/Nodes.md): shop and Black Market points out in empty space, claimed by building a room around them ---
 
         public const int NodeClear = 90;                  // cover keeps this far off a node
-        public const int NodeApart = 800;                 // and at least this far from every other node
+        public const int NodeApart = 1200;                // and at least this far from every other node (800 with the old 600 px cells)
         public const int MaxNodesWaiting = 8;             // unclaimed nodes on the map at once
 
         /// A chest node's kind (Props.cs ChestKind), by its tier (NodeTier): inner Vector, middle Piece chest or Buildables
@@ -275,7 +275,7 @@ namespace Arena
 
         // --- Node tiers (owner Nov 18): the farther a prize node sits from the hub, the better what it holds ---
 
-        public const int TierMid = 1500, TierOuter = 2500;  // a node this far (15 / 25 tiles) or more off the hub's wall is middle / outer tier
+        public const int TierMid = 1800, TierOuter = 3600;  // a node this far (18 / 36 tiles) or more off the hub's wall is middle / outer tier: the third / fifth ring of 900 px cells out (was 1500 / 2500 with 600 px cells)
 
         /// A point's tier from its distance to the hub's box (square zones: the farther axis): 0 inner (gold and vector chests), 1 middle (gadget, piece and buildables chests),
         /// 2 outer (upgrade chests and relics). A pure function of the point, so it needs nothing on the wire or in saves.
@@ -651,7 +651,7 @@ namespace Arena
         // --- Drawn outlines -----------------------------------------------------------------------------------------
 
         public const byte PieceBase = 16;        // ExpansionRoom.Piece from here up: a piece of a drawn outline (old saves may hold Piece 1 or 2: a retired bent hallway's legs, built the same way)
-        public const int OutlineMaxSide = 2400;  // an outline's bounding box, each way
+        public const int OutlineMaxSide = 4 * GridCell;  // an outline's bounding box, each way: a 4 cell line
         public const int OutlineCoverMin = 500;  // an outline's piece narrower than this gets no cover
 
         static bool Block(bool[,] inside, int col, int row, int size)

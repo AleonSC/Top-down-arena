@@ -19,11 +19,14 @@ namespace Arena
     /// marked by `Surprise == 1 + SurpriseShape.Gauntlet`, so every machine derives the pits, turrets and lasers from the room alone (no wire data,
     /// but a clock: `Game.RelicGauntletClock`). Lasers hurt whoever touches them (`TickRelicGauntlets`, host) and go off every so often (`LaserCycle`). Look: Game/GauntletLook.cs.
     /// Layout in the room's own units: u along the hallway (0-1800), v across it (0-600); the near cell is 0-600, the relic cell 600-1200, the far cell 1200-1800.
+    /// A unit is K world px (a cell is Expansion.GridCell, 600 units: owner Dec 1, the lattice grew from 600 to 900).
     public static class RelicGauntlet
     {
-        public const int Length = 1800, Width = 600;
+        public const int Length = 3 * Expansion.GridCell, Width = Expansion.GridCell;  // in the world
+        public const float K = Expansion.GridCell / 600f;                                // world px per room unit
+        const float ULength = 1800f, UWidth = 600f;
         public const float SweepPeriod = 4.4f, SpinPeriod = 7f;  // a sweep rail's there-and-back, the spinner's full turn (s)
-        public const float BeamHalf = 6f, SpinArm = 270f;
+        public const float BeamHalf = 6f, SpinArm = 270f * K;
         public const float HurtEvery = 0.7f;                     // a player touched by a beam is hurt at most this often
         public const float LaserCycle = 7f, LaserOff = 2f, LaserWarm = 0.7f;  // each laser group: on for 5 s, off for 2 s (its last 0.7 s a harmless flicker)
         public const float TaperEnd = 0.3f;                      // the share of a beam's half length (from each end) that narrows to a point
@@ -46,13 +49,13 @@ namespace Arena
         static bool Horizontal(ExpansionRoom r) => r.W > r.H;
 
         /// Room units to world px.
-        public static V2 ToWorld(ExpansionRoom r, float u, float v) => Horizontal(r) ? new V2(r.X + u, r.Y + v) : new V2(r.X + v, r.Y + u);
+        public static V2 ToWorld(ExpansionRoom r, float u, float v) => Horizontal(r) ? new V2(r.X + u * K, r.Y + v * K) : new V2(r.X + v * K, r.Y + u * K);
 
         /// A world point in the room's units.
-        public static V2 ToLocal(ExpansionRoom r, V2 p) => Horizontal(r) ? new V2(p.X - r.X, p.Y - r.Y) : new V2(p.Y - r.Y, p.X - r.X);
+        public static V2 ToLocal(ExpansionRoom r, V2 p) => Horizontal(r) ? new V2((p.X - r.X) / K, (p.Y - r.Y) / K) : new V2((p.Y - r.Y) / K, (p.X - r.X) / K);
 
         /// The relic's spot: the middle of the middle cell.
-        public static V2 RelicSpot(ExpansionRoom r) => ToWorld(r, Length / 2f, Width / 2f);
+        public static V2 RelicSpot(ExpansionRoom r) => ToWorld(r, ULength / 2f, UWidth / 2f);
 
         /// The relic a gauntlet holds: any faction relic, seeded from its spot (the same on every machine).
         public static RelicId RelicFor(int seed, ExpansionRoom r)
@@ -96,8 +99,8 @@ namespace Arena
         public static void Beams(ExpansionRoom r, float t, List<RelicBeam> to)
         {
             float a = 90f + 420f * Tri(t, SweepPeriod), b = 600f - a;
-            to.Add(Power(new RelicBeam { A = ToWorld(r, a, 0f), B = ToWorld(r, a, Width), Half = BeamHalf }, t, 0f));
-            to.Add(Power(new RelicBeam { A = ToWorld(r, b, 0f), B = ToWorld(r, b, Width), Half = BeamHalf }, t, 0f));
+            to.Add(Power(new RelicBeam { A = ToWorld(r, a, 0f), B = ToWorld(r, a, UWidth), Half = BeamHalf }, t, 0f));
+            to.Add(Power(new RelicBeam { A = ToWorld(r, b, 0f), B = ToWorld(r, b, UWidth), Half = BeamHalf }, t, 0f));
             float ang = t / SpinPeriod * MathX.Tau;
             V2 c = ToWorld(r, 1500f, 300f);
             V2 arm = new V2((float)Math.Cos(ang), (float)Math.Sin(ang)) * SpinArm;

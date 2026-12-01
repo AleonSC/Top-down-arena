@@ -119,7 +119,7 @@ namespace Arena
                     {
                         CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
                         if (CellLayouts.TryPlan(plans, cx, cy, out var plan) && CellLayouts.All[plan.Layout].Chest != 0)
-                            list.Add(new KeyValuePair<V2, int>(new V2(o.X + CellLayouts.Cell / 2, o.Y + CellLayouts.Cell / 2), CellLayouts.All[plan.Layout].Chest));
+                            list.Add(new KeyValuePair<V2, int>(new V2(o.X + Expansion.GridCell / 2, o.Y + Expansion.GridCell / 2), CellLayouts.All[plan.Layout].Chest));
                     }
             return list;
         }

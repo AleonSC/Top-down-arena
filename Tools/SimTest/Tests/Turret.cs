@@ -19,7 +19,7 @@ static partial class Program
         Action noPicks = () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; } };
         Run(s, dt, 20f, () => g.State == MatchState.Fighting && g.Wave == 6, noPicks);
         foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true; }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 4, noPicks);  // (the Grid core)
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);  // (the Grid core)
         foreach (var e in g.Enemies.Values.ToList()) e.Hp = 0f;
         Run(s, dt, 0.3f, null, noPicks);
 

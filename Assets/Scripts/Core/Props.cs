@@ -366,7 +366,7 @@ namespace Arena
                 // Often a second one alongside: a little wall to hide behind.
                 if (crates < crateGoal && rng.NextDouble() < 0.45)
                 {
-                    const float step = RoomTraps.Tile;  // (the next square over)
+                    float step = FloorGridAt(at, out _);  // (the next square over: the world's 50 px, or a grid piece's cell's own)
                     V2 next = at + (rng.Next(2) == 0 ? new V2(rng.Next(2) == 0 ? step : -step, 0f) : new V2(0f, rng.Next(2) == 0 ? step : -step));
                     if (SpotClear(next, HalfW(kind), 0f))
                     {
@@ -447,14 +447,17 @@ namespace Arena
             return p;
         }
 
-        /// A random free spot; onGrid: the middle of a square of the 50 px floor grid (wave crates, so they line up with the core plans').
+        /// A random free spot; onGrid: the middle of a square of the floor grid there (wave crates, so they line up with the core plans' and the cells' squares).
         bool FreeSpot(float size, out V2 at, bool onGrid = false)
         {
             for (int i = 0; i < 40; i++)
             {
                 at = RandomInArena(110f);
-                if (onGrid)
-                    at = new V2(RoomTraps.SnapCentre(at.X, RoomTraps.Tile / 2f), RoomTraps.SnapCentre(at.Y, RoomTraps.Tile / 2f));
+                if (onGrid)  // (a grid piece's cell has its own grid: Game.FloorGridAt)
+                {
+                    float sq = FloorGridAt(at, out V2 go);
+                    at = new V2(go.X + ((float)Math.Floor((at.X - go.X) / sq) + 0.5f) * sq, go.Y + ((float)Math.Floor((at.Y - go.Y) / sq) + 0.5f) * sq);
+                }
                 if (SpotClear(at, size, 170f))
                     return true;
             }

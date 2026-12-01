@@ -62,12 +62,13 @@ namespace Arena
             const float deep = 0.18f;
             // the floor's lines carry on down the shaft
             {
-                for (float x = Mathf.Ceil(x0 / RoomTraps.Tile) * RoomTraps.Tile; x <= x1 + 0.5f; x += RoomTraps.Tile)
+                float sq = game.FloorGridAt(c, out V2 go);  // (a grid piece's cell has its own grid: Game.FloorGridAt)
+                for (float x = go.X + Mathf.Ceil((x0 - go.X) / sq - 0.001f) * sq; x <= x1 + 0.5f; x += sq)
                 {
                     PitShaftLine(c, new V2(x, y0), deep);
                     PitShaftLine(c, new V2(x, y1), deep);
                 }
-                for (float y = Mathf.Ceil(y0 / RoomTraps.Tile) * RoomTraps.Tile; y <= y1 + 0.5f; y += RoomTraps.Tile)
+                for (float y = go.Y + Mathf.Ceil((y0 - go.Y) / sq - 0.001f) * sq; y <= y1 + 0.5f; y += sq)
                 {
                     PitShaftLine(c, new V2(x0, y), deep);
                     PitShaftLine(c, new V2(x1, y), deep);

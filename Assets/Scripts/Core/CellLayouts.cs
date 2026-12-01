@@ -3,8 +3,9 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// One hand-made layout for a single 600 px lattice cell (Docs/Mockups/cell-layouts.html): its walls, the slots where sleeping
-    /// groups can stand and the slots where room traps can be. Numbers are cell-local (0..600). The chest always stands in the
+    /// One hand-made layout for a single lattice cell (Docs/Mockups/cell-layouts.html): its walls, the slots where sleeping
+    /// groups can stand and the slots where room traps can be. Numbers are cell-local, in the design frame (0..600, 50 px squares);
+    /// a built cell is bigger (Expansion.GridCell), so `CellLayouts.ToWorld` scales them in. The chest always stands in the
     /// cell's middle (`RoomChests.CellMiddles`), so no wall touches it; the four door lanes (the middle of each side) stay open.
     public sealed class CellLayout
     {
@@ -30,7 +31,22 @@ namespace Arena
     /// the lattice, so every machine builds the same room. Rooms off the lattice keep `Expansion.AddCover`.
     public static partial class CellLayouts
     {
+        /// The design frame layouts are drawn in (0..Cell, 50 px squares: RoomTraps.Tile); the Cell Editor and the trap rolls work in it.
         public const int Cell = 600;
+
+        /// A built cell (owner Dec 1): Expansion.GridCell apart, its walls take Inset px each side of the cell line (half a wall, a gutter
+        /// between cells), and the design frame fills the rest: a design square (50 px) is Square px in the world (12 to a cell, 73 px).
+        public const int Inset = 12, Inner = Expansion.GridCell - 2 * Inset, Square = Inner * 50 / Cell;
+        public const float Scale = Inner / (float)Cell;
+
+        /// A design-frame point of the cell whose top-left corner (its lattice corner) is o, in the world.
+        public static V2 ToWorld(V2 o, float x, float y) => new V2(o.X + Inset + x * Scale, o.Y + Inset + y * Scale);
+
+        /// A design-frame box (x, y, w, h) of the cell at o, as a world box.
+        public static Solid BoxToWorld(V2 o, int[] w) => World.Box(o.X + Inset + w[0] * Scale, o.Y + Inset + w[1] * Scale, o.X + Inset + (w[0] + w[2]) * Scale, o.Y + Inset + (w[1] + w[3]) * Scale);
+
+        /// A world point back in the design frame of the cell at o.
+        public static V2 ToDesign(V2 o, V2 p) => new V2((p.X - o.X - Inset) / Scale, (p.Y - o.Y - Inset) / Scale);
 
         /// Does a wall (x, y, w, h, cell-local) reach into one of the cell's four doorways: the door's width (Rooms.DoorW, in the middle of a
         /// side) a square deep? A wall beside a door ends flush with its edge, so the door's frame and the wall line up.
@@ -151,8 +167,8 @@ namespace Arena
         /// The lattice cell index (column, row) holding this point.
         public static void CellOf(float x, float y, out int cx, out int cy)
         {
-            cx = (int)Math.Floor((x - Expansion.GridX0) / (double)Cell);
-            cy = (int)Math.Floor((y - Expansion.GridY0) / (double)Cell);
+            cx = (int)Math.Floor((x - Expansion.GridX0) / (double)Expansion.GridCell);
+            cy = (int)Math.Floor((y - Expansion.GridY0) / (double)Expansion.GridCell);
         }
 
         static long Key(int cx, int cy) => ((long)cx << 32) ^ (uint)cy;
@@ -266,15 +282,15 @@ namespace Arena
 
         /// A box that sits whole cells on the lattice (what grid pieces are).
         public static bool OnLattice(ExpansionRoom r)
-            => r.W > 0 && r.H > 0 && r.W % Cell == 0 && r.H % Cell == 0 && Mod(r.X - Expansion.GridX0) == 0 && Mod(r.Y - Expansion.GridY0) == 0;
+            => r.W > 0 && r.H > 0 && r.W % Expansion.GridCell == 0 && r.H % Expansion.GridCell == 0 && Mod(r.X - Expansion.GridX0) == 0 && Mod(r.Y - Expansion.GridY0) == 0;
 
-        static int Mod(int v) => ((v % Cell) + Cell) % Cell;
+        static int Mod(int v) => ((v % Expansion.GridCell) + Expansion.GridCell) % Expansion.GridCell;
 
         /// Every cell origin (top-left corner) of this box.
         public static IEnumerable<V2> CellOrigins(ExpansionRoom r)
         {
-            for (int y = r.Y; y + Cell <= r.Y1; y += Cell)
-                for (int x = r.X; x + Cell <= r.X1; x += Cell)
+            for (int y = r.Y; y + Expansion.GridCell <= r.Y1; y += Expansion.GridCell)
+                for (int x = r.X; x + Expansion.GridCell <= r.X1; x += Expansion.GridCell)
                     yield return new V2(x, y);
         }
 
@@ -363,7 +379,7 @@ namespace Arena
                 if (!plans.TryGetValue(Key(cx, cy), out var plan))
                     continue;
                 foreach (var w in TurnedOf(plan).Walls)
-                    to.Add(World.Box(o.X + w[0], o.Y + w[1], o.X + w[0] + w[2], o.Y + w[1] + w[3]));
+                    to.Add(BoxToWorld(o, w));
             }
         }
 
@@ -378,7 +394,7 @@ namespace Arena
                         if (!plans.TryGetValue(Key(cx, cy), out var plan))
                             continue;
                         foreach (var s in pick(TurnedOf(plan)))
-                            list.Add(new V2(o.X + s[0], o.Y + s[1]));
+                            list.Add(ToWorld(o, s[0], s[1]));
                     }
             return list;
         }
@@ -395,13 +411,14 @@ namespace Arena
             CellOf(p.X, p.Y, out int cx, out int cy);
             if (!plans.TryGetValue(Key(cx, cy), out var plan))
                 return false;
-            float ox = Expansion.GridX0 + cx * Cell, oy = Expansion.GridY0 + cy * Cell;
+            var d = ToDesign(new V2(Expansion.GridX0 + cx * Expansion.GridCell, Expansion.GridY0 + cy * Expansion.GridCell), p);
+            pad /= Scale;
             var t = TurnedOf(plan);
             foreach (var w in t.Walls)
-                if (p.X > ox + w[0] - pad && p.X < ox + w[0] + w[2] + pad && p.Y > oy + w[1] - pad && p.Y < oy + w[1] + w[3] + pad)
+                if (d.X > w[0] - pad && d.X < w[0] + w[2] + pad && d.Y > w[1] - pad && d.Y < w[1] + w[3] + pad)
                     return true;
             foreach (var w in t.Pits)  // (a pit stops standing as a wall does: sleepers and loot keep off it)
-                if (InPit(w, p.X - ox, p.Y - oy, pad))
+                if (InPit(w, d.X, d.Y, pad))
                     return true;
             return false;
         }
@@ -416,6 +433,28 @@ namespace Arena
                     return p;
             }
             return mid;
+        }
+    }
+}
+
+namespace Arena
+{
+    public partial class Game
+    {
+        /// The floor grid at p (owner Dec 1): a grid piece's cell has its own, CellLayouts.Square px squares from Inset in off its lattice
+        /// lines (so the walls sit in the gutter between cells, never across a square); everywhere else (the hub, the core, rooms off the
+        /// lattice) the world's 50 px grid from (0, 0). Returns the square's size; origin is a grid crossing.
+        public float FloorGridAt(V2 p, out V2 origin)
+        {
+            foreach (var r in Expanded)
+                if (p.X >= r.X && p.X <= r.X1 && p.Y >= r.Y && p.Y <= r.Y1 && CellLayouts.OnLattice(r) && !Expansion.IsGridCore(r))
+                {
+                    CellLayouts.CellOf(Math.Min(p.X, r.X1 - 1), Math.Min(p.Y, r.Y1 - 1), out int cx, out int cy);
+                    origin = new V2(Expansion.GridX0 + cx * Expansion.GridCell + CellLayouts.Inset, Expansion.GridY0 + cy * Expansion.GridCell + CellLayouts.Inset);
+                    return CellLayouts.Square;
+                }
+            origin = V2.Zero;
+            return RoomTraps.Tile;
         }
     }
 }
