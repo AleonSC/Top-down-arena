@@ -84,6 +84,24 @@ static partial class Program
         Run(s, dt, Game.CoopBreakLimit + 3f, () => g.State == MatchState.Fighting, () => waited += dt);
         Console.WriteLine("  co-op break clock: the wave started after {0:0.0} s with one of two ready", waited);
         Check(g.State == MatchState.Fighting && waited > Game.CoopBreakLimit - 2f, "one of two ready: the wave starts by itself after " + Game.CoopBreakLimit + " s");
+        // The clock holds while someone not yet ready has the build map open, and runs again once they close it.
+        Run(s, dt, 60, () => g.State == MatchState.Intermission, () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; });
+        Run(s, dt, 15, () => !g.AnyonePicking());
+        g.SetMyReady(true);
+        c.SetMyBreakUi(Game.BreakUiBuild);
+        Run(s, dt, 1f);
+        float held = g.StateTimer;
+        Run(s, dt, 10f);
+        Check(g.State == MatchState.Intermission && c.Players[2].Break == BreakStatus.Building && c.AnyoneBuilding() && Math.Abs(g.StateTimer - held) < 0.01f,
+            "someone building: the break's clock holds (" + held.ToString("0.0") + " -> " + g.StateTimer.ToString("0.0") + " s)");
+        c.SetMyBreakUi(Game.BreakUiBox);
+        Run(s, dt, 3f);
+        Check(g.StateTimer < held - 2f, "the build map closed: the clock runs again (" + g.StateTimer.ToString("0.0") + " s)");
+        // The hold has a cap: building the whole break still starts the wave after BuildHoldMax more.
+        c.SetMyBreakUi(Game.BreakUiBuild);
+        float waitedB = 0f;
+        Run(s, dt, Game.CoopBreakLimit + Game.BuildHoldMax + 3f, () => g.State == MatchState.Fighting, () => waitedB += dt);
+        Check(g.State == MatchState.Fighting && waitedB > Game.BuildHoldMax - 12f, "the hold's cap: the wave starts after " + waitedB.ToString("0") + " s more");
         s[0].Leave(""); s[1].Leave("");
     }
 }

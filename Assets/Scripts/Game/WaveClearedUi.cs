@@ -67,13 +67,13 @@ namespace Arena
         /// Pieces and service cards in your hand (the Build tab's count and the "saved for later" line).
         int WcPieces(Player me) => me == null ? 0 : Game.HandCount(me);
 
-        /// Auto-ready waits while you're busy: the build window open, a shop open or stood in, or the box folded away to walk
-        /// to a shop or a chest. Pieces you hold no longer hold it (they keep for later; Nov 30 gameplay audit).
+        /// Auto-ready waits while you're busy: the build window open, or a shop open or stood in (the folded report doesn't hold it:
+        /// the bar at the top is where you spend the break). Pieces you hold no longer hold it (they keep for later; Nov 30 gameplay audit).
         bool WcHoldsAuto(Player me) => game.State == MatchState.Intermission
-            && (ExpandWindowUp || ShopScreenUp(me) || game.ShopOpen && InPedestalShop(me) || wcMin);
+            && (ExpandWindowUp || ShopScreenUp(me) || game.ShopOpen && InPedestalShop(me));
 
         /// The break's order (owner, Nov 30): the card picks first, then the build map under a BUILD NOW? box (while you hold pieces in a
-        /// building round), then the report (the box); from there Minimize to walk the arena, or Next to ready up. Build reopens the map
+        /// building round), then the report (the box); from there Next folds it into the bar (Summary, Build, Ready). Build reopens the map
         /// from the box's tab or the strip at any time in the break, and closing it goes back to where you opened it from.
         void TickWcSteps(Player me)
         {
@@ -266,29 +266,48 @@ namespace Arena
             if (WcChestsAvail && LobbyKit.FolderTab(new Rect(x + tabs * (tw + gap), ty, tw, th), "CHESTS · " + wcChests.Count, step == 3) && step != 3)
                 wcStep = 3;
             // Minimize (top right, where the lobby has Practice): the box folds into a strip at the top so you can walk to a shop or a chest.
-            if (LobbyKit.FolderTab(new Rect(r.xMax - WcPad - tw, ty, tw, th), "MINIMIZE  _", false))
-                wcMin = true;
+            // (no Minimize tab: the Next key folds the report into the bar)
         }
 
-        /// The minimized box: a slim, see-through tube at the top (under the door chip when one is up) with the next wave, the status, Ready,
-        /// Build (while a building round is open: it stands in for the build chip) and Open. The keys sit on solid backs so they read over the arena.
+        /// The folded report: a slim bar at the top with three keys side by side, SUMMARY (the report again), BUILD (the build map; locked
+        /// without a building round, gold until you open it) and READY, and a small status line under it. Auto-ready's switch is on the report.
         void DrawWcStrip(Player me, string waiting, bool calm)
         {
-            bool build = ExpandChipUp;
-            float y = 34f;
-            const float sh = 44f, kh = 32f, kTop = 6f, rw = 160f, bw = 120f, ow = 92f, kGap = 8f, info = 206f;
-            float sw = info + rw + kGap + (build ? bw + kGap : 0f) + ow + 12f;
-            var r = new Rect(W / 2f - sw / 2f, y, sw, sh);
+            const float kw = 150f, kh = 38f, gap = 6f, pad = 6f;
+            float sw = pad * 2f + kw * 3f + gap * 2f;
+            var r = new Rect(W / 2f - sw / 2f, 30f, sw, kh + pad * 2f);
             wcStripHit = r;
             RoundPart(1f, Vector2.zero, () =>
             {
                 float washWas = LobbyKit.WashAlpha;
                 LobbyKit.WashAlpha = WcStripAlpha;  // see-through, as the menu's panels over its scene
-                LobbyKit.Panel(r, false);  // the lobby's panel (without its corners: the strip is slim)
+                LobbyKit.Panel(r, false);
                 LobbyKit.WashAlpha = washWas;
-                bool boss = game.BossNow;
-                string next = boss || game.GateUp ? "NEXT: THE BOSS" : "NEXT: WAVE " + (game.Hunt != null ? game.Wave + 1 : game.ShownWave + 1);
-                HudCrt(new Rect(r.x + 12f, r.y + 4f, info - 16f, 20f), next, 19, CrtStyle.Ink);
+                var back = CrtStyle.Bg.WithAlpha(WcStripKeyBack);  // solid backs: the keys don't wash out over the arena
+                var sb = new Rect(r.x + pad, r.y + pad, kw, kh);
+                var bb = new Rect(sb.xMax + gap, sb.y, kw, kh);
+                var rb = new Rect(bb.xMax + gap, sb.y, kw, kh);
+                Ui.Fill(sb, back);
+                Ui.Fill(bb, back);
+                Ui.Fill(rb, back);
+                if (DkKey(sb, "SUMMARY", false, calm, size: 15, rawSize: true))
+                {
+                    wcStep = 0;
+                    wcMin = false;
+                }
+                bool build = WcBuildAvail;
+                int n = WcPieces(me);
+                if (DkKey(bb, build && n > 0 ? "BUILD · " + n : "BUILD", false, calm, size: 15, rawSize: true, enabled: build,
+                        accent: build && n > 0 && !wcSawBuild ? CrtStyle.Gold : (Color?)null))
+                    WcOpenBuild();
+                string key = Keybinds.KeyName(Keybinds.Get(KeyAction.ReadyUp)).ToUpperInvariant();
+                if (game.GateUp)
+                    DkKey(rb, "TO THE GATE", false, calm, size: 15, rawSize: true, isStatic: true);
+                else if (me.AutoReady)
+                    DkKey(rb, "READY · AUTO", true, calm, size: 15, rawSize: true, isStatic: true, accent: CrtStyle.Dim);
+                else if (DkKey(rb, me.Ready ? "READY" : "READY  [" + key + "]", me.Ready, calm, size: 15, rawSize: true, accent: me.Ready ? Ui.Good : CrtStyle.Gold))
+                    PressReady(me);
+                // Under the bar: how many are ready, or the clock.
                 string st;
                 if (game.GateUp)
                 {
@@ -297,36 +316,34 @@ namespace Arena
                     st = inside + " / " + alive + " IN THE GATE";
                 }
                 else if (me.AutoReady || game.AllAutoReady() || game.AllReady() || game.CoopClockOn)
-                    st = "STARTS IN " + Mathf.CeilToInt(game.StateTimer);
-                else if (!string.IsNullOrEmpty(waiting) && waiting.StartsWith("Waiting for"))
-                    st = waiting.ToUpperInvariant().Replace("…", "...");
+                    st = (game.AnyoneBuilding() ? WcBuilders() + " BUILDING · " : "") + WcNextName() + " IN " + Mathf.CeilToInt(game.StateTimer);
                 else
-                    st = me.Ready ? "WAITING FOR THE SQUAD" : "NO TIMER YET";
-                HudCrt(new Rect(r.x + 12f, r.y + 24f, info - 16f, 16f), st, 13, CrtStyle.Dim);
-                var rb = new Rect(r.x + info, r.y + kTop, rw, kh);
-                float ox = rb.xMax + kGap;
-                var bb = new Rect(ox, r.y + kTop, bw, kh);
-                if (build)
-                    ox += bw + kGap;
-                var ob = new Rect(ox, r.y + kTop, ow, kh);
-                var back = CrtStyle.Bg.WithAlpha(WcStripKeyBack);  // solid backs: the keys don't wash out over the arena
-                Ui.Fill(rb, back);
-                if (build)
-                    Ui.Fill(bb, back);
-                Ui.Fill(ob, back);
-                string key = Keybinds.KeyName(Keybinds.Get(KeyAction.ReadyUp)).ToUpperInvariant();
-                // The lobby's keys (DkKey).
-                if (game.GateUp)
-                    DkKey(rb, "TO THE GATE", false, calm, size: 15, rawSize: true, isStatic: true);
-                else if (me.AutoReady)
-                    DkKey(rb, "AUTO-READY", false, calm, size: 15, rawSize: true, isStatic: true);
-                else if (DkKey(rb, me.Ready ? "READY" : "NEXT  [" + key + "]", me.Ready, calm, size: 15, rawSize: true, accent: me.Ready ? Ui.Good : CrtStyle.Gold))
-                    PressReady(me);
-                if (build && DkKey(bb, "BUILD", false, calm, size: 15, rawSize: true, accent: WcPieces(me) > 0 && !wcSawBuild ? CrtStyle.Gold : (Color?)null))
-                    WcOpenBuild();
-                if (DkKey(ob, "OPEN", false, calm, size: 15, rawSize: true))
-                    wcMin = false;
+                {
+                    int ready = 0, all = 0;
+                    foreach (var p in game.Players.Values)
+                    {
+                        all++;
+                        if (p.Ready || p.AutoReady)
+                            ready++;
+                    }
+                    st = ready + " / " + all + " READY";
+                }
+                HudCrt(new Rect(r.x, r.yMax + 4f, r.width, 16f), st, 14, CrtStyle.Dim, TextAnchor.MiddleCenter);
             });
+        }
+
+        /// Who has the build map open, for the bar's status ("SAM", "YOU", "2").
+        string WcBuilders()
+        {
+            string one = null;
+            int n = 0;
+            foreach (var p in game.Players.Values)
+                if (p.Break == BreakStatus.Building)
+                {
+                    n++;
+                    one = p.Id == game.MyId ? "YOU" : p.Name.ToUpperInvariant();
+                }
+            return n == 1 ? one : n.ToString();
         }
 
         /// The squad's tally (Results) or the same rows with the ready marks (Ready); a Squad total row for more than one player.
@@ -619,22 +636,12 @@ namespace Arena
                 return;
             }
             var ink = CrtStyle.Ink;
-            // Ready: a lobby key on the right, where Continue sits on Results (green and ticked once you are ready); with Auto-ready on it's a dim dashed key.
-            var btn = new Rect(r.xMax - 330f, r.y, 330f, 48f);
-            string key = Keybinds.KeyName(Keybinds.Get(KeyAction.ReadyUp)).ToUpperInvariant();
-            string next = WcNextName();
-            if (me.AutoReady)
-                DlProgramKey(wcHover, 5, WcStartKey(r), 12, "AUTO-READY", "Starts on its own", null, CrtStyle.Dim, 0f, wcFade, false);
-            else if (DlProgramKey(wcHover, 5, WcStartKey(r), 0, me.Ready ? "READY" : "NEXT", me.Ready ? "Waiting for the squad · again to undo" : "Ready up for " + next.ToLowerInvariant(),
-                         key, me.Ready ? Ui.Good : CrtStyle.Gold, me.Ready ? 1f : 0f, wcFade, true))
-                PressReady(me);
-            // Skipping the build is fine (pieces keep for later), but never by accident: the key says what it leaves in your hand.
-            int saved = WcPieces(me);
-            if (WcBuildAvail && saved > 0 && !me.Ready && !me.AutoReady)
-                HudCrt(new Rect(btn.x, r.y - 25f, btn.width, 16f), saved + (saved == 1 ? " PIECE" : " PIECES") + " SAVED FOR LATER", 16, CrtStyle.Gold, TextAnchor.MiddleRight);
+            // Next: folds the report into the bar at the top (Summary, Build, Ready); it doesn't ready you.
+            if (DlProgramKey(wcHover, 5, WcStartKey(r), 0, "NEXT", "Close the report", null, CrtStyle.Gold, 0f, wcFade, true))
+                wcMin = true;
 
             // Auto-ready: the Settings switch (lamp, ON / OFF), remembered between runs; its label takes the click too.
-            bool on = me.AutoReady;
+            bool on = AutoReadyPref;
             bool flip = DkKey(new Rect(r.x, r.y + 7f, 86f, 34f), on ? "ON" : "OFF", false, FxCalm, size: 18, accent: on ? ink : CrtStyle.Dim, lamp: true, lampLit: on);
             var lab = new Rect(r.x + 98f, r.y + 4f, 170f, 40f);
             Ui.Label(new Rect(lab.x, r.y + 6f, lab.width, 18f), "Auto-ready", 14, Color.white, TextAnchor.MiddleLeft, true);
@@ -644,7 +651,7 @@ namespace Arena
                 flip = true;
             if (flip)
             {
-                bool v = !me.AutoReady;
+                bool v = !on;
                 AutoReadyPref = v;
                 autoReadySent = v ? 1 : 0;
                 game.SetMyAutoReady(v);
@@ -683,7 +690,7 @@ namespace Arena
                         names.Add(p.Id == game.MyId ? "you" : p.Name);  // (what they're doing is on their row's chip)
                 status = "Waiting for " + string.Join(" and ", names.ToArray()) + " · no timer yet";
             }
-            var sr = new Rect(r.x + 280f, r.y + 10f, r.width - 280f - 350f, 26f);  // between the switch and the Ready key
+            var sr = new Rect(r.x + 280f, r.y + 10f, r.width - 280f - 350f, 26f);  // between the switch and the Next key
             string st = status.ToUpperInvariant().Replace("…", "...");
             if (!breakSans)
             {
