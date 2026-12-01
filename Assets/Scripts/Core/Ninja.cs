@@ -917,7 +917,7 @@ namespace Arena
         static readonly Rgba Steel = new Rgba(0.75f, 0.78f, 0.85f);
 
         // Local: this machine's player's weapon dashes.
-        float reelCd, staffJabLocalCd, twinNadeLocalCd, fumaSwitchLocalCd;
+        float reelCd, twinNadeLocalCd, fumaSwitchLocalCd;
         bool wasWeaponAction;
 
         /// Your own game, every tick: weapon secondaries go on the weapon-action key (Keybinds, Left Alt by default;
@@ -926,7 +926,6 @@ namespace Arena
         void LocalWeaponDash(Player me, V2 move, V2 aimAt, bool weaponAction, float dt)
         {
             reelCd -= dt;
-            staffJabLocalCd -= dt;
             twinNadeLocalCd -= dt;
             bool pressed = weaponAction && !wasWeaponAction, released = !weaponAction && wasWeaponAction;
             wasWeaponAction = weaponAction;
@@ -1234,20 +1233,8 @@ namespace Arena
                 }
                 return;
             }
-            if (me.Weapon.Id == WeaponId.Quarterstaff && weaponAction && staffJabLocalCd <= 0f && me.StaffStacks > 0)
-            {
-                staffJabLocalCd = StaffJabCd;  // (held, the key jabs again as soon as the host would let it)
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Jab, aimAt);  // no move: the jab lands where you stand, along your aim
-                else
-                {
-                    var jw = Proto.Begin(Msg.WeaponDash);
-                    jw.Write(WeaponAlt.Jab);
-                    jw.Write(aimAt);
-                    session.SendToHost(Proto.End(jw));
-                }
-                return;
-            }
+            if (me.Weapon.Id == WeaponId.Quarterstaff)
+                LocalStaffKey(me, weaponAction, aimAt, dt);  // the Lighthouse, with full Radiance (Quarterstaff.cs)
         }
 
         /// Host: a player's weapon-action key did something (a blink, a recall, a shove, a jab, a guard or whirl going up or down, a Twin Fang).
@@ -1567,9 +1554,9 @@ namespace Arena
                 HostTwinGrenade(p, target);  // (target: where they were aiming; TwinGrenades.cs)
                 return;
             }
-            if (kind == WeaponAlt.Jab)
+            if (kind == WeaponAlt.Beam)
             {
-                HostStaffJab(p, target);  // (target: where they were aiming)
+                HostLighthouse(p, target);  // (target: where they were aiming; Quarterstaff.cs)
                 return;
             }
             if (kind == WeaponAlt.Shove)

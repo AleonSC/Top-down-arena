@@ -41,7 +41,7 @@ namespace Arena
         // (HeldPhase, CharacterModels.cs). Weapons with their own held look go back into it instead (DrawSwingModel, MeleeSwingShowing).
         readonly Dictionary<int, float> swingFrom = new Dictionary<int, float>(), swingTo = new Dictionary<int, float>();
         const float HeldFadeOut = 0.04f, HeldFadeIn = 0.14f;
-        // A weapon drawn in its own hands (the Rapier, Katana, Greatsword, Quarterstaff) holds the end of its cut for SwingFollow, then
+        // A weapon drawn in its own hands (the Rapier, Katana, Greatsword) holds the end of its cut for SwingFollow, then
         // eases back into the held pose (MeleeRest) over SwingRecover and hands over to it: no fading in or out (DrawSwingModel).
         const float SwingFollow = 0.06f, SwingRecover = 0.16f;
         readonly Dictionary<int, Effect> meleeNewest = new Dictionary<int, Effect>();  // each player's newest swing: only it draws the weapon
@@ -201,8 +201,8 @@ namespace Arena
             }
             float flip;
             meleeFlip.TryGetValue(best.Id, out flip);
-            bool alternates = best.Weapon.Id == WeaponId.TwinBlades || best.Weapon.Id == WeaponId.Katana || best.Weapon.Id == WeaponId.Quarterstaff || best.Weapon.Id == WeaponId.Rapier;
-            if (alternates && !(thrust && (best.Weapon.Id == WeaponId.Katana || best.Weapon.Id == WeaponId.Quarterstaff || best.Weapon.Id == WeaponId.Rapier)))  // (a Rapier thrust neither: only its Flourish swings go back and forth)  // (a Katana lunge or a Quarterstaff jab is a thrust between swipes: it doesn't turn the next swipe round)  // (the Katana's lunge is a thrust between its swipes: it doesn't turn the next swipe round)
+            bool alternates = best.Weapon.Id == WeaponId.TwinBlades || best.Weapon.Id == WeaponId.Katana || best.Weapon.Id == WeaponId.Rapier;
+            if (alternates && !(thrust && (best.Weapon.Id == WeaponId.Katana || best.Weapon.Id == WeaponId.Rapier)))  // (a Rapier thrust neither: only its Flourish swings go back and forth)  // (a Katana lunge or a Quarterstaff jab is a thrust between swipes: it doesn't turn the next swipe round)  // (the Katana's lunge is a thrust between its swipes: it doesn't turn the next swipe round)
                 meleeFlip[best.Id] = flip = flip > 0f ? -1f : 1f;
             float sign = alternates ? flip : 1f;
             if (best.Weapon.Id == WeaponId.BloodLash)
@@ -315,10 +315,6 @@ namespace Arena
                     KatanaGhosts(fx.Pos, dir, reach, T, game.Players.TryGetValue(seen.Owner, out owner) ? owner.Def.BodyR : 16f, col);
                     KatanaMarks(o, aim, 0f, 1f, reach, T, MeleeThrustTime, true, col);
                 }
-                }
-                else if (light && seen.Weapon == WeaponId.Quarterstaff)
-                {
-                    StaffJabCone(o, aim, -half, reach, T, MeleeThrustTime, fade, col);  // QuarterstaffLook.cs
                 }
                 else if (light && seen.Weapon == WeaponId.Rapier)
                 {

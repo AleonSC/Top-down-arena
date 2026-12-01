@@ -6,7 +6,7 @@ using Arena;
 // Game/SmgDumpLook.cs, Game/RodFlareLook.cs) played through the real game: you at (520, 450) facing five grunts on the right.
 //   magdump  the Burst SMG's Mag Dump that long in (default 0.45); overheat: the overheat that long after the dump (default 0.3)
 //   flare    the Radiant Orb held on the grunts with a hurt ally beside them, then the Flare (default 0.12 after)
-//   rod      Chain Light's Lightning Rod planted in the pack, cast at the grunts nearest you (default 1.6 after the plant)
+//   rod      Chain Light's Storm Rod planted in the pack, cast at the grunts nearest you (default 1.6 after the plant)
 // Use with mode hud, 2 players, e.g. ZOOM=1.5 CAMAT=660,450 SEALT=rod Tools/Preview/shot.sh rod hud 3 1 2.
 static partial class Shot {
   static void SoldierElementAltsScene() {
@@ -46,7 +46,7 @@ static partial class Shot {
     for (int f = 0; f <= frames; f++) {
       bool fire = which == "flare" && f < pressAt || which == "rod" && f > pressAt;
       V2 aim = which == "rod" && f > pressAt ? new V2(720f, 470f) : cursor;
-      if (f == pressAt) dash.Invoke(gm, new object[] { me.Id, (int)(which == "flare" ? WeaponAlt.Flare : which == "rod" ? WeaponAlt.LightningRod : WeaponAlt.MagDump), cursor });
+      if (f == pressAt) dash.Invoke(gm, new object[] { me.Id, (int)(which == "flare" ? WeaponAlt.Flare : which == "rod" ? WeaponAlt.StormRod : WeaponAlt.MagDump), cursor });
       for (int i = 0; i < mobs.Length; i++) { mobs[i].Pos = spots[i]; mobs[i].FireT = 99f; mobs[i].Hp = Math.Max(mobs[i].Hp, 100f); }
       me.Pos = home; me.InvulnT = 1f; me.AegisT = 0f;
       if (ally != null && which == "flare") ally.Pos = new V2(745f, 545f);

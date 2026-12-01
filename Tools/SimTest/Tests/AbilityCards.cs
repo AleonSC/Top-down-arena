@@ -340,9 +340,9 @@ static partial class Program
         Check(near(hb2.Max(x => x.Reach) / hb0.Max(x => x.Reach), 1.3f, 0.01f) && near(sw2 - sw0, 20f * MathX.Pi / 180f, 0.001f),
             "Long Haft: the Halberd reaches 15% farther and sweeps 10° more each way per card");
 
-        var qs0 = swing(WeaponId.Quarterstaff, "Pilgrim's Staff", 0); int cap0 = g.StaffCap(me);
-        var qs1 = swing(WeaponId.Quarterstaff, "Pilgrim's Staff", 1); int cap1 = g.StaffCap(me);
-        Check(near(qs1[0].HealPerHit - qs0[0].HealPerHit, 1f, 0.001f) && cap1 == cap0 + 1, "Pilgrim's Staff: each hit heals 1 more and one more Jab stack fits");
+        var qs0 = swing(WeaponId.Quarterstaff, "Pilgrim's Staff", 0); float gain0 = me.Stats.StaffGainMult;
+        var qs1 = swing(WeaponId.Quarterstaff, "Pilgrim's Staff", 1); float gain1 = me.Stats.StaffGainMult;
+        Check(near(qs1[0].HealPerHit - qs0[0].HealPerHit, 1f, 0.001f) && near(gain1 / gain0, 1.25f, 0.001f), "Pilgrim's Staff: each hit heals 1 more and Radiance fills 25% faster");
 
         var lightLanded = typeof(Game).GetMethod("LightLanded", flags);
         var sunlance = typeof(Game).GetMethod("LandSunlance", flags);

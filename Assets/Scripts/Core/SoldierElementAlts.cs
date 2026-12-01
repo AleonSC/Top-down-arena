@@ -9,7 +9,7 @@ namespace Arena
     ///   - Radiant Orb, Flare (WeaponAlt.Flare): the orb (where it is, or at your cursor within its reach when it isn't out) bursts:
     ///     FlareDmg and a FlareStun stun (not bosses) and a dazzle to enemies within FlareRadius, FlareHeal to allies there; the orb is
     ///     gone for FlareReform (TickRadiantOrb waits on Player.FlareGoneT). The look: FxKind.RadiantFlare (Game/RadiantOrbLooks.cs).
-    ///   - Chain Light, Lightning Rod (WeaponAlt.LightningRod): a rod planted at the cursor (at most ChainRodMaxReach from you) for ChainRodTime;
+    ///   - Chain Light, Storm Rod (WeaponAlt.StormRod): a rod planted at the cursor (at most ChainRodMaxReach from you) for ChainRodTime;
     ///     while it stands, each Chain Light cast (KitWeapons.cs) also arcs from the rod's tip to the enemies within ChainRodReach of it,
     ///     sharing ChainRodShare of the cast's damage like the cone does (ChainRodArcs). Chain Light doesn't heal, so the rod doesn't either.
     ///     The look: FxKind.ChainRod for its life, and the arcs as Chain Light's own bolts (Game/ChainLightLooks.cs).
@@ -50,7 +50,7 @@ namespace Arena
                 case WeaponId.ChainLight:
                     if (chainRodLocalCd > 0f) return false;
                     chainRodLocalCd = ChainRodCd;
-                    kind = WeaponAlt.LightningRod;
+                    kind = WeaponAlt.StormRod;
                     break;
                 default:
                     return false;
@@ -65,7 +65,7 @@ namespace Arena
             {
                 case WeaponAlt.MagDump: HostMagDump(p); return true;
                 case WeaponAlt.Flare: HostFlare(p, target); return true;
-                case WeaponAlt.LightningRod: HostLightningRod(p, target); return true;
+                case WeaponAlt.StormRod: HostStormRod(p, target); return true;
             }
             return false;
         }
@@ -163,9 +163,9 @@ namespace Arena
             return !late && me.RadiantOn && g.Tap(g.FlareLocalCd <= 0f && (g.EnemiesNear(me.RadiantPos, FlareRadius) >= 2 || v.ShootAt != null && v.ShootAt.Def.IsBoss && v.ShootAt.Pos.CloserThan(me.RadiantPos, FlareRadius)), 1f);
         }
 
-        // --- Chain Light: Lightning Rod ------------------------------------------------------------------------------
+        // --- Chain Light: Storm Rod ------------------------------------------------------------------------------
 
-        void HostLightningRod(Player p, V2 target)
+        void HostStormRod(Player p, V2 target)
         {
             if (AltBlocked(p, WeaponId.ChainLight, p.ChainRodReadyAt))
                 return;
@@ -259,7 +259,7 @@ namespace Arena
         public float MagDumpReadyAt, FlareReadyAt, ChainRodReadyAt;  // host: when each Alt is ready again, on the host clock (SoldierElementAlts.cs)
         public float MagDumpT, SmgHeatT;  // host: the Burst SMG's Mag Dump running, then its overheat
         public float FlareGoneT;          // host: the Radiant Orb reforming after a Flare
-        public float ChainRodT;                // host: the Lightning Rod standing
+        public float ChainRodT;                // host: the Storm Rod standing
         public V2 ChainRodPos;                 // host: where it stands
     }
 }

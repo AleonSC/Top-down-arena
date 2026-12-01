@@ -71,7 +71,7 @@ namespace Arena
                 {
                     float total = w.Damage * (1f + LightConeGrow * extra) * ConeFocus(p) * dmg;
                     LightCone(p, aim, total, extra);  // Homing Rounds condense it (AreaMult narrows it)
-                    ChainRodArcs(p, total);  // a Lightning Rod standing arcs too (SoldierElementAlts.cs)
+                    ChainRodArcs(p, total);  // a Storm Rod standing arcs too (SoldierElementAlts.cs)
                     break;
                 }
                 case WeaponId.Nimbus:
@@ -129,7 +129,11 @@ namespace Arena
                     break;
                 case WeaponId.SpriteStaff:
                     // A firefly: seeds the enemy it hits, then hops on to the nearest enemy that isn't seeded (FireflyHop).
-                    SpawnBullet(Defs.FireflyShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id).Hops = FireflyHops + p.Stats.FireflyHopBonus;  // (Wildfire Seeds: one more)
+                {
+                    var fly = SpawnBullet(Defs.FireflyShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
+                    fly.Hops = FireflyHops + p.Stats.FireflyHopBonus;  // (Wildfire Seeds: one more)
+                    fly.Course = aim;  // it flutters along your aim until an enemy is near (SteerFirefly)
+                }
                     break;
                 case WeaponId.SpiritChalk:
                     break;  // drawn while you hold, not fired (Chalk.cs)
@@ -257,9 +261,61 @@ namespace Arena
             if (dist < 1f)
                 return;
             // SpawnBullet applies Velocity Rounds and Homing Rounds' cost again, so hand it the base speed and the uncosted damage.
-            var hop = SpawnBullet(Defs.FireflyShot, b.Pos, to / dist * (FireflySpeed / owner.Stats.ShotSpeedMult), 0f, dist / FireflySpeed + 0.15f, b.Dmg / Math.Max(0.01f, HomingCost(owner)), b.Owner);
+            var hop = SpawnBullet(Defs.FireflyShot, b.Pos, to / dist * (FireflySpeed / owner.Stats.ShotSpeedMult), 0f, dist / FireflySpeed * 1.4f + 0.25f, b.Dmg / Math.Max(0.01f, HomingCost(owner)), b.Owner);
             hop.LastHit = b.LastHit;
             hop.Hops = b.Hops - 1;
+            hop.HomeOn = next.Id;
+            hop.Course = to.Angle;
+        }
+
+        public const float FlutterSeek = 260f;     // a sprite picks the nearest enemy this close ahead of it (within FlutterCone of its course)
+        public const float FlutterCone = 1.3f;
+        public const float FlutterTurn = 7f;       // how fast its course swings round to its enemy (radians a second)
+        public const float FlutterSwing = 0.85f;   // its weave either side of its course (radians), easing off as it closes in
+        public const float FlutterGain = 0.92f;    // the weave covers this much of a straight flight's ground (the aim line, WeaponDef.Range)
+
+        /// Host, every tick: a Sprite Staff sprite flies like a butterfly. Its course turns toward its enemy (the nearest one
+        /// ahead, picked as it goes), and its heading swings either side of that course in an uneven weave while its speed
+        /// pulses with each wingbeat; close in, the weave dies down so it lands. b.Pulled: the host sends its course.
+        void SteerFirefly(Bullet b, float dt)
+        {
+            if (!IsHost)
+                return;
+            b.Pulled = true;
+            if (b.SbAge == 0f)
+                b.FlySpeed = b.Vel.Length;  // (with Velocity Rounds in)
+            b.SbAge += dt;
+            Enemy e;
+            if (b.HomeOn == 0 || !TryFoe(b.HomeOn, out e) || !Targetable(e))
+            {
+                e = null;
+                float bestD = FlutterSeek * FlutterSeek;
+                foreach (var f in AllFoes(by: b.Owner))
+                {
+                    if (f.Id == b.LastHit || !Targetable(f) || f.Def.Xp == 0)
+                        continue;
+                    V2 to = f.Pos - b.Pos;
+                    float d = to.LengthSq;
+                    if (d < bestD && Math.Abs(MathX.WrapPi(to.Angle - b.Course)) < FlutterCone)
+                    {
+                        e = f;
+                        bestD = d;
+                    }
+                }
+                b.HomeOn = e != null ? e.Id : 0;
+            }
+            float close = 1f;
+            if (e != null)
+            {
+                V2 to = e.Pos - b.Pos;
+                float turn = FlutterTurn * dt, diff = MathX.WrapPi(to.Angle - b.Course);
+                b.Course += Math.Max(-turn, Math.Min(turn, diff));
+                close = MathX.Clamp01((to.Length - e.Radius) / 90f);  // the weave fades over the last 90 px
+            }
+            float ph = b.Id * 1.7f, age = b.SbAge;
+            float swing = FlutterSwing * close * (float)(Math.Sin(age * 9f + ph) + 0.4 * Math.Sin(age * 23f + ph * 2.3f)) / 1.4f;
+            float beat = 0.8f + 0.35f * (float)Math.Abs(Math.Sin(age * 14f + ph));  // a burst on each wingbeat
+            b.Vel = V2.FromAngle(b.Course + swing) * (b.FlySpeed * beat);
         }
 
         /// A seeded enemy died: a sprite springs from it, healing whoever is hurt for a while.

@@ -72,6 +72,31 @@ static partial class Program
         Check(seeded(a) && !seeded(b) && Math.Abs(b.MaxHp - b.Hp) < 0.01f && g.Bullets.Count == 0, "a firefly doesn't hop further than " + (int)Game.FireflyReach + " px");
         reset();
 
+        // It flutters like a butterfly: an enemy 45 degrees off the aim is still reached (it turns in), along a weaving path,
+        // and the host sends its course, so the other screen sees it where it is.
+        a = dummy(from + new V2(150f, 150f));
+        fire();
+        float weave = 0f, drift = 0f;
+        for (int f = 0; f < 18; f++)
+        {
+            play(dt);
+            foreach (var fb in g.Bullets.Values)
+            {
+                if (fb.Kind != Defs.FireflyShot)
+                    continue;
+                weave = Math.Max(weave, Math.Abs(MathX.WrapPi(fb.Vel.Angle - fb.Course)));
+                Bullet cb;
+                if (client.Game.Bullets.TryGetValue(fb.Id, out cb))
+                    drift = Math.Max(drift, (cb.Pos - fb.Pos).Length);
+            }
+        }
+        play(1.0f);
+        Console.WriteLine("  flutter: off-aim enemy seeded {0}; widest swing {1:0.00} rad; other screen off by {2:0.0} px", seeded(a), weave, drift);
+        Check(seeded(a) && Math.Abs(a.MaxHp - a.Hp - shot) < 0.5f, "a firefly turns in on an enemy 45 degrees off your aim");
+        Check(weave > 0.3f, "its heading swings either side of its course (the butterfly weave)");
+        Check(drift < 30f, "the other screen sees it close to where the host has it (its course is sent)");
+        reset();
+
         // A lone target: seeded once, hit once.
         a = dummy(from + new V2(200f, 0f));
         fire();

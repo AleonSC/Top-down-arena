@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): Burst SMG Mag Dump, Radiant Orb Flare, Chain Light Lightning Rod.
+// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): Burst SMG Mag Dump, Radiant Orb Flare, Chain Light Storm Rod.
 static partial class Program
 {
     static void SoldierElementAltsTest(float dt)
@@ -24,7 +24,7 @@ static partial class Program
         public V2 MePos = new V2(400f, 450f), FriendPos = new V2(400f, 850f);
         public readonly HashSet<int> Shots = new HashSet<int>();  // your bullets seen so far
         public int NewShots;  // your bullets spawned in the last Play
-        public bool RodBoltSeen;  // the client saw a light bolt leave a Lightning Rod's tip
+        public bool RodBoltSeen;  // the client saw a light bolt leave a Storm Rod's tip
     }
 
     static readonly System.Reflection.BindingFlags NonPub = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -190,10 +190,10 @@ static partial class Program
         r.FriendPos = new V2(150f, 200f);
         Func<float> packHp = () => pack.Sum(e => e.Hp);
         AltPlay(r, 1f, false, aim);
-        AltPress(r, WeaponAlt.LightningRod, me.Pos + (rodAt - me.Pos) * 3f);  // 900 px away: it stops at 400
+        AltPress(r, WeaponAlt.StormRod, me.Pos + (rodAt - me.Pos) * 3f);  // 900 px away: it stops at 400
         Check(me.ChainRodT > 0f && me.ChainRodPos.DistanceTo(me.Pos) <= Game.ChainRodMaxReach + 0.5f, "the rod is planted toward the cursor, at most 400 px from you (" + me.ChainRodPos.DistanceTo(me.Pos).ToString("0") + ")");
         me.ChainRodReadyAt = 0f;
-        AltPress(r, WeaponAlt.LightningRod, rodAt);  // (again, in the middle of the pack)
+        AltPress(r, WeaponAlt.StormRod, rodAt);  // (again, in the middle of the pack)
         float f0 = front.Hp, p0 = packHp(), b0 = beyond.Hp;
         AltPlay(r, 2f, true, aim);
         float hitFront = f0 - front.Hp, hitPack = p0 - packHp();
@@ -207,12 +207,12 @@ static partial class Program
         p0 = packHp();
         AltPlay(r, 1.5f, true, aim);
         Check(packHp() == p0, "once it's gone, the casts don't reach them");
-        AltPress(r, WeaponAlt.LightningRod, rodAt);
-        Check(me.ChainRodT == 0f, "Lightning Rod waits for its 10 s cooldown");
+        AltPress(r, WeaponAlt.StormRod, rodAt);
+        Check(me.ChainRodT == 0f, "Storm Rod waits for its 10 s cooldown");
         me.Weapon = Defs.Weapon(Role.Healer, Kit.Elementalist, 0);
         me.ChainRodReadyAt = 0f;
-        AltPress(r, WeaponAlt.LightningRod, rodAt);
-        Check(me.ChainRodT == 0f, "Lightning Rod does nothing with another weapon");
+        AltPress(r, WeaponAlt.StormRod, rodAt);
+        Check(me.ChainRodT == 0f, "Storm Rod does nothing with another weapon");
         r.Host.Leave(""); r.Client.Leave("");
     }
 }

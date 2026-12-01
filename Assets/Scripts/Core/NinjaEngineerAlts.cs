@@ -9,9 +9,9 @@ namespace Arena
     ///   - Spirit Fan, Spirit Gale (WeaponAlt.SpiritGale, SgCd): one big 180° gust SgReach px out: every enemy shot in it turns
     ///     into one of your gust shots flying outward (SgShotDmg; marked by SgShotSpin so the look can tell them from the
     ///     fan's puffs), enemies are shoved SgShove px (not heavies or bosses), allies in it healed SgHeal. FxKind.SpiritGale.
-    ///   - Iron Fist, Bulldoze (WeaponAlt.Bulldoze, BdzCd): the Tank Bot charges to your cursor (up to BdzReach from it, at
+    ///   - Iron Fist, Ram (WeaponAlt.Ram, BdzCd): the Tank Bot charges to your cursor (up to BdzReach from it, at
     ///     BdzSpeed), hitting each enemy on its path for BdzDmg and shoving it aside, then taunts the regular enemies within
-    ///     BdzTaunt px for BdzTauntT s (they go for the bot: NeTauntTarget, from RobotTarget). FxKind.BotBulldoze.
+    ///     BdzTaunt px for BdzTauntT s (they go for the bot: NeTauntTarget, from RobotTarget). FxKind.BotRam.
     ///   - Stasis Gun, Triage (WeaponAlt.Triage, TriageCd): the Medic Bot dashes to the most hurt ally (you too) within TriageReach of
     ///     it and heals them TriageHeal at once. FxKind.BotTriage.
     ///   - Vector Blade, Overdrive (WeaponAlt.Overdrive, OdCd): the Assault Bot fires twice as fast for OdTime s
@@ -29,14 +29,14 @@ namespace Arena
         const float NeRushMax = 1f;  // a rush gives up after this long (an ally running off, a wall)
 
         /// Minion.Stacks on a robot (replicated): bit 1 sent at a target (TickBot), and these.
-        public const int NeBitOverdrive = 2, NeBitBulldoze = 4, NeBitTriage = 8;
+        public const int NeBitOverdrive = 2, NeBitRam = 4, NeBitTriage = 8;
 
         public static readonly Rgba SgJade = new Rgba(0.6f, 1f, 0.82f), BdzAmber = new Rgba(1f, 0.71f, 0.28f),
             OdHeat = new Rgba(1f, 0.42f, 0.12f);
 
         /// The Alt kind of a weapon of this group, 0 if not one.
         static byte NeAltOf(WeaponId id) =>
-            id == WeaponId.SpiritFan ? WeaponAlt.SpiritGale : id == WeaponId.IronFist ? WeaponAlt.Bulldoze
+            id == WeaponId.SpiritFan ? WeaponAlt.SpiritGale : id == WeaponId.IronFist ? WeaponAlt.Ram
             : id == WeaponId.StasisGun ? WeaponAlt.Triage : id == WeaponId.VectorBlade ? WeaponAlt.Overdrive : (byte)0;
 
         public static float NeAltCdOf(WeaponId id) =>
@@ -95,7 +95,7 @@ namespace Arena
 
         // --- Host ---
 
-        /// A robot's dash in progress (Bulldoze or Triage), by robot id.
+        /// A robot's dash in progress (Ram or Triage), by robot id.
         class NeRush
         {
             public byte Kind;
@@ -107,13 +107,13 @@ namespace Arena
 
         readonly Dictionary<int, NeRush> neRushes = new Dictionary<int, NeRush>();
 
-        /// Bulldoze's taunt: enemy id -> (robot id, host clock it ends).
+        /// Ram's taunt: enemy id -> (robot id, host clock it ends).
         readonly Dictionary<int, KeyValuePair<int, float>> neTaunts = new Dictionary<int, KeyValuePair<int, float>>();
         readonly List<int> neDrop = new List<int>();
 
         bool HostNinjaEngineerAlts(Player p, int kind, V2 target)
         {
-            if (kind != WeaponAlt.SpiritGale && kind != WeaponAlt.Bulldoze && kind != WeaponAlt.Triage && kind != WeaponAlt.Overdrive)
+            if (kind != WeaponAlt.SpiritGale && kind != WeaponAlt.Ram && kind != WeaponAlt.Triage && kind != WeaponAlt.Overdrive)
                 return false;
             if (NeAltOf(p.Weapon.Id) != kind || p.Downed || p.StunT > 0f || hostClock < p.NeAltReadyAt || State == MatchState.GameOver)
                 return true;
@@ -130,10 +130,10 @@ namespace Arena
                 p.NeOverdriveT = OdTime;
                 BroadcastFx(FxKind.BotOverdrive, bot.Pos, OdHeat, bot.Def.Radius, 0.6f, Sfx.AmmoSpin);
             }
-            else if (kind == WeaponAlt.Bulldoze)
+            else if (kind == WeaponAlt.Ram)
             {
                 V2 to = ClampToArena(bot.Pos + (target - bot.Pos).LimitLength(BdzReach), bot.Def.Radius);
-                neRushes[bot.Id] = new NeRush { Kind = WeaponAlt.Bulldoze, From = bot.Pos, To = to };
+                neRushes[bot.Id] = new NeRush { Kind = WeaponAlt.Ram, From = bot.Pos, To = to };
                 bot.Aim = (to - bot.Pos).Angle;
                 BroadcastSound(Sfx.BulldozeCharge);
             }
@@ -207,7 +207,7 @@ namespace Arena
             m.Pos = ClampToArena(m.Pos + dir * Math.Max(0f, Math.Min(step, left)), m.Def.Radius);
             m.Aim = dir.Angle;
             m.Wind = 0f;
-            m.Stacks = (owner.NeOverdriveT > 0f ? NeBitOverdrive : 0) | (triage ? NeBitTriage : NeBitBulldoze);
+            m.Stacks = (owner.NeOverdriveT > 0f ? NeBitOverdrive : 0) | (triage ? NeBitTriage : NeBitRam);
             m.LinkTo = 0;
             if (!triage)
             {
@@ -239,7 +239,7 @@ namespace Arena
                 foreach (var e in Enemies.Values)
                     if (Targetable(e) && !e.Def.IsBoss && e.Pos.CloserThan(m.Pos, BdzTaunt + e.Radius))
                         neTaunts[e.Id] = new KeyValuePair<int, float>(m.Id, hostClock + BdzTauntT);
-                BroadcastFx(FxKind.BotBulldoze, r.From, m.Pos, BdzAmber, BdzTaunt, 0.8f, Sfx.RoarTaunt);
+                BroadcastFx(FxKind.BotRam, r.From, m.Pos, BdzAmber, BdzTaunt, 0.8f, Sfx.RoarTaunt);
             }
             m.Stacks = owner.NeOverdriveT > 0f ? NeBitOverdrive : 0;
             return true;
@@ -252,7 +252,7 @@ namespace Arena
                 m.Cd -= dt * owner.Stats.FireRateMult;
         }
 
-        /// Host, from RobotTarget (EnemyAI): an enemy Bulldoze taunted goes for that robot while the taunt lasts.
+        /// Host, from RobotTarget (EnemyAI): an enemy Ram taunted goes for that robot while the taunt lasts.
         bool NeTauntTarget(Enemy e, out V2 at)
         {
             at = default(V2);
@@ -313,7 +313,7 @@ namespace Arena
             return g.Tap(true, 1f);
         }
 
-        /// Bulldoze into what the bot shoots at, once its robot is out and a few enemies are about.
+        /// Ram into what the bot shoots at, once its robot is out and a few enemies are about.
         static bool IronFistBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var bot = g.NeLocalCd > 0f || v.ShootAt == null ? null : g.NeReadyBot(v.Me);

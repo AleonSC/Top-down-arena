@@ -2,11 +2,11 @@ namespace Arena
 {
     /// The hub for the Alts of the seventeen weapons that had none (owner, Dec 1 2026): each class group keeps its Alts in its own
     /// file and plugs in here, so the groups never edit the same lines.
-    ///   - SoldierElementAlts.cs: Burst SMG (Mag Dump), Radiant Orb (Flare), Chain Light (Lightning Rod)
+    ///   - SoldierElementAlts.cs: Burst SMG (Mag Dump), Radiant Orb (Flare), Chain Light (Storm Rod)
     ///   - SummonerAlts.cs: Golem Staff (Rally), Sprite Staff (Bloom), Treant Rod (Replant), Wisp Lantern (Nova), Imp Caller (Sacrifice)
     ///   - HemomancerAlts.cs: Gore Mortar (Burst Pool), Leech Tendrils (Reel), Transfusion Darts (Blood Bond), Sanguine Orb (Outpour),
     ///     Vein Tether (Snap)
-    ///   - NinjaEngineerAlts.cs: Spirit Fan (Spirit Gale), Iron Fist (Bulldoze), Stasis Gun (Triage), Vector Blade (Overdrive)
+    ///   - NinjaEngineerAlts.cs: Spirit Fan (Spirit Gale), Iron Fist (Ram), Stasis Gun (Triage), Vector Blade (Overdrive)
     /// Each goes over Msg.WeaponDash with its WeaponAlt kind (85-101): LocalWeaponDash calls LocalLateAlts, HostWeaponDash calls
     /// HostLateAlts, the host tick calls TickLateAlts, and the HUD's cooldown ring under you (TankAltLook.cs) asks LateAltCd/LateAltColor.
     public partial class Game

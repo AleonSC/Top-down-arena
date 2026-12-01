@@ -215,7 +215,7 @@ namespace Arena
             var d = m.Def;
             m.SentT += dt;
             if (NeBotRushing(m, owner, dt))
-                return;  // Bulldoze's charge or Triage's dash (NinjaEngineerAlts.cs)
+                return;  // Ram's charge or Triage's dash (NinjaEngineerAlts.cs)
             if (m.SentT < BotBuild)
             {
                 m.Wind = 2f + m.SentT / BotBuild;

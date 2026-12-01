@@ -85,7 +85,7 @@ namespace Arena
             { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 14.5f, 1.5f) },     // Absolute Zero (14 s cooldown)
             { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // the slam (6 s cooldown)
             { WeaponId.RadiantOrb, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },      // Flare at the cursor (6 s cooldown; the orb isn't out without the trigger)
-            // Chain Light: the Lightning Rod among the dummies, then casts (ALT FIRE never pulls the trigger) so its arcs show.
+            // Chain Light: the Storm Rod among the dummies, then casts (ALT FIRE never pulls the trigger) so its arcs show.
             { WeaponId.ChainLight, (g, me, t, dt) => { if (me.ChainRodT > 0f) g.ShowcaseChainLight(me); return Tap(t, dt, 10.5f, 1.5f); } },
             // --- Summoner ---
             { WeaponId.BoneGuard, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => g.ShowcaseSkeletons(me, 3)) },  // Ossuary Fusion (6 s cooldown), with skeletons to fuse
@@ -94,7 +94,7 @@ namespace Arena
             { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },
             { WeaponId.SpiritFan, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },       // the Spirit Gale (6 s cooldown)
             // The robot weapons: the preview never pulls the trigger, so the robot is put out first (and you hurt, for Triage).
-            { WeaponId.IronFist, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },     // Bulldoze (8 s cooldown)
+            { WeaponId.IronFist, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },     // Ram (8 s cooldown)
             { WeaponId.StasisGun, (g, me, t, dt) => Primed(t, dt, 8.5f, 1.5f, () => g.ShowcaseBot(me)) },    // Triage (8 s cooldown)
             { WeaponId.VectorBlade, (g, me, t, dt) => Primed(t, dt, 10.5f, 1.5f, () => g.ShowcaseBot(me)) }, // Overdrive (10 s cooldown)
             { WeaponId.Fireball, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },
@@ -122,7 +122,7 @@ namespace Arena
             { WeaponId.Rapier, (g, me, t, dt) => Tap(t, dt, 6f, 1f) || Tap(t, dt, 6f, 4f) },
             { WeaponId.BulwarkBarrier, (g, me, t, dt) => Hold(t, 7f, 1f, 3f) },      // Brace, held
             // The Quarterstaff: Jab spends its stacks while the key is down.
-            { WeaponId.Quarterstaff, (g, me, t, dt) => { if (Hold(t, 5f, 1.8f, 0.7f)) me.StaffStacks = (byte)Game.StaffBaseStacks; return Hold(t, 5f, 2.5f, 1f); } },
+            { WeaponId.Quarterstaff, (g, me, t, dt) => { if (Hold(t, 5f, 1.8f, 0.7f)) me.Radiance = (byte)Game.RadianceMax; return Hold(t, 5f, 2.5f, 0.3f); } },
             // --- Ninja ---
             { WeaponId.Kusarigama, (g, me, t, dt) => Hold(t, 6f, 1f, 2.5f) },        // the whirl, held; let go for the snap
             { WeaponId.FumaShuriken, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) || Tap(t, dt, 6f, 4.5f) },  // Orbit, then Throw again

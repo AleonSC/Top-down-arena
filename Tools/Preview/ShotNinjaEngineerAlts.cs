@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// NEALT=gale|bulldoze|triage|overdrive [NEALTT=<s after the press>]: the late Alts of the Spirit Fan and the robot weapons
+// NEALT=gale|ram|triage|overdrive [NEALTT=<s after the press>]: the late Alts of the Spirit Fan and the robot weapons
 // (Core/NinjaEngineerAlts.cs, Game/NinjaEngineerAltsLook.cs) played through the real game, the Alt pressed 0.3 s in:
 //   gale: you a Healer Ninja at (520, 450), enemy shots coming in and grunts in front, a hurt friend at (650, 540) (default 0.2 s);
-//   bulldoze: you a Tank Engineer, the Tank Bot charging from (470, 450) through a line of grunts to (880, 450) (0.25 s: mid-charge;
+//   ram: you a Tank Engineer, the Tank Bot charging from (470, 450) through a line of grunts to (880, 450) (0.25 s: mid-charge;
 //     0.5 s: the stop and the taunt);
 //   triage: you a Healer Engineer, the Medic Bot dashing to a hurt friend at (820, 540) (0.3 s: the heal);
 //   overdrive: you a DPS Engineer, the Assault Bot glowing hot on a pack (1 s).
@@ -16,7 +16,7 @@ static partial class Shot {
     string mode = Environment.GetEnvironmentVariable("NEALT");
     if (mode == null) return;
     var inv = System.Globalization.CultureInfo.InvariantCulture;
-    float after = float.Parse(Environment.GetEnvironmentVariable("NEALTT") ?? (mode == "gale" ? "0.2" : mode == "bulldoze" ? "0.25" : mode == "triage" ? "0.3" : "1"), inv);
+    float after = float.Parse(Environment.GetEnvironmentVariable("NEALTT") ?? (mode == "gale" ? "0.2" : mode == "ram" ? "0.25" : mode == "triage" ? "0.3" : "1"), inv);
     var gm = host.Game; gm.Bot = false;
     var bf = BindingFlags.NonPublic | BindingFlags.Instance;
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", bf);
@@ -30,13 +30,13 @@ static partial class Shot {
     Player friend = null;
     foreach (var q in gm.Players.Values) if (q != me) friend = q;
     bool gale = mode == "gale";
-    Role role = gale ? Role.Healer : mode == "bulldoze" ? Role.Tank : mode == "triage" ? Role.Healer : Role.Dps;
+    Role role = gale ? Role.Healer : mode == "ram" ? Role.Tank : mode == "triage" ? Role.Healer : Role.Dps;
     me.Role = role; me.Def = Defs.Get(role); me.Kit = gale ? Kit.Ninja : Kit.Engineer;
     me.Weapon = gale ? Defs.WeaponOf(WeaponId.SpiritFan) : Defs.Weapon(role, Kit.Engineer, 0);
     me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     foreach (var q in gm.Players.Values) { q.AegisT = 0f; q.BarrierT = 0f; q.UltT = 0f; }
     V2 mine = gale ? new V2(520f, 450f) : new V2(370f, 470f);
-    V2 cursor = gale ? new V2(800f, 450f) : mode == "bulldoze" ? new V2(880f, 450f) : new V2(760f, 450f);
+    V2 cursor = gale ? new V2(800f, 450f) : mode == "ram" ? new V2(880f, 450f) : new V2(760f, 450f);
     V2 friendAt = gale ? new V2(650f, 540f) : mode == "triage" ? new V2(820f, 540f) : new V2(200f, 760f);
     var home = new Dictionary<int, V2>();
     Func<EnemyType, V2, Enemy> put = (t, at) => {
@@ -48,10 +48,10 @@ static partial class Shot {
       put(EnemyType.Brute, new V2(660f, 300f));
     } else {
       var kind = Game.BotFor(me.Weapon.Id);
-      V2 botAt = mode == "bulldoze" ? new V2(470f, 450f) : mode == "triage" ? new V2(520f, 400f) : new V2(560f, 450f);
+      V2 botAt = mode == "ram" ? new V2(470f, 450f) : mode == "triage" ? new V2(520f, 400f) : new V2(560f, 450f);
       bot = (Minion)spawnM.Invoke(gm, new object[] { kind, me, botAt, -1f, true });
       bot.MaxHp = bot.Hp = Game.BotMaxHp(3, kind); bot.SentT = Game.BotBuild + 1f; bot.Aim = 0f; bot.Disp = bot.Pos;
-      if (mode == "bulldoze")
+      if (mode == "ram")
         foreach (var at in new[] { new V2(600f, 462f), new V2(700f, 438f), new V2(790f, 455f), new V2(930f, 380f), new V2(950f, 530f), new V2(1010f, 450f) }) put(EnemyType.Grunt, at);
       else if (mode == "triage")
         foreach (var at in new[] { new V2(640f, 300f), new V2(720f, 330f) }) put(EnemyType.Grunt, at);

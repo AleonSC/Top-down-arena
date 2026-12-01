@@ -5,7 +5,7 @@ namespace Arena
     /// The Elementalist Healer's late Alts (Core/SoldierElementAlts.cs), in Chain Light's and the Radiant Orb's warm light. Drawing only.
     ///   - FxKind.RadiantFlare: the orb bursting: a white flash, a shock ring rolling out to the Flare's reach, a second thin ring,
     ///     twelve rays and motes flung out, the reach's disc lit faintly as it fades;
-    ///   - FxKind.ChainRod (Chain Light's Lightning Rod), for its whole life: struck in by a bolt from the sky (white flash, a ring
+    ///   - FxKind.ChainRod (Chain Light's Storm Rod), for its whole life: struck in by a bolt from the sky (white flash, a ring
     ///     on the floor), then an iron rod with gold bands and a glowing crystal on top, small arcs crackling off the crystal, its
     ///     reach marked by a dashed ring that breathes; it flickers over its last second and sinks away. Its arcs to enemies
     ///     are Chain Light's own beams (FxKind.Bolt in the light's colour: ChainLightLooks.cs).

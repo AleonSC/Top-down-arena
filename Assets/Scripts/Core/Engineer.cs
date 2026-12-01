@@ -60,7 +60,7 @@ namespace Arena
             // each role's one weapon: a robot Engineer of the role, and a basic attack (EngineerBots.cs); it fills the class's other lobby places
             new WeaponDef { Id = WeaponId.IronFist, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Tank, Choice = 0, Melee = true, Reach = 95f, Grow = 15f, Damage = 10f,
                 FireInterval = 0.7f, BotRange = 80f, Name = "Iron Fist", Sound = Sfx.IronFistPunch, BotAlt = IronFistBotAlt,
-                Desc = "Primary Fire: Summon a heavy Tank Bot that draws enemies and shoots nails. With the bot out, shove enemies away with a robotic fist.\n\nAlternative Fire: Bulldoze, the Tank Bot charges to your cursor, hitting and shoving aside every enemy in its path, then taunts the enemies round it for 3 s (8 s cooldown).",
+                Desc = "Primary Fire: Summon a heavy Tank Bot that draws enemies and shoots nails. With the bot out, shove enemies away with a robotic fist.\n\nAlternative Fire: Ram, the Tank Bot charges to your cursor, hitting and shoving aside every enemy in its path, then taunts the enemies round it for 3 s (8 s cooldown).",
                 ExtraDesc = "the fist's arc reaches 15 px further" },
             new WeaponDef { Id = WeaponId.StasisGun, Range = (g, p, w, x) => StasisReach * p.Stats.ShotSpeedMult, Kit = Kit.Engineer, FillsGaps = true, Role = Role.Healer, Choice = 0, Reach = StasisReach, Damage = 14f,
                 FireInterval = 0.1f, BotRange = 250f, Name = "Stasis Gun", Sound = Sfx.StasisShot, BotAlt = StasisGunBotAlt,
@@ -184,7 +184,7 @@ namespace Arena
         {
             V2 taunted;
             if (NeTauntTarget(e, out taunted))
-                return taunted;  // Bulldoze's taunt (NinjaEngineerAlts.cs)
+                return taunted;  // Ram's taunt (NinjaEngineerAlts.cs)
             Minion best = null;
             float bestD = float.MaxValue;
             foreach (var m in Minions.Values)

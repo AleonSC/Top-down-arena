@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of NinjaEngineer (Assets/Scripts/Core/NinjaEngineerAlts.cs): Spirit Fan Spirit Gale, Iron Fist Bulldoze, Stasis Gun Triage, Vector Blade Overdrive.
+// The late Alts of NinjaEngineer (Assets/Scripts/Core/NinjaEngineerAlts.cs): Spirit Fan Spirit Gale, Iron Fist Ram, Stasis Gun Triage, Vector Blade Overdrive.
 static partial class Program
 {
     static void NinjaEngineerAltsTest(float dt)
@@ -102,7 +102,7 @@ static partial class Program
         host.Leave(""); client.Leave("");
     }
 
-    /// The robot weapons' Alts: Bulldoze, Triage, Overdrive.
+    /// The robot weapons' Alts: Ram, Triage, Overdrive.
     static void RobotAltsTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -144,9 +144,9 @@ static partial class Program
         Func<FxKind, int> fxCount = k => g.Effects.Count(x => x.Kind == k);
         step(0.3f);
 
-        // --- Bulldoze ---
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Bulldoze, aim + new V2(300f, 0f) });
-        Check(me.NeAltReadyAt == 0f, "Bulldoze with no Tank Bot out does nothing and costs no cooldown");
+        // --- Ram ---
+        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Ram, aim + new V2(300f, 0f) });
+        Check(me.NeAltReadyAt == 0f, "Ram with no Tank Bot out does nothing and costs no cooldown");
         summon();
         var b = bot();
         Check(b != null && b.Kind == MinionKind.TankBot, "the Iron Fist's click puts out the Tank Bot");
@@ -157,31 +157,31 @@ static partial class Program
         V2 a0 = hitA.Pos, b0 = hitB.Pos;
         float hpA = hitA.Hp, hpB = hitB.Hp, hpMiss = missed.Hp;
         aim = to;
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Bulldoze, to });
-        Check(me.NeAltReadyAt > 0f, "Bulldoze starts its cooldown");
+        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Ram, to });
+        Check(me.NeAltReadyAt > 0f, "Ram starts its cooldown");
         bool charging = false;
         for (int f = 0; f < 30; f++)
         {
             step(dt);
-            charging |= client.Game.Minions.Values.Any(m => m.Kind == MinionKind.TankBot && (m.Stacks & Game.NeBitBulldoze) != 0);
+            charging |= client.Game.Minions.Values.Any(m => m.Kind == MinionKind.TankBot && (m.Stacks & Game.NeBitRam) != 0);
         }
         b = bot();
         float dmgA = hpA - hitA.Hp, dmgB = hpB - hitB.Hp, asideA = Math.Abs(hitA.Pos.Y - a0.Y), asideB = Math.Abs(hitB.Pos.Y - b0.Y);
-        Console.WriteLine("  bulldoze: bot {0:0} px from the cursor, hits {1:0}/{2:0} (missed {3:0}), shoved aside {4:0}/{5:0} px", b.Pos.DistanceTo(to), dmgA, dmgB, hpMiss - missed.Hp, asideA, asideB);
+        Console.WriteLine("  ram: bot {0:0} px from the cursor, hits {1:0}/{2:0} (missed {3:0}), shoved aside {4:0}/{5:0} px", b.Pos.DistanceTo(to), dmgA, dmgB, hpMiss - missed.Hp, asideA, asideB);
         Check(b.Pos.DistanceTo(to) < 30f, "the Tank Bot charges to the cursor");
         Check(dmgA >= Game.BdzDmg * 0.95f && dmgB >= Game.BdzDmg * 0.95f && dmgA < Game.BdzDmg * 3f, "each enemy in its path is hit for " + Game.BdzDmg);
         Check(asideA > 40f && asideB > 40f, "and shoved aside out of its path");
-        Check(charging && client.Game.Effects.Any(x => x.Kind == FxKind.BotBulldoze), "the client sees the charge and its end");
+        Check(charging && client.Game.Effects.Any(x => x.Kind == FxKind.BotRam), "the client sees the charge and its end");
         // The taunt: an enemy near the bot goes for it even when you're nearer.
         var near = make(EnemyType.Grunt, b.Pos + new V2(0f, 170f));
         V2 lure = near.Pos + new V2(-10f, 0f);
-        Check(((V2)robotTarget.Invoke(g, new object[] { near, lure })).DistanceTo(lure) < 1f, "an enemy that came after the Bulldoze isn't taunted");
+        Check(((V2)robotTarget.Invoke(g, new object[] { near, lure })).DistanceTo(lure) < 1f, "an enemy that came after the Ram isn't taunted");
         Check(((V2)robotTarget.Invoke(g, new object[] { hitB, hitB.Pos + new V2(5f, 0f) })).DistanceTo(b.Pos) < 1f, "an enemy within 200 px when it stops goes for the Tank Bot, even with you nearer");
         // The cooldown.
-        int ends = fxCount(FxKind.BotBulldoze);
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Bulldoze, from });
+        int ends = fxCount(FxKind.BotRam);
+        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Ram, from });
         step(0.6f);
-        Check(fxCount(FxKind.BotBulldoze) == ends && bot().Pos.DistanceTo(to) < 120f, "a second Bulldoze inside the cooldown does nothing");
+        Check(fxCount(FxKind.BotRam) == ends && bot().Pos.DistanceTo(to) < 120f, "a second Ram inside the cooldown does nothing");
         step(3f);
         Check(((V2)robotTarget.Invoke(g, new object[] { hitB, hitB.Pos + new V2(5f, 0f) })).DistanceTo(hitB.Pos) < 10f, "the taunt wears off after 3 s");
         // Another kind with the Iron Fist: nothing.

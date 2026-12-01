@@ -12,7 +12,7 @@ namespace Arena
         public const byte Recall = 4;             // Shuriken: the stars come back
         public const byte KatanaStance = 5;       // Katana: stance
         public const byte Shove = 6;              // Bo Staff: shove
-        public const byte Jab = 7;                // Quarterstaff: jab
+        public const byte Beam = 7;               // Quarterstaff: the Lighthouse
         public const byte WhirlOff = 10;          // Kusarigama: whirl off
         public const byte HammerSlam = 11;        // Storm Hammer: slam
         public const byte Lance = 12;             // Lightbringer: lance
@@ -89,7 +89,7 @@ namespace Arena
         public const byte Grapple = 84;           // the Grapple card, on the Dodge key (Grapple.cs)
         public const byte MagDump = 85;           // Burst SMG: Mag Dump (SoldierElementAlts.cs)
         public const byte Flare = 86;             // Radiant Orb: Flare (SoldierElementAlts.cs)
-        public const byte LightningRod = 87;      // Chain Light: Lightning Rod (SoldierElementAlts.cs)
+        public const byte StormRod = 87;          // Chain Light: Storm Rod (SoldierElementAlts.cs)
         public const byte Rally = 88;             // Golem Staff: Rally (SummonerAlts.cs)
         public const byte Bloom = 89;             // Sprite Staff: Bloom (SummonerAlts.cs)
         public const byte Replant = 90;           // Treant Rod: Replant (SummonerAlts.cs)
@@ -101,7 +101,7 @@ namespace Arena
         public const byte BloodBond = 96;         // Transfusion Darts: Blood Bond (HemomancerAlts.cs)
         public const byte Outpour = 97;           // Sanguine Orb: Outpour (HemomancerAlts.cs)
         public const byte VeinSnap = 98;          // Vein Tether: Snap (HemomancerAlts.cs)
-        public const byte Bulldoze = 99;          // Iron Fist: Bulldoze (NinjaEngineerAlts.cs)
+        public const byte Ram = 99;               // Iron Fist: Ram (NinjaEngineerAlts.cs)
         public const byte Triage = 100;           // Stasis Gun: Triage (NinjaEngineerAlts.cs)
         public const byte Overdrive = 101;        // Vector Blade: Overdrive (NinjaEngineerAlts.cs)
     }

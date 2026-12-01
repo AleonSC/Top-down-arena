@@ -5,8 +5,8 @@ namespace Arena
     /// The looks of the late Alts of the Spirit Fan and the Engineer's robot weapons (Core/NinjaEngineerAlts.cs):
     ///   - Spirit Gale (FxKind.SpiritGale): a jade half-disc of wind racing out, a bright double front, streaks and curling spirit
     ///     wisps; the shots it turned (gust shots marked by Game.SgShotSpin) fly as bright jade darts with a wind tail (DrawGaleShot).
-    ///   - Bulldoze: while it charges (Minion.Stacks NeBitBulldoze) the Tank Bot leans into an amber plough wedge with speed lines
-    ///     behind; at the end (FxKind.BotBulldoze) a scarred lane from where it set off and a taunt shockwave out to its reach, with
+    ///   - Ram: while it charges (Minion.Stacks NeBitRam) the Tank Bot leans into an amber plough wedge with speed lines
+    ///     behind; at the end (FxKind.BotRam) a scarred lane from where it set off and a taunt shockwave out to its reach, with
     ///     amber chevrons pointing in.
     ///   - Triage: the Medic Bot's dash (NeBitTriage) leaves a green streak; on landing (FxKind.BotTriage) a green line from where it
     ///     set off, and a bloom of rings and a rising plus on the healed player.
@@ -70,7 +70,7 @@ namespace Arena
             Arc(b.Pos, 6f, 1.3f, c.WithAlpha(0.7f), 8, b.Vel.Angle + t * 14f + b.Id, 2.4f);
         }
 
-        /// A robot's Alt state (Minion.Stacks bits), under its model: Overdrive's heat, a Bulldoze charge, a Triage dash.
+        /// A robot's Alt state (Minion.Stacks bits), under its model: Overdrive's heat, a Ram charge, a Triage dash.
         void DrawBotAltUnder(Minion m, float t)
         {
             float r = m.Def.Radius;
@@ -84,7 +84,7 @@ namespace Arena
                 Arc(c, r * 1.55f + 2f * pulse, 2.5f, heat.WithAlpha(0.75f), 28, t * 4f, MathX.Tau * 0.8f);
                 Arc(c, r * 1.85f, 1.5f, new Rgba(1f, 0.85f, 0.35f, 0.6f), 24, -t * 6f, MathX.Tau * 0.45f);
             }
-            if ((m.Stacks & Game.NeBitBulldoze) != 0)
+            if ((m.Stacks & Game.NeBitRam) != 0)
             {
                 Rgba amber = Game.BdzAmber;
                 Line(c - fwd * (r * 0.5f), c - fwd * (r + 90f), r * 1.9f, amber.WithAlpha(0.07f));  // the wake it leaves
@@ -120,7 +120,7 @@ namespace Arena
         {
             float r = m.Def.Radius;
             V2 c = m.Disp, fwd = V2.FromAngle(m.Aim), side = fwd.Orthogonal();
-            if ((m.Stacks & Game.NeBitBulldoze) != 0)  // the plough of force it leans into: a chevron ahead of it
+            if ((m.Stacks & Game.NeBitRam) != 0)  // the plough of force it leans into: a chevron ahead of it
             {
                 Rgba amber = Game.BdzAmber;
                 V2 tip = c + fwd * (r + 24f), l = c + fwd * (r * 0.55f) + side * (r * 1.5f), rr = c + fwd * (r * 0.55f) - side * (r * 1.5f);
@@ -163,8 +163,8 @@ namespace Arena
             GlowDisc(fx.Pos, r * 4f, heat, 0.5f * al);
         }
 
-        /// FxKind.BotBulldoze: the lane it ploughed (Pos to Pos2) and the taunt's shockwave out to Radius round where it stopped.
-        void DrawBotBulldozeFx(Effect fx, float f)
+        /// FxKind.BotRam: the lane it ploughed (Pos to Pos2) and the taunt's shockwave out to Radius round where it stopped.
+        void DrawBotRamFx(Effect fx, float f)
         {
             Rgba amber = fx.Color;
             V2 a = fx.Pos, b = fx.Pos2, d = b - a;

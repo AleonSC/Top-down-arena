@@ -53,6 +53,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # WAVECLEARED=1 WCWAVE=17 (the between-waves box after wave 17: the new-enemy chips for wave 18).
 # STAMPEDE=<s since the cast> [STAMPEDEMASTERED=1] (the Tank Summoner's Stampede: the gate, the herd charging, fading; use 0.2, 0.7, 1.2; mode hud).
 # SENBON=<needles>[,<s since the last cast>[,<enemies>]] [SENBONCAP=1] (the DPS Ninja's Senbon Seekers: the ring of needles, new ones coming out under 0.35 s, needles curving in on enemies 170 px off; ZOOM=2, mode hud; ShotSenbon.cs).
+# SPRITESTAFF=<s> [SPRITEPATH=<file>] (the Sprite Staff firing right at grunts: its sprites weave out like butterflies and hop on; SPRITEPATH logs their positions; ZOOM=2, mode hud; ShotSpriteStaff.cs).
 # LANDSHARK=<s since the cast> [LANDSHARKMASTERED=1] (the DPS Summoner's Land Shark: the puddle, the fin, the leap and bite, the drain; use 0.6, 1.0, 1.1, 1.25; mode hud).
 # HEMODPS=spray|debt|rush|draw (the DPS Hemomancer's Arterial Spray, Blood Debt, Vein Rush and its drawing; DEBTSETTLE=paid|forfeit, RUSHT=<s>, DRAWK=<0-1>; mode hud).
 # SANCTUM=<s into the scene> (the Healer Knight's Sanctum Glass like the mock-up: raised at 0.5 s, shots from 0.4 s, a hurt friend; SANCTUMCAP=1 mastered; mode hud, 2 players; ShotSanctumGlass.cs).
@@ -142,7 +143,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # JUGG=<s since cast> JUGGARMOR=<0-1> (the Tank Soldier's Juggernaut Suit: plates, armour bar, flak tracers; mode hud).
 # ARMORDROP=<s since the cast> [ARMORCAP=1] [ARMORHIT=<armor left>] (the Tank Soldier's Armor Drop: crate, vests, armor shell and bar; mode hud).
 # ROCKETDROP=<s since the cast> [ROCKETCAP=1] (the DPS Soldier's Rocket Drop: pod, launcher, rockets, blasts, fire; ShotRocketDrop.cs; ZOOM=1.1 CAMAT=780,480 shot.sh x hud 1 6 1).
-# NEALT=gale|bulldoze|triage|overdrive [NEALTT=<s after the press>] (the Spirit Fan's Spirit Gale and the robot weapons' Bulldoze, Triage and Overdrive through the real game; ShotNinjaEngineerAlts.cs; ZOOM=1.4 CAMAT=660,460 shot.sh x hud 1 6 2).
+# NEALT=gale|ram|triage|overdrive [NEALTT=<s after the press>] (the Spirit Fan's Spirit Gale and the robot weapons' Ram, Triage and Overdrive through the real game; ShotNinjaEngineerAlts.cs; ZOOM=1.4 CAMAT=660,460 shot.sh x hud 1 6 2).
 # FANG=<bites> [FANGAFTER=<s>] [FANGTHROW=<s>: stopped that long after the throw instead, the arm whip and empty hand] (the DPS Ninja's Dragon Fang Kunai: thrown through 13 grunts, stopped just after that many bites; ShotDragonFang.cs; ZOOM=1.25 CAMAT=760,450 shot.sh x hud 1 6 1).
 # FOAM=<s since the cast> [FOAMCAP=1] [FOAMFIZZ=1] (the Healer Soldier's Hazard Foam: sprayer, globs, a wall of foam soaking grunts' shots; ShotHazardFoam.cs; ZOOM=1.3 CAMAT=700,520 shot.sh x hud 1 6 3).
 # RITUAL=<s since the cast> [RITUALCAP=1] (the Tank Hemomancer's Blood Ritual: sigil, portal, imps; ShotBloodRitual.cs; ZOOM=1.4 CAMAT=700,440 shot.sh x hud 1 6 3).
