@@ -232,6 +232,7 @@ static partial class Program
         typeof(Game).GetMethod("SpawnSquadAt", np).Invoke(g, new object[] { fin, null });
         var sqE = g.Enemies.Values.Where(o => o.SquadId != 0).ToList();
         foreach (var o in sqE) o.Hp = o.MaxHp = 1e6f;
+        for (int k = 0; k < 20 * 60 && g.State != MatchState.Fighting; k++) { var at = sqE.Select(o => o.Pos).ToList(); run(1f / 60f, null); for (int j = 0; j < sqE.Count; j++) sqE[j].Pos = at[j]; }  // (the cleared wave's break first; the square holds still)
         var corners = sqE.Where(o => o.Type == EnemyType.Heliograph).ToList();
         var sides = sqE.Where(o => o.Type == EnemyType.Ember).ToList();
         float c0 = corners.Average(o => o.Pos.DistanceTo(me.Pos)), s0 = sides.Average(o => o.Pos.DistanceTo(me.Pos));
