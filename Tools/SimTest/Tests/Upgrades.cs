@@ -434,13 +434,20 @@ static partial class Program
         var rng = new Random(7);
         int veryRare = 0, cls = 0;
         // A class with no gaps, three 1st abilities if any is left (two cards), else four (three cards): each counts triple
-        // among the other five very rare cards, so 3n in 3n + 5 (6 in 11, or 9 in 14).
-        var tri = Content.Find((r, k) => Content.AbilityCount(r, k) == Upgrades.FirstAbilityChoices)
-            ?? Content.RoleWithAbilityChoices(Upgrades.FirstAbilityChoices + 1);
+        // among the other very rare cards (counted, not a fixed five: Milestone Compass made six), so 3n in 3n + m. It needs a build card below very rare too: an
+        // offer with no build card swaps one in (Upgrades.WithBuildCard), climbing to the very rare class ability cards for a
+        // class with none below (the DPS Arcanist, Dec 1), which would measure that slot instead of the very rare draw.
+        Func<Role, Kit, bool> lowerBuild = (r, k) => Enumerable.Range(0, Upgrades.All.Length).Any(i => Upgrades.All[i].Rarity < Rarity.VeryRare
+            && Upgrades.BuildCard(Upgrades.All[i]) && Upgrades.Available(i, new OfferCtx(r, Upgrades.FirstAbility(r, k, 0), new List<int>())));
+        var tri = Content.Find((r, k) => Content.AbilityCount(r, k) == Upgrades.FirstAbilityChoices && lowerBuild(r, k))
+            ?? Content.Pick("with 4 1st abilities and a build card below very rare", (r, k) => Content.AbilityCount(r, k) == Upgrades.FirstAbilityChoices + 1 && lowerBuild(r, k));
         Role triRole = tri.Role; Kit triKit = tri.Kit;
         int triCards = Content.AbilityCount(triRole, triKit) - 1;
-        float triOdds = 3f * triCards / (3f * triCards + 5f);
         var triAbility = Upgrades.FirstAbility(triRole, triKit, 0);
+        var triCtx = new OfferCtx(triRole, triAbility, new List<int>());
+        int others = Enumerable.Range(0, Upgrades.All.Length).Where(i => Upgrades.All[i].Rarity == Rarity.VeryRare && !Upgrades.All[i].ClassAbility
+            && Upgrades.Available(i, triCtx)).Sum(i => Upgrades.All[i].Weight);
+        float triOdds = 3f * triCards / (3f * triCards + others);
         Console.WriteLine("  odds measured on " + triRole + " " + triKit + " (" + triAbility + ")");
         for (int n = 0; n < 4000; n++)
             foreach (int id in Upgrades.RollOffer(rng, new OfferCtx(triRole, triAbility, new List<int>()), 20))
@@ -451,7 +458,7 @@ static partial class Program
                         cls++;
                 }
         float frac = cls / (float)Math.Max(1, veryRare);
-        Console.WriteLine("  very rare cards rolled: {0}, class abilities {1:0%} ({2} in {3} = {4:0%})", veryRare, frac, 3 * triCards, 3 * triCards + 5, triOdds);
+        Console.WriteLine("  very rare cards rolled: {0}, class abilities {1:0%} ({2} in {3} = {4:0%})", veryRare, frac, 3 * triCards, 3 * triCards + others, triOdds);
         Check(frac > triOdds - 0.06f && frac < triOdds + 0.06f, "class ability cards count triple among very rare cards");
 
         var taken = new List<int> { U("Barrier") };  // a Tank Soldier who picked Roar, then found Barrier
