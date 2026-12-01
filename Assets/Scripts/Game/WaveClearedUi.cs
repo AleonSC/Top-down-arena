@@ -675,7 +675,7 @@ namespace Arena
             else if (allAuto)
             {
                 status = "Wave " + (game.Wave + 1) + " starts in " + Mathf.CeilToInt(game.StateTimer);
-                frac = game.StateTimer / Game.IntermissionTime;
+                frac = game.StateTimer / Game.AutoReadyCountdown;
             }
             else if (all)
             {

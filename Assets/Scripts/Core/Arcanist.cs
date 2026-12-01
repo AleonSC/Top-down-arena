@@ -16,7 +16,7 @@ namespace Arena
     ///     your cursor to your side, untouchable on the way, healed), Sanctum Sigil (ultimate: a healing circle that follows you, six
     ///     runes on its rim each bursting on the first enemy that touches it).
     ///   DPS: Dancing Blades (MinionKind.ArcBlade companions hover behind you; Fire launches one to slash at the cursor, Alt recalls
-    ///     them all), Telekinetic Crush (1st, a toggle on a meter: a grip at the cursor that
+    ///     them all; weapon 2 the Rift Orb, RiftOrb.cs; weapon 3 the Grimoire, Grimoire.cs), Telekinetic Crush (1st, a toggle on a meter: a grip at the cursor that
     ///     carries enemies; let go to slam or fling them; TelekineticCrush.cs), Runic Array (ultimate:
     ///     a rune rift opens behind you and pours spectral blades on its own, each curving in on an enemy near your cursor).
     public partial class Game
@@ -76,6 +76,14 @@ namespace Arena
                 Damage = 10f, FireInterval = 0.3f, BotRange = 300f, Companion = MinionKind.ArcBlade, CompanionCount = 3, Name = "Dancing Blades", Sound = Sfx.DancingBladeCut,
                 Desc = "Primary Fire: Launch a floating sword that cuts, dances on the enemy, then returns.\n\nAlternative Fire: Call every sword home at once, cutting on the way.",
                 ExtraDesc = "+1 blade" },
+            new WeaponDef { Id = WeaponId.RiftOrb, BotAlt = RiftOrbBotAlt, Range = (g, p, w, x) => RiftReach * PierceReach(p), Kit = Kit.Arcanist, Role = Role.Dps, Choice = 1, Speed = RiftFly, Life = RiftReach / RiftFly,
+                Damage = 20f, FireInterval = 0.8f, BotRange = 320f, Name = "Rift Orb", Sound = Sfx.RiftOrbLob,  // Damage: the well's grind each second (RiftOrb.cs)
+                Desc = "Primary Fire: Lob an orb that opens a rift where it lands, pulling enemies in and grinding them for 4 s. Two can be out at once.\n\nAlternative Fire: Collapse every orb at once, harder for each enemy caught inside.",
+                ExtraDesc = "+1 orb out at once, and every orb 20% stronger" },
+            new WeaponDef { Id = WeaponId.Grimoire, BotAlt = GrimoireBotAlt, Range = (g, p, w, x) => GrBoltSpeed * GrBoltLife, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 2, Speed = GrBoltSpeed, Life = GrBoltLife,
+                Damage = 40f, FireInterval = 0.25f, BotRange = 360f, Companion = MinionKind.Grimoire, CompanionCount = 1, Name = "Grimoire", Sound = Sfx.GrimoireBolt,  // Damage: the Bolt page (Grimoire.cs)
+                Desc = "Primary Fire: Cast the open page of your spellbook, then turn to the next: a piercing Bolt, a Chain arc that jumps between enemies, then a Nova round you.\n\nAlternative Fire: Hold the open page so every cast repeats it, at 60% damage; again to let go.",
+                ExtraDesc = "Bolt +1 bolt, Chain +1 jump, Nova +1 ring" },
         };
 
         internal static readonly AbilityDef[] ArcanistAbilities =
@@ -168,6 +176,12 @@ namespace Arena
                     break;
                 case WeaponId.DancingBlades:
                     SendArcane(p, MinionKind.ArcBlade, BladeReach);
+                    break;
+                case WeaponId.RiftOrb:
+                    FireRiftOrb(p, muzzle);  // RiftOrb.cs (extra projectiles: more orbs out at once)
+                    break;
+                case WeaponId.Grimoire:
+                    FireGrimoire(p, aim, muzzle, dmg, extra);  // Grimoire.cs
                     break;
             }
         }
@@ -543,11 +557,12 @@ namespace Arena
                     return true;
                 kind = pressed ? WeaponAlt.ShardOn : WeaponAlt.ShardOff;
             }
-            else if (me.Weapon.Id == WeaponId.DancingBlades || me.Weapon.Id == WeaponId.GlyphStylus)
+            else if (me.Weapon.Id == WeaponId.DancingBlades || me.Weapon.Id == WeaponId.GlyphStylus || me.Weapon.Id == WeaponId.RiftOrb || me.Weapon.Id == WeaponId.Grimoire)
             {
                 if (!pressed)
                     return true;
-                kind = me.Weapon.Id == WeaponId.GlyphStylus ? WeaponAlt.GlyphSwap : WeaponAlt.BladeRecall;
+                kind = me.Weapon.Id == WeaponId.GlyphStylus ? WeaponAlt.GlyphSwap : me.Weapon.Id == WeaponId.RiftOrb ? WeaponAlt.RiftCollapse
+                    : me.Weapon.Id == WeaponId.Grimoire ? WeaponAlt.GrimoireHold : WeaponAlt.BladeRecall;
             }
             else
                 return false;
@@ -581,6 +596,18 @@ namespace Arena
                     if (tap)
                         CastPrism(p);
                 }
+                return true;
+            }
+            if (kind == WeaponAlt.RiftCollapse)
+            {
+                if (p.Weapon.Id == WeaponId.RiftOrb && !p.Downed)
+                    CollapseRifts(p);  // RiftOrb.cs
+                return true;
+            }
+            if (kind == WeaponAlt.GrimoireHold)
+            {
+                if (p.Weapon.Id == WeaponId.Grimoire)
+                    ToggleGrimoireHold(p);  // Grimoire.cs
                 return true;
             }
             if (kind == WeaponAlt.GlyphSwap)
@@ -1180,6 +1207,7 @@ namespace Arena
         {
             arcClock += dt;
             TickPhaseRunes(dt);  // Phase Step's runes (PhaseStep.cs)
+            TickGrimoire(dt);  // a Nova's later rings (Grimoire.cs)
             foreach (var p in Players.Values)
             {
                 if (p.ArrayT > 0f)
@@ -1247,6 +1275,9 @@ namespace Arena
                     case ZoneKind.SanctumSigil:
                         TickSanctumRunes(z);
                         break;
+                    case ZoneKind.RiftOrb:
+                        TickRiftOrb(z, dt);  // RiftOrb.cs
+                        break;
                 }
         }
 
@@ -1292,6 +1323,8 @@ namespace Arena
                 ReleaseSigil(z);
             else if (z.Kind == ZoneKind.MyDomain)
                 EndDomain(z);  // MyDomain.cs
+            else if (z.Kind == ZoneKind.RiftOrb && !z.Quiet)
+                CollapseRift(z, RiftFizzle);  // its time ran out: a weaker collapse (RiftOrb.cs)
         }
 
         // --- Network: the player's Arcanist fields (SyncPlayer) ---------------------------------

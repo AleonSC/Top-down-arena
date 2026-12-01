@@ -20,8 +20,8 @@ static partial class Program
 
         // The table.
         Check(Defs.Weapon(Role.Tank, Kit.Arcanist, 0).Id == WeaponId.OrbitShards && Defs.Weapon(Role.Healer, Kit.Arcanist, 0).Id == WeaponId.GlyphStylus
-            && Defs.Weapon(Role.Dps, Kit.Arcanist, 0).Id == WeaponId.DancingBlades && Defs.WeaponGap(Role.Dps, Kit.Arcanist, 1) && Defs.WeaponGap(Role.Tank, Kit.Arcanist, 2),
-            "one weapon a role: Orbit Shards, Glyph Stylus, Dancing Blades (the other places locked)");
+            && Defs.Weapon(Role.Dps, Kit.Arcanist, 0).Id == WeaponId.DancingBlades && Defs.WeaponGap(Role.Healer, Kit.Arcanist, 1) && Defs.WeaponGap(Role.Tank, Kit.Arcanist, 2),
+            "first weapons: Orbit Shards, Glyph Stylus, Dancing Blades (the Tank's and Healer's other places locked; the DPS's: riftgrimoire)");
         Check(Upgrades.FirstAbility(Role.Tank, Kit.Arcanist, 0) == AbilityId.KineticGrasp && Upgrades.Ultimate(Role.Tank, Kit.Arcanist) == AbilityId.GrandSigil
             && Upgrades.FirstAbility(Role.Healer, Kit.Arcanist, 0) == AbilityId.ArcaneTether && Upgrades.Ultimate(Role.Healer, Kit.Arcanist) == AbilityId.SanctumSigil
             && Upgrades.FirstAbility(Role.Dps, Kit.Arcanist, 0) == AbilityId.TelekineticCrush && Upgrades.Ultimate(Role.Dps, Kit.Arcanist) == AbilityId.RunicArray

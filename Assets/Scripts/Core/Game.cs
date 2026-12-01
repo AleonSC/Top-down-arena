@@ -1727,6 +1727,7 @@ namespace Arena
             TickIonTrails(dt);  // KitWeapons.cs: the Railgun's charged paths
             TickPack(dt);     // KitWeapons.cs: the Wolf Whistle's prey
             string tickSrc = CreditTo("weapon");  // (these are the weapons' own systems: the session recording credits them)
+            TickShardSpin(dt);  // IceShardSpin.cs: Ice Shards' Alt, the orbit spun into a contact ring
             TickOrbiters(dt);  // KitWeapons.cs: Ice Shards (WeaponId.IceShards) launching
             TickTwinBlades(dt);  // TwinBlades.cs: the chain forgetting its place, Twin Fang's sabres flying
             TickLightbringer(dt);  // Lightbringer.cs: Mercy's wards fading, Sunlances flying

@@ -24,6 +24,7 @@ static partial class Program
         V2 home = new V2(800f, 450f);
         var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Thug, home + new V2(-400f, 0f), 0f, 0, false });
         e.SpawnT = 0f; e.Hp = e.MaxHp = 1e6f; e.Traits = 0;
+        Run(s, dt, 15f, () => g.State == MatchState.Fighting, () => { Alone(g, e, queueField); e.Pos = home + new V2(-400f, 0f); me.Pos = home; friend.Downed = true; });  // (the cleared wave's break first)
         int punches = 0, hits = 0; float farthest = 0f, moved = 0f; byte last = 0; V2 lastPos = e.Pos;
         Run(s, dt, 12f, null, () =>
         {

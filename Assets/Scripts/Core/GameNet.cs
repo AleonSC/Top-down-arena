@@ -782,6 +782,7 @@ namespace Arena
             s.Int(ref p.PreyId);
             s.Byte(ref p.PackKills);
             s.Byte(ref p.Orbiters);
+            SyncShardSpin(s, p);  // IceShardSpin.cs
             s.Byte(ref p.Combo);
             SyncArcKnuckles(s, p);  // ArcKnuckles.cs
             SyncKatana(s, p);  // Katana.cs

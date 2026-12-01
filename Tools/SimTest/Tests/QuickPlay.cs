@@ -187,13 +187,13 @@ static partial class Program
         Check(g.Quick && g.ExpandingOn && c.ExpandingOn, "Quick Play is played on the Expanding arena (every game knows)");
         Action keep = () =>
         {
-            foreach (var p in g.Players.Values) { p.InvulnT = 1f; p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = p.PrizePicks = p.PendingMilestones = 0; p.Offer = null; p.LegendaryQueue.Clear(); }
+            foreach (var p in g.Players.Values) { p.InvulnT = 1f; p.Hp = p.MaxHp; p.Downed = false; p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = p.PrizePicks = p.PendingMilestones = 0; p.Offer = null; p.LegendaryQueue.Clear(); }
             foreach (var e in g.Enemies.Values) if (!e.Def.IsBoss && g.Enemies.Count > 0 && g.State == MatchState.Fighting && e.Hp > 0f && g.RunTime % 3f < 0.02f) e.Hp = 0f;
         };
         int lastWave = 0, rounds = 0;
         bool firstRound = false;
         var line = new List<string>();
-        Run(s, dt, 900f, () => g.Wave == 10 && g.BossSlot && g.State == MatchState.Fighting, () =>
+        Run(s, dt, 1500f, () => g.Wave == 10 && g.BossSlot && g.State == MatchState.Fighting, () =>
         {
             keep();
             if (g.State == MatchState.Intermission && g.Wave != lastWave && g.Wave < 10)

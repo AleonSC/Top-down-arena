@@ -484,6 +484,7 @@ static partial class Program
             && Math.Abs(TotalXp(me) - xpMe - goldMe * Game.GoldToXp) < 0.5f && Math.Abs(TotalXp(friend) - xpFriend - goldFriend * Game.GoldToXp) < 0.5f,
             "when everyone is done the shop closes and leftover gold becomes each player's own XP");
         NoPicks();
+        Run(s, dt, 0.1f, null, NoPicks);  // (the clock starts: WaveReady.cs)
         timer = g.StateTimer;
         Run(s, dt, 0.5f, null, NoPicks);
         Check(g.StateTimer < timer || g.State == MatchState.Fighting, "then the countdown to the boss goes on");
@@ -519,7 +520,7 @@ static partial class Program
         g.Players[1].Gold = 300;
         int taken = g.Players[1].Taken.Count;
         cleared.Invoke(g, null);
-        for (int f = 0; f < 60 * 15 && g.State != MatchState.Fighting; f++) Step(host, dt);
+        for (int f = 0; f < 60 * 25 && g.State != MatchState.Fighting; f++) Step(host, dt);
         Check(g.State == MatchState.Fighting && !g.ShopOpen && g.Players[1].Taken.Count > taken, "a bot buys something, finishes shopping, and the run carries on");
         host.Leave("");
     }
