@@ -30,7 +30,7 @@ namespace Arena
                 Desc = "Primary Fire: Hold for a wind combo that hurts and shoves every enemy it passes.\n\nAlternative Fire: A storm around you hurts enemies and catches their shots, but slows you.",
                 Sound = Sfx.None, AreaDesc = "the waves and the Tempest 25% bigger" },
             new WeaponDef { Id = WeaponId.StormHammer, BotAlt = StormHammerBotAlt, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 2, Speed = 460f, Life = 1.1f, Damage = 40f, BotRange = 260f, ExtraDesc = "+15% hammer damage, and the electrified enemy arcs to 1 more enemy", Name = "Storm Hammer", FireInterval = 0.7f,
-                Desc = "Primary Fire: Throw a hammer that smashes one enemy and arcs lightning to its neighbours.",
+                Desc = "Primary Fire: Throw a hammer that smashes one enemy and arcs lightning to its neighbours.\n\nAlternative Fire: Thunder Slam: drive the hammer into the floor ahead; a shockwave of lightning runs out around you, hurting, shoving and electrifying every enemy it crosses (6 s cooldown).",
                 Sound = Sfx.HammerHurl, AreaDesc = "the electrified enemy's lightning reaches 25% farther" },
             // Healer
             new WeaponDef { Id = WeaponId.RadiantOrb, Range = (g, p, w, x) => g.RadiantReach(p), Kit = Kit.Elementalist, Role = Role.Healer, Choice = 0, Damage = 8f, Reach = 520f, BotRange = 300f, ExtraDesc = "+1 light orb that circles your Radiant Orb (you, when it's not out), hurting enemies and healing allies it touches", Name = "Radiant Orb", FireInterval = 0.2f,
