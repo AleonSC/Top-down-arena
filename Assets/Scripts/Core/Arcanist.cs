@@ -159,6 +159,18 @@ namespace Arena
             },
         };
 
+        /// The Arcanist's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility). Upgrades.All gathers every
+        /// class's list (Docs/UpgradePools.md).
+        internal static readonly UpgradeDef[] ArcanistCards =
+        {
+            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.TelekineticCrush, MaxStacks = 2, Name = "Crushing Will", Desc = "Telekinetic Crush's grip is 20% wider and its slam hits 30% harder",
+                Apply = s => { s.CrushGripMult += 0.2f; s.CrushSlamMult += 0.3f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.SigilOfRuin, MaxStacks = 2, Name = "Deep Mark", Desc = "Sigil of Ruin's mark lasts 2 s longer and its burst reaches 30% wider",
+                Apply = s => { s.RuinBonusTime += 2f; s.RuinSplashMult += 0.3f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.PhaseStep, MaxStacks = 2, Name = "Unstable Rune", Desc = "Phase Step's rune blows up 40% harder and 25% wider",
+                Apply = s => { s.PhaseRuneMult += 0.4f; s.PhaseRuneWide += 0.25f; } },
+        };
+
         // --- Firing ---------------------------------------------------------------------
 
         void FireArcanist(Player p, float aim, V2 muzzle, float dmg, int extra)

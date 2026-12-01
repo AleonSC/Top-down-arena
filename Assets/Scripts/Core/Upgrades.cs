@@ -350,6 +350,9 @@ namespace Arena
         public float StaffGolemTough = 1f, BoulderSplashMult = 1f;         // Golem Staff: Granite Golem
         public float CageBonusTime, SkeletonRateMult = 1f;                 // Bone Guard: Ossuary
         public float ClawReachMult = 1f, ClawBleedMult = 1f;               // Bear Totem: Deep Claws
+        public float CrushGripMult = 1f, CrushSlamMult = 1f;               // Telekinetic Crush: Crushing Will
+        public float RuinBonusTime, RuinSplashMult = 1f;                   // Sigil of Ruin: Deep Mark
+        public float PhaseRuneMult = 1f, PhaseRuneWide = 1f;               // Phase Step: Unstable Rune
         public int FireflyHopBonus; public float StaffSpriteHealMult = 1f; // Sprite Staff: Wildfire Seeds
         public float RootReachMult = 1f, RootHealMult = 1f;                // Treant Rod: Deep Roots
         public float TakedownMult = 1f, TakedownStunBonus;                 // Wolf Whistle: Alpha Pack
@@ -779,7 +782,7 @@ namespace Arena
                 Apply = s => { s.Pierce += 1; s.DmgMult += 0.25f; } },  // (was 35%: the best card everywhere, Nov 30 balance audit)
 
         }, WeaponMods.Cards(), ClassAbilityCards(), Milestones(), VectorCards(), Game.SoldierCards, Game.ElementalistCards, Game.SummonerCards,
-            Game.KnightCards, Game.NinjaCards, Game.HemomancerCards, Game.EngineerCards, Game.SoldierCallingCards);
+            Game.KnightCards, Game.NinjaCards, Game.HemomancerCards, Game.EngineerCards, Game.SoldierCallingCards, Game.ArcanistCards);
 
         /// After a boss: every weapon mod you can still take, to choose from.
         public static int[] ModOffer(OfferCtx c)
