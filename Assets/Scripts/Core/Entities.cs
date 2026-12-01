@@ -2107,6 +2107,7 @@ namespace Arena
         public float HealBurst;   // host only: heals allies near where it bursts (the Ninja's Ofuda)
         public float Pool, PoolTime;  // host only: leaves a Blood Pool this big, for this long, where it lands (the Gore Mortar)
         public int Burst;         // host only: mortar bombs burst into this many bullets when they land
+        public float Course, FlySpeed;  // host only: a Sprite Staff sprite's heading under its flutter, and its cruising speed (SteerFirefly, KitWeapons.cs)
         public int Hops;          // host only: a Sprite Staff firefly hops to this many more unseeded enemies when it lands (KitWeapons.cs)
         public int Chain;         // host only: lightning jumps to this many more enemies
         public int Shock;         // host only: electrifies the enemy it hits, which arcs to this many others round it (the Storm Hammer)

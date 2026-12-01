@@ -53,6 +53,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # WAVECLEARED=1 WCWAVE=17 (the between-waves box after wave 17: the new-enemy chips for wave 18).
 # STAMPEDE=<s since the cast> [STAMPEDEMASTERED=1] (the Tank Summoner's Stampede: the gate, the herd charging, fading; use 0.2, 0.7, 1.2; mode hud).
 # SENBON=<needles>[,<s since the last cast>[,<enemies>]] [SENBONCAP=1] (the DPS Ninja's Senbon Seekers: the ring of needles, new ones coming out under 0.35 s, needles curving in on enemies 170 px off; ZOOM=2, mode hud; ShotSenbon.cs).
+# SPRITESTAFF=<s> [SPRITEPATH=<file>] (the Sprite Staff firing right at grunts: its sprites weave out like butterflies and hop on; SPRITEPATH logs their positions; ZOOM=2, mode hud; ShotSpriteStaff.cs).
 # LANDSHARK=<s since the cast> [LANDSHARKMASTERED=1] (the DPS Summoner's Land Shark: the puddle, the fin, the leap and bite, the drain; use 0.6, 1.0, 1.1, 1.25; mode hud).
 # HEMODPS=spray|debt|rush|draw (the DPS Hemomancer's Arterial Spray, Blood Debt, Vein Rush and its drawing; DEBTSETTLE=paid|forfeit, RUSHT=<s>, DRAWK=<0-1>; mode hud).
 # SANCTUM=<s into the scene> (the Healer Knight's Sanctum Glass like the mock-up: raised at 0.5 s, shots from 0.4 s, a hurt friend; SANCTUMCAP=1 mastered; mode hud, 2 players; ShotSanctumGlass.cs).
