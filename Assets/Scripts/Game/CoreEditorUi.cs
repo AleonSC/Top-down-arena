@@ -13,7 +13,7 @@ namespace Arena
         enum CoreTool { Wall, Pillar, Crate, Heavy, Erase }
 
         static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY CRATE", "ERASE" };
-        const int CoreSnap = 50, CoreMinWall = 50;  // the floor grid (RoomTraps.Tile): wall corners on its lines, a wall at least a square thick
+        const int CoreSnap = CoreLayouts.Sq, CoreMinWall = CoreLayouts.Sq;  // the core's grid: wall corners on its lines, a wall at least a square thick
 
         int coreIndex;
         CoreTool coreTool = CoreTool.Wall;
@@ -206,9 +206,9 @@ namespace Arena
         {
             Func<float, float, float, float, Rect> At = (x, y, w, h) => new Rect(cv.x + x * k, cv.y + y * k, w * k, h * k);
             Ui.Fill(cv, new Color(0.02f, 0.04f, 0.09f, 1f));
-            for (int g = 300; g < CoreLayouts.W; g += 300)
+            for (int g = CoreLayouts.Sq; g < CoreLayouts.W; g += CoreLayouts.Sq)
                 Ui.Fill(At(g, 0, 1f / k, CoreLayouts.H), CrtStyle.Ink.WithAlpha(g == CoreLayouts.W / 2 ? 0.16f : 0.05f));
-            for (int g = 300; g < CoreLayouts.H; g += 300)
+            for (int g = CoreLayouts.Sq; g < CoreLayouts.H; g += CoreLayouts.Sq)
                 Ui.Fill(At(0, g, CoreLayouts.W, 1f / k), CrtStyle.Ink.WithAlpha(g == CoreLayouts.H / 2 ? 0.16f : 0.05f));
             var area = CoreEditArea(layout);
             // keep-clear: the door lanes and the gate's floor

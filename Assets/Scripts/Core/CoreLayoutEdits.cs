@@ -68,19 +68,19 @@ namespace Arena
 
         static bool Hits(int[] b, int[] d) => b[0] < d[2] && b[2] > d[0] && b[1] < d[3] && b[3] > d[1];
 
-        static int[] BoxOf(int[] p) => p[0] == 0 ? new[] { p[1], p[2], p[1] + p[3], p[2] + p[4] } : p[0] == 1 ? new[] { p[1] - p[3], p[2] - p[3], p[1] + p[3], p[2] + p[3] } : new[] { p[1] - (p[0] == 3 ? 23 : 18), p[2] - (p[0] == 3 ? 23 : 18), p[1] + (p[0] == 3 ? 23 : 18), p[2] + (p[0] == 3 ? 23 : 18) };
+        static int[] BoxOf(int[] p) => p[0] == 0 ? new[] { p[1], p[2], p[1] + p[3], p[2] + p[4] } : p[0] == 1 ? new[] { p[1] - p[3], p[2] - p[3], p[1] + p[3], p[2] + p[3] } : new[] { p[1] - (p[0] == 3 ? 31 : 25), p[2] - (p[0] == 3 ? 31 : 25), p[1] + (p[0] == 3 ? 31 : 25), p[2] + (p[0] == 3 ? 31 : 25) };
 
         /// Every door spot's lane in the core's frame: x0, y0, x1, y1.
         public static List<int[]> DoorLanes()
         {
             const int W = CoreLayouts.W, H = CoreLayouts.H;
             var doors = new List<int[]>();
-            for (int x = Expansion.GridCell / 2; x < W; x += Expansion.GridCell)  // (a door spot in the middle of each cell along a wall)
+            for (int x = W / 4; x < W; x += W / 2)  // (a door spot in the middle of each cell along a wall: two cells across, one down)
             {
                 doors.Add(new[] { x - CoreLayouts.LaneHalf, 0, x + CoreLayouts.LaneHalf, CoreLayouts.LaneDeep });
                 doors.Add(new[] { x - CoreLayouts.LaneHalf, H - CoreLayouts.LaneDeep, x + CoreLayouts.LaneHalf, H });
             }
-            for (int y = Expansion.GridCell / 2; y < H; y += Expansion.GridCell)
+            for (int y = H / 2; y < H; y += H)
             {
                 doors.Add(new[] { 0, y - CoreLayouts.LaneHalf, CoreLayouts.LaneDeep, y + CoreLayouts.LaneHalf });
                 doors.Add(new[] { W - CoreLayouts.LaneDeep, y - CoreLayouts.LaneHalf, W, y + CoreLayouts.LaneHalf });
@@ -101,7 +101,7 @@ namespace Arena
             foreach (var p in all)
             {
                 var b = BoxOf(p);
-                if (b[0] < 14 || b[1] < 14 || b[2] > W - 14 || b[3] > H - 14) { outside++; continue; }
+                if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H) { outside++; continue; }  // (the frame's edges are the walls' faces)
                 if (doors.Exists(d => Hits(b, d))) { lane++; continue; }
                 float nx = Math.Max(b[0], Math.Min(W / 2, b[2])), ny = Math.Max(b[1], Math.Min(H / 2, b[3]));
                 if (Math.Sqrt((nx - W / 2) * (nx - W / 2) + (ny - H / 2) * (ny - H / 2)) < CoreLayouts.GateClear)

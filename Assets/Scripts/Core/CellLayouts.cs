@@ -499,7 +499,7 @@ namespace Arena
         /// The same, with the square's height too (the core's squares are a hair off square: CoreLayouts.SquareW / SquareH).
         public float FloorGridAt(V2 p, out V2 origin, out float stepY)
         {
-            if (HasGridCore && p.X >= Expansion.GridX0 && p.X <= Expansion.GridX0 + CoreLayouts.W && p.Y >= Expansion.GridY0 && p.Y <= Expansion.GridY0 + CoreLayouts.H)
+            if (HasGridCore && p.X >= Expansion.GridX0 && p.X <= Expansion.GridX0 + CoreLayouts.WorldW && p.Y >= Expansion.GridY0 && p.Y <= Expansion.GridY0 + CoreLayouts.WorldH)
             {
                 origin = CoreLayouts.InnerMin;
                 stepY = CoreLayouts.SquareH;
