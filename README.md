@@ -2866,7 +2866,7 @@ so they never change the fight or what your friend sees):
   each works in every arena and reacts the same way (bends round players unless Static, their colour near them,
   ripples from kills and your Dodge):
   - **Sight** (the default): 25 px LED tiles that never move. Tiles a player can see light up in their colour in
-    five steps, brightest by them; walls, pillars and cover throw hard shadows, and a kill's ring only lights tiles
+    a soft fade out from them; walls, pillars and cover throw hard shadows, and a kill's ring only lights tiles
     it can see. Tiles touching a wall, trap or pit are left out, so every obstacle meets a clean edge. Never bends.
   - **Grid:** the grid above.
   - **Flux:** a needle every 24 px combed along a slow drifting current; needles swirl round each player, swing into
