@@ -43,7 +43,7 @@ namespace Arena
 
         public static float ParryArc(Player p) => HalfArc(p);
 
-        bool PerfectNow(Player p) => !Bubbled(p) && p.ParryPerfect && p.ParryHeld < PerfectParry + p.Stats.PerfectBonus + HonourWindowBonus(p);  // (Point of Honour: BossPerks.cs)
+        bool PerfectNow(Player p) => p.Stats.Parry == ParryKind.Shield && p.ParryPerfect && p.ParryHeld < PerfectParry + p.Stats.PerfectBonus + HonourWindowBonus(p);  // (Point of Honour: BossPerks.cs)
 
         void TickParry(Player p, float dt)
         {
@@ -52,6 +52,7 @@ namespace Arena
             p.ParryBroken = Math.Max(0f, p.ParryBroken - dt);
             p.ParryBumpT = Math.Max(0f, p.ParryBumpT - dt);
             p.ParryHp = Math.Min(p.ParryHp, ParryMax(p));  // (a Bubble soaks less than the shield)
+            TickMaelstrom(p);  // the Maelstrom card: let go and the caught shots fly (Maelstrom.cs)
             if (p.ParryActive)
             {
                 if (p.ParryHeld <= 0f)
@@ -122,11 +123,11 @@ namespace Arena
         public const float ParryStrikeShove = 120f; // a parried weapon strike (sword cut, rake, reap) throws its enemy back this far
 
         /// Melee enemies running into the shield hit it instead of you, and slide back (Knock.cs) ParryShove px.
-        bool ParryContact(Player p, Enemy e, float dmg) => p.ParryActive && InParryArc(p, e.Pos, e.Radius) && ParryTake(p, e, dmg, ParryShove) || BulwarkMelee(p, e, dmg, false);  // (or a braced Bulwark Barrier: BulwarkBarrier.cs)
+        bool ParryContact(Player p, Enemy e, float dmg) => p.ParryActive && !InMaelstrom(p) && InParryArc(p, e.Pos, e.Radius) && ParryTake(p, e, dmg, ParryShove) || BulwarkMelee(p, e, dmg, false);  // (or a braced Bulwark Barrier: BulwarkBarrier.cs)
 
         /// A weapon strike (a sword cut, a rake, a reap) reaches past the shield's edge, so only the side counts: a
         /// shield facing the striker takes it, and the striker is thrown back ParryStrikeShove px.
-        bool ParryStrike(Player p, Enemy e, float dmg) => p.ParryActive && Facing(p, e.Pos - p.Pos) && ParryTake(p, e, dmg, ParryStrikeShove) || BulwarkMelee(p, e, dmg, true);
+        bool ParryStrike(Player p, Enemy e, float dmg) => p.ParryActive && !InMaelstrom(p) && Facing(p, e.Pos - p.Pos) && ParryTake(p, e, dmg, ParryStrikeShove) || BulwarkMelee(p, e, dmg, true);
 
         bool ParryTake(Player p, Enemy e, float dmg, float shove)
         {

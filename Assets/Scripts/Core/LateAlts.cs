@@ -7,7 +7,7 @@ namespace Arena
     ///   - HemomancerAlts.cs: Gore Mortar (Burst Pool), Leech Tendrils (Reel), Transfusion Darts (Blood Bond), Sanguine Orb (Outpour),
     ///     Vein Tether (Snap)
     ///   - NinjaEngineerAlts.cs: Spirit Fan (Spirit Gale), Iron Fist (Bulldoze), Stasis Gun (Triage), Vector Blade (Overdrive)
-    /// Each goes over Msg.WeaponDash with its WeaponAlt kind (84-100): LocalWeaponDash calls LocalLateAlts, HostWeaponDash calls
+    /// Each goes over Msg.WeaponDash with its WeaponAlt kind (85-101): LocalWeaponDash calls LocalLateAlts, HostWeaponDash calls
     /// HostLateAlts, the host tick calls TickLateAlts, and the HUD's cooldown ring under you (TankAltLook.cs) asks LateAltCd/LateAltColor.
     public partial class Game
     {

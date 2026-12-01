@@ -80,7 +80,7 @@ namespace Arena
             DrawPathArena(t);  // a divergent path's floor (PathsUi.cs)
             DrawRoomFloor(t);  // a challenge room's ground (ChallengeLook.cs)
             WallInk();  // the coming boss's colour for the floor, walls and crates (LayoutLook.cs)
-            var grid = infected ? ZombieGrid : new Rgba(1f, 1f, 1f).Mix(Ink, 0.75f).WithAlpha(0.035f + FloorTintAmt * 0.5f);
+            var grid = infected ? ZombieGrid : new Rgba(1f, 1f, 1f).Mix(Ink, 0.75f).WithAlpha((0.035f + FloorTintAmt * 0.5f) * FloorGridAmt);
             if (game.RoomsOn)
                 DrawRoomsFloor(grid);  // the side rooms and hallways: the grid across the whole world (RoomsLook.cs)
             else  // the Pressure grid: bends round the players, ripples from blasts (FloorGridLook.cs)
@@ -715,14 +715,16 @@ namespace Arena
                 DrawBloodMoon(p, t);
             if (p.FrenzyT > 0f)  // Alpha Call
                 Arc(p.Disp, p.Def.BodyR + 9f, 2f, new Rgba(1f, 0.5f, 0.3f, 0.7f), 16, t * 6f, MathX.Pi);
-            if (p.ParryActive && Game.Bubbled(p))
+            if (p.ParryActive && Game.InMaelstrom(p))
+                DrawMaelstrom(p, t);  // the Maelstrom swap card (MoveSwapsLook.cs)
+            else if (p.ParryActive && Game.Bubbled(p))
                 DrawBubble(p, t);  // the Bubble swap card (MoveSwapsLook.cs)
             else if (p.ParryActive)
                 DrawParryShield(p, t);
-            else if (p.ParryBroken > 0f && !p.Downed)  // broken: cracked pieces until it's back
+            else if (p.ParryBroken > 0f && !p.Downed && !Game.InMaelstrom(p))  // broken: cracked pieces until it's back
                 for (int k = 0; k < 3; k++)
                     Arc(p.Disp, p.Def.BodyR + 9f, 2f, new Rgba(1f, 0.45f, 0.45f, 0.35f), 4, p.Aim - 0.8f + k * 0.6f, 0.35f);
-            else if (p.Id == game.MyId && p.ParryHp < Game.ParryMax(p) && !Game.Bubbled(p))  // lowered and refilling: your own gauge, faintly
+            else if (p.Id == game.MyId && p.ParryHp < Game.ParryMax(p) && p.Stats.Parry == ParryKind.Shield)  // lowered and refilling: your own gauge, faintly
                 DrawParryGauge(p, t, 0.4f);
             if (p.DomeT > 0f)  // Fortress: the dome (DomeLook.cs)
                 DrawFortressDome(p, t);

@@ -38,7 +38,7 @@ static partial class Shot {
     var sel = Environment.GetEnvironmentVariable("UIEDSEL");
     if (Environment.GetEnvironmentVariable("UIEDPLAY") != null) set("uiedPlay", true);
     if (Environment.GetEnvironmentVariable("UIEDHELP") != null) set("uiedHelp", true);
-    if (Environment.GetEnvironmentVariable("UIEDSETTINGS") != null) set("uiedMenuSettings", true);  // UIEDSETTINGS=1: the menu sample's Settings window
+    if (Environment.GetEnvironmentVariable("UIEDMENU") != null) set("uiedMenuWin", int.Parse(Environment.GetEnvironmentVariable("UIEDMENU")));  // UIEDMENU=0-4: the Esc menu sample's list, Settings, How to play, Records, Quit
     if (Environment.GetEnvironmentVariable("UIEDPANELS") == "0") set("uiedPanels", false);
     if (Environment.GetEnvironmentVariable("UIEDADD") != null) { set("uiedAdding", true); set("uiedAddKind", Enum.Parse(typeof(UiElKind), Environment.GetEnvironmentVariable("UIEDADD"), true)); }
     Event.current.type = EventType.Repaint; set("glMaterial", new Material(null)); GL.ToUi = true;

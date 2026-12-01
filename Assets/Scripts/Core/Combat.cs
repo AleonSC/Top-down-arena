@@ -439,6 +439,7 @@ namespace Arena
                     b.Vel = b.Vel.Rotated(b.AngVel * dt);
                 if (b.Homing > 0f)
                     Steer(b, dt);
+                BendToMaelstroms(b, dt);  // the Maelstrom card (host only: Magnet.cs)
                 if (b.Senbon)
                     SteerSenbon(b, dt);  // a Senbon Seekers needle (host only: SenbonSeekers.cs)
                 else if (b.Crane)
@@ -922,8 +923,10 @@ namespace Arena
             if (ArmStops(p, b))
                 return true;  // Iron Armadillo: shots ricochet off the shell (IronArmadillo.cs)
             if (BubbleStops(p, b))
-                return true;  // the Bubble: a shot that crawls through the dome to you hits it instead (MoveSwaps.cs)
-            if (p.ParryActive && !Bubbled(p) && InParryArc(p, b.Pos, b.Radius))
+                return true;
+            if (MaelstromCatches(p, b))
+                return true;  // the Maelstrom: caught, it circles you (Maelstrom.cs)  // the Bubble: a shot that crawls through the dome to you hits it instead (MoveSwaps.cs)
+            if (p.ParryActive && p.Stats.Parry == ParryKind.Shield && InParryArc(p, b.Pos, b.Radius))
             {
                 // The parry stops anything in front of it, even shots barriers can't.
                 scratchIds.Add(b.Id);
@@ -1202,7 +1205,10 @@ namespace Arena
                 onKill(this, e);
             bool bossReward = OnEnemyKilled(e);
             if (bossReward)
+            {
                 BossRecord(e);  // everyone's profile (RunSaves.cs)
+                SoulTitheBoss();  // Soul Tithe (BossPerks2.cs)
+            }
             KillEffects(e);
             var killer = PlayerOrNull(e.LastHitBy);
             if (killer != null && e.Def.Xp > 0)
@@ -1304,6 +1310,8 @@ namespace Arena
                 dmg *= Modifiers.GlassCannonDealt;
             dmg *= SallyMult(attacker);  // Sally Forth, out of a Trojan Horse (TrojanHorse.cs)
             dmg *= HonourMult(attacker);  // Point of Honour, after a perfect parry (BossPerks.cs)
+            Player perkHolder = attacker > 0 && !staticArcing ? PlayerOrNull(attacker) : null;
+            dmg *= FlourishMult(perkHolder);  // Flourish: every third hit (BossPerks2.cs)
             dmg *= WarDmgMult(attacker);  // standing at a War Standard (KnightBanners.cs)
             dmg *= OniDmgMult(attacker);  // wearing an Oni Mask (OniMask.cs)
             if (casting)
@@ -1347,7 +1355,7 @@ namespace Arena
                 if (s.SlowedBonus > 0f && e.SlowT > 0f && e.SlowMult < 1f)  // Graviton Rounds: slowed enemies take more
                     dmg *= 1f + s.SlowedBonus;
                 LateLootHit(p, e);  // the last six bosses' on-hit legendaries (LateLoot.cs)
-                if (s.HiveDrones > 0 && e.Def.IsBoss)
+                if (DroneCount(p) > 0 && e.Def.IsBoss)
                     DroneOnBossHit(p, e);  // Hive Drones: a sting every few seconds while you hit a boss (QueenLoot.cs)
                 if (s.BroodChance > 0f && e.Def.IsBoss && p.BroodCd <= 0f)  // Brood Mother: hitting a boss brings turrets
                 {
@@ -1385,8 +1393,10 @@ namespace Arena
             RuinStore(e, dmg);  // Sigil of Ruin's mark stores its share (SigilOfRuin.cs)
             if (e.Type == EnemyType.SecurityCamera)
                 dmg = CameraHit(e);  // every hit is one of its six (SecurityCamera.cs)
+            ReapingHit(p, e, dmg);  // Reaping: a finishing blow on a low enemy (BossPerks2.cs)
             e.Hp -= dmg;
             e.Flash = 0.06f;
+            StaticChargeHit(perkHolder, e, dmg);  // Static Charge: a rested hit arcs on (BossPerks2.cs)
             if (p != null && p.Stats.ReapBelow > 0f)
                 FinalReap(p, e);  // a phantom scythe finishes it off (ReaperLoot.cs)
         }
@@ -1714,7 +1724,7 @@ namespace Arena
                 }
                 Player nearest = null;
                 foreach (var p in Players.Values)
-                    if (!p.Downed && CanTake(p, o.Owner) && p.Hp < p.HealCap && p.Pos.CloserThan(o.Pos, OrbRangeFor(p, o.Blood ? BloodOrbRange : OrbMagnetRange)) && HospLets(o, p) &&
+                    if (!p.Downed && CanTake(p, o.Owner) && (p.Hp < p.HealCap || !o.Med && SecondCourseRoom(p)) && p.Pos.CloserThan(o.Pos, OrbRangeFor(p, o.Blood ? BloodOrbRange : OrbMagnetRange)) && HospLets(o, p) &&
                         (nearest == null || p.Pos.DistanceSq(o.Pos) < nearest.Pos.DistanceSq(o.Pos)))
                         nearest = p;
                 if (nearest == null && o.Med)
@@ -1733,7 +1743,9 @@ namespace Arena
                 if (to.Length < nearest.Def.BodyR + o.Radius)
                 {
                     float orbHeal = OrbHealFor(nearest, o.Heal * nearest.Stats.OrbHealMult);  // Quartermaster; Sweet Tooth (BossPerks.cs)
+                    float hpBefore = nearest.Hp;
                     nearest.Hp = Math.Max(nearest.Hp, Math.Min(nearest.HealCap, nearest.Hp + orbHeal));
+                    SecondCourseOverflow(nearest, orbHeal, hpBefore);  // Second Course: the overflow becomes overhealth (BossPerks2.cs)
                     BroadcastFx(FxKind.Ring, o.Pos, o.Blood ? new Rgba(0.9f, 0.12f, 0.2f) : new Rgba(0.4f, 1f, 0.5f), o.Big || o.Blood ? 40f : 25f, 0.35f, o.Big ? Sfx.PickupBig : Sfx.Pickup);
                     gone.Add(o.Id);
                 }

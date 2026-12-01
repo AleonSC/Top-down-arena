@@ -177,8 +177,6 @@ namespace Arena
         /// The pause and lobby Esc menus' parts for the UI Editor, and the elements built on them ("menu").
         void DrawMenuUiLayer()
         {
-            if (pauseRecords)
-                return;
             NotePart("menu.cab", new Rect(CabX, CabY, CabW, CabH));
             NotePart("menu.panel", DrawerPanelHome);
             DrawUiLayer("menu");

@@ -1263,6 +1263,11 @@ namespace Arena
             }
             if (ArmOn(p))
                 return;  // (curled up: no Alt)
+            if (kind == WeaponAlt.Grapple)
+            {
+                HostGrapple(p, target);  // the Grapple card on the Dodge key (Grapple.cs)
+                return;
+            }
             if (kind == WeaponAlt.Ravager)
             {
                 HostRavagerLash(p);  // a Blood Ravager lash (BloodRavager.cs)

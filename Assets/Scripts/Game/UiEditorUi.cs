@@ -63,7 +63,8 @@ namespace Arena
         /// The screens SAMPLE can draw from made-up data (the lobby is always LIVE: it's one key away).
         static bool UiEdHasSample(string screen) => screen != "lobby";
         bool UiEdSampleNow => uiedSample && UiEdHasSample(UiEdScreens[uiedScreen]);
-        bool uiedMenuSettings;  // SAMPLE of the pause menu: its Settings window
+        int uiedMenuWin;  // SAMPLE of the Esc menu: 0 its list, 1 Settings, 2 How to play, 3 Records, 4 the Quit question
+        static readonly string[] UiEdMenuWins = { "MENU", "SETTINGS", "HOW TO", "RECORDS", "QUIT" };
 
         void OpenUiEditor()
         {
@@ -353,12 +354,22 @@ namespace Arena
         {
             if (Event.current.type != EventType.Repaint)
                 return;
-            float openWas = winOpenAt, closeWas = winCloseK, freezeWas = winFreeze;
-            bool setWas = pauseSettings, noHit = Ui.NoHit;
+            float openWas = winOpenAt, closeWas = winCloseK, freezeWas = winFreeze, inWas = cabWinInAt, outWas = cabWinOutAt;
+            bool setWas = pauseSettings, howWas = pauseHowTo, recWas = pauseRecords, quitWas = pauseConfirmLobby, winWas = cabWin, noHit = Ui.NoHit;
+            int kindWas = cabKind;
             winOpenAt = WinNow - 10f;
             winCloseK = 0f;
             winFreeze = 0f;
-            pauseSettings = uiedMenuSettings;
+            pauseSettings = uiedMenuWin == 1;
+            pauseHowTo = uiedMenuWin == 2;
+            pauseRecords = uiedMenuWin == 3;
+            pauseConfirmLobby = uiedMenuWin == 4;
+            cabWin = uiedMenuWin == 1 || uiedMenuWin == 2;  // (Settings with its section out, How to play's window; Records draws its own)
+            cabKind = uiedMenuWin == 1 ? 1 : uiedMenuWin == 2 ? 2 : 0;
+            cabWinInAt = WinNow - 10f;
+            cabWinOutAt = -1f;
+            string keyWas = drawerKey;
+            drawerKey = uiedMenuWin == 3 ? "pause-profile" : "pause";  // (the menu's own key: drawing it doesn't count as a new window and close the sample's)
             Ui.NoHit = true;
             var oldAccent = CrtStyle.Accent;
             try
@@ -367,16 +378,20 @@ namespace Arena
                 docking = true;
                 CrtStyle.Accent = ModeColor();
                 DrawPauseWindow();
+                docking = false;
+                CrtStyle.Accent = oldAccent;
+                DrawMenuUiLayer();  // (while the sample's window flags hold: each window's own elements)
             }
             finally
             {
                 CrtStyle.Accent = oldAccent;
                 docking = false;
                 winOpenAt = openWas; winCloseK = closeWas; winFreeze = freezeWas;
-                pauseSettings = setWas;
+                pauseSettings = setWas; pauseHowTo = howWas; pauseRecords = recWas; pauseConfirmLobby = quitWas;
+                cabWin = winWas; cabKind = kindWas; cabWinInAt = inWas; cabWinOutAt = outWas;
+                drawerKey = keyWas;
                 Ui.NoHit = noHit;
             }
-            DrawMenuUiLayer();
         }
 
         // --- The window ------------------------------------------------------------------------------------------------
@@ -1129,13 +1144,11 @@ namespace Arena
             string screen = UiEdScreens[uiedScreen];
             if (screen == "menu")
             {
-                if (shown(rowH))
-                {
-                    var mc = DkStack.Cells(new Rect(list.x, y, list.width, rowH), 2, 4f);
-                    if (DkChoice(mc[0], "MENU", !uiedMenuSettings, Ui.Primary)) uiedMenuSettings = false;
-                    if (DkChoice(mc[1], "SETTINGS", uiedMenuSettings, Ui.Primary)) uiedMenuSettings = true;
-                }
-                y += rowH + 10f;
+                var cells = DkStack.Grid(new Rect(list.x, y, list.width, 3f * (rowH + 4f)), UiEdMenuWins.Length, 2, rowH, 4f);
+                for (int i = 0; i < UiEdMenuWins.Length; i++)
+                    if (cells[i].y >= list.y - 1f && cells[i].yMax <= list.yMax + 1f && DkChoice(cells[i], UiEdMenuWins[i], uiedMenuWin == i, Ui.Primary))
+                        uiedMenuWin = i;
+                y += 3f * (rowH + 4f) + 8f;
                 return y;
             }
             stepper("PLAYERS", uiedParty, 1, 3, v => uiedParty = v);

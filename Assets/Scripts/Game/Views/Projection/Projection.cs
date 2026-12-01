@@ -261,7 +261,7 @@ namespace Arena
             float hw = Game.HalfW(p), hh = Game.HalfH(p), lift = p.Pos.Y - at.Y;
             float h = p.Kind == PropKind.Chest ? 16f : p.Kind == PropKind.Crate ? 20f : 22f;
             var ink = p.Kind == PropKind.Crate ? Rgba.Gold : p.Kind == PropKind.HeavyCrate ? new Rgba(1f, 0.55f, 0.2f)
-                : p.Kind == PropKind.Barrel ? new Rgba(1f, 0.35f, 0.25f) : p.Kind == PropKind.HealthBarrel ? new Rgba(0.4f, 1f, 0.5f) : new Rgba(1f, 0.85f, 0.35f);
+                : p.Kind == PropKind.Barrel ? new Rgba(1f, 0.35f, 0.25f) : new Rgba(1f, 0.85f, 0.35f);
             PvGroupAt((p.Pos.X - pvCam.x) * pvFwd.x + (p.Pos.Y - pvCam.y) * pvFwd.y);  // one group: a prop is small
             if (Game.Round(p))
             {
