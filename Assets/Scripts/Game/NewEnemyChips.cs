@@ -10,7 +10,7 @@ namespace Arena
     /// seen the enemy. At most three chips; boss waves show none. Front end only.
     public partial class ArenaApp
     {
-        const float ChipW = 320f, ChipH = 80f, ChipGap = 12f;  // (room for a two-line note: the longest are about 70 characters)
+        const float ChipW = 250f, ChipH = 60f, ChipGap = 10f;  // (room for a two-line note: the longest are about 90 characters)
         const int ChipMax = 3;
         readonly List<EnemyType> chipTypes = new List<EnemyType>();
         readonly List<EnemyType> chipAll = new List<EnemyType>(), chipFresh = new List<EnemyType>();
@@ -61,13 +61,13 @@ namespace Arena
             Ui.Fill(r, CrtStyle.Bg.WithAlpha(0.95f));  // opaque enough to read over the arena
             CrtKit.SoftBox(r, CrtStyle.Ink, false, false, false);
             Ui.Fill(new Rect(r.x, r.y, 3f, r.height), jc);  // the job's colour down the left edge
-            DrawJobGlyph(new Rect(r.x + 14f, r.y + 8f, 20f, 20f), (EnemyJob)job, jc);
-            HudCrt(new Rect(r.x + 44f, r.y + 5f, 170f, 22f), d.Name.ToUpperInvariant(), 22, Color.white);
-            HudCrt(new Rect(r.x + 44f, r.y + 26f, 130f, 14f), JobNames[job], 14, jc);
-            var tag = new Rect(r.xMax - 12f - 38f, r.y + 8f, 38f, 17f);
+            DrawJobGlyph(new Rect(r.x + 10f, r.y + 6f, 16f, 16f), (EnemyJob)job, jc);
+            HudCrt(new Rect(r.x + 32f, r.y + 4f, 160f, 17f), d.Name.ToUpperInvariant(), 17, Color.white);
+            HudCrt(new Rect(r.x + 32f, r.y + 20f, 120f, 12f), JobNames[job], 11, jc);
+            var tag = new Rect(r.xMax - 8f - 32f, r.y + 6f, 32f, 14f);
             Ui.Fill(tag, CrtStyle.Gold);
-            WcTagText(tag, "NEW", 15, new Color(0.11f, 0.07f, 0f));
-            Ui.Label(new Rect(r.x + 14f, r.y + 42f, r.width - 26f, 34f), Game.EnemyNote(t), 12, CrtStyle.Dim, TextAnchor.UpperLeft, true, true);
+            WcTagText(tag, "NEW", 12, new Color(0.11f, 0.07f, 0f));
+            Ui.Label(new Rect(r.x + 10f, r.y + 33f, r.width - 18f, 26f), Game.EnemyNote(t), 10, CrtStyle.Dim, TextAnchor.UpperLeft, true, true);
         }
 
         /// The job marker's shape in HUD space (the same five shapes as the one under the enemy, JobMarkerLook.cs).
