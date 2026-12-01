@@ -736,6 +736,7 @@ Top-down, 3D and first person behind one seam (Docs/Views.md); a view is drawing
 - `Tools/SimTest/Tests/BotRoles.cs`: suite `botroles`: focus fire, the Tank between a heavy and its team, one reviver, around people (line of fire, healing orbs), gadgets, callouts
 - `Tools/SimTest/Tests/SecurityCamera.cs`: suite `camera`: planted in a corner, the sweep, lock-on, alarm and rest, the drain, shot down in six hits with a wreck on both screens
 - `Tools/SimTest/Tests/ListEntries.cs`: suite `lists`: every run modifier, path, Boss Hunt and challenge room is complete (in its list, named, described) and plays over the network
+- `Tools/SimTest/Tests/MiniRoomWave.cs`: in suite `captain`: a Campaign on the Expanding arena gets its mini-boss room on wave 5, not before (`MiniRoomWave`, `MiniRoomDue`, `miniCycle` in ExpansionGame.cs; saved in the run's `expand` line)
 - `Tools/SimTest/Tests/WardenBalance.cs`: report `wardenbal` (`run.sh 1 1 wardenbal [runs] [first seed]`): a Good bot duo through the Campaign's waves 1-10, per shown wave its fighting time, damage taken, downs and top damage sources
 - `Tools/SimTest/Tests/ChartCheck.cs`: report `chartcheck` (`run.sh 1 1 chartcheck`): the Campaign's shown waves 1-20 from the real wave builder next to the chart in `Docs/Approaches.md` (new enemy, squads, Warden leftover %)
 - `Tools/SimTest/Tests/WaveDump.cs`, `Tools/SimTest/Golden/wavedump.txt`: suite `wavedump` (the wave refactor's safety net, `Docs/WaveRefactor.md` step 0): builds every wave of every mode on fixed seeds and compares with the golden file; `WAVEDUMP=update Tools/SimTest/run.sh 1 1 wavedump` rewrites it when a wave is meant to change
@@ -773,7 +774,7 @@ Top-down, 3D and first person behind one seam (Docs/Views.md); a view is drawing
 | Black Market (buildables, stash, trap placing) | `Market.cs`, `ShopUi.cs` (`DrawBuildCard`), `ExpansionUi.cs` (Teleporter and Trap tools) |
 | Power stacking (diminishing returns, wounds) | `Upgrades.cs` (`Compute`, `CopyStrength`), `Combat.cs` (`Player.Wound` in `Damage`, `HealCap` in every heal), `RunStats.cs` (`Heal`), `HealthBars.cs` (`DrawWound`), `HudPicker.cs` (`UpgradeNote`), `Tools/SimTest/Tests/Stacking.cs` (suite `stacking`); Docs/PowerStacking.md |
 | The boss between waves (BossSlot, BossNow/BossNext, negative start wave) | `BossSchedule.cs`, `Hunts.cs`, `Waves.cs` (`BossStartsNext`), `GameNet.cs` (snapshot), `SaveData.cs`/`RunSaves.cs` (`slot`), `DevTools.cs` (`DevJumpToWave(n, true)`), `Tools/SimTest/Tests/BossSlot.cs` (suite `bossslot`) |
-| Expanding vs Classic balance (bots) | `Tools/SimTest/Tests/ArenaBalance.cs` (report `arenabal`) |
+| Expanding vs Classic balance (bots) | `Tools/SimTest/Tests/ArenaBalance.cs` (report `arenabal`: the Campaign by shown wave; Classic is the Simple Arena modifier) |
 | Expanding arena economy (bots) | `Tools/SimTest/Tests/VectorBalance.cs` (report `vecbal`: vectors, proposals, rooms built per round) |
 | Arena layouts (walls, edge gates) | `Layouts.cs` (floor plans), `LayoutRules.cs` (pick per cycle, `PushOutOfSolids`, `SolidStops`, spawn through gates, `LayoutDir` steering), `LayoutLook.cs`, `Tools/SimTest/Tests/Layouts.cs` |
 | Paths, challenge rooms, props | `Paths.cs`/`PathsUi.cs`, `Challenges.cs`/`ChallengeLook.cs`, `Props.cs`/`PropsLook.cs` |
