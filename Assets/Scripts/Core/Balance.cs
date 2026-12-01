@@ -50,7 +50,7 @@ namespace Arena
                 case EnemyType.Lich: return 1.5f;         // (was 3.2: about 2.6x the early bosses' fights with Good bots, Nov 30 audit; 1.9 still 2.2x)
                 case EnemyType.StormHerald: return 2.6f;  // (was 3.5: about 1.9x the early bosses' fights, Nov 30 audit)
                 case EnemyType.Devourer: return 1.7f;      // (was 2: two bots lost to it once Deployable Turret replaced Artillery Assault)
-                case EnemyType.Eclipse: return 3.5f;      // the final boss: five phases, about twice as long as the others (Eclipse.cs) (was 5.5: about 3.5x with Good bots, Nov 30 audit; 4.1 still 2.7x)
+                case EnemyType.Eclipse: return 2.0f;      // the final boss: five phases, about twice as long as the others (Eclipse.cs) (was 5.5: about 3.5x with Good bots, Nov 30 audit; 4.1 still 2.7x; 3.5 timed out 71% of Normal-bot grid fights, 2.6 still 56%: no one stall, the fight just ran long)
                 default: return 2.5f;
             }
         }

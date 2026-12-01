@@ -20,7 +20,7 @@ namespace Arena
     public partial class Game
     {
         public const float DtCooldown = 60f, DtLand = 0.55f, DtDeploy = 1.1f, DtLife = 20f, DtLifeMastered = 26f, DtDying = 0.8f;
-        public const float DtRange = 560f, DtDamage = 22f, DtRateLow = 7f, DtRateHigh = 30f, DtSpool = 1.2f, DtTurn = 8f;
+        public const float DtRange = 560f, DtDamage = 10f, DtRateLow = 7f, DtRateHigh = 30f, DtSpool = 1.2f, DtTurn = 8f;
         public const float DtBlast = 160f, DtBlastDamage = 80f, DtSeat = 44f, DtHp = 350f;
         public const int DtPierce = 2, DtPierceMastered = 4;
 

@@ -98,6 +98,10 @@ notes (function names, message flow) are in `Docs/CodeNotes.md`, kept as a refer
   or written); `Session.IdsHash` (every enum and card, sent with Hello) catches builds with different ids, so new ids
   need no bump. Mismatched players are turned away with a clear message. New `Msg` values go at the end of the enum.
   Sends never block (Net.cs queues per peer; a backlogged peer skips snapshots, so the next one carries the full coin list).
+  Guests send back the clock of the last snapshot they applied with each `Msg.Input`; the host skips snapshots to a guest
+  more than 0.3 s behind (`Game.SnapshotBehind`), as the system's send buffer would otherwise hold seconds of them.
+  Lag compensation: a guest draws each new enemy shot one round trip ahead (`LeadEnemyShot`, at most 0.2 s), where the
+  host will judge it against the guest's reported position.
   A guest's own game runs its ability cooldowns: a cooldown changed on the host only must reach it (`CutCooldown`, or
   `SendSlot` → `Msg.SlotSet`). A guest who drops keeps their seat and rejoins by name (`Rejoin.cs`: the whole match goes
   as `RunSnapshot` bytes, so a new `Game` field reaches a rejoiner by itself; a machine-local one belongs in `RejoinKeeps`; the other guests keep the leaver in `Game.Away` and take them back when
@@ -326,6 +330,9 @@ The lobby fits about 8 class cards in a row before they get too small.
   vertex count is what to cut (`OffScreen`, `SegsFor`, `CrowdTol` in `WorldRenderer.cs`; `PartCrowd` in `Juice.cs`; round-ended
   limbs use half discs, `Cap`/`HalfDisc` in `WardenLook.cs`). One frame: `CROWD=<n>` (a mob round you) with `VTXTRACE=1`. `PERFMAP=<n>`: on a grown
   map (the grid core and n pieces). Its stdout goes to `/dev/null` in `shot.sh`: run `mono shot.exe` in `Tools/Preview/out`.
+- **UI cost:** `UIPERF=200 Tools/Preview/shot.sh <name> <hud|pause|menu|lobby> 7 4 2` (`ShotPerf.cs`) runs that screen's own
+  frame 200 times (OnPostRender, OnGUI's Repaint, the lobby's loadout preview) with the stubs recording nothing (`GUI.Quiet`)
+  and prints each part's ms and garbage a frame. Text drawn every frame: numbers through `NumText.Of`, keys made once.
 - **Sim cost on a big map (lag):** `run.sh 1 1 breachcrowd [secs] [wave]` (`Tests/BreachCrowd.cs`) plays a Warden breach wave
   with timed spawning on a six-breach map, bots fighting: alive enemies by type and host ms a frame. Enemy steering
   (`SteerDir`, `GoalCosts` in `LayoutRules.cs`) was the cost there; `SolidGrid.cs` keeps its line tests to nearby walls.

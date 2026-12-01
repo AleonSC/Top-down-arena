@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 584: `Msg.Input` ends with a float: the host clock of the last snapshot the guest applied (the host skips snapshots to a guest more than 0.3 s behind, `Game.SnapshotBehind`).
 - 583: the Flamethrower's stream turns all the way round: `SyncFlameStream` drops FtFacing (the cone's middle; float).
 - 582: new `Msg.DownedBy` (host -> all: player int, string cause), what downed a player, for the DOWNED band.
 - 581: Msg.Spawn: flag bit 64 says a ushort Sfx follows (after the ball's charge): an ability's shot carries its own sound, so clients don't play the shooter's weapon sound for it.

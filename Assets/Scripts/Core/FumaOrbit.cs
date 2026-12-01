@@ -14,7 +14,7 @@ namespace Arena
     public partial class Game
     {
         public const float FumaOrbitR = 80f, FumaOmega = MathX.Tau / 0.75f, FumaOutTime = 0.3f, FumaStarR = 22f;  // the circle, its turn rate, how long it takes to get out to it, a star's cutting reach
-        public const float FumaOrbitMult = 8f / 30f, FumaOrbitGap = 0.3f;  // a pass's damage against the weapon's own (30); the gap between passes on one enemy
+        public const float FumaOrbitMult = 8f / 30f, FumaOrbitGap = 0.3f;  // a pass's damage against the weapon's own (39: 10.4 a pass); the gap between passes on one enemy
         public const float FumaLashTime = 0.35f, FumaLashReach = 110f, FumaLashSwing = 0.75f, FumaLashMult = 24f / 30f, FumaLashCd = 0.4f;  // the Lash: how long, how far past the circle, how far either side of your aim, damage, the wait after
         public const float FumaCycloneTime = 0.65f, FumaCycloneReach = 80f, FumaCycloneMult = 20f / 30f, FumaCycloneCd = 0.75f;
         public const float FumaRevMult = 1f, FumaRevBoost = 1.5f, FumaRevTime = 2f, FumaRevCooldown = 1f, FumaRevIn = 25f, FumaRevOut = 50f;  // Reversal: damage, the speed-up and how long, its cooldown, the ring it cuts (inside and outside the circle)

@@ -709,6 +709,7 @@ static partial class Program
         if (Environment.GetEnvironmentVariable("CONTENTFUZZ") == "1" || (args.Length > 2 && args[2] == "contentfuzz"))
             Content.Fuzz();  // fake content for every class and role (Content.cs), before anything reads the tables
         NetPeer.PeerTimeout = 1e9;  // the games here are stepped slower than real time: a 30 s silence isn't a dropped link
+        Game.SnapAckSkip = false;  // tests step the host alone and poll a guest when they look: that isn't a slow link (MultiplayerReady turns it on)
         Game.IronhideOff = true;  // tests read a Tank's health loss exactly; IronhideTest turns it on (Ironhide.cs)
         NetPeer.Loopback = Environment.GetEnvironmentVariable("SIMTEST_TCP") == null;  // hosts and joins meet in memory: every message is there on the next Poll, however busy the machine (SIMTEST_TCP=1: real localhost TCP)
         if (NetPeer.Loopback)
