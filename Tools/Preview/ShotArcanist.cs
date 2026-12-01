@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Arena;
 
-// ARCANIST=tank|healer|dps|shards (mode hud; ZOOM=1.6 for a closer look): the Arcanist's kit (Core/Arcanist.cs, Game/ArcanistLook.cs) drawn by
+// ARCANIST=tank|healer|dps|shards|rift|grimoire (mode hud; ZOOM=1.6 for a closer look): the Arcanist's kit (Core/Arcanist.cs, Game/ArcanistLook.cs) drawn by
 // the game's own paths.
 //   shards: three Orbit Shards Arcanists: one circling with a shard flung at a grunt, a time-lapse of a second one's curved way home and two cut shots shattering; one in Shard Guard holding five caught shots
 //     (Refract), one mid Prism Lance (its shards in a spear, Wind 0.8).
@@ -16,6 +16,9 @@ using Arena;
 //   glyphs / glyphsmend: the Glyph Stylus (GlyphStylus.cs): the Harm set in the ring (two waiting, one flying, two stuck to a Brute with an
 //     arc between them, so the pips show), a Mend glyph working on an ally, the Mend set stowed and re-inscribing; glyphsmend: the Mend
 //     set out instead (three waiting, a socket, one on the ally) and the Harm set stowed.
+//   rift: the Rift Orb (RiftOrb.cs): a well with three grunts pulled in, one nearly out of time, one orb in flight, a collapse bursting.
+//   grimoire: the Grimoire (Grimoire.cs): the book open at the Chain arc mid page-flip (GRHELD=1: held at the Nova), a Bolt through a
+//     grunt, a Chain arc across three grunts and a Nova ring.
 //   dps: Dancing Blades (one dancing on a Brute, DANCE=<s> into its Crossing Cuts, default 0.4; one flying, one waiting), Runic Array's rift open
 //     with blades curving in, a Telekinetic Crush grip open (three grunts lifted, three caught shots, the meter at 62%).
 static partial class Shot {
@@ -155,6 +158,34 @@ static partial class Shot {
         lg.Pos = lg.Disp = lq.Pos + dir * 300f;
         Console.Error.WriteLine("shards: 3 players");
       }
+    } else if (mode == "rift") {
+      me.Weapon = Defs.Weapon(Role.Dps, Kit.Arcanist, 1); me.Aim = -0.2f;
+      var w1 = zone(ZoneKind.RiftOrb, new V2(930f, 390f), Game.RiftR, Game.RiftTime, Game.RiftTime * 0.62f);  // a well with three grunts pulled in
+      w1.Landed = true; w1.Aim = 3f;
+      put(EnemyType.Grunt, w1.Pos + new V2(-24f, 10f), 0f); put(EnemyType.Grunt, w1.Pos + new V2(18f, -20f), MathX.Pi); put(EnemyType.Grunt, w1.Pos + new V2(14f, 26f), 2f);
+      put(EnemyType.Brute, w1.Pos + new V2(78f, 40f), MathX.Pi);
+      var w2 = zone(ZoneKind.RiftOrb, new V2(820f, 640f), Game.RiftR, Game.RiftTime, Game.RiftTime * 0.15f);  // nearly out of time, one grunt
+      w2.Landed = true; w2.Aim = 1f;
+      put(EnemyType.Grunt, w2.Pos + new V2(20f, -6f), MathX.Pi);
+      var fly = zone(ZoneKind.RiftOrb, me.Pos + new V2(130f, -60f), Game.RiftFlyR, Game.RiftTime, Game.RiftTime);  // one in flight
+      fly.Origin = new V2(1100f, 250f);
+      gm.Effects.Add(new Effect { Kind = FxKind.RiftCollapse, Pos = new V2(470f, 300f), Pos2 = new V2(3f, 1f), Color = Kits.Get(ZoneKind.RiftOrb).Color, Radius = Game.RiftBurst, Dur = 0.55f, T = 0.55f * 0.45f });
+      put(EnemyType.Grunt, new V2(430f, 280f), 0.5f); put(EnemyType.Grunt, new V2(505f, 330f), 2.5f);
+    } else if (mode == "grimoire") {
+      me.Weapon = Defs.Weapon(Role.Dps, Kit.Arcanist, 2); me.Aim = 0f;
+      var book = companion(MinionKind.Grimoire, me.Pos + V2.FromAngle(me.Aim + MathX.Pi * 0.6f) * Game.GrHover);
+      book.Stacks = Game.GrArc; book.Wind = 0.45f;
+      string held = Environment.GetEnvironmentVariable("GRHELD");
+      if (held == "1") { book.Stacks = Game.GrNova | Game.GrHeldBit; book.Wind = 0f; }
+      shot(Defs.GrimoireBolt, me.Pos + new V2(150f, -10f), new V2(820f, -40f), me.Id);  // the Bolt, through a grunt
+      put(EnemyType.Grunt, me.Pos + new V2(240f, -14f), MathX.Pi);
+      var c1 = put(EnemyType.Grunt, new V2(980f, 300f), MathX.Pi); var c2 = put(EnemyType.Grunt, new V2(1060f, 360f), MathX.Pi); var c3 = put(EnemyType.Grunt, new V2(1090f, 250f), MathX.Pi);
+      gm.Effects.Add(new Effect { Kind = FxKind.GrimoireArc, Pos = book.Pos, Pos2 = c1.Pos, Color = Kits.Get(MinionKind.Grimoire).Color, Radius = 0f, Dur = 0.3f, T = 0.06f });
+      gm.Effects.Add(new Effect { Kind = FxKind.GrimoireArc, Pos = c1.Pos, Pos2 = c2.Pos, Color = Kits.Get(MinionKind.Grimoire).Color, Radius = 1f, Dur = 0.3f, T = 0.08f });
+      gm.Effects.Add(new Effect { Kind = FxKind.GrimoireArc, Pos = c2.Pos, Pos2 = c3.Pos, Color = Kits.Get(MinionKind.Grimoire).Color, Radius = 2f, Dur = 0.3f, T = 0.1f });
+      V2 nova = new V2(520f, 640f);  // a Nova a moment before, round where you stood
+      gm.Effects.Add(new Effect { Kind = FxKind.GrimoireNova, Pos = nova, Color = Kits.Get(MinionKind.Grimoire).Color, Radius = Game.GrNovaR, Dur = 0.4f, T = 0.4f * 0.45f });
+      put(EnemyType.Grunt, nova + new V2(70f, -20f), MathX.Pi); put(EnemyType.Grunt, nova + new V2(-60f, 40f), 0f);
     } else if (mode == "tank") {
       me.Aim = 0f;
       var held = new List<Enemy> { put(EnemyType.Grunt, me.Pos, MathX.Pi), put(EnemyType.Grunt, me.Pos, MathX.Pi), put(EnemyType.Grunt, me.Pos, MathX.Pi), put(EnemyType.Grunt, me.Pos, MathX.Pi) };

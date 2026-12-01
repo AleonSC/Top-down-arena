@@ -81,5 +81,7 @@ namespace Arena
         public const byte BallSwirl = 76;         // Fireball, Waterball, Earthball: the Swirl (BallCharge.cs)
         public const byte FlameWave = 77;         // the Flamethrower and its variants: a tap's wave (FlameStream.cs)
         public const byte FlameBall = 78;         // the Flamethrower and its variants: the stream breaks off into a ball (FlameStream.cs)
+        public const byte RiftCollapse = 79;      // Rift Orb: collapse every orb (RiftOrb.cs)
+        public const byte GrimoireHold = 80;      // Grimoire: hold the open page, or let it go (Grimoire.cs)
     }
 }

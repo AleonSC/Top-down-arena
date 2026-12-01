@@ -327,6 +327,11 @@ namespace Arena
                 DrawSpectralSword(b.Pos, f, 30f, 1f);
                 return true;
             }
+            if (b.Kind == Defs.GrimoireBolt)
+            {
+                DrawGrimoireBolt(b, t);  // RiftGrimoireLook.cs
+                return true;
+            }
             return false;
         }
 

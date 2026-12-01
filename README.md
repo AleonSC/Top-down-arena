@@ -55,8 +55,8 @@ no hover tips.
   health and never takes wounds; full health (see below).
 - **Engineer** (a locked class: win a run to unlock it; open to everyone for now): a builder who works in vectors; one robot weapon, one 1st ability and one ultimate per role for now (its other keys
   are locked); full health, 95% speed (see below).
-- **Arcanist**: telekinesis, runes and enchantments; one weapon, one 1st ability (the Healer two) and one ultimate per role for now (its other keys
-  are locked); 90% health (see below).
+- **Arcanist**: telekinesis, runes and enchantments; one weapon (the DPS three), one 1st ability (the Healer two) and one ultimate per role for now
+  (its other keys are locked); 90% health (see below).
 
 | | Soldier | Elementalist | Summoner |
 |---|---|---|---|
@@ -311,6 +311,19 @@ The **DPS** Arcanist:
   spot for 1 s, slashing everything within 42 px four times (10 each; it dashes back and forth through the enemy in a star
   of crossing cuts, one through the middle on each slash), and flies back. **Alt** calls every blade home at
   once, cutting on the way. Each extra projectile: +1 blade.
+- **Rift Orb** (weapon 2): Fire (0.8 s) lobs a violet orb at your cursor (420 px/s, up to 380 px; Piercing Rounds send it
+  farther). It flies over everything and opens where it lands as a 60 px rift for 4 s: it pulls regular enemies in (170 px/s,
+  even ones walking away), slows heavy enemies 40%, leaves bosses where they are, and grinds everything inside for 12 a second.
+  **Two orbs** can be out at once; a third shot collapses the oldest. **Alt** collapses every orb you have out: 30 damage to
+  everything within 80 px, +8 for each enemy caught inside (up to 5), and a shove outward. An orb whose time runs out
+  collapses on its own at half strength. A gold pip over the rift counts each enemy it has caught. Each extra projectile:
+  +1 orb out at once, and every orb 20% stronger.
+- **Grimoire** (weapon 3): a violet spellbook floats at your shoulder. Each Fire (0.25 s) casts the open page, then the
+  book turns to the next: **Bolt** (a piercing arcane bolt, 26, through 2 enemies) → **Chain arc** (hits the enemy nearest
+  your cursor within 120 px of it for 20, then jumps to 2 more within 120 px) → **Nova** (a 90 px ring round you, 24 and
+  a small shove). The open page's glyph floats by the book. **Alt** holds the page (a gold bookmark): Fire repeats it at 60%
+  damage until you press Alt again. Bots hold the Nova when crowded. Each extra projectile: Bolt +1 bolt (fanned), Chain
+  +1 jump, Nova +1 wider ring 0.15 s later.
 - **Telekinetic Crush** (1st ability, a toggle on a **force meter**, no cooldown): press to open a 70 px grip at your cursor.
   It follows the cursor on a springy lag (up to 420 px from you) and lifts the regular enemies it touches, up to 6: they're
   carried round inside it, can't move or shoot, and take 6 damage a second. Heavy enemies are only slowed 60%; bosses aren't
