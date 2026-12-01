@@ -119,8 +119,9 @@ static partial class Program
             Check(book != null && Game.GrimoirePage(book) == Game.GrBolt && book.Pos.DistanceTo(me.Pos) < 40f, "a Grimoire floats at your shoulder, open at the Bolt");
 
             // Bolt: pierces two enemies in a line.
-            var e1 = make(EnemyType.Grunt, new V2(600f, 450f));
-            var e2 = make(EnemyType.Grunt, new V2(680f, 450f));
+            Func<float, V2> onLine = u => V2.Lerp(book.Pos, aim, u);  // the Bolt flies from the book to the cursor
+            var e1 = make(EnemyType.Grunt, onLine(0.45f));
+            var e2 = make(EnemyType.Grunt, onLine(0.85f));
             fire = true; step(dt); fire = false; step(0.4f);
             Check(e1.Hp < e1.MaxHp - 10f && e2.Hp < e2.MaxHp - 10f, "the Bolt pierces through both enemies in its line");
             Check(Game.GrimoirePage(book) == Game.GrArc, "then the book turns to the Chain arc");
@@ -152,7 +153,7 @@ static partial class Program
             alt = true; step(dt); alt = false; step(0.3f);
             Check(Game.GrimoireHeld(book), "Alt holds the open page");
             g.Enemies.Clear();
-            var h1 = make(EnemyType.Grunt, new V2(600f, 450f));
+            var h1 = make(EnemyType.Grunt, onLine(0.6f));
             fire = true; step(dt); fire = false; step(0.4f);
             float held = h1.MaxHp - h1.Hp;
             Check(Game.GrimoirePage(book) == Game.GrBolt && Math.Abs(held - me.Weapon.Damage * me.Stats.DmgMult * Game.GrHeldMult) < 2f,
