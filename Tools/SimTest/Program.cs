@@ -690,6 +690,7 @@ static partial class Program
         Test("newenemies", "the new-enemy chips: which types a wave brings and a note for each", () => NewEnemiesTest()),
         Test("enemynumbers", "every weapon has a damage a second, spawn health at your wave, the fire-rate ramp", () => EnemyNumbersTest(Dt)),
         Test("labtest", "the Boss Lab", () => BossLabTest(Dt)),
+        Test("labwatch", "the Unity Boss Lab: any seat watched or taken over, the bots' debug record, graphs and heatmaps", () => LabWatchTest(Dt)),
         Test("botbosses", "the smart bot's boss reads (the Duelist's lunge and guard, the Lich's prisons, leading the Dual Reaper over a hole), its stance rules and when it spends its ultimate", () => BotBossReadsTest(Dt)),
         Test("botroles", "the smart bot's team roles: focus fire, a Tank between the target and its team, one bot revives, callouts in the chat", () => BotRolesTest(Dt)),
         Test("camera", "the Security Camera: planted in a corner, sweeps, locks on, the alarm calls four, rests, shot down in six hits calls two and leaves a wreck", () => SecurityCameraTest(Dt)),

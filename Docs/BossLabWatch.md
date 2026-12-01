@@ -1,6 +1,7 @@
 # Boss Lab in Unity: watch bots fight any boss
 
-Status: **plan, nothing built yet.** Decisions made with the owner (December 2026).
+Status: **all 5 steps built** (December 2026): `Game/BossLabUi.cs`, `Game/BossLabLook.cs`, `Core/BossLabRecord.cs`,
+`Core/BotDebug.cs`; README "Boss Lab (watch bots fight any boss)". Decisions made with the owner (December 2026).
 
 ## Goal
 
@@ -53,7 +54,16 @@ local network, upgrades for the wave, score keeping); today only the command lin
 Each step: code, a sim test where the logic is Core (`run.sh 1 1 lab` grows a `labwatch` suite for take-over
 and speed), `Tools/Preview` shots of the new screens, README "Testing tricks", CODEMAP lines.
 
-## Open questions (ask when the step starts)
+## As built
 
-- Step 1: should a lab fight also allow the boss's own adds/faction on (default: as in its Quick Play fight)?
-- Step 5: export a batch's numbers to a file (CSV) as well as the screen?
+- Keys differ from the plan where the game already uses them: **PgUp / PgDn** watch another seat, **F10** take over /
+  hand back, **-** / **=** speed, **Backspace** pause, **.** one step, **End** heatmap, **Insert** graphs, **Del** debug,
+  **Home** restart, **Esc** back to the setup. Everything is also a key on the lab bar.
+- The fight is the boss's Quick Play fight (its own adds and faction as there); the seats talk over the in-memory network
+  (`NetPeer.Loopback`) for the lab's lifetime.
+- Heatmaps use 40 px world cells (`LabHeat.Cell`); a batch keeps up to 60000 marks a list.
+
+## Open ideas
+
+- Export a batch's numbers to a file (CSV) as well as the screen.
+- Boss phase marks on the graphs (today: downs only).

@@ -291,6 +291,7 @@ The lobby fits about 8 class cards in a row before they get too small.
     for the Warden to fire; it now fires its own test shot. If one starts failing for every run, it's a real
     break (or that seed found an edge): check it with `SEED=random` a few times before blaming the seed.
   - **Bot benchmark:** `run.sh 1 1 botbench [runs] [wave] [skill] [trio | mix | seats]`: smart bots vs every boss on fixed seeds, one `SCORE` line to compare bot changes; its log of scores and the bot plan are in `Docs/BotAi.md`.
+  - Boss Lab in Unity (watch bots fight any boss, take a seat over, debug overlay, graphs, heatmaps): README "Boss Lab", `Docs/BossLabWatch.md`; suite `labwatch`, previews `shot.sh x labsetup` / `x lab`.
   - Boss Lab batch from the CLI: `run.sh 1 1 lab <wave> <skill 1-3> <runs> <seat> [seat] [seat]`, seats like `T/K/1`
     (Tank Knight, second weapon; `M` = Elementalist, `U` = Summoner, `N` = Ninja, `B` = Hemomancer, or the start of
     any class's name, e.g. `D/Hemo/0`).
