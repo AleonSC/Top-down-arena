@@ -75,7 +75,7 @@ namespace Arena
             }
             bool popup = shopGiveTo != 0 || shopSellOpen;
             bool shopping = !me.ShopDone;
-            RoundBackdrop(ShopDark);  // (RoundWindows.cs)
+            RoundBackdrop(TNum("shop.dark", ShopDark, 0f, 1f));  // (RoundWindows.cs; UI Editor: "shop.*")
             const float x0 = 36f, areaW = W - 72f;
 
             // The room shops: upgrades in the shop room, buildables at the Black Market, mods at the Arms Dealer, heals and revives at the Medic (SvcAllowed).
@@ -88,12 +88,15 @@ namespace Arena
             // Heading and wallet.
             string tag = game.ServiceRooms ? (atShop ? "SHOP ROOM  ·  UPGRADES AND SERVICES" : arms ? "ARMS DEALER  ·  WEAPON MODS" : medic ? "MEDIC  ·  HEALS AND REVIVES" : "BLACK MARKET  ·  BUILDABLES AND SERVICES") : "BAZAAR  ·  BEFORE THE WAVE " + (game.Wave + 1) + " BOSS";
             float tagW = 30f + tag.Length * 7.5f;
-            var tagRect = new Rect(W / 2f - tagW / 2f, 24f, tagW, 22f);
+            float headY = TNum("shop.head.y", 0f, -40f, 300f);
+            var tagRect = new Rect(W / 2f - tagW / 2f, 24f + headY, tagW, 22f);
+            NotePart("shop.head", new Rect(W / 2f - 300f, 24f + headY, 600f, 86f));
             Ui.Pill(tagRect, CrtStyle.Gold.WithAlpha(0.22f));
             Ui.Label(tagRect, tag, 11, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
-            DkTitle(new Rect(0f, 46f, W, 44f), game.ServiceRooms ? (atShop ? "THE SHOP" : arms ? "THE ARMS DEALER" : medic ? "THE MEDIC" : "THE BLACK MARKET") : "THE BAZAAR", 34, market || arms || medic ? mk : CrtStyle.Gold, TextAnchor.MiddleCenter);
-            Ui.Label(new Rect(0f, 92f, W, 18f), arms ? "Every weapon mod, up to 3 stacks each. Each stack you hold makes the next one dearer." : medic ? "The only place that patches you up. A revive token gets you back up once." : market ? "Teleporters and traps wait in your stash until you place them." : game.ServiceRooms ? "Your gold and shelf stay with you between waves." : "Spend your gold before the boss. Whatever's left becomes XP.", 13, Ui.Muted, TextAnchor.MiddleCenter, true);
-            var wallet = new Rect(W - 210f, 22f, 190f, 54f);
+            DkTitle(new Rect(0f, 46f + headY, W, 44f), game.ServiceRooms ? (atShop ? "THE SHOP" : arms ? "THE ARMS DEALER" : medic ? "THE MEDIC" : "THE BLACK MARKET") : "THE BAZAAR", 34, market || arms || medic ? mk : CrtStyle.Gold, TextAnchor.MiddleCenter);
+            if (TShow("shop.show.blurb"))
+                Ui.Label(new Rect(0f, 92f + headY, W, 18f), arms ? "Every weapon mod, up to 3 stacks each. Each stack you hold makes the next one dearer." : medic ? "The only place that patches you up. A revive token gets you back up once." : market ? "Teleporters and traps wait in your stash until you place them." : game.ServiceRooms ? "Your gold and shelf stay with you between waves." : "Spend your gold before the boss. Whatever's left becomes XP.", 13, Ui.Muted, TextAnchor.MiddleCenter, true);
+            var wallet = TRect("shop.wallet", new Rect(W - 210f, 22f, 190f, 54f), true);
             Ui.Pill(wallet, new Color(0.16f, 0.12f, 0.03f, 0.92f));
             Ui.Icon(new Rect(wallet.x + 12f, wallet.y + 13f, 28f, 28f), PixelArt.Get("ui_coin"));
             Ui.Label(new Rect(wallet.x + 48f, wallet.y + 5f, 80f, 44f), me.Gold.ToString(), 26, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
@@ -129,8 +132,10 @@ namespace Arena
                     shopTurn = shopSel;
             }
 
-            const float railY = 158f, cardW = 250f, cardH = 372f;
-            float tabY = 118f;
+            float railY = TNum("shop.rail.y", 158f, 60f, 400f), cardW = TNum("shop.rail.w", 250f, 120f, 420f), cardH = TNum("shop.rail.h", 372f, 160f, 520f);
+            float tabY = railY - 40f;
+            float wheelStep = TNum("shop.rail.step", 232f, 120f, 420f);
+            NotePart("shop.rail", new Rect(W / 2f - cardW / 2f, railY, cardW, cardH));
             string firstTab = arms ? "WEAPON MODS  (" + split + ")" : medic ? "MEDICINE  (" + split + ")" : market ? "BUILDABLES  (" + split + ")" : "UPGRADES  (" + count + ")", secondTab = "SERVICES  (" + nSecond + ")";
             if (shopCat < 0)
                 DrawShopCategories(me, svc, count, split, market, railY, popup, t);
@@ -175,7 +180,7 @@ namespace Arena
                 {
                     float d = i - shopTurn, ad = Mathf.Abs(d);
                     float s = 1f - 0.2f * Mathf.Min(ad, 1f) - 0.05f * Mathf.Max(0f, Mathf.Min(ad, 2f) - 1f);
-                    float cx = W / 2f + Mathf.Sign(d) * (ad <= 1f ? 232f * ad : 232f + 150f * (ad - 1f));
+                    float cx = W / 2f + Mathf.Sign(d) * (ad <= 1f ? wheelStep * ad : wheelStep + 150f * (ad - 1f));
                     float a = Mathf.Clamp01((3.2f - ad) / 1.4f) * (1f - 0.25f * Mathf.Min(ad, 1f));
                     if (a <= 0.02f)
                         continue;
@@ -247,7 +252,7 @@ namespace Arena
             }
 
             // Who's done, the Done button and your teammates.
-            float by = 584f;
+            float by = TNum("shop.done.y", 584f, 300f, 700f);
             int done = 0;
             var waiting = new List<string>();
             foreach (var p in game.Players.Values)
@@ -266,7 +271,8 @@ namespace Arena
             }
             else if (!game.ServiceRooms)  // (the room shops keep your gold: nothing becomes XP)
                 Ui.Label(new Rect(x0, by, areaW, 18f), "Leftover gold becomes XP when everyone is done", 13, Ui.Muted, TextAnchor.MiddleRight, true);
-            var doneRect = new Rect(x0, by + 30f, 320f, 48f);
+            var doneRect = new Rect(x0, by + 30f, TNum("shop.done.w", 320f, 160f, 600f), 48f);
+            NotePart("shop.done", new Rect(x0, by, areaW, 78f));
             string doneText = me.ShopDone ? "Done ✓   (click to keep shopping)" : game.ServiceRooms ? "Done shopping" : "Done shopping  ·  " + me.Gold + " gold → +" + Mathf.RoundToInt(me.Gold * Game.GoldToXp) + " XP";
             if (DkKey(doneRect, doneText, Ui.Primary, me.ShopDone, 15) && !popup)
                 game.Shop(ShopAction.Done, me.ShopDone ? 0 : 1);
@@ -283,6 +289,7 @@ namespace Arena
                 Ui.Label(new Rect(r.x + 32f, r.y, w - 36f, r.height), nt.Text, 14, CrtStyle.Gold.WithAlpha(Mathf.Clamp01(nt.Life * 2f)), TextAnchor.MiddleLeft, true);
             }
 
+            DrawUiLayer("shop");  // the elements built on the shop in the UI Editor (UiTuneDraw.cs)
             if (shopSellOpen)
                 DrawSellUpgrade(me);
         }
@@ -323,7 +330,7 @@ namespace Arena
         /// at what's inside. Clicking one (or Enter on the one the arrow keys point at) opens its carousel.
         void DrawShopCategories(Player me, int[] svc, int count, int split, bool market, float railY, bool popup, float t)
         {
-            const float pw = 380f, ph = 330f, gap = 44f;
+            float pw = TNum("shop.cats.w", 380f, 200f, 600f), ph = TNum("shop.cats.h", 330f, 160f, 500f), gap = TNum("shop.cats.gap", 44f, 0f, 200f);
             var ev = Event.current;
             if (!popup && ev.type == EventType.KeyDown)
             {

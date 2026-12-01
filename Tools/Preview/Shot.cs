@@ -1265,6 +1265,7 @@ static partial class Shot {
     if (wikiPickEnv != null) typeof(ArenaApp).GetMethod("PickEndGui", f2).Invoke(app, null);
     if (Environment.GetEnvironmentVariable("WIKISCREEN") != null) { Event.current.type = EventType.Repaint; set("glMaterial", new Material(null)); GL.ToUi = true; typeof(ArenaApp).GetMethod("DrawScreens", f2).Invoke(app, null); GL.ToUi = false; }  // (GL.ToUi: a page's live model, WikiDossier.cs)
     if (wikiPickEnv != null) { Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("DrawWikiPickTag", f2).Invoke(app, null); }
+    UiEdPreview();  // UIED=: the UI Editor over the mode (ShotUiEditor.cs)
     if (vtxBy.Count > 0) { Console.WriteLine("vertices {0}", System.Linq.Enumerable.Sum(vtxBy.Values)); foreach (var kv in System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(vtxBy, k => k.Value), 14)) Console.WriteLine("  {0,7} {1}", kv.Value, kv.Key); }
     Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("DrawCabEdges", f2).Invoke(app, null);  // the cabinet menus' soft edges, as ArenaApp.OnGUI draws them (CrtWindows.cs)
     using (var w = new BinaryWriter(File.Create(args[0] + ".tris"))) foreach (var v in GL.Tris) w.Write(v);

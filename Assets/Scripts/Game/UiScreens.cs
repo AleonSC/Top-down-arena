@@ -45,6 +45,7 @@ namespace Arena
                 return;
             screenDev = new UiScreen("dev", DrawDevMenu) { Modal = false, ModalFn = () => session.Screen != AppScreen.Game, EscNeedsFreeFocus = true };
             screenCellEd = new UiScreen("cellEd", DrawCellEditor);
+            screenUiEd = new UiScreen("uiEd", DrawUiEditor) { Modal = false, ModalFn = () => !uiedPlay, EscNeedsFreeFocus = true, OnEsc = UiEdEsc };  // UiEditorUi.cs
         }
 
         bool devMenuOpen { get { InitScreens(); return screenDev.IsOpen; } set { InitScreens(); SetScreen(screenDev, value); } }

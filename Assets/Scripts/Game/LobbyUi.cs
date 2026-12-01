@@ -210,6 +210,11 @@ namespace Arena
             DrawLobbyProxGlow();  // the frames near the cursor light up (LobbyFx.cs), under the tips
             DrawLockedTip();  // on top of the loadout
             DrawTip(true);
+            NotePart("lobby.title", LobbyTitleRect);  // (the UI Editor's handles: UiTuneDraw.cs)
+            NotePart("lobby.mode", LobbyModeRect);
+            NotePart("lobby.body", LobbyBodyRect);
+            NotePart("lobby.tabs", new Rect(LobbySavedKey.x, LobbyTabY, LobbyModsKey.xMax - LobbySavedKey.x, LobbyTabH));
+            DrawUiLayer("lobby");  // the elements built on the lobby in the UI Editor
             if (connInfoOpen)
                 DrawConnInfo(infoPanel);
         }

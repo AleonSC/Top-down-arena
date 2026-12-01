@@ -332,6 +332,8 @@ namespace Arena
             var col = DkStack.Column(inner, 6f);
             if (DkKey(col.Next(36f), "CELL EDITOR (ROOM LAYOUTS)", CrtStyle.Gold, false, 13))
                 OpenCellEditor();  // CellEditorUi.cs
+            if (DkKey(col.Next(36f), "UI EDITOR (ANY SCREEN)", CrtStyle.Gold, false, 13))
+                OpenUiEditor();  // UiEditorUi.cs
         }
 
         // --- Stat editor and the big sheets ------------------------------------------------------------------------
