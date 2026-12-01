@@ -39,13 +39,13 @@ static partial class Program
             map.AddRange(mono.Rooms);
             Check(Expansion.KeepsakeChoices(map).SequenceEqual(new[] { ellAt, monoAt }) && Expansion.RoomGroup(map, ellAt).Count == ell.Count && Expansion.RoomGroup(map, monoAt).Count == 1,
                 "the choices are each built room's first box (never the core); the L's boxes belong to it");
-            Check(Expansion.RoomTiles(map, ellAt) == 144 && Expansion.RoomTiles(map, monoAt) == 36 && Expansion.BiggestRoom(map, Expansion.KeepsakeChoices(map)) == ellAt, "a room's tiles count all its boxes");
+            Check(Expansion.RoomTiles(map, ellAt) == 4 * 81 && Expansion.RoomTiles(map, monoAt) == 81 && Expansion.BiggestRoom(map, Expansion.KeepsakeChoices(map)) == ellAt, "a room's tiles count all its boxes");
             var kept = Expansion.PlaceKeepsake(map, ellAt, core);
             int tiles = kept.Sum(q => q.W / 100 * (q.H / 100));
             bool clear = kept.All(q => core.All(c => !(q.X < c.X1 && c.X < q.X1 && q.Y < c.Y1 && c.Y < q.Y1)));
             bool lattice = kept.All(q => (q.X - Expansion.GridX0) % Expansion.GridCell == 0 && (q.Y - Expansion.GridY0) % Expansion.GridCell == 0);
             bool touches = Expansion.PlacementsFor(core, PieceShape.Mono).Any(o => kept.Any(q => q.X <= o.X && o.X < q.X1 && q.Y <= o.Y && o.Y < q.Y1));
-            Check(kept.Count == ell.Count && tiles == 144 && clear && lattice && touches && kept.All(q => q.Kind == RoomKind.Shop && q.Owner == 2 && q.Surprise == 3 && q.Price == 0 && !q.Floating),
+            Check(kept.Count == ell.Count && tiles == 4 * 81 && clear && lattice && touches && kept.All(q => q.Kind == RoomKind.Shop && q.Owner == 2 && q.Surprise == 3 && q.Price == 0 && !q.Floating),
                 "kept, the L is rebuilt whole on the lattice against a fresh core: " + tiles + " tiles, the same kind, owner and look, free");
             var floater = map[monoAt]; floater.Floating = true; map[monoAt] = floater;
             Check(!Expansion.KeepsakeChoices(map).Contains(monoAt), "the game's floating rooms can't be kept");
@@ -89,7 +89,7 @@ static partial class Program
             var southOpt = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First(o => o.Side == 1);
             g.Expanded.AddRange(southOpt.Rooms);
             var roomBoxes = new List<ExpansionRoom>(g.Expanded);
-            int domAt = 4, monoAt = 4 + room.Count;  // (the two rooms' first boxes: what the keepsake vote names)
+            int domAt = 2, monoAt = 2 + room.Count;  // (the two rooms' first boxes: what the keepsake vote names)
             g.Nodes.Add(new MapNode { X = (short)(Game.Width + 2000), Y = 450, Kind = NodeKind.Chest });
             g.RoomTokens.Clear();
             g.RoomTokens.Add(new RoomToken { Kind = RoomKind.Shop });
@@ -130,7 +130,7 @@ static partial class Program
             Check(cg.MapRefunds.TryGetValue(2, out int cback) && cback == 7 && cg.MapRefunds.TryGetValue(1, out int hback) && hback == 20, "the client knows what each player got back");
             Check(g.MapsInRun == 10, "a Campaign plays ten maps (" + g.MapsInRun + ")");
             Check(!g.KeepsakeOpen && !cg.KeepsakeOpen && g.ExpandOpen && cg.ExpandOpen, "the vote is over once everyone voted; the build round opens on the new map");
-            Check(g.Expanded.Count == 3 && cg.Expanded.Count == 3 && g.Expanded.Take(2).All(Expansion.IsGridCore) && g.Expanded[2].W * g.Expanded[2].H == Expansion.GridCell * Expansion.GridCell && g.KeptHead == 4 && cg.KeptHead == 4,
+            Check(g.Expanded.Count == 3 && cg.Expanded.Count == 3 && g.Expanded.Take(2).All(Expansion.IsGridCore) && g.Expanded[2].W * g.Expanded[2].H == Expansion.GridCell * Expansion.GridCell && g.KeptHead == 2 && cg.KeptHead == 2,
                 "a tie keeps the host's pick: the single cell, rebuilt against the fresh core on every game");
             Check(g.Nodes.Count == 0 && cg.Nodes.Count == 0, "the old map's other rooms and nodes are gone on every game");
             Check(g.RoomTokens.Count >= 1 && g.RoomTokens.Exists(t => t.Kind == RoomKind.Shop) && cg.RoomTokens.Count == g.RoomTokens.Count, "the team's room kits are kept");

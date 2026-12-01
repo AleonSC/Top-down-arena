@@ -63,21 +63,21 @@ static partial class Program
         };
 
         // --- The pick: free spots and taken ones -------------------------------------------------------------------------
-        V2 stand = new V2(800f, -20f);  // by the core's top wall (the core: -100..1700 x -150..1050)
+        V2 stand = new V2(350f, 20f);  // by the core's top wall, under its left cell (the core: -100..1700 x 0..900)
         me.Pos = stand;
         var spots = g.HospSpots(me);
         Check(spots.Count > 0 && spots.All(q => q.Door.CloserThan(me.Pos, Game.HospReach)), "the pick lists the door spots in reach (" + spots.Count + ")");
-        var top = spots.FirstOrDefault(q => q.Door.X == 800f && q.Door.Y == -150f);
-        Check(top.Free && top.X == 500 && top.Y == -750, "the spot on the wall above is free: a cell straight above it");
+        var top = spots.FirstOrDefault(q => q.Door.X == 350f && q.Door.Y == 0f);
+        Check(top.Free && top.X == -100 && top.Y == -900, "the spot on the wall above is free: a cell straight above it");
         var side = spots.First(q => q.Free && !(q.X == top.X && q.Y == top.Y));
         g.MysteryDoors.Add(new MysteryDoor { X = (short)side.Door.X, Y = (short)side.Door.Y, Vertical = side.Side >= 2, Price = 9 });
-        g.Nodes.Add(new MapNode { X = (short)(top.X + 300), Y = (short)(top.Y + 300), Kind = NodeKind.Shrine });
+        g.Nodes.Add(new MapNode { X = (short)(top.X + Expansion.GridCell / 2), Y = (short)(top.Y + Expansion.GridCell / 2), Kind = NodeKind.Shrine });
         spots = g.HospSpots(me);
         Check(!spots.First(q => q.X == side.X && q.Y == side.Y).Free, "a spot with a mystery door on it is taken");
         Check(!spots.First(q => q.X == top.X && q.Y == top.Y).Free, "a cell holding a map node is taken");
         g.MysteryDoors.Clear(); g.Nodes.Clear();
         spots = g.HospSpots(me);
-        Check(g.HospPickTarget(me, top.Door + new V2(30f, -60f)).Value.X == top.X && !g.HospPickTarget(me, top.Door + new V2(0f, 900f)).HasValue,
+        Check(g.HospPickTarget(me, top.Door + new V2(30f, -60f)).Value.X == top.X && !g.HospPickTarget(me, top.Door + new V2(450f, 450f)).HasValue,
             "a click near the door (or in its cell) picks it; one far off picks nothing");
 
         // --- The cast ----------------------------------------------------------------------------------------------------

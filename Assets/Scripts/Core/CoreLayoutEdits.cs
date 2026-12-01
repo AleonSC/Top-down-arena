@@ -75,12 +75,12 @@ namespace Arena
         {
             const int W = CoreLayouts.W, H = CoreLayouts.H;
             var doors = new List<int[]>();
-            foreach (int x in new[] { 300, 900, 1500, 2100 })
+            for (int x = Expansion.GridCell / 2; x < W; x += Expansion.GridCell)  // (a door spot in the middle of each cell along a wall)
             {
                 doors.Add(new[] { x - CoreLayouts.LaneHalf, 0, x + CoreLayouts.LaneHalf, CoreLayouts.LaneDeep });
                 doors.Add(new[] { x - CoreLayouts.LaneHalf, H - CoreLayouts.LaneDeep, x + CoreLayouts.LaneHalf, H });
             }
-            foreach (int y in new[] { 300, 900, 1500 })
+            for (int y = Expansion.GridCell / 2; y < H; y += Expansion.GridCell)
             {
                 doors.Add(new[] { 0, y - CoreLayouts.LaneHalf, CoreLayouts.LaneDeep, y + CoreLayouts.LaneHalf });
                 doors.Add(new[] { W - CoreLayouts.LaneDeep, y - CoreLayouts.LaneHalf, W, y + CoreLayouts.LaneHalf });

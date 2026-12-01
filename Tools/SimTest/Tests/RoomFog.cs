@@ -22,7 +22,7 @@ static partial class Program
         save.Seats.Add(new SeatSave());
         save.Rooms.AddRange(list);
         var back = RunSave.Parse(save.ToText());
-        Check(back != null && back.Rooms.Count == list.Count && back.Rooms.Last().Unseen && back.Rooms.Take(4).All(r => !r.Unseen), "a save keeps which rooms are unseen");
+        Check(back != null && back.Rooms.Count == list.Count && back.Rooms.Last().Unseen && back.Rooms.Take(2).All(r => !r.Unseen), "a save keeps which rooms are unseen");
         var line = save.ToText().Split('\n').Last(l => l.StartsWith("room "));
         save.Fog[4] = "FF0F";
         back = RunSave.Parse(save.ToText());
@@ -81,7 +81,7 @@ static partial class Program
         var a = Expansion.PlacementsFor(g.Expanded, PieceShape.Domino).First();
         cg.PlayPieceCard(0, a.Orient, a.X, a.Y);
         Run(s, dt, 1f, () => cg.Expanded.Count == 2 + a.Rooms.Count, noPicks);
-        int aHead = 4, bHead = g.Expanded.Count;
+        int aHead = 2, bHead = g.Expanded.Count;
         var b = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First(o => !o.Rooms.Any(r => r.X < g.Expanded[aHead].X1 + 100 && r.X1 > g.Expanded[aHead].X - 100 && r.Y < g.Expanded[aHead].Y1 + 100 && r.Y1 > g.Expanded[aHead].Y - 100));
         int slot = Array.FindIndex(friend.Hand, h => h == (int)Expansion.MakePieceCard(PieceShape.Mono));
         cg.PlayPieceCard(slot, b.Orient, b.X, b.Y);

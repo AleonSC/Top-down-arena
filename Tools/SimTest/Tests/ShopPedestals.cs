@@ -114,11 +114,11 @@ static partial class Program
     /// Does this new box share a door's run of wall with any room but `except` (an area index)?
     static bool SharesWallWithOther(List<ExpansionRoom> map, int except, ExpansionRoom box)
     {
-        for (int b = 1; b <= map.Count; b++)
+        for (int b = 0; b <= map.Count; b++)  // (0: the hub, whose top and bottom walls are the core's own since the 2 x 1 core)
         {
             if (b == except)
                 continue;
-            var o = map[b - 1];
+            var o = b == 0 ? new ExpansionRoom { X = 0, Y = 0, W = (int)Game.Width, H = (int)Game.Height } : map[b - 1];
             int run = 0;
             if (box.X1 == o.X || o.X1 == box.X)
                 run = Math.Min(box.Y1, o.Y1) - Math.Max(box.Y, o.Y);
