@@ -51,6 +51,10 @@ namespace Arena
         bool WantParry(Player me, SkillParams sk, bool wasUp)
         {
             ParrySkill(BotLevel, out float lead, out float wobble, out float nerve);
+            if (Bubbled(me))
+                return WantBubble(me, nerve, wasUp);  // the swap cards (BotMoveSwaps.cs)
+            if (InMaelstrom(me))
+                return WantMaelstrom(me, wasUp);
             lead += (float)Math.Sin(botClock * 3.7f + me.Id * 1.3f) * wobble;  // a person's timing drifts
             float look = wasUp ? BotParryLook : lead;
             if (!FirstHit(me, look, out float when, out float from, out int hits))

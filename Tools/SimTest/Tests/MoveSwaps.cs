@@ -339,3 +339,108 @@ static partial class Program
         Check(flung.Count > 0 && flung[0].Dmg >= 12f * Game.MaelstromMult * me.Stats.DmgMult * 0.99f && me.ParryBroken > 0f, "each hits 1.5x a parried needle, and the key rests");
     }
 }
+
+// The smart bot with a move swap card (BotMoveSwaps.cs, Docs/MoveSwaps.md step 6): a Phase Shift bot turns to a ghost under a
+// wall of shots; a Grapple bot hooks a light enemy (never in a hurry); a Bubble bot raises the dome under fire; a Maelstrom
+// bot collects shots and flings them back.
+static partial class Program
+{
+    static void BotMoveSwapsTest(float dt)
+    {
+        var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var shoot = typeof(Game).GetMethod("SpawnBullet", bf);
+        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", bf);
+        Func<string, int> Card = name => Array.FindIndex(Upgrades.All, u => u.Name == name);
+        V2 center = new V2(Game.Width / 2f, Game.Height / 2f);
+        Func<string, (Session[] s, Game g, Player bot)> setup = card =>
+        {
+            var t = BotWeaponSetup(dt, BotSkill.Expert, Role.Dps, 0);
+            t.g.GrantUpgrade(1, Card(card));
+            return t;
+        };
+        Action<Game, Player> wall = (g, bot) =>
+        {
+            for (int k = -5; k <= 5; k++)
+                shoot.Invoke(g, new object[] { Defs.SmallShot, bot.Pos + new V2(450f, k * 20f), new V2(-560f, 0f), 0f, 2f, 10f, -1, false, 0f });
+        };
+
+        // Phase Shift: walls of shots it can't walk out of, the parry broken: it turns to a ghost.
+        {
+            var (s, g, bot) = setup("Phase Shift");
+            bot.Pos = center;
+            int phases = 0;
+            Action step = () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; g.Players[2].Pos = new V2(60f, 60f); bot.ParryBroken = 1f; if (bot.PhaseShiftT > Game.PhaseTime - 0.02f) phases++; };
+            for (float t = 0f; t < 8f; t += dt)
+            {
+                if (MathX.Fmod(t, 2f) < dt)
+                    for (int k = -12; k <= 12; k++)  // too tall to walk out of
+                        shoot.Invoke(g, new object[] { Defs.SmallShot, bot.Pos + new V2(450f, k * 18f), new V2(-560f, 0f), 0f, 2f, 10f, -1, false, 0f });
+                Run(s, dt, dt, null, step);
+            }
+            Console.WriteLine("  bot phase shift: {0} ghosts, {1} dodges counted", phases, g.BotDodges);
+            Check(phases >= 2, "a Phase Shift bot turns to a ghost under walls of shots");
+        }
+
+        // Grapple: a grunt 220 px off, calm: it hooks it in.
+        {
+            var (s, g, bot) = setup("Grapple");
+            bot.Pos = center;
+            Run(s, dt, 0.5f, null, () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; });
+            var grunt = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, center + new V2(220f, 0f), 0f, 0, false });
+            grunt.SpawnT = 0f; grunt.Hp = grunt.MaxHp = 5000f; grunt.Speed = 0f;
+            int d0 = g.BotDodges;
+            float closest = 999f;
+            Run(s, dt, 4f, null, () =>
+            {
+                foreach (var e in g.Enemies.Values) if (e != grunt) e.Hp = 0f;
+                grunt.FireT = 99f;
+                g.Players[2].Pos = new V2(60f, 60f);
+                closest = Math.Min(closest, grunt.Pos.DistanceTo(bot.Pos));
+            });
+            Console.WriteLine("  bot grapple: {0} hooks, the grunt came within {1:0} px", g.BotDodges - d0, closest);
+            Check(g.BotDodges > d0 && closest < 70f, "a Grapple bot hooks a light enemy in");
+        }
+
+        // Bubble: under walls of shots it raises the dome and comes out unhurt by most of them.
+        {
+            var (s, g, bot) = setup("Bubble");
+            bot.Pos = center;
+            int up = 0;
+            Action step = () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; g.Players[2].Pos = new V2(60f, 60f); if (Game.BubbleOn(bot)) up++; };
+            for (float t = 0f; t < 5f; t += dt)
+            {
+                if (MathX.Fmod(t, 1.5f) < dt)
+                    wall(g, bot);
+                Run(s, dt, dt, null, step);
+            }
+            Console.WriteLine("  bot bubble: dome up {0:0.0} s of 5", up * dt);
+            Check(up > 0, "a Bubble bot raises the dome under fire");
+        }
+
+        // Maelstrom: shots come at it from an enemy's side: it catches them and lets go toward the enemy.
+        {
+            var (s, g, bot) = setup("Maelstrom");
+            bot.Pos = center;
+            var grunt = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, center + new V2(-350f, 0f), 0f, 0, false });
+            grunt.SpawnT = 0f; grunt.Hp = grunt.MaxHp = 5000f; grunt.Speed = 0f;
+            int caught = 0, flung = 0;
+            var seen = new System.Collections.Generic.HashSet<int>();
+            Action step = () =>
+            {
+                foreach (var e in g.Enemies.Values) if (e != grunt) e.Hp = 0f;
+                grunt.FireT = 99f;
+                g.Players[2].Pos = new V2(60f, 60f);
+                caught = Math.Max(caught, bot.MaelstromN);
+                foreach (var b in g.Bullets.Values) if (b.Owner == bot.Id && b.Kind == Defs.ParryNeedle && seen.Add(b.Id)) flung++;
+            };
+            for (float t = 0f; t < 5f; t += dt)
+            {
+                if (MathX.Fmod(t, 0.25f) < dt && t < 2f)
+                    shoot.Invoke(g, new object[] { Defs.SmallShot, center + new V2(-300f, (t * 40f) % 60f - 30f), new V2(400f, 0f), 0f, 2f, 10f, -1, false, 0f });
+                Run(s, dt, dt, null, step);
+            }
+            Console.WriteLine("  bot maelstrom: up to {0} circling, {1} flung, grunt took {2:0}", caught, flung, grunt.MaxHp - grunt.Hp);
+            Check(caught >= 3 && flung >= 3, "a Maelstrom bot catches shots and flings them back");
+        }
+    }
+}
