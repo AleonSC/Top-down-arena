@@ -13,7 +13,7 @@ namespace Arena
         const int PerkSlots = 3;  // the most a player can unlock
 
         /// Bosses whose perks come later (Docs/BossHuntsAndPerks.md), shown as locked cards.
-        static readonly string[] PerkBossesToCome = { "Hive Queen", "Twin Reapers", "Singularity", "Colossus", "Duelist", "Lich", "Storm Herald", "Devourer", "Eclipse" };
+        static readonly string[] PerkBossesToCome = { };  // bosses with no perk yet (every boss has one now)
 
         string perkNote = "";
         float perkNoteUntil;
@@ -29,7 +29,24 @@ namespace Arena
                 lobbyTab = PerkTab;
         }
 
-        static Texture2D PerkIcon(PerkId id) => PixelArt.Get(id == PerkId.RiotGear ? "perk_riot" : id == PerkId.Contraband ? "perk_bag" : "ui_lock");
+        static Texture2D PerkIcon(PerkId id)
+        {
+            switch (id)
+            {
+                case PerkId.RiotGear: return PixelArt.Get("perk_riot");
+                case PerkId.Contraband: return PixelArt.Get("perk_bag");
+                case PerkId.SweetTooth: return PixelArt.Get("perk_honey");
+                case PerkId.DeathsDoor: return PixelArt.Get("perk_door");
+                case PerkId.TimeDilation: return PixelArt.Get("perk_hourglass");
+                case PerkId.Stoneset: return PixelArt.Get("perk_stone");
+                case PerkId.PointOfHonour: return PixelArt.Get("perk_rapier");
+                case PerkId.SoulJar: return PixelArt.Get("perk_jar");
+                case PerkId.Tailwind: return PixelArt.Get("perk_wind");
+                case PerkId.HeartyAppetite: return PixelArt.Get("perk_plate");
+                case PerkId.FirstLight: return PixelArt.Get("perk_sun");
+                default: return PixelArt.Get("ui_lock");
+            }
+        }
 
         void DrawPerks(Rect r, float t)
         {
@@ -76,11 +93,11 @@ namespace Arena
             float top = r.y + 42f, cw = (w - gap) / 2f;
             int n = Perks.All.Length;
             int realRows = (n + 1) / 2;
-            float bigH = 92f;
+            float bigH = Mathf.Min(92f, (r.yMax - 18f - top - gap * (realRows - 1)) / realRows);  // (eleven perks: six rows fill the panel)
             for (int i = 0; i < n; i++)
                 DrawPerkCard(new Rect(x + (i % 2) * (cw + gap), top + (i / 2) * (bigH + gap), cw, bigH), Perks.All[i], prof, canEdit, equipped);
             float top2 = top + realRows * (bigH + gap);
-            int rows = (PerkBossesToCome.Length + 1) / 2;
+            int rows = Mathf.Max(1, (PerkBossesToCome.Length + 1) / 2);
             float ch = Mathf.Min(64f, (r.yMax - 18f - top2 - gap * (rows - 1)) / rows);
             for (int i = 0; i < PerkBossesToCome.Length; i++)
                 DrawComingPerk(new Rect(x + (i % 2) * (cw + gap), top2 + (i / 2) * (ch + gap), cw, ch), PerkBossesToCome[i]);

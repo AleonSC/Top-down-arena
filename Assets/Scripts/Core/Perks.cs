@@ -5,7 +5,7 @@ namespace Arena
 {
     /// Perks: one-per-boss rules you bring into a run, unlocked by winning that boss's Boss Hunt. See Docs/RiotGear.md and
     /// Docs/BossHuntsAndPerks.md. New ids go at the end, before None (they will be sent over the network).
-    public enum PerkId : byte { RiotGear, Contraband, None }
+    public enum PerkId : byte { RiotGear, Contraband, SweetTooth, DeathsDoor, TimeDilation, Stoneset, PointOfHonour, SoulJar, Tailwind, HeartyAppetite, FirstLight, None }
 
     public class PerkDef
     {
@@ -25,6 +25,14 @@ namespace Arena
         /// Riot Gear (Warden): after a block the shield takes this long to come back, and you can't be hurt for RiotGraceT.
         public const float RiotRecharge = 30f;
         public const float RiotGraceT = 0.5f;
+
+        // The other bosses' first perks (BossPerks.cs).
+        public const float SweetToothHeal = 1.3f, SweetToothRange = 1.5f;   // Sweet Tooth: health orbs heal this much more, and draw from this much further
+        public const float DeathsDoorInvuln = 1.5f;                         // Death's Door: once a run, going down leaves you at 1 HP and untouchable this long
+        public const float TimeDilationR = 60f, TimeDilationSlow = 0.7f;    // Time Dilation: enemy shots this close to you move at this speed
+        public const float StonesetPush = 0.6f;                             // Stoneset: knockback, wind and boss shoves move you this much
+        public const float HonourWindow = 1.25f, HonourMult = 1.25f, HonourTime = 2f;  // Point of Honour: a longer perfect parry window; a perfect parry: more damage for a while
+        public const float TailwindSpeed = 1.1f;                            // Tailwind: move speed while you aren't firing
 
         public const int MaxSlots = 3;
 
@@ -48,7 +56,34 @@ namespace Arena
                 UnlockText = "Win the Warden Hunt on Hard or Nightmare",
                 Unlock = p => p.HuntWinsHard(EnemyType.Warden) > 0,
             },
+            First(PerkId.SweetTooth, EnemyType.HiveQueen, "Sweet Tooth", "Orbs heal 30% more",
+                "Health orbs heal you 30% more, and drift to you from half again as far away."),
+            First(PerkId.DeathsDoor, EnemyType.ReaperOfDusk, "Death's Door", "Cheat death once a run",
+                "Once a run, a hit that would put you down leaves you at 1 health instead, and you can't be hurt for 1.5 seconds."),
+            First(PerkId.TimeDilation, EnemyType.Singularity, "Time Dilation", "Shots near you slow 30%",
+                "Enemy shots within 60 px of you move 30% slower, so there's a moment more to slip between them."),
+            First(PerkId.Stoneset, EnemyType.Colossus, "Stoneset", "Pushed 40% less",
+                "Knockback, wind and a boss's shove move you 40% less."),
+            First(PerkId.PointOfHonour, EnemyType.Duelist, "Point of Honour", "Perfect parry: +25% damage",
+                "Your perfect parry window is 25% longer, and a perfect parry gives you 25% more damage for 2 seconds."),
+            First(PerkId.SoulJar, EnemyType.Lich, "Soul Jar", "Start with a revive token",
+                "You start every run with a revive token: when you go down, you get back up by yourself, as with one bought from the Medic."),
+            First(PerkId.Tailwind, EnemyType.StormHerald, "Tailwind", "+10% speed when not firing",
+                "You move 10% faster while you aren't firing."),
+            First(PerkId.HeartyAppetite, EnemyType.Devourer, "Hearty Appetite", "One more card each level",
+                "Every level-up offer shows one more card (up to five)."),
+            First(PerkId.FirstLight, EnemyType.Eclipse, "First Light", "First pick rare or better",
+                "Your first level-up offer of a run is all rare or better cards, like a challenge prize."),
         };
+
+        /// A boss's first perk: unlocked by winning its Boss Hunt.
+        static PerkDef First(PerkId id, EnemyType boss, string name, string line, string tip)
+        {
+            string who = boss == EnemyType.ReaperOfDusk ? "Twin Reapers" : Defs.Get(boss).Name;
+            if (who.StartsWith("The ")) who = who.Substring(4);
+            return new PerkDef { Id = id, Boss = boss, Name = name, Built = true, Line = line, Tip = tip,
+                UnlockText = "Win the " + who + " Hunt", Unlock = p => p.HuntWins(boss) > 0 };
+        }
 
         public static PerkDef Get(PerkId id) => Array.Find(All, d => d.Id == id);
 

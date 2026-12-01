@@ -89,6 +89,7 @@ namespace Arena
                 };
                 foreach (var pk in p.Perks)
                     seat.Perks.Add(pk.ToString());
+                seat.PerksSpent.AddRange(SpentPerks(p));
                 foreach (int t in p.Taken)
                     seat.Taken.Add(Upgrades.All[t].Name);
                 for (int k = 0; k < p.CardAbilities.Length; k++)
@@ -159,6 +160,7 @@ namespace Arena
                 p.Wound = s.Wound;
                 p.ReviveToken = s.ReviveToken;
                 p.Run = s.Run;
+                RestoreSpentPerks(p, s.PerksSpent);
                 p.PendingPicks = 0;
                 p.LegendaryQueue.Clear();
                 p.PendingMods = 0;
