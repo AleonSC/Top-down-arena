@@ -290,6 +290,7 @@ The lobby fits about 8 class cards in a row before they get too small.
     mixes, fire warning, the session's "regeneration" entry. "Once broken, the parry stops blocking" used to wait
     for the Warden to fire; it now fires its own test shot. If one starts failing for every run, it's a real
     break (or that seed found an edge): check it with `SEED=random` a few times before blaming the seed.
+  - **Test team:** `StartTeam(dt, wave)` (`Tests/Team.cs`, Docs/TestTeam.md): the default players for tests, three plain Good Soldier bots (Tank, DPS, Healer) that play the fight; `run.sh 1 1 teambosses` reports them against every boss.
   - **Bot benchmark:** `run.sh 1 1 botbench [runs] [wave] [skill] [trio | mix | seats]`: smart bots vs every boss on fixed seeds, one `SCORE` line to compare bot changes; its log of scores and the bot plan are in `Docs/BotAi.md`.
   - Boss Lab batch from the CLI: `run.sh 1 1 lab <wave> <skill 1-3> <runs> <seat> [seat] [seat]`, seats like `T/K/1`
     (Tank Knight, second weapon; `M` = Elementalist, `U` = Summoner, `N` = Ninja, `B` = Hemomancer, or the start of

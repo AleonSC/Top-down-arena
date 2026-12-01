@@ -40,7 +40,7 @@ static partial class Program
     static void Step(Session s, float dt)
     {
         s.Poll();
-        if (!domesAllowed && s.IsHost)  // a bot's Fortress would wall off the boss and make everyone untouchable in tests that count on being hit
+        if (!domesAllowed && s.IsHost && !teamHosts.Contains(s))  // a bot's Fortress would wall off the boss and make everyone untouchable in tests that count on being hit
             foreach (var q in s.Game.Players.Values)
             {
                 q.DomeT = 0f;
@@ -689,6 +689,7 @@ static partial class Program
         Test("newenemies", "the new-enemy chips: which types a wave brings and a note for each", () => NewEnemiesTest()),
         Test("enemynumbers", "every weapon has a damage a second, spawn health at your wave, the fire-rate ramp", () => EnemyNumbersTest(Dt)),
         Test("labtest", "the Boss Lab", () => BossLabTest(Dt)),
+        Test("team", "the test team (Docs/TestTeam.md): three Soldier bots with the chosen loadouts, no perks or buffs, that play a wave", () => TeamSetupTest(Dt)),
         Test("botbosses", "the smart bot's boss reads (the Duelist's lunge and guard, the Lich's prisons, leading the Dual Reaper over a hole), its stance rules and when it spends its ultimate", () => BotBossReadsTest(Dt)),
         Test("botroles", "the smart bot's team roles: focus fire, a Tank between the target and its team, one bot revives, callouts in the chat", () => BotRolesTest(Dt)),
         Test("camera", "the Security Camera: planted in a corner, sweeps, locks on, the alarm calls four, rests, shot down in six hits calls two and leaves a wreck", () => SecurityCameraTest(Dt)),
@@ -706,6 +707,7 @@ static partial class Program
         Test("f1bot", "F1 \"Bot plays for you\" (the smart bot) through waves and the Bazaar", () => F1BotTest(Dt)),
         // Reports and debug tools (no pass/fail).
         Report("chartcheck", "the Campaign's shown waves 1-20 next to the chart in Docs/Approaches.md", args => ChartCheckReport()),
+        Report("teambosses", "the test team (Docs/TestTeam.md) against every boss: outcome, fight time, boss health left, downs, damage taken", args => TeamBossesReport(Dt)),
         Report("ttk", "boss time-to-kill over a full run (run.sh 1 1 ttk [last wave])", args => BossTtk(Dt, Arg(args, 3, 50))),
         Report("lab", "Boss Lab batch (run.sh 1 1 lab <wave> <skill 1-3> <runs> <seat> [seat] [seat])",
             args => LabRun(int.Parse(args[3]), (BotSkill)int.Parse(args[4]), int.Parse(args[5]), args.Skip(6).ToArray())),
