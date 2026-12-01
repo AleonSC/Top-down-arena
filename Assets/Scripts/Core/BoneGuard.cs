@@ -359,8 +359,8 @@ namespace Arena
             return true;
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): fuse for a boss or a heavy (one big body to hit it hard), or to feed the
-        /// Colossus; small skeletons are kept for a crowd.
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): fuse once the squad is full (its hits would charge nothing), or early for a boss
+        /// or a heavy (one big body to hit it hard); feeding the Colossus waits for a full squad too.
         static bool BoneGuardBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var e = v.Target;
@@ -369,7 +369,7 @@ namespace Arena
             int small = g.SkeletonsOf(v.Me);
             bool big = g.ColossusOf(v.Me) != null;
             bool tough = e.Def.IsBoss || e.Def.Heavy;
-            if (!g.Tap(small >= 2 && tough || big && small >= 1 && v.Near < 4, 1f))
+            if (!g.Tap(small >= BoneSkelMax(v.Me) || small >= 2 && tough && !big, 1f))
                 return false;
             aimAt = v.Me.Pos + (e.Pos - v.Me.Pos) * 0.5f;
             return true;
