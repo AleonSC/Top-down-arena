@@ -18,6 +18,7 @@ namespace Arena
 
         const float FloorViewPad = 96f;  // DrawFloorGrid's cut round the view: more than a line ever bends
         const float FloorSeg = 25f, FloorR = 120f, FloorPush = 9f, FloorDrag = 0.035f;
+        float FloorStepY = RoomTraps.Tile;  // the square's height (the core's squares are a hair off square: CoreLayouts.SquareW/SquareH)
         float FloorStep = RoomTraps.Tile;  // the grid's square: the world's 50 px, or a grid piece's cell's own (CellLayouts.Square) while DrawRoomFloor draws one
 
         struct FloorPull { public V2 Pos, Vel; public Rgba Col; }
@@ -318,7 +319,7 @@ namespace Arena
                 if (x0 > first.X)
                     first.X += Mathf.Floor((x0 - first.X) / FloorStep) * FloorStep;
                 if (y0 > first.Y)
-                    first.Y += Mathf.Floor((y0 - first.Y) / FloorStep) * FloorStep;
+                    first.Y += Mathf.Floor((y0 - first.Y) / FloorStepY) * FloorStepY;
                 if (x0 > lo.X)
                     lo.X += Mathf.Floor((x0 - lo.X) / FloorSeg) * FloorSeg;
                 if (y0 > lo.Y)
@@ -335,7 +336,7 @@ namespace Arena
             GatherFloorCuts();
             for (float x = first.X; x <= hi.X + 0.5f; x += FloorStep)
                 FloorLineCut(true, x, lo.Y, hi.Y, warpAll, bend, reach, grid);
-            for (float y = first.Y; y <= hi.Y + 0.5f; y += FloorStep)
+            for (float y = first.Y; y <= hi.Y + 0.5f; y += FloorStepY)
                 FloorLineCut(false, y, lo.X, hi.X, warpAll, bend, reach, grid);
             DrawFloorGlow(lo, hi, first, grid);
         }
@@ -517,7 +518,7 @@ namespace Arena
                     continue;
                 var col = ink.Mix(f.Col, 0.55f);
                 float gx0 = first.X + Mathf.Ceil((x0 - first.X) / FloorStep) * FloorStep;
-                float gy0 = first.Y + Mathf.Ceil((y0 - first.Y) / FloorStep) * FloorStep;
+                float gy0 = first.Y + Mathf.Ceil((y0 - first.Y) / FloorStepY) * FloorStepY;
                 float sx0 = lo.X + Mathf.Floor((x0 - lo.X) / FloorSeg) * FloorSeg;
                 float sy0 = lo.Y + Mathf.Floor((y0 - lo.Y) / FloorSeg) * FloorSeg;
                 for (float x = gx0; x <= x1 + 0.5f; x += FloorStep)
@@ -527,7 +528,7 @@ namespace Arena
                     for (float y = sy0; y < y1; y += FloorSeg)
                         had = !InFloorCut(x, y + FloorSeg * 0.5f) && FloorGlowSeg(new V2(x, y), new V2(x, Mathf.Min(y + FloorSeg, hi.Y)), f.Pos, col, had, ref end);
                 }
-                for (float y = gy0; y <= y1 + 0.5f; y += FloorStep)
+                for (float y = gy0; y <= y1 + 0.5f; y += FloorStepY)
                 {
                     bool had = false;
                     V2 end = default(V2);
@@ -535,7 +536,7 @@ namespace Arena
                         had = !InFloorCut(x + FloorSeg * 0.5f, y) && FloorGlowSeg(new V2(x, y), new V2(Mathf.Min(x + FloorSeg, hi.X), y), f.Pos, col, had, ref end);
                 }
                 for (float x = gx0; x <= x1 + 0.5f; x += FloorStep)  // the crossings: small lit squares
-                    for (float y = gy0; y <= y1 + 0.5f; y += FloorStep)
+                    for (float y = gy0; y <= y1 + 0.5f; y += FloorStepY)
                     {
                         float k = FloorFalloff(new V2(x, y), f.Pos);
                         if (k < 0.04f || InFloorCut(x, y))
@@ -561,13 +562,13 @@ namespace Arena
                 if (x0 >= x1 || y0 >= y1)
                     continue;
                 float gx0 = first.X + Mathf.Ceil((x0 - first.X) / FloorStep) * FloorStep;
-                float gy0 = first.Y + Mathf.Ceil((y0 - first.Y) / FloorStep) * FloorStep;
+                float gy0 = first.Y + Mathf.Ceil((y0 - first.Y) / FloorStepY) * FloorStepY;
                 float sx0 = lo.X + Mathf.Floor((x0 - lo.X) / FloorSeg) * FloorSeg;
                 float sy0 = lo.Y + Mathf.Floor((y0 - lo.Y) / FloorSeg) * FloorSeg;
                 for (float x = gx0; x <= x1 + 0.5f; x += FloorStep)
                     for (float y = sy0; y < y1; y += FloorSeg)
                         DashGlowSeg(new V2(x, y), new V2(x, Mathf.Min(y + FloorSeg, hi.Y)), r, front, fade);
-                for (float y = gy0; y <= y1 + 0.5f; y += FloorStep)
+                for (float y = gy0; y <= y1 + 0.5f; y += FloorStepY)
                     for (float x = sx0; x < x1; x += FloorSeg)
                         DashGlowSeg(new V2(x, y), new V2(Mathf.Min(x + FloorSeg, hi.X), y), r, front, fade);
             }

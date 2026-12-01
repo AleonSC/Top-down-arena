@@ -21,26 +21,37 @@ namespace Arena
 
         const int TinySide = Expansion.GridCell > Expansion.ShopRoomSide + Expansion.Step ? Expansion.GridCell : Expansion.ShopRoomSide + Expansion.Step;
 
-        /// The mark in the middle of a floating room: a ring, and a coin ring (shop), a plus (Black Market), a crosshair (Arms Dealer), a pill (Medic) or a diamond (Gatekeeper).
         /// A room's floor grid: a grid piece's cells each get their own (owner Dec 1: CellLayouts.Square px squares from Inset in off the
         /// lattice lines, so the walls stand in the gutter between cells and never across a square); anything else the world's 50 px grid.
         void DrawRoomFloor(RoomArea a, ExpansionRoom? room, Rgba grid)
         {
+            if (game.HasGridCore && (a.Hub || room.HasValue && Expansion.IsGridCore(room.Value)))  // a Grid run's core: one grid inside its outer walls (the hub draws it, its side rooms nothing)
+            {
+                if (!a.Hub)
+                    return;
+                V2 lo = CoreLayouts.InnerMin, hi = CoreLayouts.InnerMax;
+                FloorStep = CoreLayouts.SquareW;
+                FloorStepY = CoreLayouts.SquareH;
+                DrawFloorGrid(lo, hi, lo, grid);
+                FloorStep = FloorStepY = RoomTraps.Tile;
+                return;
+            }
             if (room.HasValue && CellLayouts.OnLattice(room.Value) && !Expansion.IsGridCore(room.Value))
             {
-                FloorStep = CellLayouts.Square;
+                FloorStep = FloorStepY = CellLayouts.Square;
                 foreach (var o in CellLayouts.CellOrigins(room.Value))
                 {
                     V2 lo = new V2(o.X + CellLayouts.Inset, o.Y + CellLayouts.Inset), hi = new V2(o.X + Expansion.GridCell - CellLayouts.Inset, o.Y + Expansion.GridCell - CellLayouts.Inset);
                     if (WallSeen(lo.X, lo.Y, hi.X, hi.Y))
                         DrawFloorGrid(lo, hi, lo, grid);
                 }
-                FloorStep = RoomTraps.Tile;
+                FloorStep = FloorStepY = RoomTraps.Tile;
                 return;
             }
             DrawFloorGrid(a.Min, a.Max, new V2(Mathf.Ceil(a.Min.X / FloorStep) * FloorStep, Mathf.Ceil(a.Min.Y / FloorStep) * FloorStep), grid);
         }
 
+        /// The mark in the middle of a floating room: a ring, and a coin ring (shop), a plus (Black Market), a crosshair (Arms Dealer), a pill (Medic) or a diamond (Gatekeeper).
         void DrawFloatingMark(RoomArea a)
         {
             if (!a.Sealed && a.PedestalWalls != 0)  // a vendor room: its wares on pedestals along its walls (ShopPedestalLook.cs)

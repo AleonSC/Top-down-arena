@@ -21,6 +21,16 @@ namespace Arena
     public static class CoreLayouts
     {
         public const int W = 1800, H = 900;   // the core: 2 x 1 cells
+        /// The core's floor (owner Dec 1: the walls round the grid as round a cell's): its walls take Inset px off each side, and the
+        /// plans' 50 px frame squares (36 x 18) are scaled to fill the rest, so the grid's squares (a hair under 50 px) fit the walls exactly.
+        public const int Inset = CellLayouts.Inset;
+        public const float SquareW = (W - 2f * Inset) / (W / 50), SquareH = (H - 2f * Inset) / (H / 50);
+        public static V2 InnerMin => new V2(Expansion.GridX0 + Inset, Expansion.GridY0 + Inset);
+        public static V2 InnerMax => new V2(Expansion.GridX0 + W - Inset, Expansion.GridY0 + H - Inset);
+
+        /// A point of the core's frame (0..W x 0..H) in the world.
+        public static V2 ToWorld(float x, float y) => new V2(Expansion.GridX0 + Inset + x * SquareW / 50f, Expansion.GridY0 + Inset + y * SquareH / 50f);
+
         public const int GateClear = 260;      // nothing within this of the core's middle (the boss gate and the boss fight's floor)
         public const int LaneHalf = 110, LaneDeep = 240;  // each door spot's lane: this wide either side, this deep into the room
 
@@ -95,12 +105,17 @@ namespace Arena
         /// The layout's walls and pillars in the world (the core's top-left corner is the lattice origin, GridRooms.cs).
         public static void AddSolids(List<Solid> to, CoreLayoutId id)
         {
-            const int ox = Expansion.GridX0, oy = Expansion.GridY0;
             foreach (var p in Expanded(id))
                 if (p[0] == 0)
-                    to.Add(World.Box(ox + p[1], oy + p[2], ox + p[1] + p[3], oy + p[2] + p[4]));
+                {
+                    V2 a = ToWorld(p[1], p[2]), b = ToWorld(p[1] + p[3], p[2] + p[4]);
+                    to.Add(World.Box(a.X, a.Y, b.X, b.Y));
+                }
                 else if (p[0] == 1)
-                    to.Add(World.Pillar(ox + p[1], oy + p[2], p[3]));
+                {
+                    V2 c = ToWorld(p[1], p[2]);
+                    to.Add(World.Pillar(c.X, c.Y, p[3] * SquareH / 50f));
+                }
         }
 
         /// The layout's crates in the world (they go down as props with each boss cycle's first wave, LayoutRules.cs).
@@ -109,7 +124,7 @@ namespace Arena
             var list = new List<LayoutCrate>();
             foreach (var p in Expanded(id))
                 if (p[0] >= 2)
-                    list.Add(new LayoutCrate { Pos = new V2(Expansion.GridX0 + p[1], Expansion.GridY0 + p[2]), Heavy = p[0] == 3 });
+                    list.Add(new LayoutCrate { Pos = ToWorld(p[1], p[2]), Heavy = p[0] == 3 });
             return list.ToArray();
         }
 
