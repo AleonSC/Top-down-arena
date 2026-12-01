@@ -773,7 +773,7 @@ static partial class Shot {
       int k = 0;
       foreach (var p in g.Players.Values) { p.Vectors = k == 0 ? 252 : k == 1 ? 112 : 162; p.ShopDone = k == 2; k++; }
       me.ShelfSold = 1 << 2; me.Hp = me.MaxHp * 0.6f;
-      g.ShopNotices.Add(new ShopNotice { Text = "Mira gave you 40 gold", Life = 2f });
+      g.ShopNotices.Add(new ShopNotice { Text = "Mira gave you 16 vectors", Life = 2f });
       int sel = Environment.GetEnvironmentVariable("SHOPSEL") != null ? int.Parse(Environment.GetEnvironmentVariable("SHOPSEL")) : 0;
       typeof(ArenaApp).GetField("shopSel", f2).SetValue(app, sel);
       typeof(ArenaApp).GetField("shopTurn", f2).SetValue(app, (float)sel);
