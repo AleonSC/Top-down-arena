@@ -29,7 +29,7 @@ static partial class Program
             && Upgrades.All[U("Royal Dive")].Grants == AbilityId.RoyalDive && U("Swarm Rounds") >= 0 && neverOffered,
             "the Hive Queen offers Hive Drones, Royal Dive and Bomber Escort; Swarm Rounds, Royal Jelly and Brood Mother are kept but never offered");
 
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         var g = s[0].Game;
         g.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => g.State == MatchState.Fighting);

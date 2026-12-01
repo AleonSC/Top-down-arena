@@ -354,7 +354,7 @@ static partial class Program
     static void ClearGhostsTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartTeam(dt, 3);
         var g = s[0].Game;
         Run(s, dt, 8f, () => g.State == MatchState.Fighting, () => { foreach (var p in g.Players.Values) p.InvulnT = 1f; });
         var spawn = typeof(Game).GetMethod("SpawnBullet", flags);

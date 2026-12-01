@@ -10,7 +10,7 @@ static partial class Program
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var s = StartBuffed(dt, 20, 0);
+        var s = StartScripted(dt, 20, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         var c = s[1].Game;

@@ -353,7 +353,7 @@ static partial class Program
     // The arena is 1600x900, and players wrap around its edges (enemies don't).
     static void WrapTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 1);
         var friend = s[1].Game.Players[2];   // the client's own player
@@ -411,7 +411,7 @@ static partial class Program
     // The friend pauses mid-fight: everything freezes on both sides, then resumes in sync.
     static void PauseTest(float dt)
     {
-        var s = StartBuffed(dt, 4, 0);
+        var s = StartTeam(dt, 4);
         Run(s, dt, 6, () => s[0].Game.Bullets.Count > 30);
         s[1].Game.RequestPause(true);
         Run(s, dt, 0.3f);
@@ -490,7 +490,7 @@ static partial class Program
     // (cooldowns move with them). Tested from the joining player, so it goes through the host.
     static void KeybindTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 2);
         var host = s[0].Game;
@@ -537,7 +537,7 @@ static partial class Program
     // The F1 dev menu's host commands: hand-edited stats reach every player, god mode, and jumping to a wave.
     static void DevToolsTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 2);
         var host = s[0].Game;
@@ -602,7 +602,7 @@ static partial class Program
     {
         foreach (string mode in new[] { "barrier", "flame wall" })
         {
-            var s = StartBuffed(dt, 5, 0);
+            var s = StartScripted(dt, 5, 0);
             Run(s, dt, 10, () => { var b = Find(s[0], EnemyType.Warden); return b != null && b.SpawnT <= 0f; });
             var boss = Find(s[0], EnemyType.Warden);
             var tank = s[0].Game.Players[1];
@@ -649,7 +649,7 @@ static partial class Program
 
         // ...but a Barrier still tanks incoming fire until it has soaked its limit, then shatters.
         {
-            var s = StartBuffed(dt, 5, 0);
+            var s = StartScripted(dt, 5, 0);
             Run(s, dt, 10, () => { var b = Find(s[0], EnemyType.Warden); return b != null && b.SpawnT <= 0f; });
             var tank = s[0].Game.Players[1];
             float blockedAt = -1f, brokeAt = -1f, t = 0f;
@@ -673,7 +673,7 @@ static partial class Program
 
         // In a regular wave, a Barrier holds for its whole duration no matter how much it blocks.
         {
-            var s = StartBuffed(dt, 18, 0);  // all shooters (early waves are melee; 11-14 are the Twin Reapers' mostly melee cult)
+            var s = StartTeam(dt, 18);  // all shooters (early waves are melee; 11-14 are the Twin Reapers' mostly melee cult)
             Run(s, dt, 10, () => s[0].Game.Enemies.Count >= 4);
             var tank = s[0].Game.Players[1];
             var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);

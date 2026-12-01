@@ -9,7 +9,7 @@ static partial class Program
     static void MeleeSoundsTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var s = StartBuffed(dt, 5, 0);
+        var s = StartScripted(dt, 5, 0);
         var g = s[0].Game;
         g.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => g.State == MatchState.Fighting);

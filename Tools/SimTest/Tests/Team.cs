@@ -25,8 +25,9 @@ static partial class Program
     static readonly HashSet<Session> teamHosts = new HashSet<Session>();
 
     /// Start a run at `wave` (a multiple of 5 starts at its boss) with the test team: s[0] hosts the Tank (player 1),
-    /// s[1] the DPS (2), s[2] the Healer (3). `setup` runs on the host before anyone joins (difficulty knobs, mode).
-    static Session[] StartTeam(float dt, int wave, Action<Session> setup = null, bool god = false, BotSkill skill = BotSkill.Good, int seed = 1)
+    /// s[1] the DPS (2), s[2] the Healer (3). `damage`: Hollow Points stacks (+20% damage each), only for a test that
+    /// needs fights to end fast (a boss beaten within its time). `setup` runs on the host before anyone joins (difficulty knobs, mode).
+    static Session[] StartTeam(float dt, int wave, Action<Session> setup = null, bool god = false, int damage = 0, BotSkill skill = BotSkill.Good, int seed = 1)
     {
         int port = nextPort++;
         var all = new Session[TeamSeats.Length];
@@ -41,7 +42,7 @@ static partial class Program
             {
                 if (!s.Host(port, seat.Name, seat.Role, seat.Weapon, seat.Ability, Kit.Soldier, 0, seat.Ult))
                     Console.WriteLine("  HOST FAILED on port " + port + ": " + s.Status);
-                s.Diff.Set(DiffKnob.Campaign, 0f);  // (the usual random waves, as StartBuffed)
+                s.Diff.Set(DiffKnob.Campaign, 0f);  // (the usual random waves, as StartScripted)
                 s.Diff.Set(DiffKnob.EnemySpeed, 1f);
                 setup?.Invoke(s);
                 teamHosts.Add(s);
@@ -68,6 +69,12 @@ static partial class Program
             }
             if (god)
                 g.DevSetGod(p.Id, true);
+            if (damage > 0)
+            {
+                int hollow = Array.FindIndex(Upgrades.All, u => u.Name == "Hollow Points");
+                for (int k = 0; k < damage; k++) g.GrantUpgrade(p.Id, hollow);
+                g.DevSetStat(p.Id, Array.FindIndex(Game.StatFields, f => f.Name == "DmgMult"), 1f + 0.2f * damage);
+            }
             g.DevHeal(p.Id);
         }
         return all;

@@ -19,7 +19,7 @@ static partial class Program
         Check(U("Warden's Halo") < 0 && U("Iron Volley") < 0 && own.Contains("Warden's Guard") && own.Contains("Stun Gun") && own.Contains("Searchlight") && U("Ringburst") < 0
             && Upgrades.All[U("Stun Gun")].Grants == AbilityId.StunGun, "the Warden's legendaries: Warden's Guard, Stun Gun and Searchlight (" + string.Join(", ", own) + ")");
 
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         var g = s[0].Game;
         g.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => g.State == MatchState.Fighting);

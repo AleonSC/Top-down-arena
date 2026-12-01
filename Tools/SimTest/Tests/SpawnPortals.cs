@@ -20,7 +20,7 @@ static partial class Program
 
         // A timed wave comes in through portals.
         TimedWaves.Enabled = true;
-        var s = StartBuffed(dt, 6, 10);
+        var s = StartScripted(dt, 6, 10);
         var g = s[0].Game;
         Run(s, dt, 30, () => g.State == MatchState.Fighting);
         int portalsSeen = 0, flanks = 0, maxOpen = 0;

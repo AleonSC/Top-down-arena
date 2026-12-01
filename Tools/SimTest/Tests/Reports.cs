@@ -55,7 +55,7 @@ static partial class Program
     {
         foreach (int wave in new[] { 3, 6, 9, 12, 15, 18, 21, 24, 27 })
         {
-            var s = StartBuffed(dt, wave, 6);
+            var s = StartScripted(dt, wave, 6);
             foreach (var g in new[] { s[0].Game, s[1].Game }) foreach (var p in g.Players.Values) p.DevGod = true;
             s[0].Game.DevSetGod(1, true); s[0].Game.DevSetGod(2, true);
             Run(s, dt, 8, () => s[0].Game.State == MatchState.Fighting);

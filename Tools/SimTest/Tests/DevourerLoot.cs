@@ -22,7 +22,7 @@ static partial class Program
             && Upgrades.All[U("Swallow")].Grants == AbilityId.Swallow && offer.All(own.Contains),
             "the Devourer offers its own three: Tunnel Worm, Swallow and Jaws");
 
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         var g = s[0].Game;
         g.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => g.State == MatchState.Fighting);

@@ -7,7 +7,7 @@ static partial class Program
 {
     static void WaveReadyTest(float dt)
     {
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartTeam(dt, 3);
         var g = s[0].Game;
         var c = s[1].Game;
         Run(s, dt, 15, () => g.State == MatchState.Fighting);

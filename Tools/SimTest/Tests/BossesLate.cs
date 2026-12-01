@@ -13,7 +13,7 @@ static partial class Program
     // the soul beams, sweep, prisons, spirits, grave hops and dead hands, all seen on the client too.
     static void LichTest(float dt)
     {
-        var s = StartBuffed(dt, 35, 0);
+        var s = StartScripted(dt, 35, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         var c = s[1].Game;
@@ -140,7 +140,7 @@ static partial class Program
 
     static void SingularityTest(float dt)
     {
-        var s = StartBuffed(dt, 20, 0);
+        var s = StartScripted(dt, 20, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         var c = s[1].Game;
@@ -281,7 +281,7 @@ static partial class Program
     // The Storm Herald's three phases and last stand (Herald.cs), built from Docs/Mockups/storm-herald-3-phase.html.
     static void HeraldTest(float dt)
     {
-        var s = StartBuffed(dt, 40, 0);
+        var s = StartScripted(dt, 40, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         var c = s[1].Game;
@@ -423,7 +423,7 @@ static partial class Program
     // The Devourer (Devourer.cs): Appetite, Gorging, Ravenous, then the last meal.
     static void DevourerTest(float dt)
     {
-        var s = StartBuffed(dt, 45, 0);
+        var s = StartScripted(dt, 45, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         var c = s[1].Game;
@@ -600,7 +600,7 @@ static partial class Program
     // The Eclipse (Eclipse.cs): the final boss in five phases and a last stand.
     static void EclipseTest(float dt)
     {
-        var s = StartBuffed(dt, 50, 0);
+        var s = StartScripted(dt, 50, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         var c = s[1].Game;
@@ -814,7 +814,7 @@ static partial class Program
     // rings of orbs with small openings, held boulders, fissures that stay, then a last stand.
     static void ColossusTest(float dt)
     {
-        var s = StartBuffed(dt, 25, 0);
+        var s = StartScripted(dt, 25, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         var c = s[1].Game;

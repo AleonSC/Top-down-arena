@@ -128,10 +128,10 @@ static partial class Program
         for (int i = 0; i < times; i++) { host.Poll(); client.Poll(); Nap(2); }
     }
 
-    // Start a bot match at a given wave with both players buffed so they survive a while.
-    static Session[] StartBuffed(float dt, int wave, int damageStacks, Action<Session> setup = null)
+    // Start a match at a given wave with two buffed players (the old test bots) for a test that places them itself.
+    // Tests that let the players play use the test team (StartTeam, Tests/Team.cs); these move to it in Docs/TestTeam.md steps 3-4.
+    static Session[] StartScripted(float dt, int wave, int damageStacks, Action<Session> setup = null)
     {
-        if (Environment.GetEnvironmentVariable("TEAMSWAP") == "1") return StartTeam(dt, wave, setup);
         int port = nextPort++;
         var host = new Session { AutoStart = 2, StartWave = wave % 5 == 0 ? -wave : wave };  // (a multiple of 5 starts at its boss)
         host.Game.Bot = true;

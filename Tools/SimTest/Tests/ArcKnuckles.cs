@@ -22,7 +22,7 @@ static partial class Program
         bool decodes = Game.KnuckleSteerDir(Game.KnuckleSteerCode(-MathX.Pi / 2f), out sd) && sd.DistanceTo(new V2(0f, -1f)) < 0.03f && !Game.KnuckleSteerDir(0, out sd);
         Check(decodes, "the click wheel's steer byte carries a direction (0: none)");
 
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;

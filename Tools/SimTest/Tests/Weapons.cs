@@ -56,7 +56,7 @@ static partial class Program
     /// tiny health orbs loose.
     static void RepulsionTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;
@@ -168,7 +168,7 @@ static partial class Program
     /// The Quarterstaff (Knight Healer): its first step, the Sweep, knocks enemies back and parries bullets as it swings.
     static void QuarterstaffTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;
@@ -211,7 +211,7 @@ static partial class Program
     /// the Lighthouse: a beam that burns what's in it, heals allies in it, erases bullets crossing it and roots you.
     static void QuarterstaffStacksTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;
@@ -316,7 +316,7 @@ static partial class Program
 
     static void GreatswordTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;
@@ -454,7 +454,7 @@ static partial class Program
 
     static void TankKnightTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;
@@ -655,7 +655,7 @@ static partial class Program
 
     static void WeaponExtraTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;

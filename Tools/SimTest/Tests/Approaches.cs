@@ -406,7 +406,7 @@ static partial class Program
         s5[0].Leave(""); s5[1].Leave("");
 
         // --- A fully themed approach wave plays out and clears with no Warden ------------------------------------------------
-        var sb = StartBuffed(dt, 3, 8);
+        var sb = StartTeam(dt, 3, damage: 8);
         var gq = sb[0].Game;
         sb[0].Game.Diff.Set(DiffKnob.ApproachShare, 1f);  // the host builds the waves
         sb[0].Game.Diff.Set(DiffKnob.ApproachRamp, 0f);

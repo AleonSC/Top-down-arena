@@ -9,7 +9,7 @@ static partial class Program
 {
     static void DuelistTest(float dt)
     {
-        var s = StartBuffed(dt, 30, 0);
+        var s = StartScripted(dt, 30, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         var c = s[1].Game;

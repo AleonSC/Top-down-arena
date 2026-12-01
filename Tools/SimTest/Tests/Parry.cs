@@ -12,7 +12,7 @@ static partial class Program
     // reflects shots on a perfect parry, and everyone sees it.
     static void ParryTest(float dt)
     {
-        var s = StartBuffed(dt, 5, 0);
+        var s = StartScripted(dt, 5, 0);
         Run(s, dt, 10, () => { var b = Find(s[0], EnemyType.Warden); return b != null && b.SpawnT <= 0f; });
         var me = s[0].Game.Players[1];
         s[1].Game.Bot = false;
@@ -97,7 +97,7 @@ static partial class Program
         V2 far = V2.FromAngle(1.1f) * (knight.Def.BodyR + 28f);  // past a Soldier's edge and reach, inside a Knight's
         Check(Game.InParryArc(knight, far, 0f) && !Game.InParryArc(soldier, far, 0f), "it catches what a Soldier's shield misses");
 
-        var s = StartBuffed(dt, 5, 0);
+        var s = StartScripted(dt, 5, 0);
         Run(s, dt, 10, () => { var b = Find(s[0], EnemyType.Warden); return b != null && b.SpawnT <= 0f; });
         var me = s[0].Game.Players[1];
         Func<string, int> U = name => Array.FindIndex(Upgrades.All, u => u.Name == name);

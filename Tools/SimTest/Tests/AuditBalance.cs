@@ -31,7 +31,7 @@ static partial class Program
         Check(fireRateOnHeld == 0, "Quick Trigger and Hair Trigger aren't offered for a held weapon that ignores fire rate");
 
         // The halfway reroll and the Healer's mending, in a match.
-        var s = StartBuffed(dt, 4, 0);
+        var s = StartScripted(dt, 4, 0);
         var g = s[0].Game;
         g.DevSetGod(1, true); g.DevSetGod(2, true);
         int before = g.Players[1].Rerolls;
@@ -41,7 +41,7 @@ static partial class Program
         Check(g.Wave >= 5 && after >= before + Game.MidRerolls, "after the 5th wave of a boss's ten everyone gets a reroll");
         s[0].Leave(""); s[1].Leave("");
 
-        var h = StartBuffed(dt, 1, 0, null);
+        var h = StartScripted(dt, 1, 0, null);
         var hg = h[0].Game;
         hg.DevSetGod(1, true); hg.DevSetGod(2, true);
         var tank = hg.Players[1]; var dps = hg.Players[2];

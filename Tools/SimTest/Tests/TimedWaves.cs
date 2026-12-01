@@ -26,7 +26,7 @@ static partial class Program
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var queueField = typeof(Game).GetField("spawnQueue", flags);
         var squadField = typeof(Game).GetField("squadQueue", flags);
-        var s = StartBuffed(dt, 3, 10);
+        var s = StartTeam(dt, 3, damage: 10);
         var g = s[0].Game;
         TimedWaves.Enabled = true;
         Run(s, dt, 30, () => g.State == MatchState.Fighting);

@@ -49,7 +49,7 @@ static partial class Program
         // --- A fight on each tier: the Hive Queen ------------------------------------------------------------------------
         foreach (var tier in new[] { MechTier.Normal, MechTier.Easy })
         {
-            var s = StartBuffed(dt, 10, 0, h => h.Diff.Set(DiffKnob.Mechanics, (float)tier));
+            var s = StartScripted(dt, 10, 0, h => h.Diff.Set(DiffKnob.Mechanics, (float)tier));
             var g = s[0].Game; var cg = s[1].Game;
             g.Bot = cg.Bot = false;
             g.DevSetGod(1, true);
@@ -118,7 +118,7 @@ static partial class Program
         // A live fight: the Hive Queen's first drones (3 + players: 5 with two players) on each tier.
         foreach (var tier in new[] { MechTier.Easy, MechTier.Normal, MechTier.Nightmare })
         {
-            var s = StartBuffed(dt, 10, 0, h => h.Diff.Set(DiffKnob.Mechanics, (float)tier));
+            var s = StartScripted(dt, 10, 0, h => h.Diff.Set(DiffKnob.Mechanics, (float)tier));
             var hg = s[0].Game;
             hg.Bot = s[1].Game.Bot = false;
             hg.DevSetGod(1, true);

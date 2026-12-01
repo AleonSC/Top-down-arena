@@ -15,7 +15,7 @@ static partial class Program
             "melee share: all of wave 1, half by wave 7, none from wave 13");
         foreach (int wave in new[] { 1, 7, 14 })
         {
-            var s = StartBuffed(dt, wave, 0);
+            var s = StartTeam(dt, wave);
             var types = new HashSet<EnemyType>();
             int melee = 0, ranged = 0, loneMelee = 0;
             bool leapSeen = false;
@@ -48,7 +48,7 @@ static partial class Program
 
         // A brute walks into a player and hurts them; melee enemies never fire.
         {
-            var s = StartBuffed(dt, 4, 0);
+            var s = StartScripted(dt, 4, 0);
             s[0].Game.Bot = s[1].Game.Bot = false;
             Run(s, dt, 6, () => s[0].Game.State == MatchState.Fighting);
             // Waves are random, so make sure there is a brute to walk into.
@@ -80,7 +80,7 @@ static partial class Program
 
         // Lungers wind up and leap (seen on the client).
         {
-            var s = StartBuffed(dt, 6, 0);
+            var s = StartScripted(dt, 6, 0);
             s[0].Game.Bot = s[1].Game.Bot = false;  // hold fire so the lungers reach us
             Run(s, dt, 6, () => s[0].Game.State == MatchState.Fighting);
             // Waves are random, so make sure there are lungers to watch.
@@ -107,7 +107,7 @@ static partial class Program
     // Waves 11-13: the new enemy types and elites show up on the client, in sync.
     static void LateGameEnemies(float dt)
     {
-        var s = StartBuffed(dt, 11, 6);
+        var s = StartTeam(dt, 11, damage: 6);
         var seen = new HashSet<EnemyType>();
         bool eliteSeen = false;
         int ghosts = 0, frame = 0;
@@ -139,7 +139,7 @@ static partial class Program
     // Spinners spray in bursts with breathers in between (they used to spray nonstop).
     static void SpinnerTest(float dt)
     {
-        var s = StartBuffed(dt, 6, 0);
+        var s = StartScripted(dt, 6, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => s[0].Game.State == MatchState.Fighting);
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
@@ -184,7 +184,7 @@ static partial class Program
     static void ShielderTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var s = StartBuffed(dt, 9, 0);
+        var s = StartScripted(dt, 9, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;
@@ -235,7 +235,7 @@ static partial class Program
     {
         foreach (int wave in new[] { 25, 30, 35, 40, 45, 50 })
         {
-            var s = StartBuffed(dt, wave, 60);
+            var s = StartTeam(dt, wave, damage: 60);
             Run(s, dt, 10, () => BossAlive(s[0]));
             EnemyType boss = EnemyType.Grunt;
             foreach (var e in s[0].Game.Enemies.Values)
