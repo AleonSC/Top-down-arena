@@ -173,7 +173,18 @@ namespace Arena
             new[] { "shop", "the Bazaar is open" },
             new[] { "build", "a building round is open" },
             new[] { "low", "your health is under a quarter" },
+            new[] { "main", "the Esc menu's list (no window open)" },
+            new[] { "settings", "the Esc menu's Settings" },
+            new[] { "howto", "the Esc menu's How to play" },
+            new[] { "records", "the Esc menu's profile and records" },
+            new[] { "quit", "the pause menu's Quit question" },
         };
+
+        /// Words only the game's screens know (the Esc menu's windows): set by the Game side; null for a word it doesn't know.
+        public static Func<string, bool?> Extra;
+
+        /// The Esc menu's window words (the editor applies these even while editing, so each window shows its own elements).
+        public static bool IsWindowWord(string w) => w == "main" || w == "settings" || w == "howto" || w == "records" || w == "quit";
 
         public static bool Known(string word)
         {
@@ -202,10 +213,12 @@ namespace Arena
                 case "build": return g != null && g.ExpandOpen;
                 case "low": return me != null && me.MaxHp > 0f && me.Hp < me.MaxHp * 0.25f;
             }
-            return true;
+            var x = Extra != null ? Extra(word) : null;
+            return x ?? true;
         }
 
-        public static bool Holds(Game g, bool host, string rule)
+        /// windowsOnly: only the Esc menu's window words count (the rest hold): the editor, which shows every element otherwise.
+        public static bool Holds(Game g, bool host, string rule, bool windowsOnly = false)
         {
             if (string.IsNullOrEmpty(rule))
                 return true;
@@ -213,6 +226,8 @@ namespace Arena
             {
                 bool not = raw.StartsWith("!");
                 string w = not ? raw.Substring(1) : raw;
+                if (windowsOnly && !IsWindowWord(w))
+                    continue;
                 if (Word(g, host, w) == not)
                     return false;
             }

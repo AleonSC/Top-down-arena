@@ -260,6 +260,7 @@ namespace Arena
             d[(int)FxKind.LanceHook] = (fx, f, t) => DrawLanceHookFx(fx);
             d[(int)FxKind.LanceSpark] = (fx, f, t) => DrawLanceSparkFx(fx);
             d[(int)FxKind.LanceImpact] = (fx, f, t) => DrawLanceImpactFx(fx);
+            d[(int)FxKind.GrappleHook] = (fx, f, t) => DrawGrappleFx(fx);  // GrappleLook.cs
             return d;
         }
 

@@ -529,7 +529,7 @@ namespace Arena
                     s.Timer = 0f;
                     continue;
                 }
-                s.Timer -= (OverclockOn(p) ? dt * OverclockMult : dt) * (i != Upgrades.UltSlot && Supplied(p) ? SupplyCdMult : 1f) * (i != Upgrades.UltSlot ? OracleTempo(p) : 1f);  // (a Tortoise Oracle's circle: TortoiseOracle.cs)  // (an Overclock Chip: Gadgets.cs; a Supply Drop, not the ultimate: SupplyDrop.cs)
+                s.Timer -= (OverclockOn(p) ? dt * OverclockMult : dt) * AfterglowRate(p) * (i != Upgrades.UltSlot && Supplied(p) ? SupplyCdMult : 1f) * (i != Upgrades.UltSlot ? OracleTempo(p) : 1f);  // (a Tortoise Oracle's circle: TortoiseOracle.cs)  // (an Overclock Chip: Gadgets.cs; a Supply Drop, not the ultimate: SupplyDrop.cs)
                 if (s.Timer <= 0f)
                 {
                     s.Charges++;
@@ -1745,6 +1745,7 @@ namespace Arena
             TickHalberd(dt);  // Halberd.cs: Ground Rend's blade cutting its crack
             TickBulwark(dt);  // BulwarkBarrier.cs: the Brace held or dropped, Ram draining, a full bash's shards
             TickLance(dt);  // Lance.cs: Hook & Haul's cooldown and hooks landing
+            TickGrapple(dt);  // the Grapple card's hooks landing (Grapple.cs)
             TickCenser(dt);      // Censer.cs: the rite forgetting its place, Censer Cast landing
             TickKatanaLater(dt);  // Katana.cs: the Katana's timed cuts, the Momentum Burst, the caltrops
             TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand
@@ -1828,7 +1829,6 @@ namespace Arena
             TickCoins(dt);  // Coins.cs
             TickGadgets(dt);  // Gadgets.cs
             TickDevSpawners(dt);  // DevSpawners.cs: the F1 dock's enemy spawners
-            TickBossBarrels(dt);  // Props.cs: health barrels dropping into boss fights
             TickProps(dt);    // Props.cs: fuses, smashed health barrels, opened chests, breaks
             MoveBullets(dt * WorldRate);
             Collide();
@@ -1927,6 +1927,7 @@ namespace Arena
                 p.UltT = p.Downed ? 0f : Math.Max(0f, p.UltT - dt);
                 p.DomeT = Math.Max(0f, p.DomeT - dt);  // Fortress's dome stands on even if its owner goes down (Dome.cs)
                 TickParry(p, dt);
+                TickStaticCharge(p, dt);  // Static Charge (BossPerks2.cs)
                 TickBloodShell(p, dt);  // BloodShell.cs
                 p.ShieldT = Math.Max(0f, p.ShieldT - dt);
                 p.WardT = Math.Max(0f, p.WardT - dt);

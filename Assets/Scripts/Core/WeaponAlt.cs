@@ -86,5 +86,6 @@ namespace Arena
         public const byte RiftCollapse = 81;      // Rift Orb: collapse every orb (RiftOrb.cs)
         public const byte GrimoireHold = 82;      // Grimoire: hold the open page, or let it go (Grimoire.cs)
         public const byte Frenzy = 83;            // Bear Totem: Frenzy (BearClaws.cs)
+        public const byte Grapple = 84;           // the Grapple card, on the Dodge key (Grapple.cs)
     }
 }

@@ -685,6 +685,7 @@ namespace Arena
             s.Float(ref p.BarrierFrac);
             s.Float(ref p.InvulnT);
             s.Float(ref p.PhaseShiftT);  // Phase Shift (MoveSwaps.cs)
+            s.Byte(ref p.MaelstromN);  // the Maelstrom card's caught shots (Maelstrom.cs)
             s.Float(ref p.OverdriveT);
             s.Float(ref p.AdrenalineT);
             s.Float(ref p.SurgeT);  // Arcane Surge (your own firing reads it)

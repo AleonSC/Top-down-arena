@@ -18,17 +18,6 @@ namespace Arena
         string perkNote = "";
         float perkNoteUntil;
 
-        /// The loadout's Perks key: "PERKS n/m" with the equipped perks' icons; a click opens the Perks view (lobbyTab = PerkTab).
-        void DrawPerksKey(Rect title, bool calm)
-        {
-            var prof = session.Game.Profile;
-            var equipped = Perks.Equipped(prof);
-            string label = "PERKS  " + equipped.Count + "/" + Perks.Slots(prof);
-            var kr = new Rect(title.xMax - 124f, title.y + 18f, 124f, 32f);  // right of the class name, under the preview
-            if (DkKey(kr, label, false, calm, equipped.Count > 0 ? PerkIcon(equipped[0]) : null, colorIcon: true, size: 13, minSize: 10))
-                lobbyTab = PerkTab;
-        }
-
         static Texture2D PerkIcon(PerkId id)
         {
             switch (id)
@@ -44,6 +33,15 @@ namespace Arena
                 case PerkId.Tailwind: return PixelArt.Get("perk_wind");
                 case PerkId.HeartyAppetite: return PixelArt.Get("perk_plate");
                 case PerkId.FirstLight: return PixelArt.Get("perk_sun");
+                case PerkId.HiveSwarm: return PixelArt.Get("perk_bee");
+                case PerkId.Reaping: return PixelArt.Get("perk_scythe");
+                case PerkId.EscapeVelocity: return PixelArt.Get("perk_comet");
+                case PerkId.Landslide: return PixelArt.Get("perk_rocks");
+                case PerkId.Flourish: return PixelArt.Get("perk_flourish");
+                case PerkId.SoulTithe: return PixelArt.Get("perk_candle");
+                case PerkId.StaticCharge: return PixelArt.Get("perk_bolt");
+                case PerkId.SecondCourse: return PixelArt.Get("perk_bowl");
+                case PerkId.Afterglow: return PixelArt.Get("perk_moon");
                 default: return PixelArt.Get("ui_lock");
             }
         }
@@ -62,8 +60,6 @@ namespace Arena
                 slots = Mathf.Max(1, equipped.Count);
             }
             LobbyKit.Panel(r);  // the lobby screen (LobbyKit.cs)
-            if (DkKey(new Rect(r.xMax - 128f, r.y + 8f, 110f, 26f), "< LOADOUT", false, fxReduced, size: 13, minSize: 10))
-                lobbyTab = 0;  // back to the loadout (the Perks view opens from its Perks key)
 
             // --- Left: the slots
             float lx = r.x + 18f, lw = 236f;
@@ -91,12 +87,19 @@ namespace Arena
             Ui.Heading(x, r.y + 14f, w, "Perks");
             const float gap = 8f;
             float top = r.y + 42f, cw = (w - gap) / 2f;
-            int n = Perks.All.Length;
-            int realRows = (n + 1) / 2;
-            float bigH = Mathf.Min(92f, (r.yMax - 18f - top - gap * (realRows - 1)) / realRows);  // (eleven perks: six rows fill the panel)
-            for (int i = 0; i < n; i++)
-                DrawPerkCard(new Rect(x + (i % 2) * (cw + gap), top + (i / 2) * (bigH + gap), cw, bigH), Perks.All[i], prof, canEdit, equipped);
-            float top2 = top + realRows * (bigH + gap);
+            // One row per boss, in the Campaign's order: its first perk on the left, its second on the right.
+            var bosses = Game.BossCycle;
+            int realRows = bosses.Length;
+            const float rowGap = 5f;
+            float bigH = Mathf.Min(92f, (r.yMax - 18f - top - rowGap * (realRows - 1)) / realRows);
+            for (int b = 0; b < bosses.Length; b++)
+            {
+                int col = 0;
+                foreach (var d in Perks.All)
+                    if (d.Boss == bosses[b] && col < 2)
+                        DrawPerkCard(new Rect(x + col++ * (cw + gap), top + b * (bigH + rowGap), cw, bigH), d, prof, canEdit, equipped);
+            }
+            float top2 = top + realRows * (bigH + rowGap);
             int rows = Mathf.Max(1, (PerkBossesToCome.Length + 1) / 2);
             float ch = Mathf.Min(64f, (r.yMax - 18f - top2 - gap * (rows - 1)) / rows);
             for (int i = 0; i < PerkBossesToCome.Length; i++)
@@ -149,6 +152,12 @@ namespace Arena
             else
                 DashedCard(r);
             float a = owned ? 1f : 0.55f;
+            if (r.height < 70f)
+            {
+                DrawPerkCardCompact(r, d, owned, on, canEdit, a);
+                PerkCardInput(r, d, prof, canEdit, owned, on, hover);
+                return;
+            }
             Ui.Pill(new Rect(r.x + 9f, r.y + 9f, r.height - 18f, r.height - 18f), new Color(0.02f, 0.03f, 0.06f, 0.95f));
             Ui.Icon(new Rect(r.x + 17f, r.y + 17f, r.height - 34f, r.height - 34f), PerkIcon(d.Id), a);
             float tx = r.x + r.height;
@@ -157,9 +166,32 @@ namespace Arena
             Ui.Label(new Rect(tx, r.y + 46f, r.width - r.height - 8f, 28f), d.Line, 11, Ui.Muted, TextAnchor.UpperLeft, false, true);
             string status = on ? "Equipped" : owned ? (canEdit ? "Click to equip" : "") : d.Built ? d.UnlockText : "Coming soon";
             Ui.Label(new Rect(r.x + 8f, r.yMax - 20f, r.width - 16f, 16f), status, 10, on ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleRight, true);
+            PerkCardInput(r, d, prof, canEdit, owned, on, hover);
+        }
+
+        /// A short perk card (every boss's two perks: ten rows): the icon, the name with the boss beside it, and one line
+        /// (what it does, or how to unlock it); the rim and an EQUIPPED tag mark what you have on.
+        void DrawPerkCardCompact(Rect r, PerkDef d, bool owned, bool on, bool canEdit, float a)
+        {
+            float ib = r.height - 10f;
+            Ui.Pill(new Rect(r.x + 5f, r.y + 5f, ib, ib), new Color(0.02f, 0.03f, 0.06f, 0.95f));
+            Ui.Icon(new Rect(r.x + 9f, r.y + 9f, ib - 8f, ib - 8f), PerkIcon(d.Id), a);
+            float tx = r.x + ib + 12f, tw = r.xMax - tx - 8f;
+            Ui.Label(new Rect(tx, r.y + 5f, tw, 18f), d.Name, 14, owned ? Color.white : Ui.Muted, TextAnchor.MiddleLeft, true);
+            string tag = on ? "EQUIPPED" : d.Second ? "" : BossName(d.Boss).ToUpperInvariant();  // (the boss once a row: on its first perk)
+            if (tag.Length > 0)
+                Ui.Label(new Rect(tx, r.y + 6f, tw, 14f), tag, 9, on || owned ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleRight, true);
+            string locked = d.Second ? "Win its hunt on Hard or Nightmare" : "Win its Boss Hunt";
+            Ui.Label(new Rect(tx, r.y + 24f, tw, r.height - 26f), owned ? d.Line : locked, 11, owned ? Ui.Muted : Ui.Muted.WithAlpha(0.8f), TextAnchor.UpperLeft, false, true);
+        }
+
+        /// A perk card's tooltip and click (equip, take off, or say every slot is full).
+        void PerkCardInput(Rect r, PerkDef d, Profile prof, bool canEdit, bool owned, bool on, bool hover)
+        {
             if (hover)
             {
                 TipStart(r, d.Name, owned ? CrtStyle.Gold : Ui.Muted);
+                TipAdd(BossName(d.Boss) + (d.Second ? "'s second perk" : "'s first perk"), 10, Ui.Muted, true);
                 TipAdd(d.Tip, 12, Ui.Text);
                 TipAdd(owned ? "" : "Locked: " + d.UnlockText, 11, Ui.Muted);
             }
