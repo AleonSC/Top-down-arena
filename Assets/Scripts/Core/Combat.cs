@@ -135,6 +135,8 @@ namespace Arena
             }
             if (UseBackup(p))  // the Backup relic (Relics.cs)
                 return;
+            if (DeathsDoorHolds(p))  // Death's Door, once a run (BossPerks.cs)
+                return;
             p.Hp = 0f;
             p.OverHp = 0f;
             p.Downed = true;
@@ -414,6 +416,7 @@ namespace Arena
             bool lensUp = PrepareLenses();  // the Singularity's Lenses (Infall.cs)
             V2 wind = HeraldWind(WindDrift);  // the Storm Herald's Gale bends every bullet (Herald.cs)
             PrepareNinjaBullets(dt);  // Smoke Bombs and Fuma Shuriken loops (Ninja.cs)
+            GatherDilators();  // Time Dilation (BossPerks.cs)
             PrepareWyvGales();  // the Wyvern Staff's gales slow enemy shots (WyvernStaff.cs)
             PrepareOracles();  // a Tortoise Oracle's circle slows enemy shots (TortoiseOracle.cs)
             PrepareArcBullets();  // the Arcanist's Kinetic Field and Grand Sigil rims (Arcanist.cs)
@@ -453,6 +456,7 @@ namespace Arena
                     BendRoundLenses(b, dt);  // round a Lens's face (Infall.cs)
                 float arc = ArcShotSpeed(b);  // 0: frozen on a Grand Sigil's rim (it doesn't age either)
                 float oracle = OracleShotSpeed(b);  // (a slowed shot ages as slowly, so it keeps its reach)
+                oracle *= DilationSpeed(b);  // Time Dilation (BossPerks.cs): slower, and ages as slowly
                 b.Pos += b.Vel * (dt * SmokeSpeed(b) * WyvGaleSpeed(b) * oracle * arc * FtWaveSpeedMult(b));  // (a stream weapon's wave slows as it goes: FlameStream.cs)
                 GrowFtWave(b);
                 if (!wind.IsZero && !Lobbed(b.Kind) && arc > 0f)
@@ -1296,6 +1300,7 @@ namespace Arena
             if (attacker > 0 && Has(RunMod.GlassCannon))
                 dmg *= Modifiers.GlassCannonDealt;
             dmg *= SallyMult(attacker);  // Sally Forth, out of a Trojan Horse (TrojanHorse.cs)
+            dmg *= HonourMult(attacker);  // Point of Honour, after a perfect parry (BossPerks.cs)
             dmg *= WarDmgMult(attacker);  // standing at a War Standard (KnightBanners.cs)
             dmg *= OniDmgMult(attacker);  // wearing an Oni Mask (OniMask.cs)
             if (casting)
@@ -1703,7 +1708,7 @@ namespace Arena
                 }
                 Player nearest = null;
                 foreach (var p in Players.Values)
-                    if (!p.Downed && CanTake(p, o.Owner) && p.Hp < p.HealCap && p.Pos.CloserThan(o.Pos, o.Blood ? BloodOrbRange : OrbMagnetRange) && HospLets(o, p) &&
+                    if (!p.Downed && CanTake(p, o.Owner) && p.Hp < p.HealCap && p.Pos.CloserThan(o.Pos, OrbRangeFor(p, o.Blood ? BloodOrbRange : OrbMagnetRange)) && HospLets(o, p) &&
                         (nearest == null || p.Pos.DistanceSq(o.Pos) < nearest.Pos.DistanceSq(o.Pos)))
                         nearest = p;
                 if (nearest == null && o.Med)
@@ -1721,7 +1726,7 @@ namespace Arena
                 o.Pos += to.LimitLength(300f * dt);
                 if (to.Length < nearest.Def.BodyR + o.Radius)
                 {
-                    float orbHeal = o.Heal * nearest.Stats.OrbHealMult;  // Quartermaster
+                    float orbHeal = OrbHealFor(nearest, o.Heal * nearest.Stats.OrbHealMult);  // Quartermaster; Sweet Tooth (BossPerks.cs)
                     nearest.Hp = Math.Max(nearest.Hp, Math.Min(nearest.HealCap, nearest.Hp + orbHeal));
                     BroadcastFx(FxKind.Ring, o.Pos, o.Blood ? new Rgba(0.9f, 0.12f, 0.2f) : new Rgba(0.4f, 1f, 0.5f), o.Big || o.Blood ? 40f : 25f, 0.35f, o.Big ? Sfx.PickupBig : Sfx.Pickup);
                     gone.Add(o.Id);

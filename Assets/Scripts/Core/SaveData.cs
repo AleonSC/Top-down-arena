@@ -17,6 +17,7 @@ namespace Arena
         public readonly List<string> Taken = new List<string>();   // upgrade names, in the order picked
         public readonly string[] CardAbilities = { "", "", "" };        // the 2nd, 3rd and 4th abilities (by name)
         public readonly List<string> Perks = new List<string>();  // the perks they brought (by name; a continued run can't change them)
+        public readonly List<string> PerksSpent = new List<string>();  // the once-a-run perks already used (Death's Door, First Light: BossPerks.cs)
         public int Level = 1, Rerolls, Gold;
         public RelicId Relic = RelicId.None;  // the relic slot (Relics.cs)
         public ulong ShrinesUsed;  // the health shrines they've used (Shrines.cs)
@@ -158,6 +159,7 @@ namespace Arena
                 Line(sb, "hp", s.HpFrac);
                 Line(sb, "keys", string.Join(",", s.CardAbilities));
                 if (s.Perks.Count > 0) Line(sb, "perks", string.Join(",", s.Perks));
+                if (s.PerksSpent.Count > 0) Line(sb, "perksspent", string.Join(",", s.PerksSpent));
                 if (s.Vectors >= 0) Line(sb, "vectors", s.Vectors + " " + s.VectorCap + " " + s.MapSpent);
                 if (Array.Exists(s.Stash, n => n > 0)) Line(sb, "stash", string.Join(" ", s.Stash));
                 if (s.Hand.Count > 0) Line(sb, "hand", string.Join(" ", s.Hand));
@@ -355,6 +357,7 @@ namespace Arena
                 }
                 case "token": s.ReviveToken = I(val) != 0; break;
                 case "perks": foreach (var n in val.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) s.Perks.Add(n.Trim()); break;
+                case "perksspent": foreach (var n in val.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) s.PerksSpent.Add(n.Trim()); break;
                 case "hp": s.HpFrac = Math.Max(0.05f, Math.Min(1f, Fl(val))); break;
                 case "keys":
                 {
