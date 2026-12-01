@@ -14,7 +14,6 @@ namespace Arena
         public float HalfX, HalfY;  // a spike plate's or slow field's half width and half height (a square, or a strip in a corridor; 0 for a turret)
         public V2 Face;             // a turret set into a wall (the embrasure): the way out of the wall; zero for a free-standing one (Dev Kit)
         public byte Phase;          // a spike plate's half of the cycle (0 or 1: RoomTraps.SpikeCycleAt)
-        public V2 PipeFrom, PipeTo; // a plate's pipe to the nearest wall (RoomTraps.PipeFor); equal: none
     }
 
     /// Room traps: every Combat cell's trap slots roll in mirror groups under the cell's theme and pattern, seeded from the cell (no wire
@@ -481,56 +480,6 @@ namespace Arena
 
         public static bool SpikesUp(float clock, int phase) => SpikeCycleAt(clock, phase) >= SpikeDown + SpikeWarn;
 
-        /// A plate's pipe (owner Nov 30: traps built into the room): from the middle of the side nearest a wall straight out to that wall's face
-        /// (at most PipeReach), so it reads as fed from the wall; false when a side already touches a wall or none is near.
-        public static bool PipeFor(V2 c, float hx, float hy, World w, out V2 from, out V2 to)
-        {
-            from = to = c;
-            float best = PipeReach;
-            bool found = false, touching = false;
-            PipeTry(w.Walls(), c, hx, hy, ref best, ref from, ref to, ref found, ref touching);
-            PipeTry(w.Cover, c, hx, hy, ref best, ref from, ref to, ref found, ref touching);
-            return found && !touching;
-        }
-
-        public const float PipeReach = 160f;
-
-        static void PipeTry(Solid[] boxes, V2 c, float hx, float hy, ref float best, ref V2 from, ref V2 to, ref bool found, ref bool touching)
-        {
-            if (boxes == null)
-                return;
-            foreach (var b in boxes)
-            {
-                if (b.Round)
-                    continue;
-                float x0 = b.Pos.X - b.HW, x1 = b.Pos.X + b.HW, y0 = b.Pos.Y - b.HH, y1 = b.Pos.Y + b.HH;
-                for (int axis = 0; axis < 2; axis++)
-                    for (int dir = -1; dir <= 1; dir += 2)
-                    {
-                        float along = axis == 0 ? c.Y : c.X, lo = axis == 0 ? y0 : x0, hi = axis == 0 ? y1 : x1;
-                        float plo = axis == 0 ? c.Y - hy : c.X - hx, phi = axis == 0 ? c.Y + hy : c.X + hx;
-                        if (phi > lo + 0.5f && plo < hi - 0.5f)
-                        {
-                            float side0 = axis == 0 ? c.X + dir * hx : c.Y + dir * hy, face0 = dir > 0 ? (axis == 0 ? x0 : y0) : (axis == 0 ? x1 : y1);
-                            float g = (face0 - side0) * dir;
-                            if (g > -0.5f && g < 6f)
-                                touching = true;
-                        }
-                        if (along <= lo || along >= hi)
-                            continue;  // (the pipe runs from the side's middle: the wall must be straight across it)
-                        float side = axis == 0 ? c.X + dir * hx : c.Y + dir * hy, face = dir > 0 ? (axis == 0 ? x0 : y0) : (axis == 0 ? x1 : y1);
-                        float d = (face - side) * dir;
-                        if (d >= 6f && d < best)
-                        {
-                            best = d;
-                            found = true;
-                            from = axis == 0 ? new V2(side, c.Y) : new V2(c.X, side);
-                            to = axis == 0 ? new V2(face, c.Y) : new V2(c.X, face);
-                        }
-                    }
-            }
-        }
-
         public static List<RoomTrap> For(IList<ExpansionRoom> rooms)
         {
             var list = new List<RoomTrap>();
@@ -612,17 +561,6 @@ namespace Arena
                         dt.Phase = (byte)(((int)Math.Floor(d.Pos.X / RoomTraps.Tile) + (int)Math.Floor(d.Pos.Y / RoomTraps.Tile)) & 1);
                         roomTrapList.Add(dt);
                     }
-                    if (world != null)  // each plate's pipe to its nearest wall (the look's)
-                        for (int i = 0; i < roomTrapList.Count; i++)
-                        {
-                            var tr = roomTrapList[i];
-                            if (tr.Kind != TrapKind.Turret && RoomTraps.PipeFor(tr.Pos, tr.HalfX, tr.HalfY, world, out V2 pf, out V2 pt))
-                            {
-                                tr.PipeFrom = pf;
-                                tr.PipeTo = pt;
-                                roomTrapList[i] = tr;
-                            }
-                        }
                     roomTrapList.RemoveAll(t => t.Kind == TrapKind.Turret && trapWrecks.Contains(TrapKey(t.Pos)));  // (a wrecked turret stays gone)
                     var posts = new List<V2>();
                     foreach (var t in roomTrapList)

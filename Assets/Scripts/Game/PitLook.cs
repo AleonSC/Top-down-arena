@@ -2,14 +2,13 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Pits (Core/Pits.cs) on the floor, in the owner's Hazard rim look (Docs/Mockups/cell-pits.html, look B): a band of gold and
-    /// black stripes marching round the edge, a black void, and a gold grid falling away inside it (outlines shrinking to the
-    /// middle, lines down to a far floor). Drawn over the floor and under the fog veil and the walls; a pit in a room you haven't
+    /// Pits (Core/Pits.cs) on the floor, part of the Pressure grid (owner's pick, Dec 2026, "grid-native"): a glowing gold lip and a
+    /// faint gold haze round it that bend with the floor (`FloorWarp`), a black void, and a gold grid falling away inside it
+    /// (outlines shrinking to the middle; the floor's 50 px lines carry on down the shaft). Drawn over the floor and under the fog veil and the walls; a pit in a room you haven't
     /// seen stays hidden. FxKind.PitFall: the body falling (shrinking and turning into the dark); a player then rises on the rim.
     public partial class ArenaApp
     {
-        static readonly Rgba PitGold = Rgba.Gold, PitDark = new Rgba(0.09f, 0.07f, 0.03f), PitVoid = new Rgba(0.005f, 0.005f, 0.012f);
-        const float PitBand = 7f, PitDash = 12f, PitMarch = 28f;
+        static readonly Rgba PitGold = Rgba.Gold, PitVoid = new Rgba(0.005f, 0.005f, 0.012f);
 
         void DrawPits(float t)
         {
@@ -25,83 +24,63 @@ namespace Arena
 
         void DrawRoundPit(V2 c, float r, float t)
         {
-            Arc(c, r + PitBand * 0.5f, PitBand, PitDark, 48);  // the band, then its stripes marching round
-            float ring = MathX.Tau * (r + PitBand * 0.5f);
-            int n = Mathf.Max(6, Mathf.RoundToInt(ring / (2f * PitDash)));
-            float step = MathX.Tau / n, shift = (t * PitMarch / ring * MathX.Tau) % step;
-            for (int i = 0; i < n; i++)
-                Arc(c, r + PitBand * 0.5f, PitBand, PitGold.WithAlpha(0.95f), 4, i * step + shift, step * 0.5f);
-            Circle(c, r, PitVoid, 40);
-            for (int k = 0; k < 5; k++)  // the grid falling away: outlines shrinking to the middle
+            const int segs = 48;
+            for (int k = 3; k >= 1; k--)  // a gold haze on the floor round the lip
+                WRing(c, r + 3f * k, 2f, PitGold.WithAlpha(0.06f * (4 - k)), false);
+            V2 cw = TW(c), prev = TW(c + new V2(r, 0f));
+            for (int i = 1; i <= segs; i++)  // the void, bent with the floor
+            {
+                V2 q = TW(c + V2.FromAngle(MathX.Tau * i / segs) * r);
+                Tri3(cw, prev, q, PitVoid);
+                prev = q;
+            }
+            for (int k = 0; k < 5; k++)
             {
                 float f = (k + (t * 0.6f) % 1f) / 5f, rr = r * (1f - Mathf.Pow(f, 0.7f));
                 if (rr > 1.5f)
-                    Arc(c, rr, 1.4f, PitGold.WithAlpha(0.2f * (1f - f)), 32);
+                    Arc(cw, rr, 1.4f, PitGold.WithAlpha(0.2f * (1f - f)), 32);
             }
-            for (int a = 0; a < 12; a++)  // and lines down to the far floor
-            {
-                V2 d = V2.FromAngle(MathX.Tau * a / 12f);
-                Line(c + d * r * 0.97f, c + d * r * 0.16f, 1.2f, PitGold.WithAlpha(0.11f));
-            }
-            Circle(c, r * 0.55f, PitVoid.WithAlpha(0.6f), 28);  // (deeper in the middle)
-            Arc(c, r - 0.8f, 1.6f, PitGold.WithAlpha(0.7f), 48);  // the lip
+            for (int a = 0; a < 12; a++)
+                PitShaftLine(c, c + V2.FromAngle(MathX.Tau * a / 12f) * r * 0.97f, 0.16f);
+            Circle(cw, r * 0.55f, PitVoid.WithAlpha(0.6f), 28);
+            WRing(c, r - 0.8f, 1.8f, PitGold.WithAlpha(0.8f), true);
         }
 
         void DrawBoxPit(V2 c, float hw, float hh, float t)
         {
-            float x0 = c.X - hw, y0 = c.Y - hh, w = hw * 2f, h = hh * 2f, b = PitBand;
-            FillRect(x0 - b, y0 - b, w + 2f * b, h + 2f * b, PitDark);
-            // The stripes along each side, marching clockwise; the corners stay dark.
-            float per = 2f * (w + h), off = (t * PitMarch) % (2f * PitDash);
-            for (float s = -2f * PitDash + off; s < per; s += 2f * PitDash)
-                StripeAlong(x0, y0, w, h, Mathf.Max(0f, s), Mathf.Min(per, s + PitDash), b);
-            FillRect(x0, y0, w, h, PitVoid);
+            float x0 = c.X - hw, y0 = c.Y - hh, x1 = c.X + hw, y1 = c.Y + hh;
+            for (int k = 3; k >= 1; k--)  // a gold haze on the floor round the lip
+                WRect(x0 - 3f * k, y0 - 3f * k, x1 + 3f * k, y1 + 3f * k, 2f, PitGold.WithAlpha(0.06f * (4 - k)), false);
+            WFill(x0, y0, x1, y1, PitVoid);
             for (int k = 0; k < 5; k++)  // the grid falling away
             {
                 float f = (k + (t * 0.6f) % 1f) / 5f, g = 1f - Mathf.Pow(f, 0.7f);
                 float ix = hw * g, iy = hh * g;
                 if (ix > 1.5f && iy > 1.5f)
-                    RectEdge(c.X - ix, c.Y - iy, ix * 2f, iy * 2f, 1.4f, PitGold.WithAlpha(0.2f * (1f - f)));
+                    WRect(c.X - ix, c.Y - iy, c.X + ix, c.Y + iy, 1.4f, PitGold.WithAlpha(0.2f * (1f - f)), false);
             }
-            float fx = hw * 0.18f, fy = hh * 0.18f;  // the corners down to a far floor
-            Line(new V2(x0, y0), new V2(c.X - fx, c.Y - fy), 1.2f, PitGold.WithAlpha(0.12f));
-            Line(new V2(x0 + w, y0), new V2(c.X + fx, c.Y - fy), 1.2f, PitGold.WithAlpha(0.12f));
-            Line(new V2(x0, y0 + h), new V2(c.X - fx, c.Y + fy), 1.2f, PitGold.WithAlpha(0.12f));
-            Line(new V2(x0 + w, y0 + h), new V2(c.X + fx, c.Y + fy), 1.2f, PitGold.WithAlpha(0.12f));
-            FillRect(c.X - hw * 0.5f, c.Y - hh * 0.5f, hw, hh, PitVoid.WithAlpha(0.55f));  // (deeper in the middle)
-            RectEdge(x0, y0, w, h, 1.6f, PitGold.WithAlpha(0.7f));  // the lip
-        }
-
-        /// One stripe of a box pit's band: from s0 to s1 along its edge (clockwise from the top left), b wide, outside the edge.
-        void StripeAlong(float x0, float y0, float w, float h, float s0, float s1, float b)
-        {
-            float[] lens = { w, h, w, h };
-            float at = 0f;
-            for (int side = 0; side < 4; side++)
+            const float deep = 0.18f;
+            // the floor's lines carry on down the shaft
             {
-                float a = Mathf.Max(s0, at), z = Mathf.Min(s1, at + lens[side]);
-                if (z > a)
+                for (float x = Mathf.Ceil(x0 / RoomTraps.Tile) * RoomTraps.Tile; x <= x1 + 0.5f; x += RoomTraps.Tile)
                 {
-                    float u0 = a - at, u1 = z - at;
-                    var col = PitGold.WithAlpha(0.95f);
-                    switch (side)
-                    {
-                        case 0: FillRect(x0 + u0, y0 - b, u1 - u0, b, col); break;
-                        case 1: FillRect(x0 + w, y0 + u0, b, u1 - u0, col); break;
-                        case 2: FillRect(x0 + w - u1, y0 + h, u1 - u0, b, col); break;
-                        default: FillRect(x0 - b, y0 + h - u1, b, u1 - u0, col); break;
-                    }
+                    PitShaftLine(c, new V2(x, y0), deep);
+                    PitShaftLine(c, new V2(x, y1), deep);
                 }
-                at += lens[side];
+                for (float y = Mathf.Ceil(y0 / RoomTraps.Tile) * RoomTraps.Tile; y <= y1 + 0.5f; y += RoomTraps.Tile)
+                {
+                    PitShaftLine(c, new V2(x0, y), deep);
+                    PitShaftLine(c, new V2(x1, y), deep);
+                }
             }
+            WFill(c.X - hw * 0.5f, c.Y - hh * 0.5f, c.X + hw * 0.5f, c.Y + hh * 0.5f, PitVoid.WithAlpha(0.55f));
+            WRect(x0, y0, x1, y1, 1.8f, PitGold.WithAlpha(0.8f), true);  // the lip
         }
 
-        void RectEdge(float x, float y, float w, float h, float lw, Rgba c)
+        void PitShaftLine(V2 c, V2 lip, float deep)
         {
-            FillRect(x, y, w, lw, c);
-            FillRect(x, y + h - lw, w, lw, c);
-            FillRect(x, y + lw, lw, h - 2f * lw, c);
-            FillRect(x + w - lw, y + lw, lw, h - 2f * lw, c);
+            V2 a = TW(lip), b = TW(c) + (lip - c) * deep;
+            Line(a, b, 1.1f, PitGold.WithAlpha(0.13f));
         }
 
         /// A player down in a pit isn't drawn (the fall's look stands in): your own while `PitFallT` runs; a teammate while a player's

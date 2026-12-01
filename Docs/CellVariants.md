@@ -8,7 +8,7 @@ Status: **all four steps built** (protocol 456, Nov 21, 2026; decided with the o
 - **Cell variants are a system, not a one-off.** A cell layout can have variants: the plain one plus others (pits first;
   later ones such as a different floor or extra cover use the same slot). Each Combat lattice cell rolls its layout,
   then its variant, seeded from its place on the lattice like `CellLayouts.Plans`, so no wire data.
-- **Pits**: voids in the floor. Look **B, Hazard rim** (marching gold/black stripes, a grid falling away inside).
+- **Pits**: voids in the floor. Look: part of the floor grid since Dec 2026 (a gold lip and haze bending with the Pressure grid, the floor's lines down the shaft, a grid falling away inside); was look B, Hazard rim.
 - **All 8 pit variants** go in: Sinkhole (Open Plaza), Four Wells (Four Pillars), Island Vault (Vault), The Chasm
   (Side Alcoves), Corner Drops (Corner Nooks), Crossfire Gap (Crossfire), Pit Halls (Hall & Alcoves), Stepping Stones
   (Pillar Field).
@@ -30,5 +30,5 @@ Status: **all four steps built** (protocol 456, Nov 21, 2026; decided with the o
    plain Combat cells, pits (boxes or discs) turned with the cell, `World.Pits`.
 2. **Falling** (`Pits.cs`): enemies shoved in die (kill credit, coins on the rim), walking never goes in, steering and bots
    go round; players climb out, 15% max HP never below 1, 1 s shield, `Msg.PitFall` (protocol 456).
-3. **Look** (`Game/PitLook.cs`): the Hazard rim, the fall effect, minimap marks; preview `PITCELL=<name> [PITFALL=<s>]`.
+3. **Look** (`Game/PitLook.cs`): the grid-native rim, the fall effect, minimap marks; preview `PITCELL=<name> [PITFALL=<s>]`.
 4. **Tune**: `VariantChance` 40%; README. Next ideas: more variant kinds (floors, extra cover), a fall sound.

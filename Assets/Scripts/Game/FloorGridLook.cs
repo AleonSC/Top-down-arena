@@ -313,5 +313,79 @@ namespace Arena
             float d = (at - who).Length / (FloorR * 1.6f);
             return d >= 1f ? 0f : (1f - d) * (1f - d);
         }
+
+        // Drawing on the floor so it bends with the grid (the traps and pits, RoomTrapLook.cs and PitLook.cs).
+        V2 TW(V2 p) => FloorWarp(p.X, p.Y);
+
+        /// A line on the floor, cut in short pieces and bent with it; `glow` draws it as a GlowLine.
+        void WLine(V2 a, V2 b, float w, Rgba col, bool glow)
+        {
+            int n = Mathf.Max(1, Mathf.CeilToInt((b - a).Length / 16f));
+            V2 prev = TW(a);
+            for (int i = 1; i <= n; i++)
+            {
+                V2 q = TW(a + (b - a) * ((float)i / n));
+                if (glow) GlowLine(prev, q, w, col); else Line(prev, q, w, col);
+                prev = q;
+            }
+        }
+
+        /// A filled rectangle on the floor, cut in cells and bent with it.
+        void WFill(float x0, float y0, float x1, float y1, Rgba col)
+        {
+            int nx = Mathf.Max(1, Mathf.CeilToInt((x1 - x0) / 25f)), ny = Mathf.Max(1, Mathf.CeilToInt((y1 - y0) / 25f));
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < ny; j++)
+                {
+                    float ax = x0 + (x1 - x0) * i / nx, bx = x0 + (x1 - x0) * (i + 1) / nx;
+                    float ay = y0 + (y1 - y0) * j / ny, by = y0 + (y1 - y0) * (j + 1) / ny;
+                    Quad(TW(new V2(ax, ay)), TW(new V2(bx, ay)), TW(new V2(bx, by)), TW(new V2(ax, by)), col);
+                }
+        }
+
+        void WRect(float x0, float y0, float x1, float y1, float w, Rgba col, bool glow)
+        {
+            WLine(new V2(x0, y0), new V2(x1, y0), w, col, glow);
+            WLine(new V2(x1, y0), new V2(x1, y1), w, col, glow);
+            WLine(new V2(x1, y1), new V2(x0, y1), w, col, glow);
+            WLine(new V2(x0, y1), new V2(x0, y0), w, col, glow);
+        }
+
+        void WBrackets(V2 c, float hx, float hy, float len, float w, Rgba col)
+        {
+            for (int sx = -1; sx <= 1; sx += 2)
+                for (int sy = -1; sy <= 1; sy += 2)
+                {
+                    var k = c + new V2(sx * hx, sy * hy);
+                    WLine(k, k + new V2(-sx * len, 0f), w, col, true);
+                    WLine(k, k + new V2(0f, -sy * len), w, col, true);
+                }
+        }
+
+        /// A point `s` px round a rectangle's edge, clockwise from its top left.
+        static V2 PerimPoint(float x0, float y0, float w, float h, float s)
+        {
+            float per = 2f * (w + h);
+            s = ((s % per) + per) % per;
+            if (s < w) return new V2(x0 + s, y0);
+            s -= w;
+            if (s < h) return new V2(x0 + w, y0 + s);
+            s -= h;
+            if (s < w) return new V2(x0 + w - s, y0 + h);
+            return new V2(x0, y0 + h - (s - w));
+        }
+
+        void WRing(V2 c, float r, float w, Rgba col, bool glow)
+        {
+            const int segs = 48;
+            V2 prev = TW(c + new V2(r, 0f));
+            for (int i = 1; i <= segs; i++)
+            {
+                V2 q = TW(c + V2.FromAngle(MathX.Tau * i / segs) * r);
+                if (glow) GlowLine(prev, q, w, col); else Line(prev, q, w, col);
+                prev = q;
+            }
+        }
+
     }
 }
