@@ -40,7 +40,7 @@ static partial class Program
     static void Step(Session s, float dt)
     {
         s.Poll();
-        if (!domesAllowed && s.IsHost)  // a bot's Fortress would wall off the boss and make everyone untouchable in tests that count on being hit
+        if (!domesAllowed && s.IsHost && !teamHosts.Contains(s))  // a bot's Fortress would wall off the boss and make everyone untouchable in tests that count on being hit
             foreach (var q in s.Game.Players.Values)
             {
                 q.DomeT = 0f;
@@ -128,8 +128,9 @@ static partial class Program
         for (int i = 0; i < times; i++) { host.Poll(); client.Poll(); Nap(2); }
     }
 
-    // Start a bot match at a given wave with both players buffed so they survive a while.
-    static Session[] StartBuffed(float dt, int wave, int damageStacks, Action<Session> setup = null)
+    // Start a match at a given wave with two buffed players (the old test bots) for a test that places them itself.
+    // Tests that let the players play use the test team (StartTeam, Tests/Team.cs); these move to it in Docs/TestTeam.md steps 3-4.
+    static Session[] StartScripted(float dt, int wave, int damageStacks, Action<Session> setup = null)
     {
         int port = nextPort++;
         var host = new Session { AutoStart = 2, StartWave = wave % 5 == 0 ? -wave : wave };  // (a multiple of 5 starts at its boss)
@@ -192,10 +193,10 @@ static partial class Program
     }
 
     /// A client bullet the host doesn't have, unless the client drops it itself on its next tick: it leaves the arena
-    /// (MoveBullets' edge, 40 px out on an open arena), which the host, a tick ahead, has already seen.
+    /// (MoveBullets' edge, 40 px out on an open arena) or runs out of life, which the host, a tick ahead, has already seen.
     static bool IsGhost(Session[] s, Bullet b)
     {
-        if (s[0].Game.Bullets.ContainsKey(b.Id))
+        if (s[0].Game.Bullets.ContainsKey(b.Id) || b.Life <= Dt)
             return false;
         var g = s[1].Game;
         float m = g.Walled ? 0f : 40f;
@@ -691,6 +692,7 @@ static partial class Program
         Test("newenemies", "the new-enemy chips: which types a fight brings for the first time (checked against real Campaign builds) and a note for each", () => NewEnemiesTest()),
         Test("enemynumbers", "every weapon has a damage a second, spawn health at your wave, the fire-rate ramp", () => EnemyNumbersTest(Dt)),
         Test("labtest", "the Boss Lab", () => BossLabTest(Dt)),
+        Test("team", "the test team (Docs/TestTeam.md): three Soldier bots with the chosen loadouts, no perks or buffs, that play a wave", () => TeamSetupTest(Dt)),
         Test("labwatch", "the Unity Boss Lab: any seat watched or taken over, the bots' debug record, graphs and heatmaps", () => LabWatchTest(Dt)),
         Test("botbosses", "the smart bot's boss reads (the Duelist's lunge and guard, the Lich's prisons, leading the Dual Reaper over a hole), its stance rules and when it spends its ultimate", () => BotBossReadsTest(Dt)),
         Test("botroles", "the smart bot's team roles: focus fire, a Tank between the target and its team, one bot revives, callouts in the chat", () => BotRolesTest(Dt)),
@@ -709,6 +711,7 @@ static partial class Program
         Test("f1bot", "F1 \"Bot plays for you\" (the smart bot) through waves and the Bazaar", () => F1BotTest(Dt)),
         // Reports and debug tools (no pass/fail).
         Report("chartcheck", "the Campaign's shown waves 1-20 next to the chart in Docs/Approaches.md", args => ChartCheckReport()),
+        Report("teambosses", "the test team (Docs/TestTeam.md) against every boss: outcome, fight time, boss health left, downs, damage taken", args => TeamBossesReport(Dt)),
         Report("ttk", "boss time-to-kill over a full run (run.sh 1 1 ttk [last wave])", args => BossTtk(Dt, Arg(args, 3, 50))),
         Report("lab", "Boss Lab batch (run.sh 1 1 lab <wave> <skill 1-3> <runs> <seat> [seat] [seat])",
             args => LabRun(int.Parse(args[3]), (BotSkill)int.Parse(args[4]), int.Parse(args[5]), args.Skip(6).ToArray())),

@@ -33,7 +33,7 @@ static partial class Program
         Check(Upgrades.CopyNote(hair, Copies("Hair Trigger", 2)) == "Copy 3: 67% strength" && Upgrades.CopyNote(hair, new List<int>()) == "", "an offer of a card you have says what this copy is worth");
 
         // Wounds.
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         var g = s[0].Game;
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var damage = typeof(Game).GetMethod("Damage", flags);

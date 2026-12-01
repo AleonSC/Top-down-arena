@@ -389,7 +389,7 @@ static partial class Program
     // The bullet budget caps enemy bullets on screen; Homing Rounds only fix near misses and cost damage.
     static void BudgetHomingTest(float dt)
     {
-        var s = StartBuffed(dt, 21, 6);
+        var s = StartScripted(dt, 21, 6);
         s[0].Game.DevSetGod(1, true); s[0].Game.DevSetGod(2, true);
         Run(s, dt, 8, () => s[0].Game.State == MatchState.Fighting);
         int max = 0, budget = s[0].Game.ShotBudget;
@@ -404,7 +404,7 @@ static partial class Program
         Check(budget > 100 && max <= budget * 1.5f, "enemy bullets stay near the bullet budget");
         s[0].Leave(""); s[1].Leave("");
 
-        s = StartBuffed(dt, 3, 0);
+        s = StartScripted(dt, 3, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;

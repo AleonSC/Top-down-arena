@@ -12,7 +12,7 @@ static partial class Program
     static void HoldingCellTest(float dt)
     {
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;
-        var s = StartBuffed(dt, 5, 0);
+        var s = StartScripted(dt, 5, 0);
         var g = s[0].Game; var cg = s[1].Game;
         g.Bot = false; cg.Bot = false;
         g.DevSetGod(1, true);

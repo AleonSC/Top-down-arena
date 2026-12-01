@@ -15,7 +15,7 @@ static partial class Program
         // The health a spawn is given matches SpawnHp.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var s = StartBuffed(dt, 12, 0);
+        var s = StartTeam(dt, 12);
         var g = s[0].Game;
         Run(s, dt, 3f, () => g.State == MatchState.Fighting);
         bool same = true;

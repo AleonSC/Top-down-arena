@@ -63,7 +63,7 @@ static partial class Program
         Check(rare5 > rare0 * 1.1, "Fortune makes rare cards turn up more often");
 
         // Level-ups on a real host game.
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         var g = s[0].Game;
         var me = g.Players[1];
         var grant = typeof(Game).GetMethod("GrantXpTo", BindingFlags.NonPublic | BindingFlags.Instance);

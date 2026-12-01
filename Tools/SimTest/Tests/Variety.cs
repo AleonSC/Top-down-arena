@@ -15,7 +15,7 @@ static partial class Program
         var queueField = typeof(Game).GetField("spawnQueue", flags);
         var squadField = typeof(Game).GetField("squadQueue", flags);
         var buildWave = typeof(Game).GetMethod("BuildWave", flags);
-        var s = StartBuffed(dt, 22, 0);
+        var s = StartScripted(dt, 22, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         var c = s[1].Game;

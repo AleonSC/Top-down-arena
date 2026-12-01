@@ -172,7 +172,7 @@ static partial class Program
     // Every legendary active at once: their extra shots, splits and turrets stay in sync.
     static void LegendarySync(float dt)
     {
-        var s = StartBuffed(dt, 6, 0);
+        var s = StartTeam(dt, 6);
         for (int id = 0; id < Upgrades.All.Length; id++)
             if (Upgrades.All[id].Rarity == Rarity.Legendary)
             {
@@ -221,7 +221,7 @@ static partial class Program
             foreach (int id in new[] { mod, leg, mile })
                 Upgrades.All[id].Weapons = null;
         }
-        var s = StartBuffed(dt, 6, 0);
+        var s = StartTeam(dt, 6);
         var p = s[0].Game.Players[2];
         var c2 = s[0].Game.OfferFor(p);
         Check(c2.Role == p.Role && c2.HasKit(p.Kit) && c2.FirstAbility == p.FirstAbility && c2.Taken == p.Taken && c2.Weapon == p.Weapon.Id
@@ -323,7 +323,7 @@ static partial class Program
     static void CardIdWireTest(float dt)
     {
         Check(Upgrades.All.Length < short.MaxValue, "every card id fits in 2 bytes (" + Upgrades.All.Length + " cards)");
-        var s = StartBuffed(dt, 6, 0);
+        var s = StartScripted(dt, 6, 0);
         var host = s[0].Game;
         var sent = new[] { 300, -1, 4000 };  // (ids past the 1-byte cap; the client only stores them)
         s[1].Game.Bot = false;  // (its bot would pick from the offer, and these cards don't exist)
@@ -344,7 +344,7 @@ static partial class Program
     // happen, and burning / chilled enemies show up on the client.
     static void WeaponModTest(float dt)
     {
-        var s = StartBuffed(dt, 6, 0);
+        var s = StartTeam(dt, 6);
         var offer = Upgrades.ModOffer(new OfferCtx(Role.Dps, Upgrades.FirstAbility(Role.Dps, Kit.Soldier, 0), new List<int>()));
         int mods = Upgrades.All.Count(u => u.Rarity == Rarity.Mod);
         Check(offer != null && offer.Length == mods, "the weapon mod offer lists all " + mods + " mods");
@@ -467,7 +467,7 @@ static partial class Program
             "a class ability card isn't offered twice, and that ability's own upgrades open up");
 
         // In a run: the DPS Soldier (1st ability: Poison Dart) gets Airstrike as the 2nd, and the bot calls it in.
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartTeam(dt, 1);
         Run(s, dt, 1);
         s[0].Game.GrantUpgrade(2, U("Airstrike"));
         bool thrown = false;
@@ -483,7 +483,7 @@ static partial class Program
     // Ability mastery: XP from use, levels give power and shorter cooldowns, level 5 unlocks a capstone.
     static void MasteryTest(float dt)
     {
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => s[0].Game.State == MatchState.Fighting);
         var host = s[0].Game;

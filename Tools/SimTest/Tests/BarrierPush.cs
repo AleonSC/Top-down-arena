@@ -8,7 +8,7 @@ static partial class Program
     static void BarrierPushTest(float dt)
     {
         barriersAllowed = true;
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         Run(s, dt, 20, () => s[0].Game.Enemies.Values.Any(e => !e.Def.IsBoss && e.SpawnT <= 0f));
         var g = s[0].Game;
         var me = g.Players[1];

@@ -20,7 +20,7 @@ static partial class Program
             && Upgrades.All[U("Salute")].Grants == AbilityId.Salute && offer.All(own.Contains),
             "the Duelist offers its own three: Masquerade, Salute and Hanging Blades");
 
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         var g = s[0].Game;
         g.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => g.State == MatchState.Fighting);

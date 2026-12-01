@@ -58,7 +58,7 @@ static partial class Program
 
         // ---- Soul Lantern with an ally: it links to the player nearest the cursor; mastered, they can't go down ----
         {
-            var s = StartBuffed(dt, 1, 0);
+            var s = StartScripted(dt, 1, 0);
             s[0].Game.Bot = s[1].Game.Bot = false;
             Run(s, dt, 2);
             var hg = s[0].Game;

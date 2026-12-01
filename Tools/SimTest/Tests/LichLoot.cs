@@ -21,7 +21,7 @@ static partial class Program
             && Upgrades.All[U("Bone Prison")].Grants == AbilityId.BonePrison && offer.All(own.Contains),
             "the Lich offers its own three: Wailing Spirits, Bone Prison and Grave Hands");
 
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         var g = s[0].Game;
         g.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => g.State == MatchState.Fighting);

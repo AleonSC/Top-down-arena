@@ -39,7 +39,7 @@ static partial class Program
             w.Flush(); bw.Flush();
             Check(((System.IO.MemoryStream)w.BaseStream).ToArray().SequenceEqual(((System.IO.MemoryStream)bw.BaseStream).ToArray()), "NetWriter writes floats and doubles byte for byte as BinaryWriter does");
         }
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartTeam(dt, 1);
         var host = s[0].Game;
         var client = s[1].Game;
         foreach (var p in host.Players.Values)

@@ -16,7 +16,7 @@ static partial class Program
             var type = Game.BossCycle[i];
             if (type == EnemyType.Warden)
                 continue;
-            var s = StartBuffed(dt, 5 * (i + 1), 4);
+            var s = StartScripted(dt, 5 * (i + 1), 4);
             var g = s[0].Game;
             g.DevSetGod(1, true);
             g.DevSetGod(2, true);
@@ -57,7 +57,7 @@ static partial class Program
     // Msg.DownedBy: what downed a player reaches every game, for the DOWNED band (Combat.cs SendDownedBy, Game/DownedLooks.cs).
     static void DownedByTest(float dt)
     {
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartTeam(dt, 1);
         var g = s[0].Game; var cg = s[1].Game;
         var friend = g.Players[2];
         typeof(Game).GetMethod("Damage", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)

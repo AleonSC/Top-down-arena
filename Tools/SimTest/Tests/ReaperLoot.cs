@@ -28,7 +28,7 @@ static partial class Program
             && Upgrades.All[U("Scythe Throw")].Grants == AbilityId.ScytheThrow && U("Executioner") >= 0 && neverOffered,
             "the Twin Reapers offer Twin Scythes, Final Reap and Scythe Throw; Executioner, Twin Fang and Soul Harvest are kept but never offered");
 
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         var g = s[0].Game;
         g.Bot = s[1].Game.Bot = false;
         Run(s, dt, 6, () => g.State == MatchState.Fighting);

@@ -15,7 +15,7 @@ static partial class Program
         Check(SpawnRules.SizeFor(7, 40, 3) == SpawnRules.MaxSize, "a big squad late stops at " + SpawnRules.MaxSize + " (" + SpawnRules.SizeFor(7, 40, 3) + ")");
 
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var s = StartBuffed(dt, 13, 0);
+        var s = StartScripted(dt, 13, 0);
         var g = s[0].Game;
         Run(s, dt, 30, () => g.State == MatchState.Fighting);
         var sized = typeof(Game).GetMethod("Sized", flags);

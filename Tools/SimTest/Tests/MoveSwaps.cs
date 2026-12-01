@@ -29,7 +29,7 @@ static partial class Program
             && Game.SwapAvailable(Upgrades.All[Card("Reinforced Guard")], bubble) && Game.SwapAvailable(Upgrades.All[Card("Ghost Step")], phase),
             "the shield's cards leave with Bubble; Reinforced Guard stays, and Ghost Step stays with Phase Shift");
 
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;
@@ -180,7 +180,7 @@ static partial class Program
             && Game.SwapAvailable(Upgrades.All[Card("Bubble")], new System.Collections.Generic.List<int> { Card("Grapple") }),
             "Grapple is a Very Rare Dodge swap: it and Phase Shift exclude each other, Bubble stays");
 
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;
@@ -289,7 +289,7 @@ static partial class Program
             && Game.SwapAvailable(card, new System.Collections.Generic.List<int> { Card("Grapple") }),
             "Maelstrom is a Very Rare Parry swap: it and Bubble exclude each other, a Dodge swap doesn't");
 
-        var s = StartBuffed(dt, 1, 0);
+        var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         Run(s, dt, 3, () => s[0].Game.State == MatchState.Fighting);
         var g = s[0].Game;

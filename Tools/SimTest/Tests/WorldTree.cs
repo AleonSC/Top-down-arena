@@ -8,7 +8,7 @@ static partial class Program
 {
     static void WorldTreeTest(float dt)
     {
-        var s = StartBuffed(dt, 3, 0);
+        var s = StartScripted(dt, 3, 0);
         Run(s, dt, 2, null);
         var g = s[0].Game;
         g.Bot = false; s[1].Game.Bot = false;

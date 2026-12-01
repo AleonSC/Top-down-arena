@@ -11,7 +11,7 @@ static partial class Program
     // The Singularity's Cage (in Accretion): standing still inside hurts once the ring reaches you; shooting the wells frees you.
     static void SingularityCageTest(float dt)
     {
-        var s = StartBuffed(dt, 20, 0);
+        var s = StartScripted(dt, 20, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
         var g = s[0].Game;
         Run(s, dt, 15, () => g.State == MatchState.Fighting && Find(s[0], EnemyType.Singularity) != null && !g.IsSpawning(Find(s[0], EnemyType.Singularity)));
@@ -69,7 +69,7 @@ static partial class Program
     // Bosses play soft cues for their abilities, heard on both games.
     static void BossSoundTest(float dt)
     {
-        var s = StartBuffed(dt, 20, 0);
+        var s = StartScripted(dt, 20, 0);
         s[0].Game.DevSetGod(1, true); s[0].Game.DevSetGod(2, true);
         Run(s, dt, 15, () => s[0].Game.State == MatchState.Fighting && Find(s[0], EnemyType.Singularity) != null);
         clientHeard.Clear();
@@ -86,7 +86,7 @@ static partial class Program
         // The Warden's Lockdown cross: it dashes to a spot, plants, and fires straight streams up, down, left and
         // right (a static "+" that cuts the arena into quadrants), then moves and does it again, four times.
         {
-            var s = StartBuffed(dt, 5, 0);
+            var s = StartScripted(dt, 5, 0);
             Run(s, dt, 10, () => { var b = Find(s[0], EnemyType.Warden); return b != null && b.SpawnT <= 0f; });
             var w = Find(s[0], EnemyType.Warden);
             s[0].Game.Bot = s[1].Game.Bot = false;
@@ -144,7 +144,7 @@ static partial class Program
         }
         // Hive Queen (wave 10): summons a swarm and is immune while it's big.
         {
-            var s = StartBuffed(dt, 10, 25);
+            var s = StartTeam(dt, 10, damage: 25);
             s[0].Game.ScaleBosses = false;  // 25 damage stacks: a quick kill, not the tougher Queen such a party would meet
             bool shielded = false, swarm = false, dead = false, seenQueen = false;
             int rerolls = 0;  // as the Queen shows up (Field Training gives Soldiers one as each wave starts)
@@ -164,7 +164,7 @@ static partial class Program
         // Her drones get their own turn: while any live she's shielded and waits (no bombers) for up to 10 s;
         // then the ones left fly back into her and heal her.
         {
-            var s = StartBuffed(dt, 10, 0);
+            var s = StartScripted(dt, 10, 0);
             Run(s, dt, 10, () => { var qq = Find(s[0], EnemyType.HiveQueen); return qq != null && qq.SpawnT <= 0f; });
             s[0].Game.Bot = s[1].Game.Bot = false;
             var q = Find(s[0], EnemyType.HiveQueen);
@@ -188,7 +188,7 @@ static partial class Program
         // Hive Queen's loop: shooting drones (shielded until they're all dead), then explosive drones that swoop out to
         // a player's side and lock onto where they are as they turn in, then her bullet patterns, then again.
         {
-            var s = StartBuffed(dt, 10, 0);
+            var s = StartScripted(dt, 10, 0);
             Run(s, dt, 10, () => { var qq = Find(s[0], EnemyType.HiveQueen); return qq != null && qq.SpawnT <= 0f; });
             s[0].Game.Bot = s[1].Game.Bot = false;
             var q = Find(s[0], EnemyType.HiveQueen);
@@ -274,7 +274,7 @@ static partial class Program
         }
         // Twin Reapers (wave 15): killing one enrages the other; it revives unless both die in time.
         {
-            var s = StartBuffed(dt, 15, 0);
+            var s = StartScripted(dt, 15, 0);
             Run(s, dt, 15, () => Find(s[0], EnemyType.ReaperOfDusk) != null && Find(s[0], EnemyType.ReaperOfDawn) != null && Find(s[0], EnemyType.ReaperOfDawn).SpawnT <= 0f);
             s[0].Game.Bot = s[1].Game.Bot = false;  // stop shooting so the survivor lives
             Find(s[0], EnemyType.ReaperOfDusk).Hp = 0f;
@@ -300,7 +300,7 @@ static partial class Program
         }
         // Twin Reapers: Soul Bond makes the more-hurt one immune.
         {
-            var s = StartBuffed(dt, 15, 0);
+            var s = StartTeam(dt, 15);
             Run(s, dt, 15, () => Find(s[0], EnemyType.ReaperOfDusk) != null && Find(s[0], EnemyType.ReaperOfDawn) != null && Find(s[0], EnemyType.ReaperOfDawn).SpawnT <= 0f
                 && Find(s[0], EnemyType.ReaperOfDusk).SpawnT <= 0f);
             var a = Find(s[0], EnemyType.ReaperOfDusk);
@@ -328,7 +328,7 @@ static partial class Program
         }
         // Twin Reapers: their tether hurts during the Sweep (a fresh fight: the one above is about to fuse, and the Dual Reaper has no tether).
         {
-            var s = StartBuffed(dt, 15, 0);
+            var s = StartScripted(dt, 15, 0);
             Run(s, dt, 15, () => Find(s[0], EnemyType.ReaperOfDusk) != null && Find(s[0], EnemyType.ReaperOfDawn) != null && Find(s[0], EnemyType.ReaperOfDawn).SpawnT <= 0f
                 && Find(s[0], EnemyType.ReaperOfDusk).SpawnT <= 0f);
             s[0].Game.Bot = s[1].Game.Bot = false;
@@ -358,7 +358,7 @@ static partial class Program
         }
         // The Singularity (wave 20): gravity phases pull players in.
         {
-            var s = StartBuffed(dt, 20, 0);
+            var s = StartScripted(dt, 20, 0);
             Run(s, dt, 15, () => s[0].Game.State == MatchState.Fighting && Find(s[0], EnemyType.Singularity) != null && Find(s[0], EnemyType.Singularity).SpawnT <= 0f);
             s[1].Game.Bot = false;  // the friend stands still; only the pull should move them
             V2 start = s[1].Game.Players[2].Pos;

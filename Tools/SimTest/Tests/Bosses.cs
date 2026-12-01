@@ -15,7 +15,7 @@ static partial class Program
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var hurt = typeof(Game).GetMethod("HurtEnemy", flags);
-        var s = StartBuffed(dt, 15, 0);
+        var s = StartScripted(dt, 15, 0);
         var g = s[0].Game; var cg = s[1].Game;
         g.Bot = false; cg.Bot = false;
         g.DevSetGod(1, true);
@@ -137,7 +137,7 @@ static partial class Program
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var blocks = typeof(Game).GetMethod("BlocksShot", flags);
         var hurt = typeof(Game).GetMethod("HurtEnemy", flags);
-        var s = StartBuffed(dt, 10, 0);
+        var s = StartScripted(dt, 10, 0);
         var g = s[0].Game; var cg = s[1].Game;
         g.Bot = false; cg.Bot = false;
         g.DevSetGod(1, true);
@@ -290,7 +290,7 @@ static partial class Program
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var blocks = typeof(Game).GetMethod("BlocksShot", flags);
-        var s = StartBuffed(dt, 5, 0);
+        var s = StartScripted(dt, 5, 0);
         var g = s[0].Game; var cg = s[1].Game;
         g.Bot = false; cg.Bot = false;  // the players stand where the test puts them
         g.DevSetGod(1, true);
@@ -619,7 +619,7 @@ static partial class Program
     {
         foreach (var level in new[] { BotSkill.Casual, BotSkill.Good, BotSkill.Expert })
         {
-            var s = StartBuffed(dt, 5, 0);
+            var s = StartScripted(dt, 5, 0);
             var g = s[0].Game; var cg = s[1].Game;
             g.Bot = true; g.BotLevel = level; cg.Bot = false;
             g.DevSetGod(1, true); g.DevSetGod(2, true);
