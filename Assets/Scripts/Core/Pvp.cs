@@ -61,7 +61,7 @@ namespace Arena
         readonly Dictionary<int, float> wallPushAt = new Dictionary<int, float>();
         public const float PvpWallPushGap = 0.12f;  // a wall's push-out goes to a player's game at most this often
 
-        /// Host, PvP: another player's wall (Blood Wall, Ossuary Wall) pushes q out by `push`. Players move on their own game, so
+        /// Host, PvP: another player's Blood Wall pushes q out by `push`. Players move on their own game, so
         /// it's a knockback (KnockPlayer), sent no more often than PvpWallPushGap.
         void PvpWallPush(Player q, V2 push)
         {
