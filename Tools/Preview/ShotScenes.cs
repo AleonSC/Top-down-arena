@@ -2307,7 +2307,7 @@ static partial class Shot {
     }
     // SWING=<seconds>: your melee weapon's attack that far in (with KNIGHT=, NINJA= or BLOOD=; MeleeLooks.cs draws it
     // with Visual effects on). Built like the game's own effects: Slash with the weapon's half arc (negative: a
-    // thrust), a Halberd step (SWING = seconds after the click, HALBERDSTEP=1..4, PIKE=1 the pike set), Jab boxes for the Lance and the Warhammer.
+    // thrust), a Halberd step (SWING = seconds after the click, HALBERDSTEP=1..4, REND=1 Ground Rend dragged, REND=2 erupting), Jab boxes for the Lance and the Warhammer.
     // PERFECTPARRY=<s since the catch>: your shield up and a perfect parry's flash, with its needle flying back (ParryLook.cs).
     if (Environment.GetEnvironmentVariable("PERFECTPARRY") != null) {
       float pt = float.Parse(Environment.GetEnvironmentVariable("PERFECTPARRY"), System.Globalization.CultureInfo.InvariantCulture);
@@ -2471,22 +2471,36 @@ static partial class Shot {
           break;
         }
         case WeaponId.Kusarigama: gm.Effects.Add(new Effect { Kind = FxKind.Slash, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, Game.KusariCutReach), Color = col, Radius = Game.KusariCutArc * MathX.Pi / 360f, T = st, Dur = 0.16f }); break;  // the sickle cut
-        case WeaponId.Halberd:  // HALBERDSTEP=1..5 Sweep, Return Sweep, Overhead Chop, Reaping Wheel, Pike Lunge (SWING = seconds after the click); PIKE=1: Set the Pike, turned to the nearest enemy (POKE=<s since a poke>, its jab)
+        case WeaponId.Halberd:  // HALBERDSTEP=1..4 Sweep, Return Sweep, Overhead Chop, Reaping Wheel (SWING = seconds after the click); REND=1: Ground Rend dragged, its crack curving behind; REND=2: the crack erupting (RENDT = seconds after letting go)
         {
           int hs = int.Parse(Environment.GetEnvironmentVariable("HALBERDSTEP") ?? "1");
-          bool pike = Environment.GetEnvironmentVariable("PIKE") == "1";
+          string rend = Environment.GetEnvironmentVariable("REND");
+          // the crack: a curve swept round toward the blade's edge
+          var crack = new System.Collections.Generic.List<V2>();
+          V2 tipNow = me.Pos + V2.FromAngle(me.Aim) * Game.RendTip(me);
+          for (int i = 0; i <= 22; i++) { float u = i / 22f; crack.Add(tipNow + V2.FromAngle(me.Aim + 1.9f) * (300f * (1f - u)) + V2.FromAngle(me.Aim) * (90f * (float)Math.Sin(u * Math.PI))); }
           int j = 0;
           foreach (var en in gm.Enemies.Values) {
             if (en.Def.IsBoss) continue;
-            float a = pike ? me.Aim + 0.5f + j * 0.7f : hs == 3 || hs == 5 ? me.Aim + (j - 1) * 0.06f : me.Aim + (j - 1) * 0.55f + (hs == 4 && j == 2 ? 2.4f : 0f);
-            float dd = pike ? 205f + 60f * j : hs == 3 ? 95f + 65f * j : hs == 5 ? 150f + 55f * j : 140f + 20f * (j % 2);
-            en.Pos = en.Disp = me.Pos + V2.FromAngle(a) * dd;
+            if (rend != null) { en.Pos = en.Disp = crack[4 + j * 7] + V2.FromAngle(me.Aim + (j == 1 ? 0.3f : -0.2f)) * 14f; }
+            else {
+              float a = hs == 3 ? me.Aim + (j - 1) * 0.06f : me.Aim + (j - 1) * 0.55f + (hs == 4 && j == 2 ? 2.4f : 0f);
+              float dd = hs == 3 ? 95f + 65f * j : 140f + 20f * (j % 2);
+              en.Pos = en.Disp = me.Pos + V2.FromAngle(a) * dd;
+            }
             if (++j >= 3) break;
           }
-          if (pike) {
-            me.HbSet = true; me.HbPikeA = me.Aim + 0.5f;
-            string pk = Environment.GetEnvironmentVariable("POKE");
-            if (pk != null) gm.Effects.Add(new Effect { Kind = FxKind.HalberdPoke, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.HbPikeA) * Game.PikeReach(me, 0), Color = Game.HbGlow, Radius = me.Id, T = float.Parse(pk, System.Globalization.CultureInfo.InvariantCulture), Dur = Game.PikeFxTime });
+          if (rend == "1") {
+            me.HbRend = true;
+            typeof(ArenaApp).GetField("juiceGame", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(app, gm);  // (so the first frame doesn't clear the looks' caches)
+            ((System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<V2>>)typeof(ArenaApp).GetField("rendTrail", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(app))[me.Id] = crack;  // (HalberdLook.cs traces it from the blade, frame by frame)
+          }
+          else if (rend == "2") {
+            float rt = float.Parse(Environment.GetEnvironmentVariable("RENDT") ?? "0.6", System.Globalization.CultureInfo.InvariantCulture);
+            for (int i = 0; i + 1 < crack.Count; i++) {
+              float delay = Game.RendDelay + Math.Min(i * Game.RendRipple, 0.4f);
+              gm.Effects.Add(new Effect { Kind = FxKind.HalberdRend, Pos = crack[i], Pos2 = crack[i + 1], Color = Game.HbSpark, Radius = me.Id + delay, T = rt, Dur = delay + Game.RendBurst + Game.RendScar });
+            }
           }
           else fx(FxKind.HalberdStep, to, me.Id * 10 + hs, 0f, HalberdMotion.StepTotal(hs));
           break;

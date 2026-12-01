@@ -544,52 +544,57 @@ static partial class Program
             Attack(1, new V2(800f, 450f));
             Check((me.Combo & 7) == 1, "a pause past the chain window starts it over at the Sweep");
         }
-        // Set the Pike (Alt, held): slow, no swings, the pike turns on its own to the nearest enemy and pokes it away.
+        // Ground Rend (Alt, held): slow, no swings, the blade cuts a crack as you move; let go and it erupts RendDelay later.
         {
-            g.Enemies.Clear(); g.Bullets.Clear(); me.Combo = 0; me.ComboT = 0f; me.FireCd = 0f;
-            float walk = me.Speed;
-            float ang = -2.0f;
-            var foe = Dummy(from + V2.FromAngle(ang) * 190f);
-            int pokes0 = me.HbPokes, combo0 = me.Combo;
-            float d0 = foe.Pos.DistanceTo(from), set = 0f, pikeA = 0f;
-            bool clientSet = false;
-            for (int f = 0; f < 90; f++)
+            g.Enemies.Clear(); g.Bullets.Clear(); me.Combo = 0; me.ComboT = 0f; me.FireCd = 0f; me.HbRendCd = 0f;
+            float walk = me.Speed, tipR = Game.RendTip(me);
+            V2 start = new V2(500f, 300f);
+            // walking down with the aim to the right: the crack runs down, tipR px right of the walk
+            var onLine = Dummy(new V2(500f + tipR, 450f));
+            var offLine = Dummy(new V2(500f + tipR + 120f, 450f));
+            me.Pos = start;
+            int combo0 = me.Combo, rends0 = me.HbRends;
+            float slowed = 0f, crackLen = 0f;
+            bool clientRend = false;
+            Action<int, PlayerInput> run = (k, inp) => { for (int f = 0; f < k; f++) { queue.Clear(); foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? inp : new PlayerInput()); } } };
+            for (int f = 0; f < 120 && me.Pos.Y < 600f; f++)
             {
-                me.Pos = from; queue.Clear();
-                foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = true, WeaponAction = true } : new PlayerInput()); }
-                if (f == 30) { set = me.Speed; pikeA = me.HbPikeA; clientSet = s[1].Game.Players[1].HbSet; }
+                run(1, new PlayerInput { Move = new V2(0f, 1f), AimAt = me.Pos + new V2(300f, 0f), Fire = true, WeaponAction = true });
+                if (f == 20) { slowed = me.Speed; clientRend = s[1].Game.Players[1].HbRend; }
+                crackLen = me.HbCrackLen;
             }
-            float took = foe.MaxHp - foe.Hp, d1 = foe.Pos.DistanceTo(from);
-            Console.WriteLine("  set the pike: speed {0:0} -> {1:0}; pike at {2:0.00} rad (enemy at {3:0.00}, aim 0); {4} poke(s), {5:0} dmg, pushed {6:0} -> {7:0} px; other screen set {8}",
-                walk, set, pikeA, ang, me.HbPokes - pokes0, took, d0, d1, clientSet);
-            Check(me.HbSet && Math.Abs(set / walk - Game.PikeSlow) < 0.02f, "setting the pike slows you to 35%");
-            Check(Math.Abs(MathX.WrapPi(pikeA - ang)) < 0.2f, "the set pike turns to the nearest enemy on its own, whatever your aim");
-            Check(me.HbPokes > pokes0 && took > 0f && d1 > d0 + 60f, "the pike pokes the enemy and shoves it away from you");
-            Check(me.Combo == combo0, "Fire doesn't swing while the pike is set");
-            Check(clientSet, "the other screen sees the pike set");
-            for (int f = 0; f < 5; f++) { me.Pos = from; foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, new PlayerInput { AimAt = new V2(800f, 450f) }); } }
-            Check(!me.HbSet, "letting go of the key lifts the pike");
-        }
-        // Pike Lunge: letting go of the set pike drives it out along where it points (past the pokes' reach), once every LungeCd.
-        {
-            g.Enemies.Clear(); g.Bullets.Clear(); me.FireCd = 0f; me.HbLungeCd = 0f;
-            float ang = 1.0f;
-            var foe = Dummy(from + V2.FromAngle(ang) * 268f);  // past the pokes' 230 px, inside the lunge's 260 (plus its body)
-            int lunges0 = me.HbLunges, pokes0 = me.HbPokes;
-            float d0 = foe.Pos.DistanceTo(from), heldTook = 0f;
-            Action<int, bool> hold = (n, alt) => { for (int f = 0; f < n; f++) { me.Pos = from; queue.Clear(); foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), WeaponAction = alt } : new PlayerInput()); } } };
-            hold(40, true);
-            heldTook = foe.MaxHp - foe.Hp;
-            hold(30, false);
-            float took = foe.MaxHp - foe.Hp, d1 = foe.Pos.DistanceTo(from);
-            int lunges1 = me.HbLunges;
-            hold(2, true); hold(20, false);  // a quick tap again, inside the cooldown
-            Console.WriteLine("  pike lunge: held {0:0} dmg ({1} pokes), let go: {2} lunge, {3:0} dmg, pushed {4:0} -> {5:0} px; tap again: {6} lunge(s)",
-                heldTook, me.HbPokes - pokes0, lunges1 - lunges0, took - heldTook, d0, d1, me.HbLunges - lunges1);
-            float want = me.Weapon.Damage * me.Stats.DmgMult * Game.LungeMult;
-            Check(heldTook == 0f && lunges1 == lunges0 + 1 && Math.Abs(took - want) < 1f, "letting go of the pike lunges at the enemy it points to, past the pokes' reach (" + want.ToString("0") + ")");
-            Check(d1 > d0 + 40f, "the lunge shoves what it hits");
-            Check(me.HbLunges == lunges1, "a tap right after doesn't lunge again (cooldown)");
+            float heldTook = onLine.MaxHp - onLine.Hp;
+            run(1, new PlayerInput { AimAt = me.Pos + new V2(300f, 0f) });  // let go
+            float stun = 0f, at = 0f;
+            for (int f = 0; f < 60; f++)
+            {
+                run(1, new PlayerInput { AimAt = me.Pos + new V2(300f, 0f) });
+                if (onLine.Hp < onLine.MaxHp && at == 0f) at = (f + 1) * dt;
+                stun = Math.Max(stun, onLine.StunT);
+            }
+            float took = onLine.MaxHp - onLine.Hp, want = me.Weapon.Damage * me.Stats.DmgMult * Game.RendMult;
+            Console.WriteLine("  ground rend: speed {0:0} -> {1:0}; crack {2:0} px; held {3:0} dmg; let go: {4} rend, on the line {5:0} dmg after {6:0.00} s (stun {7:0.00} s), off it {8:0}; other screen dragging {9}",
+                walk, slowed, crackLen, heldTook, me.HbRends - rends0, took, at, stun, offLine.MaxHp - offLine.Hp, clientRend);
+            Check(Math.Abs(slowed / walk - Game.RendSlow) < 0.02f, "dragging the blade slows you to 70%");
+            Check(me.Combo == combo0, "Fire doesn't swing while the blade is dragged");
+            Check(clientRend, "the other screen sees the blade dragged");
+            Check(crackLen > 150f && heldTook == 0f, "the blade cuts a crack as you walk, and nothing is hit until you let go");
+            Check(me.HbRends == rends0 + 1 && Math.Abs(took - want) < 1f && at > Game.RendDelay - 0.05f, "letting go erupts the crack after its delay: once per enemy (" + want.ToString("0") + ")");
+            Check(stun > Game.RendStun - 0.1f, "the eruption stuns what it hits");
+            Check(offLine.Hp == offLine.MaxHp, "enemies off the crack are safe");
+            // a tap: a short straight rend along the aim; then the cooldown
+            g.Enemies.Clear(); me.Pos = from; me.HbRendCd = 0f;
+            var ahead = Dummy(from + new V2(100f, 0f));
+            run(1, new PlayerInput { AimAt = from + new V2(300f, 0f), WeaponAction = true });
+            run(1, new PlayerInput { AimAt = from + new V2(300f, 0f) });
+            run(50, new PlayerInput { AimAt = from + new V2(300f, 0f) });
+            int rends1 = me.HbRends;
+            run(1, new PlayerInput { AimAt = from + new V2(300f, 0f), WeaponAction = true });
+            bool again = me.HbRend;
+            run(1, new PlayerInput { AimAt = from + new V2(300f, 0f) });
+            Console.WriteLine("  ground rend tap: ahead took {0:0}; tap again inside the cooldown: dragging {1}, rends {2}", ahead.MaxHp - ahead.Hp, again, me.HbRends - rends1);
+            Check(ahead.Hp < ahead.MaxHp, "a tap rends a short straight line out along the aim");
+            Check(!again && me.HbRends == rends1, "a tap right after does nothing (cooldown)");
         }
         s[0].Leave(""); s[1].Leave("");
     }

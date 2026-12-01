@@ -937,7 +937,7 @@ namespace Arena
             if (LocalLanceHook(me, aimAt, pressed))
                 return;  // the Lance's Hook & Haul (Lance.cs)
             if (LocalHalberd(me, aimAt, pressed, released))
-                return;  // the Halberd's Set the Pike, held (Halberd.cs)
+                return;  // the Halberd's Ground Rend, held (Halberd.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
                 return;  // the Bulwark Barrier's Brace, held, and its bash and steps moving you (BulwarkBarrier.cs)
             LocalCenserTick(dt);    // Censer Cast's cooldown (Censer.cs)
@@ -1290,9 +1290,9 @@ namespace Arena
                 HostKusariWhirl(p, kind == WeaponAlt.WhirlOn);
                 return;
             }
-            if (kind == WeaponAlt.PikeOn || kind == WeaponAlt.PikeOff)
+            if (kind == WeaponAlt.RendOn || kind == WeaponAlt.RendOff)
             {
-                HostPike(p, kind == WeaponAlt.PikeOn);  // the Halberd's Set the Pike (Halberd.cs)
+                HostRend(p, kind == WeaponAlt.RendOn);  // the Halberd's Ground Rend (Halberd.cs)
                 return;
             }
             if (kind == WeaponAlt.BraceOn || kind == WeaponAlt.BraceOff)
