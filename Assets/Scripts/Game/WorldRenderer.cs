@@ -621,6 +621,8 @@ namespace Arena
                 DrawOathPick(p, t);  // Guardian's Oath waiting for you to click the ally to grab (GuardiansOathLook.cs)
             if (p.Id == game.MyId && game.OctoPickSlot >= 0)
                 DrawOctoPick(p, t);  // Octopus Familiar waiting for you to click a player (OctopusFamiliarLook.cs)
+            if (p.Id == game.MyId && game.AimPickSlot >= 0)
+                DrawAimPick(p, t);  // an ability's ghost at the cursor, waiting for the click (AimPickLook.cs)
             if (p.Id == game.MyId && game.WebPickSlot >= 0)
                 DrawWebPick(p, t);  // Mending Web waiting for you to click two walls (MendingWebLook.cs)
             if (p.Weapon.Id == WeaponId.DragonFangKunai && p.KunaiMarkT > 0f)  // the shadow kunai's mark: blink there with a double-tap

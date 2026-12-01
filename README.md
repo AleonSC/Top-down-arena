@@ -2345,6 +2345,7 @@ show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear
 | Alternative fire (Dragon Fang blink, Twin Fang, Sunlance, Hook & Haul, Shuriken's Great Star stance, Bo Staff shove, Kusarigama whirl) | Left Alt |
 | Swap weapon (a Soldier's second-slot Calling: Slug Breacher, Nano Sprayer, Rocket Pod) | E |
 | Ultimate | Q |
+| Aiming an ability | An ability that lands at your cursor (Bullet Rain, Meteor, Airstrike, Supply Drop...), goes to the player or enemy nearest it (Aeroaegis, Adrenaline, Sigil of Ruin, Poison Dart...) or carries you there (Leap Slam, Blink, Royal Dive...) shows a ghost first: its key brings up the ring, player, enemy or landing it would hit (a dash that slams shows the slam's ring too), with a dotted tether and its reach; **left click casts it there**, and **its key again, right click or Esc cancel** with nothing spent. The Knight banners, Kinetic Grasp, Telekinetic Crush and Possess aim on their first press; while they're out, their key releases them as before. Abilities round you or aimed along your facing still go off on the key. Settings → Gameplay → **Aim abilities first** (on by default) turns it off |
 | Interact: take your chest item (standing on it; B discards it), open a mystery door, shut a gate, open a room shop again, climb into or out of a Trojan Horse | F |
 | Gadget: tap to switch on / off, hold and let go to throw it where you aim (right click while holding cancels) | X |
 | Gadget wheel: hold to open, let go on a gadget to swap it into your hand | C |
