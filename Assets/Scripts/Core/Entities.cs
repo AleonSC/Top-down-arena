@@ -130,6 +130,7 @@ namespace Arena
         HeartDrops,
         HeartPulse,
         HeatDump,
+        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 3 Blood Bond, 4 Outpour, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
         Hemorrhage,
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,

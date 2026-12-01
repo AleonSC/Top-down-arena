@@ -1409,6 +1409,7 @@ static partial class Shot {
     SiegeBellScene();  // BELL=<s since the cast> [BELLCAP=1] (ShotSiegeBell.cs)
     ClotCrystalsScene();  // CLOTCRYSTALS=<s since the cast> [CRYCAP=1] [CRYHURT=<0-1>] (ShotClotCrystals.cs)
     BloodTotemScene();  // TOTEM=<s since the last plant> [TOTEMCAP=1] (ShotBloodTotem.cs)
+    HemomancerAltsScene();  // HEMOALT=pool|reel|bond|outpour|snap [HEMOALTT=<s after the press>] (ShotHemomancerAlts.cs)
     ChakraScene();  // CHAKRA=<s since the cast> [CHAKRACAP=1] (ShotChakra.cs)
     OctopusScene();  // OCTO=<s since the cast> [OCTOHP=<0-1>] or OCTOPICK=1 (ShotOctopus.cs)
     MendingWebScene();  // SPIDERWEB=<s since the cast> or SPIDERWEBPICK=1 (ShotMendingWeb.cs)
