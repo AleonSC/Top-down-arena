@@ -124,6 +124,14 @@ namespace Arena
                 botDodgeHoldT = 0f;
                 for (int i = 0; i < held.Length; i++)
                     held[i] = botHeldLast[i] = false;
+                if (BotDebugOn)
+                {
+                    BotDbg.Valid = true;
+                    BotDbg.Downed = true;
+                    BotDbg.Pos = me.Pos;
+                    BotDbg.Doing = "down: waiting for a revive";
+                    BotDbg.Threats.Clear();
+                }
                 return;
             }
 
@@ -170,6 +178,8 @@ namespace Arena
             BotDodge(me, sk, dt, anchor, pref, firing, parry, ref move, ref dodge, ref dodgeHeld);  // BotDodge.cs
 
             BotAbilities(me, held, target, downed, lowest, ref aimAt);
+            if (BotDebugOn)
+                NoteBotDebug(me, anchor, pref, routeWay, target, shootAt, downed, move, aimAt, firing, parry, dodge);  // BotDebug.cs
         }
 
         /// Who to go for (the boss, the team's Mark, the adds that protect it) and who to shoot at (something close, and only what the bot can see).
@@ -657,6 +667,12 @@ namespace Arena
             float hitR = me.Def.HitR;
             var ms = moveScene;
             ms.misjudge = NoticeThreats(me, sk, speed, T);
+            if (BotDebugOn)
+            {
+                BotDbg.Threats.Clear();  // (botThreats is shared by every bot in the process: copied now, while it's this bot's)
+                foreach (var b in botThreats)
+                    BotDbg.Threats.Add(b.Pos);
+            }
             ReadMoveScene(me, ms);
 
             V2 best = V2.Zero;
@@ -685,6 +701,8 @@ namespace Arena
                 float position = PlaceCost(me, ms, p, anchor, pref, stayNear, hitR) + HumanPlace(me, p);  // (out of a person's line of fire: walking only, not the dodge's choice; BotRoles.cs)
                 float steady = (dir - botMove).Length * 0.04f;  // don't jitter between equal options
                 float cost = d + position + steady;
+                if (BotDebugOn)
+                    NoteBotDir(c, d, cost);  // BotDebug.cs
                 if (cost < bestCost)
                 {
                     bestCost = cost;
@@ -693,6 +711,8 @@ namespace Arena
                 }
             }
             danger = bestDanger;
+            if (BotDebugOn)
+                BotDbg.Best = best.IsZero ? 8 : (int)Math.Round(((best.Angle % MathX.Tau + MathX.Tau) % MathX.Tau) / MathX.Tau * 8f) % 8;
             ScoreDodges(me, sk, ms, speed, anchor, pref, stayNear, hitR, lockedArea, bestDanger);  // BotDodge.cs
             return best;
         }

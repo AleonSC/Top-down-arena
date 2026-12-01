@@ -3097,7 +3097,7 @@ its fields the game's keys are off. Outside a run only VIEW and LABS show.
   game, and stay on top of upgrades they pick later; **Reset stats** goes back to what their upgrades give.
   Also **God mode** (takes no damage), **Full heal**, **Level up** (an extra upgrade pick) and **Max mastery**
   (every ability they have to mastery 5). Joining players can see everyone's stats but not change them.
-- **VIEW drawer:** **place traps** (host, in a run): pick Turret, Spike or Slow and a size, then click the arena to put one down (right click takes one away, **CLEAR** all of them); and a bot that plays for you. **LABS drawer:** the **Cell Editor** (walls, sleeper, trap and loot spots, and **set traps**: spike plates and slow fields dragged out in their shapes, turrets shown in the wall they go into) and the **UI Editor** (Docs/UiEditor.md): pick a screen (Wave cleared, Corner HUD, Upgrade picker, Shop, Lobby, Pause & settings), then drag and resize its parts (the tally's columns too), change its numbers, switches, words and tab order, and build your own boxes, panels, headers, text, keys, switches, dropdowns, fields, bars, tags and dividers, with live values (`{gold:n0}`, `{wave}`, `{hp%}`), a rule for when each shows (`break !solo`; on the Esc menu `main`, `settings`, `howto`, `records`, `quit` pick its window) and an action for keys, switches and dropdowns (Ready, Auto-ready, open the build map, the box's tabs, ...). **SAMPLE** shows the screen with made-up data (the Wave cleared window's players, statuses, pieces, chests and strip; the picker's cards; the shop's shelf; the pause menu or its Settings), **LIVE** edits the screen behind; **PLAY** lets you click through to try it. Arrows nudge (Shift 10), Del, Ctrl+Z / Y / C / V / D, H hides the panels, **?** lists the values, show words and actions. **SAVE** writes `UiEdits.txt`, which the game loads at start; `python3 Tools/UiEdits/fold.py` bakes it into every build.
+- **VIEW drawer:** **place traps** (host, in a run): pick Turret, Spike or Slow and a size, then click the arena to put one down (right click takes one away, **CLEAR** all of them); and a bot that plays for you. **LABS drawer:** the **Boss Lab** (below), the **Cell Editor** (walls, sleeper, trap and loot spots, and **set traps**: spike plates and slow fields dragged out in their shapes, turrets shown in the wall they go into) and the **UI Editor** (Docs/UiEditor.md): pick a screen (Wave cleared, Corner HUD, Upgrade picker, Shop, Lobby, Pause & settings), then drag and resize its parts (the tally's columns too), change its numbers, switches, words and tab order, and build your own boxes, panels, headers, text, keys, switches, dropdowns, fields, bars, tags and dividers, with live values (`{gold:n0}`, `{wave}`, `{hp%}`), a rule for when each shows (`break !solo`; on the Esc menu `main`, `settings`, `howto`, `records`, `quit` pick its window) and an action for keys, switches and dropdowns (Ready, Auto-ready, open the build map, the box's tabs, ...). **SAMPLE** shows the screen with made-up data (the Wave cleared window's players, statuses, pieces, chests and strip; the picker's cards; the shop's shelf; the pause menu or its Settings), **LIVE** edits the screen behind; **PLAY** lets you click through to try it. Arrows nudge (Shift 10), Del, Ctrl+Z / Y / C / V / D, H hides the panels, **?** lists the values, show words and actions. **SAVE** writes `UiEdits.txt`, which the game loads at start; `python3 Tools/UiEdits/fold.py` bakes it into every build.
   **Account rank** (PARTY drawer) sets this computer's rank without playing for it: **+1**, **+10**,
   **30**, **MAX** (1000) and **RESET** (rank 1). Cosmetics the new rank hasn't reached come off. **MAX** also
   unlocks everything (every Boss Hunt, every perk, all perk slots, the Wildcard; saved on the profile) and **RESET** locks it
@@ -3115,6 +3115,38 @@ bot does the same thing again too). Files are kept in the profile's `snapshots` 
 - Loading marks the run as dev-touched (no records), like god mode. Your BOT switch stays as it is.
 - Snapshots still load after code changes: a field that's gone is skipped and a new one keeps its current value (the
   sheet's note says how many). A renamed class can't load; the note says which.
+
+### Boss Lab (watch bots fight any boss)
+
+**BOSS LAB** (the main menu's bottom right, or F1 > LABS) sets up one boss fight with bots and starts it at once: no lobby,
+no waves before it. Plan: `Docs/BossLabWatch.md`.
+
+- **Setup:** any of the ten bosses (its live model in the scope), **after wave** 10-50 (builds, levels and boss health as
+  in Quick Play after that wave), **seats** 1-3 (each a role, class, weapon and first ability; click to cycle), **bot skill**
+  (Casual, Good, Expert), **fights** 1, x5, x10 or x25, and the **bot debug overlay** (the seat on screen, or every bot).
+  A seat set to **YOU** starts in your hands. Lab fights are never saved or counted in records.
+- **Watch and take over:** the lab bar at the top shows the boss's health, time and each seat (health, class, the danger
+  its bot sees). Click a seat (or **PgUp / PgDn**) to watch it: the camera and HUD follow it. **TAKE OVER** (**F10**) puts
+  that seat in your hands at any moment; **HAND BACK** gives it to its bot again. Watching another seat while you play
+  takes you with the view (the seat you left goes back to its bot).
+- **Speed:** pause, .5x, 1x, 2x, 4x, 8x (**-** / **=**, **Backspace** pauses, **.** steps one frame while paused).
+- **Bot debug overlay** (**DEBUG**, **Del**): over each bot, what it's doing ("attacking The Warden", "evading",
+  "lining up with the gate's door", "parrying a shot it can't step out of"...), the danger it sees and the shots it
+  noticed. On the arena: the 8 ways it scored (green safe to red dangerous; the one it took white with an arrow, a ring
+  for standing still), a ring on each shot it noticed, a dashed line to where it wants to be (a diamond), a red ring on
+  its target and a faint ring at the distance it keeps, its aim line, a green line to an ally it's going to revive, the
+  Warden gate door it's lining up with (gold), and a flashing ring as it parries or dodges.
+- **Heatmaps** (**End** cycles): where the seats **stood**, where they were **hit** (by damage) and where they went
+  **down**, on the arena floor in 40 px cells, blue to yellow to red. A batch adds up all its fights.
+- **Graphs** (**Insert**): health (the boss and each seat), each seat's boss damage a second (5 s average) and the danger
+  each bot saw, over the fight, with every down marked.
+- **End card:** won, lost or timed out (5 minutes), the fight's time, boss health left, team boss DPS and peak enemy
+  shots, then per seat: boss damage, DPS, damage taken, healing, downs and abilities used, and what hurt them most.
+  A batch shows its win rate, average fight, health left and downs a fight. **RESTART** (**Home**), the heatmap,
+  **GRAPHS**, **HIDE CARD** (the bar's **RESULTS** brings it back) and **SETUP** (**Esc** any time).
+- Tests: `run.sh 1 1 labwatch` (watching and taking over a seat, the debug record, samples and heatmaps); the command-line
+  lab is `run.sh 1 1 lab` below. Previews: `shot.sh x labsetup`, `LABALL=1 LABHEAT=1 LABGRAPHS=1 shot.sh x lab 20 25 3`
+  (`LABBOSS=<0-9>`, `LABEND=1`).
 
 ### Bots
 

@@ -9,7 +9,7 @@ namespace Arena
         public Role Role = Role.Dps;
         public Kit Kit = Kit.Soldier;
         public int Weapon, Ability;
-        public bool Human;  // seat 1 only: you play it yourself
+        public bool Human;  // you play this seat yourself (BossLab.SetHuman hands it over mid-fight)
     }
 
     public enum LabOutcome { Running, Won, Lost, TimedOut }
@@ -53,7 +53,11 @@ namespace Arena
         public string BossName = "";
         public readonly Dictionary<int, LabPlayerStats> Stats = new Dictionary<int, LabPlayerStats>();
         public int PeakBullets;
+        public readonly LabRecord Record = new LabRecord();  // samples, spots, hits and downs for the graphs and heatmaps (BossLabRecord.cs)
+        public bool BotDebug;  // fill each bot's BotDbg every step (the Unity lab's overlay, BotDebug.cs)
         bool prepared, bossSeen;
+        float sampleT;
+        readonly Dictionary<int, bool> wasDown = new Dictionary<int, bool>();
         Random rng;
 
         public EnemyType Boss => Quick ? QuickBoss : BossSchedule.Campaign.BossAt(Wave);
@@ -76,6 +80,9 @@ namespace Arena
             PeakBullets = 0;
             prepared = bossSeen = false;
             Stats.Clear();
+            Record.Clear();
+            wasDown.Clear();
+            sampleT = 0f;
             host.AutoStart = PlayerCount;
             host.StartWave = -Wave;  // (negative: the boss after that wave, Game.ReadStart)
             var s0 = Seats[0];
@@ -95,6 +102,7 @@ namespace Arena
             host.Game.BotLevel = s0.Human ? BotSkill.Off : Skill;
             host.Game.BotRerolls = false;
             host.Game.DamageEvent = OnDamage;
+            host.Game.BotDebugOn = BotDebug;
             for (int i = 1; i < PlayerCount; i++)
             {
                 var c = new Session();
@@ -102,7 +110,13 @@ namespace Arena
                 c.Game.Bot = true;
                 c.Game.BotLevel = Skill;
                 c.Game.BotRerolls = false;
+                c.Game.BotDebugOn = BotDebug;
                 var s = Seats[i];
+                if (s.Human)
+                {
+                    c.Game.Bot = false;
+                    c.Game.BotLevel = BotSkill.Off;
+                }
                 c.Join("127.0.0.1", port, "Bot " + (i + 1), s.Role, s.Weapon, s.Ability, s.Kit);
                 Clients.Add(c);
             }
@@ -121,6 +135,7 @@ namespace Arena
             if (Host != null)
             {
                 Host.Game.DamageEvent = null;
+                Host.Game.BotDebugOn = false;
                 Host.Game.Unrecorded = false;
                 Host.Game.Bot = false;
                 Host.Game.BotLevel = BotSkill.Off;
@@ -132,6 +147,73 @@ namespace Arena
         }
 
         public bool Active => Host != null;
+
+        /// Every seat's session in seat order: the host first, then the clients as they were made.
+        public Session SessionOf(int seat) => seat == 0 ? Host : seat - 1 < Clients.Count ? Clients[seat - 1] : null;
+        public int SeatCount => Host == null ? 0 : 1 + Clients.Count;
+
+        /// The seat a player id sits in (-1 when it's nobody's).
+        public int SeatOf(int playerId)
+        {
+            for (int i = 0; i < SeatCount; i++)
+                if (SessionOf(i).MyId == playerId)
+                    return i;
+            return -1;
+        }
+
+        /// Is a person playing this seat (its bot off)?
+        public bool IsHuman(int seat)
+        {
+            var s = SessionOf(seat);
+            return s != null && !s.Game.Bot;
+        }
+
+        /// Hand a seat to you (human) or back to its bot, at any moment of the fight.
+        public void SetHuman(int seat, bool human)
+        {
+            var s = SessionOf(seat);
+            if (s == null)
+                return;
+            s.Game.Bot = !human;
+            s.Game.BotLevel = human ? BotSkill.Off : Skill;
+            if (seat < Seats.Count)
+                Seats[seat].Human = human;
+        }
+
+        /// Turn the bots' debug record on or off for every seat (BotDebug.cs).
+        public void SetBotDebug(bool on)
+        {
+            BotDebug = on;
+            for (int i = 0; i < SeatCount; i++)
+                SessionOf(i).Game.BotDebugOn = on;
+        }
+
+        /// One fixed step for every seat but `skip` (the one the caller steps itself, with your input): network, then simulation.
+        public void StepOthers(Session skip, float dt)
+        {
+            for (int i = 0; i < SeatCount; i++)
+            {
+                var s = SessionOf(i);
+                if (s == skip)
+                    continue;
+                s.Poll();
+                s.Game.FixedStep(dt, new PlayerInput());
+            }
+        }
+
+        /// The per-frame update for every seat but `skip`; only the seat on screen makes sounds.
+        public void UpdateOthers(Session skip, float dt)
+        {
+            for (int i = 0; i < SeatCount; i++)
+            {
+                var s = SessionOf(i);
+                if (s == skip)
+                    continue;
+                s.Game.Update(dt);
+                s.Game.Sounds.Clear();
+                s.Game.MasteryToasts.Clear();
+            }
+        }
 
         /// Network and simulation for the bot seats (the host is stepped by whoever owns it).
         public void StepClients(float dt)
@@ -202,6 +284,8 @@ namespace Arena
                 st.Downs = p.Run.Downs;
                 st.Abilities = p.Run.AbilitiesUsed;
             }
+            if (bossSeen)
+                RecordStep(g, dt);
 
             if (g.State == MatchState.GameOver)
                 Outcome = LabOutcome.Lost;
@@ -222,6 +306,40 @@ namespace Arena
             float had;
             st.TakenFrom.TryGetValue(source, out had);
             st.TakenFrom[source] = had + amount;
+            if (bossSeen && amount > 0f)
+                Record.Hits.Add(new LabMark { Seat = SeatOf(p.Id), Pos = p.Pos, T = FightTime, Amount = amount, Source = source });
+        }
+
+        /// Samples for the graphs every LabRecord.Every seconds, and the spots and downs for the heatmaps.
+        void RecordStep(Game g, float dt)
+        {
+            foreach (var p in g.Players.Values)
+            {
+                bool was;
+                wasDown.TryGetValue(p.Id, out was);
+                if (p.Downed && !was)
+                    Record.Downs.Add(new LabMark { Seat = SeatOf(p.Id), Pos = p.Pos, T = FightTime, Amount = 1f, Source = "down" });
+                wasDown[p.Id] = p.Downed;
+            }
+            sampleT -= dt;
+            if (sampleT > 0f)
+                return;
+            sampleT += LabRecord.Every;
+            int n = SeatCount;
+            var smp = new LabSample { T = FightTime, BossHp = BossHpFrac, Hp = new float[n], Dmg = new float[n], Danger = new float[n] };
+            for (int i = 0; i < n; i++)
+            {
+                var s = SessionOf(i);
+                Player p;
+                if (!g.Players.TryGetValue(s.MyId, out p))
+                    continue;
+                smp.Hp[i] = p.Downed ? 0f : Math.Max(0f, p.Hp) / Math.Max(1f, p.MaxHp);
+                smp.Dmg[i] = p.Run.BossDamage;
+                smp.Danger[i] = s.Game.Bot ? s.Game.BotDanger : 0f;
+                if (!p.Downed)
+                    Record.Spots.Add(new LabMark { Seat = i, Pos = p.Pos, T = FightTime, Amount = 1f });
+            }
+            Record.Samples.Add(smp);
         }
 
         /// The upgrades, legendaries, weapon mods and ability mastery a player would have by this wave.

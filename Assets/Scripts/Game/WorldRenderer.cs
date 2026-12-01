@@ -94,6 +94,7 @@ namespace Arena
                 Line(new V2(AW - 2, 2), new V2(AW - 2, AH - 2), 3f, border);
             }
             DrawMapFold();  // the Campaign's map reset: the old rooms fold into the hub (MapResetLook.cs)
+            DrawLabHeat();  // the Boss Lab's heatmap on the floor (BossLabLook.cs)
 
             DrawJuiceFloor();  // scorch marks and shot trails (Juice.cs)
             DrawFrostNovaGround();  // Frost Nova's cracks and frosted ground, under everything (FrostNovaLook.cs)
@@ -123,6 +124,7 @@ namespace Arena
 
             if (!ViewOwnsAim && !ViewOverlaysInWorld)  // (first person: none of it; 3D: drawn above, Views/ViewMode.cs)
                 DrawPlayerOverlays(t, MouseArena(), aimLine);  // the aim line, and each weapon's pips, meters and charges
+            DrawLabWorld(t);  // the Boss Lab: each bot's plan (BossLabLook.cs)
 
             // Crosshair
             V2 m = ViewCrosshair();  // (first person: the middle of the screen, Views/ViewMode.cs)
