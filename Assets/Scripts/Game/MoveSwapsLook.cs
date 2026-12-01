@@ -28,6 +28,39 @@ namespace Arena
             GlowDisc(p.Disp, r * 1.6f, ink, 0.18f * k);
         }
 
+        /// The Maelstrom: while held, a faint field ring with dashes drifting inward, a pink core, and the caught shots circling
+        /// you (each a glowing orb with a short trail); with shots held and the key let go nothing is drawn (they've flown).
+        void DrawMaelstrom(Player p, float t)
+        {
+            var mc = Game.MaelstromInk;
+            float pull = Game.MaelstromPull;
+            Arc(p.Disp, pull, 1.2f, mc.WithAlpha(0.22f), 48);
+            for (int i = 0; i < 10; i++)  // dashes drifting in toward you
+            {
+                float f = Mathf.Repeat(t * 0.9f + i * 0.1f, 1f);
+                float a = i * MathX.Tau / 10f + t * 0.4f;
+                float r = pull - (pull - Game.MaelstromCatch) * f;
+                V2 d = V2.FromAngle(a);
+                Line(p.Disp + d * r, p.Disp + d * (r - 8f), 1.5f, mc.WithAlpha(0.5f * (1f - f) + 0.1f));
+            }
+            Arc(p.Disp, Game.MaelstromCatch, 2f, mc.Mix(Rgba.White, 0.3f).WithAlpha(0.6f), 32);
+            int n = p.MaelstromN;
+            float orbit = Game.MaelstromCatch + 8f;
+            for (int i = 0; i < n; i++)  // the caught shots, circling: a comet tail, a glow, a white-hot core
+            {
+                float a = t * 5f + i * MathX.Tau / Mathf.Max(1, n);
+                V2 at = p.Disp + V2.FromAngle(a) * orbit;
+                for (int k = 1; k <= 4; k++)
+                {
+                    V2 back = p.Disp + V2.FromAngle(a - k * 0.12f) * orbit;
+                    Circle(back, 5f - k, mc.WithAlpha(0.5f - k * 0.1f), 8);
+                }
+                GlowDisc(at, 13f, mc, 0.45f);
+                Circle(at, 5f, mc.Mix(Rgba.White, 0.4f), 12);
+                Circle(at, 2.5f, Rgba.White, 8);
+            }
+        }
+
         /// The Bubble: a soft dome round you, its rim brighter where it's thin, with slow ripples; the gauge runs round the
         /// whole rim and blinks red when nearly gone.
         void DrawBubble(Player p, float t)

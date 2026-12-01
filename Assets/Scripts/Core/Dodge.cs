@@ -69,6 +69,18 @@ namespace Arena
             }
             if (!pressed || dodgeCd > 0f || me.Downed || me.StunT > 0f || me.StandOn || Seated(me) || TankOn(me) || ArmOn(me) || Riding(me) || ApAway(me) || PsOn(me) || DashT > 0f || HoldControls || Paused || KatanaStriking)
                 return;
+            if (me.Stats.Dodge == DodgeKind.Grapple)
+            {
+                // Grapple (Grapple.cs): a hook instead of the dash; no sprint, no wall kick.
+                dodgeCd = DodgeCdOf(me);
+                kickFreeT = 0f;
+                kickDash = false;
+                Dodges++;
+                DodgeFrom = me.Pos;
+                SprintT = 0f;
+                LocalGrapple(me);
+                return;
+            }
             if (me.Stats.Dodge == DodgeKind.PhaseShift)
             {
                 // Phase Shift (MoveSwaps.cs): no dash and no wall kick; holding on still sprints.

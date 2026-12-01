@@ -438,6 +438,7 @@ namespace Arena
                     b.Vel = b.Vel.Rotated(b.AngVel * dt);
                 if (b.Homing > 0f)
                     Steer(b, dt);
+                BendToMaelstroms(b, dt);  // the Maelstrom card (host only: Magnet.cs)
                 if (b.Senbon)
                     SteerSenbon(b, dt);  // a Senbon Seekers needle (host only: SenbonSeekers.cs)
                 else if (b.Crane)
@@ -921,8 +922,10 @@ namespace Arena
             if (ArmStops(p, b))
                 return true;  // Iron Armadillo: shots ricochet off the shell (IronArmadillo.cs)
             if (BubbleStops(p, b))
-                return true;  // the Bubble: a shot that crawls through the dome to you hits it instead (MoveSwaps.cs)
-            if (p.ParryActive && !Bubbled(p) && InParryArc(p, b.Pos, b.Radius))
+                return true;
+            if (MaelstromCatches(p, b))
+                return true;  // the Maelstrom: caught, it circles you (Maelstrom.cs)  // the Bubble: a shot that crawls through the dome to you hits it instead (MoveSwaps.cs)
+            if (p.ParryActive && p.Stats.Parry == ParryKind.Shield && InParryArc(p, b.Pos, b.Radius))
             {
                 // The parry stops anything in front of it, even shots barriers can't.
                 scratchIds.Add(b.Id);
