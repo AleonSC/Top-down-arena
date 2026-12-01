@@ -8,7 +8,8 @@ namespace Arena
     /// leaves, then re-forms; for the slam it is raised, driven into the floor ahead and left there before re-forming. The thrown
     /// hammer is Thunderhead (DrawStormHammer, WorldShots.cs: a big steel hammer with a storm cloud trail and forks to the floor).
     /// The slam's shockwave is Pulse (FxKind.HammerSlam: a bright ring crawling with forks over a disc of static, a flash, a crater
-    /// and cracks that cool), drawn in two passes: DrawHammerSlamFx (solid) and DrawHammerGlow (additive).
+    /// and cracks that cool), drawn in three passes: DrawStormSlamFloor (crater and cracks, under everything), DrawHammerSlamFx
+    /// (chips) and DrawHammerGlow (additive).
     public partial class ArenaApp
     {
         static readonly Rgba HammerBlue = new Rgba(0.49f, 0.75f, 1f), HammerHot = new Rgba(0.91f, 0.96f, 1f);
@@ -196,8 +197,16 @@ namespace Arena
 
         // --- Pulse: the slam's shockwave ------------------------------------------------------------------------
 
-        /// FxKind.HammerSlam's solid layer: the crater, the cracks that cool from white to dark, flying chips.
-        void DrawHammerSlamFx(Effect fx)
+        /// FxKind.HammerSlam's floor marks (the crater, the cracks that cool from white to dark), drawn in the floor pass
+        /// (WorldRenderer.DrawArenaContents) so players, enemies and props stand on them.
+        void DrawStormSlamFloor()
+        {
+            foreach (var fx in FxOf(FxKind.HammerSlam))
+                if (fx.Kind == FxKind.HammerSlam)
+                    DrawStormSlamCracks(fx);
+        }
+
+        void DrawStormSlamCracks(Effect fx)
         {
             float a = fx.T, cool = Mathf.Clamp01(a / 2.2f), life = 1f - Mathf.Clamp01((a - 1.9f) / 0.5f);
             V2 c = fx.Pos;
@@ -215,8 +224,15 @@ namespace Arena
                     prev = pt;
                 }
             }
+        }
+
+        /// FxKind.HammerSlam's solid layer over the world: the chips thrown up (the crater and cracks are DrawStormSlamFloor).
+        void DrawHammerSlamFx(Effect fx)
+        {
             if (!fxOn)
                 return;
+            float a = fx.T;
+            V2 c = fx.Pos;
             for (int d = 0; d < 14 && a < 0.9f; d++)                                      // chips thrown up
             {
                 float da = Rand(d) * MathX.Tau, sp = 70f + Rand(d + 3f) * 150f;
