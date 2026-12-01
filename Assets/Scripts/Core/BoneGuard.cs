@@ -24,7 +24,7 @@ namespace Arena
     public partial class Game
     {
         public const int BoneSkelBase = 3, BoneHitsPerSkel = 6;
-        public const float BoneChainWindow = 0.8f, BoneRecover = 0.2f, BoneCrushKnock = 60f, BoneCrushReach = 10f;
+        public const float BoneChainWindow = 0.8f, BoneRecover = 0.2f, BoneCrushKnock = 60f;
         public static readonly float[] BoneStepDur = { 0.3f, 0.3f, 0.42f };   // each step's swing, s
         public static readonly float[] BoneStepLand = { 0.45f, 0.45f, 0.62f }; // when in it the hit lands (a fraction)
         public static readonly float[] BoneStepNext = { 0.8f, 0.8f, 0.95f };   // when the next press counts (a fraction)
@@ -87,7 +87,7 @@ namespace Arena
             p.ComboT = dur + BoneChainWindow;
             p.FireCd = dur * BoneStepNext[i] / FireRate(p);
             bool crush = step == 3;
-            var s = NewSwing(p, aim, w.Reach + (crush ? BoneCrushReach : 0f), BoneStepArc[i], w.Damage * dmg * BoneStepMult[i]);
+            var s = NewSwing(p, aim, w.Reach, BoneStepArc[i], w.Damage * dmg * BoneStepMult[i]);
             s.Delay = dur * BoneStepLand[i];
             s.NoFx = true;  // the step's own effect draws it
             s.NoCut = true;  // a club, not a blade
