@@ -167,6 +167,7 @@ namespace Arena
         /// applied, in host-clock seconds) skips snapshots until they catch up, so a slow link shows a fresh state a
         /// moment late instead of a queue of stale ones seconds late. Generous enough for a 250 ms round trip.
         public const float SnapAckLag = 0.3f;
+        public static bool SnapAckSkip = true;  // (off in the sim tests, which step the host alone and read a guest only when they check it)
         readonly Dictionary<int, float> snapAcked = new Dictionary<int, float>();   // host: per guest, the clock they last acknowledged
         readonly Dictionary<int, float> snapSentAt = new Dictionary<int, float>();  // host: per guest, the clock of the last snapshot sent to them
         float snapClockSeen;  // a guest: the clock of the last snapshot applied, sent back with each input
@@ -176,7 +177,7 @@ namespace Arena
         internal bool SnapshotBehind(int peer)
         {
             float acked, sent;
-            if (snapAcked.TryGetValue(peer, out acked) && acked > 0f && snapSentAt.TryGetValue(peer, out sent) && sent - acked > SnapAckLag)
+            if (SnapAckSkip && snapAcked.TryGetValue(peer, out acked) && acked > 0f && snapSentAt.TryGetValue(peer, out sent) && sent - acked > SnapAckLag)
                 return true;
             snapSentAt[peer] = hostClock;
             return false;

@@ -150,6 +150,7 @@ static partial class Program
 
         // 6c. A guest whose link falls behind (they stop taking snapshots in) is skipped once they're 0.3 s behind, so
         // the snapshots don't pile up in the system's send buffer; they get them again as soon as they catch up.
+        Game.SnapAckSkip = true;
         port = nextPort++;
         h = HostAs(new Session { AutoStart = 2, StartWave = 1 }, port, true, "Host", Role.Tank);
         a = JoinAs(port, true, "A", Role.Dps);
@@ -169,6 +170,7 @@ static partial class Program
         Console.WriteLine("  snapshot bytes a second: keeping up {0}, stalled {1}, caught up {2}", keptUp, stalled, caughtUp);
         Check(keptUp > 0 && stalled < keptUp * 0.5f && caughtUp > keptUp * 0.7f,
             "a guest behind on their link skips snapshots until they catch up (not a queue of stale ones), then gets them again");
+        Game.SnapAckSkip = false;
 
         // 6d. Lag compensation: a new enemy shot is drawn one round trip ahead on a guest's screen (where the host will judge
         // it against the guest's position), at most ShotLeadMax; a player's own shots aren't moved.
