@@ -125,14 +125,14 @@ namespace Arena
         // Each phase's loop of turns (seconds). A Rest is a breather between mechanics.
         static readonly WardenTurn[][] StageTurns =
         {
-            new[] { WardenTurn.Rings, WardenTurn.Rest, WardenTurn.Spiral, WardenTurn.Rest, WardenTurn.Fan, WardenTurn.Rest, WardenTurn.Light, WardenTurn.Rest },
+            new[] { WardenTurn.Rings, WardenTurn.Rest, WardenTurn.Fan, WardenTurn.Rest, WardenTurn.Light, WardenTurn.Rest, WardenTurn.Spiral, WardenTurn.Rest },
             new[] { WardenTurn.Cross, WardenTurn.Rest, WardenTurn.Gas, WardenTurn.Rest },
             new[] { WardenTurn.Rioters, WardenTurn.Rest, WardenTurn.Charge, WardenTurn.Rest },
             new[] { WardenTurn.LastStand },
         };
         static readonly float[][] StageTimes =
         {
-            new[] { 5f, 1f, 6f, 1f, 4f, 2f, 18f, 1f },  // the fast fan last, so the arena is clear when the light comes on; the light hunts for 18 s
+            new[] { 5f, 1f, 4f, 2f, 18f, 1f, 6f, 1f },  // the light early (12 s in), so a strong party still sees it before the Lockdown; the fast fan just before it, so the arena is clear when it comes on; it hunts for 18 s
             new[] { 12f, 2f, 8f, 2f },
             new[] { 10f, 1f, ChargeWarn + ChargeLength / ChargeSpeed + 0.3f, 1f },
             new[] { 999f },

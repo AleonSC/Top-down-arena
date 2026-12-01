@@ -39,7 +39,7 @@ namespace Arena
         {
             switch (t)
             {
-                case EnemyType.Warden: return 2.5f;         // the Warden (was 4: 273 s for a duo in a recorded run)
+                case EnemyType.Warden: return 3.25f;        // the Warden (was 2.5: a duo of Good bots left the Count at ~22 s, before its searchlight could play)
                 case EnemyType.HiveQueen: return 2.5f;    // (was 3.5: also 273 s)
                 case EnemyType.ReaperOfDusk:
                 case EnemyType.ReaperOfDawn:
