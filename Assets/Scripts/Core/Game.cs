@@ -1829,7 +1829,6 @@ namespace Arena
             TickCoins(dt);  // Coins.cs
             TickGadgets(dt);  // Gadgets.cs
             TickDevSpawners(dt);  // DevSpawners.cs: the F1 dock's enemy spawners
-            TickBossBarrels(dt);  // Props.cs: health barrels dropping into boss fights
             TickProps(dt);    // Props.cs: fuses, smashed health barrels, opened chests, breaks
             MoveBullets(dt * WorldRate);
             Collide();
