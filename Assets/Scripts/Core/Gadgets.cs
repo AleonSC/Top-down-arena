@@ -337,7 +337,10 @@ namespace Arena
                     if (p.Pos.CloserThan(g.Pos, p.Def.BodyR + GadgetGrabR))
                     {
                         GiveGadgetUses(p, g.Kind, g.Left, g.Uses);
-                        BroadcastFx(FxKind.Ring, g.Pos, new Rgba(0.95f, 0.3f, 0.3f), 24f, 0.3f, g.Flying ? Sfx.PickupBig : Sfx.Pickup);  // (dropped or thrown later, it's anyone's: DropHeldGadget)
+                        if (g.Owner != 0)
+                            PickupFx(p, FxKind.Ring, g.Pos, new Rgba(0.95f, 0.3f, 0.3f), 24f, 0.3f, Sfx.Pickup);  // (your own copy: only you hear it, GameNet.cs)
+                        else
+                            BroadcastFx(FxKind.Ring, g.Pos, new Rgba(0.95f, 0.3f, 0.3f), 24f, 0.3f, g.Flying ? Sfx.PickupBig : Sfx.Pickup);  // (dropped or thrown later, it's anyone's: DropHeldGadget)
                         taken = g.Id;
                         break;
                     }

@@ -2961,6 +2961,31 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("PICKOWN") != null)  // PICKOWN=1: per-player pickups (Docs/RoundFlow.md step 3): every other one is a teammate's copy (hidden); use 2 players
         foreach (var co in host.Game.Coins.Values) co.Owner = co.Id % 2 == 0 ? me.Id + 1 : me.Id;
     }
+    if (Environment.GetEnvironmentVariable("COINPILE") != null) {
+      // COINPILE=raw|merged: the gold from a dozen kills lying round you; merged: after it has condensed (Core/Coins.cs MergeCoins). Mode hud.
+      host.Game.Enemies.Clear(); host.Game.Bullets.Clear(); host.Game.Bot = false; host.Game.Coins.Clear();
+      me.Pos = me.Disp = new V2(640f, 600f);
+      var crng = new System.Random(7);
+      int cid = 9000;
+      for (int k = 0; k < 14; k++) {
+        var at = new V2(420f + (float)crng.NextDouble() * 520f, 300f + (float)crng.NextDouble() * 200f);
+        int gold = 4 + crng.Next(14);
+        for (int n = 0; gold > 0; ) {
+          int v = ++n >= Game.MaxCoinsPerKill ? gold : gold >= 5 ? 5 : 1;
+          gold -= v;
+          var q = at + V2.FromAngle((float)crng.NextDouble() * 6.283f) * (8f + 14f * (float)crng.NextDouble());
+          host.Game.Coins[++cid] = new Coin { Id = cid, Value = v, Owner = me.Id, Pos = q, Disp = q };
+        }
+      }
+      if (Environment.GetEnvironmentVariable("COINPILE") == "merged") {
+        var merge = typeof(Game).GetMethod("MergeCoins", BindingFlags.NonPublic | BindingFlags.Instance);
+        for (int k = 0; k < 6; k++) {
+          foreach (var co in host.Game.Coins.Values) co.Rest = 5f;
+          merge.Invoke(host.Game, null);
+        }
+        foreach (var co in host.Game.Coins.Values) co.Disp = co.Pos;
+      }
+    }
     if (Environment.GetEnvironmentVariable("BLOODFLOOR") != null) {
       // BLOODFLOOR=<0-1>: you as a DPS Hemomancer at that share of health, for the blood floor's tick on the health bars
       // (Game/HealthBars.cs DrawBloodFloor; 0.2: at the floor). Mode hud, 2 players (the teammate a Hemomancer too).

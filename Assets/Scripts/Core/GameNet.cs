@@ -136,6 +136,29 @@ namespace Arena
             session.Broadcast(Proto.End(w));
         }
 
+        /// A pickup's flash and sound for the player who took it only (owner Dec 2026: no hearing your teammates' pickups; their
+        /// copies are hidden from you anyway, Coins.cs MinePickup): played here if it's you, sent to them alone if they're a guest.
+        void PickupFx(Player p, FxKind kind, V2 pos, Rgba color, float radius, float dur, Sfx sound)
+        {
+            if (p.Id == MyId)
+            {
+                AddFx(kind, pos, color, radius, dur);
+                Sounds.Add(sound);
+                return;
+            }
+            if (p.IsBot || !session.HasPeers)
+                return;
+            var w = Proto.Begin(Msg.Fx);
+            w.Write((ushort)kind);
+            w.Write(pos);
+            w.Write(pos);
+            w.Write(color);
+            w.Write(radius);
+            w.Write(dur);
+            w.Write((ushort)sound);
+            session.SendTo(p.Id, Proto.End(w));
+        }
+
         readonly List<int> upgradesRead = new List<int>();  // reused by Msg.Upgrades: the cards read, checked before any is applied
 
         MemoryStream snapBuf;  // reused by SendSnapshot: no new stream 20 times a second (not kept in a run save: RunSnapshot.Skip)

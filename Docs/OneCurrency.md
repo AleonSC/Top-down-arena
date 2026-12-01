@@ -1,6 +1,6 @@
 # One currency: vectors pay for everything
 
-Status: **step 1 built** (Dec 1, 2026; protocol 593). Steps 2-4 to do. Gold (coins) goes away and **vectors** become the only currency in every mode.
+Status: **step 1 built** (Dec 1, 2026; protocol 594). Steps 2-4 to do. Gold (coins) goes away and **vectors** become the only currency in every mode.
 
 ## The owner's decisions (Dec 1, 2026)
 
@@ -37,7 +37,7 @@ What goes:
 
 ## Steps
 
-1. **Core economy** (built): `Player.Gold` and `Player.VectorCap` are gone; every gold source and sink pays `Player.Vectors` at the numbers above (`Game.GoldToVectors` for old saves: an old `gold` line loads as vectors ÷ 2.5, `SeatSave.LegacyGold`). The cap, the FULL look, Deep Inkwell, the vector pack and the every-8th-kill pickup are removed. Protocol 593. The money words in the UI still say gold in places (step 3).
+1. **Core economy** (built): `Player.Gold` and `Player.VectorCap` are gone; every gold source and sink pays `Player.Vectors` at the numbers above (`Game.GoldToVectors` for old saves: an old `gold` line loads as vectors ÷ 2.5, `SeatSave.LegacyGold`). The cap, the FULL look, Deep Inkwell, the vector pack and the every-8th-kill pickup are removed. Protocol 594. The money words in the UI still say gold in places (step 3).
 2. **Pickups**: `ChestKind.Gold` folds into `Vector`. `Coin` is always a vector (`Coin.Vec` goes away). Drops use the vector tile look. `CoinLook.cs` is retired. The minimap dots turn cyan. The loot sweep says "+n VECTORS COLLECTED".
 3. **UI and text**: every "GOLD" label, price tag and wallet tile reads VECTORS (shop, HUD modes, Inventory, wave box, Chests tab, Bazaar rules, wiki, tutorial), plus README and Glossary. Before/after previews from `Tools/Preview/uishots.sh`.
 4. **Balance**: rerun the `vecbal` report and the bot runs, then tune drops and prices if runs end rich or poor.

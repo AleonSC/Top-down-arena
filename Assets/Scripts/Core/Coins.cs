@@ -11,7 +11,11 @@ namespace Arena
         public int Owner;  // the player this copy is for (Docs/RoundFlow.md step 3: every player gets their own copy of a drop); 0: anyone's
         public bool Vec;  // a vector pickup (small: VectorDropSmall, big from elites and bosses: VectorDropBig), not gold
         public V2 Pos, Disp;
-        public float Radius => Vec ? (Value >= VectorDropBigAt ? 11f : Value <= 2 ? 6f : 8f) : Value >= 5 ? 7f : 5f;
+        /// Host only (not sent): how long it has lain still, and whether something drew it in this tick (Coins.cs MergeCoins).
+        public float Rest;
+        /// Gold coins grow as they condense (MergeCoins): 1, 5, 10+, 25+, 60+.
+        public float Radius => Vec ? (Value >= VectorDropBigAt ? 11f : Value <= 2 ? 6f : 8f)
+            : Value >= 60 ? 17f : Value >= 25 ? 13.5f : Value >= 10 ? 10.5f : Value >= 5 ? 7f : 5f;
         public const int VectorDropBigAt = 12;
     }
 
@@ -28,6 +32,11 @@ namespace Arena
         /// 1 time in VectorDropChance, an elite 1 in 8 (a big one), a boss always (a big one). It never despawns.
         public const int VectorDropSmall = 6, VectorDropBig = 12, VectorDropChance = 60;
         readonly List<int> scratchCoinsGone = new List<int>();
+        /// Gold coins of one owner that have lain still CoinMergeRest seconds condense into one when within CoinMergeRange
+        /// (owner Dec 2026: the floor got overloaded late in a run), checked every CoinMergeEvery seconds.
+        public const float CoinMergeRange = 26f, CoinMergeRest = 1.2f, CoinMergeEvery = 0.25f;
+        float coinMergeT;
+        readonly Dictionary<long, Coin> coinCells = new Dictionary<long, Coin>();
         readonly List<int> lootOwners = new List<int>();
 
         /// Host: who a drop is copied for (Docs/RoundFlow.md step 3): every player gets a full copy of each coin, vector pickup, health
@@ -162,7 +171,11 @@ namespace Arena
                             (nearest == null || p.Pos.DistanceSq(c.Pos) < nearest.Pos.DistanceSq(c.Pos)))
                             nearest = p;
                 if (nearest == null)
+                {
+                    c.Rest += dt;
                     continue;
+                }
+                c.Rest = 0f;
                 V2 to = nearest.Pos - c.Pos;
                 c.Pos += to.LimitLength((pulled ? MagnetPull : 280f) * dt);
                 if (to.Length < nearest.Def.BodyR + c.Radius)
@@ -173,19 +186,67 @@ namespace Arena
             }
             foreach (int id in gone)
                 Coins.Remove(id);
+            if ((coinMergeT += dt) >= CoinMergeEvery)
+            {
+                coinMergeT = 0f;
+                MergeCoins();
+            }
         }
+
+        /// Host: gold coins of the same owner lying still near each other become one coin worth both (the older one stays,
+        /// moved to their weighted middle). Buckets by cell, so a pass is linear in the coins.
+        void MergeCoins()
+        {
+            var cells = coinCells;
+            cells.Clear();
+            var gone = scratchCoinsGone;
+            gone.Clear();
+            float rr = CoinMergeRange * CoinMergeRange;
+            foreach (var c in Coins.Values)
+            {
+                if (c.Vec || c.Rest < CoinMergeRest)
+                    continue;
+                int cx = (int)Math.Floor(c.Pos.X / CoinMergeRange), cy = (int)Math.Floor(c.Pos.Y / CoinMergeRange);
+                Coin into = null;
+                for (int dx = -1; dx <= 1 && into == null; dx++)
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        Coin o;
+                        if (cells.TryGetValue(CoinCell(c.Owner, cx + dx, cy + dy), out o) && o.Pos.DistanceSq(c.Pos) <= rr)
+                        {
+                            into = o;
+                            break;
+                        }
+                    }
+                if (into == null)
+                {
+                    long key = CoinCell(c.Owner, cx, cy);
+                    if (!cells.ContainsKey(key))
+                        cells[key] = c;
+                    continue;
+                }
+                float w = c.Value / (float)(c.Value + into.Value);
+                into.Pos += (c.Pos - into.Pos) * w;
+                into.Value += c.Value;
+                gone.Add(c.Id);
+            }
+            foreach (int id in gone)
+                Coins.Remove(id);
+        }
+
+        static long CoinCell(int owner, int cx, int cy) => ((long)owner << 40) ^ ((long)(cx & 0xFFFFF) << 20) ^ (uint)(cy & 0xFFFFF);
 
         void TakeCoin(Player p, Coin c)
         {
             if (c.Vec)
             {
                 AddVectors(p, c.Value);
-                BroadcastFx(FxKind.Ring, c.Pos, new Rgba(0.3f, 0.88f, 1f), c.Value >= Coin.VectorDropBigAt ? 40f : 26f, 0.4f, c.Value >= Coin.VectorDropBigAt ? Sfx.PickupBig : Sfx.Pickup);
+                PickupFx(p, FxKind.Ring, c.Pos, new Rgba(0.3f, 0.88f, 1f), c.Value >= Coin.VectorDropBigAt ? 40f : 26f, 0.4f, c.Value >= Coin.VectorDropBigAt ? Sfx.PickupBig : Sfx.Pickup);
             }
             else
             {
                 p.Vectors += c.Value;
-                BroadcastFx(FxKind.Spark, c.Pos, Rgba.Gold, 12f, 0.25f, Sfx.Pickup);
+                PickupFx(p, FxKind.Spark, c.Pos, Rgba.Gold, c.Value >= 10 ? 18f : 12f, 0.25f, Sfx.Pickup);
             }
         }
 
@@ -193,6 +254,7 @@ namespace Arena
         /// still and pile up all wave (every player's copy), so sending them all 20 times a second swamped the link (Nov 2026:
         /// 1000 coins were 22 KB a snapshot, 440 KB/s per client).
         readonly Dictionary<int, V2> coinsSent = new Dictionary<int, V2>();
+        readonly Dictionary<int, int> coinValuesSent = new Dictionary<int, int>();  // (a merge changes a coin's value: MergeCoins)
         readonly List<Coin> scratchCoinsChanged = new List<Coin>();
         int coinSnaps, coinPlayersSent = -1;
         /// Snapshots between full coin lists: a client that missed a change (joined late, or wasn't running) is right again within ~3 s.
@@ -202,6 +264,7 @@ namespace Arena
         void ForgetSentCoins()
         {
             coinsSent.Clear();
+            coinValuesSent.Clear();
             coinPlayersSent = -1;
         }
 
@@ -234,10 +297,12 @@ namespace Arena
                     return;
                 }
                 coinsSent.Clear();
+                coinValuesSent.Clear();
                 foreach (var c in Coins.Values)
                 {
                     SyncCoin(s, c);
                     coinsSent[c.Id] = c.Pos;
+                    coinValuesSent[c.Id] = c.Value;
                 }
                 return;
             }
@@ -261,7 +326,8 @@ namespace Arena
             foreach (var c in Coins.Values)
             {
                 V2 was;
-                if (!coinsSent.TryGetValue(c.Id, out was) || was.X != c.Pos.X || was.Y != c.Pos.Y)
+                int valueWas;
+                if (!coinsSent.TryGetValue(c.Id, out was) || was.X != c.Pos.X || was.Y != c.Pos.Y || !coinValuesSent.TryGetValue(c.Id, out valueWas) || valueWas != c.Value)
                     changed.Add(c);
             }
             count = changed.Count;
@@ -270,6 +336,7 @@ namespace Arena
             {
                 SyncCoin(s, c);
                 coinsSent[c.Id] = c.Pos;
+                coinValuesSent[c.Id] = c.Value;
             }
             var gone = scratchCoinsGone;
             gone.Clear();
@@ -283,6 +350,7 @@ namespace Arena
                 int k = id;
                 s.Int(ref k);
                 coinsSent.Remove(id);
+                coinValuesSent.Remove(id);
             }
         }
 
@@ -304,6 +372,7 @@ namespace Arena
                     Coins[id] = c;
                 }
                 c.Pos = pos;
+                c.Value = value;  // (a merge grew it: MergeCoins)
             }
             return id;
         }
