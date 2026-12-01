@@ -332,6 +332,9 @@ The lobby fits about 8 class cards in a row before they get too small.
   vertex count is what to cut (`OffScreen`, `SegsFor`, `CrowdTol` in `WorldRenderer.cs`; `PartCrowd` in `Juice.cs`; round-ended
   limbs use half discs, `Cap`/`HalfDisc` in `WardenLook.cs`). One frame: `CROWD=<n>` (a mob round you) with `VTXTRACE=1`. `PERFMAP=<n>`: on a grown
   map (the grid core and n pieces). Its stdout goes to `/dev/null` in `shot.sh`: run `mono shot.exe` in `Tools/Preview/out`.
+  Its draw ms counts the one traced frame every 2 s out (a traced frame is many times slower). Each vertex is put on screen
+  (`Px`) once where it can be: `Quad` projects its 4 corners once, `SpillBand` its shared corners; what scales with the map
+  (walls, room floors, the fog veil) is cut to the follow camera's view (`WallView`/`WallSeen` in `LayoutLook.cs`).
 - **UI cost:** `UIPERF=200 Tools/Preview/shot.sh <name> <hud|pause|menu|lobby> 7 4 2` (`ShotPerf.cs`) runs that screen's own
   frame 200 times (OnPostRender, OnGUI's Repaint, the lobby's loadout preview) with the stubs recording nothing (`GUI.Quiet`)
   and prints each part's ms and garbage a frame. Text drawn every frame: numbers through `NumText.Of`, keys made once.

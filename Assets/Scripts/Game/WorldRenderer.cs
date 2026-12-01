@@ -1176,8 +1176,27 @@ namespace Arena
 
         void Quad(V2 a, V2 b, V2 c, V2 d)
         {
-            Tri(a, b, c);
-            Tri(a, c, d);
+            if (glClipOn)
+            {
+                Tri(a, b, c);
+                Tri(a, c, d);
+                return;
+            }
+            // The same two triangles as Tri(a, b, c), Tri(a, c, d), with each corner put on screen once (4 Px, not 6):
+            // every Line and FillRect comes through here.
+            Vector3 pa = Px(a), pb = Px(b), pc = Px(c), pd = Px(d);
+            if (!OffScreen(pa, pb, pc))
+            {
+                Vtx(pa);
+                Vtx(pb);
+                Vtx(pc);
+            }
+            if (!OffScreen(pa, pc, pd))
+            {
+                Vtx(pa);
+                Vtx(pc);
+                Vtx(pd);
+            }
         }
 
         void FillRect(float x, float y, float w, float h, Rgba c)
