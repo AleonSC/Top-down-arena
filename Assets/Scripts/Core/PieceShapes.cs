@@ -243,19 +243,25 @@ namespace Arena
         }
 
         /// Every place this piece can go: each turn and mirror with one of its cells on a door spot, only what PieceShapeRooms accepts, each once.
-        public static List<Placement> PlacementsFor(IList<ExpansionRoom> built, PieceShape piece)
+        public static List<Placement> PlacementsFor(IList<ExpansionRoom> built, PieceShape piece) => PlacementsFor(built, piece, null);
+
+        /// The same, from only the door spots `near` keeps (null: every spot), in the same order.
+        public static List<Placement> PlacementsFor(IList<ExpansionRoom> built, PieceShape piece, Func<GridSpot, bool> near)
         {
             var res = new List<Placement>();
             if (BoughtCount(built) >= MaxRooms)
                 return res;
             var orients = PieceShapeOrients(piece);
-            var seen = new HashSet<string>();
+            var seen = new HashSet<long>();  // (orient, x, y) tried: a number, not a string a try (a big map made megabytes of them)
             foreach (var spot in GridSpots(built))
+            {
+                if (near != null && !near(spot))
+                    continue;
                 for (int o = 0; o < orients.Count; o++)
                     foreach (var cell in orients[o])
                     {
                         int x = spot.X - cell[0] * GridCell, y = spot.Y - cell[1] * GridCell;
-                        if (!seen.Add(o + ":" + x + "," + y))
+                        if (!seen.Add(((long)o << 48) ^ ((long)(x & 0xFFFFFF) << 24) ^ (long)(y & 0xFFFFFF)))
                             continue;
                         var rooms = PieceShapeRooms(built, piece, o, x, y, out _);
                         if (rooms == null)
@@ -267,6 +273,7 @@ namespace Arena
                             Mid = new V2(x + size[0] * GridCell / 2f, y + size[1] * GridCell / 2f),
                         });
                     }
+            }
             return res;
         }
     }
