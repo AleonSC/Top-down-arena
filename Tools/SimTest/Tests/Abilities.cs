@@ -80,7 +80,7 @@ static partial class Program
             WaitForGame(host, client, dt);
             var minions = new HashSet<MinionKind>();
             var zones = new HashSet<ZoneKind>();
-            bool aegis = false, shield = false, wave = false, frenzy = false, bolt = false, boltShot = false, link = false;
+            bool aegis = false, shield = false, wave = false, frenzy = false, bolt = false, boltShot = false, link = false, club = false;
             int ghosts = 0, frame = 0;
             Action watch = () =>
             {
@@ -99,6 +99,7 @@ static partial class Program
                     bolt |= fx.Kind == FxKind.Bolt;
                     link |= fx.Kind == FxKind.ArcLink && fx.Radius >= 0f;  // a hop of Arc Lightning's chain (ArcLock.cs)
                     wave |= fx.Kind == FxKind.Tsunami;
+                    club |= fx.Kind == FxKind.BoneSwing;  // a Bone Guard combo step (its skeletons come only from hits)
                 }
                 foreach (var b in client.Game.Bullets.Values)
                     boltShot |= b.Kind == Defs.BoltShot || b.Kind == Defs.HammerShot;
@@ -124,6 +125,7 @@ static partial class Program
                 if (w.Id == WeaponId.StormHammer) weaponOk = boltShot;
                 if (w.Id == WeaponId.ChainLight) weaponOk = bolt;  // a cone of light, no shots: bolts arc to whatever is in it
                 if (w.Id == WeaponId.ArcLightning) weaponOk = link;  // the lock-on chain: its hops reach the other screen
+                if (w.Id == WeaponId.BoneGuard) weaponOk |= club;  // no skeletons until 6 hits: its swings reach the other screen
                 bool abilityOk = true;
                 switch (p.Slots[0].Id)
                 {
