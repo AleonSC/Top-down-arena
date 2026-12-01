@@ -163,7 +163,7 @@ namespace Arena
         public bool DevSpawnChest(int id, ChestKind kind)
         {
             Player p;
-            if (!IsHost || State == MatchState.Idle || kind > ChestKind.Gadget || !Players.TryGetValue(id, out p))
+            if (!IsHost || State == MatchState.Idle || kind > ChestKind.Generic || !Players.TryGetValue(id, out p))
                 return false;
             V2 fwd = V2.FromAngle(p.Aim);
             V2 at = ClampToArena(p.Pos + fwd * 110f, ChestW);

@@ -196,9 +196,11 @@ static partial class Shot {
       int item = Environment.GetEnvironmentVariable("PROPS") == "2" ? UL("Warden's Guard") : UL("Extra Use");
       if (item < 0) item = 0;
       g.Loots[99] = new Loot { Id = 99, Owner = 1, Upgrade = item, Pos = new V2(820f, 690f), Age = 2.95f };
-      string lootKind = Environment.GetEnvironmentVariable("LOOTKIND");  // LOOTKIND=build|card: a Buildables chest's build or a piece chest's card instead of the upgrade
+      string lootKind = Environment.GetEnvironmentVariable("LOOTKIND");  // LOOTKIND=build|card|relic|kit: a Buildables chest's build, a piece chest's card or a Generic chest's relic or room kit instead of the upgrade
       if (lootKind == "build") { g.Loots[99].Kind = LootKind.Build; g.Loots[99].Item = (int)BuildKind.Turret; }
       else if (lootKind == "card") { g.Loots[99].Kind = LootKind.Card; g.Loots[99].Item = (int)Expansion.MakePieceCard(PieceShape.TriL); }
+      else if (lootKind == "relic") { g.Loots[99].Kind = LootKind.Relic; g.Loots[99].Item = (int)RelicId.WardensSeal; }  // (a Generic chest's relic)
+      else if (lootKind == "kit") { g.Loots[99].Kind = LootKind.Kit; g.Loots[99].Item = 0; }  // (a Generic chest's room kit: a Shop kit)
       g.Bot = false; me.Pos = me.Disp = new V2(822f, 695f); me.Aim = -1.2f;
       for (int i = 0; i < 6; i++) g.Bullets.Remove(i);
       if (Environment.GetEnvironmentVariable("PROPSBREAK") != null) { g.Enemies.Clear(); g.State = MatchState.Intermission; g.StateTimer = 20f; me.Offer = null; }  // PROPSBREAK=1: between waves (the card shows then too)
