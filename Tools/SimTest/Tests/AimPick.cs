@@ -96,6 +96,17 @@ static partial class Program
         press();
         Check(g.AimPickSlot < 0 && me.Slots[0].Charges == 0, "an ability round you casts on the key, as before");
 
+        // A press-again ability: the first press aims; with it out, the key releases it as before (no ghost).
+        var ult = me.Slots[Upgrades.UltSlot];
+        ult.Id = AbilityId.WarStandard; ult.Charges = 1; ult.Timer = 0f;
+        hin.AimAt = mePos + new V2(100f, 0f);
+        hin.Ultimate = true; frames(1); hin.Ultimate = false; frames(1);
+        Check(g.AimPickSlot == Upgrades.UltSlot, "a banner's key brings up its ghost");
+        click(); frames(30);
+        Check(g.AimPickSlot < 0 && g.BannerPress(me, Upgrades.UltSlot), "the click throws the banner");
+        hin.Ultimate = true; frames(1); hin.Ultimate = false; frames(1);
+        Check(g.AimPickSlot < 0 && !g.BannerPress(me, Upgrades.UltSlot), "with the banner up its key lifts it, no ghost");
+
         // Every table entry is a real ability.
         Check(Game.AimSpecs.Keys.All(id => id != AbilityId.None && Upgrades.Ability(id) != null), "every ghost is for a real ability");
         host.Leave(""); client.Leave("");

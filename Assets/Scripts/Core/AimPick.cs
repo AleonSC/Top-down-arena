@@ -41,6 +41,7 @@ namespace Arena
         public static readonly Dictionary<AbilityId, AimSpec> AimSpecs = new Dictionary<AbilityId, AimSpec>
         {
             // Spots: (radius of what lands, reach from you; 0 = anywhere)
+            [AbilityId.AegisStandard] = Spot(StdShieldRadius, BannerThrowReach),
             [AbilityId.Airstrike] = Spot(AirBombRadius),
             [AbilityId.ArmorDrop] = Spot(ArmorBlast, ArmorReach),
             [AbilityId.Blizzard] = Spot(130f, SpellRange),
@@ -61,6 +62,7 @@ namespace Arena
             [AbilityId.HallowedBlade] = Spot(200f),
             [AbilityId.HealingRain] = Spot(130f),
             [AbilityId.HeartOfTheSwarm] = Spot(HsReach),
+            [AbilityId.KineticGrasp] = Spot(GraspPick, GraspRange),
             [AbilityId.HoneyRaid] = Spot(HrRadius, HrRange),
             [AbilityId.Hydra] = Spot(40f),
             [AbilityId.LandShark] = Spot(LandSharkRadius, LandSharkRange),
@@ -70,12 +72,15 @@ namespace Arena
             [AbilityId.Meteor] = Spot(120f, SpellRange),
             [AbilityId.MeteorCall] = Spot(MeteorCallR + MeteorSpread, MeteorCallRange),
             [AbilityId.OrbitalLaser] = Spot(OrbRadius),
+            [AbilityId.PilgrimsStandard] = Spot(PilgrimRadius, BannerThrowReach),
             [AbilityId.RocketDrop] = Spot(RocketSlamR, RocketReach),
             [AbilityId.RodCage] = Spot(RodR, RodRange),
             [AbilityId.ScytheThrow] = Spot(30f, ThrowRange),
             [AbilityId.SpiritWard] = Spot(WardRadius),
             [AbilityId.SupplyDrop] = Spot(SupplyRadius, SupplyReach),
+            [AbilityId.TelekineticCrush] = Spot(CrushGripR, CrushLeash),
             [AbilityId.TortoiseOracle] = Spot(ToRadius, ToRange),
+            [AbilityId.WarStandard] = Spot(WarRadius, BannerThrowReach),
             // Players: whoever the cursor is nearest (Ally counts you, Mate only the others), within reach
             [AbilityId.Adrenaline] = Ally(),
             [AbilityId.Aeroaegis] = Ally(),
@@ -88,6 +93,7 @@ namespace Arena
             [AbilityId.ForcePact] = Foe(),
             [AbilityId.Gauntlet] = Foe(GauntletRange),
             [AbilityId.PoisonDart] = Foe(),
+            [AbilityId.Possess] = Foe(PsReach),
             [AbilityId.ShadowStep] = Foe(StepRange),
             [AbilityId.SigilOfRuin] = Foe(RuinReach),
             // Dashes and blinks: where you'd land
@@ -102,7 +108,11 @@ namespace Arena
         public static AimSpec AimSpecOf(AbilityId id) => AimSpecs.TryGetValue(id, out var s) ? s : default;
 
         /// The key opens a ghost for this slot (not for a bot, the lobby preview, or with the setting off).
-        bool AimPicks(Player me, int slot) => AimPicksOn && !Bot && !ShowcaseMode && AimSpecOf(me.Slots[slot].Id).Shape != AimShape.None;
+        bool AimPicks(Player me, int slot) => AimPicksOn && !Bot && !ShowcaseMode && AimSpecOf(me.Slots[slot].Id).Shape != AimShape.None && !PressAgain(me, slot);
+
+        /// The ability is out and its key now lets it go (a banner up, a knot or grip held, a body possessed): no ghost, the key
+        /// does what it always did.
+        bool PressAgain(Player me, int slot) => BannerPress(me, slot) || GraspRelease(me, slot) || CrushRelease(me, slot) || PsRelease(me, slot);
 
         /// Where the ghost stands: the cursor, kept within the ability's reach of you (and in the arena).
         public V2 AimPickSpot(Player me, V2 aimAt)
@@ -161,7 +171,7 @@ namespace Arena
             if (aimParryHold && !parryDown)
                 aimParryHold = false;
             if (AimPickSlot >= 0 && (me.Downed || HoldControls || State == MatchState.GameOver || me.Slots[AimPickSlot].Charges <= 0
-                || AimSpecOf(me.Slots[AimPickSlot].Id).Shape == AimShape.None))
+                || AimSpecOf(me.Slots[AimPickSlot].Id).Shape == AimShape.None || PressAgain(me, AimPickSlot)))
                 AimPickSlot = -1;
             if (cancel && (OathPickSlot >= 0 || HospPickSlot >= 0 || OctoPickSlot >= 0 || WebPickSlot >= 0))
             {
