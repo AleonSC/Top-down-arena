@@ -25,7 +25,8 @@ static partial class Program
         Check(Upgrades.FirstAbility(Role.Tank, Kit.Arcanist, 0) == AbilityId.KineticGrasp && Upgrades.Ultimate(Role.Tank, Kit.Arcanist) == AbilityId.GrandSigil
             && Upgrades.FirstAbility(Role.Healer, Kit.Arcanist, 0) == AbilityId.ArcaneTether && Upgrades.Ultimate(Role.Healer, Kit.Arcanist) == AbilityId.SanctumSigil
             && Upgrades.FirstAbility(Role.Dps, Kit.Arcanist, 0) == AbilityId.TelekineticCrush && Upgrades.Ultimate(Role.Dps, Kit.Arcanist) == AbilityId.RunicArray
-            && Upgrades.AbilityGap(Role.Dps, Kit.Arcanist, 1), "Kinetic Grasp / Grand Sigil, Arcane Tether / Sanctum Sigil, Telekinetic Crush / Runic Array");
+            && Upgrades.FirstAbility(Role.Dps, Kit.Arcanist, 1) == AbilityId.SigilOfRuin && Upgrades.FirstAbility(Role.Dps, Kit.Arcanist, 2) == AbilityId.PhaseStep
+            && Upgrades.AbilityGap(Role.Tank, Kit.Arcanist, 1), "Kinetic Grasp / Grand Sigil, Arcane Tether / Sanctum Sigil, Telekinetic Crush (+ Sigil of Ruin, Phase Step) / Runic Array");
         Check(Defs.KitName(Kit.Arcanist) == "Arcanist" && Math.Abs(Defs.KitHpMult(Kit.Arcanist) - 0.9f) < 0.001f && !Defs.KitLocked(Role.Tank, Kit.Arcanist)
             && !Defs.KitLocked(Role.Healer, Kit.Arcanist), "the Arcanist: 90% health, open to every role");
 

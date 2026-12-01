@@ -30,6 +30,8 @@ namespace Arena
             d[(int)FxKind.BloodFreeze] = (fx, f, t) => DrawBloodFreeze(fx);  // BloodFreezeLook.cs
             d[(int)FxKind.Shockwave] = (fx, f, t) => DrawShockwave(fx);  // ShockwaveLook.cs
             d[(int)FxKind.GraspBurst] = (fx, f, t) => DrawGraspBurst(fx, f);  // ArcanistLook.cs
+            d[(int)FxKind.RuinBurst] = (fx, f, t) => DrawRuinBurst(fx, f);  // SigilOfRuinLook.cs
+            d[(int)FxKind.PhaseRune] = DrawPhaseRune;  // PhaseStepLook.cs
             d[(int)FxKind.DomainEnd] = (fx, f, t) => DrawDomainEnd(fx, f);  // MyDomainLook.cs
             d[(int)FxKind.DomainHit] = (fx, f, t) => DrawDomainHit(fx, f);  // MyDomainLook.cs
             d[(int)FxKind.DomainSand] = (fx, f, t) => DrawDomainSand(fx, f);  // MyDomainLook.cs

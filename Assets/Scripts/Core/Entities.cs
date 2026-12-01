@@ -184,6 +184,7 @@ namespace Arena
         PhalanxBreak,
         PhalanxJab,
         PhalanxSpark,
+        PhaseRune,
         PistolWhip,
         PitFall,  // PitFall: a body falling into a pit (Pos = where it fell, Pos2 = the rim it climbed out on, Radius = its size, Color = its colour with A 1 a player (climbs out), 0.5 an enemy (dies); Core/Pits.cs, Game/PitLook.cs)
         PortalSeal,
@@ -200,6 +201,7 @@ namespace Arena
         RodBolt,
         RodGround,
         RootLash,
+        RuinBurst,
         SacScythe,
         Sentry,
         ShadowStep,
@@ -856,6 +858,8 @@ namespace Arena
         PhalanxBoneBreak,
         PhalanxCrumble,
         PhalanxGate,
+        PhaseStepBlink,
+        PhaseStepBurst,
         PhoenixCry,
         PhoenixPulse,
         PhoenixRebirth,
@@ -990,6 +994,8 @@ namespace Arena
         ShurikenThrow,
         SiegeBell,  // Siege Bell (SiegeBellSoundBank.cs): the three tolls and the shockwave's thump in one take. Sent with the cast.
         SiegeShot,
+        SigilOfRuinBurst,
+        SigilOfRuinMark,
         SlugShot,
         SmokeBombPop,
         SoulLanternLight,
@@ -1966,6 +1972,10 @@ namespace Arena
         public float SigilT;                // replicated (in 1/60 s): a Grand Sigil's rune bind on it, seconds since the runes rose, 0 none (Arcanist.cs)
         public float SigilImmuneT;          // host: until a Grand Sigil can bind it again
         public float DomainStored;          // replicated (whole points): hits taken while My Domain held it in stopped time, landing as it lets go (MyDomain.cs)
+        public float RuinT;                 // Sigil of Ruin's mark (SigilOfRuin.cs), replicated in tenths: time left (0 = none)
+        public float RuinStored;            // replicated (whole points): the share of its hits the mark has stored, bursting when it ends
+        public float RuinShare;             // host: the share of each hit it stores (mastered: more)
+        public int RuinBy;                  // host: the player who marked it
         public float DomainMult = 1f;       // host: what the stored hits are multiplied by when they land (MdRelease, mastered MdReleaseMastered)
         public int LastHitBy;
         public bool HeartKill;              // host: a Heartbeat wave killed it, so it drops a blood orb (Heartbeat.cs)
