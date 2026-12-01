@@ -128,7 +128,17 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("FILTER") != null) set("devFilter", Environment.GetEnvironmentVariable("FILTER"));
       if (Environment.GetEnvironmentVariable("UPRARITY") != null) set("devUpRarity", int.Parse(Environment.GetEnvironmentVariable("UPRARITY")));  // the Spawn-an-upgrade sheet (DEVSHEET=4): 0 common ... 6 milestone, UPSCROLL=px
       if (Environment.GetEnvironmentVariable("UPSCROLL") != null) set("devUpScroll", float.Parse(Environment.GetEnvironmentVariable("UPSCROLL")));
+      // The window (DevWindow.cs): DEVWIN=x,y,w,h, DEVFOLD=1 (folded to its title bar), DEVFADE=<0-1> (AUTO HIDE on, faded that far in)
+      set("devWinLoaded", true);
+      var dw = (Environment.GetEnvironmentVariable("DEVWIN") ?? "16,76,440,560").Split(',');
+      set("devWin", new Rect(float.Parse(dw[0]), float.Parse(dw[1]), float.Parse(dw[2]), float.Parse(dw[3])));
+      if (Environment.GetEnvironmentVariable("DEVFOLD") != null) set("devWinFolded", true);
+      if (Environment.GetEnvironmentVariable("DEVFADE") != null) { set("devWinAutoHide", true); set("devWinFade", float.Parse(Environment.GetEnvironmentVariable("DEVFADE"))); }
       Event.current.type = EventType.Repaint; set("glMaterial", new Material(null)); GL.ToUi = true;
+      Ui.Alpha = 0f;
+      typeof(ArenaApp).GetMethod("DrawDevMenu", f2).Invoke(app, null);  // (a first pass, unseen, measures the body: the window is as tall as what's in it)
+      Ui.Alpha = 1f;
+      Event.current.type = EventType.Repaint;
       typeof(ArenaApp).GetMethod("DrawDevMenu", f2).Invoke(app, null);
       GL.ToUi = false;
     }

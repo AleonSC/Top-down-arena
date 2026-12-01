@@ -3061,11 +3061,14 @@ they stay in sync (`Tools/SimTest/run.sh [start-wave] [seconds] [suite]`, needs 
 (`SEED=random` for fresh rolls).
 ### Developer tools (F1)
 
-Press **F1** anywhere for the developer **dock** (Esc, F1 or its X closes it). It's a slim bar across the top of the screen. In a
-match the game keeps running behind it (a click or scroll over the dock is the dock's alone: nothing under it is clicked and you don't shoot); in the lobby and menus it covers the
-screen. On the bar: the wave, **GOD** (everyone), **FULL HEAL**, **SKIP WAVE**, **KILL ALL** and **SNAP** (run snapshots, below) pinned for one click, four keys that
-open a small drawer under them (**WAVE**, **PARTY**, **VIEW**, **LABS**), and a **BOT** lamp you can click. The stat editor opens
-as a drawer on the right, and the bigger tools (Spawn an enemy, Spawn an upgrade, Spawn a gadget, chest or relic, Run snapshots) open as one sheet. While you type in one of
+Press **F1** anywhere for the developer **window** (Esc, F1 or its X closes it). Drag it by its title bar, size it from its bottom
+right corner, fold it to the title bar with **-** (or a double click on the title), and turn on **AUTO HIDE** to have it fade away
+unless the mouse is over it (a faint outline keeps its place). It's as tall as what's in it, up to the height you gave it (then the
+wheel scrolls it); where it is and how it's set are kept between sessions. In a
+match the game keeps running behind it (a click or scroll over the window is the window's alone: nothing under it is clicked and you don't shoot); in the lobby and menus it covers the
+screen. In it: the wave, **GOD** (everyone), **FULL HEAL**, **SKIP WAVE**, **KILL ALL**, **SNAP** (run snapshots, below) and a **BOT** lamp
+pinned for one click (they wrap onto more rows as the window narrows), then four tabs (**WAVE**, **PARTY**, **VIEW**, **LABS**) whose drawer opens in the window under them. The stat editor
+and the bigger tools (Spawn an enemy, Spawn an upgrade, Spawn a gadget, chest or relic, Run snapshots) open as sheets beside the window. While you type in one of
 its fields the game's keys are off. Outside a run only VIEW and LABS show.
 
 - **WAVE drawer (host):** **Kill-all key (B)**: a switch (saved between sessions) that makes **B** kill every enemy on the field,

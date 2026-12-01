@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The F1 developer tools as a dock (Docs/Mockups option C): a slim bar over the live game with the things you reach for most pinned
-    /// (God, Full heal, Skip wave, Kill all), four keys (WAVE, PARTY, VIEW, LABS) that each open a small drawer under them, the stat editor
-    /// as a side drawer and the bigger tools (Spawn an upgrade, enemy, gadget or relic; Snapshots) as one sheet. In a match the game keeps running and
+    /// The F1 developer tools as a window over the live game (DevWindow.cs: moved, sized, folded, AUTO HIDE) with the things you reach
+    /// for most pinned (God, Full heal, Skip wave, Kill all, Snap, Bot), four tabs (WAVE, PARTY, VIEW, LABS) whose drawer opens in the
+    /// window under them, and the stat editor and the bigger tools (Spawn an upgrade, enemy, gadget or relic; Snapshots) as sheets beside it. In a match the game keeps running and
     /// only the mouse is blocked over the dock; in the lobby and menus it is modal. Esc and F1 close it (UiScreens.cs).
     public partial class ArenaApp
     {
@@ -17,8 +17,6 @@ namespace Arena
 
         /// The F1 dock or the wiki's dock (WikiDock.cs) is up: the mouse over dockHit is the dock's.
         bool DockScreenUp => devMenuOpen || WikiDockOpen && session.Screen == AppScreen.Game;
-
-        static readonly Rect DockBar = new Rect(16f, 10f, W - 32f, 52f);
 
         /// Is the mouse over the dock or one of its drawers? (Then a click is the dock's, not a shot.)
         bool MouseOnDock()
@@ -97,10 +95,14 @@ namespace Arena
             return now;
         }
 
-        /// The screen: the dock bar and whatever is open under it.
+        /// The screen: the window (DevWindow.cs) with the pinned keys, the drawer tabs and the open drawer in it; the stat editor
+        /// and the big sheets beside it.
         void DrawDevMenu()
         {
-            if (Event.current.type == EventType.Repaint)
+            LoadDevWin();
+            TickDevWinFade();  // (reads last frame's dockHit, so before it's cleared)
+            var e = Event.current;
+            if (e.type == EventType.Repaint)
                 dockHit.Clear();
             bool inMatch = session.Screen == AppScreen.Game;
             bool host = session.IsHost;
@@ -110,21 +112,76 @@ namespace Arena
                 devSide = false;
                 devSheet = 0;
             }
-            if (devSheet != 0)
-                devDrawer = 0;
-            dockHit.Add(DockBar);
-            var ink = CrtStyle.Ink;
-            Ui.Fill(DockBar, CrtStyle.Bg.WithAlpha(0.96f));
-            CrtKit.Frame(DockBar, 1f, ink.WithAlpha(0.6f));
-            const float y = 18f, h = 36f;
-            float x = DockBar.x + 12f;
 
-            DkTitle(new Rect(x, y - 4f, 64f, h + 8f), "DEV", 26);
-            x += 70f;
-            var wr = new Rect(x, y, 112f, h);
-            DkSub(wr);
-            Ui.Label(wr, inMatch ? "WAVE " + Mathf.Max(1, game.ShownWave) + (game.Endless ? " ∞" : " / " + game.ShownLastWave) : "NO MATCH", 13, Color.white, TextAnchor.MiddleCenter, true);
-            x += 122f;
+            float oldAlpha = Ui.Alpha;
+            float fade = devWinFade * devWinFade * (3f - 2f * devWinFade);
+            var shown = DevWinShown();
+            dockHit.Add(shown);
+            DevWinGrab(shown, new Rect(shown.x, shown.y, shown.width - 160f, DevWinHead));
+            shown = DevWinShown();
+            if (fade < 1f)  // AUTO HIDE: a faint outline keeps its place
+            {
+                CrtKit.Frame(shown, 1f, CrtStyle.Ink.WithAlpha(0.22f * (1f - fade) * oldAlpha));
+                Ui.Label(new Rect(shown.x + 10f, shown.y + 4f, 60f, 18f), "DEV", 10, CrtStyle.Head.WithAlpha(0.35f * (1f - fade) * oldAlpha), TextAnchor.MiddleLeft, true);
+            }
+            var oldColor = GUI.color;
+            Ui.Alpha = oldAlpha * fade;  // the fills
+            GUI.color = new Color(oldColor.r, oldColor.g, oldColor.b, oldColor.a * fade);  // the text
+            try
+            {
+                if (!DrawDevWinFrame(shown, inMatch) || devWinFolded)
+                    return;
+                var body = new Rect(shown.x + 1f, shown.y + DevWinHead, shown.width - 2f, shown.height - DevWinHead - 1f);
+                float max = Mathf.Max(0f, devWinContentH - body.height);
+                if (e.type == EventType.ScrollWheel && max > 0f && body.Contains(e.mousePosition))
+                {
+                    devWinScroll += e.delta.y * 24f;
+                    e.Use();
+                }
+                devWinScroll = Mathf.Clamp(devWinScroll, 0f, max);
+                // A mouse event outside the body doesn't reach the keys clipped away in it.
+                bool mouseEv = e.type == EventType.MouseDown || e.type == EventType.MouseUp || e.type == EventType.MouseDrag || e.type == EventType.ScrollWheel;
+                if (!mouseEv || body.Contains(e.mousePosition))
+                {
+                    GUI.BeginGroup(body);
+                    GUI.BeginGroup(new Rect(-body.x, -body.y - devWinScroll, W, H + 4000f));  // back to screen coordinates, clipped to the body
+                    devWinContentH = DrawDevWinBody(new Rect(body.x + 12f, body.y + 10f, body.width - 24f, 4000f), inMatch, host) + 20f;
+                    GUI.EndGroup();
+                    GUI.EndGroup();
+                }
+                DrawDevWinGrip(shown, body);
+
+                // The stat editor and the big sheets, beside the window.
+                var sheetR = devSheet != 0 ? BesideDevWin(shown, 744f, 560f, default(Rect)) : default(Rect);
+                if (devSide && inMatch)
+                    DrawDockStats(BesideDevWin(shown, 470f, 548f, sheetR), host);
+                if (devSheet != 0)
+                    DrawDockSheet(sheetR, inMatch);
+            }
+            finally
+            {
+                Ui.Alpha = oldAlpha;
+                GUI.color = oldColor;
+            }
+        }
+
+        /// The window's body: the pinned keys (flowing onto more rows as it narrows), the drawer tabs and the open drawer.
+        /// Returns the height used.
+        float DrawDevWinBody(Rect area, bool inMatch, bool host)
+        {
+            const float h = 34f, gap = 6f;
+            float x = area.x, y = area.y;
+            Func<float, Rect> flow = w =>
+            {
+                if (x > area.x && x + w > area.xMax)
+                {
+                    x = area.x;
+                    y += h + gap;
+                }
+                var r = new Rect(x, y, Mathf.Min(w, area.width), h);
+                x += w + gap;
+                return r;
+            };
 
             bool was = GUI.enabled;
             if (inMatch)
@@ -133,92 +190,63 @@ namespace Arena
                 bool allGod = game.Players.Count > 0;
                 foreach (var p in game.Players.Values)
                     allGod &= p.DevGod;
-                if (DkKey(new Rect(x, y, 78f, h), "GOD", CrtStyle.Gold, allGod, 13))
+                if (DkKey(flow(78f), "GOD", CrtStyle.Gold, allGod, 13))
                     foreach (var p in game.Players.Values)
                         game.DevSetGod(p.Id, !allGod);
-                x += 84f;
-                if (DkKey(new Rect(x, y, 104f, h), "FULL HEAL", Ui.Neutral, false, 13))
+                if (DkKey(flow(104f), "FULL HEAL", Ui.Neutral, false, 13))
                     foreach (var p in game.Players.Values)
                         game.DevHeal(p.Id);
-                x += 110f;
-                if (DkKey(new Rect(x, y, 104f, h), "SKIP WAVE", Ui.Neutral, false, 13))
+                if (DkKey(flow(104f), "SKIP WAVE", Ui.Neutral, false, 13))
                 {
                     if (game.BossNext && game.Wave > 0)
                         game.DevJumpToWave(game.Wave, true);  // the boss comes after every fifth wave
                     else
                         game.DevJumpToWave(Mathf.Max(1, game.Wave) + 1);
                 }
-                x += 110f;
-                if (DkKey(new Rect(x, y, 90f, h), "KILL ALL", CrtStyle.Danger, false, 13))
+                if (DkKey(flow(90f), "KILL ALL", CrtStyle.Danger, false, 13))
                     game.DevKillAll(game.MyId);
-                x += 96f;
                 GUI.enabled = was;
-                if (DkKey(new Rect(x, y, 70f, h), "SNAP", CrtStyle.Head, devSheet == 6, 13))  // run snapshots (SnapshotUi.cs)
-                {
+                if (DkKey(flow(70f), "SNAP", CrtStyle.Head, devSheet == 6, 13))  // run snapshots (SnapshotUi.cs)
                     devSheet = devSheet == 6 ? 0 : 6;
-                    devDrawer = 0;
-                }
-                x += 76f;
-                Ui.Fill(new Rect(x + 2f, y + 4f, 1f, h - 8f), ink.WithAlpha(0.35f));
-                x += 14f;
             }
             else
             {
                 // Outside a run: max rank and unlock everything (PARTY has the rank keys in a run).
                 var prof = Profile.Current;
                 bool maxed = prof.RankNow >= Rank.MaxRank && prof.DevAllUnlocked;
-                if (DkKey(new Rect(x, y, 196f, h), "MAX RANK + UNLOCK ALL", Ui.GoldButton, maxed, 12))
+                if (DkKey(flow(196f), "MAX RANK + UNLOCK ALL", Ui.GoldButton, maxed, 12))
                     DevSetRank(Rank.MaxRank);  // RankUi.cs
-                x += 202f;
-                Ui.Fill(new Rect(x + 2f, y + 4f, 1f, h - 8f), ink.WithAlpha(0.35f));
-                x += 14f;
             }
-            string[] names = { "WAVE", "PARTY", "VIEW", "LABS" };
-            var keyRects = new Rect[4];
-            for (int i = 0; i < 4; i++)
-            {
-                bool matchOnly = i < 2;
-                if (matchOnly && !inMatch)
-                    continue;
-                keyRects[i] = new Rect(x, y, 76f, h);
-                if (DkKey(keyRects[i], names[i], CrtStyle.Head, devDrawer == i + 1, 13))
-                {
-                    devDrawer = devDrawer == i + 1 ? 0 : i + 1;
-                    devSheet = 0;
-                }
-                x += 82f;
-            }
-
-            float rx = DockBar.xMax - 12f;
-            rx -= 44f;
-            if (DkKey(new Rect(rx, y, 44f, h), "X", CrtStyle.Danger, false, 14))
-                devMenuOpen = false;
-            rx -= 76f;
             GUI.enabled = was && inMatch;
-            if (DkKey(new Rect(rx, y, 70f, h), "BOT", CrtStyle.Gold, game.Bot, 13))
+            if (DkKey(flow(70f), "BOT", CrtStyle.Gold, game.Bot, 13))
             {
                 game.Bot = !game.Bot;
                 game.BotLevel = game.Bot ? BotSkill.Good : BotSkill.Off;
             }
             GUI.enabled = was;
+            y += h + 12f;
 
-            // The open drawer, under its key (kept clear of the stat editor on the right).
-            float edge = devSide && inMatch ? W - 16f - 470f - 8f : W - 16f;
-            if (devDrawer >= 1 && devDrawer <= 4 && keyRects[devDrawer - 1].width > 0f)
+            // The drawer tabs, and the open drawer under them.
+            string[] names = { "WAVE", "PARTY", "VIEW", "LABS" };
+            int first = inMatch ? 0 : 2;
+            var tabs = DkStack.Cells(new Rect(area.x, y, area.width, 30f), 4 - first, 4f);
+            for (int i = first; i < 4; i++)
+                if (DkKey(tabs[i - first], names[i], CrtStyle.Head, devDrawer == i + 1, 12))
+                    devDrawer = devDrawer == i + 1 ? 0 : i + 1;
+            y += 30f;
+            if (devDrawer < first + 1 || devDrawer > 4)
+                return y - area.y;
+            Ui.Fill(new Rect(area.x, y + 7f, area.width, 1f), CrtStyle.Ink.WithAlpha(0.25f));
+            var inner = new Rect(area.x, y + 18f, area.width, 4000f);
+            float used;
+            switch (devDrawer)
             {
-                var kr = keyRects[devDrawer - 1];
-                switch (devDrawer)
-                {
-                    case 1: DrawDockWave(new Rect(Mathf.Min(kr.x, edge - 400f), 70f, 400f, 228f), host); break;
-                    case 2: DrawDockParty(new Rect(Mathf.Min(kr.x, edge - 380f), 70f, 380f, 282f), host); break;
-                    case 3: DrawDockView(new Rect(Mathf.Min(kr.x, edge - 400f), 70f, 400f, 210f), inMatch); break;
-                    default: DrawDockLabs(new Rect(Mathf.Min(kr.x, edge - 340f), 70f, 340f, 136f)); break;
-                }
+                case 1: used = DrawDockWave(inner, host); break;
+                case 2: used = DrawDockParty(inner, host); break;
+                case 3: used = DrawDockView(inner, inMatch); break;
+                default: used = DrawDockLabs(inner); break;
             }
-            if (devSide && inMatch)
-                DrawDockStats(new Rect(W - 16f - 470f, 70f, 470f, 548f), host);
-            if (devSheet != 0)
-                DrawDockSheet(new Rect(W / 2f - 372f, 70f, 744f, 560f), inMatch);
+            return inner.y + used - area.y;
         }
 
         void DockMessage(Rect inner, string text)
@@ -228,16 +256,14 @@ namespace Arena
 
         // --- WAVE ---------------------------------------------------------------------------------------------
 
-        void DrawDockWave(Rect r, bool host)
+        float DrawDockWave(Rect inner, bool host)
         {
-            var inner = DockBox(r, "Wave");
             var col = DkStack.Column(inner, 8f);
             bool was = GUI.enabled;
             GUI.enabled = was && host;
             if (DkKey(col.Next(34f), "SPAWN AN ENEMY…", CrtStyle.Head, false, 14))
             {
                 devSheet = 5;
-                devDrawer = 0;
             }
             Ui.Label(col.Next(14f), "DATA GATES  (between waves)", 10, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
             bool canRoom = host && game.State == MatchState.Intermission && game.ChallengePhase == RoomPhase.None;
@@ -259,14 +285,14 @@ namespace Arena
             }
             GUI.enabled = was;
             if (!host)
-                DockMessage(new Rect(inner.x, r.yMax - 22f, inner.width, 16f), "Only the host changes the run.");
+                DockMessage(col.Next(16f), "Only the host changes the run.");
+            return col.Used;
         }
 
         // --- PARTY --------------------------------------------------------------------------------------------
 
-        void DrawDockParty(Rect r, bool host)
+        float DrawDockParty(Rect inner, bool host)
         {
-            var inner = DockBox(r, "Party");
             var col = DkStack.Column(inner, 8f);
             bool was = GUI.enabled;
             GUI.enabled = was && host;
@@ -287,12 +313,10 @@ namespace Arena
             if (DkKey(sp[0], "SPAWN AN UPGRADE…", CrtStyle.Head, false, 13))
             {
                 devSheet = 4;
-                devDrawer = 0;
             }
             if (DkKey(sp[1], "ITEMS & CHESTS…", CrtStyle.Head, false, 13))
             {
                 devSheet = 7;
-                devDrawer = 0;
             }
             var prof = Profile.Current;
             Ui.Label(col.Next(16f), "ACCOUNT RANK  ·  " + prof.RankNow + "  ·  " + prof.Xp.ToString("N0") + " XP", 10, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
@@ -301,13 +325,13 @@ namespace Arena
             for (int i = 0; i < 5; i++)
                 if (DkKey(rk[i], rn[i], i == 4 ? CrtStyle.Danger : i == 3 ? Ui.GoldButton : Ui.Neutral, false, 11))
                     DevSetRank(i == 0 ? prof.RankNow + 1 : i == 1 ? prof.RankNow + 10 : i == 2 ? 30 : i == 3 ? Rank.MaxRank : 1);
+            return col.Used;
         }
 
         // --- VIEW ---------------------------------------------------------------------------------------------
 
-        void DrawDockView(Rect r, bool inMatch)
+        float DrawDockView(Rect inner, bool inMatch)
         {
-            var inner = DockBox(r, "View and helpers");
             var col = DkStack.Column(inner, 6f);
             DrawDevTrapControls(ref col);
             bool was = GUI.enabled;
@@ -322,18 +346,19 @@ namespace Arena
             bool m3 = DkSwitch(col.Next(28f), Model3D, "3D Engineer (prototype)");  // Engineer3D.cs
             if (m3 != Model3D)
                 Model3D = m3;
+            return col.Used;
         }
 
         // --- LABS ---------------------------------------------------------------------------------------------
 
-        void DrawDockLabs(Rect r)
+        float DrawDockLabs(Rect inner)
         {
-            var inner = DockBox(r, "Labs");
             var col = DkStack.Column(inner, 6f);
             if (DkKey(col.Next(36f), "CELL EDITOR (ROOM LAYOUTS)", CrtStyle.Gold, false, 13))
                 OpenCellEditor();  // CellEditorUi.cs
             if (DkKey(col.Next(36f), "UI EDITOR (ANY SCREEN)", CrtStyle.Gold, false, 13))
                 OpenUiEditor();  // UiEditorUi.cs
+            return col.Used;
         }
 
         // --- Stat editor and the big sheets ------------------------------------------------------------------------
