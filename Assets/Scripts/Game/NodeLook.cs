@@ -158,9 +158,20 @@ namespace Arena
             }
             float settle = Mathf.Clamp01((age - 2.2f) / 0.8f), a = Mathf.Lerp(1f, 0.3f, settle) * fade;
             V2 shake = age < 0.12f ? new V2(Mathf.Sin(t * 120f), Mathf.Cos(t * 97f)) * 2.5f * (1f - age / 0.12f) : default(V2);
+            float burst = ChestBurstK(age);  // the big light: a flood of its ink over the floor round it (the dynamic light adds shadows, LightingLook.cs)
+            if (burst > 0f)
+            {
+                var ink = ChestInkOf(kind);
+                float reach = 80f + 190f * Mathf.Sqrt(Mathf.Clamp01(age / 0.5f));
+                GradDisc(c, reach, ink.Mix(new Rgba(1f, 1f, 1f), 0.45f).WithAlpha(0.22f * burst * fade), ink.WithAlpha(0f), 40);
+                GradDisc(c, reach * 0.45f, ink.Mix(new Rgba(1f, 1f, 1f), 0.7f).WithAlpha(0.20f * burst * fade), ink.WithAlpha(0f), 28);
+            }
             DrawChestLook(c + shake, a, t, kind, true, age);
             DrawOpeningFx(c, t, age, kind, fade);
         }
+
+        /// How bright a chest's big opening light is, age seconds after it opened: full at once, holding a moment, gone by 2.4 s.
+        internal static float ChestBurstK(float age) => age >= 2.4f ? 0f : Mathf.Clamp01(age / 0.06f) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - 0.25f) / 2.15f)));
 
         /// A chest opening's burst over the chest (the hologram's, or the plain wooden one's), the Slate burst (owner's pick, Dec 2026):
         /// a short flash, one crisp ring with ticks flung out on it, and the prize alone on a framed slab plate (its frame drawing in from

@@ -33,8 +33,8 @@ namespace Arena
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 3f + (int)look);
             float open = isOpen ? Mathf.Clamp01(openT / 0.25f) : 0f;
             bool spill = isOpen && openT < 2.5f;
-            if (!isOpen)
-                Circle(c, hw + 14f + 4f * pulse, ink.WithAlpha((0.08f + 0.06f * pulse) * a), 28);
+            if (!isOpen)  // waiting: it lights the floor round it faintly in its ink, breathing
+                GradDisc(c, hw + 70f + 8f * pulse, ink.WithAlpha((0.13f + 0.05f * pulse) * a), ink.WithAlpha(0f), 32);  // (BallChargeLook.cs)
             else if (spill)
                 ChestLight(c, hw, hh, ink, openT, a);  // light pours up out of it
 

@@ -19,6 +19,7 @@ static partial class Shot {
         p.Age = 5f; p.SeenAt = p.Pos;
         if (row == 1) { p.Open = true; p.OpenT = Environment.GetEnvironmentVariable("CHESTOPENT") != null ? float.Parse(Environment.GetEnvironmentVariable("CHESTOPENT"), System.Globalization.CultureInfo.InvariantCulture) : 0.7f; }
         p.Chest = kinds[i];
+        if (Environment.GetEnvironmentVariable("CHESTSOLO") != null && i != 2) gm.Props.Remove(p.Id);  // CHESTSOLO=1: just the Upgrade chests (one light)
       }
     if (Environment.GetEnvironmentVariable("MEDORBS") != null) {  // MEDORBS=1: two medkit orbs beside the chests (HealerKitLooks.cs)
       gm.Orbs[9300] = new Orb { Id = 9300, Pos = new V2(1050f, 400f), Life = 20f, Med = true };
