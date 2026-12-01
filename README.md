@@ -2376,6 +2376,7 @@ show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear
 | Name labels (a name over you and every enemy) | N, or Settings → Gameplay (off by default) |
 | Health bars over you, teammates and enemies (each on or off) | Settings → Gameplay (all on by default) |
 | Save / load a run snapshot (host, dev) | F6 saves the run as it is now; F7 loads the newest (see *Run snapshots*, under *Testing tricks*) |
+| Performance report: start / stop and save a capture | F3 (see *Performance report*, under *Playing with a friend*) |
 | Lag chart: off / pill / chart; freeze it; copy a summary | F5; Shift+F5; Ctrl+F5 (see *Lag chart*, under *Playing with a friend*) |
 | Open the folder with `Player.log` (menus, lobby, results; not in a run) | F2 |
 | After game over / victory (host) | R = play again, L = back to lobby, C = keep going (endless, after victory; not in a Boss Hunt); with a life left, Y = respawn, N = give up |
@@ -3001,6 +3002,25 @@ chart** (saved on your machine).
 - **Shift+F5** freezes the chart (the numbers keep counting underneath; again to unfreeze). **Ctrl+F5** copies a text
   summary of the whole run so far (ping min/avg/p95/max, stalls, FPS, bandwidth, everyone's ping, the version) to the
   clipboard, to paste to whoever's hosting.
+
+### Performance report (F3)
+
+For finding out why the game runs slowly on someone's PC (send it to a friend: they record, you read). **F3** anywhere
+starts a capture (a red **REC 0:00** pill at the top); **F3** again stops it, saves a self-contained HTML page to
+`<persistent data folder>/PerfReports/perf-<date>-<time>.html` and opens it in the browser (the note at the top shows the
+path). Record a few waves of a normal run, ideally into a boss or a bullet storm.
+
+- **Verdict**: *Smooth* (1% low 50+ fps, under 1 hitch a minute), *OK* (30+ fps, under 6) or *Rough*.
+- **Tiles**: average FPS, 1% and 0.1% lows, median / p95 / p99 frame time, hitches (frames over 50 ms) a minute, garbage
+  collections, peak managed memory.
+- **Findings**: plain-words causes: what takes most of the frame, hitches landing on GCs, simulation or rendering, how
+  much a crowd of 500+ shots costs, v-sync capping the frame rate, memory growing (a leak).
+- **Charts**: frame rate each second (slowest frame shaded, hitches ticked), where the time goes (simulation, update, UI
+  drawing, and the rest: Unity's rendering, the GPU, v-sync), load (enemies, shots, effects), memory and GCs; waves,
+  bosses and bullet storms marked on each.
+- **Tables**: frame-time spread, frame rate by shots in the air, per wave, the 15 worst hitches (with their CPU split,
+  load and nearest event), the lag chart's summary in a network game, and the system (CPU, GPU, RAM, OS, window, refresh
+  rate, v-sync, quality, view).
 
 ## Making a build to send to your friend
 
