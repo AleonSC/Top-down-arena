@@ -165,8 +165,9 @@ static partial class Program
 }
 }
 
-// Grapple (Grapple.cs, Docs/MoveSwaps.md step 4): the Dodge key fires a hook; a light enemy is yanked in and stunned, a heavy
-// one reels you to it, a wall reels you to it untouchable, nothing in range does nothing; a client's press works the same.
+// Grapple (Grapple.cs, Docs/MoveSwaps.md step 4): the Dodge key fires a hook; a light enemy is yanked in and stunned; held on a
+// heavy enemy or a wall you swing on the rope, untouchable, and letting go flings you off; nothing in range does nothing; a tap
+// that lets go early doesn't swing; a client's press works the same.
 static partial class Program
 {
     static void GrappleTest(float dt)
@@ -227,50 +228,100 @@ static partial class Program
         keep.Remove(grunt.Id); grunt.Hp = 0f;
         step(140);
 
-        // A heavy enemy: you're reeled to it, it stays put.
+        // A heavy enemy: hold the key and you swing round it (it stays put, hurt); let go and you fly off.
         me.Pos = mid;
         var brute = foe(EnemyType.RiotCaptain, mid + new V2(0f, 240f));
         V2 bruteAt = brute.Pos;
-        hostIn = new PlayerInput { AimAt = brute.Pos, Dodge = true };
+        float bruteHp = brute.Hp;
+        hostIn = new PlayerInput { AimAt = brute.Pos, Dodge = true, DodgeHeld = true };
         step(1);
-        hostIn.AimAt = brute.Pos;
-        step(40);
-        Console.WriteLine("  grapple: reeled to the Riot Captain, {0:0} px apart; it moved {1:0} px", me.Pos.DistanceTo(brute.Pos), brute.Pos.DistanceTo(bruteAt));
-        Check(me.Pos.DistanceTo(brute.Pos) < 60f && brute.Pos.DistanceTo(bruteAt) < 5f, "a heavy enemy reels you to it instead");
+        hostIn = new PlayerInput { AimAt = brute.Pos, DodgeHeld = true, Move = new V2(1f, 0f) };
+        float far = 0f, near = 1e9f, swept = 0f;
+        V2 last = me.Pos;
+        for (int i = 0; i < 70; i++)
+        {
+            step(1);
+            if (g.SwingOn) { far = Math.Max(far, me.Pos.DistanceTo(brute.Pos)); near = Math.Min(near, me.Pos.DistanceTo(brute.Pos)); swept += me.Pos.DistanceTo(last); }
+            last = me.Pos;
+        }
+        Console.WriteLine("  grapple: swung {0:0} px round the Riot Captain, {1:0}-{2:0} px from it; it moved {3:0} px, hurt {4:0}", swept, near, far, brute.Pos.DistanceTo(bruteAt), bruteHp - brute.Hp);
+        Check(g.SwingOn && swept > 150f && far < 250f && near > brute.Radius + me.Def.BodyR && brute.Pos.DistanceTo(bruteAt) < 5f && brute.Hp < bruteHp,
+            "a heavy enemy: you swing round it on the rope (it stays put and is hurt)");
+        hostIn = new PlayerInput { AimAt = brute.Pos };
+        step(30);
+        Check(!g.SwingOn && me.GrappleSwingT <= 0f, "letting go ends the swing");
         keep.Remove(brute.Id); brute.Hp = 0f;
-        step(140);
+        step(160);
 
         // Nothing in range: nothing moves.
         me.Pos = mid;
-        hostIn = new PlayerInput { AimAt = mid + new V2(-100f, -100f), Dodge = true };
+        hostIn = new PlayerInput { AimAt = mid + new V2(-100f, -100f), Dodge = true, DodgeHeld = true };
         step(1);
-        hostIn.AimAt = mid + new V2(-100f, -100f);
+        hostIn = new PlayerInput { AimAt = mid + new V2(-100f, -100f), DodgeHeld = true };
         step(30);
-        Check(me.Pos.DistanceTo(mid) < 2f, "a hook that catches nothing comes back and leaves you where you were");
-        step(120);
+        Check(me.Pos.DistanceTo(mid) < 2f && !g.Swinging, "a hook that catches nothing comes back and leaves you where you were");
+        hostIn = new PlayerInput();
+        step(160);
 
-        // A wall (the arena's edge): reeled to it, untouchable on the way.
-        V2 nearEdge = new V2(g.ArenaMax.X - 200f, mid.Y);
+        // A wall (the arena's edge), 300 px off: hold and pump up along the swing, untouchable, the rope never stretching; let go
+        // and you fly on well past the hook's old 320 px pull.
+        V2 nearEdge = new V2(g.ArenaMax.X - 300f, mid.Y + 150f);
         me.Pos = nearEdge;
-        hostIn = new PlayerInput { AimAt = nearEdge + new V2(300f, 0f), Dodge = true };
+        hostIn = new PlayerInput { AimAt = nearEdge + new V2(400f, 0f), Dodge = true, DodgeHeld = true };
         step(1);
-        hostIn.AimAt = nearEdge + new V2(300f, 0f);
-        float invul = 0f;
-        for (int i = 0; i < 40; i++) { step(1); if (me.Pos.X > nearEdge.X + 40f && me.Pos.X < g.ArenaMax.X - 60f) invul = Math.Max(invul, me.InvulnT); }
-        Console.WriteLine("  grapple: reeled to the wall, {0:0} px from it, untouchable {1:0.00} s on the way", g.ArenaMax.X - me.Pos.X, invul);
-        Check(g.ArenaMax.X - me.Pos.X < 40f && invul > 0f, "a wall reels you to it, untouchable on the way");
-        step(140);
+        hostIn = new PlayerInput { AimAt = nearEdge + new V2(400f, 0f), DodgeHeld = true, Move = new V2(0f, -1f) };
+        float invul = 1f, stretch = 0f, top = 0f, rope0 = -1f;
+        V2 prev = me.Pos;
+        for (int i = 0; i < 36; i++)  // (let go heading up, before the swing turns you into the wall)
+        {
+            step(1);
+            if (!g.SwingOn) { prev = me.Pos; continue; }
+            float d = me.Pos.DistanceTo(g.SwingAnchor);
+            if (rope0 < 0f) rope0 = d;
+            stretch = Math.Max(stretch, d - rope0);
+            invul = Math.Min(invul, me.InvulnT);
+            top = Math.Max(top, me.Pos.DistanceTo(prev) / dt);
+            prev = me.Pos;
+        }
+        bool swung = g.SwingOn;
+        V2 letAt = me.Pos;
+        hostIn = new PlayerInput { Move = V2.Zero };
+        step(1);
+        bool letFx = false;
+        foreach (var fx in g.Effects) { int o, k, t; Game.GrappleDecode(fx.Radius, out o, out k, out t); letFx |= fx.Kind == FxKind.GrappleHook && k == Game.GrappleLet; }
+        float flown = 0f;
+        for (int i = 0; i < 150; i++) { V2 was = me.Pos; step(1); if (me.Pos.CloserThan(was, 60f)) flown += me.Pos.DistanceTo(was); }  // (path length: the open arena wraps you round)
+        float total = flown + letAt.DistanceTo(nearEdge);
+        Console.WriteLine("  grapple: swung on the wall up to {0:0} px/s, rope stretched {1:0.0} px, untouchable throughout ({2:0.00} s left at worst); flew {3:0} px after letting go, {4:0} px from the start",
+            top, stretch, invul, flown, total);
+        Check(swung && top > 500f && stretch < 2f && invul > 0f, "a wall: you swing on the rope, untouchable, faster as you pump and it reels in");
+        Check(letFx && flown > 250f && total > 350f && me.GrappleSwingT <= 0f, "letting go flings you off with the swing's speed (further than the old pull), the rope lets go everywhere");
 
-        // A client's press: reeled to the wall on its own screen.
-        V2 cStart = new V2(g.ArenaMin.X + 200f, mid.Y + 120f);
+        // Let go before it catches: no swing.
+        hostIn = new PlayerInput();
+        step(160);
+        me.Pos = nearEdge;
+        hostIn = new PlayerInput { AimAt = nearEdge + new V2(400f, 0f), Dodge = true, DodgeHeld = true };
+        step(1);
+        hostIn = new PlayerInput { AimAt = nearEdge + new V2(400f, 0f) };
+        step(40);
+        Check(!g.Swinging && me.Pos.DistanceTo(nearEdge) < 2f && me.GrappleSwingT <= 0f, "a tap that lets go before the hook bites doesn't swing");
+        step(160);
+
+        // A client's press: it swings on its own screen and the host holds it untouchable until it lets go.
+        V2 cStart = new V2(g.ArenaMin.X + 300f, mid.Y + 120f);
         ally.Pos = cg.Me.Pos = cStart;
         step(2);
-        clientIn = new PlayerInput { AimAt = cStart + new V2(-300f, 0f), Dodge = true };
+        clientIn = new PlayerInput { AimAt = cStart + new V2(-400f, 0f), Dodge = true, DodgeHeld = true };
         step(1);
-        clientIn.AimAt = cStart + new V2(-300f, 0f);
-        step(45);
-        Console.WriteLine("  grapple (client): {0:0} px from the wall", cg.Me.Pos.X - g.ArenaMin.X);
-        Check(cg.Me.Pos.X - g.ArenaMin.X < 40f, "a client's Grapple reels it to the wall too");
+        clientIn = new PlayerInput { AimAt = cStart + new V2(-400f, 0f), DodgeHeld = true, Move = new V2(0f, -1f) };
+        bool cSwung = false, hostHeld = false;
+        for (int i = 0; i < 45; i++) { step(1); cSwung |= cg.SwingOn; hostHeld |= ally.GrappleSwingT > 0f && ally.InvulnT > 0f; }
+        V2 cLet = cg.Me.Pos;
+        clientIn = new PlayerInput();
+        step(60);
+        Console.WriteLine("  grapple (client): swung {0}, held untouchable by the host {1}, {2:0} px from the start, flew {3:0} px after letting go", cSwung, hostHeld, cg.Me.Pos.DistanceTo(cStart), cg.Me.Pos.DistanceTo(cLet));
+        Check(cSwung && hostHeld && ally.GrappleSwingT <= 0f && cg.Me.Pos.DistanceTo(cLet) > 150f, "a client's Grapple swings it too, and the host lets go with it");
     }
 }
 

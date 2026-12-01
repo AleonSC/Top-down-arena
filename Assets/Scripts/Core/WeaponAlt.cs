@@ -104,5 +104,6 @@ namespace Arena
         public const byte Ram = 99;               // Iron Fist: Ram (NinjaEngineerAlts.cs)
         public const byte Triage = 100;           // Stasis Gun: Triage (NinjaEngineerAlts.cs)
         public const byte Overdrive = 101;        // Vector Blade: Overdrive (NinjaEngineerAlts.cs)
+        public const byte GrappleLet = 102;       // the Grapple card: the Dodge key let go, ending the swing (Grapple.cs)
     }
 }
