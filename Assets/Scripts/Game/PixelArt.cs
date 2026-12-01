@@ -1435,6 +1435,21 @@ namespace Arena
                 "kGk..G...kGk",
                 "....kGk.....",
             },
+            ["swallow"] = new[]
+            {
+                "....pppp....",
+                "..pprrrrpp..",
+                ".prw.w.w.rp.",
+                ".pr.......p.",
+                "pr..n..n...p",
+                "pr...nn..n.p",
+                "pr..n..n...p",
+                ".pr.......p.",
+                ".prw.w.w.rp.",
+                "..pprrrrpp..",
+                "....pppp....",
+                "............",
+            },
             ["salute"] = new[]
             {
                 ".........w..",

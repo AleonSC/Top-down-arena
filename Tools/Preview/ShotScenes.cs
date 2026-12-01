@@ -339,6 +339,26 @@ static partial class Shot {
       Z(ZoneKind.CalmEye, me.Pos, Game.CalmR, 3600f, 3598f);
       host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = me.Pos + new V2(-170f, -300f), Pos2 = me.Pos + new V2(-170f, 20f), Color = new Rgba(0.9f, 0.95f, 1f), Radius = 6f, Dur = 0.25f, T = 0.05f });
     }
+    if (Environment.GetEnvironmentVariable("DEVOURERLOOT") != null) {
+      // The Devourer's legendaries: the Tunnel Worm bursting up (DEVOURERLOOT=<0-1> how far up), Swallow's inhale cone on
+      // you, and a bile ball on its way; a Jaws snap's teeth.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Tunnel Worm")); host.Game.GrantUpgrade(1, UL("Swallow")); host.Game.GrantUpgrade(1, UL("Jaws"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(600f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      string dv = Environment.GetEnvironmentVariable("DEVOURERLOOT");
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.TunnelWorm) { m.Pos = m.Disp = me.Pos + new V2(-120f, -150f); m.Aim = -0.6f; m.Wind = dv == "1" ? 0.8f : float.Parse(dv); }
+      var sm = typeof(Game).GetMethod("SpawnMinion", bf);
+      var worm2 = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.TunnelWorm, me, me.Pos + new V2(-200f, 90f), 5f, false }); worm2.Disp = worm2.Pos; worm2.Wind = 0f;
+      var ball = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.BileBall, me, me.Pos + new V2(260f, 120f), 0.5f, false });
+      ball.Disp = ball.Pos; ball.Aim = 0.3f; ball.Scale = 1.8f;
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      var cone = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.SwallowCone, me, me.Pos, Game.InhaleCardReach, Game.InhaleCardTime }); cone.T = 0.4f; cone.Aim = -0.15f;
+      V2 j = me.Pos + new V2(160f, -190f); float r = 26f; var tooth = new Rgba(0.96f, 0.9f, 0.82f);
+      host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = j + new V2(r, -r * 0.6f), Pos2 = j + new V2(-r, -r * 0.6f), Color = tooth, Radius = -9f, Dur = 0.4f, T = 0.08f });
+      host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = j + new V2(-r, r * 0.6f), Pos2 = j + new V2(r, r * 0.6f), Color = tooth, Radius = -9f, Dur = 0.4f, T = 0.08f });
+    }
     if (Environment.GetEnvironmentVariable("IMPLODE") != null) {
       // Implosion: the cursor on an enemy (its target marker), and implosions going off at IMPLODE=<0..1> of the way through.
       me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.Implosion); me.Kit = Kit.Hemomancer; host.Game.Bot = false;

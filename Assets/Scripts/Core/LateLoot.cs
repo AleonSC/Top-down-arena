@@ -44,6 +44,14 @@ namespace Arena
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.StormHerald, MaxStacks = 3, Name = "Calm Eye",
                 Desc = "Stand still for 1 s and the eye of the storm settles on you: while you stay, lightning strikes an enemy within 260 px every 0.5 s (30). Moving breaks it. +15 damage per stack",
                 Apply = s => s.CalmEye += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Devourer, MaxStacks = 3, Name = "Tunnel Worm",
+                Desc = "A little lamprey of the Devourer's brood burrows after you. Every 4 s it tunnels to the nearest enemy and bursts up under it: 45 to everything there, tossing small enemies (stunned 0.5 s). It can't be hit underground. More stacks: every 3 s, then 2.5 s",
+                Apply = s => s.TunnelWorm += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Devourer, Grants = AbilityId.Swallow, Name = "Swallow",
+                Desc = "New ability: the Devourer's inhale. For 0.8 s you eat every enemy bullet in a cone ahead of you, then spit them all back as one bile ball (12 per bullet eaten, 30 to 360) that bursts on what it hits" },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Devourer, MaxStacks = 3, Name = "Jaws",
+                Desc = "Every 5th hit on the same enemy, the Devourer's jaws snap shut on it: 60 damage. A small enemy (120 health or less) is eaten whole, healing you 5. More stacks: every 4th hit, then every 3rd",
+                Apply = s => s.Jaws += 1 },
         };
 
         /// Their abilities (2nd, 3rd or 4th keys only). (Upgrades.Abilities gathers them.)
@@ -81,6 +89,14 @@ namespace Arena
                 Capstone = "Rods also zap enemies within 80 px of them.",
                 Bot = b => b.HaveTarget && b.TargetD < RodRange,
             },
+            new AbilityDef
+            {
+                Id = AbilityId.Swallow,
+                Name = "Swallow", Icon = "swallow", Cooldown = 14f,
+                Desc = "Eat the enemy bullets ahead of you, then spit them back as one bile ball.",
+                Capstone = "18 damage per bullet eaten.",
+                Bot = b => b.BotDanger > 2f,
+            },
         };
 
         // --- Hooks ---------------------------------------------------------------------------
@@ -91,12 +107,15 @@ namespace Arena
             TickLateDodges(dt);
             TickSalutes(dt);  // DuelistLoot.cs
             TickWailCooldowns(dt);  // LichLoot.cs
+            TickSwallows(dt);  // DevourerLoot.cs
+            TickJaws();
             PruneOrbSplits();  // HeraldLoot.cs
             foreach (var p in Players.Values)
             {
                 TickSentinels(p, dt);  // ColossusLoot.cs
                 TickStormOrbs(p);  // HeraldLoot.cs
                 TickCalmEye(p, dt);
+                TickTunnelWorms(p);  // DevourerLoot.cs
             }
         }
 
@@ -117,6 +136,12 @@ namespace Arena
                     return true;
                 case MinionKind.StormOrb:
                     MoveStormOrb(m, owner, dt);  // HeraldLoot.cs
+                    return true;
+                case MinionKind.TunnelWorm:
+                    MoveTunnelWorm(m, owner, dt);  // DevourerLoot.cs
+                    return true;
+                case MinionKind.BileBall:
+                    gone = MoveBileBall(m, owner, dt);
                     return true;
             }
             return false;
@@ -146,6 +171,8 @@ namespace Arena
                     return true;
                 case ZoneKind.CalmEye:
                     return true;  // kept on its player by TickCalmEye
+                case ZoneKind.SwallowCone:
+                    return true;  // kept on its player by TickSwallows (DevourerLoot.cs)
 
             }
             return false;
@@ -189,6 +216,8 @@ namespace Arena
                 return;
             if (p.Stats.WailingSpirits > 0)
                 SpiritOnHit(p, e);  // LichLoot.cs
+            if (p.Stats.Jaws > 0)
+                JawsOnHit(p, e);  // DevourerLoot.cs
         }
 
         /// Host, from KillEffects (the death sweep): the on-kill cards.

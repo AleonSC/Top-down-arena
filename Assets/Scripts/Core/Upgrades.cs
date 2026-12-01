@@ -162,6 +162,7 @@ namespace Arena
         StunGun,  // the Warden's legendary: a 2nd, 3rd or 4th ability (Stun.cs)
         Substitution,
         SupplyDrop,  // the Healer Soldier's third ultimate (SupplyDrop.cs), key 2 of the lobby's Ultimate row
+        Swallow,  // the Devourer's legendary: a 2nd, 3rd or 4th ability (DevourerLoot.cs)
         TacticalVest,  // the DPS Soldier's 4th choice (TacticalVest.cs), the lobby's 4th choice
         TelekineticCrush,
         ThornBloom,  // the DPS Hemomancer's 4th choice (ThornBloom.cs), the lobby's 4th choice
@@ -407,6 +408,7 @@ namespace Arena
         public int Masquerade, HangingBlades;   // the Duelist's Masquerade and Hanging Blades stacks (DuelistLoot.cs)
         public int WailingSpirits, GraveHands;  // the Lich's Wailing Spirits and Grave Hands stacks (LichLoot.cs)
         public int StormOrb, CalmEye;           // the Storm Herald's Storm Orb and Calm Eye stacks (HeraldLoot.cs)
+        public int TunnelWorm, Jaws;            // the Devourer's Tunnel Worm and Jaws stacks (DevourerLoot.cs)
         public int TwinScythes;                 // the Twin Reapers' Twin Scythes stacks (ReaperLoot.cs)
         public float ReapBelow, ReapBossBonus;  // Final Reap: reaps regular enemies below this health; more damage to bosses below 30% (ReaperLoot.cs)  // the Hive Queen's Hive Drones (how many) and Bomber Escort (bombers a launch) (QueenLoot.cs)
         public float Lifesteal, BroodChance, ExecuteBonus, CritChance, KillHeal, ImpactSplash, SlowOnHit, SlowedBonus;
