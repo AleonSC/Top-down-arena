@@ -407,7 +407,7 @@ namespace Arena
             }
             if (CoreArea(1))  // the core's one outline (GridRooms.cs)
             {
-                V2 c0 = M(new V2(Expansion.GridX0, Expansion.GridY0)), c1 = M(new V2(Expansion.GridX0 + CoreLayouts.W, Expansion.GridY0 + CoreLayouts.H));
+                V2 c0 = M(new V2(Expansion.GridX0, Expansion.GridY0)), c1 = M(new V2(Expansion.GridX0 + CoreLayouts.WorldW, Expansion.GridY0 + CoreLayouts.WorldH));
                 var cl = new Rgba(0.4f, 0.64f, 1f, 0.75f);
                 MapRect(c0.X, c0.Y, c1.X - c0.X, 1f, cl); MapRect(c0.X, c1.Y - 1f, c1.X - c0.X, 1f, cl);
                 MapRect(c0.X, c0.Y, 1f, c1.Y - c0.Y, cl); MapRect(c1.X - 1f, c0.Y, 1f, c1.Y - c0.Y, cl);

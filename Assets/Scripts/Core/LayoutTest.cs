@@ -77,7 +77,7 @@ namespace Arena
             LayoutAge = 0f;
             PlaceLayoutCrates();
             BroadcastExpansion();
-            Me.Pos = new V2(Expansion.GridX0 + CoreLayouts.W / 2f, Expansion.GridY0 + CoreLayouts.H / 2f);
+            Me.Pos = new V2(Expansion.GridX0 + CoreLayouts.WorldW / 2f, Expansion.GridY0 + CoreLayouts.WorldH / 2f);
             DoLog("dev: core layout test " + CoreLayouts.Name(id));
             return "";
         }

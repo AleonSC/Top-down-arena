@@ -10,12 +10,12 @@ static partial class Program
     {
         const int W = CoreLayouts.W, H = CoreLayouts.H;
         var doors = new List<int[]>();  // each door spot's lane: x0, y0, x1, y1 in the core's frame
-        foreach (int x in new[] { 450, 1350 })
+        foreach (int x in new[] { W / 4, W * 3 / 4 })
         {
             doors.Add(new[] { x - CoreLayouts.LaneHalf, 0, x + CoreLayouts.LaneHalf, CoreLayouts.LaneDeep });
             doors.Add(new[] { x - CoreLayouts.LaneHalf, H - CoreLayouts.LaneDeep, x + CoreLayouts.LaneHalf, H });
         }
-        foreach (int y in new[] { 450 })
+        foreach (int y in new[] { H / 2 })
         {
             doors.Add(new[] { 0, y - CoreLayouts.LaneHalf, CoreLayouts.LaneDeep, y + CoreLayouts.LaneHalf });
             doors.Add(new[] { W - CoreLayouts.LaneDeep, y - CoreLayouts.LaneHalf, W, y + CoreLayouts.LaneHalf });
@@ -34,7 +34,7 @@ static partial class Program
             {
                 var b = boxOf(p);
                 string why = null;
-                if (b[0] < 14 || b[1] < 14 || b[2] > W - 14 || b[3] > H - 14) why = "leaves the core";
+                if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H) why = "leaves the core";
                 else if (doors.Any(d => b[0] < d[2] && b[2] > d[0] && b[1] < d[3] && b[3] > d[1])) why = "is in a door lane";
                 else
                 {
@@ -58,9 +58,9 @@ static partial class Program
         Check(CoreLayouts.All.Length == 10 && names.Count == 10 && CoreLayouts.All.Select((l, i) => (int)l.Id == i).All(x => x) && bad == 0,
             "ten core layouts of 40+ pieces each: inside the core, the 6 door lanes and the gate's floor clear, no slot too narrow to walk, no walled-off pocket (" + bad + " bad)");
 
-        // On the 50 px floor grid (the core's corner is on it): wall edges on grid lines, crates one to a square on its middle.
+        // On the core's own grid (CoreLayouts.Sq squares, the cells' size in the world): wall edges on grid lines, crates one to a square on its middle.
         {
-            const int T = (int)RoomTraps.Tile;
+            const int T = CoreLayouts.Sq;
             int off = 0, twice = 0;
             foreach (var l in CoreLayouts.All)
             {
@@ -155,19 +155,19 @@ static partial class Program
         return dx == 0 && dy == 0 ? -1f : (float)Math.Sqrt(dx * dx + dy * dy);
     }
 
-    static int Rad(int[] p) => p[0] == 1 ? p[3] : p[0] == 3 ? 23 : 18;
+    static int Rad(int[] p) => p[0] == 1 ? p[3] : p[0] == 3 ? 31 : 25;  // (the frame's units: a square is 100, about 74 px)
 
     /// Flood the core's floor on a 20 px grid for a body 18 px round, from the middle; counts the open spots and those reached.
     static void Flood(List<int[]> pieces, Func<int[], int[]> boxOf, out int open, out int reached)
     {
-        const int step = 20, body = 18, cw = CoreLayouts.W / step, ch = CoreLayouts.H / step;
+        const int step = 25, body = 25, cw = CoreLayouts.W / step, ch = CoreLayouts.H / step;  // (an 18 px body in the frame's units)
         var free = new bool[cw, ch];
         open = 0;
         for (int i = 0; i < cw; i++)
             for (int j = 0; j < ch; j++)
             {
                 float x = i * step + step / 2f, y = j * step + step / 2f;
-                bool ok = x > 14 + body && y > 14 + body && x < CoreLayouts.W - 14 - body && y < CoreLayouts.H - 14 - body;
+                bool ok = x > body && y > body && x < CoreLayouts.W - body && y < CoreLayouts.H - body;
                 foreach (var p in pieces)
                 {
                     if (!ok) break;
