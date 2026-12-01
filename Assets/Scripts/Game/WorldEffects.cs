@@ -193,6 +193,10 @@ namespace Arena
             d[(int)FxKind.Cauterize] = (fx, f, t) => DrawCauterizeFx(fx);  // CauterizeLook.cs
             d[(int)FxKind.BreachSmash] = (fx, f, t) => DrawBreachFx(fx);  // EngineerLook.cs
             d[(int)FxKind.FistShove] = (fx, f, t) => DrawFistShoveFx(fx, f);  // EngineerBotLook.cs
+            d[(int)FxKind.SpiritGale] = (fx, f, t) => DrawSpiritGaleFx(fx);  // NinjaEngineerAltsLook.cs
+            d[(int)FxKind.BotBulldoze] = (fx, f, t) => DrawBotBulldozeFx(fx, f);
+            d[(int)FxKind.BotTriage] = (fx, f, t) => DrawBotTriageFx(fx, f);
+            d[(int)FxKind.BotOverdrive] = (fx, f, t) => DrawBotOverdriveFx(fx, f);
             d[(int)FxKind.RodBolt] = (fx, f, t) => DrawRodBoltFx(fx);  // LightningRodLook.cs
             d[(int)FxKind.RodArc] = (fx, f, t) => DrawRodArcFx(fx);
             d[(int)FxKind.RodGround] = DrawFxRodGround;

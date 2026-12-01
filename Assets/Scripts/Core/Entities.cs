@@ -8,7 +8,7 @@ namespace Arena
     // Effect classes the Game holds.
     public enum MatchState : byte { Idle, Fighting, Intermission, GameOver, Victory }
 
-    public enum FxKind : byte
+    public enum FxKind : ushort  // (2 bytes on the wire since protocol 590: past 256 kinds)
     {
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
         AbsoluteZero,
@@ -40,6 +40,9 @@ namespace Arena
         BoneSwing,  // one Bone Guard combo step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/BoneGuard.cs)
         Boom,
         BossBeam,
+        BotBulldoze,  // the Tank Bot's Bulldoze ended (Pos = where it set off, Pos2 = where it stopped, Radius = the taunt's reach)
+        BotOverdrive,  // the Assault Bot's Overdrive started (Pos = the robot, Radius = its body)
+        BotTriage,  // the Medic Bot's Triage landed (Pos = where it set off, Pos2 = where it healed, Radius = the healed player's id)
         BreachSmash,
         BridgeSpark,
         BsBlow,  // BsBlow: a Blood Brawler move on an enemy, sent at the press and drawn from its age (Pos = the enemy, Pos2 = (its id, the Hemomancer's id), Radius = the step 1-7 (+10 an echo), a Grip & Pound punch 21/22, its grab 30 or shove 31, Dur = Game.BsFxDur over Fire Rate; the hits land at Game.BfMoves' HitAt; Core/BloodBrawler.cs, Game/BloodBrawlerLook.cs);
@@ -225,6 +228,7 @@ namespace Arena
         SmgOverheat,  // the Burst SMG overheated after a Mag Dump (Radius = the gunner's id; Game/SmgDumpLook.cs)
         Spark,
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
+        SpiritGale,  // the Spirit Fan's Spirit Gale (Pos = you, Pos2 = (aim, half-angle), Radius = reach; NinjaEngineerAltsLook.cs)
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)
         SquadWarn,  // SquadWarn: a squad's warning over where it forms up (Pos = its middle, Pos2 = a point the way it faces, Radius = its spread, Dur = its spawn-in; Core/SpawnRules.cs, Game/SquadWarnLook.cs)
         StaffShove,
