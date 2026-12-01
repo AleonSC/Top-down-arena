@@ -27,6 +27,12 @@ namespace Arena
         const float DashBurstPower = 0.7f, DashBurstLife = 0.4f;
         int floorFrame = -1;
 
+        /// The floor stays rigid at walls, pillars, traps and pits: the bend fades out over FloorStiffR px as a point nears one
+        /// (none on or in them), so the lines meet a wall straight and a trap's or pit's squares keep their shape.
+        const float FloorStiffR = 50f;
+        struct FloorRigid { public float X0, Y0, X1, Y1, R; public bool Round; }  // a box, or a disc round (X0, Y0)
+        readonly List<FloorRigid> floorRigid = new List<FloorRigid>();
+
         bool FloorBends => Juicy && floorBend && !PreviewFloorStatic;
 
         /// Who's on the floor this frame, with a smoothed velocity from how far each moved since the last frame.
@@ -36,8 +42,10 @@ namespace Arena
                 return;
             floorFrame = Time.frameCount;
             floorPulls.Clear();
+            floorRigid.Clear();
             if (!Juicy)
                 return;
+            GatherFloorRigid();
             if (PreviewDashBurst >= 0f)  // (by the player highest up the screen, clear of the HUD)
             {
                 Player top = null;
@@ -67,6 +75,78 @@ namespace Arena
             }
         }
 
+        /// The walls, pillars, traps and pits in view (FloorWarp keeps the floor rigid near them).
+        void GatherFloorRigid()
+        {
+            float pad = FloorStiffR + FloorViewPad;
+            rigidLo = new V2(float.MinValue, float.MinValue);
+            rigidHi = new V2(float.MaxValue, float.MaxValue);
+            if (CamZoomed)
+            {
+                V2 vh = ViewHalf();
+                rigidLo = new V2(camFocus.X - vh.X - pad, camFocus.Y - vh.Y - pad);
+                rigidHi = new V2(camFocus.X + vh.X + pad, camFocus.Y + vh.Y + pad);
+            }
+            AddRigidSolids(game.ActiveLayout?.Solids);
+            AddRigidSolids(game.ActivePits);
+            if (game.RoomsOn)
+                foreach (var t in game.RoomTrapList)
+                    if (t.Kind != TrapKind.Turret)  // (a turret sits in its wall)
+                        AddRigid(t.Pos.X, t.Pos.Y, t.HalfX, t.HalfY, false);
+        }
+
+        V2 rigidLo, rigidHi;  // GatherFloorRigid's view box
+
+        void AddRigidSolids(Solid[] solids)
+        {
+            if (solids == null)
+                return;
+            foreach (var s in solids)
+                if (s.Round) AddRigid(s.Pos.X, s.Pos.Y, s.R, s.R, true);
+                else AddRigid(s.Pos.X, s.Pos.Y, s.HW, s.HH, false);
+        }
+
+        void AddRigid(float cx, float cy, float hw, float hh, bool round)
+        {
+            if (cx + hw < rigidLo.X || cx - hw > rigidHi.X || cy + hh < rigidLo.Y || cy - hh > rigidHi.Y)
+                return;
+            floorRigid.Add(round ? new FloorRigid { X0 = cx, Y0 = cy, R = hw, Round = true }
+                : new FloorRigid { X0 = cx - hw, Y0 = cy - hh, X1 = cx + hw, Y1 = cy + hh });
+        }
+
+        /// How freely the floor bends at (x, y): 0 on or in a wall, pillar, trap or pit, easing up to 1 FloorStiffR px off.
+        float FloorGive(float x, float y)
+        {
+            float best = FloorStiffR * FloorStiffR;
+            foreach (var r in floorRigid)
+            {
+                float d2;
+                if (r.Round)
+                {
+                    float dx = x - r.X0, dy = y - r.Y0, reach = r.R + FloorStiffR;
+                    if (Mathf.Abs(dx) >= reach || Mathf.Abs(dy) >= reach)
+                        continue;
+                    float d = Mathf.Max(0f, Mathf.Sqrt(dx * dx + dy * dy) - r.R);
+                    d2 = d * d;
+                }
+                else
+                {
+                    float dx = Mathf.Max(0f, Mathf.Max(r.X0 - x, x - r.X1)), dy = Mathf.Max(0f, Mathf.Max(r.Y0 - y, y - r.Y1));
+                    if (dx >= FloorStiffR || dy >= FloorStiffR)
+                        continue;
+                    d2 = dx * dx + dy * dy;
+                }
+                if (d2 < best)
+                {
+                    best = d2;
+                    if (best <= 0f)
+                        return 0f;
+                }
+            }
+            float t = Mathf.Sqrt(best) / FloorStiffR;
+            return t >= 1f ? 1f : t * t * (3f - 2f * t);
+        }
+
         /// Your Dodge sends a small, short ripple through the grid from where it started (your own dodges only: the
         /// Dodge isn't sent to other players).
         void FloorDashBurst()
@@ -86,10 +166,10 @@ namespace Arena
         /// A floor point moved by the players (when bending) and by kill ripples.
         V2 FloorWarp(float x, float y)
         {
-            V2 p = Juicy ? Warp(x, y) : new V2(x, y);
+            V2 at = new V2(x, y), p = Juicy ? Warp(x, y) : at;
             if (!FloorBends)
-                return p;
-            V2 off = V2.Zero;
+                return FloorRigidOff(at, p - at);
+            V2 off = p - at;
             foreach (var f in floorPulls)
             {
                 float dx = x - f.Pos.X, dy = y - f.Pos.Y, d2 = dx * dx + dy * dy;
@@ -99,7 +179,14 @@ namespace Arena
                 V2 dir = d > 0.5f ? new V2(dx / d, dy / d) : V2.Zero;
                 off += (dir * FloorPush - f.Vel * FloorDrag) * k;
             }
-            return p + off;
+            return FloorRigidOff(at, off);
+        }
+
+        V2 FloorRigidOff(V2 at, V2 off)
+        {
+            if (off.X == 0f && off.Y == 0f || floorRigid.Count == 0)
+                return at + off;
+            return at + off * FloorGive(at.X, at.Y);
         }
 
         /// The grid inside lo..hi, lines starting at first (then every 64 px).
