@@ -414,7 +414,10 @@ namespace Arena
 
         readonly List<int> pickAlive = new List<int>(), pickTanks = new List<int>();  // (PickTarget runs per enemy, every tick when everyone is down)
 
-        int PickTarget()
+        int PickTarget() => PickTargetFor(null);
+
+        /// The player e goes for (null: anyone's pick, no pack split).
+        int PickTargetFor(Enemy e)
         {
             var alive = pickAlive;
             var tanks = pickTanks;
@@ -442,7 +445,7 @@ namespace Arena
                 return 0;
             if (tanks.Count > 0 && rng.NextDouble() < 0.7)
                 return tanks[rng.Next(tanks.Count)];
-            return alive[rng.Next(alive.Count)];
+            return SplitPick(e, alive);  // a pack splits between players (EnemySpacing.cs)
         }
 
         // --- Per-tick behaviour ------------------------------------------------
@@ -594,7 +597,7 @@ namespace Arena
                 }
                 else if (e.RetargetT <= 0f || target == null || target.Downed || ApAway(target) || PsOn(target) || Riding(target) || HoldingCells.Count > 0 && Jailed(target))
                 {
-                    e.TargetId = PickTarget();
+                    e.TargetId = PickTargetFor(e);
                     e.RetargetT = 3f;
                     Players.TryGetValue(e.TargetId, out target);
                 }
@@ -735,6 +738,8 @@ namespace Arena
             var list = separateEnemies;
             list.Clear();
             list.AddRange(Enemies.Values);
+            foreach (var e in list)
+                e.SpreadV = V2.Zero;
             for (int i = 0; i < list.Count; i++)
             {
                 for (int j = i + 1; j < list.Count; j++)
@@ -752,7 +757,10 @@ namespace Arena
                         V2 push = dir * (minD - l);
                         a.Pos -= push * wa;
                         b.Pos += push * wb;
+                        d = b.Pos - a.Pos;
+                        l2 = d.LengthSq;
                     }
+                    SpacePair(a, b, d, l2, dt);  // personal space and the spread round the player (EnemySpacing.cs)
                 }
             }
             KeepEnemiesInRooms();
@@ -925,7 +933,8 @@ namespace Arena
             }
             if (RoomsOn && !e.Def.IsBoss && !e.Def.Melee && e.Home < 0 && dist > 0.01f && SegBlocked(ActiveLayout, e.Pos, tpos, 4f))
                 v = dir;  // the Rooms map: a shooter with a wall between it and you comes round (steered) instead of holding its distance behind the wall
-            v = SquadMove(e, tpos, dir, v);  // squads keep together (Variety.cs)
+            V2 squadV = SquadMove(e, tpos, dir, v);  // squads keep together (Variety.cs)
+            v = squadV.X == v.X && squadV.Y == v.Y ? SpreadMove(e, v) : squadV;  // shooters spread round their player, unless a squad is placing them (EnemySpacing.cs)
             if (e.Type == EnemyType.Worker)
                 speed *= WorkerPackSpeed(e);  // a crowd of Workers runs faster (HiveBees.cs)
             if (HasTrait(e, EliteTrait.Hasted))
