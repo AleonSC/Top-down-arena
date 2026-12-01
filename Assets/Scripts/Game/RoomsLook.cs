@@ -127,6 +127,9 @@ namespace Arena
                         Line(seg[0], seg[1], 2f, oi);
                 }
             }
+            for (int i = 1; i < wd.Areas.Length; i++)  // a room kit just spent on a room (the core's too): a flash in its new colour (RoomKitLook.cs)
+                if (WallSeen(wd.Areas[i].Min.X, wd.Areas[i].Min.Y, wd.Areas[i].Max.X, wd.Areas[i].Max.Y))
+                    DrawKitSpentRoom(wd, i, wd.Areas[i]);
             if (PreviewRelicSheet)
                 DrawRelicSheet();
             if (game.ArenaKind == ArenaLayout.Expanding)

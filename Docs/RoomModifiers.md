@@ -4,8 +4,10 @@ Status: **built** (protocol 254). Owner's idea: change an existing room into a p
 
 - A **room kit** (`RoomToken`: Shop, or Floor + a path) is a team-held one-use token (max 6, `Expansion.MaxTokens`), synced in `Msg.ExpandState`.
 - **Sources** (decided): a cleared boss wave gives a Floor kit (with room cards on: offered in the boss card pick instead, Docs/ArmsDealer.md) (`Expansion.FloorToken`, seeded, prefers floors not on the map), a won challenge
-  room gives a Shop kit, the Black Market sells a Floor kit (`ShopAction.RoomKit`, 200 gold).
+  room gives a Shop kit, the Black Market sells a Floor kit (`ShopAction.RoomKit`, 80 vectors).
 - **Spending**: only in an open building round, from the build window's Room kits screen (`Msg.ExpandApply`: kit index, room index; the host
   checks `Expansion.CanRetype`). One change per room, permanent, Combat rooms only.
 - The dormant Shop/Floor rules (`FloorAt`, `FloorBonusAt`, shop-room gold) start working in a room once its kind changes.
-- Not done: a flash when a room changes, a Gatekeeper-room source, balance numbers (kit rates and price are first guesses).
+- Gaining a kit pops a card on every screen (`RoomKitLook.cs`, client-side: no message).
+- Spending one flashes the room on every screen: the world, its new name, the build and Room kits maps (`RoomKitLook.cs`).
+- Not done: a Gatekeeper-room source, balance numbers (kit rates and price are first guesses).

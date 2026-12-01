@@ -1955,6 +1955,8 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   room (a path's ground and rules inside that room only, and its XP bonus). One change per room, permanent; floating rooms keep their job.
   A cleared **boss** wave gives a Floor kit (a floor not on the map yet when one is left), a won **challenge room** gives a Shop kit,
   and the **Black Market** sells a Floor kit for 80 vectors.
+  Gaining one pops a card under the top of the screen in the kit's colour: its name, what it does and the team's kits as pips (several stack).
+  Spending one flashes the room in its new colour (a scan line rolls down it and its new name rises off it), on the build map too.
 - **Minimap**: top right (the Map key, M, cycles it, the full map and no map), a fixed-size window that follows you (centred on you, held inside the map; the whole map when it fits). It's a holo tactical screen: a faint lattice grid, scanlines and a sweep (enemies show only where it has just passed: each pings as the line crosses it, stays a second, then fades; bosses always show), bracket corners, a *MAP · W<wave>* tab with the hostiles left, players as arrows along their aim (yours with a pulsing ring), and the box your screen shows as corner brackets; the full map adds sector letters and numbers along its edges. Gold coins show as small gold dots on it.
   Anything beyond its edge is clipped, and teammates off the window show as dots on its edge.
 - **Room fog** ([`Docs/FogOfWar.md`](Docs/FogOfWar.md)): every room the map gets after the core (pieces, mystery-door rooms, surprise

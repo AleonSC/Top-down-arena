@@ -1472,6 +1472,7 @@ static partial class Shot {
     LagScene();  // LAG=pill|chart|guest [LAGFROZEN=1] (ShotLag.cs)
     PerfPickScene();  // PERFPICK=1|one|none (ShotPerfPick.cs)
     BossGateScene();  // GATE=<fill> [GATEIN=<players in>] [GATEAGE=<s>] (ShotBossGate.cs)
+    RoomKitScene();  // KITTOAST=shop,FrozenLake,... [KITAGE=<s>] [KITHELD=<n>] (ShotRoomKit.cs)
     GL.Additive = false;  // a scene that drew the world ahead (its glow pass) leaves the stub's blend additive; the shot itself starts plain, as Unity does
     // NADET=<s>: the Twin Rifle's Rocket assist (TwinNadeLook.cs), a grenade fired from the left tube that long ago (aiming
     // right, the arena otherwise empty). NADELOAD=<s>: instead, the left tube loading that long ago (its breech and shell).
@@ -3608,5 +3609,6 @@ static partial class Shot {
         pl.Pos = pl.Disp = bp;
       }
     }
+    KitSpentScene();  // KITSPENT=<room|auto>[,<s>] [KITSPENTKIT=shop|<PathId>] with EXPANDMAP (ShotRoomKit.cs)
   }
 }
