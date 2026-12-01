@@ -338,6 +338,21 @@ namespace Arena
         /// is floor, else of the box holding the node; the random cover round it is cleared). A node nobody has claimed yet, or a room with no clear spot, keeps the node's own point.
         public const int HallMaxWidth = 300;  // a room this narrow or less is a hallway
 
+        /// Is this point in a grid cell built from a cell layout (not the core, whose floor plan is its own)? Its walls are hand-placed: a node there
+        /// doesn't clear them.
+        static bool InLayoutCell(IList<ExpansionRoom> rooms, V2 p, Dictionary<long, CellLayouts.CellPlan> plans)
+        {
+            if (plans == null)
+                return false;
+            CellLayouts.CellOf(p.X, p.Y, out int cx, out int cy);
+            if (!CellLayouts.TryPlan(plans, cx, cy, out _))
+                return false;
+            foreach (var r in rooms)
+                if (IsGridCore(r) && p.X >= r.X && p.X <= r.X1 && p.Y >= r.Y && p.Y <= r.Y1)
+                    return false;
+            return true;
+        }
+
         public static V2 NodeSpotIn(IList<ExpansionRoom> rooms, MapNode nd, IList<Solid> cover, Dictionary<long, CellLayouts.CellPlan> plans = null)
         {
             int at = -1;
@@ -1246,10 +1261,13 @@ namespace Arena
                 spots = new V2[nodes.Count];
                 for (int i = 0; i < spots.Length; i++)
                     spots[i] = CentresInRoom(nodes[i].Kind) ? NodeSpotIn(rooms, nodes[i], cover, plans) : nodes[i].Pos;
+                var clears = new bool[spots.Length];  // (a node in a grid cell with a hand-made layout keeps the layout's walls: the layout keeps them off its chests itself, CellLayoutEdits.Problems)
+                for (int i = 0; i < spots.Length; i++)
+                    clears[i] = !InLayoutCell(rooms, spots[i], plans);
                 cover.RemoveAll(c =>
                 {
-                    foreach (var sp in spots)
-                        if (Math.Abs(c.Pos.X - sp.X) < c.HW + c.R + NodeClear && Math.Abs(c.Pos.Y - sp.Y) < c.HH + c.R + NodeClear)
+                    for (int i = 0; i < spots.Length; i++)
+                        if (clears[i] && Math.Abs(c.Pos.X - spots[i].X) < c.HW + c.R + NodeClear && Math.Abs(c.Pos.Y - spots[i].Y) < c.HH + c.R + NodeClear)
                             return true;
                     return false;
                 });
