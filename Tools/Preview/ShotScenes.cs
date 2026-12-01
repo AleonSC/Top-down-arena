@@ -546,7 +546,7 @@ static partial class Shot {
       Action<TrapKind, float, float, float, float> put = (k, x, y, hx, hy) => list.Add(new RoomTrap { Kind = k, Pos = new V2(x, y), HalfX = hx, HalfY = hy });
       if (snap) {
         put(TrapKind.Spike, 800f, 300f, 50f, 50f); put(TrapKind.Spike, 475f, 525f, 75f, 25f); put(TrapKind.Spike, 425f, 275f, 25f, 25f);
-        put(TrapKind.Slow, 875f, 525f, 75f, 75f); put(TrapKind.Spike, 625f, 225f, 25f, 25f);
+        put(TrapKind.Slow, 875f, 525f, 75f, 75f); put(TrapKind.Spike, 625f, 225f, 25f, 25f); put(TrapKind.Turret, 725f, 425f, 0f, 0f);  // (a free-standing turret on one tile)
       } else {
         put(TrapKind.Spike, 812f, 287f, 42f, 42f); put(TrapKind.Spike, 470f, 541f, 64f, 24f); put(TrapKind.Spike, 418f, 262f, 24f, 24f);
         put(TrapKind.Slow, 861f, 533f, 64f, 64f); put(TrapKind.Spike, 637f, 218f, 24f, 24f);
