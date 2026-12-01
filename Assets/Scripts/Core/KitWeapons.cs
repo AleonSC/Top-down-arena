@@ -268,6 +268,7 @@ namespace Arena
         public const float FlutterCone = 1.3f;
         public const float FlutterTurn = 7f;       // how fast its course swings round to its enemy (radians a second)
         public const float FlutterSwing = 0.85f;   // its weave either side of its course (radians), easing off as it closes in
+        public const float FlutterGain = 0.92f;    // the weave covers this much of a straight flight's ground (the aim line, WeaponDef.Range)
 
         /// Host, every tick: a Sprite Staff sprite flies like a butterfly. Its course turns toward its enemy (the nearest one
         /// ahead, picked as it goes), and its heading swings either side of that course in an uneven weave while its speed

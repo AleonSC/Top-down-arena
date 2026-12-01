@@ -35,7 +35,7 @@ namespace Arena
                 Companion = MinionKind.Wyvern, CompanionCount = 1,
                 Sound = Sfx.WyvernRoar, AreaDesc = "the gale and the slam are 15% wider" },
             // Healer
-            new WeaponDef { Id = WeaponId.SpriteStaff, Kit = Kit.Summoner, Role = Role.Healer, Choice = 0, Speed = 540f, Life = 1.25f, Damage = 7f, ExtraDesc = "+1 Sprite", Name = "Sprite Staff", FireInterval = 0.5f, Sound = Sfx.SpriteShot,
+            new WeaponDef { Id = WeaponId.SpriteStaff, Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * (1f + w.Grow * x) * p.Stats.ShotSpeedMult * FlutterGain, Kit = Kit.Summoner, Role = Role.Healer, Choice = 0, Speed = 540f, Life = 1.25f, Damage = 7f, ExtraDesc = "+1 Sprite", Name = "Sprite Staff", FireInterval = 0.5f, Sound = Sfx.SpriteShot,
                 Desc = "Primary Fire: A sprite flutters to an enemy like a butterfly, seeds it and hops on; sprites heal whoever is hurt.",
                 Companion = MinionKind.Sprite, CompanionCount = 2 },
             new WeaponDef { Id = WeaponId.TreantRod, Range = (g, p, w, x) => MeleeReach(p, w.Reach + w.Grow * x), Kit = Kit.Summoner, Role = Role.Healer, Choice = 1, Damage = 15f, Reach = 250f, BotRange = 210f, ExtraDesc = "Your Treant grows 30% bigger: blocks more, hits harder and reaches farther", Name = "Treant Rod", FireInterval = 0.55f,
