@@ -1538,6 +1538,16 @@ namespace Arena
                         HospPickSlot = -1;
                         break;
                     }
+                    case AbilityId.Salute:
+                    {
+                        // The Duelist's salute strike: carried through the enemy under the cursor; the host cuts the line (DuelistLoot.cs).
+                        target = SaluteEnd(me.Pos, aimAt, me.Def.BodyR);
+                        float dist = target.DistanceTo(me.Pos);
+                        DashDir = dist > 1f ? (target - me.Pos) / dist : V2.Zero;
+                        DashT = SaluteTime;
+                        dashSpeed = dist / SaluteTime;
+                        break;
+                    }
                     case AbilityId.RoyalDive:
                     {
                         // The Hive Queen's dive: carried to the cursor (up to 380 px); the host lands the crash there.

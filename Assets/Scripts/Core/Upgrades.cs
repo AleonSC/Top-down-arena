@@ -134,6 +134,7 @@ namespace Arena
         RunicArray,  // the Arcanist's 1st abilities and ultimates (Arcanist.cs)
         SacrificialRitual,  // the Tank Hemomancer's fourth ultimate (SacrificialRitual.cs), key 3 of the lobby's Ultimate row
         SafeRoom,  // the Tank and Healer Engineer's 1st abilities and ultimates (Engineer.cs, step 4)
+        Salute,  // the Duelist's legendary: a 2nd, 3rd or 4th ability (DuelistLoot.cs)
         Sanctum,
         SanctumGlass,  // the Healer Knight's 4th choice (SanctumGlass.cs), the lobby's 4th choice
         SanctumSigil,
@@ -401,6 +402,7 @@ namespace Arena
         public int Guards, Searchlight, SplitShots;  // Warden's Guard companions and Searchlight stacks (Stun.cs)
         public int HiveDrones, Bombers;
         public int Sentinel, FaultLine;         // the Colossus's Stone Sentinel and Fault Line stacks (ColossusLoot.cs)
+        public int Masquerade, HangingBlades;   // the Duelist's Masquerade and Hanging Blades stacks (DuelistLoot.cs)
         public int TwinScythes;                 // the Twin Reapers' Twin Scythes stacks (ReaperLoot.cs)
         public float ReapBelow, ReapBossBonus;  // Final Reap: reaps regular enemies below this health; more damage to bosses below 30% (ReaperLoot.cs)  // the Hive Queen's Hive Drones (how many) and Bomber Escort (bombers a launch) (QueenLoot.cs)
         public float Lifesteal, BroodChance, ExecuteBonus, CritChance, KillHeal, ImpactSplash, SlowOnHit, SlowedBonus;

@@ -280,6 +280,25 @@ static partial class Shot {
       Z(ZoneKind.CaveIn, mid, Game.CaveInR, Game.CaveInTime, 5.2f).Aim = 0.4f;
       var crack = Z(ZoneKind.FaultLine, me.Pos + new V2(-40f, 150f), 160f, Game.FaultWait, 0.15f); crack.Aim = -0.15f;
     }
+    if (Environment.GetEnvironmentVariable("DUELISTLOOT") != null) {
+      // The Duelist's legendaries: a Masquerade double throwing at an enemy, a hanging blade about to fire across your
+      // last dodge, and a Salute's gold line through an enemy (DUELISTLOOT=<blade's time left>).
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Masquerade")); host.Game.GrantUpgrade(1, UL("Salute")); host.Game.GrantUpgrade(1, UL("Hanging Blades"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(700f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      var foes = new System.Collections.Generic.List<Enemy>(host.Game.Enemies.Values);
+      if (foes.Count > 0) { foes[0].Pos = foes[0].Disp = me.Pos + new V2(-330f, -120f); }
+      if (foes.Count > 1) { foes[1].Pos = foes[1].Disp = me.Pos + new V2(160f, -170f); }
+      var sm = typeof(Game).GetMethod("SpawnMinion", bf);
+      var dbl = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.MaskDouble, me, me.Pos + new V2(-170f, -40f), 3f, false });
+      dbl.T = 2.1f; dbl.Disp = dbl.Pos; if (foes.Count > 0) dbl.Aim = (foes[0].Pos - dbl.Pos).Angle;
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      var hang = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.HangingBlade, me, me.Pos + new V2(-95f, 60f), Game.HangReach, Game.BladeHang });
+      hang.T = float.Parse(Environment.GetEnvironmentVariable("DUELISTLOOT") == "1" ? "0.3" : Environment.GetEnvironmentVariable("DUELISTLOOT")); hang.Aim = 0f;
+      host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = me.Pos + new V2(-10f, -20f), Pos2 = me.Pos + new V2(230f, -230f), Color = new Rgba(1f, 0.84f, 0.42f), Radius = 9f, Dur = 0.3f, T = 0.12f });
+    }
     if (Environment.GetEnvironmentVariable("IMPLODE") != null) {
       // Implosion: the cursor on an enemy (its target marker), and implosions going off at IMPLODE=<0..1> of the way through.
       me.Weapon = System.Array.Find(Defs.Weapons, w => w.Id == WeaponId.Implosion); me.Kit = Kit.Hemomancer; host.Game.Bot = false;

@@ -35,6 +35,7 @@ namespace Arena
         Hydra,  // Hydra (the DPS Summoner's ability): stays where it was called, its heads each spit venom at a different enemy (Hydra.cs)
         Imp,
         LightOrb,  // Radiant Orb's extra projectiles: circles the orb while it's out (you otherwise), hurting enemies and healing allies it touches
+        MaskDouble,  // Masquerade (the Duelist's legendary): a double left where you dodged, drawing enemies and throwing blades (DuelistLoot.cs)
         MedicBot,
         Nimbus,  // the Nimbus weapon's storm cloud: drifts after your cursor, rains healing on allies under it (Nimbus.cs)
         Octopus,  // Octopus Familiar (the Healer Summoner's 4th choice): floats round the player it guards and slaps enemies near them, up to 8 at once (OctopusFamiliar.cs)
@@ -116,6 +117,7 @@ namespace Arena
         Grove,
         GustGate,
         HallowedBlade,
+        HangingBlade,  // Hanging Blades: Pos the blade, Aim the dodge's way, Radius how far it fires; fires as it ends (DuelistLoot.cs)
         HazardFoam,
         HealingRain,
         HolySword,
@@ -225,6 +227,8 @@ namespace Arena
                 Damage = 11f },  // (was 16: +49% a pick vs a boss, Nov 30 balance audit) moved and cuts by ReaperLoot.cs (Dusk's colour; the outer one is drawn in Dawn's)
             [MinionKind.StoneSentinel] = new MinionDef { Name = "Stone Sentinel", Radius = 15f, Sides = 7, Color = new Rgba(0.82f, 0.66f, 0.46f), Move = MinionMove.Static, Speed = 190f,
                 Damage = 35f, BlockRadius = 20f, BlockCapacity = 300f },  // walks and stomps by ColossusLoot.cs
+            [MinionKind.MaskDouble] = new MinionDef { Name = "Masked Double", Radius = 13f, Sides = 8, Color = new Rgba(0.71f, 0.61f, 1f), Move = MinionMove.Static,
+                Interval = 0.4f, Damage = 12f, Range = 360f, BlockRadius = 16f, BlockCapacity = 80f },  // throws blades by DuelistLoot.cs; breaks when worn out
             [MinionKind.ThrownScythe] = new MinionDef { Name = "Thrown Scythe", Radius = 22f, Sides = 3, Color = new Rgba(0.85f, 0.75f, 1f), Move = MinionMove.Static,
                 Damage = 45f },  // thrown by ReaperLoot.cs
             [MinionKind.Nimbus] = new MinionDef { Name = "Nimbus", Radius = 20f, Sides = 6, Color = new Rgba(0.62f, 0.74f, 1f), Move = MinionMove.FollowOwner, Speed = 600f },  // steered to your cursor and raining by Nimbus.cs
@@ -321,6 +325,7 @@ namespace Arena
             [ZoneKind.MeteorCall] = new ZoneDef { Name = "Meteor Call", Color = new Rgba(1f, 0.55f, 0.25f) },  // ColossusLoot.cs: a shadow, then the meteor
             [ZoneKind.CaveIn] = new ZoneDef { Name = "Cave-in Pillar", Color = new Rgba(0.78f, 0.62f, 0.45f), BlockCapacity = 600f },  // blocks enemy bullets (the shared zone block)
             [ZoneKind.FaultLine] = new ZoneDef { Name = "Fault Line", Color = new Rgba(1f, 0.48f, 0.23f) },
+            [ZoneKind.HangingBlade] = new ZoneDef { Name = "Hanging Blade", Color = new Rgba(0.8f, 0.85f, 1f) },  // DuelistLoot.cs
             [ZoneKind.Claymore] = new ZoneDef { Name = "Claymore", Color = new Rgba(1f, 0.48f, 0.3f) },  // the DPS Soldier's 3rd choice (Claymore.cs): Pos the mine, Aim its facing, Radius the trigger's reach, GuardFrac its state, Marched a mastered spare blast
             [ZoneKind.Mammoth] = new ZoneDef { Name = "Mammoth Fall", Color = new Rgba(0.65f, 0.49f, 1f) },  // the DPS Summoner's third ultimate (MammothFall.cs): Pos the mammoth, Origin where it lands, Radius the shockwave, Aim its heading, Side its prey
             [ZoneKind.ArmorDrop] = new ZoneDef { Name = "Armor Drop", Color = new Rgba(0.62f, 0.85f, 1f) },  // the Tank Soldier's fourth ultimate (ArmorDrop.cs): Pos the crate, Radius the landing's blast; its timer gives the phase (flare, landing, open, fold)

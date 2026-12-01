@@ -1,6 +1,6 @@
 # Legendaries for the last six bosses
 
-Status: **building** (Dec 1 2026): the Colossus's set is built (ColossusLoot.cs). The owner chose the set below (each card one of the boss's own moves turned to
+Status: **building** (Dec 1 2026): the Colossus's and Duelist's sets are built (ColossusLoot.cs, DuelistLoot.cs). Salute has no bow before the dash (a gold flourish at the start instead): a delay would leave you standing in fire. The owner chose the set below (each card one of the boss's own moves turned to
 your side, like the Warden's). Built one boss at a time, in Campaign order: Colossus, Duelist, Lich, Storm Herald,
 Devourer, Eclipse. The first proposal (Nov 30) is kept at the end for reference.
 
@@ -35,7 +35,7 @@ ability) → Calm Eye, Burrower (a minion) → Tunnel Worm.
 - `LegendaryOffer` already prefers a boss's own cards: nothing to change there.
 - Each card needs a sim test (it works, it's replicated) and a `Tools/Preview` scene for its look.
 - Only generic zone and minion fields are used (Pos, Aim, Radius, T, GuardFrac, Wind), so no protocol bump.
-- `FxKind` is a byte with 10 values left: reuse Ring, Boom, Spark and Slash; no new effect kinds.
+- `FxKind` is a byte with 10 values left: one shared `FxKind.LootStreak` (a cut of light) for every card; otherwise reuse Ring, Boom and Spark.
 
 ## The first proposal (Nov 30, not chosen)
 

@@ -20,6 +20,14 @@ namespace Arena
             new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Colossus, MaxStacks = 3, Name = "Fault Line",
                 Desc = "Your dodge cracks the floor along its path. Half a second later the crack erupts: 40 damage to every enemy on it and a short stun. +20 damage per stack",
                 Apply = s => s.FaultLine += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Duelist, MaxStacks = 3, Name = "Masquerade",
+                Desc = "Your dodge leaves a masked double where you started for 3 s: enemies near it go for it instead of you, and it throws blades at them (12 every 0.4 s). More stacks: one more double at a time, and +1 s",
+                Apply = s => s.Masquerade += 1 },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Duelist, Grants = AbilityId.Salute, Name = "Salute",
+                Desc = "New ability: the Duelist's salute strike. Dash through the enemy under your cursor (untouchable): 150 to it and 40 to everything you pass" },
+            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Duelist, MaxStacks = 3, Name = "Hanging Blades",
+                Desc = "Your dodge leaves a blade hanging where it started. 1.2 s later it fires out both ways across your path, cutting through everything (30 each). +15 damage per stack",
+                Apply = s => s.HangingBlades += 1 },
         };
 
         /// Their abilities (2nd, 3rd or 4th keys only). (Upgrades.Abilities gathers them.)
@@ -33,6 +41,14 @@ namespace Arena
                 Capstone = "Five meteors.",
                 Bot = b => b.HaveTarget && b.TargetD < MeteorCallRange,
             },
+            new AbilityDef
+            {
+                Id = AbilityId.Salute,
+                Name = "Salute", Icon = "salute", Cooldown = 10f,
+                Desc = "Dash through the enemy under your cursor, cutting it (150) and all you pass.",
+                Capstone = "+50% damage, and half the cooldown back when it kills.",
+                Bot = b => b.HaveTarget && b.TargetD > 80f && b.TargetD < SaluteRange,
+            },
         };
 
         // --- Hooks ---------------------------------------------------------------------------
@@ -41,6 +57,7 @@ namespace Arena
         void TickLateLoot(float dt)
         {
             TickLateDodges(dt);
+            TickSalutes(dt);  // DuelistLoot.cs
             foreach (var p in Players.Values)
                 TickSentinels(p, dt);  // ColossusLoot.cs
         }
@@ -54,6 +71,9 @@ namespace Arena
                 case MinionKind.StoneSentinel:
                     MoveSentinel(m, owner, dt);  // ColossusLoot.cs
                     return true;
+                case MinionKind.MaskDouble:
+                    MoveDouble(m, owner, dt);  // DuelistLoot.cs
+                    return true;
             }
             return false;
         }
@@ -65,6 +85,7 @@ namespace Arena
             {
                 case ZoneKind.MeteorCall:
                 case ZoneKind.FaultLine:
+                case ZoneKind.HangingBlade:
                     return true;  // nothing to do until it ends
                 case ZoneKind.CaveIn:
                     if (z.BlockHp <= 0f)
@@ -84,6 +105,9 @@ namespace Arena
                     break;
                 case ZoneKind.FaultLine:
                     FaultErupts(z);
+                    break;
+                case ZoneKind.HangingBlade:
+                    BladeFires(z);  // DuelistLoot.cs
                     break;
                 case ZoneKind.CaveIn:
                     BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius + 10f, 0.35f, Sfx.None);
@@ -108,7 +132,7 @@ namespace Arena
         /// once it has run (TickLateDodges), as the host only sees where the player gets to.
         void LateLootDodge(Player p, V2 from)
         {
-            if (p.Stats.FaultLine <= 0)
+            if (p.Stats.FaultLine <= 0 && p.Stats.Masquerade <= 0 && p.Stats.HangingBlades <= 0)
                 return;
             lateDodges.Add(new LateDodge { Owner = p.Id, From = from, T = LateDodgeSettle });
         }
@@ -137,6 +161,10 @@ namespace Arena
         {
             if (p.Stats.FaultLine > 0)
                 CrackFault(p, from, way);  // ColossusLoot.cs
+            if (p.Stats.Masquerade > 0)
+                LeaveDouble(p, from);  // DuelistLoot.cs
+            if (p.Stats.HangingBlades > 0)
+                HangBlade(p, from, way);
         }
     }
 }

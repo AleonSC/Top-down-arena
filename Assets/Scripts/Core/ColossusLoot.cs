@@ -168,7 +168,7 @@ namespace Arena
                 if (!e.Def.IsBoss)
                     Stun(e, FaultStun);
             }
-            BroadcastFx(FxKind.Slash, a, b, new Rgba(1f, 0.55f, 0.22f), 0.18f, 0.35f, Sfx.QuakeStomp);
+            BroadcastFx(FxKind.LootStreak, a, b, new Rgba(1f, 0.55f, 0.22f), 14f, 0.4f, Sfx.QuakeStomp);
             BroadcastFx(FxKind.Boom, V2.Lerp(a, b, 0.5f), new Rgba(1f, 0.48f, 0.23f), z.Radius * 0.45f, 0.3f, Sfx.None);
         }
     }

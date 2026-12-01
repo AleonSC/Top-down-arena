@@ -26,6 +26,7 @@ namespace Arena
         {
             var d = new FxDraw[Enum.GetValues(typeof(FxKind)).Length];
             d[(int)FxKind.Boom] = DrawFxBoom;
+            d[(int)FxKind.LootStreak] = DrawLootStreak;  // LateLootLook.cs
             d[(int)FxKind.BallBurst] = (fx, f, t) => DrawBallBurst(fx, f);  // BallChargeLook.cs
             d[(int)FxKind.BloodFreeze] = (fx, f, t) => DrawBloodFreeze(fx);  // BloodFreezeLook.cs
             d[(int)FxKind.Shockwave] = (fx, f, t) => DrawShockwave(fx);  // ShockwaveLook.cs
