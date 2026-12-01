@@ -9,7 +9,7 @@ static partial class Program
     static void TurretTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        Check(Market.Names[(int)BuildKind.Turret] == "Turret" && Market.Prices[(int)BuildKind.Turret] == 120, "the Black Market sells the Turret for 120 in the Spike trap's old slot");
+        Check(Market.Names[(int)BuildKind.Turret] == "Turret" && Market.Prices[(int)BuildKind.Turret] == 48, "the Black Market sells the Turret for 48 vectors in the Spike trap's old slot");
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
         var client = JoinAs(port, false, "Friend", Role.Dps);
