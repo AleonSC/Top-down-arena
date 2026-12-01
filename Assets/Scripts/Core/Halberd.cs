@@ -11,18 +11,17 @@ namespace Arena
     ///     HbChainWindow after a step without one, the chain starts over (TwinBlades.cs runs Combo's clock). Raising the parry
     ///     starts it over and takes back a step still winding up (ResetHalberdChain).
     ///     Each step's hits are timed from its motion (HalberdMotion.StepAt / StepCross), so the blade is where the hit says it is.
-    ///   Alt (hold the weapon-action key; Msg.WeaponDash WeaponAlt.PikeOn / WeaponAlt.PikeOff): Set the Pike. You move at PikeSlow and can't
-    ///     swing; the pike turns on its own toward the nearest enemy within PikeScan (Player.HbPikeA, PikeTurn rad/s, your aim
-    ///     doesn't matter) and pokes it whenever it is lined up and within the point's reach (PikeReachK of the weapon's): a thin
-    ///     box out to the point, PikeMult of the weapon's damage, a PikeKnock shove straight away from you and a PikeStun stun
-    ///     (heavies and bosses aren't moved; bosses aren't stunned), at most once every PikeGap (faster with fire rate).
-    ///     Let go of the key: Pike Lunge. The pike drives out along HbPikeA (where it points, not your aim) to
-    ///     HalberdMotion.LungeK of the reach: a thin box, LungeMult of the weapon's damage, a LungeKnock shove and a LungeStun
-    ///     stun; at most once every LungeCd (a tap of the key lunges at the nearest enemy).
-    ///   Extra projectiles: +30 px reach (the weapon's Grow) and +10% damage on every step and poke. Long Haft (Rare card):
-    ///     15% more reach on everything and a wider sweep on steps 1 and 2.
-    ///   The look (Game/HalberdLook.cs) draws each step from its FxKind.HalberdStep, each poke from FxKind.HalberdPoke and the
-    ///   set pike from the replicated HbSet and HbPikeA.
+    ///   Alt (hold the weapon-action key; Msg.WeaponDash WeaponAlt.RendOn / WeaponAlt.RendOff): Ground Rend. You drag the blade
+    ///     along the floor (Player.HbRend: RendSlow speed, no swings); its edge, RendK of the reach out along your aim, leaves a
+    ///     crack behind it (Player.HbCrack, a point every RendSeg px, up to RendMaxLen long). Let go (or RendMaxHold runs out, or
+    ///     the crack is full, or you're stunned or raise the parry) and the crack erupts RendDelay later, rippling from its start
+    ///     to its end (RendRipple a segment): each segment is a box RendHalfW either side, RendMult of the weapon's damage, a
+    ///     RendStun stun and a small shove; each enemy is hit once a rend. A tap with no crack yet rends a straight RendTapLen
+    ///     line out along your aim. At most once every RendCd (from the eruption; faster with fire rate).
+    ///   Extra projectiles: +30 px reach (the weapon's Grow) and +10% damage on every step and the rend. Long Haft (Rare card):
+    ///     15% more reach on the chain and a wider sweep on steps 1 and 2.
+    ///   The look (Game/HalberdLook.cs) draws each step from its FxKind.HalberdStep, the dragged blade and its crack from the
+    ///   replicated HbRend (each screen traces the crack from the blade it draws), and each erupting segment from its FxKind.HalberdRend.
     public partial class Game
     {
         public const float HbChainWindow = 0.9f;
@@ -32,13 +31,14 @@ namespace Arena
         public const int HbWheelSteps = 8;
         public const float HbWheelKnock = 60f;
 
-        public const float PikeSlow = 0.35f, PikeScan = 290f, PikeReachK = 1.15f, PikeTurn = 8f, PikeAlign = 0.16f;
-        public const float PikeGap = 0.45f, PikeMult = 0.75f, PikeKnock = 110f, PikeStun = 0.3f, PikeHalfW = 16f, PikeJab = 0.07f, PikeFxTime = 0.32f;
         public static readonly Rgba HbGlow = new Rgba(0.56f, 0.94f, 0.78f), HbSpark = new Rgba(1f, 0.67f, 0.36f);
-        public const float LungeMult = 40f / 30f, LungeKnock = 80f, LungeStun = 0.4f, LungeHalfW = 15f, LungeCd = 1.2f;
+        public const float RendSlow = 0.7f, RendK = 0.92f, RendSeg = 18f, RendMaxLen = 560f, RendMaxHold = 3.5f, RendTapLen = 140f;
+        public const float RendDelay = 0.5f, RendRipple = 0.012f, RendMult = 40f / 30f, RendStun = 0.5f, RendHalfW = 22f, RendKnock = 30f, RendCd = 2.5f;
+        public const float RendBurst = 0.5f, RendScar = 1.4f;  // the eruption's look after its delay, then the scar fading (HalberdLook.cs)
+        const int RendDragSound = 4;  // a scrape every this many segments
 
-        /// How far the pike's point reaches for `p` (Long Haft and extra projectiles lengthen it).
-        public static float PikeReach(Player p, int extra) => MeleeReach(p, (p.Weapon.Reach + p.Weapon.Grow * extra) * p.Stats.HalberdReachMult) * PikeReachK;
+        /// How far out along the aim the dragged blade's edge is for `p` (where the crack is cut).
+        public static float RendTip(Player p) => MeleeReach(p, p.Weapon.Reach) * RendK;
 
         /// Host: one press of Fire with the Halberd: the next step of Reaper's Wheel.
         void FireHalberd(Player p, float aim, float dmg, int extra)
@@ -118,148 +118,136 @@ namespace Arena
         }
 
         /// Host: the weapon-action key went down (on) or up with the Halberd.
-        void HostPike(Player p, bool on)
+        void HostRend(Player p, bool on)
         {
             if (p.Weapon.Id != WeaponId.Halberd)
                 return;
             p.HbHeld = on;
-            if (!on)
-            {
-                if (p.HbSet && CanSetPike(p) && p.HbLungeCd <= 0f)
-                    PikeLunge(p);
-                p.HbSet = false;
-            }
-            else
-                TrySetPike(p);
+            if (on)
+                TryStartRend(p);
+            else if (p.HbRend)
+                Erupt(p);
         }
 
-        bool CanSetPike(Player p) => !p.Downed && p.StunT <= 0f && p.SwallowT <= 0f && !p.ParryActive && State != MatchState.GameOver;
+        bool CanRend(Player p) => !p.Downed && p.StunT <= 0f && p.SwallowT <= 0f && !p.ParryActive && State != MatchState.GameOver;
 
-        void TrySetPike(Player p)
+        void TryStartRend(Player p)
         {
-            if (p.HbSet || !CanSetPike(p))
+            if (p.HbRend || p.HbRendCd > 0f || !CanRend(p))
                 return;
-            p.HbSet = true;
-            p.HbPikeA = p.Aim;
-            p.HbPokeCd = Math.Max(p.HbPokeCd, 0.12f);  // (planting it takes a moment)
+            p.HbRend = true;
+            p.HbRendT = 0f;
+            p.HbCrack.Clear();
+            p.HbCrackLen = 0f;
             p.Combo &= ~7;  // the chain starts over
             p.ComboT = 0f;
-            BroadcastSound(Sfx.HalberdSet);
+            BroadcastSound(Sfx.HalberdDrag);
         }
 
-        /// The enemy the set pike turns toward: the nearest within PikeScan (its edge), or null.
-        Enemy PikeTarget(Player p)
-        {
-            Enemy best = null;
-            float bd = float.MaxValue;
-            foreach (var e in AllFoes(by: p.Id))
-            {
-                if (e.Hp <= 0f || IsSpawning(e))
-                    continue;
-                float d = e.Pos.DistanceTo(p.Pos) - e.Radius;
-                if (d < PikeScan && d < bd)
-                {
-                    bd = d;
-                    best = e;
-                }
-            }
-            return best;
-        }
-
-        /// Host, every tick: the pike held or dropped, turning to the nearest enemy, and poking it away.
+        /// Host, every tick: the dragged blade cutting its crack, and letting go when it can't go on.
         void TickHalberd(float dt)
         {
             foreach (var p in Players.Values)
             {
-                p.HbPokeCd = Math.Max(0f, p.HbPokeCd - dt);
-                p.HbLungeCd = Math.Max(0f, p.HbLungeCd - dt);
-                if (p.Weapon.Id != WeaponId.Halberd || p.Downed)
+                p.HbRendCd = Math.Max(0f, p.HbRendCd - dt);
+                if (p.Weapon.Id != WeaponId.Halberd || p.Downed || State == MatchState.GameOver)
                 {
-                    p.HbSet = p.HbHeld = false;
+                    p.HbRend = p.HbHeld = false;
+                    p.HbCrack.Clear();
                     continue;
                 }
-                if (p.HbSet && !CanSetPike(p))
-                    p.HbSet = false;  // (stunned, swallowed or parrying: the pike comes up; the key still held sets it again)
-                if (!p.HbSet && p.HbHeld)
-                    TrySetPike(p);
-                if (!p.HbSet)
+                if (!p.HbRend)
+                    continue;
+                if (!CanRend(p))
                 {
-                    p.HbPikeA = p.Aim;
+                    Erupt(p);  // (stunned, swallowed or parrying: the blade comes up and what's cut erupts)
                     continue;
                 }
-                var e = PikeTarget(p);
-                float want = e != null ? (e.Pos - p.Pos).Angle : p.Aim;
-                float diff = MathX.WrapPi(want - p.HbPikeA), turn = PikeTurn * dt;
-                p.HbPikeA = MathX.WrapPi(p.HbPikeA + Math.Max(-turn, Math.Min(turn, diff)));
-                if (e == null || p.HbPokeCd > 0f)
-                    continue;
-                int extra = ExtraShots(p);
-                float reach = PikeReach(p, extra);
-                if (Math.Abs(MathX.WrapPi(want - p.HbPikeA)) > PikeAlign || e.Pos.DistanceTo(p.Pos) - e.Radius > reach)
-                    continue;
-                Poke(p, reach, extra);
+                p.HbRendT += dt;
+                V2 tip = ClampToArena(p.Pos + V2.FromAngle(p.Aim) * RendTip(p), 0f);
+                int n = p.HbCrack.Count;
+                if (n == 0)
+                    p.HbCrack.Add(tip);
+                else
+                {
+                    float d = tip.DistanceTo(p.HbCrack[n - 1]);
+                    if (d >= RendSeg)
+                    {
+                        float room = RendMaxLen - p.HbCrackLen;
+                        if (d > room)
+                            tip = p.HbCrack[n - 1] + (tip - p.HbCrack[n - 1]) * (room / d);
+                        p.HbCrack.Add(tip);
+                        p.HbCrackLen += Math.Min(d, room);
+                        if ((p.HbCrack.Count - 1) % RendDragSound == 0)
+                            BroadcastSound(Sfx.HalberdDrag);
+                    }
+                }
+                if (p.HbRendT >= RendMaxHold || p.HbCrackLen >= RendMaxLen - 0.5f)
+                    Erupt(p);
             }
         }
 
-        /// The set pike jabs out along HbPikeA: everything on the line to the point is hit and shoved away from you.
-        void Poke(Player p, float reach, int extra)
+        /// The blade comes up and the crack erupts: RendDelay later, segment by segment from where it started.
+        void Erupt(Player p)
         {
-            p.HbPokeCd = PikeGap / FireRate(p);
-            p.HbPokes++;
-            var w = p.Weapon;
-            var s = new Swing { Owner = p.Id, Aim = p.HbPikeA, Reach = reach, Dmg = w.Damage * p.Stats.DmgMult * PikeMult * (1f + 0.1f * extra) };
-            s.HalfWidth = PikeHalfW;
-            s.Thrust = true;
-            s.Knock = PikeKnock;
-            s.Stun = PikeStun;
-            s.StarStun = true;
-            s.Delay = PikeJab;
-            s.NoFx = true;
-            s.Sound = Sfx.HalberdPike;
-            QueueSwing(s);
-            // The jab, drawn from its age: Pos2 the point at full reach, Radius the poker.
-            BroadcastFx(FxKind.HalberdPoke, p.Pos, p.Pos + V2.FromAngle(p.HbPikeA) * reach, HbGlow, p.Id, PikeFxTime, Sfx.None);
-        }
-
-        /// Set the Pike let go: the pike drives out along where it points, a long thin box that hits everything on the line.
-        void PikeLunge(Player p)
-        {
+            p.HbRend = false;
+            var pts = p.HbCrack;
+            if (pts.Count < 2 || p.HbCrackLen < RendSeg)  // a tap: a short straight rend out along the aim
+            {
+                V2 from = ClampToArena(p.Pos + V2.FromAngle(p.Aim) * (p.Def.BodyR + 8f), 0f);
+                pts.Clear();
+                int k = (int)Math.Ceiling(RendTapLen / RendSeg);
+                for (int i = 0; i <= k; i++)
+                    pts.Add(ClampToArena(from + V2.FromAngle(p.Aim) * (RendTapLen * i / k), 0f));
+            }
             int extra = ExtraShots(p);
-            var w = p.Weapon;
-            float baseReach = MeleeReach(p, (w.Reach + w.Grow * extra) * p.Stats.HalberdReachMult);
-            p.HbLungeCd = LungeCd / FireRate(p);
-            p.HbLunges++;
-            p.FireCd = Math.Max(p.FireCd, HalberdMotion.LungeOut + HalberdMotion.LungeHold);
-            var s = new Swing { Owner = p.Id, Aim = p.HbPikeA, Reach = baseReach * HalberdMotion.LungeK, Dmg = w.Damage * p.Stats.DmgMult * LungeMult * (1f + 0.1f * extra) };
-            s.HalfWidth = LungeHalfW;
-            s.Thrust = true;
-            s.Heavy = true;
-            s.Knock = LungeKnock;
-            s.Stun = LungeStun;
-            s.StarStun = true;
-            s.Delay = HalberdMotion.LungeOut * 0.8f;
-            s.NoFx = true;
-            s.Halberd = 5;
-            s.Sound = Sfx.HalberdLunge;
-            QueueSwing(s);
-            // Drawn as step 5 from its age (HalberdLook.cs): Pos2 the weapon's reach along the pike.
-            BroadcastFx(FxKind.HalberdStep, p.Pos, p.Pos + V2.FromAngle(p.HbPikeA) * baseReach, HbGlow, p.Id * 10 + 5, HalberdMotion.StepTotal(5), Sfx.None);
+            float dmg = p.Weapon.Damage * p.Stats.DmgMult * RendMult * (1f + 0.1f * extra);
+            int group = ++sweepCount;
+            p.HbRendCd = RendCd / FireRate(p);
+            p.HbRends++;
+            p.FireCd = Math.Max(p.FireCd, 0.2f);
+            for (int i = 0; i + 1 < pts.Count; i++)
+            {
+                V2 a = pts[i], b = pts[i + 1];
+                float len = a.DistanceTo(b), delay = RendDelay + Math.Min(i * RendRipple, 0.4f);
+                if (len < 0.5f)
+                    continue;
+                var s = new Swing { Owner = p.Id, Aim = (b - a).Angle, Reach = len, Dmg = dmg };
+                s.FromSet = true;
+                s.From = a;
+                s.HalfWidth = RendHalfW;
+                s.Thrust = true;
+                s.Heavy = true;
+                s.Sweep = group;
+                s.Knock = RendKnock;
+                s.Stun = RendStun;
+                s.StarStun = true;
+                s.NoCut = true;
+                s.Delay = delay;
+                s.NoFx = true;
+                s.Silent = true;  // (the eruption's sound rides on its first segment's effect)
+                QueueSwing(s);
+                // Drawn from its age (HalberdLook.cs): Radius is the owner plus the segment's delay (under a second).
+                BroadcastFx(FxKind.HalberdRend, a, b, HbSpark, p.Id + delay, delay + RendBurst + RendScar, i == 0 ? Sfx.HalberdRend : Sfx.None);
+            }
+            pts.Clear();
+            p.HbCrackLen = 0f;
         }
 
         // --- Your own game ------------------------------------------------------------------------------------------
 
-        /// Your own game, every tick: the weapon-action key's edges go to the host (the pike is held). True while the Halberd is out.
+        /// Your own game, every tick: the weapon-action key's edges go to the host (the blade is dragged). True while the Halberd is out.
         bool LocalHalberd(Player me, V2 aimAt, bool pressed, bool released)
         {
             if (me.Weapon.Id != WeaponId.Halberd)
                 return false;
             if (pressed || released)
             {
-                byte kind = pressed ? WeaponAlt.PikeOn : WeaponAlt.PikeOff;
+                byte kind = pressed ? WeaponAlt.RendOn : WeaponAlt.RendOff;
                 if (!IsHost && pressed && !me.Downed && me.StunT <= 0f)
-                    me.HbSet = true;  // (the slow starts at once on your own screen; the host's snapshot agrees)
+                    me.HbRend = true;  // (the slow starts at once on your own screen; the host's snapshot agrees)
                 else if (!IsHost && released)
-                    me.HbSet = false;
+                    me.HbRend = false;
                 if (IsHost)
                     HostWeaponDash(MyId, kind, aimAt);
                 else
@@ -277,17 +265,15 @@ namespace Arena
 
         void SyncHalberd(NetSync s, Player p)
         {
-            s.Bool(ref p.HbSet);  // the Halberd's set pike
-            s.Float(ref p.HbPikeA);
+            s.Bool(ref p.HbRend);  // the Halberd's blade dragged (Ground Rend)
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): set the pike while a pack closes in; lift it once they've been kept off or it has held a while (held)
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): drag a crack through a pack closing in, and let go after a second or so (held)
         static bool HalberdBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
-            var me = v.Me;
             if (g.botAltWas)
-                return g.botAltHoldT < 3.5f && g.EnemiesNear(me.Pos, PikeScan) >= 1 && (v.Near >= 2 || g.botAltHoldT < 1f);
-            return g.Tap(v.Near >= 3 || g.EnemiesNear(me.Pos, 150f) >= 2, 1.2f);
+                return g.botAltHoldT < 1.2f;
+            return g.Tap(v.Near >= 3 || g.EnemiesNear(v.Me.Pos, 150f) >= 2, 1.2f);
         }
     }
 }

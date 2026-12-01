@@ -239,7 +239,7 @@ namespace Arena
             gsTrails.Clear();  // GreatStarLook.cs
             greatBladeAng.Clear(); greatBladeAt.Clear(); greatMoveViews.Clear(); greatSlashCount.Clear(); greatSlashN.Clear(); greatWheelShown.Clear();  // GreatswordLook.cs
             gustHeading.Clear(); gustLastDisp.Clear();  // GustGateLook.cs
-            halberdNewest.Clear(); pikeShown.Clear();  // HalberdLook.cs
+            halberdNewest.Clear(); rendTrail.Clear();  // HalberdLook.cs
             hamNewest.Clear(); hamShown.Clear();  // HammerSwingLook.cs
             fmShown.Clear();  // HazardFoamLook.cs
             woundSeen.Clear();  // HealthBars.cs

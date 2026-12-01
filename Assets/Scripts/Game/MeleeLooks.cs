@@ -265,8 +265,8 @@ namespace Arena
                 {
                     if (fx.Kind == FxKind.HalberdStep)
                         DrawHalberdStepFx(fx, true);  // HalberdLook.cs
-                    else if (fx.Kind == FxKind.HalberdPoke)
-                        DrawHalberdPokeFx(fx, true);
+                    else if (fx.Kind == FxKind.HalberdRend)
+                        DrawHalberdRendFx(fx, true);
                     else if (fx.Kind == FxKind.HammerSwing)
                         DrawHamStepFx(fx, true);  // HammerSwingLook.cs
                     else if (fx.Kind == FxKind.HammerStance && fx.T < fx.Dur && game.Players.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out Player hp) && !hp.Downed)
