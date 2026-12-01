@@ -261,6 +261,12 @@ namespace Arena
         }
 
         int floatCycle = -1;
+        int miniCycle = -1;  // host: the boss cycle (its last boss's wave) whose mini-boss room is placed
+        public const int MiniRoomWave = 5;  // the mini-boss room turns up on this wave of each boss cycle (ApproachWaveOf; owner Dec 1)
+
+        /// A boss cycle's mini-boss room is due: from its MiniRoomWave-th wave in the Campaign and Quick Play (ten waves a boss); the old
+        /// 50-wave run's five-wave cycles keep it from their first.
+        bool MiniRoomDue => !LongLegs && !Quick || ApproachWaveOf(Wave) >= MiniRoomWave;
 
         /// Host, as a regular wave starts: a new boss cycle gets its nodes off the connected map (chest, relic, rule, vein; Docs/Nodes.md). Nothing placed is ever
         /// placed again: at most MaxNodesWaiting nodes wait. Shop, Black Market and Gatekeeper rooms are no longer placed here (room cards and mystery doors only).
@@ -269,10 +275,23 @@ namespace Arena
             if (!IsHost || !ExpandingOn || !ModeRules.RunEvents)
                 return;
             int cycle = (Wave - 1) / Expansion.Milestone;
-            if (cycle <= floatCycle)
-                return;
-            floatCycle = cycle;
             bool added = false;
+            int bossCycle = Bosses.LastBossWave(Wave);
+            if (bossCycle > miniCycle && MiniRoomDue && PlaceGridMini(cycle))  // GridPieces.cs: a Grid run's mini-boss waits on the lattice, from the cycle's fifth wave
+            {
+                miniCycle = bossCycle;
+                added = true;
+            }
+            if (cycle <= floatCycle)
+            {
+                if (added)
+                {
+                    expWorld = null;
+                    BroadcastExpansion();
+                }
+                return;
+            }
+            floatCycle = cycle;
             // (no floating rooms any more, owner Nov 18: shop, Black Market and Gatekeeper rooms come from room cards and mystery doors only; old saves keep theirs)
             // (owner Nov 20: the health shrine is the only node; chests roll in the rooms players build instead, RoomChests.cs. The first cycle rings the hub with
             // ShrineRing shrines, one per side in turn; each later cycle adds one)
@@ -289,7 +308,6 @@ namespace Arena
                 DoLog("a health shrine node appears at " + nd.Value.X + "," + nd.Value.Y);
             }
             added |= PlaceRelicNodes(cycle);  // Relics.cs: this cycle's boss faction's relics
-            added |= PlaceGridMini(cycle);  // GridPieces.cs: a Grid run's mini-boss waits on the lattice
             if (added)
             {
                 expWorld = null;
@@ -438,6 +456,7 @@ namespace Arena
             RoomTokens.Clear();
             duelBoss.Clear();  // (GatekeeperRoom.cs: a duel from the last run's map must not outlive it)
             floatCycle = -1;
+            miniCycle = -1;
             Expanded.Clear();
             Nodes.Clear();
             Openings.Clear();
@@ -687,6 +706,7 @@ namespace Arena
             save.HasExpansion = true;
             save.ExpandSeed = expandSeed;
             save.FloatCycle = floatCycle;
+            save.MiniCycle = miniCycle;
             save.MapNumber = MapNumber;
             save.CoreLayout = CoreLayout;
             save.CoreLayoutsUsed = CoreLayoutsUsed;
@@ -737,6 +757,7 @@ namespace Arena
                 playerOf[kv.Value] = kv.Key;
             expandSeed = save.ExpandSeed;
             floatCycle = save.FloatCycle;
+            miniCycle = save.MiniCycle != -2 ? save.MiniCycle : Bosses.LastBossWave(save.Wave);  // (an older save: its cycle's room counts as placed)
             MapNumber = Math.Max(1, save.MapNumber);
             CoreLayoutsUsed = save.CoreLayoutsUsed;
             CoreLayout = save.CoreLayout;
