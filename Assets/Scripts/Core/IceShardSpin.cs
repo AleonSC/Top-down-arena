@@ -56,7 +56,7 @@ namespace Arena
             {
                 if (!p.ShardSpin)
                     continue;
-                if (p.Downed || p.Weapon.Id != WeaponId.IceShards || State == MatchState.GameOver)
+                if (p.Downed || p.Weapon.Id != WeaponId.IceShards || State == MatchState.GameOver || Riding(p) || TankOn(p))  // (boarding drops the SpinOff press: HostWeaponDash)
                 {
                     p.ShardSpin = false;
                     continue;

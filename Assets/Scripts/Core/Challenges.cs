@@ -600,6 +600,8 @@ namespace Arena
             State = MatchState.Intermission;
             StateTimer = IntermissionTime;
             clockKind = 0;  // (the break's clock starts afresh: WaveReady.cs)
+            coopClock = false;  // (a Ready pressed before the portal would leave only IntermissionTime after the room)
+            buildHeld = 0f;
             foreach (var p in Players.Values)
             {
                 if (p.Downed)

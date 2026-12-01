@@ -96,10 +96,15 @@ static partial class Program
 
         // Reaping: a finishing blow on an enemy below 15% takes 0.5 s off the 1st ability's cooldown.
         var slot = ally.Slots[0];
+        var friendSlot = client.Game.Me.Slots[0];
         slot.Charges = 0; slot.Timer = 5f;
+        friendSlot.Charges = 0; friendSlot.Timer = 5f;  // (the friend's own game runs its cooldowns)
         a.Hp = 100f;  // 10% of its health
         hurt.Invoke(g, new object[] { a, 500f, ally.Id });
         Check(Math.Abs(slot.Timer - 4.5f) < 0.01f, "Reaping: a finishing blow on an enemy below 15% takes 0.5 s off the 1st ability's cooldown");
+        PollBoth(host, client, 5);
+        Console.WriteLine("  Reaping on the friend's own game: {0:0.00} s", friendSlot.Timer);
+        Check(friendSlot.Timer < 4.6f, "and the friend's own game takes it off too (SendSlot)");
         slot.Timer = 5f;
         b.Hp = 900f;
         hurt.Invoke(g, new object[] { b, 950f, ally.Id });

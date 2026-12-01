@@ -170,15 +170,27 @@ namespace Arena
         public static bool SnapAckSkip = true;  // (off in the sim tests, which step the host alone and read a guest only when they check it)
         readonly Dictionary<int, float> snapAcked = new Dictionary<int, float>();   // host: per guest, the clock they last acknowledged
         readonly Dictionary<int, float> snapSentAt = new Dictionary<int, float>();  // host: per guest, the clock of the last snapshot sent to them
+        readonly Dictionary<int, int> snapSkipped = new Dictionary<int, int>();  // host: per guest, snapshots skipped in a row
         float snapClockSeen;  // a guest: the clock of the last snapshot applied, sent back with each input
+
+        /// Host: a guest skipped this many snapshots in a row (about 1 s) gets the next one anyway. A guest only
+        /// acknowledges in Msg.Input, which it doesn't send while paused (or with no player), so without this a guest
+        /// behind when a pause starts would never get the unpause and stay frozen while the host plays on.
+        public const int SnapSkipMax = 20;
 
         /// Host (Net.StateBehind, asked per guest as a snapshot goes out): true skips this snapshot for them. A guest who
         /// hasn't acknowledged any snapshot of this run yet (0, or a clock from before it) is never held back.
         internal bool SnapshotBehind(int peer)
         {
             float acked, sent;
-            if (SnapAckSkip && snapAcked.TryGetValue(peer, out acked) && acked > 0f && snapSentAt.TryGetValue(peer, out sent) && sent - acked > SnapAckLag)
+            int skipped;
+            snapSkipped.TryGetValue(peer, out skipped);
+            if (SnapAckSkip && skipped < SnapSkipMax && snapAcked.TryGetValue(peer, out acked) && acked > 0f && snapSentAt.TryGetValue(peer, out sent) && sent - acked > SnapAckLag)
+            {
+                snapSkipped[peer] = skipped + 1;
                 return true;
+            }
+            snapSkipped[peer] = 0;
             snapSentAt[peer] = hostClock;
             return false;
         }
@@ -190,10 +202,12 @@ namespace Arena
             {
                 snapAcked.Clear();
                 snapSentAt.Clear();
+                snapSkipped.Clear();
                 return;
             }
             snapAcked.Remove(peer);
             snapSentAt.Remove(peer);
+            snapSkipped.Remove(peer);
         }
 
         /// A guest: the most an enemy shot is moved on when it arrives (seconds of flight), however bad the round trip.
@@ -687,7 +701,10 @@ namespace Arena
                 p.BarrierFrac = p.BarrierMax > 0f ? p.BarrierHp / p.BarrierMax : 1f;  // the host draws from this too
             s.Float(ref p.BarrierFrac);
             s.Float(ref p.InvulnT);
-            s.Float(ref p.PhaseShiftT);  // Phase Shift (MoveSwaps.cs)
+            float phase = p.PhaseShiftT;
+            s.Float(ref phase);  // Phase Shift (MoveSwaps.cs)
+            if (!mine)
+                p.PhaseShiftT = phase;  // your own starts on your press (StartPhase): a snapshot from before the host saw it would end it
             s.Byte(ref p.MaelstromN);  // the Maelstrom card's caught shots (Maelstrom.cs)
             s.Float(ref p.OverdriveT);
             s.Float(ref p.AdrenalineT);

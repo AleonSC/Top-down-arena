@@ -183,8 +183,10 @@ namespace Arena
             else
                 p.InvulnT = Math.Max(p.InvulnT, DodgeInvuln);
             p.GhostT = p.Stats.GhostTime;  // Ghost Step
-            LandslideDodge(p, from);  // Landslide (BossPerks2.cs)
             DrillDodged(p.Id);  // the Dodge drill (DrillGame.cs)
+            if (p.Stats.Dodge == DodgeKind.PhaseShift)
+                return;  // no dash: Landslide and the dodge legendaries don't fire (the same as the host's own Phase Shift)
+            LandslideDodge(p, from);  // Landslide (BossPerks2.cs)
             LateLootDodge(p, from.FartherThan(p.Pos, DodgeDist * 3f) ? p.Pos : from);  // (a start far from where the host has them: theirs is stale)
         }
     }

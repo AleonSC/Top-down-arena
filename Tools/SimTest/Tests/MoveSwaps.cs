@@ -93,6 +93,13 @@ static partial class Program
         step(3);
         Check(ally.PhaseShiftT > 0.4f && ally.InvulnT > 0.4f, "a client's Phase Shift reaches the host (ghost and untouchable there)");
         step(60);
+        // A snapshot the host built before it saw the press doesn't end the ghost on the client's own screen.
+        cg.Me.PhaseShiftT = Game.PhaseTime;  // (as the client's StartPhase leaves it)
+        for (int f = 0; f < 6; f++) { s[0].Poll(); g.FixedStep(dt, hostIn); g.Update(dt); }
+        s[1].Poll();
+        Console.WriteLine("  client's own ghost after a stale snapshot: {0:0.00} s (host has {1:0.00})", cg.Me.PhaseShiftT, ally.PhaseShiftT);
+        Check(cg.Me.PhaseShiftT > 0.4f && ally.PhaseShiftT <= 0f, "a snapshot from before the host saw the press doesn't end the client's own ghost");
+        step(60);
 
         // Bubble: 360°, slows shots, soaks 60 at your body, no perfect parry, full speed.
         give(me, "Bubble");
