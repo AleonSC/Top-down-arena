@@ -338,7 +338,7 @@ namespace Arena
         /// is floor, else of the box holding the node; the random cover round it is cleared). A node nobody has claimed yet, or a room with no clear spot, keeps the node's own point.
         public const int HallMaxWidth = 300;  // a room this narrow or less is a hallway
 
-        public static V2 NodeSpotIn(IList<ExpansionRoom> rooms, MapNode nd, IList<Solid> cover)
+        public static V2 NodeSpotIn(IList<ExpansionRoom> rooms, MapNode nd, IList<Solid> cover, Dictionary<long, CellLayouts.CellPlan> plans = null)
         {
             int at = -1;
             for (int i = 0; i < rooms.Count && at < 0; i++)
@@ -351,6 +351,8 @@ namespace Arena
                 return nd.Pos;  // a hallway keeps its chest where it was put (a mystery door's chest sits at the far end)
             if (OnLattice(rooms, group))  // a grid room (owner Nov 19): the node stands in the middle of the cell it was built in, not the room's
             {
+                if (plans != null && nd.Kind == NodeKind.Chest && CellLayouts.IsSetChestSpot(nd.Pos, plans))
+                    return nd.Pos;  // (a chest the cell's layout put somewhere else: Cell Editor)
                 double cx = GridX0 + (Math.Floor((nd.Pos.X - GridX0) / (double)GridCell) + 0.5) * GridCell;
                 double cy = GridY0 + (Math.Floor((nd.Pos.Y - GridY0) / (double)GridCell) + 0.5) * GridCell;
                 return new V2((float)cx, (float)cy);
@@ -1243,7 +1245,7 @@ namespace Arena
             {
                 spots = new V2[nodes.Count];
                 for (int i = 0; i < spots.Length; i++)
-                    spots[i] = CentresInRoom(nodes[i].Kind) ? NodeSpotIn(rooms, nodes[i], cover) : nodes[i].Pos;
+                    spots[i] = CentresInRoom(nodes[i].Kind) ? NodeSpotIn(rooms, nodes[i], cover, plans) : nodes[i].Pos;
                 cover.RemoveAll(c =>
                 {
                     foreach (var sp in spots)

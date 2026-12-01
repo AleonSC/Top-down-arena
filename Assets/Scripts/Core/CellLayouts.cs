@@ -16,14 +16,33 @@ namespace Arena
         public int[][] Pits = new int[0][];  // each: x, y, w, h (a box) or x, y, r (a round pit): voids in the floor (Pits.cs)
         /// Traps set by hand in the Cell Editor (owner Dec 1): each kind (a `TrapKind`), x, y, w, h, phase. A spike plate or slow field is
         /// the box x, y, w, h (whole floor squares); a turret stands at x, y (w = h = 0) and goes into the nearest wall as a rolled one does;
-        /// a laser runs from x, y to w, h (its two ends, not a size); phase (0/1) is a spike plate's or laser's half of the cycle. A layout
+        /// a laser runs from x, y to w, h (its two ends, not a size) and may carry two more: its motion (`LaserStill`, `LaserSweep`: slides
+        /// back and forth `amount` px across itself, to its left as seen from x, y toward w, h for a plus amount; `LaserSpin`: turns about
+        /// its middle, clockwise for a plus amount); phase (0/1) is a spike plate's or laser's half of the cycle. A layout
         /// with any takes exactly these (`RoomTraps.CellTraps`) instead of rolling its trap slots, and never rolls a variant.
         public int[][] SetTraps = new int[0][];
         /// The chest set by hand in the Cell Editor (owner Dec 1): 0 rolled as usual, -1 never one, or a `ChestKind` + 1: a room built over
         /// this cell always holds that chest in the cell's middle (`Game.PlaceSetChests`), in place of its rolled room chest.
         public int Chest;
+        /// Chests set by hand anywhere in the cell (Cell Editor CHEST tool, owner Dec 1): each a `ChestKind` + 1, x, y. A room built over the cell
+        /// holds every one where it was put (`Game.PlaceSetChests`, kept off the cell's middle by `Expansion.NodeSpotIn`), in place of its rolled chest.
+        public int[][] Chests = new int[0][];
 
         public const int ChestNever = -1;
+        public const int LaserStill = 0, LaserSweep = 1, LaserSpin = 2;
+
+        /// Enemies set by hand in the Cell Editor (owner Dec 1): each a kind, a spot and how many. A room built over the cell plants exactly
+        /// these, asleep, in place of the sleeping groups its sleeper spots would roll (`Game.PlantDormantGroups`). Saved by name
+        /// (`EnemyType` numbers move as ids are added).
+        public SetSpawn[] Spawns = new SetSpawn[0];
+    }
+
+    /// One set enemy spawn (`CellLayout.Spawns`): `Count` of `Type`, asleep round cell-local (X, Y).
+    public struct SetSpawn
+    {
+        public EnemyType Type;
+        public int X, Y, Count;
+        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; }
     }
 
     /// The layouts that replace the random obstacles in grid rooms (owner Nov 20): `Pick` seeds one per cell from its place on
@@ -48,7 +67,10 @@ namespace Arena
         static int[] Turret(int x, int y) => new[] { (int)TrapKind.Turret, x, y, 0, 0, 0 };                                    // set traps (`CellLayout.SetTraps`)
         static int[] Spike(int x, int y, int w, int h, int phase) => new[] { (int)TrapKind.Spike, x, y, w, h, phase };
         static int[] Slow(int x, int y, int w, int h) => new[] { (int)TrapKind.Slow, x, y, w, h, 0 };
-        static int[] Laser(int x0, int y0, int x1, int y1, int phase) => new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase };
+        static int[] Laser(int x0, int y0, int x1, int y1, int phase, int motion = 0, int amount = 0)
+            => motion == 0 ? new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase } : new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase, motion, amount };
+        static SetSpawn S(EnemyType type, int x, int y, int count) => new SetSpawn(type, x, y, count);                       // set enemies (`CellLayout.Spawns`)
+        static int[] Ch(ChestKind kind, int x, int y) => new[] { (int)kind + 1, x, y };                                          // set chests (`CellLayout.Chests`)
 
         public static readonly CellLayout[] All =
         {
@@ -190,6 +212,8 @@ namespace Arena
         public sealed class Turned
         {
             public int[][] Walls, Sleepers, Loot, Traps, Pits, SetTraps;
+            public SetSpawn[] Spawns;
+            public int[][] Chests;  // (each kind + 1, x, y)
         }
 
         static readonly Dictionary<int, Turned> turnedCache = new Dictionary<int, Turned>();
@@ -211,13 +235,23 @@ namespace Arena
                     return t;
                 var l = LayoutOf(plan);
                 int k = plan.Rot & 3;
-                t = new Turned { Walls = new int[l.Walls.Length][], Sleepers = new int[l.Sleepers.Length][], Loot = new int[l.Loot.Length][], Traps = new int[l.Traps.Length][], Pits = new int[l.Pits.Length][], SetTraps = new int[l.SetTraps.Length][] };
+                t = new Turned { Walls = new int[l.Walls.Length][], Sleepers = new int[l.Sleepers.Length][], Loot = new int[l.Loot.Length][], Traps = new int[l.Traps.Length][], Pits = new int[l.Pits.Length][], SetTraps = new int[l.SetTraps.Length][], Spawns = new SetSpawn[l.Spawns.Length], Chests = new int[l.Chests.Length][] };
                 for (int i = 0; i < l.Walls.Length; i++) t.Walls[i] = TurnRect(l.Walls[i], k);
                 for (int i = 0; i < l.Sleepers.Length; i++) t.Sleepers[i] = TurnPoint(l.Sleepers[i], k);
                 for (int i = 0; i < l.Loot.Length; i++) t.Loot[i] = TurnPoint(l.Loot[i], k);
                 for (int i = 0; i < l.Traps.Length; i++) t.Traps[i] = TurnPoint(l.Traps[i], k);
                 for (int i = 0; i < l.Pits.Length; i++) t.Pits[i] = l.Pits[i].Length == 3 ? TurnPoint(l.Pits[i], k) : TurnRect(l.Pits[i], k);
                 for (int i = 0; i < l.SetTraps.Length; i++) t.SetTraps[i] = TurnSetTrap(l.SetTraps[i], k);
+                for (int i = 0; i < l.Chests.Length; i++)
+                {
+                    var at = TurnPoint(new[] { l.Chests[i][1], l.Chests[i][2] }, k);
+                    t.Chests[i] = new[] { l.Chests[i][0], at[0], at[1] };
+                }
+                for (int i = 0; i < l.Spawns.Length; i++)
+                {
+                    var at = TurnPoint(new[] { l.Spawns[i].X, l.Spawns[i].Y }, k);
+                    t.Spawns[i] = new SetSpawn(l.Spawns[i].Type, at[0], at[1], l.Spawns[i].Count);
+                }
                 turnedCache[key] = t;
             }
             return t;
@@ -402,6 +436,19 @@ namespace Arena
                     return true;
             foreach (var w in t.Pits)  // (a pit stops standing as a wall does: sleepers and loot keep off it)
                 if (InPit(w, p.X - ox, p.Y - oy, pad))
+                    return true;
+            return false;
+        }
+
+        /// Is this point exactly where its cell's layout sets a chest (`CellLayout.Chests`, turned)?
+        public static bool IsSetChestSpot(V2 p, Dictionary<long, CellPlan> plans)
+        {
+            CellOf(p.X, p.Y, out int cx, out int cy);
+            if (!plans.TryGetValue(Key(cx, cy), out var plan))
+                return false;
+            float ox = Expansion.GridX0 + cx * Cell, oy = Expansion.GridY0 + cy * Cell;
+            foreach (var c in TurnedOf(plan).Chests)
+                if (Math.Abs(ox + c[1] - p.X) < 0.5f && Math.Abs(oy + c[2] - p.Y) < 0.5f)
                     return true;
             return false;
         }

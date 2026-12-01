@@ -36,6 +36,8 @@ namespace Arena
             Pits = CopyOf(l.Pits),
             SetTraps = CopyOf(l.SetTraps ?? new int[0][]),
             Chest = l.Chest,
+            Spawns = (SetSpawn[])(l.Spawns ?? new SetSpawn[0]).Clone(),
+            Chests = CopyOf(l.Chests ?? new int[0][]),
         };
 
         static int[][] CopyOf(int[][] a)
@@ -143,6 +145,8 @@ namespace Arena
                 {
                     if (Math.Abs(t[3] - t[1]) + Math.Abs(t[4] - t[2]) < 50)
                         list.Add("a laser at " + t[1] + ", " + t[2] + " is too short (at least 50)");
+                    else if (t.Length > 7 && t[6] != CellLayout.LaserStill && !LaserStaysIn(t))
+                        list.Add("a moving laser at " + t[1] + ", " + t[2] + " swings out of the cell");
                     continue;
                 }
                 if (t[0] == (int)TrapKind.Turret)
@@ -162,9 +166,35 @@ namespace Arena
                     list.Add("two set traps overlap");
                 plates.Add(new[] { x, y, hx, hy });
             }
+            foreach (var c in l.Chests)
+                if (Hit(c[1], c[2], 22) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, c[1], c[2], 22)) || c[1] < 25 || c[2] < 25 || c[1] > 575 || c[2] > 575)
+                {
+                    list.Add("a set chest is in a wall, a pit or the cell's edge");
+                    break;
+                }
+            foreach (var s in l.Spawns)
+                if (Hit(s.X, s.Y, 20) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, s.X, s.Y, 20)))
+                {
+                    list.Add("a set enemy spot is in a wall or a pit");
+                    break;
+                }
             if (l.Traps.Length == 0 && l.SetTraps.Length == 0) list.Add("no trap spot");
             if (l.Loot.Length == 0) list.Add("no loot spot");
             return list;
+        }
+
+        /// Does a moving laser (a set trap) stay inside the cell all the way through its motion?
+        public static bool LaserStaysIn(int[] t)
+        {
+            var tr = RoomTraps.SetTrapsOf(new[] { t }, 0)[0];
+            for (float c = 0f; c < RelicGauntlet.SpinPeriod; c += 0.1f)
+            {
+                RoomTraps.LaserEnds(tr, c, out V2 a, out V2 b);
+                foreach (var p in new[] { a, b })
+                    if (p.X < -0.5f || p.Y < -0.5f || p.X > CellLayouts.Cell + 0.5f || p.Y > CellLayouts.Cell + 0.5f)
+                        return false;
+            }
+            return true;
         }
 
         // --- The file ----------------------------------------------------------------
@@ -186,7 +216,7 @@ namespace Arena
         public static string Line(CellLayout l)
         {
             string s = l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot);
-            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "" };
+            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]) };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
                 last--;
@@ -195,13 +225,43 @@ namespace Arena
             return s;
         }
 
-        /// A layout from a line's fields (from `at`: name, walls, sleepers, traps, loot, then set traps, pits and chest if there).
+        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added).
+        static string JoinSpawns(SetSpawn[] a)
+        {
+            var parts = new string[a.Length];
+            for (int i = 0; i < a.Length; i++)
+                parts[i] = a[i].Type + ":" + a[i].X + "," + a[i].Y + "," + a[i].Count;
+            return string.Join(";", parts);
+        }
+
+        /// Set enemies from `Name:x,y,count;...`; a name this build doesn't know is left out.
+        internal static SetSpawn[] SplitSpawns(string s)
+        {
+            var list = new List<SetSpawn>();
+            if (s.Length == 0)
+                return list.ToArray();
+            foreach (var item in s.Split(';'))
+            {
+                var nv = item.Split(':');
+                if (nv.Length != 2)
+                    throw new FormatException("expected name:x,y,count in '" + item + "'");
+                var v = Split(nv[1], 3);
+                EnemyType type;
+                if (Enum.TryParse(nv[0].Trim(), out type) && Enum.IsDefined(typeof(EnemyType), type))
+                    list.Add(new SetSpawn(type, v[0][0], v[0][1], v[0][2]));
+            }
+            return list.ToArray();
+        }
+
+        /// A layout from a line's fields (from `at`: name, walls, sleepers, traps, loot, then set traps, pits, chest and enemies if there).
         internal static CellLayout FromFields(string[] f, int at) => new CellLayout
         {
             Name = f[at], Walls = Split(f[at + 1], 4), Sleepers = Split(f[at + 2], 2), Traps = Split(f[at + 3], 3), Loot = Split(f[at + 4], 2),
-            SetTraps = f.Length > at + 5 ? Split(f[at + 5], 6) : new int[0][],
+            SetTraps = f.Length > at + 5 ? Split(f[at + 5], 6, 8) : new int[0][],
             Pits = f.Length > at + 6 ? Split(f[at + 6], 3, 4) : new int[0][],
             Chest = f.Length > at + 7 && f[at + 7].Length > 0 ? int.Parse(f[at + 7], System.Globalization.CultureInfo.InvariantCulture) : 0,
+            Spawns = f.Length > at + 8 ? SplitSpawns(f[at + 8]) : new SetSpawn[0],
+            Chests = f.Length > at + 9 ? Split(f[at + 9], 3) : new int[0][],
         };
 
         internal static int[][] Split(string s, int n, int orN = -1)
@@ -227,7 +287,7 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), tab separated.\n");
+            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
             sb.Append("#! Write them into the code with: python3 Tools/CellEdits/fold.py\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
                 if (IsEdited(i))
@@ -246,7 +306,7 @@ namespace Arena
                 if (line.Length == 0 || line.StartsWith("#!"))
                     continue;
                 var f = line.Split('\t');
-                if (f.Length < 5 || f.Length > 8)
+                if (f.Length < 5 || f.Length > 10)
                     continue;
                 int index = Array.FindIndex(CellLayouts.All, l => l.Name == f[0]);
                 if (index < 0)
