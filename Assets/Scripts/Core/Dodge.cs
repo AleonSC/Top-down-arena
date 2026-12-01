@@ -69,7 +69,7 @@ namespace Arena
                 return;
             V2 dir = !move.IsZero ? move.Normalized() : -V2.FromAngle(me.Aim);  // no direction held: step back from your aim
             DashDir = dir;
-            dashSpeed = DodgeDist / DodgeTime;
+            dashSpeed = DodgeDistFor(me) / DodgeTime;  // (Escape Velocity: BossPerks2.cs)
             DashT = DodgeTime;
             dodgeCd = Defs.KitDodgeCd(me.Kit);
             bool free = kickFreeT > 0f;  // the dodge a wall kick gave back: it can't kick again
@@ -84,6 +84,7 @@ namespace Arena
             if (IsHost)
             {
                 me.GhostT = me.Stats.GhostTime;  // Ghost Step (the host resolves damage; a client's comes in OnDodge)
+                LandslideDodge(me, me.Pos);  // Landslide (BossPerks2.cs)
                 DrillDodged(me.Id);  // the Dodge drill (DrillGame.cs)
             }
             AddFx(FxKind.Ring, me.Pos, new Rgba(0.75f, 0.85f, 1f), 22f, 0.25f);
@@ -123,7 +124,7 @@ namespace Arena
         /// Host: a client dodged. They are invulnerable from now on for a moment.
         public void OnDodge(int peer, BinaryReader r)
         {
-            r.ReadV2();
+            V2 from = r.ReadV2();
             bool free = r.ReadBoolean();  // the free dodge from a wall kick
             Player p;
             if (!Players.TryGetValue(peer, out p) || p.Downed)
@@ -138,6 +139,7 @@ namespace Arena
             hostDodgeAt[peer] = hostClock;
             p.InvulnT = Math.Max(p.InvulnT, DodgeInvuln);
             p.GhostT = p.Stats.GhostTime;  // Ghost Step
+            LandslideDodge(p, from);  // Landslide (BossPerks2.cs)
             DrillDodged(p.Id);  // the Dodge drill (DrillGame.cs)
         }
     }

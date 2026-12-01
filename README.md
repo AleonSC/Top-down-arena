@@ -2278,12 +2278,21 @@ what the seat was saved with. Equipped perks are saved with your profile.
 | **Tailwind** | Storm Herald | winning the Storm Herald Hunt | You move **10% faster** while you aren't firing. |
 | **Hearty Appetite** | Devourer | winning the Devourer Hunt | Every level-up offer shows **one more card** (five at most, with Wide Choice or Field Training). |
 | **First Light** | Eclipse | winning the Eclipse Hunt | Your **first level-up offer** of a run is all **rare or better** cards, like a challenge prize. A saved run remembers it's spent. |
+| **Hive Swarm** | Hive Queen | winning the Hive Queen Hunt on Hard or Nightmare | **One Hive Drone** circles you all run, as the Hive Queen's legendary Hive Drones gives (it blocks shots, flies out to sting, heals you a little coming home); with that card you get one more. |
+| **Reaping** | Twin Reapers | winning the Twin Reapers Hunt on Hard or Nightmare | Killing an enemy that was **below 15% health** takes **0.5 s** off your 1st ability's cooldown. |
+| **Escape Velocity** | Singularity | winning the Singularity Hunt on Hard or Nightmare | Your dodge carries you **25% farther** in the same time. |
+| **Landslide** | Colossus | winning the Colossus Hunt on Hard or Nightmare | Dodging shoves the regular enemies within **90 px** of where you started **70 px** away (bosses stand firm), with a ring of dust. |
+| **Flourish** | Duelist | winning the Duelist Hunt on Hard or Nightmare | **Every third hit** you land, each within 2 s of the last, does **50% more** damage. |
+| **Soul Tithe** | Lich | winning the Lich Hunt on Hard or Nightmare | Each boss the party beats gives you **one more reroll**. |
+| **Static Charge** | Storm Herald | winning the Storm Herald Hunt on Hard or Nightmare | After **1 s without firing**, your next hit arcs to the **2 nearest enemies** within 160 px for **half its damage**. |
+| **Second Course** | Devourer | winning the Devourer Hunt on Hard or Nightmare | A health orb's heal **past your max** becomes **overhealth**, up to **20%** of your max, and orbs still come to you at full health while there's room. |
+| **Afterglow** | Eclipse | winning the Eclipse Hunt on Hard or Nightmare | While a boss **can't be hurt** (changing phase and the like), your abilities cool down **twice as fast**. |
 
 The plate hovers at your side and swings toward the nearest incoming enemy shot (resting behind you otherwise). While the shield
 recharges a ghost plate fills along its length, and it pops back when ready. A block flashes the plate white, throws sparks off
 the impact and breaks the plate into three pieces that fly off (with visual effects reduced or off, only the flash). A small
 **Riot Gear** chip above the ability bar's XP strip fills from the bottom and shows the seconds left, then READY. Teammates' plates
-show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear's place. Every boss has a perk; the view lists all eleven (each with its own pixel icon), locked ones saying which hunt opens them. Runs don't yet note which perks were used (a
+show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear's place. Every boss has two perks: the first from winning its hunt, the second from winning it on Hard or Nightmare. The view lists them one row per boss (first left, second right), each with its own pixel icon; the boss's name sits on its first card, and a locked card says how to open it. Runs don't yet note which perks were used (a
 "no perks" record variant is planned). Plan and build notes: `Docs/RiotGear.md`, `Docs/BossHuntsAndPerks.md`.
 
 ## Controls
