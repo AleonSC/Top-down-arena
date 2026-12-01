@@ -10,8 +10,7 @@ namespace Arena
     ///   1.9 s       a white flash and WHO'S PLAYING? snaps in with a red / cyan split that settles (CrtReady);
     ///   2.0 s       the disks rise from below, the middle one first, then each pair outwards 0.08 s apart (DiskSlide);
     ///   2.75 s      a soft slanted glint sweeps the middle disk (kept to its outline); 2.9 s the ‹ › keys, PROFILE n OF m and the two buttons rise in.
-    /// Only at launch, and once. Any key or click skips to the end under the channel flip (SkipStatic.cs). Nothing takes a click until
-    /// it's over. Reduced effects or Visual effects off: a 0.45 s fade from black instead.
+    /// Only at launch, and once. It can't be skipped (too short to matter): nothing takes a key or click until it's over. Reduced effects or Visual effects off: a 0.45 s fade from black instead.
     public partial class ArenaApp
     {
         const float WhoBootLenFull = 3.45f, WhoBootLenFade = 0.45f;
@@ -20,7 +19,6 @@ namespace Arena
         float whoBootT = -1f;      // seconds into the boot; below 0 when none has started
         bool whoBootDone;          // it has started once this launch
         int whoBootTyped;          // boot-line letters whose key sound has played
-        int whoBootSkipFrame = -1;  // the frame a key or click skipped the boot: that press does nothing else
 
         bool WhoBootFull => fxOn && !fxReduced;
         float WhoBootLen => WhoBootFull ? WhoBootLenFull : WhoBootLenFade;
@@ -37,7 +35,7 @@ namespace Arena
             "READING PROFILES .... ",
         };
 
-        /// Update: start the boot the first time Who's playing? shows, run its clock and its sounds, and skip it on any key or click.
+        /// Update: start the boot the first time Who's playing? shows, run its clock and its sounds (no skip).
         void TickWhoBoot(float dt)
         {
             bool on = session.Screen == AppScreen.Menu && whoOpen && !profTr && !pacOpen;
@@ -50,13 +48,9 @@ namespace Arena
             }
             if (!WhoBootPlaying)
                 return;
-            if (!on || Input.anyKeyDown)
+            if (!on)
             {
-                if (on && WhoBootFull && whoBootT < WbUiAt)
-                    StartSkipStatic();  // the channel flip (SkipStatic.cs)
-                if (on)
-                    whoBootSkipFrame = Time.frameCount;
-                whoBootT = WhoBootLen;
+                whoBootT = WhoBootLen;  // the screen went away
                 return;
             }
             float before = whoBootT;
@@ -234,11 +228,11 @@ namespace Arena
             GUI.EndGroup();
         }
 
-        /// A press that the boot keeps from the screen: any while it plays, and the one that skipped it.
+        /// A press that the boot keeps from the screen: any while it plays.
         bool WhoBootEatsEvent(Event e)
         {
             bool input = e.type == EventType.MouseDown || e.type == EventType.MouseUp || e.type == EventType.MouseDrag || e.type == EventType.KeyDown || e.type == EventType.ScrollWheel;
-            return input && (WhoBootPlaying || Time.frameCount == whoBootSkipFrame);
+            return input && WhoBootPlaying;
         }
 
         /// Over everything: the fade from black (the full boot's first 0.6 s, or the short version's whole 0.45 s).

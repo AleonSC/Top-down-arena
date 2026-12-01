@@ -29,7 +29,7 @@ namespace Arena
             castHits++;
             if (e.RuinT > 0f && e.RuinBy != p.Id)
                 RuinBurst(e, e.Hp > 0f);  // someone else's mark on it bursts first
-            e.RuinT = RuinTime;
+            e.RuinT = RuinTime + p.Stats.RuinBonusTime;  // (Deep Mark: longer)
             e.RuinBy = p.Id;
             e.RuinShare = castMastered ? RuinShareMastered : RuinShare;
             BroadcastFx(FxKind.Link, p.Pos, e.Pos, RuinGold, 0f, 0.25f, Sfx.SigilOfRuinMark);
@@ -67,7 +67,9 @@ namespace Arena
             int by = e.RuinBy;
             e.RuinT = 0f;
             e.RuinStored = 0f;
-            BroadcastFx(FxKind.RuinBurst, e.Pos, RuinGold, RuinSplash + e.Radius, 0.55f, Sfx.SigilOfRuinBurst);
+            Player owner;
+            float splash = RuinSplash * (Players.TryGetValue(by, out owner) ? owner.Stats.RuinSplashMult : 1f);  // (Deep Mark: wider)
+            BroadcastFx(FxKind.RuinBurst, e.Pos, RuinGold, splash + e.Radius, 0.55f, Sfx.SigilOfRuinBurst);
             if (stored < 1f)
                 return;
             if (onIt && e.Hp > 0f)
@@ -75,7 +77,7 @@ namespace Arena
             ruinNear.Clear();
             ruinNear.AddRange(Enemies.Values);  // (a hit can change the enemy list)
             foreach (var o in ruinNear)
-                if (o != e && o.Hp > 0f && !IsSpawning(o) && o.PsBy == 0 && o.Pos.WithinReach(e.Pos, RuinSplash + e.Radius + o.Radius))
+                if (o != e && o.Hp > 0f && !IsSpawning(o) && o.PsBy == 0 && o.Pos.WithinReach(e.Pos, splash + e.Radius + o.Radius))
                     HurtEnemy(o, stored * RuinSplashShare, by);
         }
     }

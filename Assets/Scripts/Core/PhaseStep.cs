@@ -16,7 +16,7 @@ namespace Arena
 
         public static readonly Rgba PhaseViolet = new Rgba(0.72f, 0.55f, 1f);
 
-        class PhaseRuneRun { public V2 At; public float T; public int Owner; }
+        class PhaseRuneRun { public V2 At; public float T, Dmg, Blast; public int Owner; }
         readonly List<PhaseRuneRun> phaseRunes = new List<PhaseRuneRun>();
         readonly List<Enemy> phaseNear = new List<Enemy>();
 
@@ -28,8 +28,9 @@ namespace Arena
         {
             V2 from = StepFrom.HasValue && StepFrom.Value.CloserThan(landing, PhaseRange + 60f) ? StepFrom.Value : p.Pos;
             p.InvulnT = Math.Max(p.InvulnT, PhaseInvuln);
-            phaseRunes.Add(new PhaseRuneRun { At = from, T = PhaseDelay, Owner = p.Id });
-            BroadcastFx(FxKind.PhaseRune, from, landing, PhaseViolet, PhaseBlast, PhaseDelay, Sfx.PhaseStepBlink);
+            float blast = PhaseBlast * p.Stats.PhaseRuneWide;  // (Unstable Rune: wider and harder)
+            phaseRunes.Add(new PhaseRuneRun { At = from, T = PhaseDelay, Owner = p.Id, Dmg = PhaseDmg * p.Stats.PhaseRuneMult, Blast = blast });
+            BroadcastFx(FxKind.PhaseRune, from, landing, PhaseViolet, blast, PhaseDelay, Sfx.PhaseStepBlink);
         }
 
         /// Host, every tick (TickArcanist): each rune's fuse; at the end it blows up.
@@ -42,14 +43,14 @@ namespace Arena
                 if (r.T > 0f)
                     continue;
                 phaseRunes.RemoveAt(i);
-                BroadcastFx(FxKind.GraspBurst, r.At, PhaseViolet, PhaseBlast, 0.45f, Sfx.PhaseStepBurst);
+                BroadcastFx(FxKind.GraspBurst, r.At, PhaseViolet, r.Blast, 0.45f, Sfx.PhaseStepBurst);
                 phaseNear.Clear();
                 phaseNear.AddRange(Enemies.Values);  // (a hit can change the enemy list)
                 foreach (var e in phaseNear)
                 {
-                    if (e.Hp <= 0f || IsSpawning(e) || e.PsBy != 0 || !e.Pos.WithinReach(r.At, PhaseBlast + e.Radius))
+                    if (e.Hp <= 0f || IsSpawning(e) || e.PsBy != 0 || !e.Pos.WithinReach(r.At, r.Blast + e.Radius))
                         continue;
-                    HurtEnemy(e, PhaseDmg, r.Owner);
+                    HurtEnemy(e, r.Dmg, r.Owner);
                     if (!e.Def.IsBoss)
                         ShoveFrom(e, r.At, PhaseShove);
                 }
