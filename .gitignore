@@ -21,6 +21,7 @@ crashlytics-buildsettings.properties
 # Test harness output
 Tools/SimTest/*.exe
 Tools/Preview/out/
+Tools/CodeMap/out/
 Tools/SoundCheck/out/
 Tools/BalanceGrid/out/
 Tools/SoundCheck/*.exe
