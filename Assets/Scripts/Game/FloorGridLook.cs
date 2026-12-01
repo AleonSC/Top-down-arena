@@ -332,11 +332,98 @@ namespace Arena
                 DrawFloorPattern(areaLo, areaHi, lo, hi, grid);
                 return;
             }
+            GatherFloorCuts();
             for (float x = first.X; x <= hi.X + 0.5f; x += FloorStep)
-                FloorLine(true, x, lo.Y, hi.Y, warpAll, bend, reach, grid);
+                FloorLineCut(true, x, lo.Y, hi.Y, warpAll, bend, reach, grid);
             for (float y = first.Y; y <= hi.Y + 0.5f; y += FloorStep)
-                FloorLine(false, y, lo.X, hi.X, warpAll, bend, reach, grid);
+                FloorLineCut(false, y, lo.X, hi.X, warpAll, bend, reach, grid);
             DrawFloorGlow(lo, hi, first, grid);
+        }
+
+        // The walls and solid cover in view (owner Dec 1: the grid stops at a wall's face instead of running on under it).
+        readonly List<Solid> floorCuts = new List<Solid>();
+        readonly List<Vector2> floorCutRuns = new List<Vector2>();
+        static readonly System.Comparison<Vector2> ByStart = (p, q) => p.x.CompareTo(q.x);
+        int floorCutFrame = -1;
+
+        void GatherFloorCuts()
+        {
+            if (floorCutFrame == Time.frameCount)
+                return;
+            floorCutFrame = Time.frameCount;
+            floorCuts.Clear();
+            var solids = game.ActiveLayout?.Solids;
+            if (solids == null)
+                return;
+            float x0 = float.MinValue, y0 = float.MinValue, x1 = float.MaxValue, y1 = float.MaxValue;
+            if (CamZoomed)
+            {
+                V2 vh = ViewHalf();
+                x0 = camFocus.X - vh.X - FloorViewPad; x1 = camFocus.X + vh.X + FloorViewPad;
+                y0 = camFocus.Y - vh.Y - FloorViewPad; y1 = camFocus.Y + vh.Y + FloorViewPad;
+            }
+            foreach (var so in solids)
+            {
+                float hw = so.Round ? so.R : so.HW, hh = so.Round ? so.R : so.HH;
+                if (so.Pos.X + hw >= x0 && so.Pos.X - hw <= x1 && so.Pos.Y + hh >= y0 && so.Pos.Y - hh <= y1)
+                    floorCuts.Add(so);
+            }
+        }
+
+        /// Is (x, y) inside a wall or solid cover (not on its face)? (The glow skips what the grid leaves out.)
+        bool InFloorCut(float x, float y)
+        {
+            foreach (var so in floorCuts)
+                if (so.Round ? (x - so.Pos.X) * (x - so.Pos.X) + (y - so.Pos.Y) * (y - so.Pos.Y) < so.R * so.R
+                    : Mathf.Abs(x - so.Pos.X) < so.HW - 0.01f && Mathf.Abs(y - so.Pos.Y) < so.HH - 0.01f)
+                    return true;
+            return false;
+        }
+
+        /// A grid line with the stretches inside walls and solid cover left out (a line on a wall's face is kept).
+        void FloorLineCut(bool vertical, float at, float a, float b, bool warpAll, bool bend, float reach, Rgba grid)
+        {
+            var runs = floorCutRuns;
+            runs.Clear();
+            foreach (var so in floorCuts)
+            {
+                float lo, hi;
+                if (so.Round)
+                {
+                    float d = at - (vertical ? so.Pos.X : so.Pos.Y);
+                    if (Mathf.Abs(d) >= so.R)
+                        continue;
+                    float h = Mathf.Sqrt(so.R * so.R - d * d), c = vertical ? so.Pos.Y : so.Pos.X;
+                    lo = c - h; hi = c + h;
+                }
+                else
+                {
+                    float c = vertical ? so.Pos.X : so.Pos.Y, half = vertical ? so.HW : so.HH;
+                    if (at <= c - half + 0.01f || at >= c + half - 0.01f)
+                        continue;
+                    float m = vertical ? so.Pos.Y : so.Pos.X, len = vertical ? so.HH : so.HW;
+                    lo = m - len; hi = m + len;
+                }
+                if (hi > a && lo < b)
+                    runs.Add(new Vector2(lo, hi));
+            }
+            if (runs.Count == 0)
+            {
+                FloorLine(vertical, at, a, b, warpAll, bend, reach, grid);
+                return;
+            }
+            runs.Sort(ByStart);
+            float pos = a;
+            foreach (var r in runs)
+            {
+                if (r.x > pos + 0.5f)
+                    FloorLine(vertical, at, pos, Mathf.Min(r.x, b), warpAll, bend, reach, grid);
+                pos = Mathf.Max(pos, r.y);
+                if (pos >= b)
+                    return;
+            }
+            if (b > pos + 0.5f)
+                FloorLine(vertical, at, pos, b, warpAll, bend, reach, grid);
         }
 
         readonly List<float> floorSpans = new List<float>();  // FloorLine's bent stretches: start, end, start, end, ...
@@ -438,20 +525,20 @@ namespace Arena
                     bool had = false;  // (the last piece's warped end: the next one starts there)
                     V2 end = default(V2);
                     for (float y = sy0; y < y1; y += FloorSeg)
-                        had = FloorGlowSeg(new V2(x, y), new V2(x, Mathf.Min(y + FloorSeg, hi.Y)), f.Pos, col, had, ref end);
+                        had = !InFloorCut(x, y + FloorSeg * 0.5f) && FloorGlowSeg(new V2(x, y), new V2(x, Mathf.Min(y + FloorSeg, hi.Y)), f.Pos, col, had, ref end);
                 }
                 for (float y = gy0; y <= y1 + 0.5f; y += FloorStep)
                 {
                     bool had = false;
                     V2 end = default(V2);
                     for (float x = sx0; x < x1; x += FloorSeg)
-                        had = FloorGlowSeg(new V2(x, y), new V2(Mathf.Min(x + FloorSeg, hi.X), y), f.Pos, col, had, ref end);
+                        had = !InFloorCut(x + FloorSeg * 0.5f, y) && FloorGlowSeg(new V2(x, y), new V2(Mathf.Min(x + FloorSeg, hi.X), y), f.Pos, col, had, ref end);
                 }
                 for (float x = gx0; x <= x1 + 0.5f; x += FloorStep)  // the crossings: small lit squares
                     for (float y = gy0; y <= y1 + 0.5f; y += FloorStep)
                     {
                         float k = FloorFalloff(new V2(x, y), f.Pos);
-                        if (k < 0.04f)
+                        if (k < 0.04f || InFloorCut(x, y))
                             continue;
                         V2 c = FloorWarp(x, y);
                         FillRect(c.X - 1.5f, c.Y - 1.5f, 3f, 3f, col.WithAlpha(0.7f * k));
