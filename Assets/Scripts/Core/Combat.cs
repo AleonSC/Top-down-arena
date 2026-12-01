@@ -457,7 +457,7 @@ namespace Arena
                 float arc = ArcShotSpeed(b);  // 0: frozen on a Grand Sigil's rim (it doesn't age either)
                 float oracle = OracleShotSpeed(b);  // (a slowed shot ages as slowly, so it keeps its reach)
                 oracle *= DilationSpeed(b);  // Time Dilation (BossPerks.cs): slower, and ages as slowly
-                b.Pos += b.Vel * (dt * SmokeSpeed(b) * WyvGaleSpeed(b) * oracle * arc * FtWaveSpeedMult(b));  // (a stream weapon's wave slows as it goes: FlameStream.cs)
+                b.Pos += b.Vel * (dt * SmokeSpeed(b) * WyvGaleSpeed(b) * oracle * arc * BubbleShotSpeed(b) * FtWaveSpeedMult(b));  // (the Bubble: MoveSwaps.cs; a stream weapon's wave slows as it goes: FlameStream.cs)
                 GrowFtWave(b);
                 if (!wind.IsZero && !Lobbed(b.Kind) && arc > 0f)
                     b.Pos += wind * dt;
@@ -920,7 +920,9 @@ namespace Arena
             bool blockable = !Defs.Unblockable(b.Kind);
             if (ArmStops(p, b))
                 return true;  // Iron Armadillo: shots ricochet off the shell (IronArmadillo.cs)
-            if (p.ParryActive && InParryArc(p, b.Pos, b.Radius))
+            if (BubbleStops(p, b))
+                return true;  // the Bubble: a shot that crawls through the dome to you hits it instead (MoveSwaps.cs)
+            if (p.ParryActive && !Bubbled(p) && InParryArc(p, b.Pos, b.Radius))
             {
                 // The parry stops anything in front of it, even shots barriers can't.
                 scratchIds.Add(b.Id);
@@ -1343,10 +1345,12 @@ namespace Arena
                     dmg *= Modifiers.HuntedDamage;  // Hunted: the quarry hits twice as hard (Modifiers.cs)
                 dmg *= BloodDamageMult(p);   // Blood Price
                 dmg *= TitheOutput(p);       // Vein Tithe: 40% less while you hold the arena (VeinTithe.cs)
+                dmg *= LateDamageMult(p);    // Totality (LateLoot.cs)
                 if (s.ExecuteBonus > 0f && e.Hp < e.MaxHp * ExecuteBelow)
                     dmg *= 1f + s.ExecuteBonus;
                 if (s.SlowedBonus > 0f && e.SlowT > 0f && e.SlowMult < 1f)  // Graviton Rounds: slowed enemies take more
                     dmg *= 1f + s.SlowedBonus;
+                LateLootHit(p, e);  // the last six bosses' on-hit legendaries (LateLoot.cs)
                 if (DroneCount(p) > 0 && e.Def.IsBoss)
                     DroneOnBossHit(p, e);  // Hive Drones: a sting every few seconds while you hit a boss (QueenLoot.cs)
                 if (s.BroodChance > 0f && e.Def.IsBoss && p.BroodCd <= 0f)  // Brood Mother: hitting a boss brings turrets
@@ -1624,6 +1628,7 @@ namespace Arena
                 p.Hp = Math.Max(p.Hp, Math.Min(p.HealCap, p.Hp + s.KillHeal));
             }
             DroneOnKill(p, e);  // Hive Drones (QueenLoot.cs)
+            LateLootKill(p, e);  // the last six bosses' on-kill legendaries (LateLoot.cs)
             for (float c = s.BroodChance; c > 0f; c -= 1f)  // over 100% (three stacks): a sure turret, and a chance at another
                 if (rng.NextDouble() < c)
                     SpawnMinion(MinionKind.Turret, p, e.Pos, BroodTurretTime);

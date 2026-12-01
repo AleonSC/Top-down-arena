@@ -358,6 +358,8 @@ namespace Arena
                 Apply = s => { s.KusariReachMult += 0.25f; s.KusariStunBonus += 0.4f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BoStaff }, MaxStacks = 2, Name = "Iron Bo", Desc = "The Bo Staff's shove knocks 40% farther, and its full spin hits 30% harder",
                 Apply = s => { s.BoKnockMult += 0.4f; s.BoSpinDmgMult += 0.3f; } },
+            new UpgradeDef { ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 1, Name = "Star Thief", Desc = "A perfect parry in the Fuma Shuriken's Orbit stance keeps the shot as a small star circling you (up to 5); they fly back at whoever fired them",
+                Apply = s => s.StarThief = true },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 2, Name = "Long Loop", Desc = "The Fuma Shuriken's thrown loop reaches 20% farther, and its Orbit circle is 20% wider",
                 Apply = s => { s.FumaLoopMult += 0.2f; s.FumaOrbitMult += 0.2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.AcupunctureNeedles }, MaxStacks = 2, Name = "Potent Dose", Desc = "Each Acupuncture Needle heals 30% more, and Bloodletting bleeds 30% harder",

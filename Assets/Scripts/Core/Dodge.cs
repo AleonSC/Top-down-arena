@@ -43,6 +43,8 @@ namespace Arena
         void LocalDodge(Player me, V2 move, bool pressed, bool held, float dt)
         {
             dodgeCd -= dt;
+            if (!IsHost)
+                me.PhaseShiftT = Math.Max(0f, me.PhaseShiftT - dt);  // (the host's ticks in TickPlayers)
             kickFreeT = Math.Max(0f, kickFreeT - dt);
             if (DashT <= 0f)
                 kickDash = false;
@@ -67,6 +69,29 @@ namespace Arena
             }
             if (!pressed || dodgeCd > 0f || me.Downed || me.StunT > 0f || me.StandOn || Seated(me) || TankOn(me) || ArmOn(me) || Riding(me) || ApAway(me) || PsOn(me) || DashT > 0f || HoldControls || Paused || KatanaStriking)
                 return;
+            if (me.Stats.Dodge == DodgeKind.PhaseShift)
+            {
+                // Phase Shift (MoveSwaps.cs): no dash and no wall kick; holding on still sprints.
+                dodgeCd = DodgeCdOf(me);
+                kickFreeT = 0f;
+                kickDash = false;
+                Dodges++;
+                DodgeFrom = me.Pos;
+                dodgeHoldT = 0f;
+                SprintT = 0f;
+                StartPhase(me);
+                if (IsHost)
+                {
+                    me.GhostT = me.Stats.GhostTime;
+                    DrillDodged(me.Id);
+                    return;
+                }
+                var pw = Proto.Begin(Msg.Dodge);
+                pw.Write(me.Pos);
+                pw.Write(false);
+                session.SendToHost(Proto.End(pw));
+                return;
+            }
             V2 dir = !move.IsZero ? move.Normalized() : -V2.FromAngle(me.Aim);  // no direction held: step back from your aim
             DashDir = dir;
             dashSpeed = DodgeDistFor(me) / DodgeTime;  // (Escape Velocity: BossPerks2.cs)
@@ -86,6 +111,7 @@ namespace Arena
                 me.GhostT = me.Stats.GhostTime;  // Ghost Step (the host resolves damage; a client's comes in OnDodge)
                 LandslideDodge(me, me.Pos);  // Landslide (BossPerks2.cs)
                 DrillDodged(me.Id);  // the Dodge drill (DrillGame.cs)
+                LateLootDodge(me, me.Pos);  // Fault Line and the other dodge cards (LateLoot.cs)
             }
             AddFx(FxKind.Ring, me.Pos, new Rgba(0.75f, 0.85f, 1f), 22f, 0.25f);
             Sounds.Add(Sfx.DodgeSwish);  // your own screen only
@@ -124,7 +150,7 @@ namespace Arena
         /// Host: a client dodged. They are invulnerable from now on for a moment.
         public void OnDodge(int peer, BinaryReader r)
         {
-            V2 from = r.ReadV2();
+            V2 from = r.ReadV2();  // where it started
             bool free = r.ReadBoolean();  // the free dodge from a wall kick
             Player p;
             if (!Players.TryGetValue(peer, out p) || p.Downed)
@@ -132,15 +158,22 @@ namespace Arena
             float last;
             bool used;
             hostKickUsed.TryGetValue(peer, out used);
-            bool early = hostDodgeAt.TryGetValue(peer, out last) && hostClock - last < Defs.KitDodgeCd(p.Kit) * 0.75f;
+            bool early = hostDodgeAt.TryGetValue(peer, out last) && hostClock - last < DodgeCdOf(p) * 0.75f;
             if (early && (!free || used))
                 return;  // faster than the cooldown allows (with slack for network jitter): a resent or tampered message
             hostKickUsed[peer] = early;  // one free dodge under the cooldown, then a full one again
             hostDodgeAt[peer] = hostClock;
-            p.InvulnT = Math.Max(p.InvulnT, DodgeInvuln);
+            if (p.Stats.Dodge == DodgeKind.PhaseShift)
+            {
+                p.PhaseShiftT = PhaseTime;  // Phase Shift (MoveSwaps.cs)
+                p.InvulnT = Math.Max(p.InvulnT, PhaseTime);
+            }
+            else
+                p.InvulnT = Math.Max(p.InvulnT, DodgeInvuln);
             p.GhostT = p.Stats.GhostTime;  // Ghost Step
             LandslideDodge(p, from);  // Landslide (BossPerks2.cs)
             DrillDodged(p.Id);  // the Dodge drill (DrillGame.cs)
+            LateLootDodge(p, from.FartherThan(p.Pos, DodgeDist * 3f) ? p.Pos : from);  // (a start far from where the host has them: theirs is stale)
         }
     }
 }

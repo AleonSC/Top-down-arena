@@ -802,6 +802,10 @@ namespace Arena
                 Apply = s => { s.WheelRangeMult += 0.25f; s.WheelDmgMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Rapier }, MaxStacks = 2, Name = "Duelist's Edge", Desc = "Each thrust skewers 1 more bullet, and Tempo holds 0.5 s longer",
                 Apply = s => { s.SkewerBonus += 1; s.TempoHoldBonus += 0.5f; } },
+            new UpgradeDef { ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ArcKnuckles }, MaxStacks = 1, Name = "Counter Hammer", Desc = "A perfect parry arms the Arc Knuckles' Counter Hammer: your next click is a gold slam that knocks back and stuns",
+                Apply = s => s.CounterHammer = true },
+            new UpgradeDef { ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Vowguard }, MaxStacks = 1, Name = "Steadfast Faith", Desc = "A perfect parry fills the Vowguard's Faith",
+                Apply = s => s.SteadfastFaith = true },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ArcKnuckles }, MaxStacks = 2, Name = "Live Wire", Desc = "The Rocket Dash and Pull Punch reach 25% farther, and the Pin Punch and Counter Hammer stun 0.3 s longer",
                 Apply = s => { s.KnuckleDashMult += 0.25f; s.KnuckleStunBonus += 0.3f; } },
         };

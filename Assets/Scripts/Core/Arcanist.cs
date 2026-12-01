@@ -1155,6 +1155,7 @@ namespace Arena
             arcSigils.Clear();
             arcDomains.Clear();
             arcFields.Clear();
+            PrepareBubbles();  // (MoveSwaps.cs)
             foreach (var z in Zones.Values)
                 if (z.Kind == ZoneKind.GrandSigil)
                     arcSigils.Add(z);

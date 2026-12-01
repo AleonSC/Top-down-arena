@@ -197,7 +197,8 @@ static partial class Program
         Check(me.KnuckleMove == 0, "raising the parry starts it over");
         Step(30, 0, r1.Pos, 0, false, false);
 
-        // A perfect parry arms the Counter Hammer: the next click is the gold slam.
+        // With the Counter Hammer card (Docs/MoveSwaps.md step 3), a perfect parry arms it: the next click is the gold slam.
+        g.GrantUpgrade(1, Array.FindIndex(Upgrades.All, u => u.Name == "Counter Hammer"));
         Clear();
         V2 from = new V2(500f, 450f);
         Action<int, bool, bool> Pinned = (frames, fire, parry) =>

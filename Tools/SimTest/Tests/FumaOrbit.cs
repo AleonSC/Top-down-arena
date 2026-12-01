@@ -86,8 +86,9 @@ static partial class Program
         Check(Math.Sign(spin1) == -Math.Sign(spin0) && Math.Abs(spin1) > Game.FumaOmega * 1.4f && Math.Abs(Math.Abs(hp.FumaSpin) - Game.FumaOmega) < 0.01f
             && revHit >= hp.Weapon.Damage * Game.FumaRevMult * 0.99f, "parrying in the Orbit stance reverses the circle, faster for a while, cutting its ring");
 
-        // A perfect parry keeps the shot as a small star, which flies back at its shooter.
+        // With the Star Thief card (Docs/MoveSwaps.md step 3), a perfect parry keeps the shot as a small star, which flies back at its shooter.
         drop();
+        g.GrantUpgrade(hp.Id, Array.FindIndex(Upgrades.All, u => u.Name == "Star Thief"));
         var shooter = dummy(at + new V2(400f, 0f));
         bool kept = (bool)steal.Invoke(g, new object[] { hp, new Bullet { Kind = Defs.SmallShot, Shooter = shooter.Id } });
         int minis = hp.FumaMinis;
