@@ -209,38 +209,38 @@ namespace Arena
             MiniBrackets(hr, hc, a);
             if (me.Downed)
             {
-                MiniText(new Rect(hr.x, hr.y, hr.width, 16f), "REVIVE  " + Mathf.RoundToInt(me.Revive * 100f) + "%", 16, red, a);
+                MiniText(new Rect(hr.x, hr.y, hr.width, 16f), NumText.Of("REVIVE  ", Mathf.RoundToInt(me.Revive * 100f), "%"), 16, red, a);
                 MiniText(new Rect(hr.x, hr.y + 14f, hr.width, 46f), "DOWNED", 46, red, MiniBlink(a));
                 MiniCells(new Rect(hr.x, hr.y + 64f, hr.width, 8f), me.Revive, 20, red, a);
             }
             else
             {
-                string hp = Mathf.CeilToInt(me.Hp).ToString();
+                string hp = NumText.Of(Mathf.CeilToInt(me.Hp));
                 MiniText(new Rect(hr.x, hr.y, hr.width, 16f), "HEALTH", 16, dim, a);
                 MiniText(new Rect(hr.x, hr.y + 12f, hr.width, 50f), hp, 52, hc, a);
-                string max = "/ " + Mathf.CeilToInt(me.MaxHp);
+                string max = NumText.Of("/ ", Mathf.CeilToInt(me.MaxHp));
                 float mx = hr.x + CrtUi.TitleWidth(hp, 52) + 8f;
                 MiniText(new Rect(mx, hr.y + 30f, 120f, 26f), max, 24, low ? red : dim, a);
                 MiniCells(new Rect(hr.x, hr.y + 64f, hr.width, 8f), frac, 20, hc, low ? MiniBlink(a) : a);
                 MiniWoundCells(new Rect(hr.x, hr.y + 64f, hr.width, 8f), me, 20, a);
                 MiniBloodFloor(new Rect(hr.x, hr.y + 64f, hr.width, 8f), me, 20, a);  // a Hemomancer's blood floor
                 if (me.Wound > 0.5f)  // how much of your health no heal brings back, on the title row
-                    MiniText(new Rect(hr.x, hr.y, hr.width, 16f), "WOUND -" + Mathf.CeilToInt(me.Wound), 16, red, a, TextAnchor.MiddleRight);
+                    MiniText(new Rect(hr.x, hr.y, hr.width, 16f), NumText.Of("WOUND -", Mathf.CeilToInt(me.Wound)), 16, red, a, TextAnchor.MiddleRight);
                 float extraX = mx + CrtUi.TitleWidth(max, 24) + 8f;
                 if (me.IronCap > 0f)  // Ironhide (Ironhide.cs: a Tank's, or Shared Plating's gift): steel after the max, dim while the refill waits
                 {
-                    string iron = "+" + Mathf.CeilToInt(Game.Ironhide(me));
+                    string iron = NumText.Of("+", Mathf.CeilToInt(Game.Ironhide(me)));
                     MiniText(new Rect(extraX, hr.y + 30f, 90f, 26f), iron, 24, me.IronWait > 0f ? dim : CrtStyle.Steel, a);
                     extraX += CrtUi.TitleWidth(iron, 24) + 8f;
                 }
                 if (Game.Armored(me))  // an Armor Drop vest's armor (ArmorDrop.cs): on the title row after HEALTH, and five steel cells over the health cells
                 {
-                    MiniText(new Rect(hr.x + CrtUi.TitleWidth("HEALTH", 16) + 12f, hr.y, 120f, 16f), "ARMOR " + Mathf.CeilToInt(me.Armor), 16, CrtStyle.Steel, a);
+                    MiniText(new Rect(hr.x + CrtUi.TitleWidth("HEALTH", 16) + 12f, hr.y, 120f, 16f), NumText.Of("ARMOR ", Mathf.CeilToInt(me.Armor)), 16, CrtStyle.Steel, a);
                     MiniCells(new Rect(hr.x, hr.y + (me.OverHp > 0f ? 55f : 59f), hr.width, 3f), Mathf.Clamp01(me.Armor / Game.ArmorCap), 5, CrtStyle.Steel, a);
                 }
                 if (me.OverHp > 0f)  // a health shrine's health past max (Shrines.cs): gold, after the max and as a gold strip over the cells
                 {
-                    MiniText(new Rect(extraX, hr.y + 30f, 90f, 26f), "+" + Mathf.CeilToInt(me.OverHp), 24, CrtStyle.Gold, a);
+                    MiniText(new Rect(extraX, hr.y + 30f, 90f, 26f), NumText.Of("+", Mathf.CeilToInt(me.OverHp)), 24, CrtStyle.Gold, a);
                     MiniCells(new Rect(hr.x, hr.y + 59f, hr.width, 3f), Mathf.Clamp01(me.OverHp / Mathf.Max(1f, me.MaxHp)), 20, CrtStyle.Gold, a);
                 }
             }
@@ -336,8 +336,8 @@ namespace Arena
             }
             if (me.Gold > 0 || game.CurrentPath == PathId.Bazaar)
             {
-                MiniRow(wr, ry, "GOLD", me.Gold.ToString(), CrtStyle.Gold, a, -1f);
-                Ui.Icon(new Rect(wr.xMax - CrtUi.TitleWidth(me.Gold.ToString(), 16) - 20f, ry + 1f, 14f, 14f), PixelArt.Get("ui_coin"), Color.white.ScaleAlpha(a));
+                MiniRow(wr, ry, "GOLD", NumText.Of(me.Gold), CrtStyle.Gold, a, -1f);
+                Ui.Icon(new Rect(wr.xMax - CrtUi.TitleWidth(NumText.Of(me.Gold), 16) - 20f, ry + 1f, 14f, 14f), PixelArt.Get("ui_coin"), Color.white.ScaleAlpha(a));
                 ry -= 22f;
             }
             if (game.LivesMax > 0)
@@ -434,7 +434,7 @@ namespace Arena
             var tr = new Rect(tx, ty, tw, th);
             MiniPlate(tr, tone, a);
             float cx = tx + 8f, cw = tw - 16f;
-            string hp = Mathf.CeilToInt(me.Hp).ToString(), max = "/" + Mathf.CeilToInt(me.MaxHp);
+            string hp = NumText.Of(Mathf.CeilToInt(me.Hp)), max = NumText.Of("/", Mathf.CeilToInt(me.MaxHp));
             float mw = CrtUi.TitleWidth(max, 15);
             MiniText(new Rect(cx, ty + 6f, 40f, 18f), "HP", 16, low ? red : dim, a);
             MiniText(new Rect(cx, ty + 3f, cw - mw - 2f, 22f), hp, 24, low ? red : Color.white, a, TextAnchor.MiddleRight);
@@ -456,7 +456,7 @@ namespace Arena
                 if (ult)
                     MiniGrazeFlash(cx + capW / 2f, y, kw, 16f, a);  // an enemy shot skimmed past you (HudTiles.cs)
                 MiniText(new Rect(cx + capW + 6f, y, cw - capW - valW - 12f, 17f), MiniName(me, i), (int)nameSize, ult ? CrtStyle.Gold : ready ? ink : dim, a);
-                string val = ult ? (full ? "ULT" : Mathf.FloorToInt(f * 100f) + "%") : me.Slots[i].Id == AbilityId.TelekineticCrush && (me.CrushOn || !ready) ? Mathf.FloorToInt(f * 100f) + "%" : ready ? "RDY" : Mathf.CeilToInt(me.Slots[i].Timer).ToString();
+                string val = ult ? (full ? "ULT" : NumText.Of("", Mathf.FloorToInt(f * 100f), "%")) : me.Slots[i].Id == AbilityId.TelekineticCrush && (me.CrushOn || !ready) ? Mathf.FloorToInt(f * 100f) + "%" : ready ? "RDY" : Mathf.CeilToInt(me.Slots[i].Timer).ToString();
                 MiniText(new Rect(cx + cw - valW, y, valW, 17f), val, 15, ult ? CrtStyle.Gold : ready ? KeyGreen : new Color(0.91f, 0.94f, 1f), a, TextAnchor.MiddleRight);
                 y += rowH;
             }
@@ -467,7 +467,7 @@ namespace Arena
         void MiniWaveLine(float a)
         {
             Color ink = CrtStyle.Ink, dim = CrtStyle.Dim;
-            string wave = MiniWave(), left = game.Remaining.ToString();
+            string wave = MiniWave(), left = NumText.Of(game.Remaining);
             float w1 = CrtUi.TitleWidth(wave, 20), w2 = CrtUi.TitleWidth(left, 30), w3 = CrtUi.TitleWidth("LEFT", 20);
             float total = w1 + 14f + w2 + 6f + w3, x0 = W / 2f - total / 2f, y0 = 30f;
             MiniBrackets(new Rect(x0, y0, total, 30f), ink, a);

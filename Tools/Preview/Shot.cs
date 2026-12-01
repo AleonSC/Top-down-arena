@@ -12,7 +12,10 @@ static partial class Shot {
   static bool heraldOn, eclipseOn;
   static bool devourOn;
   // Two made-up saved runs and a profile in a temp folder, for the menu's Continue list, Records and the lobby.
+  static bool savesMade;  // (UIPERF draws a mode again and again: its saves are made once)
   static void PreviewSaves() {
+    if (savesMade) return;
+    savesMade = true;
     string dir = Path.Combine(Path.GetTempPath(), "arena-preview-saves");
     if (Directory.Exists(dir)) Directory.Delete(dir, true);
     SaveStore.Folder = dir; Profile.Folder = dir; Profile.Reload();
@@ -1267,6 +1270,7 @@ static partial class Shot {
     File.WriteAllLines(args[0] + ".ui", GUI.Log.ToArray());
     Console.WriteLine("state {0} wave {1}, tris {2}, ui items {3}", host.Game.State, host.Game.Wave, GL.Tris.Count / 18, GUI.Log.Count);
     PerfRun();
+    UiPerf();  // UIPERF=<frames>: the UI's cost a frame (ShotPerf.cs)
     ClipFrames();
     host.Leave(""); foreach (var c in others) c.Leave("");
   }

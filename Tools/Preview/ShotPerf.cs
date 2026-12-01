@@ -57,3 +57,52 @@ static partial class Shot {
     Environment.Exit(0);
   }
 }
+
+// UIPERF=<frames>: after the shot's scene is set up and drawn, the game's own frame run that many times with the clocks moving
+// and the stubs recording nothing (GUI.Quiet): OnPostRender (the GL world or menu background), OnGUI's Repaint (the UI) and,
+// in the lobby, the loadout preview's step (ShowcaseFixedStep). Prints each part's ms and the garbage it makes a frame.
+static partial class Shot {
+  static void UiPerf() {
+    string env = Environment.GetEnvironmentVariable("UIPERF");
+    if (env == null) return;
+    int n = int.Parse(env);
+    var parts = new[] { "OnPostRender", "OnGUI", "ShowcaseFixedStep" };
+    var ms = new double[3]; var worst = new double[3]; var garbage = new long[3];
+    var sw = new Stopwatch();
+    var deck = (Showcase[])typeof(ArenaApp).GetField("deck", f2).GetValue(app);  // the lobby's loadout preview: its loops' sims, stepped as StepDeck does
+    if (mode == "lobby" && deck != null) {
+      double dms = 0; long dg = 0; int live = 0;
+      foreach (var sc in deck) if (sc != null) live++;
+      for (int i = 0; i < n + 30; i++) {
+        long a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart();
+        foreach (var sc in deck) if (sc != null) { sc.Step(1f / 60f); sc.Game.Sounds.Clear(); }
+        sw.Stop();
+        if (i >= 30) { dms += sw.Elapsed.TotalMilliseconds; dg += GC.GetAllocatedBytesForCurrentThread() - a0; }
+      }
+      Console.WriteLine("UIPERF {0}: {1,-18} {2,6:0.00} ms a frame (its {3} loops)    garbage {4,8:0} B a frame", mode, "deck step", dms / n, live, dg / (double)n);
+    }
+    Gl.Batched = false;  // (the stub's meshes copy every vertex: not the game's cost)
+    if (mode == "lobby") { host.Screen = AppScreen.Lobby; set("showcaseMute", true); }  // (no sound bank in the tool) (DrawMode draws a mode's screen directly; OnGUI goes by the session's)
+    else if (mode == "menu") host.Screen = AppScreen.Menu;
+    else if (mode == "hud" || mode == "pause") host.Screen = AppScreen.Game;
+    if (mode == "pause") { set("pauseMenuOpen", true); set("sounds", null); }  // (pause mode leaves a hollow sound bank)
+    GUI.Quiet = true;
+    for (int i = 0; i < n + 30; i++) {
+      Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
+      for (int k = 0; k < 3; k++) {
+        GL.Tris.Clear(); Event.current = new Event { type = EventType.Repaint, mousePosition = new Vector2 { x = -100, y = -100 } };
+        var m = typeof(ArenaApp).GetMethod(parts[k], f2);
+        long a0 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart();
+        m.Invoke(app, k == 2 ? new object[] { 1f / 60f } : null);
+        sw.Stop(); long da = GC.GetAllocatedBytesForCurrentThread() - a0;
+        if (i < 30) continue;  // (the first frames fill caches: textures, styles, measured text)
+        ms[k] += sw.Elapsed.TotalMilliseconds; worst[k] = Math.Max(worst[k], sw.Elapsed.TotalMilliseconds); garbage[k] += da;
+      }
+    }
+    GUI.Quiet = false;
+    Console.WriteLine("UIPERF {0} ({1} frames)", mode, n);
+    for (int k = 0; k < 3; k++)
+      Console.WriteLine("  {0,-18} {1,6:0.00} ms a frame ({2,5:0.0} worst)  garbage {3,8:0} B a frame", parts[k], ms[k] / n, worst[k], garbage[k] / (double)n);
+    Environment.Exit(0);
+  }
+}

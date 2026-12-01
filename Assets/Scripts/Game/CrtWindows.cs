@@ -197,10 +197,9 @@ namespace Arena
         {
             if (CrtStyle.Greyed && !danger)
                 col = CrtStyle.Ink;  // a grey screen (the pause and lobby menus): every key in its one colour, like the Game Mode screen
-            string slot = "cab.r" + i;
             // The texts are there as soon as the key is (blank keys read as broken while they typed in); they still retype when the list switches.
-            string n = CrtKit.Typed(slot + ".n", name, WinNow, FxCalm, -10f);
-            string s = string.IsNullOrEmpty(line) ? null : CrtKit.Typed(slot + ".s", line, WinNow, FxCalm, -10f);
+            string n = CrtKit.Typed(CrtKit.RowKey(i, false), name, WinNow, FxCalm, -10f);
+            string s = string.IsNullOrEmpty(line) ? null : CrtKit.Typed(CrtKit.RowKey(i, true), line, WinNow, FxCalm, -10f);
             if (s != null && s.Length == 0)
                 s = " ";  // (the two-line layout holds while the line is still typing)
             if (deskLook)
