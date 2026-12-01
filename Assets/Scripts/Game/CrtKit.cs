@@ -77,12 +77,23 @@ namespace Arena
         public static void SeedRows(int count, float now)
         {
             for (int i = 0; i < count; i++)
-                foreach (var sfx in new[] { ".n", ".s" })
+                for (int part = 0; part < 2; part++)
                 {
-                    string k = "cab.r" + i + sfx;
+                    string k = RowKey(i, part == 1);
                     if (!slots.ContainsKey(k))
                         slots[k] = new Slot { T0 = now };
                 }
+        }
+
+        static readonly List<string> rowNames = new List<string>(), rowLines = new List<string>();
+
+        /// A cabinet row's typing key, "cab.r<i>.n" (its name) or ".s" (its line): made once, not every frame.
+        public static string RowKey(int i, bool line)
+        {
+            var keys = line ? rowLines : rowNames;
+            while (keys.Count <= i)
+                keys.Add("cab.r" + keys.Count + (line ? ".s" : ".n"));
+            return keys[i];
         }
 
         static readonly Dictionary<string, Slot> slots = new Dictionary<string, Slot>();

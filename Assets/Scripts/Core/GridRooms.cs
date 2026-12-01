@@ -32,11 +32,13 @@ namespace Arena
         {
             if (r.Price != 0 || r.Owner != 0 || r.Piece != 0)
                 return false;
-            foreach (var c in GridCore())
+            foreach (var c in coreRooms)
                 if (c.X == r.X && c.Y == r.Y && c.W == r.W && c.H == r.H)
                     return true;
             return false;
         }
+
+        static readonly ExpansionRoom[] coreRooms = GridCore().ToArray();  // (IsGridCore runs per room every frame: one copy, not a list a call)
 
         static int GridMod(int v, int origin) => ((v - origin) % GridCell + GridCell) % GridCell;
 
