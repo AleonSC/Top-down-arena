@@ -193,10 +193,10 @@ static partial class Program
     }
 
     /// A client bullet the host doesn't have, unless the client drops it itself on its next tick: it leaves the arena
-    /// (MoveBullets' edge, 40 px out on an open arena), which the host, a tick ahead, has already seen.
+    /// (MoveBullets' edge, 40 px out on an open arena) or runs out of life, which the host, a tick ahead, has already seen.
     static bool IsGhost(Session[] s, Bullet b)
     {
-        if (s[0].Game.Bullets.ContainsKey(b.Id))
+        if (s[0].Game.Bullets.ContainsKey(b.Id) || b.Life <= Dt)
             return false;
         var g = s[1].Game;
         float m = g.Walled ? 0f : 40f;
