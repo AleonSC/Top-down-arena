@@ -67,7 +67,7 @@ namespace Arena
                     AddFx(FxKind.Ring, me.Pos, new Rgba(0.75f, 0.85f, 1f), 30f, 0.3f);
                 }
             }
-            if (!pressed || dodgeCd > 0f || me.Downed || me.StunT > 0f || me.StandOn || Seated(me) || TankOn(me) || ArmOn(me) || Riding(me) || ApAway(me) || PsOn(me) || DashT > 0f || HoldControls || Paused || KatanaStriking)
+            if (!pressed || dodgeCd > 0f || me.Downed || me.StunT > 0f || me.StandOn || Seated(me) || TankOn(me) || ArmOn(me) || Riding(me) || ApAway(me) || PsOn(me) || DashT > 0f || HoldControls || Paused || KatanaStriking || Swinging)
                 return;
             if (me.Stats.Dodge == DodgeKind.Grapple)
             {
@@ -78,7 +78,7 @@ namespace Arena
                 Dodges++;
                 DodgeFrom = me.Pos;
                 SprintT = 0f;
-                LocalGrapple(me);
+                LocalGrapple(me);  // (hold the key to swing on what it catches: LocalSwing)
                 return;
             }
             if (me.Stats.Dodge == DodgeKind.PhaseShift)
