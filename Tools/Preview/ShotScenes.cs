@@ -61,6 +61,7 @@ static partial class Shot {
     GaleWallScene();  // GALEWALL=<s into the scene> [GALEBLAST=<s>] [GALECAP=1] (ShotGaleWall.cs)
     WaterWardScene();  // WWARD=<s into the scene> [WWENEMY=<s>] [WWSHOOT=1] (ShotWaterWard.cs)
     GustGateScene();  // GUSTGATE=<s into the scene> (ShotGustGate.cs)
+    MoveSwapScene();  // MOVESWAP=shield|bubble|dodge|phase (ShotMoveSwaps.cs)
     CauterizeScene();  // CAUTER=1 (ShotCauterize.cs)
     ChestLooksScene();  // CHESTLOOKS=1 (ShotChests.cs)
     GadgetsScene();  // GADGETS=wheel|floor|recall (ShotGadgets.cs)
@@ -259,6 +260,118 @@ static partial class Shot {
       var sm = typeof(Game).GetMethod("SpawnMinion", bf);
       var thrown = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.ThrownScythe, me, me.Pos + new V2(220f, -110f), 2f, false });
       thrown.Disp = thrown.Pos;
+    }
+    if (Environment.GetEnvironmentVariable("COLOSSUSLOOT") != null) {
+      // The Colossus's legendaries: the Stone Sentinel winding up a stomp behind you, Meteor Call's meteors coming down
+      // (one landed: its pillar), and a Fault Line crack about to erupt along your last dodge.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Stone Sentinel")); host.Game.GrantUpgrade(1, UL("Meteor Call")); host.Game.GrantUpgrade(1, UL("Fault Line"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(640f, 480f); me.Aim = -0.2f; me.AimAt = me.Pos + V2.FromAngle(me.Aim) * 300f;
+      var foes = new System.Collections.Generic.List<Enemy>(host.Game.Enemies.Values);
+      for (int i = 0; i < foes.Count; i++) { foes[i].Pos = foes[i].Disp = me.Pos + V2.FromAngle(-0.2f + 0.5f * (i - 1)) * (300f + 30f * i); }
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.StoneSentinel) { m.Pos = m.Disp = me.Pos + new V2(-70f, 30f); m.Aim = -0.4f; m.Wind = float.Parse(Environment.GetEnvironmentVariable("COLOSSUSLOOT") == "1" ? "0.7" : Environment.GetEnvironmentVariable("COLOSSUSLOOT")); }
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      System.Func<ZoneKind, V2, float, float, float, Zone> Z = (k, at, r, dur, left) => { var z = (Zone)az.Invoke(host.Game, new object[] { k, me, at, r, dur }); z.T = left; return z; };
+      V2 mid = me.Pos + new V2(330f, -40f);
+      Z(ZoneKind.MeteorCall, mid + new V2(-40f, -90f), Game.MeteorCallR, 1.25f, 0.9f).Aim = -1.9f;
+      Z(ZoneKind.MeteorCall, mid + new V2(70f, 60f), Game.MeteorCallR, 1.5f, 0.25f).Aim = -1.3f;
+      Z(ZoneKind.CaveIn, mid, Game.CaveInR, Game.CaveInTime, 5.2f).Aim = 0.4f;
+      var crack = Z(ZoneKind.FaultLine, me.Pos + new V2(-40f, 150f), 160f, Game.FaultWait, 0.15f); crack.Aim = -0.15f;
+    }
+    if (Environment.GetEnvironmentVariable("DUELISTLOOT") != null) {
+      // The Duelist's legendaries: a Masquerade double throwing at an enemy, a hanging blade about to fire across your
+      // last dodge, and a Salute's gold line through an enemy (DUELISTLOOT=<blade's time left>).
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Masquerade")); host.Game.GrantUpgrade(1, UL("Salute")); host.Game.GrantUpgrade(1, UL("Hanging Blades"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(700f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      var foes = new System.Collections.Generic.List<Enemy>(host.Game.Enemies.Values);
+      if (foes.Count > 0) { foes[0].Pos = foes[0].Disp = me.Pos + new V2(-330f, -120f); }
+      if (foes.Count > 1) { foes[1].Pos = foes[1].Disp = me.Pos + new V2(160f, -170f); }
+      var sm = typeof(Game).GetMethod("SpawnMinion", bf);
+      var dbl = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.MaskDouble, me, me.Pos + new V2(-170f, -40f), 3f, false });
+      dbl.T = 2.1f; dbl.Disp = dbl.Pos; if (foes.Count > 0) dbl.Aim = (foes[0].Pos - dbl.Pos).Angle;
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      var hang = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.HangingBlade, me, me.Pos + new V2(-95f, 60f), Game.HangReach, Game.BladeHang });
+      hang.T = float.Parse(Environment.GetEnvironmentVariable("DUELISTLOOT") == "1" ? "0.3" : Environment.GetEnvironmentVariable("DUELISTLOOT")); hang.Aim = 0f;
+      host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = me.Pos + new V2(-10f, -20f), Pos2 = me.Pos + new V2(230f, -230f), Color = new Rgba(1f, 0.84f, 0.42f), Radius = 9f, Dur = 0.3f, T = 0.12f });
+    }
+    if (Environment.GetEnvironmentVariable("LICHLOOT") != null) {
+      // The Lich's legendaries: three Wailing Spirits round you (one diving), a Bone Prison up at the cursor
+      // (LICHLOOT=<s since cast>) and two graves from your kills.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Wailing Spirits")); host.Game.GrantUpgrade(1, UL("Bone Prison")); host.Game.GrantUpgrade(1, UL("Grave Hands"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(600f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      var sm = typeof(Game).GetMethod("SpawnMinion", bf);
+      for (int i = 0; i < 3; i++) {
+        var sp = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.WailSpirit, me, me.Pos, -1f, true });
+        float a = 0.6f + 2.1f * i;
+        sp.Pos = sp.Disp = i == 2 ? me.Pos + new V2(150f, -60f) : me.Pos + V2.FromAngle(a) * Game.WailOrbit;
+        if (i == 2) sp.Wind = 1f;
+      }
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      string lv = Environment.GetEnvironmentVariable("LICHLOOT");
+      float since = lv == "1" ? 1.3f : float.Parse(lv);
+      var pr = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.BonePrison, me, me.Pos + new V2(320f, -20f), Game.PrisonR, Game.BoneTime });
+      pr.T = Game.BoneTime - since; pr.Aim = MathX.Pi;
+      var g1 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.GraveHands, me, me.Pos + new V2(-150f, 110f), Game.GraveR, Game.GraveTime }); g1.T = 6f; g1.Aim = 0.15f;
+      var g2 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.GraveHands, me, me.Pos + new V2(-60f, 170f), Game.GraveR, Game.GraveTime }); g2.T = 9f; g2.Aim = -0.2f;
+    }
+    if (Environment.GetEnvironmentVariable("HERALDLOOT") != null) {
+      // The Storm Herald's legendaries: the Storm Orb out by you, three Rod Cage rods arcing to each other, and the
+      // Calm Eye on you (you've stood still), with a strike landing.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Storm Orb")); host.Game.GrantUpgrade(1, UL("Rod Cage")); host.Game.GrantUpgrade(1, UL("Calm Eye"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(560f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.StormOrb) { m.Pos = m.Disp = me.Pos + new V2(110f, -110f); }
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      System.Func<ZoneKind, V2, float, float, float, Zone> Z = (k, at, r, dur, left) => { var z = (Zone)az.Invoke(host.Game, new object[] { k, me, at, r, dur }); z.T = left; return z; };
+      Z(ZoneKind.StormRod, me.Pos + new V2(330f, -150f), Game.RodR, Game.RodLife, 9f);
+      Z(ZoneKind.StormRod, me.Pos + new V2(520f, -20f), Game.RodR, Game.RodLife, 10f);
+      Z(ZoneKind.StormRod, me.Pos + new V2(340f, 130f), Game.RodR, Game.RodLife, 11f);
+      Z(ZoneKind.CalmEye, me.Pos, Game.CalmR, 3600f, 3598f);
+      host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = me.Pos + new V2(-170f, -300f), Pos2 = me.Pos + new V2(-170f, 20f), Color = new Rgba(0.9f, 0.95f, 1f), Radius = 6f, Dur = 0.25f, T = 0.05f });
+    }
+    if (Environment.GetEnvironmentVariable("DEVOURERLOOT") != null) {
+      // The Devourer's legendaries: the Tunnel Worm bursting up (DEVOURERLOOT=<0-1> how far up), Swallow's inhale cone on
+      // you, and a bile ball on its way; a Jaws snap's teeth.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Tunnel Worm")); host.Game.GrantUpgrade(1, UL("Swallow")); host.Game.GrantUpgrade(1, UL("Jaws"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(600f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      string dv = Environment.GetEnvironmentVariable("DEVOURERLOOT");
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.TunnelWorm) { m.Pos = m.Disp = me.Pos + new V2(-120f, -150f); m.Aim = -0.6f; m.Wind = dv == "1" ? 0.8f : float.Parse(dv); }
+      var sm = typeof(Game).GetMethod("SpawnMinion", bf);
+      var worm2 = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.TunnelWorm, me, me.Pos + new V2(-200f, 90f), 5f, false }); worm2.Disp = worm2.Pos; worm2.Wind = 0f;
+      var ball = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.BileBall, me, me.Pos + new V2(260f, 120f), 0.5f, false });
+      ball.Disp = ball.Pos; ball.Aim = 0.3f; ball.Scale = 1.8f;
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      var cone = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.SwallowCone, me, me.Pos, Game.InhaleCardReach, Game.InhaleCardTime }); cone.T = 0.4f; cone.Aim = -0.15f;
+      V2 j = me.Pos + new V2(160f, -190f); float r = 26f; var tooth = new Rgba(0.96f, 0.9f, 0.82f);
+      host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = j + new V2(r, -r * 0.6f), Pos2 = j + new V2(-r, -r * 0.6f), Color = tooth, Radius = -9f, Dur = 0.4f, T = 0.08f });
+      host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = j + new V2(-r, r * 0.6f), Pos2 = j + new V2(r, r * 0.6f), Color = tooth, Radius = -9f, Dur = 0.4f, T = 0.08f });
+    }
+    if (Environment.GetEnvironmentVariable("ECLIPSELOOT") != null) {
+      // The Eclipse's legendaries: the Echo winding up its Lich echo (ECLIPSELOOT=<wind 0-1>), your Corona, and a teammate
+      // in their Totality.
+      System.Func<string, int> UL = n => System.Array.FindIndex(Upgrades.All, u => u.Name == n);
+      var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+      host.Game.GrantUpgrade(1, UL("Echo")); host.Game.GrantUpgrade(1, UL("Totality")); host.Game.GrantUpgrade(1, UL("Corona"));
+      for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
+      host.Game.Bot = false; me.Pos = me.Disp = new V2(520f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
+      string ev = Environment.GetEnvironmentVariable("ECLIPSELOOT");
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.EclipseEcho) { m.Pos = m.Disp = me.Pos + new V2(-40f, -45f); m.Wind = ev == "1" ? 0.7f : float.Parse(ev); m.LinkTo = 1; }
+      var az = typeof(Game).GetMethod("AddZone", bf);
+      var dark = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.Totality, me, me.Pos + new V2(420f, 0f), Game.DarkReach, Game.DarkTime });
+      dark.T = 2.6f;
     }
     if (Environment.GetEnvironmentVariable("IMPLODE") != null) {
       // Implosion: the cursor on an enemy (its target marker), and implosions going off at IMPLODE=<0..1> of the way through.

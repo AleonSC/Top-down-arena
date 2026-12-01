@@ -1,0 +1,52 @@
+# Move swaps: cards that replace the Dodge and the Parry
+
+Status: **steps 1-3 built** (Phase Shift and Bubble, protocol 589; the weapons' perfect-parry cards, Dec 1, 2026); steps 4-6 to do. Owner picked four cards:
+**Grapple** and **Phase Shift** (Dodge), **Magnet** and **Bubble** (Parry).
+
+## Decisions (owner, Dec 1)
+
+| Question | Decision |
+|---|---|
+| Rarity | **Very Rare**, any class |
+| Limit | One swap per move: taking a Dodge swap takes the other Dodge swap out of the pool (same for the Parry) |
+| Magnet and red shots | Red aimed shots aren't caught; they still hit (Bubble: they aren't slowed or soaked either) |
+| Weapons and the parry | A swap keeps the **combo cancel** (raising it resets attack chains). Weapons get **no perfect-parry bonus by default**: the Frost Lance's Rime Counter, the Vowguard's Faith, the Arc Knuckles' Counter Hammer and the Fuma's Reversal/kept star each move to a Rare card for that weapon (step 3) |
+
+## Shared rules
+
+- A swap card replaces the move on the same key, with the same cooldown.
+- Cards that only work with the old move leave the pool once you hold a swap: Wide Guard, Riposte, Counterstance and Light
+  Guard leave with a Parry swap; Reinforced Guard stays (it adds to the swap's soak); Ghost Step stays (it triggers on any dodge).
+- Bots: a bot with a swap presses it like the plain move for now (step 6 gives it its own rule).
+- Wire: the cards are already sent, so owning a swap costs nothing; each move adds its own replicated fields.
+
+## Dodge swaps (today: 95 px dash, 0.22 s invulnerable, 1.1 s cooldown, sprint, wall kick)
+
+| Card | What it does | Numbers (proposed) |
+|---|---|---|
+| **Grapple** | Fire a hook at the cursor. A wall, prop or pillar reels you to it (wall kick on arrival: one free dodge). A light enemy is yanked to you and stunned; a heavy enemy or a boss reels **you** to **it**. A miss returns the hook. | Range 320 px, hook 1400 px/s, reel 900 px/s; invulnerable while reeling; 2.2 s cooldown; yank stun 0.6 s; no sprint |
+| **Phase Shift** | You don't dash: you go ghostly where you stand. Shots and melee pass through you; you move at half speed; you can't shoot. | 0.6 s intangible, 1.6 s cooldown; hold to sprint keeps working after it; no wall kick |
+
+## Parry swaps (today: held 110° shield, 150 soak, perfect parry reflects shots and slows the world)
+
+| Card | What it does | Numbers (proposed) |
+|---|---|---|
+| **Magnet** | While held, enemy shots near you bend into orbit around you instead of hitting (bosses' big shots too, red aimed shots no). Release flings every held shot toward the cursor as your own, in a tight spread. | Pull radius 110 px, holds up to 8 shots, flung at 700 px/s for 1.5x the shot's damage; 70% move speed, can't shoot; 0.8 s cooldown after release; a 9th shot hits you normally |
+| **Bubble** | A 360° dome instead of the arc. It doesn't block: shots inside it slow to 25% speed so you can walk out of them. Melee enemies are pushed out. | Radius 70 px, soaks 60 (a slowed shot that still hits costs its damage to the dome first), 3 s lockout on break; no perfect parry; full move speed, can't shoot |
+
+## What was built (steps 1-2)
+
+- Cards and pool: `MoveSwaps.cs` (`Stats.Dodge`/`Parry` from the cards, so no wire for owning one); `ShieldCard` on Wide
+  Guard, Riposte, Counterstance, Light Guard.
+- Phase Shift: as above; `Player.PhaseShiftT` in the player snapshot (protocol 589).
+- Bubble: as above; the shield's own code with a full circle (`HalfArc` = pi), the dome's reach for blows, 60 soak, no
+  perfect parry or Mirror Guard; shots slowed in `MoveBullets` on every game.
+
+## Steps
+
+1. ~~Core: the card defs, pool rules, wire, protocol bump; suite `moveswaps`.~~ Done.
+2. ~~Phase Shift and Bubble: logic, look, sounds, previews.~~ Done.
+3. ~~Weapons' perfect-parry bonuses move to Rare weapon cards~~ Done: Rime Counter (Frost Lance), Steadfast Faith (Vowguard), Counter Hammer (Arc Knuckles), Star Thief (Fuma Shuriken: only the kept star; Reversal and the star catch happen on raising the parry, not on a perfect one, so they stay).
+4. Grapple: the hook, reel, yank; look and sounds; previews.
+5. Magnet: orbit, fling; look and sounds; previews.
+6. Bots (they don't treat the swaps specially yet), Training drills with a swap held, wiki entries.

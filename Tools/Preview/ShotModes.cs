@@ -262,6 +262,7 @@ static partial class Shot {
         if (Environment.GetEnvironmentVariable("PERKS") == "2" || Environment.GetEnvironmentVariable("PERKS") == "3") pp.RunsWon = 1;
         if (Environment.GetEnvironmentVariable("PERKS") == "3") pp.HuntEnded(EnemyType.Warden, true, 280f, true);  // PERKS=3: also won on Hard, so Contraband is unlocked
         if (Environment.GetEnvironmentVariable("PERKS") == "4") { pp.RunsWon = 1; foreach (var hb in Game.BossCycle) { pp.BossBeaten(hb, 5); pp.HuntEnded(hb, true, 300f); } }  // PERKS=4: every hunt won once (each boss's first perk)
+        if (Environment.GetEnvironmentVariable("PERKS") == "5") { pp.RunsWon = 1; int hi = 0; foreach (var hb in Game.BossCycle) { pp.BossBeaten(hb, 5); pp.HuntEnded(hb, true, 300f, hi++ % 2 == 0); } Perks.Equip(pp, PerkId.Flourish); }  // PERKS=5: every hunt won, every other one on Hard (some second perks), Flourish on
         Perks.Equip(pp, PerkId.RiotGear);
         host.Lobby[1].PerkIds = new[] { PerkId.RiotGear }; if (host.Lobby.ContainsKey(2)) host.Lobby[2].PerkIds = new[] { PerkId.RiotGear };
       }

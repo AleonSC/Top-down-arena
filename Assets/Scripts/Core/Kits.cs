@@ -13,6 +13,7 @@ namespace Arena
         Bat,
         Bear,
         Bee,  // the Honeybee Staff's bee: hatches at the cursor, stings the nearest enemy once and dies (HoneybeeStaff.cs)
+        BileBall,  // Swallow's spat bile ball: Scale its size (DevourerLoot.cs)
         BloodImp,  // Blood Ritual (the DPS Hemomancer's fourth ultimate): pours out of the portal, circles an enemy clawing and taunting it, flies home at the close (BloodRitual.cs)
         Broodling,  // Brood Queen's broodling: runs at an enemy she isn't biting, latches on and bites (BroodQueen.cs)
         BroodQueen,  // Brood Queen (the DPS Summoner's fourth ultimate): drops on a thread, hunts and bites, taunts, spits webs, sends broodlings (BroodQueen.cs)
@@ -24,6 +25,7 @@ namespace Arena
         CloneWall,  // Shadow Clone: one of nine afterimages in a wall that soaks bullets and gets shoved by players; it does nothing else (CloneWall.cs)
         ClotCrystal,  // Clot Crystals (the Healer Hemomancer's 4th choice): circles its owner and jerks at enemy bullets in reach to eat them (ClotCrystals.cs)
         Demon,  // the Demon Calling's demon: hovers at its owner's shoulder hurling fireballs (Callings.cs)
+        EclipseEcho,  // Echo (the Eclipse's legendary): casts its echoes; LinkTo the next one, Wind its wind-up (EclipseLoot.cs)
         Fairy,  // the Fairy Calling's fairy: tends the most hurt ally, healing them; untargetable (Callings.cs)
         Glyph,  // the Glyph Stylus's glyphs: a Harm and a Mend set circle the Healer Arcanist, sent to stick to enemies or allies (GlyphStylus.cs)
         Golem,
@@ -35,6 +37,7 @@ namespace Arena
         Hydra,  // Hydra (the DPS Summoner's ability): stays where it was called, its heads each spit venom at a different enemy (Hydra.cs)
         Imp,
         LightOrb,  // Radiant Orb's extra projectiles: circles the orb while it's out (you otherwise), hurting enemies and healing allies it touches
+        MaskDouble,  // Masquerade (the Duelist's legendary): a double left where you dodged, drawing enemies and throwing blades (DuelistLoot.cs)
         MedicBot,
         Nimbus,  // the Nimbus weapon's storm cloud: drifts after your cursor, rains healing on allies under it (Nimbus.cs)
         Octopus,  // Octopus Familiar (the Healer Summoner's 4th choice): floats round the player it guards and slaps enemies near them, up to 8 at once (OctopusFamiliar.cs)
@@ -43,13 +46,17 @@ namespace Arena
         SoulLantern,  // Soul Lantern: hovers by the player it is linked to, heals them and flames enemies near it (SoulLantern.cs)
         Spider,  // the Spider Calling's spider (and Spider Queen's spiderlings): leaps on enemies near its owner, its bites web them (Callings.cs)
         Sprite,
+        StoneSentinel,  // Stone Sentinel (the Colossus's legendary): walks behind you, blocks bullets and stomps (ColossusLoot.cs)
+        StormOrb,  // Storm Orb (the Storm Herald's legendary): drifts to crowds, zaps, splits your shots (HeraldLoot.cs)
         TankBot,
         Thrall,  // Force Pact (the Tank Summoner's ability): an enemy turned to your side; it fights near you, and comes back after it falls (ForcePact.cs)
         ThrownScythe,  // Scythe Throw (the Twin Reapers' legendary ability): flies to your cursor and back, cutting (ReaperLoot.cs)
         Titan,
         Treant,
+        TunnelWorm,  // Tunnel Worm (the Devourer's legendary): burrows to enemies and bursts up; Wind 0 under, up to 1 surfacing (DevourerLoot.cs)
         Turret,
         VectorBlock,  // one tile of a Vector Wall or Bastion: stops enemy shots until its soak is gone or it times out (Engineer.cs)
+        WailSpirit,  // Wailing Spirits (the Lich's legendary): circles you, dives at what you hit; Wind 1 while diving (LichLoot.cs)
         Wall,
         WardenGuard,  // Warden's Guard (legendary): walks with you and fights; it has health, and comes back after it falls (Stun.cs)
         Wisp,
@@ -93,10 +100,13 @@ namespace Arena
         BloodSapling,  // a Blood Garden sapling (BloodGarden.cs): see its ZoneDef
         BloodTotem,
         BloodWall,
+        BonePrison,  // Bone Prison: Pos its middle, Radius the Lich's PrisonR, Aim the gap (LichLoot.cs)
         BoneSpear,
         BroodWeb,  // a Brood Queen web (BroodQueen.cs): slows enemies on it
         BulletRain,
+        CalmEye,  // Calm Eye: on its player while they stand still (HeraldLoot.cs)
         Caltrop,
+        CaveIn,  // Meteor Call's pillar: blocks enemy bullets (ColossusLoot.cs)
         Claymore,
         Consecrate,
         Cover,
@@ -104,15 +114,18 @@ namespace Arena
         DeployTurret,
         DragPylon,
         Drawbridge,
+        FaultLine,  // Fault Line's crack: Pos its start, Aim its way, Radius its length; erupts as it ends (ColossusLoot.cs)
         FieldHospital,
         FlakMine,
         FlameWall,
         Flood,
         GongSmoke,
         GrandSigil,
+        GraveHands,  // Grave Hands: a grave, spent by the first enemy on it (LichLoot.cs)
         Grove,
         GustGate,
         HallowedBlade,
+        HangingBlade,  // Hanging Blades: Pos the blade, Aim the dodge's way, Radius how far it fires; fires as it ends (DuelistLoot.cs)
         HazardFoam,
         HealingRain,
         HolySword,
@@ -126,6 +139,7 @@ namespace Arena
         MedPylon,
         MendingWeb,
         Meteor,
+        MeteorCall,  // a Meteor Call meteor's shadow: lands as it ends (ColossusLoot.cs)
         Mist,
         MyDomain,  // the Tank Arcanist's second ultimate (MyDomain.cs): a clock-face circle where time stops for enemies and their shots
         OathWard,
@@ -146,9 +160,12 @@ namespace Arena
         Stasis,
         StaticResidue,
         Steam,
+        StormRod,  // Rod Cage: a lightning rod; fences to its owner's other rods within RodLink (HeraldLoot.cs)
         SupplyDrop,
+        SwallowCone,  // Swallow's inhale: on its player, Aim their aim (DevourerLoot.cs)
         TearGas,
         TortoiseOracle,
+        Totality,  // Totality: the dark round its player while it lasts (EclipseLoot.cs)
         ToxicGas,
         TrojanHorse,
         Tusker,
@@ -219,6 +236,15 @@ namespace Arena
                 Damage = 55f, Range = 70f },  // flown by QueenLoot.cs; bursts for Damage within Range
             [MinionKind.Scythe] = new MinionDef { Name = "Twin Scythe", Radius = 14f, Sides = 3, Color = new Rgba(1f, 0.35f, 0.6f), Move = MinionMove.Orbit, Speed = 2.4f, OrbitRadius = 60f,
                 Damage = 11f },  // (was 16: +49% a pick vs a boss, Nov 30 balance audit) moved and cuts by ReaperLoot.cs (Dusk's colour; the outer one is drawn in Dawn's)
+            [MinionKind.StoneSentinel] = new MinionDef { Name = "Stone Sentinel", Radius = 15f, Sides = 7, Color = new Rgba(0.82f, 0.66f, 0.46f), Move = MinionMove.Static, Speed = 190f,
+                Damage = 35f, BlockRadius = 20f, BlockCapacity = 300f },  // walks and stomps by ColossusLoot.cs
+            [MinionKind.MaskDouble] = new MinionDef { Name = "Masked Double", Radius = 13f, Sides = 8, Color = new Rgba(0.71f, 0.61f, 1f), Move = MinionMove.Static,
+                Interval = 0.4f, Damage = 12f, Range = 360f, BlockRadius = 16f, BlockCapacity = 80f },  // throws blades by DuelistLoot.cs; breaks when worn out
+            [MinionKind.WailSpirit] = new MinionDef { Name = "Wailing Spirit", Radius = 8f, Sides = 6, Color = new Rgba(0.37f, 0.85f, 1f), Move = MinionMove.Static },  // circles and dives by LichLoot.cs
+            [MinionKind.StormOrb] = new MinionDef { Name = "Storm Orb", Radius = 12f, Sides = 8, Color = new Rgba(0.63f, 0.82f, 1f), Move = MinionMove.Static, Speed = 160f },  // drifts, zaps and splits by HeraldLoot.cs
+            [MinionKind.TunnelWorm] = new MinionDef { Name = "Tunnel Worm", Radius = 12f, Sides = 8, Color = new Rgba(0.88f, 0.42f, 0.48f), Move = MinionMove.Static },  // tunnels and bursts by DevourerLoot.cs
+            [MinionKind.BileBall] = new MinionDef { Name = "Bile Ball", Radius = 12f, Sides = 8, Color = new Rgba(0.78f, 0.88f, 0.35f), Move = MinionMove.Static },  // flown by DevourerLoot.cs
+            [MinionKind.EclipseEcho] = new MinionDef { Name = "Echo", Radius = 11f, Sides = 8, Color = Rgba.Gold, Move = MinionMove.Static },  // floats and casts by EclipseLoot.cs
             [MinionKind.ThrownScythe] = new MinionDef { Name = "Thrown Scythe", Radius = 22f, Sides = 3, Color = new Rgba(0.85f, 0.75f, 1f), Move = MinionMove.Static,
                 Damage = 45f },  // thrown by ReaperLoot.cs
             [MinionKind.Nimbus] = new MinionDef { Name = "Nimbus", Radius = 20f, Sides = 6, Color = new Rgba(0.62f, 0.74f, 1f), Move = MinionMove.FollowOwner, Speed = 600f },  // steered to your cursor and raining by Nimbus.cs
@@ -312,6 +338,16 @@ namespace Arena
             [ZoneKind.StaticResidue] = new ZoneDef { Name = "Static Residue", Color = new Rgba(0.5f, 0.91f, 1f) },  // a Living Bolt dash's live trail (LivingBolt.cs): a lane, Pos its middle, Aim its heading, Radius half its length; hurts by its own tick
             [ZoneKind.SupplyDrop] = new ZoneDef { Name = "Supply Drop", Color = new Rgba(0.4f, 1f, 0.55f) },  // the Healer Soldier's third ultimate (SupplyDrop.cs): Pos the crate, Radius the open zone; its timer gives the phase (flare, landing, open, folding)
             [ZoneKind.LandShark] = new ZoneDef { Name = "Land Shark", Color = new Rgba(0.36f, 0.62f, 0.92f) },  // the DPS Summoner's 4th choice (LandShark.cs): the puddle, Pos its middle, Radius its size, Aim the leap's heading
+            [ZoneKind.MeteorCall] = new ZoneDef { Name = "Meteor Call", Color = new Rgba(1f, 0.55f, 0.25f) },  // ColossusLoot.cs: a shadow, then the meteor
+            [ZoneKind.CaveIn] = new ZoneDef { Name = "Cave-in Pillar", Color = new Rgba(0.78f, 0.62f, 0.45f), BlockCapacity = 600f },  // blocks enemy bullets (the shared zone block)
+            [ZoneKind.FaultLine] = new ZoneDef { Name = "Fault Line", Color = new Rgba(1f, 0.48f, 0.23f) },
+            [ZoneKind.HangingBlade] = new ZoneDef { Name = "Hanging Blade", Color = new Rgba(0.8f, 0.85f, 1f) },  // DuelistLoot.cs
+            [ZoneKind.BonePrison] = new ZoneDef { Name = "Bone Prison", Color = new Rgba(0.91f, 0.89f, 0.8f) },  // LichLoot.cs
+            [ZoneKind.GraveHands] = new ZoneDef { Name = "Grave", Color = new Rgba(0.43f, 1f, 0.69f) },
+            [ZoneKind.StormRod] = new ZoneDef { Name = "Lightning Rod", Color = new Rgba(0.63f, 0.82f, 1f) },  // HeraldLoot.cs
+            [ZoneKind.CalmEye] = new ZoneDef { Name = "Calm Eye", Color = new Rgba(0.63f, 0.82f, 1f) },
+            [ZoneKind.SwallowCone] = new ZoneDef { Name = "Swallow", Color = new Rgba(0.78f, 0.88f, 0.35f) },  // DevourerLoot.cs
+            [ZoneKind.Totality] = new ZoneDef { Name = "Totality", Color = new Rgba(1f, 0.3f, 0.26f) },  // EclipseLoot.cs
             [ZoneKind.Claymore] = new ZoneDef { Name = "Claymore", Color = new Rgba(1f, 0.48f, 0.3f) },  // the DPS Soldier's 3rd choice (Claymore.cs): Pos the mine, Aim its facing, Radius the trigger's reach, GuardFrac its state, Marched a mastered spare blast
             [ZoneKind.Mammoth] = new ZoneDef { Name = "Mammoth Fall", Color = new Rgba(0.65f, 0.49f, 1f) },  // the DPS Summoner's third ultimate (MammothFall.cs): Pos the mammoth, Origin where it lands, Radius the shockwave, Aim its heading, Side its prey
             [ZoneKind.ArmorDrop] = new ZoneDef { Name = "Armor Drop", Color = new Rgba(0.62f, 0.85f, 1f) },  // the Tank Soldier's fourth ultimate (ArmorDrop.cs): Pos the crate, Radius the landing's blast; its timer gives the phase (flare, landing, open, fold)

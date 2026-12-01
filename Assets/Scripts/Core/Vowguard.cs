@@ -16,7 +16,7 @@ namespace Arena
     ///   - A finisher spends all Faith (up to VgFaithMax): +VgFaithDmg damage on its last hit and +VgFaithHeal on each heal, a Faith.
     ///   - Alt (the weapon-action key, Msg.WeaponDash WeaponAlt.VgStance) switches stance: each keeps its own place (Player.VgAtV,
     ///     VgAtS); the step playing stops. Into Sanctuary blocks at once; into Valor shoves with the rim.
-    ///   - Raising the parry starts both chains over (ResetVgChain). A perfect parry fills Faith (ArmVgFaith).
+    ///   - Raising the parry starts both chains over (ResetVgChain). With the Steadfast Faith card a perfect parry fills Faith (ArmVgFaith).
     ///   - Shield Charge, Sidestep and Cover Ally move you: your own game does when Player.VgCount changes (LocalVowguard), to
     ///     Player.VgDashTo.
     ///   - Extra projectiles: every step hits harder and heals more (VgExtraBonus each).
@@ -205,7 +205,7 @@ namespace Arena
         /// A perfect parry fills Faith (from ParryHit).
         void ArmVgFaith(Player p)
         {
-            if (p.Weapon.Id == WeaponId.Vowguard)
+            if (p.Weapon.Id == WeaponId.Vowguard && p.Stats.SteadfastFaith)  // (only with the Steadfast Faith card)
                 p.VgFaith = VgFaithMax;
         }
 

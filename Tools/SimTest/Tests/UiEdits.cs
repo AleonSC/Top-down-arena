@@ -73,7 +73,11 @@ static partial class Program
         Check(UiTokens.Fill("{gold} {players} {level}", g) == "345 2 1", "values read the game (" + UiTokens.Fill("{gold} {players} {level}", g) + ")");
         Check(UiShow.Holds(g, true, "") && UiShow.Holds(g, true, "break party host") && !UiShow.Holds(g, true, "fight") && !UiShow.Holds(g, false, "host") && UiShow.Holds(g, true, "!solo, break"),
             "show rules: every word must hold, ! for not");
-        Check(UiShow.Unknown("break !wat solo").SequenceEqual(new[] { "wat" }) && UiActions.Known("ready") && !UiActions.Known("explode"), "unknown show words are listed; the actions are known by name");
+        UiShow.Extra = w => w == "settings" ? true : w == "howto" ? (bool?)false : null;
+        Check(UiShow.Holds(g, true, "settings !howto") && !UiShow.Holds(g, true, "howto") && UiShow.Holds(g, true, "fight howto settings", false) == false
+            && UiShow.Holds(g, true, "fight settings", true) && !UiShow.Holds(g, true, "fight howto", true), "the Esc menu's window words come from the game; editing, only they count");
+        UiShow.Extra = null;
+        Check(UiShow.Unknown("break !wat solo records").SequenceEqual(new[] { "wat" }) && UiActions.Known("ready") && !UiActions.Known("explode"), "unknown show words are listed; the actions are known by name");
         foreach (var t in UiTokens.Names)
             Check(UiTokens.Get(g, t[0]) != null, "the value {" + t[0] + "} reads");
         s.Leave("");

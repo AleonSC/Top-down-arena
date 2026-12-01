@@ -14,7 +14,7 @@ static partial class Program
         // One perk per boss (at least), each unlocked by winning that boss's hunt; names nothing else in the game uses.
         Check(Game.BossCycle.All(b => Perks.All.Any(d => d.Boss == b && d.Built)), "every boss has a perk you can play");
         int unlockBad = 0;
-        foreach (var d in Perks.All.Where(d => d.Boss != EnemyType.Warden))
+        foreach (var d in Perks.All.Where(d => d.Boss != EnemyType.Warden && !d.Second))
         {
             var p = new Profile();
             if (Perks.Unlocked(p, d.Id)) unlockBad++;
