@@ -620,8 +620,8 @@ static partial class Program
         Quiet();
         Run(s, dt, 0.5f);
         // Each player gets a full copy of every drop (Docs/RoundFlow.md step 3): their own coins, which only they can take.
-        int coinGold = g.Coins.Values.Where(c => !c.Vec && c.Owner == 2).Sum(c => c.Value);  // (a rare vector pickup among them adds vectors, not gold)
-        int ownGold1 = g.Coins.Values.Where(c => !c.Vec && c.Owner == 1).Sum(c => c.Value);
+        int coinGold = g.Coins.Values.Where(c => c.Owner == 2).Sum(c => c.Value);  // (a rare bonus pickup among them: every player gets its copy too)
+        int ownGold1 = g.Coins.Values.Where(c => c.Owner == 1).Sum(c => c.Value);
         Check(g.Coins.Count > 0 && cg.Coins.Count == g.Coins.Count && g.Players.Values.All(p => p.Vectors == 0), "kills drop coins that stay on the ground, on both screens, until someone walks over them (" + g.Coins.Count + "/" + cg.Coins.Count + " coins, " + g.Players[1].Vectors + "/" + g.Players[2].Vectors + " held, " + coinGold + " gold)");
         Check(coinGold > 0 && ownGold1 == coinGold && g.Coins.Values.All(c => c.Owner == 1 || c.Owner == 2), "every coin is one player's copy, the same gold each (" + ownGold1 + "/" + coinGold + ")");
         PutBoth(hubAt, shopAt + new V2(45f, 0f));
@@ -640,13 +640,13 @@ static partial class Program
         int vpWas = vp.Vectors, p1Was = g.Players[1].Vectors;
         vp.Vectors = 10;
         g.Coins.Clear();
-        g.Coins[9001] = new Coin { Id = 9001, Vec = true, Value = Game.VectorDropSmall, Pos = vp.Pos, Disp = vp.Pos };
+        g.Coins[9001] = new Coin { Id = 9001, Value = Game.VectorDropSmall, Pos = vp.Pos, Disp = vp.Pos };
         Run(s, dt, 0.2f);
-        Check(cg.Coins.Values.Any(c => c.Vec && c.Value == Game.VectorDropSmall) || g.Coins.Count == 0, "a vector pickup reaches the other screen with its flag");
+        Check(cg.Coins.Values.Any(c => c.Value == Game.VectorDropSmall) || g.Coins.Count == 0, "a vector pickup reaches the other screen");
         Run(s, dt, 2f, () => g.Coins.Count == 0);
         Check(g.Coins.Count == 0 && vp.Vectors == 10 + Game.VectorDropSmall && g.Players[1].Vectors == p1Was, "walking over a vector pickup adds its vectors to that player only (" + vp.Vectors + ")");
         vp.Vectors = 500;
-        g.Coins[9002] = new Coin { Id = 9002, Vec = true, Value = Game.VectorDropBig, Pos = vp.Pos, Disp = vp.Pos };
+        g.Coins[9002] = new Coin { Id = 9002, Value = Game.VectorDropBig, Pos = vp.Pos, Disp = vp.Pos };
         Run(s, dt, 1f, () => g.Coins.Count == 0);
         Check(g.Coins.Count == 0 && vp.Vectors == 500 + Game.VectorDropBig, "there is no cap: a big stock still takes a pickup (Docs/OneCurrency.md)");
         g.Coins.Clear();

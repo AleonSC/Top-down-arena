@@ -30,14 +30,14 @@ static partial class Program
         Check(g.State == MatchState.Intermission && g.CanCollectChests, "(a break, where chests can be collected)");
         g.Props.Clear(); g.Loots.Clear(); g.Coins.Clear();
 
-        // A Gold chest far away: the client can't afford it, then can; everyone gets the gold, nothing lands at the chest.
-        var gold = g.AddProp(PropKind.Chest, far); gold.Chest = ChestKind.Gold;
-        int fee = g.ChestCollectFee, each = Game.ChestGold + Game.ChestGoldPerWave * Math.Max(1, g.Wave);
+        // A Vector chest far away: the client can't afford it, then can; everyone gets the vectors, nothing lands at the chest.
+        var gold = g.AddProp(PropKind.Chest, far); gold.Chest = ChestKind.Vector;
+        int fee = g.ChestCollectFee, each = g.VectorChestEach;
         g.Players[1].Vectors = 50; g.Players[2].Vectors = fee - 1;
         Run(s, dt, 0.4f, () => cg.Props.ContainsKey(gold.Id), () => { Quiet(); Put(); });
         var list = cg.UncollectedChests(new List<ChestSpot>());
-        Check(list.Count == 1 && list[0].Id == gold.Id && list[0].Kind == ChestKind.Gold, "the client's Chests tab lists the chest with its kind (" + list.Count + ")");
-        Check(fee == Game.ChestCollectBase + Game.ChestCollectPerWave * Math.Max(1, g.ShownWave), "the fee is 15 + 2 per wave (" + fee + ")");
+        Check(list.Count == 1 && list[0].Id == gold.Id && list[0].Kind == ChestKind.Vector, "the client's Chests tab lists the chest with its kind (" + list.Count + ")");
+        Check(fee == Game.ChestCollectBase + Game.ChestCollectPerWave * Math.Max(1, g.ShownWave), "the fee is 6 + 1 per wave (" + fee + ")");
         cg.CollectChest(list[0]);
         Run(s, dt, 0.4f, null, () => { Quiet(); Put(); });
         Check(!gold.Open && g.Players[2].Vectors == fee - 1, "without the fee nothing happens");
@@ -47,7 +47,7 @@ static partial class Program
         Check(gold.Open && g.Players[2].Vectors == 10 + each && g.Players[1].Vectors == 50 + each && g.Coins.Count == 0,
             "collected: the payer pays the fee, everyone's share goes straight into their wallet, no coins at the chest (" + g.Players[1].Vectors + "/" + g.Players[2].Vectors + ", " + g.Coins.Count + " coins)");
         Run(s, dt, 0.3f, null, () => { Quiet(); Put(); });
-        Check(cg.Players[2].Vectors == 10 + each, "the client sees its gold");
+        Check(cg.Players[2].Vectors == 10 + each, "the client sees its vectors");
         Check(cg.UncollectedChests(new List<ChestSpot>()).Count == 0, "...and the tab has nothing left to collect");
 
         // An Upgrade chest collected by the host: each player's card lands at their own feet.

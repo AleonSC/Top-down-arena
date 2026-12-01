@@ -23,7 +23,7 @@ static partial class Shot {
     }
     int id = 9200;
     foreach (var v in new[] { 1, 5 }) { gm.Coins[id] = new Coin { Id = id, Value = v, Pos = new V2(600f + (id - 9200) * 50f, 560f) }; gm.Coins[id].Disp = gm.Coins[id].Pos; id++; }
-    foreach (var v in new[] { 2, 12 }) { gm.Coins[id] = new Coin { Id = id, Value = v, Vec = true, Pos = new V2(600f + (id - 9200) * 50f, 560f) }; gm.Coins[id].Disp = gm.Coins[id].Pos; id++; }
+    foreach (var v in new[] { 2, 12 }) { gm.Coins[id] = new Coin { Id = id, Value = v, Pos = new V2(600f + (id - 9200) * 50f, 560f) }; gm.Coins[id].Disp = gm.Coins[id].Pos; id++; }
     gm.Orbs[id] = new Orb { Id = id, Pos = new V2(820f, 560f), Life = 20f }; id++;
     gm.Orbs[id] = new Orb { Id = id, Pos = new V2(870f, 560f), Life = 20f, Blood = true }; id++;
     gm.Orbs[id] = new Orb { Id = id, Pos = new V2(920f, 560f), Life = 20f, Big = true }; id++;

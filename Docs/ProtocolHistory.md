@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 595: one currency step 2 (Docs/OneCurrency.md): `SyncCoin` no longer writes the vector-pickup flag (every floor pickup is vectors, `Coin.Vec` is gone).
 - 594: one currency (Docs/OneCurrency.md): the player's gold `Int` in the snapshot (`SyncShop`) now carries `Player.Vectors`; `SyncVectors` no longer writes vectors or the vector cap (both gone).
 - 593: a coin's value in the snapshot now updates a coin the client already has (coins condense: `Coins.cs MergeCoins`), and pickup `Msg.Fx` goes to the taker alone (`GameNet.cs PickupFx`).
 - 592: `Msg.Fx` writes its `FxKind` as a ushort (was a byte: past 256 kinds); `Msg.WeaponDash` kinds 85-101 are the late Alts of the 17 weapons that had none (LateAlts.cs).

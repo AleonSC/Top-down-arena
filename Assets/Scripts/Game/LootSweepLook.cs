@@ -3,15 +3,15 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The floor-loot sweep as the next wave starts (Docs/RoundFlow.md step 4; host side: Core/Coins.cs SweepFloorLoot): every coin of
-    /// yours still lying about flies to you in a quick gold stream and "+86 GOLD" pops over you. Vector pickups show through the usual
-    /// "+n VECTORS" (VectorGainLook.cs). The app watches its own coins through the break and, on the frame the wave starts, counts the
+    /// The floor-loot sweep as the next wave starts (Docs/RoundFlow.md step 4; host side: Core/Coins.cs SweepFloorLoot): every vector
+    /// pickup of yours still lying about flies to you in a quick cyan stream and "+86 VECTORS COLLECTED" pops over you (in place of
+    /// VectorGainLook.cs's "+n VECTORS"). The app watches its own coins through the break and, on the frame the wave starts, counts the
     /// ones that went.
     public partial class ArenaApp
     {
         struct SweptCoin { public V2 From; public float Delay; }
 
-        readonly Dictionary<int, V2> sweepSeen = new Dictionary<int, V2>();     // your gold coins on the floor during the break: id -> where
+        readonly Dictionary<int, V2> sweepSeen = new Dictionary<int, V2>();     // your vector pickups on the floor during the break: id -> where
         readonly Dictionary<int, int> sweepValue = new Dictionary<int, int>();  // ...and what each is worth
         readonly List<SweptCoin> sweptCoins = new List<SweptCoin>();
         readonly List<int> sweepScratch = new List<int>();
@@ -37,7 +37,7 @@ namespace Arena
                 sweepSeen.Clear();
                 sweepValue.Clear();
                 foreach (var c in game.Coins.Values)
-                    if (!c.Vec && c.Owner == game.MyId)
+                    if (c.Owner == game.MyId)
                     {
                         sweepSeen[c.Id] = c.Disp;
                         sweepValue[c.Id] = c.Value;
@@ -81,14 +81,14 @@ namespace Arena
             sweepAge = age;
         }
 
-        /// HUD: the coins streaming in, then "+n GOLD" over you, rising and fading.
+        /// HUD: the pickups streaming in, then "+n VECTORS" over you, rising and fading.
         void DrawLootSweepHud()
         {
             var me = game.Me;
             if (me == null || sweepAge >= SweepSpan)
                 return;
             V2 to = ToUi(me.Disp);
-            var gold = CrtStyle.Gold;
+            var gold = new Color(0.3f, 0.88f, 1f);  // (vector cyan: Docs/OneCurrency.md)
             foreach (var c in sweptCoins)
             {
                 float k = (sweepAge - c.Delay) / SweepFly;
@@ -107,10 +107,10 @@ namespace Arena
             float pop = t < 0.12f ? 1f + 0.4f * (1f - t / 0.12f) : 1f;
             float al = Mathf.Clamp01((SweepSpan - sweepAge) / 0.45f) * Mathf.Clamp01(t / 0.08f);
             V2 at2 = to + new V2(0f, -86f - 30f * Mathf.Clamp01(t / SweepSpan));
-            string text = "+" + sweepGold + " GOLD";
+            string text = "+" + sweepGold + " VECTORS";
             int size = Mathf.RoundToInt(20f * pop);
             var r = new Rect(at2.X - 150f, at2.Y - 16f, 300f, 32f);
-            Ui.Label(new Rect(r.x + 1.5f, r.y + 2f, r.width, r.height), text, size, new Color(0.1f, 0.05f, 0f, 0.85f * al), TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(r.x + 1.5f, r.y + 2f, r.width, r.height), text, size, new Color(0f, 0.05f, 0.1f, 0.85f * al), TextAnchor.MiddleCenter, true);
             Ui.Label(r, text, size, gold.WithAlpha(al), TextAnchor.MiddleCenter, true);
             Ui.Label(new Rect(r.x, r.y + 30f, r.width, 16f), "COLLECTED", 11, gold.WithAlpha(0.8f * al), TextAnchor.MiddleCenter, true);
         }

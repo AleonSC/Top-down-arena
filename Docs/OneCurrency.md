@@ -1,6 +1,6 @@
 # One currency: vectors pay for everything
 
-Status: **step 1 built** (Dec 1, 2026; protocol 594). Steps 2-4 to do. Gold (coins) goes away and **vectors** become the only currency in every mode.
+Status: **steps 1-2 built** (Dec 1, 2026; protocol 595). Steps 3-4 to do. Gold (coins) goes away and **vectors** become the only currency in every mode.
 
 ## The owner's decisions (Dec 1, 2026)
 
@@ -38,6 +38,6 @@ What goes:
 ## Steps
 
 1. **Core economy** (built): `Player.Gold` and `Player.VectorCap` are gone; every gold source and sink pays `Player.Vectors` at the numbers above (`Game.GoldToVectors` for old saves: an old `gold` line loads as vectors ÷ 2.5, `SeatSave.LegacyGold`). The cap, the FULL look, Deep Inkwell, the vector pack and the every-8th-kill pickup are removed. Protocol 594. The money words in the UI still say gold in places (step 3).
-2. **Pickups**: `ChestKind.Gold` folds into `Vector`. `Coin` is always a vector (`Coin.Vec` goes away). Drops use the vector tile look. `CoinLook.cs` is retired. The minimap dots turn cyan. The loot sweep says "+n VECTORS COLLECTED".
+2. **Pickups** (built): `ChestKind.Gold` is retired (kept as a value for old saves and Loot pieces: `Game.OneCurrencyChest` turns one into a Vector chest; room chest weight 0, the inner node tier always Vector). A Vector chest pays its 4 big pickups plus the old Gold chest's ring (`Game.VectorChestEach`). `Coin.Vec` is gone: every floor pickup is vectors, drawn as the vector tile, condensing like coins did, and the Engineer's Draftsman (+25%) counts on all of them. The coin drawing is gone (`CoinLook.cs` is now `PickupSlateLook.cs`, the shared Slate pieces). Minimap dots are cyan; the loot sweep says "+n VECTORS COLLECTED". Protocol 595.
 3. **UI and text**: every "GOLD" label, price tag and wallet tile reads VECTORS (shop, HUD modes, Inventory, wave box, Chests tab, Bazaar rules, wiki, tutorial), plus README and Glossary. Before/after previews from `Tools/Preview/uishots.sh`.
 4. **Balance**: rerun the `vecbal` report and the bot runs, then tune drops and prices if runs end rich or poor.

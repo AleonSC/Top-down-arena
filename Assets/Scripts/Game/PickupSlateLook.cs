@@ -4,24 +4,10 @@ namespace Arena
 {
     public partial class ArenaApp
     {
-        /// A gold coin (the Slate look, Dec 2026): a gold diamond chip on a dark slab, turning slowly, a gold core and a
-        /// soft glow; a glint runs round its edge now and then. 5-gold coins are bigger.
-        void DrawCoin(Coin c, float t)
-        {
-            float r = c.Radius, ph = c.Id * 0.7f, rot = t * 1.2f + ph;
-            V2 p = c.Disp;
-            PickupShadow(p, r, 0f);
-            Circle(p, r * 2f, CoinNeon.WithAlpha(0.08f), 16);
-            SlatePolyFill(p, r * 1.15f, 4, rot, PickupSlab);
-            SlatePolyFill(p, r * 0.5f, 4, rot, CoinNeon);
-            SlatePoly(p, r * 1.15f, 4, rot, 1.5f, CoinNeon);
-            if (Mathf.Repeat(t * 0.8f + ph, 1f) < 0.12f)
-                SlatePoly(p, r * 1.15f, 4, rot, 1f, Rgba.White.WithAlpha(0.6f));
-        }
+        static readonly Rgba OrbNeon = new Rgba(0.35f, 1f, 0.55f), VectorNeon = new Rgba(0.3f, 0.88f, 1f);
 
-        static readonly Rgba CoinNeon = new Rgba(1f, 0.8f, 0.25f), OrbNeon = new Rgba(0.35f, 1f, 0.55f), VectorNeon = new Rgba(0.3f, 0.88f, 1f);
-
-        /// The Slate pickups' dark slab (coins, vector pickups, health and blood orbs).
+        /// The Slate look's shared pieces (vector pickups, health and blood orbs; the gold coin is retired: Docs/OneCurrency.md).
+        /// The Slate pickups' dark slab.
         static readonly Rgba PickupSlab = new Rgba(0.07f, 0.08f, 0.10f);
 
         /// A regular n-gon's outline (corner 0 at angle rot): a soft halo under a crisp line.

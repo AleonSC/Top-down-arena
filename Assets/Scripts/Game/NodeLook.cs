@@ -41,7 +41,8 @@ namespace Arena
             if (n.Kind == NodeKind.Chest)
                 switch (game.NodeChestKind(n))
                 {
-                    case ChestKind.Gold: return "Build a room round it and touch the chest: it bursts into gold coins for everyone to pick up.";
+                    case ChestKind.Gold:
+                    case ChestKind.Vector: return "Build a room round it and touch the chest: it bursts into vector pickups, every player their own.";
                     case ChestKind.Piece: return "Build a room round it and touch the chest: every player gets a piece card.";
                     case ChestKind.Buildable: return "Build a room round it and touch the chest: every player gets a Black Market build in their stash.";
                     default: return "Build a room round it and touch the chest: every player gets their own upgrade card.";

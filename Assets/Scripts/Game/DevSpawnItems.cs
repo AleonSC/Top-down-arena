@@ -79,38 +79,28 @@ namespace Arena
                     devItemNote = game.DevSpawnGadget(who.Id, g) ? "Dropped a " + Game.GadgetName(g) + " in front of " + whoName + ": walk onto it to pick it up." : "Couldn't drop it.";
             }
 
-            // Gold and vectors: amounts scattered in front of the player as their own pickups (Game.DevSpawnCoins).
+            // Vectors: amounts scattered in front of the player as their own pickups (Game.DevSpawnCoins).
             var lr = col.Next(28f);
-            Color goldInk = CrtStyle.Gold, vecInk = new Color(0.3f, 0.88f, 1f);
-            Ui.Label(new Rect(lr.x, lr.y, 46f, lr.height), "GOLD", 10, goldInk, TextAnchor.MiddleLeft, true);
-            int[] golds = { 10, 50, 250, 1000 }, vecs = { 1, 5, 20, 100 };
-            float lx = lr.x + 46f;
-            for (int i = 0; i < golds.Length; i++, lx += 70f)
-            {
-                var kr = new Rect(lx, lr.y, 64f, lr.height);
-                if (DkKey(kr, "+" + golds[i], goldInk, false, 11) && host)
-                    devItemNote = game.DevSpawnCoins(who.Id, golds[i], false) ? "Dropped " + golds[i] + " gold in front of " + whoName + ": walk over the coins." : "Couldn't drop it.";
-                if (host && kr.Contains(ev.mousePosition))
-                    hoverNote = "Scatter " + golds[i] + " gold as coins in front of " + whoName + " (" + (who.Id == game.MyId ? "your" : "their") + " own; walk over them). Has " + who.Vectors + ".";
-            }
-            lx += 24f;
-            Ui.Label(new Rect(lx, lr.y, 66f, lr.height), "VECTORS", 10, vecInk, TextAnchor.MiddleLeft, true);
-            lx += 66f;
+            Color vecInk = new Color(0.3f, 0.88f, 1f);
+            int[] vecs = { 5, 20, 100, 500 };
+            Ui.Label(new Rect(lr.x, lr.y, 66f, lr.height), "VECTORS", 10, vecInk, TextAnchor.MiddleLeft, true);
+            float lx = lr.x + 66f;
             for (int i = 0; i < vecs.Length; i++, lx += 70f)
             {
                 var kr = new Rect(lx, lr.y, 64f, lr.height);
                 if (DkKey(kr, "+" + vecs[i], vecInk, false, 11) && host)
-                    devItemNote = game.DevSpawnCoins(who.Id, vecs[i], true) ? "Dropped " + vecs[i] + " vector" + (vecs[i] > 1 ? "s" : "") + " in front of " + whoName + ": walk over them." : "Couldn't drop it.";
+                    devItemNote = game.DevSpawnCoins(who.Id, vecs[i]) ? "Dropped " + vecs[i] + " vectors in front of " + whoName + ": walk over them." : "Couldn't drop it.";
                 if (host && kr.Contains(ev.mousePosition))
-                    hoverNote = "Scatter " + vecs[i] + " vector" + (vecs[i] > 1 ? "s" : "") + " as pickups in front of " + whoName + ". Has " + who.Vectors + ".";
+                    hoverNote = "Scatter " + vecs[i] + " vectors as pickups in front of " + whoName + " (" + (who.Id == game.MyId ? "your" : "their") + " own; walk over them). Has " + who.Vectors + ".";
             }
 
             // Chests: every kind, drawn as it stands in the arena; a click puts one in front of the player.
             Ui.Label(col.Next(16f), "CHESTS", 10, CrtStyle.Head, TextAnchor.MiddleLeft, true);
-            var cc = DkStack.Cells(col.Next(62f), (int)ChestKind.Gadget + 1, 6f);
+            var chestKinds = new[] { ChestKind.Upgrade, ChestKind.Vector, ChestKind.Relic, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget };  // (no Gold: folded into Vector)
+            var cc = DkStack.Cells(col.Next(62f), chestKinds.Length, 6f);
             for (int i = 0; i < cc.Length; i++)
             {
-                var k = (ChestKind)i;
+                var k = chestKinds[i];
                 var cell = cc[i];
                 Color ink = ChestInkOf(k).ToColor();
                 bool hover = host && cell.Contains(ev.mousePosition);

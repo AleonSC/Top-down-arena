@@ -419,7 +419,7 @@ namespace Arena
                 {
                     int v = left >= 5 ? 5 : 1;
                     left -= v;
-                    AddCoin(owner, v, false, pos, 10f, 24f);
+                    AddCoin(owner, v, pos, 10f, 24f);
                 }
             }
         }

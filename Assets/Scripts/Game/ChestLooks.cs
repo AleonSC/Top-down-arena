@@ -39,7 +39,7 @@ namespace Arena
                 ChestLight(c, hw, hh, ink, openT, a);  // light pours up out of it
 
             // Body: faint fill and scanlines.
-            FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, PickupSlab.WithAlpha(a));  // the dark slab (the Slate look, CoinLook.cs)
+            FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, PickupSlab.WithAlpha(a));  // the dark slab (the Slate look, PickupSlateLook.cs)
             var fill = ink.WithAlpha(0.09f * a);
             FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, fill);
             if (!fxReduced)

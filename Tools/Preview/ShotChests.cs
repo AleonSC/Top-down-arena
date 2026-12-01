@@ -12,14 +12,14 @@ static partial class Shot {
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
     foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(150f, 850f);
-    var kinds = new[] { ChestKind.Gold, ChestKind.Vector, ChestKind.Upgrade, ChestKind.Relic, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget };
+    var kinds = new[] { ChestKind.Vector, ChestKind.Upgrade, ChestKind.Relic, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget };
     for (int row = 0; row < 2; row++)
-      for (int i = 0; i < 7; i++) {
-        var p = gm.AddProp(PropKind.Chest, new V2(420f + 88f * i, row == 0 ? 400f : 590f));
+      for (int i = 0; i < kinds.Length; i++) {
+        var p = gm.AddProp(PropKind.Chest, new V2(464f + 88f * i, row == 0 ? 400f : 590f));
         p.Age = 5f; p.SeenAt = p.Pos;
         if (row == 1) { p.Open = true; p.OpenT = Environment.GetEnvironmentVariable("CHESTOPENT") != null ? float.Parse(Environment.GetEnvironmentVariable("CHESTOPENT"), System.Globalization.CultureInfo.InvariantCulture) : 0.7f; }
         p.Chest = kinds[i];
-        if (Environment.GetEnvironmentVariable("CHESTSOLO") != null && i != 2) gm.Props.Remove(p.Id);  // CHESTSOLO=1: just the Upgrade chests (one light)
+        if (Environment.GetEnvironmentVariable("CHESTSOLO") != null && i != 1) gm.Props.Remove(p.Id);  // CHESTSOLO=1: just the Upgrade chests (one light)
       }
     if (Environment.GetEnvironmentVariable("MEDORBS") != null) {  // MEDORBS=1: two medkit orbs beside the chests (HealerKitLooks.cs)
       gm.Orbs[9300] = new Orb { Id = 9300, Pos = new V2(1050f, 400f), Life = 20f, Med = true };

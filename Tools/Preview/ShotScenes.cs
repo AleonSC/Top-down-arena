@@ -2953,11 +2953,11 @@ static partial class Shot {
       int cid = 9000;
       foreach (var q in new[] { new V2(980f, 400f), new V2(1050f, 500f), new V2(960f, 540f), new V2(1100f, 420f) }) {
         bool big = cid == 9003;
-        host.Game.Coins[++cid] = new Coin { Id = cid, Vec = true, Value = big ? Game.VectorDropBig : Game.VectorDropSmall, Pos = q, Disp = q };
+        host.Game.Coins[++cid] = new Coin { Id = cid, Value = big ? Game.VectorDropBig : Game.VectorDropSmall, Pos = q, Disp = q };
       }
       host.Game.Coins[9100] = new Coin { Id = 9100, Value = 5, Pos = new V2(1000f, 470f), Disp = new V2(1000f, 470f) };
       host.Game.Coins[9101] = new Coin { Id = 9101, Value = 1, Pos = new V2(1030f, 450f), Disp = new V2(1030f, 450f) };
-      host.Game.Coins[9102] = new Coin { Id = 9102, Vec = true, Value = 1, Pos = new V2(860f, 560f), Disp = new V2(860f, 560f) };  // a kill's 1-vector pickup
+      host.Game.Coins[9102] = new Coin { Id = 9102, Value = 1, Pos = new V2(860f, 560f), Disp = new V2(860f, 560f) };  // a kill's 1-vector pickup
       if (Environment.GetEnvironmentVariable("PICKOWN") != null)  // PICKOWN=1: per-player pickups (Docs/RoundFlow.md step 3): every other one is a teammate's copy (hidden); use 2 players
         foreach (var co in host.Game.Coins.Values) co.Owner = co.Id % 2 == 0 ? me.Id + 1 : me.Id;
     }
@@ -3024,7 +3024,7 @@ static partial class Shot {
       foreach (var q in new[] { new V2(900f, 420f), new V2(960f, 520f), new V2(1050f, 380f), new V2(640f, 600f), new V2(560f, 360f), new V2(1150f, 560f) }) {
         ++cid; host.Game.Coins[cid] = new Coin { Id = cid, Value = cid % 2 == 0 ? 5 : 1, Pos = q, Disp = q };
       }
-      host.Game.Coins[9300] = new Coin { Id = 9300, Vec = true, Value = Game.VectorDropSmall, Pos = new V2(870f, 600f), Disp = new V2(870f, 600f) };
+      host.Game.Coins[9300] = new Coin { Id = 9300, Value = Game.VectorDropSmall, Pos = new V2(870f, 600f), Disp = new V2(870f, 600f) };
       var fl = host.Game.SpawnGadget(GadgetId.Magnet, new V2(500f, 640f), 3.5f);
       var th = host.Game.SpawnGadget(GadgetId.Magnet, new V2(1200f, 300f), Game.MagnetTime);
       th.From = new V2(1100f, 380f); th.To = new V2(1340f, 260f); th.FlyT = Game.GadgetFlyTime * 0.45f; th.Pos = th.Disp = V2.Lerp(th.From, th.To, 0.45f);

@@ -85,7 +85,7 @@ namespace Arena
                 vecCoinsSeen.Remove(id); vecCoinValue.Remove(id);
             }
             foreach (var c in game.Coins.Values)
-                if (c.Vec && game.MinePickup(c.Owner)) { vecCoinsSeen[c.Id] = c.Disp; vecCoinValue[c.Id] = c.Value; }
+                if (game.MinePickup(c.Owner)) { vecCoinsSeen[c.Id] = c.Disp; vecCoinValue[c.Id] = c.Value; }
 
             for (int i = vecBursts.Count - 1; i >= 0; i--)
                 if ((vecBursts[i].Age += dt) > VecBurstLife)
@@ -188,7 +188,8 @@ namespace Arena
             float gw = VecWeight(vecGainN);
             pop = 1f + (pop - 1f) * gw;  // (only a big gain pops)
             V2 at2 = ToUi(me.Disp) + new V2(0f, -70f - (14f + 20f * gw) - (14f + 20f * gw) * EaseOut(Mathf.Clamp01(a / VecGainSpan)));
-            FloatText(at2, "+" + vecGainN + (vecGainN >= 3 ? " VECTORS" : vecGainN == 1 ? " VECTOR" : " VECTORS"), Mathf.RoundToInt((15f + 9f * gw) * pop), al);
+            if (sweepAge >= SweepSpan)  // (the wave-start sweep shows its own "+n VECTORS COLLECTED": LootSweepLook.cs)
+                FloatText(at2, "+" + vecGainN + (vecGainN >= 3 ? " VECTORS" : vecGainN == 1 ? " VECTOR" : " VECTORS"), Mathf.RoundToInt((15f + 9f * gw) * pop), al);
             // Shards from you to the chip.
             if (vecChipRect.width <= 0f)
                 return;

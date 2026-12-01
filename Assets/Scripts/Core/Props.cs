@@ -421,7 +421,7 @@ namespace Arena
         public Prop SpawnChest(V2 pos, ChestKind kind, Action<Prop> onOpened = null, bool holdsWave = true, int seed = -1)
         {
             var c = AddProp(PropKind.Chest, pos);
-            c.Chest = kind;
+            c.Chest = OneCurrencyChest(kind);
             if (onOpened != null || !holdsWave || seed >= 0)
                 chestSources[c.Id] = new ChestSource { OnOpened = onOpened, HoldsWave = holdsWave, Seed = seed };
             return c;
@@ -670,20 +670,17 @@ namespace Arena
             BroadcastFx(FxKind.Ring, c.Pos, ChestFxInk(c.Chest), 70f, 0.6f, Sfx.LevelUp);
             switch (c.Chest)
             {
-                case ChestKind.Gold:
+                case ChestKind.Gold:  // (retired: folded into Vector, Docs/OneCurrency.md; SpawnChest turns one into a Vector chest)
+                case ChestKind.Vector:  // bursts into vector pickups (they fly to the nearest player) and a ring of small ones, or straight into each stock
                     if (remote)
                         foreach (var pl in Players.Values)
-                            pl.Vectors += ChestGold + ChestGoldPerWave * Math.Max(1, Wave);
+                            AddVectors(pl, VectorChestEach);
                     else
-                        DropGoldBurst(c.Pos, ChestGold + ChestGoldPerWave * Math.Max(1, Wave));  // (each player's own burst, the same gold each as before)
-                    break;
-                case ChestKind.Vector:  // bursts into vector pickups (they fly to the nearest player), or straight into each stock
-                    if (remote)
-                        foreach (var pl in Players.Values)
-                            AddVectors(pl, VectorChestPickups * VectorDropSmall);
-                    else
+                    {
                         for (int k = 0; k < VectorChestPickups; k++)
                             DropVectorAt(c.Pos, VectorDropSmall);
+                        DropGoldBurst(c.Pos, ChestGold + ChestGoldPerWave * Math.Max(1, Wave));  // (each player's own ring, the old Gold chest's)
+                    }
                     break;
                 case ChestKind.Buildable:  // a build card each (a kind they still have room for), to take or throw away
                 {
@@ -726,18 +723,24 @@ namespace Arena
             DoLog(c.Chest + " chest opened");
         }
 
-        /// A Gold chest's payout per player (spilled as coins anyone can pick up), and how many coins it spills.
+        /// A Vector chest's ring of small pickups (the old Gold chest's payout) per player, and how many it spills.
         public const int ChestGold = 16, ChestGoldPerWave = 2, ChestGoldCoins = 8;  // (vectors: Docs/OneCurrency.md)
 
         /// A chest item's colour: an upgrade's rarity, the Buildables pink, the piece orange.
         public static Rgba LootInk(Loot l) => l.Kind == LootKind.Build ? new Rgba(1f, 0.4f, 0.72f) : l.Kind == LootKind.Card ? new Rgba(1f, 0.55f, 0.3f)
             : l.Upgrade >= 0 && l.Upgrade < Upgrades.All.Length ? Upgrades.RarityColor(Upgrades.All[l.Upgrade].Rarity) : new Rgba(0.4f, 1f, 0.5f);
 
-        static Rgba ChestFxInk(ChestKind k) => k == ChestKind.Gold ? new Rgba(1f, 0.85f, 0.35f) : k == ChestKind.Vector ? new Rgba(0.3f, 0.88f, 1f) : k == ChestKind.Piece ? new Rgba(1f, 0.55f, 0.3f) : k == ChestKind.Gadget ? new Rgba(0.92f, 0.2f, 0.22f)
+        /// What a Vector chest gives each player in all: its big pickups and the ring of small ones (the old Gold chest's).
+        public int VectorChestEach => VectorChestPickups * VectorDropSmall + ChestGold + ChestGoldPerWave * Math.Max(1, Wave);
+
+        /// One currency (Docs/OneCurrency.md): the Gold chest is retired, a Vector chest stands in for one (an old save's node, a Gold Loot piece).
+        public static ChestKind OneCurrencyChest(ChestKind k) => k == ChestKind.Gold ? ChestKind.Vector : k;
+
+        static Rgba ChestFxInk(ChestKind k) => k == ChestKind.Vector || k == ChestKind.Gold ? new Rgba(0.3f, 0.88f, 1f) : k == ChestKind.Piece ? new Rgba(1f, 0.55f, 0.3f) : k == ChestKind.Gadget ? new Rgba(0.92f, 0.2f, 0.22f)
             : k == ChestKind.Buildable ? new Rgba(1f, 0.4f, 0.72f) : new Rgba(0.4f, 1f, 0.5f);
 
-        /// Host: a Gold chest's coins, `perPlayer` gold for each player (their own copy), spread in a ring round pos (ChestGoldCoins
-        /// coins each, the last carrying what's left).
+        /// Host: a Vector chest's ring of small pickups, `perPlayer` vectors for each player (their own copy), spread round pos (ChestGoldCoins
+        /// each, the last carrying what's left).
         void DropGoldBurst(V2 pos, int perPlayer)
         {
             foreach (int owner in LootOwners())

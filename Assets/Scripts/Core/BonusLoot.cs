@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Bonus loot (owner Nov 20): a built room's cells hold a small stash at their layout's loot slot (`CellLayout.Loot`): some gold coins,
-    /// now and then a small vector pickup or a health orb. Everyone gets a full copy, like any drop. A plain Combat or floor room only.
+    /// Bonus loot (owner Nov 20): a built room's cells hold a small stash at their layout's loot slot (`CellLayout.Loot`): some small vector pickups,
+    /// now and then a bigger one or a health orb. Everyone gets a full copy, like any drop. A plain Combat or floor room only.
     public static class BonusLoot
     {
         public static float Chance = 0.6f;          // (static: tests set it) each slot: the chance it holds a stash
@@ -42,10 +42,10 @@ namespace Arena
                     {
                         int v = Math.Min(5, gold);
                         gold -= v;
-                        AddCoin(owner, v, false, at, 6f, 16f);
+                        AddCoin(owner, v, at, 6f, 16f);
                     }
                     if (vec)
-                        AddCoin(owner, BonusLoot.VectorValue, true, at, 6f, 16f);
+                        AddCoin(owner, BonusLoot.VectorValue, at, 6f, 16f);
                     if (orb)
                         SpawnOrb(at, false, owner: owner);
                 }

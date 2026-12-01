@@ -52,7 +52,7 @@ static partial class Program
             g.Players[1].Vectors = 0; g.Players[2].Vectors = 0;
             g.Coins[7010] = new Coin { Id = 7010, Value = 5, Owner = 1, Pos = far, Disp = far };
             g.Coins[7011] = new Coin { Id = 7011, Value = 5, Owner = 2, Pos = far + new V2(3f, 0f), Disp = far };
-            g.Coins[7012] = new Coin { Id = 7012, Value = 6, Owner = 1, Vec = true, Pos = far + new V2(8f, 0f), Disp = far };
+            g.Coins[7012] = new Coin { Id = 7012, Value = 6, Owner = 1, Pos = far + new V2(8f, 0f), Disp = far };
             aimOverride = far;
             Run(s, dt, 0.1f, null, () => { Quiet(); Put(); });
             aimOverride = null;
@@ -109,8 +109,8 @@ static partial class Program
         g.Players[1].Vectors = 400;  // (a big stock: there is no cap, Docs/OneCurrency.md)
         g.Coins[7201] = new Coin { Id = 7201, Value = 5, Owner = 1, Pos = new V2(1300f, 150f), Disp = new V2(1300f, 150f) };
         g.Coins[7202] = new Coin { Id = 7202, Value = 20, Owner = 2, Pos = new V2(1300f, 200f), Disp = new V2(1300f, 200f) };
-        g.Coins[7203] = new Coin { Id = 7203, Vec = true, Value = 6, Owner = 2, Pos = new V2(1300f, 250f), Disp = new V2(1300f, 250f) };
-        g.Coins[7204] = new Coin { Id = 7204, Vec = true, Value = 6, Owner = 1, Pos = new V2(1300f, 300f), Disp = new V2(1300f, 300f) };
+        g.Coins[7203] = new Coin { Id = 7203, Value = 6, Owner = 2, Pos = new V2(1300f, 250f), Disp = new V2(1300f, 250f) };
+        g.Coins[7204] = new Coin { Id = 7204, Value = 6, Owner = 1, Pos = new V2(1300f, 300f), Disp = new V2(1300f, 300f) };
         g.Coins[7205] = new Coin { Id = 7205, Value = 5, Owner = 0, Pos = new V2(1300f, 350f), Disp = new V2(1300f, 350f) };
         g.Orbs[7206] = new Orb { Id = 7206, Owner = 1, Pos = new V2(1300f, 400f), Disp = new V2(1300f, 400f), Life = 60f };
         g.Loots[7301] = new Loot { Id = 7301, Owner = 2, Upgrade = 0, Pos = new V2(1300f, 450f) };  // an unclaimed chest card
@@ -133,7 +133,7 @@ static partial class Program
             g.Players[2].Vectors = 0;
             typeof(Game).GetMethod("DropVectorAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 .Invoke(g, new object[] { new V2(1300f, 300f), Game.VectorDropSmall });
-            Check(g.Coins.Values.Count(c => c.Vec && c.Owner == 1) == 1 && g.Coins.Values.Count(c => c.Vec && c.Owner == 2) == 1,
+            Check(g.Coins.Values.Count(c => c.Owner == 1) == 1 && g.Coins.Values.Count(c => c.Owner == 2) == 1,
                 "a vector drop makes a copy for every player, however many vectors they hold");
             g.Coins.Clear();
         }
@@ -171,16 +171,16 @@ static partial class Program
             g.Coins[9000 + i] = new Coin { Id = 9000 + i, Value = i < 5 ? 1 : 5, Owner = 2, Pos = at, Disp = at };
             g.Coins[9100 + i] = new Coin { Id = 9100 + i, Value = 1, Owner = 1, Pos = at, Disp = at };
         }
-        g.Coins[9200] = new Coin { Id = 9200, Value = Game.VectorDropSmall, Vec = true, Owner = 2, Pos = pile, Disp = pile };
+        g.Coins[9200] = new Coin { Id = 9200, Value = Game.VectorDropSmall, Owner = 2, Pos = pile, Disp = pile };
         g.Coins[9201] = new Coin { Id = 9201, Value = 5, Owner = 2, Pos = pile + new V2(200f, 0f), Disp = pile };
         Run(s, dt, 0.5f, null, () => { Quiet(); Put(); });
         Check(g.Coins.Count == 22, "fresh drops don't condense yet (" + g.Coins.Count + " coins)");
         Run(s, dt, Game.CoinMergeRest + 0.6f, null, () => { Quiet(); Put(); });
-        var gold2 = g.Coins.Values.Where(c => !c.Vec && c.Owner == 2 && c.Id != 9201).ToList();
-        var gold1 = g.Coins.Values.Where(c => !c.Vec && c.Owner == 1).ToList();
-        Check(gold2.Count == 1 && gold2[0].Value == 30 && gold1.Count == 1 && gold1[0].Value == 10 && g.Coins.ContainsKey(9200) && g.Coins.ContainsKey(9201) && g.Coins[9201].Value == 5,
-            "resting coins condense per owner, worth the same in all; vector pickups and far coins stay apart (" + g.Coins.Count + " coins: " + string.Join(",", g.Coins.Values.Select(c => c.Owner + ":" + c.Value)) + ")");
-        Check(gold2.Count == 1 && cg.Coins.ContainsKey(gold2[0].Id) && cg.Coins[gold2[0].Id].Value == 30 && cg.Coins.Count == g.Coins.Count && gold2[0].Radius > new Coin { Value = 5 }.Radius,
+        var gold2 = g.Coins.Values.Where(c => c.Owner == 2 && c.Id != 9201).ToList();
+        var gold1 = g.Coins.Values.Where(c => c.Owner == 1).ToList();
+        Check(gold2.Count == 1 && gold2[0].Value == 30 + Game.VectorDropSmall && gold1.Count == 1 && gold1[0].Value == 10 && g.Coins.ContainsKey(9201) && g.Coins[9201].Value == 5,
+            "resting pickups condense per owner, worth the same in all (a bigger one too: they're all vectors); far ones stay apart (" + g.Coins.Count + " coins: " + string.Join(",", g.Coins.Values.Select(c => c.Owner + ":" + c.Value)) + ")");
+        Check(gold2.Count == 1 && cg.Coins.ContainsKey(gold2[0].Id) && cg.Coins[gold2[0].Id].Value == 30 + Game.VectorDropSmall && cg.Coins.Count == g.Coins.Count && gold2[0].Radius > new Coin { Value = 5 }.Radius,
             "the client sees the merged coin's new value, drawn bigger (" + cg.Coins.Count + "/" + g.Coins.Count + ")");
         g.Coins.Clear();
         g.Bot = true;  // (the smart bot plays the host and aims where it likes)

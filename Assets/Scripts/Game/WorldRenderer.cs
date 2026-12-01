@@ -362,13 +362,10 @@ namespace Arena
             {
                 if (!game.MinePickup(c.Owner) || game.FogHidesStill(c.Pos))  // (in an unseen room: hidden, RoomFog.cs)
                     continue;
-                if (!PvPickupModel(c.Disp, c.Id, c.Radius, c.Vec ? 1 : 0, t))  // (a camera view: a turning coin or cube, Views/Models/PropModels.cs)
+                if (!PvPickupModel(c.Disp, c.Id, c.Radius, 1, t))  // (a camera view: a turning cube, Views/Models/PropModels.cs)
                 {
                     PvStandPickup(c.Disp, c.Id, c.Radius);  // (first person, Views/Projection)
-                    if (c.Vec)
-                        DrawVectorPickup(c, t);  // VectorPickupLook.cs
-                    else
-                        DrawCoin(c, t);  // CoinLook.cs
+                    DrawVectorPickup(c, t);  // VectorPickupLook.cs (every floor pickup is vectors: Docs/OneCurrency.md)
                 }
                 PvFloor();
             }

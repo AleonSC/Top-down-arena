@@ -229,7 +229,7 @@ namespace Arena
                 var cards = new[] { Expansion.MakePieceCard(PieceShape.Mono), Expansion.MakePieceCard(PieceShape.Domino), Expansion.MakePieceCard(PieceShape.TriL), PieceCard.Shop, Expansion.MakePieceCard(PieceShape.TetT), PieceCard.Medic };
                 for (int k = 0; k < uiedPieces && k < me.Hand.Length; k++)
                     me.Hand[k] = (int)cards[k];
-                var ckinds = new[] { ChestKind.Upgrade, ChestKind.Gold, ChestKind.Buildable, ChestKind.Piece, ChestKind.Upgrade, ChestKind.Gold };
+                var ckinds = new[] { ChestKind.Upgrade, ChestKind.Vector, ChestKind.Buildable, ChestKind.Piece, ChestKind.Upgrade, ChestKind.Vector };
                 var cspots = new[] { new V2(1750f, 200f), new V2(150f, 1100f), new V2(1700f, 1150f), new V2(-250f, 300f), new V2(900f, -250f), new V2(1850f, 650f) };
                 for (int k = 0; k < uiedChests && k < cspots.Length; k++)
                     g.AddProp(PropKind.Chest, cspots[k]).Chest = ckinds[k];

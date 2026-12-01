@@ -466,16 +466,16 @@ namespace Arena
             }
             DrawGateOnMap(M);  // the boss gate (BossGateLook.cs)
             DrawMysteryOnMap(M);  // sealed mystery doors (MysteryDoorLook.cs)
-            foreach (var co in game.Coins.Values)  // gold coins: a small gold dot (5-gold coins a bit bigger); vector pickups stay off
+            foreach (var co in game.Coins.Values)  // vector pickups: a small cyan dot (bigger ones a bit bigger)
             {
-                if (co.Vec || !game.MinePickup(co.Owner) || game.FogHides(co.Pos))
+                if (!game.MinePickup(co.Owner) || game.FogHides(co.Pos))
                     continue;
                 V2 c = M(co.Disp);
                 if (!InMap(c))
                     continue;
                 float s = co.Value >= 25 ? 3.5f : co.Value >= 5 ? 2.5f : 1.5f;  // (merged coins: Coins.cs MergeCoins)
                 MapRect(c.X - s - 0.5f, c.Y - s - 0.5f, 2f * s + 1f, 2f * s + 1f, new Rgba(0.02f, 0.03f, 0.06f, 0.8f));
-                MapRect(c.X - s, c.Y - s, 2f * s, 2f * s, Rgba.Gold);
+                MapRect(c.X - s, c.Y - s, 2f * s, 2f * s, new Rgba(0.3f, 0.88f, 1f));
             }
             foreach (var p in game.Players.Values)
             {

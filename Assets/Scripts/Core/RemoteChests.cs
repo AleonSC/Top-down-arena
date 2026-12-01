@@ -14,7 +14,7 @@ namespace Arena
 
     /// Remote chests (Docs/RoundFlow.md step 5): between waves anyone can open a chest from the wave box's Chests tab for a fee
     /// (ChestCollectFee, paid by whoever presses Collect) instead of walking to it. It opens where it stands and everyone gets their
-    /// share, as in person: a Gold chest's gold straight into each wallet, a vector chest's vectors straight to each stock, an upgrade
+    /// share, as in person: a Vector chest's vectors straight into each wallet, an upgrade
     /// chest's card at each player's feet (take it or throw it away; it's swept to you as the wave starts), a piece chest's cards and
     /// a Buildables chest's builds as usual. Walking there stays free. Client -> host: Msg.CollectChest (id int).
     public partial class Game

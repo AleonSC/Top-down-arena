@@ -446,7 +446,7 @@ namespace Arena
                     if (ExpandingOn)
                         foreach (int owner in LootOwners())  // (a full copy each: Coins.cs)
                             for (int left = BreachGold; left > 0; left -= 5)
-                                AddCoin(owner, Math.Min(5, left), false, at, 8f, 18f);
+                                AddCoin(owner, Math.Min(5, left), at, 8f, 18f);
                     else
                         foreach (var q in Players.Values)
                             q.Vectors += BreachGold;
