@@ -39,7 +39,7 @@ namespace Arena
             if (Input.GetKeyDown(KeyCode.F3) && GUIUtility.keyboardControl == 0)
             {
                 if (!perf.Recording && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
-                    PerfCompareNewest();
+                    PerfPickToggle();  // Shift+F3: pick two captures to compare (PerfPickUi.cs)
                 else if (perf.Recording)
                     PerfStop();
                 else
@@ -85,27 +85,21 @@ namespace Arena
             perfSavedAt = Time.unscaledTime;
         }
 
-        /// Shift+F3: the two newest captures side by side (older = A, newer = B), saved and opened like a report.
-        void PerfCompareNewest()
+        /// Make the comparison page for two saved captures (A = baseline, B = judged), save it beside them and open it.
+        void PerfCompare(string pathA, string pathB)
         {
             perfError = null;
             perfSavedAt = Time.unscaledTime;
             try
             {
-                var two = PerfRecorder.NewestTwo(PerfDir);
-                if (two == null)
-                {
-                    perfError = "Record two captures with F3 first (they're compared oldest to newest)";
-                    return;
-                }
-                var a = PerfRecorder.FromCsv(File.ReadAllText(two[0]));
-                var b = PerfRecorder.FromCsv(File.ReadAllText(two[1]));
+                var a = PerfRecorder.FromCsv(File.ReadAllText(pathA));
+                var b = PerfRecorder.FromCsv(File.ReadAllText(pathB));
                 if (a == null || b == null)
                 {
-                    perfError = "A capture couldn't be read: " + Path.GetFileName(a == null ? two[0] : two[1]);
+                    perfError = "A capture couldn't be read: " + Path.GetFileName(a == null ? pathA : pathB);
                     return;
                 }
-                string na = Path.GetFileNameWithoutExtension(two[0]), nb = Path.GetFileNameWithoutExtension(two[1]);
+                string na = Path.GetFileNameWithoutExtension(pathA), nb = Path.GetFileNameWithoutExtension(pathB);
                 string path = Path.Combine(PerfDir, "compare-" + na.Replace("perf-", "") + "-vs-" + nb.Replace("perf-", "") + ".html");
                 File.WriteAllText(path, PerfRecorder.CompareHtml(a, b, na, nb));
                 perfSaved = path;

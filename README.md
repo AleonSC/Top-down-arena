@@ -2377,7 +2377,7 @@ show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear
 | Name labels (a name over you and every enemy) | N, or Settings → Gameplay (off by default) |
 | Health bars over you, teammates and enemies (each on or off) | Settings → Gameplay (all on by default) |
 | Save / load a run snapshot (host, dev) | F6 saves the run as it is now; F7 loads the newest (see *Run snapshots*, under *Testing tricks*) |
-| Performance report: start / stop and save a capture; compare the two newest | F3; Shift+F3 (see *Performance report*, under *Playing with a friend*) |
+| Performance report: start / stop and save a capture; pick two captures to compare | F3; Shift+F3 (see *Performance report*, under *Playing with a friend*) |
 | Lag chart: off / pill / chart; freeze it; copy a summary | F5; Shift+F5; Ctrl+F5 (see *Lag chart*, under *Playing with a friend*) |
 | Open the folder with `Player.log` (menus, lobby, results; not in a run) | F2 |
 | After game over / victory (host) | R = play again, L = back to lobby, C = keep going (endless, after victory; not in a Boss Hunt); with a life left, Y = respawn, N = give up |
@@ -3025,11 +3025,13 @@ path). Record a few waves of a normal run, ideally into a boss or a bullet storm
 - **CSV**: every capture also saves `perf-<date>-<time>.csv` beside the page: one row a frame (time, frame ms, CPU split,
   GC, memory, enemies, shots, wave, boss, events), with the system lines and marks as `#` lines on top. Opens in any
   spreadsheet.
-- **Compare (Shift+F3)**: puts the **two newest captures** side by side (older = A, newer = B) and opens it: *B is
-  faster / slower / about the same*, every number with its change (green better, red worse), both frame-rate lines,
-  the CPU split as two bars, frame-time spread, by shots, by wave, and the system lines (differences in amber). It warns
-  first when the load, length, CPU, GPU, v-sync, window, quality or view differ. For before/after: record, change one
-  thing, record again, Shift+F3. To compare older captures, move the newer CSVs out of the folder.
+- **Compare (Shift+F3)**: opens **Compare captures**, a list of every saved capture (newest first: when, length, average
+  FPS, 1% low, verdict). Press **A** on the baseline (before) and **B** on the one to judge (after); they start on the
+  second newest and the newest. **COMPARE A → B** makes the page and opens it: *B is faster / slower / about the same*,
+  every number with its change (green better, red worse), both frame-rate lines, the CPU split as two bars, frame-time
+  spread, by shots, by wave, and the system lines (differences in amber). It warns first when the load, length, CPU,
+  GPU, v-sync, window, quality or view differ. **SWAP** flips A and B, **OPEN FOLDER** shows the files, **CLOSE** or Esc
+  closes it; the game's keys are held while it's open.
 
 ## Making a build to send to your friend
 
