@@ -13,18 +13,20 @@ namespace Arena
         const float ChipW = 320f, ChipH = 80f, ChipGap = 12f;  // (room for a two-line note: the longest are about 70 characters)
         const int ChipMax = 3;
         readonly List<EnemyType> chipTypes = new List<EnemyType>();
-        int chipWave = -1;  // (the wave after this one, doubled; plus one when the boss comes first)
+        readonly List<EnemyType> chipAll = new List<EnemyType>(), chipFresh = new List<EnemyType>();
+        int chipWave = -1;  // (the fight the chips are for: track wave, shown wave and whether the boss comes first)
 
-        /// The types to show for the wave after this one: new on it, not yet met, with a note.
-        List<EnemyType> ChipsFor(int next)
+        /// The types to show for the next fight: new on it (Game.NextFightTypes), not yet met, with a note.
+        List<EnemyType> ChipsFor()
         {
-            int key = next * 2 + (game.BossNext ? 1 : 0);
+            int key = game.NextTrackWave * 4096 + game.ShownWave * 2 + (game.BossNext ? 1 : 0);
             if (chipWave != key || game.Profile == null)
             {
                 chipWave = key;
                 chipTypes.Clear();
-                if (game.Profile != null && !game.BossNext)
-                    foreach (var t in Game.NewTypesAt(next))
+                game.NextFightTypes(chipAll, chipFresh);
+                if (game.Profile != null)
+                    foreach (var t in chipFresh)
                     {
                         game.Profile.TagSeen.TryGetValue(t.ToString(), out int met);
                         if (met == 0 && Game.EnemyNote(t).Length > 0 && chipTypes.Count < ChipMax)
@@ -37,7 +39,7 @@ namespace Arena
         /// Draws the chips in a centred row, their tops at `top`, fading in over `ease` (0-1).
         void DrawNewEnemyChips(float top, float ease)
         {
-            var list = ChipsFor(game.NextTrackWave);
+            var list = ChipsFor();
             if (list.Count == 0 || ease <= 0f)
                 return;
             float oldAlpha = Ui.Alpha;

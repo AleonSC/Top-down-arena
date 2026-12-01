@@ -755,11 +755,14 @@ namespace Arena
         }
 
         /// The lesson of the wave being built, in a Campaign wave that leads to this faction's boss (null: none).
-        public WaveLesson LessonNow(FactionDef f)
+        public WaveLesson LessonNow(FactionDef f) => LessonAt(f, ShownWave);
+
+        /// The lesson of shown wave `shown` in a Campaign wave that leads to this faction's boss (null: none).
+        public WaveLesson LessonAt(FactionDef f, int shown)
         {
-            if (!LongLegs || f == null || f.Lessons == null || f.Lessons.Length == 0 || ShownWave < 1)
+            if (!LongLegs || f == null || f.Lessons == null || f.Lessons.Length == 0 || shown < 1)
                 return null;
-            return f.Lessons[Math.Min(f.Lessons.Length - 1, (ShownWave - 1) % 10)];  // (a cycle is ten Campaign waves)
+            return f.Lessons[Math.Min(f.Lessons.Length - 1, (shown - 1) % 10)];  // (a cycle is ten Campaign waves)
         }
 
         /// Takes `themed` enemies off `count` from a lesson's members and squads (Approaches.cs WaveLesson).

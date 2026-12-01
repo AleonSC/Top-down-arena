@@ -618,6 +618,8 @@ namespace Arena
             return l;
         }
 
+        readonly List<EnemyType> nextAll = new List<EnemyType>(), nextFresh = new List<EnemyType>(), nextOrder = new List<EnemyType>();
+
         /// The panel on the right, in a dashed frame: which enemy types the next wave draws from (a boss wave names its boss), and the road to the next boss.
         void DrawNextPanel(Rect r)
         {
@@ -638,12 +640,17 @@ namespace Arena
             }
             else
             {
-                var now = Game.WavePool(game.NextTrackWave);
-                var before = Game.WavePool(game.Wave);
+                game.NextFightTypes(nextAll, nextFresh);
+                var now = nextOrder;
+                now.Clear();
+                now.AddRange(nextFresh);  // the new types first, then the rest in the order the wave draws them (the boss factions' first)
+                foreach (var t in nextAll)
+                    if (!nextFresh.Contains(t))
+                        now.Add(t);
                 int shown = 0;
                 int rows = Mathf.Min(5, now.Count);
                 float step = rows <= 3 ? 34f : 26f;  // (a short list spreads out, each type with its job under the name)
-                for (int i = now.Count - 1; i >= 0 && shown < 5; i--, shown++)  // the newest types first
+                for (int i = 0; i < now.Count && shown < 5; i++, shown++)  // the new types first, then the boss factions'
                 {
                     var d = Defs.Get(now[i]);
                     int job = (int)Game.JobOf(now[i]);
@@ -653,7 +660,7 @@ namespace Arena
                         HudCrt(new Rect(x + 20f, y + 18f, w - 70f, 13f), JobNames[job], 13, JobColors[job].ToColor());
                     else
                         HudCrt(new Rect(x + 20f, y, w - 76f, 21f), JobNames[job], 13, JobColors[job].ToColor(), TextAnchor.MiddleRight);
-                    if (!before.Contains(now[i]) && TShow("wc.show.newtags"))
+                    if (nextFresh.Contains(now[i]) && TShow("wc.show.newtags"))
                     {
                         var chip = new Rect(r.xMax - 14f - 38f, y + 2f, 38f, 17f);
                         Ui.Fill(chip, CrtStyle.Gold);

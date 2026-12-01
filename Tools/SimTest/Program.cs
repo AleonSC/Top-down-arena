@@ -687,7 +687,7 @@ static partial class Program
         Test("waveready", "the between-waves summary, awards, Ready and Auto-ready", () => WaveReadyTest(Dt)),
         Test("wavekinds", "a recipe wave shows at most 6 distinct enemy types (8 from wave 25)", () => WaveKindsTest()),
         Test("landmarks", "the Shade's blink and the Mortar's bomb mark where they land", () => LandingMarksTest()),
-        Test("newenemies", "the new-enemy chips: which types a wave brings and a note for each", () => NewEnemiesTest()),
+        Test("newenemies", "the new-enemy chips: which types a fight brings for the first time (checked against real Campaign builds) and a note for each", () => NewEnemiesTest()),
         Test("enemynumbers", "every weapon has a damage a second, spawn health at your wave, the fire-rate ramp", () => EnemyNumbersTest(Dt)),
         Test("labtest", "the Boss Lab", () => BossLabTest(Dt)),
         Test("botbosses", "the smart bot's boss reads (the Duelist's lunge and guard, the Lich's prisons, leading the Dual Reaper over a hole), its stance rules and when it spends its ultimate", () => BotBossReadsTest(Dt)),

@@ -1402,7 +1402,7 @@ The Lunger (and its kin: Shiv, Scythe Wraith) and the Riot Shield warn of a lung
 
 A Shade shows a ring where it is about to blink (half a second before it does, and before its ring of shots), and a Mortar's bomb shows a ring where it will land.
 
-**New enemy chips.** Between waves, under the results box, a small card for each enemy the next wave brings that you haven't met yet: its name, its job and one line on what to do about it (at most three; none before boss waves).
+**New enemy chips.** Between waves, under the results box, a small card for each enemy the next wave brings for the first time that you haven't met yet: its name, its job and one line on what to do about it (at most three; none before boss waves). In a Campaign that's the wave's lesson star (a cycle's first wave: its opening enemies), plus any faction member's debut; in other runs, the boss faction's members the approach reaches that wave, or the regular types the wave pool gains. The Next wave panel lists the same fight's types, the new ones first with a NEW tag.
 
 **Enemy names on hover** (Settings → Gameplay, off by default): point at any enemy to see its name, and its job for the regular ones.
 
