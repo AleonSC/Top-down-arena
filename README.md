@@ -2287,7 +2287,7 @@ Bearer (Devourer) and Moonward (Eclipse). Records keep each hunt's plays, wins a
 ## Perks
 
 A perk is a rule you bring into a run, one per boss, unlocked by winning that boss's **Boss Hunt**. Pick them on the lobby's
-**Perks** view (the loadout's Perks key): your **slots** on the left (one to start, a second after you win a full run, a third after you win five different
+**Perks** tab (right of Loadout, showing equipped/slots): your **slots** on the left (one to start, a second after you win a full run, a third after you win five different
 hunts), and a card for each perk on the right. Click an unlocked card to equip it, click an equipped card (or the slot's
 *remove*) to take it off, and hover a card for the rules. A second perk from the same boss takes the first one's slot. Everyone
 brings their own perks in co-op, and each seat shows its perk icons on its party card. Perks are off in the
