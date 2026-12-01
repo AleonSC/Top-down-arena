@@ -31,6 +31,26 @@ namespace Arena
             public bool On, Seen;
         }
         readonly Dictionary<int, FtView> ftViews = new Dictionary<int, FtView>();
+        readonly Dictionary<int, V2> ftNozzle = new Dictionary<int, V2>();  // per player: the drawn gun's nozzle, along and across the aim from Disp
+
+        /// From the held gun's look: where its nozzle is drawn (model point x, y), kept relative to the body and aim so the stream starts there.
+        void FtMarkNozzle(Player p, float x, float y)
+        {
+            if (mHeldOwner != p || mMir)
+                return;  // (only the right hand's gun in the world model, not a mirrored second one)
+            V2 d = MW(x, y) - p.Disp, f = V2.FromAngle(p.Aim);
+            ftNozzle[p.Id] = new V2(d.X * f.X + d.Y * f.Y, f.X * d.Y - f.Y * d.X);
+        }
+
+        /// Where the stream leaves the gun: the drawn nozzle when the model has drawn one, else the aim line's muzzle.
+        V2 FtNozzleAt(Player p, float aim)
+        {
+            V2 o;
+            if (!ftNozzle.TryGetValue(p.Id, out o))
+                return Game.FtMuzzle(p, p.Disp, aim);
+            V2 f = V2.FromAngle(aim);
+            return p.Disp + f * o.X + new V2(-f.Y, f.X) * o.Y;
+        }
         float ftLastT = -1f;
         readonly List<int> ftDrop = new List<int>();
 
@@ -101,7 +121,7 @@ namespace Arena
                 FtAimOf(p, out aim, out len);
                 if (p.FtOn)
                 {
-                    V2 mz = Game.FtMuzzle(p, p.Disp, aim);
+                    V2 mz = FtNozzleAt(p, aim);
                     if (!v.On)
                     {
                         v.Len = 0f;
@@ -118,7 +138,7 @@ namespace Arena
                 {
                     v.On = false;
                     v.Len = Mathf.Max(0f, v.Len - Game.FtGrow * dt);
-                    Game.RetractFtChain(v.Chain, p.FtBallOn ? p.FtBallDisp : Game.FtMuzzle(p, p.Disp, p.Aim), dt);
+                    Game.RetractFtChain(v.Chain, p.FtBallOn ? p.FtBallDisp : FtNozzleAt(p, p.Aim), dt);
                 }
                 if (p.FtBallOn && fxOn && dt > 0f)
                     FtEmitBall(p, dt);
@@ -294,6 +314,12 @@ namespace Arena
         // ---- drawing
 
         /// A band along the chain, `half(t)` wide either side, coloured `col(t)` (its alpha) from the muzzle to the tip.
+        /// 0 before `from` along the stream, easing up to 1 at its end (smoothstep): for fading a band's tail.
+        static float FtTail(float k, float from) { float x = Mathf.Clamp01((k - from) / (1f - from)); return x * x * (3f - 2f * x); }
+
+        /// `start` at the nozzle, easing up to 1 by `to` along the stream (smoothstep): for a band growing out of the nozzle.
+        static float FtHead(float k, float to, float start) { float x = Mathf.Clamp01(k / to); return start + (1f - start) * x * x * (3f - 2f * x); }
+
         void FtBand(V2[] c, System.Func<float, float> half, Rgba col, System.Func<float, float> alpha)
         {
             V2 pl = default(V2), pr = default(V2);
@@ -381,11 +407,15 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.Flamethrower:
-                    FtBand(c, k => 13f, FtFireHaze, k => 0.18f);
-                    FtBand(c, k => 6f, FtFire, k => 0.5f);
-                    FtBand(c, k => 2f, FtFireCore, k => 0.8f);
-                    Circle(c[Game.FtSegs], 6f, FtFire.WithAlpha(0.5f), 10);
+                {
+                    // no hard cuts: the bands grow out of the nozzle, then thin and fade over the last stretch into a soft glow
+                    FtBand(c, k => 13f * FtHead(k, 0.3f, 0.15f) * (1f - 0.35f * FtTail(k, 0.55f)), FtFireHaze, k => 0.18f * FtHead(k, 0.3f, 0f) * (1f - FtTail(k, 0.55f)));
+                    FtBand(c, k => 6f * FtHead(k, 0.2f, 0.3f) * (1f - 0.5f * FtTail(k, 0.65f)), FtFire, k => 0.5f * FtHead(k, 0.15f, 0.2f) * (1f - FtTail(k, 0.65f)));
+                    FtBand(c, k => 2f * (1f - 0.6f * FtTail(k, 0.7f)), FtFireCore, k => 0.8f * (1f - FtTail(k, 0.7f)));
+                    var tip = c[Game.FtSegs - 2];
+                    GradDisc(tip, 16f, FtFire.WithAlpha(0.22f), FtFireHaze.WithAlpha(0f), 14);
                     break;
+                }
                 case WeaponId.WaterGun:
                     FtBand(c, k => 8f - 6.5f * k, FtWaterDeep, k => 0.3f - 0.15f * k);
                     FtBand(c, k => 3.5f - 2.75f * k, FtWater, k => 0.8f - 0.45f * k);
