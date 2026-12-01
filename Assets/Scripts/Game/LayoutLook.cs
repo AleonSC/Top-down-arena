@@ -190,19 +190,6 @@ namespace Arena
             Line(new V2(x + w, y), new V2(x + w, y + h), width, c);
         }
 
-        /// 45 degree lines every 12 px, clipped to the box.
-        void HatchRect(float x, float y, float w, float h, Rgba c)
-        {
-            for (float k = -h; k < w; k += 12f)
-            {
-                float u0 = Mathf.Max(0f, -k), u1 = Mathf.Min(h, w - k);
-                if (u1 - u0 < 0.5f)
-                    continue;
-                Line(new V2(x + k + u0, y + h - u0), new V2(x + k + u1, y + h - u1), 1.5f, c);
-            }
-        }
-
-
         /// A dashed segment; phase shifts the dashes along it.
         void PhosDash(V2 a, V2 b, float dash, float gap, float phase, float width, Rgba c)
         {
