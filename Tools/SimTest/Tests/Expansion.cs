@@ -312,7 +312,8 @@ static partial class Program
         }
         pickRooms.Invoke(g, null);
         var floatWorld = g.ExpansionWorld;
-        Check(floatWorld.Areas.Skip(allNow + 1).All(a => a.Floating && a.Sealed) && Math.Abs(g.ExpansionScale - scale0) < 0.001f, "the room stays sealed and adds no crowd");
+        int waitAt = WaitingMini(g.Expanded) + 1;  // (the waiting room: placed on an earlier wave, rooms built since come after it)
+        Check(waitAt > 0 && floatWorld.Areas[waitAt].Floating && floatWorld.Areas[waitAt].Sealed && Math.Abs(g.ExpansionScale - scale0) < 0.001f, "the room stays sealed and adds no crowd");
         {
             int si = WaitingMini(g.Expanded);  // (an earlier mini-boss room may already be reached: the core is small)
             var reach = si >= 0 ? Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).Where(o => { var m = new List<ExpansionRoom>(g.Expanded); m.AddRange(o.Rooms); return !Expansion.Build(m).Areas[si + 1].Sealed; }).ToList() : new List<Placement>();

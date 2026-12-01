@@ -331,7 +331,7 @@ static partial class Program
         Test("bosspowertest", "bosses get more health for a party far above a typical build", () => BossPowerTest(Dt)),
         Test("reaperloot", "the Twin Reapers' legendaries: Twin Scythes, Final Reap, Scythe Throw", () => ReaperLootTest(Dt)),
         Test("queenloot", "the Hive Queen's legendaries: Hive Drones, Royal Dive, Bomber Escort", () => QueenLootTest(Dt)),
-        Test("captain", "the Riot Captain: its shield, the charge into a wall, the whistle, its attacks, its room over the network", () => RiotCaptainTest(Dt)),
+        Test("captain", "the Riot Captain: its shield, the charge into a wall, the whistle, its attacks, its room over the network; its room turns up on a cycle's fifth wave", () => RiotCaptainTest(Dt), () => MiniRoomWaveTest(Dt)),
         Test("guardswing", "the riot Guard swings its baton fast, forehand then backhand, only when you're close and without stopping", () => GuardSwingTest(Dt)),
         Test("thugpunch", "the Thug plants and winds up a short punch when you're close; it lands in its wedge and a sidestep dodges it", () => ThugPunchTest(Dt)),
         Test("guardrally", "a Rioter near a Guard runs faster than one alone", () => GuardRallyTest(Dt)),

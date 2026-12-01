@@ -14,31 +14,10 @@ namespace Arena
 
         // --- Weapons -----------------------------------------------------------
 
-        /// Elementalist and summoner weapons. `extra` is the number of extra projectiles (see FireVolley).
-        const float BearArc = 110f, BearSwipeGap = 0.12f;  // Bear Totem (its reach and damage are in Defs)
-        const float BearBleed = 0.3f;              // a claw hit bleeds for 30% of its damage per second...
-        const float BleedTime = 3f, MaxBleed = 5f;  // ...for 3 s, stacking up to five hits' worth
+        // Elementalist and summoner weapons. `extra` is the number of extra projectiles (see FireVolley).
+        const float BleedTime = 3f, MaxBleed = 5f;  // a bleed lasts 3 s, stacking up to five hits' worth (the Bear Totem's claws: BearClaws.cs)
         public static readonly Rgba BearClawColor = new Rgba(1f, 0.86f, 0.78f);  // the claw effect's colour (the front end tells a Bear Totem's claws from other claws by it)
 
-        /// Bear Totem: two quick claw swipes in front of you, raking one way then back, that make enemies bleed.
-        /// Each extra projectile adds 15 px of reach and 25% more bleed.
-        void FireBearClaws(Player p, float aim, float dmg, int extra)
-        {
-            p.SwingCount++;
-            for (int k = 0; k < 2; k++)
-            {
-                float side = k == 0 ? 1f : -1f;
-                var s = NewSwing(p, aim + side * 0.12f, (p.Weapon.Reach + p.Weapon.Grow * extra) * p.Stats.ClawReachMult, BearArc, p.Weapon.Damage * dmg);  // (Deep Claws: farther, deeper)
-                s.Delay = BearSwipeGap * k;
-                s.ClawSide = side;
-                s.Bleed = BearBleed * (1f + 0.25f * extra) * p.Stats.ClawBleedMult;
-                s.NoCut = true;  // claws, not a blade: they don't cut bullets
-                s.Sound = Sfx.BearClaw;
-                QueueSwing(s);
-            }
-        }
-
-        /// Bleeding: each hit adds to the damage per second (up to five hits' worth) and restarts the 3 s.
         void ApplyBleed(Enemy e, float dps, int owner, bool claws = false)
         {
             if (dps <= 0f || e.Hp <= 0f)

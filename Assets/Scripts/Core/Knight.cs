@@ -31,6 +31,7 @@ namespace Arena
         public bool Deflect;          // bats enemy bullets in the arc back as your own (the Quarterstaff: it parries as it swings)
         public float Bleed;           // each hit bleeds for this much of its damage per second (Bear Totem)
         public float ClawSide;        // != 0: a bear-claw swipe, drawn as claw marks raking this way (+1 / -1)
+        public float Hug, HugAim;     // Hug > 0: drags what it hits toward the point Hug px along HugAim (the Bear Totem's Crush; BearClaws.cs)
         public float Tip;             // > 0: a whip (the Hemomancer's Blood Lash): hits beyond this distance crack for double
         public int Links;             // > 0: a Blood Lash step: hooks a chain on what it hits, this many links (BloodLash.cs)
         public float Taunt;           // taunts what it hits for this long (the Blood Lash's Snap)
@@ -564,6 +565,8 @@ namespace Arena
                     float d = Math.Max(e.Pos.DistanceTo(origin) + knock, e.Radius + p.Def.BodyR + 4f);
                     e.Pos = ClampToArena(origin + AwayFrom(e.Pos, origin, dir) * d, e.Radius);
                 }
+                if (s.Hug > 0f)
+                    BearHugPull(p, s, e, origin);  // the Bear Hug's Crush drags it in (BearClaws.cs)
                 if (s.HealPerHit > 0f && healed < s.HealHits)
                 {
                     healed++;
