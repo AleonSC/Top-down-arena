@@ -924,9 +924,8 @@ namespace Arena
         {
         {
             if (fxOn)
-                return;  // with Visual effects on, QuarterstaffLook.cs draws it in two hands (DrawQuarterstaffIdle)
-            int cap = game.StaffCap(p), n = Mathf.Min(cap, (int)p.StaffStacks);
-            float lit = cap > 0 ? (float)n / cap : 0f;
+                return;  // with Visual effects on, QuarterstaffLook.cs draws it in two hands (DrawQuarterstaff)
+            float lit = Game.RadianceFrac(p);
             MLine(-28f, 0f, 46f, 0f, 4.2f, Hx(0x12151c)); MLine(-28f, 0f, 46f, 0f, 3f, Hx(0x4a5262));
             MLine(14f, 0f, 15.5f, 0f, 5f, Hx(0x9aa4b8)); MLine(-10f, 0f, -8.5f, 0f, 5f, Hx(0x9aa4b8)); MLine(36f, 0f, 37.5f, 0f, 5f, Hx(0x9aa4b8));
             MPoly(Hx(0xb9c2d4), -36f, 0f, -28f, -2f, -28f, 2f);
@@ -934,7 +933,7 @@ namespace Arena
             MPoly(Hx(0x0e1016), 53f, 0f, 50f, -4f, 45f, -4f, 42.5f, 0f, 45f, 4f, 50f, 4f);
             if (lit > 0f) MCirc(47.5f, 0f, 6f + 6f * lit, Hx(0xffd36a, 0.12f + 0.25f * lit), 12);
             MPoly(lit > 0f ? Hx(0xffd36a, 0.6f + 0.4f * lit) : Hx(0x6b7388), 47.5f, -3.6f, 51f, 0f, 47.5f, 3.6f, 44f, 0f);
-            for (int i = 0; i < n; i++) { float a = t * 1.4f + i * MathX.Tau / cap; MCirc(47.5f + Mathf.Cos(a) * 9.5f, Mathf.Sin(a) * 9.5f, 1.8f, Hx(0xffd36a), 6); }
+            if (lit >= 1f) MCirc(47.5f, 0f, 9.5f, Hx(0xffd36a, 0.18f + 0.1f * Mathf.Sin(t * 6f)), 14);
         }
         }
 

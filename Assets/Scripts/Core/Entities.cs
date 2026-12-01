@@ -8,7 +8,7 @@ namespace Arena
     // Effect classes the Game holds.
     public enum MatchState : byte { Idle, Fighting, Intermission, GameOver, Victory }
 
-    public enum FxKind : byte
+    public enum FxKind : ushort  // (2 bytes on the wire since protocol 590: past 256 kinds)
     {
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
         AbsoluteZero,
@@ -40,6 +40,9 @@ namespace Arena
         BoneSwing,  // one Bone Guard combo step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/BoneGuard.cs)
         Boom,
         BossBeam,
+        BotOverdrive,  // the Assault Bot's Overdrive started (Pos = the robot, Radius = its body)
+        BotRam,  // the Tank Bot's Ram ended (Pos = where it set off, Pos2 = where it stopped, Radius = the taunt's reach)
+        BotTriage,  // the Medic Bot's Triage landed (Pos = where it set off, Pos2 = where it healed, Radius = the healed player's id)
         BreachSmash,
         BridgeSpark,
         BsBlow,  // BsBlow: a Blood Brawler move on an enemy, sent at the press and drawn from its age (Pos = the enemy, Pos2 = (its id, the Hemomancer's id), Radius = the step 1-7 (+10 an echo), a Grip & Pound punch 21/22, its grab 30 or shove 31, Dur = Game.BsFxDur over Fire Rate; the hits land at Game.BfMoves' HitAt; Core/BloodBrawler.cs, Game/BloodBrawlerLook.cs);
@@ -61,6 +64,7 @@ namespace Arena
         CenserStep,
         CereBlock,
         CereBreak,
+        ChainRod,  // Chain Light's Storm Rod standing (Pos = the rod, Pos2 = its planter, Radius = its arcs' reach; SoldierElementAlts.cs, Game/RodFlareLook.cs)
         ChakraThread,  // ChakraThread: Chakra Reserves' thread and lotus (Pos = the caster, Pos2 = the teammate, Radius = their id + 0.5 when it refreshed their cooldowns, Dur = Game.CrFxDur; Core/ChakraReserves.cs, Game/ChakraReservesLook.cs)
         ChaliceOfLife,  // Chalice of Life standing where it dropped (ChaliceOfLife.cs, ChaliceOfLifeLook.cs)
         ChaliceSip,  // a player drinking from a Chalice of Life (it also counts the sips for the liquid level)
@@ -110,6 +114,7 @@ namespace Arena
         GlassMote,
         GlassShatter,
         GolemFx,  // GolemFx: Blood Golem (Radius = the kind: Game.GolFxShed a coat falling off (Pos = the golem, Pos2 = Pos + the way it falls), GolFxCollapse its burst (Pos2 = (coats left, the Hemomancer's id)), GolFxClot a Hurl Clot in flight then its splash (Pos = from, Pos2 = where it lands, Dur = Game.GolClotFlight + GolClotTail); Core/BloodGolem.cs, Game/BloodGolemLook.cs); GolemFx: Blood Golem (Radius = the kind: Game.GolFxShed a coat falling off (Pos = the golem, Pos2 = Pos + the way it falls), GolFxCollapse its burst (Pos2 = (coats left, the Hemomancer's id)), GolFxClot a Hurl Clot in flight then its splash (Pos = from, Pos2 = where it lands, Dur = Game.GolClotFlight + GolClotTail); Core/BloodGolem.cs, Game/BloodGolemLook.cs)
+        GolemRally,
         GongCut,
         GongShow,  // GongShow: Five Shadow Gong's gong for the whole cast (Pos = the gong, Pos2 = where the Ninja stood, Radius = their id, Dur = the cast + the gong's fade); GongCut: a shadow appearing (Pos = Pos2) or cutting from Pos to Pos2, lasting until the shadows vanish (Radius = the Ninja's id * 10 + the shadow); GongSplit: an enemy cut at the sheathe (Pos = it, Pos2 = Pos + the cut's way, Radius = its size, Color = its colour; Core/FiveShadowGong.cs, Game/FiveShadowGongLook.cs)
         GongSplit,
@@ -131,6 +136,7 @@ namespace Arena
         HeartDrops,
         HeartPulse,
         HeatDump,
+        HemoAlt,  // HemoAlt: one of the Hemomancer's late Alts (Pos2.X = what + 16 x the Hemomancer's id: 1 Burst Pool, 2 Reel, 3 Blood Bond, 4 Outpour, 5 Snap; Core/HemomancerAlts.cs, Game/HemomancerAltsLook.cs)
         Hemorrhage,
         HiveCall,  // HiveCall: the Hive Censer's Alt calling every swarm of a player to a spot (Pos = the spot, Pos2.X = their id, Radius = the ring's size, Dur = Game.HiveCallTime; Core/HiveCenser.cs, Game/HiveCenserLook.cs)
         HolyCross,
@@ -139,6 +145,7 @@ namespace Arena
         HoneyHarvest,
         Implode,
         ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
+        ImpSacrifice,
         IonTrail,
         Jab,
         JuggShard,
@@ -167,6 +174,7 @@ namespace Arena
         Link,
         LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
         LootStreak,  // the last six bosses' legendaries (LateLoot.cs): a bright cut from Pos to Pos2, Radius its width, in Color (LateLootLook.cs)
+        MagDump,  // the Burst SMG's Mag Dump running (Radius = the gunner's id; Pos2 = the muzzle's way; SoldierElementAlts.cs, Game/SmgDumpLook.cs)
         MartyrCast,
         Meteor,
         MountTracer,  // a Soldier Calling's shoulder mount firing (Pos = the mount, Pos2 = where; SoldierCallings.cs, Game/SoldierCallingsLook.cs)
@@ -197,6 +205,7 @@ namespace Arena
         PitFall,  // PitFall: a body falling into a pit (Pos = where it fell, Pos2 = the rim it climbed out on, Radius = its size, Color = its colour with A 1 a player (climbs out), 0.5 an enemy (dies); Core/Pits.cs, Game/PitLook.cs)
         PortalSeal,
         PressurePoint,  // PressurePoint: a Pressure Point Press moment (Radius = Game.PppFx*; Core/PressurePointPress.cs, Game/PressurePointPressLook.cs)
+        RadiantFlare,  // the Radiant Orb's Flare (Pos = the burst, Pos2 = the caster, Radius = its reach; Game/RodFlareLook.cs)
         RailBeam,  // RailBeam: one stretch of a Railgun beam (Pos = from, Pos2 = to, Radius = its width, Color = gold for a perfect shot, A = 0.5 + charge / 2, Dur = the flash or the charged path after it); HeatDump: the Railgun's Heat Dump (Pos = the shooter, Pos2 = the cone's far middle, Radius = the heat dumped; Core/RailBeam.cs, Game/RailBeamLook.cs)
         RainRelease,
         RavagerLash,
@@ -210,8 +219,10 @@ namespace Arena
         RodBolt,
         RodGround,
         RootLash,
+        RootSnare,
         RuinBurst,
         SacScythe,
+        SeedBloom,
         Sentry,
         ShadowStep,
         Shatter,
@@ -220,11 +231,15 @@ namespace Arena
         Shockwave,
         SiegeBell,  // SiegeBell: the Tank Knight's Siege Bell for its life (Pos = the bell, Pos2 = (the caster's id, the stun), Radius = the shockwave's reach; Core/SiegeBell.cs, Game/SiegeBellLook.cs)
         Slash,
+        SmgOverheat,  // the Burst SMG overheated after a Mag Dump (Radius = the gunner's id; Game/SmgDumpLook.cs)
         Spark,
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
+        SpiritGale,  // the Spirit Fan's Spirit Gale (Pos = you, Pos2 = (aim, half-angle), Radius = reach; NinjaEngineerAltsLook.cs)
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)
         SquadWarn,  // SquadWarn: a squad's warning over where it forms up (Pos = its middle, Pos2 = a point the way it faces, Radius = its spread, Dur = its spawn-in; Core/SpawnRules.cs, Game/SquadWarnLook.cs)
+        StaffBeam,  // StaffBeam: the Quarterstaff's Lighthouse, drawn from its age (Pos = the caster, Pos2 = one px along their aim, Radius = their id, Dur = Game.LhPlant + Game.LhTime + Game.LhRecover; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
         StaffShove,
+        StaffStep,  // StaffStep: one Quarterstaff chain step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
         StandHit,
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
         SteelHit,
@@ -243,6 +258,7 @@ namespace Arena
         ThornTendril,
         TitanSlam,
         TitheSnap,
+        TreantReplant,
         TrojanEnd,  // TrojanEnd: a Trojan Horse coming down (Pos = the horse, Pos2 = one px along its heading, Radius = 1 it broke / 0 Sally Forth, Dur = the planks' tumble; Core/TrojanHorse.cs, Game/TrojanHorseLook.cs)
         Tsunami,
         TwinFang,
@@ -259,6 +275,7 @@ namespace Arena
         WarhornVolley,  // WarhornVolley: the DPS Knight's Warhorn Volley, sent once at the cast (Pos = where they stood, Pos2 = the lane's far end, Radius = their id, Color.A = the lane's half width / 1000, Dur = Game.VolFxDur; Core/WarhornVolley.cs, Game/WarhornVolleyLook.cs);
         WindCatch,
         WindWave,
+        WispNova,
         WwBurst,
         WwSplash,
         WyvernSlam,
@@ -913,7 +930,8 @@ namespace Arena
         QuakeBurrow,
         QuakeSink,
         QuakeStomp,
-        QuarterstaffJab,
+        QuarterstaffBeam,
+        QuarterstaffSlam,
         QuarterstaffSwipe,
         RadiantCast,  // The Radiant Orb (RadiantOrb.cs): cast, a twinkle each tick that touches something, and fading out. Sent, so quieter for allies.
         RadiantFade,
@@ -1209,7 +1227,7 @@ namespace Arena
         public float Timer;  // time until the next charge comes back
     }
 
-    public class Player
+    public partial class Player  // (partial: the late Alts keep their fields beside their code, LateAlts.cs)
     {
         public int Id;
         public Role Role;
@@ -1441,8 +1459,9 @@ namespace Arena
         public float WallPlateMax;                                    // host: what each plate started with
         public bool WallReflect;                         // host: mastered Shield Wall
         public int SwingCount;  // host: Knight weapon state
-        public byte StaffStacks;     // Quarterstaff: Jab stacks stored, 0 to 3 plus one per extra projectile (replicated, drawn on the staff and as pips behind you)
-        public float StaffJabCd;     // host: the Quarterstaff's jab cools down for this long
+        public byte Radiance;        // Quarterstaff: the Radiance gauge, 0 to 100 (replicated, lights the lantern and the pips behind you; Quarterstaff.cs)
+        public bool StaffBeam;       // Quarterstaff: the Lighthouse is planted (replicated: your own game roots you)
+        public float StaffBeamT, StaffBeamAim;  // host: how long the Lighthouse has run, and where its beam points (it follows your aim at Game.LhTurn)
         public byte TwinNades;       // Twin Rifle: grenades loaded in the tubes, 0 to 2 (replicated; TwinGrenades.cs)
         public byte TwinNext;        // Twin Rifle: the tube the weapon-action key fires next, 0 left, 1 right (replicated)
         public byte TwinCharge;      // Twin Rifle: hits toward the next grenade, 0 to TwinNadeHits (replicated)
@@ -2110,6 +2129,7 @@ namespace Arena
         public float HealBurst;   // host only: heals allies near where it bursts (the Ninja's Ofuda)
         public float Pool, PoolTime;  // host only: leaves a Blood Pool this big, for this long, where it lands (the Gore Mortar)
         public int Burst;         // host only: mortar bombs burst into this many bullets when they land
+        public float Course, FlySpeed;  // host only: a Sprite Staff sprite's heading under its flutter, and its cruising speed (SteerFirefly, KitWeapons.cs)
         public int Hops;          // host only: a Sprite Staff firefly hops to this many more unseeded enemies when it lands (KitWeapons.cs)
         public int Chain;         // host only: lightning jumps to this many more enemies
         public int Shock;         // host only: electrifies the enemy it hits, which arcs to this many others round it (the Storm Hammer)

@@ -25,7 +25,10 @@ namespace Arena
                 return;
             var s = p.Slots[0];
             if (s.Id != AbilityId.None && s.Charges < s.MaxCharges)
+            {
                 s.Timer = Math.Max(0f, s.Timer - Perks.ReapingRefund);
+                SendSlot(p, 0);  // (ReaperLoot.cs: a guest's own game runs its cooldowns)
+            }
         }
 
         /// Escape Velocity: how far your dodge carries you.

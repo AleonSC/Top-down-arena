@@ -71,6 +71,8 @@ static partial class Shot {
     BoneGuardScene();  // BONEGUARD=<s into the scene> [FXOFF=1] (ShotBoneGuard.cs)
     CarrierScene();  // CARRIER=1 (ShotCarrier.cs)
     KnightDpsScene();  // KNIGHTDPS=steel|gauntlet|dive|bridge KDT=<s> (ShotKnightDps.cs)
+    SoldierElementAltsScene();  // SEALT=magdump|overheat|flare|rod[,<s>] (ShotSoldierElementAlts.cs)
+    NinjaEngineerAltsScene();  // NEALT=gale|bulldoze|triage|overdrive [NEALTT=<s>] (ShotNinjaEngineerAlts.cs)
     if (Environment.GetEnvironmentVariable("POSE") != null) { host.Game.Bot = false; me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; }
     if (Environment.GetEnvironmentVariable("BOW") != null) { me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 2); host.Game.Bot = false; me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; me.DrawT = float.Parse(Environment.GetEnvironmentVariable("BOW")); }
     if (Environment.GetEnvironmentVariable("TREANT") != null) {
@@ -1066,7 +1068,9 @@ static partial class Shot {
           V2 a = path[i], b = path[i + 1], d = b - a;
           gm.Zones[9000 + i] = new Zone { Id = 9000 + i, Kind = ZoneKind.StaticResidue, Owner = me.Id, Pos = a + d * 0.5f, Radius = d.Length * 0.5f, Aim = d.Angle, T = left[i], Duration = Game.ResidueTime };
         }
-        gm.Effects.Add(new Effect { Kind = FxKind.LivingBolt, Pos = at2, Pos2 = from, Color = Game.BoltCyan, Radius = me.Id, Dur = Game.BoltDashFx, T = 0.05f });
+        float fxAge = float.Parse(Environment.GetEnvironmentVariable("BOLTFX") ?? "0.14");  // BOLTFX=<s into the last dash>: 0.03 mid-streak (you are the orb), 0.14 just landed
+        gm.Effects.Add(new Effect { Kind = FxKind.LivingBolt, Pos = at2, Pos2 = from, Color = Game.BoltCyan, Radius = me.Id, Dur = Game.BoltDashFx, T = fxAge });
+        if (fxAge < Game.BoltTravel) me.Pos = me.Disp = V2.Lerp(at2, from, Game.BoltHeadAt(fxAge));  // mid-streak: you are at its head
         gm.Effects.Add(new Effect { Kind = FxKind.RodArc, Pos = new V2(690f, 510f), Pos2 = spots[1], Color = Game.BoltCyan, Radius = 40f, Dur = 0.22f, T = 0.04f });
       }
     }
@@ -1382,6 +1386,7 @@ static partial class Shot {
     ShockwaveScene();  // SHOCK=<s since the cast> [SHOCKCAP=1] [FXOFF=1] (ShotShockwave.cs)
     CereScene();  // CERE=<plates>,<s since the last cast>[,1 hurt] (ShotCeremonial.cs)
     SenbonScene();  // SENBON=<needles>[,<s since the last cast>[,<enemies>]] [SENBONCAP=1] (ShotSenbon.cs)
+    SpriteStaffScene();  // SPRITESTAFF=<s> [SPRITEPATH=<file>] (ShotSpriteStaff.cs)
     HeliScene();  // HELI=<s since the cast> [HELICAP=1] [FXOFF=1] (ShotHeli.cs)
     OrbitalScene();  // ORBITAL=<s since the cast> [ORBCAP=1] [FXOFF=1] (ShotOrbital.cs)
     TankLookScene();  // TANKLOOK=<-1|0-2> (ShotTankLook.cs)
@@ -1408,6 +1413,7 @@ static partial class Shot {
     SiegeBellScene();  // BELL=<s since the cast> [BELLCAP=1] (ShotSiegeBell.cs)
     ClotCrystalsScene();  // CLOTCRYSTALS=<s since the cast> [CRYCAP=1] [CRYHURT=<0-1>] (ShotClotCrystals.cs)
     BloodTotemScene();  // TOTEM=<s since the last plant> [TOTEMCAP=1] (ShotBloodTotem.cs)
+    HemomancerAltsScene();  // HEMOALT=pool|reel|bond|outpour|snap [HEMOALTT=<s after the press>] (ShotHemomancerAlts.cs)
     ChakraScene();  // CHAKRA=<s since the cast> [CHAKRACAP=1] (ShotChakra.cs)
     OctopusScene();  // OCTO=<s since the cast> [OCTOHP=<0-1>] or OCTOPICK=1 (ShotOctopus.cs)
     MendingWebScene();  // SPIDERWEB=<s since the cast> or SPIDERWEBPICK=1 (ShotMendingWeb.cs)
@@ -1429,6 +1435,7 @@ static partial class Shot {
     ForbiddenPathScene();  // FORBIDDEN=<s since the cast> (ShotForbiddenPath.cs)
     HoneyRaidScene();  // HONEY=<s since the cast> [HONEYCAP=1]: the Healer Summoner's Honey Raid (ShotHoneyRaid.cs)
     SleepyCatScene();  // CAT=<s since the cast> [CATCAP=1]: the Healer Summoner's Sleepy Cat (ShotSleepyCat.cs)
+    SummonerAltsScene();  // SUMALT=rally|bloom|replant|nova|sacrifice,<s since the press>: the Summoner's late Alts (ShotSummonerAlts.cs)
     BallsScene();  // BALLS=<s> [BALLKIND=<WeaponId>] [BALLHOLD=<s>]: the Fireball and its variants (ShotBalls.cs)
     MyDomainScene();  // DOMAIN=<s since the cast> [DOMAINCAP=1]: the Tank Arcanist's My Domain (ShotMyDomain.cs)
     TortoiseOracleScene();  // ORACLE=<s since the cast> [ORACLECAP=1]: the Healer Summoner's Tortoise Oracle (ShotTortoiseOracle.cs)
@@ -2633,11 +2640,27 @@ static partial class Shot {
           int bid = 9001; gm.Minions[bid] = new Minion { Id = bid, Owner = me.Id, Kind = MinionKind.Bear, Pos = bearAt, Disp = bearAt, Aim = me.Aim, T = -1f, Companion = true };
           break;
         }
-        case WeaponId.Quarterstaff:  // STAFFJAB=1 the jab's cone (else the swipe), STACKS=<n> Jab stacks held
-          me.StaffStacks = (byte)int.Parse(Environment.GetEnvironmentVariable("STACKS") ?? "2");
-          if (Environment.GetEnvironmentVariable("STAFFJAB") == "1") fx(FxKind.Slash, me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, Game.StaffJabReach), -Game.StaffJabArc * MathX.Pi / 360f, 0f, 0.24f);
-          else fx(FxKind.Slash, to, Game.StaffSwipeArc * MathX.Pi / 360f, 0f, 0.16f);
+        case WeaponId.Quarterstaff:  // STAFFSTEP=1..3 a step of the chain (default 1), STAFFSTEP=beam the Lighthouse (SWING = seconds after the press), RADIANCE=<0-100> (default 60)
+        {
+          string qs = Environment.GetEnvironmentVariable("STAFFSTEP") ?? "1";
+          me.Radiance = (byte)int.Parse(Environment.GetEnvironmentVariable("RADIANCE") ?? "60");
+          if (qs == "beam") {
+            me.StaffBeam = true;
+            gm.Effects.Add(new Effect { Kind = FxKind.StaffBeam, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim), Color = Game.StaffGold, Radius = me.Id, T = st, Dur = Game.LhPlant + Game.LhTime + Game.LhRecover });
+            int qj = 0;  // enemies down the beam, one off to the side
+            foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; float a = me.Aim + (qj == 2 ? 0.7f : (qj - 0.5f) * 0.12f); en.Pos = en.Disp = me.Pos + V2.FromAngle(a) * (qj == 2 ? 200f : 230f + 110f * qj); if (++qj >= 3) break; }
+            foreach (var q in gm.Players.Values) if (q.Id != me.Id) { q.Pos = q.Disp = me.Pos + V2.FromAngle(me.Aim + 0.05f) * 150f; break; }
+          }
+          else {
+            int qi = int.Parse(qs);
+            me.Combo = (1 << 3) | qi;
+            var qd = QuarterstaffMotion.Steps[qi - 1];
+            float qr = me.Weapon.Reach + (qi == 2 ? Game.StaffReturnReach : 0f);
+            gm.Effects.Add(new Effect { Kind = FxKind.StaffStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * qr, Color = Game.StaffGold, Radius = me.Id * 10 + qi, T = st, Dur = qi == 3 ? qd.Dur * qd.Land + Game.StaffSlamLinger : qd.Dur + QuarterstaffMotion.Recover });
+            if (qi == 3) { int qj = 0; foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; en.Pos = en.Disp = me.Pos + V2.FromAngle(me.Aim) * Game.StaffSlamAt + V2.FromAngle(qj * 2.1f + 0.4f) * 70f; if (++qj >= 3) break; } }
+          }
           break;
+        }
         case WeaponId.Greatsword:  // GREATSTEP=1..10 a step of the chain (SWING = seconds after the press: its own pose, then its Slash, ring or lance once it lands), GREATSTEP=wheel the Moonwheel 180 px out
         {
           string gsn = Environment.GetEnvironmentVariable("GREATSTEP") ?? "1";

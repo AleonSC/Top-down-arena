@@ -209,17 +209,20 @@ namespace Arena
 
         /// Host, from TickMinions: the robot walks into range of its target (its click target, else the enemy nearest you) and
         /// shoots it; the Medic Bot also heals allies near it. Replicated for the look: Aim, Wind (2-3 building, then its recoil),
-        /// Stacks (1 sent at a target), LinkTo (that target's id).
+        /// Stacks (bit 1 sent at a target; the Alts' NeBit* bits), LinkTo (that target's id).
         void TickBot(Minion m, Player owner, float dt, float speed, float dmg)
         {
             var d = m.Def;
             m.SentT += dt;
+            if (NeBotRushing(m, owner, dt))
+                return;  // Ram's charge or Triage's dash (NinjaEngineerAlts.cs)
             if (m.SentT < BotBuild)
             {
                 m.Wind = 2f + m.SentT / BotBuild;
                 return;
             }
             m.Wind = m.Wind >= 2f ? 0f : Math.Max(0f, m.Wind - dt * 6f);
+            NeOverdriveTick(m, owner, dt);  // Overdrive: twice as fast (NinjaEngineerAlts.cs)
             Enemy target = null;
             if (m.GoalEnemy != 0)
             {
@@ -284,7 +287,7 @@ namespace Arena
                 foreach (var q in Players.Values)
                     if (!q.Downed && q.Pos.CloserThan(m.Pos, MedicBotHealR))
                         Heal(q, d.HealRate * dt, owner, "Medic Bot");
-            m.Stacks = sent ? 1 : 0;
+            m.Stacks = (sent ? 1 : 0) | (owner.NeOverdriveT > 0f ? NeBitOverdrive : 0);  // (the other bits: NinjaEngineerAlts.cs)
             m.LinkTo = sent ? target.Id : 0;
         }
 

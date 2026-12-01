@@ -1238,6 +1238,8 @@ namespace Arena
             }
             if (me.Weapon.Id == WeaponId.ArcKnuckles && (me.KnuckleChain == 2 || me.KnuckleChain == 4 || me.KnuckleRooted) && DashT <= 0f)
                 move = V2.Zero;  // the Arc Knuckles' Flurry, Grab & Throw and Barrage: rooted while they run (ArcKnucklesChain.cs, ArcKnucklesBrawl.cs)
+            if (me.Weapon.Id == WeaponId.Quarterstaff && me.StaffBeam && DashT <= 0f)
+                move = V2.Zero;  // the Quarterstaff's Lighthouse: planted while it burns (Quarterstaff.cs)
             bool oathClick = LocalOathPick(me, aimAt, input.Fire && !Bot, ref firing);  // Guardian's Oath: Fire picks the ally instead of shooting (GuardiansOath.cs)
             bool hospClick = LocalHospPick(me, aimAt, input.Fire && !Bot, ref firing);  // Field Hospital and Safe Room: Fire picks the door instead of shooting (FieldHospital.cs)
             bool octoClick = LocalOctoPick(me, aimAt, input.Fire && !Bot, ref firing);  // Octopus Familiar: Fire picks the player instead of shooting (OctopusFamiliar.cs)
@@ -1751,7 +1753,7 @@ namespace Arena
             TickHammerThrows(dt);   // StormHammer.cs: throws leaving the hand
             TickHammerSlams(dt);    // StormHammer.cs: slams landing and their shockwaves
             TickBoShoves(dt);   // BoStaff.cs: the Bo Staff's shoves landing
-            TickStaff(dt);      // Quarterstaff.cs: the jab's cooldown, stacks dropped with the staff
+            TickStaff(dt);      // Quarterstaff.cs: the chain forgetting its place, the Lighthouse burning
             TickScatter(dt);    // BowFocus.cs: the Mender's Bow's Alt cooling down
             TickBowWind(dt);    // BowFocus.cs: Focus arrows' wind shoving what they pass
             TickBallistaBolts(dt);  // Ballista.cs: its bolts knocking what they pass and the shots in their path
@@ -1768,6 +1770,7 @@ namespace Arena
             TickBloodBlast(dt);  // BloodBlast.cs: Blood Blast's returning blood
             TickTide(dt);       // BloodBlast.cs: Crimson Tides gathering and rolling out
             TickBearClaws(dt);  // BearClaws.cs: the Bear Hug's chain, Frenzy's guard and cooldown
+            TickLateAlts(dt);   // LateAlts.cs: the Alts of the weapons that had none
             TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, chill and Absolute Zero
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place
             TickArcKnuckles(dt);  // ArcKnuckles.cs: an unused Counter Hammer fading

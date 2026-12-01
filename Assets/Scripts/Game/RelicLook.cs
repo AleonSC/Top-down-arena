@@ -63,38 +63,63 @@ namespace Arena
             }
         }
 
-        /// A relic node's fixture once its room is built: the plinth, the beam and the floating artefact (c = the cell's middle).
+        /// A Slate pedestal (owner's pick, Dec 2026; the relic nodes and the vendor rooms): its light on the floor, a slab plinth with crisp
+        /// lines and a lit plate, a soft light rising off the plate with motes, and a framed slab plate floating over it (unless empty, the
+        /// plinth alone). lit scales the light (the pedestal you stand at is brighter). Returns where the item floats.
+        V2 SlatePedestal(V2 c, float t, float k, Rgba ink, Rgba edge, float pulse, bool empty, float lit)
+        {
+            var slab = PickupSlab.WithAlpha(0.95f);
+            var line = edge.WithAlpha(0.85f);
+            GradDisc(c + new V2(0f, 26f * k), 70f * k, ink.WithAlpha((0.10f + 0.04f * pulse) * lit), ink.WithAlpha(0f), 28);  // its light on the floor
+            // base slab, shaft, top plate
+            FillRect(c.X - 30f * k, c.Y + 34f * k, 60f * k, 10f * k, slab);
+            SlateRect(c.X - 30f * k, c.Y + 34f * k, 60f * k, 10f * k, line);
+            SetColor(slab);
+            Quad(new V2(c.X - 14f * k, c.Y + 34f * k), new V2(c.X + 14f * k, c.Y + 34f * k), new V2(c.X + 10f * k, c.Y + 12f * k), new V2(c.X - 10f * k, c.Y + 12f * k));
+            SlateLine(new V2(c.X - 14f * k, c.Y + 34f * k), new V2(c.X - 10f * k, c.Y + 12f * k), 1.2f, edge.WithAlpha(0.6f));
+            SlateLine(new V2(c.X + 14f * k, c.Y + 34f * k), new V2(c.X + 10f * k, c.Y + 12f * k), 1.2f, edge.WithAlpha(0.6f));
+            FillRect(c.X - 22f * k, c.Y + 4f * k, 44f * k, 8f * k, slab);
+            SlateRect(c.X - 22f * k, c.Y + 4f * k, 44f * k, 8f * k, line);
+            FillRect(c.X - 20f * k, c.Y + 4f * k, 40f * k, 2f * k, ink.WithAlpha(0.6f + 0.3f * pulse));  // the lit plate
+            V2 at = c + new V2(0f, -30f * k + Mathf.Sin(t * 2.4f) * 3.5f * k);
+            if (empty)
+                return at;
+            // light rising off the plate
+            var hot = ink.Mix(new Rgba(1f, 1f, 1f), 0.5f);
+            GradQuad(new V2(c.X - 18f * k, c.Y + 4f * k), new V2(c.X + 18f * k, c.Y + 4f * k), new V2(c.X + 26f * k, c.Y - 56f * k), new V2(c.X - 26f * k, c.Y - 56f * k),
+                hot.WithAlpha(0.22f * lit), hot.WithAlpha(0f));
+            for (int i = 0; i < 4; i++)
+            {
+                float ph = (t * 0.5f + i * 0.25f) % 1f;
+                V2 m = c + new V2(Mathf.Sin(t * 1.3f + i * 1.9f) * 13f * k, (2f - ph * 50f) * k);
+                FillRect(m.X - 1f, m.Y - 1f, 2f, 2f, hot.WithAlpha(0.8f * (1f - ph)));
+            }
+            {  // the item's framed slab plate
+                float s = 19f * k;
+                FillRect(at.X - s, at.Y - s, s * 2f, s * 2f, PickupSlab.WithAlpha(0.92f));
+                if (!fxReduced)
+                    for (float y = at.Y - s + 1f; y < at.Y + s; y += 3f)
+                        FillRect(at.X - s, y, s * 2f, 1f, ink.WithAlpha(0.12f));
+                SlateRect(at.X - s, at.Y - s, s * 2f, s * 2f, ink);
+            }
+            return at;
+        }
+
+        void SlateRect(float x, float y, float w, float h, Rgba col)
+        {
+            SlateLine(new V2(x, y), new V2(x + w, y), 1.2f, col);
+            SlateLine(new V2(x + w, y), new V2(x + w, y + h), 1.2f, col);
+            SlateLine(new V2(x + w, y + h), new V2(x, y + h), 1.2f, col);
+            SlateLine(new V2(x, y + h), new V2(x, y), 1.2f, col);
+        }
+
+        /// A relic node's fixture once its room is built: the Slate pedestal and the artefact turning on its plate (c = the cell's middle).
         void DrawRelicPedestal(V2 c, float t, int shape, Rgba ink, float k)
         {
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 2.2f);
-            var stone = new Rgba(0.16f, 0.16f, 0.2f, 0.95f);
-            var edge = ink.Mix(new Rgba(1f, 1f, 1f), 0.15f);
-            Circle(c + new V2(0f, 26f * k), 56f * k, ink.WithAlpha(0.05f + 0.04f * pulse), 28);  // the glow on the floor
-            Arc(c + new V2(0f, 28f * k), Relics.TakeReach * k, 2f, ink.WithAlpha(0.25f + 0.2f * pulse), 28);  // walk up to it
-            // base slab, shaft, top plate
-            FillRect(c.X - 30f * k, c.Y + 34f * k, 60f * k, 10f * k, stone);
-            NodeFrame(c.X - 30f * k, c.Y + 34f * k, 60f * k, 10f * k, 2f, edge.WithAlpha(0.7f));
-            SetColor(stone);
-            Quad(new V2(c.X - 14f * k, c.Y + 34f * k), new V2(c.X + 14f * k, c.Y + 34f * k), new V2(c.X + 10f * k, c.Y + 12f * k), new V2(c.X - 10f * k, c.Y + 12f * k));
-            Line(new V2(c.X - 14f * k, c.Y + 34f * k), new V2(c.X - 10f * k, c.Y + 12f * k), 2f, edge.WithAlpha(0.6f));
-            Line(new V2(c.X + 14f * k, c.Y + 34f * k), new V2(c.X + 10f * k, c.Y + 12f * k), 2f, edge.WithAlpha(0.6f));
-            FillRect(c.X - 22f * k, c.Y + 4f * k, 44f * k, 8f * k, stone);
-            NodeFrame(c.X - 22f * k, c.Y + 4f * k, 44f * k, 8f * k, 2f, edge.WithAlpha(0.9f));
-            FillRect(c.X - 20f * k, c.Y + 4f * k, 40f * k, 2.5f * k, ink.WithAlpha(0.5f + 0.3f * pulse));  // the lit plate
-            // beam up from the plate
-            FillRect(c.X - 5f * k, c.Y - 36f * k, 10f * k, 40f * k, ink.WithAlpha(0.08f + 0.05f * pulse));
-            for (int i = 0; i < 4; i++)  // motes rising
-            {
-                float ph = (t * 0.5f + i * 0.25f) % 1f;
-                Circle(c + new V2(Mathf.Sin(t * 1.3f + i * 1.9f) * 14f * k, (2f - ph * 44f) * k), 1.8f * k, ink.WithAlpha(0.7f * (1f - ph)), 6);
-            }
-            // the artefact, floating and turning
-            V2 at = c + new V2(0f, -26f * k + Mathf.Sin(t * 2.4f) * 4f * k);
-            Circle(at, 26f * k, ink.WithAlpha(0.10f + 0.05f * pulse), 20);
-            Arc(at, 24f * k, 1.5f, ink.WithAlpha(0.45f), 24, t * 0.9f, 1.6f);
-            Arc(at, 24f * k, 1.5f, ink.WithAlpha(0.45f), 24, t * 0.9f + MathX.Pi, 1.6f);
+            V2 at = SlatePedestal(c, t, k, ink, ink, pulse, false, 1f);
             if (shape >= 0)
-                RelicGlyph(at, k, shape, ink, Mathf.Sin(t * 1.2f));
+                RelicGlyph(at, k * 0.75f, shape, ink, Mathf.Sin(t * 1.2f));
         }
 
         V2 rgC; float rgK, rgSx; Rgba rgCol;

@@ -374,8 +374,8 @@ namespace Arena
             if (!p.Open)
             {
                 float pulse = 0.5f + 0.5f * Mathf.Sin(t * 3f);
-                if (!fxOn)
-                    Circle(c, hw + 14f + 4f * pulse, kindInk.WithAlpha(0.08f + 0.06f * pulse), 28);
+                if (!fxOn)  // (the hologram lights the floor itself, ChestLooks.cs)
+                    GradDisc(c, hw + 70f + 8f * pulse, kindInk.WithAlpha(0.13f + 0.05f * pulse), kindInk.WithAlpha(0f), 32);
                 for (int k = 0; k < 4; k++)
                 {
                     float f = MathX.Fmod(t * 0.7f + k * 0.25f, 1f);
@@ -394,46 +394,57 @@ namespace Arena
                     DrawChestLook(c, a, t, p.Chest, p.Open, p.OpenT);  // ChestLooks.cs
                 return;
             }
-            // Plain: wood with trim in its kind's ink, and its emblem on the lock plate.
-            var wood = new Rgba(0.5f, 0.28f, 0.14f, a);
-            var gold = (p.Chest == ChestKind.Gold ? PropGold : kindInk).WithAlpha(a);
-            var goldDark = gold.Darkened(0.25f);
+            DrawPlainChest(p, c, a, t, hw, hh, kindInk);  // Plain: the Slate slab
+        }
+
+        /// A chest with Visual effects off (the Slate slab, owner's pick, Dec 2026): a dark slab with a lighter lid, one crisp outline and
+        /// seam in its kind's ink, and its emblem on a framed slab plate; open, the lid stands up behind it, it's lit from inside and the
+        /// light pours up (ChestLooks.cs ChestLight), with the same burst as with Visual effects on.
+        void DrawPlainChest(Prop p, V2 c, float a, float t, float hw, float hh, Rgba ink)
+        {
+            var body = PickupSlab.WithAlpha(a);
+            var lidCol = new Rgba(0.12f, 0.14f, 0.17f, a);
+            var col = ink.WithAlpha(a);
+            float seam = c.Y - hh + hh * 0.85f;
             if (p.Open)
             {
-                // Open: the lid stands up behind it, the inside glows, and light pours up out of it.
-                float k = Mathf.Clamp01(p.OpenT / 0.25f);
-                FillRect(c.X - hw, c.Y - hh - 18f * k, hw * 2f, hh * 0.9f, wood.Darkened(0.2f));
-                FillRect(c.X - hw, c.Y - hh - 18f * k, hw * 2f, 3f, gold);
-                FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, wood);
-                FillRect(c.X - hw + 5f, c.Y - hh + 4f, hw * 2f - 10f, hh - 2f, kindInk.Mix(new Rgba(1f, 1f, 1f), 0.35f).WithAlpha(0.85f * a));
-                for (int i = 0; i < 4; i++)
+                float k = Mathf.Clamp01(p.OpenT / 0.25f), ly = c.Y - hh - 18f * k, lh = hh * 0.9f;
+                FillRect(c.X - hw, ly, hw * 2f, lh, lidCol);  // the lid, standing up behind
+                SlateLine(new V2(c.X - hw, ly), new V2(c.X + hw, ly), 1.2f, col.WithAlpha(0.7f * a));
+                SlateLine(new V2(c.X + hw, ly), new V2(c.X + hw, ly + lh), 1.2f, col.WithAlpha(0.7f * a));
+                SlateLine(new V2(c.X - hw, ly + lh), new V2(c.X - hw, ly), 1.2f, col.WithAlpha(0.7f * a));
+                FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, body);
+                if (p.OpenT < 2.5f)
                 {
-                    float w = hw * (1.1f - i * 0.22f), up = 70f + i * 20f;
-                    SetColor(kindInk.Mix(new Rgba(1f, 1f, 1f), 0.3f).WithAlpha(0.1f * a));
-                    Quad(new V2(c.X - hw * 0.8f, c.Y - hh + 4f), new V2(c.X + hw * 0.8f, c.Y - hh + 4f), new V2(c.X + w, c.Y - hh - up), new V2(c.X - w, c.Y - hh - up));
+                    float glow = ChestLightK(p.OpenT);
+                    GradQuad(new V2(c.X - hw + 3f, c.Y - hh + 2f), new V2(c.X + hw - 3f, c.Y - hh + 2f), new V2(c.X + hw - 3f, c.Y + hh * 0.4f),
+                        new V2(c.X - hw + 3f, c.Y + hh * 0.4f), ink.Mix(new Rgba(1f, 1f, 1f), 0.5f).WithAlpha(0.75f * glow * a), ink.WithAlpha(0.05f * glow * a));
+                    ChestLight(c, hw, hh, ink, p.OpenT, a);
                 }
             }
             else
             {
-                FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, wood);
-                FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 0.85f, wood.Mix(new Rgba(0.75f, 0.48f, 0.25f), 0.35f));  // the lid
-                FillRect(c.X - hw, c.Y - hh + hh * 0.85f - 1.5f, hw * 2f, 3f, goldDark);  // its seam
+                FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, body);
+                FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 0.85f, lidCol);  // the lid
+                SlateLine(new V2(c.X - hw, seam), new V2(c.X + hw, seam), 1.5f, col);
             }
-            // Gold trim: the rim and two bands, and the lock.
-            FillRect(c.X - hw, c.Y - hh, hw * 2f, 3f, gold);
-            FillRect(c.X - hw, c.Y + hh - 3f, hw * 2f, 3f, goldDark);
-            FillRect(c.X - hw, c.Y - hh, 3f, hh * 2f, gold);
-            FillRect(c.X + hw - 3f, c.Y - hh, 3f, hh * 2f, goldDark);
-            FillRect(c.X - hw * 0.55f - 2.5f, c.Y - hh, 5f, hh * 2f, gold);
-            FillRect(c.X + hw * 0.55f - 2.5f, c.Y - hh, 5f, hh * 2f, gold);
+            // One crisp outline in its kind's ink.
+            SlateLine(new V2(c.X - hw, c.Y - hh), new V2(c.X + hw, c.Y - hh), 1.5f, col);
+            SlateLine(new V2(c.X + hw, c.Y - hh), new V2(c.X + hw, c.Y + hh), 1.5f, col);
+            SlateLine(new V2(c.X + hw, c.Y + hh), new V2(c.X - hw, c.Y + hh), 1.5f, col);
+            SlateLine(new V2(c.X - hw, c.Y + hh), new V2(c.X - hw, c.Y - hh), 1.5f, col);
             if (!p.Open)
             {
-                FillRect(c.X - 8f, c.Y - 6f, 16f, 16f, gold);
-                FillRect(c.X - 6.5f, c.Y - 4.5f, 13f, 13f, new Rgba(0.16f, 0.1f, 0.05f, a));
-                ChestEmblem(p.Chest, c + new V2(0f, 2f), 0.8f, gold, gold.Mix(new Rgba(1f, 1f, 1f), 0.4f), a);
+                V2 m = c + new V2(0f, 1f);
+                FillRect(m.X - 11f, m.Y - 11f, 22f, 22f, PickupSlab.WithAlpha(a));
+                SlateLine(m + new V2(-11f, -11f), m + new V2(11f, -11f), 1.2f, col);
+                SlateLine(m + new V2(11f, -11f), m + new V2(11f, 11f), 1.2f, col);
+                SlateLine(m + new V2(11f, 11f), m + new V2(-11f, 11f), 1.2f, col);
+                SlateLine(m + new V2(-11f, 11f), m + new V2(-11f, -11f), 1.2f, col);
+                ChestEmblem(p.Chest, m, 1.25f, col, ink.Mix(new Rgba(1f, 1f, 1f), 0.6f).WithAlpha(a), a);
             }
-            if (p.Open)
-                DrawOpeningFx(c, t, p.OpenT, p.Chest, a);  // the burst, as with Visual effects on (NodeLook.cs)
+            else
+                DrawOpeningFx(c, t, p.OpenT, p.Chest, a);
         }
 
         /// Your chest item (nobody else sees theirs): a card spinning on the spot above a ring, in a beam of its

@@ -112,11 +112,8 @@ namespace Arena
                     float a = IntroCardsAt + Mathf.Min(i, 5) * IntroCardGap, f = EaseOut(Seg(IntroElapsed, a, a + IntroCardFly));
                     if (f > 0f)
                         DrawCardInFlight(home, slot, i, f, Mathf.Min(1f, f * 3f), () => DrawUpgradeCard(me, i, u, new Rect(slot.x, slot.y - (selected ? 8f : hover ? 3f : 0f), slot.width, slot.height), true, selected, hover, now));
-                    if (!opening && Ui.HitArea(slot) && selectedCard != i)
-                    {
-                        selectedCard = i;
-                        pickKey = 0;
-                    }
+                    if (!opening && Ui.HitArea(slot))
+                        ClickPickCard(i);
                 }
                 by = top + rows * ch + (rows - 1) * gw + 20f;
             }
@@ -139,11 +136,8 @@ namespace Arena
                             else
                                 DrawTrophyCard(me, i, u, slot, selected, selectedCard >= 0 && !selected, hover, now);
                         });
-                    if (!opening && Ui.HitArea(slot) && selectedCard != i)
-                    {
-                        selectedCard = i;
-                        pickKey = 0;
-                    }
+                    if (!opening && Ui.HitArea(slot))
+                        ClickPickCard(i);
                 }
                 by = top + cardH + TNum("pick.keys.gap", 28f, 0f, 200f);
             }
@@ -232,6 +226,32 @@ namespace Arena
             GUI.enabled = wasEnabled;
             Ui.Alpha = 1f;
             GUI.color = oldRowColor;
+        }
+
+        int lastCardClick = -1;      // the card last clicked in the picker, and when (unscaled), for a double click
+        float lastCardClickAt = -99f;
+        const float CardDoubleClick = 0.4f;
+
+        /// A click on offered card i: the first picks it, a second on the same card within CardDoubleClick takes it.
+        void ClickPickCard(int i)
+        {
+            float now = Time.unscaledTime;
+            bool twice = lastCardClick == i && selectedCard == i && now - lastCardClickAt <= CardDoubleClick;
+            lastCardClick = i;
+            lastCardClickAt = now;
+            if (twice)
+            {
+                lastCardClick = -1;
+                var me = game.Me;
+                if (me != null && me.Offer != null && i < me.Offer.Length && (!me.OfferCards || game.BossCardUsable(me, me.Offer[i])))
+                    ConfirmPick();
+                return;
+            }
+            if (selectedCard != i)
+            {
+                selectedCard = i;
+                pickKey = 0;
+            }
         }
 
         float keySwitch, keySwitchVel;              // 0 = no key switch, 1 = out between the buttons (a spring, so it overshoots a little)

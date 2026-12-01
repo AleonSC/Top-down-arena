@@ -2,7 +2,7 @@ namespace Arena
 {
     /// Every weapon Alt id: the kind byte of Msg.WeaponDash (LocalWeaponDash / HostWeaponDash, Ninja.cs). This is the one
     /// registry of taken numbers. The values go over the network, so never renumber one; a new Alt takes the next free
-    /// number (43 is free: it was the Strider; the next new one is 84). The "classes" sim test (WeaponAltIdsTest,
+    /// number (43 is free: it was the Strider; the next new one is 102). The "classes" sim test (WeaponAltIdsTest,
     /// Tools/SimTest/Tests/Classes.cs) fails on a repeated value.
     public static class WeaponAlt
     {
@@ -12,7 +12,7 @@ namespace Arena
         public const byte Recall = 4;             // Shuriken: the stars come back
         public const byte KatanaStance = 5;       // Katana: stance
         public const byte Shove = 6;              // Bo Staff: shove
-        public const byte Jab = 7;                // Quarterstaff: jab
+        public const byte Beam = 7;               // Quarterstaff: the Lighthouse
         public const byte WhirlOff = 10;          // Kusarigama: whirl off
         public const byte HammerSlam = 11;        // Storm Hammer: slam
         public const byte Lance = 12;             // Lightbringer: lance
@@ -87,5 +87,22 @@ namespace Arena
         public const byte GrimoireHold = 82;      // Grimoire: hold the open page, or let it go (Grimoire.cs)
         public const byte Frenzy = 83;            // Bear Totem: Frenzy (BearClaws.cs)
         public const byte Grapple = 84;           // the Grapple card, on the Dodge key (Grapple.cs)
+        public const byte MagDump = 85;           // Burst SMG: Mag Dump (SoldierElementAlts.cs)
+        public const byte Flare = 86;             // Radiant Orb: Flare (SoldierElementAlts.cs)
+        public const byte StormRod = 87;          // Chain Light: Storm Rod (SoldierElementAlts.cs)
+        public const byte Rally = 88;             // Golem Staff: Rally (SummonerAlts.cs)
+        public const byte Bloom = 89;             // Sprite Staff: Bloom (SummonerAlts.cs)
+        public const byte Replant = 90;           // Treant Rod: Replant (SummonerAlts.cs)
+        public const byte WispNova = 91;          // Wisp Lantern: Nova (SummonerAlts.cs)
+        public const byte Sacrifice = 92;         // Imp Caller: Sacrifice (SummonerAlts.cs)
+        public const byte SpiritGale = 93;        // Spirit Fan: Spirit Gale (NinjaEngineerAlts.cs)
+        public const byte BurstPool = 94;         // Gore Mortar: Burst Pool (HemomancerAlts.cs)
+        public const byte Reel = 95;              // Leech Tendrils: Reel (HemomancerAlts.cs)
+        public const byte BloodBond = 96;         // Transfusion Darts: Blood Bond (HemomancerAlts.cs)
+        public const byte Outpour = 97;           // Sanguine Orb: Outpour (HemomancerAlts.cs)
+        public const byte VeinSnap = 98;          // Vein Tether: Snap (HemomancerAlts.cs)
+        public const byte Ram = 99;               // Iron Fist: Ram (NinjaEngineerAlts.cs)
+        public const byte Triage = 100;           // Stasis Gun: Triage (NinjaEngineerAlts.cs)
+        public const byte Overdrive = 101;        // Vector Blade: Overdrive (NinjaEngineerAlts.cs)
     }
 }

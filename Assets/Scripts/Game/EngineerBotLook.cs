@@ -6,7 +6,7 @@ namespace Arena
     ///   the robots (MinionKind.TankBot / MedicBot / AssaultBot): the Engineer's own model in look 3 (steel plating, a power cell,
     ///     a steel hard hat with a cyan visor, its role's stripe and an antenna), holding a rivet gun; Wind 2-3 builds it in (a cyan
     ///     scan ring), Wind 0-1 is its recoil; a sent robot shows a dashed line and the lock reticle on its target; the Medic Bot a
-    ///     soft green ring where it heals;
+    ///     soft green ring where it heals; the Alts' states on it (Stacks' other bits) are drawn by NinjaEngineerAltsLook.cs;
     ///   the held tools: the Iron Fist (a steel gauntlet that punches out), the Stasis Gun (an emitter that glows while held), the
     ///     Vector Blade (a cyan-edged blade that sweeps across);
     ///   the stasis field (ZoneKind.Stasis): frost-blue rings and a hex lattice at the cursor, ticking hands on the enemies held;
@@ -22,7 +22,7 @@ namespace Arena
         {
             var d = m.Def;
             Enemy target = null;
-            if (m.Stacks == 1 && m.LinkTo != 0)
+            if ((m.Stacks & 1) != 0 && m.LinkTo != 0)
                 game.Enemies.TryGetValue(m.LinkTo, out target);
             if (target != null)
             {
@@ -38,7 +38,9 @@ namespace Arena
             }
             float recoil = m.Wind < 2f ? m.Wind : 0f;
             float r = d.Radius * 0.95f;
+            DrawBotAltUnder(m, t);  // Overdrive's heat, Bulldoze's charge, Triage's dash (NinjaEngineerAltsLook.cs)
             DrawEngineerModel(m.Disp, m.Aim, r, 3, t, recoil, build, 0f, BotRole(m.Kind));
+            DrawBotAltOver(m, t);
             if (build < 1f)  // building: a cyan scan ring sweeps over it as it appears
             {
                 Arc(m.Disp, r * 1.6f, 2f, EngInk.WithAlpha(0.8f), 32, t * 5f, MathX.Tau * build);

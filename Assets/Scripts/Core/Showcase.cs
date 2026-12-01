@@ -141,7 +141,7 @@ namespace Arena
                     : shown == AbilityId.BloodGarden ? Game.BgFlyMax + Game.BgLife + 1.5f  // (the saplings wither before the next)
                     : shown == AbilityId.BloodRitual ? Game.RitInscribe + Game.RitOpen + Game.RitFlood + Game.RitClose + 1.5f  // (the imps fly home before the next)
                     : shown == AbilityId.BonePhalanx ? Game.PhalanxLife(Game.PhalanxCount) + 1.2f : UltimateEvery;  // (the line marches and crumbles before the next)
-                allies = TargetsAlly(shown) || ShowcaseAlt.NeedsAlly(Defs.Weapon(role, kit, weapon).Id)
+                allies = TargetsAlly(shown) || ShowcaseAlt.NeedsAlly(Defs.Weapon(role, kit, weapon).Id) && (Defs.Weapon(role, kit, weapon).Id != WeaponId.TransfusionDarts || AltFire)  // (Blood Bond's teammate: only on ALT FIRE)
                     || Defs.Weapon(role, kit, weapon).Id == WeaponId.AcupunctureNeedles && !demo;  // (its Fire heals teammates: AcupunctureNeedles.cs)
                 reviveDemo = allies && (shown == AbilityId.MendPulse || RevivesAlly(shown));
                 prepped = false;

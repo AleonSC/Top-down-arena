@@ -358,6 +358,11 @@ namespace Arena
                     Tri(b.Pos + dir * 7f, b.Pos + side * 3f, b.Pos - side * 3f);
                     break;
                 default:  // GustShot: soft puffs of air
+                    if (b.AngVel == Game.SgShotSpin)
+                    {
+                        DrawGaleShot(b, t);  // a shot the Spirit Gale turned (NinjaEngineerAltsLook.cs)
+                        break;
+                    }
                     Circle(b.Pos, b.Radius, c.WithAlpha(0.18f), 12);
                     Arc(b.Pos, b.Radius * 0.7f, 1.5f, c.WithAlpha(0.45f), 10, b.Vel.Angle + t * 8f, 2f);
                     break;

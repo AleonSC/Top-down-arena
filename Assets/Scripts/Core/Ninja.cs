@@ -293,8 +293,8 @@ namespace Arena
             // Healer
             new WeaponDef { Id = WeaponId.AcupunctureNeedles, BotAlt = AcupunctureNeedlesBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0, Speed = 900f, Life = 0.8f, Damage = 10f, ExtraDesc = "+1 healing needle, fanned out, and +1 Bloodletting needle", Name = "Acupuncture Needles", FireInterval = 0.18f, Sound = Sfx.NeedleFlick,
                 Desc = "Primary Fire: Fast needles that fly through enemies and stick in hurt teammates, healing over time. Five open the meridian for a burst of healing.\n\nAlternative Fire: Bloodletting, three needles that cut and bleed enemies. Five in one enemy burst at the pressure point; a dying enemy's needles fly back to heal the most hurt teammate." },
-            new WeaponDef { Id = WeaponId.SpiritFan, Range = StreamRange, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 0.3f, Damage = 6f, Grow = 0.25f, ExtraDesc = "+25% reach and +1 HP healed", Name = "Spirit Fan", FireInterval = 0.4f, Sound = Sfx.SpiritFanGust,
-                Desc = "Primary Fire: A short gust that heals allies and pushes small bullets back." },
+            new WeaponDef { Id = WeaponId.SpiritFan, Range = StreamRange, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1, Speed = 420f, Life = 0.3f, Damage = 6f, Grow = 0.25f, ExtraDesc = "+25% reach and +1 HP healed", Name = "Spirit Fan", FireInterval = 0.4f, Sound = Sfx.SpiritFanGust, BotAlt = SpiritFanBotAlt,
+                Desc = "Primary Fire: A short gust that heals allies and pushes small bullets back.\n\nAlternative Fire: Spirit Gale, one big gust in front of you: enemy bullets in it turn into your own shots flying outward, enemies are shoved back and allies in it are healed 10 (6 s cooldown)." },
             new WeaponDef { Id = WeaponId.Ofuda, Range = (g, p, w, x) => p.Def.BodyR + TalismanRange * PierceReach(p), BotAlt = OfudaBotAlt, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2, Speed = 380f, Life = 1.1f, Damage = 45f, ExtraDesc = "+1 talisman and +1 Blast Ofuda, fanned out", Name = "Ofuda", FireInterval = 0.45f, Sound = Sfx.OfudaThrow,
                 Desc = "Primary Fire: Healing Talisman: a paper charm that bends toward a hurt teammate at the end of its flight, heals them and bursts, healing teammates near, shoving enemies back and erasing small bullets.\n\nAlternative Fire: Blast Ofuda: a charm that flies straight, sticks to the enemy it hits and blows up; one that misses lands and blows up a moment later.",
                 AreaDesc = "the talisman's burst and the Blast Ofuda's blast 25% wider" },
@@ -917,7 +917,7 @@ namespace Arena
         static readonly Rgba Steel = new Rgba(0.75f, 0.78f, 0.85f);
 
         // Local: this machine's player's weapon dashes.
-        float reelCd, staffJabLocalCd, twinNadeLocalCd, fumaSwitchLocalCd;
+        float reelCd, twinNadeLocalCd, fumaSwitchLocalCd;
         bool wasWeaponAction;
 
         /// Your own game, every tick: weapon secondaries go on the weapon-action key (Keybinds, Left Alt by default;
@@ -926,7 +926,6 @@ namespace Arena
         void LocalWeaponDash(Player me, V2 move, V2 aimAt, bool weaponAction, float dt)
         {
             reelCd -= dt;
-            staffJabLocalCd -= dt;
             twinNadeLocalCd -= dt;
             bool pressed = weaponAction && !wasWeaponAction, released = !weaponAction && wasWeaponAction;
             wasWeaponAction = weaponAction;
@@ -938,7 +937,7 @@ namespace Arena
             LocalLanceStep(me, dt);  // the Lance's steps forward (Lance.cs)
             if (LocalLanceHook(me, aimAt, pressed))
                 return;  // the Lance's Hook & Haul (Lance.cs)
-            if (LocalHalberd(me, aimAt, pressed, released))
+            if (LocalHalberd(me, aimAt, pressed, released, dt))
                 return;  // the Halberd's Ground Rend, held (Halberd.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
                 return;  // the Bulwark Barrier's Brace, held, and its bash and steps moving you (BulwarkBarrier.cs)
@@ -957,6 +956,8 @@ namespace Arena
                 return;  // the Bumble Remote's Swarm Burst (BumbleRemote.cs)
             if (LocalRivetFan(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Rivet Gun's Rivet Fan (RivetGun.cs)
+            if (LocalLateAlts(me, aimAt, weaponAction, pressed && !me.Downed && me.StunT <= 0f, released, dt))
+                return;  // the Alts of the weapons that had none (LateAlts.cs)
             if (LocalBallSwirl(me, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the balls' Swirl (BallCharge.cs)
             if (SacOn(me))
@@ -1232,20 +1233,8 @@ namespace Arena
                 }
                 return;
             }
-            if (me.Weapon.Id == WeaponId.Quarterstaff && weaponAction && staffJabLocalCd <= 0f && me.StaffStacks > 0)
-            {
-                staffJabLocalCd = StaffJabCd;  // (held, the key jabs again as soon as the host would let it)
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Jab, aimAt);  // no move: the jab lands where you stand, along your aim
-                else
-                {
-                    var jw = Proto.Begin(Msg.WeaponDash);
-                    jw.Write(WeaponAlt.Jab);
-                    jw.Write(aimAt);
-                    session.SendToHost(Proto.End(jw));
-                }
-                return;
-            }
+            if (me.Weapon.Id == WeaponId.Quarterstaff)
+                LocalStaffKey(me, weaponAction, aimAt, dt);  // the Lighthouse, with full Radiance (Quarterstaff.cs)
         }
 
         /// Host: a player's weapon-action key did something (a blink, a recall, a shove, a jab, a guard or whirl going up or down, a Twin Fang).
@@ -1282,6 +1271,8 @@ namespace Arena
                 return;
             }
             var w = p.Weapon;
+            if (HostLateAlts(p, kind, target))
+                return;  // the Alts of the weapons that had none (LateAlts.cs)
             if (HostArcanistDash(p, kind))
                 return;  // Shard Guard and the blades' recall (Arcanist.cs)
             if (HostTessenDash(p, kind))
@@ -1563,9 +1554,9 @@ namespace Arena
                 HostTwinGrenade(p, target);  // (target: where they were aiming; TwinGrenades.cs)
                 return;
             }
-            if (kind == WeaponAlt.Jab)
+            if (kind == WeaponAlt.Beam)
             {
-                HostStaffJab(p, target);  // (target: where they were aiming)
+                HostLighthouse(p, target);  // (target: where they were aiming; Quarterstaff.cs)
                 return;
             }
             if (kind == WeaponAlt.Shove)

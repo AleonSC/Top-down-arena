@@ -268,6 +268,7 @@ namespace Arena
                 if (!PvHidesMe(p))  // (first person: your own auras would fill the screen, Views/Projection)
                     DrawPlayerAuras(p, t);
             DrawStoneCracks();  // the Stonespear's slams (StonespearLook.cs)
+            DrawStaffFloor(t);  // the Quarterstaff's Slam marks and Lighthouse runes (QuarterstaffLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind < Defs.SmallShot)
                 {
@@ -438,7 +439,7 @@ namespace Arena
                     DrawRapierIdle(p, t);  // the Rapier held at the ready (MeleeLooks.cs)
                     DrawKatanaIdle(p, t);  // the Katana held at the ready (KatanaLook.cs)
                     DrawGreatswordIdle(p, t);  // the Greatsword held at the ready (GreatswordLook.cs)
-                    DrawQuarterstaffIdle(p, t);  // the Quarterstaff held at the ready (QuarterstaffLook.cs)
+                    DrawQuarterstaff(p, t);  // the Quarterstaff held, swung and planted (QuarterstaffLook.cs)
                     DrawBoStaffIdle(p, t);  // the Bo Staff held at the ready (BoStaffLook.cs)
                     DrawMeleeHeldIdle(p);  // the Kusarigama and Blood Lash held at the ready (MeleeLooks.cs)
                     DrawTwinIdle(p, t);  // the Twin Blades' sabres held at the ready (TwinBladesLook.cs)

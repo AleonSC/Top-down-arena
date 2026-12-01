@@ -83,6 +83,7 @@ namespace Arena
             d[(int)FxKind.Airstrike] = (fx, f, t) => DrawAirstrikeFx(fx);  // AirstrikeLook.cs
             d[(int)FxKind.BsBlow] = (fx, f, t) => DrawBsBlowFx(fx);  // BloodBrawlerLook.cs
             d[(int)FxKind.EmbolusBlast] = (fx, f, t) => DrawEmbolusBlastFx(fx);  // EmbolusLook.cs
+            d[(int)FxKind.HemoAlt] = DrawHemoAltFx;  // HemomancerAltsLook.cs
             d[(int)FxKind.NeedleSwarm] = (fx, f, t) => DrawNeedleSwarmFx(fx, f);  // NeedleSwarmLook.cs
             d[(int)FxKind.TalismanBurst] = (fx, f, t) => DrawTalismanBurstFx(fx, f);  // OfudaLook.cs
             d[(int)FxKind.NeedleBurst] = (fx, f, t) => DrawNeedleBurstFx(fx, f);  // AcupunctureLook.cs
@@ -95,6 +96,7 @@ namespace Arena
             d[(int)FxKind.DragonFangBite] = (fx, f, t) => DrawDragonFangFx(fx, f);  // DragonFangLook.cs
             d[(int)FxKind.BeeSting] = (fx, f, t) => DrawBeeStingFx(fx, t);  // HoneybeeLook.cs
             d[(int)FxKind.WyvernSlam] = (fx, f, t) => DrawWyvernSlamFx(fx);  // WyvernStaffLook.cs
+            SummonerAltFxDraws(d);  // the Summoner's late Alts (SummonerAltsLook.cs)
             d[(int)FxKind.BumbleBurst] = (fx, f, t) => DrawBumbleBurstFx(fx);  // BumbleRemoteLook.cs
             d[(int)FxKind.HoneyHarvest] = (fx, f, t) => DrawHoneyHarvestFx(fx);  // HoneybeeLook.cs
             d[(int)FxKind.WindWave] = (fx, f, t) => DrawWindWave(fx);  // WindClashLook.cs
@@ -193,6 +195,10 @@ namespace Arena
             d[(int)FxKind.Cauterize] = (fx, f, t) => DrawCauterizeFx(fx);  // CauterizeLook.cs
             d[(int)FxKind.BreachSmash] = (fx, f, t) => DrawBreachFx(fx);  // EngineerLook.cs
             d[(int)FxKind.FistShove] = (fx, f, t) => DrawFistShoveFx(fx, f);  // EngineerBotLook.cs
+            d[(int)FxKind.SpiritGale] = (fx, f, t) => DrawSpiritGaleFx(fx);  // NinjaEngineerAltsLook.cs
+            d[(int)FxKind.BotRam] = (fx, f, t) => DrawBotRamFx(fx, f);
+            d[(int)FxKind.BotTriage] = (fx, f, t) => DrawBotTriageFx(fx, f);
+            d[(int)FxKind.BotOverdrive] = (fx, f, t) => DrawBotOverdriveFx(fx, f);
             d[(int)FxKind.RodBolt] = (fx, f, t) => DrawRodBoltFx(fx);  // LightningRodLook.cs
             d[(int)FxKind.RodArc] = (fx, f, t) => DrawRodArcFx(fx);
             d[(int)FxKind.RodGround] = DrawFxRodGround;
@@ -229,6 +235,8 @@ namespace Arena
             d[(int)FxKind.ShadowStep] = (fx, f, t) => DrawShadowStepFx(fx);  // ShadowStepLook.cs
             d[(int)FxKind.LeapSlam] = (fx, f, t) => DrawLeapSlamFx(fx);  // LeapSlamLook.cs
             d[(int)FxKind.LightCone] = (fx, f, t) => DrawLightConeFx(fx, f, t);
+            d[(int)FxKind.ChainRod] = (fx, f, t) => DrawChainRodFx(fx, t);  // Chain Light's Storm Rod (RodFlareLook.cs)
+            d[(int)FxKind.RadiantFlare] = (fx, f, t) => DrawRadiantFlareFx(fx, t);  // the Radiant Orb's Flare (RodFlareLook.cs)
             d[(int)FxKind.BoneSwing] = (fx, f, t) => { };  // drawn with its swinger (DrawBoneGuard, BoneGuardLook.cs)
             d[(int)FxKind.BoneRise] = (fx, f, t) => DrawBoneRiseFx(fx, f, t);  // BoneGuardLook.cs
             d[(int)FxKind.BoneCrumble] = (fx, f, t) => DrawBoneCrumbleFx(fx, f, t);
@@ -241,6 +249,8 @@ namespace Arena
             d[(int)FxKind.IonTrail] = (fx, f, t) => DrawIonTrailFx(fx);
             d[(int)FxKind.RailBeam] = (fx, f, t) => DrawRailBeamFx(fx);  // RailBeamLook.cs
             d[(int)FxKind.HeatDump] = (fx, f, t) => DrawHeatDumpFx(fx);
+            d[(int)FxKind.MagDump] = (fx, f, t) => DrawMagDumpFx(fx);  // the Burst SMG's Mag Dump and overheat (SmgDumpLook.cs)
+            d[(int)FxKind.SmgOverheat] = (fx, f, t) => DrawSmgOverheatFx(fx);
             d[(int)FxKind.SteelWall] = (fx, f, t) => DrawSteelWallFx(fx, f);
             d[(int)FxKind.GreatRend] = (fx, f, t) => DrawGreatRendFx(fx, f);  // GreatswordLook.cs
             d[(int)FxKind.TwinStep] = (fx, f, t) => DrawTwinStepFx(fx);  // TwinBladesLook.cs

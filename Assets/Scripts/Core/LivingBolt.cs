@@ -6,17 +6,17 @@ namespace Arena
     /// Living Bolt: the DPS Elementalist's second ultimate (lobby key 1 of the Ultimate row; Bullet Rain stays the default).
     /// From the mockup (claude.ai artifact "Living Bolt"):
     ///   - Channel (BoltChannel s): arcs gather onto you; you can't move or attack.
-    ///   - Electrified (BoltTime s): your weapon is put away and Fire is the dash. Each click blinks you to the cursor (up to
-    ///     BoltRange px; walls and props stop it short, as the Blink), as often as you like with only BoltLock s between dashes.
-    ///     You can't be hurt for the blink (BoltInvuln s).
+    ///   - Electrified (BoltTime s): your weapon is put away and Fire is the dash. Each click streaks you to the cursor in
+    ///     BoltTravel s (up to BoltRange px; walls and props stop it short, as the Blink), as often as you like with only BoltLock
+    ///     s between dashes. You can't be hurt for the dash (BoltInvuln s).
     ///   - Shock: every enemy within BoltWidth px of the path (plus its size) takes BoltDamage and a BoltStun s stun (heavies and
-    ///     bosses: the damage only). It's lightning: wet enemies arc on (WetArcs).
+    ///     bosses: the damage only) as you pass it (BoltShockQueue). It's lightning: wet enemies arc on (WetArcs).
     ///   - Residue: each path stays live (ZoneKind.StaticResidue, one lane a dash) for ResidueTime s: ResidueDps a second to
     ///     enemies touching it, ticked every ResidueTick s (an enemy on several lanes of one player's is hurt once a tick).
     ///   - Discharge: when the time runs out, DischargeDamage to every enemy within DischargeRadius px of you. Going down, the
     ///     wave ending or the slot changing ends it at once, with no discharge.
     /// All damage scales by your damage. Mastered: BoltTimeMastered s, and the residue stays ResidueTimeMastered s.
-    /// Like the Blink, your own game moves you (LocalLivingBolt) and sends Msg.WeaponDash (WeaponAlt.Bolt) to the host, which shocks
+    /// Like the Blink, your own game moves you (LocalLivingBolt, eased over BoltTravel s) and sends Msg.WeaponDash (WeaponAlt.Bolt) to the host, which shocks
     /// along the path from where it last had you (HostBoltDash).
     /// Replicated: Player.BoltT (time left, the channel included; 0 = off) and BoltAge (seconds since the cast); the residue is
     /// a zone (Pos its middle, Aim its heading, Radius half its length). FxKind.LivingBolt is one dash; the shocks are
@@ -28,7 +28,8 @@ namespace Arena
         public const float BoltWidth = 30f, BoltDamage = 40f, BoltStun = 0.3f;
         public const float ResidueTime = 3f, ResidueTimeMastered = 5f, ResidueDps = 12f, ResidueTick = 0.25f, ResidueWidth = 14f;
         public const float DischargeRadius = 130f, DischargeDamage = 60f;
-        public const float BoltDashFx = 0.35f;     // a dash's look: the bolt and its afterimages fade out over this
+        public const float BoltTravel = 0.09f;     // a dash streaks you along its path in this long (eased out: fast off the mark)
+        public const float BoltDashFx = 0.4f;      // a dash's look: the streak, the lit path and the landing burst fade out over this
         const float BoltSlack = 80f;               // the host lets a dash run this much past its reach (where it had you lags a little)
         public static readonly Rgba BoltCyan = new Rgba(0.5f, 0.91f, 1f), BoltViolet = new Rgba(0.79f, 0.65f, 1f);
         public static readonly Rgba BoltWhite = new Rgba(0.96f, 0.99f, 1f), BoltGold = new Rgba(1f, 0.79f, 0.29f);
@@ -106,12 +107,51 @@ namespace Arena
             BroadcastFx(FxKind.Ring, p.Pos, BoltGold, DischargeRadius, 0.4f, Sfx.BoltDischarge);
         }
 
+        /// How far along its path a dash is `secs` into its travel, 0..1 (eased out). The look draws the streak's head with it.
+        public static float BoltHeadAt(float secs)
+        {
+            float k = Math.Max(0f, Math.Min(1f, secs / BoltTravel));
+            return 1f - (1f - k) * (1f - k);
+        }
+
+        /// The seconds into a dash's travel at which its head is `u` (0..1) along the path: BoltHeadAt's inverse.
+        static float BoltTimeAt(float u) => (1f - (float)Math.Sqrt(Math.Max(0f, 1f - Math.Min(1f, u)))) * BoltTravel;
+
+        /// A shock waiting for the streak to reach its enemy (HostBoltDash queues it, TickLivingBolt lands it).
+        struct BoltShock { public Player P; public Enemy E; public V2 Near; public float Wait, Dmg; }
+        readonly List<BoltShock> boltShocks = new List<BoltShock>();
+
+        void LandBoltShock(BoltShock s)
+        {
+            var e = s.E;
+            if (e.Hp <= 0f)  // (killed before the streak got there)
+                return;
+            if (!Heavy(e))
+                Stun(e, BoltStun);
+            HurtEnemy(e, s.Dmg, s.P.Id);
+            WetArcs(e.Pos, e, s.Dmg, s.P.Id);
+            s.P.BoltShocks++;
+            BroadcastFx(FxKind.RodArc, s.Near, e.Pos, BoltCyan, s.Dmg, 0.22f, Sfx.None);
+        }
+
         float residueTickT;
         readonly HashSet<long> residueHit = new HashSet<long>();
 
         /// Host, every tick: the clocks, the ends, the residue's damage.
         void TickLivingBolt(float dt)
         {
+            for (int i = boltShocks.Count - 1; i >= 0; i--)
+            {
+                var s = boltShocks[i];
+                s.Wait -= dt;
+                if (s.Wait > 0f)
+                {
+                    boltShocks[i] = s;
+                    continue;
+                }
+                boltShocks.RemoveAt(i);
+                LandBoltShock(s);
+            }
             foreach (var p in Players.Values)
             {
                 if (!p.BoltUp)
@@ -173,12 +213,7 @@ namespace Arena
                 V2 near = from + dir * along;
                 if (e.Pos.FartherThan(near, e.Radius + BoltWidth))
                     continue;
-                if (!Heavy(e))
-                    Stun(e, BoltStun);
-                HurtEnemy(e, dmg, p.Id);
-                WetArcs(e.Pos, e, dmg, p.Id);
-                p.BoltShocks++;
-                BroadcastFx(FxKind.RodArc, near, e.Pos, BoltCyan, dmg, 0.22f, Sfx.None);
+                boltShocks.Add(new BoltShock { P = p, E = e, Near = near, Dmg = dmg, Wait = BoltTimeAt(along / len) });  // as the streak passes it
             }
             var z = AddZone(ZoneKind.StaticResidue, p, from + path * 0.5f, len * 0.5f, p.BoltMastered ? ResidueTimeMastered : ResidueTime);
             z.Aim = dir.Angle;
@@ -194,6 +229,7 @@ namespace Arena
         {
             boltLocalCd -= dt;
             boltBuffered -= dt;
+            BoltTravelStep(me, dt);
             if (!BoltOn(me))
             {
                 boltWasFiring = false;
@@ -217,11 +253,39 @@ namespace Arena
                 w.Write(WeaponAlt.Bolt);
                 w.Write(to);
                 session.SendToHost(Proto.End(w));
+                AddFx(FxKind.LivingBolt, me.Pos, BoltCyan, me.Id, BoltDashFx);  // your own streak at once (the host's copy is skipped: GameNet's Msg.Fx)
+                Effects[Effects.Count - 1].Pos2 = to;
+                Sounds.Add(Sfx.BoltDash);
             }
-            me.Pos = to;
-            DashT = 0f;
+            boltFrom = me.Pos;
+            boltTo = to;
+            boltTravelT = 0f;
             boltLocalCd = Bot ? BoltBotLock : BoltLock;
+            BoltTravelStep(me, 0f);
             return true;
+        }
+
+        float boltTravelT = -1f;  // seconds into your own dash's travel (-1: not travelling)
+        V2 boltFrom, boltTo;
+
+        /// Your own game: the dash carries you along its path (after the move, so it wins over walking).
+        void BoltTravelStep(Player me, float dt)
+        {
+            if (boltTravelT < 0f)
+                return;
+            if (!BoltOn(me))
+            {
+                boltTravelT = -1f;
+                return;
+            }
+            boltTravelT += dt;
+            me.Pos = V2.Lerp(boltFrom, boltTo, BoltHeadAt(boltTravelT));
+            DashT = 0f;
+            if (boltTravelT >= BoltTravel)
+            {
+                me.Pos = boltTo;
+                boltTravelT = -1f;
+            }
         }
 
         // --- Network: the player's Living Bolt fields (SyncPlayer) ---

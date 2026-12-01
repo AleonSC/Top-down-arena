@@ -165,7 +165,7 @@ static partial class Program
         s[0].Leave(""); s[1].Leave("");
     }
 
-    /// The Quarterstaff (Knight Healer): wide sweeps that knock enemies back and parry bullets as they swing.
+    /// The Quarterstaff (Knight Healer): its first step, the Sweep, knocks enemies back and parries bullets as it swings.
     static void QuarterstaffTest(float dt)
     {
         var s = StartBuffed(dt, 1, 0);
@@ -186,12 +186,12 @@ static partial class Program
         V2 d0 = dummy.Pos;
         me.Hp = me.MaxHp * 0.5f; float hp0 = me.Hp;
         // Enemy bullets coming at the swing: a small one, a big orb, and a red aimed shot (which gets through).
-        var small = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, new V2(570f, 420f), new V2(-150f, 0f), 0f, 5f, 12f, 0, false, 0f });
-        var big = (Bullet)shoot.Invoke(g, new object[] { Defs.BigShot, new V2(575f, 480f), new V2(-110f, 0f), 0f, 5f, 20f, 0, false, 0f });
-        var red = (Bullet)shoot.Invoke(g, new object[] { Defs.PierceShot, new V2(580f, 450f), new V2(-200f, 0f), 0f, 5f, 16f, 0, false, 0f });
+        var small = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, new V2(590f, 420f), new V2(-60f, 0f), 0f, 5f, 12f, 0, false, 0f });
+        var big = (Bullet)shoot.Invoke(g, new object[] { Defs.BigShot, new V2(595f, 480f), new V2(-50f, 0f), 0f, 5f, 20f, 0, false, 0f });
+        var red = (Bullet)shoot.Invoke(g, new object[] { Defs.PierceShot, new V2(600f, 450f), new V2(-60f, 0f), 0f, 5f, 16f, 0, false, 0f });
         int idSmall = small.Id, idBig = big.Id, idRed = red.Id;
         int before = g.Bullets.Values.Count(b => b.Owner == 1 && b.Kind == Defs.HolyShot);
-        for (int f = 0; f < 10; f++)
+        for (int f = 0; f < 40; f++)  // (the Sweep lands 0.18 s after the press)
         {
             me.Pos = from; queue.Clear();
             foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = f == 0 } : new PlayerInput()); }
@@ -199,15 +199,16 @@ static partial class Program
         int deflected = g.Bullets.Values.Count(b => b.Owner == 1 && b.Kind == Defs.HolyShot && b.Vel.X > 0f) - before;
         Console.WriteLine("  quarterstaff: dummy pushed {0:0} px, took {1:0}; {2} bullets batted back; small gone {3}, big gone {4}, red still flying {5}",
             dummy.Pos.X - d0.X, dummy.MaxHp - dummy.Hp, deflected, !g.Bullets.ContainsKey(idSmall), !g.Bullets.ContainsKey(idBig), g.Bullets.ContainsKey(idRed));
-        Check(dummy.Pos.X - d0.X > 50f && dummy.Hp < dummy.MaxHp, "its swings knock enemies back and hurt them");
+        Check(Game.QuarterstaffStepOf(me) == 1, "the first press is the Sweep");
+        Check(dummy.Pos.X - d0.X > 40f && dummy.Hp < dummy.MaxHp, "its swings knock enemies back and hurt them");
         Check(me.Hp > hp0, "each enemy it hits heals you (and allies near you)");
         Check(deflected == 2 && !g.Bullets.ContainsKey(idSmall) && !g.Bullets.ContainsKey(idBig) && g.Bullets.ContainsKey(idRed),
-            "each swing parries: bullets in its arc fly back at enemies as yours (red aimed shots get through)");
+            "each sweep parries: bullets in its arc fly back at enemies as yours (red aimed shots get through)");
         s[0].Leave(""); s[1].Leave("");
     }
 
-    /// The Quarterstaff's Jab stacks: one per enemy a swipe hits, three at most (a limit each extra projectile raises), never
-    /// fading; the weapon-action key spends one on a cone jab that hits the cone and nothing outside it.
+    /// The Quarterstaff's chain (Sweep, Return Sweep, Lantern Slam), its Radiance (filled by hits, never fading, capped) and
+    /// the Lighthouse: a beam that burns what's in it, heals allies in it, erases bullets crossing it and roots you.
     static void QuarterstaffStacksTest(float dt)
     {
         var s = StartBuffed(dt, 1, 0);
@@ -216,63 +217,100 @@ static partial class Program
         var g = s[0].Game;
         var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", bf);
+        var shoot = typeof(Game).GetMethod("SpawnBullet", bf);
         var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", bf).GetValue(g);
         var me = g.Players[1];
         me.Weapon = Defs.Weapon(Role.Healer, Kit.Knight, 0);
         me.Hp = me.MaxHp;
-        V2 from = new V2(500f, 450f), aimAt = new V2(800f, 450f);
+        V2 from = new V2(500f, 450f), aimAt = new V2(900f, 450f);
         Func<V2, Enemy> Dummy = at =>
         {
             var d = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, at, 0f, 0, false });
             d.MaxHp = d.Hp = 1e5f; d.Speed = 0f; d.FireT = 99f; d.SpawnT = 0f;
             return d;
         };
-        int altFrames = int.MaxValue;  // how long the jab key is held in each step
+        bool pin = true;
         Action<int, bool, bool> Step = (frames, fire, alt) =>
         {
             for (int f = 0; f < frames; f++)
             {
-                me.Pos = from; queue.Clear();
-                foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = aimAt, Fire = fire && f < 3, WeaponAction = alt && f < altFrames } : new PlayerInput()); }
+                if (pin) me.Pos = from;
+                queue.Clear();
+                foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = aimAt, Fire = fire, WeaponAction = alt && f < 3, Move = pin ? V2.Zero : new V2(1f, 0f) } : new PlayerInput()); }
             }
         };
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
-        Check(me.StaffStacks == 0, "the staff starts with no stacks");
-        Step(40, false, true);
-        Check(me.StaffStacks == 0 && g.Bullets.Count == 0, "the jab key does nothing without a stack");
-
-        Func<Enemy[]> Pair = () => { g.Enemies.Clear(); return new[] { Dummy(new V2(590f, 450f)), Dummy(new V2(570f, 500f)) }; };
-        Pair();
-        Step(60, true, false);
-        Check(me.StaffStacks == 2, "a swipe that hits two enemies stores two stacks (" + me.StaffStacks + ")");
-        Pair(); Step(60, true, false);
-        Check(me.StaffStacks == Game.StaffBaseStacks, "the staff stores three at most (" + me.StaffStacks + ")");
-        Step(60 * 12, false, false);
-        Check(me.StaffStacks == Game.StaffBaseStacks, "stacks never fade");
-        Pair(); Step(60, true, false);
-        me.Stats.ExtraShots = 1;
-        Check(g.StaffCap(me) == Game.StaffBaseStacks + 1, "each extra projectile raises the limit by one");
-        Pair(); Step(60, true, false);
-        Check(me.StaffStacks == Game.StaffBaseStacks + 1, "and the stacks fill to it (" + me.StaffStacks + ")");
-        me.Stats.ExtraShots = 0;
-
-        // The jab: a cone 170 px out and 48 degrees across.
-        g.Enemies.Clear();
-        var near = Dummy(new V2(640f, 450f)); var wide = Dummy(new V2(560f, 530f)); var far = Dummy(new V2(720f, 450f));
-        me.StaffStacks = 3; me.Hp = me.MaxHp * 0.5f; float hp0 = me.Hp;
-        float x0 = near.Pos.X;
-        altFrames = 3;
+        Check(me.Radiance == 0, "Radiance starts empty");
         Step(30, false, true);
-        altFrames = int.MaxValue;
-        float dn = near.MaxHp - near.Hp;
-        Console.WriteLine("  staff jab: stacks left {0}, ahead took {1:0} and moved {2:0} px, off to the side took {3:0}, past the reach took {4:0}",
-            me.StaffStacks, dn, near.Pos.X - x0, wide.MaxHp - wide.Hp, far.MaxHp - far.Hp);
-        Check(me.StaffStacks == 2, "a jab spends one stack");
-        Check(dn >= 30f && near.Pos.X - x0 > 60f, "it hurts what is in the cone and shoves it back");
-        Check(wide.Hp == wide.MaxHp && far.Hp == far.MaxHp, "enemies outside the cone or its reach are missed");
-        Check(me.Hp > hp0, "it heals you for what it hits");
-        Step(60, false, true);
-        Check(me.StaffStacks == 0, "held down, the key keeps jabbing until the stacks are gone (" + me.StaffStacks + ")");
+        Check(!me.StaffBeam, "the Alt does nothing without full Radiance");
+
+        // The chain: hold Fire and watch the steps go by; two dummies close in front take every step.
+        var a = Dummy(new V2(600f, 440f)); var b2 = Dummy(new V2(590f, 480f));
+        var steps = new List<int>();
+        var dmg = new List<float>();
+        float lastHp = a.Hp;
+        int seen = 0;
+        for (int f = 0; f < 120; f++)
+        {
+            Step(1, f < 70, false);
+            int st = Game.QuarterstaffStepOf(me);
+            if (st != seen && st != 0) { steps.Add(st); seen = st; }
+            a.Pos = new V2(600f, 440f); b2.Pos = new V2(590f, 480f);
+            if (a.Hp < lastHp) { dmg.Add(lastHp - a.Hp); lastHp = a.Hp; }
+        }
+        Console.WriteLine("  staff chain: steps {0}; one dummy took {1}; Radiance {2}; stunned {3:0.00} s",
+            string.Join(",", steps), string.Join(" / ", dmg.Select(d => d.ToString("0"))), me.Radiance, a.StunT);
+        Check(steps.Count >= 3 && steps[0] == 1 && steps[1] == 2 && steps[2] == 3, "held Fire plays Sweep, Return Sweep, Lantern Slam");
+        Check(dmg.Count >= 3 && dmg[2] > dmg[0] * 2.5f && dmg[1] > dmg[0], "each step hits harder, the Slam hardest (" + string.Join(",", dmg.Select(d => d.ToString("0"))) + ")");
+        Check(me.Radiance == 2 * Game.StaffSweepGain * 2 + 2 * Game.StaffSlamGain, "Radiance: 6 for each enemy a sweep hits, 10 for each the Slam hits (" + me.Radiance + ")");
+        Step(60 * 6, false, false);
+        Check(me.Radiance == 2 * Game.StaffSweepGain * 2 + 2 * Game.StaffSlamGain, "it never fades");
+        me.Radiance = 98;
+        Step(40, true, false);
+        Check(me.Radiance == Game.RadianceMax, "it stops at 100 (" + me.Radiance + ")");
+
+        // The Slam: a ring ahead that stuns and bats every bullet in it back out (red aimed shots get through).
+        g.Enemies.Clear(); g.Bullets.Clear();
+        Step(90, false, false);  // (the chain forgets its place)
+        var ring = Dummy(new V2(640f, 470f));
+        me.Combo = (byte)((me.Combo & ~7) | 2); me.ComboT = 1f;  // the next press is the Slam
+        var orb = (Bullet)shoot.Invoke(g, new object[] { Defs.BigShot, new V2(560f, 420f), new V2(0f, 0f), 0f, 5f, 20f, 0, false, 0f });
+        var redS = (Bullet)shoot.Invoke(g, new object[] { Defs.PierceShot, new V2(600f, 460f), new V2(0f, 0f), 0f, 5f, 16f, 0, false, 0f });
+        int idOrb = orb.Id, idRedS = redS.Id;
+        Step(1, true, false);
+        Step(50, false, false);
+        Console.WriteLine("  lantern slam: dummy stunned {0:0.00} s, took {1:0}; orb batted {2}, red still there {3}", ring.StunT, ring.MaxHp - ring.Hp, !g.Bullets.ContainsKey(idOrb), g.Bullets.ContainsKey(idRedS));
+        Check(ring.StunT > 0f && ring.Hp < ring.MaxHp, "the Slam's ring hurts and stuns what's in it");
+        Check(!g.Bullets.ContainsKey(idOrb) && g.Bullets.ContainsKey(idRedS), "it bats the bullets in it back out (not red aimed shots)");
+
+        // The Lighthouse.
+        g.Enemies.Clear(); g.Bullets.Clear();
+        var lit = Dummy(new V2(800f, 450f)); var off = Dummy(new V2(700f, 650f));
+        var ally = g.Players[2];
+        ally.Pos = new V2(680f, 450f); ally.Hp = ally.MaxHp * 0.4f; float ah = ally.Hp;
+        me.Radiance = (byte)Game.RadianceMax;
+        Step(1, false, true);
+        Check(me.StaffBeam && me.Radiance == 0, "with full Radiance the Alt plants the Lighthouse and spends it all");
+        Step(20, false, false);
+        Check(s[1].Game.Players[1].StaffBeam, "the Lighthouse replicates (your own game roots you)");
+        var smallB = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, new V2(760f, 470f), new V2(0f, -40f), 0f, 5f, 12f, 0, false, 0f });
+        var redB = (Bullet)shoot.Invoke(g, new object[] { Defs.PierceShot, new V2(740f, 470f), new V2(0f, -40f), 0f, 5f, 16f, 0, false, 0f });
+        int idSmallB = smallB.Id, idRedB = redB.Id;
+        Step(6, false, false);
+        Check(!g.Bullets.ContainsKey(idSmallB) && g.Bullets.ContainsKey(idRedB), "bullets crossing the beam turn to light (not red aimed shots)");
+        pin = false;
+        V2 p0 = me.Pos;
+        Step(30, false, false);
+        Check(me.Pos.DistanceTo(p0) < 1f, "you can't move while it burns");
+        pin = true;
+        Step(150, false, false);
+        float burnt = lit.MaxHp - lit.Hp;
+        Console.WriteLine("  lighthouse: in the beam took {0:0}, off to the side took {1:0}; the ally healed {2:0}; still planted {3}",
+            burnt, off.MaxHp - off.Hp, ally.Hp - ah, me.StaffBeam);
+        Check(burnt >= Game.LhDps * Game.LhTime * 0.9f, "it burns what's in the beam for 45 a second over 2 s");
+        Check(off.Hp == off.MaxHp, "and misses what's outside it");
+        Check(ally.Hp - ah >= Game.LhHealPs * Game.LhTime * 0.9f, "allies in the beam heal 18 a second");
+        Check(!me.StaffBeam, "it ends and the staff comes back");
         s[0].Leave(""); s[1].Leave("");
     }
 
@@ -595,6 +633,22 @@ static partial class Program
             Console.WriteLine("  ground rend tap: ahead took {0:0}; tap again inside the cooldown: dragging {1}, rends {2}", ahead.MaxHp - ahead.Hp, again, me.HbRends - rends1);
             Check(ahead.Hp < ahead.MaxHp, "a tap rends a short straight line out along the aim");
             Check(!again && me.HbRends == rends1, "a tap right after does nothing (cooldown)");
+            // A guest's own screen: a press inside the cooldown (which the host refuses) doesn't slow them and drag the blade.
+            var cg = s[1].Game;
+            var mine = cg.Me;
+            var oldWeapon = mine.Weapon;
+            mine.Weapon = me.Weapon;
+            var local = typeof(Game).GetMethod("LocalHalberd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Func<bool, bool> press = down => { local.Invoke(cg, new object[] { mine, mine.Pos, down, false, dt }); return mine.HbRend; };
+            mine.HbRend = true; press(false);  // (dragging, as the snapshot had it)
+            mine.HbRend = false; press(false);  // (the snapshot after the eruption: the blade came up)
+            bool inCd = press(true);
+            mine.HbRend = false;
+            for (int f = 0; f < 200; f++) press(false);
+            bool afterCd = press(true);
+            mine.HbRend = false; mine.HbRendCd = 0f; mine.Weapon = oldWeapon;
+            Console.WriteLine("  guest's own Ground Rend: a press inside the cooldown drags {0}, after it {1}", inCd, afterCd);
+            Check(!inCd && afterCd, "a guest's press inside the Rend cooldown doesn't slow them on their own screen; after it, it does at once");
         }
         s[0].Leave(""); s[1].Leave("");
     }
@@ -688,7 +742,7 @@ static partial class Program
                 case WeaponId.WyvernStaff: ok = b[2] == a[2] && ratio > 1.1f; break;     // one Wyvern, breathing harder
                 case WeaponId.BearTotem: ok = ratio > 1.1f; break;                        // claws plus the Bear's cleave (it wanders)
                 case WeaponId.TreantRod: ok = Math.Abs(b[4] - 1.6f) < 0.01f; break;       // a bigger treant
-                case WeaponId.Quarterstaff: ok = me.StaffStacks == Game.StaffBaseStacks + 2; break;  // each extra projectile stores one more Jab stack (the swipes fill it)
+                case WeaponId.Quarterstaff: ok = Math.Abs(g.SlamRadiusOf(me) - Game.StaffSlamRadius * 1.2f) < 0.01f; break;  // each extra projectile: the Lantern Slam's ring 10% wider
                 case WeaponId.GolemStaff: ok = a[2] == 1 && b[2] == 3; break;
                 case WeaponId.RiftOrb:  // more orbs out at once, each stronger (RiftOrb.cs)
                 {
@@ -1054,7 +1108,7 @@ static partial class Program
                         if (first.Contains(b.Id))
                             far = Math.Max(far, b.Pos.DistanceTo(new V2(120f, 450f)));
                     foreach (var fx in g.Effects)
-                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.KnuckleStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
+                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.KnuckleStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
                             far = Math.Max(far, fx.Pos2.DistanceTo(fx.Pos));
                     host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });
                 }
