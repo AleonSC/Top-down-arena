@@ -72,22 +72,34 @@ namespace Arena
             Line(at - dy * 7f, at + dy * 7f, 5f, KitRed);
         }
 
-        /// A medkit's orb: the usual green orb plus a white-ringed first-aid cross, so it reads as a pickup you can walk to.
+        /// A medkit's orb (the Slate look, Dec 2026): a small kit box, a dark slab with green scanlines in a crisp green frame, a
+        /// handle on top and a white first-aid cross, breathing through its glow, so it reads as a pickup you can walk to.
         void DrawMedOrb(Orb o, float t)
         {
             if (o.Life < 1.5f && MathX.Fmod(t, 0.12f) < 0.06f)
                 return;  // flickers for its last 1.5 s
-            float pulse = 1f + 0.12f * Mathf.Sin(t * 6f + o.Id);
-            float r = o.Radius * pulse;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f + o.Id);
+            float r = o.Radius, hw = r * 1.15f, hh = r * 0.9f;
             float bob = 2.5f * Mathf.Sin(t * 3f + o.Id);
             V2 at = o.Disp + new V2(0f, bob);
             PickupShadow(o.Disp, o.Radius, 2.5f - bob);  // CoinLook.cs
-            Circle(at, r * 2.4f, KitGreen.WithAlpha(0.16f), 20);
-            NeonRing(at, r + 2.5f, KitGreen);
-            Circle(at, r, KitGreen, 16);
-            Arc(at, r + 1.5f, 1.5f, Rgba.White.WithAlpha(0.8f), 16);
-            Line(at - new V2(r * 0.6f, 0f), at + new V2(r * 0.6f, 0f), 2.5f, Rgba.White);
-            Line(at - new V2(0f, r * 0.6f), at + new V2(0f, r * 0.6f), 2.5f, Rgba.White);
+            Circle(at, r * 2.2f, KitGreen.WithAlpha(0.08f + 0.05f * pulse), 20);
+            FillRect(at.X - hw, at.Y - hh, hw * 2f, hh * 2f, PickupSlab);
+            if (!fxReduced)
+                for (float y = at.Y - hh + 1f; y < at.Y + hh; y += 3f)
+                    FillRect(at.X - hw, y, hw * 2f, 1f, KitGreen.WithAlpha(0.14f));
+            V2 tl = new V2(at.X - hw, at.Y - hh), tr = new V2(at.X + hw, at.Y - hh), br = new V2(at.X + hw, at.Y + hh), bl = new V2(at.X - hw, at.Y + hh);
+            SlateLine(tl, tr, 1.5f, KitGreen);
+            SlateLine(tr, br, 1.5f, KitGreen);
+            SlateLine(br, bl, 1.5f, KitGreen);
+            SlateLine(bl, tl, 1.5f, KitGreen);
+            float hx = r * 0.45f, top = at.Y - hh - 4f;  // the handle
+            SlateLine(new V2(at.X - hx, at.Y - hh), new V2(at.X - hx, top), 1.5f, KitGreen);
+            SlateLine(new V2(at.X + hx, at.Y - hh), new V2(at.X + hx, top), 1.5f, KitGreen);
+            SlateLine(new V2(at.X - hx, top), new V2(at.X + hx, top), 1.5f, KitGreen);
+            float u = r * 0.55f, w = r * 0.18f;
+            FillRect(at.X - u, at.Y - w, u * 2f, w * 2f, Rgba.White);
+            FillRect(at.X - w, at.Y - u, w * 2f, u * 2f, Rgba.White);
         }
     }
 }

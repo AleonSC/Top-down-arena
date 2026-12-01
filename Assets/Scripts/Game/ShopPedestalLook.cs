@@ -286,48 +286,26 @@ namespace Arena
                 DrawWarePedestal(wares[i], t + i * 0.7f, i == near, open, ink);
         }
 
-        /// One pedestal: a floor ring, a stone plinth with a lit plate in the item's colour, a beam, and the item turning over it.
+        /// One pedestal: the Slate pedestal (RelicLook.cs) in the item's colour, the item turning on its plate, and a ring of ticks round
+        /// the one you stand at.
         void DrawWarePedestal(ShopWare it, float t, bool near, bool open, Rgba edge)
         {
             var c = it.At;
             var col = it.Empty ? edge.WithAlpha(0.35f) : it.Used || !open ? it.Ink.Mix(new Rgba(0.5f, 0.5f, 0.5f), 0.6f) : it.Ink;
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 2.2f), k = near ? 1.15f : 1f;
-            var stone = new Rgba(0.14f, 0.12f, 0.1f, 0.95f);
-            Circle(c + new V2(0f, 30f), 38f, col.WithAlpha((near ? 0.12f : 0.05f) + 0.03f * pulse), 24);
+            V2 at = SlatePedestal(c, t, 0.9f, col, edge, pulse, it.Empty, near ? 1.6f : 1f);  // RelicLook.cs
+            if (it.Empty)
+                return;  // (a sold-out spot: the plinth alone)
             if (near)
                 for (int q = 0; q < 4; q++)
                     Arc(c + new V2(0f, 30f), 42f, 2f, col.WithAlpha(0.8f), 8, t * 1.2f + q * MathX.Tau / 4f, 0.9f);
-            // base slab, shaft, top plate
-            FillRect(c.X - 26f, c.Y + 30f, 52f, 9f, stone);
-            NodeFrame(c.X - 26f, c.Y + 30f, 52f, 9f, 2f, edge.WithAlpha(0.7f));
-            SetColor(stone);
-            Quad(new V2(c.X - 13f, c.Y + 30f), new V2(c.X + 13f, c.Y + 30f), new V2(c.X + 9f, c.Y + 10f), new V2(c.X - 9f, c.Y + 10f));
-            Line(new V2(c.X - 13f, c.Y + 30f), new V2(c.X - 9f, c.Y + 10f), 2f, edge.WithAlpha(0.55f));
-            Line(new V2(c.X + 13f, c.Y + 30f), new V2(c.X + 9f, c.Y + 10f), 2f, edge.WithAlpha(0.55f));
-            FillRect(c.X - 20f, c.Y + 3f, 40f, 8f, stone);
-            NodeFrame(c.X - 20f, c.Y + 3f, 40f, 8f, 2f, edge.WithAlpha(0.9f));
-            FillRect(c.X - 18f, c.Y + 3f, 36f, 2.5f, col.WithAlpha(0.55f + 0.3f * pulse));
-            if (it.Empty)
-                return;  // (a sold-out spot: the plinth alone)
-            // the beam and rising motes
-            FillRect(c.X - 6f, c.Y - 40f, 12f, 44f, col.WithAlpha((near ? 0.14f : 0.07f) + 0.04f * pulse));
-            for (int i = 0; i < 3; i++)
-            {
-                float ph = (t * 0.5f + i * 0.33f) % 1f;
-                Circle(c + new V2(Mathf.Sin(t * 1.3f + i * 1.9f) * 12f, 2f - ph * 44f), 1.6f, col.WithAlpha(0.7f * (1f - ph)), 6);
-            }
-            // the item, floating and slowly turning, on a soft halo with two arcs going round
-            var at = c + new V2(0f, -34f + Mathf.Sin(t * 2.4f) * 3.5f);
-            GlowDisc(at, 34f * k, col, near ? 0.45f : 0.28f);
-            Arc(at, 26f * k, 1.5f, col.WithAlpha(0.4f), 24, t * 0.9f, 1.6f);
-            Arc(at, 26f * k, 1.5f, col.WithAlpha(0.4f), 24, t * 0.9f + MathX.Pi, 1.6f);
             float turn = Mathf.Max(0.55f, Mathf.Abs(Mathf.Cos(t * 0.6f)));
             if (it.Build >= 0)
-                BuildGlyphGl((BuildKind)it.Build, at, 0.85f * k * turn, k, col);
+                BuildGlyphGl((BuildKind)it.Build, at, 0.68f * k * turn, k * 0.8f, col);
             else
-                DrawIconGl(it.Rows, at, 40f * k, turn);
+                DrawIconGl(it.Rows, at, 32f * k, turn);
             if (it.Used || !open)
-                FillRect(at.X - 22f * k, at.Y - 22f * k, 44f * k, 44f * k, new Rgba(0.05f, 0.05f, 0.07f, 0.45f));  // (dimmed: can't be had now)
+                FillRect(at.X - 17f * k, at.Y - 17f * k, 34f * k, 34f * k, new Rgba(0.05f, 0.05f, 0.07f, 0.45f));  // (dimmed: can't be had now)
         }
 
         /// A Black Market buildable's glyph in the world (ShopUi.cs DrawBuildGlyph's shapes), sx wide by k tall (sx: the turn).
