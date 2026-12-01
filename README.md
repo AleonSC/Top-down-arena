@@ -2216,11 +2216,11 @@ on top (Tough Crowd, Frenzy, Swift Foes, Glass Cannon...).
 
 **The lobby's first mode, and where a new profile starts.** In the lobby the host picks **Quick Play**, **Campaign**, **Boss Hunt**
 or **Survival** on the mode carousel; the lobby opens next time on the mode the host last picked (a new profile: Quick Play).
-Picking it adds a **Quick Play** tab at the right end of the tab row: the run's shape (ten waves, the boss, endless), its rules, your Quick Play
+Picking it adds a **Quick Play** tab at the right end of the tab row: the run's shape (ten waves, the boss, endless) in the header line, its rules, your Quick Play
 records (played, won, best wave, bosses), and **the boss pool**: a row for each of the ten bosses, with its model and name once
 you've beaten it anywhere, a **???** until then (on your first Quick Play the Warden shows, marked FIRST). It is laid out like the
 Boss hunt tab: the pool on the left, a green **BOSS DRAW** scope on the right rolling through the bosses you've met (hover a row to
-hold one there). The **Campaign** and **Survival** tabs share that layout: the Campaign's ten bosses (wave 10 to 100; BEATEN, REACHED
+hold one there), with a short description of the boss under it. The **Campaign** and **Survival** tabs share that layout: the Campaign's ten bosses (wave 10 to 100; BEATEN, REACHED
 or LOCKED) with the next one to beat in the scope, its wave on a ladder and your Campaign records; Survival's factions in the order
 they join (their time as the tag) with a **PRESSURE** scope plotting the threat over the clock (the hovered or furthest faction's
 stretch lit, your best time a gold line).
