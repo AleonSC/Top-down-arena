@@ -8,7 +8,7 @@ namespace Arena
     {
         /// Pieces (Docs/GridPieces.md step 2): the hand holds Piece codes (Hand.cs). Codes from here up are pieces: PieceCodeBase + mod * 16 + the
         /// PieceShape, so any piece can carry one modifier (mod 0: a plain combat room). Below it the old room cards and the service cards
-        /// (Shop, Market, Arms, Builder Shop), which in a Grid run build one cell.
+        /// (Shop, Arms, Medic), which in a Grid run build one cell.
         public const int PieceCodeBase = 32;
 
         /// A shape card's modifiers (PieceMods.cs, Docs/PieceMods.md): code = PieceCodeBase + shape + 16 * mods, where `mods` packs every modifier the card
@@ -24,13 +24,13 @@ namespace Arena
         public static bool PieceCardLoot(PieceCard c) => PieceMods.Loot.Get(PieceCardMods(c)) != 0;
 
         /// A card a Grid run can play: a piece, or a service card (one cell).
-        public static bool IsGridPieceCard(PieceCard c) => IsShapePieceCard(c) ? (int)ShapeOfPieceCard(c) < pieceShapeBase.Length : IsServiceCard(c) || c == PieceCard.BuilderShop;
+        public static bool IsGridPieceCard(PieceCard c) => IsShapePieceCard(c) ? (int)ShapeOfPieceCard(c) < pieceShapeBase.Length : IsServiceCard(c);
 
         /// The shape a Grid card builds: its piece, or a single cell for a service card.
         public static PieceShape PieceShapeOf(PieceCard c) => IsShapePieceCard(c) ? ShapeOfPieceCard(c) : PieceShape.Mono;
 
-        /// A service card or the Builder Shop: a one-cell stall room that can't be built on a prize node (owner Nov 19).
-        public static bool IsStallCard(PieceCard c) => IsServiceCard(c) || c == PieceCard.BuilderShop;
+        /// A service card: a one-cell stall room that can't be built on a prize node (owner Nov 19).
+        public static bool IsStallCard(PieceCard c) => IsServiceCard(c);
 
         /// One of these new rooms would enclose a chest, vector chest or relic node (opened or not: its fixture stays).
         public static bool CoversPrizeNode(IList<ExpansionRoom> made, IList<MapNode> nodes)
@@ -55,7 +55,7 @@ namespace Arena
             return res;
         }
 
-        /// What the Builder Shop charges for a piece: 6 vectors a cell, plus each modifier's price (8 a modifier).
+        /// A piece card's full price (the shop room sells it for three quarters): 6 vectors a cell, plus each modifier's price (8 a modifier).
         public static int PieceCardPrice(PieceCard c) => PieceShapeCells(ShapeOfPieceCard(c)) * 6 + PieceMods.Price(PieceCardMods(c));
 
         public static string PieceCardName(PieceCard c)
@@ -110,7 +110,7 @@ namespace Arena
             return MakePieceCardMods(shape, PieceMods.Roll(rng, wave));
         }
 
-        /// The Builder Shop's shelf in a Grid run: a single, a domino, a tromino, a tetromino and a modified tetromino (seeded by wave); every card rolls modifiers.
+        /// The shop room's piece cards in a Grid run: a domino, a tromino, a tetromino and a modified tetromino (seeded by wave); every card rolls modifiers.
         public static PieceCard[] GridBuilderOffers(int seed, int wave)
         {
             var rng = new DetRandom(seed * 7919 + wave * 389 + 43);
@@ -119,7 +119,7 @@ namespace Arena
             var tet2 = gridTet[rng.Int(gridTet.Length)];
             return new[]
             {
-                MakePieceCardMods(PieceShape.Mono, PieceMods.Roll(rng, wave)), MakePieceCardMods(PieceShape.Domino, PieceMods.Roll(rng, wave)),
+                MakePieceCardMods(PieceShape.Domino, PieceMods.Roll(rng, wave)),
                 MakePieceCardMods(tri, PieceMods.Roll(rng, wave)), MakePieceCardMods(tet, PieceMods.Roll(rng, wave)),
                 MakePieceCardMods(tet2, PieceMods.Roll(rng, wave, true)),
             };
@@ -227,7 +227,7 @@ namespace Arena
         public void OnPieceShape(int peer, BinaryReader r) => HostPlayPieceCard(peer, r.ReadByte(), r.ReadByte(), r.ReadInt16(), r.ReadInt16());
 
         /// Host: the card in this slot is built at once as its piece if it fits there, and leaves the hand. Playing costs nothing; each modifier it carries is applied (a floor, enemies, ...), a service
-        /// card's one cell a shop, Black Market, Arms Dealer or Builder Shop.
+        /// card's one cell a shop, Arms Dealer or Medic.
         void HostPlayPieceCard(int id, int slot, int orient, int x, int y)
         {
             Player p;
@@ -277,7 +277,7 @@ namespace Arena
         }
 
         /// Bot: plays the first card in its hand that fits somewhere, at the spot nearest what it builds toward (Pieces.cs BotCardGoal), else the first spot;
-        /// a vendor (a service card, the Builder Shop) at the spot nearest the hub. False if none fits.
+        /// a vendor (a service card) at the spot nearest the hub. False if none fits.
         bool BotPlayPieceCard()
         {
             var me = Me;
@@ -293,7 +293,7 @@ namespace Arena
                 if (options.Count == 0)
                     continue;
                 var pick = options[0];
-                bool vendor = Expansion.IsServiceCard(card) || card == PieceCard.BuilderShop;
+                bool vendor = Expansion.IsServiceCard(card);
                 V2? aim = vendor ? (V2?)(ExpansionWorld.Areas.Length > 0 ? ExpansionWorld.Areas[0].Mid : ArenaMid) : goal;  // a vendor goes by the hub, where everyone passes (Docs/ArmsDealer.md step 4)
                 if (aim.HasValue)
                 {

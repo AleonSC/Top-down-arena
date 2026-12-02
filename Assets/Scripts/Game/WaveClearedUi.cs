@@ -127,7 +127,7 @@ namespace Arena
             me != null && game.State == MatchState.Intermission && game.Wave > 0 && game.WaveReport != null && game.WaveReport.Wave == game.Wave
             && me.Offer == null && game.PathOffer == null && !game.HuntMapVoting && !ExpandWindowUp && !game.ShopBlocksWave && game.ChallengePhase != RoomPhase.Portal && !BeamShowing;  // (the boss beam-in: BossBeamLook.cs)
 
-        /// The card or the full report is on screen (not minimized): it takes the mouse, and the build chip waits behind it.
+        /// The card or the full report is on screen (not minimized): it takes the mouse.
         bool WaveBoxShown(Player me) => WaveBoxUp(me) && !wcMin;
 
         /// The mouse is over the minimized chip (a click there is the chip's, not a shot).

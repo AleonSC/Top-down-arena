@@ -178,9 +178,12 @@ namespace Arena
         readonly Dictionary<long, LayoutDef> gatePlans = new Dictionary<long, LayoutDef>();
         LayoutDef gatePlanBase;
 
-        /// The floor plan steering uses: the active one, plus a wall across every shut gate, so enemies (and bots) route round it
+        /// The floor plan steering uses (SteerPlan), or while a new one's corner graph builds, the last one ready (LayoutRules.cs RoutedLayout).
+        LayoutDef SteerLayout => RoutedLayout(SteerPlan);
+
+        /// The floor plan steering wants: the active one, plus a wall across every shut gate, so enemies (and bots) route round it
         /// through the other doors instead of pressing against it. One copy per set of shut gates, kept (its corner graph is built once).
-        LayoutDef SteerLayout
+        LayoutDef SteerPlan
         {
             get
             {

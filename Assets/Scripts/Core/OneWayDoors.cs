@@ -185,6 +185,19 @@ namespace Arena
             return OneWayHold(to, r);
         }
 
+        /// What OneWayBlocks reads, as numbers (each door's spot, axes, width and the side it holds): two worlds with the same
+        /// list block the same lines (LayoutRules.cs GraphFor reuses a corner graph by it).
+        public void OneWaySig(List<float> into)
+        {
+            var ow = OneWays;
+            for (int k = 0; k < ow.Length; k++)
+            {
+                var d = Doors[ow[k]];
+                into.Add(d.Pos.X); into.Add(d.Pos.Y); into.Add(d.Across.X); into.Add(d.Across.Y);
+                into.Add(d.Along.X); into.Add(d.Along.Y); into.Add(d.W); into.Add(oneWayStay[k]);
+            }
+        }
+
         /// Does the straight line from a to b go through a one-way door the way it doesn't open (steering's routes)?
         public bool OneWayBlocks(V2 a, V2 b)
         {

@@ -3,10 +3,10 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Pedestal rooms (owner, Nov 26): the vendor rooms (shop, Black Market, Arms Dealer, Medic) have no stall, no screen and no cover; their
+    /// Pedestal rooms (owner, Nov 26): the vendor rooms (shop, Arms Dealer, Medic) have no stall, no screen and no cover; their
     /// wares stand on pedestals along the walls that have no door, and you buy one by standing at it and pressing Interact (ShopPedestalLook.cs).
     /// A vendor cell on the grid lattice has doors on set walls only, counted from the wall facing the room it was built from (its Parent):
-    /// the shop that wall and the one opposite, the Black Market and Arms Dealer that wall alone, the Medic every wall but one side.
+    /// the shop and the Arms Dealer that wall alone (owner Dec 2: the shop's third wall holds piece cards), the Medic every wall but one side.
     /// Nothing joins it through a pedestal wall: no door there (Build), no door spot off it (GridSpots), no parent link through it (FromTiles,
     /// ConnectedAreas). Suite `shoppedestals`.
     public static class ShopPedestals
@@ -75,7 +75,7 @@ namespace Arena
 
     public static partial class Expansion
     {
-        static bool IsVendor(RoomKind k) => k == RoomKind.Shop || k == RoomKind.BlackMarket || k == RoomKind.Arms || k == RoomKind.Medic;
+        static bool IsVendor(RoomKind k) => k == RoomKind.Shop || k == RoomKind.Arms || k == RoomKind.Medic;
 
         /// A vendor cell on the lattice: the pedestal room whose doors go on set walls only.
         public static bool PedestalShop(IList<ExpansionRoom> rooms, int a)
@@ -90,10 +90,8 @@ namespace Arena
             return bx1 == x0 ? ShopPedestals.West : bx0 == x1 ? ShopPedestals.East : by1 == y0 ? ShopPedestals.North : ShopPedestals.South;
         }
 
-        static byte Opposite(byte w) => w == ShopPedestals.West ? ShopPedestals.East : w == ShopPedestals.East ? ShopPedestals.West : w == ShopPedestals.North ? ShopPedestals.South : ShopPedestals.North;
-
         /// The walls a vendor room's pedestals line (ShopPedestals bits); 0 for any other room. A lattice cell counts from the wall facing
-        /// its Parent: the shop leaves that wall and the opposite one open, the Black Market and Arms Dealer that wall alone, the Medic every
+        /// its Parent: the shop and the Arms Dealer leave that wall alone open, the Medic every
         /// wall but one side (west, or north when its door faces west or east). Any other vendor room lines its two long walls.
         public static byte ShopPedestalWalls(IList<ExpansionRoom> rooms, int a)
         {
@@ -114,7 +112,6 @@ namespace Arena
             const byte all = 15;
             switch (rooms[a - 1].Kind)
             {
-                case RoomKind.Shop: return (byte)(all & ~door & ~Opposite(door));
                 case RoomKind.Medic: return door == ShopPedestals.West || door == ShopPedestals.East ? ShopPedestals.North : ShopPedestals.West;
                 default: return (byte)(all & ~door);
             }

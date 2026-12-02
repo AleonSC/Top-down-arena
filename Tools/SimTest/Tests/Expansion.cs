@@ -563,7 +563,7 @@ static partial class Program
         add(500, 900, 600, 600, RoomKind.Floor, PathId.FrozenLake);          // 3: south
         add(-600, 300, 600, 300, RoomKind.Floor, PathId.BloodMoon);          // 4: west
         add(1600, 600, 600, 300, RoomKind.Floor, PathId.EliteGauntlet);      // 5: south-east (touches the shop and the hub: a loop)
-        add(500, -1200, 600, 600, RoomKind.BlackMarket, PathId.None);             // 6: north of the north room
+        add(500, -1200, 600, 600, RoomKind.Arms, PathId.None);                    // 6: north of the north room
         foreach (var gg in new[] { g, cg })
         {
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
@@ -571,7 +571,7 @@ static partial class Program
         }
         pickRooms.Invoke(g, null);
         Run(s, dt, 0.3f);
-        Check(g.RoomsOn && g.CurrentWorld.Areas.Length == 7 && g.HasShopRoom && g.HasBlackMarketRoom, "the map with a shop room and four floors is up");
+        Check(g.RoomsOn && g.CurrentWorld.Areas.Length == 7 && g.HasShopRoom && g.HasArmsRoom, "the map with a shop room and four floors is up");
         V2 shopAt = g.CurrentWorld.Areas[1].Mid, fireAt = g.CurrentWorld.Areas[2].Mid, iceAt = g.CurrentWorld.Areas[3].Mid, bloodAt = g.CurrentWorld.Areas[4].Mid, eliteAt = g.CurrentWorld.Areas[5].Mid, hubAt = new V2(800f, 450f);
         Check(g.FloorAt(fireAt) == PathId.BurningGrounds && g.FloorAt(iceAt) == PathId.FrozenLake && g.FloorAt(bloodAt) == PathId.BloodMoon && g.FloorAt(eliteAt) == PathId.EliteGauntlet && g.FloorAt(hubAt) == PathId.None && g.FloorAt(shopAt) == PathId.None,
             "each Floor room knows its path's ground; the hub and the shop room have none");
@@ -660,7 +660,7 @@ static partial class Program
         Check(g.Players.Values.All(p => p.Shelf.Any(u => u >= 0)), "everyone has a shelf");
         Check(cg.Players[1].Vectors == g.Players[1].Vectors && cg.Players[2].Vectors == g.Players[2].Vectors, "the client sees everyone's vectors (" + g.Players[1].Vectors + ")");  // (the wave gain itself: ExpandingVectorsTest; this test sets vectors by hand round the wave's end)
         // The room shops: upgrades and restocks only in the shop room, sales in either room, heals and revives in neither (the Medic sells them), nothing in the hub.
-        Check(g.ServiceRooms && !g.ShopBlocksWave, "with a shop and a Black Market room the shop never holds the countdown");
+        Check(g.ServiceRooms && !g.ShopBlocksWave, "with a shop and an Arms Dealer room the shop never holds the countdown");
         V2 vendorAt = g.CurrentWorld.Areas[6].Mid;
         var pm = g.Players[1];
         pm.Vectors = 1000; pm.Hp = pm.MaxHp * 0.5f; pm.Pos = pm.Disp = hubAt;
@@ -670,9 +670,9 @@ static partial class Program
         Check(pm.Vectors == 1000 && pm.Hp < pm.MaxHp * 0.6f, "in the hub you can neither buy nor heal");
         pm.Pos = pm.Disp = vendorAt;
         g.Shop(ShopAction.Buy, slot);
-        Check(pm.Vectors == 1000, "the Black Market sells no upgrades");
+        Check(pm.Vectors == 1000, "the Arms Dealer sells no upgrades");
         g.Shop(ShopAction.Heal);
-        Check(pm.Vectors == 1000 && pm.Hp < pm.MaxHp * 0.6f, "the Black Market doesn't heal (only the Medic does)");
+        Check(pm.Vectors == 1000 && pm.Hp < pm.MaxHp * 0.6f, "the Arms Dealer doesn't heal (only the Medic does)");
         pm.Pos = pm.Disp = shopAt;
         int gold1 = pm.Vectors;
         g.Shop(ShopAction.Buy, slot);
@@ -682,7 +682,7 @@ static partial class Program
         g.Shop(ShopAction.Heal);
         Check(pm.Vectors == gold2 && pm.Hp < pm.MaxHp * 0.6f, "nor does the shop room");
         g.Shop(ShopAction.BuyBuild, 0);
-        Check(pm.Vectors == gold2 && pm.Stash[0] == 0, "buildables are only sold at the Black Market");
+        Check(pm.Vectors == gold2 && pm.Stash[0] == 0, "buildables are only sold at the Arms Dealer");
         g.Shop(ShopAction.Done, 1);
         client.Game.Shop(ShopAction.Done, 1);
         Run(s, dt, 0.5f);
@@ -1160,7 +1160,7 @@ static partial class Program
         var g = host.Game; var cg = client.Game;
         Run(s, dt, 20f, () => g.State == MatchState.Fighting && g.Wave == 6, () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; } });
         foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Expanded.AddRange(list); gg.ExpandOpen = true; }
-        // The Black Market sells the teleporter: bought with gold into the stash, then placed (no vectors, no vote).
+        // The Arms Dealer sells the teleporter: bought with gold into the stash, then placed (no vectors, no vote).
         g.Players[2].Vectors = 3;
         cg.ProposeExpandLink(link);
         Run(s, dt, 0.5f, () => false);
@@ -1168,7 +1168,7 @@ static partial class Program
         g.Players[1].Vectors = 200;
         g.ShopOpen = true;
         g.Shop(ShopAction.BuyBuild, (int)BuildKind.Teleporter);
-        Check(g.Players[1].Stash[0] == 1 && g.Players[1].Vectors == 200 - Market.Prices[0], "the Black Market sells a teleporter for gold into the stash");
+        Check(g.Players[1].Stash[0] == 1 && g.Players[1].Vectors == 200 - Market.Prices[0], "the Arms Dealer sells a teleporter for gold into the stash");
         g.Shop(ShopAction.BuyBuild, (int)BuildKind.Landmine);
         g.ShopOpen = false;
         g.Players[2].Stash[0] = 1;
