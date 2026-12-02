@@ -91,7 +91,7 @@ static partial class Program
             var kb = km[ka - 1];
             Check(!Expansion.PlacementsFor(km, PieceShape.Mono).Any(o => !SharesWallWithOther(km, ka, o.Rooms[0])), k + ": nothing can be built off it");
             Check(!kw.Cover.Any(c => c.Pos.X > kb.X && c.Pos.X < kb.X1 && c.Pos.Y > kb.Y && c.Pos.Y < kb.Y1), k + ": no cover in it");
-            int need = k == RoomKind.Arms ? Game.ModIds.Length + Market.Count : 4 + 3 + Expansion.BuilderOfferCount;  // (the Arms Dealer: mods and buildables; the shop: its shelf, services and piece cards)
+            int need = k == RoomKind.Arms ? ArmsWaresMax() : 4 + 3 + Expansion.BuilderOfferCount;  // (the Arms Dealer: the most mods one weapon sees, and the buildables; the shop: its shelf, services and piece cards)
             Check(ShopPedestals.AllSpots(kw.Areas[ka]).Count >= need, k + ": a pedestal for each of its " + need + " wares (" + ShopPedestals.AllSpots(kw.Areas[ka]).Count + " pedestals)");
         }
         var mm = withKind(RoomKind.Medic);
@@ -122,4 +122,7 @@ static partial class Program
         }
         return false;
     }
+
+    /// The most wares one player sees at the Arms Dealer: the mods for their weapon (Game.ModFits) and the buildables.
+    static int ArmsWaresMax() => Defs.Weapons.Max(w => Game.ModIds.Count(id => Game.ModFits(new Player { Weapon = w }, id))) + Market.Count;
 }
