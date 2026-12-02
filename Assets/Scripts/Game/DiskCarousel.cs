@@ -194,7 +194,7 @@ namespace Arena
                     ChooseProfile(WhoAt(CarMiddle).Id);
                 }
             }
-            var band = DeskOn ? new Rect(0f, 290f, W, 300f) : new Rect(0f, 250f, W, 290f);  // (the desk's disks sit lower)
+            var band = DeskOn ? DeskCarBand : new Rect(0f, 250f, W, 290f);  // (the desk's disks sit lower)
             float wheel = WheelOver(band, true);
             if (wheel > 0.01f || wheel < -0.01f)
                 CarStep(wheel > 0f ? 1 : -1);

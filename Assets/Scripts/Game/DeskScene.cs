@@ -658,6 +658,13 @@ namespace Arena
             return best;
         }
 
+        /// The band the carousel's disks (and their arrows) float in on Who's playing? (DiskCarousel.cs: its drags and wheel too).
+        static readonly Rect DeskCarBand = new Rect(0f, 290f, W, 300f);
+
+        /// The carousel is out and the pointer is over it: the keyboard under the floating disks is covered, so its keys take no
+        /// press there (they took the click on the middle disk, and a still mouse never got it).
+        bool DeskCarouselCovers(Vector2 p) => whoOpen && DeskCarouselOut && DeskCarBand.Contains(p);
+
         // --- OnGUI ----------------------------------------------------------------------------------------------------------------
 
         /// Before the menus draw: the typed keys the menu doesn't read itself, a click on a 3D key, and on Repaint the textures (the
@@ -682,7 +689,7 @@ namespace Arena
             DeskRay(offX + mp.x * scale, UnityEngine.Screen.height - (offY + mp.y * scale), out var o, out var d);
             if (e.type == EventType.Repaint || e.type == EventType.MouseMove || e.type == EventType.MouseDown)
             {
-                deskHover = DeskZoom > 0.01f ? -1 : DeskPickKey(o, d);
+                deskHover = DeskZoom > 0.01f || DeskCarouselCovers(mp) ? -1 : DeskPickKey(o, d);
                 deskRackHover = deskHover < 0 && DeskRackUnder(o, d);
                 deskPhoneHover = deskHover < 0 && !deskRackHover && DeskPhoneUnder(o, d);
             }
