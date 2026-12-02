@@ -349,6 +349,7 @@ namespace Arena
                 huntMiniBossNow = false;
                 e.MaxHp *= HuntMiniBossHp;
                 e.Radius *= HuntMiniBossSize;
+                e.HuntMiniBoss = true;
             }
             RollVariant(e, parent);  // EnemyVariants.cs
             if (type == EnemyType.Rioter && Wave < BottleFromWave && !LongLegs)
