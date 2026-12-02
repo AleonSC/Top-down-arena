@@ -147,9 +147,9 @@ namespace Arena
             Ui.Label(new Rect(bar.x, bar.yMax + 1f, bar.width, 13f), info.Into.ToString("N0") + " / " + info.Need.ToString("N0") + " XP", 9, CrtStyle.Dim, TextAnchor.MiddleRight, true);
         }
 
-        // --- Rank, Records, Unlocks: the sections down the left, the open one beside them ---------------------------------------
+        // --- Rank, Records, Unlocks: the Look tab's panel (ProfileHangar.cs): the sections as a list, the open one beside them ---
 
-        const float ProfRailW = 300f;
+        bool profModeHead;  // a section's heading is the panel's header band (OpenSectionPanel, CrtWindows.cs)
 
         void DrawProfileSectionsPage(Rect page, Profile p, float t, bool calm)
         {
@@ -157,23 +157,27 @@ namespace Arena
             int n = opts.Count;
             ProfSel = Mathf.Clamp(ProfSel, 0, n - 1);
             int sel = ProfSel;
+            var acc = CrtStyle.Accent ?? CrtStyle.Ink;
+            var panel = HbPanel;
+            LobbyKit.Panel(panel);
+            ModeGlass(panel, acc);
+            Ui.Fill(new Rect(panel.x + 20f, panel.y + 50f, panel.width - 40f, 1f), acc.WithAlpha(0.3f));
+            ModeSeparator(HbX + HbListW + HbColGap * 0.5f, HbTop, HbBottom, t, acc, 0f);
 
-            // The rail: a heading, then a row per section (number, icon, name, its line or tag).
-            var rail = new Rect(page.x, page.y, ProfRailW, page.height);
-            LobbyKit.Panel(rail);
-            LobbyKit.Heading(rail.x + 14f, rail.y + 4f, rail.width - 28f, ProfileTabs[profileTab], n + " sections", calm, 13);
-            bool compact = n > 7;
-            float rowH = compact ? 44f : 56f, step = rowH + 6f, y = rail.y + 44f;
+            // The list: a heading, then a row per section (number, icon, name, its line or tag).
+            LobbyKit.Heading(HbX, HbTop, HbListW, ProfileTabs[profileTab], n + " SECTIONS", fxReduced, 14);
+            float y = HbTop + 36f, step = Mathf.Min(62f, (HbBottom - y) / Mathf.Max(n, 8));
             for (int i = 0; i < n; i++)
             {
-                if (DrawProfileRailRow(new Rect(rail.x + 12f, y, rail.width - 24f, rowH), i, opts[i], i == sel, compact))
+                if (DrawProfileRailRow(new Rect(HbX, y, HbListW, step - 5f), i, opts[i], i == sel, acc))
                     ProfSel = i;
                 y += step;
             }
 
-            // The open section, in the drawer panel's coordinates moved here.
-            var area = new Rect(rail.xMax + 14f, page.y, page.xMax - rail.xMax - 14f, page.height);
-            LobbyKit.Panel(area);
+            // The open section, in the drawer panel's coordinates moved here: its heading becomes the header band, its body
+            // starts under the band (a window's body sits about 100 px under its top).
+            float bx = HbX2 - 28f;
+            var area = new Rect(bx, HbTop - 92f, W - PartyX - 20f + 28f - bx, HbBottom + 18f - (HbTop - 92f));
             if (profileTab != 1 || sel != 1)
                 ladderScroll = -1f;  // the ladder opens at your rank each time
             if (profileTab != 1 || sel != 2)
@@ -185,37 +189,43 @@ namespace Arena
                 CrtKit.Forget("win.");  // a new section types in from nothing
             }
             drawerPanelAt = area;
+            profModeHead = true;
             cabWinRow = 0;
             try { DrawProfileSectionBody(p, t, sel); }  // ProfileWindows.cs
-            finally { drawerPanelAt = null; }
+            finally { drawerPanelAt = null; profModeHead = false; }
+            LobbyGlowBox(panel);
         }
 
-        /// One section row, like the Game Mode screen's boss pool: its number, icon, name, and its line or count. True when clicked.
-        bool DrawProfileRailRow(Rect r, int i, ProfOpt o, bool on, bool compact)
+        /// The header band in the Game Mode page's style: the title spaced in the accent, the line beside it (OpenSectionPanel).
+        void ProfModeBand(string title, string sub)
+        {
+            var r = HbPanel;
+            var acc = CrtStyle.Accent ?? CrtStyle.Ink;
+            float tx = r.x + 20f, y = r.y + 12f, tw = LobbyKit.SpacedWidth(title, 18, 4f);
+            LobbyKit.Spaced(new Rect(tx, y + 4f, tw + 12f, 24f), title, 18, acc, TextAnchor.MiddleLeft, 4f);
+            if (!string.IsNullOrEmpty(sub))
+                LobbyKit.Fit(new Rect(tx + tw + 22f, y + 6f, r.xMax - 20f - tx - tw - 22f, 22f), sub, 12, 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true, false);
+        }
+
+        /// One section row, as the Look tab's slots and the Game Mode page's list: its number, icon, name, and its line or tag. True when clicked.
+        bool DrawProfileRailRow(Rect r, int i, ProfOpt o, bool on, Color acc)
         {
             bool hover = GUI.enabled && r.Contains(Event.current.mousePosition);
             Ui.NoteHover(r);
-            var ink = CrtStyle.Ink;
-            Ui.Fill(r, ink.WithAlpha(on ? 0.16f : hover ? 0.09f : 0.04f));
-            CrtKit.Frame(r, on ? 2f : 1f, on ? ink : ink.WithAlpha(hover ? 0.6f : 0.25f));
-            Ui.Label(new Rect(r.x + 10f, r.y, 22f, r.height), (i + 1).ToString("00"), 10, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
-            Ui.Icon(new Rect(r.x + 36f, r.center.y - 11f, 22f, 22f), PixelArt.Get(o.Icon), on ? Color.white : ink.WithAlpha(0.8f));
-            float tx = r.x + 68f, tw = r.width - 68f - (string.IsNullOrEmpty(o.Tag) ? 10f : 70f);
-            if (compact || string.IsNullOrEmpty(o.Line))
-                Ui.Label(new Rect(tx, r.y, tw, r.height), o.Name, 15, on ? Color.white : CrtStyle.Head, TextAnchor.MiddleLeft, true);
+            CrtKit.SoftBox(r, on ? acc : CrtStyle.Ink, on, hover, false);
+            var tc = CrtKit.SoftText(on ? acc : CrtStyle.Ink, on || hover);
+            Ui.Label(new Rect(r.x + 8f, r.y, 22f, r.height), (i + 1).ToString("00"), 10, tc.WithAlpha(0.6f), TextAnchor.MiddleLeft);
+            Ui.Icon(new Rect(r.x + 34f, r.center.y - 11f, 22f, 22f), PixelArt.Get(o.Icon), on ? Color.white : CrtStyle.Ink.WithAlpha(0.8f));
+            float tx = r.x + 66f, tw = r.width - 66f - (string.IsNullOrEmpty(o.Tag) ? 10f : 70f);
+            if (r.height < 44f || string.IsNullOrEmpty(o.Line))
+                LobbyKit.Fit(new Rect(tx, r.y, tw, r.height), o.Name, 14, 10, tc, TextAnchor.MiddleLeft, true, false);
             else
             {
-                Ui.Label(new Rect(tx, r.y + 7f, tw, 22f), o.Name, 15, on ? Color.white : CrtStyle.Head, TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(tx, r.y + 29f, tw, 18f), LobbyKit.Truncate(o.Line, 11, tw), 11, CrtStyle.Dim, TextAnchor.MiddleLeft, false);
+                LobbyKit.Fit(new Rect(tx, r.y + r.height / 2f - 19f, tw, 20f), o.Name, 14, 10, tc, TextAnchor.MiddleLeft, true, false);
+                Ui.Label(new Rect(tx, r.y + r.height / 2f + 1f, tw, 16f), LobbyKit.Truncate(o.Line, 11, tw), 11, CrtStyle.Dim, TextAnchor.MiddleLeft, false);
             }
             if (!string.IsNullOrEmpty(o.Tag))
-            {
-                var tr = new Rect(r.xMax - 66f, r.center.y - 10f, 58f, 20f);
-                CrtKit.Frame(tr, 1f, ink.WithAlpha(0.5f));
-                Ui.Label(tr, o.Tag.ToUpperInvariant(), 9, ink, TextAnchor.MiddleCenter, true);
-            }
-            if (on)
-                Ui.Fill(new Rect(r.x, r.y, 3f, r.height), ink);
+                HuntChip(r.xMax - 8f, r.center.y, o.Tag.ToUpperInvariant(), on ? acc : CrtStyle.Ink);
             return Ui.HitArea(r);
         }
     }
