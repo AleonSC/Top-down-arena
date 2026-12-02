@@ -388,18 +388,18 @@ static partial class Program
         // Gold instead of a card: a level-up offer on the Bazaar can be swapped for gold; boss rewards can't.
         g.State = MatchState.Intermission;
         me.Offer = Upgrades.RollOffer(new Random(4), OfferCtx.Of(me, false), me.Level);
-        me.OfferLegendary = false; me.OfferMod = false; me.OfferMilestone = false; me.OfferPrize = false;
+        me.Offering = OfferKind.LevelUp; me.Offering = OfferKind.LevelUp; me.Offering = OfferKind.LevelUp; me.Offering = OfferKind.LevelUp;
         me.PendingPicks = 1; me.PendingMods = me.PendingCards = 0; me.PendingMilestones = 0; me.PrizePicks = 0; me.LegendaryQueue.Clear();
         int goldBefore = me.Vectors;
         g.TakeGoldInstead();
         Check(me.Vectors == goldBefore + Game.VectorsInsteadAmount(7) && me.PendingPicks == 0 && me.Offer == null, "gold instead of a card pays the wave's amount and uses the pick up (" + (me.Vectors - goldBefore) + " gold at wave 7)");
         Check(Game.VectorsInsteadAmount(20) > Game.VectorsInsteadAmount(7), "gold instead grows with the wave");
         me.Offer = Upgrades.RollOffer(new Random(4), OfferCtx.Of(me, false), me.Level);
-        me.OfferLegendary = true; me.PendingPicks = 1;
+        me.Offering = OfferKind.Legendary; me.PendingPicks = 1;
         goldBefore = me.Vectors;
         g.TakeGoldInstead();
         Check(me.Vectors == goldBefore && me.Offer != null, "a boss reward can't be swapped for gold");
-        me.OfferLegendary = false; me.Offer = null; me.PendingPicks = 0;
+        me.Offering = OfferKind.LevelUp; me.Offer = null; me.PendingPicks = 0;
         g.State = MatchState.Fighting;
 
         // The shop opens after its last wave, and the next wave waits for it.

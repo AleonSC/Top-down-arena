@@ -220,7 +220,7 @@ namespace Arena
                     var p = g.Players[ids[i]];
                     p.Name = names[i % 3];
                     p.Offer = null;  // (the starting piece pick HostStart dealt)
-                    p.OfferStart = p.OfferWave = p.OfferCards = p.OfferLegendary = p.OfferMod = p.OfferMilestone = p.OfferPrize = false;
+                    p.Offering = OfferKind.LevelUp;
                     p.PendingPicks = 0;
                     rep.Lines.Add(new WaveLine { Id = p.Id, Kills = new[] { 18, 21, 13 }[i % 3], Damage = new[] { 2140f, 2880f, 1310f }[i % 3], Taken = new[] { 0f, 96f, 22f }[i % 3],
                         Awards = !uiedAwards ? WaveAward.None : new[] { WaveAward.Untouched, WaveAward.MostDamage | WaveAward.MostKills, WaveAward.Reviver }[i % 3] });

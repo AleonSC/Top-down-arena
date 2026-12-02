@@ -17,7 +17,7 @@ static partial class Shot {
     gm.RoomsUp = false; gm.DevSetLayout(LayoutId.PillarRing); gm.LayoutAge = 99f;
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear(); gm.Props.Clear();
-    foreach (var q in gm.Players.Values) { q.Offer = null; q.OfferStart = false; q.PendingCards = q.PendingPicks = 0; if (q != me) q.Pos = q.Disp = new V2(-500f, -500f); }
+    foreach (var q in gm.Players.Values) { q.Offer = null; q.Offering = OfferKind.LevelUp; q.PendingCards = q.PendingPicks = 0; if (q != me) q.Pos = q.Disp = new V2(-500f, -500f); }
     gm.GrantUpgrade(me.Id, Array.FindIndex(Upgrades.All, u => u.Name == "Grapple"));
     // The ring's top-left pillar: the hook bites its top-left corner and you swing over the top of the ring.
     Solid pil = default(Solid); float best = 1e9f;

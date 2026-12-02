@@ -57,6 +57,14 @@ static partial class Program
               && !arms.Contains(Array.IndexOf(Upgrades.All, card("Warding Ink"))), "the Arms Dealer sells Multishot and Homing Rounds, not another weapon's mod");
         Check(Upgrades.MilestoneOffer(new Random(1), rev).All(id => Upgrades.IsMilestone(Upgrades.All[id])), "a milestone pick is milestone cards only");
 
+        // One offer kind (step 3): each reads as its old flag; the card picks are cards, a start pick is a wave pick too.
+        var pk = new Player();
+        Func<OfferKind, string> flags = k => { pk.Offering = k; return (pk.OfferLegendary ? "L" : "") + (pk.OfferMod ? "M" : "") + (pk.OfferCards ? "C" : "") + (pk.OfferWave ? "W" : "")
+            + (pk.OfferStart ? "S" : "") + (pk.OfferMilestone ? "I" : "") + (pk.OfferPrize ? "P" : ""); };
+        Check(flags(OfferKind.LevelUp) == "" && flags(OfferKind.Legendary) == "L" && flags(OfferKind.Mod) == "M" && flags(OfferKind.BossCards) == "C"
+              && flags(OfferKind.WaveCards) == "CW" && flags(OfferKind.StartCards) == "CWS" && flags(OfferKind.Milestone) == "I" && flags(OfferKind.Prize) == "P",
+            "each offer kind reads as its one offer flag (a start pick is a wave card pick, both are card picks)");
+
         // A place's spec decides the kinds it offers; a card's From keeps it to some places.
         var modsOnly = new OfferSpec { Name = "test", Source = CardSource.Shop, Kinds = CardKinds.WeaponMods, Odds = new[] { 0f, 0f, 1f, 0f }, Count = 3 };
         var playerOnly = new OfferSpec { Name = "test", Source = CardSource.Shop, Kinds = CardKinds.Player, Odds = new[] { 1f, 1f, 1f, 1f }, Count = 3 };

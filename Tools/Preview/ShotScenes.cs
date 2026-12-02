@@ -568,7 +568,7 @@ static partial class Shot {
       var gm = host.Game; gm.Enemies.Clear(); gm.Bullets.Clear();
       bool snap = Environment.GetEnvironmentVariable("GRIDTRAPS") == "snap";
       me.Pos = me.Disp = new V2(640f, 400f);
-      foreach (var pl in gm.Players.Values) { pl.Offer = null; pl.OfferStart = false; pl.PendingCards = pl.PendingPicks = 0; }
+      foreach (var pl in gm.Players.Values) { pl.Offer = null; pl.Offering = OfferKind.LevelUp; pl.PendingCards = pl.PendingPicks = 0; }
       var list = (System.Collections.Generic.List<RoomTrap>)typeof(Game).GetField("devTraps", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(gm);
       Action<TrapKind, float, float, float, float> put = (k, x, y, hx, hy) => list.Add(new RoomTrap { Kind = k, Pos = new V2(x, y), HalfX = hx, HalfY = hy });
       if (snap) {
@@ -3498,7 +3498,7 @@ static partial class Shot {
         for (int fi = 0; fi < xg.Expanded.Count; fi++) { var fr = xg.Expanded[fi]; fr.Unseen = RoomFog.StartsUnseen(fr); xg.Expanded[fi] = fr; }
       string fogRoom = Environment.GetEnvironmentVariable("FOGROOM");  // FOGROOM=<index>: every player stands in that room (its Expanded index), 120 px in from its left edge
       if (fogRoom != null) { var fro = xg.Expanded[int.Parse(fogRoom)]; foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(fro.X + 120, fro.Y + fro.H / 2); }
-      if (Environment.GetEnvironmentVariable("NOOFFER") != null) foreach (var pl in xg.Players.Values) { pl.OfferStart = false; pl.OfferWave = false; pl.Offer = null; }  // NOOFFER=1: no card pick over the floor (e.g. the trap shots)
+      if (Environment.GetEnvironmentVariable("NOOFFER") != null) foreach (var pl in xg.Players.Values) { pl.Offering = OfferKind.LevelUp; pl.Offer = null; }  // NOOFFER=1: no card pick over the floor (e.g. the trap shots)
       string trapStand = Environment.GetEnvironmentVariable("TRAPSTAND");  // TRAPSTAND=slow|spike[,dx,dy]: you stand on the trap of that kind nearest you, offset by dx,dy (RoomTrapLook.cs)
       if (trapStand != null) {
         var ts = trapStand.Split(','); var kind = ts[0] == "spike" ? TrapKind.Spike : TrapKind.Slow; Player me0 = null; foreach (var pl in xg.Players.Values) { me0 = pl; break; }

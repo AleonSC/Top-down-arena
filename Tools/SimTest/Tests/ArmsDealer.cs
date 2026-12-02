@@ -219,7 +219,7 @@ static partial class Program
         for (int i = 0; i < me.Hand.Length; i++) me.Hand[i] = (int)PieceCard.Box;
         me.PendingCards = 1;
         me.Offer = new[] { (int)Expansion.MakePieceCard(PieceShape.Mono), BossCards.KitCode(PathId.BloodMoon), (int)PieceCard.Arms, (int)PieceCard.Shop, (int)PieceCard.Medic };
-        me.OfferCards = true;  // (set by hand: a rolled offer may hold no kit, and then a full hand skips the pick)
+        me.Offering = OfferKind.BossCards;  // (set by hand: a rolled offer may hold no kit, and then a full hand skips the pick)
         g.PickUpgrade(0);
         Check(me.PendingCards == 1 && me.Hand.All(h => h == (int)PieceCard.Box), "with a full hand a card can't be taken");
         while (g.RoomTokens.Count < Expansion.MaxTokens) g.RoomTokens.Add(new RoomToken { Kind = RoomKind.Floor, Floor = PathId.Sanctuary });

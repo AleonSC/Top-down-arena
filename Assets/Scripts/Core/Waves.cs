@@ -43,14 +43,11 @@ namespace Arena
                 p.LegendaryQueue.Clear();
                 p.PendingLegendary = 0;
                 p.PendingMods = 0;
-                p.OfferMod = false;
                 p.PendingCards = 0;
-                p.OfferCards = false;
                 p.WavePicks = 0;
-                p.OfferWave = false;
-                p.StartPick = p.OfferStart = false;
+                p.StartPick = false;
                 p.PendingMilestones = 0;
-                p.OfferMilestone = false;
+                p.Offering = OfferKind.LevelUp;
             }
             BroadcastRunStats();
             RunOver(false);  // its save goes; profiles hear about it (RunSaves.cs)

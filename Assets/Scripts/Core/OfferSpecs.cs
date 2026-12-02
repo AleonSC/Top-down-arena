@@ -2,6 +2,20 @@ using System;
 
 namespace Arena
 {
+    /// What a player's current offer is (Player.Offering, Docs/CardKinds.md step 3): one value sent in the snapshot instead of seven
+    /// flags. LevelUp is the plain pick (also the value with no offer up). New kinds go at the end (it's sent as a byte).
+    public enum OfferKind : byte
+    {
+        LevelUp,     // a level-up pick (First Light's too)
+        Legendary,   // a beaten boss's legendary
+        Mod,         // the after-boss weapon mod list (none since Dec 2: Offers.BossMod)
+        BossCards,   // the boss card pick (Expanding arena): Offer holds BossCards codes, not upgrade ids
+        WaveCards,   // a wave card pick (no reroll)
+        StartCards,  // the starting piece pick (a wave card pick too; the picker rolls the cards in)
+        Milestone,   // the milestone pick
+        Prize,       // a challenge room's prize
+    }
+
     /// The kinds of card an offer wants (OfferSpec.Kinds).
     [Flags]
     public enum CardKinds : byte

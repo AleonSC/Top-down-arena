@@ -33,7 +33,7 @@ static partial class Program
         Console.WriteLine("  head start: level {0} (friend's screen {1}), picks {2}, legendary offer {3}", me.Level, client.Game.Players[1].Level, me.PendingPicks, me.OfferLegendary);
         Check(me.Level == 3 && client.Game.Players[1].Level == 3 && me.PendingPicks == 2 && me.OfferLegendary && me.Offer != null,
             "Head Start: everyone starts at level 3 with their picks and a legendary to choose");
-        foreach (var p in g.Players.Values) { p.PendingPicks = 0; p.LegendaryQueue.Clear(); p.PendingLegendary = 0; p.Offer = null; p.OfferLegendary = false; }
+        foreach (var p in g.Players.Values) { p.PendingPicks = 0; p.LegendaryQueue.Clear(); p.PendingLegendary = 0; p.Offer = null; p.Offering = OfferKind.LevelUp; }
 
         // Practiced: mastery comes twice as fast.
         var ability = me.FirstAbility;

@@ -1824,21 +1824,22 @@ namespace Arena
         public float TokenT;                   // host: how long you've been down with a token
         public float Xp;
         public int[] Offer;  // three upgrade ids while choosing, otherwise null
-        public bool OfferLegendary;  // the current offer is a boss reward
+        public OfferKind Offering;   // what the current offer is (replicated; Docs/CardKinds.md step 3). The Offer* flags below read it
+        public bool OfferLegendary => Offering == OfferKind.Legendary;  // the current offer is a boss reward
         public int PendingLegendary; // boss rewards still to pick (host keeps the queue below)
         public readonly List<EnemyType> LegendaryQueue = new List<EnemyType>();
         public int PendingMods;      // weapon mods still to pick (one per boss, after its legendary)
-        public bool OfferMod;        // the current offer is the weapon mod list
+        public bool OfferMod => Offering == OfferKind.Mod;  // the current offer is the weapon mod list
         public int PendingCards;     // boss card picks still to make (Expanding arena, room cards on: one per boss, after its legendary; BossCards.cs)
-        public bool OfferCards;      // the current offer is a card pick (boss or wave): Offer holds BossCards codes, not upgrade ids
+        public bool OfferCards => Offering == OfferKind.BossCards || OfferWave;  // the current offer is a card pick (boss or wave): Offer holds BossCards codes, not upgrade ids
         public int WavePicks;        // how many of PendingCards are wave card picks (2 cards after each wave, taken after the boss's; Hand.cs)
-        public bool OfferWave;       // the current card offer is a wave card pick (no reroll)
+        public bool OfferWave => Offering == OfferKind.WaveCards || OfferStart;  // the current card offer is a wave card pick (no reroll)
         public bool StartPick;       // host: the starting piece pick (one of two, the first build round) is still to make; it is one of PendingCards (Hand.cs)
-        public bool OfferStart;      // the current card offer is the starting piece pick (OfferWave is set too: no reroll; the picker rolls the cards in, HudPicker.cs)
+        public bool OfferStart => Offering == OfferKind.StartCards;  // the current card offer is the starting piece pick (a wave pick too: no reroll; the picker rolls the cards in, HudPicker.cs)
         public int PendingMilestones;  // milestone picks still to take: one every 10 levels, and lucky ones from the Milestone Compass
-        public bool OfferMilestone;  // the current offer is from the milestone pool
+        public bool OfferMilestone => Offering == OfferKind.Milestone;  // the current offer is from the milestone pool
         public int PrizePicks;       // challenge room prizes still to pick: rare or better (Challenges.cs)
-        public bool OfferPrize;      // the current offer is a challenge room's prize
+        public bool OfferPrize => Offering == OfferKind.Prize;  // the current offer is a challenge room's prize
         public int StunShots;        // Stun Gun: bolts left while it's out (replicated; Stun.cs)
         public float GuardCd;        // host: until the next Warden's Guard arrives
         public WeaponDef LobbyWeapon;  // the weapon picked in the lobby, kept while a Soldier Calling's weapon is in your hands (SoldierCallings.cs; every game)
