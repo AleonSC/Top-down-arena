@@ -80,7 +80,7 @@ static partial class Program
             ed.SetTraps = new[] { new[] { (int)TrapKind.Laser, 100, 150, 100, 450, 0 } };
             ed.Chest = (int)ChestKind.Gadget + 1;
             ed.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 475, 100 } };
-            ed.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3) };
+            ed.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), SetSpawn.BasicAt(475, 500, 2) };  // (Basic: the faction's basic enemy as the room is built)
             ed.Walls = ed.Walls.Concat(new[] { new[] { 200, 200, 200, 50 } }).ToArray();  // (the Vault's wall, 50 px off the middle chest)
             CellLayoutEdits.Set(1, ed);
             var sleepersBefore = new HashSet<int>(g.Enemies.Keys);
@@ -93,7 +93,10 @@ static partial class Program
             bool placed = g.Nodes.Skip(nodes).Any(n => n.Kind == NodeKind.Chest && n.Rule == (byte)((int)ChestKind.Relic + 1) && n.Pos.DistanceTo(relicAt) < 1f)
                 && g.ExpansionWorld.NodeSpots.Any(p => p.DistanceTo(relicAt) < 1f);
             var newOnes = g.Enemies.Values.Where(e => !sleepersBefore.Contains(e.Id) && e.Dormant).ToList();
-            bool spawned = newOnes.Count == 3 && newOnes.All(e => e.Type == EnemyType.Brute && e.Pos.DistanceTo(CellLayouts.ToWorld(co, 125, 75)) < 70f * CellLayouts.Scale);
+            var basicType = g.MysteryPackType();
+            var brutes = newOnes.Where(e => e.Pos.DistanceTo(CellLayouts.ToWorld(co, 125, 75)) < 70f * CellLayouts.Scale).ToList();
+            var basics = newOnes.Where(e => e.Pos.DistanceTo(CellLayouts.ToWorld(co, 475, 500)) < 70f * CellLayouts.Scale).ToList();
+            bool spawned = newOnes.Count == 5 && brutes.Count == 3 && brutes.All(e => e.Type == EnemyType.Brute) && basics.Count == 2 && basics.All(e => e.Type == basicType);
             bool wallKept = g.ExpansionWorld.Cover.Any(c => c.Pos.DistanceTo(CellLayouts.ToWorld(co, 300, 225)) < 0.5f && Math.Abs(c.HW - 100f * CellLayouts.Scale) < 0.5f);
             bool laser = g.RoomTrapList.Any(t => t.Kind == TrapKind.Laser && t.Pos.DistanceTo(CellLayouts.ToWorld(co, 100, 150)) < 0.01f);
             float hp0 = g.Me.Hp;
@@ -105,7 +108,7 @@ static partial class Program
             bool hurt = g.Me.Hp < hp0;
             CellLayouts.ClearForced();
             CellLayoutEdits.Revert(1);
-            Check(chest && placed && wallKept && spawned && laser && hurt, "TEST on a layout with set chests, enemies and a laser: a chest in the middle (its layout's walls beside it kept) and one where it was put, exactly the set enemies asleep at their spot, and the laser hurts ("
+            Check(chest && placed && wallKept && spawned && laser && hurt, "TEST on a layout with set chests, enemies and a laser: a chest in the middle (its layout's walls beside it kept) and one where it was put, exactly the set enemies asleep at their spot (a Basic spot as the faction's basic enemy), and the laser hurts ("
                 + w2 + chest + placed + wallKept + spawned + "/" + string.Join(",", newOnes.Select(e => e.Type + "@" + (int)(e.Pos.X - cell.X) + "," + (int)(e.Pos.Y - cell.Y))) + laser + hurt + ")");
         }
         var core = CoreLayouts.All[2];

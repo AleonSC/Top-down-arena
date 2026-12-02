@@ -105,7 +105,7 @@ namespace Arena
                 {
                     var nv = p.Split(':');
                     var v = Items(nv[1])[0];
-                    calls.Add("S(EnemyType." + nv[0] + ", " + v[0] + ", " + v[1] + ", " + v[2] + ")");
+                    calls.Add(nv[0] == SetSpawn.BasicName ? "SBasic(" + v[0] + ", " + v[1] + ", " + v[2] + ")" : "S(EnemyType." + nv[0] + ", " + v[0] + ", " + v[1] + ", " + v[2] + ")");
                 }
                 more.Append(",\n                Spawns = ").Append(NewArray(calls));
             }

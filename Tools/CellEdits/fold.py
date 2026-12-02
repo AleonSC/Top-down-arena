@@ -60,7 +60,7 @@ def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest='', spaw
         for p in spawns.split(';'):
             enemy, nums = p.split(':')
             x, y, n = (int(v) for v in nums.split(','))
-            items.append('S(EnemyType.%s, %d, %d, %d)' % (enemy, x, y, n))
+            items.append('SBasic(%d, %d, %d)' % (x, y, n) if enemy == 'Basic' else 'S(EnemyType.%s, %d, %d, %d)' % (enemy, x, y, n))
         more += ',\n                Spawns = new[] { ' + ', '.join(items) + ' }'
     if chests:
         items = []

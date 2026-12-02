@@ -124,17 +124,18 @@ static partial class Program
             edit.Pits = new[] { new[] { 225, 475, 25 } };
             edit.SetTraps = new[] { new[] { 3, 450, 225, 450, 375, 0, CellLayout.LaserSweep, 100 }, new[] { 3, 125, 225, 125, 375, 0, CellLayout.LaserSpin, 1 } };
             edit.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 475, 100 } };
-            edit.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 450, 2) };
+            edit.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 450, 2), SetSpawn.BasicAt(300, 500, 4) };
             bool fine = CellLayoutEdits.Problems(edit).Count == 0;
             CellLayoutEdits.Set(1, edit);
             string file = CellLayoutEdits.Serialize();
             CellLayoutEdits.Revert(1);
             var back = CellLayoutEdits.Parse(file) == 1 ? CellLayouts.All[1] : null;
             bool parsed = back != null && back.Pits[0].Length == 3 && back.SetTraps[0].Length == 8 && back.SetTraps[1][6] == CellLayout.LaserSpin && back.Chests.Length == 1
-                && back.Spawns.Length == 2 && back.Spawns[1].Type == EnemyType.BileSpitter && back.Spawns[1].Count == 2 && file.Contains("Brute:125,75,3");
+                && back.Spawns.Length == 3 && back.Spawns[1].Type == EnemyType.BileSpitter && back.Spawns[1].Count == 2 && file.Contains("Brute:125,75,3")
+                && back.Spawns[2].Basic && back.Spawns[2].Count == 4 && !back.Spawns[0].Basic && file.Contains("Basic:300,500,4");
             var tq = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = 1, Rot = 1 });  // ((x, y) -> (600 - y, x))
             bool turned = tq.Pits[0][0] == 125 && tq.Pits[0][1] == 225 && tq.Pits[0][2] == 25 && tq.Chests[0][1] == 500 && tq.Chests[0][2] == 475
-                && tq.Spawns[0].X == 525 && tq.Spawns[0].Y == 125 && tq.Spawns[0].Type == EnemyType.Brute;
+                && tq.Spawns[0].X == 525 && tq.Spawns[0].Y == 125 && tq.Spawns[0].Type == EnemyType.Brute && tq.Spawns[2].Basic;
             var lasers = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1 }, 0, 0);
             RoomTraps.LaserEnds(lasers[0], 0f, out V2 s0a, out V2 s0b);
             RoomTraps.LaserEnds(lasers[0], RelicGauntlet.SweepPeriod * 0.5f, out V2 s1a, out V2 s1b);  // (the far end of its sweep: 100 to its left, seen from 450,225 toward 450,375)
@@ -348,6 +349,10 @@ static partial class Program
         var again = new List<string>();
         string lines = string.Join("\n", CellLayouts.All.Select(CellLayoutEdits.Line));
         bool round = LayoutFold.Cells(all, lines, out rest, again) == all && again.Count == CellLayouts.All.Length && rest == "";
+        var basicLay = CellLayoutEdits.Clone(CellLayouts.All[1]);
+        basicLay.Spawns = new[] { SetSpawn.BasicAt(300, 500, 4), new SetSpawn(EnemyType.Brute, 125, 75, 3) };
+        string basicEntry = LayoutFold.CellEntry(CellLayoutEdits.Line(basicLay).Split('\t'));
+        round = round && basicEntry.Contains("SBasic(300, 500, 4)") && basicEntry.Contains("S(EnemyType.Brute, 125, 75, 3)");  // (a Basic spot folds to SBasic)
         folded.Clear();
         string core = LayoutFold.Cores("new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(2, 1, 1) } },\n", "Ring\t0,100,100,50,50;2,5,5\n", out rest, folded);
         bool cores = core == "new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(0, 100, 100, 50, 50), P(2, 5, 5) } },\n" && rest == "";
