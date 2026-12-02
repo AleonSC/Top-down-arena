@@ -59,7 +59,7 @@ Mortar e50cb10a8393e6a4 at (394,382) phase 0 hp 0 shots 4
 Mourner 8fb83fdd61d19a2b at (506,395) phase 0 hp 0 shots 82
 Mummer 3c4cdacc5b59799d at (802,461) phase 0 hp 483 shots 17
 MummerCopy d3b1ce8a3db60c1d at (480,450) phase 0 hp 0 shots 0
-Needler b10163c074864352 at (501,570) phase 6 hp 0 shots 8
+Needler 439113fef60d3b22 at (500,566) phase 6 hp 0 shots 8
 Nova f72906f97c1c5651 at (722,377) phase 1 hp 1000000 shots 0
 Orbiter 6fa70a6824c62fad at (1089,372) phase 0 hp 0 shots 6
 Parrier 9cb4382cba822c60 at (870,451) phase 36 hp 308 shots 13
@@ -75,9 +75,9 @@ RockHurler 463907b486eac806 at (511,311) phase 0 hp 0 shots 24
 Rubble cc63500e6794004b at (682,459) phase 0 hp 1127 shots 0
 Runner 4260bf9320537560 at (799,450) phase 0 hp 728 shots 0
 ScytheWraith d19584fda62c7a68 at (962,430) phase 0 hp 728 shots 0
-Second 6baa105e5904c07f at (484,510) phase 1 hp 0 shots 30
+Second ef18ce0749a625d7 at (485,510) phase 1 hp 0 shots 30
 SecurityCamera a1f527846ea038db at (480,450) phase 3 hp 0 shots 2
-SecurityGuard 03156358386d4920 at (538,635) phase 6 hp 0 shots 8
+SecurityGuard 771328cef09f019c at (533,628) phase 6 hp 0 shots 8
 ShackleTrap 5bc2f7f7081ef7b5 at (480,450) phase 1 hp 0 shots 0
 Shade 9e167c60aaecc1c8 at (513,495) phase 0 hp 147 shots 40
 Shadow c6dbeca399907e50 at (460,449) phase 0 hp 0 shots 0
