@@ -196,6 +196,9 @@ namespace Arena
 
         // Indices of the room-like layouts (the order of `All`).
         const int CornerClosets = 12, VaultRoom = 13, Barracks = 14, CornerVaults = 15, HallAlcoves = 16, SafeRoom = 17;
+
+        /// Is layout `index` one of the room-like ones (doorways, Corner Closets to Safe Room)? The Cell Editor lists them apart.
+        public static bool RoomLike(int index) => index >= CornerClosets && index <= SafeRoom;
         static readonly int[] Junction = { CornerVaults, 1, 7, 10 };  // (Four Pillars, Pillar Field, Diagonal Cross)
 
         /// The lattice cell index (column, row) holding this point.

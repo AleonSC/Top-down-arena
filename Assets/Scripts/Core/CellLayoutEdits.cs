@@ -5,6 +5,13 @@ using System.Text;
 
 namespace Arena
 {
+    /// One thing wrong with a layout (`CellLayoutEdits.ProblemsAt`): what, and where in the design frame (R 0: the whole layout).
+    public struct CellProblem
+    {
+        public string Text;
+        public float X, Y, R;
+    }
+
     /// Cell layouts edited in the game with the Cell Editor (F1 > LABS > CELL EDITOR). An edit replaces one entry of
     /// `CellLayouts.All` (same index and name, so every plan keeps pointing at it) and lives in CellLayoutEdits.txt, one line
     /// per edited layout, until Tools/CellEdits/fold.py writes it into CellLayouts.cs. Dev only: every machine in a game needs the
@@ -80,9 +87,14 @@ namespace Arena
         }
 
         /// What is wrong with a layout (the room rules the cell layouts test also checks): empty = fine.
-        public static List<string> Problems(CellLayout l)
+        public static List<string> Problems(CellLayout l) => ProblemsAt(l).ConvertAll(p => p.Text);
+
+        /// The same problems, each with where it is in the cell (the Cell Editor rings it), or no spot (R 0) for one about the whole layout.
+        public static List<CellProblem> ProblemsAt(CellLayout l)
         {
-            var list = new List<string>();
+            var list = new List<CellProblem>();
+            Action<string, float, float, float> Add = (text, x, y, r) => list.Add(new CellProblem { Text = text, X = x, Y = y, R = r });
+            Func<int[], float> Half = w => Math.Max(w[2], w[3]) * 0.5f + 8f;
             Func<float, float, float, bool> Hit = (x, y, pad) =>
             {
                 foreach (var w in l.Walls)
@@ -91,49 +103,54 @@ namespace Arena
                 return false;
             };
             if (Hit(300, 300, 40))
-                list.Add("a wall touches the chest in the middle");
-            if (Hit(300, 0, 50) || Hit(300, 600, 50) || Hit(0, 300, 50) || Hit(600, 300, 50))
-                list.Add("a wall blocks a door lane (the middle of a side)");
+                Add("a wall touches the chest in the middle", 300, 300, 50);
+            foreach (var lane in new[] { new[] { 300, 0 }, new[] { 300, 600 }, new[] { 0, 300 }, new[] { 600, 300 } })
+                if (Hit(lane[0], lane[1], 50))
+                {
+                    Add("a wall blocks a door lane (the middle of a side)", lane[0] == 0 ? 25 : lane[0] == 600 ? 575 : 300, lane[1] == 0 ? 25 : lane[1] == 600 ? 575 : 300, 55);
+                    break;
+                }
             foreach (var w in l.Walls)
                 if (CellLayouts.InDoorway(w))
                 {
-                    list.Add("a wall reaches into a doorway (keep it flush with the door's edge)");
+                    Add("a wall reaches into a doorway (keep it flush with the door's edge)", w[0] + w[2] * 0.5f, w[1] + w[3] * 0.5f, Half(w));
                     break;
                 }
             foreach (var w in l.Walls)
                 if (w[0] < 0 || w[1] < 0 || w[0] + w[2] > CellLayouts.Cell || w[1] + w[3] > CellLayouts.Cell)
                 {
-                    list.Add("a wall leaves the cell");
+                    Add("a wall leaves the cell", w[0] + w[2] * 0.5f, w[1] + w[3] * 0.5f, Half(w));
                     break;
                 }
             foreach (var s in l.Sleepers)
                 if (Hit(s[0], s[1], 24))
                 {
-                    list.Add("a sleeper spot is inside a wall");
+                    Add("a sleeper spot is inside a wall", s[0], s[1], 20);
                     break;
                 }
             foreach (var t in l.Traps)
                 if (t[2] == 0 && Hit(t[0], t[1], 20))
                 {
-                    list.Add("a trap spot is inside a wall");
+                    Add("a trap spot is inside a wall", t[0], t[1], 20);
                     break;
                 }
             foreach (var p in l.Loot)
                 if (Hit(p[0], p[1], 20) || Math.Abs(p[0] - 300) + Math.Abs(p[1] - 300) < 120)
                 {
-                    list.Add("a loot spot is inside a wall or too near the middle");
+                    Add("a loot spot is inside a wall or too near the middle", p[0], p[1], 20);
                     break;
                 }
-            if (l.Sleepers.Length == 0) list.Add("no sleeper spot");
+            if (l.Sleepers.Length == 0) Add("no sleeper spot", 0, 0, 0);
             foreach (var p in l.Pits)
             {
                 Func<float, float, float, bool> InPit = (x, y, pad) => CellLayouts.InPit(p, x, y, pad);
+                float px = p.Length == 3 ? p[0] : p[0] + p[2] * 0.5f, py = p.Length == 3 ? p[1] : p[1] + p[3] * 0.5f, pr = (p.Length == 3 ? p[2] : Math.Max(p[2], p[3]) * 0.5f) + 8f;
                 if (InPit(300, 300, 40))
-                    list.Add("a pit is under the chest in the middle");
+                    Add("a pit is under the chest in the middle", px, py, pr);
                 else if (InPit(300, 0, 50) || InPit(300, 600, 50) || InPit(0, 300, 50) || InPit(600, 300, 50))
-                    list.Add("a pit blocks a door lane (the middle of a side)");
+                    Add("a pit blocks a door lane (the middle of a side)", px, py, pr);
                 else if (Array.Exists(l.Sleepers, s => InPit(s[0], s[1], 24)) || Array.Exists(l.Loot, s => InPit(s[0], s[1], 20)) || Array.Exists(l.Traps, s => InPit(s[0], s[1], 10)))
-                    list.Add("a sleeper, loot or trap spot is in a pit");
+                    Add("a sleeper, loot or trap spot is in a pit", px, py, pr);
                 else
                     continue;
                 break;
@@ -143,43 +160,44 @@ namespace Arena
             {
                 if (t[0] == (int)TrapKind.Laser)
                 {
+                    float lx = (t[1] + t[3]) * 0.5f, ly = (t[2] + t[4]) * 0.5f, lr = (Math.Abs(t[3] - t[1]) + Math.Abs(t[4] - t[2])) * 0.5f + 10f;
                     if (Math.Abs(t[3] - t[1]) + Math.Abs(t[4] - t[2]) < 50)
-                        list.Add("a laser at " + t[1] + ", " + t[2] + " is too short (at least 50)");
+                        Add("a laser at " + t[1] + ", " + t[2] + " is too short (at least 50)", lx, ly, 30);
                     else if (t.Length > 7 && t[6] != CellLayout.LaserStill && !LaserStaysIn(t))
-                        list.Add("a moving laser at " + t[1] + ", " + t[2] + " swings out of the cell");
+                        Add("a moving laser at " + t[1] + ", " + t[2] + " swings out of the cell", lx, ly, lr);
                     continue;
                 }
                 if (t[0] == (int)TrapKind.Turret)
                 {
                     if (!RoomTraps.SnapInCell(l.Walls, t[1], t[2], out _, out _))
-                        list.Add("a turret at " + t[1] + ", " + t[2] + " has no wall to sit in (one straight out within " + (int)RoomTraps.SnapReach + ")");
+                        Add("a turret at " + t[1] + ", " + t[2] + " has no wall to sit in (one straight out within " + (int)RoomTraps.SnapReach + ")", t[1], t[2], 22);
                     continue;
                 }
-                float hx = t[3] / 2f, hy = t[4] / 2f, x = t[1] + hx, y = t[2] + hy;
+                float hx = t[3] / 2f, hy = t[4] / 2f, x = t[1] + hx, y = t[2] + hy, rr = Math.Max(hx, hy) + 8f;
                 if (t[3] <= 0 || t[4] <= 0 || t[1] % (int)RoomTraps.Tile != 0 || t[2] % (int)RoomTraps.Tile != 0 || t[3] % (int)RoomTraps.Tile != 0 || t[4] % (int)RoomTraps.Tile != 0)
-                    list.Add("a set trap isn't on whole floor squares");
+                    Add("a set trap isn't on whole floor squares", x, y, rr);
                 else if (!RoomTraps.PlateClear(new int[0][], x, y, hx, hy))
-                    list.Add("a set trap at " + t[1] + ", " + t[2] + " is on the cell's edge squares (the room's wall can stand there)");
+                    Add("a set trap at " + t[1] + ", " + t[2] + " is on the cell's edge squares (the room's wall can stand there)", x, y, rr);
                 else if (!RoomTraps.PlateClear(l.Walls, x, y, hx, hy))
-                    list.Add("a set trap at " + t[1] + ", " + t[2] + " is in a wall");
+                    Add("a set trap at " + t[1] + ", " + t[2] + " is in a wall", x, y, rr);
                 else if (RoomTraps.Overlaps(plates, x, y, hx, hy))
-                    list.Add("two set traps overlap");
+                    Add("two set traps overlap", x, y, rr);
                 plates.Add(new[] { x, y, hx, hy });
             }
             foreach (var c in l.Chests)
                 if (Hit(c[1], c[2], 22) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, c[1], c[2], 22)) || c[1] < 25 || c[2] < 25 || c[1] > 575 || c[2] > 575)
                 {
-                    list.Add("a set chest is in a wall, a pit or the cell's edge");
+                    Add("a set chest is in a wall, a pit or the cell's edge", c[1], c[2], 28);
                     break;
                 }
             foreach (var s in l.Spawns)
                 if (Hit(s.X, s.Y, 20) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, s.X, s.Y, 20)))
                 {
-                    list.Add("a set enemy spot is in a wall or a pit");
+                    Add("a set enemy spot is in a wall or a pit", s.X, s.Y, 24);
                     break;
                 }
-            if (l.Traps.Length == 0 && l.SetTraps.Length == 0) list.Add("no trap spot");
-            if (l.Loot.Length == 0) list.Add("no loot spot");
+            if (l.Traps.Length == 0 && l.SetTraps.Length == 0) Add("no trap spot", 0, 0, 0);
+            if (l.Loot.Length == 0) Add("no loot spot", 0, 0, 0);
             return list;
         }
 
