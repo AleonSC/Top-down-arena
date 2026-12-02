@@ -126,6 +126,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **Vector chest** | the cyan chest that bursts into vector pickups; it took the Gold chest in | `ChestKind.Vector` |
 | **Vectors instead** | the level-up key that skips the cards for vectors | `VectorsInsteadAmount` |
 | **Black Market** | sells buildables; never "vendor" | `RoomKind.BlackMarket` |
+| **Constructables** | the build screen's second tab: gates, teleporters and traps (the first tab is **Rooms**: pieces) | `DrawBuildTools` |
 | **card** | never the bare word for a piece card: upgrade cards and milestone cards only | |
 
 ## Bosses
