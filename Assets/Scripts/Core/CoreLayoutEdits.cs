@@ -5,12 +5,14 @@ using System.Text;
 
 namespace Arena
 {
-    /// The core's floor plans (`CoreLayouts`) edited in the game with the Cell Editor's CORE tab. An edit replaces a layout's `Pieces` (the quarter, or the half for a turned
-    /// one; the rest is mirrored from it) and lives in CoreLayoutEdits.txt until Tools/CellEdits/fold.py writes it into CoreLayouts.cs. One line per layout: name, then its pieces
+    /// The core's floor plans (`CoreLayouts`) edited in the game with the Cell Editor's GRID CORE tab. An edit replaces a layout's `Pieces` (the whole room since Dec 2; a file
+    /// without the `Whole` line holds older quarter or half edits, unfolded as they load) and lives in CoreLayoutEdits.txt until Tools/CellEdits/fold.py writes it into CoreLayouts.cs. One line per layout: name, then its pieces
     /// ({kind,x,y,w,h} wall, {1,x,y,r} pillar, {2,x,y} crate, {3,x,y} heavy crate; comma separated, pieces separated by ;), tab separated.
     public static class CoreLayoutEdits
     {
         public const string FileName = "CoreLayoutEdits.txt";
+        /// The header line that marks a file of whole-room edits (Dec 2); a file without it is unfolded (`CoreLayouts.Unfold`).
+        public const string Whole = "#! whole rooms";
 
         static int[][][] original;
 
@@ -100,7 +102,7 @@ namespace Arena
             return doors;
         }
 
-        /// What breaks the core rules (the `corelayouts` test also checks): empty = fine. Counts pieces over the whole core, mirrors included.
+        /// What breaks the core rules (the `corelayouts` test also checks): empty = fine. Counts pieces over the whole core.
         public static List<string> Problems(CoreLayout l, int[][] pieces)
         {
             const int W = CoreLayouts.W, H = CoreLayouts.H;
@@ -132,8 +134,9 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Core floor plans edited in the game (F1 > LABS > CELL EDITOR > CORE). One line per layout: name, pieces (kind,x,y,w,h / 1,x,y,r / 2,x,y / 3,x,y) separated by ;, tab separated.\n");
+            sb.Append("#! Core floor plans edited in the game (F1 > LABS > CELL EDITOR > GRID CORE). One line per layout: name, pieces (kind,x,y,w,h / 1,x,y,r / 2,x,y / 3,x,y) separated by ;, tab separated.\n");
             sb.Append("#! Write them into the code with: python3 Tools/CellEdits/fold.py\n");
+            sb.Append(Whole).Append('\n');
             for (int i = 0; i < CoreLayouts.All.Length; i++)
                 if (IsEdited(i))
                     sb.Append(Line(CoreLayouts.All[i].Name, CoreLayouts.All[i].Pieces)).Append('\n');
@@ -144,6 +147,7 @@ namespace Arena
         {
             Snapshot();
             int n = 0;
+            bool whole = content.Contains(Whole);
             foreach (var raw in content.Split('\n'))
             {
                 string line = raw.TrimEnd('\r');
@@ -169,7 +173,7 @@ namespace Arena
                                 throw new FormatException("too short");
                             pieces.Add(v);
                         }
-                    Set(index, pieces.ToArray());
+                    Set(index, whole ? pieces.ToArray() : CoreLayouts.Unfold(f[0], pieces.ToArray()));
                     n++;
                 }
                 catch (FormatException)

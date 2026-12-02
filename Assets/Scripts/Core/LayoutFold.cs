@@ -251,9 +251,11 @@ namespace Arena
             return code.Substring(0, g.Index) + esc + code.Substring(g.Index + g.Length);
         }
 
-        /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`).
+        /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`; a file from before Dec 2 holds quarters
+        /// or halves, unfolded into whole rooms here).
         public static string Cores(string code, string edits, out string rest, List<string> folded)
         {
+            bool whole = edits.Contains(CoreLayoutEdits.Whole);
             var keep = new StringBuilder();
             foreach (var line in Lines(edits))
             {
@@ -277,6 +279,16 @@ namespace Arena
                 {
                     keep.Append(line).Append('\n');
                     continue;
+                }
+                if (!whole)  // (a file from before Dec 2: the quarter or half, unfolded into the whole room)
+                {
+                    var parsed = new List<int[]>();
+                    foreach (var p in f[1].Split(';'))
+                        if (p.Length > 0)
+                            parsed.Add(Array.ConvertAll(p.Split(','), v => int.Parse(v.Trim(), CultureInfo.InvariantCulture)));
+                    calls.Clear();
+                    foreach (var p in CoreLayouts.Unfold(f[0], parsed.ToArray()))
+                        calls.Add("P(" + string.Join(", ", Array.ConvertAll(p, v => v.ToString(CultureInfo.InvariantCulture))) + ")");
                 }
                 string pieces = calls.Count == 0 ? "new int[0][]" : NewArray(calls);  // (`new[] { }` has no type to infer: it wouldn't compile)
                 code = code.Substring(0, from) + pieces + " " + code.Substring(to);

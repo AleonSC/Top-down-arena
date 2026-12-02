@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's CORE tab: the ten floor plans of the Grid run's 3 x 2 cell core (`CoreLayouts`). A plan is one quarter (or one half, for the turned ones) that the game mirrors
-    /// to the rest, so you edit that part (bright) and see the mirrored copies (dim) follow. Drag walls, click pillars and crates in, drag to move, right click removes;
+    /// The Cell Editor's GRID CORE tab: the ten floor plans of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
+    /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes;
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; fold.py puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
@@ -80,8 +80,8 @@ namespace Arena
             }
         }
 
-        /// The area of the core a plan is edited in: its quarter, or its left half when turned (core frame).
-        static Rect CoreEditArea(CoreLayout l) => new Rect(0f, 0f, CoreLayouts.W / 2f, l.Turned ? CoreLayouts.H : CoreLayouts.H / 2f);
+        /// The area of the core a plan is edited in: the whole room (core frame; owner Dec 2, no mirroring).
+        static Rect CoreEditArea(CoreLayout l) => new Rect(0f, 0f, CoreLayouts.W, CoreLayouts.H);
 
         static float[] CoreBox(int[] p)
         {
@@ -202,7 +202,7 @@ namespace Arena
             var info = tc.Rest();
             var problems = CoreLayoutEdits.Problems(layout, pieces);
             float y = info.y;
-            Ui.Label(new Rect(info.x, y, info.width, 28f), pieces.Length + " pieces" + (layout.Turned ? " (the left half, turned 180° for the right)" : " (one quarter, mirrored four ways)"), 10, Ui.Muted, TextAnchor.UpperLeft, false, true);
+            Ui.Label(new Rect(info.x, y, info.width, 28f), pieces.Length + " pieces", 10, Ui.Muted, TextAnchor.UpperLeft, false, true);
             y += 30f;
             foreach (var p in problems)
             {
@@ -227,17 +227,8 @@ namespace Arena
                 Ui.Fill(At(d[0], d[1], d[2] - d[0], d[3] - d[1]), CrtStyle.Head.WithAlpha(0.10f));
             Ui.Dot(At(CoreLayouts.W / 2f - CoreLayouts.GateClear, CoreLayouts.H / 2f - CoreLayouts.GateClear, CoreLayouts.GateClear * 2f, CoreLayouts.GateClear * 2f), CrtStyle.Gold.WithAlpha(0.10f));
 
-            // the whole plan (mirrors included), the edited part bright over it
-            var saved = layout.Pieces;
-            layout.Pieces = pieces;
-            var all = CoreLayouts.Expanded(layout.Id);
-            layout.Pieces = saved;
-            foreach (var p in all)
-                CoreDrawPiece(At, p, 0.3f);
             foreach (var p in pieces)
                 CoreDrawPiece(At, p, 1f);
-            Ui.Fill(At(area.x, area.yMax, area.width, 1f / k), CrtStyle.Gold.WithAlpha(0.35f));
-            Ui.Fill(At(area.xMax, area.y, 1f / k, area.height), CrtStyle.Gold.WithAlpha(0.35f));
             CrtKit.Frame(cv, 2f, CrtStyle.Ink.WithAlpha(0.8f));
 
             var e = Event.current;

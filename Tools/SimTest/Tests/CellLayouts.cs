@@ -369,7 +369,7 @@ static partial class Program
         string basicEntry = LayoutFold.CellEntry(CellLayoutEdits.Line(basicLay).Split('\t'));
         round = round && basicEntry.Contains("SBasic(300, 500, 4)") && basicEntry.Contains("S(EnemyType.Brute, 125, 75, 3)");  // (a Basic spot folds to SBasic)
         folded.Clear();
-        string core = LayoutFold.Cores("new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(2, 1, 1) } },\n", "Ring\t0,100,100,50,50;2,5,5\n", out rest, folded);
+        string core = LayoutFold.Cores("new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(2, 1, 1) } },\n", CoreLayoutEdits.Whole + "\nRing\t0,100,100,50,50;2,5,5\n", out rest, folded);
         bool cores = core == "new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(0, 100, 100, 50, 50), P(2, 5, 5) } },\n" && rest == "";
         folded.Clear();
         string hub = LayoutFold.Hubs("public const string Data = \"Islands\\t\\t\\t\\n\";", "Cross\t0,0,10,10\t\t\n", out rest, folded);
@@ -384,12 +384,12 @@ static partial class Program
         bool realRound = LayoutFold.Cells(realCells, string.Join("\n", CellLayouts.All.Select(CellLayoutEdits.Line)), out rest, f1) == realCells && rest == "" && f1.Count == CellLayouts.All.Length;
         string realCores = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CoreLayouts.cs")).Replace("\r\n", "\n");
         var f2 = new List<string>();
-        bool coreRound = LayoutFold.Cores(realCores, string.Join("\n", CoreLayouts.All.Select(l => CoreLayoutEdits.Line(l.Name, l.Pieces))), out rest, f2) == realCores && rest == "" && f2.Count == CoreLayouts.All.Length;
+        bool coreRound = LayoutFold.Cores(realCores, CoreLayoutEdits.Whole + "\n" + string.Join("\n", CoreLayouts.All.Select(l => CoreLayoutEdits.Line(l.Name, l.Pieces))), out rest, f2) == realCores && rest == "" && f2.Count == CoreLayouts.All.Length;
         Check(realRound && coreRound, "re-saving every unchanged cell layout and core plan leaves the real code files byte for byte the same (" + realRound + "/" + coreRound + ")");
         // A core plan with no pieces writes `new int[0][]` (`new[] { }` doesn't compile), and only its own plan changes.
         string two = "new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new int[0][] },\nnew CoreLayout { Name = \"Other\", Mirror = 1,\n    Pieces = new[] { P(2, 1, 1) } },\n";
-        string emptied = LayoutFold.Cores(two, "Other\t\n", out rest, folded = new List<string>());
-        string ringOnly = LayoutFold.Cores(two, "Ring\t2,5,5\n", out rest, folded);
+        string emptied = LayoutFold.Cores(two, CoreLayoutEdits.Whole + "\nOther\t\n", out rest, folded = new List<string>());
+        string ringOnly = LayoutFold.Cores(two, CoreLayoutEdits.Whole + "\nRing\t2,5,5\n", out rest, folded);
         Check(emptied.Contains("Name = \"Other\", Mirror = 1,\n    Pieces = new int[0][] },") && ringOnly.Contains("Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(2, 5, 5) } },") && ringOnly.Contains("Pieces = new[] { P(2, 1, 1) } },"),
             "an emptied core plan writes new int[0][], and a plan whose pieces were hand-written another way only changes itself");
         // A brace in a comment or string inside an entry doesn't end it early (or late): the next entry and the array stay.
