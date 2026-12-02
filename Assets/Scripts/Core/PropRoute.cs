@@ -54,13 +54,14 @@ namespace Arena
 
         /// The way round the crates and barrels for enemy e heading along dir (r: its padded radius). Returns false
         /// when it has no route to give (nothing in the way, or no way round, or no searches left this tick).
-        bool PropRouteDir(Enemy e, V2 dir, float r, bool blockedAhead, out V2 outDir)
+        /// reach: how far along dir the walker's own goal is; its route aims no farther.
+        bool PropRouteDir(Enemy e, V2 dir, float r, bool blockedAhead, float reach, out V2 outDir)
         {
             outDir = dir;
             PropRouteMem m;
             propRoutes.TryGetValue(e.Id, out m);
             var layout = LayoutOn ? SteerLayout : null;
-            V2 goal = e.Pos + dir * PropPlanAhead;
+            V2 goal = e.Pos + dir * Math.Min(PropPlanAhead, reach);
             var near = PropsNear(e.Pos, PropHalfCells * RouteCell + r, routeNear);
             bool following = m != null && m.Active && e.T < m.Until + 2f && m.Goal.DistanceTo(goal) < 90f;
             if (!blockedAhead && !(following && !PropClear(near, layout, e.Pos, goal, r)))

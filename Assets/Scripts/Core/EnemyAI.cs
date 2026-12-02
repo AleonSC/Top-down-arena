@@ -903,10 +903,11 @@ namespace Arena
             V2 to = tpos - e.Pos;
             float dist = to.Length;
             V2 dir = dist > 0.01f ? to / dist : V2.Zero;
+            V2 straight = dir;
             if (dist > 0.01f && !e.Def.IsBoss && LayoutOn)
                 dir = LayoutDir(e, tpos, dir);  // round a wall that's in the way (LayoutRules.cs)
             if (IsHost && dist > 0.01f && !e.Def.IsBoss && Props.Count > 0)
-                dir = PropDir(e, dir);  // round crates and barrels if there's a way; shove them if not (Props.cs)
+                dir = PropDir(e, dir, PropReach(e, dir, straight, dist));  // round crates and barrels if there's a way; shove them if not (Props.cs)
             SpreadStrafe(e, dir);  // a shooter strafes away from the ones beside it, round its player (EnemySpacing.cs)
             V2 v = V2.Zero;
             float speed = e.Speed * BruteSpeedMult(e);  // Brutes enrage as they are shot (BruteEnrage.cs)
