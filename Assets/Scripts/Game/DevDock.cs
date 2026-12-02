@@ -224,6 +224,7 @@ namespace Arena
                 game.BotLevel = game.Bot ? BotSkill.Good : BotSkill.Off;
             }
             GUI.enabled = was;
+            DrawErrorLogKey(flow(110f));  // ErrorLogUi.cs
             y += h + 12f;
 
             // The drawer tabs, and the open drawer under them.
@@ -375,11 +376,13 @@ namespace Arena
 
         void DrawDockSheet(Rect r, bool inMatch)
         {
-            string title = devSheet == 6 ? "Run snapshots" : devSheet == 4 ? "Spawn an upgrade" : devSheet == 7 ? "Spawn items: vectors, gadgets, chests, relics" : "Spawn an enemy";
+            string title = devSheet == 8 ? "Error log" : devSheet == 6 ? "Run snapshots" : devSheet == 4 ? "Spawn an upgrade" : devSheet == 7 ? "Spawn items: vectors, gadgets, chests, relics" : "Spawn an enemy";
             var inner = DockBox(r, title);
             if (DkKey(new Rect(r.xMax - 40f, r.y + 6f, 30f, 22f), "x", Ui.Neutral, false, 11))
                 devSheet = 0;
-            if (devSheet == 6)
+            if (devSheet == 8)
+                DrawErrorLog(inner);  // ErrorLogUi.cs
+            else if (devSheet == 6)
                 DrawDevSnapshots(inner, inMatch);  // SnapshotUi.cs
             else if (devSheet == 4)
             {
