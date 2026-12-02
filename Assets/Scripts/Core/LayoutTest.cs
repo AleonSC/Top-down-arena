@@ -81,5 +81,109 @@ namespace Arena
             DoLog("dev: core layout test " + CoreLayouts.Name(id));
             return "";
         }
-    }
+    
+        /// What the Cell Editor's THIS ROOM loads: the room you stand in (`DevRoomHere`).
+        public enum DevRoomKind { None, Cell, Core, Hub }
+
+        public struct DevRoomSpot
+        {
+            public DevRoomKind Kind;
+            public CellLayouts.CellPlan Plan;  // Cell: the plan the game gave this lattice cell
+            public PieceShape Shape;           // Cell: the piece it belongs to, as the room view shows it (HasPiece)
+            public int Orient, X, Y;           // (its turn and the lattice cell of its top-left corner)
+            public bool HasPiece;
+            public string Surprise;            // a surprise room's name ("Ring", "Long Hall", ...; mystery door rooms too), or ""
+            public CoreLayoutId Core;
+            public LayoutId Hub;
+            public string Why;                 // Kind None: why not
+        }
+
+        /// The room your player stands in, for the Cell Editor: a grid piece's cell (its plan and piece), the Grid core (its floor plan) or the hub (its floor plan). Any machine, reads only.
+        public DevRoomSpot DevRoomHere()
+        {
+            var r = new DevRoomSpot { Why = "", Surprise = "" };
+            if (State == MatchState.Idle || Me == null)
+            {
+                r.Why = "Start a run first, then open the editor from F1.";
+                return r;
+            }
+            var at = Me.Pos;
+            if (!ExpandingOn || !Expanded.Exists(Expansion.IsGridCore))
+            {
+                r.Kind = DevRoomKind.Hub;
+                r.Hub = Layout;
+                return r;
+            }
+            int idx = -1;
+            for (int i = 0; i < Expanded.Count && idx < 0; i++)
+            {
+                var q = Expanded[i];
+                if (at.X >= q.X && at.X <= q.X1 && at.Y >= q.Y && at.Y <= q.Y1)
+                    idx = i;
+            }
+            bool inHub = at.X >= 0f && at.X <= Width && at.Y >= 0f && at.Y <= Height;  // (area 0: the core's middle)
+            if ((idx < 0 && inHub) || (idx >= 0 && Expansion.IsGridCore(Expanded[idx])))
+            {
+                r.Kind = DevRoomKind.Core;
+                r.Core = CoreLayout;
+                return r;
+            }
+            if (idx < 0)
+            {
+                r.Why = "You're not inside a room.";
+                return r;
+            }
+            if (!CellLayouts.OnLattice(Expanded[idx]))
+            {
+                r.Why = "This room is off the grid: it has no cell layout.";
+                return r;
+            }
+            CellLayouts.CellOf(at.X, at.Y, out int cx, out int cy);
+            if (!CellLayouts.Plans(Expanded).TryGetValue(CellLayouts.CellKey(cx, cy), out r.Plan))
+            {
+                r.Why = "This cell has no layout.";
+                return r;
+            }
+            r.Kind = DevRoomKind.Cell;
+            r.Surprise = Expanded[idx].Surprise > 0 ? Expansion.SurpriseName((SurpriseShape)(Expanded[idx].Surprise - 1)) : "";
+
+            // the piece: its lattice cells, matched against every shape's turns
+            var cells = new List<int[]>();
+            foreach (int gi in Expansion.GroupOf(Expanded, idx))
+                if (CellLayouts.OnLattice(Expanded[gi]))
+                    foreach (var o in CellLayouts.CellOrigins(Expanded[gi]))
+                    {
+                        CellLayouts.CellOf(o.X + 1, o.Y + 1, out int ox, out int oy);
+                        cells.Add(new[] { ox, oy });
+                    }
+            int mx = int.MaxValue, my = int.MaxValue;
+            foreach (var c in cells) { mx = Math.Min(mx, c[0]); my = Math.Min(my, c[1]); }
+            var key = new HashSet<long>();
+            foreach (var c in cells)
+                key.Add(CellLayouts.CellKey(c[0] - mx, c[1] - my));
+            foreach (PieceShape s in Enum.GetValues(typeof(PieceShape)))
+            {
+                var orients = Expansion.PieceShapeOrients(s);
+                for (int o = 0; o < orients.Count && !r.HasPiece; o++)
+                {
+                    if (orients[o].Length != key.Count)
+                        continue;
+                    bool same = true;
+                    foreach (var c in orients[o])
+                        same &= key.Contains(CellLayouts.CellKey(c[0], c[1]));
+                    if (same)
+                    {
+                        r.HasPiece = true;
+                        r.Shape = s;
+                        r.Orient = o;
+                        r.X = mx;
+                        r.Y = my;
+                    }
+                }
+                if (r.HasPiece)
+                    break;
+            }
+            return r;
+        }
+}
 }

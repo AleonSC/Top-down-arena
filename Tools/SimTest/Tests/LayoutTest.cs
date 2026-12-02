@@ -42,7 +42,36 @@ static partial class Program
         var me = g.Me;
         Check(why == "" && g.Expanded.Count > rooms && CellLayouts.TryPlan(all, cx, cy, out got) && (got.Layout == 4 || got.Layout == 9) && me.Pos.X > last.X - 700 && me.Pos.X < last.X1 + 700,
             "TEST LAYOUT builds the piece with the asked layouts and stands the player in it (" + why + ")");
+        // THIS ROOM: the cell you stand in, with its plan and its piece
+        me.Pos = new V2(last.X + 450f, last.Y + 450f);
+        var here = g.DevRoomHere();
+        CellLayouts.CellOf(me.Pos.X, me.Pos.Y, out int hx, out int hy);
+        CellLayouts.TryPlan(all, hx, hy, out var hp);
+        Check(here.Kind == Game.DevRoomKind.Cell && here.Plan.Layout == hp.Layout && here.Plan.Rot == hp.Rot && here.HasPiece && here.Shape == PieceShape.Domino
+            && Expansion.PieceShapeOrients(PieceShape.Domino)[here.Orient].Any(c => here.X + c[0] == hx && here.Y + c[1] == hy),
+            "THIS ROOM finds the cell you stand in, its plan and the piece it belongs to (" + here.Kind + " " + here.Why + ")");
         CellLayouts.ClearForced();
+        // THIS ROOM in a surprise room: every cell of it finds the whole room as its piece shape, and its name
+        bool sAll = true;
+        string sInfo = "";
+        foreach (SurpriseShape ss in new[] { SurpriseShape.Ring, SurpriseShape.Cross, SurpriseShape.LHall, SurpriseShape.THall, SurpriseShape.Chamfer, SurpriseShape.LongHall, SurpriseShape.Medium, SurpriseShape.Tiny })
+        {
+            var sp = Expansion.SurpriseFor(7, g.Wave, g.Expanded, ss, out string swhy);
+            if (!sp.HasValue) { sAll = false; sInfo += " no " + ss; continue; }
+            int b0 = g.Expanded.Count;
+            g.Expanded.AddRange(sp.Value.Rooms);
+            for (int k = b0; k < g.Expanded.Count; k++)
+            {
+                var q = g.Expanded[k];
+                me.Pos = new V2(q.X + 450f, q.Y + 450f);
+                var h2 = g.DevRoomHere();
+                bool ok = h2.Kind == Game.DevRoomKind.Cell && h2.HasPiece && h2.Shape == Expansion.PieceShapeOfSurprise(ss) && h2.Surprise == Expansion.SurpriseName(ss);
+                sAll &= ok;
+                if (!ok) sInfo += " " + ss + "->" + h2.Kind + "/" + h2.Shape + "/" + h2.Surprise;
+            }
+            g.Expanded.RemoveRange(b0, g.Expanded.Count - b0);
+        }
+        Check(sAll, "THIS ROOM in a surprise room finds its whole piece and its name (" + sInfo + ")");
 
         // a layout's set chest and laser (Cell Editor): TEST builds the cell with that chest in its middle, and the laser hurts whoever stands in it
         {
@@ -90,8 +119,10 @@ static partial class Program
         Check(cset && cback && CoreLayoutEdits.Parse(cfile) == 1 && CoreLayouts.Expanded(core.Id).Count == cpieces + 4, "a core plan's edit adds its mirrored pieces, is saved as one line, read back and reverts");
         CoreLayoutEdits.Revert(2);
         Check(g.DevTestCore(CoreLayoutId.Reactor) == "" && g.CoreLayout == CoreLayoutId.Reactor && Math.Abs(g.Me.Pos.X - 800f) < 1f, "TEST on a core plan puts it down and stands the player in the core");
+        Check(g.DevRoomHere().Kind == Game.DevRoomKind.Core && g.DevRoomHere().Core == CoreLayoutId.Reactor, "THIS ROOM in the core finds its floor plan");
         Check(g.DevTestHub(LayoutId.Bunker) == "" && g.Layout == LayoutId.Bunker && Math.Abs(g.Me.Pos.X - Game.Width / 2f) < 1f, "TEST LAYOUT puts a hub plan down and stands the player in the hub");
         g.Expanded.Clear();
         Check(g.DevTestCells(PieceShape.Mono, 0, plans).Length > 0, "without the Grid core TEST LAYOUT says to start a run");
+        Check(g.DevRoomHere().Kind == Game.DevRoomKind.Hub && g.DevRoomHere().Hub == LayoutId.Bunker, "THIS ROOM without the Grid core finds the hub's floor plan");
     }
 }
