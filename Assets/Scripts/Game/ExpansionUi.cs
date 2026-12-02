@@ -65,11 +65,11 @@ namespace Arena
             float dy = 0f;
             if (me.ShopDone)
             {
-                Ui.Label(new Rect(0, 150f + dy, W, 22f), "Done shopping  ·  waiting for the others", 14, Ui.Muted, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(0, 150f + dy, W, 22f), "Done shopping  ·  waiting for the others", 14, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
                 return;
             }
             Ui.Label(new Rect(0, 130f + dy, W, 26f), "THE SHOP IS OPEN  ·  walk into the shop room on the minimap", 18, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(0, 156f + dy, W, 20f), "You have " + me.Vectors + " vectors. Leftover vectors become XP when the shop closes.", 13, Ui.Muted, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(0, 156f + dy, W, 20f), "You have " + me.Vectors + " vectors. Leftover vectors become XP when the shop closes.", 13, CrtStyle.Muted, TextAnchor.MiddleCenter);
             if (DkKey(new Rect(W / 2f - 120f, 180f + dy, 240f, 32f), "SKIP THE SHOP", false, calm, size: 18, rawSize: true))
                 game.Shop(ShopAction.Done, 1);
         }
@@ -151,7 +151,7 @@ namespace Arena
             expKit = Mathf.Clamp(expKit, 0, kits.Count - 1);
             var win = CrtWindowBegin();
             BreakTitle(new Rect(0, 22f, W, 56f), "ROOM KITS", 46, Color.white, TextAnchor.MiddleCenter, calm);
-            Ui.Label(new Rect(0, 80f, W, 20f), "Pick a kit, then click a plain room  ·  one change per room, it can't be undone  ·  bosses give floors, won challenges give shops, the Arms Dealer sells floors", 13, Ui.Muted, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(0, 80f, W, 20f), "Pick a kit, then click a plain room  ·  one change per room, it can't be undone  ·  bosses give floors, won challenges give shops, the Arms Dealer sells floors", 13, CrtStyle.Muted, TextAnchor.MiddleCenter);
             float kw = 190f, kgap = 10f, kx = W / 2f - (kits.Count * kw + (kits.Count - 1) * kgap) / 2f;
             for (int i = 0; i < kits.Count; i++)
             {
@@ -210,7 +210,7 @@ namespace Arena
                 Ui.Label(new Rect(p0.X + 3f, p0.Y + 2f, 200f, 14f), KindName(r).ToUpperInvariant(), 10, KindInk(r.Kind, r.Floor).ToColor(), TextAnchor.UpperLeft, true);
             }
             string line = kit.Kind == RoomKind.Floor ? FloorBlurb(kit.Floor) : "A shop room: the shop opens in the break after each boss; spend your vectors there.";
-            Ui.Label(new Rect(0, map.yMax + 10f, W, 22f), hover >= 0 ? "Click to turn this room into: " + kit.Name + ".  " + line : line, 14, hover >= 0 ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(0, map.yMax + 10f, W, 22f), hover >= 0 ? "Click to turn this room into: " + kit.Name + ".  " + line : line, 14, hover >= 0 ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleCenter, true);
             if (DkKey(new Rect(W / 2f - 120f, map.yMax + 44f, 240f, 34f), "BACK", false, calm, size: 20, rawSize: true))
                 expModify = false;
             CrtUi.End(win, t, calm);
@@ -525,7 +525,7 @@ namespace Arena
                     var tr = new Rect(mc.X - tw / 2f, mc.Y + 13f, tw, 13f);
                     if (!map.Contains(new Vector2(tr.x, tr.y)) || !map.Contains(new Vector2(tr.xMax, tr.yMax)))
                         continue;
-                    Ui.Fill(tr, new Color(0.02f, 0.05f, 0.03f, 0.85f));
+                    Ui.Fill(tr, CrtStyle.DeepShade.WithAlpha(0.85f));
                     CrtKit.Frame(tr, 1f, MysterySaved.ToColor().WithAlpha(0.8f));
                     Ui.Label(tr, tag, 9, MysterySaved.ToColor(), TextAnchor.MiddleCenter, true);
                 }
@@ -535,15 +535,15 @@ namespace Arena
                 var mr = new Rect(mc.X - 12f, mc.Y - 12f, 24f, 24f);
                 TipHover(mr);
                 TipStart(mr, "Mystery room", MysteryHolo.ToColor());
-                TipAdd("A sealed door with a hidden room behind it: enemies, a shop, a chest, or nothing.", 12, Ui.Text);
-                TipAdd("Click to open it for " + mystPrice + " vectors.", 12, mystCan ? CrtStyle.Gold : new Color(1f, 0.45f, 0.5f), true);
+                TipAdd("A sealed door with a hidden room behind it: enemies, a shop, a chest, or nothing.", 12, CrtStyle.Text);
+                TipAdd("Click to open it for " + mystPrice + " vectors.", 12, mystCan ? CrtStyle.Gold : CrtStyle.Blocked, true);
                 Player sv;
                 if (mystOthers && game.Players.TryGetValue(mystSaver, out sv))
                     TipAdd("Saved by " + sv.Name + ": it stays until it is opened.", 12, MysterySaved.ToColor());
                 else if (mystSaver == game.MyId)
                     TipAdd("Saved by you: it stays until it is opened. Right click to let it go.", 12, MysterySaved.ToColor());
                 else
-                    TipAdd("Right click to save it: it won't expire. One door each.", 12, Ui.Muted);
+                    TipAdd("Right click to save it: it won't expire. One door each.", 12, CrtStyle.Muted);
             }
             foreach (var nd in game.Nodes)  // the nodes: named in a hover tip, not on the map (the legend shows the colours)
                 if (!Expansion.NodeClaimed(game.Expanded, nd))
@@ -553,7 +553,7 @@ namespace Arena
                     if (map.Contains(Event.current.mousePosition) && TipHover(nr))
                     {
                         TipStart(nr, NodeName(nd), NodeInkOf(nd).ToColor());
-                        TipAdd(NodeBlurb(nd), 12, Ui.Text);
+                        TipAdd(NodeBlurb(nd), 12, CrtStyle.Text);
                     }
                 }
             foreach (var fa in wd.Areas)  // the floating rooms: named in a hover tip too
@@ -565,36 +565,36 @@ namespace Arena
                         continue;
                     TipStart(fr, fa.Name, KindInk(fa.Kind, fa.Floor).ToColor());
                     if (fa.Sealed)
-                        TipAdd("SEALED  ·  build a room up to it to claim it.", 12, Ui.Text);
+                        TipAdd("SEALED  ·  build a room up to it to claim it.", 12, CrtStyle.Text);
                 }
             string line;
             Color lineInk;
             if (mystHover >= 0)
             {
                 line = mystCan ? "MYSTERY ROOM  ·  " + mystPrice + " VECTORS (of " + game.SpendableVectors(game.Me) + ")  ·  click to open it" + (mystOthers ? "" : mystSaver == game.MyId ? "  ·  right click to let it go" : "  ·  right click to save it") : "Can't afford it: " + mystPrice + " vectors, you have " + game.SpendableVectors(game.Me);
-                lineInk = mystCan ? CrtStyle.Gold : new Color(1f, 0.45f, 0.5f);
+                lineInk = mystCan ? CrtStyle.Gold : CrtStyle.Blocked;
             }
             else if (gridMode)
                 line = GridRoomLine(gridPick, gridFits, over, out lineInk);
             else if (expGateMode && gateDoor >= 0)
             {
                 line = gateWhy ?? "SHUTTER GATE ON THIS DOOR  ·  " + Gates.Price + " VECTORS (of " + game.SpendableVectors(game.Me) + ")  ·  click to fit it";
-                lineInk = gateWhy == null ? CrtStyle.Gold : new Color(1f, 0.45f, 0.5f);
+                lineInk = gateWhy == null ? CrtStyle.Gold : CrtStyle.Blocked;
             }
             else if (expGateMode)
             {
                 line = "A gate shuts its doorway to everyone. Shots still pass.";
-                lineInk = Ui.Muted;
+                lineInk = CrtStyle.Muted;
             }
             else if (expTrapMode)
             {
                 line = trapWhy != null ? trapWhy : trapOk ? Market.Names[expTrapKind].ToUpperInvariant() + "  ·  click to place it  ·  " + game.Me.Stash[expTrapKind] + " in your stash" : "Move over a room to place a " + Market.Names[expTrapKind].ToLowerInvariant() + ".";
-                lineInk = trapWhy != null ? new Color(1f, 0.45f, 0.5f) : trapOk ? CrtStyle.Gold : Ui.Muted;
+                lineInk = trapWhy != null ? CrtStyle.Blocked : trapOk ? CrtStyle.Gold : CrtStyle.Muted;
             }
             else if (unlinkAt >= 0)
             {
                 line = "TELEPORTER PAIR  ·  click to dismantle it  ·  the teleporter goes back to your stash";
-                lineInk = new Color(1f, 0.45f, 0.5f);
+                lineInk = CrtStyle.Blocked;
             }
             else if (hasLink && linkOk)
             {
@@ -604,12 +604,12 @@ namespace Arena
             else if (hasLink)
             {
                 line = why ?? "";
-                lineInk = new Color(1f, 0.45f, 0.5f);
+                lineInk = CrtStyle.Blocked;
             }
             else
             {
                 line = "Builds the moment you place it.";
-                lineInk = Ui.Muted;
+                lineInk = CrtStyle.Muted;
             }
             int pending = 0;  // what the thing being drawn costs (a refund is negative), for the wallet bar
             if (expGateMode && gateDoor >= 0 && gateWhy == null) pending = Gates.Price;
@@ -617,11 +617,11 @@ namespace Arena
             var panel = BuildPanelRect;
             BuildSlide(0.08f, -200f, () =>
             {
-                DkSub(panel, CrtStyle.Surface(new Color(0.02f, 0.05f, 0.12f)).WithAlpha(0.6f));
+                DkSub(panel, CrtStyle.Surface(CrtStyle.PanelShade).WithAlpha(0.6f));
                 float py = DrawBuildWallet(panel, pending);  // your vectors on top, then the tabs, then the tool's title
                 py = DrawBuildTools(new Rect(panel.x, py, panel.width, panel.yMax - py), calm);
                 py += 8f;  // (no title: the tabs and the picked row name the tool)
-                if (!lineInk.Equals(Ui.Muted) && !string.IsNullOrEmpty(line))  // (the standing hints are hover tips now: only live feedback shows here)
+                if (!lineInk.Equals(CrtStyle.Muted) && !string.IsNullOrEmpty(line))  // (the standing hints are hover tips now: only live feedback shows here)
                 {
                     DkSub(new Rect(panel.x + 10f, py, panel.width - 20f, 74f), new Color(0f, 0f, 0f, 0.35f));
                     Ui.Label(new Rect(panel.x + 18f, py + 4f, panel.width - 36f, 66f), line, 13, lineInk, TextAnchor.MiddleLeft, true, true);
@@ -645,7 +645,7 @@ namespace Arena
             // The controls: along the inside of the map's bottom edge, left of the zoom keys.
             var keysR = new Rect(map.x + 6f, map.yMax - 34f, map.width - 168f, 28f);
             Ui.Fill(keysR, new Color(0f, 0f, 0f, 0.55f));
-            Ui.Label(new Rect(keysR.x + 10f, keysR.y, keysR.width - 20f, keysR.height), gridMode ? "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   R  turn   ·   RIGHT CLICK  put the piece back   ·   ESC  close" : "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   RIGHT CLICK  undo   ·   ESC  close", 12, Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(keysR.x + 10f, keysR.y, keysR.width - 20f, keysR.height), gridMode ? "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   R  turn   ·   RIGHT CLICK  put the piece back   ·   ESC  close" : "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   RIGHT CLICK  undo   ·   ESC  close", 12, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             DrawMapKey(new Rect(map.x + 6f, map.y + 6f, 64f, 24f), calm);
             DrawTip(true);
             CrtUi.End(win, t, calm);
@@ -761,7 +761,7 @@ namespace Arena
                 if (TipHover(r))
                 {
                     TipStart(r, (i == 0 ? "Rooms" : "Constructables") + "  ·  key " + (i + 1), CrtStyle.Ink);
-                    TipAdd(i == 0 ? "Place pieces from your hand to build rooms." : "Gates, teleporters and traps: pick one below, then click the map.", 12, Ui.Text);
+                    TipAdd(i == 0 ? "Place pieces from your hand to build rooms." : "Gates, teleporters and traps: pick one below, then click the map.", 12, CrtStyle.Text);
                 }
             }
             if (pickTab == 0) pick = 0;
@@ -793,8 +793,8 @@ namespace Arena
                         BuildToolHelp(tool, out tt, out st, out tp);
                         TipStart(r, tt, CrtStyle.Ink);
                         for (int si = 0; si < st.Length; si++)
-                            TipAdd((si + 1) + "  " + st[si], 12, Ui.Text);
-                        TipAdd(tp, 11, Ui.Muted);
+                            TipAdd((si + 1) + "  " + st[si], 12, CrtStyle.Text);
+                        TipAdd(tp, 11, CrtStyle.Muted);
                     }
                     y += 30f;
                 }
@@ -828,11 +828,11 @@ namespace Arena
             int rows = Mathf.Max(1, kits.Count);
             float top = Mathf.Max(area.y + area.height * 0.4f, area.yMax - 26f - rows * (rowH + rowGap));
             CrtKit.Frame(new Rect(area.x, top, area.width, 1f), 1f, new Color(1f, 1f, 1f, 0.08f));
-            Ui.Label(new Rect(area.x, top + 6f, area.width, 16f), "ROOM KITS  ·  " + kits.Count, 10, Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(area.x, top + 6f, area.width, 16f), "ROOM KITS  ·  " + kits.Count, 10, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             float y = top + 26f;
             if (kits.Count == 0)
             {
-                Ui.Label(new Rect(area.x, y, area.width, rowH), "NONE", 11, Ui.Muted.WithAlpha(0.5f), TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(area.x, y, area.width, rowH), "NONE", 11, CrtStyle.Muted.WithAlpha(0.5f), TextAnchor.MiddleCenter, true);
                 return top;
             }
             for (int i = 0; i < kits.Count && y + rowH <= area.yMax; i++)
@@ -846,7 +846,7 @@ namespace Arena
                 if (TipHover(r))
                 {
                     TipStart(r, kits[i].Name, CrtStyle.Ink);
-                    TipAdd("Click it, then click a plain room to turn it into " + (kits[i].Kind == RoomKind.Shop ? "a Shop." : "this floor."), 12, Ui.Text);
+                    TipAdd("Click it, then click a plain room to turn it into " + (kits[i].Kind == RoomKind.Shop ? "a Shop." : "this floor."), 12, CrtStyle.Text);
                 }
                 y += rowH + rowGap;
             }
@@ -890,7 +890,7 @@ namespace Arena
             foreach (var it in items)
                 TipAdd("■  " + it.Key, 12, it.Value.ToColor(), true);
             if (seen.Count > 0 || sealedRoom)
-                TipAdd("Build a room round a node or up to a sealed room to claim it.", 11, Ui.Muted);
+                TipAdd("Build a room round a node or up to a sealed room to claim it.", 11, CrtStyle.Muted);
         }
 
         /// The top of the build screen's panel: your vectors (with what the thing pointed at would cost). Returns where the tabs go.
@@ -898,7 +898,7 @@ namespace Arena
         {
             float x = p.x + 14f, w = p.width - 28f, y = p.y + 10f;
             int have = game.SpendableVectors(game.Me);
-            Ui.Label(new Rect(x, y, w, 30f), "YOUR VECTORS", 11, Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(x, y, w, 30f), "YOUR VECTORS", 11, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             var numR = new Rect(x, y - 2f, w, 34f);
             CrtUi.Text(new Rect(numR.x, numR.y + WalletTickDrop, numR.width, numR.height), WalletShown(have).ToString(), 30, CrtStyle.Gold, TextAnchor.MiddleRight, true, FxCalm);  // counting and rolling (BuildMotion.cs)
             y += 36f;
@@ -910,7 +910,7 @@ namespace Arena
             bool over = pending > have;
             Ui.Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Min(fHave, fAfter), bar.height), CrtStyle.Gold);
             if (pending > 0)  // the slice the drawing would spend, blinking
-                Ui.Fill(new Rect(bar.x + bar.width * fAfter, bar.y, bar.width * (fHave - fAfter), bar.height), over ? new Color(1f, 0.3f, 0.36f, 0.9f) : new Color(1f, 0.95f, 0.75f, 0.45f + 0.35f * Mathf.Sin(Time.unscaledTime * 5f)));
+                Ui.Fill(new Rect(bar.x + bar.width * fAfter, bar.y, bar.width * (fHave - fAfter), bar.height), over ? CrtStyle.HudDanger.WithAlpha(0.9f) : new Color(1f, 0.95f, 0.75f, 0.45f + 0.35f * Mathf.Sin(Time.unscaledTime * 5f)));
             else if (pending < 0)
                 Ui.Fill(new Rect(bar.x + bar.width * fHave, bar.y, bar.width * (fAfter - fHave), bar.height), new Color(0.35f, 1f, 0.55f, 0.8f));
             DrawWalletAfter(bar, numR, cap);  // the spent slice draining, "-8" floating up
@@ -919,9 +919,9 @@ namespace Arena
             if (TipHover(new Rect(p.x, p.y, p.width, y + 18f - p.y)))
             {
                 TipStart(new Rect(p.x, p.y, p.width, y + 18f - p.y), "Vectors", CrtStyle.Ink);
-                TipAdd("What rooms cost. Touching rooms cost less, and opening walls gives some back.", 12, Ui.Text);
+                TipAdd("What rooms cost. Touching rooms cost less, and opening walls gives some back.", 12, CrtStyle.Text);
             }
-            Ui.Label(new Rect(x, y, w, 16f), sub, 11, over ? new Color(1f, 0.45f, 0.5f) : pending != 0 ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(x, y, w, 16f), sub, 11, over ? CrtStyle.Blocked : pending != 0 ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             y += 30f;
             CrtKit.Frame(new Rect(x, y - 8f, w, 1f), 1f, new Color(1f, 1f, 1f, 0.08f));
             return y - 6f;
@@ -990,7 +990,7 @@ namespace Arena
             vecChipRect = chip;
             float lit = VectorChipFlash;
             var ink = Color.Lerp(new Color(0.37f, 0.94f, 1f), Color.white, 0.6f * lit);
-            Ui.Glow(chip, new Color(0.3f, 0.88f, 1f), 0.9f * lit);
+            Ui.Glow(chip, CrtStyle.Vector, 0.9f * lit);
             Ui.Pill(chip, Color.Lerp(new Color(0f, 0f, 0f, 0.55f), new Color(0.05f, 0.3f, 0.4f, 0.9f), lit));
             Ui.Fill(new Rect(chip.x + 3f, chip.y + 4f, 3f, chip.height - 8f), ink);
             Ui.Label(new Rect(chip.x + 12f, chip.y, w, chip.height), text, 10, ink, TextAnchor.MiddleLeft, true);

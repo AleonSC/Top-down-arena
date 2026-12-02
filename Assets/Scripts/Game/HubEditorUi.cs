@@ -145,7 +145,7 @@ namespace Arena
             for (int i = 0; i < ids.Count; i++)
             {
                 bool edited = HubDirty(ids[i]) || HubLayoutEdits.IsEdited(ids[i]);
-                if (DkChoice(row[i], (edited ? "* " : "") + Layouts.Get(ids[i]).Name, ids[i] == hubId, edited ? CrtStyle.Gold : Ui.Primary) && ids[i] != hubId)
+                if (DkChoice(row[i], (edited ? "* " : "") + Layouts.Get(ids[i]).Name, ids[i] == hubId, edited ? CrtStyle.Gold : (Color?)null) && ids[i] != hubId)
                 {
                     hubId = ids[i];
                     hubUndo.Clear();
@@ -161,7 +161,7 @@ namespace Arena
 
             var tools = new Rect(canvas.xMax + 16f, body.y + 34f, body.xMax - canvas.xMax - 16f, body.height - 34f);
             var tc = DkStack.Column(tools, 4f);
-            Ui.Heading(tools.x, tc.Next(20f).y, tools.width, "Tool");
+            DkHeading(tools.x, tc.Next(20f).y, tools.width, "Tool");
             for (int i = 0; i < HubToolNames.Length; i++)
                 if (DkChoice(tc.Next(26f), HubToolNames[i], (int)hubTool == i, CrtStyle.Gold))
                     hubTool = (HubTool)i;
@@ -169,27 +169,27 @@ namespace Arena
             var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
             bool was = GUI.enabled;
             GUI.enabled = was && hubUndo.Count > 0;
-            if (DkKey(ur[0], "UNDO", Ui.Neutral, false, 11))
+            if (DkKey(ur[0], "UNDO", false, 11))
             {
                 hubWork[(int)hubId] = hubUndo[hubUndo.Count - 1];
                 hubUndo.RemoveAt(hubUndo.Count - 1);
                 d = HubData();
             }
             GUI.enabled = was;
-            if (DkKey(ur[1], "CLEAR", CrtStyle.Danger, false, 11))
+            if (DkDangerKey(ur[1], "CLEAR", false, 11))
             {
                 HubPush();
                 d.Boxes = new float[0][];
                 d.Pillars = new float[0][];
                 d.Crates = new float[0][];
             }
-            if (DkKey(tc.Next(26f), "REVERT", Ui.Neutral, false, 11))
+            if (DkKey(tc.Next(26f), "REVERT", false, 11))
             {
                 HubPush();
                 hubWork[(int)hubId] = HubLayoutEdits.Current(hubId);
                 hubNote = "Back to the last save.";
             }
-            if (DkKey(tc.Next(26f), "BACK TO CODE", Ui.Neutral, false, 11))
+            if (DkKey(tc.Next(26f), "BACK TO CODE", false, 11))
             {
                 HubPush();
                 hubWork[(int)hubId] = HubLayoutEdits.Original(hubId);
@@ -199,10 +199,10 @@ namespace Arena
             foreach (var id in ids)
                 dirty |= HubDirty(id);
             var sv = DkStack.Cells(tc.Next(30f), 2, 4f);
-            if (DkKey(sv[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
+            if (DkTintKey(sv[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
                 HubSave();
             LayoutFolderKey(sv[1]);
-            if (DkKey(tc.Next(30f), "TEST LAYOUT", CrtStyle.Head, false, 12))
+            if (DkTintKey(tc.Next(30f), "TEST LAYOUT", CrtStyle.Head, false, 12))
             {
                 HubApplyAll();
                 string why = game.DevTestHub(hubId);
@@ -213,15 +213,15 @@ namespace Arena
             }
             tc.Space(4f);
             var info = tc.Rest();
-            Ui.Label(info, d.Boxes.Length + d.Pillars.Length + " walls, " + d.Crates.Length + " crates\n" + hubNote, 10, hubNote.Length > 0 ? CrtStyle.Head : Ui.Muted, TextAnchor.UpperLeft, false, true);
+            Ui.Label(info, d.Boxes.Length + d.Pillars.Length + " walls, " + d.Crates.Length + " crates\n" + hubNote, 10, hubNote.Length > 0 ? CrtStyle.Head : CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
             Ui.Label(new Rect(body.x, canvas.yMax + 6f, canvas.width, 32f),
-                Layouts.Get(hubId).Blurb + "  Everything snaps to the 50 px floor grid; walls are a square thick or more. The grey edge wall and its gates are fixed.", 10, Ui.Muted, TextAnchor.UpperLeft, false, true);
+                Layouts.Get(hubId).Blurb + "  Everything snaps to the 50 px floor grid; walls are a square thick or more. The grey edge wall and its gates are fixed.", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
         }
 
         void DrawHubCanvas(Rect cv, float k, HubLayoutData d)
         {
             Func<float, float, float, float, Rect> At = (x, y, w, h) => new Rect(cv.x + x * k, cv.y + y * k, w * k, h * k);
-            Ui.Fill(cv, new Color(0.02f, 0.04f, 0.09f, 1f));
+            Ui.Fill(cv, CrtStyle.PanelShade.WithAlpha(1f));
             for (int g = 100; g < Game.Width; g += 100)
                 Ui.Fill(At(g, 0, 1f / k, Game.Height), CrtStyle.Ink.WithAlpha(g == 800 ? 0.14f : 0.05f));
             for (int g = 100; g < Game.Height; g += 100)
@@ -335,7 +335,7 @@ namespace Arena
             else if (over && (hubTool == HubTool.Crate || hubTool == HubTool.Heavy))
                 Ui.Fill(At(sx - HubCrate / 2f, sy - HubCrate / 2f, HubCrate, HubCrate), CrtStyle.Gold.WithAlpha(0.3f));
             if (over)
-                Ui.Label(new Rect(cv.x + 6f, cv.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, Ui.Muted);
+                Ui.Label(new Rect(cv.x + 6f, cv.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, CrtStyle.Muted);
         }
 
         /// An edge gap as a strip along its side of the hub.

@@ -8,6 +8,9 @@ namespace Arena
     /// The boss bars at the top of the HUD, with each boss's phase names and notes.
     public partial class ArenaApp
     {
+        // The boss bar's message colours: an alarm (a nova, a wipe coming), a mechanic that picked you, swallowed.
+        static readonly Color BarAlarm = new Color(1f, 0.45f, 0.4f), BarYou = new Color(0.83f, 0.6f, 1f), BarSwallowed = new Color(0.8f, 0.9f, 0.4f);
+
         /// Name and health bar for each boss on the field, plus warnings for their mechanics: wide across the
         /// top middle, which the rest of the HUD leaves free.
         static string HeraldStageName(HeraldStage s) => s == HeraldStage.Gathering ? "GATHERING STORM" : s == HeraldStage.Gale ? "GALE"
@@ -33,7 +36,7 @@ namespace Arena
             }
             if (s.Stage == EclipseStage.Totality)
             {
-                c = new Color(1f, 0.45f, 0.4f);
+                c = BarAlarm;
                 return eclNova.Cached((long)Math.Round(s.NovaT * 10f)) ?? eclNova.Set("TOTALITY — kill it before the nova: " + s.NovaT.ToString("0.0") + " s (it takes +50%)");
             }
             var stages = game.StagesOf(EnemyType.Eclipse);  // its stage table (BossStages.cs): counted without Totality
@@ -62,24 +65,24 @@ namespace Arena
         {
             if (s.TransT > 0f)
             {
-                c = new Color(0.9f, 0.92f, 1f);
+                c = CrtStyle.BrightText;
                 return "CAN'T BE HURT — " + HeraldStageName(s.TransTo) + " is coming";
             }
             if (s.CondId == game.MyId && s.CondId != 0)
             {
-                c = new Color(0.83f, 0.6f, 1f);
+                c = BarYou;
                 return "YOU'RE THE CONDUCTOR — get away from your allies!";
             }
             if (s.CondId != 0)
             {
-                c = new Color(0.83f, 0.6f, 1f);
+                c = BarYou;
                 return "CONDUCTOR — keep away from " + (game.Players.ContainsKey(s.CondId) ? game.Players[s.CondId].Name : "them") + "!";
             }
             switch (s.Turn)
             {
                 case HeraldTurn.Rods: return "LIGHTNING RODS — stay off the lines between them";
                 case HeraldTurn.RodCage:
-                    c = new Color(0.83f, 0.6f, 1f);
+                    c = BarYou;
                     return "ROD CAGE — get out through the open side!";
                 case HeraldTurn.Crosswind: return "GALE — step into the wind to dodge";
                 case HeraldTurn.BallLightning: return "BALL LIGHTNING — shoot them, keep out from between them";
@@ -98,7 +101,7 @@ namespace Arena
         {
             if (s.TransT > 0f)
             {
-                col = new Color(0.9f, 0.92f, 1f);
+                col = CrtStyle.BrightText;
                 return "CAN'T BE HURT — " + DuelStageName(s.TransTo) + " is coming";
             }
             if (s.StaggerT > 0f)
@@ -113,7 +116,7 @@ namespace Arena
             }
             if (s.Turn == DuelTurn.Guard)
             {
-                col = new Color(0.81f, 0.84f, 1f);
+                col = CrtStyle.PaleText;
                 return "GUARD — its blade turns your shots back; get behind it";
             }
             if (s.Turn == DuelTurn.Masquerade)
@@ -136,7 +139,7 @@ namespace Arena
         {
             if (c.Stagger)
             {
-                col = new Color(1f, 0.82f, 0.35f);
+                col = CrtStyle.Gold;
                 return "STAGGERED — shoot it to break it: " + Mathf.FloorToInt(Mathf.Clamp01(c.Break) * 100f) + "%";
             }
             if (c.TransT > 0f)
@@ -146,12 +149,12 @@ namespace Arena
             }
             if (c.DazeT > 0f)
             {
-                col = new Color(1f, 0.85f, 0.35f);
+                col = CrtStyle.Gold;
                 return "DAZED — it takes 50% more damage!";
             }
             if (c.ChargeWarn > 0f)
             {
-                col = new Color(1f, 0.45f, 0.4f);
+                col = BarAlarm;
                 return "CHARGE — get off the red line (or put a plate in its way)";
             }
             if (c.Rings.Count > 0)
@@ -161,7 +164,7 @@ namespace Arena
             }
             if (c.HoldT > 0f)
             {
-                col = new Color(1f, 0.45f, 0.4f);
+                col = BarAlarm;
                 return "BOULDER — it's coming where you're heading: change course";
             }
             return ColStageName(c.Stage);
@@ -181,12 +184,12 @@ namespace Arena
             }
             if (s.SwallowId != 0 && s.SwallowId == game.MyId)
             {
-                c = new Color(0.8f, 0.9f, 0.4f);
+                c = BarSwallowed;
                 return "SWALLOWED — hold on, your allies' hits get you out";
             }
             if (s.SwallowId != 0)
             {
-                c = new Color(0.8f, 0.9f, 0.4f);
+                c = BarSwallowed;
                 return (game.Players.ContainsKey(s.SwallowId) ? game.Players[s.SwallowId].Name.ToUpper() : "AN ALLY") + " IS SWALLOWED — shoot it, double damage!";
             }
             if (s.BurrowT > 0f)
@@ -199,7 +202,7 @@ namespace Arena
                 case DevourTurn.Snap:
                 case DevourTurn.Frenzy: return "LUNGES — step off the red line";
                 case DevourTurn.Inhale:
-                    c = new Color(0.8f, 0.9f, 0.4f);
+                    c = BarSwallowed;
                     return "INHALE — get out of the cone!";
                 case DevourTurn.Bile: return "BILE — keep out of the pools";
                 case DevourTurn.Jaws: return "JAWS — dodge out to the side";
@@ -224,7 +227,7 @@ namespace Arena
             }
             if (w.TransT > 0f)
             {
-                c = new Color(0.9f, 0.92f, 1f);
+                c = CrtStyle.BrightText;
                 return "CAN'T BE HURT — " + WardenStageName(w.TransTo) + " is coming";
             }
             if (w.Stage == WardenStage.LastStand && w.Armor > 0f)
@@ -251,12 +254,12 @@ namespace Arena
                     c = new Color(1f, 0.6f, 0.35f);
                     return "RIOT — SHIELD BROKEN: he takes 50% more";
                 }
-                c = new Color(0.8f, 0.88f, 1f);
+                c = CrtStyle.PaleText;
                 return "RIOT — break his shield (" + Mathf.CeilToInt(100f * w.RiotShield / w.RiotShieldMax) + "%)";
             }
             if (w.Turn == WardenTurn.Light && w.LightMode == WardenLight.Lock)
             {
-                c = new Color(1f, 0.4f, 0.35f);
+                c = CrtStyle.StatDamage;
                 return WardenStageName(w.Stage) + " — SPOTTED!";
             }
             var stages = game.StagesOf(EnemyType.Warden);
@@ -275,7 +278,7 @@ namespace Arena
         // The Warden's bar as Cell Blocks: a block per phase, sized to it, in its colour, with a barred gate and a padlock at
         // each phase's start (its stage table on the run's tier, BossStages.cs: Easy has no Last Stand cell). The gate ahead
         // shakes when you're close, and a gate flashes while the Warden changes phase through it.
-        static readonly Color[] WardenCellCol = { new Color(1f, 0.92f, 0.65f), new Color(0.7f, 0.8f, 1f), new Color(1f, 0.55f, 0.3f), new Color(1f, 0.32f, 0.3f) };
+        static readonly Color[] WardenCellCol = { new Color(1f, 0.92f, 0.65f), new Color(0.7f, 0.8f, 1f), new Color(1f, 0.55f, 0.3f), CrtStyle.HudDanger };
         static readonly float[][] wardenCellAt = new float[4][];
 
         static Color WardenCellColor(WardenStage s) => WardenCellCol[Mathf.Clamp((int)s, 0, WardenCellCol.Length - 1)];
@@ -337,7 +340,7 @@ namespace Arena
                 bool crossed = st >= k, near = !crossed && k == st + 1 && frac - cellAt[k] < WardenCellNear;
                 bool shifting = w.TransT > 0f && w.TransTo == ks;
                 float shake = near ? Mathf.Sin(t * 40f) * 1.3f : 0f, flash = shifting ? 0.5f + 0.5f * Mathf.Sin(t * 12f) : 0f;
-                Color gc = shifting ? Color.Lerp(WardenCellColor(ks), Color.white, flash) : crossed ? new Color(0.36f, 0.43f, 0.6f, 0.7f) : new Color(0.81f, 0.85f, 0.94f);
+                Color gc = shifting ? Color.Lerp(WardenCellColor(ks), Color.white, flash) : crossed ? new Color(0.36f, 0.43f, 0.6f, 0.7f) : CrtStyle.CardSub;
                 for (int side = -1; side <= 1; side += 2)  // the bars of the gate
                     Ui.Fill(new Rect(gx + side * 1.5f - 0.5f + shake, bar.y - 3f, 1f, bar.height + 6f), gc);
                 // The padlock over it: open once you're through.
@@ -356,7 +359,7 @@ namespace Arena
             var q = e.Queen;
             if (q.TransT > 0f)
             {
-                c = new Color(0.9f, 0.92f, 1f);
+                c = CrtStyle.BrightText;
                 return "CAN'T BE HURT — " + QueenStageName(q.TransTo) + " is coming";
             }
             c = q.Stage == QueenStage.Swarm ? CrtStyle.Gold : q.Stage == QueenStage.Honeycomb ? new Color(1f, 0.65f, 0.15f) : new Color(1f, 0.45f, 0.3f);
@@ -377,7 +380,7 @@ namespace Arena
         {
             if (R.Trans != 0)
             {
-                c = new Color(0.9f, 0.92f, 1f);
+                c = CrtStyle.BrightText;
                 return R.Trans == 1 ? "CAN'T BE HURT — THEY'RE FUSING" : "CAN'T BE HURT — IT'S SPLITTING";
             }
             if (e.Type == EnemyType.ReaperOfDawn)
@@ -416,7 +419,7 @@ namespace Arena
                     continue;
                 var col = e.Def.Color.ToColor();
                 string note = null;
-                Color noteColor = Ui.Warn;
+                Color noteColor = CrtStyle.Warn;
                 if (e.Type == EnemyType.HiveQueen && e.Queen != null)
                     note = QueenNote(e, ref noteColor);
                 else if (e.Type == EnemyType.HiveQueen && e.Phase == 1)
@@ -429,12 +432,12 @@ namespace Arena
                 else if (Game.SoulBound(e))
                 {
                     note = "SOUL BOUND — hurt the other Reaper!";
-                    noteColor = new Color(0.85f, 0.88f, 1f);
+                    noteColor = CrtStyle.PaleText;
                 }
                 else if (e.Type == EnemyType.Singularity && e.Sing != null && e.Sing.TransT > 0f)
                 {
                     note = "CAN'T BE HURT — " + SingStageName(e.Sing.TransTo) + " is coming";
-                    noteColor = new Color(0.9f, 0.92f, 1f);
+                    noteColor = CrtStyle.BrightText;
                 }
                 else if (e.Type == EnemyType.Singularity && ImCaged())
                 {
@@ -449,7 +452,7 @@ namespace Arena
                 else if (e.Type == EnemyType.Singularity && e.Phase == Game.SingWhiteHole)
                 {
                     note = "WHITE HOLE — it pushes, and every bullet turns round!";
-                    noteColor = new Color(0.95f, 0.95f, 1f);
+                    noteColor = CrtStyle.Text;
                 }
                 else if (e.Type == EnemyType.Singularity && AnyWells())
                     note = "The corner wells swallow your shots — kill them!";
@@ -464,7 +467,7 @@ namespace Arena
                 else if (e.Type == EnemyType.Lich && e.Lich != null && e.Lich.TransT > 0f)
                 {
                     note = "CAN'T BE HURT — " + LichStageName(e.Lich.TransTo) + " is coming";
-                    noteColor = new Color(0.9f, 0.92f, 1f);
+                    noteColor = CrtStyle.BrightText;
                 }
                 else if (e.Type == EnemyType.Lich && e.Phase == Game.LichGuarded)
                     note = e.Lich != null && e.Lich.Stage == LichStage.Harvest ? "GUARDED — break all three phylacteries!" : "GUARDED — break the phylactery!";
@@ -502,7 +505,7 @@ namespace Arena
                 // Name with small diamonds either side, and the health percentage.
                 Ui.Pill(new Rect(panel.x + 14f, panel.y + 12f, 6f, 6f), col);
                 Ui.Label(new Rect(panel.x + 26f, panel.y + 5f, panelW - 120f, 20f), e.Def.Name.ToUpperInvariant(), 14, Color.white, TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(panel.xMax - 90f, panel.y + 5f, 76f, 20f), Mathf.CeilToInt(frac * 100f) + "%", 13, Ui.Muted, TextAnchor.MiddleRight, true);
+                Ui.Label(new Rect(panel.xMax - 90f, panel.y + 5f, 76f, 20f), Mathf.CeilToInt(frac * 100f) + "%", 13, CrtStyle.Muted, TextAnchor.MiddleRight, true);
                 if (armored)
                     GhostBar(new Rect(panel.x + 14f, panel.y + 26f, panelW - 28f, 6f), Mathf.Clamp01(e.Warden.Armor / e.Warden.ArmorMax),
                         new Color(0.45f, 0.65f, 1f), EnemyKey(e.Id) | 2L << 40);

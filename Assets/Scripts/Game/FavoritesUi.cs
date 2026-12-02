@@ -53,7 +53,7 @@ namespace Arena
         void DrawFavorites(LobbyEntry me, Rect r, bool calm)
         {
             var prof = session.Game.Profile;
-            Ui.Fill(r, new Color(0.02f, 0.035f, 0.07f, 0.97f));  // (covers the picks under it)
+            Ui.Fill(r, CrtStyle.DeepShade.WithAlpha(0.97f));  // (covers the picks under it)
             LobbyKit.Panel(r);
             int count = prof != null ? prof.Favorites.Count : 0;
             LobbyKit.Heading(r.x + 16f, r.y + 10f, r.width - 32f, "Saved loadouts", count + " of " + Favorites.Slots, calm);
@@ -97,11 +97,11 @@ namespace Arena
             float line = c.height / 3.4f;
             FavNameLine(new Rect(tx, c.y + 4f, tw, line + 4f), f, index, calm);
             Ui.Label(new Rect(tx, c.y + 4f + line, tw, line), FavKitText(f), 13, Color.Lerp(col, Color.white, 0.15f), TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(tx, c.y + 4f + line * 2f, tw, line), LobbyKit.Truncate(FavGearText(f), 11, tw, false), 11, new Color(0.78f, 0.82f, 0.94f), TextAnchor.MiddleLeft);
+            Ui.Label(new Rect(tx, c.y + 4f + line * 2f, tw, line), LobbyKit.Truncate(FavGearText(f), 11, tw, false), 11, CrtStyle.CardSub, TextAnchor.MiddleLeft);
             var kr = new Rect(c.xMax - 104f, c.center.y - 17f, 92f, 34f);
             if (on)
             {
-                DkKey(kr, "EQUIPPED", true, calm, PixelArt.Get("ui_check"), size: 12, minSize: 9, accent: Ui.Good, enabled: false);
+                DkKey(kr, "EQUIPPED", true, calm, PixelArt.Get("ui_check"), size: 12, minSize: 9, accent: CrtStyle.Good, enabled: false);
                 return false;
             }
             if (favSure == index)
@@ -149,7 +149,7 @@ namespace Arena
                 GUI.FocusControl("fav_rename");
             bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
             bool esc = Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape;
-            if (FavIconKey(new Rect(box.xMax + 4f, r.center.y - 11f, 22f, 22f), "ui_check", Ui.Good, calm) || enter)
+            if (FavIconKey(new Rect(box.xMax + 4f, r.center.y - 11f, 22f, 22f), "ui_check", CrtStyle.Good, calm) || enter)
             {
                 var prof = session.Game.Profile;
                 if (Favorites.Rename(prof, index, favRenameText))
@@ -199,7 +199,7 @@ namespace Arena
             bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
             bool esc = Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape;
             var kr = new Rect(c.xMax - 126f, c.center.y - 17f, 80f, 34f);
-            if (DkKey(kr, "SAVE", false, calm, PixelArt.Get("ui_check"), size: 13, minSize: 10, accent: Ui.Good) || enter)
+            if (DkKey(kr, "SAVE", false, calm, PixelArt.Get("ui_check"), size: 13, minSize: 10, accent: CrtStyle.Good) || enter)
             {
                 if (Favorites.Save(prof, favNameText, me))
                 {

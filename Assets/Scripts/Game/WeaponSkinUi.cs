@@ -98,7 +98,7 @@ namespace Arena
         /// A skin's small picture: the Twin Blades' sabre or chicken lying across it, or a short stream of shots in its tint.
         void SkinThumb(Rect th, WeaponDef weapon, WeaponSkinDef c, bool ok)
         {
-            Ui.Pill(th, new Color(0.05f, 0.05f, 0.06f, 0.95f));
+            Ui.Pill(th, CrtStyle.PanelShade.WithAlpha(0.95f));
             if (!BeginUiGl())
                 return;
             UiClip(th);

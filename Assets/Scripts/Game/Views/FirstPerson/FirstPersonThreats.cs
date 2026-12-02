@@ -181,7 +181,7 @@ namespace Arena
             {
                 float a0 = rel - half + 2f * half * i / n, a1 = rel - half + 2f * half * (i + 1) / n;
                 float f0 = Mathf.Sin(Mathf.PI * i / n), f1 = Mathf.Sin(Mathf.PI * (i + 1) / n);
-                Color c0 = new Color(col.r, col.g, col.b, col.a * f0), c1 = new Color(col.r, col.g, col.b, col.a * f1);
+                Color c0 = col.ScaleAlpha(f0), c1 = col.ScaleAlpha(f1);
                 V2 i0 = FpvRingAt(a0, radius - w * 0.5f), o0 = FpvRingAt(a0, radius + w * 0.5f);
                 V2 i1 = FpvRingAt(a1, radius - w * 0.5f), o1 = FpvRingAt(a1, radius + w * 0.5f);
                 Gl.Color(c0); Gl.Vertex(new Vector3(i0.X, i0.Y, 0f)); Gl.Color(c0); Gl.Vertex(new Vector3(o0.X, o0.Y, 0f)); Gl.Color(c1); Gl.Vertex(new Vector3(o1.X, o1.Y, 0f));

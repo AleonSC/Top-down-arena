@@ -237,7 +237,7 @@ namespace Arena
             var s = session.Resume;
             LobbyKit.Panel(panel);  // the lobby screen with its role wash (LobbyKit.cs); the seats sit inside it
             var body = new Rect(panel.x + 16f, panel.y + 14f, panel.width - 32f, panel.height - 28f);
-            Ui.Label(new Rect(body.x, body.y, body.width, 20f), "Everyone plays the character they had. Players take back the seat with their name; move to a free seat if yours isn't picked.", 12, Ui.Muted, TextAnchor.MiddleLeft, false, true);
+            Ui.Label(new Rect(body.x, body.y, body.width, 20f), "Everyone plays the character they had. Players take back the seat with their name; move to a free seat if yours isn't picked.", 12, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
             float y = body.y + 34f;
             for (int i = 0; i < s.Seats.Count; i++)
             {
@@ -261,10 +261,10 @@ namespace Arena
                 float tx = face.xMax + 16f;
                 Ui.Label(new Rect(tx, r.y + 10f, 360f, 26f), seat.Name, 20, Color.white, TextAnchor.MiddleLeft, true);
                 Ui.Label(new Rect(tx, r.y + 38f, 420f, 20f), Defs.KitName(seat.Kit) + " " + Defs.Get(seat.Role).Name + "  ·  level " + seat.Level, 14, Color.Lerp(color, Color.white, 0.15f), TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(tx, r.y + 62f, 460f, 20f), Defs.Weapon(seat.Role, seat.Kit, seat.Weapon).Name + "  ·  " + Upgrades.Ability(Upgrades.FirstAbility(seat.Role, seat.Kit, seat.Ability)).Name, 12, Ui.Muted);
+                Ui.Label(new Rect(tx, r.y + 62f, 460f, 20f), Defs.Weapon(seat.Role, seat.Kit, seat.Weapon).Name + "  ·  " + Upgrades.Ability(Upgrades.FirstAbility(seat.Role, seat.Kit, seat.Ability)).Name, 12, CrtStyle.Muted);
                 var who = new Rect(r.xMax - 210f, r.y + 16f, 196f, 24f);
                 if (sitter != null)
-                    DkTag(who, mine ? "YOU" : sitter.Name.ToUpperInvariant(), mine ? Ui.Accent : Ui.Neutral);
+                    DkTag(who, mine ? "YOU" : sitter.Name.ToUpperInvariant(), mine ? CrtStyle.Corner : CrtStyle.Neutral);
                 else
                 {
                     DkTag(who, "FREE SEAT", new Color(0.3f, 0.34f, 0.42f));
@@ -274,7 +274,7 @@ namespace Arena
                 y += 112f;
             }
             if (session.Lobby.Count < s.Seats.Count)
-                Ui.Label(new Rect(body.x, y + 4f, body.width, 36f), "Seats nobody takes are left out of the continued run.", 12, Ui.Warn, TextAnchor.UpperLeft, false, true);
+                Ui.Label(new Rect(body.x, y + 4f, body.width, 36f), "Seats nobody takes are left out of the continued run.", 12, CrtStyle.Warn, TextAnchor.UpperLeft, false, true);
         }
 
         // --- In a run ------------------------------------------------------------------------------------

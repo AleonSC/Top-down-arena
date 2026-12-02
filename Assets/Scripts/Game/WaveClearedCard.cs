@@ -215,9 +215,9 @@ namespace Arena
                 }
             }
             else if (me.AutoReady)
-                DkKey(r, "READY", true, calm, size: size, minSize: 11, rawSize: true, isStatic: true, accent: Ui.Good, sub: withSub ? "AUTO" : null);
+                DkKey(r, "READY", true, calm, size: size, minSize: 11, rawSize: true, isStatic: true, accent: CrtStyle.Good, sub: withSub ? "AUTO" : null);
             else if (DkKey(r, me.Ready || withSub ? "READY" : "READY  [" + key + "]", me.Ready, calm, size: size, minSize: 11, rawSize: true,
-                         accent: me.Ready ? Ui.Good : CrtStyle.Gold, sub: withSub ? (me.Ready ? "CLICK TO CANCEL" : "[" + key + "]") : null))
+                         accent: me.Ready ? CrtStyle.Good : CrtStyle.Gold, sub: withSub ? (me.Ready ? "CLICK TO CANCEL" : "[" + key + "]") : null))
                 PressReady(me);
         }
 

@@ -101,7 +101,7 @@ namespace Arena
             var r = new Rect(W / 2f - 300f, 76f, 600f, 34f);
             var bg = CrtStyle.Bg;
             Ui.Fill(r, bg.WithAlpha(0.9f * a));
-            var ink = snapToastBad ? Ui.Warn : CrtStyle.Head;
+            var ink = snapToastBad ? CrtStyle.Warn : CrtStyle.Head;
             CrtKit.Frame(r, 1f, ink.WithAlpha(0.7f * a));
             Ui.Label(r, snapToast, 13, ink.WithAlpha(a), TextAnchor.MiddleCenter, true);
         }
@@ -121,7 +121,7 @@ namespace Arena
             snapName = DkField(new Rect(card.x + 16f, y, card.width - 32f - 196f, 28f), snapName, 48);
             if (snapName.Length == 0)
                 Ui.Label(new Rect(card.x + 26f, y, 300f, 28f), "Name (optional)", 12, new Color(1f, 1f, 1f, 0.3f), TextAnchor.MiddleLeft);
-            if (DkKey(new Rect(card.xMax - 16f - 186f, y - 1f, 186f, 30f), "TAKE SNAPSHOT  F6", CrtStyle.Gold, false, 12))
+            if (DkTintKey(new Rect(card.xMax - 16f - 186f, y - 1f, 186f, 30f), "TAKE SNAPSHOT  F6", CrtStyle.Gold, false, 12))
             {
                 TakeSnapshot(snapName);
                 snapName = "";
@@ -133,7 +133,7 @@ namespace Arena
             if (DkKey(new Rect(body.x, fy, 150f, 30f), "Open folder") && RunSnapshot.Folder != null)
                 OpenFolder(RunSnapshot.Folder);
             string note = snapNote.Length > 0 ? snapNote : cant ?? "Keeps the newest " + RunSnapshot.Kept + ". Loading one marks the run as dev-touched (no records).";
-            Ui.Label(new Rect(body.x + 162f, fy, body.width - 162f, 30f), note, 12, snapNote.Length > 0 && snapNoteBad || snapNote.Length == 0 && cant != null ? Ui.Warn : CrtStyle.Desc, TextAnchor.MiddleLeft);
+            Ui.Label(new Rect(body.x + 162f, fy, body.width - 162f, 30f), note, 12, snapNote.Length > 0 && snapNoteBad || snapNote.Length == 0 && cant != null ? CrtStyle.Warn : CrtStyle.Desc, TextAnchor.MiddleLeft);
 
             var list = new Rect(body.x, fy + 40f, body.width, body.yMax - fy - 40f);
             DkSub(list);
@@ -181,23 +181,23 @@ namespace Arena
                 if (renaming)
                 {
                     bx -= 70f;
-                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Cancel", Ui.Neutral, false, 11)) snapRenamePath = "";
+                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Cancel", false, 11)) snapRenamePath = "";
                     bx -= 76f;
-                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Save", Ui.Primary, false, 11)) rename = s;
+                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Save", false, 11)) rename = s;
                 }
                 else if (snapDeletePath == s.Path)
                 {
                     bx -= 70f;
-                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Keep", Ui.Neutral, false, 11)) snapDeletePath = "";
+                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Keep", false, 11)) snapDeletePath = "";
                     bx -= 76f;
-                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "SURE?", CrtStyle.Danger, false, 11)) delete = s;
+                    if (DkDangerKey(new Rect(bx, rr.y + 6f, 70f, 26f), "SURE?", false, 11)) delete = s;
                 }
                 else
                 {
                     bx -= 70f;
-                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Delete", CrtStyle.Danger, false, 11)) { snapDeletePath = s.Path; snapRenamePath = ""; }
+                    if (DkDangerKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Delete", false, 11)) { snapDeletePath = s.Path; snapRenamePath = ""; }
                     bx -= 76f;
-                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Rename", Ui.Neutral, false, 11))
+                    if (DkKey(new Rect(bx, rr.y + 6f, 70f, 26f), "Rename", false, 11))
                     {
                         snapRenamePath = s.Path;
                         snapRenameText = s.Name;
@@ -205,7 +205,7 @@ namespace Arena
                     }
                     bx -= 82f;
                     GUI.enabled = was && cant == null;
-                    if (DkKey(new Rect(bx, rr.y + 6f, 76f, 26f), "LOAD", Ui.Primary, false, 12)) load = s;
+                    if (DkKey(new Rect(bx, rr.y + 6f, 76f, 26f), "LOAD", false, 12)) load = s;
                     GUI.enabled = was;
                 }
             }

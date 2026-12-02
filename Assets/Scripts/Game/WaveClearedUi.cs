@@ -469,7 +469,7 @@ namespace Arena
                     cls = Defs.KitName(p.Kit).ToUpperInvariant();  // (too long for the column: the class alone, not a cut-off "ELEMENTALIST TA…")
                 Ui.Label(new Rect(x + WcColName, row.y + 27f, nw, 14f), LobbyKit.Truncate(cls, 9, nw), 9, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
             }
-            DrawNums(row, line.Kills, line.Damage, line.Taken, Color.white, line.Taken <= 0.5f ? Ui.Good : Color.white);
+            DrawNums(row, line.Kills, line.Damage, line.Taken, Color.white, line.Taken <= 0.5f ? CrtStyle.Good : Color.white);
 
             // The status chip (Docs/RoundFlow.md step 2): what they're doing in the break, at the row's right end; the awards stop short of it.
             var st = game.State == MatchState.Intermission ? p.Break : BreakStatus.None;
@@ -512,9 +512,9 @@ namespace Arena
             }
             else if (p.Ready)
             {
-                Ui.Fill(dot, Ui.Good.WithAlpha(0.12f));
-                CrtKit.Frame(dot, 2f, Ui.Good);
-                Ui.Label(dot, "✓", 15, Ui.Good, TextAnchor.MiddleCenter, true);
+                Ui.Fill(dot, CrtStyle.Good.WithAlpha(0.12f));
+                CrtKit.Frame(dot, 2f, CrtStyle.Good);
+                Ui.Label(dot, "✓", 15, CrtStyle.Good, TextAnchor.MiddleCenter, true);
             }
             else
                 CrtKit.Dashed(dot, 2f, CrtStyle.Dim);

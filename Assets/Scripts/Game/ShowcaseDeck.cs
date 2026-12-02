@@ -210,7 +210,7 @@ namespace Arena
 
             // The gear key and its menu.
             var gear = new Rect(stage.xMax - 30f, stage.y + 6f, 24f, 22f);
-            if (DkKey(gear, "", Ui.Neutral, showcaseMenuOpen, 10))
+            if (DkKey(gear, "", showcaseMenuOpen, 10))
                 showcaseMenuOpen = !showcaseMenuOpen;
             DrawGearGlyph(gear, showcaseMenuOpen ? CrtStyle.Gold : CrtStyle.Ink);
 
@@ -220,18 +220,18 @@ namespace Arena
             var replay = new Rect(stage.xMax - 6f - 56f, ky, 56f, 20f);
             var slow = new Rect(replay.x - 4f - 46f, ky, 46f, 20f);
             var pause = new Rect(slow.x - 4f - 52f, ky, 52f, 20f);
-            if (DkKey(pause, showcasePaused ? "PLAY" : "PAUSE", CrtStyle.Gold, showcasePaused, 10))
+            if (DkTintKey(pause, showcasePaused ? "PLAY" : "PAUSE", CrtStyle.Gold, showcasePaused, 10))
                 showcasePaused = !showcasePaused;
-            if (DkKey(slow, "SLOW", CrtStyle.Gold, showcaseSlow, 10))
+            if (DkTintKey(slow, "SLOW", CrtStyle.Gold, showcaseSlow, 10))
                 showcaseSlow = !showcaseSlow;
-            if (DkKey(replay, "REPLAY", Ui.Neutral, false, 10) && showcase != null)
+            if (DkKey(replay, "REPLAY", false, 10) && showcase != null)
             {
                 showcase.Restart();
                 deckKey[deckStage] = 0;
             }
             // The chevron key at the band's left: down minimises the strip of four, up brings it back.
             var fold = new Rect(stage.x + 6f, ky, 22f, 20f);
-            if (DkKey(fold, "", Ui.Neutral, false, 10))
+            if (DkKey(fold, "", false, 10))
             {
                 deckShut = !DeckShut;
                 PlayerPrefs.SetInt("showcase_strip_open", deckShut ? 0 : 1);
@@ -310,7 +310,7 @@ namespace Arena
                 showcaseZoomDrag = true;
             float lo = (float)System.Math.Log(Min), hi = (float)System.Math.Log(Max);
             float t = Mathf.Clamp01(((float)System.Math.Log(showcaseZoom) - lo) / (hi - lo));
-            float nt = Ui.CrtSlider(track, t);
+            float nt = DkSlider(track, t);
             if (nt != t)
                 showcaseZoom = (float)System.Math.Exp(lo + (hi - lo) * nt);
             Ui.Label(new Rect(track.xMax + 2f, y, 36f, Row), Mathf.RoundToInt(showcaseZoom * 100f) + "%", 10, CrtStyle.Gold, TextAnchor.MiddleRight, true);

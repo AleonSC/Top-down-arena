@@ -364,7 +364,7 @@ namespace Arena
             Ui.CrtFont = true;
             CrtUi.Text(new Rect(ix, card.y + 58f, iw, 16f), "HEALTH", 16, HoloDim, TextAnchor.MiddleLeft, false, calm);
             CrtUi.Text(new Rect(ix, card.y + 58f, iw, 16f), p.Downed ? "DOWNED" : Mathf.CeilToInt(p.Hp) + " / " + Mathf.CeilToInt(p.MaxHp), 16, p.Downed ? CrtStyle.Danger : Color.white, TextAnchor.MiddleRight, false, calm);
-            HoloBar(new Rect(ix, card.y + 76f, iw, 8f), p.MaxHp > 0f ? p.Hp / p.MaxHp : 0f, Ui.Good);
+            HoloBar(new Rect(ix, card.y + 76f, iw, 8f), p.MaxHp > 0f ? p.Hp / p.MaxHp : 0f, CrtStyle.Good);
             var s = p.Run;
             CrtUi.Text(new Rect(ix, card.y + 88f, iw, 18f), (Mathf.RoundToInt(s.DamageDealt).ToString("N0") + " damage · " + s.Kills + " kills · down " + s.Downs).ToUpperInvariant(), 17, CrtStyle.Ink, TextAnchor.MiddleLeft, false, calm);
             Ui.CrtFont = was;

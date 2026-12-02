@@ -400,7 +400,7 @@ namespace Arena
             DkTitle(new Rect(card.x, card.y + 18f, card.width, 24f), Challenges.Name(game.ChallengeNow).ToUpperInvariant(), 18, acc, TextAnchor.MiddleCenter);
             string sub = alive > 1 ? inside + " of " + alive + " in  ·  closes in " + Mathf.CeilToInt(Mathf.Max(0f, game.RoomT)) + " s"
                 : "Step in  ·  closes in " + Mathf.CeilToInt(Mathf.Max(0f, game.RoomT)) + " s";
-            Ui.Label(new Rect(card.x, card.y + 40f, card.width, 14f), sub, 11, Ui.Muted, TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(card.x, card.y + 40f, card.width, 14f), sub, 11, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
         }
 
         /// Entering: the challenge's name, big, and what it takes, with a countdown.
@@ -419,7 +419,7 @@ namespace Arena
             Ui.Label(new Rect(0f, H / 2f - 14f, W, 22f), Challenges.Goal(game.ChallengeNow, game.Players.Count), 17, new Color(0.9f, 0.92f, 1f), TextAnchor.MiddleCenter, true);
             int count = Mathf.CeilToInt(Mathf.Max(0f, game.RoomT));
             if (count > 0)
-                Ui.Label(new Rect(0f, H / 2f + 14f, W, 22f), "Starts in " + count, 13, Ui.Muted, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(0f, H / 2f + 14f, W, 22f), "Starts in " + count, 13, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
             Ui.Alpha = 1f;
             GUI.color = oldColor;
         }
@@ -447,7 +447,7 @@ namespace Arena
                 case ChallengeKind.Defend:
                     frac = game.CrystalMax > 0f ? game.CrystalHp / game.CrystalMax : 0f;
                     line = "Crystal  " + Mathf.CeilToInt(game.CrystalHp) + " / " + Mathf.CeilToInt(game.CrystalMax);
-                    fill = frac > 0.5f ? Ui.Good : frac > 0.25f ? Ui.Warn : new Color(1f, 0.35f, 0.4f);
+                    fill = frac > 0.5f ? CrtStyle.Good : frac > 0.25f ? CrtStyle.Warn : new Color(1f, 0.35f, 0.4f);
                     break;
                 case ChallengeKind.KillRush:
                     frac = game.RoomGoal > 0 ? (float)game.RoomKills / game.RoomGoal : 0f;

@@ -637,7 +637,7 @@ static partial class Shot {
           case 8: ArenaApp.DkKey(k, text, false, false, quiet: true); break;
           case 9: ArenaApp.DkKey(k, text, false, false, lamp: true); break;
           case 10: ArenaApp.DkKey(k, text, false, false, sub: "15 gold"); break;
-          default: typeof(ArenaApp).GetMethod("DkKey", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(Rect), typeof(string), typeof(Color), typeof(bool), typeof(int) }, null).Invoke(app, new object[] { k, text, Ui.GoldButton, false, 13 }); break;
+          default: typeof(ArenaApp).GetMethod("DkKey", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(Rect), typeof(string), typeof(Color), typeof(bool), typeof(int) }, null).Invoke(app, new object[] { k, text, CrtStyle.GoldButton, false, 13 }); break;
         }
       }
     }

@@ -34,8 +34,8 @@ namespace Arena
         /// The tools as tiles: tool, name, hotkey, colour.
         struct CedTile { public CellTool Tool; public string Name; public KeyCode Key; public Color Ink; }
         static CedTile Tile(CellTool t, string n, KeyCode k, Color c) => new CedTile { Tool = t, Name = n, Key = k, Ink = c };
-        static readonly CedTile[] CedBuildTiles = { Tile(CellTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold), Tile(CellTool.Pit, "PIT", KeyCode.Alpha2, Ui.Neutral),
-            Tile(CellTool.RoundPit, "ROUND PIT", KeyCode.Alpha3, Ui.Neutral), Tile(CellTool.Select, "SELECT", KeyCode.V, Ui.Neutral) };
+        static readonly CedTile[] CedBuildTiles = { Tile(CellTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold), Tile(CellTool.Pit, "PIT", KeyCode.Alpha2, CrtStyle.Neutral),
+            Tile(CellTool.RoundPit, "ROUND PIT", KeyCode.Alpha3, CrtStyle.Neutral), Tile(CellTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral) };
         static readonly CedTile[] CedSlotTiles = { Tile(CellTool.Sleeper, "SLEEPER", KeyCode.Alpha4, CrtStyle.Head), Tile(CellTool.Trap, "TRAP SLOT", KeyCode.Alpha5, CrtStyle.Head),
             Tile(CellTool.WallTrap, "WALL SLOT", KeyCode.Alpha6, CrtStyle.Head), Tile(CellTool.Loot, "LOOT", KeyCode.Alpha7, CrtStyle.Head) };
         static readonly CedTile[] CedSetTiles = { Tile(CellTool.Spikes, "SPIKES", KeyCode.Q, CrtStyle.TrapRed), Tile(CellTool.Slow, "SLOW", KeyCode.W, CrtStyle.TrapViolet),
@@ -342,7 +342,7 @@ namespace Arena
             var search = new Rect(area.x, area.y, area.width, 24f);
             cedSearch = DkField(search, cedSearch, 30, 11);
             if (cedSearch.Length == 0)
-                Ui.Label(new Rect(search.x + 8f, search.y, search.width - 8f, search.height), "Search layouts...", 11, Ui.Muted, TextAnchor.MiddleLeft);
+                Ui.Label(new Rect(search.x + 8f, search.y, search.width - 8f, search.height), "Search layouts...", 11, CrtStyle.Muted, TextAnchor.MiddleLeft);
             var keys = DkStack.Cells(new Rect(area.x, area.yMax - 24f, area.width, 24f), 3, 4f);
             var list = new Rect(area.x, search.yMax + 4f, area.width, keys[0].y - search.yMax - 8f);
 
@@ -392,7 +392,7 @@ namespace Arena
                 float h = r <= -100 ? headH : rowH;
                 if (y + h > list.yMax)
                 {
-                    Ui.Label(new Rect(list.x, list.yMax - 12f, list.width, 12f), "scroll for " + (rows.Count - ri) + " more", 8, Ui.Muted, TextAnchor.MiddleRight);
+                    Ui.Label(new Rect(list.x, list.yMax - 12f, list.width, 12f), "scroll for " + (rows.Count - ri) + " more", 8, CrtStyle.Muted, TextAnchor.MiddleRight);
                     break;
                 }
                 var row = new Rect(list.x, y, list.width, h);
@@ -401,7 +401,7 @@ namespace Arena
                 {
                     int g = -100 - r;
                     Ui.Label(new Rect(row.x + 2f, row.y + 2f, row.width, h - 2f), heads[g], 9, CrtStyle.Head, TextAnchor.MiddleLeft, true);
-                    Ui.Label(new Rect(row.x, row.y + 2f, row.width - 4f, h - 2f), counts[g].ToString(), 9, Ui.Muted, TextAnchor.MiddleRight);
+                    Ui.Label(new Rect(row.x, row.y + 2f, row.width - 4f, h - 2f), counts[g].ToString(), 9, CrtStyle.Muted, TextAnchor.MiddleRight);
                     continue;
                 }
                 bool mine = r < 0;
@@ -410,7 +410,7 @@ namespace Arena
                 bool on = mine ? cedMine == idx : cedMine < 0 && cedIndex == idx;
                 bool edited = !mine && (CedDirty(idx) || CellLayoutEdits.IsEdited(idx));
                 bool marked = !mine && CellTemplateRequests.Deletes.Contains(CellLayouts.All[idx].Name);
-                if (DkKey(row, "", mine ? CrtStyle.Head : edited ? CrtStyle.Gold : Ui.Primary, on, 10) && !on)
+                if (DkTintKey(row, "", mine ? CrtStyle.Head : edited ? CrtStyle.Gold : (Color?)null, on, 10) && !on)
                     CedPickLayout(mine ? cedIndex : idx, mine ? idx : -1);
                 CedThumb(new Rect(row.x + 3f, row.y + 2f, h - 4f, h - 4f), lay);
                 Ui.Label(new Rect(row.x + h + 4f, row.y, row.width - h - 50f, h), lay.Name, 10, on ? Color.white : mine ? CrtStyle.Head : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
@@ -419,13 +419,13 @@ namespace Arena
             }
 
             // NEW (a blank template), DUPLICATE (this layout as a template), DELETE (mark a built-in one for deletion, or drop your template)
-            if (DkKey(keys[0], "NEW", CrtStyle.Head, false, 10))
+            if (DkTintKey(keys[0], "NEW", CrtStyle.Head, false, 10))
             {
                 CellTemplateRequests.Blank();
                 CedPickLayout(cedIndex, CellTemplateRequests.Mine.Count - 1);
                 cedNote = "A blank template. SAVE keeps it for me to add.";
             }
-            if (DkKey(keys[1], "DUPLICATE", CrtStyle.Head, false, 10))
+            if (DkTintKey(keys[1], "DUPLICATE", CrtStyle.Head, false, 10))
             {
                 var c = CellLayoutEdits.Clone(CedLayout());
                 c.Name = CellTemplateRequests.Blank().Name;
@@ -435,7 +435,7 @@ namespace Arena
             }
             if (cedMine >= 0)
             {
-                if (DkKey(keys[2], "DELETE", CrtStyle.Danger, false, 10))
+                if (DkDangerKey(keys[2], "DELETE", false, 10))
                 {
                     string gone = CellTemplateRequests.Mine[cedMine].Name;
                     CellTemplateRequests.Mine.RemoveAt(cedMine);
@@ -447,7 +447,7 @@ namespace Arena
             {
                 string nm = CellLayouts.All[cedIndex].Name;
                 bool marked = CellTemplateRequests.Deletes.Contains(nm);
-                if (DkKey(keys[2], marked ? "UNDELETE" : "DELETE", CrtStyle.Danger, marked, 10))
+                if (DkDangerKey(keys[2], marked ? "UNDELETE" : "DELETE", marked, 10))
                 {
                     if (marked) CellTemplateRequests.Deletes.Remove(nm); else CellTemplateRequests.Deletes.Add(nm);
                     cedNote = marked ? nm + " is kept." : nm + " is marked for me to delete (SAVE sends it).";
@@ -506,11 +506,11 @@ namespace Arena
                 var t = tiles[from + i];
                 var r = cells[i];
                 bool on = cedTool == t.Tool;
-                if (DkKey(r, "", t.Ink, on, 10))
+                if (DkTintKey(r, "", t.Ink.Equals(CrtStyle.Neutral) ? (Color?)null : t.Ink, on, 10))
                     cedTool = t.Tool;
                 CedToolIcon(new Rect(r.x, r.y + 2f, r.width, r.height * 0.55f), t.Tool, t.Ink);
                 Ui.Label(new Rect(r.x, r.y + r.height * 0.55f, r.width, r.height * 0.45f - 2f), t.Name, 8, on ? Color.white : CrtKit.SoftText(t.Ink, false), TextAnchor.MiddleCenter, true);
-                Ui.Label(new Rect(r.x, r.y + 1f, r.width - 3f, 10f), CedKeyName(t.Key), 7, Ui.Muted, TextAnchor.UpperRight);
+                Ui.Label(new Rect(r.x, r.y + 1f, r.width - 3f, 10f), CedKeyName(t.Key), 7, CrtStyle.Muted, TextAnchor.UpperRight);
             }
             return y + h;
         }
@@ -519,7 +519,7 @@ namespace Arena
         {
             Ui.Label(r, title, 9, CrtStyle.Head, TextAnchor.MiddleLeft, true);
             if (hint.Length > 0)
-                Ui.Label(r, hint, 8, Ui.Muted, TextAnchor.MiddleRight);
+                Ui.Label(r, hint, 8, CrtStyle.Muted, TextAnchor.MiddleRight);
         }
 
         /// The tool tiles; returns the y under them.
@@ -565,7 +565,7 @@ namespace Arena
             for (int i = 0; i < values.Length; i++)
             {
                 var f = new Rect(x + i * (w + 4f), row.y, w, row.height);
-                Ui.Label(new Rect(f.x + 4f, f.y, 14f, f.height), names[i], 8, Ui.Muted, TextAnchor.MiddleLeft);
+                Ui.Label(new Rect(f.x + 4f, f.y, 14f, f.height), names[i], 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
                 outv[i] = CedNum(new Rect(f.x + 14f, f.y, f.width - 14f, f.height), id + names[i] + cedSelKind + cedSelIdx, values[i], mins[i], maxs[i]);
             }
             return outv;
@@ -578,8 +578,8 @@ namespace Arena
             var prev = new Rect(row.x + 52f, row.y, 22f, row.height);
             var next = new Rect(row.xMax - 22f, row.y, 22f, row.height);
             int step = 0;
-            if (DkKey(prev, "<", Ui.Neutral, false, 10)) step = -1;
-            if (DkKey(next, ">", Ui.Neutral, false, 10)) step = 1;
+            if (DkKey(prev, "<", false, 10)) step = -1;
+            if (DkKey(next, ">", false, 10)) step = 1;
             var mid = new Rect(prev.xMax + 2f, row.y, next.x - prev.xMax - 4f, row.height);
             if (mid.Contains(Event.current.mousePosition) && Event.current.type == EventType.ScrollWheel)
             {
@@ -595,8 +595,8 @@ namespace Arena
         {
             Ui.Label(new Rect(row.x, row.y, 50f, row.height), label, 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
             var cells = DkStack.Cells(new Rect(row.x + 52f, row.y, row.width - 52f, row.height), 2, 4f);
-            if (DkKey(cells[0], a, ink, on == 0, 10)) on = 0;
-            if (DkKey(cells[1], b, ink, on == 1, 10)) on = 1;
+            if (DkToolKey(cells[0], a, on == 0, 10, ink.Equals(CrtStyle.Danger), ink.Equals(CrtStyle.Danger) ? (Color?)null : ink)) on = 0;
+            if (DkToolKey(cells[1], b, on == 1, 10, ink.Equals(CrtStyle.Danger), ink.Equals(CrtStyle.Danger) ? (Color?)null : ink)) on = 1;
             return on;
         }
 
@@ -652,20 +652,20 @@ namespace Arena
                 if (cedTool == CellTool.Wall)
                 {
                     cedThin = CedPairRow(Row(0), "WALL", "THICK 50", "THIN 25", cedThin ? 1 : 0, CrtStyle.Gold) == 1;
-                    Ui.Label(Row(1), cedThin ? "Thin: the cell's outer wall thickness, on the 25 grid." : "Drag to draw. Shift draws a new wall over one.", 9, Ui.Muted, TextAnchor.MiddleLeft, false, true);
+                    Ui.Label(Row(1), cedThin ? "Thin: the cell's outer wall thickness, on the 25 grid." : "Drag to draw. Shift draws a new wall over one.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else if (cedTool == CellTool.Laser)
                 {
                     int n = CedLaserMoves.Length;
                     cedLaserMove = ((cedLaserMove + CedStepRow(Row(0), "MOTION", CedLaserMoveNames[cedLaserMove], CrtStyle.TrapRed)) % n + n) % n;
-                    Ui.Label(Row(1), "Drag a beam from one end to the other.", 9, Ui.Muted, TextAnchor.MiddleLeft);
+                    Ui.Label(Row(1), "Drag a beam from one end to the other.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
                 }
                 else if (cedTool == CellTool.Chest)
                 {
                     int n = CedChestKinds.Length;
                     var kk = CedChestKinds[cedChestKind];
                     cedChestKind = ((cedChestKind + CedStepRow(Row(0), "KIND", CedChestName((int)kk + 1), ChestInkOf(kk).ToColor())) % n + n) % n;
-                    Ui.Label(Row(1), "Click to place a chest anywhere.", 9, Ui.Muted, TextAnchor.MiddleLeft);
+                    Ui.Label(Row(1), "Click to place a chest anywhere.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
                 }
                 else if (cedTool == CellTool.Enemy)
                 {
@@ -673,10 +673,10 @@ namespace Arena
                     var shown = CedSpawnOf(0, 0);
                     cedEnemy = ((cedEnemy + CedStepRow(Row(0), "KIND", shown.Basic ? "BASIC (FACTION)" : CedSpawnName(shown), CedSpawnColor(shown))) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(Row(1), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
-                    Ui.Label(Row(2), cedEnemy == 0 ? "Basic: the faction's basic enemy as the room is built." : "Click to place. They sleep until seen.", 9, Ui.Muted, TextAnchor.MiddleLeft, false, true);
+                    Ui.Label(Row(2), cedEnemy == 0 ? "Basic: the faction's basic enemy as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else
-                    Ui.Label(new Rect(inner.x, inner.y + 16f, inner.width, 44f), CedToolHint(cedTool), 10, Ui.Muted, TextAnchor.UpperLeft, false, true);
+                    Ui.Label(new Rect(inner.x, inner.y + 16f, inner.width, 44f), CedToolHint(cedTool), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
                 return;
             }
 
@@ -715,7 +715,7 @@ namespace Arena
                     it[0] = v[0]; it[1] = v[1];
                     v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[2], it[3] }, new[] { 25, 25 }, new[] { C - it[0], C - it[1] });
                     it[2] = v[0]; it[3] = v[1];
-                    Ui.Label(Row(2), "Drag a corner to resize. 25 = the outer wall's thickness.", 9, Ui.Muted, TextAnchor.MiddleLeft, false, true);
+                    Ui.Label(Row(2), "Drag a corner to resize. 25 = the outer wall's thickness.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                     break;
                 case CedThing.Sleeper:
                 case CedThing.Loot:
@@ -778,7 +778,7 @@ namespace Arena
                     {
                         v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { C, C });
                         it[1] = v[0]; it[2] = v[1];
-                        Ui.Label(Row(1), "It sits in the wall straight out from here.", 9, Ui.Muted, TextAnchor.MiddleLeft);
+                        Ui.Label(Row(1), "It sits in the wall straight out from here.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
                     }
                     else
                     {
@@ -815,7 +815,7 @@ namespace Arena
                 Ui.Label(nf, l.Name, 11, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
             int ci = Mathf.Max(0, Array.IndexOf(CedChestChoices, l.Chest));
             int st = CedStepRow(new Rect(inner.x, nameRow.yMax + 3f, inner.width, 20f), "MIDDLE", CedChestName(l.Chest) + (l.Chest > 0 ? " CHEST" : ""),
-                l.Chest > 0 ? ChestInkOf((ChestKind)(l.Chest - 1)).ToColor() : Ui.Muted);
+                l.Chest > 0 ? ChestInkOf((ChestKind)(l.Chest - 1)).ToColor() : CrtStyle.Muted);
             if (st != 0)
             {
                 CedPush();
@@ -850,18 +850,18 @@ namespace Arena
             var a = DkStack.Cells(r1, 4, 4f);
             bool was = GUI.enabled;
             GUI.enabled = was && cedUndo.Count > 0;
-            if (DkKey(a[0], "UNDO", Ui.Neutral, false, 10)) CedUndo();
+            if (DkKey(a[0], "UNDO", false, 10)) CedUndo();
             GUI.enabled = was && cedRedo.Count > 0;
-            if (DkKey(a[1], "REDO", Ui.Neutral, false, 10)) CedRedoStep();
+            if (DkKey(a[1], "REDO", false, 10)) CedRedoStep();
             GUI.enabled = was;
-            if (DkKey(a[2], "CLEAR", CrtStyle.Danger, false, 10))
+            if (DkDangerKey(a[2], "CLEAR", false, 10))
             {
                 CedPush();
                 l.Walls = new int[0][]; l.Sleepers = new int[0][]; l.Traps = new int[0][]; l.Loot = new int[0][];
                 l.SetTraps = new int[0][]; l.Pits = new int[0][]; l.Chest = 0; l.Chests = new int[0][]; l.Spawns = new SetSpawn[0];
                 CedSelect(CedThing.None, -1);
             }
-            if (DkKey(a[3], "REVERT", Ui.Neutral, cedRevertOpen, 10))
+            if (DkKey(a[3], "REVERT", cedRevertOpen, 10))
                 cedRevertOpen = !cedRevertOpen;
             bool anyDirty = cedTested;
             for (int i = 0; i < cedWork.Length; i++)
@@ -869,9 +869,9 @@ namespace Arena
             float tw = 74f, fw = 56f;
             var test = new Rect(r2.x, r2.y, tw, r2.height);
             var save = new Rect(test.xMax + 4f, r2.y, r2.width - tw - fw - 8f, r2.height);
-            if (DkKey(test, cedRot > 0 ? "TEST " + cedRot * 90 + "°" : "TEST", CrtStyle.Head, false, 12))
+            if (DkTintKey(test, cedRot > 0 ? "TEST " + cedRot * 90 + "°" : "TEST", CrtStyle.Head, false, 12))
                 CedTestCell();
-            if (DkKey(save, anyDirty ? "SAVE *" : "SAVE", CrtStyle.Gold, anyDirty, 14))
+            if (DkTintKey(save, anyDirty ? "SAVE *" : "SAVE", CrtStyle.Gold, anyDirty, 14))
                 CedSave();
             LayoutFolderKey(new Rect(save.xMax + 4f, r2.y, fw, r2.height));
         }
@@ -882,12 +882,12 @@ namespace Arena
         void DrawCedCanvasBar(Rect bar, Rect layers, CellLayout l, List<CellProblem> problems)
         {
             var turn = new Rect(bar.x, bar.y, 74f, bar.height);
-            if (DkKey(turn, "TURN " + cedRot * 90 + "°", Ui.Neutral, cedRot > 0, 10))
+            if (DkKey(turn, "TURN " + cedRot * 90 + "°", cedRot > 0, 10))
                 cedRot = (cedRot + 1) & 3;
             var mx = new Rect(turn.xMax + 4f, bar.y, 76f, bar.height);
             var my = new Rect(mx.xMax + 4f, bar.y, 76f, bar.height);
-            if (DkKey(mx, "MIRROR X", CrtStyle.Gold, cedMirrorX, 10)) cedMirrorX = !cedMirrorX;
-            if (DkKey(my, "MIRROR Y", CrtStyle.Gold, cedMirrorY, 10)) cedMirrorY = !cedMirrorY;
+            if (DkTintKey(mx, "MIRROR X", CrtStyle.Gold, cedMirrorX, 10)) cedMirrorX = !cedMirrorX;
+            if (DkTintKey(my, "MIRROR Y", CrtStyle.Gold, cedMirrorY, 10)) cedMirrorY = !cedMirrorY;
             var pr = new Rect(my.xMax + 8f, bar.y, bar.xMax - my.xMax - 8f, bar.height);
             if (problems.Count == 0)
                 Ui.Label(pr, "NO PROBLEMS", 9, CrtStyle.Head.WithAlpha(0.7f), TextAnchor.MiddleRight, true);
@@ -895,7 +895,7 @@ namespace Arena
             {
                 cedProbFocus %= problems.Count;
                 string t = "! " + problems.Count + (problems.Count == 1 ? " PROBLEM" : " PROBLEMS") + (problems.Count > 1 ? "  (" + (cedProbFocus + 1) + "/" + problems.Count + ")" : "");
-                if (DkKey(pr, t, CrtStyle.Danger, true, 10))
+                if (DkDangerKey(pr, t, true, 10))
                     cedProbFocus = (cedProbFocus + 1) % problems.Count;
             }
             int[] counts = { l.Walls.Length, l.Sleepers.Length + l.Traps.Length + l.Loot.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length + (l.Chest != 0 ? 1 : 0), l.Spawns.Length, -1 };
@@ -906,7 +906,7 @@ namespace Arena
                 if (DkKey(chips[i], CedLayerNames[i] + (counts[i] >= 0 ? " " + counts[i] : ""), shown, FxCalm, size: 9, minSize: 7, rawSize: true))
                     cedHidden ^= 1 << i;
                 if (!shown)
-                    Ui.Fill(new Rect(chips[i].x + 4f, chips[i].center.y, chips[i].width - 8f, 1f), Ui.Muted);  // (struck through)
+                    Ui.Fill(new Rect(chips[i].x + 4f, chips[i].center.y, chips[i].width - 8f, 1f), CrtStyle.Muted);  // (struck through)
             }
         }
     }

@@ -104,7 +104,7 @@ namespace Arena
                     var tag = new Rect(at.X - 92f, at.Y + r + 10f, 184f, 34f);
                     DkHud(tag, CrtStyle.HudDanger);
                     Ui.Label(new Rect(tag.x, tag.y + 3f, tag.width, 14f), "DOWNED — stand close to revive", 10, new Color(1f, 0.7f, 0.7f), TextAnchor.MiddleCenter, true);
-                    Ui.Bar(new Rect(tag.x + 10f, tag.y + 21f, tag.width - 20f, 6f), p.Revive, Ui.Good);
+                    Ui.Bar(new Rect(tag.x + 10f, tag.y + 21f, tag.width - 20f, 6f), p.Revive, CrtStyle.Good);
                 }
             }
 
@@ -228,7 +228,7 @@ namespace Arena
                             BreakLook(me, () => DrawNewEnemyChips(cy, ca));  // what the next wave brings that you haven't met (NewEnemyChips.cs), under the card or the report
                         break;
                     }
-                    DrawBanner(game.Wave == 0 ? "GET READY" : game.BossNow ? "BOSS CLEARED" : "WAVE " + game.ShownWave + " CLEARED", sub, game.BossNow ? CrtStyle.Gold : Ui.Accent);
+                    DrawBanner(game.Wave == 0 ? "GET READY" : game.BossNow ? "BOSS CLEARED" : "WAVE " + game.ShownWave + " CLEARED", sub, game.BossNow ? CrtStyle.Gold : CrtStyle.Corner);
                     DrawNewEnemyChips(BandRect.yMax + 14f, Mathf.Clamp01((Time.unscaledTime - bandShownAt) / 0.4f));
                     break;
                 case MatchState.Victory:
@@ -397,7 +397,7 @@ namespace Arena
         {
             var role = p.Def.Color.ToColor();
             DkHud(r, p.Downed ? CrtStyle.HudDanger : (Color?)null);
-            Ui.Pill(new Rect(r.x + 5f, r.y + 6f, 3f, r.height - 12f), p.Downed ? new Color(0.5f, 0.5f, 0.55f) : role);
+            Ui.Pill(new Rect(r.x + 5f, r.y + 6f, 3f, r.height - 12f), p.Downed ? CrtStyle.DownedGrey : role);
             Ui.Label(new Rect(r.x + 14f, r.y + 2f, 82f, 14f), p.Name, 11, Color.white, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(r.x + 14f, r.y + 15f, 82f, 12f), Defs.KitName(p.Kit) + " " + p.Def.Name, 8, role, TextAnchor.MiddleLeft, true);
             var lv = TextOf(teammateLv, p.Id);
@@ -406,8 +406,8 @@ namespace Arena
             float frac = Mathf.Clamp01(p.Hp / Mathf.Max(1f, p.MaxHp));
             if (p.Downed)
             {
-                Ui.Bar(hp, p.Revive, new Color(0.6f, 0.6f, 0.65f));
-                Ui.Label(new Rect(hp.x, r.y + 2f, hp.width - 36f, 14f), "DOWNED", 9, new Color(1f, 0.6f, 0.6f), TextAnchor.MiddleLeft, true);
+                Ui.Bar(hp, p.Revive, CrtStyle.DownedBar);
+                Ui.Label(new Rect(hp.x, r.y + 2f, hp.width - 36f, 14f), "DOWNED", 9, CrtStyle.DownedText, TextAnchor.MiddleLeft, true);
                 return;
             }
             GhostBar(hp, frac, HealthColor(frac), PlayerKey(p.Id, true));
@@ -423,7 +423,7 @@ namespace Arena
                 Ui.Bar(new Rect(hp.x + 1f, hp.y, (hp.width - 2f) * Mathf.Clamp01(p.OverHp / Mathf.Max(1f, p.MaxHp)), 2f), 1f, CrtStyle.Gold, new Color(0f, 0f, 0f, 0f));
             int hpNow = Mathf.CeilToInt(p.Hp), hpMax = Mathf.CeilToInt(p.MaxHp);
             var hpText = TextOf(teammateHp, p.Id);
-            Ui.Label(new Rect(hp.x, r.y + 2f, hp.width - 36f, 14f), hpText.Cached(hpNow, hpMax) ?? hpText.Set(hpNow + " / " + hpMax), 9, Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(hp.x, r.y + 2f, hp.width - 36f, 14f), hpText.Cached(hpNow, hpMax) ?? hpText.Set(hpNow + " / " + hpMax), 9, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
         }
 
         /// Green when healthy, through yellow, to red when low.
@@ -435,7 +435,7 @@ namespace Arena
 
         // --- The CRT console (Docs/Mockups/crt-hud-a-variants.html, A1): one blue phosphor screen under the wave plate, the five keys and your card.
 
-        static readonly Color KeyGreen = new Color(0.42f, 1f, 0.6f);
+        static readonly Color KeyGreen = CrtStyle.Good;
 
         void DrawConsoleBack()
         {
@@ -529,12 +529,12 @@ namespace Arena
                 Color edge = p.Downed ? CrtStyle.HudDanger : role;
                 Ui.Fill(r, new Color(0.03f + edge.r * 0.1f, 0.05f + edge.g * 0.1f, 0.07f + edge.b * 0.1f, 1f));
                 CrtKit.Frame(r, 1f, edge.WithAlpha(0.85f));
-                Ui.Fill(new Rect(r.x, r.y, 6f, r.height), p.Downed ? new Color(0.5f, 0.5f, 0.55f) : role);
+                Ui.Fill(new Rect(r.x, r.y, 6f, r.height), p.Downed ? CrtStyle.DownedGrey : role);
             }
             else
             {
                 DkHud(r, p.Downed ? CrtStyle.HudDanger : (Color?)null);
-                Ui.Pill(new Rect(r.x + 6f, r.y + 9f, 4f, r.height - 18f), p.Downed ? new Color(0.5f, 0.5f, 0.55f) : role);
+                Ui.Pill(new Rect(r.x + 6f, r.y + 9f, 4f, r.height - 18f), p.Downed ? CrtStyle.DownedGrey : role);
             }
             Ui.Label(new Rect(r.x + 18f, r.y + 6f, r.width - 70f, 18f), p.Name, 13, Color.white, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(r.x + 18f, r.y + 22f, r.width - 70f, 14f), Defs.KitName(p.Kit) + " " + p.Def.Name, 10, role, TextAnchor.MiddleLeft, true);
@@ -547,8 +547,8 @@ namespace Arena
             Color hpCol = HealthColor(frac);
             if (p.Downed)
             {
-                Ui.Bar(hpBar, p.Revive, new Color(0.6f, 0.6f, 0.65f));
-                Ui.Label(hpBar, "DOWNED", 9, new Color(1f, 0.6f, 0.6f), TextAnchor.MiddleCenter, true);
+                Ui.Bar(hpBar, p.Revive, CrtStyle.DownedBar);
+                Ui.Label(hpBar, "DOWNED", 9, CrtStyle.DownedText, TextAnchor.MiddleCenter, true);
             }
             else
             {
@@ -611,12 +611,12 @@ namespace Arena
             float xpFrac = Mathf.Clamp01(me.Xp / Defs.XpToNext(me.Level));
             Color gold = CrtStyle.Gold.WithAlpha(0.95f);
             Ui.Fill(new Rect(xp.x - 1f, xp.y - 1f, xp.width + 2f, xp.height + 2f), CrtStyle.Ink.WithAlpha(0.3f));
-            Ui.Fill(xp, new Color(0.01f, 0.03f, 0.08f, 0.88f));
+            Ui.Fill(xp, CrtStyle.DeepShade.WithAlpha(0.88f));
             int xpPct = Mathf.RoundToInt(xpFrac * 100f);
             string lvText = barLv.Cached(me.Level, xpPct) ?? barLv.Set("LV " + me.Level + "  ·  " + xpPct + "%");
             float plateW = Ui.TextWidth(lvText, 10, true) + 12f;
             var plate = new Rect(xp.x, xp.y, plateW, xp.height);
-            Ui.Fill(plate, new Color(0.02f, 0.03f, 0.07f, 1f));
+            Ui.Fill(plate, CrtStyle.DeepShade.WithAlpha(1f));
             Ui.Fill(new Rect(plate.xMax, xp.y, 1f, xp.height), gold.WithAlpha(0.45f));
             Ui.Label(plate, lvText, 10, gold, TextAnchor.MiddleCenter, true);
             float barX = plate.xMax + 3f, barW = xp.xMax - barX;
@@ -665,7 +665,7 @@ namespace Arena
             Ui.Fill(cap, c);
             bool was = Ui.CrtFont;
             Ui.CrtFont = true;
-            Ui.Label(cap, key, 15, new Color(0.01f, 0.03f, 0.08f), TextAnchor.MiddleCenter, false);
+            Ui.Label(cap, key, 15, CrtStyle.DeepShade, TextAnchor.MiddleCenter, false);
             Ui.CrtFont = was;
         }
 
@@ -720,7 +720,7 @@ namespace Arena
             }
             if (ready)
             {
-                Color lo = ultimate ? CrtStyle.Gold : Ui.Good;
+                Color lo = ultimate ? CrtStyle.Gold : CrtStyle.Good;
                 float rin = look.ReadyIn;  // sliding in from the right as the tile pops
                 if (rin > 0f)
                     DkTitle(new Rect(r.x + 8f + 14f * (1f - rin), r.y + 5f, r.width - 16f, 20f), ultimate ? "READY!" : "READY", 15, lo.ScaleAlpha(rin), TextAnchor.MiddleRight);
@@ -734,7 +734,7 @@ namespace Arena
             else if (slot.Id == AbilityId.LastStand && me.StandOn)  // planted: press it again to come down (its cooldown starts then)
                 DkTitle(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, 20f), "PRESS TO CANCEL", 15, new Color(0.55f, 0.78f, 1f), TextAnchor.MiddleRight);
             else if (slot.Id == AbilityId.BloodWall && me.BloodWallOn)  // the wall is up (press it again to stop; its cooldown starts then; BloodWall.cs)
-                DkTitle(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, 20f), "ON", 19, new Color(1f, 0.33f, 0.41f), TextAnchor.MiddleRight);
+                DkTitle(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, 20f), "ON", 19, CrtStyle.StatDamage, TextAnchor.MiddleRight);
             else if (slot.Id == AbilityId.StunGun && me.StunShots > 0)  // the gun is out: its cooldown waits for the last shot
                 DkTitle(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, 20f), tileShots[i].Cached(me.StunShots) ?? tileShots[i].Set(me.StunShots + (me.StunShots == 1 ? " SHOT" : " SHOTS")), 16, new Color(0.45f, 0.88f, 1f), TextAnchor.MiddleRight);
             else
@@ -792,7 +792,7 @@ namespace Arena
         void DrawMasteryPips(Rect r, int level, float progress)
         {
             bool max = level >= Game.MasteryMax;
-            Color on = max ? CrtStyle.Gold : new Color(0.6f, 0.85f, 1f);
+            Color on = max ? CrtStyle.Gold : CrtStyle.Steel;
             for (int k = 0; k < Game.MasteryMax; k++)
             {
                 var pip = new Rect(r.x + k * 13f, r.y, 10f, r.height);
@@ -821,7 +821,7 @@ namespace Arena
                 bool max = t.Level >= Game.MasteryMax;
                 float a = Mathf.Clamp01(t.T / 0.5f);
                 string text = Upgrades.Ability(t.Ability).Name + (max ? "  MASTERED: " + Game.Capstone(t.Ability) : "  ·  Mastery " + t.Level);
-                var c = max ? CrtStyle.Gold : new Color(0.6f, 0.85f, 1f);
+                var c = max ? CrtStyle.Gold : CrtStyle.Steel;
                 Ui.Shadowed(new Rect(cx - 400f, y - i * 22f, 800f, 20f), text, max ? 15 : 14, c.WithAlpha(a), TextAnchor.MiddleCenter);
             }
         }

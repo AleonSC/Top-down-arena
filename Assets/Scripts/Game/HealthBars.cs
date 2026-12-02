@@ -109,7 +109,7 @@ namespace Arena
             if (fl > 0f)  // just wounded: a red glow round the tick
                 FillRect(x0 - 3f, by - 4f, 6f, bh + 8f, new Rgba(1f, 0.25f, 0.3f, 0.75f * fl));
             float tw = 1.5f + 1.5f * fl, th = 2f + 3f * fl;
-            var tc = WoundTick(new Color(WoundWorldLine.R, WoundWorldLine.G, WoundWorldLine.B, 1f), fl);
+            var tc = WoundTick(WoundWorldLine.ToColor().WithAlpha(1f), fl);
             FillRect(x0 - tw / 2f, by - th, tw, bh + 2f * th, new Rgba(tc.r, tc.g, tc.b, 1f));
         }
 

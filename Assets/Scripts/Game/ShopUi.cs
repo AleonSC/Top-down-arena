@@ -90,7 +90,7 @@ namespace Arena
             Ui.Label(tagRect, tag, 11, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
             DkTitle(new Rect(0f, 46f + headY, W, 44f), game.ServiceRooms ? (atShop ? "THE SHOP" : arms ? "THE ARMS DEALER" : medic ? "THE MEDIC" : "THE BLACK MARKET") : "THE BAZAAR", 34, market || arms || medic ? mk : CrtStyle.Gold, TextAnchor.MiddleCenter);
             if (TShow("shop.show.blurb"))
-                Ui.Label(new Rect(0f, 92f + headY, W, 18f), arms ? "Every weapon mod, up to 3 stacks each. Each stack you hold makes the next one dearer." : medic ? "The only place that patches you up. A revive token gets you back up once." : market ? "Teleporters and traps wait in your stash until you place them." : game.ServiceRooms ? "Your vectors and shelf stay with you between waves." : "Spend your vectors before the boss. Whatever's left becomes XP.", 13, Ui.Muted, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(0f, 92f + headY, W, 18f), arms ? "Every weapon mod, up to 3 stacks each. Each stack you hold makes the next one dearer." : medic ? "The only place that patches you up. A revive token gets you back up once." : market ? "Teleporters and traps wait in your stash until you place them." : game.ServiceRooms ? "Your vectors and shelf stay with you between waves." : "Spend your vectors before the boss. Whatever's left becomes XP.", 13, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
             var wallet = TRect("shop.wallet", new Rect(W - 210f, 22f, 190f, 54f), true);
             Ui.Pill(wallet, new Color(0.02f, 0.1f, 0.14f, 0.92f));
             Ui.Icon(new Rect(wallet.x + 12f, wallet.y + 13f, 28f, 28f), PixelArt.Get("ui_vector"));
@@ -190,7 +190,7 @@ namespace Arena
                         if (u < 0)
                         {
                             DkBox(r, new Color(1f, 1f, 1f, 0.2f), 0.2f);
-                            Ui.Label(r, "Sold out", 13, Ui.Muted, TextAnchor.MiddleCenter, true);
+                            Ui.Label(r, "Sold out", 13, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
                         }
                         else
                             DrawShopCard(me, i, Upgrades.All[u], r, Game.Sold(me, i), mid, t, shopping && atShop);
@@ -258,18 +258,18 @@ namespace Arena
                     waiting.Add(p.Id == game.MyId ? "you" : p.Name);
             }
             string status = done + " of " + game.Players.Count + " done shopping" + (waiting.Count > 0 ? "  ·  waiting for " + string.Join(", ", waiting.ToArray()) : "");
-            Ui.Label(new Rect(x0, by, areaW, 18f), status, 13, Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(x0, by, areaW, 18f), status, 13, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             if (session.IsHost && game.ShopT >= Game.ShopHostCloseAfter && waiting.Count > 0)
             {
-                if (!popup && DkKey(new Rect(x0 + areaW - 245f, by - 4f, 240f, 26f), "Close the shop for everyone", CrtStyle.Danger, false, 13))
+                if (!popup && DkDangerKey(new Rect(x0 + areaW - 245f, by - 4f, 240f, 26f), "Close the shop for everyone", false, 13))
                     game.Shop(ShopAction.Close);
             }
             else if (!game.ServiceRooms)  // (the room shops keep your gold: nothing becomes XP)
-                Ui.Label(new Rect(x0, by, areaW, 18f), "Leftover vectors become XP when everyone is done", 13, Ui.Muted, TextAnchor.MiddleRight, true);
+                Ui.Label(new Rect(x0, by, areaW, 18f), "Leftover vectors become XP when everyone is done", 13, CrtStyle.Muted, TextAnchor.MiddleRight, true);
             var doneRect = new Rect(x0, by + 30f, TNum("shop.done.w", 320f, 160f, 600f), 48f);
             NotePart("shop.done", new Rect(x0, by, areaW, 78f));
             string doneText = me.ShopDone ? "Done ✓   (click to keep shopping)" : game.ServiceRooms ? "Done shopping" : "Done shopping  ·  " + me.Vectors + " vectors → +" + Mathf.RoundToInt(me.Vectors * Game.VectorToXp) + " XP";
-            if (DkKey(doneRect, doneText, Ui.Primary, me.ShopDone, 15) && !popup)
+            if (DkKey(doneRect, doneText, me.ShopDone, 15) && !popup)
                 game.Shop(ShopAction.Done, me.ShopDone ? 0 : 1);
             DrawShopTeam(me, new Rect(doneRect.xMax + 16f, doneRect.y + 6f, areaW - doneRect.width - 30f, 36f), popup);
 
@@ -353,13 +353,13 @@ namespace Arena
                 Ui.Glow(r, ac, on ? 0.5f + 0.1f * Mathf.Sin(t * 4f) : 0.16f);
                 DrawHolo(r, ac, t);
                 if (!on)
-                    Ui.Fill(r, new Color(0.01f, 0.012f, 0.03f, 0.35f));
+                    Ui.Fill(r, CrtStyle.FeatherShade.WithAlpha(0.35f));
                 CrtKit.Frame(r, on ? 2f : 1f, on ? Color.Lerp(ac, Color.white, 0.5f) : ac.WithAlpha(0.5f));
 
                 // The heading: a ribbon, the name, what's inside.
                 var ribbon = new Rect(r.center.x - 44f, r.y + 16f, 88f, 20f);
                 Ui.Pill(ribbon, ac.WithAlpha(0.85f));
-                Ui.Label(ribbon, "Category", 10, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
+                Ui.Label(ribbon, "Category", 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
                 string name = c == 1 ? "SERVICES" : shopAtArms ? "WEAPON MODS" : market ? "BUILDABLES" : "UPGRADES";
                 DkTitle(new Rect(r.x, r.y + 44f + lift, r.width, 44f), name, 32, ac, TextAnchor.MiddleCenter);
                 int bought = 0;
@@ -372,7 +372,7 @@ namespace Arena
                         if (Game.ModFits(me, id) && !Upgrades.Available(id, game.OfferFor(me))) maxed++;
                 string sub = c == 1 ? (market ? "Sales and floor kits." : game.ServiceRooms ? "Restock, sell and floor kits." : "Restock, sell, heal, revive" + (svc.Length > 4 ? ", build" : "") + ".")
                     : shopAtArms ? svc.Length + " mods" + (maxed > 0 ? "  ·  " + maxed + " maxed" : "") + "  ·  priced by your stacks" : market ? "Teleporters and traps for your stash." : count + " cards on your shelf" + (bought > 0 ? "  ·  " + bought + " bought" : "");
-                Ui.Label(new Rect(r.x + 16f, r.y + 90f, r.width - 32f, 20f), sub, 13, Ui.Text, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(r.x + 16f, r.y + 90f, r.width - 32f, 20f), sub, 13, CrtStyle.Text, TextAnchor.MiddleCenter, true);
                 Ui.Fill(new Rect(r.x + 50f, r.y + 120f, r.width - 100f, 1f), ac.WithAlpha(0.4f));
 
                 // A peek: up to five tiles of what's inside.
@@ -423,22 +423,22 @@ namespace Arena
                         Ui.Icon(icon, PixelArt.Get(ServiceIcons[k]), 1f);
                 }
                 if (to - from > peek.Count)
-                    Ui.Label(new Rect(r.x, ty + tw + 8f, r.width, 18f), "+" + (to - from - peek.Count) + " more", 12, Ui.Muted, TextAnchor.MiddleCenter, true);
+                    Ui.Label(new Rect(r.x, ty + tw + 8f, r.width, 18f), "+" + (to - from - peek.Count) + " more", 12, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
 
                 // The cheapest thing inside, and the open key.
                 if (cheapest < int.MaxValue)
                     DrawPriceTag(new Rect(r.center.x - 70f, r.y + 226f, 140f, 26f), cheapest, me.Vectors >= cheapest, "From ");
                 else if (empty || c == 0)
-                    Ui.Label(new Rect(r.x, r.y + 226f, r.width, 26f), empty ? "Nothing on the shelf" : "All bought", 13, Ui.Muted, TextAnchor.MiddleCenter, true);
+                    Ui.Label(new Rect(r.x, r.y + 226f, r.width, 26f), empty ? "Nothing on the shelf" : "All bought", 13, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
                 var key = new Rect(r.center.x - 90f, r.yMax - 52f, 180f, 36f);
                 Ui.Pill(key, ac.WithAlpha(on ? 0.9f : 0.25f));
-                Color kc = on ? new Color(0.06f, 0.06f, 0.1f) : ac;
+                Color kc = on ? CrtStyle.PanelShade : ac;
                 Ui.Label(new Rect(key.x, key.y, key.width - 18f, key.height), "Open", 15, kc, TextAnchor.MiddleCenter, true);
                 Chevron(new Vector2(key.center.x + 30f, key.center.y), 1, kc);
                 if (!popup && !empty && Ui.HitArea(r))
                     OpenShopCat(c, split);
             }
-            Ui.Label(new Rect(0f, railY + ph + 26f, W, 18f), "Pick a category  ·  arrow keys and Enter work too", 12, Ui.Muted, TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(0f, railY + ph + 26f, W, 18f), "Pick a category  ·  arrow keys and Enter work too", 12, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
         }
 
         void OpenShopCat(int c, int split)
@@ -487,14 +487,14 @@ namespace Arena
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.5f) : rc.WithAlpha(0.45f));
             var ribbon = new Rect(r.center.x - 40f, r.y + 12f, 80f, 20f);
             Ui.Pill(ribbon, rc.WithAlpha(0.85f * dim));
-            Ui.Label(ribbon, kind == 0 ? "Teleport" : kind == (int)BuildKind.Turret ? "Sentry" : "Trap", 10, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
+            Ui.Label(ribbon, kind == 0 ? "Teleport" : kind == (int)BuildKind.Turret ? "Sentry" : "Trap", 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
             var tile = new Rect(r.center.x - 40f, r.y + 42f, 80f, 80f);
             Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(selected ? 0.35f : 0.18f));
             Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
             DrawBuildGlyph((BuildKind)kind, new Rect(tile.x, tile.y + (selected ? 2f * Mathf.Sin(t * 3f) : 0f), tile.width, tile.height), dim);
             Ui.Label(new Rect(r.x + 8f, r.y + 130f, r.width - 16f, 26f), Market.Names[kind], 18, new Color(1f, 1f, 1f, dim), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(r.x + 36f, r.y + 160f, r.width - 72f, 1f), rc.WithAlpha(0.4f));
-            Ui.Label(new Rect(r.x + 14f, r.y + 166f, r.width - 28f, selected ? 78f : 130f), full ? "Your stash of these is full. Place some first." : Market.Blurbs[kind], 13, Ui.Text.WithAlpha(dim), TextAnchor.UpperCenter, false, true);
+            Ui.Label(new Rect(r.x + 14f, r.y + 166f, r.width - 28f, selected ? 78f : 130f), full ? "Your stash of these is full. Place some first." : Market.Blurbs[kind], 13, CrtStyle.Text.WithAlpha(dim), TextAnchor.UpperCenter, false, true);
             if (selected && !full)
                 DrawPickStrip(new Rect(r.x + 10f, r.yMax - 50f, r.width - 20f, 0f), 13, true, new List<string> { "Stash  " + have + " → " + (have + 1) }, -1, false);
             if (selected)
@@ -550,13 +550,13 @@ namespace Arena
             Ui.Glow(r, rc, selected ? 0.55f + 0.1f * Mathf.Sin(t * 4f) : 0.2f * dim);
             DrawHolo(r, rc, t);
             if (dim < 1f)  // sold or too dear: the screen dims
-                Ui.Fill(r, new Color(0.01f, 0.012f, 0.03f, 0.5f));
+                Ui.Fill(r, CrtStyle.FeatherShade.WithAlpha(0.5f));
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.55f) : rc.WithAlpha(0.5f * dim + 0.1f));
             string rarity = Upgrades.TagOf(u);
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.center.x - rw / 2f, r.y + 12f, rw, 20f);
             Ui.Pill(ribbon, rc.WithAlpha(0.85f * dim));
-            Ui.Label(ribbon, rarity, 10, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
+            Ui.Label(ribbon, rarity, 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
             var tile = new Rect(r.center.x - 40f, r.y + 42f, 80f, 80f);
             Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(selected ? 0.35f : 0.18f));
             Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
@@ -566,9 +566,9 @@ namespace Arena
             string desc = Upgrades.DescFor(u, me.Weapon);
             var body = new Rect(r.x + 14f, r.y + 166f, r.width - 28f, selected ? 78f : 130f);
             if (u.Grants != AbilityId.None)  // an ability: what mastering it adds too (LobbyUi.cs)
-                DrawDescAndMastery(body, desc, u.Grants, desc.Length > 70 ? 11 : 13, Ui.Text.WithAlpha(dim), true);
+                DrawDescAndMastery(body, desc, u.Grants, desc.Length > 70 ? 11 : 13, CrtStyle.Text.WithAlpha(dim), true);
             else
-                Ui.Label(body, desc, desc.Length > 70 ? 11 : 13, Ui.Text.WithAlpha(dim), TextAnchor.UpperCenter, false, true);
+                Ui.Label(body, desc, desc.Length > 70 ? 11 : 13, CrtStyle.Text.WithAlpha(dim), TextAnchor.UpperCenter, false, true);
             if (selected && !sold)
             {
                 var parts = ChangeParts(me, me.Shelf[index], 0, false);
@@ -579,7 +579,7 @@ namespace Arena
             {
                 var stamp = new Rect(r.center.x - 60f, r.center.y - 18f, 120f, 36f);
                 Ui.Pill(stamp, new Color(0.05f, 0.2f, 0.08f, 0.92f));
-                Ui.Label(stamp, "BOUGHT", 19, Ui.Good, TextAnchor.MiddleCenter, true);
+                Ui.Label(stamp, "BOUGHT", 19, CrtStyle.Good, TextAnchor.MiddleCenter, true);
             }
             else if (selected)
                 DrawPriceTag(new Rect(r.center.x - 55f, r.yMax - 38f, 110f, 28f), price, afford, afford && canBuy ? "Buy · " : "");
@@ -598,11 +598,11 @@ namespace Arena
             Ui.Glow(r, rc, selected ? 0.55f + 0.1f * Mathf.Sin(t * 4f) : 0.2f * dim);
             DrawHolo(r, rc, t);
             if (dim < 1f)
-                Ui.Fill(r, new Color(0.01f, 0.012f, 0.03f, 0.5f));
+                Ui.Fill(r, CrtStyle.FeatherShade.WithAlpha(0.5f));
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.55f) : rc.WithAlpha(0.5f * dim + 0.1f));
             var ribbon = new Rect(r.center.x - 48f, r.y + 12f, 96f, 20f);
             Ui.Pill(ribbon, ak.WithAlpha(0.85f * dim));
-            Ui.Label(ribbon, "Weapon mod", 10, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
+            Ui.Label(ribbon, "Weapon mod", 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
             var tile = new Rect(r.center.x - 40f, r.y + 42f, 80f, 80f);
             Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(selected ? 0.35f : 0.18f));
             Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
@@ -616,7 +616,7 @@ namespace Arena
             Ui.Label(new Rect(r.x + 8f, r.y + 140f, r.width - 16f, 24f), u.Name, u.Name.Length > 16 ? 15 : 18, new Color(1f, 1f, 1f, dim), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(r.x + 36f, r.y + 168f, r.width - 72f, 1f), rc.WithAlpha(0.4f));
             string desc = Upgrades.DescFor(u, me.Weapon);
-            Ui.Label(new Rect(r.x + 14f, r.y + 174f, r.width - 28f, selected ? 72f : 124f), desc, desc.Length > 70 ? 11 : 13, Ui.Text.WithAlpha(dim), TextAnchor.UpperCenter, false, true);
+            Ui.Label(new Rect(r.x + 14f, r.y + 174f, r.width - 28f, selected ? 72f : 124f), desc, desc.Length > 70 ? 11 : 13, CrtStyle.Text.WithAlpha(dim), TextAnchor.UpperCenter, false, true);
             if (selected && !maxed)
             {
                 var parts = ChangeParts(me, id, 0, false);
@@ -627,7 +627,7 @@ namespace Arena
             {
                 var stamp = new Rect(r.center.x - 60f, r.yMax - 40f, 120f, 30f);
                 Ui.Pill(stamp, new Color(0.05f, 0.2f, 0.08f, 0.92f));
-                Ui.Label(stamp, held >= u.MaxStacks ? "MAXED" : "NOT FOR YOU", 15, Ui.Good, TextAnchor.MiddleCenter, true);
+                Ui.Label(stamp, held >= u.MaxStacks ? "MAXED" : "NOT FOR YOU", 15, CrtStyle.Good, TextAnchor.MiddleCenter, true);
             }
             else if (selected)
                 DrawPriceTag(new Rect(r.center.x - 55f, r.yMax - 38f, 110f, 28f), price, afford, afford && allowed ? "Buy · " : "");
@@ -683,18 +683,18 @@ namespace Arena
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.5f) : rc.WithAlpha(0.45f));
             var ribbon = new Rect(r.center.x - 40f, r.y + 12f, 80f, 20f);
             Ui.Pill(ribbon, rc.WithAlpha(0.85f * dim));
-            Ui.Label(ribbon, "Service", 10, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
+            Ui.Label(ribbon, "Service", 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
             var tile = new Rect(r.center.x - 40f, r.y + 42f, 80f, 80f);
             Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(selected ? 0.35f : 0.18f));
             Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
             Ui.Icon(new Rect(tile.x + 10f, tile.y + 10f + (selected ? 2f * Mathf.Sin(t * 3f) : 0f), 60f, 60f), PixelArt.Get(ServiceIcons[k]), used ? 0.4f : dim);
             Ui.Label(new Rect(r.x + 8f, r.y + 130f, r.width - 16f, 26f), ServiceNames[k], 18, new Color(1f, 1f, 1f, used ? 0.45f : dim), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(r.x + 36f, r.y + 160f, r.width - 72f, 1f), rc.WithAlpha(0.4f));
-            Ui.Label(new Rect(r.x + 14f, r.y + 166f, r.width - 28f, selected ? 78f : 130f), desc, 13, Ui.Text.WithAlpha(used ? 0.6f : dim), TextAnchor.UpperCenter, false, true);
+            Ui.Label(new Rect(r.x + 14f, r.y + 166f, r.width - 28f, selected ? 78f : 130f), desc, 13, CrtStyle.Text.WithAlpha(used ? 0.6f : dim), TextAnchor.UpperCenter, false, true);
             if (selected && parts != null)
                 DrawPickStrip(new Rect(r.x + 10f, r.yMax - 50f, r.width - 20f, 0f), 13, true, parts, -1, false);
             if (used && k >= 2)
-                Ui.Icon(new Rect(r.center.x - 10f, r.yMax - 38f, 20f, 20f), PixelArt.Get("ui_check"), Ui.Good);
+                Ui.Icon(new Rect(r.center.x - 10f, r.yMax - 38f, 20f, 20f), PixelArt.Get("ui_check"), CrtStyle.Good);
             else if (k == 1)
                 Ui.Label(new Rect(r.x + 8f, r.yMax - 38f, r.width - 16f, 26f), "Sells for 50%", 14, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
             else if (selected)
@@ -721,7 +721,7 @@ namespace Arena
         /// A price in vectors: the vector mark and the amount (red when you can't afford it).
         void DrawPriceTag(Rect r, int price, bool afford, string prefix = "")
         {
-            Ui.Pill(r, afford ? CrtStyle.Vector.WithAlpha(prefix.Length > 0 ? 0.32f : 0.16f) : new Color(1f, 0.35f, 0.3f, 0.14f));
+            Ui.Pill(r, afford ? CrtStyle.Vector.WithAlpha(prefix.Length > 0 ? 0.32f : 0.16f) : CrtStyle.HudDanger.WithAlpha(0.14f));
             Ui.Icon(new Rect(r.x + 8f, r.y + r.height / 2f - 7f, 14f, 14f), PixelArt.Get("ui_vector"), afford ? 1f : 0.6f);
             Ui.Label(new Rect(r.x + 26f, r.y, r.width - 30f, r.height), prefix + price, 13, afford ? CrtStyle.Vector : new Color(1f, 0.55f, 0.5f), TextAnchor.MiddleLeft, true);
         }
@@ -741,16 +741,16 @@ namespace Arena
                 float nw = Ui.TextWidth(p.Name, 12, true), sw2 = Ui.TextWidth(state, 11), gw = Ui.TextWidth(gold, 12, true);
                 float w = 32f + nw + 8f + sw2 + 12f + 18f + gw + 10f + 48f;
                 var chip = new Rect(x, area.y, w, area.height);
-                DkHud(chip, p.ShopDone ? Ui.Good : (Color?)null);
+                DkHud(chip, p.ShopDone ? CrtStyle.Good : (Color?)null);
                 Ui.Icon(new Rect(chip.x + 8f, chip.y + 9f, 18f, 18f), PixelArt.Get(RoleIcons[(int)p.Role]), p.Def.Color.ToColor());
                 float cx = chip.x + 32f;
                 Ui.Label(new Rect(cx, chip.y, nw + 4f, chip.height), p.Name, 12, Color.white, TextAnchor.MiddleLeft, true);
                 cx += nw + 8f;
-                Ui.Label(new Rect(cx, chip.y, sw2 + 4f, chip.height), state, 11, p.ShopDone ? Ui.Good : Ui.Muted, TextAnchor.MiddleLeft);
+                Ui.Label(new Rect(cx, chip.y, sw2 + 4f, chip.height), state, 11, p.ShopDone ? CrtStyle.Good : CrtStyle.Muted, TextAnchor.MiddleLeft);
                 cx += sw2 + 12f;
                 Ui.Icon(new Rect(cx, chip.y + 11f, 14f, 14f), PixelArt.Get("ui_vector"));
                 Ui.Label(new Rect(cx + 18f, chip.y, gw + 4f, chip.height), gold, 12, CrtStyle.Vector, TextAnchor.MiddleLeft, true);
-                if ((!popup || shopGiveTo == p.Id) && DkKey(new Rect(chip.xMax - 48f, chip.y + 7f, 40f, 22f), "Give", Ui.GoldButton, false, 11))
+                if ((!popup || shopGiveTo == p.Id) && DkGoldKey(new Rect(chip.xMax - 48f, chip.y + 7f, 40f, 22f), "Give", false, 11))
                     shopGiveTo = shopGiveTo == p.Id ? 0 : p.Id;
                 if (shopGiveTo == p.Id)
                 {
@@ -776,7 +776,7 @@ namespace Arena
                 bool ok = amounts[k] > 0 && me.Vectors >= amounts[k];
                 bool was = GUI.enabled;
                 GUI.enabled = ok;
-                if (DkKey(b, all ? "All " + me.Vectors : amounts[k].ToString(), Ui.GoldButton, false, 12))
+                if (DkGoldKey(b, all ? "All " + me.Vectors : amounts[k].ToString(), false, 12))
                 {
                     game.Shop(ShopAction.Give, giving.Id, amounts[k]);
                     shopGiveTo = 0;
@@ -784,7 +784,7 @@ namespace Arena
                 GUI.enabled = was;
             }
             Ui.Label(new Rect(pop.x + 12f, pop.y + 66f, pop.width - 24f, 24f), giving.ShopDone ? giving.Name + " is done: this reopens their shop." : "It goes straight into their wallet.", 11,
-                giving.ShopDone ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleLeft, false, true);
+                giving.ShopDone ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
             if (Event.current.type == EventType.MouseDown && !pop.Contains(Event.current.mousePosition) && !givingChip.Contains(Event.current.mousePosition))
                 shopGiveTo = 0;  // a click elsewhere closes it
         }
@@ -804,7 +804,7 @@ namespace Arena
             Ui.Fill(new Rect(0, 0, W, H), new Color(0f, 0f, 0f, 0.5f));
             DkBox(r, CrtStyle.Gold, 0.9f);
             Ui.Label(new Rect(r.x + 20f, r.y + 14f, r.width - 40f, 24f), "Sell an upgrade  ·  50% of its shelf price", 17, Color.white, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(r.x + 20f, r.y + 38f, r.width - 40f, 18f), "Sells one stack. Abilities it gave you go too.", 12, Ui.Muted);
+            Ui.Label(new Rect(r.x + 20f, r.y + 38f, r.width - 40f, 18f), "Sells one stack. Abilities it gave you go too.", 12, CrtStyle.Muted);
             for (int i = 0; i < seen.Count; i++)
             {
                 var u = Upgrades.All[seen[i]];
@@ -814,7 +814,7 @@ namespace Arena
                 bool over = b.Contains(Event.current.mousePosition);
                 DkHud(b, over ? rc : (Color?)null);
                 Ui.Icon(new Rect(b.x + 6f, b.y + 5f, 24f, 24f), PixelArt.ForUpgrade(u));
-                Ui.Label(new Rect(b.x + 36f, b.y, b.width - 76f, b.height), u.Name + (have > 1 ? "  ×" + have : ""), 12, over ? Color.white : Ui.Text, TextAnchor.MiddleLeft, true);
+                Ui.Label(new Rect(b.x + 36f, b.y, b.width - 76f, b.height), u.Name + (have > 1 ? "  ×" + have : ""), 12, over ? Color.white : CrtStyle.Text, TextAnchor.MiddleLeft, true);
                 Ui.Label(new Rect(b.xMax - 44f, b.y, 38f, b.height), "+" + Game.SellPrice(seen[i]), 12, CrtStyle.Gold, TextAnchor.MiddleRight, true);
                 if (Ui.HitArea(b))
                 {
@@ -822,7 +822,7 @@ namespace Arena
                     shopSellOpen = false;
                 }
             }
-            if (DkKey(new Rect(r.xMax - 120f, r.yMax - 40f, 100f, 28f), "Cancel", Ui.Neutral))
+            if (DkKey(new Rect(r.xMax - 120f, r.yMax - 40f, 100f, 28f), "Cancel"))
                 shopSellOpen = false;
         }
     }

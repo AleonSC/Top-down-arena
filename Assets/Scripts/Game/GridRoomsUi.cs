@@ -191,7 +191,7 @@ namespace Arena
         /// The status line for grid mode.
         string GridRoomLine(Placement? pick, int fits, bool over, out Color ink)
         {
-            ink = Ui.Muted;
+            ink = CrtStyle.Muted;
             var me = game.Me;
             if (me == null || Game.HandCount(me) == 0)
                 return "No pieces in your hand: one comes each round, and the shop room sells them.";
@@ -200,7 +200,7 @@ namespace Arena
                 return "Pick a piece from your hand.";
             if (PlacementsNow().Count == 0)
             {
-                ink = new Color(1f, 0.45f, 0.5f);
+                ink = CrtStyle.Blocked;
                 return "No door spot fits a " + Expansion.CardName(card).ToLowerInvariant() + " right now.";
             }
             if (!pick.HasValue)
@@ -214,7 +214,7 @@ namespace Arena
         {
             var me = game.Me;
             int n = me != null ? Game.HandCount(me) : 0;
-            Ui.Label(new Rect(area.x, area.y, area.width, 16f), "YOUR PIECES  ·  " + n + " / " + Expansion.HandMax, 10, Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(area.x, area.y, area.width, 16f), "YOUR PIECES  ·  " + n + " / " + Expansion.HandMax, 10, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             float gap = 6f, cw = (area.width - gap) / 2f, ch = 74f, y0 = area.y + 20f;
             if (me != null)
                 NoteHand(me.Hand, n, s => new Vector2((s % 2) * (cw + gap), (s / 2) * (ch + gap)));  // the hand closing up after a card leaves (BuildMotion.cs)
@@ -250,9 +250,9 @@ namespace Arena
                 if (TipHover(r))
                 {
                     TipStart(r, Expansion.CardName(card), ink);
-                    TipAdd(playable ? Expansion.CardBlurb(card) : "An old room card: it can't be played in a Grid run.", 12, Ui.Text);
+                    TipAdd(playable ? Expansion.CardBlurb(card) : "An old room card: it can't be played in a Grid run.", 12, CrtStyle.Text);
                     if (playable)
-                        TipAdd("Click it, point at a door spot, click to build. R turns it.", 11, Ui.Muted);
+                        TipAdd("Click it, point at a door spot, click to build. R turns it.", 11, CrtStyle.Muted);
                 }
                 if (on)
                     DrawPickedCardLook(r);

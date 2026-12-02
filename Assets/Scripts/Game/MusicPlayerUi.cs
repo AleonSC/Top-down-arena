@@ -154,7 +154,7 @@ namespace Arena
             switch (mood)
             {
                 case "Chill": return new Color(0.5f, 0.8f, 1f);
-                case "Action": return new Color(1f, 0.72f, 0.3f);
+                case "Action": return CrtStyle.StatRange;
                 case "Dark": return new Color(0.72f, 0.52f, 1f);
                 case "Epic": return new Color(1f, 0.5f, 0.45f);
                 case "Custom": return new Color(0.5f, 0.95f, 0.6f);
@@ -255,35 +255,35 @@ namespace Arena
             bool failed = juke.Selected != null && CustomMusic.IsFailed(juke.Selected);
             bool loading = juke.Selected != null && !failed && !sounds.IsTrackReady(juke.Selected);
             string state = failed ? "CAN'T PLAY THIS FILE" : sounds.MusicPaused ? "PAUSED" : loading ? (entry != null && entry.NeedsUnity ? "LOADING THE FILE…" : "RENDERING THE TRACK…") : sounds.Muted ? "MUTED" : "PLAYING";
-            Ui.Label(new Rect(card.xMax - 230f, card.y + 10f, 212f, 20f), state, 11, failed || sounds.MusicPaused || loading || sounds.Muted ? Ui.Warn : Ui.Good, TextAnchor.MiddleRight, true);
+            Ui.Label(new Rect(card.xMax - 230f, card.y + 10f, 212f, 20f), state, 11, failed || sounds.MusicPaused || loading || sounds.Muted ? CrtStyle.Warn : CrtStyle.Good, TextAnchor.MiddleRight, true);
             float len = sounds.PlayingLength, pos = sounds.PlayingTime;
             DkBar(new Rect(card.x + 18f, card.y + 66f, w - 36f, 8f), len > 0f ? pos / len : 0f, accent);
             Ui.Label(new Rect(card.x + 18f, card.y + 76f, 80f, 16f), Clock(pos), 11, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(card.xMax - 98f, card.y + 76f, 80f, 16f), Clock(len), 11, CrtStyle.Desc, TextAnchor.MiddleRight, true);
 
             float bx = card.x + 18f, by = card.y + 96f;
-            if (DkKey(new Rect(bx, by, 70f, 30f), "Prev", Ui.Neutral, false, 13))
+            if (DkKey(new Rect(bx, by, 70f, 30f), "Prev", false, 13))
             {
                 juke.Previous();
                 PlayTrack(juke.Selected);
             }
             bx += 78f;
-            if (DkKey(new Rect(bx, by, 96f, 30f), sounds.MusicPaused ? "Play" : "Pause", Ui.Primary, true, 13))
+            if (DkKey(new Rect(bx, by, 96f, 30f), sounds.MusicPaused ? "Play" : "Pause", true, 13))
                 sounds.MusicPaused = !sounds.MusicPaused;
             bx += 104f;
-            if (DkKey(new Rect(bx, by, 70f, 30f), "Next", Ui.Neutral, false, 13))
+            if (DkKey(new Rect(bx, by, 70f, 30f), "Next", false, 13))
             {
                 juke.Select(juke.PickNext());
                 PlayTrack(juke.Selected);
             }
             bx += 100f;
-            if (DkKey(new Rect(bx, by, 110f, 30f), juke.Shuffle ? "Shuffle: on" : "Shuffle: off", Ui.Neutral, juke.Shuffle, 13))
+            if (DkKey(new Rect(bx, by, 110f, 30f), juke.Shuffle ? "Shuffle: on" : "Shuffle: off", juke.Shuffle, 13))
             {
                 juke.Shuffle = !juke.Shuffle;
                 SaveJukebox();
             }
             bx += 118f;
-            if (DkKey(new Rect(bx, by, 130f, 30f), juke.RepeatOne ? "Repeat: this one" : "Repeat: all", Ui.Neutral, false, 13))
+            if (DkKey(new Rect(bx, by, 130f, 30f), juke.RepeatOne ? "Repeat: this one" : "Repeat: all", false, 13))
             {
                 juke.RepeatOne = !juke.RepeatOne;
                 SaveJukebox();
@@ -291,9 +291,9 @@ namespace Arena
             y += 144f;
 
             bool boss = SwitchRow(new Rect(x, y, w - 250f, 40f), juke.BossThemes, "Boss themes still play", "A boss fight plays its own theme, then yours returns");
-            if (DkKey(new Rect(x + w - 240f, y + 5f, 132f, 30f), "Open folder", Ui.Neutral, false, 13))
+            if (DkKey(new Rect(x + w - 240f, y + 5f, 132f, 30f), "Open folder", false, 13))
                 OpenMusicFolder();
-            if (DkKey(new Rect(x + w - 100f, y + 5f, 100f, 30f), "Rescan", Ui.Neutral, false, 13))
+            if (DkKey(new Rect(x + w - 100f, y + 5f, 100f, 30f), "Rescan", false, 13))
                 ScanCustomMusic();
             if (boss != juke.BossThemes)
             {
@@ -343,7 +343,7 @@ namespace Arena
                     }
                 Ui.Label(new Rect(r.x + 44f, r.y, 210f, r.height), e == null ? "Automatic" : e.Title, 15, chosen ? Color.white : CrtStyle.Body, TextAnchor.MiddleLeft, true);
                 bool bad = e != null && CustomMusic.IsFailed(e.Id);
-                Ui.Label(new Rect(r.x + 260f, r.y, r.width - 360f, r.height), e == null ? "Let the game choose the music" : bad ? "Couldn't read this file" : e.Blurb, 12, bad ? Ui.Warn : CrtStyle.Desc);
+                Ui.Label(new Rect(r.x + 260f, r.y, r.width - 360f, r.height), e == null ? "Let the game choose the music" : bad ? "Couldn't read this file" : e.Blurb, 12, bad ? CrtStyle.Warn : CrtStyle.Desc);
                 if (e != null)
                     DkTag(new Rect(r.xMax - 86f, r.y + 8f, 76f, r.height - 16f), e.Mood, c);
                 if (Ui.HitArea(r) && !chosen)

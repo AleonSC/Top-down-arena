@@ -9,8 +9,8 @@ namespace Arena
     {
         static readonly Color[] DiffColors =
         {
-            new Color(0.45f, 1f, 0.55f),    // Easy
-            new Color(0.36f, 0.6f, 1f),     // Normal
+            CrtStyle.Good,    // Easy
+            CrtStyle.Corner,     // Normal
             new Color(1f, 0.6f, 0.3f),      // Hard
             new Color(1f, 0.3f, 0.38f),     // Nightmare
             CrtStyle.Gold,     // Custom
@@ -123,7 +123,7 @@ namespace Arena
             float nx = sr.x + 5f + (sr.width - 10f) * k.ToSlider(normal);
             if (canEdit)
             {
-                float s = Ui.CrtSlider(sr, frac);
+                float s = DkSlider(sr, frac);
                 Ui.Fill(new Rect(nx - 1f, sr.y + 1f, 2f, 3f), CrtStyle.Gold);
                 Ui.Fill(new Rect(nx - 1f, sr.yMax - 4f, 2f, 3f), CrtStyle.Gold);
                 if (Mathf.Abs(s - frac) > 1e-4f)
@@ -135,7 +135,7 @@ namespace Arena
             }
             else
             {
-                Ui.CrtSliderDraw(sr, frac, false);
+                DkSliderDraw(sr, frac, false);
                 Ui.Fill(new Rect(nx - 1f, sr.y + 1f, 2f, 3f), CrtStyle.Gold);
                 Ui.Fill(new Rect(nx - 1f, sr.yMax - 4f, 2f, 3f), CrtStyle.Gold);
             }

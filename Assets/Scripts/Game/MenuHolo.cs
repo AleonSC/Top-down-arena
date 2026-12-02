@@ -350,7 +350,7 @@ namespace Arena
         /// The Holo Floor's colour c (drawn red) turned to the menu's dark blue: same saturation and brightness.
         static Rgba HoloHue(Rgba c)
         {
-            Color.RGBToHSV(new Color(c.R, c.G, c.B), out float h, out float s, out float v);
+            Color.RGBToHSV(c.ToColor(), out float h, out float s, out float v);
             var o = Color.HSVToRGB(MathX.Fmod(h + HoloHueTo - HoloBaseHue + 1f, 1f), s, v);
             return new Rgba(o.r, o.g, o.b, c.A);
         }

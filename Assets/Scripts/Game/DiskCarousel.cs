@@ -138,7 +138,7 @@ namespace Arena
             });
             WhoBootRise(0.06f, DrawCarCount);
             if (whoError.Length > 0)
-                Ui.Label(new Rect(W / 2f - 250f, 604f, 500f, 20f), whoError, 13, Ui.Warn, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(W / 2f - 250f, 604f, 500f, 20f), whoError, 13, CrtStyle.Warn, TextAnchor.MiddleCenter);
             WhoBootRise(0.14f, () =>
             {
                 if (MachKey(WhoManageKey, whoManage ? "DONE" : "MANAGE PROFILES", 15, true, -1, PixelArt.Get(whoManage ? "ui_check" : "ui_gear")))
@@ -391,7 +391,7 @@ namespace Arena
             if (DeskOn)  // the desk's keys are the loadout's (DeskWho.cs)
             {
                 GUI.enabled = live;
-                bool hit = DkKey(r, text, danger ? CrtStyle.Danger : Ui.Neutral, false, 13);
+                bool hit = DkToolKey(r, text, false, 13, danger, null);
                 GUI.enabled = true;
                 return hit;
             }

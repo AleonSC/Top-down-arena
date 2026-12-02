@@ -406,7 +406,7 @@ namespace Arena
                         Ui.Label(new Rect(tr.x + 8f + j, tr.y, tr.width, tr.height), "DOWNED", 88, DownCyanUi.WithAlpha(0.35f), TextAnchor.MiddleCenter, false);
                         Ui.CrtFont = was;
                     }
-                }, new Color(DownRedHi.R, DownRedHi.G, DownRedHi.B), ReviveMintUi);
+                }, DownRedHi.ToColor(), ReviveMintUi);
                 return;
             }
             if (s.UpAt < 0f)
@@ -414,7 +414,7 @@ namespace Arena
             float up = now - s.UpAt;
             if (s.DownAt > -50f && s.UpAt - s.DownAt > BandInDelay + BandInTime && up < BandOutTime)  // the red band closing as you stand
             {
-                DrawScanBand("DOWNED", "", "", "", -1f, DownRedUi, 1f - up / BandOutTime, false, top, null, new Color(DownRedHi.R, DownRedHi.G, DownRedHi.B));
+                DrawScanBand("DOWNED", "", "", "", -1f, DownRedUi, 1f - up / BandOutTime, false, top, null, DownRedHi.ToColor());
                 return;
             }
             float inT = (up - ReviveBandFrom) / BandInTime, outT = (ReviveBandHold - up) / BandOutTime;
@@ -432,8 +432,8 @@ namespace Arena
             }, new Color(0.88f, 1f, 0.94f));
         }
 
-        static Color DownRedUi => new Color(DownRed.R, DownRed.G, DownRed.B);
-        static Color DownCyanUi => new Color(DownCyan.R, DownCyan.G, DownCyan.B);
-        static Color ReviveMintUi => new Color(ReviveMint.R, ReviveMint.G, ReviveMint.B);
+        static Color DownRedUi => DownRed.ToColor();
+        static Color DownCyanUi => DownCyan.ToColor();
+        static Color ReviveMintUi => ReviveMint.ToColor();
     }
 }

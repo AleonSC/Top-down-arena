@@ -11,7 +11,7 @@ namespace Arena
     public partial class ArenaApp
     {
         static readonly Color HmElite = new Color(1f, 0.42f, 0.42f), HmAmbush = new Color(1f, 0.6f, 0.3f), HmContra = new Color(0.72f, 0.5f, 1f),
-            HmRest = new Color(0.36f, 0.85f, 0.54f), HmGamble = new Color(0.62f, 0.69f, 0.82f);
+            HmRest = new Color(0.36f, 0.85f, 0.54f), HmGamble = CrtStyle.Muted;
 
         static Color HuntNodeColor(HuntNodeType t)
         {
@@ -178,7 +178,7 @@ namespace Arena
                 if (game.MapLocked.Contains(p.Id))
                     DkTag(new Rect(sr.xMax - 68f, sr.y + 6f, 60f, 16f), "LOCKED", PhosGreen);
                 Ui.Label(new Rect(sr.x + 10f, sr.y + 22f, sr.width - 20f, 16f), Defs.KitName(p.Kit) + " " + p.Def.Name, 11, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(sr.x + 10f, sr.y + 38f, sr.width - 20f, 16f), voted ? "Vote: " + HuntMap.Name(map.Rows[step][choices[v]].Type) : "Choosing...", 11, voted ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleLeft);
+                Ui.Label(new Rect(sr.x + 10f, sr.y + 38f, sr.width - 20f, 16f), voted ? "Vote: " + HuntMap.Name(map.Rows[step][choices[v]].Type) : "Choosing...", 11, voted ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleLeft);
                 seat++;
             }
             y += 70f;
@@ -230,7 +230,7 @@ namespace Arena
             if (DlProgramKey(huntHover, 0, lr, 13, locked ? "LOCKED IN" : "LOCK IN VOTE", locked ? "Click to change your vote" : canLock ? "Your pick: " + HuntMap.Name(map.Rows[step][choices[myVote]].Type) : "Pick a sector first",
                     null, !canLock ? CrtStyle.Dim : PhosGreen, locked ? 1f : canLock ? 0.3f : 0f, 1f, canLock))
                 game.SendHuntVote(myVote, !locked);
-            Ui.Label(new Rect(x, lr.yMax + 4f, w, 18f), myVote < 0 ? "Pick a sector first (1-3)" : locked ? "Waiting for the others" : "The next fight starts when everyone has locked in, or the timer ends", 11, Ui.Muted, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(x, lr.yMax + 4f, w, 18f), myVote < 0 ? "Pick a sector first (1-3)" : locked ? "Waiting for the others" : "The next fight starts when everyone has locked in, or the timer ends", 11, CrtStyle.Muted, TextAnchor.MiddleCenter);
 
             DrawHuntGlyphs();
 

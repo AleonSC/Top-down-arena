@@ -151,7 +151,7 @@ namespace Arena
                 EndUiGl();
             }
             else if (e.Trail == 0)
-                Ui.Label(strip, "NO TRAIL", 10, Ui.Muted, TextAnchor.MiddleCenter, true);
+                Ui.Label(strip, "NO TRAIL", 10, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
 
             // XP towards the next rank.
             var xp = new Rect(card.x + 30f, y + 460f, card.width - 60f, 8f);
@@ -169,7 +169,7 @@ namespace Arena
                 Ui.Fill(s, new Color(1f, 1f, 1f, 0.06f));
                 CrtKit.Frame(s, 1f, new Color(1f, 1f, 1f, 0.12f));
                 Ui.Label(new Rect(s.x, s.y + 6f, s.width, 28f), vals[i], 22, Color.white, TextAnchor.MiddleCenter, true);
-                Ui.Label(new Rect(s.x, s.y + 34f, s.width, 14f), labs[i], 10, Ui.Muted, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(s.x, s.y + 34f, s.width, 14f), labs[i], 10, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
             }
 
             // What they have equipped, as chips.
@@ -190,7 +190,7 @@ namespace Arena
                 chipX += cw + 8f;
             }
             if (chips.Count == 0)
-                Ui.Label(new Rect(card.x, chipY, card.width, 22f), "NOTHING EQUIPPED", 10, Ui.Muted, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(card.x, chipY, card.width, 22f), "NOTHING EQUIPPED", 10, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
 
             // Close key.
             var x = closeKey;

@@ -124,7 +124,7 @@ namespace Arena
             var wild = (Defs.Get(Role.Wildcard).Color).ToColor();
             int second = Defs.WildSecond(me.Wild);
             int slot = wildPickOpen;
-            Ui.Fill(r, new Color(0.02f, 0.035f, 0.07f, 0.97f));
+            Ui.Fill(r, CrtStyle.DeepShade.WithAlpha(0.97f));
             LobbyKit.Panel(r);
             string title = slot == 0 ? "Pick a weapon" : slot == 3 ? "Pick an ultimate" : slot == 1 ? "Pick ability 1" : "Pick ability 2";
             LobbyKit.Heading(r.x + 16f, r.y + 10f, r.width - 60f, title, null, calm);
@@ -240,7 +240,7 @@ namespace Arena
             Ui.Icon(new Rect(ib.x + 10f, ib.y + 9f, 16f, 16f), PixelArt.Get(Classes.Get((Kit)ik).Icon), Color.white);
             LobbyKit.Fit(new Rect(ib.x + 32f, ib.y + 6f, ib.width - 140f, 22f), iname, 16, 10, Color.white, TextAnchor.MiddleLeft, calm);
             Ui.Label(new Rect(ib.xMax - 110f, ib.y + 6f, 100f, 22f), hovSlot >= 0 && iv != cur ? "PREVIEWING" : "EQUIPPED", 9, wild, TextAnchor.MiddleRight, true);
-            FitText(new Rect(ib.x + 10f, ib.y + 30f, ib.width - 20f, ib.height - 36f), idesc, 12, Ui.Text);
+            FitText(new Rect(ib.x + 10f, ib.y + 30f, ib.width - 20f, ib.height - 36f), idesc, 12, CrtStyle.Text);
         }
     }
 }

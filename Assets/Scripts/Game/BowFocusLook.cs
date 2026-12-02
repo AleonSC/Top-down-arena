@@ -343,7 +343,7 @@ namespace Arena
                 float a = 1f - Mathf.Clamp01((f.T - 0.45f) / 0.45f);
                 V2 at = ToUi(f.Pos + new V2(0f, -24f * EaseOut3(f.T / 0.9f)));
                 int size = f.T < 0.12f ? 22 : 18;
-                Ui.Shadowed(new Rect(at.X - 70f, at.Y - 13f, 140f, 26f), "FOCUS!", size, new Color(BowGold.R, BowGold.G, BowGold.B, a));
+                Ui.Shadowed(new Rect(at.X - 70f, at.Y - 13f, 140f, 26f), "FOCUS!", size, BowGold.ToColor().WithAlpha(a));
             }
         }
 

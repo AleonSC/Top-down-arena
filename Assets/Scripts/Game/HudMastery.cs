@@ -9,7 +9,7 @@ namespace Arena
     public partial class ArenaApp
     {
         const float MxGainTime = 0.9f, MxLevelTime = 2.8f;
-        static readonly Color MxGreen = new Color(0.42f, 1f, 0.6f);
+        static readonly Color MxGreen = CrtStyle.Good;
 
         readonly float[] mxSeen = new float[Upgrades.SlotCount], mxGainAmt = new float[Upgrades.SlotCount];
         readonly float[] mxGainAgo = Filled(TileNever), mxLevelAgo = Filled(TileNever);

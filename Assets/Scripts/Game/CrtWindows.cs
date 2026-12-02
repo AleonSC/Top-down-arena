@@ -148,7 +148,7 @@ namespace Arena
         }
 
         /// Over a menu box's glass, under its contents: a dark navy shade so the box reads darker than the glass alone.
-        static void CabShade(Rect r) => Ui.Fill(r, CrtStyle.Greyed ? new Color(0.01f, 0.01f, 0.012f, 0.42f) : new Color(0.004f, 0.008f, 0.025f, 0.42f));
+        static void CabShade(Rect r) => Ui.Fill(r, CrtStyle.Greyed ? CrtStyle.DeepShade.WithAlpha(0.42f) : CrtStyle.DeepShade.WithAlpha(0.42f));
 
         bool cabGlass;  // the pause, lobby, Settings and Profile cabinets and the pause run card are hologram glass (their windows too) (set round their drawing, MenuDrawer.cs)
         float cabBootE = 99f;  // seconds into the cabinet's holo boot (99: none)
@@ -254,7 +254,7 @@ namespace Arena
                 return false;
             // A digital key like the rows above it (DrawerRow), in a dim grey so it reads apart from the options.
             var r = new Rect(34f, Mathf.Min(y, CabH - h - 8f), CabRowW, h);
-            return DrawerRow(r, PixelArt.Get("ui_back"), "Back", h >= 54f ? line : null, "Esc", null, new Color(0.62f, 0.68f, 0.8f), false);
+            return DrawerRow(r, PixelArt.Get("ui_back"), "Back", h >= 54f ? line : null, "Esc", null, CrtStyle.Muted, false);
         }
 
         // --- The window to the right ------------------------------------------------------------------------------------
