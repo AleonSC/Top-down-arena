@@ -31,7 +31,8 @@ no Unity in the cloud container: check changes with the tools below.
 - **Auto-merge waits for CI**: GitHub refuses `enable_pr_auto_merge` while the checks are still running ("unstable
   status"); that is not a failure. Right after opening the PR, `subscribe_pr_activity` and end the turn; when the
   checks pass, enable auto-merge. A check that fails is a real bug: find the cause in its log and fix it (never
-  re-run until green, skip or loosen a test). Report a PR as queued only once auto-merge is on.
+  re-run until green, skip or loosen a test). Report a PR as queued only once auto-merge is on. If GitHub refuses
+  auto-merge with "clean status" once every check passed (nothing left to wait on), squash-merge the PR directly (owner OK, Dec 2).
 - Do the whole job: code, tests, README, a `CODEMAP.md` line for new files, then commit, push and open the auto-merge PR. End with a
   short report that names the protocol version and what's next.
 - The **very last line** of every session's final message is `Branch used: <branch>`, e.g. `Branch used: claude/xyz (PR #n, auto-merge on)` or
