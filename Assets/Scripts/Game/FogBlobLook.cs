@@ -55,7 +55,9 @@ namespace Arena
             {
                 if (e.Hp <= 0f || e.Def.IsBoss || game.IsSpawning(e) || !InRoomFog(e))
                     continue;
-                int area = w.AreaAt(e.Pos), i = fogBlobs.FindIndex(b => b.Area == area && b.Type == e.Type);
+                int area = w.AreaAt(e.Pos), i = fogBlobs.Count - 1;
+                while (i >= 0 && (fogBlobs[i].Area != area || fogBlobs[i].Type != e.Type))  // (a loop, not FindIndex: its lambda was garbage every enemy, every frame)
+                    i--;
                 if (i < 0)
                     fogBlobs.Add(new FogBlob { Area = area, Type = e.Type, Sum = e.Pos, Count = 1 });
                 else

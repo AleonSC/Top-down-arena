@@ -504,6 +504,20 @@ namespace Arena
 
         WayGraph GraphFor(LayoutDef d, bool portals)
         {
+            if (d == routeFallback)
+                return portals ? fallbackWay : fallbackPlain;  // (steering on the last map while the new one's graph builds)
+            var g = QuickGraph(d, portals);
+            if (g != null)
+                return g;
+            var job = new GraphJob(this, d);  // all at once
+            job.Step(int.MaxValue);
+            return Built(job, portals);
+        }
+
+        /// The graph without building it line by line: already made, the other flavour's, a recent plan's with the same corners and
+        /// walls, or walls added to a plan already built. Null when it needs building.
+        WayGraph QuickGraph(LayoutDef d, bool portals)
+        {
             WayGraph g;
             var cache = portals ? wayGraphs : plainGraphs;
             if (cache.TryGetValue(d, out g))
@@ -511,55 +525,258 @@ namespace Arena
             var w = d.Waypoints;
             int n = w.Length;
             var oneWay = OneWayWorld;
-            var dist = new float[n, n];
             WayGraph other;  // the same map's graph with (or without) the portals: its lines are these, the portals' hops aside
             if ((portals ? plainGraphs : wayGraphs).TryGetValue(d, out other) && other.Direct.GetLength(0) == n)
+                return cache[d] = Linked(OtherFlavour(d, other.Direct, portals, oneWay), n);
+            var sig = GraphSig(d, oneWay);
+            var hit = graphMemo.Find(m => m.Portals == portals && SameSig(m.Sig, sig)) ?? graphMemo.Find(m => SameSig(m.Sig, sig));
+            if (hit != null)  // the same corners and walls as a plan built a moment ago (the map's plan made anew, unchanged)
+                return Remember(cache[d] = hit.Portals == portals ? hit.Graph : Linked(OtherFlavour(d, hit.Graph.Direct, portals, oneWay), n), sig, portals);
+            if (d.Base != null && d.Base.Waypoints == w && cache.TryGetValue(d.Base, out other))  // walls added to a plan already built
+                return Remember(cache[d] = Linked(AddedWalls(d, other.Direct, d.Base.Solids.Length, portals), n), sig, portals);
+            return null;
+        }
+
+        /// A finished build: its graph for `portals` (the other flavour comes from it when asked).
+        WayGraph Built(GraphJob job, bool portals)
+        {
+            var d = job.D;
+            var dist = job.Dist;
+            if (portals)
+                dist = OtherFlavour(d, dist, true, job.OneWay);  // (the job builds the plain lines: the portals' hops go on a copy)
+            var g = Linked(dist, d.Waypoints.Length);
+            (portals ? wayGraphs : plainGraphs)[d] = g;
+            return Remember(g, job.Sig, portals);
+        }
+
+        /// A plan's corner graph built line by line, a slice at a time (StepRouteBuild) or all at once (GraphFor): the plain lines,
+        /// every corner pair tested against the walls (the grid's walls along it on a big map), and against the one-way doors.
+        sealed class GraphJob
+        {
+            public readonly LayoutDef D;
+            public readonly World OneWay;
+            public readonly float[] Sig;
+            public readonly float[,] Dist;
+            readonly V2[] w;
+            readonly Solid[] solids;
+            readonly SolidGrid grid;
+            readonly float[] box;
+            int row, lastHit = -1;
+
+            public GraphJob(Game g, LayoutDef d)
             {
-                Array.Copy(other.Direct, dist, n * n);
-                if (d.Links != null)
-                    for (int l = 0; l + 1 < d.Links.Length; l += 2)
-                    {
-                        int la = d.Links[l], lb = d.Links[l + 1];
-                        bool lblocked = SegBlocked(d, w[la], w[lb], GraphR);
-                        dist[la, lb] = portals ? PortalHop : lblocked || oneWay != null && oneWay.OneWayBlocks(w[la], w[lb]) ? float.MaxValue : w[la].DistanceTo(w[lb]);
-                        dist[lb, la] = portals ? PortalHop : lblocked || oneWay != null && oneWay.OneWayBlocks(w[lb], w[la]) ? float.MaxValue : w[la].DistanceTo(w[lb]);
-                    }
-                return cache[d] = g = Linked(dist, n);
-            }
-            var solids = d.Solids;
-            int lastHit = -1;  // the solid that blocked the last line: the next one is often blocked by it too
-            var box = new float[d.Solids.Length * 4];  // each solid's box padded by GraphR: x0, x1, y0, y1 (the edge wall's empty)
-            for (int k = 0; k < d.Solids.Length; k++)
-            {
-                var so = d.Solids[k];
-                float hw = (so.Round ? so.R : so.HW) + GraphR, hh = (so.Round ? so.R : so.HH) + GraphR;
-                if (so.Edge)
-                    hw = hh = -1e9f;
-                box[4 * k] = so.Pos.X - hw; box[4 * k + 1] = so.Pos.X + hw; box[4 * k + 2] = so.Pos.Y - hh; box[4 * k + 3] = so.Pos.Y + hh;
-            }
-            for (int i = 0; i < n; i++)
-                for (int j = i; j < n; j++)
+                D = d;
+                OneWay = g.OneWayWorld;
+                Sig = g.GraphSig(d, OneWay);
+                w = d.Waypoints;
+                int n = w.Length;
+                Dist = new float[n, n];
+                solids = d.Solids;
+                grid = GraphR <= SolidGrid.Margin ? SolidGrid.For(d) : null;  // a big map: each line tests only the walls along it (SolidGrid.cs)
+                box = new float[solids.Length * 4];  // each solid's box padded by GraphR: x0, x1, y0, y1 (the edge wall's empty)
+                for (int k = 0; k < solids.Length; k++)
                 {
-                    if (i == j)
-                    {
-                        dist[i, i] = 0f;
-                        continue;
-                    }
-                    float sx0 = Math.Min(w[i].X, w[j].X), sx1 = Math.Max(w[i].X, w[j].X), sy0 = Math.Min(w[i].Y, w[j].Y), sy1 = Math.Max(w[i].Y, w[j].Y);
-                    bool blocked = lastHit >= 0 && SolidBlocks(solids[lastHit], w[i], w[j], GraphR);  // (the same both ways: tested once a pair; SegBlocked's test)
-                    for (int k = 0; k < solids.Length && !blocked; k++)
-                        if (box[4 * k] <= sx1 && box[4 * k + 1] >= sx0 && box[4 * k + 2] <= sy1 && box[4 * k + 3] >= sy0 && SolidBlocks(solids[k], w[i], w[j], GraphR))
-                        {
-                            blocked = true;  // (only a solid whose padded box meets the line's box can block it)
-                            lastHit = k;
-                        }
-                    dist[i, j] = blocked || oneWay != null && oneWay.OneWayBlocks(w[i], w[j]) ? float.MaxValue : w[i].DistanceTo(w[j]);  // (one way through a One-way piece's door)
-                    dist[j, i] = blocked || oneWay != null && oneWay.OneWayBlocks(w[j], w[i]) ? float.MaxValue : w[i].DistanceTo(w[j]);
+                    var so = solids[k];
+                    float hw = (so.Round ? so.R : so.HW) + GraphR, hh = (so.Round ? so.R : so.HH) + GraphR;
+                    if (so.Edge)
+                        hw = hh = -1e9f;
+                    box[4 * k] = so.Pos.X - hw; box[4 * k + 1] = so.Pos.X + hw; box[4 * k + 2] = so.Pos.Y - hh; box[4 * k + 3] = so.Pos.Y + hh;
                 }
-            if (portals && d.Links != null)  // portals: their two spots count as next to each other (Rooms.cs)
+            }
+
+            public bool Done => row >= w.Length;
+
+            /// Tests whole rows of corner pairs until about `pairs` are done (true: finished).
+            public bool Step(int pairs)
+            {
+                int n = w.Length;
+                while (row < n && pairs > 0)
+                {
+                    int i = row++;
+                    Dist[i, i] = 0f;
+                    for (int j = i + 1; j < n; j++)
+                    {
+                        bool blocked;
+                        if (grid != null)
+                            blocked = grid.Blocks(w[i], w[j], GraphR);  // (the same answer as testing every wall: on a grown map ~1000 corners make 500k lines)
+                        else
+                        {
+                            float sx0 = Math.Min(w[i].X, w[j].X), sx1 = Math.Max(w[i].X, w[j].X), sy0 = Math.Min(w[i].Y, w[j].Y), sy1 = Math.Max(w[i].Y, w[j].Y);
+                            blocked = lastHit >= 0 && SolidBlocks(solids[lastHit], w[i], w[j], GraphR);  // (the same both ways: tested once a pair; SegBlocked's test)
+                            for (int k = 0; k < solids.Length && !blocked; k++)
+                                if (box[4 * k] <= sx1 && box[4 * k + 1] >= sx0 && box[4 * k + 2] <= sy1 && box[4 * k + 3] >= sy0 && SolidBlocks(solids[k], w[i], w[j], GraphR))
+                                {
+                                    blocked = true;  // (only a solid whose padded box meets the line's box can block it)
+                                    lastHit = k;
+                                }
+                        }
+                        Dist[i, j] = blocked || OneWay != null && OneWay.OneWayBlocks(w[i], w[j]) ? float.MaxValue : w[i].DistanceTo(w[j]);  // (one way through a One-way piece's door)
+                        Dist[j, i] = blocked || OneWay != null && OneWay.OneWayBlocks(w[j], w[i]) ? float.MaxValue : w[i].DistanceTo(w[j]);
+                    }
+                    pairs -= n - 1 - i;
+                }
+                return Done;
+            }
+        }
+
+        // --- A new map's graph over several ticks (Dec 2026: a grown map's build was a 100-250 ms freeze as rooms came in) ---------
+        // Until the plan steering wants has both graphs, steering keeps to the last plan that had them (its walls and corners, a
+        // moment out of date), while the new one builds RouteSlice corner pairs a tick. A small map, or the first, builds at once.
+
+        const int RouteSlice = 15000;  // corner pairs a tick (4-9 ms; a 1400-corner map in under a second)
+        GraphJob routeJob;
+        LayoutDef routeFallback;          // the last plan with both graphs, and them (kept here: Gates.cs and Pits.cs drop old plans' graphs)
+        WayGraph fallbackPlain, fallbackWay;
+
+        /// The plan to steer by: `d` once both its graphs are ready, else the last one that was (its build started or carried on).
+        LayoutDef RoutedLayout(LayoutDef d)
+        {
+            if (d == null || d == routeFallback)
+                return d;
+            if (routeJob != null && routeJob.D == d)
+                return routeFallback;  // still building (every walker asks each tick: no more work than this)
+            var plain = QuickGraph(d, false);
+            var way = plain != null ? QuickGraph(d, true) : null;
+            if (plain == null)
+            {
+                int n = d.Waypoints.Length;
+                if (routeFallback == null || (long)n * (n - 1) / 2 <= 2L * RouteSlice)
+                {
+                    plain = GraphFor(d, false);  // a small map, or nothing to steer by meanwhile: at once
+                    way = GraphFor(d, true);
+                }
+                else
+                {
+                    if (routeJob == null || routeJob.D != d)
+                        routeJob = new GraphJob(this, d);  // (a plan changed again mid-build: its build starts over)
+                    return routeFallback;
+                }
+            }
+            routeFallback = d;
+            fallbackPlain = plain;
+            fallbackWay = way;
+            routeJob = null;  // (a build for some other plan is no longer wanted)
+            return d;
+        }
+
+        void ForgetRoutes()
+        {
+            routeJob = null;
+            routeFallback = null;
+            fallbackPlain = fallbackWay = null;
+        }
+
+        /// Every tick (FixedStep): the new plan's graph builds a slice; done, it's cached for RoutedLayout to take up.
+        void StepRouteBuild()
+        {
+            if (routeJob == null)
+                return;
+            if (routeJob.Step(RouteSlice))
+            {
+                Built(routeJob, false);
+                routeJob = null;
+            }
+        }
+
+        // The last few corner graphs built, by what they were built from: the map's plan is made anew whenever the world is
+        // (a door bought, a pit plan), mostly with the same corners and walls, and a big map's graph costs 100-250 ms (Dec 2026).
+        sealed class GraphMemo { public float[] Sig; public bool Portals; public WayGraph Graph; }
+        readonly List<GraphMemo> graphMemo = new List<GraphMemo>();
+        const int GraphMemoSize = 3;
+        readonly List<float> sigBuf = new List<float>();
+
+        WayGraph Remember(WayGraph g, float[] sig, bool portals)
+        {
+            graphMemo.RemoveAll(m => m.Graph == g && m.Portals == portals);
+            graphMemo.Insert(0, new GraphMemo { Sig = sig, Portals = portals, Graph = g });
+            if (graphMemo.Count > GraphMemoSize)
+                graphMemo.RemoveAt(graphMemo.Count - 1);
+            return g;
+        }
+
+        /// Everything a corner graph is built from, as numbers: the corners, the walls, the portal links and the one-way doors.
+        float[] GraphSig(LayoutDef d, World oneWay)
+        {
+            sigBuf.Clear();
+            sigBuf.Add(d.Waypoints.Length);
+            foreach (var p in d.Waypoints)
+            {
+                sigBuf.Add(p.X); sigBuf.Add(p.Y);
+            }
+            sigBuf.Add(d.Solids.Length);
+            foreach (var so in d.Solids)
+            {
+                sigBuf.Add((so.Round ? 1f : 0f) + (so.Edge ? 2f : 0f)); sigBuf.Add(so.Pos.X); sigBuf.Add(so.Pos.Y);
+                sigBuf.Add(so.HW); sigBuf.Add(so.HH); sigBuf.Add(so.R);
+            }
+            sigBuf.Add(d.Links == null ? -1 : d.Links.Length);
+            if (d.Links != null)
+                foreach (int l in d.Links)
+                    sigBuf.Add(l);
+            sigBuf.Add(oneWay == null ? -1 : oneWay.OneWays.Length);
+            oneWay?.OneWaySig(sigBuf);
+            return sigBuf.ToArray();
+        }
+
+        static bool SameSig(float[] a, float[] b)
+        {
+            if (a.Length != b.Length)
+                return false;
+            for (int i = 0; i < a.Length; i++)
+                if (a[i] != b[i])
+                    return false;
+            return true;
+        }
+
+        /// The same map's lines from its graph with (or without) the portals: only the portals' links differ (as GraphFor's copy).
+        float[,] OtherFlavour(LayoutDef d, float[,] from, bool portals, World oneWay)
+        {
+            var w = d.Waypoints;
+            int n = w.Length;
+            var dist = new float[n, n];
+            Array.Copy(from, dist, n * n);
+            if (d.Links != null)
+                for (int l = 0; l + 1 < d.Links.Length; l += 2)
+                {
+                    int la = d.Links[l], lb = d.Links[l + 1];
+                    bool lblocked = SegBlocked(d, w[la], w[lb], GraphR);
+                    dist[la, lb] = portals ? PortalHop : lblocked || oneWay != null && oneWay.OneWayBlocks(w[la], w[lb]) ? float.MaxValue : w[la].DistanceTo(w[lb]);
+                    dist[lb, la] = portals ? PortalHop : lblocked || oneWay != null && oneWay.OneWayBlocks(w[lb], w[la]) ? float.MaxValue : w[la].DistanceTo(w[lb]);
+                }
+            return dist;
+        }
+
+        /// A plan with walls added to its Base (a shut gate, the pits: Gates.cs, Pits.cs) on the same corners: Base's lines,
+        /// less those the added walls block. The same answer as building it afresh, for a few walls' tests a line, not a few hundred.
+        float[,] AddedWalls(LayoutDef d, float[,] baseDist, int from, bool portals)
+        {
+            var w = d.Waypoints;
+            int n = w.Length;
+            var solids = d.Solids;
+            var dist = new float[n, n];
+            Array.Copy(baseDist, dist, n * n);
+            for (int k = from; k < solids.Length; k++)
+            {
+                var so = solids[k];
+                if (so.Edge)
+                    continue;
+                float hw = (so.Round ? so.R : so.HW) + GraphR, hh = (so.Round ? so.R : so.HH) + GraphR;
+                float bx0 = so.Pos.X - hw, bx1 = so.Pos.X + hw, by0 = so.Pos.Y - hh, by1 = so.Pos.Y + hh;
+                for (int i = 0; i < n; i++)
+                    for (int j = i + 1; j < n; j++)
+                    {
+                        if (dist[i, j] == float.MaxValue && dist[j, i] == float.MaxValue)
+                            continue;
+                        if (Math.Min(w[i].X, w[j].X) > bx1 || Math.Max(w[i].X, w[j].X) < bx0 || Math.Min(w[i].Y, w[j].Y) > by1 || Math.Max(w[i].Y, w[j].Y) < by0)
+                            continue;  // (only a wall whose padded box meets the line's box can block it)
+                        if (SolidBlocks(so, w[i], w[j], GraphR))
+                            dist[i, j] = dist[j, i] = float.MaxValue;
+                    }
+            }
+            if (portals && d.Links != null)  // (as GraphFor: the portals' two spots stay next to each other)
                 for (int l = 0; l + 1 < d.Links.Length; l += 2)
                     dist[d.Links[l], d.Links[l + 1]] = dist[d.Links[l + 1], d.Links[l]] = PortalHop;
-            return cache[d] = g = Linked(dist, n);
+            return dist;
         }
 
         /// A graph from its direct lines: each corner's links out and in.
