@@ -1007,6 +1007,21 @@ namespace Arena
                 if (seat >= 0)
                     TakeSeat(e, seat);
             }
+            // Someone away at the wipe keeps their seat: they start the retry away and can rejoin it (Rejoin.cs).
+            Game.RetryAway.Clear();
+            foreach (var kv in AwayEntries)
+            {
+                var e = kv.Value;
+                int seat = Game.SeatFor(save, e.Name);
+                if (Lobby.ContainsKey(kv.Key) || seat < 0 || SeatTaken(seat) || Game.RetryAway.Exists(a => a.Seat == seat))
+                    continue;
+                e.Id = kv.Key;
+                e.Seat = seat;
+                Game.RetryAway.Add(e);
+            }
+            AwayEntries.Clear();
+            foreach (var e in Game.RetryAway)
+                AwayEntries[e.Id] = e;
             BroadcastLobby();
             StartMatch();
         }
@@ -1571,6 +1586,8 @@ namespace Arena
                 foreach (var e in Lobby.Values)
                     if (e.Seat >= 0)
                         Game.ResumeSeats[e.Id] = e.Seat;
+                foreach (var e in Game.RetryAway)
+                    Game.ResumeSeats[e.Id] = e.Seat;  // (a retry: away at the wipe, still seated: Session.RetryRun)
                 StartWave = Resume.Wave + 1;
                 Resume = null;  // back in the lobby afterwards, it's a fresh run
             }

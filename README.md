@@ -2496,7 +2496,9 @@ was when that wave started (everyone's upgrades, levels, gold, the map), a life 
 the run and shows the results. Closing the game keeps it at the wave's start, so **Continue** respawns it later (the
 saved-runs list shows the lives left). Out of lives it's a plain game over. A run won without using a life is
 **Deathless** (on the results screen and in Recent runs). Every boss beaten also leaves a **checkpoint** (CHECKPOINT
-SAVED in the wave box), the fallback if the wave's save is missing. Not in Boss Hunts or Quick Play.
+SAVED in the wave box), the fallback if the wave's save is missing. A player who had dropped out before the wipe keeps
+their seat in the respawned run and can rejoin it. Not in Boss Hunts or Quick Play, and no lives with lobby bots (that run
+isn't saved, so there is nothing to respawn).
 
 When a run ends a results screen in the level-up picker's style says **GAME OVER** (red, with the boss that
 stopped you) or **VICTORY!** (gold), with the wave reached, time, score and total kills as tiles, then a card per

@@ -22,8 +22,9 @@ namespace Arena
         RunSave retrySave;
         bool retrying;  // host: the retry is starting (the old match stops without being recorded)
 
-        /// The run's lives (the difficulty's number; none outside saved runs).
-        public int LivesMax => !ModeRules.Lives || ShowcaseMode || LabRun ? 0 : (int)Math.Round(D(DiffKnob.Lives));
+        /// The run's lives (the difficulty's number; none outside saved runs: a Boss Lab fight or a run with lobby bots is
+        /// never saved, so it has no checkpoint to respawn at).
+        public int LivesMax => !ModeRules.Lives || ShowcaseMode || Unrecorded ? 0 : (int)Math.Round(D(DiffKnob.Lives));
         public int LivesLeft => Math.Max(0, LivesMax - LivesUsed);
 
         /// Won without using a life (and with lives to use).

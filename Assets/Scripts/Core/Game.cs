@@ -167,9 +167,13 @@ namespace Arena
                 foreach (var b in order)
                     w.Write((byte)b);
             }
-            w.Write((byte)session.Lobby.Count);
+            if (ResumeFrom == null)
+                RetryAway.Clear();
+            w.Write((byte)(session.Lobby.Count + RetryAway.Count));
             foreach (var e in session.Lobby.Values)
                 WriteStartPlayer(w, e);
+            foreach (var e in RetryAway)
+                WriteStartPlayer(w, e);  // (they start away: below)
             w.Write(ResumeFrom != null);  // continuing a saved run (RunSaves.cs)
             w.Write(ResumeFrom != null ? ResumeFrom.LongRun : LongRunDefault && !quick && !HangoutStart && DrillStart < 0);  // a 100-wave Campaign (Hunts.cs); a saved run keeps its length
             WriteSurvivalStart(w, quick || HangoutStart || DrillStart >= 0);  // Survival mode: the flag and its seed (SurvivalGame.cs)
@@ -182,6 +186,16 @@ namespace Arena
             ReadStart(r);
             if (ResumeFrom != null)
                 ApplyResume(ResumeFrom);
+            foreach (var e in RetryAway)
+            {
+                Player p;
+                if (Players.TryGetValue(e.Id, out p))
+                {
+                    Away[e.Id] = p;  // their seat waits for them, as before the wipe (Rejoin.cs)
+                    Players.Remove(e.Id);
+                }
+            }
+            RetryAway.Clear();
             PickOpeningLayout();  // the first wave's floor plan now, so it's up through the launch (LayoutRules.cs)
             DealStartPicks();  // the starting piece pick, before the opening GET READY (Hand.cs)
             ResumeFrom = null;
@@ -317,6 +331,7 @@ namespace Arena
             }
             retrying = false;  // (Stop above has let the retried run go without recording it: Checkpoints.cs)
             LivesUsed = 0;  // (a continued run gets its own back: ApplyResume)
+            CoresFound = coreCarriersSpawned = 0;  // (CoreDrops.cs; a continued run gets its own back: ApplyResume)
             RetryReady = false;
             Leg = Wave > 0 ? 1 : 0;  // starting after a wave: it's done, both legs (a saved run says where it was: ApplyResume)
             State = MatchState.Intermission;

@@ -427,6 +427,7 @@ static partial class Program
         Test("mpready", "multiplayer readiness: joining by ip:port and IPv6, the router's port forward, full and host-closed messages, a pause let go by a leaver, rejoining a run (also on a silent link), a guest's Force Pact refund and Telekinetic Crush", () => MultiplayerReadyTest(Dt)),
         Test("netsmooth", "a guest's enemies between snapshots: smooth over a jittery link (no rubber banding), close to the host's", () => NetSmoothTest(Dt)),
         Test("netaudit", "network fixes from the late Nov 2026 audit: 255+ zones, shots keep their look through a pause, a leaver vanishes on every screen", () => NetAuditFixesTest(Dt)),
+        Test("decaudit", "fixes from the Dec 2 2026 audit: a hospital packing up keeps the fog in place, a retry keeps an away seat and no doubled Cores or rerolls, a new run forgets breaches and turret wrecks, old saves' retired vendors", () => DecAuditFixesTest(Dt)),
         Test("spinner", "Spinners", () => SpinnerTest(Dt)),
         Test("shielder", "Shielders' shields wearing down", () => ShielderTest(Dt)),
         Test("warden", "the Warden", () => WardenTest(Dt)),

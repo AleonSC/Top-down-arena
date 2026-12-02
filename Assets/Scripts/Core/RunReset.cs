@@ -23,6 +23,7 @@ namespace Arena
             // enemies and bosses
             dives.Clear(); scytheCuts.Clear(); throwHits.Clear();
             steerMem.Clear();  // LayoutRules.cs: keyed by enemy id
+            propRoutes.Clear();  // PropRoute.cs: keyed by enemy id
             ForgetRoutes();  // LayoutRules.cs: no steering on the last run's map while this one's graph builds
             hostDodgeAt.Clear();  // Dodge.cs (keyed by player id)
         }

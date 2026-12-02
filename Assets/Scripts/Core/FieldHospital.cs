@@ -368,12 +368,40 @@ namespace Arena
                 MovePlayer(q, to);
             }
             BroadcastFx(FxKind.Ring, z.Origin, new Rgba(1f, 0.8f, 0.3f), 90f, 0.5f, z.Kind == ZoneKind.SafeRoom ? Sfx.SafeRoomUnseal : Sfx.HospitalPack);
+            int removed = Expansion.HospitalAt(Expanded, z.Pos);
             if (Expansion.RemoveHospital(Expanded, z.Pos))
             {
+                RoomRemovedAt(removed);
                 expWorld = null;
                 LayoutAge = 0f;
                 BroadcastExpansion();
             }
+        }
+
+        /// Host: room `i` came off the map (a Field Hospital packing up) and every room after it moved down one: so does
+        /// everything kept by room index (the explored fog, the kept room, the mystery reveals), or room k would read room k+1's.
+        void RoomRemovedAt(int i)
+        {
+            if (i < 0)
+                return;
+            if (i < fogCells.Length)
+            {
+                var list = new List<byte[]>(fogCells);
+                list.RemoveAt(i);
+                fogCells = list.ToArray();
+            }
+            if (KeptHead > i)
+                KeptHead--;
+            else if (KeptHead == i)
+                KeptHead = -1;
+            for (int k = 0; k < MysteryOpened.Count; k++)
+            {
+                var rv = MysteryOpened[k];
+                if (rv.RoomsFrom > i) rv.RoomsFrom--;
+                if (rv.RoomsTo > i) rv.RoomsTo--;
+                MysteryOpened[k] = rv;
+            }
+            mysteryMapCount = -1;  // (the doors' plans are checked against the map again: MysteryDoors.cs)
         }
 
         // --- The Safe Room's insides ---------------------------------------------------------------------------------

@@ -105,6 +105,10 @@ namespace Arena
         /// again (GameNet.cs SetAsideUnseen / TakeBack), so every guest sees a rejoined teammate, not just the host.
         public readonly Dictionary<int, Player> Away = new Dictionary<int, Player>();
 
+        /// Host, a checkpoint retry: the lobby entries (with their seats) of players away at the wipe. HostStart starts them
+        /// in the run and puts them straight back in Away, so their seat stays theirs and they can rejoin (Session.RetryRun).
+        internal readonly List<LobbyEntry> RetryAway = new List<LobbyEntry>();
+
         /// Host: the away seat of the player with this name, or -1.
         public int AwaySeat(string name)
         {

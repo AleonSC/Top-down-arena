@@ -656,7 +656,26 @@ namespace Arena
             fallbackPlain = plain;
             fallbackWay = way;
             routeJob = null;  // (a build for some other plan is no longer wanted)
+            TrimGraphs(d);
             return d;
+        }
+
+        /// Plans steered by before keep their graphs (a map changes its plan many times a run); past GraphKeep the old ones
+        /// go, all but `d` and its base (graphMemo, which is bounded, still finds an unchanged plan's graph again).
+        const int GraphKeep = 16;
+        void TrimGraphs(LayoutDef d)
+        {
+            foreach (var cache in new[] { wayGraphs, plainGraphs })
+            {
+                if (cache.Count <= GraphKeep)
+                    continue;
+                var drop = new List<LayoutDef>();
+                foreach (var k in cache.Keys)
+                    if (k != d && k != d.Base)
+                        drop.Add(k);
+                foreach (var k in drop)
+                    cache.Remove(k);
+            }
         }
 
         void ForgetRoutes()
@@ -664,6 +683,8 @@ namespace Arena
             routeJob = null;
             routeFallback = null;
             fallbackPlain = fallbackWay = null;
+            wayGraphs.Clear();  // (a new run's plans: the last run's graphs would only pile up; graphMemo still knows an unchanged one)
+            plainGraphs.Clear();
         }
 
         /// Every tick (FixedStep): the new plan's graph builds a slice; done, it's cached for RoutedLayout to take up.
