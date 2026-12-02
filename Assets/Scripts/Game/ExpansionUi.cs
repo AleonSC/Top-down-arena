@@ -750,68 +750,86 @@ namespace Arena
         static readonly Rect BuildPanelRect = new Rect(48f, 34f, 226f, H - 64f);
         Rect DrawMapRect => new Rect(BuildPanelRect.xMax + 16f, 34f, W - 48f - BuildPanelRect.xMax - 16f, H - 64f);
 
-        /// The top of the build screen's panel: the tools as tabs, two to a row (keys 1-4: pieces, teleporter, gate, trap; a buildable only while
-        /// you own one, owner Nov 18), the trap picker in Trap mode and the Room kits key. Returns where the panel's next part goes.
+        /// The top of the build screen's panel: two tabs (keys 1-2), **Rooms** (place pieces) and **Constructables**, whose list picks what a click
+        /// builds: a gate, a teleporter pair while you hold one, a trap of each kind you hold (owner Dec 2). Returns where the panel's next part goes.
         float DrawBuildTools(Rect p, bool calm)
         {
             float x = p.x + 10f, w = p.width - 20f, y = p.y + 10f;
-            string[] names = { "PIECES", "TELEPORTER", "GATE", "TRAP" };
-            var me0 = game.Me;
-            bool trapsHeld = false;
-            if (me0 != null)
-                for (int tk = 1; tk < Market.Count; tk++)
-                    trapsHeld |= me0.Stash[tk] > 0;
-            var shown = new List<int> { 0 };
-            if (me0 != null && me0.Stash[(int)BuildKind.Teleporter] > 0 || game.Links.Count > 0 || expLinkMode) shown.Add(1);
-            shown.Add(2);
-            if (trapsHeld || expTrapMode) shown.Add(3);
+            var me = game.Me;
             int cur = BuildTool;
             var ev = Event.current;
-            int pick = -1;
-            Keybinds.SetScreenNumbers(shown.Count);  // (its tool keys win over abilities bound to those numbers)
-            if (ev.type == EventType.KeyDown && ev.keyCode >= KeyCode.Alpha1 && ev.keyCode < KeyCode.Alpha1 + shown.Count)
+            int pickTab = -1, pick = -1;
+            Keybinds.SetScreenNumbers(2);  // (its tab keys win over abilities bound to those numbers)
+            if (ev.type == EventType.KeyDown && (ev.keyCode == KeyCode.Alpha1 || ev.keyCode == KeyCode.Alpha2))
             {
-                pick = shown[ev.keyCode - KeyCode.Alpha1];
+                pickTab = ev.keyCode - KeyCode.Alpha1;
                 ev.Use();
             }
-            float gap = 6f, tw = (w - gap) / 2f, th = 30f;
-            for (int si0 = 0; si0 < shown.Count; si0++)
+            string[] tabs = { "ROOMS", "CONSTRUCTABLES" };
+            float gap = 6f, th = 30f;
+            float[] tw = { 72f, w - 72f - gap };
+            for (int i = 0; i < 2; i++)
             {
-                int i = shown[si0];
-                var r = new Rect(x + (si0 % 2) * (tw + gap), y + (si0 / 2) * (th + gap), tw, th);
-                bool on = i == cur;
-                if (DkKey(r, names[i], on, calm, size: 12, rawSize: true))
-                    pick = i;
-                Ui.Label(new Rect(r.x + 6f, r.y, 12f, r.height), (si0 + 1).ToString(), 9, on ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleLeft, true);
+                var r = new Rect(x + (i == 0 ? 0f : tw[0] + gap), y, tw[i], th);
+                bool on = (cur != 0) == (i == 1);
+                if (DkKey(r, tabs[i], on, calm, size: 11, rawSize: true))
+                    pickTab = i;
                 if (TipHover(r))
                 {
-                    string tt, tp;
-                    string[] st;
-                    BuildToolHelp(i, out tt, out st, out tp);
-                    TipStart(r, tt, CrtStyle.Ink);
-                    for (int si = 0; si < st.Length; si++)
-                        TipAdd((si + 1) + "  " + st[si], 12, Ui.Text);
-                    TipAdd(tp, 11, Ui.Muted);
+                    TipStart(r, (i == 0 ? "Rooms" : "Constructables") + "  ·  key " + (i + 1), CrtStyle.Ink);
+                    TipAdd(i == 0 ? "Place pieces from your hand to build rooms." : "Gates, teleporters and traps: pick one below, then click the map.", 12, Ui.Text);
                 }
             }
-            if (pick >= 0 && pick != cur)
+            if (pickTab == 0) pick = 0;
+            else if (pickTab == 1 && cur == 0) pick = constructLast;
+            y += th + 10f;
+            if (cur != 0)  // the Constructables list
+            {
+                var items = new List<KeyValuePair<int, string>> { new KeyValuePair<int, string>(2, "GATE  ·  " + game.GateFits.Count + " / " + Gates.Max) };
+                if (me != null && me.Stash[(int)BuildKind.Teleporter] > 0 || game.Links.Count > 0 || expLinkMode)
+                    items.Add(new KeyValuePair<int, string>(1, "TELEPORTER  ·  " + (me != null ? me.Stash[(int)BuildKind.Teleporter] : 0)));
+                if (me != null)
+                    for (int tk = 1; tk < Market.Count; tk++)
+                        if (me.Stash[tk] > 0 || expTrapMode && tk == expTrapKind)
+                            items.Add(new KeyValuePair<int, string>(100 + tk, Market.Names[tk].ToUpperInvariant() + "  ·  " + me.Stash[tk]));
+                foreach (var it in items)
+                {
+                    int tool = it.Key >= 100 ? 3 : it.Key;
+                    bool on = cur == tool && (tool != 3 || it.Key - 100 == expTrapKind);
+                    var r = new Rect(x, y, w, 26f);
+                    if (DkKey(r, it.Value, on, calm, size: 12, rawSize: true))
+                    {
+                        pick = tool;
+                        if (tool == 3) expTrapKind = it.Key - 100;
+                    }
+                    if (TipHover(r))
+                    {
+                        string tt, tp;
+                        string[] st;
+                        BuildToolHelp(tool, out tt, out st, out tp);
+                        TipStart(r, tt, CrtStyle.Ink);
+                        for (int si = 0; si < st.Length; si++)
+                            TipAdd((si + 1) + "  " + st[si], 12, Ui.Text);
+                        TipAdd(tp, 11, Ui.Muted);
+                    }
+                    y += 30f;
+                }
+                y += 6f;
+            }
+            if (pick == 3 && (me == null || me.Stash[expTrapKind] <= 0))  // (no trap of the remembered kind: the first one held, else the gate)
+            {
+                pick = 2;
+                for (int tk = 1; me != null && tk < Market.Count; tk++)
+                    if (me.Stash[tk] > 0) { expTrapKind = tk; pick = 3; break; }
+            }
+            if (pick >= 0 && pick != cur || pick == 3)
             {
                 expLinkMode = pick == 1;
                 expGateMode = pick == 2;
                 expTrapMode = pick == 3;
                 expDragging = false;
                 expA = expB = V2.Zero;
-            }
-            y += ((shown.Count + 1) / 2) * (th + gap) + 4f;
-            if (expTrapMode && game.Me != null)  // the traps in your stash: pick which one a click places
-            {
-                for (int tk = 1; tk < Market.Count; tk++)
-                {
-                    if (DkKey(new Rect(x, y, w, 26f), Market.Names[tk].ToUpperInvariant() + "  ·  " + game.Me.Stash[tk], tk == expTrapKind, calm, size: 12, rawSize: true))
-                        expTrapKind = tk;
-                    y += 30f;
-                }
-                y += 4f;
+                if (pick != 0) constructLast = pick;
             }
             if (game.RoomTokens.Count > 0)
             {
@@ -825,6 +843,8 @@ namespace Arena
             CrtKit.Frame(new Rect(x, y - 2f, w, 1f), 1f, new Color(1f, 1f, 1f, 0.08f));
             return y;
         }
+
+        int constructLast = 2;  // the Constructables tab opens on the last one used (BuildTool's numbers: 1 teleporter, 2 gate, 3 trap)
 
         /// The map's KEY in its top-left corner: hover it for what the colours on the map are.
         void DrawMapKey(Rect r, bool calm)
