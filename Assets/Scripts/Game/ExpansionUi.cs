@@ -639,10 +639,7 @@ namespace Arena
                 DkSub(panel, CrtStyle.Surface(new Color(0.02f, 0.05f, 0.12f)).WithAlpha(0.6f));
                 float py = DrawBuildWallet(panel, pending);  // your vectors on top, then the tabs, then the tool's title
                 py = DrawBuildTools(new Rect(panel.x, py, panel.width, panel.yMax - py), calm);
-                if (gridMode)  // (the Rooms tab has no title: its pieces speak for themselves)
-                    py += 8f;
-                else
-                    py = DrawBuildPanelTop(new Rect(panel.x, py, panel.width, panel.yMax - py));
+                py += 8f;  // (no title: the tabs and the picked row name the tool)
                 if (!lineInk.Equals(Ui.Muted) && !string.IsNullOrEmpty(line))  // (the standing hints are hover tips now: only live feedback shows here)
                 {
                     DkSub(new Rect(panel.x + 10f, py, panel.width - 20f, 74f), new Color(0f, 0f, 0f, 0.35f));
@@ -947,18 +944,6 @@ namespace Arena
             y += 30f;
             CrtKit.Frame(new Rect(x, y - 8f, w, 1f), 1f, new Color(1f, 1f, 1f, 0.08f));
             return y - 6f;
-        }
-
-        /// Under the tabs: the tool's name, typing in. Returns where the panel's next part goes.
-        float DrawBuildPanelTop(Rect p)
-        {
-            float x = p.x + 14f, w = p.width - 28f, y = p.y + 10f;
-            string title, tip;
-            string[] steps;
-            BuildToolHelp(BuildTool, out title, out steps, out tip);
-            CrtUi.Text(new Rect(x, y, w, 26f), TypedTitle(title), 20, CrtStyle.Ink, TextAnchor.MiddleLeft, true, FxCalm);  // typing in (BuildMotion.cs)
-            y += 32f;
-            return y + 4f;
         }
 
         /// The build tool in use: 0 pieces, 1 teleporter, 2 gate, 3 trap.
