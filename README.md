@@ -1927,8 +1927,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   - **Relic Gauntlet** (a hallway behind a mystery door, 40%): a line of 3 cells with a faction relic on a pedestal in the middle and a chest at the far end. The outer cells have void pits, wall turrets and moving lasers (two sweeping rails, then a spinner); a laser hurts and the middle cell is safe. Each laser tapers to a point at both ends (the thin tips only hurt right on the line) and goes off for 2 s in every 7 (the rails and the spinner half a cycle apart, so one is always on): off, it leaves a faint red ghost of its path and flickers back as a thread for its last 0.7 s.
   - **Surprise and breach rooms** (Grid): a boss's surprise room is a 4-cell piece on the lattice (an L, a T or a square), a breach's Stash is the one cell behind it, and the gold breach's room and the Engineer's Breach land on the lattice too.
   - **Mini-bosses**: each boss cycle, from its fifth wave (in the Campaign and Quick Play), a sealed two-cell mini-boss room waits on the grid, one cell out from the map. Build a piece into the cell between to open it, then walk in to wake the coming boss's faction mini-boss (as before: the room locks, beat it for a prize pick).
-- **Building rounds**: every cleared wave opens a round. Once your card picks are done, the build map opens by itself (while you hold pieces) under a
-  **BUILD NOW?** box: **Yes** (Y) keeps you on the map, **No** (N or Esc) goes to the wave report and keeps your pieces. **Build** reopens the map any time in the
+- **Building rounds**: every cleared wave opens a round. The build map never opens by itself: **Build** opens it any time in the
   break (**Build** on the card or the top-left chip, or the report's **Build** tab or build panel); the countdown never waits for it, and Auto-ready waits while
   the build map is open. Place pieces from your hand on the map (above: **Grid**); everything you place is **built the moment you place it**, any number a round.
   **Done building** closes the window and goes back to the report (or to the bar, when you opened it from there). Nothing is built mid-wave.
@@ -2435,7 +2434,7 @@ small **card** under you: **Wave report** (opens the full report below), **Build
 hand, locked without a building round), **Ready** (Y works anywhere; "Auto" while Auto-ready has you), the **Auto-ready** switch, the
 status ("2 / 3 READY", "WAVE 5 IN 12") with a dot per player (filled once they're ready) and a countdown line. Its **–** key
 minimizes it to a **chip in the top-left corner** (the title, the dots, **Build** and **Ready**, the status under it); click the
-chip or **Open** to bring the card back. Then the build map under **BUILD NOW?** (in a building round, while you hold pieces).
+chip or **Open** to bring the card back.
 The full report is a **Wave n cleared** box: a dark blue CRT screen like the menus',
 its title gold after a boss. It shows the wave's **clear time** and **score**, a row per player with **kills, damage
 dealt and damage taken** for that wave, and **awards**: **Untouched** (took no damage), **Reviver** (stood a teammate up),

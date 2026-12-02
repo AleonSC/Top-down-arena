@@ -25,8 +25,6 @@ namespace Arena
         bool wcMinWas;                // minimized last frame (the fly between the card and the chip)
         float wcFlyAt = -1f;          // when that fly began
 
-        /// This break's banner has docked into the card (the build map's BUILD NOW? waits for it).
-        bool WcIntroDone => wcIntroWave == game.Wave && (FxCalm || Time.unscaledTime - wcIntroAt >= WcDockAt + WcDockLen);
 
         string WcTitle() => game.BossNow ? "BOSS CLEARED" : "WAVE " + game.ShownWave + " CLEARED";
 
