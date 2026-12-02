@@ -3389,6 +3389,20 @@ static partial class Shot {
         if (xsp.HasValue) { xg.Expanded.AddRange(xsp.Value.Rooms); xg.SurpriseKind = xsp.Value.Rooms[0].Surprise; xg.SurpriseWave = xg.Wave; xg.SurpriseAge = float.Parse(Environment.GetEnvironmentVariable("SURPRISEAGE") ?? "0.6"); float sx0 = 1e9f, sy0 = 1e9f, sx1 = -1e9f, sy1 = -1e9f; foreach (var sr in xsp.Value.Rooms) { sx0 = Math.Min(sx0, sr.X); sy0 = Math.Min(sy0, sr.Y); sx1 = Math.Max(sx1, sr.X1); sy1 = Math.Max(sy1, sr.Y1); } int spi = 0; foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = new V2((sx0 + sx1) / 2f + 60f * spi, (sy0 + sy1) / 2f + 220f); spi++; } }
         else Console.Error.WriteLine("surprise room: " + xwhy);
       }
+      string vend = Environment.GetEnvironmentVariable("VENDOR");  // VENDOR=shop|arms|medic (with GRIDCORE=1 EXPANDMAP=0): that vendor cell built off the core, a build round, you in it (ShopPedestalLook.cs; VENDORAT=dx,dy moves you from its middle)
+      if (vend != null) {
+        var vk = vend == "arms" ? RoomKind.Arms : vend == "medic" ? RoomKind.Medic : RoomKind.Shop;
+        var vo = Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono);
+        if (vo.Count > 0) {
+          var vr = vo[0].Rooms[0]; vr.Owner = 1; vr.Kind = vk; xg.Expanded.Add(vr);
+          typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
+          xg.State = MatchState.Intermission; xg.ExpandOpen = true; xg.ShopOpen = true;
+          var vm = new V2(vr.X + vr.W * 0.5f, vr.Y + vr.H * 0.5f);
+          var vat = Environment.GetEnvironmentVariable("VENDORAT");
+          if (vat != null) { var vq = vat.Split(','); vm = vm + new V2(float.Parse(vq[0]), float.Parse(vq[1])); }
+          foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = vm; pl.Vectors = 180; }
+        }
+      }
       if (Environment.GetEnvironmentVariable("GAUNTLET") != null) {  // GAUNTLET=<s> (with GRIDCORE=1 EXPANDMAP=0): the Relic Gauntlet (RelicGauntlet.cs) built on the lattice at laser clock <s>, you in its middle cell (GAUNTLETAT=<0-1800> along it); ZOOM=0.4 sees it whole, GAUNTLETSPOT=<n>
         var gpl = Expansion.PlacementsFor(xg.Expanded, PieceShape.TriI);
         gpl.RemoveAll(q => !Mystery.DoorAtEnd(q.Rooms[0], new MysteryDoor { X = (short)q.SX, Y = (short)q.SY }));

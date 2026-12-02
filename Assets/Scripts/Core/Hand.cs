@@ -5,7 +5,8 @@ namespace Arena
 {
     /// A card code in a player's hand (Docs/GridPieces.md): codes from Expansion.PieceCodeBase up are grid pieces (GridPieces.cs); below it the
     /// service and utility cards, which build one cell. New values go at the end. Box to Chamfer and MiniBoss were the old room cards (retired
-    /// with them, Nov 18): kept so the codes stay the same.
+    /// with them, Nov 18), and BuilderShop and Market (the Builder Shop and Black Market, folded into the shop room and the Arms Dealer, Dec 2):
+    /// kept so the codes stay the same.
     public enum PieceCard : ushort { None, Box, Hall, Ring, Cross, LHall, THall, Chamfer, MiniBoss, BuilderShop, Shop, Market, Arms, Medic }
 
     public static partial class Expansion
@@ -13,15 +14,15 @@ namespace Arena
         public const int HandMax = 6;  // cards a player holds; more are dropped
 
         /// The service cards: each builds one cell with a job (Docs/ArmsDealer.md).
-        public static readonly PieceCard[] ServiceCards = { PieceCard.Shop, PieceCard.Market, PieceCard.Arms, PieceCard.Medic };
+        public static readonly PieceCard[] ServiceCards = { PieceCard.Shop, PieceCard.Arms, PieceCard.Medic };
 
         public const int ServiceCardChance = 5;  // a dropped card (a wave drop, a chest) is a service card 1 in this many times
 
-        public static bool IsServiceCard(PieceCard c) => c == PieceCard.Shop || c == PieceCard.Market || c == PieceCard.Arms || c == PieceCard.Medic;
+        public static bool IsServiceCard(PieceCard c) => c == PieceCard.Shop || c == PieceCard.Arms || c == PieceCard.Medic;
 
-        /// The job of the room a card builds: a service card's shop, Black Market, Arms Dealer or Medic, a Builder Shop card's card shop, else combat.
+        /// The job of the room a card builds: a service card's shop, Arms Dealer or Medic, else combat.
         public static RoomKind CardRoomKind(PieceCard c)
-            => c == PieceCard.Shop ? RoomKind.Shop : c == PieceCard.Market ? RoomKind.BlackMarket : c == PieceCard.Arms ? RoomKind.Arms : c == PieceCard.Medic ? RoomKind.Medic : c == PieceCard.BuilderShop ? RoomKind.Builder : RoomKind.Combat;
+            => c == PieceCard.Shop ? RoomKind.Shop : c == PieceCard.Arms ? RoomKind.Arms : c == PieceCard.Medic ? RoomKind.Medic : RoomKind.Combat;
 
         public static string CardName(PieceCard c)
         {
@@ -30,10 +31,8 @@ namespace Arena
             switch (c)
             {
                 case PieceCard.Shop: return "Shop";
-                case PieceCard.Market: return "Black Market";
                 case PieceCard.Arms: return "Arms Dealer";
                 case PieceCard.Medic: return "Medic";
-                case PieceCard.BuilderShop: return "Builder Shop";
                 default: return "";
             }
         }
@@ -45,26 +44,15 @@ namespace Arena
                 return PieceCardBlurb(c);
             switch (c)
             {
-                case PieceCard.Shop: return "A one-cell shop: upgrade cards for vectors, selling and floor kits. Safe, no enemies spawn in it.";
-                case PieceCard.Market: return "A one-cell Black Market: teleporters and traps for vectors, and services. Safe, no enemies spawn in it.";
-                case PieceCard.Arms: return "A one-cell Arms Dealer: weapon mods for vectors. Safe, no enemies spawn in it.";
+                case PieceCard.Shop: return "A one-cell shop: upgrade cards, piece cards, selling and floor kits for vectors. Safe, no enemies spawn in it.";
+                case PieceCard.Arms: return "A one-cell Arms Dealer: weapon mods, teleporters and traps for vectors. Safe, no enemies spawn in it.";
                 case PieceCard.Medic: return "A one-cell Medic: full heals and revive tokens for vectors. Safe, no enemies spawn in it.";
-                case PieceCard.BuilderShop: return "A utility room: a shop that sells piece cards for vectors, a new shelf each wave, a quarter off.";
                 default: return "";
             }
         }
 
-        /// A card's base price in vectors (the Builder Shop charges three quarters of it, BuilderShop.cs).
-        public static int CardPrice(PieceCard c)
-        {
-            if (IsShapePieceCard(c))
-                return PieceCardPrice(c);
-            switch (c)
-            {
-                case PieceCard.BuilderShop: return 36;
-                default: return 30;  // (a service card: no shop sells one; a price for completeness)
-            }
-        }
+        /// A card's base price in vectors (the shop room charges three quarters of it, BuilderShop.cs).
+        public static int CardPrice(PieceCard c) => IsShapePieceCard(c) ? PieceCardPrice(c) : 30;  // (a service card: no shop sells one; a price for completeness)
     }
 
     public partial class Game

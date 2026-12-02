@@ -139,35 +139,17 @@ namespace Arena
             }
         }
 
-        /// A Black Market room is on the connected map.
-        public bool HasBlackMarketRoom
-        {
-            get
-            {
-                foreach (var a in ExpansionWorld.Areas)
-                    if (a.Kind == Arena.RoomKind.BlackMarket && !a.Sealed)
-                        return true;
-                return false;
-            }
-        }
-
-        /// The Expanding arena has a shop or Black Market you can walk into: kills drop gold, the shop opens in each intermission without holding the
+        /// The Expanding arena has a vendor room (shop, Arms Dealer, Medic) you can walk into: kills drop gold, the shop opens in each intermission without holding the
         /// countdown, your gold and shelf are kept between waves, and what you can do depends on the room you stand in.
-        public bool ServiceRooms => ExpandingOn && (HasShopRoom || HasBlackMarketRoom || HasArmsRoom || HasMedicRoom);
+        public bool ServiceRooms => ExpandingOn && (HasShopRoom || HasArmsRoom || HasMedicRoom);
 
         /// The shop is open and the wave has to wait for it (the Bazaar shop; the room shops never hold the countdown).
         public bool ShopBlocksWave => ShopOpen && !ServiceRooms;
 
-        public bool InBlackMarketRoom(Player p)
-        {
-            var a = ExpandedAreaAt(p.Disp);
-            return a.HasValue && a.Value.Kind == Arena.RoomKind.BlackMarket;
-        }
+        public bool InServiceRoom(Player p) => InShopRoom(p) || InArmsRoom(p) || InMedicRoom(p);
 
-        public bool InServiceRoom(Player p) => InShopRoom(p) || InBlackMarketRoom(p) || InArmsRoom(p) || InMedicRoom(p);
-
-        /// In a room shop, upgrades and Add stock are bought in the shop room, buildables only at the Black Market (Docs/BlackMarket.md), mods at the
-        /// Arms Dealer, heals and revive tokens only at the Medic, and the other services (sell, Floor kit, vectors) in the shop room: each vendor sells its own wares only.
+        /// In a room shop, upgrades, Add stock and piece cards are bought in the shop room, mods and buildables at the Arms
+        /// Dealer (Docs/ArmsDealer.md), heals and revive tokens only at the Medic, and the other services (sell, Floor kit, vectors) in the shop room: each vendor sells its own wares only.
         bool ServiceAllowed(Player p, ShopAction action)
         {
             if (!ServiceRooms)
@@ -184,7 +166,7 @@ namespace Arena
                 case ShopAction.RoomKit:
                     return InShopRoom(p);
                 case ShopAction.BuyBuild:
-                    return InBlackMarketRoom(p);
+                    return InArmsRoom(p);
                 case ShopAction.BuyCard:
                     return false;  // (retired: the Black Market no longer sells cards)
                 case ShopAction.BuyMod:
@@ -550,7 +532,7 @@ namespace Arena
             string why;
             if (p.Stash[(int)BuildKind.Teleporter] == 0)
             {
-                DoLog("portal refused (no teleporter in your stash: buy one at the Black Market)");
+                DoLog("portal refused (no teleporter in your stash: buy one at the Arms Dealer)");
                 return;
             }
             if (!Expansion.LinkFits(ExpansionWorld, Links.Count, l, out why))

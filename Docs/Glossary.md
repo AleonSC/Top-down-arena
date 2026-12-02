@@ -119,16 +119,16 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **cell variant** | another version of a cell layout (the pit variants so far) a plain Combat cell may roll | `CellPlan.Variant`, `CellVariants.cs` |
 | **pit** | a void in a cell's floor: enemies shoved in die, players lose 15% HP and climb out | `World.Pits`, `Pits.cs` |
 | **shape** | the 1-4 cell polyomino: Mono, Domino, ... TetL | `PieceShape` |
-| **piece card** | what sits in your hand: a shape plus its modifiers; the service ones (Shop, Black Market, Arms Dealer, Builder Shop) are one cell. "Piece" on its own is the shape on the map. | `PieceCard`, `GridPieces.cs` |
+| **piece card** | what sits in your hand: a shape plus its modifiers; the service ones (Shop, Arms Dealer, Medic) are one cell. "Piece" on its own is the shape on the map. | `PieceCard`, `GridPieces.cs` |
 | **modifier** | something a shape piece card carries, rolled when it is offered: a floor (the room's ground), combat (enemies inside) or loot (a guaranteed chest kind) or one-way (all its doors but one one way); a card can carry several | `PieceMod`, `PieceMods.cs` |
 | **placement** | one legal spot and turn for a piece card, at a door spot | `Placement`, `PlacementsFor` |
 | **piece chest** | the orange chest that gives every player a piece card | `ChestKind.Piece` |
-| **Builder Shop** | the only place piece cards are bought, with vectors | `BuilderShop` |
+| **shop room** | the vendor room for upgrades, services and piece cards (the only place piece cards are bought, with vectors; the Builder Shop was folded in, Dec 2) | `RoomKind.Shop`, `BuilderShop.cs` |
 | **vectors** | the one currency, in every mode: shops, services, building; no cap. Never "gold" for money (gold and coins were folded in, Docs/OneCurrency.md) | `Player.Vectors` |
 | **vector pickup** | a vector drop on the floor (kills, chests, bonus loot); never "coin" | `Coin`, `Coins.cs` |
 | **Vector chest** | the cyan chest that bursts into vector pickups; it took the Gold chest in | `ChestKind.Vector` |
 | **Vectors instead** | the level-up key that skips the cards for vectors | `VectorsInsteadAmount` |
-| **Black Market** | sells buildables; never "vendor" | `RoomKind.BlackMarket` |
+| **Arms Dealer** | the vendor room for weapon mods and buildables (it took the Black Market's, Dec 2) | `RoomKind.Arms` |
 | **Constructables** | the build screen's second tab: gates, teleporters and traps (the first tab is **Rooms**: pieces) | `DrawBuildTools` |
 | **card** | never the bare word for a piece card: upgrade cards and milestone cards only | |
 

@@ -73,8 +73,8 @@ namespace Arena
             RoundBackdrop(TNum("shop.dark", ShopDark, 0f, 1f));  // (RoundWindows.cs; UI Editor: "shop.*")
             const float x0 = 36f, areaW = W - 72f;
 
-            // The room shops: upgrades in the shop room, buildables at the Black Market, mods at the Arms Dealer, heals and revives at the Medic (SvcAllowed).
-            bool atShop = !game.ServiceRooms || game.InShopRoom(me), atBlackMarket = !game.ServiceRooms || game.InBlackMarketRoom(me);
+            // The room shops: upgrades in the shop room, mods and buildables at the Arms Dealer, heals and revives at the Medic (SvcAllowed).
+            bool atShop = !game.ServiceRooms || game.InShopRoom(me), atBlackMarket = !game.ServiceRooms || game.InArmsRoom(me);  // (atBlackMarket: where buildables sell, the Arms Dealer since Dec 2)
             bool arms = shopAtArms = game.ServiceRooms && game.InArmsRoom(me);  // the Arms Dealer: every weapon mod for gold (Docs/ArmsDealer.md)
             bool medic = shopAtMedic = game.ServiceRooms && game.InMedicRoom(me);  // the Medic: heals and revive tokens (Medic.cs)
             bool market = game.ServiceRooms && !atShop && !arms && !medic;  // the Black Market is the Black Market (Docs/BlackMarket.md)

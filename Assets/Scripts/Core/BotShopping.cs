@@ -18,8 +18,8 @@ namespace Arena
             bool hurt = me.Hp < me.MaxHp * 0.6f;
             if (HasMedicRoom && (hurt || !me.ReviveToken && me.Vectors >= RevivePrice + 24))
                 return Arena.RoomKind.Medic;
-            if (HasBlackMarketRoom && BotWantsTurret(me))
-                return Arena.RoomKind.BlackMarket;
+            if (HasArmsRoom && BotWantsTurret(me))
+                return Arena.RoomKind.Arms;
             if (HasShopRoom)
                 for (int i = 0; i < ShelfCount(me); i++)
                     if (me.Shelf[i] >= 0 && !Sold(me, i) && Price(me.Shelf[i]) <= me.Vectors && Upgrades.Available(me.Shelf[i], OfferFor(me))

@@ -1,7 +1,7 @@
 namespace Arena
 {
     /// The Medic: a tiny service room (RoomKind.Medic, from its service card or a mystery door) and the only room shop that sells a full
-    /// heal and a revive token (Shop.cs: HealPrice, RevivePrice) while the room shops are open. The shop room, the Black Market and the
+    /// heal and a revive token (Shop.cs: HealPrice, RevivePrice) while the room shops are open. The shop room and the
     /// Arms Dealer don't sell them; the Bazaar's shop (no rooms) still does.
     public partial class Game
     {

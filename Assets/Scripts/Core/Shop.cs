@@ -255,7 +255,7 @@ namespace Arena
                     p.Vectors -= RoomKitPrice;
                     GrantRoomToken(Expansion.FloorToken(expandSeed, Wave * 7 + id, Expanded, RoomTokens));
                     break;
-                case ShopAction.BuyBuild:  // the Black Market sells something to build into the buyer's stash (Market.cs)
+                case ShopAction.BuyBuild:  // the Arms Dealer sells something to build into the buyer's stash (Market.cs)
                     if (!shopping || !ExpandingOn || !Market.Valid(arg) || p.Vectors < Market.Prices[arg] || p.Stash[arg] >= Market.StashMax)
                         return;
                     p.Vectors -= Market.Prices[arg];
@@ -434,8 +434,8 @@ namespace Arena
                 }
             }
             int mod = ExpandingOn && InArmsRoom(me) ? BotModPick(me) : -1;  // the Arms Dealer: the best mod it can pay for (BotShopping.cs)
-            if (ExpandingOn && InBlackMarketRoom(me) && BotWantsTurret(me) && botShopIdle < 2)
-                Shop(ShopAction.BuyBuild, (int)BuildKind.Turret);  // the Black Market: a Turret, placed in the build break
+            if (ExpandingOn && InArmsRoom(me) && BotWantsTurret(me) && botShopIdle < 2)
+                Shop(ShopAction.BuyBuild, (int)BuildKind.Turret);  // the Arms Dealer: a Turret, placed in the build break
             else if (mod >= 0 && botShopIdle < 2)
                 Shop(ShopAction.BuyMod, mod);
             else if (best >= 0 && botShopIdle < 2)

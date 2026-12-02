@@ -31,7 +31,7 @@ namespace Arena
         public abstract string Name(int value);
         /// A clause for the card's tip, after "with": "Burning Grounds ground: ...", "enemies waiting inside".
         public abstract string Blurb(int value);
-        /// What it adds to the Builder Shop price of the card, in vectors.
+        /// What it adds to the shop room's price of the card, in vectors.
         public virtual int Price(int value) => 8;
         /// Puts the modifier on one of the rooms the piece builds (its kind, floor, ...).
         public virtual ExpansionRoom ApplyRoom(ExpansionRoom q, int value) => q;
@@ -210,7 +210,7 @@ namespace Arena
             return sb.ToString();
         }
 
-        /// What the modifiers add to a card's Builder Shop price.
+        /// What the modifiers add to a card's shop room price.
         public static int Price(int mods)
         {
             int p = 0;

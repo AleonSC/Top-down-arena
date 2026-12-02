@@ -3,13 +3,14 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Pedestal rooms (ShopPedestals.cs): the shop, Black Market, Arms Dealer and Medic have no stall and no screen. A runner from the door(s),
+    /// Pedestal rooms (ShopPedestals.cs): the shop, Arms Dealer and Medic have no stall and no screen. A runner from the door,
     /// a lit strip along each pedestal wall with lanterns between the pedestals, and the wares on stone plinths lit in their colour with the
-    /// item turning over each; the one you stand at lights up. The shop: your shelf's unsold cards on one wall, Add stock, Sell, Vector pack and
-    /// Floor kit on the other; the Black Market its four buildables; the Arms Dealer every weapon mod; the Medic a full heal and a revive token.
+    /// item turning over each; the one you stand at lights up. The shop: your shelf's unsold cards on one side wall, Add stock, Sell and
+    /// Floor kit on the other, and the wave's piece cards (BuilderShop.cs) on the wall facing the door; the Arms Dealer every weapon mod and the
+    /// four buildables; the Medic a full heal and a revive token.
     /// HUD (DrawPedestalTags): a coin price by each, and the nearest one's name, what it does and the Interact key (TickPedestalKey buys it;
     /// Sell opens the sell list, ShopUi.cs DrawSellUpgrade).
-    /// Preview: GRIDCORE=1 EXPANDMAP=0 CARDROOM=shop|market|arms|medic CARDABOVE=1 SHOPGOLD=90 ZOOM=0.9 shot.sh x hud 1 0 1 (CARDDX/CARDDY=<px>: stand there).
+    /// Preview: GRIDCORE=1 EXPANDMAP=0 VENDOR=shop|arms|medic shot.sh x hud (VENDORAT=dx,dy: stand that far from its middle).
     public partial class ArenaApp
     {
         static readonly int[] PedestalServices = { 0, 1, 4 };  // Add stock, Sell upgrade, Floor kit (ShopUi.cs service ids; the last drops first in a small room)
@@ -24,11 +25,13 @@ namespace Arena
             public string[] Rows;              // its pixel icon, or null (a buildable: Build >= 0 draws its glyph)
             public Rgba Ink;
             public string Name, Desc;
-            public int Price, Slot, Service, Build, Mod;  // Slot: a shelf slot; Service: a ShopUi service id; Build: a BuildKind; Mod: an upgrade id (-1 when not)
+            public int Price, Slot, Service, Build, Mod, Piece;  // Slot: a shelf slot; Service: a ShopUi service id; Build: a BuildKind; Mod: an upgrade id; Piece: a piece card offer (-1 when not)
+            public PieceCard Card;             // a piece card ware's card
             public bool Empty, Used;           // Empty: nothing on it; Used: can't be had now (maxed, nothing to sell, can't take it)
+            public string Why;                 // a piece card ware that can't be had: why (BuilderRefusal), else null
         }
 
-        static Rgba VendorInk(RoomKind k) => k == RoomKind.BlackMarket ? BlackMarketInk : k == RoomKind.Arms ? ArmsInk : k == RoomKind.Medic ? MedicInk : ShopInk;
+        static Rgba VendorInk(RoomKind k) => k == RoomKind.Arms ? ArmsInk : k == RoomKind.Medic ? MedicInk : ShopInk;
         static Rgba VendorDeep(RoomKind k) => k == RoomKind.Shop ? StallDeep : VendorInk(k).Darkened(0.4f);
 
         /// This player's pedestal room, if they stand in one.
@@ -47,7 +50,7 @@ namespace Arena
 
         bool InPedestalShop(Player me) => game.ServiceRooms && PedestalShopOf(me).HasValue;
 
-        static ShopWare NoWare() => new ShopWare { Slot = -1, Service = -1, Build = -1, Mod = -1 };
+        static ShopWare NoWare() => new ShopWare { Slot = -1, Service = -1, Build = -1, Mod = -1, Piece = -1 };
 
         /// The door walls of a pedestal room (the walls without pedestals).
         static byte DoorWalls(RoomArea a) => (byte)(15 & ~a.PedestalWalls);
@@ -121,6 +124,9 @@ namespace Arena
             if (a.Kind == RoomKind.Shop)
             {
                 var walls = ShopPedestals.Walls(a);
+                byte doors = DoorWalls(a), far = 0;
+                if (walls.Count == 3 && walls.Remove(OppositeWall(doors)))
+                    far = OppositeWall(doors);  // (the wall facing the door: the piece cards; the side walls: the shelf and the services)
                 var cards = walls.Count > 0 ? ShopPedestals.Spots(a, walls[0]) : NoSpots;
                 int slot = 0, shelf = me != null ? Game.ShelfCount(me) : 0;
                 for (int i = 0; i < cards.Length; i++)
@@ -145,20 +151,26 @@ namespace Arena
                 var svc = walls.Count > 1 ? ShopPedestals.Spots(a, walls[1]) : NoSpots;
                 for (int i = 0; i < svc.Length && i < PedestalServices.Length; i++)
                     res.Add(ServiceWare(me, PedestalServices[i], svc[i], walls[1]));
+                var pieces = far != 0 ? ShopPedestals.Spots(a, far) : NoSpots;
+                var offers = pieces.Length > 0 ? game.BuilderCards : null;
+                for (int i = 0; i < pieces.Length && i < Expansion.BuilderOfferCount && i < offers.Length; i++)
+                {
+                    var card = offers[i];
+                    var w = NoWare();
+                    w.At = pieces[i]; w.Wall = far; w.Piece = i; w.Card = card; w.Ink = CardColor(card);
+                    w.Name = Expansion.CardName(card); w.Desc = Expansion.CardBlurb(card);
+                    w.Price = Expansion.BuilderPrice(card);
+                    string why = me != null ? game.BuilderRefusal(me, i) : "Closed";
+                    w.Used = why != null && why != "Not enough vectors"; w.Why = w.Used ? why : null;
+                    res.Add(w);
+                }
                 return res;
             }
             var items = waresItems;
             items.Clear();
-            if (a.Kind == RoomKind.BlackMarket)
-                for (int k = 0; k < Market.Count; k++)
-                {
-                    var w = NoWare();
-                    w.Build = k; w.Ink = BlackMarketInk; w.Name = BuildNames[Mathf.Min(k, BuildNames.Length - 1)]; w.Desc = BuildBlurbs[Mathf.Min(k, BuildBlurbs.Length - 1)];
-                    w.Price = Market.Prices[k]; w.Used = me == null || me.Stash[k] >= Market.StashMax;
-                    items.Add(w);
-                }
-            else if (a.Kind == RoomKind.Arms)
-                foreach (int id in Game.ModIds)
+            if (a.Kind == RoomKind.Arms)
+            {
+                foreach (int id in Game.ModIds)  // every weapon mod, then the buildables (the Black Market's until Dec 2)
                 {
                     if (!Game.ModFits(me, id))
                         continue;
@@ -168,6 +180,14 @@ namespace Arena
                     w.Price = me != null ? Game.RoomTypePrice(me, id) : 0; w.Used = me == null || !Upgrades.Available(id, game.OfferFor(me));
                     items.Add(w);
                 }
+                for (int k = 0; k < Market.Count; k++)
+                {
+                    var w = NoWare();
+                    w.Build = k; w.Ink = BlackMarketInk; w.Name = BuildNames[Mathf.Min(k, BuildNames.Length - 1)]; w.Desc = BuildBlurbs[Mathf.Min(k, BuildBlurbs.Length - 1)];
+                    w.Price = Market.Prices[k]; w.Used = me == null || me.Stash[k] >= Market.StashMax;
+                    items.Add(w);
+                }
+            }
             else if (a.Kind == RoomKind.Medic)
             {
                 items.Add(ServiceWare(me, 2, default(V2), 0));
@@ -303,13 +323,33 @@ namespace Arena
             float turn = Mathf.Max(0.55f, Mathf.Abs(Mathf.Cos(t * 0.6f)));
             if (it.Build >= 0)
                 BuildGlyphGl((BuildKind)it.Build, at, 0.68f * k * turn, k * 0.8f, col);
+            else if (it.Piece >= 0)
+                PieceGlyphGl(it.Card, at, k * turn, k, col);
             else
                 DrawIconGl(it.Rows, at, 32f * k, turn);
             if (it.Used || !open)
                 FillRect(at.X - 17f * k, at.Y - 17f * k, 34f * k, 34f * k, new Rgba(0.05f, 0.05f, 0.07f, 0.45f));  // (dimmed: can't be had now)
         }
 
-        /// A Black Market buildable's glyph in the world (ShopUi.cs DrawBuildGlyph's shapes), sx wide by k tall (sx: the turn).
+        /// A piece card's glyph in the world: its cells in its colour, sx wide by k tall (sx: the turn), a ring of light under it when it has modifiers.
+        void PieceGlyphGl(PieceCard card, V2 c, float sx, float k, Rgba ink)
+        {
+            var cells = Expansion.PieceShapeOrients(Expansion.ShapeOfPieceCard(card))[0];
+            var size = Expansion.PieceShapeSize(cells);
+            float u = 42f / Mathf.Max(2, Mathf.Max(size[0], size[1]));
+            float gx = c.X - size[0] * u * sx / 2f, gy = c.Y - size[1] * u * k / 2f;
+            var hot = ink.Mix(new Rgba(1f, 1f, 1f), 0.35f);
+            if (Expansion.PieceCardMods(card) != 0)
+                Arc(c, 22f * k, 1.5f, hot.WithAlpha(0.55f), 20);
+            foreach (var q in cells)
+            {
+                float x = gx + q[0] * u * sx, y = gy + q[1] * u * k;
+                FillRect(x + 1f, y + 1f, u * sx - 2f, u * k - 2f, ink.WithAlpha(0.7f));
+                NodeFrame(x + 1f, y + 1f, u * sx - 2f, u * k - 2f, 1.5f, hot);
+            }
+        }
+
+        /// A buildable's glyph in the world (ShopUi.cs DrawBuildGlyph's shapes), sx wide by k tall (sx: the turn).
         void BuildGlyphGl(BuildKind kind, V2 c, float sx, float k, Rgba ink)
         {
             var hot = ink.Mix(new Rgba(1f, 1f, 1f), 0.4f);
@@ -368,6 +408,8 @@ namespace Arena
                 Ui.Pill(r, new Color(0.08f, 0.06f, 0.02f, 0.85f));
                 if (it.Service == 1)
                     Ui.Label(r, "SELL", 11, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
+                else if (it.Used && it.Piece >= 0)
+                    Ui.Label(r, it.Why == "Hand full" ? "HAND FULL" : "BUILD ROUND", 9, Ui.Muted, TextAnchor.MiddleCenter, true);
                 else if (it.Used)
                     Ui.Label(r, it.Service == 4 ? "FULL" : it.Service == 2 ? "FULL HP" : it.Service == 3 ? "HAVE ONE" : "MAXED", 10, Ui.Muted, TextAnchor.MiddleCenter, true);
                 else
@@ -390,7 +432,7 @@ namespace Arena
             Ui.Label(new Rect(panel.x + 8f, panel.y + 23f, panel.width - 16f, 48f), w.Desc ?? "", 10, Ui.Text, TextAnchor.UpperCenter, false, true);
             string key = Keybinds.KeyName(Keybinds.Get(KeyAction.Interact)).ToUpperInvariant();
             bool can = open && !w.Used && (w.Service == 1 || me.Vectors >= w.Price);
-            string verb = !open ? "OPENS AFTER THE WAVE" : w.Used ? (w.Service == 1 ? "NOTHING TO SELL" : w.Service == 4 ? "KIT SLOTS FULL" : w.Service == 2 ? "YOU'RE AT FULL HEALTH" : w.Service == 3 ? "YOU HAVE ONE" : w.Build >= 0 ? "STASH FULL" : "CAN'T TAKE MORE")
+            string verb = !open ? "OPENS AFTER THE WAVE" : w.Used ? (w.Piece >= 0 ? (w.Why == "Hand full" ? "YOUR HAND IS FULL" : "SOLD IN THE BUILD ROUND") : w.Service == 1 ? "NOTHING TO SELL" : w.Service == 4 ? "KIT SLOTS FULL" : w.Service == 2 ? "YOU'RE AT FULL HEALTH" : w.Service == 3 ? "YOU HAVE ONE" : w.Build >= 0 ? "STASH FULL" : "CAN'T TAKE MORE")
                 : w.Service == 1 ? key + "  SELL" : me.Vectors < w.Price ? "NEED " + (w.Price - me.Vectors) + " MORE VECTORS" : key + "  BUY  ·  " + w.Price;
             var b = new Rect(q.X - 84f, panel.yMax - 24f, 168f, 20f);
             Ui.Pill(b, can ? CrtStyle.Gold : new Color(0f, 0f, 0f, 0.65f));
@@ -420,6 +462,8 @@ namespace Arena
                 game.Shop(ShopAction.BuyBuild, w.Build);
             else if (w.Mod >= 0)
                 game.Shop(ShopAction.BuyMod, w.Mod);
+            else if (w.Piece >= 0)
+                game.BuyBuilderCard(w.Piece);  // (the shop room's piece cards, BuilderShop.cs)
             else if (w.Service == 1)
                 shopSellOpen = true;
             else
