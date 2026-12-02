@@ -141,15 +141,17 @@ namespace Arena
                 SpawnEnemyAt(type, ClampToArena(BackupSpot(e, k, n), 16f), 0.6f, 0);
         }
 
-        /// Host, from HurtEnemy: every hit is one of its CamHits; the last brings it down.
-        float CameraHit(Enemy e)
+        /// Host, from HurtEnemy: every hit is one of its CamHits; the last brings it down (CameraDown, at the kill sweep).
+        /// No spawning here: HurtEnemy runs inside loops over Enemies (FoeQuery.cs), so the backup waits for the death.
+        static float CameraHit(Enemy e) => 1f;
+
+        /// Host, from EnemyDied: a camera shot down calls its last backup and leaves a smoking wreck.
+        void CameraDown(Enemy e)
         {
-            if (e.Hp <= 1f)
-            {
-                CallBackup(e, CamDownCount);
-                BroadcastFx(FxKind.CameraWreck, e.Pos, new Rgba(0.3f, 0.3f, 0.32f), 18f, CamWreckTime, Sfx.BossCrack);
-            }
-            return 1f;
+            if (e.Type != EnemyType.SecurityCamera)
+                return;
+            CallBackup(e, CamDownCount);
+            BroadcastFx(FxKind.CameraWreck, e.Pos, new Rgba(0.3f, 0.3f, 0.32f), 18f, CamWreckTime, Sfx.BossCrack);
         }
 
         public const float CamWreckTime = 600f;  // the wreck smokes on for the rest of the run, near enough

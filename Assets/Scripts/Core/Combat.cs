@@ -1199,6 +1199,7 @@ namespace Arena
             DecoyShatter(e);  // a Duelist's masquerade decoy shot down bursts into a ring (Duelist.cs)
             MummerDied(e);    // a Mummer's copies vanish with it; a copy shot down just puffs (CourtFaction.cs)
             NonShooterDeath(e);  // a Floor Mine (NonShooters.cs, Turnkey.cs)
+            CameraDown(e);  // a Security Camera's last backup and its wreck (SecurityCamera.cs)
             SeededKill(e);  // a Sprite Staff seed in it frees a sprite (KitWeapons.cs)
             SpreadVenom(e);  // Poison Dart's venom jumps to the enemies around it (PoisonDart.cs)
             ReturnNeedles(e);  // Bloodletting needles in it fly back to heal (AcupunctureNeedles.cs)
