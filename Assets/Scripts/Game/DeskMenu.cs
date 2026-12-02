@@ -188,8 +188,10 @@ namespace Arena
             int size = 20;
             while (size > 14 && Ui.TextWidth(name, size, true) > tw)  // (narrow keys: the name shrinks to fit)
                 size--;
-            Ui.Label(new Rect(tx, k.y + k.height / 2f - 21f, tw, 26f), name, size, Color.Lerp(c.WithAlpha(0.85f), Color.white, l), TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(tx, k.y + k.height / 2f + 3f, tw, 16f), desc, 10, c.WithAlpha(0.55f + 0.4f * l), TextAnchor.MiddleLeft, true);
+            bool one = string.IsNullOrEmpty(desc);  // (no line under it: the name sits in the middle)
+            Ui.Label(new Rect(tx, k.y + k.height / 2f - (one ? 13f : 21f), tw, 26f), name, size, Color.Lerp(c.WithAlpha(0.85f), Color.white, l), TextAnchor.MiddleLeft, true);
+            if (!one)
+                Ui.Label(new Rect(tx, k.y + k.height / 2f + 3f, tw, 16f), desc, 10, c.WithAlpha(0.55f + 0.4f * l), TextAnchor.MiddleLeft, true);
             if (key != null)
             {
                 var kb = new Rect(k.xMax - 40f, k.center.y - 12f, 24f, 24f);
