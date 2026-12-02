@@ -185,9 +185,11 @@ namespace Arena
             return code.Substring(0, g.Index) + esc + code.Substring(g.Index + g.Length);
         }
 
-        /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`).
+        /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`; a file from before Dec 2 holds quarters
+        /// or halves, unfolded into whole rooms here).
         public static string Cores(string code, string edits, out string rest, List<string> folded)
         {
+            bool whole = edits.Contains(CoreLayoutEdits.Whole);
             var keep = new StringBuilder();
             foreach (var line in Lines(edits))
             {
@@ -201,9 +203,17 @@ namespace Arena
                     continue;
                 }
                 var calls = new List<string>();
+                var items = new List<string>();
                 foreach (var p in f[1].Split(';'))
                     if (p.Length > 0)
-                        calls.Add("P(" + string.Join(", ", p.Split(',')) + ")");
+                        items.Add(p);
+                if (!whole)
+                {
+                    var parsed = items.ConvertAll(p => Array.ConvertAll(p.Split(','), v => int.Parse(v.Trim(), System.Globalization.CultureInfo.InvariantCulture)));
+                    items = new List<int[]>(CoreLayouts.Unfold(f[0], parsed.ToArray())).ConvertAll(p => string.Join(",", Array.ConvertAll(p, v => v.ToString())));
+                }
+                foreach (var p in items)
+                    calls.Add("P(" + string.Join(", ", p.Split(',')) + ")");
                 string block = m.Value;
                 string head = block.Substring(0, block.IndexOf("Pieces = new[] {", StringComparison.Ordinal));
                 code = code.Substring(0, m.Index) + head + "Pieces = new[] { " + string.Join(", ", calls) + " } }," + code.Substring(m.Index + m.Length);

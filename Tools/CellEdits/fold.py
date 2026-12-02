@@ -106,6 +106,25 @@ def fold_hub():
 
 
 
+def unfold_core(name, items):
+    W, H = 2400, 1200
+    def flip(p, across_x):
+        q = list(p)
+        if across_x:
+            q[1] = W - p[1] - p[3] if p[0] == 0 else W - p[1]
+        else:
+            q[2] = H - p[2] - p[4] if p[0] == 0 else H - p[2]
+        return q
+    out, seen = [], set()
+    for p in items:
+        both = flip(flip(p, True), False)
+        for q in ([p, both] if name in ('Shattered Plaza', 'Trenches') else [p, flip(p, True), flip(p, False), both]):
+            if tuple(q) not in seen:
+                seen.add(tuple(q))
+                out.append(q)
+    return out
+
+
 def fold_core():
     path = os.path.join(root, 'CoreLayoutEdits.txt')
     if not os.path.exists(path):
@@ -113,7 +132,9 @@ def fold_core():
     cpath = os.path.join(root, 'Assets', 'Scripts', 'Core', 'CoreLayouts.cs')
     code = open(cpath).read()
     keep, folded = [], []
-    for raw in open(path).read().split('\n'):
+    text = open(path).read()
+    whole = '#! whole rooms' in text  # (a file from before Dec 2 holds quarters or halves: unfolded into whole rooms, as CoreLayouts.Unfold does)
+    for raw in text.split('\n'):
         ln = raw.rstrip('\r')
         if not ln or ln.startswith('#!'):
             continue
@@ -123,7 +144,10 @@ def fold_core():
             keep.append(ln)
             print('No core layout named', f[0])
             continue
-        pieces = ', '.join('P(%s)' % ', '.join(p.split(',')) for p in f[1].split(';') if p)
+        items = [[int(v) for v in p.split(',')] for p in f[1].split(';') if p]
+        if not whole:
+            items = unfold_core(f[0], items)
+        pieces = ', '.join('P(%s)' % ', '.join(str(v) for v in p) for p in items)
         block = m.group(0)
         head = block[:block.index('Pieces = new[] {')]
         code = code[:m.start()] + head + 'Pieces = new[] { ' + pieces + ' } },' + code[m.end():]
