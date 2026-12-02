@@ -51,8 +51,8 @@ namespace Arena
             PropHoloCyan = Ink;
         }
 
-        /// How bright the walls, pillars and edge gates draw (1 = full): well under, so the fight reads over them (owner's pick, Nov 2026; previews: WALLGLOW).
-        public static float WallBrightness = 0.45f;
+        /// How bright the walls, pillars and edge gates draw (1 = full): under, so the fight reads over them (owner's pick: 0.45 Nov 2026, 0.65 with the vivid walls Dec 2; previews: WALLGLOW).
+        public static float WallBrightness = 0.65f;
 
         /// How strongly the floor grid and the walls' light on the floor (WallSpillLook.cs) draw: lowered with the Slate walls (Dec 2026) so the floor stays quiet.
         public static float FloorGridAmt = 0.5f, WallSpillAmt = 0.35f;
@@ -163,7 +163,12 @@ namespace Arena
         // The Slate look (owner's pick, Dec 2026; claude.ai artifact "Arena redesign"): a dark slab, and over it a faint
         // hologram in the wall colour (a tint, 1 px scanlines every 4 px on a world-fixed grid, a soft rim inside the edge).
         static readonly Rgba Slate = new Rgba(0.07f, 0.11f, 0.15f);
-        const float WallHoloTint = 0.07f, WallHoloScan = 0.10f, WallHoloRim = 0.06f, WallScanStep = 4f;
+        const float WallScanStep = 4f;
+        /// How much wall colour the slab takes (1 = the first Slate look's faint hologram; 3 = the vivid walls, owner's pick Dec 2; previews: WALLCOLOUR).
+        public static float WallColourAmt = 3f;
+        static float WallHoloTint => 0.07f * WallColourAmt;
+        static float WallHoloScan => 0.10f * WallColourAmt;
+        static float WallHoloRim => 0.06f * WallColourAmt;
 
         /// A wall box's slab and hologram (no outline).
         void SlateSlab(float x, float y, float w, float h, float a)

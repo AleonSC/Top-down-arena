@@ -38,12 +38,22 @@ namespace Arena
         public SetSpawn[] Spawns = new SetSpawn[0];
     }
 
-    /// One set enemy spawn (`CellLayout.Spawns`): `Count` of `Type`, asleep round cell-local (X, Y).
+    /// One set enemy spawn (`CellLayout.Spawns`): `Count` of `Type`, asleep round cell-local (X, Y). A `Basic` spawn has no type of its own:
+    /// it is the faction's basic enemy of the wave the room is built on (`Game.MysteryPackType`), saved as `Basic` (`SetSpawn.BasicName`).
     public struct SetSpawn
     {
+        public const string BasicName = "Basic";
         public EnemyType Type;
         public int X, Y, Count;
-        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; }
+        public bool Basic;
+        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; Basic = false; }
+        public static SetSpawn BasicAt(int x, int y, int count) => new SetSpawn(default(EnemyType), x, y, count) { Basic = true };
+        /// The same spawn at another spot.
+        public SetSpawn At(int x, int y) => new SetSpawn(Type, x, y, Count) { Basic = Basic };
+        /// The same spot with this many.
+        public SetSpawn WithCount(int count) => new SetSpawn(Type, X, Y, count) { Basic = Basic };
+        /// Its name in a save: the enemy's, or `Basic`.
+        public string SaveName => Basic ? BasicName : Type.ToString();
     }
 
     /// The layouts that replace the random obstacles in grid rooms (owner Nov 20): `Pick` seeds one per cell from its place on
@@ -87,6 +97,7 @@ namespace Arena
         static int[] Laser(int x0, int y0, int x1, int y1, int phase, int motion = 0, int amount = 0)
             => motion == 0 ? new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase } : new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase, motion, amount };
         static SetSpawn S(EnemyType type, int x, int y, int count) => new SetSpawn(type, x, y, count);                       // set enemies (`CellLayout.Spawns`)
+        static SetSpawn SBasic(int x, int y, int count) => SetSpawn.BasicAt(x, y, count);                                    // (the faction's basic enemy)
         static int[] Ch(ChestKind kind, int x, int y) => new[] { (int)kind + 1, x, y };                                          // set chests (`CellLayout.Chests`)
 
         public static readonly CellLayout[] All =
@@ -267,7 +278,7 @@ namespace Arena
                 for (int i = 0; i < l.Spawns.Length; i++)
                 {
                     var at = TurnPoint(new[] { l.Spawns[i].X, l.Spawns[i].Y }, k);
-                    t.Spawns[i] = new SetSpawn(l.Spawns[i].Type, at[0], at[1], l.Spawns[i].Count);
+                    t.Spawns[i] = l.Spawns[i].At(at[0], at[1]);
                 }
                 turnedCache[key] = t;
             }
