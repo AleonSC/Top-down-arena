@@ -214,7 +214,7 @@ namespace Arena
                 int fresh = aOld ? d.B : d.A;
                 var a = w.Areas[fresh];
                 V2 inside = a.Contains(d.Pos + d.Across * Mystery.Behind) ? d.Pos + d.Across * Mystery.Behind : d.Pos - d.Across * Mystery.Behind;
-                door = new MysteryDoor { X = (short)Math.Round(d.Pos.X), Y = (short)Math.Round(d.Pos.Y), Vertical = d.Vertical, Price = (short)plan.Price };
+                door = new MysteryDoor { X = (short)Math.Round(d.Pos.X), Y = (short)Math.Round(d.Pos.Y), Vertical = d.Vertical, Price = (short)Math.Min(short.MaxValue, Priced(plan.Price)) };  // (risen with the wave: Shop.cs Priced)
                 behind = inside;
                 return true;
             }
@@ -482,7 +482,7 @@ namespace Arena
                 BroadcastExpansion();
                 return false;
             }
-            int price = plan.Value.Price;
+            int price = MysteryDoors[i].Price;  // (what the door shows: its plan's price as it was rolled, Priced)
             if (price > SpendableVectors(p))
             {
                 DoLog("mystery door refused: needs " + price + " vectors, " + p.Name + " has " + p.Vectors);

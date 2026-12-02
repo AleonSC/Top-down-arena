@@ -1,3 +1,4 @@
+using System.IO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,7 +25,8 @@ static partial class Program
                 if (t.Walls.Any(CellLayouts.InDoorway)) { bad++; Console.WriteLine(tag + "a wall reaches into a doorway"); }
                 foreach (var lo in t.Loot)
                     if (hit(lo[0], lo[1], 20) || Math.Abs(lo[0] - 300) + Math.Abs(lo[1] - 300) < 120) { bad++; Console.WriteLine(tag + "a loot slot is in a wall or on the chest"); }
-                if (t.Loot.Length == 0 || t.Sleepers.Length == 0 || t.Traps.Length == 0) { bad++; Console.WriteLine(tag + "no slots"); }
+                // (set traps stand in for trap slots: the Cell Editor's rule, CellLayoutEdits.ProblemsAt)
+                if (t.Loot.Length == 0 || t.Sleepers.Length == 0 || (t.Traps.Length == 0 && (t.SetTraps == null || t.SetTraps.Length == 0))) { bad++; Console.WriteLine(tag + "no slots"); }
                 foreach (var s in t.Sleepers)
                     if (hit(s[0], s[1], 24)) { bad++; Console.WriteLine(tag + "a sleeper slot is in a wall"); }
                 foreach (var tr in t.Traps)
@@ -374,5 +376,31 @@ static partial class Program
         bool hubs = hub == "public const string Data = \"Cross\\t0,0,10,10\\t\\t\\nIslands\\t\\t\\t\\n\";" && folded.SequenceEqual(new[] { "Cross" });
         Check(cells && round && cores && hubs, "SAVE writes into the code: a cell layout line (every field) replaces its entry, an unknown name stays in the file, every layout folds back the same, core pieces and hub plans too ("
             + cells + "/" + round + "/" + cores + "/" + hubs + ")");
+
+        // The Dec 2 2026 audit's editor fixes.
+        // The real CellLayouts.cs and CoreLayouts.cs: every layout's own line folds back byte for byte (hand comments kept).
+        string realCells = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Replace("\r\n", "\n");
+        var f1 = new List<string>();
+        bool realRound = LayoutFold.Cells(realCells, string.Join("\n", CellLayouts.All.Select(CellLayoutEdits.Line)), out rest, f1) == realCells && rest == "" && f1.Count == CellLayouts.All.Length;
+        string realCores = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CoreLayouts.cs")).Replace("\r\n", "\n");
+        var f2 = new List<string>();
+        bool coreRound = LayoutFold.Cores(realCores, string.Join("\n", CoreLayouts.All.Select(l => CoreLayoutEdits.Line(l.Name, l.Pieces))), out rest, f2) == realCores && rest == "" && f2.Count == CoreLayouts.All.Length;
+        Check(realRound && coreRound, "re-saving every unchanged cell layout and core plan leaves the real code files byte for byte the same (" + realRound + "/" + coreRound + ")");
+        // A core plan with no pieces writes `new int[0][]` (`new[] { }` doesn't compile), and only its own plan changes.
+        string two = "new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new int[0][] },\nnew CoreLayout { Name = \"Other\", Mirror = 1,\n    Pieces = new[] { P(2, 1, 1) } },\n";
+        string emptied = LayoutFold.Cores(two, "Other\t\n", out rest, folded = new List<string>());
+        string ringOnly = LayoutFold.Cores(two, "Ring\t2,5,5\n", out rest, folded);
+        Check(emptied.Contains("Name = \"Other\", Mirror = 1,\n    Pieces = new int[0][] },") && ringOnly.Contains("Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(2, 5, 5) } },") && ringOnly.Contains("Pieces = new[] { P(2, 1, 1) } },"),
+            "an emptied core plan writes new int[0][], and a plan whose pieces were hand-written another way only changes itself");
+        // A brace in a comment or string inside an entry doesn't end it early (or late): the next entry and the array stay.
+        string braced = "            new CellLayout { Name = \"Vault\",  // see {\n                Walls = new int[0][],\n                Sleepers = new int[0][],\n                Traps = new int[0][],\n                Loot = new int[0][] },\n            new CellLayout { Name = \"Hall\",\n                Walls = new int[0][],\n                Sleepers = new int[0][],\n                Traps = new int[0][],\n                Loot = new int[0][] },\n        };\n";
+        string bracedOut = LayoutFold.Cells(braced, "Vault\t1,2,3,4\t\t\t\n", out rest, folded = new List<string>());
+        Check(bracedOut.Contains("W(1, 2, 3, 4)") && bracedOut.Contains("Name = \"Hall\"") && bracedOut.EndsWith("        };\n"), "a brace in a comment inside a layout's entry doesn't make SAVE eat the next one");
+        // A hub line SAVE can't read stays in the edits file (it used to be dropped, and the file deleted).
+        LayoutFold.Hubs("public const string Data = \"Islands\\t\\t\\t\\n\";", "Cross\t0,0,10,10\t\n", out rest, folded = new List<string>());
+        Check(rest == "Cross\t0,0,10,10\t\n" && folded.Count == 0, "a hub edits line SAVE can't read stays in the file");
+        // A UI text with a line separator or a control character still bakes into code that compiles: \uXXXX.
+        string baked = UiEdits.Render("a\u2028b\u0085c\u0001d\t\"e\\\n");
+        Check(baked.Contains("\"a\\u2028b\\u0085c\\u0001d\\t\\\"e\\\\\",") && !baked.Contains("\u2028"), "a UI text's line separators and control characters bake as \\uXXXX escapes");
     }
 }

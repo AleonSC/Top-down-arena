@@ -38,7 +38,7 @@ namespace Arena
         }
 
         /// What this player's next stack of the mod costs (the last price again past the table).
-        public static int RoomTypePrice(Player p, int upgrade) => ModPrices[Math.Min(ModPrices.Length - 1, Upgrades.Count(p.Taken, upgrade))];
+        public int RoomTypePrice(Player p, int upgrade) => Priced(ModPrices[Math.Min(ModPrices.Length - 1, Upgrades.Count(p.Taken, upgrade))]);
 
         /// The map has an open Arms Dealer room.
         public bool HasArmsRoom

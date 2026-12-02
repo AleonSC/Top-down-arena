@@ -9,7 +9,16 @@ using Arena;
 // missing piece is named, with the file it goes in (see "Adding a class" in HANDOFF.md).
 static partial class Program
 {
-    static string ScriptsDir => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "Assets", "Scripts");
+    /// The repo's Assets/Scripts: beside the exe (run.sh builds it in Tools/SimTest), else from the working folder (extras.sh builds
+    /// it in a temp folder but runs from Tools/SimTest).
+    static string ScriptsDir
+    {
+        get
+        {
+            string byExe = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "Assets", "Scripts"));
+            return Directory.Exists(byExe) ? byExe : Path.GetFullPath(Path.Combine(Environment.CurrentDirectory, "..", "..", "Assets", "Scripts"));
+        }
+    }
 
     static string AllSource(string folder) =>
         string.Join("\n", Directory.GetFiles(Path.Combine(ScriptsDir, folder), "*.cs").Select(File.ReadAllText));
