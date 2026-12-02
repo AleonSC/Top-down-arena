@@ -10,7 +10,7 @@ namespace Arena
     public partial class ArenaApp
     {
         // The card's size and place (UI Editor: "wc.card"), and the chip's ("wc.chip").
-        static UiBox WcCardBox => UiTune.Box("wc.card", new UiBox(W / 2f - 250f, 366f, 500f, 168f));
+        static UiBox WcCardBox => UiTune.Box("wc.card", new UiBox(W / 2f - 250f, 326f, 500f, 168f));
         static UiBox WcChipBox => UiTune.Box("wc.chip", new UiBox(16f, 16f, 330f, 84f));
         static float WcChipAlpha => TNum("wc.chip.alpha", 0.6f, 0f, 1f);  // the chip's panel: see-through
         static float WcChipKeyBack => TNum("wc.chip.keyback", 0.88f, 0f, 1f);  // its keys sit on near-solid backs
@@ -25,8 +25,6 @@ namespace Arena
         bool wcMinWas;                // minimized last frame (the fly between the card and the chip)
         float wcFlyAt = -1f;          // when that fly began
 
-        /// This break's banner has docked into the card (the build map's BUILD NOW? waits for it).
-        bool WcIntroDone => wcIntroWave == game.Wave && (FxCalm || Time.unscaledTime - wcIntroAt >= WcDockAt + WcDockLen);
 
         string WcTitle() => game.BossNow ? "BOSS CLEARED" : "WAVE " + game.ShownWave + " CLEARED";
 

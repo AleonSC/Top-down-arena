@@ -23,8 +23,6 @@ namespace Arena
         int wcWave = -1;
         bool wcMin;                   // minimized to the chip in the top-left corner so you can walk to a shop or a chest (until the next break)
         bool wcReport;                // the full wave report is open (Wave report on the card; its Next key goes back to the card)
-        bool wcBuildAsked;            // this break's first look at the build map is done (it opens once, after the card picks, while you hold pieces)
-        bool wcAsk;                   // the build map is up under its BUILD NOW? box (Yes keeps you there, No goes to the report)
         bool wcBackToMin;             // the build window was opened from the minimized chip: closing it goes back there, not to the report
         Rect wcChipHit;               // the chip's rect as last drawn (a click on it isn't a shot)
 
@@ -76,8 +74,7 @@ namespace Arena
             && (ExpandWindowUp || ShopScreenUp(me) || game.ShopOpen && InPedestalShop(me));
 
         /// The break's order (owner, Nov 30 and Dec 2): the card picks first, then the WAVE CLEARED banner docking into the card (Wave report,
-        /// Build, Ready, Auto-ready; minimize sends it to the top-left chip), then the build map under a BUILD NOW? box (while you hold pieces
-        /// in a building round). Build reopens the map
+        /// Build, Ready, Auto-ready; minimize sends it to the top-left chip). The build map never opens by itself (owner, Dec 2): Build opens it
         /// from the card, the report or the chip at any time in the break, and closing it goes back to where you opened it from.
         void TickWcSteps(Player me)
         {
@@ -88,20 +85,8 @@ namespace Arena
                 wcSawBuild = false;
                 wcMin = false;
                 wcReport = false;
-                wcBuildAsked = false;
-                wcAsk = false;
                 wcBackToMin = false;
                 return;
-            }
-            // Once the picks are done (the box would show now): open the build map with its question, once a break.
-            if (!wcBuildAsked && WaveBoxUp(me) && !LaunchHoldsBanner && WcIntroDone)  // (after the WAVE CLEARED banner has docked)
-            {
-                wcBuildAsked = true;
-                if (WcBuildAvail && WcPieces(me) > 0 && !game.Bot && !me.Ready)
-                {
-                    WcOpenBuild();
-                    wcAsk = true;
-                }
             }
             if (expOpen && game.ExpandOpen)
             {
@@ -113,8 +98,7 @@ namespace Arena
             else if (wcSawWindow)
             {
                 wcSawWindow = false;
-                wcAsk = false;
-                wcStep = 0;  // closing the build window (Done building, No, Esc) goes back to the report
+                wcStep = 0;  // closing the build window (Done building, Esc) goes back to the card or the report
                 wcMin = wcBackToMin;  // (or to the chip, when it was opened from there)
             }
         }

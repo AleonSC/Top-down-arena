@@ -143,66 +143,9 @@ namespace Arena
             {
                 if (expModify)
                     DrawExpansionModify(t, calm);
-                else if (wcAsk)
-                {
-                    // The break's first look at the map: the build screen, still, under the BUILD NOW? box (its keys take the input).
-                    TickBuildAskKeys();
-                    bool noHit = Ui.NoHit;
-                    Ui.NoHit = true;
-                    DrawExpansionDraw(t, calm);
-                    Ui.NoHit = noHit;
-                    DrawBuildAsk(calm);
-                }
                 else
                     DrawExpansionDraw(t, calm);
             });
-        }
-
-        /// BUILD NOW?'s keys: Y or Enter builds, N or Esc goes to the report.
-        void TickBuildAskKeys()
-        {
-            var ev = Event.current;
-            if (ev.type != EventType.KeyDown)
-                return;
-            if (ev.keyCode == KeyCode.Y || ev.keyCode == KeyCode.Return || ev.keyCode == KeyCode.KeypadEnter)
-            {
-                wcAsk = false;
-                ev.Use();
-            }
-            else if (ev.keyCode == KeyCode.N || ev.keyCode == KeyCode.Escape)
-            {
-                BuildAskNo();
-                ev.Use();
-            }
-        }
-
-        void BuildAskNo()
-        {
-            wcAsk = false;
-            expDrawing = expDragging = false;
-            expOpen = false;  // (the report comes up: WaveClearedUi.cs)
-        }
-
-        /// The question over the build map at the start of the break: a gold-framed panel, the pieces you hold, Yes / No.
-        void DrawBuildAsk(bool calm)
-        {
-            var me = game.Me;
-            int n = me == null ? 0 : Game.HandCount(me);
-            Ui.Fill(new Rect(0f, 0f, W, H), new Color(0.01f, 0.02f, 0.04f, 0.62f));  // the map dims behind it
-            var r = new Rect(W / 2f - 260f, H / 2f - 112f, 520f, 224f);
-            var g = CrtStyle.Gold;
-            if (!calm)
-                Ui.Glow(r, g, 0.18f + 0.06f * Mathf.Sin(Time.unscaledTime * 3f));
-            LobbyKit.Panel(r);
-            CrtKit.Frame(r, 2f, g.WithAlpha(0.85f));
-            BreakTitle(new Rect(r.x + 28f, r.y + 20f, r.width - 56f, 50f), "BUILD NOW?", 44, g, TextAnchor.MiddleLeft, calm);
-            Ui.Label(new Rect(r.x + 30f, r.y + 76f, r.width - 60f, 22f), "You hold " + n + (n == 1 ? " piece" : " pieces") + "  ·  " + (me == null ? 0 : me.Vectors) + " vectors", 16, Color.white, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(r.x + 30f, r.y + 98f, r.width - 60f, 20f), "Unplaced pieces stay in your hand. Build reopens the map all break.", 12, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
-            float kw = (r.width - 60f - 14f) / 2f, ky = r.yMax - 76f;
-            if (DkKey(new Rect(r.x + 30f, ky, kw, 50f), "YES, BUILD  [Y]", true, calm, size: 20, rawSize: true, accent: g))
-                wcAsk = false;
-            if (DkKey(new Rect(r.x + 44f + kw, ky, kw, 50f), "NO, LATER  [N]", false, calm, size: 20, rawSize: true))
-                BuildAskNo();
         }
 
         /// The CRT window the room kit and draw screens sit in: a blue bezel round one phosphor screen.
@@ -310,8 +253,7 @@ namespace Arena
             float k0 = Mathf.Min(map.width / (hi.X - lo.X), map.height / (hi.Y - lo.Y));
             var ev = Event.current;
             // Zoom: mouse wheel (about the pointer), + / - keys, middle-drag to pan, the buttons under the map; FIT resets.
-            if (wcAsk) { }  // (the map holds still under the BUILD NOW? box)
-            else if (ev.type == EventType.ScrollWheel && map.Contains(ev.mousePosition))
+            if (ev.type == EventType.ScrollWheel && map.Contains(ev.mousePosition))
             {
                 float z0 = expZoom;
                 expZoom = Mathf.Clamp(expZoom * Mathf.Pow(1.2f, -ev.delta.y), 1f, 8f);
@@ -347,7 +289,7 @@ namespace Arena
             if (DkKey(new Rect(map.xMax - 150f, map.yMax - 34f, 40f, 28f), "-", false, calm, size: 18, rawSize: true)) expZoom = Mathf.Max(1f, expZoom / 1.4f);
             if (DkKey(new Rect(map.xMax - 106f, map.yMax - 34f, 40f, 28f), "+", false, calm, size: 18, rawSize: true)) expZoom = Mathf.Min(8f, expZoom * 1.4f);
             if (DkKey(new Rect(map.xMax - 62f, map.yMax - 34f, 56f, 28f), "FIT", false, calm, size: 14, rawSize: true)) expZoom = 1f;
-            bool over = map.Contains(ev.mousePosition) && !wcAsk;  // (not under the BUILD NOW? box)
+            bool over = map.Contains(ev.mousePosition);
             // A mystery door under the mouse: a click opens it, a right click saves it (or lets your save go), from wherever you stand (MysteryDoors.cs, Msg.MysteryBuy).
             int mystHover = -1;
             for (int mi = 0; over && mi < game.MysteryDoors.Count; mi++)
