@@ -61,7 +61,7 @@ namespace Arena
                 return false;
             var save = new RunSave
             {
-                Id = RunId, SavedAt = DateTime.UtcNow, Wave = Hunt != null ? HuntRoute.Step : Wave, BossSlot = BossSlot, LongRun = LongLegs, Leg = Leg, LivesUsed = LivesUsed, Score = Score, Mods = Mods, Diff = Diff.Copy(), Endless = Endless, DevUsed = devTouched,
+                Id = RunId, SavedAt = DateTime.UtcNow, Wave = Hunt != null ? HuntRoute.Step : Wave, BossSlot = BossSlot, LongRun = LongLegs, Leg = Leg, LivesUsed = LivesUsed, Cores = CoresFound, Carriers = coreCarriersSpawned, Score = Score, Mods = Mods, Diff = Diff.Copy(), Endless = Endless, DevUsed = devTouched,
                 RunTime = RunTime, CurrentPath = CurrentPath, PathFrom = PathFrom, PathTo = PathTo, LastPath = lastPath,
             };
             save.Route.AddRange(Route);
@@ -178,6 +178,8 @@ namespace Arena
             Score = save.Score;
             BossSlot = save.BossSlot;
             LivesUsed = save.LivesUsed;  // Checkpoints.cs
+            CoresFound = save.Cores;  // CoreDrops.cs
+            coreCarriersSpawned = save.Carriers;
             Leg = save.LongRun ? save.Leg : 1;
             Endless = save.Endless;
             RunTime = save.RunTime;

@@ -591,7 +591,7 @@ namespace Arena
         V2[] roomTurretPosts = new V2[0];  // the standing turrets, as the last RoomTrapList build left them (every frame builds it: the host's tick, everyone's draw)
         int roomTrapKey = int.MinValue;
         World roomTrapWorld;  // the world the list's turrets were set into (a new world: build it again)
-        readonly Dictionary<int, float> trapCd = new Dictionary<int, float>();
+        readonly Dictionary<long, float> trapCd = new Dictionary<long, float>();  // host: each trap's wait, by place and kind (a list rebuild keeps them)
         readonly HashSet<long> trapWrecks = new HashSet<long>();      // turrets shot to bits this map (synced in Msg.ExpandState)
         readonly Dictionary<long, float> trapHp = new Dictionary<long, float>();  // host: a turret's health left
 
@@ -671,7 +671,6 @@ namespace Arena
                         if (t.Kind == TrapKind.Turret)
                             posts.Add(t.Pos);
                     roomTurretPosts = posts.ToArray();
-                    trapCd.Clear();
                 }
                 return roomTrapList;
             }
@@ -848,6 +847,7 @@ namespace Arena
             trapHpFrac.Clear();
             trapHitAt.Clear();
             trapShots.Clear();  // (full magazines again)
+            trapCd.Clear();
             roomTrapKey = int.MinValue;
         }
 
@@ -862,7 +862,8 @@ namespace Arena
                 var t = traps[i];
                 if (t.Kind == TrapKind.Slow)  // (turrets and spikes work in fog too)
                     continue;
-                trapCd.TryGetValue(i, out float cd);
+                long cdKey = TrapKey(t.Pos) ^ ((long)t.Kind << 58);
+                trapCd.TryGetValue(cdKey, out float cd);
                 cd -= dt;
                 if (t.Kind == TrapKind.Laser)
                 {
@@ -905,7 +906,7 @@ namespace Arena
                         SpendTurretShot(t.Pos);
                     }
                 }
-                trapCd[i] = Math.Max(cd, 0f);
+                trapCd[cdKey] = Math.Max(cd, 0f);
             }
         }
     }
