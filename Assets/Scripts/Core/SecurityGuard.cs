@@ -15,7 +15,7 @@ namespace Arena
     /// It doesn't wait for a shooter's turn (Readability.cs): its magazine is its pacing.
     public partial class Game
     {
-        public const float SecurityWindUp = 0.25f, SecurityEvery = 1.5f, SecurityReload = 2.2f, SecurityRange = 300f, SecurityEngage = 380f,
+        public const float SecurityWindUp = 0.4f, SecurityEvery = 1.5f, SecurityReload = 2.2f, SecurityRange = 300f, SecurityEngage = 380f,
             SecurityTurn = 4f, SecurityBulletSpeed = 340f, SecurityAfterReload = 0.75f, SecurityAimPace = 0.6f, SecurityEase = 0.3f,
             SecurityStrafeMin = 2f, SecurityStrafeMax = 4f;
         public const byte SecurityMag = 7;

@@ -62,28 +62,56 @@ namespace Arena
 
         void DrawGuardBody(Enemy e, V2 pos, float r, Rgba col, float t)
         {
-            V2.Axes(e.Facing, out V2 f, out V2 s);
             float wind, swing, ba = GuardBatonAngle(e, t, out wind, out swing);
+            float face = e.Facing + GuardBodyTwist(e, wind, swing);
+            V2 fwd = V2.FromAngle(e.Facing);
+            if (swing >= 0f)  // a step into the swing
+                pos += fwd * (5f * Mathf.Sin(MathX.Pi * swing));
+            else if (wind > 0f)  // leaning back as it winds up
+                pos -= fwd * (3f * wind);
+            V2.Axes(face, out V2 f, out V2 s);
             V2 bd = V2.FromAngle(ba);
             V2 hand = pos + bd * (r * 1.05f);
             if (e.LarderStage == Game.LarderIdle)  // at its side while walking, out in front as it readies a swing (WardenLook.cs)
                 hand = V2.Lerp(pos + s * (r * 1.0f) + f * (r * 0.95f), hand, GuardReady(e));
             V2 tip = hand + bd * (r * 1.6f);
             var shirt = GuardShirt.Mix(col, 0.12f);
-            OfficerTorso(pos, r, e.Facing, shirt);
+            if (swing >= 0f)  // the stick's blur: fading ghosts back along the way it came
+                for (int g = 1; g <= 3; g++)
+                {
+                    float back = Game.BatonSwingT(e) - g * 0.09f;
+                    if (back < -0.05f)
+                        break;
+                    float side = Game.BatonSide(e), far = Game.BatonHalf + 0.35f, cock = far + GuardCock, k0 = Mathf.Max(0f, back);
+                    float k = GuardSwingEase(k0);
+                    V2 gd = V2.FromAngle(e.Facing + side * (cock - k * (cock + far)));
+                    V2 gh = pos + gd * (r * 1.05f);
+                    Cap(gh, gh + gd * (r * 1.6f), 4f, Rgba.White.WithAlpha(0.5f - g * 0.12f));
+                }
+            OfficerTorso(pos, r, face, shirt);
             OfficerArm(pos - s * r * 0.9f, pos - s * r * 0.85f + f * r * 1.0f, 4.4f, shirt, OfficerSkin);  // the free arm
             OfficerArm(pos + s * r * 0.9f, hand, 4.4f, shirt, OfficerSkin);
             bool sarge = e.Variant == EnemyVariant.Sergeant;
             if (sarge)
                 SergeantChevrons(pos, r, f, s);
-            OfficerCap(pos, r, e.Facing, GuardCap, GuardBadge);
+            OfficerCap(pos, r, e.Facing + (face - e.Facing) * 0.35f, GuardCap, GuardBadge);  // the head turns less than the shoulders
             if (sarge)
                 Arc(pos, r * 0.6f, 1.8f, GuardBadge, 28, 0f, MathX.Pi * 2f);  // the Sergeant's gold cap band
             GuardStick(hand - bd * 4f, tip, 3.6f, GuardBaton);
             GuardStick(hand + bd * 1.5f, hand + bd * 1.5f - bd.Orthogonal() * 6f, 3f, GuardBaton);  // the side handle
             Circle(hand, 3.6f * 0.62f, OfficerSkin, 20);  // the fist round the stick
-            if (wind > 0.6f)
-                Circle(tip, 3.2f, Rgba.White.WithAlpha(0.85f), 12);
+            if (wind > 0f)  // the tip's glint: a ring closing in on it, the swing comes as it shuts
+            {
+                var glint = new Rgba(1f, 0.85f, 0.45f);
+                Arc(tip, 4f + 14f * (1f - wind), 2f, glint.WithAlpha(0.35f + 0.6f * wind), 16, 0f, MathX.Tau);
+                Circle(tip, 2f + 2.2f * wind, Rgba.White.WithAlpha(0.4f + 0.5f * wind), 12);
+                if (wind > 0.6f)  // a star at the top of the wind-up
+                {
+                    float l = 7f * (wind - 0.6f) / 0.4f;
+                    Line(tip - new V2(l, 0f), tip + new V2(l, 0f), 1.6f, Rgba.White.WithAlpha(0.9f));
+                    Line(tip - new V2(0f, l), tip + new V2(0f, l), 1.6f, Rgba.White.WithAlpha(0.9f));
+                }
+            }
         }
 
         /// A Sergeant's rank (EnemyVariants.cs): two gold chevrons on each shoulder, pointing out.
@@ -141,7 +169,11 @@ namespace Arena
             }
             bool low = st == Game.RiotLow;
             float half = low ? r * 0.8f : r * 1.6f, depth = 9f;
-            V2 c = pos + f * (r + (st == Game.RiotLunging ? 11f : 7f)) + (low ? side * (r * 0.7f) : V2.Zero);
+            // winding up it braces: the shield drawn in tight, a shoulder set behind it (trembling once it's set), then
+            // driven out on the lunge
+            float wind = st == Game.RiotWinding ? Mathf.Max(0f, LungeWindT(e, t)) : 0f;
+            float pull = 7f - 8f * wind + (wind > 0.7f ? 1.2f * Mathf.Sin(t * 60f + e.Id) * (wind - 0.7f) / 0.3f : 0f);
+            V2 c = pos + f * (r + (st == Game.RiotLunging ? 13f : pull)) + (low ? side * (r * 0.7f) : V2.Zero);
             // the arms reach to the grips on the shield's back
             for (int k = -1; k <= 1; k += 2)
                 OfficerArm(pos + side * (k * rr * 0.9f), c + side * (k * half * 0.38f) - f * 1f, 4.4f, RiotFatigues, OfficerGlove);
@@ -156,6 +188,14 @@ namespace Arena
             Cap(mid + f * (depth * 0.3f) - side * half, mid + f * (depth * 0.3f) + side * half, 2f, new Rgba(0.92f, 0.96f, 1f, 0.95f));  // the bright front rim
             Cap(mid - side * (half * 0.3f), mid - side * (half * 0.05f), 3f, new Rgba(0.18f, 0.26f, 0.42f, 0.9f));  // the window
             Cap(mid + side * (half * 0.15f), mid + side * (half * 0.55f), 2f, new Rgba(1f, 1f, 1f, 0.55f));
+            if (wind > 0f)  // a glint sweeps along the front rim, the rim heating to white as the bash comes
+            {
+                V2 rim = mid + f * (depth * 0.3f);
+                Cap(rim - side * half, rim + side * half, 2f + 1.5f * wind, Rgba.White.WithAlpha(0.3f + 0.6f * wind));
+                V2 g = rim + side * (half * (1.6f * wind - 0.8f));
+                Circle(g, 2f + 2.5f * wind, Rgba.White.WithAlpha(0.9f), 12);
+                Line(g - f * (6f * wind), g + f * (6f * wind), 1.4f, Rgba.White.WithAlpha(0.85f));
+            }
             for (int k = 0; k < crack * 2; k++)
             {
                 float u = -0.85f + 1.7f * (((e.Id * 37 + k * 61) % 97) / 96f);
