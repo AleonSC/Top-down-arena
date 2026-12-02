@@ -1939,14 +1939,15 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   crossbar: a pocket of cover each side). They stay 2 tiles off doors and corners and off the room's middle, avoid nodes, and
   any obstacle in their way is left out. They block shots and movement like any wall. A narrow strip (3 tiles or less) gets stubs
   from alternate sides that always leave a 1.5-tile lane; a small room gets smaller ones, and plain fins when its design won't fit past a door.
-- **The build screen's layout**: a panel on the left: two tabs, **Rooms** (place pieces from your hand) and **Constructables** (keys **1-2**), the second listing what a click builds: a **Gate**, a **Teleporter** pair while you hold one, and each **trap** kind you hold (it reopens on the last one used),
-  your vectors, the tool's name and live feedback, your hand of pieces, and **Done building** (**Close** outside the break). The map fills the rest (scroll to zoom, middle drag to pan), drawn as the real floor: each room's
+- **The build screen's layout**: a panel on the left: your vectors on top, then two tabs, **Rooms** and **Constructables** (keys **1-2**). **Rooms** shows your pieces on top
+  and your **room kits** below (click one to use it); **Constructables** lists what a click builds: a **Gate**, a **Teleporter** pair while you hold one, and each **trap** kind you hold (it reopens on the last one used).
+  Under them live feedback and **Done building** (**Close** outside the break). The map fills the rest (scroll to zoom, middle drag to pan), drawn as the real floor: each room's
   tile grid, the walls and side walls with their door gaps, and the cover, the lattice's door spots, this wave's breaches, gates and portals;
   hover **KEY** in its top-left corner for what the colours mean. The controls run along the inside of its bottom edge, beside the zoom keys.
 - **The build screen's motion** (still with Reduced effects): it switches on like a tube (a bright line opens up and down), the panel slides
   in, the map prints top-down under a scan bar and your vectors count up. The piece under the mouse glides between door spots with
   marching edges and spins a quarter turn on **R**; a click where it fits nowhere shakes a red cross. The card you play flies from your hand to its
-  spot and the hand closes up behind it; after the slam a ring rolls out, the new door spots pop in one by one and **+1 ROOM** rises. The panel title types in on a tool change; spending vectors rolls the number down, floats **−8** and drains the bar.
+  spot and the hand closes up behind it; after the slam a ring rolls out, the new door spots pop in one by one and **+1 ROOM** rises. Spending vectors rolls the number down, floats **−8** and drains the bar.
 - **Buying a mystery room from the build map**: hover a mystery door's diamond for its price, click to open it from wherever you stand, or **right click** to save it (right click your
   own saved door to let it go); a saved door carries a lime **SAVED** tag on the build map (**SAVED · YOURS** for your own). Only while the build round is open; the same price, rooms and one-save rule as **F** and **B** by the door.
 - **Room kits**: a one-use modifier the team holds (up to 6; the Build step counts them). Spend one in a building round
