@@ -130,7 +130,7 @@ namespace Arena
 
         /// Every game, for the look: doors that just opened, when (AnimT) and the rooms they added (Game/MysteryDoorLook.cs: the reveal and the Twin Trace).
         public readonly List<MysteryReveal> MysteryOpened = new List<MysteryReveal>();
-        public const float RevealTime = 1.9f;
+        public const float RevealTime = 2.7f;  // (the door, the trace, the Tile build and the warp-in: Game/MysteryDoorLook.cs)
 
         /// Doors that were in `before` and are gone now, with a doorway where they stood, just opened (an expired one leaves only wall);
         /// `roomsFrom`: Expanded.Count before the map changed (the rooms from there on came with the door).

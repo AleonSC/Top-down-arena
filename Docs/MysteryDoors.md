@@ -80,12 +80,17 @@ doors at the combat price of a mid shape so they don't stand out.
 
 - The owner picked the **Hologram** look (of Shutter, Hologram, Vault) and asked for it to stand out from the cyan walls: a dark plate
   hides the wall, a bright magenta-violet field with drifting scan lines over it, corner brackets that reach past the wall, a halo and a
-  white "?"; lime once saved (`DrawMysteryDoor`). Reveal kept as shown: the plate's halves slide into the wall over 0.5 s and a ring goes
-  out (`MysteryOpened`, `NoteOpenedDoors` on every game: a door gone with a doorway where it stood; `DrawMysteryReveal`).
-  Then the **Twin Trace** (owner's pick, Dec 2 2026, artifact "Mystery Room Openings" option A): two violet sparks run round the new
-  rooms' outline from the doorway (0.3-1.3 s), meet in a flash at the far point, and the line cools to the wall colour as the new rooms'
-  own walls fade in (1.3-1.8 s; held back till then by `MysteryWallHides` in LayoutLook.cs). `MysteryReveal` records the rooms the door
-  added (`RoomsFrom`/`RoomsTo`). The room's floor (tint, grid, owner's line) fades in over the trace (`MysteryFloorIn`, RoomsLook.cs). Opening a door or building a
+  white "?"; lime once saved (`DrawMysteryDoor`). The reveal (owner, Dec 2 2026, artifact "Mystery Room Reveal": walls first, then
+  the inside; picks door 2 and inside B), 2.7 s (`Game.RevealTime`): the **Slats** door (0-0.6 s: the brackets clamp in and fade with
+  the "?" and the halo, the plate splits into six slats that fold flat into the wall line, middle first) and a ring out
+  (`MysteryOpened`, `NoteOpenedDoors` on every game: a door gone with a doorway where it stood; `DrawMysteryReveal`).
+  Then the **Twin Trace** (artifact "Mystery Room Openings" option A): two violet sparks run round the new
+  rooms' outline from the doorway (0.35-1.25 s), meet in a flash at the far point, and the line cools to the wall colour as the new rooms'
+  own walls fade in (1.25-1.55 s; held back till then by `MysteryWallHides` in LayoutLook.cs). `MysteryReveal` records the rooms the door
+  added (`RoomsFrom`/`RoomsTo`). Then the **Tile build** (1.35-2.35 s, `DrawTileBuild`): until then the inside (floor, fog, layout,
+  props) is under dark unbuilt 100 px tiles, which flip on in a ripple out from the door, a few bits at a time with a violet outline
+  flash. Last the room's enemies **warp in** (2.25-2.6 s, `MysteryWarp`: a red ring closes on each, a pop and a flash). All of it is
+  drawn by `DrawMysteryInside` (WorldRenderer.cs, after the props, under the bodies). Opening a door or building a
   piece no longer resets `LayoutAge` (host, or client in `ReadExpandState`), so the rest of the map's walls don't rise again; only the
   world first going up, a map reset or a new core layout raises them (bug fix).
 - The hint pill sits over you (it hid the door), with *NEED n MORE* when you can't pay; tags are red when unaffordable.
