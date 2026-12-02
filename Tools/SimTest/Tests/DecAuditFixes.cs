@@ -18,6 +18,7 @@ static partial class Program
         DecAuditHospitalFogTest(dt);
         DecAuditResetTest(dt);
         DecAuditOldSaveTest();
+        DecAuditBalanceTest();
     }
 
     /// 3 players; one leaves on wave 6; the others wipe and retry: the leaver's seat waits, the save keeps 3 seats, the leaver
@@ -145,5 +146,24 @@ static partial class Program
         Console.WriteLine("  old save: hand {0}, rooms {1}", string.Join(",", hand.Select(c => ((PieceCard)c).ToString())), string.Join(",", back.Rooms.Select(r => r.Kind.ToString())));
         Check(hand.SequenceEqual(new[] { (int)PieceCard.Arms, (int)PieceCard.Medic }), "an old save's Black Market card becomes the Arms Dealer's and its Builder Shop card goes");
         Check(back.Rooms.Count == 2 && back.Rooms[0].Kind == RoomKind.Arms && back.Rooms[1].Kind == RoomKind.Shop, "an old save's Black Market and Builder rooms load as the Arms Dealer and the shop");
+    }
+
+    /// The Campaign balance audit's changes: prices rise with the wave in the Expanding arena only, regular kill XP shares out
+    /// the difficulty's enemy count, regular enemies gain health past wave 25, and the Warden and Storm Herald are lighter.
+    static void DecAuditBalanceTest()
+    {
+        var g = new Session().Game;
+        g.Wave = 21;
+        int flat = g.HealPrice;
+        g.Diff.Set(DiffKnob.ArenaExpanding, 1f);
+        bool expanding = g.ExpandingOn;
+        int risen = g.HealPrice;
+        Console.WriteLine("  heal price at wave 21: {0} open arena, {1} Expanding ({2})", flat, risen, expanding);
+        Check(flat == Game.HealBase && (!expanding || risen == (int)Math.Round(Game.HealBase * 2f)), "vector prices rise 5% a wave in the Expanding arena only");
+        float grunt24 = g.SpawnHp(EnemyType.Grunt, 24), grunt25 = g.SpawnHp(EnemyType.Grunt, 25), grunt26 = g.SpawnHp(EnemyType.Grunt, 26);
+        Check(Math.Abs((grunt26 - grunt25) / (grunt25 - grunt24) - (0.15f + Game.LateWaveHp) / 0.15f) < 0.01f, "regular enemies gain health faster past wave 25");
+        float w = g.SpawnHp(EnemyType.Warden, 5), h = g.SpawnHp(EnemyType.StormHerald, 40), l = g.SpawnHp(EnemyType.Lich, 35);
+        Console.WriteLine("  Warden {0:0}, Lich {1:0}, Storm Herald {2:0} ({3:0.00}x the Lich)", w, l, h, h / l);
+        Check(h / l < 2.2f, "the Storm Herald is no longer about 2.8x the Lich's health");
     }
 }

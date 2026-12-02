@@ -101,7 +101,7 @@ namespace Arena
         {
             foreach (int owner in LootOwners())  // (a full copy each)
             {
-                int gold = (int)Math.Round(e.Def.Xp * (e.Elite ? 3 : 1) * VectorsPerXp);  // (not scaled by Pace, unlike the Bazaar's GrantKillVectors: the owner's choice, Nov 2026; this rate felt right in play)
+                int gold = (int)Math.Round(e.Def.Xp * (e.Elite ? 3 : 1) * VectorsPerXp * Pace);  // (a Campaign: half, twice the waves, as the Bazaar's GrantKillVectors; balance audit Dec 2 2026: 3,500-5,400 vectors a player per 10 late waves left nothing to spend them on)
                 int n = 0;
                 while (gold > 0)
                 {

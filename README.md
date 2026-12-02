@@ -1488,7 +1488,7 @@ open on that side. Between surges they come from anywhere. When a wave was held 
 | Wave | Any enemy | What it does |
 |---|---|---|
 | 3-11 | **Hasted mutation** | A regular enemy can carry the Hasted trait (its marker, +40% speed and fire rate) before elites begin: 3% a wave from wave 3, up to 20%; never bosses or spawned children (`Mutations` in `Variety.cs`) |
-| 12+ | **Elites** | Any enemy can spawn with a gold ring: 2.5x health, bigger, worth 3x XP, always drops an orb, and a **trait** shown as a marker over it (two traits from wave 35): **Hasted** (40% faster moving and firing), **Shielded** (a bubble worth 40% of its health that grows back 4 s after it was last hit), **Volatile** (bursts into a ring of 12 shots 0.6 s after it dies), **Splitting** (dies into two Shards, four from a Brute), **Mirrored** (one in four of your shots that hit it bounce back at you), **Commander** (allies within 220 px fire 30% faster). More common each wave |
+| 12+ | **Elites** | Any enemy can spawn with a gold ring: 2.5x health, bigger, worth 2x XP (3x score and vectors), always drops an orb, and a **trait** shown as a marker over it (two traits from wave 35): **Hasted** (40% faster moving and firing), **Shielded** (a bubble worth 40% of its health that grows back 4 s after it was last hit), **Volatile** (bursts into a ring of 12 shots 0.6 s after it dies), **Splitting** (dies into two Shards, four from a Brute), **Mirrored** (one in four of your shots that hit it bounce back at you), **Commander** (allies within 220 px fire 30% faster). More common each wave |
 
 ### Campaign buildup
 
@@ -1750,7 +1750,8 @@ before something telegraphed (lasers, bombers, lightning), a deep thump for slam
 calling in adds and phase changes.
 
 The Campaign has **100 regular waves** with a different boss after every 10th one. The boss is its own fight between wave 10 and 11, wave 20 and 21 and so on: it keeps the wave number of the wave before it (the HUD says BOSS FIGHT, the wave box says BOSS CLEARED) and doesn't use up a wave, so 10 regular waves lead up to each boss. Bosses after wave 40 get extra health (+10% per two waves on
-top of the normal scaling: x2 at wave 60, x4 at wave 100) to keep up with stacked upgrades. Their name, health bar and
+top of the normal scaling: x2 at wave 60, x4 at wave 100) to keep up with stacked upgrades; regular enemies after wave 50
+get +10% of their base health per two waves on top too (x1.3 by wave 100), as their numbers and fire have stopped growing by then. Their name, health bar and
 warnings show at the top. Beat The Eclipse after wave 100 (50 in a run saved before the Campaign) to win; the host can then keep going in **endless** mode (C),
 where the bosses come back around, tougher each time.
 
@@ -1898,7 +1899,8 @@ wave, everyone gets a shop before the boss:
   keys to bring one to the middle, and click the middle one to buy it. **< Back** (or Esc) returns to the categories; the
   two tabs switch between them. Add stock jumps to the new cards.
 - **Your shelf** (rolled for your class): three cards, two upgrades and a legendary (one more upgrade if no legendary is left). Prices by rarity: common
-  16, uncommon 24, rare 40, very rare 64, legendary 112. The shelf never has weapon mods (the Arms Dealer and chests do).
+  16, uncommon 24, rare 40, very rare 64, legendary 112. In the Expanding arena every vector price (shelf, services, Arms Dealer,
+  Medic, piece cards, mystery doors) rises 2.5% a wave after the first: x1.5 at wave 41, x3.45 at wave 100. The shelf never has weapon mods (the Arms Dealer and chests do).
 - **Services:** add stock (two more cards on the shelf, none you already see: an upgrade, then one more upgrade and a
   legendary in turn; 10, then +10 each time, no limit: past 31 cards the oldest bought ones drop off to make room),
   sell an upgrade (pays half its shelf price; one stack, and abilities it gave go too), full heal (16), and a revive token (48; one at a
@@ -2199,7 +2201,8 @@ difficulty), shows as a chip above the wave panel during the run (not on Normal)
 recordings. **Custom** lets the host set every number below with a slider or by typing it in the box beside it
 (percent numbers are typed as percent: `12` is 12%); changing any number turns the difficulty into Custom, starting
 from the preset you had. Each slider has a tick where Normal is, and a value shows red when it's harder than Normal
-and green when it's easier. Hover a number for what it does.
+and green when it's easier. Hover a number for what it does. A regular kill's XP is shared out by the Enemy count, so every
+difficulty reaches each boss at about the same level (bosses pay in full).
 
 | Number | Easy | **Normal** | Hard | Nightmare | Custom range |
 |---|---|---|---|---|---|

@@ -26,7 +26,16 @@ namespace Arena
         public const float VectorsPerXp = 0.12f;        // vectors dropped per point of XP a kill gives (the old 0.3 gold ÷ 2.5)
         public const float VectorToXp = 2.5f;           // XP per leftover vector when the Bazaar closes (the old 1 per gold)
         public const float ShopHostCloseAfter = 60f;    // the host can close the shop for everyone after this long
-        public const int HealPrice = 16, RevivePrice = 48, RoomKitPrice = 80;
+        public const int HealBase = 16, ReviveBase = 48, RoomKitBase = 80;
+        public int HealPrice => Priced(HealBase);
+        public int RevivePrice => Priced(ReviveBase);
+        public int RoomKitPrice => Priced(RoomKitBase);
+
+        /// Vector prices rise with the wave in the Expanding arena (+5% a wave: x3.5 by the last), as kills there pay more as the
+        /// waves grow; elsewhere they stay as listed (balance audit, Dec 2 2026).
+        public const float PricePerWave = 0.05f;
+        public float PriceScale => ExpandingOn ? 1f + PricePerWave * Math.Max(0, Wave - 1) : 1f;
+        public int Priced(int basePrice) => (int)Math.Round(basePrice * PriceScale);
 
         /// One currency (Docs/OneCurrency.md): an old gold amount in vectors (÷ 2.5, rounded; old saves).
         public static int GoldToVectors(int gold) => gold <= 0 ? 0 : (gold * 2 + 2) / 5;
@@ -36,7 +45,9 @@ namespace Arena
         public float ShopT;        // how long it's been open (replicated)
         public readonly List<ShopNotice> ShopNotices = new List<ShopNotice>();  // "Mira gave you 16 vectors" (local)
 
-        public static int Price(int upgrade)
+        public int Price(int upgrade) => Priced(BasePrice(upgrade));
+
+        public static int BasePrice(int upgrade)
         {
             switch (Upgrades.All[upgrade].Rarity)
             {
@@ -49,7 +60,7 @@ namespace Arena
         }
 
         /// Selling a held upgrade at the shop pays half what the shelf charges for it.
-        public static int SellPrice(int upgrade) => Price(upgrade) / 2;
+        public int SellPrice(int upgrade) => Price(upgrade) / 2;
 
         /// "Vectors instead" on a level-up offer: vectors now, scaling with the wave, for taking no card.
         public const int VectorsInsteadBase = 8, VectorsInsteadPerWave = 1;
@@ -63,7 +74,7 @@ namespace Arena
         public bool CanVectorsInstead(Player p) => p != null && p.Offer != null && !p.OfferLegendary && !p.OfferMod && !p.OfferCards && !p.OfferMilestone && !p.OfferPrize && VectorsUseful;
 
         /// Add stock: the price of the next one (10, then +10 each time).
-        public static int RestockPrice(Player p) => 10 + 10 * Math.Min(p.Restocks, 255);
+        public int RestockPrice(Player p) => Priced(10 + 10 * Math.Min(p.Restocks, 255));
 
         /// How many cards are on a player's shelf now: the first stock, plus StockSize per Add stock (MaxShelf at most).
         public static int ShelfCount(Player p) => Math.Max(0, Math.Min(MaxShelf, p.ShelfLen));

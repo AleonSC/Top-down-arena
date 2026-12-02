@@ -78,6 +78,7 @@ static partial class Program
         foreach (var e in g.Enemies.Values) e.Hp = 0f;
         Step(host, dt);
         var me = g.Players[1];
+        me.Xp = 0f;  // (well short of a level: a level-up would reset the bar)
         float xp0 = me.Xp; int lv0 = me.Level;
         var target = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Sniper, new V2(900f, 300f), 0f, 0, false });
         target.Elite = false; target.Hp = 0f; target.LastHitBy = 1;
@@ -418,7 +419,7 @@ static partial class Program
 
         // Buying, healing, a revive token, selling and restocking (as the client, through the host).
         int slot = Array.FindIndex(friend.Shelf, u => u >= 0 && Upgrades.All[u].Grants == AbilityId.None);
-        int bought = friend.Shelf[slot], price = Game.Price(bought), have = Upgrades.Count(friend.Taken, bought);
+        int bought = friend.Shelf[slot], price = g.Price(bought), have = Upgrades.Count(friend.Taken, bought);
         client.Game.Shop(ShopAction.Buy, slot);
         Run(s, dt, 0.3f, null, NoPicks);
         Check(Upgrades.Count(friend.Taken, bought) == have + 1 && friend.Vectors == 1000 - price && Game.Sold(cme, slot), "buying takes the gold and gives the upgrade (" + Upgrades.All[bought].Name + " for " + price + ")");
@@ -430,18 +431,18 @@ static partial class Program
         client.Game.Shop(ShopAction.Heal);
         client.Game.Shop(ShopAction.Revive);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(friend.Hp >= friend.MaxHp && friend.ReviveToken && cme.ReviveToken && friend.Vectors == before - Game.HealPrice - Game.RevivePrice, "full heal and a revive token");
+        Check(friend.Hp >= friend.MaxHp && friend.ReviveToken && cme.ReviveToken && friend.Vectors == before - g.HealPrice - g.RevivePrice, "full heal and a revive token");
         client.Game.Shop(ShopAction.Revive);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(friend.Vectors == before - Game.HealPrice - Game.RevivePrice, "only one revive token at a time");
+        Check(friend.Vectors == before - g.HealPrice - g.RevivePrice, "only one revive token at a time");
         int goldPre = friend.Vectors;
         client.Game.Shop(ShopAction.Sell, bought);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(Upgrades.Count(friend.Taken, bought) == have && friend.Vectors == goldPre + Game.SellPrice(bought) && Game.SellPrice(bought) == price / 2, "selling an upgrade takes one stack away and pays half its shelf price (" + Game.SellPrice(bought) + ")");
+        Check(Upgrades.Count(friend.Taken, bought) == have && friend.Vectors == goldPre + g.SellPrice(bought) && g.SellPrice(bought) == price / 2, "selling an upgrade takes one stack away and pays half its shelf price (" + g.SellPrice(bought) + ")");
         before = friend.Vectors;
         client.Game.Shop(ShopAction.Restock);
         Run(s, dt, 0.3f, null, NoPicks);
-        Check(friend.Restocks == 1 && friend.Vectors == before - 10 && Game.Sold(friend, slot) && Game.RestockPrice(friend) == 20 && Game.ShelfCount(friend) == Game.ShelfSize + Game.StockSize, "Add stock adds two cards and keeps what you bought; the next one costs more");
+        Check(friend.Restocks == 1 && friend.Vectors == before - 10 && Game.Sold(friend, slot) && g.RestockPrice(friend) == 20 && Game.ShelfCount(friend) == Game.ShelfSize + Game.StockSize, "Add stock adds two cards and keeps what you bought; the next one costs more");
         int fresh = 0, dupes = 0;
         for (int i = Game.ShelfSize; i < Game.ShelfSize + Game.StockSize; i++)
         {
@@ -455,7 +456,7 @@ static partial class Program
             client.Game.Shop(ShopAction.Restock);
             Run(s, dt, 0.3f, null, NoPicks);
         }
-        Check(friend.Restocks == 21 && Game.ShelfCount(friend) == Game.MaxShelf && friend.ShelfSold == 0 && Game.ShelfCount(cme) == Game.MaxShelf && Game.RestockPrice(friend) == 10 + 10 * 21,
+        Check(friend.Restocks == 21 && Game.ShelfCount(friend) == Game.MaxShelf && friend.ShelfSold == 0 && Game.ShelfCount(cme) == Game.MaxShelf && g.RestockPrice(friend) == 10 + 10 * 21,
             "Add stock has no limit: past " + Game.MaxShelf + " cards the bought one drops off first (" + friend.Restocks + " adds, " + Game.ShelfCount(friend) + " cards)");
         friend.Vectors = before - 10;
 
