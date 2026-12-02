@@ -36,6 +36,10 @@ namespace Arena
             return l.ToArray();
         }
 
+        /// The outer walls stand just outside the room (owner Dec 2: walls fit the floor grid): each wall line half a wall out,
+        /// so its face is the room's edge and the floor's squares and tiles run whole right up to it.
+        const float Out = Rooms.WallT / 2f;
+
         static World Build()
         {
             return new World
@@ -45,17 +49,17 @@ namespace Arena
                 Doors = new RoomDoor[0],
                 Portals = new[]
                 {
-                    new WorldPortal { A = new V2(0f, H / 2f), B = new V2(W, H / 2f), InA = new V2(1f, 0f), InB = new V2(-1f, 0f), Half = Expansion.LinkHalf },
-                    new WorldPortal { A = new V2(W / 2f, 0f), B = new V2(W / 2f, H), InA = new V2(0f, 1f), InB = new V2(0f, -1f), Half = Expansion.LinkHalf },
+                    new WorldPortal { A = new V2(-Out, H / 2f), B = new V2(W + Out, H / 2f), InA = new V2(1f, 0f), InB = new V2(-1f, 0f), Half = Expansion.LinkHalf },
+                    new WorldPortal { A = new V2(W / 2f, -Out), B = new V2(W / 2f, H + Out), InA = new V2(0f, 1f), InB = new V2(0f, -1f), Half = Expansion.LinkHalf },
                 },
                 Spans = new[]
                 {
-                    new WallSpan(false, 0f, 0f, W), new WallSpan(false, H, 0f, W),
-                    new WallSpan(true, 0f, 0f, H), new WallSpan(true, W, 0f, H),
+                    new WallSpan(false, -Out, -Out, W + Out), new WallSpan(false, H + Out, -Out, W + Out),
+                    new WallSpan(true, -Out, -Out, H + Out), new WallSpan(true, W + Out, -Out, H + Out),
                 },
                 Cover = Cover(),
-                Min = V2.Zero,
-                Max = new V2(W, H),
+                Min = new V2(-Out, -Out),  // (the camera shows the inner half of each wall, as before)
+                Max = new V2(W + Out, H + Out),
             };
         }
     }

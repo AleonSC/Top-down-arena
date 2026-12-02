@@ -49,5 +49,11 @@ static partial class Program
         for (int i = 0; i < Training.KickWalls; i++)
             if (!on(Training.KickPanel(i, Game.Width, Game.Height))) off++;
         Check(off == 0, "the Survival room's walls and the Wall Kick panels sit on the grid (" + off + " off)");
+
+        // The Survival room's outer walls: each inner face on a grid line (the walls stand just outside the room's edges).
+        Func<Solid, bool> faceOn = s => s.HW > s.HH ? line(s.Pos.Y + (s.Pos.Y < SurvivalRoom.H / 2f ? s.HH : -s.HH)) : line(s.Pos.X + (s.Pos.X < SurvivalRoom.W / 2f ? s.HW : -s.HW));
+        var outer = SurvivalRoom.World.Walls();
+        off = outer.Count(s => !faceOn(s));
+        Check(outer.Length > 0 && off == 0, "the Survival room's outer walls: their faces on grid lines (" + outer.Length + " walls, " + off + " off)");
     }
 }
