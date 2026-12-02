@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The "WAVE n CLEARED" box between waves, in the lobby's CRT (look A, "One tube", of Docs/Mockups/crt-wave-cleared.html): one CRT
+    /// The full wave report between waves (opened from the card's Wave report key: WaveClearedCard.cs), in the lobby's CRT (look A, "One tube", of Docs/Mockups/crt-wave-cleared.html): one CRT
     /// tube where the old card was, with the title and the wave's two numbers, a row per player (kills, damage, damage taken, award
     /// tags and a ready mark), a Squad row, the next wave's enemy types and the road to the next boss, and along the bottom the Ready
     /// key (Next: readies you, on every tab), the Auto-ready switch, the status and the countdown. Colours come from CrtStyle.cs (they follow the CRT colour setting);
@@ -16,18 +16,17 @@ namespace Arena
         static float WcH => WcBox.H;
         static float WcY => WcBox.Y;
         int wcStep;                   // the tab: 0 Results, 2 Next wave, 3 Chests (Build isn't a tab of the box: it opens the build window); any order
-        bool wcSawWindow;             // the build window was open last frame (closing it folds the box into the strip)
+        bool wcSawWindow;             // the build window was open last frame (closing it goes back to where it was opened from)
         bool wcSawBuild;              // the build window was opened this break (until then the Build tab pulses and Auto-ready waits)
         int autoReadySent = -1;       // the Auto-ready choice the host was last told (-1: not yet this run)
         float wcBorn = -1f;           // unscaled time the box appeared (for its drop-in)
         int wcWave = -1;
-        static float WcStripAlpha => TNum("wc.strip.alpha", 0.6f, 0f, 1f);  // the minimized strip's panel: see-through
-        static float WcStripKeyBack => TNum("wc.strip.keyback", 0.88f, 0f, 1f);  // the strip's keys sit on near-solid backs
-        bool wcMin;                   // minimized to a strip at the top so you can walk to a shop or a chest (until the next break)
+        bool wcMin;                   // minimized to the chip in the top-left corner so you can walk to a shop or a chest (until the next break)
+        bool wcReport;                // the full wave report is open (Wave report on the card; its Next key goes back to the card)
         bool wcBuildAsked;            // this break's first look at the build map is done (it opens once, after the card picks, while you hold pieces)
         bool wcAsk;                   // the build map is up under its BUILD NOW? box (Yes keeps you there, No goes to the report)
-        bool wcBackToMin;             // the build window was opened from the minimized strip: closing it goes back there, not to the report
-        Rect wcStripHit;              // the strip's rect as last drawn (a click on it isn't a shot)
+        bool wcBackToMin;             // the build window was opened from the minimized chip: closing it goes back there, not to the report
+        Rect wcChipHit;               // the chip's rect as last drawn (a click on it isn't a shot)
 
         static bool AutoReadyPref
         {
@@ -72,13 +71,14 @@ namespace Arena
         int WcPieces(Player me) => me == null ? 0 : Game.HandCount(me);
 
         /// Auto-ready waits while you're busy: the build window open, or a shop open or stood in (the folded report doesn't hold it:
-        /// the bar at the top is where you spend the break). Pieces you hold no longer hold it (they keep for later; Nov 30 gameplay audit).
+        /// the chip is where you spend the break). Pieces you hold no longer hold it (they keep for later; Nov 30 gameplay audit).
         bool WcHoldsAuto(Player me) => game.State == MatchState.Intermission
             && (ExpandWindowUp || ShopScreenUp(me) || game.ShopOpen && InPedestalShop(me));
 
-        /// The break's order (owner, Nov 30): the card picks first, then the build map under a BUILD NOW? box (while you hold pieces in a
-        /// building round), then the report (the box); from there Next folds it into the bar (Summary, Build, Ready). Build reopens the map
-        /// from the box's tab or the strip at any time in the break, and closing it goes back to where you opened it from.
+        /// The break's order (owner, Nov 30 and Dec 2): the card picks first, then the WAVE CLEARED banner docking into the card (Wave report,
+        /// Build, Ready, Auto-ready; minimize sends it to the top-left chip), then the build map under a BUILD NOW? box (while you hold pieces
+        /// in a building round). Build reopens the map
+        /// from the card, the report or the chip at any time in the break, and closing it goes back to where you opened it from.
         void TickWcSteps(Player me)
         {
             if (game.State != MatchState.Intermission)
@@ -87,13 +87,14 @@ namespace Arena
                 wcSawWindow = false;
                 wcSawBuild = false;
                 wcMin = false;
+                wcReport = false;
                 wcBuildAsked = false;
                 wcAsk = false;
                 wcBackToMin = false;
                 return;
             }
             // Once the picks are done (the box would show now): open the build map with its question, once a break.
-            if (!wcBuildAsked && WaveBoxUp(me) && !LaunchHoldsBanner)
+            if (!wcBuildAsked && WaveBoxUp(me) && !LaunchHoldsBanner && WcIntroDone)  // (after the WAVE CLEARED banner has docked)
             {
                 wcBuildAsked = true;
                 if (WcBuildAvail && WcPieces(me) > 0 && !game.Bot && !me.Ready)
@@ -114,7 +115,7 @@ namespace Arena
                 wcSawWindow = false;
                 wcAsk = false;
                 wcStep = 0;  // closing the build window (Done building, No, Esc) goes back to the report
-                wcMin = wcBackToMin;  // (or to the strip, when it was opened from there)
+                wcMin = wcBackToMin;  // (or to the chip, when it was opened from there)
             }
         }
 
@@ -142,16 +143,16 @@ namespace Arena
             me != null && game.State == MatchState.Intermission && game.Wave > 0 && game.WaveReport != null && game.WaveReport.Wave == game.Wave
             && me.Offer == null && game.PathOffer == null && !game.HuntMapVoting && !ExpandWindowUp && !game.ShopBlocksWave && game.ChallengePhase != RoomPhase.Portal && !BeamShowing;  // (the boss beam-in: BossBeamLook.cs)
 
-        /// The full box is on screen (not minimized): it takes the mouse, and the build chip waits behind it.
+        /// The card or the full report is on screen (not minimized): it takes the mouse, and the build chip waits behind it.
         bool WaveBoxShown(Player me) => WaveBoxUp(me) && !wcMin;
 
-        /// The mouse is over the minimized strip (a click there is the strip's, not a shot).
-        bool MouseOnWcStrip(Player me)
+        /// The mouse is over the minimized chip (a click there is the chip's, not a shot).
+        bool MouseOnWcChip(Player me)
         {
-            if (!wcMin || !WaveBoxUp(me) || wcStripHit.width <= 0f)
+            if (!wcMin || !WaveBoxUp(me) || wcChipHit.width <= 0f)
                 return false;
             Vector3 m = Input.mousePosition;
-            return wcStripHit.Contains(new Vector2((m.x - offX) / scale, (UnityEngine.Screen.height - m.y - offY) / scale));
+            return wcChipHit.Contains(new Vector2((m.x - offX) / scale, (UnityEngine.Screen.height - m.y - offY) / scale));
         }
 
         /// Draws the box; false when it isn't up (the plain banner is drawn instead).
@@ -163,18 +164,34 @@ namespace Arena
                 return false;
             }
             float now = Time.unscaledTime;
+            if (wcIntroWave != game.Wave)  // a new break: the WAVE CLEARED banner plays once, then docks into the card (WaveClearedCard.cs)
+            {
+                wcIntroWave = game.Wave;
+                wcIntroAt = now;
+                wcReport = false;
+            }
             if (wcBorn < 0f || wcWave != game.Wave)
             {
                 wcBorn = now;
                 wcWave = game.Wave;
             }
+            WcNoteFly(now);  // (the fly between the card and the chip: WaveClearedCard.cs)
             var rep = game.WaveReport;
             bool calm = FxCalm;
             if (wcMin)
             {
                 BreakLook(me, () =>
                 {
-                    DrawWcStrip(me, waiting, calm);
+                    DrawWcChip(me, calm);
+                    DrawUiLayer("wc");
+                });
+                return true;
+            }
+            if (!wcReport)
+            {
+                BreakLook(me, () =>
+                {
+                    DrawWcCard(me, rep, calm, now);
                     DrawUiLayer("wc");
                 });
                 return true;
@@ -198,7 +215,7 @@ namespace Arena
             return true;
         }
 
-        readonly float[] wcHover = new float[10];  // the box's keys' hovers (DlHover): 0-3 tabs, 4 Minimize, 5 the start key, 6-8 the strip's keys
+        readonly float[] wcHover = new float[10];  // the report's keys' hovers (DlHover): 0-3 tabs, 5 the start key
         float wcFade = 1f;  // the box fading in (the start key's GL fades by hand)
 
         // Inside the panel: the tabs along the top, then the step: the tally takes the left 596 px, a panel the right 278, the keys the bottom 72.
@@ -323,71 +340,7 @@ namespace Arena
             return r;
         }
 
-        /// The folded report: a slim bar at the top with three keys side by side, SUMMARY (the report again), BUILD (the build map; locked
-        /// without a building round, gold until you open it) and READY, and a small status line under it. Auto-ready's switch is on the report.
-        void DrawWcStrip(Player me, string waiting, bool calm)
-        {
-            float kw = TNum("wc.strip.key.w", 150f, 60f, 400f), kh = TNum("wc.strip.key.h", 38f, 20f, 100f), gap = TNum("wc.strip.gap", 6f, 0f, 60f), pad = 6f;
-            float sw = pad * 2f + kw * 3f + gap * 2f;
-            var r = new Rect(W / 2f - sw / 2f + TNum("wc.strip.x", 0f, -640f, 640f), TNum("wc.strip.y", 30f, 0f, 680f), sw, kh + pad * 2f);
-            NotePart("wc.strip", r, 0f, 0f, true);
-            wcStripHit = r;
-            RoundPart(1f, Vector2.zero, () =>
-            {
-                float washWas = LobbyKit.WashAlpha;
-                LobbyKit.WashAlpha = WcStripAlpha;  // see-through, as the menu's panels over its scene
-                LobbyKit.Panel(r, false);
-                LobbyKit.WashAlpha = washWas;
-                var back = CrtStyle.Bg.WithAlpha(WcStripKeyBack);  // solid backs: the keys don't wash out over the arena
-                var sb = new Rect(r.x + pad, r.y + pad, kw, kh);
-                var bb = new Rect(sb.xMax + gap, sb.y, kw, kh);
-                var rb = new Rect(bb.xMax + gap, sb.y, kw, kh);
-                Ui.Fill(sb, back);
-                Ui.Fill(bb, back);
-                Ui.Fill(rb, back);
-                if (DkKey(sb, TText("wc.text.summary", "SUMMARY"), false, calm, size: 15, rawSize: true))
-                {
-                    wcStep = 0;
-                    wcMin = false;
-                }
-                bool build = WcBuildAvail;
-                int n = WcPieces(me);
-                if (DkKey(bb, build && n > 0 ? "BUILD · " + n : "BUILD", false, calm, size: 15, rawSize: true, enabled: build,
-                        accent: build && n > 0 && !wcSawBuild ? CrtStyle.Gold : (Color?)null))
-                    WcOpenBuild();
-                string key = Keybinds.KeyName(Keybinds.Get(KeyAction.ReadyUp)).ToUpperInvariant();
-                if (game.GateUp)
-                    DkKey(rb, "TO THE GATE", false, calm, size: 15, rawSize: true, isStatic: true);
-                else if (me.AutoReady)
-                    DkKey(rb, "READY · AUTO", true, calm, size: 15, rawSize: true, isStatic: true, accent: CrtStyle.Dim);
-                else if (DkKey(rb, me.Ready ? "READY" : "READY  [" + key + "]", me.Ready, calm, size: 15, rawSize: true, accent: me.Ready ? Ui.Good : CrtStyle.Gold))
-                    PressReady(me);
-                // Under the bar: how many are ready, or the clock.
-                string st;
-                if (game.GateUp)
-                {
-                    int alive, inside;
-                    game.GateCount(out alive, out inside);
-                    st = inside + " / " + alive + " IN THE GATE";
-                }
-                else if (me.AutoReady || game.AllAutoReady() || game.AllReady() || game.CoopClockOn)
-                    st = (game.AnyoneBuilding() ? WcBuilders() + " BUILDING · " : "") + WcNextName() + " IN " + Mathf.CeilToInt(game.StateTimer);
-                else
-                {
-                    int ready = 0, all = 0;
-                    foreach (var p in game.Players.Values)
-                    {
-                        all++;
-                        if (p.Ready || p.AutoReady)
-                            ready++;
-                    }
-                    st = ready + " / " + all + " READY";
-                }
-                HudCrt(new Rect(r.x, r.yMax + 4f, r.width, 16f), st, 14, CrtStyle.Dim, TextAnchor.MiddleCenter);
-            });
-        }
-
-        /// Who has the build map open, for the bar's status ("SAM", "YOU", "2").
+        /// Who has the build map open, for the chip's status ("SAM", "YOU", "2").
         string WcBuilders()
         {
             string one = null;
@@ -727,9 +680,9 @@ namespace Arena
                 return;
             }
             var ink = CrtStyle.Ink;
-            // Next: folds the report into the bar at the top (Summary, Build, Ready); it doesn't ready you.
+            // Next: closes the report, back to the card (Wave report, Build, Ready); it doesn't ready you.
             if (DlProgramKey(wcHover, 5, WcStartKey(r), 0, TText("wc.text.next", "NEXT"), TText("wc.text.nextsub", "Close the report"), null, CrtStyle.Gold, 0f, wcFade, true))
-                wcMin = true;
+                wcReport = false;
             float side = TShow("wc.show.autoready") ? 280f : 0f;
 
             // Auto-ready: the Settings switch (lamp, ON / OFF), remembered between runs; its label takes the click too.
@@ -745,12 +698,7 @@ namespace Arena
                     flip = true;
             }
             if (flip)
-            {
-                bool v = !on;
-                AutoReadyPref = v;
-                autoReadySent = v ? 1 : 0;
-                game.SetMyAutoReady(v);
-            }
+                WcSetAuto(!on);
 
             // Status and the countdown.
             bool allAuto = game.AllAutoReady(), all = game.AllReady();
