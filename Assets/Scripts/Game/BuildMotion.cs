@@ -25,7 +25,6 @@ namespace Arena
             {
                 buildOpenT0 = Time.unscaledTime;
                 walletLast = -1;
-                titleTool = -1;
             }
             buildDrawnT = Time.unscaledTime;
         }
@@ -93,28 +92,6 @@ namespace Arena
             Ui.Fill(new Rect(box.xMax + 2f - L, box.y - 2f, L, T), c); Ui.Fill(new Rect(box.xMax - 1f, box.y - 2f, T, L), c);
             Ui.Fill(new Rect(box.x - 2f, box.yMax - 1f, L, T), c); Ui.Fill(new Rect(box.x - 2f, box.yMax + 2f - L, T, L), c);
             Ui.Fill(new Rect(box.xMax + 2f - L, box.yMax - 1f, L, T), c); Ui.Fill(new Rect(box.xMax - 1f, box.yMax + 2f - L, T, L), c);
-        }
-
-        // --- F: the title ------------------------------------------------------------------------------------------------------
-
-        int titleTool = -1;
-        float toolT0 = -99f;  // when the build tool last changed
-
-        /// The panel title typing itself in after a tool change or the open.
-        string TypedTitle(string title)
-        {
-            if (BuildTool != titleTool)
-            {
-                toolT0 = titleTool < 0 ? -99f : Time.unscaledTime;
-                titleTool = BuildTool;
-            }
-            if (FxCalm)
-                return title;
-            float t0 = Mathf.Max(toolT0, buildOpenT0 + 0.35f), age = Time.unscaledTime - t0;
-            if (age >= 0.35f || age < 0f)
-                return age < 0f ? "" : title;
-            int n = Mathf.Clamp(Mathf.FloorToInt(age / 0.35f * title.Length), 0, title.Length);
-            return title.Substring(0, n) + (Mathf.Sin(Time.unscaledTime * 40f) > 0f ? "_" : "");
         }
 
         // --- G: the wallet ------------------------------------------------------------------------------------------------------

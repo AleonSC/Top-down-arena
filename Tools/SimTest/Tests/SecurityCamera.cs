@@ -81,6 +81,19 @@ static partial class Program
         bool gone = !g.Enemies.ContainsKey(cam.Id) || cam.Hp <= 0f;
         bool wreck = g.Effects.Any(x => x.Kind == FxKind.CameraWreck) && cg.Effects.Any(x => x.Kind == FxKind.CameraWreck);
         Check(standing && gone && callers() - before2 == Game.CamDownCount && wreck, "shot down in six hits it calls two and leaves a wreck (on both screens)");
+
+        // Shot down by a zone's damage (Dec 2 2026 crash: the backup spawned inside TickZones' loop over Enemies, "Collection was
+        // modified"): the backup waits for the kill sweep, so the loop goes on.
+        var cam2 = g.PlantCameraForTest(new List<ExpansionRoom> { g.Expanded[1] });
+        clear(); Run(s, dt, 0.1f, null, noPicks);
+        Func<int> near2 = () => g.Enemies.Values.Count(x => x.Type != EnemyType.SecurityCamera && x.Hp > 0f && x.Pos.CloserThan(cam2.Pos, 260f));
+        int before3 = near2();
+        cam2.Hp = 1f;
+        g.AddZone(ZoneKind.Grove, me, cam2.Pos, 60f, 2f);
+        string threw = null;
+        try { Run(s, dt, 0.3f, null, noPicks); } catch (Exception ex) { threw = ex.GetType().Name + ": " + ex.Message; }
+        Check(threw == null && (!g.Enemies.ContainsKey(cam2.Id) || cam2.Hp <= 0f) && near2() - before3 == Game.CamDownCount,
+            "shot down by a zone it still calls two, with no crash in the zone tick (" + (threw ?? "ok") + ")");
         foreach (var x in s) x.Leave("");
     }
 }

@@ -618,8 +618,9 @@ namespace Arena
             BuildSlide(0.08f, -200f, () =>
             {
                 DkSub(panel, CrtStyle.Surface(new Color(0.02f, 0.05f, 0.12f)).WithAlpha(0.6f));
-                float py = DrawBuildTools(panel, calm);
-                py = DrawBuildPanelTop(new Rect(panel.x, py, panel.width, panel.yMax - py), pending, gateDoor);
+                float py = DrawBuildWallet(panel, pending);  // your vectors on top, then the tabs, then the tool's title
+                py = DrawBuildTools(new Rect(panel.x, py, panel.width, panel.yMax - py), calm);
+                py += 8f;  // (no title: the tabs and the picked row name the tool)
                 if (!lineInk.Equals(Ui.Muted) && !string.IsNullOrEmpty(line))  // (the standing hints are hover tips now: only live feedback shows here)
                 {
                     DkSub(new Rect(panel.x + 10f, py, panel.width - 20f, 74f), new Color(0f, 0f, 0f, 0.35f));
@@ -627,9 +628,11 @@ namespace Arena
                     py += 84f;
                 }
                 float bx = panel.x + 10f, bw = panel.width - 20f;
-                float actY = panel.yMax - 98f;  // the action keys sit just above Done building
-                if (gridMode)
-                    DrawGridPalette(new Rect(bx, py, bw, actY - 46f - py), calm);
+                if (gridMode)  // the Rooms tab: your pieces on top, your room kits below
+                {
+                    float kitsY = DrawRoomKits(new Rect(bx, py, bw, panel.yMax - 62f - py), calm);
+                    DrawGridPalette(new Rect(bx, py, bw, kitsY - 10f - py), calm);
+                }
                 // Done building: back to the wave card or report (or the top-left chip, when you opened the map from there: WaveClearedUi.cs), where Next
                 // readies you. Outside the break it's Close.
                 bool brk = game.State == MatchState.Intermission;
@@ -812,17 +815,42 @@ namespace Arena
                 expA = expB = V2.Zero;
                 if (pick != 0) constructLast = pick;
             }
-            if (game.RoomTokens.Count > 0)
-            {
-                if (DkKey(new Rect(x, y, w, 30f), "ROOM KITS  ·  " + game.RoomTokens.Count, false, calm, size: 14, rawSize: true))
-                {
-                    expModify = true;
-                    expKit = 0;
-                }
-                y += 38f;
-            }
             CrtKit.Frame(new Rect(x, y - 2f, w, 1f), 1f, new Color(1f, 1f, 1f, 0.08f));
             return y;
+        }
+
+        /// The Rooms tab's bottom half: your room kits, one key each (a click opens the kit screen on it). Drawn up from the bottom of `area`;
+        /// returns its top, where the pieces above must stop.
+        float DrawRoomKits(Rect area, bool calm)
+        {
+            var kits = game.RoomTokens;
+            const float rowH = 26f, rowGap = 4f;
+            int rows = Mathf.Max(1, kits.Count);
+            float top = Mathf.Max(area.y + area.height * 0.4f, area.yMax - 26f - rows * (rowH + rowGap));
+            CrtKit.Frame(new Rect(area.x, top, area.width, 1f), 1f, new Color(1f, 1f, 1f, 0.08f));
+            Ui.Label(new Rect(area.x, top + 6f, area.width, 16f), "ROOM KITS  ·  " + kits.Count, 10, Ui.Muted, TextAnchor.MiddleLeft, true);
+            float y = top + 26f;
+            if (kits.Count == 0)
+            {
+                Ui.Label(new Rect(area.x, y, area.width, rowH), "NONE", 11, Ui.Muted.WithAlpha(0.5f), TextAnchor.MiddleCenter, true);
+                return top;
+            }
+            for (int i = 0; i < kits.Count && y + rowH <= area.yMax; i++)
+            {
+                var r = new Rect(area.x, y, area.width, rowH);
+                if (DkKey(r, kits[i].Name.ToUpperInvariant(), false, calm, size: 12, rawSize: true, accent: KindInk(kits[i].Kind, kits[i].Floor).ToColor()))
+                {
+                    expModify = true;
+                    expKit = i;
+                }
+                if (TipHover(r))
+                {
+                    TipStart(r, kits[i].Name, CrtStyle.Ink);
+                    TipAdd("Click it, then click a plain room to turn it into " + (kits[i].Kind == RoomKind.Shop ? "a Shop." : "this floor."), 12, Ui.Text);
+                }
+                y += rowH + rowGap;
+            }
+            return top;
         }
 
         int constructLast = 2;  // the Constructables tab opens on the last one used (BuildTool's numbers: 1 teleporter, 2 gate, 3 trap)
@@ -865,9 +893,8 @@ namespace Arena
                 TipAdd("Build a room round a node or up to a sealed room to claim it.", 11, Ui.Muted);
         }
 
-        /// The top of the draw screen's guide panel: the wallet (with what the drawing would cost), the tool's name and its three steps.
-        /// Returns where the panel's next part goes.
-        float DrawBuildPanelTop(Rect p, int pending, int gateDoor)
+        /// The top of the build screen's panel: your vectors (with what the thing pointed at would cost). Returns where the tabs go.
+        float DrawBuildWallet(Rect p, int pending)
         {
             float x = p.x + 14f, w = p.width - 28f, y = p.y + 10f;
             int have = game.SpendableVectors(game.Me);
@@ -897,12 +924,7 @@ namespace Arena
             Ui.Label(new Rect(x, y, w, 16f), sub, 11, over ? new Color(1f, 0.45f, 0.5f) : pending != 0 ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleLeft, true);
             y += 30f;
             CrtKit.Frame(new Rect(x, y - 8f, w, 1f), 1f, new Color(1f, 1f, 1f, 0.08f));
-            string title, tip;
-            string[] steps;
-            BuildToolHelp(BuildTool, out title, out steps, out tip);
-            CrtUi.Text(new Rect(x, y, w, 26f), TypedTitle(title), 20, CrtStyle.Ink, TextAnchor.MiddleLeft, true, FxCalm);  // typing in (BuildMotion.cs)
-            y += 32f;
-            return y + 4f;
+            return y - 6f;
         }
 
         /// The build tool in use: 0 pieces, 1 teleporter, 2 gate, 3 trap.

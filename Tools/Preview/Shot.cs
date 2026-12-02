@@ -1236,6 +1236,10 @@ static partial class Shot {
           typeof(ArenaApp).GetField("expGateMode", bf).SetValue(app, true);
           eg.GateFits.Add(Gates.Of(eg.ExpansionWorld.Doors[0]));
         }
+        string kitsEnv = Environment.GetEnvironmentVariable("KITS");  // KITS=shop,FrozenLake,...: your room kits (a Shop kit, or a floor kit by PathId), for the Rooms tab
+        if (kitsEnv != null) foreach (var kn in kitsEnv.Split(',')) eg.RoomTokens.Add(kn == "shop" ? new RoomToken { Kind = RoomKind.Shop } : new RoomToken { Kind = RoomKind.Floor, Floor = (PathId)Enum.Parse(typeof(PathId), kn) });
+        string stashEnv = Environment.GetEnvironmentVariable("STASH");  // STASH=teleporters,turrets,landmines,slow fields: your stash (Market.cs), for the Constructables list
+        if (stashEnv != null && eg.Me != null) { var sq = Array.ConvertAll(stashEnv.Split(','), int.Parse); for (int si = 0; si < sq.Length && si < eg.Me.Stash.Length; si++) eg.Me.Stash[si] = (byte)sq[si]; }
         if (Environment.GetEnvironmentVariable("EXPANDLINK") != null) {  // EXPANDLINK=1: the draw screen in Portal mode with the best pair placed (and one pair already built)
           typeof(ArenaApp).GetField("expLinkMode", bf).SetValue(app, true);
           var first = Expansion.BestLink(eg.ExpansionWorld, 0);
