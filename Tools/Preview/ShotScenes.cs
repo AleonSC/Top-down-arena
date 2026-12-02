@@ -51,6 +51,8 @@ static partial class Shot {
     list.GetType().GetMethod("Add").Invoke(list, new[] { b });
   }
 
+  static readonly System.Collections.Generic.Dictionary<int, float> laneSincePending = new System.Collections.Generic.Dictionary<int, float>();
+
   static void PlayerScenes() {
     BloodWallScene();  // BLOODWALL=<s> BWCLOCK=<s> (ShotBloodWall.cs)
     CoverScene();  // COVER=<s into the scene> [COVERWEAR=1] [COVERBREAK=<s>] (ShotCover.cs)
@@ -453,7 +455,31 @@ static partial class Shot {
       me.Pos = me.Disp = new V2(800f, 525f); me.InvulnT = 1f; me.Aim = MathX.Pi / 2f;
       foreach (var pl in gm.Players.Values) if (pl != me) pl.Pos = pl.Disp = new V2(300f, 200f);
       var spawn = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
-      if (Environment.GetEnvironmentVariable("GUARD") == "2") {
+      if (Environment.GetEnvironmentVariable("GUARD") == "3") {
+        // GUARD=3: the lungers' wind-ups (LungeLaneLook.cs LungeWindT): rows Hooded Shiv, Twin Shanks Shiv, Riot Shield;
+        // columns 15%, 50% and 95% through the wind-up, each facing you below. KNIGHT=1 ZOOM=2.6.
+        var setRiot = typeof(Game).GetMethod("SetRiotState", BindingFlags.NonPublic | BindingFlags.Static);
+        var kinds = new[] { EnemyType.Shiv, EnemyType.Shiv, EnemyType.RiotShield };
+        var ps = new[] { 0.15f, 0.5f, 0.95f };
+        // WUROW=<0-2> draws only that row, at y 380 with you out of the way (CAMAT=800,420), so the lanes don't cross the others
+        int only = int.Parse(Environment.GetEnvironmentVariable("WUROW") ?? "-1");
+        if (only >= 0) me.Pos = me.Disp = new V2(800f, 900f);
+        for (int row = 0; row < 3; row++)
+          for (int col = 0; col < 3; col++) {
+            if (only >= 0 && row != only) continue;
+            var at = new V2(800f + (col - 1) * 120f, only >= 0 ? 380f : 230f + row * 95f);
+            Enemy en;
+            do {  // the Shiv's kind goes by its id: even Hooded, odd Twin Shanks
+              en = (Enemy)spawn.Invoke(gm, new object[] { kinds[row], at, 0f, 0, false });
+              if (kinds[row] == EnemyType.Shiv && en.Id % 2 != row % 2) { gm.Enemies.Remove(en.Id); en = null; }
+            } while (en == null);
+            en.SpawnT = 0f; en.Spawning = false; en.Pos = en.Disp = at; en.Facing = MathX.Pi / 2f;
+            float wind = 0.6f;
+            if (kinds[row] == EnemyType.RiotShield) { en.Phase = 0; setRiot.Invoke(null, new object[] { en, Game.RiotWinding, 0.4f }); wind = Game.RiotWindup; }
+            else en.Phase = 1;
+            laneSincePending[en.Id] = gm.AnimT - ps[col] * wind;  // copied into the app's lane clock once it exists (Shot.cs)
+          }
+      } else if (Environment.GetEnvironmentVariable("GUARD") == "2") {
         // GUARD=2: four Guards walking in at 200, 150, 110 and 70 px from you (left to right): the ready tell fading in.
         var dists = new[] { 200f, 150f, 110f, 70f };
         for (int i = 0; i < 4; i++) {
@@ -3071,7 +3097,7 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("SECURITY") != null) {
-      // The Security Guard (SECURITY=<s since the lock-on began>, 0.25 fills the lane): one locking on (red lane, reticle), one that just fired
+      // The Security Guard (SECURITY=<s since the lock-on began>, 0.4 fills the lane): one locking on (red lane, reticle), one that just fired
       // (kick, flash, a brass casing, a tracer in flight over a field of bullets), one reloading half way, one ready, one empty. Set beside
       // Docs/Mockups/security-guard.html. Draws once to start the lane and the casing, then moves the clock on. Mode hud.
       var sbt = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);

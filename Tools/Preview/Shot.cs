@@ -327,6 +327,10 @@ static partial class Shot {
     PlayerScenes();
     app = new ArenaApp();
     f2 = BindingFlags.NonPublic | BindingFlags.Instance;
+    if (laneSincePending.Count > 0) {  // GUARD=3: the lungers' wind-up clocks (ShotScenes.cs)
+      var lane = (System.Collections.Generic.Dictionary<int, float>)typeof(ArenaApp).GetField("laneSince", f2).GetValue(app);
+      foreach (var kv in laneSincePending) lane[kv.Key] = kv.Value;
+    }
     if (Environment.GetEnvironmentVariable("LIVESUSED") != null) { host.Game.Quick = false; host.Game.LivesUsed = int.Parse(Environment.GetEnvironmentVariable("LIVESUSED")); }  // the lives on the HUD (a Campaign run)
     if (Environment.GetEnvironmentVariable("DEVSPAWNER") != null)  // dev spawners (DevSpawnerLook.cs): a Grunt one 2 of 5 alive and filling, an elite one full; DEVSPAWNERAT=x,y moves the first
     {

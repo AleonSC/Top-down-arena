@@ -31,6 +31,16 @@ namespace Arena
         }
 
         /// DrawEnemyUnderlay: the lane, while the enemy winds up. Returns true if this enemy is one of the lungers.
+        /// How far a lunger's wind-up has got, 0 to 1 on the lane's clock (eased out: quick to start, settling as it's
+        /// cocked), or -1 while it isn't winding up; for the bodies to draw back over the same time the lane fills.
+        float LungeWindT(Enemy e, float t)
+        {
+            if (!LungeInfo(e, out float windUp, out _, out bool winding) || !winding)
+                return -1f;
+            float p = laneSince.TryGetValue(e.Id, out float since) ? MathX.Clamp01((t - since) / windUp) : 0f;
+            return 1f - (1f - p) * (1f - p);
+        }
+
         bool DrawLungeLane(Enemy e, V2 pos, float r, float t)
         {
             if (!LungeInfo(e, out float windUp, out float reach, out bool winding))

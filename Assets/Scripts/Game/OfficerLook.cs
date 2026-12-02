@@ -169,7 +169,11 @@ namespace Arena
             }
             bool low = st == Game.RiotLow;
             float half = low ? r * 0.8f : r * 1.6f, depth = 9f;
-            V2 c = pos + f * (r + (st == Game.RiotLunging ? 11f : 7f)) + (low ? side * (r * 0.7f) : V2.Zero);
+            // winding up it braces: the shield drawn in tight, a shoulder set behind it (trembling once it's set), then
+            // driven out on the lunge
+            float wind = st == Game.RiotWinding ? Mathf.Max(0f, LungeWindT(e, t)) : 0f;
+            float pull = 7f - 8f * wind + (wind > 0.7f ? 1.2f * Mathf.Sin(t * 60f + e.Id) * (wind - 0.7f) / 0.3f : 0f);
+            V2 c = pos + f * (r + (st == Game.RiotLunging ? 13f : pull)) + (low ? side * (r * 0.7f) : V2.Zero);
             // the arms reach to the grips on the shield's back
             for (int k = -1; k <= 1; k += 2)
                 OfficerArm(pos + side * (k * rr * 0.9f), c + side * (k * half * 0.38f) - f * 1f, 4.4f, RiotFatigues, OfficerGlove);
@@ -184,6 +188,14 @@ namespace Arena
             Cap(mid + f * (depth * 0.3f) - side * half, mid + f * (depth * 0.3f) + side * half, 2f, new Rgba(0.92f, 0.96f, 1f, 0.95f));  // the bright front rim
             Cap(mid - side * (half * 0.3f), mid - side * (half * 0.05f), 3f, new Rgba(0.18f, 0.26f, 0.42f, 0.9f));  // the window
             Cap(mid + side * (half * 0.15f), mid + side * (half * 0.55f), 2f, new Rgba(1f, 1f, 1f, 0.55f));
+            if (wind > 0f)  // a glint sweeps along the front rim, the rim heating to white as the bash comes
+            {
+                V2 rim = mid + f * (depth * 0.3f);
+                Cap(rim - side * half, rim + side * half, 2f + 1.5f * wind, Rgba.White.WithAlpha(0.3f + 0.6f * wind));
+                V2 g = rim + side * (half * (1.6f * wind - 0.8f));
+                Circle(g, 2f + 2.5f * wind, Rgba.White.WithAlpha(0.9f), 12);
+                Line(g - f * (6f * wind), g + f * (6f * wind), 1.4f, Rgba.White.WithAlpha(0.85f));
+            }
             for (int k = 0; k < crack * 2; k++)
             {
                 float u = -0.85f + 1.7f * (((e.Id * 37 + k * 61) % 97) / 96f);

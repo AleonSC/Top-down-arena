@@ -92,11 +92,22 @@ namespace Arena
         {
             V2.Axes(e.Facing, out V2 f, out V2 s);
             float p = Mathf.Sin(t * 11f + e.Id * 1.7f);  // a quick, light step
-            float draw = e.Phase == 1 ? 1f : 0f, jab = e.Phase == 2 ? 1f : 0f;
+            float draw = Mathf.Max(0f, LungeWindT(e, t)), jab = e.Phase == 2 ? 1f : 0f;
+            if (draw > 0.7f)  // cocked: the arm trembles
+                draw += 0.06f * Mathf.Sin(t * 60f + e.Id) * (draw - 0.7f) / 0.3f;
+            pos -= f * (r * 0.22f * draw);  // coiling back onto its heels
             if (e.Id % 2 == 0)
                 DrawShivHooded(e, pos, r, col, f, s, p, draw, jab);
             else
                 DrawShivTwin(e, pos, r, f, s, p, draw, jab);
+            if (draw > 0.45f)  // a glint runs up the blade as it's cocked
+            {
+                float g = (draw - 0.45f) / 0.55f;
+                V2 knife = pos + f * r * (0.85f - 0.9f * draw) + s * r * (0.6f + 0.25f * draw) + f * (r * (0.3f + 0.7f * g));
+                Circle(knife, 1.6f + 1.8f * g, Rgba.White.WithAlpha(0.5f + 0.45f * g), 10);
+                Line(knife - s * (5f * g), knife + s * (5f * g), 1.4f, Rgba.White.WithAlpha(0.8f * g));
+                Line(knife - f * (5f * g), knife + f * (5f * g), 1.4f, Rgba.White.WithAlpha(0.8f * g));
+            }
         }
 
         void DrawShivHooded(Enemy e, V2 pos, float r, Rgba col, V2 f, V2 s, float p, float draw, float jab)
