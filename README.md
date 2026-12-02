@@ -3161,7 +3161,8 @@ no waves before it. Plan: `Docs/BossLabWatch.md`.
 - **Setup:** any of the ten bosses (its live model in the scope), **after wave** 10-50 (builds, levels and boss health as
   in Quick Play after that wave), **seats** 1-3 (each a role, class, weapon and first ability; click to cycle), **bot skill**
   (Casual, Good, Expert), **fights** 1, x5, x10 or x25, and the **bot debug overlay** (the seat on screen, or every bot).
-  A seat set to **YOU** starts in your hands. Lab fights are never saved or counted in records.
+  A seat set to **YOU** starts in your hands. Each seat keeps the weapon you picked: its upgrades never include a Calling
+  that replaces it or adds a second one to swap to. Lab fights are never saved or counted in records.
 - **Watch and take over:** the lab bar at the top shows the boss's health, time and each seat (health, class, the danger
   its bot sees). Click a seat (or **PgUp / PgDn**) to watch it: the camera and HUD follow it. **TAKE OVER** (**F10**) puts
   that seat in your hands at any moment; **HAND BACK** gives it to its bot again. Watching another seat while you play
