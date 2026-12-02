@@ -463,6 +463,7 @@ static partial class Program
         Test("pacman", "the Pac-Man maze game: maze, steering, tunnel, dots and pellets, the four role ghosts, lives, levels, the ghost house, co-op", () => PacmanTest(Dt)),
         Test("corelayouts", "core layouts (Docs/Mockups/core-layouts.html): ten floor plans for the Grid core, door lanes and the gate floor clear, one a run, a new one each Campaign map, synced and saved", () => CoreLayoutsTest(Dt)),
         Test("corridorcrowd", "a pack squeezing into a narrow corridor, a crate at your back, heads straight at you and comes up to you", () => CorridorCrowdTest(Dt)),
+        Test("flanksprint", "Rioters behind a pack bunched at a corridor mouth sprint round to your far side; none when it is sealed", () => FlankSprintTest(Dt)),
         Test("cratesteer", "enemies walk round the core plans' walls and crates together and reach you, none stuck at a crate or corner", () => CrateSteerTest(Dt)),
         Test("floorgrid", "the 50 px floor grid: the arena floor plans, cell layouts and pit variants, rolled room cover, the Survival room and the Wall Kick panels all sit on it", () => FloorGridTest()),
         Test("mapreset", "the Campaign map resets after each boss: kits kept, half the spent vectors back, saved", () => MapResetTest(Dt)),
