@@ -650,7 +650,6 @@ namespace Arena
                     py += 84f;
                 }
                 float bx = panel.x + 10f, bw = panel.width - 20f;
-                float actY = panel.yMax - 98f;  // the action keys sit just above Done building
                 if (gridMode)  // the Rooms tab: your pieces on top, your room kits below
                 {
                     float kitsY = DrawRoomKits(new Rect(bx, py, bw, panel.yMax - 62f - py), calm);
