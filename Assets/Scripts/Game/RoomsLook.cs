@@ -5,7 +5,7 @@ namespace Arena
     /// The look of the walled worlds (the Expanding arena and Survival's big room; Rooms.cs, World.cs): the floor grid,
     /// a faint tint on the rooms so the hub stands out, the doors, and the minimap. The walls themselves are layout solids,
     /// drawn with the floor plan's (LayoutLook.cs).
-    ///   doors    cyan brackets.
+    ///   doors    two cyan emitter posts lighting the opening; nothing drawn across it (the grid and room rims stop at the posts).
     ///   minimap  top right, under the hints: every area, the doors, the nodes, enemies (mini-bosses and bosses big and
     ///            orange), the players, and the box your screen shows.
     public partial class ArenaApp
@@ -154,7 +154,7 @@ namespace Arena
                 {
                     var oi = OwnerInk(a.Owner).WithAlpha(0.35f);
                     foreach (var seg in wd.Rim(i, 18f))  // (a drawn outline's or bent hallway's boxes: round the whole room, not across its seams)
-                        Line(seg[0], seg[1], 2f, oi);
+                        RimLineCut(wd, seg[0], seg[1], 2f, oi);  // (not across a doorway)
                 }
             }
             for (int i = 1; i < wd.Areas.Length; i++)  // a room kit just spent on a room (the core's too): a flash in its new colour (RoomKitLook.cs)
@@ -197,14 +197,59 @@ namespace Arena
                     DrawOneWayDoor(wd, d, a2);  // a One-way piece's door: chevrons the way it opens (OneWayDoorLook.cs)
                     continue;
                 }
-                var col = DoorInk;
-                V2 j0 = d.Pos - d.Along * (d.W / 2f), j1 = d.Pos + d.Along * (d.W / 2f), t = d.Across * (Rooms.WallT * 0.9f);
-                PhosDash(j0, j1, 10f, 8f, 0f, 1.5f, col.WithAlpha(0.4f * a2));
-                for (int e = 0; e < 2; e++)  // (both jambs; no array a door a frame)
+                DrawDoorPosts(d, a2);
+            }
+        }
+
+        readonly System.Collections.Generic.List<Vector2> rimCuts = new System.Collections.Generic.List<Vector2>();
+
+        /// A room rim line with the stretches across a doorway left out (the opening reads as open floor).
+        void RimLineCut(World wd, V2 a, V2 b, float w, Rgba c)
+        {
+            bool horiz = Mathf.Abs(a.Y - b.Y) < 0.5f;
+            float lo = horiz ? Mathf.Min(a.X, b.X) : Mathf.Min(a.Y, b.Y), hi = horiz ? Mathf.Max(a.X, b.X) : Mathf.Max(a.Y, b.Y), at = horiz ? a.Y : a.X;
+            var cuts = rimCuts;
+            cuts.Clear();
+            foreach (var d in wd.Doors)
+            {
+                bool dh = Mathf.Abs(d.Along.X) > 0.5f;
+                if (dh != horiz || Mathf.Abs((horiz ? d.Pos.Y : d.Pos.X) - at) > 40f)
+                    continue;
+                float m = horiz ? d.Pos.X : d.Pos.Y;
+                cuts.Add(new Vector2(m - d.W / 2f, m + d.W / 2f));
+            }
+            cuts.Sort(ByStart);
+            float pos = lo;
+            foreach (var r in cuts)
+            {
+                if (r.x > pos)
+                    Line(horiz ? new V2(pos, at) : new V2(at, pos), horiz ? new V2(Mathf.Min(r.x, hi), at) : new V2(at, Mathf.Min(r.x, hi)), w, c);
+                pos = Mathf.Max(pos, r.y);
+            }
+            if (pos < hi)
+                Line(horiz ? new V2(pos, at) : new V2(at, pos), horiz ? new V2(hi, at) : new V2(at, hi), w, c);
+        }
+
+        /// A door: two emitter posts across the wall's ends, a bright cap at each end, each casting a soft light into the
+        /// opening, breathing slowly (owner Dec 2: nothing drawn across the gap; the floor grid and the room rim stop at the posts).
+        const float DoorPulseSpeed = 1.6f;  // radians a second: one breath in about 4 s
+
+        void DrawDoorPosts(RoomDoor d, float a)
+        {
+            var col = DoorInk;
+            float hw = d.W / 2f, ht = Rooms.WallT / 2f;
+            V2 al = d.Along, ac = d.Across, t = ac * (Rooms.WallT * 0.9f);
+            float p = 0.5f + 0.5f * Mathf.Sin(game.AnimT * DoorPulseSpeed + (d.Pos.X + d.Pos.Y) * 0.0031f);  // the slow breathing glow (each door a little out of step)
+            for (int e = 0; e < 2; e++)  // (both posts; no array a door a frame)
+            {
+                V2 j = d.Pos + al * (e == 0 ? -hw : hw), s = e == 0 ? al : -al;
+                GradQuad(j - ac * ht, j + ac * ht, j + ac * ht + s * (60f + 20f * p), j - ac * ht + s * (60f + 20f * p), col.WithAlpha((0.14f + 0.16f * p) * a), col.WithAlpha(0f));
+                Line(j - t, j + t, 6f + 4f * p, col.WithAlpha((0.12f + 0.16f * p) * a));
+                Line(j - t, j + t, 2.5f, col.WithAlpha(a));
+                for (int f = -1; f <= 1; f += 2)
                 {
-                    V2 j = e == 0 ? j0 : j1;
-                    Line(j - t, j + t, 6f, col.WithAlpha(0.2f * a2));
-                    Line(j - t, j + t, 2.5f, col.WithAlpha(a2));
+                    Circle(j + t * f, 6f + 3f * p, col.WithAlpha((0.08f + 0.14f * p) * a), 14);  // the cap's halo
+                    Circle(j + t * f, 3.5f, col.WithAlpha(a), 10);
                 }
             }
         }
