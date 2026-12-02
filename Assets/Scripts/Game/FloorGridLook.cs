@@ -113,7 +113,7 @@ namespace Arena
                 float front = r.T * 700f;
                 bendZones.Add(new BendZone { C = r.Pos, In = Mathf.Max(0f, front - 70f), Out = front + 70f });
             }
-            rigidAll = SightFloorOn;  // (SightFloorLook.cs: every one in view, for the tiles to keep clear of)
+            rigidAll = Juicy && (FloorStyle == 0 || FloorStyle == SightFloorStyle);  // (the tiles keep clear of traps and pits: every one in view, SightFloorLook.cs)
             if (bendZones.Count == 0 && !rigidAll)
             {
                 FileFloorRigid();
@@ -371,6 +371,8 @@ namespace Arena
                 DrawFloorPattern(areaLo, areaHi, lo, hi, first, grid);
                 return;
             }
+            if (Juicy)
+                DrawFloorTiles(lo, hi, first, grid, bend || warpAll);  // (the tile texture under the lines, SightFloorLook.cs)
             GatherFloorCuts();
             for (float x = first.X; x <= hi.X + 0.5f; x += FloorStep)
                 FloorLineCut(true, x, lo.Y, hi.Y, warpAll, bend, reach, grid);
