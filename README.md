@@ -2869,12 +2869,13 @@ so they never change the fight or what your friend sees):
   their edges stay straight. The keys under the title pick the floor's **pattern** (Bending / Static is the small lamp key beside it);
   each works in every arena and reacts the same way (bends round players unless Static, their colour near them,
   ripples from kills and your Dodge):
-  - **Sight** (the default): LED tiles that never move, a quarter of the floor square (25 px; 37 x 36.5 px in a
+  - **Sight:** LED tiles that never move, a quarter of the floor square (25 px; 37 x 36.5 px in a
     Grid run's cells and core, on their own grid), so every wall's face sits on a tile edge. Tiles a player can see light up in their colour in
     a soft fade out from them; walls, pillars and cover throw hard shadows, and a kill's ring only lights tiles
     it can see. The tiles run whole under walls, pillars and cover (the wall hides them); tiles on a trap or pit are
     left out. Never bends.
-  - **Grid:** the grid above.
+  - **Grid** (the default): the grid above, over the Sight floor's dark tiles, with a slight glow round each player
+    (stopped by walls); the tiles bend with the lines near players and ripples and stay rigid by walls.
   - **Flux:** a needle every 24 px combed along a slow drifting current; needles swirl round each player, swing into
     a runner's wake, and a kill's ring combs them outward and stretches them.
   - **Seismo:** horizontal phosphor lines every 16 px (every 4th brighter) with a slow refresh band rolling down;

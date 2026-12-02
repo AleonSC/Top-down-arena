@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Sightline floor (Settings > Visual effects > Arena floor: SIGHT, the default; mockup
+    /// The Sightline floor (Settings > Visual effects > Arena floor: SIGHT; mockup
     /// https://claude.ai/artifact/96y3sPr13S8cCtemxbDXoF, C): 25 px LED tiles (half a floor square, so traps sit on whole
     /// tiles; a grid piece's or the core's squares split the same way, so every wall's face sits on a tile edge) that never move. Tiles a player can see within SightReach light in their colour, fading smoothly out from
     /// them; walls, pillars and cover throw hard shadows (the room fog's sight
@@ -37,14 +37,60 @@ namespace Arena
         /// The light's falloff from a player: full by them, easing smoothly to nothing at SightReach (owner: no steps).
         static float SightFade(float v) { v = Mathf.Clamp01(v); return v * v * (3f - 2f * v); }
 
+        /// The floor's tile texture alone (the Grid pattern draws it under its bending lines, owner Dec 2): the Sight
+        /// floor's unlit tiles. With `bend`, a tile near a bend (a player or a ripple ring, BendZone) is drawn with its
+        /// corners moved with the floor (FloorWarp, so rigid by walls); the rest are plain rectangles.
+        void DrawFloorTiles(V2 lo, V2 hi, V2 first, Rgba grid, bool bend, bool glow = false)
+        {
+            var ink = new Rgba(grid.R, grid.G, grid.B, 1f);
+            var off = ink.WithAlpha(Mathf.Min(0.2f, grid.A * 1.6f));
+            var sight = glow ? SightFloorGrid() : null;
+            float tw = FloorStep / 2f, th = FloorStepY / 2f, halfW = tw / 2f, halfH = th / 2f, g = SightGap / 2f;
+            float sx = first.X + Mathf.Floor((lo.X - first.X) / tw) * tw, sy = first.Y + Mathf.Floor((lo.Y - first.Y) / th) * th;
+            for (float tx = sx; tx < hi.X; tx += tw)
+                for (float ty = sy; ty < hi.Y; ty += th)
+                {
+                    float cx = tx + halfW, cy = ty + halfH;
+                    if (cx < lo.X || cy < lo.Y || cx > hi.X || cy > hi.Y)
+                        continue;  // (another area's tile)
+                    float x0 = Mathf.Max(lo.X, tx + g), y0 = Mathf.Max(lo.Y, ty + g);
+                    float x1 = Mathf.Min(hi.X, tx + tw - g), y1 = Mathf.Min(hi.Y, ty + th - g);
+                    if (FloorTileOnHole(cx, cy, Mathf.Min(halfW, halfH)))
+                        continue;  // (on a trap or pit)
+                    bool warp = bend && NearBend(x0, y0, x1, y1);
+                    V2 a = warp ? FloorWarp(x0, y0) : new V2(x0, y0), b = warp ? FloorWarp(x1, y0) : new V2(x1, y0);
+                    V2 c = warp ? FloorWarp(x1, y1) : new V2(x1, y1), d = warp ? FloorWarp(x0, y1) : new V2(x0, y1);
+                    Quad(a, b, c, d, off);
+                    if (!glow)
+                        continue;
+                    // the slight glow under each player (the Sight floor's light without its core, owner Dec 2)
+                    float lit = 0f;
+                    Rgba pcol = off;
+                    V2 at = new V2(cx, cy);
+                    foreach (var f in floorPulls)
+                    {
+                        float dx = cx - f.Pos.X, dy = cy - f.Pos.Y;
+                        if (dx * dx + dy * dy >= SightReach * SightReach)
+                            continue;
+                        float v = SightFade(1f - Mathf.Sqrt(dx * dx + dy * dy) / SightReach);
+                        if (v <= lit || (sight != null && sight.Blocks(f.Pos, at, 0f)))
+                            continue;
+                        lit = v;
+                        pcol = f.Col;
+                    }
+                    if (lit > 0f)
+                        Quad(a, b, c, d, ink.Mix(pcol, 0.55f).WithAlpha(lit * 0.16f));
+                }
+        }
+
         /// The tiles in lo..hi: each floor square split in four, anchored on the area's grid at `first` (the world's 50 px
         /// squares, or a grid piece's or the core's own: their walls stand on that grid, so a wall's face always falls on a
         /// tile edge). Tiles run on whole under walls; the wall's opaque slab hides them.
         void DrawSightFloor(V2 lo, V2 hi, V2 first, Rgba grid)
         {
+            DrawFloorTiles(lo, hi, first, grid, false);
             var sight = SightFloorGrid();
             var ink = new Rgba(grid.R, grid.G, grid.B, 1f);
-            var off = ink.WithAlpha(Mathf.Min(0.2f, grid.A * 1.6f));
             var flash = new Rgba(1f, 1f, 1f, 1f).Mix(ink, 0.35f);
             float tw = FloorStep / 2f, th = FloorStepY / 2f, halfW = tw / 2f, halfH = th / 2f, g = SightGap / 2f;
             float sx = first.X + Mathf.Floor((lo.X - first.X) / tw) * tw, sy = first.Y + Mathf.Floor((lo.Y - first.Y) / th) * th;
@@ -58,7 +104,6 @@ namespace Arena
                     float x1 = Mathf.Min(hi.X, tx + tw - g), y1 = Mathf.Min(hi.Y, ty + th - g);
                     if (FloorTileOnHole(cx, cy, Mathf.Min(halfW, halfH)))
                         continue;  // (on a trap or pit)
-                    FillRect(x0, y0, x1 - x0, y1 - y0, off);
                     // the players' sight: the brightest player who can see this tile
                     float lit = 0f;
                     Rgba pcol = ink;
