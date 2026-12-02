@@ -706,7 +706,7 @@ namespace Arena
                 float actY = panel.yMax - 98f;  // the action keys sit just above Done building
                 if (gridMode)
                     DrawGridPalette(new Rect(bx, py, bw, actY - 46f - py), calm);
-                // Done building: back to the wave report (or the strip, when you opened the map from there: WaveClearedUi.cs), where Next
+                // Done building: back to the wave card or report (or the top-left chip, when you opened the map from there: WaveClearedUi.cs), where Next
                 // readies you. Outside the break it's Close.
                 bool brk = game.State == MatchState.Intermission;
                 if (DkKey(new Rect(bx, panel.yMax - 50f, bw, 42f), brk ? "DONE BUILDING" : "CLOSE", brk, calm, size: 22, rawSize: true, accent: brk ? CrtStyle.Gold : (Color?)null))

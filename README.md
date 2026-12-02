@@ -1929,7 +1929,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   - **Mini-bosses**: each boss cycle, from its fifth wave (in the Campaign and Quick Play), a sealed two-cell mini-boss room waits on the grid, one cell out from the map. Build a piece into the cell between to open it, then walk in to wake the coming boss's faction mini-boss (as before: the room locks, beat it for a prize pick).
 - **Building rounds**: every cleared wave opens a round. Once your card picks are done, the build map opens by itself (while you hold pieces) under a
   **BUILD NOW?** box: **Yes** (Y) keeps you on the map, **No** (N or Esc) goes to the wave report and keeps your pieces. **Build** reopens the map any time in the
-  break (the wave box's **Build** tab or build panel, or **Build** on the bar at the top); the countdown never waits for it, and Auto-ready waits while
+  break (**Build** on the card or the top-left chip, or the report's **Build** tab or build panel); the countdown never waits for it, and Auto-ready waits while
   the build map is open. Place pieces from your hand on the map (above: **Grid**); everything you place is **built the moment you place it**, any number a round.
   **Done building** closes the window and goes back to the report (or to the bar, when you opened it from there). Nothing is built mid-wave.
   (Room cards, Free draw, Open wall, wall push, Team vote and Team purse were removed on Nov 18.)
@@ -2429,7 +2429,14 @@ tag beside you) and **Hidden**; the old full bottom console is retired. Boss hea
 (a slim one stays when the HUD is hidden), and the "Hold TAB" hint is in the top-right corner for the first three waves (it fades out sooner once
 you've opened the Tab screen twice). A player's name tag rises clear of an Aeroaegis shell round them.
 
-**Between waves.** The break goes in order: your card picks first, then the build map under **BUILD NOW?** (in a building round, while you hold pieces), then the report. The report is a **Wave n cleared** box: a dark blue CRT screen like the menus',
+**Between waves.** The break goes in order: your card picks first, then a big gold **WAVE n CLEARED** banner (a line sweeps out,
+a flash, the letters drop in, then the clear time and score under it; about 2 seconds, none with Reduced effects) that shrinks into a
+small **card** under you: **Wave report** (opens the full report below), **Build** (the build map; gold while pieces wait in your
+hand, locked without a building round), **Ready** (Y works anywhere; "Auto" while Auto-ready has you), the **Auto-ready** switch, the
+status ("2 / 3 READY", "WAVE 5 IN 12") with a dot per player (filled once they're ready) and a countdown line. Its **–** key
+minimizes it to a **chip in the top-left corner** (the title, the dots, **Build** and **Ready**, the status under it); click the
+chip or **Open** to bring the card back. Then the build map under **BUILD NOW?** (in a building round, while you hold pieces).
+The full report is a **Wave n cleared** box: a dark blue CRT screen like the menus',
 its title gold after a boss. It shows the wave's **clear time** and **score**, a row per player with **kills, damage
 dealt and damage taken** for that wave, and **awards**: **Untouched** (took no damage), **Reviver** (stood a teammate up),
 and in a party **Most damage**, **Most kills** and **Most healing** (only for a single leader with something to show).
@@ -2446,9 +2453,7 @@ the wave starts), a piece chest's or a Buildables chest's card at each player's 
 works between waves. In the arena, a small tag floats over every unopened **Vector** chest with what you get from it
 (**+44 VECTORS** at wave 2; everyone gets the same). Build and Next wave are left out when there is no building round (hunts, the last
 wave, a full map, other arenas): Results shows the next wave's panel then. Along the bottom of every tab: the **Next**
-key (bottom right: it folds the report into the bar at the top; it doesn't ready you), the **Auto-ready** switch, the status and the countdown bar. The **bar** at the top is
-three keys side by side: **Summary** (the report again), **Build** (the build map; gold until you open it, locked without a building round) and **Ready**
-(Y works anywhere), with "n / 3 READY" or the countdown under it. Skipping the build is fine: pieces you don't place keep for a later break, and nothing nags you about them. The next wave starts once **everyone is ready**, **5 seconds** after the last Ready. In co-op, once **anyone** is ready the rest
+key (bottom right: it closes the report, back to the card; it doesn't ready you), the **Auto-ready** switch, the status and the countdown bar. Skipping the build is fine: pieces you don't place keep for a later break, and nothing nags you about them. The next wave starts once **everyone is ready**, **5 seconds** after the last Ready. In co-op, once **anyone** is ready the rest
 have **25 seconds** (the status reads "Waiting for ... · wave n in 25"), then the wave starts anyway; with nobody ready there's no timer. The clock **holds while anyone not yet ready has the build map open** (up to **45 seconds** a break; the bar reads "SAM BUILDING · WAVE 5 IN 12"). **Auto-ready** is **on by default** and remembered between runs: you count as ready as soon as your upgrade
 picks are done, and when everyone has it on the countdown is **10 seconds**. It waits while you're busy: the build
 map or a shop open, or standing in a shop. Pieces you hold keep for later. At the right of each player's row a **status chip** shows what they're doing: **Picking** (upgrade picks still to make, orange), **Building** (the build window open, violet), **Shopping** (the shop open, gold), **Looting** (the report folded into the bar, out in the arena), or, on the box, a small box for whether they're ready (a tick, an A for auto-ready, dashed while they aren't). The report pops up first each break; **Next** folds it into the bar, and it opens again at the next break.
