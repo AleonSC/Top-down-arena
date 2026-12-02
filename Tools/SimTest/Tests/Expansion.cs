@@ -76,7 +76,7 @@ static partial class Program
                 bool onBoth = pa.Contains(d.Pos, 1f) && pb.Contains(d.Pos, 1f);
                 float run = d.Vertical ? Math.Min(pa.Max.Y, pb.Max.Y) - Math.Max(pa.Min.Y, pb.Min.Y) : Math.Min(pa.Max.X, pb.Max.X) - Math.Max(pa.Min.X, pb.Min.X);
                 if (!onBoth || run < Expansion.MinDoorRun || plan.Solids.Any(sd => Layouts.Inside(sd, d.Pos, 30f))) badDoor++;
-                if (!plan.Waypoints.Any(wp => wp.DistanceTo(d.Pos + d.Across * Rooms.DoorPad) < 1f) || !plan.Waypoints.Any(wp => wp.DistanceTo(d.Pos - d.Across * Rooms.DoorPad) < 1f)) badSteer++;
+                if (!plan.Waypoints.Any(wp => wp.DistanceTo(w.DoorSpot(d, 1f)) < 1f) || !plan.Waypoints.Any(wp => wp.DistanceTo(w.DoorSpot(d, -1f)) < 1f)) badSteer++;  // (DoorPad out, or nearer where that's tight to a wall)
             }
             // the walls are closed: every point along every room's edge is wall, except at its doors
             foreach (var ar in w.Areas)
