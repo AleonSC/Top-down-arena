@@ -77,6 +77,7 @@ namespace Arena
                 pickCardRects = new Rect[me.Offer.Length];  // where each card is, for the outro when one is taken
             float by;
             V2 home = PickHome(me);
+            var offer = me.Offer;  // a pick (double-click) mid-draw replaces it; the loops stop then
             var slots = new Rect[me.Offer.Length];  // where each card goes (the opening flies them there from you)
             if (grid)
             {
@@ -113,7 +114,11 @@ namespace Arena
                     if (f > 0f)
                         DrawCardInFlight(home, slot, i, f, Mathf.Min(1f, f * 3f), () => DrawUpgradeCard(me, i, u, new Rect(slot.x, slot.y - (selected ? 8f : hover ? 3f : 0f), slot.width, slot.height), true, selected, hover, now));
                     if (!opening && Ui.HitArea(slot))
+                    {
                         ClickPickCard(i);
+                        if (me.Offer != offer)
+                            return;  // a double-click took the card: this offer is gone (or the next one is up), so stop drawing it
+                    }
                 }
                 by = top + rows * ch + (rows - 1) * gw + 20f;
             }
@@ -137,7 +142,11 @@ namespace Arena
                                 DrawTrophyCard(me, i, u, slot, selected, selectedCard >= 0 && !selected, hover, now);
                         });
                     if (!opening && Ui.HitArea(slot))
+                    {
                         ClickPickCard(i);
+                        if (me.Offer != offer)
+                            return;  // a double-click took the card: this offer is gone (or the next one is up), so stop drawing it
+                    }
                 }
                 by = top + cardH + TNum("pick.keys.gap", 28f, 0f, 200f);
             }
