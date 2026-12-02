@@ -1,6 +1,6 @@
 # Card kinds and sources
 
-Status: **steps 1-2 built (Dec 2, 2026; no wire change)**: kinds, sources, offer specs. Steps 3-4 planned.
+Status: **steps 1-3 built (Dec 2, 2026; step 3 protocol 598)**: kinds, sources, offer specs, one offer kind. Step 4 is an option.
 
 ## Why (the audit)
 
@@ -84,6 +84,9 @@ Every upgrade card gets two independent fields, and every place that offers card
    `None`); to keep a card to some places, give it `From`. `Upgrades.Sources` is now just `From`, else every source but
    the milestone pick (the weapon-mod rule lives in the specs: only the Arms Dealer and Chest want mods). Golden check:
    8,034 offers on fixed seeds identical before and after.
-3. **One offer kind**: `Player.OfferKind` replaces the 7 flags (protocol bump).
+3. **One offer kind** (built, protocol 598): `Player.Offering` (`OfferKind`: LevelUp, Legendary, Mod, BossCards, WaveCards,
+   StartCards, Milestone, Prize; in `OfferSpecs.cs`) is the one field set and sent in the snapshot; `OfferLegendary`,
+   `OfferMod`, `OfferCards`, `OfferWave`, `OfferStart`, `OfferMilestone` and `OfferPrize` are read-only views of it
+   (a start pick reads as a wave pick, both as card picks).
 4. **Later (option)**: one card reference (`kind + id`) for pieces, room kits, buildables, gadgets and relics, so loot
    tables and shops can mix them and the `BossCards.KitBase` offset goes.

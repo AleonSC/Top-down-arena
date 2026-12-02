@@ -20,7 +20,7 @@ static partial class Shot {
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
     me.Kit = Kit.Soldier; me.Role = Role.Dps; me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0);
     me.MaxHp = me.Def.Hp; me.Taken.Clear(); me.AegisT = 0f; me.BarrierT = 0f; me.ShieldHp = 0f;  // (no shield left over from the starting class)
-    foreach (var q in gm.Players.Values) { q.Offer = null; q.OfferStart = false; q.PendingCards = q.PendingPicks = 0; }
+    foreach (var q in gm.Players.Values) { q.Offer = null; q.Offering = OfferKind.LevelUp; q.PendingCards = q.PendingPicks = 0; }
     if (kind == "bubble") gm.GrantUpgrade(me.Id, Array.FindIndex(Upgrades.All, u => u.Name == "Bubble"));
     if (kind == "maelstrom") gm.GrantUpgrade(me.Id, Array.FindIndex(Upgrades.All, u => u.Name == "Maelstrom"));
     if (kind == "grapple") gm.GrantUpgrade(me.Id, Array.FindIndex(Upgrades.All, u => u.Name == "Grapple"));

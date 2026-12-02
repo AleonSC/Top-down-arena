@@ -909,18 +909,14 @@ namespace Arena
             int rerolls = p.Rerolls;
             s.Short(ref rerolls);
             s.Byte(ref p.PendingLegendary);
-            s.Bool(ref p.OfferLegendary);
             s.Byte(ref p.PendingMods);
-            s.Bool(ref p.OfferMod);
             s.Byte(ref p.PendingMilestones);
-            s.Bool(ref p.OfferMilestone);
             s.Byte(ref p.PrizePicks);
-            s.Bool(ref p.OfferPrize);
             s.Byte(ref p.PendingCards);
-            s.Bool(ref p.OfferCards);
             s.Byte(ref p.WavePicks);
-            s.Bool(ref p.OfferWave);
-            s.Bool(ref p.OfferStart);
+            int offering = (int)p.Offering;
+            s.Byte(ref offering);  // what the offer is (OfferKind; Docs/CardKinds.md step 3)
+            p.Offering = (OfferKind)offering;
             int offers = p.Offer != null ? p.Offer.Length : 0;
             s.Byte(ref offers);
             var offer = !s.Reading ? p.Offer : offers == 0 ? null : p.Offer != null && p.Offer.Length == offers ? p.Offer : new int[offers];  // (reading: the same cards' array refilled, not a new one every snapshot)

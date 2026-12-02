@@ -749,15 +749,10 @@ namespace Arena
         void NextOffer(Player p)
         {
             p.PendingLegendary = p.LegendaryQueue.Count;
-            p.OfferLegendary = p.LegendaryQueue.Count > 0;
-            p.OfferMod = false;
-            p.OfferCards = false;
-            p.OfferWave = false;
-            p.OfferStart = false;
+            p.Offering = p.LegendaryQueue.Count > 0 ? OfferKind.Legendary : OfferKind.LevelUp;
             p.WavePicks = Math.Min(p.WavePicks, p.PendingCards);
-            p.OfferMilestone = false;
-            p.OfferPrize = false;
             int[] mods = null, cards = null;
+            var cardKind = OfferKind.BossCards;
             if (!p.OfferLegendary && p.PendingMods > 0)
             {
                 mods = Upgrades.ModOffer(OfferFor(p));
@@ -775,30 +770,27 @@ namespace Arena
                     cards = null;
                 }
                 else
-                {
-                    p.OfferWave = wave;
-                    p.OfferStart = start;
-                }
+                    cardKind = start ? OfferKind.StartCards : wave ? OfferKind.WaveCards : OfferKind.BossCards;
             }
             if (p.OfferLegendary)
                 p.Offer = Upgrades.LegendaryOffer(rng, p.LegendaryQueue[0], OfferFor(p));
             else if (mods != null)
             {
                 p.Offer = mods;
-                p.OfferMod = true;
+                p.Offering = OfferKind.Mod;
             }
             else if (cards != null)
             {
                 p.Offer = cards;
-                p.OfferCards = true;
+                p.Offering = cardKind;
             }
             else if (p.PrizePicks > 0)
             {
                 p.Offer = Upgrades.PrizeOffer(rng, OfferFor(p));  // a challenge room's prize (Challenges.cs)
-                p.OfferPrize = true;
+                p.Offering = OfferKind.Prize;
             }
             else if (p.PendingMilestones > 0 && (p.Offer = Upgrades.MilestoneOffer(rng, OfferFor(p))) != null)
-                p.OfferMilestone = true;  // its own pool, before the level's normal pick
+                p.Offering = OfferKind.Milestone;  // its own pool, before the level's normal pick
             else if (p.PendingPicks > 0)
             {
                 p.PendingMilestones = 0;  // (only reached with the milestone pool used up)

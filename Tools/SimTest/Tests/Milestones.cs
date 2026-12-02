@@ -127,7 +127,7 @@ static partial class Program
         Check(!me.OfferMilestone && me.Offer != null && me.PendingPicks == 1, "after the milestone pick the normal offer follows");
 
         // The friend's screen learns about it (protocol 141).
-        me.PendingMilestones = 2; me.OfferMilestone = true; me.Offer = new[] { U("Scholar"), U("Fortune"), U("Quickening") };
+        me.PendingMilestones = 2; me.Offering = OfferKind.Milestone; me.Offer = new[] { U("Scholar"), U("Fortune"), U("Quickening") };
         g.Bot = false;  // (the bot would pick the offer before it was sent)
         typeof(Game).GetMethod("SendSnapshot", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(g, null);
         for (int k = 0; k < 40; k++) { Nap(5); s[1].Poll(); }

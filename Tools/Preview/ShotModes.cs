@@ -824,25 +824,25 @@ static partial class Shot {
     {
       Func<string, int> U = n => Array.FindIndex(Upgrades.All, u => u.Name == n);
       if (Environment.GetEnvironmentVariable("GOLDINSTEAD") != null) { var gg = host.Game; gg.CurrentPath = PathId.Bazaar; gg.PathFrom = 11; gg.PathTo = 14; gg.Wave = 12; }  // GOLDINSTEAD=1: on the Bazaar, so the picker shows its gold-instead key
-      if (mode == "picker" && Environment.GetEnvironmentVariable("PRIZE") != null) { me.Offer = Upgrades.PrizeOffer(new System.Random(3), OfferCtx.Of(me, false)); me.OfferPrize = true; }  // a challenge room's prize
+      if (mode == "picker" && Environment.GetEnvironmentVariable("PRIZE") != null) { me.Offer = Upgrades.PrizeOffer(new System.Random(3), OfferCtx.Of(me, false)); me.Offering = OfferKind.Prize; }  // a challenge room's prize
       else if (mode == "picker" && Environment.GetEnvironmentVariable("USES") != null) { host.Game.GrantUpgrade(1, U("Overdrive")); me.Offer = new[] { U("Fortitude"), U("Extra Use"), U("Clarity") }; }  // USES=1: the Extra Use key chooser
       else if (mode == "picker" && Environment.GetEnvironmentVariable("KEYS") != null) { host.Game.GrantUpgrade(1, U("Overdrive")); me.Offer = new[] { U("Shockwave"), U("Blink"), U("Starburst") }; }
       else if (mode == "picker" && Environment.GetEnvironmentVariable("PICKCARDS") != null) me.Offer = Array.ConvertAll(Environment.GetEnvironmentVariable("PICKCARDS").Split(','), n => U(n));
-      else if (mode == "picker" && Environment.GetEnvironmentVariable("MILESTONE") != null) { host.Game.GrantUpgrade(1, U("Scholar")); host.Game.GrantUpgrade(1, U("Scholar")); host.Game.GrantUpgrade(1, U("Second Helping")); me.Offer = new[] { U("Scholar"), U("Second Helping"), U("Wide Choice") }; me.OfferMilestone = true; }  // MILESTONE=1: a milestone pick
+      else if (mode == "picker" && Environment.GetEnvironmentVariable("MILESTONE") != null) { host.Game.GrantUpgrade(1, U("Scholar")); host.Game.GrantUpgrade(1, U("Scholar")); host.Game.GrantUpgrade(1, U("Second Helping")); me.Offer = new[] { U("Scholar"), U("Second Helping"), U("Wide Choice") }; me.Offering = OfferKind.Milestone; }  // MILESTONE=1: a milestone pick
       else if (mode == "picker") me.Offer = Environment.GetEnvironmentVariable("REVOLVER") != null ? new[] { U("Multishot"), U("Hollow Points"), U("Barrage") } : Environment.GetEnvironmentVariable("PARRYCARDS") != null ? new[] { U("Reinforced Guard"), U("Counterstance"), U("Wide Guard") } : new[] { U("Hollow Points"), U("Multishot"), U("Blink") };
       else if (mode == "bosscards") {  // the boss card pick (BossCards.cs): BOSSFULL=1 fills your hand so the cards grey out
         host.Game.Diff.Set(DiffKnob.ArenaExpanding, 1f);
         me.Hand[0] = (int)PieceCard.Box; me.Hand[1] = (int)PieceCard.Hall;
         if (Environment.GetEnvironmentVariable("BOSSFULL") != null) for (int hi = 0; hi < me.Hand.Length; hi++) me.Hand[hi] = (int)PieceCard.Box;
-        me.Offer = new[] { (int)PieceCard.Ring, (int)PieceCard.Arms, BossCards.KitCode(PathId.SniperRidge), (int)PieceCard.MiniBoss, (int)PieceCard.LHall }; me.OfferCards = true; me.PendingCards = 1;
+        me.Offer = new[] { (int)PieceCard.Ring, (int)PieceCard.Arms, BossCards.KitCode(PathId.SniperRidge), (int)PieceCard.MiniBoss, (int)PieceCard.LHall }; me.Offering = OfferKind.BossCards; me.PendingCards = 1;
         if (Environment.GetEnvironmentVariable("LONGNAMES") != null) me.Offer = new[] { (int)PieceCard.Market, (int)PieceCard.BuilderShop, BossCards.KitCode(PathId.BurningGrounds), BossCards.KitCode(PathId.EliteGauntlet), (int)PieceCard.Arms };  // LONGNAMES=1: the longest names
-        if (Environment.GetEnvironmentVariable("WAVECARDS") != null) { me.Offer = new[] { (int)Expansion.GridRoundCard(new DetRandom(3), 3), (int)Expansion.MakePieceCard(PieceShape.TetT) }; me.OfferWave = true; me.WavePicks = 1; }  // WAVECARDS=1: the wave card pick
-        if (Environment.GetEnvironmentVariable("STARTCARDS") != null) { me.Hand[0] = me.Hand[1] = 0; me.Offer = Array.ConvertAll(Expansion.GridStartOffer(int.Parse(Environment.GetEnvironmentVariable("STARTCARDS"))), c => (int)c); me.OfferWave = me.OfferStart = true; me.WavePicks = 1; me.PendingCards = 2; } }  // STARTCARDS=<seed>: the starting piece pick (INTRO=<s> for its roll)
-      else if (mode == "legendary") { me.Offer = new[] { U("Warden's Guard"), U("Stun Gun"), U("Searchlight") }; me.OfferLegendary = true; }
+        if (Environment.GetEnvironmentVariable("WAVECARDS") != null) { me.Offer = new[] { (int)Expansion.GridRoundCard(new DetRandom(3), 3), (int)Expansion.MakePieceCard(PieceShape.TetT) }; me.Offering = OfferKind.WaveCards; me.WavePicks = 1; }  // WAVECARDS=1: the wave card pick
+        if (Environment.GetEnvironmentVariable("STARTCARDS") != null) { me.Hand[0] = me.Hand[1] = 0; me.Offer = Array.ConvertAll(Expansion.GridStartOffer(int.Parse(Environment.GetEnvironmentVariable("STARTCARDS"))), c => (int)c); me.Offering = OfferKind.StartCards; me.WavePicks = 1; me.PendingCards = 2; } }  // STARTCARDS=<seed>: the starting piece pick (INTRO=<s> for its roll)
+      else if (mode == "legendary") { me.Offer = new[] { U("Warden's Guard"), U("Stun Gun"), U("Searchlight") }; me.Offering = OfferKind.Legendary; }
       else {  // the weapon mod pick; MODWEAPON=<WeaponId> picks your weapon, so the cards say what each mod does for it (WeaponMods.cs)
         var mw = Environment.GetEnvironmentVariable("MODWEAPON");
         if (mw != null) foreach (var w in Defs.Weapons) if (w.Id.ToString() == mw) { me.Weapon = w; me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); }
-        me.Offer = Upgrades.ModOffer(OfferCtx.Of(me, false), Offers.ArmsDealer); me.OfferMod = true; }
+        me.Offer = Upgrades.ModOffer(OfferCtx.Of(me, false), Offers.ArmsDealer); me.Offering = OfferKind.Mod; }
       me.PendingPicks = 2;
       typeof(ArenaApp).GetField("selectedCard", f2).SetValue(app, 1);
       typeof(ArenaApp).GetField("shownOffer", f2).SetValue(app, string.Join(",", Array.ConvertAll(me.Offer, x => x.ToString())) + "/" + me.Taken.Count + "," + Game.HandCount(me) + "," + host.Game.RoomTokens.Count);
