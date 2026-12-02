@@ -245,7 +245,6 @@ namespace Arena
         void Update()
         {
             PerfUpdateBegin();  // F3: the performance recorder takes the frame that just ended (PerfReportUi.cs)
-            game.InterpolateMe((Time.time - Time.fixedTime) / Time.fixedDeltaTime);  // you, drawn between the game's 60 ticks a second (Game.MeTickFrom)
             TickFrameSystems();
             TickDesk();  // the 3D desk behind the menus (DeskScene.cs)
             var me = game.Me;
@@ -272,6 +271,7 @@ namespace Arena
             session.Poll();
             PacmanUpdate();  // the Pac-Man game, when a Pac profile's Play opened it (PacmanUi.cs)
             game.Update(Time.deltaTime * EndSpeed);  // slowed as a run ends (RunEnding.cs)
+            game.InterpolateMe((Time.time - Time.fixedTime) / Time.fixedDeltaTime);  // you, drawn between the game's 60 ticks a second (Game.MeTickFrom; after game.Update, which puts everyone's Disp on their Pos)
             partyBots.Update(Time.deltaTime);  // bots in the lobby's open slots (PartyBots.cs)
             LabFrame(Time.deltaTime);  // the Boss Lab's other seats and its keys (BossLabUi.cs)
             bool heard = !(session.Screen == AppScreen.Lobby && game.Practicing && !PracticeShown);  // (Practice is heard only while its window is up: HangoutUi.cs)
