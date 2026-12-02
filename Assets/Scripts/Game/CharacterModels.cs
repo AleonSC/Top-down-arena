@@ -43,11 +43,46 @@ namespace Arena
         void MCirc(float x, float y, float r, Rgba c, int segs = 12) => Circle(MW(x, y), r * mU * mWs, Mc(c), segs);
 
         /// A polygon filled as a fan from its first point (so that point must see all the others), x,y pairs.
-        void MPoly(Rgba c, params float[] p)
+        void MPoly(Rgba c, params float[] p) => MPolyOf(c, p, p.Length);
+
+        // The common sizes skip `params` (a new array every call, every model, every frame): the points go in a reused buffer.
+        readonly float[] mPolyBuf = new float[12];
+
+        void MPoly(Rgba c, float x0, float y0, float x1, float y1, float x2, float y2) => MPolyOf(c, MBuf(x0, y0, x1, y1, x2, y2), 6);
+
+        void MPoly(Rgba c, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3)
+        {
+            MBuf(x0, y0, x1, y1, x2, y2);
+            mPolyBuf[6] = x3; mPolyBuf[7] = y3;
+            MPolyOf(c, mPolyBuf, 8);
+        }
+
+        void MPoly(Rgba c, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4)
+        {
+            MBuf(x0, y0, x1, y1, x2, y2);
+            mPolyBuf[6] = x3; mPolyBuf[7] = y3; mPolyBuf[8] = x4; mPolyBuf[9] = y4;
+            MPolyOf(c, mPolyBuf, 10);
+        }
+
+        void MPoly(Rgba c, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, float x5, float y5)
+        {
+            MBuf(x0, y0, x1, y1, x2, y2);
+            mPolyBuf[6] = x3; mPolyBuf[7] = y3; mPolyBuf[8] = x4; mPolyBuf[9] = y4; mPolyBuf[10] = x5; mPolyBuf[11] = y5;
+            MPolyOf(c, mPolyBuf, 12);
+        }
+
+        float[] MBuf(float x0, float y0, float x1, float y1, float x2, float y2)
+        {
+            var b = mPolyBuf;
+            b[0] = x0; b[1] = y0; b[2] = x1; b[3] = y1; b[4] = x2; b[5] = y2;
+            return b;
+        }
+
+        void MPolyOf(Rgba c, float[] p, int len)
         {
             SetColor(Mc(c));
             V2 a = MW(p[0], p[1]);
-            for (int i = 2; i + 3 < p.Length; i += 2)
+            for (int i = 2; i + 3 < len; i += 2)
                 Tri(a, MW(p[i], p[i + 1]), MW(p[i + 2], p[i + 3]));
         }
 

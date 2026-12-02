@@ -62,6 +62,7 @@ namespace Arena
         public V2 HoldPos;
         public float HoldR;
         public SolidGrid Grid;           // its walls by cell, for quick line tests (SolidGrid.cs; built on first use)
+        public LayoutDef Base;           // WithSolids: the plan this one adds walls to (its corner graph starts from Base's, LayoutRules.cs GraphFor)
 
         /// This plan with more solids added (the same corners and portal links): for steering round a shut gate (Gates.cs).
         public LayoutDef WithSolids(Solid[] extra)
@@ -71,6 +72,8 @@ namespace Arena
             Solids.CopyTo(all, 0);
             extra.CopyTo(all, Solids.Length);
             d.Solids = all;
+            d.Grid = null;
+            d.Base = this;
             return d;
         }
     }

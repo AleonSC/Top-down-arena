@@ -29,7 +29,7 @@ namespace Arena
                 Steps = new[] { TutorialStep.OpenBuild, TutorialStep.DrawRoom } },  // (DrawRoom: placing a piece; drawn rooms and the Vote step retired Nov 18)
             new TutorialLesson { Title = "YOUR KIT", When = "During a wave", Hint = "Your ability recharges. The parry shield blocks shots.",
                 Steps = new[] { TutorialStep.Ability, TutorialStep.Parry } },
-            new TutorialLesson { Title = "VECTORS AND THE SHOP", When = "Once a shop room is connected", Hint = "Kills drop vectors: walk over them, then spend them in a shop or Black Market room.",
+            new TutorialLesson { Title = "VECTORS AND THE SHOP", When = "Once a shop room is connected", Hint = "Kills drop vectors: walk over them, then spend them in a shop, Arms Dealer or Medic room.",
                 Steps = new[] { TutorialStep.Vectors, TutorialStep.Shop } },
         };
 

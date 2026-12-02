@@ -117,10 +117,9 @@ static partial class Program
         Check(medic && (v == RoomKind.Shop || v == RoomKind.Arms) && pick >= 0 && Upgrades.All[pick].Rarity == Rarity.Mod,
             "a bot heads for the Medic when hurt, else the shop or the Arms Dealer, and picks a mod it can pay for (" + v + ")");
 
-        // The Black Market: a bot with gold and no Turret up heads there for one, and places it in the build break.
-        V2 marketAt = play(PieceCard.Market);
+        // The Arms Dealer's buildables (the Black Market's until Dec 2): a bot with gold and no Turret up heads there for one, and places it in the build break.
         me.Stash[(int)BuildKind.Turret] = 0; me.Vectors = 400; me.Hp = me.MaxHp; me.ReviveToken = true;
-        bool wantsMarket = g.HasBlackMarketRoom && g.BotVendorFor(me) == RoomKind.BlackMarket;
+        bool wantsMarket = g.HasArmsRoom && g.BotVendorFor(me) == RoomKind.Arms;
         me.Stash[(int)BuildKind.Turret] = 1;
         bool satisfied = !g.BotWantsTurretNow(me);
         g.Bot = true; g.BotLevel = BotSkill.Good;
@@ -130,7 +129,7 @@ static partial class Program
         bool down = g.Placed.Count > placed0 && g.Placed[g.Placed.Count - 1].Kind == BuildKind.Turret && me.Stash[(int)BuildKind.Turret] == 0;
         g.Bot = false;
         Console.WriteLine("  turret bot: wants market {0}, satisfied {1}, placed {2} (stash {3}, open {4}, state {5}, turrets {6})", wantsMarket, satisfied, g.Placed.Count - placed0, me.Stash[(int)BuildKind.Turret], g.ExpandOpen, g.State, g.TurretsOf(me.Id));
-        Check(wantsMarket && satisfied && down, "a bot buys a Turret at the Black Market and places it in the build break");
+        Check(wantsMarket && satisfied && down, "a bot buys a Turret at the Arms Dealer and places it in the build break");
 
         // A bot plays a vendor card by the hub (Docs/ArmsDealer.md step 4): the free spot nearest the hub's middle.
         V2 hubMid = g.ExpansionWorld.Areas[0].Mid;
@@ -166,8 +165,8 @@ static partial class Program
             foreach (int c in of) seen.Add(c);
         }
         Check(fine, "an offer is " + BossCards.OfferSize + " different cards or kits");
-        Check(seen.Any(c => !BossCards.IsKit(c) && Expansion.IsShapePieceCard(BossCards.CardOf(c))) && Expansion.ServiceCards.All(c => seen.Contains((int)c)) && seen.Contains((int)PieceCard.BuilderShop)
-              && Expansion.Floors.All(f => seen.Contains(BossCards.KitCode(f))), "pieces, every service card, the Builder Shop and every floor kit turn up");
+        Check(seen.Any(c => !BossCards.IsKit(c) && Expansion.IsShapePieceCard(BossCards.CardOf(c))) && Expansion.ServiceCards.All(c => seen.Contains((int)c)) && !seen.Contains((int)PieceCard.BuilderShop) && !seen.Contains((int)PieceCard.Market)
+              && Expansion.Floors.All(f => seen.Contains(BossCards.KitCode(f))), "pieces, every service card and every floor kit turn up (never the retired Builder Shop or Black Market)");
 
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
@@ -219,7 +218,7 @@ static partial class Program
         // A full hand: cards are refused, a kit still works; full kits too: the pick is skipped.
         for (int i = 0; i < me.Hand.Length; i++) me.Hand[i] = (int)PieceCard.Box;
         me.PendingCards = 1;
-        me.Offer = new[] { (int)Expansion.MakePieceCard(PieceShape.Mono), BossCards.KitCode(PathId.BloodMoon), (int)PieceCard.Arms, (int)PieceCard.Shop, (int)PieceCard.BuilderShop };
+        me.Offer = new[] { (int)Expansion.MakePieceCard(PieceShape.Mono), BossCards.KitCode(PathId.BloodMoon), (int)PieceCard.Arms, (int)PieceCard.Shop, (int)PieceCard.Medic };
         me.OfferCards = true;  // (set by hand: a rolled offer may hold no kit, and then a full hand skips the pick)
         g.PickUpgrade(0);
         Check(me.PendingCards == 1 && me.Hand.All(h => h == (int)PieceCard.Box), "with a full hand a card can't be taken");

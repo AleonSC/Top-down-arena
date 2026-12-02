@@ -61,8 +61,8 @@ static partial class Program
                 ok &= Expansion.IsShapePieceCard(c) && Expansion.ShapeOfPieceCard(c) == p && Expansion.PieceCardFloor(c) == f && Expansion.IsGridPieceCard(c) && (int)c < BossCards.KitBase;
             }
         Check(ok, "every piece, plain or on a floor, is a hand code that reads back (32 up, below the kit codes)");
-        Check(!Expansion.IsShapePieceCard(PieceCard.Box) && !Expansion.IsGridPieceCard(PieceCard.Box) && !Expansion.IsGridPieceCard(PieceCard.MiniBoss) && Expansion.IsGridPieceCard(PieceCard.Shop) && Expansion.IsGridPieceCard(PieceCard.BuilderShop), "the old shape cards and the Mini-boss card aren't played in a Grid run; service cards are");
-        Check(Expansion.PieceShapeOf(PieceCard.Market) == PieceShape.Mono && Expansion.PieceShapeOf(Expansion.MakePieceCard(PieceShape.TetL)) == PieceShape.TetL, "a service card is a single cell");
+        Check(!Expansion.IsShapePieceCard(PieceCard.Box) && !Expansion.IsGridPieceCard(PieceCard.Box) && !Expansion.IsGridPieceCard(PieceCard.MiniBoss) && Expansion.IsGridPieceCard(PieceCard.Shop) && !Expansion.IsGridPieceCard(PieceCard.BuilderShop) && !Expansion.IsGridPieceCard(PieceCard.Market), "the old shape cards, the Mini-boss card and the retired Builder Shop and Black Market cards aren't played in a Grid run; service cards are");
+        Check(Expansion.PieceShapeOf(PieceCard.Arms) == PieceShape.Mono && Expansion.PieceShapeOf(Expansion.MakePieceCard(PieceShape.TetL)) == PieceShape.TetL, "a service card is a single cell");
         Check(Expansion.CardName(Expansion.MakePieceCard(PieceShape.TriL)) == "Corner" && Expansion.CardName(Expansion.MakePieceCard(PieceShape.TetT, PathId.FrozenLake)).EndsWith(" T") && Expansion.CardPrice(Expansion.MakePieceCard(PieceShape.TetO)) == 24 && Expansion.CardPrice(Expansion.MakePieceCard(PieceShape.Mono, PathId.Sanctuary)) == 14,
             "names and prices: a cell is 6 vectors, a modifier 8 more");
         Check(PieceMods.Check() && PieceMods.All.Length >= 2 && PieceMods.Floor.Get(PieceMods.Floor.Set(0, (int)PathId.FrozenLake)) == (int)PathId.FrozenLake
@@ -108,8 +108,8 @@ static partial class Program
         }
         Check(bad == 0 && service >= 80 && service <= 160 && themed >= 80 && themed <= 220 && fighting >= 80 && fighting <= 220 && tet >= 120, "drops: about 1 in 5 a service card, about 3 in 10 pieces on a floor and 3 in 10 Combat, a third tetrominoes (" + service + " service, " + themed + " floor, " + fighting + " combat, " + tet + " of " + pieces + " pieces)");
         var shelf = Expansion.GridBuilderOffers(7, 3);
-        Check(shelf.Length == Expansion.BuilderOfferCount && shelf.All(Expansion.IsGridPieceCard) && Expansion.BuilderPrice(shelf[0]) < Expansion.CardPrice(shelf[0]), "the Builder Shop's five are grid cards at a quarter off");
-        Check(Expansion.PieceCardMods(shelf[4]) != 0 && Enumerable.Range(0, 30).All(w => Expansion.PieceCardMods(Expansion.GridBuilderOffers(w, 4)[4]) != 0), "the Builder Shop's last card always carries a modifier");
+        Check(shelf.Length == Expansion.BuilderOfferCount && shelf.All(Expansion.IsGridPieceCard) && Expansion.BuilderPrice(shelf[0]) < Expansion.CardPrice(shelf[0]), "the shop room's four are grid cards at a quarter off");
+        Check(Expansion.PieceCardMods(shelf[3]) != 0 && Enumerable.Range(0, 30).All(w => Expansion.PieceCardMods(Expansion.GridBuilderOffers(w, 4)[3]) != 0), "the shop room's last piece card always carries a modifier");
         var spoils = BossCards.Offer(new DetRandom(3), Expansion.GridCore(), new List<RoomToken>(), 12);
         Check(spoils.Length == BossCards.OfferSize && spoils.Distinct().Count() == spoils.Length && spoils.All(c => BossCards.IsKit(c) || Expansion.IsGridPieceCard((PieceCard)c)) && !spoils.Contains((int)PieceCard.MiniBoss), "a Grid boss pick: pieces, service cards and floor kits, no Mini-boss card");
         Check(new Difficulty().ToText() == "Normal" && Difficulty.Parse("Normal").SameAs(new Difficulty()), "a preset saves as its name alone (the retired building knobs aren't written)");
@@ -324,24 +324,24 @@ static partial class Program
         var shop = g.Expanded.Last();
         Check(g.Expanded.Count == n2 + 1 && shop.Kind == Arena.RoomKind.Shop && shop.W == Expansion.GridCell && shop.H == Expansion.GridCell, "a Shop card builds one cell as a shop");
 
-        // A stall card (service card or Builder Shop) can't go on a chest, vector chest or relic node; a plain piece can.
+        // A stall card (a service card) can't go on a chest, vector chest or relic node; a plain piece can.
         var spot = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
         var relic = new MapNode { X = (short)spot.Mid.X, Y = (short)spot.Mid.Y, Kind = NodeKind.Relic };
         g.Nodes.Add(relic);
-        bool listed = Expansion.PlacementsForCard(g.Expanded, g.Nodes, PieceCard.Market).Any(o => o.X == spot.X && o.Y == spot.Y);
+        bool listed = Expansion.PlacementsForCard(g.Expanded, g.Nodes, PieceCard.Arms).Any(o => o.X == spot.X && o.Y == spot.Y);
         bool plainListed = Expansion.PlacementsForCard(g.Expanded, g.Nodes, Expansion.MakePieceCard(PieceShape.Mono)).Any(o => o.X == spot.X && o.Y == spot.Y);
-        friend.Hand[0] = (int)PieceCard.BuilderShop;
+        friend.Hand[0] = (int)PieceCard.Medic;
         int n5 = g.Expanded.Count;
         cg.PlayPieceCard(0, spot.Orient, spot.X, spot.Y);
         Run(s, dt, 0.6f, null, noPicks);
-        Check(!listed && plainListed && g.Expanded.Count == n5 && friend.Hand[0] == (int)PieceCard.BuilderShop, "a stall card can't be placed on a relic node (not offered, the host refuses, the card stays); a plain piece can");
+        Check(!listed && plainListed && g.Expanded.Count == n5 && friend.Hand[0] == (int)PieceCard.Medic, "a stall card can't be placed on a relic node (not offered, the host refuses, the card stays); a plain piece can");
         g.Nodes.Remove(relic);
         friend.Hand[0] = 0;
 
-        // Sources: a chest gives everyone a grid card; the Builder Shop has five (the Black Market sells no cards).
+        // Sources: a chest gives everyone a grid card; the shop room sells four.
         var chest = typeof(Game).GetMethod("ChestCardFor", flags);  // (a piece chest offers each player one: Props.cs LootKind.Card)
         Check(g.Players.Values.All(p => Expansion.IsGridPieceCard((PieceCard)chest.Invoke(g, new object[] { p, 3 }))), "a chest offers everyone a grid card");
-        Check(g.BuilderCards.Length == 5 && g.BuilderCards.All(Expansion.IsGridPieceCard), "the Builder Shop sells five grid cards");
+        Check(g.BuilderCards.Length == 4 && g.BuilderCards.All(Expansion.IsGridPieceCard), "the shop room sells four grid cards");
 
         // A bot plays a piece from its hand.
         foreach (var p in g.Players.Values) Array.Clear(p.Hand, 0, p.Hand.Length);

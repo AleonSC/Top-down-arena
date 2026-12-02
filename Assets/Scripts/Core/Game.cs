@@ -993,6 +993,7 @@ namespace Arena
             }
             NoteDuelBetweenWaves();  // GatekeeperRoom.cs (every game: enemies and kits fight in a duel between waves)
             StaleEnemyIndex();  // EnemyIndex.cs: regather the enemies by type this tick
+            StepRouteBuild();  // LayoutRules.cs: a new map's corner graph, a slice a tick
             if (IsHost)
             {
                 hostClock += dt;  // (every host tick, whatever the state: Dodge.cs times clients' dodges by it)

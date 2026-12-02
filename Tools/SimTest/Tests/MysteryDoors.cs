@@ -167,7 +167,7 @@ static partial class Program
 }
 
 // Mystery doors' rooms (owner Nov 17): small or medium squares and rectangles (mostly enemies, sometimes empty; a small one can be a shop or
-// a Black Market) and long hallways with a chest at the far end.
+// an Arms Dealer or a Medic) and long hallways with a chest at the far end.
 static partial class Program
 {
     static void MysteryContentsTest(float dt)
@@ -188,8 +188,8 @@ static partial class Program
             quiet &= r == MysteryRoom.Small ? kq == k : kq != MysteryKind.Enemies;
         }
         Check(rooms.All(c => c > 1500), "small, medium and hallway rooms all turn up (" + string.Join(" ", rooms) + ")");
-        Check(small[(int)MysteryKind.Enemies] > 15 * small[(int)MysteryKind.Shop] && small[(int)MysteryKind.Empty] == 0 && small[(int)MysteryKind.Shop] > 0 && small[(int)MysteryKind.BlackMarket] > 0 && small[(int)MysteryKind.Arms] > 0 && small[(int)MysteryKind.Medic] > 0 && small[(int)MysteryKind.Chest] == 0,
-            "a small room is mostly enemies, never empty, rarely a shop, a Black Market, an Arms Dealer or a Medic (" + string.Join(" ", small) + ")");
+        Check(small[(int)MysteryKind.Enemies] > 15 * small[(int)MysteryKind.Shop] && small[(int)MysteryKind.Empty] == 0 && small[(int)MysteryKind.Shop] > 0 && small[(int)MysteryKind.BlackMarket] == 0 && small[(int)MysteryKind.Arms] > 0 && small[(int)MysteryKind.Medic] > 0 && small[(int)MysteryKind.Chest] == 0,
+            "a small room is mostly enemies, never empty, rarely a shop, an Arms Dealer or a Medic, never the retired Black Market (" + string.Join(" ", small) + ")");
         Check(medium[(int)MysteryKind.Enemies] > 2 * medium[(int)MysteryKind.Empty] && medium[(int)MysteryKind.Empty] > 0 && medium[(int)MysteryKind.Shop] + medium[(int)MysteryKind.BlackMarket] + medium[(int)MysteryKind.Medic] + medium[(int)MysteryKind.Chest] == 0,
             "a medium room is mostly enemies, rarely empty, never a shop (" + string.Join(" ", medium) + ")");
         Check(hallsChest && gauntlets > halls / 4 && gauntlets < halls * 3 / 5, "a hallway holds a chest or is a Relic Gauntlet, about " + Mystery.GauntletChance + "% of the time (" + gauntlets + " of " + halls + ")");
@@ -295,14 +295,12 @@ static partial class Program
 
         var shop = open(PieceShape.Mono, MysteryKind.Shop);
         Check(shop.Count == 1 && shop[0].W == Expansion.GridCell && shop[0].H == Expansion.GridCell && shop[0].Kind == RoomKind.Shop && g.HasShopRoom, "a small room (one cell) can be a shop");
-        var vendor = open(PieceShape.Mono, MysteryKind.BlackMarket);
-        Check(vendor.Count == 1 && vendor[0].Kind == RoomKind.BlackMarket && g.HasBlackMarketRoom, "or a Black Market");
         var armsRoom = open(PieceShape.Mono, MysteryKind.Arms);
         Check(armsRoom.Count == 1 && armsRoom[0].Kind == RoomKind.Arms && g.HasArmsRoom, "or an Arms Dealer (Docs/ArmsDealer.md)");
         var medicRoom = open(PieceShape.Mono, MysteryKind.Medic);
         Check(medicRoom.Count == 1 && medicRoom[0].Kind == RoomKind.Medic && g.HasMedicRoom, "or a Medic");
         PollBoth(host, client);
-        Check(cg.HasShopRoom && cg.HasBlackMarketRoom && cg.HasArmsRoom && cg.HasMedicRoom && cg.Nodes.Count == g.Nodes.Count, "the friend gets them too");
+        Check(cg.HasShopRoom && cg.HasArmsRoom && cg.HasMedicRoom && cg.Nodes.Count == g.Nodes.Count, "the friend gets them too");
 
         // Enemies (owner Nov 20): they sleep in the fog at the layout's sleeper slots, mid-wave or between waves, and wake when the room is seen.
         g.State = MatchState.Fighting;

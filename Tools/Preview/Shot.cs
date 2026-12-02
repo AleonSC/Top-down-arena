@@ -1205,7 +1205,7 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("MYSTERY") != null) { eg.Wave = Math.Max(eg.Wave, 3); var mfl2 = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; typeof(Game).GetMethod("RollMysteryDoors", mfl2).Invoke(eg, null); if (eg.MysteryDoors.Count < 2) typeof(Game).GetMethod("RollMysteryDoors", mfl2).Invoke(eg, null); if (eg.MysteryDoors.Count > 0 && Environment.GetEnvironmentVariable("MYSTERYSAVED") != null) { var smd = eg.MysteryDoors[0]; smd.Saver = eg.MyId; eg.MysteryDoors[0] = smd; } }  // MYSTERY=1: mystery doors on the draw screen's map too (MYSTERYSAVED=1: the first one yours, saved)
       int pk = 0;
       foreach (var pl in eg.Players.Values) pl.Vectors = 30 + 8 * pk++;
-      // EXPANDCHIP=1: just the chip; otherwise the window is open (=2 too)
+      // EXPANDCHIP=1: the round open with its window shut (the wave card's Build); otherwise the window is open
       if (Environment.GetEnvironmentVariable("EXPANDCHIP") != "1") typeof(ArenaApp).GetField("expOpen", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(app, true);
       {  // BUILDAGE=<s>: the build screen <s> seconds after it opened (BuildMotion.cs; settled by default); WALLETSPEND=n,s: n vectors spent s seconds ago
         var bfm = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var cim = System.Globalization.CultureInfo.InvariantCulture;

@@ -11,7 +11,7 @@ namespace Arena
 
         static readonly Rgba BlackMarketInk = new Rgba(0.3f, 0.9f, 0.8f), GateInk = new Rgba(1f, 0.5f, 0.2f), ArmsInk = new Rgba(0.66f, 0.9f, 0.36f), MedicInk = new Rgba(1f, 0.52f, 0.68f);
 
-        static Rgba KindInk(RoomKind k, PathId floor) => k == RoomKind.Shop ? ShopInk : k == RoomKind.BlackMarket ? BlackMarketInk : k == RoomKind.Arms ? ArmsInk : k == RoomKind.Medic ? MedicInk : k == RoomKind.Hospital ? HospInk : k == RoomKind.SafeRoom ? EngAmber : k == RoomKind.Builder ? BuilderInk : k == RoomKind.Gatekeeper ? GateInk : k == RoomKind.Floor ? Paths.Get(floor).Accent : CombatInk;
+        static Rgba KindInk(RoomKind k, PathId floor) => k == RoomKind.Shop ? ShopInk : k == RoomKind.BlackMarket ? BlackMarketInk : k == RoomKind.Arms ? ArmsInk : k == RoomKind.Medic ? MedicInk : k == RoomKind.Hospital ? HospInk : k == RoomKind.SafeRoom ? EngAmber : k == RoomKind.Gatekeeper ? GateInk : k == RoomKind.Floor ? Paths.Get(floor).Accent : CombatInk;
 
         /// A room's drawer's colour (their class colour), or a neutral blue when they've gone or it was nobody's.
         Rgba OwnerInk(int owner)
@@ -41,25 +41,6 @@ namespace Arena
             }
             int pct = (int)Mathf.Round((Paths.Bonus(d.Danger) - 1f) * 100f);
             return rule + (pct > 0 ? " Kills here give +" + pct + "% XP and score." : "");
-        }
-
-        // --- The building round's chip ------------------------------------------------------------------------
-
-        bool ExpandChipUp => game.ExpandOpen && !expOpen && game.Me != null;
-
-        /// Between waves: a chip (the wave doesn't wait for it) with a way to open the round's draw screen.
-        void DrawExpandChip(Player me)
-        {
-            Ui.Alpha = 1f;
-            bool calm = FxCalm;
-            // Above the Wave cleared box (it starts at y 84 and covers everything below).
-            var chip = new Rect(W / 2f - 300f, 34f, 600f, 46f);
-            Ui.Pill(chip, new Color(0f, 0f, 0f, 0.75f));
-            Ui.Fill(new Rect(chip.x + 4f, chip.y + 7f, 3f, chip.height - 14f), new Color(0.37f, 0.94f, 1f, 0.6f));
-            Ui.Label(new Rect(chip.x + 16f, chip.y + 3f, 400f, 22f), "BUILD ROOMS" + (game.RoomTokens.Count > 0 ? "  ·  " + game.RoomTokens.Count + " KIT" + (game.RoomTokens.Count == 1 ? "" : "S") : "") + "  ·  " + game.Expanded.Count + " ROOMS  ·  YOUR VECTORS " + me.Vectors, 13, new Color(0.37f, 0.94f, 1f), TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(chip.x + 16f, chip.y + 23f, 400f, 18f), "Build freely with your own vectors  ·  the wave starts in " + Mathf.CeilToInt(game.StateTimer) + " s", 11, Ui.Muted, TextAnchor.MiddleLeft);
-            if (DkKey(new Rect(chip.xMax - 170f, chip.y + 7f, 156f, 32f), "BUILD", false, calm, size: 15, rawSize: true))
-                expOpen = true;
         }
 
         // --- The shop room ------------------------------------------------------------------------------------
@@ -987,7 +968,6 @@ namespace Arena
                 return false;
             var where = new List<string>();
             if (game.HasShopRoom) where.Add("shop room");
-            if (game.HasBlackMarketRoom) where.Add("Black Market");
             if (game.HasArmsRoom) where.Add("Arms Dealer");
             if (game.HasMedicRoom) where.Add("Medic");
             string text = "SHOP OPEN  ·  " + me.Vectors + " VECTORS  ·  walk into the " + (where.Count > 1 ? string.Join(", ", where.GetRange(0, where.Count - 1).ToArray()) + " or " + where[where.Count - 1] : where.Count == 1 ? where[0] : "shop");
