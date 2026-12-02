@@ -459,14 +459,15 @@ static partial class Shot {
         // GUARD=3: the lungers' wind-ups (LungeLaneLook.cs LungeWindT): rows Hooded Shiv, Twin Shanks Shiv, Riot Shield;
         // columns 15%, 50% and 95% through the wind-up, each facing you below. KNIGHT=1 ZOOM=2.6.
         var setRiot = typeof(Game).GetMethod("SetRiotState", BindingFlags.NonPublic | BindingFlags.Static);
-        var kinds = new[] { EnemyType.Shiv, EnemyType.Shiv, EnemyType.RiotShield };
+        // rows 3-7 (WUROW only): Lunger, Hornet, Driller, Mummer, Scythe Wraith
+        var kinds = new[] { EnemyType.Shiv, EnemyType.Shiv, EnemyType.RiotShield, EnemyType.Lunger, EnemyType.Hornet, EnemyType.Driller, EnemyType.Mummer, EnemyType.ScytheWraith };
         var ps = new[] { 0.15f, 0.5f, 0.95f };
-        // WUROW=<0-2> draws only that row, at y 380 with you out of the way (CAMAT=800,420), so the lanes don't cross the others
+        // WUROW=<0-7> draws only that row, at y 380 with you out of the way (CAMAT=800,420), so the lanes don't cross the others
         int only = int.Parse(Environment.GetEnvironmentVariable("WUROW") ?? "-1");
         if (only >= 0) me.Pos = me.Disp = new V2(800f, 900f);
-        for (int row = 0; row < 3; row++)
+        for (int row = 0; row < kinds.Length; row++)
           for (int col = 0; col < 3; col++) {
-            if (only >= 0 && row != only) continue;
+            if (only >= 0 ? row != only : row >= 3) continue;
             var at = new V2(800f + (col - 1) * 120f, only >= 0 ? 380f : 230f + row * 95f);
             Enemy en;
             do {  // the Shiv's kind goes by its id: even Hooded, odd Twin Shanks
@@ -474,7 +475,7 @@ static partial class Shot {
               if (kinds[row] == EnemyType.Shiv && en.Id % 2 != row % 2) { gm.Enemies.Remove(en.Id); en = null; }
             } while (en == null);
             en.SpawnT = 0f; en.Spawning = false; en.Pos = en.Disp = at; en.Facing = MathX.Pi / 2f;
-            float wind = 0.6f;
+            float wind = kinds[row] == EnemyType.ScytheWraith ? Game.ScytheMark : 0.6f;
             if (kinds[row] == EnemyType.RiotShield) { en.Phase = 0; setRiot.Invoke(null, new object[] { en, Game.RiotWinding, 0.4f }); wind = Game.RiotWindup; }
             else en.Phase = 1;
             laneSincePending[en.Id] = gm.AnimT - ps[col] * wind;  // copied into the app's lane clock once it exists (Shot.cs)
