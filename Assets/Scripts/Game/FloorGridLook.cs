@@ -32,7 +32,7 @@ namespace Arena
         /// The floor stays rigid at walls, pillars, traps and pits: the bend fades out over FloorStiffR px as a point nears one
         /// (none on or in them), so the lines meet a wall straight and a trap's or pit's squares keep their shape.
         const float FloorStiffR = 50f;
-        struct FloorRigid { public float X0, Y0, X1, Y1, R; public bool Round; }  // a box, or a disc round (X0, Y0)
+        struct FloorRigid { public float X0, Y0, X1, Y1, R; public bool Round, Wall; }  // a box, or a disc round (X0, Y0); Wall: a wall, pillar or cover (not a trap or pit)
         readonly List<FloorRigid> floorRigid = new List<FloorRigid>();
 
         bool FloorBends => Juicy && floorBend && !PreviewFloorStatic;
@@ -128,8 +128,8 @@ namespace Arena
                 rigidLo = new V2(camFocus.X - vh.X - pad, camFocus.Y - vh.Y - pad);
                 rigidHi = new V2(camFocus.X + vh.X + pad, camFocus.Y + vh.Y + pad);
             }
-            AddRigidSolids(game.ActiveLayout?.Solids);
-            AddRigidSolids(game.ActivePits);
+            AddRigidSolids(game.ActiveLayout?.Solids, true);
+            AddRigidSolids(game.ActivePits, false);
             if (game.RoomsOn)
                 foreach (var t in game.RoomTrapList)
                     if (t.Kind != TrapKind.Turret)  // (a turret sits in its wall)
@@ -205,21 +205,21 @@ namespace Arena
         V2 rigidLo, rigidHi;  // GatherFloorRigid's view box
         bool rigidAll;        // gather every one in view, not only those near a bend
 
-        void AddRigidSolids(Solid[] solids)
+        void AddRigidSolids(Solid[] solids, bool wall)
         {
             if (solids == null)
                 return;
             foreach (var s in solids)
-                if (s.Round) AddRigid(s.Pos.X, s.Pos.Y, s.R, s.R, true);
-                else AddRigid(s.Pos.X, s.Pos.Y, s.HW, s.HH, false);
+                if (s.Round) AddRigid(s.Pos.X, s.Pos.Y, s.R, s.R, true, wall);
+                else AddRigid(s.Pos.X, s.Pos.Y, s.HW, s.HH, false, wall);
         }
 
-        void AddRigid(float cx, float cy, float hw, float hh, bool round)
+        void AddRigid(float cx, float cy, float hw, float hh, bool round, bool wall = false)
         {
             if (cx + hw < rigidLo.X || cx - hw > rigidHi.X || cy + hh < rigidLo.Y || cy - hh > rigidHi.Y || !(rigidAll || NearBend(cx - hw, cy - hh, cx + hw, cy + hh)))
                 return;
-            floorRigid.Add(round ? new FloorRigid { X0 = cx, Y0 = cy, R = hw, Round = true }
-                : new FloorRigid { X0 = cx - hw, Y0 = cy - hh, X1 = cx + hw, Y1 = cy + hh });
+            floorRigid.Add(round ? new FloorRigid { X0 = cx, Y0 = cy, R = hw, Round = true, Wall = wall }
+                : new FloorRigid { X0 = cx - hw, Y0 = cy - hh, X1 = cx + hw, Y1 = cy + hh, Wall = wall });
         }
 
         /// How freely the floor bends at (x, y): 0 on or in a wall, pillar, trap or pit, easing up to 1 FloorStiffR px off.
@@ -268,45 +268,32 @@ namespace Arena
             return Mathf.Sqrt(best);
         }
 
-        /// A floor tile x0..x1, y0..y1 (centre cx, cy) cut back to the faces of the walls it overlaps, `gap` px short of
-        /// each, so the tiles run right up to a wall wherever its face falls on the tile grid (owner Dec 2: no dark strip
-        /// of left-out tiles along the walls). False when the tile's middle is on a wall, pillar, trap or pit, or too
-        /// little of it is left.
-        bool ClipFloorTile(float cx, float cy, float gap, ref float x0, ref float y0, ref float x1, ref float y1)
+        /// Is the floor tile centred on (cx, cy) on a trap or pit (left out: they draw their own floor)? Walls, pillars and
+        /// cover don't count: the tiles run on whole under them and the opaque slab hides them (owner Dec 2: no tiles cut
+        /// back to a wall's face).
+        bool FloorTileOnHole(float cx, float cy, float half)
         {
             if (rigidCols == 0)
-                return true;
+                return false;
             int gx = (int)Mathf.Floor((cx - rigidX0) / rigidCell), gy = (int)Mathf.Floor((cy - rigidY0) / rigidCell);
             if (gx < 0 || gy < 0 || gx >= rigidCols || gy >= rigidRows)
-                return true;
+                return false;
             int c = gy * rigidCols + gx;
             for (int k = rigidStart[c], end = rigidStart[c + 1]; k < end; k++)
             {
                 var r = floorRigid[rigidItems[k]];
+                if (r.Wall)
+                    continue;
                 if (r.Round)
                 {
-                    float dx = cx - r.X0, dy = cy - r.Y0, reach = r.R + (x1 - x0) * 0.75f;
+                    float dx = cx - r.X0, dy = cy - r.Y0, reach = r.R + half * 1.5f;
                     if (dx * dx + dy * dy < reach * reach)
-                        return false;  // (a pillar: the tiles round it keep their whole squares)
-                    continue;
+                        return true;
                 }
-                if (x1 <= r.X0 || x0 >= r.X1 || y1 <= r.Y0 || y0 >= r.Y1)
-                    continue;
-                if (cx >= r.X0 && cx <= r.X1 && cy >= r.Y0 && cy <= r.Y1)
-                    return false;
-                float ox = Mathf.Max(r.X0 - cx, cx - r.X1), oy = Mathf.Max(r.Y0 - cy, cy - r.Y1);  // which face it's beside
-                if (ox >= oy)
-                {
-                    if (cx < r.X0) x1 = Mathf.Min(x1, r.X0 - gap);
-                    else x0 = Mathf.Max(x0, r.X1 + gap);
-                }
-                else
-                {
-                    if (cy < r.Y0) y1 = Mathf.Min(y1, r.Y0 - gap);
-                    else y0 = Mathf.Max(y0, r.Y1 + gap);
-                }
+                else if (cx >= r.X0 && cx <= r.X1 && cy >= r.Y0 && cy <= r.Y1)
+                    return true;
             }
-            return x1 - x0 >= 4f && y1 - y0 >= 4f;
+            return false;
         }
 
         /// Your Dodge sends a small, short ripple through the grid from where it started (your own dodges only: the
@@ -381,7 +368,7 @@ namespace Arena
             }
             if (Juicy && FloorStyle != 0)  // Flux, Seismo, Plates or Circuit (FloorStylesLook.cs)
             {
-                DrawFloorPattern(areaLo, areaHi, lo, hi, grid);
+                DrawFloorPattern(areaLo, areaHi, lo, hi, first, grid);
                 return;
             }
             GatherFloorCuts();
