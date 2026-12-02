@@ -34,14 +34,14 @@ namespace Arena
         }
 
         /// The chosen pattern over one area (areaLo..areaHi; lo..hi is the part in view).
-        void DrawFloorPattern(V2 areaLo, V2 areaHi, V2 lo, V2 hi, Rgba grid)
+        void DrawFloorPattern(V2 areaLo, V2 areaHi, V2 lo, V2 hi, V2 first, Rgba grid)
         {
             switch (FloorStyle)
             {
                 case 1: DrawFluxFloor(lo, hi, grid); break;
                 case 2: DrawSeismoFloor(lo, hi, grid); break;
                 case 3: DrawPlateFloor(lo, hi, grid); break;
-                case SightFloorStyle: DrawSightFloor(lo, hi, grid); break;
+                case SightFloorStyle: DrawSightFloor(lo, hi, first, grid); break;
                 default: DrawCircuitFloor(areaLo, areaHi, lo, hi, grid); break;
             }
         }

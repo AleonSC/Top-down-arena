@@ -126,7 +126,12 @@ static partial class Program
 
         // The big room: the same world on both machines, four times the arena, walls and props in it, the camera held inside it.
         Check(g.RoomsOn && c.RoomsOn && g.CurrentWorld == SurvivalRoom.World && c.CurrentWorld == SurvivalRoom.World, "both games play in Survival's big room");
-        Check(g.ArenaMax.X == Game.Width * 2f && g.ArenaMax.Y == Game.Height * 2f && g.ArenaMin.X == 0f, "the room is 3200 x 1800: four times today's arena");
+        float ho = Rooms.WallT / 2f;  // (the world box takes in the walls' inner halves: the camera shows them)
+        Check(g.ArenaMax.X == Game.Width * 2f + ho && g.ArenaMax.Y == Game.Height * 2f + ho && g.ArenaMin.X == -ho, "the room is 3200 x 1800: four times today's arena");
+        var sws = SurvivalRoom.World.Walls();
+        Check(sws.Any(w => Math.Abs(w.Pos.X + w.HW) < 0.01f && w.HH > 100f) && sws.Any(w => Math.Abs(w.Pos.X - w.HW - SurvivalRoom.W) < 0.01f && w.HH > 100f)
+            && sws.Any(w => Math.Abs(w.Pos.Y + w.HH) < 0.01f && w.HW > 100f) && sws.Any(w => Math.Abs(w.Pos.Y - w.HH - SurvivalRoom.H) < 0.01f && w.HW > 100f),
+            "the outer walls' faces are the room's edges, on the floor grid");
         var sw = SurvivalRoom.World;
         var exL = sw.PortalExitFor(new V2(10f, SurvivalRoom.H / 2f + 20f), 10f);
         var exT = sw.PortalExitFor(new V2(SurvivalRoom.W / 2f - 15f, 10f), 10f);
@@ -138,7 +143,7 @@ static partial class Program
             "no crate or barrel sits in front of a portal");
         var vc = g.CurrentWorld.ViewCentre(new V2(100f, 100f), 800f, 450f);
         var vm = g.CurrentWorld.ViewCentre(new V2(1600f, 900f), 800f, 450f);
-        Check(vc.X == 800f && vc.Y == 450f && vm.X == 1600f && vm.Y == 900f, "the camera follows you and stops at the room's edges");
+        Check(vc.X == 800f - ho && vc.Y == 450f - ho && vm.X == 1600f && vm.Y == 900f, "the camera follows you and stops at the room's edges");
         Check(g.Props.Count >= 120 && g.Props.Values.Count(pr => pr.Kind == PropKind.Crate || pr.Kind == PropKind.HeavyCrate) >= 90, "the room is full of crates (" + g.Props.Count + " props)");
         var layout = g.ActiveLayout;
         Check(layout != null && layout.Solids.Length >= 4 + 4 + 8, "walls round the room and in the middle and corners (" + (layout == null ? 0 : layout.Solids.Length) + " pieces)");
@@ -235,7 +240,7 @@ static partial class Program
         Check(g.SurvivalOn && g.Has(RunMod.ZombieInfection) && c.Has(RunMod.ZombieInfection), "Zombie Infection is on in Survival");
         Check(!g.Has(RunMod.TinyArena) && !g.Has(RunMod.SimpleArena) && !c.Has(RunMod.TinyArena),
             "Tiny Arena and Simple Arena have nothing to act on in Survival");
-        Check(g.CurrentWorld == SurvivalRoom.World && g.ArenaMax.X == Game.Width * 2f, "and the run is still in Survival's big room");
+        Check(g.CurrentWorld == SurvivalRoom.World && g.ArenaMax.X == Game.Width * 2f + Rooms.WallT / 2f, "and the run is still in Survival's big room");
         int crates = g.Props.Values.Count(pr => pr.Kind == PropKind.Crate || pr.Kind == PropKind.HeavyCrate);
         Check(crates >= 170 && g.Props.Count < 256, "Cluttered piles far more crates into the room (" + crates + ")");
         Check(g.HuntedId != 0 && g.Players.Values.All(p => p.SecondWind), "Hunted picks a quarry and Second Wind is ready from the start");
