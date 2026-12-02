@@ -100,6 +100,13 @@ namespace Arena
             return folded.Count > 0 ? Path.GetFileName(codeFile) : null;
         }
 
+        /// FOLDER: opens where SAVE writes the layouts (the code's Core folder in the Unity editor, the save folder in a build).
+        void LayoutFolderKey(Rect r)
+        {
+            if (DkKey(r, "FOLDER", Ui.Neutral, false, 11))
+                OpenFolder(Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts", "Core")) : Application.persistentDataPath);
+        }
+
         void LoadCellLayoutEdits()
         {
             LoadHubLayoutEdits();  // (HubEditorUi.cs)
@@ -640,8 +647,10 @@ namespace Arena
             for (int i = 0; i < cedWork.Length; i++)
                 anyDirty |= CedDirty(i);
             anyDirty |= cedTested;
-            if (DkKey(tc.Next(30f), anyDirty ? "SAVE *" : "SAVE", CrtStyle.Gold, anyDirty, 14))
+            var sv = DkStack.Cells(tc.Next(30f), 2, 4f);
+            if (DkKey(sv[0], anyDirty ? "SAVE *" : "SAVE", CrtStyle.Gold, anyDirty, 14))
                 CedSave();
+            LayoutFolderKey(sv[1]);
             var tr = DkStack.Cells(tc.Next(30f), 2, 4f);
             if (DkKey(tr[0], "TURN " + cedRot * 90, Ui.Neutral, false, 10))
                 cedRot = (cedRot + 1) & 3;
