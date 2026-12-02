@@ -268,6 +268,47 @@ namespace Arena
             return Mathf.Sqrt(best);
         }
 
+        /// A floor tile x0..x1, y0..y1 (centre cx, cy) cut back to the faces of the walls it overlaps, `gap` px short of
+        /// each, so the tiles run right up to a wall wherever its face falls on the tile grid (owner Dec 2: no dark strip
+        /// of left-out tiles along the walls). False when the tile's middle is on a wall, pillar, trap or pit, or too
+        /// little of it is left.
+        bool ClipFloorTile(float cx, float cy, float gap, ref float x0, ref float y0, ref float x1, ref float y1)
+        {
+            if (rigidCols == 0)
+                return true;
+            int gx = (int)Mathf.Floor((cx - rigidX0) / rigidCell), gy = (int)Mathf.Floor((cy - rigidY0) / rigidCell);
+            if (gx < 0 || gy < 0 || gx >= rigidCols || gy >= rigidRows)
+                return true;
+            int c = gy * rigidCols + gx;
+            for (int k = rigidStart[c], end = rigidStart[c + 1]; k < end; k++)
+            {
+                var r = floorRigid[rigidItems[k]];
+                if (r.Round)
+                {
+                    float dx = cx - r.X0, dy = cy - r.Y0, reach = r.R + (x1 - x0) * 0.75f;
+                    if (dx * dx + dy * dy < reach * reach)
+                        return false;  // (a pillar: the tiles round it keep their whole squares)
+                    continue;
+                }
+                if (x1 <= r.X0 || x0 >= r.X1 || y1 <= r.Y0 || y0 >= r.Y1)
+                    continue;
+                if (cx >= r.X0 && cx <= r.X1 && cy >= r.Y0 && cy <= r.Y1)
+                    return false;
+                float ox = Mathf.Max(r.X0 - cx, cx - r.X1), oy = Mathf.Max(r.Y0 - cy, cy - r.Y1);  // which face it's beside
+                if (ox >= oy)
+                {
+                    if (cx < r.X0) x1 = Mathf.Min(x1, r.X0 - gap);
+                    else x0 = Mathf.Max(x0, r.X1 + gap);
+                }
+                else
+                {
+                    if (cy < r.Y0) y1 = Mathf.Min(y1, r.Y0 - gap);
+                    else y0 = Mathf.Max(y0, r.Y1 + gap);
+                }
+            }
+            return x1 - x0 >= 4f && y1 - y0 >= 4f;
+        }
+
         /// Your Dodge sends a small, short ripple through the grid from where it started (your own dodges only: the
         /// Dodge isn't sent to other players).
         void FloorDashBurst()

@@ -6,8 +6,9 @@ namespace Arena
     /// https://claude.ai/artifact/96y3sPr13S8cCtemxbDXoF, C): 25 px LED tiles (half a floor square, so traps sit on whole
     /// tiles) that never move. Tiles a player can see within SightReach light in their colour, fading smoothly out from
     /// them; walls, pillars and cover throw hard shadows (the room fog's sight
-    /// lines, World.SightGrid). A ripple lights the tiles its front crosses that its origin can see. A tile touching a wall,
-    /// pillar, trap or pit is left out, so every obstacle meets a clean edge. Never bends (FloorWarp); purely cosmetic.
+    /// lines, World.SightGrid). A ripple lights the tiles its front crosses that its origin can see. A tile on a pillar, trap
+    /// or pit is left out; one partly over a wall is cut back to the wall's face (ClipFloorTile), so the tiles run right up
+    /// to every wall with no dark strip. Never bends (FloorWarp); purely cosmetic.
     public partial class ArenaApp
     {
         const int SightFloorStyle = 5;  // FloorStyleNames' "Sight"
@@ -49,10 +50,12 @@ namespace Arena
                 for (float ty = Mathf.Floor(lo.Y / SightTile) * SightTile; ty < hi.Y; ty += SightTile)
                 {
                     float cx = tx + half, cy = ty + half;
-                    if (cx < lo.X || cy < lo.Y || cx > hi.X || cy > hi.Y || FloorRigidDist(cx, cy) < half)
-                        continue;  // (another area's tile, or on a wall, trap or pit)
+                    if (cx < lo.X || cy < lo.Y || cx > hi.X || cy > hi.Y)
+                        continue;  // (another area's tile)
                     float x0 = Mathf.Max(lo.X, tx + SightGap / 2f), y0 = Mathf.Max(lo.Y, ty + SightGap / 2f);
                     float x1 = Mathf.Min(hi.X, tx + SightGap / 2f + inner), y1 = Mathf.Min(hi.Y, ty + SightGap / 2f + inner);
+                    if (FloorRigidDist(cx, cy) < half && !ClipFloorTile(cx, cy, SightGap, ref x0, ref y0, ref x1, ref y1))
+                        continue;  // (on a wall, trap or pit; a tile part over a wall is cut back to its face)
                     FillRect(x0, y0, x1 - x0, y1 - y0, off);
                     // the players' sight: the brightest player who can see this tile
                     float lit = 0f;
@@ -72,8 +75,9 @@ namespace Arena
                     if (lit > 0f)
                     {
                         FillRect(x0, y0, x1 - x0, y1 - y0, ink.Mix(pcol, 0.55f).WithAlpha(lit * 0.16f));
-                        if (lit > 0.5f)  // right by them: a faint lit core in the tile
-                            FillRect(cx - 3.5f, cy - 3.5f, 7f, 7f, ink.Mix(pcol, 0.8f).WithAlpha((lit - 0.5f) * 0.4f));
+                        float mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f;  // (a tile cut back at a wall: its core in what's left)
+                        if (lit > 0.5f && x1 - x0 >= 9f && y1 - y0 >= 9f)  // right by them: a faint lit core in the tile
+                            FillRect(mx - 3.5f, my - 3.5f, 7f, 7f, ink.Mix(pcol, 0.8f).WithAlpha((lit - 0.5f) * 0.4f));
                     }
                     // the ripples: a stepped band at each front, only where its origin can see
                     float ring = 0f;

@@ -441,6 +441,8 @@ namespace Arena
             public float[,] Direct;  // the straight line between corners that see each other (else MaxValue)
             public int[][] Out, In;  // each corner's direct links out (Direct[i, k] set) and in (Direct[k, i] set)
             public float[][] OutW, InW;  // their lengths: OutW[i][j] = Direct[i, Out[i][j]], InW[k][j] = Direct[In[k][j], k]
+            public bool[][] OutCut, InCut;  // links through a crate that seals a gap (CrateSeals.cs; null: none), as of SealVer
+            public int SealVer = -1;
         }
 
         sealed class GoalInfo
@@ -455,6 +457,7 @@ namespace Arena
         readonly Dictionary<long, GoalInfo> goalCost = new Dictionary<long, GoalInfo>();
         int goalStamp = -1;
         LayoutDef goalDef;
+        int goalSealVer = -1;
 
         static void HeapPush(List<KeyValuePair<float, int>> h, float key, int val)
         {
@@ -583,11 +586,12 @@ namespace Arena
         GoalInfo GoalCosts(LayoutDef d, V2 tpos, float r, bool portals)
         {
             int stamp = (int)(LayoutAge * 5f);
-            if (stamp != goalStamp || d != goalDef || goalCost.Count > 64)
+            if (stamp != goalStamp || d != goalDef || goalCost.Count > 64 || goalSealVer != sealVersion)
             {
                 goalCost.Clear();
                 goalStamp = stamp;
                 goalDef = d;
+                goalSealVer = sealVersion;
             }
             long key = ((long)(int)(tpos.X / GoalCell) << 32) ^ ((long)(int)(tpos.Y / GoalCell) << 8) ^ (long)(int)r ^ (portals ? 0L : 1L << 62);
             GoalInfo info;
@@ -596,6 +600,9 @@ namespace Arena
             var w = d.Waypoints;
             var oneWay = OneWayWorld;
             var graph = GraphFor(d, portals);
+            SealCuts(graph, w);  // (links through crates that seal a gap: CrateSeals.cs)
+            var inCut = graph.InCut;
+            var outCut = graph.OutCut;
             int n = w.Length;
             // The best walk to the target from every corner at once: a Dijkstra out from the target, backwards along the
             // links, starting from the corners that see it (their last leg).
@@ -604,7 +611,7 @@ namespace Arena
             var heap = new List<KeyValuePair<float, int>>();
             for (int j = 0; j < n; j++)
             {
-                cost[j] = SegBlocked(d, w[j], tpos, r) || oneWay != null && oneWay.OneWayBlocks(w[j], tpos) ? float.MaxValue : w[j].DistanceTo(tpos);
+                cost[j] = SteerBlocked(d, w[j], tpos, r) || oneWay != null && oneWay.OneWayBlocks(w[j], tpos) ? float.MaxValue : w[j].DistanceTo(tpos);
                 if (cost[j] != float.MaxValue)
                     HeapPush(heap, cost[j], j);
             }
@@ -620,6 +627,8 @@ namespace Arena
                 var intoW = graph.InW[k];
                 for (int j = 0; j < into.Length; j++)
                 {
+                    if (inCut != null && inCut[k][j])
+                        continue;
                     int i = into[j];
                     float c = top.Key + intoW[j];
                     if (c < cost[i])
@@ -645,6 +654,8 @@ namespace Arena
                 var outW = graph.OutW[i];
                 for (int j = 0; j < outOf.Length; j++)
                 {
+                    if (outCut != null && outCut[i][j])
+                        continue;
                     int k = outOf[j];
                     if (outW[j] + cost[k] < nb)
                     {
@@ -701,11 +712,12 @@ namespace Arena
             // Both ends pulled clear of the walls' padding first: a target standing against a wall (or an enemy sliding
             // along one) sits inside that padding, and every line to it would read as blocked, sending enemies off
             // round far corners instead of straight at you.
+            UpdateSeals(d);  // (crates packed against walls count as wall: CrateSeals.cs)
             V2 raw = pos;
             pos = ClearOfWalls(d, pos, r);
             tpos = ClearOfWalls(d, tpos, r);
             var oneWay = OneWayWorld;  // (a One-way piece's doors: routes cross them only the way they open, OneWayDoors.cs)
-            if (!SegBlocked(d, pos, tpos, r) && (oneWay == null || !oneWay.OneWayBlocks(pos, tpos)))
+            if (!SteerBlocked(d, pos, tpos, r) && (oneWay == null || !oneWay.OneWayBlocks(pos, tpos)))
                 return dir;
             bool portals = key < 0;  // (bots, keyed by minus their id, may use portals; enemies, keyed by their id, never do)
             if (portals && d.Mouths != null && d.Mouths.Length > 0)  // at a wall portal its route goes through: walk into the wall (World.cs)
@@ -730,7 +742,7 @@ namespace Arena
                 m.Wp = -1;
             }
             m.Goal = tpos;
-            if (m.Wp >= 0 && now < m.Until && pos.FartherThan(wps[m.Wp], 14f) && !SegBlocked(d, pos, wps[m.Wp], r) && (oneWay == null || !oneWay.OneWayBlocks(pos, wps[m.Wp])))
+            if (m.Wp >= 0 && now < m.Until && pos.FartherThan(wps[m.Wp], 14f) && !SteerBlocked(d, pos, wps[m.Wp], r) && (oneWay == null || !oneWay.OneWayBlocks(pos, wps[m.Wp])))
                 return (wps[m.Wp] - pos).Normalized();
             var goal = GoalCosts(d, tpos, r, portals);
             var cost = goal.Cost;
@@ -775,7 +787,7 @@ namespace Arena
                 if (best >= 0 && steerKeys[k] > bestScore)
                     break;
                 int i = steerOrder[k];
-                if (best >= 0 && i > best || SegBlocked(d, pos, wps[i], r) || oneWay != null && oneWay.OneWayBlocks(pos, wps[i]))
+                if (best >= 0 && i > best || SteerBlocked(d, pos, wps[i], r) || oneWay != null && oneWay.OneWayBlocks(pos, wps[i]))
                     continue;
                 best = i;
                 bestScore = steerKeys[k];
