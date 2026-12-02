@@ -54,8 +54,9 @@ namespace Arena
         public const int Cell = 600;
 
         /// A built cell (owner Dec 1): Expansion.GridCell apart, its walls take Inset px each side of the cell line (half a wall, a gutter
-        /// between cells), and the design frame fills the rest: a design square (50 px) is Square px in the world (12 to a cell, 73 px).
-        public const int Inset = 12, Inner = Expansion.GridCell - 2 * Inset, Square = Inner * 50 / Cell;
+        /// between cells), and the design frame fills the rest: a design square (50 px) is Square px in the world. Owner Dec 2: the gutter
+        /// is one square wide and a wall one square thick (Rooms.WallT), so a cell is 12 squares plus half a square each side: 900 / 13 px.
+        public const float Square = Expansion.GridCell / 13f, Inset = Square / 2f, Inner = Expansion.GridCell - Square;
         public const float Scale = Inner / (float)Cell;
 
         /// A design-frame point of the cell whose top-left corner (its lattice corner) is o, in the world.
