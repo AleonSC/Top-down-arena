@@ -322,7 +322,7 @@ namespace Arena
                     Link(e, boss);
             }
             for (int i = 0; i < Market.Names.Length; i++)
-                Add(Market.Names[i], WikiKind.Buildable, "Black Market buildable", Market.Blurbs[i]);
+                Add(Market.Names[i], WikiKind.Buildable, "Arms Dealer buildable", Market.Blurbs[i]);
             foreach (var m in Modifiers.All)
                 if (m != null && !string.IsNullOrEmpty(m.Name))
                     Add(m.Name, WikiKind.Modifier, "Run modifier", m.Desc);

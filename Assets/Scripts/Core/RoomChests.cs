@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// Room chests (owner Nov 20, Docs/Nodes.md): a basic piece a player places (modifiers or not) or a mystery room may hold a treasure chest,
-    /// in the middle of one of its cells. Vendor rooms (shop, Black Market, Arms, Medic, Builder Shop) never do. The chest's kind is rolled by
+    /// in the middle of one of its cells. Vendor rooms (shop, Arms Dealer, Medic) never do. The chest's kind is rolled by
     /// rarity (RoomChestWeights) and kept in its node's Rule (ChestKind + 1), so TickNodes spawns that kind.
     public static partial class Expansion
     {

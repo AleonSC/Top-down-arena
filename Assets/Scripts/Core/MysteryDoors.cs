@@ -26,9 +26,9 @@ namespace Arena
     /// The room behind a mystery door (host only, never sent; owner Nov 17): a small or medium square or rectangle, or a long hallway.
     public enum MysteryRoom : byte { Small, Medium, Hallway }
 
-    /// What is in it (host only, never sent): enemies (most square rooms), nothing (rarer), a shop, a Black Market, an Arms Dealer or a Medic (small
+    /// What is in it (host only, never sent): enemies (most square rooms), nothing (rarer), a shop, an Arms Dealer or a Medic (small
     /// rooms only), or a chest at the far end (hallways).
-    public enum MysteryKind : byte { Enemies, Empty, Shop, BlackMarket, Chest, Arms, Medic, Gauntlet }  // (Gauntlet: a 3 cell hallway, a relic in the middle, hazards in the outer cells; Gauntlet.cs)
+    public enum MysteryKind : byte { Enemies, Empty, Shop, BlackMarket, Chest, Arms, Medic, Gauntlet }  // (BlackMarket: retired Dec 2, kept so the codes stay the same; Gauntlet: a 3 cell hallway, a relic in the middle, hazards in the outer cells; Gauntlet.cs)
 
     /// The rules of mystery doors.
     public static class Mystery
@@ -39,9 +39,9 @@ namespace Arena
 
         /// Room weights: small 35, medium 35, hallway 30.
         static readonly int[] RoomWeights = { 35, 35, 30 };
-        /// What a small room holds: enemies 84 (never empty), shop 4, Black Market 4, Arms Dealer 4, Medic 4. A medium room: enemies 78, empty 22. A hallway: a chest.
-        static readonly int[] SmallWeights = { 84, 4, 4, 4, 4 }, MediumWeights = { 78, 22 };
-        static readonly MysteryKind[] SmallKinds = { MysteryKind.Enemies, MysteryKind.Shop, MysteryKind.BlackMarket, MysteryKind.Arms, MysteryKind.Medic };
+        /// What a small room holds: enemies 88 (never empty), shop 4, Arms Dealer 4, Medic 4. A medium room: enemies 78, empty 22. A hallway: a chest.
+        static readonly int[] SmallWeights = { 88, 4, 4, 4 }, MediumWeights = { 78, 22 };
+        static readonly MysteryKind[] SmallKinds = { MysteryKind.Enemies, MysteryKind.Shop, MysteryKind.Arms, MysteryKind.Medic };
 
         static int Pick(DetRandom rg, int[] w)
         {
@@ -67,7 +67,7 @@ namespace Arena
             return k == MysteryKind.Enemies && !enemies && room != MysteryRoom.Small ? MysteryKind.Empty : k;
         }
 
-        /// The grid pieces a room comes as: small one cell (a shop, Black Market, Arms Dealer or Medic always one cell), medium a domino, a corner or a
+        /// The grid pieces a room comes as: small one cell (a shop, Arms Dealer or Medic always one cell), medium a domino, a corner or a
         /// square, T, S or L tetromino, the hallway a line of 3 or 4. Every piece shape can come from a door (owner Nov 18).
         public static PieceShape[] PiecesOf(MysteryRoom r) =>
             r == MysteryRoom.Small ? new[] { PieceShape.Mono }
@@ -266,7 +266,7 @@ namespace Arena
             {
                 var room = Mystery.RoomFor(expandSeed, Wave, n + Expanded.Count * 7);
                 var kind = Mystery.KindFor(expandSeed, Wave, n + Expanded.Count * 7, room, enemies);
-                var pieces = kind == MysteryKind.Gauntlet ? new[] { PieceShape.TriI } : Mystery.PiecesOf(room);  // (the room behind is a piece on the lattice, a shop or Black Market one cell; owner Nov 18)
+                var pieces = kind == MysteryKind.Gauntlet ? new[] { PieceShape.TriI } : Mystery.PiecesOf(room);  // (the room behind is a piece on the lattice, a vendor one cell; owner Nov 18)
                 int nShapes = pieces.Length;
                 int first = rg.Int(nShapes);
                 bool placed = false;
@@ -501,7 +501,6 @@ namespace Arena
                 q.Price = k == 0 ? price : 0;
                 q.Owner = p.Id;
                 if (kind == MysteryKind.Shop) q.Kind = Arena.RoomKind.Shop;
-                else if (kind == MysteryKind.BlackMarket) q.Kind = Arena.RoomKind.BlackMarket;
                 else if (kind == MysteryKind.Arms) q.Kind = Arena.RoomKind.Arms;
                 else if (kind == MysteryKind.Medic) q.Kind = Arena.RoomKind.Medic;
                 rooms.Add(q);

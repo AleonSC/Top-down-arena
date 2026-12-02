@@ -29,7 +29,7 @@ namespace Arena
             new Topic("Wound", "20% of every hit you take is a wound: it can't be healed back (a Hemomancer never takes wounds). Wounds carry across waves but never take more than 30% of your max health; they clear when a boss falls, at a health shrine, with a Medkit gadget, the Medic's heal or at a Boss Hunt Rest."),
             new Topic("Elite", "From wave 12 any enemy can spawn with a gold ring: 2.5x health, bigger, worth 3x XP, always drops an orb, and a trait shown over it (two traits from wave 35)."),
             new Topic("Health shrine", "A map node a room claims; one use per player: full health plus health past max."),
-            new Topic("Vectors", "Every player's building budget in the Expanding arena: pieces are free; vectors pay for gates, mystery doors and the Builder Shop's cards."),
+            new Topic("Vectors", "Every player's building budget in the Expanding arena: pieces are free; vectors pay for gates, mystery doors and the shop room's piece cards."),
             new Topic("Pit", "A void in a cell's floor: enemies shoved in die, players lose 15% health and climb out."),
             new Topic("Boss phase", "One part of a boss fight; a phase change moves to the next."),
             new Topic("Steam", "Fire + water: an enemy that is wet and burning at once turns both to steam: a cloud for 3 s that scalds enemies in it and jams their weapons (bosses only take the scald). A freeze melts into 6 s of wet when it ends, so a frozen, burning enemy steams as it thaws."),
@@ -85,7 +85,7 @@ namespace Arena
             new Thing("Upgrade chest", true, (int)ChestKind.Upgrade, "A rare room chest (or a Boss Hunt Ambush's reward): touch it to open it, and every player gets their own item (an upgrade card or a legendary) that only they can see. Walk onto it, then take it (Interact) or discard it."),
             new Thing("Vector chest", true, (int)ChestKind.Vector, "An Expanding arena chest: a burst of vector pickups, every player their own (it took the Gold chest in)."),
             new Thing("Piece chest", true, (int)ChestKind.Piece, "The orange chest that gives every player a piece card."),
-            new Thing("Buildables chest", true, (int)ChestKind.Buildable, "An Expanding arena chest: one Black Market buildable each."),
+            new Thing("Buildables chest", true, (int)ChestKind.Buildable, "An Expanding arena chest: one buildable each (the Arms Dealer sells them too)."),
             new Thing("Gadget chest", true, (int)ChestKind.Gadget, "The red chest that drops one gadget on the floor, for anyone to take."),
             new Thing("Generic chest", true, (int)ChestKind.Generic, "The silver room chest that can hold anything: every player rolls their own drop. Mostly vectors or a common card; sometimes a gadget, piece, build or room kit; rarely a rare, very rare or legendary card, and once in a thousand a relic."),
         };

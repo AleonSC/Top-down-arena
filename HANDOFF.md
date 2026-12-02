@@ -48,7 +48,7 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
   set piece (e.g. the Warden's Riot line) at 10. The old **boss approach** (faction only in the 4 track waves before a
   boss) is what you get with Campaign buildup turned off.
 - **Arena:** Campaign and Quick Play are played on the **Expanding arena**: it starts as a box and grows as the party
-  builds rooms between waves with **vectors** (draw a room, vote it in; shops/Black Markets, a free surprise room after each
+  builds rooms between waves with **vectors** (draw a room, vote it in; vendor rooms, a free surprise room after each
   boss). The **Simple Arena** modifier keeps the open arena. Boss Hunts use the open arena; Survival has its
   own 3200 x 1800 room.
 - **Between waves (Campaign):** level-up cards (3 picks, rerolls, or gold instead), room building and gold shops,

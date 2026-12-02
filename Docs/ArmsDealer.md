@@ -1,5 +1,7 @@
 # Arms Dealer and the boss card pick
 
+**Dec 2, 2026 (owner):** the Arms Dealer also sells the four buildables (the Black Market is retired), and the shop room sells the piece cards (the Builder Shop is retired); service cards are Shop, Arms Dealer and Medic.
+
 Status: **all four steps built** (protocols 394-396; step 4 Nov 30, no wire change): service cards, the Arms Dealer room, the boss card pick, bots. Planned Nov 17, 2026. Expanding arena with room cards on only. Builds on [`RoomCards.md`](RoomCards.md) (the hand, now [`GridPieces.md`](GridPieces.md)),
 [`RoomModifiers.md`](RoomModifiers.md) (floor kits), [`MysteryDoors.md`](MysteryDoors.md) and [`Nodes.md`](Nodes.md) (the tiny shop / Black Market rooms).
 
