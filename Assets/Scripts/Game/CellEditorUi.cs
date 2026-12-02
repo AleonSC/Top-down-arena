@@ -89,6 +89,17 @@ namespace Arena
             ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", CellLayoutEdits.FileName))
             : Path.Combine(Application.persistentDataPath, CellLayoutEdits.FileName);
 
+        /// In the Unity editor, SAVE also writes the saved file into the code (`LayoutFold`, as Tools/CellEdits/fold.py does), so a
+        /// build has the edit with no fold step; returns the code file's name, or null when not in the editor or nothing folded.
+        static string FoldIntoCode(string codeFile, string editsPath, LayoutFold.Folder fold)
+        {
+            if (!Application.isEditor || !File.Exists(editsPath))
+                return null;
+            string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var folded = LayoutFold.Write(root, codeFile, File.ReadAllText(editsPath), editsPath, fold);
+            return folded.Count > 0 ? Path.GetFileName(codeFile) : null;
+        }
+
         void LoadCellLayoutEdits()
         {
             LoadHubLayoutEdits();  // (HubEditorUi.cs)
@@ -165,7 +176,8 @@ namespace Arena
                 CellLayoutEdits.Save(CellEditPath);
                 bool any = n > 0 || cedTested;
                 cedTested = false;
-                cedNote = !any ? "Nothing new to save." : "Saved " + n + " layout" + (n == 1 ? "" : "s") + " to " + CellLayoutEdits.FileName + ". New rooms use them.";
+                string where = FoldIntoCode(LayoutFold.CellCode, CellEditPath, LayoutFold.Cells) ?? CellLayoutEdits.FileName;
+                cedNote = !any ? "Nothing new to save." : "Saved " + n + " layout" + (n == 1 ? "" : "s") + " to " + where + ". New rooms use them.";
             }
             catch (Exception e)
             {

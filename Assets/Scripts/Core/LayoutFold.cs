@@ -1,0 +1,238 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Arena
+{
+    /// Writes layouts edited in the Cell Editor into the code, the same way as Tools/CellEdits/fold.py: cell layouts
+    /// (CellLayoutEdits.txt lines) into Core/CellLayouts.cs, hub plans into Core/HubLayouts.Generated.cs and core plans into
+    /// Core/CoreLayouts.cs. The Unity editor's SAVE calls `Write`, so the next build has the edit with no fold step. Each
+    /// function takes the code's text and the edits file's text, and gives back the new code, the lines it couldn't place
+    /// (`rest`) and the names it folded.
+    public static class LayoutFold
+    {
+        public const string CellCode = "Assets/Scripts/Core/CellLayouts.cs";
+        public const string HubCode = "Assets/Scripts/Core/HubLayouts.Generated.cs";
+        public const string CoreCode = "Assets/Scripts/Core/CoreLayouts.cs";
+
+        static IEnumerable<string> Lines(string edits)
+        {
+            foreach (var raw in edits.Split('\n'))
+            {
+                string ln = raw.TrimEnd('\r');
+                if (ln.Length > 0 && !ln.StartsWith("#!", StringComparison.Ordinal))
+                    yield return ln;
+            }
+        }
+
+        static List<int[]> Items(string text)
+        {
+            var list = new List<int[]>();
+            if (text.Length == 0)
+                return list;
+            foreach (var p in text.Split(';'))
+                list.Add(System.Array.ConvertAll(p.Split(','), v => int.Parse(v.Trim(), CultureInfo.InvariantCulture)));
+            return list;
+        }
+
+        static string Call(string fn, int[] v, int n = -1)
+        {
+            if (n < 0)
+                n = v.Length;
+            var parts = new string[n];
+            for (int i = 0; i < n; i++)
+                parts[i] = v[i].ToString(CultureInfo.InvariantCulture);
+            return fn + "(" + string.Join(", ", parts) + ")";
+        }
+
+        static string NewArray(IEnumerable<string> items)
+        {
+            var list = new List<string>(items);
+            return "new[] { " + string.Join(", ", list) + " }";
+        }
+
+        static string Points(string text, string fn)
+        {
+            if (text.Length == 0)
+                return "new int[0][]";
+            var calls = new List<string>();
+            foreach (var v in Items(text))
+                calls.Add(Call(fn, v));
+            return NewArray(calls);
+        }
+
+        static string SetTraps(string text)
+        {
+            var calls = new List<string>();
+            foreach (var v in Items(text))
+                calls.Add(v[0] == 0 ? Call("Turret", new[] { v[1], v[2] })
+                    : v[0] == 1 ? Call("Spike", new[] { v[1], v[2], v[3], v[4], v[5] })
+                    : v[0] == 2 ? Call("Slow", new[] { v[1], v[2], v[3], v[4] })
+                    : v.Length < 8 || v[6] == 0 ? Call("Laser", new[] { v[1], v[2], v[3], v[4], v[5] })
+                    : Call("Laser", new[] { v[1], v[2], v[3], v[4], v[5], v[6], v[7] }));
+            return NewArray(calls);
+        }
+
+        static string Chest(int kindPlusOne) => ((ChestKind)(kindPlusOne - 1)).ToString();
+
+        static string Field(string[] f, int i) => f.Length > i ? f[i] : "";
+
+        /// One `new CellLayout { ... }` entry from a CellLayoutEdits.txt line's fields (fold.py's `entry`).
+        public static string CellEntry(string[] f)
+        {
+            var more = new StringBuilder();
+            if (Field(f, 5).Length > 0)
+                more.Append(",\n                SetTraps = ").Append(SetTraps(f[5]));
+            if (Field(f, 6).Length > 0)
+            {
+                var calls = new List<string>();
+                foreach (var v in Items(f[6]))
+                    calls.Add(Call(v.Length == 3 ? "C" : "W", v));
+                more.Append(",\n                Pits = ").Append(NewArray(calls));
+            }
+            if (Field(f, 7).Length > 0 && int.Parse(f[7], CultureInfo.InvariantCulture) != 0)
+            {
+                int c = int.Parse(f[7], CultureInfo.InvariantCulture);
+                more.Append(",\n                Chest = ").Append(c < 0 ? "CellLayout.ChestNever" : "(int)ChestKind." + Chest(c) + " + 1");
+            }
+            if (Field(f, 8).Length > 0)
+            {
+                var calls = new List<string>();
+                foreach (var p in f[8].Split(';'))
+                {
+                    var nv = p.Split(':');
+                    var v = Items(nv[1])[0];
+                    calls.Add("S(EnemyType." + nv[0] + ", " + v[0] + ", " + v[1] + ", " + v[2] + ")");
+                }
+                more.Append(",\n                Spawns = ").Append(NewArray(calls));
+            }
+            if (Field(f, 9).Length > 0)
+            {
+                var calls = new List<string>();
+                foreach (var v in Items(f[9]))
+                    calls.Add("Ch(ChestKind." + Chest(v[0]) + ", " + v[1] + ", " + v[2] + ")");
+                more.Append(",\n                Chests = ").Append(NewArray(calls));
+            }
+            return "new CellLayout { Name = \"" + f[0] + "\",\n"
+                + "                Walls = " + Points(f[1], "W") + ",\n"
+                + "                Sleepers = " + Points(f[2], "P") + ",\n"
+                + "                Traps = " + Points(f[3], "T") + ",\n"
+                + "                Loot = " + Points(f[4], "P") + more + " }";
+        }
+
+        /// Just past the `}` that closes the `{` at `open` (an entry ends there whatever its last field is).
+        static int BlockEnd(string code, int open)
+        {
+            int depth = 0;
+            for (int i = open; i < code.Length; i++)
+                if (code[i] == '{')
+                    depth++;
+                else if (code[i] == '}' && --depth == 0)
+                    return i + 1;
+            return -1;
+        }
+
+        /// Cell layout lines into CellLayouts.cs's text.
+        public static string Cells(string code, string edits, out string rest, List<string> folded)
+        {
+            var keep = new StringBuilder();
+            foreach (var line in Lines(edits))
+            {
+                var f = line.Split('\t');
+                int at = f.Length >= 5 && f.Length <= 10 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
+                int end = at < 0 ? -1 : BlockEnd(code, at + "new CellLayout ".Length);
+                if (end < 0)
+                {
+                    keep.Append(line).Append('\n');
+                    continue;
+                }
+                code = code.Substring(0, at) + CellEntry(f) + code.Substring(end);
+                folded.Add(f[0]);
+            }
+            rest = keep.ToString();
+            return code;
+        }
+
+        /// Hub plan lines into HubLayouts.Generated.cs's `Data` (one line per plan, in name order).
+        public static string Hubs(string code, string edits, out string rest, List<string> folded)
+        {
+            rest = "";
+            var m = Regex.Match(code, "Data = \"(.*)\";");
+            if (!m.Success)
+            {
+                rest = edits;
+                return code;
+            }
+            var g = m.Groups[1];
+            string old = g.Value.Replace("\\t", "\t").Replace("\\n", "\n");
+            var lines = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (var ln in old.Split('\n'))
+                if (ln.Length > 0)
+                    lines[ln.Split('\t')[0]] = ln;
+            foreach (var ln in Lines(edits))
+                if (ln.Split('\t').Length == 4)
+                {
+                    lines[ln.Split('\t')[0]] = ln;
+                    folded.Add(ln.Split('\t')[0]);
+                }
+            var data = new StringBuilder();
+            foreach (var ln in lines.Values)
+                data.Append(ln).Append('\n');
+            string esc = data.ToString().Replace("\t", "\\t").Replace("\n", "\\n");
+            return code.Substring(0, g.Index) + esc + code.Substring(g.Index + g.Length);
+        }
+
+        /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`).
+        public static string Cores(string code, string edits, out string rest, List<string> folded)
+        {
+            var keep = new StringBuilder();
+            foreach (var line in Lines(edits))
+            {
+                var f = line.Split('\t');
+                Match m = f.Length == 2
+                    ? new Regex("Name = \"" + Regex.Escape(f[0]) + "\",.*?Pieces = new\\[\\] \\{.*?\\} \\},", RegexOptions.Singleline).Match(code)
+                    : Match.Empty;
+                if (!m.Success)
+                {
+                    keep.Append(line).Append('\n');
+                    continue;
+                }
+                var calls = new List<string>();
+                foreach (var p in f[1].Split(';'))
+                    if (p.Length > 0)
+                        calls.Add("P(" + string.Join(", ", p.Split(',')) + ")");
+                string block = m.Value;
+                string head = block.Substring(0, block.IndexOf("Pieces = new[] {", StringComparison.Ordinal));
+                code = code.Substring(0, m.Index) + head + "Pieces = new[] { " + string.Join(", ", calls) + " } }," + code.Substring(m.Index + m.Length);
+                folded.Add(f[0]);
+            }
+            rest = keep.ToString();
+            return code;
+        }
+
+        /// Fold one edits text into one code file under `root` (the Unity project folder); the edits file `editsPath` keeps the
+        /// lines that didn't fold (deleted when none is left). Returns the names folded.
+        public delegate string Folder(string code, string edits, out string rest, List<string> folded);
+
+        public static List<string> Write(string root, string codeFile, string editsText, string editsPath, Folder fold)
+        {
+            var folded = new List<string>();
+            string path = Path.Combine(root, codeFile);
+            string code = File.ReadAllText(path);
+            bool crlf = code.Contains("\r\n");  // (a Windows checkout: fold on \n, write back as it was)
+            string lf = code.Replace("\r\n", "\n");
+            string rest;
+            string next = fold(lf, editsText, out rest, folded);
+            if (next != lf)
+                File.WriteAllText(path, crlf ? next.Replace("\n", "\r\n") : next, new UTF8Encoding(false));
+            if (rest.Length > 0)
+                File.WriteAllText(editsPath, rest);
+            else if (File.Exists(editsPath))
+                File.Delete(editsPath);
+            return folded;
+        }
+    }
+}
