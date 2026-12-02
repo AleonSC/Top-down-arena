@@ -9,8 +9,8 @@ namespace Arena
     /// (Build and Ready still there; a click on it brings the card back). Reduced effects: no banner, the card at once.
     public partial class ArenaApp
     {
-        // The card's size and place (UI Editor: "wc.card"), and the chip's ("wc.chip").
-        static UiBox WcCardBox => UiTune.Box("wc.card", new UiBox(W / 2f - 250f, 326f, 500f, 168f));
+        // The card's size and place (UI Editor: "wc.card"; its top bracket in line with the minimap's bottom, owner Dec 2), and the chip's ("wc.chip").
+        static UiBox WcCardBox => UiTune.Box("wc.card", new UiBox(W / 2f - 250f, 221f, 500f, 168f));
         static UiBox WcChipBox => UiTune.Box("wc.chip", new UiBox(16f, 16f, 330f, 84f));
         static float WcChipAlpha => TNum("wc.chip.alpha", 0.6f, 0f, 1f);  // the chip's panel: see-through
         static float WcChipKeyBack => TNum("wc.chip.keyback", 0.88f, 0f, 1f);  // its keys sit on near-solid backs
