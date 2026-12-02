@@ -314,6 +314,16 @@ static partial class Program
             "mid-wave a medium room's enemies are planted asleep in it, not sprung (" + asleep.Count + " asleep)");
         var slots = CellLayouts.SleeperSlots(med, g.Expanded);
         Check(asleep.All(e => slots.Any(sl => sl.DistanceTo(e.Pos) < 100f)), "each stands at one of the layout's sleeper slots");
+        // They wait for the reveal (owner Dec 2 2026: no aggro before the warp-in): seen at once, they stay asleep until it has played.
+        int medAt = g.Expanded.FindIndex(r => r.X == med[0].X && r.Y == med[0].Y);
+        var seenRoom = g.Expanded[medAt]; seenRoom.Unseen = false; g.Expanded[medAt] = seenRoom;
+        var tickDormant = typeof(Game).GetMethod("TickDormant", flags);
+        tickDormant.Invoke(g, null);
+        Check(asleep.Count > 0 && g.MysteryRevealing(asleep[0].Pos) && asleep.All(e => e.Dormant), "seen while its reveal plays, the room's sleepers stay asleep");
+        g.AnimT += Game.RevealTime + 0.1f;
+        tickDormant.Invoke(g, null);
+        Check(!g.MysteryRevealing(asleep[0].Pos) && asleep.All(e => !e.Dormant), "once the reveal has played they wake");
+        g.AnimT -= Game.RevealTime + 0.1f;
         g.State = MatchState.Intermission;
         e0 = g.Enemies.Count;
         var sm = open(PieceShape.Mono, MysteryKind.Enemies);

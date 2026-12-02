@@ -35,7 +35,7 @@ namespace Arena
             float t = game.AnimT;
             foreach (var e in game.Enemies.Values)
             {
-                if (!HasWardenHalo(e.Type) || !HasPresence(e))
+                if (!HasWardenHalo(e.Type) || !HasPresence(e) || InRoomFog(e))  // (in the room fog: a blob for the type, FogBlobLook.cs)
                     continue;
                 V2 pos = e.Disp - new V2(0f, BsLiftOf(e));
                 float r = e.Radius * JuiceScale(e);

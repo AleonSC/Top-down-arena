@@ -1965,7 +1965,10 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   (crates, pillars, a cell layout's walls) **hides what's behind it**, but you still explore the floor over it. Everything
   the cone sweeps over is **explored for good** for the whole team (it stays dimly lit and lightens the room on the maps), but awake enemies
   and orbs in an unseen room show only while somebody's cone or circle is on them. Things that never move (room traps, vector pickups, sleeping groups) **stay shown once the ground under them is explored**, even if the room isn't fully clear. Once about 85% of a room is explored the
-  whole room is seen (a gold scan line lifts the rest of the veil). A sleeping group wakes when a player sees it from within 6 tiles.
+  whole room is seen (a gold scan line lifts the rest of the veil). A sleeping group wakes when a player sees it from within 6 tiles
+  (in a mystery room only once its reveal has played and its enemies have warped in). Hidden enemies show as **blobs of light**:
+  one per enemy type in each unseen room, in that type's own fog colour (fixed per type, used only in the fog), bigger the more
+  of that type are there.
   Enemies still spawn in unseen rooms. The core, and the room kept through a map reset, start seen. With nothing to fight, bots walk
   to the nearest unexplored spot (nearest by the walk through its room's door), looking that way.
 - **Security cameras** (Docs/SecurityCamera.md): from wave 4, about one built piece in three gets a **dome camera** in an

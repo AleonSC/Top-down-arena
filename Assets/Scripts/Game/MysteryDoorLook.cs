@@ -200,6 +200,46 @@ namespace Arena
             }
         }
 
+        /// 1 unless `p` is in (or on a new wall of) a room a mystery door is still revealing: then how far the reveal has shown it
+        /// (its new walls as the trace cools, its inside as its tile lands). For what draws past the Tile build's cover: the walls'
+        /// light (WallSpillLook.cs).
+        float MysteryShownAt(V2 p)
+        {
+            if (FxCalm || !game.ExpandingOn || game.MysteryOpened.Count == 0)
+                return 1f;
+            float shown = 1f;
+            foreach (var rv in game.MysteryOpened)
+            {
+                float age = game.AnimT - rv.At;
+                if (age < 0f || age >= Game.RevealTime)
+                    continue;
+                var tr = MysteryTraceOf(rv);
+                if (tr == null)
+                    continue;
+                for (int i = 0; i < tr.Hide.Count; i += 4)
+                    if (p.X >= tr.Hide[i] - 4f && p.X <= tr.Hide[i + 2] + 4f && p.Y >= tr.Hide[i + 1] - 4f && p.Y <= tr.Hide[i + 3] + 4f)
+                        shown = Mathf.Min(shown, TraceWallsIn(age));
+                foreach (var b in tr.Boxes)
+                    if (p.X > b.X0 - 2f && p.X < b.X1 + 2f && p.Y > b.Y0 - 2f && p.Y < b.Y1 + 2f)
+                    {
+                        float x = Mathf.Floor(Mathf.Clamp(p.X, b.X0, b.X1 - 1f) / TileStep) * TileStep, y = Mathf.Floor(Mathf.Clamp(p.Y, b.Y0, b.Y1 - 1f) / TileStep) * TileStep;
+                        shown = Mathf.Min(shown, Smooth(TileIn(tr, x + TileStep / 2f, y + TileStep / 2f, age)));
+                    }
+            }
+            return shown;
+        }
+
+        /// Is any mystery reveal playing (with Visual effects on)?
+        bool MysteryRevealOn()
+        {
+            if (FxCalm || !game.ExpandingOn)
+                return false;
+            foreach (var rv in game.MysteryOpened)
+                if (game.AnimT >= rv.At && game.AnimT - rv.At < Game.RevealTime)
+                    return true;
+            return false;
+        }
+
         // ---- The warp-in: a new room's enemies come last, each a red ring closing on its spot, a pop and a white flash.
         const float WarpFrom = 2.25f, WarpTime = 0.35f;
 
