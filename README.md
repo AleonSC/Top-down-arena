@@ -2869,7 +2869,7 @@ so they never change the fight or what your friend sees):
   their edges stay straight. The keys under the title pick the floor's **pattern** (Bending / Static is the small lamp key beside it);
   each works in every arena and reacts the same way (bends round players unless Static, their colour near them,
   ripples from kills and your Dodge):
-  - **Sight:** LED tiles that never move, a quarter of the floor square (25 px; about 35 px in a
+  - **Sight:** LED tiles that never move, a quarter of the floor square (25 px; 36 px in a
     Grid run's cells and core, on their own grid), so every wall's face sits on a tile edge. Tiles a player can see light up in their colour in
     a soft fade out from them; walls, pillars and cover throw hard shadows, and a kill's ring only lights tiles
     it can see. The tiles run whole under walls, pillars and cover (the wall hides them); tiles on a trap or pit are

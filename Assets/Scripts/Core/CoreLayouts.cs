@@ -25,7 +25,7 @@ namespace Arena
         public const int W = 2400, H = 1200, Sq = 100;
         /// The core in the world: 2 x 1 cells.
         public const int WorldW = 2 * Expansion.GridCell, WorldH = Expansion.GridCell;
-        /// Its walls take Inset px off each side and the 24 x 12 squares fill the rest: 72 x 69 px, near the cells' size (CellLayouts.Square).
+        /// Its walls take Inset px off each side and the 24 x 12 squares fill the rest: 73.5 x 72 px, near the cells' size (CellLayouts.Square).
         public const float Inset = CellLayouts.Inset;
         public const float SquareW = (WorldW - 2f * Inset) / (W / Sq), SquareH = (WorldH - 2f * Inset) / (H / Sq);
         public static V2 InnerMin => new V2(Expansion.GridX0 + Inset, Expansion.GridY0 + Inset);

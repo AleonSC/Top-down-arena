@@ -276,9 +276,25 @@ namespace Arena
         {
             foreach (var d in Doors)
             {
-                yield return d.Pos + d.Across * Rooms.DoorPad;
-                yield return d.Pos - d.Across * Rooms.DoorPad;
+                yield return DoorSpot(d, 1f);
+                yield return DoorSpot(d, -1f);
             }
+        }
+
+        /// A door's steering spot on one side (side +1 or -1 along d.Across): Rooms.DoorPad out, or nearer the door (down to 40 px) when
+        /// that is within 24 px of a wall, so it stays clear (the Grid core's narrow side strips beside its 36 px walls, owner Dec 2).
+        public V2 DoorSpot(RoomDoor d, float side)
+        {
+            for (float pad = Rooms.DoorPad; pad > 40f; pad -= 5f)
+            {
+                V2 p = d.Pos + d.Across * (side * pad);
+                bool tight = false;
+                foreach (var w in Walls())
+                    tight |= Layouts.Inside(w, p, 24f);
+                if (!tight)
+                    return p;
+            }
+            return d.Pos + d.Across * (side * 40f);
         }
 
         /// Steering spots round each pit (its corners, or eight round a round one), clear of the walls and of every pit.
