@@ -460,7 +460,9 @@ namespace Arena
         {
             float x = DrawerPanel.x + 28f, w = DrawerPanel.width - 56f, y = DrawerPanel.y;
             string t = WinText("win.title", title);
-            if (deskLook)
+            if (profModeHead)  // the full-screen profile: the panel's header band (ProfileScreen.cs)
+                ProfModeBand(t, string.IsNullOrEmpty(sub) ? null : WinText("win.sub", sub));
+            else if (deskLook)
                 DlWindowHeader(x, y, w, t, string.IsNullOrEmpty(sub) ? null : WinText("win.sub", sub));
             else
             {
