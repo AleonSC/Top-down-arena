@@ -1,5 +1,7 @@
 # Arena layouts
 
+Status: **built** (protocol 171): the floor plans, their enemy gates and the picking rules are in the game (Campaign floor plans, a new one each boss cycle).
+
 Mockups: [`Mockups/arena-layouts.html`](Mockups/arena-layouts.html) (https://claude.ai/artifact/UyfbbAwAhNxfg3WEUrRniy).
 Player reference: README "Arena layouts". Code: `Layouts.cs`, `LayoutRules.cs`, `Game/LayoutLook.cs` (protocol 171).
 
