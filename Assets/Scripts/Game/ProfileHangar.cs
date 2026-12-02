@@ -26,7 +26,7 @@ namespace Arena
             int rank = p.RankNow;
             var ev = Event.current;
             var m = ev.mousePosition;
-            if (hangarLook != 0 && cosmeticsSection != SkinSection)
+            if (hangarLook != 0)
             {
                 DrawHangarPageB(page, p, t, calm);  // ProfileHangarB.cs
                 return;
