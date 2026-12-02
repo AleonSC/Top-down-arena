@@ -1258,6 +1258,9 @@ the weapon works). Each card also says where it may come from:
 | Legendaries | bosses, the Shop's legendary slot, legendary chests |
 | Milestone cards | the milestone pick only |
 
+Each place's offer (which kinds, odds and size) is set in one table (`Offers` in `Core/OfferSpecs.cs`), so a shop or
+reward can offer weapon mods only, player upgrades only or both.
+
 Weapon mods: the eight round mods below, **Multishot**, **Barrage**, **Piercing Rounds**, and the weapon cards that add a
 behaviour (**Rime Counter**, **Warding Ink**, **Counter Hammer**, **Steadfast Faith**, **Star Thief**); the Arms Dealer shows
 you only the ones for your weapon. Collapse Rounds, Graviton Rounds and Dark Matter are legendary weapon mods (still boss

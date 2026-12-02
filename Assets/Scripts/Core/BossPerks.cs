@@ -88,7 +88,7 @@ namespace Arena
                 return null;
             p.FirstLightUsed = true;
             var c = OfferFor(p);
-            return Upgrades.RollWeighted(rng, c, new[] { 0f, 0f, 55f, 45f }, Upgrades.OfferSize(c));
+            return Upgrades.Offer(rng, c, Offers.FirstLight, p.Level);
         }
 
         /// The once-a-run perks a player has spent, by name (saved with the seat).

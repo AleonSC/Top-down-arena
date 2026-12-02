@@ -849,7 +849,7 @@ namespace Arena
             var boss = BossSchedule.Campaign.BossAt(5 * (1 + rng.Next(cycles)));  // (the Campaign's order; Quick Play gives it the run's bosses)
             if (IsReaper(boss))
                 boss = EnemyType.ReaperOfDusk;
-            var offer = Upgrades.LegendaryOffer(rng, boss, OfferFor(p), CardSource.Chest);
+            var offer = Upgrades.LegendaryOffer(rng, boss, OfferFor(p), Offers.ChestLegendary);
             int u = offer[rng.Next(offer.Length)];
             return Upgrades.Available(u, OfferFor(p)) && Upgrades.All[u].Rarity == Rarity.Legendary ? u : -1;
         }

@@ -1,6 +1,6 @@
 # Card kinds and sources
 
-Status: **step 1 built (Dec 2, 2026; no wire change)**: kinds, sources, `Mod`/`Milestone` out of `Rarity`. Steps 2-4 planned.
+Status: **steps 1-2 built (Dec 2, 2026; no wire change)**: kinds, sources, offer specs. Steps 3-4 planned.
 
 ## Why (the audit)
 
@@ -62,8 +62,7 @@ Every upgrade card gets two independent fields, and every place that offers card
 
 ## Built in step 1
 
-- `CardKind` (`UpgradeDef.Kind`), `CardSource` (`UpgradeDef.From`; `Upgrades.Sources` gives the default: legendary =
-  Boss + Shop + Chest, weapon mod = Arms Dealer + Chest, else Level-up + Shop + Chest + Prize), `Upgrades.Offerable`.
+- `CardKind` (`UpgradeDef.Kind`), `CardSource` (`UpgradeDef.From`; step 2 moved the per-kind defaults into the offer specs), `Upgrades.Offerable`.
 - Every offer passes its source: `RollOffer` (Level-up; the Shop shelf passes Shop), `RandomOfRarity` (Chest),
   `LegendaryOffer` (Boss; the Shop and legendary chests pass theirs), `ModOffer` (Boss; the Arms Dealer list is
   `Game.ModIds`), `PrizeOffer` (Prize), `MilestoneOffer` (Milestone). `BuildPower`/`BossLab` count a mod as bought.
@@ -78,8 +77,13 @@ Every upgrade card gets two independent fields, and every place that offers card
 ## Steps
 
 1. **Kinds and sources** (built, above).
-2. **Offer specs**: `OfferSpec { Source, Kinds, rarity weights, count }`; route every offer through `Upgrades.Offer`, so a
-   shop or reward says "weapon mods only", "player upgrades only" or both. Golden check: the same seeds give the same offers.
+2. **Offer specs** (built): `Core/OfferSpecs.cs`. An `OfferSpec { Source, Kinds, Odds, Count, BuildSlot }` per place in
+   `Offers` (Level-up, First Light, Shop shelf, Shop special slot, Shop/Chest/Boss legendary, Arms Dealer, Chest,
+   After-boss mod pick, Challenge prize, Milestone pick). `Upgrades.Offer(rng, ctx, spec, level)` rolls any place; every
+   offer function takes a spec. **To change what a place offers, change its `Kinds`** (`Player`, `WeaponMods`, `Both`,
+   `None`); to keep a card to some places, give it `From`. `Upgrades.Sources` is now just `From`, else every source but
+   the milestone pick (the weapon-mod rule lives in the specs: only the Arms Dealer and Chest want mods). Golden check:
+   8,034 offers on fixed seeds identical before and after.
 3. **One offer kind**: `Player.OfferKind` replaces the 7 flags (protocol bump).
 4. **Later (option)**: one card reference (`kind + id`) for pieces, room kits, buildables, gadgets and relics, so loot
    tables and shops can mix them and the `BossCards.KitBase` offset goes.

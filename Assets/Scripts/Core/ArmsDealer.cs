@@ -13,7 +13,7 @@ namespace Arena
 
         static int[] modIds;
 
-        /// Every weapon mod below legendary that the Arms Dealer sells (CardSource.ArmsDealer), in the upgrade list's order.
+        /// Every weapon mod below legendary that the Arms Dealer sells (Offers.ArmsDealer), in the upgrade list's order.
         public static int[] ModIds
         {
             get
@@ -22,7 +22,7 @@ namespace Arena
                 {
                     var ids = new List<int>();
                     for (int id = 0; id < Upgrades.All.Length; id++)
-                        if (Upgrades.Look(Upgrades.All[id]) == CardLook.WeaponMod && Upgrades.Comes(Upgrades.All[id], CardSource.ArmsDealer))
+                        if (Upgrades.Look(Upgrades.All[id]) == CardLook.WeaponMod && Offers.ArmsDealer.Wants(Upgrades.All[id]))
                             ids.Add(id);
                     modIds = ids.ToArray();
                 }

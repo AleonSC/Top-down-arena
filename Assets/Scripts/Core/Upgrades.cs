@@ -535,7 +535,7 @@ namespace Arena
         public bool ShieldCard;                     // only works with the plain parry shield: leaves the pool once you hold a Parry swap (MoveSwaps.cs)
         public Action<Stats> Apply;
         public CardKind Kind;                       // what it changes: a player upgrade (default) or a weapon mod (Docs/CardKinds.md)
-        public CardSource From;                     // where it may come from; None: the default for its kind and rarity (Upgrades.Sources)
+        public CardSource From;                     // where it may come from; None: anywhere but the milestone pick (Upgrades.Sources)
         public ModId Mod;                           // the weapon mod it is (WeaponMods.cs); None for every other card
         public Dictionary<WeaponKind, KindEffect> ByKind;  // what it does instead for some kinds of weapon (WeaponMods.Kinds); a weapon's own Mods entry wins
     }
@@ -838,25 +838,27 @@ namespace Arena
             Game.KnightCards, Game.NinjaCards, Game.HemomancerCards, Game.EngineerCards, Game.SoldierCallingCards, Game.ArcanistCards,
             Game.LateBossCards);  // the last six bosses' legendaries (LateLoot.cs)
 
-        /// Every weapon mod (below legendary) you can still take from this source, to choose from; null if none.
-        /// Weapon mods come from the Arms Dealer and chests, so the after-boss pick (Boss) finds none today.
-        public static int[] ModOffer(OfferCtx c, CardSource from = CardSource.Boss)
+        /// Every weapon mod (below legendary) this place offers that you can still take, to choose from; null if none.
+        /// The after-boss pick (Offers.BossMod, the default) offers none since Dec 2.
+        public static int[] ModOffer(OfferCtx c, OfferSpec spec = null)
         {
+            spec = spec ?? Offers.BossMod;
             var ids = new List<int>();
             for (int id = 0; id < All.Length; id++)
-                if (All[id].Kind == CardKind.WeaponMod && All[id].Rarity < Rarity.Legendary && Offerable(id, c, from))
+                if (All[id].Kind == CardKind.WeaponMod && All[id].Rarity < Rarity.Legendary && Offerable(id, c, spec))
                     ids.Add(id);
             return ids.Count > 0 ? ids.ToArray() : null;
         }
 
         /// The three legendaries for a boss (topped up from other bosses' if you've maxed some out).
-        public static int[] LegendaryOffer(Random rng, EnemyType boss, OfferCtx c, CardSource from = CardSource.Boss)
+        public static int[] LegendaryOffer(Random rng, EnemyType boss, OfferCtx c, OfferSpec spec = null)
         {
+            spec = spec ?? Offers.BossLegendary;
             var own = new List<int>();
             var others = new List<int>();
             for (int id = 0; id < All.Length; id++)
             {
-                if (All[id].Rarity != Rarity.Legendary || !Offerable(id, c, from))
+                if (All[id].Rarity != Rarity.Legendary || !Offerable(id, c, spec))
                     continue;
                 if (All[id].Boss == boss)
                     own.Add(id);
@@ -924,19 +926,17 @@ namespace Arena
         /// A milestone pool card (offered by the milestone pick only).
         public static bool IsMilestone(UpgradeDef u) => Sources(u) == CardSource.Milestone;
 
-        /// Where this card may come from: its From, else by kind and rarity. A legendary: bosses, the Shop's legendary
-        /// slot and legendary chests. A weapon mod: the Arms Dealer and chests (owner Dec 2). Any other card: level-ups,
-        /// the Shop, chests and challenge prizes.
-        public static CardSource Sources(UpgradeDef u) =>
-            u.From != CardSource.None ? u.From
-            : u.Rarity == Rarity.Legendary ? CardSource.Boss | CardSource.Shop | CardSource.Chest
-            : u.Kind == CardKind.WeaponMod ? CardSource.ArmsDealer | CardSource.Chest
-            : CardSource.LevelUp | CardSource.Shop | CardSource.Chest | CardSource.Prize;
+        /// Every source but the milestone pick, which offers only the cards given it (UpgradeDef.From).
+        public const CardSource AnySource = CardSource.LevelUp | CardSource.Shop | CardSource.ArmsDealer | CardSource.Chest | CardSource.Boss | CardSource.Prize;
+
+        /// Where this card may come from: its From, else any source but the milestone pick. What each place offers
+        /// (which kinds, which odds) is its OfferSpec (Offers in OfferSpecs.cs).
+        public static CardSource Sources(UpgradeDef u) => u.From != CardSource.None ? u.From : AnySource;
 
         public static bool Comes(UpgradeDef u, CardSource from) => (Sources(u) & from) != 0;
 
-        /// Can this source offer this card to this player: it comes from there, and they can take it.
-        public static bool Offerable(int id, OfferCtx c, CardSource from) => Comes(All[id], from) && Available(id, c);
+        /// Can this place offer this card to this player: it wants the card, and they can take it.
+        public static bool Offerable(int id, OfferCtx c, OfferSpec spec) => spec.Wants(All[id]) && Available(id, c);
 
         /// Who a card is limited to, for the dev tools: "Knight", "Spirit Chalk", "Knight · 2 weapons", or "".
         public static string FilterNote(UpgradeDef u)
@@ -1010,14 +1010,15 @@ namespace Arena
         /// A milestone pick: up to three cards from the milestone pool (not the ones you've maxed out), or null if none are left.
         public static int[] MilestoneOffer(Random rng, OfferCtx c)
         {
+            var spec = Offers.Milestone;
             var ids = new List<int>();
             for (int id = 0; id < All.Length; id++)
-                if (Offerable(id, c, CardSource.Milestone))
+                if (Offerable(id, c, spec))
                     ids.Add(id);
             if (ids.Count == 0)
                 return null;
             var offer = new List<int>();
-            while (offer.Count < 3 && ids.Count > 0)
+            while (offer.Count < spec.Count && ids.Count > 0)
             {
                 int k = rng.Next(ids.Count);
                 offer.Add(ids[k]);
@@ -1119,14 +1120,15 @@ namespace Arena
         }
 
         /// One upgrade of this rarity this player could take (falling back to lower rarities), or -1. (Chests, Props.cs.)
-        public static int RandomOfRarity(Random rng, Rarity want, OfferCtx c, CardSource from = CardSource.Chest)
+        public static int RandomOfRarity(Random rng, Rarity want, OfferCtx c, OfferSpec spec = null)
         {
+            spec = spec ?? Offers.Chest;
             var candidates = new List<int>();
             for (int r = (int)want; r >= 0; r--)
             {
                 candidates.Clear();
                 for (int id = 0; id < All.Length; id++)
-                    if ((int)All[id].Rarity == r && Offerable(id, c, from))
+                    if ((int)All[id].Rarity == r && Offerable(id, c, spec))
                         for (int k = 0; k < WeightOf(id, c); k++)
                             candidates.Add(id);
                 if (candidates.Count > 0)
@@ -1136,17 +1138,28 @@ namespace Arena
         }
 
         /// A challenge room's prize: three cards, each rare or very rare (Challenges.cs).
-        public static int[] PrizeOffer(Random rng, OfferCtx c) =>
-            RollWeighted(rng, c, new[] { 0f, 0f, 55f, 45f }, 3, CardSource.Prize);
+        public static int[] PrizeOffer(Random rng, OfferCtx c) => Offer(rng, c, Offers.Prize, 0);
 
         /// Roll three different upgrades. Higher levels make rare cards a bit likelier.
-        public static int[] RollOffer(Random rng, OfferCtx c, int level, CardSource from = CardSource.LevelUp)
+        public static int[] RollOffer(Random rng, OfferCtx c, int level) => Offer(rng, c, Offers.LevelUp, level);
+
+        /// One place's offer (OfferSpec): its odds (or the level-up odds: higher levels make rare cards a bit likelier, and
+        /// Fortune more), its size (or the level-up size), different cards of the kinds it wants; then the build-card slot
+        /// and the level-5 Calling where it has them.
+        public static int[] Offer(Random rng, OfferCtx c, OfferSpec spec, int level)
         {
             var st = Compute(c.Taken);  // Fortune (rarer cards) and Wide Choice (more cards) are milestone upgrades
-            float veryRare = Math.Min(10f, 3f + level * 0.5f) * (1f + st.RarityLuck);
-            float rare = Math.Min(22f, 11f + level * 0.8f) * (1f + st.RarityLuck);
-            var offer = RollWeighted(rng, c, new[] { 55f, 28f * (1f + st.RarityLuck), rare, veryRare }, OfferSize(c, st), from);
-            return WithBuildCard(rng, c, level == Game.CallingGuaranteeLevel ? WithCalling(rng, c, offer, from) : offer, from);  // (a Calling is a build card itself)
+            float[] odds = spec.Odds;
+            if (odds == null)
+            {
+                float veryRare = Math.Min(10f, 3f + level * 0.5f) * (1f + st.RarityLuck);
+                float rare = Math.Min(22f, 11f + level * 0.8f) * (1f + st.RarityLuck);
+                odds = new[] { 55f, 28f * (1f + st.RarityLuck), rare, veryRare };
+            }
+            var offer = RollWeighted(rng, c, odds, spec.Count > 0 ? spec.Count : OfferSize(c, st), spec);
+            if (!spec.BuildSlot)
+                return offer;
+            return WithBuildCard(rng, c, level == Game.CallingGuaranteeLevel ? WithCalling(rng, c, offer, spec) : offer, spec);  // (a Calling is a build card itself)
         }
 
         /// How many cards a level-up offer shows: three, plus Wide Choice, Field Training (Soldier.cs) and Hearty Appetite (BossPerks.cs), five at most.
@@ -1160,7 +1173,7 @@ namespace Arena
         /// The build-card slot (Nov 30 gameplay audit: 72-83% of offered cards were the shared stat cards): an offer with no
         /// card for your build swaps its commonest card for a build card of that rarity, or the nearest one that has one (lower
         /// first). Most build cards are Rare, so the slot often brings one rarer card; Fortune and the level odds still roll the rest.
-        static int[] WithBuildCard(Random rng, OfferCtx c, int[] offer, CardSource from)
+        static int[] WithBuildCard(Random rng, OfferCtx c, int[] offer, OfferSpec spec)
         {
             if (offer.Length == 0)
                 return offer;
@@ -1182,7 +1195,7 @@ namespace Arena
                 if (r < 0 || r > (int)Rarity.VeryRare)
                     continue;
                 for (int id = 0; id < All.Length; id++)
-                    if ((int)All[id].Rarity == r && BuildCard(All[id]) && Array.IndexOf(offer, id) < 0 && Offerable(id, c, from))
+                    if ((int)All[id].Rarity == r && BuildCard(All[id]) && Array.IndexOf(offer, id) < 0 && Offerable(id, c, spec))
                         for (int k = 0; k < WeightOf(id, c); k++)
                             pool.Add(id);
                 if (pool.Count > 0)
@@ -1195,7 +1208,7 @@ namespace Arena
 
         /// The Calling guarantee (Docs/Callings.md): a level-5 offer to someone with Summoner cards and no Calling yet
         /// shows one, in place of its last card.
-        static int[] WithCalling(Random rng, OfferCtx c, int[] offer, CardSource from)
+        static int[] WithCalling(Random rng, OfferCtx c, int[] offer, OfferSpec spec)
         {
             if (offer.Length == 0 || CallingOf(c.Taken) != CallingId.None)
                 return offer;
@@ -1204,7 +1217,7 @@ namespace Arena
                     return offer;
             var callings = new List<int>();
             for (int id = 0; id < All.Length; id++)
-                if (All[id].CallingTier == 1 && Offerable(id, c, from))
+                if (All[id].CallingTier == 1 && Offerable(id, c, spec))
                     for (int k = 0; k < WeightOf(id, c); k++)
                         callings.Add(id);
             if (callings.Count > 0)
@@ -1237,8 +1250,9 @@ namespace Arena
             return true;
         }
 
-        internal static int[] RollWeighted(Random rng, OfferCtx c, float[] weights, int count, CardSource from = CardSource.LevelUp)  // (internal: the contentfuzz odds test, Upgrades tests)
+        internal static int[] RollWeighted(Random rng, OfferCtx c, float[] weights, int count, OfferSpec spec = null)  // (internal: the contentfuzz odds test, Upgrades tests)
         {
+            spec = spec ?? Offers.LevelUp;
             var offer = new int[count];
             var used = new List<int>();
             for (int i = 0; i < offer.Length; i++)
@@ -1257,7 +1271,7 @@ namespace Arena
                     int want = r >= 0 ? r : -r;
                     var candidates = new List<int>();
                     for (int id = 0; id < All.Length; id++)
-                        if ((int)All[id].Rarity == want && !used.Contains(id) && Offerable(id, c, from))
+                        if ((int)All[id].Rarity == want && !used.Contains(id) && Offerable(id, c, spec))
                             for (int k = 0; k < WeightOf(id, c); k++)  // class ability cards count triple
                                 candidates.Add(id);
                     if (candidates.Count > 0)

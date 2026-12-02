@@ -133,7 +133,7 @@ namespace Arena
         {
             var shelf = new List<int>();
             for (int tries = 0; tries < 6 && shelf.Count < upgrades; tries++)
-                foreach (int u in Upgrades.RollOffer(rng, OfferFor(p), p.Level, CardSource.Shop))
+                foreach (int u in Upgrades.Offer(rng, OfferFor(p), Offers.ShopShelf, p.Level))
                     if (u >= 0 && shelf.Count < upgrades && !shelf.Contains(u) && Array.IndexOf(p.Shelf, u) < 0)
                         shelf.Add(u);
             while (shelf.Count < upgrades)
@@ -142,12 +142,12 @@ namespace Arena
             if (legendary)
             {
                 var boss = BossAt(Math.Max(Bosses.FirstBossWave, ExpandingOn ? Bosses.LastBossWave(Wave) : PathFrom - 1));  // (the Expanding arena: the last boss beaten)
-                special = PickNew(p, Upgrades.LegendaryOffer(rng, IsReaper(boss) ? EnemyType.ReaperOfDusk : boss, OfferFor(p), CardSource.Shop));
+                special = PickNew(p, Upgrades.LegendaryOffer(rng, IsReaper(boss) ? EnemyType.ReaperOfDusk : boss, OfferFor(p), Offers.ShopLegendary));
             }
             if (special < 0)
-                special = PickNew(p, Upgrades.ModOffer(OfferFor(p), CardSource.Shop));  // (none today: weapon mods are the Arms Dealer's and chests', Docs/CardKinds.md)
+                special = PickNew(p, Upgrades.ModOffer(OfferFor(p), Offers.ShopLegendary));  // (none today: weapon mods are the Arms Dealer's and chests', Docs/CardKinds.md)
             for (int tries = 0; tries < 6 && special < 0; tries++)  // else one more shop card
-                foreach (int u in Upgrades.RollOffer(rng, OfferFor(p), p.Level, CardSource.Shop))
+                foreach (int u in Upgrades.Offer(rng, OfferFor(p), Offers.ShopShelf, p.Level))
                     if (special < 0 && u >= 0 && !shelf.Contains(u) && Array.IndexOf(p.Shelf, u) < 0)
                         special = u;
             shelf.Add(special);

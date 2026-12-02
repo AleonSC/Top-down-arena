@@ -20,7 +20,7 @@ static partial class Program
         var bad = new List<string>();
         foreach (var w in Defs.Weapons)
         {
-            var offer = Upgrades.ModOffer(new OfferCtx(w.Role, AbilityId.None, new List<int>(), w.Id), CardSource.ArmsDealer) ?? new int[0];
+            var offer = Upgrades.ModOffer(new OfferCtx(w.Role, AbilityId.None, new List<int>(), w.Id), Offers.ArmsDealer) ?? new int[0];
             foreach (var x in mods)
             {
                 pairs++;

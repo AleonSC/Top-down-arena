@@ -211,7 +211,7 @@ static partial class Program
         {
             Func<OfferCtx, int[]> legs = c => { var all = new List<int>(); var rng = new Random(2); for (int i = 0; i < 40; i++) all.AddRange(Upgrades.LegendaryOffer(rng, EnemyType.Warden, c)); return all.ToArray(); };
             Func<OfferCtx, int[]> miles = c => { var all = new List<int>(); var rng = new Random(2); for (int i = 0; i < 40; i++) all.AddRange(Upgrades.MilestoneOffer(rng, c)); return all.ToArray(); };
-            Func<OfferCtx, int[]> arms = c => Upgrades.ModOffer(c, CardSource.ArmsDealer) ?? new int[0];
+            Func<OfferCtx, int[]> arms = c => Upgrades.ModOffer(c, Offers.ArmsDealer) ?? new int[0];
             Check(arms(chalk).Contains(mod) && !arms(other).Contains(mod) && !arms(bare).Contains(mod),
                 "a weapon-only weapon mod is offered to that weapon only");
             Check(legs(chalk).Contains(leg) && !legs(other).Contains(leg), "a weapon-only legendary is offered to that weapon only");
@@ -237,7 +237,7 @@ static partial class Program
     {
         Func<string, int> U = name => Array.FindIndex(Upgrades.All, u => u.Name == name);
         var none = new List<int>();
-        int card = U("Barrage");
+        int card = U("Light Guard");  // (a plain Rare player upgrade: weapon mods never come in level-ups)
         var u0 = Upgrades.All[card];
         try
         {
@@ -346,7 +346,7 @@ static partial class Program
     static void WeaponModTest(float dt)
     {
         var s = StartTeam(dt, 6);
-        var offer = Upgrades.ModOffer(new OfferCtx(Role.Dps, Upgrades.FirstAbility(Role.Dps, Kit.Soldier, 0), new List<int>()), CardSource.ArmsDealer)
+        var offer = Upgrades.ModOffer(new OfferCtx(Role.Dps, Upgrades.FirstAbility(Role.Dps, Kit.Soldier, 0), new List<int>()), Offers.ArmsDealer)
             .Where(id => Upgrades.All[id].Mod != ModId.None).ToArray();  // (the eight round mods)
         int mods = Upgrades.All.Count(u => u.Mod != ModId.None);
         Check(offer != null && offer.Length == mods, "the weapon mod offer lists all " + mods + " mods");
@@ -356,7 +356,7 @@ static partial class Program
                 s[0].Game.GrantUpgrade(1, id);
                 s[0].Game.GrantUpgrade(2, id);
             }
-        Check((Upgrades.ModOffer(new OfferCtx(Role.Dps, AbilityId.PoisonDart, s[0].Game.Players[2].Taken), CardSource.ArmsDealer) ?? new int[0]).All(id => Upgrades.All[id].Mod == ModId.None), "maxed-out mods are no longer offered");
+        Check((Upgrades.ModOffer(new OfferCtx(Role.Dps, AbilityId.PoisonDart, s[0].Game.Players[2].Taken), Offers.ArmsDealer) ?? new int[0]).All(id => Upgrades.All[id].Mod == ModId.None), "maxed-out mods are no longer offered");
         var spawnAngle = new Dictionary<int, float>();
         int curved = 0, ricochets = 0, ghosts = 0, frame = 0, compared = 0;
         float worst = 0f;
@@ -448,7 +448,7 @@ static partial class Program
         var triAbility = Upgrades.FirstAbility(triRole, triKit, 0);
         var triCtx = new OfferCtx(triRole, triAbility, new List<int>());
         int others = Enumerable.Range(0, Upgrades.All.Length).Where(i => Upgrades.All[i].Rarity == Rarity.VeryRare && !Upgrades.All[i].ClassAbility
-            && Upgrades.Offerable(i, triCtx, CardSource.LevelUp)).Sum(i => Upgrades.All[i].Weight);  // (level-up cards: not the milestones)
+            && Upgrades.Offerable(i, triCtx, Offers.LevelUp)).Sum(i => Upgrades.All[i].Weight);  // (level-up cards: not the milestones)
         float triOdds = 3f * triCards / (3f * triCards + others);
         Console.WriteLine("  odds measured on " + triRole + " " + triKit + " (" + triAbility + ")");
         for (int n = 0; n < 4000; n++)
