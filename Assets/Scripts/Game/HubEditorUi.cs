@@ -198,8 +198,10 @@ namespace Arena
             bool dirty = hubTested;
             foreach (var id in ids)
                 dirty |= HubDirty(id);
-            if (DkKey(tc.Next(30f), dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
+            var sv = DkStack.Cells(tc.Next(30f), 2, 4f);
+            if (DkKey(sv[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
                 HubSave();
+            LayoutFolderKey(sv[1]);
             if (DkKey(tc.Next(30f), "TEST LAYOUT", CrtStyle.Head, false, 12))
             {
                 HubApplyAll();
