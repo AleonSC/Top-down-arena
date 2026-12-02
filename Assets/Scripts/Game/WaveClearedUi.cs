@@ -235,11 +235,7 @@ namespace Arena
                     WcTile(TRect("wc.tile.time", x, y, 646f, 16f, 130f, 50f), FormatClear(rep.ClearTime), TText("wc.text.cleartime", "CLEAR TIME"), calm);
                     WcTile(TRect("wc.tile.score", x, y, 786f, 16f, 132f, 50f), "+" + rep.ScoreGain, TText("wc.text.score", "SCORE"), calm);
                 }
-                DrawWcTally(x, y, rep, calm, marks);
-                if (WcBuildAvail)
-                    DrawWcBuildPanel(me, TRect("wc.build", x, y, 640f, 84f, 278f, 222f), calm);  // (shorter than the next panel: the "saved for later" line sits under it)
-                else
-                    DrawNextPanel(TRect("wc.next", x, y, 640f, 84f, 278f, 236f));
+                DrawWcTally(x, y, rep, calm, marks);  // (no side panel: Build is on the card and the chip, the next wave on the card; owner, Dec 2)
             }
             else if (step == 3)
                 DrawWcChests(me, x, y, calm);  // ChestsTabUi.cs
@@ -269,7 +265,7 @@ namespace Arena
         {
             float tw = TNum("wc.tab.w", 150f, 40f, 400f), gap = TNum("wc.tab.gap", 4f, 0f, 60f), x = r.x + WcPad, ty = r.y, th = WcTabTop;
             // The order is the UI Editor's ("wc.tabs": any order; a tab left out isn't shown, Results always is).
-            string order = TText("wc.tabs", "results,build,next,chests");
+            string order = TText("wc.tabs", "results");  // (owner, Dec 2: Results only; Build is on the card and the chip, Next wave was redundant)
             int slot = 0;
             bool results = false;
             foreach (var raw in order.Split(','))
@@ -664,9 +660,12 @@ namespace Arena
                 return;
             }
             var ink = CrtStyle.Ink;
-            // Next: closes the report, back to the card (Wave report, Build, Ready); it doesn't ready you.
-            if (DlProgramKey(wcHover, 5, WcStartKey(r), 0, TText("wc.text.next", "NEXT"), TText("wc.text.nextsub", "Close the report"), null, CrtStyle.Gold, 0f, wcFade, true))
+            // Close the report: back to the card (Wave report, Build, Ready); it doesn't ready you. Only the key here (owner, Dec 2):
+            // auto-ready, the status line and the countdown are on the card.
+            if (DlProgramKey(wcHover, 5, WcStartKey(r), 0, TText("wc.text.next", "CLOSE THE REPORT"), TText("wc.text.nextsub", ""), null, CrtStyle.Gold, 0f, wcFade, true))
                 wcReport = false;
+            if (!TShow("wc.show.readybar", false))
+                return;
             float side = TShow("wc.show.autoready") ? 280f : 0f;
 
             // Auto-ready: the Settings switch (lamp, ON / OFF), remembered between runs; its label takes the click too.

@@ -455,6 +455,8 @@ namespace Arena
                     hubDragging = false;
                     hubMoveKind = -1;
                 }
+            if (DkKey(new Rect(tabs[3].xMax + 16f, body.y - 6f, 150f, 28f), "THIS ROOM", CrtStyle.Head, false, 11))
+                CedLoadHere();
             body = new Rect(body.x, body.y + 30f, body.width, body.height - 30f);
             if (cedTab == 1)
                 DrawCedRooms(body);
@@ -467,6 +469,65 @@ namespace Arena
         }
 
         int cedRot;  // the quarter turns TEST LAYOUT builds the cell with
+
+        /// THIS ROOM: open what you stand in. A grid cell opens its layout and turn (and the room view shows its piece), the core its floor plan, the hub its floor plan.
+        void CedLoadHere()
+        {
+            var at = game.DevRoomHere();
+            string why = at.Why;
+            cedDragging = false; cedMoveSet = -1; cedWallIdx = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
+            cedLasering = false; cedRounding = false; cedObjMove = -1; cedPick = -1;
+            coreDragging = false; coreMoveIdx = -1; hubDragging = false; hubMoveKind = -1;
+            if (at.Kind == Game.DevRoomKind.Cell)
+            {
+                if (at.HasPiece)
+                {
+                    cedShape = (int)at.Shape;
+                    cedOrient = at.Orient;
+                    cedPosX = at.X;
+                    cedPosY = at.Y;
+                    cedHereName = at.Surprise.Length > 0 ? at.Surprise + " (surprise room)" : "";
+                    cedHereKey = 0;
+                }
+                if (cedTab == 1 && at.HasPiece)
+                    return;  // (the room view already shows the piece: stay on it)
+                cedIndex = at.Plan.Layout;
+                cedRot = at.Plan.Rot;
+                cedMine = -1;
+                cedSel = -1;
+                cedUndo.Clear();
+                cedTab = 0;
+                cedNote = (at.Surprise.Length > 0 ? at.Surprise + " surprise room. " : "") + "This cell: " + CellLayouts.All[cedIndex].Name + (cedRot > 0 ? ", turned " + cedRot * 90 + "°" : "") + (at.Plan.Variant > 0 ? " (variant " + at.Plan.Variant + ")" : "") + ".";
+                return;
+            }
+            if (at.Kind == Game.DevRoomKind.Core)
+            {
+                if (at.Core == CoreLayoutId.None)
+                    why = "The core has no floor plan yet.";
+                else
+                {
+                    coreIndex = (int)at.Core;
+                    coreUndo.Clear();
+                    cedTab = 3;
+                    return;
+                }
+            }
+            if (at.Kind == Game.DevRoomKind.Hub)
+            {
+                if (!new List<LayoutId>(HubLayoutEdits.Ids()).Contains(at.Hub))
+                    why = "The hub is open this wave: no floor plan to load.";
+                else
+                {
+                    hubId = at.Hub;
+                    hubUndo.Clear();
+                    cedTab = 2;
+                    return;
+                }
+            }
+            cedNote = why;
+            coreNote = why;
+            hubNote = why;
+        }
 
         void DrawCedCells(Rect body)
         {

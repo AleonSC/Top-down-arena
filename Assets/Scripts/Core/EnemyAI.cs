@@ -613,7 +613,6 @@ namespace Arena
                 tpos = HorseTarget(e, target, tpos);  // everyone up is in a Trojan Horse: they go for it (TrojanHorse.cs)
                 tpos = RoomTarget(e, tpos);
                 tpos = GnawlingTarget(e, tpos);  // a Gnawling smells a morsel (LarderFaction.cs)  // a challenge room: the crystal, or the zone (Challenges.cs)
-                tpos = FlankTarget(e, target, tpos, edt);  // a Rioter behind a bunched-up pack runs round it (FlankSprint.cs)
                 bool held = RoomsLeash(e, ref tpos);  // a Gatekeeper room's mini-boss keeps to its room (Rooms.cs)
                 if (e.Type != EnemyType.Singularity && e.Type != EnemyType.Devourer && !(e.Type == EnemyType.Gatekeeper && e.Phase != 0))  // (the Gatekeeper's charge keeps its line)  // their Facing is the lasers' sweep, or the Devourer's mouth (Devourer.cs)
                     Face(e, tpos, edt);
@@ -941,8 +940,7 @@ namespace Arena
             V2 squadV = SquadMove(e, tpos, dir, v);  // squads keep together (Variety.cs)
             v = squadV.X == v.X && squadV.Y == v.Y ? SpaceMove(e, v) : squadV;  // personal space, unless a squad is placing it (EnemySpacing.cs)
             if (e.Type == EnemyType.Worker)
-                speed *= WorkerPackSpeed(e);
-            speed *= FlankSpeedMult(e);  // flank-sprinting (FlankSprint.cs)  // a crowd of Workers runs faster (HiveBees.cs)
+                speed *= WorkerPackSpeed(e);  // a crowd of Workers runs faster (HiveBees.cs)
             if (HasTrait(e, EliteTrait.Hasted))
                 speed *= HasteMult;
             // A Security Guard keeps its side on its own timer (SecurityGuard.cs); Debris keeps its spiral's side, a Pulsar its sweep's
