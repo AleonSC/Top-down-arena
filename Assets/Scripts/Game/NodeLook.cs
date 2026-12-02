@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// How map nodes look (Docs/Nodes.md): a breathing ring and mark in empty space until a room is built round one, then a fixture of that
-    /// room: a shop's stall, a Black Market's pedestal, a chest. Preview: EXPANDFLOAT=1, or EXPANDNODE=shop|Black Market|chest[,spent].
+    /// room: a shop's stall, a Black Market's pedestal, a chest. Preview: EXPANDNODE=kind:x,y[:spent] (kind chest, relic or shrine).
     public partial class ArenaApp
     {
         static readonly Rgba ChestInk = new Rgba(0.82f, 0.5f, 1f);

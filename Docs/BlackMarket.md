@@ -2,7 +2,7 @@
 
 **Retired Dec 2, 2026 (owner):** the Black Market room is gone; the **Arms Dealer** sells its four buildables. The buildables below still work as written.
 
-Status: **built (protocol 291)**: buying, stash, placing and the UI. The teleporter and the **Turret** (protocol 412, `Turret.cs`: shoots the nearest enemy for 5 waves, 120 gold, 3 each) work; the Landmine and Slow field are placeholders. The Spike trap was replaced by the Turret (Nov 18).
+Status before the retirement: **built (protocol 291)**: buying, stash, placing and the UI. The teleporter and the **Turret** (protocol 412, `Turret.cs`: shoots the nearest enemy for 5 waves, 120 gold, 3 each) work; the Landmine and Slow field are placeholders. The Spike trap was replaced by the Turret (Nov 18).
 
 The Black Market room is now the **Black Market** (`RoomKind.BlackMarket` keeps its name in code). Decided with the owner on Nov 11, 2026.
 
