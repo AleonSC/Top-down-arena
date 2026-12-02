@@ -10,8 +10,8 @@ static partial class Program
     static void ArmsDealerTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        Check(Game.ModIds.Length >= 5 && Game.ModIds.All(id => Upgrades.All[id].Rarity == Rarity.Mod)
-              && Game.ModIds.Length == Upgrades.All.Count(u => u.Rarity == Rarity.Mod), "the Arms Dealer stocks every weapon mod (" + Game.ModIds.Length + ")");
+        Check(Game.ModIds.Length >= 5 && Game.ModIds.All(id => Upgrades.Look(Upgrades.All[id]) == CardLook.WeaponMod)
+              && Game.ModIds.Length == Upgrades.All.Count(u => !u.Unoffered && Upgrades.Look(u) == CardLook.WeaponMod), "the Arms Dealer stocks every weapon mod below legendary (" + Game.ModIds.Length + ")");
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
         var client = JoinAs(port, false, "Friend", Role.Dps);
@@ -114,7 +114,7 @@ static partial class Program
         me.Hp = me.MaxHp; me.ReviveToken = true; me.Vectors = 2000;
         var v = g.BotVendorFor(me);
         int pick = g.BotModFor(me);
-        Check(medic && (v == RoomKind.Shop || v == RoomKind.Arms) && pick >= 0 && Upgrades.All[pick].Rarity == Rarity.Mod,
+        Check(medic && (v == RoomKind.Shop || v == RoomKind.Arms) && pick >= 0 && Upgrades.IsWeaponMod(Upgrades.All[pick]),
             "a bot heads for the Medic when hurt, else the shop or the Arms Dealer, and picks a mod it can pay for (" + v + ")");
 
         // The Arms Dealer's buildables (the Black Market's until Dec 2): a bot with gold and no Turret up heads there for one, and places it in the build break.
@@ -253,6 +253,6 @@ static partial class Program
         g.State = MatchState.Fighting;
         typeof(Game).GetField("bossRewarded", flags).SetValue(g, false);
         typeof(Game).GetMethod("OnEnemyKilled", flags).Invoke(g, new object[] { boss });
-        Check(!g.BossCardPicks && g.Players.Values.All(p => p.PendingMods == 1 && p.PendingCards == 0), "with room cards off a boss gives the weapon mod pick as before");
+        Check(!g.BossCardPicks && g.Players.Values.All(p => p.PendingMods == 0 && p.PendingCards == 0), "with room cards off a boss gives no weapon mod pick (weapon mods: the Arms Dealer and chests, Docs/CardKinds.md)");
     }
 }

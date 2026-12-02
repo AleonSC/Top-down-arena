@@ -57,7 +57,7 @@ namespace Arena
                 {
                     var leg = Upgrades.LegendaryOffer(rng, BossOfWave(b), ctx);
                     taken.Add(leg[rng.Next(leg.Length)]);
-                    var mod = Upgrades.ModOffer(ctx);
+                    var mod = Upgrades.ModOffer(ctx, Offers.ArmsDealer);  // (weapon mods are bought at the Arms Dealer or found in chests)
                     if (mod != null && mod.Length > 0)
                         taken.Add(mod[rng.Next(mod.Length)]);
                 }

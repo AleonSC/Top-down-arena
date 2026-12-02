@@ -12,11 +12,11 @@ static partial class Program
     {
         Func<string, int> U = name => Array.FindIndex(Upgrades.All, u => u.Name == name);
         var none = new List<int>();
-        var pool = Enumerable.Range(0, Upgrades.All.Length).Where(i => Upgrades.All[i].Rarity == Rarity.Milestone).ToList();
+        var pool = Enumerable.Range(0, Upgrades.All.Length).Where(i => Upgrades.IsMilestone(Upgrades.All[i])).ToList();
         Check(pool.Count == 8, "the milestone pool has 8 cards, Architect (Expanding arena only) among them (" + pool.Count + ")");
         Check(pool.All(i => Upgrades.All[i].MaxStacks <= 5), "every milestone card has a stack limit");
         var offer = Upgrades.MilestoneOffer(new Random(1), new OfferCtx(Role.Dps, AbilityId.PoisonDart, none));
-        Check(offer != null && offer.Length == 3 && offer.Distinct().Count() == 3 && offer.All(i => Upgrades.All[i].Rarity == Rarity.Milestone), "a milestone offer is three different milestone cards");
+        Check(offer != null && offer.Length == 3 && offer.Distinct().Count() == 3 && offer.All(i => Upgrades.IsMilestone(Upgrades.All[i])), "a milestone offer is three different milestone cards");
 
         // Normal offers never contain milestone cards (the Compass is a normal very rare card).
         var rng = new Random(5);
@@ -25,7 +25,7 @@ static partial class Program
             foreach (int id in Upgrades.RollOffer(rng, new OfferCtx(Role.Dps, AbilityId.PoisonDart, none), 20))
             {
                 rolls++;
-                if (Upgrades.All[id].Rarity == Rarity.Milestone) milestoneRolled++;
+                if (Upgrades.IsMilestone(Upgrades.All[id])) milestoneRolled++;
                 if (id == U("Milestone Compass")) compass++;
             }
         Console.WriteLine("  {0} normal cards rolled: {1} milestone, {2} Milestone Compass", rolls, milestoneRolled, compass);
@@ -115,7 +115,7 @@ static partial class Program
         me.PendingMilestones = 1; me.PendingPicks = 1; me.PendingLegendary = me.PendingMods = me.PendingCards = me.PrizePicks = 0; me.LegendaryQueue.Clear(); me.Rerolls = 2;
         var next = typeof(Game).GetMethod("NextOffer", BindingFlags.NonPublic | BindingFlags.Instance);
         next.Invoke(g, new object[] { me });
-        Check(me.OfferMilestone && me.Offer != null && me.Offer.All(i => Upgrades.All[i].Rarity == Rarity.Milestone), "the milestone offer comes before the normal pick");
+        Check(me.OfferMilestone && me.Offer != null && me.Offer.All(i => Upgrades.IsMilestone(Upgrades.All[i])), "the milestone offer comes before the normal pick");
         g.RerollOffer();
         Check(me.Rerolls == 2 && me.OfferMilestone, "a milestone offer can't be rerolled");
         int cache = U("Reroll Cache");

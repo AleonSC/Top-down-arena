@@ -37,30 +37,30 @@ namespace Arena
         /// The cards, in their place in Upgrades.All (their order there is their id: keep it).
         public static UpgradeDef[] Cards() => new[]
         {
-            new UpgradeDef { Rarity = Rarity.Mod, Mod = ModId.Homing, MaxStacks = 3, Name = "Homing Rounds", Desc = "Shots bend toward an enemy close ahead of them (fixes near misses), but deal 5% less damage per stack. More stacks bend harder",
+            new UpgradeDef { Rarity = Rarity.Rare, Kind = CardKind.WeaponMod, Mod = ModId.Homing, MaxStacks = 3, Name = "Homing Rounds", Desc = "Shots bend toward an enemy close ahead of them (fixes near misses), but deal 5% less damage per stack. More stacks bend harder",
                 Apply = s => s.Homing += 2f,
                 ByKind = Kinds(
                     WeaponKind.Area, new KindEffect { Desc = "{weapon}: {area} per stack, instead of bending shots. 5% less damage per stack" },
                     WeaponKind.Cone, new KindEffect { Desc = "{weapon}: the cone 15% narrower and 10% stronger per stack, instead of bending shots" },
                     WeaponKind.Melee, new KindEffect { Desc = "Your swings reach 10% farther per stack, so near misses connect, and sword waves bend toward enemies close ahead (5% less wave damage per stack)",
                         Apply = s => { s.Homing += 2f; s.HomingReach += HomingReachPerStack; } }) },
-            new UpgradeDef { Rarity = Rarity.Mod, Mod = ModId.Ricochet, MaxStacks = 3, Name = "Ricochet", Desc = "Shots bounce to another nearby enemy after a hit (40% damage). +1 bounce per stack. Weapons whose hits can't bounce fling a bounce bolt instead",
+            new UpgradeDef { Rarity = Rarity.Rare, Kind = CardKind.WeaponMod, Mod = ModId.Ricochet, MaxStacks = 3, Name = "Ricochet", Desc = "Shots bounce to another nearby enemy after a hit (40% damage). +1 bounce per stack. Weapons whose hits can't bounce fling a bounce bolt instead",
                 Apply = s => s.Ricochet += 1,
                 ByKind = Kinds(
                     WeaponKind.Melee, new KindEffect { Desc = "Your hits fling a bounce bolt at another nearby enemy (40% of the damage, up to 4 a second), and sword waves bounce. +1 bounce per stack" }) },
-            new UpgradeDef { Rarity = Rarity.Mod, Mod = ModId.Incendiary, MaxStacks = 3, Name = "Incendiary Rounds", Desc = "Hits set enemies on fire: each burns for another 40% of the hit's damage over 3 s, and burns from every hit add up",
+            new UpgradeDef { Rarity = Rarity.Rare, Kind = CardKind.WeaponMod, Mod = ModId.Incendiary, MaxStacks = 3, Name = "Incendiary Rounds", Desc = "Hits set enemies on fire: each burns for another 40% of the hit's damage over 3 s, and burns from every hit add up",
                 Apply = s => s.BurnFrac += 0.4f },
-            new UpgradeDef { Rarity = Rarity.Mod, Mod = ModId.Cryo, MaxStacks = 3, Name = "Cryo Rounds", Desc = "Hits chill enemies (20% slower) with a 6% chance to freeze them for 1 s",
+            new UpgradeDef { Rarity = Rarity.Rare, Kind = CardKind.WeaponMod, Mod = ModId.Cryo, MaxStacks = 3, Name = "Cryo Rounds", Desc = "Hits chill enemies (20% slower) with a 6% chance to freeze them for 1 s",
                 Apply = s => { s.CryoSlow = Math.Min(0.6f, s.CryoSlow + 0.2f); s.FreezeChance += 0.06f; } },
-            new UpgradeDef { Rarity = Rarity.Mod, Mod = ModId.Shock, MaxStacks = 3, Name = "Shock Rounds", Desc = "25% chance per hit for lightning to arc to 2 more enemies (60% damage)",
+            new UpgradeDef { Rarity = Rarity.Rare, Kind = CardKind.WeaponMod, Mod = ModId.Shock, MaxStacks = 3, Name = "Shock Rounds", Desc = "25% chance per hit for lightning to arc to 2 more enemies (60% damage)",
                 Apply = s => s.ShockChance += 0.25f },
-            new UpgradeDef { Rarity = Rarity.Mod, Mod = ModId.Explosive, MaxStacks = 3, Name = "Explosive Rounds", Desc = "Shots explode on impact, dealing 30% damage to enemies nearby",
+            new UpgradeDef { Rarity = Rarity.Rare, Kind = CardKind.WeaponMod, Mod = ModId.Explosive, MaxStacks = 3, Name = "Explosive Rounds", Desc = "Shots explode on impact, dealing 30% damage to enemies nearby",
                 Apply = s => s.ExplosiveRadius += s.ExplosiveRadius == 0f ? 40f : 15f,
                 ByKind = Kinds(
                     WeaponKind.Melee, new KindEffect { Desc = "Your hits explode, dealing 30% damage to enemies nearby" }) },
-            new UpgradeDef { Rarity = Rarity.Mod, Mod = ModId.Mirror, MaxStacks = 3, Name = "Mirror Guard", Desc = "Each bullet your parry blocks has a 25% chance to fly back at enemies",
+            new UpgradeDef { Rarity = Rarity.Rare, Kind = CardKind.WeaponMod, Mod = ModId.Mirror, MaxStacks = 3, Name = "Mirror Guard", Desc = "Each bullet your parry blocks has a 25% chance to fly back at enemies",
                 Apply = s => s.MirrorChance = Math.Min(0.75f, s.MirrorChance + 0.25f) },
-            new UpgradeDef { Rarity = Rarity.Mod, Mod = ModId.Velocity, MaxStacks = 3, Name = "Velocity Rounds", Desc = "Shots fly 30% faster and farther and deal 25% more damage",
+            new UpgradeDef { Rarity = Rarity.Rare, Kind = CardKind.WeaponMod, Mod = ModId.Velocity, MaxStacks = 3, Name = "Velocity Rounds", Desc = "Shots fly 30% faster and farther and deal 25% more damage",
                 Apply = s => { s.ShotSpeedMult += 0.3f; s.DmgMult += 0.25f; },
                 ByKind = Kinds(
                     WeaponKind.Melee, new KindEffect { Desc = "Sword waves fly 30% faster and farther, and everything you do deals 25% more damage" }) },

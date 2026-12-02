@@ -6,7 +6,7 @@ namespace Arena
 {
     /// The Bazaar (a 1-skull path, Paths.cs): kills on its waves drop gold, the same amount to every player, and
     /// before the boss everyone gets a shop. Each player has their own shelf (three cards: two upgrades for their
-    /// class and a legendary or weapon mod; each Add stock brings two more) and services (add stock, sell an upgrade for half its price, full heal, revive token), and can give
+    /// class and a legendary or one more card; each Add stock brings two more) and services (add stock, sell an upgrade for half its price, full heal, revive token), and can give
     /// gold to teammates. There's no timer: the shop closes when everyone has clicked Done (the host can close it
     /// after a minute), and each player's leftover gold becomes their XP. Host-authoritative: clients send
     /// Msg.Shop requests and see the result in the snapshot.
@@ -44,8 +44,6 @@ namespace Arena
                 case Rarity.Uncommon: return 24;
                 case Rarity.Rare: return 40;
                 case Rarity.VeryRare: return 64;
-                case Rarity.Mod: return 80;
-                case Rarity.Milestone: return 96;
                 default: return 112;  // legendary
             }
         }
@@ -128,14 +126,14 @@ namespace Arena
             p.ShelfLen = ShelfSize;
         }
 
-        /// One stock into the shelf from slot `at` on: `upgrades` class upgrades, then one legendary or weapon mod
-        /// (the first stock and every other Add stock a legendary, the rest a mod). Cards already on the shelf
-        /// aren't rolled again.
+        /// One stock into the shelf from slot `at` on: `upgrades` class upgrades, then one special card (the first stock
+        /// and every other Add stock a legendary; the rest a weapon mod the Shop may sell, else one more card). Cards
+        /// already on the shelf aren't rolled again.
         void RollStock(Player p, int at, int upgrades, bool legendary)
         {
             var shelf = new List<int>();
             for (int tries = 0; tries < 6 && shelf.Count < upgrades; tries++)
-                foreach (int u in Upgrades.RollOffer(rng, OfferFor(p), p.Level))
+                foreach (int u in Upgrades.Offer(rng, OfferFor(p), Offers.ShopShelf, p.Level))
                     if (u >= 0 && shelf.Count < upgrades && !shelf.Contains(u) && Array.IndexOf(p.Shelf, u) < 0)
                         shelf.Add(u);
             while (shelf.Count < upgrades)
@@ -144,10 +142,14 @@ namespace Arena
             if (legendary)
             {
                 var boss = BossAt(Math.Max(Bosses.FirstBossWave, ExpandingOn ? Bosses.LastBossWave(Wave) : PathFrom - 1));  // (the Expanding arena: the last boss beaten)
-                special = PickNew(p, Upgrades.LegendaryOffer(rng, IsReaper(boss) ? EnemyType.ReaperOfDusk : boss, OfferFor(p)));
+                special = PickNew(p, Upgrades.LegendaryOffer(rng, IsReaper(boss) ? EnemyType.ReaperOfDusk : boss, OfferFor(p), Offers.ShopLegendary));
             }
             if (special < 0)
-                special = PickNew(p, Upgrades.ModOffer(OfferFor(p)));
+                special = PickNew(p, Upgrades.ModOffer(OfferFor(p), Offers.ShopLegendary));  // (none today: weapon mods are the Arms Dealer's and chests', Docs/CardKinds.md)
+            for (int tries = 0; tries < 6 && special < 0; tries++)  // else one more shop card
+                foreach (int u in Upgrades.Offer(rng, OfferFor(p), Offers.ShopShelf, p.Level))
+                    if (special < 0 && u >= 0 && !shelf.Contains(u) && Array.IndexOf(p.Shelf, u) < 0)
+                        special = u;
             shelf.Add(special);
             for (int i = 0; i < shelf.Count; i++)
                 p.Shelf[at + i] = shelf[i];

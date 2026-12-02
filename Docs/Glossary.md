@@ -54,6 +54,10 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 |---|---|---|
 | **upgrade card** | a card you choose in game | `UpgradeDef`, `Upgrades.All` |
 | **upgrade** | the effect or benefit an upgrade card gives | `Stats`, `Player.Taken` |
+| **player upgrade** | an upgrade card that changes numbers or abilities (damage, fire rate, HP, cooldowns, ability cards) | `CardKind.Player` |
+| **weapon mod** | an upgrade card that changes how the weapon works (homing, multishot, ricochet, pierce, ...); only from the Arms Dealer and chests | `CardKind.WeaponMod`, `Upgrades.IsWeaponMod` |
+| **offer spec** | what one place (level-up, Shop shelf, Arms Dealer, chest, boss, prize, milestone pick) offers: its source, the card kinds it wants, odds and size | `OfferSpec`, `Offers` (OfferSpecs.cs) |
+| **card source** | where an upgrade card may come from: level-up, Shop, Arms Dealer, chest, boss, milestone pick, prize (Docs/CardKinds.md) | `CardSource`, `UpgradeDef.From`, `Upgrades.Sources` |
 | **Calling** | a card that commits a run to one path (Summoner: a new minion; Soldier: a weapon of its own, replacing yours, on a second slot (Swap weapon) or a shoulder mount); the others leave the pool and its own cards join (`Docs/Callings.md`) | `CallingId`, `UpgradeDef.Calling` |
 
 ## Rewards

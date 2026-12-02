@@ -13,8 +13,10 @@ namespace Arena
     {
         public const float Reach = 90f;      // how close to a pedestal's middle you stand to buy from it
         public const int PerWall = 4;        // the most pedestals on a wall
+        public const int ArmsPerWall = 6;    // ...in the Arms Dealer's room (Dec 2: up to 12 mods for your weapon and 4 buildables)
         public const float WallGap = 68f;    // a pedestal's middle from its wall
         public const float Pitch = 110f;     // the least room a pedestal takes along its wall
+        public const float ArmsPitch = 92f;  // ...in the Arms Dealer's room
         public const byte West = 1, East = 2, North = 4, South = 8;  // RoomArea.PedestalWalls bits
 
         /// The pedestal walls in the order their wares fill them (west, east, north, south).
@@ -38,7 +40,8 @@ namespace Arena
             bool loTaken = ew ? (a.PedestalWalls & North) != 0 : (a.PedestalWalls & West) != 0;
             bool hiTaken = ew ? (a.PedestalWalls & South) != 0 : (a.PedestalWalls & East) != 0;
             float from = lo + (loTaken ? (ew ? 170f : 140f) : ew ? 70f : 60f), len = hi - (hiTaken ? (ew ? 150f : 140f) : ew ? 40f : 60f) - from;
-            int n = Math.Max(1, Math.Min(PerWall, (int)(len / Pitch)));
+            bool arms = a.Kind == RoomKind.Arms;
+            int n = Math.Max(1, Math.Min(arms ? ArmsPerWall : PerWall, (int)(len / (arms ? ArmsPitch : Pitch))));
             var res = new V2[n];
             for (int i = 0; i < n; i++)
             {

@@ -4,7 +4,30 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    public enum Rarity : byte { Common, Uncommon, Rare, VeryRare, Legendary, Mod, Milestone }  // Mod: weapon mods, picked after each boss; Milestone: their own pool, offered every 10 levels
+    /// How rare a card is. What it changes is its CardKind, where it comes from its CardSource (Docs/CardKinds.md).
+    public enum Rarity : byte { Common, Uncommon, Rare, VeryRare, Legendary }
+
+    /// What a card changes (Docs/CardKinds.md): a player upgrade changes numbers or abilities (damage, fire rate, HP,
+    /// cooldowns, ability cards); a weapon mod changes how the weapon works (homing, multishot, ricochet, pierce, ...).
+    public enum CardKind : byte { Player, WeaponMod }
+
+    /// Where a card may come from (UpgradeDef.From; Upgrades.Sources gives the default). Every offer names its source.
+    [Flags]
+    public enum CardSource : byte
+    {
+        None = 0,
+        LevelUp = 1,     // a level-up offer (and First Light's)
+        Shop = 2,        // the Shop's shelf (its legendary slot too)
+        ArmsDealer = 4,  // the Arms Dealer's wares
+        Chest = 8,       // upgrade, legendary and Generic chests
+        Boss = 16,       // a beaten boss's pick
+        Milestone = 32,  // the milestone pick
+        Prize = 64,      // a challenge room's prize
+    }
+
+    /// How a card is shown (colour, tag, list groups): its rarity, but a weapon mod below legendary and a milestone card
+    /// have their own look. In this order: lists show the last first.
+    public enum CardLook : byte { Common, Uncommon, Rare, VeryRare, Legendary, WeaponMod, Milestone }
 
     public enum AbilityId : byte
     {
@@ -511,6 +534,8 @@ namespace Arena
         public byte CallingTier;
         public bool ShieldCard;                     // only works with the plain parry shield: leaves the pool once you hold a Parry swap (MoveSwaps.cs)
         public Action<Stats> Apply;
+        public CardKind Kind;                       // what it changes: a player upgrade (default) or a weapon mod (Docs/CardKinds.md)
+        public CardSource From;                     // where it may come from; None: anywhere but the milestone pick (Upgrades.Sources)
         public ModId Mod;                           // the weapon mod it is (WeaponMods.cs); None for every other card
         public Dictionary<WeaponKind, KindEffect> ByKind;  // what it does instead for some kinds of weapon (WeaponMods.Kinds); a weapon's own Mods entry wins
     }
@@ -739,10 +764,10 @@ namespace Arena
                 Apply = s => { s.AuraRangeMult += 0.4f; s.AuraHealMult += 1f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Role = Role.Tank, MaxStacks = 1, Name = "Shared Plating", Desc = "Halve your Ironhide (Iron Plates count half from now on); every other player gets a 25 shield that works like Ironhide and never changes",
                 Apply = s => s.SharedPlating = true },
-            new UpgradeDef { Rarity = Rarity.Rare, MaxStacks = 3, Name = "Multishot", Desc = "+1 projectile: upgrades your weapon in its own way", Apply = s => s.ExtraShots += 1 },
-            new UpgradeDef { Rarity = Rarity.Rare, MaxStacks = 3, Name = "Barrage", Desc = "Every shot also fires a copy fanned out to the side, at 60% damage. Stack it into a wall of bullets",
+            new UpgradeDef { Kind = CardKind.WeaponMod, Rarity = Rarity.Rare, MaxStacks = 3, Name = "Multishot", Desc = "+1 projectile: upgrades your weapon in its own way", Apply = s => s.ExtraShots += 1 },
+            new UpgradeDef { Kind = CardKind.WeaponMod, Rarity = Rarity.Rare, MaxStacks = 3, Name = "Barrage", Desc = "Every shot also fires a copy fanned out to the side, at 60% damage. Stack it into a wall of bullets",
                 Apply = s => s.Fan += 1, ByKind = WeaponMods.Kinds(WeaponKind.Melee, new KindEffect { Desc = "Every swing also throws a sword wave, fanned out to the side. Stack it into a wall of steel" }) },
-            new UpgradeDef { Rarity = Rarity.Rare, MaxStacks = 2, Name = "Piercing Rounds", Desc = "Shots pass through two more enemies. Weapons whose shots already pass through everything, or that have none, reach 15% farther instead", Apply = s => s.Pierce += 2,
+            new UpgradeDef { Kind = CardKind.WeaponMod, Rarity = Rarity.Rare, MaxStacks = 2, Name = "Piercing Rounds", Desc = "Shots pass through two more enemies. Weapons whose shots already pass through everything, or that have none, reach 15% farther instead", Apply = s => s.Pierce += 2,
                 ByKind = WeaponMods.Kinds(WeaponKind.Melee, new KindEffect { Desc = "Your swings reach 15% farther per stack, and sword waves pass through more enemies" }) },
             new UpgradeDef { ShieldCard = true, Rarity = Rarity.Rare, MaxStacks = 2, Name = "Riposte", Desc = "Perfect-parry window is 0.12 s longer and reflected shots deal double damage",
                 Apply = s => { s.PerfectBonus += 0.12f; s.ReflectMult += 1f; } },
@@ -802,35 +827,38 @@ namespace Arena
                 Apply = s => s.CritChance += 0.4f },
             new UpgradeDef { Rarity = Rarity.Legendary, Unoffered = true, MaxStacks = 3, Name = "Soul Harvest", Desc = "Every kill heals you 5 HP",
                 Apply = s => s.KillHeal += 5f },
-            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Singularity, MaxStacks = 3, Name = "Collapse Rounds", Desc = "Shots implode on impact, hurting enemies nearby (and the enemy hit, at half)",
+            new UpgradeDef { Kind = CardKind.WeaponMod, Rarity = Rarity.Legendary, Boss = EnemyType.Singularity, MaxStacks = 3, Name = "Collapse Rounds", Desc = "Shots implode on impact, hurting enemies nearby (and the enemy hit, at half)",
                 Apply = s => s.ImpactSplash += 45f },
-            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Singularity, MaxStacks = 3, Name = "Graviton Rounds", Desc = "Enemies you hit are slowed by 40% for 2 seconds, and slowed enemies take 15% more damage from you",
+            new UpgradeDef { Kind = CardKind.WeaponMod, Rarity = Rarity.Legendary, Boss = EnemyType.Singularity, MaxStacks = 3, Name = "Graviton Rounds", Desc = "Enemies you hit are slowed by 40% for 2 seconds, and slowed enemies take 15% more damage from you",
                 Apply = s => { s.SlowOnHit = Math.Min(0.7f, s.SlowOnHit + 0.4f); s.SlowedBonus += 0.15f; } },
-            new UpgradeDef { Rarity = Rarity.Legendary, Boss = EnemyType.Singularity, MaxStacks = 3, Name = "Dark Matter", Desc = "Shots pierce 1 more enemy and deal 25% more damage",
+            new UpgradeDef { Kind = CardKind.WeaponMod, Rarity = Rarity.Legendary, Boss = EnemyType.Singularity, MaxStacks = 3, Name = "Dark Matter", Desc = "Shots pierce 1 more enemy and deal 25% more damage",
                 Apply = s => { s.Pierce += 1; s.DmgMult += 0.25f; } },  // (was 35%: the best card everywhere, Nov 30 balance audit)
 
         }, WeaponMods.Cards(), ClassAbilityCards(), Milestones(), VectorCards(), Game.SoldierCards, Game.ElementalistCards, Game.SummonerCards,
             Game.KnightCards, Game.NinjaCards, Game.HemomancerCards, Game.EngineerCards, Game.SoldierCallingCards, Game.ArcanistCards,
             Game.LateBossCards);  // the last six bosses' legendaries (LateLoot.cs)
 
-        /// After a boss: every weapon mod you can still take, to choose from.
-        public static int[] ModOffer(OfferCtx c)
+        /// Every weapon mod (below legendary) this place offers that you can still take, to choose from; null if none.
+        /// The after-boss pick (Offers.BossMod, the default) offers none since Dec 2.
+        public static int[] ModOffer(OfferCtx c, OfferSpec spec = null)
         {
+            spec = spec ?? Offers.BossMod;
             var ids = new List<int>();
             for (int id = 0; id < All.Length; id++)
-                if (All[id].Rarity == Rarity.Mod && Available(id, c))
+                if (All[id].Kind == CardKind.WeaponMod && All[id].Rarity < Rarity.Legendary && Offerable(id, c, spec))
                     ids.Add(id);
             return ids.Count > 0 ? ids.ToArray() : null;
         }
 
         /// The three legendaries for a boss (topped up from other bosses' if you've maxed some out).
-        public static int[] LegendaryOffer(Random rng, EnemyType boss, OfferCtx c)
+        public static int[] LegendaryOffer(Random rng, EnemyType boss, OfferCtx c, OfferSpec spec = null)
         {
+            spec = spec ?? Offers.BossLegendary;
             var own = new List<int>();
             var others = new List<int>();
             for (int id = 0; id < All.Length; id++)
             {
-                if (All[id].Rarity != Rarity.Legendary || !Available(id, c))
+                if (All[id].Rarity != Rarity.Legendary || !Offerable(id, c, spec))
                     continue;
                 if (All[id].Boss == boss)
                     own.Add(id);
@@ -863,21 +891,52 @@ namespace Arena
             return WeaponMods.DescFor(u, weapon) ?? u.Desc;  // the weapon's own words, then its kind's (WeaponMods.cs)
         }
 
-        public static Rgba RarityColor(Rarity r)
+        public static Rgba RarityColor(Rarity r) => LookColor((CardLook)r);
+
+        public static string RarityName(Rarity r) => LookName((CardLook)r);
+
+        /// The colour of a look: a rarity's, the weapon mods' teal or the milestones' gold.
+        public static Rgba LookColor(CardLook l)
         {
-            switch (r)
+            switch (l)
             {
-                case Rarity.Uncommon: return new Rgba(0.35f, 0.9f, 0.4f);
-                case Rarity.Rare: return new Rgba(0.35f, 0.6f, 1f);
-                case Rarity.VeryRare: return new Rgba(0.8f, 0.4f, 1f);
-                case Rarity.Legendary: return new Rgba(1f, 0.6f, 0.15f);
-                case Rarity.Mod: return new Rgba(0.25f, 0.95f, 0.85f);
-                case Rarity.Milestone: return Rgba.Gold;
+                case CardLook.Uncommon: return new Rgba(0.35f, 0.9f, 0.4f);
+                case CardLook.Rare: return new Rgba(0.35f, 0.6f, 1f);
+                case CardLook.VeryRare: return new Rgba(0.8f, 0.4f, 1f);
+                case CardLook.Legendary: return new Rgba(1f, 0.6f, 0.15f);
+                case CardLook.WeaponMod: return new Rgba(0.25f, 0.95f, 0.85f);
+                case CardLook.Milestone: return Rgba.Gold;
                 default: return new Rgba(0.85f, 0.85f, 0.9f);
             }
         }
 
-        public static string RarityName(Rarity r) => r == Rarity.VeryRare ? "VERY RARE" : r == Rarity.Mod ? "WEAPON MOD" : r.ToString().ToUpperInvariant();
+        public static string LookName(CardLook l) => l == CardLook.VeryRare ? "VERY RARE" : l == CardLook.WeaponMod ? "WEAPON MOD" : l.ToString().ToUpperInvariant();
+
+        /// How this card is shown: a milestone card gold, a weapon mod (below legendary) teal, else its rarity.
+        public static CardLook Look(UpgradeDef u) =>
+            IsMilestone(u) ? CardLook.Milestone : u.Kind == CardKind.WeaponMod && u.Rarity < Rarity.Legendary ? CardLook.WeaponMod : (CardLook)u.Rarity;
+
+        public static Rgba ColorOf(UpgradeDef u) => LookColor(Look(u));
+
+        /// The card's tag: "RARE", "WEAPON MOD", "MILESTONE", ...
+        public static string TagOf(UpgradeDef u) => LookName(Look(u));
+
+        public static bool IsWeaponMod(UpgradeDef u) => u.Kind == CardKind.WeaponMod;
+
+        /// A milestone pool card (offered by the milestone pick only).
+        public static bool IsMilestone(UpgradeDef u) => Sources(u) == CardSource.Milestone;
+
+        /// Every source but the milestone pick, which offers only the cards given it (UpgradeDef.From).
+        public const CardSource AnySource = CardSource.LevelUp | CardSource.Shop | CardSource.ArmsDealer | CardSource.Chest | CardSource.Boss | CardSource.Prize;
+
+        /// Where this card may come from: its From, else any source but the milestone pick. What each place offers
+        /// (which kinds, which odds) is its OfferSpec (Offers in OfferSpecs.cs).
+        public static CardSource Sources(UpgradeDef u) => u.From != CardSource.None ? u.From : AnySource;
+
+        public static bool Comes(UpgradeDef u, CardSource from) => (Sources(u) & from) != 0;
+
+        /// Can this place offer this card to this player: it wants the card, and they can take it.
+        public static bool Offerable(int id, OfferCtx c, OfferSpec spec) => spec.Wants(All[id]) && Available(id, c);
 
         /// Who a card is limited to, for the dev tools: "Knight", "Spirit Chalk", "Knight · 2 weapons", or "".
         public static string FilterNote(UpgradeDef u)
@@ -916,19 +975,19 @@ namespace Arena
         /// The Expanding arena's vector cards (Docs/VectorBuilding.md).
         static UpgradeDef[] VectorCards() => new[]
         {
-            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 3, NeedsExpanding = true, Name = "Architect", Desc = "Gain 20 vectors now (the Expanding arena)", VectorsNow = 20, Apply = s => { } },
+            new UpgradeDef { Rarity = Rarity.VeryRare, From = CardSource.Milestone, MaxStacks = 3, NeedsExpanding = true, Name = "Architect", Desc = "Gain 20 vectors now (the Expanding arena)", VectorsNow = 20, Apply = s => { } },
         };
 
         /// The milestone pool and the Milestone Compass.
         static UpgradeDef[] Milestones() => new[]
         {
-            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 5, Name = "Scholar", Desc = "Gain 15% more XP per stack", Apply = s => s.XpMult += 0.15f },
-            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 5, Name = "Second Helping", Desc = "10% chance a level-up gives an extra pick", Apply = s => s.ExtraPickChance += 0.1f },
-            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 2, Name = "Wide Choice", Desc = "+1 card in every level-up offer (max 2)", Apply = s => s.OfferExtra += 1 },
-            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 4, Name = "Reroll Cache", Desc = "Gain 3 rerolls now, and 1 more after every boss", RerollsNow = 3, Apply = s => s.BossRerolls += 1 },
-            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 5, Name = "Fortune", Desc = "Rarer cards turn up 8% more often", Apply = s => s.RarityLuck += 0.08f },
-            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 5, Name = "Iron Constitution", Desc = "+25 max HP", Apply = s => s.BonusHp += 25f },
-            new UpgradeDef { Rarity = Rarity.Milestone, MaxStacks = 5, Name = "Quickening", Desc = "-4% ability cooldowns", Apply = s => s.CdMult *= 0.96f },
+            new UpgradeDef { Rarity = Rarity.VeryRare, From = CardSource.Milestone, MaxStacks = 5, Name = "Scholar", Desc = "Gain 15% more XP per stack", Apply = s => s.XpMult += 0.15f },
+            new UpgradeDef { Rarity = Rarity.VeryRare, From = CardSource.Milestone, MaxStacks = 5, Name = "Second Helping", Desc = "10% chance a level-up gives an extra pick", Apply = s => s.ExtraPickChance += 0.1f },
+            new UpgradeDef { Rarity = Rarity.VeryRare, From = CardSource.Milestone, MaxStacks = 2, Name = "Wide Choice", Desc = "+1 card in every level-up offer (max 2)", Apply = s => s.OfferExtra += 1 },
+            new UpgradeDef { Rarity = Rarity.VeryRare, From = CardSource.Milestone, MaxStacks = 4, Name = "Reroll Cache", Desc = "Gain 3 rerolls now, and 1 more after every boss", RerollsNow = 3, Apply = s => s.BossRerolls += 1 },
+            new UpgradeDef { Rarity = Rarity.VeryRare, From = CardSource.Milestone, MaxStacks = 5, Name = "Fortune", Desc = "Rarer cards turn up 8% more often", Apply = s => s.RarityLuck += 0.08f },
+            new UpgradeDef { Rarity = Rarity.VeryRare, From = CardSource.Milestone, MaxStacks = 5, Name = "Iron Constitution", Desc = "+25 max HP", Apply = s => s.BonusHp += 25f },
+            new UpgradeDef { Rarity = Rarity.VeryRare, From = CardSource.Milestone, MaxStacks = 5, Name = "Quickening", Desc = "-4% ability cooldowns", Apply = s => s.CdMult *= 0.96f },
             // A normal very rare card: milestone offers can turn up between the milestone levels.
             new UpgradeDef { Rarity = Rarity.VeryRare, MaxStacks = 3, Name = "Milestone Compass", Desc = "Each level-up has a 5% chance to also offer a milestone pick", Apply = s => s.MilestoneChance += 0.05f },
         };
@@ -951,14 +1010,15 @@ namespace Arena
         /// A milestone pick: up to three cards from the milestone pool (not the ones you've maxed out), or null if none are left.
         public static int[] MilestoneOffer(Random rng, OfferCtx c)
         {
+            var spec = Offers.Milestone;
             var ids = new List<int>();
             for (int id = 0; id < All.Length; id++)
-                if (All[id].Rarity == Rarity.Milestone && Available(id, c))
+                if (Offerable(id, c, spec))
                     ids.Add(id);
             if (ids.Count == 0)
                 return null;
             var offer = new List<int>();
-            while (offer.Count < 3 && ids.Count > 0)
+            while (offer.Count < spec.Count && ids.Count > 0)
             {
                 int k = rng.Next(ids.Count);
                 offer.Add(ids[k]);
@@ -1060,14 +1120,15 @@ namespace Arena
         }
 
         /// One upgrade of this rarity this player could take (falling back to lower rarities), or -1. (Chests, Props.cs.)
-        public static int RandomOfRarity(Random rng, Rarity want, OfferCtx c)
+        public static int RandomOfRarity(Random rng, Rarity want, OfferCtx c, OfferSpec spec = null)
         {
+            spec = spec ?? Offers.Chest;
             var candidates = new List<int>();
             for (int r = (int)want; r >= 0; r--)
             {
                 candidates.Clear();
                 for (int id = 0; id < All.Length; id++)
-                    if ((int)All[id].Rarity == r && Available(id, c))
+                    if ((int)All[id].Rarity == r && Offerable(id, c, spec))
                         for (int k = 0; k < WeightOf(id, c); k++)
                             candidates.Add(id);
                 if (candidates.Count > 0)
@@ -1077,17 +1138,28 @@ namespace Arena
         }
 
         /// A challenge room's prize: three cards, each rare or very rare (Challenges.cs).
-        public static int[] PrizeOffer(Random rng, OfferCtx c) =>
-            RollWeighted(rng, c, new[] { 0f, 0f, 55f, 45f }, 3);
+        public static int[] PrizeOffer(Random rng, OfferCtx c) => Offer(rng, c, Offers.Prize, 0);
 
         /// Roll three different upgrades. Higher levels make rare cards a bit likelier.
-        public static int[] RollOffer(Random rng, OfferCtx c, int level)
+        public static int[] RollOffer(Random rng, OfferCtx c, int level) => Offer(rng, c, Offers.LevelUp, level);
+
+        /// One place's offer (OfferSpec): its odds (or the level-up odds: higher levels make rare cards a bit likelier, and
+        /// Fortune more), its size (or the level-up size), different cards of the kinds it wants; then the build-card slot
+        /// and the level-5 Calling where it has them.
+        public static int[] Offer(Random rng, OfferCtx c, OfferSpec spec, int level)
         {
             var st = Compute(c.Taken);  // Fortune (rarer cards) and Wide Choice (more cards) are milestone upgrades
-            float veryRare = Math.Min(10f, 3f + level * 0.5f) * (1f + st.RarityLuck);
-            float rare = Math.Min(22f, 11f + level * 0.8f) * (1f + st.RarityLuck);
-            var offer = RollWeighted(rng, c, new[] { 55f, 28f * (1f + st.RarityLuck), rare, veryRare }, OfferSize(c, st));
-            return WithBuildCard(rng, c, level == Game.CallingGuaranteeLevel ? WithCalling(rng, c, offer) : offer);  // (a Calling is a build card itself)
+            float[] odds = spec.Odds;
+            if (odds == null)
+            {
+                float veryRare = Math.Min(10f, 3f + level * 0.5f) * (1f + st.RarityLuck);
+                float rare = Math.Min(22f, 11f + level * 0.8f) * (1f + st.RarityLuck);
+                odds = new[] { 55f, 28f * (1f + st.RarityLuck), rare, veryRare };
+            }
+            var offer = RollWeighted(rng, c, odds, spec.Count > 0 ? spec.Count : OfferSize(c, st), spec);
+            if (!spec.BuildSlot)
+                return offer;
+            return WithBuildCard(rng, c, level == Game.CallingGuaranteeLevel ? WithCalling(rng, c, offer, spec) : offer, spec);  // (a Calling is a build card itself)
         }
 
         /// How many cards a level-up offer shows: three, plus Wide Choice, Field Training (Soldier.cs) and Hearty Appetite (BossPerks.cs), five at most.
@@ -1101,7 +1173,7 @@ namespace Arena
         /// The build-card slot (Nov 30 gameplay audit: 72-83% of offered cards were the shared stat cards): an offer with no
         /// card for your build swaps its commonest card for a build card of that rarity, or the nearest one that has one (lower
         /// first). Most build cards are Rare, so the slot often brings one rarer card; Fortune and the level odds still roll the rest.
-        static int[] WithBuildCard(Random rng, OfferCtx c, int[] offer)
+        static int[] WithBuildCard(Random rng, OfferCtx c, int[] offer, OfferSpec spec)
         {
             if (offer.Length == 0)
                 return offer;
@@ -1123,7 +1195,7 @@ namespace Arena
                 if (r < 0 || r > (int)Rarity.VeryRare)
                     continue;
                 for (int id = 0; id < All.Length; id++)
-                    if ((int)All[id].Rarity == r && BuildCard(All[id]) && Array.IndexOf(offer, id) < 0 && Available(id, c))
+                    if ((int)All[id].Rarity == r && BuildCard(All[id]) && Array.IndexOf(offer, id) < 0 && Offerable(id, c, spec))
                         for (int k = 0; k < WeightOf(id, c); k++)
                             pool.Add(id);
                 if (pool.Count > 0)
@@ -1136,7 +1208,7 @@ namespace Arena
 
         /// The Calling guarantee (Docs/Callings.md): a level-5 offer to someone with Summoner cards and no Calling yet
         /// shows one, in place of its last card.
-        static int[] WithCalling(Random rng, OfferCtx c, int[] offer)
+        static int[] WithCalling(Random rng, OfferCtx c, int[] offer, OfferSpec spec)
         {
             if (offer.Length == 0 || CallingOf(c.Taken) != CallingId.None)
                 return offer;
@@ -1145,7 +1217,7 @@ namespace Arena
                     return offer;
             var callings = new List<int>();
             for (int id = 0; id < All.Length; id++)
-                if (All[id].CallingTier == 1 && Available(id, c))
+                if (All[id].CallingTier == 1 && Offerable(id, c, spec))
                     for (int k = 0; k < WeightOf(id, c); k++)
                         callings.Add(id);
             if (callings.Count > 0)
@@ -1178,8 +1250,9 @@ namespace Arena
             return true;
         }
 
-        internal static int[] RollWeighted(Random rng, OfferCtx c, float[] weights, int count)  // (internal: the contentfuzz odds test, Upgrades tests)
+        internal static int[] RollWeighted(Random rng, OfferCtx c, float[] weights, int count, OfferSpec spec = null)  // (internal: the contentfuzz odds test, Upgrades tests)
         {
+            spec = spec ?? Offers.LevelUp;
             var offer = new int[count];
             var used = new List<int>();
             for (int i = 0; i < offer.Length; i++)
@@ -1198,7 +1271,7 @@ namespace Arena
                     int want = r >= 0 ? r : -r;
                     var candidates = new List<int>();
                     for (int id = 0; id < All.Length; id++)
-                        if ((int)All[id].Rarity == want && !used.Contains(id) && Available(id, c))
+                        if ((int)All[id].Rarity == want && !used.Contains(id) && Offerable(id, c, spec))
                             for (int k = 0; k < WeightOf(id, c); k++)  // class ability cards count triple
                                 candidates.Add(id);
                     if (candidates.Count > 0)

@@ -9,18 +9,18 @@ static partial class Program
 {
     static void WeaponModsTest(float dt)
     {
-        var mods = Upgrades.All.Select((u, id) => new { u, id }).Where(x => x.u.Rarity == Rarity.Mod).ToList();
+        var mods = Upgrades.All.Select((u, id) => new { u, id }).Where(x => x.u.Mod != ModId.None).ToList();  // (the eight round mods: each has a ModId)
         Check(mods.Count == 8 && mods.All(x => x.u.Mod != ModId.None) && mods.Select(x => x.u.Mod).Distinct().Count() == mods.Count
               && Enum.GetValues(typeof(ModId)).Cast<ModId>().Where(m => m != ModId.None).All(m => WeaponMods.Card(m).Name == mods.First(x => x.u.Mod == m).u.Name),
             "every weapon mod has its own ModId, and WeaponMods.Card finds each (" + mods.Count + " mods)");
-        Check(Upgrades.All.Where(u => u.Rarity != Rarity.Mod).All(u => u.Mod == ModId.None), "only weapon mods carry a ModId");
+        Check(Upgrades.All.Where(u => !Upgrades.IsWeaponMod(u)).All(u => u.Mod == ModId.None), "only weapon mods carry a ModId");
 
         // Every weapon x every mod: the card text is filled in, and it's offered unless it would do nothing.
         int pairs = 0, off = 0;
         var bad = new List<string>();
         foreach (var w in Defs.Weapons)
         {
-            var offer = Upgrades.ModOffer(new OfferCtx(w.Role, AbilityId.None, new List<int>(), w.Id)) ?? new int[0];
+            var offer = Upgrades.ModOffer(new OfferCtx(w.Role, AbilityId.None, new List<int>(), w.Id), Offers.ArmsDealer) ?? new int[0];
             foreach (var x in mods)
             {
                 pairs++;

@@ -27,20 +27,14 @@ namespace Arena
 
         static readonly string[] ServiceIcons = { "ricochet", "axe", "regen2", "halo", "floorkit", "compass" };
         // Service ids: 0-5 as named below, 6-9 the Black Market's buildables (6 + BuildKind), 40 up the Arms Dealer's mods.
-        /// The Arms Dealer's list: every weapon mod (40 + its index in Game.ModIds).
-        static int[] armsItems;
-        static int[] ArmsItems
+        /// The Arms Dealer's list for this player: every weapon mod not made for another weapon (40 + its index in Game.ModIds).
+        static int[] ArmsItems(Player me)
         {
-            get
-            {
-                if (armsItems == null)
-                {
-                    var l = new List<int>();
-                    for (int i = 0; i < Game.ModIds.Length; i++) l.Add(40 + i);
-                    armsItems = l.ToArray();
-                }
-                return armsItems;
-            }
+            var l = new List<int>();
+            for (int i = 0; i < Game.ModIds.Length; i++)
+                if (Game.ModFits(me, Game.ModIds[i]))
+                    l.Add(40 + i);
+            return l.ToArray();
         }
 
         bool shopAtArms, shopAtMedic;  // this frame's shop screen is the Arms Dealer's, or the Medic's
@@ -105,7 +99,7 @@ namespace Arena
 
             // The list: the shelf's cards, then the services.
             int count = market || arms || medic ? 0 : Game.ShelfCount(me);  // (the Black Market, the Arms Dealer and the Medic have no shelf)
-            int[] svc = arms ? ArmsItems : medic ? MedicItems : market ? MarketItems : game.ServiceRooms ? ShopRoomServices : game.ExpandingOn ? AllServices : BazaarServices;  // (the room kit is sold in the Expanding arena)
+            int[] svc = arms ? ArmsItems(me) : medic ? MedicItems : market ? MarketItems : game.ServiceRooms ? ShopRoomServices : game.ExpandingOn ? AllServices : BazaarServices;  // (the room kit is sold in the Expanding arena)
             int nSvc = svc.Length, n = count + nSvc, split = arms || medic || market ? nSvc : count, nSecond = n - split;
             shopSingle = arms || medic || market;
             if (shopSingle)
@@ -375,9 +369,9 @@ namespace Arena
                 int maxed = 0;
                 if (shopAtArms)
                     foreach (int id in Game.ModIds)
-                        if (!Upgrades.Available(id, game.OfferFor(me))) maxed++;
+                        if (Game.ModFits(me, id) && !Upgrades.Available(id, game.OfferFor(me))) maxed++;
                 string sub = c == 1 ? (market ? "Sales and floor kits." : game.ServiceRooms ? "Restock, sell and floor kits." : "Restock, sell, heal, revive" + (svc.Length > 4 ? ", build" : "") + ".")
-                    : shopAtArms ? Game.ModIds.Length + " mods" + (maxed > 0 ? "  ·  " + maxed + " maxed" : "") + "  ·  priced by your stacks" : market ? "Teleporters and traps for your stash." : count + " cards on your shelf" + (bought > 0 ? "  ·  " + bought + " bought" : "");
+                    : shopAtArms ? svc.Length + " mods" + (maxed > 0 ? "  ·  " + maxed + " maxed" : "") + "  ·  priced by your stacks" : market ? "Teleporters and traps for your stash." : count + " cards on your shelf" + (bought > 0 ? "  ·  " + bought + " bought" : "");
                 Ui.Label(new Rect(r.x + 16f, r.y + 90f, r.width - 32f, 20f), sub, 13, Ui.Text, TextAnchor.MiddleCenter, true);
                 Ui.Fill(new Rect(r.x + 50f, r.y + 120f, r.width - 100f, 1f), ac.WithAlpha(0.4f));
 
@@ -402,9 +396,9 @@ namespace Arena
                     Color tc = ac;
                     int k = i < count ? -1 : svc[i - count];
                     if (i < count && me.Shelf[i] >= 0)
-                        tc = Upgrades.RarityColor(Upgrades.All[me.Shelf[i]].Rarity).ToColor();
+                        tc = Upgrades.ColorOf(Upgrades.All[me.Shelf[i]]).ToColor();
                     else if (k >= 40)
-                        tc = Upgrades.RarityColor(Rarity.Mod).ToColor();
+                        tc = Upgrades.LookColor(CardLook.WeaponMod).ToColor();
                     else if (k >= 6)
                         tc = BlackMarketInk.ToColor();
                     float da = i < count && Game.Sold(me, i) ? 0.4f : 1f;
@@ -548,7 +542,7 @@ namespace Arena
         /// One shelf card: rarity ribbon, icon, name, description, price, and (in the middle) the green readout of what it changes.
         void DrawShopCard(Player me, int index, UpgradeDef u, Rect r, bool sold, bool selected, float t, bool canBuy)
         {
-            Color rc = Upgrades.RarityColor(u.Rarity).ToColor();
+            Color rc = Upgrades.ColorOf(u).ToColor();
             int price = Game.Price(me.Shelf[index]);
             bool afford = me.Vectors >= price;
             float dim = sold || !afford ? 0.5f : 1f;
@@ -558,7 +552,7 @@ namespace Arena
             if (dim < 1f)  // sold or too dear: the screen dims
                 Ui.Fill(r, new Color(0.01f, 0.012f, 0.03f, 0.5f));
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.55f) : rc.WithAlpha(0.5f * dim + 0.1f));
-            string rarity = Upgrades.RarityName(u.Rarity);
+            string rarity = Upgrades.TagOf(u);
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.center.x - rw / 2f, r.y + 12f, rw, 20f);
             Ui.Pill(ribbon, rc.WithAlpha(0.85f * dim));
@@ -597,7 +591,7 @@ namespace Arena
         void DrawModItem(Player me, int id, Rect r, bool selected, float t, bool allowed)
         {
             var u = Upgrades.All[id];
-            Color rc = Upgrades.RarityColor(Rarity.Mod).ToColor(), ak = ArmsInk.ToColor();
+            Color rc = Upgrades.LookColor(CardLook.WeaponMod).ToColor(), ak = ArmsInk.ToColor();
             int held = Upgrades.Count(me.Taken, id), price = Game.RoomTypePrice(me, id);
             bool maxed = !Upgrades.Available(id, game.OfferFor(me)), afford = me.Vectors >= price;
             float dim = maxed || !afford ? 0.5f : 1f;
@@ -816,7 +810,7 @@ namespace Arena
                 var u = Upgrades.All[seen[i]];
                 int have = Upgrades.Count(me.Taken, seen[i]);
                 var b = new Rect(r.x + 20f + (i % perRow) * (bw + gap), r.y + 64f + (i / perRow) * (bh + gap), bw, bh);
-                var rc = Upgrades.RarityColor(u.Rarity).ToColor();
+                var rc = Upgrades.ColorOf(u).ToColor();
                 bool over = b.Contains(Event.current.mousePosition);
                 DkHud(b, over ? rc : (Color?)null);
                 Ui.Icon(new Rect(b.x + 6f, b.y + 5f, 24f, 24f), PixelArt.ForUpgrade(u));

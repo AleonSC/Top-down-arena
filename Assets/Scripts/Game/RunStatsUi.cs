@@ -410,7 +410,7 @@ namespace Arena
             foreach (int u in p.Taken)
                 counts[u] = counts.TryGetValue(u, out int c) ? c + 1 : 1;
             var ids = new List<int>(counts.Keys);
-            ids.Sort((a, b) => Upgrades.All[b].Rarity != Upgrades.All[a].Rarity ? Upgrades.All[b].Rarity.CompareTo(Upgrades.All[a].Rarity) : a.CompareTo(b));
+            ids.Sort((a, b) => Upgrades.Look(Upgrades.All[b]) != Upgrades.Look(Upgrades.All[a]) ? Upgrades.Look(Upgrades.All[b]).CompareTo(Upgrades.Look(Upgrades.All[a])) : a.CompareTo(b));
             LobbyKit.Heading(x, y, w, "Upgrades", p.Taken.Count.ToString(), calm);
             y += 36f;
             const float rowH = 21f;
@@ -425,7 +425,7 @@ namespace Arena
                 float ux = x + (i / perCol) * colW, uy = y + (i % perCol) * rowH;
                 TipUpgrade(new Rect(ux - 4f, uy, colW - 4f, rowH), p, u, counts[ids[i]]);
                 Ui.Icon(new Rect(ux, uy + 2f, 16f, 16f), PixelArt.ForUpgrade(u));
-                Ui.Label(new Rect(ux + 22f, uy, colW - 60f, rowH), u.Name, 12, Color.Lerp(Upgrades.RarityColor(u.Rarity).ToColor(), Color.white, 0.45f));
+                Ui.Label(new Rect(ux + 22f, uy, colW - 60f, rowH), u.Name, 12, Color.Lerp(Upgrades.ColorOf(u).ToColor(), Color.white, 0.45f));
                 if (counts[ids[i]] > 1)
                     CrtUi.Title(new Rect(ux, uy, colW - 12f, rowH), "×" + counts[ids[i]], 17, CrtStyle.Gold, TextAnchor.MiddleRight, calm);
             }

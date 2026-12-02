@@ -48,8 +48,8 @@ namespace Arena
 
             // Heading: a big outlined title in the offer's colour, and a line under it.
             Color theme = me.OfferLegendary ? Upgrades.RarityColor(Rarity.Legendary).ToColor()
-                : me.OfferMilestone ? Upgrades.RarityColor(Rarity.Milestone).ToColor()
-                : me.OfferMod ? Upgrades.RarityColor(Rarity.Mod).ToColor() : me.OfferCards ? BossCardsTheme : me.OfferPrize ? Upgrades.RarityColor(Rarity.VeryRare).ToColor() : CrtStyle.Gold;
+                : me.OfferMilestone ? Upgrades.LookColor(CardLook.Milestone).ToColor()
+                : me.OfferMod ? Upgrades.LookColor(CardLook.WeaponMod).ToColor() : me.OfferCards ? BossCardsTheme : me.OfferPrize ? Upgrades.RarityColor(Rarity.VeryRare).ToColor() : CrtStyle.Gold;
             string title = me.OfferLegendary ? (game.PrizeLegendary(me) ? "CHALLENGE PRIZE!" : "BOSS REWARD!") : me.OfferMod ? "WEAPON MOD" : me.OfferStart ? "STARTING PIECE" : me.OfferWave ? "WAVE SPOILS" : me.OfferCards ? "BOSS SPOILS!" : me.OfferMilestone ? "MILESTONE!" : me.OfferPrize ? "CHALLENGE PRIZE!" : TText("pick.text.levelup", "LEVEL UP!");
             float titleY, band;
             int titleSize;
@@ -403,7 +403,7 @@ namespace Arena
         }
 
         /// The colour a card is drawn in: its rarity colour (Common is gray and never takes the CRT colour setting).
-        static Color CrtCol(UpgradeDef u) => Upgrades.RarityColor(u.Rarity).ToColor();
+        static Color CrtCol(UpgradeDef u) => Upgrades.ColorOf(u).ToColor();
 
         /// An upgrade card in the lobby's digital CRT look (Docs/Mockups/crt-level-up-blue.html): a holographic screen in the
         /// card's rarity colour (DrawHolo), a thin outline (brighter picked or hovered), blue corner brackets and a soft glow that grows on
@@ -623,11 +623,11 @@ namespace Arena
             float lift = selected ? -16f : behind ? 8f : hover ? -4f : 0f;
             float bob = behind ? 0f : Mathf.Sin(now * 1.85f + index * 2.1f) * 2.5f;  // 5 px top to bottom, each card out of step
             var r = new Rect(slot.x, slot.y + lift + bob, slot.width, slot.height);
-            bool ms = u.Rarity == Rarity.Milestone;  // the milestone pool: gold, its change line always shown, brackets on the picked one
+            bool ms = Upgrades.IsMilestone(u);  // the milestone pool: gold, its change line always shown, brackets on the picked one
             DrawCrtCardFrame(r, rc, selected, hover, behind, now);  // the lobby's boxed look: dark screen, thin outline, corner brackets, a glow
 
             // Rarity chip, centred on top, above the icon's cutout tile.
-            string rarity = Upgrades.RarityName(u.Rarity);
+            string rarity = Upgrades.TagOf(u);
             float rw = 22f + rarity.Length * 7.2f;
             var chipR = new Rect(r.center.x - rw / 2f, r.y + 14f, rw, 20f);
             DrawCrtChip(chipR, rarity, rc, selected);
@@ -752,7 +752,7 @@ namespace Arena
                 return;
             }
             // Rarity ribbon.
-            string rarity = Upgrades.RarityName(u.Rarity);
+            string rarity = Upgrades.TagOf(u);
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.x + r.width / 2f - rw / 2f, r.y + 12f, rw, 20f);
             Ui.Pill(ribbon, rc.WithAlpha(0.85f));
@@ -786,7 +786,7 @@ namespace Arena
         string UpgradeNote(Player me, int index, UpgradeDef u)
         {
             int have = me.Offer != null && index < me.Offer.Length ? Upgrades.Count(me.Taken, me.Offer[index]) : 0;  // (the offer is cleared the moment you pick, while the card is still flying out)
-            if (u.Rarity == Rarity.Mod)
+            if (Upgrades.Look(u) == CardLook.WeaponMod)
                 return have > 0 ? "YOU HAVE " + have + " / " + u.MaxStacks : "NEW";
             if (u.PicksSlot)
                 return index == selectedCard && pickKey >= 1 ? "Goes on " + SlotKeys[pickKey - 1] + " (choose with the keys)" : "You choose its key";
