@@ -152,12 +152,13 @@ namespace Arena
                     e.Dormant = false;
         }
 
-        /// Host, every frame (from TickRoomFog): a dormant enemy whose room is seen, or that a player looks at from close, wakes.
+        /// Host, every frame (from TickRoomFog): a dormant enemy whose room is seen, or that a player looks at from close, wakes; in a
+        /// mystery room only once its reveal has played (MysteryRevealing).
         void TickDormant()
         {
             List<V2> wake = null;
             foreach (var e in Enemies.Values)
-                if (e.Dormant && (!UnseenAt(e.Pos) || FogSees(e.Pos, RoomFog.WakeReach)))
+                if (e.Dormant && (!UnseenAt(e.Pos) || FogSees(e.Pos, RoomFog.WakeReach)) && !MysteryRevealing(e.Pos))  // (a mystery room's wait for its reveal)
                     (wake ?? (wake = new List<V2>())).Add(e.Pos);
             if (wake != null)
                 foreach (var p in wake)

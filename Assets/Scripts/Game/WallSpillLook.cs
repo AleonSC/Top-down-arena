@@ -10,6 +10,7 @@ namespace Arena
     {
         const float SpillWide = 70f, SpillWideA = 0.16f;    // the wide wash
         const float SpillNear = 22f, SpillNearA = 0.2f;     // the bright band hugging the wall
+        const float RevealSpillStep = 25f;  // a revealing mystery room: its walls' light worked out in bits this long
         const float PillarSpill = 2.6f, PillarSpillA = 0.28f, PillarCore = 1.4f, PillarCoreA = 0.22f;  // x the pillar's radius
 
         SolidUnion spillFor;
@@ -32,6 +33,7 @@ namespace Arena
                 lo = new V2(camFocus.X - vx, camFocus.Y - vy);
                 hi = new V2(camFocus.X + vx, camFocus.Y + vy);
             }
+            bool reveal = MysteryRevealOn();
             var u = SolidUnion.For(d.Solids, false, ref wallUnion);
             if (u != null && u.Edges.Length > 0)
             {
@@ -43,6 +45,20 @@ namespace Arena
                         continue;
                     V2 p0 = new V2(g[i], g[i + 1]), p1 = new V2(g[i + 2], g[i + 3]);
                     V2 n = (p1 - p0).Normalized().Orthogonal() * spillSide[k];
+                    if (reveal)  // a mystery room revealing: its walls light the floor only as the reveal shows them (MysteryDoorLook.cs)
+                    {
+                        int steps = Mathf.Max(1, Mathf.CeilToInt((p1 - p0).Length / RevealSpillStep));
+                        for (int j = 0; j < steps; j++)
+                        {
+                            V2 q0 = V2.Lerp(p0, p1, (float)j / steps), q1 = V2.Lerp(p0, p1, (float)(j + 1) / steps);
+                            float m = MysteryShownAt((q0 + q1) * 0.5f);
+                            if (m <= 0.01f)
+                                continue;
+                            SpillBand(q0, q1, n, SpillWide, Ink, SpillWideA * a * m);
+                            SpillBand(q0, q1, n, SpillNear, Ink, SpillNearA * a * m);
+                        }
+                        continue;
+                    }
                     SpillBand(p0, p1, n, SpillWide, Ink, SpillWideA * a);
                     SpillBand(p0, p1, n, SpillNear, Ink, SpillNearA * a);
                 }
@@ -50,8 +66,9 @@ namespace Arena
             foreach (var s in d.Solids)
                 if (s.Round && !s.Edge && s.Pos.X + s.R > lo.X && s.Pos.X - s.R < hi.X && s.Pos.Y + s.R > lo.Y && s.Pos.Y - s.R < hi.Y)
                 {
-                    GlowDisc(s.Pos, s.R * PillarSpill, Ink, PillarSpillA * a);
-                    GlowDisc(s.Pos, s.R * PillarCore, Ink, PillarCoreA * a);
+                    float m = reveal ? MysteryShownAt(s.Pos) : 1f;
+                    GlowDisc(s.Pos, s.R * PillarSpill, Ink, PillarSpillA * a * m);
+                    GlowDisc(s.Pos, s.R * PillarCore, Ink, PillarCoreA * a * m);
                 }
         }
 

@@ -33,7 +33,7 @@ namespace Arena
         {
             foreach (var e in game.Enemies.Values)
             {
-                if (!HasPresence(e) || HasWardenHalo(e.Type))  // (the Warden's faction has its own: OfficerGlowLook.cs)
+                if (!HasPresence(e) || HasWardenHalo(e.Type) || InRoomFog(e))  // (the Warden's faction has its own: OfficerGlowLook.cs; in the room fog: a blob for the type, FogBlobLook.cs)
                     continue;
                 GlowDisc(e.Disp, e.Radius * JuiceScale(e) * GlowRadius, e.Def.Color, GlowAlpha);
             }

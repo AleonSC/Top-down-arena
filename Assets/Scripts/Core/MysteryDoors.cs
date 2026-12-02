@@ -130,7 +130,20 @@ namespace Arena
 
         /// Every game, for the look: doors that just opened, when (AnimT) and the rooms they added (Game/MysteryDoorLook.cs: the reveal and the Twin Trace).
         public readonly List<MysteryReveal> MysteryOpened = new List<MysteryReveal>();
-        public const float RevealTime = 2.7f;  // (the door, the trace, the Tile build and the warp-in: Game/MysteryDoorLook.cs)
+        public const float RevealTime = 2.8f;  // (the door, the trace, the Tile build and the warp-in: Game/MysteryDoorLook.cs)
+
+        /// True while a mystery door's reveal still plays over the room at `p`: its sleepers wait for it (TickDormant), so nothing
+        /// moves before the enemies have warped in.
+        public bool MysteryRevealing(V2 p)
+        {
+            if (MysteryOpened.Count == 0 || !ExpandingOn)
+                return false;
+            int room = CurrentWorld.AreaAt(p) - 1;  // (area i is room i - 1)
+            foreach (var rv in MysteryOpened)
+                if (room >= rv.RoomsFrom && room < rv.RoomsTo && AnimT >= rv.At && AnimT - rv.At < RevealTime)
+                    return true;
+            return false;
+        }
 
         /// Doors that were in `before` and are gone now, with a doorway where they stood, just opened (an expired one leaves only wall);
         /// `roomsFrom`: Expanded.Count before the map changed (the rooms from there on came with the door).
