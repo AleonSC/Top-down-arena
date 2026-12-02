@@ -429,8 +429,8 @@ namespace Arena
             return new[] { x0, y0, w, h };
         }
 
-        int cedTab;  // 0 cells, 1 room view (RoomViewUi.cs), 2 hub (HubEditorUi.cs)
-        static readonly string[] CedTabNames = { "CELLS", "ROOM VIEW", "HUB", "CORE" };
+        int cedTab;  // 0 cells, 1 room view (RoomViewUi.cs), 2 hunt hub (HubEditorUi.cs), 3 grid core (CoreEditorUi.cs)
+        static readonly string[] CedTabNames = { "CELLS", "ROOM VIEW", "HUNT HUB", "GRID CORE" };
         bool cedTested;  // layouts were applied by a test without SAVE
 
         void DrawCellEditor()
@@ -438,8 +438,8 @@ namespace Arena
             var panel = DevPanel;
             string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+S save  ·  tool keys on the tiles"
                 : cedTab == 1 ? "A piece as the game builds it: every cell's layout together. Click a cell to edit its layout. Esc to close."
-                : cedTab == 2 ? "The hub's floor plans (1600 x 900): drag walls and crates, right click to remove. SAVE keeps the edits. Esc to close."
-                : "The core's ten floor plans: edit the bright part, the dim copies are its mirrors. Drag walls, click pillars and crates in, right click to remove. Esc to close.";
+                : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits. Esc to close."
+                : "Grid runs: the core's ten floor plans. Edit the bright part, the dim copies are its mirrors. Drag walls, click pillars and crates in, right click to remove. Esc to close.";
             var body = DkWindow(panel, "CELL EDITOR", sub, () => cellEditorOpen = false, CrtStyle.Gold);
             var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 4 * 150f + 24f, 28f), 4, 8f);
             for (int i = 0; i < 4; i++)

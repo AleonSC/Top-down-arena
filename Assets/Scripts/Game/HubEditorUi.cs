@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's HUB tab: the six hub floor plans (`Layouts`, 1600 x 900: walls, pillars and crates; the edge wall and its gates are drawn but fixed).
+    /// The Cell Editor's HUNT HUB tab: the six hub floor plans, used by Boss Hunts and runs off the grid (`Layouts`, 1600 x 900: walls, pillars and crates; the edge wall and its gates are drawn but fixed).
     /// Drag out walls, click crates in, drag either to move, right click to remove; SAVE writes HubLayoutEdits.txt (`HubLayoutEdits`; fold.py puts it in the code);
     /// TEST puts the plan down in your run and stands you in the hub.
     public partial class ArenaApp

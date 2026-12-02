@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Arena
 {
-    /// The core's floor plans (`CoreLayouts`) edited in the game with the Cell Editor's CORE tab. An edit replaces a layout's `Pieces` (the quarter, or the half for a turned
+    /// The core's floor plans (`CoreLayouts`) edited in the game with the Cell Editor's GRID CORE tab. An edit replaces a layout's `Pieces` (the quarter, or the half for a turned
     /// one; the rest is mirrored from it) and lives in CoreLayoutEdits.txt until Tools/CellEdits/fold.py writes it into CoreLayouts.cs. One line per layout: name, then its pieces
     /// ({kind,x,y,w,h} wall, {1,x,y,r} pillar, {2,x,y} crate, {3,x,y} heavy crate; comma separated, pieces separated by ;), tab separated.
     public static class CoreLayoutEdits
