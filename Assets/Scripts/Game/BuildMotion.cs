@@ -25,7 +25,7 @@ namespace Arena
             {
                 buildOpenT0 = Time.unscaledTime;
                 walletLast = -1;
-                railTool = -1;
+                titleTool = -1;
             }
             buildDrawnT = Time.unscaledTime;
         }
@@ -95,45 +95,22 @@ namespace Arena
             Ui.Fill(new Rect(box.xMax + 2f - L, box.yMax - 1f, L, T), c); Ui.Fill(new Rect(box.xMax - 1f, box.yMax + 2f - L, T, L), c);
         }
 
-        // --- F: the tool frame and the title ------------------------------------------------------------------------------------
+        // --- F: the title ------------------------------------------------------------------------------------------------------
 
-        int railTool = -1;
-        float railT0 = -99f, railFromY, railY;
-
-        /// The rail's selection frame for the tool at `targetY`: true while it is still sliding (the key itself shows off till it lands).
-        bool RailSlide(int tool, float targetY)
-        {
-            if (railTool < 0 || FxCalm)
-            {
-                railTool = tool;
-                railY = targetY;
-                railT0 = -99f;
-                return false;
-            }
-            if (tool != railTool)
-            {
-                railTool = tool;
-                railFromY = railY;
-                railT0 = Time.unscaledTime;
-            }
-            float p = Mathf.Clamp01((Time.unscaledTime - railT0) / 0.22f);
-            railY = Mathf.Lerp(railFromY, targetY, EaseBack(p));
-            return p < 1f;
-        }
-
-        void DrawRailFrame(float x, float w)
-        {
-            var r = new Rect(x, railY, w, 36f);
-            Ui.Fill(r, CrtStyle.Ink.WithAlpha(0.12f));
-            CrtKit.Frame(r, 2f, CrtStyle.Ink);
-        }
+        int titleTool = -1;
+        float toolT0 = -99f;  // when the build tool last changed
 
         /// The panel title typing itself in after a tool change or the open.
         string TypedTitle(string title)
         {
+            if (BuildTool != titleTool)
+            {
+                toolT0 = titleTool < 0 ? -99f : Time.unscaledTime;
+                titleTool = BuildTool;
+            }
             if (FxCalm)
                 return title;
-            float t0 = Mathf.Max(railT0, buildOpenT0 + 0.35f), age = Time.unscaledTime - t0;
+            float t0 = Mathf.Max(toolT0, buildOpenT0 + 0.35f), age = Time.unscaledTime - t0;
             if (age >= 0.35f || age < 0f)
                 return age < 0f ? "" : title;
             int n = Mathf.Clamp(Mathf.FloorToInt(age / 0.35f * title.Length), 0, title.Length);
