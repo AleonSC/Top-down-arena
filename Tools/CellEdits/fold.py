@@ -137,6 +137,19 @@ def fold_core():
             os.remove(path)
 
 
+def block_end(text, start):
+    """Just past the } closing the { at start (an entry ends there whatever its last field is; LayoutFold.BlockEnd)."""
+    depth = 0
+    for i in range(start, len(text)):
+        if text[i] == '{':
+            depth += 1
+        elif text[i] == '}':
+            depth -= 1
+            if depth == 0:
+                return i + 1
+    return -1
+
+
 fold_hub()
 fold_core()
 if not os.path.exists(edits_path):
@@ -152,13 +165,13 @@ for raw in open(edits_path).read().split('\n'):
     if len(f) not in (5, 6, 7, 8, 9, 10):
         keep.append(line)
         continue
-    pat = re.compile(r'new CellLayout \{ Name = "%s",.*?\} \}' % re.escape(f[0]), re.S)
-    m = pat.search(code)
-    if not m:
+    at = code.find('new CellLayout { Name = "%s",' % f[0])
+    end = block_end(code, at + len('new CellLayout ')) if at >= 0 else -1
+    if end < 0:
         keep.append(line)
         print('No layout named', f[0])
         continue
-    code = code[:m.start()] + entry(*f) + code[m.end():]
+    code = code[:at] + entry(*f) + code[end:]
     folded.append(f[0])
 
 print('Folded:', ', '.join(folded) if folded else 'nothing')

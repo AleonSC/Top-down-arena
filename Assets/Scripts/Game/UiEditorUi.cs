@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using UnityEngine;
 
 namespace Arena
@@ -150,9 +151,14 @@ namespace Arena
         {
             try
             {
-                UiEdits.Save(UiEditPath);
+                // in the Unity editor, straight into the code (UiEdits.Generated.cs), so a build has it; in a build, the file
+                if (Application.isEditor)
+                    UiEdits.Bake(Path.GetFullPath(Path.Combine(Application.dataPath, "..")), UiEditPath);
+                else
+                    UiEdits.Save(UiEditPath);
                 uiedSavedText = UiEdits.Serialize();
-                uiedNote = "Saved " + UiTune.EditCount + " change" + (UiTune.EditCount == 1 ? "" : "s") + " and " + UiDoc.All.Count + " element" + (UiDoc.All.Count == 1 ? "" : "s") + " to " + UiEdits.FileName + ".";
+                uiedNote = "Saved " + UiTune.EditCount + " change" + (UiTune.EditCount == 1 ? "" : "s") + " and " + UiDoc.All.Count + " element" + (UiDoc.All.Count == 1 ? "" : "s") + " to "
+                    + (Application.isEditor ? "UiEdits.Generated.cs" : UiEdits.FileName) + ".";
             }
             catch (Exception e)
             {

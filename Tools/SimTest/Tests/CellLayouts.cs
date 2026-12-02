@@ -326,4 +326,35 @@ static partial class Program
         for (int i = 0; i < 200; i++) halves &= RoomTraps.SpikesUp(i * 0.137f, 1) == RoomTraps.SpikesUp(i * 0.137f + RoomTraps.SpikeCycle / 2f, 0);
         Check(Math.Abs(upFrac - RoomTraps.SpikeUpFor / RoomTraps.SpikeCycle) < 0.02f && RoomTraps.SpikeCycle >= 4f && halves, "spikes are up " + (upFrac * 100f).ToString("0") + "% of a " + RoomTraps.SpikeCycle + " s cycle; phase 1 runs half a cycle behind");
     }
+
+    /// The editor's SAVE writes edits into the code (`LayoutFold`, the same text as Tools/CellEdits/fold.py).
+    static void LayoutFoldTest()
+    {
+        var folded = new List<string>();
+        string rest;
+        string cell = "            new CellLayout { Name = \"Vault\",\n                Walls = new[] { W(1, 2, 3, 4) },\n                Sleepers = new int[0][],\n                Traps = new int[0][],\n                Loot = new int[0][] },\n            new CellLayout { Name = \"Hall\",\n                Walls = new int[0][],\n                Sleepers = new int[0][],\n                Traps = new int[0][],\n                Loot = new int[0][] },\n";
+        string edits = "#! header\nVault\t200,200,200,50\t120,120\t100,300,1\t480,490\t1,100,100,50,50,1\t300,300,40\t-1\tThug:300,300,2\t2,150,150\nNope\t1,2,3,4\t\t\t\n";
+        string code = LayoutFold.Cells(cell, edits, out rest, folded);
+        bool cells = code.Contains("Walls = new[] { W(200, 200, 200, 50) },") && code.Contains("Spike(100, 100, 50, 50, 1)") && code.Contains("C(300, 300, 40)")
+            && code.Contains("Chest = CellLayout.ChestNever") && code.Contains("S(EnemyType.Thug, 300, 300, 2)") && code.Contains("Ch(ChestKind.Gold, 150, 150)")
+            && code.Contains("Name = \"Hall\",\n                Walls = new int[0][],") && !code.Contains("W(1, 2, 3, 4)")
+            && folded.SequenceEqual(new[] { "Vault" }) && rest == "Nope\t1,2,3,4\t\t\t\n"
+            // an entry with no loot ends at its own brace, not the next entry's (twice, as a second SAVE does)
+            && LayoutFold.Cells(LayoutFold.Cells(cell, "Vault\t\t\t\t\n", out rest, folded), "Vault\t\t\t\t\n", out rest, folded).Contains("Name = \"Hall\"");
+        // every layout's own line folds back to an entry the code still finds (so a second SAVE replaces it again)
+        string all = "";
+        foreach (var l in CellLayouts.All)
+            all += "            " + LayoutFold.CellEntry(CellLayoutEdits.Line(l).Split('\t')) + ",\n";
+        var again = new List<string>();
+        string lines = string.Join("\n", CellLayouts.All.Select(CellLayoutEdits.Line));
+        bool round = LayoutFold.Cells(all, lines, out rest, again) == all && again.Count == CellLayouts.All.Length && rest == "";
+        folded.Clear();
+        string core = LayoutFold.Cores("new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(2, 1, 1) } },\n", "Ring\t0,100,100,50,50;2,5,5\n", out rest, folded);
+        bool cores = core == "new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(0, 100, 100, 50, 50), P(2, 5, 5) } },\n" && rest == "";
+        folded.Clear();
+        string hub = LayoutFold.Hubs("public const string Data = \"Islands\\t\\t\\t\\n\";", "Cross\t0,0,10,10\t\t\n", out rest, folded);
+        bool hubs = hub == "public const string Data = \"Cross\\t0,0,10,10\\t\\t\\nIslands\\t\\t\\t\\n\";" && folded.SequenceEqual(new[] { "Cross" });
+        Check(cells && round && cores && hubs, "SAVE writes into the code: a cell layout line (every field) replaces its entry, an unknown name stays in the file, every layout folds back the same, core pieces and hub plans too ("
+            + cells + "/" + round + "/" + cores + "/" + hubs + ")");
+    }
 }

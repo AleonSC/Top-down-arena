@@ -61,7 +61,7 @@ namespace Arena
             try
             {
                 CoreLayoutEdits.Save(CoreEditPath);
-                coreNote = "Saved to " + CoreLayoutEdits.FileName + ".";
+                coreNote = "Saved to " + (FoldIntoCode(LayoutFold.CoreCode, CoreEditPath, LayoutFold.Cores) ?? CoreLayoutEdits.FileName) + ".";
                 coreTested = false;
             }
             catch (Exception e)

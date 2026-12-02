@@ -85,5 +85,10 @@ static partial class Program
         // The baked file is as fold.py writes it.
         UiEdits.Read(new string[0]);
         UiEdits.ReadBaked();
+
+        // the Unity editor's SAVE bakes the edits into UiEdits.Generated.cs (the same text as Tools/UiEdits/fold.py)
+        string baked = UiEdits.Render("# header\nmenu.play\t12\t\"q\"\\x\n\nel\tA\n");
+        Check(baked.Contains("            \"menu.play\\t12\\t\\\"q\\\"\\\\x\",\n            \"el\\tA\",\n        };") && !baked.Contains("header")
+            && UiEdits.Render("").Contains("Lines =\n        {\n        };"), "SAVE in the Unity editor bakes the edits into the code, escaped as fold.py writes them");
     }
 }
