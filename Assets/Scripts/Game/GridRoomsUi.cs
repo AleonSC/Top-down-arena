@@ -194,7 +194,7 @@ namespace Arena
             ink = Ui.Muted;
             var me = game.Me;
             if (me == null || Game.HandCount(me) == 0)
-                return "No pieces in your hand: one comes each round, and the Black Market and the Builder Shop sell them.";
+                return "No pieces in your hand: one comes each round, and the shop room sells them.";
             var card = PickedPieceCard;
             if (card == PieceCard.None)
                 return "Pick a piece from your hand.";

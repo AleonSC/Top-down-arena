@@ -30,7 +30,7 @@ namespace Arena
                 case TutorialStep.DrawRoom: return "Pick a piece and place it on the map";
                 case TutorialStep.Vote: return "Place a piece";  // (retired: no lesson uses it)
                 case TutorialStep.Vectors: return "Collect vectors";
-                case TutorialStep.Shop: return "Walk into the shop or Black Market";
+                case TutorialStep.Shop: return "Walk into the shop or the Arms Dealer";
             }
             return s.ToString();
         }

@@ -44,7 +44,7 @@ namespace Arena
                     case ChestKind.Gold:
                     case ChestKind.Vector: return "Build a room round it and touch the chest: it bursts into vector pickups, every player their own.";
                     case ChestKind.Piece: return "Build a room round it and touch the chest: every player gets a piece card.";
-                    case ChestKind.Buildable: return "Build a room round it and touch the chest: every player gets a Black Market build in their stash.";
+                    case ChestKind.Buildable: return "Build a room round it and touch the chest: every player gets an Arms Dealer build in their stash.";
                     case ChestKind.Gadget: return "Build a room round it and touch the chest: it drops a gadget for anyone to take.";
                     case ChestKind.Generic: return "Build a room round it and touch the chest: every player rolls their own drop. Usually vectors or a card; now and then a gadget, piece, build or room kit; rarely a rare-to-legendary card or a relic.";
                     default: return "Build a room round it and touch the chest: every player gets their own upgrade card.";

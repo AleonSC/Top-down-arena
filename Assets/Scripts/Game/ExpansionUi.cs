@@ -151,7 +151,7 @@ namespace Arena
             expKit = Mathf.Clamp(expKit, 0, kits.Count - 1);
             var win = CrtWindowBegin();
             BreakTitle(new Rect(0, 22f, W, 56f), "ROOM KITS", 46, Color.white, TextAnchor.MiddleCenter, calm);
-            Ui.Label(new Rect(0, 80f, W, 20f), "Pick a kit, then click a plain room  ·  one change per room, it can't be undone  ·  bosses give floors, won challenges give shops, the Black Market sells floors", 13, Ui.Muted, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(0, 80f, W, 20f), "Pick a kit, then click a plain room  ·  one change per room, it can't be undone  ·  bosses give floors, won challenges give shops, the Arms Dealer sells floors", 13, Ui.Muted, TextAnchor.MiddleCenter);
             float kw = 190f, kgap = 10f, kx = W / 2f - (kits.Count * kw + (kits.Count - 1) * kgap) / 2f;
             for (int i = 0; i < kits.Count; i++)
             {
@@ -342,7 +342,7 @@ namespace Arena
             string trapWhy = null;
             bool trapOk = expTrapMode && over && game.Me != null && game.Me.Stash[expTrapKind] > 0 && Expansion.PlaceSpot(wd, game.Placed, trapSpot, out trapWhy);
             if (expTrapMode && over && trapWhy == null && (game.Me == null || game.Me.Stash[expTrapKind] == 0))
-                trapWhy = "None in your stash: buy one at the Black Market";
+                trapWhy = "None in your stash: buy one at the Arms Dealer";
             if (trapOk && expTrapKind == (int)BuildKind.Turret && game.TurretsOf(game.MyId) >= Market.TurretsEach)
             {
                 trapOk = false;
@@ -396,7 +396,7 @@ namespace Arena
             if (hasLink)
             {
                 linkOk = Expansion.LinkFits(wd, game.Links.Count, link, out why);
-                if (linkOk && (game.Me == null || game.Me.Stash[(int)BuildKind.Teleporter] == 0)) { why = "No teleporter in your stash: buy one at the Black Market"; linkOk = false; }
+                if (linkOk && (game.Me == null || game.Me.Stash[(int)BuildKind.Teleporter] == 0)) { why = "No teleporter in your stash: buy one at the Arms Dealer"; linkOk = false; }
             }
             if (confirm)
             {
@@ -949,7 +949,7 @@ namespace Arena
             {
                 title = "PLACE A TRAP";
                 steps = new[] { "Pick one from your stash", "Point at a spot in a room", "Click to place it" };
-                tip = "Bought at the Black Market. They stand on the map, " + game.Placed.Count + " of " + Market.MaxPlaced + ". Turrets fight " + Market.TurretWaves + " waves, " + Market.TurretsEach + " each; the others have no effect yet.";
+                tip = "Bought at the Arms Dealer. They stand on the map, " + game.Placed.Count + " of " + Market.MaxPlaced + ". Turrets fight " + Market.TurretWaves + " waves, " + Market.TurretsEach + " each; the others have no effect yet.";
             }
             else
             {

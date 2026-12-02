@@ -248,7 +248,7 @@ namespace Arena
                 if (me.Stash[q] > 0) owned.Add(q);
             if (owned.Count == 0)
             {
-                Ui.Label(new Rect(r.x + 14f, r.y + 50f, r.width - 28f, 40f), "None held. Teleporters and traps are sold at the Black Market.", 12, HoloDesc, TextAnchor.UpperLeft, false, true);
+                Ui.Label(new Rect(r.x + 14f, r.y + 50f, r.width - 28f, 40f), "None held. Teleporters and traps are sold at the Arms Dealer.", 12, HoloDesc, TextAnchor.UpperLeft, false, true);
                 return;
             }
             float avail = r.height - 58f;
@@ -290,7 +290,7 @@ namespace Arena
             LobbyKit.Heading(r.x + 12f, r.y + 10f, r.width - 24f, "Room kits", "team · " + game.RoomTokens.Count + " / " + Expansion.MaxTokens, FxCalm);
             if (game.RoomTokens.Count == 0)
             {
-                Ui.Label(new Rect(r.x + 14f, r.y + 50f, r.width - 28f, 40f), "None held. Bosses give a floor kit, won challenges a shop kit, and the Black Market sells them.", 12, HoloDesc, TextAnchor.UpperLeft, false, true);
+                Ui.Label(new Rect(r.x + 14f, r.y + 50f, r.width - 28f, 40f), "None held. Bosses give a floor kit, won challenges a shop kit, and the Arms Dealer sells them.", 12, HoloDesc, TextAnchor.UpperLeft, false, true);
                 return;
             }
             const float rowH = 34f;
