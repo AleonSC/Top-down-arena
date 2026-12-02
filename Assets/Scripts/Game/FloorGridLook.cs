@@ -403,7 +403,7 @@ namespace Arena
                 x0 = camFocus.X - vh.X - FloorViewPad; x1 = camFocus.X + vh.X + FloorViewPad;
                 y0 = camFocus.Y - vh.Y - FloorViewPad; y1 = camFocus.Y + vh.Y + FloorViewPad;
             }
-            if (game.RoomsOn)  // the doorways: the grid's edge lines stop at the door posts instead of running across the opening
+            if (game.RoomsOn && !game.HasGridCore)  // the doorways: the grid's edge lines stop at the door posts instead of running across the opening (a Grid run's cells draw their floor on over the gutter, doorways too: owner Dec 2)
             {
                 var wd = game.CurrentWorld;
                 for (int i = 0; i < wd.Doors.Length; i++)
