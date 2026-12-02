@@ -225,12 +225,12 @@ namespace Arena
             return s;
         }
 
-        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added).
+        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added; `Basic` = the faction's basic enemy).
         static string JoinSpawns(SetSpawn[] a)
         {
             var parts = new string[a.Length];
             for (int i = 0; i < a.Length; i++)
-                parts[i] = a[i].Type + ":" + a[i].X + "," + a[i].Y + "," + a[i].Count;
+                parts[i] = a[i].SaveName + ":" + a[i].X + "," + a[i].Y + "," + a[i].Count;
             return string.Join(";", parts);
         }
 
@@ -247,7 +247,9 @@ namespace Arena
                     throw new FormatException("expected name:x,y,count in '" + item + "'");
                 var v = Split(nv[1], 3);
                 EnemyType type;
-                if (Enum.TryParse(nv[0].Trim(), out type) && Enum.IsDefined(typeof(EnemyType), type))
+                if (nv[0].Trim() == SetSpawn.BasicName)
+                    list.Add(SetSpawn.BasicAt(v[0][0], v[0][1], v[0][2]));
+                else if (Enum.TryParse(nv[0].Trim(), out type) && Enum.IsDefined(typeof(EnemyType), type))
                     list.Add(new SetSpawn(type, v[0][0], v[0][1], v[0][2]));
             }
             return list.ToArray();

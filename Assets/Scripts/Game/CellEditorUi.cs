@@ -21,6 +21,16 @@ namespace Arena
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
         static readonly string[] CedLaserMoveNames = { "STILL", "SWEEP +100", "SWEEP +200", "SWEEP -100", "SWEEP -200", "SPIN CW", "SPIN CCW" };
 
+        /// The ENEMY tool's spawn at (x, y): Basic (`cedEnemy` 0) or one kind.
+        SetSpawn CedSpawnOf(int x, int y) => cedEnemy == 0 ? SetSpawn.BasicAt(x, y, cedEnemyCount) : new SetSpawn(CedEnemies[cedEnemy - 1], x, y, cedEnemyCount);
+
+        /// The ENEMY tool's index for a spawn (0: Basic).
+        static int CedEnemyIndexOf(SetSpawn s) => s.Basic ? 0 : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + 1;
+
+        /// A set spawn's name and colour on the canvas and picker: Basic in gold (its kind is the faction's, picked as the room is built).
+        static string CedSpawnName(SetSpawn s) => s.Basic ? "BASIC" : Defs.Get(s.Type).Name;
+        static Color CedSpawnColor(SetSpawn s) => s.Basic ? CrtStyle.Gold : Defs.Get(s.Type).Color.ToColor();
+
         /// The kinds the CHEST tool places (`CellLayout.Chests`).
         static readonly ChestKind[] CedChestKinds = { ChestKind.Generic, ChestKind.Vector, ChestKind.Upgrade, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget, ChestKind.Relic };
 
@@ -44,7 +54,7 @@ namespace Arena
 
         int cedLaserMove;                           // the LASER tool's motion (index in CedLaserMoves)
         int cedChestKind;                           // the CHEST tool's kind (index in CedChestKinds)
-        int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (index in CedEnemies) and how many
+        int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (0: Basic, the faction's basic enemy; k: CedEnemies[k - 1]) and how many
         int cedPick = -1, cedPickKind;              // the thing last placed or clicked (index): 1 a laser in SetTraps, 2 a chest, 3 an enemy spot; the pickers change it too
         int cedObjMove = -1, cedObjKind;            // a chest (2) or enemy spot (3) being dragged, grabbed at cedSetGrab from cedSetOrig
         bool cedRounding;                           // a round pit being dragged out: its middle cedLaserFrom, its edge at cedLaserTo
@@ -758,18 +768,17 @@ namespace Arena
                 var next = new Rect(row.x + w * 0.62f - kw, row.y, kw, h);
                 if (DkKey(prev, "<", Ui.Neutral, false, 11)) step = -1;
                 if (DkKey(next, ">", Ui.Neutral, false, 11)) step = 1;
-                int n = CedEnemies.Length;
+                int n = CedEnemies.Length + 1;  // (0: Basic)
                 cedEnemy = ((cedEnemy + step) % n + n) % n;
-                var type = CedEnemies[cedEnemy];
                 var nameR = new Rect(prev.xMax + 2f, row.y, next.x - prev.xMax - 4f, h);
                 if (nameR.Contains(Event.current.mousePosition) && Event.current.type == EventType.ScrollWheel)
                 {
                     cedEnemy = ((cedEnemy + (Event.current.delta.y > 0f ? 1 : -1)) % n + n) % n;
-                    type = CedEnemies[cedEnemy];
                     step = 1;
                     Event.current.Use();
                 }
-                Ui.Label(nameR, Defs.Get(type).Name, 10, Defs.Get(type).Color.ToColor(), TextAnchor.MiddleCenter, true);
+                var shown = CedSpawnOf(0, 0);
+                Ui.Label(nameR, CedSpawnName(shown), 10, CedSpawnColor(shown), TextAnchor.MiddleCenter, true);
                 var minus = new Rect(next.xMax + 6f, row.y, kw, h);
                 var plus = new Rect(row.xMax - kw, row.y, kw, h);
                 int dc = 0;
@@ -780,7 +789,7 @@ namespace Arena
                 if ((step != 0 || dc != 0) && cedPickKind == 3 && cedPick >= 0 && cedPick < l.Spawns.Length)
                 {
                     CedPush();
-                    l.Spawns[cedPick] = new SetSpawn(type, l.Spawns[cedPick].X, l.Spawns[cedPick].Y, cedEnemyCount);
+                    l.Spawns[cedPick] = CedSpawnOf(l.Spawns[cedPick].X, l.Spawns[cedPick].Y);
                 }
                 return;
             }
@@ -823,8 +832,7 @@ namespace Arena
         /// A set enemy spot on the canvas: a disc in the enemy's colour with how many, its name under it.
         static void CedDrawSpawn(Func<float, float, float, Rect> Spot, SetSpawn s, bool picked, float a)
         {
-            var d = Defs.Get(s.Type);
-            var c = d.Color.ToColor();
+            var c = CedSpawnColor(s);
             Ui.Dot(Spot(s.X, s.Y, 15f), new Color(0.05f, 0.06f, 0.1f, 0.9f * a));
             Ui.Dot(Spot(s.X, s.Y, 15f), c.WithAlpha(a), true);
             Ui.Dot(Spot(s.X, s.Y, 11f), c.WithAlpha(0.3f * a));
@@ -832,7 +840,7 @@ namespace Arena
                 Ui.Dot(Spot(s.X, s.Y, 19f), CrtStyle.Gold.WithAlpha(a), true);
             var r = Spot(s.X, s.Y, 15f);
             Ui.Label(r, s.Count.ToString(), 11, Color.white.WithAlpha(a), TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(r.center.x - 50f, r.yMax, 100f, 12f), d.Name, 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
+            Ui.Label(new Rect(r.center.x - 50f, r.yMax, 100f, 12f), CedSpawnName(s), 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
         }
 
         /// A set chest on the canvas: a box in its kind's colour, a lid line, its kind under it.
@@ -956,7 +964,7 @@ namespace Arena
                         cedChestKind = Mathf.Max(0, Array.IndexOf(CedChestKinds, (ChestKind)(l.Chests[ch][0] - 1)));
                     else
                     {
-                        cedEnemy = Mathf.Max(0, Array.IndexOf(CedEnemies, l.Spawns[cedObjMove].Type));
+                        cedEnemy = CedEnemyIndexOf(l.Spawns[cedObjMove]);
                         cedEnemyCount = l.Spawns[cedObjMove].Count;
                     }
                 }
@@ -998,7 +1006,7 @@ namespace Arena
                 {
                     cedSel = -1;
                     CedPush();
-                    var sl = new List<SetSpawn>(l.Spawns) { new SetSpawn(CedEnemies[cedEnemy], sx, sy, cedEnemyCount) };
+                    var sl = new List<SetSpawn>(l.Spawns) { CedSpawnOf(sx, sy) };
                     l.Spawns = sl.ToArray();
                     cedPickKind = 3;
                     cedPick = l.Spawns.Length - 1;
@@ -1121,7 +1129,7 @@ namespace Arena
                 else if (cedObjKind == 3 && cedObjMove < l.Spawns.Length)
                 {
                     var sp = l.Spawns[cedObjMove];
-                    l.Spawns[cedObjMove] = new SetSpawn(sp.Type, sx, sy, sp.Count);
+                    l.Spawns[cedObjMove] = sp.At(sx, sy);
                 }
                 if (e.type == EventType.MouseUp)
                     cedObjMove = -1;
@@ -1228,7 +1236,7 @@ namespace Arena
             else if (over && cedObjMove < 0 && cedTool == CellTool.Chest)
                 CedDrawChest(At, new[] { (int)CedChestKinds[cedChestKind] + 1, sx, sy }, false, 0.4f);
             else if (over && cedObjMove < 0 && cedTool == CellTool.Enemy)
-                CedDrawSpawn(Spot, new SetSpawn(CedEnemies[cedEnemy], sx, sy, cedEnemyCount), false, 0.4f);
+                CedDrawSpawn(Spot, CedSpawnOf(sx, sy), false, 0.4f);
             else if (cedLasering)
             {
                 CedDrawSetTrap(At, Spot, l, CedLaserOf((int)cedLaserFrom.x, (int)cedLaserFrom.y, (int)cedLaserTo.x, (int)cedLaserTo.y, 0), 0.6f);
