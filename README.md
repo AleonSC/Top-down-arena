@@ -2445,23 +2445,12 @@ The full report is a **Wave n cleared** box: a dark blue CRT screen like the men
 its title gold after a boss. It shows the wave's **clear time** and **score**, a row per player with **kills, damage
 dealt and damage taken** for that wave, and **awards**: **Untouched** (took no damage), **Reviver** (stood a teammate up),
 and in a party **Most damage**, **Most kills** and **Most healing** (only for a single leader with something to show).
-A **Squad** row adds them up. The box has **tabs** along its top, opened in any order: **Results** (the numbers above, plus a
-gold **build panel** when a building round is open: the pieces in your hand by name, your vectors and **Open build map**),
-**Build · n** (n is the pieces in your hand; it opens the Expanding arena's build window, and pulses gold until you open it
-that break; **Done building** comes back to the box) and **Next wave** (the enemy types the next wave draws from, new ones marked NEW, a boss wave naming its boss, and
-the **road to the next boss**) and, while any chest on the map is unopened, **Chests · n**: a row for each (its kind, what it
-gives each player, which way and how many seconds' walk) beside a map of the rooms with the chests on it, the fee and your
-vectors. **Collect** opens one where it stands for **6 vectors + 1 per wave**, paid by whoever presses it (dim when you can't
-afford it); everyone gets their share as if you'd walked there: a Vector chest's vectors straight into each
-wallet, each player's card at their own feet (take it or throw it away; it's swept to you as
-the wave starts), a piece chest's or a Buildables chest's card at each player's feet too. Walking there stays free, and it only
-works between waves. In the arena, a small tag floats over every unopened **Vector** chest with what you get from it
-(**+44 VECTORS** at wave 2; everyone gets the same). Build and Next wave are left out when there is no building round (hunts, the last
-wave, a full map, other arenas): Results shows the next wave's panel then. Along the bottom of every tab: the **Next**
-key (bottom right: it closes the report, back to the card; it doesn't ready you), the **Auto-ready** switch, the status and the countdown bar. Skipping the build is fine: pieces you don't place keep for a later break, and nothing nags you about them. The next wave starts once **everyone is ready**, **5 seconds** after the last Ready. In co-op, once **anyone** is ready the rest
+A **Squad** row adds them up. **Results** is its only tab (Build is on the card and the chip; the next wave's panel and the
+Chests tab are left out of the report: the UI Editor's `wc.tabs` can bring them back). Along its bottom is one key, **Close the report**
+(it goes back to the card and doesn't ready you); Auto-ready, the status and the countdown are on the card. Skipping the build is fine: pieces you don't place keep for a later break, and nothing nags you about them. The next wave starts once **everyone is ready**, **5 seconds** after the last Ready. In co-op, once **anyone** is ready the rest
 have **25 seconds** (the status reads "Waiting for ... · wave n in 25"), then the wave starts anyway; with nobody ready there's no timer. The clock **holds while anyone not yet ready has the build map open** (up to **45 seconds** a break; the bar reads "SAM BUILDING · WAVE 5 IN 12"). **Auto-ready** is **on by default** and remembered between runs: you count as ready as soon as your upgrade
 picks are done, and when everyone has it on the countdown is **10 seconds**. It waits while you're busy: the build
-map or a shop open, or standing in a shop. Pieces you hold keep for later. At the right of each player's row a **status chip** shows what they're doing: **Picking** (upgrade picks still to make, orange), **Building** (the build window open, violet), **Shopping** (the shop open, gold), **Looting** (the report folded into the bar, out in the arena), or, on the box, a small box for whether they're ready (a tick, an A for auto-ready, dashed while they aren't). The report pops up first each break; **Next** folds it into the bar, and it opens again at the next break.
+map or a shop open, or standing in a shop. Pieces you hold keep for later. At the right of each player's row a **status chip** shows what they're doing: **Picking** (upgrade picks still to make, orange), **Building** (the build window open, violet), **Shopping** (the shop open, gold), **Looting** (the report folded into the bar, out in the arena), or, on the box, a small box for whether they're ready (a tick, an A for auto-ready, dashed while they aren't). The report pops up first each break; **Close the report** folds it into the bar, and it opens again at the next break.
 **The boss gate.** In the break before a boss (Quick Play, the Campaign, a Boss Hunt) there's no Ready: a **boss gate**, a
 red summoning circle with a skull in the middle, opens in the middle of the hub, and the fight starts once **every
 player still standing is in it or has pressed Next** for 1.2 s (downed players don't count). **Next counts from anywhere**: the
