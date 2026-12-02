@@ -25,14 +25,26 @@ namespace Arena
         public const int W = 2400, H = 1200, Sq = 100;
         /// The core in the world: 2 x 1 cells.
         public const int WorldW = 2 * Expansion.GridCell, WorldH = Expansion.GridCell;
-        /// Its walls take Inset px off each side and the 24 x 12 squares fill the rest: 73.5 x 72 px, near the cells' size (CellLayouts.Square).
+        /// Laid out as its two cells are (owner Dec 2): each half of the frame is a cell's 12 x 12 squares (CellLayouts.Square, Inset px
+        /// in off its lattice lines), with the gutter between the cells (two Insets, half a square) in the middle, so the core's floor
+        /// lines up with every other cell's.
         public const float Inset = CellLayouts.Inset;
-        public const float SquareW = (WorldW - 2f * Inset) / (W / Sq), SquareH = (WorldH - 2f * Inset) / (H / Sq);
+        public const float SquareW = CellLayouts.Square, SquareH = CellLayouts.Square;
         public static V2 InnerMin => new V2(Expansion.GridX0 + Inset, Expansion.GridY0 + Inset);
         public static V2 InnerMax => new V2(Expansion.GridX0 + WorldW - Inset, Expansion.GridY0 + WorldH - Inset);
 
         /// A point of the core's frame (0..W x 0..H) in the world.
-        public static V2 ToWorld(float x, float y) => new V2(Expansion.GridX0 + Inset + x * SquareW / Sq, Expansion.GridY0 + Inset + y * SquareH / Sq);
+        /// The left half goes in the left cell, the right half in the right one; the frame's middle line is the cells' lattice line
+        /// (so anything across it spans the gutter).
+        public static V2 ToWorld(float x, float y) => new V2(XToWorld(x), Expansion.GridY0 + Inset + y * SquareH / Sq);
+
+        public static float XToWorld(float x)
+        {
+            const float half = W / 2f;
+            if (Math.Abs(x - half) < 0.01f)
+                return Expansion.GridX0 + Expansion.GridCell;
+            return x < half ? Expansion.GridX0 + Inset + x * SquareW / Sq : Expansion.GridX0 + Expansion.GridCell + Inset + (x - half) * SquareW / Sq;
+        }
 
         public const int GateClear = 350;      // nothing within this of the core's middle (the boss gate and the boss fight's floor), in the frame
         public const int LaneHalf = 150, LaneDeep = 350;  // each door spot's lane (the middle of each cell's side): this wide either side, this deep into the room
