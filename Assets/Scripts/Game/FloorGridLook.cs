@@ -373,6 +373,21 @@ namespace Arena
                 x0 = camFocus.X - vh.X - FloorViewPad; x1 = camFocus.X + vh.X + FloorViewPad;
                 y0 = camFocus.Y - vh.Y - FloorViewPad; y1 = camFocus.Y + vh.Y + FloorViewPad;
             }
+            if (game.RoomsOn)  // the doorways: the grid's edge lines stop at the door posts instead of running across the opening
+            {
+                var wd = game.CurrentWorld;
+                for (int i = 0; i < wd.Doors.Length; i++)
+                {
+                    if (wd.Seam(i))
+                        continue;
+                    var dr = wd.Doors[i];
+                    bool alongX = Mathf.Abs(dr.Along.X) > 0.5f;
+                    float ha = dr.W / 2f, hx = Rooms.WallT / 2f + 0.5f;
+                    float cw = alongX ? ha : hx, ch = alongX ? hx : ha;
+                    if (dr.Pos.X + cw >= x0 && dr.Pos.X - cw <= x1 && dr.Pos.Y + ch >= y0 && dr.Pos.Y - ch <= y1)
+                        floorCuts.Add(new Solid { Pos = dr.Pos, HW = cw, HH = ch });
+                }
+            }
             foreach (var so in solids)
             {
                 float hw = so.Round ? so.R : so.HW, hh = so.Round ? so.R : so.HH;
