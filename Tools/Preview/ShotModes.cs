@@ -110,7 +110,7 @@ static partial class Shot {
       host.Game.DevSetStat(1, Array.FindIndex(Game.StatFields, x => x.Name == "DmgMult"), 2.5f);
       host.Game.DevSetGod(1, true);
       if (Environment.GetEnvironmentVariable("DEVMENU") != null) host.Screen = AppScreen.Menu;  // the dock as opened from the main menu
-      // DEVDRAWER=1..4 (wave, party, view, labs), DEVSIDE=1 (stat editor), DEVSHEET=1 (DPS), 3 (balance), 4 (upgrades), 5 (enemies), 6 (snapshots), 7 (gadgets and relics), DEVMENU=1 (outside a run)
+      // DEVSIDE=1 (stat editor), DEVSHEET=1 (DPS), 3 (balance), 4 (upgrades), 5 (enemies), 6 (snapshots), 7 (gadgets and relics), DEVMENU=1 (outside a run)
       if (Environment.GetEnvironmentVariable("DEVSHEET") == "6")  // run snapshots (SnapshotUi.cs): three in the profile's folder; SNAPDEL=1 asks to delete the second, SNAPREN=1 renames the first
       {
         if (Profile.Folder == null) Profile.Folder = Path.Combine(Path.GetTempPath(), "arena-preview-snaps");
@@ -123,7 +123,6 @@ static partial class Shot {
         if (Environment.GetEnvironmentVariable("SNAPDEL") != null) set("snapDeletePath", RunSnapshot.List()[1].Path);
         if (Environment.GetEnvironmentVariable("SNAPREN") != null) { set("snapRenamePath", RunSnapshot.List()[0].Path); set("snapRenameText", "Wave 9, between waves"); }
       }
-      if (Environment.GetEnvironmentVariable("DEVDRAWER") != null) set("devDrawer", int.Parse(Environment.GetEnvironmentVariable("DEVDRAWER")));
       if (Environment.GetEnvironmentVariable("DEVSIDE") != null) set("devSide", true);
       if (Environment.GetEnvironmentVariable("DEVSHEET") != null) set("devSheet", int.Parse(Environment.GetEnvironmentVariable("DEVSHEET")));
       if (Environment.GetEnvironmentVariable("ERRLOG") != null)  // the error log (DEVSHEET=8) with sample entries; ERRLOG=open expands the newest
@@ -144,7 +143,7 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("UPSCROLL") != null) set("devUpScroll", float.Parse(Environment.GetEnvironmentVariable("UPSCROLL")));
       // The window (DevWindow.cs): DEVWIN=x,y,w,h, DEVFOLD=1 (folded to its title bar), DEVFADE=<0-1> (AUTO HIDE on, faded that far in)
       set("devWinLoaded", true);
-      var dw = (Environment.GetEnvironmentVariable("DEVWIN") ?? "16,76,440,560").Split(',');
+      var dw = (Environment.GetEnvironmentVariable("DEVWIN") ?? "16,24,440,680").Split(',');
       set("devWin", new Rect(float.Parse(dw[0]), float.Parse(dw[1]), float.Parse(dw[2]), float.Parse(dw[3])));
       if (Environment.GetEnvironmentVariable("DEVFOLD") != null) set("devWinFolded", true);
       if (Environment.GetEnvironmentVariable("DEVFADE") != null) { set("devWinAutoHide", true); set("devWinFade", float.Parse(Environment.GetEnvironmentVariable("DEVFADE"))); }

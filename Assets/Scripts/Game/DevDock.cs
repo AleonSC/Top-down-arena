@@ -4,13 +4,11 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The F1 developer tools as a window over the live game (DevWindow.cs: moved, sized, folded, AUTO HIDE) with the things you reach
-    /// for most pinned (God, Full heal, Skip wave, Kill all, Snap, Bot), four tabs (WAVE, PARTY, VIEW, LABS) whose drawer opens in the
-    /// window under them, and the stat editor and the bigger tools (Spawn an upgrade, enemy, gadget or relic; Snapshots) as sheets beside it. In a match the game keeps running and
+    /// The F1 developer tools as a window over the live game (DevWindow.cs: moved, sized, folded, AUTO HIDE): the Console, one
+    /// column with every tool in view (status, toggles, run, spawn, party, account, world, labs; DrawDevWinBody), and the stat editor and the bigger tools (Spawn an upgrade, enemy, gadget or relic; Snapshots) as sheets beside it. In a match the game keeps running and
     /// only the mouse is blocked over the dock; in the lobby and menus it is modal. Esc and F1 close it (UiScreens.cs).
     public partial class ArenaApp
     {
-        int devDrawer;            // 0 none, 1 wave, 2 party, 3 view, 4 labs
         bool devSide;             // the stat editor, as a side drawer
         int devSheet;             // 0 none, 4 Spawn an upgrade, 5 Spawn an enemy, 6 Snapshots, 7 Spawn a gadget or relic
         readonly List<Rect> dockHit = new List<Rect>();  // the dock's rects as last drawn (the mouse over one doesn't shoot)
@@ -106,9 +104,8 @@ namespace Arena
                 dockHit.Clear();
             bool inMatch = session.Screen == AppScreen.Game;
             bool host = session.IsHost;
-            if (!inMatch && (devDrawer == 1 || devDrawer == 2 || devSide || devSheet == 4 || devSheet == 5 || devSheet == 7))
+            if (!inMatch && (devSide || devSheet == 4 || devSheet == 5 || devSheet == 7))
             {
-                devDrawer = devDrawer == 1 || devDrawer == 2 ? 0 : devDrawer;
                 devSide = false;
                 devSheet = 0;
             }
@@ -165,203 +162,179 @@ namespace Arena
             }
         }
 
-        /// The window's body: the pinned keys (flowing onto more rows as it narrows), the drawer tabs and the open drawer.
-        /// Returns the height used.
+        float devFps;  // the status line's frame rate, smoothed
+
+        /// The window's body, the Console: one column with every tool in view, no tabs. A status strip (in a match), then sections
+        /// TOGGLES (lamp keys), RUN, SPAWN, PARTY, ACCOUNT, WORLD and LABS, the ERRORS key and a line of hotkeys. Returns the height used.
         float DrawDevWinBody(Rect area, bool inMatch, bool host)
         {
-            const float h = 34f, gap = 6f;
-            float x = area.x, y = area.y;
-            Func<float, Rect> flow = w =>
-            {
-                if (x > area.x && x + w > area.xMax)
-                {
-                    x = area.x;
-                    y += h + gap;
-                }
-                var r = new Rect(x, y, Mathf.Min(w, area.width), h);
-                x += w + gap;
-                return r;
-            };
-
+            var col = DkStack.Column(area, 5f);
             bool was = GUI.enabled;
             if (inMatch)
             {
+                DrawDockStatus(col.Next(40f));
+
+                // TOGGLES: lamp keys, lit while on.
+                DockHead(col.Next(18f), "TOGGLES");
+                var t = DkStack.Cells(col.Next(30f), 4, 6f);
                 GUI.enabled = was && host;
                 bool allGod = game.Players.Count > 0;
                 foreach (var p in game.Players.Values)
                     allGod &= p.DevGod;
-                if (DkKey(flow(78f), "GOD", CrtStyle.Gold, allGod, 13))
+                if (DockLamp(t[0], "GOD", allGod))
                     foreach (var p in game.Players.Values)
                         game.DevSetGod(p.Id, !allGod);
-                if (DkKey(flow(104f), "FULL HEAL", Ui.Neutral, false, 13))
+                GUI.enabled = was;
+                if (DockLamp(t[1], "BOT", game.Bot))
+                {
+                    game.Bot = !game.Bot;
+                    game.BotLevel = game.Bot ? BotSkill.Good : BotSkill.Off;  // the smart bot; the sim tests keep the simple one
+                }
+                GUI.enabled = was && host;
+                if (DockLamp(t[2], "FREEZE", game.DevFreeze))
+                    game.DevSetFreeze(!game.DevFreeze);  // enemies stand still, still killable
+                GUI.enabled = was;
+                if (DockLamp(t[3], "B = KILL", devKillAllKey, CrtStyle.Head))
+                {
+                    devKillAllKey = !devKillAllKey;
+                    PlayerPrefs.SetInt("dev_killall", devKillAllKey ? 1 : 0);
+                }
+
+                // RUN: the wave, and the data gates (between waves).
+                DockHead(col.Next(18f), "RUN");
+                var a = DkStack.Cells(col.Next(30f), 4, 6f);
+                GUI.enabled = was && host;
+                if (DkKey(a[0], "HEAL", Ui.Neutral, false, 12))
                     foreach (var p in game.Players.Values)
                         game.DevHeal(p.Id);
-                if (DkKey(flow(104f), "SKIP WAVE", Ui.Neutral, false, 13))
+                if (DkKey(a[1], "SKIP WAVE", Ui.Neutral, false, 12))
                 {
                     if (game.BossNext && game.Wave > 0)
                         game.DevJumpToWave(game.Wave, true);  // the boss comes after every fifth wave
                     else
                         game.DevJumpToWave(Mathf.Max(1, game.Wave) + 1);
                 }
-                if (DkKey(flow(90f), "KILL ALL", CrtStyle.Danger, false, 13))
-                    game.DevKillAll(game.MyId);
                 GUI.enabled = was;
-                if (DkKey(flow(70f), "SNAP", CrtStyle.Head, devSheet == 6, 13))  // run snapshots (SnapshotUi.cs)
+                if (DkKey(a[2], "SNAP", Ui.Neutral, devSheet == 6, 12))  // run snapshots (SnapshotUi.cs)
                     devSheet = devSheet == 6 ? 0 : 6;
-            }
-            else
-            {
-                // Outside a run: max rank and unlock everything (PARTY has the rank keys in a run).
-                var prof = Profile.Current;
-                bool maxed = prof.RankNow >= Rank.MaxRank && prof.DevAllUnlocked;
-                if (DkKey(flow(196f), "MAX RANK + UNLOCK ALL", Ui.GoldButton, maxed, 12))
-                    DevSetRank(Rank.MaxRank);  // RankUi.cs
-            }
-            GUI.enabled = was && inMatch;
-            if (DkKey(flow(70f), "BOT", CrtStyle.Gold, game.Bot, 13))
-            {
-                game.Bot = !game.Bot;
-                game.BotLevel = game.Bot ? BotSkill.Good : BotSkill.Off;
-            }
-            GUI.enabled = was;
-            DrawErrorLogKey(flow(110f));  // ErrorLogUi.cs
-            y += h + 12f;
+                GUI.enabled = was && host;
+                if (DkKey(a[3], "KILL ALL", CrtStyle.Danger, false, 12))
+                    game.DevKillAll(game.MyId);
+                GUI.enabled = was && host && game.State == MatchState.Intermission && game.ChallengePhase == RoomPhase.None;
+                var gates = DkStack.Cells(col.Next(24f), Challenges.All.Length, 4f);
+                string[] gateNames = { "Crystal", "Gatekeeper", "Kill Rush", "Zones", "Mirror" };
+                for (int i = 0; i < Challenges.All.Length; i++)
+                    if (DkKey(gates[i], gateNames[i], Challenges.Accent(Challenges.All[i]).ToColor(), false, 10))
+                        game.DevOpenPortal(Challenges.All[i], true);
+                GUI.enabled = was;
 
-            // The drawer tabs, and the open drawer under them.
-            string[] names = { "WAVE", "PARTY", "VIEW", "LABS" };
-            int first = inMatch ? 0 : 2;
-            var tabs = DkStack.Cells(new Rect(area.x, y, area.width, 30f), 4 - first, 4f);
-            for (int i = first; i < 4; i++)
-                if (DkKey(tabs[i - first], names[i], CrtStyle.Head, devDrawer == i + 1, 12))
-                    devDrawer = devDrawer == i + 1 ? 0 : i + 1;
-            y += 30f;
-            if (devDrawer < first + 1 || devDrawer > 4)
-                return y - area.y;
-            Ui.Fill(new Rect(area.x, y + 7f, area.width, 1f), CrtStyle.Ink.WithAlpha(0.25f));
-            var inner = new Rect(area.x, y + 18f, area.width, 4000f);
-            float used;
-            switch (devDrawer)
-            {
-                case 1: used = DrawDockWave(inner, host); break;
-                case 2: used = DrawDockParty(inner, host); break;
-                case 3: used = DrawDockView(inner, inMatch); break;
-                default: used = DrawDockLabs(inner); break;
+                // SPAWN: each opens its sheet beside the window.
+                DockHead(col.Next(18f), "SPAWN", "opens a sheet");
+                var sp = DkStack.Cells(col.Next(30f), 3, 6f);
+                GUI.enabled = was && host;
+                if (DkKey(sp[0], "ENEMY…", CrtStyle.Head, devSheet == 5, 12))
+                    devSheet = devSheet == 5 ? 0 : 5;
+                GUI.enabled = was;
+                if (DkKey(sp[1], "UPGRADE…", CrtStyle.Head, devSheet == 4, 12))
+                    devSheet = devSheet == 4 ? 0 : 4;
+                if (DkKey(sp[2], "ITEMS…", CrtStyle.Head, devSheet == 7, 12))
+                    devSheet = devSheet == 7 ? 0 : 7;
+
+                // PARTY: every player at once; STATS… opens the stat editor.
+                DockHead(col.Next(18f), "PARTY");
+                var pa = DkStack.Cells(col.Next(30f), 4, 6f);
+                GUI.enabled = was && host;
+                if (DkKey(pa[0], "LEVEL UP", Ui.Neutral, false, 12))
+                    foreach (var p in game.Players.Values) game.DevLevelUp(p.Id);
+                if (DkKey(pa[1], "MASTERY", Ui.Neutral, false, 12))
+                    foreach (var p in game.Players.Values) game.DevMasterAll(p.Id);
+                GUI.enabled = was;
+                if (DkKey(pa[2], "STATS…", CrtStyle.Head, devSide, 12))
+                    devSide = !devSide;
+                GUI.enabled = was && host;
+                if (DkKey(pa[3], "RESET", CrtStyle.Danger, false, 12))
+                    foreach (var p in game.Players.Values) game.DevResetStats(p.Id);
+                GUI.enabled = was;
+                if (!host)
+                    DockMessage(col.Next(16f), "Only the host changes the run.");
             }
-            return inner.y + used - area.y;
+
+            // ACCOUNT: the profile's rank (MAX also unlocks everything).
+            var prof = Profile.Current;
+            DockHead(col.Next(18f), "ACCOUNT", "rank " + prof.RankNow + "  ·  " + prof.Xp.ToString("N0") + " xp");
+            var rk = DkStack.Cells(col.Next(26f), 5, 4f);
+            string[] rn = { "+1", "+10", "30", "MAX", "RESET" };
+            bool maxed = prof.RankNow >= Rank.MaxRank && prof.DevAllUnlocked;
+            for (int i = 0; i < 5; i++)
+                if (DkKey(rk[i], rn[i], i == 4 ? CrtStyle.Danger : i == 3 ? Ui.GoldButton : Ui.Neutral, i == 3 && maxed, 11))
+                    DevSetRank(i == 0 ? prof.RankNow + 1 : i == 1 ? prof.RankNow + 10 : i == 2 ? 30 : i == 3 ? Rank.MaxRank : 1);  // RankUi.cs
+
+            // WORLD: Dev Kit traps (DevTrapUi.cs) and the view.
+            DockHead(col.Next(18f), "WORLD", "click the arena · right click removes");
+            DrawDevTrapControls(ref col);
+            bool m3 = DkSwitch(col.Next(24f), Model3D, "3D Engineer (prototype)");  // Engineer3D.cs
+            if (m3 != Model3D)
+                Model3D = m3;
+
+            // LABS: the editors.
+            DockHead(col.Next(18f), "LABS");
+            var l = DkStack.Cells(col.Next(44f), 3, 6f);
+            if (DkKey(l[0], "BOSS LAB", false, FxCalm, size: 12, minSize: 9, accent: CrtStyle.Gold, sub: "bots vs a boss", rawSize: true))
+                OpenBossLab();  // BossLabUi.cs
+            if (DkKey(l[1], "CELL EDITOR", false, FxCalm, size: 12, minSize: 9, accent: CrtStyle.Gold, sub: "room layouts", rawSize: true))
+                OpenCellEditor();  // CellEditorUi.cs
+            if (DkKey(l[2], "UI EDITOR", false, FxCalm, size: 12, minSize: 9, accent: CrtStyle.Gold, sub: "any screen", rawSize: true))
+                OpenUiEditor();  // UiEditorUi.cs
+
+            DrawErrorLogKey(col.Next(26f));  // ErrorLogUi.cs
+            var foot = col.Next(18f);
+            Ui.Fill(new Rect(foot.x, foot.y, foot.width, 1f), CrtStyle.Ink.WithAlpha(0.18f));
+            Ui.Label(new Rect(foot.x, foot.y + 2f, foot.width, foot.height - 2f),
+                "F1 close   ·   F6 snap   ·   F7 load" + (devKillAllKey ? "   ·   B kill all" : ""), 9, CrtStyle.Desc.WithAlpha(0.8f), TextAnchor.MiddleLeft);
+            return col.Used;
+        }
+
+        /// A section heading: a small title, a thin rule to the right and an optional hint at its end.
+        void DockHead(Rect r, string title, string hint = null)
+        {
+            r = new Rect(r.x, r.yMax - 14f, r.width, 14f);  // (sits at the bottom: a little air above it)
+            Ui.Label(r, title, 10, CrtStyle.Head, TextAnchor.MiddleLeft, true);
+            float tw = 10f + title.Length * 7f, hw = hint != null ? 10f + hint.Length * 5.2f : 0f;
+            if (r.width - tw - hw > 8f)
+                Ui.Fill(new Rect(r.x + tw, r.y + r.height / 2f, r.width - tw - hw, 1f), CrtStyle.Ink.WithAlpha(0.18f));
+            if (hint != null)
+                Ui.Label(r, hint, 9, CrtStyle.Desc.WithAlpha(0.75f), TextAnchor.MiddleRight);
+        }
+
+        /// A toggle as a lamp key: the lamp and the key lit while it's on. Returns true when pressed.
+        bool DockLamp(Rect r, string text, bool on, Color? accent = null) =>
+            DkKey(r, text, on, FxCalm, size: 12, minSize: 9, accent: accent ?? CrtStyle.Gold, lamp: true, lampLit: on, locked: !GUI.enabled, rawSize: true);
+
+        /// The status strip: wave, enemies left, players, frame rate.
+        void DrawDockStatus(Rect r)
+        {
+            DkSub(r);
+            if (Event.current.type == EventType.Repaint && Time.unscaledDeltaTime > 0f)
+                devFps = devFps <= 0f ? 1f / Time.unscaledDeltaTime : Mathf.Lerp(devFps, 1f / Time.unscaledDeltaTime, 0.05f);
+            var c = DkStack.Cells(new Rect(r.x, r.y + 2f, r.width, r.height - 4f), 4, 0f);
+            string wave = Mathf.Max(1, game.ShownWave) + (game.Endless ? " ∞" : "/" + game.ShownLastWave);
+            DockStat(c[0], "WAVE", wave, CrtStyle.Ink);
+            DockStat(c[1], "LEFT", game.Remaining.ToString(), game.Remaining > 0 ? CrtStyle.HudDanger : CrtStyle.Ink);
+            DockStat(c[2], "PLAYERS", game.Players.Count.ToString(), CrtStyle.Ink);
+            DockStat(c[3], "FPS", devFps > 0f ? Mathf.RoundToInt(devFps).ToString() : "–", devFps > 0f && devFps < 50f ? CrtStyle.Gold : CrtStyle.Head);
+            for (int i = 1; i < 4; i++)
+                Ui.Fill(new Rect(c[i].x, r.y + 8f, 1f, r.height - 16f), CrtStyle.Ink.WithAlpha(0.15f));
+        }
+
+        void DockStat(Rect r, string label, string value, Color c)
+        {
+            Ui.Label(new Rect(r.x, r.y + 1f, r.width, 12f), label, 9, CrtStyle.Desc, TextAnchor.MiddleCenter, true);
+            CrtUi.Text(new Rect(r.x, r.y + 12f, r.width, 22f), value, 17, c, TextAnchor.MiddleCenter, true, FxCalm);
         }
 
         void DockMessage(Rect inner, string text)
         {
             Ui.Label(new Rect(inner.x, inner.y, inner.width, 60f), text, 13, CrtStyle.Desc, TextAnchor.UpperLeft, false, true);
-        }
-
-        // --- WAVE ---------------------------------------------------------------------------------------------
-
-        float DrawDockWave(Rect inner, bool host)
-        {
-            var col = DkStack.Column(inner, 8f);
-            bool was = GUI.enabled;
-            GUI.enabled = was && host;
-            if (DkKey(col.Next(34f), "SPAWN AN ENEMY…", CrtStyle.Head, false, 14))
-            {
-                devSheet = 5;
-            }
-            Ui.Label(col.Next(14f), "DATA GATES  (between waves)", 10, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            bool canRoom = host && game.State == MatchState.Intermission && game.ChallengePhase == RoomPhase.None;
-            GUI.enabled = was && canRoom;
-            var gates = DkStack.Cells(col.Next(32f), Challenges.All.Length, 4f);
-            string[] gateNames = { "Crystal", "Gatekeeper", "Kill Rush", "Zones", "Mirror" };
-            for (int i = 0; i < Challenges.All.Length; i++)
-                if (DkKey(gates[i], gateNames[i], Challenges.Accent(Challenges.All[i]).ToColor(), false, 10))
-                    game.DevOpenPortal(Challenges.All[i], true);
-            GUI.enabled = was && host;
-            bool freeze = DkSwitch(col.Next(26f), game.DevFreeze, "Freeze enemies (still killable)");
-            if (freeze != game.DevFreeze)
-                game.DevSetFreeze(freeze);
-            bool killAll = DockSwitch(col.Next(26f), devKillAllKey, "Kill-all key", "B");
-            if (killAll != devKillAllKey)
-            {
-                devKillAllKey = killAll;
-                PlayerPrefs.SetInt("dev_killall", killAll ? 1 : 0);
-            }
-            GUI.enabled = was;
-            if (!host)
-                DockMessage(col.Next(16f), "Only the host changes the run.");
-            return col.Used;
-        }
-
-        // --- PARTY --------------------------------------------------------------------------------------------
-
-        float DrawDockParty(Rect inner, bool host)
-        {
-            var col = DkStack.Column(inner, 8f);
-            bool was = GUI.enabled;
-            GUI.enabled = was && host;
-            var a = DkStack.Cells(col.Next(34f), 2, 6f);
-            var b = DkStack.Cells(col.Next(34f), 2, 6f);
-            if (DkKey(a[0], "LEVEL UP", Ui.Neutral, false, 13))
-                foreach (var p in game.Players.Values) game.DevLevelUp(p.Id);
-            if (DkKey(a[1], "MAX MASTERY", Ui.Neutral, false, 13))
-                foreach (var p in game.Players.Values) game.DevMasterAll(p.Id);
-            if (DkKey(b[0], "FULL HEAL", Ui.Neutral, false, 13))
-                foreach (var p in game.Players.Values) game.DevHeal(p.Id);
-            if (DkKey(b[1], "RESET STATS", CrtStyle.Danger, false, 13))
-                foreach (var p in game.Players.Values) game.DevResetStats(p.Id);
-            GUI.enabled = was;
-            if (DkKey(col.Next(36f), "EDIT STATS…", CrtStyle.Head, devSide, 14))
-                devSide = !devSide;
-            var sp = DkStack.Cells(col.Next(36f), 2, 6f);
-            if (DkKey(sp[0], "SPAWN AN UPGRADE…", CrtStyle.Head, false, 13))
-            {
-                devSheet = 4;
-            }
-            if (DkKey(sp[1], "ITEMS & CHESTS…", CrtStyle.Head, false, 13))
-            {
-                devSheet = 7;
-            }
-            var prof = Profile.Current;
-            Ui.Label(col.Next(16f), "ACCOUNT RANK  ·  " + prof.RankNow + "  ·  " + prof.Xp.ToString("N0") + " XP", 10, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            var rk = DkStack.Cells(col.Next(30f), 5, 4f);
-            string[] rn = { "+1", "+10", "30", "MAX", "RESET" };
-            for (int i = 0; i < 5; i++)
-                if (DkKey(rk[i], rn[i], i == 4 ? CrtStyle.Danger : i == 3 ? Ui.GoldButton : Ui.Neutral, false, 11))
-                    DevSetRank(i == 0 ? prof.RankNow + 1 : i == 1 ? prof.RankNow + 10 : i == 2 ? 30 : i == 3 ? Rank.MaxRank : 1);
-            return col.Used;
-        }
-
-        // --- VIEW ---------------------------------------------------------------------------------------------
-
-        float DrawDockView(Rect inner, bool inMatch)
-        {
-            var col = DkStack.Column(inner, 6f);
-            DrawDevTrapControls(ref col);
-            bool was = GUI.enabled;
-            GUI.enabled = was && inMatch;
-            bool bot = DkSwitch(col.Next(28f), game.Bot, "Bot plays for me");
-            if (bot != game.Bot)
-            {
-                game.Bot = bot;
-                game.BotLevel = bot ? BotSkill.Good : BotSkill.Off;  // the smart bot; the sim tests keep the simple one
-            }
-            GUI.enabled = was;
-            bool m3 = DkSwitch(col.Next(28f), Model3D, "3D Engineer (prototype)");  // Engineer3D.cs
-            if (m3 != Model3D)
-                Model3D = m3;
-            return col.Used;
-        }
-
-        // --- LABS ---------------------------------------------------------------------------------------------
-
-        float DrawDockLabs(Rect inner)
-        {
-            var col = DkStack.Column(inner, 6f);
-            if (DkKey(col.Next(36f), "BOSS LAB (WATCH BOTS FIGHT ANY BOSS)", CrtStyle.Gold, false, 13))
-                OpenBossLab();  // BossLabUi.cs
-            if (DkKey(col.Next(36f), "CELL EDITOR (ROOM LAYOUTS)", CrtStyle.Gold, false, 13))
-                OpenCellEditor();  // CellEditorUi.cs
-            if (DkKey(col.Next(36f), "UI EDITOR (ANY SCREEN)", CrtStyle.Gold, false, 13))
-                OpenUiEditor();  // UiEditorUi.cs
-            return col.Used;
         }
 
         // --- Stat editor and the big sheets ------------------------------------------------------------------------

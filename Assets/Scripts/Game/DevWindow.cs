@@ -22,7 +22,7 @@ namespace Arena
         Rect devWinGrabFrom;
 
         const float DevWinHead = 34f, DevWinMinW = 300f, DevWinMinH = 120f;
-        static readonly Rect DevWinDefault = new Rect(16f, 76f, 440f, 560f);
+        static readonly Rect DevWinDefault = new Rect(16f, 24f, 440f, 680f);  // (tall: the Console has every tool in one column)
 
         void LoadDevWin()
         {
@@ -190,7 +190,7 @@ namespace Arena
                 for (int j = 0; j < 2; j++)
                     Ui.Fill(new Rect(head.x + 10f + j * 5f, head.y + 11f + i * 5f, 2f, 2f), ink.WithAlpha(0.6f));
             DkTitle(new Rect(head.x + 24f, head.y, 48f, head.height), "DEV", 18);
-            string wave = inMatch ? "WAVE " + Mathf.Max(1, game.ShownWave) + (game.Endless ? " ∞" : " / " + game.ShownLastWave) : "NO MATCH";
+            string wave = inMatch ? (session.IsHost ? "HOST" : "GUEST") : "NO MATCH";  // (the wave is in the status strip)
             Ui.Label(new Rect(head.x + 74f, head.y, 120f, head.height), wave, 11, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
 
             float ky = head.y + 6f, kh = 22f;

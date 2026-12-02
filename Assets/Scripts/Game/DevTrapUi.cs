@@ -13,7 +13,6 @@ namespace Arena
 
         void DrawDevTrapControls(ref DkStack col)
         {
-            Ui.Label(col.Next(18f), "Place traps (click the arena, right click removes)", 10, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
             var row = DkStack.Cells(col.Next(26f), 4, 4f);
             if (DkChoice(row[0], "OFF", devTrapKind < 0, CrtStyle.Gold))
                 devTrapKind = -1;

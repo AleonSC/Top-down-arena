@@ -2388,7 +2388,7 @@ show too. A boss's perks share one slot, so equipping Contraband takes Riot Gear
 | Pause menu | Esc |
 | Change any of these keys | Settings → Keybinds (see below) |
 | Developer tools | F1 (see below) |
-| Kill every enemy on the field (dev, host) | B (when not on a chest item), once the F1 WAVE drawer's kill-all key is on |
+| Kill every enemy on the field (dev, host) | B (when not on a chest item), once the F1 window's B = KILL lamp is on |
 | Camera lean on / off | Settings → Gameplay (on by default). The view eases a few percent toward where you aim and move (aim 65%, movement 55%); the arena and wrapping are unchanged |
 | Rotate camera left / right | `[` / `]` (rebindable, Settings → Keybinds → Toggles). The view swings a quarter turn anticlockwise / clockwise (back and forth, any number of times) to look at what is above or below you; aiming, the move keys (W is always up the screen), the camera lean and the labels turn with it. Local only, resets when a run ends |
 | Zoom in / out | Mouse scroll wheel during a run: up zooms in on you (up to 2.5x, the view follows you and stays inside the arena), down zooms back out to the whole arena. Eases back out when a run ends. While zoomed, arrows at the edge of the view point to everything off-screen: teammates in their colour with their name (pulsing red when downed), enemies in red (elites orange, bosses a big crimson arrow with a ring), and any unopened treasure chest in a pulsing arrow with a ring in its kind's colour (also a square on the Rooms minimap); nearer ones are bigger. Settings → Gameplay → Scroll-wheel zoom turns it off (on by default) |
@@ -3091,16 +3091,18 @@ right corner, fold it to the title bar with **-** (or a double click on the titl
 unless the mouse is over it (a faint outline keeps its place). It's as tall as what's in it, up to the height you gave it (then the
 wheel scrolls it); where it is and how it's set are kept between sessions. In a
 match the game keeps running behind it (a click or scroll over the window is the window's alone: nothing under it is clicked and you don't shoot); in the lobby and menus it covers the
-screen. In it: the wave, **GOD** (everyone), **FULL HEAL**, **SKIP WAVE**, **KILL ALL**, **SNAP** (run snapshots, below), a **BOT** lamp and **ERRORS** (the error log, below)
-pinned for one click (they wrap onto more rows as the window narrows), then four tabs (**WAVE**, **PARTY**, **VIEW**, **LABS**) whose drawer opens in the window under them. The stat editor
+screen. In it, one column with every tool in view (no tabs): a status strip (wave, enemies **LEFT**, **PLAYERS**, **FPS**; the title bar says HOST or GUEST), then
+**TOGGLES** as lamp keys (lit while on): **GOD** (everyone), **BOT**, **FREEZE** and **B = KILL**; **RUN**: **HEAL**, **SKIP WAVE**, **SNAP** (run snapshots, below), **KILL ALL** and the
+Data Gates; **SPAWN**: **ENEMY…**, **UPGRADE…**, **ITEMS…**; **PARTY**: **LEVEL UP**, **MASTERY**, **STATS…**, **RESET**; **ACCOUNT**: your rank (+1, +10, 30, MAX, RESET);
+**WORLD**: traps and the 3D Engineer; **LABS**: **BOSS LAB**, **CELL EDITOR**, **UI EDITOR**; then **ERRORS** (the error log, below) and a line of hotkeys. The stat editor
 and the bigger tools (Spawn an enemy, Spawn an upgrade, Spawn a gadget, chest or relic, Run snapshots) open as sheets beside the window. While you type in one of
-its fields the game's keys are off. Outside a run only VIEW and LABS show.
+its fields the game's keys are off. Outside a run only ACCOUNT, WORLD and LABS show.
 
-- **WAVE drawer (host):** **Kill-all key (B)**: a switch (saved between sessions) that makes **B** kill every enemy on the field,
+- **TOGGLES and RUN (host):** **B = KILL**: a lamp (saved between sessions) that makes **B** kill every enemy on the field,
   bosses included, as your kills: XP, score, drops, gold and kill credit as usual, through shields and immunity. It
-  doesn't end the wave: enemies still to come keep coming. Standing on a chest item, B throws it away instead. **Freeze enemies**: a switch under it that stops every enemy moving and shooting and stops new ones spawning
-  (you can still kill the frozen ones; the wave won't clear while it's on; it resets when a run starts). The **PARTY drawer** has **Everyone** buttons: level up, max mastery, full heal and reset stats for every player at once (god mode and full heal are also pinned on the bar). The WAVE drawer's **Data Gates** buttons (between waves): straight into Crystal, Gatekeeper, Kill Rush, Zones or Mirror.
-- **WAVE > SPAWN AN ENEMY… (host, while a wave is under way):** a sheet with every enemy (and a **BOSSES** tab) shown as its live model; filter by
+  doesn't end the wave: enemies still to come keep coming. Standing on a chest item, B throws it away instead. **FREEZE** stops every enemy moving and shooting and stops new ones spawning
+  (you can still kill the frozen ones; the wave won't clear while it's on; it resets when a run starts). **PARTY** acts on every player at once: level up, max mastery and reset stats. The **Data Gates** keys under RUN (between waves): straight into Crystal, Gatekeeper, Kill Rush, Zones or Mirror.
+- **SPAWN > ENEMY… (host, while a wave is under way):** a sheet with every enemy (and a **BOSSES** tab) shown as its live model; filter by
   name, pick a **count** (1, 3, 5, 10) and **Elite**, then click one to put them in a row in front of you. A boss comes in the middle of the
   arena as on its wave (the Twin Reapers bring both twins). They count toward the wave like any enemy. Marks the run as a dev run.
   **Spawner** (a switch under the filter): a click places a spawner pad of that enemy in front of you instead (not bosses; any time in a
@@ -3108,25 +3110,25 @@ its fields the game's keys are off. Outside a run only VIEW and LABS show.
   makes them elite). The pad shows a ghost of its enemy, a ring filling to the next one and a pip per enemy alive; its tag says what and
   how often. Up to 12 at once; **UNDO** takes the newest away, **CLEAR** all of them (their enemies stay). The wave won't clear while one
   keeps refilling.
-- **PARTY > SPAWN AN UPGRADE… (host, in a run):** a sheet listing every upgrade (filter by name or text, or by rarity, including weapon mods and milestone
+- **SPAWN > UPGRADE… (host, in a run):** a sheet listing every upgrade (filter by name or text, or by rarity, including weapon mods and milestone
   cards; pick whose build it is for with several players). Click one and it drops a few steps in front of that player exactly as a treasure
   chest's item does: only they see it, walk onto it, then **F** takes it and **B** throws it away (the wave waits for it, like a chest's). Only
   upgrades their build could be offered are clickable (greyed: another class, a missing ability or weapon). Marks the run as a dev run.
-- **PARTY > ITEMS & CHESTS… (host, in a run):** pick whose it is with several players. **VECTORS +5 / +20 / +100 / +500** scatter that much
+- **SPAWN > ITEMS… (host, in a run):** pick whose it is with several players. **VECTORS +5 / +20 / +100 / +500** scatter that much
   in front of them as their own vector pickups: walk over them. Click a gadget (Magnet, Recall, Energy Drink) and a full
   one drops in front of that player as their own copy: walk onto it to pick it up. Click a chest (Upgrade, Gold, Vector, Relic, Piece,
   Buildables, Gadget, Generic) and one stands in front of them, opened like any chest (everyone gets their own item); it doesn't hold the wave. Click a relic (every one, by boss faction) and it goes
   straight into their relic slot, replacing the old one (hover for what it does); **REMOVE RELIC** empties the slot. Marks the run as a dev run.
-- **PARTY > EDIT STATS… (host):** choose a player, then edit any of their stats by hand: type a number or use - / +.
+- **PARTY > STATS… (host):** choose a player, then edit any of their stats by hand: type a number or use - / +.
   Type in **Filter** to narrow the list (e.g. "barrier"). Edited stats show in gold, are sent to every player's
   game, and stay on top of upgrades they pick later; **Reset stats** goes back to what their upgrades give.
   Also **God mode** (takes no damage), **Full heal**, **Level up** (an extra upgrade pick) and **Max mastery**
   (every ability they have to mastery 5). Joining players can see everyone's stats but not change them.
-- **VIEW drawer:** **place traps** (host, in a run): pick Turret, Spike or Slow and a size, then click the arena to put one down (right click takes one away, **CLEAR** all of them); and a bot that plays for you. **LABS drawer:** the **Boss Lab** (below), the **Cell Editor** (walls, sleeper, trap and loot spots, and **set traps**: spike plates, slow fields, square and round pits and still, sweeping or spinning lasers dragged out in their shapes, turrets shown in the wall they go into, **chests** anywhere and **set enemies**); **THIS ROOM** opens what you stand in: a grid cell's layout and turn (the Room View shows its piece, a surprise room named), the core's floor plan or the hub's and the **UI Editor** (Docs/UiEditor.md): pick a screen (Wave cleared, Corner HUD, Upgrade picker, Shop, Lobby, Pause & settings), then drag and resize its parts (the tally's columns too), change its numbers, switches, words and tab order, and build your own boxes, panels, headers, text, keys, switches, dropdowns, fields, bars, tags and dividers, with live values (`{gold:n0}`, `{wave}`, `{hp%}`), a rule for when each shows (`break !solo`; on the Esc menu `main`, `settings`, `howto`, `records`, `quit` pick its window) and an action for keys, switches and dropdowns (Ready, Auto-ready, open the build map, the box's tabs, ...). **SAMPLE** shows the screen with made-up data (the Wave cleared window's players, statuses, pieces, chests and strip; the picker's cards; the shop's shelf; the pause menu or its Settings), **LIVE** edits the screen behind; **PLAY** lets you click through to try it. Arrows nudge (Shift 10), Del, Ctrl+Z / Y / C / V / D, H hides the panels, **?** lists the values, show words and actions. **SAVE** writes `UiEdits.txt`, which the game loads at start; `python3 Tools/UiEdits/fold.py` bakes it into every build.
-  **Account rank** (PARTY drawer) sets this computer's rank without playing for it: **+1**, **+10**,
+- **WORLD:** **place traps** (host, in a run): pick Turret, Spike or Slow and a size, then click the arena to put one down (right click takes one away, **CLEAR** all of them). **LABS:** the **Boss Lab** (below), the **Cell Editor** (walls, sleeper, trap and loot spots, and **set traps**: spike plates, slow fields, square and round pits and still, sweeping or spinning lasers dragged out in their shapes, turrets shown in the wall they go into, **chests** anywhere and **set enemies**); **THIS ROOM** opens what you stand in: a grid cell's layout and turn (the Room View shows its piece, a surprise room named), the core's floor plan or the hub's and the **UI Editor** (Docs/UiEditor.md): pick a screen (Wave cleared, Corner HUD, Upgrade picker, Shop, Lobby, Pause & settings), then drag and resize its parts (the tally's columns too), change its numbers, switches, words and tab order, and build your own boxes, panels, headers, text, keys, switches, dropdowns, fields, bars, tags and dividers, with live values (`{gold:n0}`, `{wave}`, `{hp%}`), a rule for when each shows (`break !solo`; on the Esc menu `main`, `settings`, `howto`, `records`, `quit` pick its window) and an action for keys, switches and dropdowns (Ready, Auto-ready, open the build map, the box's tabs, ...). **SAMPLE** shows the screen with made-up data (the Wave cleared window's players, statuses, pieces, chests and strip; the picker's cards; the shop's shelf; the pause menu or its Settings), **LIVE** edits the screen behind; **PLAY** lets you click through to try it. Arrows nudge (Shift 10), Del, Ctrl+Z / Y / C / V / D, H hides the panels, **?** lists the values, show words and actions. **SAVE** writes `UiEdits.txt`, which the game loads at start; `python3 Tools/UiEdits/fold.py` bakes it into every build.
+  **Account rank** (ACCOUNT) sets this computer's rank without playing for it: **+1**, **+10**,
   **30**, **MAX** (1000) and **RESET** (rank 1). Cosmetics the new rank hasn't reached come off. **MAX** also
   unlocks everything (every Boss Hunt, every perk, all perk slots, the Wildcard; saved on the profile) and **RESET** locks it
-  again. Outside a run (main menu or lobby) the dock bar has a **MAX RANK + UNLOCK ALL** key instead.
+  again. ACCOUNT shows outside a run too (main menu or lobby).
 - **ERRORS (anywhere):** the error log. Every error, exception and warning the game logs, from the moment it starts, in a sheet
   beside the window: newest first, the same message folded into one row with a count (**x14**) and when it last happened. The key shows
   how many errors there have been and turns red with new ones until you open it. **ERRORS** / **+ WARNINGS** pick what's listed; click a
