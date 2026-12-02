@@ -231,20 +231,26 @@ namespace Arena
         }
 
         /// A door: two emitter posts across the wall's ends, a bright cap at each end, each casting a soft light into the
-        /// opening (owner Dec 2: nothing drawn across the gap; the floor grid and the room rim stop at the posts).
+        /// opening, breathing slowly (owner Dec 2: nothing drawn across the gap; the floor grid and the room rim stop at the posts).
+        const float DoorPulseSpeed = 1.6f;  // radians a second: one breath in about 4 s
+
         void DrawDoorPosts(RoomDoor d, float a)
         {
             var col = DoorInk;
             float hw = d.W / 2f, ht = Rooms.WallT / 2f;
             V2 al = d.Along, ac = d.Across, t = ac * (Rooms.WallT * 0.9f);
+            float p = 0.5f + 0.5f * Mathf.Sin(game.AnimT * DoorPulseSpeed + (d.Pos.X + d.Pos.Y) * 0.0031f);  // the slow breathing glow (each door a little out of step)
             for (int e = 0; e < 2; e++)  // (both posts; no array a door a frame)
             {
                 V2 j = d.Pos + al * (e == 0 ? -hw : hw), s = e == 0 ? al : -al;
-                GradQuad(j - ac * ht, j + ac * ht, j + ac * ht + s * 70f, j - ac * ht + s * 70f, col.WithAlpha(0.22f * a), col.WithAlpha(0f));
-                Line(j - t, j + t, 6f, col.WithAlpha(0.2f * a));
+                GradQuad(j - ac * ht, j + ac * ht, j + ac * ht + s * (60f + 20f * p), j - ac * ht + s * (60f + 20f * p), col.WithAlpha((0.14f + 0.16f * p) * a), col.WithAlpha(0f));
+                Line(j - t, j + t, 6f + 4f * p, col.WithAlpha((0.12f + 0.16f * p) * a));
                 Line(j - t, j + t, 2.5f, col.WithAlpha(a));
-                Circle(j - t, 3.5f, col.WithAlpha(a), 10);
-                Circle(j + t, 3.5f, col.WithAlpha(a), 10);
+                for (int f = -1; f <= 1; f += 2)
+                {
+                    Circle(j + t * f, 6f + 3f * p, col.WithAlpha((0.08f + 0.14f * p) * a), 14);  // the cap's halo
+                    Circle(j + t * f, 3.5f, col.WithAlpha(a), 10);
+                }
             }
         }
 
