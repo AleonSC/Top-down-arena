@@ -947,7 +947,7 @@ namespace Arena
         /// screen (worst in a sprint). The app draws you between the two ticks instead (InterpolateMe, owner Dec 2).
         public V2 MeTickFrom;
 
-        /// Once a frame, before drawing: your shown position `frac` of the way from the last tick's start to its end
+        /// Once a frame, after Update (which puts your Disp back on your Pos) and before drawing: your shown position `frac` of the way from the last tick's start to its end
         /// (a jump, a teleport or a respawn snaps). Your game's own; nothing reads it but the look and the camera.
         public void InterpolateMe(float frac)
         {
