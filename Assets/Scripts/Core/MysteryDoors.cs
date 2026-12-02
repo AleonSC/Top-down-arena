@@ -4,6 +4,14 @@ using System.IO;
 
 namespace Arena
 {
+    /// A door that just opened, for the look (Game.MysteryOpened): when (AnimT) and the rooms it added (Expanded[RoomsFrom..RoomsTo)).
+    public struct MysteryReveal
+    {
+        public MysteryDoor Door;
+        public float At;
+        public int RoomsFrom, RoomsTo;
+    }
+
     /// A sealed door on the Expanding arena's outer wall (Docs/MysteryDoors.md): a room is rolled behind it but hidden; any player pays
     /// vectors to open it, any time. Synced in Msg.ExpandState (after the breach event's mark); the room behind stays on the host.
     public struct MysteryDoor
@@ -120,14 +128,15 @@ namespace Arena
         /// The sealed doors on the map (synced in Msg.ExpandState).
         public readonly List<MysteryDoor> MysteryDoors = new List<MysteryDoor>();
 
-        /// Every game, for the look: doors that just opened and when (AnimT), for the reveal (Game/MysteryDoorLook.cs).
-        public readonly List<KeyValuePair<MysteryDoor, float>> MysteryOpened = new List<KeyValuePair<MysteryDoor, float>>();
-        public const float RevealTime = 1.2f;
+        /// Every game, for the look: doors that just opened, when (AnimT) and the rooms they added (Game/MysteryDoorLook.cs: the reveal and the Twin Trace).
+        public readonly List<MysteryReveal> MysteryOpened = new List<MysteryReveal>();
+        public const float RevealTime = 1.9f;
 
-        /// Doors that were in `before` and are gone now, with a doorway where they stood, just opened (an expired one leaves only wall).
-        void NoteOpenedDoors(List<MysteryDoor> before)
+        /// Doors that were in `before` and are gone now, with a doorway where they stood, just opened (an expired one leaves only wall);
+        /// `roomsFrom`: Expanded.Count before the map changed (the rooms from there on came with the door).
+        void NoteOpenedDoors(List<MysteryDoor> before, int roomsFrom)
         {
-            MysteryOpened.RemoveAll(kv => AnimT - kv.Value > RevealTime);
+            MysteryOpened.RemoveAll(rv => AnimT - rv.At > RevealTime);
             if (before.Count == 0 || !ExpandingOn)
                 return;
             var w = ExpansionWorld;
@@ -138,7 +147,7 @@ namespace Arena
                 foreach (var wd in w.Doors)
                     if (wd.Pos.CloserThan(d.Pos, 2f))
                     {
-                        MysteryOpened.Add(new KeyValuePair<MysteryDoor, float>(d, AnimT));
+                        MysteryOpened.Add(new MysteryReveal { Door = d, At = AnimT, RoomsFrom = Math.Min(roomsFrom, Expanded.Count), RoomsTo = Expanded.Count });
                         break;
                     }
             }
@@ -500,6 +509,7 @@ namespace Arena
                 Nodes.Add(new MapNode { X = (short)relicAt.X, Y = (short)relicAt.Y, Kind = NodeKind.Relic, Rule = (byte)((int)RelicGauntlet.RelicFor(expandSeed, head) + 1) });  // (the pedestal in the middle cell)
                 Nodes.Add(new MapNode { X = (short)end.X, Y = (short)end.Y, Kind = NodeKind.Chest });  // (and the greedy chest past the hazards)
             }
+            int roomsFrom = Expanded.Count;
             Expanded.AddRange(rooms);
             if (kind == MysteryKind.Enemies || kind == MysteryKind.Empty)
             {
@@ -509,12 +519,11 @@ namespace Arena
             }
             if (State == MatchState.Fighting)
                 PinBreaches(rooms);  // (the wave's other breaches stay put)
-            expWorld = null;
-            LayoutAge = 0f;
+            expWorld = null;  // (no LayoutAge reset: the rest of the map's walls stay put, only the new room traces itself in; RaiseRoomsNow resets it if the world first goes up)
             RaiseRoomsNow();
             TickNodes();
             mysteryMapCount = -1;  // (the other doors are checked against the new map)
-            NoteOpenedDoors(doorsBefore);  // the reveal (MysteryDoorLook.cs)
+            NoteOpenedDoors(doorsBefore, roomsFrom);  // the reveal (MysteryDoorLook.cs)
             Sounds.Add(Sfx.Pick);
             DoLog(p.Name + " opens a mystery door: " + kind + " (" + Expansion.SurpriseName(plan.Value.Shape) + ") for " + price + " vectors");
             if (kind == MysteryKind.Enemies)  // (owner Nov 20: they sleep in the fog at the layout's sleeper slots, and wake when seen; no burst on opening)
@@ -619,14 +628,14 @@ namespace Arena
             }
         }
 
-        void ReadMysteryDoors(BinaryReader r)
+        void ReadMysteryDoors(BinaryReader r, int roomsFrom)
         {
             var before = new List<MysteryDoor>(MysteryDoors);
             MysteryDoors.Clear();
             int n = r.ReadByte();
             for (int i = 0; i < n; i++)
                 MysteryDoors.Add(new MysteryDoor { X = r.ReadInt16(), Y = r.ReadInt16(), Vertical = r.ReadBoolean(), Price = r.ReadInt16(), Saver = r.ReadInt32() });
-            NoteOpenedDoors(before);
+            NoteOpenedDoors(before, roomsFrom);
         }
 
         /// Host: doors opened this run (the balance numbers, Docs/MysteryDoors.md step 4; not synced).

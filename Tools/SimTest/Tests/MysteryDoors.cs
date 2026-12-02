@@ -54,9 +54,16 @@ static partial class Program
 
         // Paying opens it: the room is built, the payer charged, the door gone, the friend told; the new room's door is at that spot.
         fp.Vectors = cme.Vectors = d0.Price + 5;
+        bool upBefore = g.RoomsUp && cg.RoomsUp;
+        g.LayoutAge = cg.LayoutAge = 50f;
         cg.UseMysteryDoor(false);
         PollBoth(host, client);
         var w1 = g.CurrentWorld;
+        if (upBefore)
+            Check(g.LayoutAge >= 50f && cg.LayoutAge >= 50f, "opening it leaves the rest of the map's walls standing (no wall rise: host " + g.LayoutAge + ", friend " + cg.LayoutAge + ")");
+        Check(g.MysteryOpened.Count == 1 && g.MysteryOpened[0].RoomsFrom == rooms0 && g.MysteryOpened[0].RoomsTo == g.Expanded.Count
+            && cg.MysteryOpened.Count == 1 && cg.MysteryOpened[0].RoomsFrom == rooms0 && cg.MysteryOpened[0].RoomsTo == cg.Expanded.Count,
+            "both note the opening and the rooms it added (the Twin Trace's outline)");
         Check(g.Expanded.Count > rooms0 && fp.Vectors == 5 && g.MysteryDoors.Count == n0 - 1, "paying " + d0.Price + " opens it: a room is built and the payer charged (" + fp.Vectors + " left)");
         Check(w1.Doors.Any(x => x.Pos.CloserThan(d0.Pos, 2f)), "the room's door is where the sealed door was");
         Check(g.Expanded.Skip(rooms0).All(r => (r.Surprise == 0 || RelicGauntlet.Is(r)) && r.Owner == cg.MyId) && g.Expanded[rooms0].Price == d0.Price, "it is a bought room: the payer's, its price on it, not a gift");

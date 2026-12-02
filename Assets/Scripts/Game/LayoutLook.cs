@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
@@ -73,7 +74,9 @@ namespace Arena
                     DrawSolid(s, s.Edge ? 0f : lift, s.Edge, a);
             if (!game.Walled)
                 DrawSolidUnion(SolidUnion.For(d.Solids, true, ref edgeUnion), 0f, true, a);
+            MysteryWallHides(wallHide);  // a mystery room tracing in: its own walls held back (MysteryDoorLook.cs)
             DrawSolidUnion(SolidUnion.For(d.Solids, false, ref wallUnion), lift, false, a);
+            wallHide.Clear();
             if (game.EdgesGated)
                 DrawEdgeGates(d, t, a);
         }
@@ -145,7 +148,12 @@ namespace Arena
                 float x0 = Mathf.Max(f[i], wvX0), y0 = Mathf.Max(f[i + 1] - lift, wvY0);
                 float x1 = Mathf.Min(f[i] + f[i + 2], wvX1), y1 = Mathf.Min(f[i + 1] - lift + f[i + 3], wvY1);
                 if (x1 > x0 && y1 > y0)
-                    SlateSlab(x0, y0, x1 - x0, y1 - y0, a);
+                {
+                    if (wallHide.Count == 0)
+                        SlateSlab(x0, y0, x1 - x0, y1 - y0, a);
+                    else
+                        HiddenSlab(x0, y0, x1, y1, a, 0);
+                }
             }
             UnionOutline(u, lift, 10f, Ink.WithAlpha(WallHoloRim * a));  // (half of it falls inside: the hologram's brighter rim)
             UnionOutline(u, lift, lw + 8f, Ink.WithAlpha(0.10f * a));
@@ -177,8 +185,57 @@ namespace Arena
                 float ext = flat ? e : 0f;
                 if (!WallSeen(Mathf.Min(g[i], g[i + 2]) - ext, Mathf.Min(g[i + 1], g[i + 3]) - lift, Mathf.Max(g[i], g[i + 2]) + ext, Mathf.Max(g[i + 1], g[i + 3]) - lift))
                     continue;
-                Line(new V2(g[i] - ext, g[i + 1] - lift), new V2(g[i + 2] + ext, g[i + 3] - lift), width, c);
+                V2 p0 = new V2(g[i] - ext, g[i + 1] - lift), p1 = new V2(g[i + 2] + ext, g[i + 3] - lift);
+                if (wallHide.Count == 0)
+                    Line(p0, p1, width, c);
+                else
+                    HiddenLine(p0, p1, width, c, 0);
             }
+        }
+
+        /// Wall stretches held back for now (x0, y0, x1, y1, alpha each; MysteryDoorLook.cs): what of a slab or an outline falls in
+        /// one draws at that alpha, the rest as usual. Empty nearly always.
+        readonly List<float> wallHide = new List<float>();
+
+        /// A slab cut by the held-back boxes from `from` on: each part inside one draws at its alpha, the parts outside go on to the next.
+        void HiddenSlab(float x0, float y0, float x1, float y1, float a, int from)
+        {
+            for (int h = from; h < wallHide.Count; h += 5)
+            {
+                float hx0 = Mathf.Max(x0, wallHide[h]), hy0 = Mathf.Max(y0, wallHide[h + 1]), hx1 = Mathf.Min(x1, wallHide[h + 2]), hy1 = Mathf.Min(y1, wallHide[h + 3]);
+                if (hx1 <= hx0 || hy1 <= hy0)
+                    continue;
+                if (wallHide[h + 4] > 0f)
+                    SlateSlab(hx0, hy0, hx1 - hx0, hy1 - hy0, a * wallHide[h + 4]);
+                int next = h + 5;  // the rest: above, below, left and right of the cut
+                if (hy0 > y0) HiddenSlab(x0, y0, x1, hy0, a, next);
+                if (hy1 < y1) HiddenSlab(x0, hy1, x1, y1, a, next);
+                if (hx0 > x0) HiddenSlab(x0, hy0, hx0, hy1, a, next);
+                if (hx1 < x1) HiddenSlab(hx1, hy0, x1, hy1, a, next);
+                return;
+            }
+            SlateSlab(x0, y0, x1 - x0, y1 - y0, a);
+        }
+
+        /// An outline line (flat or upright) cut the same way.
+        void HiddenLine(V2 p0, V2 p1, float width, Rgba c, int from)
+        {
+            bool flat = Mathf.Abs(p0.Y - p1.Y) < 0.01f;
+            float lo = flat ? Mathf.Min(p0.X, p1.X) : Mathf.Min(p0.Y, p1.Y), hi = flat ? Mathf.Max(p0.X, p1.X) : Mathf.Max(p0.Y, p1.Y), at = flat ? p0.Y : p0.X;
+            for (int h = from; h < wallHide.Count; h += 5)
+            {
+                float alo = flat ? wallHide[h] : wallHide[h + 1], ahi = flat ? wallHide[h + 2] : wallHide[h + 3];
+                float blo = flat ? wallHide[h + 1] : wallHide[h], bhi = flat ? wallHide[h + 3] : wallHide[h + 2];
+                if (at < blo || at > bhi || ahi <= lo || alo >= hi)
+                    continue;
+                float clo = Mathf.Max(lo, alo), chi = Mathf.Min(hi, ahi);
+                if (wallHide[h + 4] > 0f)
+                    Line(flat ? new V2(clo, at) : new V2(at, clo), flat ? new V2(chi, at) : new V2(at, chi), width, c.WithAlpha(c.A * wallHide[h + 4]));
+                if (clo > lo) HiddenLine(flat ? new V2(lo, at) : new V2(at, lo), flat ? new V2(clo, at) : new V2(at, clo), width, c, h + 5);
+                if (chi < hi) HiddenLine(flat ? new V2(chi, at) : new V2(at, chi), flat ? new V2(hi, at) : new V2(at, hi), width, c, h + 5);
+                return;
+            }
+            Line(p0, p1, width, c);
         }
 
         void OutlineRect(float x, float y, float w, float h, float width, Rgba c)

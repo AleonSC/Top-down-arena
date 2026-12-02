@@ -909,6 +909,7 @@ namespace Arena
         {
             var rooms = ReadRooms(r);
             var oldMap = new List<ExpansionRoom>(Expanded);  // (a map reset folds the old map away, MapReset.cs)
+            float ageBefore = LayoutAge;
             bool changed = rooms.Count != Expanded.Count, claimsOnly = false;
             for (int i = 0; !changed && i < rooms.Count; i++)
             {
@@ -997,7 +998,9 @@ namespace Arena
             bool hasMark = r.ReadBoolean();
             short markX = r.ReadInt16(), markY = r.ReadInt16();
             EventMark = hasMark ? new V2(markX, markY) : (V2?)null;
-            ReadMysteryDoors(r);
+            ReadMysteryDoors(r, oldMap.Count);
+            if (RoomsUp && MysteryOpened.Exists(rv => rv.At == AnimT))
+                LayoutAge = ageBefore;  // a mystery door opened: only its room traces in (MysteryDoorLook.cs), the rest of the map's walls stay put
             ReadMapNumber(r.ReadByte(), oldMap);  // (MapReset.cs)
             ReadCoreLayout(r.ReadByte());  // (CoreLayouts.cs)
             ReadKeepsake(r);
