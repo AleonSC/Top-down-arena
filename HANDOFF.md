@@ -343,6 +343,10 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Sim cost on a big map (lag):** `run.sh 1 1 breachcrowd [secs] [wave]` (`Tests/BreachCrowd.cs`) plays a Warden breach wave
   with timed spawning on a six-breach map, bots fighting: alive enemies by type and host ms a frame. Enemy steering
   (`SteerDir`, `GoalCosts` in `LayoutRules.cs`) was the cost there; `SolidGrid.cs` keeps its line tests to nearby walls.
+  A map change's corner graph (`GraphFor`, ~1M corner pairs on a grown map) was a 100-250 ms freeze: now a plan with the same
+  corners and walls reuses the last graph (`graphMemo`), a gate plan derives from its base (`AddedWalls`), and a new big map
+  builds `RouteSlice` pairs a tick while steering keeps to the last map (`RoutedLayout`, suite `routebuild`). To find a hitch,
+  wrap `HostTick`'s calls in a scratch copy with Stopwatch sums and print the frames over 20 ms.
 - **GIF clips:** `Tools/Preview/clip.sh <name> <mode> [wave secs players]` keeps the run running after the shot
   (`CLIP=<frames>` in `ShotClip.cs`; `FRAMES=30`, `CLIPSTEP=3` fixed steps a frame = 20 fps, `CLIPHURT=1`), or with
   `VAR=from:to:step` draws one frame per value of a scene's time flag (`CASTT`, `THRUST`, `KDT`, ...). Writes

@@ -90,11 +90,34 @@ namespace Arena
 
         /// A hexagonal crystal standing on `b`: six shaded sides, a six-sided pyramid on top, tilted by `lean`. The ground is drawn
         /// flattened (TombFlat) so it reads as standing up out of the floor.
+        /// The seven spires of a cage, back to front by their ground row (the same for every cage: worked out once).
+        static readonly int[] TombSpireOrder = SpireOrder();
+
+        static int[] SpireOrder()
+        {
+            const int n = 7;
+            int[] order = new int[n];
+            float[] row = new float[n];
+            for (int k = 0; k < n; k++)
+            {
+                order[k] = k;
+                row[k] = k == 0 ? 0f : Mathf.Sin((k - 1) * MathX.Tau / 6f + 0.4f) * 0.95f;
+            }
+            for (int a = 1; a < n; a++)
+                for (int b = a; b > 0 && row[order[b - 1]] > row[order[b]]; b--)
+                {
+                    int tmp = order[b]; order[b] = order[b - 1]; order[b - 1] = tmp;
+                }
+            return order;
+        }
+
+        readonly V2[] tombBase = new V2[6], tombTop = new V2[6];  // TombCrystal's corners (reused: a cast cages a crowd, 7 crystals each)
+
         void TombCrystal(V2 b, float r, float h, float lean, float tip, float tone, float al)
         {
             if (h < 1f || al <= 0.01f)
                 return;
-            V2[] v = new V2[6], tp = new V2[6];
+            V2[] v = tombBase, tp = tombTop;
             for (int i = 0; i < 6; i++)
             {
                 float a = i * MathX.Pi / 3f + MathX.Pi / 6f, ca = Mathf.Cos(a), sa = Mathf.Sin(a);
@@ -309,20 +332,8 @@ namespace Arena
             GlowDisc(pos + new V2(0f, 6f), r * 3.2f, TombMint, 0.22f + 0.12f * pulse);
             Circle(pos, r * 1.1f, new Rgba(0.55f, 0.78f, 1f, 0.3f), 20);  // the enemy, seen through glass
             float shake = left < 0.9f ? Mathf.Sin(t * 80f) * (1f - left / 0.9f) * 1.6f : 0f;
-            // painter order: back to front by each crystal's ground row
             const int n = 7;
-            int[] order = new int[n];
-            float[] row = new float[n];
-            for (int k = 0; k < n; k++)
-            {
-                order[k] = k;
-                row[k] = k == 0 ? 0f : Mathf.Sin((k - 1) * MathX.Tau / 6f + 0.4f) * 0.95f;
-            }
-            for (int a = 1; a < n; a++)
-                for (int b = a; b > 0 && row[order[b - 1]] > row[order[b]]; b--)
-                {
-                    int tmp = order[b]; order[b] = order[b - 1]; order[b - 1] = tmp;
-                }
+            var order = TombSpireOrder;  // painter order: back to front by each crystal's ground row
             float hBase = Mathf.Min(r * 3.8f, 150f);
             for (int oi = 0; oi < n; oi++)
             {
