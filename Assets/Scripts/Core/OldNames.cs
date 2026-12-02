@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Code names renamed to match the game's names (Docs/Glossary.md): profiles, run saves and wave files written
+    /// Code names renamed to match the game's names (Docs/Glossary.md): profiles and run saves written
     /// before still load. Each maps an old enum name to the current one; anything else passes through.
     public static class OldNames
     {
