@@ -728,7 +728,7 @@ namespace Arena
             session.Poll();
             var input = new PlayerInput
             {
-                Move = ViewMove(new V2(Axis(KeyAction.MoveRight) - Axis(KeyAction.MoveLeft), Axis(KeyAction.MoveDown) - Axis(KeyAction.MoveUp))).Normalized(),  // (keys move you on the screen: turned back with the camera, CameraRotate.cs; first person: where you look, FirstPerson.cs)
+                Move = ViewMove(KeysMove()).Normalized(),  // (keys move you on the screen: turned back with the camera, CameraRotate.cs; first person: where you look, FirstPerson.cs)
                 AimAt = MouseArena(),
                 Fire = Keybinds.Held(KeyAction.Fire) && !fireBlocked && !DevTrapPlacing,
                 Ability = wantAbility[0] || Keybinds.Held(KeyAction.Ability1),
@@ -807,6 +807,22 @@ namespace Arena
         }
 
         static float Axis(KeyAction a) => Keybinds.MoveHeld(a) ? 1f : 0f;
+
+        /// The movement keys as a direction. While a double-tapped key is still down it beats its opposite, so holding A
+        /// and double tapping D dodges (and sprints) right instead of the two cancelling out.
+        V2 KeysMove()
+        {
+            float r = Axis(KeyAction.MoveRight), l = Axis(KeyAction.MoveLeft), d = Axis(KeyAction.MoveDown), u = Axis(KeyAction.MoveUp);
+            if (dodgeKey >= 0 && Keybinds.MoveHeld((KeyAction)dodgeKey))
+                switch ((KeyAction)dodgeKey)
+                {
+                    case KeyAction.MoveUp: d = 0f; break;
+                    case KeyAction.MoveDown: u = 0f; break;
+                    case KeyAction.MoveLeft: r = 0f; break;
+                    case KeyAction.MoveRight: l = 0f; break;
+                }
+            return new V2(r - l, d - u);
+        }
 
         /// Esc, unless it just cancelled a rebind (Keybinds.cs).
         static bool EscPressed => Input.GetKeyDown(KeyCode.Escape) && !Keybinds.Busy;
