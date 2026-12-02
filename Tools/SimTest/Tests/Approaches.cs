@@ -341,7 +341,7 @@ static partial class Program
         damaged = hostMe.Hp < hpS;
         Console.WriteLine("  security guard: first lock-on {0:0.00} s, {1} rounds (first {2:0.00} s, 7th ~{3:0.00} s), reloaded from {4:0.00} s to {5:0.00} s ({6:0.00} s), leads {7}, friend sees {8}/{9}",
             firstWindS, shotsS, firstShotS, lastShotS, reloadStart, reloadEnd, reloadEnd - reloadStart, leads, clientSaw, clientPhase);
-        Check(firstWindS > 0f && firstShotS - firstWindS > 0.15f && firstShotS - firstWindS < 0.4f, "a Security Guard locks on (Winding) for about 0.25 s before each round");
+        Check(firstWindS > 0f && Math.Abs(firstShotS - firstWindS - Game.SecurityWindUp) < 0.15f, "a Security Guard locks on (Winding) for about SecurityWindUp (0.4 s) before each round");
         Check(shotsS >= 8 && reloadStart > 0f, "it fires seven rounds, then the magazine runs dry and it reloads");
         Check(reloadEnd - reloadStart > 1.9f && reloadEnd - reloadStart < 2.6f, "the reload takes about 2.2 s");
         Check(!leads, "its rounds are aimed straight at you, never ahead of where you are heading (no lead)");
