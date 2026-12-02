@@ -693,6 +693,7 @@ namespace Arena
                 DrawZombieUnder(e, pos, r, t);  // its spore haze, frenzy streaks and the Crawler's hold (ZombieLook.cs)
             DrawEnemyShadow(e, pos + new V2(0f, lift), r * (1f - lift / 120f));  // EnemyPresenceLook.cs (on the ground under a lifted one)
             col = DrawEnemyUnderlay(e, pos, r, col, spawning, t);
+            float lungeWind = spawning ? -1f : LungeCoil(e, ref pos, ref r, t);  // a lunger coiling back over its wind-up (LungeLaneLook.cs)
             if (Game.IsReaperCult(e.Type) && !pac)
                 DrawCultUnder(e, pos, r, col, spawning, t);  // a tether, a revive's ghost, a lantern's lanes (ReaperCultLook.cs)
             if (pac)
@@ -797,6 +798,8 @@ namespace Arena
                 DrawTombShatter(e, pos, r, t);  // the spires breaking as the freeze ends (GlacialTombLook.cs)
             if (!pac)
                 DrawEnemyDetails(e, pos, r, col, t);
+            if (lungeWind > 0.45f)
+                DrawLungeGlint(e, pos, r, lungeWind);
             if (e.Venomed)
                 DrawVenomOver(e, pos, r, t);  // Poison Dart: the rim, bubbles and the stuck dart (PoisonDartLook.cs)
             DrawJobMarker(e, pos, r);  // JobMarkerLook.cs
