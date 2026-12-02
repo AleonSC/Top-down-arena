@@ -30,7 +30,14 @@ TAIL = '''        };
 
 
 def lit(s):
-    return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\t', '\\t') + '"'
+    out = []
+    for c in s:  # (UiEdits.Escape: control and line-separator characters as \uXXXX, or the literal breaks the build)
+        if c == '\\': out.append('\\\\')
+        elif c == '"': out.append('\\"')
+        elif c == '\t': out.append('\\t')
+        elif ord(c) < 32 or 0x7f <= ord(c) <= 0x9f or c in '\u2028\u2029': out.append('\\u%04x' % ord(c))
+        else: out.append(c)
+    return '"' + ''.join(out) + '"'
 
 
 def render(lines):
