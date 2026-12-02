@@ -10,7 +10,7 @@ namespace Arena
     /// Unlike the Butcher it isn't planted and keeps turning (it isn't in LarderAttacks). Look: Game/WardenLook.cs.
     public partial class Game
     {
-        public const float BatonTrigger = 46f, BatonReach = 80f, BatonHalf = MathX.Pi / 3f, BatonWind = 0.16f, BatonFlash = 0.12f, BatonEvery = 0.32f, BatonDamage = 7f;
+        public const float BatonTrigger = 46f, BatonReach = 80f, BatonHalf = MathX.Pi / 3f, BatonWind = 0.36f, BatonFlash = 0.12f, BatonEvery = 0.24f, BatonDamage = 7f;
         public const byte BatonWinding = 1, BatonActing = 2, BatonWindingBack = 3, BatonActingBack = 4;
 
         sealed class GuardSwingSpecial : SpecialPart

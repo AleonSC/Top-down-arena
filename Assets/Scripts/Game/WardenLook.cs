@@ -388,11 +388,17 @@ namespace Arena
         {
             wind = Game.BatonWindT(e);
             swing = Game.BatonSwingT(e);
-            float side = Game.BatonSide(e), far = Game.BatonHalf + 0.35f;
-            if (swing >= 0f)
-                return e.Facing + side * (far - swing * far * 2f);
-            if (e.LarderStage != Game.LarderIdle)
-                return e.Facing + side * (0.9f + wind * (far - 0.55f));
+            float side = Game.BatonSide(e), far = Game.BatonHalf + 0.35f, back = far + GuardCock;
+            if (swing >= 0f)  // a whip across: fast out of the cocked pose, easing into the follow-through
+            {
+                float ks = GuardSwingEase(swing);
+                return e.Facing + side * (back - ks * (back + far));
+            }
+            if (e.LarderStage != Game.LarderIdle)  // drawn back over the shoulder, trembling once it's cocked
+            {
+                float kw = 1f - (1f - wind) * (1f - wind), shake = wind > 0.6f ? 0.07f * Mathf.Sin(t * 70f + e.Id) * (wind - 0.6f) / 0.4f : 0f;
+                return e.Facing + side * (0.9f + kw * (back - 0.9f)) + shake;
+            }
             // walking: at its side with a bob, cocked toward the side its next swing comes from as you come in range
             float k = GuardReady(e), next = GuardNextSide(e);
             float walk = 0.9f + 0.25f * Mathf.Sin(t * 9f + e.Id), ready = next * (0.9f + 0.25f * k);
@@ -412,7 +418,24 @@ namespace Arena
             return Mathf.Clamp01((Game.BatonReach + GuardWarn - best) / GuardWarn);
         }
 
-        const float GuardWarn = 110f;  // how far beyond its reach the Guard's ready tell starts fading in
+        const float GuardWarn = 110f;
+        /// The swing's easing, shared by the stick and its crescent on the floor: fast out of the cocked pose, slowing into the follow-through.
+        static float GuardSwingEase(float swing) => 1f - (1f - swing) * (1f - swing);
+
+        const float GuardCock = 0.55f;  // how far past its arc's edge the stick is drawn back at the top of the wind-up (rad)
+        const float GuardTwist = 0.42f;  // how far the shoulders turn into the wind-up and through the swing (rad)
+
+        /// How far a Guard's shoulders turn from where it faces: into the side it's winding from, then whipped round to
+        /// the other side by the swing, settling back as it walks on (drawing only).
+        static float GuardBodyTwist(Enemy e, float wind, float swing)
+        {
+            float side = Game.BatonSide(e);
+            if (swing >= 0f)
+                return side * GuardTwist * (1f - 2f * Mathf.Min(1f, swing * 1.6f));
+            if (e.LarderStage != Game.LarderIdle)
+                return side * GuardTwist * (1f - (1f - wind) * (1f - wind));
+            return 0f;
+        }  // how far beyond its reach the Guard's ready tell starts fading in
 
         /// Which side a Guard's next swing comes from: +1 a forehand from its left, -1 a backhand (GuardSwing.cs alternates).
         static float GuardNextSide(Enemy e) => e.MawSide == 1 ? -1f : 1f;
@@ -433,7 +456,7 @@ namespace Arena
                 }
                 V2 pos = e.Disp;
                 float half = Game.BatonHalf, R = Game.BatonReach, side = Game.BatonSide(e);
-                float swing = Game.BatonSwingT(e);
+                float raw = Game.BatonSwingT(e), swing = raw < 0f ? raw : GuardSwingEase(raw);
                 if (swing < 0f)
                 {
                     float w = Game.BatonWindT(e);
