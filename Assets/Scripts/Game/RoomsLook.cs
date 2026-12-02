@@ -23,29 +23,33 @@ namespace Arena
 
         /// A room's floor grid: a grid piece's cells each get their own (owner Dec 1: CellLayouts.Square px squares from Inset in off the
         /// lattice lines, so the walls stand in the gutter between cells and never across a square); anything else the world's 50 px grid.
+        /// Lattice cells' floors (a grid piece's, or the core's two): each cell's own CellLayouts.Square grid from Inset in off its lattice
+        /// lines, drawn over the whole cell (owner Dec 2: the pattern runs on over the gutters, so an open seam between two cells, or
+        /// the core's middle, shows a half-square strip of floor between their grids instead of a bare band).
+        void DrawCellFloors(System.Collections.Generic.IEnumerable<V2> origins, Rgba grid)
+        {
+            FloorStep = FloorStepY = CellLayouts.Square;
+            foreach (var o in origins)
+            {
+                V2 lo = o, hi = new V2(o.X + Expansion.GridCell, o.Y + Expansion.GridCell);
+                if (WallSeen(lo.X, lo.Y, hi.X, hi.Y))
+                    DrawFloorGrid(lo, hi, new V2(o.X + CellLayouts.Inset, o.Y + CellLayouts.Inset), grid);
+            }
+            FloorStep = FloorStepY = RoomTraps.Tile;
+        }
+
         void DrawRoomFloor(RoomArea a, ExpansionRoom? room, Rgba grid)
         {
             if (game.HasGridCore && (a.Hub || room.HasValue && Expansion.IsGridCore(room.Value)))  // a Grid run's core: one grid inside its outer walls (the hub draws it, its side rooms nothing)
             {
                 if (!a.Hub)
                     return;
-                V2 lo = CoreLayouts.InnerMin, hi = CoreLayouts.InnerMax;
-                FloorStep = CoreLayouts.SquareW;
-                FloorStepY = CoreLayouts.SquareH;
-                DrawFloorGrid(lo, hi, lo, grid);
-                FloorStep = FloorStepY = RoomTraps.Tile;
+                DrawCellFloors(CellLayouts.CellOrigins(new ExpansionRoom { X = Expansion.GridX0, Y = Expansion.GridY0, W = CoreLayouts.WorldW, H = CoreLayouts.WorldH }), grid);
                 return;
             }
             if (room.HasValue && CellLayouts.OnLattice(room.Value) && !Expansion.IsGridCore(room.Value))
             {
-                FloorStep = FloorStepY = CellLayouts.Square;
-                foreach (var o in CellLayouts.CellOrigins(room.Value))
-                {
-                    V2 lo = new V2(o.X + CellLayouts.Inset, o.Y + CellLayouts.Inset), hi = new V2(o.X + Expansion.GridCell - CellLayouts.Inset, o.Y + Expansion.GridCell - CellLayouts.Inset);
-                    if (WallSeen(lo.X, lo.Y, hi.X, hi.Y))
-                        DrawFloorGrid(lo, hi, lo, grid);
-                }
-                FloorStep = FloorStepY = RoomTraps.Tile;
+                DrawCellFloors(CellLayouts.CellOrigins(room.Value), grid);
                 return;
             }
             DrawFloorGrid(a.Min, a.Max, new V2(Mathf.Ceil(a.Min.X / FloorStep) * FloorStep, Mathf.Ceil(a.Min.Y / FloorStep) * FloorStep), grid);
