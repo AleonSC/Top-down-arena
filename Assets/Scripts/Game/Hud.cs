@@ -184,7 +184,7 @@ namespace Arena
                         break;
                     }
                     if (ExpandChipUp && !pauseUp && !WaveBoxUp(me))
-                        DrawExpandChip(me);  // an optional room offer when the wave box isn't up (its tabs / minimized strip carry Build otherwise; ExpansionUi.cs)
+                        DrawExpandChip(me);  // an optional room offer when the wave box isn't up (its card, report and top-left chip carry Build otherwise; ExpansionUi.cs)
                     if (ExpandWindowUp && !tabHeld)
                     {
                         if (!pauseUp)
@@ -225,10 +225,11 @@ namespace Arena
                         break;  // a run launching: GET READY waits until the players have landed (LaunchIntro.cs)
                     if (game.ChallengePhase == RoomPhase.Portal)
                         break;  // a portal is open: its own call instead (ChallengeLook.cs)
-                    if (DrawWaveCleared(me, sub))  // the squad tally with Ready and Auto-ready (WaveClearedUi.cs)
+                    if (DrawWaveCleared(me, sub))  // the WAVE CLEARED banner and card, the chip, or the full report (WaveClearedCard.cs, WaveClearedUi.cs)
                     {
-                        if (!wcMin)
-                            BreakLook(me, () => DrawNewEnemyChips(WcY + WcH + 6f, FxCalm ? 1f : Mathf.Clamp01((Time.unscaledTime - wcBorn - 0.2f) / 0.3f)));  // what the next wave brings that you haven't met (NewEnemyChips.cs)
+                        float cy, ca;
+                        if (!wcMin && WcEnemyChipsAt(out cy, out ca))
+                            BreakLook(me, () => DrawNewEnemyChips(cy, ca));  // what the next wave brings that you haven't met (NewEnemyChips.cs), under the card or the report
                         break;
                     }
                     DrawBanner(game.Wave == 0 ? "GET READY" : game.BossNow ? "BOSS CLEARED" : "WAVE " + game.ShownWave + " CLEARED", sub, game.BossNow ? CrtStyle.Gold : Ui.Accent);

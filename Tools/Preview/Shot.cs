@@ -1139,9 +1139,13 @@ static partial class Shot {
       float wct = Environment.GetEnvironmentVariable("WCT") != null ? float.Parse(Environment.GetEnvironmentVariable("WCT"), System.Globalization.CultureInfo.InvariantCulture) : 1f;
       if (Time.unscaledTime < 5f) Time.unscaledTime = 5f;  // (a negative birth time reads as "not up yet")
       set("wcBorn", Time.unscaledTime - wct); set("wcWave", wg.Wave);
-      if (Environment.GetEnvironmentVariable("WCSTEP") != null) set("wcStep", int.Parse(Environment.GetEnvironmentVariable("WCSTEP")));  // WCSTEP=0|2: the Results or Next wave tab (Next wave needs EXPANDVOTE=<rooms> EXPANDCHIP=1)
-      if (Environment.GetEnvironmentVariable("WCMIN") != null) set("wcMin", true);  // WCMIN=1: minimized to the strip at the top
-      if (Environment.GetEnvironmentVariable("WCCHESTS") != null) {  // WCCHESTS=<n>: n unopened chests round the map for the Chests tab (WCSTEP=3; Docs/RoundFlow.md step 5); WCGOLD=<g> your gold
+      // WCINTRO=<seconds>: that long since the WAVE CLEARED banner began (0.3-2.2 the banner, 2.2-2.75 the dock, then the card's keys); done by default.
+      float wcin = Environment.GetEnvironmentVariable("WCINTRO") != null ? float.Parse(Environment.GetEnvironmentVariable("WCINTRO"), System.Globalization.CultureInfo.InvariantCulture) : 10f;
+      set("wcIntroWave", wg.Wave); set("wcIntroAt", Time.unscaledTime - wcin);
+      if (Environment.GetEnvironmentVariable("WCREPORT") != null || Environment.GetEnvironmentVariable("WCSTEP") != null) set("wcReport", true);  // WCREPORT=1: the full wave report (the card's Wave report key)
+      if (Environment.GetEnvironmentVariable("WCSTEP") != null) set("wcStep", int.Parse(Environment.GetEnvironmentVariable("WCSTEP")));  // WCSTEP=0|2: the report's Results or Next wave tab (Next wave needs EXPANDVOTE=<rooms> EXPANDCHIP=1)
+      if (Environment.GetEnvironmentVariable("WCMIN") != null) { set("wcMin", true); set("wcMinWas", true); }  // WCMIN=1: minimized to the chip in the top-left corner
+      if (Environment.GetEnvironmentVariable("WCCHESTS") != null) {  // WCCHESTS=<n>: n unopened chests round the map for the report's Chests tab (WCSTEP=3; Docs/RoundFlow.md step 5); WCGOLD=<g> your gold
         var ckinds = new[] { ChestKind.Upgrade, ChestKind.Gold, ChestKind.Buildable, ChestKind.Piece, ChestKind.Upgrade, ChestKind.Gold };
         var cspots = new[] { new V2(1750f, 200f), new V2(150f, 1100f), new V2(1700f, 1150f), new V2(-250f, 300f), new V2(900f, -250f), new V2(1850f, 650f) };
         int cn = int.Parse(Environment.GetEnvironmentVariable("WCCHESTS"));

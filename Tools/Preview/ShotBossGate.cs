@@ -4,7 +4,7 @@ using Arena;
 // GATE=<fill 0-1>: the boss gate (Core/BossGate.cs, Game/BossGateLook.cs) in the hub in the break after wave 10, the
 // arena empty. GATEIN=<n>: that many players standing in it (default 1). GATEAGE=<s>: seconds since it opened (default 5).
 // GATEBOSS=<EnemyType>: a Quick Play whose boss after wave 10 is that one (the gate's tint). Use with mode hud and 3 players;
-// GATEIN=0 ZOOM=2: the gate off screen, its arrow at the edge. HUD: the wave box's gate bar; WCMIN=1 for the strip.
+// GATEIN=0 ZOOM=2: the gate off screen, its arrow at the edge. HUD: the wave box's gate bar; WCMIN=1 for the top-left chip.
 static partial class Shot {
   static void BossGateScene() {
     string gs = Environment.GetEnvironmentVariable("GATE");
