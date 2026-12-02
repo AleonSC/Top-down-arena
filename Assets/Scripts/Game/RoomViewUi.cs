@@ -9,6 +9,8 @@ namespace Arena
     public partial class ArenaApp
     {
         int cedShape, cedOrient, cedPosX, cedPosY;  // the shape, its turn / mirror, and the lattice cell of its top-left corner (the roll is seeded from the place)
+        string cedHereName = "";  // THIS ROOM loaded a surprise room here: its name, until the shape, turn or spot changes
+        int cedHereKey;
 
         void CedDrawTurned(Rect r, CellLayouts.Turned t)
         {
@@ -56,6 +58,12 @@ namespace Arena
             if (DkKey(mv[2], "^", Ui.Neutral, false, 12)) cedPosY--;
             if (DkKey(mv[3], "v", Ui.Neutral, false, 12)) cedPosY++;
             Ui.Label(col.Next(18f), "lattice cell " + cedPosX + ", " + cedPosY, 10, Ui.Muted);
+            int hereKey = ((cedShape * 31 + cedOrient) * 977 + cedPosX) * 977 + cedPosY;
+            if (cedHereName.Length > 0 && cedHereKey != hereKey && cedHereKey != 0)
+                cedHereName = "";
+            cedHereKey = cedHereName.Length > 0 ? hereKey : 0;
+            if (cedHereName.Length > 0)
+                Ui.Label(col.Next(18f), cedHereName, 11, CrtStyle.Gold);
             col.Space(4f);
 
             // The plans, as the game rolls them for this piece at this spot

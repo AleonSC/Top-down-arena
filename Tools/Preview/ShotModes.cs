@@ -709,6 +709,7 @@ static partial class Shot {
       typeof(ArenaApp).GetField("cedIndex", f2).SetValue(app, ci);
       foreach (var kv in new[] { "CEDTAB:cedTab", "CEDSHAPE:cedShape", "CEDORIENT:cedOrient", "CEDX:cedPosX", "CEDY:cedPosY" })
       { var pr = kv.Split(':'); var v = Environment.GetEnvironmentVariable(pr[0]); if (v != null) typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, int.Parse(v)); }
+      if (Environment.GetEnvironmentVariable("CEDHERE") != null) typeof(ArenaApp).GetField("cedHereName", f2).SetValue(app, Environment.GetEnvironmentVariable("CEDHERE"));  // THIS ROOM's surprise room name (CEDHERE="Ring (surprise room)")
       if (Environment.GetEnvironmentVariable("COREID") != null) typeof(ArenaApp).GetField("coreIndex", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("COREID")));
       if (Environment.GetEnvironmentVariable("HUBID") != null) typeof(ArenaApp).GetField("hubId", f2).SetValue(app, (LayoutId)int.Parse(Environment.GetEnvironmentVariable("HUBID")));
       if (Environment.GetEnvironmentVariable("CEDTOOL") != null) typeof(ArenaApp).GetField("cedTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CellTool", f2), int.Parse(Environment.GetEnvironmentVariable("CEDTOOL"))));

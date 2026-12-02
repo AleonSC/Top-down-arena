@@ -486,6 +486,8 @@ namespace Arena
                     cedOrient = at.Orient;
                     cedPosX = at.X;
                     cedPosY = at.Y;
+                    cedHereName = at.Surprise.Length > 0 ? at.Surprise + " (surprise room)" : "";
+                    cedHereKey = 0;
                 }
                 if (cedTab == 1 && at.HasPiece)
                     return;  // (the room view already shows the piece: stay on it)
@@ -495,7 +497,7 @@ namespace Arena
                 cedSel = -1;
                 cedUndo.Clear();
                 cedTab = 0;
-                cedNote = "This cell: " + CellLayouts.All[cedIndex].Name + (cedRot > 0 ? ", turned " + cedRot * 90 + "°" : "") + (at.Plan.Variant > 0 ? " (variant " + at.Plan.Variant + ")" : "") + ".";
+                cedNote = (at.Surprise.Length > 0 ? at.Surprise + " surprise room. " : "") + "This cell: " + CellLayouts.All[cedIndex].Name + (cedRot > 0 ? ", turned " + cedRot * 90 + "°" : "") + (at.Plan.Variant > 0 ? " (variant " + at.Plan.Variant + ")" : "") + ".";
                 return;
             }
             if (at.Kind == Game.DevRoomKind.Core)

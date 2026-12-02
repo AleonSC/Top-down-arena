@@ -51,6 +51,27 @@ static partial class Program
             && Expansion.PieceShapeOrients(PieceShape.Domino)[here.Orient].Any(c => here.X + c[0] == hx && here.Y + c[1] == hy),
             "THIS ROOM finds the cell you stand in, its plan and the piece it belongs to (" + here.Kind + " " + here.Why + ")");
         CellLayouts.ClearForced();
+        // THIS ROOM in a surprise room: every cell of it finds the whole room as its piece shape, and its name
+        bool sAll = true;
+        string sInfo = "";
+        foreach (SurpriseShape ss in new[] { SurpriseShape.Ring, SurpriseShape.Cross, SurpriseShape.LHall, SurpriseShape.THall, SurpriseShape.Chamfer, SurpriseShape.LongHall, SurpriseShape.Medium, SurpriseShape.Tiny })
+        {
+            var sp = Expansion.SurpriseFor(7, g.Wave, g.Expanded, ss, out string swhy);
+            if (!sp.HasValue) { sAll = false; sInfo += " no " + ss; continue; }
+            int b0 = g.Expanded.Count;
+            g.Expanded.AddRange(sp.Value.Rooms);
+            for (int k = b0; k < g.Expanded.Count; k++)
+            {
+                var q = g.Expanded[k];
+                me.Pos = new V2(q.X + 450f, q.Y + 450f);
+                var h2 = g.DevRoomHere();
+                bool ok = h2.Kind == Game.DevRoomKind.Cell && h2.HasPiece && h2.Shape == Expansion.PieceShapeOfSurprise(ss) && h2.Surprise == Expansion.SurpriseName(ss);
+                sAll &= ok;
+                if (!ok) sInfo += " " + ss + "->" + h2.Kind + "/" + h2.Shape + "/" + h2.Surprise;
+            }
+            g.Expanded.RemoveRange(b0, g.Expanded.Count - b0);
+        }
+        Check(sAll, "THIS ROOM in a surprise room finds its whole piece and its name (" + sInfo + ")");
 
         // a layout's set chest and laser (Cell Editor): TEST builds the cell with that chest in its middle, and the laser hurts whoever stands in it
         {

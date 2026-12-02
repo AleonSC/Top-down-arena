@@ -92,6 +92,7 @@ namespace Arena
             public PieceShape Shape;           // Cell: the piece it belongs to, as the room view shows it (HasPiece)
             public int Orient, X, Y;           // (its turn and the lattice cell of its top-left corner)
             public bool HasPiece;
+            public string Surprise;            // a surprise room's name ("Ring", "Long Hall", ...; mystery door rooms too), or ""
             public CoreLayoutId Core;
             public LayoutId Hub;
             public string Why;                 // Kind None: why not
@@ -100,7 +101,7 @@ namespace Arena
         /// The room your player stands in, for the Cell Editor: a grid piece's cell (its plan and piece), the Grid core (its floor plan) or the hub (its floor plan). Any machine, reads only.
         public DevRoomSpot DevRoomHere()
         {
-            var r = new DevRoomSpot { Why = "" };
+            var r = new DevRoomSpot { Why = "", Surprise = "" };
             if (State == MatchState.Idle || Me == null)
             {
                 r.Why = "Start a run first, then open the editor from F1.";
@@ -144,6 +145,7 @@ namespace Arena
                 return r;
             }
             r.Kind = DevRoomKind.Cell;
+            r.Surprise = Expanded[idx].Surprise > 0 ? Expansion.SurpriseName((SurpriseShape)(Expanded[idx].Surprise - 1)) : "";
 
             // the piece: its lattice cells, matched against every shape's turns
             var cells = new List<int[]>();
