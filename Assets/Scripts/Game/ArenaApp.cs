@@ -245,6 +245,7 @@ namespace Arena
         void Update()
         {
             PerfUpdateBegin();  // F3: the performance recorder takes the frame that just ended (PerfReportUi.cs)
+            game.InterpolateMe((Time.time - Time.fixedTime) / Time.fixedDeltaTime);  // you, drawn between the game's 60 ticks a second (Game.MeTickFrom)
             TickFrameSystems();
             TickDesk();  // the 3D desk behind the menus (DeskScene.cs)
             var me = game.Me;
