@@ -543,6 +543,7 @@ static partial class Shot {
         if (eq != null && Expertise.Skin(eq) != null) pf.EquipSkin(Expertise.Skin(eq).Weapon, eq);
       }
       if (Environment.GetEnvironmentVariable("SKINDROP") != null) set("skinDrop", int.Parse(Environment.GetEnvironmentVariable("SKINDROP")));  // SKINDROP=0|1|2: the class, role or weapon dropdown open
+      if (Environment.GetEnvironmentVariable("HGLOOK") != null) set("hangarLook", int.Parse(Environment.GetEnvironmentVariable("HGLOOK")));  // HGLOOK=1: the calmer Hangar layout (ProfileHangarB.cs)
       var secEnv = Environment.GetEnvironmentVariable("SECTION");
       if (secEnv != null) { int sec = int.Parse(secEnv); set("settingsGroup", sec); set("settingsShown", sec); set("recordsSection", sec); set("cosmeticsSection", sec); set("rankSection", sec); set("unlocksSection", sec); set("howToTopic", sec); }
       if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);  // Reduced effects (calm CRT)

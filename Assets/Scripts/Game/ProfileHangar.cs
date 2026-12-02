@@ -26,6 +26,11 @@ namespace Arena
             int rank = p.RankNow;
             var ev = Event.current;
             var m = ev.mousePosition;
+            if (hangarLook != 0 && cosmeticsSection != SkinSection)
+            {
+                DrawHangarPageB(page, p, t, calm);  // ProfileHangarB.cs
+                return;
+            }
             if (cosmeticsSection == SkinSection)
             {
                 DrawHangarSkin(p, t, calm);  // the Weapon skin slot: its own stage, card and chooser
