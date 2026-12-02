@@ -258,8 +258,6 @@ namespace Arena
                     DrawPickedCardLook(r);
             }
             Ui.Alpha = a0;
-            float y = y0 + ((n + 1) / 2) * (ch + gap);
-            Ui.Label(new Rect(area.x, y, area.width, 30f), "+1 piece each round. More from bosses, chests, the Black Market and the Builder Shop.", 10, Ui.Muted, TextAnchor.UpperLeft, true, true);
         }
     
         // --- The map's lattice and the placing effect (owner Nov 18: grid C, effect C) --------------------------------------------
