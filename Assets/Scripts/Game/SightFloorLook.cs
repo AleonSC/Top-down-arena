@@ -40,9 +40,11 @@ namespace Arena
         /// The floor's tile texture alone (the Grid pattern draws it under its bending lines, owner Dec 2): the Sight
         /// floor's unlit tiles. With `bend`, a tile near a bend (a player or a ripple ring, BendZone) is drawn with its
         /// corners moved with the floor (FloorWarp, so rigid by walls); the rest are plain rectangles.
-        void DrawFloorTiles(V2 lo, V2 hi, V2 first, Rgba grid, bool bend)
+        void DrawFloorTiles(V2 lo, V2 hi, V2 first, Rgba grid, bool bend, bool glow = false)
         {
-            var off = new Rgba(grid.R, grid.G, grid.B, 1f).WithAlpha(Mathf.Min(0.2f, grid.A * 1.6f));
+            var ink = new Rgba(grid.R, grid.G, grid.B, 1f);
+            var off = ink.WithAlpha(Mathf.Min(0.2f, grid.A * 1.6f));
+            var sight = glow ? SightFloorGrid() : null;
             float tw = FloorStep / 2f, th = FloorStepY / 2f, halfW = tw / 2f, halfH = th / 2f, g = SightGap / 2f;
             float sx = first.X + Mathf.Floor((lo.X - first.X) / tw) * tw, sy = first.Y + Mathf.Floor((lo.Y - first.Y) / th) * th;
             for (float tx = sx; tx < hi.X; tx += tw)
@@ -55,10 +57,29 @@ namespace Arena
                     float x1 = Mathf.Min(hi.X, tx + tw - g), y1 = Mathf.Min(hi.Y, ty + th - g);
                     if (FloorTileOnHole(cx, cy, Mathf.Min(halfW, halfH)))
                         continue;  // (on a trap or pit)
-                    if (bend && NearBend(x0, y0, x1, y1))
-                        Quad(FloorWarp(x0, y0), FloorWarp(x1, y0), FloorWarp(x1, y1), FloorWarp(x0, y1), off);
-                    else
-                        FillRect(x0, y0, x1 - x0, y1 - y0, off);
+                    bool warp = bend && NearBend(x0, y0, x1, y1);
+                    V2 a = warp ? FloorWarp(x0, y0) : new V2(x0, y0), b = warp ? FloorWarp(x1, y0) : new V2(x1, y0);
+                    V2 c = warp ? FloorWarp(x1, y1) : new V2(x1, y1), d = warp ? FloorWarp(x0, y1) : new V2(x0, y1);
+                    Quad(a, b, c, d, off);
+                    if (!glow)
+                        continue;
+                    // the slight glow under each player (the Sight floor's light without its core, owner Dec 2)
+                    float lit = 0f;
+                    Rgba pcol = off;
+                    V2 at = new V2(cx, cy);
+                    foreach (var f in floorPulls)
+                    {
+                        float dx = cx - f.Pos.X, dy = cy - f.Pos.Y;
+                        if (dx * dx + dy * dy >= SightReach * SightReach)
+                            continue;
+                        float v = SightFade(1f - Mathf.Sqrt(dx * dx + dy * dy) / SightReach);
+                        if (v <= lit || (sight != null && sight.Blocks(f.Pos, at, 0f)))
+                            continue;
+                        lit = v;
+                        pcol = f.Col;
+                    }
+                    if (lit > 0f)
+                        Quad(a, b, c, d, ink.Mix(pcol, 0.55f).WithAlpha(lit * 0.16f));
                 }
         }
 

@@ -372,7 +372,7 @@ namespace Arena
                 return;
             }
             if (Juicy)
-                DrawFloorTiles(lo, hi, first, grid, bend || warpAll);  // (the tile texture under the lines, SightFloorLook.cs)
+                DrawFloorTiles(lo, hi, first, grid, bend || warpAll, true);  // (the tile texture under the lines, SightFloorLook.cs)
             GatherFloorCuts();
             for (float x = first.X; x <= hi.X + 0.5f; x += FloorStep)
                 FloorLineCut(true, x, lo.Y, hi.Y, warpAll, bend, reach, grid);
