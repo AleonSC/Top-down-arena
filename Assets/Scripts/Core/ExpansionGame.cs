@@ -353,8 +353,7 @@ namespace Arena
                 return;
             }
             Expanded.AddRange(pick.Value.Rooms);
-            expWorld = null;
-            LayoutAge = 0f;
+            expWorld = null;  // (no LayoutAge reset: the map's walls stay put; RaiseRoomsNow resets it if the world first goes up)
             RaiseRoomsNow();
             NoteSurprise(pick.Value.Rooms[0].Surprise);
             Sounds.Add(Sfx.Pick);
@@ -601,7 +600,6 @@ namespace Arena
             Links.RemoveAt(at);
             p.Stash[(int)BuildKind.Teleporter]++;
             expWorld = null;
-            LayoutAge = 0f;
             RaiseRoomsNow();
             DoLog("portal pair dismantled by " + p.Name + " (back to their stash)");
             Sounds.Add(Sfx.Pick);
@@ -638,9 +636,8 @@ namespace Arena
                 Expanded.AddRange(legs);  // (a drawn outline's other pieces, right after the first)
                 DoLog((legs.Count > 0 ? "drawn room of " + (legs.Count + 1) + " boxes" : "room") + " built: " + room.W + " x " + room.H + " by " + Players[pick].Name + " for " + room.Price + " vectors");
             }
-            expWorld = null;
-            LayoutAge = 0f;  // the new walls rise
-            RaiseRoomsNow();  // (the first room: the world goes up now, Rooms.cs)
+            expWorld = null;  // (no LayoutAge reset: the rest of the map's walls stay put)
+            RaiseRoomsNow();  // (the first room: the world goes up now and its walls rise, Rooms.cs)
             TickNodes();  // a chest node this room encloses gets its chest now, not at the next wave's first tick
             Sounds.Add(Sfx.Pick);
         }
@@ -909,6 +906,7 @@ namespace Arena
         {
             var rooms = ReadRooms(r);
             var oldMap = new List<ExpansionRoom>(Expanded);  // (a map reset folds the old map away, MapReset.cs)
+            float ageBefore = LayoutAge;
             bool changed = rooms.Count != Expanded.Count, claimsOnly = false;
             for (int i = 0; !changed && i < rooms.Count; i++)
             {
@@ -997,7 +995,9 @@ namespace Arena
             bool hasMark = r.ReadBoolean();
             short markX = r.ReadInt16(), markY = r.ReadInt16();
             EventMark = hasMark ? new V2(markX, markY) : (V2?)null;
-            ReadMysteryDoors(r);
+            ReadMysteryDoors(r, oldMap.Count);
+            if (RoomsUp)
+                LayoutAge = ageBefore;  // a room built, a door opened, a portal or node changed: the map's walls stay put (only a map reset or a new core layout, read next, raises them again)
             ReadMapNumber(r.ReadByte(), oldMap);  // (MapReset.cs)
             ReadCoreLayout(r.ReadByte());  // (CoreLayouts.cs)
             ReadKeepsake(r);

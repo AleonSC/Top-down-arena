@@ -3578,7 +3578,7 @@ static partial class Shot {
         if (mop != null && xg.MysteryDoors.Count > 0) {
           var md0 = xg.MysteryDoors[0]; Player opener = null; foreach (var pq in xg.Players.Values) { opener = pq; break; } opener.Pos = opener.Disp = md0.Pos; opener.Vectors = 999;
           typeof(Game).GetMethod("OpenMysteryDoor", mfl).Invoke(xg, new object[] { opener, 0 });
-          xg.MysteryOpened.Clear(); xg.MysteryOpened.Add(new System.Collections.Generic.KeyValuePair<MysteryDoor, float>(md0, xg.AnimT - float.Parse(mop, System.Globalization.CultureInfo.InvariantCulture)));
+          { float mage = float.Parse(mop, System.Globalization.CultureInfo.InvariantCulture); var rv0 = xg.MysteryOpened.Count > 0 ? xg.MysteryOpened[0] : new MysteryReveal { Door = md0 }; rv0.At = xg.AnimT - mage; xg.MysteryOpened.Clear(); xg.MysteryOpened.Add(rv0); }
           V2 into0 = md0.Vertical ? new V2(1f, 0f) : new V2(0f, 1f); if (xg.CurrentWorld.AreaAt(md0.Pos - into0 * 60f) < 0) into0 = into0 * -1f;
           int oi = 0; foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = md0.Pos - into0 * (110f + 60f * oi); oi++; }
         }

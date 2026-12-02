@@ -141,7 +141,8 @@ namespace Arena
                     continue;
                 var tint = a.Surprise > 0 ? SurpriseInk(a.Surprise).WithAlpha(0.06f) : a.Floating || TinyService(a) ? KindInk(a.Kind, a.Floor).WithAlpha(a.Sealed ? 0.05f : 0.08f) : a.Owner != 0 && a.Kind == RoomKind.Combat ? OwnerInk(a.Owner).WithAlpha(0.06f) : a.Kind == RoomKind.Shop ? ShopTint : a.Kind == RoomKind.Builder ? BuilderInk.WithAlpha(0.07f) : a.Kind == RoomKind.Floor ? Paths.Get(a.Floor).Accent.WithAlpha(0.07f)
                     : a.Hall ? HallTint : OpenRoomTint;
-                FillRect(a.Min.X, a.Min.Y, a.Size.X, a.Size.Y, tint);
+                float fin = MysteryFloorIn(i);  // (a mystery room tracing in: its floor fades in with the trace, MysteryDoorLook.cs)
+                FillRect(a.Min.X, a.Min.Y, a.Size.X, a.Size.Y, tint.WithAlpha(tint.A * fin));
                 if (a.Surprise > 0)  // a surprise room: gold build-in and rim (SurpriseLook.cs)
                     DrawSurpriseRoom(wd, i, a);
                 if (IsKept(i))  // the room kept through the map reset: gold build-in and rim (MapResetLook.cs)
@@ -152,7 +153,7 @@ namespace Arena
                     DrawFloatingMark(a);
                 if (a.Owner != 0)  // a room somebody drew: a thin line of their colour just inside its walls
                 {
-                    var oi = OwnerInk(a.Owner).WithAlpha(0.35f);
+                    var oi = OwnerInk(a.Owner).WithAlpha(0.35f * fin);
                     foreach (var seg in wd.Rim(i, 18f))  // (a drawn outline's or bent hallway's boxes: round the whole room, not across its seams)
                         RimLineCut(wd, seg[0], seg[1], 2f, oi);  // (not across a doorway)
                 }
@@ -173,7 +174,7 @@ namespace Arena
                 {
                     var a = wd.Areas[ai];
                     if (WallSeen(a.Min.X, a.Min.Y, a.Max.X, a.Max.Y))
-                        DrawRoomFloor(a, ai > 0 && ai <= game.Expanded.Count ? game.Expanded[ai - 1] : (ExpansionRoom?)null, grid);
+                        DrawRoomFloor(a, ai > 0 && ai <= game.Expanded.Count ? game.Expanded[ai - 1] : (ExpansionRoom?)null, grid.WithAlpha(grid.A * MysteryFloorIn(ai)));
                 }
             }
             else

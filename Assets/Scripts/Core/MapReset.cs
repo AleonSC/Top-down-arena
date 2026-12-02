@@ -160,6 +160,7 @@ namespace Arena
             if (n == MapNumber + 1)  // (a reset; a joiner mid-run jumps further and gets no banner)
             {
                 MapResetAge = 0f;
+                LayoutAge = 0f;  // (the new map's walls rise; ReadExpandState keeps them still for any other change)
                 FoldRooms.Clear();
                 FoldRooms.AddRange(before);
             }
