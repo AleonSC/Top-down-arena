@@ -2,20 +2,21 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The between-waves screens (the Wave cleared report, its strip, the build map) in the lobby's look: a grey screen in your role's
-    /// colour (CrtStyle.Accent, as LobbyUi.cs sets it), the lobby's panels and folder tabs, and its sans text in place of the pixel font
-    /// (`HudCrt` and `BreakTitle` draw sans while `breakSans` is on).
+    /// The in-run screens (the Wave cleared report, its strip, the build map, the pause menu and its windows, the Tab screen, the
+    /// results) in the Game Mode screen's look: a grey screen in the run's mode colour (CrtStyle.Accent, the colour of that mode's
+    /// Game Mode page: `ModeColor`), the lobby's panels and folder tabs, and its sans text in place of the pixel font (`HudCrt` and
+    /// `BreakTitle` draw sans while `breakSans` is on).
     public partial class ArenaApp
     {
         bool breakSans;  // HudCrt draws the lobby's bold sans (sizes given for the pixel font, scaled to match)
 
-        /// Draws `draw` as a lobby screen: your role's colour as the one accent, sans text.
+        /// Draws `draw` as a Game Mode screen: the run's mode colour as the one accent, sans text.
         void BreakLook(Player me, System.Action draw)
         {
             var oldAccent = CrtStyle.Accent;
             bool oldSans = breakSans;
-            if (me != null)
-                CrtStyle.Accent = Defs.Get(me.Role).Color.ToColor();
+            if (game != null)
+                CrtStyle.Accent = ModeColor(game.Mode);
             breakSans = true;
             try
             {

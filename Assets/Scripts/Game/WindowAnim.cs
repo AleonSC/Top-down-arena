@@ -193,7 +193,7 @@ namespace Arena
             docking = true;
             var oldAccent = CrtStyle.Accent;
             deskLook = DeskLookWanted;  // with the 3D desk: the desk menu's blue look (DeskMenuLook.cs)
-            CrtStyle.Accent = deskLook ? (Color?)null : ModeColor();  // else a grey screen in the mode's colour, like the Game Mode screen (ModeScreenUi.cs)
+            CrtStyle.Accent = deskLook ? (Color?)null : game != null ? ModeColor(game.Mode) : ModeColor();  // else a grey screen in the run's mode colour, like the Game Mode screen (ModeScreenUi.cs)
             try { DrawPauseWindow(); }
             finally { CrtStyle.Accent = oldAccent; deskLook = false; }
             docking = false;

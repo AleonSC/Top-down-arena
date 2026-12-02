@@ -35,9 +35,12 @@ namespace Arena
         }
 
         /// The session's mode in its page's colour.
-        Color ModeColor()
+        Color ModeColor() => ModeColor(session.Mode);
+
+        /// A mode in its Game Mode page's colour (the in-run screens use the run's: BreakLook.cs).
+        static Color ModeColor(GameMode mode)
         {
-            switch (session.Mode)
+            switch (mode)
             {
                 case GameMode.Quick: return QuickColor;  // each page's own colour (QuickPlayUi.cs, CampaignUi.cs, ...)
                 case GameMode.Hunt: return HuntColor;
