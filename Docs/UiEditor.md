@@ -30,7 +30,8 @@ text with live tokens, an optional action and a show-when rule. Drawn after the 
 `Dk...` widgets, so they look like the rest of the game.
 
 **The file.** `UiEdits.txt` beside `CellLayoutEdits.txt` (project folder in the editor, `persistentDataPath` in a build),
-one line per tunable or element, loaded at start. `Tools/UiEdits/fold.py` writes it into `Core/UiEdits.Generated.cs`.
+one line per tunable or element, loaded at start. SAVE in the Unity editor skips the file and writes straight into
+`Core/UiEdits.Generated.cs` (`UiEdits.Bake`), so builds have it; `Tools/UiEdits/fold.py` folds a file saved in a build the same way.
 
 ## The editor (F1 > LABS > UI EDITOR)
 

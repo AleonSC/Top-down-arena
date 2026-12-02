@@ -62,5 +62,30 @@ namespace Arena
         public static int Load(string path) => File.Exists(path) ? Read(File.ReadAllLines(path)) : ReadBaked();
 
         public static void Save(string path) => File.WriteAllText(path, Serialize());
+
+        public const string GeneratedCode = "Assets/Scripts/Core/UiEdits.Generated.cs";
+
+        /// UiEdits.Generated.cs's text for these file lines (blank and # lines left out), as Tools/UiEdits/fold.py writes it.
+        public static string Render(string fileText)
+        {
+            var b = new StringBuilder("namespace Arena\n{\n    /// The UI Editor's edits baked into the game by Tools/UiEdits/fold.py from UiEdits.txt (one file line each; UiEdits.cs reads them).\n"
+                + "    public static class UiEditsGenerated\n    {\n        public static readonly string[] Lines =\n        {\n");
+            foreach (var raw in fileText.Split('\n'))
+            {
+                string l = raw.TrimEnd('\r');
+                if (l.Length > 0 && l[0] != '#')
+                    b.Append("            \"").Append(l.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\t", "\\t")).Append("\",\n");
+            }
+            return b.Append("        };\n    }\n}\n").ToString();
+        }
+
+        /// The Unity editor's SAVE: bake every edit into UiEdits.Generated.cs under `root` (the project folder), so a build has
+        /// them, and delete the edits file at `path` (the baked lines are read when there is none).
+        public static void Bake(string root, string path)
+        {
+            File.WriteAllText(Path.Combine(root, GeneratedCode), Render(Serialize()), new UTF8Encoding(false));
+            if (File.Exists(path))
+                File.Delete(path);
+        }
     }
 }
