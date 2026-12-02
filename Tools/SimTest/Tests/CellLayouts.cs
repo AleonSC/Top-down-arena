@@ -70,6 +70,10 @@ static partial class Program
             var badEdit = CellLayoutEdits.Clone(edit);
             badEdit.SetTraps = new[] { new[] { 1, 150, 150, 50, 50, 0 }, new[] { 0, 300, 300, 0, 0, 0 }, new[] { 2, 0, 50, 50, 50, 0 } };
             int flagged = CellLayoutEdits.Problems(badEdit).Count;
+            var spots = CellLayoutEdits.ProblemsAt(badEdit);  // (each with where it is, for the editor's rings)
+            bool ringed = spots.Count == flagged && spots.Exists(p => p.Text.Contains("chest") && Math.Abs(p.X - 175) < 1 && Math.Abs(p.Y - 175) < 1 && p.R > 0)
+                && spots.Exists(p => p.Text.Contains("enemy") && Math.Abs(p.X - 225) < 1 && Math.Abs(p.Y - 475) < 1);
+            int roomLike = Enumerable.Range(0, CellLayouts.All.Length).Count(CellLayouts.RoomLike);
             CellLayoutEdits.Revert(1);
             bool back = CellLayouts.All[1].SetTraps.Length == 0 && RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1, Rot = 0 }, 0, 0).All(t => t.Kind != TrapKind.Turret || t.HalfX == 0f);
             Check(fine && parsed && exact && turned && snaps && flagged == 3 && back,
@@ -102,6 +106,10 @@ static partial class Program
             badEdit.Pits = new[] { new[] { 250, 250, 100, 100 } };  // (under the chest)
             badEdit.SetTraps = new[] { new[] { 3, 100, 100, 110, 100, 0 } };  // (too short)
             int flagged = CellLayoutEdits.Problems(badEdit).Count;
+            var spots = CellLayoutEdits.ProblemsAt(badEdit);  // (each with where it is, for the editor's rings)
+            bool ringed = spots.Count == flagged && spots.Exists(p => p.Text.Contains("chest") && Math.Abs(p.X - 175) < 1 && Math.Abs(p.Y - 175) < 1 && p.R > 0)
+                && spots.Exists(p => p.Text.Contains("enemy") && Math.Abs(p.X - 225) < 1 && Math.Abs(p.Y - 475) < 1);
+            int roomLike = Enumerable.Range(0, CellLayouts.All.Length).Count(CellLayouts.RoomLike);
             var core = new List<ExpansionRoom>(Expansion.GridCore());
             var lone = Expansion.PlacementsFor(core, PieceShape.Mono).First().Rooms[0];
             CellLayouts.CellOf(lone.X + 1, lone.Y + 1, out int ocx, out int ocy);
@@ -150,8 +158,13 @@ static partial class Program
             badEdit.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 175, 175 } };  // (in a pillar)
             badEdit.Spawns = new[] { new SetSpawn(EnemyType.Brute, 225, 475, 1) };  // (in the round pit)
             int flagged = CellLayoutEdits.Problems(badEdit).Count;
+            var spots = CellLayoutEdits.ProblemsAt(badEdit);  // (each with where it is, for the editor's rings)
+            bool ringed = spots.Count == flagged && spots.Exists(p => p.Text.Contains("chest") && Math.Abs(p.X - 175) < 1 && Math.Abs(p.Y - 175) < 1 && p.R > 0)
+                && spots.Exists(p => p.Text.Contains("enemy") && Math.Abs(p.X - 225) < 1 && Math.Abs(p.Y - 475) < 1);
+            int roomLike = Enumerable.Range(0, CellLayouts.All.Length).Count(CellLayouts.RoomLike);
             bool unknown = CellLayoutEdits.SplitSpawns("NoSuchEnemy:1,2,3;Brute:4,5,6").Length == 1;
             CellLayoutEdits.Revert(1);
+            Check(ringed && roomLike == 6, "the Cell Editor's problems say where they are (" + string.Join("; ", spots.ConvertAll(p => p.Text + " @" + p.X + "," + p.Y)) + "), and its list finds the 6 room-like layouts (" + roomLike + ")");
             Check(fine && parsed && turned && moves && turnsToo && flagged == 3 && unknown,
                 "round pits, sweeping and spinning lasers, set chests and set enemies are saved (enemies by name) and read back, turn with the cell, move as set, and are flagged when out of place ("
                 + fine + parsed + turned + moves + turnsToo + flagged + unknown + ")");

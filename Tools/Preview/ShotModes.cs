@@ -707,11 +707,14 @@ static partial class Shot {
     {
       int ci = int.Parse(Environment.GetEnvironmentVariable("CELLED") ?? "0");
       typeof(ArenaApp).GetField("cedIndex", f2).SetValue(app, ci);
-      foreach (var kv in new[] { "CEDTAB:cedTab", "CEDSHAPE:cedShape", "CEDORIENT:cedOrient", "CEDX:cedPosX", "CEDY:cedPosY" })
+      foreach (var kv in new[] { "CEDTAB:cedTab", "CEDSHAPE:cedShape", "CEDORIENT:cedOrient", "CEDX:cedPosX", "CEDY:cedPosY", "CEDROT:cedRot", "CEDHIDE:cedHidden", "CEDSELIDX:cedSelIdx" })
       { var pr = kv.Split(':'); var v = Environment.GetEnvironmentVariable(pr[0]); if (v != null) typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, int.Parse(v)); }
       if (Environment.GetEnvironmentVariable("CEDHERE") != null) typeof(ArenaApp).GetField("cedHereName", f2).SetValue(app, Environment.GetEnvironmentVariable("CEDHERE"));  // THIS ROOM's surprise room name (CEDHERE="Ring (surprise room)")
       if (Environment.GetEnvironmentVariable("COREID") != null) typeof(ArenaApp).GetField("coreIndex", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("COREID")));
       if (Environment.GetEnvironmentVariable("HUBID") != null) typeof(ArenaApp).GetField("hubId", f2).SetValue(app, (LayoutId)int.Parse(Environment.GetEnvironmentVariable("HUBID")));
+      if (Environment.GetEnvironmentVariable("CEDSEL") != null) typeof(ArenaApp).GetField("cedSelKind", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("CedThing", f2), Environment.GetEnvironmentVariable("CEDSEL")));  // the selected thing (CEDSEL=Spawn CEDSELIDX=2)
+      foreach (var b in new[] { "CEDTHIN:cedThin", "CEDMIRRORX:cedMirrorX", "CEDMIRRORY:cedMirrorY" })
+      { var pr = b.Split(':'); if (Environment.GetEnvironmentVariable(pr[0]) == "1") typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, true); }
       if (Environment.GetEnvironmentVariable("CEDTOOL") != null) typeof(ArenaApp).GetField("cedTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CellTool", f2), int.Parse(Environment.GetEnvironmentVariable("CEDTOOL"))));
       if (Environment.GetEnvironmentVariable("CEDTRAPS") != null)  // set traps on the layout (CEDTRAPS=1): spike plates on two beats, slow lanes, turrets, two lasers, two pits and a Relic chest
       {
@@ -719,6 +722,8 @@ static partial class Shot {
         lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 0, 175, 75, 0, 0, 0 }, new[] { 0, 425, 525, 0, 0, 0 }, new[] { 0, 240, 175, 0, 0, 0 }, new[] { 3, 450, 225, 450, 375, 0 }, new[] { 3, 125, 200, 125, 400, 1 } };
         lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 }, new[] { 225, 475, 25 } }; lay.Chest = (int)ChestKind.Relic + 1;
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "2") { lay.SetTraps[9] = new[] { 3, 450, 225, 450, 375, 0, 1, 100 }; lay.SetTraps[10] = new[] { 3, 125, 225, 125, 375, 1, 2, 1 }; lay.Chest = 0; lay.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 475, 525 }, new[] { (int)ChestKind.Relic + 1, 300, 300 } }; lay.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 475, 2), SetSpawn.BasicAt(300, 420, 4) }; }
+        if (Environment.GetEnvironmentVariable("CEDPROBLEM") == "1")  // (problems to ring: a wall across the top door lane, a sleeper in a wall)
+        { lay.Walls = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Walls, new[] { new[] { 250, 0, 100, 50 } })); lay.Sleepers = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Sleepers, new[] { new[] { lay.Walls[0][0] + 10, lay.Walls[0][1] + 10 } })); }
         var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
         typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
       }
