@@ -41,7 +41,10 @@ namespace Arena
         /// The end of a run: a big outlined title (GAME OVER in red, VICTORY! in gold) in its own tube, the totals, a tube per player
         /// (their class icon big on a hatched island in their colour, then their numbers with dot leaders and bars), the run's charts,
         /// the rank strip, and the main menu's program keys.
-        void DrawRunSummary()
+        /// In the Game Mode screen's grey look, in your role's colour (BreakLook.cs).
+        void DrawRunSummary() => BreakLook(game.Me, DrawRunSummaryBody);
+
+        void DrawRunSummaryBody()
         {
             bool won = game.State == MatchState.Victory;
             float now = Time.unscaledTime;

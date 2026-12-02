@@ -18,7 +18,10 @@ namespace Arena
         int statsShown = -1;   // the page last drawn (a change switches the panels on again)
         int statsLastFrame = -10;  // the frame the screen was last drawn (a gap means it has just opened)
 
-        void DrawRunStatsScreen(Player me, bool fromPause)
+        /// The Tab screen, in the Game Mode screen's grey look, in your role's colour (BreakLook.cs).
+        void DrawRunStatsScreen(Player me, bool fromPause) => BreakLook(me, () => DrawRunStatsBody(me, fromPause));
+
+        void DrawRunStatsBody(Player me, bool fromPause)
         {
             float t = Time.unscaledTime;
             if (Time.frameCount - statsLastFrame > 2)  // just opened: everything switches on

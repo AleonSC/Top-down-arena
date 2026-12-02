@@ -13,8 +13,9 @@ namespace Arena
         bool deskLook;          // set round the pause and lobby menus' drawing (MenuDrawer.cs, WindowAnim.cs)
         string cabHeading;      // the small heading over the drawer's keys (null: SELECT PROGRAM)
 
-        /// The pause and lobby menus take the desk look while the 3D DESK switch is on, as the main menu does.
-        bool DeskLookWanted => deskPref;
+        /// Off: the pause and lobby menus always take the Game Mode screen's grey look in the mode's colour (owner Dec 2), whatever
+        /// the 3D DESK switch says. (They took this desk look while it was on.)
+        bool DeskLookWanted => false;
 
         static readonly Color DlNeon = new Color(0.32f, 0.78f, 1f), DlDeep = new Color(0.02f, 0.05f, 0.16f);
 
