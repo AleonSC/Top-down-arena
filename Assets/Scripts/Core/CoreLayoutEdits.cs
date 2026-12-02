@@ -62,6 +62,18 @@ namespace Arena
             CoreLayouts.All[index].Pieces = Copy(pieces);
         }
 
+        /// SAVE wrote these plans into the code (LayoutFold): the code has them as they are now (a later revert is saved too).
+        public static void Folded(IEnumerable<string> names)
+        {
+            Snapshot();
+            foreach (var n in names)
+            {
+                int i = Array.FindIndex(CoreLayouts.All, l => l.Name == n);
+                if (i >= 0)
+                    original[i] = Copy(CoreLayouts.All[i].Pieces);
+            }
+        }
+
         public static void Revert(int index)
         {
             Snapshot();

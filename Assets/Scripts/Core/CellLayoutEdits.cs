@@ -69,6 +69,19 @@ namespace Arena
             return Line(CellLayouts.All[index]) != Line(original[index]);
         }
 
+        /// SAVE wrote these layouts into the code (LayoutFold): the code has them as they are now, so a later edit (a revert
+        /// too) is measured from there and saved again.
+        public static void Folded(IEnumerable<string> names)
+        {
+            Snapshot();
+            foreach (var n in names)
+            {
+                int i = Array.FindIndex(CellLayouts.All, l => l.Name == n);
+                if (i >= 0)
+                    original[i] = Clone(CellLayouts.All[i]);
+            }
+        }
+
         /// Put `l` in place of layout `index` (the turned copies are made again).
         public static void Set(int index, CellLayout l)
         {

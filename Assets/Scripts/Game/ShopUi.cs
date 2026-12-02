@@ -302,7 +302,7 @@ namespace Arena
             if (k >= 40)
             {
                 int id = Game.ModIds[k - 40];
-                if (shopAtArms && Upgrades.Available(id, game.OfferFor(me)) && me.Vectors >= Game.RoomTypePrice(me, id))
+                if (shopAtArms && Upgrades.Available(id, game.OfferFor(me)) && me.Vectors >= game.RoomTypePrice(me, id))
                     game.Shop(ShopAction.BuyMod, id);
                 return;
             }
@@ -385,7 +385,7 @@ namespace Arena
                 int cheapest = int.MaxValue;
                 for (int i = from; i < to; i++)
                 {
-                    int price = i < count ? (me.Shelf[i] >= 0 && !Game.Sold(me, i) ? Game.Price(me.Shelf[i]) : int.MaxValue) : ServicePrice(me, svc[i - count], out bool used);
+                    int price = i < count ? (me.Shelf[i] >= 0 && !Game.Sold(me, i) ? game.Price(me.Shelf[i]) : int.MaxValue) : ServicePrice(me, svc[i - count], out bool used);
                     if (price > 0 && price < cheapest)
                         cheapest = price;
                 }
@@ -457,7 +457,7 @@ namespace Arena
             {
                 int id = Game.ModIds[k - 40];
                 used = !Upgrades.Available(id, game.OfferFor(me));
-                return used ? int.MaxValue : Game.RoomTypePrice(me, id);
+                return used ? int.MaxValue : game.RoomTypePrice(me, id);
             }
             if (k >= 6)
             {
@@ -466,11 +466,11 @@ namespace Arena
             }
             switch (k)
             {
-                case 0: used = false; return Game.RestockPrice(me);
+                case 0: used = false; return game.RestockPrice(me);
                 case 1: used = me.Taken.Count == 0; return 0;  // (selling pays you)
-                case 2: used = me.Hp >= me.MaxHp || me.Downed; return Game.HealPrice;
-                case 4: used = game.RoomTokens.Count >= Expansion.MaxTokens; return Game.RoomKitPrice;
-                default: used = me.ReviveToken; return Game.RevivePrice;
+                case 2: used = me.Hp >= me.MaxHp || me.Downed; return game.HealPrice;
+                case 4: used = game.RoomTokens.Count >= Expansion.MaxTokens; return game.RoomKitPrice;
+                default: used = me.ReviveToken; return game.RevivePrice;
             }
         }
 
@@ -543,7 +543,7 @@ namespace Arena
         void DrawShopCard(Player me, int index, UpgradeDef u, Rect r, bool sold, bool selected, float t, bool canBuy)
         {
             Color rc = Upgrades.ColorOf(u).ToColor();
-            int price = Game.Price(me.Shelf[index]);
+            int price = game.Price(me.Shelf[index]);
             bool afford = me.Vectors >= price;
             float dim = sold || !afford ? 0.5f : 1f;
             // The picker's holographic screen (HudPicker.DrawHolo) in the rarity colour, with the same glow and outline.
@@ -592,7 +592,7 @@ namespace Arena
         {
             var u = Upgrades.All[id];
             Color rc = Upgrades.LookColor(CardLook.WeaponMod).ToColor(), ak = ArmsInk.ToColor();
-            int held = Upgrades.Count(me.Taken, id), price = Game.RoomTypePrice(me, id);
+            int held = Upgrades.Count(me.Taken, id), price = game.RoomTypePrice(me, id);
             bool maxed = !Upgrades.Available(id, game.OfferFor(me)), afford = me.Vectors >= price;
             float dim = maxed || !afford ? 0.5f : 1f;
             Ui.Glow(r, rc, selected ? 0.55f + 0.1f * Mathf.Sin(t * 4f) : 0.2f * dim);
@@ -815,7 +815,7 @@ namespace Arena
                 DkHud(b, over ? rc : (Color?)null);
                 Ui.Icon(new Rect(b.x + 6f, b.y + 5f, 24f, 24f), PixelArt.ForUpgrade(u));
                 Ui.Label(new Rect(b.x + 36f, b.y, b.width - 76f, b.height), u.Name + (have > 1 ? "  ×" + have : ""), 12, over ? Color.white : Ui.Text, TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(b.xMax - 44f, b.y, 38f, b.height), "+" + Game.SellPrice(seen[i]), 12, CrtStyle.Gold, TextAnchor.MiddleRight, true);
+                Ui.Label(new Rect(b.xMax - 44f, b.y, 38f, b.height), "+" + game.SellPrice(seen[i]), 12, CrtStyle.Gold, TextAnchor.MiddleRight, true);
                 if (Ui.HitArea(b))
                 {
                     game.Shop(ShopAction.Sell, seen[i]);

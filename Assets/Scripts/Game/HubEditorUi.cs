@@ -71,7 +71,7 @@ namespace Arena
             try
             {
                 HubLayoutEdits.Save(HubEditPath);
-                hubNote = "Saved to " + (FoldIntoCode(LayoutFold.HubCode, HubEditPath, LayoutFold.Hubs) ?? HubLayoutEdits.FileName) + ".";
+                hubNote = "Saved to " + (FoldIntoCode(LayoutFold.HubCode, HubEditPath, LayoutFold.Hubs, HubLayoutEdits.Folded) ?? HubLayoutEdits.FileName) + ".";
                 hubTested = false;
             }
             catch (Exception e)

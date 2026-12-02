@@ -613,6 +613,14 @@ namespace Arena
         /// fodder XP there (RioterFodderXp, GuardFodderXp).
         public const float RioterFodderXp = 2f, GuardFodderXp = 4f;
 
+        /// An elite pays this many kills' XP (its score still counts 3: Combat.cs). Was 3: with Hard's extra elites it outpaced
+        /// Normal's levels, so late Hard bosses fell faster than Normal's (Dec 2 2026 audit).
+        public const float EliteXp = 2f;
+
+        /// A regular kill's XP shares out the difficulty's enemy count (Hard's 1.15x enemies pay what Normal's do in all), so
+        /// every difficulty levels at about the same rate; bosses pay in full.
+        float DifficultyXpScale(Enemy e) => e.Def.IsBoss ? 1f : 1f / Math.Max(0.5f, D(DiffKnob.EnemyCount));
+
         /// The XP a kill gives everyone, before elites, paths and modifiers (Combat.cs).
         float KillXp(Enemy e)
         {

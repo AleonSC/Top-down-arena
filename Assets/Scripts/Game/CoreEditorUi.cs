@@ -57,11 +57,21 @@ namespace Arena
 
         void CoreSave()
         {
+            for (int i = 0; i < coreWork.Length; i++)
+                if (CoreDirty(i))
+                {
+                    var problems = CoreLayoutEdits.Problems(CoreLayouts.All[i], coreWork[i]);
+                    if (problems.Count > 0)
+                    {
+                        coreNote = "Not saved: " + CoreLayouts.All[i].Name + ": " + problems[0] + ". Fix it first.";
+                        return;
+                    }
+                }
             CoreApplyAll();
             try
             {
                 CoreLayoutEdits.Save(CoreEditPath);
-                coreNote = "Saved to " + (FoldIntoCode(LayoutFold.CoreCode, CoreEditPath, LayoutFold.Cores) ?? CoreLayoutEdits.FileName) + ".";
+                coreNote = "Saved to " + (FoldIntoCode(LayoutFold.CoreCode, CoreEditPath, LayoutFold.Cores, CoreLayoutEdits.Folded) ?? CoreLayoutEdits.FileName) + ".";
                 coreTested = false;
             }
             catch (Exception e)
