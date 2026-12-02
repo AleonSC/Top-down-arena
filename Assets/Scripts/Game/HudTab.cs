@@ -197,11 +197,11 @@ namespace Arena
                 counts[id] = counts.ContainsKey(id) ? counts[id] + 1 : 1;
             // A flat list of headers (id < 0, rarity in -id - 1) and upgrades, rarest first.
             var items = new List<int>();
-            for (int rr = (int)Rarity.Milestone; rr >= 0; rr--)
+            for (int rr = (int)CardLook.Milestone; rr >= 0; rr--)
             {
                 var group = new List<int>();
                 foreach (var id in counts.Keys)
-                    if ((int)Upgrades.All[id].Rarity == rr)
+                    if ((int)Upgrades.Look(Upgrades.All[id]) == rr)
                         group.Add(id);
                 if (group.Count == 0)
                     continue;
@@ -239,12 +239,12 @@ namespace Arena
                 float cx = x + (k / perCol) * (colW + colGap), cy = listTop + (k % perCol) * rowH;
                 if (item < 0)
                 {
-                    var rarity = (Rarity)(-item - 1);
-                    Color rc = Upgrades.RarityColor(rarity).ToColor();
+                    var rarity = (CardLook)(-item - 1);
+                    Color rc = Upgrades.LookColor(rarity).ToColor();
                     Ui.Fill(new Rect(cx, cy + 7f, 3f, 11f), rc);
                     bool was = Ui.CrtFont;
                     Ui.CrtFont = true;
-                    CrtUi.Text(new Rect(cx + 9f, cy + 2f, colW - 9f, 20f), Upgrades.RarityName(rarity).ToUpperInvariant(), 16, rc, TextAnchor.MiddleLeft, false, calm);
+                    CrtUi.Text(new Rect(cx + 9f, cy + 2f, colW - 9f, 20f), Upgrades.LookName(rarity).ToUpperInvariant(), 16, rc, TextAnchor.MiddleLeft, false, calm);
                     Ui.CrtFont = was;
                     Ui.Fill(new Rect(cx, cy + rowH - 1f, colW, 1f), rc.WithAlpha(0.3f));
                     continue;

@@ -634,7 +634,7 @@ namespace Arena
                 GUI.EndGroup();
             }
             Ui.Label(new Rect(r.x + 12f, r.y + 10f, 120f, 16f), "FROM A CHEST", 10, CrtStyle.Gold.WithAlpha(0.9f), TextAnchor.MiddleLeft, true);
-            string rarity = up ? Upgrades.RarityName(u.Rarity) : l.Kind == LootKind.Build ? "BUILD" : l.Kind == LootKind.Relic ? "RELIC" : l.Kind == LootKind.Kit ? "ROOM KIT"
+            string rarity = up ? Upgrades.TagOf(u) : l.Kind == LootKind.Build ? "BUILD" : l.Kind == LootKind.Relic ? "RELIC" : l.Kind == LootKind.Kit ? "ROOM KIT"
                 : Expansion.IsServiceCard((PieceCard)l.Item) ? "ROOM CARD" : "PIECE CARD";
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.xMax - rw - 12f, r.y + 8f, rw, 20f);

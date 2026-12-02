@@ -137,7 +137,7 @@ namespace Arena
                     }
                     int id = me.Shelf[slot];
                     var u = Upgrades.All[id];
-                    w.Rows = PixelArt.RowsFor(u); w.Ink = Upgrades.RarityColor(u.Rarity); w.Name = u.Name; w.Desc = Upgrades.DescFor(u, me.Weapon);
+                    w.Rows = PixelArt.RowsFor(u); w.Ink = Upgrades.ColorOf(u); w.Name = u.Name; w.Desc = Upgrades.DescFor(u, me.Weapon);
                     w.Price = Game.Price(id); w.Slot = slot; w.Used = !Upgrades.Available(id, game.OfferFor(me));
                     res.Add(w);
                     slot++;
@@ -160,6 +160,8 @@ namespace Arena
             else if (a.Kind == RoomKind.Arms)
                 foreach (int id in Game.ModIds)
                 {
+                    if (!Game.ModFits(me, id))
+                        continue;
                     var u = Upgrades.All[id];
                     var w = NoWare();
                     w.Mod = id; w.Rows = PixelArt.RowsFor(u); w.Ink = ArmsInk; w.Name = u.Name; w.Desc = me != null ? Upgrades.DescFor(u, me.Weapon) : "";

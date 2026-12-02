@@ -346,11 +346,11 @@ namespace Arena
             }
 
             // Upgrades picked, by rarity, and any legendaries by name.
-            var counts = new int[Enum.GetValues(typeof(Rarity)).Length];
+            var counts = new int[Enum.GetValues(typeof(CardLook)).Length];
             var legendaries = new List<string>();
             foreach (int id in p.Taken)
             {
-                counts[(int)Upgrades.All[id].Rarity]++;
+                counts[(int)Upgrades.Look(Upgrades.All[id])]++;
                 if (Upgrades.All[id].Rarity == Rarity.Legendary)
                     legendaries.Add(Upgrades.All[id].Name);
             }
@@ -361,7 +361,7 @@ namespace Arena
             {
                 if (counts[i] == 0)
                     continue;
-                var rc = (Upgrades.RarityColor((Rarity)i)).ToColor();
+                var rc = (Upgrades.LookColor((CardLook)i)).ToColor();
                 var pill = new Rect(px, y + 1f, compact ? 30f : 40f, 20f);
                 Ui.Pill(pill, rc.WithAlpha(0.9f));
                 Ui.Label(pill, counts[i].ToString(), 11, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);

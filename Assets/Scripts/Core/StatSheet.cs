@@ -75,7 +75,7 @@ namespace Arena
                     bonus.Add(Upgrades.Ability(u.Grants).Name);
                 if (u.Rarity == Rarity.Legendary)
                     legendary[u.Name] = legendary.ContainsKey(u.Name) ? legendary[u.Name] + 1 : 1;
-                if (u.Rarity == Rarity.Mod)
+                if (Upgrades.Look(u) == CardLook.WeaponMod)
                     mods[u.Name] = mods.ContainsKey(u.Name) ? mods[u.Name] + 1 : 1;
             }
             if (bonus.Count > 0)

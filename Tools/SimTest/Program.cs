@@ -708,6 +708,7 @@ static partial class Program
         Test("wildcard", "Wildcard: DPS gear from any class, a Wildcard ability on a chosen key, the damage and cooldown price, the unlock", () => WildcardTest(Dt)),
         Test("lag", "the lag chart: LagStats (stalls, p95, 1% low, freeze, summary) and pings shared over the network", () => LagChartTest(Dt)),
         Test("perf", "the performance report (F3): frame times, 1% low, hitches, GCs, the verdict, marks, the HTML page, and a real run's load", () => PerfReportTest(Dt)),
+        Test("cardkinds", "card kinds and sources (Docs/CardKinds.md): weapon mods vs player upgrades, and which offers each may come from", () => CardKindsTest(Dt)),
         Test("weaponmods", "weapon mods per weapon kind: card text and stats for shot, area, cone and melee weapons, per-weapon overrides, mods that do nothing aren't offered", () => WeaponModsTest(Dt)),
         Test("stacking", "power stacking: diminishing returns on unlimited cards, wounds (a share of each hit no heal brings back, carried across waves up to a cap)", () => StackingTest(Dt)),
         Test("dodge", "Dodge: the tiny dash with invulnerability (host and client), its cooldown, the step back, the hold-to-sprint", () => DodgeTest(Dt)),

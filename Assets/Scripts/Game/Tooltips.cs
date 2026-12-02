@@ -58,9 +58,9 @@ namespace Arena
         {
             if (!TipHover(r))
                 return;
-            var rc = Upgrades.RarityColor(u.Rarity).ToColor();
+            var rc = Upgrades.ColorOf(u).ToColor();
             TipStart(r, u.Name, Color.Lerp(rc, Color.white, 0.35f));
-            string sub = Upgrades.RarityName(u.Rarity).ToUpperInvariant();
+            string sub = Upgrades.TagOf(u).ToUpperInvariant();
             if (count > 1)
                 sub += "  ·  TAKEN ×" + count;
             if (u.MaxStacks < 99)

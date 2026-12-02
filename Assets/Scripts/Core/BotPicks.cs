@@ -36,7 +36,7 @@ namespace Arena
             if (id < 0 || id >= Upgrades.All.Length)
                 return -999f;
             var u = Upgrades.All[id];
-            float score = RarityScore(u.Rarity);
+            float score = LookScore(Upgrades.Look(u));
             bool made = u.Weapons != null || u.Kit != null || u.RequiresAbility != AbilityId.None || u.Role != null;  // made for this kit
             if (u.Grants != AbilityId.None || u.ClassAbility)
                 score += FreeCardAbilitySlot(me) ? 30f : -10f;
@@ -74,16 +74,16 @@ namespace Arena
             return score;
         }
 
-        static float RarityScore(Rarity r)
+        static float LookScore(CardLook l)
         {
-            switch (r)
+            switch (l)
             {
-                case Rarity.Uncommon: return 4f;
-                case Rarity.Rare: return 8f;
-                case Rarity.VeryRare: return 12f;
-                case Rarity.Legendary: return 20f;
-                case Rarity.Mod: return 10f;
-                case Rarity.Milestone: return 15f;
+                case CardLook.Uncommon: return 4f;
+                case CardLook.Rare: return 8f;
+                case CardLook.VeryRare: return 12f;
+                case CardLook.Legendary: return 20f;
+                case CardLook.WeaponMod: return 10f;
+                case CardLook.Milestone: return 15f;
                 default: return 0f;
             }
         }

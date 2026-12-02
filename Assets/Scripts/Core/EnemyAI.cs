@@ -1157,8 +1157,8 @@ namespace Arena
                 p.PendingLegendary = p.LegendaryQueue.Count;
                 if (BossCardPicks)
                     p.PendingCards++;           // then a card pick (BossCards.cs; mods are sold at the Arms Dealer)
-                else
-                    p.PendingMods++;            // then a weapon mod
+                else if (Upgrades.ModOffer(OfferFor(p)) != null)
+                    p.PendingMods++;            // then a weapon mod, if any comes from bosses (none today: the Arms Dealer and chests, Docs/CardKinds.md)
             }
             DoLog(e.Def.Name + " defeated: everyone gets " + BossRerolls + "+ rerolls");
             return true;

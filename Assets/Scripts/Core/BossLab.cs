@@ -355,7 +355,7 @@ namespace Arena
                 for (int w = Quick ? QuickPlay.Length : 5; w < Wave; w += Quick ? QuickPlay.Length : 5)  // (Quick Play: a boss every tenth wave)
                 {
                     g.GrantUpgrade(p.Id, Upgrades.LegendaryOffer(rng, BossSchedule.Campaign.BossAt(w), g.OfferFor(p))[rng.Next(3)]);
-                    var mods = Upgrades.ModOffer(g.OfferFor(p));
+                    var mods = Upgrades.ModOffer(g.OfferFor(p), CardSource.ArmsDealer);  // (as if bought at the Arms Dealer)
                     if (mods != null)
                         g.GrantUpgrade(p.Id, mods[rng.Next(mods.Length)]);
                 }

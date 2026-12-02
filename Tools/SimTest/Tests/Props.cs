@@ -127,7 +127,7 @@ static partial class Program
         var friendLoot = g.Loots.Values.FirstOrDefault(l => l.Owner == 2);
         Check(chest.Open && hostLoot != null && friendLoot != null && cg.MyLoot != null && cg.MyLoot.Id == friendLoot.Id,
             "the friend touches the chest: it opens with an item for each player (" + (hostLoot != null ? Upgrades.All[hostLoot.Upgrade].Name : "-") + " / " + (friendLoot != null ? Upgrades.All[friendLoot.Upgrade].Name : "-") + ")");
-        Check(hostLoot != null && Upgrades.All[hostLoot.Upgrade].Rarity >= Rarity.Uncommon && Upgrades.All[hostLoot.Upgrade].Rarity != Rarity.Mod, "a chest item is an uncommon or better card, or a legendary");
+        Check(hostLoot != null && Upgrades.All[hostLoot.Upgrade].Rarity >= Rarity.Uncommon && Upgrades.Comes(Upgrades.All[hostLoot.Upgrade], CardSource.Chest), "a chest item is an uncommon or better card that chests may give, or a legendary");
         Run(s, dt, 3f);
         Check(!g.Props.ContainsKey(chest.Id) && g.State == MatchState.Fighting, "the open chest goes after a moment; the items stay and the wave still waits");
 

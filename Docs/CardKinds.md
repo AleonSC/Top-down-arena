@@ -1,6 +1,6 @@
 # Card kinds and sources
 
-Status: **planned (Dec 2, 2026), nothing built.** From the owner's card system audit request.
+Status: **step 1 built (Dec 2, 2026; no wire change)**: kinds, sources, `Mod`/`Milestone` out of `Rarity`. Steps 2-4 planned.
 
 ## Why (the audit)
 
@@ -23,6 +23,7 @@ Status: **planned (Dec 2, 2026), nothing built.** From the owner's card system a
 | What is a weapon mod? | A card that changes **how the weapon works** (homing, multishot, ricochet, pierce, on-hit effects, ...) |
 | What is a player upgrade? | Everything that changes **numbers or abilities**: damage, fire rate, shot size, HP, speed, regen, cooldowns, parry, ability cards, new abilities, Callings |
 | Where cards come from | Any card can be limited to some sources (shops only, bosses only, chests only, ...) |
+| Where weapon mods come from | **The Arms Dealer and chests only**: not level-ups, the Shop shelf or the after-boss pick (owner Dec 2) |
 
 ## Design
 
@@ -59,13 +60,26 @@ Every upgrade card gets two independent fields, and every place that offers card
   that only scale numbers (e.g. Hot Lead: revolver cock speed).
 - **Open**: what a legendary's kind is when it summons things (Hive Drones, Stone Sentinel): proposed Player.
 
+## Built in step 1
+
+- `CardKind` (`UpgradeDef.Kind`), `CardSource` (`UpgradeDef.From`; `Upgrades.Sources` gives the default: legendary =
+  Boss + Shop + Chest, weapon mod = Arms Dealer + Chest, else Level-up + Shop + Chest + Prize), `Upgrades.Offerable`.
+- Every offer passes its source: `RollOffer` (Level-up; the Shop shelf passes Shop), `RandomOfRarity` (Chest),
+  `LegendaryOffer` (Boss; the Shop and legendary chests pass theirs), `ModOffer` (Boss; the Arms Dealer list is
+  `Game.ModIds`), `PrizeOffer` (Prize), `MilestoneOffer` (Milestone). `BuildPower`/`BossLab` count a mod as bought.
+- `Rarity` is Common to Legendary. The old mods are Rare weapon mods; milestone cards are Very Rare with `From = Milestone`.
+  The look (`CardLook`: teal weapon mod, gold milestone) and the bots' card scores are unchanged.
+- The after-boss mod pick finds no mod now, so bosses don't queue it (`EnemyAI`); the Shop's mod slot rolls one more card.
+- The Arms Dealer shows only the mods for your weapon (`Game.ModFits`).
+- Suite `cardkinds`.
+- **Open**: Velocity Rounds only changes numbers (damage, shot speed): by the rule it is a player upgrade, kept a weapon mod for now.
+  Collapse Rounds, Graviton Rounds and Dark Matter are legendary weapon mods that still come from bosses.
+
 ## Steps
 
-1. **Kinds**: add `CardKind`; tag every card (table above); move `Mod`/`Milestone` out of `Rarity`; every
-   `Rarity.Mod` test becomes `Kind == WeaponMod`. Suite: a card list check (every card has a kind; every `Boss` card has
-   the `Boss` source). README card sections.
-2. **Sources and specs**: `CardSource` flags + `OfferSpec`; route every offer through `Upgrades.Offer`. Golden check: the
-   same seeds give the same offers where nothing was retagged.
+1. **Kinds and sources** (built, above).
+2. **Offer specs**: `OfferSpec { Source, Kinds, rarity weights, count }`; route every offer through `Upgrades.Offer`, so a
+   shop or reward says "weapon mods only", "player upgrades only" or both. Golden check: the same seeds give the same offers.
 3. **One offer kind**: `Player.OfferKind` replaces the 7 flags (protocol bump).
 4. **Later (option)**: one card reference (`kind + id`) for pieces, room kits, buildables, gadgets and relics, so loot
    tables and shops can mix them and the `BossCards.KitBase` offset goes.

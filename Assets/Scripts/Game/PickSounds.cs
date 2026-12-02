@@ -33,7 +33,7 @@ namespace Arena
                     if (Passed(pickSoundIntro, e, IntroLanded(i)))
                     {
                         sounds.Play(Sfx.PickCardLand, 0.7f, now);
-                        if (!me.OfferCards && Upgrades.All[me.Offer[i]].Rarity >= Rarity.VeryRare)
+                        if (!me.OfferCards && Upgrades.Look(Upgrades.All[me.Offer[i]]) >= CardLook.VeryRare)
                             sounds.Play(Sfx.PickRare, 0.7f, now);
                     }
                     if (me.OfferStart)  // the starting piece pick: a tick per step of the roll, then the lock

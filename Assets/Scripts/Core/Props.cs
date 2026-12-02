@@ -735,7 +735,7 @@ namespace Arena
         /// A chest item's colour: an upgrade's rarity, the Buildables pink, the piece orange.
         public static Rgba LootInk(Loot l) => l.Kind == LootKind.Build ? new Rgba(1f, 0.4f, 0.72f) : l.Kind == LootKind.Card ? new Rgba(1f, 0.55f, 0.3f)
             : l.Kind == LootKind.Relic ? RelicLootInk : l.Kind == LootKind.Kit ? KitLootInk(l.Item)
-            : l.Upgrade >= 0 && l.Upgrade < Upgrades.All.Length ? Upgrades.RarityColor(Upgrades.All[l.Upgrade].Rarity) : new Rgba(0.4f, 1f, 0.5f);
+            : l.Upgrade >= 0 && l.Upgrade < Upgrades.All.Length ? Upgrades.ColorOf(Upgrades.All[l.Upgrade]) : new Rgba(0.4f, 1f, 0.5f);
 
         /// What a Vector chest gives each player in all: its big pickups and the ring of small ones (the old Gold chest's).
         public int VectorChestEach => VectorChestPickups * VectorDropSmall + VectorChestRing + VectorChestRingPerWave * Math.Max(1, Wave);
@@ -849,7 +849,7 @@ namespace Arena
             var boss = BossSchedule.Campaign.BossAt(5 * (1 + rng.Next(cycles)));  // (the Campaign's order; Quick Play gives it the run's bosses)
             if (IsReaper(boss))
                 boss = EnemyType.ReaperOfDusk;
-            var offer = Upgrades.LegendaryOffer(rng, boss, OfferFor(p));
+            var offer = Upgrades.LegendaryOffer(rng, boss, OfferFor(p), CardSource.Chest);
             int u = offer[rng.Next(offer.Length)];
             return Upgrades.Available(u, OfferFor(p)) && Upgrades.All[u].Rarity == Rarity.Legendary ? u : -1;
         }

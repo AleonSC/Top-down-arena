@@ -130,7 +130,7 @@ namespace Arena
             float shift = ((n + 1) / 2) * 44f * (n % 2 == 1 ? 1f : -1f);
             var loot = new Loot { Id = nextLootId++, Owner = id, Upgrade = upgrade, Pos = ClampToArena(p.Pos + fwd * 90f + side * shift, 20f) };
             Loots[loot.Id] = loot;
-            BroadcastFx(FxKind.Ring, loot.Pos, Upgrades.RarityColor(Upgrades.All[upgrade].Rarity), 40f, 0.4f, Sfx.None);
+            BroadcastFx(FxKind.Ring, loot.Pos, Upgrades.ColorOf(Upgrades.All[upgrade]), 40f, 0.4f, Sfx.None);
             DevUsed(p.Name + ": spawned " + Upgrades.All[upgrade].Name);
             SendSnapshot();
             return true;

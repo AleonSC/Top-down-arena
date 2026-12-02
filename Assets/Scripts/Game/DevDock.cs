@@ -458,9 +458,8 @@ namespace Arena
 
             var chips = DkStack.Cells(col.Next(28f), 8, 4f);
             string[] names = { "ALL", "COMMON", "UNCOMMON", "RARE", "VERY RARE", "LEGENDARY", "MOD", "MILESTONE" };
-            Rarity[] rars = { Rarity.Common, Rarity.Common, Rarity.Uncommon, Rarity.Rare, Rarity.VeryRare, Rarity.Legendary, Rarity.Mod, Rarity.Milestone };
             for (int i = 0; i < 8; i++)
-                if (DkKey(chips[i], names[i], i == 0 ? Ui.Neutral : Upgrades.RarityColor(rars[i]).ToColor(), devUpRarity == i - 1, 10))
+                if (DkKey(chips[i], names[i], i == 0 ? Ui.Neutral : Upgrades.LookColor((CardLook)(i - 1)).ToColor(), devUpRarity == i - 1, 10))
                 {
                     devUpRarity = i - 1;
                     devUpScroll = 0f;
@@ -471,7 +470,7 @@ namespace Arena
             for (int i = 0; i < Upgrades.All.Length; i++)
             {
                 var u = Upgrades.All[i];
-                if (u.Unoffered || devUpRarity >= 0 && (int)u.Rarity != devUpRarity)
+                if (u.Unoffered || devUpRarity >= 0 && (int)Upgrades.Look(u) != devUpRarity)
                     continue;
                 if (f.Length > 0 && (u.Name + " " + u.Desc).IndexOf(f, StringComparison.OrdinalIgnoreCase) < 0)
                     continue;
@@ -479,7 +478,7 @@ namespace Arena
             }
             ids.Sort((a, b) =>
             {
-                int c = Upgrades.All[a].Rarity.CompareTo(Upgrades.All[b].Rarity);
+                int c = Upgrades.Look(Upgrades.All[a]).CompareTo(Upgrades.Look(Upgrades.All[b]));
                 return c != 0 ? c : string.Compare(Upgrades.All[a].Name, Upgrades.All[b].Name, StringComparison.Ordinal);
             });
             var list = col.Rest();
@@ -504,7 +503,7 @@ namespace Arena
                 int id = ids[k];
                 var u = Upgrades.All[id];
                 bool ok = host && Upgrades.Available(id, game.OfferFor(who));
-                Color rc = Upgrades.RarityColor(u.Rarity).ToColor();
+                Color rc = Upgrades.ColorOf(u).ToColor();
                 var rr = new Rect(4f, ry, list.width - 12f, row - 2f);
                 bool hover = ok && rr.Contains(Event.current.mousePosition);
                 if (hover)
@@ -514,7 +513,7 @@ namespace Arena
                 Ui.Label(new Rect(rr.x + 12f, rr.y, 190f, rr.height), u.Name, 14, rc.WithAlpha(a), TextAnchor.MiddleLeft, true);
                 Ui.Label(new Rect(rr.x + 206f, rr.y, rr.width - 310f, rr.height), u.Desc, 11, CrtStyle.Desc.WithAlpha(a), TextAnchor.MiddleLeft);
                 string only = Upgrades.FilterNote(u);  // a class or weapon card says whose it is
-                string tag = !ok ? (!host ? "host only" : only.Length > 0 ? only + " only" : "not for this build") : only.Length > 0 ? only : Upgrades.RarityName(u.Rarity);
+                string tag = !ok ? (!host ? "host only" : only.Length > 0 ? only + " only" : "not for this build") : only.Length > 0 ? only : Upgrades.TagOf(u);
                 Ui.Label(new Rect(rr.xMax - 96f, rr.y, 92f, rr.height), tag, 10, rc.WithAlpha(a), TextAnchor.MiddleRight, true);
                 if (ok && Ui.HitArea(rr) && game.DevSpawnLoot(who.Id, id))
                     devUpNote = "Dropped " + u.Name + " in front of " + (who.Id == game.MyId ? "you" : who.Name) + ": walk onto it, G takes it, X throws it away.";

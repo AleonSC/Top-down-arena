@@ -13,7 +13,7 @@ namespace Arena
 
         static int[] modIds;
 
-        /// Every weapon mod, in the upgrade list's order (the Arms Dealer's wares).
+        /// Every weapon mod below legendary that the Arms Dealer sells (CardSource.ArmsDealer), in the upgrade list's order.
         public static int[] ModIds
         {
             get
@@ -22,12 +22,19 @@ namespace Arena
                 {
                     var ids = new List<int>();
                     for (int id = 0; id < Upgrades.All.Length; id++)
-                        if (Upgrades.All[id].Rarity == Rarity.Mod)
+                        if (Upgrades.Look(Upgrades.All[id]) == CardLook.WeaponMod && Upgrades.Comes(Upgrades.All[id], CardSource.ArmsDealer))
                             ids.Add(id);
                     modIds = ids.ToArray();
                 }
                 return modIds;
             }
+        }
+
+        /// The Arms Dealer shows this player this mod: it isn't made for another weapon (Warding Ink only for Spirit Chalk, ...).
+        public static bool ModFits(Player p, int id)
+        {
+            var w = Upgrades.All[id].Weapons;
+            return w == null || p != null && p.Weapon != null && Array.IndexOf(w, p.Weapon.Id) >= 0;
         }
 
         /// What this player's next stack of the mod costs (the last price again past the table).
@@ -54,7 +61,7 @@ namespace Arena
         /// Host: the Arms Dealer sells this mod (an upgrade id) to the player, if it's a mod they can still take and they have the gold.
         bool BuyMod(Player p, int upgrade)
         {
-            if (upgrade < 0 || upgrade >= Upgrades.All.Length || Upgrades.All[upgrade].Rarity != Rarity.Mod || !Upgrades.Available(upgrade, OfferFor(p)))
+            if (upgrade < 0 || upgrade >= Upgrades.All.Length || Array.IndexOf(ModIds, upgrade) < 0 || !Upgrades.Available(upgrade, OfferFor(p)))
                 return false;
             int price = RoomTypePrice(p, upgrade);
             if (p.Vectors < price)

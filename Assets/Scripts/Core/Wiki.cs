@@ -247,7 +247,7 @@ namespace Arena
                 }
                 if (c.ClassAbility || Find(c.Name, WikiKind.Card) != null)
                     continue;
-                var e = Add(c.Name, WikiKind.Card, RarityName(c.Rarity) + " card", c.Desc);
+                var e = Add(c.Name, WikiKind.Card, LookName(Upgrades.Look(c)) + " card", c.Desc);
                 if (c.Kit.HasValue)
                     Link(e, kitOf[c.Kit.Value]);
                 if (c.Role.HasValue && roleOf.TryGetValue(c.Role.Value, out var rr))
@@ -465,8 +465,8 @@ namespace Arena
             }
         }
 
-        public static string RarityName(Rarity r) =>
-            r == Rarity.VeryRare ? "Very rare" : r == Rarity.Mod ? "Weapon mod" : r.ToString();
+        public static string LookName(CardLook l) =>
+            l == CardLook.VeryRare ? "Very rare" : l == CardLook.WeaponMod ? "Weapon mod" : l.ToString();
 
         /// A plain-text dump of every entry (the wiki test's listing).
         public static string Dump()
