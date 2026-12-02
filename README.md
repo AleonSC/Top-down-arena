@@ -1455,7 +1455,7 @@ open on that side. Between surges they come from anywhere. When a wave was held 
 |---|---|---|
 | 1 | **Swarmer** | The simplest enemy: a small white chomper with a wedge for a mouth and no eyes. Walks straight at you (115), 14 health, 6 per bite. Comes in packs of four, so cut them down together |
 | 5 | **Brute** | Slow and very tough (200 health); hits hard (24) when it reaches you. **Enrages as it is shot**: the more health it has lost, the faster it walks (up to +80%) and the harder it hits (up to +60%), and it turns redder. Healing calms it down. Burst it down or back off |
-| 9 | **Lunger** | Circles in close, flashes a pink line, then leaps along it. Step aside |
+| 9 | **Lunger** | Circles in close, flashes a pink line while it coils back (drawing back and swelling, trembling and a glint at its front once cocked), then leaps along it. Its kin (Hornet, Driller, Mummer, Fencer, Scythe Wraith) coil the same way. Step aside |
 
 
 | Wave | Shooter | What it does |
