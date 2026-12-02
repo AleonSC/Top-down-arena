@@ -186,10 +186,12 @@ namespace Arena
             var b = WcBox;
             var r = TRect("wc.box", 0f, -26f * (1f - ease), b.X, b.Y, b.W, b.H);
             wcFade = ease;
-            // The lobby's panel in your role's colour with its folder tabs standing on the top edge (BreakLook.cs), fading in.
+            // The Game Mode page's panel and hologram glass in the mode's colour, with its folder tabs standing on the top edge (BreakLook.cs), fading in.
             RoundPart(ease, Vector2.zero, () => BreakLook(me, () =>
             {
-                LobbyKit.Panel(new Rect(r.x, r.y + WcTabTop, r.width, r.height - WcTabTop));
+                var body = new Rect(r.x, r.y + WcTabTop, r.width, r.height - WcTabTop);
+                LobbyKit.Panel(body);
+                ModeGlass(body);
                 DrawWaveClearedBox(me, r, rep, waiting, calm);
                 DrawUiLayer("wc");  // the elements built on this screen in the UI Editor (UiTuneDraw.cs)
             }));

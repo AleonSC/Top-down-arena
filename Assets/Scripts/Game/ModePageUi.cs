@@ -47,10 +47,15 @@ namespace Arena
         static readonly Color HoloGrey = new Color(0.55f, 0.57f, 0.61f);
         static Color ValueCol => CrtStyle.Accent ?? CrtStyle.Gold;
 
+        /// A box's hologram glass as on this page (the Tab screen's, TabHolo.cs): grey on a grey screen, else `tint` (default: the CRT colour).
+        /// The in-run windows (results, Wave cleared) use it too.
+        void ModeGlass(Rect r, Color? tint = null) =>
+            DrawHoloGlass(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f), Time.unscaledTime, CrtStyle.Greyed ? HoloGrey : tint);
+
         void DrawModePage(Rect r, float t, ModePage p)
         {
             LobbyKit.Panel(r);
-            DrawHoloGlass(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f), Time.unscaledTime, CrtStyle.Greyed ? HoloGrey : p.Acc);  // the Tab screen's hologram glass (grey on a grey screen)
+            ModeGlass(r, p.Acc);
             float top = ModeHeadBand(r, p) + 6f;
             float x = r.x + 20f, w = r.width - 40f, bottom = r.yMax - 18f;
             const float listW = 270f, gap = 22f;

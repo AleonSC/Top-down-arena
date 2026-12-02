@@ -244,6 +244,7 @@ namespace Arena
             RoundPart(k, slide ? new Vector2(0f, 30f * (1f - Ease(k))) : Vector2.zero, () =>
             {
                 DkPanel(r);
+                ModeGlass(r);  // the Game Mode page's hologram glass (ModePageUi.cs)
                 draw();
             });
         }
