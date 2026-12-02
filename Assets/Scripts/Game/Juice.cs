@@ -90,6 +90,7 @@ namespace Arena
             public int Sides, Frame;
             public Rgba Col;
             public bool Boss, Big, Spawning;
+            public bool Portal;  // a spawn portal: shutting isn't a death, and a sealed one has its own flash (SpawnPortalLook.cs)
         }
 
         class ShotSeen
@@ -716,6 +717,7 @@ namespace Arena
             s.Sides = e.Def.Sides; s.Col = e.Def.Color; s.Boss = e.Def.IsBoss || e.Def.Mini;
             s.Big = e.Elite || e.Def.Heavy || e.MaxHp >= 400f;
             s.Spawning = spawning;
+            s.Portal = e.Type == EnemyType.SpawnPortal;
             s.Frame = juiceFrame;
             s.Squash = Mathf.Max(0f, s.Squash - dt * 6f);
             s.Flash = Mathf.Max(0f, s.Flash - dt);
@@ -753,7 +755,7 @@ namespace Arena
                     }
                 if (s.Dmg > 0f)
                     FlushNumber(s);  // (its Impact damage already shown is left out)
-                if (!s.Spawning)
+                if (!s.Spawning && !s.Portal)  // (a portal shutting is no kill: no shatter, shake or hit-stop)
                 {
                     Shatter(s, s.Boss && !bossLeft);
                     frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss });  // whose it was: KillMoments (JuiceMoments.cs)
