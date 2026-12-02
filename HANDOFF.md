@@ -399,6 +399,7 @@ feature; `git log --oneline` is usually enough.
 The October 2026 audit and its work plan are done; the full notes (and the November second pass) are in
 [`Docs/History.md`](Docs/History.md) under "Audit findings". Still open:
 
+- **Dec 2 2026 audit (build screen and rooms; checkpoint and offer netcode):** 16 fixes, suite `decaudit`. Checked clean: the one offer kind (598), turret ammo and one currency on the wire, the sliced graph builds, two players buying at once. Not a bug: perks on Continue (`RiotGear.cs` gives the seat's saved perks).
 - **Late-Nov 2026 audit, still open:** `TtInCone` and `AmmoInCone` stay their own (reach tested as `d - r > reach`, a
   full-circle shortcut, a linear angle pad and mixed `<`/`<=`: four options `MathX.InCone` would need); `Effect`s stay unpooled (the looks keep
   references across frames and test `Effects.Contains`, Game.cs). Done: HUD strings cached (`HudText`, the last ones Nov 29),

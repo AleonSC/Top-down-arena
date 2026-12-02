@@ -60,7 +60,7 @@ namespace Arena
                 return;
             var c = BuilderCards[offer];
             int price = Expansion.BuilderPrice(c);
-            PayVectors(p, price);
+            p.Vectors -= Math.Min(p.Vectors, price);  // (not PayVectors: the card is in a hand, not on the map, so a map reset gives none of it back)
             GiveCard(p, c, "shop room, " + price + " vectors");
         }
     }

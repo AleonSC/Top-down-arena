@@ -192,8 +192,8 @@ namespace Arena
         {
             if (fogCells.Length < Expanded.Count)
                 Array.Resize(ref fogCells, Expanded.Count);
-            if (fogCells[room] == null)
-                fogCells[room] = new byte[bytes];
+            if (fogCells[room] == null || fogCells[room].Length < bytes)
+                fogCells[room] = new byte[bytes];  // (never another room's cells, whatever moved: a short array would throw)
             fogCells[room][bit >> 3] |= (byte)(1 << (bit & 7));
         }
 

@@ -161,6 +161,18 @@ namespace Arena
         int breachWave = -1;
         int[] breachUsed = Array.Empty<int>();  // host: enemies that have come in through each of this wave's breaches
         int breachTotal;  // host: how many enemies and squads this breach wave brings (FloodBreachWave), shared out over its breaches
+        /// A new run: forget the last run's breaches and breach event (ResetExpansion).
+        void ResetBreaches()
+        {
+            breachCache = null;
+            breachWorld = null;
+            breachWave = breachRoomsWave = eventPlanWave = -1;
+            breachUsed = Array.Empty<int>();
+            breachPinned = false;
+            eventPlan = null;
+            EventMark = null;
+        }
+
         bool breachPinned;  // a surprise room opened mid-wave: keep this wave's other breaches where they are
 
         /// Are enemies coming in through breaches now? The grown Expanding arena (a room bought or a wall pushed: not the bare hub the Campaign starts in) on a breach wave (Breaches.IsBreachWave: a

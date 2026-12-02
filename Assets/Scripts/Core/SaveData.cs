@@ -44,6 +44,10 @@ namespace Arena
     /// keeps working when the game's lists grow or get reordered (anything no longer in the game is skipped).
     public class RunSave
     {
+        /// A room kind retired since the save was made, as it is now (Dec 2: the Black Market's room is the Arms Dealer's, the
+        /// Builder Shop's the shop room's), so an old map still has its vendors.
+        static RoomKind CurrentRoomKind(RoomKind k) => k == RoomKind.BlackMarket ? RoomKind.Arms : k == RoomKind.Builder ? RoomKind.Shop : k;
+
         public const int FormatVersion = 2;  // 2: an "end" line closes the file (a save without it, cut short, isn't loaded)
 
         public string Id = "";        // its file name (without .run); a run keeps it from start to finish
@@ -52,6 +56,7 @@ namespace Arena
         public bool BossSlot;
         public bool LongRun;          // a 100-wave Campaign (Hunts.cs); saves from before it are the old 50 waves
         public int LivesUsed;         // lives used so far (Checkpoints.cs)
+        public int Cores, Carriers;   // Cores found so far and Core carriers spawned (CoreDrops.cs)
         public int Leg = 1;           // a Campaign: the leg of Wave that was cleared (0 first, 1 second)         // the boss after wave Wave was beaten (Hunts.cs); saves from before the boss slot: a multiple of 5 means yes
         // A Boss Hunt saved at its step-10 checkpoint (HuntMapGame.cs, Docs/LongHunt.md): the boss, length, map seed, clues and the cleared path.
         public bool IsHunt;
@@ -112,6 +117,8 @@ namespace Arena
             Line(sb, "slot", BossSlot ? 1 : 0);
             if (LongRun) Line(sb, "campaign", Leg);
             if (LivesUsed > 0) Line(sb, "lives", LivesUsed);
+            if (Cores > 0) Line(sb, "cores", Cores);
+            if (Carriers > 0) Line(sb, "carriers", Carriers);
             if (IsHunt)
             {
                 Line(sb, "hunt", HuntBoss + " " + HuntLength + " " + HuntSeed + " " + HuntClues);
@@ -206,6 +213,8 @@ namespace Arena
                         case "wave": save.Wave = I(val); if (!sawSlot) save.BossSlot = save.Wave > 0 && save.Wave % 5 == 0; break;
                         case "slot": save.BossSlot = I(val) != 0; sawSlot = true; break;
                         case "lives": save.LivesUsed = Math.Max(0, I(val)); break;
+                        case "cores": save.Cores = Math.Max(0, I(val)); break;
+                        case "carriers": save.Carriers = Math.Max(0, I(val)); break;
                         case "campaign": save.LongRun = true; save.Leg = I(val) != 0 ? 1 : 0; break;
                         case "hunt":
                         {
@@ -256,7 +265,7 @@ namespace Arena
                         case "room":
                         {
                             var p = val.Split(' ');
-                            save.Rooms.Add(new ExpansionRoom { Parent = I(p[0]), X = I(p[1]), Y = I(p[2]), W = I(p[3]), H = I(p[4]), Kind = Enum<RoomKind>(p[5]), Floor = Enum<PathId>(p[6]),
+                            save.Rooms.Add(new ExpansionRoom { Parent = I(p[0]), X = I(p[1]), Y = I(p[2]), W = I(p[3]), H = I(p[4]), Kind = CurrentRoomKind(Enum<RoomKind>(p[5])), Floor = Enum<PathId>(p[6]),
                                 Price = I(p[7]), Owner = I(p[8]), Floating = I(p[9]) != 0, Piece = (byte)I(p[10]), Surprise = p.Length > 11 ? (byte)I(p[11]) : (byte)0, Claimed = p.Length > 12 && I(p[12]) != 0, Mini = p.Length > 13 ? (byte)I(p[13]) : (byte)0, Unseen = p.Length > 14 && I(p[14]) != 0, OneWay = p.Length > 15 && I(p[15]) != 0 });
                             break;
                         }
@@ -376,7 +385,16 @@ namespace Arena
                 }
                 case "hand":
                     foreach (var c in val.Split(' '))
-                        if (c.Length > 0 && s.Hand.Count < Expansion.HandMax) s.Hand.Add(Math.Max(0, I(c)));
+                    {
+                        if (c.Length == 0 || s.Hand.Count >= Expansion.HandMax)
+                            continue;
+                        int code = Math.Max(0, I(c));
+                        if (code == (int)PieceCard.BuilderShop)
+                            continue;  // (retired Dec 2: its piece cards are the shop room's now, and the card could never be played)
+                        if (code == (int)PieceCard.Market)
+                            code = (int)PieceCard.Arms;  // (retired Dec 2: the Arms Dealer took the Black Market's buildables)
+                        s.Hand.Add(code);
+                    }
                     break;
                 case "vectors":
                 {

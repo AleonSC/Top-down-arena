@@ -121,6 +121,16 @@ namespace Arena
             var rooms = eventPlan.Value.Option.Rooms;
             eventPlan = null;
             EventMark = null;
+            foreach (var q in rooms)
+                foreach (var e in Expanded)
+                    if (q.X < e.X1 && e.X < q.X1 && q.Y < e.Y1 && e.Y < q.Y1)
+                    {
+                        // Something took its floor since the wave started (a Field Hospital, a mystery door's room): no room this time.
+                        expWorld = null;
+                        DoLog("breach event: its floor was taken, the wall stays shut");
+                        BroadcastExpansion();
+                        return;
+                    }
             Expanded.AddRange(rooms);
             PinBreaches(rooms);
             expWorld = null;
@@ -197,7 +207,10 @@ namespace Arena
                 made.AddRange(opts[0].Rooms);
             }
             if (made.Count == 0)
+            {
+                breachPinned = true;  // (no Stash, e.g. a map near its size cap: the breaches still stay put for the wave)
                 return;
+            }
             PinBreaches(made);
             expWorld = null;
             LayoutAge = 0f;
