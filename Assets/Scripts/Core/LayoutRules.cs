@@ -50,14 +50,26 @@ namespace Arena
 
         /// Host, at the start of each wave: boss waves are the open arena; every other cycle (the waves between two
         /// bosses) is a random floor plan, never the same one twice running.
-        void PickLayout()
+        void PickLayout() => PickLayoutFor(Wave, BossNow);
+
+        /// Host, as the run starts: the first wave's floor plan goes down now, so the hub's walls rise under the launch
+        /// (Game/LaunchIntro.cs) and not after GET READY; PickLayout then finds the cycle already picked as wave 1 starts.
+        void PickOpeningLayout()
+        {
+            if (BossNext)
+                return;  // (a boss comes first: the open arena, as PickLayout gives it)
+            int next = LongLegs && Wave > 0 && !BossSlot && Leg == 0 ? Wave : Wave + 1;  // (the wave that comes next: Waves.cs)
+            PickLayoutFor(next, false);
+        }
+
+        void PickLayoutFor(int wave, bool boss)
         {
             LayoutId was = Layout;
-            if (!LayoutsOn || D(DiffKnob.ArenaLayouts) < 0.5f || !ModeRules.Extras || ShowcaseMode || BossNow)
+            if (!LayoutsOn || D(DiffKnob.ArenaLayouts) < 0.5f || !ModeRules.Extras || ShowcaseMode || boss)
                 Layout = LayoutId.Open;
             else
             {
-                int cycle = Hunt != null ? 0 : (Wave - 1) / 5;
+                int cycle = Hunt != null ? 0 : (wave - 1) / 5;
                 if (cycle != layoutCycle || Layout == LayoutId.Open)
                 {
                     layoutCycle = cycle;

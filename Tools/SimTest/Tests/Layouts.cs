@@ -362,4 +362,32 @@ static partial class Program
         float along = g.Side < 2 ? p.X : p.Y, across = g.Side == 0 ? p.Y : g.Side == 1 ? Game.Height - p.Y : g.Side == 2 ? p.X : Game.Width - p.X;
         return Math.Abs(across - m) < 0.6f && along >= g.From - 0.1f && along <= g.To + 0.1f;
     }
+    /// The opening floor plan (LayoutRules.cs PickOpeningLayout): a Campaign run's first plan is down from the start, through the
+    /// launch and GET READY, the same on the client, and wave 1 starting neither changes it nor raises its walls again.
+    static void OpeningLayoutTest(float dt)
+    {
+        bool was = Game.LayoutsByDefault, keepLong = Game.LongRunDefault;
+        Game.LayoutsByDefault = true;
+        Game.LongRunDefault = true;  // the Campaign: the Expanding arena's Grid core
+        int port = nextPort++;
+        var host = HostAs(new Session { AutoStart = 2 }, port, false, "Host", Role.Tank);
+        var client = JoinAs(port, false, "Friend", Role.Dps);
+        var s = new[] { host, client };
+        WaitForGame(host, client, dt);
+        var g = host.Game; var cg = client.Game;
+        Run(s, dt, 0.5f, () => cg.Layout == g.Layout && cg.RoomsUp);
+        Check(g.State == MatchState.Intermission && g.Layout != LayoutId.Open && g.RoomsOn && cg.Layout == g.Layout && cg.RoomsOn,
+            "the first floor plan (" + g.Layout + ") and the hub's walls are up before wave 1, the same on the client");
+        var first = g.Layout;
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        foreach (var id in g.Players.Keys.ToList())
+            typeof(Game).GetMethod("HostPick", flags).Invoke(g, new object[] { id, 0, 0 });  // the starting pick (Hand.cs)
+        Run(s, dt, 15f, () => g.State == MatchState.Fighting && cg.State == MatchState.Fighting);
+        Step(host, dt); Step(client, dt);
+        Check(g.Wave == 1 && g.Layout == first && g.LayoutAge > 1f && cg.LayoutAge > 1f,
+            "wave 1 keeps it and its walls don't rise again (age " + g.LayoutAge.ToString("0.0") + " s, client " + cg.LayoutAge.ToString("0.0") + " s)");
+        host.Leave(""); client.Leave("");
+        Game.LayoutsByDefault = was;
+        Game.LongRunDefault = keepLong;
+    }
 }

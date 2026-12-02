@@ -182,6 +182,7 @@ namespace Arena
             ReadStart(r);
             if (ResumeFrom != null)
                 ApplyResume(ResumeFrom);
+            PickOpeningLayout();  // the first wave's floor plan now, so it's up through the launch (LayoutRules.cs)
             DealStartPicks();  // the starting piece pick, before the opening GET READY (Hand.cs)
             ResumeFrom = null;
             ResumeSeats.Clear();
