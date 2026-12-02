@@ -1941,7 +1941,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   from alternate sides that always leave a 1.5-tile lane; a small room gets smaller ones, and plain fins when its design won't fit past a door.
 - **The build screen's layout**: a panel on the left: your vectors on top, then two tabs, **Rooms** and **Constructables** (keys **1-2**). **Rooms** shows your pieces on top
   and your **room kits** below (click one to use it); **Constructables** lists what a click builds: a **Gate**, a **Teleporter** pair while you hold one, and each **trap** kind you hold (it reopens on the last one used).
-  Under them the tool's name and live feedback, and **Done building** (**Close** outside the break). The map fills the rest (scroll to zoom, middle drag to pan), drawn as the real floor: each room's
+  Under them the constructable's name and live feedback, and **Done building** (**Close** outside the break). The map fills the rest (scroll to zoom, middle drag to pan), drawn as the real floor: each room's
   tile grid, the walls and side walls with their door gaps, and the cover, the lattice's door spots, this wave's breaches, gates and portals;
   hover **KEY** in its top-left corner for what the colours mean. The controls run along the inside of its bottom edge, beside the zoom keys.
 - **The build screen's motion** (still with Reduced effects): it switches on like a tube (a bright line opens up and down), the panel slides

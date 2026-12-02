@@ -639,7 +639,10 @@ namespace Arena
                 DkSub(panel, CrtStyle.Surface(new Color(0.02f, 0.05f, 0.12f)).WithAlpha(0.6f));
                 float py = DrawBuildWallet(panel, pending);  // your vectors on top, then the tabs, then the tool's title
                 py = DrawBuildTools(new Rect(panel.x, py, panel.width, panel.yMax - py), calm);
-                py = DrawBuildPanelTop(new Rect(panel.x, py, panel.width, panel.yMax - py));
+                if (gridMode)  // (the Rooms tab has no title: its pieces speak for themselves)
+                    py += 8f;
+                else
+                    py = DrawBuildPanelTop(new Rect(panel.x, py, panel.width, panel.yMax - py));
                 if (!lineInk.Equals(Ui.Muted) && !string.IsNullOrEmpty(line))  // (the standing hints are hover tips now: only live feedback shows here)
                 {
                     DkSub(new Rect(panel.x + 10f, py, panel.width - 20f, 74f), new Color(0f, 0f, 0f, 0.35f));
