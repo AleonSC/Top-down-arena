@@ -942,6 +942,26 @@ namespace Arena
         // --- Frame loop --------------------------------------------------------
 
         /// Fixed-rate simulation step (60 Hz).
+        /// Your position before the last tick. The game ticks 60 times a second but the screen draws faster, so drawing you
+        /// at the tick's position steps you forward in jumps while the camera eases smoothly: you rock back and forth on the
+        /// screen (worst in a sprint). The app draws you between the two ticks instead (InterpolateMe, owner Dec 2).
+        public V2 MeTickFrom;
+
+        /// Once a frame, before drawing: your shown position `frac` of the way from the last tick's start to its end
+        /// (a jump, a teleport or a respawn snaps). Your game's own; nothing reads it but the look and the camera.
+        public void InterpolateMe(float frac)
+        {
+            var me = Me;
+            if (me == null || !Running || Paused || me.Downed)
+                return;
+            if (!(frac >= 0f && frac <= 1f))
+                frac = 1f;  // (no tick timing yet, or a stalled frame: the tick's end)
+            V2 step = me.Pos - MeTickFrom;
+            me.Disp = step.LengthSq > MeSnapDist * MeSnapDist ? me.Pos : MeTickFrom + step * frac;
+        }
+
+        const float MeSnapDist = 60f;  // a tick's move this long is a jump, not a walk (a sprint moves about 10 px a tick, a Dodge 15)
+
         public void FixedStep(float dt, PlayerInput input)
         {
             TickLag(dt);  // the lag chart (LagNet.cs)
@@ -956,6 +976,8 @@ namespace Arena
             }
             if (BreachWarnOn)
                 input = new PlayerInput { AimAt = input.AimAt };  // the breach warning: everyone stands still while the cameras tour (Breaches.cs)
+            if (Me != null)
+                MeTickFrom = Me.Pos;  // (where you were before this tick: the screen draws you between the two, InterpolateMe)
             LocalControl(dt, input);
             TickTutorial(dt, input);  // the first-run tutorial's prompts (Tutorial.cs)
             if (Bot)

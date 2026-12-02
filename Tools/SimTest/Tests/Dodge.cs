@@ -83,6 +83,22 @@ static partial class Program
         float sprinted = hostMe.Pos.X - r0.X;
         Console.WriteLine("  sprint: {0:0} px in 0.3 s (walking {1:0})", sprinted, 0.3f * hostMe.Speed);
         Check(sprinted > 0.3f * hostMe.Speed * 1.3f, "the sprint moves you faster than walking, even after letting go");
+
+        // Drawn between ticks (owner Dec 2: the sprint rubber-banded on a fast screen): halfway through a frame you're halfway along
+        // the last tick's step; a jump snaps; no tick timing shows the tick's end.
+        {
+            V2 from = g.MeTickFrom, to = hostMe.Pos;
+            g.InterpolateMe(0.5f);
+            bool mid = (to - from).Length > 1f && hostMe.Disp.DistanceTo((from + to) * 0.5f) < 0.01f;
+            g.InterpolateMe(float.NaN);
+            bool end = hostMe.Disp.DistanceTo(to) < 0.01f;
+            V2 keep = hostMe.Pos;
+            hostMe.Pos = keep + new V2(300f, 0f);
+            g.InterpolateMe(0.5f);
+            bool snap = hostMe.Disp.DistanceTo(hostMe.Pos) < 0.01f;
+            hostMe.Pos = hostMe.Disp = keep;
+            Check(mid && end && snap, "you're drawn between the game's ticks, a jump snaps (" + mid + end + snap + ")");
+        }
         float m1 = g.SprintMult;
         play(1f, idle, idle);
         Check(g.SprintMult < m1, "the sprint fades");
