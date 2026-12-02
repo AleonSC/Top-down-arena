@@ -692,15 +692,20 @@ namespace Arena
             float len = to.Length;
             if (len < 0.01f)
                 return V2.Zero;
-            V2 dir = to / len;
+            V2 dir = to / len, straight = dir;
             if (e.Def.IsBoss)
                 return dir;
             if (LayoutOn)
                 dir = LayoutDir(e, goal, dir);
             if (IsHost && Props.Count > 0)
-                dir = PropDir(e, dir);
+                dir = PropDir(e, dir, PropReach(e, dir, straight, len));
             return dir;
         }
+
+        /// How far a walker heading along dir looks for crates in its way (PropDir): heading straight at its goal (dist
+        /// away), only up to it, less its own body; round a wall corner, the usual way.
+        static float PropReach(Enemy e, V2 dir, V2 straight, float dist) =>
+            dir.Dot(straight) > 0.999f ? Math.Max(0f, dist - e.Radius) : float.MaxValue;
 
         /// `RouteTo` keeping the length of a goal-seeking velocity (formations slow down as they near their place).
         V2 RouteVel(Enemy e, V2 goal, V2 v)

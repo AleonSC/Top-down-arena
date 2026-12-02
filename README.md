@@ -1802,7 +1802,8 @@ design notes: [`Docs/ArenaLayouts.md`](Docs/ArenaLayouts.md).
   starts the cycle with its own crates; random crates and barrels still turn up, clear of the walls.
   Enemies path round walls to get at you, and so do the ones heading somewhere of their own: squads keeping
   formation, the Warden's Riot Shields (herding you or marching in a Riot Line), Guards and Rioters, and the
-  wandering Spinner (its random spots stay clear of the walls). A Shade never blinks into a wall.
+  wandering Spinner (its random spots stay clear of the walls). A Shade never blinks into a wall. They step round
+  crates between them and you, but not ones behind you: backing against a crate in a corridor doesn't turn them away.
 - **Edge gates.** Some layouts wall the edges of the arena. **Player gates** (teal chevrons) are the gaps you can wrap
   through, and each comes out of the matching gap on the opposite edge. **Enemy gates** (stretches of the edge wall that look like the rest of it: red is
   kept for breaches) are where enemies come in; squads form up in front of one. A layout with open edges lets you wrap anywhere

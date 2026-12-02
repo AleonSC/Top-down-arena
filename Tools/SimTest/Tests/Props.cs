@@ -232,12 +232,12 @@ static partial class Program
         foeA.Radius = foeA.Def.Radius;
         V2 ahead = new V2(1f, 0f);
         g.AddProp(PropKind.Crate, foeA.Pos + new V2(45f, 0f));
-        V2 turned = (V2)propDir.Invoke(g, new object[] { foeA, ahead });
+        V2 turned = (V2)propDir.Invoke(g, new object[] { foeA, ahead, float.MaxValue });
         Check(turned.DistanceTo(ahead) > 0.3f, "an enemy with a crate ahead turns to go round it");
         foreach (var id in g.Props.Keys.ToList()) g.Props.Remove(id);
         for (int i = 0; i < 12; i++)
             g.AddProp(PropKind.Crate, foeA.Pos + V2.FromAngle(i * MathX.Pi * 2f / 12f) * 60f);
-        V2 boxed = (V2)propDir.Invoke(g, new object[] { foeA, ahead });
+        V2 boxed = (V2)propDir.Invoke(g, new object[] { foeA, ahead, float.MaxValue });
         Check(boxed.DistanceTo(ahead) < 0.001f, "boxed in by crates, it walks straight on (and shoves)");
         // They path round a long row of crates, and back out of a pocket of them, without touching one (PropRoute.cs).
         var plans = typeof(Game).GetField("propPlansLeft", flags);
@@ -248,7 +248,7 @@ static partial class Program
             for (int i = 0; i < 60 * 12; i++)
             {
                 plans.SetValue(g, 12);
-                V2 d = (V2)propDir.Invoke(g, new object[] { foeA, (to - foeA.Pos).Normalized() });
+                V2 d = (V2)propDir.Invoke(g, new object[] { foeA, (to - foeA.Pos).Normalized(), float.MaxValue });
                 foeA.Pos += d * 120f / 60f;
                 foeA.T += 1f / 60f;
                 foreach (var p in g.Props.Values)

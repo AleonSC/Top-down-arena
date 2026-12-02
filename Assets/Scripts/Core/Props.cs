@@ -224,13 +224,14 @@ namespace Arena
 
         const float PropLook = 70f;  // how far ahead (px) an enemy looks for a crate or barrel in its way
 
-        /// Would something of radius r walking from `from` along dir, for PropLook px, run into a crate or barrel?
+        /// Would something of radius r walking from `from` along dir, for PropLook px (or `look`, if shorter), run into a crate or barrel?
         /// near: the props within PropLook + r of from (PropsNear).
-        static bool PropAhead(List<Prop> near, V2 from, V2 dir, float r)
+        static bool PropAhead(List<Prop> near, V2 from, V2 dir, float r, float look = PropLook)
         {
+            look = Math.Min(look, PropLook);
             for (int i = 1; i <= 5; i++)
             {
-                V2 pt = from + dir * (PropLook * i / 5f);
+                V2 pt = from + dir * (look * i / 5f);
                 foreach (var p in near)
                     if (Pushable(p) && PropCovers(p, pt, r))
                         return true;
@@ -241,15 +242,17 @@ namespace Arena
         /// Host: which way a walking enemy heads with crates and barrels about. Straight on if nothing is in the way;
         /// otherwise along a path round them (PropRouteDir), or, with no searches left this tick, the nearest turn (up to a little past sideways) that is clear of props and walls. If no way round
         /// exists, it keeps going straight and shoves the prop.
-        V2 PropDir(Enemy e, V2 dir)
+        /// reach: how far along dir its goal is (heading straight at it): a crate past the goal isn't in its way (owner Dec 2:
+        /// you standing just in front of a crate in a narrow corridor sent the pack milling at its mouth).
+        V2 PropDir(Enemy e, V2 dir, float reach = float.MaxValue)
         {
             float r = e.Radius * 0.8f + 2f;
             if (dir.IsZero)
                 return dir;
             var near = PropsNear(e.Pos, PropLook + r, aheadNear);
-            bool ahead = near.Count > 0 && PropAhead(near, e.Pos, dir, r);
+            bool ahead = near.Count > 0 && PropAhead(near, e.Pos, dir, r, reach);
             V2 routed;
-            if (PropRouteDir(e, dir, r, ahead, out routed))  // a path round them (PropRoute.cs)
+            if (PropRouteDir(e, dir, r, ahead, reach, out routed))  // a path round them (PropRoute.cs)
                 return routed;
             if (!ahead)
                 return dir;
