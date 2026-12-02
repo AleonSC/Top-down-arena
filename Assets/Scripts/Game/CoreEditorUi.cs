@@ -175,9 +175,10 @@ namespace Arena
             bool dirty = coreTested;
             for (int i = 0; i < coreWork.Length; i++)
                 dirty |= CoreDirty(i);
-            var sr = DkStack.Cells(tc.Next(30f), 2, 6f);
+            var sr = DkStack.Cells(tc.Next(30f), 3, 4f);
             if (DkKey(sr[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
                 CoreSave();
+            LayoutFolderKey(sr[2]);
             if (DkKey(sr[1], "TEST", CrtStyle.Head, false, 13))
             {
                 CoreApplyAll();
