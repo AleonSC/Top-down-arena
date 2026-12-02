@@ -335,6 +335,7 @@ namespace Arena
             DrawTurrets();  // the Black Market's turrets (TurretLook.cs)
             DrawRoomTraps(t);  // a room's spike plates, slow fields and turrets (RoomTrapLook.cs)
             DrawRelicGauntlets(t);  // the Relic Gauntlet's lasers (RelicGauntletLook.cs)
+            DrawMysteryInside();  // a mystery room just opened: its outline tracing in, its inside built tile by tile (MysteryDoorLook.cs)
             DrawKnightDpsUnder(t);  // the Gauntlet's rings and dust, the Drawbridge's slam (KnightDpsLook.cs)
             DrawAirTrails();  // the air behind fast movers, under every body (AirTrailLooks.cs)
             foreach (var p in game.Players.Values)
@@ -388,6 +389,8 @@ namespace Arena
             foreach (var e in game.Enemies.Values)
                 if (!Game.DevourUnder(e) && !Game.GutwormUnder(e) && !(game.DrillTargetOf(e, out int drillOwner) && drillOwner != game.MyId) && !(e.Dormant ? game.FogHidesStill(e.Pos) : game.FogHides(e.Pos)))  // (room fog: hidden in an unseen room unless a player is close, RoomFog.cs); the Devourer or a Gutworm underground is just its ripple (DevourerLook.cs, LarderLook.cs)
                 {
+                    if (MysteryWarp(e.Disp, e.Id, e.Def.Radius))  // (a mystery room just opened: its enemies warp in last, MysteryDoorLook.cs)
+                        continue;
                     PvStand(e.Disp, e.Def.Radius);  // (first person: stood up, Views/Projection)
                     DrawEnemy(e, t);
                     PvFloor();

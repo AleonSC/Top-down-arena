@@ -10,72 +10,92 @@ namespace Arena
         static readonly Rgba MysteryDark = new Rgba(0.06f, 0.03f, 0.08f),
             MysterySaved = new Rgba(0.6f, 1f, 0.35f), MysteryHolo = new Rgba(0.95f, 0.35f, 1f), MysteryHot2 = new Rgba(1f, 0.8f, 1f);
 
-        /// Every sealed door and every reveal under way, over the walls (after DrawGates).
+        /// Every sealed door, over the walls (after DrawGates; the reveals: DrawMysteryInside).
         void DrawMysteryDoors()
         {
             if (!game.ExpandingOn)
                 return;
             float t = game.AnimT;
             for (int i = 0; i < game.MysteryDoors.Count; i++)
-                DrawMysteryDoor(game.MysteryDoors[i], t, i * 1.7f, 0f);
-            foreach (var rv in game.MysteryOpened)
-            {
-                float age = t - rv.At;
-                if (age >= 0f && age < Game.RevealTime)
-                    DrawMysteryReveal(rv, age);
-            }
+                DrawMysteryDoor(game.MysteryDoors[i], t, i * 1.7f, -1f);
         }
 
         /// One door: the Hologram look the owner picked (Nov 17), made to stand out from the cyan walls: a dark plate that hides the wall
         /// behind it, a bright magenta-violet field with drifting scan lines, corner brackets that reach past the wall, a soft halo and a
-        /// white "?" (lime instead of violet once someone saved it). open (0-1): how far the plate has slid apart (the reveal).
-        void DrawMysteryDoor(MysteryDoor d, float t, float seed, float open)
+        /// white "?" (lime instead of violet once someone saved it). age: seconds into its reveal, or below 0 while sealed. The opening
+        /// (the Slats, owner's pick Dec 2 2026, claude.ai artifact "Mystery Room Reveal", door 2): the brackets clamp in and fade, the
+        /// "?" and the halo fade, and the plate splits into six slats that fold flat into the wall line, the middle ones first.
+        void DrawMysteryDoor(MysteryDoor d, float t, float seed, float age)
         {
             V2 c = d.Pos, along = d.Vertical ? new V2(0f, 1f) : new V2(1f, 0f), across = d.Vertical ? new V2(1f, 0f) : new V2(0f, 1f);
             float half = Rooms.DoorW / 2f, wt = Rooms.WallT / 2f + 4f;
             float pulse = 0.75f + 0.25f * Mathf.Sin(t * 3f + seed);
             float flick = 0.88f + 0.12f * Mathf.Sin(t * 23f + seed * 3f);
             var ink = d.Saver != 0 ? MysterySaved : MysteryHolo;
-            float shut = 1f - open;
-            if (open <= 0f)
+            bool sealedNow = age < 0f;
+            float halo = sealedNow ? 1f : 1f - Smooth(age / 0.45f), brackets = sealedNow ? 1f : 1f - Smooth((age - 0.05f) / 0.2f);
+            float clamp = sealedNow ? 0f : 10f * MEaseOut(age / 0.15f), mark = sealedNow ? 1f : 1f - Smooth(age / 0.14f);
+            if (halo > 0f)
             {
-                SetColor(ink.WithAlpha(0.16f * pulse));  // the halo
+                SetColor(ink.WithAlpha(0.16f * pulse * halo));  // the halo
                 Quad(c - along * (half + 18f) - across * (wt + 18f), c + along * (half + 18f) - across * (wt + 18f), c + along * (half + 18f) + across * (wt + 18f), c - along * (half + 18f) + across * (wt + 18f));
-                float b = 14f, ob = wt + 7f;  // the corner brackets, past the wall on both sides
+            }
+            if (brackets > 0f)
+            {
+                float b = 14f, ob = wt + 7f - clamp * 0.6f;  // the corner brackets, past the wall on both sides (clamping in as it opens)
                 foreach (int sa in new[] { -1, 1 })
                     foreach (int sc in new[] { -1, 1 })
                     {
-                        V2 corner = c + along * (sa * (half + 4f)) + across * (sc * ob);
-                        Line(corner, corner - along * (sa * b), 3f, ink.WithAlpha(0.95f));
-                        Line(corner, corner - across * (sc * b), 3f, ink.WithAlpha(0.95f));
+                        V2 corner = c + along * (sa * (half + 4f - clamp)) + across * (sc * ob);
+                        Line(corner, corner - along * (sa * b), 3f, ink.WithAlpha(0.95f * brackets));
+                        Line(corner, corner - across * (sc * b), 3f, ink.WithAlpha(0.95f * brackets));
                     }
             }
-            for (int s = -1; s <= 1; s += 2)  // two halves, sliding apart into the wall as it opens
+            if (sealedNow)
             {
-                float lo = s < 0 ? -half - open * half : open * half, hi = s < 0 ? -open * half : half + open * half;
-                float clipLo = Mathf.Max(lo, -half), clipHi = Mathf.Min(hi, half);  // (only the part still in the doorway shows)
-                if (clipHi <= clipLo)
-                    continue;
-                V2 a0 = c + along * clipLo, a1 = c + along * clipHi;
-                SetColor(MysteryDark.WithAlpha(0.92f));  // (hides the wall's cyan stripes)
-                Quad(a0 - across * wt, a1 - across * wt, a1 + across * wt, a0 + across * wt);
+                SetColor(MysteryDark.WithAlpha(0.92f));  // the plate (hides the wall's cyan stripes)
+                Quad(c - along * half - across * wt, c + along * half - across * wt, c + along * half + across * wt, c - along * half + across * wt);
                 SetColor(ink.WithAlpha(0.32f * flick));
-                Quad(a0 - across * wt, a1 - across * wt, a1 + across * wt, a0 + across * wt);
+                Quad(c - along * half - across * wt, c + along * half - across * wt, c + along * half + across * wt, c - along * half + across * wt);
                 for (int k = 0; k < 5; k++)  // scan lines drifting along the door
                 {
-                    float u = Mathf.Repeat(t * 0.35f + k / 5f, 1f);
-                    float at = -half + 2f * half * u + (s < 0 ? -open * half : open * half);
-                    if (at > clipLo + 1f && at < clipHi - 1f)
+                    float at = -half + 2f * half * Mathf.Repeat(t * 0.35f + k / 5f, 1f);
+                    if (at > -half + 1f && at < half - 1f)
                         Line(c + along * at - across * wt, c + along * at + across * wt, 1.5f, MysteryHot2.WithAlpha(0.45f * flick));
                 }
-                Line(a0 - across * wt, a1 - across * wt, 2.5f, ink.WithAlpha(0.95f));
-                Line(a0 + across * wt, a1 + across * wt, 2.5f, ink.WithAlpha(0.95f));
+                Line(c - along * half - across * wt, c + along * half - across * wt, 2.5f, ink.WithAlpha(0.95f));
+                Line(c - along * half + across * wt, c + along * half + across * wt, 2.5f, ink.WithAlpha(0.95f));
             }
-            if (shut <= 0.05f)
+            else
+            {
+                const int n = 6;
+                float sh = 2f * half / n;
+                for (int i = 0; i < n; i++)  // the slats: each folds across to the wall line, a white seam down it as it goes
+                {
+                    float from = 0.12f + Mathf.Abs(i - (n - 1) / 2f) * 0.07f, k = MEaseIn((age - from) / 0.3f);
+                    if (k >= 1f)
+                        continue;
+                    float lo = -half + i * sh + 1f, hi = lo + sh - 2f, w = wt * (1f - k), glow = Mathf.Sin(Mathf.PI * k);
+                    V2 p0 = c + along * lo, p1 = c + along * hi;
+                    SetColor(MysteryDark.WithAlpha(0.92f));
+                    Quad(p0 - across * w, p1 - across * w, p1 + across * w, p0 + across * w);
+                    SetColor(ink.WithAlpha(0.32f * flick + 0.4f * glow));
+                    Quad(p0 - across * w, p1 - across * w, p1 + across * w, p0 + across * w);
+                    Line(p0 - across * w, p1 - across * w, 2f, ink.WithAlpha(0.95f));
+                    Line(p0 + across * w, p1 + across * w, 2f, ink.WithAlpha(0.95f));
+                    if (k > 0f)
+                        Line(p0, p1, 2f, new Rgba(1f, 1f, 1f, glow));
+                }
+            }
+            if (mark <= 0.02f)
                 return;
-            DrawQuestionMark(c, 15f * shut, ink.WithAlpha(0.6f), 6f);  // (a coloured glow under the white mark)
-            DrawQuestionMark(c, 15f * shut, new Rgba(1f, 0.97f, 1f, 0.95f * (0.85f + 0.15f * pulse)), 3f);
+            DrawQuestionMark(c, 15f, ink.WithAlpha(0.6f * mark), 6f);  // (a coloured glow under the white mark)
+            DrawQuestionMark(c, 15f, new Rgba(1f, 0.97f, 1f, 0.95f * (0.85f + 0.15f * pulse) * mark), 3f);
         }
+
+        // (clamped: PickIntro's EaseOut and LobbyEnter's EaseInOut take 0-1 only; PathsUi's Smooth clamps)
+        static float MEaseOut(float k) => EaseOut(Mathf.Clamp01(k));
+        static float MEaseIn(float k) => EaseInOut(Mathf.Clamp01(k));
 
         /// A "?" drawn with lines: a hook (an arc), a short stem and a dot.
         void DrawQuestionMark(V2 c, float size, Rgba col, float width)
@@ -88,30 +108,138 @@ namespace Arena
             Circle(c + new V2(0f, size * 0.62f), width * 0.85f, col, 8);
         }
 
-        /// The reveal: the halves slide apart into the wall, a ring goes out from the doorway and the floor beyond flashes; then the
-        /// new room's outline draws itself in (the Twin Trace).
+        /// The reveal (owner's order, Dec 2 2026, claude.ai artifact "Mystery Room Reveal"): the door folds away (its slats), a ring goes
+        /// out from the doorway, the new room's outline draws itself in (the Twin Trace), then its inside materializes tile by tile (the
+        /// Tile build, DrawMysteryInside) and its enemies warp in last (MysteryWarp).
         void DrawMysteryReveal(MysteryReveal rv, float age)
         {
             var d = rv.Door;
-            float u = Mathf.Clamp01(age / 0.5f);
-            float open = 1f - (1f - u) * (1f - u);  // eases out
-            if (open < 1f)
-                DrawMysteryDoor(d, game.AnimT, 0f, open);
-            float k = Mathf.Clamp01(age / 1.2f);
-            var ink = MysteryHolo;
-            if (k < 1f)
-                Arc(d.Pos, 30f + 220f * k, 4f * (1f - k) + 1f, ink.WithAlpha(0.8f * (1f - k)), 40);
-            if (age < 0.25f)
-                Circle(d.Pos, 50f, MysteryHot2.WithAlpha(0.5f * (1f - age / 0.25f)), 20);
-            var tr = MysteryTraceOf(rv);
-            if (tr != null)
-                DrawTwinTrace(tr, age);
+            if (age < 0.7f)
+                DrawMysteryDoor(d, game.AnimT, 0f, age);
+            float k = (age - 0.15f) / 0.85f;
+            if (k > 0f && k < 1f)
+                Arc(d.Pos, 20f + 160f * MEaseOut(k), 3f * (1f - k) + 1f, MysteryHolo.WithAlpha(0.55f * (1f - k)), 40);
+        }
+
+        /// After the props, under the players and enemies: each reveal's not-yet-built tiles hide the new room's floor, fog, layout and
+        /// props, then its outline traces over them and its door folds away.
+        void DrawMysteryInside()
+        {
+            if (!game.ExpandingOn || game.MysteryOpened.Count == 0)
+                return;
+            foreach (var rv in game.MysteryOpened)
+            {
+                float age = game.AnimT - rv.At;
+                if (age < 0f || age >= Game.RevealTime)
+                    continue;
+                var tr = MysteryTraceOf(rv);
+                if (tr != null)
+                {
+                    DrawTileBuild(tr, age);
+                    DrawTwinTrace(tr, age);
+                }
+                DrawMysteryReveal(rv, age);
+            }
+        }
+
+        // ---- The Tile build (owner's pick, Dec 2 2026, option B): the floor's 100 px tiles flip on in a ripple out from the door, a few
+        // 50 px bits at a time with a violet outline flash, everything on them showing as they land.
+        const float TileFrom = 1.35f, TileSpread = 0.65f, TileJitter = 0.12f, TileTime = 0.22f, TileStep = 100f;
+        static readonly Rgba Unbuilt = new Rgba(0.05f, 0.06f, 0.09f);  // (the arena's backdrop past its walls)
+
+        /// How far the tile at (x, y) (its middle) has come in, 0 to 1.
+        static float TileIn(MysteryTrace tr, float x, float y, float age)
+        {
+            float d = (new V2(x, y) - tr.Door).Length / Mathf.Max(1f, tr.TileFar);
+            return Mathf.Clamp01((age - TileFrom - d * TileSpread - Hash01(x, y) * TileJitter) / TileTime);
+        }
+
+        static float Hash01(float a, float b)
+        {
+            float h = Mathf.Sin(a * 12.9898f + b * 78.233f) * 43758.5453f;
+            return h - Mathf.Floor(h);
+        }
+
+        void DrawTileBuild(MysteryTrace tr, float age)
+        {
+            if (age >= TileFrom + TileSpread + TileJitter + TileTime)
+                return;
+            float frame = Mathf.Floor(game.AnimT * 30f);
+            foreach (var b in tr.Boxes)
+            {
+                if (!WallSeen(b.X0, b.Y0, b.X1, b.Y1))
+                    continue;
+                for (float x0 = Mathf.Floor(b.X0 / TileStep) * TileStep; x0 < b.X1; x0 += TileStep)
+                    for (float y0 = Mathf.Floor(b.Y0 / TileStep) * TileStep; y0 < b.Y1; y0 += TileStep)
+                    {
+                        float x = Mathf.Max(x0, b.X0), y = Mathf.Max(y0, b.Y0), x1 = Mathf.Min(x0 + TileStep, b.X1), y1 = Mathf.Min(y0 + TileStep, b.Y1);
+                        if (x1 - x < 1f || y1 - y < 1f)
+                            continue;
+                        float k = TileIn(tr, x0 + TileStep / 2f, y0 + TileStep / 2f, age);
+                        if (k >= 1f)
+                            continue;
+                        FillRect(x, y, x1 - x, y1 - y, Unbuilt.WithAlpha(1f - Smooth(k)));
+                        if (k <= 0f)
+                            continue;
+                        if (k < 0.5f)  // the bits flickering on
+                            for (int sx = 0; sx < 2; sx++)
+                                for (int sy = 0; sy < 2; sy++)
+                                    if (Hash01(x0 + sx * 7f + frame, y0 + sy * 3f) < k * 2f)
+                                    {
+                                        float bx = x0 + sx * TileStep / 2f, by = y0 + sy * TileStep / 2f;
+                                        float cx0 = Mathf.Max(bx, x), cy0 = Mathf.Max(by, y), cx1 = Mathf.Min(bx + TileStep / 2f, x1), cy1 = Mathf.Min(by + TileStep / 2f, y1);
+                                        if (cx1 > cx0 && cy1 > cy0)
+                                            FillRect(cx0, cy0, cx1 - cx0, cy1 - cy0, MysteryHolo.WithAlpha(0.3f));
+                                    }
+                        var edge = MysteryHolo.Mix(MysteryHot2, k).WithAlpha(1f - k);
+                        Line(new V2(x + 1f, y + 1f), new V2(x1 - 1f, y + 1f), 2f, edge);
+                        Line(new V2(x + 1f, y1 - 1f), new V2(x1 - 1f, y1 - 1f), 2f, edge);
+                        Line(new V2(x + 1f, y + 1f), new V2(x + 1f, y1 - 1f), 2f, edge);
+                        Line(new V2(x1 - 1f, y + 1f), new V2(x1 - 1f, y1 - 1f), 2f, edge);
+                    }
+            }
+        }
+
+        // ---- The warp-in: a new room's enemies come last, each a red ring closing on its spot, a pop and a white flash.
+        const float WarpFrom = 2.25f, WarpTime = 0.35f;
+
+        /// For the enemy loop (WorldRenderer.cs): true if the enemy at `p` is still warping into a room a mystery door just opened (its
+        /// ring drawn here; the enemy shows from partway through).
+        bool MysteryWarp(V2 p, int id, float radius)
+        {
+            float k = MysteryWarpAt(p, id);
+            if (k >= 1f)
+                return false;
+            if (k <= 0f)
+                return true;
+            var red = new Rgba(1f, 0.33f, 0.33f);
+            Arc(p, radius + 6f + 40f * (1f - MEaseOut(k)), 2.5f, red.WithAlpha(0.9f * (1f - 0.6f * k)), 28);
+            if (k > 0.45f)
+                Circle(p, (radius + 8f) * (1f - k) / 0.55f, new Rgba(1f, 1f, 1f, 0.7f * (1f - k) / 0.55f), 18);
+            return k < 0.45f;
+        }
+
+        /// 1 unless `p` is in a room a mystery door just opened: then how far its enemy has warped in.
+        float MysteryWarpAt(V2 p, int id)
+        {
+            if (FxCalm || !game.ExpandingOn || game.MysteryOpened.Count == 0)
+                return 1f;
+            int area = game.CurrentWorld.AreaAt(p);
+            foreach (var rv in game.MysteryOpened)
+                if (area - 1 >= rv.RoomsFrom && area - 1 < rv.RoomsTo)
+                {
+                    float age = game.AnimT - rv.At;
+                    if (age < 0f || age >= Game.RevealTime)
+                        return 1f;
+                    return Mathf.Clamp01((age - WarpFrom - (id % 5) * 0.05f) / WarpTime);
+                }
+            return 1f;
         }
 
         // ---- The Twin Trace (owner's pick, Dec 2 2026; claude.ai artifact "Mystery Room Openings", option A): two violet sparks leave
         // the doorway and race round the new room's outline in opposite ways, meet at the far side in a flash, and the line cools into
         // the wall colour while the room's own walls (hidden till then, LayoutLook.cs) fade in. Only the new room animates.
-        const float TraceFrom = 0.3f, TraceTime = 1f, TraceCool = 0.5f;  // (ends by 1.8 s, inside Game.RevealTime)
+        const float TraceFrom = 0.35f, TraceTime = 0.9f, TraceCool = 0.3f;  // (the walls are solid by 1.55 s; then the Tile build)
 
         /// One opening's outline: its segments with their distance from the doorway along it (both ends), and the stretches of wall only
         /// the new rooms have (x0, y0, x1, y1 each), hidden until the trace has gone round.
@@ -124,6 +252,8 @@ namespace Arena
             public readonly List<float> Hide = new List<float>();
             public float Far;   // the farthest point's distance (where the sparks meet)
             public V2 FarAt;
+            public readonly List<Rect4> Boxes = new List<Rect4>();  // the new rooms' floor inside their walls (the Tile build)
+            public float TileFar;  // the farthest tile corner from the door
         }
 
         readonly List<MysteryTrace> mysteryTraces = new List<MysteryTrace>();
@@ -184,6 +314,28 @@ namespace Arena
                         newWalls.Add(flat ? new V2(line[s + 1], at) : new V2(at, line[s + 1]));
                     }
                 }
+            }
+            // The Tile build's boxes: each new box, in from every side that is wall (not a seam with another new box), so the walls stay clear.
+            float inset = Rooms.WallT / 2f + 8f;  // (clear of the walls' rims too)
+            foreach (var b in fresh)
+            {
+                float x0 = b.X0, y0 = b.Y0, x1 = b.X1, y1 = b.Y1;
+                for (int e = 0; e < 4; e++)
+                {
+                    bool flat = e < 2;
+                    float at = e == 0 ? b.Y0 : e == 1 ? b.Y1 : e == 2 ? b.X0 : b.X1;
+                    var line = new List<float> { flat ? b.X0 : b.Y0, flat ? b.X1 : b.Y1 };
+                    foreach (var o in fresh)
+                        if (!o.Equals(b))
+                            CutAgainst(line, o, e, at);
+                    if (line.Count == 0)
+                        continue;
+                    if (e == 0) y0 += inset; else if (e == 1) y1 -= inset; else if (e == 2) x0 += inset; else x1 -= inset;
+                }
+                if (x1 > x0 && y1 > y0)
+                    tr.Boxes.Add(new Rect4(x0, y0, x1, y1));
+                foreach (var corner in new[] { new V2(b.X0, b.Y0), new V2(b.X1, b.Y0), new V2(b.X0, b.Y1), new V2(b.X1, b.Y1) })
+                    tr.TileFar = Mathf.Max(tr.TileFar, (corner - rv.Door.Pos).Length);
             }
             // The hidden boxes: each new stretch's wall, squared off past an end where another new stretch turns the corner, held back
             // from an end where it meets an old wall (that wall's own box stays).
@@ -320,24 +472,6 @@ namespace Arena
 
         /// How far the new walls have come in (0: hidden, 1: drawn as usual) `age` seconds into a reveal.
         static float TraceWallsIn(float age) => Mathf.Clamp01((age - TraceFrom - TraceTime) / TraceCool);
-
-        /// How far area `area`'s floor has faded in (1: as usual): a room a mystery door just added comes in with its trace, from the
-        /// sparks setting off to the walls being in (RoomsLook.cs: its tint, its grid and its owner's line).
-        float MysteryFloorIn(int area)
-        {
-            if (FxCalm || area < 1 || game.MysteryOpened.Count == 0)
-                return 1f;
-            foreach (var rv in game.MysteryOpened)
-                if (area - 1 >= rv.RoomsFrom && area - 1 < rv.RoomsTo)
-                {
-                    float age = game.AnimT - rv.At;
-                    if (age < 0f || age >= Game.RevealTime)
-                        return 1f;
-                    float k = Mathf.Clamp01((age - TraceFrom) / (TraceTime + TraceCool));
-                    return k * k * (3f - 2f * k);
-                }
-            return 1f;
-        }
 
         /// LayoutLook.cs, before the walls: the new rooms' own walls held back while their outline traces in (x0, y0, x1, y1, alpha each).
         void MysteryWallHides(List<float> to)
