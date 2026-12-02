@@ -142,6 +142,24 @@ static partial class Program
         Check(lab.Clients.All(c => c.Game.BotLevel == BotSkill.Casual) && host.Game.BotLevel == BotSkill.Casual, "every lab seat is played by a bot of the chosen skill");
         lab.Stop();
         Check(host.Screen == AppScreen.Menu && lab.Clients.Count == 0, "stopping the lab closes every seat");
+
+        // Three Soldier DPS on the Twin Rifle (owner, Dec 2026: two of three fought with a Calling's Rocket Pod): no seat is
+        // given a Calling that replaces its weapon or adds one to swap to, whatever the seed.
+        for (int seed = 1; seed <= 6; seed++)
+        {
+            var dps = new BossLab { Wave = 25, Skill = BotSkill.Casual, PlayerCount = 3, Seed = seed };
+            foreach (var seat in dps.Seats) seat.Role = Role.Dps;
+            var h = new Session();
+            dps.Start(h, nextPort++);
+            for (int i = 0; i < 300 && !(h.Game.Running && h.Game.Players.Count >= 3 && dps.FightTime > 0f); i++) { Step(h, dt); dps.StepClients(dt); dps.UpdateClients(dt); dps.Watch(dt); Nap(2); }
+            bool kept = h.Game.Players.Count == 3 && h.Game.Players.Values.All(p => p.Weapon.Id == WeaponId.TwinRifle && Game.WayOf(Game.CallingNow(p)) != Game.CallingWay.Replace && !Game.HasSecondSlot(p));
+            dps.Stop();
+            if (!kept || seed == 6)
+            {
+                Check(kept, "Boss Lab: every seat fights with the weapon picked in the setup (3 Twin Rifles, seed " + seed + ")");
+                break;
+            }
+        }
     }
 
     // F1 "Bot plays for you" drives the Boss Lab's smart bot (BotSkill.Good): it fights through waves, picks its
