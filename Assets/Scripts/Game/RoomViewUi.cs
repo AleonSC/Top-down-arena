@@ -116,7 +116,10 @@ namespace Arena
                     cedIndex = plan.Layout;
                     cedRot = plan.Rot;
                     cedTab = 0;
+                    cedMine = -1;
                     cedUndo.Clear();
+                    cedRedo.Clear();
+                    CedResetDrag();
                     e.Use();
                 }
             }

@@ -1,0 +1,217 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Cell Editor rework</title>
+<style>
+:root{--bg:#060b18;--panel:#0b1428;--rim:#30528c;--ink:#c2cce8;--desc:#8cb3f7;--head:#59d9e8;--gold:#ffcc59;--danger:#c74d57;--red:#ff4d57;--violet:#9e6bff;--muted:#6c7a99;--wall:#4a78c4}
+*{box-sizing:border-box}body{margin:0;background:#02050c;font:12px/1.3 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+.win{width:1280px;height:720px;margin:0 auto;position:relative;background:var(--bg);border:1px solid var(--rim);padding:14px 18px}
+h1{margin:0;font-size:24px;color:var(--gold);letter-spacing:1px}
+.top{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+.k{border:1px solid var(--rim);background:linear-gradient(#13254a,#0b1630);color:var(--ink);padding:0 10px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;letter-spacing:.5px;white-space:nowrap}
+.k.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.k.teal{color:var(--head);border-color:#2a7e8c}.k.gold{color:var(--gold);border-color:#8c7030}.k.red{color:var(--danger);border-color:#7a2a33}
+.k.big{height:34px;font-size:15px}
+.tab{width:132px}
+.grid{display:grid;grid-template-columns:220px 500px 1fr;gap:14px;height:620px}
+.col{display:flex;flex-direction:column;gap:6px;min-height:0}
+.sec{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--head);margin:6px 0 2px;display:flex;justify-content:space-between}
+.sec span{color:var(--muted);font-weight:400}
+.field{border:1px solid var(--rim);background:#050a16;height:26px;padding:0 8px;display:flex;align-items:center;color:var(--muted)}
+.list{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.it{display:flex;align-items:center;gap:7px;height:24px;padding:0 6px;border:1px solid #1c2f55;background:#0b1630;color:var(--desc);font-weight:600}
+.it.on{border-color:var(--gold);color:#fff;background:#1a2440}
+.thumb{width:18px;height:18px;background:#0a1a33;border:1px solid #2b4677;position:relative;flex:none}
+.thumb i{position:absolute;background:var(--wall)}
+.tag{margin-left:auto;font-size:9px;padding:1px 4px;border:1px solid;font-weight:700}
+.tag.ed{color:var(--gold);border-color:#8c7030}.tag.del{color:var(--danger);border-color:#7a2a33}
+.row{display:flex;gap:4px}.row>*{flex:1}
+.bar{display:flex;align-items:center;gap:4px;height:28px}
+.chip{border:1px solid #24406e;padding:2px 6px;font-size:10px;color:var(--desc);background:#09122a;white-space:nowrap}
+.chip.on{color:var(--gold);border-color:#8c7030}
+.chip.off{color:#3d4a66;text-decoration:line-through}
+.canvas{width:500px;height:500px;position:relative;background:#050a17;border:1px solid var(--wall);
+background-image:linear-gradient(#0d1a33 1px,transparent 1px),linear-gradient(90deg,#0d1a33 1px,transparent 1px);background-size:41.67px 41.67px}
+.canvas .lane{position:absolute;background:rgba(89,217,232,.06);border:1px dashed rgba(89,217,232,.3)}
+.w{position:absolute;background:#3f6ab3;border:1px solid #7aa4ee}
+.ghost{position:absolute;border:1px dashed rgba(255,204,89,.55);background:rgba(255,204,89,.07)}
+.spk{position:absolute;border:1px solid var(--red);background:rgba(255,77,87,.18)}
+.slow{position:absolute;border:1px solid var(--violet);background:rgba(158,107,255,.16)}
+.dot{position:absolute;width:26px;height:26px;border-radius:50%;border:2px solid;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:#0a0f1f}
+.lab{position:absolute;transform:translate(-50%,0);font-size:9px;font-weight:700;white-space:nowrap}
+.sel{outline:2px solid var(--gold);outline-offset:3px}
+.warn{position:absolute;width:40px;height:40px;border-radius:50%;border:2px dashed var(--danger);transform:translate(-50%,-50%)}
+.status{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.prob{color:var(--danger);border-color:#7a2a33}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tl{height:42px;border:1px solid #24406e;background:#0b1630;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;font-size:9.5px;font-weight:700;letter-spacing:.4px}
+.tl b{font-size:15px;line-height:1}
+.tl s{position:absolute;top:2px;right:4px;text-decoration:none;font-size:8.5px;color:var(--muted);font-weight:400}
+.tl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.insp{border:1px solid #24406e;background:#08112a;padding:8px;display:flex;flex-direction:column;gap:6px}
+.kv{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:6px}
+.kv label{color:var(--desc);font-size:10px;font-weight:700}
+.dd{border:1px solid var(--rim);background:#050a16;height:24px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.step{display:flex;gap:3px}.step .k{width:26px;padding:0}
+.num{border:1px solid var(--rim);background:#050a16;height:24px;width:52px;display:flex;align-items:center;padding:0 6px}
+.seg{display:flex}.seg .k{flex:1;margin-left:-1px}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:5px}
+.hint{color:var(--muted);font-size:10px}
+/* notes */
+.notes{width:1280px;margin:14px auto 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;color:var(--ink)}
+.notes div{background:#0b1428;border:1px solid #24406e;padding:10px 12px}
+.notes h3{margin:0 0 6px;font-size:13px;letter-spacing:1px}
+.notes ul{margin:0;padding-left:16px}.notes li{margin:3px 0}
+.n{display:inline-flex;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#000;font-weight:800;font-size:10px;align-items:center;justify-content:center;margin-right:4px}
+.pin{position:absolute;z-index:5}
+</style></head><body>
+<div class="win">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h1>CELL EDITOR</h1><span class="k red" style="width:30px">X</span>
+  </div>
+  <div class="top">
+    <span class="k tab on">CELLS</span><span class="k tab">ROOM VIEW</span><span class="k tab">HUB</span><span class="k tab">CORE</span>
+    <span class="k teal" style="width:120px;margin-left:10px">THIS ROOM</span>
+    <span class="hint" style="margin-left:auto">Left: place / drag · Right: remove · Shift: draw over · ? keys</span>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: layouts -->
+    <div class="col">
+      <span class="pin" style="left:8px;top:96px"><span class="n">1</span></span>
+      <div class="field">⌕&nbsp; Search layouts…</div>
+      <div class="list">
+        <div class="sec">OPEN <span>12</span></div>
+        <div class="it"><span class="thumb"></span>Open Plaza</div>
+        <div class="it on"><span class="thumb"><i style="left:3px;top:3px;width:4px;height:4px"></i><i style="right:3px;top:3px;width:4px;height:4px"></i><i style="left:3px;bottom:3px;width:4px;height:4px"></i><i style="right:3px;bottom:3px;width:4px;height:4px"></i></span>Four Pillars<span class="tag ed">EDITED</span></div>
+        <div class="it"><span class="thumb"><i style="left:5px;top:5px;width:8px;height:8px"></i></span>Vault</div>
+        <div class="it"><span class="thumb"><i style="left:2px;top:2px;width:3px;height:14px"></i><i style="right:2px;top:2px;width:3px;height:14px"></i></span>Side Alcoves</div>
+        <div class="it"><span class="thumb"></span>Corner Nooks</div>
+        <div class="it"><span class="thumb"></span>Crossfire<span class="tag del">DELETE</span></div>
+        <div class="it"><span class="thumb"></span>Maze Lite</div>
+        <div class="it" style="color:var(--muted)">… 5 more</div>
+        <div class="sec">ROOM-LIKE <span>6</span></div>
+        <div class="it"><span class="thumb"></span>Corner Closets</div>
+        <div class="it"><span class="thumb"></span>Vault Room</div>
+        <div class="it" style="color:var(--muted)">… 4 more</div>
+        <div class="sec">MINE <span>2</span></div>
+        <div class="it" style="color:var(--head)"><span class="thumb"></span>Template 1</div>
+        <div class="it" style="color:var(--head)"><span class="thumb"></span>Template 2<span class="tag ed">NEW</span></div>
+      </div>
+      <div class="row"><span class="k teal">NEW</span><span class="k teal">DUPLICATE</span><span class="k red">DELETE</span></div>
+    </div>
+
+    <!-- MIDDLE: canvas -->
+    <div class="col">
+      <div class="bar">
+        <span class="pin" style="margin:-30px 0 0 -12px"><span class="n">2</span></span>
+        <span class="k">⟲ TURN 90°</span>
+        <span class="k on">MIRROR ⇆</span><span class="k">MIRROR ⇅</span>
+        <span class="k">SNAP 10</span>
+        <span class="k" style="margin-left:auto">ZOOM −</span><span class="k">+</span>
+      </div>
+      <div class="bar" style="height:22px">
+        <span class="chip on">WALLS</span><span class="chip on">SLOTS</span><span class="chip on">TRAPS</span><span class="chip on">CHESTS</span><span class="chip on">ENEMIES</span><span class="chip off">LOOT</span><span class="chip on">DOOR LANES</span>
+      </div>
+      <div class="canvas">
+        <span class="pin" style="right:6px;top:6px"><span class="n">3</span></span>
+        <div class="lane" style="left:208px;top:0;width:84px;height:500px"></div>
+        <div class="lane" style="left:0;top:208px;width:500px;height:84px"></div>
+        <div class="w" style="left:125px;top:125px;width:42px;height:42px"></div>
+        <div class="w sel" style="left:333px;top:125px;width:42px;height:42px"></div>
+        <div class="w" style="left:125px;top:333px;width:42px;height:42px"></div>
+        <div class="w" style="left:333px;top:333px;width:42px;height:42px"></div>
+        <div class="ghost" style="left:62px;top:40px;width:120px;height:20px"></div>
+        <div class="ghost" style="left:318px;top:40px;width:120px;height:20px"></div>
+        <div class="lab" style="left:250px;top:30px;color:var(--gold)">MIRRORED</div>
+        <div class="spk" style="left:190px;top:125px;width:42px;height:42px"></div>
+        <div class="spk" style="left:268px;top:333px;width:42px;height:42px"></div>
+        <div class="slow" style="left:395px;top:40px;width:62px;height:105px"></div>
+        <div class="slow" style="left:42px;top:355px;width:62px;height:105px"></div>
+        <div class="dot" style="left:90px;top:80px;border-color:#e08a5a">3</div><div class="lab" style="left:90px;top:96px;color:#e08a5a">Brute</div>
+        <div class="dot sel" style="left:250px;top:405px;border-color:var(--gold)">4</div><div class="lab" style="left:250px;top:421px;color:var(--gold)">BASIC</div>
+        <div class="dot" style="left:420px;top:440px;border-color:#7fe07a">2</div><div class="lab" style="left:420px;top:456px;color:#7fe07a">Bile Spitter</div>
+        <div style="position:absolute;left:226px;top:232px;width:48px;height:36px;border:1px solid #c89cff;background:rgba(200,156,255,.15)"></div><div class="lab" style="left:250px;top:272px;color:#c89cff">RELIC</div>
+        <div class="warn" style="left:178px;top:250px"></div><div class="lab" style="left:178px;top:274px;color:var(--danger)">in a door lane</div>
+        <div style="position:absolute;left:6px;bottom:4px;font-size:10px;color:var(--muted)">x 350 · y 410</div>
+      </div>
+      <div class="status">
+        <span class="pin" style="margin:0 0 0 -12px"><span class="n">4</span></span>
+        <span class="chip">4 walls</span><span class="chip">2 sleepers</span><span class="chip">4 trap slots</span><span class="chip">2 set traps</span><span class="chip">1 chest</span><span class="chip">3 enemy spots</span>
+        <span class="chip prob">⚠ 1 problem — click to find</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: tools, inspector, actions -->
+    <div class="col">
+      <div class="sec">BUILD<span class="pin" style="position:static"><span class="n">5</span></span></div>
+      <div class="tools">
+        <div class="tl on" style="color:var(--gold)"><s>1</s><b>▭</b>WALL</div>
+        <div class="tl" style="color:#9fb0d0"><s>2</s><b>▦</b>PIT</div>
+        <div class="tl" style="color:#9fb0d0"><s>3</s><b>◯</b>ROUND PIT</div>
+        <div class="tl" style="color:var(--muted)"><s>V</s><b>➚</b>SELECT</div>
+      </div>
+      <div class="sec">ROLLED SLOTS <span>the game rolls what goes here</span></div>
+      <div class="tools">
+        <div class="tl" style="color:var(--desc)"><s>4</s><b>z</b>SLEEPER</div>
+        <div class="tl" style="color:var(--desc)"><s>5</s><b>◇</b>TRAP SLOT</div>
+        <div class="tl" style="color:var(--desc)"><s>6</s><b>◆</b>WALL SLOT</div>
+        <div class="tl" style="color:var(--desc)"><s>7</s><b>$</b>LOOT</div>
+      </div>
+      <div class="sec">SET <span>exactly this, no roll</span></div>
+      <div class="tools" style="grid-template-columns:repeat(6,1fr)">
+        <div class="tl" style="color:var(--red)"><s>Q</s><b>▲</b>SPIKES</div>
+        <div class="tl" style="color:var(--violet)"><s>W</s><b>≋</b>SLOW</div>
+        <div class="tl" style="color:var(--red)"><s>E</s><b>◓</b>TURRET</div>
+        <div class="tl" style="color:var(--red)"><s>R</s><b>⟷</b>LASER</div>
+        <div class="tl" style="color:var(--gold)"><s>T</s><b>▣</b>CHEST</div>
+        <div class="tl" style="color:var(--head)"><s>Y</s><b>●</b>ENEMY</div>
+      </div>
+
+      <div class="sec">SELECTED: ENEMY SPOT<span class="pin" style="position:static"><span class="n">6</span></span></div>
+      <div class="insp">
+        <div class="kv"><label>KIND</label><div class="dd"><span style="color:var(--gold)">BASIC (faction)</span><span>▾</span></div></div>
+        <div class="kv"><label>COUNT</label><div class="step"><span class="k">−</span><div class="num" style="justify-content:center;width:40px">4</div><span class="k">+</span></div></div>
+        <div class="kv"><label>SPOT</label><div class="row" style="flex:none"><div class="num">x 300</div><div class="num">y 420</div></div></div>
+      </div>
+
+      <div class="sec">THIS LAYOUT</div>
+      <div class="insp">
+        <div class="kv"><label>NAME</label><div class="field" style="height:24px;color:var(--ink)">Four Pillars</div></div>
+        <div class="kv"><label>MIDDLE</label><div class="dd"><span style="color:#c89cff">RELIC chest</span><span>▾</span></div></div>
+      </div>
+
+      <div class="foot">
+        <span class="pin" style="position:static"><span class="n">7</span></span>
+        <div class="row"><span class="k">↶ UNDO</span><span class="k">↷ REDO</span><span class="k red">CLEAR</span><span class="k">REVERT ▾</span></div>
+        <div class="row"><span class="k teal big" style="flex:1">▶ TEST <small style="font-weight:400;margin-left:4px">(turned 90°)</small></span><span class="k gold big on" style="flex:1.3">SAVE *</span><span class="k" style="flex:none;width:40px;height:34px">📁</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <div><h3 style="color:var(--danger)">REMOVED / MERGED</h3><ul>
+    <li><b>ERASE</b> tool: right click already erases</li>
+    <li><b>SAVE MINE</b> into <b>SAVE</b>: one save writes edits and templates</li>
+    <li><b>REVERT</b> + <b>TO CODE</b> → one REVERT ▾ (last save / code)</li>
+    <li><b>NEW BLANK</b> + <b>COPY TO MINE</b> → NEW / DUPLICATE</li>
+    <li><b>MARK DELETE</b> / <b>DROP MINE</b> → one DELETE</li>
+    <li>Cryptic <b>* x +</b> marks → EDITED / DELETE / NEW tags</li>
+    <li>Picker row that changed per tool → inspector <span class="n">6</span></li>
+  </ul></div>
+  <div><h3 style="color:var(--head)">REORGANISED</h3><ul>
+    <li><span class="n">1</span> List grouped Open / Room-like / Mine, with thumbnails and search</li>
+    <li><span class="n">5</span> Tools grouped by what they do: build, rolled slots, set things; icon + hotkey each</li>
+    <li><span class="n">6</span> MIDDLE chest moved to THIS LAYOUT (it's a layout setting, not a tool)</li>
+    <li><span class="n">7</span> Actions at the bottom: edit row, then TEST + SAVE as the big keys</li>
+    <li><span class="n">2</span> TURN moves to the canvas and turns the view too (now it only affects TEST, invisibly)</li>
+  </ul></div>
+  <div><h3 style="color:var(--gold)">ADDED</h3><ul>
+    <li><b>Mirror</b> ⇆ / ⇅ drawing: most layouts are symmetric</li>
+    <li><b>Layer toggles</b> + <b>door-lane</b> overlay</li>
+    <li><span class="n">3</span> <b>Problems on the canvas</b>: ringed where they are, not text in a corner</li>
+    <li><span class="n">6</span> <b>Inspector</b>: exact x / y / size of the selected thing, kind dropdown</li>
+    <li><b>Keys</b>: tool hotkeys, Ctrl+Z / Y, Del, arrows nudge, Ctrl+D (like the UI Editor)</li>
+    <li><b>REDO</b>, <b>SELECT</b> tool, <b>RENAME</b> your templates, zoom, cursor coords</li>
+  </ul></div>
+</div>
+</body></html>
