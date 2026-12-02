@@ -79,9 +79,9 @@ random offers. Boss kills refill the stock, upgrades raise how much you can hold
 - **Gone**: the purse (`Purse`, `AddPurse`, the snapshot field), the boss vote and the optional chip, `ExpandOpen` replacing `ExpandOffer`.
   **Kept, dormant**: `Expansion.Offers` (random blueprints, used by the bots to find a box), `PriceFor`, `RoomKind` Shop/Floor and
   their rules (nothing builds those rooms now). Ask before deleting them.
-- **UI**: chip "Build rooms" (`ExpandChipUp`), the window with proposal cards (who drew it, cost, votes), "Draw a room / Redraw
+- **UI**: chip "Build rooms" (removed Dec 2: Build is on the wave card), the window with proposal cards (who drew it, cost, votes), "Draw a room / Redraw
   your room", "No room", "Decide later"; the draw screen shows the live vector cost. Previews: `EXPANDVOTE=<rooms>` (window),
-  `EXPANDVOTE=<rooms> EXPANDCHIP=1` (chip), `EXPANDDRAW=x,y,w,h`.
+  `EXPANDDRAW=x,y,w,h`.
 
 ## Step 3 (built, no protocol change)
 

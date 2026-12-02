@@ -43,25 +43,6 @@ namespace Arena
             return rule + (pct > 0 ? " Kills here give +" + pct + "% XP and score." : "");
         }
 
-        // --- The building round's chip ------------------------------------------------------------------------
-
-        bool ExpandChipUp => game.ExpandOpen && !expOpen && game.Me != null;
-
-        /// Between waves: a chip (the wave doesn't wait for it) with a way to open the round's draw screen.
-        void DrawExpandChip(Player me)
-        {
-            Ui.Alpha = 1f;
-            bool calm = FxCalm;
-            // Above the Wave cleared box (it starts at y 84 and covers everything below).
-            var chip = new Rect(W / 2f - 300f, 34f, 600f, 46f);
-            Ui.Pill(chip, new Color(0f, 0f, 0f, 0.75f));
-            Ui.Fill(new Rect(chip.x + 4f, chip.y + 7f, 3f, chip.height - 14f), new Color(0.37f, 0.94f, 1f, 0.6f));
-            Ui.Label(new Rect(chip.x + 16f, chip.y + 3f, 400f, 22f), "BUILD ROOMS" + (game.RoomTokens.Count > 0 ? "  ·  " + game.RoomTokens.Count + " KIT" + (game.RoomTokens.Count == 1 ? "" : "S") : "") + "  ·  " + game.Expanded.Count + " ROOMS  ·  YOUR VECTORS " + me.Vectors, 13, new Color(0.37f, 0.94f, 1f), TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(chip.x + 16f, chip.y + 23f, 400f, 18f), "Build freely with your own vectors  ·  the wave starts in " + Mathf.CeilToInt(game.StateTimer) + " s", 11, Ui.Muted, TextAnchor.MiddleLeft);
-            if (DkKey(new Rect(chip.xMax - 170f, chip.y + 7f, 156f, 32f), "BUILD", false, calm, size: 15, rawSize: true))
-                expOpen = true;
-        }
-
         // --- The shop room ------------------------------------------------------------------------------------
 
         /// The shop covers your screen: in the Expanding arena, only while you stand in a shop room (and haven't clicked Done).
