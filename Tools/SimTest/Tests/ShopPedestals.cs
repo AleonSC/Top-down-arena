@@ -20,36 +20,29 @@ static partial class Program
             return all;
         };
 
-        // Off the core's bottom wall: doors north and south, pedestals west and east.
+        // Off the core's bottom wall: its one door north, pedestals west, east and south (owner Dec 2: the south wall holds the piece cards).
         var below = spots.First(o => o.Side == 1);
         var map = withShop(below);
         int shop = map.Count;  // (its area index: the hub is 0)
         var w = Expansion.Build(map, Expansion.GridCoreCuts());
         var area = w.Areas[shop];
-        Check(Expansion.PedestalShop(map, shop) && area.PedestalWalls == (ShopPedestals.West | ShopPedestals.East), "a shop cell built off the core's bottom wall lines its west and east walls (" + area.PedestalWalls + ")");
+        Check(Expansion.PedestalShop(map, shop) && area.PedestalWalls == (ShopPedestals.West | ShopPedestals.East | ShopPedestals.South), "a shop cell built off the core's bottom wall lines its west, east and south walls (" + area.PedestalWalls + ")");
         Check(w.Doors.Count(d => d.A == shop || d.B == shop) == 1 && w.Doors.Where(d => d.A == shop || d.B == shop).All(d => !d.Vertical), "its one door is on its north wall, to the core");
         var shopBox = map[shop - 1];
         Check(!w.Cover.Any(c => c.Pos.X > shopBox.X && c.Pos.X < shopBox.X1 && c.Pos.Y > shopBox.Y && c.Pos.Y < shopBox.Y1), "no cover stands in the shop (its wares line the walls)");
 
-        // Off the core's right wall: doors west and east, pedestals north and south.
+        // Off the core's right wall: its door west, pedestals north, south and east.
         var right = spots.First(o => o.Side == 3);
         var rmap = withShop(right);
         var rw = Expansion.Build(rmap, Expansion.GridCoreCuts());
-        Check(rw.Areas[rmap.Count].PedestalWalls == (ShopPedestals.North | ShopPedestals.South), "a shop cell built off the core's right wall lines its north and south walls");
+        Check(rw.Areas[rmap.Count].PedestalWalls == (ShopPedestals.North | ShopPedestals.South | ShopPedestals.East), "a shop cell built off the core's right wall lines its north, south and east walls");
 
         // Nothing is built off a pedestal wall: no door spot on the shop's west or east side, and every spot left opens with a door.
         var next = Expansion.PlacementsFor(map, PieceShape.Mono);
         bool offSide = next.Any(o => o.Rooms[0].Y == shopBox.Y && (o.Rooms[0].X1 == shopBox.X || o.Rooms[0].X == shopBox.X1) && !SharesWallWithOther(map, shop, o.Rooms[0]));
         Check(!offSide, "no room can be built that meets only the shop's pedestal wall");
-        var south = next.FirstOrDefault(o => o.Rooms[0].X == shopBox.X && o.Rooms[0].Y == shopBox.Y1);
-        Check(south.Rooms != null, "a room can be built off the shop's south wall (its other door)");
-        if (south.Rooms != null)
-        {
-            var smap = new List<ExpansionRoom>(map);
-            smap.AddRange(south.Rooms);
-            var sw = Expansion.Build(smap, Expansion.GridCoreCuts());
-            Check(sw.Doors.Count(d => d.A == shop || d.B == shop) == 2, "built off its south wall, the shop has its two doors");
-        }
+        bool offSouth = next.Any(o => o.Rooms[0].X == shopBox.X && o.Rooms[0].Y == shopBox.Y1 && !SharesWallWithOther(map, shop, o.Rooms[0]));
+        Check(!offSouth, "nor off its south wall (the piece cards' wall): the shop has one door");
 
         // A room already beside the shop (built before it): no door through the pedestal wall, and everything stays connected.
         var beside = spots.FirstOrDefault(o => o.Side == 1 && o.Rooms[0].Y == below.Rooms[0].Y && o.Rooms[0].X == below.Rooms[0].X1);
@@ -71,7 +64,7 @@ static partial class Program
         var east = ShopPedestals.Spots(area, ShopPedestals.East);
         Check(west.Length == ShopPedestals.PerWall && east.Length == ShopPedestals.PerWall, "four pedestals on each wall of a cell (" + west.Length + ", " + east.Length + ")");
         Check(west.Concat(east).All(p => area.Contains(p, -40f)), "every pedestal stands well inside the room");
-        Check(west.All(p => Math.Abs(p.X - (area.Min.X + ShopPedestals.WallGap)) < 1f) && east.All(p => Math.Abs(p.X - (area.Max.X - ShopPedestals.WallGap)) < 1f), "the cards line the west wall, the services the east wall");
+        Check(west.All(p => Math.Abs(p.X - (area.Min.X + ShopPedestals.WallGap)) < 1f) && east.All(p => Math.Abs(p.X - (area.Max.X - ShopPedestals.WallGap)) < 1f), "the shelf lines the west wall, the services the east wall");
         float gap = float.MaxValue;
         for (int i = 1; i < west.Length; i++)
             gap = Math.Min(gap, west[i].Y - west[i - 1].Y);
@@ -88,7 +81,7 @@ static partial class Program
             all.Add(r);
             return all;
         };
-        foreach (var k in new[] { RoomKind.BlackMarket, RoomKind.Arms })
+        foreach (var k in new[] { RoomKind.Shop, RoomKind.Arms })
         {
             var km = withKind(k);
             int ka = km.Count;
@@ -98,7 +91,7 @@ static partial class Program
             var kb = km[ka - 1];
             Check(!Expansion.PlacementsFor(km, PieceShape.Mono).Any(o => !SharesWallWithOther(km, ka, o.Rooms[0])), k + ": nothing can be built off it");
             Check(!kw.Cover.Any(c => c.Pos.X > kb.X && c.Pos.X < kb.X1 && c.Pos.Y > kb.Y && c.Pos.Y < kb.Y1), k + ": no cover in it");
-            int need = k == RoomKind.Arms ? Game.ModIds.Length : Market.Count;
+            int need = k == RoomKind.Arms ? Game.ModIds.Length + Market.Count : 4 + 3 + Expansion.BuilderOfferCount;  // (the Arms Dealer: mods and buildables; the shop: its shelf, services and piece cards)
             Check(ShopPedestals.AllSpots(kw.Areas[ka]).Count >= need, k + ": a pedestal for each of its " + need + " wares (" + ShopPedestals.AllSpots(kw.Areas[ka]).Count + " pedestals)");
         }
         var mm = withKind(RoomKind.Medic);
