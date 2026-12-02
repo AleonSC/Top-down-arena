@@ -3074,7 +3074,7 @@ right corner, fold it to the title bar with **-** (or a double click on the titl
 unless the mouse is over it (a faint outline keeps its place). It's as tall as what's in it, up to the height you gave it (then the
 wheel scrolls it); where it is and how it's set are kept between sessions. In a
 match the game keeps running behind it (a click or scroll over the window is the window's alone: nothing under it is clicked and you don't shoot); in the lobby and menus it covers the
-screen. In it: the wave, **GOD** (everyone), **FULL HEAL**, **SKIP WAVE**, **KILL ALL**, **SNAP** (run snapshots, below) and a **BOT** lamp
+screen. In it: the wave, **GOD** (everyone), **FULL HEAL**, **SKIP WAVE**, **KILL ALL**, **SNAP** (run snapshots, below), a **BOT** lamp and **ERRORS** (the error log, below)
 pinned for one click (they wrap onto more rows as the window narrows), then four tabs (**WAVE**, **PARTY**, **VIEW**, **LABS**) whose drawer opens in the window under them. The stat editor
 and the bigger tools (Spawn an enemy, Spawn an upgrade, Spawn a gadget, chest or relic, Run snapshots) open as sheets beside the window. While you type in one of
 its fields the game's keys are off. Outside a run only VIEW and LABS show.
@@ -3110,6 +3110,11 @@ its fields the game's keys are off. Outside a run only VIEW and LABS show.
   **30**, **MAX** (1000) and **RESET** (rank 1). Cosmetics the new rank hasn't reached come off. **MAX** also
   unlocks everything (every Boss Hunt, every perk, all perk slots, the Wildcard; saved on the profile) and **RESET** locks it
   again. Outside a run (main menu or lobby) the dock bar has a **MAX RANK + UNLOCK ALL** key instead.
+- **ERRORS (anywhere):** the error log. Every error, exception and warning the game logs, from the moment it starts, in a sheet
+  beside the window: newest first, the same message folded into one row with a count (**x14**) and when it last happened. The key shows
+  how many errors there have been and turns red with new ones until you open it. **ERRORS** / **+ WARNINGS** pick what's listed; click a
+  row for its whole message and stack (**COPY** puts it on the clipboard); **COPY ALL**, **SAVE** (to `errorlog.txt` in the profile
+  folder) and **CLEAR**. The newest 200 are kept.
 
 ### Run snapshots (F6 / F7)
 

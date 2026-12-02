@@ -126,6 +126,18 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("DEVDRAWER") != null) set("devDrawer", int.Parse(Environment.GetEnvironmentVariable("DEVDRAWER")));
       if (Environment.GetEnvironmentVariable("DEVSIDE") != null) set("devSide", true);
       if (Environment.GetEnvironmentVariable("DEVSHEET") != null) set("devSheet", int.Parse(Environment.GetEnvironmentVariable("DEVSHEET")));
+      if (Environment.GetEnvironmentVariable("ERRLOG") != null)  // the error log (DEVSHEET=8) with sample entries; ERRLOG=open expands the newest
+      {
+        ErrorLog.Clear();
+        ErrorLog.Add(ErrorLog.Kind.Warning, "The referenced script on this Behaviour (Game Object 'Arena') is missing!", "", 3f);
+        for (int i = 0; i < 14; i++) ErrorLog.Add(ErrorLog.Kind.Error, "Shader 'CrtGlow': fallback shader not found", "UnityEngine.Shader:Find (string)\nArena.Fx:Load ()", 8f + i * 4f);
+        ErrorLog.Add(ErrorLog.Kind.Warning, "Audio clip 'DogmaRoar' is longer than 4 s and will be streamed", "", 41f);
+        ErrorLog.Add(ErrorLog.Kind.Exception, "NullReferenceException: Object reference not set to an instance of an object",
+          "Arena.Game.TickDogmas (System.Single dt) (at Assets/Scripts/Core/DragonsDogma.cs:212)\nArena.Game.Step (System.Single dt) (at Assets/Scripts/Core/Game.cs:640)\nArena.ArenaApp.Update () (at Assets/Scripts/Game/ArenaApp.cs:371)", 95f);
+        ErrorLog.Add(ErrorLog.Kind.Exception, "IndexOutOfRangeException: Index was outside the bounds of the array.",
+          "Arena.Game.RollVariant (Arena.CellPlan plan) (at Assets/Scripts/Core/CellVariants.cs:88)\nArena.Expansion.Build () (at Assets/Scripts/Core/Expansion.cs:301)", 132f);
+        if (Environment.GetEnvironmentVariable("ERRLOG") == "open") set("errOpen", ErrorLog.Snapshot(false)[0]);
+      }
       if (Environment.GetEnvironmentVariable("SPAWNERMODE") != null) set("devSpawnerMode", true);  // the Spawn-an-enemy sheet's Spawner row on (DEVSHEET=5)
       if (Environment.GetEnvironmentVariable("FILTER") != null) set("devFilter", Environment.GetEnvironmentVariable("FILTER"));
       if (Environment.GetEnvironmentVariable("UPRARITY") != null) set("devUpRarity", int.Parse(Environment.GetEnvironmentVariable("UPRARITY")));  // the Spawn-an-upgrade sheet (DEVSHEET=4): 0 common ... 6 milestone, UPSCROLL=px

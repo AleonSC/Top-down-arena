@@ -670,6 +670,7 @@ static partial class Program
         Test("rank", "the account rank: the curve, XP for a run, modifier multiplier, profile, lobby sharing, a run ending", () => RankTest(Dt)),
         Test("remotechests", "the Chests tab: collect a chest from afar for a fee (between waves only), everyone's share straight to them", () => RemoteChestsTest(Dt)),
         Test("pickups", "per-player pickups: each player's own coins, orbs and Magnets, taken only by them, the owner on both screens", () => PickupsTest(Dt)),
+        Test("errorlog", "the F1 dock's error log: repeats fold with a count, newest kept, unseen errors, copied text", ErrorLogTest),
         Test("spawners", "the F1 dock's enemy spawners: placed, spawning on a timer up to the cap, seen by a client, removed", () => DevSpawnerTest(Dt)),
         Test("gadgets", "gadgets: the Magnet picked up, switched on (pulls every coin), thrown and caught over the network, used up, dropped when downed", () => GadgetTest(Dt)),
         Test("pings", "pings: tap/wheel marks, host pause and cap, Focus following an enemy, lapsing", () => PingTest(Dt)),
