@@ -63,14 +63,14 @@ static partial class Program
         var foe = dummy(home + new V2(-180f, 0f));
         dodgeRight(home);
         drive(0.3f);
-        var dbl = g.Minions.Values.FirstOrDefault(m => m.Owner == 2 && m.Kind == MinionKind.MaskDouble);
-        int clientDoubles = s[1].Game.Minions.Values.Count(m => m.Owner == 2 && m.Kind == MinionKind.MaskDouble);
+        var dbl = g.Minions.Values.FirstOrDefault(m => m.Owner == 2 && m.Kind == MinionKind.MaskedDouble);
+        int clientDoubles = s[1].Game.Minions.Values.Count(m => m.Owner == 2 && m.Kind == MinionKind.MaskedDouble);
         V2 drawn = dbl != null ? (V2)maskTarget.Invoke(g, new object[] { foe, hp.Pos }) : hp.Pos;
         float h0 = foe.Hp;
         drive(2f);
-        float thrown = h0 - foe.Hp, blade = Kits.Get(MinionKind.MaskDouble).Damage * hp.Stats.DmgMult;
+        float thrown = h0 - foe.Hp, blade = Kits.Get(MinionKind.MaskedDouble).Damage * hp.Stats.DmgMult;
         drive(1.5f);
-        bool gone = !g.Minions.Values.Any(m => m.Owner == 2 && m.Kind == MinionKind.MaskDouble);
+        bool gone = !g.Minions.Values.Any(m => m.Owner == 2 && m.Kind == MinionKind.MaskedDouble);
         Console.WriteLine("  masquerade: a double {0:0} px from where the dodge started (their game sees {1}); the enemy near it goes for it: {2}; it took {3:0.0} in 2 s ({4:0.0} a blade); gone after its 3 s: {5}",
             dbl != null ? dbl.Pos.DistanceTo(home) : -1f, clientDoubles, dbl != null && drawn.DistanceTo(dbl.Pos) < 1f, thrown, blade, gone);
         Check(dbl != null && dbl.Pos.DistanceTo(home) < 20f && clientDoubles == 1 && drawn.DistanceTo(dbl.Pos) < 1f && thrown >= blade * 3f && gone,

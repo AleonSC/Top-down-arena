@@ -147,10 +147,10 @@ namespace Arena
                 case MinionKind.StoneSentinel:
                     MoveSentinel(m, owner, dt);  // ColossusLoot.cs
                     return true;
-                case MinionKind.MaskDouble:
+                case MinionKind.MaskedDouble:
                     MoveDouble(m, owner, dt);  // DuelistLoot.cs
                     return true;
-                case MinionKind.WailSpirit:
+                case MinionKind.WailingSpirit:
                     MoveSpirit(m, owner, dt, out gone);  // LichLoot.cs
                     return true;
                 case MinionKind.StormOrb:
@@ -162,7 +162,7 @@ namespace Arena
                 case MinionKind.BileBall:
                     gone = MoveBileBall(m, owner, dt);
                     return true;
-                case MinionKind.EclipseEcho:
+                case MinionKind.Echo:
                     MoveEcho(m, owner, dt);  // EclipseLoot.cs
                     return true;
             }
@@ -178,22 +178,22 @@ namespace Arena
                 case ZoneKind.FaultLine:
                 case ZoneKind.HangingBlade:
                     return true;  // nothing to do until it ends
-                case ZoneKind.CaveIn:
+                case ZoneKind.CaveInPillar:
                     if (z.BlockHp <= 0f)
                         z.T = 0f;  // worn through: it crumbles
                     return true;
                 case ZoneKind.BonePrison:
                     TickBonePrison(z, dt);  // LichLoot.cs
                     return true;
-                case ZoneKind.GraveHands:
+                case ZoneKind.Grave:
                     TickGraveHands(z);
                     return true;
-                case ZoneKind.StormRod:
+                case ZoneKind.LightningRod:
                     TickRod(z, dt);  // HeraldLoot.cs
                     return true;
                 case ZoneKind.CalmEye:
                     return true;  // kept on its player by TickCalmEye
-                case ZoneKind.SwallowCone:
+                case ZoneKind.Swallow:
                     return true;  // kept on its player by TickSwallows (DevourerLoot.cs)
                 case ZoneKind.Totality:
                     return true;  // on its player (EclipseLoot.cs)
@@ -216,7 +216,7 @@ namespace Arena
                 case ZoneKind.HangingBlade:
                     BladeFires(z);  // DuelistLoot.cs
                     break;
-                case ZoneKind.CaveIn:
+                case ZoneKind.CaveInPillar:
                     BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius + 10f, 0.35f, Sfx.None);
                     break;
             }

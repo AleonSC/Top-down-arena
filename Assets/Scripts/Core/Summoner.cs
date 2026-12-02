@@ -26,7 +26,7 @@ namespace Arena
                 AreaDesc = "the boulder crushes 25% wider" },
             new WeaponDef { Id = WeaponId.BoneGuard, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBoneClub(p, aim, dmg, extra), BotAlt = BoneGuardBotAlt, Kit = Kit.Summoner, Role = Role.Tank, Choice = 1, Damage = 12f, Reach = 60f, Melee = true, ExtraDesc = "+1 Skeleton Guard at most", Name = "Bone Guard", FireInterval = 0.32f, Sound = Sfx.None,
                 Desc = "Primary Fire: A femur club: sweep, backhand, then a crushing shove. Hits mark enemies for your skeletons; every 6 hits raise a Skeleton Guard (up to 3).\n\nAlternative Fire: Fuse your skeletons into a Bone Colossus, or feed it new ones.",
-                Companion = MinionKind.Guard, CompanionCount = 0 },  // (raised by hits, not topped up: BoneGuard.cs)
+                Companion = MinionKind.SkeletonGuard, CompanionCount = 0 },  // (raised by hits, not topped up: BoneGuard.cs)
             new WeaponDef { Id = WeaponId.BearTotem, BotAlt = BearTotemBotAlt, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireBearClaws(p, aim, dmg, extra), Kit = Kit.Summoner, Role = Role.Tank, Choice = 2, Damage = 11f, Reach = 85f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach, 25% more bleed, and your Bear's bites hit enemies around its target", Name = "Bear Totem", FireInterval = 0.45f,
                 Desc = "Primary Fire: Bear Hug, two claw hooks, then both arms clap shut, dragging enemies in and crushing them; every hit bleeds. A Bear mauls nearby enemies.\n\nAlternative Fire: Frenzy, a barrage of swipes that carries you forward.",
                 Companion = MinionKind.Bear, CompanionCount = 1 },

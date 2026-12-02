@@ -94,18 +94,18 @@ namespace Arena
             }
             foreach (var z in game.Zones.Values)
             {
-                if (z.Kind != ZoneKind.FlakMine && z.Kind != ZoneKind.TearGas)
+                if (z.Kind != ZoneKind.ProximityShell && z.Kind != ZoneKind.TearGas)
                     continue;
                 AltZone a;
                 if (!altZones.TryGetValue(z.Id, out a))
                 {
-                    float seenAge = z.Duration - z.T, flight = z.Kind == ZoneKind.FlakMine ? Game.MineArm : Game.TearGasFlight;
+                    float seenAge = z.Duration - z.T, flight = z.Kind == ZoneKind.ProximityShell ? Game.MineArm : Game.TearGasFlight;
                     altZones[z.Id] = a = new AltZone { Kind = z.Kind, Owner = z.Owner, Landed = seenAge > flight + 0.15f };  // (already down when first seen: no thump)
                     Player owner;
                     if (seenAge < 0.15f && game.Players.TryGetValue(z.Owner, out owner))  // the launch: a puff and a flash at the gun
                     {
                         V2 m = owner.Disp + V2.FromAngle(z.Aim) * (owner.Def.BodyR + 16f);
-                        AddPart(new Part { Kind = PMuzzle, Pos = m, Rot = z.Aim, Life = 0.07f, Max = 0.07f, Size = z.Kind == ZoneKind.FlakMine ? 30f : 18f, Col = z.Kind == ZoneKind.FlakMine ? MineAmber : GasWisp });
+                        AddPart(new Part { Kind = PMuzzle, Pos = m, Rot = z.Aim, Life = 0.07f, Max = 0.07f, Size = z.Kind == ZoneKind.ProximityShell ? 30f : 18f, Col = z.Kind == ZoneKind.ProximityShell ? MineAmber : GasWisp });
                         for (int i = 0; i < 5; i++)
                         {
                             float life = Rnd(0.4f, 0.7f);
@@ -114,7 +114,7 @@ namespace Arena
                     }
                 }
                 a.Pos = z.Pos; a.T = z.T; a.Duration = z.Duration; a.Aim = z.Aim; a.Radius = z.Radius;
-                float age = z.Duration - z.T, fly = z.Kind == ZoneKind.FlakMine ? Game.MineArm : Game.TearGasFlight;
+                float age = z.Duration - z.T, fly = z.Kind == ZoneKind.ProximityShell ? Game.MineArm : Game.TearGasFlight;
                 if (age < fly)
                 {
                     float lift;
@@ -122,14 +122,14 @@ namespace Arena
                     if (Rnd(0f, 1f) < 0.7f)  // the trail: smoke behind the shell, gas behind the canister
                     {
                         float life = Rnd(0.3f, 0.55f);
-                        AddPart(new Part { Kind = PDust, Pos = at, Vel = new V2(Rnd(-12f, 12f), Rnd(-20f, 0f)), Life = life, Max = life, Size = Rnd(3f, 5.5f), Col = z.Kind == ZoneKind.FlakMine ? SmokeCol : GasWisp.WithAlpha(0.7f) });
+                        AddPart(new Part { Kind = PDust, Pos = at, Vel = new V2(Rnd(-12f, 12f), Rnd(-20f, 0f)), Life = life, Max = life, Size = Rnd(3f, 5.5f), Col = z.Kind == ZoneKind.ProximityShell ? SmokeCol : GasWisp.WithAlpha(0.7f) });
                     }
                     continue;
                 }
                 if (!a.Landed)
                 {
                     a.Landed = true;
-                    if (z.Kind == ZoneKind.FlakMine)
+                    if (z.Kind == ZoneKind.ProximityShell)
                     {
                         Ring(z.Pos, 30f, 0.3f, new Rgba(0.75f, 0.7f, 0.6f, 0.6f));
                         Sparks(z.Pos, MineAmber, 8, 140f, 0.2f, 1.5f);
@@ -166,7 +166,7 @@ namespace Arena
             {
                 var a = altZones[id];
                 altZones.Remove(id);
-                if (a.Kind != ZoneKind.FlakMine || !a.Landed || a.T < 0.2f)
+                if (a.Kind != ZoneKind.ProximityShell || !a.Landed || a.T < 0.2f)
                     continue;
                 for (int i = 0; i < 14; i++)  // shrapnel: the fins and casing torn apart
                 {

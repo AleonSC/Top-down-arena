@@ -315,8 +315,8 @@ namespace Arena
 
                 case AbilityId.WorldTree:  // Healer: Summoner
                 {
-                    AddZone(ZoneKind.Grove, p, p.Pos, WorldTreeRadius, cap ? WorldTreeTimeMastered : WorldTreeTime);  // butterflies leave it in waves (WorldTree.cs)
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Grove).Color, WorldTreeRadius, 0.6f, Sfx.WorldTreeGrow);
+                    AddZone(ZoneKind.WorldTree, p, p.Pos, WorldTreeRadius, cap ? WorldTreeTimeMastered : WorldTreeTime);  // butterflies leave it in waves (WorldTree.cs)
+                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.WorldTree).Color, WorldTreeRadius, 0.6f, Sfx.WorldTreeGrow);
                     break;
                 }
 

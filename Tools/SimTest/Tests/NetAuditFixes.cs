@@ -47,7 +47,7 @@ static partial class Program
 
         // 1. 300 zones (two Hemomancers' Blood Walls can lay that many): the count went out in one byte.
         for (int i = 0; i < 300; i++)
-            host.Zones[900000 + i] = new Zone { Id = 900000 + i, Kind = ZoneKind.Smoke, Pos = new V2(200f + i, 300f), Radius = 20f, T = 999f, Duration = 999f };
+            host.Zones[900000 + i] = new Zone { Id = 900000 + i, Kind = ZoneKind.SmokeBomb, Pos = new V2(200f + i, 300f), Radius = 20f, T = 999f, Duration = 999f };
         Run(s, dt, 1f);
         int seen = 0;
         foreach (var z in client.Zones.Values)

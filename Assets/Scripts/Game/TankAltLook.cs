@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Tank Soldier's Alt fires (Core/TankAlts.cs): Double Barrel's shells behind you and its blast, the Proximity Shell lobbed in and
-    /// lying armed (ZoneKind.FlakMine), the Tear Gas canister and its cloud (ZoneKind.TearGas), and a ring under your own feet while the
+    /// lying armed (ZoneKind.ProximityShell), the Tear Gas canister and its cloud (ZoneKind.TearGas), and a ring under your own feet while the
     /// shell or canister comes back.
     public partial class ArenaApp
     {

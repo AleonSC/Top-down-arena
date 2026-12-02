@@ -54,14 +54,14 @@ static partial class Program
         // Wailing Spirits: a kill raises a spirit (seen on your own game); your next hit sends it diving (35), spent.
         g.GrantUpgrade(2, U("Wailing Spirits"));
         drive(0.3f);
-        Func<Game, int> spirits = gm => gm.Minions.Values.Count(m => m.Owner == 2 && m.Kind == MinionKind.WailSpirit);
+        Func<Game, int> spirits = gm => gm.Minions.Values.Count(m => m.Owner == 2 && m.Kind == MinionKind.WailingSpirit);
         kill(grunt(home + new V2(120f, 0f)));
         drive(0.5f);
         int raised = spirits(g), clientRaised = spirits(s[1].Game);
         var prey = dummy(home + new V2(-200f, 0f));
         hurt.Invoke(g, new object[] { prey, 1f, 2 });
         bool dived = false;
-        for (int f = 0; f < 60; f++) { step(new PlayerInput { AimAt = home + new V2(100f, 0f) }); dived |= s[1].Game.Minions.Values.Any(m => m.Owner == 2 && m.Kind == MinionKind.WailSpirit && m.Wind > 0.5f); }
+        for (int f = 0; f < 60; f++) { step(new PlayerInput { AimAt = home + new V2(100f, 0f) }); dived |= s[1].Game.Minions.Values.Any(m => m.Owner == 2 && m.Kind == MinionKind.WailingSpirit && m.Wind > 0.5f); }
         float wailed = prey.MaxHp - prey.Hp - 1f;
         Console.WriteLine("  wailing spirits: a kill raised {0} (their game sees {1}); a hit sent it diving (seen diving on their game: {2}): the enemy took {3:0.0} more; spirits left {4}",
             raised, clientRaised, dived, wailed, spirits(g));
@@ -100,7 +100,7 @@ static partial class Program
         V2 plot = home + new V2(150f, 80f);
         kill(grunt(plot));
         drive(0.5f);
-        int graves = g.Zones.Values.Count(z => z.Kind == ZoneKind.GraveHands), clientGraves = s[1].Game.Zones.Values.Count(z => z.Kind == ZoneKind.GraveHands);
+        int graves = g.Zones.Values.Count(z => z.Kind == ZoneKind.Grave), clientGraves = s[1].Game.Zones.Values.Count(z => z.Kind == ZoneKind.Grave);
         var walker = grunt(plot + new V2(0f, 200f));
         walker.Hp = walker.MaxHp = 500f;
         drive(0.1f);
@@ -108,7 +108,7 @@ static partial class Program
         step(new PlayerInput { AimAt = home + new V2(100f, 0f) });
         float grabbed = walker.MaxHp - walker.Hp, frozen = walker.FrozenT;
         drive(0.2f);
-        int left = g.Zones.Values.Count(z => z.Kind == ZoneKind.GraveHands);
+        int left = g.Zones.Values.Count(z => z.Kind == ZoneKind.Grave);
         Console.WriteLine("  grave hands: a kill left {0} grave (their game sees {1}); an enemy stepping on it took {2:0.0} and is held {3:0.00} s; graves left {4}", graves, clientGraves, grabbed, frozen, left);
         Check(graves == 1 && clientGraves == 1 && Math.Abs(grabbed - Game.GraveDamage * hp.Stats.DmgMult) < 1f && frozen > Game.GraveHold - 0.1f && left == 0,
             "Grave Hands: kills leave graves, and the next enemy on one is grabbed (20, held 1.5 s)");

@@ -25,7 +25,7 @@ namespace Arena
             int want = p.Stats.TwinScythes <= 0 ? 0 : p.Stats.TwinScythes >= 3 ? 3 : 2, have = 0;
             Minion surplus = null;
             foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.Scythe)
+                if (m.Owner == p.Id && m.Kind == MinionKind.TwinScythe)
                 {
                     have++;
                     surplus = m;
@@ -36,7 +36,7 @@ namespace Arena
             {
                 // Dusk close and turning one way, Dawn wider and turning the other; a third between them.
                 float ring = i == 0 ? ScytheInner : i == 1 ? -ScytheOuter : ScytheMiddle;
-                var m = SpawnMinion(MinionKind.Scythe, p, p.Pos + V2.FromAngle(MathX.Pi * i) * Math.Abs(ring), -1f, true);
+                var m = SpawnMinion(MinionKind.TwinScythe, p, p.Pos + V2.FromAngle(MathX.Pi * i) * Math.Abs(ring), -1f, true);
                 m.Ring = ring;
                 m.Ang = MathX.Pi * i;
             }

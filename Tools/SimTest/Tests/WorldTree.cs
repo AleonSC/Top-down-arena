@@ -20,7 +20,7 @@ static partial class Program
         V2 allyAt = c + new V2(300f, 0f), otherAt = c + new V2(-300f, 0f);  // both well outside the tree's 100 px
         me.Pos = c; ally.Pos = allyAt; if (other != null) other.Pos = otherAt;
         var add = typeof(Game).GetMethod("AddZone", BindingFlags.NonPublic | BindingFlags.Instance);
-        var tree = (Zone)add.Invoke(g, new object[] { ZoneKind.Grove, me, c, Game.WorldTreeRadius, Game.WorldTreeTime });
+        var tree = (Zone)add.Invoke(g, new object[] { ZoneKind.WorldTree, me, c, Game.WorldTreeRadius, Game.WorldTreeTime });
         float allyHp = ally.Hp, gain = 0f, maxFly = 0f, firstFly = -1f;
         int hits = 0, zoneGone = -1;
         bool aimed = true, onClient = false;

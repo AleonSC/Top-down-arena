@@ -22,14 +22,14 @@ static partial class Program
         var me = g.Players[1];
         g.DevSetGod(1, true); g.DevSetGod(2, true);
         me.Slots[0].Id = AbilityId.GolemWall;
-        Check(Kits.Get(MinionKind.Wall).Radius == 38f, "a golem is 38 px across the radius (was 22)");
+        Check(Kits.Get(MinionKind.BasaltGolem).Radius == 38f, "a golem is 38 px across the radius (was 22)");
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
         g.Enemies.Clear(); g.Bullets.Clear();
         var anchor = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, new V2(1500f, 100f), 0f, 0, false });  // keeps the wave from ending
         anchor.Hp = anchor.MaxHp = 1e5f; anchor.SpawnT = 0f;
         Action calm = () => { anchor.Pos = new V2(1500f, 100f); g.Bullets.Clear(); me.Pos = new V2(300f, 450f); };
         me.Pos = new V2(300f, 450f); me.Aim = 0f;
-        Func<System.Collections.Generic.List<Minion>> walls = () => g.Minions.Values.Where(m => m.Kind == MinionKind.Wall).ToList();
+        Func<System.Collections.Generic.List<Minion>> walls = () => g.Minions.Values.Where(m => m.Kind == MinionKind.BasaltGolem).ToList();
         mastered.SetValue(g, false);
         cast.Invoke(g, new object[] { me, 0, new V2(900f, 450f) });
         var w = walls();
@@ -44,7 +44,7 @@ static partial class Program
         Check(walls().Count == 3 && walls().All(m => m.BlockHp == m.Def.BlockCapacity), "after 25 s untouched, all three still stand at full health");
 
         // Every enemy shot wears one down (not just a boss's), until it breaks.
-        foreach (int id in g.Minions.Values.Where(m => m.Kind != MinionKind.Wall).Select(m => m.Id).ToList()) g.Minions.Remove(id);  // the weapon's own Golem would catch the shots first
+        foreach (int id in g.Minions.Values.Where(m => m.Kind != MinionKind.BasaltGolem).Select(m => m.Id).ToList()) g.Minions.Remove(id);  // the weapon's own Golem would catch the shots first
         var target = walls()[1];
         float before = target.BlockHp;
         Func<Minion, bool> shoot = m => (bool)block.Invoke(g, new object[] { new Bullet { Pos = m.Pos + new V2(48f, 0f), Vel = new V2(-900f, 0f), Radius = 4f, Dmg = 10f } });

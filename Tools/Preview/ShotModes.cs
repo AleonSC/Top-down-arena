@@ -410,7 +410,7 @@ static partial class Shot {
           sc.Step(1f / 60f);
           { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); juiceUp.Invoke(app, null); gameF.SetValue(app, real); }  // the stage's effects and damage numbers, frame by frame (Juice.cs)
           { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); ftLook.Invoke(app, null); gameF.SetValue(app, real); }  // the stream weapons' chains, frame by frame (FlameStreamLook.cs)
-          if (System.Linq.Enumerable.Any(sc.Game.Zones.Values, z => z.Kind == ZoneKind.DeployTurret)) { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); dtLook.Invoke(app, new object[] { sc.Game.AnimT }); gameF.SetValue(app, real); }
+          if (System.Linq.Enumerable.Any(sc.Game.Zones.Values, z => z.Kind == ZoneKind.DeployableTurret)) { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); dtLook.Invoke(app, new object[] { sc.Game.AnimT }); gameF.SetValue(app, real); }
           if (!great) continue;
           Time.unscaledTime += 1f / 60f;
           foreach (var gp in sc.Game.Players.Values) if (gp.Weapon.Id == WeaponId.Greatsword) watchGreat.Invoke(app, new object[] { gp });

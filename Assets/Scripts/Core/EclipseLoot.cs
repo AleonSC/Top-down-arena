@@ -30,7 +30,7 @@ namespace Arena
             int want = p.Stats.Echo > 0 ? 1 : 0, have = 0;
             Minion surplus = null;
             foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.EclipseEcho)
+                if (m.Owner == p.Id && m.Kind == MinionKind.Echo)
                 {
                     have++;
                     surplus = m;
@@ -39,7 +39,7 @@ namespace Arena
                 Minions.Remove(surplus.Id);
             if (have >= want)
                 return;
-            var e = SpawnMinion(MinionKind.EclipseEcho, p, p.Pos + V2.FromAngle(p.Aim + 2.2f) * EchoFollow, -1f, true);
+            var e = SpawnMinion(MinionKind.Echo, p, p.Pos + V2.FromAngle(p.Aim + 2.2f) * EchoFollow, -1f, true);
             e.Cd = EchoCycle(p.Stats.Echo);
             e.LinkTo = 0;
         }

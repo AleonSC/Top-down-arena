@@ -124,9 +124,9 @@ static partial class Program
 
         // --- Summoner ---
         castWith(AbilityId.GolemWall, "Basalt Hide", 0, there);
-        float gHp = mine(MinionKind.Wall)[0].BlockHp;
+        float gHp = mine(MinionKind.BasaltGolem)[0].BlockHp;
         castWith(AbilityId.GolemWall, "Basalt Hide", 2, there);
-        var golems = mine(MinionKind.Wall);
+        var golems = mine(MinionKind.BasaltGolem);
         Check(golems.All(m => near(m.BlockHp / gHp, 2f, 0.01f) && m.MaxHp == m.BlockHp), "Basalt Hide: golems have 50% more health per card (" + gHp + " -> " + golems[0].BlockHp + ")");
 
         castWith(AbilityId.Earthquake, "Deep Tremor", 0, there);
@@ -251,11 +251,11 @@ static partial class Program
 
         // Pack Bond: minions take 25% more before breaking and hit 15% harder.
         castWith(AbilityId.GolemWall, "Pack Bond", 0, there);
-        float pg0 = mine(MinionKind.Wall)[0].BlockHp;
+        float pg0 = mine(MinionKind.BasaltGolem)[0].BlockHp;
         castWith(AbilityId.BatSwarm, "Pack Bond", 0, there);
         float pb0 = mine(MinionKind.Bat)[0].Power;
         castWith(AbilityId.GolemWall, "Pack Bond", 1, there);
-        float pg1 = mine(MinionKind.Wall)[0].BlockHp;
+        float pg1 = mine(MinionKind.BasaltGolem)[0].BlockHp;
         castWith(AbilityId.BatSwarm, "Pack Bond", 1, there);
         float pb1 = mine(MinionKind.Bat)[0].Power;
         Check(near(pg1 / pg0, 1.25f, 0.001f) && near(pb1 / pb0, 1.15f, 0.001f), "Pack Bond: minions take 25% more before they break and hit 15% harder");

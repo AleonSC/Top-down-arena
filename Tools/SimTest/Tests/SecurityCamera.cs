@@ -89,7 +89,7 @@ static partial class Program
         Func<int> near2 = () => g.Enemies.Values.Count(x => x.Type != EnemyType.SecurityCamera && x.Hp > 0f && x.Pos.CloserThan(cam2.Pos, 260f));
         int before3 = near2();
         cam2.Hp = 1f;
-        g.AddZone(ZoneKind.Grove, me, cam2.Pos, 60f, 2f);
+        g.AddZone(ZoneKind.WorldTree, me, cam2.Pos, 60f, 2f);
         string threw = null;
         try { Run(s, dt, 0.3f, null, noPicks); } catch (Exception ex) { threw = ex.GetType().Name + ": " + ex.Message; }
         Check(threw == null && (!g.Enemies.ContainsKey(cam2.Id) || cam2.Hp <= 0f) && near2() - before3 == Game.CamDownCount,

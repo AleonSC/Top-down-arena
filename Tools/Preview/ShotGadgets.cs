@@ -18,7 +18,7 @@ static partial class Shot {
     me.Hp = me.MaxHp; me.InvulnT = 99f; me.LevelFlash = 0f;
     if (mode == "clouds") {  // what the throwables leave: a Smoke Bomb's cloud, a Gas Grenade's, an Incendiary's burning ground
       var sm = gm.AddZone(ZoneKind.SmokeShell, me, new V2(470f, 450f), Game.SmokeBombRadius, Game.GlSmokeLand(200f) + Game.SmokeBombLife); sm.GuardFrac = 200f; sm.T = Game.SmokeBombLife - 1f;
-      var gas = gm.AddZone(ZoneKind.ToxicGas, me, new V2(700f, 450f), Game.GadgetGasRadius, Game.TearGasFlight + Game.GadgetGasLife); gas.T = Game.GadgetGasLife - 1.5f;
+      var gas = gm.AddZone(ZoneKind.GasGrenade, me, new V2(700f, 450f), Game.GadgetGasRadius, Game.TearGasFlight + Game.GadgetGasLife); gas.T = Game.GadgetGasLife - 1.5f;
       var fire = gm.AddZone(ZoneKind.FlameWall, me, new V2(920f, 450f), Game.GadgetFireRadius, Game.GadgetFireLife); fire.T = Game.GadgetFireLife - 1f; fire.BlockHp = 0f;
       me.Pos = me.Disp = new V2(150f, 900f);
       return;

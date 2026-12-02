@@ -21,7 +21,7 @@ namespace Arena
             for (int i = 0; i < CloneWallCount; i++)
             {
                 V2 offset = side * ((i - mid) * CloneWallGap);
-                var m = SpawnMinion(MinionKind.CloneWall, p, p.Pos + fwd * CloneWallAhead + offset, life);
+                var m = SpawnMinion(MinionKind.ShadowCloneWall, p, p.Pos + fwd * CloneWallAhead + offset, life);
                 m.Goal = offset;                  // where it sits in the row, relative to the row's middle
                 m.BlockHp *= hpMult;
                 m.MaxHp = m.BlockHp;
@@ -38,7 +38,7 @@ namespace Arena
                 return;
             wallBuf.Clear();
             foreach (var m in clones)
-                if (m.Kind == MinionKind.CloneWall && m.T != 0f)
+                if (m.Kind == MinionKind.ShadowCloneWall && m.T != 0f)
                     wallBuf.Add(m);
             if (wallBuf.Count == 0)
                 return;
@@ -58,7 +58,7 @@ namespace Arena
                 m.Pos += m.Vel * dt;
                 m.Vel = (m.Vel * damp).LimitLength(CloneWallMaxSlide);
             }
-            float r = Kits.Get(MinionKind.CloneWall).Radius;
+            float r = Kits.Get(MinionKind.ShadowCloneWall).Radius;
             for (int it = 0; it < 3; it++)
             {
                 foreach (var m in wallBuf)

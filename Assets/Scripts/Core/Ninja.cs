@@ -509,7 +509,7 @@ namespace Arena
                 }
                 case AbilityId.SmokeBomb:
                 {
-                    var z = AddZone(ZoneKind.Smoke, p, p.Pos, SmokeRadius * s.SmokeRadiusMult, SmokeTime + s.SmokeBonusTime);
+                    var z = AddZone(ZoneKind.SmokeBomb, p, p.Pos, SmokeRadius * s.SmokeRadiusMult, SmokeTime + s.SmokeBonusTime);
                     z.DamageCut = SmokeCut;
                     if (cap)
                         z.ExtraSlow = 0.4f;
@@ -532,7 +532,7 @@ namespace Arena
                     p.DashRadius = FootprintRadius * s.MistRadiusMult;
                     p.DashLast = p.Pos;
                     DropFootprint(p, p.Aim);
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Mist).Color, 80f, 0.45f, Sfx.HealingDashMist);
+                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.HealingFootprint).Color, 80f, 0.45f, Sfx.HealingDashMist);
                     return true;
                 }
                 case AbilityId.Substitution:
@@ -543,7 +543,7 @@ namespace Arena
                     return true;
                 case AbilityId.SpiritWard:
                 {
-                    var z = AddZone(ZoneKind.Ward, p, ClampToArena(target, 10f), WardRadius * s.WardRadiusMult, WardTime + s.WardBonusTime);
+                    var z = AddZone(ZoneKind.SpiritWard, p, ClampToArena(target, 10f), WardRadius * s.WardRadiusMult, WardTime + s.WardBonusTime);
                     z.Follow = cap;
                     if (cap)
                         z.Pos = p.Pos;
@@ -596,7 +596,7 @@ namespace Arena
                     int n = cap ? ThousandClonesCapstone : ThousandClonesCount;
                     foreach (var spot in CloneSpots(p, n))
                         SpawnClone(p, spot, -1f, s.DmgMult);  // life -1: no timer, they last until killed or the round ends
-                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.Clone).Color, 90f, 0.5f, Sfx.ThousandClonesCast);
+                    BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.ShadowClone).Color, 90f, 0.5f, Sfx.ThousandClonesCast);
                     return true;
                 }
                 case AbilityId.BlossomStorm:
@@ -658,7 +658,7 @@ namespace Arena
         /// (burst = damage multiplier).
         void SpawnClone(Player p, V2 pos, float life, float burst)
         {
-            var m = SpawnMinion(MinionKind.Clone, p, pos, life);
+            var m = SpawnMinion(MinionKind.ShadowClone, p, pos, life);
             m.Duration = Math.Max(0f, life);
             m.Power = burst;
             m.Aim = p.Aim;
@@ -1593,7 +1593,7 @@ namespace Arena
         {
             smokes.Clear();
             foreach (var z in Zones.Values)
-                if (z.Kind == ZoneKind.Smoke)
+                if (z.Kind == ZoneKind.SmokeBomb)
                     smokes.Add(z);
             foreach (var b in Bullets.Values)
                 if (b.Kind == Defs.FumaStar)
@@ -1639,7 +1639,7 @@ namespace Arena
         /// A Healing Dash footprint goes down where the ninja stands, pointing the way it runs (Aim; the side is the zone's id).
         void DropFootprint(Player p, float heading)
         {
-            var z = AddZone(ZoneKind.Mist, p, p.Pos, p.DashRadius, FootprintLife);
+            var z = AddZone(ZoneKind.HealingFootprint, p, p.Pos, p.DashRadius, FootprintLife);
             z.HealMult = p.DashHeal;
             z.Aim = heading;
         }
@@ -1661,7 +1661,7 @@ namespace Arena
                     continue;
                 Zone best = null;
                 foreach (var z in Zones.Values)
-                    if (z.Kind == ZoneKind.Mist && q.Pos.WithinReach(z.Pos, z.Radius) && (best == null || z.HealMult > best.HealMult))
+                    if (z.Kind == ZoneKind.HealingFootprint && q.Pos.WithinReach(z.Pos, z.Radius) && (best == null || z.HealMult > best.HealMult))
                         best = z;
                 if (best != null)
                     Heal(q, FootprintHeal * best.HealMult * dt, PlayerOrNull(best.Owner));
@@ -1673,7 +1673,7 @@ namespace Arena
         {
             foreach (var z in Zones.Values)
             {
-                if (z.Kind != ZoneKind.Ward || z.Soak <= 0f || amount <= 0f || p.Pos.FartherThan(z.Pos, z.Radius))
+                if (z.Kind != ZoneKind.SpiritWard || z.Soak <= 0f || amount <= 0f || p.Pos.FartherThan(z.Pos, z.Radius))
                     continue;
                 float take = Math.Min(z.Soak, amount);
                 z.Soak -= take;
@@ -1713,7 +1713,7 @@ namespace Arena
             TickFuma(dt);    // FumaOrbit.cs: the Fuma Shuriken's Orbit stance
             clones.Clear();
             foreach (var m in Minions.Values)
-                if (m.Kind == MinionKind.Clone || m.Kind == MinionKind.CloneWall)
+                if (m.Kind == MinionKind.ShadowClone || m.Kind == MinionKind.ShadowCloneWall)
                     clones.Add(m);
             TickCloneWalls(dt);  // CloneWall.cs
             TickBambooGroves(dt);  // BambooGrove.cs: the wave, the stuns' bleeds
@@ -1740,14 +1740,14 @@ namespace Arena
             }
             foreach (var m in clones)
             {
-                if (m.Kind != MinionKind.Clone || m.T < 0f || m.T > dt)
+                if (m.Kind != MinionKind.ShadowClone || m.T < 0f || m.T > dt)
                     continue;
                 Player owner;
                 if (!Players.TryGetValue(m.Owner, out owner))
                     continue;
                 foreach (var e in FoesInCircle(m.Pos, CloneBurstRadius, by: m.Owner))
                     HurtEnemy(e, CloneBurst * m.Power, m.Owner);
-                BroadcastFx(FxKind.Boom, m.Pos, Kits.Get(MinionKind.Clone).Color, CloneBurstRadius, 0.35f, Sfx.Explode);
+                BroadcastFx(FxKind.Boom, m.Pos, Kits.Get(MinionKind.ShadowClone).Color, CloneBurstRadius, 0.35f, Sfx.Explode);
             }
         }
     }

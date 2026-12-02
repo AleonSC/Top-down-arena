@@ -135,7 +135,7 @@ static partial class Program
                     case AbilityId.Meteor: abilityOk = zones.Contains(ZoneKind.Meteor); break;
                     case AbilityId.Blizzard: abilityOk = zones.Contains(ZoneKind.Blizzard); break;
                     case AbilityId.Tsunami: abilityOk = wave; break;
-                    case AbilityId.GolemWall: abilityOk = minions.Contains(MinionKind.Wall); break;
+                    case AbilityId.GolemWall: abilityOk = minions.Contains(MinionKind.BasaltGolem); break;
                     case AbilityId.ForcePact: abilityOk = minions.Contains(MinionKind.Thrall); break;
                     case AbilityId.MendingWeb: abilityOk = zones.Contains(ZoneKind.MendingWeb); break;
                     case AbilityId.Phoenix: abilityOk = minions.Contains(MinionKind.Phoenix); break;
@@ -227,7 +227,7 @@ static partial class Program
                     case AbilityId.Titan: effect = M(MinionKind.Titan) > 0; break;
                     case AbilityId.Lifeline: effect = fullHp.Count == 2; break;
                     case AbilityId.Sanctum: effect = Z(ZoneKind.Sanctum) > 0; break;
-                    case AbilityId.WorldTree: effect = Z(ZoneKind.Grove) > 0 && M(MinionKind.Butterfly) >= 1; break;
+                    case AbilityId.WorldTree: effect = Z(ZoneKind.WorldTree) > 0 && M(MinionKind.Butterfly) >= 1; break;
                     case AbilityId.BulletRain: effect = Z(ZoneKind.BulletRain) > 0; break;
                     case AbilityId.Legion: effect = M(MinionKind.Wolf) >= 6 && M(MinionKind.Bat) >= 6 && client.Game.Players[id].LegionT > 0f; break;
                 }

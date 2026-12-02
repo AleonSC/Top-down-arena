@@ -1266,7 +1266,7 @@ namespace Arena
                 aim = m.Aim;
                 t = m.T;
                 duration = m.Duration;
-                m.GuardFrac = m.Kind == MinionKind.CloneWall || m.Kind == MinionKind.ClotCrystal || (m.Kind == MinionKind.Wall && m.MaxHp > 0f) ? MathX.Clamp01(m.BlockHp / Math.Max(1f, m.MaxHp))  // a wall clone: what is left of its health
+                m.GuardFrac = m.Kind == MinionKind.ShadowCloneWall || m.Kind == MinionKind.ClotCrystal || (m.Kind == MinionKind.BasaltGolem && m.MaxHp > 0f) ? MathX.Clamp01(m.BlockHp / Math.Max(1f, m.MaxHp))  // a wall clone: what is left of its health
                     : HasHealth(m) || m.Kind == MinionKind.CloneMedic || m.Kind == MinionKind.Wolf && m.Companion && m.MaxHp > 0f ? m.Hp / Math.Max(1f, m.MaxHp)  // a Warden's Guard, Force Pact thrall or Wolf Whistle wolf: its health
                     : m.Def.BlockCapacity > 0f && m.StaggerT <= 0f ? MathX.Clamp01(m.BlockHp / (m.Def.BlockCapacity * m.Scale)) : 0f;
                 guard = m.GuardFrac;
@@ -1316,10 +1316,10 @@ namespace Arena
         int SyncZone(NetSync s, Zone z)
         {
             if (!s.Reading)
-                z.GuardFrac = z.Kind == ZoneKind.BloodWall || z.Kind == ZoneKind.SmokeShell || z.Kind == ZoneKind.Cover || z.Kind == ZoneKind.DecoyDummy || z.Kind == ZoneKind.DeployTurret || z.Kind == ZoneKind.Ballista || z.Kind == ZoneKind.Claymore || z.Kind == ZoneKind.TrojanHorse || z.Kind == ZoneKind.Caltrop || z.Kind == ZoneKind.Tusker || z.Kind == ZoneKind.HazardFoam || z.Kind == ZoneKind.BloodSapling ? z.GuardFrac  // (a cover's health left: DeployableCover.cs)  // (a smoke canister's flight distance: GrenadeLauncher.cs)
+                z.GuardFrac = z.Kind == ZoneKind.BloodWall || z.Kind == ZoneKind.SmokeShell || z.Kind == ZoneKind.Cover || z.Kind == ZoneKind.DecoyDummy || z.Kind == ZoneKind.DeployableTurret || z.Kind == ZoneKind.Ballista || z.Kind == ZoneKind.Claymore || z.Kind == ZoneKind.TrojanHorse || z.Kind == ZoneKind.Caltrop || z.Kind == ZoneKind.TidalTusker || z.Kind == ZoneKind.HazardFoam || z.Kind == ZoneKind.BloodSapling ? z.GuardFrac  // (a cover's health left: DeployableCover.cs)  // (a smoke canister's flight distance: GrenadeLauncher.cs)
                       // a Blood Wall node's place along its wall (BloodWall.cs)
-                    : z.Kind == ZoneKind.Smoke ? (z.ExtraSlow > 0f ? 1f : 0f)  // a mastered Smoke Bomb (its slow on enemies), for drawing
-                    : z.Kind == ZoneKind.Ward ? (z.SoakMax > 0f ? z.Soak / z.SoakMax : 0f) : z.Def.BlockCapacity > 0f ? z.BlockHp / z.Def.BlockCapacity : 0f;
+                    : z.Kind == ZoneKind.SmokeBomb ? (z.ExtraSlow > 0f ? 1f : 0f)  // a mastered Smoke Bomb (its slow on enemies), for drawing
+                    : z.Kind == ZoneKind.SpiritWard ? (z.SoakMax > 0f ? z.Soak / z.SoakMax : 0f) : z.Def.BlockCapacity > 0f ? z.BlockHp / z.Def.BlockCapacity : 0f;
             int id = z != null ? z.Id : 0, kind = z != null ? (int)z.Kind : 0;
             s.Int(ref id);
             s.Byte(ref kind);
@@ -1346,7 +1346,7 @@ namespace Arena
                 z.BoltsLeft = bolts;
                 s.Float(ref z.GunCd);
             }
-            if (z.Kind == ZoneKind.Phalanx)  // the line's walk and each skeleton's health (BonePhalanx.cs)
+            if (z.Kind == ZoneKind.BonePhalanx)  // the line's walk and each skeleton's health (BonePhalanx.cs)
             {
                 s.Float(ref z.Marched);
                 int n = z.Bones != null ? z.Bones.Length : 0;
@@ -1365,12 +1365,12 @@ namespace Arena
                 s.Float(ref z.Marched);
             if (z.Kind == ZoneKind.MedPylon)  // the teammate its laser is on, 0 none (Engineer.cs)
                 s.Int(ref z.Rider);
-            if (z.Kind == ZoneKind.Mammoth)  // where it lands, and the enemy it's charging (MammothFall.cs)
+            if (z.Kind == ZoneKind.MammothFall)  // where it lands, and the enemy it's charging (MammothFall.cs)
             {
                 s.Vec(ref z.Origin);
                 s.Int(ref z.Side);
             }
-            if (z.Kind == ZoneKind.Tusker)  // where its streams end and what they hit (TidalTusker.cs)
+            if (z.Kind == ZoneKind.TidalTusker)  // where its streams end and what they hit (TidalTusker.cs)
             {
                 s.Vec(ref z.Origin);
                 s.Vec(ref z.Origin2);
@@ -1388,7 +1388,7 @@ namespace Arena
             }
             if (z.Kind == ZoneKind.Meteor)  // a mastered Meteor's burning ground, for its light (LightingLook.cs)
                 s.Bool(ref z.Embers);
-            if (z.Kind == ZoneKind.DeployTurret)  // mastered: the lane's pierce count (DeployTurretLook.cs)
+            if (z.Kind == ZoneKind.DeployableTurret)  // mastered: the lane's pierce count (DeployTurretLook.cs)
                 s.Bool(ref z.Cap);
             if (z.Kind == ZoneKind.HoneyRaid)  // where the bee came in (HoneyRaid.cs)
                 s.Vec(ref z.Origin);

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// Mammoth Fall (the DPS Summoner's third ultimate, Core/MammothFall.cs), from the Mammoth Fall mockup. Everything is drawn
-    /// from the replicated zone (`ZoneKind.Mammoth`: Pos, Origin, Aim, Radius, Side, T, Duration):
+    /// from the replicated zone (`ZoneKind.MammothFall`: Pos, Origin, Aim, Radius, Side, T, Duration):
     ///   the floor  (DrawMammothFloor, under the enemies) a violet rune circle under you while it forms; the gold aim ring at
     ///              Origin (the shockwave's dashed edge, the crush ring and an arc filling as the summon completes); the shadows
     ///              of the hovering and diving mammoth; then the crater with glowing cracks, the shockwave running out, the
@@ -156,7 +156,7 @@ namespace Arena
                 mfShook.Remove(id);
             }
             foreach (var z in game.Zones.Values)
-                if (z.Kind == ZoneKind.Mammoth)
+                if (z.Kind == ZoneKind.MammothFall)
                     DrawMammoth(z, t);
         }
 

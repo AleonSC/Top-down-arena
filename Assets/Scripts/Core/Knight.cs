@@ -1014,7 +1014,7 @@ namespace Arena
                         spots.Add(ClampToArena(target - side * 220f, 10f));
                     }
                     foreach (var at in spots)
-                        AddZone(ZoneKind.HolySword, p, at, 200f, 0.6f).Consecrates = true;
+                        AddZone(ZoneKind.HallowedBladeFall, p, at, 200f, 0.6f).Consecrates = true;
                     Sounds.Add(Sfx.HallowedBladeCall);
                     return true;
                 }

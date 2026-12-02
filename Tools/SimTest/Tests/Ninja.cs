@@ -278,10 +278,10 @@ static partial class Program
         place(1, 650f); run(0.2f);
         use(1, AbilityId.ShadowClone, hp.Pos);
         run(0.1f);
-        var wall = g.Minions.Values.Where(m => m.Kind == MinionKind.CloneWall).ToList();
+        var wall = g.Minions.Values.Where(m => m.Kind == MinionKind.ShadowCloneWall).ToList();
         V2 aimed = wall.Count > 0 ? (V2)aimAt.Invoke(g, new object[] { d1, hp, hp.Pos }) : new V2(-1f, -1f);
         Check(wall.Count == Game.CloneWallCount && wall.Any(m => aimed.DistanceTo(m.Pos) < 1f)
-            && client.Game.Minions.Values.Count(m => m.Kind == MinionKind.CloneWall) == Game.CloneWallCount, "Shadow Clone raises a wall of 9 clones that enemies aim at, on every machine");
+            && client.Game.Minions.Values.Count(m => m.Kind == MinionKind.ShadowCloneWall) == Game.CloneWallCount, "Shadow Clone raises a wall of 9 clones that enemies aim at, on every machine");
         var w0 = wall.OrderBy(m => m.Pos.DistanceSq(hp.Pos)).First();
         float hpBefore = hp.Hp;
         var shotAt = typeof(Game).GetMethod("SpawnBullet", flags);
@@ -297,7 +297,7 @@ static partial class Program
         Check(w0.Pos.DistanceTo(w0Was) > 4f, "walking into a wall clone shoves it");
         float dhp = d1.Hp;
         run(7.5f);
-        Check(!g.Minions.Values.Any(m => m.Kind == MinionKind.CloneWall) && d1.Hp >= dhp, "the wall fades after 7 s and does no damage");
+        Check(!g.Minions.Values.Any(m => m.Kind == MinionKind.ShadowCloneWall) && d1.Hp >= dhp, "the wall fades after 7 s and does no damage");
 
         // Shadow Step: the host sends the smoke look's effect with where they stood, where they landed and who and what it struck.
         place(1, 300f); run(0.2f);
@@ -384,15 +384,15 @@ static partial class Program
         // Thousand Clones (the Tank Ninja's ultimate): twelve clones all over the map, until they die or the round ends.
         hp.Slots[Upgrades.UltSlot].Charges = 1;
         cast.Invoke(g, new object[] { 1, Upgrades.UltSlot, hp.Pos, true });
-        var tc = g.Minions.Values.Where(m => m.Kind == MinionKind.Clone && m.Owner == 1).ToList();
+        var tc = g.Minions.Values.Where(m => m.Kind == MinionKind.ShadowClone && m.Owner == 1).ToList();
         Check(tc.Count == 12, "Thousand Clones makes twelve clones");
         float minGap = 1e9f;
         for (int i = 0; i < tc.Count; i++) for (int j = i + 1; j < tc.Count; j++) minGap = Math.Min(minGap, tc[i].Pos.DistanceTo(tc[j].Pos));
         Check(minGap > 70f && tc.Max(m => m.Pos.DistanceTo(hp.Pos)) > 400f, "the clones are spread over the whole map, not ringed around you");
         Check(tc.All(m => m.T < 0f), "the clones have no timer");
         run(12f);
-        Check(g.Minions.Values.Count(m => m.Kind == MinionKind.Clone && m.Owner == 1) >= 1, "a clone outlives the old 8 s");
-        var tgt = g.Minions.Values.First(m => m.Kind == MinionKind.Clone && m.Owner == 1);
+        Check(g.Minions.Values.Count(m => m.Kind == MinionKind.ShadowClone && m.Owner == 1) >= 1, "a clone outlives the old 8 s");
+        var tgt = g.Minions.Values.First(m => m.Kind == MinionKind.ShadowClone && m.Owner == 1);
         Check(tgt.BlockHp > 0f && tgt.Def.BlockCapacity == 100f, "a clone soaks 100 damage");
         s[0].Leave(""); s[1].Leave("");
     }

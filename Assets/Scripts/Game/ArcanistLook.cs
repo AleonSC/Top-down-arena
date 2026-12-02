@@ -441,7 +441,7 @@ namespace Arena
                 return;
             bool cut = false;
             foreach (var m in game.Minions.Values)
-                if (m.Kind == MinionKind.ArcShard && m.Disp.CloserThan(s.Pos, Game.ShardCut + s.Radius + 12f))
+                if (m.Kind == MinionKind.OrbitShard && m.Disp.CloserThan(s.Pos, Game.ShardCut + s.Radius + 12f))
                 {
                     cut = true;
                     break;
@@ -526,7 +526,7 @@ namespace Arena
             float hi = float.MinValue, lo = float.MaxValue;
             int n = 0;
             foreach (var m in game.Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.ArcShard && m.Wind > 0.7f && m.Wind < 0.9f)
+                if (m.Owner == p.Id && m.Kind == MinionKind.OrbitShard && m.Wind > 0.7f && m.Wind < 0.9f)
                 {
                     f = V2.FromAngle(m.Aim);
                     float d = (m.Disp.X - p.Disp.X) * f.X + (m.Disp.Y - p.Disp.Y) * f.Y;
@@ -555,7 +555,7 @@ namespace Arena
             if (game == null)
                 return;
             foreach (var m in game.Minions.Values)
-                if (m.Kind == MinionKind.ArcShard)
+                if (m.Kind == MinionKind.OrbitShard)
                     GlowDisc(m.Disp, m.Wind > 0f ? 26f : 18f, ArcViolet, m.Wind > 0f ? 0.45f : 0.28f);
         }
 
@@ -578,7 +578,7 @@ namespace Arena
         void DrawArcBladesOver(float t)
         {
             foreach (var m in game.Minions.Values)
-                if (m.Kind == MinionKind.ArcBlade && m.Wind >= 1f)
+                if (m.Kind == MinionKind.DancingBlade && m.Wind >= 1f)
                     DrawBladeDance(m, BladeDanceU(m, t));
         }
 

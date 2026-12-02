@@ -64,7 +64,7 @@ namespace Arena
             dtFrame++;
             foreach (var z in game.Zones.Values)
             {
-                if (z.Kind != ZoneKind.DeployTurret)
+                if (z.Kind != ZoneKind.DeployableTurret)
                     continue;
                 DtVis v;
                 if (!dtVis.TryGetValue(z.Id, out v))

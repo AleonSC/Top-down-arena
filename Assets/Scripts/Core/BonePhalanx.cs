@@ -22,7 +22,7 @@ namespace Arena
     ///   - The line stops at walls and props. It crumbles early if you go down or the wave ends.
     /// Mastered: PhalanxCapCount skeletons with PhalanxCapHp health each (a 250 px front).
     ///
-    /// It is one `ZoneKind.Phalanx` zone, not eight minions: Pos is the middle of the shield face (it moves), Aim the heading,
+    /// It is one `ZoneKind.BonePhalanx` zone, not eight minions: Pos is the middle of the shield face (it moves), Aim the heading,
     /// T / Duration the clock, and three extras ride the zone's snapshot (GameNet.SyncZone): Marched (px walked), and one byte
     /// of health per skeleton (Bones: 0 = broken). That is about 30 bytes a snapshot against eight full minion records, and
     /// the line's rules (one heading, one stop, lanes) live in one place.
@@ -106,9 +106,9 @@ namespace Arena
             float aim = off.LengthSq > 1f ? off.Angle : p.Aim;
             int n = mastered ? PhalanxCapCount : PhalanxCount;
             foreach (var old in Zones.Values)
-                if (old.Kind == ZoneKind.Phalanx && old.Owner == p.Id && !PhalanxCrumbling(old))
+                if (old.Kind == ZoneKind.BonePhalanx && old.Owner == p.Id && !PhalanxCrumbling(old))
                     CrumblePhalanx(old);  // (a new line replaces the last; only the Dev tools can cast it this soon)
-            var z = AddZone(ZoneKind.Phalanx, p, ClampToArena(p.Pos + V2.FromAngle(aim) * PhalanxAhead, 20f), PhalanxSpacing * n / 2f, PhalanxLife(n));
+            var z = AddZone(ZoneKind.BonePhalanx, p, ClampToArena(p.Pos + V2.FromAngle(aim) * PhalanxAhead, 20f), PhalanxSpacing * n / 2f, PhalanxLife(n));
             z.Aim = aim;
             z.BoneMax = (mastered ? PhalanxCapHp : PhalanxHp) * (casting ? castPower : 1f);
             z.BoneHp = new float[n];
@@ -278,7 +278,7 @@ namespace Arena
         void KeepOffPhalanx()
         {
             foreach (var z in Zones.Values)
-                if (z.Kind == ZoneKind.Phalanx)
+                if (z.Kind == ZoneKind.BonePhalanx)
                     ShovePhalanx(z, true);
         }
 
@@ -324,7 +324,7 @@ namespace Arena
         {
             foreach (var z in Zones.Values)
             {
-                if (z.Kind != ZoneKind.Phalanx || z.BoneHp == null || PhalanxCrumbling(z))
+                if (z.Kind != ZoneKind.BonePhalanx || z.BoneHp == null || PhalanxCrumbling(z))
                     continue;
                 V2 l = PhalanxLocal(z, b.Pos), was = PhalanxLocal(z, b.Pos - b.Vel * tickDt);
                 if (l.X > PhalanxFace + b.Radius || was.X < -2f || l.X < -PhalanxBack || b.Vel.Dot(V2.FromAngle(z.Aim)) >= 0f)

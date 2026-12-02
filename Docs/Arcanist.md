@@ -22,7 +22,7 @@ Names: the Healer's 1st ability was drafted as "Lifeline", already the Healer So
 
 ## How it's built
 
-- `Core/Arcanist.cs`: everything above. The shards and blades are weapon companions (`MinionKind.ArcShard` / `ArcBlade`),
+- `Core/Arcanist.cs`: everything above. The shards and blades are weapon companions (`MinionKind.OrbitShard` / `ArcBlade`),
   moved by `MoveArcane`; their Alt goes through `Msg.WeaponDash` (52-54). Kinetic Field and the sigil's rim are a speed share
   on enemy shots in `MoveBullets` (`ArcShotSpeed`, on every game from the replicated players and zones).
 - `Game/ArcanistLook.cs`: the looks; the model's palette, mantle and hood are cases in `CharacterModels.cs`.

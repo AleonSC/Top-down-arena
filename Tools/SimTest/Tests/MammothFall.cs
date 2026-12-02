@@ -68,7 +68,7 @@ static partial class Program
                 g.FixedStep(dt, new PlayerInput { AimAt = aim });
             }
         };
-        Func<Zone> mammoth = () => g.Zones.Values.FirstOrDefault(zz => zz.Kind == ZoneKind.Mammoth);
+        Func<Zone> mammoth = () => g.Zones.Values.FirstOrDefault(zz => zz.Kind == ZoneKind.MammothFall);
         Action reset = () =>
         {
             g.Enemies.Clear(); g.Bullets.Clear(); g.Effects.Clear(); spots.Clear();
@@ -95,7 +95,7 @@ static partial class Program
         Check(Math.Abs((z.Origin - mePos).Length - Game.MfRange) < 2f, "the ring follows the cursor but stays within 520 px");
         Check(z.Pos.CloserThan(mePos, 1f), "it hangs over you while it forms");
         step(0.1f);
-        var cz = client.Game.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.Mammoth);
+        var cz = client.Game.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.MammothFall);
         Check(cz != null && cz.Origin.CloserThan(z.Origin, 2f), "the client sees it and where it will land");
         aim = new V2(700f, 300f);
         step(Game.MfSummon - 0.6f + 0.05f);

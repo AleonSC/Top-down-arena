@@ -125,7 +125,7 @@ namespace Arena
             Zone oldest = null;
             int have = 0;
             foreach (var z in Zones.Values)
-                if (z.Owner == p.Id && z.Kind == ZoneKind.StormRod && z.T > 0f)
+                if (z.Owner == p.Id && z.Kind == ZoneKind.LightningRod && z.T > 0f)
                 {
                     have++;
                     if (oldest == null || z.Id < oldest.Id)
@@ -133,14 +133,14 @@ namespace Arena
                 }
             if (have >= RodCap && oldest != null)
                 oldest.T = 0f;
-            var rod = AddZone(ZoneKind.StormRod, p, at, RodR, RodLife);
+            var rod = AddZone(ZoneKind.LightningRod, p, at, RodR, RodLife);
             rod.Cap = mastered;
             rod.TickT = FenceEvery;
             BroadcastFx(FxKind.LootStreak, at - new V2(0f, 300f), at, OrbBlue, 5f, 0.25f, Sfx.StaticCrackle);
         }
 
         /// Is `b` a rod `a` fences with? (Both are their owner's, up, and within RodLink.) Every game asks it alike.
-        public static bool RodsLinked(Zone a, Zone b) => a != b && a.Kind == ZoneKind.StormRod && b.Kind == ZoneKind.StormRod && a.Owner == b.Owner
+        public static bool RodsLinked(Zone a, Zone b) => a != b && a.Kind == ZoneKind.LightningRod && b.Kind == ZoneKind.LightningRod && a.Owner == b.Owner
             && a.T > 0f && b.T > 0f && a.Pos.CloserThan(b.Pos, RodLink);
 
         /// Host, from TickLateZone: every FenceEvery s a rod hurts what touches its fences to the rods after it (each
