@@ -183,8 +183,6 @@ namespace Arena
                             DrawKeepsakeVote(Time.unscaledTime);  // the room to keep through the map reset (KeepsakeUi.cs)
                         break;
                     }
-                    if (ExpandChipUp && !pauseUp && !WaveBoxUp(me))
-                        DrawExpandChip(me);  // an optional room offer when the wave box isn't up (its card, report and top-left chip carry Build otherwise; ExpansionUi.cs)
                     if (ExpandWindowUp && !tabHeld)
                     {
                         if (!pauseUp)

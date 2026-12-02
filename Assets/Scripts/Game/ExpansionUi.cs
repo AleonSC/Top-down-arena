@@ -43,25 +43,6 @@ namespace Arena
             return rule + (pct > 0 ? " Kills here give +" + pct + "% XP and score." : "");
         }
 
-        // --- The building round's chip ------------------------------------------------------------------------
-
-        bool ExpandChipUp => game.ExpandOpen && !expOpen && game.Me != null;
-
-        /// Between waves: a chip (the wave doesn't wait for it) with a way to open the round's draw screen.
-        void DrawExpandChip(Player me)
-        {
-            Ui.Alpha = 1f;
-            bool calm = FxCalm;
-            // Above the Wave cleared box (it starts at y 84 and covers everything below).
-            var chip = new Rect(W / 2f - 300f, 34f, 600f, 46f);
-            Ui.Pill(chip, new Color(0f, 0f, 0f, 0.75f));
-            Ui.Fill(new Rect(chip.x + 4f, chip.y + 7f, 3f, chip.height - 14f), new Color(0.37f, 0.94f, 1f, 0.6f));
-            Ui.Label(new Rect(chip.x + 16f, chip.y + 3f, 400f, 22f), "BUILD ROOMS" + (game.RoomTokens.Count > 0 ? "  ·  " + game.RoomTokens.Count + " KIT" + (game.RoomTokens.Count == 1 ? "" : "S") : "") + "  ·  " + game.Expanded.Count + " ROOMS  ·  YOUR VECTORS " + me.Vectors, 13, new Color(0.37f, 0.94f, 1f), TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(chip.x + 16f, chip.y + 23f, 400f, 18f), "Build freely with your own vectors  ·  the wave starts in " + Mathf.CeilToInt(game.StateTimer) + " s", 11, Ui.Muted, TextAnchor.MiddleLeft);
-            if (DkKey(new Rect(chip.xMax - 170f, chip.y + 7f, 156f, 32f), "BUILD", false, calm, size: 15, rawSize: true))
-                expOpen = true;
-        }
-
         // --- The shop room ------------------------------------------------------------------------------------
 
         /// The shop covers your screen: in the Expanding arena, only while you stand in a shop room (and haven't clicked Done).
@@ -243,7 +224,6 @@ namespace Arena
             var win = CrtWindowBegin();
             NoteBuildDrawn();  // the open's motion starts when the screen comes up (BuildMotion.cs)
             TipClear();
-            BuildSlide(0.08f, -200f, () => DrawBuildRail(calm));
             bool gridMode = !expLinkMode && !expGateMode && !expTrapMode;  // the Pieces tool: a piece snaps to a door spot (GridRoomsUi.cs)
             var map = DrawMapRect;
             var wd = game.ExpansionWorld;
@@ -634,10 +614,12 @@ namespace Arena
             int pending = 0;  // what the thing being drawn costs (a refund is negative), for the wallet bar
             if (expGateMode && gateDoor >= 0 && gateWhy == null) pending = Gates.Price;
             if (mystHover >= 0) pending = mystPrice;
-            var panel = new Rect(map.xMax + 16f, map.y, win.xMax - map.xMax - 32f, H - 30f - map.y);
-            BuildSlide(0.12f, 260f, () =>
+            var panel = BuildPanelRect;
+            BuildSlide(0.08f, -200f, () =>
             {
-                float py = DrawBuildPanelTop(panel, pending, gateDoor);
+                DkSub(panel, CrtStyle.Surface(new Color(0.02f, 0.05f, 0.12f)).WithAlpha(0.6f));
+                float py = DrawBuildTools(panel, calm);
+                py = DrawBuildPanelTop(new Rect(panel.x, py, panel.width, panel.yMax - py), pending, gateDoor);
                 if (!lineInk.Equals(Ui.Muted) && !string.IsNullOrEmpty(line))  // (the standing hints are hover tips now: only live feedback shows here)
                 {
                     DkSub(new Rect(panel.x + 10f, py, panel.width - 20f, 74f), new Color(0f, 0f, 0f, 0.35f));
@@ -657,7 +639,11 @@ namespace Arena
                     expOpen = false;
                 }
             });
-            Ui.Label(new Rect(map.x, map.yMax + 6f, map.width, 20f), gridMode ? "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   R  turn   ·   RIGHT CLICK  put the piece back   ·   ESC  close" : "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   RIGHT CLICK  undo   ·   ESC  close", 12, Ui.Muted, TextAnchor.MiddleLeft, true);
+            // The controls: along the inside of the map's bottom edge, left of the zoom keys.
+            var keysR = new Rect(map.x + 6f, map.yMax - 34f, map.width - 168f, 28f);
+            Ui.Fill(keysR, new Color(0f, 0f, 0f, 0.55f));
+            Ui.Label(new Rect(keysR.x + 10f, keysR.y, keysR.width - 20f, keysR.height), gridMode ? "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   R  turn   ·   RIGHT CLICK  put the piece back   ·   ESC  close" : "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   RIGHT CLICK  undo   ·   ESC  close", 12, Ui.Muted, TextAnchor.MiddleLeft, true);
+            DrawMapKey(new Rect(map.x + 6f, map.y + 6f, 64f, 24f), calm);
             DrawTip(true);
             CrtUi.End(win, t, calm);
             DrawBuildCorners();  // the breathing corners, and the tube switching on (BuildMotion.cs)
@@ -741,86 +727,112 @@ namespace Arena
                 }
         }
 
-        /// The draw screen's map area: between the tool rail on the left and the guide panel on the right.
-        Rect DrawMapRect => new Rect(222f, 34f, W - 222f - 290f, H - 34f - 74f);
+        /// The build screen's panel on the left (tools, wallet, your pieces, Done building) and the map filling the rest.
+        static readonly Rect BuildPanelRect = new Rect(48f, 34f, 226f, H - 64f);
+        Rect DrawMapRect => new Rect(BuildPanelRect.xMax + 16f, 34f, W - 48f - BuildPanelRect.xMax - 16f, H - 64f);
 
-        /// The build screen's tool rail: the title, the tools (keys 1-4: pieces, teleporter, gate, trap), the kit key and what the map's colours mean.
-        void DrawBuildRail(bool calm)
+        /// The top of the build screen's panel: two tabs (keys 1-2), **Rooms** (place pieces) and **Constructables**, whose list picks what a click
+        /// builds: a gate, a teleporter pair while you hold one, a trap of each kind you hold (owner Dec 2). Returns where the panel's next part goes.
+        float DrawBuildTools(Rect p, bool calm)
         {
-            float x = 48f, w = 158f;
-            BreakTitle(new Rect(x, 26f, w, 40f), "BUILD", 40, Color.white, TextAnchor.MiddleLeft, calm);
-            Ui.Label(new Rect(x + 2f, 64f, w, 16f), "BUILT AS YOU PLACE IT", 10, Ui.Muted, TextAnchor.MiddleLeft, true);
-            string[] names = { "PIECES", "TELEPORTER", "GATE", "TRAP" };
-            // The tools shown: the buildables only while you own one (owner Nov 18).
-            var me0 = game.Me;
-            bool trapsHeld = false;
-            if (me0 != null)
-                for (int tk = 1; tk < Market.Count; tk++)
-                    trapsHeld |= me0.Stash[tk] > 0;
-            var shown = new List<int> { 0 };
-            if (me0 != null && me0.Stash[(int)BuildKind.Teleporter] > 0 || game.Links.Count > 0 || expLinkMode) shown.Add(1);
-            shown.Add(2);
-            if (trapsHeld || expTrapMode) shown.Add(3);
+            float x = p.x + 10f, w = p.width - 20f, y = p.y + 10f;
+            var me = game.Me;
             int cur = BuildTool;
             var ev = Event.current;
-            int pick = -1;
-            Keybinds.SetScreenNumbers(shown.Count);  // (its tool keys win over abilities bound to those numbers)
-            if (ev.type == EventType.KeyDown && ev.keyCode >= KeyCode.Alpha1 && ev.keyCode < KeyCode.Alpha1 + shown.Count)
+            int pickTab = -1, pick = -1;
+            Keybinds.SetScreenNumbers(2);  // (its tab keys win over abilities bound to those numbers)
+            if (ev.type == EventType.KeyDown && (ev.keyCode == KeyCode.Alpha1 || ev.keyCode == KeyCode.Alpha2))
             {
-                pick = shown[ev.keyCode - KeyCode.Alpha1];
+                pickTab = ev.keyCode - KeyCode.Alpha1;
                 ev.Use();
             }
-            bool sliding = RailSlide(cur, 92f + Mathf.Max(0, shown.IndexOf(cur)) * 42f);  // the selection frame slides to a new tool (BuildMotion.cs)
-            for (int si0 = 0; si0 < shown.Count; si0++)
+            string[] tabs = { "ROOMS", "CONSTRUCTABLES" };
+            float gap = 6f, th = 30f;
+            float[] tw = { 72f, w - 72f - gap };
+            for (int i = 0; i < 2; i++)
             {
-                int i = shown[si0];
-                var r = new Rect(x, 92f + si0 * 42f, w, 36f);
-                bool on = i == cur && !sliding;
-                if (DkKey(r, names[i], on, calm, size: 15, rawSize: true))
-                    pick = i;
-                Ui.Label(new Rect(r.x + 8f, r.y, 14f, r.height), (si0 + 1).ToString(), 10, on ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleLeft, true);
+                var r = new Rect(x + (i == 0 ? 0f : tw[0] + gap), y, tw[i], th);
+                bool on = (cur != 0) == (i == 1);
+                if (DkKey(r, tabs[i], on, calm, size: 11, rawSize: true))
+                    pickTab = i;
                 if (TipHover(r))
                 {
-                    string tt, tp;
-                    string[] st;
-                    BuildToolHelp(i, out tt, out st, out tp);
-                    TipStart(r, tt, CrtStyle.Ink);
-                    for (int si = 0; si < st.Length; si++)
-                        TipAdd((si + 1) + "  " + st[si], 12, Ui.Text);
-                    TipAdd(tp, 11, Ui.Muted);
+                    TipStart(r, (i == 0 ? "Rooms" : "Constructables") + "  ·  key " + (i + 1), CrtStyle.Ink);
+                    TipAdd(i == 0 ? "Place pieces from your hand to build rooms." : "Gates, teleporters and traps: pick one below, then click the map.", 12, Ui.Text);
                 }
             }
-            if (pick >= 0 && pick != cur)
+            if (pickTab == 0) pick = 0;
+            else if (pickTab == 1 && cur == 0) pick = constructLast;
+            y += th + 10f;
+            if (cur != 0)  // the Constructables list
+            {
+                var items = new List<KeyValuePair<int, string>> { new KeyValuePair<int, string>(2, "GATE  ·  " + game.GateFits.Count + " / " + Gates.Max) };
+                if (me != null && me.Stash[(int)BuildKind.Teleporter] > 0 || game.Links.Count > 0 || expLinkMode)
+                    items.Add(new KeyValuePair<int, string>(1, "TELEPORTER  ·  " + (me != null ? me.Stash[(int)BuildKind.Teleporter] : 0)));
+                if (me != null)
+                    for (int tk = 1; tk < Market.Count; tk++)
+                        if (me.Stash[tk] > 0 || expTrapMode && tk == expTrapKind)
+                            items.Add(new KeyValuePair<int, string>(100 + tk, Market.Names[tk].ToUpperInvariant() + "  ·  " + me.Stash[tk]));
+                foreach (var it in items)
+                {
+                    int tool = it.Key >= 100 ? 3 : it.Key;
+                    bool on = cur == tool && (tool != 3 || it.Key - 100 == expTrapKind);
+                    var r = new Rect(x, y, w, 26f);
+                    if (DkKey(r, it.Value, on, calm, size: 12, rawSize: true))
+                    {
+                        pick = tool;
+                        if (tool == 3) expTrapKind = it.Key - 100;
+                    }
+                    if (TipHover(r))
+                    {
+                        string tt, tp;
+                        string[] st;
+                        BuildToolHelp(tool, out tt, out st, out tp);
+                        TipStart(r, tt, CrtStyle.Ink);
+                        for (int si = 0; si < st.Length; si++)
+                            TipAdd((si + 1) + "  " + st[si], 12, Ui.Text);
+                        TipAdd(tp, 11, Ui.Muted);
+                    }
+                    y += 30f;
+                }
+                y += 6f;
+            }
+            if (pick == 3 && (me == null || me.Stash[expTrapKind] <= 0))  // (no trap of the remembered kind: the first one held, else the gate)
+            {
+                pick = 2;
+                for (int tk = 1; me != null && tk < Market.Count; tk++)
+                    if (me.Stash[tk] > 0) { expTrapKind = tk; pick = 3; break; }
+            }
+            if (pick >= 0 && pick != cur || pick == 3)
             {
                 expLinkMode = pick == 1;
                 expGateMode = pick == 2;
                 expTrapMode = pick == 3;
                 expDragging = false;
                 expA = expB = V2.Zero;
-            }
-            if (sliding)
-                DrawRailFrame(x, w);
-            float y = 92f + shown.Count * 42f + 6f;
-            if (expTrapMode && game.Me != null)  // the traps in your stash: pick which one a click places
-            {
-                for (int tk = 1; tk < Market.Count; tk++)
-                {
-                    if (DkKey(new Rect(x, y, w, 28f), Market.Names[tk].ToUpperInvariant() + "  ·  " + game.Me.Stash[tk], tk == expTrapKind, calm, size: 12, rawSize: true))
-                        expTrapKind = tk;
-                    y += 32f;
-                }
-                y += 4f;
+                if (pick != 0) constructLast = pick;
             }
             if (game.RoomTokens.Count > 0)
             {
-                if (DkKey(new Rect(x, y, w, 32f), "ROOM KITS  ·  " + game.RoomTokens.Count, false, calm, size: 14, rawSize: true))
+                if (DkKey(new Rect(x, y, w, 30f), "ROOM KITS  ·  " + game.RoomTokens.Count, false, calm, size: 14, rawSize: true))
                 {
                     expModify = true;
                     expKit = 0;
                 }
-                y += 42f;
+                y += 38f;
             }
-            // The legend: what the colours on the map are.
+            CrtKit.Frame(new Rect(x, y - 2f, w, 1f), 1f, new Color(1f, 1f, 1f, 0.08f));
+            return y;
+        }
+
+        int constructLast = 2;  // the Constructables tab opens on the last one used (BuildTool's numbers: 1 teleporter, 2 gate, 3 trap)
+
+        /// The map's KEY in its top-left corner: hover it for what the colours on the map are.
+        void DrawMapKey(Rect r, bool calm)
+        {
+            DkKey(r, "KEY", false, calm, size: 11, rawSize: true);
+            if (!TipHover(r))
+                return;
             var items = new List<KeyValuePair<string, Rgba>> { new KeyValuePair<string, Rgba>("YOUR MAP", new Rgba(0.4f, 0.64f, 1f)), new KeyValuePair<string, Rgba>("DOOR", new Rgba(0.37f, 0.94f, 1f)) };
             var seen = new HashSet<int>();
             foreach (var nd in game.Nodes)
@@ -846,30 +858,17 @@ namespace Arena
                     sealedRoom = true;
                     items.Add(new KeyValuePair<string, Rgba>(fa.Kind == RoomKind.Shop ? "SHOP ROOM" : fa.Kind == RoomKind.BlackMarket ? "BLACK MARKET" : fa.Kind == RoomKind.Arms ? "ARMS DEALER" : fa.Kind == RoomKind.Medic ? "MEDIC" : "SEALED ROOM", KindInk(fa.Kind, PathId.None)));
                 }
-            float lh = 34f + items.Count * 20f;
-            float ly = Mathf.Max(y + 8f, H - 30f - lh);
-            DkSub(new Rect(x, ly, w, lh));
-            Ui.Label(new Rect(x + 10f, ly + 6f, w - 20f, 16f), "ON THE MAP", 10, Ui.Muted, TextAnchor.MiddleLeft, true);
-            for (int i = 0; i < items.Count; i++)
-            {
-                var c = (items[i].Value).ToColor();
-                float iy = ly + 30f + i * 20f;
-                Ui.Fill(new Rect(x + 11f, iy + 3f, 10f, 10f), c.WithAlpha(0.3f));
-                CrtKit.Frame(new Rect(x + 10f, iy + 2f, 12f, 12f), 1.5f, c);
-                Ui.Label(new Rect(x + 30f, iy, w - 36f, 16f), items[i].Key, 11, c, TextAnchor.MiddleLeft, true);
-            }
-            if ((seen.Count > 0 || sealedRoom) && TipHover(new Rect(x, ly, w, lh)))
-            {
-                TipStart(new Rect(x, ly, w, lh), "On the map", CrtStyle.Ink);
-                TipAdd("Build a room round a node or up to a sealed room to claim it.", 12, Ui.Text);
-            }
+            TipStart(r, "On the map", CrtStyle.Ink);
+            foreach (var it in items)
+                TipAdd("■  " + it.Key, 12, it.Value.ToColor(), true);
+            if (seen.Count > 0 || sealedRoom)
+                TipAdd("Build a room round a node or up to a sealed room to claim it.", 11, Ui.Muted);
         }
 
         /// The top of the draw screen's guide panel: the wallet (with what the drawing would cost), the tool's name and its three steps.
         /// Returns where the panel's next part goes.
         float DrawBuildPanelTop(Rect p, int pending, int gateDoor)
         {
-            DkSub(p, CrtStyle.Surface(new Color(0.02f, 0.05f, 0.12f)).WithAlpha(0.6f));
             float x = p.x + 14f, w = p.width - 28f, y = p.y + 10f;
             int have = game.SpendableVectors(game.Me);
             Ui.Label(new Rect(x, y, w, 30f), "YOUR VECTORS", 11, Ui.Muted, TextAnchor.MiddleLeft, true);
