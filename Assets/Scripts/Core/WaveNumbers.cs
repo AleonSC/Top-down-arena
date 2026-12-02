@@ -11,6 +11,7 @@ namespace Arena
         public const int LateFrom = 20, PicksCapLate = 40, LateGrowthWaves = 2;  // from wave 20 the cap grows 1 per 2 waves, to 40
         public const int OpeningFrom = 5;                     // waves 1-5 get a few extra picks (below)
         public const int FirstWaveExtra = 6;                  // wave 1 has the most (it was too quiet)
+        public const float FirstWaveHp = 1.6f;                // wave 1's regular enemies' health (Grunt 60 -> 96): they died in ~0.5 s
         public const float ThirdPlayerShare = 1.25f;          // three players: a quarter more enemies
         public const float OpeningDelay = 0.5f;               // seconds from the wave starting to its first spawn
         public const float SquadPause = 3f;                   // the spawn timer after a squad comes out is this many times longer

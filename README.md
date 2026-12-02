@@ -1406,6 +1406,8 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 
 ## Enemies
 
+**Health.** A regular enemy's health grows 15% a wave. **Wave 1's enemies have 1.6x health** (a Grunt 96 instead of 60), so the opening fights last a moment instead of popping in half a second (not in Survival).
+
 **The basic faction.** Outside the boss factions, the waves use eight plain enemies, one per role: **Swarmer** (rusher, in
 fours), **Brute** (tank), **Lunger** (charger), **Grunt** (gunner), **Sniper**, **Spinner** (spray), **Mortar** (artillery)
 and **Shielder** (guard). They fill the Campaign's mix around the factions, and in Quick Play and Boss Hunt they stand in as
