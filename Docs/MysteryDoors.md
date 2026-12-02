@@ -85,7 +85,9 @@ doors at the combat price of a mid shape so they don't stand out.
   Then the **Twin Trace** (owner's pick, Dec 2 2026, artifact "Mystery Room Openings" option A): two violet sparks run round the new
   rooms' outline from the doorway (0.3-1.3 s), meet in a flash at the far point, and the line cools to the wall colour as the new rooms'
   own walls fade in (1.3-1.8 s; held back till then by `MysteryWallHides` in LayoutLook.cs). `MysteryReveal` records the rooms the door
-  added (`RoomsFrom`/`RoomsTo`). Opening no longer resets `LayoutAge`, so the rest of the map's walls don't rise again (bug fix).
+  added (`RoomsFrom`/`RoomsTo`). The room's floor (tint, grid, owner's line) fades in over the trace (`MysteryFloorIn`, RoomsLook.cs). Opening a door or building a
+  piece no longer resets `LayoutAge` (host, or client in `ReadExpandState`), so the rest of the map's walls don't rise again; only the
+  world first going up, a map reset or a new core layout raises them (bug fix).
 - The hint pill sits over you (it hid the door), with *NEED n MORE* when you can't pay; tags are red when unaffordable.
 - Minimap: a violet (lime) mark (`DrawMysteryOnMap`); build map: a bar and diamond on the doorway (`DrawHoloMystery`) and *MYSTERY DOOR* in
   the map key.

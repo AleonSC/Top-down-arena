@@ -308,8 +308,12 @@ static partial class Program
         // A floor piece is a floor room; a service card is one cell with its job.
         friend.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Domino, PathId.BurningGrounds);
         var fo = Expansion.PlacementsFor(g.Expanded, PieceShape.Domino).First();
+        bool upBefore = g.RoomsUp && cg.RoomsUp;
+        g.LayoutAge = cg.LayoutAge = 50f;
         cg.PlayPieceCard(0, fo.Orient, fo.X, fo.Y);
-        Run(s, dt, 1f, () => g.Expanded.Count > n, noPicks);
+        Run(s, dt, 1f, () => g.Expanded.Count > n && cg.Expanded.Count == g.Expanded.Count, noPicks);
+        if (upBefore)
+            Check(g.LayoutAge >= 50f && cg.LayoutAge >= 50f, "building a piece between waves leaves the rest of the map's walls standing (no wall rise: host " + g.LayoutAge.ToString("0.0") + ", friend " + cg.LayoutAge.ToString("0.0") + ")");
         var made = g.Expanded.Skip(n).ToList();
         Check(made.Count > 0 && made.All(r => r.Kind == Arena.RoomKind.Floor && r.Floor == PathId.BurningGrounds), "a Burning Grounds domino builds a floor room");
         friend.Hand[0] = (int)PieceCard.Shop;

@@ -321,6 +321,24 @@ namespace Arena
         /// How far the new walls have come in (0: hidden, 1: drawn as usual) `age` seconds into a reveal.
         static float TraceWallsIn(float age) => Mathf.Clamp01((age - TraceFrom - TraceTime) / TraceCool);
 
+        /// How far area `area`'s floor has faded in (1: as usual): a room a mystery door just added comes in with its trace, from the
+        /// sparks setting off to the walls being in (RoomsLook.cs: its tint, its grid and its owner's line).
+        float MysteryFloorIn(int area)
+        {
+            if (FxCalm || area < 1 || game.MysteryOpened.Count == 0)
+                return 1f;
+            foreach (var rv in game.MysteryOpened)
+                if (area - 1 >= rv.RoomsFrom && area - 1 < rv.RoomsTo)
+                {
+                    float age = game.AnimT - rv.At;
+                    if (age < 0f || age >= Game.RevealTime)
+                        return 1f;
+                    float k = Mathf.Clamp01((age - TraceFrom) / (TraceTime + TraceCool));
+                    return k * k * (3f - 2f * k);
+                }
+            return 1f;
+        }
+
         /// LayoutLook.cs, before the walls: the new rooms' own walls held back while their outline traces in (x0, y0, x1, y1, alpha each).
         void MysteryWallHides(List<float> to)
         {
