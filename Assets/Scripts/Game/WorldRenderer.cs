@@ -323,6 +323,7 @@ namespace Arena
             DrawPits(t);  // a pit variant's voids, gold-and-black rims (PitLook.cs)
             DrawRoomFogVeil(t);  // unseen rooms under a dark veil, under their walls (RoomFogLook.cs)
             DrawLayout(t);  // the floor plan's walls, pillars and edge gates (LayoutLook.cs)
+            DrawShiftWalls(t);  // shifting walls at their pose now, and their GHOST outlines (ShiftingWallLook.cs)
             DrawWallTouch(t);  // a wall crackling where a player touches it (WallTouchLook.cs)
             DrawWallPortals(t);  // the Expanding arena's wall portals, over their walls (RoomsLook.cs)
             DrawGates();     // the Expanding arena's shutter gates: a red laser grid when shut (GateLook.cs)

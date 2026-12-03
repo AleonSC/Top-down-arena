@@ -34,6 +34,33 @@ namespace Arena
                 foreach (var s in Layouts.Get(game.Layout).Solids)
                     if (!s.Edge)
                         HoloSolid(s, M, k, map);
+            if (wd.Shifts.Length > 0)
+                DrawHoloShifts(wd, M, map);
+        }
+
+        readonly V2[] holoShift = new V2[8];
+
+        /// The shifting walls (ShiftingWalls.cs) as cover, at their pose now: a lit block with a bright edge. One off the map's edge waits.
+        void DrawHoloShifts(World wd, System.Func<V2, V2> M, Rect map)
+        {
+            float clock = game.TrapClock;
+            foreach (var s in wd.Shifts)
+            {
+                var q = s.CornersAt(clock);
+                bool inMap = true;
+                for (int i = 0; i < q.Length; i++)
+                {
+                    holoShift[i] = M(q[i]);
+                    inMap &= map.Contains(new Vector2(holoShift[i].X, holoShift[i].Y));
+                }
+                if (!inMap)
+                    continue;
+                SetColor(HoloCoverInk.WithAlpha(0.95f));
+                for (int i = 1; i + 1 < holoShift.Length; i++)
+                    Tri(holoShift[0], holoShift[i], holoShift[i + 1]);
+                for (int i = 0; i < holoShift.Length; i++)
+                    Line(holoShift[i], holoShift[(i + 1) % holoShift.Length], 1.5f, HoloCoverInk);
+            }
         }
 
         void HoloSolid(Solid s, System.Func<V2, V2> M, float k, Rect map)
