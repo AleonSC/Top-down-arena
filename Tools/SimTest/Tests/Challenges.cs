@@ -262,7 +262,7 @@ static partial class Program
         int inRoom = g.Enemies.Values.Count(e => Game.InPocket(e.Pos));
         Run(s, dt, 40f, () => g.ChallengePhase != RoomPhase.Active, () => { hold(); foreach (var e in g.Enemies.Values) if (!e.Dormant && e.SpawnT <= 0f) e.Hp = 0f; });
         bool sleptOn = sleepers.All(id => g.Enemies.ContainsKey(id) && g.Enemies[id].Dormant);
-        Run(s, dt, 16f, () => !g.InRoom, hold);
+        Run(s, dt, 16f, () => !g.InRoom, () => { if (g.InRoom) takeCards(); });
         sleptOn &= sleepers.All(id => g.Enemies.ContainsKey(id));
         Check(inRoom > 0 && g.RoomsWon > 0 && sleptOn,
             "an arriving room's 40 sleepers on the map don't stop the room's enemies coming (" + inRoom + " in after 3 s), and are still there after it");
