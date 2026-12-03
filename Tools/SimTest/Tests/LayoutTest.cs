@@ -116,10 +116,10 @@ static partial class Program
         var cedit = CoreLayoutEdits.Original(2).Concat(new[] { new[] { 2, 330, 330 } }).ToArray();
         CoreLayoutEdits.Set(2, cedit);
         string cfile = CoreLayoutEdits.Serialize();
-        bool cset = CoreLayoutEdits.IsEdited(2) && CoreLayouts.Expanded(core.Id).Count == cpieces + 4 && cfile.Contains("Circuit Board\t");
+        bool cset = CoreLayoutEdits.IsEdited(2) && CoreLayouts.Expanded(core.Id).Count == cpieces + 1 && cfile.Contains("Circuit Board\t");
         CoreLayoutEdits.Revert(2);
         bool cback = !CoreLayoutEdits.IsEdited(2) && CoreLayouts.Expanded(core.Id).Count == cpieces && CoreLayoutEdits.Problems(core, core.Pieces).Count == 0;
-        Check(cset && cback && CoreLayoutEdits.Parse(cfile) == 1 && CoreLayouts.Expanded(core.Id).Count == cpieces + 4, "a core plan's edit adds its mirrored pieces, is saved as one line, read back and reverts");
+        Check(cset && cback && CoreLayoutEdits.Parse(cfile) == 1 && CoreLayouts.Expanded(core.Id).Count == cpieces + 1, "a core plan's edit adds just that piece (whole rooms), is saved as one line, read back and reverts");
         CoreLayoutEdits.Revert(2);
         Check(g.DevTestCore(CoreLayoutId.Reactor) == "" && g.CoreLayout == CoreLayoutId.Reactor && Math.Abs(g.Me.Pos.X - 800f) < 1f, "TEST on a core plan puts it down and stands the player in the core");
         Check(g.DevRoomHere().Kind == Game.DevRoomKind.Core && g.DevRoomHere().Core == CoreLayoutId.Reactor, "THIS ROOM in the core finds its floor plan");

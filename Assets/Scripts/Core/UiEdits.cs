@@ -74,16 +74,32 @@ namespace Arena
             {
                 string l = raw.TrimEnd('\r');
                 if (l.Length > 0 && l[0] != '#')
-                    b.Append("            \"").Append(l.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\t", "\\t")).Append("\",\n");
+                    b.Append("            \"").Append(Escape(l)).Append("\",\n");
             }
             return b.Append("        };\n    }\n}\n").ToString();
+        }
+
+        /// A file line as the inside of a C# string literal: \\, " and tab escaped, and any other control or line-separator character
+        /// (a pasted U+2028 would end the literal's line and break the build) as \uXXXX. Tools/UiEdits/fold.py does the same.
+        static string Escape(string l)
+        {
+            var sb = new StringBuilder();
+            foreach (char c in l)
+                if (c == '\\') sb.Append("\\\\");
+                else if (c == '"') sb.Append("\\\"");
+                else if (c == '\t') sb.Append("\\t");
+                else if (c < ' ' || (c >= '\u007f' && c <= '\u009f') || c == '\u2028' || c == '\u2029')
+                    sb.Append("\\u").Append(((int)c).ToString("x4", System.Globalization.CultureInfo.InvariantCulture));
+                else
+                    sb.Append(c);
+            return sb.ToString();
         }
 
         /// The Unity editor's SAVE: bake every edit into UiEdits.Generated.cs under `root` (the project folder), so a build has
         /// them, and delete the edits file at `path` (the baked lines are read when there is none).
         public static void Bake(string root, string path)
         {
-            File.WriteAllText(Path.Combine(root, GeneratedCode), Render(Serialize()), new UTF8Encoding(false));
+            SaveStore.SafeWrite(Path.Combine(root, GeneratedCode), Render(Serialize()));  // (a temp file swapped in: never half a .cs file)
             if (File.Exists(path))
                 File.Delete(path);
         }

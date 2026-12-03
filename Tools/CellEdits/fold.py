@@ -89,7 +89,7 @@ def fold_hub():
     for ln in old.split('\n'):
         if ln:
             lines[ln.split('\t')[0]] = ln
-    folded = []
+    folded, keep = [], []
     for raw in open(hub_path).read().split('\n'):
         ln = raw.rstrip('\r')
         if not ln or ln.startswith('#!'):
@@ -97,13 +97,37 @@ def fold_hub():
         if len(ln.split('\t')) == 4:
             lines[ln.split('\t')[0]] = ln
             folded.append(ln.split('\t')[0])
+        else:
+            keep.append(ln)  # (a line it can't read stays in the edits file)
     data = ''.join(l + '\n' for l in (lines[k] for k in sorted(lines)))
     esc = data.replace('\t', '\\t').replace('\n', '\\n')
     print('Folded hub plans:', ', '.join(folded) if folded else 'nothing')
     if not dry:
         open(hub_code, 'w').write(text[:m.start(1)] + esc + text[m.end(1):])
-        os.remove(hub_path)
+        if keep:
+            open(hub_path, 'w').write('\n'.join(keep) + '\n')
+        else:
+            os.remove(hub_path)
 
+
+
+def unfold_core(name, items):
+    W, H = 2400, 1200
+    def flip(p, across_x):
+        q = list(p)
+        if across_x:
+            q[1] = W - p[1] - p[3] if p[0] == 0 else W - p[1]
+        else:
+            q[2] = H - p[2] - p[4] if p[0] == 0 else H - p[2]
+        return q
+    out, seen = [], set()
+    for p in items:
+        both = flip(flip(p, True), False)
+        for q in ([p, both] if name in ('Shattered Plaza', 'Trenches') else [p, flip(p, True), flip(p, False), both]):
+            if tuple(q) not in seen:
+                seen.add(tuple(q))
+                out.append(q)
+    return out
 
 
 def fold_core():
@@ -113,20 +137,24 @@ def fold_core():
     cpath = os.path.join(root, 'Assets', 'Scripts', 'Core', 'CoreLayouts.cs')
     code = open(cpath).read()
     keep, folded = [], []
-    for raw in open(path).read().split('\n'):
+    text = open(path).read()
+    whole = '#! whole rooms' in text  # (a file from before Dec 2 holds quarters or halves: unfolded into whole rooms, as CoreLayouts.Unfold does)
+    for raw in text.split('\n'):
         ln = raw.rstrip('\r')
         if not ln or ln.startswith('#!'):
             continue
         f = ln.split('\t')
-        m = re.search(r'Name = "%s",.*?Pieces = new\[\] \{.*?\} \},' % re.escape(f[0]), code, re.S) if len(f) == 2 else None
-        if not m:
+        span = pieces_span(code, f[0]) if len(f) == 2 else None
+        if not span:
             keep.append(ln)
-            print('No core layout named', f[0])
+            print('No core layout named', f[0], '(or its Pieces is not its last field)')
             continue
-        pieces = ', '.join('P(%s)' % ', '.join(p.split(',')) for p in f[1].split(';') if p)
-        block = m.group(0)
-        head = block[:block.index('Pieces = new[] {')]
-        code = code[:m.start()] + head + 'Pieces = new[] { ' + pieces + ' } },' + code[m.end():]
+        items = [[int(v) for v in p.split(',')] for p in f[1].split(';') if p]
+        if not whole:
+            items = unfold_core(f[0], items)
+        calls = ['P(%s)' % ', '.join(str(v) for v in p) for p in items]
+        pieces = 'new[] { ' + ', '.join(calls) + ' }' if calls else 'new int[0][]'  # (`new[] { }` wouldn't compile)
+        code = code[:span[0]] + pieces + ' ' + code[span[1]:]
         folded.append(f[0])
     print('Folded core plans:', ', '.join(folded) if folded else 'nothing')
     if not dry:
@@ -138,16 +166,73 @@ def fold_core():
 
 
 def block_end(text, start):
-    """Just past the } closing the { at start (an entry ends there whatever its last field is; LayoutFold.BlockEnd)."""
-    depth = 0
-    for i in range(start, len(text)):
-        if text[i] == '{':
+    """Just past the } closing the { at start (an entry ends there whatever its last field is; LayoutFold.BlockEnd).
+    Braces in comments, strings and char literals don't count."""
+    depth, i = 0, start
+    while i < len(text):
+        c = text[i]
+        if text.startswith('//', i):
+            i = text.find('\n', i)
+            if i < 0:
+                return -1
+        elif text.startswith('/*', i):
+            i = text.find('*/', i + 2)
+            if i < 0:
+                return -1
+            i += 1
+        elif c in '"\'':
+            j = i + 1
+            while j < len(text) and text[j] not in (c, '\n'):
+                j += 2 if text[j] == '\\' else 1
+            if j >= len(text) or text[j] != c:
+                return -1
+            i = j
+        elif c == '{':
             depth += 1
-        elif text[i] == '}':
+        elif c == '}':
             depth -= 1
             if depth == 0:
                 return i + 1
+        i += 1
     return -1
+
+
+def pieces_span(code, name):
+    """Where core plan name's Pieces value is (after 'Pieces = ' to its entry's closing brace), or None (LayoutFold.PiecesSpan)."""
+    key = 'Name = "%s",' % name
+    at = code.find(key)
+    if at < 0 or code.find(key, at + 1) >= 0:
+        return None
+    open_ = code.rfind('{', 0, at)
+    end = block_end(code, open_) if open_ >= 0 else -1
+    if end < 0:
+        return None
+    p = code.find('Pieces = ', at, end)
+    if p < 0:
+        return None
+    frm, to = p + len('Pieces = '), end - 1
+    if re.search(r'[,{]\s*\w+ = ', code[frm:to]):
+        return None
+    return frm, to
+
+
+FIELD = re.compile(r'^\s*(?:new CellLayout \{ )?(\w+) = ')
+
+
+def with_comments(new, old):
+    """new with the old entry's line comments put back after their fields (LayoutFold.WithComments)."""
+    notes = {}
+    for ln in old.split('\n'):
+        m = re.match(r'^\s*(?:new CellLayout \{ )?(\w+) = .*?,(\s*//.*)$', ln)
+        if m:
+            notes[m.group(1)] = m.group(2)
+    out = []
+    for ln in new.split('\n'):
+        m = FIELD.match(ln)
+        if m and ln.endswith(',') and m.group(1) in notes:
+            ln += notes[m.group(1)]
+        out.append(ln)
+    return '\n'.join(out)
 
 
 fold_hub()
@@ -167,11 +252,13 @@ for raw in open(edits_path).read().split('\n'):
         continue
     at = code.find('new CellLayout { Name = "%s",' % f[0])
     end = block_end(code, at + len('new CellLayout ')) if at >= 0 else -1
+    if end >= 0 and 'new CellLayout' in code[at + 1:end]:
+        end = -1  # (the entry's end ran into the next one: leave the code alone)
     if end < 0:
         keep.append(line)
         print('No layout named', f[0])
         continue
-    code = code[:at] + entry(*f) + code[end:]
+    code = code[:at] + with_comments(entry(*f), code[at:end]) + code[end:]
     folded.append(f[0])
 
 print('Folded:', ', '.join(folded) if folded else 'nothing')

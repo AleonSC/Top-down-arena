@@ -52,8 +52,8 @@ static partial class Program
         bool rising = true;
         for (int k = 0; k < Upgrades.All[mod].MaxStacks; k++)
         {
-            int price = Game.RoomTypePrice(me, mod);
-            rising &= price == Game.ModPrices[Math.Min(k, Game.ModPrices.Length - 1)];
+            int price = g.RoomTypePrice(me, mod);
+            rising &= price == g.Priced(Game.ModPrices[Math.Min(k, Game.ModPrices.Length - 1)]);
             g.Shop(ShopAction.BuyMod, mod);
             rising &= me.Vectors == gold - price && Upgrades.Count(me.Taken, mod) == k + 1;
             gold = me.Vectors;
@@ -80,7 +80,7 @@ static partial class Program
         cg.Shop(ShopAction.BuyMod, fm);
         Run(s, dt, 1f, () => Upgrades.Count(friend.Taken, fm) == 1, noPicks);
         Run(s, dt, 0.5f, null, noPicks);
-        Check(Upgrades.Count(friend.Taken, fm) == 1 && friend.Vectors == 300 - Game.ModPrices[0] && cg.Players[2].Vectors == friend.Vectors, "the friend buys a mod too, and sees their gold drop");
+        Check(Upgrades.Count(friend.Taken, fm) == 1 && friend.Vectors == 300 - g.Priced(Game.ModPrices[0]) && cg.Players[2].Vectors == friend.Vectors, "the friend buys a mod too, and sees their gold drop");
 
         // No guaranteed card: the Arms Dealer card comes only from the drop tables, like the other service cards.
         Check(typeof(Game).GetMethod("GuaranteeArmsCard", flags) == null && Expansion.ServiceCards.Contains(PieceCard.Arms)
@@ -93,9 +93,9 @@ static partial class Program
         me.Vectors = 500; me.Hp = me.MaxHp * 0.5f; me.ReviveToken = false;
         int taken = me.Taken.Count;
         g.Shop(ShopAction.Heal);
-        Check(me.Vectors == 500 - Game.HealPrice && me.Hp >= me.MaxHp, "the Medic heals you to full for " + Game.HealPrice);
+        Check(me.Vectors == 500 - g.HealPrice && me.Hp >= me.MaxHp, "the Medic heals you to full for " + g.HealPrice);
         g.Shop(ShopAction.Revive);
-        Check(me.ReviveToken && me.Vectors == 500 - Game.HealPrice - Game.RevivePrice, "and sells a revive token for " + Game.RevivePrice);
+        Check(me.ReviveToken && me.Vectors == 500 - g.HealPrice - g.RevivePrice, "and sells a revive token for " + g.RevivePrice);
         int g3 = me.Vectors;
         g.Shop(ShopAction.Sell, me.Taken[0]);
         g.Shop(ShopAction.BuyMod, Game.ModIds[3]);
@@ -105,7 +105,7 @@ static partial class Program
         PollBoth(host, client);
         cg.Shop(ShopAction.Heal);
         Run(s, dt, 1f, () => friend.Hp >= friend.MaxHp, noPicks);
-        Check(cg.HasMedicRoom && friend.Hp >= friend.MaxHp && friend.Vectors == 200 - Game.HealPrice, "the friend heals there through the host");
+        Check(cg.HasMedicRoom && friend.Hp >= friend.MaxHp && friend.Vectors == 200 - g.HealPrice, "the friend heals there through the host");
 
         // A bot picks its vendor (BotShopping.cs, Docs/BotAi.md step 9): the Medic when hurt or without a revive token, then
         // the shop or the Arms Dealer, where it buys a mod it can pay for.

@@ -78,6 +78,22 @@ static partial class Program
                 "every core plan is on the floor grid: wall edges on its lines, crates on square middles, one a square (" + off + " off, " + twice + " doubled)");
         }
 
+        // Whole rooms (owner Dec 2): an edit file from before then (a quarter, or a half for Shattered Plaza and Trenches) loads unfolded.
+        {
+            var mirrored = CoreLayouts.Unfold("Colonnade", new[] { new[] { 0, 100, 100, 100, 200 } }).Select(p => string.Join(",", p)).OrderBy(x => x).ToArray();
+            var turned = CoreLayouts.Unfold("Trenches", new[] { new[] { 2, 150, 250 } }).Select(p => string.Join(",", p)).OrderBy(x => x).ToArray();
+            int ti = Array.FindIndex(CoreLayouts.All, l => l.Name == "Trenches");
+            var keep = CoreLayoutEdits.CopyOf(CoreLayouts.All[ti].Pieces);
+            CoreLayoutEdits.Parse("Trenches\t2,150,250");
+            int oldFile = CoreLayouts.All[ti].Pieces.Length;
+            CoreLayoutEdits.Parse(CoreLayoutEdits.Whole + "\nTrenches\t2,150,250");
+            int newFile = CoreLayouts.All[ti].Pieces.Length;
+            CoreLayoutEdits.Set(ti, keep);
+            Check(string.Join(" ", mirrored) == "0,100,100,100,200 0,100,900,100,200 0,2200,100,100,200 0,2200,900,100,200"
+                  && string.Join(" ", turned) == "2,150,250 2,2250,950" && oldFile == 2 && newFile == 1,
+                "core plans are whole rooms: an old quarter edit unfolds four ways, an old turned half two, a new file loads as drawn");
+        }
+
         // The world: a layout's walls and pillars stand in the core in place of its rooms' random cover, the same on every build.
         var core = Expansion.GridCore();
         var plain = Expansion.Build(core, Expansion.GridCoreCuts());

@@ -29,7 +29,7 @@ namespace Arena
                 return "Closed";
             if (HandCount(p) >= Expansion.HandMax)
                 return "Hand full";
-            if (SpendableVectors(p) < Expansion.BuilderPrice(BuilderCards[offer]))
+            if (SpendableVectors(p) < ShopCardPrice(BuilderCards[offer]))
                 return "Not enough vectors";
             return null;
         }
@@ -53,13 +53,16 @@ namespace Arena
         public void OnBuilderBuy(int peer, BinaryReader r) => HostBuilderBuy(peer, r.ReadByte());
 
         /// Host: the card goes to the buyer's hand for its shop price in vectors.
+        /// What the shop room charges for this piece card now (its base price, risen with the wave: Shop.cs Priced).
+        public int ShopCardPrice(PieceCard c) => Priced(Expansion.BuilderPrice(c));
+
         void HostBuilderBuy(int id, int offer)
         {
             Player p;
             if (!IsHost || !Players.TryGetValue(id, out p) || BuilderRefusal(p, offer) != null)
                 return;
             var c = BuilderCards[offer];
-            int price = Expansion.BuilderPrice(c);
+            int price = ShopCardPrice(c);
             p.Vectors -= Math.Min(p.Vectors, price);  // (not PayVectors: the card is in a hand, not on the map, so a map reset gives none of it back)
             GiveCard(p, c, "shop room, " + price + " vectors");
         }
