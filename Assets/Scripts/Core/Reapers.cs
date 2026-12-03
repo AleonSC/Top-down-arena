@@ -353,7 +353,8 @@ namespace Arena
             var target = PlayerOrNull(a.TargetId) ?? PlayerOrNull(b.TargetId);
             if (target != null && !target.Downed)
                 R.SweepC += (target.Pos - R.SweepC).LimitLength(SweepFollow * dt);
-            R.SweepC = new V2(Math.Max(SweepRadius + 40f, Math.Min(Width - SweepRadius - 40f, R.SweepC.X)), Math.Max(320f, Math.Min(Height - 320f, R.SweepC.Y)));
+            V2 lo = BossLo, hi = BossHi;
+            R.SweepC = new V2(Math.Max(lo.X + SweepRadius + 40f, Math.Min(hi.X - SweepRadius - 40f, R.SweepC.X)), Math.Max(lo.Y + 320f, Math.Min(hi.Y - 320f, R.SweepC.Y)));
             if (R.TurnT > SweepWarm)
                 R.SweepA += SweepSpin * dt;
             if (R.TurnT > SweepWarm && R.TurnT - dt <= SweepWarm)
@@ -416,7 +417,7 @@ namespace Arena
                 case ReaperTurn.Crossfire:
                 {
                     speed = 120f;
-                    V2 to = new V2(side < 0f ? 140f : Width - 140f, Math.Max(100f, Math.Min(Height - 100f, tpos.Y)));
+                    V2 to = new V2(side < 0f ? BossLo.X + 140f : BossHi.X - 140f, Math.Max(BossLo.Y + 100f, Math.Min(BossHi.Y - 100f, tpos.Y)));
                     return e.Pos.FartherThan(to, 4f) ? (to - e.Pos).Normalized() : V2.Zero;
                 }
             }
@@ -426,7 +427,7 @@ namespace Arena
                 float ang = e.T * 0.47f + (e.Type == EnemyType.ReaperOfDusk ? 0f : MathX.Pi);
                 return (mid + new V2((float)Math.Cos(ang) * Width * 0.26f, (float)Math.Sin(ang) * Height * 0.28f) - e.Pos) / 60f;
             }
-            V2 goal = new V2(tpos.X + side * 340f, Math.Max(120f, Math.Min(Height - 120f, tpos.Y)));
+            V2 goal = new V2(tpos.X + side * 340f, Math.Max(BossLo.Y + 120f, Math.Min(BossHi.Y - 120f, tpos.Y)));
             return (goal - e.Pos) / 60f;
         }
 

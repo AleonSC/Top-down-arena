@@ -311,7 +311,8 @@ namespace Arena
         void SpawnCornerWells(Enemy e)
         {
             ClearCornerWells();
-            var corners = new[] { new V2(WellInset, WellInset), new V2(Width - WellInset, WellInset), new V2(WellInset, Height - WellInset), new V2(Width - WellInset, Height - WellInset) };
+            V2 lo = BossLo + new V2(WellInset, WellInset), hi = BossHi - new V2(WellInset, WellInset);
+            var corners = new[] { lo, new V2(hi.X, lo.Y), new V2(lo.X, hi.Y), hi };
             foreach (var c in corners)
             {
                 var w = SpawnEnemyAt(EnemyType.GravityWell, c, 0.8f, e.Id);

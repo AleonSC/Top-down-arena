@@ -307,7 +307,7 @@ namespace Arena
                             var q = NextDevourTarget(s);
                             if (q != null)
                             {
-                                bool side = q.Pos.Y < JawsReach - 40f || q.Pos.Y > Height - JawsReach + 40f;  // near the top or bottom: rows from the sides
+                                bool side = q.Pos.Y < BossLo.Y + JawsReach - 40f || q.Pos.Y > BossHi.Y - JawsReach + 40f;  // near the top or bottom: rows from the sides
                                 s.JawsSide = side;
                                 s.JawsAt = q.Pos;
                                 s.JawsT = JawsWarn;

@@ -13,7 +13,6 @@ namespace Arena
         /// The boss's arena is up (host; synced in SyncLayout).
         public bool BossArenaUp;
         int arenaIdx = -1;     // the arena up: BossArenas.All's index (every machine: the host sets it, a client works it out as it goes up)
-        int devArena = -1;     // host: the Cell Editor's TEST put this arena up (no boss)
 
         /// The arena of the boss being fought, just beaten or coming next (BossArenas.All's index, or -1).
         public int ArenaIndexNow() => BossArenas.IndexOf(BossAt(Bosses.NextBossWaveFrom(Math.Max(1, Wave))));
@@ -66,7 +65,6 @@ namespace Arena
             if (!BossArenaUp)
                 return;
             BossArenaUp = false;
-            devArena = -1;
             LayoutAge = 0f;
             ClearProps(false);
             DoLog("boss arena: down");
@@ -82,7 +80,6 @@ namespace Arena
             if (i < 0 || BossArenaUp && arenaIdx == i)
                 return;
             StartBossArena(i);
-            devArena = -1;
             var pl = ArenaPlan;
             scratchPts.Clear();
             foreach (var p in Players.Values)
@@ -160,7 +157,7 @@ namespace Arena
         void ResetBossArena()
         {
             BossArenaUp = false;
-            arenaIdx = devArena = -1;
+            arenaIdx = -1;
             beams.Clear();
             beamClock = backClock = -1f;
             beamHomes.Clear();
@@ -178,7 +175,6 @@ namespace Arena
             var a = BossArenas.All[index];
             var pl = BossArenas.Plan(a);
             BeginBeams(pl, index, true);
-            devArena = index;
             DoLog("dev: boss arena test " + a.Name);
             return "";
         }

@@ -125,13 +125,14 @@ namespace Arena
         /// it moves, so it reads as "this shoves you" rather than "this is a bullet". Its door gaps light up first.
         void DrawGate(WardenGate g, float t)
         {
+            V2 o = game.BossLo, m = game.BossHi;  // (the boss's arena: the hub's box when none is up)
             if (g.Warn > 0f)
             {
-                float edge = g.Dir > 0f ? 0f : Game.Height - 14f, blink = 0.4f + 0.4f * Mathf.Sin(t * 20f);
-                FillRect(0f, edge, Game.Width, 14f, new Rgba(0.45f, 0.65f, 1f, 0.22f * blink));
-                FillRect(g.Gap1, g.Dir > 0f ? 0f : Game.Height - 18f, Game.GateDoor, 18f, new Rgba(0.5f, 1f, 0.65f, 0.8f));
-                FillRect(g.Gap2, g.Dir > 0f ? 0f : Game.Height - 18f, Game.GateDoor, 18f, new Rgba(0.5f, 1f, 0.65f, 0.8f));
-                FillRect(g.LockX - Game.LockW / 2f, g.Dir > 0f ? 0f : Game.Height - 18f, Game.LockW, 18f, new Rgba(1f, 0.8f, 0.3f, 0.85f));  // where its lock will be
+                float edge = g.Dir > 0f ? o.Y : m.Y - 14f, blink = 0.4f + 0.4f * Mathf.Sin(t * 20f), door = g.Dir > 0f ? o.Y : m.Y - 18f;
+                FillRect(o.X, edge, m.X - o.X, 14f, new Rgba(0.45f, 0.65f, 1f, 0.22f * blink));
+                FillRect(g.Gap1, door, Game.GateDoor, 18f, new Rgba(0.5f, 1f, 0.65f, 0.8f));
+                FillRect(g.Gap2, door, Game.GateDoor, 18f, new Rgba(0.5f, 1f, 0.65f, 0.8f));
+                FillRect(g.LockX - Game.LockW / 2f, door, Game.LockW, 18f, new Rgba(1f, 0.8f, 0.3f, 0.85f));  // where its lock will be
                 return;
             }
             if (Game.GateHolding(g))  // stopped just inside: the doors light up for a moment
@@ -144,9 +145,9 @@ namespace Arena
             for (int row = 0; row < Game.GateRows; row++)
             {
                 float y = g.Front - g.Dir * row * Game.GateRowGap;
-                if (y < -20f || y > Game.Height + 20f)
+                if (y < o.Y - 20f || y > m.Y + 20f)
                     continue;
-                for (float x = 13f + (row % 2) * 13f; x < Game.Width; x += 26f)
+                for (float x = o.X + 13f + (row % 2) * 13f; x < m.X; x += 26f)
                 {
                     if ((x > g.Gap1 - 6f && x < g.Gap1 + Game.GateDoor + 6f) || (x > g.Gap2 - 6f && x < g.Gap2 + Game.GateDoor + 6f))
                         continue;

@@ -472,14 +472,15 @@ namespace Arena
                     const int rows = 13;
                     int gap = c.SlideGap;
                     c.SlideGap = (c.SlideGap + 2) % (rows - 2);
+                    V2 lo = BossLo, hi = BossHi;  // (the boss's arena: the hub's box when none is up)
                     for (int i = 0; i < rows; i++)
                     {
                         if (i >= gap && i < gap + 3)
                             continue;
                         if (c.SlideEdge == 0)
-                            ColShot(e, new V2((i + 0.5f) * Width / rows, -10f), MathX.Pi / 2f, 180f, Defs.BigShot, 6f);
+                            ColShot(e, new V2(lo.X + (i + 0.5f) * (hi.X - lo.X) / rows, lo.Y - 10f), MathX.Pi / 2f, 180f, Defs.BigShot, 6f);
                         else
-                            ColShot(e, new V2(-10f, (i + 0.5f) * Height / rows), 0f, 180f, Defs.BigShot, 10f);
+                            ColShot(e, new V2(lo.X - 10f, lo.Y + (i + 0.5f) * (hi.Y - lo.Y) / rows), 0f, 180f, Defs.BigShot, 10f);
                     }
                     BroadcastSound(Sfx.BossRumble);  // a row of rocks comes down
                     break;
@@ -864,7 +865,7 @@ namespace Arena
         }
 
         /// Moves the rings out (every game: the host, and clients between snapshots); gone once off the arena.
-        static void AdvanceRings(ColossusState c, float dt)
+        void AdvanceRings(ColossusState c, float dt)
         {
             foreach (var r in c.Rings)
             {
@@ -877,20 +878,22 @@ namespace Arena
         }
 
         /// How far a ring has to spread to clear the whole arena: to the farthest corner from where it stomped.
-        public static float RingReach(StompRing r)
+        public float RingReach(StompRing r)
         {
-            float x = Math.Max(r.Center.X, Width - r.Center.X), y = Math.Max(r.Center.Y, Height - r.Center.Y);
+            V2 lo = BossLo, hi = BossHi;
+            float x = Math.Max(r.Center.X - lo.X, hi.X - r.Center.X), y = Math.Max(r.Center.Y - lo.Y, hi.Y - r.Center.Y);
             return (float)Math.Sqrt(x * x + y * y);
         }
 
         /// A fissure racing out; false once it has stopped (its full length, or the arena's edge).
-        static bool GrowCrack(ColCrack k, float dt)
+        bool GrowCrack(ColCrack k, float dt)
         {
             if (k.Len >= k.Max)
                 return false;
             k.Len = Math.Min(k.Max, k.Len + CrackSpeed * dt);
             V2 tip = k.From + V2.FromAngle(k.Ang) * k.Len;
-            if (tip.X < 0f || tip.Y < 0f || tip.X > Width || tip.Y > Height)
+            V2 lo = BossLo, hi = BossHi;
+            if (tip.X < lo.X || tip.Y < lo.Y || tip.X > hi.X || tip.Y > hi.Y)
                 k.Max = k.Len;
             return true;
         }
