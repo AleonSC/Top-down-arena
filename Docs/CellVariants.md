@@ -8,12 +8,12 @@ Status: **all four steps built** (protocol 456, Nov 21, 2026; decided with the o
 - **Cell variants are a system, not a one-off.** A cell layout can have variants: the plain one plus others (pits first;
   later ones such as a different floor or extra cover use the same slot). Each Combat lattice cell rolls its layout,
   then its variant, seeded from its place on the lattice like `CellLayouts.Plans`, so no wire data.
-- **Pits**: voids in the floor. Look: part of the floor grid since Dec 2026 (a gold lip and haze bending with the Pressure grid, the floor's lines down the shaft, a grid falling away inside); was look B, Hazard rim.
+- **Pits**: voids in the floor. Look: real holes since Dec 3 (stone ledge, shaded walls, a floor far below with parallax, motes, shadows; PitLook.cs); before that part of the floor grid (a gold lip and haze bending with the Pressure grid, the floor's lines down the shaft, a grid falling away inside); was look B, Hazard rim.
 - **All 8 pit variants** go in: Sinkhole (Open Plaza), Four Wells (Four Pillars), Island Vault (Vault), The Chasm
   (Side Alcoves), Corner Drops (Corner Nooks), Crossfire Gap (Crossfire), Pit Halls (Hall & Alcoves), Stepping Stones
   (Pillar Field).
 - **Enemy falls in**: dies, counts as the shover's kill, its coins pop onto the rim. Bosses, mini-bosses and flyers hover.
-- **Player falls in**: **15% max HP, never lethal** (stops at 1 HP), respawns on the rim next to where they fell, 1 s shield.
+- **Player falls in**: **15% max HP, never lethal** (stops at 1 HP), drops back in on their last safe ground (Dec 3; was the rim next to where they fell), 1 s shield.
 - Falling needs your centre over the void. A dash that lands on solid ground crosses; bullets fly over; steering and
   bots treat pits as walls.
 
@@ -22,7 +22,7 @@ Status: **all four steps built** (protocol 456, Nov 21, 2026; decided with the o
 - The chest always stands in the cell's middle, so every variant keeps it clear and the door lanes open: Sinkhole became
   **Sinkholes** (two round pits off the middle), **The Chasm** two chasms where the bars were, **Corner Drops** a pit in each
   corner, **Crossfire Gap** two pits off the S-lane. Slots were moved off the pits.
-- A player drops in: held down in the pit 0.5 s (body hidden, controls held, your own game only: no wire change), then climbs out on the rim. (It was instant at first, which read as bumping the lip.)
+- A player drops in: held down in the pit 0.8 s (body hidden, controls held, your own game only: no wire change), falling away down the shaft, then drops back in from above on their last safe ground (Dec 3; was the rim, and 0.5 s). (It was instant at first, which read as bumping the lip.)
 
 ## Steps (all built)
 
