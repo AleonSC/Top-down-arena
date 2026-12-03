@@ -91,7 +91,7 @@ namespace Arena
             if (!ReferenceEquals(game, session.Game))
                 return false;
             if (p.Id == game.MyId)
-                return game.PitFallT > 0f;
+                return game.PitFallT > 0f || game.TrapdoorFallT > 0f;  // (or dropping through a trapdoor: TrapdoorLook.cs)
             foreach (var fx in FxOf(FxKind.PitFall))
                 if (fx.Kind == FxKind.PitFall && fx.Color.A > 0.75f && fx.T < Game.PitDrop && p.Disp.CloserThan(fx.Pos, 30f))
                     return true;
