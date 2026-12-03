@@ -184,7 +184,7 @@ namespace Arena
 
         void DrawLobbyMenuIn()
         {
-            DrawMenuBackdrop();  // the lobby darkening under faint static (PauseBackdrop.cs)
+            DrawMenuBackdrop();  // the lobby darkening under the hologram grid (PauseBackdrop.cs)
             if (pauseRecords)
             {
                 DrawProfileWindow(true);  // its Back returns to this list
