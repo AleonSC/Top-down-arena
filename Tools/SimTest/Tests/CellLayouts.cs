@@ -431,6 +431,12 @@ static partial class Program
             && folded.SequenceEqual(new[] { "Vault" }) && rest == "Nope\t1,2,3,4\t\t\t\n"
             // an entry with no loot ends at its own brace, not the next entry's (twice, as a second SAVE does)
             && LayoutFold.Cells(LayoutFold.Cells(cell, "Vault\t\t\t\t\n", out rest, folded), "Vault\t\t\t\t\n", out rest, folded).Contains("Name = \"Hall\"");
+        // COPY CODE: every built-in layout's copied entry is in CellLayouts.cs word for word (what's pasted goes in verbatim)
+        string src = string.Join("\n", File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Split('\n')
+            .Select(ln => { int c = ln.IndexOf("  // ", StringComparison.Ordinal); return c >= 0 ? ln.Substring(0, c) : ln; }));  // (hand notes aside)
+        var notVerbatim = CellLayouts.All.Where(l => !src.Contains(LayoutFold.CopyText(l, false).Split(new[] { '\n' }, 2)[1].TrimEnd('\n', ','))).Select(l => l.Name).ToList();
+        Check(notVerbatim.Count == 0 && LayoutFold.CopyText(CellLayouts.All[0], true).Contains("ROOMS ONLY"),
+            "COPY CODE gives each layout's entry exactly as it stands in CellLayouts.cs (" + notVerbatim.Count + " differ: " + string.Join(", ", notVerbatim.Take(3)) + ")");
         // every layout's own line folds back to an entry the code still finds (so a second SAVE replaces it again)
         string all = "";
         foreach (var l in CellLayouts.All)

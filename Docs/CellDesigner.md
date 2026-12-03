@@ -27,7 +27,7 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
   IMPORT all add one (`CellLayoutEdits.AddNew`, `CellLayouts.Add`), usable in any room's slots at once. A new cell starts
   **ROOMS ONLY** (out of the old roll). SAVE writes it to CellLayoutEdits.txt and, in the Unity editor, into `CellLayouts.cs` as a
   new last entry of `All` (`LayoutFold.AppendCell`). The old "templates for Claude to add" (CellTemplateRequests.txt)
-  are gone. DELETE removes a new cell of yours; a saved one stays (it is in the code).
+  are gone; **COPY CODE** (THIS LAYOUT) copies a cell as its exact code entry to paste to Claude instead. DELETE removes a new cell of yours; a saved one stays (it is in the code).
 - **Rolls and edits never overwrite**: ROLL makes a new cell (rolled over while you haven't touched it), REMIX a new "<name> remix",
   **AS NEW** keeps the open cell as you have it now as a new cell and leaves the original as saved.
 - **From a room**: a pool row's thumbnail (or EDIT CELL) opens the cell; AS NEW then also puts the new cell in that room's slot.

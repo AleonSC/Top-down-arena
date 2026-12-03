@@ -129,6 +129,14 @@ namespace Arena
                 + "                Loot = " + Points(f[4], "P") + more + " }";
         }
 
+        /// The Cell Editor's COPY CODE (owner Dec 3): the layout as the exact entry SAVE writes into CellLayouts.cs's `All` (the same
+        /// `CellEntry`), with a line saying what it is and whether the old roll may give it (`roomsOnly`: RoomDesigns.NoRoll), so it can be
+        /// pasted to Claude and put in the code verbatim.
+        public static string CopyText(CellLayout l, bool roomsOnly) =>
+            "// Cell layout \"" + l.Name + "\" from the Cell Editor: an entry of CellLayouts.All (replace the one of that name, or add it last)"
+            + (roomsOnly ? "; ROLL: ROOMS ONLY (add its name to RoomDesigns.NoRoll)" : "") + "\n"
+            + CellEntry(CellLayoutEdits.Line(l).Split('\t')) + ",\n";
+
         /// Just past the `}` that closes the `{` at `open` (an entry ends there whatever its last field is).
         /// Braces in a `//` comment, a `/* */` comment, a string or a char literal don't count.
         static int BlockEnd(string code, int open)

@@ -800,7 +800,14 @@ namespace Arena
             CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS LAYOUT", who + (inRooms > 0 ? " · in " + inRooms + " room" + (inRooms == 1 ? "" : "s") : " · in no room"));
             var nameRow = new Rect(inner.x, inner.y + 16f, inner.width, 20f);
             Ui.Label(new Rect(nameRow.x, nameRow.y, 50f, 20f), "NAME", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            var nf = new Rect(nameRow.x + 52f, nameRow.y, nameRow.width - 52f, 20f);
+            var copy = new Rect(nameRow.xMax - 92f, nameRow.y, 92f, 20f);
+            var nf = new Rect(nameRow.x + 52f, nameRow.y, copy.x - 4f - nameRow.x - 52f, 20f);
+            if (DkTintKey(copy, "COPY CODE", CrtStyle.Head, false, 9))
+            {
+                // (the layout as you have it now, as its exact code entry: paste it to Claude to put in the game verbatim)
+                GUIUtility.systemCopyBuffer = LayoutFold.CopyText(l, RoomDesigns.NoRoll.Contains(CellLayouts.All[cedIndex].Name));
+                cedNote = "Copied " + l.Name + "'s code (" + CellGen.Count(l) + " things) to the clipboard: paste it to Claude to put in the game as is.";
+            }
             if (fresh)  // (a new cell of yours, not in the code yet: its name can change; your rooms follow it)
             {
                 string nn = DkField(nf, l.Name, 28, 11).Replace("\t", " ").Replace("\"", "'");
