@@ -1137,7 +1137,10 @@ static partial class Shot {
       wg.ProfileOverride = new Profile(); wg.StateTimer = 3.2f; wg.Me.Offer = null;
       var rep = new WaveSummary { Wave = wg.Wave, ClearTime = 42f, ScoreGain = 120 };
       int wi = 0; foreach (var wp in wg.Players.Values) { rep.Lines.Add(new WaveLine { Id = wp.Id, Kills = new[] { 18, 21, 13 }[wi % 3], Damage = new[] { 2140f, 2880f, 1310f }[wi % 3], Taken = new[] { 0f, 96f, 22f }[wi % 3], Awards = new[] { WaveAward.Untouched, WaveAward.MostDamage | WaveAward.MostKills, WaveAward.Reviver }[wi % 3] }); wp.AutoReady = wc == "auto"; wp.Ready = wi == 1; wi++; }
-      rep.Chests = 2; rep.Lines[0].Vectors = 46; rep.Lines[0].Elites = 2; rep.Lines[0].Levels = 1;  // (the right column: tiles and the kills by type)
+      rep.Chests = 2; rep.Lines[0].Vectors = 46; rep.Lines[0].Elites = 2; rep.Lines[0].Levels = 1;
+      foreach (var wl in rep.Lines) { wl.Dealt[0] = wl.Damage * 0.62f; wl.Dealt[1] = wl.Damage * 0.31f; wl.Dealt[3] = wl.Damage * 0.07f; if (wl.Taken > 0f) { wl.HurtBy.Add(new System.Collections.Generic.KeyValuePair<string, float>("Shiv", wl.Taken * 0.6f)); wl.HurtBy.Add(new System.Collections.Generic.KeyValuePair<string, float>("Taser Guard", wl.Taken * 0.3f)); wl.HurtBy.Add(new System.Collections.Generic.KeyValuePair<string, float>("Swarmer", wl.Taken * 0.1f)); } }
+      if (Environment.GetEnvironmentVariable("WCHURT") != null) rep.Lines[0].Taken = 74f;  // WCHURT=1: you took damage (Hurt most by lists it)
+      if (Environment.GetEnvironmentVariable("WCHURT") != null) { rep.Lines[0].Awards = WaveAward.None; rep.Lines[0].HurtBy.Add(new System.Collections.Generic.KeyValuePair<string, float>("Shiv", 44f)); rep.Lines[0].HurtBy.Add(new System.Collections.Generic.KeyValuePair<string, float>("Taser Guard", 22f)); rep.Lines[0].HurtBy.Add(new System.Collections.Generic.KeyValuePair<string, float>("Swarmer", 8f)); }  // (the right column: tiles and the kills by type)
       var wkinds = new[] { EnemyType.Swarmer, EnemyType.Grunt, EnemyType.TaserGuard, EnemyType.Shiv, EnemyType.Brute };
       int[] wcounts = { 9, 6, 3, 2, 1 };
       int wnk = Environment.GetEnvironmentVariable("WCKINDS") != null ? int.Parse(Environment.GetEnvironmentVariable("WCKINDS")) : wkinds.Length;  // WCKINDS=<n>: that many types killed (more than fit: the "+n more" line)

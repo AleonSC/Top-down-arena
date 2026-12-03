@@ -236,7 +236,7 @@ namespace Arena
                 }
                 if (TShow("wc.show.spoils"))
                     DrawWcSpoils(x, y, rep, calm);
-                DrawWcTally(x, y, rep, calm, marks);  // (no side panel: Build is on the card and the chip, the next wave on the card; owner, Dec 2)
+                DrawWcTally(x, y, rep, calm, marks, true);  // (no side panel: Build is on the card and the chip, the next wave on the card; owner, Dec 2)
             }
             else
             {
@@ -329,7 +329,7 @@ namespace Arena
         }
 
         /// The squad's tally (Results) or the same rows with the ready marks (Ready); a Squad total row for more than one player.
-        void DrawWcTally(float x, float y, WaveSummary rep, bool calm, bool ready)
+        void DrawWcTally(float x, float y, WaveSummary rep, bool calm, bool ready, bool yours = false)
         {
             Color ink = CrtStyle.Ink, dim = CrtStyle.Dim;
             var tb = TallyBox;
@@ -358,6 +358,88 @@ namespace Arena
                 CrtKit.Dashed(sq, 1f, ink.WithAlpha(0.4f));
                 HudCrt(new Rect(sq.x + 10f + WcColName, sq.y, 100f, sq.height), "SQUAD", 26, dim);
                 DrawNums(sq, kills, dmg, taken, ink, ink);
+                ry += WcSquadH;
+            }
+            float ytop = ry + 10f, bottom = y + TNum("wc.yourwave.bottom", 328f, 100f, 400f);
+            if (yours && bottom - ytop >= 56f && TShow("wc.show.yourwave"))  // (Results only, where the rows leave room)
+                DrawWcYourWave(new Rect(rx, ytop, WcTallyW, bottom - ytop), rep.For(game.MyId), calm);
+        }
+
+        static readonly string[] DealtNames = { "WEAPON", "ABILITIES", "MINIONS", "OTHER" };
+        // (fixed colours, not the mode's ink: on a gold break screen the ink is gold too)
+        static Color DealtColor(int i) => i == 0 ? new Color(0.36f, 0.8f, 1f) : i == 1 ? CrtStyle.Gold : i == 2 ? new Color(0.76f, 0.55f, 1f) : new Color(0.62f, 0.64f, 0.68f);
+
+        /// Under the rows, where they leave room: your damage this wave split by source (a bar and its legend) and what hurt you most.
+        /// Short on room (a duo) it's one line each; with three players there's none and it isn't drawn.
+        void DrawWcYourWave(Rect r, WaveLine line, bool calm)
+        {
+            if (line == null)
+                return;
+            LobbyKit.Panel(r, false, false);
+            bool roomy = r.height >= 100f;
+            float pad = 12f, mid = r.x + r.width * 0.54f;
+            float lx = r.x + pad, lw = mid - lx - 14f, ty = r.y + 10f;
+            float total = 0f;
+            foreach (float d in line.Dealt)
+                total += d;
+            LobbyKit.Heading(lx, ty - 10f, lw, "Your damage", total > 0f ? Mathf.RoundToInt(total).ToString("N0") + " dealt" : null, calm, 13);
+            float by = ty + 28f;
+            var bar = new Rect(lx, by, lw, roomy ? 14f : 10f);
+            Ui.Fill(bar, new Color(1f, 1f, 1f, 0.07f));
+            if (total > 0f)
+            {
+                float bx = bar.x;
+                for (int i = 0; i < line.Dealt.Length; i++)
+                {
+                    float w = bar.width * line.Dealt[i] / total;
+                    if (w <= 0f)
+                        continue;
+                    Ui.Fill(new Rect(bx, bar.y, Mathf.Max(1f, w - 1f), bar.height), DealtColor(i));
+                    bx += w;
+                }
+            }
+            if (roomy)  // the legend: a 2 x 2 grid of swatch, name, amount and share
+            {
+                float cw = lw / 2f, ly = bar.yMax + 10f;
+                for (int i = 0; i < line.Dealt.Length; i++)
+                {
+                    float cx = lx + (i % 2) * cw, cy = ly + (i / 2) * 22f;
+                    bool any = line.Dealt[i] >= 0.5f;
+                    Ui.Fill(new Rect(cx, cy + 5f, 9f, 9f), any ? DealtColor(i) : DealtColor(i).WithAlpha(0.3f));
+                    HudCrt(new Rect(cx + 15f, cy, cw - 15f, 19f), DealtNames[i], 15, any ? CrtStyle.Dim : CrtStyle.Dim.WithAlpha(0.5f));
+                    string v = any ? Mathf.RoundToInt(line.Dealt[i]).ToString("N0") + "  " + Mathf.RoundToInt(100f * line.Dealt[i] / Mathf.Max(1f, total)) + "%" : "–";
+                    HudCrt(new Rect(cx + 15f, cy, cw - 24f, 19f), v, 17, any ? Color.white : CrtStyle.Dim.WithAlpha(0.5f), TextAnchor.MiddleRight);
+                }
+            }
+            Ui.Fill(new Rect(mid, r.y + 10f, 1f, r.height - 20f), CrtStyle.Ink.WithAlpha(0.18f));  // the divider
+
+            float hx = mid + 14f, hw = r.xMax - pad - hx;
+            LobbyKit.Heading(hx, ty - 10f, hw, "Hurt most by", line.Taken > 0.5f ? Mathf.RoundToInt(line.Taken).ToString("N0") + " taken" : null, calm, 13);
+            float hy = ty + 24f;
+            if (line.HurtBy.Count == 0)
+            {
+                HudCrt(new Rect(hx, hy, hw, 22f), "NOTHING TOUCHED YOU", 19, CrtStyle.Good);
+                return;
+            }
+            if (!roomy)  // one line: the top two, by name
+            {
+                string s = "";
+                for (int i = 0; i < line.HurtBy.Count && i < 2; i++)
+                    s += (i > 0 ? "  ·  " : "") + line.HurtBy[i].Key.ToUpperInvariant() + " " + Mathf.RoundToInt(line.HurtBy[i].Value);
+                HudCrt(new Rect(hx, hy, hw, 20f), s, 16, Color.white);
+                return;
+            }
+            float most = Mathf.Max(1f, line.HurtBy[0].Value);
+            var danger = CrtStyle.Danger;
+            foreach (var h in line.HurtBy)
+            {
+                var row = new Rect(hx, hy, hw, 19f);
+                Ui.Fill(new Rect(row.x, row.y, row.width * h.Value / most, row.height), danger.WithAlpha(0.16f));
+                Ui.Fill(new Rect(row.x, row.y, 2f, row.height), danger.WithAlpha(0.75f));
+                float nw = row.width - 60f;
+                Ui.Label(new Rect(row.x + 8f, row.y, nw, row.height), LobbyKit.Truncate(h.Key, 13, nw), 13, Color.white, TextAnchor.MiddleLeft, true);
+                HudCrt(new Rect(row.xMax - 56f, row.y, 52f, row.height), Mathf.RoundToInt(h.Value).ToString("N0"), 18, danger, TextAnchor.MiddleRight);
+                hy += 22f;
             }
         }
 

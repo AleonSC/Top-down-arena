@@ -2477,7 +2477,9 @@ dealt and damage taken** for that wave, and **awards**: **Untouched** (took no d
 and in a party **Most damage**, **Most kills** and **Most healing** (only for a single leader with something to show); a blue **Level up** tag marks anyone who levelled on the wave.
 A **Squad** row adds them up. On the right, under the clear time and score: your **vectors** earned that wave (the clear's own
 included), the **chests** opened and your **elite** kills, then **Enemies down**: the squad's kills by enemy type, most first, each with
-its job's mark and a bar against the most killed ("+n more types" when they don't all fit). **Results** is its only tab (Build is on the card and the chip; the next wave's panel is left out of
+its job's mark and a bar against the most killed ("+n more types" when they don't all fit). Under the player rows, where they leave
+room (solo and duo): **Your damage** (a bar split into weapon, abilities, minions and other, with amounts and shares) and **Hurt most by**
+(your top three damage sources that wave, or "Nothing touched you"); a duo gets it as one line each. **Results** is its only tab (Build is on the card and the chip; the next wave's panel is left out of
 the report: the UI Editor's `wc.tabs` can bring it back; chests can't be collected from afar any more, Dec 3: walk to them). Along its bottom is one key, **Close the report**
 (it goes back to the card and doesn't ready you); Auto-ready, the status and the countdown are on the card. Skipping the build is fine: pieces you don't place keep for a later break, and nothing nags you about them. The next wave starts once **everyone is ready**, **5 seconds** after the last Ready. In co-op, once **anyone** is ready the rest
 have **25 seconds** (the status reads "Waiting for ... · wave n in 25"), then the wave starts anyway; with nobody ready there's no timer. The clock **holds while anyone not yet ready has the build map open** (up to **45 seconds** a break; the bar reads "SAM BUILDING · WAVE 5 IN 12"). **Auto-ready** is **on by default** and remembered between runs: you count as ready as soon as your upgrade

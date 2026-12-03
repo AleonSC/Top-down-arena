@@ -16,6 +16,9 @@ static partial class Program
         g.Players[1].Run.Kills += 10; g.Players[1].Run.DamageDealt += 500f;
         g.Players[2].Run.Kills += 3; g.Players[2].Run.DamageDealt += 100f;
         g.Players[1].Run.VectorsGot += 30; g.Players[1].Run.EliteKills += 2; g.Players[1].Level += 1;  // (the report's spoils: vectors earned, elites, a level)
+        g.Players[1].Run.Br.Dealt[(int)DealtSrc.Ability] += 250f;
+        g.Players[1].Run.Br.Taken.TryGetValue("Test Spike", out float spike);
+        g.Players[1].Run.Br.Taken["Test Spike"] = spike + 5000f;  // (more than anything real: it tops Hurt most by)
         Run(s, dt, 60, () => g.State == MatchState.Intermission, () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; });
         Check(g.State == MatchState.Intermission, "the wave is cleared");
         Run(s, dt, 0.5f);
@@ -35,6 +38,9 @@ static partial class Program
         var cl = c.WaveReport.For(1);
         Check(cl.Vectors == l1.Vectors && cl.Elites == l1.Elites && cl.Levels == l1.Levels && c.WaveReport.Chests == rep.Chests && c.WaveReport.Kinds.Count == rep.Kinds.Count,
             "the client gets the same vectors, elites, levels, chests and kills by type");
+        Check(l1.Dealt[(int)DealtSrc.Ability] >= 250f && l1.HurtBy.Count > 0 && l1.HurtBy[0].Key == "Test Spike" && Math.Abs(l1.HurtBy[0].Value - 5000f) < 600f && l1.HurtBy.Count <= WaveLine.HurtKept,
+            "the line has this wave's damage by source and what hurt most, most first: " + (l1.HurtBy.Count > 0 ? l1.HurtBy[0].Key : "none"));
+        Check(cl.Dealt.SequenceEqual(l1.Dealt) && cl.HurtBy.Count == l1.HurtBy.Count && cl.HurtBy[0].Key == l1.HurtBy[0].Key, "the client gets the same damage by source and Hurt most by");
         Check(!g.Players[1].Ready && !g.Players[2].Ready, "nobody is ready as a break begins");
 
         // Everyone on auto-ready (the default): the break runs on its usual countdown.
