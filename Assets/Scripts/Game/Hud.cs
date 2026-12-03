@@ -261,6 +261,8 @@ namespace Arena
                 DrawSurvivalPhase();  // a new faction joins (SurvivalUi.cs)
             if (game.State == MatchState.Fighting && !PauseMenuWanted)
                 DrawBreachWarning();  // a breach wave's start: letterbox and BREACH n/N while the camera tours (BreachTour.cs)
+            if (game.State == MatchState.Intermission && !PauseMenuWanted)
+                DrawArrivalTour();  // the build map closed: letterbox and ROOM SEALED while the camera tours your rooms (ArrivalTour.cs)
             if (me != null && !PauseMenuWanted && game.State == MatchState.Fighting && ExpandWindowUp && !tabHeld)  // (between waves the Intermission case above draws the window)
                 DrawExpansionChoice(Time.unscaledTime);
             if (!tabHeld)

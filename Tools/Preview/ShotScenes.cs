@@ -3441,6 +3441,24 @@ static partial class Shot {
           var ow = xg.ExpansionWorld; var od = ow.Doors[ow.OneWays[0]]; int pi = 0; foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = od.Pos + od.Along * (-60f + 120f * pi) - od.Across * 260f; pi++; } }
         else Console.Error.WriteLine("ONEWAY: no spot gives one-way doors");
       }
+      string xarr = Environment.GetEnvironmentVariable("ARRIVING");  // ARRIVING=domino|tetl|...: a piece placed this break, sealed (ArrivingRooms.cs), everyone outside its first sealed door; ARRIVALBURST=<s>: it burst open that long ago (ArrivingRoomLook.cs)
+      if (xarr != null) {
+        var arShape = (PieceShape)Enum.Parse(typeof(PieceShape), xarr, true); var arAll = Expansion.PlacementsFor(xg.Expanded, arShape);
+        if (arAll.Count > 0) {
+          foreach (var arr in arAll[arAll.Count / 2].Rooms) { var a2 = arr; a2.Arriving = true; a2.Owner = 1; xg.Expanded.Add(a2); }
+          var arField = typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); arField.SetValue(xg, null);
+          var aw = xg.ExpansionWorld; var ad = aw.Arrivals[0]; V2 aout = -aw.ArrivalInward(ad); int pi = 0;
+          foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = ad.Pos + ad.Along * (-70f + 140f * pi) + aout * 300f; pi++; }
+          string aburst = Environment.GetEnvironmentVariable("ARRIVALBURST");
+          if (aburst != null) {
+            xg.AnimT = Math.Max(xg.AnimT, 10f);
+            for (int i = 0; i < xg.Expanded.Count; i++) { var q = xg.Expanded[i]; q.Arriving = false; xg.Expanded[i] = q; }
+            foreach (var d in aw.Arrivals) xg.ArrivalBursts.Add(new ArrivalBurst { Door = d, Out = -aw.ArrivalInward(d), At = xg.AnimT - float.Parse(aburst, System.Globalization.CultureInfo.InvariantCulture) });
+            arField.SetValue(xg, null);
+          }
+        }
+        else Console.Error.WriteLine("ARRIVING: no spot for " + arShape);
+      }
       string xnode = Environment.GetEnvironmentVariable("EXPANDNODE");  // EXPANDNODE=kind:x,y[:spent];...: nodes at world points (kind chest|relic|shrine; a third part "spent" or "hidden" (fogged)), e.g. inside an EXPANDROOMS room
       if (xnode != null) foreach (var part in xnode.Split(';')) { var np = part.Split(':'); var nc = Array.ConvertAll(np[1].Split(','), int.Parse); { var nk = np[0].Split('.'); xg.Nodes.Add(new MapNode { Kind = (NodeKind)Enum.Parse(typeof(NodeKind), nk[0], true), X = (short)nc[0], Y = (short)nc[1], Spent = np.Length > 2 && np[2] == "spent", Hidden = np.Length > 2 && np[2] == "hidden" }); } }
       string pitCell = Environment.GetEnvironmentVariable("PITCELL");  // PITCELL=<variant name, e.g. Four Wells>: a one-cell Combat room with that pit variant (CellVariants.cs), everyone 150 px left of its middle; PITFALL=<s>: a player's and an enemy's fall that long ago, player 1 down in the pit or out on the rim (PitLook.cs)

@@ -123,6 +123,8 @@ namespace Arena
                 V2 tour;
                 if (BreachTourFocus(want2, out tour))
                     camFocus = tour;  // a breach wave's start: the camera tours the breaches (BreachTour.cs)
+                else if (ArrivalTourFocus(want2, out tour))
+                    camFocus = tour;  // the build map closed: the camera tours the rooms you placed (ArrivalTour.cs)
                 return;
             }
             if (camFollow)
