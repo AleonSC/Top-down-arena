@@ -125,7 +125,7 @@ namespace Arena
         /// The box shows between waves once this wave's numbers have arrived and nothing else (a path, the shop, a portal, your own picks) has the screen.
         bool WaveBoxUp(Player me) =>
             me != null && game.State == MatchState.Intermission && game.Wave > 0 && game.WaveReport != null && game.WaveReport.Wave == game.Wave
-            && me.Offer == null && game.PathOffer == null && !game.HuntMapVoting && !ExpandWindowUp && !game.ShopBlocksWave && game.ChallengePhase != RoomPhase.Portal && !BeamShowing;  // (the boss beam-in: BossBeamLook.cs)
+            && me.Offer == null && game.PathOffer == null && !game.HuntMapVoting && !ExpandWindowUp && !game.ShopBlocksWave && game.ChallengePhase != RoomPhase.Gathering && !MeInPocket && !BeamShowing;  // (the boss beam-in: BossBeamLook.cs)
 
         /// The card or the full report is on screen (not minimized): it takes the mouse.
         bool WaveBoxShown(Player me) => WaveBoxUp(me) && !wcMin;

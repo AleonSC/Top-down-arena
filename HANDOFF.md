@@ -52,8 +52,8 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
   boss). The **Simple Arena** modifier keeps the open arena. Boss Hunts use the open arena; Survival has its
   own 3200 x 1800 room.
 - **Between waves (Campaign):** level-up cards (3 picks, rerolls, or gold instead), room building and gold shops,
-  floating mini-boss rooms (a faction's mini-boss, `FactionMinis.cs`), **Data Gates** (an optional challenge once per
-  5 track waves), and after each boss a legendary + a weapon mod. **Paths** (`Docs/Paths.md`, a pick of two after each
+  floating mini-boss rooms (a faction's mini-boss, `FactionMinis.cs`), **Data Gates** (a gate locked through one of
+  every 5 track waves, open in the break: an optional challenge in a pocket arena, `Docs/DataGates.md`), and after each boss a legendary + a weapon mod. **Paths** (`Docs/Paths.md`, a pick of two after each
   boss) only run with Simple Arena: the Expanding arena has none.
 - **Defence:** a **parry** shield (right mouse) that soaks damage and can reflect; Knights' swings cut small bullets.
   Boss bullets: violet (wear down blockers) and **red aimed shots** (unblockable except by the Knight's Shield Wall).

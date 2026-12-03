@@ -2,9 +2,10 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Challenge rooms on screen (Core/Challenges.cs): the portal swirling open in a break, the room's own floor and
-    /// rune border, the crystal, the zones, the altar, the Gatekeeper and the shadows; on the HUD, the portal's call,
-    /// the room's title card, its objective plate and how it ended, and a flash as you warp in and out.
+    /// Challenge rooms on screen (Core/Challenges.cs): the Data Gate on the ground (locked through its wave, open in the
+    /// break, counting down, a challenge on behind it), the pocket arena's own floor and rune border, the crystal, the
+    /// zones, the altar, the Gatekeeper and the shadows; on the HUD, the gate's card, the room's title card, its objective
+    /// plate and how it ended, and a flash as you warp in and out.
     public partial class ArenaApp
     {
         RoomPhase lookPhase;
@@ -22,9 +23,9 @@ namespace Arena
                 lookPhase = game.ChallengePhase;
                 lookPhaseAt = now;
             }
-            if (game.InRoom != wasInRoom)
+            if (MeInPocket != wasInRoom)
             {
-                wasInRoom = game.InRoom;
+                wasInRoom = MeInPocket;
                 warpAt = now;
                 ripples.Add(new Ripple { Pos = new V2(AW / 2f, AH / 2f), Power = 2f });  // Juice.cs
                 Shake(0.25f);
@@ -37,17 +38,25 @@ namespace Arena
 
         float PhaseAge => Time.unscaledTime - lookPhaseAt;
 
+        /// You're in the pocket arena (gone through a Data Gate).
+        bool MeInPocket => game.Me != null && game.InRoom && Game.InPocket(game.Me.Pos);
+
         // --- The world ----------------------------------------------------------------------------------------------
 
-        /// Under everything: the room's own ground (a tint in its colour, a great rune circle, glyphs round the edge).
+        /// Under everything: the pocket arena's ground (dark, the floor grid, a tint in the challenge's colour, a great rune
+        /// circle, glyphs round the edge), far below the arena where only those in it look.
         void DrawRoomFloor(float t)
         {
             if (!game.InRoom)
                 return;
             var acc = Challenges.Accent(game.ChallengeNow);
-            float k = Mathf.Clamp01((Time.unscaledTime - warpAt) / 0.6f);
-            FillRect(0, 0, AW, AH, new Rgba(acc.R * 0.12f, acc.G * 0.12f, acc.B * 0.16f, 0.75f * k));
-            V2 mid = new V2(AW / 2f, AH / 2f);
+            float k = MeInPocket ? Mathf.Clamp01((Time.unscaledTime - warpAt) / 0.6f) : 1f;
+            V2 o = Challenges.PocketMin;
+            FillRect(o.X - 600f, o.Y - 600f, AW + 1200f, AH + 1200f, new Rgba(0.02f, 0.025f, 0.04f));  // the dark round it, past the edge of any view
+            FillRect(o.X, o.Y, AW, AH, new Rgba(0.05f, 0.06f, 0.09f));
+            DrawFloorGrid(o, o + new V2(AW, AH), o, new Rgba(1f, 1f, 1f).Mix(acc, 0.6f).WithAlpha(0.05f));
+            FillRect(o.X, o.Y, AW, AH, new Rgba(acc.R * 0.12f, acc.G * 0.12f, acc.B * 0.16f, 0.6f * k));
+            V2 mid = Challenges.PocketMid;
             // The rune circle: two rings and slow-turning ticks between them.
             Arc(mid, 400f, 2f, acc.WithAlpha(0.16f * k), 96);
             Arc(mid, 430f, 1.5f, acc.WithAlpha(0.1f * k), 96);
@@ -67,14 +76,19 @@ namespace Arena
             for (int i = 0; i < 40; i++)
             {
                 float f = i / 40f;
-                V2 at = EdgePoint(f, 18f);
+                V2 at = o + EdgePoint(f, 18f);
                 float pulse = Mathf.Max(0f, 1f - Mathf.Abs(MathX.Fmod(f - run, 1f) - 0.5f) * 8f);
                 Polygon(at, 4f + 3f * pulse, 4, 0.785f, acc.WithAlpha((0.22f + 0.6f * pulse) * k));
             }
-            Line(new V2(10f, 10f), new V2(AW - 10f, 10f), 2f, acc.WithAlpha(0.3f * k));
-            Line(new V2(10f, AH - 10f), new V2(AW - 10f, AH - 10f), 2f, acc.WithAlpha(0.3f * k));
-            Line(new V2(10f, 10f), new V2(10f, AH - 10f), 2f, acc.WithAlpha(0.3f * k));
-            Line(new V2(AW - 10f, 10f), new V2(AW - 10f, AH - 10f), 2f, acc.WithAlpha(0.3f * k));
+            Line(o + new V2(10f, 10f), o + new V2(AW - 10f, 10f), 2f, acc.WithAlpha(0.3f * k));
+            Line(o + new V2(10f, AH - 10f), o + new V2(AW - 10f, AH - 10f), 2f, acc.WithAlpha(0.3f * k));
+            Line(o + new V2(10f, 10f), o + new V2(10f, AH - 10f), 2f, acc.WithAlpha(0.3f * k));
+            Line(o + new V2(AW - 10f, 10f), o + new V2(AW - 10f, AH - 10f), 2f, acc.WithAlpha(0.3f * k));
+            var edge = new Rgba(0.3f, 0.35f, 0.5f, 0.6f).Mix(acc, 0.4f);  // the pocket's own wall line
+            Line(o + new V2(2, 2), o + new V2(AW - 2, 2), 3f, edge);
+            Line(o + new V2(2, AH - 2), o + new V2(AW - 2, AH - 2), 3f, edge);
+            Line(o + new V2(2, 2), o + new V2(2, AH - 2), 3f, edge);
+            Line(o + new V2(AW - 2, 2), o + new V2(AW - 2, AH - 2), 3f, edge);
         }
 
         /// A point along the arena's edge (f from 0 to 1 goes once round), inset by `inset`.
@@ -95,11 +109,9 @@ namespace Arena
         {
             if (game.ChallengePhase == RoomPhase.None)
                 return;
-            if (game.ChallengePhase == RoomPhase.Portal)
-            {
-                DrawPortal(game.PortalPos, t);
+            DrawPortal(game.PortalPos, t);  // the gate on the ground, whatever its state
+            if (!game.InRoom)
                 return;
-            }
             var acc = Challenges.Accent(game.ChallengeNow);
             if (game.ChallengeNow == ChallengeKind.HoldZones && (game.ChallengePhase == RoomPhase.Active || game.ChallengePhase == RoomPhase.Intro))
                 for (int i = 0; i < Challenges.ZoneCount; i++)
@@ -111,14 +123,20 @@ namespace Arena
         }
 
         /// A Data Gate (Docs/Mockups/challenge-portals-digital.html, "Data Gate"): rows of data scrolling round a dark core
-        /// in the challenge's colour, dashed rings turning, bytes streaming in, and a ring of pips that lights as the party
-        /// stands in it. It flickers as its time runs out. Reduced effects stops the scrolling, the streaming and the flicker.
+        /// in the challenge's colour, dashed rings turning, bytes streaming in, and a ring of pips. Locked (through its
+        /// wave) it's grey and still, a padlock in the middle; open, the pips breathe; counting down, they fill as the
+        /// countdown runs; with a challenge on, they show how many of the party are in, and it dims once the challenge
+        /// is over. Reduced effects stops the scrolling and the streaming.
         void DrawPortal(V2 pos, float t)
         {
+            var phase = game.ChallengePhase;
+            bool locked = phase == RoomPhase.Locked, ending = phase >= RoomPhase.Won;
             var acc = Challenges.Accent(game.ChallengeNow);
-            float open = Mathf.Clamp01(PhaseAge / 0.7f), e = 1f - (1f - open) * (1f - open) * (1f - open);
-            float fade = game.RoomT < 3f && !fxReduced ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(t * 9f)) : 1f;
-            float R = Challenges.PortalR * e, tt = fxReduced ? 0f : t;
+            if (locked)
+                acc = acc.Mix(new Rgba(0.55f, 0.58f, 0.66f), 0.7f);
+            float open = locked || phase == RoomPhase.Portal ? Mathf.Clamp01(PhaseAge / 0.7f) : 1f, e = 1f - (1f - open) * (1f - open) * (1f - open);
+            float fade = locked ? 0.5f : ending ? 0.45f : 1f;
+            float R = Challenges.PortalR * e, tt = fxReduced || locked ? 0f : phase == RoomPhase.Gathering ? t * 2.2f : t;
             GlowDisc(pos, R * 2.4f, acc, 0.3f * fade);
             Circle(pos, R * 0.95f, new Rgba(0.012f, 0.02f, 0.06f, 0.93f), 40);
             // The data: rows of bars sliding the opposite way to their neighbours, brighter toward the rim.
@@ -143,6 +161,11 @@ namespace Arena
                 }
             }
             Circle(pos, R * 0.34f, new Rgba(0.012f, 0.02f, 0.06f, 0.95f), 24);  // the dark core
+            if (locked)
+            {
+                DrawGateLock(pos, R, acc, t);
+                return;
+            }
             float sq = R * 0.2f, sp = tt * 0.6f;
             Polygon(pos, sq * 1.4142f, 4, sp + 0.785f, acc.WithAlpha(0.2f * fade));
             Arc(pos, sq * 1.4142f, 1.6f, acc.WithAlpha(0.9f * fade), 4, sp + 0.785f, MathX.Tau);
@@ -155,7 +178,7 @@ namespace Arena
             }
             for (int k = 0; k < 16; k++)  // a fainter outer ring, turning the other way
                 Arc(pos, R * 1.1f, 1.2f, acc.WithAlpha(0.5f * fade), 3, k * MathX.Tau / 16f + tt * 0.5f, MathX.Tau / 16f * 0.22f);
-            if (!fxReduced)
+            if (!fxReduced && !ending)
                 for (int i = 0; i < 14; i++)  // bytes streaming in along eight lanes
                 {
                     float f = MathX.Fmod(t * 0.55f + i / 14f, 1f);
@@ -164,20 +187,47 @@ namespace Arena
                     float sz = 3.2f * (1f - f) + 1.4f;
                     FillRect(at.X - sz / 2f, at.Y - sz / 2f, sz, sz, acc.WithAlpha(fade * Mathf.Min(1f, f * 3f)));
                 }
-            // The fill: 48 pips, lit up to the party's share. Everyone in, and it's full.
+            // The ring of 48 pips: the countdown filling them, or the party's share inside; open and waiting, a slow breath round it.
             const int pips = 48;
             float ring = Challenges.PortalR + 12f;
+            float fill = phase == RoomPhase.Gathering ? 1f - Mathf.Clamp01(game.RoomT / Challenges.GatherTime)
+                : game.InRoom ? (float)game.RoomIn.Count / Mathf.Max(1, game.Players.Count) : 0f;
             for (int k = 0; k < pips; k++)
             {
                 float a = -MathX.Pi / 2f + k * MathX.Tau / pips;
-                bool lit = (k + 1f) / pips <= game.PortalFill + 1e-4f;
+                bool lit = (k + 1f) / pips <= fill + 1e-4f;
+                float breath = phase == RoomPhase.Portal && !fxReduced ? Mathf.Max(0f, Mathf.Cos(a + MathX.Pi / 2f - t * 2.4f)) : 0f;
                 V2 dir = V2.FromAngle(a);
-                Line(pos + dir * (ring - 3.5f), pos + dir * (ring + 3.5f), 2.6f, lit ? acc.WithAlpha(0.95f) : new Rgba(1f, 1f, 1f, 0.12f * e));
+                Line(pos + dir * (ring - 3.5f), pos + dir * (ring + 3.5f), 2.6f, lit ? acc.WithAlpha(0.95f * fade)
+                    : new Rgba(1f, 1f, 1f, (0.12f + 0.3f * breath * breath * breath) * e * fade));
             }
             // A thread from each player standing in it.
-            foreach (var p in game.Players.Values)
-                if (!p.Downed && p.Disp.DistanceTo(pos) < Challenges.PortalR)
-                    Line(pos, p.Disp, 2f, acc.WithAlpha(0.5f));
+            if (!ending)
+                foreach (var p in game.Players.Values)
+                    if (!p.Downed && p.Disp.DistanceTo(pos) < Challenges.PortalR)
+                        Line(pos, p.Disp, 2f, acc.WithAlpha(0.5f));
+        }
+
+        /// A locked gate's middle: a padlock in the dark core, a still ring of short bars round it, and a faint ring
+        /// of pips; it unlocks when the wave is cleared.
+        void DrawGateLock(V2 pos, float R, Rgba ink, float t)
+        {
+            for (int k = 0; k < 24; k++)  // the rim: still, dashed
+                Arc(pos, R * 0.98f, 2.2f, ink.WithAlpha(0.5f), 4, k * MathX.Tau / 24f, MathX.Tau / 24f * 0.4f);
+            const int pips = 48;
+            float ring = Challenges.PortalR + 12f;
+            for (int k = 0; k < pips; k += 2)
+            {
+                V2 dir = V2.FromAngle(-MathX.Pi / 2f + k * MathX.Tau / pips);
+                Line(pos + dir * (ring - 2.5f), pos + dir * (ring + 2.5f), 2f, new Rgba(1f, 1f, 1f, 0.08f));
+            }
+            float s = R / Challenges.PortalR, glow = fxReduced ? 0.8f : 0.7f + 0.3f * Mathf.Sin(t * 2f);
+            var body = new Rgba(0.75f, 0.78f, 0.86f, 0.9f * glow);
+            Arc(pos + new V2(0f, -5f * s), 8f * s, 3f * s, body, 14, MathX.Pi, MathX.Pi);  // the shackle
+            Line(pos + new V2(-8f * s, -5f * s), pos + new V2(-8f * s, 1f * s), 3f * s, body);
+            Line(pos + new V2(8f * s, -5f * s), pos + new V2(8f * s, 1f * s), 3f * s, body);
+            FillRect(pos.X - 12f * s, pos.Y + 1f * s, 24f * s, 17f * s, body);  // the body
+            FillRect(pos.X - 2f * s, pos.Y + 6f * s, 4f * s, 7f * s, new Rgba(0.05f, 0.06f, 0.1f, 0.95f));  // the keyhole
         }
 
         static float GateHash(int a, int b, int c)
@@ -356,14 +406,18 @@ namespace Arena
             float wk = (now - warpAt) / 0.6f;
             if (wk >= 0f && wk < 1f)
             {
-                var fc = game.InRoom ? acc : new Color(0.7f, 0.6f, 1f);
+                var fc = MeInPocket ? acc : new Color(0.7f, 0.6f, 1f);
                 Ui.Fill(new Rect(0, 0, W, H), new Color(Mathf.Lerp(fc.r, 1f, 0.5f), Mathf.Lerp(fc.g, 1f, 0.5f), Mathf.Lerp(fc.b, 1f, 0.5f), 0.7f * (1f - wk) * (1f - wk)));
+            }
+            if (game.ChallengePhase == RoomPhase.None)
+                return;
+            if (!MeInPocket)
+            {
+                DrawPortalLabel(acc, now);  // the gate's card over it, in the arena
+                return;
             }
             switch (game.ChallengePhase)
             {
-                case RoomPhase.Portal:
-                    DrawPortalLabel(acc, now);
-                    break;
                 case RoomPhase.Intro:
                     DrawRoomTitle(acc, now);
                     break;
@@ -381,26 +435,51 @@ namespace Arena
             }
         }
 
-        /// Over the portal: what's on the other side, who's in, and how long it stays open.
+        /// Over the gate: what's on the other side and what it's doing (locked, open, counting down, a challenge on).
         void DrawPortalLabel(Color acc, float now)
         {
+            var phase = game.ChallengePhase;
             V2 at = ToUi(game.PortalPos);
-            int alive = 0, inside = 0;
+            int inside = 0;
             foreach (var p in game.Players.Values)
-                if (!p.Downed)
-                {
-                    alive++;
-                    if (p.Disp.DistanceTo(game.PortalPos) < Challenges.PortalR)
-                        inside++;
-                }
+                if (!p.Downed && p.Disp.DistanceTo(game.PortalPos) < Challenges.PortalR)
+                    inside++;
+            string head = "DATA GATE", sub;
+            Color ink = acc, subInk = CrtStyle.Muted;
+            switch (phase)
+            {
+                case RoomPhase.Locked:
+                    head = "DATA GATE  ·  LOCKED";
+                    ink = Color.Lerp(acc, new Color(0.6f, 0.63f, 0.7f), 0.6f);
+                    sub = "Opens when the wave is cleared";
+                    break;
+                case RoomPhase.Portal:
+                    sub = "Step in to start  ·  gone when the next wave starts";
+                    break;
+                case RoomPhase.Gathering:
+                    sub = "Through in " + Mathf.CeilToInt(Mathf.Max(0f, game.RoomT)) + "  ·  " + inside + " in  ·  step in to join";
+                    subInk = Color.white;
+                    break;
+                case RoomPhase.Intro:
+                case RoomPhase.Active:
+                    head = "DATA GATE  ·  CHALLENGE ON";
+                    sub = game.RoomIn.Count + " inside  ·  step in to join the fight";
+                    subInk = Color.white;
+                    break;
+                default:
+                    head = "DATA GATE  ·  CLOSING";
+                    sub = "The challenge is over";
+                    break;
+            }
+            float pulse = phase == RoomPhase.Gathering && MathX.Fmod(game.RoomT, 1f) > 0.8f ? 1f : 0f;
             float y = at.Y - Challenges.PortalR * UiWorldScale - 78f;
-            var card = new Rect(at.X - 130f, y, 260f, 58f);
-            DkHud(card, acc);
-            Ui.Label(new Rect(card.x, card.y + 5f, card.width, 14f), "DATA GATE", 10, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter, true);
-            DkTitle(new Rect(card.x, card.y + 18f, card.width, 24f), Challenges.Name(game.ChallengeNow).ToUpperInvariant(), 18, acc, TextAnchor.MiddleCenter);
-            string sub = alive > 1 ? inside + " of " + alive + " in  ·  closes in " + Mathf.CeilToInt(Mathf.Max(0f, game.RoomT)) + " s"
-                : "Step in  ·  closes in " + Mathf.CeilToInt(Mathf.Max(0f, game.RoomT)) + " s";
-            Ui.Label(new Rect(card.x, card.y + 40f, card.width, 14f), sub, 11, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
+            var card = new Rect(at.X - 150f, y, 300f, 58f);
+            DkHud(card, ink);
+            if (pulse > 0f)
+                Ui.Fill(card, new Color(ink.r, ink.g, ink.b, 0.12f));
+            Ui.Label(new Rect(card.x, card.y + 5f, card.width, 14f), head, 10, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter, true);
+            DkTitle(new Rect(card.x, card.y + 18f, card.width, 24f), Challenges.Name(game.ChallengeNow).ToUpperInvariant(), 18, ink, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(card.x, card.y + 40f, card.width, 14f), sub, 11, subInk, TextAnchor.MiddleCenter, true);
         }
 
         /// Entering: the challenge's name, big, and what it takes, with a countdown.
@@ -416,7 +495,7 @@ namespace Arena
             Ui.Alpha = a;
             Ui.Label(new Rect(0f, H / 2f - 108f, W, 20f), "DATA GATE", 14, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleCenter, true);
             DkTitle(new Rect(W / 2f - 400f * s, H / 2f - 90f - 6f * s, 800f * s, 70f * s), Challenges.Name(game.ChallengeNow).ToUpperInvariant(), Mathf.RoundToInt(54f * s), acc, TextAnchor.MiddleCenter);
-            Ui.Label(new Rect(0f, H / 2f - 14f, W, 22f), Challenges.Goal(game.ChallengeNow, game.Players.Count), 17, new Color(0.9f, 0.92f, 1f), TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(0f, H / 2f - 14f, W, 22f), Challenges.Goal(game.ChallengeNow, game.RoomIn.Count), 17, new Color(0.9f, 0.92f, 1f), TextAnchor.MiddleCenter, true);
             int count = Mathf.CeilToInt(Mathf.Max(0f, game.RoomT));
             if (count > 0)
                 Ui.Label(new Rect(0f, H / 2f + 14f, W, 22f), "Starts in " + count, 13, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
@@ -463,7 +542,7 @@ namespace Arena
                     foreach (var e in EnemiesOf(EnemyType.Shadow))
                         if (e.Type == EnemyType.Shadow)
                             left++;
-                    frac = game.Players.Count > 0 ? 1f - (float)left / game.Players.Count : 0f;
+                    frac = game.RoomIn.Count > 0 ? 1f - (float)left / game.RoomIn.Count : 0f;
                     line = left == 1 ? "1 shadow left" : left + " shadows left";
                     break;
                 }

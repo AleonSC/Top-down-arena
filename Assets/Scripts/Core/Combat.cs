@@ -475,6 +475,8 @@ namespace Arena
                 bool gone = b.Pos.X < lo.X || b.Pos.Y < lo.Y || b.Pos.X > hi.X || b.Pos.Y > hi.Y;
                 if (cells && gone && CellSlotAt(b.Pos, 0f) >= 0)
                     gone = false;  // inside a Holding Cell's bars
+                if (gone && InPocket(b.Pos))
+                    gone = b.Pos.X < Challenges.PocketMin.X - margin.X || b.Pos.Y < Challenges.PocketMin.Y - margin.Y || b.Pos.X > Challenges.PocketMax.X + margin.X || b.Pos.Y > Challenges.PocketMax.Y + margin.Y;  // in a challenge's pocket arena (Challenges.cs)
                 if (b.Life <= 0f || gone)
                 {
                     scratchIds.Add(b.Id);

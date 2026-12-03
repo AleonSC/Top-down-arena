@@ -94,8 +94,9 @@ namespace Arena
             return null;
         }
 
-        /// Locked in a cell (not on the way out): out of the fight, so enemies in the arena leave them be.
-        public bool Jailed(Player p) => p != null && !p.Downed && InCellZone(p.Pos);
+        /// Locked in a cell (not on the way out), or outside the pocket arena while a challenge is on there (Challenges.cs):
+        /// out of the fight, so enemies leave them be.
+        public bool Jailed(Player p) => p != null && !p.Downed && (InCellZone(p.Pos) || Benched(p));
 
         /// Nobody left fighting in the arena: the fight holds still until someone comes back (solo, or everyone netted).
         public bool ArenaHeld

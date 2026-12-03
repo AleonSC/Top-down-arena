@@ -111,6 +111,8 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **rule room** | a room whose ground has a path's rule (was "Floor room") | `RoomToken.Floor` |
 | **floor** | only the ground surface (patches, coins on the floor) | |
 | **map** | only the Paths and relic node map | `MapNode`, `NodeKind` |
+| **Data Gate** | the challenge's gate on the ground: locked through its wave, open in the break (never "portal", which is a spawn portal) | `Challenges.cs`, `RoomPhase` |
+| **pocket arena** | the copy of the arena, far off the map, where a Data Gate's challenge is fought | `Challenges.PocketMin`, `Game.InPocket` |
 
 ## Building on the grid
 
