@@ -13,9 +13,9 @@ static partial class Program
         Action<Game> roll = gg => typeof(Game).GetMethod("RollMysteryDoors", flags).Invoke(gg, null);
         Action<Game> tick = gg => typeof(Game).GetMethod("TickMysteryDoors", flags).Invoke(gg, null);
 
-        // The roll: 1 or 2 new doors, both counts seen.
+        // The roll: 2 or 3 new doors, both counts seen.
         var counts = Enumerable.Range(1, 200).Select(sd => Mystery.NewDoors(sd, 7)).ToList();
-        Check(counts.All(c => c == 1 || c == 2) && counts.Contains(1) && counts.Contains(2), "a cleared wave rolls 1 or 2 new doors (seeded)");
+        Check(counts.All(c => c == 2 || c == 3) && counts.Contains(2) && counts.Contains(3), "a cleared wave rolls 2 or 3 new doors (seeded)");
         Check(Mystery.PriceForCells(1) == 9 && Mystery.PriceForCells(4) == 24, "a door costs by the cells behind it: 9 for one, 24 for four");
 
         string why = null;
@@ -37,7 +37,7 @@ static partial class Program
         PollBoth(host, client);
         var w0 = g.CurrentWorld;
         int n0 = g.MysteryDoors.Count;
-        Check(n0 >= 1 && n0 <= 2, "the first roll puts 1-2 sealed doors on the map (" + n0 + ")");
+        Check(n0 >= 1 && n0 <= Mystery.Cap, "the first roll puts up to " + Mystery.Cap + " sealed doors on the map (" + n0 + ")");
         bool onWall = g.MysteryDoors.All(d => w0.Areas.Any(ar => ar.Contains(d.Pos, 2f)) && !w0.Doors.Any(x => x.Pos.CloserThan(d.Pos, 2f)));
         Check(onWall, "each sits on an existing room's wall, where no door is yet");
         Check(cg.MysteryDoors.Count == n0 && cg.MysteryDoors.Zip(g.MysteryDoors, (u, v) => u.X == v.X && u.Y == v.Y && u.Price == v.Price && u.Tier == v.Tier).All(x => x), "the friend gets the same doors, prices and tiers");
@@ -550,6 +550,22 @@ static partial class Program
             hp.Hp = hp.MaxHp;
             Run(s, dt, 12f, () => g.MysteryDoorsOpened > opened3, hold);
             Check(waited && g.MysteryDoorsOpened > opened3 && g.MysteryOpenedByTier[2] > 0, "alone on its feet a bot leaves a tier III door shut; with its teammate up it opens one (" + g.MysteryOpenedByTier[2] + " tier III)");
+        }
+
+        // The build round open (owner Dec 3): a bot buys a door from the build map, wherever it stands.
+        {
+            if (g.MysteryDoors.Count == 0) { g.Wave++; typeof(Game).GetMethod("RollMysteryDoors", flags).Invoke(g, null); Run(s, dt, 0.5f, null, hold); }
+            for (int di = 0; di < g.MysteryDoors.Count; di++) { var td = g.MysteryDoors[di]; td.Tier = MysteryTier.I; g.MysteryDoors[di] = td; }
+            var far = g.MysteryDoors[0];
+            hp.Pos = hp.Disp = g.CurrentWorld.Areas[0].Mid;
+            float away = hp.Pos.DistanceTo(far.Pos);
+            foreach (var p in new[] { hp, fp, cme }) p.Vectors = 200;
+            g.ExpandOpen = true;
+            int openedB = g.MysteryDoorsOpened;
+            Action holdOpen = () => { hold(); g.ExpandOpen = true; };
+            Run(s, dt, 2f, () => g.MysteryDoorsOpened > openedB, holdOpen);
+            g.ExpandOpen = false;
+            Check(g.MysteryDoorsOpened > openedB && away > Mystery.UseRange, "with the build round open a bot buys a door from the build map, " + away.ToString("0") + " px away");
         }
     }
 }
