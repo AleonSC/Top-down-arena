@@ -42,6 +42,18 @@ namespace Arena
                 if (k > 0)
                     Arc(elbow + (fist - elbow) * 0.75f, r * 0.2f, 2.4f, RioterChain, 24);  // a cuff, its other half gone
             }
+            if (Game.ThugArmored(e))
+            {   // braced for its charge: steel pads on the shoulders and a cold sheen round it (ThugPunch.cs)
+                float sheen = 0.5f + 0.5f * Mathf.Sin(t * 8f + e.Id);
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    V2 pad = pos + s * (k * r * 0.88f) - f * r * 0.05f;
+                    Oval(pad, r * 0.36f + 1.4f, r * 0.26f + 1.4f, e.Facing, RioterInk);
+                    Oval(pad, r * 0.36f, r * 0.26f, e.Facing, ThugPlate);
+                    Cap(pad - f * r * 0.15f + s * (k * r * 0.05f), pad + f * r * 0.15f + s * (k * r * 0.05f), 1.4f, Rgba.White.WithAlpha(0.35f + 0.4f * sheen));
+                }
+                Arc(pos, r * 1.3f, 2.2f, ThugPlate.WithAlpha(0.35f + 0.35f * sheen), 28);
+            }
             RioterHead(pos + f * r * 0.4f, r * 0.3f, f, new Rgba(0.55f, 0.42f, 0.34f, 0.6f));  // shaved
             Cap(pos + f * r * 0.62f - s * r * 0.18f, pos + f * r * 0.62f + s * r * 0.18f, 2.4f, RioterInk);  // the brow
         }
@@ -57,6 +69,11 @@ namespace Arena
                 if (e.Type != EnemyType.Thug || e.LarderStage == Game.LarderIdle || game.IsSpawning(e))
                     continue;
                 V2 pos = e.Disp;
+                if (e.LarderStage >= Game.ThugAiming)
+                {
+                    DrawThugCharge(e, pos, t);
+                    continue;
+                }
                 float half = Game.PunchHalf, R = Game.PunchReach, jab = Game.PunchJabT(e);
                 if (jab < 0f)
                 {
@@ -73,6 +90,47 @@ namespace Arena
                     Arc(pos, R, 4f, Rgba.White.WithAlpha(0.9f * (1f - jab)), 12, e.Facing - half, half * 2f);
                 }
             }
+        }
+
+        static readonly Rgba ChargeGhost = new Rgba(0.78f, 0.86f, 1f), ChargeLockCol = new Rgba(1f, 0.32f, 0.2f), ThugPlate = new Rgba(0.62f, 0.68f, 0.78f);
+
+        /// A Thug's charge on the floor (ThugPunch.cs). Aiming: a pale ghost lane, flickering, its fill running out from the
+        /// Thug to the tip as it builds, swinging after you. Locked: the lane turns solid red with chevrons racing along it
+        /// and a cross at the tip. Rushing: the lane fades behind it, with after-images of its body.
+        void DrawThugCharge(Enemy e, V2 pos, float t)
+        {
+            V2.Axes(e.Facing, out V2 f, out V2 side);
+            float r = e.Radius, len = Game.ChargeLen + r, half = r * 0.9f;
+            if (e.LarderStage == Game.ThugRushStage)
+            {
+                for (int k = 1; k <= 4; k++)
+                    Circle(pos - f * (k * 16f), r * (1f - k * 0.14f), ThugPlate.WithAlpha(0.26f / k), 20);
+                return;
+            }
+            bool locked = e.LarderStage == Game.ThugLocked;
+            float b = Game.ChargeBuildT(e), flick = 0.5f + 0.5f * Mathf.Sin(t * (locked ? 34f : 12f) + e.Id);
+            Rgba col = locked ? ChargeLockCol : ChargeGhost;
+            V2 tip = pos + f * len;
+            Line(pos, tip, half * 2f, col.WithAlpha(locked ? 0.14f + 0.08f * flick : 0.05f + 0.03f * flick));  // the whole lane, faint
+            Line(pos, pos + f * (len * b), half * 2f, col.WithAlpha(locked ? 0.16f : 0.06f + 0.1f * b));  // its fill, building out
+            for (int k = -1; k <= 1; k += 2)
+                if (locked)
+                    Line(pos + side * (k * half), tip + side * (k * half), 2.2f, col.WithAlpha(0.85f));
+                else
+                    DashedLine(pos + side * (k * half), tip + side * (k * half), 1.6f, col.WithAlpha(0.25f + 0.45f * b));
+            if (locked)
+            {
+                float run = (t * 3f) % 1f;  // chevrons racing out along it
+                for (int k = 0; k < 4; k++)
+                {
+                    V2 c = pos + f * (len * ((k + run) / 4f));
+                    Line(c - side * 11f - f * 9f, c, 3f, col.WithAlpha(0.7f));
+                    Line(c + side * 11f - f * 9f, c, 3f, col.WithAlpha(0.7f));
+                }
+            }
+            float x = 9f + 3f * b;  // where it ends: a cross, ghostly until it locks
+            Line(tip - side * x - f * x, tip + side * x + f * x, 2.4f, col.WithAlpha(locked ? 0.9f : 0.3f + 0.4f * b));
+            Line(tip + side * x - f * x, tip - side * x + f * x, 2.4f, col.WithAlpha(locked ? 0.9f : 0.3f + 0.4f * b));
         }
 
         /// A bare arm (a tank top), with a blue tattoo on the upper arm if asked.

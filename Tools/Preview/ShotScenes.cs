@@ -534,6 +534,22 @@ static partial class Shot {
         en.LarderStage = tstages[i]; en.LarderT = tleft[i]; en.Traits = 0;
       }
     }
+    if (Environment.GetEnvironmentVariable("THUGCHARGE") != null) {
+      // THUGCHARGE=1: the Thug's charge (ThugPunch.cs, PrisonLook.cs DrawThugCharge): its ghost line early and late in the
+      // build-up, locked, and the rush, left to right; mode hud with KNIGHT=1 ZOOM=1.2 (THUGCHARGE=2 ZOOM=2.6: a close-up).
+      var cgm = host.Game; cgm.Bot = false; cgm.Enemies.Clear(); cgm.Bullets.Clear();
+      me.Pos = me.Disp = new V2(800f, Environment.GetEnvironmentVariable("THUGCHARGE") == "2" ? 600f : 330f); me.InvulnT = 1f; me.Aim = MathX.Pi / 2f;  // (2: the camera on them, for a close-up)
+      foreach (var pl in cgm.Players.Values) if (pl != me) pl.Pos = pl.Disp = new V2(300f, 100f);
+      var cspawn = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
+      var cstages = new[] { Game.ThugAiming, Game.ThugAiming, Game.ThugLocked, Game.ThugRushStage };
+      var cleft = new[] { Game.ChargeLock + Game.ChargeAim * 0.7f, Game.ChargeLock + Game.ChargeAim * 0.1f, Game.ChargeLock * 0.5f, 0.3f };
+      for (int i = 0; i < 4; i++) {
+        var at = new V2(800f + (i - 1.5f) * 140f, i == 3 ? 520f : 700f);
+        var en = (Enemy)cspawn.Invoke(cgm, new object[] { EnemyType.Thug, at, 0f, 0, false });
+        en.SpawnT = 0f; en.Pos = en.Disp = at; en.Facing = (me.Pos - at).Angle;
+        en.LarderStage = cstages[i]; en.LarderT = cleft[i]; en.Traits = 0;
+      }
+    }
     if (Environment.GetEnvironmentVariable("RALLY") != null) {
       // RALLY=1: a Guard with Rioters round it (amber rally ring), a lone Rioter at each end; bottle Rioters carry a bottle,
       // one rcocked to throw, one bottle in flight. KNIGHT=1 ZOOM=2.2.
