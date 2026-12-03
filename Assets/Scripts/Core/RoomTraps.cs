@@ -666,6 +666,8 @@ namespace Arena
                     roomTrapKey = key;
                     roomTrapWorld = world;
                     roomTrapList = RoomTraps.For(Expanded);
+                    if (world != null && world.Core != CoreLayoutId.None)
+                        roomTrapList.AddRange(CoreLayouts.Traps(world.Core));  // the core plan's set traps (Grid Core editor)
                     for (int i = roomTrapList.Count - 1; i >= 0; i--)  // a map turret sits in its wall, or isn't there (no wall: an open side or a door)
                     {
                         var tr = roomTrapList[i];
