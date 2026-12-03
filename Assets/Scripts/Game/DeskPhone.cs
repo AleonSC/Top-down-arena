@@ -129,6 +129,7 @@ namespace Arena
 
         void ApplyDeskHue()
         {
+            ApplyDeskLedGlow();  // the slot and keyboard (DeskLedGlow.cs)
             foreach (var l in deskGlowLights)
                 if (l != null)
                     l.color = GlowCyan;
@@ -157,7 +158,7 @@ namespace Arena
                 Ui.Fill(new Rect(0f, 0f, W, H), new Color(0f, 0f, 0f, 0.35f));
             DkPanel(r);
             DkTitle(new Rect(r.x + 18f, r.y + 14f, r.width - 36f, 16f), "LED COLOUR", 12);
-            Ui.Label(new Rect(r.x + 18f, r.y + 34f, r.width - 36f, 16f), "SERVERS  ·  DESK  ·  LIGHT BAR", 10, CrtStyle.Ink.WithAlpha(0.7f), TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(r.x + 18f, r.y + 34f, r.width - 36f, 16f), "SERVERS  ·  DESK  ·  DRIVE  ·  KEYS", 10, CrtStyle.Ink.WithAlpha(0.7f), TextAnchor.MiddleLeft, true);
             var c = new V2(r.center.x, r.y + 196f);
             const float R1 = 128f, R0 = 88f;
             if (BeginUiGl())
