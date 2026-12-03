@@ -74,12 +74,14 @@ namespace Arena
             BeginLeanFrame();    // the camera lean: the arena slides, the backdrop doesn't (CameraLean.cs)
             ViewBeginWorld();      // a projected view (first person): the arena drawn through its camera from here (Views/ViewMode.cs)
             FillArenaBackdrop(new Rgba(0.05f, 0.06f, 0.09f, ArenaBgDim));
+            DrawDressBackdrop(t);  // floor dressing 6: the city below, past the floor's edge (FloorDressLook.cs)
             bool infected = ZombieArena;  // Zombie Infection: the arena goes dark green (ZombieLook.cs)
             if (infected)
                 FillRect(0, 0, AW, AH, ZombieFloor);
             DrawPathArena(t);  // a divergent path's floor (PathsUi.cs)
             DrawRoomFloor(t);  // a challenge room's ground (ChallengeLook.cs)
             WallInk();  // the coming boss's colour for the floor, walls and crates (LayoutLook.cs)
+            DrawDressUnder(t);  // floor dressing 3: machinery under the floor (FloorDressLook.cs)
             var grid = infected ? ZombieGrid : new Rgba(1f, 1f, 1f).Mix(Ink, 0.75f).WithAlpha((0.035f + FloorTintAmt * 0.5f) * FloorGridAmt);
             if (game.RoomsOn)
                 DrawRoomsFloor(grid);  // the side rooms and hallways: the grid across the whole world (RoomsLook.cs)
@@ -93,6 +95,7 @@ namespace Arena
                 Line(new V2(2, 2), new V2(2, AH - 2), 3f, border);
                 Line(new V2(AW - 2, 2), new V2(AW - 2, AH - 2), 3f, border);
             }
+            DrawDressFloor(t);  // floor dressing 1, 2, 5: paint, fixtures, light pools (FloorDressLook.cs)
             DrawMapFold();  // the Campaign's map reset: the old rooms fold into the hub (MapResetLook.cs)
             DrawLabHeat();  // the Boss Lab's heatmap on the floor (BossLabLook.cs)
 
