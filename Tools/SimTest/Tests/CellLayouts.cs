@@ -457,6 +457,36 @@ static partial class Program
         Check(cells && round && cores && hubs, "SAVE writes into the code: a cell layout line (every field) replaces its entry, an unknown name stays in the file, every layout folds back the same, core pieces and hub plans too ("
             + cells + "/" + round + "/" + cores + "/" + hubs + ")");
 
+        // Faction role spawns (FactionRoles.cs): every faction has a member for each role (Basic its first), and a role spot saves,
+        // loads and folds into the code by its role.
+        var factions = Approaches.All.Concat(new[] { BasicFaction.Def }).ToList();
+        var roleBad = new List<string>();
+        foreach (var fd in factions)
+        {
+            var row = FactionRoles.RowOf(fd);
+            if (row == null || row.Length != FactionRoles.Count || row.Distinct().Count() != row.Length)
+            {
+                roleBad.Add(fd.Boss + ": no full row");
+                continue;
+            }
+            for (int r = 0; r < FactionRoles.Count; r++)
+                if (!fd.Members.Any(m => m.Type == row[r]))
+                    roleBad.Add(fd.Boss + "." + (FactionRole)r + " " + row[r] + " isn't a member");
+            if (FactionRoles.Of(fd, FactionRole.Basic) != fd.Members[0].Type || row[0] != fd.Members[0].Type)
+                roleBad.Add(fd.Boss + ": Basic isn't its first member");
+        }
+        var roleLay = CellLayoutEdits.Clone(CellLayouts.All[1]);
+        roleLay.Spawns = new[] { SetSpawn.RoleAt(FactionRole.Lobber, 300, 500, 2), SetSpawn.BasicAt(125, 75, 1) };
+        string roleLine = CellLayoutEdits.Line(roleLay);
+        var roleBack = CellLayoutEdits.SplitSpawns(roleLine.Split('\t')[8]);
+        string roleEntry = LayoutFold.CellEntry(roleLine.Split('\t'));
+        bool roleSaves = roleLine.Contains("FactionLobber:300,500,2") && roleLine.Contains("Basic:125,75,1") && roleBack.Length == 2 && roleBack[0].Basic
+            && roleBack[0].Role == FactionRole.Lobber && roleBack[0].Count == 2 && roleBack[1].Basic && roleBack[1].Role == FactionRole.Basic
+            && roleEntry.Contains("SRole(FactionRole.Lobber, 300, 500, 2)") && roleEntry.Contains("SBasic(125, 75, 1)")
+            && CellLayoutEdits.SplitSpawns("FactionNope:1,1,1;FactionBasic:1,1,1").Length == 0;  // (an unknown role is left out; Basic saves only as Basic)
+        Check(roleBad.Count == 0 && roleSaves, "faction role spawns: every faction has a member for each of the 8 roles, Basic its first, and a role spot saves, loads and folds by its role ("
+            + string.Join("; ", roleBad.Take(4)) + " " + roleSaves + ")");
+
         // The Dec 2 2026 audit's editor fixes.
         // The real CellLayouts.cs and CoreLayouts.cs: every layout's own line folds back byte for byte (hand comments kept).
         string realCells = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Replace("\r\n", "\n");

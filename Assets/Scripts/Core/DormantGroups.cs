@@ -124,15 +124,14 @@ namespace Arena
                         var set = CellLayouts.TurnedOf(plan).Spawns;
                         if (set.Length == 0)
                             continue;
-                        EnemyType basic = MysteryPackType();  // (a `Basic` spot: the faction's basic enemy as the room is built)
                         cells.Add(CellLayouts.CellKey(cx, cy));
-                        foreach (var s in set)
+                        foreach (var s in set)  // (a faction spot, `Basic`: the faction's enemy of its role as the room is built)
                         {
                             V2 mid = CellLayouts.ToWorld(o, s.X, s.Y);  // (design frame to the cell)
                             int n = Math.Max(1, s.Count);
                             for (int k = 0; k < n; k++)
                             {
-                                var e = SpawnEnemyAt(s.Basic ? basic : s.Type, CellLayouts.Clear(DormantGroups.Spot(mid, k, n), mid, plans), 0f, 0);
+                                var e = SpawnEnemyAt(s.Basic ? FactionRoleType(s.Role) : s.Type, CellLayouts.Clear(DormantGroups.Spot(mid, k, n), mid, plans), 0f, 0);
                                 e.Dormant = true;
                                 e.Facing = (float)(roll.Float() * MathX.Tau);
                             }

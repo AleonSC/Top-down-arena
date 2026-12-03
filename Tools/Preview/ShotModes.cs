@@ -747,6 +747,17 @@ static partial class Shot {
         var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
         typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
       }
+      if (Environment.GetEnvironmentVariable("CEDENEMY") != null) typeof(ArenaApp).GetField("cedEnemy", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDENEMY")));  // the ENEMY tool's kind (0-7: the faction roles)
+      if (Environment.GetEnvironmentVariable("CEDROLES") == "1")  // a faction spawn of every role on the layout (FactionRoles.cs), plus one set kind
+      {
+        var work = (CellLayout[])typeof(ArenaApp).GetField("cedWork", f2).GetValue(app) ?? new CellLayout[CellLayouts.All.Length];
+        var lay = work[ci] ?? CellLayoutEdits.Clone(CellLayouts.All[ci]);
+        var sp = new System.Collections.Generic.List<SetSpawn>();
+        for (int r = 0; r < FactionRoles.Count; r++) sp.Add(SetSpawn.RoleAt((FactionRole)r, 125 + (r % 4) * 117, r < 4 ? 175 : 425, 1 + r % 3));
+        sp.Add(new SetSpawn(EnemyType.Brute, 300, 300, 2));
+        lay.Spawns = sp.ToArray(); work[ci] = lay;
+        typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
+      }
       if (Environment.GetEnvironmentVariable("CEDROLL") != null)  // a ROLL (CEDROLL=<seed>[,density,roomlike 0/1,pits 0/1]) in place of the layout
       {
         var a = (Environment.GetEnvironmentVariable("CEDROLL") + ",1,0,1").Split(',');
