@@ -251,6 +251,31 @@ static partial class Program
         noPicks();
         hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
 
+        // The Gatekeeper with a late join: sized for the host alone, it grows to a duo's, its damage kept in proportion.
+        g.State = MatchState.Intermission;
+        g.StateTimer = 30f;
+        g.DevOpenPortal(ChallengeKind.MiniBoss);
+        hostAt = g.PortalPos;
+        Run(s, dt, Challenges.GatherTime + 2f, () => g.InRoom, () => { noPicks(); hold(); });
+        hostAt = inPocketA;
+        Run(s, dt, 3f, () => g.RoomActive, hold);
+        var soloGk = g.Enemies.Values.FirstOrDefault(e => e.Type == EnemyType.Gatekeeper);
+        float duoHp = g.SpawnHp(EnemyType.Gatekeeper, g.Wave), soloGkMax = soloGk != null ? soloGk.MaxHp : 0f;
+        if (soloGk != null) soloGk.Hp = soloGk.MaxHp * 0.5f;
+        friendAt = g.PortalPos;
+        Run(s, dt, 1.5f, () => g.RoomIn.Count == 2, () => { noPicks(); hold(); if (soloGk != null) soloGk.Hp = Math.Max(soloGk.Hp, 1f); });
+        friendAt = inPocketB;
+        Run(s, dt, 0.3f, null, hold);
+        bool gkSolo = soloGk != null && soloGkMax < duoHp * 0.99f, gkDuo = soloGk != null && Math.Abs(soloGk.MaxHp - duoHp) < duoHp * 0.01f && soloGk.Hp > soloGk.MaxHp * 0.4f && soloGk.Hp <= soloGk.MaxHp * 0.5f;
+        Console.WriteLine("  Gatekeeper: alone {0:0} hp, a duo's {1:0}; after the late join {2:0} of {3:0}", soloGkMax, duoHp, soloGk?.Hp ?? 0f, soloGk?.MaxHp ?? 0f);
+        Check(gkSolo && gkDuo, "The Gatekeeper: sized for those who went in, and a late join grows it to their party's size (half health stays half)");
+        if (soloGk != null) soloGk.Hp = 0f;
+        Run(s, dt, 2f, () => g.ChallengePhase == RoomPhase.Won, hold);
+        hostAt = g.AltarPos;
+        Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) hold(); });
+        noPicks();
+        hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
+
         // The Gatekeeper: it fights (shots, and its charge), it can be beaten.
         Check(enter(ChallengeKind.MiniBoss), "The Gatekeeper: in the room");
         Run(s, dt, 2.5f, () => g.RoomActive, hold);

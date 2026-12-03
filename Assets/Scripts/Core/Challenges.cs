@@ -369,7 +369,7 @@ namespace Arena
         }
 
         /// Host: one more player through the gate, landing beside the others (round the crystal, or in a line below the
-        /// middle). `late`: after the countdown, into the fight (a Kill Rush's goal and the crystal's health grow by a player's share; a Mirror Match
+        /// middle). `late`: after the countdown, into the fight (a Kill Rush's goal, the crystal's health and the Gatekeeper's grow by a player's share; a Mirror Match
         /// makes their shadow at once).
         void JoinRoom(Player p, bool late)
         {
@@ -390,6 +390,16 @@ namespace Arena
                 float more = Challenges.CrystalHpBase * Challenges.CrystalHpPerPlayer;  // and the crystal gets their share, its damage kept
                 CrystalMax += more;
                 CrystalHp += more;
+            }
+            if (ChallengeNow == ChallengeKind.MiniBoss && RoomActive)
+            {
+                float k = PartyHpScale(true, RoomIn.Count) / PartyHpScale(true, RoomIn.Count - 1);  // and the Gatekeeper grows to their party's size, its damage taken kept in proportion
+                foreach (var e in Enemies.Values)
+                    if (e.Type == EnemyType.Gatekeeper)
+                    {
+                        e.MaxHp *= k;
+                        e.Hp *= k;
+                    }
             }
             if (ChallengeNow == ChallengeKind.Mirror && RoomActive)
                 SpawnShadow(p, at);
@@ -433,8 +443,12 @@ namespace Arena
             switch (ChallengeNow)
             {
                 case ChallengeKind.MiniBoss:
-                    SpawnEnemyAt(EnemyType.Gatekeeper, top, 1.2f, 0).T2 = 2.5f;
+                {
+                    var gk = SpawnEnemyAt(EnemyType.Gatekeeper, top, 1.2f, 0);
+                    gk.T2 = 2.5f;
+                    gk.MaxHp = gk.Hp = gk.MaxHp * PartyHpScale(true, RoomIn.Count) / PartyHpScale(true);  // sized for those who went in, not the whole party
                     break;
+                }
                 case ChallengeKind.Mirror:
                     foreach (var p in Players.Values)
                         if (!p.Downed && InChallenge(p))
