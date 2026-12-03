@@ -15,6 +15,7 @@ static partial class Program
         // Pretend the host did the work this wave: more kills and damage than the client.
         g.Players[1].Run.Kills += 10; g.Players[1].Run.DamageDealt += 500f;
         g.Players[2].Run.Kills += 3; g.Players[2].Run.DamageDealt += 100f;
+        g.Players[1].Run.VectorsGot += 30; g.Players[1].Run.EliteKills += 2; g.Players[1].Level += 1;  // (the report's spoils: vectors earned, elites, a level)
         Run(s, dt, 60, () => g.State == MatchState.Intermission, () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; });
         Check(g.State == MatchState.Intermission, "the wave is cleared");
         Run(s, dt, 0.5f);
@@ -25,6 +26,15 @@ static partial class Program
         Check((l1.Awards & WaveAward.MostKills) != 0 && (l1.Awards & WaveAward.MostDamage) != 0 && (l2.Awards & (WaveAward.MostKills | WaveAward.MostDamage)) == 0,
             "the player with the most kills and damage gets those awards, and the other doesn't");
         Check(c.WaveReport != null && c.WaveReport.Wave == rep.Wave && c.WaveReport.For(1).Awards == l1.Awards, "the client gets the same summary and awards");
+        Check(l1.Vectors >= 30 && l1.Elites == 2 && l1.Levels >= 1, "the host's line has this wave's vectors, elites and levels: " + l1.Vectors + "/" + l1.Elites + "/" + l1.Levels);
+        int byType = rep.Kinds.Sum(k => k.Count);
+        bool sorted = true;
+        for (int i = 1; i < rep.Kinds.Count; i++)
+            sorted &= rep.Kinds[i - 1].Count >= rep.Kinds[i].Count;
+        Check(sorted && byType <= rep.Lines.Sum(l => l.Kills), "the kills by type are most first and no more than the kills: " + byType + " in " + rep.Kinds.Count + " types");
+        var cl = c.WaveReport.For(1);
+        Check(cl.Vectors == l1.Vectors && cl.Elites == l1.Elites && cl.Levels == l1.Levels && c.WaveReport.Chests == rep.Chests && c.WaveReport.Kinds.Count == rep.Kinds.Count,
+            "the client gets the same vectors, elites, levels, chests and kills by type");
         Check(!g.Players[1].Ready && !g.Players[2].Ready, "nobody is ready as a break begins");
 
         // Everyone on auto-ready (the default): the break runs on its usual countdown.

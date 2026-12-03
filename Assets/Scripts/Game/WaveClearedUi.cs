@@ -234,6 +234,8 @@ namespace Arena
                     WcTile(TRect("wc.tile.time", x, y, 646f, 16f, 130f, 50f), FormatClear(rep.ClearTime), TText("wc.text.cleartime", "CLEAR TIME"), calm);
                     WcTile(TRect("wc.tile.score", x, y, 786f, 16f, 132f, 50f), "+" + rep.ScoreGain, TText("wc.text.score", "SCORE"), calm);
                 }
+                if (TShow("wc.show.spoils"))
+                    DrawWcSpoils(x, y, rep, calm);
                 DrawWcTally(x, y, rep, calm, marks);  // (no side panel: Build is on the card and the chip, the next wave on the card; owner, Dec 2)
             }
             else
@@ -393,6 +395,59 @@ namespace Arena
                 WcOpenBuild();
         }
 
+        /// Results' right column under the clear time and score: your vectors earned, the chests opened and your elite kills as tiles,
+        /// then the squad's kills by enemy type (job glyph, name, a bar against the most killed, the count), most first.
+        void DrawWcSpoils(float x, float y, WaveSummary rep, bool calm)
+        {
+            var mine = rep.For(game.MyId) ?? new WaveLine();
+            var tr = TRect("wc.spoils.tiles", x, y, 646f, 76f, 272f, 50f);
+            float gap = 7f, tw = (tr.width - 2f * gap) / 3f;
+            WcTile(new Rect(tr.x, tr.y, tw, tr.height), "+" + mine.Vectors, TText("wc.text.vectors", "VECTORS"), calm);
+            WcTile(new Rect(tr.x + tw + gap, tr.y, tw, tr.height), rep.Chests.ToString(), TText("wc.text.chests", "CHESTS"), calm);
+            WcTile(new Rect(tr.x + 2f * (tw + gap), tr.y, tw, tr.height), mine.Elites.ToString(), TText("wc.text.elites", "ELITES"), calm);
+
+            var r = TRect("wc.kills", x, y, 646f, 136f, 272f, 188f);
+            LobbyKit.Panel(r, false, false);
+            float px = r.x + 12f, py = r.y + 10f, w = r.width - 24f;
+            int total = 0;
+            foreach (var k in rep.Kinds)
+                total += k.Count;
+            LobbyKit.Heading(px, py - 10f, w, TText("wc.text.killshead", "Enemies down"), total > 0 ? total + " · " + rep.Kinds.Count + (rep.Kinds.Count == 1 ? " type" : " types") : null, calm, 13);
+            py += 26f;
+            if (rep.Kinds.Count == 0)
+            {
+                HudCrt(new Rect(px, py, w, 20f), "NOTHING KILLED", 18, CrtStyle.Dim);
+                return;
+            }
+            const float rowH = 20f;
+            int fit = Mathf.Max(1, Mathf.FloorToInt((r.yMax - 4f - py) / rowH));
+            int rows = rep.Kinds.Count > fit ? fit - 1 : rep.Kinds.Count;  // (the last row says how many more when they don't all fit)
+            int most = Mathf.Max(1, rep.Kinds[0].Count);
+            for (int i = 0; i < rows; i++)
+            {
+                var k = rep.Kinds[i];
+                var d = Defs.Get(k.Type);
+                int job = (int)Game.JobOf(k.Type);
+                Color jc = d.IsBoss ? CrtStyle.Gold : JobColors[job].ToColor();
+                var row = new Rect(px, py, w, rowH - 3f);
+                Ui.Fill(new Rect(row.x + 20f, row.y, (row.width - 20f) * k.Count / most, row.height), jc.WithAlpha(0.16f));  // a faint bar behind the name, against the most killed
+                Ui.Fill(new Rect(row.x + 20f, row.y, 2f, row.height), jc.WithAlpha(0.7f));
+                DrawJobGlyph(new Rect(row.x, row.y + 1f, 16f, 16f), (EnemyJob)job, jc);
+                float nw = row.width - 22f - 40f;
+                Ui.Label(new Rect(row.x + 27f, row.y, nw, row.height), LobbyKit.Truncate(d.Name, 13, nw), 13, Color.white, TextAnchor.MiddleLeft, true);
+                HudCrt(new Rect(row.xMax - 40f, row.y, 40f, row.height), "×" + k.Count, 19, d.IsBoss ? CrtStyle.Gold : CrtStyle.Ink, TextAnchor.MiddleRight);
+                py += rowH;
+            }
+            if (rows < rep.Kinds.Count)
+            {
+                int left = 0;
+                for (int i = rows; i < rep.Kinds.Count; i++)
+                    left += rep.Kinds[i].Count;
+                int types = rep.Kinds.Count - rows;
+                HudCrt(new Rect(px + 22f, py, w - 22f, rowH - 3f), "+" + types + (types == 1 ? " MORE TYPE" : " MORE TYPES") + "  ·  " + left + (left == 1 ? " KILL" : " KILLS"), 16, CrtStyle.Dim);
+            }
+        }
+
         static string FormatClear(float s) => Mathf.FloorToInt(s / 60f) + ":" + Mathf.FloorToInt(s % 60f).ToString("00");
 
         /// A number tile: the value big in gold, its name small under it, in a faint lit box.
@@ -482,7 +537,10 @@ namespace Arena
 
             // Awards: inverse-video tags (gold, or the ink for the healers' ones), left to right, as many as fit.
             float ax = x + WcColAwards;
-            foreach (var a in AwardList(TShow("wc.show.awards") ? line.Awards : WaveAward.None))
+            var awards = AwardList(TShow("wc.show.awards") ? line.Awards : WaveAward.None);
+            if (line.Levels > 0 && TShow("wc.show.levels"))
+                awards.Add(System.Tuple.Create(line.Levels == 1 ? "LEVEL UP" : "LEVEL +" + line.Levels, true));  // (blue, after the awards)
+            foreach (var a in awards)
             {
                 float w = WcTagWidth(a.Item1, 15) + 8f;
                 if (ax + w > limit)

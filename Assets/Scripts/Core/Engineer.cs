@@ -449,7 +449,10 @@ namespace Arena
                                 AddCoin(owner, Math.Min(5, left), at, 8f, 18f);
                     else
                         foreach (var q in Players.Values)
+                        {
                             q.Vectors += BreachPickups;
+                            q.Run.VectorsGot += BreachPickups;
+                        }
                     break;
                 default:
                     var ambush = AmbushPool();  // (the wave's own types: MysteryDoors.cs)
