@@ -83,10 +83,12 @@ namespace Arena
             var grid = infected ? ZombieGrid : new Rgba(1f, 1f, 1f).Mix(Ink, 0.75f).WithAlpha((0.035f + FloorTintAmt * 0.5f) * FloorGridAmt);
             if (game.RoomsOn)
                 DrawRoomsFloor(grid);  // the side rooms and hallways: the grid across the whole world (RoomsLook.cs)
+            else if (game.BossArenaOn)  // a boss's own arena: the grid across its box, on the world's 50 px lines (BossArenaGame.cs)
+                DrawFloorGrid(game.ArenaMin, game.ArenaMax, new V2(Mathf.Ceil(game.ArenaMin.X / FloorStep) * FloorStep, Mathf.Ceil(game.ArenaMin.Y / FloorStep) * FloorStep), grid);
             else  // the Pressure grid: bends round the players, ripples from blasts (FloorGridLook.cs)
                 DrawFloorGrid(V2.Zero, new V2(AW, AH), V2.Zero, grid);
             var border = infected ? ZombieBorder : new Rgba(0.3f, 0.35f, 0.5f, 0.6f);
-            if (!game.RoomsOn)  // (the rooms' walls stand where the border was)
+            if (!game.RoomsOn && !game.BossArenaOn)  // (the rooms' walls, or a boss arena's rim, stand where the border was)
             {
                 Line(new V2(2, 2), new V2(AW - 2, 2), 3f, border);
                 Line(new V2(2, AH - 2), new V2(AW - 2, AH - 2), 3f, border);

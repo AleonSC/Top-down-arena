@@ -146,7 +146,7 @@ namespace Arena
         /// Host: shock every standing room turret in the cone. True when one was in it.
         bool ShockRoomTurrets(V2 hand, float aim, float range, float full, float gap)
         {
-            if (!ExpandingOn && devTraps.Count == 0)
+            if (!TrapsLive)
                 return false;
             bool any = false;
             var traps = RoomTrapList;
@@ -288,7 +288,7 @@ namespace Arena
                         WeaponHurt(e, b.Pass, b.Owner);
                         Charge(e, b.Owner);  // Charged.cs
                     }
-                if (ExpandingOn || devTraps.Count > 0)
+                if (TrapsLive)
                 {
                     var traps = RoomTrapList;
                     for (int k = traps.Count - 1; k >= 0; k--)

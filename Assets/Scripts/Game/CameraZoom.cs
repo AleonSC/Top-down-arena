@@ -134,6 +134,19 @@ namespace Arena
                     camFocus = tour;  // the build map closed: the camera tours the rooms you placed (ArrivalTour.cs)
                 return;
             }
+            if (game.BossArenaOn && game.ArenaBeyondHub)
+            {
+                // A boss's arena bigger than the hub (BossArenaGame.cs): the camera follows you, held inside its box.
+                bool fresh = !camFollow;
+                camFollow = true;
+                V2 vh = ViewHalf(), lo = game.ArenaMin, hi = game.ArenaMax;
+                V2 want2 = new V2(lo.X + HoldInside(subject.X - lo.X, vh.X, hi.X - lo.X), lo.Y + HoldInside(subject.Y - lo.Y, vh.Y, hi.Y - lo.Y));
+                if (fresh || (want2 - camFocus).Length > 1600f)
+                    camFocus = want2;  // (just beamed in: a cut)
+                else
+                    camFocus += (want2 - camFocus) * Mathf.Min(1f, dt * RoomEase);
+                return;
+            }
             if (camFollow)
             {
                 camFollow = false;  // the rooms went (a boss wave): back to the hub view at once

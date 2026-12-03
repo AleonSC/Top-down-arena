@@ -140,7 +140,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 605;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 606;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -173,6 +173,8 @@ namespace Arena
                 }
                 foreach (var u in Upgrades.All)
                     mix(u.Name);
+                for (int i = 0; i < BossArenas.All.Length; i++)
+                    mix(BossArenaEdits.CodeLine(i));  // (the boss arenas as the code has them: two builds with different ones tell apart)
                 idsHash = (int)(h | 1);  // (never 0: 0 means not worked out yet)
                 return idsHash;
             }

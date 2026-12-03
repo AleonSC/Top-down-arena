@@ -121,6 +121,7 @@ namespace Arena
             LoadHubLayoutEdits();  // (HubEditorUi.cs)
             LoadRoomDesigns();     // (RoomDesignerUi.cs)
             LoadCoreLayoutEdits();  // (CoreEditorUi.cs)
+            LoadBossArenaEdits();   // (BossArenaEditorUi.cs)
             try { CellLayoutEdits.Load(CellEditPath); }
             catch (Exception e) { Debug.Log("Couldn't read " + CellEditPath + ": " + e.Message); }
         }
@@ -427,8 +428,8 @@ namespace Arena
             return new[] { x0, y0, w, h };
         }
 
-        int cedTab;  // 0 cells, 1 rooms (RoomDesignerUi.cs), 2 hunt hub (HubEditorUi.cs), 3 grid core (CoreEditorUi.cs)
-        static readonly string[] CedTabNames = { "CELLS", "ROOMS", "HUNT HUB", "GRID CORE" };
+        int cedTab;  // 0 cells, 1 rooms (RoomDesignerUi.cs), 2 hunt hub (HubEditorUi.cs), 3 grid core (CoreEditorUi.cs), 4 boss arenas (BossArenaEditorUi.cs)
+        static readonly string[] CedTabNames = { "CELLS", "ROOMS", "HUNT HUB", "GRID CORE", "BOSS ARENAS" };
         bool cedTested;  // layouts were applied by a test without SAVE
 
         void DrawCellEditor()
@@ -437,10 +438,11 @@ namespace Arena
             string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+C / V copy, paste  ·  Ctrl+S save"
                 : cedTab == 1 ? "Hand-made rooms per shape: click a slot to pick its cells. Each shape's YOURS share phases out the old roll.  ESC  CLOSE"
                 : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
-                : "Grid runs: the core's ten floor plans, each the whole room. Drag out walls, pits, plates and lasers, click the rest in, right click to remove.  ESC  CLOSE";
+                : cedTab == 3 ? "Grid runs: the core's ten floor plans, each the whole room. Drag out walls, pits, plates and lasers, click the rest in, right click to remove.  ESC  CLOSE"
+                : "Each boss's own arena, every mode: grow or shrink each side, draw it with the Grid Core's tools. A plain one is the hub as ever.  ESC  CLOSE";
             var body = DkWindow(panel, "CELL EDITOR", sub, () => cellEditorOpen = false, CrtStyle.Gold);
-            var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 4 * 150f + 24f, 28f), 4, 8f);
-            for (int i = 0; i < 4; i++)
+            var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 5 * 136f + 32f, 28f), 5, 8f);
+            for (int i = 0; i < 5; i++)
                 if (DkChoice(tabs[i], CedTabNames[i], cedTab == i, CrtStyle.Gold) && cedTab != i)
                 {
                     cedTab = i;
@@ -451,8 +453,9 @@ namespace Arena
                     coreMoveIdx = -1;
                     hubDragging = false;
                     hubMoveKind = -1;
+                    arenaDragSide = -1;
                 }
-            if (DkTintKey(new Rect(tabs[3].xMax + 16f, body.y - 6f, 150f, 28f), "THIS ROOM", CrtStyle.Head, false, 11))
+            if (DkTintKey(new Rect(tabs[4].xMax + 16f, body.y - 6f, 150f, 28f), "THIS ROOM", CrtStyle.Head, false, 11))
                 CedLoadHere();
             body = new Rect(body.x, body.y + 30f, body.width, body.height - 30f);
             if (cedTab == 1)
@@ -461,6 +464,8 @@ namespace Arena
                 DrawCedHub(body);
             else if (cedTab == 3)
                 DrawCedCore(body);
+            else if (cedTab == 4)
+                DrawCedArenas(body);
             else
                 DrawCedCells(body);
         }
@@ -473,7 +478,14 @@ namespace Arena
             var at = game.DevRoomHere();
             string why = at.Why;
             CedResetDrag();
-            coreDragging = false; coreMoveIdx = -1; hubDragging = false; hubMoveKind = -1;
+            coreDragging = false; coreMoveIdx = -1; hubDragging = false; hubMoveKind = -1; arenaDragSide = -1;
+            if (game.ArenaIndexUp >= 0)  // (in a boss's arena: that arena)
+            {
+                arenaIndex = game.ArenaIndexUp;
+                arenaUndo.Clear();
+                cedTab = 4;
+                return;
+            }
             if (at.Kind == Game.DevRoomKind.Cell)
             {
                 if (at.HasPiece && rdShape != (int)at.Shape)

@@ -29,7 +29,7 @@ namespace Arena
         public int PitKills, PlayerFalls;      // counters (tests, session reports)
 
         /// The pits in play: the Expanding map's, while its walls are up.
-        public Solid[] ActivePits => RoomsOn ? CurrentWorld.Pits ?? noPits : noPits;
+        public Solid[] ActivePits => RoomsOn ? CurrentWorld.Pits ?? noPits : BossArenaOn ? ArenaPlan.Pits : noPits;  // (and a boss arena's, BossArenaGame.cs)
 
         /// The pit holding p (grown by pad), or -1.
         public int PitAt(V2 p, float pad = 0f)
@@ -130,9 +130,9 @@ namespace Arena
         LayoutDef pitPlanBase, pitPlan;
         LayoutDef PitSteerLayout(LayoutDef d)
         {
-            if (d == null || !RoomsOn)
+            if (d == null || !RoomsOn && !BossArenaOn)
                 return d;
-            var pits = CurrentWorld.Pits;
+            var pits = ActivePits;
             if (pits == null || pits.Length == 0)
                 return d;
             if (pitPlanBase != d)

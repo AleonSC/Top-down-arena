@@ -25,6 +25,8 @@ namespace Arena
             {
                 if (DrillOn && Training.Drills[Drill].Key == "wallkick")
                     return Training.KickLayout(Width, Height);  // the Wall Kick drill's panels (DrillGame.cs)
+                if (BossArenaOn)
+                    return ArenaPlan.Layout;  // a boss's own arena (BossArenaGame.cs)
                 if (RoomsOn)
                     return CurrentWorld.With(Layout);  // the floor plan in the hub, the rooms' walls round it (Rooms.cs)
                 if (Layout == LayoutId.Open || !ModeRules.Extras || ShowcaseMode)
@@ -46,6 +48,7 @@ namespace Arena
             layoutFresh = false;
             LayoutAge = 0f;
             RoomsUp = false;
+            ResetBossArena();  // (BossArenaGame.cs)
         }
 
         /// Host, at the start of each wave: boss waves are the open arena; every other cycle (the waves between two
@@ -123,12 +126,13 @@ namespace Arena
 
         void SyncLayout(NetSync s)
         {
-            byte l = (byte)((byte)Layout | (RoomsUp ? 0x80 : 0));  // the top bit: the Rooms world is up (Rooms.cs)
+            byte l = (byte)((byte)Layout | (RoomsUp ? 0x80 : 0) | (BossArenaUp ? 0x40 : 0));  // the top bit: the Rooms world is up (Rooms.cs); the next: a boss's arena (BossArenaGame.cs)
             s.Byte(ref l);
             if (s.Reading)
             {
                 bool rooms = (l & 0x80) != 0;
-                var lay = (LayoutId)(l & 0x7f);
+                ReadBossArena((l & 0x40) != 0);
+                var lay = (LayoutId)(l & 0x3f);
                 if (lay != Layout || rooms != RoomsUp)
                     LayoutAge = 0f;
                 Layout = lay;

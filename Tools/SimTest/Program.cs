@@ -462,6 +462,7 @@ static partial class Program
         Test("devourer", "the Devourer's three phases and last meal", () => DevourerTest(Dt)),
         Test("recentruns", "Records > Recent runs: the run's curve, its file, the profile's run log, the breakdowns (by source, enemy, what hurt you, where)", () => RecentRunsTest(Dt), () => RunBreakdownTest(Dt)),
         Test("pacman", "the Pac-Man maze game: maze, steering, tunnel, dots and pellets, the four role ghosts, lives, levels, the ghost house, co-op", () => PacmanTest(Dt)),
+        Test("bossarenas", "boss arenas (Docs/BossArenas.md): one per boss, grown per side and drawn in the Cell Editor; the beam-in lands the team in its boss's arena, synced, and beams them back after", () => BossArenasTest(Dt)),
         Test("corelayouts", "core layouts (Docs/Mockups/core-layouts.html): ten floor plans for the Grid core, door lanes and the gate floor clear, one a run, a new one each Campaign map, synced and saved", () => CoreLayoutsTest(Dt)),
         Test("corridorcrowd", "a pack squeezing into a narrow corridor, a crate at your back, heads straight at you and comes up to you", () => CorridorCrowdTest(Dt)),
         Test("cratesteer", "enemies walk round the core plans' walls and crates together and reach you, none stuck at a crate or corner", () => CrateSteerTest(Dt)),

@@ -55,12 +55,43 @@ namespace Arena
             catch (Exception e) { Debug.Log("Couldn't read " + CoreEditPath + ": " + e.Message); }
         }
 
-        int[][] CorePieces() => coreWork[coreIndex] ?? (coreWork[coreIndex] = CoreLayoutEdits.CopyOf(CoreLayouts.All[coreIndex].Pieces));
+        /// The canvas and tools below work on the BOSS ARENAS tab's arena while it draws (BossArenaEditorUi.cs), else on the core plan.
+        bool coreOnArena;
+        /// A crate's size on the canvas: the core's, or a boss arena's (its squares are 50 px, not 72: crates look bigger in its units).
+        static float coreSpotK = 1f;
+
+        int[][] CorePieces() => coreOnArena ? ArenaWork().Pieces : coreWork[coreIndex] ?? (coreWork[coreIndex] = CoreLayoutEdits.CopyOf(CoreLayouts.All[coreIndex].Pieces));
+
+        void CoreSetPieces(int[][] pieces)
+        {
+            if (coreOnArena)
+                ArenaWork().Pieces = pieces;
+            else
+                coreWork[coreIndex] = pieces;
+        }
+
+        bool CoreCanUndo => coreOnArena ? arenaUndo.Count > 0 : coreUndo.Count > 0;
+
+        void CoreUndo()
+        {
+            if (coreOnArena)
+            {
+                ArenaUndo();
+                return;
+            }
+            coreWork[coreIndex] = coreUndo[coreUndo.Count - 1];
+            coreUndo.RemoveAt(coreUndo.Count - 1);
+        }
 
         bool CoreDirty(int i) => coreWork[i] != null && CoreLayoutEdits.Line("", coreWork[i]) != CoreLayoutEdits.Line("", CoreLayouts.All[i].Pieces);
 
         void CorePush()
         {
+            if (coreOnArena)
+            {
+                ArenaPush();
+                return;
+            }
             coreUndo.Add(CoreLayoutEdits.CopyOf(CorePieces()));
             if (coreUndo.Count > 60)
                 coreUndo.RemoveAt(0);
@@ -108,7 +139,7 @@ namespace Arena
         {
             if (p[0] == CoreLayouts.Crate || p[0] == CoreLayouts.Heavy)
             {
-                float r = p[0] == CoreLayouts.Heavy ? 23f : 18f;
+                float r = (p[0] == CoreLayouts.Heavy ? 23f : 18f) * coreSpotK;
                 return new[] { p[1] - r, p[2] - r, r * 2f, r * 2f };
             }
             var b = CoreLayouts.BoxOf(p);
@@ -255,39 +286,17 @@ namespace Arena
 
             const float k = 0.245f;
             var cv = new Rect(body.x, body.y + 62f, CoreLayouts.W * k, CoreLayouts.H * k);
-            DrawCoreCanvas(cv, k, layout, pieces);
+            DrawCoreCanvas(cv, k, CoreEditArea(layout), pieces, CoreGridAlpha, (At, Spot) =>
+            {
+                // keep-clear: the door lanes and the gate's floor
+                foreach (var d in CoreLayoutEdits.DoorLanes())
+                    Ui.Fill(At(d[0], d[1], d[2] - d[0], d[3] - d[1]), CrtStyle.Head.WithAlpha(0.10f));
+                Ui.Dot(At(CoreLayouts.W / 2f - CoreLayouts.GateClear, CoreLayouts.H / 2f - CoreLayouts.GateClear, CoreLayouts.GateClear * 2f, CoreLayouts.GateClear * 2f), CrtStyle.Gold.WithAlpha(0.10f));
+            });
 
             var tools = new Rect(cv.xMax + 16f, body.y + 62f, body.xMax - cv.xMax - 16f, body.height - 62f);
             var tc = DkStack.Column(tools, 4f);
-            DkHeading(tools.x, tc.Next(20f).y, tools.width, "Tool");
-            int rowsOfTools = (CoreToolNames.Length + 2) / 3;
-            var tcols = DkStack.Cells(tc.Next(28f * rowsOfTools - 4f), 3, 4f);
-            for (int i = 0; i < CoreToolNames.Length; i++)
-            {
-                var cell = tcols[i % 3];
-                if (DkTintKey(new Rect(cell.x, cell.y + (i / 3) * 28f, cell.width, 24f), CoreToolNames[i], CrtStyle.Gold, (int)coreTool == i, 10))
-                {
-                    coreTool = (CoreTool)i;
-                    coreDragging = false;
-                }
-            }
-            DrawCoreToolOptions(ref tc);
-            tc.Space(4f);
-            var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
-            bool was = GUI.enabled;
-            GUI.enabled = was && coreUndo.Count > 0;
-            if (DkKey(ur[0], "UNDO", false, 11))
-            {
-                coreWork[coreIndex] = coreUndo[coreUndo.Count - 1];
-                coreUndo.RemoveAt(coreUndo.Count - 1);
-                pieces = CorePieces();
-            }
-            GUI.enabled = was;
-            if (DkDangerKey(ur[1], "CLEAR", false, 11))
-            {
-                CorePush();
-                coreWork[coreIndex] = new int[0][];
-            }
+            DrawCoreTools(ref tc, tools);
             var rr = DkStack.Cells(tc.Next(26f), 2, 4f);
             if (DkKey(rr[0], "REVERT", false, 11))
             {
@@ -336,6 +345,36 @@ namespace Arena
             }
             if (coreNote.Length > 0)
                 Ui.Label(new Rect(info.x, y + 4f, info.width, 40f), coreNote, 10, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
+        }
+
+        /// The tool keys, the chosen tool's settings, UNDO and CLEAR (the GRID CORE and BOSS ARENAS tabs).
+        void DrawCoreTools(ref DkStack tc, Rect tools)
+        {
+            DkHeading(tools.x, tc.Next(20f).y, tools.width, "Tool");
+            int rowsOfTools = (CoreToolNames.Length + 2) / 3;
+            var tcols = DkStack.Cells(tc.Next(28f * rowsOfTools - 4f), 3, 4f);
+            for (int i = 0; i < CoreToolNames.Length; i++)
+            {
+                var cell = tcols[i % 3];
+                if (DkTintKey(new Rect(cell.x, cell.y + (i / 3) * 28f, cell.width, 24f), CoreToolNames[i], CrtStyle.Gold, (int)coreTool == i, 10))
+                {
+                    coreTool = (CoreTool)i;
+                    coreDragging = false;
+                }
+            }
+            DrawCoreToolOptions(ref tc);
+            tc.Space(4f);
+            var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
+            bool was = GUI.enabled;
+            GUI.enabled = was && CoreCanUndo;
+            if (DkKey(ur[0], "UNDO", false, 11))
+                CoreUndo();
+            GUI.enabled = was;
+            if (DkDangerKey(ur[1], "CLEAR", false, 11))
+            {
+                CorePush();
+                CoreSetPieces(new int[0][]);
+            }
         }
 
         /// The chosen tool's own settings, under the tool keys.
@@ -394,21 +433,23 @@ namespace Arena
             return parts.Count == 0 ? "empty" : string.Join(" · ", parts.ToArray());
         }
 
-        void DrawCoreCanvas(Rect cv, float k, CoreLayout layout, int[][] pieces)
-        {
-            Func<float, float, float, float, Rect> At = (x, y, w, h) => new Rect(cv.x + x * k, cv.y + y * k, w * k, h * k);
-            Ui.Fill(cv, CrtStyle.PanelShade.WithAlpha(1f));
-            for (int g = CoreLayouts.Sq; g < CoreLayouts.W; g += CoreLayouts.Sq)
-                Ui.Fill(At(g, 0, 1f / k, CoreLayouts.H), CrtStyle.Ink.WithAlpha(g == CoreLayouts.W / 2 ? 0.16f : 0.05f));
-            for (int g = CoreLayouts.Sq; g < CoreLayouts.H; g += CoreLayouts.Sq)
-                Ui.Fill(At(0, g, CoreLayouts.W, 1f / k), CrtStyle.Ink.WithAlpha(g == CoreLayouts.H / 2 ? 0.16f : 0.05f));
-            var area = CoreEditArea(layout);
-            // keep-clear: the door lanes and the gate's floor
-            foreach (var d in CoreLayoutEdits.DoorLanes())
-                Ui.Fill(At(d[0], d[1], d[2] - d[0], d[3] - d[1]), CrtStyle.Head.WithAlpha(0.10f));
-            Ui.Dot(At(CoreLayouts.W / 2f - CoreLayouts.GateClear, CoreLayouts.H / 2f - CoreLayouts.GateClear, CoreLayouts.GateClear * 2f, CoreLayouts.GateClear * 2f), CrtStyle.Gold.WithAlpha(0.10f));
+        /// The core's grid lines: faint, the line between its two cells a little brighter (at, vertical).
+        static float CoreGridAlpha(int at, bool vertical) => at == (vertical ? CoreLayouts.W / 2 : CoreLayouts.H / 2) ? 0.16f : 0.05f;
 
-            Func<float, float, float, Rect> Spot = (x, y, r) => new Rect(cv.x + x * k - r, cv.y + y * k - r, r * 2f, r * 2f);
+        /// The plan's canvas: `area` (frame units) drawn into cv at k px a unit, a grid line a square (`gridAlpha`), `under` drawn under
+        /// the pieces (keep-clear marks), then the pieces; the mouse places, drags and removes with the current tool.
+        void DrawCoreCanvas(Rect cv, float k, Rect area, int[][] pieces, Func<int, bool, float> gridAlpha,
+            Action<Func<float, float, float, float, Rect>, Func<float, float, float, Rect>> under)
+        {
+            Func<float, float, float, float, Rect> At = (x, y, w, h) => new Rect(cv.x + (x - area.x) * k, cv.y + (y - area.y) * k, w * k, h * k);
+            Ui.Fill(cv, CrtStyle.PanelShade.WithAlpha(1f));
+            for (int g = (int)area.x + CoreLayouts.Sq; g < area.xMax; g += CoreLayouts.Sq)
+                Ui.Fill(At(g, area.y, 1f / k, area.height), CrtStyle.Ink.WithAlpha(gridAlpha(g, true)));
+            for (int g = (int)area.y + CoreLayouts.Sq; g < area.yMax; g += CoreLayouts.Sq)
+                Ui.Fill(At(area.x, g, area.width, 1f / k), CrtStyle.Ink.WithAlpha(gridAlpha(g, false)));
+            Func<float, float, float, Rect> Spot = (x, y, r) => new Rect(cv.x + (x - area.x) * k - r, cv.y + (y - area.y) * k - r, r * 2f, r * 2f);
+            under?.Invoke(At, Spot);
+
             foreach (var p in pieces)  // (pits under everything, then plates, then the rest)
                 if (p[0] == CoreLayouts.Pit || p[0] == CoreLayouts.RoundPit)
                     CoreDrawPiece(At, Spot, p, 1f);
@@ -422,7 +463,7 @@ namespace Arena
 
             var e = Event.current;
             var m = e.mousePosition;
-            float lx = (m.x - cv.x) / k, ly = (m.y - cv.y) / k;
+            float lx = area.x + (m.x - cv.x) / k, ly = area.y + (m.y - cv.y) / k;
             bool over = cv.Contains(m) && area.Contains(new Vector2(lx, ly));
             bool middle = CoreClickTool(coreTool);  // (crates, pillars and the other spot things sit on a square's middle; walls' corners on lines)
             int snap = coreTool == CoreTool.Wall && !coreThin ? CoreSnap : CoreSnap / 2;  // (THIN walls, pits, plates and lasers: the half-square grid)
@@ -440,7 +481,7 @@ namespace Arena
                         CorePush();
                         var l = new List<int[]>(pieces);
                         l.RemoveAt(hit);
-                        coreWork[coreIndex] = l.ToArray();
+                        CoreSetPieces(l.ToArray());
                     }
                 }
                 else if (e.button == 0)
@@ -461,7 +502,7 @@ namespace Arena
                     {
                         CorePush();
                         var l = new List<int[]>(pieces) { CoreClicked((int)sx, (int)sy) };
-                        coreWork[coreIndex] = l.ToArray();
+                        CoreSetPieces(l.ToArray());
                     }
                 }
                 e.Use();
@@ -484,7 +525,7 @@ namespace Arena
                     {
                         CorePush();
                         var l = new List<int[]>(pieces) { np };
-                        coreWork[coreIndex] = l.ToArray();
+                        CoreSetPieces(l.ToArray());
                     }
                 }
                 e.Use();
@@ -511,7 +552,7 @@ namespace Arena
             }
             else if (over && CoreClickTool(coreTool))
             {
-                float rad = coreTool == CoreTool.Pillar ? 32f : coreTool == CoreTool.Heavy ? 23f : 18f;
+                float rad = (coreTool == CoreTool.Pillar ? 32f : coreTool == CoreTool.Heavy ? 23f : 18f) * coreSpotK;
                 Ui.Fill(At(sx - rad, sy - rad, rad * 2f, rad * 2f), CrtStyle.Gold.WithAlpha(0.3f));
             }
             if (over)

@@ -3724,5 +3724,6 @@ static partial class Shot {
       }
     }
     KitSpentScene();  // KITSPENT=<room|auto>[,<s>] [KITSPENTKIT=shop|<PathId>] with EXPANDMAP (ShotRoomKit.cs)
+    BossArenaScene();  // BOSSARENA=<0-10> [ARENADEMO=1] [ARENAAT=x,y] (ShotBossArena.cs)
   }
 }

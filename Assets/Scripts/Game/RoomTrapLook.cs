@@ -15,7 +15,7 @@ namespace Arena
 
         void DrawRoomTraps(float t)
         {
-            if (!game.ExpandingOn && game.DevTrapCount == 0)
+            if (!game.TrapsLive)
                 return;
             float clock = game.TrapClock;
             int li = 0;

@@ -73,6 +73,7 @@ namespace Arena
             }
             if (State != MatchState.Intermission)
                 openingBreak = openingHeld = false;  // (whatever started the first fight: the opening is over)
+            TickBossBeams(dt);  // a beam into a boss's arena or the hub under way, the beam back after the boss (BossBeam.cs)
             switch (State)
             {
                 case MatchState.Intermission:
@@ -113,7 +114,7 @@ namespace Arena
                     if (StateTimer <= 0f && ChallengeHoldsBreak)
                         break;  // (a challenge is on: the wave waits for it, Challenges.cs)
                     if (StateTimer <= 0f && BossBeamHold(dt))
-                        break;  // everyone outside the hub is beamed into it before the boss wave (BossBeam.cs)
+                        break;  // the team is beamed into the boss's arena (or the hub) before the boss wave (BossBeam.cs)
                     if (StateTimer <= 0f)
                     {
                         if (ShopOpen && ServiceRooms)

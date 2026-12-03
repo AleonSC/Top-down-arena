@@ -18,6 +18,7 @@ namespace Arena
         public const string HubCode = "Assets/Scripts/Core/HubLayouts.Generated.cs";
         public const string CoreCode = "Assets/Scripts/Core/CoreLayouts.cs";
         public const string RoomCode = "Assets/Scripts/Core/RoomDesigns.Generated.cs";
+        public const string ArenaCode = "Assets/Scripts/Core/BossArenas.cs";
 
         static IEnumerable<string> Lines(string edits)
         {
@@ -371,6 +372,56 @@ namespace Arena
             }
             rest = keep.ToString();
             return code;
+        }
+
+        /// Boss arena lines (BossArenaEdits.txt) into BossArenas.cs's text: each replaces that arena's margins and `Pieces`.
+        public static string Arenas(string code, string edits, out string rest, List<string> folded)
+        {
+            var keep = new StringBuilder();
+            var margins = new Regex(@"Left = -?\d+, Right = -?\d+, Top = -?\d+, Bottom = -?\d+");
+            foreach (var line in Lines(edits))
+            {
+                var f = line.Split('\t');
+                var m = f.Length == 3 ? f[1].Split(',') : new string[0];
+                bool ok = m.Length == 4 && Array.TrueForAll(m, v => int.TryParse(v.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _));
+                var calls = new List<string>();
+                if (ok)
+                    foreach (var p in f[2].Split(';'))
+                        if (p.Length > 0)
+                        {
+                            var nums = p.Split(',');
+                            ok &= Array.TrueForAll(nums, v => int.TryParse(v.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _));
+                            calls.Add("P(" + string.Join(", ", Array.ConvertAll(nums, v => v.Trim())) + ")");
+                        }
+                int from = -1, to = -1;
+                ok = ok && PiecesSpan(code, f[0], out from, out to);
+                int at = ok ? code.IndexOf("Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
+                Match mm = at >= 0 ? margins.Match(code, at) : null;
+                if (!ok || mm == null || !mm.Success || mm.Index > from)
+                {
+                    keep.Append(line).Append('\n');
+                    continue;
+                }
+                string pieces = calls.Count == 0 ? "new int[0][]" : NewArray(calls);
+                code = code.Substring(0, from) + pieces + " " + code.Substring(to);
+                code = code.Substring(0, mm.Index) + ArenaMargins(m) + code.Substring(mm.Index + mm.Length);  // (before the pieces: their place is unmoved)
+                folded.Add(f[0]);
+            }
+            rest = keep.ToString();
+            return code;
+        }
+
+        static string ArenaMargins(string[] m) => "Left = " + m[0].Trim() + ", Right = " + m[1].Trim() + ", Top = " + m[2].Trim() + ", Bottom = " + m[3].Trim();
+
+        /// The BOSS ARENAS tab's COPY CODE: the arena as its exact entry in BossArenas.cs's `All` (as SAVE folds it), to paste to Claude.
+        public static string ArenaCopyText(BossArena a)
+        {
+            var calls = new List<string>();
+            foreach (var p in a.Pieces)
+                calls.Add("P(" + string.Join(", ", Array.ConvertAll(p, v => v.ToString(CultureInfo.InvariantCulture))) + ")");
+            return "// Boss arena \"" + a.Name + "\" from the Boss Arenas editor: an entry of BossArenas.All (replace the one of that name)\n"
+                + "            new BossArena { Boss = EnemyType." + a.Boss + ", Name = \"" + a.Name + "\", " + ArenaMargins(BossArenaEdits.Margins(a).Split(',')) + ",\n"
+                + "                Pieces = " + (calls.Count == 0 ? "new int[0][]" : NewArray(calls)) + " },\n";
         }
 
         /// Where core plan `name`'s Pieces value is in the code: from just after `Pieces = ` to the `}` closing the plan's entry.

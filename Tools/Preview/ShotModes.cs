@@ -715,6 +715,7 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("CEDROOMS") != null) RoomDesigns.Parse(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("CEDROOMS")));  // hand-made rooms to show (CEDROOMS=<a RoomDesigns.txt>)
       if (Environment.GetEnvironmentVariable("CEDPICK") == "1") typeof(ArenaApp).GetField("rdPicking", f2).SetValue(app, true);  // the ROOMS tab's cell list open
       if (Environment.GetEnvironmentVariable("COREID") != null) typeof(ArenaApp).GetField("coreIndex", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("COREID")));
+      BossArenaEditorScene();  // ARENAID=<0-10> ARENADEMO=1 (ShotBossArena.cs)
       if (Environment.GetEnvironmentVariable("CORETOOL") != null) typeof(ArenaApp).GetField("coreTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CoreTool", f2), int.Parse(Environment.GetEnvironmentVariable("CORETOOL"))));
       if (Environment.GetEnvironmentVariable("COREDEMO") == "1")  // the Grid Core tab's other things on the plan (COREDEMO=1): pits, spike plates on two beats, a slow field, a turret, two lasers, sleepers, loot and chests
       {

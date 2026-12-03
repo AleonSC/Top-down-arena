@@ -1,0 +1,70 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using Arena;
+
+// Boss arenas (Docs/BossArenas.md, Core/BossArenas.cs):
+// The Cell Editor's BOSS ARENAS tab: CEDTAB=4 [ARENAID=<0-10>] [ARENADEMO=1: grown on every side, a demo plan of every piece kind]
+// [CORETOOL=<n>] shot.sh x celled.
+// In game: BOSSARENA=<0-10> [ARENADEMO=1] shot.sh x hud: that arena up round you (its crates down), the camera following you in it;
+// ARENAAT=x,y puts you there (default: the hub's middle), ZOOM=<z> to see more.
+static partial class Shot {
+  const BindingFlags ArenaFlags = BindingFlags.NonPublic | BindingFlags.Instance;
+
+  static int[] AP(params int[] v) => v;
+
+  /// The demo arena: 400 px out on the left, 200 right, 200 up, 300 down; walls, pillars, crates, pits, traps, sleepers, loot, a chest.
+  static BossArena DemoArena(int index) {
+    var a = BossArenaEdits.CopyOf(BossArenas.All[index]);
+    a.Left = 400; a.Right = 200; a.Top = 200; a.Bottom = 300;
+    a.Pieces = new[] {
+      AP(0, -600, -200, 400, 100), AP(0, -600, -100, 100, 300), AP(0, 3000, 2100, 400, 100), AP(0, 3300, 1800, 100, 300),
+      AP(0, 1000, 300, 100, 400), AP(0, 2100, 1100, 100, 400),
+      AP(1, 850, 1350, 50), AP(1, 2350, 450, 50), AP(1, -250, 450, 50),
+      AP(2, 1250, 450), AP(2, 1350, 450), AP(2, 1250, 550), AP(3, 1950, 1350), AP(3, 2050, 1350),
+      AP(7, -500, 800, 300, 200), AP(8, 3350, 650, 100),
+      AP(9, 1, 1400, 1500, 200, 100, 0), AP(9, 1, 1600, 1500, 200, 100, 1), AP(9, 2, 200, 300, 200, 300, 0), AP(9, 3, 2800, 100, 2800, 500, 0, 1, 200),
+      AP(9, 0, 3150, 1250, 0, 0, 0),
+      AP(4, -550, 1650), AP(5, 3350, 2250), AP(6, 250, 2150, (int)ChestKind.Upgrade + 1),
+    };
+    return a;
+  }
+
+  static void BossArenaEditorScene() {
+    var ai = Environment.GetEnvironmentVariable("ARENAID");
+    int index = int.Parse(ai ?? "0");
+    if (ai != null) typeof(ArenaApp).GetField("arenaIndex", ArenaFlags).SetValue(app, index);
+    if (Environment.GetEnvironmentVariable("ARENADEMO") == "1") {
+      var work = (BossArena[])typeof(ArenaApp).GetField("arenaWork", ArenaFlags).GetValue(app);
+      work[index] = DemoArena(index);
+    }
+  }
+
+  static void BossArenaScene() {
+    var ai = Environment.GetEnvironmentVariable("BOSSARENA");
+    if (ai == null) return;
+    int index = int.Parse(ai);
+    var gm = host.Game;
+    if (Environment.GetEnvironmentVariable("ARENADEMO") == "1")
+      BossArenaEdits.Set(index, DemoArena(index));
+    gm.BossArenaUp = true;
+    typeof(Game).GetField("arenaIdx", ArenaFlags).SetValue(gm, index);
+    gm.LayoutAge = 5f;
+    gm.Props.Clear();
+    typeof(Game).GetMethod("BossArenaProps", ArenaFlags).Invoke(gm, null);
+    var at = Environment.GetEnvironmentVariable("ARENAAT");
+    V2 spot = new V2(Game.Width / 2f, Game.Height / 2f + 200f);
+    if (at != null) { var xy = at.Split(','); spot = new V2(float.Parse(xy[0]), float.Parse(xy[1])); }
+    int k = 0;
+    foreach (var p in gm.Players.Values) { p.Pos = p.Disp = spot + new V2(k * 60f, 0f); k++; }
+    // The camera following you in it (CameraZoom.cs); ARENAZOOM=<z> (under 1 to see it whole), CAMAT=x,y to look elsewhere.
+    var ci = System.Globalization.CultureInfo.InvariantCulture;
+    float z = float.Parse(Environment.GetEnvironmentVariable("ARENAZOOM") ?? "1", ci);
+    V2 focus = spot;
+    var camAt = Environment.GetEnvironmentVariable("CAMAT");
+    if (camAt != null && camAt.Contains(",")) { var cp = camAt.Split(','); focus = new V2(float.Parse(cp[0], ci), float.Parse(cp[1], ci)); }
+    typeof(ArenaApp).GetField("camZoom", ArenaFlags).SetValue(app, z);
+    typeof(ArenaApp).GetField("camFollow", ArenaFlags).SetValue(app, true);
+    typeof(ArenaApp).GetField("camFocus", ArenaFlags).SetValue(app, focus);
+  }
+}
