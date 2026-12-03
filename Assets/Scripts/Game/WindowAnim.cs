@@ -189,7 +189,7 @@ namespace Arena
             winOpenAt = closing ? pauseOpenedAt + WinNow - (pauseClosedAt >= 0f ? pauseClosedAt : WinNow) : pauseOpenedAt;
             winCloseK = closing ? 1f - pauseAnim : 0f;
             winFreeze = closing && pauseClosedAt >= 0f ? WinNow - pauseClosedAt : 0f;
-            DrawMenuBackdrop();  // the arena darkening under faint static (PauseBackdrop.cs)
+            DrawMenuBackdrop();  // the arena darkening under the hologram grid (PauseBackdrop.cs)
             docking = true;
             var oldAccent = CrtStyle.Accent;
             deskLook = DeskLookWanted;  // with the 3D desk: the desk menu's blue look (DeskMenuLook.cs)
