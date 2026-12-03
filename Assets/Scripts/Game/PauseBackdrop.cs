@@ -26,7 +26,7 @@ namespace Arena
             float off = MathX.Fmod(t * 10f, PauseGridCell);
             float reveal = Mathf.Clamp01(t / 0.9f);  // the lines grow out from the middle row
             float cy = H * 0.5f;
-            float line = 0.07f * k * vis;
+            float line = 0.11f * k * vis;
             for (float x = -PauseGridCell + off; x < W + PauseGridCell; x += PauseGridCell)
                 Ui.Fill(new Rect(x, cy - cy * reveal, 1f, H * reveal), acc.WithAlpha(line));
             for (float y = -PauseGridCell + off; y < H + PauseGridCell; y += PauseGridCell)
@@ -37,7 +37,7 @@ namespace Arena
                 for (float x = -PauseGridCell + off; x < W + PauseGridCell; x += PauseGridCell)
                 {
                     float tw = 0.5f + 0.5f * Mathf.Sin(t * 1.6f + x * 0.031f + y * 0.047f);
-                    var c = acc.WithAlpha((0.12f + 0.2f * tw) * k * vis);
+                    var c = acc.WithAlpha((0.2f + 0.28f * tw) * k * vis);
                     Ui.Fill(new Rect(x - 3f, y, 7f, 1f), c);
                     Ui.Fill(new Rect(x, y - 3f, 1f, 7f), c);
                 }
