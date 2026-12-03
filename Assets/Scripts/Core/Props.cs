@@ -63,7 +63,8 @@ namespace Arena
     /// What a chest item is: an upgrade card (Upgrade), a Black Market build for your stash (Build: Item is the Market kind), a
     /// piece or service card for your hand (Card: Item is its Piece), a relic for your slot (Relic: Item is its RelicId) or a room kit for
     /// the team (Kit: Item is GenericChest's KitItem code). New values go at the end.
-    public enum LootKind : byte { Upgrade, Build, Card, Relic, Kit }
+    /// Prize: a challenge room's "?" card (Challenges.cs DropRoomPrizes): Interact opens its prize pick; it can't be scrapped.
+    public enum LootKind : byte { Upgrade, Build, Card, Relic, Kit, Prize }
 
     /// A chest's item for one player. Everyone's game has every item, but only its owner's draws it. Its owner takes it or scraps it (Scrap.cs).
     public class Loot
@@ -757,7 +758,7 @@ namespace Arena
 
         /// A chest item's colour: an upgrade's rarity, the Buildables pink, the piece orange.
         public static Rgba LootInk(Loot l) => l.Kind == LootKind.Build ? new Rgba(1f, 0.4f, 0.72f) : l.Kind == LootKind.Card ? new Rgba(1f, 0.55f, 0.3f)
-            : l.Kind == LootKind.Relic ? RelicLootInk : l.Kind == LootKind.Kit ? KitLootInk(l.Item)
+            : l.Kind == LootKind.Relic ? RelicLootInk : l.Kind == LootKind.Kit ? KitLootInk(l.Item) : l.Kind == LootKind.Prize ? PrizeLootInk
             : l.Upgrade >= 0 && l.Upgrade < Upgrades.All.Length ? Upgrades.ColorOf(Upgrades.All[l.Upgrade]) : new Rgba(0.4f, 1f, 0.5f);
 
         /// What a Vector chest gives each player in all: its big pickups and the ring of small ones (the old Gold chest's).
@@ -819,6 +820,7 @@ namespace Arena
             : l.Kind == LootKind.Card ? Expansion.CardName((PieceCard)l.Item) + " card"
             : l.Kind == LootKind.Relic ? (l.Item >= 0 && l.Item < Relics.Count ? Relics.Name((RelicId)l.Item) : "relic")
             : l.Kind == LootKind.Kit ? KitOf(l.Item).Name
+            : l.Kind == LootKind.Prize ? "Challenge prize"
             : l.Upgrade >= 0 && l.Upgrade < Upgrades.All.Length ? Upgrades.All[l.Upgrade].Name : "item";
 
         /// Host: player p takes chest item l; false when it no longer fits (an upgrade they can't have, a full stash or hand).
@@ -838,6 +840,8 @@ namespace Arena
                     return TakeRelicLoot(p, l.Item);  // GenericChest.cs
                 case LootKind.Kit:
                     return TakeKitLoot(p, l.Item);
+                case LootKind.Prize:
+                    return TakePrizeLoot(p, l.Item);  // Challenges.cs
                 default:
                     if (!Upgrades.Available(l.Upgrade, OfferFor(p)))
                         return false;
@@ -930,8 +934,8 @@ namespace Arena
         public void ResolveLoot(bool take)
         {
             var l = MyLootInReach;
-            if (l == null)
-                return;
+            if (l == null || !take && l.Kind == LootKind.Prize)
+                return;  // (a "?" card can't be scrapped)
             Sounds.Add(take ? Sfx.Pick : Sfx.Pickup);
             if (IsHost)
             {
@@ -960,8 +964,8 @@ namespace Arena
             Loot l;
             if (!IsHost || !Players.TryGetValue(playerId, out p) || !Loots.TryGetValue(lootId, out l) || l.Owner != playerId)
                 return;
-            if (l.Pos.FartherThan(p.Pos, LootReach + p.Def.BodyR + 80f))
-                return;  // (a little slack for the client's position arriving late)
+            if (l.Pos.FartherThan(p.Pos, LootReach + p.Def.BodyR + 80f) || !take && l.Kind == LootKind.Prize)
+                return;  // (a little slack for the client's position arriving late; a "?" card can't be scrapped)
             Loots.Remove(lootId);
             if (take && TakeLoot(p, l))
                 BroadcastFx(FxKind.Ring, p.Pos, LootInk(l), 60f, 0.5f, Sfx.None);
