@@ -1,6 +1,6 @@
 # Boss arenas
 
-Status: **planned** (Dec 3, 2026; owner asked the same day). Nothing built yet. Build one step at a time on "start on step N".
+Status: **planned** (Dec 3, 2026; owner asked and answered the open questions the same day). Nothing built yet. Build one step at a time on "start on step N".
 
 ## What the owner asked
 
@@ -43,8 +43,9 @@ Warden. Reaper of Dawn and Reaper of Dusk fight together as the Twin Reapers, so
    plays right; camera limits, minimap.
 4. **README** and previews.
 
-## Open questions
+## Owner decisions (Dec 3)
 
-- Which modes: Grid runs only, or every mode's boss waves (Quick Play, Campaign, Boss Hunts)?
-- After the boss: back to the map where you were, or to the core?
-- Largest size: a cap on each margin (e.g. 1600 px a side)?
+- **Every mode**: Quick Play, Campaign, Grid runs and Boss Hunts all fight each boss in its own arena.
+- **After the boss**: each player beams back to the spot they left.
+- **Size cap**: 800 px a side at most (up to 3200 x 2500).
+- **Twin Reapers share one arena**: 11 arenas in all.
