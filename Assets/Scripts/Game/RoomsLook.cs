@@ -391,7 +391,7 @@ namespace Arena
         /// last set it (MapView.cs).
         void DrawRoomsMinimap()
         {
-            if (!game.RoomsOn || !game.Running || MeInPocket)  // (not in a Data Gate's pocket arena: ChallengeLook.cs)
+            if (!game.RoomsOn || !game.Running || MeInPocket || MeInTrapdoorRoom)  // (not in a Data Gate's pocket arena: ChallengeLook.cs; nor the trapdoor room, TrapdoorLook.cs)
                 return;
             var wd = game.CurrentWorld;
             V2 lo, hi;

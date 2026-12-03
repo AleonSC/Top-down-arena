@@ -10,13 +10,14 @@ namespace Arena
     /// goes through to the pocket arena (a copy of the arena far off the map, like the Holding Cells) for one challenge:
     /// defend a crystal, duel a mini-boss, a kill rush, hold three zones in turn, or fight shadows of yourselves. Anyone
     /// who steps in after that drops into the fight. The break's countdown waits while the challenge runs. Win and an
-    /// altar gives everyone who took part a prize pick (rare or better, sometimes a legendary); lose (or all go down) and
+    /// altar rises with a "?" prize card for everyone who took part (Interact opens their prize pick: rare or better,
+    /// sometimes a legendary) and, in the Expanding arena, a room kit card for one of them (take or scrap it); lose (or all go down) and
     /// you're simply sent back, the downed back up at low health. Either way everyone comes back out at the gate and it
     /// closes. Drawn in Game/ChallengeLook.cs; the state rides in every snapshot (SyncRoom).
     public enum ChallengeKind : byte { None, Defend, MiniBoss, KillRush, HoldZones, Mirror }
 
     /// None; Locked (on the ground through its wave); Portal (open, in the break); Gathering (someone's in: the countdown);
-    /// Intro (the challenge named, in the pocket arena); Active; Won (the altar is up); Claimed (the prize given, leaving);
+    /// Intro (the challenge named, in the pocket arena); Active; Won (the altar is up, its prize cards waiting); Claimed (the cards dealt with, leaving);
     /// Lost (failed, leaving).
     public enum RoomPhase : byte { None, Locked, Portal, Gathering, Intro, Active, Won, Claimed, Lost }
 
@@ -26,7 +27,9 @@ namespace Arena
 
         public const float PortalR = 70f;       // stand this close to its middle to be in it
         public const float GatherTime = 5f;     // the countdown once someone steps in, for the others to join
-        public const float IntroTime = 2f, ClaimTime = 1.4f, LostTime = 2.6f, AltarWait = 12f, AltarR = 46f;
+        public const float IntroTime = 2f, ClaimTime = 1.4f, LostTime = 2.6f, AltarR = 46f;
+        /// Won: how long the altar's prize cards wait in the room; any still lying there then go out to the gate with you.
+        public const float AltarWait = 25f;
         public const float SafetyTime = 150f;   // the duels give up after this long (sent back, no prize)
         public const float ReturnBreak = 8f;    // back from a challenge: at least this long left on the break's countdown
 
@@ -53,8 +56,9 @@ namespace Arena
         // The room's own enemies' health: a share of what the Warden would have at that wave, for this party (BossEquivalentHp).
         // A shadow is a one-on-one fight, so it takes its share of a solo Warden, however many are playing (ShadowHp).
         public const float MiniBossShare = 0.65f, ShadowShare = 0.2f;
-        // The prize.
+        // The prize: each card's spot under the altar (the "?" card left, the room kit card right).
         public const float PrizeLegendaryChance = 0.25f;
+        public static readonly V2 PrizeCardAt = new V2(-75f, 95f), KitCardAt = new V2(75f, 95f);
 
         public static string Name(ChallengeKind k)
         {
@@ -106,7 +110,7 @@ namespace Arena
     {
         public RoomPhase ChallengePhase;
         public ChallengeKind ChallengeNow;
-        public float RoomT;          // the phase's own clock: the gathering countdown's time left, the intro's, the altar's, leaving
+        public float RoomT;          // the phase's own clock: the gathering countdown's time left, the intro's, the altar's cards', leaving
         public float RoomClock;      // Active: the challenge's time left (or, for the duels, time spent)
         public V2 PortalPos;
         public V2 CrystalPos, AltarPos;
@@ -421,11 +425,8 @@ namespace Arena
                     break;
                 case RoomPhase.Won:
                     RoomT -= dt;
-                    foreach (var p in Players.Values)
-                        if (!p.Downed && InChallenge(p) && p.Pos.CloserThan(AltarPos, Challenges.AltarR + p.Def.HitR))
-                            RoomT = 0f;
-                    if (RoomT <= 0f)
-                        ClaimPrize();
+                    if (RoomT <= 0f || !RoomLootLeft())
+                        EndPrizes();
                     break;
                 case RoomPhase.Claimed:
                 case RoomPhase.Lost:
@@ -656,9 +657,9 @@ namespace Arena
             ChallengePhase = RoomPhase.Won;
             RoomT = Challenges.AltarWait;
             RoomsWon++;
-            GrantRoomToken(new RoomToken { Kind = Arena.RoomKind.Shop });  // a won challenge room gives a Shop kit in the Expanding arena (ExpansionGame.cs)
             RoomRecord(ChallengeNow, true);  // everyone's Records (RunSaves.cs)
             ClearRoomEnemies();
+            DropRoomPrizes();
             BroadcastFx(FxKind.Ring, AltarPos, new Rgba(1f, 0.85f, 0.4f), 500f, 0.8f, Sfx.WaveClear);
             DoLog("challenge complete: " + Challenges.Name(ChallengeNow));
         }
@@ -682,22 +683,67 @@ namespace Arena
             HostClearEnemyBullets();
         }
 
-        /// Someone touched the altar (or it waited long enough): everyone who took part gets a prize pick, and some a legendary.
-        void ClaimPrize()
+        /// Host, as the room is won: the altar's cards, as chest items (Props.cs Loot) under it. Everyone who took part (the
+        /// downed got back up for it) gets a "?" card, LootKind.Prize: Interact opens their prize pick, and one in
+        /// PrizeLegendaryChance has a legendary pick behind it too (Item: the boss key + 1, 0 for none). In the Expanding arena
+        /// one of them (a player before a bot) also gets a Shop room kit card, LootKind.Kit, to take for the team or scrap.
+        void DropRoomPrizes()
         {
             var boss = BossAt(Math.Min(MaxWave, Bosses.NextBossWaveFrom(Wave)));  // the boss this cycle leads up to
             var key = IsReaper(boss) ? EnemyType.ReaperOfDusk : boss;
+            var takers = new List<Player>();
             foreach (var p in Players.Values)
             {
                 if (!InChallenge(p))
                     continue;
-                p.PrizePicks++;
-                if (rng.NextDouble() < Challenges.PrizeLegendaryChance)
-                    p.LegendaryQueue.Add(key);
+                if (p.Downed)
+                    RevivePlayer(p, 0.3f);
+                int item = rng.NextDouble() < Challenges.PrizeLegendaryChance ? (int)key + 1 : 0;
+                AddRoomLoot(p, LootKind.Prize, item, Challenges.PrizeCardAt);
+                takers.Add(p);
             }
+            if (ExpandingOn && takers.Count > 0)
+            {
+                var people = takers.FindAll(p => !p.IsBot);
+                var pool = people.Count > 0 ? people : takers;
+                AddRoomLoot(pool[rng.Next(pool.Count)], LootKind.Kit, GenericChest.KitItem(new RoomToken { Kind = Arena.RoomKind.Shop }), Challenges.KitCardAt);
+            }
+        }
+
+        void AddRoomLoot(Player p, LootKind kind, int item, V2 offset)
+        {
+            var l = new Loot { Id = nextLootId++, Owner = p.Id, Kind = kind, Item = item, Pos = AltarPos + offset };
+            Loots[l.Id] = l;
+        }
+
+        /// Host: player p takes their "?" card: a prize pick (and the legendary behind it, if any), offered at once.
+        bool TakePrizeLoot(Player p, int item)
+        {
+            p.PrizePicks++;
+            if (item > 0)
+                p.LegendaryQueue.Add((EnemyType)(item - 1));
+            if (p.Offer == null)
+                NextOffer(p);
+            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 0.85f, 0.4f), 120f, 0.5f, Sfx.LevelUp);
+            DoLog(p.Role + " took a challenge prize" + (item > 0 ? " (a legendary too)" : ""));
+            return true;
+        }
+
+        /// The altar's cards still lying in the room.
+        bool RoomLootLeft()
+        {
+            foreach (var l in Loots.Values)
+                if (InPocket(l.Pos) && Players.ContainsKey(l.Owner))
+                    return true;
+            return false;
+        }
+
+        /// Host: the altar's cards are all dealt with (or it waited long enough): leaving.
+        void EndPrizes()
+        {
             ChallengePhase = RoomPhase.Claimed;
             RoomT = Challenges.ClaimTime;
-            BroadcastFx(FxKind.Ring, AltarPos, new Rgba(1f, 0.85f, 0.4f), 220f, 0.6f, Sfx.LevelUp);
+            BroadcastFx(FxKind.Ring, AltarPos, new Rgba(1f, 0.85f, 0.4f), 220f, 0.6f, Sfx.None);
         }
 
         /// Back to the break: everyone who went in comes out round the gate (the downed back up at low health), the gate
@@ -717,6 +763,9 @@ namespace Arena
                 if (p.Offer == null)
                     NextOffer(p);
             }
+            foreach (var l in Loots.Values)  // the altar's cards nobody dealt with: out round the gate, still to take
+                if (InPocket(l.Pos))
+                    l.Pos = ClampToArena(PortalPos + new V2(l.Pos.X - AltarPos.X, Challenges.PortalR + 20f), 20f);
             BroadcastFx(FxKind.Implode, PortalPos, Challenges.Accent(ChallengeNow), 160f, 0.6f, Sfx.BossWarp);
             RoomIn.Clear();
             ChallengePhase = RoomPhase.None;
@@ -745,7 +794,7 @@ namespace Arena
         }
 
         /// Bots: onto an open gate (and into a challenge already on), onto the zone being held, back near the crystal,
-        /// and to the altar.
+        /// and onto their cards at the altar.
         void BotRoom(Player me, ref V2 move)
         {
             if (me.Downed || ChallengePhase == RoomPhase.None || ChallengePhase == RoomPhase.Locked)
@@ -761,7 +810,20 @@ namespace Arena
             else if (!InPocket(me.Pos))
                 return;
             else if (ChallengePhase == RoomPhase.Won)
-                goal = AltarPos;
+            {
+                var mine = MyLoot;  // take their "?" card (and the room kit card)
+                if (mine == null)
+                    return;
+                if (MyLootInReach != null)
+                {
+                    if (MathX.Fmod(botT, 0.5f) < tickDt + 0.001f)
+                        ResolveLoot(true);
+                    move = V2.Zero;
+                    return;
+                }
+                goal = mine.Pos;
+                near = 10f;
+            }
             else if (RoomActive && ChallengeNow == ChallengeKind.HoldZones && ZoneIndex < Challenges.ZoneCount)
             {
                 goal = RoomZones[ZoneIndex];

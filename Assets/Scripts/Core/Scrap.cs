@@ -28,6 +28,7 @@ namespace Arena
                 case LootKind.Build: v = l.Item >= 0 && l.Item < Market.Prices.Length ? Priced(Market.Prices[l.Item]) / 2 : 0; break;
                 case LootKind.Card: v = Priced(Expansion.CardPrice((PieceCard)l.Item)) / 2; break;
                 case LootKind.Relic: v = Priced(RelicScrapBase); break;
+                case LootKind.Prize: v = 0; break;  // (a challenge's "?" card can't be scrapped)
                 default: v = RoomKitPrice / 2; break;  // a room kit
             }
             return Math.Max(1, v);
