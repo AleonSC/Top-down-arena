@@ -167,6 +167,7 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("DESK") == "0") set("deskPref", false);  // the old look, not the 3D desk menu's (DeskMenuLook.cs)
       set("cabInstant", true);
       var inv = System.Globalization.CultureInfo.InvariantCulture;
+      if (Environment.GetEnvironmentVariable("PAUSELOOK") != null) ArenaApp.PauseLook = int.Parse(Environment.GetEnvironmentVariable("PAUSELOOK"));  // MOCKUP: the backdrop look (PauseBackdrop.cs)
       float pAnim = float.Parse(Environment.GetEnvironmentVariable("PAUSEANIM") ?? "1", inv);
       float pAge = Environment.GetEnvironmentVariable("PAUSEAGE") != null ? float.Parse(Environment.GetEnvironmentVariable("PAUSEAGE"), inv) : Environment.GetEnvironmentVariable("PAUSEANIM") != null ? pAnim * 0.3f : 10f;
       set("pauseOpenedAt", Time.unscaledTime - pAge);
