@@ -850,7 +850,7 @@ namespace Arena
             new HowTo { Name = "Data Gates", Icon = "blink", Color = new Color(0.45f, 0.9f, 1f), Portal = true, Intro = "Once every ten waves a Data Gate opens in the break. Everyone alive stands in it to go through. Win the challenge for a prize pick; lose it and you're simply sent back.",
                 Tips = new[,] { { "Defend the Crystal", "Keep it alive for 40 s. Most enemies go for it.", "icon:shield" }, { "The Gatekeeper", "A mini-boss: slip the ring's gap, step off its charge line.", "icon:ui_skull" },
                     { "Kill Rush", "40 kills in 40 s, weak enemies from every side.", "icon:bolt" }, { "Hold the Zones", "Stand in each zone until it fills. An enemy in it slows the fill.", "icon:pulse" },
-                    { "Mirror Match", "A shadow of each of you, fighting your way. Beat your own.", "icon:mirror" }, { "The prize", "Touch the altar: a rare-or-better pick, sometimes a legendary.", "icon:ui_star" } } },
+                    { "Mirror Match", "A shadow of each of you, fighting your way. Beat your own.", "icon:mirror" }, { "The prize", "Take your \"?\" card at the altar (F): a rare-or-better pick, sometimes a legendary.", "icon:ui_star" } } },
             new HowTo { Name = "Modifiers and perks", Icon = "snow", Color = new Color(0.65f, 0.92f, 1f), Intro = "Rules you set before a run, in the lobby.",
                 Tips = new[,] { { "Difficulty", "Easy to Nightmare, or Custom with every number on a slider. The host sets it.", "icon:ui_gear" },
                     { "Modifiers", "Rules for the whole run, like Glass Cannon or Hunted. Some make it easier. The host picks them.", "icon:ui_skull" },

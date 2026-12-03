@@ -1422,7 +1422,10 @@ namespace Arena
                 knockLeft = 0f;
             }
             else
+            {
                 PitLocal(me, before, dt);  // over a pit: drop in, climb out on the rim (Pits.cs)
+                TrapdoorLocal(me, before, dt);  // onto a trapdoor: down to the trapdoor room; its portal back up (Trapdoors.cs)
+            }
             var myHorse = HorseOf(me);
             if (myHorse != null)
             {
@@ -1772,6 +1775,8 @@ namespace Arena
         {
             if (InPocket(pos))
                 return ClampToPocket(pos, r);  // in a challenge's pocket arena: its walls (Challenges.cs)
+            if (InTrapdoorRoom(pos))
+                return Trapdoors.ClampIn(pos, r);  // in the trapdoor room: its walls (Trapdoors.cs)
             int cell = CellSlotAt(pos, CellZone);
             if (cell >= 0)
                 return ClampToCell(cell, pos, r);  // in a Holding Cell: its bars are the walls (HoldingCell.cs)

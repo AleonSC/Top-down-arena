@@ -51,6 +51,8 @@ namespace Arena
         /// The Generic chest's ink: pale silver.
         public static readonly Rgba GenericInk = new Rgba(0.82f, 0.87f, 0.95f);
         public static readonly Rgba RelicLootInk = new Rgba(0.78f, 0.5f, 1f);
+        /// A challenge room's "?" card (LootKind.Prize): the altar's violet.
+        public static readonly Rgba PrizeLootInk = new Rgba(0.65f, 0.42f, 1f);
 
         /// A room kit item's colour: its floor's, or gold for a Shop kit.
         public static Rgba KitLootInk(int item) => item <= 0 ? new Rgba(1f, 0.81f, 0.35f) : Paths.Get((PathId)(item - 1)).Accent;

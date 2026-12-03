@@ -139,7 +139,7 @@ namespace Arena
             AddRigidSolids(game.ActivePits, false);
             if (game.RoomsOn)
                 foreach (var t in game.RoomTrapList)
-                    if (t.Kind != TrapKind.Turret)  // (a turret sits in its wall)
+                    if (t.Kind != TrapKind.Turret && t.Kind != TrapKind.Trapdoor)  // (a turret sits in its wall; a trapdoor shut is the floor itself, TrapdoorLook.cs)
                         AddRigid(t.Pos.X, t.Pos.Y, t.HalfX, t.HalfY, false);
             FileFloorRigid();
         }

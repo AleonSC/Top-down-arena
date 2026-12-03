@@ -476,7 +476,7 @@ namespace Arena
                 Circle(l.Pos + new V2(0f, 2f), 10f * grow, new Rgba(0f, 0f, 0f, 0.3f), 16);  // its shadow
                 PvStandSprite(l.Pos, 0f, -26f);  // (first person: the item at head height)
                 V2 c = l.Pos + new V2(0f, -58f - 4f * Mathf.Sin(l.Age * 2.5f) - 20f * (1f - grow));
-                if (isUp && u.Rarity == Rarity.Legendary || l.Kind == LootKind.Relic)
+                if (isUp && u.Rarity == Rarity.Legendary || l.Kind == LootKind.Relic || l.Kind == LootKind.Prize)
                     for (int k = 0; k < 6; k++)
                     {
                         V2 d = V2.FromAngle(t * 0.8f + k * MathX.Tau / 6f);
@@ -485,12 +485,19 @@ namespace Arena
                     }
                 Circle(c, 28f * grow, rc.WithAlpha(0.12f + 0.06f * pulse), 20);  // a halo
                 // The card turns round its upright axis: its width is the cosine of the turn.
-                float spin = l.Age * 2.2f, cos = Mathf.Cos(spin);
+                bool prize = l.Kind == LootKind.Prize;  // a challenge's "?" card faces you, not turning, its "?" pulsing
+                float spin = l.Age * 2.2f, cos = prize ? 1f : Mathf.Cos(spin);
                 float hw = 16f * grow * pop * Mathf.Max(0.08f, Mathf.Abs(cos)), hh = 21f * grow * pop;
                 bool face = cos >= 0f;
                 FillRect(c.X - hw - 1.5f, c.Y - hh - 1.5f, hw * 2f + 3f, hh * 2f + 3f, rc);
                 FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, face ? rc.Darkened(0.78f) : rc.Darkened(0.55f));
-                if (face && isUp)
+                if (prize)
+                {
+                    float qs = 22f * grow * pop * (1f + 0.06f * Mathf.Sin(t * 5f));
+                    DrawQuestionMark(c + new V2(0f, -2f), qs, rc.WithAlpha(0.7f), 6f * grow);  // (a glow under the white mark, MysteryDoorLook.cs)
+                    DrawQuestionMark(c + new V2(0f, -2f), qs, new Rgba(1f, 0.97f, 1f, 0.95f), 3f * grow);
+                }
+                else if (face && isUp)
                     DrawIconGl(PixelArt.RowsFor(u), c, 27f * grow * pop, cos);
                 else if (face && l.Kind == LootKind.Relic)  // a relic: its artefact in its faction's ink
                 {
@@ -512,7 +519,13 @@ namespace Arena
                     Circle(c, 2f * grow, rc.Darkened(0.7f), 8);
                 }
                 // A sheen across the face as it turns toward you.
-                if (Mathf.Abs(cos) > 0.85f)
+                if (prize)
+                {
+                    float sw = MathX.Fmod(t * 0.7f, 1.8f) - 0.4f;  // a sheen sweeping down it now and then
+                    if (sw > 0f && sw < 1f)
+                        FillRect(c.X - hw, c.Y - hh + sw * (hh * 2f - 6f), hw * 2f, 6f, new Rgba(1f, 1f, 1f, 0.18f));
+                }
+                else if (Mathf.Abs(cos) > 0.85f)
                     FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, new Rgba(1f, 1f, 1f, 0.25f * (Mathf.Abs(cos) - 0.85f) / 0.15f));
                 PvFloor();
             }
@@ -626,15 +639,16 @@ namespace Arena
             Ui.Pill(new Rect(r.x - 6f, r.y - 6f, r.width + 12f, r.height + 12f), rc.WithAlpha(0.16f + 0.06f * Mathf.Sin(now * 4f)));
             DkBox(r, rc, 1f);
             Ui.Pill(new Rect(r.x + 3f, r.y + 3f, r.width - 6f, 92f), rc.WithAlpha(0.08f));
-            if (up && u.Rarity == Rarity.Legendary || l.Kind == LootKind.Relic)
+            bool prize = l.Kind == LootKind.Prize;
+            if (up && u.Rarity == Rarity.Legendary || l.Kind == LootKind.Relic || prize)
             {
                 float sweep = MathX.Fmod(now * 0.6f, 1.6f) - 0.3f;
                 GUI.BeginGroup(r);
                 Ui.Fill(new Rect(sweep * r.width, 0f, 18f, r.height), new Color(1f, 0.9f, 0.6f, 0.07f));
                 GUI.EndGroup();
             }
-            Ui.Label(new Rect(r.x + 12f, r.y + 10f, 120f, 16f), "FROM A CHEST", 10, CrtStyle.Gold.WithAlpha(0.9f), TextAnchor.MiddleLeft, true);
-            string rarity = up ? Upgrades.TagOf(u) : l.Kind == LootKind.Build ? "BUILD" : l.Kind == LootKind.Relic ? "RELIC" : l.Kind == LootKind.Kit ? "ROOM KIT"
+            Ui.Label(new Rect(r.x + 12f, r.y + 10f, 140f, 16f), prize || Game.InPocket(l.Pos) ? "FROM A CHALLENGE" : "FROM A CHEST", 10, CrtStyle.Gold.WithAlpha(0.9f), TextAnchor.MiddleLeft, true);
+            string rarity = up ? Upgrades.TagOf(u) : prize ? "PRIZE" : l.Kind == LootKind.Build ? "BUILD" : l.Kind == LootKind.Relic ? "RELIC" : l.Kind == LootKind.Kit ? "ROOM KIT"
                 : Expansion.IsServiceCard((PieceCard)l.Item) ? "ROOM CARD" : "PIECE CARD";
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.xMax - rw - 12f, r.y + 8f, rw, 20f);
@@ -660,6 +674,12 @@ namespace Arena
                 Ui.Dot(new Rect(tile.center.x - 8f, tile.center.y - 8f + bobY, 16f, 16f), Color.Lerp(rc, Color.white, 0.5f));
                 name = Relics.Name(rel);
                 desc = Relics.Desc(rel) + (me.Relic != RelicId.None ? "  Takes the place of your " + Relics.Name(me.Relic) + "." : "  Fills your relic slot.");
+            }
+            else if (prize)
+            {
+                Ui.Label(new Rect(tile.x, tile.y + bobY, tile.width, tile.height), "?", 44, Color.Lerp(rc, Color.white, 0.75f), TextAnchor.MiddleCenter, true);
+                name = "Challenge Prize";
+                desc = "Opens your prize pick: three cards, each rare or very rare. Sometimes a legendary pick waits behind it too.";
             }
             else if (l.Kind == LootKind.Kit)
             {
@@ -690,6 +710,13 @@ namespace Arena
             }
             Ui.Label(new Rect(r.x + 10f, r.y + 104f, r.width - 20f, 24f), name, 18, Color.white, TextAnchor.MiddleCenter, true);
             Ui.Label(new Rect(r.x + 16f, r.y + 132f, r.width - 32f, 62f), desc, desc.Length > 120 ? 11 : 12, CrtStyle.Text, TextAnchor.UpperCenter, false, true);
+            if (prize)  // one key: a "?" card can't be scrapped
+            {
+                var open = new Rect(r.x + 16f, r.yMax - 36f, r.width - 32f, 26f);
+                Ui.Pill(open, rc.WithAlpha(0.85f));
+                Ui.Label(open, Keybinds.KeyName(Keybinds.Get(KeyAction.Interact)).ToUpperInvariant() + "   OPEN", 12, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
+                return;
+            }
             // The two keys.
             var take = new Rect(r.x + 16f, r.yMax - 36f, r.width / 2f - 22f, 26f);
             var drop = new Rect(r.x + r.width / 2f + 6f, r.yMax - 36f, r.width / 2f - 22f, 26f);

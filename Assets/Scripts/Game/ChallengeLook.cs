@@ -290,27 +290,18 @@ namespace Arena
             Arc(at, R + 26f, 5f, hpCol, 48, -MathX.Pi / 2f, MathX.Tau * frac);
         }
 
-        /// The altar: a stone plinth under a column of gold light, a prize card turning above it. Touch it.
+        /// The altar: a stone plinth under a column of gold light; its prize cards lie under it (Challenges.cs DropRoomPrizes, drawn as chest items).
         void DrawAltar(V2 at, float t)
         {
             float k = Mathf.Clamp01(PhaseAge / 0.5f);
             var gold = new Rgba(1f, 0.84f, 0.42f);
             bool claimed = game.ChallengePhase == RoomPhase.Claimed;
-            float a = claimed ? Mathf.Max(0f, 1f - PhaseAge / 0.8f) : k;
+            float a = claimed ? Mathf.Max(0f, 1f - PhaseAge / 0.8f) : k;  // (its cards are chest items now: DrawLoot)
             GlowDisc(at, 150f, gold, 0.35f * a);
             VQuad(at + new V2(-26f, 0f), gold.WithAlpha(0f), at + new V2(26f, 0f), gold.WithAlpha(0f), at + new V2(14f, -300f), gold.WithAlpha(0.35f * a), at + new V2(-14f, -300f), gold.WithAlpha(0.35f * a));
             Polygon(at + new V2(0f, 10f), 30f, 4, 0.785f, new Rgba(0.28f, 0.24f, 0.32f, a));
             Polygon(at + new V2(0f, 4f), 22f, 4, 0.785f, new Rgba(0.42f, 0.36f, 0.46f, a));
             Arc(at, 40f + 6f * Mathf.Sin(t * 3f), 2.5f, gold.WithAlpha(0.7f * a), 40);
-            if (!claimed)
-            {
-                float lift = 8f * Mathf.Sin(t * 2.2f), turn = Mathf.Abs(Mathf.Cos(t * 1.6f));
-                V2 card = at + new V2(0f, -46f + lift);
-                float hw = 13f * Mathf.Max(0.15f, turn), hh = 18f;
-                FillRect(card.X - hw, card.Y - hh, hw * 2f, hh * 2f, new Rgba(0.65f, 0.4f, 1f, a));
-                FillRect(card.X - hw + 2f, card.Y - hh + 2f, hw * 2f - 4f, hh * 2f - 4f, new Rgba(0.2f, 0.12f, 0.32f, a));
-                Polygon(card, 6f * Mathf.Max(0.15f, turn), 4, 0f, gold.WithAlpha(a));
-            }
         }
 
         /// The Gatekeeper: a bronze octagon in turning gate bars, a keyhole eye; its charge line while winding up.
@@ -427,7 +418,8 @@ namespace Arena
                 case RoomPhase.Won:
                 case RoomPhase.Claimed:
                     DrawRoomResult(game.ChallengePhase == RoomPhase.Won ? "CHALLENGE COMPLETE!" : "PRIZE CLAIMED",
-                        game.ChallengePhase == RoomPhase.Won ? "Touch the altar for your prize" : "Your prize is waiting back in the arena", CrtStyle.Gold, now);
+                        game.ChallengePhase == RoomPhase.Won ? (game.MyLoot != null ? "Take your prize cards from the altar" : "Waiting for the others to take theirs")
+                        : "Back to the arena", CrtStyle.Gold, now);
                     break;
                 case RoomPhase.Lost:
                     DrawRoomResult("CHALLENGE FAILED", "Back to the arena: no harm done", new Color(1f, 0.4f, 0.45f), now);
@@ -578,11 +570,11 @@ namespace Arena
             Ui.Label(new Rect(0f, 126f, W, 20f), sub, 14, new Color(0.9f, 0.92f, 1f), TextAnchor.MiddleCenter, true);
             Ui.Alpha = 1f;
             GUI.color = oldColor;
-            if (game.ChallengePhase == RoomPhase.Won)  // a pointer over the altar
+            if (game.ChallengePhase == RoomPhase.Won && game.MyLoot != null && game.MyLootInReach == null)  // a pointer over your card
             {
-                V2 at = ToUi(game.AltarPos);
+                V2 at = ToUi(game.MyLoot.Pos);
                 float bob = 6f * Mathf.Sin(now * 4f);
-                Ui.Shadowed(new Rect(at.X - 60f, at.Y - 118f + bob, 120f, 20f), "PRIZE", 14, CrtStyle.Gold);
+                Ui.Shadowed(new Rect(at.X - 60f, at.Y - 122f + bob, 120f, 20f), "PRIZE", 14, CrtStyle.Gold);
             }
         }
 

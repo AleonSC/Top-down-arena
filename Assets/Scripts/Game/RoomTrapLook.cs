@@ -26,6 +26,7 @@ namespace Arena
                 if (tr.Kind == TrapKind.Laser) DrawLaserTrap(tr, clock, t, li++);
                 else if (tr.Kind == TrapKind.Spike) DrawSpikePlate(tr.Pos, tr.HalfX, tr.HalfY, RoomTraps.SpikeCycleAt(clock, tr.Phase), t);
                 else if (tr.Kind == TrapKind.Slow) DrawSlowField(tr.Pos, tr.HalfX, tr.HalfY, t);
+                else if (tr.Kind == TrapKind.Trapdoor) DrawTrapdoor(tr, t);  // (TrapdoorLook.cs)
                 else if (tr.Face.X != 0f || tr.Face.Y != 0f) DrawEmbrasureTurret(tr.Pos, tr.Face, t);
                 else DrawTrapTurret(tr.Pos, t);
             }
