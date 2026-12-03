@@ -319,7 +319,7 @@ static partial class Program
                 p.InvulnT = 1f;
             foreach (var e in host.Game.Enemies.Values)
                 if (!e.Def.IsBoss && !e.Elite && e.ParentId == 0 && hpRatio == 0f)
-                    hpRatio = e.MaxHp / (e.Def.Hp * (1f + 0.15f * (host.Game.Wave - 1)));
+                    hpRatio = e.MaxHp / (e.Def.Hp * (1f + 0.15f * (host.Game.Wave - 1)) * (host.Game.Wave == 1 ? WaveNumbers.FirstWaveHp : 1f));
             if (i % 120 == 0)
             {
                 for (int k = 0; k < 5; k++) { Nap(2); a.Poll(); b.Poll(); }

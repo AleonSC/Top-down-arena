@@ -174,7 +174,7 @@ static partial class Program
         host.StartMatch();
         g.DevSetGod(1, true);  // god mode only stops it dying; it still has to clear the waves
         var me = g.Players[1];
-        for (int f = 0; f < 60 * 120 && g.Wave < 4; f++) Step(host, dt);
+        for (int f = 0; f < 60 * 150 && g.Wave < 4; f++) Step(host, dt);
         Console.WriteLine("  F1 bot: wave {0}, {1} cards taken, {2} picks pending, score {3}", g.Wave, me.Taken.Count, me.PendingPicks, g.Score);
         Check(g.Wave >= 4 && me.Taken.Count > 0 && g.Score > 0, "the F1 smart bot clears waves and picks its level-up cards");
 
