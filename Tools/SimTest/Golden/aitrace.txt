@@ -100,7 +100,7 @@ Stomper 247cb727a3e867ee at (660,450) phase 0 hp 686 shots 0
 Stormcaller aa2308716de67dc0 at (484,504) phase 0 hp 0 shots 0
 Swarmer 55e7e1a6fedc2df9 at (686,450) phase 0 hp 1169 shots 0
 TaserGuard 38bcfc7a8d475080 at (534,270) phase 0 hp 0 shots 4
-Thug 95cc84cdb10305c2 at (647,450) phase 0 hp 805 shots 0
+Thug 7b52bedf88091c6b at (938,450) phase 0 hp 910 shots 0
 Thunderhead d609e5e15974e444 at (800,450) phase 1 hp 1505 shots 0
 Turnkey cf31110936961415 at (483,252) phase 1 hp 0 shots 1
 VoidAcolyte df338943a68428e2 at (480,465) phase 0 hp 0 shots 18
