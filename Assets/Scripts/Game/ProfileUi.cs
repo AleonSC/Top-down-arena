@@ -110,6 +110,7 @@ namespace Arena
                 for (int i = 0; i < SkinSection; i++)
                     l.Add(new ProfOpt { Name = CosmeticSections[i], Icon = CosmeticIcons[i], Line = EquippedShort(p, KindOfSection(i)) });
                 l.Add(new ProfOpt { Name = CosmeticSections[SkinSection], Icon = SkinIcon, Line = SkinLine(p) });  // WeaponSkinUi.cs
+                l.Add(new ProfOpt { Name = CosmeticSections[FloorSection], Icon = CosmeticIcons[FloorSection], Line = FloorStyleNames[floorStyle] });  // ReactiveFloorUi.cs
             }
             else if (tab == 1)
             {

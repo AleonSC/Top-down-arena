@@ -13,7 +13,8 @@ Status: **built** (Dec 2026). Decisions made with the owner; the code is `Core/C
 5. **Late joins.** While the challenge is on (title card or fight), anyone who steps onto the gate drops into the fight
    (a Kill Rush's goal grows by 14 for them, the crystal by 180 health, the Gatekeeper to their party's size; a Mirror
    Match makes their shadow at once). Every challenge's stream of enemies (rate and cap) also follows how many are in.
-6. **Out and closed.** When the challenge is over (won and the prize taken, or lost) everyone in it comes back out round
+6. **Out and closed.** When the challenge is over (won and the altar's cards taken: a "?" prize card each, Interact opens the
+   pick, and in the Expanding arena a Shop room kit card for one of them to take or scrap; or lost) everyone in it comes back out round
    the gate, the downed up at 30% health, and the gate closes.
 
 ## Owner decisions

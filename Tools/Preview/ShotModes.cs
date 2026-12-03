@@ -728,8 +728,10 @@ static partial class Shot {
           new[] { CoreLayouts.Trap, 0, 650, 150, 0, 0, 0 }, new[] { CoreLayouts.Trap, 3, 1500, 250, 1500, 450, 0, 1, 200 }, new[] { CoreLayouts.Trap, 3, 850, 800, 1050, 800, 1, 2, 1 },
           new[] { CoreLayouts.Sleeper, 450, 250 }, new[] { CoreLayouts.Sleeper, 1950, 950 }, new[] { CoreLayouts.Loot, 1950, 250 },
           new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 }, new[] { CoreLayouts.Chest, 1750, 350, (int)ChestKind.Relic + 1 },
+          new[] { CoreLayouts.Shifter, 1150, 900, 200, 50, 0, 900, 1100, 1, 0, 0, 0, 90 }, new[] { CoreLayouts.Shifter, 1900, 600, 50, 200, 0, 800, 1200, 1, 500, 2, 150, 0 },
         };
         work[ki] = list.ToArray();
+        typeof(ArenaApp).GetField("coreShiftSel", f2).SetValue(app, list.Count - 1);  // (the up-down slider's panel, under the SHIFT tool)
       }
       if (Environment.GetEnvironmentVariable("HUBID") != null) typeof(ArenaApp).GetField("hubId", f2).SetValue(app, (LayoutId)int.Parse(Environment.GetEnvironmentVariable("HUBID")));
       if (Environment.GetEnvironmentVariable("CEDSEL") != null) typeof(ArenaApp).GetField("cedSelKind", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("CedThing", f2), Environment.GetEnvironmentVariable("CEDSEL")));  // the selected thing (CEDSEL=Spawn CEDSELIDX=2)
@@ -747,6 +749,21 @@ static partial class Shot {
         { lay.Walls = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Walls, new[] { new[] { 250, 0, 100, 50 } })); lay.Sleepers = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Sleepers, new[] { new[] { lay.Walls[0][0] + 10, lay.Walls[0][1] + 10 } })); }
         var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
         typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
+      }
+      if (Environment.GetEnvironmentVariable("CEDSHIFT") != null)  // shifting walls on the layout (CEDSHIFT=1, ShiftWallPanel.cs): the mockup's sweeper, turnstile, morphing bar, piston and pillars; CEDSEL=Shifter CEDSELIDX=n selects one; CEDSHIFTAT=<s> pins the editors' clock (2.6: the sweeper's GHOST up)
+      {
+        var lay = CellLayoutEdits.Clone(CellLayouts.All[ci]);
+        lay.Walls = new int[0][];
+        lay.Shifters = new[] {
+          new[] { 150, 100, 300, 25, 0, 1600, 700, (int)ShiftEase.Smooth, 0, 1, 150, 0 },
+          new[] { 175, 318, 250, 25, 0, 900, 900, (int)ShiftEase.Smooth, 400, 0, 0, 90 },
+          new[] { 30, 465, 200, 30, 0, 800, 1200, (int)ShiftEase.Smooth, 0, 0, 0, 0, 0, 110, 110, (int)ShiftShape.Octagon, 110, 110 },
+          new[] { 468, 345, 25, 150, 0, 350, 1300, (int)ShiftEase.Snap, 1000, 2, 90, 0 },
+          new[] { 100, 200, 50, 50, 0, 1000, 1000, (int)ShiftEase.Smooth, 0, 0, 0, 0 },
+          new[] { 450, 200, 50, 50, (int)ShiftShape.Octagon, 600, 1400, (int)ShiftEase.Smooth, 0, 0, 0, 45, (int)ShiftShape.Diamond, 50, 50 } };
+        var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
+        typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
+        ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "2.6", System.Globalization.CultureInfo.InvariantCulture);
       }
       if (Environment.GetEnvironmentVariable("CEDROLL") != null)  // a ROLL (CEDROLL=<seed>[,density,roomlike 0/1,pits 0/1]) in place of the layout
       {

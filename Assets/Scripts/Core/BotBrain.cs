@@ -1192,6 +1192,7 @@ namespace Arena
                 else if (p.X < 20f || p.Y < 20f || p.X > Width - 20f || p.Y > Height - 20f)
                     d += 0.2f;
                 d += PitDanger(p, hitR);  // BotTerrain.cs
+                d += ShiftDanger(p, hitR);  // ShiftingWalls.cs
         }
 
         /// How well placed the step's end is: range to the anchor, near the ally to stay by, shadow or light, healing.

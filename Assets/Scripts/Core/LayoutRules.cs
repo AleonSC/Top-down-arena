@@ -158,6 +158,7 @@ namespace Arena
             if (d == null)
                 return pos;
             pos = PushOutOfTurrets(pos, r);  // a room's turrets are solid posts (RoomTraps.cs)
+            pos = PushOutOfShiftWalls(pos, r);  // shifting walls shove first, the static walls after (ShiftingWalls.cs: the pinned rule)
             foreach (var s in d.Solids)
             {
                 if (!Counts(s))
@@ -224,7 +225,7 @@ namespace Arena
                     return true;
                 }
             }
-            return false;
+            return ShiftWallStops(b);  // (and the shifting walls: ShiftingWalls.cs)
         }
 
         /// Is something of radius pad at `at` touching a wall or pillar? (Props keep clear of them.)

@@ -34,7 +34,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **2nd, 3rd, 4th ability** | filled by very rare upgrade cards ("2nd–4th abilities" together) | `Player.CardAbilities`, `Slots[1..3]`, `KeyAction.Ability2..4` |
 | **Wildcard ability** | the Wildcard's extra starting ability, on the 2nd, 3rd or 4th slot | `Player.WildcardAbility` |
 | **Ultimate** | picked in the lobby, one per role and class (never "ult" in text; the key cap keeps "ULT") | `AbilityDef.Ult`, `Slots[4]`, `KeyAction.Ultimate` |
-| **Interact** | the one "use what you stand by" key (F by default): take a chest item, open a mystery door, shut a gate, open a room shop again; never "take item" or "use key" | `KeyAction.Interact` |
+| **Interact** | the one "use what you stand by" key (F by default): take a chest item or a challenge's "?" prize card, open a mystery door, shut a gate, open a room shop again; never "take item" or "use key" | `KeyAction.Interact` |
 | **mastery** | an ability's 1-5 rank from use; **mastery 5** unlocks its capstone (never "ability level") | `Mastery.cs`, `MasteryLevel` |
 | **expertise** | a class's 0-10 level from the XP of runs played as it (account-wide, cosmetic); unlocks its **weapon skins** (never "class mastery") | `Expertise.cs`, `Profile.ExpertiseLevel` |
 | **weapon skin** | a look for one weapon, one equipped per weapon, earned by expertise | `WeaponSkinDef`, `Profile.SkinOf` |
@@ -123,7 +123,9 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **cell** | one 900 px square of the lattice (600 until Dec 1); its layout is drawn in a 600 frame and scaled in, with its own floor grid of 72 px squares inside a 36 px gutter (half a square: one floor tile) that its 36 px walls fill (owner Dec 2) | `Expansion.GridCell`, `CellLayouts.ToWorld` |
 | **cell variant** | another version of a cell layout (the pit variants so far) a plain Combat cell may roll | `CellPlan.Variant`, `CellVariants.cs` |
 | **pit** | a void in a cell's floor: enemies shoved in die, players lose 15% HP and climb out | `World.Pits`, `Pits.cs` |
-| **shifting wall** | a cell wall with motion properties (SLIDE, SPIN, MORPH) that moves on its own beat; its base shape may be a box, octagon or diamond (planned, Docs/ShiftingWalls.md) | `ShiftWall` (planned) |
+| **trapdoor** | a room trap nearly hidden in the floor: step on it and you drop into the trapdoor room | `TrapKind.Trapdoor`, `Trapdoors.cs` |
+| **trapdoor room** | the one-cell grid room off the map a trapdoor drops you into (a challenge later; for now its corner portal takes you back up) | `Trapdoors.RoomMin`, `Game.InTrapdoorRoom` |
+| **shifting wall** | a cell wall with motion properties (SLIDE, SPIN, MORPH) that moves on its own beat; its base shape may be a box, octagon or diamond (Docs/ShiftingWalls.md) | `ShiftWall` (`Core/ShiftingWalls.cs`) |
 | **shape** | the 1-4 cell polyomino: Mono, Domino, ... TetL | `PieceShape` |
 | **piece card** | what sits in your hand: a shape plus its modifiers; the service ones (Shop, Arms Dealer, Medic) are one cell. "Piece" on its own is the shape on the map. | `PieceCard`, `GridPieces.cs` |
 | **modifier** | something a shape piece card carries, rolled when it is offered: a floor (the room's ground), combat (enemies inside) or loot (a guaranteed chest kind) or one-way (all its doors but one one way); a card can carry several | `PieceMod`, `PieceMods.cs` |

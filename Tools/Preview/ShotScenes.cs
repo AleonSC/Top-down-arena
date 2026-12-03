@@ -2973,6 +2973,13 @@ static partial class Shot {
         if (gg.ChallengePhase == RoomPhase.Intro) gg.RoomT = 1.4f;
         gg.RoomClock = Challenges.Clock(gg.ChallengeNow) * 0.55f; gg.CrystalPos = gg.AltarPos = Challenges.PocketMid; gg.CrystalMax = 700f; gg.CrystalHp = 420f;
         gg.RoomGoal = 44; gg.RoomKills = 27; gg.ZoneIndex = 1; gg.ZoneFill = 0.6f;
+        if (gg.ChallengePhase == RoomPhase.Won) {  // the altar's cards: your "?" card and a room kit card (ROOMCARD=prize|kit: standing on one, its card on the HUD)
+          gg.Loots.Clear();
+          gg.Loots[901] = new Loot { Id = 901, Owner = me.Id, Kind = LootKind.Prize, Pos = gg.AltarPos + Challenges.PrizeCardAt, Age = 1.3f };
+          gg.Loots[902] = new Loot { Id = 902, Owner = me.Id, Kind = LootKind.Kit, Item = 0, Pos = gg.AltarPos + Challenges.KitCardAt, Age = 2.1f };
+          string rc = Environment.GetEnvironmentVariable("ROOMCARD");
+          if (rc != null) stand(rps[0], gg.Loots[rc == "kit" ? 902 : 901].Pos + new V2(0f, 8f));
+        }
         for (int i = 0; i < 3; i++) gg.RoomZones[i] = Challenges.Pocket(Challenges.ZoneSpots[i]);
         if (gg.ChallengePhase == RoomPhase.Active) {
           if (gg.ChallengeNow == ChallengeKind.Defend) { put(EnemyType.Grunt, new V2(560f, 300f)); put(EnemyType.Swarmer, new V2(690f, 380f)); put(EnemyType.Brute, new V2(1000f, 520f)); stand(rps[0], Challenges.Pocket(new V2(760f, 560f))); }
@@ -3528,6 +3535,42 @@ static partial class Shot {
           if (Environment.GetEnvironmentVariable("SETAT") != null) { float sa = float.Parse(Environment.GetEnvironmentVariable("SETAT"), System.Globalization.CultureInfo.InvariantCulture); typeof(Game).GetField("hostClock", bf).SetValue(xg, sa); }
           break;
         }
+      }
+      if (Environment.GetEnvironmentVariable("SHIFTCELL") != null) {  // SHIFTCELL=1: a one-cell Combat room of Open Plaza with the mockup's shifting walls (a sweeper, a turnstile, a morphing bar, a piston, a still and a spinning pillar; ShiftingWallLook.cs) (SHIFTAT=<s>: the trap clock, 2.6 by default: the sweeper's GHOST up); everyone just above its middle
+        var lay = CellLayoutEdits.Clone(CellLayouts.All[0]);
+        lay.Walls = new int[0][];
+        lay.Shifters = new[] {
+          new[] { 150, 100, 300, 25, 0, 1600, 700, (int)ShiftEase.Smooth, 0, 1, 150, 0 },
+          new[] { 175, 318, 250, 25, 0, 900, 900, (int)ShiftEase.Smooth, 400, 0, 0, 90 },
+          new[] { 30, 465, 200, 30, 0, 800, 1200, (int)ShiftEase.Smooth, 0, 0, 0, 0, 0, 110, 110, (int)ShiftShape.Octagon, 110, 110 },
+          new[] { 468, 345, 25, 150, 0, 350, 1300, (int)ShiftEase.Snap, 1000, 2, 90, 0 },
+          new[] { 100, 200, 50, 50, 0, 1000, 1000, (int)ShiftEase.Smooth, 0, 0, 0, 0 },
+          new[] { 450, 200, 50, 50, (int)ShiftShape.Octagon, 600, 1400, (int)ShiftEase.Smooth, 0, 0, 0, 45, (int)ShiftShape.Diamond, 50, 50 } };
+        CellLayoutEdits.Set(0, lay);
+        foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
+          var sr = po.Rooms[0]; sr.Kind = RoomKind.Combat; sr.Owner = 1;
+          CellLayouts.CellOf(sr.X + 1, sr.Y + 1, out int scx, out int scy);
+          CellLayouts.ForcePlan(scx, scy, new CellLayouts.CellPlan { Layout = 0 });
+          xg.Expanded.Add(sr); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
+          foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(sr.X + 450, sr.Y + 395);
+          xg.RoomsUp = true;
+          string sat = Environment.GetEnvironmentVariable("SHIFTAT");
+          typeof(Game).GetField("hostClock", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, sat != null ? float.Parse(sat, System.Globalization.CultureInfo.InvariantCulture) : 2.6f);
+          break;
+        }
+      }
+      string tdoor = Environment.GetEnvironmentVariable("TRAPDOOR");  // TRAPDOOR=<swing 0-1>: a one-cell Combat room with a trapdoor (Trapdoors.cs), drawn that far open, everyone 130 px left of it; TRAPDOORROOM=1: everyone down in the trapdoor room (TrapdoorLook.cs)
+      if (tdoor != null) {
+        Trapdoors.Forced = true; ArenaApp.PreviewTrapdoorOpen = float.Parse(tdoor, System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
+          xg.Expanded.Add(po.Rooms[0]); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
+          V2 at = new V2(po.Rooms[0].X + 450, po.Rooms[0].Y + 450); bool found = false;
+          foreach (var r in xg.RoomTrapList) if (r.Kind == TrapKind.Trapdoor && r.Pos.X > po.Rooms[0].X && r.Pos.X < po.Rooms[0].X1 && r.Pos.Y > po.Rooms[0].Y && r.Pos.Y < po.Rooms[0].Y1) { at = r.Pos; found = true; break; }
+          if (!found) { xg.Expanded.RemoveAt(xg.Expanded.Count - 1); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null); continue; }
+          foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = at + new V2(-130f, 0f);
+          break;
+        }
+        if (Environment.GetEnvironmentVariable("TRAPDOORROOM") != null) foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = Trapdoors.Landing;
       }
       string xat = Environment.GetEnvironmentVariable("EXPANDAT");  // EXPANDAT=x,y: every player stands there
       if (xat != null) { var xa = Array.ConvertAll(xat.Split(','), int.Parse); foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(xa[0], xa[1]); }

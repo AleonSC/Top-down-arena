@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The arena floor's other patterns, picked in Settings > Visual effects > Arena floor (pref "floor_style"; preview
+    /// The arena floor's other patterns, picked in Profile > Look > Reactive floor design (ReactiveFloorUi.cs; pref "floor_style"; preview
     /// FLOORSTYLE=<n>). Each reacts like the Pressure grid (FloorGridLook.cs): it bends round the players (unless the floor
     /// is set to Static), takes their class colour near them, and kill / blast ripples and your Dodge burst run through it.
     /// All are world-anchored, so they line up across the rooms of any arena, and purely cosmetic (never synced).
@@ -20,18 +20,7 @@ namespace Arena
         public static readonly string[] FloorStyleNames = { "Grid", "Flux", "Seismo", "Plates", "Circuit", "Sight" };
         int floorStyle;  // pref "floor_style": 0 the Pressure grid, then FloorStyleNames' order
         public static int PreviewFloorStyle = -1;  // the preview's FLOORSTYLE=<n>
-        int FloorStyle => PreviewFloorStyle >= 0 ? PreviewFloorStyle : floorStyle;
-
-        /// The pattern keys in Settings > Visual effects (WinChoices' keys, smaller text so six fit in half the panel).
-        int FloorStyleChoices(Rect r, int value, bool dim)
-        {
-            float gap = 4f, w = (r.width - gap * (FloorStyleNames.Length - 1)) / FloorStyleNames.Length;
-            int pick = value;
-            for (int i = 0; i < FloorStyleNames.Length; i++)
-                if (DkKey(new Rect(r.x + i * (w + gap), r.y, w, r.height), FloorStyleNames[i].ToUpperInvariant(), i == value, FxCalm, size: 14, accent: dim ? CrtStyle.Dim : (Color?)null))
-                    pick = i;
-            return pick;
-        }
+        int FloorStyle => floorDemo ? floorDemoStyle : PreviewFloorStyle >= 0 ? PreviewFloorStyle : floorStyle;
 
         /// The chosen pattern over one area (areaLo..areaHi; lo..hi is the part in view).
         void DrawFloorPattern(V2 areaLo, V2 areaHi, V2 lo, V2 hi, V2 first, Rgba grid)
@@ -426,23 +415,33 @@ namespace Arena
                 s.T += dt;
                 if (s.T > 0.9f) floorSteps.RemoveAt(i); else floorSteps[i] = s;
             }
+            if (floorDemo)  // the profile's preview: its walkers (ReactiveFloorUi.cs)
+            {
+                for (int i = 0; i < floorPulls.Count; i++)
+                    FloorFootStep(-1 - i, floorPulls[i].Pos, floorPulls[i].Vel.Length, floorPulls[i].Col, dt);
+                return;
+            }
             if (game.Paused)
                 return;
             foreach (var p in game.Players.Values)
             {
                 V2 v;
-                if (!floorVel.TryGetValue(p.Id, out v))
-                    continue;
-                float due;
-                stepDue.TryGetValue(p.Id, out due);
-                due -= dt * Mathf.Min(1f, v.Length / 300f);
-                if (due <= 0f)
-                {
-                    due = 0.22f;
-                    floorSteps.Add(new FootPulse { Pos = p.Disp, Col = p.Def.Color });
-                }
-                stepDue[p.Id] = due;
+                if (floorVel.TryGetValue(p.Id, out v))
+                    FloorFootStep(p.Id, p.Disp, v.Length, p.Def.Color, dt);
             }
+        }
+
+        void FloorFootStep(int id, V2 at, float speed, Rgba col, float dt)
+        {
+            float due;
+            stepDue.TryGetValue(id, out due);
+            due -= dt * Mathf.Min(1f, speed / 300f);
+            if (due <= 0f)
+            {
+                due = 0.22f;
+                floorSteps.Add(new FootPulse { Pos = at, Col = col });
+            }
+            stepDue[id] = due;
         }
 
         void DrawCircuitFloor(V2 areaLo, V2 areaHi, V2 lo, V2 hi, Rgba grid)

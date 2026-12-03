@@ -82,7 +82,10 @@ namespace Arena
             WallInk();  // the coming boss's colour for the floor, walls and crates (LayoutLook.cs)
             var grid = infected ? ZombieGrid : new Rgba(1f, 1f, 1f).Mix(Ink, 0.75f).WithAlpha((0.035f + FloorTintAmt * 0.5f) * FloorGridAmt);
             if (game.RoomsOn)
+            {
                 DrawRoomsFloor(grid);  // the side rooms and hallways: the grid across the whole world (RoomsLook.cs)
+                DrawTrapdoorRoom(grid);  // the trapdoor room off the map, when the camera is there (TrapdoorLook.cs)
+            }
             else if (game.BossArenaOn)  // a boss's own arena: the grid across its box, on the world's 50 px lines (BossArenaGame.cs)
                 DrawFloorGrid(game.ArenaMin, game.ArenaMax, new V2(Mathf.Ceil(game.ArenaMin.X / FloorStep) * FloorStep, Mathf.Ceil(game.ArenaMin.Y / FloorStep) * FloorStep), grid);
             else  // the Pressure grid: bends round the players, ripples from blasts (FloorGridLook.cs)
@@ -325,6 +328,7 @@ namespace Arena
             DrawPits(t);  // a pit variant's voids, gold-and-black rims (PitLook.cs)
             DrawRoomFogVeil(t);  // unseen rooms under a dark veil, under their walls (RoomFogLook.cs)
             DrawLayout(t);  // the floor plan's walls, pillars and edge gates (LayoutLook.cs)
+            DrawShiftWalls(t);  // shifting walls at their pose now, and their GHOST outlines (ShiftingWallLook.cs)
             DrawWallTouch(t);  // a wall crackling where a player touches it (WallTouchLook.cs)
             DrawWallPortals(t);  // the Expanding arena's wall portals, over their walls (RoomsLook.cs)
             DrawGates();     // the Expanding arena's shutter gates: a red laser grid when shut (GateLook.cs)
