@@ -398,7 +398,7 @@ namespace Arena
                     if (CellLayoutEdits.ProblemsAt(d).Count > 0) flagged++;
                 }
             }
-            if (first >= 0) CedPickLayout(first, -1);
+            if (first >= 0) CedPickLayout(first);
             cedNote = added == 0 ? "Nothing new in " + files + " draft files." : "Imported " + added + " drafts into the pile (MINE)" + (flagged > 0 ? "; " + flagged + " have problems to fix before SAVE" : "") + ". Every room's picker has them.";
         }
 

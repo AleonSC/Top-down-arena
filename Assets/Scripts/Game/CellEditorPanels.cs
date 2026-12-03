@@ -27,7 +27,6 @@ namespace Arena
         int cedFilter;  // the list's filter: 0 all, 1 unused (in none of your rooms), 2 in the roll only (no room yet), 3 kept for your rooms (RoomDesigns.NoRoll)
         static readonly string[] CedFilterNames = { "ALL", "UNUSED", "RNG", "ROOMS" };
         int cedListScroll;
-        bool cedRevertOpen;
         int cedProbFocus;                           // the problem the toolbar chip points at (cycled by clicking it)
         string cedNumId = "", cedNumText = "";      // the number field being typed in, and its text
 
@@ -55,7 +54,6 @@ namespace Arena
             cedLasering = false; cedRounding = false; cedObjMove = -1;
             cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false;  // (CellEditorSpeed.cs)
             cedSelKind = CedThing.None; cedSelIdx = -1;
-            cedRevertOpen = false;
             cedNumId = "";
         }
 
@@ -323,11 +321,10 @@ namespace Arena
             CrtKit.Frame(r, 1f, CrtStyle.Ink.WithAlpha(0.35f));
         }
 
-        void CedPickLayout(int index, int mine)
+        void CedPickLayout(int index)
         {
             rdFromRoom = false;  // (another cell picked: no longer from a room's slot; RdEditCell sets it again)
             cedIndex = index;
-            cedMine = mine;
             cedUndo.Clear();
             cedRedo.Clear();
             CedResetDrag();
@@ -425,13 +422,11 @@ namespace Arena
                 var lay = cedWork != null && idx < cedWork.Length && cedWork[idx] != null ? cedWork[idx] : CellLayouts.All[idx];
                 bool on = cedIndex == idx;
                 bool edited = CedDirty(idx) || (!fresh && CellLayoutEdits.IsEdited(idx));
-                bool marked = CellTemplateRequests.Deletes.Contains(CellLayouts.All[idx].Name);
                 if (DkTintKey(row, "", edited ? CrtStyle.Gold : mine ? CrtStyle.Head : (Color?)null, on, 10) && !on)
-                    CedPickLayout(idx, -1);
+                    CedPickLayout(idx);
                 CedThumb(new Rect(row.x + 3f, row.y + 2f, h - 4f, h - 4f), lay);
                 Ui.Label(new Rect(row.x + h + 4f, row.y, row.width - h - 50f, h), lay.Name, 10, on ? Color.white : mine ? CrtStyle.Head : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-                if (marked) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "DELETE", 8, 12f), "DELETE", CrtStyle.Danger, 8);
-                else if (fresh) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "NEW", 8, 12f), "NEW", CrtStyle.Head, 8);  // (not saved yet)
+                if (fresh) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "NEW", 8, 12f), "NEW", CrtStyle.Head, 8);  // (not saved yet)
                 else if (edited) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "EDITED", 8, 12f), "EDITED", CrtStyle.Gold, 8);
                 else if (used.ContainsKey(lay.Name))
                 {
@@ -472,18 +467,16 @@ namespace Arena
                     CellLayouts.Remove(cedIndex);
                     RoomDesigns.NoRoll.Remove(nm);
                     if (cedWork != null && cedIndex < cedWork.Length) { var w = new List<CellLayout>(cedWork); w.RemoveAt(cedIndex); cedWork = w.ToArray(); }
-                    CedPickLayout(Mathf.Max(0, cedIndex - 1), -1);
+                    CedPickLayout(Mathf.Max(0, cedIndex - 1));
                     cedNote = nm + " is gone" + (inRooms > 0 ? " (it was in " + inRooms + " rooms: their slots show a problem)." : ".");
                 }
             }
             else
             {
-                bool marked = CellTemplateRequests.Deletes.Contains(nm);
-                if (DkDangerKey(keys[2], marked ? "UNDELETE" : "DELETE", marked, 10))
-                {
-                    if (marked) CellTemplateRequests.Deletes.Remove(nm); else CellTemplateRequests.Deletes.Add(nm);
-                    cedNote = marked ? nm + " is kept." : nm + " is marked for me to delete (SAVE sends it).";
-                }
+                bool was = GUI.enabled;
+                GUI.enabled = false;  // (a saved cell is in the code: only a new one goes from here)
+                DkDangerKey(keys[2], "DELETE", false, 10);
+                GUI.enabled = was;
             }
         }
 
@@ -493,7 +486,7 @@ namespace Arena
             bool fromRoom = rdFromRoom;
             int i = CellLayoutEdits.AddNew(l, l.Name);
             RoomDesigns.NoRoll.Add(CellLayouts.All[i].Name);
-            CedPickLayout(i, -1);
+            CedPickLayout(i);
             cedNote = CellLayouts.All[i].Name + ": " + note;
             if (fromRoom)  // (opened from a room's slot: the new cell takes that slot)
                 RdPutInSlot(CellLayouts.All[i].Name);
@@ -979,24 +972,12 @@ namespace Arena
             CellLayouts.ForgetTurned();
         }
 
-        static readonly string[] CedRevertItems = { "TO LAST SAVE", "TO THE CODE" };
-
-        /// REVERT's list: wider than its key, opening upward over the right column.
-        static Rect CedRevertField(Rect key) => new Rect(key.xMax - 150f, key.y, 150f, key.height);
-
-        void CedRevert(int how)
+        /// REVERT: the cell back to its last save (UNDO takes it back again).
+        void CedRevert()
         {
             CedPush();
-            if (how == 0)
-            {
-                CedReplace(cedMine >= 0 ? new CellLayout { Name = "", Walls = new int[0][], Sleepers = new int[0][], Traps = new int[0][], Loot = new int[0][], Pits = new int[0][] } : CellLayoutEdits.Clone(CellLayouts.All[cedIndex]));
-                cedNote = "Back to the last save.";
-            }
-            else
-            {
-                CedReplace(CellLayoutEdits.Original(cedIndex));
-                cedNote = "The code's layout (SAVE to keep it).";
-            }
+            CedReplace(CellLayoutEdits.Clone(CellLayouts.All[cedIndex]));
+            cedNote = "Back to the last save.";
             CedSelect(CedThing.None, -1);
         }
 
@@ -1017,8 +998,8 @@ namespace Arena
                 l.SetTraps = new int[0][]; l.Pits = new int[0][]; l.Chest = 0; l.Chests = new int[0][]; l.Spawns = new SetSpawn[0];
                 CedSelect(CedThing.None, -1);
             }
-            if (DkKey(a[3], "REVERT", cedRevertOpen, 10))
-                cedRevertOpen = !cedRevertOpen;
+            if (DkKey(a[3], "REVERT", false, 10))
+                CedRevert();
             bool anyDirty = cedTested;
             for (int i = 0; i < cedWork.Length; i++)
                 anyDirty |= CedDirty(i);

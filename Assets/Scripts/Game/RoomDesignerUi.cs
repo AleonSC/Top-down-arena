@@ -774,7 +774,7 @@ namespace Arena
             int li = CellLayouts.IndexOf(name);
             if (li < 0)
                 return;
-            CedPickLayout(li, -1);
+            CedPickLayout(li);
             cedRot = 0;
             cedTab = 0;
             rdFromRoom = rdRoom >= 0 && rdRoom < RoomDesigns.All.Count;

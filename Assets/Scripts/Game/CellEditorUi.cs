@@ -74,7 +74,6 @@ namespace Arena
         int cedMoveSet = -1, cedMoveIdx;            // a spot being dragged: which list (0 sleepers, 1 traps, 2 loot) and where in it
         Vector2 cedFrom, cedTo;                     // a wall being dragged, cell-local
         string cedNote = "";
-        int cedMine = -1;                           // editing your own template (index in CellTemplateRequests.Mine), or -1 for a built-in layout
         int cedCorner = -1;                         // a corner being dragged (0 top left, 1 top right, 2 bottom left, 3 bottom right)
         Vector2 cedAnchor;                          // ...and the opposite corner, which stays put
         readonly int[] cedOdds = { 40, 30, 20 };   // the ODDS tool's chances (spike, slow, turret %; the rest is empty)
@@ -87,10 +86,6 @@ namespace Arena
         int cedPitMove = -1;                        // a pit being dragged (its index in Pits), grabbed at cedSetGrab from cedSetOrig
         bool cedLasering;                           // a laser being dragged out, from cedLaserFrom (cell-local, snapped to 25)
         Vector2 cedLaserFrom, cedLaserTo;
-
-        static string CellReqPath => Application.isEditor
-            ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", CellTemplateRequests.FileName))
-            : Path.Combine(Application.persistentDataPath, CellTemplateRequests.FileName);
 
         static string CellEditPath => Application.isEditor
             ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", CellLayoutEdits.FileName))
@@ -126,17 +121,8 @@ namespace Arena
             LoadHubLayoutEdits();  // (HubEditorUi.cs)
             LoadRoomDesigns();     // (RoomDesignerUi.cs)
             LoadCoreLayoutEdits();  // (CoreEditorUi.cs)
-            try { CellTemplateRequests.Load(CellReqPath); }
-            catch (Exception e) { Debug.Log("Couldn't read " + CellReqPath + ": " + e.Message); }
             try { CellLayoutEdits.Load(CellEditPath); }
             catch (Exception e) { Debug.Log("Couldn't read " + CellEditPath + ": " + e.Message); }
-            foreach (var t in CellTemplateRequests.Mine)  // (your old templates: cells of the pile now, Docs/CellDesigner.md "Cell pile"; a blank one dropped)
-                if (t.Walls.Length > 0)
-                {
-                    int ai = CellLayoutEdits.AddNew(t, t.Name);  // (grows All: read it after)
-                    RoomDesigns.NoRoll.Add(CellLayouts.All[ai].Name);
-                }
-            CellTemplateRequests.Mine.Clear();
         }
 
         bool cellEditorOpen { get { InitScreens(); return screenCellEd.IsOpen; } set { InitScreens(); SetScreen(screenCellEd, value); } }
@@ -148,7 +134,6 @@ namespace Arena
             cedUndo.Clear();
             cedRedo.Clear();
             CedResetDrag();
-            cedMine = -1;
             cedNote = "";
             cellEditorOpen = true;
         }
@@ -160,23 +145,11 @@ namespace Arena
             if (cedWork.Length != CellLayouts.All.Length)
                 Array.Resize(ref cedWork, CellLayouts.All.Length);  // (a cell added to or taken off the pile)
             cedIndex = Mathf.Clamp(cedIndex, 0, CellLayouts.All.Length - 1);
-            if (cedMine >= 0 && cedMine < CellTemplateRequests.Mine.Count)
-                return CellTemplateRequests.Mine[cedMine];
-            cedMine = -1;
             return cedWork[cedIndex] ?? (cedWork[cedIndex] = CellLayoutEdits.Clone(CellLayouts.All[cedIndex]));
         }
 
         /// Put `l` in place of the layout being edited (UNDO, REVERT).
-        void CedReplace(CellLayout l)
-        {
-            if (cedMine >= 0)
-            {
-                l.Name = CellTemplateRequests.Mine[cedMine].Name;
-                CellTemplateRequests.Mine[cedMine] = l;
-            }
-            else
-                cedWork[cedIndex] = l;
-        }
+        void CedReplace(CellLayout l) => cedWork[cedIndex] = l;
 
         bool CedDirty(int i) => cedWork != null && i < cedWork.Length && cedWork[i] != null && CellLayoutEdits.Line(cedWork[i]) != CellLayoutEdits.Line(CellLayouts.All[i]);
 
@@ -218,11 +191,6 @@ namespace Arena
                 cedTested = false;
                 string where = FoldIntoCode(LayoutFold.CellCode, CellEditPath, LayoutFold.Cells, CellLayoutEdits.Folded) ?? CellLayoutEdits.FileName;
                 cedNote = !any ? "Nothing new to save." : "Saved " + n + " layout" + (n == 1 ? "" : "s") + " to " + where + ". New rooms use them; your cells are in every room's picker.";
-                if (CellTemplateRequests.Mine.Count > 0 || CellTemplateRequests.Deletes.Count > 0 || File.Exists(CellReqPath))  // (one SAVE: your templates and deletions too)
-                {
-                    CellTemplateRequests.Save(CellReqPath);
-                    cedNote += " " + CellTemplateRequests.Mine.Count + " template" + (CellTemplateRequests.Mine.Count == 1 ? "" : "s") + " and " + CellTemplateRequests.Deletes.Count + " deletion" + (CellTemplateRequests.Deletes.Count == 1 ? "" : "s") + " to " + CellTemplateRequests.FileName + ".";
-                }
             }
             catch (Exception e)
             {
@@ -522,7 +490,6 @@ namespace Arena
                 }
                 cedIndex = at.Plan.Layout;
                 cedRot = at.Plan.Rot;
-                cedMine = -1;
                 cedUndo.Clear();
                 cedRedo.Clear();
                 cedTab = 0;
@@ -575,14 +542,6 @@ namespace Arena
             var right = new Rect(cell.xMax + 14f, body.y, body.xMax - cell.xMax - 14f, body.height);
             var act2 = new Rect(right.x, right.yMax - 30f, right.width, 30f);
             var act1 = new Rect(right.x, act2.y - 28f, right.width, 24f);
-            var revertKey = DkStack.Cells(act1, 4, 4f)[3];
-            if (cedRevertOpen)  // (an open list takes the click before anything under it)
-            {
-                bool[] locked = { false, cedMine >= 0 };
-                int pick = DkDropClick(CedRevertField(revertKey), 2, true, locked);
-                if (pick >= 0) { CedRevert(pick); cedRevertOpen = false; l = CedLayout(); }
-                else if (pick == -2) cedRevertOpen = false;
-            }
 
             DrawCedList(listArea);
             l = CedLayout();
@@ -593,7 +552,7 @@ namespace Arena
             float y = DrawCedTools(right) + 6f;
             var insp = new Rect(right.x, y, right.width, 112f);
             DrawCedInspector(insp, l);
-            var lay = new Rect(right.x, insp.yMax + 6f, right.width, cedMine >= 0 ? 88f : 111f);  // (a built-in cell: its ROLL row, RoomDesigns.NoRoll)
+            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 111f);  // (a built-in cell: its ROLL row, RoomDesigns.NoRoll)
             DrawCedLayoutBox(lay, l);
             var note = new Rect(right.x, lay.yMax + 4f, right.width, act1.y - lay.yMax - 8f);
             string text = problems.Count > 0 ? "! " + problems[cedProbFocus % problems.Count].Text : "";
@@ -602,8 +561,6 @@ namespace Arena
             if (cedNote.Length > 0)
                 Ui.Label(new Rect(note.x, note.y + (text.Length > 0 ? 24f : 0f), note.width, note.height - (text.Length > 0 ? 24f : 0f)), cedNote, 9, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
             DrawCedActions(act1, act2, l);
-            if (cedRevertOpen)
-                DkDropList(CedRevertField(revertKey), CedRevertItems, -1, true, new[] { false, cedMine >= 0 });
         }
 
         /// A laser with the LASER tool's motion.
