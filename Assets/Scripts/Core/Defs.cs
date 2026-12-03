@@ -440,7 +440,7 @@ namespace Arena
             [EnemyType.SecurityGuard] = new EnemyDef { Name = "Security Guard", Hp = 45f, Radius = 15f, Speed = 70f, Score = 9, Xp = 9, Sides = 24, Color = new Rgba(0.42f, 0.61f, 0.7f),
                 Picker = PickerGroup.Ranged, Blurb = "An officer in navy with a service pistol. Strafes, locks on and fires one tracer round at a time: seven shots, then a long reload. Sidestep the lane, or rush it while it reloads." },
             [EnemyType.Thug] = new EnemyDef { Name = "Thug", Hp = 175f, Radius = 19f, Speed = 62f, Score = 10, Xp = 10, Sides = 7, Color = new Rgba(0.6f, 0.62f, 0.66f), Melee = true, Contact = 25f,
-                Picker = PickerGroup.Melee, Blurb = "A hunched prisoner brute with giant taped fists. Slow and tough, hits hard when it reaches you." },
+                Picker = PickerGroup.Melee, Blurb = "A hunched prisoner brute with giant taped fists. Slow and tough, hits hard when it reaches you. From mid range it braces, armoured, and charges along a line that locks on just before it goes." },
             [EnemyType.Shiv] = new EnemyDef { Name = "Shiv", Hp = 45f, Radius = 12f, Speed = 115f, Score = 9, Xp = 9, Sides = 4, Color = new Rgba(0.85f, 0.85f, 0.8f), Melee = true, Contact = 18f,
                 Picker = PickerGroup.Melee, Blurb = "A prisoner with a taped shank: hooded, or shirtless with one in each hand. Circles in close, flashes a line, then lunges along it." },
             [EnemyType.SpawnPortal] = new EnemyDef { Name = "Spawn Portal", Hp = 200f, Radius = 30f, Speed = 0f, Score = 30, Xp = 20, Sides = 24, Color = new Rgba(0.78f, 0.35f, 1f), Melee = true, Heavy = true,
