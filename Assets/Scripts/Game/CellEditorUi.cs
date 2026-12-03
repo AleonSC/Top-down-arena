@@ -18,14 +18,21 @@ namespace Arena
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
         static readonly string[] CedLaserMoveNames = { "STILL", "SWEEP +100", "SWEEP +200", "SWEEP -100", "SWEEP -200", "SPIN CW", "SPIN CCW" };
 
-        /// The ENEMY tool's spawn at (x, y): Basic (`cedEnemy` 0) or one kind.
-        SetSpawn CedSpawnOf(int x, int y) => cedEnemy == 0 ? SetSpawn.BasicAt(x, y, cedEnemyCount) : new SetSpawn(CedEnemies[cedEnemy - 1], x, y, cedEnemyCount);
+        /// The ENEMY tool's spawn at (x, y): a faction role (`cedEnemy` below FactionRoles.Count, FactionRoles.cs) or one kind.
+        SetSpawn CedSpawnOf(int x, int y) => cedEnemy < FactionRoles.Count ? SetSpawn.RoleAt((FactionRole)cedEnemy, x, y, cedEnemyCount)
+            : new SetSpawn(CedEnemies[cedEnemy - FactionRoles.Count], x, y, cedEnemyCount);
 
-        /// The ENEMY tool's index for a spawn (0: Basic).
-        static int CedEnemyIndexOf(SetSpawn s) => s.Basic ? 0 : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + 1;
+        /// The ENEMY tool's index for a spawn (the faction roles first, then every kind).
+        static int CedEnemyIndexOf(SetSpawn s) => s.Basic ? (int)s.Role : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + FactionRoles.Count;
 
-        /// A set spawn's name and colour on the canvas and picker: Basic in gold (its kind is the faction's, picked as the room is built).
-        static string CedSpawnName(SetSpawn s) => s.Basic ? "BASIC" : Defs.Get(s.Type).Name;
+        /// How many kinds the ENEMY tool steps through.
+        static int CedEnemyKinds => CedEnemies.Length + FactionRoles.Count;
+
+        /// A set spawn's name and colour on the canvas and picker: a faction role in gold (its kind is the faction's, picked as the room is built).
+        static string CedSpawnName(SetSpawn s) => !s.Basic ? Defs.Get(s.Type).Name : s.Role == FactionRole.Basic ? "BASIC" : "F: " + FactionRoles.Name(s.Role).ToUpperInvariant();
+
+        /// The picker's name for a spawn: a faction role spelled out.
+        static string CedSpawnKind(SetSpawn s) => s.Basic ? "FACTION " + FactionRoles.Name(s.Role).ToUpperInvariant() : CedSpawnName(s);
         static Color CedSpawnColor(SetSpawn s) => s.Basic ? CrtStyle.Gold : Defs.Get(s.Type).Color.ToColor();
 
         /// The kinds the CHEST tool places (`CellLayout.Chests`).
@@ -51,7 +58,7 @@ namespace Arena
 
         int cedLaserMove;                           // the LASER tool's motion (index in CedLaserMoves)
         int cedChestKind;                           // the CHEST tool's kind (index in CedChestKinds)
-        int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (0: Basic, the faction's basic enemy; k: CedEnemies[k - 1]) and how many
+        int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (below FactionRoles.Count: a faction role, 0 Basic; k: CedEnemies[k - FactionRoles.Count]) and how many
         int cedObjMove = -1, cedObjKind;            // a chest (2) or enemy spot (3) being dragged, grabbed at cedSetGrab from cedSetOrig
 
         /// The CHEST picker's choices (`CellLayout.Chest`): rolled, never, then each kind a room can hold (Gold is folded into Vector).

@@ -80,7 +80,7 @@ static partial class Program
             ed.SetTraps = new[] { new[] { (int)TrapKind.Laser, 100, 150, 100, 450, 0 } };
             ed.Chest = (int)ChestKind.Gadget + 1;
             ed.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 475, 100 } };
-            ed.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), SetSpawn.BasicAt(475, 500, 2) };  // (Basic: the faction's basic enemy as the room is built)
+            ed.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), SetSpawn.BasicAt(475, 500, 2), SetSpawn.RoleAt(FactionRole.Lobber, 475, 300, 1) };  // (Basic / Lobber: the faction's enemy of that role as the room is built)
             ed.Walls = ed.Walls.Concat(new[] { new[] { 200, 200, 200, 50 } }).ToArray();  // (the Vault's wall, 50 px off the middle chest)
             CellLayoutEdits.Set(1, ed);
             var sleepersBefore = new HashSet<int>(g.Enemies.Keys);
@@ -96,7 +96,10 @@ static partial class Program
             var basicType = g.MysteryPackType();
             var brutes = newOnes.Where(e => e.Pos.DistanceTo(CellLayouts.ToWorld(co, 125, 75)) < 70f * CellLayouts.Scale).ToList();
             var basics = newOnes.Where(e => e.Pos.DistanceTo(CellLayouts.ToWorld(co, 475, 500)) < 70f * CellLayouts.Scale).ToList();
-            bool spawned = newOnes.Count == 5 && brutes.Count == 3 && brutes.All(e => e.Type == EnemyType.Brute) && basics.Count == 2 && basics.All(e => e.Type == basicType);
+            var lobbers = newOnes.Where(e => e.Pos.DistanceTo(CellLayouts.ToWorld(co, 475, 300)) < 70f * CellLayouts.Scale).ToList();
+            var lobberType = g.FactionRoleType(FactionRole.Lobber);
+            bool spawned = newOnes.Count == 6 && brutes.Count == 3 && brutes.All(e => e.Type == EnemyType.Brute) && basics.Count == 2 && basics.All(e => e.Type == basicType)
+                && lobbers.Count == 1 && lobbers[0].Type == lobberType && lobberType != basicType;
             bool wallKept = g.ExpansionWorld.Cover.Any(c => c.Pos.DistanceTo(CellLayouts.ToWorld(co, 300, 225)) < 0.5f && Math.Abs(c.HW - 100f * CellLayouts.Scale) < 0.5f);
             bool laser = g.RoomTrapList.Any(t => t.Kind == TrapKind.Laser && t.Pos.DistanceTo(CellLayouts.ToWorld(co, 100, 150)) < 0.01f);
             float hp0 = g.Me.Hp;

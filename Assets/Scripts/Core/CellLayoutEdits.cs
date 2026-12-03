@@ -290,7 +290,7 @@ namespace Arena
             return s;
         }
 
-        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added; `Basic` = the faction's basic enemy).
+        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added; `Basic` / `FactionGuard` ... = the faction's enemy of a role).
         static string JoinSpawns(SetSpawn[] a)
         {
             var parts = new string[a.Length];
@@ -312,8 +312,8 @@ namespace Arena
                     throw new FormatException("expected name:x,y,count in '" + item + "'");
                 var v = Split(nv[1], 3);
                 EnemyType type;
-                if (nv[0].Trim() == SetSpawn.BasicName)
-                    list.Add(SetSpawn.BasicAt(v[0][0], v[0][1], v[0][2]));
+                if (SetSpawn.TryRole(nv[0].Trim(), out var role))
+                    list.Add(SetSpawn.RoleAt(role, v[0][0], v[0][1], v[0][2]));
                 else if (Enum.TryParse(nv[0].Trim(), out type) && Enum.IsDefined(typeof(EnemyType), type))
                     list.Add(new SetSpawn(type, v[0][0], v[0][1], v[0][2]));
             }
