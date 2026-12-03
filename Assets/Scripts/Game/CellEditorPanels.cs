@@ -59,7 +59,7 @@ namespace Arena
             Tile(CellTool.WallTrap, "WALL SLOT", KeyCode.Alpha6, CrtStyle.Head), Tile(CellTool.Loot, "LOOT", KeyCode.Alpha7, CrtStyle.Head),
             Tile(CellTool.Odds, "TRAP ODDS", KeyCode.U, CrtStyle.Warn) };
         static readonly CedTile[] CedSetTiles = { Tile(CellTool.Spikes, "SPIKES", KeyCode.Q, CrtStyle.TrapRed), Tile(CellTool.Slow, "SLOW", KeyCode.W, CrtStyle.TrapViolet),
-            Tile(CellTool.Turret, "TURRET", KeyCode.E, CrtStyle.TrapRed), Tile(CellTool.Laser, "LASER", KeyCode.R, CrtStyle.TrapRed),
+            Tile(CellTool.Trapdoor, "TRAPDOOR", KeyCode.G, CrtStyle.Ink), Tile(CellTool.Turret, "TURRET", KeyCode.E, CrtStyle.TrapRed), Tile(CellTool.Laser, "LASER", KeyCode.R, CrtStyle.TrapRed),
             Tile(CellTool.Chest, "CHEST", KeyCode.T, CrtStyle.Gold), Tile(CellTool.Enemy, "ENEMY", KeyCode.Y, CrtStyle.Head) };
 
         static string CedKeyName(KeyCode k) => k >= KeyCode.Alpha0 && k <= KeyCode.Alpha9 ? ((int)(k - KeyCode.Alpha0)).ToString() : k.ToString();
@@ -414,6 +414,9 @@ namespace Arena
                 case CellTool.Slow:
                     Ui.Fill(B(-8f, -6f, 16f, 12f), CrtStyle.TrapViolet.WithAlpha(0.2f)); CrtKit.Frame(B(-8f, -6f, 16f, 12f), 1f, CrtStyle.TrapViolet);
                     Ui.Fill(B(-0.5f, -6f, 1f, 12f), CrtStyle.TrapViolet); Ui.Fill(B(-8f, -0.5f, 16f, 1f), CrtStyle.TrapViolet); break;
+                case CellTool.Trapdoor:  // two leaves, a seam and hinges (TrapdoorLook.cs)
+                    Ui.Fill(B(-8f, -7f, 16f, 14f), CrtStyle.Ink.WithAlpha(0.12f)); CrtKit.Frame(B(-8f, -7f, 16f, 14f), 1f, CrtStyle.Ink);
+                    Ui.Fill(B(-0.5f, -7f, 1f, 14f), CrtStyle.Ink); Ui.Fill(B(-9.5f, -4f, 2f, 3f), CrtStyle.Ink); Ui.Fill(B(7.5f, 1f, 2f, 3f), CrtStyle.Ink); break;
                 case CellTool.Turret:
                     Ui.Fill(B(-9f, -8f, 18f, 3f), CrtStyle.Ink.WithAlpha(0.55f)); Ui.Fill(B(-1.5f, -5f, 3f, 7f), CrtStyle.TrapRed);
                     Ui.Dot(B(-5f, -2f, 10f, 10f), CrtStyle.TrapRed, true); break;
@@ -459,8 +462,8 @@ namespace Arena
             CedSection(new Rect(col.x, y, col.width, 12f), "ROLLED SLOTS", "the game rolls what goes here");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSlotTiles, 0, 5) + 4f;
             CedSection(new Rect(col.x, y, col.width, 12f), "SET", "exactly this, no roll");
-            y = DrawCedTileRow(col.x, y + 13f, col.width, 32f, CedSetTiles, 0, 3) + 3f;
-            y = DrawCedTileRow(col.x, y, col.width, 32f, CedSetTiles, 3, 3);
+            y = DrawCedTileRow(col.x, y + 13f, col.width, 32f, CedSetTiles, 0, 4) + 3f;
+            y = DrawCedTileRow(col.x, y, col.width, 32f, CedSetTiles, 4, 3);
             return y;
         }
 
@@ -541,7 +544,7 @@ namespace Arena
                 case CedThing.Spawn: return "ENEMY SPOT";
                 case CedThing.SetTrap:
                     int t = l.SetTraps[i][0];
-                    return t == CellLayout.TrapOdds ? "TRAP ODDS (" + (100 - CedOddsSum(l.SetTraps[i])) + "% EMPTY)" : t == (int)TrapKind.Laser ? "LASER" : t == (int)TrapKind.Turret ? "TURRET" : t == (int)TrapKind.Slow ? "SLOW FIELD" : "SPIKE PLATE";
+                    return t == CellLayout.TrapOdds ? "TRAP ODDS (" + (100 - CedOddsSum(l.SetTraps[i])) + "% EMPTY)" : t == (int)TrapKind.Laser ? "LASER" : t == (int)TrapKind.Turret ? "TURRET" : t == (int)TrapKind.Slow ? "SLOW FIELD" : t == (int)TrapKind.Trapdoor ? "TRAPDOOR" : "SPIKE PLATE";
             }
             return "";
         }
@@ -560,6 +563,7 @@ namespace Arena
                 case CellTool.Loot: return "Click a spot where a bonus loot stash may lie.";
                 case CellTool.Spikes: return "Drag out a spike plate; click one to switch its beat A / B.";
                 case CellTool.Slow: return "Drag out a slow field over whole floor squares.";
+                case CellTool.Trapdoor: return "Drag out a trapdoor over whole floor squares (2 x 2 is the rolled size): it drops a player into the trapdoor room.";
                 case CellTool.Turret: return "Click near a wall: the turret sits in it, facing out.";
             }
             return "";

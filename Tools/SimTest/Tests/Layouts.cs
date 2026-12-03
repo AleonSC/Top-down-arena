@@ -301,7 +301,6 @@ static partial class Program
         // A Shade never picks a blink spot in a wall or pillar.
         {
             var lateSpecial = typeof(Game).GetMethod("Special", flags);
-            var nearSolid = typeof(Game).GetMethod("NearSolid", flags);
             int blinks = 0, blinkInWall = 0;
             foreach (var ld in Layouts.Playable())
             {
@@ -314,7 +313,7 @@ static partial class Program
                     ph.Phase = 0; ph.PhaseT = 0f;
                     lateSpecial.Invoke(g, new object[] { ph, new V2(Game.Width / 2f, Game.Height / 2f), dt });
                     blinks++;
-                    if ((bool)nearSolid.Invoke(g, new object[] { ph.Waypoint, ph.Radius }))
+                    if (g.NearSolid(ph.Waypoint, ph.Radius))
                         blinkInWall++;
                 }
                 ph.Hp = 0f;
