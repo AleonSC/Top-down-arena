@@ -520,7 +520,7 @@ namespace Arena
         void RoomSpawner(float dt, float every, int cap)
         {
             roomSpawnT -= dt * (1f + 0.3f * (RoomIn.Count - 1));
-            if (roomSpawnT > 0f || Enemies.Count >= cap)
+            if (roomSpawnT > 0f || PocketFoes() >= cap)
                 return;
             roomSpawnT = every;
             EnemyType type;
@@ -673,11 +673,28 @@ namespace Arena
             DoLog("challenge failed: " + Challenges.Name(ChallengeNow) + " (" + why + ")");
         }
 
+        /// The enemies in the pocket arena: the room's own (an arriving room's sleepers wait on the map through the break).
+        int PocketFoes()
+        {
+            int n = 0;
+            foreach (var e in Enemies.Values)
+                if (!e.Dormant && InPocket(e.Pos))
+                    n++;
+            return n;
+        }
+
+        /// The room's enemies go; the ones out on the map (an arriving room's sleepers) stay.
         void ClearRoomEnemies()
         {
+            scratchIds.Clear();
             foreach (var e in Enemies.Values)
-                AddFx(FxKind.Implode, e.Pos, Defs.Get(e.Type).Color, e.Radius + 20f, 0.4f);
-            Enemies.Clear();
+                if (InPocket(e.Pos))
+                {
+                    AddFx(FxKind.Implode, e.Pos, Defs.Get(e.Type).Color, e.Radius + 20f, 0.4f);
+                    scratchIds.Add(e.Id);
+                }
+            foreach (int id in scratchIds)
+                Enemies.Remove(id);
             ShadowOf.Clear();
             HostClearEnemyBullets();
         }
