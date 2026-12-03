@@ -155,7 +155,7 @@ namespace Arena
             { "Ultimate", "starts each run half charged" },
             { "2nd–4th abilities", "from upgrade cards · swap keys in Tab" },
             { "Swap weapon", "a Soldier Calling's second weapon" },
-            { "Interact, discard", "chest item, mystery door, gate, shop" },
+            { "Interact, scrap", "chest item, gadget, mystery door, gate, shop" },
             { "Gadget, wheel", "tap: use · hold: throw · wheel: swap" },
             { "Pick an upgrade", "or click a card, then Confirm" },
             { "Reroll upgrades", "press twice: the first arms it" },

@@ -8,8 +8,8 @@ namespace Arena
     /// end, before None.
     public enum GadgetId : byte { Magnet, Lodestone, EnergyDrink, ShieldGenerator, Medkit, Grenade, SmokeBomb, GasGrenade, Incendiary, Cloak, OverclockChip, LandMine, Emp, None }
 
-    /// A gadget on the floor or in the air (thrown). It never despawns; a living player with empty hands who walks over it
-    /// (or catches it mid-flight) picks it up, keeping the time and uses it has left.
+    /// A gadget on the floor or in the air (thrown). It never despawns; a living player with room for it picks it up with the
+    /// Interact key (or catches a throw mid-flight), keeping the time and uses it has left, or scraps it for vectors (Scrap.cs).
     public class Gadget
     {
         public int Id, Thrower;
@@ -318,6 +318,7 @@ namespace Arena
             int taken = -1;
             foreach (var g in Gadgets.Values)
             {
+                bool thrown = g.Flying && g.Thrower >= 0;  // (a player's throw, caught in the air or as it lands)
                 if (g.Flying)
                 {
                     g.FlyT = Math.Min(GadgetFlyTime, g.FlyT + dt);
@@ -330,19 +331,21 @@ namespace Arena
                 }
                 if (taken >= 0)
                     continue;
+                if (!thrown)
+                    continue;  // (on the floor it waits for the Interact key: Scrap.cs HostFloorGadget; only a player's throw is caught mid-air)
                 foreach (var p in Players.Values)
                 {
                     if (p.Downed || !CanHoldGadget(p) || !CanTake(p, g.Owner))
                         continue;
-                    if (p.Id == g.Thrower || (g.Flying && g.FlyT < GadgetNoCatchT))
-                        continue;  // (not your own throw until you've walked off where it landed; a teammate can catch it once it's left your hand)
+                    if (p.Id == g.Thrower || g.FlyT < GadgetNoCatchT)
+                        continue;  // (not your own throw; a teammate can catch it once it's left your hand)
                     if (p.Pos.CloserThan(g.Pos, p.Def.BodyR + GadgetGrabR))
                     {
                         GiveGadgetUses(p, g.Kind, g.Left, g.Uses);
                         if (g.Owner != 0)
                             PickupFx(p, FxKind.Ring, g.Pos, new Rgba(0.95f, 0.3f, 0.3f), 24f, 0.3f, Sfx.Pickup);  // (your own copy: only you hear it, GameNet.cs)
                         else
-                            BroadcastFx(FxKind.Ring, g.Pos, new Rgba(0.95f, 0.3f, 0.3f), 24f, 0.3f, g.Flying ? Sfx.PickupBig : Sfx.Pickup);  // (dropped or thrown later, it's anyone's: DropHeldGadget)
+                            BroadcastFx(FxKind.Ring, g.Pos, new Rgba(0.95f, 0.3f, 0.3f), 24f, 0.3f, Sfx.PickupBig);  // (dropped or thrown later, it's anyone's: DropHeldGadget)
                         taken = g.Id;
                         break;
                     }
@@ -544,7 +547,7 @@ namespace Arena
         void SendGadget(byte action, V2 at)
         {
             var me = Me;
-            if (me == null || me.Downed || (me.Gadget == GadgetId.None && action != 2))
+            if (me == null || me.Downed || (me.Gadget == GadgetId.None && action <= 1))
                 return;
             if (action == 1)
                 Sounds.Add(Sfx.Throw);
@@ -573,6 +576,11 @@ namespace Arena
             if (action == 2)
             {
                 EquipGadgetSlot(p, (int)at.X);
+                return;
+            }
+            if (action == 3 || action == 4)  // a floor gadget: pick it up or scrap it (Scrap.cs)
+            {
+                HostFloorGadget(p, (int)at.X, action == 4);
                 return;
             }
             if (p.Gadget == GadgetId.None)

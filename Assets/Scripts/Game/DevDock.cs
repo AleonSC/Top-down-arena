@@ -489,7 +489,7 @@ namespace Arena
                 string tag = !ok ? (!host ? "host only" : only.Length > 0 ? only + " only" : "not for this build") : only.Length > 0 ? only : Upgrades.TagOf(u);
                 Ui.Label(new Rect(rr.xMax - 96f, rr.y, 92f, rr.height), tag, 10, rc.WithAlpha(a), TextAnchor.MiddleRight, true);
                 if (ok && Ui.HitArea(rr) && game.DevSpawnLoot(who.Id, id))
-                    devUpNote = "Dropped " + u.Name + " in front of " + (who.Id == game.MyId ? "you" : who.Name) + ": walk onto it, G takes it, X throws it away.";
+                    devUpNote = "Dropped " + u.Name + " in front of " + (who.Id == game.MyId ? "you" : who.Name) + ": walk onto it, F takes it, B scraps it for vectors.";
             }
             GUI.enabled = was;
             GUI.EndGroup();

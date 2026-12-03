@@ -71,6 +71,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **legendary card** | a boss's rare upgrade card ("legendary" is its rarity, never a noun on its own) | `Rarity.Legendary` |
 | **gadget** | an item you carry (one in hand, up to 4 in the bag) and can hand over (Magnet, Lodestone, Energy Drink, Shield Generator, Medkit, Cloak, Overclock Chip, EMP, Grenade, Smoke Bomb, Gas Grenade, Incendiary, Land Mine) | `Gadget` |
 | **gadget chest** | the red chest that drops one gadget on the floor, anyone's to take | `ChestKind.Gadget` |
+| **scrap** | break an item on the floor down into vectors with the Discard key (B): a chest item (half a shop's price) or a floor gadget (14, less part used) | `Game.ScrapValue`, `GadgetScrapValue` (Scrap.cs) |
 | **Generic chest** | the pale silver room chest that can hold anything: every player rolls their own drop on one loot table | `ChestKind.Generic`, `GenericChest.cs` |
 | **gadget wheel** | the wheel you hold the Gadget key (or its own Gadget wheel key) to open, to swap the gadget in hand | `OpenGadgetWheel` |
 | **Energy Drink** | the gadget that makes you move 60% faster while on (60 s in all) | `GadgetId.EnergyDrink` |

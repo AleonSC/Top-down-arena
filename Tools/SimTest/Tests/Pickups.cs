@@ -89,6 +89,8 @@ static partial class Program
         Run(s, dt, 0.5f, null, () => { Quiet(); Put(); });
         Check(g.Gadgets.ContainsKey(mag.Id) && g.Players[1].Gadget == GadgetId.None && cg.Gadgets.ContainsKey(mag.Id) && cg.Gadgets[mag.Id].Owner == 2, "a player walks over their teammate's Magnet and leaves it (the owner reaches the client)");
         b = a;
+        Run(s, dt, 0.3f, null, () => { Quiet(); Put(); });
+        cg.PickUpGadget();  // (the Interact key, Core/Scrap.cs)
         Run(s, dt, 1f, () => g.Players[2].Gadget == GadgetId.Magnet, () => { Quiet(); Put(); });
         Check(g.Players[2].Gadget == GadgetId.Magnet && !g.Gadgets.ContainsKey(mag.Id), "its owner picks it up");
         b = a + new V2(200f, 0f);  // (inside the throw range)

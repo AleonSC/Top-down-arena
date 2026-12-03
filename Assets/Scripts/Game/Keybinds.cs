@@ -28,7 +28,7 @@ namespace Arena
         static readonly string[] Titles =
         {
             "Move up", "Move down", "Move left", "Move right", "Dodge", "1st ability", "Ultimate", "2nd ability", "3rd ability",
-            "4th ability", "Fire", "Parry", "Alternative fire", "Interact", "Discard chest item", "Use gadget", "Push wall", "Reroll upgrades", "Aim line on / off", "Cycle the HUD", "Mute sound", "Emotes", "Ping", "Ready for the next wave", "Open a door", "Map", "Gadget wheel", "Wiki", "Rotate camera left", "Rotate camera right", "Swap weapon",
+            "4th ability", "Fire", "Parry", "Alternative fire", "Interact", "Scrap item", "Use gadget", "Push wall", "Reroll upgrades", "Aim line on / off", "Cycle the HUD", "Mute sound", "Emotes", "Ping", "Ready for the next wave", "Open a door", "Map", "Gadget wheel", "Wiki", "Rotate camera left", "Rotate camera right", "Swap weapon",
         };
         static readonly string[] Lines =
         {
@@ -37,7 +37,7 @@ namespace Arena
             "Picked in the lobby", "Picked in the lobby, one per role and class", "Filled by a very rare upgrade card (or the Wildcard's pick)", "Filled by a very rare upgrade card (or the Wildcard's pick)",
             "Filled by a very rare upgrade card (or the Wildcard's pick)", "Hold to shoot (left click by default)", "Hold for the shield toward your cursor (right click by default)",
             "Your weapon's Alt: its own second attack (its card says what)",
-            "Take a chest item, open a mystery door, shut a gate, open a room shop again, climb into a Trojan Horse", "Throw away the chest item you stand on", "Tap: use your gadget (switch it on or off, cast it, lob a charge). Hold and let go: throw it to a teammate where you aim", "Between waves, by a wall (Expanding arena): push it out a tile at a time", "In the upgrade picker", "A line from you toward the cursor", "Corner, on the player, hidden (a slim boss bar stays)", "Everything off at once (no key until you give it one)", "Hold to open the emote bar: scroll or click to pick one", "Tap to ping your cursor, hold for the wheel (middle mouse by default)", "Between waves: say you are ready (the wave starts once everyone is)", "Between waves (Expanding arena): open the door picker",
+            "Take a chest item, pick up a gadget, open a mystery door, shut a gate, open a room shop again, climb into a Trojan Horse", "Scrap the chest item or gadget you stand by for vectors", "Tap: use your gadget (switch it on or off, cast it, lob a charge). Hold and let go: throw it to a teammate where you aim", "Between waves, by a wall (Expanding arena): push it out a tile at a time", "In the upgrade picker", "A line from you toward the cursor", "Corner, on the player, hidden (a slim boss bar stays)", "Everything off at once (no key until you give it one)", "Hold to open the emote bar: scroll or click to pick one", "Tap to ping your cursor, hold for the wheel (middle mouse by default)", "Between waves: say you are ready (the wave starts once everyone is)", "Between waves (Expanding arena): open the door picker",
             "Cycles the minimap, the full map and no map",
             "Hold to open the gadget wheel: let go on a gadget to swap it into your hand, in the middle to cancel",
             "Tap: look anything up. Hold and click something on screen (an enemy, a card, a name) to open its page",

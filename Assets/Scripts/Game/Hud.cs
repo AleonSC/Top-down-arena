@@ -129,6 +129,7 @@ namespace Arena
             DrawGateHint();      // by a shutter gate: the key to shut it (GateLook.cs)
             DrawHorseHint();     // by or in a Trojan Horse: the key to climb in or leave (TrojanHorseLook.cs)
             DrawBallistaHint();  // by a Ballista or on one: the key to mount or leave it (BallistaLook.cs)
+            DrawGadgetFloorHint();  // by a floor gadget: the keys to pick it up or scrap it (ScrapLook.cs)
             DrawPedestalTags();  // the pedestal shop's prices and the ware you stand at (ShopPedestalLook.cs)
             DrawMysteryHint();   // mystery doors' price tags and keys (MysteryDoorLook.cs)
             DrawHospitalHint();  // the Field Hospital's pick hint, time left and eject countdown (FieldHospitalLook.cs)

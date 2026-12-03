@@ -59,7 +59,7 @@ namespace Arena
         static bool CanTake(Player p, int owner) => owner == 0 || owner == p.Id;
 
         /// Host, as the next wave starts (Docs/RoundFlow.md step 4): every player's own coins, vector pickups and unclaimed chest cards
-        /// still lying about go straight to them, so readying early loses nothing. A card that no longer fits their build is thrown away. Health orbs and Magnets stay where they are,
+        /// still lying about go straight to them, so readying early loses nothing. A card that no longer fits their build is scrapped for vectors (Scrap.cs). Health orbs and Magnets stay where they are,
         /// and so does anything anyone's (Owner 0). The app shows "+n VECTORS" from the pickups it saw go (LootSweepLook.cs).
         void SweepFloorLoot()
         {
@@ -84,7 +84,8 @@ namespace Arena
                 if (!Players.TryGetValue(l.Owner, out p))
                     continue;
                 Loots.Remove(l.Id);
-                TakeLoot(p, l);  // (one that no longer fits is thrown away: Props.cs)
+                if (!TakeLoot(p, l))
+                    ScrapLoot(p, l);  // (one that no longer fits is scrapped for vectors: Scrap.cs)
             }
         }
 
