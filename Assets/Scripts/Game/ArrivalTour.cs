@@ -3,10 +3,11 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The arrival tour (owner Dec 3 2026): when you close the build map in a break, your camera flies over each room you placed this
-    /// break (Core/ArrivingRooms.cs), holds while gold brackets slam down round it and its blast doors lock (ArrivalSeal), then flies
-    /// back to you. Letterbox bars and the scan band read ROOM SEALED. Only your own screen: teammates play on undisturbed. A room is
-    /// toured once; the tour stops if the wave starts.
+    /// The arrival tour (owner Dec 3 2026): right after you place a piece (or buy a mystery room) in a break, the build map steps aside,
+    /// your camera flies to the new room (Core/ArrivingRooms.cs), holds while gold brackets slam down round it and its blast doors lock
+    /// (ArrivalSeal), flies back to you and the build map comes back. Rooms placed with the map closed are toured at once. Letterbox bars
+    /// and the scan band read ROOM SEALED. Only your own screen: teammates play on undisturbed. A room is toured once; the tour stops if
+    /// the wave starts or you open the build map yourself.
     public partial class ArenaApp
     {
         const float ArrTourPan = 0.45f, ArrTourBack = 0.45f;
@@ -16,7 +17,10 @@ namespace Arena
         readonly HashSet<long> arrToured = new HashSet<long>();  // rooms already shown (by their box's corner)
         float arrTourAt = -1f;  // unscaled time the tour began (below 0: none)
         int arrTourLit = -1;    // the room whose seal last played
-        bool arrWasOpen;        // the build window was open last frame
+        float arrPendingAt = -1f;  // a fresh room of yours was seen (unscaled time): the tour waits for the map's own slam first
+        bool arrReturn;            // the tour hid the build map: bring it back after
+
+        const float ArrPlaceDelay = 0.55f;  // the build map's slam-in (BuildMotion.cs) plays before it steps aside
 
         float ArrTourHold => Mathf.Clamp(1.8f / Mathf.Max(1, arrTourSpots.Count), 0.4f, 0.75f);
         float ArrTourTotal => arrTourSpots.Count * (ArrTourPan + ArrTourHold) + ArrTourBack;
@@ -26,17 +30,41 @@ namespace Arena
         /// camera reaches it, and ends it.
         void TickArrivalTour()
         {
-            bool openNow = expOpen;
-            if (arrWasOpen && !openNow && game.State == MatchState.Intermission)
-                StartArrivalTour();
-            arrWasOpen = openNow;
+            float now = Time.unscaledTime;
+            if (game.Expanded.Count == 0)
+                arrToured.Clear();  // (a map reset: start afresh)
+            if (game.State != MatchState.Intermission)
+            {
+                arrPendingAt = -1f;
+                arrReturn = false;
+            }
+            else if (!ArrTouring && ArrFreshMine())
+            {
+                if (arrPendingAt < 0f)
+                    arrPendingAt = now;
+                if (now - arrPendingAt >= ArrPlaceDelay || !expOpen)
+                {
+                    arrPendingAt = -1f;
+                    if (expOpen)
+                    {
+                        arrReturn = true;  // (it steps aside for the tour and comes back after)
+                        expOpen = false;
+                        expDrawing = expDragging = false;
+                    }
+                    StartArrivalTour();
+                }
+            }
             if (!ArrTouring)
                 return;
-            float age = Time.unscaledTime - arrTourAt;
+            float age = now - arrTourAt;
             if (game.State != MatchState.Intermission || age > ArrTourTotal || expOpen)
             {
+                bool back = arrReturn && !expOpen && age > ArrTourTotal && game.State == MatchState.Intermission && game.ExpandOpen;
                 arrTourAt = -1f;
                 arrTourLit = -1;
+                arrReturn = false;
+                if (back)
+                    expOpen = true;  // the build map comes back
                 return;
             }
             float k;
@@ -44,12 +72,21 @@ namespace Arena
             if (at >= 0 && at != arrTourLit)
             {
                 arrTourLit = at;
-                sounds?.Play(Sfx.ArrivalSeal, 0.8f, Time.unscaledTime);
+                sounds?.Play(Sfx.ArrivalSeal, 0.8f, now);
                 Shake(0.12f);
                 Ring(arrTourSpots[at], 220f, 0.5f, ArrivalGold.WithAlpha(0.7f));
             }
-            if (game.Expanded.Count == 0)
-                arrToured.Clear();  // (a map reset: start afresh)
+        }
+
+        static long ArrKey(ExpansionRoom r) => ((long)r.X << 32) ^ (uint)r.Y;
+
+        /// A room of yours still sealed that the tour hasn't shown yet?
+        bool ArrFreshMine()
+        {
+            foreach (var r in game.Expanded)
+                if (r.Arriving && r.Owner == game.MyId && !arrToured.Contains(ArrKey(r)))
+                    return true;
+            return false;
         }
 
         /// The rooms you placed this break that haven't been shown yet, one stop per piece (its boxes together).
@@ -61,7 +98,7 @@ namespace Arena
             for (int i = 0; i < game.Expanded.Count && i + 1 < wd.Areas.Length; i++)
             {
                 var r = game.Expanded[i];
-                if (!r.Arriving || r.Owner != game.MyId || !arrToured.Add(((long)r.X << 32) ^ (uint)r.Y))
+                if (!r.Arriving || r.Owner != game.MyId || !arrToured.Add(ArrKey(r)))
                     continue;
                 var a = wd.Areas[i + 1];
                 int key = a.Group != 0 ? a.Group : i + 1;

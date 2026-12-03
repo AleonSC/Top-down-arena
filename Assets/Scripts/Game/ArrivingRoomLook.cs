@@ -14,6 +14,10 @@ namespace Arena
         const float ArrivalBurstLife = 1.3f;  // seconds a burst draws for
 
         int arrivalSeen;  // Game.ArrivalOpenings last frame
+        readonly System.Collections.Generic.Dictionary<long, float> sealSeen = new System.Collections.Generic.Dictionary<long, float>();  // each sealed door's first frame (AnimT): it slams shut
+
+        bool sealPrimed;  // the first frame drawn: doors already there count as long shut (a join mid-break, the preview)
+        const float SealDelay = 0.45f, SealShut = 0.22f;  // a new sealed door waits (the build map's slam, a mystery door's slats), then its plates slam shut
 
         /// Each frame (ArenaApp.Update): the wave start that opened the arriving rooms plays its boom once, shakes your screen if you're
         /// near one, and throws a ring and rubble at every door.
@@ -46,8 +50,11 @@ namespace Arena
             if (!game.ExpandingOn)
                 return;
             var wd = game.CurrentWorld;
+            if (wd.Arrivals.Length == 0)
+                sealSeen.Clear();
             for (int i = 0; i < wd.Arrivals.Length; i++)
                 DrawSealedDoor(wd.Arrivals[i], -wd.ArrivalInward(wd.Arrivals[i]), t, i * 1.3f);
+            sealPrimed = true;
             foreach (var b in game.ArrivalBursts)
             {
                 float age = game.AnimT - b.At;
@@ -71,7 +78,13 @@ namespace Arena
                 SetColor(ArrivalGold.WithAlpha((0.1f - k * 0.025f) * pulse));
                 Quad(c - al * (half + 6f) + outward * wt, c + al * (half + 6f) + outward * wt, c + al * half + outward * (wt + reach), c - al * half + outward * (wt + reach));
             }
-            DrawBlastPlate(c, al, ac, half, wt, 0f, t, seed, pulse, 0f);
+            long key = ((long)Mathf.RoundToInt(c.X) << 32) ^ (uint)Mathf.RoundToInt(c.Y);
+            if (!sealSeen.TryGetValue(key, out float seen))
+                sealSeen[key] = seen = sealPrimed ? game.AnimT : game.AnimT - 10f;
+            float shut = MEaseIn((game.AnimT - seen - SealDelay) / SealShut);  // 0 open .. 1 shut
+            if (shut <= 0f)
+                return;  // (not yet: the wall shows through)
+            DrawBlastPlate(c, al, ac, half, wt, 1f - shut, t, seed, pulse, shut < 1f ? 0f : Mathf.Clamp01(1f - (game.AnimT - seen - SealDelay - SealShut) / 0.25f));
             // clamps at both jambs, on both faces
             foreach (int sa in new[] { -1, 1 })
                 foreach (int sc in new[] { -1, 1 })
