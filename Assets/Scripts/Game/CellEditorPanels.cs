@@ -324,6 +324,7 @@ namespace Arena
 
         void CedPickLayout(int index, int mine)
         {
+            rdFromRoom = false;  // (another cell picked: no longer from a room's slot; RdEditCell sets it again)
             cedIndex = index;
             cedMine = mine;
             cedUndo.Clear();
@@ -338,7 +339,10 @@ namespace Arena
             cedSearch = DkField(search, cedSearch, 30, 11);
             if (cedSearch.Length == 0)
                 Ui.Label(new Rect(search.x + 8f, search.y, search.width - 8f, search.height), "Search layouts...", 11, CrtStyle.Muted, TextAnchor.MiddleLeft);
-            var keys = DkStack.Cells(new Rect(area.x, area.yMax - 24f, area.width, 24f), 4, 4f);
+            var keys = new Rect[4];  // (two rows: NEW, AS NEW over DELETE, IMPORT)
+            var kr1 = DkStack.Cells(new Rect(area.x, area.yMax - 50f, area.width, 23f), 2, 4f);
+            var kr2 = DkStack.Cells(new Rect(area.x, area.yMax - 24f, area.width, 23f), 2, 4f);
+            keys[0] = kr1[0]; keys[1] = kr1[1]; keys[2] = kr2[0]; keys[3] = kr2[1];
             var chips = new Rect[4];
             chips[0] = new Rect(area.x, search.yMax + 3f, 30f, 16f);
             var rest3 = DkStack.Cells(new Rect(chips[0].xMax + 2f, chips[0].y, area.xMax - chips[0].xMax - 2f, 16f), 3, 2f);
@@ -370,24 +374,15 @@ namespace Arena
             Func<string, bool> Match = n => (q.Length == 0 || n.ToLowerInvariant().Contains(q)) && (cedFilter == 0
                 || (cedFilter == 1 && !used.ContainsKey(n)) || (cedFilter == 2 && !used.ContainsKey(n) && !RoomDesigns.NoRoll.Contains(n))
                 || (cedFilter == 3 && RoomDesigns.NoRoll.Contains(n)));
-            for (int g = 0; g < 2; g++)
+            foreach (int g in new[] { 2, 0, 1 })  // (MINE first: the cells you made, `CellLayout.Made`; then open, room-like)
             {
                 var items = new List<int>();
                 for (int i = 0; i < CellLayouts.All.Length; i++)
-                    if (CellLayouts.RoomLike(i) == (g == 1) && Match(CellLayouts.All[i].Name))
+                    if ((CellLayouts.All[i].Made ? 2 : CellLayouts.RoomLike(i) ? 1 : 0) == g && Match(CellLayouts.All[i].Name))
                         items.Add(i);
                 if (items.Count == 0) continue;
                 rows.Add(-100 - g);
                 rows.AddRange(items);
-            }
-            var mineRows = new List<int>();
-            for (int i = 0; i < CellTemplateRequests.Mine.Count; i++)
-                if (Match(CellTemplateRequests.Mine[i].Name))
-                    mineRows.Add(-1 - i);
-            if (mineRows.Count > 0)
-            {
-                rows.Add(-102);
-                rows.AddRange(mineRows);
             }
             const float rowH = 20f, headH = 16f;
             float total = 0f;
@@ -403,9 +398,9 @@ namespace Arena
             cedListScroll = Mathf.Clamp(cedListScroll, 0, maxFirst);
             float y = list.y;
             string[] heads = { "OPEN", "ROOM-LIKE", "MINE" };
-            int[] counts = { 0, 0, mineRows.Count };
+            int[] counts = { 0, 0, 0 };
             for (int i = 0; i < CellLayouts.All.Length; i++)
-                counts[CellLayouts.RoomLike(i) ? 1 : 0]++;
+                counts[CellLayouts.All[i].Made ? 2 : CellLayouts.RoomLike(i) ? 1 : 0]++;
             for (int ri = cedListScroll; ri < rows.Count; ri++)
             {
                 int r = rows[ri];
@@ -424,25 +419,26 @@ namespace Arena
                     Ui.Label(new Rect(row.x, row.y + 2f, row.width - 4f, h - 2f), counts[g].ToString(), 9, CrtStyle.Muted, TextAnchor.MiddleRight);
                     continue;
                 }
-                bool mine = r < 0;
-                int idx = mine ? -1 - r : r;
-                var lay = mine ? CellTemplateRequests.Mine[idx] : (cedWork != null && cedWork[idx] != null ? cedWork[idx] : CellLayouts.All[idx]);
-                bool on = mine ? cedMine == idx : cedMine < 0 && cedIndex == idx;
-                bool edited = !mine && (CedDirty(idx) || CellLayoutEdits.IsEdited(idx));
-                bool marked = !mine && CellTemplateRequests.Deletes.Contains(CellLayouts.All[idx].Name);
-                if (DkTintKey(row, "", mine ? CrtStyle.Head : edited ? CrtStyle.Gold : (Color?)null, on, 10) && !on)
-                    CedPickLayout(mine ? cedIndex : idx, mine ? idx : -1);
+                int idx = r;
+                bool mine = CellLayouts.All[idx].Made, fresh = CellLayoutEdits.IsNew(idx);
+                var lay = cedWork != null && idx < cedWork.Length && cedWork[idx] != null ? cedWork[idx] : CellLayouts.All[idx];
+                bool on = cedIndex == idx;
+                bool edited = CedDirty(idx) || (!fresh && CellLayoutEdits.IsEdited(idx));
+                bool marked = CellTemplateRequests.Deletes.Contains(CellLayouts.All[idx].Name);
+                if (DkTintKey(row, "", edited ? CrtStyle.Gold : mine ? CrtStyle.Head : (Color?)null, on, 10) && !on)
+                    CedPickLayout(idx, -1);
                 CedThumb(new Rect(row.x + 3f, row.y + 2f, h - 4f, h - 4f), lay);
                 Ui.Label(new Rect(row.x + h + 4f, row.y, row.width - h - 50f, h), lay.Name, 10, on ? Color.white : mine ? CrtStyle.Head : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
                 if (marked) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "DELETE", 8, 12f), "DELETE", CrtStyle.Danger, 8);
+                else if (fresh) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "NEW", 8, 12f), "NEW", CrtStyle.Head, 8);  // (not saved yet)
                 else if (edited) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "EDITED", 8, 12f), "EDITED", CrtStyle.Gold, 8);
-                else if (!mine && RoomDesigns.NoRoll.Contains(lay.Name))
-                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, "ROOMS", 8, 12f), "ROOMS", CrtStyle.Gold, 8);
-                else if (!mine && used.ContainsKey(lay.Name))
+                else if (used.ContainsKey(lay.Name))
                 {
                     string ut = "IN " + used[lay.Name];
                     DkTag(DkTagAt(row.xMax - 4f, row.center.y, ut, 8, 12f), ut, CrtStyle.Head, 8);
                 }
+                else if (!mine && RoomDesigns.NoRoll.Contains(lay.Name))
+                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, "ROOMS", 8, 12f), "ROOMS", CrtStyle.Gold, 8);
                 else if (lay.Tier > 0)  // (a mystery door tier's layout: TIER I / II / III)
                 {
                     string tt = CedTierNames[Mathf.Clamp(lay.Tier, 0, 3)];
@@ -453,34 +449,34 @@ namespace Arena
             if (DkTintKey(keys[3], "IMPORT", CrtStyle.Head, false, 10))
                 CedImportDrafts();  // (Docs/CellDrafts/*.txt: CellEditorSpeed.cs)
 
-            // NEW (a blank template), DUPLICATE (this layout as a template), DELETE (mark a built-in one for deletion, or drop your template)
+            // NEW (a blank cell), AS NEW (this cell as you have it now, a new cell; this one left as saved), DELETE (a new cell of
+            // yours goes; a saved one is marked for deletion), IMPORT (text drafts): every one a cell of the pile, in any room's picker
             if (DkTintKey(keys[0], "NEW", CrtStyle.Head, false, 10))
-            {
-                CellTemplateRequests.Blank();
-                CedPickLayout(cedIndex, CellTemplateRequests.Mine.Count - 1);
-                cedNote = "A blank template. SAVE keeps it for me to add.";
-            }
-            if (DkTintKey(keys[1], "DUPLICATE", CrtStyle.Head, false, 10))
+                CedNewCell(CellGen.Empty("Cell"), "A blank cell in the pile (MINE), ready for any room. SAVE keeps it.");
+            if (DkTintKey(keys[1], "AS NEW", CrtStyle.Head, false, 10))
             {
                 var c = CellLayoutEdits.Clone(CedLayout());
-                c.Name = CellTemplateRequests.Blank().Name;
-                CellTemplateRequests.Mine[CellTemplateRequests.Mine.Count - 1] = c;
-                CedPickLayout(cedIndex, CellTemplateRequests.Mine.Count - 1);
-                cedNote = "Copied into " + c.Name + ".";
+                string from = CellLayouts.All[cedIndex].Name;
+                if (cedWork != null && cedIndex < cedWork.Length) cedWork[cedIndex] = null;  // (the original keeps what's saved)
+                c.Tier = 0;
+                c.Name = from;
+                CedNewCell(c, "Kept as a new cell; " + from + " is left as saved.");
             }
-            if (cedMine >= 0)
+            string nm = CellLayouts.All[cedIndex].Name;
+            if (CellLayoutEdits.IsNew(cedIndex))
             {
                 if (DkDangerKey(keys[2], "DELETE", false, 10))
                 {
-                    string gone = CellTemplateRequests.Mine[cedMine].Name;
-                    CellTemplateRequests.Mine.RemoveAt(cedMine);
-                    CedPickLayout(cedIndex, -1);
-                    cedNote = gone + " dropped (SAVE to keep that).";
+                    int inRooms = RoomDesigns.UsedIn(nm).Count;
+                    CellLayouts.Remove(cedIndex);
+                    RoomDesigns.NoRoll.Remove(nm);
+                    if (cedWork != null && cedIndex < cedWork.Length) { var w = new List<CellLayout>(cedWork); w.RemoveAt(cedIndex); cedWork = w.ToArray(); }
+                    CedPickLayout(Mathf.Max(0, cedIndex - 1), -1);
+                    cedNote = nm + " is gone" + (inRooms > 0 ? " (it was in " + inRooms + " rooms: their slots show a problem)." : ".");
                 }
             }
             else
             {
-                string nm = CellLayouts.All[cedIndex].Name;
                 bool marked = CellTemplateRequests.Deletes.Contains(nm);
                 if (DkDangerKey(keys[2], marked ? "UNDELETE" : "DELETE", marked, 10))
                 {
@@ -488,6 +484,19 @@ namespace Arena
                     cedNote = marked ? nm + " is kept." : nm + " is marked for me to delete (SAVE sends it).";
                 }
             }
+        }
+
+        /// A new cell of yours at the end of the pile, kept out of the old roll (for your rooms), opened in the editor.
+        int CedNewCell(CellLayout l, string note)
+        {
+            bool fromRoom = rdFromRoom;
+            int i = CellLayoutEdits.AddNew(l, l.Name);
+            RoomDesigns.NoRoll.Add(CellLayouts.All[i].Name);
+            CedPickLayout(i, -1);
+            cedNote = CellLayouts.All[i].Name + ": " + note;
+            if (fromRoom)  // (opened from a room's slot: the new cell takes that slot)
+                RdPutInSlot(CellLayouts.All[i].Name);
+            return i;
         }
 
         // --- The tools ---------------------------------------------------------------------------------------------------
@@ -846,16 +855,18 @@ namespace Arena
         {
             DkSub(box);
             var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
-            int inRooms = cedMine >= 0 ? 0 : RoomDesigns.UsedIn(CellLayouts.All[cedIndex].Name).Count;
-            CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS LAYOUT", cedMine >= 0 ? "your template" : inRooms > 0 ? "built in · in " + inRooms + " room" + (inRooms == 1 ? "" : "s") : "built in · in no room");
+            int inRooms = RoomDesigns.UsedIn(CellLayouts.All[cedIndex].Name).Count;
+            bool fresh = CellLayoutEdits.IsNew(cedIndex);
+            string who = fresh ? "yours, new" : CellLayouts.All[cedIndex].Made ? "yours" : "built in";
+            CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS LAYOUT", who + (inRooms > 0 ? " · in " + inRooms + " room" + (inRooms == 1 ? "" : "s") : " · in no room"));
             var nameRow = new Rect(inner.x, inner.y + 16f, inner.width, 20f);
             Ui.Label(new Rect(nameRow.x, nameRow.y, 50f, 20f), "NAME", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
             var nf = new Rect(nameRow.x + 52f, nameRow.y, nameRow.width - 52f, 20f);
-            if (cedMine >= 0)
+            if (fresh)  // (a new cell of yours, not in the code yet: its name can change; your rooms follow it)
             {
-                string nn = DkField(nf, l.Name, 28, 11);
-                if (nn != l.Name && nn.Trim().Length > 0 && !CellTemplateRequests.Mine.Exists(m => m != l && m.Name == nn))
-                    l.Name = nn;
+                string nn = DkField(nf, l.Name, 28, 11).Replace("\t", " ").Replace("\"", "'");
+                if (nn != l.Name && nn.Trim().Length > 0 && !Array.Exists(CellLayouts.All, m => m.Name == nn))
+                    CedRenameNew(cedIndex, nn);
             }
             else
                 Ui.Label(nf, l.Name, 11, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
@@ -873,7 +884,6 @@ namespace Arena
                 CedPush();
                 l.Tier = ((l.Tier + tierStep) % CedTierNames.Length + CedTierNames.Length) % CedTierNames.Length;  // (a tiered layout: only that tier's mystery rooms take it, CellLayouts.TierPlan)
             }
-            if (cedMine < 0)
             {
                 // ROLL: in the old roll, or kept for your hand-made rooms only (RoomDesigns.NoRoll; saved with the rooms)
                 string name = CellLayouts.All[cedIndex].Name;
@@ -887,6 +897,24 @@ namespace Arena
                     cedNote = pick == 1 ? name + " is kept for your rooms: the old roll won't give it. SAVE keeps that." : name + " is back in the old roll.";
                 }
             }
+        }
+
+        /// A new cell's name changed: the pile, the working copy, the cells kept out of the roll and your rooms' picks follow it.
+        void CedRenameNew(int i, string nn)
+        {
+            string old = CellLayouts.All[i].Name;
+            CellLayouts.All[i].Name = nn;
+            if (cedWork != null && i < cedWork.Length && cedWork[i] != null) cedWork[i].Name = nn;
+            if (RoomDesigns.NoRoll.Remove(old)) RoomDesigns.NoRoll.Add(nn);
+            foreach (var d in RoomDesigns.All)
+            {
+                foreach (var sl in d.Slots)
+                    for (int k = 0; k < sl.Count; k++) if (sl[k].Cell == old) sl[k] = new RoomPick(nn, sl[k].Weight, sl[k].Rot);
+                foreach (var st in d.SetList)
+                    for (int k = 0; k < st.Cells.Count; k++) if (st.Cells[k].Cell == old) st.Cells[k] = new RoomPick(nn, st.Cells[k].Weight, st.Cells[k].Rot);
+            }
+            if (rdFromCell == old) rdFromCell = nn;
+            CellLayouts.ForgetTurned();
         }
 
         static readonly string[] CedRevertItems = { "TO LAST SAVE", "TO THE CODE" };

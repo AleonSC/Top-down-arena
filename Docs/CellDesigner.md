@@ -21,6 +21,20 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
 - The ROOMS tab replaces ROOM VIEW (ROLL, a strip of next rolls, TEST).
 - **Grid Core editor gets half walls**: the THICK 50 / THIN 25 wall option the Cell Editor has.
 
+## Cell pile (owner Dec 3, after trying steps 2-4)
+
+- **Every cell you make is a real cell in the pile** (`CellLayout.Made`, listed first under MINE): NEW, AS NEW, ROLL, REMIX and
+  IMPORT all add one (`CellLayoutEdits.AddNew`, `CellLayouts.Add`), usable in any room's slots at once. A new cell starts
+  **ROOMS ONLY** (out of the old roll). SAVE writes it to CellLayoutEdits.txt and, in the Unity editor, into `CellLayouts.cs` as a
+  new last entry of `All` (`LayoutFold.AppendCell`, fold.py's `append_cell`). The old "templates for Claude to add" are gone: any
+  left in CellTemplateRequests.txt become pile cells at load (blank ones dropped).
+- **Rolls and edits never overwrite**: ROLL makes a new cell (rolled over while you haven't touched it), REMIX a new "<name> remix",
+  **AS NEW** keeps the open cell as you have it now as a new cell and leaves the original as saved.
+- **From a room**: a pool row's thumbnail (or EDIT CELL) opens the cell; AS NEW then also puts the new cell in that room's slot.
+- **The room picker** shows the whole pile as thumbnails with a search and ALL / MINE / UNUSED chips; a click puts a cell in the
+  slot's pool or takes it out (gold frame and dot: in the pool).
+- A new cell's name can change until it's saved into the code (your rooms follow it); DELETE drops a new one outright.
+
 ## Drawing speed-ups: decisions
 
 - **All four speed-ups**, built one step at a time: symmetry painting, ROLL / REMIX, select + copy/paste + stamps,

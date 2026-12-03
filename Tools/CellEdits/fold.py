@@ -47,7 +47,7 @@ def pits_of(text):
     return 'new[] { ' + ', '.join(('C(%d, %d, %d)' if len(it) == 3 else 'W(%d, %d, %d, %d)') % tuple(it) for it in items) + ' }'
 
 
-def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest='', spawns='', chests='', tier=''):
+def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest='', spawns='', chests='', tier='', made=''):
     more = ''
     if placed:
         more += ',\n                SetTraps = ' + set_traps(placed)
@@ -71,6 +71,8 @@ def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest='', spaw
         more += ',\n                Chests = new[] { ' + ', '.join(items) + ' }'
     if tier and int(tier) != 0:
         more += ',\n                Tier = %d' % int(tier)
+    if made == '1':
+        more += ',\n                Made = true'
     return ('new CellLayout { Name = "%s",\n'
             '                Walls = %s,\n'
             '                Sleepers = %s,\n'
@@ -166,6 +168,24 @@ def fold_core():
             open(path, 'w').write('\n'.join(keep) + '\n')
         else:
             os.remove(path)
+
+
+def append_cell(code, f):
+    """A new entry put last in CellLayouts.cs's `All` (LayoutFold.AppendCell); None if `All` isn't found."""
+    a = code.find('CellLayout[] All =')
+    o = code.find('{', a) if a >= 0 else -1
+    end = block_end(code, o) if o >= 0 else -1
+    if end < 0:
+        return None
+    close = end - 1
+    line_start = code.rfind('\n', 0, close) + 1
+    before = code.rfind('}', 0, line_start)
+    if before < o:
+        return None
+    after = before + 1
+    if after < len(code) and code[after] == ',':
+        after += 1
+    return code[:before + 1] + ',\n            ' + entry(*f) + ',' + code[after:]
 
 
 def block_end(text, start):
@@ -275,13 +295,19 @@ for raw in open(edits_path).read().split('\n'):
     if not line or line.startswith('#!'):
         continue
     f = line.split('\t')
-    if len(f) not in (5, 6, 7, 8, 9, 10, 11):
+    if len(f) not in (5, 6, 7, 8, 9, 10, 11, 12):
         keep.append(line)
         continue
     at = code.find('new CellLayout { Name = "%s",' % f[0])
     end = block_end(code, at + len('new CellLayout ')) if at >= 0 else -1
     if end >= 0 and 'new CellLayout' in code[at + 1:end]:
         end = -1  # (the entry's end ran into the next one: leave the code alone)
+    if end < 0 and at < 0 and len(f) == 12 and f[11] == '1':
+        new = append_cell(code, f)  # (one of your cells: a new entry at the end of `All`)
+        if new is not None:
+            code = new
+            folded.append(f[0])
+            continue
     if end < 0:
         keep.append(line)
         print('No layout named', f[0])

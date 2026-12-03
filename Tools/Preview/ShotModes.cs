@@ -704,10 +704,13 @@ static partial class Shot {
     }
     else if (mode == "celled")
     {
+      if (Environment.GetEnvironmentVariable("CEDDRAFTS") != null)  // your cells in the pile (CEDDRAFTS=<a Docs/CellDrafts file>), as IMPORT adds them
+        foreach (var d in CellGen.ParseDrafts(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("CEDDRAFTS")))) { int ai = CellLayoutEdits.AddNew(d, d.Name); RoomDesigns.NoRoll.Add(CellLayouts.All[ai].Name); }
       int ci = int.Parse(Environment.GetEnvironmentVariable("CELLED") ?? "0");
       typeof(ArenaApp).GetField("cedIndex", f2).SetValue(app, ci);
       foreach (var kv in new[] { "CEDTAB:cedTab", "CEDSHAPE:rdShape", "CEDROOM:rdRoom", "CEDSLOT:rdSlot", "CEDSET:rdSet", "CEDROT:cedRot", "CEDHIDE:cedHidden", "CEDSELIDX:cedSelIdx" })
       { var pr = kv.Split(':'); var v = Environment.GetEnvironmentVariable(pr[0]); if (v != null) typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, int.Parse(v)); }
+      if (Environment.GetEnvironmentVariable("CEDPICKF") != null) typeof(ArenaApp).GetField("rdPickFilter", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDPICKF")));
       if (Environment.GetEnvironmentVariable("CEDROOMS") != null) RoomDesigns.Parse(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("CEDROOMS")));  // hand-made rooms to show (CEDROOMS=<a RoomDesigns.txt>)
       if (Environment.GetEnvironmentVariable("CEDPICK") == "1") typeof(ArenaApp).GetField("rdPicking", f2).SetValue(app, true);  // the ROOMS tab's cell list open
       if (Environment.GetEnvironmentVariable("COREID") != null) typeof(ArenaApp).GetField("coreIndex", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("COREID")));

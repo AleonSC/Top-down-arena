@@ -32,7 +32,7 @@ static partial class Program
                 foreach (var tr in t.Traps)
                     if (hit(tr[0], tr[1], 20) && tr[2] == 0) { bad++; Console.WriteLine(tag + "a trap slot is in a wall"); }
             }
-        Check(CellLayouts.All.Length == 22 && bad == 0, "twenty-two layouts (four of them a mystery tier's), each turned four ways: the middle and door lanes open, walls and slots inside the cell (" + bad + " bad)");
+        Check(CellLayouts.All.Count(l => !l.Made) == 22 && bad == 0, "twenty-two built-in layouts (and your cells, `Made`) (four of them a mystery tier's), each turned four ways: the middle and door lanes open, walls and slots inside the cell (" + bad + " bad)");
 
         // the Cell Editor's file: an edit round-trips, shows in the turned copies, and reverts
         {
