@@ -56,7 +56,6 @@ namespace Arena
         KeepsakeVote, // client -> host: the room this player wants kept through the map reset (short: its first box) (Docs/MapReset.md, MapReset.cs)
         BuilderBuy,   // client -> host: buy the shop room's piece card at this offer index (byte) (Docs/RoomCards.md, BuilderShop.cs)
         PieceShape,    // client -> host: place a piece (piece, orientation, x, y of its cell box's corner) (Docs/GridPieces.md, PieceShapes.cs)
-        CollectChest, // client -> host: collect a chest from the wave box's Chests tab (node bool, id int) (Docs/RoundFlow.md step 5, RemoteChests.cs)
         MysteryBuy,   // client -> host: open or save the sealed door at (x, y) from the build map, wherever you stand, in a build round (x, y, save) (MysteryDoors.cs)
         FogCells,     // host -> all: the explored cells of every unseen room, a few times a second while someone explores (RoomFog.cs)
         ExpandUnlink, // client -> host: dismantle the portal pair with an end at this wall spot (x, y shorts) in a build round; its teleporter goes back to their stash (ExpansionGame.cs)
@@ -141,7 +140,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 602;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 603;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -783,9 +782,6 @@ namespace Arena
                     break;
                 case Msg.PieceShape:
                     Game.OnPieceShape(peer, r);  // PieceShapes.cs
-                    break;
-                case Msg.CollectChest:
-                    Game.OnCollectChest(peer, r);  // RemoteChests.cs
                     break;
                 case Msg.MysteryBuy:
                     Game.OnMysteryBuy(peer, r);  // MysteryDoors.cs

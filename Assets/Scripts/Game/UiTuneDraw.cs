@@ -198,7 +198,7 @@ namespace Arena
         int UiDropNow(UiEl e)
         {
             if (e.Action == "tab")
-                return wcStep == 2 ? 1 : wcStep == 3 ? 2 : 0;
+                return wcStep == 2 ? 1 : 0;
             int v;
             return uiDropPick.TryGetValue(e.Id, out v) ? v : 0;
         }
@@ -311,10 +311,9 @@ namespace Arena
                     break;
                 case "minimize": wcMin = true; break;
                 case "summary": wcMin = false; wcStep = 0; break;
-                case "tab": wcStep = index == 1 && WcBuildAvail ? 2 : index == 2 && WcChestsAvail ? 3 : 0; break;
+                case "tab": wcStep = index == 1 && WcBuildAvail ? 2 : 0; break;
                 case "tab.results": wcStep = 0; break;
                 case "tab.next": if (WcBuildAvail) wcStep = 2; break;
-                case "tab.chests": if (WcChestsAvail) wcStep = 3; break;
                 case "hudmode": SetHudMode(hudMode + 1); break;
             }
         }

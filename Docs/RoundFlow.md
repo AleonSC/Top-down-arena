@@ -1,6 +1,6 @@
 # Round flow: a smoother break, per-player loot and remote chests
 
-Status: **built, all five steps** (steps 1 and 4 no protocol change; steps 2, 3 and 5 protocol 414). Decided with the owner on Nov 18, 2026. Mockup (approximate HTML): https://claude.ai/artifact/3TnYbQxWmeuuRYe5tduhUn Build one step at a
+Status: **built, all five steps; step 5 (remote chests) removed Dec 3, owner: walk to a chest, its vectors and gadgets burst out onto the floor** (steps 1 and 4 no protocol change; steps 2, 3 and 5 protocol 414). Decided with the owner on Nov 18, 2026. Mockup (approximate HTML): https://claude.ai/artifact/3TnYbQxWmeuuRYe5tduhUn Build one step at a
 time ("start on step N").
 
 **Dec 2 update (owner):** the build map no longer opens by itself (the BUILD NOW? box is gone); the break shows the WAVE CLEARED
@@ -75,4 +75,4 @@ The break between waves (`Game/WaveClearedUi.cs`, `Core/WaveReady.cs`) is slow:
    straight to their owner). The tab is a list of `DkPanel` rows (chest look, kind, room, fee, Collect key) next to a
    mini-map. Preview of the tab, test suite `chests`, README section. (Built: `Core/RemoteChests.cs`, `Game/ChestsTabUi.cs`;
    each player's card lands at their own feet so they still choose take or throw away; vector chest nodes are listed too;
-   a row gives the way and seconds' walk instead of a room name; suite `remotechests`.)
+   a row gives the way and seconds' walk instead of a room name; suite `remotechests`. Removed Dec 3, protocol 603.)

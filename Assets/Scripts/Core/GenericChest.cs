@@ -61,48 +61,45 @@ namespace Arena
         /// Host: what one player's roll on a Generic chest lands on (Contraband turns a plain card rare: Contraband.cs).
         GenericDrop RollGenericDrop(Player p) => ContrabandDrop(p, GenericChest.Pick(rng.Next(GenericChest.Total)));
 
-        /// Host: a Generic chest opens: every player rolls their own drop. Remote (RemoteChests.cs): vectors go straight into each stock,
-        /// items to each player's feet.
-        void OpenGenericChest(Prop c, bool remote)
+        /// Host: a Generic chest opens: every player rolls their own drop. Vectors and gadgets burst out onto the floor (Props.cs).
+        void OpenGenericChest(Prop c)
         {
             int n = Players.Count, i = 0;
             foreach (var pl in Players.Values)
             {
                 var drop = RollGenericDrop(pl);
-                if (!GiveGenericDrop(c, pl, i, n, remote, drop))
-                    GiveGenericVectors(c, pl, remote);  // (it couldn't be had: the vectors instead)
+                if (!GiveGenericDrop(c, pl, i, n, drop))
+                    GiveGenericVectors(c, pl);  // (it couldn't be had: the vectors instead)
                 DoLog("Generic chest: player " + pl.Id + " rolled " + drop);
                 i++;
             }
         }
 
         /// Host: one player's drop from Generic chest c; false when it can't be had.
-        bool GiveGenericDrop(Prop c, Player pl, int i, int n, bool remote, GenericDrop drop)
+        bool GiveGenericDrop(Prop c, Player pl, int i, int n, GenericDrop drop)
         {
             switch (drop)
             {
                 case GenericDrop.Vectors:
-                    GiveGenericVectors(c, pl, remote);
+                    GiveGenericVectors(c, pl);
                     return true;
                 case GenericDrop.Gadget:
                 {
-                    V2 at = remote ? pl.Pos : c.Pos;
-                    var kind = RollChestGadget();
-                    var g = SpawnGadget(kind, ClampToArena(at + V2.FromAngle((float)GadgetRng.NextDouble() * MathX.Tau) * 24f, 14f), GadgetTime(kind));
+                    var g = BurstChestGadget(RollChestGadget(), c.Pos);
                     g.Owner = pl.Id;  // (their own, like their vectors)
                     return true;
                 }
                 case GenericDrop.Piece:
                     if (!ExpandingOn)
                         return false;
-                    AddChestLoot(c, pl, i, n, remote, LootKind.Card, (int)ChestCardFor(pl, c.Id * 7 + pl.Id));
+                    AddChestLoot(c, pl, i, n, LootKind.Card, (int)ChestCardFor(pl, c.Id * 7 + pl.Id));
                     return true;
                 case GenericDrop.RoomKit:
                 {
                     if (!ExpandingOn || RoomTokens.Count >= Expansion.MaxTokens)
                         return false;
                     var t = rng.Next(4) == 0 ? new RoomToken { Kind = RoomKind.Shop } : Expansion.FloorToken(expandSeed, Wave * 13 + c.Id * 5 + pl.Id, Expanded, RoomTokens);
-                    AddChestLoot(c, pl, i, n, remote, LootKind.Kit, GenericChest.KitItem(t));
+                    AddChestLoot(c, pl, i, n, LootKind.Kit, GenericChest.KitItem(t));
                     return true;
                 }
                 case GenericDrop.Buildable:
@@ -110,7 +107,7 @@ namespace Arena
                     int kind = RollChestBuild(pl);
                     if (kind < 0)
                         return false;
-                    AddChestLoot(c, pl, i, n, remote, LootKind.Build, kind);
+                    AddChestLoot(c, pl, i, n, LootKind.Build, kind);
                     return true;
                 }
                 case GenericDrop.Relic:
@@ -118,7 +115,7 @@ namespace Arena
                     int r = RollRelicFor(pl);
                     if (r < 0)
                         return false;
-                    AddChestLoot(c, pl, i, n, remote, LootKind.Relic, r);
+                    AddChestLoot(c, pl, i, n, LootKind.Relic, r);
                     return true;
                 }
                 default:  // a card
@@ -128,19 +125,18 @@ namespace Arena
                             : drop == GenericDrop.RareCard ? Rarity.Rare : Rarity.VeryRare, OfferFor(pl));
                     if (u < 0)
                         return false;
-                    AddChestLoot(c, pl, i, n, remote, LootKind.Upgrade, u);
+                    AddChestLoot(c, pl, i, n, LootKind.Upgrade, u);
                     return true;
                 }
             }
         }
 
-        /// Host: a Generic chest's vectors for one player: a ring of their own pickups round the chest, or straight into their stock.
-        void GiveGenericVectors(Prop c, Player pl, bool remote)
+        /// Host: a Generic chest's vectors for one player: a ring of their own pickups bursting out of the chest.
+        void GiveGenericVectors(Prop c, Player pl)
         {
-            if (remote)
-                AddVectors(pl, GenericVectors);
-            else
-                DropVectorRingFor(pl.Id, c.Pos, GenericVectors);
+            int first = nextCoinId;
+            DropVectorRingFor(pl.Id, c.Pos, GenericVectors);
+            BurstChestCoins(c.Pos, first);
         }
 
         /// Host: a relic this player doesn't hold, any of them alike; -1 if none.

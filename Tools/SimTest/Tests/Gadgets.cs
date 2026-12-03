@@ -298,8 +298,13 @@ static partial class Program
         g.Gadgets.Clear();
         var chestDrop = typeof(Game).GetMethod("DropChestGadget", bf);
         chestDrop.Invoke(g, new object[] { a });
-        Check(g.Players.Values.All(q => q.Gadget == GadgetId.None) && g.Gadgets.Count == 1 && g.Gadgets.Values.First().Owner == 0
-            && g.Gadgets.Values.First().Pos.CloserThan(a, 40f), "a Gadget chest drops one gadget on the floor by it, anyone's");
+        var cgd = g.Gadgets.Values.First();
+        Check(g.Players.Values.All(q => q.Gadget == GadgetId.None) && g.Gadgets.Count == 1 && cgd.Owner == 0 && cgd.Flying
+            && cgd.To.DistanceTo(a) >= Game.ChestBurstMin - 1f && cgd.To.DistanceTo(a) <= Game.ChestBurstMin + Game.ChestBurstSpread + 1f, "a Gadget chest's gadget bursts out onto the floor by it, anyone's");
+        Run(s, dt, Game.ChestDropHold - 0.2f, null, () => { Quiet(); foreach (var q in g.Players.Values) q.Pos = cgd.Pos; });
+        Check(g.Gadgets.ContainsKey(cgd.Id) && g.Players.Values.All(q => q.Gadget == GadgetId.None), "it lies on the floor a moment, even under someone's feet");
+        Run(s, dt, 0.6f, null, () => { Quiet(); foreach (var q in g.Players.Values) q.Pos = cgd.Pos; });
+        Check(!g.Gadgets.ContainsKey(cgd.Id) && g.Players.Values.Any(q => q.Gadget == cgd.Kind), "then whoever stands on it picks it up");
 
         // The F1 dock's Spawn-a-gadget-or-relic sheet (Core/DevTools.cs): a full gadget at the player's feet as their own copy; a relic straight into the slot.
         g.Gadgets.Clear();
