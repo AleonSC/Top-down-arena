@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Three quiet reactive menu backgrounds: Deep Field, Nebula Drift and Aurora Veil. No lines or grids, so behind a run they
-    /// never fight the arena floor's grid (FloorGridLook.cs): only soft light, stars and haze in the arena's dark navy and blue.
-    /// In the menus they answer the pointer and clicks gently (BackgroundReact.cs); behind a run they only drift on their own.
+    /// The quiet reactive menu background, Deep Field (everyone's, free). No lines or grids, so behind a run it
+    /// never fights the arena floor's grid (FloorGridLook.cs): only soft light, stars and haze in the arena's dark navy and blue.
+    /// In the menus it answers the pointer and clicks gently (BackgroundReact.cs); behind a run it only drifts on its own.
     public partial class ArenaApp
     {
         void ArenaBackdrop()
@@ -67,90 +67,6 @@ namespace Arena
                 for (int s = 0; s < 8; s++)
                     Line(head - dir * (s * 8f), head - dir * (s * 8f + 8f), 1.4f - s * 0.12f, new Rgba(0.8f, 0.9f, 1f, 0.5f * fade * (1f - s / 8f)));
             }
-        }
-
-        // --- Nebula Drift --------------------------------------------------------------------------------------------------
-
-        static readonly Rgba[] NebulaCols =
-        {
-            new Rgba(0.2f, 0.35f, 0.95f), new Rgba(0.15f, 0.6f, 0.85f), new Rgba(0.45f, 0.3f, 0.9f), new Rgba(0.2f, 0.45f, 1f),
-            new Rgba(0.3f, 0.25f, 0.8f), new Rgba(0.12f, 0.55f, 0.75f), new Rgba(0.35f, 0.4f, 1f),
-        };
-
-        /// Slow clouds of blue and violet light drifting past a few faint stars. The clouds part a little round the pointer and a
-        /// soft light follows it; a click sends a slow swell of light outward.
-        void BgNebulaDrift(float t)
-        {
-            ArenaBackdrop();
-            float k = CalmPointer(out var p);
-            for (int i = 0; i < 60; i++)
-            {
-                var s = new V2(Hash(i * 3 + 900) * W, Hash(i * 3 + 901) * H);
-                Circle(s, 0.7f + Hash(i * 3 + 902), new Rgba(0.7f, 0.8f, 1f, 0.12f + 0.15f * (0.5f + 0.5f * Mathf.Sin(t * 0.9f + i))), 6);
-            }
-            for (int i = 0; i < NebulaCols.Length; i++)
-            {
-                var c = new V2(W * (0.5f + 0.42f * Mathf.Sin(t * (0.035f + 0.012f * i) + i * 2.1f)), H * (0.5f + 0.4f * Mathf.Sin(t * (0.05f + 0.01f * i) + i * 1.3f)));
-                var away = c - p;
-                float dist = Mathf.Max(1f, away.Length);
-                c += away / dist * (70f * k * Mathf.Exp(-dist * dist / (2f * 260f * 260f)));
-                float breathe = 0.85f + 0.15f * Mathf.Sin(t * 0.3f + i);
-                SoftGlow(c, (260f + 160f * Hash(i * 11 + 5)) * breathe, NebulaCols[i].WithAlpha(0.11f + 0.05f * Hash(i * 11 + 6)));
-            }
-            for (int r = 0; r < BgRippleSlots; r++)
-                if (ReactRipple(r, t, out var at, out float age))
-                {
-                    float life = 1f - age / BgRippleLife;
-                    SoftGlow(at, 60f + age * 260f, new Rgba(0.5f, 0.75f, 1f, 0.16f * life * life * bgRipples[r].Power));
-                }
-            if (k > 0f)
-                SoftGlow(p, 170f + 90f * ReactEnergy, new Rgba(0.55f, 0.75f, 1f, 0.06f + 0.06f * ReactEnergy));
-        }
-
-        // --- Aurora Veil ---------------------------------------------------------------------------------------------------
-
-        /// Soft curtains of light along the top and bottom edges, leaving the middle calm and dark. They brighten and lean toward
-        /// the pointer when it comes near; a click sends a shimmer running along them both ways.
-        void BgAuroraVeil(float t)
-        {
-            ArenaBackdrop();
-            float k = CalmPointer(out var p);
-            const float step = 16f;
-            for (int band = 0; band < 2; band++)
-            {
-                bool top = band == 0;
-                float prevX = 0f, prevEdge = 0f, prevGlow = 0f;
-                Rgba prevCol = default;
-                for (float x = 0f; x <= W + step; x += step)
-                {
-                    float wave = 70f + 26f * Mathf.Sin(x * 0.006f + t * 0.35f + band * 2f) + 14f * Mathf.Sin(x * 0.015f - t * 0.6f + band);
-                    float nearX = k * Mathf.Exp(-(x - p.X) * (x - p.X) / (2f * 170f * 170f));
-                    float nearY = top ? Mathf.Clamp01(1f - p.Y / (H * 0.5f)) : Mathf.Clamp01((p.Y - H * 0.5f) / (H * 0.5f));
-                    float lean = nearX * nearY;
-                    wave += 40f * lean;
-                    float shimmer = 0f;
-                    for (int r = 0; r < BgRippleSlots; r++)
-                        if (ReactRipple(r, t, out var at, out float age))
-                            shimmer += CalmWave(r, age, Mathf.Abs(x - at.X), 520f, 60f);
-                    float glow = Mathf.Min(1f, 0.2f + 0.1f * Mathf.Sin(x * 0.02f + t * 1.1f + band * 3f) + 0.35f * lean + 0.45f * shimmer);
-                    float u = x / W;
-                    var col = new Rgba(0.15f, 0.75f, 0.85f).Mix(new Rgba(0.3f, 0.4f, 1f), u).Mix(new Rgba(0.5f, 0.35f, 0.95f), Mathf.Max(0f, u - 0.6f) * 1.5f);
-                    float edge = top ? wave : H - wave;
-                    if (x > 0f)
-                    {
-                        float y0 = top ? 0f : H;
-                        var clear = col.WithAlpha(0f);
-                        // From the screen edge (faint) to the curtain's lower rim (brightest), then a short fade past it.
-                        VTri(new V2(prevX, y0), prevCol.WithAlpha(0.05f * prevGlow), new V2(x, y0), col.WithAlpha(0.05f * glow), new V2(x, edge), col.WithAlpha(0.5f * glow));
-                        VTri(new V2(prevX, y0), prevCol.WithAlpha(0.05f * prevGlow), new V2(x, edge), col.WithAlpha(0.5f * glow), new V2(prevX, prevEdge), prevCol.WithAlpha(0.5f * prevGlow));
-                        float d = top ? 34f : -34f;
-                        VTri(new V2(prevX, prevEdge), prevCol.WithAlpha(0.5f * prevGlow), new V2(x, edge), col.WithAlpha(0.5f * glow), new V2(x, edge + d), clear);
-                        VTri(new V2(prevX, prevEdge), prevCol.WithAlpha(0.5f * prevGlow), new V2(x, edge + d), clear, new V2(prevX, prevEdge + d), clear);
-                    }
-                    prevX = x; prevEdge = edge; prevGlow = glow; prevCol = col;
-                }
-            }
-            Stars(50, t, 0.3f, 7300);
         }
     }
 }

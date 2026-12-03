@@ -1794,12 +1794,13 @@ horizon (bass at the screen's edges), and each beat flares the horizon, brighten
 floor (any track, your own too; still with effects off or the background STILL, half as strong on Reduced). The **lobby** and the space **behind runs** show your own pick from the Look window >
 Background. Turn on **Override menu background** there to show your pick on the main menu too.
 The main menu's Holo Floor is dark blue, like the CRT screens (there's no hue to pick).
-The picks are quiet and **reactive** (they answer your pointer and clicks gently in the menus), with no lines or grids so they
-never fight the arena floor's grid: **Deep Field** (the free default: three layers of drifting stars the pointer tilts and
-brightens; a click makes the stars it passes flare), **Nebula Drift** (rank 29: slow clouds of blue and violet light that
-part round the pointer; a click sends a swell of light) and **Aurora Veil** (44: soft curtains of light along the top and
-bottom edges that lean toward the pointer; a click sends a shimmer along them). Behind a run they show faintly and only drift
-on their own (the arena floor does the reacting).
+The menus show **Deep Field** (three layers of drifting stars the pointer tilts and brightens; a click makes the stars it
+passes flare); behind a run it shows faintly and only drifts. The rank-reward **Backgrounds** are digital looks under the
+arena floor: equipped, one shows beneath every room in your runs (only on your screen), sliding a little slower than the
+camera so it reads as depth: **Data Rain** (rank 29: columns of bits falling, each stream's head brightest), **Deep
+Lattice** (34: two diamond grids at two depths with light running along a few lines), **Node Network** (39: hex nodes wired
+to their neighbours, packets on the links, a node pinging now and then) and **Circuit Bus** (44: bundles of traces with
+45-degree bends, data dashing along them, chips with blinking lights).
 
 ## Arena props
 
@@ -2613,8 +2614,10 @@ each kind at a time:
 | 41 | **Legend Foil frame**: gold with a bright band sweeping across the rim and twinkling corner stars |
 | 36 | **Prism trail**: three ribbons cycling through the spectrum, with white glints |
 | 46 | **Light Cycle trail**: a wall of light that follows where you've been but snaps to straight runs with right-angle corners; the floor tiles it crosses light up, and the wall breaks into squares that drift off as it ages (about 2.4 s). Cyan only. With Visual effects off it is one flat line |
-| 29 | **Nebula Drift**: a reactive menu background (slow clouds of light that part round the pointer) |
-| 44 | **Aurora Veil**: a reactive menu background (soft curtains of light along the top and bottom edges) |
+| 29 | **Data Rain**: a Background under the arena floor (columns of falling bits) |
+| 34 | **Deep Lattice**: a Background under the arena floor (two diamond grids at two depths) |
+| 39 | **Node Network**: a Background under the arena floor (linked nodes, packets, pings) |
+| 44 | **Circuit Bus**: a Background under the arena floor (trace buses and chips) |
 | 51 | **Prism frame**: a rim cycling through the whole spectrum as it turns round the card |
 | 56 | **Neon Tube frame**: a magenta tube with a cyan tube inside it; the outer one buzzes and drops out now and then |
 | 58 | **Hazard Tape frame**: yellow and black warning tape marching round the card |
