@@ -108,6 +108,8 @@ namespace Arena
             foreach (var c in d.Crates)
                 AddProp(c.Heavy ? PropKind.HeavyCrate : PropKind.Crate, c.Pos);
             coreCrates = RoomsOn ? CurrentWorld.Core : CoreLayoutId.None;  // (Props.cs BreakProps)
+            if (coreCrates != CoreLayoutId.None)
+                PlaceCoreExtras(coreCrates);  // the plan's sleepers, loot and chests come with its crates (CoreLayouts.cs)
         }
 
         /// PickLayout will bring a new floor plan as wave `wave` starts.

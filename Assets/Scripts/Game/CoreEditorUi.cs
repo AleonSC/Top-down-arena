@@ -6,13 +6,33 @@ using UnityEngine;
 namespace Arena
 {
     /// The Cell Editor's GRID CORE tab: the ten floor plans of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
-    /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes;
+    /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes; since Dec 3 also the Cell
+    /// Editor's other things (sleeper spots, loot, chests, pits, spike plates, slow fields, turrets, lasers: `CoreLayouts.Sleeper` ...) and COPY CODE;
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
-        enum CoreTool { Wall, Pillar, Crate, Heavy, Erase }
+        enum CoreTool { Wall, Pillar, Crate, Heavy, Sleeper, Loot, Chest, Pit, RoundPit, Spikes, Slow, Turret, Laser, Erase }
 
-        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY CRATE", "ERASE" };
+        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "SLEEPER", "LOOT", "CHEST", "PIT", "ROUND PIT", "SPIKES", "SLOW", "TURRET", "LASER", "ERASE" };
+
+        /// The LASER tool's motions on the core (as the Cell Editor's `CedLaserMoves`, a sweep's reach in the core's units: 100 a square).
+        static readonly int[][] CoreLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
+        static readonly string[] CoreLaserMoveNames = { "STILL", "SWEEP +1", "SWEEP +2", "SWEEP -1", "SWEEP -2", "SPIN CW", "SPIN CCW" };
+
+        int coreChestKind, coreLaserMove, corePhase;  // the CHEST tool's kind (CedChestKinds), the LASER's motion, SPIKES / LASER beat (A 0, B 1)
+        int[] coreOrigPiece;  // the piece being dragged as it was when grabbed
+
+        /// Tools that place a thing on a square's middle with a click (the rest are dragged out).
+        static bool CoreClickTool(CoreTool t) => t == CoreTool.Pillar || t == CoreTool.Crate || t == CoreTool.Heavy || t == CoreTool.Sleeper
+            || t == CoreTool.Loot || t == CoreTool.Chest || t == CoreTool.Turret;
+
+        /// A big flat piece (a wall, pit, spike plate or slow field): picked after the small things over it, grabbed only by its own tool.
+        static bool CoreArea(int[] p) => p[0] == CoreLayouts.Wall || p[0] == CoreLayouts.Pit
+            || (p[0] == CoreLayouts.Trap && p.Length > 1 && (p[1] == (int)TrapKind.Spike || p[1] == (int)TrapKind.Slow));
+
+        /// The tool that makes this area piece (so it grabs it instead of drawing a new one).
+        static CoreTool CoreToolOf(int[] p) => p[0] == CoreLayouts.Wall ? CoreTool.Wall : p[0] == CoreLayouts.Pit ? CoreTool.Pit
+            : p[0] == CoreLayouts.Trap && p[1] == (int)TrapKind.Slow ? CoreTool.Slow : CoreTool.Spikes;
         const int CoreSnap = CoreLayouts.Sq, CoreMinWall = CoreLayouts.Sq;  // the core's grid: wall corners on its lines, a wall at least a square thick
 
         int coreIndex;
@@ -21,7 +41,7 @@ namespace Arena
         readonly List<int[][]> coreUndo = new List<int[][]>();
         bool coreDragging, coreTested;
         bool coreThin;  // the WALL tool draws thin (half-square) walls on the half-square grid, like the Cell Editor's THIN 25 (owner Dec 3)
-        Vector2 coreFrom, coreTo, coreGrab, coreOrig;
+        Vector2 coreFrom, coreTo, coreGrab;
         int coreMoveIdx = -1;
         string coreNote = "";
 
@@ -86,25 +106,116 @@ namespace Arena
 
         static float[] CoreBox(int[] p)
         {
-            if (p[0] == 0) return new float[] { p[1], p[2], p[3], p[4] };
-            float r = p[0] == 1 ? p[3] : p[0] == 3 ? 23f : 18f;
-            return new[] { p[1] - r, p[2] - r, r * 2f, r * 2f };
+            if (p[0] == CoreLayouts.Crate || p[0] == CoreLayouts.Heavy)
+            {
+                float r = p[0] == CoreLayouts.Heavy ? 23f : 18f;
+                return new[] { p[1] - r, p[2] - r, r * 2f, r * 2f };
+            }
+            var b = CoreLayouts.BoxOf(p);
+            return new float[] { b[0], b[1], b[2] - b[0], b[3] - b[1] };
         }
 
-        /// The piece under a core-frame point (crates, pillars, then the newest wall), or -1.
+        /// The piece under a core-frame point (the small things, then the newest wall, pit or plate), or -1.
         static int CorePieceAt(int[][] pieces, float x, float y)
         {
             for (int pass = 0; pass < 2; pass++)
                 for (int i = pieces.Length - 1; i >= 0; i--)
                 {
-                    bool wall = pieces[i][0] == 0;
-                    if (wall == (pass == 0))
+                    if (CoreArea(pieces[i]) == (pass == 0))
+                        continue;
+                    if (pieces[i][0] == CoreLayouts.Trap && pieces[i][1] == (int)TrapKind.Laser && !CoreNearLaser(pieces[i], x, y))
                         continue;
                     var b = CoreBox(pieces[i]);
                     if (x >= b[0] - 3 && x <= b[0] + b[2] + 3 && y >= b[1] - 3 && y <= b[1] + b[3] + 3)
                         return i;
                 }
             return -1;
+        }
+
+        /// Is (x, y) on this laser (within 30 of its beam)?
+        static bool CoreNearLaser(int[] p, float x, float y)
+        {
+            float ax = p[2], ay = p[3], dx = p[4] - ax, dy = p[5] - ay, len2 = dx * dx + dy * dy;
+            float t = len2 > 0.01f ? Mathf.Clamp01(((x - ax) * dx + (y - ay) * dy) / len2) : 0f;
+            float ex = ax + dx * t - x, ey = ay + dy * t - y;
+            return ex * ex + ey * ey < 30f * 30f;
+        }
+
+        /// The piece moved by (dx, dy) from how it was when grabbed (a set trap's place is after its trap kind; a laser moves both ends).
+        static void CoreMovePiece(int[] p, int[] orig, int dx, int dy, Rect area)
+        {
+            int at = p[0] == CoreLayouts.Trap ? 2 : 1;
+            p[at] = orig[at] + dx;
+            p[at + 1] = orig[at + 1] + dy;
+            if (p[0] == CoreLayouts.Trap && p[1] == (int)TrapKind.Laser)
+            {
+                p[4] = orig[4] + dx;
+                p[5] = orig[5] + dy;
+            }
+            else if (CoreArea(p))  // (a box stays inside the core)
+            {
+                p[at] = (int)Mathf.Clamp(p[at], area.x, area.xMax - p[at + 2]);
+                p[at + 1] = (int)Mathf.Clamp(p[at + 1], area.y, area.yMax - p[at + 3]);
+            }
+        }
+
+        /// A box dragged from a to b on the `snap` grid, at least one step each way: x, y, w, h.
+        static int[] CoreBoxDrag(Vector2 a, Vector2 b, Rect area, int min)
+        {
+            int w = Mathf.Max(min, (int)Mathf.Abs(a.x - b.x)), h = Mathf.Max(min, (int)Mathf.Abs(a.y - b.y));
+            int x = (int)Mathf.Min(Mathf.Min(a.x, b.x), area.xMax - w), y = (int)Mathf.Min(Mathf.Min(a.y, b.y), area.yMax - h);
+            return new[] { x, y, w, h };
+        }
+
+        /// What the drag from coreFrom to coreTo makes with the current tool (null: nothing, a laser with no length).
+        int[] CoreDragged(Rect area)
+        {
+            switch (coreTool)
+            {
+                case CoreTool.Wall:
+                    return CoreWallOf(coreFrom, coreTo, area, coreThin);
+                case CoreTool.Pit:
+                {
+                    var b = CoreBoxDrag(coreFrom, coreTo, area, CoreSnap / 2);
+                    return new[] { CoreLayouts.Pit, b[0], b[1], b[2], b[3] };
+                }
+                case CoreTool.Spikes:
+                case CoreTool.Slow:
+                {
+                    var b = CoreBoxDrag(coreFrom, coreTo, area, CoreSnap / 2);
+                    bool spike = coreTool == CoreTool.Spikes;
+                    return new[] { CoreLayouts.Trap, (int)(spike ? TrapKind.Spike : TrapKind.Slow), b[0], b[1], b[2], b[3], spike ? corePhase : 0 };
+                }
+                case CoreTool.RoundPit:
+                {
+                    int r = Mathf.Max(CoreSnap / 2, Mathf.RoundToInt((coreTo - coreFrom).magnitude / (CoreSnap / 2)) * (CoreSnap / 2));
+                    return new[] { CoreLayouts.RoundPit, (int)coreFrom.x, (int)coreFrom.y, r };
+                }
+                case CoreTool.Laser:
+                {
+                    if ((coreTo - coreFrom).magnitude < 1f)
+                        return null;
+                    var mv = CoreLaserMoves[coreLaserMove];
+                    return new[] { CoreLayouts.Trap, (int)TrapKind.Laser, (int)coreFrom.x, (int)coreFrom.y, (int)coreTo.x, (int)coreTo.y, corePhase, mv[0], mv[1] };
+                }
+            }
+            return null;
+        }
+
+        /// The piece a click puts down with the current tool, at a square's middle (sx, sy).
+        int[] CoreClicked(int sx, int sy)
+        {
+            switch (coreTool)
+            {
+                case CoreTool.Pillar: return new[] { CoreLayouts.Pillar, sx, sy, CoreSnap / 2 };
+                case CoreTool.Crate: return new[] { CoreLayouts.Crate, sx, sy };
+                case CoreTool.Heavy: return new[] { CoreLayouts.Heavy, sx, sy };
+                case CoreTool.Sleeper: return new[] { CoreLayouts.Sleeper, sx, sy };
+                case CoreTool.Loot: return new[] { CoreLayouts.Loot, sx, sy };
+                case CoreTool.Chest: return new[] { CoreLayouts.Chest, sx, sy, (int)CedChestKinds[coreChestKind] + 1 };
+                case CoreTool.Turret: return new[] { CoreLayouts.Trap, (int)TrapKind.Turret, sx, sy, 0, 0, 0 };
+            }
+            return null;
         }
 
         /// A wall dragged from a to b: at least a square thick, or half a square with THIN.
@@ -149,15 +260,18 @@ namespace Arena
             var tools = new Rect(cv.xMax + 16f, body.y + 62f, body.xMax - cv.xMax - 16f, body.height - 62f);
             var tc = DkStack.Column(tools, 4f);
             DkHeading(tools.x, tc.Next(20f).y, tools.width, "Tool");
-            var tcols = DkStack.Cells(tc.Next(26f * 3 + 8f), 2, 6f);
+            int rowsOfTools = (CoreToolNames.Length + 2) / 3;
+            var tcols = DkStack.Cells(tc.Next(28f * rowsOfTools - 4f), 3, 4f);
             for (int i = 0; i < CoreToolNames.Length; i++)
             {
-                var cell = tcols[i % 2];
-                if (DkChoice(new Rect(cell.x, cell.y + (i / 2) * 30f, cell.width, 26f), CoreToolNames[i], (int)coreTool == i, CrtStyle.Gold))
+                var cell = tcols[i % 3];
+                if (DkTintKey(new Rect(cell.x, cell.y + (i / 3) * 28f, cell.width, 24f), CoreToolNames[i], CrtStyle.Gold, (int)coreTool == i, 10))
+                {
                     coreTool = (CoreTool)i;
+                    coreDragging = false;
+                }
             }
-            if (coreTool == CoreTool.Wall)
-                coreThin = CedPairRow(tc.Next(24f), "WALL", "THICK " + CoreLayouts.Sq, "THIN " + CoreLayouts.Sq / 2, coreThin ? 1 : 0, CrtStyle.Gold) == 1;
+            DrawCoreToolOptions(ref tc);
             tc.Space(4f);
             var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
             bool was = GUI.enabled;
@@ -187,6 +301,12 @@ namespace Arena
                 coreWork[coreIndex] = CoreLayoutEdits.Original(coreIndex);
                 coreNote = "The code's plan (SAVE to keep it).";
             }
+            if (DkTintKey(tc.Next(24f), "COPY CODE", CrtStyle.Head, false, 10))
+            {
+                // (the plan as you have it now, as its exact code entry: paste it to Claude to put in the game verbatim)
+                GUIUtility.systemCopyBuffer = LayoutFold.CoreCopyText(layout, pieces);
+                coreNote = "Copied " + layout.Name + "'s code (" + pieces.Length + " pieces) to the clipboard: paste it to Claude to put in the game as is.";
+            }
             bool dirty = coreTested;
             for (int i = 0; i < coreWork.Length; i++)
                 dirty |= CoreDirty(i);
@@ -207,7 +327,7 @@ namespace Arena
             var info = tc.Rest();
             var problems = CoreLayoutEdits.Problems(layout, pieces);
             float y = info.y;
-            Ui.Label(new Rect(info.x, y, info.width, 28f), pieces.Length + " pieces", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
+            Ui.Label(new Rect(info.x, y, info.width, 28f), CoreCounts(pieces), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
             y += 30f;
             foreach (var p in problems)
             {
@@ -216,6 +336,62 @@ namespace Arena
             }
             if (coreNote.Length > 0)
                 Ui.Label(new Rect(info.x, y + 4f, info.width, 40f), coreNote, 10, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
+        }
+
+        /// The chosen tool's own settings, under the tool keys.
+        void DrawCoreToolOptions(ref DkStack tc)
+        {
+            switch (coreTool)
+            {
+                case CoreTool.Wall:
+                    coreThin = CedPairRow(tc.Next(24f), "WALL", "THICK " + CoreLayouts.Sq, "THIN " + CoreLayouts.Sq / 2, coreThin ? 1 : 0, CrtStyle.Gold) == 1;
+                    break;
+                case CoreTool.Chest:
+                {
+                    var k = CedChestKinds[coreChestKind];
+                    int st = CedStepRow(tc.Next(22f), "KIND", CedChestName((int)k + 1), ChestInkOf(k).ToColor());
+                    if (st != 0)
+                        coreChestKind = (coreChestKind + st + CedChestKinds.Length) % CedChestKinds.Length;
+                    break;
+                }
+                case CoreTool.Spikes:
+                    corePhase = CedPairRow(tc.Next(24f), "BEAT", "A", "B", corePhase, CrtStyle.TrapRed);
+                    break;
+                case CoreTool.Laser:
+                {
+                    corePhase = CedPairRow(tc.Next(24f), "BEAT", "A", "B", corePhase, CrtStyle.TrapRed);
+                    int st = CedStepRow(tc.Next(22f), "MOVE", CoreLaserMoveNames[coreLaserMove], CrtStyle.TrapRed);
+                    if (st != 0)
+                        coreLaserMove = (coreLaserMove + st + CoreLaserMoves.Length) % CoreLaserMoves.Length;
+                    break;
+                }
+                default:
+                {
+                    string hint = coreTool == CoreTool.Sleeper ? "a sleeping group of the wave's faction, with each lot of crates"
+                        : coreTool == CoreTool.Loot ? "a bonus loot stash, with each lot of crates"
+                        : coreTool == CoreTool.Turret ? "goes into the nearest wall"
+                        : coreTool == CoreTool.Pit || coreTool == CoreTool.RoundPit ? "a void: enemies shoved in die"
+                        : coreTool == CoreTool.Slow ? "slows whoever stands in it" : "";
+                    if (hint.Length > 0)
+                        Ui.Label(tc.Next(18f), hint, 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    break;
+                }
+            }
+        }
+
+        /// "12 walls · 4 crates · 3 traps ...": what the plan holds.
+        static string CoreCounts(int[][] pieces)
+        {
+            int[] n = new int[10];
+            foreach (var p in pieces)
+                if (p[0] >= 0 && p[0] < n.Length)
+                    n[p[0]]++;
+            var parts = new List<string>();
+            Action<int, string> add = (c, w) => { if (c > 0) parts.Add(c + " " + w); };
+            add(n[CoreLayouts.Wall], "walls"); add(n[CoreLayouts.Pillar], "pillars"); add(n[CoreLayouts.Crate] + n[CoreLayouts.Heavy], "crates");
+            add(n[CoreLayouts.Trap], "traps"); add(n[CoreLayouts.Pit] + n[CoreLayouts.RoundPit], "pits"); add(n[CoreLayouts.Sleeper], "sleepers");
+            add(n[CoreLayouts.Loot], "loot"); add(n[CoreLayouts.Chest], "chests");
+            return parts.Count == 0 ? "empty" : string.Join(" · ", parts.ToArray());
         }
 
         void DrawCoreCanvas(Rect cv, float k, CoreLayout layout, int[][] pieces)
@@ -232,17 +408,24 @@ namespace Arena
                 Ui.Fill(At(d[0], d[1], d[2] - d[0], d[3] - d[1]), CrtStyle.Head.WithAlpha(0.10f));
             Ui.Dot(At(CoreLayouts.W / 2f - CoreLayouts.GateClear, CoreLayouts.H / 2f - CoreLayouts.GateClear, CoreLayouts.GateClear * 2f, CoreLayouts.GateClear * 2f), CrtStyle.Gold.WithAlpha(0.10f));
 
+            Func<float, float, float, Rect> Spot = (x, y, r) => new Rect(cv.x + x * k - r, cv.y + y * k - r, r * 2f, r * 2f);
+            foreach (var p in pieces)  // (pits under everything, then plates, then the rest)
+                if (p[0] == CoreLayouts.Pit || p[0] == CoreLayouts.RoundPit)
+                    CoreDrawPiece(At, Spot, p, 1f);
             foreach (var p in pieces)
-                CoreDrawPiece(At, p, 1f);
+                if (p[0] == CoreLayouts.Trap && CoreArea(p))
+                    CoreDrawPiece(At, Spot, p, 1f);
+            foreach (var p in pieces)
+                if (p[0] != CoreLayouts.Pit && p[0] != CoreLayouts.RoundPit && !(p[0] == CoreLayouts.Trap && CoreArea(p)))
+                    CoreDrawPiece(At, Spot, p, 1f);
             CrtKit.Frame(cv, 2f, CrtStyle.Ink.WithAlpha(0.8f));
 
             var e = Event.current;
             var m = e.mousePosition;
             float lx = (m.x - cv.x) / k, ly = (m.y - cv.y) / k;
             bool over = cv.Contains(m) && area.Contains(new Vector2(lx, ly));
-            bool crate = coreTool == CoreTool.Crate || coreTool == CoreTool.Heavy;
-            bool middle = crate || coreTool == CoreTool.Pillar;  // (crates and pillars sit on a square's middle, walls' corners on lines)
-            int snap = coreThin && coreTool == CoreTool.Wall ? CoreSnap / 2 : CoreSnap;  // (THIN walls: the half-square grid)
+            bool middle = CoreClickTool(coreTool);  // (crates, pillars and the other spot things sit on a square's middle; walls' corners on lines)
+            int snap = coreTool == CoreTool.Wall && !coreThin ? CoreSnap : CoreSnap / 2;  // (THIN walls, pits, plates and lasers: the half-square grid)
             float sx = middle ? Mathf.Floor(lx / CoreSnap) * CoreSnap + CoreSnap / 2 : Mathf.Round(lx / snap) * snap;
             float sy = middle ? Mathf.Floor(ly / CoreSnap) * CoreSnap + CoreSnap / 2 : Mathf.Round(ly / snap) * snap;
             sx = Mathf.Clamp(sx, area.x, area.xMax); sy = Mathf.Clamp(sy, area.y, area.yMax);
@@ -262,14 +445,14 @@ namespace Arena
                 }
                 else if (e.button == 0)
                 {
-                    if (hit >= 0 && (pieces[hit][0] != 0 || (coreTool == CoreTool.Wall && !e.shift)))
+                    if (hit >= 0 && (!CoreArea(pieces[hit]) || (CoreToolOf(pieces[hit]) == coreTool && !e.shift)))
                     {
-                        CorePush();  // grab it (a wall with the wall tool; Shift draws a new one over it)
+                        CorePush();  // grab it (a wall, pit or plate with its own tool; Shift draws a new one over it)
                         coreMoveIdx = hit;
                         coreGrab = new Vector2(sx, sy);
-                        coreOrig = new Vector2(pieces[hit][1], pieces[hit][2]);
+                        coreOrigPiece = (int[])pieces[hit].Clone();
                     }
-                    else if (coreTool == CoreTool.Wall)
+                    else if (!CoreClickTool(coreTool))
                     {
                         coreDragging = true;
                         coreFrom = coreTo = new Vector2(sx, sy);
@@ -277,8 +460,7 @@ namespace Arena
                     else
                     {
                         CorePush();
-                        int[] np = coreTool == CoreTool.Pillar ? new[] { 1, (int)sx, (int)sy, CoreSnap / 2 } : new[] { coreTool == CoreTool.Heavy ? 3 : 2, (int)sx, (int)sy };
-                        var l = new List<int[]>(pieces) { np };
+                        var l = new List<int[]>(pieces) { CoreClicked((int)sx, (int)sy) };
                         coreWork[coreIndex] = l.ToArray();
                     }
                 }
@@ -286,14 +468,7 @@ namespace Arena
             }
             else if (coreMoveIdx >= 0 && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
             {
-                var p = pieces[coreMoveIdx];
-                p[1] = (int)(coreOrig.x + sx - coreGrab.x);
-                p[2] = (int)(coreOrig.y + sy - coreGrab.y);
-                if (p[0] == 0)
-                {
-                    p[1] = (int)Mathf.Clamp(p[1], area.x, area.xMax - p[3]);
-                    p[2] = (int)Mathf.Clamp(p[2], area.y, area.yMax - p[4]);
-                }
+                CoreMovePiece(pieces[coreMoveIdx], coreOrigPiece, (int)(sx - coreGrab.x), (int)(sy - coreGrab.y), area);
                 if (e.type == EventType.MouseUp)
                     coreMoveIdx = -1;
                 e.Use();
@@ -304,22 +479,37 @@ namespace Arena
                 if (e.type == EventType.MouseUp)
                 {
                     coreDragging = false;
-                    CorePush();
-                    var l = new List<int[]>(pieces) { CoreWallOf(coreFrom, coreTo, area, coreThin) };
-                    coreWork[coreIndex] = l.ToArray();
+                    var np = CoreDragged(area);
+                    if (np != null)
+                    {
+                        CorePush();
+                        var l = new List<int[]>(pieces) { np };
+                        coreWork[coreIndex] = l.ToArray();
+                    }
                 }
                 e.Use();
             }
 
             if (coreDragging)
             {
-                var w = CoreWallOf(coreFrom, coreTo, area, coreThin);
-                var r = At(w[1], w[2], w[3], w[4]);
-                Ui.Fill(r, CrtStyle.Gold.WithAlpha(0.35f));
-                CrtKit.Frame(r, 1f, CrtStyle.Gold);
-                Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), w[3] + " x " + w[4], 10, CrtStyle.Gold, TextAnchor.LowerLeft, true);
+                var w = CoreDragged(area);
+                if (w != null)
+                {
+                    var b = CoreBox(w);
+                    var r = At(b[0], b[1], b[2], b[3]);
+                    if (coreTool == CoreTool.Wall)
+                    {
+                        Ui.Fill(r, CrtStyle.Gold.WithAlpha(0.35f));
+                        CrtKit.Frame(r, 1f, CrtStyle.Gold);
+                    }
+                    else
+                        CoreDrawPiece(At, Spot, w, 0.7f);
+                    string size = w[0] == CoreLayouts.RoundPit ? "r " + w[3] : w[0] == CoreLayouts.Trap && w[1] == (int)TrapKind.Laser ? (int)(coreTo - coreFrom).magnitude + " long"
+                        : (int)b[2] + " x " + (int)b[3];
+                    Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), size, 10, CrtStyle.Gold, TextAnchor.LowerLeft, true);
+                }
             }
-            else if (over && coreTool != CoreTool.Wall && coreTool != CoreTool.Erase)
+            else if (over && CoreClickTool(coreTool))
             {
                 float rad = coreTool == CoreTool.Pillar ? 32f : coreTool == CoreTool.Heavy ? 23f : 18f;
                 Ui.Fill(At(sx - rad, sy - rad, rad * 2f, rad * 2f), CrtStyle.Gold.WithAlpha(0.3f));
@@ -328,8 +518,49 @@ namespace Arena
                 Ui.Label(new Rect(cv.x + 6f, cv.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, CrtStyle.Muted);
         }
 
-        static void CoreDrawPiece(Func<float, float, float, float, Rect> at, int[] p, float strength)
+        void CoreDrawPiece(Func<float, float, float, float, Rect> at, Func<float, float, float, Rect> spot, int[] p, float strength)
         {
+            switch (p[0])
+            {
+                case CoreLayouts.Sleeper:
+                    Ui.Dot(spot(p[1], p[2], 9f), CrtStyle.Head.WithAlpha(strength));
+                    Ui.Dot(spot(p[1], p[2], 13f), CrtStyle.Head.WithAlpha(0.6f * strength), true);
+                    return;
+                case CoreLayouts.Loot:
+                    Ui.Dot(spot(p[1], p[2], 7f), CrtStyle.Gold.WithAlpha(strength));
+                    Ui.Dot(spot(p[1], p[2], 11f), CrtStyle.Gold.WithAlpha(0.5f * strength), true);
+                    return;
+                case CoreLayouts.Chest:
+                    if (p.Length > 3)  // (a box in its kind's colour, a lid line, its kind under it; twice the Cell Editor's size: the core's squares are 100)
+                    {
+                        var kind = (ChestKind)(p[3] - 1);
+                        var c = ChestInkOf(kind).ToColor();
+                        var cr = at(p[1] - 36, p[2] - 26, 72, 52);
+                        Ui.Fill(cr, c.WithAlpha(0.3f * strength));
+                        CrtKit.Frame(cr, 1.5f, c.WithAlpha(strength));
+                        Ui.Fill(new Rect(cr.x, cr.y + cr.height * 0.38f, cr.width, 2f), c.WithAlpha(strength));
+                        Ui.Label(new Rect(cr.center.x - 50f, cr.yMax, 100f, 12f), CedChestName(p[3]), 8, c.WithAlpha(strength), TextAnchor.UpperCenter, true);
+                    }
+                    return;
+                case CoreLayouts.Pit:
+                    CedDrawPit(at, new[] { p[1], p[2], p[3], p[4] }, strength);
+                    return;
+                case CoreLayouts.RoundPit:
+                    CedDrawPit(at, new[] { p[1], p[2], p[3] }, strength);
+                    return;
+                case CoreLayouts.Trap:
+                    if (p.Length < 7)
+                        return;
+                    if (p[1] == (int)TrapKind.Turret)  // (it goes into the nearest wall in the game: a post with its ring here)
+                    {
+                        Ui.Dot(spot(p[2], p[3], 9f), new Color(0.06f, 0.03f, 0.05f, strength));
+                        Ui.Dot(spot(p[2], p[3], 9f), CrtStyle.TrapRed.WithAlpha(strength), true);
+                        Ui.Dot(spot(p[2], p[3], 3.5f), CrtStyle.TrapRed.WithAlpha(strength));
+                        return;
+                    }
+                    CedDrawSetTrap(at, spot, null, CoreLayouts.TrapRow(p), strength);
+                    return;
+            }
             var b = CoreBox(p);
             var r = at(b[0], b[1], b[2], b[3]);
             if (p[0] <= 1)

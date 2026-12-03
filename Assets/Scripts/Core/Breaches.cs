@@ -27,7 +27,7 @@ namespace Arena
         /// while it flashes (Hold), then flies back to you (Back). Nothing spawns and nobody moves until it's over.
         /// The whole tour takes at most TourMax: with many breaches each stop is quicker (it was up to 7.7 s with six; Nov 30
         /// gameplay audit).
-        public const float Lead = 0.3f, Pan = 0.5f, Hold = 0.6f, Back = 0.8f, TourMax = 3.5f;
+        public const float Lead = 0.3f, Pan = 0.65f, Hold = 0.8f, Back = 0.9f, TourMax = 4.5f;
         static float TourScale(int count) => count <= 0 ? 1f : Math.Min(1f, (TourMax - Lead - Back) / (count * (Pan + Hold)));
         public static float PanFor(int count) => Pan * TourScale(count);
         public static float HoldFor(int count) => Hold * TourScale(count);

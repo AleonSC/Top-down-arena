@@ -84,7 +84,10 @@ namespace Arena
             DrawDressUnder(t);  // floor dressing 3: machinery under the floor (FloorDressLook.cs)
             var grid = infected ? ZombieGrid : new Rgba(1f, 1f, 1f).Mix(Ink, 0.75f).WithAlpha((0.035f + FloorTintAmt * 0.5f) * FloorGridAmt);
             if (game.RoomsOn)
+            {
                 DrawRoomsFloor(grid);  // the side rooms and hallways: the grid across the whole world (RoomsLook.cs)
+                DrawTrapdoorRoom(grid);  // the trapdoor room off the map, when the camera is there (TrapdoorLook.cs)
+            }
             else  // the Pressure grid: bends round the players, ripples from blasts (FloorGridLook.cs)
                 DrawFloorGrid(V2.Zero, new V2(AW, AH), V2.Zero, grid);
             var border = infected ? ZombieBorder : new Rgba(0.3f, 0.35f, 0.5f, 0.6f);
