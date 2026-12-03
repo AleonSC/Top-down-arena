@@ -141,7 +141,7 @@ namespace Arena
         PathId lastPath;
 
         /// The current wave is being played (or about to be) on a path.
-        public bool OnPath => CurrentPath != PathId.None && Wave >= PathFrom && Wave <= PathTo && !InRoom;  // (a challenge room has its own ground)
+        public bool OnPath => CurrentPath != PathId.None && Wave >= PathFrom && Wave <= PathTo;
 
         /// Waves of the chosen path still to come, counting the current one.
         public int PathWavesLeft
@@ -410,7 +410,7 @@ namespace Arena
         V2 RandomInArena(float margin) => RandomInArena(margin, margin);
 
         /// A player's position after moving: wrapped round the edges, or held inside Narrow Pass's walls.
-        V2 KeepInArena(V2 pos, float r) => CellSlotAt(pos, CellZone) >= 0 ? ClampToArena(pos, r) : KeepInEclipse(KeepInDuelRing(Walled ? ClampToArena(pos, r) : WrapArena(pos), r), r);  // and inside the Duelist's circle (Duelist.cs) and the Eclipse's burning edge (Eclipse.cs)
+        V2 KeepInArena(V2 pos, float r) => CellSlotAt(pos, CellZone) >= 0 || InPocket(pos) ? ClampToArena(pos, r) : KeepInEclipse(KeepInDuelRing(Walled ? ClampToArena(pos, r) : WrapArena(pos), r), r);  // and inside the Duelist's circle (Duelist.cs) and the Eclipse's burning edge (Eclipse.cs)
 
         // --- Hazard floors (Burning Grounds, Sanctuary) -------------------------------------------
 

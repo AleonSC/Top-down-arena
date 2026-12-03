@@ -2133,31 +2133,37 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
 
 ## Data Gates
 
-Once in every ten waves (each boss stretch) a **Data Gate** opens during the break: a dark disc of scrolling data in the challenge's colour, ringed by turning dashes, with a ring of pips that lights as the party steps in. It never opens under a wall, pillar or crate: after the 2nd, 4th or 6th wave of each boss's ten
-(in the first stretch after wave 4 or 6), so never right before a boss. A card over it names the challenge on the
-other side. Everyone alive stands in it to go through: it fills faster the more of you are in it, but only goes
-when you all are, and not while anyone still has upgrade cards to pick (it drains until they have). The break's countdown waits while it's open; ignore it for 15 s (counting only while nobody's
-choosing cards) and it closes, and the run carries on as usual. To skip it, everyone presses Next: it closes at once (with
-everyone on Auto-ready and nobody in it, it closes after 6 s).
+Once in every five waves a **Data Gate** appears on the ground as a wave starts (in the 1st, 2nd or 3rd wave of the
+stretch; in the first stretch the 2nd or 3rd), so never right before a boss. It never sits under a wall, pillar or
+crate. Through its wave it's **locked**: grey and still, with a padlock in the middle and a card over it naming the
+challenge. Clear the wave and it **unlocks**: a dark disc of scrolling data in the challenge's colour, ringed by turning
+dashes and a ring of pips. It has no timer: it stays open through the break, and **goes when the next wave starts** if
+nobody has gone in.
 
-Through the Data Gate is a **challenge**: the same arena with its own ground (a tint in the challenge's colour, a
-rune circle, glyphs round the walls). A title card names the challenge and what it takes, and 3 s later it starts,
-with an objective plate at the top of the screen:
+Step onto it to start a **5 s countdown** (the pips fill; the break's countdown waits): everyone else gets the chance to
+join, and when it ends everyone on the gate goes through. You can't start or take it while you have upgrade cards to
+pick. Through the gate is the **pocket arena**, a copy of the arena of its own, far from the fight: its own ground (a
+tint in the challenge's colour, a rune circle, glyphs round the walls). Players who didn't go in carry on with their
+break; the gate shows **CHALLENGE ON** and anyone who steps onto it then drops straight into the fight. The break's
+countdown waits until the challenge is over.
+
+A title card names the challenge and what it takes, and 2 s later it starts, with an objective plate at the top of the
+screen:
 
 | Challenge | Goal |
 |---|---|
-| **Defend the Crystal** | Keep the crystal in the middle alive for 40 s. Its enemies are mostly melee (Swarmers, Lungers, Brutes; about 1 in 7 is a Grunt or Sniper), so it's about cutting off the bodies rushing it: two in three go for it (their hits and shots wear it down); its health shows as a ring round it. 600 health, +30% for each extra player. |
+| **Defend the Crystal** | Keep the crystal in the middle alive for 40 s. Its enemies are mostly melee (Swarmers, Lungers, Brutes; about 1 in 7 is a Grunt or Sniper), so it's about cutting off the bodies rushing it: two in three go for it (their hits and shots wear it down); its health shows as a ring round it. 600 health, +30% for each extra player who went in. |
 | **The Gatekeeper** (the Data Gates' mini-boss, in every arena) | Beat a mini-boss with its own boss bar: a ring of big orbs with a gap, three aimed fans, and a charge along a red line that ends in a burst. Below half health it attacks a third faster and rings twice. It has 65% of the Warden's health at your wave. |
-| **Kill Rush** | Kill 40 enemies in 40 s (+14 for each extra player). Weak enemies (half health) pour in from every side. |
+| **Kill Rush** | Kill 40 enemies in 40 s (+14 for each extra player who went in). Weak enemies (half health) pour in from every side. |
 | **Hold the Zones** | Stand in each of three zones in turn until it fills (8 s; half as fast with an enemy in it, and it drains slowly if you leave) within 60 s. Half the enemies crowd the zone. |
 | **Mirror Match** | A shadow of each player: their class and weapon in dark violet. Each hunts its own player, keeps the distance their weapon wants, sidesteps every few seconds and fires their way (a fan as wide as their extra shots, or a slash up close). Each has 20% of the health a Warden would have against one player alone, however many of you are playing (each of you fights your own). |
 
-**Win** and the room's enemies vanish and an **altar** rises in the middle: touch it (or wait 12 s) and everyone gets
-a **Challenge prize** pick: three cards, each rare or very rare (no rerolls), and a 1 in 4 chance of a legendary
-pick too. **Lose** (the crystal breaks, the clock runs out, or everyone goes down) and you're simply sent back:
-it's safe to fail, the downed get back up at 30% health and nothing else is lost. Either way the break then starts
-over. Developer tools (F1, Match) can take
-everyone straight into any of the five.
+**Win** and the room's enemies vanish and an **altar** rises in the middle: touch it (or wait 12 s) and everyone who
+took part gets a **Challenge prize** pick: three cards, each rare or very rare (no rerolls), and a 1 in 4 chance of a
+legendary pick too. **Lose** (the crystal breaks, the clock runs out, or everyone in it goes down) and you're simply sent
+back: it's safe to fail, the downed get back up at 30% health and nothing else is lost. Either way everyone in it comes
+back out round the gate, the gate closes and the break carries on (with at least 8 s left). Developer tools (F1, Match)
+can take everyone straight into any of the five.
 
 ## Run modifiers
 

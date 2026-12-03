@@ -299,7 +299,7 @@ namespace Arena
         /// in it when the map isn't a rectangle) moves to the nearest room, inside its walls.
         V2 SnapIntoRooms(V2 pos, float r)
         {
-            if (!RoomsOn || InCellZone(pos))  // (a Holding Cell's guards stay in it: HoldingCell.cs)
+            if (!RoomsOn || InCellZone(pos) || InPocket(pos))  // (a Holding Cell's guards stay in it: HoldingCell.cs; a challenge's enemies in the pocket arena, Challenges.cs)
                 return pos;
             var areas = CurrentWorld.Areas;
             foreach (var a in areas)
@@ -604,7 +604,7 @@ namespace Arena
                     e.TargetId = cell != null ? cell.PlayerId : 0;
                     Players.TryGetValue(e.TargetId, out target);
                 }
-                else if (e.RetargetT <= 0f || target == null || target.Downed || ApAway(target) || PsOn(target) || Riding(target) || HoldingCells.Count > 0 && Jailed(target))
+                else if (e.RetargetT <= 0f || target == null || target.Downed || ApAway(target) || PsOn(target) || Riding(target) || (HoldingCells.Count > 0 || InRoom) && Jailed(target))
                 {
                     e.TargetId = PickTargetFor(e);
                     e.RetargetT = 3f;

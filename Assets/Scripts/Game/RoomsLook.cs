@@ -389,7 +389,7 @@ namespace Arena
         /// last set it (MapView.cs).
         void DrawRoomsMinimap()
         {
-            if (!game.RoomsOn || !game.Running)
+            if (!game.RoomsOn || !game.Running || MeInPocket)  // (not in a Data Gate's pocket arena: ChallengeLook.cs)
                 return;
             var wd = game.CurrentWorld;
             V2 lo, hi;

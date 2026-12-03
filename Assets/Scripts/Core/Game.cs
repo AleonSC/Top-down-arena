@@ -609,7 +609,7 @@ namespace Arena
                 p.PendingMilestones = Math.Min(255, p.PendingMilestones + 1);
             if (p.Stats.ExtraPickChance > 0f && rng.NextDouble() < p.Stats.ExtraPickChance)
                 p.PendingPicks++;
-            if (State == MatchState.Intermission && p.Offer == null)
+            if (State == MatchState.Intermission && p.Offer == null && !InChallenge(p))
                 NextOffer(p);  // a level gained in the break (a dormant group woken between waves, DormantGroups.cs): its pick is offered now, or the countdown would wait on it
         }
 
@@ -1770,6 +1770,8 @@ namespace Arena
 
         V2 ClampToArena(V2 pos, float r)
         {
+            if (InPocket(pos))
+                return ClampToPocket(pos, r);  // in a challenge's pocket arena: its walls (Challenges.cs)
             int cell = CellSlotAt(pos, CellZone);
             if (cell >= 0)
                 return ClampToCell(cell, pos, r);  // in a Holding Cell: its bars are the walls (HoldingCell.cs)

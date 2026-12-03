@@ -3,30 +3,42 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Challenge rooms. Once in every five waves (after one of the first three regular waves of each stretch; in the
-    /// very first stretch after wave 2 or 3), a portal opens during the break. Everyone alive standing in it fills it
-    /// (faster the more of you stand in it) and the party goes through to a room for one challenge: defend a crystal,
-    /// duel a mini-boss, a kill rush, hold three zones in turn, or fight shadows of yourselves. Win and an altar gives
-    /// everyone a prize pick (rare or better, sometimes a legendary); lose (or all go down) and you're simply sent
-    /// back, the downed back up at low health. Either way the break then carries on. Ignore it and it closes.
-    /// The room is the same arena with its own look (drawn in Game/ChallengeLook.cs); the room's state rides in
-    /// every snapshot (SyncRoom).
+    /// Challenge rooms (Docs/DataGates.md). Once in every five waves (in one of the first three regular waves of each
+    /// stretch; in the very first stretch wave 2 or 3) a Data Gate appears on the ground as the wave starts, locked. When
+    /// the wave is cleared it unlocks and stays open through the break (no timer); if nobody has gone in when the next
+    /// wave starts, it goes. Stepping into it starts a 5 s countdown for the others to join; then everyone standing in it
+    /// goes through to the pocket arena (a copy of the arena far off the map, like the Holding Cells) for one challenge:
+    /// defend a crystal, duel a mini-boss, a kill rush, hold three zones in turn, or fight shadows of yourselves. Anyone
+    /// who steps in after that drops into the fight. The break's countdown waits while the challenge runs. Win and an
+    /// altar gives everyone who took part a prize pick (rare or better, sometimes a legendary); lose (or all go down) and
+    /// you're simply sent back, the downed back up at low health. Either way everyone comes back out at the gate and it
+    /// closes. Drawn in Game/ChallengeLook.cs; the state rides in every snapshot (SyncRoom).
     public enum ChallengeKind : byte { None, Defend, MiniBoss, KillRush, HoldZones, Mirror }
 
-    /// None; Portal (open, in the break); Intro (in the room, the challenge named); Active; Won (the altar is up);
-    /// Claimed (the prize given, leaving); Lost (failed, leaving).
-    public enum RoomPhase : byte { None, Portal, Intro, Active, Won, Claimed, Lost }
+    /// None; Locked (on the ground through its wave); Portal (open, in the break); Gathering (someone's in: the countdown);
+    /// Intro (the challenge named, in the pocket arena); Active; Won (the altar is up); Claimed (the prize given, leaving);
+    /// Lost (failed, leaving).
+    public enum RoomPhase : byte { None, Locked, Portal, Gathering, Intro, Active, Won, Claimed, Lost }
 
     public static class Challenges
     {
         public static readonly ChallengeKind[] All = { ChallengeKind.Defend, ChallengeKind.MiniBoss, ChallengeKind.KillRush, ChallengeKind.HoldZones, ChallengeKind.Mirror };
 
-        public const float PortalLife = 15f;    // seconds the portal stays open (counting only while nobody's choosing cards)
-        public const float PortalDecline = 6f;  // at most this long once everyone's ready and nobody's in it (everyone pressing Start: at once)
         public const float PortalR = 70f;       // stand this close to its middle to be in it
-        public const float PortalFillTime = 1.6f;  // with everyone in it; with fewer it fills slower
-        public const float IntroTime = 3f, ClaimTime = 1.4f, LostTime = 2.6f, AltarWait = 12f, AltarR = 46f;
+        public const float GatherTime = 5f;     // the countdown once someone steps in, for the others to join
+        public const float IntroTime = 2f, ClaimTime = 1.4f, LostTime = 2.6f, AltarWait = 12f, AltarR = 46f;
         public const float SafetyTime = 150f;   // the duels give up after this long (sent back, no prize)
+        public const float ReturnBreak = 8f;    // back from a challenge: at least this long left on the break's countdown
+
+        // The pocket arena: the arena's size, far below the map (the Holding Cells are at y 5000, HoldingCell.cs).
+        public const float PocketY = 9000f;
+        public const float PocketPad = 140f;    // past its edge, a spot still counts as the pocket's (and is pulled in)
+        public static readonly V2 PocketMin = new V2(0f, PocketY);
+        public static readonly V2 PocketMax = new V2(Game.Width, PocketY + Game.Height);
+        public static readonly V2 PocketMid = new V2(Game.Width / 2f, PocketY + Game.Height / 2f);
+
+        /// A spot in the pocket arena, given as where it would be in the arena.
+        public static V2 Pocket(V2 arena) => arena + PocketMin;
 
         // Defend the crystal.
         public const float DefendTime = 40f, CrystalR = 34f, CrystalHpBase = 600f, CrystalHpPerPlayer = 0.3f, CrystalContact = 18f;
@@ -94,10 +106,9 @@ namespace Arena
     {
         public RoomPhase ChallengePhase;
         public ChallengeKind ChallengeNow;
-        public float RoomT;          // the phase's own clock: the portal's time left, the intro's, the altar's, leaving
+        public float RoomT;          // the phase's own clock: the gathering countdown's time left, the intro's, the altar's, leaving
         public float RoomClock;      // Active: the challenge's time left (or, for the duels, time spent)
         public V2 PortalPos;
-        public float PortalFill;     // 0-1: everyone's in at 1
         public V2 CrystalPos, AltarPos;
         public float CrystalHp, CrystalMax;
         public int RoomKills, RoomGoal;
@@ -105,6 +116,7 @@ namespace Arena
         public float ZoneFill;
         public readonly V2[] RoomZones = new V2[Challenges.ZoneCount];
         public readonly Dictionary<int, int> ShadowOf = new Dictionary<int, int>();  // a Mirror Match shadow's enemy id -> the player it copies
+        public readonly List<int> RoomIn = new List<int>();  // the players who went through (the host decides; in the snapshot)
         public static bool ChallengesByDefault = true;  // the test runner turns them off (like props) unless a test asks
         public bool ChallengesOn = ChallengesByDefault;
         public int RoomsWon, RoomsPlayed;  // this run (the log and the results)
@@ -116,11 +128,36 @@ namespace Arena
         /// A legendary on offer after a regular wave can only be a challenge room's prize (a boss's come after its wave).
         public bool PrizeLegendary(Player p) => p.OfferLegendary && !BossNow;
 
-        /// In the room (its intro to leaving).
+        /// A challenge is on in the pocket arena (its intro to leaving).
         public bool InRoom => ChallengePhase >= RoomPhase.Intro;
 
         /// The room's fight is on.
         public bool RoomActive => ChallengePhase == RoomPhase.Active;
+
+        /// The gate is open on the ground: waiting for someone, or counting down.
+        public bool GateOpen => ChallengePhase == RoomPhase.Portal || ChallengePhase == RoomPhase.Gathering;
+
+        /// The break's countdown waits: the gate is counting down, or a challenge is on.
+        public bool ChallengeHoldsBreak => ChallengePhase == RoomPhase.Gathering || InRoom;
+
+        /// A point in the pocket arena (or just past its edge, where anything is pulled back in). Fixed, so it works everywhere.
+        public static bool InPocket(V2 p) => p.Y > Challenges.PocketY - Challenges.PocketPad && p.Y < Challenges.PocketMax.Y + Challenges.PocketPad
+            && p.X > -Challenges.PocketPad && p.X < Challenges.PocketMax.X + Challenges.PocketPad;
+
+        static V2 ClampToPocket(V2 pos, float r) => pos.Clamp(Challenges.PocketMin + new V2(r, r), Challenges.PocketMax - new V2(r, r));
+
+        /// Went through the gate into the challenge on now.
+        public bool InChallenge(Player p) => p != null && InRoom && RoomIn.Contains(p.Id);
+
+        /// Outside the pocket arena while a challenge is on: out of its fight (Jailed, HoldingCell.cs).
+        bool Benched(Player p) => InRoom && !InPocket(p.Pos);
+
+        /// May this player go through the gate now: up, and no cards left to pick (the picks wait for the break).
+        bool CanTakeGate(Player p) => !p.Downed && p.Offer == null && p.PendingPicks == 0 && p.PendingLegendary == 0 && p.PendingMods == 0
+            && p.PendingCards == 0 && p.PendingMilestones == 0 && p.PrizePicks == 0 && p.LegendaryQueue.Count == 0;
+
+        /// Standing on the gate, and free to go through.
+        bool OnGate(Player p) => CanTakeGate(p) && !RoomIn.Contains(p.Id) && p.Pos.CloserThan(PortalPos, Challenges.PortalR);
 
         void ResetRoom()
         {
@@ -129,16 +166,17 @@ namespace Arena
             portalBlock = -1;
             lastRoom = ChallengeKind.None;
             ShadowOf.Clear();
+            RoomIn.Clear();
             RoomsWon = RoomsPlayed = 0;
         }
 
-        // --- The portal ---------------------------------------------------------------------------------------------
+        // --- The gate -----------------------------------------------------------------------------------------------
 
-        /// Host, as a wave is cleared: a portal once in every five waves, after one of the first three regular waves
-        /// (each equally likely; the first stretch skips wave 1).
-        void MaybeOpenPortal()
+        /// Host, as a regular wave starts: a locked gate once in every five waves, in one of the first three regular
+        /// waves (each equally likely; the first stretch skips wave 1). It unlocks when the wave is cleared.
+        void MaybeLockPortal()
         {
-            if (!IsHost || !ChallengesOn || !ModeRules.Challenges || ShowcaseMode || ChallengePhase != RoomPhase.None || Wave >= MaxWave && !Endless)
+            if (!IsHost || !ChallengesOn || !ModeRules.Challenges || ShowcaseMode || ChallengePhase != RoomPhase.None || BossSlot || Wave >= MaxWave && !Endless)
                 return;
             int k = Wave % 5, block = (Wave - 1) / 5;
             if (k < 1 || k > 3 || block == portalBlock)
@@ -151,7 +189,28 @@ namespace Arena
             foreach (var c in Challenges.All)
                 if (c != lastRoom)  // (the Gatekeeper is the Data Gates' mini-boss in every arena; vaults and mini-boss rooms hold a faction's, FactionMinis.cs)
                     pool.Add(c);
-            OpenPortal(pool[rng.Next(pool.Count)]);
+            PlacePortal(pool[rng.Next(pool.Count)], RoomPhase.Locked);
+        }
+
+        /// Host, as the wave is cleared: a locked gate opens.
+        void UnlockPortal()
+        {
+            if (ChallengePhase != RoomPhase.Locked)
+                return;
+            ChallengePhase = RoomPhase.Portal;
+            BroadcastFx(FxKind.Ring, PortalPos, Challenges.Accent(ChallengeNow), 160f, 0.8f, Sfx.BossWarp);
+            DoLog("the Data Gate unlocks: " + Challenges.Name(ChallengeNow));
+        }
+
+        /// Host, as the next wave starts: a gate nobody went through goes.
+        void CloseUnusedPortal()
+        {
+            if (ChallengePhase == RoomPhase.None || InRoom)
+                return;
+            ChallengePhase = RoomPhase.None;
+            ChallengeNow = ChallengeKind.None;
+            BroadcastFx(FxKind.Implode, PortalPos, new Rgba(0.7f, 0.6f, 1f), 120f, 0.5f, Sfx.None);
+            DoLog("the Data Gate closes unused");
         }
 
         /// Is a whole Data Gate (its ring and a margin) free of walls, pillars and solid props at `at`?
@@ -166,13 +225,13 @@ namespace Arena
             return true;
         }
 
-        void OpenPortal(ChallengeKind kind)
+        void PlacePortal(ChallengeKind kind, RoomPhase phase)
         {
             ChallengeNow = kind;
             lastRoom = kind;
-            ChallengePhase = RoomPhase.Portal;
-            RoomT = Challenges.PortalLife;
-            PortalFill = 0f;
+            ChallengePhase = phase;
+            RoomT = 0f;
+            RoomIn.Clear();
             // Somewhere open, away from where everyone is standing, and clear of every wall, pillar and crate.
             PortalPos = ArenaMid;
             bool found = false;
@@ -210,105 +269,125 @@ namespace Arena
                         }
                     }
             }
-            BroadcastFx(FxKind.Ring, PortalPos, Challenges.Accent(kind), 160f, 0.8f, Sfx.BossWarp);
-            DoLog("a Data Gate opens: " + Challenges.Name(kind));
+            BroadcastFx(FxKind.Ring, PortalPos, Challenges.Accent(kind), 120f, 0.6f, phase == RoomPhase.Locked ? Sfx.None : Sfx.BossWarp);
+            DoLog((phase == RoomPhase.Locked ? "a locked Data Gate appears: " : "a Data Gate opens: ") + Challenges.Name(kind));
         }
 
-        /// Dev menu: open a portal to this challenge now (in a break), or straight into the room with `enter`.
+        /// Dev menu: open a gate to this challenge now (in a break), or straight into the room with `enter` (everyone up).
         public void DevOpenPortal(ChallengeKind kind, bool enter = false)
         {
             if (!IsHost || kind == ChallengeKind.None || State != MatchState.Intermission || ChallengePhase != RoomPhase.None)
                 return;
-            OpenPortal(kind);
-            if (enter)
-                EnterRoom();
-        }
-
-        /// Host, during the break: the portal fills while everyone alive stands in it, and closes when its time is up.
-        void TickPortal(float dt)
-        {
-            int alive = 0, inside = 0;
+            PlacePortal(kind, RoomPhase.Portal);
+            if (!enter)
+                return;
+            var party = new List<Player>();
             foreach (var p in Players.Values)
                 if (!p.Downed)
-                {
-                    alive++;
-                    if (p.Pos.CloserThan(PortalPos, Challenges.PortalR))
-                        inside++;
-                }
-            if (AnyonePicking())
-                PortalFill = Math.Max(0f, PortalFill - dt * 0.6f);  // someone's upgrade cards are up: the gate can't be entered yet
-            else if (inside > 0 && alive > 0)
-                PortalFill += dt / Challenges.PortalFillTime * (0.35f + 0.65f * inside / alive);
-            else
-                PortalFill = Math.Max(0f, PortalFill - dt * 0.6f);
-            if (inside < alive)
-                PortalFill = Math.Min(PortalFill, 0.95f);  // everyone goes, or nobody
-            if (PortalFill >= 1f && !AnyonePicking())
+                    party.Add(p);
+            EnterRoom(party);
+        }
+
+        /// Host, each tick of the break: the gate waits for someone to step in, then counts down; the room runs; and
+        /// anyone stepping onto the gate during the room drops into it.
+        void TickChallengeBreak(float dt)
+        {
+            if (ChallengePhase == RoomPhase.Portal)
             {
-                EnterRoom();
-                return;
+                foreach (var p in Players.Values)
+                    if (OnGate(p))
+                    {
+                        ChallengePhase = RoomPhase.Gathering;
+                        RoomT = Challenges.GatherTime;
+                        Sounds.Add(Sfx.BossChime);
+                        break;
+                    }
             }
-            if (!AnyonePicking() && PathOffer == null && !ShopBlocksWave)
-                RoomT -= dt;
-            if (inside == 0 && !AnyonePicking() && AllReady())  // nobody wants it (Nov 30 gameplay audit): everyone pressed Start closes it now; all on auto-ready, it waits less
-                RoomT = Math.Min(RoomT, AllPressedReady() ? 0f : Challenges.PortalDecline);
-            if (RoomT <= 0f)
+            else if (ChallengePhase == RoomPhase.Gathering)
             {
-                ChallengePhase = RoomPhase.None;
-                ChallengeNow = ChallengeKind.None;
-                BroadcastFx(FxKind.Implode, PortalPos, new Rgba(0.7f, 0.6f, 1f), 120f, 0.5f, Sfx.None);
-                DoLog("the Data Gate closes");
+                var on = new List<Player>();
+                foreach (var p in Players.Values)
+                    if (OnGate(p))
+                        on.Add(p);
+                if (on.Count == 0)
+                    ChallengePhase = RoomPhase.Portal;  // everyone stepped off: it waits again
+                else
+                {
+                    RoomT -= dt;
+                    if (RoomT <= 0f)
+                        EnterRoom(on);
+                }
+            }
+            else if (InRoom)
+            {
+                if (ChallengePhase == RoomPhase.Intro || ChallengePhase == RoomPhase.Active)
+                    foreach (var p in Players.Values)
+                        if (OnGate(p))
+                            JoinRoom(p, true);
+                RoomIn.RemoveAll(id => !Players.ContainsKey(id));  // (someone who left the game)
+                if (RoomIn.Count == 0)
+                {
+                    ExitRoom();
+                    return;
+                }
+                TickRoom(dt);
             }
         }
 
         // --- In the room --------------------------------------------------------------------------------------------
 
-        void EnterRoom()
+        void EnterRoom(List<Player> party)
         {
             ChallengePhase = RoomPhase.Intro;
             RoomT = Challenges.IntroTime;
-            State = MatchState.Fighting;
             RoomsPlayed++;
+            RoomIn.Clear();
             RoomKills = 0;
-            RoomGoal = ChallengeNow == ChallengeKind.KillRush ? Challenges.RushGoal(Players.Count) : 0;
+            RoomGoal = ChallengeNow == ChallengeKind.KillRush ? Challenges.RushGoal(party.Count) : 0;
             RoomClock = Challenges.Clock(ChallengeNow);
             ZoneIndex = 0;
             ZoneFill = 0f;
             ShadowOf.Clear();
             roomSpawnT = 0f;
-            spawnQueue.Clear();
-            squadQueue.Clear();
-            Props.Clear();
-            Patches.Clear();
-            Zones.Clear();
-            Hazards.Clear();
             HostClearEnemyBullets();
-            var mid = ArenaMid;
+            var mid = Challenges.PocketMid;
             CrystalPos = mid;
-            CrystalMax = CrystalHp = ChallengeNow == ChallengeKind.Defend ? Challenges.CrystalHpBase * (1f + Challenges.CrystalHpPerPlayer * (Players.Count - 1)) : 0f;
+            CrystalMax = CrystalHp = ChallengeNow == ChallengeKind.Defend ? Challenges.CrystalHpBase * (1f + Challenges.CrystalHpPerPlayer * (party.Count - 1)) : 0f;
             AltarPos = mid;
             // The zones, in a random order.
             var spots = new List<V2>(Challenges.ZoneSpots);
             for (int i = 0; i < RoomZones.Length; i++)
             {
                 int k = rng.Next(spots.Count);
-                RoomZones[i] = spots[k];
+                RoomZones[i] = Challenges.Pocket(spots[k]);
                 spots.RemoveAt(k);
             }
-            // Everyone lands together: round the crystal, or in a line below the middle.
-            int n = 0, count = Players.Count;
-            foreach (var p in Players.Values)
-            {
-                V2 at = ChallengeNow == ChallengeKind.Defend ? mid + V2.FromAngle(MathX.Pi / 2f + (n - (count - 1) / 2f) * 0.7f) * 110f
-                    : new V2(Width / 2f + (n - (count - 1) / 2f) * 90f, Height * 0.72f);
-                MovePlayer(p, at);  // Ninja.cs: each player's own game moves them
-                n++;
-            }
+            foreach (var p in party)
+                JoinRoom(p, false);
             BroadcastFx(FxKind.Ring, mid, Challenges.Accent(ChallengeNow), 600f, 0.9f, Sfx.BossWarp);
-            DoLog("into the room: " + Challenges.Name(ChallengeNow));
+            DoLog("into the room: " + Challenges.Name(ChallengeNow) + " (" + party.Count + " in)");
         }
 
-        /// Host, each tick while in the room (instead of the wave's own flow, TickWaves).
+        /// Host: one more player through the gate, landing beside the others (round the crystal, or in a line below the
+        /// middle). `late`: after the countdown, into the fight (a Mirror Match makes their shadow at once).
+        void JoinRoom(Player p, bool late)
+        {
+            int n = RoomIn.Count;
+            RoomIn.Add(p.Id);
+            float side = (n % 2 == 0 ? 1f : -1f) * ((n + 1) / 2);
+            V2 at = ChallengeNow == ChallengeKind.Defend ? Challenges.PocketMid + V2.FromAngle(MathX.Pi / 2f + side * 0.7f) * 110f
+                : Challenges.Pocket(new V2(Width / 2f + side * 90f, Height * 0.72f));
+            MovePlayer(p, at);  // Ninja.cs: each player's own game moves them
+            if (!late)
+                return;
+            BroadcastFx(FxKind.Ring, at, Challenges.Accent(ChallengeNow), 140f, 0.5f, Sfx.BossWarp);
+            BroadcastFx(FxKind.Implode, PortalPos, Challenges.Accent(ChallengeNow), 110f, 0.4f, Sfx.None);
+            if (ChallengeNow == ChallengeKind.Mirror && RoomActive)
+                SpawnShadow(p, at);
+            DoLog(p.Name + " joins the challenge");
+        }
+
+        /// Host, each tick while a challenge is on (from TickChallengeBreak).
         void TickRoom(float dt)
         {
             switch (ChallengePhase)
@@ -324,7 +403,7 @@ namespace Arena
                 case RoomPhase.Won:
                     RoomT -= dt;
                     foreach (var p in Players.Values)
-                        if (!p.Downed && p.Pos.CloserThan(AltarPos, Challenges.AltarR + p.Def.HitR))
+                        if (!p.Downed && InChallenge(p) && p.Pos.CloserThan(AltarPos, Challenges.AltarR + p.Def.HitR))
                             RoomT = 0f;
                     if (RoomT <= 0f)
                         ClaimPrize();
@@ -341,7 +420,7 @@ namespace Arena
         void StartChallenge()
         {
             ChallengePhase = RoomPhase.Active;
-            var top = new V2(Width / 2f, Height * 0.3f);
+            var top = Challenges.Pocket(new V2(Width / 2f, Height * 0.3f));
             switch (ChallengeNow)
             {
                 case ChallengeKind.MiniBoss:
@@ -349,19 +428,23 @@ namespace Arena
                     break;
                 case ChallengeKind.Mirror:
                     foreach (var p in Players.Values)
-                    {
-                        if (p.Downed)
-                            continue;
-                        var at = ClampToArena(new V2(Width - p.Pos.X, Height - p.Pos.Y), 30f);  // across the middle from you
-                        var e = SpawnEnemyAt(EnemyType.Shadow, at, 1.2f, 0);
-                        e.MaxHp = e.Hp = ShadowHp(p);
-                        e.TargetId = p.Id;
-                        e.PhaseT = Rand(2f, 3.5f);
-                        ShadowOf[e.Id] = p.Id;
-                    }
+                        if (!p.Downed && InChallenge(p))
+                            SpawnShadow(p, p.Pos);
                     break;
             }
             Sounds.Add(Sfx.WaveStart);
+        }
+
+        /// A Mirror Match shadow for `p`, across the middle from where they stand.
+        void SpawnShadow(Player p, V2 from)
+        {
+            V2 local = from - Challenges.PocketMin;
+            var at = ClampToPocket(Challenges.Pocket(new V2(Width - local.X, Height - local.Y)), 30f);
+            var e = SpawnEnemyAt(EnemyType.Shadow, at, 1.2f, 0);
+            e.MaxHp = e.Hp = ShadowHp(p);
+            e.TargetId = p.Id;
+            e.PhaseT = Rand(2f, 3.5f);
+            ShadowOf[e.Id] = p.Id;
         }
 
         void TickChallenge(float dt)
@@ -371,10 +454,11 @@ namespace Arena
                 RoomClock -= dt;
             else
                 RoomClock += dt;
+            int n = RoomIn.Count;
             switch (ChallengeNow)
             {
                 case ChallengeKind.Defend:
-                    RoomSpawner(dt, 1.3f, 9 + 2 * Players.Count);
+                    RoomSpawner(dt, 1.3f, 9 + 2 * n);
                     TickCrystal(dt);
                     if (CrystalHp <= 0f)
                     {
@@ -385,14 +469,14 @@ namespace Arena
                         WinRoom();
                     break;
                 case ChallengeKind.KillRush:
-                    RoomSpawner(dt, 0.55f, 14 + 4 * Players.Count);
+                    RoomSpawner(dt, 0.55f, 14 + 4 * n);
                     if (RoomKills >= RoomGoal)
                         WinRoom();
                     else if (RoomClock <= 0f)
                         LoseRoom("out of time (" + RoomKills + " of " + RoomGoal + ")");
                     break;
                 case ChallengeKind.HoldZones:
-                    RoomSpawner(dt, 1.5f, 7 + 2 * Players.Count);
+                    RoomSpawner(dt, 1.5f, 7 + 2 * n);
                     TickZone(dt);
                     if (ZoneIndex >= Challenges.ZoneCount)
                         WinRoom();
@@ -409,10 +493,10 @@ namespace Arena
             }
         }
 
-        /// The room's stream of enemies: one every `every` seconds (faster with more players), up to `cap` at once.
+        /// The room's stream of enemies: one every `every` seconds (faster with more players in), up to `cap` at once.
         void RoomSpawner(float dt, float every, int cap)
         {
-            roomSpawnT -= dt * (1f + 0.3f * (Players.Count - 1));
+            roomSpawnT -= dt * (1f + 0.3f * (RoomIn.Count - 1));
             if (roomSpawnT > 0f || Enemies.Count >= cap)
                 return;
             roomSpawnT = every;
@@ -442,7 +526,7 @@ namespace Arena
             }
             var d = Defs.Get(type);
             float m = d.Radius + 30f;
-            V2 lo = ArenaMin + new V2(m, m), hi = ArenaMax - new V2(m, m), pos;
+            V2 lo = Challenges.PocketMin + new V2(m, m), hi = Challenges.PocketMax - new V2(m, m), pos;
             switch (rng.Next(4))
             {
                 case 0: pos = new V2(Rand(lo.X, hi.X), lo.Y); break;
@@ -487,7 +571,7 @@ namespace Arena
             CrystalHp = Math.Max(0f, CrystalHp);
         }
 
-        /// Hold the zones: the zone fills while someone alive stands in it (half as fast with an enemy in it too),
+        /// Hold the zones: the zone fills while someone in the room stands in it (half as fast with an enemy in it too),
         /// and drains slowly when nobody is.
         void TickZone(float dt)
         {
@@ -496,7 +580,7 @@ namespace Arena
             V2 z = RoomZones[ZoneIndex];
             int alive = 0, inside = 0;
             foreach (var p in Players.Values)
-                if (!p.Downed)
+                if (!p.Downed && InChallenge(p))
                 {
                     alive++;
                     if (p.Pos.CloserThan(z, Challenges.ZoneR))
@@ -575,13 +659,15 @@ namespace Arena
             HostClearEnemyBullets();
         }
 
-        /// Someone touched the altar (or it waited long enough): everyone gets a prize pick, and some a legendary.
+        /// Someone touched the altar (or it waited long enough): everyone who took part gets a prize pick, and some a legendary.
         void ClaimPrize()
         {
             var boss = BossAt(Math.Min(MaxWave, Bosses.NextBossWaveFrom(Wave)));  // the boss this cycle leads up to
             var key = IsReaper(boss) ? EnemyType.ReaperOfDusk : boss;
             foreach (var p in Players.Values)
             {
+                if (!InChallenge(p))
+                    continue;
                 p.PrizePicks++;
                 if (rng.NextDouble() < Challenges.PrizeLegendaryChance)
                     p.LegendaryQueue.Add(key);
@@ -591,28 +677,32 @@ namespace Arena
             BroadcastFx(FxKind.Ring, AltarPos, new Rgba(1f, 0.85f, 0.4f), 220f, 0.6f, Sfx.LevelUp);
         }
 
-        /// Back to the break: the downed get up at low health, the prize picks are offered, and the countdown starts over.
+        /// Back to the break: everyone who went in comes out round the gate (the downed back up at low health), the gate
+        /// closes, the prize picks are offered, and the break's countdown carries on (with at least ReturnBreak left).
         void ExitRoom()
         {
             ClearRoomEnemies();
-            ChallengePhase = RoomPhase.None;
-            ChallengeNow = ChallengeKind.None;
-            State = MatchState.Intermission;
-            StateTimer = IntermissionTime;
-            clockKind = 0;  // (the break's clock starts afresh: WaveReady.cs)
-            coopClock = false;  // (a Ready pressed before the portal would leave only IntermissionTime after the room)
-            buildHeld = 0f;
+            int n = 0;
             foreach (var p in Players.Values)
             {
+                if (!RoomIn.Contains(p.Id))
+                    continue;
                 if (p.Downed)
                     RevivePlayer(p, 0.3f);
+                MovePlayer(p, ClampToArena(PortalPos + V2.FromAngle(MathX.Tau * n / Math.Max(1, RoomIn.Count) + 0.5f) * (Challenges.PortalR + 30f), p.Def.BodyR));
+                n++;
                 if (p.Offer == null)
                     NextOffer(p);
             }
-            BroadcastFx(FxKind.Ring, ArenaMid, new Rgba(0.7f, 0.6f, 1f), 600f, 0.7f, Sfx.BossWarp);
+            BroadcastFx(FxKind.Implode, PortalPos, Challenges.Accent(ChallengeNow), 160f, 0.6f, Sfx.BossWarp);
+            RoomIn.Clear();
+            ChallengePhase = RoomPhase.None;
+            ChallengeNow = ChallengeKind.None;
+            if (State == MatchState.Intermission)
+                StateTimer = Math.Max(StateTimer, Challenges.ReturnBreak);
         }
 
-        /// Everyone's down in the room: no game over, the challenge is just lost (CheckGameOver).
+        /// Everyone in the room is down: no game over, the challenge is just lost (CheckGameOver).
         bool RoomCatchesWipe()
         {
             if (!InRoom)
@@ -622,18 +712,31 @@ namespace Arena
             return true;
         }
 
-        /// Bots: into an open portal, onto the zone being held, back near the crystal, and to the altar.
+        /// Everyone who went in is down.
+        bool RoomWiped()
+        {
+            foreach (var p in Players.Values)
+                if (InChallenge(p) && !p.Downed)
+                    return false;
+            return true;
+        }
+
+        /// Bots: onto an open gate (and into a challenge already on), onto the zone being held, back near the crystal,
+        /// and to the altar.
         void BotRoom(Player me, ref V2 move)
         {
-            if (me.Downed || ChallengePhase == RoomPhase.None)
+            if (me.Downed || ChallengePhase == RoomPhase.None || ChallengePhase == RoomPhase.Locked)
                 return;
             V2? goal = null;
             float near = 20f;
-            if (ChallengePhase == RoomPhase.Portal)
+            bool toGate = !InPocket(me.Pos) && CanTakeGate(me) && (GateOpen || ChallengePhase == RoomPhase.Intro || RoomActive);
+            if (toGate)
             {
                 goal = PortalPos;
                 near = Challenges.PortalR * 0.4f;
             }
+            else if (!InPocket(me.Pos))
+                return;
             else if (ChallengePhase == RoomPhase.Won)
                 goal = AltarPos;
             else if (RoomActive && ChallengeNow == ChallengeKind.HoldZones && ZoneIndex < Challenges.ZoneCount)
@@ -650,8 +753,8 @@ namespace Arena
                 return;
             if (me.Pos.FartherThan(goal.Value, near))
                 move = (goal.Value - me.Pos).LimitLength(1f);
-            else if (ChallengePhase == RoomPhase.Portal)
-                move = V2.Zero;  // stay in
+            else if (toGate)
+                move = V2.Zero;  // stay on it
             else if (ChallengeNow == ChallengeKind.HoldZones)
                 move *= 0.3f;    // dodge a little, but stay on it
         }
@@ -854,7 +957,17 @@ namespace Arena
             s.Float(ref RoomT);
             s.Float(ref RoomClock);
             s.Vec(ref PortalPos);
-            s.Float(ref PortalFill);
+            int ins = RoomIn.Count;
+            s.Byte(ref ins);
+            if (s.Reading)
+                RoomIn.Clear();
+            for (int i = 0; i < ins; i++)
+            {
+                int id = s.Reading ? 0 : RoomIn[i];
+                s.Byte(ref id);
+                if (s.Reading)
+                    RoomIn.Add(id);
+            }
             s.Vec(ref CrystalPos);
             s.Float(ref CrystalHp);
             s.Float(ref CrystalMax);

@@ -61,7 +61,7 @@ namespace Arena
 
         /// The walled world is what you're playing in right now (not in a Data Gate's challenge or
         /// the Showcase).
-        public bool RoomsOn => RoomsUp && !InRoom && ModeRules.Extras && !ShowcaseMode;
+        public bool RoomsOn => RoomsUp && ModeRules.Extras && !ShowcaseMode;
 
         /// Enemy damage to players: Rooms.EnemyDamageMult in a grown Expanding arena, else 1 (Combat.cs).
         public float RoomsDamageMult => RoomsOn && !SurvivalOn && ArenaKind == ArenaLayout.Expanding && Expansion.Grown(Expanded) ? Rooms.EnemyDamageMult : 1f;  // (Survival's big room is tuned at 1x; so is the Expanding arena's bare hub)

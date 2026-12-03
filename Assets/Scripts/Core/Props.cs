@@ -302,7 +302,7 @@ namespace Arena
         /// (ArenaSettled); not before a boss (its arena is cleared) or in Survival (its own props).
         void BreakProps()
         {
-            if (breakProps || !PropsOn || !ModeRules.Extras || ShowcaseMode || SurvivalOn || InRoom || BossStartsNext)
+            if (breakProps || !PropsOn || !ModeRules.Extras || ShowcaseMode || SurvivalOn || BossStartsNext)
                 return;
             int next = LongLegs && Wave > 0 && !BossSlot && Leg == 0 ? Wave : Wave + 1;  // (the wave that comes next: Waves.cs)
             if (!ArenaSettled(next))

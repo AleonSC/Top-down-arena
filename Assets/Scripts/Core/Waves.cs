@@ -22,10 +22,8 @@ namespace Arena
                 return;
             if (InRoom)
             {
-                foreach (var p in Players.Values)
-                    if (!p.Downed)
-                        return;
-                RoomCatchesWipe();  // a challenge room: everyone down just loses the challenge (Challenges.cs)
+                if (RoomWiped())
+                    RoomCatchesWipe();  // everyone in a challenge down just loses the challenge (Challenges.cs)
                 return;
             }
             foreach (var p in Players.Values)
@@ -73,12 +71,6 @@ namespace Arena
                 TickHangout(dt);  // the between-waves state, held for good (HangoutGame.cs)
                 return;
             }
-            if (InRoom)
-            {
-                TickRoom(dt);  // a challenge room instead of a wave (Challenges.cs)
-                Remaining = Enemies.Count;
-                return;
-            }
             if (State != MatchState.Intermission)
                 openingBreak = openingHeld = false;  // (whatever started the first fight: the opening is over)
             switch (State)
@@ -90,8 +82,7 @@ namespace Arena
                         break;
                     }
                     BreakProps();  // the coming wave's crates and barrels stand through the break (Props.cs)
-                    if (ChallengePhase == RoomPhase.Portal)
-                        TickPortal(dt);  // a challenge room's portal is open (Challenges.cs)
+                    TickChallengeBreak(dt);  // a Data Gate open, counting down, or its challenge on in the pocket arena (Challenges.cs)
                     // The countdown waits while anyone is still choosing upgrades, for the host to pick a path, and for the shop.
                     if (PathOffer != null && Bot)
                         ChoosePath(rng.Next(2));  // a bot host picks for itself
@@ -114,11 +105,13 @@ namespace Arena
                             StateTimer = Math.Min(StateTimer, OpeningCountdown);
                         }
                     }
-                    if (!AnyonePicking() && PathOffer == null && !ShopBlocksWave && !HuntMapBlocksWave && !KeepsakeOpen && ChallengePhase == RoomPhase.None)  // (and while a portal is open)
+                    if (!AnyonePicking() && PathOffer == null && !ShopBlocksWave && !HuntMapBlocksWave && !KeepsakeOpen && !ChallengeHoldsBreak)  // (and while a Data Gate counts down or its challenge is on)
                     {
                         if (!TickBossGate(ref StateTimer, dt))  // before a boss: everyone in the boss gate instead (BossGate.cs)
                             TickReadyTimer(ref StateTimer, dt);  // ...and until everyone is ready (WaveReady.cs)
                     }
+                    if (StateTimer <= 0f && ChallengeHoldsBreak)
+                        break;  // (a challenge is on: the wave waits for it, Challenges.cs)
                     if (StateTimer <= 0f && BossBeamHold(dt))
                         break;  // everyone outside the hub is beamed into it before the boss wave (BossBeam.cs)
                     if (StateTimer <= 0f)
@@ -126,6 +119,7 @@ namespace Arena
                         if (ShopOpen && ServiceRooms)
                             CloseShop();  // the room shops close as the wave starts (gold and shelf are kept)
                         CloseBossGate();  // BossGate.cs
+                        CloseUnusedPortal();  // a Data Gate nobody went through goes (Challenges.cs)
                         ResolveBuildRound();  // the building round closes as the wave starts: the winning room is built (ExpansionGame.cs)
                         OpenArrivingRooms(BossStartsNext);  // the rooms placed this break burst open, their sleepers pour out (ArrivingRooms.cs)
                         SweepFloorLoot();  // each player's own coins, vector pickups and chest cards left lying about go to them (Coins.cs)
@@ -167,6 +161,7 @@ namespace Arena
                             CapSentries();  // at most 3 Beam Sentries and 3 Pulsars (Variety.cs)
                             WaveProps();  // crates and barrels (Props.cs)
                             BeginTimedWave();  // the wave's enemies arrive over a window (TimedWaves.cs)
+                            MaybeLockPortal();  // once every five waves: a locked Data Gate on the ground (Challenges.cs)
                             HuntNodeWaveStart();  // an Ambush node: fewer, all at once (HuntMapGame.cs)
                         }
                         StartPendingAmbushes();  // ambush rooms opened between waves; a breach wave's wait for its warning (MysteryDoors.cs)
@@ -274,7 +269,7 @@ namespace Arena
                 RollMysteryDoors();  // last round's unsaved doors expire, 1-2 new sealed doors appear (MysteryDoors.cs)
             }
             RemoveTemporaryMinions();
-            MaybeOpenPortal();  // once every five waves: a challenge room (Challenges.cs)
+            UnlockPortal();  // this wave's locked Data Gate opens (Challenges.cs)
             HostClearEnemyBullets();
             ClearReady();  // nobody is ready yet (WaveReady.cs)
             DoLog("wave " + Wave + " cleared");

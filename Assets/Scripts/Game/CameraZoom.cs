@@ -66,6 +66,13 @@ namespace Arena
             }
             if (game.Paused)
                 return;  // (the picture holds still behind a pause menu, and the wheel is the menu's)
+            if (Game.InPocket(me.Pos))
+            {
+                camCell = true;  // through a Data Gate: the view moves to the pocket arena, whole, at the normal zoom (Challenges.cs)
+                camZoom = 1f;
+                camFocus = camFocusRaw = Challenges.PocketMid;
+                return;
+            }
             if (Game.InCellZone(me.Pos) && !me.Downed)
             {
                 camCell = true;  // locked in a Holding Cell: the view moves to the cell block, at the normal zoom (HoldingCellLook.cs)

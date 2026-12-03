@@ -148,7 +148,7 @@ static partial class Program
                     g.StateTimer = 5f;
                     g.DevOpenPortal(kind);
                     V2 at = g.PortalPos;
-                    Run(s, dt, 3f, () => g.InRoom, () => { noPicks(); g.Players[1].Pos = at; cg.Players[2].Pos = at; });
+                    Run(s, dt, Challenges.GatherTime + 2f, () => g.InRoom, () => { noPicks(); g.Players[1].Pos = at; cg.Players[2].Pos = at; });
                     bool inside = g.InRoom && g.ChallengeNow == kind;
                     Run(s, dt, 4f, null, noPicks);
                     return inside && g.Running && cg.ChallengeNow == kind;
