@@ -41,6 +41,8 @@ namespace Arena
             if (p == null || index < 0 || index >= p.Favorites.Count)
                 return false;
             p.Favorites.RemoveAt(index);
+            if (p.DefaultFav == index) p.DefaultFav = -1;
+            else if (p.DefaultFav > index) p.DefaultFav--;  // (the default moves up with the rest)
             return true;
         }
 
@@ -53,6 +55,18 @@ namespace Arena
             f.Name = CleanName(name, new LobbyEntry { Role = f.Role, Kit = f.Kit });
             return true;
         }
+
+        /// Makes a saved loadout the one every new lobby starts with (Host or Join), or clears it if it already is. False: no such slot.
+        public static bool ToggleDefault(Profile p, int index)
+        {
+            if (p == null || index < 0 || index >= p.Favorites.Count)
+                return false;
+            p.DefaultFav = p.DefaultFav == index ? -1 : index;
+            return true;
+        }
+
+        /// The saved loadout a new lobby starts with, or null.
+        public static FavLoadout Default(Profile p) => p != null && p.DefaultFav >= 0 && p.DefaultFav < p.Favorites.Count ? p.Favorites[p.DefaultFav] : null;
 
         /// The default name for a new favourite: "Knight Tank" (a Wildcard: "Wildcard").
         public static string DefaultName(LobbyEntry e) => e.Role == Role.Wildcard ? Defs.Get(e.Role).Name : Defs.KitName(e.Kit) + " " + Defs.Get(e.Role).Name;
@@ -80,6 +94,12 @@ namespace Arena
                 s.RequestAbility(f.Ability);
             }
             s.RequestUlt(f.Ult);
+            return EquipPerks(p, f);
+        }
+
+        /// Equips the favourite's perks (those still unlocked). True when the perks changed.
+        public static bool EquipPerks(Profile p, FavLoadout f)
+        {
             if (p == null)
                 return false;
             var before = string.Join(",", p.PerkNames);

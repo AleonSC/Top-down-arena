@@ -219,7 +219,8 @@ namespace Arena
         void HostGame()
         {
             SaveMenuFields();
-            if (session.Host(Port(), nameText, hostRole, weaponChoice, abilityChoice, kitChoice, ult: ultChoice))
+            ApplyDefaultFavorite();  // (the default saved loadout, FavoritesUi.cs)
+            if (session.Host(Port(), nameText, hostRole, weaponChoice, abilityChoice, kitChoice, hostRole == Role.Wildcard ? Defs.MakeWild(wildSecond) : 0, ultChoice))
             {
                 addressList = HostAddresses();
                 lobbyTab = ModeTabNow();  // a new lobby opens on the Game Mode screen (ModeScreenUi.cs)

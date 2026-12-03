@@ -4,8 +4,8 @@ namespace Arena
 {
     /// The lobby's Saved loadouts drawer (Core/Favorites.cs): the star key beside the Loadout key
     /// opens it over the right column (the preview and stats stay beside it, so a load shows at once). One card per
-    /// saved loadout with LOAD, a pencil to rename it, and delete (click X, then SURE?), SAVE CURRENT LOADOUT (type a name, Enter saves), and
-    /// dashed empty slots up to Favorites.Slots.
+    /// saved loadout with LOAD, a pencil to rename it, the home key (the default: every new lobby starts with it, ApplyDefaultFavorite),
+    /// and delete (click X, then SURE?), SAVE CURRENT LOADOUT (type a name, Enter saves), and dashed empty slots up to Favorites.Slots.
     public partial class ArenaApp
     {
         bool favOpen;          // the drawer is open (over the loadout's right column)
@@ -93,12 +93,13 @@ namespace Arena
             Ui.Fill(new Rect(c.x, c.y, 3f, c.height), col.WithAlpha(0.85f));
             float isz = Mathf.Min(40f, c.height - 20f);
             Ui.Icon(new Rect(c.x + 14f, c.center.y - isz / 2f, isz, isz), PixelArt.Get(f.Role == Role.Wildcard ? "role_dps" : Classes.Get(f.Kit).Icon), Color.white);
-            float tx = c.x + 66f, tw = c.width - 66f - 116f;
+            float tx = c.x + 66f, tw = c.width - 66f - 148f;
             float line = c.height / 3.4f;
             FavNameLine(new Rect(tx, c.y + 4f, tw, line + 4f), f, index, calm);
             Ui.Label(new Rect(tx, c.y + 4f + line, tw, line), FavKitText(f), 13, Color.Lerp(col, Color.white, 0.15f), TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(tx, c.y + 4f + line * 2f, tw, line), LobbyKit.Truncate(FavGearText(f), 11, tw, false), 11, CrtStyle.CardSub, TextAnchor.MiddleLeft);
             var kr = new Rect(c.xMax - 104f, c.center.y - 17f, 92f, 34f);
+            FavDefaultKey(new Rect(kr.x - 32f, kr.y, 26f, kr.height), index, locked, calm);
             if (on)
             {
                 DkKey(kr, "EQUIPPED", true, calm, PixelArt.Get("ui_check"), size: 12, minSize: 9, accent: CrtStyle.Good, enabled: false);
@@ -132,6 +133,13 @@ namespace Arena
                 string shown = LobbyKit.Truncate(f.Name, 18, r.width - 30f);
                 Ui.Label(r, shown, 18, Color.white, TextAnchor.MiddleLeft, true);
                 float nw = Mathf.Min(Ui.TextWidth(shown, 18, true), r.width - 30f);
+                var prof = session.Game.Profile;
+                if (prof != null && prof.DefaultFav == index && r.x + nw + 100f < r.xMax + 30f)
+                {
+                    var tag = new Rect(r.x + nw + 36f, r.center.y - 8f, 58f, 16f);  // (the default loadout's tag, after the pencil)
+                    Ui.Fill(tag, CrtStyle.Gold.WithAlpha(0.85f));
+                    Ui.Label(tag, "DEFAULT", 10, CrtStyle.DeepShade, TextAnchor.MiddleCenter, true);
+                }
                 if (FavIconKey(new Rect(r.x + nw + 8f, r.center.y - 11f, 22f, 22f), "ui_pencil", Color.white, calm))
                 {
                     favRenaming = index;
@@ -164,6 +172,44 @@ namespace Arena
                 GUI.FocusControl(null);
                 Event.current.Use();
             }
+        }
+
+        /// The card's default key: a star, gold while this is the loadout every new lobby starts with; a click sets or clears it.
+        void FavDefaultKey(Rect k, int index, bool locked, bool calm)
+        {
+            var prof = session.Game.Profile;
+            bool isDefault = prof != null && prof.DefaultFav == index;
+            if (FavIconKey(k, "ui_star", isDefault ? CrtStyle.Gold : new Color(0.6f, 0.6f, 0.65f, 0.45f), calm) && !locked && Favorites.ToggleDefault(prof, index))
+            {
+                prof.Save();
+                favNote = prof.DefaultFav == index ? "\"" + prof.Favorites[index].Name + "\" loads in every new lobby" : "No default loadout";
+                favNoteUntil = Time.unscaledTime + 2.5f;
+            }
+            if (k.Contains(Event.current.mousePosition))
+            {
+                lockedTip = k;  // (LobbyUi.cs's hover tip, drawn last)
+                lockedTipOn = true;
+                lockedTipText = isDefault ? "Default loadout: click to clear" : "Make this the default loadout for every new lobby";
+            }
+        }
+
+        /// A new lobby (Host or Join) starts with the default saved loadout: its picks seed the lobby's own choices and its
+        /// perks are equipped. Skipped while it's a Wildcard and Wildcard is still locked.
+        void ApplyDefaultFavorite()
+        {
+            var prof = session.Game.Profile;
+            var f = Favorites.Default(prof);
+            if (f == null || (f.Role == Role.Wildcard && !WildcardOpen))
+                return;
+            hostRole = f.Role;
+            joinRole = f.Role;
+            if (f.Role != Role.Wildcard) kitChoice = f.Kit;
+            weaponChoice = f.Weapon;
+            abilityChoice = f.Ability;
+            ultChoice = f.Ult;
+            wildSecond = Defs.WildSecond(f.Wild);
+            if (Favorites.EquipPerks(prof, f))
+                prof.Save();
         }
 
         /// A small square key with just an icon, centred.
