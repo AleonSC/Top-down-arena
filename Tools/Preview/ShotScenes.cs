@@ -3694,11 +3694,11 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("WALLGLOW") != null) ArenaApp.WallBrightness = float.Parse(Environment.GetEnvironmentVariable("WALLGLOW"), System.Globalization.CultureInfo.InvariantCulture);  // WALLGLOW=<0-1>: walls and pillars brightness (LayoutLook.cs)
     if (Environment.GetEnvironmentVariable("FLOORTINT") != null) ArenaApp.FloorTintAmt = float.Parse(Environment.GetEnvironmentVariable("FLOORTINT"), System.Globalization.CultureInfo.InvariantCulture);  // FLOORTINT=<0-1>: the boss floor wash (LayoutLook.cs)
     if (Environment.GetEnvironmentVariable("FLOORBEND") == "0") ArenaApp.PreviewFloorStatic = true;
-    if (Environment.GetEnvironmentVariable("DRESS") != null) {  // DRESS=1,2,3,5,6|all: floor dressing layers (FloorDressLook.cs)
+    if (Environment.GetEnvironmentVariable("DRESS") != null) {  // DRESS=1,2,5,6|all: floor dressing layers (FloorDressLook.cs)
       string dv = Environment.GetEnvironmentVariable("DRESS"); int dm = 0;
-      foreach (var dp in dv.Split(',')) dm |= dp == "all" ? 31 : dp == "1" ? 1 : dp == "2" ? 2 : dp == "3" ? 4 : dp == "5" ? 8 : dp == "6" ? 16 : 0;
+      foreach (var dp in dv.Split(',')) dm |= dp == "all" ? 27 : dp == "1" ? 1 : dp == "2" ? 2 : dp == "5" ? 8 : dp == "6" ? 16 : 0;
       ArenaApp.PreviewFloorDress = dm; }
-    if (Environment.GetEnvironmentVariable("UNDER") != null) ArenaApp.PreviewUnderStyle = int.Parse(Environment.GetEnvironmentVariable("UNDER"));  // UNDER=<0-4>: the under-floor look (FloorDressLook.cs)
+    if (Environment.GetEnvironmentVariable("UNDER") != null) ArenaApp.PreviewUnderStyle = int.Parse(Environment.GetEnvironmentVariable("UNDER"));  // UNDER=<1-4>: the under-floor reward look, as if equipped (FloorDressLook.cs)
     if (Environment.GetEnvironmentVariable("FLOORSTYLE") != null) ArenaApp.PreviewFloorStyle = int.Parse(Environment.GetEnvironmentVariable("FLOORSTYLE"));  // FLOORSTYLE=<n>: the arena floor pattern, 1 Flux 2 Seismo 3 Plates 4 Circuit (FloorStylesLook.cs)
     if (Environment.GetEnvironmentVariable("DASHBURST") != null) ArenaApp.PreviewDashBurst = float.Parse(Environment.GetEnvironmentVariable("DASHBURST"), System.Globalization.CultureInfo.InvariantCulture);  // DASHBURST=<s>: a dash's floor burst that old, by the topmost player (FloorGridLook.cs)  // FLOORBEND=0: the static arena floor (FloorGridLook.cs)
     if (Environment.GetEnvironmentVariable("WALLBOSS") != null) ArenaApp.WallBossOverride = (EnemyType)Enum.Parse(typeof(EnemyType), Environment.GetEnvironmentVariable("WALLBOSS"));  // WALLBOSS=<EnemyType>: walls themed for that boss

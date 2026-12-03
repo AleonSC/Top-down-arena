@@ -4,18 +4,19 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Floor dressing: things in the empty floor between the walls and crates, each layer its own bit of `FloorDress`
-    /// (pref "floor_dress", off by default; preview DRESS=1,2,3,5,6 or DRESS=all; mockup
-    /// https://claude.ai/artifact/SBWmTwiSDgzY16FUTZM2Gr):
+    /// Floor dressing: things in the empty floor between the walls and crates.
+    /// The under-floor, a digital look under every room that slides slower than the camera (depth), is the rank-reward
+    /// Background you equip (MenuBackgrounds.cs `RewardBackgrounds`; preview UNDER=1-4): 1 Data Rain, 2 Deep Lattice,
+    /// 3 Node Network, 4 Circuit Bus. The other layers are each a bit of `FloorDress` (pref "floor_dress", off by default
+    /// and in no menu yet; preview DRESS=1,2,5,6 or DRESS=all; mockup https://claude.ai/artifact/SBWmTwiSDgzY16FUTZM2Gr):
     ///   1 markings     worn stencil paint: a sector code, a centre ring, hazard stripes along the walls, lane chevrons
     ///   2 fixtures     drain grates glowing from below, vents puffing steam, cables between the cover with pulses
-    ///   3 under-floor  pipes, fans and light pulses under the floor, sliding slower than the camera (depth)
     ///   5 light pools  overhead lamps lighting patches of floor, one flickering, a searchlight sweeping the biggest room
     ///   6 backdrop     past the floor's edge, a city far below, scrolling at a third of the camera's speed
     /// All of it is seeded per room (where it can sit clear of walls and crates) and timed off the clock: nothing is sent.
     public partial class ArenaApp
     {
-        public const int DressMarks = 1, DressFixtures = 2, DressUnder = 4, DressLights = 8, DressBackdrop = 16;
+        public const int DressMarks = 1, DressFixtures = 2, DressLights = 8, DressBackdrop = 16;
         int floorDress;  // pref "floor_dress": the layers on (Dress* bits)
         public static int PreviewFloorDress = -1;  // the preview's DRESS=
         int FloorDress => PreviewFloorDress >= 0 ? PreviewFloorDress : floorDress;
@@ -25,7 +26,6 @@ namespace Arena
         static readonly Rgba DressYellow = new Rgba(1f, 0.8f, 0.25f);
         static readonly Rgba DressCyan = new Rgba(0.3f, 0.84f, 1f);
         static readonly Rgba DressEmber = new Rgba(1f, 0.5f, 0.15f);
-        static readonly Rgba DressPipe = new Rgba(0.16f, 0.42f, 0.5f);
 
         // --- Each room's plan, made once ------------------------------------------------------------------------------
 
@@ -42,8 +42,7 @@ namespace Arena
             public readonly List<bool> GrateAcross = new List<bool>();
             public readonly List<V2> Vents = new List<V2>();
             public readonly List<V2[]> Cables = new List<V2[]>();      // bezier: from, ctrl, ctrl, to
-            public readonly List<V2[]> Pipes = new List<V2[]>();
-            public readonly List<V2> Fans = new List<V2>();
+            public readonly List<V2[]> Pipes = new List<V2[]>();      // the circuit bus's routes
             public readonly List<V2> Nodes = new List<V2>();          // the node network's nodes
             public readonly List<int> Links = new List<int>();        // pairs of node indices
             public readonly List<V2> Chips = new List<V2>();          // the circuit bus's chips
@@ -98,6 +97,8 @@ namespace Arena
 
         bool DressClear(V2 p, float pad)
         {
+            if (game == null)  // (a thumbnail in the menus: no walls)
+                return true;
             if (game.NearSolid(p, pad))
                 return false;
             foreach (var pr in game.Props.Values)
@@ -190,7 +191,7 @@ namespace Arena
                 }
             }
 
-            // 3: under the floor (50 px in, so the parallax never slides it past the room's edge)
+            // under the floor (60 px in, so the parallax never slides it past the room's edge)
             const float m = 60f;
             for (int k = 0; k < Mathf.Clamp(many, 1, 3); k++)
             {
@@ -207,8 +208,6 @@ namespace Arena
                     p.Pipes.Add(new[] { new V2(x0, lo.Y + m), new V2(x0, yj), new V2(x1, yj + Mathf.Abs(x1 - x0)), new V2(x1, hi.Y - m) });
                 }
             }
-            for (int k = 0; k < Mathf.Clamp(many, 1, 3); k++)
-                p.Fans.Add(new V2(lo.X + 110f + (float)r.NextDouble() * (size.X - 220f), lo.Y + 110f + (float)r.NextDouble() * (size.Y - 220f)));
 
             int nodes = Mathf.Clamp(Mathf.RoundToInt(area / (260f * 260f)), 5, 18);
             for (int k = 0; k < nodes * 3 && p.Nodes.Count < nodes; k++)
@@ -416,9 +415,14 @@ namespace Arena
 
         // --- 3: under the floor, before the grid ------------------------------------------------------------------------
 
+        /// The under-floor look on: the equipped reward Background's (0: none).
+        public static int PreviewUnderStyle = -1;  // the preview's UNDER=
+        int UnderStyle => PreviewUnderStyle >= 0 ? PreviewUnderStyle : menuBg >= FirstRewardBg && menuBg < BackgroundNames.Length ? menuBg - FirstRewardBg + 1 : 0;
+
         void DrawDressUnder(float t)
         {
-            if (!DressOn(DressUnder))
+            int style = UnderStyle;
+            if (style <= 0 || ZombieArena)
                 return;
             V2 eye = CamZoomed ? camFocus : new V2(AW / 2f, AH / 2f);
             foreach (var p in DressRooms())
@@ -426,58 +430,32 @@ namespace Arena
                 V2 mid = (p.Lo + p.Hi) * 0.5f;
                 V2 sh = (eye - mid) * 0.12f;  // deeper than the floor: it lags the camera
                 sh = new V2(Mathf.Clamp(sh.X, -40f, 40f), Mathf.Clamp(sh.Y, -40f, 40f));
-                switch (UnderStyle)
-                {
-                    case 1: DrawUnderRain(p, sh, t); break;
-                    case 2: DrawUnderLattice(p, eye, t); break;
-                    case 3: DrawUnderNetwork(p, sh, t); break;
-                    case 4: DrawUnderBus(p, sh, t); break;
-                    default: DrawUnderMachinery(p, sh, t); break;
-                }
+                DrawUnder(style, p, sh, eye, t);
             }
         }
 
-        /// The under-floor's look (pref "floor_under"; preview UNDER=n): 0 machinery, 1 data rain, 2 deep lattice,
-        /// 3 node network, 4 circuit bus.
-        int underStyle;
-        public static int PreviewUnderStyle = -1;
-        int UnderStyle => PreviewUnderStyle >= 0 ? PreviewUnderStyle : underStyle;
-
-        void DrawUnderMachinery(DressPlan p, V2 sh, float t)
+        void DrawUnder(int style, DressPlan p, V2 sh, V2 eye, float t)
         {
-            for (int k = 0; k < p.Pipes.Count; k++)
+            switch (style)
             {
-                var pipe = p.Pipes[k];
-                for (int i = 1; i < pipe.Length; i++)
-                {
-                    Line(pipe[i - 1] + sh, pipe[i] + sh, 18f, DressPipe.WithAlpha(0.2f));
-                    Line(pipe[i - 1] + sh, pipe[i] + sh, 3f, DressCyan.WithAlpha(0.06f));
-                    Circle(pipe[i] + sh, 9f, DressPipe.WithAlpha(0.2f), 12);  // (the joints)
-                }
-                float len = PolyLen(pipe);
-                for (float d = 70f; d < len - 20f; d += 130f)  // flanges
-                {
-                    V2 f = PolyAt(pipe, d) + sh;
-                    FillRect(f.X - 13f, f.Y - 13f, 26f, 26f, DressPipe.WithAlpha(0.16f));
-                }
-                for (int n = 0; n < 2; n++)  // light running along it
-                {
-                    V2 at = PolyAt(pipe, MathX.Fmod(t * 140f + n * len / 2f + k * 211f, len)) + sh;
-                    FanGradient(at, 28f, DressCyan.WithAlpha(0.32f), DressCyan.WithAlpha(0f), 16);
-                }
-            }
-            for (int k = 0; k < p.Fans.Count; k++)
-            {
-                V2 c = p.Fans[k] + sh;
-                float r = 38f + 22f * DH(p.Index, k), spin = (DH(p.Index, k + 9) < 0.5f ? -1f : 1f) * (2f + 2f * DH(p.Index, k + 5));
-                Arc(c, r, 5f, DressPipe.WithAlpha(0.28f), 40);
-                for (int b = 0; b < 5; b++)
-                    Arc(c, (r - 8f) / 2f + 2f, r - 12f, DressPipe.WithAlpha(0.2f), 8, t * spin + b * MathX.Tau / 5f, 0.55f);
-                Circle(c, 6f, DressCyan.WithAlpha(0.14f), 12);
+                case 1: DrawUnderRain(p, sh, t); break;
+                case 2: DrawUnderLattice(p, eye, t); break;
+                case 3: DrawUnderNetwork(p, sh, t); break;
+                case 4: DrawUnderBus(p, sh, t); break;
             }
         }
 
-        // --- 3, digital: under the floor as data ----------------------------------------------------------------------
+        DressPlan thumbPlan;
+
+        /// A reward Background's thumbnail (MenuBackgrounds.cs): its look under one floor the size of the canvas.
+        void DrawUnderThumb(int style, float time)
+        {
+            if (thumbPlan == null)
+                thumbPlan = MakeDressPlan(V2.Zero, new V2(W, H), 3, 4242);
+            DrawUnder(style, thumbPlan, V2.Zero, new V2(W / 2f, H / 2f), time);
+        }
+
+        // --- Under the floor: the four digital looks ----------------------------------------------------------------------
 
         /// 1 Data rain: columns of bits falling slowly under the floor, each stream's head brightest, its bits flipping.
         void DrawUnderRain(DressPlan p, V2 sh, float t)

@@ -29,7 +29,7 @@ namespace Arena
         {
             "A rim on your lobby party card and your menu chip.",
             "Drawn behind you in the run, for everyone to see.",
-            "Your background in the lobby and behind runs; they follow your pointer in the menus. The main menu keeps the Holo Floor unless you override it.",
+            "A digital look under the arena floor in your runs, only on your screen. The menus show Deep Field (the main menu keeps the Holo Floor unless you override it).",
             "The fill of your lobby party card, behind your name. Everyone in the lobby sees it.",
             "How your name looks to everyone: the lobby, the Hangout, and over your head in a run.",
             "The line from your weapon to the crosshair in a run. Only you see it. Classic is the default.",
