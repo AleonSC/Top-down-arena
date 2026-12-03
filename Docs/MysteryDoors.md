@@ -144,6 +144,7 @@ Goal: players can tell roughly what they're getting into. Every door shows a **t
 | Question | Decision |
 |---|---|
 | What sets the tier | **Its own seeded roll** (not room size); the room and its contents are then picked from that tier's pool. Price follows the tier. |
+| Layouts | **Tagged layout pools** (Dec 3): `CellLayout.Tier` (0 = any); a mystery room picks layouts of its tier plus untiered ones; placed pieces keep the full pool. Tier I: open, cover, few traps, extra loot slots. Tier III: tight lanes, pits, lasers / set traps, more sleeper spots, a set chest. A TIER chip in the Cell Editor inspector tags layouts. |
 | What the door reveals | **The risk band only**: pips on the hologram door, price tag, minimap and build map. Shape and kind (chest, gauntlet, vendor) stay hidden until it opens. |
 
 First-guess numbers (tune after bots measure them):
@@ -159,5 +160,6 @@ Round a boss (no enemies), tiers II and III still roll; their enemy rooms turn e
 Steps:
 1. **Core + wire**: `MysteryTier` on `MysteryDoor` (rolled in `RollMysteryDoors`, sent in `Msg.ExpandState`: **protocol bump**),
    `Mystery.TierFor`, the tier pools replacing `RoomFor`/`KindFor` weights, `PriceForTier`; suite `mysterydoor`.
-2. **Look**: tier pips on `DrawMysteryDoor`, `DrawMysteryHint`, `DrawMysteryOnMap`, `DrawHoloMystery`; previews per tier.
-3. **Balance**: bots weigh tier against vectors held; measure clear rate and vectors gained per tier.
+2. **Layouts**: `CellLayout.Tier`, the tier filter in the mystery room's layout pick, 2-3 new tier I and tier III layouts, the Cell Editor TIER chip; suite `celllayouts`.
+3. **Look**: tier pips on `DrawMysteryDoor`, `DrawMysteryHint`, `DrawMysteryOnMap`, `DrawHoloMystery`; previews per tier.
+4. **Balance**: bots weigh tier against vectors held; measure clear rate and vectors gained per tier.
