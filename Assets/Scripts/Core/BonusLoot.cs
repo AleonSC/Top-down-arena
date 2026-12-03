@@ -19,8 +19,8 @@ namespace Arena
 
     public partial class Game
     {
-        /// Host, as rooms are built: each loot slot of a plain room's cells may hold a stash. Returns how many.
-        internal int PlantBonusLoot(IList<ExpansionRoom> boxes)
+        /// Host, as rooms are built: each loot slot of a plain room's cells may hold a stash (`chance`: a tier I mystery room's sure one). Returns how many.
+        internal int PlantBonusLoot(IList<ExpansionRoom> boxes, float? chance = null)
         {
             if (!IsHost || !ExpandingOn || !Expanded.Exists(Expansion.IsGridCore))
                 return 0;
@@ -32,7 +32,7 @@ namespace Arena
             int stashes = 0;
             foreach (var at in CellLayouts.LootSlots(eligible, Expanded))
             {
-                if (roll.Float() >= BonusLoot.Chance)
+                if (roll.Float() >= (chance ?? BonusLoot.Chance))
                     continue;
                 bool vec = roll.Float() < BonusLoot.VectorChance, orb = roll.Float() < BonusLoot.OrbChance;
                 foreach (int owner in LootOwners())  // (a full copy each)

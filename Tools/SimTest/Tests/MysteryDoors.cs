@@ -40,7 +40,7 @@ static partial class Program
         Check(n0 >= 1 && n0 <= 2, "the first roll puts 1-2 sealed doors on the map (" + n0 + ")");
         bool onWall = g.MysteryDoors.All(d => w0.Areas.Any(ar => ar.Contains(d.Pos, 2f)) && !w0.Doors.Any(x => x.Pos.CloserThan(d.Pos, 2f)));
         Check(onWall, "each sits on an existing room's wall, where no door is yet");
-        Check(cg.MysteryDoors.Count == n0 && cg.MysteryDoors.Zip(g.MysteryDoors, (u, v) => u.X == v.X && u.Y == v.Y && u.Price == v.Price).All(x => x), "the friend gets the same doors and prices");
+        Check(cg.MysteryDoors.Count == n0 && cg.MysteryDoors.Zip(g.MysteryDoors, (u, v) => u.X == v.X && u.Y == v.Y && u.Price == v.Price && u.Tier == v.Tier).All(x => x), "the friend gets the same doors, prices and tiers");
         Check(g.MysteryDoors.All(d => d.Price >= 1) && g.MysteryDoors.Select(d => d.Pos).Distinct().Count() == n0, "every door has a price and its own spot");
 
         // Too poor: nothing happens.
@@ -174,27 +174,36 @@ static partial class Program
     {
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;
 
-        // The roll: the three rooms near their weights; what each holds.
-        var rooms = new int[3]; var small = new int[7]; var medium = new int[7]; bool hallsChest = true, quiet = true; int gauntlets = 0, halls = 0;
+        // The roll (tiers, owner Dec 3): the tier near its weights, then the room and what it holds by tier.
+        var tiers = new int[3]; var rooms = new int[3]; var small = new int[8]; var medium = new int[8]; int tierOneBig = 0, gauntletsOff3 = 0, chestsOff2 = 0, empties3 = 0, halls2 = 0, halls3 = 0;
+        bool quiet = true;
         for (int sd = 1; sd <= 6000; sd++)
         {
-            var r = Mystery.RoomFor(sd, 9, 0);
+            var t = Mystery.TierFor(sd, 9, 0);
+            tiers[(int)t]++;
+            var r = Mystery.RoomFor(sd, 9, 0, t);
             rooms[(int)r]++;
-            var k = Mystery.KindFor(sd, 9, 0, r, true);
+            var k = Mystery.KindFor(sd, 9, 0, r, true, t);
+            if (t == MysteryTier.I && r != MysteryRoom.Small) tierOneBig++;
             if (r == MysteryRoom.Small) small[(int)k]++;
-            if (r == MysteryRoom.Medium) medium[(int)k]++;
-            if (r == MysteryRoom.Hallway) { hallsChest &= k == MysteryKind.Chest || k == MysteryKind.Gauntlet; gauntlets += k == MysteryKind.Gauntlet ? 1 : 0; halls++; }
-            var kq = Mystery.KindFor(sd, 9, 0, r, false);
+            if (r == MysteryRoom.Medium && t == MysteryTier.II) medium[(int)k]++;
+            if (r == MysteryRoom.Medium && t == MysteryTier.III && k != MysteryKind.Enemies) empties3++;
+            if (r == MysteryRoom.Hallway && t == MysteryTier.II) { halls2++; chestsOff2 += k != MysteryKind.Chest ? 1 : 0; }
+            if (r == MysteryRoom.Hallway && t == MysteryTier.III) { halls3++; gauntletsOff3 += k != MysteryKind.Gauntlet ? 1 : 0; }
+            var kq = Mystery.KindFor(sd, 9, 0, r, false, t);
             quiet &= r == MysteryRoom.Small ? kq == k : kq != MysteryKind.Enemies;
         }
-        Check(rooms.All(c => c > 1500), "small, medium and hallway rooms all turn up (" + string.Join(" ", rooms) + ")");
-        Check(small[(int)MysteryKind.Enemies] > 15 * small[(int)MysteryKind.Shop] && small[(int)MysteryKind.Empty] == 0 && small[(int)MysteryKind.Shop] > 0 && small[(int)MysteryKind.BlackMarket] == 0 && small[(int)MysteryKind.Arms] > 0 && small[(int)MysteryKind.Medic] > 0 && small[(int)MysteryKind.Chest] == 0,
-            "a small room is mostly enemies, never empty, rarely a shop, an Arms Dealer or a Medic, never the retired Black Market (" + string.Join(" ", small) + ")");
-        Check(medium[(int)MysteryKind.Enemies] > 2 * medium[(int)MysteryKind.Empty] && medium[(int)MysteryKind.Empty] > 0 && medium[(int)MysteryKind.Shop] + medium[(int)MysteryKind.BlackMarket] + medium[(int)MysteryKind.Medic] + medium[(int)MysteryKind.Chest] == 0,
-            "a medium room is mostly enemies, rarely empty, never a shop (" + string.Join(" ", medium) + ")");
-        Check(hallsChest && gauntlets > halls / 4 && gauntlets < halls * 3 / 5, "a hallway holds a chest or is a Relic Gauntlet, about " + Mystery.GauntletChance + "% of the time (" + gauntlets + " of " + halls + ")");
+        Check(tiers[0] > 2400 && tiers[0] < 3000 && tiers[1] > 1800 && tiers[1] < 2400 && tiers[2] > 900 && tiers[2] < 1500, "tiers roll near 45 / 35 / 20 (" + string.Join(" ", tiers) + ")");
+        Check(Mystery.TierFor(31, 9, 2) == Mystery.TierFor(31, 9, 2), "a door's tier is seeded");
+        Check(Mystery.PriceForTier(MysteryTier.I) == 8 && Mystery.PriceForTier(MysteryTier.II) == 16 && Mystery.PriceForTier(MysteryTier.III) == 26, "a door costs by its tier: 8, 16, 26");
+        Check(tierOneBig == 0 && rooms.All(c => c > 600), "tier I is always a small room; medium rooms and hallways come from II and III (" + string.Join(" ", rooms) + ")");
+        Check(small[(int)MysteryKind.Enemies] > 15 * small[(int)MysteryKind.Shop] && small[(int)MysteryKind.Empty] == 0 && small[(int)MysteryKind.Shop] > 0 && small[(int)MysteryKind.BlackMarket] == 0 && small[(int)MysteryKind.Arms] > 0 && small[(int)MysteryKind.Medic] > 0 && small[(int)MysteryKind.Chest] == 0 && small[(int)MysteryKind.Gauntlet] == 0,
+            "a tier I room is mostly a pack, never empty, rarely a shop, an Arms Dealer or a Medic (vendors only here), never the retired Black Market (" + string.Join(" ", small) + ")");
+        Check(medium[(int)MysteryKind.Enemies] > 2 * medium[(int)MysteryKind.Empty] && medium[(int)MysteryKind.Empty] > 0 && medium[(int)MysteryKind.Shop] + medium[(int)MysteryKind.Arms] + medium[(int)MysteryKind.Medic] + medium[(int)MysteryKind.Chest] == 0,
+            "a tier II medium room is mostly enemies, rarely empty, never a vendor (" + string.Join(" ", medium) + ")");
+        Check(halls2 > 0 && chestsOff2 == 0 && halls3 > 0 && gauntletsOff3 == 0 && empties3 == 0, "a tier II hallway holds a chest, a tier III one is the Relic Gauntlet, a tier III medium room always holds enemies");
         Check(quiet, "round a boss no medium room holds enemies, but a small room keeps its pack");
-        Check(Mystery.AmbushCount(5) == 5 && Mystery.AmbushCount(100) == Mystery.AmbushMax && Mystery.AmbushCount(5, MysteryRoom.Small) == Mystery.SmallPack && Mystery.SmallPack == 25, "enemies grow with the waves; a small room is a pack of 25");
+        Check(Mystery.AmbushCount(5) == 5 && Mystery.AmbushCount(100) == Mystery.AmbushMax && Mystery.AmbushCount(5, MysteryRoom.Small) == Mystery.SmallPack && Mystery.SmallPack == 15, "enemies grow with the waves; a small room is a pack of 15");
         Check(Mystery.PiecesOf(MysteryRoom.Small).All(pc => pc == PieceShape.Mono) && Mystery.PiecesOf(MysteryRoom.Hallway).All(pc => pc == PieceShape.TriI || pc == PieceShape.TetI), "a small room is one cell, a hallway a straight line of cells");
 
         string why = null;
@@ -220,6 +229,7 @@ static partial class Program
 
         // Puts a door of this room and kind on the map (the first spot that fits) and opens it. Returns the rooms it built and the door.
         MysteryDoor lastDoor = default(MysteryDoor);
+        var openTier = MysteryTier.II;  // (the tier the next door opened carries)
         Func<PieceShape, MysteryKind, List<ExpansionRoom>> open = (piece, kind) =>
         {
             typeof(Game).GetMethod("ResetMysteryDoors", flags).Invoke(g, null);
@@ -229,6 +239,7 @@ static partial class Program
                 var args = new object[] { o, null, null };
                 if (!(bool)typeof(Game).GetMethod("MysteryDoorOf", flags).Invoke(g, args)) continue;
                 var d = (MysteryDoor)args[1];
+                d.Tier = openTier;
                 g.MysteryDoors.Add(d);
                 ((List<SurpriseOption>)typeof(Game).GetField("mysteryPlans", flags).GetValue(g)).Add(o);
                 ((List<V2>)typeof(Game).GetField("mysteryBehind", flags).GetValue(g)).Add((V2)args[2]);
@@ -344,6 +355,32 @@ static partial class Program
         BonusLoot.Chance = lootChance;
         Check(lootSlots >= 2 && stashes == lootSlots && g.Coins.Count - coins0 >= lootSlots * 3 && g.Coins.Values.Skip(coins0).All(c => empty.Any(r => c.Pos.X > r.X && c.Pos.X < r.X1 && c.Pos.Y > r.Y && c.Pos.Y < r.Y1)),
             "bonus loot: every loot slot of a plain room holds a stash of coins in the room (" + stashes + " stashes, " + (g.Coins.Count - coins0) + " coins)");
+
+        // Tiers (owner Dec 3): a tier III enemy room has a group at every sleeper slot, two elites and a sure chest (Upgrade or rarer).
+        openTier = MysteryTier.III;
+        g.State = MatchState.Intermission;
+        g.Enemies.Clear();
+        int nodes3 = g.Nodes.Count;
+        var big = open(PieceShape.TetO, MysteryKind.Enemies);
+        var bigIn = g.Enemies.Values.Where(e => big.Any(r => e.Pos.X >= r.X - 20 && e.Pos.X <= r.X1 + 20 && e.Pos.Y >= r.Y - 20 && e.Pos.Y <= r.Y1 + 20)).ToList();
+        int bigSlots = CellLayouts.SleeperSlots(big, g.Expanded).Count;
+        var newChests = g.Nodes.Skip(nodes3).Where(nd => nd.Kind == NodeKind.Chest).ToList();
+        Check(big.Count == 1 && bigIn.Count(e => e.Elite) == Mystery.TierThreeElites && bigIn.All(e => e.Dormant) && bigIn.Count >= bigSlots * DormantGroups.GroupSize(g.Wave),
+            "a tier III room: a group at each of its " + bigSlots + " slots (" + bigIn.Count + " asleep), " + Mystery.TierThreeElites + " of them elites");
+        Check(newChests.Count >= 1, "and a sure chest (" + newChests.Count + ")");
+        var rg3 = new DetRandom(5);
+        var kinds3 = Enumerable.Range(0, 400).Select(_ => Mystery.TierThreeChest(rg3)).ToList();
+        Check(kinds3.All(k => k == ChestKind.Upgrade || k == ChestKind.Relic) && kinds3.Contains(ChestKind.Relic) && kinds3.Count(k => k == ChestKind.Upgrade) > kinds3.Count / 2, "a tier III chest is an Upgrade chest, now and then a Relic one");
+        Check(lastDoor.Tier == MysteryTier.III && cg.MysteryDoors.Count == 0, "the opened door is gone for the friend too");
+
+        // A tier I room always leaves a bonus loot stash, even when the slots' roll misses.
+        openTier = MysteryTier.I;
+        BonusLoot.Chance = 0f;
+        g.Enemies.Clear();
+        coins0 = g.Coins.Count;
+        var one = open(PieceShape.Mono, MysteryKind.Enemies);
+        BonusLoot.Chance = lootChance;
+        Check(one.Count == 1 && g.Coins.Count > coins0, "a tier I room always holds a bonus loot stash (" + (g.Coins.Count - coins0) + " coins)");
     }
 }
 
