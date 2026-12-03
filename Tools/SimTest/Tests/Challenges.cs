@@ -159,6 +159,16 @@ static partial class Program
         Run(s, dt, 3f, null, hold);
         bool noScrap = g.MyLoot != null && me.Vectors == vecs && g.ChallengePhase == RoomPhase.Won;
         Check(cardEach && noScrap, "a won room drops a \"?\" card for each who took part (no room kit outside the Expanding arena); it waits to be taken, can't be scrapped, and the room waits for it");
+        // F pressed the moment the friend lands on their card, before the host has their new position: the host refuses,
+        // and the card comes back on the client's screen (it used to vanish there for good).
+        var fc = cg.Loots.Values.First(l => l.Kind == LootKind.Prize && l.Owner == 2);
+        friendAt = fc.Pos;
+        hold();
+        cg.ResolveLoot(true);
+        Run(s, dt, 0.3f, null, hold);
+        bool hidden = cg.MyLoot == null && g.Loots.Values.Any(l => l.Owner == 2);
+        Run(s, dt, Game.LootSentHide + 0.5f, () => cg.MyLoot != null, hold);
+        Check(hidden && cg.MyLoot != null && friend.PrizePicks == 0, "a take the host refuses (the client's position not there yet) brings the card back on the client, to take again");
         V2 gateAt = g.PortalPos;
         Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) takeCards(); });
         bool prize = me.OfferPrize && me.Offer != null && me.Offer.All(u => Upgrades.All[u].Rarity >= Rarity.Rare)

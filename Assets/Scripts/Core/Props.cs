@@ -947,10 +947,13 @@ namespace Arena
             w.Write(take);
             session.SendToHost(Proto.End(w));
             Loots.Remove(l.Id);  // gone from your screen now; the host confirms in the next snapshot
-            lootSent.Add(l.Id);
+            lootSent[l.Id] = AnimT;
         }
 
-        readonly HashSet<int> lootSent = new HashSet<int>();  // client: items you've dealt with (not shown again while the host catches up)
+        /// Client: items you've dealt with -> AnimT when sent; not shown again while the host catches up. After LootSentHide the
+        /// host's word goes: an item it still has (it refused: your position hadn't reached it yet) comes back, to take again.
+        readonly Dictionary<int, float> lootSent = new Dictionary<int, float>();
+        public const float LootSentHide = 1f;
 
         public void OnLoot(int peer, BinaryReader r)
         {
@@ -1116,8 +1119,13 @@ namespace Arena
             s.Byte(ref kind);
             s.Short(ref item);
             s.Vec(ref pos);
-            if (s.Reading && lootSent.Contains(id))
-                return id;
+            float sentAt;
+            if (s.Reading && lootSent.TryGetValue(id, out sentAt))
+            {
+                if (AnimT - sentAt < LootSentHide && AnimT >= sentAt)
+                    return id;
+                lootSent.Remove(id);  // (still in the host's snapshot: refused, so it's back)
+            }
             if (s.Reading)
             {
                 if (!Loots.TryGetValue(id, out l))
