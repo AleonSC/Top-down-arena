@@ -1148,13 +1148,6 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("WCREPORT") != null || Environment.GetEnvironmentVariable("WCSTEP") != null) set("wcReport", true);  // WCREPORT=1: the full wave report (the card's Wave report key)
       if (Environment.GetEnvironmentVariable("WCSTEP") != null) set("wcStep", int.Parse(Environment.GetEnvironmentVariable("WCSTEP")));  // WCSTEP=0|2: the report's Results or Next wave tab (Next wave needs EXPANDVOTE=<rooms> EXPANDCHIP=1)
       if (Environment.GetEnvironmentVariable("WCMIN") != null) { set("wcMin", true); set("wcMinWas", true); }  // WCMIN=1: minimized to the chip in the top-left corner
-      if (Environment.GetEnvironmentVariable("WCCHESTS") != null) {  // WCCHESTS=<n>: n unopened chests round the map for the report's Chests tab (WCSTEP=3; Docs/RoundFlow.md step 5); WCGOLD=<g> your gold
-        var ckinds = new[] { ChestKind.Upgrade, ChestKind.Gold, ChestKind.Buildable, ChestKind.Piece, ChestKind.Upgrade, ChestKind.Gold };
-        var cspots = new[] { new V2(1750f, 200f), new V2(150f, 1100f), new V2(1700f, 1150f), new V2(-250f, 300f), new V2(900f, -250f), new V2(1850f, 650f) };
-        int cn = int.Parse(Environment.GetEnvironmentVariable("WCCHESTS"));
-        for (int k = 0; k < cn && k < cspots.Length; k++) { var cp = wg.AddProp(PropKind.Chest, cspots[k]); cp.Chest = ckinds[k]; }
-        wg.Me.Vectors = Environment.GetEnvironmentVariable("WCGOLD") != null ? int.Parse(Environment.GetEnvironmentVariable("WCGOLD")) : 112;
-      }
       if (Environment.GetEnvironmentVariable("WCSTATUS") != null) {  // WCSTATUS=pbslr-: each player's status chip in id order (picking, building, shopping, looting, ready, none)
         var wids = new System.Collections.Generic.List<int>(wg.Players.Keys); wids.Sort(); string ws = Environment.GetEnvironmentVariable("WCSTATUS");
         for (int k = 0; k < wids.Count && k < ws.Length; k++) { var wp = wg.Players[wids[k]]; int si = "-pbslr".IndexOf(ws[k]); wp.Break = (BreakStatus)Math.Max(0, si); wp.Ready = ws[k] == 'r'; wp.AutoReady = false; }

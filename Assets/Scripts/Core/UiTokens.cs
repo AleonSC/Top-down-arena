@@ -259,10 +259,9 @@ namespace Arena
             new[] { "build", "open the build map" },
             new[] { "minimize", "fold the Wave cleared box into the bar" },
             new[] { "summary", "open the Wave cleared box again" },
-            new[] { "tab", "dropdown: pick the box's tab (Results, Next wave, Chests)" },
+            new[] { "tab", "dropdown: pick the box's tab (Results, Next wave)" },
             new[] { "tab.results", "the box's Results tab" },
             new[] { "tab.next", "the box's Next wave tab" },
-            new[] { "tab.chests", "the box's Chests tab" },
             new[] { "hudmode", "next HUD mode (corner, on you, hidden)" },
         };
 

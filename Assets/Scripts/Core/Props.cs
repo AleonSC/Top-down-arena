@@ -654,9 +654,38 @@ namespace Arena
 
         // --- The chest and its items ----------------------------------------------------------------
 
-        /// remote: collected from the wave box's Chests tab (RemoteChests.cs): nothing lands at the chest; gold goes straight into each
-        /// wallet and each player's card lands at their own feet.
-        void OpenChest(Prop c, bool remote = false)
+        /// A chest's vector pickups and gadgets burst out onto the floor (ChestBurstMin + up to ChestBurstSpread px out, over ChestDropFly
+        /// seconds) and can't be taken for ChestDropHold seconds, so they lie on the ground instead of going straight into the opener.
+        public const float ChestDropHold = 1f, ChestDropFly = 0.35f, ChestBurstMin = 64f, ChestBurstSpread = 56f;
+
+        /// Host: every vector pickup made since id `firstId` flies out of the chest at `at` (each keeps the way it was dropped).
+        void BurstChestCoins(V2 at, int firstId)
+        {
+            foreach (var c in Coins.Values)
+            {
+                if (c.Id < firstId)
+                    continue;
+                V2 d = c.Pos - at;
+                V2 dir = d.Length > 0.5f ? d / d.Length : V2.FromAngle((float)rng.NextDouble() * MathX.Tau);
+                c.From = at;
+                c.To = ClampToArena(at + dir * (ChestBurstMin + ChestBurstSpread * (float)rng.NextDouble()), 12f);
+                c.Pos = c.Disp = at;
+                c.Hold = ChestDropHold;
+            }
+        }
+
+        /// Host: a gadget flying out of the chest at `at` onto the floor, not to be taken for ChestDropHold seconds.
+        Gadget BurstChestGadget(GadgetId kind, V2 at)
+        {
+            var g = SpawnGadget(kind, at, GadgetTime(kind));
+            g.From = at;
+            g.To = ClampToArena(at + V2.FromAngle((float)GadgetRng.NextDouble() * MathX.Tau) * (ChestBurstMin + ChestBurstSpread * (float)GadgetRng.NextDouble()), 14f);
+            g.FlyT = 0f;
+            g.Hold = ChestDropHold;
+            return g;
+        }
+
+        void OpenChest(Prop c)
         {
             c.Open = true;
             c.OpenT = 0f;
@@ -670,17 +699,15 @@ namespace Arena
             switch (c.Chest)
             {
                 case ChestKind.Gold:  // (retired: folded into Vector, Docs/OneCurrency.md; SpawnChest turns one into a Vector chest)
-                case ChestKind.Vector:  // bursts into vector pickups (they fly to the nearest player) and a ring of small ones, or straight into each stock
-                    if (remote)
-                        foreach (var pl in Players.Values)
-                            AddVectors(pl, VectorChestEach);
-                    else
-                    {
-                        for (int k = 0; k < VectorChestPickups; k++)
-                            DropVectorAt(c.Pos, VectorDropSmall);
-                        DropVectorRing(c.Pos, VectorChestRing + VectorChestRingPerWave * Math.Max(1, Wave));  // (each player's own ring, the old Gold chest's)
-                    }
+                case ChestKind.Vector:  // bursts into vector pickups and a ring of small ones, landing on the floor round it
+                {
+                    int first = nextCoinId;
+                    for (int k = 0; k < VectorChestPickups; k++)
+                        DropVectorAt(c.Pos, VectorDropSmall);
+                    DropVectorRing(c.Pos, VectorChestRing + VectorChestRingPerWave * Math.Max(1, Wave));  // (each player's own ring, the old Gold chest's)
+                    BurstChestCoins(c.Pos, first);
                     break;
+                }
                 case ChestKind.Buildable:  // a build card each (a kind they still have room for), to take or throw away
                 {
                     int n = Players.Count, i = 0;
@@ -688,21 +715,16 @@ namespace Arena
                     {
                         int kind = RollChestBuild(pl);
                         if (kind >= 0)
-                            AddChestLoot(c, pl, i, n, remote, LootKind.Build, kind);
+                            AddChestLoot(c, pl, i, n, LootKind.Build, kind);
                         i++;
                     }
                     break;
                 }
-                case ChestKind.Gadget:  // one gadget on the floor, anyone's (Gadgets.cs); collected remotely, at the first player's feet
-                {
-                    V2 at = c.Pos;
-                    if (remote)
-                        foreach (var pl in Players.Values) { at = pl.Pos; break; }
-                    DropChestGadget(at);
+                case ChestKind.Gadget:  // one gadget bursting out onto the floor, anyone's (Gadgets.cs)
+                    DropChestGadget(c.Pos);
                     break;
-                }
                 case ChestKind.Generic:  // everyone's own roll on the loot table (GenericChest.cs)
-                    OpenGenericChest(c, remote);
+                    OpenGenericChest(c);
                     break;
                 case ChestKind.Piece:  // a piece each (Grid runs), to take or throw away
                 {
@@ -710,7 +732,7 @@ namespace Arena
                         break;
                     int n = Players.Count, i = 0;
                     foreach (var pl in Players.Values)
-                        AddChestLoot(c, pl, i++, n, remote, LootKind.Card, (int)ChestCardFor(pl, seedIdx >= 0 ? seedIdx : c.Id));
+                        AddChestLoot(c, pl, i++, n, LootKind.Card, (int)ChestCardFor(pl, seedIdx >= 0 ? seedIdx : c.Id));
                     break;
                 }
                 default:
@@ -720,7 +742,7 @@ namespace Arena
                     {
                         int u = RollChestLoot(pl);
                         if (u >= 0)
-                            AddChestLoot(c, pl, i, n, remote, LootKind.Upgrade, u);
+                            AddChestLoot(c, pl, i, n, LootKind.Upgrade, u);
                         i++;
                     }
                     break;
@@ -770,11 +792,10 @@ namespace Arena
             }
         }
 
-        /// Host: player pl's item from chest c (the i-th of n), lined up under the chest, or at their own feet when it was collected remotely.
-        void AddChestLoot(Prop c, Player pl, int i, int n, bool remote, LootKind kind, int item)
+        /// Host: player pl's item from chest c (the i-th of n), lined up under the chest.
+        void AddChestLoot(Prop c, Player pl, int i, int n, LootKind kind, int item)
         {
-            V2 at = remote ? ClampToArena(pl.Pos + new V2(0f, 50f), 20f)  // (at their own feet)
-                : ClampToArena(c.Pos + new V2((i - (n - 1) / 2f) * 46f, ChestH / 2f + 34f), 20f);
+            V2 at = ClampToArena(c.Pos + new V2((i - (n - 1) / 2f) * 46f, ChestH / 2f + 34f), 20f);
             var l = new Loot { Id = nextLootId++, Owner = pl.Id, Kind = kind, Upgrade = kind == LootKind.Upgrade ? item : 0, Item = item, Pos = at };
             Loots[l.Id] = l;
         }

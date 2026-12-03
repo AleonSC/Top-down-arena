@@ -25,7 +25,7 @@ static partial class Shot {
       UiDoc.Add(new UiEl { Screen = "wc", Kind = UiElKind.Text, X = 384f, Y = 572f, W = 300f, H = 24f, Text = "{name:upper} · {gold:n0} gold · wave {wave}", Size = 15, Color = "Body" });
       UiDoc.Add(new UiEl { Screen = "wc", Kind = UiElKind.Tag, X = 700f, Y = 574f, W = 70f, H = 20f, Text = "NEW", Color = "Gold" });
       UiDoc.Add(new UiEl { Screen = "wc", Kind = UiElKind.Key, X = 384f, Y = 606f, W = 160f, H = 36f, Text = "READY", Size = 16, Action = "ready", Color = "Gold" });
-      UiDoc.Add(new UiEl { Screen = "wc", Kind = UiElKind.Dropdown, X = 556f, Y = 609f, W = 170f, H = 30f, Choices = "Results|Next wave|Chests", Action = "tab" });
+      UiDoc.Add(new UiEl { Screen = "wc", Kind = UiElKind.Dropdown, X = 556f, Y = 609f, W = 170f, H = 30f, Choices = "Results|Next wave", Action = "tab" });
       UiDoc.Add(new UiEl { Screen = "wc", Kind = UiElKind.Switch, X = 740f, Y = 612f, W = 160f, H = 24f, Text = "Auto-ready", Action = "autoready", Value = "{autoready}" });
       UiDoc.Add(new UiEl { Screen = "wc", Kind = UiElKind.Bar, X = 384f, Y = 658f, W = 516f, H = 8f, Value = "0.6", Color = "Gold" });
     }

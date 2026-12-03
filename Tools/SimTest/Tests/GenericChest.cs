@@ -54,7 +54,7 @@ static partial class Program
         {
             clear();
             var c = g.AddProp(PropKind.Chest, at); c.Chest = ChestKind.Generic;
-            open.Invoke(g, new object[] { c, false });
+            open.Invoke(g, new object[] { c });
             bool ok = g.Players.Values.All(p =>
                 g.Loots.Values.Count(l => l.Owner == p.Id) + g.Gadgets.Values.Count(q => q.Owner == p.Id) + (g.Coins.Values.Any(q => q.Owner == p.Id) ? 1 : 0) == 1);
             if (ok) oneEach++;
@@ -69,7 +69,7 @@ static partial class Program
         clear();
         var me = g.Players[1]; var ally = g.Players[2];
         var box = g.AddProp(PropKind.Chest, at); box.Chest = ChestKind.Generic;
-        Func<Player, GenericDrop, bool> drop = (p, d) => (bool)give.Invoke(g, new object[] { box, p, 0, 1, false, d });
+        Func<Player, GenericDrop, bool> drop = (p, d) => (bool)give.Invoke(g, new object[] { box, p, 0, 1, d });
         Check(drop(me, GenericDrop.Vectors) && g.Coins.Values.Where(q => q.Owner == me.Id).Sum(q => q.Value) == g.GenericVectors && !g.Coins.Values.Any(q => q.Owner == ally.Id),
             "Vectors: " + g.GenericVectors + " vectors of the player's own, nobody else's");
         clear(); box = g.AddProp(PropKind.Chest, at); box.Chest = ChestKind.Generic;

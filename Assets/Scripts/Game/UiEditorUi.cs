@@ -939,7 +939,7 @@ namespace Arena
                 case UiElKind.Text: e.W = 240f; e.H = 24f; e.Text = "You have {vectors} vectors"; e.Size = 14; e.Color = "Body"; break;
                 case UiElKind.Key: e.W = 160f; e.H = 36f; e.Text = "READY"; e.Size = 16; e.Action = "ready"; break;
                 case UiElKind.Switch: e.W = 180f; e.H = 24f; e.Text = "Auto-ready"; e.Action = "autoready"; e.Value = "{autoready}"; break;
-                case UiElKind.Dropdown: e.W = 180f; e.H = 30f; e.Choices = "Results|Next wave|Chests"; e.Action = "tab"; break;
+                case UiElKind.Dropdown: e.W = 180f; e.H = 30f; e.Choices = "Results|Next wave"; e.Action = "tab"; break;
                 case UiElKind.Field: e.W = 180f; e.H = 28f; e.Text = "type here"; e.Size = 13; break;
                 case UiElKind.Bar: e.W = 200f; e.H = 10f; e.Value = "{countdown%}"; e.Color = "Gold"; break;
                 case UiElKind.Tag: e.W = 90f; e.H = 20f; e.Text = "NEW"; e.Color = "Gold"; break;

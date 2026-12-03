@@ -12,6 +12,9 @@ namespace Arena
         public V2 Pos, Disp;
         /// Host only (not sent): how long it has lain still, and whether something drew it in this tick (Coins.cs MergeCoins).
         public float Rest;
+        /// Host only (not sent): a chest's burst (Props.cs BurstChestCoins): flying from From to To, and no one can take it while Hold lasts.
+        public float Hold;
+        public V2 From, To;
         /// Pickups grow with their value, and as they condense (MergeCoins): 1-2, 3-11, 12+ (big: the amber ring), 25+, 60+.
         public float Radius => Value >= 60 ? 14f : Value >= 25 ? 12.5f : Value >= VectorDropBigAt ? 11f : Value <= 2 ? 6f : 8f;
         public const int VectorDropBigAt = 12;
@@ -140,6 +143,13 @@ namespace Arena
                 if (c.Owner != 0 && !Players.ContainsKey(c.Owner))
                 {
                     gone.Add(c.Id);  // its player left
+                    continue;
+                }
+                if (c.Hold > 0f)  // (bursting out of a chest: it lands before anyone can take it)
+                {
+                    c.Hold = Math.Max(0f, c.Hold - dt);
+                    float k = MathX.Clamp01((ChestDropHold - c.Hold) / ChestDropFly);
+                    c.Pos = V2.Lerp(c.From, c.To, 1f - (1f - k) * (1f - k));
                     continue;
                 }
                 Player hover = null;

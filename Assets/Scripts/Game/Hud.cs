@@ -274,7 +274,7 @@ namespace Arena
             if (!tabHeld && game.Running)
                 DrawStashLabels();  // the +10 over a Stash's cache (SurpriseLook.cs)
             if (!tabHeld && game.Running)
-                DrawChestRewardTags();  // "+44 VECTORS" over Vector chests (ChestsTabUi.cs)
+                DrawChestRewardTags();  // "+44 VECTORS" over Vector chests (ChestRewardTags.cs)
             if (!tabHeld && game.Running)
                 DrawDomainHud();  // My Domain's seconds left and stored hits (MyDomainLook.cs)
             if (!tabHeld && game.Running)
