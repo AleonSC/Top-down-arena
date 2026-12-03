@@ -150,7 +150,7 @@ namespace Arena
                     SetGo(i);
             }
             CrtUi.Text(new Rect(scr.x + 16f, scr.yMax - 24f, 200f, 14f), "PICK A GROUP", 10, CrtStyle.Dim, TextAnchor.MiddleLeft, false, calm);
-            CrtUi.Text(new Rect(scr.xMax - 216f, scr.yMax - 24f, 200f, 14f), "ESC CLOSES", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, calm);
+            CrtUi.Text(new Rect(scr.xMax - 216f, scr.yMax - 24f, 200f, 14f), "ESC  CLOSE", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, calm);
         }
 
         /// A group's page: ‹ BACK and its name, then its settings in a list that scrolls inside the screen.
@@ -192,7 +192,7 @@ namespace Arena
                 Ui.Label(new Rect(scr.x + 16f, scr.yMax - 28f, scr.width - 140f, 22f), info, 9, setKeysNotice ? DriveAmber : CrtStyle.Dim, TextAnchor.MiddleLeft, false, true);
             else
                 CrtUi.Text(new Rect(scr.x + 16f, scr.yMax - 24f, 200f, 14f), SettingsGroups[g].ToUpperInvariant(), 10, CrtStyle.Dim, TextAnchor.MiddleLeft, false, calm);
-            CrtUi.Text(new Rect(scr.xMax - 216f, scr.yMax - 24f, 200f, 14f), Keybinds.Listening >= 0 ? "PRESS A KEY · ESC CANCELS" : "ESC: BACK", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, calm);
+            CrtUi.Text(new Rect(scr.xMax - 216f, scr.yMax - 24f, 200f, 14f), Keybinds.Listening >= 0 ? "PRESS A KEY  ·  ESC  CANCEL" : "ESC  BACK", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, calm);
         }
 
         // ---- the rows (in the list's own coordinates; each returns the y under it) ----

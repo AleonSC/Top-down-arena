@@ -193,10 +193,7 @@ namespace Arena
                 Ui.Label(new Rect(card.x, chipY, card.width, 22f), "NOTHING EQUIPPED", 10, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
 
             // Close key.
-            var x = closeKey;
-            Ui.Pill(x, CrtStyle.InspectKey.WithAlpha(0.95f));
-            Ui.Rim(x, CrtStyle.InspectKeyRim, 0.9f);
-            Ui.Label(x, "CLOSE · ESC", 11, CrtStyle.InspectKeyText, TextAnchor.MiddleCenter, true);
+            DkKey(closeKey, "ESC  CLOSE", false, fxReduced, size: 11, minSize: 9, rawSize: true, enabled: false);
             GUI.color = Color.white;
         }
 

@@ -9,6 +9,21 @@ namespace Arena
     /// HudTab.cs (Tab menu), HudBossBars.cs (boss bars), HudPicker.cs (upgrade picker), HudSummary.cs (end of run).
     public partial class ArenaApp
     {
+        KeyCode tabHintKey = KeyCode.None;
+        string tabHintText;
+
+        /// The HUD's TAB hint, naming the key the HUD mode is bound to (rebuilt only when it's rebound).
+        string TabHintText()
+        {
+            var k = Keybinds.Get(KeyAction.ToggleHud);
+            if (tabHintText == null || k != tabHintKey)
+            {
+                tabHintKey = k;
+                tabHintText = "Hold TAB  ·  run stats & build      " + Keybinds.KeyName(k).ToUpperInvariant() + "  ·  HUD mode";
+            }
+            return tabHintText;
+        }
+
         /// The ability bar's key labels: your Keybinds (Settings), upper case.
         static string[] SlotKeys => Keybinds.SlotLabels;
 
@@ -48,7 +63,7 @@ namespace Arena
                 {
                     var hint = HudHintPill;
                     Ui.Pill(hint, new Color(0f, 0f, 0f, 0.35f * tabHintA));
-                    Ui.Label(hint, "Hold TAB  ·  run stats & build      H  ·  HUD mode", 11, new Color(1f, 1f, 1f, 0.55f * tabHintA), TextAnchor.MiddleCenter, true);
+                    Ui.Label(hint, TabHintText(), 11, new Color(1f, 1f, 1f, 0.55f * tabHintA), TextAnchor.MiddleCenter, true);
                 };
             }
             DrawJuiceHud();  // damage numbers and a boss's entrance card, under the rest of the HUD (Juice.cs)

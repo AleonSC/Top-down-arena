@@ -296,7 +296,7 @@ namespace Arena
             string foot = wikiInDock && wikiPage == null && wikiShelf == 0 && wikiQuery.Length == 0 ? "HOLD I TO PICK" : wikiPage == null ? count + (count == 1 ? " RESULT" : " RESULTS") + (wide && count > 0 ? " · ARROWS MOVE · TAB CATEGORY · ENTER OPENS" : " · TAB CATEGORY")
                 : Wiki.KindName(wikiPage.Kind).ToUpperInvariant();
             CrtUi.Text(new Rect(scr.x + 18f, scr.yMax - 26f, scr.width / 2f, 18f), foot, 10, CrtStyle.Dim, TextAnchor.MiddleLeft, false, true);
-            CrtUi.Text(new Rect(scr.center.x, scr.yMax - 26f, scr.width / 2f - 18f, 18f), wikiPage != null ? "ESC BACK" : wikiInDock ? "I CLOSES" : "ESC CLOSES", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, true);
+            CrtUi.Text(new Rect(scr.center.x, scr.yMax - 26f, scr.width / 2f - 18f, 18f), wikiPage != null ? "ESC  BACK" : wikiInDock ? Keybinds.KeyName(Keybinds.Get(KeyAction.Wiki)).ToUpperInvariant() + "  CLOSE" : "ESC  CLOSE", 10, CrtStyle.Dim, TextAnchor.MiddleRight, false, true);
             CrtUi.End(scr, now, calm);
         }
 

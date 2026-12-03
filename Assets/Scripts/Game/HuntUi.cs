@@ -19,16 +19,6 @@ namespace Arena
             CrtKit.Frame(r, 1f, c);  // (snapped to whole pixels)
         }
 
-        /// A small outlined status tag ("WON x2", "OPEN", ...), right-aligned to xRight. Returns its width.
-        static void HuntChip(float xRight, float cy, string text, Color c)
-        {
-            float tw = LobbyKit.SpacedWidth(text, 10, 1f) + 10f;
-            var r = new Rect(xRight - tw, cy - 8f, tw, 16f);
-            Ui.Fill(r, c.WithAlpha(0.12f));
-            HuntBox(r, c.WithAlpha(0.55f));
-            LobbyKit.Spaced(r, text, 10, c, TextAnchor.MiddleCenter, 1f);
-        }
-
         void DrawHuntPicker(Rect r, float t) => DrawModePage(r, t, HuntPage());
 
         /// The page (ModePageUi.cs): the ten bosses, click an open hunt to pick it (the host), the picked or hovered one in the scope.

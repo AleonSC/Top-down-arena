@@ -64,7 +64,7 @@ namespace Arena
 
             string chip = BossCardChip(code);
             float cw = 22f + chip.Length * 7.2f;
-            DrawCrtChip(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, selected);
+            DkTag(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, 10, selected);
             var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
             DrawCrtTile(tile, rc, selected);
             if (BossCards.IsKit(code))
@@ -115,7 +115,7 @@ namespace Arena
             DrawCrtCardFrame(r, rc, false, false, false, now);
             const string chip = "ROLLING";
             float cw = 22f + chip.Length * 7.2f;
-            DrawCrtChip(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, false);
+            DkTag(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, 10, false);
             var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
             DrawCrtTile(tile, rc, false);
 

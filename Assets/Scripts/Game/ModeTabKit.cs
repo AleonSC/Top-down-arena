@@ -40,7 +40,7 @@ namespace Arena
             if (!known && !portrait)
                 CrtUi.Text(new Rect(c.x + 30f, c.y, 36f, c.height), "?", 26, CrtStyle.Dim.WithAlpha(top ? 0.9f : 0.6f), TextAnchor.MiddleCenter, true, FxCalm);
             if (chipW > 0f)
-                HuntChip(c.xMax - 8f, c.center.y, chip, chipCol);
+                DkTag(DkTagAt(c.xMax - 8f, c.center.y, chip, 10, 16f), chip, chipCol, 10);
         }
 
         /// A row's portrait: the model in the square left of its name (inside BeginUiGl).

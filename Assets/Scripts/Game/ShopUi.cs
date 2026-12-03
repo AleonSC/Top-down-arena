@@ -9,6 +9,20 @@ namespace Arena
     /// or the arrow keys) to bring it to the middle, click the one in the middle to buy it.
     public partial class ArenaApp
     {
+        /// A card's kind ribbon (the shop's and the level-up picker's cards): a pill in its colour, dark text.
+        static void DrawCardRibbon(Rect ribbon, string text, Color fill)
+        {
+            Ui.Pill(ribbon, fill);
+            Ui.Label(ribbon, text, 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
+        }
+
+        /// A card's icon tile: a glow round it (brighter while selected) and a dark fill of its colour.
+        static void DrawCardTile(Rect tile, Color rc, bool selected, float glow)
+        {
+            Ui.Pill(new Rect(tile.x - glow, tile.y - glow, tile.width + 2f * glow, tile.height + 2f * glow), rc.WithAlpha(selected ? 0.35f : 0.18f));
+            Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
+        }
+
         int shopSel = -1;          // carousel item in the middle: a shelf card (0..count-1), then the services
         readonly List<int> shopWheelOrder = new List<int>();
         readonly FarFromTurnFirst shopFarFirst = new FarFromTurnFirst();
@@ -139,7 +153,7 @@ namespace Arena
             else
             {
                 // Tabs: back to the categories, or switch to the other one.
-                if (DkKey(new Rect(W / 2f - 250f, tabY, 92f, 26f), "< BACK", false, 12) && !popup)
+                if (DkKey(new Rect(W / 2f - 250f, tabY, 92f, 26f), "‹ BACK", false, 12) && !popup)
                     shopCat = -1;
                 bool onFirst = shopCat == 0;
                 if (LobbyKit.QuietTab(new Rect(W / 2f - 150f, tabY, 148f, 26f), firstTab, onFirst, !popup && split > 0) && !onFirst)
@@ -358,8 +372,7 @@ namespace Arena
 
                 // The heading: a ribbon, the name, what's inside.
                 var ribbon = new Rect(r.center.x - 44f, r.y + 16f, 88f, 20f);
-                Ui.Pill(ribbon, ac.WithAlpha(0.85f));
-                Ui.Label(ribbon, "Category", 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
+                DrawCardRibbon(ribbon, "Category", ac.WithAlpha(0.85f));
                 string name = c == 1 ? "SERVICES" : shopAtArms ? "WEAPON MODS" : market ? "BUILDABLES" : "UPGRADES";
                 DkTitle(new Rect(r.x, r.y + 44f + lift, r.width, 44f), name, 32, ac, TextAnchor.MiddleCenter);
                 int bought = 0;
@@ -486,11 +499,9 @@ namespace Arena
             Ui.Fill(r, new Color(0.01f, 0.07f, 0.07f, 0.55f));
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.5f) : rc.WithAlpha(0.45f));
             var ribbon = new Rect(r.center.x - 40f, r.y + 12f, 80f, 20f);
-            Ui.Pill(ribbon, rc.WithAlpha(0.85f * dim));
-            Ui.Label(ribbon, kind == 0 ? "Teleport" : kind == (int)BuildKind.Turret ? "Sentry" : "Trap", 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
+            DrawCardRibbon(ribbon, kind == 0 ? "Teleport" : kind == (int)BuildKind.Turret ? "Sentry" : "Trap", rc.WithAlpha(0.85f * dim));
             var tile = new Rect(r.center.x - 40f, r.y + 42f, 80f, 80f);
-            Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(selected ? 0.35f : 0.18f));
-            Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
+            DrawCardTile(tile, rc, selected, 3f);
             DrawBuildGlyph((BuildKind)kind, new Rect(tile.x, tile.y + (selected ? 2f * Mathf.Sin(t * 3f) : 0f), tile.width, tile.height), dim);
             Ui.Label(new Rect(r.x + 8f, r.y + 130f, r.width - 16f, 26f), Market.Names[kind], 18, new Color(1f, 1f, 1f, dim), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(r.x + 36f, r.y + 160f, r.width - 72f, 1f), rc.WithAlpha(0.4f));
@@ -555,11 +566,9 @@ namespace Arena
             string rarity = Upgrades.TagOf(u);
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.center.x - rw / 2f, r.y + 12f, rw, 20f);
-            Ui.Pill(ribbon, rc.WithAlpha(0.85f * dim));
-            Ui.Label(ribbon, rarity, 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
+            DrawCardRibbon(ribbon, rarity, rc.WithAlpha(0.85f * dim));
             var tile = new Rect(r.center.x - 40f, r.y + 42f, 80f, 80f);
-            Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(selected ? 0.35f : 0.18f));
-            Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
+            DrawCardTile(tile, rc, selected, 3f);
             Ui.Icon(new Rect(tile.x + 10f, tile.y + 10f + (selected ? 2f * Mathf.Sin(t * 3f) : 0f), 60f, 60f), PixelArt.ForUpgrade(u), dim);
             Ui.Label(new Rect(r.x + 8f, r.y + 130f, r.width - 16f, 26f), u.Name, u.Name.Length > 16 ? 15 : 18, new Color(1f, 1f, 1f, dim), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(r.x + 36f, r.y + 160f, r.width - 72f, 1f), rc.WithAlpha(0.4f));
@@ -601,11 +610,9 @@ namespace Arena
                 Ui.Fill(r, CrtStyle.FeatherShade.WithAlpha(0.5f));
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.55f) : rc.WithAlpha(0.5f * dim + 0.1f));
             var ribbon = new Rect(r.center.x - 48f, r.y + 12f, 96f, 20f);
-            Ui.Pill(ribbon, ak.WithAlpha(0.85f * dim));
-            Ui.Label(ribbon, "Weapon mod", 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
+            DrawCardRibbon(ribbon, "Weapon mod", ak.WithAlpha(0.85f * dim));
             var tile = new Rect(r.center.x - 40f, r.y + 42f, 80f, 80f);
-            Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(selected ? 0.35f : 0.18f));
-            Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
+            DrawCardTile(tile, rc, selected, 3f);
             Ui.Icon(new Rect(tile.x + 10f, tile.y + 10f + (selected ? 2f * Mathf.Sin(t * 3f) : 0f), 60f, 60f), PixelArt.ForUpgrade(u), dim);
             // The stacks you hold: a square each, filled.
             for (int s = 0; s < u.MaxStacks; s++)
@@ -682,11 +689,9 @@ namespace Arena
             Ui.Fill(r, new Color(0.1f, 0.08f, 0.02f, 0.55f));
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.5f) : rc.WithAlpha(0.45f));
             var ribbon = new Rect(r.center.x - 40f, r.y + 12f, 80f, 20f);
-            Ui.Pill(ribbon, rc.WithAlpha(0.85f * dim));
-            Ui.Label(ribbon, "Service", 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
+            DrawCardRibbon(ribbon, "Service", rc.WithAlpha(0.85f * dim));
             var tile = new Rect(r.center.x - 40f, r.y + 42f, 80f, 80f);
-            Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(selected ? 0.35f : 0.18f));
-            Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
+            DrawCardTile(tile, rc, selected, 3f);
             Ui.Icon(new Rect(tile.x + 10f, tile.y + 10f + (selected ? 2f * Mathf.Sin(t * 3f) : 0f), 60f, 60f), PixelArt.Get(ServiceIcons[k]), used ? 0.4f : dim);
             Ui.Label(new Rect(r.x + 8f, r.y + 130f, r.width - 16f, 26f), ServiceNames[k], 18, new Color(1f, 1f, 1f, used ? 0.45f : dim), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(r.x + 36f, r.y + 160f, r.width - 72f, 1f), rc.WithAlpha(0.4f));

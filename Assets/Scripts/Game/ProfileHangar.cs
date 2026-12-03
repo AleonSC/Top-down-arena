@@ -162,7 +162,7 @@ namespace Arena
             LobbyKit.Fit(new Rect(r.x + 8f, r.y + 68f, r.width - 16f, 20f), name, 13, 9, tc, TextAnchor.MiddleLeft, true, false);
             var status = new Rect(r.x + 8f, r.y + 90f, r.width - 16f, 16f);
             if (on)
-                HuntChip(r.xMax - 8f, status.center.y, "EQUIPPED", acc);
+                DkTag(DkTagAt(r.xMax - 8f, status.center.y, "EQUIPPED", 10, 16f), "EQUIPPED", acc, 10);
             else if (!ok)
             {
                 Ui.Icon(new Rect(status.x, status.y + 2f, 12f, 12f), PixelArt.Get("ui_lock"), CrtStyle.Dim);

@@ -317,16 +317,6 @@ namespace Arena
             CrtKit.Frame(r, 1f, CrtStyle.Ink.WithAlpha(0.35f));
         }
 
-        /// A small tag at the right of a row (EDITED, DELETE, NEW).
-        static void CedTag(Rect row, string text, Color c)
-        {
-            float w = Ui.TextWidth(text, 8, true) + 8f;
-            var r = new Rect(row.xMax - w - 4f, row.y + (row.height - 12f) / 2f, w, 12f);
-            Ui.Fill(r, c.WithAlpha(0.12f));
-            CrtKit.Frame(r, 1f, c.WithAlpha(0.7f));
-            Ui.Label(r, text, 8, c, TextAnchor.MiddleCenter, true);
-        }
-
         void CedPickLayout(int index, int mine)
         {
             cedIndex = index;
@@ -414,8 +404,8 @@ namespace Arena
                     CedPickLayout(mine ? cedIndex : idx, mine ? idx : -1);
                 CedThumb(new Rect(row.x + 3f, row.y + 2f, h - 4f, h - 4f), lay);
                 Ui.Label(new Rect(row.x + h + 4f, row.y, row.width - h - 50f, h), lay.Name, 10, on ? Color.white : mine ? CrtStyle.Head : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-                if (marked) CedTag(row, "DELETE", CrtStyle.Danger);
-                else if (edited) CedTag(row, "EDITED", CrtStyle.Gold);
+                if (marked) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "DELETE", 8, 12f), "DELETE", CrtStyle.Danger, 8);
+                else if (edited) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "EDITED", 8, 12f), "EDITED", CrtStyle.Gold, 8);
             }
 
             // NEW (a blank template), DUPLICATE (this layout as a template), DELETE (mark a built-in one for deletion, or drop your template)

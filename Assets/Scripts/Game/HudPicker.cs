@@ -460,17 +460,6 @@ namespace Arena
             Ui.Fill(new Rect(r.xMax - 2f, r.y, 2f, r.height), new Color(60f / 255f, 240f / 255f, 1f, 0.35f));
         }
 
-        /// A small key-like label (the rarity): outlined and faintly lit, inverse video on the picked card.
-        void DrawCrtChip(Rect r, string text, Color c, bool inverse)
-        {
-            Ui.Fill(r, inverse ? c : c.WithAlpha(0.08f));
-            CrtKit.Frame(r, 1f, c);
-            if (inverse)
-                Ui.Label(r, text, 10, CrtStyle.Bg, TextAnchor.MiddleCenter, true);
-            else
-                CrtUi.Text(r, text, 10, c, TextAnchor.MiddleCenter, true, fxReduced);
-        }
-
         /// The outlined, faintly lit square an icon sits in (the icon itself keeps its colours).
         void DrawCrtTile(Rect r, Color c, bool selected)
         {
@@ -639,7 +628,7 @@ namespace Arena
             string rarity = Upgrades.TagOf(u);
             float rw = 22f + rarity.Length * 7.2f;
             var chipR = new Rect(r.center.x - rw / 2f, r.y + 14f, rw, 20f);
-            DrawCrtChip(chipR, rarity, rc, selected);
+            DkTag(chipR, rarity, rc, 10, selected);
             var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
             DrawCrtTile(tile, rc, selected);  // the icon keeps its own colours
             Ui.Icon(new Rect(tile.center.x - 38f, tile.center.y - 38f, 76f, 76f), PixelArt.ForUpgrade(u));
@@ -756,7 +745,7 @@ namespace Arena
                 if (selected && pickParts != null)  // (a strip would cover the text on these small cards: one green line instead)
                     Ui.Label(new Rect(r.x + 10f, r.yMax - 22f, r.width - 20f, 16f), pickParts[0], 10, CrtStyle.Good, TextAnchor.MiddleRight, true);
                 else
-                    Ui.Label(new Rect(r.x, r.yMax - 22f, r.width - 12f, 16f), selected ? "SELECTED" : "[" + (index + 1) + "]", 11,
+                    Ui.Label(new Rect(r.x, r.yMax - 22f, r.width - 12f, 16f), selected ? "SELECTED" : "PRESS " + (index + 1), 11,
                         selected ? rc : new Color(1, 1, 1, 0.45f), TextAnchor.MiddleRight, true);
                 return;
             }
@@ -764,12 +753,10 @@ namespace Arena
             string rarity = Upgrades.TagOf(u);
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.x + r.width / 2f - rw / 2f, r.y + 12f, rw, 20f);
-            Ui.Pill(ribbon, rc.WithAlpha(0.85f));
-            Ui.Label(ribbon, rarity, 10, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
+            DrawCardRibbon(ribbon, rarity, rc.WithAlpha(0.85f));
             // Icon in a framed, glowing tile.
             var tile = new Rect(r.x + r.width / 2f - 46f, r.y + 42f, 92f, 92f);
-            Ui.Pill(new Rect(tile.x - 4f, tile.y - 4f, tile.width + 8f, tile.height + 8f), rc.WithAlpha(selected ? 0.35f : 0.18f));
-            Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
+            DrawCardTile(tile, rc, selected, 4f);
             Ui.Icon(new Rect(tile.x + 10f, tile.y + 10f + bob, 72f, 72f), icon);
             Ui.Glitch(new Rect(r.x + 10f, r.y + 144f, r.width - 20f, 28f), u.Name, 21, Color.white, TextAnchor.MiddleCenter);
             Ui.Fill(new Rect(r.x + 40f, r.y + 176f, r.width - 80f, 1f), rc.WithAlpha(0.35f));
@@ -787,8 +774,7 @@ namespace Arena
             if (note.Length > 0)
                 Ui.Label(new Rect(r.x, r.yMax - 50f, r.width, 16f), note, 11, new Color(1, 1, 1, 0.55f), TextAnchor.MiddleCenter, true);
             var key = new Rect(r.x + r.width / 2f - 50f, r.yMax - 30f, 100f, 20f);
-            Ui.Pill(key, selected ? rc.WithAlpha(0.85f) : new Color(1f, 1f, 1f, 0.08f));
-            Ui.Label(key, selected ? "SELECTED" : "PRESS " + (index + 1), 10, selected ? CrtStyle.PanelShade : new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter, true);
+            DkKey(key, selected ? "SELECTED" : "PRESS " + (index + 1), selected, fxReduced, size: 10, minSize: 9, rawSize: true, accent: rc, isStatic: true);
         }
 
         /// The small line on a card: where a new ability goes, a role restriction, or how many you have.

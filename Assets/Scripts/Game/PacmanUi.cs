@@ -210,7 +210,7 @@ namespace Arena
             float ly = oy + PacmanGame.H * T + 8f;
             for (int i = 0; i < g.Lives && i < 6; i++)   // the chompers in reserve
                 Ui.Dot(new Rect(ox + 6f + i * 24f, ly, 18f, 18f), new Color(1f, 0.9f, 0.1f));
-            Ui.Label(new Rect(ox + 200f, ly - 2f, PacmanGame.W * T - 200f, 22f), g.State == PacState.Over ? "Enter: play again   ·   Esc: leave" : "Arrows / WASD steer   ·   Esc pause", 13, new Color(0.55f, 0.6f, 0.8f), TextAnchor.MiddleRight);
+            Ui.Label(new Rect(ox + 200f, ly - 2f, PacmanGame.W * T - 200f, 22f), g.State == PacState.Over ? "ENTER  PLAY AGAIN   ·   ESC  LEAVE" : "ARROWS / WASD  STEER   ·   ESC  PAUSE", 13, new Color(0.55f, 0.6f, 0.8f), TextAnchor.MiddleRight);
             // the message under the ghost house
             float mx = ox + 14f * T, my = oy + 17f * T + T / 2f;
             if (g.State == PacState.Ready)
@@ -224,7 +224,7 @@ namespace Arena
             {
                 Ui.Fill(new Rect(0, 0, W, H), CrtStyle.DeepShade.WithAlpha(0.72f));
                 Ui.Label(new Rect(W / 2f - 200f, H / 2f - 40f, 400f, 40f), "PAUSED", 34, new Color(1f, 0.9f, 0.1f), TextAnchor.MiddleCenter, true);
-                Ui.Label(new Rect(W / 2f - 200f, H / 2f + 6f, 400f, 24f), "Esc: resume   ·   Q: leave the game", 16, white, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(W / 2f - 200f, H / 2f + 6f, 400f, 24f), "ESC  RESUME   ·   Q  LEAVE THE GAME", 16, white, TextAnchor.MiddleCenter);
             }
         }
 

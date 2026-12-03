@@ -163,9 +163,6 @@ namespace Arena
         public static readonly Color InspectTint = new Color(0.03f, 0.04f, 0.12f);      // the tint over its background
         public static readonly Color InspectWell = new Color(0.04f, 0.05f, 0.13f);      // the XP track and the equipped chips
         public static readonly Color InspectChipText = new Color(0.86f, 0.9f, 1f);
-        public static readonly Color InspectKey = new Color(0.11f, 0.15f, 0.31f);       // the close key: fill, rim, text
-        public static readonly Color InspectKeyRim = new Color(0.29f, 0.36f, 0.65f);
-        public static readonly Color InspectKeyText = new Color(0.9f, 0.94f, 1f);
         // The Hangout (HangoutUi): the tab swap's glitch, and the Practice window
         public static readonly Color SwapRed = new Color(1f, 0.25f, 0.35f);             // the colour split's red and blue copies
         public static readonly Color SwapBlue = new Color(0.3f, 0.55f, 1f);

@@ -211,7 +211,7 @@ namespace Arena
             }
             string line = kit.Kind == RoomKind.Floor ? FloorBlurb(kit.Floor) : "A shop room: the shop opens in the break after each boss; spend your vectors there.";
             Ui.Label(new Rect(0, map.yMax + 10f, W, 22f), hover >= 0 ? "Click to turn this room into: " + kit.Name + ".  " + line : line, 14, hover >= 0 ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleCenter, true);
-            if (DkKey(new Rect(W / 2f - 120f, map.yMax + 44f, 240f, 34f), "BACK", false, calm, size: 20, rawSize: true))
+            if (DkKey(new Rect(W / 2f - 120f, map.yMax + 44f, 240f, 34f), "‹ BACK", false, calm, size: 20, rawSize: true))
                 expModify = false;
             CrtUi.End(win, t, calm);
         }

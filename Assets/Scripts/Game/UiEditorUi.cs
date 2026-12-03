@@ -591,7 +591,7 @@ namespace Arena
             var rest = row.Rest();
             if (DkKey(new Rect(rest.xMax - 30f, rest.y, 30f, rest.height), "x"))
                 CloseScreen(screenUiEd);
-            string note = uiedAdding ? "Drag on the screen to place a new " + uiedAddKind.ToString().ToUpperInvariant() + " (Esc: cancel)"
+            string note = uiedAdding ? "Drag on the screen to place a new " + uiedAddKind.ToString().ToUpperInvariant() + "  (ESC  CANCEL)"
                 : uiedPlay ? "PLAY: the screen takes the clicks" : uiedNote;
             Ui.Label(new Rect(rest.x + 4f, rest.y, rest.width - 40f, rest.height), note, 11, uiedAdding ? CrtStyle.Gold : CrtStyle.Dim, TextAnchor.MiddleLeft, true);
         }

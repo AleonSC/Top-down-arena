@@ -389,7 +389,7 @@ namespace Arena
                 ev.Use();
             if (DlProgramKey(drillHover, 0, retry, 12, "RETRY", host ? "Run it again" : "The host decides", host ? "R" : null, host ? TrainColor : CrtStyle.Dim, host ? 0.35f : 0f, 1f, host) || keyRetry)
                 session.StartDrill(game.Drill);
-            else if (DlProgramKey(drillHover, 1, back, 6, "BACK", host ? "To the training list" : "The host decides", host ? "B" : null, host ? (Color?)null : CrtStyle.Dim, 0f, 1f, host) || keyBack)
+            else if (DlProgramKey(drillHover, 1, back, 6, "‹ BACK", host ? "To the training list" : "The host decides", host ? "B" : null, host ? (Color?)null : CrtStyle.Dim, 0f, 1f, host) || keyBack)
                 session.ReturnToLobby();
         }
     }

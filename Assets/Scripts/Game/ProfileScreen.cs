@@ -225,7 +225,7 @@ namespace Arena
                 Ui.Label(new Rect(tx, r.y + r.height / 2f + 1f, tw, 16f), LobbyKit.Truncate(o.Line, 11, tw), 11, CrtStyle.Dim, TextAnchor.MiddleLeft, false);
             }
             if (!string.IsNullOrEmpty(o.Tag))
-                HuntChip(r.xMax - 8f, r.center.y, o.Tag.ToUpperInvariant(), on ? acc : CrtStyle.Ink);
+                DkTag(DkTagAt(r.xMax - 8f, r.center.y, o.Tag.ToUpperInvariant(), 10, 16f), o.Tag.ToUpperInvariant(), on ? acc : CrtStyle.Ink, 10);
             return Ui.HitArea(r);
         }
     }

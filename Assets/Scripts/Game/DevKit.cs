@@ -268,11 +268,28 @@ namespace Arena
         }
 
         /// A small outlined tag (the old Badge).
-        static void DkTag(Rect r, string text, Color c)
+        /// The one tag/chip: a faint fill and a rim in its colour, the text centred (inverse: a solid fill, dark text).
+        static void DkTag(Rect r, string text, Color c, int size = 11, bool inverse = false)
         {
-            Ui.Fill(r, c.WithAlpha(0.1f));
-            CrtKit.Frame(r, 1f, c.WithAlpha(0.7f));
-            Ui.Label(r, text, 11, CrtKit.SoftText(c, true), TextAnchor.MiddleCenter, true);
+            Ui.Fill(r, inverse ? c : c.WithAlpha(0.1f));
+            CrtKit.Frame(r, 1f, inverse ? c : c.WithAlpha(0.7f));
+            Ui.Label(r, text, size, inverse ? CrtStyle.Bg : CrtKit.SoftText(c, true), TextAnchor.MiddleCenter, true);
+        }
+
+        /// A tag in set colours (the lobby's YOU, HOST and READY tags): its fill, its text and an optional rim.
+        static void DkTag(Rect r, string text, Color fill, Color ink, Color? rim, int size = 10)
+        {
+            Ui.Fill(r, fill);
+            if (rim.HasValue)
+                CrtKit.Frame(r, 1f, rim.Value);
+            Ui.Label(r, text, size, ink, TextAnchor.MiddleCenter, true);
+        }
+
+        /// Where a tag sized to its text sits with its right edge at xRight, centred on cy.
+        static Rect DkTagAt(float xRight, float cy, string text, int size, float h)
+        {
+            float w = Ui.TextWidth(text, size, true) + 10f;
+            return new Rect(xRight - w, cy - h / 2f, w, h);
         }
     }
 }
