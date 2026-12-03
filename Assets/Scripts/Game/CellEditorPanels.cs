@@ -607,11 +607,11 @@ namespace Arena
                 }
                 else if (cedTool == CellTool.Enemy)
                 {
-                    int n = CedEnemies.Length + 1;
+                    int n = CedEnemyKinds;
                     var shown = CedSpawnOf(0, 0);
-                    cedEnemy = ((cedEnemy + CedStepRow(Row(0), "KIND", shown.Basic ? "BASIC (FACTION)" : CedSpawnName(shown), CedSpawnColor(shown))) % n + n) % n;
+                    cedEnemy = ((cedEnemy + CedStepRow(Row(0), "KIND", CedSpawnKind(shown), CedSpawnColor(shown))) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(Row(1), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
-                    Ui.Label(Row(2), cedEnemy == 0 ? "Basic: the faction's basic enemy as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    Ui.Label(Row(2), shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else
                     Ui.Label(new Rect(inner.x, inner.y + 16f, inner.width, 44f), CedToolHint(cedTool), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
@@ -629,8 +629,8 @@ namespace Arena
             if (cedSelKind == CedThing.Spawn)
             {
                 var s = l.Spawns[cedSelIdx];
-                int ei = CedEnemyIndexOf(s), n = CedEnemies.Length + 1;
-                int st = CedStepRow(Row(0), "KIND", s.Basic ? "BASIC (FACTION)" : CedSpawnName(s), CedSpawnColor(s));
+                int ei = CedEnemyIndexOf(s), n = CedEnemyKinds;
+                int st = CedStepRow(Row(0), "KIND", CedSpawnKind(s), CedSpawnColor(s));
                 int dc = CedStepRow(Row(1), "COUNT", "x" + s.Count, CrtStyle.Ink);
                 if (st != 0 || dc != 0)
                 {
