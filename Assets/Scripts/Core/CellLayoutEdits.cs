@@ -325,7 +325,7 @@ namespace Arena
         {
             Name = f[at], Walls = Split(f[at + 1], 4), Sleepers = Split(f[at + 2], 2), Traps = Split(f[at + 3], 3), Loot = Split(f[at + 4], 2),
             SetTraps = f.Length > at + 5 ? Split(f[at + 5], 6, 8, 9) : new int[0][],
-            Pits = f.Length > at + 6 ? Split(f[at + 6], 3, 4) : new int[0][],
+            Pits = f.Length > at + 6 ? Array.ConvertAll(Split(f[at + 6], 3, 4), CellLayouts.SquarePit) : new int[0][],  // (an old round pit loads square)
             Chest = f.Length > at + 7 && f[at + 7].Length > 0 ? int.Parse(f[at + 7], System.Globalization.CultureInfo.InvariantCulture) : 0,
             Spawns = f.Length > at + 8 ? SplitSpawns(f[at + 8]) : new SetSpawn[0],
             Chests = f.Length > at + 9 ? Split(f[at + 9], 3) : new int[0][],

@@ -20,7 +20,7 @@ Status: **all four steps built** (protocol 456, Nov 21, 2026; decided with the o
 ## Changes from the mockup
 
 - The chest always stands in the cell's middle, so every variant keeps it clear and the door lanes open: Sinkhole became
-  **Sinkholes** (two round pits off the middle), **The Chasm** two chasms where the bars were, **Corner Drops** a pit in each
+  **Sinkholes** (two pits off the middle; round until Dec 3, when round pits were retired: Four Wells went square too, and Stepping Stones' pits moved out to the corners), **The Chasm** two chasms where the bars were, **Corner Drops** a pit in each
   corner, **Crossfire Gap** two pits off the S-lane. Slots were moved off the pits.
 - A player drops in: held down in the pit 0.8 s (body hidden, controls held, your own game only: no wire change), falling away down the shaft, then drops back in from above on their last safe ground (Dec 3; was the rim, and 0.5 s). (It was instant at first, which read as bumping the lip.)
 

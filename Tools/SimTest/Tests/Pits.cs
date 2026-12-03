@@ -64,7 +64,7 @@ static partial class Program
             var mono = Expansion.PlacementsFor(rooms, PieceShape.Mono).First(); rooms.Add(mono.Rooms[0]);
             var w = Expansion.Build(rooms, Expansion.GridCoreCuts());
             var cell = mono.Rooms[0];
-            Check(w.Pits.Length == 4 && w.Pits.All(p => p.Round && p.Pos.X > cell.X && p.Pos.X < cell.X1 && p.Pos.Y > cell.Y && p.Pos.Y < cell.Y1), "a Four Wells cell puts its four wells in the world (" + w.Pits.Length + ")");
+            Check(w.Pits.Length == 4 && w.Pits.All(p => !p.Round && p.Pos.X > cell.X && p.Pos.X < cell.X1 && p.Pos.Y > cell.Y && p.Pos.Y < cell.Y1), "a Four Wells cell puts its four (square) wells in the world (" + w.Pits.Length + ")");
             Check(!w.Pits.Any(p => w.Cover.Any(c => c.Pos.CloserThan(p.Pos, 1f))), "pits are not walls (shots fly over)");
         }
         finally { CellLayouts.Forced = null; }

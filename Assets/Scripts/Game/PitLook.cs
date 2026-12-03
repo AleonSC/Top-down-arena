@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Pits (Core/Pits.cs) on the floor, drawn as real holes (owner, Dec 3: "pits need to feel pitty"): a stone ledge and a thin dim
+    /// Pits (Core/Pits.cs) on the floor, all boxes (round pits retired, Dec 3), drawn as real holes (owner, Dec 3: "pits need to feel pitty"): a stone ledge and a thin dim
     /// gold lip bending with the floor (`FloorWarp`), shaded shaft walls falling away to a dark floor far below, and parallax: the
     /// bottom sits `PitSink` of the floor's size and slides `PitParallax` of the pit's offset from the screen's middle, so the walls on
     /// the far side show as the camera moves (`PitBottom`). Dust motes sink down the shaft; anything over the void (a dashing player,
@@ -29,14 +29,9 @@ namespace Arena
 
         PitDepth PitBottom(Solid s)
         {
-            V2 shift = (s.Pos - camFocus) * PitParallax;
-            if (s.Round)
-                shift = shift.LimitLength(Mathf.Max(0f, s.R * (1f - PitSink) - 1f));
-            else
-            {
-                float mx = Mathf.Max(0f, s.HW * (1f - PitSink) - 1f), my = Mathf.Max(0f, s.HH * (1f - PitSink) - 1f);
-                shift = new V2(Mathf.Clamp(shift.X, -mx, mx), Mathf.Clamp(shift.Y, -my, my));
-            }
+            V2 shift = (s.Pos - camFocus) * PitParallax;  // (pits are boxes: round ones are retired, Core/CellVariants.cs SquarePit)
+            float mx = Mathf.Max(0f, s.HW * (1f - PitSink) - 1f), my = Mathf.Max(0f, s.HH * (1f - PitSink) - 1f);
+            shift = new V2(Mathf.Clamp(shift.X, -mx, mx), Mathf.Clamp(shift.Y, -my, my));
             return new PitDepth { C = s.Pos, At = s.Pos + shift };
         }
 
@@ -51,11 +46,9 @@ namespace Arena
                 if (game.FogHidesStill(s.Pos))
                     continue;
                 var pd = PitBottom(s);
-                if (s.Round) DrawRoundPit(s, pd);
-                else DrawBoxPit(s, pd);
+                DrawBoxPit(s, pd);
                 DrawPitDepths(s, pd, t);
-                if (s.Round) DrawRoundLip(s);
-                else DrawBoxLip(s);
+                DrawBoxLip(s);
             }
         }
 
@@ -107,48 +100,15 @@ namespace Arena
             }
         }
 
-        void DrawRoundPit(Solid s, PitDepth pd)
-        {
-            const int segs = 48;
-            V2 c = s.Pos;
-            float r = s.R;
-            V2 bc = pd.Of(c), prevB = pd.Of(c + new V2(r, 0f));
-            for (int i = 1; i <= segs; i++)  // the bottom
-            {
-                V2 q = pd.Of(c + V2.FromAngle(MathX.Tau * i / segs) * r);
-                Tri3(bc, prevB, q, PitFloor);
-                prevB = q;
-            }
-            for (int ring = 1; ring <= 3; ring++)  // the floor's rings far below
-                Arc(bc, r * PitSink * ring / 4f, 1f, PitGridInk.WithAlpha(0.08f), 32);
-            for (int i = 0; i < segs; i++)  // the wall, all the way round
-            {
-                float a0 = MathX.Tau * i / segs, a1 = MathX.Tau * (i + 1) / segs;
-                V2 p = c + V2.FromAngle(a0) * r, q = c + V2.FromAngle(a1) * r;
-                V2 face = -V2.FromAngle((a0 + a1) * 0.5f);
-                for (int k = 0; k < PitBands; k++)
-                {
-                    float d0 = (float)k / PitBands, d1 = (float)(k + 1) / PitBands;
-                    Quad(PitDown(pd, p, d0), PitDown(pd, q, d0), PitDown(pd, q, d1), PitDown(pd, p, d1), PitWallShade(face, k));
-                }
-            }
-            for (int a = 0; a < 16; a++)  // lines down the wall
-            {
-                V2 lip = c + V2.FromAngle(MathX.Tau * a / 16f) * r;
-                Line(TW(lip), pd.Of(lip), 1f, PitGridInk.WithAlpha(0.1f));
-            }
-        }
-
         /// Down the shaft: dust motes sinking, and the shadows of whatever is over the void, cast on the bottom.
         void DrawPitDepths(Solid s, PitDepth pd, float t)
         {
             uint seed = (uint)(s.Pos.X * 7f + s.Pos.Y * 13f);
-            int motes = s.Round ? 6 : Mathf.Clamp((int)((s.HW + s.HH) / 30f), 5, 14);
+            int motes = Mathf.Clamp((int)((s.HW + s.HH) / 30f), 5, 14);
             for (int i = 0; i < motes; i++)
             {
                 float h1 = Hash01(seed + (uint)i * 3u), h2 = Hash01(seed + (uint)i * 3u + 1u), h3 = Hash01(seed + (uint)i * 3u + 2u);
-                V2 lip = s.Round ? s.Pos + V2.FromAngle(h1 * MathX.Tau) * s.R * Mathf.Sqrt(h2) * 0.95f
-                                 : s.Pos + new V2((h1 * 2f - 1f) * s.HW * 0.95f, (h2 * 2f - 1f) * s.HH * 0.95f);
+                V2 lip = s.Pos + new V2((h1 * 2f - 1f) * s.HW * 0.95f, (h2 * 2f - 1f) * s.HH * 0.95f);
                 float d = (t * 0.12f + h3) % 1f;
                 Circle(PitDown(pd, lip, d), 1.5f * (1f - d * 0.6f), PitStoneHi.WithAlpha(0.35f * Mathf.Sin(d * Mathf.PI)), 6);
             }
@@ -172,13 +132,8 @@ namespace Arena
             float rr = r * PitSink * 0.9f;
             V2 at = pd.Of(p);
             V2 bc = pd.Of(s.Pos);
-            if (s.Round)
-                at = bc + (at - bc).LimitLength(Mathf.Max(0f, s.R * PitSink - rr));
-            else
-            {
-                float hx = Mathf.Max(0f, s.HW * PitSink - rr), hy = Mathf.Max(0f, s.HH * PitSink - rr);
-                at = new V2(Mathf.Clamp(at.X, bc.X - hx, bc.X + hx), Mathf.Clamp(at.Y, bc.Y - hy, bc.Y + hy));
-            }
+            float hx = Mathf.Max(0f, s.HW * PitSink - rr), hy = Mathf.Max(0f, s.HH * PitSink - rr);
+            at = new V2(Mathf.Clamp(at.X, bc.X - hx, bc.X + hx), Mathf.Clamp(at.Y, bc.Y - hy, bc.Y + hy));
             Circle(at, rr, col, 16);
         }
 
@@ -191,24 +146,6 @@ namespace Arena
             WLine(new V2(x0, y1 + 0.5f), new V2(x1, y1 + 0.5f), 1.2f, PitStoneHi.WithAlpha(0.8f), false);  // (the lit inner edge, far side)
             WLine(new V2(x1 + 0.5f, y0), new V2(x1 + 0.5f, y1), 1f, PitStoneHi.WithAlpha(0.45f), false);
             WRect(x0 - 4.5f, y0 - 4.5f, x1 + 4.5f, y1 + 4.5f, 1f, PitGold.WithAlpha(0.4f), false);
-        }
-
-        void DrawRoundLip(Solid s)
-        {
-            V2 c = s.Pos;
-            float r = s.R;
-            WRing(c, r + 5f, 2f, new Rgba(0f, 0f, 0f, 0.35f), false);
-            WRing(c, r + 2f, 4f, PitStone, false);
-            const int segs = 32;  // the lit inner edge, facing the light
-            for (int i = 0; i < segs; i++)
-            {
-                float a0 = MathX.Tau * i / segs, a1 = MathX.Tau * (i + 1) / segs;
-                V2 face = -V2.FromAngle((a0 + a1) * 0.5f);
-                float lit = face.X * PitLight.X + face.Y * PitLight.Y;
-                if (lit > 0.2f)
-                    Line(TW(c + V2.FromAngle(a0) * (r + 0.5f)), TW(c + V2.FromAngle(a1) * (r + 0.5f)), 1.2f, PitStoneHi.WithAlpha(0.8f * lit));
-            }
-            WRing(c, r + 4.5f, 1f, PitGold.WithAlpha(0.4f), false);
         }
 
         /// A floor line carried down a shaft toward its middle (`deep` of the way): the trapdoor's (TrapdoorLook.cs).
@@ -343,14 +280,8 @@ namespace Arena
             if (heard && game.Players.TryGetValue(game.MyId, out var me) && !me.Downed)
                 foreach (var s in game.ActivePits)
                 {
-                    float d;
-                    if (s.Round)
-                        d = Mathf.Max(0f, (me.Disp - s.Pos).Length - s.R);
-                    else
-                    {
-                        float dx = Mathf.Max(0f, Mathf.Abs(me.Disp.X - s.Pos.X) - s.HW), dy = Mathf.Max(0f, Mathf.Abs(me.Disp.Y - s.Pos.Y) - s.HH);
-                        d = Mathf.Sqrt(dx * dx + dy * dy);
-                    }
+                    float dx = Mathf.Max(0f, Mathf.Abs(me.Disp.X - s.Pos.X) - s.HW), dy = Mathf.Max(0f, Mathf.Abs(me.Disp.Y - s.Pos.Y) - s.HH);
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
                     float l = 1f - d / PitWindReach;
                     if (l > level)
                         level = l;
