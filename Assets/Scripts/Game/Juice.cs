@@ -51,6 +51,7 @@ namespace Arena
             floorBend = PlayerPrefs.GetInt("floor_bend", 1) == 1;  // FloorGridLook.cs
             floorStyle = Mathf.Clamp(PlayerPrefs.GetInt("floor_style", 0), 0, FloorStyleNames.Length - 1);  // FloorStylesLook.cs
             floorDress = PlayerPrefs.GetInt("floor_dress", 0);  // FloorDressLook.cs
+            underStyle = PlayerPrefs.GetInt("floor_under", 0);  // FloorDressLook.cs
             mateShotAlpha = Mathf.Clamp(PlayerPrefs.GetFloat("mate_shot_alpha", 1f), 0.25f, 1f);
         }
 

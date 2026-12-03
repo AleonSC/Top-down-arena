@@ -44,6 +44,9 @@ namespace Arena
             public readonly List<V2[]> Cables = new List<V2[]>();      // bezier: from, ctrl, ctrl, to
             public readonly List<V2[]> Pipes = new List<V2[]>();
             public readonly List<V2> Fans = new List<V2>();
+            public readonly List<V2> Nodes = new List<V2>();          // the node network's nodes
+            public readonly List<int> Links = new List<int>();        // pairs of node indices
+            public readonly List<V2> Chips = new List<V2>();          // the circuit bus's chips
             public readonly List<V2> Lamps = new List<V2>();
             public bool Searchlight;
         }
@@ -206,6 +209,41 @@ namespace Arena
             }
             for (int k = 0; k < Mathf.Clamp(many, 1, 3); k++)
                 p.Fans.Add(new V2(lo.X + 110f + (float)r.NextDouble() * (size.X - 220f), lo.Y + 110f + (float)r.NextDouble() * (size.Y - 220f)));
+
+            int nodes = Mathf.Clamp(Mathf.RoundToInt(area / (260f * 260f)), 5, 18);
+            for (int k = 0; k < nodes * 3 && p.Nodes.Count < nodes; k++)
+            {
+                var at = new V2(lo.X + 80f + (float)r.NextDouble() * (size.X - 160f), lo.Y + 80f + (float)r.NextDouble() * (size.Y - 160f));
+                bool near = false;
+                foreach (var q in p.Nodes)
+                    near |= q.CloserThan(at, 150f);
+                if (!near)
+                    p.Nodes.Add(at);
+            }
+            for (int a = 0; a < p.Nodes.Count; a++)  // each node to its two nearest
+            {
+                int b1 = -1, b2 = -1;
+                float d1 = 1e9f, d2 = 1e9f;
+                for (int b = 0; b < p.Nodes.Count; b++)
+                {
+                    if (b == a)
+                        continue;
+                    float d = p.Nodes[a].DistanceTo(p.Nodes[b]);
+                    if (d < d1) { d2 = d1; b2 = b1; d1 = d; b1 = b; }
+                    else if (d < d2) { d2 = d; b2 = b; }
+                }
+                foreach (int b in new[] { b1, b2 })
+                {
+                    if (b < 0)
+                        continue;
+                    bool have = false;
+                    for (int i = 0; i < p.Links.Count; i += 2)
+                        have |= (p.Links[i] == a && p.Links[i + 1] == b) || (p.Links[i] == b && p.Links[i + 1] == a);
+                    if (!have) { p.Links.Add(a); p.Links.Add(b); }
+                }
+            }
+            for (int k = 0; k < Mathf.Clamp(many, 1, 4); k++)
+                p.Chips.Add(new V2(lo.X + 130f + (float)r.NextDouble() * (size.X - 260f), lo.Y + 120f + (float)r.NextDouble() * (size.Y - 240f)));
 
             // 5: lamps (anywhere: light falls on crates too)
             for (int k = 0; k < Mathf.Clamp(many + 1, 2, 6); k++)
@@ -388,36 +426,252 @@ namespace Arena
                 V2 mid = (p.Lo + p.Hi) * 0.5f;
                 V2 sh = (eye - mid) * 0.12f;  // deeper than the floor: it lags the camera
                 sh = new V2(Mathf.Clamp(sh.X, -40f, 40f), Mathf.Clamp(sh.Y, -40f, 40f));
-                for (int k = 0; k < p.Pipes.Count; k++)
+                switch (UnderStyle)
                 {
-                    var pipe = p.Pipes[k];
-                    for (int i = 1; i < pipe.Length; i++)
-                    {
-                        Line(pipe[i - 1] + sh, pipe[i] + sh, 18f, DressPipe.WithAlpha(0.2f));
-                        Line(pipe[i - 1] + sh, pipe[i] + sh, 3f, DressCyan.WithAlpha(0.06f));
-                        Circle(pipe[i] + sh, 9f, DressPipe.WithAlpha(0.2f), 12);  // (the joints)
-                    }
-                    float len = PolyLen(pipe);
-                    for (float d = 70f; d < len - 20f; d += 130f)  // flanges
-                    {
-                        V2 f = PolyAt(pipe, d) + sh;
-                        FillRect(f.X - 13f, f.Y - 13f, 26f, 26f, DressPipe.WithAlpha(0.16f));
-                    }
-                    for (int n = 0; n < 2; n++)  // light running along it
-                    {
-                        V2 at = PolyAt(pipe, MathX.Fmod(t * 140f + n * len / 2f + k * 211f, len)) + sh;
-                        FanGradient(at, 28f, DressCyan.WithAlpha(0.32f), DressCyan.WithAlpha(0f), 16);
-                    }
+                    case 1: DrawUnderRain(p, sh, t); break;
+                    case 2: DrawUnderLattice(p, eye, t); break;
+                    case 3: DrawUnderNetwork(p, sh, t); break;
+                    case 4: DrawUnderBus(p, sh, t); break;
+                    default: DrawUnderMachinery(p, sh, t); break;
                 }
-                for (int k = 0; k < p.Fans.Count; k++)
+            }
+        }
+
+        /// The under-floor's look (pref "floor_under"; preview UNDER=n): 0 machinery, 1 data rain, 2 deep lattice,
+        /// 3 node network, 4 circuit bus.
+        int underStyle;
+        public static int PreviewUnderStyle = -1;
+        int UnderStyle => PreviewUnderStyle >= 0 ? PreviewUnderStyle : underStyle;
+
+        void DrawUnderMachinery(DressPlan p, V2 sh, float t)
+        {
+            for (int k = 0; k < p.Pipes.Count; k++)
+            {
+                var pipe = p.Pipes[k];
+                for (int i = 1; i < pipe.Length; i++)
                 {
-                    V2 c = p.Fans[k] + sh;
-                    float r = 38f + 22f * DH(p.Index, k), spin = (DH(p.Index, k + 9) < 0.5f ? -1f : 1f) * (2f + 2f * DH(p.Index, k + 5));
-                    Arc(c, r, 5f, DressPipe.WithAlpha(0.28f), 40);
-                    for (int b = 0; b < 5; b++)
-                        Arc(c, (r - 8f) / 2f + 2f, r - 12f, DressPipe.WithAlpha(0.2f), 8, t * spin + b * MathX.Tau / 5f, 0.55f);
-                    Circle(c, 6f, DressCyan.WithAlpha(0.14f), 12);
+                    Line(pipe[i - 1] + sh, pipe[i] + sh, 18f, DressPipe.WithAlpha(0.2f));
+                    Line(pipe[i - 1] + sh, pipe[i] + sh, 3f, DressCyan.WithAlpha(0.06f));
+                    Circle(pipe[i] + sh, 9f, DressPipe.WithAlpha(0.2f), 12);  // (the joints)
                 }
+                float len = PolyLen(pipe);
+                for (float d = 70f; d < len - 20f; d += 130f)  // flanges
+                {
+                    V2 f = PolyAt(pipe, d) + sh;
+                    FillRect(f.X - 13f, f.Y - 13f, 26f, 26f, DressPipe.WithAlpha(0.16f));
+                }
+                for (int n = 0; n < 2; n++)  // light running along it
+                {
+                    V2 at = PolyAt(pipe, MathX.Fmod(t * 140f + n * len / 2f + k * 211f, len)) + sh;
+                    FanGradient(at, 28f, DressCyan.WithAlpha(0.32f), DressCyan.WithAlpha(0f), 16);
+                }
+            }
+            for (int k = 0; k < p.Fans.Count; k++)
+            {
+                V2 c = p.Fans[k] + sh;
+                float r = 38f + 22f * DH(p.Index, k), spin = (DH(p.Index, k + 9) < 0.5f ? -1f : 1f) * (2f + 2f * DH(p.Index, k + 5));
+                Arc(c, r, 5f, DressPipe.WithAlpha(0.28f), 40);
+                for (int b = 0; b < 5; b++)
+                    Arc(c, (r - 8f) / 2f + 2f, r - 12f, DressPipe.WithAlpha(0.2f), 8, t * spin + b * MathX.Tau / 5f, 0.55f);
+                Circle(c, 6f, DressCyan.WithAlpha(0.14f), 12);
+            }
+        }
+
+        // --- 3, digital: under the floor as data ----------------------------------------------------------------------
+
+        /// 1 Data rain: columns of bits falling slowly under the floor, each stream's head brightest, its bits flipping.
+        void DrawUnderRain(DressPlan p, V2 sh, float t)
+        {
+            const float Col = 34f, Pitch = 16f, M = 60f;
+            float top = p.Lo.Y + M, bottom = p.Hi.Y - M, span = bottom - top;
+            int ci = 0;
+            for (float x = p.Lo.X + M; x <= p.Hi.X - M; x += Col, ci++)
+            {
+                int s = p.Index * 7349 + ci;
+                if (DH(s, 1) > 0.7f)
+                    continue;
+                float sp = 35f + 70f * DH(s, 2);
+                int len = 7 + (int)(DH(s, 3) * 10f);
+                float head = top + MathX.Fmod(DH(s, 4) * 900f + t * sp, span + len * Pitch);
+                float cx = x + sh.X;
+                for (int g = 0; g < len; g++)
+                {
+                    float y = head - g * Pitch;
+                    if (y < top || y > bottom)
+                        continue;
+                    float f = 1f - g / (float)len;
+                    var c = g == 0 ? DressCyan.Mix(Rgba.White, 0.5f).WithAlpha(0.6f) : DressCyan.WithAlpha(0.4f * f);
+                    float cy = y + sh.Y;
+                    bool one = DH(s * 13 + g, Mathf.FloorToInt(t * 2.5f + DH(s, g) * 7f)) < 0.5f;
+                    if (one)
+                        FillRect(cx - 1.1f, cy - 5f, 2.2f, 10f, c);
+                    else
+                    {
+                        FillRect(cx - 3f, cy - 5f, 6f, 1.6f, c);
+                        FillRect(cx - 3f, cy + 3.4f, 6f, 1.6f, c);
+                        FillRect(cx - 3f, cy - 3.4f, 1.6f, 6.8f, c);
+                        FillRect(cx + 1.4f, cy - 3.4f, 1.6f, 6.8f, c);
+                    }
+                    if (g == 0)
+                        FanGradient(new V2(cx, cy), 16f, DressCyan.WithAlpha(0.16f), DressCyan.WithAlpha(0f), 12);
+                }
+            }
+        }
+
+        /// A segment cut to a box (Liang-Barsky); false when none of it is inside.
+        static bool ClipSeg(ref V2 a, ref V2 b, V2 lo, V2 hi)
+        {
+            float t0 = 0f, t1 = 1f, dx = b.X - a.X, dy = b.Y - a.Y;
+            float[] pp = { -dx, dx, -dy, dy }, qq = { a.X - lo.X, hi.X - a.X, a.Y - lo.Y, hi.Y - a.Y };
+            for (int i = 0; i < 4; i++)
+            {
+                if (Mathf.Abs(pp[i]) < 1e-6f)
+                {
+                    if (qq[i] < 0f)
+                        return false;
+                    continue;
+                }
+                float r = qq[i] / pp[i];
+                if (pp[i] < 0f) t0 = Mathf.Max(t0, r);
+                else t1 = Mathf.Min(t1, r);
+                if (t0 > t1)
+                    return false;
+            }
+            V2 a0 = a;
+            a = a0 + new V2(dx, dy) * t0;
+            b = a0 + new V2(dx, dy) * t1;
+            return true;
+        }
+
+        /// 2 Deep lattice: two diamond grids far under the floor, the deeper one slower, light running along a few lines.
+        void DrawUnderLattice(DressPlan p, V2 eye, float t)
+        {
+            V2 lo = p.Lo + new V2(40f, 40f), hi = p.Hi - new V2(40f, 40f), mid = (p.Lo + p.Hi) * 0.5f;
+            for (int layer = 1; layer >= 0; layer--)  // the deeper one first
+            {
+                float step = layer == 1 ? 180f : 90f, depth = layer == 1 ? 0.4f : 0.22f, a = layer == 1 ? 0.045f : 0.075f;
+                V2 sh = (eye - mid) * depth;
+                V2 o = mid + sh;
+                float reach = (hi - lo).Length;
+                int n = Mathf.CeilToInt(reach / step) + 2;
+                for (int dir = 0; dir < 2; dir++)
+                    for (int k = -n; k <= n; k++)
+                    {
+                        V2 along = dir == 0 ? new V2(0.7071f, 0.7071f) : new V2(0.7071f, -0.7071f), across = along.Orthogonal();
+                        V2 c = o + across * (k * step / 1.4142f);
+                        V2 s0 = c - along * reach, s1 = c + along * reach;
+                        if (!ClipSeg(ref s0, ref s1, lo, hi))
+                            continue;
+                        Line(s0, s1, layer == 1 ? 1.2f : 1.5f, DressCyan.WithAlpha(a));
+                        int s = p.Index * 911 + layer * 5003 + dir * 2003 + k;
+                        if (DH(s, 1) < (layer == 1 ? 0.12f : 0.22f))  // a pulse along this line
+                        {
+                            float len = s0.DistanceTo(s1);
+                            V2 d = (s1 - s0) / Mathf.Max(len, 1f);
+                            float u = MathX.Fmod(DH(s, 2) * len + t * (90f + 80f * DH(s, 3)) * (DH(s, 4) < 0.5f ? 1f : -1f), len);
+                            V2 h = s0 + d * u;
+                            Line(h - d * Mathf.Min(36f, u), h, 2f, DressCyan.WithAlpha(a * 3.5f));
+                            FanGradient(h, 14f, DressCyan.WithAlpha(a * 4f), DressCyan.WithAlpha(0f), 12);
+                        }
+                    }
+                if (layer == 0)  // nodes where the near grid's lines cross, breathing
+                {
+                    for (float y = -reach; y <= reach; y += step / 2f)
+                        for (float x = -reach; x <= reach; x += step)
+                        {
+                            float ox = (Mathf.RoundToInt(y / (step / 2f)) & 1) == 0 ? 0f : step / 2f;
+                            V2 at = o + new V2(x + ox, y);
+                            if (at.X < lo.X || at.X > hi.X || at.Y < lo.Y || at.Y > hi.Y)
+                                continue;
+                            float b = 0.5f + 0.5f * Mathf.Sin(t * 1.3f + at.X * 0.013f + at.Y * 0.021f);
+                            FillRect(at.X - 2f, at.Y - 2f, 4f, 4f, DressCyan.WithAlpha(0.08f + 0.1f * b));
+                        }
+                }
+            }
+        }
+
+        /// 3 Node network: hex nodes wired to their nearest neighbours, packets running the links, a node pinging now and then.
+        void DrawUnderNetwork(DressPlan p, V2 sh, float t)
+        {
+            for (int i = 0; i + 1 < p.Links.Count; i += 2)
+            {
+                V2 a = p.Nodes[p.Links[i]] + sh, b = p.Nodes[p.Links[i + 1]] + sh;
+                Line(a, b, 7f, DressCyan.WithAlpha(0.025f));
+                Line(a, b, 1.5f, DressCyan.WithAlpha(0.11f));
+                int s = p.Index * 503 + i;
+                float u = MathX.Fmod(DH(s, 1) + t * (0.18f + 0.2f * DH(s, 2)), 1f);
+                if (DH(s, 3) < 0.5f)
+                    u = 1f - u;
+                V2 at = a + (b - a) * u;
+                FanGradient(at, 12f, DressCyan.WithAlpha(0.5f), DressCyan.WithAlpha(0f), 12);
+                FillRect(at.X - 1.5f, at.Y - 1.5f, 3f, 3f, DressCyan.Mix(Rgba.White, 0.5f).WithAlpha(0.6f));
+            }
+            for (int k = 0; k < p.Nodes.Count; k++)
+            {
+                V2 c = p.Nodes[k] + sh;
+                int s = p.Index * 211 + k;
+                float big = DH(s, 1) < 0.25f ? 1.6f : 1f;
+                Arc(c, 11f * big, 2f, DressCyan.WithAlpha(0.22f), 6, MathX.Pi / 6f);
+                Circle(c, 6f * big, new Rgba(0.04f, 0.1f, 0.14f, 0.5f), 6);
+                Circle(c, 3f * big, DressCyan.WithAlpha(0.18f + 0.14f * Mathf.Sin(t * 2f + k)), 6);
+                float age = MathX.Fmod(t + DH(s, 2) * 6f, 6f);
+                if (age < 1.4f)  // a ping
+                    Arc(c, 12f * big + age * 70f, 2f, DressCyan.WithAlpha(0.2f * (1f - age / 1.4f)), 24, MathX.Pi / 6f);
+            }
+        }
+
+        /// 4 Circuit bus: bundles of four traces with 45-degree bends, data dashing along them, and chips with blinking lights.
+        void DrawUnderBus(DressPlan p, V2 sh, float t)
+        {
+            for (int k = 0; k < p.Pipes.Count; k++)
+            {
+                var route = p.Pipes[k];
+                for (int lane = 0; lane < 4; lane++)
+                {
+                    float off = (lane - 1.5f) * 8f;
+                    var pts = new V2[route.Length];
+                    for (int i = 0; i < route.Length; i++)  // mitred offsets, so the bends stay parallel
+                    {
+                        V2 n0 = i > 0 ? (route[i] - route[i - 1]).Normalized().Orthogonal() : (route[1] - route[0]).Normalized().Orthogonal();
+                        V2 n1 = i < route.Length - 1 ? (route[i + 1] - route[i]).Normalized().Orthogonal() : n0;
+                        V2 nm = (n0 + n1).Normalized();
+                        float cos = Mathf.Max(0.5f, nm.X * n0.X + nm.Y * n0.Y);
+                        pts[i] = route[i] + nm * (off / cos) + sh;
+                    }
+                    for (int i = 1; i < pts.Length; i++)
+                        Line(pts[i - 1], pts[i], 2f, DressCyan.WithAlpha(0.17f));
+                    Arc(pts[0], 3.5f, 1.4f, DressCyan.WithAlpha(0.2f), 10);
+                    Arc(pts[pts.Length - 1], 3.5f, 1.4f, DressCyan.WithAlpha(0.2f), 10);
+                    int s = p.Index * 97 + k * 11 + lane;
+                    float len = PolyLen(pts), u = MathX.Fmod(DH(s, 1) * len + t * (120f + 120f * DH(s, 2)), len);
+                    V2 h = PolyAt(pts, u), tail = PolyAt(pts, Mathf.Max(0f, u - 26f));
+                    Line(tail, h, 2.2f, DressCyan.WithAlpha(0.45f));
+                    FanGradient(h, 10f, DressCyan.WithAlpha(0.35f), DressCyan.WithAlpha(0f), 10);
+                }
+            }
+            for (int k = 0; k < p.Chips.Count; k++)
+            {
+                V2 c = p.Chips[k] + sh;
+                const float W = 76f, H = 48f;
+                var pin = DressCyan.WithAlpha(0.13f);
+                for (float x = -W / 2f + 8f; x <= W / 2f - 8f; x += 9f)
+                {
+                    FillRect(c.X + x - 1.5f, c.Y - H / 2f - 9f, 3f, 9f, pin);
+                    FillRect(c.X + x - 1.5f, c.Y + H / 2f, 3f, 9f, pin);
+                }
+                FillRect(c.X - W / 2f, c.Y - H / 2f, W, H, new Rgba(0.03f, 0.08f, 0.11f, 0.55f));
+                var rim = DressCyan.WithAlpha(0.16f);
+                FillRect(c.X - W / 2f, c.Y - H / 2f, W, 1.6f, rim);
+                FillRect(c.X - W / 2f, c.Y + H / 2f - 1.6f, W, 1.6f, rim);
+                FillRect(c.X - W / 2f, c.Y - H / 2f, 1.6f, H, rim);
+                FillRect(c.X + W / 2f - 1.6f, c.Y - H / 2f, 1.6f, H, rim);
+                Arc(c + new V2(-W / 2f + 8f, -H / 2f + 8f), 2.5f, 1.2f, rim, 8);
+                for (int i = 0; i < 4; i++)  // status lights
+                {
+                    bool lit = DH(p.Index * 37 + k * 5 + i, Mathf.FloorToInt(t * 4f + i)) < 0.5f;
+                    FillRect(c.X + W / 2f - 12f - i * 7f, c.Y + H / 2f - 9f, 4f, 3f, DressCyan.WithAlpha(lit ? 0.55f : 0.12f));
+                }
+                FanGradient(c, 60f, DressCyan.WithAlpha(0.05f), DressCyan.WithAlpha(0f), 18);
             }
         }
 
