@@ -161,8 +161,8 @@ namespace Arena
         public const float NearTeam = 600f;    // a new door rolls this close to a standing player when it can (reachable in one build break)
         public const float Behind = 30f;       // the planned room has floor this far behind the door's wall
 
-        /// How many new doors a cleared wave rolls: 1 or 2, seeded (the same on every machine).
-        public static int NewDoors(int seed, int wave) => 1 + new DetRandom(seed * 4421 + wave * 613 + 29).Int(2);
+        /// How many new doors a cleared wave rolls: 2 or 3 (was 1 or 2; owner Dec 3: bots opened 4 doors in 10 waves and hoarded), seeded (the same on every machine).
+        public static int NewDoors(int seed, int wave) => 2 + new DetRandom(seed * 4421 + wave * 613 + 29).Int(2);
     }
 
     public partial class Game
@@ -755,7 +755,7 @@ namespace Arena
 
         /// Bots, between waves (each game runs its own bot): walk to the nearest door it dares (Mystery.BotDares: its tier against the
         /// bot's health and who's standing) and can pay for while keeping Mystery.BotReserveFor its tier back, then open it; with
-        /// Mystery.BotRich to spare it goes for the highest tier it dares first. Not while a level-up pick waits, the boss gate is up, or the bot is down.
+        /// Mystery.BotRich to spare it goes for the highest tier it dares first. While the build round is open it buys from the build map instead. Not while a level-up pick waits, the boss gate is up, or the bot is down.
         void BotMysteryDoor(Player me, ref V2 move)
         {
             if (!ExpandingOn || me.Downed || me.Offer != null || GateUp || State != MatchState.Intermission || MysteryDoors.Count == 0)
@@ -778,6 +778,12 @@ namespace Arena
             }
             if (best < 0)
                 return;
+            if (ExpandOpen)  // (the build round is open: buy it from the build map, as a player can, no walk; owner Dec 3)
+            {
+                if (MathX.Fmod(botT, 0.5f) < tickDt + 0.001f)
+                    BuyMysteryDoor(best);
+                return;
+            }
             var door = MysteryDoors[best];
             V2 across = door.Vertical ? new V2(1f, 0f) : new V2(0f, 1f);
             var w = CurrentWorld;

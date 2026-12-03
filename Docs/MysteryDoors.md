@@ -10,7 +10,7 @@ exactly as it is**: doors are a second, cheaper way to grow the map.
 | Question | Decision |
 |---|---|
 | Replace drawing? | **No, alongside it.** |
-| How many | **1-2 new doors each cleared wave**, **cap 3** on the map; each rolls within 600 px of a standing player when a spot there fits (`Mystery.NearTeam`, owner Nov 30), so it can be reached in the build break. |
+| How many | **2-3 new doors each cleared wave** (was 1-2; owner Dec 3), **cap 3** on the map; each rolls within 600 px of a standing player when a spot there fits (`Mystery.NearTeam`, owner Nov 30), so it can be reached in the build break. |
 | Behind a door | ~~Combat room, loot, shop / Black Market, risk~~ **Changed Nov 17 (owner):** only **small or medium squares / rectangles** and **long hallways**. Square rooms usually hold enemies, sometimes nothing (rarer); a small room can be a **shop** or a **Black Market**; a hallway has a **chest at the very end**.  **Changed Nov 19 (owner):** a small room is never empty: a grouped pack of 25 of the current faction's basic enemy (even round a boss), services 4% each. |
 | Price | **~60% of drawing** a room of the same size (you don't pick shape or spot). |
 | When | **Any time**, mid-wave too; the room joins the fight at once. |
@@ -123,6 +123,8 @@ Replaces step 2's contents (no Stash, no mini-boss room, no surprise shapes behi
 - Test `MysteryBotsTest` (suite `mysterydoor`): a bot inside its reserve leaves doors shut, with vectors it opens one; a 2-bot run.
 - First numbers (2 god-mode bots, waves 1-10, seed of the run): 3 doors opened for 40 vectors, 21 rooms on the map in all, 2 doors
   waiting at wave 10. Doors are a small share of the map's growth; the price share (60%) and the 1-2 doors a wave look fine for now.
+  Dec 3 ("do both"): 2-3 doors a wave and bots buy from the build map in the build round (no walk): 20 doors opened by wave 10
+  (tiers I/II/III 9/6/5) for 440 vectors, up from 4.
 
 ## Built (Relic Gauntlet, owner Nov 21: "build it, surprise me")
 
