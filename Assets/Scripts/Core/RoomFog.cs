@@ -59,7 +59,7 @@ namespace Arena
 
         /// Whether a wall or a piece of cover (a crate, a pillar, a cell layout's wall) stands between two points. Only the
         /// walls along the line are tested (World.SightGrid).
-        public static bool Blocked(World wd, V2 a, V2 b) => wd.SightGrid().Blocks(a, b, 0f);
+        public static bool Blocked(World wd, V2 a, V2 b) => wd.SightGrid().Blocks(a, b, 0f) || (wd.Shifts.Length > 0 && ShiftingWalls.Blocks(wd.Shifts, wd.ShiftClock, a, b));  // (and the shifting walls where they are now: ShiftingWalls.cs)
 
         /// The explored grid of a box: its cells across and down.
         public static void Grid(RoomArea a, out int cols, out int rows)

@@ -122,6 +122,13 @@ namespace Arena
                 more.Append(",\n                Tier = ").Append(f[10]);
             if (Field(f, 11) == "1")
                 more.Append(",\n                Made = true");
+            if (Field(f, 12).Length > 0)
+            {
+                var calls = new List<string>();
+                foreach (var v in Items(f[12]))
+                    calls.Add(Call("Shift", v));
+                more.Append(",\n                Shifters = ").Append(NewArray(calls));
+            }
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
                 + "                Walls = " + Points(f[1], "W") + ",\n"
                 + "                Sleepers = " + Points(f[2], "P") + ",\n"

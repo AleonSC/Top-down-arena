@@ -1025,6 +1025,7 @@ namespace Arena
             NoteDuelBetweenWaves();  // GatekeeperRoom.cs (every game: enemies and kits fight in a duel between waves)
             StaleEnemyIndex();  // EnemyIndex.cs: regather the enemies by type this tick
             StepRouteBuild();  // LayoutRules.cs: a new map's corner graph, a slice a tick
+            SyncShiftClock();  // ShiftingWalls.cs: sight asks the world's shifting walls at the traps' clock
             if (IsHost)
             {
                 hostClock += dt;  // (every host tick, whatever the state: Dodge.cs times clients' dodges by it)
@@ -1910,6 +1911,7 @@ namespace Arena
             TickMinions(dt);
             TickTurrets(dt);  // Turret.cs: the Black Market's turrets shoot
             TickRoomTraps(dt);  // RoomTraps.cs: a room's spike plates and turrets
+            TickShiftWalls(dt);  // ShiftingWalls.cs: shoved enemies and the pinned rule
             TickRelicGauntlets(dt);  // Gauntlet.cs: the Relic Gauntlet's lasers
             TickSearchlights(dt);  // Stun.cs
             TickOrbs(dt);
