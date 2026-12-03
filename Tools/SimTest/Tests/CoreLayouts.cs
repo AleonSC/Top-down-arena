@@ -20,8 +20,7 @@ static partial class Program
             doors.Add(new[] { 0, y - CoreLayouts.LaneHalf, CoreLayouts.LaneDeep, y + CoreLayouts.LaneHalf });
             doors.Add(new[] { W - CoreLayouts.LaneDeep, y - CoreLayouts.LaneHalf, W, y + CoreLayouts.LaneHalf });
         }
-        Func<int[], int[]> boxOf = p => p[0] == 0 ? new[] { p[1], p[2], p[1] + p[3], p[2] + p[4] }
-            : new[] { p[1] - Rad(p), p[2] - Rad(p), p[1] + Rad(p), p[2] + Rad(p) };
+        Func<int[], int[]> boxOf = CoreLayouts.BoxOf;
 
         // Every layout: inside the core, off the door lanes and the gate's floor, and every open spot reachable from the middle.
         int bad = 0;
@@ -35,6 +34,7 @@ static partial class Program
                 var b = boxOf(p);
                 string why = null;
                 if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H) why = "leaves the core";
+                else if (!CoreLayouts.Blocks(p)) { }  // (a sleeper, loot, chest or trap may stand in a lane)
                 else if (doors.Any(d => b[0] < d[2] && b[2] > d[0] && b[1] < d[3] && b[3] > d[1])) why = "is in a door lane";
                 else
                 {
@@ -51,7 +51,7 @@ static partial class Program
                     if (gap > 0.5f && gap < 50f) { bad++; Console.WriteLine("  " + l.Name + ": a " + (int)gap + " px slot between pieces at " + solid[i][1] + "," + solid[i][2] + " and " + solid[j][1] + "," + solid[j][2]); }
                 }
             int open, reached;
-            Flood(pieces, boxOf, out open, out reached);
+            Flood(pieces.Where(CoreLayouts.Blocks).ToList(), boxOf, out open, out reached);
             if (reached < open) { bad++; Console.WriteLine("  " + l.Name + ": " + (open - reached) + " of " + open + " open spots are walled off"); }
             if (pieces.Count < 40) { bad++; Console.WriteLine("  " + l.Name + ": only " + pieces.Count + " pieces"); }
         }
@@ -65,7 +65,7 @@ static partial class Program
             foreach (var l in CoreLayouts.All)
             {
                 var seen = new HashSet<string>();
-                foreach (var p in CoreLayouts.Expanded(l.Id))
+                foreach (var p in CoreLayouts.Expanded(l.Id).Where(q => q[0] <= CoreLayouts.Heavy))  // (the other things: anywhere on the frame)
                 {
                     bool on = p[0] == 0 ? p[1] % T == 0 && p[2] % T == 0 && p[3] % T == 0 && p[4] % T == 0
                         : p[0] == 1 ? (p[3] * 2) % T == 0 && ((p[3] * 2 / T) % 2 == 1 ? (p[1] - T / 2) % T == 0 && (p[2] - T / 2) % T == 0 : p[1] % T == 0 && p[2] % T == 0)
@@ -108,6 +108,42 @@ static partial class Program
               && lay.Name.StartsWith("Reactor"), "in the hub the core's plan takes the place of the boss cycle's: its crates, none of the plan's walls (" + lay.Crates.Length + " crates)");
         var notGrid = Expansion.Build(new List<ExpansionRoom>(), null, null, null, CoreLayoutId.Reactor);
         Check(notGrid.Core == CoreLayoutId.None && notGrid.Cover.Length == 0, "no core, no core layout");
+
+        // The Grid Core editor's other things (owner Dec 3): pits in the world, set traps in the world's units, spots and chests where put;
+        // they keep the plan's crates and walls as they were, and only pits count against the door lanes.
+        {
+            int ci = (int)CoreLayoutId.Reactor;
+            var keep = CoreLayoutEdits.CopyOf(CoreLayouts.All[ci].Pieces);
+            int crates0 = CoreLayouts.Crates(CoreLayoutId.Reactor).Length;
+            var extra = new List<int[]>(keep)
+            {
+                new[] { CoreLayouts.Pit, 400, 400, 200, 100 }, new[] { CoreLayouts.RoundPit, 2050, 300, 50 },
+                new[] { CoreLayouts.Sleeper, 450, 250 }, new[] { CoreLayouts.Loot, 1950, 950 }, new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 },
+                new[] { CoreLayouts.Trap, (int)TrapKind.Spike, 600, 300, 200, 100, 1 }, new[] { CoreLayouts.Trap, (int)TrapKind.Turret, 650, 150, 0, 0, 0 },
+                new[] { CoreLayouts.Trap, (int)TrapKind.Laser, 1500, 300, 1500, 900, 0, CellLayout.LaserSweep, 200 },
+            };
+            CoreLayoutEdits.Set(ci, extra.ToArray());
+            var wx = Expansion.Build(core, Expansion.GridCoreCuts(), null, null, CoreLayoutId.Reactor);
+            var traps = CoreLayouts.Traps(CoreLayoutId.Reactor);
+            var spike = traps.FirstOrDefault(t => t.Kind == TrapKind.Spike);
+            var laser = traps.FirstOrDefault(t => t.Kind == TrapKind.Laser);
+            V2 plate = CoreLayouts.ToWorld(700, 350);
+            bool trapsOk = traps.Count == 3 && spike.Pos.DistanceTo(plate) < 0.5f && Math.Abs(spike.HalfX - 100 * CoreLayouts.FrameToWorld) < 0.5f && spike.Phase == 1
+                           && laser.Motion == CellLayout.LaserSweep && Math.Abs(laser.Amount - 200 * CoreLayouts.FrameToWorld) < 1f && laser.To.DistanceTo(CoreLayouts.ToWorld(1500, 900)) < 0.5f;
+            bool spotsOk = CoreLayouts.Spots(CoreLayoutId.Reactor, CoreLayouts.Sleeper).Count == 1 && CoreLayouts.Spots(CoreLayoutId.Reactor, CoreLayouts.Loot).Count == 1
+                           && CoreLayouts.Chests(CoreLayoutId.Reactor).Single().Value == (int)ChestKind.Upgrade + 1;
+            bool same = CoreLayouts.Crates(CoreLayoutId.Reactor).Length == crates0 && wx.Cover.Length == solids && wx.Pits.Length == 2;
+            var inLane = new List<int[]>(extra) { new[] { CoreLayouts.Pit, 500, 0, 200, 100 }, new[] { CoreLayouts.Sleeper, 600, 50 } };
+            var lanes = CoreLayoutEdits.Problems(CoreLayouts.All[ci], inLane.ToArray());
+            bool problemsOk = CoreLayoutEdits.Problems(CoreLayouts.All[ci], extra.ToArray()).Count == 0 && lanes.Count == 1 && lanes[0].StartsWith("1 pieces are in a door lane");
+            string text = CoreLayoutEdits.Line("Reactor", extra.ToArray());
+            CoreLayoutEdits.Parse(CoreLayoutEdits.Whole + "\n" + text);
+            bool roundTrip = CoreLayoutEdits.Line("Reactor", CoreLayouts.All[ci].Pieces) == text;
+            CoreLayoutEdits.Set(ci, keep);
+            Check(trapsOk && spotsOk && same && problemsOk && roundTrip,
+                "a core plan's set traps, pits, sleepers, loot and chests reach the world as placed; crates and walls unchanged; only pits count against a door lane; the file keeps them ("
+                + traps.Count + " traps, " + wx.Pits.Length + " pits)");
+        }
 
         // Picking: the Campaign's ten maps see all ten, never the same twice running.
         {
@@ -153,6 +189,23 @@ static partial class Program
         typeof(Game).GetField("expWorld", flags).SetValue(g, null);
         Check(g.CoreLayout != first && cg.CoreLayout == g.CoreLayout && g.ExpansionWorld.Core == g.CoreLayout,
             "a new pick (" + CoreLayouts.Name(g.CoreLayout) + ") is never the last one, reaches the client and builds into the core");
+
+        // As the plan's crates go down the host plants its sleepers (a group each, every time) and its chests (once a map).
+        {
+            int pi = (int)g.CoreLayout;
+            var keepP = CoreLayoutEdits.CopyOf(CoreLayouts.All[pi].Pieces);
+            CoreLayoutEdits.Set(pi, new List<int[]>(keepP) { new[] { CoreLayouts.Sleeper, 450, 250 }, new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 },
+                new[] { CoreLayouts.Loot, 1950, 950 } }.ToArray());
+            g.Diff.Set(DiffKnob.ArenaExpanding, 1f);  // (a Grid run: ExpandingOn)
+            var extras = typeof(Game).GetMethod("PlaceCoreExtras", flags);
+            int dormant0 = g.Enemies.Values.Count(e => e.Dormant), chests0 = g.Nodes.Count(n => n.Kind == NodeKind.Chest);
+            extras.Invoke(g, new object[] { g.CoreLayout });
+            extras.Invoke(g, new object[] { g.CoreLayout });
+            int dormant = g.Enemies.Values.Count(e => e.Dormant) - dormant0, chests = g.Nodes.Count(n => n.Kind == NodeKind.Chest) - chests0;
+            CoreLayoutEdits.Set(pi, keepP);
+            Check(dormant == 2 * DormantGroups.GroupSize(g.Wave) && chests == 1,
+                "the core plan's sleeper spot gets a sleeping group each time its crates go down, its chest once a map (" + dormant + " asleep, " + chests + " chest)");
+        }
     }
 
     static float Gap(int[] a, int[] b, Func<int[], int[]> boxOf)
@@ -171,7 +224,6 @@ static partial class Program
         return dx == 0 && dy == 0 ? -1f : (float)Math.Sqrt(dx * dx + dy * dy);
     }
 
-    static int Rad(int[] p) => p[0] == 1 ? p[3] : p[0] == 3 ? 31 : 25;  // (the frame's units: a square is 100, about 74 px)
 
     /// Flood the core's floor on a 20 px grid for a body 18 px round, from the middle; counts the open spots and those reached.
     static void Flood(List<int[]> pieces, Func<int[], int[]> boxOf, out int open, out int reached)

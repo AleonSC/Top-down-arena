@@ -14,7 +14,11 @@ namespace Arena
     {
         public CoreLayoutId Id;
         public string Name, Blurb;
-        public int[][] Pieces;  // the whole room (owner Dec 2: no mirroring), in the core's own frame (0..2400 x 0..1200, CoreLayouts.Sq squares): {0, x, y, w, h} wall, {1, x, y, r} pillar, {2, x, y} crate, {3, x, y} heavy crate
+        /// The whole room (owner Dec 2: no mirroring), in the core's own frame (0..2400 x 0..1200, CoreLayouts.Sq squares): {0, x, y, w, h} wall,
+        /// {1, x, y, r} pillar, {2, x, y} crate, {3, x, y} heavy crate; and since Dec 3 the Cell Editor's other things (`CoreLayouts.Sleeper` ...):
+        /// {4, x, y} sleeper spot, {5, x, y} loot stash, {6, x, y, chest} chest (a `ChestKind` + 1), {7, x, y, w, h} pit, {8, x, y, r} round pit,
+        /// {9, trap...} a set trap laid out as a `CellLayout.SetTraps` row (kind, x, y, w, h, phase[, motion, amount]) in the core's frame.
+        public int[][] Pieces;
     }
 
     public static class CoreLayouts
@@ -49,6 +53,34 @@ namespace Arena
         public const int LaneHalf = 150, LaneDeep = 350;  // each door spot's lane (the middle of each cell's side): this wide either side, this deep into the room
 
         static int[] P(params int[] v) => v;
+
+        /// A piece's kind (its first number, `CoreLayout.Pieces`).
+        public const int Wall = 0, Pillar = 1, Crate = 2, Heavy = 3, Sleeper = 4, Loot = 5, Chest = 6, Pit = 7, RoundPit = 8, Trap = 9;
+
+        public static bool IsCrate(int[] p) => p[0] == Crate || p[0] == Heavy;
+
+        /// Does this piece stand in the way (a wall, pillar, crate or pit)? Those keep off the door lanes and the gate's floor.
+        public static bool Blocks(int[] p) => p[0] <= Heavy || p[0] == Pit || p[0] == RoundPit;
+
+        /// A piece's box in the frame: x0, y0, x1, y1 (a spot thing: a square's worth round its middle; a laser: round its two ends).
+        public static int[] BoxOf(int[] p)
+        {
+            switch (p[0])
+            {
+                case Wall: case Pit: return new[] { p[1], p[2], p[1] + p[3], p[2] + p[4] };
+                case Pillar: case RoundPit: return new[] { p[1] - p[3], p[2] - p[3], p[1] + p[3], p[2] + p[3] };
+                case Trap:
+                    if (p.Length < 6) break;
+                    if (p[1] == (int)TrapKind.Turret) return new[] { p[2] - 25, p[3] - 25, p[2] + 25, p[3] + 25 };
+                    if (p[1] == (int)TrapKind.Laser) return new[] { Math.Min(p[2], p[4]) - 10, Math.Min(p[3], p[5]) - 10, Math.Max(p[2], p[4]) + 10, Math.Max(p[3], p[5]) + 10 };
+                    return new[] { p[2], p[3], p[2] + p[4], p[3] + p[5] };
+            }
+            int r = p[0] == Heavy ? 31 : p[0] == Crate ? 25 : 30;
+            return new[] { p[1] - r, p[2] - r, p[1] + r, p[2] + r };
+        }
+
+        /// The core frame's units in the world (a square is Sq, SquareW px).
+        public const float FrameToWorld = SquareW / Sq;
 
         public static readonly CoreLayout[] All =
         {
@@ -143,9 +175,80 @@ namespace Arena
         {
             var list = new List<LayoutCrate>();
             foreach (var p in Expanded(id))
-                if (p[0] >= 2)
+                if (IsCrate(p))
                     list.Add(new LayoutCrate { Pos = ToWorld(p[1], p[2]), Heavy = p[0] == 3 });
             return list.ToArray();
+        }
+
+        /// The layout's pits in the world (World.Pits, Pits.cs): boxes and discs.
+        public static void AddPits(List<Solid> to, CoreLayoutId id)
+        {
+            foreach (var p in Expanded(id))
+                if (p[0] == Pit)
+                {
+                    V2 a = ToWorld(p[1], p[2]), b = ToWorld(p[1] + p[3], p[2] + p[4]);
+                    to.Add(World.Box(a.X, a.Y, b.X, b.Y));
+                }
+                else if (p[0] == RoundPit)
+                {
+                    V2 c = ToWorld(p[1], p[2]);
+                    to.Add(World.Pillar(c.X, c.Y, p[3] * FrameToWorld));
+                }
+        }
+
+        /// The middles of the layout's pieces of one kind in the world (sleeper spots, loot stashes).
+        public static List<V2> Spots(CoreLayoutId id, int kind)
+        {
+            var list = new List<V2>();
+            foreach (var p in Expanded(id))
+                if (p[0] == kind)
+                    list.Add(ToWorld(p[1], p[2]));
+            return list;
+        }
+
+        /// The layout's chests in the world: where, and the `ChestKind` + 1.
+        public static List<KeyValuePair<V2, int>> Chests(CoreLayoutId id)
+        {
+            var list = new List<KeyValuePair<V2, int>>();
+            foreach (var p in Expanded(id))
+                if (p[0] == Chest && p.Length > 3)
+                    list.Add(new KeyValuePair<V2, int>(ToWorld(p[1], p[2]), p[3]));
+            return list;
+        }
+
+        /// A set trap piece's `CellLayout.SetTraps` row (the piece without its kind).
+        public static int[] TrapRow(int[] p)
+        {
+            var row = new int[p.Length - 1];
+            Array.Copy(p, 1, row, 0, row.Length);
+            return row;
+        }
+
+        /// The layout's set traps in the world (RoomTraps: `Game.RoomTrapList` adds them): exactly as set, no roll.
+        public static List<RoomTrap> Traps(CoreLayoutId id)
+        {
+            var rows = new List<int[]>();
+            foreach (var p in Expanded(id))
+                if (p[0] == Trap && p.Length >= 7 && p[1] != CellLayout.TrapOdds)
+                    rows.Add(TrapRow(p));
+            var list = RoomTraps.SetTrapsOf(rows.ToArray(), 0);
+            for (int i = 0; i < list.Count; i++)
+            {
+                var t = list[i];
+                t.Pos = ToWorld(t.Pos.X, t.Pos.Y);
+                if (t.Kind == TrapKind.Laser)
+                {
+                    t.To = ToWorld(t.To.X, t.To.Y);
+                    t.Amount = (short)Math.Round(t.Amount * FrameToWorld);  // (a sweep's reach; a spin keeps its sign)
+                }
+                else
+                {
+                    t.HalfX *= FrameToWorld;
+                    t.HalfY *= FrameToWorld;
+                }
+                list[i] = t;
+            }
+            return list;
         }
 
         /// Host: the next layout, one not used yet this run (Used: a bit per layout; all ten used, they all come back).
@@ -178,6 +281,48 @@ namespace Arena
             expWorld = null;
             layoutFresh = true;
             DoLog("core layout: " + CoreLayouts.Name(CoreLayout));
+        }
+
+        long coreChestKey;  // host: the run, map and plan whose core chests are down (they come once a map; sleepers and loot with every lot of crates)
+
+        /// Host, as the core plan's crates go down (each boss cycle's first break; LayoutRules.cs PlaceLayoutCrates): its sleeper spots each
+        /// get a sleeping group of the wave's faction, its loot spots a bonus loot stash, and (once a map) its chests stand where they were put.
+        void PlaceCoreExtras(CoreLayoutId core)
+        {
+            if (!IsHost || !ExpandingOn)
+                return;
+            var roll = new DetRandom(expandSeed * 41 + Wave * 7 + (int)core);
+            var sleepers = CoreLayouts.Spots(core, CoreLayouts.Sleeper);
+            if (sleepers.Count > 0)
+            {
+                var pool = DormantPool(Wave);
+                int size = DormantGroups.GroupSize(Wave);
+                foreach (var mid in sleepers)
+                {
+                    var type = pool[roll.Int(pool.Count)];
+                    for (int k = 0; k < size; k++)
+                    {
+                        var e = SpawnEnemyAt(type, DormantGroups.Spot(mid, k, size), 0f, 0);
+                        e.Dormant = true;
+                        e.Facing = (float)(roll.Float() * MathX.Tau);
+                    }
+                }
+                DoLog(sleepers.Count + " dormant group(s) in the core");
+            }
+            foreach (var at in CoreLayouts.Spots(core, CoreLayouts.Loot))
+                DropStash(at, roll);
+            long key = unchecked(expandSeed * 977L + MapNumber * 31L + (long)core);
+            if (coreChestKey == key)
+                return;
+            coreChestKey = key;
+            foreach (var kv in CoreLayouts.Chests(core))
+            {
+                bool taken = false;
+                foreach (var nd in Nodes)
+                    taken |= nd.Kind == NodeKind.Chest && new V2(nd.X, nd.Y).DistanceTo(kv.Key) < 30f;
+                if (!taken && kv.Value > 0 && kv.Value <= (int)ChestKind.Generic + 1)
+                    AddRoomChestNode(kv.Key, "core", (ChestKind)(kv.Value - 1));
+            }
         }
 
         /// Client: the host's plan from Msg.ExpandState.
