@@ -209,6 +209,26 @@ static partial class Program
         noPicks();
         hostAt = new V2(200f, 200f);
 
+        // Kill Rush with a late join: the goal grows by the player's share, as if they'd gone in with the host.
+        g.State = MatchState.Intermission;
+        g.StateTimer = 5f;
+        g.DevOpenPortal(ChallengeKind.KillRush);
+        hostAt = g.PortalPos;
+        Run(s, dt, Challenges.GatherTime + 2f, () => g.InRoom, () => { noPicks(); hold(); });
+        hostAt = inPocketA;
+        Run(s, dt, 3f, () => g.RoomActive, hold);
+        int soloGoal = g.RoomGoal;
+        friendAt = g.PortalPos;
+        Run(s, dt, 1.5f, () => g.RoomIn.Count == 2, () => { noPicks(); hold(); });
+        friendAt = inPocketB;
+        Run(s, dt, 0.5f, null, hold);
+        Check(soloGoal == Challenges.RushGoal(1) && g.RoomGoal == Challenges.RushGoal(2) && cg.RoomGoal == g.RoomGoal,
+            "Kill Rush: a late join raises the goal from " + soloGoal + " to " + g.RoomGoal + " (seen on the client)");
+        Run(s, dt, 40f, () => g.ChallengePhase != RoomPhase.Active, () => { hold(); foreach (var e in g.Enemies.Values) if (e.SpawnT <= 0f) e.Hp = 0f; });
+        Run(s, dt, 16f, () => !g.InRoom, hold);
+        noPicks();
+        hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
+
         // The Gatekeeper: it fights (shots, and its charge), it can be beaten.
         Check(enter(ChallengeKind.MiniBoss), "The Gatekeeper: in the room");
         Run(s, dt, 2.5f, () => g.RoomActive, hold);

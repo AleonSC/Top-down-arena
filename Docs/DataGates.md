@@ -11,7 +11,7 @@ Status: **built** (Dec 2026). Decisions made with the owner; the code is `Core/C
 4. **5 s countdown.** Stepping onto it starts a 5 s countdown so the others can join; stepping off (everyone) stops it.
    When it ends, everyone standing on it goes through. A player with cards still to pick can't start or take it.
 5. **Late joins.** While the challenge is on (title card or fight), anyone who steps onto the gate drops into the fight
-   (a Mirror Match makes their shadow at once).
+   (a Kill Rush's goal grows by 14 for them; a Mirror Match makes their shadow at once).
 6. **Out and closed.** When the challenge is over (won and the prize taken, or lost) everyone in it comes back out round
    the gate, the downed up at 30% health, and the gate closes.
 
@@ -25,4 +25,5 @@ Status: **built** (Dec 2026). Decisions made with the owner; the code is `Core/C
 ## Numbers
 
 `GatherTime` 5 s, `IntroTime` 2 s, `ReturnBreak` 8 s, `PortalR` 70 px; the challenges keep their old numbers, sized
-by how many go in (a Kill Rush's goal and the crystal's health are set by the party at the countdown's end).
+by how many go in (the crystal's health is set by the party at the countdown's end; a Kill Rush's goal also grows with
+each late join).

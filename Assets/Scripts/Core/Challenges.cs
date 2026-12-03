@@ -369,7 +369,8 @@ namespace Arena
         }
 
         /// Host: one more player through the gate, landing beside the others (round the crystal, or in a line below the
-        /// middle). `late`: after the countdown, into the fight (a Mirror Match makes their shadow at once).
+        /// middle). `late`: after the countdown, into the fight (a Kill Rush's goal grows by a player's share; a Mirror Match
+        /// makes their shadow at once).
         void JoinRoom(Player p, bool late)
         {
             int n = RoomIn.Count;
@@ -382,6 +383,8 @@ namespace Arena
                 return;
             BroadcastFx(FxKind.Ring, at, Challenges.Accent(ChallengeNow), 140f, 0.5f, Sfx.BossWarp);
             BroadcastFx(FxKind.Implode, PortalPos, Challenges.Accent(ChallengeNow), 110f, 0.4f, Sfx.None);
+            if (ChallengeNow == ChallengeKind.KillRush)
+                RoomGoal += Challenges.RushGoal(RoomIn.Count) - Challenges.RushGoal(RoomIn.Count - 1);  // one more player, the goal grows as if they'd gone in with the rest
             if (ChallengeNow == ChallengeKind.Mirror && RoomActive)
                 SpawnShadow(p, at);
             DoLog(p.Name + " joins the challenge");
