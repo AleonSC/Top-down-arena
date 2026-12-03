@@ -224,8 +224,10 @@ namespace Arena
             float pos = lo;
             foreach (var r in cuts)
             {
+                if (r.x >= hi)
+                    break;  // (a doorway past this stretch's end: the doors further along the wall line drew a stray line back across the hub)
                 if (r.x > pos)
-                    Line(horiz ? new V2(pos, at) : new V2(at, pos), horiz ? new V2(Mathf.Min(r.x, hi), at) : new V2(at, Mathf.Min(r.x, hi)), w, c);
+                    Line(horiz ? new V2(pos, at) : new V2(at, pos), horiz ? new V2(r.x, at) : new V2(at, r.x), w, c);
                 pos = Mathf.Max(pos, r.y);
             }
             if (pos < hi)

@@ -744,6 +744,7 @@ static partial class Shot {
         lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 0, 175, 75, 0, 0, 0 }, new[] { 0, 425, 525, 0, 0, 0 }, new[] { 0, 240, 175, 0, 0, 0 }, new[] { 3, 450, 225, 450, 375, 0 }, new[] { 3, 125, 200, 125, 400, 1 } };
         lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 }, new[] { 225, 475, 25 } }; lay.Chest = (int)ChestKind.Relic + 1;
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "2") { lay.SetTraps[9] = new[] { 3, 450, 225, 450, 375, 0, 1, 100 }; lay.SetTraps[10] = new[] { 3, 125, 225, 125, 375, 1, 2, 1 }; lay.Chest = 0; lay.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 475, 525 }, new[] { (int)ChestKind.Relic + 1, 300, 300 } }; lay.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 475, 2), SetSpawn.BasicAt(300, 420, 4) }; }
+        if (Environment.GetEnvironmentVariable("CEDTRAPS") == "4") { lay.SetTraps[4] = new[] { (int)TrapKind.Trapdoor, 50, 400, 100, 100, 0 }; lay.SetTraps[5] = new[] { (int)TrapKind.Trapdoor, 450, 100, 100, 100, 0 }; }  // (two set trapdoors, Trapdoors.cs)
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "3") { lay.SetTraps[4] = new[] { CellLayout.TrapOdds, 50, 400, 100, 150, 0, 40, 30, 20 }; lay.SetTraps[0] = new[] { CellLayout.TrapOdds, 150, 200, 100, 50, 1, 60, 0, 40 }; }  // (trap odds squares)
         if (Environment.GetEnvironmentVariable("CEDPROBLEM") == "1")  // (problems to ring: a wall across the top door lane, a sleeper in a wall)
         { lay.Walls = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Walls, new[] { new[] { 250, 0, 100, 50 } })); lay.Sleepers = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Sleepers, new[] { new[] { lay.Walls[0][0] + 10, lay.Walls[0][1] + 10 } })); }
@@ -764,6 +765,17 @@ static partial class Shot {
         var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
         typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
         ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "2.6", System.Globalization.CultureInfo.InvariantCulture);
+      }
+      if (Environment.GetEnvironmentVariable("CEDENEMY") != null) typeof(ArenaApp).GetField("cedEnemy", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDENEMY")));  // the ENEMY tool's kind (0-7: the faction roles)
+      if (Environment.GetEnvironmentVariable("CEDROLES") == "1")  // a faction spawn of every role on the layout (FactionRoles.cs), plus one set kind
+      {
+        var work = (CellLayout[])typeof(ArenaApp).GetField("cedWork", f2).GetValue(app) ?? new CellLayout[CellLayouts.All.Length];
+        var lay = work[ci] ?? CellLayoutEdits.Clone(CellLayouts.All[ci]);
+        var sp = new System.Collections.Generic.List<SetSpawn>();
+        for (int r = 0; r < FactionRoles.Count; r++) sp.Add(SetSpawn.RoleAt((FactionRole)r, 125 + (r % 4) * 117, r < 4 ? 175 : 425, 1 + r % 3));
+        sp.Add(new SetSpawn(EnemyType.Brute, 300, 300, 2));
+        lay.Spawns = sp.ToArray(); work[ci] = lay;
+        typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
       }
       if (Environment.GetEnvironmentVariable("CEDROLL") != null)  // a ROLL (CEDROLL=<seed>[,density,roomlike 0/1,pits 0/1]) in place of the layout
       {

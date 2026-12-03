@@ -44,10 +44,28 @@ namespace Arena
         }
 
         /// A row's portrait: the model in the square left of its name (inside BeginUiGl).
-        void ModeRowModel(Rect c, EnemyType e, float t, bool top)
+        /// With `dark`, a blacked-out silhouette (a boss you haven't met).
+        void ModeRowModel(Rect c, EnemyType e, float t, bool top, bool dark = false)
         {
             UiClip(new Rect(c.x + 30f, c.y + 2f, 36f, c.height - 4f));
-            DrawEnemyPreview(e == EnemyType.ReaperOfDawn ? EnemyType.ReaperOfDusk : e, new V2(c.x + 48f, c.center.y), Mathf.Min(34f, c.height - 6f), t, top, ModeFacing0);
+            ModeModel(e, new V2(c.x + 48f, c.center.y), Mathf.Min(34f, c.height - 6f), t, top, ModeFacing0, dark, 1f);
+        }
+
+        /// A boss model (the Reapers as their pair). With `dark`, a blacked-out silhouette: the model in the scope's light `rim`
+        /// px out on four sides, then near-black over it, so the shape reads on the dark glass.
+        void ModeModel(EnemyType e, V2 at, float size, float t, bool lively, float facing, bool dark, float rim)
+        {
+            if (e == EnemyType.ReaperOfDawn)
+                e = EnemyType.ReaperOfDusk;
+            if (dark)
+            {
+                Gl.Silhouette = ScopeGlow().WithAlpha(0.35f);
+                foreach (var d in new[] { new V2(rim, 0f), new V2(-rim, 0f), new V2(0f, rim), new V2(0f, -rim) })
+                    DrawEnemyPreview(e, at + d, size, t, lively, facing);
+                Gl.Silhouette = new Color(0.008f, 0.01f, 0.016f, 1f);
+            }
+            DrawEnemyPreview(e, at, size, t, lively, facing);
+            Gl.Silhouette = null;
         }
 
         /// The scope: the loadout preview's spotlight (LobbyUi.cs DrawShowcaseFloor): a dark floor and a soft pool of light in the
@@ -84,10 +102,10 @@ namespace Arena
         }
 
         /// The scope's model, centred (inside BeginUiGl), held at `modeFacing` (turned by dragging in the scope).
-        void ModeScopeModel(Rect scope, EnemyType e, float t)
+        void ModeScopeModel(Rect scope, EnemyType e, float t, bool dark = false)
         {
             UiClip(new Rect(scope.x + 2f, scope.y + 22f, scope.width - 4f, scope.height - 44f));
-            DrawEnemyPreview(e == EnemyType.ReaperOfDawn ? EnemyType.ReaperOfDusk : e, new V2(scope.center.x, scope.center.y), scope.height - 56f, t, true, modeFacing);
+            ModeModel(e, new V2(scope.center.x, scope.center.y), scope.height - 56f, t, true, modeFacing, dark, 1.5f);
         }
 
         /// The models' resting heading (radians): facing down the screen, toward the player.

@@ -140,8 +140,10 @@ namespace Arena
             new CosmeticDef { Id = "frame-steel", Name = "Steel frame", Kind = CosmeticKind.Frame, Rank = 13 },
             new CosmeticDef { Id = "frame-circuit", Name = "Circuit frame", Kind = CosmeticKind.Frame, Rank = 17 },
             new CosmeticDef { Id = "trail-frost", Name = "Frost trail", Kind = CosmeticKind.Trail, Rank = 15 },
-            new CosmeticDef { Id = "bg-react-nebula", Name = "Nebula Drift", Kind = CosmeticKind.Background, Rank = 29 },  // slow clouds of light that part round the pointer
-            new CosmeticDef { Id = "bg-react-aurora", Name = "Aurora Veil", Kind = CosmeticKind.Background, Rank = 44 },  // soft curtains of light along the top and bottom edges
+            new CosmeticDef { Id = "bg-under-rain", Name = "Data Rain", Kind = CosmeticKind.Background, Rank = 29 },  // under the floor: columns of bits falling (FloorDressLook.cs)
+            new CosmeticDef { Id = "bg-under-lattice", Name = "Deep Lattice", Kind = CosmeticKind.Background, Rank = 34 },  // under the floor: two diamond grids at two depths
+            new CosmeticDef { Id = "bg-under-network", Name = "Node Network", Kind = CosmeticKind.Background, Rank = 39 },  // under the floor: linked nodes, packets, pings
+            new CosmeticDef { Id = "bg-under-bus", Name = "Circuit Bus", Kind = CosmeticKind.Background, Rank = 44 },  // under the floor: trace buses and chips
             new CosmeticDef { Id = "frame-ember", Name = "Ember Edge frame", Kind = CosmeticKind.Frame, Rank = 21 },
             new CosmeticDef { Id = "trail-storm", Name = "Storm trail", Kind = CosmeticKind.Trail, Rank = 19 },
             new CosmeticDef { Id = "frame-void", Name = "Void Pulse frame", Kind = CosmeticKind.Frame, Rank = 25 },

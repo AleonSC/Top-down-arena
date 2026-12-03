@@ -303,7 +303,7 @@ namespace Arena
             return s;
         }
 
-        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added; `Basic` = the faction's basic enemy).
+        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added; `Basic` / `FactionGuard` ... = the faction's enemy of a role).
         static string JoinSpawns(SetSpawn[] a)
         {
             var parts = new string[a.Length];
@@ -325,8 +325,8 @@ namespace Arena
                     throw new FormatException("expected name:x,y,count in '" + item + "'");
                 var v = Split(nv[1], 3);
                 EnemyType type;
-                if (nv[0].Trim() == SetSpawn.BasicName)
-                    list.Add(SetSpawn.BasicAt(v[0][0], v[0][1], v[0][2]));
+                if (SetSpawn.TryRole(nv[0].Trim(), out var role))
+                    list.Add(SetSpawn.RoleAt(role, v[0][0], v[0][1], v[0][2]));
                 else if (Enum.TryParse(nv[0].Trim(), out type) && Enum.IsDefined(typeof(EnemyType), type))
                     list.Add(new SetSpawn(type, v[0][0], v[0][1], v[0][2]));
             }
@@ -386,7 +386,7 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), tier, made (1: one of your cells), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
+            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), tier, made (1: one of your cells), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
             sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
                 if (IsEdited(i))

@@ -353,6 +353,7 @@ static partial class Program
         Test("captain", "the Riot Captain: its shield, the charge into a wall, the whistle, its attacks, its room over the network; its room turns up on a cycle's fifth wave", () => RiotCaptainTest(Dt), () => MiniRoomWaveTest(Dt)),
         Test("guardswing", "the riot Guard swings its baton fast, forehand then backhand, only when you're close and without stopping", () => GuardSwingTest(Dt)),
         Test("thugpunch", "the Thug plants and winds up a short punch when you're close; it lands in its wedge and a sidestep dodges it", () => ThugPunchTest(Dt)),
+        Test("thugcharge", "the Thug plants, armoured, and charges along a line that follows you then locks; a step aside dodges it; a 15 s cooldown with a fading speed boost", () => ThugChargeTest(Dt)),
         Test("guardrally", "a Rioter near a Guard runs faster than one alone", () => GuardRallyTest(Dt)),
         Test("riotercrowd", "Rioters touching you slow your walk, compounding: barely with one, a lot with a pile", () => RioterCrowdTest(Dt)),
         Test("rioterbottle", "from wave 2 some Rioters carry one bottle and throw it at a player 110-300 px away", () => RioterBottleTest(Dt)),

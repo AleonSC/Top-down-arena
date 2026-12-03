@@ -229,7 +229,7 @@ namespace Arena
         }
 
         /// Is something of radius pad at `at` touching a wall or pillar? (Props keep clear of them.)
-        bool NearSolid(V2 at, float pad)
+        public bool NearSolid(V2 at, float pad)
         {
             var d = ActiveLayout;
             if (d == null)

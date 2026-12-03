@@ -12,20 +12,27 @@ namespace Arena
     /// clicks one in (shown in the wall it goes into): a layout with set traps (`CellLayout.SetTraps`) gets exactly those, no roll.
     public partial class ArenaApp
     {
-        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Select, Spikes, Slow, Turret, Laser, Pit, RoundPit, Chest, Enemy, Stamp, Odds }  // (the tiles: CellEditorPanels.cs)
+        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Select, Spikes, Slow, Turret, Laser, Pit, RoundPit, Chest, Enemy, Stamp, Odds, Trapdoor }  // (the tiles: CellEditorPanels.cs)
 
         /// The LASER tool's motions (`CellLayout.LaserStill` / `LaserSweep` / `LaserSpin`, amount): for a new laser and the one last clicked.
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
         static readonly string[] CedLaserMoveNames = { "STILL", "SWEEP +100", "SWEEP +200", "SWEEP -100", "SWEEP -200", "SPIN CW", "SPIN CCW" };
 
-        /// The ENEMY tool's spawn at (x, y): Basic (`cedEnemy` 0) or one kind.
-        SetSpawn CedSpawnOf(int x, int y) => cedEnemy == 0 ? SetSpawn.BasicAt(x, y, cedEnemyCount) : new SetSpawn(CedEnemies[cedEnemy - 1], x, y, cedEnemyCount);
+        /// The ENEMY tool's spawn at (x, y): a faction role (`cedEnemy` below FactionRoles.Count, FactionRoles.cs) or one kind.
+        SetSpawn CedSpawnOf(int x, int y) => cedEnemy < FactionRoles.Count ? SetSpawn.RoleAt((FactionRole)cedEnemy, x, y, cedEnemyCount)
+            : new SetSpawn(CedEnemies[cedEnemy - FactionRoles.Count], x, y, cedEnemyCount);
 
-        /// The ENEMY tool's index for a spawn (0: Basic).
-        static int CedEnemyIndexOf(SetSpawn s) => s.Basic ? 0 : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + 1;
+        /// The ENEMY tool's index for a spawn (the faction roles first, then every kind).
+        static int CedEnemyIndexOf(SetSpawn s) => s.Basic ? (int)s.Role : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + FactionRoles.Count;
 
-        /// A set spawn's name and colour on the canvas and picker: Basic in gold (its kind is the faction's, picked as the room is built).
-        static string CedSpawnName(SetSpawn s) => s.Basic ? "BASIC" : Defs.Get(s.Type).Name;
+        /// How many kinds the ENEMY tool steps through.
+        static int CedEnemyKinds => CedEnemies.Length + FactionRoles.Count;
+
+        /// A set spawn's name and colour on the canvas and picker: a faction role in gold (its kind is the faction's, picked as the room is built).
+        static string CedSpawnName(SetSpawn s) => !s.Basic ? Defs.Get(s.Type).Name : s.Role == FactionRole.Basic ? "BASIC" : "F: " + FactionRoles.Name(s.Role).ToUpperInvariant();
+
+        /// The picker's name for a spawn: a faction role spelled out.
+        static string CedSpawnKind(SetSpawn s) => s.Basic ? "FACTION " + FactionRoles.Name(s.Role).ToUpperInvariant() : CedSpawnName(s);
         static Color CedSpawnColor(SetSpawn s) => s.Basic ? CrtStyle.Gold : Defs.Get(s.Type).Color.ToColor();
 
         /// The kinds the CHEST tool places (`CellLayout.Chests`).
@@ -51,7 +58,7 @@ namespace Arena
 
         int cedLaserMove;                           // the LASER tool's motion (index in CedLaserMoves)
         int cedChestKind;                           // the CHEST tool's kind (index in CedChestKinds)
-        int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (0: Basic, the faction's basic enemy; k: CedEnemies[k - 1]) and how many
+        int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (below FactionRoles.Count: a faction role, 0 Basic; k: CedEnemies[k - FactionRoles.Count]) and how many
         int cedObjMove = -1, cedObjKind;            // a chest (2) or enemy spot (3) being dragged, grabbed at cedSetGrab from cedSetOrig
         bool cedRounding;                           // a round pit being dragged out: its middle cedLaserFrom, its edge at cedLaserTo
 
@@ -391,7 +398,7 @@ namespace Arena
             int x0 = (int)Mathf.Min(a.x, b.x), y0 = (int)Mathf.Min(a.y, b.y), w = (int)Mathf.Abs(a.x - b.x) + 1, h = (int)Mathf.Abs(a.y - b.y) + 1;
             if (tool == CellTool.Odds)  // (a trap square that rolls: CellLayout.TrapOdds)
                 return new[] { CellLayout.TrapOdds, x0 * t, y0 * t, w * t, h * t, 0, cedOdds[0], cedOdds[1], cedOdds[2] };
-            return new[] { (int)(tool == CellTool.Slow ? TrapKind.Slow : TrapKind.Spike), x0 * t, y0 * t, w * t, h * t, 0 };
+            return new[] { (int)(tool == CellTool.Slow ? TrapKind.Slow : tool == CellTool.Trapdoor ? TrapKind.Trapdoor : TrapKind.Spike), x0 * t, y0 * t, w * t, h * t, 0 };
         }
 
         /// The newest wall under a cell-local point, or -1.
@@ -896,7 +903,7 @@ namespace Arena
                     cedLasering = true;
                     cedLaserFrom = cedLaserTo = new Vector2(sx, sy);
                 }
-                else if (e.button == 0 && (cedTool == CellTool.Spikes || cedTool == CellTool.Slow || cedTool == CellTool.Odds || cedTool == CellTool.Pit))
+                else if (e.button == 0 && (cedTool == CellTool.Spikes || cedTool == CellTool.Slow || cedTool == CellTool.Trapdoor || cedTool == CellTool.Odds || cedTool == CellTool.Pit))
                 {
                     cedPlating = true;
                     cedPlateFrom = cedPlateTo = CedSquareOf(lx, ly);
@@ -1112,7 +1119,7 @@ namespace Arena
                 else
                     CedDrawSetTrap(At, Spot, l, pl, 0.6f);
                 var r = At(pl[1], pl[2], pl[3], pl[4]);
-                Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), pl[3] + " x " + pl[4], 10, cedTool == CellTool.Pit ? CrtStyle.Ink : pl[0] == (int)TrapKind.Slow ? CrtStyle.TrapViolet : pl[0] == CellLayout.TrapOdds ? CrtStyle.Warn : CrtStyle.TrapRed, TextAnchor.LowerLeft, true);
+                Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), pl[3] + " x " + pl[4], 10, cedTool == CellTool.Pit ? CrtStyle.Ink : pl[0] == (int)TrapKind.Slow ? CrtStyle.TrapViolet : pl[0] == (int)TrapKind.Trapdoor ? CrtStyle.Ink : pl[0] == CellLayout.TrapOdds ? CrtStyle.Warn : CrtStyle.TrapRed, TextAnchor.LowerLeft, true);
             }
             else if (cedRounding)
             {
@@ -1142,7 +1149,7 @@ namespace Arena
                 }
                 else if (cedTool == CellTool.Laser)
                     Ui.Dot(Spot(sx, sy, 6f), CrtStyle.TrapRed.WithAlpha(0.5f));
-                else if (cedTool == CellTool.Spikes || cedTool == CellTool.Slow || cedTool == CellTool.Odds)
+                else if (cedTool == CellTool.Spikes || cedTool == CellTool.Slow || cedTool == CellTool.Trapdoor || cedTool == CellTool.Odds)
                 {
                     var sq = CedSquareOf(lx, ly);
                     CedDrawSetTrap(At, Spot, l, CedPlateOf(cedTool, sq, sq), 0.35f);
@@ -1271,6 +1278,22 @@ namespace Arena
                     Ui.Label(new Rect(bx, by, bw, 12f), "? " + (t[5] == 0 ? "A" : "B"), 9, w.WithAlpha(a), TextAnchor.UpperLeft, true);
                     Ui.Label(new Rect(bx, o.yMax - 19f, bw, 12f), sp + "/" + sl + "/" + tu, 9, w.WithAlpha(a), TextAnchor.UpperLeft, true);
                 }
+                return;
+            }
+            if (t[0] == (int)TrapKind.Trapdoor)  // a set trapdoor: its outline, the seam between its leaves, a hinge each side (TrapdoorLook.cs)
+            {
+                var d = At(t[1], t[2], t[3], t[4]);
+                var ink = CrtStyle.Ink;
+                Ui.Fill(d, new Color(0f, 0f, 0f, 0.35f * a));
+                Ui.Fill(At(t[1] + t[3] / 2f - 1f, t[2], 2f, t[4]), ink.WithAlpha(0.55f * a));
+                for (int k = 0; k < 2; k++)
+                {
+                    Ui.Fill(At(t[1], t[2] + t[4] * (0.2f + 0.5f * k), 5f, t[4] * 0.1f), ink.WithAlpha(0.7f * a));
+                    Ui.Fill(At(t[1] + t[3] - 5f, t[2] + t[4] * (0.2f + 0.5f * k), 5f, t[4] * 0.1f), ink.WithAlpha(0.7f * a));
+                }
+                CrtKit.Dashed(d, 1.5f, ink.WithAlpha(0.9f * a));
+                if (d.width >= 40f)
+                    Ui.Label(new Rect(d.x + 3f, d.y + 1f, d.width - 6f, 14f), "TRAPDOOR", 9, ink.WithAlpha(a), TextAnchor.UpperLeft, true);
                 return;
             }
             bool spike = t[0] == (int)TrapKind.Spike;

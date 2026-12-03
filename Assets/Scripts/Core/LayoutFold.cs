@@ -108,7 +108,12 @@ namespace Arena
                 {
                     var nv = p.Split(':');
                     var v = Items(nv[1])[0];
-                    calls.Add(nv[0] == SetSpawn.BasicName ? Call("SBasic", v, 3) : "S(EnemyType." + nv[0] + ", " + Call("", v, 3).Substring(1));
+                    if (nv[0] == SetSpawn.BasicName)
+                        calls.Add(Call("SBasic", v, 3));
+                    else if (SetSpawn.TryRole(nv[0], out var role))
+                        calls.Add("SRole(FactionRole." + role + ", " + Call("", v, 3).Substring(1));  // (a faction role's spot, FactionRoles.cs)
+                    else
+                        calls.Add("S(EnemyType." + nv[0] + ", " + Call("", v, 3).Substring(1));
                 }
                 more.Append(",\n                Spawns = ").Append(NewArray(calls));
             }
