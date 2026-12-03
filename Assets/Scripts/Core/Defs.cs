@@ -459,7 +459,7 @@ namespace Arena
             [EnemyType.Needler] = new EnemyDef { Name = "Needler", Hp = 70f, Radius = 15f, Speed = 70f, Score = 9, Xp = 9, Sides = 24, Color = new Rgba(1f, 0.925f, 0.604f),
                 Picker = PickerGroup.Ranged, Blurb = "Hovers and strafes, locks on, then fires one white needle at a time: seven shots, then a long reload." },
             [EnemyType.Bumble] = new EnemyDef { Name = "Bumble", Hp = 175f, Radius = 19f, Speed = 62f, Score = 10, Xp = 10, Sides = 7, Color = new Rgba(0.91f, 0.573f, 0.047f), Melee = true, Contact = 25f,
-                Picker = PickerGroup.Melee, Blurb = "A huge, furry bumblebee. Slow and tough, hits hard when it reaches you. From mid range it braces, armoured, and charges along a line that locks on just before it goes." },
+                Picker = PickerGroup.Melee, Blurb = "A huge, furry bumblebee. Slow and tough, hits hard when it reaches you." },
             [EnemyType.Hornet] = new EnemyDef { Name = "Hornet", Hp = 45f, Radius = 12f, Speed = 115f, Score = 9, Xp = 9, Sides = 4, Color = new Rgba(1f, 0.29f, 0.157f), Melee = true, Contact = 18f,
                 Picker = PickerGroup.Melee, Blurb = "Circles in close, flashes a red lane, then darts along it." },
             // The Twin Reapers' faction (ReaperFaction.cs). Each is sworn to Dusk (pink) or Dawn (blue): drawn in its side's colour.
@@ -476,7 +476,7 @@ namespace Arena
             [EnemyType.Mourner] = new EnemyDef { Name = "Mourner", Hp = 80f, Radius = 15f, Speed = 60f, Score = 12, Xp = 12, Sides = 7, Color = new Rgba(0.45f, 0.55f, 1f),
                 Picker = PickerGroup.Ranged, Blurb = "Stands still and weeps a twin spiral, one arm each way, then rests. Push in while it rests." },
             [EnemyType.Gravedigger] = new EnemyDef { Name = "Gravedigger", Hp = 140f, Radius = 19f, Speed = 62f, Score = 10, Xp = 10, Sides = 8, Color = new Rgba(1f, 0.35f, 0.6f), Melee = true, Contact = 20f,
-                Picker = PickerGroup.Melee, Blurb = "A cultist brute with a shovel. Slow and tough, hits hard when it reaches you. From mid range it braces, armoured, and charges along a line that locks on just before it goes." },
+                Picker = PickerGroup.Melee, Blurb = "A cultist brute with a shovel. Slow and tough, hits hard when it reaches you." },
             [EnemyType.Shade] = new EnemyDef { Name = "Shade", Hp = 90f, Radius = 13f, Speed = 90f, Score = 25, Xp = 22, Sides = 3, Color = new Rgba(0.45f, 0.55f, 1f),
                 Picker = PickerGroup.Late, Late = true, Blurb = "A shrouded wraith: fades to smoke, shows a ring where it will land, appears and fires." },
             [EnemyType.Debris] = new EnemyDef { Name = "Debris", Hp = 22f, Radius = 10f, Speed = 125f, Score = 3, Xp = 6, Sides = 7, Color = new Rgba(0.85f, 0.35f, 1f), Melee = true, Contact = 9f,
