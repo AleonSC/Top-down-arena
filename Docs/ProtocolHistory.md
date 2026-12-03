@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 603: `Msg.CollectChest` is gone with remote chest collecting (the wave box's Chests tab): the message ids after it move down one
 - 602: Data Gates as lock portals (Core/Challenges.cs): `RoomPhase` gains Locked and Gathering (the byte values move); the snapshot's room block drops `PortalFill` and adds `RoomIn` (a count byte, then one byte per player id).
 - 601: mystery door tiers (Docs/MysteryDoors.md "Tiers"): each door in `Msg.ExpandState` adds `MysteryDoor.Tier` (a `MysteryTier` byte after `Saver`), and each room adds `ExpansionRoom.Tier` (a byte after `Arriving`: the tier + 1, for the tier's cell layouts).
 - 600: arriving rooms (Core/ArrivingRooms.cs): `Msg.ExpandState`'s room list adds `ExpansionRoom.Arriving` (a bool after `OneWay`).

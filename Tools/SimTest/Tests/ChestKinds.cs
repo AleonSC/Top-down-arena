@@ -59,7 +59,7 @@ static partial class Program
             Run(s, dt, 1f, () => cg.Props.ContainsKey(c.Id), noPicks);
             Check(cg.Props.ContainsKey(c.Id) && cg.Props[c.Id].Chest == kind, kind + " chest: the client sees its kind");
             int stash0 = g.Players.Values.Sum(p => p.Stash.Sum(b => b));
-            open.Invoke(g, new object[] { c, false });  // (not remote: RemoteChests.cs)
+            open.Invoke(g, new object[] { c });
             int coins = g.Coins.Count, coinGold = g.Coins.Values.Sum(q => q.Value);
             int stash = g.Players.Values.Sum(p => p.Stash.Sum(b => b)) - stash0;
             switch (kind)
@@ -71,6 +71,18 @@ static partial class Program
                     int each = Game.VectorChestRingPickups + Game.VectorChestPickups;
                     Check(coins == each * g.Players.Count && coinGold == g.Players.Count * g.VectorChestEach && g.Loots.Count == 0 && g.Players.Values.All(p => g.Coins.Values.Count(q => q.Owner == p.Id) == each),
                         "Vector: " + each + " pickups for each player, worth " + g.VectorChestEach + " each, burst out (" + coins + " worth " + coinGold + "), no cards");
+                    {
+                        var opener = g.Players[1];
+                        opener.Pos = at;  // (standing on the chest: the pickups still land on the floor first)
+                        int vec0 = opener.Vectors;
+                        Run(s, dt, Game.ChestDropHold - 0.2f, null, () => { noPicks(); opener.Pos = at; });
+                        float lo = Game.ChestBurstMin - 1f, hi = Game.ChestBurstMin + Game.ChestBurstSpread + 1f;
+                        Check(g.Coins.Count == coins && opener.Vectors == vec0 && g.Coins.Values.All(q => q.Pos.DistanceTo(at) >= lo && q.Pos.DistanceTo(at) <= hi),
+                            "Vector: the pickups fly out " + Game.ChestBurstMin + "-" + (Game.ChestBurstMin + Game.ChestBurstSpread) + " px and lie on the floor, nothing taken yet");
+                        Run(s, dt, 1.5f, null, () => { noPicks(); opener.Pos = at; });
+                        Check(opener.Vectors > vec0, "Vector: once landed, the opener picks them up as usual");
+                        opener.Pos = at + new V2(0f, 300f);  // (off the spot, so the next chest isn't opened by walking into it)
+                    }
                     break;
                 case ChestKind.Buildable:  // a build card each, to take or throw away (nothing in the stash yet)
                     Check(stash == 0 && coins == 0 && g.Players.Values.All(p => g.Loots.Values.Count(l => l.Owner == p.Id && l.Kind == LootKind.Build && l.Item >= 0 && l.Item < Market.Count) == 1),
@@ -118,7 +130,7 @@ static partial class Program
         Check(chest != null && chest.Chest == ChestKind.Piece && g.NodeChestKind(node) == ChestKind.Piece, "the node's chest comes out as its rolled kind (Piece chest)");
         if (chest != null)
         {
-            open.Invoke(g, new object[] { chest, false });
+            open.Invoke(g, new object[] { chest });
             Check(g.Nodes[0].Spent && g.Players.Values.All(p => Game.HandCount(p) == 0 && g.Loots.Values.Count(l => l.Owner == p.Id && l.Kind == LootKind.Card && Expansion.IsGridPieceCard((PieceCard)l.Item)) == 1),
                 "Piece chest: every player gets a piece to take or discard (not in the hand yet), no upgrade card");
             var cl = g.Loots.Values.First(l => l.Owner == 1);

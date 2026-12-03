@@ -15,7 +15,7 @@ namespace Arena
         static float WcW => WcBox.W;
         static float WcH => WcBox.H;
         static float WcY => WcBox.Y;
-        int wcStep;                   // the tab: 0 Results, 2 Next wave, 3 Chests (Build isn't a tab of the box: it opens the build window); any order
+        int wcStep;                   // the tab: 0 Results, 2 Next wave (Build isn't a tab of the box: it opens the build window); any order
         bool wcSawWindow;             // the build window was open last frame (closing it goes back to where it was opened from)
         bool wcSawBuild;              // the build window was opened this break (until then the Build tab pulses and Auto-ready waits)
         int autoReadySent = -1;       // the Auto-ready choice the host was last told (-1: not yet this run)
@@ -63,7 +63,7 @@ namespace Arena
 
         /// The tab shown: without a building round (hunts, the last wave, a full map, other arenas) Results carries the
         /// next wave's panel, so there is no Next wave tab.
-        int WcStepNow() => wcStep == 2 && WcBuildAvail ? 2 : wcStep == 3 && WcChestsAvail ? 3 : 0;
+        int WcStepNow() => wcStep == 2 && WcBuildAvail ? 2 : 0;
 
         /// Pieces and service cards in your hand (the Build tab's count and the "saved for later" line).
         int WcPieces(Player me) => me == null ? 0 : Game.HandCount(me);
@@ -216,7 +216,6 @@ namespace Arena
         /// The box itself, at `r`: the tabs, the tab's content, and the start key along the bottom (on every tab).
         void DrawWaveClearedBox(Player me, Rect r, WaveSummary rep, string waiting, bool calm)
         {
-            RefreshWcChests();  // (the Chests tab's list, before the tabs count it: ChestsTabUi.cs)
             int step = WcStepNow();
             DrawWcTabs(me, r, step, calm);
             float x = r.x, y = r.y + WcTabH + 4f;
@@ -237,8 +236,6 @@ namespace Arena
                 }
                 DrawWcTally(x, y, rep, calm, marks);  // (no side panel: Build is on the card and the chip, the next wave on the card; owner, Dec 2)
             }
-            else if (step == 3)
-                DrawWcChests(me, x, y, calm);  // ChestsTabUi.cs
             else
             {
                 DrawWcHead(x, y, WcNextName(), Color.white, calm, TText("wc.text.upnext", "UP NEXT"));
@@ -258,9 +255,9 @@ namespace Arena
                 Ui.Fill(new Rect(h.x, h.yMax - 2f, 76f, 2f), CrtStyle.Ink.WithAlpha(0.6f));  // the short lit underline under the lobby's class name
         }
 
-        /// RESULTS / BUILD · n / NEXT WAVE / CHESTS · n along the top of the tube, in any order: the tab you are on is lit. Build opens the build window
+        /// RESULTS / BUILD · n / NEXT WAVE along the top of the tube, in any order: the tab you are on is lit. Build opens the build window
         /// and carries your piece count; until you open it this break (with pieces in hand) it pulses gold. Without a building round only
-        /// Results is shown (it carries the next wave's panel then). Chests shows while any chest is unopened (ChestsTabUi.cs).
+        /// Results is shown (it carries the next wave's panel then).
         void DrawWcTabs(Player me, Rect r, int step, bool calm)
         {
             float tw = TNum("wc.tab.w", 150f, 40f, 400f), gap = TNum("wc.tab.gap", 4f, 0f, 60f), x = r.x + WcPad, ty = r.y, th = WcTabTop;
@@ -298,11 +295,6 @@ namespace Arena
                 {
                     if (LobbyKit.FolderTab(WcTabAt(x, ty, tw, gap, th, slot++), game.GateUp ? "THE BOSS" : TText("wc.text.nexttab", "NEXT WAVE"), step == 2) && step != 2)
                         wcStep = 2;
-                }
-                else if (t == "chests" && WcChestsAvail)
-                {
-                    if (LobbyKit.FolderTab(WcTabAt(x, ty, tw, gap, th, slot++), TText("wc.text.chests", "CHESTS") + " · " + wcChests.Count, step == 3) && step != 3)
-                        wcStep = 3;
                 }
             }
             if (!results)  // (Results can't be left out: it's the report)

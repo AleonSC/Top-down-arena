@@ -19,6 +19,7 @@ namespace Arena
         public float FlyT = Game.GadgetFlyTime;  // seconds since thrown (>= GadgetFlyTime: on the floor)
         public float Left;                       // seconds of use left
         public byte Uses;                        // uses left (the Lodestone, the Medkit, the throwables; GadgetUses)
+        public float Hold;                       // host only (not sent): a chest's burst, no one can take it yet (Props.cs BurstChestGadget)
         public float Fizzle;                     // a Tactical Vest drop: seconds left on the floor before it fizzles out (0: never; TacticalVest.cs)
         public bool Flying => FlyT < Game.GadgetFlyTime;
     }
@@ -256,12 +257,8 @@ namespace Arena
         /// Host: a gadget by the Gadget chest's weights (ChestGadgets; also a Generic chest's gadget).
         GadgetId RollChestGadget() => ChestGadgets[GadgetRng.Next(ChestGadgets.Length)];
 
-        /// Host: what a Gadget chest holds (ChestGadgets): one gadget on the floor near `at`, shared: anyone's to pick up.
-        void DropChestGadget(V2 at)
-        {
-            GadgetId kind = RollChestGadget();
-            SpawnGadget(kind, ClampToArena(at + V2.FromAngle((float)GadgetRng.NextDouble() * MathX.Tau) * 24f, 14f), GadgetTime(kind));
-        }
+        /// Host: what a Gadget chest holds (ChestGadgets): one gadget bursting out of the chest at `at` onto the floor, shared: anyone's to pick up.
+        void DropChestGadget(V2 at) => BurstChestGadget(RollChestGadget(), at);
 
         /// Host: a gadget lying on the floor at pos (also the F1 dock and tests), with its full uses.
         public Gadget SpawnGadget(GadgetId kind, V2 pos, float left)
@@ -325,6 +322,11 @@ namespace Arena
                 {
                     g.FlyT = Math.Min(GadgetFlyTime, g.FlyT + dt);
                     g.Pos = V2.Lerp(g.From, g.To, g.FlyT / GadgetFlyTime);
+                }
+                if (g.Hold > 0f)
+                {
+                    g.Hold = Math.Max(0f, g.Hold - dt);
+                    continue;
                 }
                 if (taken >= 0)
                     continue;
