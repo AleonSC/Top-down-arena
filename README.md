@@ -2594,7 +2594,7 @@ the **rank strip** at the foot of the results (the badge, the bar, the total, ho
 what it unlocked); and **Profile > Rank** (your rank and XP, what is next, the reward ladder, the five tiers and what earns XP;
 the last runs and their multipliers are in Records > Recent runs).
 
-**Your look** is the profile's **Look** tab: click your name card on the main menu (see **Profile** below; a pencil key next to your name there renames you). It fills the screen as one panel in the Game Mode page's look: the eight **slots** as a numbered list on the left (**Frame**, **Card background**, **Name effect**, **Background**, **Trail**, **Aim line**, **Cursor**, **Weapon skin**), each showing what you wear; in the middle a **Preview** scope with you on your background, your name (in its effect) and title; and in the sidebar your **Lobby card** as others see it, the open slot's records (equipped, unlocked, the next rank reward) and what it does. The open slot's choices sit under the preview as cards (picture, name, owned, locked with the rank it needs, or EQUIPPED; the arrow keys by its heading or the wheel page them): hover a card to try it on, click an unlocked one to equip it. With **Weapon skin** open the preview shows you with the weapon in the skin (hovered or equipped), its skins sit under it, and the sidebar holds the **Class**, **Role** and **Weapon** dropdowns over your expertise in the class (level, pips, bar, what is next). The **Reward ladder** is in the Rank tab (a box with your next reward and the XP to go, beside a vertical ladder of rank shields that opens at your rank). One of
+**Your look** is the profile's **Look** tab: click your name card on the main menu (see **Profile** below; a pencil key next to your name there renames you). It fills the screen as one panel in the Game Mode page's look: the nine **slots** as a numbered list on the left (**Frame**, **Card background**, **Name effect**, **Background**, **Trail**, **Aim line**, **Cursor**, **Weapon skin**, **Reactive floor design**), each showing what you wear; in the middle a **Preview** scope with you on your background, your name (in its effect) and title; and in the sidebar your **Lobby card** as others see it, the open slot's records (equipped, unlocked, the next rank reward) and what it does. The open slot's choices sit under the preview as cards (picture, name, owned, locked with the rank it needs, or EQUIPPED; the arrow keys by its heading or the wheel page them): hover a card to try it on, click an unlocked one to equip it. With **Weapon skin** open the preview shows you with the weapon in the skin (hovered or equipped), its skins sit under it, and the sidebar holds the **Class**, **Role** and **Weapon** dropdowns over your expertise in the class (level, pips, bar, what is next). The **Reward ladder** is in the Rank tab (a box with your next reward and the XP to go, beside a vertical ladder of rank shields that opens at your rank). One of
 each kind at a time:
 
 | Rank | Reward |
@@ -2675,6 +2675,31 @@ each kind at a time:
 | 77 | **Terminal name**: fixed-pitch green with a blinking block cursor; every few seconds it scrambles and decodes |
 | 78 | **Electric name**: warm white with a flickering blue glow and bolts jumping through the name |
 | 79 | **Petals name**: soft pink with cherry-blossom petals tumbling past |
+
+**Reactive floor design** (the Look tab's ninth slot; saved on this computer and drawn on your screen only): **Bending** (the default) or Static. The floor grid lights up in each player's class colour near
+them; with Bending its lines also bow away from every player like a stretched sheet and trail a little behind them as
+they move. Static keeps the lines straight and only shows the colour. Kill ripples run through it either way, and a
+Dodge sends a small, quick ripple from where it started that lights the lines in your colour (your own dodges
+only). The floor stays rigid at walls, pillars, traps and pits: the bend fades out over the square next to them, so
+their edges stay straight. The preview shows the real floor live (you walking a loop, a kill's ripple every few seconds); the cards under it
+pick its **pattern** (hover one to try it on; all six are free) and **Motion** in the sidebar is Bending / Static.
+Each pattern works in every arena and reacts the same way (bends round players unless Static, their colour near them,
+ripples from kills and your Dodge):
+- **Sight:** LED tiles that never move, a quarter of the floor square (25 px; 36 px in a
+  Grid run's cells and core, on their own grid), so every wall's face sits on a tile edge. Tiles a player can see light up in their colour in
+  a soft fade out from them; walls, pillars and cover throw hard shadows, and a kill's ring only lights tiles
+  it can see. The tiles run whole under walls, pillars and cover (the wall hides them); tiles on a trap or pit are
+  left out. Never bends.
+- **Grid** (the default): the grid above, over the Sight floor's dark tiles, with a slight glow round each player
+  (stopped by walls); the tiles bend with the lines near players and ripples and stay rigid by walls.
+- **Flux:** a needle every 24 px combed along a slow drifting current; needles swirl round each player, swing into
+  a runner's wake, and a kill's ring combs them outward and stretches them.
+- **Seismo:** horizontal phosphor lines every 16 px (every 4th brighter) with a slow refresh band rolling down;
+  they lift into a bump round each player that leans behind them, and shake like a seismograph as a ring passes.
+- **Plates:** 32 px bevelled plates that sink under and round each player and flip like a split-flap board as a
+  ring passes.
+- **Circuit:** traces on a 32 px grid (straight runs, 45 degree bends, pads), laid per room; they bow round players,
+  and kills, dodges and footsteps send pulses racing along them.
 
 **Aim lines** change the line from your weapon to the crosshair (the V key still turns it on and off). Classic is free; Dotted Tracer (rank 6), Chevron Flow (12), Ruler (15), Ember Wisp (18), Frost Shard (22), Storm Arc (27), Pixel Beam (30), Helix (35) and Prism (47) are rank rewards. Every look stops at your weapon's range and ends in a cap when the crosshair is farther; only you see your own line.
 
@@ -2870,7 +2895,7 @@ their sides in 0.22 s. With Reduced effects they slide in and out with no trails
   fire) and **Effects** (explosions, abilities, UI), and mute; the **Music player** (a tab in the window, under the volumes on the bay) picks the track), **Visual effects** (with a live preview of what they
   do in the window: shots and a hit, its number, an ability's name, a blast and its shake) and **Gameplay** (aim line, **Name labels**, the
   HUD (Corner, On the player, Hidden), **camera lean**, **scroll-wheel zoom**, **Enemy names on hover** (off by default), **Health bars** (you, teammates, enemies), **Teammate shots**, **First-person mouse** (the F8 view's turn speed), and the **network port** hosting and joining use, 7777 unless changed; everyone in a game needs the same one).
-- **Profile:** four tabs. **Look** (the cosmetics and **Weapon skin**), **Rank** (Progress, Reward ladder, Tiers, XP sources), **Records** (Overview, Bosses with each one moving beside its count, Classes, **Recent runs**, **Challenge rooms** with each room played and
+- **Profile:** four tabs. **Look** (the cosmetics, **Weapon skin** and **Reactive floor design**), **Rank** (Progress, Reward ladder, Tiers, XP sources), **Records** (Overview, Bosses with each one moving beside its count, Classes, **Recent runs**, **Challenge rooms** with each room played and
   won) and **Unlocks**. Mid-run and in the lobby it has no Look tab.
 - **How to play** (a window beside the pause or lobby menu's list, its topics as keys along the top): Controls (your own keys), The
   basics (the modes, the arena, lives), Fighting, Between waves, Gear and gold (gadgets, Interact, gold, vectors, relics, the map), Data Gates (with a little animated gate), Modifiers and perks, Playing
@@ -2896,29 +2921,6 @@ so they never change the fight or what your friend sees):
 - **Glow:** Low, **Medium** (the default), High or Full: how bright the additive glow (flashes, rings, halos) and the floor lights are.
 - **Screen shake:** Off, **Low** (the default) or Full. **Charge camera:** every hold-and-release weapon (Mender's Bow, Railgun, Warhammer, Golem Staff, Arc Lightning, Imp Caller, Gore Mortar) eases your view out and back against your aim as it charges, then snaps it forward past rest on release and settles, kicking by how full the charge was; the Railgun pulls back and kicks hardest, the Warhammer punches in most, the Imp Caller is lightest. A fully charged Railgun beam or Warhammer slam holds the picture for a moment on its first hit (about 2 and 3 frames). Off with Screen shake off or Reduced effects. Getting hurt, a heavy enemy's death and above all a boss's
   death kick the camera; explosions only add a light rumble (several at once don't pile up).
-- **Arena floor:** **Bending** (the default) or Static. The floor grid lights up in each player's class colour near
-  them; with Bending its lines also bow away from every player like a stretched sheet and trail a little behind them as
-  they move. Static keeps the lines straight and only shows the colour. Kill ripples run through it either way, and a
-  Dodge sends a small, quick ripple from where it started that lights the lines in your colour (your own dodges
-  only). The floor stays rigid at walls, pillars, traps and pits: the bend fades out over the square next to them, so
-  their edges stay straight. The keys under the title pick the floor's **pattern** (Bending / Static is the small lamp key beside it);
-  each works in every arena and reacts the same way (bends round players unless Static, their colour near them,
-  ripples from kills and your Dodge):
-  - **Sight:** LED tiles that never move, a quarter of the floor square (25 px; 36 px in a
-    Grid run's cells and core, on their own grid), so every wall's face sits on a tile edge. Tiles a player can see light up in their colour in
-    a soft fade out from them; walls, pillars and cover throw hard shadows, and a kill's ring only lights tiles
-    it can see. The tiles run whole under walls, pillars and cover (the wall hides them); tiles on a trap or pit are
-    left out. Never bends.
-  - **Grid** (the default): the grid above, over the Sight floor's dark tiles, with a slight glow round each player
-    (stopped by walls); the tiles bend with the lines near players and ripples and stay rigid by walls.
-  - **Flux:** a needle every 24 px combed along a slow drifting current; needles swirl round each player, swing into
-    a runner's wake, and a kill's ring combs them outward and stretches them.
-  - **Seismo:** horizontal phosphor lines every 16 px (every 4th brighter) with a slow refresh band rolling down;
-    they lift into a bump round each player that leans behind them, and shake like a seismograph as a ring passes.
-  - **Plates:** 32 px bevelled plates that sink under and round each player and flip like a split-flap board as a
-    ring passes.
-  - **Circuit:** traces on a 32 px grid (straight runs, 45 degree bends, pads), laid per room; they bow round players,
-    and kills, dodges and footsteps send pulses racing along them.
 - **Damage numbers:** damage to each enemy rises off it, merged every 0.15 s (so a fast weapon shows one total);
   big hits are larger and gold.
 - **Ability names** (on by default): each ability's name over whoever casts it.
