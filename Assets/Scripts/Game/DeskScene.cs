@@ -552,6 +552,7 @@ namespace Arena
             var green = loaded ? LampGreen : new Color(0.05f, 0.1f, 0.07f);
             deskReadyLed.color = green;
             deskReadyLed.SetColor("_EmissionColor", loaded ? green * 2f : Color.black);
+            TickDeskSlotGlow(reading, Time.unscaledDeltaTime);  // the slot brightens while it reads (DeskLedGlow.cs)
             deskScreenLight.intensity = 1.4f + (fxReduced ? 0f : 0.05f * Mathf.Sin(t * 50f)) + 0.6f * DeskZoom;
         }
 
@@ -719,6 +720,7 @@ namespace Arena
                 DrawDeskTextures();
                 DrawDeskNeonGlow();  // the sign's halo, under the menus (DeskNeonSign.cs)
                 DrawDeskLightCone();  // the overhead light's beam (DeskLightCone.cs)
+                DrawDeskSlotRay();  // the floppy slot's ray of LED light (DeskLedGlow.cs)
                 DrawDeskRackGlow();  // the light bar's halo and the hovered rack's (DeskRack.cs)
                 DrawDeskPhoneGlow();
             }
@@ -1163,7 +1165,7 @@ namespace Arena
             DeskPart("Drive trim", DeskBox(new D3(0f, top - 0.02f, f - 0.004f), new D3(1.85f, 0.006f, 0.004f)), DeskMat(new Color(0.3f, 0.42f, 0.7f), 0.8f, 0.6f));
             var s = DeskSlot;
             DeskPart("Slot bezel", DeskBox(new D3(s.x, s.y, f - 0.01f), new D3(0.72f, 0.09f, 0.01f)), DeskMat(new Color(0.05f, 0.055f, 0.07f), 0.5f, 0.5f));
-            DeskPart("Slot", DeskBox(new D3(s.x, s.y + 0.015f, f - 0.022f), new D3(0.64f, 0.025f, 0.004f)), dark);
+            DeskPart("Slot", DeskBox(new D3(s.x, s.y + 0.015f, f - 0.022f), new D3(0.64f, 0.025f, 0.004f)), BuildDeskSlotGlow());  // lit in the LED colour (DeskLedGlow.cs)
             DeskPart("Slot lip", DeskBox(new D3(s.x, s.y - 0.016f, f - 0.024f), new D3(0.65f, 0.006f, 0.004f)), DeskMat(new Color(0.24f, 0.26f, 0.3f), 0.8f, 0.8f));
             deskReadLed = DeskMat(new Color(0.16f, 0.11f, 0.04f), 0.3f, 0f);
             deskReadyLed = DeskMat(new Color(0.05f, 0.1f, 0.07f), 0.3f, 0f);
@@ -1230,10 +1232,11 @@ namespace Arena
 
         void BuildDeskKeyboard()
         {
-            var skirt = DeskMat(new Color(0.11f, 0.125f, 0.16f), 0.45f, 0.2f);
             float tw = 18.5f * DeskU, kd = (5f + 1.35f) * DeskU;
+            BuildDeskKbGlow(tw / 2f + 0.17f, kd / 2f + 0.17f);  // the backlight and lip strip (DeskLedGlow.cs)
+            var skirt = deskKbSkirtMat;
             DeskPart("Keyboard case", DeskBox(new D3(DeskKb.x, DeskKb.y + 0.07f, DeskKb.z), new D3(tw / 2f + 0.17f, 0.075f, kd / 2f + 0.17f)), DeskMat(new Color(0.1f, 0.11f, 0.145f), 0.55f, 0.35f));
-            DeskPart("Keyboard well", DeskBox(new D3(DeskKb.x, DeskKb.y + 0.15f, DeskKb.z), new D3(tw / 2f + 0.04f, 0.01f, kd / 2f + 0.04f)), DeskMat(new Color(0.04f, 0.045f, 0.06f), 0.1f, 0f));
+            DeskPart("Keyboard well", DeskBox(new D3(DeskKb.x, DeskKb.y + 0.15f, DeskKb.z), new D3(tw / 2f + 0.04f, 0.01f, kd / 2f + 0.04f)), deskKbWellMat);  // glowing through the gaps
             deskKeys.Clear();
             for (int r = 0; r < DeskRows.Length; r++)
             {
