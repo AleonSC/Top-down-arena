@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes layouts edited in the game (F1 > LABS > CELL EDITOR) into the code: cell layouts (CellLayoutEdits.txt) into Core/CellLayouts.cs and hub
-floor plans (HubLayoutEdits.txt) into Core/HubLayouts.Generated.cs and core floor plans (CoreLayoutEdits.txt) into Core/CoreLayouts.cs.
+floor plans (HubLayoutEdits.txt) into Core/HubLayouts.Generated.cs, core floor plans (CoreLayoutEdits.txt) into Core/CoreLayouts.cs and
+hand-made rooms (RoomDesigns.txt, the whole set) into Core/RoomDesigns.Generated.cs.
 
 Each line of the file replaces the `new CellLayout { Name = "...", ... }` entry with that name. Folded lines are removed from
 the file (the file is deleted when none is left). A hub line replaces the line of the same name in HubLayouts.Generated.cs.
@@ -237,8 +238,33 @@ def with_comments(new, old):
     return '\n'.join(out)
 
 
+room_path = os.path.join(root, 'RoomDesigns.txt')
+room_code = os.path.join(root, 'Assets', 'Scripts', 'Core', 'RoomDesigns.Generated.cs')
+
+
+def fold_rooms():
+    """The hand-made rooms (RoomDesigns.txt holds the whole set) replace RoomDesigns.Generated.cs's Data (as LayoutFold.Rooms does)."""
+    if not os.path.exists(room_path):
+        return
+    text = open(room_code).read()
+    m = re.search(r'Data = "((?:[^"\\]|\\.)*)";', text)
+    if not m:
+        print('No Data in', room_code)
+        return
+    lines = [ln.rstrip('\r') for ln in open(room_path).read().split('\n')]
+    lines = [ln for ln in lines if ln and not ln.startswith('#!')]
+    data = ''.join(ln + '\n' for ln in lines)
+    esc = data.replace('\\', '\\\\').replace('"', '\\"').replace('\t', '\\t').replace('\n', '\\n')
+    names = [ln.split('\t')[1] for ln in lines if ln.startswith('room\t')]
+    print('Folded rooms:', ', '.join(names) if names else 'nothing')
+    if not dry:
+        open(room_code, 'w').write(text[:m.start(1)] + esc + text[m.end(1):])
+        os.remove(room_path)
+
+
 fold_hub()
 fold_core()
+fold_rooms()
 if not os.path.exists(edits_path):
     sys.exit(0)
 
