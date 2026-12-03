@@ -211,7 +211,7 @@ static partial class Program
 
         // Kill Rush with a late join: the goal grows by the player's share, as if they'd gone in with the host.
         g.State = MatchState.Intermission;
-        g.StateTimer = 5f;
+        g.StateTimer = 30f;  // (time left for the break after the room)
         g.DevOpenPortal(ChallengeKind.KillRush);
         hostAt = g.PortalPos;
         Run(s, dt, Challenges.GatherTime + 2f, () => g.InRoom, () => { noPicks(); hold(); });
@@ -229,12 +229,34 @@ static partial class Program
         noPicks();
         hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
 
+        // Defend the Crystal with a late join: the crystal gets the player's share of health, its damage kept.
+        g.State = MatchState.Intermission;
+        g.StateTimer = 30f;  // (time left for the break after the room)
+        g.DevOpenPortal(ChallengeKind.Defend);
+        hostAt = g.PortalPos;
+        Run(s, dt, Challenges.GatherTime + 2f, () => g.InRoom, () => { noPicks(); hold(); });
+        hostAt = inPocketA;
+        Run(s, dt, 3f, () => g.RoomActive, hold);
+        float soloMax = g.CrystalMax;
+        g.CrystalHp = soloMax - 100f;
+        friendAt = g.PortalPos;
+        Run(s, dt, 1.5f, () => g.RoomIn.Count == 2, () => { noPicks(); hold(); });
+        float share = Challenges.CrystalHpBase * Challenges.CrystalHpPerPlayer, lost = g.CrystalMax - g.CrystalHp;
+        friendAt = inPocketB;
+        Run(s, dt, 0.5f, null, hold);
+        Check(soloMax == Challenges.CrystalHpBase && Math.Abs(g.CrystalMax - (soloMax + share)) < 0.01f && lost >= 100f && lost < 140f && Math.Abs(cg.CrystalMax - g.CrystalMax) < 0.01f,
+            "Defend the Crystal: a late join raises the crystal's health from " + soloMax + " to " + g.CrystalMax + ", its damage kept (seen on the client)");
+        g.CrystalHp = 0f;
+        Run(s, dt, 6f, () => !g.InRoom, hold);
+        noPicks();
+        hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
+
         // The Gatekeeper: it fights (shots, and its charge), it can be beaten.
         Check(enter(ChallengeKind.MiniBoss), "The Gatekeeper: in the room");
         Run(s, dt, 2.5f, () => g.RoomActive, hold);
-        Run(s, dt, 10f, null, hold);
+        bool shooting = false;  // (any shot of its in the 10 s: it fires in bursts)
+        Run(s, dt, 10f, null, () => { hold(); shooting |= g.Bullets.Values.Any(b => b.Source == EnemyType.Gatekeeper); });
         var gate = g.Enemies.Values.FirstOrDefault(e => e.Type == EnemyType.Gatekeeper);
-        bool shooting = g.Bullets.Values.Any(b => b.Source == EnemyType.Gatekeeper);
         bool tough = gate != null && gate.MaxHp > g.SpawnHp(EnemyType.Brute, g.Wave) * 5f;
         bool clientSees = cg.Enemies.Values.Any(e => e.Type == EnemyType.Gatekeeper);
         if (gate != null) gate.Hp = 0f;
