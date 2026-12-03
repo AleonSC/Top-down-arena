@@ -13,6 +13,17 @@ namespace Arena
         public int Id, Kills;
         public float Damage, Taken, Healing;
         public WaveAward Awards;
+        public int Elites, Vectors, Levels;  // elite kills, vectors earned (the clear's own included), levels gained
+        public readonly float[] Dealt = new float[4];  // damage dealt by DealtSrc (weapon, abilities, minions, other)
+        public readonly List<KeyValuePair<string, float>> HurtBy = new List<KeyValuePair<string, float>>();  // what hurt them most, most first (HurtKept at most)
+        public const int HurtKept = 3;
+    }
+
+    /// One enemy type the squad killed on the wave, and how many.
+    public struct WaveKill
+    {
+        public EnemyType Type;
+        public int Count;
     }
 
     /// How the wave just cleared went: the host works it out when the last enemy dies and sends it to everyone.
@@ -20,7 +31,10 @@ namespace Arena
     {
         public int Wave, ScoreGain;
         public float ClearTime;
+        public int Chests;  // chests opened on the wave
         public readonly List<WaveLine> Lines = new List<WaveLine>();
+        public readonly List<WaveKill> Kinds = new List<WaveKill>();  // the squad's kills by enemy type, most first (MaxKinds at most)
+        public const int MaxKinds = 24;
         public WaveLine For(int id) => Lines.Find(l => l.Id == id);
     }
 
@@ -92,6 +106,11 @@ namespace Arena
         public WaveSummary WaveReport;  // the wave just cleared (this one's numbers; null before the first clear)
 
         readonly Dictionary<int, RunStats> waveBase = new Dictionary<int, RunStats>();  // host: each player's tallies when the wave began
+        readonly Dictionary<int, int> waveLevel = new Dictionary<int, int>();
+        readonly Dictionary<int, float[]> waveDealt = new Dictionary<int, float[]>();  // host: each player's damage by source when the wave began
+        readonly Dictionary<int, Dictionary<string, float>> waveTaken = new Dictionary<int, Dictionary<string, float>>();  // and their damage taken by source  // host: each player's level when the wave began
+        readonly Dictionary<EnemyType, int> waveKills = new Dictionary<EnemyType, int>();  // host: the squad's kills by type this wave (RunBreakdown.cs NoteKill)
+        int waveChests;  // host: chests opened this wave (Props.cs OpenChest)
         float waveStartTime;
         int waveStartScore;
 
@@ -167,8 +186,14 @@ namespace Arena
                 var b = new RunStats();
                 b.DamageDealt = p.Run.DamageDealt; b.DamageTaken = p.Run.DamageTaken; b.HealingDone = p.Run.HealingDone;
                 b.Kills = p.Run.Kills; b.Revives = p.Run.Revives;
+                b.EliteKills = p.Run.EliteKills; b.VectorsGot = p.Run.VectorsGot;
                 waveBase[p.Id] = b;
+                waveLevel[p.Id] = p.Level;
+                waveDealt[p.Id] = (float[])p.Run.Br.Dealt.Clone();
+                waveTaken[p.Id] = new Dictionary<string, float>(p.Run.Br.Taken);
             }
+            waveKills.Clear();
+            waveChests = 0;
             waveStartTime = RunTime;
             waveStartScore = Score;
         }
@@ -190,10 +215,60 @@ namespace Arena
                     Taken = Math.Max(0f, p.Run.DamageTaken - b.DamageTaken),
                     Healing = Math.Max(0f, p.Run.HealingDone - b.HealingDone),
                     Awards = p.Run.Revives > b.Revives ? WaveAward.Reviver : WaveAward.None,
+                    Elites = Math.Max(0, p.Run.EliteKills - b.EliteKills),
+                    Levels = waveLevel.TryGetValue(p.Id, out int lv) ? Math.Max(0, p.Level - lv) : 0,
                 });
             }
+            foreach (var l in s.Lines)
+                WaveBreakdown(l);
+            s.Chests = waveChests;
+            foreach (var kv in waveKills)
+                s.Kinds.Add(new WaveKill { Type = kv.Key, Count = kv.Value });
+            s.Kinds.Sort((a, b) => a.Count != b.Count ? b.Count.CompareTo(a.Count) : a.Type.CompareTo(b.Type));
+            if (s.Kinds.Count > WaveSummary.MaxKinds)
+                s.Kinds.RemoveRange(WaveSummary.MaxKinds, s.Kinds.Count - WaveSummary.MaxKinds);
             GiveAwards(s);
             WaveReport = s;
+        }
+
+        /// A line's damage by source and what hurt them most, this wave's only.
+        void WaveBreakdown(WaveLine l)
+        {
+            Player p;
+            if (!Players.TryGetValue(l.Id, out p))
+                return;
+            float[] d0;
+            waveDealt.TryGetValue(l.Id, out d0);
+            for (int i = 0; i < l.Dealt.Length; i++)
+                l.Dealt[i] = Math.Max(0f, p.Run.Br.Dealt[i] - (d0 != null ? d0[i] : 0f));
+            Dictionary<string, float> t0;
+            waveTaken.TryGetValue(l.Id, out t0);
+            foreach (var kv in p.Run.Br.Taken)
+            {
+                float had = 0f;
+                if (t0 != null)
+                    t0.TryGetValue(kv.Key, out had);
+                if (kv.Value - had >= 1f)
+                    l.HurtBy.Add(new KeyValuePair<string, float>(kv.Key, kv.Value - had));
+            }
+            l.HurtBy.Sort((a, b) => b.Value != a.Value ? b.Value.CompareTo(a.Value) : string.CompareOrdinal(a.Key, b.Key));
+            if (l.HurtBy.Count > WaveLine.HurtKept)
+                l.HurtBy.RemoveRange(WaveLine.HurtKept, l.HurtBy.Count - WaveLine.HurtKept);
+        }
+
+        /// Called at the end of the clear, once the clear's own vectors are in: each player's vectors earned, then the summary goes out.
+        void SendWaveSummary()
+        {
+            var s = WaveReport;
+            if (s == null || s.Wave != Wave)
+                return;
+            foreach (var l in s.Lines)
+            {
+                Player p;
+                RunStats b;
+                if (Players.TryGetValue(l.Id, out p) && waveBase.TryGetValue(l.Id, out b))
+                    l.Vectors = Math.Max(0, p.Run.VectorsGot - b.VectorsGot);
+            }
             var w = Proto.Begin(Msg.WaveSummary);
             w.Write(s.Wave);
             w.Write(s.ClearTime);
@@ -206,6 +281,24 @@ namespace Arena
                 w.Write(l.Damage);
                 w.Write(l.Taken);
                 w.Write((byte)l.Awards);
+                w.Write((ushort)Math.Min(ushort.MaxValue, l.Elites));
+                w.Write((ushort)Math.Min(ushort.MaxValue, l.Vectors));
+                w.Write((byte)Math.Min(255, l.Levels));
+                foreach (float d in l.Dealt)
+                    w.Write(d);
+                w.Write((byte)l.HurtBy.Count);
+                foreach (var h in l.HurtBy)
+                {
+                    w.Write(h.Key ?? "");
+                    w.Write(h.Value);
+                }
+            }
+            w.Write((byte)Math.Min(255, s.Chests));
+            w.Write((byte)s.Kinds.Count);
+            foreach (var k in s.Kinds)
+            {
+                w.Write((byte)k.Type);
+                w.Write((ushort)Math.Min(ushort.MaxValue, k.Count));
             }
             session.Broadcast(Proto.End(w));
         }
@@ -242,7 +335,20 @@ namespace Arena
             var s = new WaveSummary { Wave = r.ReadInt32(), ClearTime = r.ReadSingle(), ScoreGain = r.ReadInt32() };
             int n = r.ReadByte();
             for (int i = 0; i < n; i++)
-                s.Lines.Add(new WaveLine { Id = r.ReadInt32(), Kills = r.ReadInt32(), Damage = r.ReadSingle(), Taken = r.ReadSingle(), Awards = (WaveAward)r.ReadByte() });
+            {
+                var l = new WaveLine { Id = r.ReadInt32(), Kills = r.ReadInt32(), Damage = r.ReadSingle(), Taken = r.ReadSingle(), Awards = (WaveAward)r.ReadByte(),
+                    Elites = r.ReadUInt16(), Vectors = r.ReadUInt16(), Levels = r.ReadByte() };
+                for (int j = 0; j < l.Dealt.Length; j++)
+                    l.Dealt[j] = r.ReadSingle();
+                int h = r.ReadByte();
+                for (int j = 0; j < h; j++)
+                    l.HurtBy.Add(new KeyValuePair<string, float>(r.ReadString(), r.ReadSingle()));
+                s.Lines.Add(l);
+            }
+            s.Chests = r.ReadByte();
+            int k = r.ReadByte();
+            for (int i = 0; i < k; i++)
+                s.Kinds.Add(new WaveKill { Type = (EnemyType)r.ReadByte(), Count = r.ReadUInt16() });
             WaveReport = s;
         }
 

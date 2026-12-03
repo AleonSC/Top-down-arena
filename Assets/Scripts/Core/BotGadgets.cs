@@ -16,7 +16,15 @@ namespace Arena
         /// From the bot block in Game.cs, every tick.
         void BotGadget(Player me)
         {
-            if (me.Downed || me.Gadget == GadgetId.None || botT - botGadgetT < 0.6f)
+            if (me.Downed || botT - botGadgetT < 0.6f)
+                return;
+            if (CanHoldGadget(me) && MyGadgetInReach != null)  // standing by a floor gadget with room for it: Interact (Scrap.cs)
+            {
+                PickUpGadget();
+                botGadgetT = botT;
+                return;
+            }
+            if (me.Gadget == GadgetId.None)
                 return;
             var g = me.Gadget;
             var e = botRoleTarget;

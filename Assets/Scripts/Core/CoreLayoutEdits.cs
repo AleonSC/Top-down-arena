@@ -6,7 +6,7 @@ using System.Text;
 namespace Arena
 {
     /// The core's floor plans (`CoreLayouts`) edited in the game with the Cell Editor's GRID CORE tab. An edit replaces a layout's `Pieces` (the whole room since Dec 2; a file
-    /// without the `Whole` line holds older quarter or half edits, unfolded as they load) and lives in CoreLayoutEdits.txt until Tools/CellEdits/fold.py writes it into CoreLayouts.cs. One line per layout: name, then its pieces
+    /// without the `Whole` line holds older quarter or half edits, unfolded as they load) and lives in CoreLayoutEdits.txt until the Cell Editor's SAVE in the Unity editor (`LayoutFold`) writes it into CoreLayouts.cs. One line per layout: name, then its pieces
     /// ({kind,x,y,w,h} wall, {1,x,y,r} pillar, {2,x,y} crate, {3,x,y} heavy crate; comma separated, pieces separated by ;), tab separated.
     public static class CoreLayoutEdits
     {
@@ -135,7 +135,7 @@ namespace Arena
             Snapshot();
             var sb = new StringBuilder();
             sb.Append("#! Core floor plans edited in the game (F1 > LABS > CELL EDITOR > GRID CORE). One line per layout: name, pieces (kind,x,y,w,h / 1,x,y,r / 2,x,y / 3,x,y) separated by ;, tab separated.\n");
-            sb.Append("#! Write them into the code with: python3 Tools/CellEdits/fold.py\n");
+            sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             sb.Append(Whole).Append('\n');
             for (int i = 0; i < CoreLayouts.All.Length; i++)
                 if (IsEdited(i))

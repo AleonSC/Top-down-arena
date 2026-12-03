@@ -513,42 +513,5 @@ namespace Arena
             l.Sleepers = sl.ToArray(); l.Traps = tr.ToArray(); l.Loot = lo.ToArray(); l.SetTraps = set.ToArray(); l.Chests = ch.ToArray(); l.Spawns = sp.ToArray();
             return l;
         }
-
-        /// A layout as a draft (its 12 x 12 squares: a square is a wall or pit if its middle is in one; a spot at the square it's in).
-        public static string ToDraft(CellLayout l)
-        {
-            var g = new char[Grid, Grid];
-            for (int r = 0; r < Grid; r++) for (int c = 0; c < Grid; c++) g[c, r] = '.';
-            Action<int[], char> fill = (b, ch) =>
-            {
-                for (int r = 0; r < Grid; r++)
-                    for (int c = 0; c < Grid; c++)
-                    {
-                        int x = c * Sq + Sq / 2, y = r * Sq + Sq / 2;
-                        if (x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3]) g[c, r] = ch;
-                    }
-            };
-            Action<float, float, char> spot = (x, y, ch) => { int c = (int)(x / Sq), r = (int)(y / Sq); if (c >= 0 && c < Grid && r >= 0 && r < Grid) g[c, r] = ch; };
-            foreach (var p in l.Pits) if (p.Length == 4) fill(p, 'o'); else fill(new[] { p[0] - p[2], p[1] - p[2], 2 * p[2], 2 * p[2] }, 'o');
-            foreach (var w in l.Walls) fill(w, '#');
-            foreach (var t in l.SetTraps ?? new int[0][])
-            {
-                if (t[0] == (int)TrapKind.Spike) fill(new[] { t[1], t[2], t[3], t[4] }, 'S');
-                else if (t[0] == (int)TrapKind.Slow) fill(new[] { t[1], t[2], t[3], t[4] }, 'W');
-                else if (t[0] == (int)TrapKind.Turret) spot(t[1], t[2], 'U');
-            }
-            foreach (var p in l.Sleepers) spot(p[0], p[1], 's');
-            foreach (var p in l.Traps) spot(p[0], p[1], p.Length > 2 && p[2] == 1 ? 'T' : 't');
-            foreach (var p in l.Loot) spot(p[0], p[1], '$');
-            foreach (var p in l.Chests ?? new int[0][]) spot(p[1], p[2], 'c');
-            foreach (var p in l.Spawns ?? new SetSpawn[0]) spot(p.X, p.Y, 'e');
-            var sb = new StringBuilder("= ").Append(l.Name).Append('\n');
-            for (int r = 0; r < Grid; r++)
-            {
-                for (int c = 0; c < Grid; c++) sb.Append(g[c, r]);
-                sb.Append('\n');
-            }
-            return sb.ToString();
-        }
     }
 }

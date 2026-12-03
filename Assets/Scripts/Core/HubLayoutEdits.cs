@@ -15,7 +15,7 @@ namespace Arena
     }
 
     /// Hub floor plans (Layouts.cs) edited in the game, like `CellLayoutEdits`: an edit replaces a plan's walls and crates and lives in
-    /// HubLayoutEdits.txt until Tools/CellEdits/fold.py writes it into HubLayouts.Generated.cs (which `Layouts` reads as it builds). One line per
+    /// HubLayoutEdits.txt until the Cell Editor's SAVE in the Unity editor (`LayoutFold`) writes it into HubLayouts.Generated.cs (which `Layouts` reads as it builds). One line per
     /// layout: name, boxes (x,y,w,h), pillars (x,y,r), crates (x,y,heavy), tab separated.
     public static class HubLayoutEdits
     {
@@ -206,7 +206,7 @@ namespace Arena
             Snapshot();
             var sb = new StringBuilder();
             sb.Append("#! Hub floor plans edited in the game (F1 > LABS > CELL EDITOR > HUB). One line per layout: name, boxes (x,y,w,h), pillars (x,y,r), crates (x,y,heavy), tab separated.\n");
-            sb.Append("#! Write them into the code with: python3 Tools/CellEdits/fold.py\n");
+            sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             foreach (var id in Ids())
                 if (IsEdited(id))
                     sb.Append(Line(Current(id))).Append('\n');

@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using Arena;
 
-// GADGETS=wheel|wheel2|bag|floor|vest|clouds|cloak|overclock|recall|energy|shield (mode hud): wheel2 = the wheel with the newer kinds (a Grenade in hand, x2); bag = the same, wheel shut (the chip's bag row);
+// GADGETS=wheel|wheel2|bag|floor|pickup|pickupfull|vest|clouds|cloak|overclock|recall|energy|shield (mode hud): wheel2 = the wheel with the newer kinds (a Grenade in hand, x2); bag = the same, wheel shut (the chip's bag row);
 // cloak / overclock = yours switched on; clouds = a Smoke Bomb's, a Gas Grenade's and an Incendiary's ground; shield = your Shield Generator's dome; wheel = the gadget wheel open at the cursor (a Magnet in hand, a Recall, an Energy Drink and a Magnet in the
 // bag) with the chip beside the keys; floor = every kind lying on the floor (plus a part-used Energy Drink and a Grenade with one charge); recall = you channelling a Recall (rings rising,
 // the progress arc); vest = Tactical Vest just popped (TacticalVest.cs): three drops round you on their gold fizzle arcs, one still in the air; energy = you running on an Energy Drink (speed lines, the time ring). Use ZOOM=2 CAMAT=<x,y> for the close views.
@@ -33,6 +33,15 @@ static partial class Shot {
         var g = gm.SpawnGadget(kinds[i], spots[i], Game.GadgetTime(kinds[i]));
         g.Owner = me.Id; g.Fizzle = left[i]; g.From = me.Pos;
         if (i == 2) { g.To = spots[i]; g.FlyT = 0.25f; g.Pos = g.Disp = V2.Lerp(me.Pos, g.To, 0.5f); }
+      }
+      return;
+    }
+    if (mode == "pickup" || mode == "pickupfull") {  // you by a floor gadget (Core/Scrap.cs): its name, F PICK UP (pickupfull: BAG FULL) and B SCRAP +n over it
+      me.Pos = me.Disp = new V2(640f, 470f);
+      gm.SpawnGadget(GadgetId.Medkit, new V2(668f, 478f), 0f);
+      if (mode == "pickupfull") {
+        me.Gadget = GadgetId.Magnet; me.GadgetLeft = 30f;
+        for (int i = 0; i < me.BagKind.Length; i++) { me.BagKind[i] = GadgetId.Grenade; me.BagUses[i] = 3; }
       }
       return;
     }

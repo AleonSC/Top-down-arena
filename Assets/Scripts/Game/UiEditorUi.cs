@@ -240,6 +240,14 @@ namespace Arena
                 for (int k = 0; k < uiedChests && k < cspots.Length; k++)
                     g.AddProp(PropKind.Chest, cspots[k]).Chest = ckinds[k];
                 me.Vectors = 112;
+                rep.Chests = 2;
+                foreach (var l in rep.Lines)
+                {
+                    l.Vectors = 46; l.Elites = 2; l.Levels = l.Id == me.Id ? 1 : 0;
+                }
+                var kinds = new[] { EnemyType.Swarmer, EnemyType.Grunt, EnemyType.TaserGuard, EnemyType.Shiv, EnemyType.Brute };
+                for (int k = 0; k < kinds.Length; k++)
+                    rep.Kinds.Add(new WaveKill { Type = kinds[k], Count = new[] { 9, 6, 3, 2, 1 }[k] });
                 g.WaveReport = rep;
                 uiedSampleSession = s;
                 return g;
