@@ -63,6 +63,9 @@ namespace Arena
 
         public static int PieceShapeCells(PieceShape p) => pieceShapeBase[(int)p].Length;
 
+        /// A piece's cells as drawn, {col, row}, in their fixed order (a hand-made room's slots A, B, C, D: RoomDesigns.cs). A copy.
+        public static int[][] PieceShapeBase(PieceShape p) => Array.ConvertAll(pieceShapeBase[(int)p], c => (int[])c.Clone());
+
         /// Every distinct turn and mirror of a piece (a Square has 1, a Line 2, a T 4, an L 8): each a list of {col, row} cells with the box's corner at {0, 0}.
         /// The same order everywhere, so an orientation is a small index.
         public static List<int[][]> PieceShapeOrients(PieceShape p)

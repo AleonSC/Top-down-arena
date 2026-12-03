@@ -272,17 +272,23 @@ namespace Arena
                 forced.Clear();
         }
 
-        /// The plan each of these cells (keys from `CellKey`) would get as one piece, the way `Plans` rolls them: for the Cell Editor's room view.
+        /// The plan each of these cells (keys from `CellKey`) would get as one piece, the way `Plans` rolls them (a hand-made room too).
         public static Dictionary<long, CellPlan> PlansOfCells(HashSet<long> cells)
         {
-            var plans = new Dictionary<long, CellPlan>();
+            var list = new List<int[]>();
             foreach (long k in cells)
-                plans[k] = PlanOf(cells, (int)(k >> 32), (int)(uint)k);
+                list.Add(new[] { (int)(k >> 32), (int)(uint)k });
+            var made = RoomDesigns.Roll(list);
+            if (made != null)
+                return made;
+            var plans = new Dictionary<long, CellPlan>();
+            foreach (var c in list)
+                plans[Key(c[0], c[1])] = NotOutOfRoll(PlanOf(cells, c[0], c[1]), c[0], c[1]);
             return plans;
         }
 
         /// A cell's layout and how many quarter turns (clockwise) it is turned.
-        public struct CellPlan { public int Layout, Rot, Variant; }  // Variant 0: the plain layout; n: its n-th variant (CellVariants.cs)
+        public struct CellPlan { public int Layout, Rot, Variant; public bool Mirror; }  // Variant 0: the plain layout; n: its n-th variant (CellVariants.cs); Mirror: flipped left to right before the turn (a hand-made room's TURN + MIRROR, RoomDesigns.cs)
 
         /// A layout turned `rot` quarter turns clockwise about the cell's middle: (x, y) goes to (600 - y, x).
         public sealed class Turned
@@ -303,13 +309,15 @@ namespace Arena
 
         public static Turned TurnedOf(CellPlan plan)
         {
-            int key = (plan.Layout * 8 + plan.Variant) * 4 + (plan.Rot & 3);
+            int key = ((plan.Layout * 8 + plan.Variant) * 2 + (plan.Mirror ? 1 : 0)) * 4 + (plan.Rot & 3);
             Turned t;
             lock (turnedCache)
             {
                 if (turnedCache.TryGetValue(key, out t))
                     return t;
                 var l = LayoutOf(plan);
+                if (plan.Mirror)
+                    l = Mirrored(l);
                 int k = plan.Rot & 3;
                 t = new Turned { Walls = new int[l.Walls.Length][], Sleepers = new int[l.Sleepers.Length][], Loot = new int[l.Loot.Length][], Traps = new int[l.Traps.Length][], Pits = new int[l.Pits.Length][], SetTraps = new int[l.SetTraps.Length][], Spawns = new SetSpawn[l.Spawns.Length], Chests = new int[l.Chests.Length][] };
                 for (int i = 0; i < l.Walls.Length; i++) t.Walls[i] = TurnRect(l.Walls[i], k);
@@ -331,6 +339,38 @@ namespace Arena
                 turnedCache[key] = t;
             }
             return t;
+        }
+
+        /// A layout flipped left to right (x to Cell - x): walls, slots, pits, set traps (a moving laser sweeps and spins the other way), chests, enemies.
+        public static CellLayout Mirrored(CellLayout l)
+        {
+            Func<int[], int[]> pt = p => { var c = (int[])p.Clone(); c[0] = Cell - p[0]; return c; };
+            Func<int[], int[]> box = b => { var c = (int[])b.Clone(); c[0] = Cell - (b[0] + b[2]); return c; };
+            Func<int[][], Func<int[], int[]>, int[][]> all = (a, f) => Array.ConvertAll(a ?? new int[0][], x => f(x));
+            var m = new CellLayout
+            {
+                Name = l.Name, Chest = l.Chest, Tier = l.Tier,
+                Walls = all(l.Walls, box), Sleepers = all(l.Sleepers, pt), Traps = all(l.Traps, pt), Loot = all(l.Loot, pt),
+                Pits = all(l.Pits, p => p.Length == 3 ? pt(p) : box(p)),
+                Chests = all(l.Chests, c => { var d = (int[])c.Clone(); d[1] = Cell - c[1]; return d; }),
+                Spawns = Array.ConvertAll(l.Spawns ?? new SetSpawn[0], s => s.At(Cell - s.X, s.Y)),
+            };
+            m.SetTraps = all(l.SetTraps, t =>
+            {
+                var c = (int[])t.Clone();
+                if (t[0] == (int)TrapKind.Laser)
+                {
+                    c[1] = Cell - t[1]; c[3] = Cell - t[3];
+                    if (c.Length > 7)
+                        c[7] = -c[7];  // (its left and clockwise are the other way round in a mirror)
+                }
+                else if (t[0] == (int)TrapKind.Turret)
+                    c[1] = Cell - t[1];
+                else
+                    c[1] = Cell - (t[1] + t[3]);
+                return c;
+            });
+            return m;
         }
 
         static int[] TurnRect(int[] w, int k)
@@ -419,9 +459,15 @@ namespace Arena
                 int tier = 0;
                 foreach (int gi in group)
                     tier = Math.Max(tier, rooms[gi].Tier);
+                var made = tier == 0 && Designed(rooms, group) ? RoomDesigns.Roll(list) : null;  // (a hand-made room, by its shape's YOURS share: RoomDesigns.cs)
                 foreach (var c in list)
                 {
-                    var plan = TierPlan(PlanOf(cells, c[0], c[1]), tier, c[0], c[1]);
+                    if (made != null)
+                    {
+                        plans[Key(c[0], c[1])] = made[Key(c[0], c[1])];
+                        continue;
+                    }
+                    var plan = TierPlan(NotOutOfRoll(PlanOf(cells, c[0], c[1]), c[0], c[1]), tier, c[0], c[1]);
                     if (vary && All[plan.Layout].SetTraps.Length == 0 && All[plan.Layout].Pits.Length == 0)  // (set traps or pits keep their layout plain: a variant's pits could swallow them)
                         plan.Variant = RollVariant(plan.Layout, c[0], c[1]);
                     plans[Key(c[0], c[1])] = plan;
@@ -433,6 +479,32 @@ namespace Arena
                         plans[kv.Key] = kv.Value;
             return plans;
         }
+
+        /// Can this piece be one of your hand-made rooms (not the Grid core or a surprise room, which have their own floor plans)?
+        static bool Designed(IList<ExpansionRoom> rooms, IEnumerable<int> group)
+        {
+            foreach (int i in group)
+                if (rooms[i].Surprise != 0 || Expansion.IsGridCore(rooms[i]))
+                    return false;
+            return true;
+        }
+
+        /// A rolled cell whose layout is kept out of the roll (`RoomDesigns.NoRoll`: in your rooms only) takes one that isn't, turned any way.
+        static CellPlan NotOutOfRoll(CellPlan plan, int cx, int cy)
+        {
+            if (!RoomDesigns.OutOfRoll(plan.Layout))
+                return plan;
+            var ok = new List<int>();
+            foreach (int i in OfTier(0))
+                if (!RoomDesigns.OutOfRoll(i))
+                    ok.Add(i);
+            if (ok.Count == 0)
+                return plan;
+            var rng = new DetRandom(cx * 6700417 ^ cy * 4256249 ^ 0x1b873593);
+            return new CellPlan { Layout = ok[rng.Int(ok.Count)], Rot = rng.Int(4) };
+        }
+
+        public static int IndexOf(string name) => Array.FindIndex(All, l => l.Name == name);
 
         static CellPlan PlanOf(HashSet<long> cells, int cx, int cy)
         {

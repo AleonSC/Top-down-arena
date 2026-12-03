@@ -706,13 +706,14 @@ static partial class Shot {
     {
       int ci = int.Parse(Environment.GetEnvironmentVariable("CELLED") ?? "0");
       typeof(ArenaApp).GetField("cedIndex", f2).SetValue(app, ci);
-      foreach (var kv in new[] { "CEDTAB:cedTab", "CEDSHAPE:cedShape", "CEDORIENT:cedOrient", "CEDX:cedPosX", "CEDY:cedPosY", "CEDROT:cedRot", "CEDHIDE:cedHidden", "CEDSELIDX:cedSelIdx" })
+      foreach (var kv in new[] { "CEDTAB:cedTab", "CEDSHAPE:rdShape", "CEDROOM:rdRoom", "CEDSLOT:rdSlot", "CEDSET:rdSet", "CEDROT:cedRot", "CEDHIDE:cedHidden", "CEDSELIDX:cedSelIdx" })
       { var pr = kv.Split(':'); var v = Environment.GetEnvironmentVariable(pr[0]); if (v != null) typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, int.Parse(v)); }
-      if (Environment.GetEnvironmentVariable("CEDHERE") != null) typeof(ArenaApp).GetField("cedHereName", f2).SetValue(app, Environment.GetEnvironmentVariable("CEDHERE"));  // THIS ROOM's surprise room name (CEDHERE="Ring (surprise room)")
+      if (Environment.GetEnvironmentVariable("CEDROOMS") != null) RoomDesigns.Parse(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("CEDROOMS")));  // hand-made rooms to show (CEDROOMS=<a RoomDesigns.txt>)
+      if (Environment.GetEnvironmentVariable("CEDPICK") == "1") typeof(ArenaApp).GetField("rdPicking", f2).SetValue(app, true);  // the ROOMS tab's cell list open
       if (Environment.GetEnvironmentVariable("COREID") != null) typeof(ArenaApp).GetField("coreIndex", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("COREID")));
       if (Environment.GetEnvironmentVariable("HUBID") != null) typeof(ArenaApp).GetField("hubId", f2).SetValue(app, (LayoutId)int.Parse(Environment.GetEnvironmentVariable("HUBID")));
       if (Environment.GetEnvironmentVariable("CEDSEL") != null) typeof(ArenaApp).GetField("cedSelKind", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("CedThing", f2), Environment.GetEnvironmentVariable("CEDSEL")));  // the selected thing (CEDSEL=Spawn CEDSELIDX=2)
-      foreach (var b in new[] { "CEDTHIN:cedThin", "CEDMIRRORX:cedMirrorX", "CEDMIRRORY:cedMirrorY" })
+      foreach (var b in new[] { "CEDTHIN:cedThin", "CEDMIRRORX:cedMirrorX", "CEDMIRRORY:cedMirrorY", "CORETHIN:coreThin" })
       { var pr = b.Split(':'); if (Environment.GetEnvironmentVariable(pr[0]) == "1") typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, true); }
       if (Environment.GetEnvironmentVariable("CEDTOOL") != null) typeof(ArenaApp).GetField("cedTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CellTool", f2), int.Parse(Environment.GetEnvironmentVariable("CEDTOOL"))));
       if (Environment.GetEnvironmentVariable("CEDTRAPS") != null)  // set traps on the layout (CEDTRAPS=1): spike plates on two beats, slow lanes, turrets, two lasers, two pits and a Relic chest

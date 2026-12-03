@@ -17,6 +17,7 @@ namespace Arena
         public const string CellCode = "Assets/Scripts/Core/CellLayouts.cs";
         public const string HubCode = "Assets/Scripts/Core/HubLayouts.Generated.cs";
         public const string CoreCode = "Assets/Scripts/Core/CoreLayouts.cs";
+        public const string RoomCode = "Assets/Scripts/Core/RoomDesigns.Generated.cs";
 
         static IEnumerable<string> Lines(string edits)
         {
@@ -251,6 +252,28 @@ namespace Arena
                 data.Append(ln).Append('\n');
             string esc = data.ToString().Replace("\t", "\\t").Replace("\n", "\\n");
             return code.Substring(0, g.Index) + esc + code.Substring(g.Index + g.Length);
+        }
+
+        /// Hand-made rooms (RoomDesigns.txt, the whole set: `RoomDesigns.Text`) into RoomDesigns.Generated.cs's `Data`, replacing it.
+        public static string Rooms(string code, string edits, out string rest, List<string> folded)
+        {
+            rest = "";
+            var m = Regex.Match(code, "Data = \"((?:[^\"\\\\]|\\\\.)*)\";");
+            if (!m.Success)
+            {
+                rest = edits;
+                return code;
+            }
+            var text = new StringBuilder();
+            foreach (var ln in Lines(edits))
+            {
+                text.Append(ln).Append('\n');
+                var f = ln.Split('\t');
+                if (f[0] == "room" && f.Length > 1)
+                    folded.Add(f[1]);
+            }
+            var g = m.Groups[1];
+            return code.Substring(0, g.Index) + RoomDesigns.Escaped(text.ToString()) + code.Substring(g.Index + g.Length);
         }
 
         /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`; a file from before Dec 2 holds quarters

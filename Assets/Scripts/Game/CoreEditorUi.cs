@@ -20,6 +20,7 @@ namespace Arena
         readonly int[][][] coreWork = new int[10][][];
         readonly List<int[][]> coreUndo = new List<int[][]>();
         bool coreDragging, coreTested;
+        bool coreThin;  // the WALL tool draws thin (half-square) walls on the half-square grid, like the Cell Editor's THIN 25 (owner Dec 3)
         Vector2 coreFrom, coreTo, coreGrab, coreOrig;
         int coreMoveIdx = -1;
         string coreNote = "";
@@ -106,9 +107,11 @@ namespace Arena
             return -1;
         }
 
-        static int[] CoreWallOf(Vector2 a, Vector2 b, Rect area)
+        /// A wall dragged from a to b: at least a square thick, or half a square with THIN.
+        static int[] CoreWallOf(Vector2 a, Vector2 b, Rect area, bool thin = false)
         {
-            int w = Mathf.Max(CoreMinWall, (int)Mathf.Abs(a.x - b.x)), h = Mathf.Max(CoreMinWall, (int)Mathf.Abs(a.y - b.y));
+            int min = thin ? CoreMinWall / 2 : CoreMinWall;
+            int w = Mathf.Max(min, (int)Mathf.Abs(a.x - b.x)), h = Mathf.Max(min, (int)Mathf.Abs(a.y - b.y));
             int x = (int)Mathf.Min(Mathf.Min(a.x, b.x), area.xMax - w), y = (int)Mathf.Min(Mathf.Min(a.y, b.y), area.yMax - h);
             return new[] { 0, x, y, w, h };
         }
@@ -153,6 +156,8 @@ namespace Arena
                 if (DkChoice(new Rect(cell.x, cell.y + (i / 2) * 30f, cell.width, 26f), CoreToolNames[i], (int)coreTool == i, CrtStyle.Gold))
                     coreTool = (CoreTool)i;
             }
+            if (coreTool == CoreTool.Wall)
+                coreThin = CedPairRow(tc.Next(24f), "WALL", "THICK " + CoreLayouts.Sq, "THIN " + CoreLayouts.Sq / 2, coreThin ? 1 : 0, CrtStyle.Gold) == 1;
             tc.Space(4f);
             var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
             bool was = GUI.enabled;
@@ -237,8 +242,9 @@ namespace Arena
             bool over = cv.Contains(m) && area.Contains(new Vector2(lx, ly));
             bool crate = coreTool == CoreTool.Crate || coreTool == CoreTool.Heavy;
             bool middle = crate || coreTool == CoreTool.Pillar;  // (crates and pillars sit on a square's middle, walls' corners on lines)
-            float sx = middle ? Mathf.Floor(lx / CoreSnap) * CoreSnap + CoreSnap / 2 : Mathf.Round(lx / CoreSnap) * CoreSnap;
-            float sy = middle ? Mathf.Floor(ly / CoreSnap) * CoreSnap + CoreSnap / 2 : Mathf.Round(ly / CoreSnap) * CoreSnap;
+            int snap = coreThin && coreTool == CoreTool.Wall ? CoreSnap / 2 : CoreSnap;  // (THIN walls: the half-square grid)
+            float sx = middle ? Mathf.Floor(lx / CoreSnap) * CoreSnap + CoreSnap / 2 : Mathf.Round(lx / snap) * snap;
+            float sy = middle ? Mathf.Floor(ly / CoreSnap) * CoreSnap + CoreSnap / 2 : Mathf.Round(ly / snap) * snap;
             sx = Mathf.Clamp(sx, area.x, area.xMax); sy = Mathf.Clamp(sy, area.y, area.yMax);
 
             if (e.type == EventType.MouseDown && over && GUI.enabled)
@@ -299,7 +305,7 @@ namespace Arena
                 {
                     coreDragging = false;
                     CorePush();
-                    var l = new List<int[]>(pieces) { CoreWallOf(coreFrom, coreTo, area) };
+                    var l = new List<int[]>(pieces) { CoreWallOf(coreFrom, coreTo, area, coreThin) };
                     coreWork[coreIndex] = l.ToArray();
                 }
                 e.Use();
@@ -307,7 +313,7 @@ namespace Arena
 
             if (coreDragging)
             {
-                var w = CoreWallOf(coreFrom, coreTo, area);
+                var w = CoreWallOf(coreFrom, coreTo, area, coreThin);
                 var r = At(w[1], w[2], w[3], w[4]);
                 Ui.Fill(r, CrtStyle.Gold.WithAlpha(0.35f));
                 CrtKit.Frame(r, 1f, CrtStyle.Gold);

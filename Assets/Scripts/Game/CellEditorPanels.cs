@@ -24,6 +24,8 @@ namespace Arena
         bool cedMirrorX, cedMirrorY;                // new things are also placed mirrored left-right / top-bottom
         readonly List<CellLayout> cedRedo = new List<CellLayout>();
         string cedSearch = "";
+        int cedFilter;  // the list's filter: 0 all, 1 unused (in none of your rooms), 2 in the roll only (no room yet), 3 kept for your rooms (RoomDesigns.NoRoll)
+        static readonly string[] CedFilterNames = { "ALL", "UNUSED", "RNG", "ROOMS" };
         int cedListScroll;
         bool cedRevertOpen;
         int cedProbFocus;                           // the problem the toolbar chip points at (cycled by clicking it)
@@ -334,12 +336,37 @@ namespace Arena
             if (cedSearch.Length == 0)
                 Ui.Label(new Rect(search.x + 8f, search.y, search.width - 8f, search.height), "Search layouts...", 11, CrtStyle.Muted, TextAnchor.MiddleLeft);
             var keys = DkStack.Cells(new Rect(area.x, area.yMax - 24f, area.width, 24f), 3, 4f);
-            var list = new Rect(area.x, search.yMax + 4f, area.width, keys[0].y - search.yMax - 8f);
+            var chips = new Rect[4];
+            chips[0] = new Rect(area.x, search.yMax + 3f, 30f, 16f);
+            var rest3 = DkStack.Cells(new Rect(chips[0].xMax + 2f, chips[0].y, area.xMax - chips[0].xMax - 2f, 16f), 3, 2f);
+            Array.Copy(rest3, 0, chips, 1, 3);
+            for (int f = 0; f < 4; f++)
+            {
+                bool hot = chips[f].Contains(Event.current.mousePosition);
+                DkTag(chips[f], CedFilterNames[f], cedFilter == f ? CrtStyle.Gold : hot ? Color.white : CrtStyle.Desc, 8, cedFilter == f);
+                if (Ui.HitArea(chips[f]))
+                {
+                    cedFilter = f;
+                    cedListScroll = 0;
+                }
+            }
+            var list = new Rect(area.x, chips[0].yMax + 4f, area.width, keys[0].y - chips[0].yMax - 8f);
 
             // the rows: headers and layouts, filtered by the search
             var rows = new List<int>();  // >= 0 a built-in layout, -1 - i your template i, -100 - g a header (0 open, 1 room-like, 2 mine)
             string q = cedSearch.Trim().ToLowerInvariant();
-            Func<string, bool> Match = n => q.Length == 0 || n.ToLowerInvariant().Contains(q);
+            var used = new Dictionary<string, int>();  // (how many of your rooms use each cell)
+            foreach (var d in RoomDesigns.All)
+            {
+                var names = new HashSet<string>();
+                foreach (var sl in d.Slots) foreach (var p in sl) names.Add(p.Cell);
+                if (d.Sets) { names.Clear(); foreach (var st in d.SetList) foreach (var p in st.Cells) names.Add(p.Cell); }
+                foreach (var n in names)
+                    used[n] = used.TryGetValue(n, out int u) ? u + 1 : 1;
+            }
+            Func<string, bool> Match = n => (q.Length == 0 || n.ToLowerInvariant().Contains(q)) && (cedFilter == 0
+                || (cedFilter == 1 && !used.ContainsKey(n)) || (cedFilter == 2 && !used.ContainsKey(n) && !RoomDesigns.NoRoll.Contains(n))
+                || (cedFilter == 3 && RoomDesigns.NoRoll.Contains(n)));
             for (int g = 0; g < 2; g++)
             {
                 var items = new List<int>();
@@ -406,6 +433,13 @@ namespace Arena
                 Ui.Label(new Rect(row.x + h + 4f, row.y, row.width - h - 50f, h), lay.Name, 10, on ? Color.white : mine ? CrtStyle.Head : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
                 if (marked) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "DELETE", 8, 12f), "DELETE", CrtStyle.Danger, 8);
                 else if (edited) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "EDITED", 8, 12f), "EDITED", CrtStyle.Gold, 8);
+                else if (!mine && RoomDesigns.NoRoll.Contains(lay.Name))
+                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, "ROOMS", 8, 12f), "ROOMS", CrtStyle.Gold, 8);
+                else if (!mine && used.ContainsKey(lay.Name))
+                {
+                    string ut = "IN " + used[lay.Name];
+                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, ut, 8, 12f), ut, CrtStyle.Head, 8);
+                }
                 else if (lay.Tier > 0)  // (a mystery door tier's layout: TIER I / II / III)
                 {
                     string tt = CedTierNames[Mathf.Clamp(lay.Tier, 0, 3)];
@@ -801,7 +835,8 @@ namespace Arena
         {
             DkSub(box);
             var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
-            CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS LAYOUT", cedMine >= 0 ? "your template" : "built in");
+            int inRooms = cedMine >= 0 ? 0 : RoomDesigns.UsedIn(CellLayouts.All[cedIndex].Name).Count;
+            CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS LAYOUT", cedMine >= 0 ? "your template" : inRooms > 0 ? "built in · in " + inRooms + " room" + (inRooms == 1 ? "" : "s") : "built in · in no room");
             var nameRow = new Rect(inner.x, inner.y + 16f, inner.width, 20f);
             Ui.Label(new Rect(nameRow.x, nameRow.y, 50f, 20f), "NAME", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
             var nf = new Rect(nameRow.x + 52f, nameRow.y, nameRow.width - 52f, 20f);
@@ -826,6 +861,20 @@ namespace Arena
             {
                 CedPush();
                 l.Tier = ((l.Tier + tierStep) % CedTierNames.Length + CedTierNames.Length) % CedTierNames.Length;  // (a tiered layout: only that tier's mystery rooms take it, CellLayouts.TierPlan)
+            }
+            if (cedMine < 0)
+            {
+                // ROLL: in the old roll, or kept for your hand-made rooms only (RoomDesigns.NoRoll; saved with the rooms)
+                string name = CellLayouts.All[cedIndex].Name;
+                bool out_ = RoomDesigns.NoRoll.Contains(name);
+                int pick = CedPairRow(new Rect(inner.x, nameRow.yMax + 49f, inner.width, 20f), "ROLL", "YES", "ROOMS ONLY", out_ ? 1 : 0, CrtStyle.Gold);
+                if ((pick == 1) != out_)
+                {
+                    RdPush();
+                    if (pick == 1) RoomDesigns.NoRoll.Add(name);
+                    else RoomDesigns.NoRoll.Remove(name);
+                    cedNote = pick == 1 ? name + " is kept for your rooms: the old roll won't give it. SAVE keeps that." : name + " is back in the old roll.";
+                }
             }
         }
 
