@@ -24,8 +24,25 @@ namespace Arena
         bool cedMirrorX, cedMirrorY;                // new things are also placed mirrored left-right / top-bottom
         readonly List<CellLayout> cedRedo = new List<CellLayout>();
         string cedSearch = "";
-        int cedFilter;  // the list's filter: 0 all, 1 unused (in none of your rooms), 2 in the roll only (no room yet), 3 kept for your rooms (RoomDesigns.NoRoll)
-        static readonly string[] CedFilterNames = { "ALL", "UNUSED", "RNG", "ROOMS" };
+        int cedFilter;  // the list's chips (`CellFilters`, shared with the room picker)
+
+        /// The cell filters the CELLS list and the ROOMS tab's picker share: ALL, MINE (`CellLayout.Made`), UNUSED (in none of your rooms).
+        static readonly string[] CellFilters = { "ALL", "MINE", "UNUSED" };
+        static bool CellFilterKeeps(int f, CellLayout l, bool inRooms) => f == 0 || (f == 1 && l.Made) || (f == 2 && !inRooms);
+
+        /// The filter chips in `row`; true when one was clicked (`filter` is then it).
+        bool DrawCellFilterChips(Rect row, ref int filter)
+        {
+            var chips = DkStack.Cells(row, CellFilters.Length, 2f);
+            bool hit = false;
+            for (int f = 0; f < chips.Length; f++)
+            {
+                bool hot = chips[f].Contains(Event.current.mousePosition);
+                DkTag(chips[f], CellFilters[f], filter == f ? CrtStyle.Gold : hot ? Color.white : CrtStyle.Desc, 8, filter == f);
+                if (Ui.HitArea(chips[f])) { filter = f; hit = true; }
+            }
+            return hit;
+        }
         int cedListScroll;
         int cedProbFocus;                           // the problem the toolbar chip points at (cycled by clicking it)
         string cedNumId = "", cedNumText = "";      // the number field being typed in, and its text
@@ -87,54 +104,6 @@ namespace Arena
 
         static int CedCount(CellLayout l, CedThing k) => k == CedThing.Spawn ? l.Spawns.Length : k == CedThing.None ? 0 : CedArray(l, k).Length;
 
-        /// Where an item's x, y are (chests and set traps start with their kind).
-        static int CedXAt(CedThing k) => k == CedThing.SetTrap || k == CedThing.Chest ? 1 : 0;
-
-        /// An item moved by (dx, dy) (a laser's both ends), kept in the cell.
-        static int[] CedOffset(CedThing k, int[] item, int dx, int dy)
-        {
-            var c = (int[])item.Clone();
-            int xi = CedXAt(k);
-            int w = 0, h = 0;
-            if (k == CedThing.Wall || (k == CedThing.Pit && c.Length == 4)) { w = c[2]; h = c[3]; }
-            else if (k == CedThing.SetTrap && c[0] != (int)TrapKind.Laser && c[0] != (int)TrapKind.Turret) { w = c[3]; h = c[4]; }
-            if (k == CedThing.SetTrap && c[0] == (int)TrapKind.Laser)
-            {
-                int minX = Mathf.Min(c[1], c[3]), maxX = Mathf.Max(c[1], c[3]), minY = Mathf.Min(c[2], c[4]), maxY = Mathf.Max(c[2], c[4]);
-                dx = Mathf.Clamp(dx, -minX, CellLayouts.Cell - maxX);
-                dy = Mathf.Clamp(dy, -minY, CellLayouts.Cell - maxY);
-                c[1] += dx; c[3] += dx; c[2] += dy; c[4] += dy;
-                return c;
-            }
-            int r = k == CedThing.Pit && c.Length == 3 ? c[2] : 0;
-            c[xi] = Mathf.Clamp(c[xi] + dx, r, CellLayouts.Cell - w - r);
-            c[xi + 1] = Mathf.Clamp(c[xi + 1] + dy, r, CellLayouts.Cell - h - r);
-            return c;
-        }
-
-        /// An item mirrored left-right (fx) and/or top-bottom (fy) across the cell's middle (a moving laser turns the other way).
-        static int[] CedFlip(CedThing k, int[] item, bool fx, bool fy)
-        {
-            var c = (int[])item.Clone();
-            const int C = CellLayouts.Cell;
-            Func<int, int, int> F = (v, size) => C - v - size;
-            if (k == CedThing.SetTrap && c[0] == (int)TrapKind.Laser)
-            {
-                if (fx) { c[1] = C - c[1]; c[3] = C - c[3]; }
-                if (fy) { c[2] = C - c[2]; c[4] = C - c[4]; }
-                if (c.Length > 7 && c[6] != CellLayout.LaserStill && fx != fy)
-                    c[7] = -c[7];  // (one mirror flips its handedness)
-                return c;
-            }
-            int xi = CedXAt(k);
-            int w = 0, h = 0;
-            if (k == CedThing.Wall || (k == CedThing.Pit && c.Length == 4)) { w = c[2]; h = c[3]; }
-            else if (k == CedThing.SetTrap && c[0] != (int)TrapKind.Turret) { w = c[3]; h = c[4]; }
-            if (fx) c[xi] = F(c[xi], w);
-            if (fy) c[xi + 1] = F(c[xi + 1], h);
-            return c;
-        }
-
         static bool CedSame(int[] a, int[] b)
         {
             if (a.Length != b.Length) return false;
@@ -143,37 +112,29 @@ namespace Arena
             return true;
         }
 
-        /// MIRROR: the item just added (the last of its kind) is copied across the cell as the mirror switches ask, skipping a copy that
-        /// lands on itself. Returns how many copies went in.
+        /// MIRROR: the item just added (the last of its kind) is copied across the cell as the mirror switches ask (`CedMirrored`, the
+        /// same mirror as paste and stamps), skipping a copy that lands on one already there. Returns how many copies went in.
         int CedMirrorLast(CellLayout l, CedThing k)
         {
             if (!cedMirrorX && !cedMirrorY)
                 return 0;
-            var flips = new List<bool[]>();
-            if (cedMirrorX) flips.Add(new[] { true, false });
-            if (cedMirrorY) flips.Add(new[] { false, true });
-            if (cedMirrorX && cedMirrorY) flips.Add(new[] { true, true });
+            var piece = CellGen.Empty();
+            var a = k == CedThing.Spawn ? null : CedArray(l, k);
+            if (k == CedThing.Spawn) piece.Spawns = new[] { l.Spawns[l.Spawns.Length - 1] };
+            else CedSetArray(piece, k, new[] { a[a.Length - 1] });
+            var images = CedMirrored(piece);
             int added = 0;
             if (k == CedThing.Spawn)
             {
-                var s0 = l.Spawns[l.Spawns.Length - 1];
                 var list = new List<SetSpawn>(l.Spawns);
-                foreach (var f in flips)
-                {
-                    var m = s0.At(f[0] ? CellLayouts.Cell - s0.X : s0.X, f[1] ? CellLayouts.Cell - s0.Y : s0.Y);
+                foreach (var m in images.Spawns)
                     if (!list.Exists(s => s.X == m.X && s.Y == m.Y)) { list.Add(m); added++; }
-                }
                 l.Spawns = list.ToArray();
                 return added;
             }
-            var a = CedArray(l, k);
-            var src = a[a.Length - 1];
             var all = new List<int[]>(a);
-            foreach (var f in flips)
-            {
-                var m = CedFlip(k, src, f[0], f[1]);
+            foreach (var m in CedArray(images, k))
                 if (!all.Exists(x => CedSame(x, m))) { all.Add(m); added++; }
-            }
             CedSetArray(l, k, all.ToArray());
             return added;
         }
@@ -197,66 +158,6 @@ namespace Arena
             CedSelect(CedThing.Spawn, idx);
         }
 
-        void CedDeleteSel(CellLayout l)
-        {
-            if (cedSelKind == CedThing.None || cedSelIdx < 0 || cedSelIdx >= CedCount(l, cedSelKind))
-                return;
-            CedPush();
-            if (cedSelKind == CedThing.Spawn)
-            {
-                var list = new List<SetSpawn>(l.Spawns);
-                list.RemoveAt(cedSelIdx);
-                l.Spawns = list.ToArray();
-            }
-            else
-                CedSetArray(l, cedSelKind, CedRemove(CedArray(l, cedSelKind), cedSelIdx));
-            CedSelect(CedThing.None, -1);
-        }
-
-        /// Ctrl+D: a copy of the selected thing a step along (right, or down at the edge), selected.
-        void CedDuplicateSel(CellLayout l)
-        {
-            if (cedSelKind == CedThing.None || cedSelIdx < 0 || cedSelIdx >= CedCount(l, cedSelKind))
-                return;
-            CedPush();
-            int step = cedSelKind == CedThing.Wall || cedSelKind == CedThing.SetTrap || cedSelKind == CedThing.Pit ? 50 : 25;
-            if (cedSelKind == CedThing.Spawn)
-            {
-                var s = l.Spawns[cedSelIdx];
-                var c = s.At(s.X + step <= CellLayouts.Cell - 25 ? s.X + step : s.X, s.X + step <= CellLayouts.Cell - 25 ? s.Y : Mathf.Min(CellLayouts.Cell - 25, s.Y + step));
-                var list = new List<SetSpawn>(l.Spawns) { c };
-                l.Spawns = list.ToArray();
-                CedSelect(CedThing.Spawn, l.Spawns.Length - 1);
-                return;
-            }
-            var it = CedArray(l, cedSelKind)[cedSelIdx];
-            var copy = CedOffset(cedSelKind, it, step, 0);
-            if (CedSame(copy, it))
-                copy = CedOffset(cedSelKind, it, 0, step);
-            CedSetArray(l, cedSelKind, CedAdd(CedArray(l, cedSelKind), copy));
-            CedSelect(cedSelKind, CedArray(l, cedSelKind).Length - 1);
-        }
-
-        /// The arrow keys: the selected thing a grid step along (in the cell's own frame, whatever TURN shows).
-        void CedNudgeSel(CellLayout l, int sx, int sy)
-        {
-            if (cedSelKind == CedThing.None || cedSelIdx < 0 || cedSelIdx >= CedCount(l, cedSelKind))
-                return;
-            // the screen step back into the cell's frame (TURN turns the view): undo the turn
-            for (int i = 0; i < (4 - cedRot) % 4; i++) { int nx = -sy, ny = sx; sx = nx; sy = ny; }
-            int step = cedSelKind == CedThing.Wall ? (cedThin ? 25 : 50) : cedSelKind == CedThing.Pit || (cedSelKind == CedThing.SetTrap && CedArray(l, CedThing.SetTrap)[cedSelIdx][0] != (int)TrapKind.Laser
-                && CedArray(l, CedThing.SetTrap)[cedSelIdx][0] != (int)TrapKind.Turret) ? (int)RoomTraps.Tile : CellSnap;
-            CedPush();
-            if (cedSelKind == CedThing.Spawn)
-            {
-                var s = l.Spawns[cedSelIdx];
-                l.Spawns[cedSelIdx] = s.At(Mathf.Clamp(s.X + sx * step, 0, CellLayouts.Cell), Mathf.Clamp(s.Y + sy * step, 0, CellLayouts.Cell));
-                return;
-            }
-            var a = CedArray(l, cedSelKind);
-            a[cedSelIdx] = CedOffset(cedSelKind, a[cedSelIdx], sx * step, sy * step);
-        }
-
         void CedUndo()
         {
             if (cedUndo.Count == 0)
@@ -277,8 +178,8 @@ namespace Arena
             CedSelect(CedThing.None, -1);
         }
 
-        /// Keys on the CELLS tab (not while typing in a field): tool hotkeys, Ctrl+Z / Y undo and redo, Ctrl+S save, Ctrl+D duplicate,
-        /// Delete removes the selected thing, the arrows nudge it, Escape lets it go.
+        /// Keys on the CELLS tab (not while typing in a field): tool hotkeys, Ctrl+Z / Y undo and redo, Ctrl+S save (copy, paste,
+        /// duplicate, delete and the arrows work on the pick or the one selected thing: `CedSpeedKeys`).
         void CedKeys(CellLayout l)
         {
             var e = Event.current;
@@ -290,12 +191,8 @@ namespace Arena
             if (ctrl && k == KeyCode.Z) { if (e.shift) CedRedoStep(); else CedUndo(); e.Use(); return; }
             if (ctrl && k == KeyCode.Y) { CedRedoStep(); e.Use(); return; }
             if (ctrl && k == KeyCode.S) { CedSave(); e.Use(); return; }
-            if (ctrl && k == KeyCode.D) { CedDuplicateSel(l); e.Use(); return; }
             if (ctrl)
                 return;
-            if (k == KeyCode.Delete || k == KeyCode.Backspace) { CedDeleteSel(l); e.Use(); return; }
-            int nx = k == KeyCode.LeftArrow ? -1 : k == KeyCode.RightArrow ? 1 : 0, ny = k == KeyCode.UpArrow ? -1 : k == KeyCode.DownArrow ? 1 : 0;
-            if (nx != 0 || ny != 0) { CedNudgeSel(l, nx, ny); e.Use(); return; }
             foreach (var group in new[] { CedBuildTiles, CedSlotTiles, CedSetTiles })
                 foreach (var t in group)
                     if (t.Key == k)
@@ -341,21 +238,10 @@ namespace Arena
             var kr1 = DkStack.Cells(new Rect(area.x, area.yMax - 50f, area.width, 23f), 2, 4f);
             var kr2 = DkStack.Cells(new Rect(area.x, area.yMax - 24f, area.width, 23f), 2, 4f);
             keys[0] = kr1[0]; keys[1] = kr1[1]; keys[2] = kr2[0]; keys[3] = kr2[1];
-            var chips = new Rect[4];
-            chips[0] = new Rect(area.x, search.yMax + 3f, 30f, 16f);
-            var rest3 = DkStack.Cells(new Rect(chips[0].xMax + 2f, chips[0].y, area.xMax - chips[0].xMax - 2f, 16f), 3, 2f);
-            Array.Copy(rest3, 0, chips, 1, 3);
-            for (int f = 0; f < 4; f++)
-            {
-                bool hot = chips[f].Contains(Event.current.mousePosition);
-                DkTag(chips[f], CedFilterNames[f], cedFilter == f ? CrtStyle.Gold : hot ? Color.white : CrtStyle.Desc, 8, cedFilter == f);
-                if (Ui.HitArea(chips[f]))
-                {
-                    cedFilter = f;
-                    cedListScroll = 0;
-                }
-            }
-            var list = new Rect(area.x, chips[0].yMax + 4f, area.width, keys[0].y - chips[0].yMax - 8f);
+            var chipRow = new Rect(area.x, search.yMax + 3f, area.width, 16f);
+            if (DrawCellFilterChips(chipRow, ref cedFilter))
+                cedListScroll = 0;
+            var list = new Rect(area.x, chipRow.yMax + 4f, area.width, keys[0].y - chipRow.yMax - 8f);
 
             // the rows: headers and layouts, filtered by the search
             var rows = new List<int>();  // >= 0 a built-in layout, -1 - i your template i, -100 - g a header (0 open, 1 room-like, 2 mine)
@@ -369,14 +255,12 @@ namespace Arena
                 foreach (var n in names)
                     used[n] = used.TryGetValue(n, out int u) ? u + 1 : 1;
             }
-            Func<string, bool> Match = n => (q.Length == 0 || n.ToLowerInvariant().Contains(q)) && (cedFilter == 0
-                || (cedFilter == 1 && !used.ContainsKey(n)) || (cedFilter == 2 && !used.ContainsKey(n) && !RoomDesigns.NoRoll.Contains(n))
-                || (cedFilter == 3 && RoomDesigns.NoRoll.Contains(n)));
+            Func<CellLayout, bool> Match = c => (q.Length == 0 || c.Name.ToLowerInvariant().Contains(q)) && CellFilterKeeps(cedFilter, c, used.ContainsKey(c.Name));
             foreach (int g in new[] { 2, 0, 1 })  // (MINE first: the cells you made, `CellLayout.Made`; then open, room-like)
             {
                 var items = new List<int>();
                 for (int i = 0; i < CellLayouts.All.Length; i++)
-                    if ((CellLayouts.All[i].Made ? 2 : CellLayouts.RoomLike(i) ? 1 : 0) == g && Match(CellLayouts.All[i].Name))
+                    if ((CellLayouts.All[i].Made ? 2 : CellLayouts.RoomLike(i) ? 1 : 0) == g && Match(CellLayouts.All[i]))
                         items.Add(i);
                 if (items.Count == 0) continue;
                 rows.Add(-100 - g);
@@ -734,7 +618,7 @@ namespace Arena
             CedSection(head, "SELECTED: " + CedThingName(l, cedSelKind, cedSelIdx));
             if (DkKey(new Rect(head.xMax - 60f, head.y - 2f, 60f, 16f), "DELETE", false, FxCalm, size: 9, minSize: 8, danger: true, rawSize: true))
             {
-                CedDeleteSel(l);
+                CedDeletePiece(l);
                 return;
             }
             int[] v;

@@ -46,6 +46,80 @@ namespace Arena
             return piece;
         }
 
+        /// The pick as a piece, the rest in `keep`: the boxes' things, or else the one selected thing (a pick of one), so copy, duplicate,
+        /// delete and the arrows have one way for both. Null when nothing is picked.
+        CellLayout CedPiece(CellLayout l, out CellLayout keep)
+        {
+            keep = l;
+            if (cedBoxes.Count > 0)
+                return CedPicked(l, out keep);
+            var k = cedSelKind;
+            if (k == CedThing.None || cedSelIdx < 0 || cedSelIdx >= CedCount(l, k))
+                return null;
+            var piece = CellGen.Empty();
+            keep = CellLayoutEdits.Clone(l);
+            if (k == CedThing.Spawn)
+            {
+                piece.Spawns = new[] { l.Spawns[cedSelIdx] };
+                var list = new List<SetSpawn>(keep.Spawns);
+                list.RemoveAt(cedSelIdx);
+                keep.Spawns = list.ToArray();
+            }
+            else
+            {
+                CedSetArray(piece, k, new[] { (int[])CedArray(l, k)[cedSelIdx].Clone() });
+                CedSetArray(keep, k, CedRemove(CedArray(keep, k), cedSelIdx));
+            }
+            return piece;
+        }
+
+        /// After a change to a pick of one: the thing is the last of its kind now (`CellGen.Merge` adds the piece at the end).
+        void CedReselect(CedThing k) { if (cedBoxes.Count == 0 && k != CedThing.None) CedSelect(k, CedCount(CedLayout(), k) - 1); }
+
+        /// A grid step for the piece: a square (half with THIN on) when it has walls, pits or plates, else half a square.
+        int CedStepOf(CellLayout p)
+        {
+            bool boxes = p.Walls.Length > 0 || p.Pits.Length > 0 || Array.Exists(p.SetTraps, t => t[0] != (int)TrapKind.Laser && t[0] != (int)TrapKind.Turret);
+            return boxes && !cedThin ? CellWallSnap : CellThinWall;
+        }
+
+        /// Delete (or the inspector's DELETE): the pick or the selected thing goes.
+        void CedDeletePiece(CellLayout l)
+        {
+            if (CedPiece(l, out var keep) == null) return;
+            CedPush();
+            CedSet(l, keep);
+            cedBoxes.Clear();
+            CedSelect(CedThing.None, -1);
+        }
+
+        /// The arrows: the pick or the selected thing a grid step along the screen (in the cell's own frame, whatever TURN shows).
+        void CedNudgePiece(CellLayout l, int sx, int sy)
+        {
+            var piece = CedPiece(l, out _);
+            if (piece == null) return;
+            for (int i = 0; i < (4 - cedRot) % 4; i++) { int nx = -sy, ny = sx; sx = nx; sy = ny; }  // (TURN turns the view: undo it)
+            int g = CedStepOf(piece);
+            var kind = cedSelKind;
+            CedPush();
+            CedShiftPiece(l, sx * g, sy * g, false);
+            CedReselect(kind);
+        }
+
+        /// The piece moved (or, with `copy`, a copy of it added) by (dx, dy), kept inside the cell; the boxes follow it.
+        void CedShiftPiece(CellLayout l, int dx, int dy, bool copy)
+        {
+            const int C = CellLayouts.Cell;
+            var piece = CedPiece(l, out var keep);
+            var b = CellGen.Bounds(piece);
+            dx = Mathf.Clamp(dx, -b[0], C - b[2]);
+            dy = Mathf.Clamp(dy, -b[1], C - b[3]);
+            CedSet(l, CellGen.Merge(copy ? l : keep, CellGen.Shift(piece, dx, dy)));
+            var moved = cedBoxes.ConvertAll(x => new[] { x[0] + dx, x[1] + dy, x[2] + dx, x[3] + dy });
+            cedBoxes.Clear();
+            cedBoxes.AddRange(moved);
+        }
+
         int CedPickedCount(CellLayout l) => cedBoxes.Count == 0 ? 0 : CellGen.Count(CedPicked(l, out _));
 
         void CedClearBoxes() { cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false; }
@@ -165,8 +239,9 @@ namespace Arena
             var k = e.keyCode;
             if (ctrl && k == KeyCode.C)
             {
-                if (cedBoxes.Count > 0) { cedClip = CellGen.AsStamp(CedPicked(l, out _), "Clip"); cedNote = "Copied " + CellGen.Count(cedClip) + " things. Ctrl+V pastes at the mouse."; }
-                else cedNote = "Drag a box with SELECT first.";
+                var piece = CedPiece(l, out _);
+                if (piece != null) { cedClip = CellGen.AsStamp(piece, "Clip"); cedNote = "Copied " + CellGen.Count(cedClip) + " things. Ctrl+V pastes at the mouse."; }
+                else cedNote = "Select a thing or drag a box with SELECT first.";
                 return true;
             }
             if (ctrl && k == KeyCode.V)
@@ -179,39 +254,29 @@ namespace Arena
                 if (k == KeyCode.R) cedStampTurn = (cedStampTurn + 1) & 3; else cedStampFlip = !cedStampFlip;
                 return true;
             }
-            if (cedBoxes.Count == 0)
+            if (CedPiece(l, out _) == null)
                 return false;
-            if (ctrl && k == KeyCode.D) { CedDuplicatePick(l); return true; }
+            if (ctrl && k == KeyCode.D) { CedDuplicatePiece(l); return true; }
             if (ctrl) return false;
-            if (k == KeyCode.Delete || k == KeyCode.Backspace)
-            {
-                CedPicked(l, out var keep);
-                CedPush();
-                CedSet(l, keep);
-                cedBoxes.Clear();
-                return true;
-            }
-            if (k == KeyCode.Escape) { cedBoxes.Clear(); return true; }
+            if (k == KeyCode.Delete || k == KeyCode.Backspace) { CedDeletePiece(l); return true; }
+            if (k == KeyCode.Escape) { cedBoxes.Clear(); CedSelect(CedThing.None, -1); return true; }
             int nx = k == KeyCode.LeftArrow ? -1 : k == KeyCode.RightArrow ? 1 : 0, ny = k == KeyCode.UpArrow ? -1 : k == KeyCode.DownArrow ? 1 : 0;
-            if (nx != 0 || ny != 0)
-            {
-                int g = cedThin ? CellThinWall : CellWallSnap;
-                CedPush();
-                CedMoveGroup(CellLayoutEdits.Clone(l), cedBoxes.ConvertAll(b => (int[])b.Clone()), nx * g, ny * g);
-                return true;
-            }
+            if (nx != 0 || ny != 0) { CedNudgePiece(l, nx, ny); return true; }
             return false;
         }
 
-        /// Ctrl+D on a pick: a copy a square down and right, picked instead.
-        void CedDuplicatePick(CellLayout l)
+        /// Ctrl+D (or DUPLICATE): a copy of the pick or the selected thing a step to the right (down at the right edge), picked instead.
+        void CedDuplicatePiece(CellLayout l)
         {
-            var piece = CedPicked(l, out _);
+            var piece = CedPiece(l, out _);
+            if (piece == null) return;
+            var b = CellGen.Bounds(piece);
+            int g = CedStepOf(piece);
+            bool right = b[2] + g <= CellLayouts.Cell;
+            var kind = cedSelKind;
             CedPush();
-            CedSet(l, CellGen.Merge(l, CellGen.Shift(piece, CellWallSnap, CellWallSnap)));
-            var moved = cedBoxes.ConvertAll(b => new[] { b[0] + CellWallSnap, b[1] + CellWallSnap, b[2] + CellWallSnap, b[3] + CellWallSnap });
-            cedBoxes.Clear();
-            cedBoxes.AddRange(moved);
+            CedShiftPiece(l, right ? g : 0, right ? 0 : g, true);
+            CedReselect(kind);
         }
 
         /// The picked boxes (dashed gold) with each picked thing ringed, the box being dragged, and a STAMP's ghost under the mouse.
@@ -272,8 +337,8 @@ namespace Arena
                 CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "PICKED", CellGen.Count(piece) + " things");
                 var k0 = DkStack.Cells(Row(0), 3, 4f);
                 if (DkKey(k0[0], "COPY", false, 10)) { cedClip = CellGen.AsStamp(piece, "Clip"); cedNote = "Copied. Ctrl+V pastes at the mouse."; }
-                if (DkKey(k0[1], "DUPLICATE", false, 10)) CedDuplicatePick(l);
-                if (DkDangerKey(k0[2], "DELETE", false, 10)) { CedPush(); CedSet(l, keep); cedBoxes.Clear(); return true; }
+                if (DkKey(k0[1], "DUPLICATE", false, 10)) CedDuplicatePiece(l);
+                if (DkDangerKey(k0[2], "DELETE", false, 10)) { CedDeletePiece(l); return true; }
                 var r1 = Row(1);
                 cedStampName = DkField(new Rect(r1.x, r1.y, r1.width * 0.6f - 2f, r1.height), cedStampName, 24, 10);
                 if (DkTintKey(new Rect(r1.x + r1.width * 0.6f + 2f, r1.y, r1.width * 0.4f - 2f, r1.height), "SAVE STAMP", CrtStyle.Head, false, 10))
@@ -284,14 +349,7 @@ namespace Arena
             if (cedTool == CellTool.Select)
             {
                 CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "TOOL OPTIONS", "drag a box to pick many");
-                cedDensity = Mathf.Clamp(cedDensity + CedStepRow(Row(0), "DENSITY", CedDensityNames[cedDensity], CrtStyle.Ink), 0, 2);
-                cedRoomLike = CedPairRow(Row(1), "STYLE", "OPEN", "ROOM-LIKE", cedRoomLike ? 1 : 0, CrtStyle.Gold) == 1;
-                cedRollPits = CedPairRow(Row(2), "PITS", "ON", "OFF", cedRollPits ? 0 : 1, CrtStyle.Gold) == 0;
-                var r3 = Row(3);
-                Ui.Label(new Rect(r3.x, r3.y, 50f, r3.height), "SEED", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-                cedRollSeed = CedNum(new Rect(r3.x + 52f, r3.y, (r3.width - 52f) * 0.5f - 2f, r3.height), "seed", cedRollSeed, 0, 999999);
-                if (DkTintKey(new Rect(r3.x + 52f + (r3.width - 52f) * 0.5f + 2f, r3.y, (r3.width - 52f) * 0.5f - 2f, r3.height), "ROLL IT", CrtStyle.Head, false, 10))
-                    CedRoll(l, cedRollSeed);
+                Ui.Label(new Rect(inner.x, Row(0).y, inner.width, 60f), "Click a thing to select it, or drag a box to pick many. Ctrl+C / Ctrl+D / Delete / the arrows work on either.", 9, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
                 return true;
             }
             if (cedTool == CellTool.Stamp)
@@ -338,6 +396,8 @@ namespace Arena
             cedStamp = CellGen.Stamps.Count - 1;
         }
 
+        bool cedRollOpen;   // ROLL's settings (the arrow key by ROLL): DENSITY, STYLE, PITS, SEED
+        Rect cedRollPop;    // ...where they open, over the canvas (the canvas leaves the mouse there alone)
         int cedFreshRoll = -1;  // the pile cell ROLL just made, untouched since: ROLL again rolls it over instead of piling up more
 
         /// ROLL: a new cell in the pile (owner Dec 3: rolls never overwrite a cell), or the last roll rolled over if it's untouched.
@@ -358,13 +418,40 @@ namespace Arena
             cedFreshRoll = CedNewCell(next, "rolled " + how + ", a new cell in the pile. ROLL again rolls it over until you edit it.");
         }
 
+        /// ROLL's settings, open under its arrow key (drawn last, over the canvas): how the next ROLL rolls, and from which seed.
+        void DrawCedRollPop(CellLayout l)
+        {
+            if (!cedRollOpen) return;
+            var p = cedRollPop;
+            Ui.Fill(p, CrtStyle.Bg);
+            DkPanel(p);
+            var inner = new Rect(p.x + 8f, p.y + 6f, p.width - 16f, p.height - 12f);
+            Func<int, Rect> Row = i => new Rect(inner.x, inner.y + 16f + i * 25f, inner.width, 21f);
+            CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "ROLL", "a new cell in the pile");
+            cedDensity = Mathf.Clamp(cedDensity + CedStepRow(Row(0), "DENSITY", CedDensityNames[cedDensity], CrtStyle.Ink), 0, 2);
+            cedRoomLike = CedPairRow(Row(1), "STYLE", "OPEN", "ROOM-LIKE", cedRoomLike ? 1 : 0, CrtStyle.Gold) == 1;
+            cedRollPits = CedPairRow(Row(2), "PITS", "ON", "OFF", cedRollPits ? 0 : 1, CrtStyle.Gold) == 0;
+            var r3 = Row(3);
+            Ui.Label(new Rect(r3.x, r3.y, 50f, r3.height), "SEED", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+            cedRollSeed = CedNum(new Rect(r3.x + 52f, r3.y, r3.width - 52f, r3.height), "seed", cedRollSeed, 0, 999999);
+        }
+
         /// ROLL and REMIX keys at the right of the canvas bar; returns the bar's room left for the problems chip.
         Rect DrawCedGenKeys(Rect pr, CellLayout l)
         {
             var remix = new Rect(pr.xMax - 62f, pr.y, 62f, pr.height);
-            var roll = new Rect(remix.x - 58f, pr.y, 54f, pr.height);
+            var more = new Rect(remix.x - 24f, pr.y, 20f, pr.height);
+            var roll = new Rect(more.x - 48f, pr.y, 46f, pr.height);
             if (DkTintKey(roll, "ROLL", CrtStyle.Head, false, 10))
-                CedRoll(l, ++cedRollSeed);
+                CedRoll(l, cedRollSeed++);
+            if (DkTintKey(more, "", CrtStyle.Head, cedRollOpen, 10))
+                cedRollOpen = !cedRollOpen;
+            for (int i = 0; i < 4; i++)  // (a small arrow, down when shut and up when open: drawn, as the font has no arrow)
+            {
+                float w = 7f - 2f * i, y = more.center.y + (cedRollOpen ? 1.5f - i : i - 1.5f) * 1.5f;
+                Ui.Fill(new Rect(more.center.x - w / 2f, y - 0.75f, w, 1.5f), cedRollOpen ? Color.white : CrtStyle.Head);
+            }
+            cedRollPop = new Rect(remix.xMax - 236f, pr.yMax + 4f, 236f, 124f);
             if (DkTintKey(remix, "REMIX", CrtStyle.Head, false, 10))
             {
                 var next = CellGen.Remix(l, ++cedRemixSeed);

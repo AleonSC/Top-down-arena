@@ -417,7 +417,7 @@ static partial class Program
         }
     }
 
-    /// The editor's SAVE writes edits into the code (`LayoutFold`, the same text as Tools/CellEdits/fold.py).
+    /// The editor's SAVE writes edits into the code (`LayoutFold`).
     static void LayoutFoldTest()
     {
         var folded = new List<string>();

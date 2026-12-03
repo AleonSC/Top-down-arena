@@ -7,7 +7,7 @@ namespace Arena
 {
     /// The Cell Editor's GRID CORE tab: the ten floor plans of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
     /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes;
-    /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; fold.py puts it in the code); TEST puts the plan down in your run.
+    /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
         enum CoreTool { Wall, Pillar, Crate, Heavy, Erase }

@@ -14,11 +14,10 @@ namespace Arena
         int rdShape = (int)PieceShape.TriI, rdRoom = -1, rdSlot, rdSet, rdSeed = 1, rdPickScroll, rdRoomScroll;
         bool rdPicking;  // SLOTS: the pool shows the cell list to add from
         bool rdSliding;  // the YOURS slider is held (one undo step for the whole drag)
-        int rdPickFilter;  // the picker's chips: ALL, MINE (`CellLayout.Made`), UNUSED (in none of your rooms)
+        int rdPickFilter;  // the picker's chips (`CellFilters`, shared with the CELLS list)
         string rdPickSearch = "";
         bool rdFromRoom;   // the CELLS tab was opened from this room's slot (EDIT CELL): AS NEW / NEW put the new cell in that slot
         string rdFromCell;
-        static readonly string[] RdPickFilters = { "ALL", "MINE", "UNUSED" };
         string rdNote = "", rdSaved;
         readonly List<string> rdUndo = new List<string>();
 
@@ -698,13 +697,8 @@ namespace Arena
             rdPickSearch = DkField(search, rdPickSearch, 24, 10);
             if (rdPickSearch.Length == 0)
                 Ui.Label(new Rect(search.x + 6f, search.y, search.width - 6f, search.height), "Search...", 10, CrtStyle.Muted, TextAnchor.MiddleLeft);
-            var chips = DkStack.Cells(new Rect(search.xMax + 4f, area.y + 1f, area.xMax - search.xMax - 4f, 16f), 3, 2f);
-            for (int f = 0; f < 3; f++)
-            {
-                bool hot = chips[f].Contains(e.mousePosition);
-                DkTag(chips[f], RdPickFilters[f], rdPickFilter == f ? CrtStyle.Gold : hot ? Color.white : CrtStyle.Desc, 8, rdPickFilter == f);
-                if (Ui.HitArea(chips[f])) { rdPickFilter = f; rdPickScroll = 0; }
-            }
+            if (DrawCellFilterChips(new Rect(search.xMax + 4f, area.y + 1f, area.xMax - search.xMax - 4f, 16f), ref rdPickFilter))
+                rdPickScroll = 0;
             string q = rdPickSearch.Trim().ToLowerInvariant();
             var used = new HashSet<string>();
             foreach (var d in RoomDesigns.All)
@@ -718,8 +712,7 @@ namespace Arena
                 var l = CellLayouts.All[i];
                 if (l.Tier != 0 && !l.Made) continue;  // (a mystery tier's own layouts stay out)
                 if (q.Length > 0 && !l.Name.ToLowerInvariant().Contains(q)) continue;
-                if (rdPickFilter == 1 && !l.Made) continue;
-                if (rdPickFilter == 2 && used.Contains(l.Name)) continue;
+                if (!CellFilterKeeps(rdPickFilter, l, used.Contains(l.Name))) continue;
                 list.Add(i);
             }
             var grid = new Rect(area.x, area.y + 22f, area.width, area.height - 22f);

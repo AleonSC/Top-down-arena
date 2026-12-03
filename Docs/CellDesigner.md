@@ -17,7 +17,7 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
     weight, so cells that belong together stay together.
 - **TURNS per room**: AS DRAWN, or TURN + MIRROR (the room may come out turned or mirrored, like the old roll).
 - **DRAFT / LIVE** per room: a draft is saved but never rolls. A cell can be set **IN THE ROLL: NO** so it only appears in
-  your rooms. The CELLS tab lists where each cell is used and filters UNUSED / RNG ONLY / MINE.
+  your rooms. The CELLS tab lists where each cell is used and filters ALL / MINE / UNUSED (the same chips as the room picker).
 - The ROOMS tab replaces ROOM VIEW (ROLL, a strip of next rolls, TEST).
 - **Grid Core editor gets half walls**: the THICK 50 / THIN 25 wall option the Cell Editor has.
 
@@ -26,8 +26,8 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
 - **Every cell you make is a real cell in the pile** (`CellLayout.Made`, listed first under MINE): NEW, AS NEW, ROLL, REMIX and
   IMPORT all add one (`CellLayoutEdits.AddNew`, `CellLayouts.Add`), usable in any room's slots at once. A new cell starts
   **ROOMS ONLY** (out of the old roll). SAVE writes it to CellLayoutEdits.txt and, in the Unity editor, into `CellLayouts.cs` as a
-  new last entry of `All` (`LayoutFold.AppendCell`, fold.py's `append_cell`). The old "templates for Claude to add" are gone: any
-  left in CellTemplateRequests.txt become pile cells at load (blank ones dropped).
+  new last entry of `All` (`LayoutFold.AppendCell`). The old "templates for Claude to add" (CellTemplateRequests.txt)
+  are gone. DELETE removes a new cell of yours; a saved one stays (it is in the code).
 - **Rolls and edits never overwrite**: ROLL makes a new cell (rolled over while you haven't touched it), REMIX a new "<name> remix",
   **AS NEW** keeps the open cell as you have it now as a new cell and leaves the original as saved.
 - **From a room**: a pool row's thumbnail (or EDIT CELL) opens the cell; AS NEW then also puts the new cell in that room's slot.
@@ -62,7 +62,7 @@ R1. **Rooms in data and the roll** (Core, no Unity): `RoomDesign` (shape, mode S
 R2. **ROOMS tab, SLOTS mode**: shapes list with shares, rooms list (NEW / DUPLICATE / DELETE), the room canvas, a slot's
     pool (cell, weight, turn), THIS ROOM (weight, chest, turns, status), the YOURS % slider, ROLL + next rolls, TEST.
 R3. **SETS mode**: the sets list (cells per slot, weight), pick a slot's cell, + NEW SET, Ctrl+D.
-R4. **CELLS tab extras**: USED IN, IN THE ROLL, the UNUSED / RNG ONLY / MINE filters, the hand-made share in the header.
+R4. **CELLS tab extras**: USED IN, IN THE ROLL, the ALL / MINE / UNUSED filters, the hand-made share in the header.
 R5. **Grid Core half walls**: THICK 50 / THIN 25 in the core editor's tool options, as in the Cell Editor.
 
 ## Steps: drawing speed-ups
@@ -87,7 +87,7 @@ R5. **Grid Core half walls**: THICK 50 / THIN 25 in the core editor's tool optio
    sleeper, `t` trap slot, `$` loot, `S`/`W`/`T`/`L` set traps, `e` enemy, `c` chest, `.` floor) with a name line, in
    `Docs/CellDrafts/*.txt`. `Tools/CellEdits/sheet.sh <file>` renders every draft in it as a contact sheet PNG (real draw
    code, problems ringed). An IMPORT button in the editor turns the drafts you pick into
-   templates (`CellTemplateRequests`), as NEW does today. This is also how I can hand you 10-20 drafts at once from a
+   cells of the pile, as NEW does. This is also how I can hand you 10-20 drafts at once from a
    one-line description ("tight corridors, two pits, a turret nest").
 
 ## Open

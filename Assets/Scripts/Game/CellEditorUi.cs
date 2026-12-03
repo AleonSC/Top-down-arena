@@ -7,7 +7,7 @@ namespace Arena
 {
     /// The Cell Editor (F1 > LABS > CELL EDITOR): pick any of the grid cell layouts (`CellLayouts.All`), see it at full size and
     /// drag out walls, click to put sleeper, trap and loot spots, right click to remove. SAVE puts every edit
-    /// into the game for the rooms built from then on and writes CellLayoutEdits.txt (`CellLayoutEdits`; fold.py writes it into
+    /// into the game for the rooms built from then on and writes CellLayoutEdits.txt (`CellLayoutEdits`; in the Unity editor `LayoutFold` writes it into
     /// the code). Numbers are cell-local, 0..600, snapped to 10. SPIKES / SLOW drag out a plate on whole floor squares and TURRET
     /// clicks one in (shown in the wall it goes into): a layout with set traps (`CellLayout.SetTraps`) gets exactly those, no roll.
     public partial class ArenaApp
@@ -91,7 +91,7 @@ namespace Arena
             ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", CellLayoutEdits.FileName))
             : Path.Combine(Application.persistentDataPath, CellLayoutEdits.FileName);
 
-        /// In the Unity editor, SAVE also writes the saved file into the code (`LayoutFold`, as Tools/CellEdits/fold.py does), so a
+        /// In the Unity editor, SAVE also writes the saved file into the code (`LayoutFold`), so a
         /// build has the edit with no fold step; returns the code file's name, or null when not in the editor or nothing folded.
         static string FoldIntoCode(string codeFile, string editsPath, LayoutFold.Folder fold, Action<List<string>> onFolded)
         {
@@ -561,6 +561,7 @@ namespace Arena
             if (cedNote.Length > 0)
                 Ui.Label(new Rect(note.x, note.y + (text.Length > 0 ? 24f : 0f), note.width, note.height - (text.Length > 0 ? 24f : 0f)), cedNote, 9, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
             DrawCedActions(act1, act2, l);
+            DrawCedRollPop(l);
         }
 
         /// A laser with the LASER tool's motion.
@@ -740,7 +741,7 @@ namespace Arena
             // Mouse (turned back into the layout's own frame)
             var e = Event.current;
             var m = e.mousePosition;
-            bool over = cell.Contains(m);
+            bool over = cell.Contains(m) && !(cedRollOpen && cedRollPop.Contains(m));  // (ROLL's settings open over the canvas)
             var back = new Vector2((m.x - cell.x) / k, (m.y - cell.y) / k);
             for (int i = 0; i < (4 - rot) % 4; i++) back = new Vector2(C - back.y, back.x);
             float lx = back.x, ly = back.y;

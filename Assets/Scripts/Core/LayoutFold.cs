@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 
 namespace Arena
 {
-    /// Writes layouts edited in the Cell Editor into the code, the same way as Tools/CellEdits/fold.py: cell layouts
+    /// Writes layouts edited in the Cell Editor into the code (the one way in: the Unity editor's SAVE): cell layouts
     /// (CellLayoutEdits.txt lines) into Core/CellLayouts.cs, hub plans into Core/HubLayouts.Generated.cs and core plans into
     /// Core/CoreLayouts.cs. The Unity editor's SAVE calls `Write`, so the next build has the edit with no fold step. Each
     /// function takes the code's text and the edits file's text, and gives back the new code, the lines it couldn't place
@@ -82,7 +82,7 @@ namespace Arena
 
         static string Field(string[] f, int i) => f.Length > i ? f[i] : "";
 
-        /// One `new CellLayout { ... }` entry from a CellLayoutEdits.txt line's fields (fold.py's `entry`).
+        /// One `new CellLayout { ... }` entry from a CellLayoutEdits.txt line's fields.
         public static string CellEntry(string[] f)
         {
             var more = new StringBuilder();
@@ -229,7 +229,7 @@ namespace Arena
             return code;
         }
 
-        /// A new `new CellLayout { ... }` entry put last in CellLayouts.cs's `All` (fold.py's `append_cell`); false if `All` isn't found.
+        /// A new `new CellLayout { ... }` entry put last in CellLayouts.cs's `All`; false if `All` isn't found.
         static bool AppendCell(ref string code, string[] f)
         {
             int all = code.IndexOf("CellLayout[] All =", StringComparison.Ordinal);
