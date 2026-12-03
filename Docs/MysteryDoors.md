@@ -1,6 +1,6 @@
 # Mystery doors: sealed doors on the outer walls you pay vectors to open
 
-Status: **all four steps built**; **tiers: step 1 built** (Dec 3, protocol 601; see [Tiers](#tiers-owner-dec-3)) (protocol 385 for the wire; the rooms rework and step 4 changed nothing on the wire). Balance numbers below are a first look. Decided with the owner on Nov 17, 2026. Expanding arena only. Builds on
+Status: **all four steps built**; **tiers: steps 1-2 built** (Dec 3, protocol 601; see [Tiers](#tiers-owner-dec-3)) (protocol 385 for the wire; the rooms rework and step 4 changed nothing on the wire). Balance numbers below are a first look. Decided with the owner on Nov 17, 2026. Expanding arena only. Builds on
 [`SurpriseRooms.md`](SurpriseRooms.md) (shapes, placement), [`BreachRooms.md`](BreachRooms.md) (Stash, a door lined up with a
 wall spot), [`Nodes.md`](Nodes.md) (tiny shop / Black Market rooms) and [`FactionMinis.md`](FactionMinis.md). **Drawing rooms stays
 exactly as it is**: doors are a second, cheaper way to grow the map.
@@ -160,6 +160,6 @@ Round a boss (no enemies), tiers II and III still roll; their enemy rooms turn e
 Steps:
 1. **Core + wire** (built, protocol 601): `MysteryTier` on `MysteryDoor` (rolled in `RollMysteryDoors`, sent in `Msg.ExpandState`: **protocol bump**),
    `Mystery.TierFor`, the tier pools replacing `RoomFor`/`KindFor` weights, `PriceForTier`; suite `mysterydoor`.
-2. **Layouts**: `CellLayout.Tier`, the tier filter in the mystery room's layout pick, 2-3 new tier I and tier III layouts, the Cell Editor TIER chip; suite `celllayouts`.
+2. **Layouts** (built: Supply Cache and Garden Court for I, Kill Box and Lane Gauntlet for III; no set chests, the tier's sure chest covers it): `CellLayout.Tier`, the tier filter in the mystery room's layout pick, 2-3 new tier I and tier III layouts, the Cell Editor TIER chip; suite `celllayouts`.
 3. **Look**: tier pips on `DrawMysteryDoor`, `DrawMysteryHint`, `DrawMysteryOnMap`, `DrawHoloMystery`; previews per tier.
 4. **Balance**: bots weigh tier against vectors held; measure clear rate and vectors gained per tier.

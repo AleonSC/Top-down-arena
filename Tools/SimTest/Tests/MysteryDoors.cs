@@ -369,6 +369,7 @@ static partial class Program
         Check(big.Count == 1 && bigIn.Count(e => e.Elite) == Mystery.TierThreeElites && bigIn.All(e => e.Dormant) && bigIn.Count >= bigSlots * DormantGroups.GroupSize(g.Wave),
             "a tier III room: a group at each of its " + bigSlots + " slots (" + bigIn.Count + " asleep), " + Mystery.TierThreeElites + " of them elites");
         Check(newChests.Count >= 1, "and a sure chest (" + newChests.Count + ")");
+        Check(big.All(r => r.Tier == (byte)MysteryTier.III + 1) && cg.Expanded.Where(r => r.X == big[0].X && r.Y == big[0].Y).All(r => r.Tier == (byte)MysteryTier.III + 1), "its rooms carry the tier (for the tier's layouts), on the friend's map too");
         var rg3 = new DetRandom(5);
         var kinds3 = Enumerable.Range(0, 400).Select(_ => Mystery.TierThreeChest(rg3)).ToList();
         Check(kinds3.All(k => k == ChestKind.Upgrade || k == ChestKind.Relic) && kinds3.Contains(ChestKind.Relic) && kinds3.Count(k => k == ChestKind.Upgrade) > kinds3.Count / 2, "a tier III chest is an Upgrade chest, now and then a Relic one");

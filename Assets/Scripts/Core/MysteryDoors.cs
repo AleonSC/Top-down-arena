@@ -533,6 +533,7 @@ namespace Arena
             MysteryDoorsOpened++;
             MysteryVectorsSpent += price;
             var kind = i < mysteryKinds.Count ? mysteryKinds[i] : MysteryKind.Empty;
+            var tier = MysteryDoors[i].Tier;
             var size = Mystery.RoomOf(plan.Value.Rooms);
             var rooms = new List<ExpansionRoom>(plan.Value.Rooms.Count);
             for (int k = 0; k < plan.Value.Rooms.Count; k++)
@@ -541,6 +542,7 @@ namespace Arena
                 q.Surprise = kind == MysteryKind.Gauntlet ? RelicGauntlet.Mark : (byte)0;  // (a bought room, not a gift; the Relic Gauntlet's mark makes its hazards, Gauntlet.cs)
                 q.Price = k == 0 ? price : 0;
                 q.Owner = p.Id;
+                q.Tier = kind == MysteryKind.Enemies || kind == MysteryKind.Empty ? (byte)(tier + 1) : (byte)0;  // (its cells take the tier's layouts; a vendor or hallway keeps its own)
                 q.Arriving = State == MatchState.Intermission && !Mystery.IsVendor(kind);  // (bought in the break: sealed till the wave starts, a vendor open at once; ArrivingRooms.cs)
                 if (kind == MysteryKind.Shop) q.Kind = Arena.RoomKind.Shop;
                 else if (kind == MysteryKind.Arms) q.Kind = Arena.RoomKind.Arms;
@@ -549,7 +551,6 @@ namespace Arena
             }
             var doorsBefore = new List<MysteryDoor>(MysteryDoors);
             V2 doorAt = MysteryDoors[i].Pos;
-            var tier = MysteryDoors[i].Tier;
             RemoveMysteryDoor(i);
             var head = rooms[0];
             if (kind == MysteryKind.Chest)

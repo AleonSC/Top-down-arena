@@ -46,7 +46,7 @@ def pits_of(text):
     return 'new[] { ' + ', '.join(('C(%d, %d, %d)' if len(it) == 3 else 'W(%d, %d, %d, %d)') % tuple(it) for it in items) + ' }'
 
 
-def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest='', spawns='', chests=''):
+def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest='', spawns='', chests='', tier=''):
     more = ''
     if placed:
         more += ',\n                SetTraps = ' + set_traps(placed)
@@ -68,6 +68,8 @@ def entry(name, walls, sleepers, traps, loot, placed='', pits='', chest='', spaw
             k, x, y = (int(v) for v in p.split(','))
             items.append('Ch(ChestKind.%s, %d, %d)' % (CHESTS[k - 1], x, y))
         more += ',\n                Chests = new[] { ' + ', '.join(items) + ' }'
+    if tier and int(tier) != 0:
+        more += ',\n                Tier = %d' % int(tier)
     return ('new CellLayout { Name = "%s",\n'
             '                Walls = %s,\n'
             '                Sleepers = %s,\n'
@@ -247,7 +249,7 @@ for raw in open(edits_path).read().split('\n'):
     if not line or line.startswith('#!'):
         continue
     f = line.split('\t')
-    if len(f) not in (5, 6, 7, 8, 9, 10):
+    if len(f) not in (5, 6, 7, 8, 9, 10, 11):
         keep.append(line)
         continue
     at = code.find('new CellLayout { Name = "%s",' % f[0])
