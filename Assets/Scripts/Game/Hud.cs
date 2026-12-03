@@ -236,6 +236,8 @@ namespace Arena
                         break;  // a run launching: GET READY waits until the players have landed (LaunchIntro.cs)
                     if (game.ChallengePhase == RoomPhase.Portal)
                         break;  // a portal is open: its own call instead (ChallengeLook.cs)
+                    if (ArrTouring)
+                        break;  // the camera is touring a room you just placed: the band has the screen (ArrivalTour.cs)
                     if (DrawWaveCleared(me, sub))  // the WAVE CLEARED banner and card, the chip, or the full report (WaveClearedCard.cs, WaveClearedUi.cs)
                     {
                         float cy, ca;
