@@ -194,9 +194,9 @@ static partial class Program
             var kq = Mystery.KindFor(sd, 9, 0, r, false, t);
             quiet &= r == MysteryRoom.Small ? kq == k : kq != MysteryKind.Enemies;
         }
-        Check(tiers[0] > 2400 && tiers[0] < 3000 && tiers[1] > 1800 && tiers[1] < 2400 && tiers[2] > 900 && tiers[2] < 1500, "tiers roll near 45 / 35 / 20 (" + string.Join(" ", tiers) + ")");
+        Check(tiers[0] > 1800 && tiers[0] < 2400 && tiers[1] > 2100 && tiers[1] < 2700 && tiers[2] > 1200 && tiers[2] < 1800, "tiers roll near 35 / 40 / 25 (" + string.Join(" ", tiers) + ")");
         Check(Mystery.TierFor(31, 9, 2) == Mystery.TierFor(31, 9, 2), "a door's tier is seeded");
-        Check(Mystery.PriceForTier(MysteryTier.I) == 8 && Mystery.PriceForTier(MysteryTier.II) == 16 && Mystery.PriceForTier(MysteryTier.III) == 26, "a door costs by its tier: 8, 16, 26");
+        Check(Mystery.PriceForTier(MysteryTier.I) == 8 && Mystery.PriceForTier(MysteryTier.II) == 20 && Mystery.PriceForTier(MysteryTier.III) == 34, "a door costs by its tier: 8, 20, 34");
         Check(tierOneBig == 0 && rooms.All(c => c > 600), "tier I is always a small room; medium rooms and hallways come from II and III (" + string.Join(" ", rooms) + ")");
         Check(small[(int)MysteryKind.Enemies] > 15 * small[(int)MysteryKind.Shop] && small[(int)MysteryKind.Empty] == 0 && small[(int)MysteryKind.Shop] > 0 && small[(int)MysteryKind.BlackMarket] == 0 && small[(int)MysteryKind.Arms] > 0 && small[(int)MysteryKind.Medic] > 0 && small[(int)MysteryKind.Chest] == 0 && small[(int)MysteryKind.Gauntlet] == 0,
             "a tier I room is mostly a pack, never empty, rarely a shop, an Arms Dealer or a Medic (vendors only here), never the retired Black Market (" + string.Join(" ", small) + ")");

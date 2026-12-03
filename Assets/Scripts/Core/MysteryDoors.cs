@@ -46,10 +46,10 @@ namespace Arena
         public const int SmallPack = 15;                   // a small (tier I) room: a pack of this many of the faction's basic enemy, grouped (owner Nov 19: 25; tiers Dec 3: 15)
         public const int TierThreeElites = 2;              // a tier III enemy room: this many of its sleepers are elites
 
-        /// Tier weights (owner Dec 3, first guess): I 45, II 35, III 20.
-        static readonly int[] TierWeights = { 45, 35, 20 };
-        /// Each tier's price before the wave's rise (Shop.cs Priced): I 8, II 16, III 26.
-        static readonly int[] TierPrices = { 8, 16, 26 };
+        /// Tier weights (owner Dec 3; first guess 45 / 35 / 20, then fewer tier I doors after the bot run): I 35, II 40, III 25.
+        static readonly int[] TierWeights = { 35, 40, 25 };
+        /// Each tier's price before the wave's rise (Shop.cs Priced; was 8 / 16 / 26, raised after the bot run: vectors weren't scarce): I 8, II 20, III 34.
+        static readonly int[] TierPrices = { 8, 20, 34 };
         /// The room a tier holds: II a medium room 70 or a hallway 30 (its chest); III a medium room 65 or a hallway 35 (the Relic Gauntlet). I is always small.
         static readonly int[] TierTwoRooms = { 0, 70, 30 }, TierThreeRooms = { 0, 65, 35 };
         /// A tier III room's sure chest: Upgrade 8 or Relic 3 (Upgrade or rarer, RoomChestWeights).
@@ -152,6 +152,9 @@ namespace Arena
 
         /// The vectors a bot keeps back when it opens a door of this tier.
         public static int BotReserveFor(MysteryTier t) => t == MysteryTier.III ? 2 * BotReserve : BotReserve;
+
+        /// A bot with this many vectors to spare past a door's price and reserve goes for the highest tier it dares, not the nearest door.
+        public const int BotRich = 40;
         public const int PriceBase = 4, PricePerCell = 5;  // a door's price (PriceForCells)
         public const int Cap = 3;              // doors on the map at once
         public const float UseRange = 150f;    // stand this close to open or save one
@@ -751,7 +754,8 @@ namespace Arena
         public readonly int[] MysteryOpenedByTier = new int[3];
 
         /// Bots, between waves (each game runs its own bot): walk to the nearest door it dares (Mystery.BotDares: its tier against the
-        /// bot's health and who's standing) and can pay for while keeping Mystery.BotReserveFor its tier back, then open it. Not while a level-up pick waits, the boss gate is up, or the bot is down.
+        /// bot's health and who's standing) and can pay for while keeping Mystery.BotReserveFor its tier back, then open it; with
+        /// Mystery.BotRich to spare it goes for the highest tier it dares first. Not while a level-up pick waits, the boss gate is up, or the bot is down.
         void BotMysteryDoor(Player me, ref V2 move)
         {
             if (!ExpandingOn || me.Downed || me.Offer != null || GateUp || State != MatchState.Intermission || MysteryDoors.Count == 0)
@@ -768,7 +772,8 @@ namespace Arena
                 var d = MysteryDoors[i];
                 if (purse - d.Price < Mystery.BotReserveFor(d.Tier) || (d.Saver != 0 && d.Saver != me.Id) || !Mystery.BotDares(d.Tier, health, standing))
                     continue;
-                float dist = d.Pos.DistanceTo(me.Pos);
+                bool rich = purse - d.Price - Mystery.BotReserveFor(d.Tier) >= Mystery.BotRich;
+                float dist = d.Pos.DistanceTo(me.Pos) - (rich ? (int)d.Tier * 100000f : 0f);  // (rich: the highest tier first, the nearest of those)
                 if (dist < bestD) { bestD = dist; best = i; }
             }
             if (best < 0)
