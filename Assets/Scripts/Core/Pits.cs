@@ -9,21 +9,26 @@ namespace Arena
     ///   Bosses, mini-bosses and spawn portals hover. Walking never takes an enemy in (`KeepEnemyOffPits`, and steering routes
     ///   round pits: `PitSteerLayout`); a push does (knockback, charges, pulls).
     /// - A player (their own game, which owns their movement): drops in (a step past the lip, controls held and the body hidden for
-    ///   `PitDrop` s: `PitFallT`), then climbs out onto the rim beside the spot (`PitRim`), and the host takes `PitHurt` of their max health, never below 1 HP, with `PitShield` seconds of invulnerability
-    ///   (`Msg.PitFall`, `HostPitFall`). A dash flies over; one that ends over the void falls. Bots keep off them.
+    ///   `PitDrop` s: `PitFallT`), then drops back in from above at their last safe ground (`pitSafe`: the last spot they stood
+    ///   `PitSafeGap` clear of every pit; the rim beside the spot, `PitRim`, when that's gone or far), and the host takes `PitHurt` of
+    ///   their max health, never below 1 HP, with `PitShield` seconds of invulnerability (`Msg.PitFall`, `HostPitFall`). A dash flies
+    ///   over; one that ends over the void falls. Bots keep off them. `Sfx.PitFall` as anyone falls in, `Sfx.PitLand` as you land.
     /// Every screen draws the fall from `FxKind.PitFall` (Game/PitLook.cs).
     public partial class Game
     {
         public const float PitHurt = 0.15f;    // a player's fall: this share of max health
-        public const float PitShield = 1.5f;   // invulnerable this long from the drop (1 s once out on the rim)
-        public const float PitFxDur = 0.9f;    // the fall's look
+        public const float PitShield = 1.8f;   // invulnerable this long from the drop (1 s once back up)
+        public const float PitFxDur = 1.25f;   // the fall's look: falling, the drop back in, the landing (Game/PitLook.cs)
         public const float PitGrace = 0.6f;    // an enemy this new (just spawned) is put on the rim, not killed
         public const float PitRimGap = 6f;     // how far past the edge a body comes back out
-        public const float PitDrop = 0.5f;     // a player's time down in the pit before climbing out (the fall's look ends then)
+        public const float PitDrop = 0.8f;     // a player's time down in the pit before landing back on safe ground
+        public const float PitSafeGap = 14f;   // last safe ground: a spot at least this far (past a body's radius) from every pit
+        public const float PitSafeReach = 700f;  // ...and no further than this from the fall (else the rim beside it)
 
-        /// Your own game: seconds left down in a pit (controls held, body hidden), where you are down there, and where you climb out.
+        /// Your own game: seconds left down in a pit (controls held, body hidden), where you are down there, and where you land.
         public float PitFallT;
         V2 pitFallAt, pitFallOut;
+        V2 pitSafe;  // your last safe ground (zero: none yet)
 
         static readonly Solid[] noPits = new Solid[0];
         public int PitKills, PlayerFalls;      // counters (tests, session reports)
@@ -86,7 +91,7 @@ namespace Arena
         }
 
         /// Does this enemy fly over pits?
-        static bool HoversOverPits(Enemy e) => e.Def.IsBoss || e.Def.Mini || e.Type == EnemyType.SpawnPortal || e.Dormant;
+        public static bool HoversOverPits(Enemy e) => e.Def.IsBoss || e.Def.Mini || e.Type == EnemyType.SpawnPortal || e.Dormant;
 
         /// Host, each tick after its push slides: an enemy over a pit falls and dies (true), or, just spawned there, steps onto the rim.
         bool PitEnemy(Enemy e)
@@ -100,7 +105,7 @@ namespace Arena
             if (e.SpawnT > 0f || e.T < PitGrace)
                 return false;  // (came in over it: no fall)
             var c = e.Def.Color;
-            BroadcastFx(FxKind.PitFall, from, e.Pos, new Rgba(c.R, c.G, c.B, 0.5f), e.Radius, PitFxDur, Sfx.None);
+            BroadcastFx(FxKind.PitFall, from, e.Pos, new Rgba(c.R, c.G, c.B, 0.5f), e.Radius, PitFxDur, Sfx.PitFall);
             e.Hp = 0f;  // (the kill goes to e.LastHitBy, whoever shoved it)
             PitKills++;
             return true;
@@ -163,7 +168,10 @@ namespace Arena
                 {
                     PitFallT = 0f;
                     if (!lost)
-                        me.Pos = PitRim(pitFallAt, me.Def.HitR, pitFallOut);
+                    {
+                        me.Pos = PitAt(pitFallOut, me.Def.HitR * 0.5f) < 0 ? pitFallOut : PitRim(pitFallAt, me.Def.HitR, pitFallOut);
+                        Sounds.Add(Sfx.PitLand);
+                    }
                 }
                 DashT = 0f;
                 knockLeft = 0f;
@@ -175,11 +183,13 @@ namespace Arena
             if (Bot && BotLevel != BotSkill.Off && DashT <= 0f)
                 me.Pos = OffPits(before, me.Pos, 2f);
             int pit = PitAt(me.Pos);
+            if (DashT <= 0f && PitAt(me.Pos, me.Def.HitR + PitSafeGap) < 0)
+                pitSafe = me.Pos;
             if (DashT > 0f || pit < 0)
                 return;
             var s = ActivePits[pit];
             V2 from = ClampInto(s, me.Pos + (s.Pos - me.Pos).LimitLength(me.Def.HitR));  // (in past the lip, toward the middle)
-            pitFallOut = PitRim(me.Pos, me.Def.HitR, PitAt(before) < 0 ? before : me.Pos);
+            pitFallOut = SafeGround(me.Pos, me.Def.HitR, PitAt(before) < 0 ? before : me.Pos);
             pitFallAt = from;
             PitFallT = PitDrop;
             me.Pos = from;
@@ -197,13 +207,25 @@ namespace Arena
             session.SendToHost(Proto.End(w));
         }
 
+        /// Where a body r wide that fell in at p lands: its last safe ground, if it's still clear and near; else the rim (`PitRim`).
+        V2 SafeGround(V2 p, float r, V2 fallback)
+        {
+            if (!pitSafe.IsZero && pitSafe.CloserThan(p, PitSafeReach) && PitAt(pitSafe, r * 0.5f) < 0)
+            {
+                V2 at = PushOutOfSolids(pitSafe, r);
+                if (at.CloserThan(pitSafe, 2f))
+                    return at;
+            }
+            return PitRim(p, r, fallback);
+        }
+
         public void OnPitFall(int peer, BinaryReader r)
         {
             V2 from = r.ReadV2(), to = r.ReadV2();
             HostPitFall(peer, from, to);
         }
 
-        /// Host: player `id` fell into the pit at `from` and climbed out at `to`.
+        /// Host: player `id` fell into the pit at `from` and lands back at `to`.
         void HostPitFall(int id, V2 from, V2 to)
         {
             if (!Players.TryGetValue(id, out var p) || p.Downed || PitAt(from, 40f) < 0)
@@ -212,7 +234,7 @@ namespace Arena
                 p.Hp = Math.Max(Math.Min(p.Hp, 1f), p.Hp - PitHurt * p.MaxHp);  // (never below 1 HP)
             p.InvulnT = Math.Max(p.InvulnT, PitShield);
             var c = p.Def.Color;
-            BroadcastFx(FxKind.PitFall, from, to, new Rgba(c.R, c.G, c.B, 1f), p.Def.HitR, PitFxDur, Sfx.None);
+            BroadcastFx(FxKind.PitFall, from, to, new Rgba(c.R, c.G, c.B, 1f), p.Def.HitR, PitFxDur, Sfx.PitFall);
             PlayerFalls++;
         }
     }

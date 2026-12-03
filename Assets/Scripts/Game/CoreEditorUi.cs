@@ -11,9 +11,9 @@ namespace Arena
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
-        enum CoreTool { Wall, Pillar, Crate, Heavy, Sleeper, Loot, Chest, Pit, RoundPit, Spikes, Slow, Turret, Laser, Shift, Erase }
+        enum CoreTool { Wall, Pillar, Crate, Heavy, Sleeper, Loot, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Erase }
 
-        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "SLEEPER", "LOOT", "CHEST", "PIT", "ROUND PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "ERASE" };
+        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "SLEEPER", "LOOT", "CHEST", "PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "ERASE" };
 
         /// The LASER tool's motions on the core (as the Cell Editor's `CedLaserMoves`, a sweep's reach in the core's units: 100 a square).
         static readonly int[][] CoreLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -227,11 +227,6 @@ namespace Arena
                     var b = CoreBoxDrag(coreFrom, coreTo, area, CoreSnap / 2);
                     bool spike = coreTool == CoreTool.Spikes;
                     return new[] { CoreLayouts.Trap, (int)(spike ? TrapKind.Spike : TrapKind.Slow), b[0], b[1], b[2], b[3], spike ? corePhase : 0 };
-                }
-                case CoreTool.RoundPit:
-                {
-                    int r = Mathf.Max(CoreSnap / 2, Mathf.RoundToInt((coreTo - coreFrom).magnitude / (CoreSnap / 2)) * (CoreSnap / 2));
-                    return new[] { CoreLayouts.RoundPit, (int)coreFrom.x, (int)coreFrom.y, r };
                 }
                 case CoreTool.Laser:
                 {
@@ -450,7 +445,7 @@ namespace Arena
                     string hint = coreTool == CoreTool.Sleeper ? "a sleeping group of the wave's faction, with each lot of crates"
                         : coreTool == CoreTool.Loot ? "a bonus loot stash, with each lot of crates"
                         : coreTool == CoreTool.Turret ? "goes into the nearest wall"
-                        : coreTool == CoreTool.Pit || coreTool == CoreTool.RoundPit ? "a void: enemies shoved in die"
+                        : coreTool == CoreTool.Pit ? "a void: enemies shoved in die"
                         : coreTool == CoreTool.Slow ? "slows whoever stands in it" : "";
                     if (hint.Length > 0)
                         Ui.Label(tc.Next(18f), hint, 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
@@ -608,7 +603,7 @@ namespace Arena
                     }
                     else
                         CoreDrawPiece(At, Spot, w, 0.7f);
-                    string size = w[0] == CoreLayouts.RoundPit ? "r " + w[3] : w[0] == CoreLayouts.Trap && w[1] == (int)TrapKind.Laser ? (int)(coreTo - coreFrom).magnitude + " long"
+                    string size = w[0] == CoreLayouts.Trap && w[1] == (int)TrapKind.Laser ? (int)(coreTo - coreFrom).magnitude + " long"
                         : (int)b[2] + " x " + (int)b[3];
                     Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), size, 10, CrtStyle.Gold, TextAnchor.LowerLeft, true);
                 }
@@ -656,8 +651,8 @@ namespace Arena
                 case CoreLayouts.Pit:
                     CedDrawPit(at, new[] { p[1], p[2], p[3], p[4] }, strength);
                     return;
-                case CoreLayouts.RoundPit:
-                    CedDrawPit(at, new[] { p[1], p[2], p[3] }, strength);
+                case CoreLayouts.RoundPit:  // (retired: an old one shows as the square it's built as)
+                    CedDrawPit(at, CellLayouts.SquarePit(new[] { p[1], p[2], p[3] }), strength);
                     return;
                 case CoreLayouts.Trap:
                     if (p.Length < 7)

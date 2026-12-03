@@ -127,11 +127,11 @@ static partial class Program
                 + fine + parsed + turned + cycles + flagged + chestFound + back + ")");
         }
 
-        // round pits, moving lasers, set chests and set enemies (Cell Editor): saved and read back (enemies by name), turned with the cell
+        // an old round pit (retired: loads square), moving lasers, set chests and set enemies (Cell Editor): saved and read back (enemies by name), turned with the cell
         {
             var saved = CellLayoutEdits.Original(1);
             var edit = CellLayoutEdits.Clone(saved);
-            edit.Pits = new[] { new[] { 225, 475, 25 } };
+            edit.Pits = new[] { new[] { 225, 475, 25 } };  // (an old save's round pit)
             edit.SetTraps = new[] { new[] { 3, 450, 225, 450, 375, 0, CellLayout.LaserSweep, 100 }, new[] { 3, 125, 225, 125, 375, 0, CellLayout.LaserSpin, 1 } };
             edit.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 475, 100 } };
             edit.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 450, 2), SetSpawn.BasicAt(300, 500, 4) };
@@ -140,11 +140,11 @@ static partial class Program
             string file = CellLayoutEdits.Serialize();
             CellLayoutEdits.Revert(1);
             var back = CellLayoutEdits.Parse(file) == 1 ? CellLayouts.All[1] : null;
-            bool parsed = back != null && back.Pits[0].Length == 3 && back.SetTraps[0].Length == 8 && back.SetTraps[1][6] == CellLayout.LaserSpin && back.Chests.Length == 1
+            bool parsed = back != null && back.Pits[0].SequenceEqual(new[] { 200, 450, 50, 50 }) && back.SetTraps[0].Length == 8 && back.SetTraps[1][6] == CellLayout.LaserSpin && back.Chests.Length == 1
                 && back.Spawns.Length == 3 && back.Spawns[1].Type == EnemyType.BileSpitter && back.Spawns[1].Count == 2 && file.Contains("Brute:125,75,3")
                 && back.Spawns[2].Basic && back.Spawns[2].Count == 4 && !back.Spawns[0].Basic && file.Contains("Basic:300,500,4");
             var tq = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = 1, Rot = 1 });  // ((x, y) -> (600 - y, x))
-            bool turned = tq.Pits[0][0] == 125 && tq.Pits[0][1] == 225 && tq.Pits[0][2] == 25 && tq.Chests[0][1] == 500 && tq.Chests[0][2] == 475
+            bool turned = tq.Pits[0].SequenceEqual(new[] { 100, 200, 50, 50 }) && tq.Chests[0][1] == 500 && tq.Chests[0][2] == 475
                 && tq.Spawns[0].X == 525 && tq.Spawns[0].Y == 125 && tq.Spawns[0].Type == EnemyType.Brute && tq.Spawns[2].Basic;
             var lasers = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1 }, 0, 0);
             RoomTraps.LaserEnds(lasers[0], 0f, out V2 s0a, out V2 s0b);
@@ -158,7 +158,7 @@ static partial class Program
             var badEdit = CellLayoutEdits.Clone(edit);
             badEdit.SetTraps = new[] { new[] { 3, 500, 225, 500, 375, 0, CellLayout.LaserSweep, 150 } };  // (sweeps out of the cell: to its left, east)
             badEdit.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 175, 175 } };  // (in a pillar)
-            badEdit.Spawns = new[] { new SetSpawn(EnemyType.Brute, 225, 475, 1) };  // (in the round pit)
+            badEdit.Spawns = new[] { new SetSpawn(EnemyType.Brute, 225, 475, 1) };  // (in the pit)
             int flagged = CellLayoutEdits.Problems(badEdit).Count;
             var spots = CellLayoutEdits.ProblemsAt(badEdit);  // (each with where it is, for the editor's rings)
             bool ringed = spots.Count == flagged && spots.Exists(p => p.Text.Contains("chest") && Math.Abs(p.X - 175) < 1 && Math.Abs(p.Y - 175) < 1 && p.R > 0)
@@ -168,7 +168,7 @@ static partial class Program
             CellLayoutEdits.Revert(1);
             Check(ringed && roomLike == 6, "the Cell Editor's problems say where they are (" + string.Join("; ", spots.ConvertAll(p => p.Text + " @" + p.X + "," + p.Y)) + "), and its list finds the 6 room-like layouts (" + roomLike + ")");
             Check(fine && parsed && turned && moves && turnsToo && flagged == 3 && unknown,
-                "round pits, sweeping and spinning lasers, set chests and set enemies are saved (enemies by name) and read back, turn with the cell, move as set, and are flagged when out of place ("
+                "an old round pit loads square; sweeping and spinning lasers, set chests and set enemies are saved (enemies by name) and read back, turn with the cell, move as set, and are flagged when out of place ("
                 + fine + parsed + turned + moves + turnsToo + flagged + unknown + ")");
         }
 

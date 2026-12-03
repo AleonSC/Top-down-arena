@@ -214,10 +214,10 @@ namespace Arena
                     V2 a = at(p[1], p[2]), b = at(p[1] + p[3], p[2] + p[4]);
                     to.Add(World.Box(a.X, a.Y, b.X, b.Y));
                 }
-                else if (p[0] == RoundPit)
+                else if (p[0] == RoundPit)  // (retired, Dec 3: an old one is built square)
                 {
-                    V2 c = at(p[1], p[2]);
-                    to.Add(World.Pillar(c.X, c.Y, p[3] * scale));
+                    V2 a = at(p[1] - p[3], p[2] - p[3]), b = at(p[1] + p[3], p[2] + p[3]);
+                    to.Add(World.Box(a.X, a.Y, b.X, b.Y));
                 }
         }
 

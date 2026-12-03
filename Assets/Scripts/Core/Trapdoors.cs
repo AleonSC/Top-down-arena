@@ -14,6 +14,7 @@ namespace Arena
     {
         public const float Chance = 0.45f;    // a Combat cell's odds of rolling a trapdoor (a crowded layout often has no clear two-by-two spot: about 3 in 10 get one)
         public const float Half = 50f;        // half a side in a cell's design frame (two floor squares a side; RoomTraps.Tile)
+        public const float FxDur = 0.9f;      // the fall's look (FxKind.PitFall with Color.A 0.9: Game/PitLook.cs)
         public const float Drop = 0.55f;      // held on the open trapdoor before landing below
         public const float Edge = 6f;         // your middle must be this far inside its edge to fall
         public const float PortalR = 42f;     // the way out (Rooms.PortalR)
@@ -166,7 +167,7 @@ namespace Arena
             knockLeft = 0f;
             shoveT = 0f;
             var col = me.Def.Color;
-            AddFx(FxKind.PitFall, t.Pos, Trapdoors.Landing, new Rgba(col.R, col.G, col.B, 1f), me.Def.HitR, PitFxDur);  // (your body shrinks into the dark; you rise where you land)
+            AddFx(FxKind.PitFall, t.Pos, Trapdoors.Landing, new Rgba(col.R, col.G, col.B, 0.9f), me.Def.HitR, Trapdoors.FxDur);  // (your body shrinks into the dark; you rise where you land: A 0.9, PitLook.cs)
         }
 
         void AddFx(FxKind kind, V2 pos, V2 pos2, Rgba color, float radius, float dur)

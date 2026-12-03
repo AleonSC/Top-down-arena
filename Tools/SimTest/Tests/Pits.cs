@@ -64,7 +64,7 @@ static partial class Program
             var mono = Expansion.PlacementsFor(rooms, PieceShape.Mono).First(); rooms.Add(mono.Rooms[0]);
             var w = Expansion.Build(rooms, Expansion.GridCoreCuts());
             var cell = mono.Rooms[0];
-            Check(w.Pits.Length == 4 && w.Pits.All(p => p.Round && p.Pos.X > cell.X && p.Pos.X < cell.X1 && p.Pos.Y > cell.Y && p.Pos.Y < cell.Y1), "a Four Wells cell puts its four wells in the world (" + w.Pits.Length + ")");
+            Check(w.Pits.Length == 4 && w.Pits.All(p => !p.Round && p.Pos.X > cell.X && p.Pos.X < cell.X1 && p.Pos.Y > cell.Y && p.Pos.Y < cell.Y1), "a Four Wells cell puts its four (square) wells in the world (" + w.Pits.Length + ")");
             Check(!w.Pits.Any(p => w.Cover.Any(c => c.Pos.CloserThan(p.Pos, 1f))), "pits are not walls (shots fly over)");
         }
         finally { CellLayouts.Forced = null; }
@@ -125,13 +125,15 @@ static partial class Program
                 var friend = g.Players[2];
                 friend.Hp = friend.MaxHp; friend.InvulnT = 0f;
                 g.Orbs.Clear();  // (a health orb from the kills above can lie where they climb out and heal the fall away)
+                cg.Me.Pos = pit.Pos + across * (half + 80f);  // (standing by the pit: their last safe ground)
                 Run(s, dt, 0.2f, null, calm);
+                V2 stood = cg.Me.Pos;
                 cg.Me.Pos = pit.Pos;
                 int falls = g.PlayerFalls;
                 Run(s, dt, 0.2f, null, calm);
                 Check(cg.PitFallT > 0f && cg.PitAt(cg.Me.Pos) >= 0, "a player who walks off the lip drops in: held down in the pit a moment (" + cg.PitFallT.ToString("0.00") + " s left)");
-                Run(s, dt, 0.6f, null, calm);
-                Check(cg.PitFallT <= 0f && cg.PitAt(cg.Me.Pos) < 0 && cg.Me.Pos.CloserThan(pit.Pos, half + 80f), "a player who falls in climbs out on the rim beside it");
+                Run(s, dt, Game.PitDrop + 0.1f, null, calm);
+                Check(cg.PitFallT <= 0f && cg.PitAt(cg.Me.Pos) < 0 && cg.Me.Pos.CloserThan(stood, 3f), "a player who falls in lands back on their last safe ground (" + (cg.Me.Pos - stood).Length.ToString("0") + " px off)");
                 Check(g.PlayerFalls == falls + 1 && Math.Abs(friend.Hp - friend.MaxHp * (1f - Game.PitHurt)) < 1.5f && friend.InvulnT > 0.3f, "and the host takes 15% of their health and gives a moment's shield (" + friend.Hp.ToString("0") + " / " + friend.MaxHp.ToString("0") + ")");
 
                 // never lethal: the host's own player at 5 HP
@@ -141,7 +143,7 @@ static partial class Program
                 me.Hp = 5f; me.InvulnT = 0f;
                 Run(s, dt, 0.1f, null, still);
                 me.Pos = pit.Pos;
-                Run(s, dt, 0.8f, null, still);
+                Run(s, dt, Game.PitDrop + 0.3f, null, still);
                 Check(!me.Downed && Math.Abs(me.Hp - 1f) < 0.01f && g.PitAt(me.Pos) < 0, "a fall never downs you: it stops at 1 HP (" + me.Hp.ToString("0.00") + " HP, downed " + me.Downed + ", in a pit " + (g.PitAt(me.Pos) >= 0) + ")");
             }
         }

@@ -202,7 +202,7 @@ namespace Arena
         PhalanxSpark,
         PhaseRune,
         PistolWhip,
-        PitFall,  // PitFall: a body falling into a pit (Pos = where it fell, Pos2 = the rim it climbed out on, Radius = its size, Color = its colour with A 1 a player (climbs out), 0.5 an enemy (dies); Core/Pits.cs, Game/PitLook.cs)
+        PitFall,  // PitFall: a body falling into a pit (Pos = where it fell, Pos2 = where it lands back, Radius = its size, Color = its colour with A 1 a player (drops back in from above), 0.9 a player through a trapdoor (rises where it lands), 0.5 an enemy (dies); Core/Pits.cs, Game/PitLook.cs)
         PortalSeal,
         PressurePoint,  // PressurePoint: a Pressure Point Press moment (Radius = Game.PppFx*; Core/PressurePointPress.cs, Game/PressurePointPressLook.cs)
         RadiantFlare,  // the Radiant Orb's Flare (Pos = the burst, Pos2 = the caster, Radius = its reach; Game/RodFlareLook.cs)
@@ -914,6 +914,9 @@ namespace Arena
         PickupBig,
         PilgrimsStandardPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         PistolWhipSwing,
+        PitFall,  // Pits (PitSoundBank.cs): a body falling into a pit (a whoosh down and a far-off thud), sent with FxKind.PitFall
+        PitLand,  // ...your own landing back on safe ground (local)
+        PitWind,  // ...the low wind up out of a pit near you: a loop, played locally, never sent
         PoisonDartPuff,
         PoisonDartSpread,
         PossessRelease,
