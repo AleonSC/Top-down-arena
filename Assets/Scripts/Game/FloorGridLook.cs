@@ -137,7 +137,7 @@ namespace Arena
             }
             AddRigidSolids(game.ActiveLayout?.Solids, true);
             AddRigidSolids(game.ActivePits, false);
-            if (game.RoomsOn)
+            if (game.RoomsOn || game.BossArenaOn)
                 foreach (var t in game.RoomTrapList)
                     if (t.Kind != TrapKind.Turret && t.Kind != TrapKind.Trapdoor)  // (a turret sits in its wall; a trapdoor shut is the floor itself, TrapdoorLook.cs)
                         AddRigid(t.Pos.X, t.Pos.Y, t.HalfX, t.HalfY, false);

@@ -269,8 +269,9 @@ namespace Arena
                     if (k == 0)
                         s.Diagonal = rng.Next(2);
                     bool first = (k == 0) == (s.Diagonal == 0);
-                    V2 from = first ? new V2(CrossInset, CrossInset) : new V2(Width - CrossInset, CrossInset);
-                    V2 to = first ? new V2(Width - CrossInset, Height - CrossInset) : new V2(CrossInset, Height - CrossInset);
+                    V2 lo = BossLo + new V2(CrossInset, CrossInset), hi = BossHi - new V2(CrossInset, CrossInset);
+                    V2 from = first ? lo : new V2(hi.X, lo.Y);
+                    V2 to = first ? hi : new V2(lo.X, hi.Y);
                     BroadcastFx(FxKind.Ring, e.Pos, e.Def.Color, 50f, 0.3f, Sfx.None);
                     e.Pos = e.Disp = from;
                     BroadcastFx(FxKind.Ring, from, e.Def.Color, 60f, 0.3f, Sfx.Blink);

@@ -382,7 +382,7 @@ namespace Arena
         }
 
         /// Narrow Pass or Tiny Arena is walling the arena in: you can't wrap round the edges, and bullets stop at the walls.
-        public bool Walled => NarrowF > 0f || TinyInset.X > 0.5f || RoomsOn;  // (the Rooms world has walls all round, Rooms.cs)
+        public bool Walled => NarrowF > 0f || TinyInset.X > 0.5f || RoomsOn || BossArenaOn;  // (the Rooms world has walls all round, Rooms.cs)
 
         /// The playable part of the arena: all of it, or what's inside Narrow Pass's or Tiny Arena's walls.
         public V2 ArenaMin
@@ -391,12 +391,14 @@ namespace Arena
             {
                 if (RoomsOn)
                     return CurrentWorld.Min;  // the rooms round the hub (Rooms.cs)
+                if (BossArenaOn)
+                    return ArenaPlan.Min;  // a boss's own arena (BossArenaGame.cs)
                 float f = NarrowF * NarrowF * (3f - 2f * NarrowF);
                 return new V2(Math.Max(Paths.NarrowInsetX * f, TinyInset.X), Math.Max(Paths.NarrowInsetY * f, TinyInset.Y));
             }
         }
 
-        public V2 ArenaMax => RoomsOn ? CurrentWorld.Max : new V2(Width, Height) - ArenaMin;
+        public V2 ArenaMax => RoomsOn ? CurrentWorld.Max : BossArenaOn ? ArenaPlan.Max : new V2(Width, Height) - ArenaMin;
 
         /// A random spot in the playable arena, at least margin (mx across, my down) from its edges.
         V2 RandomInArena(float mx, float my)

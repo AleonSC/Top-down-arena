@@ -11,7 +11,7 @@ namespace Arena
     public partial class ArenaApp
     {
         /// What is selected on the canvas (`cedSelKind`, its index `cedSelIdx`).
-        enum CedThing { None, Wall, Sleeper, Trap, Loot, SetTrap, Pit, Chest, Spawn }
+        enum CedThing { None, Wall, Sleeper, Trap, Loot, SetTrap, Pit, Chest, Spawn, Shifter }
 
         /// The layers the chips over the canvas show or hide (a hidden layer is neither drawn nor clicked).
         enum CedLayer { Walls, Slots, Traps, Pits, Chests, Enemies, Lanes }
@@ -21,6 +21,9 @@ namespace Arena
         int cedSelIdx = -1;
         int cedHidden;                              // hidden layers (bit per CedLayer)
         bool cedThin;                               // the WALL tool draws thin walls: the cell's outer wall thickness (25), on the 25 grid
+        bool cedShiftDraw;                          // the WALL tool draws shifting walls (`CellLayout.Shifters`, ShiftWallPanel.cs)
+        int cedShiftMove = -1;                      // a shifting wall being dragged (its index), grabbed at cedSetGrab from cedSetOrig
+        bool cedShiftHandle;                        // ...or its slide's end handle
         bool cedMirrorX, cedMirrorY;                // new things are also placed mirrored left-right / top-bottom
         readonly List<CellLayout> cedRedo = new List<CellLayout>();
         string cedSearch = "";
@@ -68,7 +71,7 @@ namespace Arena
         void CedResetDrag()
         {
             cedDragging = false; cedMoveSet = -1; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
-            cedLasering = false; cedObjMove = -1;
+            cedLasering = false; cedObjMove = -1; cedShiftMove = -1; cedShiftHandle = false;
             cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false;  // (CellEditorSpeed.cs)
             cedSelKind = CedThing.None; cedSelIdx = -1;
             cedNumId = "";
@@ -86,7 +89,8 @@ namespace Arena
 
         /// The array a selection kind lives in (Spawns aside: they are structs).
         static int[][] CedArray(CellLayout l, CedThing k) => k == CedThing.Wall ? l.Walls : k == CedThing.Sleeper ? l.Sleepers : k == CedThing.Trap ? l.Traps
-            : k == CedThing.Loot ? l.Loot : k == CedThing.SetTrap ? l.SetTraps : k == CedThing.Pit ? l.Pits : k == CedThing.Chest ? l.Chests : null;
+            : k == CedThing.Loot ? l.Loot : k == CedThing.SetTrap ? l.SetTraps : k == CedThing.Pit ? l.Pits : k == CedThing.Chest ? l.Chests
+            : k == CedThing.Shifter ? (l.Shifters ?? (l.Shifters = new int[0][])) : null;
 
         static void CedSetArray(CellLayout l, CedThing k, int[][] a)
         {
@@ -99,6 +103,7 @@ namespace Arena
                 case CedThing.SetTrap: l.SetTraps = a; break;
                 case CedThing.Pit: l.Pits = a; break;
                 case CedThing.Chest: l.Chests = a; break;
+                case CedThing.Shifter: l.Shifters = a; break;
             }
         }
 
@@ -215,6 +220,8 @@ namespace Arena
                     Ui.Fill(new Rect(r.x + p[0] * k, r.y + p[1] * k, Mathf.Max(1f, p[2] * k), Mathf.Max(1f, p[3] * k)), new Color(0f, 0f, 0f, 1f));
             foreach (var w in l.Walls)
                 Ui.Fill(new Rect(r.x + w[0] * k, r.y + w[1] * k, Mathf.Max(1f, w[2] * k), Mathf.Max(1f, w[3] * k)), CrtStyle.Ink.WithAlpha(0.85f));
+            foreach (var w in l.Shifters ?? new int[0][])  // (shifting walls: their base box, in gold)
+                Ui.Fill(new Rect(r.x + w[0] * k, r.y + w[1] * k, Mathf.Max(1f, w[2] * k), Mathf.Max(1f, w[3] * k)), CrtStyle.Gold.WithAlpha(0.7f));
             CrtKit.Frame(r, 1f, CrtStyle.Ink.WithAlpha(0.35f));
         }
 
@@ -539,6 +546,7 @@ namespace Arena
             switch (k)
             {
                 case CedThing.Wall: return "WALL";
+                case CedThing.Shifter: return "SHIFTING WALL";
                 case CedThing.Sleeper: return "SLEEPER SPOT";
                 case CedThing.Trap: return l.Traps[i][2] == 1 ? "WALL SLOT" : "TRAP SLOT";
                 case CedThing.Loot: return "LOOT SPOT";
@@ -587,7 +595,8 @@ namespace Arena
                 if (cedTool == CellTool.Wall)
                 {
                     cedThin = CedPairRow(Row(0), "WALL", "THICK 50", "THIN 25", cedThin ? 1 : 0, CrtStyle.Gold) == 1;
-                    Ui.Label(Row(1), cedThin ? "Thin: the cell's outer wall thickness, on the 25 grid." : "Drag to draw. Shift draws a new wall over one.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    cedShiftDraw = CedPairRow(Row(1), "KIND", "STILL", "SHIFTING", cedShiftDraw ? 1 : 0, CrtStyle.Gold) == 1;
+                    Ui.Label(Row(2), cedShiftDraw ? "A shifting wall: select it to give it SLIDE, SPIN or MORPH." : cedThin ? "Thin: the cell's outer wall thickness, on the 25 grid." : "Drag to draw. Shift draws a new wall over one.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else if (cedTool == CellTool.Laser)
                 {
@@ -654,8 +663,33 @@ namespace Arena
                     it[0] = v[0]; it[1] = v[1];
                     v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[2], it[3] }, new[] { 25, 25 }, new[] { CedFW - it[0], CedFH - it[1] });
                     it[2] = v[0]; it[3] = v[1];
-                    Ui.Label(Row(2), "Drag a corner to resize. 25 = the outer wall's thickness.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    var hint = Row(2);
+                    Ui.Label(new Rect(hint.x, hint.y, hint.width - 96f, hint.height), "Drag a corner to resize.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    if (DkToolKey(new Rect(hint.xMax - 92f, hint.y, 92f, hint.height), "MAKE SHIFTING", false, 8, false, CrtStyle.Gold))
+                    {
+                        CedPush();  // (the same box as a shifting wall: still until a switch goes on)
+                        l.Walls = CedRemove(l.Walls, cedSelIdx);
+                        CedAddThing(l, CedThing.Shifter, ShiftingWalls.Row(it[0], it[1], it[2], it[3]));
+                        cedNote = "A shifting wall now: switch on SLIDE, SPIN or MORPH below.";
+                    }
                     break;
+                case CedThing.Shifter:
+                {
+                    var spot = Row(0);
+                    if (DkToolKey(new Rect(spot.xMax - 74f, spot.y, 74f, spot.height), "TO WALL", false, 8, false, CrtStyle.Gold))
+                    {
+                        CedPush();  // (back to a plain wall: its base box, no motion)
+                        l.Shifters = CedRemove(l.Shifters, cedSelIdx);
+                        CedAddThing(l, CedThing.Wall, new[] { it[0], it[1], it[2], it[3] });
+                        break;
+                    }
+                    v = CedNumRow(new Rect(spot.x, spot.y, spot.width - 78f, spot.height), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { CedFW - it[2], CedFH - it[3] });
+                    it[0] = v[0]; it[1] = v[1];
+                    var nrow = DrawShiftPanel(Row, 1, it, "ced" + cedIndex + ":" + cedSelIdx, CedPush, CedFW, CedFH);
+                    if (nrow != it)
+                        l.Shifters[cedSelIdx] = nrow;
+                    break;
+                }
                 case CedThing.Sleeper:
                 case CedThing.Loot:
                 case CedThing.Trap:

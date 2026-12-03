@@ -732,9 +732,10 @@ namespace Arena
             // down or on its way.
             for (int tries = 0; tries < 12; tries++)
             {
-                g.Gap1 = Rand(70f, Width * 0.28f - GateDoor - 40f);
-                g.Gap2 = Rand(Width * 0.72f + 40f, Width - GateDoor - 70f);
-                g.LockX = Rand(Width * 0.36f, Width * 0.64f);
+                float x0 = BossLo.X, span = BossHi.X - x0;
+                g.Gap1 = Rand(x0 + 70f, x0 + span * 0.28f - GateDoor - 40f);
+                g.Gap2 = Rand(x0 + span * 0.72f + 40f, x0 + span - GateDoor - 70f);
+                g.LockX = Rand(x0 + span * 0.36f, x0 + span * 0.64f);
                 bool clear = true;
                 foreach (var pt in Patches.Values)
                     if (pt.Kind == PatchKind.Gas && InGateLanes(g, pt.Pos.X, pt.Radius))
@@ -746,7 +747,7 @@ namespace Arena
             w.Gates.Add(g);
         }
 
-        static float GateStart(float dir) => dir > 0f ? 6f : Height - 6f;
+        float GateStart(float dir) => dir > 0f ? BossLo.Y + 6f : BossHi.Y - 6f;
 
         /// How long a gate has moved for, this long after its warning ended: it stops once it's GateHoldIn px in.
         static float GateMoved(float since)
@@ -756,7 +757,7 @@ namespace Arena
         }
 
         /// Where a gate's front row will be in `t` s (a bot reads ahead with it).
-        public static float GateFrontIn(WardenGate g, float t)
+        public float GateFrontIn(WardenGate g, float t)
         {
             float since = t - g.Warn;
             return since <= 0f ? GateStart(g.Dir) : GateStart(g.Dir) + g.Dir * GateSpeed * GateMoved(since);
@@ -849,7 +850,7 @@ namespace Arena
         }
 
         /// Moves the gates along (every game: the host, and clients between snapshots).
-        static void AdvanceGates(WardenState w, float dt)
+        void AdvanceGates(WardenState w, float dt)
         {
             // Warn keeps counting down past 0 (it's replicated), so -Warn is how long the gate has been live and
             // every game puts it in the same place, stop included.
@@ -859,7 +860,8 @@ namespace Arena
                 if (g.Warn <= 0f)
                     g.Front = GateStart(g.Dir) + g.Dir * GateSpeed * GateMoved(-g.Warn);
             }
-            w.Gates.RemoveAll(g => g.Dir > 0f ? GateBack(g) > Height + 20f : GateBack(g) < -20f);
+            float gateTop = BossLo.Y, gateBottom = BossHi.Y;
+            w.Gates.RemoveAll(g => g.Dir > 0f ? GateBack(g) > gateBottom + 20f : GateBack(g) < gateTop - 20f);
         }
 
         /// Host: move the gates and hurt whoever they touch: once per gate, and once more if it rolls over you
@@ -901,7 +903,7 @@ namespace Arena
                     continue;
                 bool ahead = (before.Y - (g.Front + back) / 2f) * g.Dir > 0f;
                 float y = ahead ? g.Front + g.Dir * (pad + 2f) : back - g.Dir * (pad + 2f);
-                if (y < me.Def.HitR || y > Height - me.Def.HitR)
+                if (y < BossLo.Y + me.Def.HitR || y > BossHi.Y - me.Def.HitR)
                     y = back - g.Dir * (pad + 2f);  // pinned: it rolls over you
                 me.Pos = new V2(me.Pos.X, y);
             }
@@ -920,9 +922,10 @@ namespace Arena
                 if (!InDoorLane(e.Warden, at.X))
                     break;  // and never across a gate's door (or its lock), so the way through stays clear
             }
-            for (float d = 10f; InDoorLane(e.Warden, at.X) && d < Width; d += 10f)  // every try fell in a lane: slide sideways to the nearest clear spot
+            float left = BossLo.X, right = BossHi.X;
+            for (float d = 10f; InDoorLane(e.Warden, at.X) && d < right - left; d += 10f)  // every try fell in a lane: slide sideways to the nearest clear spot
                 foreach (float x in new[] { at.X - d, at.X + d })
-                    if (x >= 100f && x <= Width - 100f && !InDoorLane(e.Warden, x))
+                    if (x >= left + 100f && x <= right - 100f && !InDoorLane(e.Warden, x))
                     {
                         at = new V2(x, at.Y);
                         break;

@@ -52,6 +52,11 @@ namespace Arena
         /// these, asleep, in place of the sleeping groups its sleeper spots would roll (`Game.PlantDormantGroups`). Saved by name
         /// (`EnemyType` numbers move as ids are added).
         public SetSpawn[] Spawns = new SetSpawn[0];
+
+        /// Shifting walls (Docs/ShiftingWalls.md, owner Dec 3): walls with motion. Each a row as `ShiftingWalls` lays it out: x, y, w, h, shape,
+        /// move, pause, ease, offset (ms), slide dir + distance, spin step, then the MORPH stops as shape, w, h triples. Kept apart from
+        /// `Walls` (the static walls, their grids and the steering corner graph never see them); built by `ShiftingWalls.AddCell`.
+        public int[][] Shifters = new int[0][];
     }
 
     /// One set enemy spawn (`CellLayout.Spawns`): `Count` of `Type`, asleep round cell-local (X, Y). A faction spawn (`Basic` set) has no
@@ -133,6 +138,7 @@ namespace Arena
         static SetSpawn SBasic(int x, int y, int count) => SetSpawn.BasicAt(x, y, count);                                    // (the faction's basic enemy)
         static SetSpawn SRole(FactionRole r, int x, int y, int count) => SetSpawn.RoleAt(r, x, y, count);                    // (the faction's enemy of a role)
         static int[] Ch(ChestKind kind, int x, int y) => new[] { (int)kind + 1, x, y };                                          // set chests (`CellLayout.Chests`)
+        static int[] Shift(params int[] row) => row;                                                                            // shifting walls (`CellLayout.Shifters`, ShiftingWalls.cs)
 
         public static CellLayout[] All =  // (the Cell Editor adds your cells at the end: `Add`)
         {
@@ -326,6 +332,7 @@ namespace Arena
         public sealed class Turned
         {
             public int[][] Walls, Sleepers, Loot, Traps, Pits, SetTraps;
+            public int[][] Shifters = new int[0][];  // (shifting walls: `ShiftingWalls.Turned`)
             public SetSpawn[] Spawns;
             public int[][] Chests;  // (each kind + 1, x, y)
         }
@@ -391,6 +398,7 @@ namespace Arena
                 for (int i = 0; i < l.Traps.Length; i++) t.Traps[i] = TurnPoint(l.Traps[i], k);
                 for (int i = 0; i < l.Pits.Length; i++) t.Pits[i] = l.Pits[i].Length == 3 ? TurnPoint(l.Pits[i], k) : TurnRect(l.Pits[i], k);
                 for (int i = 0; i < l.SetTraps.Length; i++) t.SetTraps[i] = TurnSetTrap(l.SetTraps[i], k);
+                t.Shifters = Array.ConvertAll(l.Shifters ?? new int[0][], s => ShiftingWalls.Turned(s, k, Cell));
                 for (int i = 0; i < l.Chests.Length; i++)
                 {
                     var at = TurnPoint(new[] { l.Chests[i][1], l.Chests[i][2] }, k);
@@ -419,6 +427,7 @@ namespace Arena
                 Pits = all(l.Pits, p => p.Length == 3 ? pt(p) : box(p)),
                 Chests = all(l.Chests, c => { var d = (int[])c.Clone(); d[1] = Cell - c[1]; return d; }),
                 Spawns = Array.ConvertAll(l.Spawns ?? new SetSpawn[0], s => s.At(Cell - s.X, s.Y)),
+                Shifters = all(l.Shifters, s => ShiftingWalls.Mirrored(s, Cell)),
             };
             m.SetTraps = all(l.SetTraps, t =>
             {

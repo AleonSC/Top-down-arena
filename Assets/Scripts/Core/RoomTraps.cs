@@ -658,6 +658,11 @@ namespace Arena
         static long TrapKey(V2 p) => ((long)(int)Math.Round(p.X) << 32) ^ (uint)(int)Math.Round(p.Y);
 
         /// Every room trap on the map (rebuilt when the rooms change; the same on every machine).
+        /// Room traps are in play: the Expanding map's, the Dev Kit's, a boss arena's (BossArenaGame.cs).
+        public bool TrapsLive => ExpandingOn || devTraps.Count > 0 || BossArenaOn;
+
+        BossArenaPlan roomTrapArena;
+
         public List<RoomTrap> RoomTrapList
         {
             get
@@ -666,17 +671,19 @@ namespace Arena
                 foreach (var r in Expanded)
                     key = key * 31 + r.X * 7 + r.Y * 3 + (int)r.Kind + (r.Floating ? 1 : 0) + r.Surprise;
                 var world = CurrentWorld;
-                if (key != roomTrapKey || world != roomTrapWorld)
+                var arena = ArenaPlan;  // (a boss arena: its own traps in place of the map's; a turret there stands free)
+                if (key != roomTrapKey || world != roomTrapWorld || arena != roomTrapArena)
                 {
                     roomTrapKey = key;
                     roomTrapWorld = world;
-                    roomTrapList = RoomTraps.For(Expanded);
-                    if (world != null && world.Core != CoreLayoutId.None)
+                    roomTrapArena = arena;
+                    roomTrapList = arena != null ? new List<RoomTrap>(arena.Traps) : RoomTraps.For(Expanded);
+                    if (arena == null && world != null && world.Core != CoreLayoutId.None)
                         roomTrapList.AddRange(CoreLayouts.Traps(world.Core));  // the core plan's set traps (Grid Core editor)
                     for (int i = roomTrapList.Count - 1; i >= 0; i--)  // a map turret sits in its wall, or isn't there (no wall: an open side or a door)
                     {
                         var tr = roomTrapList[i];
-                        if (tr.Kind != TrapKind.Turret)
+                        if (tr.Kind != TrapKind.Turret || arena != null)
                             continue;
                         if (world != null && RoomTraps.SnapToWall(tr.Pos, world, out V2 at, out V2 face))
                         {
@@ -723,7 +730,7 @@ namespace Arena
         /// A slow field's pull on a mover: 1, or RoomTraps.SlowMult while standing in one.
         float TrapSlowAt(V2 pos)
         {
-            if (!ExpandingOn && devTraps.Count == 0)
+            if (!TrapsLive)
                 return 1f;
             foreach (var t in RoomTrapList)
                 if (t.Kind == TrapKind.Slow && RoomTraps.InRect(t.Pos, pos, t.HalfX, t.HalfY))
@@ -734,7 +741,7 @@ namespace Arena
         /// In WorldStops, for each bullet: your shot hits a turret (it wears down and finally wrecks); true if it stopped there.
         bool RoomTrapStops(Bullet b)
         {
-            if (!IsHost || !ExpandingOn && devTraps.Count == 0 || Defs.IsEnemyShot(b.Kind) || b.Owner == 0)
+            if (!IsHost || !TrapsLive || Defs.IsEnemyShot(b.Kind) || b.Owner == 0)
                 return false;
             var traps = RoomTrapList;
             for (int i = 0; i < traps.Count; i++)
@@ -751,7 +758,7 @@ namespace Arena
         /// Host: a melee cut (swing or Burst) wears down every room turret `reaches` says it touches (Katana.cs, Knight.cs).
         void MeleeHitRoomTurrets(float dmg, Func<V2, float, bool> reaches)
         {
-            if (!IsHost || !ExpandingOn && devTraps.Count == 0)
+            if (!IsHost || !TrapsLive)
                 return;
             var traps = RoomTrapList;
             for (int i = traps.Count - 1; i >= 0; i--)
@@ -882,7 +889,7 @@ namespace Arena
         /// Host, every tick: spike plates hurt whoever stands on them while up (`SpikesUp`), turrets shoot the nearest player in a wave.
         void TickRoomTraps(float dt)
         {
-            if (!IsHost || !ExpandingOn && devTraps.Count == 0)
+            if (!IsHost || !TrapsLive)
                 return;
             var traps = RoomTrapList;
             for (int i = 0; i < traps.Count; i++)

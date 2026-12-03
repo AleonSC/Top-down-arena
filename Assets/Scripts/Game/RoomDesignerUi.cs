@@ -100,6 +100,11 @@ namespace Arena
             }
             foreach (var w in t.Walls)
                 Ui.Fill(new Rect(r.x + w[0] * k, r.y + w[1] * k, Mathf.Max(1f, w[2] * k), Mathf.Max(1f, w[3] * k)), CrtStyle.Ink.WithAlpha(0.7f));
+            foreach (var w in t.Shifters)  // (shifting walls: playing their motion on the big room; the base box in gold on a list icon)
+                if (slots)
+                    DrawShiftOnCanvas((x, y) => new Vector2(r.x + x * k, r.y + y * k), w, false, 0.8f);
+                else
+                    Ui.Fill(new Rect(r.x + w[0] * k, r.y + w[1] * k, Mathf.Max(1f, w[2] * k), Mathf.Max(1f, w[3] * k)), CrtStyle.Gold.WithAlpha(0.7f));
             if (!slots)
                 return;
             float d = Mathf.Max(3f, 18f * k);

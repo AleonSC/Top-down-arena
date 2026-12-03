@@ -932,7 +932,7 @@ namespace Arena
         }
 
         /// A gate's band where it'll be in `t` s covers `p`, outside its doors (narrowed by `m` each side).
-        static bool GateDanger(WardenGate g, V2 p, float t, float pad, float m)
+        bool GateDanger(WardenGate g, V2 p, float t, float pad, float m)
         {
             float front = GateFrontIn(g, t), back = front - g.Dir * (GateRows - 1) * GateRowGap;
             if (p.Y < Math.Min(front, back) - pad || p.Y > Math.Max(front, back) + pad)
@@ -1171,7 +1171,8 @@ namespace Arena
                 else if (ms.es != null && ms.es.Inset > 0f)
                 {
                     // Last Light's burning edge can't be crossed either.
-                    float room = Math.Min(Math.Min(p.X, Width - p.X), Math.Min(p.Y, Height - p.Y)) - ms.es.Inset;
+                    V2 lo = BossLo, hi = BossHi;
+                    float room = Math.Min(Math.Min(p.X - lo.X, hi.X - p.X), Math.Min(p.Y - lo.Y, hi.Y - p.Y)) - ms.es.Inset;
                     if (room < 60f)
                         d += 0.8f * (60f - room) / 60f;
                 }
@@ -1191,6 +1192,7 @@ namespace Arena
                 else if (p.X < 20f || p.Y < 20f || p.X > Width - 20f || p.Y > Height - 20f)
                     d += 0.2f;
                 d += PitDanger(p, hitR);  // BotTerrain.cs
+                d += ShiftDanger(p, hitR);  // ShiftingWalls.cs
         }
 
         /// How well placed the step's end is: range to the anchor, near the ally to stay by, shadow or light, healing.

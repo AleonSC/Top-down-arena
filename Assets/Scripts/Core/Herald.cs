@@ -180,9 +180,10 @@ namespace Arena
                     {
                         s.ActT = 2f;
                         int from = s.Wind > 0 ? 0 : 5;
-                        float y = Math.Max(60f, Math.Min(Height - 60f, at.Y));
+                        V2 lo = BossLo, hi = BossHi;
+                        float y = Math.Max(lo.Y + 60f, Math.Min(hi.Y - 60f, at.Y)), step = (hi.X - lo.X - 300f) / 5f;  // (260 in the hub)
                         for (int i = 0; i < 6; i++)
-                            AddHazard(new V2(150f + i * 260f, y), 110f, 0.8f + 0.25f * Math.Abs(i - from));
+                            AddHazard(new V2(lo.X + 150f + i * step, y), 110f, 0.8f + 0.25f * Math.Abs(i - from));
                         BroadcastSound(Sfx.BossLaserWarn);
                         s.BoomT = 0.8f;  // the first of the row
                         break;
@@ -190,13 +191,14 @@ namespace Arena
                     case HeraldTurn.StormFront:
                     {
                         s.ActT = 0.5f;
-                        float x = s.FrontSide > 0 ? 70f + s.FrontStep * 110f : Width - 70f - s.FrontStep * 110f;
+                        V2 lo = BossLo, hi = BossHi;
+                        float x = s.FrontSide > 0 ? lo.X + 70f + s.FrontStep * 110f : hi.X - 70f - s.FrontStep * 110f;
                         if (s.FrontStep == 0)
                         {
                             BroadcastSound(Sfx.BossRumble);  // the front rolls in
                             s.BoomT = 0.7f;
                         }
-                        if (x > 30f && x < Width - 30f)
+                        if (x > lo.X + 30f && x < hi.X - 30f)
                         {
                             for (int i = 0; i < 7; i++)
                                 if (i != s.FrontGap && i != s.FrontGap + 1)

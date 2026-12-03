@@ -75,6 +75,7 @@ namespace Arena
             Chests = CopyOf(l.Chests ?? new int[0][]),
             Tier = l.Tier,
             Made = l.Made,
+            Shifters = CopyOf(l.Shifters ?? new int[0][]),
             Seams = l.Seams,
         };
 
@@ -210,6 +211,18 @@ namespace Arena
                     continue;
                 break;
             }
+            foreach (var s in l.Shifters ?? new int[0][])  // (a shifting wall: everywhere it goes, ShiftingWalls.Sweeps)
+            {
+                if (!ShiftingWalls.RowOk(s))
+                    continue;
+                float sx = s[0] + s[2] * 0.5f, sy = s[1] + s[3] * 0.5f, sr = Math.Max(s[2], s[3]) * 0.5f + 8f;
+                string why = ShiftingWalls.SweepProblem(s, l);
+                if (why != null)
+                {
+                    Add("a shifting wall " + why, sx, sy, sr);
+                    break;
+                }
+            }
             var plates = new List<float[]>();
             foreach (var t in l.SetTraps)
             {
@@ -287,11 +300,11 @@ namespace Arena
         }
 
         /// One layout as a line: name, then walls, sleepers, traps and loot (`x,y,w,h;...`), tab separated; then, as far as any is set,
-        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), its chest (`CellLayout.Chest`), enemies, chests and tier (`CellLayout.Tier`).
+        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), its chest (`CellLayout.Chest`), enemies, chests, tier (`CellLayout.Tier`), made (`CellLayout.Made`) and shifting walls (`CellLayout.Shifters`).
         public static string Line(CellLayout l)
         {
             string s = l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot);
-            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), l.Tier != 0 ? l.Tier.ToString() : "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "" };
+            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), l.Tier != 0 ? l.Tier.ToString() : "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]) };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
                 last--;
@@ -342,7 +355,24 @@ namespace Arena
             Tier = f.Length > at + 10 && f[at + 10].Length > 0 ? int.Parse(f[at + 10], System.Globalization.CultureInfo.InvariantCulture) : 0,
             Made = f.Length > at + 11 && f[at + 11] == "1",
             Seams = f.Length > at + 12 && f[at + 12].Length > 0 ? int.Parse(f[at + 12], System.Globalization.CultureInfo.InvariantCulture) & 15 : 0,
+            Shifters = f.Length > at + 13 ? SplitShifters(f[at + 13]) : new int[0][],
         };
+
+        /// Shifting wall rows (`ShiftingWalls.RowLen` numbers plus 3 a MORPH stop) from `a,b,...;...`.
+        internal static int[][] SplitShifters(string s)
+        {
+            var list = new List<int[]>();
+            if (s.Length == 0)
+                return list.ToArray();
+            foreach (var item in s.Split(';'))
+            {
+                var row = Array.ConvertAll(item.Split(','), v => int.Parse(v.Trim(), System.Globalization.CultureInfo.InvariantCulture));
+                if (!ShiftingWalls.RowOk(row))
+                    throw new FormatException("expected a shifting wall (12 numbers, plus 3 a stop) in '" + item + "'");
+                list.Add(row);
+            }
+            return list.ToArray();
+        }
 
         internal static int[][] Split(string s, int n, int orN = -1, int orN2 = -1)
         {

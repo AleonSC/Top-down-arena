@@ -127,6 +127,7 @@ namespace Arena
             LoadHubLayoutEdits();  // (HubEditorUi.cs)
             LoadRoomDesigns();     // (RoomDesignerUi.cs)
             LoadCoreLayoutEdits();  // (CoreEditorUi.cs)
+            LoadBossArenaEdits();   // (BossArenaEditorUi.cs)
             try { CellLayoutEdits.Load(CellEditPath); }
             catch (Exception e) { Debug.Log("Couldn't read " + CellEditPath + ": " + e.Message); }
         }
@@ -311,6 +312,13 @@ namespace Arena
                 l.Pits = CedRemove(l.Pits, pt);
                 return true;
             }
+            int sh = CedShow(CedLayer.Walls) ? CedShiftAt(l, x, y) : -1;
+            if (sh >= 0)
+            {
+                CedPush();
+                l.Shifters = CedRemove(l.Shifters, sh);
+                return true;
+            }
             for (int i = CedShow(CedLayer.Walls) ? l.Walls.Length - 1 : -1; i >= 0; i--)
             {
                 var w = l.Walls[i];
@@ -406,6 +414,15 @@ namespace Arena
         }
 
         /// The newest wall under a cell-local point, or -1.
+        /// The newest shifting wall under a cell-local point (its pose now or its base box), or -1.
+        static int CedShiftAt(CellLayout l, float x, float y)
+        {
+            for (int i = (l.Shifters ?? new int[0][]).Length - 1; i >= 0; i--)
+                if (ShiftHit(l.Shifters[i], x, y))
+                    return i;
+            return -1;
+        }
+
         static int CedWallAt(CellLayout l, float x, float y)
         {
             for (int i = l.Walls.Length - 1; i >= 0; i--)
@@ -446,8 +463,8 @@ namespace Arena
             return new[] { x0, y0, w, h };
         }
 
-        int cedTab;  // 0 cells, 1 rooms (RoomDesignerUi.cs), 2 hunt hub (HubEditorUi.cs), 3 grid core (CoreEditorUi.cs)
-        static readonly string[] CedTabNames = { "CELLS", "ROOMS", "HUNT HUB", "GRID CORE" };
+        int cedTab;  // 0 cells, 1 rooms (RoomDesignerUi.cs), 2 hunt hub (HubEditorUi.cs), 3 grid core (CoreEditorUi.cs), 4 boss arenas (BossArenaEditorUi.cs)
+        static readonly string[] CedTabNames = { "CELLS", "ROOMS", "HUNT HUB", "GRID CORE", "BOSS ARENAS" };
         bool cedTested;  // layouts were applied by a test without SAVE
 
         void DrawCellEditor()
@@ -456,10 +473,11 @@ namespace Arena
             string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+C / V copy, paste  ·  Ctrl+S save"
                 : cedTab == 1 ? "Hand-made rooms per shape: click a slot to pick its cells. Each shape's YOURS share phases out the old roll.  ESC  CLOSE"
                 : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
-                : "Grid runs: the core's ten floor plans, each the whole room. Drag out walls, pits, plates and lasers, click the rest in, right click to remove.  ESC  CLOSE";
+                : cedTab == 3 ? "Grid runs: the core's ten floor plans, each the whole room. Drag out walls, pits, plates and lasers, click the rest in, right click to remove.  ESC  CLOSE"
+                : "Each boss's own arena, every mode: grow or shrink each side, draw it with the Grid Core's tools. A plain one is the hub as ever.  ESC  CLOSE";
             var body = DkWindow(panel, "CELL EDITOR", sub, () => cellEditorOpen = false, CrtStyle.Gold);
-            var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 4 * 150f + 24f, 28f), 4, 8f);
-            for (int i = 0; i < 4; i++)
+            var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 5 * 136f + 32f, 28f), 5, 8f);
+            for (int i = 0; i < 5; i++)
                 if (DkChoice(tabs[i], CedTabNames[i], cedTab == i, CrtStyle.Gold) && cedTab != i)
                 {
                     cedTab = i;
@@ -470,8 +488,9 @@ namespace Arena
                     coreMoveIdx = -1;
                     hubDragging = false;
                     hubMoveKind = -1;
+                    arenaDragSide = -1;
                 }
-            if (DkTintKey(new Rect(tabs[3].xMax + 16f, body.y - 6f, 150f, 28f), "THIS ROOM", CrtStyle.Head, false, 11))
+            if (DkTintKey(new Rect(tabs[4].xMax + 16f, body.y - 6f, 150f, 28f), "THIS ROOM", CrtStyle.Head, false, 11))
                 CedLoadHere();
             body = new Rect(body.x, body.y + 30f, body.width, body.height - 30f);
             if (cedTab == 1)
@@ -480,6 +499,8 @@ namespace Arena
                 DrawCedHub(body);
             else if (cedTab == 3)
                 DrawCedCore(body);
+            else if (cedTab == 4)
+                DrawCedArenas(body);
             else
                 DrawCedCells(body);
         }
@@ -492,7 +513,14 @@ namespace Arena
             var at = game.DevRoomHere();
             string why = at.Why;
             CedResetDrag();
-            coreDragging = false; coreMoveIdx = -1; hubDragging = false; hubMoveKind = -1;
+            coreDragging = false; coreMoveIdx = -1; hubDragging = false; hubMoveKind = -1; arenaDragSide = -1;
+            if (game.ArenaIndexUp >= 0)  // (in a boss's arena: that arena)
+            {
+                arenaIndex = game.ArenaIndexUp;
+                arenaUndo.Clear();
+                cedTab = 4;
+                return;
+            }
             if (at.Kind == Game.DevRoomKind.Cell)
             {
                 cedWholeOn = false;
@@ -576,10 +604,13 @@ namespace Arena
             DrawCedCanvas(cell, l, problems);
 
             float y = DrawCedTools(right) + 6f;
-            var insp = new Rect(right.x, y, right.width, cedWholeOn ? 90f : 112f);  // (a whole room: shorter, for THIS ROOM's middle chests)
+            bool shiftSel = cedSelKind == CedThing.Shifter;  // (a shifting wall's motion panel takes THIS LAYOUT's box too)
+            var insp = new Rect(right.x, y, right.width, shiftSel ? 229f : cedWholeOn ? 90f : 112f);  // (a whole room: shorter, for THIS ROOM's middle chests)
             DrawCedInspector(insp, l);
             var lay = new Rect(right.x, insp.yMax + 6f, right.width, 111f);  // (a built-in cell: its ROLL row, RoomDesigns.NoRoll)
-            if (cedWholeOn)
+            if (shiftSel)
+                lay.height = -6f;
+            else if (cedWholeOn)
             {
                 lay.height = 16f + 23f + 15f + (Expansion.PieceShapeCells(cedWholeShape) + 1) / 2 * 23f + 6f;
                 DrawCedWholeBox(lay, l);  // (THIS ROOM: RoomWholeUi.cs)
@@ -701,6 +732,10 @@ namespace Arena
                     Ui.Fill(r, CrtStyle.Ink.WithAlpha(0.55f));
                     CrtKit.Frame(r, 1f, CrtStyle.Ink);
                 }
+            Func<float, float, Vector2> Screen = (x, y) => { var p = Turn(x, y); return new Vector2(cell.x + p.x * k, cell.y + p.y * k); };
+            if (showWalls)  // (shifting walls, playing their motion: ShiftWallPanel.cs)
+                for (int i = 0; i < l.Shifters.Length; i++)
+                    DrawShiftOnCanvas(Screen, l.Shifters[i], cedSelKind == CedThing.Shifter && cedSelIdx == i, 1f);
             foreach (var cb in CedFrameCells())
             {
                 int mid = CedMiddleOf(l, cb[3]), ox = cb[0], oy = cb[1];
@@ -810,7 +845,25 @@ namespace Arena
                 int corner = e.button == 0 && CedSelWall >= 0 && showWalls ? CedCornerAt(l.Walls[CedSelWall], lx, ly) : -1;
                 int chAt = showChests ? CedChestAt(l, lx, ly) : -1, spAt = showEnemies ? CedSpawnAt(l, lx, ly) : -1;
                 int setAt = showTraps ? CedSetAt(l, lx, ly) : -1, pitAt = showPits ? CedPitAt(l, lx, ly) : -1, wallAt = showWalls ? CedWallAt(l, lx, ly) : -1;
-                if (corner >= 0)
+                int shAt = showWalls ? CedShiftAt(l, lx, ly) : -1;
+                bool onHandle = e.button == 0 && showWalls && cedSelKind == CedThing.Shifter && cedSelIdx < l.Shifters.Length && l.Shifters[cedSelIdx][ShiftingWalls.SlideDir] != 0
+                    && new Vector2(ShiftHandle(l.Shifters[cedSelIdx]).X - lx, ShiftHandle(l.Shifters[cedSelIdx]).Y - ly).magnitude < 12f;
+                if (onHandle)
+                {
+                    CedPush();  // the slide's end handle: dragging it sets the track's reach
+                    cedShiftMove = cedSelIdx;
+                    cedShiftHandle = true;
+                }
+                else if (e.button == 0 && ((cedTool == CellTool.Wall && !e.shift) || select) && shAt >= 0 && corner < 0)
+                {
+                    CedPush();  // grab a shifting wall: it follows the mouse by 25s
+                    cedShiftMove = shAt;
+                    cedShiftHandle = false;
+                    CedSelect(CedThing.Shifter, shAt);
+                    cedSetGrab = new Vector2(lx, ly);
+                    cedSetOrig = new Vector2(l.Shifters[shAt][0], l.Shifters[shAt][1]);
+                }
+                else if (corner >= 0)
                 {
                     CedPush();  // a corner of the selected wall: dragging it resizes the wall, the opposite corner stays
                     var cs = CedCorners(l.Walls[CedSelWall]);
@@ -913,6 +966,26 @@ namespace Arena
                         else if (cedTool == CellTool.Loot) CedAddThing(l, CedThing.Loot, new[] { sx, sy });
                         else CedAddThing(l, CedThing.Trap, new[] { sx, sy, cedTool == CellTool.WallTrap ? 1 : 0 });
                     }
+                }
+                e.Use();
+            }
+            else if (cedShiftMove >= 0 && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
+            {
+                if (cedShiftMove < l.Shifters.Length)
+                {
+                    var sw = l.Shifters[cedShiftMove];
+                    if (cedShiftHandle)
+                        sw[ShiftingWalls.SlideDist] = ShiftDragDist(sw, lx, ly, CellSnap, C);
+                    else
+                    {
+                        sw[0] = Mathf.Clamp((int)cedSetOrig.x + Mathf.RoundToInt((lx - cedSetGrab.x) / CellSnap) * CellSnap, 0, C - sw[2]);
+                        sw[1] = Mathf.Clamp((int)cedSetOrig.y + Mathf.RoundToInt((ly - cedSetGrab.y) / CellSnap) * CellSnap, 0, C - sw[3]);
+                    }
+                }
+                if (e.type == EventType.MouseUp)
+                {
+                    cedShiftMove = -1;
+                    cedShiftHandle = false;
                 }
                 e.Use();
             }
@@ -1047,7 +1120,11 @@ namespace Arena
                 {
                     cedDragging = false;
                     CedPush();
-                    CedAddThing(l, CedThing.Wall, CedWallOf(cedFrom, cedTo));
+                    var nw = CedWallOf(cedFrom, cedTo);
+                    if (cedShiftDraw)
+                        CedAddThing(l, CedThing.Shifter, ShiftingWalls.Row(nw[0], nw[1], nw[2], nw[3]));  // (a shifting wall: still until a switch goes on)
+                    else
+                        CedAddThing(l, CedThing.Wall, nw);
                 }
                 e.Use();
             }

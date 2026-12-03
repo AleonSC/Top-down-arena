@@ -303,7 +303,7 @@ namespace Arena
         /// (ArenaSettled); not before a boss (its arena is cleared) or in Survival (its own props).
         void BreakProps()
         {
-            if (breakProps || !PropsOn || !ModeRules.Extras || ShowcaseMode || SurvivalOn || BossStartsNext)
+            if (breakProps || !PropsOn || !ModeRules.Extras || ShowcaseMode || SurvivalOn || BossStartsNext || BossArenaUp)  // (a boss arena: the next wave's come once it goes)
                 return;
             int next = LongLegs && Wave > 0 && !BossSlot && Leg == 0 ? Wave : Wave + 1;  // (the wave that comes next: Waves.cs)
             if (!ArenaSettled(next))
@@ -333,11 +333,13 @@ namespace Arena
         {
             bool placed = breakProps;
             breakProps = false;
+            BossArenaWaveStart();  // the boss's arena goes up now if the beam-in didn't put it up (BossArenaGame.cs)
             if (!PropsOn || !ModeRules.Extras || ShowcaseMode)
                 return;
             if (BossNow)
             {
                 ClearProps(true);
+                BossArenaProps();  // a boss's own arena brings its crates, sleepers and loot (BossArenaGame.cs)
                 return;
             }
             if (placed && layoutFresh && RoomsOn && CurrentWorld.Core != CoreLayoutId.None && coreCrates == CurrentWorld.Core)

@@ -276,28 +276,30 @@ namespace Arena
             if (s.Inset > 0f && s.TransT <= 0f)
             {
                 float i = s.Inset;
+                V2 o = game.BossLo, m = game.BossHi;  // (the boss's arena: the hub's box when none is up)
+                float l = o.X + i, r = m.X - i, tp = o.Y + i, bt = m.Y - i, w = m.X - o.X, hgt = m.Y - o.Y;
                 var burnt = new Rgba(0.47f, 0.12f, 0.02f, 0.6f);
-                FillRect(0f, 0f, AW, i, burnt);
-                FillRect(0f, AH - i, AW, i, burnt);
-                FillRect(0f, i, i, AH - 2f * i, burnt);
-                FillRect(AW - i, i, i, AH - 2f * i, burnt);
+                FillRect(o.X, o.Y, w, i, burnt);
+                FillRect(o.X, bt, w, i, burnt);
+                FillRect(o.X, tp, i, hgt - 2f * i, burnt);
+                FillRect(r, tp, i, hgt - 2f * i, burnt);
                 var edge = new Rgba(1f, 0.55f + 0.15f * Mathf.Sin(t * 9f), 0.24f, 0.95f);
-                Line(new V2(i, i), new V2(AW - i, i), 5f, edge);
-                Line(new V2(i, AH - i), new V2(AW - i, AH - i), 5f, edge);
-                Line(new V2(i, i), new V2(i, AH - i), 5f, edge);
-                Line(new V2(AW - i, i), new V2(AW - i, AH - i), 5f, edge);
+                Line(new V2(l, tp), new V2(r, tp), 5f, edge);
+                Line(new V2(l, bt), new V2(r, bt), 5f, edge);
+                Line(new V2(l, tp), new V2(l, bt), 5f, edge);
+                Line(new V2(r, tp), new V2(r, bt), 5f, edge);
                 var lick = new Rgba(1f, 0.7f, 0.35f, 0.4f);
-                for (float x = i; x < AW - i; x += 38f)
+                for (float x = l; x < r; x += 38f)
                 {
                     float h = 10f + 8f * Mathf.Sin(t * 7f + x);
-                    Line(new V2(x, i), new V2(x + 8f, i + h), 2f, lick);
-                    Line(new V2(x, AH - i), new V2(x + 8f, AH - i - h), 2f, lick);
+                    Line(new V2(x, tp), new V2(x + 8f, tp + h), 2f, lick);
+                    Line(new V2(x, bt), new V2(x + 8f, bt - h), 2f, lick);
                 }
-                for (float y = i; y < AH - i; y += 38f)
+                for (float y = tp; y < bt; y += 38f)
                 {
                     float h = 10f + 8f * Mathf.Sin(t * 7f + y);
-                    Line(new V2(i, y), new V2(i + h, y + 8f), 2f, lick);
-                    Line(new V2(AW - i, y), new V2(AW - i - h, y + 8f), 2f, lick);
+                    Line(new V2(l, y), new V2(l + h, y + 8f), 2f, lick);
+                    Line(new V2(r, y), new V2(r - h, y + 8f), 2f, lick);
                 }
             }
         }

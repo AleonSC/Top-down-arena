@@ -560,16 +560,17 @@ namespace Arena
                 p.InvulnT = inv;
         }
 
-        static void MoveSunspot(Sunspot sp, float dt, float turn)
+        void MoveSunspot(Sunspot sp, float dt, float turn)
         {
             sp.Dir += turn;
             V2 next = sp.Pos + V2.FromAngle(sp.Dir) * SunspotSpeed * dt;
             const float m = 160f;
-            if (next.X < m || next.X > Width - m)
+            V2 lo = BossLo + new V2(m, m), hi = BossHi - new V2(m, m);
+            if (next.X < lo.X || next.X > hi.X)
                 sp.Dir = MathX.Pi - sp.Dir;
-            if (next.Y < m || next.Y > Height - m)
+            if (next.Y < lo.Y || next.Y > hi.Y)
                 sp.Dir = -sp.Dir;
-            sp.Pos = new V2(Math.Max(m, Math.Min(Width - m, next.X)), Math.Max(m, Math.Min(Height - m, next.Y)));
+            sp.Pos = new V2(Math.Max(lo.X, Math.Min(hi.X, next.X)), Math.Max(lo.Y, Math.Min(hi.Y, next.Y)));
         }
 
         public static bool InUmbraGap(EclipseRing r, V2 p)
@@ -581,8 +582,8 @@ namespace Arena
         public static bool InUmbraRing(EclipseRing r, V2 p, float pad) =>
             Math.Abs(p.DistanceTo(r.Center) - r.R) < UmbraRingWidth / 2f + pad && !InUmbraGap(r, p);
 
-        public static bool OnBurningEdge(EclipseState s, V2 p, float pad) =>
-            s.Inset > 0f && (p.X < s.Inset + pad || p.Y < s.Inset + pad || p.X > Width - s.Inset - pad || p.Y > Height - s.Inset - pad);
+        public bool OnBurningEdge(EclipseState s, V2 p, float pad) =>
+            s.Inset > 0f && (p.X < BossLo.X + s.Inset + pad || p.Y < BossLo.Y + s.Inset + pad || p.X > BossHi.X - s.Inset - pad || p.Y > BossHi.Y - s.Inset - pad);
 
         /// Your own game keeps you inside Last Light's burning edge (KeepInArena).
         V2 KeepInEclipse(V2 pos, float r)
@@ -593,7 +594,8 @@ namespace Arena
                     inset = e.Eclipse.Inset;
             if (inset <= 0f)
                 return pos;
-            return new V2(Math.Max(inset + r, Math.Min(Width - inset - r, pos.X)), Math.Max(inset + r, Math.Min(Height - inset - r, pos.Y)));
+            V2 lo = BossLo, hi = BossHi;
+            return new V2(Math.Max(lo.X + inset + r, Math.Min(hi.X - inset - r, pos.X)), Math.Max(lo.Y + inset + r, Math.Min(hi.Y - inset - r, pos.Y)));
         }
 
         /// Collide: the moon soaks players' shots.

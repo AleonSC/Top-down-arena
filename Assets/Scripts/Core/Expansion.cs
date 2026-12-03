@@ -1233,6 +1233,7 @@ namespace Arena
                 }
             var cover = new List<Solid>();
             var pits = new List<Solid>();
+            var shifts = new List<ShiftWall>();  // the cells' and core plan's shifting walls (ShiftingWalls.cs)
             bool gridRun = false;  // (a Grid run has its core: only there do cells get layouts)
             foreach (var q in rooms)
                 gridRun |= IsGridCore(q);
@@ -1254,12 +1255,17 @@ namespace Arena
                 if (gridRun && RelicGauntlet.Is(cr))
                     RelicGauntlet.AddPits(pits, cr);  // (the Relic Gauntlet's voids)
                 else if (gridRun && !cr.Floating && !IsHospital(cr) && CellLayouts.OnLattice(cr))
+                {
                     CellLayouts.AddPits(pits, cr, plans);  // a pit variant's voids (CellVariants.cs)
+                    if (cr.Surprise != 1 + (int)SurpriseShape.Stash)
+                        ShiftingWalls.AddCell(shifts, cr, plans);  // (where its cells' walls go: AddCover)
+                }
             }
             if (gridRun && core != CoreLayoutId.None)
             {
                 CoreLayouts.AddSolids(cover, core);  // the core's floor plan (Docs/Mockups/core-layouts.html)
                 CoreLayouts.AddPits(pits, core);     // (and its pits, Grid Core editor)
+                ShiftingWalls.AddCore(shifts, core);  // (and its shifting walls)
             }
             else
                 core = CoreLayoutId.None;
@@ -1288,7 +1294,7 @@ namespace Arena
                 Name = "Expanding",
                 Areas = areas, Doors = doors.ToArray(), Arrivals = arrivals.ToArray(), Portals = new WorldPortal[0], Spans = spans.ToArray(), Cover = cover.ToArray(), Pits = pits.ToArray(), NodeSpots = spots,
                 Min = new V2(minX, minY), Max = new V2(maxX, maxY),
-                Hub = 0, Core = core,
+                Hub = 0, Core = core, Shifts = shifts.ToArray(),
             };
             var portals = new WorldPortal[links == null ? 0 : links.Count];  // bought portal pairs (Docs/RoomBuilding2.md step 2)
             for (int i = 0; i < portals.Length; i++)

@@ -476,7 +476,7 @@ namespace Arena
                     if (++q.Globs % 3 == 0)
                     {
                         V2 at = from + dir * land;
-                        if (at.X > 0f && at.X < Width && at.Y > 0f && at.Y < Height)
+                        if (at.X > BossLo.X && at.X < BossHi.X && at.Y > BossLo.Y && at.Y < BossHi.Y)
                             SpawnPatchAt(PatchKind.Honey, at, life, life + HoneyLife, HoneyRadius, HoneyRadius);
                     }
                     break;
@@ -572,7 +572,7 @@ namespace Arena
             int eggs = BossAdds(EggCount);  // (the tier's summons: BossRules.cs)
             for (int k = 0; k < 60 && spots.Count < eggs; k++)
             {
-                var s = new V2(Rand(180f, Width - 180f), Rand(300f, Height - 120f));
+                var s = new V2(Rand(BossLo.X + 180f, BossHi.X - 180f), Rand(BossLo.Y + 300f, BossHi.Y - 120f));
                 bool clear = true;
                 foreach (var o in spots)
                     clear &= o.FartherThan(s, 330f);

@@ -1,7 +1,11 @@
 # Shifting walls
 
-Status: **planned** (Dec 3, 2026; owner picked the scope and rules from the mockup the same day). Nothing built yet; build one
-step at a time on "start on step N". Mockup: `Docs/Mockups/shifting-walls.html` (approximate HTML, not the real draw code;
+Status: **built** (Dec 3, 2026; owner picked the scope and rules from the mockup the same day, all five steps built the same
+day). Code: `Core/ShiftingWalls.cs` (poses, push-out, hooks, pinned rule, bot danger), `Game/ShiftingWallLook.cs` (slab and
+GHOST), `Game/ShiftWallPanel.cs` (the motion panel and canvas drawing); suite `shiftwalls`. The minimap and build map draw them at their pose (`DrawMinimapShifts`, RoomsLook.cs). Left out: the **Hunt Hub** tab (its plans are `LayoutDef` solids, a different system, so no shifting walls
+there), and the Grid Core's problem check uses the box round a wall's whole sweep (a spinning bar can be flagged near a lane
+it never touches). Previews: `SHIFTCELL=1 [SHIFTAT=<s>] EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`, `CEDSHIFT=1 CEDSEL=Shifter CEDSELIDX=0
+[CEDSHIFTAT=<s>] shot.sh x celled`, `CEDTAB=3 COREDEMO=1 CORETOOL=13 shot.sh x celled`. Mockup: `Docs/Mockups/shifting-walls.html` (approximate HTML, not the real draw code;
 live copy https://claude.ai/artifact/53DbD5QjSbTgTRDSokfgAx).
 
 ## What it is
@@ -61,4 +65,4 @@ three switches:
    a wall that sweeps over a door lane, the chest spot or a slot.
 4. **Rooms, Grid Core, Hunt Hub**: the same panel in the core and hub wall tools; the ROOMS tab's room view and TEST LAYOUT
    play the motion; README section.
-5. **Bots** (optional): a bot keeps out of a wall's sweep while it moves (`BotTerrain.cs` danger), so bots don't get pinned.
+5. **Bots** (optional, built: `ShiftDanger` in BotBrain's step scoring): a bot keeps out of a wall's sweep while it moves (`BotTerrain.cs` danger), so bots don't get pinned.

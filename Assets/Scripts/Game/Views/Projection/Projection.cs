@@ -409,7 +409,7 @@ namespace Arena
                     else
                         PvBox(s.Pos.X - s.HW, s.Pos.Y - s.HH, s.Pos.X + s.HW, s.Pos.Y + s.HH);
                 }
-            if (game.Walled && !game.RoomsOn)
+            if (game.Walled && !game.RoomsOn && !game.BossArenaOn)  // (a boss arena's rim is in its solids)
             {
                 V2 lo = game.ArenaMin, hi = game.ArenaMax;
                 const float T = 40f;

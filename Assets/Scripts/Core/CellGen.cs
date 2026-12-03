@@ -15,7 +15,7 @@ namespace Arena
         public static CellLayout Empty(string name = "") => new CellLayout
         {
             Name = name, Walls = new int[0][], Sleepers = new int[0][], Traps = new int[0][], Loot = new int[0][],
-            Pits = new int[0][], SetTraps = new int[0][], Chests = new int[0][], Spawns = new SetSpawn[0],
+            Pits = new int[0][], SetTraps = new int[0][], Chests = new int[0][], Spawns = new SetSpawn[0], Shifters = new int[0][],
         };
 
         // --- Where each thing is ------------------------------------------------------------------------------------------
@@ -51,6 +51,7 @@ namespace Arena
             s = split(l.Pits, t => t.Length == 3 ? pt(t) : box(t)); p.Pits = s[0]; keep.Pits = s[1];
             s = split(l.SetTraps, t => { SetMid(t, out float x, out float y); return In(x, y); }); p.SetTraps = s[0]; keep.SetTraps = s[1];
             s = split(l.Chests, t => In(t[1], t[2])); p.Chests = s[0]; keep.Chests = s[1];
+            s = split(l.Shifters, box); p.Shifters = s[0]; keep.Shifters = s[1];
             var sy = new List<SetSpawn>(); var sn = new List<SetSpawn>();
             foreach (var t in l.Spawns ?? new SetSpawn[0]) (In(t.X, t.Y) ? sy : sn).Add(t);
             p.Spawns = sy.ToArray(); keep.Spawns = sn.ToArray();
@@ -58,7 +59,7 @@ namespace Arena
         }
 
         public static int Count(CellLayout p) => p.Walls.Length + p.Sleepers.Length + p.Traps.Length + p.Loot.Length + p.Pits.Length
-            + (p.SetTraps ?? new int[0][]).Length + (p.Chests ?? new int[0][]).Length + (p.Spawns ?? new SetSpawn[0]).Length;
+            + (p.SetTraps ?? new int[0][]).Length + (p.Chests ?? new int[0][]).Length + (p.Spawns ?? new SetSpawn[0]).Length + (p.Shifters ?? new int[0][]).Length;
 
         /// The box round everything in the piece {x0, y0, x1, y1} (a spot counts as a square round it).
         public static int[] Bounds(CellLayout p)
@@ -67,6 +68,7 @@ namespace Arena
             Action<float, float, float, float> add = (a, b, c, d) => { x0 = Math.Min(x0, (int)a); y0 = Math.Min(y0, (int)b); x1 = Math.Max(x1, (int)Math.Ceiling(c)); y1 = Math.Max(y1, (int)Math.Ceiling(d)); };
             Action<float, float> spot = (x, y) => add(x - Sq / 2f, y - Sq / 2f, x + Sq / 2f, y + Sq / 2f);
             foreach (var w in p.Walls) add(w[0], w[1], w[0] + w[2], w[1] + w[3]);
+            foreach (var w in p.Shifters ?? new int[0][]) add(w[0], w[1], w[0] + w[2], w[1] + w[3]);
             foreach (var t in p.Pits) if (t.Length == 3) add(t[0] - t[2], t[1] - t[2], t[0] + t[2], t[1] + t[2]); else add(t[0], t[1], t[0] + t[2], t[1] + t[3]);
             foreach (var t in p.Sleepers) spot(t[0], t[1]);
             foreach (var t in p.Traps) spot(t[0], t[1]);
@@ -103,6 +105,7 @@ namespace Arena
             m.Pits = all(l.Pits, t => t.Length == 3 ? pt(t) : box(t, 0));
             m.Chests = all(l.Chests, t => { var r = (int[])t.Clone(); var q = f(t[1], t[2]); r[1] = q[0]; r[2] = q[1]; return r; });
             m.Spawns = Array.ConvertAll(l.Spawns ?? new SetSpawn[0], s => { var q = f(s.X, s.Y); return s.At(q[0], q[1]); });
+            m.Shifters = all(l.Shifters, t => ShiftingWalls.MapRow(box(t, 0), f, flip));  // (the box by its corners; its slide, spin and stops by the map's turn)
             m.SetTraps = all(l.SetTraps, t =>
             {
                 if (t[0] == (int)TrapKind.Laser)
@@ -141,7 +144,7 @@ namespace Arena
             var m = CellLayoutEdits.Clone(a);
             Func<int[][], int[][], int[][]> cat = (x, y) => { var l = new List<int[]>(x ?? new int[0][]); foreach (var t in y ?? new int[0][]) l.Add((int[])t.Clone()); return l.ToArray(); };
             m.Walls = cat(a.Walls, b.Walls); m.Sleepers = cat(a.Sleepers, b.Sleepers); m.Traps = cat(a.Traps, b.Traps); m.Loot = cat(a.Loot, b.Loot);
-            m.Pits = cat(a.Pits, b.Pits); m.SetTraps = cat(a.SetTraps, b.SetTraps); m.Chests = cat(a.Chests, b.Chests);
+            m.Pits = cat(a.Pits, b.Pits); m.SetTraps = cat(a.SetTraps, b.SetTraps); m.Chests = cat(a.Chests, b.Chests); m.Shifters = cat(a.Shifters, b.Shifters);
             var s = new List<SetSpawn>(a.Spawns ?? new SetSpawn[0]); s.AddRange(b.Spawns ?? new SetSpawn[0]); m.Spawns = s.ToArray();
             return m;
         }

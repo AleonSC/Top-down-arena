@@ -108,6 +108,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 |---|---|---|
 | **arena** | the whole play space | `CurrentWorld` |
 | **hub** | the Expanding arena's starting box, where bosses are fought | `Expansion` |
+| **boss arena** | a boss's own arena (11; the Twin Reapers share one): a box round the hub grown or shrunk per side, with its own walls, pits, traps and crates, drawn in the Cell Editor's BOSS ARENAS tab; the boss wave's beam-in takes the team into it when it's drawn (a plain one is just the hub) | `BossArena`, `BossArenas`, `Game.BossArenaUp` |
 | **room** | a walled section the arena grows into | `ExpansionRoom`, `RoomKind` |
 | **rule room** | a room whose ground has a path's rule (was "Floor room") | `RoomToken.Floor` |
 | **floor** | only the ground surface (patches, coins on the floor) | |
@@ -124,7 +125,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **pit** | a void in a cell's floor: enemies shoved in die, players lose 15% HP and land back on their last safe ground | `World.Pits`, `Pits.cs` |
 | **trapdoor** | a room trap nearly hidden in the floor: step on it and you drop into the trapdoor room | `TrapKind.Trapdoor`, `Trapdoors.cs` |
 | **trapdoor room** | the one-cell grid room off the map a trapdoor drops you into (a challenge later; for now its corner portal takes you back up) | `Trapdoors.RoomMin`, `Game.InTrapdoorRoom` |
-| **shifting wall** | a cell wall with motion properties (SLIDE, SPIN, MORPH) that moves on its own beat; its base shape may be a box, octagon or diamond (planned, Docs/ShiftingWalls.md) | `ShiftWall` (planned) |
+| **shifting wall** | a cell wall with motion properties (SLIDE, SPIN, MORPH) that moves on its own beat; its base shape may be a box, octagon or diamond (Docs/ShiftingWalls.md) | `ShiftWall` (`Core/ShiftingWalls.cs`) |
 | **shape** | the 1-4 cell polyomino: Mono, Domino, ... TetL | `PieceShape` |
 | **piece card** | what sits in your hand: a shape plus its modifiers; the service ones (Shop, Arms Dealer, Medic) are one cell. "Piece" on its own is the shape on the map. | `PieceCard`, `GridPieces.cs` |
 | **modifier** | something a shape piece card carries, rolled when it is offered: a floor (the room's ground), combat (enemies inside) or loot (a guaranteed chest kind) or one-way (all its doors but one one way); a card can carry several | `PieceMod`, `PieceMods.cs` |

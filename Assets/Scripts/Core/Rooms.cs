@@ -61,7 +61,7 @@ namespace Arena
 
         /// The walled world is what you're playing in right now (not in a Data Gate's challenge or
         /// the Showcase).
-        public bool RoomsOn => RoomsUp && ModeRules.Extras && !ShowcaseMode;
+        public bool RoomsOn => RoomsUp && ModeRules.Extras && !ShowcaseMode && !BossArenaUp;  // (a boss's own arena stands in for them: BossArenaGame.cs)
 
         /// Enemy damage to players: Rooms.EnemyDamageMult in a grown Expanding arena, else 1 (Combat.cs).
         public float RoomsDamageMult => RoomsOn && !SurvivalOn && ArenaKind == ArenaLayout.Expanding && Expansion.Grown(Expanded) ? Rooms.EnemyDamageMult : 1f;  // (Survival's big room is tuned at 1x; so is the Expanding arena's bare hub)
@@ -88,8 +88,8 @@ namespace Arena
                 LayoutAge = 0f;  // the walls rise (or the old ones go) with the change
                 DoLog(RoomsUp ? "rooms: up (Expanding, " + Expanded.Count + " rooms)" : "rooms: down (the hub alone)");
             }
-            if (was && !RoomsUp)
-                PullIntoHub();
+            if (was && !RoomsUp && !BossArenaUp)
+                PullIntoHub();  // (beamed into a boss's arena: already out of the rooms)
         }
 
         /// Host: a room was just built or gifted between waves. The Expanding arena is the plain box until the first room exists, and
