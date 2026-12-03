@@ -10,6 +10,7 @@ namespace Arena
         public V2 Min, Max;
         public bool Hub, Hall, Vault;
         public bool Floating, Sealed;  // a floating room off the map, and one nobody has connected yet (Expansion.cs)
+        public bool Arriving;   // a piece placed this break: walled shut till the next wave starts (ArrivingRooms.cs)
         public byte Surprise;   // a surprise room: 1 + its SurpriseShape (Docs/SurpriseRooms.md); 0: none
         public int Owner;       // the player who drew it (the Expanding arena; 0: none)
         public RoomKind Kind;   // what the room does (Expansion.cs)
@@ -286,8 +287,8 @@ namespace Arena
             float w = a.Size.X * a.Size.Y;
             if (!ExpandingOn)
                 return w;
-            if (a.Sealed || a.Kind == Arena.RoomKind.Shop || a.Kind == Arena.RoomKind.BlackMarket || a.Kind == Arena.RoomKind.Arms || a.Kind == Arena.RoomKind.Medic || a.Kind == Arena.RoomKind.Builder || a.Kind == Arena.RoomKind.Gatekeeper || a.Kind == Arena.RoomKind.Hospital || a.Kind == Arena.RoomKind.SafeRoom)
-                return 0f;  // (the shop, Black Market, Arms Dealer, Medic and builder shop are safe rooms, the Gatekeeper has its own fight, and a sealed room can't be reached)
+            if (a.Sealed || a.Arriving || a.Kind == Arena.RoomKind.Shop || a.Kind == Arena.RoomKind.BlackMarket || a.Kind == Arena.RoomKind.Arms || a.Kind == Arena.RoomKind.Medic || a.Kind == Arena.RoomKind.Builder || a.Kind == Arena.RoomKind.Gatekeeper || a.Kind == Arena.RoomKind.Hospital || a.Kind == Arena.RoomKind.SafeRoom)
+                return 0f;  // (the shop, Black Market, Arms Dealer, Medic and builder shop are safe rooms, the Gatekeeper has its own fight, and a sealed or arriving room can't be reached)
             if (a.Kind == Arena.RoomKind.Floor && (a.Floor == PathId.SwarmFields || a.Floor == PathId.SniperRidge || a.Floor == PathId.EliteGauntlet))
                 return w * 2f;
             return w;

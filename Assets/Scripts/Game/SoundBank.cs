@@ -464,6 +464,7 @@ namespace Arena
                 BuildDecoy,  // DecoyDummySoundBank.cs
                 BuildDeployTurret,  // DeployTurretSoundBank.cs
                 BuildOneWayDoor,  // OneWayDoorSoundBank.cs
+                BuildArrivingRooms,  // ArrivingRoomSoundBank.cs
                 BuildDogma,  // DogmaSoundBank.cs
                 BuildCeremonialArmor,  // CeremonialArmorSoundBank.cs
                 BuildFrost,  // FrostSoundBank.cs

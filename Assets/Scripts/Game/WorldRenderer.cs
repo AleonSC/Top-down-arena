@@ -327,6 +327,7 @@ namespace Arena
             DrawWallPortals(t);  // the Expanding arena's wall portals, over their walls (RoomsLook.cs)
             DrawGates();     // the Expanding arena's shutter gates: a red laser grid when shut (GateLook.cs)
             DrawMysteryDoors();  // sealed mystery doors (MysteryDoorLook.cs)
+            DrawArrivals(t);  // arriving rooms' blast doors, their bursts and the tour's brackets (ArrivingRoomLook.cs)
             DrawHospitals(t);  // Field Hospitals' laser gates, and the pick's lit doors (FieldHospitalLook.cs)
             DrawCoverPick(t);  // Deployable Cover's ghost, grid and reach while placing (DeployableCoverLook.cs)
             DrawBreaches();  // the Expanding arena's breaches: a red hologram barrier in each (BreachLook.cs)

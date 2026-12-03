@@ -17,6 +17,19 @@ Status: **plan agreed with the owner; steps 1-4 built, step 5 in part (Grid is t
 | Inside a piece | **One open room**: the cells of a piece are open to each other, one rim round the whole piece (an L piece is an L-shaped room). |
 | Old Room cards code | **Rework in place** (hand, sources, Builder Shop, bots, saves), then list what is left of the old cards (placement, obstacle layouts, lobby option) for the owner to approve deleting. Nothing is deleted before then. |
 
+## Arriving rooms (owner Dec 3; built, protocol 600)
+
+A shape piece placed in a build break goes up at once but stays **sealed** till the next wave starts: a gold-striped blast door with a
+padlock in each doorway onto the map, a gold bar and lock on the build map. Nobody walks in, no wave spawns there, no portal ends in it;
+you can still build further pieces off it (they arrive too). As the wave starts every arriving room **bursts open** on every screen (the
+plates slam into the wall, a shockwave and dust, gold chevrons streaming out, a boom and a shake near you) and its **sleepers wake and
+pour out**. Before a **boss wave** the rooms open quietly and their sleepers keep sleeping. Pieces placed mid-wave and **service cards**
+(shop, Arms Dealer, Medic) open at once.
+
+**The arrival tour** (only the builder's screen): closing the build map in the break flies your camera over each room you placed this
+break (pan 0.45 s, hold 0.4-0.75 s, back 0.45 s), gold brackets slam round it and its doors lock (a clamp sound), under letterbox bars and
+a ROOM SEALED band. Teammates play on undisturbed. Code: `Core/ArrivingRooms.cs`, `Game/ArrivingRoomLook.cs`, `Game/ArrivalTour.cs`.
+
 ## What stays from Grid rooms
 
 - The lattice from the core's corner, the free 3 x 2 cell core (4 x 3 until Nov 30), 10 door spots, host-side legality (`Expansion.GridLegal` becomes a piece check), bots, nodes at a cell's middle, a claimed chest or relic at the middle of its room.

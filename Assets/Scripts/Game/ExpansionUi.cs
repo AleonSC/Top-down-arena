@@ -474,6 +474,7 @@ namespace Arena
                 }
                 DrawHoloGates(wd, M, k);  // the gates fitted (BuildMapLook.cs)
                 DrawHoloOneWays(wd, M, k);  // a One-way piece's doors: an arrow the way each opens (OneWayDoorLook.cs)
+                DrawHoloArrivals(wd, M, k);  // an arriving room's sealed doors: a gold bar and a lock (ArrivingRoomLook.cs)
                 DrawHoloMystery(M, k, mystHover);  // sealed mystery doors (MysteryDoorLook.cs)
                 DrawHoloBreaches(M, k, map);  // this wave's breaches
                 if (expGateMode)  // the doors a gate can go on, and the one under the mouse

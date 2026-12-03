@@ -312,6 +312,8 @@ namespace Arena
         ArmorFlare,
         ArmorLand,
         ArmorVestsOut,
+        ArrivalBurst,  // An arriving room's sealed doors bursting open as the wave starts (ArrivingRoomSoundBank.cs): the clamps let go, the plates slam into the wall, a deep boom. Played by every screen, never sent.
+        ArrivalSeal,  // The arrival tour reaching a room you placed (ArrivingRoomSoundBank.cs): a heavy clamp locking and a low hum. Your own screen only, never sent.
         ArterialSprayClose,
         ArterialSprayGush,
         ArterialSprayOpen,

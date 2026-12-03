@@ -293,6 +293,7 @@ namespace Arena
             TickVectorGain(Time.unscaledDeltaTime);  // vectors coming in: the bursts, the "+10 VECTORS" and the chip (VectorGainLook.cs)
             TickLootSweep(Time.unscaledDeltaTime);  // your coins swept to you as the wave starts (LootSweepLook.cs)
             TickOneWayBump();  // a One-way piece's door holding you back: the bump (OneWayDoorLook.cs)
+            TickArrivals();  // arriving rooms bursting open, and your tour of the ones you placed (ArrivingRoomLook.cs, ArrivalTour.cs)
             if (heard)
                 TickWallTouch(Time.deltaTime);  // a wall touched: its arcs ease in and out, and the hum (WallTouchLook.cs)
             if (heard)

@@ -254,6 +254,7 @@ namespace Arena
             {
                 var q = made[i];
                 q.Owner = id;
+                q.Arriving = piece && State == MatchState.Intermission;  // (a shape piece stays sealed till the wave starts: ArrivingRooms.cs)
                 if (piece)
                     q = PieceMods.ApplyRoom(q, mods);
                 else
