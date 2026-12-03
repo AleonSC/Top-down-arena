@@ -7,12 +7,12 @@ namespace Arena
     /// lines bow away from each player like a stretched sheet and trail a little behind them while they move, and
     /// light up in the player's class colour near them; a kill's ripple runs through it (Juice.cs `Warp`). Your Dodge sends a
     /// small burst ripple from where it started (`FloorDashBurst`).
-    /// Settings > Visual effects > Arena floor: Bending (the default) or Static (the lines stay straight, only the colour shows),
-    /// and the pattern: this grid or one of the others in FloorStylesLook.cs.
+    /// Profile > Look > Reactive floor design (ReactiveFloorUi.cs): Bending (the default) or Static (the lines stay straight, only
+    /// the colour shows), and the pattern: this grid or one of the others in FloorStylesLook.cs.
     /// With Visual effects off it draws the plain grid, as before.
     public partial class ArenaApp
     {
-        bool floorBend = true;  // Settings > Visual effects > Arena floor (pref "floor_bend"; previews: FLOORBEND=0)
+        bool floorBend = true;  // Profile > Look > Reactive floor design (pref "floor_bend"; previews: FLOORBEND=0)
         public static bool PreviewFloorStatic;  // the preview's FLOORBEND=0
         public static float PreviewDashBurst = -1f;  // the preview's DASHBURST=<s>: a dash burst that old
 
@@ -40,6 +40,8 @@ namespace Arena
         /// Who's on the floor this frame, with a smoothed velocity from how far each moved since the last frame.
         void GatherFloorPulls()
         {
+            if (floorDemo)
+                return;  // (the profile's preview filled them itself, ReactiveFloorUi.cs)
             if (floorFrame == Time.frameCount)
                 return;
             floorFrame = Time.frameCount;
@@ -115,6 +117,11 @@ namespace Arena
             }
             rigidAll = Juicy && (FloorStyle == 0 || FloorStyle == SightFloorStyle);  // (the tiles keep clear of traps and pits: every one in view, SightFloorLook.cs)
             if (bendZones.Count == 0 && !rigidAll)
+            {
+                FileFloorRigid();
+                return;
+            }
+            if (floorDemo)  // the profile's preview: an open floor
             {
                 FileFloorRigid();
                 return;
@@ -347,7 +354,7 @@ namespace Arena
             V2 areaLo = lo, areaHi = hi;  // (the whole area, before the cut to the view below)
             bool warpAll = Juicy && ripples.Count > 0, bend = FloorBends;
             float reach = FloorR * 2.4f;
-            if (CamZoomed)
+            if (CamZoomed && !floorDemo)
             {
                 // Following you round a big room (Rooms, Survival): only the lines in view, cut on the same grid and
                 // segment marks, so what shows is drawn exactly as before (a ripple bent every line of the whole room).
@@ -389,6 +396,12 @@ namespace Arena
 
         void GatherFloorCuts()
         {
+            if (floorDemo)
+            {
+                floorCuts.Clear();
+                floorCutFrame = -1;
+                return;
+            }
             if (floorCutFrame == Time.frameCount)
                 return;
             floorCutFrame = Time.frameCount;

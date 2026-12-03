@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Sightline floor (Settings > Visual effects > Arena floor: SIGHT; mockup
+    /// The Sightline floor (Profile > Look > Reactive floor design: Sight; mockup
     /// https://claude.ai/artifact/96y3sPr13S8cCtemxbDXoF, C): 25 px LED tiles (half a floor square, so traps sit on whole
     /// tiles; a grid piece's or the core's squares split the same way, so every wall's face sits on a tile edge) that never move. Tiles a player can see within SightReach light in their colour, fading smoothly out from
     /// them; walls, pillars and cover throw hard shadows (the room fog's sight
@@ -21,6 +21,8 @@ namespace Arena
         /// What blocks sight on this map, or null for none.
         SolidGrid SightFloorGrid()
         {
+            if (floorDemo)
+                return null;
             if (game.RoomsOn)
                 return game.CurrentWorld.SightGrid();
             var d = game.ActiveLayout;
