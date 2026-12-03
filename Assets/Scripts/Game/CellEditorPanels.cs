@@ -40,7 +40,8 @@ namespace Arena
             Tile(CellTool.RoundPit, "ROUND PIT", KeyCode.Alpha3, CrtStyle.Neutral), Tile(CellTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral),
             Tile(CellTool.Stamp, "STAMP", KeyCode.B, CrtStyle.Neutral) };
         static readonly CedTile[] CedSlotTiles = { Tile(CellTool.Sleeper, "SLEEPER", KeyCode.Alpha4, CrtStyle.Head), Tile(CellTool.Trap, "TRAP SLOT", KeyCode.Alpha5, CrtStyle.Head),
-            Tile(CellTool.WallTrap, "WALL SLOT", KeyCode.Alpha6, CrtStyle.Head), Tile(CellTool.Loot, "LOOT", KeyCode.Alpha7, CrtStyle.Head) };
+            Tile(CellTool.WallTrap, "WALL SLOT", KeyCode.Alpha6, CrtStyle.Head), Tile(CellTool.Loot, "LOOT", KeyCode.Alpha7, CrtStyle.Head),
+            Tile(CellTool.Odds, "TRAP ODDS", KeyCode.U, CrtStyle.Warn) };
         static readonly CedTile[] CedSetTiles = { Tile(CellTool.Spikes, "SPIKES", KeyCode.Q, CrtStyle.TrapRed), Tile(CellTool.Slow, "SLOW", KeyCode.W, CrtStyle.TrapViolet),
             Tile(CellTool.Turret, "TURRET", KeyCode.E, CrtStyle.TrapRed), Tile(CellTool.Laser, "LASER", KeyCode.R, CrtStyle.TrapRed),
             Tile(CellTool.Chest, "CHEST", KeyCode.T, CrtStyle.Gold), Tile(CellTool.Enemy, "ENEMY", KeyCode.Y, CrtStyle.Head) };
@@ -530,6 +531,9 @@ namespace Arena
                 case CellTool.Spikes:
                     Ui.Fill(B(-8f, -6f, 16f, 12f), CrtStyle.TrapRed.WithAlpha(0.2f)); CrtKit.Frame(B(-8f, -6f, 16f, 12f), 1f, CrtStyle.TrapRed);
                     for (int i = 0; i < 3; i++) Ui.Dot(B(-6f + i * 5f, -1.5f, 3f, 3f), CrtStyle.TrapRed); break;
+                case CellTool.Odds:
+                    Ui.Fill(B(-8f, -6f, 16f, 12f), CrtStyle.Warn.WithAlpha(0.15f)); CrtKit.Dashed(B(-8f, -6f, 16f, 12f), 1f, CrtStyle.Warn);
+                    Ui.Label(B(-8f, -7f, 16f, 14f), "?", 10, CrtStyle.Warn, TextAnchor.MiddleCenter, true); break;
                 case CellTool.Slow:
                     Ui.Fill(B(-8f, -6f, 16f, 12f), CrtStyle.TrapViolet.WithAlpha(0.2f)); CrtKit.Frame(B(-8f, -6f, 16f, 12f), 1f, CrtStyle.TrapViolet);
                     Ui.Fill(B(-0.5f, -6f, 1f, 12f), CrtStyle.TrapViolet); Ui.Fill(B(-8f, -0.5f, 16f, 1f), CrtStyle.TrapViolet); break;
@@ -576,7 +580,7 @@ namespace Arena
             CedSection(new Rect(col.x, y, col.width, 12f), "BUILD");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedBuildTiles, 0, 5) + 4f;
             CedSection(new Rect(col.x, y, col.width, 12f), "ROLLED SLOTS", "the game rolls what goes here");
-            y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSlotTiles, 0, 4) + 4f;
+            y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSlotTiles, 0, 5) + 4f;
             CedSection(new Rect(col.x, y, col.width, 12f), "SET", "exactly this, no roll");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 32f, CedSetTiles, 0, 3) + 3f;
             y = DrawCedTileRow(col.x, y, col.width, 32f, CedSetTiles, 3, 3);
@@ -660,7 +664,7 @@ namespace Arena
                 case CedThing.Spawn: return "ENEMY SPOT";
                 case CedThing.SetTrap:
                     int t = l.SetTraps[i][0];
-                    return t == (int)TrapKind.Laser ? "LASER" : t == (int)TrapKind.Turret ? "TURRET" : t == (int)TrapKind.Slow ? "SLOW FIELD" : "SPIKE PLATE";
+                    return t == CellLayout.TrapOdds ? "TRAP ODDS (" + (100 - CedOddsSum(l.SetTraps[i])) + "% EMPTY)" : t == (int)TrapKind.Laser ? "LASER" : t == (int)TrapKind.Turret ? "TURRET" : t == (int)TrapKind.Slow ? "SLOW FIELD" : "SPIKE PLATE";
             }
             return "";
         }
@@ -708,6 +712,10 @@ namespace Arena
                     int n = CedLaserMoves.Length;
                     cedLaserMove = ((cedLaserMove + CedStepRow(Row(0), "MOTION", CedLaserMoveNames[cedLaserMove], CrtStyle.TrapRed)) % n + n) % n;
                     Ui.Label(Row(1), "Drag a beam from one end to the other.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
+                }
+                else if (cedTool == CellTool.Odds)
+                {
+                    CedOddsRows(Row, 0, cedOdds, 0);
                 }
                 else if (cedTool == CellTool.Chest)
                 {
@@ -823,6 +831,17 @@ namespace Arena
                         int b = CedPairRow(Row(3), "BEAT", "A", "B", it[5], CrtStyle.TrapRed);
                         if (b != it[5]) { CedPush(); it[5] = b; }
                     }
+                    else if (it[0] == CellLayout.TrapOdds)
+                    {
+                        v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { C, C });
+                        it[1] = v[0]; it[2] = v[1];
+                        v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[3], it[4] }, new[] { 50, 50 }, new[] { C, C });
+                        it[3] = v[0]; it[4] = v[1];
+                        if (it.Length < 9)
+                            CedArray(l, CedThing.SetTrap)[cedSelIdx] = it = new[] { it[0], it[1], it[2], it[3], it[4], it[5], 0, 0, 0 };
+                        CedOddsRows(Row, 2, it, 6, true, false);  // (one row: spikes / slow / turret by colour; the header shows what's empty, a click on the square flips its beat)
+                        Ui.Label(Row(3), "Spikes, slow, turret. Click it to flip its beat (" + (it[5] == 0 ? "A)." : "B)."), 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
+                    }
                     else if (it[0] == (int)TrapKind.Turret)
                     {
                         v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { C, C });
@@ -843,6 +862,49 @@ namespace Arena
                     }
                     break;
             }
+        }
+
+        static int CedOddsSum(int[] t) => (t.Length > 6 ? t[6] : 0) + (t.Length > 7 ? t[7] : 0) + (t.Length > 8 ? t[8] : 0);
+        static readonly string[] CedOddsNames = { "SPIKES", "SLOW", "TURRET" };
+        static readonly Color[] CedOddsInks = { CrtStyle.TrapRed, CrtStyle.TrapViolet, CrtStyle.Steel };
+
+        /// A trap square's odds as four rows from `first`: spike, slow, turret (each steps by 10, the three stay at most 100 together) and what is
+        /// left, empty. `odds[at..at+2]` change in place; `undo` pushes an undo step before a change (a selected square).
+        void CedOddsRows(Func<int, Rect> Row, int first, int[] odds, int at, bool undo = false, bool emptyRow = true)
+        {
+            var one = Row(first);
+            float seg = (one.width - 52f) / 3f;
+            if (!emptyRow)  // (compact: the three on one ODDS row, for a selected square)
+                Ui.Label(new Rect(one.x, one.y, 50f, one.height), "ODDS", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+            for (int k = 0; k < 3; k++)
+            {
+                int st = 0;
+                if (emptyRow)
+                    st = CedStepRow(Row(first + k), CedOddsNames[k], odds[at + k] + "%", CedOddsInks[k]);
+                else
+                {
+                    var r0 = new Rect(one.x + 52f + k * seg, one.y, seg - 3f, one.height);
+                    if (DkKey(new Rect(r0.x, r0.y, 16f, r0.height), "<", false, 9)) st = -1;
+                    if (DkKey(new Rect(r0.xMax - 16f, r0.y, 16f, r0.height), ">", false, 9)) st = 1;
+                    Ui.Label(new Rect(r0.x + 16f, r0.y, r0.width - 32f, r0.height), odds[at + k] + "%", 9, CedOddsInks[k], TextAnchor.MiddleCenter, true);
+                }
+                if (st == 0)
+                    continue;
+                int others = odds[at] + odds[at + 1] + odds[at + 2] - odds[at + k];
+                int nv = Mathf.Clamp(odds[at + k] + st * 10, 0, Mathf.Max(0, 100 - others));
+                if (nv == odds[at + k])
+                    continue;
+                if (undo)
+                    CedPush();
+                odds[at + k] = nv;
+            }
+            int empty = 100 - odds[at] - odds[at + 1] - odds[at + 2];
+            if (!emptyRow)
+                return;
+            var r = Row(first + 3);
+            Ui.Label(new Rect(r.x, r.y, 70f, r.height), "EMPTY", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(r.x + 52f, r.y, 40f, r.height), empty + "%", 10, empty < 0 ? CrtStyle.Danger : CrtStyle.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(r.x + 92f, r.y, r.width - 92f, r.height), "drag out a square: each room rolls it", 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
         }
 
         static readonly string[] CedTierNames = { "ANY ROOM", "TIER I", "TIER II", "TIER III" };

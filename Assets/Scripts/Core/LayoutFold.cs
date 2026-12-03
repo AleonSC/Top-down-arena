@@ -69,7 +69,8 @@ namespace Arena
         {
             var calls = new List<string>();
             foreach (var v in Items(text))
-                calls.Add(v[0] == 0 ? Call("Turret", new[] { v[1], v[2] })
+                calls.Add(v[0] == CellLayout.TrapOdds ? Call("Odds", new[] { v[1], v[2], v[3], v[4], v[5], v[6], v[7], v.Length > 8 ? v[8] : 0 })
+                    : v[0] == 0 ? Call("Turret", new[] { v[1], v[2] })
                     : v[0] == 1 ? Call("Spike", new[] { v[1], v[2], v[3], v[4], v[5] })
                     : v[0] == 2 ? Call("Slow", new[] { v[1], v[2], v[3], v[4] })
                     : v.Length < 8 || v[6] == 0 ? Call("Laser", new[] { v[1], v[2], v[3], v[4], v[5] })

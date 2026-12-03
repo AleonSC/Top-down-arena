@@ -445,7 +445,7 @@ namespace Arena
             var list = new List<RoomTrap>();
             var turned = CellLayouts.TurnedOf(plan);
             if (turned.SetTraps.Length > 0)
-                return SetTrapsOf(turned.SetTraps, (cx + cy) & 1);
+                return SetTrapsOf(turned.SetTraps, (cx + cy) & 1, new DetRandom(unchecked(cx * -2048144777 ^ cy * -1028477379 ^ 0x27d4eb2f)));
             var slots = turned.Traps;
             var sizeRng = new DetRandom(cx * 40503 ^ cy * 69069 ^ 0x1b873593);
             var rng = new DetRandom(cx * 83492791 ^ cy * 2654435 ^ 0x2545f491);
@@ -525,11 +525,18 @@ namespace Arena
 
         /// A layout's hand-set traps (`CellLayout.SetTraps`, turned): exactly as set, no roll. A spike plate's phase is the one set,
         /// the other way round in every other cell (as rolled ones are).
-        public static List<RoomTrap> SetTrapsOf(int[][] set, int cellPhase)
+        public static List<RoomTrap> SetTrapsOf(int[][] set, int cellPhase, DetRandom rng = null)
         {
             var list = new List<RoomTrap>();
-            foreach (var s in set)
+            foreach (var s0 in set)
             {
+                var s = s0;
+                if (s[0] == CellLayout.TrapOdds)  // (a trap square with odds: rolled here, from the cell's seed; left out with no rng)
+                {
+                    s = RollOdds(s, rng);
+                    if (s == null)
+                        continue;
+                }
                 var kind = (TrapKind)s[0];
                 if (kind == TrapKind.Turret)
                     list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), Kind = kind });
@@ -541,6 +548,20 @@ namespace Arena
                         Phase = kind == TrapKind.Spike ? (byte)((s[5] + cellPhase) & 1) : (byte)0 });
             }
             return list;
+        }
+
+        /// What an odds square (`CellLayout.TrapOdds`) comes out as this time: a spike plate, a slow field or a turret (in its middle) as a
+        /// set-trap row, or null (empty). Every square takes one roll, kept or not, so the stream stays the same.
+        public static int[] RollOdds(int[] s, DetRandom rng)
+        {
+            if (rng == null)
+                return null;
+            int r = rng.Int(100);
+            int spike = s.Length > 6 ? s[6] : 0, slow = s.Length > 7 ? s[7] : 0, turret = s.Length > 8 ? s[8] : 0;
+            if (r < spike) return new[] { (int)TrapKind.Spike, s[1], s[2], s[3], s[4], s[5] };
+            if (r < spike + slow) return new[] { (int)TrapKind.Slow, s[1], s[2], s[3], s[4], 0 };
+            if (r < spike + slow + turret) return new[] { (int)TrapKind.Turret, s[1] + s[3] / 2, s[2] + s[4] / 2, 0, 0, 0 };
+            return null;
         }
 
         /// A spike plate's cycle (owner Nov 30: on and off, slow enough to read): down SpikeDown s, a warning (the grate glows, its pipe

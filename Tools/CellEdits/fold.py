@@ -33,6 +33,9 @@ def set_traps(text):
         v = [int(n) for n in p.split(',')]
         k, x, y, w, h, ph = v[:6]
         laser = 'Laser(%d, %d, %d, %d, %d)' % (x, y, w, h, ph) if len(v) < 8 or v[6] == 0 else 'Laser(%d, %d, %d, %d, %d, %d, %d)' % (x, y, w, h, ph, v[6], v[7])
+        if k == 9:  # (a trap square with odds, CellLayout.TrapOdds)
+            out.append('Odds(%d, %d, %d, %d, %d, %d, %d, %d)' % (x, y, w, h, ph, v[6], v[7], v[8] if len(v) > 8 else 0))
+            continue
         out.append('Turret(%d, %d)' % (x, y) if k == 0 else 'Spike(%d, %d, %d, %d, %d)' % (x, y, w, h, ph) if k == 1
                    else 'Slow(%d, %d, %d, %d)' % (x, y, w, h) if k == 2 else laser)
     return 'new[] { ' + ', '.join(out) + ' }'
