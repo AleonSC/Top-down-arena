@@ -306,9 +306,9 @@ namespace Arena
                 Ui.Label(r, hint, 9, CrtStyle.Desc.WithAlpha(0.75f), TextAnchor.MiddleRight);
         }
 
-        /// A toggle as a lamp key: the lamp and the key lit while it's on. Returns true when pressed.
+        /// A named toggle (DkToggle): lit with a tick while it's on. Returns true when pressed.
         bool DockLamp(Rect r, string text, bool on, Color? accent = null) =>
-            DkKey(r, text, on, FxCalm, size: 12, minSize: 9, accent: accent ?? CrtStyle.Gold, lamp: true, lampLit: on, locked: !GUI.enabled, rawSize: true);
+            DkKey(r, text, on, FxCalm, on ? PixelArt.Get("ui_check") : null, size: 12, minSize: 9, accent: accent ?? CrtStyle.Gold, locked: !GUI.enabled, rawSize: true);
 
         /// The status strip: wave, enemies left, players, frame rate.
         void DrawDockStatus(Rect r)

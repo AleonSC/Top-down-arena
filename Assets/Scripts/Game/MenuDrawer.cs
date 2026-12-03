@@ -549,7 +549,7 @@ namespace Arena
                     for (int i = 0; i < hbShort.Length; i++)
                     {
                         bool lit = (hpBars & 1 << i) != 0;
-                        if (DkKey(new Rect(hx + halfW - 248f + i * 84f, y + 10f, 80f, 34f), hbShort[i], false, FxCalm, size: 11, accent: lit ? CrtStyle.Ink : CrtStyle.Dim, lamp: true, lampLit: lit))
+                        if (DkToggle(new Rect(hx + halfW - 248f + i * 84f, y + 10f, 80f, 34f), lit, FxCalm, CrtKit.Sz(11), text: hbShort[i]))
                             SetHpBars(hpBars ^ 1 << i);
                     }
                     DashLine(hx, y + 54f, halfW);
@@ -620,7 +620,7 @@ namespace Arena
             // Arena floor: the pattern (FloorStylesLook.cs), and Bending / Static as a small lamp key by the title (FloorGridLook.cs)
             float fx0 = x + half + 36f;
             WinLabel(new Rect(fx0, y, half - 110f, 24f), "Arena floor", null, !fxOn);
-            if (DkKey(new Rect(fx0 + half - 104f, y - 2f, 104f, 26f), floorBend ? "BENDING" : "STATIC", false, FxCalm, size: 13, accent: !fxOn ? CrtStyle.Dim : floorBend ? CrtStyle.Ink : CrtStyle.Dim, lamp: true, lampLit: floorBend))
+            if (DkToggle(new Rect(fx0 + half - 104f, y - 2f, 104f, 26f), floorBend, FxCalm, CrtKit.Sz(13), !fxOn, text: floorBend ? "BENDING" : "STATIC"))
             { floorBend = !floorBend; changed = true; }
             int style = FloorStyleChoices(new Rect(fx0, y + 28f, half, 34f), floorStyle, !fxOn);
             if (style != floorStyle) { floorStyle = style; changed = true; }
@@ -633,7 +633,7 @@ namespace Arena
             y += 66f;
             bool lightDim = !fxOn || !lightsOn;
             WinLabel(new Rect(x, y, half - 110f, 24f), "Lighting", null, !fxOn);
-            if (DkKey(new Rect(x + half - 104f, y - 2f, 104f, 26f), lightsOn ? "ON" : "OFF", false, FxCalm, size: 13, accent: !fxOn ? CrtStyle.Dim : lightsOn ? CrtStyle.Ink : CrtStyle.Dim, lamp: true, lampLit: lightsOn))
+            if (DkToggle(new Rect(x + half - 104f, y - 2f, 104f, 26f), lightsOn, FxCalm, CrtKit.Sz(13), !fxOn))
             { lightsOn = !lightsOn; changed = true; }
             int edge = WinChoices(new Rect(x, y + 28f, half, 34f), new[] { "Hard shadows", "Soft shadows" }, lightsSoft ? 1 : 0, lightDim);
             if ((edge == 1) != lightsSoft) { lightsSoft = edge == 1; changed = true; }

@@ -520,7 +520,7 @@ namespace Arena
                 CrtKit.Frame(kr, 1f, CrtStyle.Ink.WithAlpha(0.5f));
                 Ui.Label(kr, hk, 11, CabSoft, TextAnchor.MiddleCenter, true);
             }
-            bool click = DkKey(new Rect(r.xMax - kw, r.center.y - 17f, kw, 34f), value ? "ON" : "OFF", false, FxCalm, size: 18, accent: value ? CrtStyle.Ink : CrtStyle.Dim, lamp: true, lampLit: value);
+            bool click = DkToggle(new Rect(r.xMax - kw, r.center.y - 17f, kw, 34f), value, FxCalm, CrtKit.Sz(18));
             DashLine(r.x, r.yMax, r.width);
             return click ? !value : value;
         }

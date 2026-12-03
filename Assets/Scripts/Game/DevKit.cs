@@ -121,21 +121,23 @@ namespace Arena
             Ui.Fill(new Rect(x, y + 21f, w, 1f), CrtStyle.Dim.WithAlpha(0.6f));
         }
 
-        /// A switch: a lamp (lit when on) and its label; the whole row is the hit area. Returns the new value.
+        /// The one ON / OFF toggle: a key that lights up with a tick when on. dim: greyed (what it changes needs another
+        /// setting on), still clickable. Returns true when clicked.
+        /// text: its words in place of ON / OFF (a named chip: SHUFFLE, YOU, ...).
+        public static bool DkToggle(Rect r, bool on, bool calm, int size = 13, bool dim = false, Color? accent = null, bool enabled = true, string text = null)
+            => DkKey(r, text ?? (on ? "ON" : "OFF"), on, calm, on && !dim ? PixelArt.Get("ui_check") : null, size: size, minSize: Mathf.Min(size, 9),
+                enabled: enabled, accent: dim ? CrtStyle.Dim : accent, rawSize: true);
+
+        /// A switch row: its label, and the ON / OFF toggle at the right; the whole row is the hit area. Returns the new value.
         bool DkSwitch(Rect r, bool value, string text)
         {
             bool locked = !GUI.enabled;
             bool hover = !locked && r.Contains(Event.current.mousePosition);
             Ui.NoteHover(r);
-            Color c = locked ? CrtStyle.Dim : CrtStyle.Ink;
-            var lamp = new Rect(r.x + 2f, r.y + r.height / 2f - 6f, 12f, 12f);
-            if (value && !FxCalm)
-                Ui.Fill(new Rect(lamp.x - 3f, lamp.y - 3f, 18f, 18f), c.WithAlpha(0.22f));
-            CrtKit.Frame(lamp, 1f, c.WithAlpha(value ? 1f : 0.6f));
-            if (value)
-                Ui.Fill(new Rect(lamp.x + 3f, lamp.y + 3f, 6f, 6f), CrtKit.SoftText(c, true));
+            float kh = Mathf.Min(r.height, 22f), kw = 46f;
+            DkToggle(new Rect(r.xMax - kw, r.center.y - kh / 2f, kw, kh), value, FxCalm, 10, locked, enabled: false);
             Color tc = locked ? CrtStyle.Dim : hover ? Color.white : CrtStyle.Body;
-            Ui.Label(new Rect(r.x + 24f, r.y, r.width - 24f, r.height), text, 13, tc, TextAnchor.MiddleLeft);
+            Ui.Label(new Rect(r.x, r.y, r.width - kw - 6f, r.height), text, 13, tc, TextAnchor.MiddleLeft);
             return !locked && Ui.HitArea(r) ? !value : value;
         }
 

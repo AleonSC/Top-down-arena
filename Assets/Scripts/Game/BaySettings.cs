@@ -256,7 +256,7 @@ namespace Arena
         {
             SetLabel(y, w, title + (keyHint != null ? "  [" + keyHint + "]" : ""), line, off);
             bool to = on;
-            if (DkKey(new Rect(w - 56f, y + 8f, 56f, 24f), on ? "ON" : "OFF", on, calm, size: 11, rawSize: true, accent: off ? CrtStyle.Dim : (Color?)null) && live)
+            if (DkToggle(new Rect(w - 56f, y + 8f, 56f, 24f), on, calm, 11, off) && live)
             {
                 to = !on;
                 SetSaved();
@@ -288,7 +288,7 @@ namespace Arena
             float gap = 3f, cw = (w - gap * (names.Length - 1)) / names.Length;
             int to = mask;
             for (int i = 0; i < names.Length; i++)
-                if (DkKey(new Rect(i * (cw + gap), y + 38f, cw, 22f), names[i].ToUpperInvariant(), (mask & 1 << i) != 0, calm, size: 9, rawSize: true, lamp: true, lampLit: (mask & 1 << i) != 0) && live)
+                if (DkToggle(new Rect(i * (cw + gap), y + 38f, cw, 22f), (mask & 1 << i) != 0, calm, 9, text: names[i].ToUpperInvariant()) && live)
                 {
                     to = mask ^ 1 << i;
                     SetSaved();
@@ -553,7 +553,7 @@ namespace Arena
                 juke.Select(juke.PickNext());
                 PlayTrack(juke.Selected);
             }
-            if (DkKey(new Rect(0f, y + 28f, kw2, 24f), "SHUFFLE", juke.Shuffle, calm, size: 9, rawSize: true, lamp: true, lampLit: juke.Shuffle) && live)
+            if (DkToggle(new Rect(0f, y + 28f, kw2, 24f), juke.Shuffle, calm, 9, text: "SHUFFLE") && live)
             {
                 juke.Shuffle = !juke.Shuffle;
                 SaveJukebox();

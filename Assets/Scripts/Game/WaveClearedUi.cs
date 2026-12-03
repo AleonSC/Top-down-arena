@@ -670,7 +670,7 @@ namespace Arena
 
             // Auto-ready: the Settings switch (lamp, ON / OFF), remembered between runs; its label takes the click too.
             bool on = AutoReadyPref;
-            bool flip = side > 0f && DkKey(new Rect(r.x, r.y + 7f, 86f, 34f), on ? "ON" : "OFF", false, FxCalm, size: 18, accent: on ? ink : CrtStyle.Dim, lamp: true, lampLit: on);
+            bool flip = side > 0f && DkToggle(new Rect(r.x, r.y + 7f, 86f, 34f), on, FxCalm, CrtKit.Sz(18), accent: ink);
             var lab = new Rect(r.x + 98f, r.y + 4f, 170f, 40f);
             if (side > 0f)
             {

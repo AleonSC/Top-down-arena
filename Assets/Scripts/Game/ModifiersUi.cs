@@ -153,8 +153,11 @@ namespace Arena
             Ui.Glitch(new Rect(tx, plate.y, c.xMax - 8f - tx, plate.height), d.Name, 15, on ? Color.Lerp(ModLit, Color.white, 0.75f) : CrtStyle.BrightText, TextAnchor.MiddleLeft);
             float keyY = c.yMax - 32f;
             Ui.Label(new Rect(c.x + 10f, plate.yMax + 5f, c.width - 20f, keyY - plate.yMax - 7f), d.Desc, 11, on ? CrtStyle.Text : CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
-            DkKey(new Rect(c.x + 10f, keyY, c.width - 20f, 24f), inert ? (on ? "ON · " : "") + "NO EFFECT IN SURVIVAL" : on ? "ON" : "OFF", on, fxReduced,
-                on && !inert ? PixelArt.Get("ui_check") : null, size: 14, minSize: 10, enabled: false, accent: on ? ModLit : (Color?)null);
+            var toggle = new Rect(c.x + 10f, keyY, c.width - 20f, 24f);
+            if (inert)
+                DkKey(toggle, (on ? "ON · " : "") + "NO EFFECT IN SURVIVAL", on, fxReduced, size: 14, minSize: 10, enabled: false, accent: on ? ModLit : (Color?)null, rawSize: true);
+            else
+                DkToggle(toggle, on, fxReduced, 14, accent: on ? ModLit : (Color?)null, enabled: false);
             if (inert)
                 Ui.Fill(c, CrtStyle.InspectBackdrop.WithAlpha(0.55f));  // dimmed: Survival's room has nothing for it to act on
             return canClick && Ui.HitArea(c);
