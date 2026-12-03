@@ -386,6 +386,8 @@ namespace Arena
                 Ui.Label(new Rect(col.x + 16f, col.y + 46f, col.width - 32f, 110f),
                     "Hand-made rooms take over from the old roll one shape at a time.\n\nNEW makes a room for this shape: pick a cell for every slot (SLOTS: a pool per slot, SETS: whole sets of cells), set it LIVE, and raise the shape's YOURS share.",
                     11, CrtStyle.Desc, TextAnchor.UpperLeft, false, true);
+                if (DkTintKey(new Rect(col.x + 16f, col.y + 178f, 200f, 26f), "NEW WHOLE ROOM", CrtStyle.Gold, false, 11))
+                    CedOpenWhole((PieceShape)rdShape, null, 0);  // (a blank shape drawn as one: RoomWholeUi.cs)
                 return;
             }
             Ui.Label(new Rect(bar.x, bar.y, 52f, 24f), "ROLL BY", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
@@ -402,7 +404,12 @@ namespace Arena
             var canvas = new Rect(col.x, bar.yMax + 6f, col.width, roomH);
             Ui.Fill(canvas, CrtStyle.Bg.WithAlpha(0.6f));
             CrtKit.Frame(canvas, 1f, CrtStyle.Ink.WithAlpha(0.2f));
-            int hit = RdDrawRoom(new Rect(canvas.x + 8f, canvas.y + 8f, canvas.width - 16f, canvas.height - 16f), room.Shape, RdPlans(room, rdSeed, rdSet), rdSlot, 150f, true);
+            var whole = DkStack.Cells(new Rect(canvas.xMax - 214f, canvas.y + 6f, 208f, 22f), 2, 4f);
+            if (DkTintKey(whole[0], "DRAW WHOLE", CrtStyle.Gold, false, 10))
+                CedOpenWhole(room.Shape, room, rdSet);  // (this set, or each slot's first cell, put together to draw on as one: RoomWholeUi.cs)
+            if (DkTintKey(whole[1], "NEW WHOLE", CrtStyle.Gold, false, 10))
+                CedOpenWhole(room.Shape, null, 0);
+            int hit = RdDrawRoom(new Rect(canvas.x + 8f, canvas.y + 32f, canvas.width - 16f, canvas.height - 40f), room.Shape, RdPlans(room, rdSeed, rdSet), rdSlot, 150f, true);
             if (hit >= 0)
                 rdSlot = hit;
 

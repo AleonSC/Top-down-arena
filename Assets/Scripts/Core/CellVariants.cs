@@ -154,6 +154,7 @@ namespace Arena
                     to.Add(BoxToWorld(o, SquarePit(p)));  // (round pits are retired: an old one is built square)
                 }
             }
+            AddBridges(to, r, plans, t => t.Pits);
         }
     }
 }

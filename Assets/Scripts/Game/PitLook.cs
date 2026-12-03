@@ -141,11 +141,12 @@ namespace Arena
         void DrawBoxLip(Solid s)
         {
             float x0 = s.Pos.X - s.HW, y0 = s.Pos.Y - s.HH, x1 = s.Pos.X + s.HW, y1 = s.Pos.Y + s.HH;
-            WRect(x0 - 5f, y0 - 5f, x1 + 5f, y1 + 5f, 2f, new Rgba(0f, 0f, 0f, 0.35f), false);  // (a soft dark line round the ledge)
-            WRect(x0 - 2f, y0 - 2f, x1 + 2f, y1 + 2f, 4f, PitStone, false);
-            WLine(new V2(x0, y1 + 0.5f), new V2(x1, y1 + 0.5f), 1.2f, PitStoneHi.WithAlpha(0.8f), false);  // (the lit inner edge, far side)
-            WLine(new V2(x1 + 0.5f, y0), new V2(x1 + 0.5f, y1), 1f, PitStoneHi.WithAlpha(0.45f), false);
-            WRect(x0 - 4.5f, y0 - 4.5f, x1 + 4.5f, y1 + 4.5f, 1f, PitGold.WithAlpha(0.4f), false);
+            // (all inside the pit's edge, so the ledge's outer edge sits on the floor grid's line, as the pit does)
+            WRect(x0 + 2f, y0 + 2f, x1 - 2f, y1 - 2f, 4f, PitStone, false);
+            WRect(x0 + 4.5f, y0 + 4.5f, x1 - 4.5f, y1 - 4.5f, 1f, new Rgba(0f, 0f, 0f, 0.45f), false);  // (the ledge's shadow on the wall)
+            WLine(new V2(x0 + 4f, y1 - 4.5f), new V2(x1 - 4f, y1 - 4.5f), 1.2f, PitStoneHi.WithAlpha(0.8f), false);  // (the lit inner edge, far side)
+            WLine(new V2(x1 - 4.5f, y0 + 4f), new V2(x1 - 4.5f, y1 - 4f), 1f, PitStoneHi.WithAlpha(0.45f), false);
+            WRect(x0 + 0.5f, y0 + 0.5f, x1 - 0.5f, y1 - 0.5f, 1f, PitGold.WithAlpha(0.45f), false);  // (the gold line, on the edge)
         }
 
         /// A floor line carried down a shaft toward its middle (`deep` of the way): the trapdoor's (TrapdoorLook.cs).
