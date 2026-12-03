@@ -116,6 +116,30 @@ static partial class Program
         Check(cg.FogExplored(aHead, fc, fr) && !cg.FogExplored(aHead, bc, fr), "the friend's game has the same cells");
         Check(!g.FogHides(mid + new V2(200f, 0f)) && g.FogHides(mid + new V2(-290f, 0f)), "what the cone is on shows, what it isn't on stays hidden");
 
+        // An enemy in the fog is hidden whole: no body, no name, no sound (owner Dec 3). A Rioter walking in the dark makes no step, no yell;
+        // walked into the light it's heard.
+        {
+            var upd = typeof(Game).GetMethod("UpdateMeleeSounds", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            V2 dark = mid + new V2(-290f, 0f), lit = mid + new V2(200f, 0f);
+            var riot = new Enemy { Id = 987001, Type = EnemyType.Rioter, Def = Defs.Get(EnemyType.Rioter), Hp = 40f, Pos = dark, Disp = dark };
+            g.Enemies[riot.Id] = riot;
+            g.Sounds.Clear();
+            for (int i = 0; i < 6; i++) { riot.Pos += new V2(0f, i % 2 == 0 ? 8f : -8f); upd.Invoke(g, new object[] { 0.3f }); }
+            bool hiddenQuiet = g.FogHidesEnemy(riot) && !g.Sounds.Any(c => c.Sfx == Sfx.RiotStep || c.Sfx == Sfx.RiotYell);
+            g.Enemies.Remove(riot.Id);
+            upd.Invoke(g, new object[] { 0.3f });
+            bool deathQuiet = !g.Sounds.Any(c => c.Sfx == Sfx.RiotDie);
+            var riot2 = new Enemy { Id = 987002, Type = EnemyType.Rioter, Def = Defs.Get(EnemyType.Rioter), Hp = 40f, Pos = lit, Disp = lit };
+            g.Enemies[riot2.Id] = riot2;
+            g.Sounds.Clear();
+            for (int i = 0; i < 6; i++) { riot2.Pos += new V2(0f, i % 2 == 0 ? 8f : -8f); upd.Invoke(g, new object[] { 0.3f }); }
+            bool litHeard = !g.FogHidesEnemy(riot2) && g.Sounds.Any(c => c.Sfx == Sfx.RiotStep);
+            g.Enemies.Remove(riot2.Id);
+            upd.Invoke(g, new object[] { 0.3f });
+            g.Sounds.Clear();
+            Check(hiddenQuiet && deathQuiet && litHeard, "an enemy hidden by room fog makes no sound, not even its death; one in sight is heard");
+        }
+
         float spin = 0f; int tick = 0;
         // (the stops are the middle, then the four corners and the four edge middles of the box, 110 px in: fins inside cast shadows, so a few spots in the middle leave the corners dark)
         V2 half = (area.Max - area.Min) * 0.5f - new V2(110f, 110f);

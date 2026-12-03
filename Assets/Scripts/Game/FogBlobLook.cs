@@ -39,7 +39,7 @@ namespace Arena
         }
 
         /// Is this enemy's body hidden by the room fog (as the enemy loop in WorldRenderer.cs decides)?
-        bool InRoomFog(Enemy e) => e.Dormant ? game.FogHidesStill(e.Pos) : game.FogHides(e.Pos);
+        bool InRoomFog(Enemy e) => game.FogHidesEnemy(e);
 
         struct FogBlob { public int Area; public EnemyType Type; public V2 Sum; public int Count; }
         readonly List<FogBlob> fogBlobs = new List<FogBlob>();

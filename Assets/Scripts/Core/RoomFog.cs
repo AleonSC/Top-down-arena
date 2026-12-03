@@ -120,6 +120,10 @@ namespace Arena
         /// explored yet, and nobody looking at it now. Once its ground is explored it stays shown, even if the room isn't fully clear (owner Nov 20).
         public bool FogHidesStill(V2 p) => UnseenAt(p) && !FogRevealedAt(p) && !FogSees(p);
 
+        /// Whether room fog hides an enemy: a sleeper like something still, an awake one like something moving. Its body, name labels and
+        /// sounds all go by this, so nothing gives away an unseen room's enemies (owner Dec 3).
+        public bool FogHidesEnemy(Enemy e) => e.Dormant ? FogHidesStill(e.Pos) : FogHides(e.Pos);
+
         /// Whether the ground at `p` has been explored (a room not unseen counts).
         public bool FogRevealedAt(V2 p)
         {
