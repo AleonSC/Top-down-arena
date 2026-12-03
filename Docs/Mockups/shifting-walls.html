@@ -1,0 +1,453 @@
+<title>Shifting Walls</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Share+Tech+Mono&display=swap">
+<style>
+/* Layout: arena canvas left, Cell Editor inspector right (stacks on phone). Single dark CRT look, the game's palette. */
+:root{
+  --bg:#060b18;--panel:#0b1428;--rim:#30528c;--ink:#c2cce8;--desc:#8cb3f7;--head:#59d9e8;
+  --gold:#ffcc59;--danger:#ff4d57;--violet:#9e6bff;--muted:#6c7a99;--wall:#4a78c4;--line:#1b2c52;
+  --f-head:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-mono:"Share Tech Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:14px/1.45 var(--f-mono);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1020px;margin:0 auto;display:grid;gap:18px}
+h1{font:700 26px/1.1 var(--f-head);color:var(--head);letter-spacing:.06em;margin:0;text-wrap:balance}
+.sub{color:var(--desc);margin:4px 0 0;max-width:72ch}
+.note{color:var(--muted);font-size:12px;margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+@media (max-width:840px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{border:1px solid var(--rim);background:#050a17;position:relative;min-width:0}
+canvas{display:block;width:100%;aspect-ratio:1/1;max-width:100%;touch-action:none}
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 10px;border-top:1px solid var(--rim);background:var(--panel)}
+.lab{color:var(--muted);font-size:11px;letter-spacing:.12em}
+.panel{border:1px solid var(--rim);background:var(--panel);padding:10px 12px;display:grid;gap:9px;min-width:0}
+.ptitle{font:700 13px var(--f-head);letter-spacing:.16em;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+.ptitle small{font:11px var(--f-mono);color:var(--muted);letter-spacing:.08em}
+.sec{font-size:11px;letter-spacing:.14em;color:var(--head);border-bottom:1px solid var(--line);padding-bottom:3px;display:flex;justify-content:space-between}
+.sec i{font-style:normal;color:var(--muted)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center}
+.row>span{color:var(--desc);font-size:12px;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+button{font:12px var(--f-mono);color:var(--ink);background:#0a1224;border:1px solid var(--rim);padding:3px 8px;cursor:pointer;letter-spacing:.05em}
+button:hover{border-color:var(--desc)}
+button:focus-visible{outline:1px solid var(--gold);outline-offset:1px}
+button.on{color:var(--bg);background:var(--head);border-color:var(--head)}
+.step{display:flex;align-items:center}
+.step button{padding:2px 8px}
+.step output{min-width:62px;text-align:center;border-block:1px solid var(--rim);padding:2px 4px;font-variant-numeric:tabular-nums;color:var(--gold)}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tl{border:1px solid var(--line);padding:4px 2px;text-align:center;font-size:10px;color:var(--muted);position:relative;background:none;display:block}
+.tl b{display:block;font-size:15px;color:var(--desc);font-weight:400}
+.tl s{position:absolute;top:1px;left:3px;text-decoration:none;font-size:9px}
+.tl.on{border-color:var(--gold);color:var(--gold);background:none}
+.tl.on b{color:var(--gold)}
+.list{display:grid;gap:3px}
+.list button{text-align:left;display:flex;justify-content:space-between;gap:8px}
+.list button em{font-style:normal;color:var(--violet)}
+.list button.on em{color:var(--bg)}
+/* a motion property: a switch row that opens its own settings */
+.prop{border:1px solid var(--line);display:grid}
+.prop>.ph{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:none;border:0;width:100%;text-align:left}
+.prop>.ph b{font-weight:400;letter-spacing:.1em}
+.prop>.ph small{color:var(--muted);font-size:11px}
+.sw{width:30px;height:14px;border:1px solid var(--rim);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:8px;height:8px;background:var(--muted);transition:left .12s}
+.prop.on{border-color:var(--violet)}
+.prop.on .ph b{color:var(--violet)}
+.prop.on .sw{border-color:var(--violet)}
+.prop.on .sw::after{left:18px;background:var(--violet)}
+.prop .pb{display:grid;gap:6px;padding:4px 8px 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{border:1px solid var(--line);padding:10px 12px;display:grid;gap:4px;align-content:start;min-width:0}
+.card h3{margin:0;font:700 13px var(--f-head);letter-spacing:.12em;color:var(--head)}
+.card p{margin:0;font-size:12.5px}
+.tag{display:inline-block;font-size:10px;letter-spacing:.1em;padding:0 5px;border:1px solid}
+.tag.ok{color:#6fe0a0;border-color:#2f6b4c}.tag.big{color:var(--gold);border-color:#6b5a2a}
+.hud{position:absolute;left:34px;top:30px;font-size:11px;color:var(--muted);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>SHIFTING WALLS</h1>
+    <p class="sub">Motion is a set of properties on any wall you draw. Pick a wall, then switch on SLIDE, SPIN or MORPH (any mix). They all move on the wall's one beat.</p>
+    <p class="note">WASD / arrows walk. WALL tool: drag on the floor to draw. SELECT: click a wall, Delete removes it. Approximate HTML mockup; the final look uses the game's own wall drawing.</p>
+  </header>
+
+  <div class="main">
+    <div class="stage">
+      <canvas id="cv" width="600" height="600" aria-label="Cell with moving walls"></canvas>
+      <div class="hud">HP <span id="hp">100</span></div>
+      <div class="bar">
+        <span class="lab">CUES</span>
+        <div class="chips" id="cues">
+          <button id="cRails" data-k="rails">RAILS</button>
+          <button id="cGhost" data-k="ghost">GHOST</button>
+          <button id="cTrim" data-k="trim">TRIM</button>
+        </div>
+        <span class="lab">PINNED</span>
+        <div class="chips" id="crush">
+          <button id="kHurt" data-v="hurt">HURT + POP</button>
+          <button id="kPhase" data-v="phase">PASS THROUGH</button>
+        </div>
+        <span class="lab">TIME</span>
+        <div class="chips" id="time">
+          <button id="t1" data-v="1">×1</button>
+          <button id="t04" data-v="0.4">SLOW</button>
+          <button id="t0" data-v="0">STOP</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Cell Editor mockup">
+      <div class="ptitle">CELL EDITOR <small>Open 7 · MINE</small></div>
+      <div class="tools" id="tools">
+        <button class="tl" id="toolSel" data-v="select"><s>Q</s><b>⬚</b>SELECT</button>
+        <button class="tl" id="toolWall" data-v="wall"><s>1</s><b>▭</b>WALL</button>
+        <div class="tl"><s>2</s><b>●</b>SLEEPER</div>
+        <div class="tl"><s>3</s><b>▲</b>TRAP</div>
+      </div>
+      <div class="sec">WALLS IN THIS CELL <i id="count"></i></div>
+      <div class="list" id="list"></div>
+      <div id="insp" class="list"></div>
+    </aside>
+  </div>
+
+  <section class="cards" aria-label="What each property costs to build">
+    <div class="card"><h3>SLIDE <span class="tag ok">SMALL JOB</span></h3>
+      <p>Today's walls are boxes, so a sliding box keeps collision, shots and sight lines as they are; only its position changes.</p></div>
+    <div class="card"><h3>SPIN · MORPH <span class="tag big">BIG JOB</span></h3>
+      <p>Turned boxes, octagons and diamonds need a new 8-corner wall shape in collision, shots, line of sight, fog and bot cover. Every base shape needs it too.</p></div>
+    <div class="card"><h3>ONE BEAT <span class="tag ok">SIMPLE DATA</span></h3>
+      <p>A wall stores MOVE, PAUSE, EASE, OFFSET once. Each beat, every switched-on property takes one step: slide to the other end, turn one STEP, morph to the next shape.</p></div>
+    <div class="card"><h3>SYNC <span class="tag ok">NO TRAFFIC</span></h3>
+      <p>Poses come from the wave clock, so every player sees the same wall. Nothing is sent per frame; cells are code, so likely no protocol bump.</p></div>
+  </section>
+</div>
+
+<script>
+(() => {
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const W = 600, R = 14, WT = 25;
+const C = {floor:'#050a17', grid:'rgba(74,120,196,0.13)', wall:'#4a78c4', wallFill:'#0e1a33', mover:'#9e6bff', moverFill:'#140f2e', gold:'#ffcc59', head:'#59d9e8', danger:'#ff4d57'};
+
+// ---------- shapes: a box with chamfered corners, so every shape morphs into every other (8 corners each)
+const KINDS = ['RECT','OCTAGON','DIAMOND'];
+function shapeOf(kind, w, h){
+  const hw = w/2, hh = h/2, m = Math.min(hw, hh);
+  if (kind === 'OCTAGON') return {hw, hh, ch:m*0.586};
+  if (kind === 'DIAMOND') return {hw:hw*1.1, hh:hh*1.1, ch:m*1.1};
+  return {hw, hh, ch:0};
+}
+function poly(cx, cy, rot, s){
+  const c = Math.min(s.ch, s.hw, s.hh), hw = s.hw, hh = s.hh;
+  const p = [[-hw+c,-hh],[hw-c,-hh],[hw,-hh+c],[hw,hh-c],[hw-c,hh],[-hw+c,hh],[-hw,hh-c],[-hw,-hh+c]];
+  const co = Math.cos(rot), si = Math.sin(rot);
+  return p.map(([x,y]) => [cx + x*co - y*si, cy + x*si + y*co]);
+}
+
+// ---------- the cell's walls: a base shape plus optional motion properties
+const P = (o) => Object.assign({kind:'RECT', w:50, h:50, move:1, pause:1, ease:'smooth', offset:0, slide:null, spin:null, morph:null}, o);
+let walls = [
+  P({name:'Sweeper', x:300, y:112, w:300, h:25, move:1.6, pause:0.7, slide:{dir:'h', dist:150}}),
+  P({name:'Turnstile', x:300, y:330, w:250, h:25, move:0.9, pause:0.9, offset:0.4, spin:{step:90}}),
+  P({name:'Shifter', x:130, y:480, w:200, h:30, move:0.8, pause:1.2, morph:{stops:[{kind:'RECT', w:110, h:110},{kind:'OCTAGON', w:110, h:110}]}}),
+  P({name:'Piston', x:480, y:470, w:25, h:150, move:0.35, pause:1.3, ease:'snap', offset:1, slide:{dir:'v', dist:110}}),
+  P({name:'Pillar', x:125, y:225, w:50, h:50}),
+  P({name:'Pillar', x:475, y:225, w:50, h:50, kind:'OCTAGON', move:0.6, pause:1.4, spin:{step:45}, morph:{stops:[{kind:'DIAMOND', w:50, h:50}]}}),
+];
+const moves = m => !!(m.slide || m.spin || m.morph);
+const tagOf = m => [m.slide&&'SLIDE', m.spin&&'SPIN', m.morph&&'MORPH'].filter(Boolean).join('·') || '';
+const shapesOf = m => [{kind:m.kind, w:m.w, h:m.h}, ...(m.morph ? m.morph.stops : [])];
+const EASE = {linear:u=>u, smooth:u=>u*u*(3-2*u), snap:u=>1-Math.pow(1-u,3)};
+const lerp = (a,b,u) => a + (b-a)*u;
+function at(m, beat, f){
+  // the pose f of the way through beat `beat` (beat k goes from stop k to stop k+1)
+  let x = m.x, y = m.y, rot = 0;
+  if (m.slide){
+    const d = m.slide.dist, side = k => (k % 2 === 0 ? -1 : 1);
+    const s = lerp(side(beat), side(beat+1), f) * d;
+    if (m.slide.dir === 'h') x += s; else y += s;
+  }
+  if (m.spin) rot = (beat + f) * m.spin.step * Math.PI/180;
+  const sh = shapesOf(m), n = sh.length;
+  const a = shapeOf(sh[beat % n].kind, sh[beat % n].w, sh[beat % n].h), b = shapeOf(sh[(beat+1) % n].kind, sh[(beat+1) % n].w, sh[(beat+1) % n].h);
+  const s = n > 1 ? {hw:lerp(a.hw,b.hw,f), hh:lerp(a.hh,b.hh,f), ch:lerp(a.ch,b.ch,f)} : a;
+  return {x, y, rot, s};
+}
+function pose(m, t){
+  if (!moves(m)) return Object.assign(at(m, 0, 0), {wait:1e9, moving:false, beat:0});
+  const seg = m.pause + m.move, loc = Math.max(0, t + m.offset);
+  const beat = Math.floor(loc/seg), u = loc - beat*seg;
+  const moving = u >= m.pause, f = moving ? EASE[m.ease]((u - m.pause)/m.move) : 0;
+  return Object.assign(at(m, beat, f), {wait: moving ? 0 : m.pause - u, moving, beat});
+}
+
+// ---------- the cell rim (fixed, not editable)
+const rim = [];
+const box = (x0,y0,x1,y1) => rim.push(poly((x0+x1)/2,(y0+y1)/2,0,{hw:(x1-x0)/2,hh:(y1-y0)/2,ch:0}));
+box(0,0,250,WT); box(350,0,600,WT); box(0,W-WT,250,W); box(350,W-WT,600,W);
+box(0,0,WT,250); box(0,350,WT,600); box(W-WT,0,W,250); box(W-WT,350,W,600);
+
+// ---------- circle vs convex polygon: the push that moves the circle out, or null
+function push(px, py, Q, r = R){
+  let inside = true, best = 1e9, bx = 0, by = 0, sign = 0;
+  for (let i = 0; i < Q.length; i++){
+    const [ax,ay] = Q[i], [cx,cy] = Q[(i+1)%Q.length];
+    const ex = cx-ax, ey = cy-ay, L2 = ex*ex+ey*ey; if (L2 < 1e-6) continue;
+    const cr = ex*(py-ay) - ey*(px-ax);
+    if (sign === 0) sign = Math.sign(cr); else if (cr !== 0 && Math.sign(cr) !== sign) inside = false;
+    let u = Math.max(0, Math.min(1, ((px-ax)*ex + (py-ay)*ey)/L2));
+    const qx = ax+ex*u, qy = ay+ey*u, d = Math.hypot(px-qx, py-qy);
+    if (d < best){ best = d; bx = qx; by = qy; }
+  }
+  const d = best || 1e-3;
+  if (inside) return [(bx-px)/d*(d+r), (by-py)/d*(d+r), true];
+  if (best < r) return [(px-bx)/d*(r-d), (py-by)/d*(r-d), false];
+  return null;
+}
+
+// ---------- state
+const S = {rails:true, ghost:true, trim:true, crush:'hurt', speed:1, sel:0, tool:'select'};
+const pl = {x:300, y:225, hp:100, flash:0, ghostOf:new Set()};
+const pops = [], keys = new Set();
+let t = 0, last = performance.now(), aim = null, drag = null, draft = null;
+
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ keys.add(k); e.preventDefault(); }
+  if ((k === 'delete' || k === 'backspace') && walls[S.sel] && document.activeElement.tagName !== 'INPUT'){ walls.splice(S.sel,1); S.sel = Math.min(S.sel, walls.length-1); ui(); e.preventDefault(); }
+  if (k === 'q'){ S.tool = 'select'; ui(); } if (k === '1'){ S.tool = 'wall'; ui(); }
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+
+const snap = v => Math.round(v/10)*10;
+function toCell(e){ const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*W]; }
+function handleOf(m){ return m && m.slide ? [m.x + (m.slide.dir==='h'?m.slide.dist:0), m.y + (m.slide.dir==='v'?m.slide.dist:0)] : null; }
+cv.addEventListener('pointerdown', e => {
+  const [x,y] = toCell(e); cv.setPointerCapture(e.pointerId);
+  const h = handleOf(walls[S.sel]);
+  if (h && Math.hypot(x-h[0], y-h[1]) < 16){ drag = 'handle'; return; }
+  let hit = -1;
+  walls.forEach((m,i) => { const p = pose(m,t), r = push(x,y,poly(p.x,p.y,p.rot,p.s),0.01); if (r && r[2]) hit = i; });
+  if (hit >= 0){ S.sel = hit; if (S.tool === 'select') drag = {i:hit, dx:walls[hit].x-x, dy:walls[hit].y-y}; ui(); return; }
+  if (S.tool === 'wall'){ draft = {x0:snap(x), y0:snap(y), x1:snap(x), y1:snap(y)}; return; }
+  aim = [x,y];
+});
+cv.addEventListener('pointermove', e => {
+  const [x,y] = toCell(e), m = walls[S.sel];
+  if (drag === 'handle'){ m.slide.dist = Math.max(20, Math.min(260, snap(m.slide.dir==='h' ? Math.abs(x-m.x) : Math.abs(y-m.y)))); ui(); }
+  else if (drag){ const w = walls[drag.i]; w.x = snap(x+drag.dx); w.y = snap(y+drag.dy); }
+  else if (draft){ draft.x1 = snap(x); draft.y1 = snap(y); }
+  else if (aim) aim = [x,y];
+});
+const up = () => {
+  if (draft){
+    const w = Math.abs(draft.x1-draft.x0), h = Math.abs(draft.y1-draft.y0);
+    if (w >= 20 && h >= 20){
+      walls.push(P({name:'Wall '+(walls.length+1), x:(draft.x0+draft.x1)/2, y:(draft.y0+draft.y1)/2, w, h}));
+      S.sel = walls.length-1; ui();
+    }
+  }
+  aim = null; drag = null; draft = null;
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+function step(dt){
+  let vx = 0, vy = 0;
+  if (keys.has('a')||keys.has('arrowleft')) vx--; if (keys.has('d')||keys.has('arrowright')) vx++;
+  if (keys.has('w')||keys.has('arrowup')) vy--; if (keys.has('s')||keys.has('arrowdown')) vy++;
+  if (aim){ const dx = aim[0]-pl.x, dy = aim[1]-pl.y, d = Math.hypot(dx,dy); if (d > 6){ vx = dx/d; vy = dy/d; } }
+  const vl = Math.hypot(vx,vy); if (vl){ pl.x += vx/vl*230*dt; pl.y += vy/vl*230*dt; }
+  // moving walls push first, still walls and the rim last, so a pinned player ends up inside a moving one
+  const polys = walls.map(m => { const p = pose(m,t); return poly(p.x,p.y,p.rot,p.s); });
+  const mov = walls.map(moves);
+  for (let it = 0; it < 4; it++){
+    polys.forEach((Q,i) => { if (!mov[i] || pl.ghostOf.has(i)) return; const r = push(pl.x,pl.y,Q); if (r){ pl.x += r[0]; pl.y += r[1]; } });
+    [...polys.filter((_,i) => !mov[i]), ...rim].forEach(Q => { const r = push(pl.x,pl.y,Q); if (r){ pl.x += r[0]; pl.y += r[1]; } });
+  }
+  pl.x = Math.max(R, Math.min(W-R, pl.x)); pl.y = Math.max(R, Math.min(W-R, pl.y));
+  polys.forEach((Q,i) => {
+    if (!mov[i]) return;
+    const r = push(pl.x,pl.y,Q), deep = r && Math.hypot(r[0],r[1]) > 5;
+    if (pl.ghostOf.has(i)){ if (!r) pl.ghostOf.delete(i); return; }
+    if (!deep) return;
+    if (S.crush === 'phase'){ pl.ghostOf.add(i); return; }
+    pl.hp = Math.max(0, pl.hp - 15); pl.flash = 0.35; pops.push({x:pl.x, y:pl.y-20, t:0.9, s:'-15 PINNED'});
+    for (let rad = 20, done = false; rad < 300 && !done; rad += 10){
+      for (let a = 0; a < 16 && !done; a++){
+        const x = pl.x + Math.cos(a/16*Math.PI*2)*rad, y = pl.y + Math.sin(a/16*Math.PI*2)*rad;
+        if (x < R+WT || y < R+WT || x > W-R-WT || y > W-R-WT) continue;
+        if ([...polys, ...rim].every(Q2 => !push(x,y,Q2))){ pl.x = x; pl.y = y; done = true; }
+      }
+    }
+  });
+  if (pl.hp <= 0) pl.hp = 100;
+  pl.flash = Math.max(0, pl.flash - dt);
+  for (let i = pops.length-1; i >= 0; i--){ pops[i].t -= dt; pops[i].y -= 30*dt; if (pops[i].t <= 0) pops.splice(i,1); }
+}
+
+// ---------- drawing
+function path(Q){ g.beginPath(); Q.forEach(([x,y],i) => i ? g.lineTo(x,y) : g.moveTo(x,y)); g.closePath(); }
+let hatch = null;
+function hatchPat(){
+  if (hatch) return hatch;
+  const c = document.createElement('canvas'); c.width = c.height = 10; const h = c.getContext('2d');
+  h.strokeStyle = 'rgba(158,107,255,0.22)'; h.lineWidth = 2; h.beginPath(); h.moveTo(-2,12); h.lineTo(12,-2); h.stroke();
+  return hatch = g.createPattern(c,'repeat');
+}
+function chev(x,y,a){ g.save(); g.translate(x,y); g.rotate(a); g.beginPath(); g.moveTo(6,0); g.lineTo(-3,-6); g.lineTo(-1,0); g.lineTo(-3,6); g.closePath(); g.fill(); g.restore(); }
+function drawRails(m, sel){
+  g.save();
+  const col = a => sel ? `rgba(255,204,89,${a})` : `rgba(158,107,255,${a})`;
+  if (m.slide){
+    const d = m.slide.dist, h = m.slide.dir === 'h';
+    const ax = m.x - (h?d:0), ay = m.y - (h?0:d), bx = m.x + (h?d:0), by = m.y + (h?0:d);
+    g.lineWidth = 6; g.strokeStyle = col(0.15); g.beginPath(); g.moveTo(ax,ay); g.lineTo(bx,by); g.stroke();
+    g.lineWidth = 1; g.strokeStyle = col(0.5); [[ax,ay],[bx,by]].forEach(([x,y]) => { g.beginPath(); g.arc(x,y,4,0,7); g.stroke(); });
+  }
+  if (m.spin){
+    const rr = Math.max(...shapesOf(m).map(s => Math.hypot(s.w/2, s.h/2)));
+    g.setLineDash([3,6]); g.lineWidth = 1.5; g.strokeStyle = col(0.3);
+    const cs = m.slide ? [-1,1] : [0];
+    cs.forEach(k => { const x = m.x + (m.slide && m.slide.dir==='h' ? k*m.slide.dist : 0), y = m.y + (m.slide && m.slide.dir==='v' ? k*m.slide.dist : 0); g.beginPath(); g.arc(x,y,rr,0,7); g.stroke(); });
+  }
+  if (m.morph && !m.spin && !m.slide){
+    g.setLineDash([3,5]); g.lineWidth = 1.5; g.strokeStyle = col(0.3);
+    shapesOf(m).forEach(s => { path(poly(m.x,m.y,0,shapeOf(s.kind,s.w,s.h))); g.stroke(); });
+  }
+  g.restore();
+}
+function drawWall(m, i){
+  const p = pose(m,t), Q = poly(p.x,p.y,p.rot,p.s), sel = i === S.sel, mv = moves(m);
+  if (mv && S.rails) drawRails(m, sel);
+  if (mv && S.ghost && !p.moving && p.wait < 0.6){
+    const a = 1 - p.wait/0.6, n = at(m, p.beat+1, 0);
+    g.save(); g.setLineDash([5,4]); g.strokeStyle = `rgba(255,204,89,${0.25+0.55*a})`; g.lineWidth = 1.5;
+    path(poly(n.x,n.y,n.rot,n.s)); g.stroke(); g.restore();
+  }
+  g.save();
+  const trim = mv && S.trim;
+  path(Q); g.fillStyle = trim ? C.moverFill : C.wallFill; g.fill();
+  if (trim){ g.fillStyle = hatchPat(); g.fill(); }
+  g.lineWidth = 2; g.strokeStyle = trim ? C.mover : C.wall; g.stroke();
+  if (trim && p.moving){
+    g.fillStyle = C.gold; g.globalAlpha = 0.9;
+    if (m.slide){
+      const nx = at(m, p.beat+1, 0), dx = Math.sign(nx.x - p.x), dy = Math.sign(nx.y - p.y);
+      const ext = Math.max(p.s.hw, p.s.hh);
+      if (dx || dy) for (let j = -1; j <= 1; j++) chev(p.x + dx*(m.slide.dir==='h' ? p.s.hw+10 : 0) + (dy ? j*p.s.hw*0.6 : 0), p.y + dy*(m.slide.dir==='v' ? p.s.hh+10 : 0) + (dx ? j*p.s.hh*0.6 : 0), Math.atan2(dy,dx));
+    }
+    if (m.spin && !m.slide){
+      const L = Math.max(p.s.hw, p.s.hh);
+      [0, Math.PI].forEach(o => { const a = p.rot + o; chev(p.x+Math.cos(a)*L*0.8, p.y+Math.sin(a)*L*0.8, a + Math.PI/2); });
+    }
+  }
+  g.restore();
+  if (sel){
+    g.save(); g.strokeStyle = C.gold; g.lineWidth = 1; g.setLineDash([2,3]);
+    const xs = Q.map(q=>q[0]), ys = Q.map(q=>q[1]);
+    g.strokeRect(Math.min(...xs)-6, Math.min(...ys)-6, Math.max(...xs)-Math.min(...xs)+12, Math.max(...ys)-Math.min(...ys)+12);
+    g.setLineDash([]); g.fillStyle = C.gold; g.font = '12px "Share Tech Mono",monospace';
+    g.fillText(m.name.toUpperCase() + (tagOf(m) ? '  ' + tagOf(m) : ''), Math.min(...xs)-6, Math.min(...ys)-11);
+    const h = handleOf(m);
+    if (h){ g.beginPath(); g.arc(h[0],h[1],7,0,7); g.fill(); g.strokeStyle = '#050a17'; g.lineWidth = 2; g.stroke(); }
+    g.restore();
+  }
+}
+function draw(){
+  g.fillStyle = C.floor; g.fillRect(0,0,W,W);
+  g.strokeStyle = C.grid; g.lineWidth = 1;
+  for (let v = 50; v < W; v += 50){ g.beginPath(); g.moveTo(v+.5,0); g.lineTo(v+.5,W); g.moveTo(0,v+.5); g.lineTo(W,v+.5); g.stroke(); }
+  rim.forEach(Q => { path(Q); g.fillStyle = C.wallFill; g.fill(); g.strokeStyle = C.wall; g.lineWidth = 2; g.stroke(); });
+  walls.forEach(drawWall);
+  if (draft){ g.save(); g.setLineDash([4,3]); g.strokeStyle = C.gold; g.strokeRect(Math.min(draft.x0,draft.x1), Math.min(draft.y0,draft.y1), Math.abs(draft.x1-draft.x0), Math.abs(draft.y1-draft.y0)); g.restore(); }
+  g.save(); if (pl.ghostOf.size) g.globalAlpha = 0.55;
+  g.beginPath(); g.arc(pl.x,pl.y,R,0,7); g.fillStyle = pl.flash > 0 ? C.danger : '#0d2a33'; g.fill();
+  g.lineWidth = 2.5; g.strokeStyle = pl.flash > 0 ? C.danger : C.head; g.stroke();
+  g.beginPath(); g.arc(pl.x,pl.y,4,0,7); g.fillStyle = C.head; g.fill(); g.restore();
+  g.font = '13px "Share Tech Mono",monospace'; g.fillStyle = C.danger;
+  pops.forEach(p => { g.globalAlpha = Math.min(1,p.t*2); g.fillText(p.s, p.x-36, p.y); }); g.globalAlpha = 1;
+}
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  t += dt*S.speed; step(dt); draw();
+  document.getElementById('hp').textContent = pl.hp;
+  requestAnimationFrame(frame);
+}
+
+// ---------- inspector (HTML stand-ins for DevKit's DkField / DkSwitch / chips)
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+function stepper(get, set, s, min, max, u){
+  const d = el('div','step'), dec = el('button',null,'−'), out = el('output'), inc = el('button',null,'+');
+  out.textContent = (s < 1 ? (+get()).toFixed(s < 0.1 ? 2 : 1) : get()) + u;
+  const ch = k => { set(+(Math.round(Math.max(min, Math.min(max, get()+k))/s)*s).toFixed(2)); ui(); };
+  dec.onclick = () => ch(-s); inc.onclick = () => ch(s);
+  d.append(dec,out,inc); return d;
+}
+function row(label, node){ const r = el('div','row'); r.append(el('span',null,label), node); return r; }
+const num = (label, o, f, s, min, max, u='') => row(label, stepper(() => o[f], v => o[f] = v, s, min, max, u));
+function chips(label, opts, isOn, pick, id){
+  const d = el('div','chips');
+  opts.forEach(([v,txt]) => { const b = el('button', isOn(v) ? 'on' : '', txt); b.id = id + '-' + v; b.onclick = () => { pick(v); ui(); }; d.append(b); });
+  return label ? row(label, d) : d;
+}
+function prop(key, title, summary, on, toggle, body){
+  const box = el('div', 'prop' + (on ? ' on' : '')), head = el('button','ph');
+  head.id = 'prop-' + key; head.setAttribute('aria-pressed', on);
+  const lbl = el('span'); lbl.append(el('b',null,title), el('small',null, on ? '  ' + summary : '  off'));
+  head.append(lbl, el('span','sw')); head.onclick = () => { toggle(); ui(); };
+  box.append(head);
+  if (on){ const b = el('div','pb'); body(b); box.append(b); }
+  return box;
+}
+function ui(){
+  [...$('tools').querySelectorAll('button')].forEach(b => { b.classList.toggle('on', b.dataset.v === S.tool); b.onclick = () => { S.tool = b.dataset.v; ui(); }; });
+  $('count').textContent = walls.length + ' walls · ' + walls.filter(moves).length + ' moving';
+  const L = $('list'); L.innerHTML = '';
+  walls.forEach((m,i) => { const b = el('button', i === S.sel ? 'on' : ''); b.id = 'w'+i; b.append(el('span',null,m.name.toUpperCase()), el('em',null,tagOf(m))); b.onclick = () => { S.sel = i; ui(); }; L.append(b); });
+  const I = $('insp'); I.innerHTML = '';
+  const m = walls[S.sel];
+  if (!m){ I.append(el('p','note','Draw a wall with the WALL tool.')); return finish(); }
+  I.append(el('div','sec','SHAPE'));
+  I.append(chips('BASE', KINDS.map(k=>[k,k]), v => m.kind === v, v => m.kind = v, 'base'));
+  I.append(num('W', m, 'w', 10, 20, 400), num('H', m, 'h', 10, 20, 400));
+  I.append(el('div','sec','MOTION'));
+  I.append(prop('slide', 'SLIDE', m.slide ? (m.slide.dir==='h'?'↔ ':'↕ ') + m.slide.dist : '', !!m.slide, () => m.slide = m.slide ? null : {dir:'h', dist:100}, b => {
+    b.append(chips('DIR', [['h','↔ ACROSS'],['v','↕ UP-DOWN']], v => m.slide.dir === v, v => m.slide.dir = v, 'dir'));
+    b.append(num('DISTANCE', m.slide, 'dist', 10, 20, 260));
+  }));
+  I.append(prop('spin', 'SPIN', m.spin ? m.spin.step + '° a beat' : '', !!m.spin, () => m.spin = m.spin ? null : {step:90}, b => {
+    b.append(chips('STEP', [[45,'45°'],[90,'90°'],[180,'180°'],[360,'360°']], v => m.spin.step === v, v => m.spin.step = v, 'stepdeg'));
+  }));
+  I.append(prop('morph', 'MORPH', m.morph ? shapesOf(m).map(s => s.kind[0]).join('→') + '→…' : '', !!m.morph, () => m.morph = m.morph ? null : {stops:[{kind:'OCTAGON', w:m.h > m.w ? m.w*2 : m.h*2, h:m.h > m.w ? m.w*2 : m.h*2}]}, b => {
+    b.append(el('p','note', '1 BASE ' + m.kind + ' ' + m.w + '×' + m.h + ' (the shape above)'));
+    m.morph.stops.forEach((s, k) => {
+      const r = el('div'); r.style.cssText = 'display:grid;gap:4px;border-top:1px solid var(--line);padding-top:5px';
+      const top = el('div'); top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px';
+      top.append(el('span','note', (k+2) + ' THEN'), chips(null, KINDS.map(v=>[v,v]), v => s.kind === v, v => s.kind = v, 'stop'+k));
+      r.append(top, num('W', s, 'w', 10, 20, 400), num('H', s, 'h', 10, 20, 400));
+      if (m.morph.stops.length > 1){ const x = el('button',null,'REMOVE STOP'); x.id = 'rm'+k; x.onclick = () => { m.morph.stops.splice(k,1); ui(); }; r.append(x); }
+      b.append(r);
+    });
+    if (m.morph.stops.length < 4){ const add = el('button',null,'+ ADD STOP'); add.id = 'addstop'; add.onclick = () => { m.morph.stops.push({kind:'RECT', w:m.w, h:m.h}); ui(); }; b.append(add); }
+  }));
+  if (moves(m)){
+    I.append(el('div','sec','BEAT'));
+    I.append(num('MOVE', m, 'move', 0.1, 0.2, 6, 's'), num('PAUSE', m, 'pause', 0.1, 0, 5, 's'), num('OFFSET', m, 'offset', 0.1, 0, 5, 's'));
+    I.append(chips('EASE', [['linear','LINEAR'],['smooth','SMOOTH'],['snap','SNAP']], v => m.ease === v, v => m.ease = v, 'ease'));
+    I.append(el('p','note','Each beat: PAUSE, then MOVE one step on every switched-on property. OFFSET shifts this wall against the others.'));
+  }
+  finish();
+}
+function finish(){
+  [...$('cues').children].forEach(b => { b.classList.toggle('on', S[b.dataset.k]); b.onclick = () => { S[b.dataset.k] = !S[b.dataset.k]; ui(); }; });
+  [...$('crush').children].forEach(b => { b.classList.toggle('on', b.dataset.v === S.crush); b.onclick = () => { S.crush = b.dataset.v; pl.ghostOf.clear(); ui(); }; });
+  [...$('time').children].forEach(b => { b.classList.toggle('on', +b.dataset.v === S.speed); b.onclick = () => { S.speed = +b.dataset.v; ui(); }; });
+}
+ui(); draw(); requestAnimationFrame(frame);
+})();
+</script>
