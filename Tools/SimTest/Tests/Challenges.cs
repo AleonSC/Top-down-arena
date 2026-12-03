@@ -292,6 +292,33 @@ static partial class Program
         noPicks();
         hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
 
+        // Mirror Match with a late join: the host's shadow, then one more of the joiner's own, at a solo player's share.
+        g.State = MatchState.Intermission;
+        g.StateTimer = 30f;
+        g.DevOpenPortal(ChallengeKind.Mirror);
+        hostAt = g.PortalPos;
+        Run(s, dt, Challenges.GatherTime + 2f, () => g.InRoom, () => { noPicks(); hold(); });
+        hostAt = inPocketA;
+        Run(s, dt, 3f, () => g.RoomActive, hold);
+        var soloShadows = g.ShadowOf.Values.OrderBy(x => x).ToList();
+        friendAt = g.PortalPos;
+        Run(s, dt, 1.5f, () => g.RoomIn.Count == 2, () => { noPicks(); hold(); });
+        friendAt = inPocketB;
+        Run(s, dt, 0.5f, null, hold);
+        var lateShadows = g.Enemies.Values.Where(e => e.Type == EnemyType.Shadow).ToList();
+        float soloShare = g.BossEquivalentHp(g.Wave) * Challenges.ShadowShare;
+        bool mirrorLate = soloShadows.SequenceEqual(new[] { 1 }) && lateShadows.Count == 2
+            && lateShadows.Select(e => g.ShadowOf[e.Id]).OrderBy(x => x).SequenceEqual(new[] { 1, 2 })
+            && lateShadows.All(e => e.MaxHp < soloShare * 0.9f && e.MaxHp > soloShare * 0.8f)
+            && cg.ShadowOf.Count == 2 && lateShadows.First(e => g.ShadowOf[e.Id] == 2).TargetId == 2;
+        Check(mirrorLate, "Mirror Match: a late join gets a shadow of their own at once, hunting them, at a solo player's share (seen on the client)");
+        foreach (var e in g.Enemies.Values) e.Hp = 0f;
+        Run(s, dt, 2f, () => g.ChallengePhase == RoomPhase.Won, hold);
+        hostAt = g.AltarPos;
+        Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) hold(); });
+        noPicks();
+        hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
+
         // Mirror match: a shadow for each player, hunting its own player, firing; the client knows whose is whose.
         Check(enter(ChallengeKind.Mirror), "Mirror Match: in the room");
         Run(s, dt, 2.5f, () => g.RoomActive, hold);
