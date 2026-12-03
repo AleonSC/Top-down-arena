@@ -57,7 +57,7 @@ static partial class Program
         // Twin Scythes: Dusk close, Dawn wide, turning opposite ways; they cut what they pass, and small bullets.
         g.GrantUpgrade(2, U("Twin Scythes"));
         drive(0.5f);
-        Func<Game, List<Minion>> scythes = gm => gm.Minions.Values.Where(m => m.Owner == 2 && m.Kind == MinionKind.Scythe).ToList();
+        Func<Game, List<Minion>> scythes = gm => gm.Minions.Values.Where(m => m.Owner == 2 && m.Kind == MinionKind.TwinScythe).ToList();
         var rings = scythes(g).Select(m => m.Pos.DistanceTo(hp.Pos)).OrderBy(x => x).ToList();
         int clientScythes = scythes(s[1].Game).Count;
         Console.WriteLine("  twin scythes: {0} round the friend at {1} px (their game sees {2})", rings.Count, string.Join(" and ", rings.Select(x => x.ToString("0"))), clientScythes);
@@ -65,7 +65,7 @@ static partial class Program
             "Twin Scythes: two scythes circle you, one close and one wide (seen on your own game too)");
         var near = dummy(home + new V2(Game.ScytheInner, 0f));
         drive(5f);  // the close one circles about every 2 s
-        float cut = near.MaxHp - near.Hp, each = Kits.Get(MinionKind.Scythe).Damage * hp.Stats.DmgMult;
+        float cut = near.MaxHp - near.Hp, each = Kits.Get(MinionKind.TwinScythe).Damage * hp.Stats.DmgMult;
         var bullet = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, scythes(g)[0].Pos, new V2(0f, 0f), 0f, 3f, 5f, 0, false, 0f });
         drive(0.05f);
         bool bulletCut = !g.Bullets.ContainsKey(bullet.Id);

@@ -18,13 +18,13 @@ namespace Arena
             RoundBackdrop(PathDim);  // (RoundWindows.cs)
             CrtUi.Title(new Rect(0, 22f, W, 56f), "CHOOSE YOUR PATH", 52, CrtStyle.Ink, TextAnchor.MiddleCenter, calm);
             int from = game.ShownStart(game.Wave + 1), to = game.ShownEnd(game.Wave + Paths.Length), boss = to;
-            Ui.Label(new Rect(0, 80f, W, 20f), "Waves " + from + "-" + to + "  ·  the boss after wave " + boss + " is the same either way", 13, Ui.Muted, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(0, 80f, W, 20f), "Waves " + from + "-" + to + "  ·  the boss after wave " + boss + " is the same either way", 13, CrtStyle.Muted, TextAnchor.MiddleCenter);
             if (game.Route.Count > 0)
             {
                 string route = "Route so far:  ";
                 for (int i = 0; i < game.Route.Count; i++)
                     route += (i > 0 ? "  >  " : "") + Game.PathName(game.Route[i]);
-                Ui.Label(new Rect(0, 98f, W, 18f), route, 11, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(0, 98f, W, 18f), route, 11, CrtStyle.Muted, TextAnchor.MiddleCenter);
             }
             float cw = 550f, ch = 452f, gap = 60f, y = 118f;
             for (int i = 0; i < 2; i++)
@@ -38,7 +38,7 @@ namespace Arena
             if (session.IsHost && DkKey(new Rect(W / 2f - 250f, by, 500f, 34f), "NO PATH  ·  STAY ON THE PLAIN ARENA", false, calm, size: 22, rawSize: true))
                 game.ChoosePath(2);
             string waitText = session.IsHost ? "You're the host: pick the path for everyone" : "Waiting for " + HostName() + " to pick the path (or no path)";
-            Ui.Label(new Rect(0, by + 40f, W, 22f), waitText, 14, session.IsHost ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(0, by + 40f, W, 22f), waitText, 14, session.IsHost ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleCenter, true);
         }
 
         /// One path as a blue CRT tube (look A of Docs/Mockups/crt-path-select.html): its live floor, name and skulls, rules, bonus and prize.
@@ -83,7 +83,7 @@ namespace Arena
             float x = r.x + 22f, w = r.width - 44f, y = stage.yMax + 10f;
             CrtUi.Title(new Rect(x, y, w - 90f, 46f), d.Name.ToUpperInvariant(), 44, ink, TextAnchor.MiddleLeft, calm);
             for (int k = 0; k < 3; k++)  // danger: 1-3 skulls
-                Ui.Icon(new Rect(r.xMax - 22f - (3 - k) * 28f, y + 11f, 24f, 24f), PixelArt.Get("ui_skull"), k < d.Danger ? new Color(1f, 0.45f, 0.5f) : new Color(1f, 1f, 1f, 0.15f));
+                Ui.Icon(new Rect(r.xMax - 22f - (3 - k) * 28f, y + 11f, 24f, 24f), PixelArt.Get("ui_skull"), k < d.Danger ? CrtStyle.Blocked : new Color(1f, 1f, 1f, 0.15f));
             y += 48f;
             Ui.Label(new Rect(x, y, w, 18f), d.Kind.ToUpperInvariant() + "  ·  " + d.Blurb.ToUpperInvariant(), 11, dim, TextAnchor.MiddleLeft, true);
             y += 24f;
@@ -94,7 +94,7 @@ namespace Arena
             }
             y += 8f;
             Ui.Label(new Rect(x, y, 130f, 24f), "WHILE ON IT", 10, dim, TextAnchor.MiddleLeft, true);
-            HudCrt(new Rect(x + 140f, y, w - 140f, 24f), Paths.BonusText(d.Danger), 22, d.Danger > 1 ? Ui.Good : dim);
+            HudCrt(new Rect(x + 140f, y, w - 140f, 24f), Paths.BonusText(d.Danger), 22, d.Danger > 1 ? CrtStyle.Good : dim);
             y += 26f;
             Ui.Label(new Rect(x, y, 130f, 24f), "PRIZE", 10, dim, TextAnchor.MiddleLeft, true);
             HudCrt(new Rect(x + 140f, y, w - 140f, 24f), Paths.PrizeText(d) + " before the boss", 22, CrtStyle.Gold);

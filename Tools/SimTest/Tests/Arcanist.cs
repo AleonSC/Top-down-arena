@@ -68,7 +68,7 @@ static partial class Program
         make(EnemyType.Grunt, new V2(1500f, 880f));
         var target = make(EnemyType.Grunt, aim);
         step(0.6f);
-        var blades = g.Minions.Values.Where(m => m.Owner == 1 && m.Kind == MinionKind.ArcBlade).ToList();
+        var blades = g.Minions.Values.Where(m => m.Owner == 1 && m.Kind == MinionKind.DancingBlade).ToList();
         Check(blades.Count == 3 && blades.All(b => !b.Sent), "three Dancing Blades wait behind you");
         float hp0 = target.Hp;
         fire = true; step(0.05f); fire = false;
@@ -146,10 +146,10 @@ static partial class Program
         Check(me.Slots[0].Charges == 1 && !me.CrushOn, "Telekinetic Crush is ready with a full meter");
         hostAbility.Invoke(g, new object[] { 1, 0, aim, false });
         step(0.4f);
-        var grip = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.ArcCrush && z.Owner == 1);
+        var grip = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.TelekineticCrush && z.Owner == 1);
         Check(me.CrushOn && grip != null && g.CrushHolding(me) == 2, "pressed, a grip opens at the cursor and lifts the two grunts in it");
         Check(me.CrushMeter < 0.95f && me.CrushMeter > 0.8f, "the meter drains while it's open (" + me.CrushMeter.ToString("0.00") + ")");
-        Check(client.Game.Players[1].CrushOn && client.Game.Zones.Values.Any(z => z.Kind == ZoneKind.ArcCrush), "the client sees the grip");
+        Check(client.Game.Players[1].CrushOn && client.Game.Zones.Values.Any(z => z.Kind == ZoneKind.TelekineticCrush), "the client sees the grip");
         aim = new V2(800f, 300f);
         step(0.8f);
         Check(grip.Pos.DistanceTo(aim) < 30f && a1.Pos.CloserThan(grip.Pos, grip.Radius) && a2.Pos.CloserThan(grip.Pos, grip.Radius),
@@ -227,8 +227,8 @@ static partial class Program
             }
         };
         tstep(0.6f);
-        var shards = g.Minions.Values.Where(m => m.Owner == 2 && m.Kind == MinionKind.ArcShard).ToList();
-        Check(shards.Count == 4 && client.Game.Minions.Values.Count(m => m.Kind == MinionKind.ArcShard) == 4, "four Orbit Shards circle the Tank (and the client sees them)");
+        var shards = g.Minions.Values.Where(m => m.Owner == 2 && m.Kind == MinionKind.OrbitShard).ToList();
+        Check(shards.Count == 4 && client.Game.Minions.Values.Count(m => m.Kind == MinionKind.OrbitShard) == 4, "four Orbit Shards circle the Tank (and the client sees them)");
         var cut = enemyShot(shards[0].Pos + new V2(0f, -1f), new V2(0f, 10f));
         tstep(0.05f);
         Check(!g.Bullets.ContainsKey(cut.Id), "an orbiting shard cuts a small shot");
@@ -264,8 +264,8 @@ static partial class Program
         hostDash.Invoke(g, new object[] { 2, 53, aim });
         Check(!tank.ShardGuard, "a tap of Alt is no guard");
         tstep(0.3f);
-        var tankShards = g.Minions.Values.Where(m => m.Owner == 2 && m.Kind == MinionKind.ArcShard).ToList();
-        Check(tankShards.All(m => m.Wind == 0.8f) && client.Game.Minions.Values.Where(m => m.Kind == MinionKind.ArcShard && m.Owner == 2).All(m => m.Wind == 0.8f),
+        var tankShards = g.Minions.Values.Where(m => m.Owner == 2 && m.Kind == MinionKind.OrbitShard).ToList();
+        Check(tankShards.All(m => m.Wind == 0.8f) && client.Game.Minions.Values.Where(m => m.Kind == MinionKind.OrbitShard && m.Owner == 2).All(m => m.Wind == 0.8f),
             "it forms Prism Lance: every shard in one spear (the client sees it)");
         tstep(0.3f);
         Check(onLine.Hp <= 500f - Game.PrismDmg + 0.5f && onLine.Hp > 500f - 2f * Game.PrismDmg && behind.Hp == 500f,
@@ -282,7 +282,7 @@ static partial class Program
         g.Enemies.Clear();
         tstep(1f);
         tank.AimAt = tankPos + new V2(300f, 0f);
-        typeof(Game).GetMethod("SendArcane", flags).Invoke(g, new object[] { tank, MinionKind.ArcShard, Game.ShardReach });
+        typeof(Game).GetMethod("SendArcane", flags).Invoke(g, new object[] { tank, MinionKind.OrbitShard, Game.ShardReach });
         var flung = tankShards.FirstOrDefault(m => m.Sent);
         V2 turn = default;
         float bow = 0f;

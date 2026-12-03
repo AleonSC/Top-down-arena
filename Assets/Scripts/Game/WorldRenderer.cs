@@ -1047,7 +1047,7 @@ namespace Arena
 
         static void SetColor(Rgba c)
         {
-            glCur = new Color(c.R, c.G, c.B, c.A);  // remembered for a held frame's replay (Juice.cs)
+            glCur = c.ToColor().WithAlpha(c.A);  // remembered for a held frame's replay (Juice.cs)
             if (glShadow)  // a Mirror Match's shadow: its player's look in dark violet (ChallengeLook.cs)
                 glCur = ShadowTint(glCur);
             if (glStone > 0f)  // Possess's statue: grey stone (PossessLook.cs)

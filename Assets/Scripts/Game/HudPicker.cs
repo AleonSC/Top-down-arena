@@ -460,23 +460,12 @@ namespace Arena
             Ui.Fill(new Rect(r.xMax - 2f, r.y, 2f, r.height), new Color(60f / 255f, 240f / 255f, 1f, 0.35f));
         }
 
-        /// A small key-like label (the rarity): outlined and faintly lit, inverse video on the picked card.
-        void DrawCrtChip(Rect r, string text, Color c, bool inverse)
-        {
-            Ui.Fill(r, inverse ? c : c.WithAlpha(0.08f));
-            CrtKit.Frame(r, 1f, c);
-            if (inverse)
-                Ui.Label(r, text, 10, CrtStyle.Bg, TextAnchor.MiddleCenter, true);
-            else
-                CrtUi.Text(r, text, 10, c, TextAnchor.MiddleCenter, true, fxReduced);
-        }
-
         /// The outlined, faintly lit square an icon sits in (the icon itself keeps its colours).
         void DrawCrtTile(Rect r, Color c, bool selected)
         {
             if (selected)
                 Ui.Glow(r, c, 0.4f);
-            Ui.Fill(r, new Color(0.01f, 0.02f, 0.05f, 1f));
+            Ui.Fill(r, CrtStyle.DeepShade.WithAlpha(1f));
             Ui.Fill(r, c.WithAlpha(0.07f));
             CrtKit.Frame(r, 2f, c.WithAlpha(selected ? 1f : 0.6f));
         }
@@ -639,7 +628,7 @@ namespace Arena
             string rarity = Upgrades.TagOf(u);
             float rw = 22f + rarity.Length * 7.2f;
             var chipR = new Rect(r.center.x - rw / 2f, r.y + 14f, rw, 20f);
-            DrawCrtChip(chipR, rarity, rc, selected);
+            DkTag(chipR, rarity, rc, 10, selected);
             var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
             DrawCrtTile(tile, rc, selected);  // the icon keeps its own colours
             Ui.Icon(new Rect(tile.center.x - 38f, tile.center.y - 38f, 76f, 76f), PixelArt.ForUpgrade(u));
@@ -655,7 +644,7 @@ namespace Arena
             }
 
             // Name, description (and what mastering a granted ability adds), a note.
-            Color nameLow = selected ? Color.Lerp(rc, Color.white, 0.25f) : new Color(0.78f, 0.83f, 0.94f);
+            Color nameLow = selected ? Color.Lerp(rc, Color.white, 0.25f) : CrtStyle.CardSub;
             CrtUi.Title(new Rect(r.x + 8f, r.y + 148f, r.width - 16f, 36f), u.Name, u.Name.Length > 16 ? 27 : 32, Color.Lerp(nameLow, Color.white, 0.6f), TextAnchor.MiddleCenter, fxReduced);
             string desc = Upgrades.DescFor(u, me.Weapon);
             int ds = desc.Length > 110 ? 12 : 14;
@@ -665,7 +654,7 @@ namespace Arena
                 note = "";  // (the circles say how many you have)
             if (grants)
             {
-                DrawDescAndMastery(new Rect(r.x + 16f, r.y + 188f, r.width - 32f, r.height - 188f - 50f), desc, u.Grants, ds, Ui.Text, true);
+                DrawDescAndMastery(new Rect(r.x + 16f, r.y + 188f, r.width - 32f, r.height - 188f - 50f), desc, u.Grants, ds, CrtStyle.Text, true);
                 note = "";
             }
             else
@@ -697,13 +686,13 @@ namespace Arena
                     }
                     else
                     {
-                        Ui.Fill(c, new Color(0.01f, 0.02f, 0.05f, 1f));
+                        Ui.Fill(c, CrtStyle.DeepShade.WithAlpha(1f));
                         CrtKit.Frame(c, 1f, CrtStyle.Dim.WithAlpha(0.9f));
                     }
                 }
                 if (showParts && !grants)
                     for (int i = 0; i < Math.Min(2, shown.Count); i++)
-                        Ui.Label(new Rect(r.x + 6f, r.yMax - 76f + i * 15f, r.width - 12f, 16f), shown[i], shown[i].Length > 34 ? 11 : 12, dimParts ? new Color(0.45f, 0.85f, 0.52f, ms ? 1f : 0.75f) : new Color(0.5f, 1f, 0.58f), TextAnchor.MiddleCenter, true);
+                        Ui.Label(new Rect(r.x + 6f, r.yMax - 76f + i * 15f, r.width - 12f, 16f), shown[i], shown[i].Length > 34 ? 11 : 12, dimParts ? new Color(0.45f, 0.85f, 0.52f, ms ? 1f : 0.75f) : CrtStyle.Good, TextAnchor.MiddleCenter, true);
             }
             else if (showParts && !grants)
             {
@@ -722,7 +711,7 @@ namespace Arena
             if (selected && ms)
                 DrawBrackets(r, rc);
             if (behind)  // another card is picked: this one steps back
-                Ui.Fill(r, new Color(0.01f, 0.012f, 0.03f, 0.32f));
+                Ui.Fill(r, CrtStyle.FeatherShade.WithAlpha(0.32f));
         }
 
         /// One upgrade card: rarity ribbon, pixel-art icon in a glowing frame, name, description and a note.
@@ -752,11 +741,11 @@ namespace Arena
                 Ui.Icon(new Rect(frame.x + 2f, frame.y + 2f + bob * 0.5f, 48f, 48f), icon);
                 Ui.Label(new Rect(r.x + 74f, r.y + 14f, r.width - 82f, 16f), note, 10, rc, TextAnchor.MiddleLeft, true);
                 CrtUi.Title(new Rect(r.x + 74f, r.y + 28f, r.width - 82f, 36f), u.Name, u.Name.Length > 14 ? 19 : 22, Color.white, TextAnchor.UpperLeft, fxReduced);
-                Ui.Label(new Rect(r.x + 12f, r.y + 74f, r.width - 24f, 52f), Upgrades.DescFor(u, me.Weapon), 11, Ui.Text, TextAnchor.UpperLeft, false, true);
+                Ui.Label(new Rect(r.x + 12f, r.y + 74f, r.width - 24f, 52f), Upgrades.DescFor(u, me.Weapon), 11, CrtStyle.Text, TextAnchor.UpperLeft, false, true);
                 if (selected && pickParts != null)  // (a strip would cover the text on these small cards: one green line instead)
-                    Ui.Label(new Rect(r.x + 10f, r.yMax - 22f, r.width - 20f, 16f), pickParts[0], 10, new Color(0.5f, 1f, 0.58f), TextAnchor.MiddleRight, true);
+                    Ui.Label(new Rect(r.x + 10f, r.yMax - 22f, r.width - 20f, 16f), pickParts[0], 10, CrtStyle.Good, TextAnchor.MiddleRight, true);
                 else
-                    Ui.Label(new Rect(r.x, r.yMax - 22f, r.width - 12f, 16f), selected ? "SELECTED" : "[" + (index + 1) + "]", 11,
+                    Ui.Label(new Rect(r.x, r.yMax - 22f, r.width - 12f, 16f), selected ? "SELECTED" : "PRESS " + (index + 1), 11,
                         selected ? rc : new Color(1, 1, 1, 0.45f), TextAnchor.MiddleRight, true);
                 return;
             }
@@ -764,12 +753,10 @@ namespace Arena
             string rarity = Upgrades.TagOf(u);
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.x + r.width / 2f - rw / 2f, r.y + 12f, rw, 20f);
-            Ui.Pill(ribbon, rc.WithAlpha(0.85f));
-            Ui.Label(ribbon, rarity, 10, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
+            DrawCardRibbon(ribbon, rarity, rc.WithAlpha(0.85f));
             // Icon in a framed, glowing tile.
             var tile = new Rect(r.x + r.width / 2f - 46f, r.y + 42f, 92f, 92f);
-            Ui.Pill(new Rect(tile.x - 4f, tile.y - 4f, tile.width + 8f, tile.height + 8f), rc.WithAlpha(selected ? 0.35f : 0.18f));
-            Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
+            DrawCardTile(tile, rc, selected, 4f);
             Ui.Icon(new Rect(tile.x + 10f, tile.y + 10f + bob, 72f, 72f), icon);
             Ui.Glitch(new Rect(r.x + 10f, r.y + 144f, r.width - 20f, 28f), u.Name, 21, Color.white, TextAnchor.MiddleCenter);
             Ui.Fill(new Rect(r.x + 40f, r.y + 176f, r.width - 80f, 1f), rc.WithAlpha(0.35f));
@@ -779,16 +766,15 @@ namespace Arena
             {
                 // A card that gives an ability also says what mastering it adds (it may take the note's line: the key
                 // chooser below the cards says the same).
-                DrawDescAndMastery(new Rect(r.x + 18f, r.y + 184f, r.width - 36f, r.height - 184f - 36f), desc, u.Grants, ds, Ui.Text, true);
+                DrawDescAndMastery(new Rect(r.x + 18f, r.y + 184f, r.width - 36f, r.height - 184f - 36f), desc, u.Grants, ds, CrtStyle.Text, true);
                 note = "";
             }
             else
-                Ui.Label(new Rect(r.x + 18f, r.y + 184f, r.width - 36f, 66f), desc, ds, Ui.Text, TextAnchor.UpperCenter, false, true);
+                Ui.Label(new Rect(r.x + 18f, r.y + 184f, r.width - 36f, 66f), desc, ds, CrtStyle.Text, TextAnchor.UpperCenter, false, true);
             if (note.Length > 0)
                 Ui.Label(new Rect(r.x, r.yMax - 50f, r.width, 16f), note, 11, new Color(1, 1, 1, 0.55f), TextAnchor.MiddleCenter, true);
             var key = new Rect(r.x + r.width / 2f - 50f, r.yMax - 30f, 100f, 20f);
-            Ui.Pill(key, selected ? rc.WithAlpha(0.85f) : new Color(1f, 1f, 1f, 0.08f));
-            Ui.Label(key, selected ? "SELECTED" : "PRESS " + (index + 1), 10, selected ? new Color(0.06f, 0.06f, 0.1f) : new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter, true);
+            DkKey(key, selected ? "SELECTED" : "PRESS " + (index + 1), selected, fxReduced, size: 10, minSize: 9, rawSize: true, accent: rc, isStatic: true);
         }
 
         /// The small line on a card: where a new ability goes, a role restriction, or how many you have.

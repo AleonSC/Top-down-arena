@@ -241,7 +241,7 @@ namespace Arena
                     float flick = 0.85f + 0.1f * Mathf.Sin(t * 17f + z.Id) + 0.05f * Mathf.Sin(t * 31f + z.Id * 2.3f);
                     AddLight(z.Pos, z.Radius * 1.5f + 90f, FireLightA * flick * fade, FireLight);
                 }
-                else if (z.Kind == ZoneKind.ShockGrenade || z.Kind == ZoneKind.ArcCrush)
+                else if (z.Kind == ZoneKind.ShockGrenade || z.Kind == ZoneKind.TelekineticCrush)
                 {
                     float crackle = 0.7f + 0.3f * Mathf.Abs(Mathf.Sin(t * 23f + z.Id * 1.7f));
                     AddLight(z.Pos, z.Radius * 1.3f + 70f, 0.26f * crackle * fade, StrikeLight);
@@ -393,7 +393,7 @@ namespace Arena
                     if (tr.Kind == TrapKind.Turret && tr.Face.X == 0f && tr.Face.Y == 0f && Near(tr.Pos, TurretShadowR, x0, y0, x1, y1))  // (one set into a wall is in the wall's shadow)
                         s.AddDisc(tr.Pos, TurretShadowR);
             foreach (var z in game.Zones.Values)
-                if (z.Kind == ZoneKind.DeployTurret && Near(z.Pos, TurretShadowR + 4f, x0, y0, x1, y1))
+                if (z.Kind == ZoneKind.DeployableTurret && Near(z.Pos, TurretShadowR + 4f, x0, y0, x1, y1))
                     s.AddDisc(z.Pos, TurretShadowR + 4f);
         }
 

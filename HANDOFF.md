@@ -123,7 +123,7 @@ notes (function names, message flow) are in `Docs/CodeNotes.md`, kept as a refer
   Repaint**, otherwise its buttons steal clicks (see `modal` in `OnGUI`).
 - **Knight melee:** swings are queued (`pendingSwings`) and resolved in `Collide` via a pseudo-bullet
   (`Defs.KnightSlash`) through `OnBulletHit`, so weapon mods apply. The Lance hits a box
-  (`Swing.HalfWidth`, `LanceReach`, `LanceStun`), drawn by `FxKind.Jab`.
+  (`Swing.HalfWidth`; `Lance.LanceJabHalfWidth`, `BreachExtraReach`/`BreachHalfWidth`/`BreachStun`, `HookStun`), drawn by `FxKind.Jab`.
 - **Arena bounds:** players wrap round the edges (`WrapArena`) except while Narrow Pass's walls are up. Use
   `ClampToArena` / `KeepInArena` / `RandomInArena` / `ArenaMin`-`ArenaMax` (instance members, in `Paths.cs`
   and `Game.cs`) rather than `0..Width`, so new code respects the walls. Boss-only code still uses the full
@@ -164,8 +164,8 @@ Markdown summary, an `EnemyDef` draft and the JSON spec, with a "plays like" ene
 
 UI code is built from four small pieces (all CRT look; `Ui.cs` is drawing primitives only):
 
-- **Widgets** (`Game/DevKit.cs`): `DkKey` (button), `DkChoice` (lit while chosen), `DkSwitch`, `DkField`, `DkSub` / `DkPanel` /
-  `DkHud` / `DkBox` (boxes), `DkTitle`, `DkTag`, `DkBar`. Pick a colour with `Ui.Neutral` (phosphor), `Ui.Danger`, `Ui.GoldButton`
+- **Widgets** (`Game/DevKit.cs`): `DkKey` (button), `DkChoice` (lit while chosen), `DkToggle` (ON / OFF, lit with a tick), `DkSwitch` (label + toggle), `DkField`, `DkSub` / `DkPanel` /
+  `DkHud` / `DkBox` (boxes), `DkTitle`, `DkTag`, `DkBar`. Colours come from `CrtStyle` (`Neutral`, `Danger`, `GoldButton`, ...)
   or any colour for an accent.
 - **Layout** (`Game/UiLayout.cs`): `DkStack.Column/Row(area, gap)` with `.Next(size)`, `.Space`, `.Rest()`, and `DkStack.Cells` /
   `Grid` for keys and tiles, so rows reflow when you change a size. `DkWindow(panel, title, sub, onClose)` is the shell of a tool
@@ -195,7 +195,7 @@ A class is mostly two new files plus a line in each registry. Templates: `Docs/C
    `WeaponDef`s (each with `Kit`, `Role`, `Choice` 0-2; `Sound`; `AreaDesc` if its damage lands in an area), its 12
    `AbilityDef`s (1st ability `Choice` 0-2, ultimates `AbilityDef.Ult`; a `Bot` rule each), the fire method (one `case` per
    weapon), the cast method (one `case` per ability, ultimates included, returning true) and a tick if it needs one.
-   Extra-projectile, Barrage and Homing texts: `ExtraDesc`, `BarrageDesc`, `HomingDesc` on the weapon. A weapon with an Alt
+   Extra-projectile and Barrage texts: `ExtraDesc`, `BarrageDesc` on the weapon. A weapon with an Alt
    gets a smart-bot rule: `BotAlt = <Weapon>BotAlt` on its `WeaponDef` (a static method beside the weapon's code, e.g.
    `LanceBotAlt` in `Lance.cs`; `BotAltHold = true` if the Alt is held, not tapped).
    Unusual weapon ranges (charge, beam, boomerang) get a `Range` on the `WeaponDef` (read by `WeaponRange`, `Weapons.cs`);

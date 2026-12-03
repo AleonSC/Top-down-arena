@@ -111,7 +111,7 @@ namespace Arena
         {
             bool ready = me.RiotT <= 0f;
             float fill = ready ? 1f : 1f - me.RiotT / Perks.RiotRecharge;
-            var steel = new Color(PlateSteel.R, PlateSteel.G, PlateSteel.B);
+            var steel = PlateSteel.ToColor();
             DkHud(r, ready ? steel : (Color?)null);
             var tile = new Rect(r.x + 6f, r.y + 6f, 26f, 26f);
             Ui.Fill(tile, new Color(0.04f, 0.05f, 0.1f, 0.9f));
@@ -119,7 +119,7 @@ namespace Arena
             Ui.Rim(tile, steel, ready ? 0.9f : 0.3f);
             Ui.Icon(new Rect(tile.x + 4f, tile.y + 4f, 18f, 18f), PixelArt.Get("perk_riot"), ready ? 1f : 0.55f);
             Ui.Label(new Rect(r.x + 38f, r.y + 4f, r.width - 42f, 15f), "Riot Gear", 11, Color.white, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(r.x + 38f, r.y + 19f, r.width - 42f, 15f), ready ? "READY" : Mathf.CeilToInt(me.RiotT) + " s", 11, ready ? steel : Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(r.x + 38f, r.y + 19f, r.width - 42f, 15f), ready ? "READY" : Mathf.CeilToInt(me.RiotT) + " s", 11, ready ? steel : CrtStyle.Muted, TextAnchor.MiddleLeft, true);
         }
     }
 }

@@ -258,20 +258,20 @@ namespace Arena
                     {
                         float x = g0.X + (i + 0.5f) * cellPx;
                         string s = ((char)('A' + (i - i0) % 26)).ToString();
-                        Ui.Label(new Rect(x - 12f, oy + MapFullTop + 2f, 24f, 14f), s, 9, new Color(ink.r, ink.g, ink.b, 0.55f * la), TextAnchor.MiddleCenter, true);
+                        Ui.Label(new Rect(x - 12f, oy + MapFullTop + 2f, 24f, 14f), s, 9, ink.WithAlpha(0.55f * la), TextAnchor.MiddleCenter, true);
                     }
                     int j0 = Mathf.CeilToInt((oy + MapFullTop + 16f - g0.Y) / cellPx - 0.5f);
                     for (int j = j0; g0.Y + (j + 0.5f) * cellPx < oy + mh - MapFullFoot; j++)
-                        Ui.Label(new Rect(ox + 4f, g0.Y + (j + 0.5f) * cellPx - 7f, 20f, 14f), (j - j0 + 1).ToString(), 9, new Color(ink.r, ink.g, ink.b, 0.55f * la), TextAnchor.MiddleCenter, true);
+                        Ui.Label(new Rect(ox + 4f, g0.Y + (j + 0.5f) * cellPx - 7f, 20f, 14f), (j - j0 + 1).ToString(), 9, ink.WithAlpha(0.55f * la), TextAnchor.MiddleCenter, true);
                 }
                 return;
             }
             var bi = BlueprintInk.ToColor();
             float lift = MapFullness(g) > 0.7f ? MapFullFoot + 6f : 0f, bw = 84f, bh = 22f, bx = ox + mw - bw - lift / 4f, by = oy + mh - bh - lift;
             Ui.Label(new Rect(bx + 4f, by, bw - 8f, bh / 2f), "SHEET " + wave.ToString("00") + "  ·  ARENA", 8, bi, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(bx + 4f, by + bh / 2f, bw - 8f, bh / 2f), "SCALE 1:" + Mathf.RoundToInt(1f / g.K), 8, new Color(bi.r, bi.g, bi.b, 0.7f), TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(bx + 4f, by + bh / 2f, bw - 8f, bh / 2f), "SCALE 1:" + Mathf.RoundToInt(1f / g.K), 8, bi.WithAlpha(0.7f), TextAnchor.MiddleLeft, true);
             if (cellPx >= 8f)
-                Ui.Label(new Rect(ox + 8f + cellPx + 3f, oy + mh - 16f - lift, 50f, 14f), "1 CELL", 8, new Color(bi.r, bi.g, bi.b, 0.8f), TextAnchor.MiddleLeft, true);
+                Ui.Label(new Rect(ox + 8f + cellPx + 3f, oy + mh - 16f - lift, 50f, 14f), "1 CELL", 8, bi.WithAlpha(0.8f), TextAnchor.MiddleLeft, true);
         }
     }
 }

@@ -1,5 +1,7 @@
 # Enemy readability: telling what an enemy does at a glance
 
+Status: **all four changes built**: job markers (`Game/JobMarkerLook.cs`), stronger telegraphs, fewer types per wave (`Game.KindCap`), name tags and the new-enemy chips (`Game/EnemyTagLook.cs`, `Game/NewEnemyChips.cs`).
+
 Feedback from two recorded runs (v191 before / v194 after the wave recipe): "it kinda feels hard to differentiate what
 enemies even do sometimes". The recipe (`EnemyRoles.md`) gave every enemy a job, but the player can't see the job.
 Four changes, in the order they should land. Mockup: `Docs/Mockups/enemy-readability.html`.

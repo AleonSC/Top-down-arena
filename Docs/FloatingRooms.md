@@ -56,7 +56,7 @@ you have to build to). It builds on [`ExpandingArena.md`](ExpandingArena.md) and
   counts bought rooms only.
 - Sealed rooms add no crowd (`ExpansionScale`), no spawns (`SpawnWeight` 0, also for shop, Black Market and Gatekeeper rooms), no cover; a floating shop is a shop room
   (`HasShopRoom`) once opened. The arena floor draws a ring and a mark (coin, plus, diamond) that breathes while sealed; the minimap and the draw
-  screen show them as ghosts with their names. Previews: `EXPANDFLOAT=1` with `EXPANDMAP` or `EXPANDVOTE`.
+  screen show them as ghosts with their names. Previews: `EXPANDMAP` or `EXPANDVOTE`; a node: `EXPANDNODE=kind:x,y[:spent]` (kind chest, relic or shrine) (the old `EXPANDFLOAT` flag is gone).
 - Tests (suite `expand`): determinism, clearance and caps over 80 seeds, sealed rooms have no doors, a lone touch is refused, a connecting hallway opens a room,
   a boss cycle places a shop and the Gatekeeper on both screens with no crowd and no spawns.
 

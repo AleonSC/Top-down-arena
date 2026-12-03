@@ -40,7 +40,7 @@ namespace Arena
             int n = ErrorLog.Errors;
             bool fresh = ErrorLog.Unseen > 0 && devSheet != 8;
             string text = n > 0 ? "ERRORS " + (n > 999 ? "999+" : n.ToString()) : "ERRORS";
-            if (DkKey(r, text, fresh ? CrtStyle.Danger : Ui.Neutral, devSheet == 8, 13))
+            if (DkToolKey(r, text, devSheet == 8, 13, fresh, null))
                 devSheet = devSheet == 8 ? 0 : 8;
         }
 
@@ -61,15 +61,15 @@ namespace Arena
                 }
             float bx = body.xMax;
             Func<float, Rect> key = kw => { bx -= kw; var k = new Rect(bx, body.y, kw, 30f); bx -= 6f; return k; };
-            if (DkKey(key(80f), "CLEAR", CrtStyle.Danger, false, 12))
+            if (DkDangerKey(key(80f), "CLEAR", false, 12))
             {
                 ErrorLog.Clear();
                 errOpen = null;
                 errNote = "Cleared.";
             }
-            if (DkKey(key(80f), "SAVE", Ui.Neutral, false, 12))
+            if (DkKey(key(80f), "SAVE", false, 12))
                 SaveErrorLog(list);
-            if (DkKey(key(104f), "COPY ALL", Ui.Neutral, false, 12))
+            if (DkKey(key(104f), "COPY ALL", false, 12))
             {
                 GUIUtility.systemCopyBuffer = ErrorLog.Text(list);
                 errNote = list.Count + " entries copied.";
@@ -129,7 +129,7 @@ namespace Arena
                     {
                         var txt = new Rect(rr.x + 14f, head.yMax + 2f, rr.width - 28f, openH - 46f);
                         Ui.Label(txt, openText, 11, CrtStyle.Ink, TextAnchor.UpperLeft, false, true);
-                        if (DkKey(new Rect(rr.xMax - 90f, rr.yMax - 34f, 80f, 26f), "COPY", Ui.Neutral, false, 11))
+                        if (DkKey(new Rect(rr.xMax - 90f, rr.yMax - 34f, 80f, 26f), "COPY", false, 11))
                         {
                             GUIUtility.systemCopyBuffer = ErrorLog.Text(new[] { en });
                             errNote = "Copied.";

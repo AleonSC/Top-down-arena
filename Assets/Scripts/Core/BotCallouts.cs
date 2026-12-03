@@ -28,7 +28,7 @@ namespace Arena
                 case Callout.NeedHeal: return "Need heal!";
                 case Callout.Down: return "I'm down!";
                 case Callout.Reviving: return "Getting " + name + " up";
-                case Callout.UltReady: return "Ult ready";
+                case Callout.UltReady: return "Ultimate ready";
                 case Callout.BossPhase: return "Phase change, get ready";
                 case Callout.BossOpen: return "It's open, burn it!";
             }

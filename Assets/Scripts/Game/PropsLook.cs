@@ -689,7 +689,7 @@ namespace Arena
                 desc = Expansion.CardBlurb(card) + (held >= Expansion.HandMax ? "  Your hand is full (" + held + " / " + Expansion.HandMax + "): play or drop a card first." : "  Goes in your hand (" + held + " / " + Expansion.HandMax + ").");
             }
             Ui.Label(new Rect(r.x + 10f, r.y + 104f, r.width - 20f, 24f), name, 18, Color.white, TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(r.x + 16f, r.y + 132f, r.width - 32f, 62f), desc, desc.Length > 120 ? 11 : 12, Ui.Text, TextAnchor.UpperCenter, false, true);
+            Ui.Label(new Rect(r.x + 16f, r.y + 132f, r.width - 32f, 62f), desc, desc.Length > 120 ? 11 : 12, CrtStyle.Text, TextAnchor.UpperCenter, false, true);
             // The two keys.
             var take = new Rect(r.x + 16f, r.yMax - 36f, r.width / 2f - 22f, 26f);
             var drop = new Rect(r.x + r.width / 2f + 6f, r.yMax - 36f, r.width / 2f - 22f, 26f);

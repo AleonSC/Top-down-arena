@@ -104,13 +104,13 @@ namespace Arena
                     int half = cap ? 2 : 1;
                     var old = new List<int>();  // a new wall replaces the caster's old one
                     foreach (var m in Minions.Values)
-                        if (m.Kind == MinionKind.Wall && m.Owner == p.Id)
+                        if (m.Kind == MinionKind.BasaltGolem && m.Owner == p.Id)
                             old.Add(m.Id);
                     foreach (int oldId in old)
                         Minions.Remove(oldId);
                     for (int i = -half; i <= half; i++)
                     {
-                        var g = SpawnMinion(MinionKind.Wall, p, p.Pos + fwd * GolemWallAhead + side * (i * GolemWallGap), -1f);  // -1: no timer, it stands until broken
+                        var g = SpawnMinion(MinionKind.BasaltGolem, p, p.Pos + fwd * GolemWallAhead + side * (i * GolemWallGap), -1f);  // -1: no timer, it stands until broken
                         g.BlockHp *= s.GolemHpMult;  // Basalt Hide
                         g.MaxHp = g.BlockHp;         // (its health bar reads against this)
                     }
@@ -250,15 +250,15 @@ namespace Arena
             switch (k)
             {
                 case MinionKind.Golem: return Sfx.GolemRise;
-                case MinionKind.Guard: return Sfx.GuardRise;
+                case MinionKind.SkeletonGuard: return Sfx.GuardRise;
                 case MinionKind.Bear: return Sfx.BearRise;
                 case MinionKind.Wyvern: return Sfx.WyvernRise;
                 case MinionKind.Sprite: return Sfx.SpriteRise;
                 case MinionKind.Treant: return Sfx.TreantRise;
                 case MinionKind.Wisp: return Sfx.WispRise;
                 case MinionKind.Imp: return Sfx.ImpRise;
-                case MinionKind.ArcShard: return Sfx.ShardRise;
-                case MinionKind.ArcBlade: return Sfx.BladeRise;
+                case MinionKind.OrbitShard: return Sfx.ShardRise;
+                case MinionKind.DancingBlade: return Sfx.BladeRise;
                 case MinionKind.Nimbus: return Sfx.NimbusRise;
                 case MinionKind.BumbleBot: return Sfx.BumbleRise;
                 case MinionKind.LightOrb: return Sfx.LightOrbRise;
@@ -411,7 +411,7 @@ namespace Arena
                     TickCalling(m, owner, dt, speed, dmg);  // Callings.cs
                     continue;
                 }
-                if (m.Kind == MinionKind.Guard)
+                if (m.Kind == MinionKind.SkeletonGuard)
                 {
                     TickSkeleton(m, owner, dt, speed, dmg);  // the Bone Guard's skeletons and Colossus (BoneGuard.cs)
                     continue;
@@ -492,7 +492,7 @@ namespace Arena
                     m.Pos = ClampToArena(m.Pos, d.Radius);
                     continue;
                 }
-                if (m.Kind == MinionKind.Scythe)
+                if (m.Kind == MinionKind.TwinScythe)
                 {
                     MoveScythe(m, owner, dt);  // ReaperLoot.cs
                     continue;
@@ -504,7 +504,7 @@ namespace Arena
                     m.Pos = ClampToArena(m.Pos, d.Radius);
                     continue;
                 }
-                if ((m.Kind == MinionKind.ArcShard || m.Kind == MinionKind.ArcBlade) && m.Companion)
+                if ((m.Kind == MinionKind.OrbitShard || m.Kind == MinionKind.DancingBlade) && m.Companion)
                 {
                     MoveArcane(m, owner, dt);  // the Arcanist's Orbit Shards and Dancing Blades (Arcanist.cs)
                     m.Pos = ClampToArena(m.Pos, d.Radius);
@@ -731,7 +731,7 @@ namespace Arena
                 if (m.Kind == MinionKind.ClotCrystal ? !ClotCatches(m, b)  // a crystal jerks onto shots, so it eats what it touches, not just what flies in (ClotCrystals.cs)
                     : m.Def.BlockRadius <= 0f || m.StaggerT > 0f || m.BlockHp <= 0f || (IsTitanLike(m.Kind) && !TitanBlocking(m)) || !Enters(b, m.Pos, m.Def.BlockRadius * m.Scale))
                     continue;
-                m.BlockHp -= m.Kind == MinionKind.CloneWall || m.Kind == MinionKind.Clone || m.Kind == MinionKind.Wall || m.Kind == MinionKind.VectorBlock || m.Kind == MinionKind.BloodImp || m.Kind == MinionKind.BroodQueen || m.Kind == MinionKind.ClotCrystal ? b.Dmg * EnemyDamageScale(Wave) : BlockerWear(b);  // a wall clone or a golem wears from every shot, not just a boss's
+                m.BlockHp -= m.Kind == MinionKind.ShadowCloneWall || m.Kind == MinionKind.ShadowClone || m.Kind == MinionKind.BasaltGolem || m.Kind == MinionKind.VectorBlock || m.Kind == MinionKind.BloodImp || m.Kind == MinionKind.BroodQueen || m.Kind == MinionKind.ClotCrystal ? b.Dmg * EnemyDamageScale(Wave) : BlockerWear(b);  // a wall clone or a golem wears from every shot, not just a boss's
                 if (m.BlockHp <= 0f)
                 {
                     if (m.Companion)
@@ -741,7 +741,7 @@ namespace Arena
                     if (m.Kind == MinionKind.ClotCrystal)
                         ClotShatter(m);  // ClotCrystals.cs
                     else
-                        BroadcastFx(FxKind.Boom, m.Pos, m.Def.Color, m.Def.BlockRadius * m.Scale, 0.3f, m.Kind == MinionKind.Wall ? Sfx.GolemWallCrumble : Sfx.Hit);  // (a Golem Wall golem crumbles)
+                        BroadcastFx(FxKind.Boom, m.Pos, m.Def.Color, m.Def.BlockRadius * m.Scale, 0.3f, m.Kind == MinionKind.BasaltGolem ? Sfx.GolemWallCrumble : Sfx.Hit);  // (a Golem Wall golem crumbles)
                 }
                 return true;
             }
@@ -883,7 +883,7 @@ namespace Arena
                     SanctumPulse(z, dt);  // Sanctum.cs
                 if (z.Kind == ZoneKind.HallowedBlade)
                     HallowedPulse(z, dt);  // HallowedBlade.cs
-                if (z.Kind == ZoneKind.Grove)
+                if (z.Kind == ZoneKind.WorldTree)
                     WorldTreeWave(z, dt);  // WorldTree.cs
                 if (z.Kind == ZoneKind.BloodPool && !z.Congealed && z.Duration - z.T >= PoolCongeal)
                     CongealPool(z);  // Hemomancer.cs
@@ -927,7 +927,7 @@ namespace Arena
                     TickBallista(z, dt);  // Ballista.cs
                     continue;  // (its own tick: nothing below applies)
                 }
-                if (z.Kind == ZoneKind.DeployTurret)
+                if (z.Kind == ZoneKind.DeployableTurret)
                 {
                     TickDeployTurret(z, dt);  // DeployableTurret.cs
                     continue;  // (not a circle: nothing below applies)
@@ -949,7 +949,7 @@ namespace Arena
                     TickHoneyRaid(z, dt);  // HoneyRaid.cs
                     continue;  // (its own tick: nothing below applies)
                 }
-                if (z.Kind == ZoneKind.Tusker)
+                if (z.Kind == ZoneKind.TidalTusker)
                 {
                     TickTusker(z, dt);  // TidalTusker.cs
                     continue;  // (its own tick: nothing below applies)
@@ -959,7 +959,7 @@ namespace Arena
                     TickBroodWeb(z);  // BroodQueen.cs
                     continue;  // (its own tick: nothing below applies)
                 }
-                if (z.Kind == ZoneKind.Mammoth)
+                if (z.Kind == ZoneKind.MammothFall)
                 {
                     TickMammoth(z, dt);  // MammothFall.cs
                     continue;  // (its own tick: nothing below applies)
@@ -974,7 +974,7 @@ namespace Arena
                     TickLandShark(z);  // LandShark.cs
                     continue;  // (its own tick: nothing below applies)
                 }
-                if (z.Kind == ZoneKind.Phalanx)
+                if (z.Kind == ZoneKind.BonePhalanx)
                 {
                     TickPhalanx(z, dt);  // BonePhalanx.cs
                     continue;  // (not a circle: nothing below applies)
@@ -1018,9 +1018,9 @@ namespace Arena
             RememberGustSteps();  // GustGate.cs: where everyone stood, for next tick's crossing test
             foreach (var z in expired)
             {
-                if (z.Kind == ZoneKind.DeployTurret)
+                if (z.Kind == ZoneKind.DeployableTurret)
                     TurretBlow(z);  // the overheat blast (DeployableTurret.cs)
-                if (z.Kind == ZoneKind.Ward)
+                if (z.Kind == ZoneKind.SpiritWard)
                     WardEnds(z);  // Ninja.cs
                 LateZoneEnds(z);  // the last six bosses' legendaries (LateLoot.cs)
                 if (z.Def.BlastDamage > 0f)  // the meteor lands
@@ -1034,7 +1034,7 @@ namespace Arena
                     if (z.Kind == ZoneKind.Meteor)
                         BroadcastFx(FxKind.Meteor, z.Pos, z.Def.Color, z.Radius, 2.8f, Sfx.MeteorImpact);  // flash, ring, sparks and a scorch mark (ElementalistLooks.cs)
                     else
-                        BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius, 0.5f, z.Kind == ZoneKind.HolySword ? Sfx.HallowedBladeLand : Sfx.BigExplode);  // (Hallowed Blade's sword lands)
+                        BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius, 0.5f, z.Kind == ZoneKind.HallowedBladeFall ? Sfx.HallowedBladeLand : Sfx.BigExplode);  // (Hallowed Blade's sword lands)
                     Player caster;
                     if (z.Consecrates && Players.TryGetValue(z.Owner, out caster))
                     {

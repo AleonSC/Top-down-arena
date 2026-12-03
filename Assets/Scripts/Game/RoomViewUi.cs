@@ -38,26 +38,26 @@ namespace Arena
 
             var col = DkStack.Column(new Rect(body.x, body.y, 210f, body.height), 3f);
             for (int i = 0; i < 9; i++)
-                if (DkChoice(col.Next(26f), Expansion.PieceShapeName((PieceShape)i) + "  (" + Expansion.PieceShapeCells((PieceShape)i) + ")", i == cedShape, Ui.Primary) && i != cedShape)
+                if (DkChoice(col.Next(26f), Expansion.PieceShapeName((PieceShape)i) + "  (" + Expansion.PieceShapeCells((PieceShape)i) + ")", i == cedShape, null) && i != cedShape)
                 {
                     cedShape = i;
                     cedOrient = 0;
                 }
             col.Space(8f);
             var tr = DkStack.Cells(col.Next(28f), 2, 4f);
-            if (DkKey(tr[0], "TURN " + (cedOrient + 1) + "/" + orients.Count, Ui.Neutral, false, 11))
+            if (DkKey(tr[0], "TURN " + (cedOrient + 1) + "/" + orients.Count, false, 11))
                 cedOrient = (cedOrient + 1) % orients.Count;
-            if (DkKey(tr[1], "SHUFFLE", Ui.Neutral, false, 11))
+            if (DkKey(tr[1], "SHUFFLE", false, 11))
             {
                 cedPosX = UnityEngine.Random.Range(-40, 40);
                 cedPosY = UnityEngine.Random.Range(-40, 40);
             }
             var mv = DkStack.Cells(col.Next(28f), 4, 3f);
-            if (DkKey(mv[0], "<", Ui.Neutral, false, 12)) cedPosX--;
-            if (DkKey(mv[1], ">", Ui.Neutral, false, 12)) cedPosX++;
-            if (DkKey(mv[2], "^", Ui.Neutral, false, 12)) cedPosY--;
-            if (DkKey(mv[3], "v", Ui.Neutral, false, 12)) cedPosY++;
-            Ui.Label(col.Next(18f), "lattice cell " + cedPosX + ", " + cedPosY, 10, Ui.Muted);
+            if (DkKey(mv[0], "<", false, 12)) cedPosX--;
+            if (DkKey(mv[1], ">", false, 12)) cedPosX++;
+            if (DkKey(mv[2], "^", false, 12)) cedPosY--;
+            if (DkKey(mv[3], "v", false, 12)) cedPosY++;
+            Ui.Label(col.Next(18f), "lattice cell " + cedPosX + ", " + cedPosY, 10, CrtStyle.Muted);
             int hereKey = ((cedShape * 31 + cedOrient) * 977 + cedPosX) * 977 + cedPosY;
             if (cedHereName.Length > 0 && cedHereKey != hereKey && cedHereKey != 0)
                 cedHereName = "";
@@ -76,7 +76,7 @@ namespace Arena
             }
             var plans = CellLayouts.PlansOfCells(keys);
 
-            if (DkKey(col.Next(32f), "TEST THIS SHAPE", CrtStyle.Head, false, 12))
+            if (DkTintKey(col.Next(32f), "TEST THIS SHAPE", CrtStyle.Head, false, 12))
             {
                 CedApplyAll();
                 var arr = new CellLayouts.CellPlan[cells.Length];
@@ -104,7 +104,7 @@ namespace Arena
             {
                 var r = new Rect(origin.x + cells[i][0] * cs, origin.y + cells[i][1] * cs, cs, cs);
                 var plan = plans[keyOf[i]];
-                Ui.Fill(r, new Color(0.02f, 0.04f, 0.09f, 1f));
+                Ui.Fill(r, CrtStyle.PanelShade.WithAlpha(1f));
                 CedDrawTurned(r, CellLayouts.TurnedOf(plan));
                 CrtKit.Frame(r, 1f, CrtStyle.Ink.WithAlpha(0.25f));
                 bool hover = r.Contains(e.mousePosition);

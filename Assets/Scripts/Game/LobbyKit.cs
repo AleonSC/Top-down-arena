@@ -236,7 +236,7 @@ namespace Arena
 
         // --- The role wash: the big boxes' gradient in the picked role's colour -------------------------------------------------
 
-        static Color washCol = new Color(0.36f, 0.64f, 1f);
+        static Color washCol = CrtStyle.Corner;
         static float washAt = -10f;
         static int washFrame = -1;
 
@@ -278,7 +278,7 @@ namespace Arena
         {
             if (Event.current.type != EventType.Repaint)
                 return;
-            Color d0 = CrtStyle.Surface(new Color(0.031f, 0.063f, 0.157f)), d1 = CrtStyle.Surface(new Color(0.0196f, 0.039f, 0.110f)), d2 = CrtStyle.Surface(new Color(0.0157f, 0.031f, 0.082f));
+            Color d0 = CrtStyle.Surface(CrtStyle.PanelShade), d1 = CrtStyle.Surface(CrtStyle.PanelShade), d2 = CrtStyle.Surface(CrtStyle.DeepShade);
             Color c0 = Mix(rc, 0.11f, d0), c1 = Mix(rc, 0.03f, d1), c2 = d2;
             // 165 degrees: t runs down and a little to the right. Strips take t along the left edge; the ramp below darkens toward the right.
             const float sin = 0.2588f, cos = 0.9659f;
@@ -315,7 +315,7 @@ namespace Arena
             bool hover = r.Contains(Event.current.mousePosition);
             if (Event.current.type == EventType.Repaint)
             {
-                Color d0 = CrtStyle.Surface(new Color(0.031f, 0.063f, 0.157f));
+                Color d0 = CrtStyle.Surface(CrtStyle.PanelShade);
                 var washCol = RoleCol;
                 Color fill = on ? Mix(washCol, 0.24f, d0) : Mix(washCol, hover ? 0.10f : 0.05f, d0);
                 Ui.Fill(r, fill);

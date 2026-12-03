@@ -781,7 +781,7 @@ namespace Arena
             {
                 float f = g.T / g.Life, k = Mathf.Min(1f, f < 0.2f ? f * 5f : (1f - f) * 1.8f);
                 V2 at = ToUi(g.Pos);
-                Ui.Shadowed(new Rect(at.X - 70f, at.Y - 11f, 140f, 22f), g.Text, g.Big ? 18 : 12, new Color(g.Col.R, g.Col.G, g.Col.B, Mathf.Clamp01(k)));
+                Ui.Shadowed(new Rect(at.X - 70f, at.Y - 11f, 140f, 22f), g.Text, g.Big ? 18 : 12, g.Col.ToColor().WithAlpha(Mathf.Clamp01(k)));
             }
             bool any = false;
             foreach (var z in game.Zones.Values)

@@ -256,7 +256,7 @@ static partial class Shot {
       var foes = new System.Collections.Generic.List<Enemy>(host.Game.Enemies.Values);
       if (foes.Count > 0) { foes[0].Pos = foes[0].Disp = me.Pos + new V2(-200f, -90f); }
       int k = 0;
-      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.Scythe)
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.TwinScythe)
       {
         float ring = k == 0 ? Game.ScytheInner : k == 1 ? Game.ScytheOuter : Game.ScytheMiddle;
         if (k == 1 && foes.Count > 0) { m.Pos = m.Disp = foes[0].Pos + new V2(foes[0].Radius + 14f, 10f); m.Aim = MathX.Pi; }
@@ -283,7 +283,7 @@ static partial class Shot {
       V2 mid = me.Pos + new V2(330f, -40f);
       Z(ZoneKind.MeteorCall, mid + new V2(-40f, -90f), Game.MeteorCallR, 1.25f, 0.9f).Aim = -1.9f;
       Z(ZoneKind.MeteorCall, mid + new V2(70f, 60f), Game.MeteorCallR, 1.5f, 0.25f).Aim = -1.3f;
-      Z(ZoneKind.CaveIn, mid, Game.CaveInR, Game.CaveInTime, 5.2f).Aim = 0.4f;
+      Z(ZoneKind.CaveInPillar, mid, Game.CaveInR, Game.CaveInTime, 5.2f).Aim = 0.4f;
       var crack = Z(ZoneKind.FaultLine, me.Pos + new V2(-40f, 150f), 160f, Game.FaultWait, 0.15f); crack.Aim = -0.15f;
     }
     if (Environment.GetEnvironmentVariable("DUELISTLOOT") != null) {
@@ -298,7 +298,7 @@ static partial class Shot {
       if (foes.Count > 0) { foes[0].Pos = foes[0].Disp = me.Pos + new V2(-330f, -120f); }
       if (foes.Count > 1) { foes[1].Pos = foes[1].Disp = me.Pos + new V2(160f, -170f); }
       var sm = typeof(Game).GetMethod("SpawnMinion", bf);
-      var dbl = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.MaskDouble, me, me.Pos + new V2(-170f, -40f), 3f, false });
+      var dbl = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.MaskedDouble, me, me.Pos + new V2(-170f, -40f), 3f, false });
       dbl.T = 2.1f; dbl.Disp = dbl.Pos; if (foes.Count > 0) dbl.Aim = (foes[0].Pos - dbl.Pos).Angle;
       var az = typeof(Game).GetMethod("AddZone", bf);
       var hang = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.HangingBlade, me, me.Pos + new V2(-95f, 60f), Game.HangReach, Game.BladeHang });
@@ -315,7 +315,7 @@ static partial class Shot {
       host.Game.Bot = false; me.Pos = me.Disp = new V2(600f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
       var sm = typeof(Game).GetMethod("SpawnMinion", bf);
       for (int i = 0; i < 3; i++) {
-        var sp = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.WailSpirit, me, me.Pos, -1f, true });
+        var sp = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.WailingSpirit, me, me.Pos, -1f, true });
         float a = 0.6f + 2.1f * i;
         sp.Pos = sp.Disp = i == 2 ? me.Pos + new V2(150f, -60f) : me.Pos + V2.FromAngle(a) * Game.WailOrbit;
         if (i == 2) sp.Wind = 1f;
@@ -325,8 +325,8 @@ static partial class Shot {
       float since = lv == "1" ? 1.3f : float.Parse(lv);
       var pr = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.BonePrison, me, me.Pos + new V2(320f, -20f), Game.PrisonR, Game.BoneTime });
       pr.T = Game.BoneTime - since; pr.Aim = MathX.Pi;
-      var g1 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.GraveHands, me, me.Pos + new V2(-150f, 110f), Game.GraveR, Game.GraveTime }); g1.T = 6f; g1.Aim = 0.15f;
-      var g2 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.GraveHands, me, me.Pos + new V2(-60f, 170f), Game.GraveR, Game.GraveTime }); g2.T = 9f; g2.Aim = -0.2f;
+      var g1 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.Grave, me, me.Pos + new V2(-150f, 110f), Game.GraveR, Game.GraveTime }); g1.T = 6f; g1.Aim = 0.15f;
+      var g2 = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.Grave, me, me.Pos + new V2(-60f, 170f), Game.GraveR, Game.GraveTime }); g2.T = 9f; g2.Aim = -0.2f;
     }
     if (Environment.GetEnvironmentVariable("HERALDLOOT") != null) {
       // The Storm Herald's legendaries: the Storm Orb out by you, three Rod Cage rods arcing to each other, and the
@@ -339,9 +339,9 @@ static partial class Shot {
       foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.StormOrb) { m.Pos = m.Disp = me.Pos + new V2(110f, -110f); }
       var az = typeof(Game).GetMethod("AddZone", bf);
       System.Func<ZoneKind, V2, float, float, float, Zone> Z = (k, at, r, dur, left) => { var z = (Zone)az.Invoke(host.Game, new object[] { k, me, at, r, dur }); z.T = left; return z; };
-      Z(ZoneKind.StormRod, me.Pos + new V2(330f, -150f), Game.RodR, Game.RodLife, 9f);
-      Z(ZoneKind.StormRod, me.Pos + new V2(520f, -20f), Game.RodR, Game.RodLife, 10f);
-      Z(ZoneKind.StormRod, me.Pos + new V2(340f, 130f), Game.RodR, Game.RodLife, 11f);
+      Z(ZoneKind.LightningRod, me.Pos + new V2(330f, -150f), Game.RodR, Game.RodLife, 9f);
+      Z(ZoneKind.LightningRod, me.Pos + new V2(520f, -20f), Game.RodR, Game.RodLife, 10f);
+      Z(ZoneKind.LightningRod, me.Pos + new V2(340f, 130f), Game.RodR, Game.RodLife, 11f);
       Z(ZoneKind.CalmEye, me.Pos, Game.CalmR, 3600f, 3598f);
       host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = me.Pos + new V2(-170f, -300f), Pos2 = me.Pos + new V2(-170f, 20f), Color = new Rgba(0.9f, 0.95f, 1f), Radius = 6f, Dur = 0.25f, T = 0.05f });
     }
@@ -360,7 +360,7 @@ static partial class Shot {
       var ball = (Minion)sm.Invoke(host.Game, new object[] { MinionKind.BileBall, me, me.Pos + new V2(260f, 120f), 0.5f, false });
       ball.Disp = ball.Pos; ball.Aim = 0.3f; ball.Scale = 1.8f;
       var az = typeof(Game).GetMethod("AddZone", bf);
-      var cone = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.SwallowCone, me, me.Pos, Game.InhaleCardReach, Game.InhaleCardTime }); cone.T = 0.4f; cone.Aim = -0.15f;
+      var cone = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.Swallow, me, me.Pos, Game.InhaleCardReach, Game.InhaleCardTime }); cone.T = 0.4f; cone.Aim = -0.15f;
       V2 j = me.Pos + new V2(160f, -190f); float r = 26f; var tooth = new Rgba(0.96f, 0.9f, 0.82f);
       host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = j + new V2(r, -r * 0.6f), Pos2 = j + new V2(-r, -r * 0.6f), Color = tooth, Radius = -9f, Dur = 0.4f, T = 0.08f });
       host.Game.Effects.Add(new Effect { Kind = FxKind.LootStreak, Pos = j + new V2(-r, r * 0.6f), Pos2 = j + new V2(r, r * 0.6f), Color = tooth, Radius = -9f, Dur = 0.4f, T = 0.08f });
@@ -374,7 +374,7 @@ static partial class Shot {
       for (int f = 0; f < 60; f++) { Step(host); Thread.Sleep(1); }
       host.Game.Bot = false; me.Pos = me.Disp = new V2(520f, 470f); me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f);
       string ev = Environment.GetEnvironmentVariable("ECLIPSELOOT");
-      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.EclipseEcho) { m.Pos = m.Disp = me.Pos + new V2(-40f, -45f); m.Wind = ev == "1" ? 0.7f : float.Parse(ev); m.LinkTo = 1; }
+      foreach (var m in host.Game.Minions.Values) if (m.Kind == MinionKind.Echo) { m.Pos = m.Disp = me.Pos + new V2(-40f, -45f); m.Wind = ev == "1" ? 0.7f : float.Parse(ev); m.LinkTo = 1; }
       var az = typeof(Game).GetMethod("AddZone", bf);
       var dark = (Zone)az.Invoke(host.Game, new object[] { ZoneKind.Totality, me, me.Pos + new V2(420f, 0f), Game.DarkReach, Game.DarkTime });
       dark.T = 2.6f;
@@ -2419,8 +2419,8 @@ static partial class Shot {
       var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       var add = typeof(Game).GetMethod("AddZone", BindingFlags.NonPublic | BindingFlags.Instance);
       Func<ZoneKind, V2, float, float, float, Zone> Z = (k, zp, r, life, age) => { var z = (Zone)add.Invoke(gm, new object[] { k, me, zp, r, life }); z.T = life - age; z.Aim = (zp - home).Angle; return z; };
-      Z(ZoneKind.FlakMine, new V2(760f, 220f), Game.MineBurst, Game.MineLife, 3f);
-      Z(ZoneKind.FlakMine, new V2(600f, 600f), Game.MineBurst, Game.MineLife, Game.MineArm * 0.55f);
+      Z(ZoneKind.ProximityShell, new V2(760f, 220f), Game.MineBurst, Game.MineLife, 3f);
+      Z(ZoneKind.ProximityShell, new V2(600f, 600f), Game.MineBurst, Game.MineLife, Game.MineArm * 0.55f);
       Z(ZoneKind.TearGas, new V2(800f, 520f), Game.TearGasRadius, Game.TearGasFlight + Game.TearGasLife, 2f);
       Action frame = () => { me.Pos = me.Disp = home; me.Aim = 0f; Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; foreach (var z in gm.Zones.Values) if (z.Kind != ZoneKind.ShockGrenade) z.T += 1f / 60f; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt }); me.Disp = me.Pos = home; me.Aim = 0f; draw.Invoke(app, null); };
       for (int f = 0; f < 6; f++) frame();

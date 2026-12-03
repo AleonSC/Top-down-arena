@@ -78,7 +78,7 @@ namespace Arena
             float k = fpvVmKick, s = 1f - k;  // k: 1 at the kick, easing to 0; s: the swing's progress 0..1
             float bobX = Mathf.Cos(fpvVmBob) * 0.35f * speed, bobY = Mathf.Abs(Mathf.Sin(fpvVmBob)) * -0.5f * speed + Mathf.Sin(t * 1.7f) * 0.15f;
             var accent = me.Def.Color;
-            var acc = new Color(accent.R, accent.G, accent.B, 1f);
+            var acc = accent.ToColor().WithAlpha(1f);
             var hot = new Color(Mathf.Lerp(accent.R, 1f, 0.55f), Mathf.Lerp(accent.G, 1f, 0.55f), Mathf.Lerp(accent.B, 1f, 0.55f), 1f);
             fpvVmFaces.Clear();
             Vector3 muzzle = new Vector3(0f, 0f, 0f);
@@ -155,7 +155,7 @@ namespace Arena
                 float cx = pvCx + muzzle.x / muzzle.z * pvFocal, cy = pvCy + muzzle.y / muzzle.z * pvFocal;
                 float r = pvFocal / muzzle.z * (shape == FpvVmShape.Gun ? 3.2f : 3.8f) * (0.6f + k * 0.6f);
                 var core = new Color(1f, 1f, 1f, 0.9f * k);
-                var rim = new Color(hot.r, hot.g, hot.b, 0f);
+                var rim = hot.WithAlpha(0f);
                 const int n = 10;
                 for (int i = 0; i < n; i++)
                 {

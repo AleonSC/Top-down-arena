@@ -107,7 +107,7 @@ namespace Arena
                 case "Desc": return CrtStyle.Desc;
                 case "Gold": return CrtStyle.Gold;
                 case "Danger": return CrtStyle.Danger;
-                case "Good": return Ui.Good;
+                case "Good": return CrtStyle.Good;
                 case "White": return Color.white;
                 case "Bg": return CrtStyle.Bg;
             }

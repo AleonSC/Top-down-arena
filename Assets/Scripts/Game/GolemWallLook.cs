@@ -66,7 +66,7 @@ namespace Arena
         {
             golemGone.Clear();
             foreach (var kv in golemVis)
-                if (!game.Minions.TryGetValue(kv.Key, out var m) || m.Kind != MinionKind.Wall)
+                if (!game.Minions.TryGetValue(kv.Key, out var m) || m.Kind != MinionKind.BasaltGolem)
                     golemGone.Add(kv.Key);
             foreach (int id in golemGone)
             {
@@ -206,7 +206,7 @@ namespace Arena
                 return;
             foreach (var o in game.Minions.Values)
             {
-                if (o.Kind != MinionKind.Wall || o.Owner != m.Owner || o.Id <= m.Id || o.Disp.DistanceTo(at) > R * 2.4f || o.GuardFrac <= 0f)
+                if (o.Kind != MinionKind.BasaltGolem || o.Owner != m.Owner || o.Id <= m.Id || o.Disp.DistanceTo(at) > R * 2.4f || o.GuardFrac <= 0f)
                     continue;
                 V2 dir = (o.Disp - at).Normalized(), side = dir.Orthogonal();
                 float heat = 0.45f + 0.15f * Mathf.Sin(t * 3f + m.Id);

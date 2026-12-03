@@ -35,7 +35,7 @@ namespace Arena
                 {
                     var q = players[i];
                     float pw = Mathf.Min(170f, (top.xMax - px - 6f * (players.Count - 1)) / players.Count);
-                    if (DkKey(new Rect(px, top.y, pw, 30f), q.Name + (q.Id == game.MyId ? " (you)" : ""), q.Def.Color.ToColor(), q.Id == who.Id, 12))
+                    if (DkTintKey(new Rect(px, top.y, pw, 30f), q.Name + (q.Id == game.MyId ? " (you)" : ""), q.Def.Color.ToColor(), q.Id == who.Id, 12))
                         devItemPlayer = q.Id;
                     px += pw + 6f;
                 }
@@ -81,14 +81,14 @@ namespace Arena
 
             // Vectors: amounts scattered in front of the player as their own pickups (Game.DevSpawnCoins).
             var lr = col.Next(28f);
-            Color vecInk = new Color(0.3f, 0.88f, 1f);
+            Color vecInk = CrtStyle.Vector;
             int[] vecs = { 5, 20, 100, 500 };
             Ui.Label(new Rect(lr.x, lr.y, 66f, lr.height), "VECTORS", 10, vecInk, TextAnchor.MiddleLeft, true);
             float lx = lr.x + 66f;
             for (int i = 0; i < vecs.Length; i++, lx += 70f)
             {
                 var kr = new Rect(lx, lr.y, 64f, lr.height);
-                if (DkKey(kr, "+" + vecs[i], vecInk, false, 11) && host)
+                if (DkTintKey(kr, "+" + vecs[i], vecInk, false, 11) && host)
                     devItemNote = game.DevSpawnCoins(who.Id, vecs[i]) ? "Dropped " + vecs[i] + " vectors in front of " + whoName + ": walk over them." : "Couldn't drop it.";
                 if (host && kr.Contains(ev.mousePosition))
                     hoverNote = "Scatter " + vecs[i] + " vectors as pickups in front of " + whoName + " (" + (who.Id == game.MyId ? "your" : "their") + " own; walk over them). Has " + who.Vectors + ".";
@@ -120,7 +120,7 @@ namespace Arena
             Ui.Label(new Rect(rh.x + 60f, rh.y, rh.width - 200f, rh.height), "slot: " + (who.Relic == RelicId.None ? "empty" : Relics.Name(who.Relic)), 10, CrtStyle.Desc, TextAnchor.MiddleLeft);
             bool was = GUI.enabled;
             GUI.enabled = was && host && who.Relic != RelicId.None;
-            if (DkKey(new Rect(rh.xMax - 130f, rh.y, 130f, rh.height), "REMOVE RELIC", CrtStyle.Danger, false, 10) && game.DevSetRelic(who.Id, RelicId.None))
+            if (DkDangerKey(new Rect(rh.xMax - 130f, rh.y, 130f, rh.height), "REMOVE RELIC", false, 10) && game.DevSetRelic(who.Id, RelicId.None))
                 devItemNote = "Took " + (who.Id == game.MyId ? "your" : who.Name + "'s") + " relic away.";
             GUI.enabled = was;
             var area = col.Rest();

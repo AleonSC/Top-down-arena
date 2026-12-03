@@ -4,7 +4,7 @@ namespace Arena
 {
     /// Deployable Turret, the DPS Soldier's default ultimate (`AbilityId.DeployableTurret`, key 0 of the lobby's Ultimate row; it
     /// took Artillery Assault's place, and the DPS Soldier's 4th choice is empty for now), from Docs/Mockups/deployable-turret.html. A crate drops on your spot (DtLand s), unfolds (until DtDeploy s) and you
-    /// sit in it for DtLife s; a `ZoneKind.DeployTurret` zone: Pos the turret, Aim where its twin barrels point, Radius the seat
+    /// sit in it for DtLife s; a `ZoneKind.DeployableTurret` zone: Pos the turret, Aim where its twin barrels point, Radius the seat
     /// (DtSeat), BlockHp its health (DtHp; GuardFrac its fraction, replicated):
     ///   it takes the damage meant for you while you sit in it, after your armour and shields (`TurretSoak` from `Damage`); at 0
     ///   health it is wrecked: you are thrown clear (as stepping out) and it overheats and blows;
@@ -34,7 +34,7 @@ namespace Arena
         public Zone TurretOf(Player p)
         {
             foreach (var z in Zones.Values)
-                if (z.Kind == ZoneKind.DeployTurret && z.Owner == p.Id && z.T > 0f)
+                if (z.Kind == ZoneKind.DeployableTurret && z.Owner == p.Id && z.T > 0f)
                     return z;
             return null;
         }
@@ -84,7 +84,7 @@ namespace Arena
             if (TurretOf(p) != null || OnBallista(p))
                 return;  // one at a time (and not from a Ballista's seat)
             float life = (cap ? DtLifeMastered : DtLife) + p.Stats.DtBonusTime;
-            var z = AddZone(ZoneKind.DeployTurret, p, p.Pos, DtSeat, DtDeploy + life + DtDying);
+            var z = AddZone(ZoneKind.DeployableTurret, p, p.Pos, DtSeat, DtDeploy + life + DtDying);
             z.Aim = p.Aim;
             z.SoakMax = z.BlockHp = DtHp;
             z.GuardFrac = 1f;

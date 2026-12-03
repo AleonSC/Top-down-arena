@@ -35,6 +35,15 @@ namespace Arena
 
         /// The first boss wave.
         public int FirstBossWave => NextBossWaveFrom(1);
+
+        /// How many bosses come before wave `wave` (a boss shares its number with the regular wave it follows).
+        public int BossesBefore(int wave)
+        {
+            int n = 0;
+            for (int w = LastBossWave(wave - 1); w > 0; w = LastBossWave(w - 1))
+                n++;
+            return n;
+        }
     }
 
     /// The Campaign's (and every run's before Quick Play): a boss after every fifth wave, in BossCycle's order, then round again.

@@ -72,7 +72,7 @@ namespace Arena
                 DrawFrameCard(r, frame, t, true, bg);  // FrameLooks.cs
             else
             {
-                DkBox(r, CrtStyle.Greyed ? CrtStyle.Ink : Ui.Accent, 0.85f);  // (on a grey screen, its colour: the full-screen profile)
+                DkBox(r, CrtStyle.Greyed ? CrtStyle.Ink : CrtStyle.Corner, 0.85f);  // (on a grey screen, its colour: the full-screen profile)
                 DrawCardBackground(r, bg, t);  // CardBackgrounds.cs
             }
             var face = new Rect(r.x + 8f, r.y + 8f, 72f, 72f);
@@ -86,7 +86,7 @@ namespace Arena
             RankLook.Draw(new Rect(face.xMax - 22f, face.yMax - 22f, 30f, 30f), rank);
             DrawName(new Rect(r.x + 96f, r.y + 8f, r.width - 106f, 26f), nameText, 19, fx, t, Color.white);  // NameEffects.cs
             Ui.Label(new Rect(r.x + 96f, r.y + 34f, r.width - 106f, 20f), Rank.Title(rank) + "  ·  Rank " + rank, 14, RankLook.TierColor(rank), TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(r.x + 96f, r.y + 56f, r.width - 106f, 20f), "Role and class: picked in the lobby", 11, Ui.Muted, TextAnchor.MiddleLeft);
+            Ui.Label(new Rect(r.x + 96f, r.y + 56f, r.width - 106f, 20f), "Role and class: picked in the lobby", 11, CrtStyle.Muted, TextAnchor.MiddleLeft);
         }
 
         /// A small picture of one choice, in a 64 x 42 box: a frame's rim, a trail behind a figure, or a background.
@@ -106,18 +106,18 @@ namespace Arena
             }
             else if (kind == CosmeticKind.NameEffect)
             {
-                Ui.Pill(r, new Color(0.05f, 0.07f, 0.12f, 0.95f));
+                Ui.Pill(r, CrtStyle.PanelShade.WithAlpha(0.95f));
                 DrawName(new Rect(r.x, r.y, r.width, r.height), "Name", 14, c != null ? Rank.NameFxIndex(c.Id) : 0, t, Color.white, TextAnchor.MiddleCenter);
             }
             else if (kind == CosmeticKind.CardBackground)
             {
-                Ui.Pill(r, new Color(0.05f, 0.07f, 0.12f, 0.95f));
+                Ui.Pill(r, CrtStyle.PanelShade.WithAlpha(0.95f));
                 if (c != null)
                     DrawCardBackground(new Rect(r.x - CardBgInset, r.y - CardBgInset, r.width + 2f * CardBgInset, r.height + 2f * CardBgInset), Rank.CardBgIndex(c.Id), t);
             }
             else if (kind == CosmeticKind.AimLine)
             {
-                Ui.Pill(r, new Color(0.05f, 0.07f, 0.12f, 0.95f));
+                Ui.Pill(r, CrtStyle.PanelShade.WithAlpha(0.95f));
                 if (BeginUiGl())
                 {
                     UiModelAt(new V2(r.x + 12f, r.center.y), 0.5f);
@@ -128,7 +128,7 @@ namespace Arena
             }
             else if (kind == CosmeticKind.Cursor)
             {
-                Ui.Pill(r, new Color(0.05f, 0.07f, 0.12f, 0.95f));
+                Ui.Pill(r, CrtStyle.PanelShade.WithAlpha(0.95f));
                 if (BeginUiGl())
                 {
                     DrawCursorSample(c != null ? Rank.CursorIndex(c.Id) : 0, new V2(r.center.x, r.center.y), t);
@@ -137,9 +137,9 @@ namespace Arena
             }
             else
             {
-                Ui.Pill(r, new Color(0.05f, 0.07f, 0.12f, 0.95f));
+                Ui.Pill(r, CrtStyle.PanelShade.WithAlpha(0.95f));
                 if (kind == CosmeticKind.Frame)
-                    FrameOutline(new Rect(r.x + 12f, r.y + 7f, r.width - 24f, r.height - 14f), c != null ? (Rank.FrameColor(Rank.FrameIndex(c.Id))).ToColor() : new Color(0.42f, 0.6f, 1f, 0.8f));
+                    FrameOutline(new Rect(r.x + 12f, r.y + 7f, r.width - 24f, r.height - 14f), c != null ? (Rank.FrameColor(Rank.FrameIndex(c.Id))).ToColor() : CrtStyle.Corner.WithAlpha(0.8f));
                 if (BeginUiGl())
                 {
                     UiModelAt(new V2(r.center.x + (kind == CosmeticKind.Trail ? 10f : 0f), r.center.y), kind == CosmeticKind.Trail ? 0.45f : 0.5f);
@@ -150,7 +150,7 @@ namespace Arena
                 }
             }
             if (!ok)
-                Ui.Fill(r, new Color(0.03f, 0.04f, 0.08f, 0.55f));
+                Ui.Fill(r, CrtStyle.PanelShade.WithAlpha(0.55f));
         }
 
         // --- The reward ladder --------------------------------------------------------------------------------------
@@ -172,14 +172,14 @@ namespace Arena
         {
             switch (kind)
             {
-                case "Frame": return new Color(1f, 0.82f, 0.31f);
+                case "Frame": return CrtStyle.Gold;
                 case "Trail": return new Color(0.44f, 0.85f, 1f);
                 case "Background": return new Color(0.5f, 0.7f, 1f);
                 case "Card background": return new Color(0.31f, 0.88f, 0.75f);
                 case "Emote": return new Color(1f, 0.56f, 0.75f);
                 case "Aim line": return new Color(1f, 0.48f, 0.36f);
                 case "Name effect": return new Color(0.73f, 0.54f, 1f);
-                default: return new Color(0.96f, 0.97f, 1f);  // Title
+                default: return CrtStyle.Text;  // Title
             }
         }
 
@@ -232,7 +232,7 @@ namespace Arena
                 long have = p.Xp, from = Rank.XpAt(rank), to = Rank.XpAt(next.Rank);
                 float frac = to > from ? Mathf.Clamp01((float)(have - from) / (to - from)) : 1f;
                 BlockBar(new Rect(box.x + 16f, box.y + 242f, box.width - 32f, 12f), frac, CrtStyle.Gold, 24);
-                Ui.Label(new Rect(box.x + 12f, box.y + 258f, box.width - 24f, 18f), Mathf.Max(0L, to - have).ToString("N0") + " XP to go", 12, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(box.x + 12f, box.y + 258f, box.width - 24f, 18f), Mathf.Max(0L, to - have).ToString("N0") + " XP to go", 12, CrtStyle.Muted, TextAnchor.MiddleCenter);
             }
 
             // Right: the rail, built as a list so it can be measured, scrolled and drawn from one place.
@@ -303,14 +303,14 @@ namespace Arena
                 else if (it.Kind == 2)
                 {
                     Ui.Fill(new Rect(cx - 1.5f, iy, 3f, it.H), new Color(0.14f, 0.17f, 0.28f));
-                    Ui.Capsule(new Rect(cx - 12f, iy + it.H / 2f - 12f, 24f, 24f), new Color(1f, 0.82f, 0.31f, 0.22f));
+                    Ui.Capsule(new Rect(cx - 12f, iy + it.H / 2f - 12f, 24f, 24f), CrtStyle.Gold.WithAlpha(0.22f));
                     Ui.Capsule(new Rect(cx - 7f, iy + it.H / 2f - 7f, 14f, 14f), CrtStyle.Gold);
                     long have = p.Xp;
                     LadderRow nx = null;
                     foreach (var r in rows) if (r.Rank > rank) { nx = r; break; }
                     long from = Rank.XpAt(rank), to = nx != null ? Rank.XpAt(nx.Rank) : from + 1;
                     Ui.Label(new Rect(cx + 40f, iy + 4f, 260f, 16f), "YOU  ·  RANK " + rank, 12, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
-                    Ui.Label(new Rect(rw - 270f, iy + 4f, 262f, 16f), nx != null ? Mathf.Max(0L, to - have).ToString("N0") + " XP to rank " + nx.Rank : "Every reward unlocked", 12, Ui.Text, TextAnchor.MiddleRight);
+                    Ui.Label(new Rect(rw - 270f, iy + 4f, 262f, 16f), nx != null ? Mathf.Max(0L, to - have).ToString("N0") + " XP to rank " + nx.Rank : "Every reward unlocked", 12, CrtStyle.Text, TextAnchor.MiddleRight);
                     BlockBar(new Rect(cx + 40f, iy + 24f, rw - cx - 48f, 10f), nx != null ? Mathf.Clamp01((float)(have - from) / (to - from)) : 1f, CrtStyle.Gold, 32);
                 }
                 else
@@ -325,21 +325,21 @@ namespace Arena
                         var rr = new Rect(cx + 40f, iy + 8f + n * (LadderRowH + LadderRowGap), rw - cx - 48f, LadderRowH);
                         bool isNext = row == next;
                         var kc = LadderKindColor(row.Kind);
-                        Ui.Fill(rr, isNext ? new Color(1f, 0.82f, 0.31f, 0.09f) : CrtStyle.Ink.WithAlpha(got ? 0.05f : 0.025f));
+                        Ui.Fill(rr, isNext ? CrtStyle.Gold.WithAlpha(0.09f) : CrtStyle.Ink.WithAlpha(got ? 0.05f : 0.025f));
                         if (isNext)
                             CrtKit.Frame(rr, 1f, CrtStyle.Gold.WithAlpha(0.7f));
                         Ui.Icon(new Rect(rr.x + 12f, rr.center.y - 11f, 22f, 22f), PixelArt.Get(LadderKindIcon(row.Kind)), got ? kc : kc.WithAlpha(0.4f));
                         // Two lines (Docs/Mockups/reward-ladder-text.html, A): the name gets the width, the kind sits under it.
                         float nameW = rr.width - 46f - 100f;
-                        Ui.Label(new Rect(rr.x + 46f, rr.y + 5f, nameW, 24f), row.Name, 16, got ? Color.white : Ui.Muted, TextAnchor.MiddleLeft, true);
+                        Ui.Label(new Rect(rr.x + 46f, rr.y + 5f, nameW, 24f), row.Name, 16, got ? Color.white : CrtStyle.Muted, TextAnchor.MiddleLeft, true);
                         Ui.Label(new Rect(rr.x + 46f, rr.y + 28f, nameW, 16f), row.Kind.ToUpper(), 10, got ? kc : kc.WithAlpha(0.6f), TextAnchor.MiddleLeft, true);
-                        Ui.Label(new Rect(rr.xMax - 100f, rr.y, 88f, rr.height), got ? "Unlocked" : isNext ? "Next" : "Locked", 12, got ? Ui.Good : isNext ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleRight, true);
+                        Ui.Label(new Rect(rr.xMax - 100f, rr.y, 88f, rr.height), got ? "Unlocked" : isNext ? "Next" : "Locked", 12, got ? CrtStyle.Good : isNext ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleRight, true);
                     }
                 }
             }
             GUI.EndGroup();
             if (contentH > viewH)
-                Ui.Label(new Rect(view.x, view.yMax + 2f, view.width, 14f), "SCROLL FOR MORE", 9, Ui.Muted, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(view.x, view.yMax + 2f, view.width, 14f), "SCROLL FOR MORE", 9, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
         }
 
         // --- Drawing helpers ---------------------------------------------------------------------------------------

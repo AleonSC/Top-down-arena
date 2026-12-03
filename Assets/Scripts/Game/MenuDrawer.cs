@@ -200,7 +200,7 @@ namespace Arena
             LobbyMenuKeys();
             cabBootLog = "> LINK OK   > SAVE OK   > LOBBY";
             cabGlass = true;
-            BeginDrawer("MENU", Ui.Accent, 1f);
+            BeginDrawer("MENU", CrtStyle.Corner, 1f);
             cabGlass = false;
             DrawMenuRows(LobbyMenuRows(), ref lobbySel);
             EndDrawerScreen();
@@ -211,11 +211,11 @@ namespace Arena
         /// back arrow leaves.) Add a row here and it shows, selects and clicks like the rest.
         List<MenuRow> LobbyMenuRows() => new List<MenuRow>
         {
-            new MenuRow("LOBBY", "Close this menu", "ui_play", Ui.Primary, CloseLobbyMenu) { Key = "Esc" },
+            new MenuRow("LOBBY", "Close this menu", "ui_play", CrtStyle.SwapBlue, CloseLobbyMenu) { Key = "Esc" },
             new MenuRow("SETTINGS", "Audio, effects, gameplay, keys", "ui_gear", new Color(0.6f, 0.66f, 0.82f), () => { pauseSettings = true; CloseCabWindow(); }),
             new MenuRow("HOW TO PLAY", "Controls and tips", "ui_help", HowToColor, () => { pauseHowTo = true; OpenCabWindow(2); }),  // a window beside the list
             new MenuRow("WIKI", "Look anything up", "ui_book", CrtStyle.Gold, () => OpenWiki()),  // WikiPick.cs
-            new MenuRow("QUIT GAME", "Close the game", "ui_power", new Color(1f, 0.45f, 0.5f), Application.Quit) { Danger = true },
+            new MenuRow("QUIT GAME", "Close the game", "ui_power", CrtStyle.Blocked, Application.Quit) { Danger = true },
         };
 
         void LobbyMenuKeys() => MenuRowKeys(LobbyMenuRows(), ref lobbySel);
@@ -226,7 +226,7 @@ namespace Arena
         /// menu or your lobby card. Quit asks "to lobby or desktop?" first (DrawLobbyConfirm); the lobby is the host's: it takes everyone back.
         List<MenuRow> PauseMenuRows() => new List<MenuRow>
         {
-            new MenuRow("RESUME", "Back into wave " + Mathf.Max(1, game.ShownWave), "ui_play", Ui.Primary, ResumeGame) { Key = "Esc" },
+            new MenuRow("RESUME", "Back into wave " + Mathf.Max(1, game.ShownWave), "ui_play", CrtStyle.SwapBlue, ResumeGame) { Key = "Esc" },
             new MenuRow("SETTINGS", "Audio, effects, gameplay, keys", "ui_gear", new Color(0.6f, 0.66f, 0.82f), () => { pauseSettings = true; CloseCabWindow(); }),
             new MenuRow("HOW TO PLAY", "Controls and tips", "ui_help", HowToColor, () => { pauseHowTo = true; OpenCabWindow(2); }),
             new MenuRow("WIKI", "Look anything up", "ui_book", CrtStyle.Gold, () => OpenWiki()),  // WikiPick.cs
@@ -274,7 +274,7 @@ namespace Arena
                 sub = "The arena is waiting";
             cabBootLog = "> LINK OK   > SAVE OK   > WAVE " + Mathf.Max(1, game.ShownWave);
             cabGlass = true;
-            BeginDrawer("PAUSED", Ui.Accent, 1f, sub);
+            BeginDrawer("PAUSED", CrtStyle.Corner, 1f, sub);
             cabGlass = false;
             DrawMenuRows(PauseMenuRows(), ref pauseSel);
             EndDrawerScreen();
@@ -358,7 +358,7 @@ namespace Arena
                 var r = new Rect(34f, y, CabRowW, 58f);
                 if (cabScreenOn && r.Contains(e.mousePosition) && e.type == EventType.Repaint && e.mousePosition != pauseMouse)
                     confirmSel = i;
-                if (DrawerRow(r, deskLook ? PixelArt.Get(ids[i] == 2 ? "ui_play" : ids[i] == 0 ? "ui_back" : "ui_power") : null, names[i], lines[i], ids[i] == 2 ? "Esc" : null, null, Ui.Accent, i == confirmSel, null, ids[i] == 1))
+                if (DrawerRow(r, deskLook ? PixelArt.Get(ids[i] == 2 ? "ui_play" : ids[i] == 0 ? "ui_back" : "ui_power") : null, names[i], lines[i], ids[i] == 2 ? "Esc" : null, null, CrtStyle.Corner, i == confirmSel, null, ids[i] == 1))
                     ConfirmQuit(ids[i]);
                 y += 62f;
             }
@@ -435,7 +435,7 @@ namespace Arena
             cabBootLog = "> LINK OK   > SAVE OK   > SETTINGS";
             cabGlass = true;  // the Tab screen's hologram glass, like the pause and lobby menus
             cabHeading = "SELECT GROUP";
-            BeginDrawer("SETTINGS", Ui.Accent, 1f, "Pick one to open it");
+            BeginDrawer("SETTINGS", CrtStyle.Corner, 1f, "Pick one to open it");
             cabHeading = null;
             cabGlass = false;
             string[] lines = { "Volume for each kind of sound", "What the fight looks like", "Aim line, the HUD, the network port", "Change your controls" };
@@ -549,7 +549,7 @@ namespace Arena
                     for (int i = 0; i < hbShort.Length; i++)
                     {
                         bool lit = (hpBars & 1 << i) != 0;
-                        if (DkKey(new Rect(hx + halfW - 248f + i * 84f, y + 10f, 80f, 34f), hbShort[i], false, FxCalm, size: 11, accent: lit ? CrtStyle.Ink : CrtStyle.Dim, lamp: true, lampLit: lit))
+                        if (DkToggle(new Rect(hx + halfW - 248f + i * 84f, y + 10f, 80f, 34f), lit, FxCalm, CrtKit.Sz(11), text: hbShort[i]))
                             SetHpBars(hpBars ^ 1 << i);
                     }
                     DashLine(hx, y + 54f, halfW);
@@ -620,7 +620,7 @@ namespace Arena
             // Arena floor: the pattern (FloorStylesLook.cs), and Bending / Static as a small lamp key by the title (FloorGridLook.cs)
             float fx0 = x + half + 36f;
             WinLabel(new Rect(fx0, y, half - 110f, 24f), "Arena floor", null, !fxOn);
-            if (DkKey(new Rect(fx0 + half - 104f, y - 2f, 104f, 26f), floorBend ? "BENDING" : "STATIC", false, FxCalm, size: 13, accent: !fxOn ? CrtStyle.Dim : floorBend ? CrtStyle.Ink : CrtStyle.Dim, lamp: true, lampLit: floorBend))
+            if (DkToggle(new Rect(fx0 + half - 104f, y - 2f, 104f, 26f), floorBend, FxCalm, CrtKit.Sz(13), !fxOn, text: floorBend ? "BENDING" : "STATIC"))
             { floorBend = !floorBend; changed = true; }
             int style = FloorStyleChoices(new Rect(fx0, y + 28f, half, 34f), floorStyle, !fxOn);
             if (style != floorStyle) { floorStyle = style; changed = true; }
@@ -633,7 +633,7 @@ namespace Arena
             y += 66f;
             bool lightDim = !fxOn || !lightsOn;
             WinLabel(new Rect(x, y, half - 110f, 24f), "Lighting", null, !fxOn);
-            if (DkKey(new Rect(x + half - 104f, y - 2f, 104f, 26f), lightsOn ? "ON" : "OFF", false, FxCalm, size: 13, accent: !fxOn ? CrtStyle.Dim : lightsOn ? CrtStyle.Ink : CrtStyle.Dim, lamp: true, lampLit: lightsOn))
+            if (DkToggle(new Rect(x + half - 104f, y - 2f, 104f, 26f), lightsOn, FxCalm, CrtKit.Sz(13), !fxOn))
             { lightsOn = !lightsOn; changed = true; }
             int edge = WinChoices(new Rect(x, y + 28f, half, 34f), new[] { "Hard shadows", "Soft shadows" }, lightsSoft ? 1 : 0, lightDim);
             if ((edge == 1) != lightsSoft) { lightsSoft = edge == 1; changed = true; }
@@ -708,7 +708,7 @@ namespace Arena
             if (fxCallouts && MathX.Fmod(t, 4f) < 1.4f)
                 Ui.Shadowed(new Rect(me.X - 70f, me.Y - 48f, 140f, 18f), "Shockwave", 13, new Color(0.6f, 0.85f, 1f));
             Ui.Label(new Rect(r.x + 14f, r.yMax - 26f, r.width - 28f, 18f), (fxOn ? "Effects on" : "Effects off") + "  ·  shake " + (shake ? (fxShake == 2 ? "full" : "low") : "off")
-                + (fxNumbers ? "  ·  numbers" : "") + (fxCallouts ? "  ·  ability names" : ""), 11, Ui.Muted, TextAnchor.MiddleLeft, true);
+                + (fxNumbers ? "  ·  numbers" : "") + (fxCallouts ? "  ·  ability names" : ""), 11, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
         }
 
         // --- Records -----------------------------------------------------------------------------------------------------
@@ -739,9 +739,9 @@ namespace Arena
                         var tr = new Rect(x + (i % 4) * (tw + 10f), DrawerPanel.y + 104f + (i / 4) * (th + 12f), tw, th);
                         CabCard(tr, 0.035f);
                         DkTitle(new Rect(tr.x + 14f, tr.y + 10f, tr.width - 20f, 34f), tiles[i, 1], 24, new Color(1f, 0.85f, 0.55f), TextAnchor.MiddleLeft);
-                        Ui.Label(new Rect(tr.x + 14f, tr.y + 48f, tr.width - 20f, 16f), tiles[i, 0].ToUpperInvariant(), 10, Ui.Muted, TextAnchor.MiddleLeft, true);
+                        Ui.Label(new Rect(tr.x + 14f, tr.y + 48f, tr.width - 20f, 16f), tiles[i, 0].ToUpperInvariant(), 10, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
                     }
-                    Ui.Label(new Rect(x, DrawerPanel.y + 104f + 3 * (th + 12f) + 8f, w, 18f), "Times downed: " + p.Downs + "  ·  boss kills: " + p.BossKills, 12, Ui.Muted);
+                    Ui.Label(new Rect(x, DrawerPanel.y + 104f + 3 * (th + 12f) + 8f, w, 18f), "Times downed: " + p.Downs + "  ·  boss kills: " + p.BossKills, 12, CrtStyle.Muted);
                     break;
                 }
                 case 1:
@@ -755,8 +755,8 @@ namespace Arena
                         int n = p.Beaten(b);
                         var rr = new Rect(x + (i % 2) * (cw + 16f), DrawerPanel.y + 104f + (i / 2) * (rh * 0.53f + 4f), cw, rh * 0.53f);
                         CabCard(rr, n > 0 ? 0.045f : 0.02f);
-                        Ui.Label(new Rect(rr.x + 58f, rr.y, rr.width - 120f, rr.height), BossName(b), 15, n > 0 ? Ui.Text : Ui.Muted, TextAnchor.MiddleLeft, true);
-                        Ui.Label(new Rect(rr.xMax - 90f, rr.y, 76f, rr.height), n > 0 ? "× " + n : "—", 15, n > 0 ? Ui.Good : Ui.Muted, TextAnchor.MiddleRight, true);
+                        Ui.Label(new Rect(rr.x + 58f, rr.y, rr.width - 120f, rr.height), BossName(b), 15, n > 0 ? CrtStyle.Text : CrtStyle.Muted, TextAnchor.MiddleLeft, true);
+                        Ui.Label(new Rect(rr.xMax - 90f, rr.y, 76f, rr.height), n > 0 ? "× " + n : "—", 15, n > 0 ? CrtStyle.Good : CrtStyle.Muted, TextAnchor.MiddleRight, true);
                         spots.Add(new KeyValuePair<EnemyType, V2>(b, new V2(rr.x + 28f, rr.center.y)));
                     }
                     if (BeginUiGl())
@@ -773,7 +773,7 @@ namespace Arena
                     var classes = new List<KeyValuePair<string, int>>(p.RunsAs);
                     classes.Sort((a, b) => b.Value.CompareTo(a.Value));
                     if (classes.Count == 0)
-                        Ui.Label(new Rect(x, DrawerPanel.y + 110f, w, 20f), "Finish a run to see your classes here.", 14, Ui.Muted);
+                        Ui.Label(new Rect(x, DrawerPanel.y + 110f, w, 20f), "Finish a run to see your classes here.", 14, CrtStyle.Muted);
                     for (int i = 0; i < classes.Count && i < 8; i++)
                     {
                         int wins;
@@ -782,9 +782,9 @@ namespace Arena
                         CabCard(rr, 0.035f);
                         string kit = classes[i].Key.Split(' ')[0].ToLowerInvariant();
                         IconTile(new Rect(rr.x + 6f, rr.y + 6f, 42f, 42f), PixelArt.Get("class_" + kit), col, 30f);
-                        Ui.Label(new Rect(rr.x + 62f, rr.y + 6f, 300f, 22f), classes[i].Key, 15, Ui.Text, TextAnchor.MiddleLeft, true);
+                        Ui.Label(new Rect(rr.x + 62f, rr.y + 6f, 300f, 22f), classes[i].Key, 15, CrtStyle.Text, TextAnchor.MiddleLeft, true);
                         Ui.Bar(new Rect(rr.x + 62f, rr.y + 34f, rr.width - 170f, 7f), classes[i].Value > 0 ? (float)wins / classes[i].Value : 0f, wins > 0 ? CrtStyle.Gold : col, new Color(0f, 0f, 0f, 0.5f));
-                        Ui.Label(new Rect(rr.xMax - 100f, rr.y, 86f, rr.height), wins + " of " + classes[i].Value, 15, wins > 0 ? CrtStyle.Gold : Ui.Text, TextAnchor.MiddleRight, true);
+                        Ui.Label(new Rect(rr.xMax - 100f, rr.y, 86f, rr.height), wins + " of " + classes[i].Value, 15, wins > 0 ? CrtStyle.Gold : CrtStyle.Text, TextAnchor.MiddleRight, true);
                     }
                     break;
                 }
@@ -803,7 +803,7 @@ namespace Arena
                         CabCard(rr, 0.035f);
                         IconTile(new Rect(rr.x + 12f, rr.y + 12f, 52f, 52f), PixelArt.Get(RoomIcon(c)), cc, 34f);
                         DkTitle(new Rect(rr.x + 80f, rr.y + 8f, 340f, 30f), Challenges.Name(c), 20, cc, TextAnchor.MiddleLeft);
-                        Ui.Label(new Rect(rr.xMax - 140f, rr.y + 8f, 126f, 30f), pl > 0 ? won + " of " + pl : "not yet", 17, pl > 0 ? Ui.Text : Ui.Muted, TextAnchor.MiddleRight, true);
+                        Ui.Label(new Rect(rr.xMax - 140f, rr.y + 8f, 126f, 30f), pl > 0 ? won + " of " + pl : "not yet", 17, pl > 0 ? CrtStyle.Text : CrtStyle.Muted, TextAnchor.MiddleRight, true);
                         Ui.Bar(new Rect(rr.x + 80f, rr.y + 48f, rr.width - 96f, 8f), pl > 0 ? (float)won / pl : 0f, cc, new Color(0f, 0f, 0f, 0.5f));
                     }
                     break;
@@ -850,8 +850,8 @@ namespace Arena
             new HowTo { Name = "Gear and vectors", Icon = "grenade", Color = new Color(1f, 0.7f, 0.4f), Intro = "What you carry, find and spend on the way. Vectors pay for everything; rooms are the growing arena's (Quick Play, Campaign).",
                 Tips = new[,] { { "Gadgets", "One in hand, up to 4 in the bag. Tap {Gadget} to use it; hold and let go to throw it to a teammate. Hold {GadgetWheel} to swap.", "icon:grenade" },
                     { "Interact", "{Interact} uses what you stand by: take a chest item, open a mystery door, shut a gate, open a room shop again.", "icon:ui_cursor" },
-                    { "Vectors", "The one currency. Kills drop them; you only see and pick up your own. Spend them in the shop rooms, the Black Market and on building.", "icon:ui_vector" },
-                    { "Vectors and rooms", "Build the arena out with piece cards at its door spots. Vectors pay for gates, mystery doors and the Builder Shop's cards.", "icon:compass" },
+                    { "Vectors", "The one currency. Kills drop them; you only see and pick up your own. Spend them in the shop rooms, at the Arms Dealer and on building.", "icon:ui_vector" },
+                    { "Vectors and rooms", "Build the arena out with piece cards at its door spots. Vectors pay for gates, mystery doors and the shop room's piece cards.", "icon:compass" },
                     { "Relics", "Found on the map mid-run. You hold one at a time.", "icon:gift" },
                     { "Map", "{Map} cycles the minimap, the full map and no map.", "icon:floorkit" } } },
             new HowTo { Name = "Data Gates", Icon = "blink", Color = new Color(0.45f, 0.9f, 1f), Portal = true, Intro = "Once every ten waves a Data Gate opens in the break. Everyone alive stands in it to go through. Win the challenge for a prize pick; lose it and you're simply sent back.",
@@ -1009,7 +1009,7 @@ namespace Arena
                 Arc(pb, 11f, 3f, Defs.Roles[2].Color, 20);
                 EndUiGl();
             }
-            Ui.Label(new Rect(r.x + 16f, r.y + 10f, 300f, 18f), fill >= 1f ? "Through you go!" : walk < 1f ? "A Data Gate opens in the break" : "Everyone in: it fills", 13, Ui.Text, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(r.x + 16f, r.y + 10f, 300f, 18f), fill >= 1f ? "Through you go!" : walk < 1f ? "A Data Gate opens in the break" : "Everyone in: it fills", 13, CrtStyle.Text, TextAnchor.MiddleLeft, true);
         }
     }
 }

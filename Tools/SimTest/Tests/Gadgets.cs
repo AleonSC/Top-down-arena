@@ -238,7 +238,7 @@ static partial class Program
         hp0 = dummy.Hp;
         g.UseGadget(spot);
         Run(s, dt, 1.5f, null, Target);
-        Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.ToxicGas) && cg.Zones.Values.Any(z => z.Kind == ZoneKind.ToxicGas) && dummy.Hp < hp0, "a Gas Grenade's cloud (on both screens) hurts the enemy in it (" + (hp0 - dummy.Hp).ToString("0") + ")");
+        Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.GasGrenade) && cg.Zones.Values.Any(z => z.Kind == ZoneKind.GasGrenade) && dummy.Hp < hp0, "a Gas Grenade's cloud (on both screens) hurts the enemy in it (" + (hp0 - dummy.Hp).ToString("0") + ")");
 
         Hold(p1, GadgetId.Incendiary);
         g.Zones.Clear();
@@ -253,9 +253,9 @@ static partial class Program
         hp0 = dummy.Hp;
         g.UseGadget(spot);
         Run(s, dt, 0.1f, null, Target);
-        Check(p1.GadgetUses == Game.ThrowUses - 1 && g.Zones.Values.Any(z => z.Kind == ZoneKind.FlakMine && z.Owner == 1), "a Land Mine tap lobs a mine (a charge spent)");
+        Check(p1.GadgetUses == Game.ThrowUses - 1 && g.Zones.Values.Any(z => z.Kind == ZoneKind.ProximityShell && z.Owner == 1), "a Land Mine tap lobs a mine (a charge spent)");
         Run(s, dt, 1f, null, Target);
-        Check(dummy.Hp < hp0 && !g.Zones.Values.Any(z => z.Kind == ZoneKind.FlakMine), "the enemy on it sets it off (" + (hp0 - dummy.Hp).ToString("0") + " damage)");
+        Check(dummy.Hp < hp0 && !g.Zones.Values.Any(z => z.Kind == ZoneKind.ProximityShell), "the enemy on it sets it off (" + (hp0 - dummy.Hp).ToString("0") + " damage)");
 
         // The EMP: a pulse round you wipes out the enemy bullets in it and stuns (and hurts) the enemies; 2 pulses.
         Hold(p1, GadgetId.Emp);

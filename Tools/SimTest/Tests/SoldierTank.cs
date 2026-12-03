@@ -86,17 +86,17 @@ static partial class Program
         g.Bullets.Clear();
         Step(dt * 2f, false, true);
         Step(1f, false, false);
-        var mine = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.FlakMine && z.Owner == 1);
+        var mine = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.ProximityShell && z.Owner == 1);
         Check(mine != null && mine.Pos.DistanceTo(aimAt) < 5f, "Alt lays a shell at the cursor");
-        Check(client.Game.Zones.Values.Any(z => z.Kind == ZoneKind.FlakMine), "the other screen sees it");
+        Check(client.Game.Zones.Values.Any(z => z.Kind == ZoneKind.ProximityShell), "the other screen sees it");
         Step(dt * 2f, false, true);
         Step(0.2f, false, false);
-        Check(g.Zones.Values.Count(z => z.Kind == ZoneKind.FlakMine) == 1, "a second press inside the cooldown lays nothing");
+        Check(g.Zones.Values.Count(z => z.Kind == ZoneKind.ProximityShell) == 1, "a second press inside the cooldown lays nothing");
         float hp0 = dummy.Hp;
         foePos = aimAt + new V2(0f, 20f);
         Step(0.3f, false, false);
         Console.WriteLine("  proximity shell: the burst took {0:0}", hp0 - dummy.Hp);
-        Check(!g.Zones.Values.Any(z => z.Kind == ZoneKind.FlakMine), "an enemy stepping on it sets it off");
+        Check(!g.Zones.Values.Any(z => z.Kind == ZoneKind.ProximityShell), "an enemy stepping on it sets it off");
         Check(hp0 - dummy.Hp >= Game.MineDamage * me.Stats.DmgMult - 1f, "the burst hurts for at least 45");
 
         // --- Tear Gas

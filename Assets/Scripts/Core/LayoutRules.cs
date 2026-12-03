@@ -69,7 +69,7 @@ namespace Arena
                 Layout = LayoutId.Open;
             else
             {
-                int cycle = Hunt != null ? 0 : (wave - 1) / 5;
+                int cycle = Hunt != null ? 0 : Bosses.BossesBefore(wave);  // a new plan each boss cycle
                 if (cycle != layoutCycle || Layout == LayoutId.Open)
                 {
                     layoutCycle = cycle;
@@ -115,7 +115,7 @@ namespace Arena
         {
             if (!LayoutsOn || D(DiffKnob.ArenaLayouts) < 0.5f || !ModeRules.Extras || ShowcaseMode)
                 return false;
-            int cycle = Hunt != null ? 0 : (wave - 1) / 5;
+            int cycle = Hunt != null ? 0 : Bosses.BossesBefore(wave);  // a new plan each boss cycle
             return cycle != layoutCycle || Layout == LayoutId.Open;
         }
 

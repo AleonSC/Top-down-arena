@@ -51,7 +51,7 @@ namespace Arena
             // Everything comes in as the run's ending plays out (RunEnding.cs): the dark layer, the title stamped in the
             // middle and gliding up, then the totals, the tubes and the keys.
             RoundBackdrop(ResultsDark * EndBg);  // (RoundWindows.cs)
-            Color theme = won ? CrtStyle.Gold : new Color(1f, 0.36f, 0.38f);
+            Color theme = won ? CrtStyle.Gold : CrtStyle.StatDamage;
             string title = game.Hunt != null ? (won ? "HUNT COMPLETE!" : "HUNT FAILED") : won && game.Quick ? "QUICK PLAY CLEAR!" : won ? "VICTORY!" : "GAME OVER";
             string sub = game.Hunt != null ? (won ? "YOU HUNTED DOWN " + BossName(game.Hunt.Boss).ToUpperInvariant() : "YOU MADE IT TO HUNT WAVE " + Math.Max(1, game.HuntWave) + " OF " + game.HuntLength)
                 : won && game.Quick ? "YOU BEAT " + QuickPlay.Length + " WAVES AND " + BossName(game.BossAt(game.Wave)).ToUpperInvariant()
@@ -123,7 +123,7 @@ namespace Arena
                 RoundPart(rk, new Vector2(0f, 60f * (1f - Ease(rk))), () => DrawRankReport(new Rect(RackL, RackPlayersY, RackFull, RackRankY + RackRankH - RackPlayersY), now - rankPageAt));
             }
             else if (!game.RunStatsReady)
-                Ui.Label(new Rect(0f, RackPlayersY + 160f, W, 30f), "Collecting results…", 18, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(0f, RackPlayersY + 160f, W, 30f), "Collecting results…", 18, CrtStyle.Muted, TextAnchor.MiddleCenter);
             else
             {
                 var players = new List<Player>(game.Players.Values);
@@ -308,7 +308,7 @@ namespace Arena
                     if (!best)
                         continue;
                     var award = new Rect(inner.x + 12f, ay, inner.width - 24f, 22f);
-                    Ui.Pill(award, Ui.GoldButton.WithAlpha(0.28f));
+                    Ui.Pill(award, CrtStyle.GoldButton.WithAlpha(0.28f));
                     Ui.Icon(new Rect(award.x + 7f, award.y + 4f, 14f, 14f), PixelArt.Get("ui_trophy"), CrtStyle.Gold);
                     Ui.Label(new Rect(award.x + 25f, award.y, award.width - 28f, 22f), row.Award.ToUpperInvariant(), 10, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
                     ay += 27f;
@@ -364,7 +364,7 @@ namespace Arena
                 var rc = (Upgrades.LookColor((CardLook)i)).ToColor();
                 var pill = new Rect(px, y + 1f, compact ? 30f : 40f, 20f);
                 Ui.Pill(pill, rc.WithAlpha(0.9f));
-                Ui.Label(pill, counts[i].ToString(), 11, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
+                Ui.Label(pill, counts[i].ToString(), 11, CrtStyle.PanelShade, TextAnchor.MiddleCenter, true);
                 px += compact ? 34f : 46f;
             }
             if (legendaries.Count > 0 && !compact)

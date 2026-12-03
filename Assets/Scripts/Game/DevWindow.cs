@@ -195,19 +195,19 @@ namespace Arena
 
             float ky = head.y + 6f, kh = 22f;
             float rx = head.xMax - 6f - 26f;
-            if (DkKey(new Rect(rx, ky, 26f, kh), "X", CrtStyle.Danger, false, 12))
+            if (DkDangerKey(new Rect(rx, ky, 26f, kh), "X", false, 12))
             {
                 devMenuOpen = false;
                 return false;
             }
             rx -= 30f;
-            if (DkKey(new Rect(rx, ky, 26f, kh), devWinFolded ? "+" : "-", CrtStyle.Head, false, 14))
+            if (DkTintKey(new Rect(rx, ky, 26f, kh), devWinFolded ? "+" : "-", CrtStyle.Head, false, 14))
             {
                 devWinFolded = !devWinFolded;
                 SaveDevWin();
             }
             rx -= 90f;
-            if (DkKey(new Rect(rx, ky, 86f, kh), "AUTO HIDE", CrtStyle.Gold, devWinAutoHide, 10))
+            if (DkTintKey(new Rect(rx, ky, 86f, kh), "AUTO HIDE", CrtStyle.Gold, devWinAutoHide, 10))
             {
                 devWinAutoHide = !devWinAutoHide;
                 SaveDevWin();

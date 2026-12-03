@@ -19,16 +19,6 @@ namespace Arena
             CrtKit.Frame(r, 1f, c);  // (snapped to whole pixels)
         }
 
-        /// A small outlined status tag ("WON x2", "OPEN", ...), right-aligned to xRight. Returns its width.
-        static void HuntChip(float xRight, float cy, string text, Color c)
-        {
-            float tw = LobbyKit.SpacedWidth(text, 10, 1f) + 10f;
-            var r = new Rect(xRight - tw, cy - 8f, tw, 16f);
-            Ui.Fill(r, c.WithAlpha(0.12f));
-            HuntBox(r, c.WithAlpha(0.55f));
-            LobbyKit.Spaced(r, text, 10, c, TextAnchor.MiddleCenter, 1f);
-        }
-
         void DrawHuntPicker(Rect r, float t) => DrawModePage(r, t, HuntPage());
 
         /// The page (ModePageUi.cs): the ten bosses, click an open hunt to pick it (the host), the picked or hovered one in the scope.
@@ -72,7 +62,7 @@ namespace Arena
                     Copy = h == null ? (known ? name + " has no hunt yet." : "Unknown boss: meet it in a run to learn more.")
                         : !can ? (host ? "Locked: beat " + name + " in a run to open this hunt." : "Locked for the host.")
                         : "Steps 1-" + (steps - 1) + ": only " + name + "'s own enemies, tougher ones joining as you go. Step " + steps + ": " + name + ".",
-                    CopyCol = can ? Color.white : h == null ? Ui.Muted : Ui.Warn,
+                    CopyCol = can ? Color.white : h == null ? CrtStyle.Muted : CrtStyle.Warn,
                     RecVals = new[] { can ? profile.HuntWon(b, true) + " / " + played : "-", ModeClock(best), can ? "OPEN" : "LOCKED" },
                     RecLabels = new[] { "HUNTS WON", "BEST TIME", "STATUS" } };
             };

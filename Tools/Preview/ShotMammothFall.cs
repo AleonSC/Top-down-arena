@@ -53,7 +53,7 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
     }
-    Zone mz = null; foreach (var z in gm.Zones.Values) if (z.Kind == ZoneKind.Mammoth) mz = z;
+    Zone mz = null; foreach (var z in gm.Zones.Values) if (z.Kind == ZoneKind.MammothFall) mz = z;
     Console.Error.WriteLine("mammoth: age {0:0.00} pos {1} prey {2} tramples {3}", mz != null ? Game.MfAge(mz) : -1f, mz != null ? mz.Pos.ToString() : "-", mz != null ? mz.Side : 0, me.MammothTramples);
   }
 }

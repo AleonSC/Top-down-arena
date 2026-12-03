@@ -845,8 +845,11 @@ namespace Arena
         /// A legendary for this player from a boss met so far, or the next one; -1 when the roll gives none they can take.
         int RollChestLegendary(Player p)
         {
-            int cycles = Math.Max(1, (Wave - 1) / 5 + 1);  // the bosses beaten, and the next
-            var boss = BossSchedule.Campaign.BossAt(5 * (1 + rng.Next(cycles)));  // (the Campaign's order; Quick Play gives it the run's bosses)
+            // the run's bosses met so far, and the next (its own schedule: the Campaign's order, Quick Play's draw, a hunt's boss)
+            var waves = new List<int>();
+            for (int w = Bosses.NextBossWaveFrom(Math.Max(1, Wave)); w > 0; w = Bosses.LastBossWave(w - 1))
+                waves.Add(w);
+            var boss = Bosses.BossAt(waves[rng.Next(waves.Count)]);
             if (IsReaper(boss))
                 boss = EnemyType.ReaperOfDusk;
             var offer = Upgrades.LegendaryOffer(rng, boss, OfferFor(p), Offers.ChestLegendary);

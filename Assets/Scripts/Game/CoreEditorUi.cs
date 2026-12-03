@@ -127,7 +127,7 @@ namespace Arena
                 {
                     int i = r * 5 + c;
                     bool edited = CoreDirty(i) || CoreLayoutEdits.IsEdited(i);
-                    if (DkChoice(row[c], (edited ? "* " : "") + CoreLayouts.All[i].Name, i == coreIndex, edited ? CrtStyle.Gold : Ui.Primary) && i != coreIndex)
+                    if (DkChoice(row[c], (edited ? "* " : "") + CoreLayouts.All[i].Name, i == coreIndex, edited ? CrtStyle.Gold : (Color?)null) && i != coreIndex)
                     {
                         coreIndex = i;
                         coreUndo.Clear();
@@ -145,7 +145,7 @@ namespace Arena
 
             var tools = new Rect(cv.xMax + 16f, body.y + 62f, body.xMax - cv.xMax - 16f, body.height - 62f);
             var tc = DkStack.Column(tools, 4f);
-            Ui.Heading(tools.x, tc.Next(20f).y, tools.width, "Tool");
+            DkHeading(tools.x, tc.Next(20f).y, tools.width, "Tool");
             var tcols = DkStack.Cells(tc.Next(26f * 3 + 8f), 2, 6f);
             for (int i = 0; i < CoreToolNames.Length; i++)
             {
@@ -157,26 +157,26 @@ namespace Arena
             var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
             bool was = GUI.enabled;
             GUI.enabled = was && coreUndo.Count > 0;
-            if (DkKey(ur[0], "UNDO", Ui.Neutral, false, 11))
+            if (DkKey(ur[0], "UNDO", false, 11))
             {
                 coreWork[coreIndex] = coreUndo[coreUndo.Count - 1];
                 coreUndo.RemoveAt(coreUndo.Count - 1);
                 pieces = CorePieces();
             }
             GUI.enabled = was;
-            if (DkKey(ur[1], "CLEAR", CrtStyle.Danger, false, 11))
+            if (DkDangerKey(ur[1], "CLEAR", false, 11))
             {
                 CorePush();
                 coreWork[coreIndex] = new int[0][];
             }
             var rr = DkStack.Cells(tc.Next(26f), 2, 4f);
-            if (DkKey(rr[0], "REVERT", Ui.Neutral, false, 11))
+            if (DkKey(rr[0], "REVERT", false, 11))
             {
                 CorePush();
                 coreWork[coreIndex] = CoreLayoutEdits.CopyOf(layout.Pieces);
                 coreNote = "Back to the last save.";
             }
-            if (DkKey(rr[1], "BACK TO CODE", Ui.Neutral, false, 10))
+            if (DkKey(rr[1], "BACK TO CODE", false, 10))
             {
                 CorePush();
                 coreWork[coreIndex] = CoreLayoutEdits.Original(coreIndex);
@@ -186,10 +186,10 @@ namespace Arena
             for (int i = 0; i < coreWork.Length; i++)
                 dirty |= CoreDirty(i);
             var sr = DkStack.Cells(tc.Next(30f), 3, 4f);
-            if (DkKey(sr[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
+            if (DkTintKey(sr[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
                 CoreSave();
             LayoutFolderKey(sr[2]);
-            if (DkKey(sr[1], "TEST", CrtStyle.Head, false, 13))
+            if (DkTintKey(sr[1], "TEST", CrtStyle.Head, false, 13))
             {
                 CoreApplyAll();
                 string why = game.DevTestCore((CoreLayoutId)coreIndex);
@@ -202,7 +202,7 @@ namespace Arena
             var info = tc.Rest();
             var problems = CoreLayoutEdits.Problems(layout, pieces);
             float y = info.y;
-            Ui.Label(new Rect(info.x, y, info.width, 28f), pieces.Length + " pieces", 10, Ui.Muted, TextAnchor.UpperLeft, false, true);
+            Ui.Label(new Rect(info.x, y, info.width, 28f), pieces.Length + " pieces", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
             y += 30f;
             foreach (var p in problems)
             {
@@ -216,7 +216,7 @@ namespace Arena
         void DrawCoreCanvas(Rect cv, float k, CoreLayout layout, int[][] pieces)
         {
             Func<float, float, float, float, Rect> At = (x, y, w, h) => new Rect(cv.x + x * k, cv.y + y * k, w * k, h * k);
-            Ui.Fill(cv, new Color(0.02f, 0.04f, 0.09f, 1f));
+            Ui.Fill(cv, CrtStyle.PanelShade.WithAlpha(1f));
             for (int g = CoreLayouts.Sq; g < CoreLayouts.W; g += CoreLayouts.Sq)
                 Ui.Fill(At(g, 0, 1f / k, CoreLayouts.H), CrtStyle.Ink.WithAlpha(g == CoreLayouts.W / 2 ? 0.16f : 0.05f));
             for (int g = CoreLayouts.Sq; g < CoreLayouts.H; g += CoreLayouts.Sq)
@@ -319,7 +319,7 @@ namespace Arena
                 Ui.Fill(At(sx - rad, sy - rad, rad * 2f, rad * 2f), CrtStyle.Gold.WithAlpha(0.3f));
             }
             if (over)
-                Ui.Label(new Rect(cv.x + 6f, cv.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, Ui.Muted);
+                Ui.Label(new Rect(cv.x + 6f, cv.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, CrtStyle.Muted);
         }
 
         static void CoreDrawPiece(Func<float, float, float, float, Rect> at, int[] p, float strength)

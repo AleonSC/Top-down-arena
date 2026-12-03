@@ -82,7 +82,7 @@ static partial class Program
             step(new PlayerInput { AbilityQ = slot == 1, AbilityE = slot == 2, AbilityShift = slot == 3, AimAt = at });
             drive(0.1f);
         }
-        int rods = g.Zones.Values.Count(z => z.Kind == ZoneKind.StormRod), clientRods = s[1].Game.Zones.Values.Count(z => z.Kind == ZoneKind.StormRod);
+        int rods = g.Zones.Values.Count(z => z.Kind == ZoneKind.LightningRod), clientRods = s[1].Game.Zones.Values.Count(z => z.Kind == ZoneKind.LightningRod);
         drive(2f);
         float fenced = caught.MaxHp - caught.Hp, fence = Game.FenceDamage * hp.Stats.DmgMult;
         Console.WriteLine("  rod cage: {0} rods (their game sees {1}); the enemy between them took {2:0.0} in 2 s ({3:0.0} a shock)", rods, clientRods, fenced, fence);
@@ -90,7 +90,7 @@ static partial class Program
             "Rod Cage: your rods arc to each other, shocking what's between them");
         hp.Taken.Remove(U("Rod Cage"));
         reset();
-        foreach (var z in g.Zones.Values.Where(z => z.Kind == ZoneKind.StormRod).ToList()) z.T = 0f;
+        foreach (var z in g.Zones.Values.Where(z => z.Kind == ZoneKind.LightningRod).ToList()) z.T = 0f;
 
         // Calm Eye: stand still 1 s and the eye settles (seen on your game); strikes every 0.5 s within 260 px; moving breaks it.
         g.GrantUpgrade(2, U("Calm Eye"));

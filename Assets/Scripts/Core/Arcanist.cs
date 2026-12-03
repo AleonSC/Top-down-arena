@@ -6,7 +6,7 @@ namespace Arena
     /// The Arcanist (Docs/Arcanist.md): telekinesis, runes and enchantments. One weapon, 1st ability and ultimate per role so far
     /// (WeaponDef.FillsGaps / AbilityDef.FillsGaps stand in for its other lobby places, like the Engineer's).
     ///   Kinetic Field (passive): enemy shots within FieldRadius of an Arcanist fly at FieldSlow speed (every game, ArcShotSpeed).
-    ///   Tank: Orbit Shards (MinionKind.ArcShard companions circle you cutting small shots; Fire flings one at the cursor and back;
+    ///   Tank: Orbit Shards (MinionKind.OrbitShard companions circle you cutting small shots; Fire flings one at the cursor and back;
     ///     Alt held: Shard Guard, they pull in tight and stop every blockable shot, you move slower), Kinetic Grasp (1st: lift the
     ///     biggest enemy near the cursor and hold it in front of you as a shield; press again, or wait, to throw it), Grand Sigil
     ///     (ultimate: a rune circle that binds and taunts enemies inside and freezes enemy shots at its rim; as it ends they fly
@@ -15,7 +15,7 @@ namespace Arena
     ///     GlyphStylus.cs), Arcane Tether (1st: pull the ally nearest
     ///     your cursor to your side, untouchable on the way, healed), Sanctum Sigil (ultimate: a healing circle that follows you, six
     ///     runes on its rim each bursting on the first enemy that touches it).
-    ///   DPS: Dancing Blades (MinionKind.ArcBlade companions hover behind you; Fire launches one to slash at the cursor, Alt recalls
+    ///   DPS: Dancing Blades (MinionKind.DancingBlade companions hover behind you; Fire launches one to slash at the cursor, Alt recalls
     ///     them all; weapon 2 the Rift Orb, RiftOrb.cs; weapon 3 the Grimoire, Grimoire.cs), Telekinetic Crush (1st, a toggle on a meter: a grip at the cursor that
     ///     carries enemies; let go to slam or fling them; TelekineticCrush.cs), Runic Array (ultimate:
     ///     a rune rift opens behind you and pours spectral blades on its own, each curving in on an enemy near your cursor).
@@ -64,7 +64,7 @@ namespace Arena
         internal static readonly WeaponDef[] ArcanistWeapons =
         {
             new WeaponDef { Id = WeaponId.OrbitShards, BotAlt = OrbitShardsBotAlt, BotAltHold = true, Range = (g, p, w, x) => ShardReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Tank, Choice = 0, Speed = ShardOut, Life = ShardReach / ShardOut,
-                Damage = 18f, FireInterval = 0.3f, BotRange = 260f, Companion = MinionKind.ArcShard, CompanionCount = 4, Name = "Orbit Shards", Sound = Sfx.ShardFling,
+                Damage = 18f, FireInterval = 0.3f, BotRange = 260f, Companion = MinionKind.OrbitShard, CompanionCount = 4, Name = "Orbit Shards", Sound = Sfx.ShardFling,
                 Desc = "Primary Fire: Fling one of four orbiting shards that cuts everything it passes, out and back.\n\nAlternative Fire: Hold to pull the shards in tight and catch every bullet, but you move slower; let go to fire the caught bullets back. Tap to drive the shards forward as one piercing lance.",
                 ExtraDesc = "+1 shard, and one more flung with each click" },
             new WeaponDef { Id = WeaponId.GlyphStylus, Range = (g, p, w, x) => GlyphReach, Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Healer, Choice = 0,
@@ -73,7 +73,7 @@ namespace Arena
                 Desc = "Primary Fire: Send one of the glyphs circling you at your cursor. Harm glyphs stick to an enemy and burn it, then seal in a burst; Mend glyphs stick to an ally and heal them.\n\nAlternative Fire: Switch between the Harm and Mend glyphs. Each set has its own five glyphs and only reloads while it is put away.",
                 ExtraDesc = "+1 glyph in each set" },
             new WeaponDef { Id = WeaponId.DancingBlades, BotAlt = DancingBladesBotAlt, Range = (g, p, w, x) => BladeReach * PierceReach(p), Kit = Kit.Arcanist, FillsGaps = true, Role = Role.Dps, Choice = 0, Speed = BladeOut, Life = BladeReach / BladeOut,
-                Damage = 10f, FireInterval = 0.3f, BotRange = 300f, Companion = MinionKind.ArcBlade, CompanionCount = 3, Name = "Dancing Blades", Sound = Sfx.DancingBladeCut,
+                Damage = 10f, FireInterval = 0.3f, BotRange = 300f, Companion = MinionKind.DancingBlade, CompanionCount = 3, Name = "Dancing Blades", Sound = Sfx.DancingBladeCut,
                 Desc = "Primary Fire: Launch a floating sword that cuts, dances on the enemy, then returns.\n\nAlternative Fire: Call every sword home at once, cutting on the way.",
                 ExtraDesc = "+1 blade" },
             new WeaponDef { Id = WeaponId.RiftOrb, BotAlt = RiftOrbBotAlt, Range = (g, p, w, x) => RiftReach * PierceReach(p), Kit = Kit.Arcanist, Role = Role.Dps, Choice = 1, Speed = RiftFly, Life = RiftReach / RiftFly,
@@ -187,13 +187,13 @@ namespace Arena
                 case WeaponId.OrbitShards:
                     if (!p.ShardGuard)
                         for (int i = 0; i <= extra; i++)
-                            SendArcane(p, MinionKind.ArcShard, ShardReach);  // one a click, plus one per extra projectile
+                            SendArcane(p, MinionKind.OrbitShard, ShardReach);  // one a click, plus one per extra projectile
                     break;
                 case WeaponId.GlyphStylus:
                     SendGlyph(p);  // one glyph a click (extra projectiles add glyphs to each set: GlyphStylus.cs)
                     break;
                 case WeaponId.DancingBlades:
-                    SendArcane(p, MinionKind.ArcBlade, BladeReach);
+                    SendArcane(p, MinionKind.DancingBlade, BladeReach);
                     break;
                 case WeaponId.RiftOrb:
                     FireRiftOrb(p, muzzle);  // RiftOrb.cs (extra projectiles: more orbs out at once)
@@ -214,7 +214,7 @@ namespace Arena
             if (pick == null)
                 return;
             V2 at = ClampToArena(p.Pos + (p.AimAt - p.Pos).LimitLength(reach * PierceReach(p)), 10f);  // Piercing Rounds send it farther
-            var e = kind == MinionKind.ArcBlade ? NearestEnemy(at, BladePick, by: p.Id) : null;
+            var e = kind == MinionKind.DancingBlade ? NearestEnemy(at, BladePick, by: p.Id) : null;
             shardHome.Remove(pick.Id);
             pick.Goal = at;
             pick.GoalEnemy = e != null ? e.Id : 0;
@@ -224,7 +224,7 @@ namespace Arena
             pick.Cd = 0f;
             ArcHits(pick).Clear();
             p.Run.ShotsFired++;
-            if (kind == MinionKind.ArcShard)
+            if (kind == MinionKind.OrbitShard)
                 BroadcastSound(Sfx.ShardFling);  // (SpellWeaponSoundBank.cs)
         }
 
@@ -345,7 +345,7 @@ namespace Arena
         /// Host, each tick for an Orbit Shard or Dancing Blade (instead of the usual moves).
         void MoveArcane(Minion m, Player owner, float dt)
         {
-            bool blade = m.Kind == MinionKind.ArcBlade;
+            bool blade = m.Kind == MinionKind.DancingBlade;
             int i, n;
             ArcSlot(m, out i, out n);
             V2 slot;
@@ -637,7 +637,7 @@ namespace Arena
             {
                 bool any = false;
                 foreach (var m in Minions.Values)
-                    if (m.Owner == p.Id && m.Kind == MinionKind.ArcBlade && m.Sent && !m.Returning)
+                    if (m.Owner == p.Id && m.Kind == MinionKind.DancingBlade && m.Sent && !m.Returning)
                     {
                         m.Returning = true;
                         m.Cd = 0f;
@@ -668,7 +668,7 @@ namespace Arena
                 return false;
             int home = 0, outward = 0;
             foreach (var m in g.Minions.Values)
-                if (m.Owner == v.Me.Id && m.Kind == MinionKind.ArcBlade)
+                if (m.Owner == v.Me.Id && m.Kind == MinionKind.DancingBlade)
                 {
                     if (m.Sent && !m.Returning) outward++;
                     else if (!m.Sent) home++;
@@ -714,7 +714,7 @@ namespace Arena
                 b.ArrayBlade = true;
                 b.Pulled = true;  // the host sends its course
             }
-            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.ArcShard).Color, ShardGuardR + 30f, 0.3f, Sfx.SpellArcane);
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.OrbitShard).Color, ShardGuardR + 30f, 0.3f, Sfx.SpellArcane);
         }
 
         /// Where the k-th of n caught shots rides on Shard Guard's ring (the look draws them here too; `clock` any running time).
@@ -731,7 +731,7 @@ namespace Arena
             prisms[p.Id] = run;
             prismReady[p.Id] = arcClock + PrismCd;
             foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.ArcShard && m.Companion)
+                if (m.Owner == p.Id && m.Kind == MinionKind.OrbitShard && m.Companion)
                 {
                     m.Sent = true;  // (so Fire can't fling one meanwhile)
                     m.Returning = false;
@@ -764,10 +764,10 @@ namespace Arena
             if (!end && run.T >= PrismForm)
             {
                 if (run.T - dt < PrismForm)
-                    BroadcastFx(FxKind.Ring, run.Origin + run.Dir * PrismBase, Kits.Get(MinionKind.ArcShard).Color, 30f, 0.25f, Sfx.SpellArcane);
+                    BroadcastFx(FxKind.Ring, run.Origin + run.Dir * PrismBase, Kits.Get(MinionKind.OrbitShard).Color, 30f, 0.25f, Sfx.SpellArcane);
                 int n = 0;
                 foreach (var m in Minions.Values)
-                    if (m.Owner == p.Id && m.Kind == MinionKind.ArcShard && m.Companion)
+                    if (m.Owner == p.Id && m.Kind == MinionKind.OrbitShard && m.Companion)
                         n++;
                 float off = PrismOff(run.T, PrismReach * PierceReach(p));
                 V2 tail = PrismPoint(run.Origin, run.Dir, off, Math.Max(0, n - 1), Math.Max(1, n)) - run.Dir * 8f;
@@ -780,7 +780,7 @@ namespace Arena
                         WeaponHurt(e, dmg, p.Id);
                         ModHit(e, p.Id, dmg, Defs.ArcaneShot, run.Dir);
                         p.Run.ShotsHit++;
-                        BroadcastFx(FxKind.Spark, e.Pos, Kits.Get(MinionKind.ArcShard).Color, e.Radius + 10f, 0.2f, Sfx.None);
+                        BroadcastFx(FxKind.Spark, e.Pos, Kits.Get(MinionKind.OrbitShard).Color, e.Radius + 10f, 0.2f, Sfx.None);
                     }
                 for (int k = 0; k <= 4; k++)
                     CutSmallBullets(tail + (head - tail) * (k / 4f), ShardCut);
@@ -789,7 +789,7 @@ namespace Arena
                 return;
             prisms.Remove(p.Id);
             foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.ArcShard && m.Companion && m.Sent)
+                if (m.Owner == p.Id && m.Kind == MinionKind.OrbitShard && m.Companion && m.Sent)
                 {
                     m.Returning = true;
                     ArcHits(m).Clear();
@@ -911,7 +911,7 @@ namespace Arena
             if (graspPick.Count == 0)
             {
                 CutCooldown(p, AbilityId.KineticGrasp, 0.8f);  // nothing to lift: most of it back
-                BroadcastFx(FxKind.Ring, target, Kits.Get(MinionKind.ArcShard).Color, 30f, 0.3f, Sfx.None);
+                BroadcastFx(FxKind.Ring, target, Kits.Get(MinionKind.OrbitShard).Color, 30f, 0.3f, Sfx.None);
                 return;
             }
             graspPick.Sort((x, y) => x.Pos.DistanceSq(target).CompareTo(y.Pos.DistanceSq(target)));  // nearest the cursor first
@@ -927,9 +927,9 @@ namespace Arena
             graspRuns.Add(run);
             p.KgT = 0f;
             p.KgThrown = false;
-            BroadcastFx(FxKind.Ring, target, Kits.Get(MinionKind.ArcShard).Color, GraspPick, 0.35f, Sfx.KineticGraspLift);  // the pick ring snaps shut
+            BroadcastFx(FxKind.Ring, target, Kits.Get(MinionKind.OrbitShard).Color, GraspPick, 0.35f, Sfx.KineticGraspLift);  // the pick ring snaps shut
             foreach (int id in run.Held)
-                BroadcastFx(FxKind.Link, p.Pos, KnotFoe(id).Pos, Kits.Get(MinionKind.ArcShard).Color, 0f, 0.35f, Sfx.None);
+                BroadcastFx(FxKind.Link, p.Pos, KnotFoe(id).Pos, Kits.Get(MinionKind.OrbitShard).Color, 0f, 0.35f, Sfx.None);
         }
 
         /// Throw the knot Kinetic Grasp holds, along your aim. The cooldown starts now (TickSlots waited while it was held).
@@ -1015,7 +1015,7 @@ namespace Arena
                                 near = he;
                         }
                         HurtEnemy(near, GraspSoak * p.Stats.DmgMult, p.Id);
-                        BroadcastFx(FxKind.Spark, r.At + (at - r.At).Normalized() * knotR, Kits.Get(MinionKind.ArcShard).Color, 14f, 0.2f, Sfx.None);
+                        BroadcastFx(FxKind.Spark, r.At + (at - r.At).Normalized() * knotR, Kits.Get(MinionKind.OrbitShard).Color, 14f, 0.2f, Sfx.None);
                     }
                     continue;
                 }
@@ -1056,7 +1056,7 @@ namespace Arena
                     Stun(e, GraspStun);
                 }
             }
-            BroadcastFx(FxKind.GraspBurst, r.At, Kits.Get(MinionKind.ArcShard).Color, reach, GraspBurstFx, Sfx.KineticGraspBurst);
+            BroadcastFx(FxKind.GraspBurst, r.At, Kits.Get(MinionKind.OrbitShard).Color, reach, GraspBurstFx, Sfx.KineticGraspBurst);
         }
 
         readonly List<int> graspCut = new List<int>();
@@ -1244,7 +1244,7 @@ namespace Arena
                     if (guardSince.TryGetValue(p.Id, out since) && since >= 0f && arcClock - since >= ShardTap)
                     {
                         guardSince[p.Id] = -1f;  // held: it's a guard (its ring and sound now)
-                        BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.ArcShard).Color, ShardGuardR, 0.25f, Sfx.SpellArcane);
+                        BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(MinionKind.OrbitShard).Color, ShardGuardR, 0.25f, Sfx.SpellArcane);
                     }
                     graspCut.Clear();
                     foreach (var b in Bullets.Values)  // Shard Guard: every blockable shot that reaches the ring stops (Refract keeps up to RefractMax)

@@ -52,7 +52,7 @@ namespace Arena
 
         void DrawVgEditor(Rect r, bool calm)
         {
-            Ui.Fill(r, new Color(0.02f, 0.035f, 0.07f, 0.97f));  // (covers the picks under it)
+            Ui.Fill(r, CrtStyle.DeepShade.WithAlpha(0.97f));  // (covers the picks under it)
             LobbyKit.Panel(r);
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
             {
@@ -179,7 +179,7 @@ namespace Arena
         {
             TipStart(b, mv.Name, VgUiCol(mv.Stance));
             TipAdd((mv.Fin ? "Finisher · " : "Link · ") + mv.Dur.ToString("0.00") + " s", 11, CrtStyle.Dim, true);
-            TipAdd(mv.Blurb, 13, Ui.Text);
+            TipAdd(mv.Blurb, 13, CrtStyle.Text);
         }
     }
 }

@@ -376,7 +376,7 @@ namespace Arena
             int upcoming = State == MatchState.Intermission ? Wave + 1 : Wave;  // (the regular wave; the boss between waves keeps the number)
             if (State == MatchState.Intermission ? BossNext : BossNow)
                 return V2.Zero;
-            int bosses = (upcoming - 1) / 5;
+            int bosses = Bosses.BossesBefore(upcoming);  // (the run's own cycle: 5 waves in the Campaign, 10 in Quick Play)
             float s = (float)Math.Sqrt(Math.Max(TinyMinArea, Math.Pow(TinyShrink, bosses)));
             return new V2(Width * (1f - s) / 2f, Height * (1f - s) / 2f);
         }

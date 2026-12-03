@@ -88,14 +88,14 @@ static partial class Shot {
       if (phase == "hold") {
         shot(Defs.SmallShot, V2.Lerp(s1.Pos, knotAt, 0.5f), (knotAt - s1.Pos).Normalized() * 300f, -1);
         shot(Defs.SmallShot, V2.Lerp(s2.Pos, knotAt, 0.7f), (knotAt - s2.Pos).Normalized() * 300f, -1);
-        gm.Effects.Add(new Effect { Kind = FxKind.Spark, Pos = knotAt + (s1.Pos - knotAt).Normalized() * knotR, Color = Kits.Get(MinionKind.ArcShard).Color, Radius = 14f, Dur = 0.2f, T = 0.08f });
+        gm.Effects.Add(new Effect { Kind = FxKind.Spark, Pos = knotAt + (s1.Pos - knotAt).Normalized() * knotR, Color = Kits.Get(MinionKind.OrbitShard).Color, Radius = 14f, Dur = 0.2f, T = 0.08f });
       }
       if (phase == "burst") {
         me.KgHeld.Clear();
         V2 at = me.Pos + new V2(190f, 40f);
         for (int i = 0; i < 6; i++) { var e = put(EnemyType.Grunt, at + V2.FromAngle(i * 1.05f) * (28f + i * 6f), MathX.Pi); e.StunT = 1f; }
         foreach (var e in held) e.Pos = e.Disp = new V2(-500f, -500f);
-        gm.Effects.Add(new Effect { Kind = FxKind.GraspBurst, Pos = at, Color = Kits.Get(MinionKind.ArcShard).Color, Radius = Game.GraspBurst, Dur = Game.GraspBurstFx, T = Game.GraspBurstFx * 0.22f });
+        gm.Effects.Add(new Effect { Kind = FxKind.GraspBurst, Pos = at, Color = Kits.Get(MinionKind.OrbitShard).Color, Radius = Game.GraspBurst, Dur = Game.GraspBurstFx, T = Game.GraspBurstFx * 0.22f });
       }
       if (phase == "aim") {  // ready, nothing held: the pick ring at the cursor over the grunts, two outside it
         me.KgHeld.Clear(); me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
@@ -114,7 +114,7 @@ static partial class Shot {
         var list = new List<Minion>();
         for (int i = 0; i < 4; i++) {
           float a = 0.5f + MathX.Tau * i / 4f;
-          var m = (Minion)spawnM.Invoke(gm, new object[] { MinionKind.ArcShard, q, at + V2.FromAngle(a) * Game.OsOrbit, -1f, true });
+          var m = (Minion)spawnM.Invoke(gm, new object[] { MinionKind.OrbitShard, q, at + V2.FromAngle(a) * Game.OsOrbit, -1f, true });
           m.Pos = m.Disp = at + V2.FromAngle(a) * Game.OsOrbit; m.Aim = a + MathX.Pi / 2f; list.Add(m);
         }
         return list;
@@ -134,7 +134,7 @@ static partial class Shot {
       var partsF = typeof(ArenaApp).GetField("parts", af); var partNF = typeof(ArenaApp).GetField("partN", af);
       for (int k = 1; k <= 4; k++) {  // a time-lapse of the way home: where that shard was a moment before, every 0.1 of the trip
         float u = 0.75f - k * 0.15f;
-        var ghost = (Minion)spawnM.Invoke(gm, new object[] { MinionKind.ArcShard, me, Game.ShardHomeAt(turnAt, home, 70f, u), -1f, true });
+        var ghost = (Minion)spawnM.Invoke(gm, new object[] { MinionKind.OrbitShard, me, Game.ShardHomeAt(turnAt, home, 70f, u), -1f, true });
         ghost.Pos = ghost.Disp = Game.ShardHomeAt(turnAt, home, 70f, u); ghost.Sent = true; ghost.Wind = 0.5f;
         ghost.Aim = (Game.ShardHomeAt(turnAt, home, 70f, u + 0.02f) - ghost.Disp).Angle;
       }
@@ -214,7 +214,7 @@ static partial class Shot {
       var grunt = put(EnemyType.Grunt, new V2(980f, 330f), MathX.Pi);
       for (int i = 0; i < 4; i++) {
         float a = 0.9f + MathX.Tau * i / 4f;
-        var m = companion(MinionKind.ArcShard, me.Pos + V2.FromAngle(a) * Game.OsOrbit);
+        var m = companion(MinionKind.OrbitShard, me.Pos + V2.FromAngle(a) * Game.OsOrbit);
         m.Aim = a + MathX.Pi / 2f;
         if (i == 0) { m.Sent = true; m.Pos = m.Disp = me.Pos + (grunt.Pos - me.Pos) * 0.6f; m.Aim = (grunt.Pos - me.Pos).Angle; m.Wind = 0.5f; }
       }
@@ -279,10 +279,10 @@ static partial class Shot {
       var brute = put(EnemyType.Brute, new V2(960f, 400f), MathX.Pi);
       brute.Hp = brute.MaxHp * 0.6f;
       me.Aim = (brute.Pos - me.Pos).Angle;
-      var dance = companion(MinionKind.ArcBlade, brute.Pos); dance.Sent = true; dance.Wind = 1f; dance.Aim = me.Aim;  // came in on your aim
+      var dance = companion(MinionKind.DancingBlade, brute.Pos); dance.Sent = true; dance.Wind = 1f; dance.Aim = me.Aim;  // came in on your aim
       float danceAt; if (float.TryParse(Environment.GetEnvironmentVariable("DANCE") ?? "0.4", System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out danceAt)) ArenaApp.BladeDancePreview = danceAt;
-      var fly = companion(MinionKind.ArcBlade, me.Pos + (brute.Pos - me.Pos) * 0.45f); fly.Sent = true; fly.Wind = 0.5f; fly.Aim = me.Aim;
-      var wait = companion(MinionKind.ArcBlade, me.Pos + V2.FromAngle(me.Aim + MathX.Pi) * Game.BladeHover); wait.Aim = me.Aim;
+      var fly = companion(MinionKind.DancingBlade, me.Pos + (brute.Pos - me.Pos) * 0.45f); fly.Sent = true; fly.Wind = 0.5f; fly.Aim = me.Aim;
+      var wait = companion(MinionKind.DancingBlade, me.Pos + V2.FromAngle(me.Aim + MathX.Pi) * Game.BladeHover); wait.Aim = me.Aim;
       me.ArrayT = 4f;
       me.AimAt = brute.Pos; ArenaApp.ArrayOpenPreview = 1f;
       for (int k = 0; k < 4; k++) {  // rift blades curving in on the Brute
@@ -291,7 +291,7 @@ static partial class Shot {
         V2 at = from + to * (0.25f + k * 0.18f) + side, dir = (brute.Pos - at).Normalized() - side.Normalized() * 0.4f;
         shot(Defs.SpectralBlade, at, dir.Normalized() * 700f, me.Id);
       }
-      var crush = zone(ZoneKind.ArcCrush, new V2(545f, 335f), Game.CrushGripR, Game.CrushZoneLife, Game.CrushZoneLife);  // the grip, open
+      var crush = zone(ZoneKind.TelekineticCrush, new V2(545f, 335f), Game.CrushGripR, Game.CrushZoneLife, Game.CrushZoneLife);  // the grip, open
       crush.Aim = 3f;  // three caught shots orbiting inside
       me.CrushOn = true; me.CrushMeter = 0.62f; me.CrushZone = crush.Id;
       put(EnemyType.Grunt, crush.Pos + new V2(-22f, 8f), 0f).StunT = 0.3f;

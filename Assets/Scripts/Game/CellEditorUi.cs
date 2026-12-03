@@ -110,7 +110,7 @@ namespace Arena
         /// FOLDER: opens where SAVE writes the layouts (the code's Core folder in the Unity editor, the save folder in a build).
         void LayoutFolderKey(Rect r)
         {
-            if (DkKey(r, "FOLDER", Ui.Neutral, false, 11))
+            if (DkKey(r, "FOLDER", false, 11))
                 OpenFolder(Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts", "Core")) : Application.persistentDataPath);
         }
 
@@ -451,9 +451,9 @@ namespace Arena
         {
             var panel = DevPanel;
             string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+S save  ·  tool keys on the tiles"
-                : cedTab == 1 ? "A piece as the game builds it: every cell's layout together. Click a cell to edit its layout. Esc to close."
-                : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits. Esc to close."
-                : "Grid runs: the core's ten floor plans, each the whole room. Drag walls, click pillars and crates in, right click to remove. Esc to close.";
+                : cedTab == 1 ? "A piece as the game builds it: every cell's layout together. Click a cell to edit its layout.  ESC  CLOSE"
+                : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
+                : "Grid runs: the core's ten floor plans, each the whole room. Drag walls, click pillars and crates in, right click to remove.  ESC  CLOSE";
             var body = DkWindow(panel, "CELL EDITOR", sub, () => cellEditorOpen = false, CrtStyle.Gold);
             var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 4 * 150f + 24f, 28f), 4, 8f);
             for (int i = 0; i < 4; i++)
@@ -468,7 +468,7 @@ namespace Arena
                     hubDragging = false;
                     hubMoveKind = -1;
                 }
-            if (DkKey(new Rect(tabs[3].xMax + 16f, body.y - 6f, 150f, 28f), "THIS ROOM", CrtStyle.Head, false, 11))
+            if (DkTintKey(new Rect(tabs[3].xMax + 16f, body.y - 6f, 150f, 28f), "THIS ROOM", CrtStyle.Head, false, 11))
                 CedLoadHere();
             body = new Rect(body.x, body.y + 30f, body.width, body.height - 30f);
             if (cedTab == 1)
@@ -646,7 +646,7 @@ namespace Arena
             bool showWalls = CedShow(CedLayer.Walls), showSlots = CedShow(CedLayer.Slots), showTraps = CedShow(CedLayer.Traps), showPits = CedShow(CedLayer.Pits),
                 showChests = CedShow(CedLayer.Chests), showEnemies = CedShow(CedLayer.Enemies), showLanes = CedShow(CedLayer.Lanes);
 
-            Ui.Fill(cell, new Color(0.02f, 0.04f, 0.09f, 1f));
+            Ui.Fill(cell, CrtStyle.PanelShade.WithAlpha(1f));
             for (int g = 50; g < C; g += 50)
             {
                 float a = g == 300 ? 0.14f : 0.05f;
@@ -1096,7 +1096,7 @@ namespace Arena
                     Ui.Dot(Spot(sx, sy, 9f), (cedTool == CellTool.Sleeper ? CrtStyle.Head : cedTool == CellTool.Loot ? CrtStyle.Gold : CrtStyle.Danger).WithAlpha(0.5f));
             }
             if (over)
-                Ui.Label(new Rect(cell.x + 6f, cell.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, Ui.Muted);
+                Ui.Label(new Rect(cell.x + 6f, cell.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, CrtStyle.Muted);
         }
         /// A pit on the canvas (x, y, w, h, or x, y, r round): a black void with a dim rim and hatching.
         static void CedDrawPit(Func<float, float, float, float, Rect> At, int[] p, float a)

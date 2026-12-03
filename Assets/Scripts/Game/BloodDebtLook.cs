@@ -137,7 +137,7 @@ namespace Arena
 
         // --- HUD ------------------------------------------------------------------------------------------------
 
-        static Color UiCol(Rgba c, float a = 1f) => new Color(c.R, c.G, c.B, c.A * a);
+        static Color UiCol(Rgba c, float a = 1f) => c.ToColor().WithAlpha(c.A * a);
 
         /// On the HUD, over the arena: the pops ("−N BORROWED", "+N REPAID"), for everyone's debt.
         void DrawDebtLedgers()

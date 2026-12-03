@@ -66,15 +66,15 @@ namespace Arena
             if (host)
             {
                 var c = DkStack.Cells(new Rect(x, y, w, 28f), 5, 4f);
-                if (DkKey(c[0], "GOD", CrtStyle.Gold, p.DevGod, 12))
+                if (DkTintKey(c[0], "GOD", CrtStyle.Gold, p.DevGod, 12))
                     game.DevSetGod(p.Id, !p.DevGod);
-                if (DkKey(c[1], "HEAL", Ui.Neutral, false, 12))
+                if (DkKey(c[1], "HEAL", false, 12))
                     game.DevHeal(p.Id);
-                if (DkKey(c[2], "LEVEL UP", Ui.Neutral, false, 12))
+                if (DkKey(c[2], "LEVEL UP", false, 12))
                     game.DevLevelUp(p.Id);
-                if (DkKey(c[3], "MASTERY", Ui.Neutral, false, 12))
+                if (DkKey(c[3], "MASTERY", false, 12))
                     game.DevMasterAll(p.Id);
-                if (DkKey(c[4], "RESET", CrtStyle.Danger, false, 12))
+                if (DkDangerKey(c[4], "RESET", false, 12))
                 {
                     game.DevResetStats(p.Id);
                     devFocus = "";

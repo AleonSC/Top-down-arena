@@ -104,7 +104,7 @@ namespace Arena
         /// Cast (CastAbility): the inhale starts (a cone zone on you, Aim your aim, so every game draws it).
         void StartSwallow(Player p, bool mastered)
         {
-            var cone = AddZone(ZoneKind.SwallowCone, p, p.Pos, InhaleCardReach, InhaleCardTime);
+            var cone = AddZone(ZoneKind.Swallow, p, p.Pos, InhaleCardReach, InhaleCardTime);
             cone.Follow = true;
             cone.Aim = p.Aim;
             swallows.Add(new SwallowRun { Owner = p.Id, T = InhaleCardTime, Mastered = mastered, Cone = cone });

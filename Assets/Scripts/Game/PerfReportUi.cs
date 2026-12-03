@@ -148,7 +148,7 @@ namespace Arena
                 if (blink)
                     Ui.Dot(new Rect(r.x + 10f, r.y + 8f, 8f, 8f), CrtStyle.HudDanger);
                 Ui.Label(new Rect(r.x + 24f, r.y, 60f, r.height), "REC " + PerfClock(perf.Seconds(game.LagNow)), 11, CrtStyle.HudDanger, TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(r.x, r.y, r.width - 10f, r.height), "F3 stop + report", 10, Ui.Muted, TextAnchor.MiddleRight, false);
+                Ui.Label(new Rect(r.x, r.y, r.width - 10f, r.height), "F3 stop + report", 10, CrtStyle.Muted, TextAnchor.MiddleRight, false);
                 return;
             }
             float age = Time.unscaledTime - perfSavedAt;
@@ -157,9 +157,9 @@ namespace Arena
             Ui.Alpha = Mathf.Clamp01((6f - age) / 0.5f);
             var s = new Rect(W * 0.5f - 230f, 6f, 460f, 40f);
             bool ok = perfError == null;
-            DkHud(s, ok ? Ui.Good : CrtStyle.HudDanger);
-            Ui.Label(new Rect(s.x + 12f, s.y + 3f, s.width - 24f, 18f), ok ? perfNote : "Performance report", 11, ok ? Ui.Good : CrtStyle.HudDanger, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(s.x + 12f, s.y + 19f, s.width - 24f, 16f), ok ? perfSaved : perfError, 9, Ui.Muted, TextAnchor.MiddleLeft, false);
+            DkHud(s, ok ? CrtStyle.Good : CrtStyle.HudDanger);
+            Ui.Label(new Rect(s.x + 12f, s.y + 3f, s.width - 24f, 18f), ok ? perfNote : "Performance report", 11, ok ? CrtStyle.Good : CrtStyle.HudDanger, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(s.x + 12f, s.y + 19f, s.width - 24f, 16f), ok ? perfSaved : perfError, 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false);
             Ui.Alpha = 1f;
         }
     }

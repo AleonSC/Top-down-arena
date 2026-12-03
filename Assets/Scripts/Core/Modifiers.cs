@@ -129,7 +129,7 @@ namespace Arena
                     DoLog(h.Role + " is hunted on wave " + Wave);
                 }
             }
-            if (Has(RunMod.SecondWind) && (Wave - 1) % 5 == 0 && FirstLeg)
+            if (Has(RunMod.SecondWind) && (Wave == 1 || Bosses.IsBossWave(Wave - 1)) && FirstLeg)  // once between bosses (any mode's cycle)
                 foreach (var p in Players.Values)
                     p.SecondWind = true;
         }

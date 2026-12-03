@@ -23,12 +23,15 @@ static partial class Program
         host.SetMode(GameMode.Hangout);
         Check(host.Mode == picked, "the carousel can't pick the Hangout");
 
+        host.SetModifier(RunMod.HeadStart, true);  // (a lobby modifier that mustn't reach Practice)
+        PollBoth(host, client, 10);
         client.StartHangout();  // a client asks the host
         WaitForPractice(host, client, dt);
         Check(host.Game.Running && client.Game.Running && host.Game.HangoutOn && client.Game.HangoutOn && host.Game.Practicing, "a client's ask opens it on every screen");
         Check(host.Screen == AppScreen.Lobby && client.Screen == AppScreen.Lobby && !host.Game.InRun, "Practice plays inside the lobby: every screen stays the lobby");
         Check(host.Game.Mode == GameMode.Hangout && client.Game.Mode == GameMode.Hangout, "both screens play the Hangout mode");
         Check(!host.Game.Quick && !client.Game.Quick && host.Game.Hunt == null && !host.Game.SurvivalOn, "the lobby's own pick doesn't carry in");
+        Check(host.Game.Players.Values.All(p => p.Level == 1 && p.LegendaryQueue.Count == 0) && client.Game.Me.Level == 1, "Head Start on in the lobby gives nobody levels or a legendary in Practice");
 
         // Control from the first tick: no countdown holds you.
         var cm = client.Game.Me;

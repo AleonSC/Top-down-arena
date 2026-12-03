@@ -34,7 +34,7 @@ namespace Arena
     ///   More timed ones: the Cloak (enemies can't pick you out: Player.VanishT), the Overclock Chip (OverclockMult fire rate and cooldowns).
     ///   The EMP: EmpUses pulses round you (EmpPulse: wipes enemy bullets, stuns and hurts enemies).
     ///   Throwables (ThrowUses each, ThrowGap apart, lobbed to the cursor): the Land Mine (a Flak Cannon mine lying armed), the Grenade (a blast, Grenade launcher HE), the Smoke Bomb (a
-    ///     Grenade launcher smoke cloud: enemies in it are slowed and can't attack), the Gas Grenade (ZoneKind.ToxicGas: hurts and slows),
+    ///     Grenade launcher smoke cloud: enemies in it are slowed and can't attack), the Gas Grenade (ZoneKind.GasGrenade: hurts and slows),
     ///     the Incendiary (burning ground, a Flame Wall zone). Their damage grows with the wave (GadgetPower).
     public partial class Game
     {
@@ -473,7 +473,7 @@ namespace Arena
                 }
                 case GadgetId.LandMine:
                 {
-                    var m = AddZone(ZoneKind.FlakMine, p, at, MineTrigger, LandMineLife);
+                    var m = AddZone(ZoneKind.ProximityShell, p, at, MineTrigger, LandMineLife);
                     m.Aim = dir.Angle;
                     m.Radius = MineBurst;  // (drawn as the burst's reach; it goes off at MineTrigger: TickTankAlts)
                     m.DmgMult = power * LandMineDmg / MineDamage;
@@ -481,7 +481,7 @@ namespace Arena
                 }
                 case GadgetId.GasGrenade:
                 {
-                    var z = AddZone(ZoneKind.ToxicGas, p, at, GadgetGasRadius, TearGasFlight + GadgetGasLife);
+                    var z = AddZone(ZoneKind.GasGrenade, p, at, GadgetGasRadius, TearGasFlight + GadgetGasLife);
                     z.Aim = dir.Angle;
                     z.DmgMult = power;
                     break;
@@ -510,7 +510,7 @@ namespace Arena
         {
             foreach (var z in Zones.Values)
             {
-                if (z.Kind != ZoneKind.ToxicGas || TankAltInFlight(z))
+                if (z.Kind != ZoneKind.GasGrenade || TankAltInFlight(z))
                     continue;
                 if (!z.Landed)
                 {

@@ -255,7 +255,7 @@ namespace Arena
             else if (p.Kind == WikiKind.Minion)
             {
                 foreach (MinionKind k in System.Enum.GetValues(typeof(MinionKind)))
-                    if (Wiki.Of(k) == p && !wikiArtBroken.Contains(k) && k != MinionKind.Wall && k != MinionKind.ClotCrystal)  // (those two need their owner and walls)
+                    if (Wiki.Of(k) == p && !wikiArtBroken.Contains(k) && k != MinionKind.BasaltGolem && k != MinionKind.ClotCrystal)  // (those two need their owner and walls)
                     {
                         wikiArtMinion = k;
                         break;

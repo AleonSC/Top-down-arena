@@ -294,7 +294,7 @@ namespace Arena
             wcWave = g.Wave;
             try
             {
-                Ui.Fill(new Rect(0f, 0f, W, H), new Color(0.01f, 0.012f, 0.02f, 0.82f));  // (the screen behind, out of the way)
+                Ui.Fill(new Rect(0f, 0f, W, H), CrtStyle.DeepShade.WithAlpha(0.82f));  // (the screen behind, out of the way)
                 if (screen == "wc")
                 {
                     if (!DrawWaveCleared(me, ""))
@@ -380,7 +380,7 @@ namespace Arena
             var oldAccent = CrtStyle.Accent;
             try
             {
-                Ui.Fill(new Rect(0f, 0f, W, H), new Color(0.01f, 0.012f, 0.02f, 0.82f));
+                Ui.Fill(new Rect(0f, 0f, W, H), CrtStyle.DeepShade.WithAlpha(0.82f));
                 docking = true;
                 CrtStyle.Accent = ModeColor();
                 DrawPauseWindow();
@@ -560,38 +560,38 @@ namespace Arena
             if (DkChoice(src[1], "LIVE", !UiEdSampleNow, CrtStyle.Gold))
                 uiedSample = false;
             var md = DkStack.Cells(row.Next(130f), 2, 4f);
-            if (DkChoice(md[0], "EDIT", !uiedPlay, Ui.Primary))
+            if (DkChoice(md[0], "EDIT", !uiedPlay, null))
                 uiedPlay = false;
-            if (DkChoice(md[1], "PLAY", uiedPlay, Ui.Primary))
+            if (DkChoice(md[1], "PLAY", uiedPlay, null))
             {
                 uiedPlay = true;
                 uiedDrag = 0;
                 uiedAdding = false;
             }
-            if (DkKey(row.Next(78f), "GRID " + UiEdGrids[uiedGrid], Ui.Neutral))
+            if (DkKey(row.Next(78f), "GRID " + UiEdGrids[uiedGrid]))
                 uiedGrid = (uiedGrid + 1) % UiEdGrids.Length;
             GUI.enabled = was && uiedUndo.Count > 0;
-            if (DkKey(row.Next(58f), "UNDO", Ui.Neutral))
+            if (DkKey(row.Next(58f), "UNDO"))
                 UiEdUndo(false);
             GUI.enabled = was && uiedRedo.Count > 0;
-            if (DkKey(row.Next(58f), "REDO", Ui.Neutral))
+            if (DkKey(row.Next(58f), "REDO"))
                 UiEdUndo(true);
             GUI.enabled = was;
-            if (DkKey(row.Next(78f), uiedPanels ? "PANELS" : "PANELS ·", Ui.Neutral, uiedPanels))
+            if (DkKey(row.Next(78f), uiedPanels ? "PANELS" : "PANELS ·", uiedPanels))
                 uiedPanels = !uiedPanels;
-            if (DkKey(row.Next(34f), "?", Ui.Neutral, uiedHelp))
+            if (DkKey(row.Next(34f), "?", uiedHelp))
                 uiedHelp = !uiedHelp;
             bool dirty = UiEdDirty;
             GUI.enabled = was && dirty;
-            if (DkKey(row.Next(78f), "REVERT", CrtStyle.Danger))
+            if (DkDangerKey(row.Next(78f), "REVERT"))
                 UiEdRevert();
             GUI.enabled = was;
-            if (DkKey(row.Next(78f), dirty ? "SAVE *" : "SAVE", Ui.GoldButton))
+            if (DkGoldKey(row.Next(78f), dirty ? "SAVE *" : "SAVE"))
                 UiEdSave();
             var rest = row.Rest();
-            if (DkKey(new Rect(rest.xMax - 30f, rest.y, 30f, rest.height), "x", Ui.Neutral))
+            if (DkKey(new Rect(rest.xMax - 30f, rest.y, 30f, rest.height), "x"))
                 CloseScreen(screenUiEd);
-            string note = uiedAdding ? "Drag on the screen to place a new " + uiedAddKind.ToString().ToUpperInvariant() + " (Esc: cancel)"
+            string note = uiedAdding ? "Drag on the screen to place a new " + uiedAddKind.ToString().ToUpperInvariant() + "  (ESC  CANCEL)"
                 : uiedPlay ? "PLAY: the screen takes the clicks" : uiedNote;
             Ui.Label(new Rect(rest.x + 4f, rest.y, rest.width - 40f, rest.height), note, 11, uiedAdding ? CrtStyle.Gold : CrtStyle.Dim, TextAnchor.MiddleLeft, true);
         }
@@ -1058,7 +1058,7 @@ namespace Arena
                     UiPart p;
                     bool live = UiPartLive(k, out p);
                     string name = (UiTune.IsEdited(k) ? "* " : "") + k.Substring(pre.Length) + (live ? "" : "  (off)");
-                    if (DkChoice(new Rect(list.x, y, list.width, rowH), name, uiedSel == k, UiTune.IsEdited(k) ? CrtStyle.Gold : Ui.Primary))
+                    if (DkChoice(new Rect(list.x, y, list.width, rowH), name, uiedSel == k, UiTune.IsEdited(k) ? CrtStyle.Gold : (Color?)null))
                         UiEdPick(k, -1, null);
                 }
                 y += rowH + 2f;
@@ -1075,7 +1075,7 @@ namespace Arena
                     y += 22f;
                     anyCol = true;
                 }
-                if (shown(rowH) && DkChoice(new Rect(list.x, y, list.width, rowH), (UiTune.IsEdited(kv.Key) ? "* " : "") + kv.Key.Substring(pre.Length), uiedSelCol == kv.Key, UiTune.IsEdited(kv.Key) ? CrtStyle.Gold : Ui.Primary))
+                if (shown(rowH) && DkChoice(new Rect(list.x, y, list.width, rowH), (UiTune.IsEdited(kv.Key) ? "* " : "") + kv.Key.Substring(pre.Length), uiedSelCol == kv.Key, UiTune.IsEdited(kv.Key) ? CrtStyle.Gold : (Color?)null))
                     UiEdPick(null, -1, kv.Key);
                 y += rowH + 2f;
             }
@@ -1091,13 +1091,13 @@ namespace Arena
                 if (shown(rowH))
                 {
                     var cells = new Rect(list.x, y, list.width, rowH);
-                    if (DkKey(new Rect(cells.x, y, 22f, rowH), el.Hidden ? "-" : "o", Ui.Neutral, !el.Hidden, 11))
+                    if (DkKey(new Rect(cells.x, y, 22f, rowH), el.Hidden ? "-" : "o", !el.Hidden, 11))
                     {
                         UiEdPush(null);
                         el.Hidden = !el.Hidden;
                         UiDoc.Touch();
                     }
-                    if (DkKey(new Rect(cells.x + 24f, y, 22f, rowH), el.Locked ? "L" : ".", Ui.Neutral, el.Locked, 11))
+                    if (DkKey(new Rect(cells.x + 24f, y, 22f, rowH), el.Locked ? "L" : ".", el.Locked, 11))
                     {
                         UiEdPush(null);
                         el.Locked = !el.Locked;
@@ -1105,7 +1105,7 @@ namespace Arena
                     }
                     string t = el.Text.Length > 0 ? el.Text : el.Kind == UiElKind.Dropdown ? el.Choices : "";
                     string name = el.Kind.ToString().ToUpperInvariant() + (el.Group != 0 ? " g" + el.Group : "") + (t.Length > 0 ? ": " + t : "");
-                    if (DkChoice(new Rect(cells.x + 48f, y, cells.width - 48f, rowH), LobbyKit.Truncate(name, 11, cells.width - 60f), uiedSelEl == el.Id, Ui.Primary))
+                    if (DkChoice(new Rect(cells.x + 48f, y, cells.width - 48f, rowH), LobbyKit.Truncate(name, 11, cells.width - 60f), uiedSelEl == el.Id, null))
                         UiEdPick(null, el.Id, null);
                 }
                 y += rowH + 2f;
@@ -1141,9 +1141,9 @@ namespace Arena
                 {
                     Ui.Label(new Rect(list.x, y, 90f, rowH), label, 12, CrtStyle.Body, TextAnchor.MiddleLeft, true);
                     var c = DkStack.Cells(new Rect(list.x + 92f, y, list.width - 92f, rowH), 3, 3f);
-                    if (DkKey(c[0], "-", Ui.Neutral, false, 12) && v > lo) set(v - 1);
+                    if (DkKey(c[0], "-", false, 12) && v > lo) set(v - 1);
                     Ui.Label(c[1], v.ToString(), 13, Color.white, TextAnchor.MiddleCenter, true);
-                    if (DkKey(c[2], "+", Ui.Neutral, false, 12) && v < hi) set(v + 1);
+                    if (DkKey(c[2], "+", false, 12) && v < hi) set(v + 1);
                 }
                 y += rowH + 3f;
             };
@@ -1152,7 +1152,7 @@ namespace Arena
             {
                 var cells = DkStack.Grid(new Rect(list.x, y, list.width, 3f * (rowH + 4f)), UiEdMenuWins.Length, 2, rowH, 4f);
                 for (int i = 0; i < UiEdMenuWins.Length; i++)
-                    if (cells[i].y >= list.y - 1f && cells[i].yMax <= list.yMax + 1f && DkChoice(cells[i], UiEdMenuWins[i], uiedMenuWin == i, Ui.Primary))
+                    if (cells[i].y >= list.y - 1f && cells[i].yMax <= list.yMax + 1f && DkChoice(cells[i], UiEdMenuWins[i], uiedMenuWin == i, null))
                         uiedMenuWin = i;
                 y += 3f * (rowH + 4f) + 8f;
                 return y;
@@ -1180,7 +1180,7 @@ namespace Arena
                     int k = Mathf.Max(0, codes.IndexOf(ch));
                     bool was = GUI.enabled;
                     GUI.enabled = was && i < uiedParty;
-                    if (DkKey(c[i], names[k], Ui.Neutral, k > 0, 10))
+                    if (DkKey(c[i], names[k], k > 0, 10))
                     {
                         var a = uiedStatus.PadRight(3, '-').ToCharArray();
                         a[i] = codes[(k + 1) % codes.Length];
@@ -1200,8 +1200,8 @@ namespace Arena
             if (shown(rowH))
             {
                 var c = DkStack.Cells(new Rect(list.x, y, list.width, rowH), 2, 4f);
-                if (DkChoice(c[0], "REPORT", !sampleMin, Ui.Primary)) sampleMin = false;
-                if (DkChoice(c[1], "STRIP", sampleMin, Ui.Primary)) sampleMin = true;
+                if (DkChoice(c[0], "REPORT", !sampleMin, null)) sampleMin = false;
+                if (DkChoice(c[1], "STRIP", sampleMin, null)) sampleMin = true;
             }
             y += rowH + 10f;
             return y;
@@ -1237,14 +1237,14 @@ namespace Arena
             var cells = new Rect(row.x + 72f, row.y, row.width - 72f, row.height);
             float big = Event.current.shift ? 10f : 1f;
             float nv = v;
-            if (DkKey(new Rect(cells.x, cells.y, 22f, cells.height), "-", Ui.Neutral, false, 12))
+            if (DkKey(new Rect(cells.x, cells.y, 22f, cells.height), "-", false, 12))
                 nv = v - step * big;
             string s = UiTune.Num(v);
             string t = DkField(new Rect(cells.x + 24f, cells.y, cells.width - 48f, cells.height), s, 10, 12);
             float parsed;
             if (t != s && float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
                 nv = parsed;
-            if (DkKey(new Rect(cells.xMax - 22f, cells.y, 22f, cells.height), "+", Ui.Neutral, false, 12))
+            if (DkKey(new Rect(cells.xMax - 22f, cells.y, 22f, cells.height), "+", false, 12))
                 nv = v + step * big;
             if (nv != v)
                 UiEdPush(src);
@@ -1290,7 +1290,7 @@ namespace Arena
             Ui.Label(col.Next(30f), "From " + (live && (p.O.x != 0f || p.O.y != 0f) ? "its window's corner" : "the screen's top left") + ". The code's: " + d.Box, 11, CrtStyle.Dim, TextAnchor.UpperLeft, true, true);
             bool was = GUI.enabled;
             GUI.enabled = was && UiTune.IsEdited(key);
-            if (DkKey(col.Next(26f), "RESET TO THE CODE'S", Ui.Neutral))
+            if (DkKey(col.Next(26f), "RESET TO THE CODE'S"))
             {
                 UiEdPush(null);
                 UiTune.Reset(key);
@@ -1324,7 +1324,7 @@ namespace Arena
             Ui.Label(col.Next(30f), "From the row's left edge. The code's: " + (d != null ? UiTune.Num(d.Num) : "?"), 11, CrtStyle.Dim, TextAnchor.UpperLeft, true, true);
             bool was = GUI.enabled;
             GUI.enabled = was && UiTune.IsEdited(key);
-            if (DkKey(col.Next(26f), "RESET TO THE CODE'S", Ui.Neutral))
+            if (DkKey(col.Next(26f), "RESET TO THE CODE'S"))
             {
                 UiEdPush(null);
                 UiTune.Reset(key);
@@ -1365,13 +1365,13 @@ namespace Arena
             }
             else
             {
-                if (DkChoice(main, name, uiedSel == d.Key, Ui.Primary))
+                if (DkChoice(main, name, uiedSel == d.Key, null))
                     UiEdPick(d.Key, -1, null);
             }
             if (edited)
             {
                 Ui.Fill(new Rect(row.x - 6f, row.y + 3f, 2f, row.height - 6f), CrtStyle.Gold);
-                if (DkKey(new Rect(row.xMax - 20f, row.y, 20f, row.height), "x", Ui.Neutral, false, 11))
+                if (DkKey(new Rect(row.xMax - 20f, row.y, 20f, row.height), "x", false, 11))
                 {
                     UiEdPush(null);
                     UiTune.Reset(d.Key);
@@ -1389,7 +1389,7 @@ namespace Arena
             var list = new Rect(r.x + 6f, r.y + 50f, r.width - 6f, r.height - 50f);
             bool was = GUI.enabled;
             GUI.enabled = was && UiTune.EditCount > 0;
-            if (DkKey(new Rect(r.x, r.y + 22f, r.width, 22f), "RESET THIS SCREEN TO THE CODE'S", CrtStyle.Danger, false, 11))
+            if (DkDangerKey(new Rect(r.x, r.y + 22f, r.width, 22f), "RESET THIS SCREEN TO THE CODE'S", false, 11))
             {
                 UiEdPush(null);
                 UiTune.ResetAll(pre);
@@ -1441,8 +1441,8 @@ namespace Arena
                     Ui.Label(new Rect(row.x, row.y, 70f, row.height), "ALIGN", 12, CrtStyle.Body, TextAnchor.MiddleLeft, true);
                     string[] an = { "L", "C", "R" };
                     for (int i = 0; i < 3; i++)
-                        if (DkChoice(al[i], an[i], el.Align == i, Ui.Primary) && el.Align != i) { UiEdPush(null); el.Align = i; changed = true; }
-                    if (DkChoice(al[3], "B", el.Bold, Ui.Primary)) { UiEdPush(null); el.Bold = !el.Bold; changed = true; }
+                        if (DkChoice(al[i], an[i], el.Align == i, null) && el.Align != i) { UiEdPush(null); el.Align = i; changed = true; }
+                    if (DkChoice(al[3], "B", el.Bold, null)) { UiEdPush(null); el.Bold = !el.Bold; changed = true; }
                 }
             }
             // Colour swatches.
@@ -1506,9 +1506,9 @@ namespace Arena
                 UiPart ap;
                 bool hasA = el.Anchor.Length > 0 && UiPartLive(el.Anchor, out ap);
                 float aw = hasA ? uiParts[el.Anchor].R.width : W, ah = hasA ? uiParts[el.Anchor].R.height : H;
-                if (DkKey(al[0], "ACROSS", Ui.Neutral, false, 11)) { UiEdPush(null); el.X = Mathf.Round((aw - el.W) / 2f); changed = true; }
-                if (DkKey(al[1], "DOWN", Ui.Neutral, false, 11)) { UiEdPush(null); el.Y = Mathf.Round((ah - el.H) / 2f); changed = true; }
-                if (DkKey(al[2], "FILL W", Ui.Neutral, false, 11)) { UiEdPush(null); el.X = 0f; el.W = aw; changed = true; }
+                if (DkKey(al[0], "ACROSS", false, 11)) { UiEdPush(null); el.X = Mathf.Round((aw - el.W) / 2f); changed = true; }
+                if (DkKey(al[1], "DOWN", false, 11)) { UiEdPush(null); el.Y = Mathf.Round((ah - el.H) / 2f); changed = true; }
+                if (DkKey(al[2], "FILL W", false, 11)) { UiEdPush(null); el.X = 0f; el.W = aw; changed = true; }
             }
             if (el.Kind == UiElKind.Key || el.Kind == UiElKind.Switch || el.Kind == UiElKind.Dropdown)
             {
@@ -1566,10 +1566,10 @@ namespace Arena
             if (on(row))
             {
                 var ks = DkStack.Cells(row, 4, 3f);
-                if (DkKey(ks[0], "UP", Ui.Neutral, false, 11)) UiDoc.Move(el, 1);
-                if (DkKey(ks[1], "DOWN", Ui.Neutral, false, 11)) UiDoc.Move(el, -1);
-                if (DkKey(ks[2], "COPY", Ui.Neutral, false, 11)) UiEdDuplicate(el);
-                if (DkKey(ks[3], "DEL", CrtStyle.Danger, false, 11))
+                if (DkKey(ks[0], "UP", false, 11)) UiDoc.Move(el, 1);
+                if (DkKey(ks[1], "DOWN", false, 11)) UiDoc.Move(el, -1);
+                if (DkKey(ks[2], "COPY", false, 11)) UiEdDuplicate(el);
+                if (DkDangerKey(ks[3], "DEL", false, 11))
                 {
                     UiEdPush(null);
                     UiDoc.Remove(el);
@@ -1590,7 +1590,7 @@ namespace Arena
             var r = new Rect(W / 2f - 380f, 70f, 760f, 560f);
             Ui.Fill(r, CrtStyle.Bg.WithAlpha(0.98f));
             CrtKit.Frame(r, 1f, CrtStyle.Gold.WithAlpha(0.8f));
-            if (DkKey(new Rect(r.xMax - 34f, r.y + 6f, 28f, 22f), "x", Ui.Neutral))
+            if (DkKey(new Rect(r.xMax - 34f, r.y + 6f, 28f, 22f), "x"))
                 uiedHelp = false;
             var cols = DkStack.Cells(new Rect(r.x + 16f, r.y + 12f, r.width - 32f, r.height - 24f), 3, 16f);
             Action<Rect, string, string[][], string> list = (c, title, items, wrap) =>

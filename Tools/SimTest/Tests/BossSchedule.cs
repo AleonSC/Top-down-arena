@@ -37,5 +37,19 @@ static partial class Program
             hunt &= h.ApproachStep(w) == (w >= Hunts.Length ? 0 : Hunts.Step(w)) && h.FinaleWave(w) == Hunts.FinaleWave(w);
         }
         Check(hunt && g.Bosses == h, "a Boss Hunt's schedule: only its boss, on its last wave (and the same object each time)");
+
+        // BossesBefore: the bosses fought before a wave, in the run's own cycle (Tiny Arena, floor plans, chest legendaries)
+        bool before = true;
+        for (int w = 1; w <= 60; w++)
+            before &= c.BossesBefore(w) == (w - 1) / 5;
+        var q = new QuickBosses(new[] { EnemyType.Warden, EnemyType.Lich });
+        for (int w = 1; w <= 60; w++)
+            before &= q.BossesBefore(w) == (w - 1) / QuickPlay.Length;
+        before &= h.BossesBefore(1) == 0 && h.BossesBefore(Hunts.Length) == 0 && h.BossesBefore(Hunts.Length + 1) == 1;
+        Check(before, "BossesBefore counts each schedule's own bosses (Campaign every 5, Quick Play every 10, a hunt's one)");
+
+        // an old save name that is a current id again stays itself (Blood Boil was once renamed Arterial Spray)
+        Check(OldNames.Ability("BloodBoil") == "BloodBoil" && OldNames.Ability("Nova") == "Starburst",
+            "OldNames keeps a current ability id (BloodBoil) and still renames a retired one (Nova)");
     }
 }

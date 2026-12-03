@@ -8,7 +8,7 @@ namespace Arena
     ///     with bone spurs and a leather grip, held low at your side; each combo step (FxKind.BoneSwing) played from its age:
     ///     the Sweep and Backhand one-handed across the aim with a bone-white smear, the Crush raised two-handed over the
     ///     shoulder (foreshortened, its shadow far below) and brought down into cracks, dust and a shove wave;
-    ///   - a Skeleton Guard (MinionKind.Guard): a cracked skull with soul-lit eyes and a jaw, a ribcage round a soul spark, a
+    ///   - a Skeleton Guard (MinionKind.SkeletonGuard): a cracked skull with soul-lit eyes and a jaw, a ribcage round a soul spark, a
     ///     scapula buckler and a rib-blade it slashes with (Minion.Wind), walking feet, and one of three trims by its id (bare,
     ///     a rusted half-helm, a tattered hood); it claws up out of the floor as it arrives, a thin bar once hurt;
     ///   - the Bone Colossus (a Guard with Scale > 1.5): feet, a spiked spine and tail, a huge ribcage round a soul core, skull

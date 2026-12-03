@@ -66,12 +66,12 @@ namespace Arena
             if (u.MaxStacks < 99)
                 sub += "  ·  STACKS TO " + u.MaxStacks;
             TipAdd(sub, 10, rc, true);
-            TipAdd(Upgrades.DescFor(u, p.Weapon), 13, Ui.Text);
+            TipAdd(Upgrades.DescFor(u, p.Weapon), 13, CrtStyle.Text);
             if (u.Grants != AbilityId.None)
             {
                 var a = Upgrades.Ability(u.Grants);
-                TipAdd(a.Name + ": " + KeyText.Fill(a.Desc), 12, Ui.Muted);
-                TipAdd("Mastered (mastery 5): " + Game.Capstone(u.Grants), 11, new Color(0.85f, 0.75f, 0.48f));
+                TipAdd(a.Name + ": " + KeyText.Fill(a.Desc), 12, CrtStyle.Muted);
+                TipAdd("Mastered (mastery 5): " + Game.Capstone(u.Grants), 11, CrtStyle.MasteryGold);
             }
         }
 
@@ -82,9 +82,9 @@ namespace Arena
                 return;
             TipStart(r, p.Weapon.Name, Color.white);
             TipAdd("WEAPON  ·  " + Defs.KitName(p.Kit).ToUpperInvariant() + " " + p.Def.Name.ToUpperInvariant(), 10, p.Def.Color.ToColor(), true);
-            TipAdd(KeyText.Fill(p.Weapon.Desc), 13, Ui.Text);
+            TipAdd(KeyText.Fill(p.Weapon.Desc), 13, CrtStyle.Text);
             if (!string.IsNullOrEmpty(p.Weapon.ExtraDesc))
-                TipAdd("Each extra projectile: " + p.Weapon.ExtraDesc, 11, Ui.Muted);
+                TipAdd("Each extra projectile: " + p.Weapon.ExtraDesc, 11, CrtStyle.Muted);
         }
 
         /// One of someone's abilities: what it does, their mastery, and what Lv 5 adds.
@@ -99,8 +99,8 @@ namespace Arena
             int level = Game.MasteryLevel(p, id);
             TipAdd((ult ? "ULTIMATE · " + SlotKeys[4] : "ABILITY · " + SlotKeys[slot]) + "  ·  " + (level >= Game.MasteryMax ? "MASTERED" : "MASTERY " + level) + "  ·  " + Mathf.RoundToInt(a.Cooldown) + " S COOLDOWN",
                 10, ult ? CrtStyle.Gold : p.Def.Color.ToColor(), true);
-            TipAdd(KeyText.Fill(a.Desc), 13, Ui.Text);
-            TipAdd("Mastered (mastery 5): " + Game.Capstone(id), 11, new Color(0.85f, 0.75f, 0.48f));
+            TipAdd(KeyText.Fill(a.Desc), 13, CrtStyle.Text);
+            TipAdd("Mastered (mastery 5): " + Game.Capstone(id), 11, CrtStyle.MasteryGold);
         }
 
         /// The upgrades a card had no room for, by name.
@@ -109,7 +109,7 @@ namespace Arena
             if (!TipHover(r))
                 return;
             TipStart(r, names.Count + " more upgrades", Color.white);
-            TipAdd(string.Join(",  ", names.ToArray()), 12, Ui.Text);
+            TipAdd(string.Join(",  ", names.ToArray()), 12, CrtStyle.Text);
         }
 
         /// The remembered tip, beside what it's for (right of it if there's room, else left; kept on screen).

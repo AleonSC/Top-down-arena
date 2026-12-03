@@ -107,7 +107,7 @@ static partial class Program
                 Clear();
             }
         };
-        Func<Zone> Line = () => g.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.Phalanx);
+        Func<Zone> Line = () => g.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.BonePhalanx);
         Action Reset = () =>
         {
             foreach (var e in keep) e.Hp = 0f;
@@ -141,7 +141,7 @@ static partial class Program
         float marched = z.Marched;
         Console.WriteLine("  phalanx: marched {0:0.0} px, face at ({1:0},{2:0})", marched, z.Pos.X, z.Pos.Y);
         Check(Math.Abs(marched - Game.PhalanxMarch) < 2f && Math.Abs(z.Pos.Y - 450f) < 1f, "it marches 260 px along the aim it was cast with, even after you turn");
-        var cz = client.Game.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.Phalanx);
+        var cz = client.Game.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.BonePhalanx);
         Check(cz != null && cz.Bones != null && cz.Bones.Length == n && Math.Abs(cz.Marched - marched) < 12f, "clients get the line: where it is, how far it walked, each skeleton's health");
         Tick(Game.PhalanxHold + Game.PhalanxCrumble + 0.3f);
         Check(Line() == null, "it holds, crumbles and is gone on time");

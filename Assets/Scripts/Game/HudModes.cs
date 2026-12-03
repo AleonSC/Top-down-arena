@@ -313,7 +313,7 @@ namespace Arena
                     if (ult)
                         MiniGrazeFlash(cx, y, capW2, 20f, a);  // an enemy shot skimmed past you (HudTiles.cs)
                     string val = ult ? (full ? "READY" : Mathf.FloorToInt(f * 100f) + "%") : me.Slots[i].Id == AbilityId.TelekineticCrush && (me.CrushOn || !ready) ? Mathf.FloorToInt(f * 100f) + "%" : ready ? "RDY" : MiniSecs(me.Slots[i].Timer);
-                    MiniText(new Rect(x - 10f, y + 24f, colW + 20f, 24f), val, 24, ult ? CrtStyle.Gold : ready ? KeyGreen : new Color(0.91f, 0.94f, 1f), a, TextAnchor.MiddleCenter);
+                    MiniText(new Rect(x - 10f, y + 24f, colW + 20f, 24f), val, 24, ult ? CrtStyle.Gold : ready ? KeyGreen : CrtStyle.BrightText, a, TextAnchor.MiddleCenter);
                     MiniCells(new Rect(barX, y + 52f, minW, 4f), f, 6, ult ? CrtStyle.Gold : ready ? KeyGreen : ink, a);
                     MiniText(new Rect(x - 10f, y + 58f, colW + 20f, 16f), name, nameSize, ult ? CrtStyle.Gold : ready ? ink : dim, a, TextAnchor.MiddleCenter);
                     MiniMastery(me, i, new Rect(x, y, colW, 80f), y, a);  // cells, level and its moments (HudMastery.cs)
@@ -478,7 +478,7 @@ namespace Arena
                     MiniGrazeFlash(cx + capW / 2f, y, kw, 16f, a);  // an enemy shot skimmed past you (HudTiles.cs)
                 MiniText(new Rect(cx + capW + 6f, y, cw - capW - valW - 12f, 17f), MiniName(me, i), (int)nameSize, ult ? CrtStyle.Gold : ready ? ink : dim, a);
                 string val = ult ? (full ? "ULT" : NumText.Of("", Mathf.FloorToInt(f * 100f), "%")) : me.Slots[i].Id == AbilityId.TelekineticCrush && (me.CrushOn || !ready) ? Mathf.FloorToInt(f * 100f) + "%" : ready ? "RDY" : Mathf.CeilToInt(me.Slots[i].Timer).ToString();
-                MiniText(new Rect(cx + cw - valW, y, valW, 17f), val, 15, ult ? CrtStyle.Gold : ready ? KeyGreen : new Color(0.91f, 0.94f, 1f), a, TextAnchor.MiddleRight);
+                MiniText(new Rect(cx + cw - valW, y, valW, 17f), val, 15, ult ? CrtStyle.Gold : ready ? KeyGreen : CrtStyle.BrightText, a, TextAnchor.MiddleRight);
                 y += rowH;
             }
             MiniScan(tr, a);

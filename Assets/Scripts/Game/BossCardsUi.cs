@@ -64,7 +64,7 @@ namespace Arena
 
             string chip = BossCardChip(code);
             float cw = 22f + chip.Length * 7.2f;
-            DrawCrtChip(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, selected);
+            DkTag(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, 10, selected);
             var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
             DrawCrtTile(tile, rc, selected);
             if (BossCards.IsKit(code))
@@ -73,7 +73,7 @@ namespace Arena
                 DrawCardGlyph(BossCards.CardOf(code), new Rect(tile.x + 12f, tile.y + 12f, tile.width - 24f, tile.height - 24f), Color.Lerp(rc, Color.white, selected ? 0.35f : 0.1f));
 
             string name = BossCards.IsKit(code) ? Paths.Get(BossCards.FloorOf(code)).Name : Expansion.CardName(BossCards.CardOf(code));
-            Color nameLow = selected ? Color.Lerp(rc, Color.white, 0.25f) : new Color(0.78f, 0.83f, 0.94f);
+            Color nameLow = selected ? Color.Lerp(rc, Color.white, 0.25f) : CrtStyle.CardSub;
             CrtUi.Title(new Rect(r.x + 8f, r.y + 148f, r.width - 16f, 36f), name, BossCardNameSize(name, r.width - 28f), Color.Lerp(nameLow, Color.white, 0.6f), TextAnchor.MiddleCenter, fxReduced);
             string desc = BossCards.Blurb(code);
             var descRect = new Rect(r.x + 14f, r.y + 188f, r.width - 28f, r.yMax - 104f - (r.y + 188f));  // down to the strip
@@ -89,16 +89,16 @@ namespace Arena
                 Ui.Alpha = oldA;
             }
             else
-                Ui.Label(new Rect(r.x + 8f, r.yMax - 84f, r.width - 16f, 20f), BossCards.IsKit(code) ? "TEAM KITS FULL" : "YOUR HAND IS FULL", 13, new Color(1f, 0.45f, 0.5f), TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(r.x + 8f, r.yMax - 84f, r.width - 16f, 20f), BossCards.IsKit(code) ? "TEAM KITS FULL" : "YOUR HAND IS FULL", 13, CrtStyle.Blocked, TextAnchor.MiddleCenter, true);
 
             string keyText = (index + 1).ToString();
             DrawKeyCap(new Rect(r.center.x - (12f + keyText.Length * 6.5f) / 2f, r.yMax - 40f, 0f, 18f), keyText, selected ? rc : new Color(1f, 1f, 1f, 0.6f));
             for (float dx = 0f; dx < r.width - 20f; dx += 8f)
                 Ui.Fill(new Rect(r.x + 10f + dx, r.yMax - 12f, 5f, 2f), rc.WithAlpha(selected ? 0.95f : hover ? 0.8f : 0.5f));
             if (!usable)
-                Ui.Fill(r, new Color(0.01f, 0.012f, 0.03f, 0.55f));
+                Ui.Fill(r, CrtStyle.FeatherShade.WithAlpha(0.55f));
             else if (behind)
-                Ui.Fill(r, new Color(0.01f, 0.012f, 0.03f, 0.32f));
+                Ui.Fill(r, CrtStyle.FeatherShade.WithAlpha(0.32f));
             float flash = me.OfferStart ? Seg(IntroElapsed, IntroRevealed(me, index), IntroRevealed(me, index) + StartFlash) : 1f;
             if (flash < 1f)  // the starting pick's lock: a flash in the card's colour (the ring is DrawPickIntroOver's)
                 Ui.Fill(r, Color.Lerp(rc, Color.white, 0.6f).WithAlpha(0.6f * (1f - flash) * (1f - flash)));
@@ -115,7 +115,7 @@ namespace Arena
             DrawCrtCardFrame(r, rc, false, false, false, now);
             const string chip = "ROLLING";
             float cw = 22f + chip.Length * 7.2f;
-            DrawCrtChip(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, false);
+            DkTag(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, 10, false);
             var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
             DrawCrtTile(tile, rc, false);
 

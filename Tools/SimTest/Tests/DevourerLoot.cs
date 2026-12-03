@@ -74,7 +74,7 @@ static partial class Program
         var behind = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, home + new V2(-120f, 0f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f });
         step(new PlayerInput { AbilityQ = slot == 1, AbilityE = slot == 2, AbilityShift = slot == 3, AimAt = home + new V2(100f, 0f) });
         bool cone = false;
-        for (int f = 0; f < 30; f++) { step(new PlayerInput { AimAt = home + new V2(100f, 0f) }); cone |= s[1].Game.Zones.Values.Any(z => z.Kind == ZoneKind.SwallowCone); }
+        for (int f = 0; f < 30; f++) { step(new PlayerInput { AimAt = home + new V2(100f, 0f) }); cone |= s[1].Game.Zones.Values.Any(z => z.Kind == ZoneKind.Swallow); }
         int eaten = shots.Count(b => !g.Bullets.ContainsKey(b.Id));
         bool spared = g.Bullets.ContainsKey(behind.Id);
         drive(1.5f);

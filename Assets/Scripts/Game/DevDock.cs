@@ -123,7 +123,7 @@ namespace Arena
             }
             var oldColor = GUI.color;
             Ui.Alpha = oldAlpha * fade;  // the fills
-            GUI.color = new Color(oldColor.r, oldColor.g, oldColor.b, oldColor.a * fade);  // the text
+            GUI.color = oldColor.ScaleAlpha(fade);  // the text
             try
             {
                 if (!DrawDevWinFrame(shown, inMatch) || devWinFolded)
@@ -204,10 +204,10 @@ namespace Arena
                 DockHead(col.Next(18f), "RUN");
                 var a = DkStack.Cells(col.Next(30f), 4, 6f);
                 GUI.enabled = was && host;
-                if (DkKey(a[0], "HEAL", Ui.Neutral, false, 12))
+                if (DkKey(a[0], "HEAL", false, 12))
                     foreach (var p in game.Players.Values)
                         game.DevHeal(p.Id);
-                if (DkKey(a[1], "SKIP WAVE", Ui.Neutral, false, 12))
+                if (DkKey(a[1], "SKIP WAVE", false, 12))
                 {
                     if (game.BossNext && game.Wave > 0)
                         game.DevJumpToWave(game.Wave, true);  // the boss comes after every fifth wave
@@ -215,16 +215,16 @@ namespace Arena
                         game.DevJumpToWave(Mathf.Max(1, game.Wave) + 1);
                 }
                 GUI.enabled = was;
-                if (DkKey(a[2], "SNAP", Ui.Neutral, devSheet == 6, 12))  // run snapshots (SnapshotUi.cs)
+                if (DkKey(a[2], "SNAP", devSheet == 6, 12))  // run snapshots (SnapshotUi.cs)
                     devSheet = devSheet == 6 ? 0 : 6;
                 GUI.enabled = was && host;
-                if (DkKey(a[3], "KILL ALL", CrtStyle.Danger, false, 12))
+                if (DkDangerKey(a[3], "KILL ALL", false, 12))
                     game.DevKillAll(game.MyId);
                 GUI.enabled = was && host && game.State == MatchState.Intermission && game.ChallengePhase == RoomPhase.None;
                 var gates = DkStack.Cells(col.Next(24f), Challenges.All.Length, 4f);
                 string[] gateNames = { "Crystal", "Gatekeeper", "Kill Rush", "Zones", "Mirror" };
                 for (int i = 0; i < Challenges.All.Length; i++)
-                    if (DkKey(gates[i], gateNames[i], Challenges.Accent(Challenges.All[i]).ToColor(), false, 10))
+                    if (DkTintKey(gates[i], gateNames[i], Challenges.Accent(Challenges.All[i]).ToColor(), false, 10))
                         game.DevOpenPortal(Challenges.All[i], true);
                 GUI.enabled = was;
 
@@ -232,27 +232,27 @@ namespace Arena
                 DockHead(col.Next(18f), "SPAWN", "opens a sheet");
                 var sp = DkStack.Cells(col.Next(30f), 3, 6f);
                 GUI.enabled = was && host;
-                if (DkKey(sp[0], "ENEMY…", CrtStyle.Head, devSheet == 5, 12))
+                if (DkTintKey(sp[0], "ENEMY…", CrtStyle.Head, devSheet == 5, 12))
                     devSheet = devSheet == 5 ? 0 : 5;
                 GUI.enabled = was;
-                if (DkKey(sp[1], "UPGRADE…", CrtStyle.Head, devSheet == 4, 12))
+                if (DkTintKey(sp[1], "UPGRADE…", CrtStyle.Head, devSheet == 4, 12))
                     devSheet = devSheet == 4 ? 0 : 4;
-                if (DkKey(sp[2], "ITEMS…", CrtStyle.Head, devSheet == 7, 12))
+                if (DkTintKey(sp[2], "ITEMS…", CrtStyle.Head, devSheet == 7, 12))
                     devSheet = devSheet == 7 ? 0 : 7;
 
                 // PARTY: every player at once; STATS… opens the stat editor.
                 DockHead(col.Next(18f), "PARTY");
                 var pa = DkStack.Cells(col.Next(30f), 4, 6f);
                 GUI.enabled = was && host;
-                if (DkKey(pa[0], "LEVEL UP", Ui.Neutral, false, 12))
+                if (DkKey(pa[0], "LEVEL UP", false, 12))
                     foreach (var p in game.Players.Values) game.DevLevelUp(p.Id);
-                if (DkKey(pa[1], "MASTERY", Ui.Neutral, false, 12))
+                if (DkKey(pa[1], "MASTERY", false, 12))
                     foreach (var p in game.Players.Values) game.DevMasterAll(p.Id);
                 GUI.enabled = was;
-                if (DkKey(pa[2], "STATS…", CrtStyle.Head, devSide, 12))
+                if (DkTintKey(pa[2], "STATS…", CrtStyle.Head, devSide, 12))
                     devSide = !devSide;
                 GUI.enabled = was && host;
-                if (DkKey(pa[3], "RESET", CrtStyle.Danger, false, 12))
+                if (DkDangerKey(pa[3], "RESET", false, 12))
                     foreach (var p in game.Players.Values) game.DevResetStats(p.Id);
                 GUI.enabled = was;
                 if (!host)
@@ -266,7 +266,7 @@ namespace Arena
             string[] rn = { "+1", "+10", "30", "MAX", "RESET" };
             bool maxed = prof.RankNow >= Rank.MaxRank && prof.DevAllUnlocked;
             for (int i = 0; i < 5; i++)
-                if (DkKey(rk[i], rn[i], i == 4 ? CrtStyle.Danger : i == 3 ? Ui.GoldButton : Ui.Neutral, i == 3 && maxed, 11))
+                if (DkToolKey(rk[i], rn[i], i == 3 && maxed, 11, i == 4, i == 3 ? CrtStyle.Gold : (Color?)null))
                     DevSetRank(i == 0 ? prof.RankNow + 1 : i == 1 ? prof.RankNow + 10 : i == 2 ? 30 : i == 3 ? Rank.MaxRank : 1);  // RankUi.cs
 
             // WORLD: Dev Kit traps (DevTrapUi.cs) and the view.
@@ -306,9 +306,9 @@ namespace Arena
                 Ui.Label(r, hint, 9, CrtStyle.Desc.WithAlpha(0.75f), TextAnchor.MiddleRight);
         }
 
-        /// A toggle as a lamp key: the lamp and the key lit while it's on. Returns true when pressed.
+        /// A named toggle (DkToggle): lit with a tick while it's on. Returns true when pressed.
         bool DockLamp(Rect r, string text, bool on, Color? accent = null) =>
-            DkKey(r, text, on, FxCalm, size: 12, minSize: 9, accent: accent ?? CrtStyle.Gold, lamp: true, lampLit: on, locked: !GUI.enabled, rawSize: true);
+            DkKey(r, text, on, FxCalm, on ? PixelArt.Get("ui_check") : null, size: 12, minSize: 9, accent: accent ?? CrtStyle.Gold, locked: !GUI.enabled, rawSize: true);
 
         /// The status strip: wave, enemies left, players, frame rate.
         void DrawDockStatus(Rect r)
@@ -342,7 +342,7 @@ namespace Arena
         void DrawDockStats(Rect r, bool host)
         {
             var inner = DockBox(r, "Stat editor");
-            if (DkKey(new Rect(r.xMax - 40f, r.y + 6f, 30f, 22f), "x", Ui.Neutral, false, 11))
+            if (DkKey(new Rect(r.xMax - 40f, r.y + 6f, 30f, 22f), "x", false, 11))
                 devSide = false;
             DrawDevPlayers(inner.x, inner.y, inner.width, inner.yMax);
         }
@@ -351,7 +351,7 @@ namespace Arena
         {
             string title = devSheet == 8 ? "Error log" : devSheet == 6 ? "Run snapshots" : devSheet == 4 ? "Spawn an upgrade" : devSheet == 7 ? "Spawn items: vectors, gadgets, chests, relics" : "Spawn an enemy";
             var inner = DockBox(r, title);
-            if (DkKey(new Rect(r.xMax - 40f, r.y + 6f, 30f, 22f), "x", Ui.Neutral, false, 11))
+            if (DkKey(new Rect(r.xMax - 40f, r.y + 6f, 30f, 22f), "x", false, 11))
                 devSheet = 0;
             if (devSheet == 8)
                 DrawErrorLog(inner);  // ErrorLogUi.cs
@@ -422,7 +422,7 @@ namespace Arena
                 {
                     var q = players[i];
                     float pw = Mathf.Min(150f, (top.xMax - px - 6f * (players.Count - 1)) / players.Count);
-                    if (DkKey(new Rect(px, top.y, pw, 30f), q.Name + (q.Id == game.MyId ? " (you)" : ""), q.Def.Color.ToColor(), q.Id == who.Id, 12))
+                    if (DkTintKey(new Rect(px, top.y, pw, 30f), q.Name + (q.Id == game.MyId ? " (you)" : ""), q.Def.Color.ToColor(), q.Id == who.Id, 12))
                         devUpPlayer = q.Id;
                     px += pw + 6f;
                 }
@@ -432,7 +432,7 @@ namespace Arena
             var chips = DkStack.Cells(col.Next(28f), 8, 4f);
             string[] names = { "ALL", "COMMON", "UNCOMMON", "RARE", "VERY RARE", "LEGENDARY", "MOD", "MILESTONE" };
             for (int i = 0; i < 8; i++)
-                if (DkKey(chips[i], names[i], i == 0 ? Ui.Neutral : Upgrades.LookColor((CardLook)(i - 1)).ToColor(), devUpRarity == i - 1, 10))
+                if (DkTintKey(chips[i], names[i], i == 0 ? (Color?)null : Upgrades.LookColor((CardLook)(i - 1)).ToColor(), devUpRarity == i - 1, 10))
                 {
                     devUpRarity = i - 1;
                     devUpScroll = 0f;

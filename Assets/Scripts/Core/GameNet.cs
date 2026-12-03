@@ -355,6 +355,12 @@ namespace Arena
                         Sfx? sound = (flags & 64) != 0 ? (Sfx)r.ReadUInt16() : (Sfx?)null;  // an ability's shot (Combat.cs ShotSound)
                         var b = MakeBullet(id, kind, owner, pos, vel, angVel, life, (flags & 1) != 0, homing, sound);
                         b.Look = (ShotLook)((flags >> 2) & 3);
+                        if ((flags & 128) != 0)
+                        {
+                            b.Full = true;  // a full-charge Defib shock or Railspike (SoldierCallings.cs)
+                            if (kind == Defs.DefibBolt)
+                                b.Radius *= DefibFullSize;
+                        }
                         if (charge >= 0f)
                             SetBallCharge(b, charge);  // a Fireball, Waterball or Earthball's size (BallCharge.cs)
                         if ((flags & 32) != 0)
@@ -969,14 +975,14 @@ namespace Arena
             EnFullHp = 1u << 12, EnPhase = 1u << 13, EnStatus = 1u << 14, EnBleedStacks = 1u << 15, EnStars = 1u << 16, EnNeedles = 1u << 17,
             EnTraits = 1u << 18, EnBubble = 1u << 19, EnBleedHits = 1u << 20, EnWetTenths = 1u << 21, EnChallenge = 1u << 22,
             EnVariant = 1u << 23, EnFrostChill = 1u << 24, EnBlast = 1u << 25, EnFpBrands = 1u << 26, EnElem = 1u << 27,
-            EnCatNap = 1u << 28, EnSigil = 1u << 29, EnRuin = 1u << 30;
+            EnCatNap = 1u << 28, EnSigil = 1u << 29, EnRuin = 1u << 30, EnHuntMiniBoss = 1u << 31;
 
         int SyncEnemy(NetSync s, Enemy e)
         {
             int id = 0, type = 0;
             V2 pos = default(V2);
             float hp = 0f, maxHp = 0f, facing = 0f;
-            bool spawning = false, elite = false;
+            bool spawning = false, elite = false, miniBoss = false;
             byte phase = 0, status = 0;
             int bleedStacks = 0, stars = 0, needlesIn = 0, traits = 0, bubble = 0, cells = 0;
             bool winding = false, penned = false, dormant = false, wet = false, hit = false, venom = false, charged = false, slowed = false;
@@ -1014,6 +1020,7 @@ namespace Arena
                 facing = e.Facing;
                 phase = e.Phase;
                 elite = e.Elite;
+                miniBoss = e.HuntMiniBoss;
                 e.Marked = e.MarkT > 0f;  // the host draws from these too
                 e.Burning = e.BurnT > 0f || e.PoolT > 0f;
                 e.Frozen = IceFrozen(e);  // real ice only: Glacial Tomb, a third chill, Blood Freeze (a Stun alone isn't ice: Daze.cs)
@@ -1065,7 +1072,8 @@ namespace Arena
                     | (stars != 0 ? EnStars : 0) | (needlesIn != 0 ? EnNeedles : 0) | (traits != 0 ? EnTraits : 0) | (bubble > 0 ? EnBubble : 0)
                     | (bleedHits != 0 ? EnBleedHits : 0) | (wetTenths != 0 ? EnWetTenths : 0) | (challengeBy > 0 ? EnChallenge : 0)
                     | (variant != 0 ? EnVariant : 0) | (frostChill != 0 ? EnFrostChill : 0) | (blastStacks > 0 ? EnBlast : 0)
-                    | (fpBrands != 0 ? EnFpBrands : 0) | (elem != 0 ? EnElem : 0) | (catNap != 0 ? EnCatNap : 0) | (sigil != 0 ? EnSigil : 0) | (ruinT != 0 ? EnRuin : 0);
+                    | (fpBrands != 0 ? EnFpBrands : 0) | (elem != 0 ? EnElem : 0) | (catNap != 0 ? EnCatNap : 0) | (sigil != 0 ? EnSigil : 0) | (ruinT != 0 ? EnRuin : 0)
+                    | (miniBoss ? EnHuntMiniBoss : 0);
             s.UInt(ref bits);
             s.Float(ref hp);
             if ((bits & EnFullHp) == 0)
@@ -1129,6 +1137,7 @@ namespace Arena
             {
                 spawning = (bits & EnSpawning) != 0;
                 elite = (bits & EnElite) != 0;
+                miniBoss = (bits & EnHuntMiniBoss) != 0;  // a hunt map's miniboss, drawn and hit at its size (protocol 599)
                 winding = (bits & EnWinding) != 0;  // about to fire (Readability.cs)
                 penned = (bits & EnPenned) != 0;    // held in by a chalk loop (Chalk.cs)
                 dormant = (bits & EnDormant) != 0;  // asleep in an unseen room (DormantGroups.cs)
@@ -1176,6 +1185,7 @@ namespace Arena
                 e.Facing = facing;
                 e.Phase = phase;
                 e.Elite = elite;
+                e.HuntMiniBoss = miniBoss;
                 e.Marked = (status & 1) != 0;
                 e.Burning = (status & 2) != 0;
                 e.Chilled = (status & 4) != 0;
@@ -1236,7 +1246,7 @@ namespace Arena
             else if (IsNonShooter(kind))
                 SyncNonShooter(s, e);  // NonShooters.cs: the fuse, the aim, the harpoon, a pod's arming
             if (s.Reading)
-                e.Radius = kind == EnemyType.Singularity ? SingRadius(e) : kind == EnemyType.Devourer ? DevourRadius(e) : kind == EnemyType.Colossus ? ColRadius(e) : Defs.Get(kind).Radius * (elite ? EliteSize : 1f) * (e.Variant == EnemyVariant.Sergeant ? SergeantSize : 1f);
+                e.Radius = kind == EnemyType.Singularity ? SingRadius(e) : kind == EnemyType.Devourer ? DevourRadius(e) : kind == EnemyType.Colossus ? ColRadius(e) : Defs.Get(kind).Radius * (elite ? EliteSize : 1f) * (e.Variant == EnemyVariant.Sergeant ? SergeantSize : 1f) * (miniBoss ? HuntMiniBossSize : 1f);
             return id;
         }
 
@@ -1256,7 +1266,7 @@ namespace Arena
                 aim = m.Aim;
                 t = m.T;
                 duration = m.Duration;
-                m.GuardFrac = m.Kind == MinionKind.CloneWall || m.Kind == MinionKind.ClotCrystal || (m.Kind == MinionKind.Wall && m.MaxHp > 0f) ? MathX.Clamp01(m.BlockHp / Math.Max(1f, m.MaxHp))  // a wall clone: what is left of its health
+                m.GuardFrac = m.Kind == MinionKind.ShadowCloneWall || m.Kind == MinionKind.ClotCrystal || (m.Kind == MinionKind.BasaltGolem && m.MaxHp > 0f) ? MathX.Clamp01(m.BlockHp / Math.Max(1f, m.MaxHp))  // a wall clone: what is left of its health
                     : HasHealth(m) || m.Kind == MinionKind.CloneMedic || m.Kind == MinionKind.Wolf && m.Companion && m.MaxHp > 0f ? m.Hp / Math.Max(1f, m.MaxHp)  // a Warden's Guard, Force Pact thrall or Wolf Whistle wolf: its health
                     : m.Def.BlockCapacity > 0f && m.StaggerT <= 0f ? MathX.Clamp01(m.BlockHp / (m.Def.BlockCapacity * m.Scale)) : 0f;
                 guard = m.GuardFrac;
@@ -1306,10 +1316,10 @@ namespace Arena
         int SyncZone(NetSync s, Zone z)
         {
             if (!s.Reading)
-                z.GuardFrac = z.Kind == ZoneKind.BloodWall || z.Kind == ZoneKind.SmokeShell || z.Kind == ZoneKind.Cover || z.Kind == ZoneKind.DecoyDummy || z.Kind == ZoneKind.DeployTurret || z.Kind == ZoneKind.Ballista || z.Kind == ZoneKind.Claymore || z.Kind == ZoneKind.TrojanHorse || z.Kind == ZoneKind.Caltrop || z.Kind == ZoneKind.Tusker || z.Kind == ZoneKind.HazardFoam || z.Kind == ZoneKind.BloodSapling ? z.GuardFrac  // (a cover's health left: DeployableCover.cs)  // (a smoke canister's flight distance: GrenadeLauncher.cs)
+                z.GuardFrac = z.Kind == ZoneKind.BloodWall || z.Kind == ZoneKind.SmokeShell || z.Kind == ZoneKind.Cover || z.Kind == ZoneKind.DecoyDummy || z.Kind == ZoneKind.DeployableTurret || z.Kind == ZoneKind.Ballista || z.Kind == ZoneKind.Claymore || z.Kind == ZoneKind.TrojanHorse || z.Kind == ZoneKind.Caltrop || z.Kind == ZoneKind.TidalTusker || z.Kind == ZoneKind.HazardFoam || z.Kind == ZoneKind.BloodSapling ? z.GuardFrac  // (a cover's health left: DeployableCover.cs)  // (a smoke canister's flight distance: GrenadeLauncher.cs)
                       // a Blood Wall node's place along its wall (BloodWall.cs)
-                    : z.Kind == ZoneKind.Smoke ? (z.ExtraSlow > 0f ? 1f : 0f)  // a mastered Smoke Bomb (its slow on enemies), for drawing
-                    : z.Kind == ZoneKind.Ward ? (z.SoakMax > 0f ? z.Soak / z.SoakMax : 0f) : z.Def.BlockCapacity > 0f ? z.BlockHp / z.Def.BlockCapacity : 0f;
+                    : z.Kind == ZoneKind.SmokeBomb ? (z.ExtraSlow > 0f ? 1f : 0f)  // a mastered Smoke Bomb (its slow on enemies), for drawing
+                    : z.Kind == ZoneKind.SpiritWard ? (z.SoakMax > 0f ? z.Soak / z.SoakMax : 0f) : z.Def.BlockCapacity > 0f ? z.BlockHp / z.Def.BlockCapacity : 0f;
             int id = z != null ? z.Id : 0, kind = z != null ? (int)z.Kind : 0;
             s.Int(ref id);
             s.Byte(ref kind);
@@ -1336,7 +1346,7 @@ namespace Arena
                 z.BoltsLeft = bolts;
                 s.Float(ref z.GunCd);
             }
-            if (z.Kind == ZoneKind.Phalanx)  // the line's walk and each skeleton's health (BonePhalanx.cs)
+            if (z.Kind == ZoneKind.BonePhalanx)  // the line's walk and each skeleton's health (BonePhalanx.cs)
             {
                 s.Float(ref z.Marched);
                 int n = z.Bones != null ? z.Bones.Length : 0;
@@ -1355,12 +1365,12 @@ namespace Arena
                 s.Float(ref z.Marched);
             if (z.Kind == ZoneKind.MedPylon)  // the teammate its laser is on, 0 none (Engineer.cs)
                 s.Int(ref z.Rider);
-            if (z.Kind == ZoneKind.Mammoth)  // where it lands, and the enemy it's charging (MammothFall.cs)
+            if (z.Kind == ZoneKind.MammothFall)  // where it lands, and the enemy it's charging (MammothFall.cs)
             {
                 s.Vec(ref z.Origin);
                 s.Int(ref z.Side);
             }
-            if (z.Kind == ZoneKind.Tusker)  // where its streams end and what they hit (TidalTusker.cs)
+            if (z.Kind == ZoneKind.TidalTusker)  // where its streams end and what they hit (TidalTusker.cs)
             {
                 s.Vec(ref z.Origin);
                 s.Vec(ref z.Origin2);
@@ -1378,7 +1388,7 @@ namespace Arena
             }
             if (z.Kind == ZoneKind.Meteor)  // a mastered Meteor's burning ground, for its light (LightingLook.cs)
                 s.Bool(ref z.Embers);
-            if (z.Kind == ZoneKind.DeployTurret)  // mastered: the lane's pierce count (DeployTurretLook.cs)
+            if (z.Kind == ZoneKind.DeployableTurret)  // mastered: the lane's pierce count (DeployTurretLook.cs)
                 s.Bool(ref z.Cap);
             if (z.Kind == ZoneKind.HoneyRaid)  // where the bee came in (HoneyRaid.cs)
                 s.Vec(ref z.Origin);

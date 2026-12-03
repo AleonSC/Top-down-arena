@@ -18,7 +18,7 @@ static partial class Program
     {
         var sb = new StringBuilder();
         sb.Append("# Reference tables\n\n");
-        sb.Append("Generated from `Defs`, `Upgrades` and `Classes` by `Tools/SimTest/run.sh 1 1 refdocwrite`; don't edit by hand (the `refdoc` test fails when it is stale).\n");
+        sb.Append("Status: **generated**, always current. Made from `Defs`, `Upgrades` and `Classes` by `Tools/SimTest/run.sh 1 1 refdocwrite`; don't edit by hand (the `refdoc` test fails when it is stale).\n");
         sb.Append("Numbers are before upgrades. Player-facing prose is in [README.md](../README.md).\n");
 
         sb.Append("\n## Roles\n\n| Role | Health | Speed | Fire interval | Ability | Cooldown |\n|---|---|---|---|---|---|\n");

@@ -25,7 +25,7 @@ namespace Arena
             var heart = PixelArt.Get("mod_secondwind");
             for (int i = 0; i < Mathf.Min(max, 5); i++)
                 Ui.Icon(new Rect(chip.x + 12f + i * 13f, chip.y + 4f, 12f, 12f), heart, i < left ? LifeRed : new Color(1f, 1f, 1f, 0.18f));
-            Ui.Label(new Rect(chip.x + 14f + hearts + 6f, chip.y, chip.width, chip.height), text, 11, left > 0 ? LifeRed : Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(chip.x + 14f + hearts + 6f, chip.y, chip.width, chip.height), text, 11, left > 0 ? LifeRed : CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             return true;
         }
 
@@ -56,13 +56,13 @@ namespace Arena
                 float by = box.y + 140f, kw = 190f, gap = 20f;
                 if (host)
                 {
-                    if (DkKey(new Rect(box.center.x - kw - gap / 2f, by, kw, 44f), "RESPAWN  [Y]", LifeRed, true, 16))
+                    if (DkTintKey(new Rect(box.center.x - kw - gap / 2f, by, kw, 44f), "RESPAWN  [Y]", LifeRed, true, 16))
                         session.RetryRun();
-                    if (DkKey(new Rect(box.center.x + gap / 2f, by, kw, 44f), "GAME OVER  [N]", Ui.Neutral, false, 16))
+                    if (DkKey(new Rect(box.center.x + gap / 2f, by, kw, 44f), "GAME OVER  [N]", false, 16))
                         game.GiveUpRetry();
                 }
                 else
-                    Ui.Label(new Rect(box.x, by, box.width, 44f), "The host is choosing: respawn or game over…", 15, Ui.Muted, TextAnchor.MiddleCenter, true);
+                    Ui.Label(new Rect(box.x, by, box.width, 44f), "The host is choosing: respawn or game over…", 15, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
             });
         }
     }

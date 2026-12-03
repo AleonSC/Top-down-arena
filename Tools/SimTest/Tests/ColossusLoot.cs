@@ -80,10 +80,10 @@ static partial class Program
             step(new PlayerInput { AimAt = target.Pos });
             shadows = Math.Max(shadows, g.Zones.Values.Count(z => z.Kind == ZoneKind.MeteorCall));
             clientShadows = Math.Max(clientShadows, s[1].Game.Zones.Values.Count(z => z.Kind == ZoneKind.MeteorCall));
-            pillars = Math.Max(pillars, g.Zones.Values.Count(z => z.Kind == ZoneKind.CaveIn));
+            pillars = Math.Max(pillars, g.Zones.Values.Count(z => z.Kind == ZoneKind.CaveInPillar));
         }
         float crushed = target.MaxHp - target.Hp;
-        var pillar = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.CaveIn);
+        var pillar = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.CaveInPillar);
         bool stops = false;
         if (pillar != null)
         {

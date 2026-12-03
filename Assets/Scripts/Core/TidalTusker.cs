@@ -18,7 +18,7 @@ namespace Arena
     ///     out (not heavies or bosses). The wave ending puts it away quietly.
     /// Damage scales with your damage and the ultimate's mastery (Zone.DmgMult). The Rare card Deep Trunk (Stats.TuskReachMult,
     /// TuskWet) makes the stream reach farther and soak longer.
-    /// It is one `ZoneKind.Tusker` zone: Pos the elephant, Aim its facing, Radius the stream's reach, BlockHp/SoakMax its health
+    /// It is one `ZoneKind.TidalTusker` zone: Pos the elephant, Aim its facing, Radius the stream's reach, BlockHp/SoakMax its health
     /// (replicated as GuardFrac), Origin/Origin2 where its streams end and Side/Rider the enemies they hit (0: that stream is
     /// off), Heading (host) the way you walk, GunCd (host) its next hose tick, TickT (host) its contact timer, Landed (host) the
     /// stomp has landed. Every screen draws it from that (Game/TidalTuskerLook.cs).
@@ -54,7 +54,7 @@ namespace Arena
         public static bool TkStomping(Zone z) => z.T <= TkStomp;
 
         /// Is it up: risen, not stomping yet, drawing enemies and taking shots?
-        public static bool TuskerUp(Zone z) => z.Kind == ZoneKind.Tusker && z.T > TkStomp && TkAge(z) >= TkRise;
+        public static bool TuskerUp(Zone z) => z.Kind == ZoneKind.TidalTusker && z.T > TkStomp && TkAge(z) >= TkRise;
 
         /// Is this elephant the mastered one? Read from its length.
         public static bool TkMastered(Zone z) => z.Duration > TkTotal((TkLife + TkLifeMastered) * 0.5f);
@@ -72,7 +72,7 @@ namespace Arena
         {
             float dur = TkTotal(cap ? TkLifeMastered : TkLife);
             V2 at = ClampToArena(p.Pos + V2.FromAngle(p.Aim + MathX.Pi * 0.75f) * 70f, TkBody);
-            var z = AddZone(ZoneKind.Tusker, p, at, TkReach * p.Stats.TuskReachMult, dur);
+            var z = AddZone(ZoneKind.TidalTusker, p, at, TkReach * p.Stats.TuskReachMult, dur);
             z.Aim = p.Aim;
             z.Heading = p.Aim;
             z.SoakMax = z.BlockHp = TkHealth(Wave);
@@ -82,7 +82,7 @@ namespace Arena
             z.OwnerAt = p.Pos;
             z.Side = z.Rider = 0;
             p.UltT = dur;
-            BroadcastFx(FxKind.Ring, at, Kits.Get(ZoneKind.Tusker).Color, 70f, 0.8f, Sfx.TuskerTrumpet);
+            BroadcastFx(FxKind.Ring, at, Kits.Get(ZoneKind.TidalTusker).Color, 70f, 0.8f, Sfx.TuskerTrumpet);
         }
 
         /// Host, every tick, for each elephant (TickZones).
@@ -92,7 +92,7 @@ namespace Arena
             if (!AbilitiesRun || !Players.TryGetValue(z.Owner, out owner))
             {
                 if (z.T > 0f)
-                    BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.Tusker).Color, 50f, 0.5f, Sfx.None);
+                    BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.TidalTusker).Color, 50f, 0.5f, Sfx.None);
                 z.T = 0f;  // the wave is over: it fades away quietly
                 z.Side = z.Rider = 0;
                 return;
@@ -212,7 +212,7 @@ namespace Arena
                 if (!Heavy(e))
                     ShoveFrom(e, z.Pos, TkSplashShove, V2.FromAngle(z.Aim));
             }
-            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.Tusker).Color, TkSplashR, 0.6f, Sfx.TuskerStomp);
+            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.TidalTusker).Color, TkSplashR, 0.6f, Sfx.TuskerStomp);
             BroadcastFx(FxKind.Ring, z.Pos, new Rgba(0.91f, 0.97f, 1f), TkStompR, 0.4f, Sfx.None);  // (the foam of the stomp; TuskerStomp has the splash)
         }
 
@@ -221,7 +221,7 @@ namespace Arena
         {
             z.BlockHp -= dmg;
             z.GuardFrac = Math.Max(0f, z.BlockHp / Math.Max(1f, z.SoakMax));
-            BroadcastFx(FxKind.Spark, at, at, Kits.Get(ZoneKind.Tusker).Color, 8f, 0.25f, Sfx.None);
+            BroadcastFx(FxKind.Spark, at, at, Kits.Get(ZoneKind.TidalTusker).Color, 8f, 0.25f, Sfx.None);
             if (z.BlockHp <= 0f && z.T > TkStomp)
                 z.T = TkStomp;
         }
