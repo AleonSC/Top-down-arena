@@ -1,6 +1,6 @@
 # Mystery doors: sealed doors on the outer walls you pay vectors to open
 
-Status: **all four steps built**; **tiers: steps 1-2 built** (Dec 3, protocol 601; see [Tiers](#tiers-owner-dec-3)) (protocol 385 for the wire; the rooms rework and step 4 changed nothing on the wire). Balance numbers below are a first look. Decided with the owner on Nov 17, 2026. Expanding arena only. Builds on
+Status: **all four steps built**; **tiers: all four steps built** (Dec 3, protocol 601; see [Tiers](#tiers-owner-dec-3)) (protocol 385 for the wire; the rooms rework and step 4 changed nothing on the wire). Balance numbers below are a first look. Decided with the owner on Nov 17, 2026. Expanding arena only. Builds on
 [`SurpriseRooms.md`](SurpriseRooms.md) (shapes, placement), [`BreachRooms.md`](BreachRooms.md) (Stash, a door lined up with a
 wall spot), [`Nodes.md`](Nodes.md) (tiny shop / Black Market rooms) and [`FactionMinis.md`](FactionMinis.md). **Drawing rooms stays
 exactly as it is**: doors are a second, cheaper way to grow the map.
@@ -151,9 +151,9 @@ First-guess numbers (tune after bots measure them):
 
 | Tier | Weight | Price | Behind it |
 |---|---|---|---|
-| I (Ink) | 45 | 8 | small room: a pack of 15 basic enemies (88%), or a shop / Arms Dealer / Medic (4% each); always a bonus loot stash |
-| II (Gold) | 35 | 16 | medium room 70: sleeping groups (78%) or empty (22%), 30% room chest; hallway 30: a chest at the far end |
-| III (Danger) | 20 | 26 | medium room 65: a sleeping group at **every** sleeper slot, 2 elites (`TierThreeElites`), a **sure chest** (Upgrade 8 : Relic 3); hallway 35: the Relic Gauntlet |
+| I (Steel) | 35 | 8 | small room: a pack of 15 basic enemies (88%), or a shop / Arms Dealer / Medic (4% each); always a bonus loot stash |
+| II (Gold) | 40 | 20 | medium room 70: sleeping groups (78%) or empty (22%), 30% room chest; hallway 30: a chest at the far end |
+| III (Danger) | 25 | 34 | medium room 65: a sleeping group at **every** sleeper slot, 2 elites (`TierThreeElites`), a **sure chest** (Upgrade 8 : Relic 3); hallway 35: the Relic Gauntlet |
 
 Round a boss (no enemies), tiers II and III still roll; their enemy rooms turn empty as today, the chest stays.
 
@@ -161,5 +161,5 @@ Steps:
 1. **Core + wire** (built, protocol 601): `MysteryTier` on `MysteryDoor` (rolled in `RollMysteryDoors`, sent in `Msg.ExpandState`: **protocol bump**),
    `Mystery.TierFor`, the tier pools replacing `RoomFor`/`KindFor` weights, `PriceForTier`; suite `mysterydoor`.
 2. **Layouts** (built: Supply Cache and Garden Court for I, Kill Box and Lane Gauntlet for III; no set chests, the tier's sure chest covers it): `CellLayout.Tier`, the tier filter in the mystery room's layout pick, 2-3 new tier I and tier III layouts, the Cell Editor TIER chip; suite `celllayouts`.
-3. **Look**: tier pips on `DrawMysteryDoor`, `DrawMysteryHint`, `DrawMysteryOnMap`, `DrawHoloMystery`; previews per tier.
-4. **Balance**: bots weigh tier against vectors held; measure clear rate and vectors gained per tier.
+3. **Look** (built: I `CrtStyle.Steel`, II `Gold`, III `HudDanger`, fixed so the build map's gold accent can't swallow tier I; preview `MYSTERYTIERS=0,1,2`): tier pips on `DrawMysteryDoor`, `DrawMysteryHint`, `DrawMysteryOnMap`, `DrawHoloMystery`; previews per tier.
+4. **Balance** (built: `Mystery.BotDares` (I always, II at 40% health, III at 70% with 2+ standing), `BotReserveFor` (III: 20), `Game.MysteryOpenedByTier`; first bot run, 2 bots, waves 1-10: 4 doors opened, all tier I, for 35 vectors, the bots holding 440 / 560 vectors at the end: they open few doors and hoard, so prices and the tier weights have room to move; owner Dec 3: weights 45 / 35 / 20 -> 35 / 40 / 25, prices 8 / 16 / 26 -> 8 / 20 / 34, and a bot with `Mystery.BotRich` (40) to spare goes for the highest tier it dares): bots weigh tier against vectors held; measure clear rate and vectors gained per tier.

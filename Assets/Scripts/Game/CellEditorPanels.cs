@@ -793,8 +793,8 @@ namespace Arena
 
         static readonly string[] CedTierNames = { "ANY ROOM", "TIER I", "TIER II", "TIER III" };
 
-        /// A mystery door tier's colour (CellLayout.Tier: 0 any, else a MysteryTier + 1): I Ink, II Gold, III Danger.
-        static Color CedTierInk(int tier) => tier == 1 ? CrtStyle.Ink : tier == 2 ? CrtStyle.Gold : tier == 3 ? CrtStyle.Danger : CrtStyle.Muted;
+        /// A mystery door tier's colour (CellLayout.Tier: 0 any, else a MysteryTier + 1), as the doors show it (MysteryTierColor).
+        static Color CedTierInk(int tier) => tier >= 1 && tier <= 3 ? MysteryTierColor((MysteryTier)(tier - 1)) : CrtStyle.Muted;
 
         /// THIS LAYOUT: its name (your templates can be renamed), the middle chest and its mystery door tier.
         void DrawCedLayoutBox(Rect box, CellLayout l)

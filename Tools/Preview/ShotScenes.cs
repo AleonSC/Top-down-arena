@@ -3,6 +3,24 @@ using System; using System.IO; using System.Reflection; using System.Threading; 
 // FLAME, the boss legendaries, CAST, ...) before the ArenaApp exists; ArenaScenes poses the arena with it (AIMLINE,
 // ROOM, APPROACH, PATCHES, MODS, PATHON, ...).
 static partial class Shot {
+  /// MYSTERYTIERS=0,1,2: up to three mystery doors (saved and rolled again until there are enough), given these tiers in order (preview only).
+  static void MysteryTiersForShot(Game g) {
+    var spec = Environment.GetEnvironmentVariable("MYSTERYTIERS");
+    if (spec == null) return;
+    var tiers = spec.Split(',');
+    var mfl = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+    for (int k = 0; k < 6 && g.MysteryDoors.Count < Math.Min(tiers.Length, Mystery.Cap); k++) {
+      for (int i = 0; i < g.MysteryDoors.Count; i++) { var sd = g.MysteryDoors[i]; sd.Saver = g.MyId; g.MysteryDoors[i] = sd; }
+      g.Wave++;
+      typeof(Game).GetMethod("RollMysteryDoors", mfl).Invoke(g, null);
+    }
+    for (int i = 0; i < g.MysteryDoors.Count; i++) {
+      var d = g.MysteryDoors[i];
+      d.Saver = 0;
+      if (i < tiers.Length) { d.Tier = (MysteryTier)int.Parse(tiers[i]); d.Price = (short)Mystery.PriceForTier(d.Tier); }
+      g.MysteryDoors[i] = d;
+    }
+  }
   // BREACHROOMS=1: a small free Stash room behind every breach (mockup, Docs/BreachRooms.md)
   static void MockBreachRooms(Game xg) {
     string brs = Environment.GetEnvironmentVariable("BREACHROOMS");
@@ -3614,6 +3632,7 @@ static partial class Shot {
         xg.Wave = Math.Max(xg.Wave, 3);
         typeof(Game).GetMethod("RollMysteryDoors", mfl).Invoke(xg, null);
         if (xg.MysteryDoors.Count < 2) typeof(Game).GetMethod("RollMysteryDoors", mfl).Invoke(xg, null);
+        MysteryTiersForShot(xg);
         Console.Error.WriteLine("mystery doors: " + xg.MysteryDoors.Count);
         if (Environment.GetEnvironmentVariable("MYSTERYHALL") != null) {  // MYSTERYHALL=1: a hallway door opened, its chest at the far end, you at the door
           typeof(Game).GetMethod("ResetMysteryDoors", mfl).Invoke(xg, null);

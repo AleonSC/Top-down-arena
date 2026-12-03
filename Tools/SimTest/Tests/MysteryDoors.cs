@@ -194,9 +194,9 @@ static partial class Program
             var kq = Mystery.KindFor(sd, 9, 0, r, false, t);
             quiet &= r == MysteryRoom.Small ? kq == k : kq != MysteryKind.Enemies;
         }
-        Check(tiers[0] > 2400 && tiers[0] < 3000 && tiers[1] > 1800 && tiers[1] < 2400 && tiers[2] > 900 && tiers[2] < 1500, "tiers roll near 45 / 35 / 20 (" + string.Join(" ", tiers) + ")");
+        Check(tiers[0] > 1800 && tiers[0] < 2400 && tiers[1] > 2100 && tiers[1] < 2700 && tiers[2] > 1200 && tiers[2] < 1800, "tiers roll near 35 / 40 / 25 (" + string.Join(" ", tiers) + ")");
         Check(Mystery.TierFor(31, 9, 2) == Mystery.TierFor(31, 9, 2), "a door's tier is seeded");
-        Check(Mystery.PriceForTier(MysteryTier.I) == 8 && Mystery.PriceForTier(MysteryTier.II) == 16 && Mystery.PriceForTier(MysteryTier.III) == 26, "a door costs by its tier: 8, 16, 26");
+        Check(Mystery.PriceForTier(MysteryTier.I) == 8 && Mystery.PriceForTier(MysteryTier.II) == 20 && Mystery.PriceForTier(MysteryTier.III) == 34, "a door costs by its tier: 8, 20, 34");
         Check(tierOneBig == 0 && rooms.All(c => c > 600), "tier I is always a small room; medium rooms and hallways come from II and III (" + string.Join(" ", rooms) + ")");
         Check(small[(int)MysteryKind.Enemies] > 15 * small[(int)MysteryKind.Shop] && small[(int)MysteryKind.Empty] == 0 && small[(int)MysteryKind.Shop] > 0 && small[(int)MysteryKind.BlackMarket] == 0 && small[(int)MysteryKind.Arms] > 0 && small[(int)MysteryKind.Medic] > 0 && small[(int)MysteryKind.Chest] == 0 && small[(int)MysteryKind.Gauntlet] == 0,
             "a tier I room is mostly a pack, never empty, rarely a shop, an Arms Dealer or a Medic (vendors only here), never the retired Black Market (" + string.Join(" ", small) + ")");
@@ -427,14 +427,15 @@ static partial class Program
         }
         var d = g.MysteryDoors.OrderBy(x => x.Price).First();
         var hp = g.Players[g.MyId]; var fp = g.Players[cg.MyId]; var cme = cg.Players[cg.MyId];
-        foreach (var p in new[] { hp, fp, cme }) { p.Vectors = d.Price + Mystery.BotReserve - 1; }
+        foreach (var p in new[] { hp, fp, cme }) { p.Vectors = d.Price + Mystery.BotReserveFor(d.Tier) - 1; }
         hp.Pos = hp.Disp = d.Pos + (d.Vertical ? new V2(-70f, 0f) : new V2(0f, -70f));
         if (g.CurrentWorld.AreaAt(hp.Pos) < 0) hp.Pos = hp.Disp = d.Pos - (hp.Pos - d.Pos);
         int rooms0 = g.Expanded.Count, doors0 = g.MysteryDoors.Count;
         Run(s, dt, 3f, null, hold);
-        Check(g.Expanded.Count == rooms0 && g.MysteryDoors.Count == doors0, "a bot that would dip into its " + Mystery.BotReserve + "-vector reserve leaves the doors shut");
+        Check(g.Expanded.Count == rooms0 && g.MysteryDoors.Count == doors0, "a bot that would dip into its " + Mystery.BotReserveFor(d.Tier) + "-vector reserve leaves the doors shut");
+
         foreach (var p in new[] { hp, fp, cme }) p.Vectors = 200;
-        Run(s, dt, 12f, () => g.MysteryDoorsOpened > 0, hold);
+        Run(s, dt, 12f, () => g.MysteryDoorsOpened > 0, hold);  // (a tier I or II door, or III with both up)
         Check(g.MysteryDoorsOpened > 0 && g.Expanded.Count > rooms0, "with the vectors a bot walks to a door and opens it (" + g.MysteryDoorsOpened + " opened, " + g.MysteryVectorsSpent + " vectors)");
         Run(s, dt, 1f, null, hold);
         Check(cg.Expanded.Count == g.Expanded.Count && cg.MysteryDoors.Count == g.MysteryDoors.Count, "the friend's game agrees");
@@ -449,7 +450,7 @@ static partial class Program
         g2.DevSetGod(1, true); g2.DevSetGod(2, true);
         g2.Diff.Set(DiffKnob.ArenaExpanding, 1f); cg2.Diff.Set(DiffKnob.ArenaExpanding, 1f);
         Run(s2, dt, 900f, () => g2.Wave >= 10 && g2.State == MatchState.Fighting);
-        Console.WriteLine("  by wave " + g2.Wave + ": " + g2.MysteryDoorsOpened + " doors opened for " + g2.MysteryVectorsSpent + " vectors, " + g2.Expanded.Count + " rooms in all, " + g2.MysteryDoors.Count + " doors waiting, vectors " + string.Join("/", g2.Players.Values.Select(p => p.Vectors.ToString()).ToArray()));
+        Console.WriteLine("  by wave " + g2.Wave + ": " + g2.MysteryDoorsOpened + " doors opened (tiers I/II/III " + string.Join("/", g2.MysteryOpenedByTier) + ") for " + g2.MysteryVectorsSpent + " vectors, " + g2.Expanded.Count + " rooms in all, " + g2.MysteryDoors.Count + " doors waiting, vectors " + string.Join("/", g2.Players.Values.Select(p => p.Vectors.ToString()).ToArray()));
         Check(g2.Wave >= 5 && g2.MysteryDoorsOpened >= 1, "bots open mystery doors in a run (" + g2.MysteryDoorsOpened + " by wave " + g2.Wave + ")");
         Check(cg2.Expanded.Count == g2.Expanded.Count, "both games have the same map");
 
@@ -529,5 +530,26 @@ static partial class Program
         Check(downHurt == 0f && upHurt > 0f, "a spike plate hurts only while its spikes are up (down and warning: " + downHurt.ToString("0") + ", up: " + upHurt.ToString("0") + ")");
         g.DevRemoveTrapAt(plate.Pos);
         g.DevSetGod(stander.Id, true);
+        // Tiers (step 4): a bot weighs a door's tier against its health and who's standing.
+        Check(Mystery.BotDares(MysteryTier.I, 0.1f, 1) && !Mystery.BotDares(MysteryTier.II, 0.3f, 3) && Mystery.BotDares(MysteryTier.II, 0.5f, 1)
+            && !Mystery.BotDares(MysteryTier.III, 1f, 1) && !Mystery.BotDares(MysteryTier.III, 0.5f, 3) && Mystery.BotDares(MysteryTier.III, 0.8f, 2) && Mystery.BotReserveFor(MysteryTier.III) > Mystery.BotReserveFor(MysteryTier.I),
+            "a bot opens tier I any time, tier II with 40% health, tier III only with 70% health, a teammate standing and a bigger reserve");
+        {   // only tier III doors on the map and the friend down: the bot leaves them shut; the friend back up, it opens one
+            if (g.MysteryDoors.Count == 0) { g.Wave++; typeof(Game).GetMethod("RollMysteryDoors", flags).Invoke(g, null); Run(s, dt, 0.5f, null, hold); }
+            for (int di = 0; di < g.MysteryDoors.Count; di++) { var td = g.MysteryDoors[di]; td.Tier = MysteryTier.III; g.MysteryDoors[di] = td; }
+            var d3 = g.MysteryDoors[0];
+            hp.Pos = hp.Disp = d3.Pos + (d3.Vertical ? new V2(-70f, 0f) : new V2(0f, -70f));
+            if (g.CurrentWorld.AreaAt(hp.Pos) < 0) hp.Pos = hp.Disp = d3.Pos - (hp.Pos - d3.Pos);
+            foreach (var p in new[] { hp, fp, cme }) p.Vectors = 200;
+            fp.Downed = true;
+            int opened3 = g.MysteryDoorsOpened;
+            Run(s, dt, 3f, null, hold);
+            bool waited = g.MysteryDoorsOpened == opened3;
+            fp.Downed = false;
+            fp.Hp = fp.MaxHp;
+            hp.Hp = hp.MaxHp;
+            Run(s, dt, 12f, () => g.MysteryDoorsOpened > opened3, hold);
+            Check(waited && g.MysteryDoorsOpened > opened3 && g.MysteryOpenedByTier[2] > 0, "alone on its feet a bot leaves a tier III door shut; with its teammate up it opens one (" + g.MysteryOpenedByTier[2] + " tier III)");
+        }
     }
 }
