@@ -37,7 +37,7 @@ static partial class Program
                     off += t.Walls.Count(w => !wallOn(w));
                     off += t.Pits.Count(p => p.Length == 3 ? !on(new Solid { Round = true, Pos = new V2(p[0], p[1]), R = p[2] }) : !wallOn(p));
                 }
-        Check(off == 0 && CellLayouts.Cell % (int)T == 0 && Expansion.GridX0 % (int)T == 0, "the 18 cell layouts and their pit variants, turned every way: walls and pits on the grid (" + off + " off)");
+        Check(off == 0 && CellLayouts.Cell % (int)T == 0 && Expansion.GridX0 % (int)T == 0, "the " + CellLayouts.All.Length + " cell layouts and their pit variants, turned every way: walls and pits on the grid (" + off + " off)");
 
         // Rolled cover: the random obstacles of rooms with no hand-made plan (here a plain room off the lattice).
         var plain = Expansion.Build(new List<ExpansionRoom> { new ExpansionRoom { Parent = 0, X = 1600, Y = 100, W = 800, H = 600, Kind = RoomKind.Combat } });
