@@ -201,6 +201,18 @@ namespace Arena
                     continue;
                 break;
             }
+            foreach (var s in l.Shifters ?? new int[0][])  // (a shifting wall: everywhere it goes, ShiftingWalls.Sweeps)
+            {
+                if (!ShiftingWalls.RowOk(s))
+                    continue;
+                float sx = s[0] + s[2] * 0.5f, sy = s[1] + s[3] * 0.5f, sr = Math.Max(s[2], s[3]) * 0.5f + 8f;
+                string why = ShiftingWalls.SweepProblem(s, l);
+                if (why != null)
+                {
+                    Add("a shifting wall " + why, sx, sy, sr);
+                    break;
+                }
+            }
             var plates = new List<float[]>();
             foreach (var t in l.SetTraps)
             {

@@ -92,6 +92,26 @@ static partial class Program
             CellLayoutEdits.Revert(0);
         }
 
+        // --- The Cell Editor: copy / paste / stamps carry shifting walls (CellGen), and the problem check flags a bad sweep
+        {
+            var piece = CellGen.Empty();
+            piece.Shifters = new[] { (int[])row.Clone() };
+            var turned = CellGen.Turn(piece, 1, 600, 600);
+            var flipped = CellGen.Flip(piece, 600);
+            var merged = CellGen.Merge(CellGen.Empty(), piece);
+            var picked = CellGen.Pick(merged, 0, 0, 600, 600, out var rest);
+            Check(turned.Shifters[0].SequenceEqual(ShiftingWalls.Turned(row, 1, 600)) && flipped.Shifters[0].SequenceEqual(ShiftingWalls.Mirrored(row, 600))
+                && merged.Shifters.Length == 1 && picked.Shifters.Length == 1 && rest.Shifters.Length == 0 && CellGen.Count(piece) == 1,
+                "the Cell Editor's pick, turn, flip and paste carry shifting walls with their motion");
+            var open = CellLayoutEdits.Clone(CellLayoutEdits.Original(0));
+            open.Shifters = new[] { new[] { 200, 50, 50, 25, 0, 1000, 1000, 1, 0, 0, 0, 0 } };
+            bool fine = ShiftingWalls.SweepProblem(open.Shifters[0], open) == null;
+            open.Shifters = new[] { new[] { 125, 25, 50, 25, 0, 1000, 1000, 1, 0, 1, 125, 0 } };  // (slides across the top door lane)
+            string lane = ShiftingWalls.SweepProblem(open.Shifters[0], open);
+            Check(fine && lane != null && lane.Contains("door lane") && CellLayoutEdits.ProblemsAt(open).Exists(p => p.Text.Contains("shifting wall")),
+                "the Cell Editor flags a shifting wall that sweeps over a door lane (" + lane + ")");
+        }
+
         // --- The core: a piece of kind 10 is a shifting wall in the world
         {
             var core = CoreLayouts.All[0];

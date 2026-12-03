@@ -747,6 +747,21 @@ static partial class Shot {
         var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
         typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
       }
+      if (Environment.GetEnvironmentVariable("CEDSHIFT") != null)  // shifting walls on the layout (CEDSHIFT=1, ShiftWallPanel.cs): the mockup's sweeper, turnstile, morphing bar, piston and pillars; CEDSEL=Shifter CEDSELIDX=n selects one; CEDSHIFTAT=<s> pins the editors' clock (2.6: the sweeper's GHOST up)
+      {
+        var lay = CellLayoutEdits.Clone(CellLayouts.All[ci]);
+        lay.Walls = new int[0][];
+        lay.Shifters = new[] {
+          new[] { 150, 100, 300, 25, 0, 1600, 700, (int)ShiftEase.Smooth, 0, 1, 150, 0 },
+          new[] { 175, 318, 250, 25, 0, 900, 900, (int)ShiftEase.Smooth, 400, 0, 0, 90 },
+          new[] { 30, 465, 200, 30, 0, 800, 1200, (int)ShiftEase.Smooth, 0, 0, 0, 0, 0, 110, 110, (int)ShiftShape.Octagon, 110, 110 },
+          new[] { 468, 345, 25, 150, 0, 350, 1300, (int)ShiftEase.Snap, 1000, 2, 90, 0 },
+          new[] { 100, 200, 50, 50, 0, 1000, 1000, (int)ShiftEase.Smooth, 0, 0, 0, 0 },
+          new[] { 450, 200, 50, 50, (int)ShiftShape.Octagon, 600, 1400, (int)ShiftEase.Smooth, 0, 0, 0, 45, (int)ShiftShape.Diamond, 50, 50 } };
+        var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
+        typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
+        ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "2.6", System.Globalization.CultureInfo.InvariantCulture);
+      }
       if (Environment.GetEnvironmentVariable("CEDROLL") != null)  // a ROLL (CEDROLL=<seed>[,density,roomlike 0/1,pits 0/1]) in place of the layout
       {
         var a = (Environment.GetEnvironmentVariable("CEDROLL") + ",1,0,1").Split(',');

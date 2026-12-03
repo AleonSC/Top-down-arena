@@ -270,6 +270,38 @@ namespace Arena
             return r;
         }
 
+        /// A row whose box was already mapped (`boxed`), with its slide, spin and stops following the map `f` (a move, quarter turn or
+        /// flip of the frame, CellGen.Map): an axis the map turns onto the other one swaps across / up-down (the sign as the map takes
+        /// it) and the stops' sizes; `flip` (a mirror) turns the spin the other way.
+        public static int[] MapRow(int[] boxed, Func<int, int, int[]> f, bool flip)
+        {
+            var r = (int[])boxed.Clone();
+            var o = f(0, 0);
+            var ax = f(100, 0);
+            int ex = ax[0] - o[0], ey = ax[1] - o[1];
+            bool swap = Math.Abs(ey) > Math.Abs(ex);  // (the x axis goes up-down)
+            if (r[SlideDir] != 0)
+            {
+                var along = r[SlideDir] == 1 ? ax : f(0, 100);
+                int dx = along[0] - o[0], dy = along[1] - o[1];
+                bool across = Math.Abs(dx) >= Math.Abs(dy);
+                r[SlideDir] = across ? 1 : 2;
+                r[SlideDist] = Signed(r[SlideDist], across ? dx : dy);
+            }
+            if (flip)
+                r[Spin] = -r[Spin];
+            if (swap)
+                for (int i = 0; i < StopCount(r); i++)
+                {
+                    int at = Stops + i * 3, sw = r[at + 1];
+                    r[at + 1] = r[at + 2];
+                    r[at + 2] = sw;
+                }
+            return r;
+        }
+
+        static int Signed(int dist, int axis) => axis < 0 ? -dist : dist;
+
         /// The world's shifting walls (built with the world: `Expansion.Build`): every grid cell's rows (`CellLayout.Shifters`, turned
         /// and mirrored with the cell) and the core plan's.
         public static void AddCell(List<ShiftWall> to, ExpansionRoom r, Dictionary<long, CellLayouts.CellPlan> plans)
@@ -297,6 +329,42 @@ namespace Arena
                     if (RowOk(row))
                         to.Add(Of(row, CoreLayouts.ToWorld, CoreLayouts.FrameToWorld));
                 }
+        }
+
+        /// The poses a wall passes through (the Cell Editor's checks): two rounds of every stop, each move in steps.
+        public static List<V2[]> Sweep(ShiftWall s)
+        {
+            var list = new List<V2[]>();
+            int beats = s.Moves ? 2 * (s.Stops.Length + 1) * (s.Spins ? Math.Max(1, (int)Math.Ceiling(360f / Math.Abs(s.SpinStep))) : 1) : 1;
+            beats = Math.Min(beats, 32);
+            for (int b = 0; b < beats; b++)
+                for (int k = 0; k < (s.Moves ? 4 : 1); k++)
+                    list.Add(Corners(s.At(b, k / 4f)));
+            return list;
+        }
+
+        /// What a cell's shifting wall sweeps over that it shouldn't (null: fine): a door lane, the chest in the middle, a sleeper, trap
+        /// or loot spot, or out of the cell.
+        public static string SweepProblem(int[] row, CellLayout l)
+        {
+            var s = InFrame(row);
+            int C = CellLayouts.Cell;
+            foreach (var q in Sweep(s))
+            {
+                foreach (var p in q)
+                    if (p.X < -1f || p.Y < -1f || p.X > C + 1f || p.Y > C + 1f)
+                        return "swings out of the cell";
+                foreach (var lane in new[] { new V2(300f, 25f), new V2(300f, 575f), new V2(25f, 300f), new V2(575f, 300f) })
+                    if (Inside(q, lane, 40f))
+                        return "sweeps over a door lane";
+                if (l.Chest != CellLayout.ChestNever && Inside(q, new V2(300f, 300f), 40f))
+                    return "sweeps over the chest in the middle";
+                foreach (var a in new[] { l.Sleepers, l.Loot, l.Traps })
+                    foreach (var p in a ?? new int[0][])
+                        if (Inside(q, new V2(p[0], p[1]), 12f))
+                            return "sweeps over a sleeper, loot or trap spot";
+            }
+            return null;
         }
 
         // --- The 8-corner maths ----------------------------------------------------------------------
