@@ -1,6 +1,6 @@
 # Cell Designer speed-ups
 
-Status: **built except step 1**  (Dec 3, 2026; owner picked all four drawing speed-ups, then hand-made rooms and the room mockup, the
+Status: **built except step 1**; **whole rooms built** (Dec 3, 2026; owner picked all four drawing speed-ups, then hand-made rooms and the room mockup, the
 same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are seeded from the piece's place like the old roll). **Drawing speed-ups steps 2-4 built** (Dec 3: SELECT box picks, copy / paste, STAMP, ROLL / REMIX, text drafts + IMPORT + `Tools/CellEdits/sheet.sh`; suite `cellgen`). Step 1 is mostly there already as MIRROR X / Y on place; mirrored drag / erase and a TURN symmetry are not built. Mockup: `Docs/Mockups/room-designer.html` (+ `.png`; approximate HTML, not the real draw code). Builds on the Cell Editor
 (`Game/CellEditorUi.cs`, `Game/CellEditorPanels.cs`, `Core/CellLayoutEdits.cs`) and its problem check
 (`CellLayoutEdits.ProblemsAt`). Goal: turn out new cell layouts fast instead of drawing each wall by hand.
@@ -34,6 +34,17 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
 - **The room picker** shows the whole pile as thumbnails with a search and ALL / MINE / UNUSED chips; a click puts a cell in the
   slot's pool or takes it out (gold frame and dot: in the pool).
 - A new cell's name can change until it's saved into the code (your rooms follow it); DELETE drops a new one outright.
+
+## Whole rooms (owner Dec 3: built)
+
+Load a blank room shape and design it as a whole. Decisions: **split into cells** (SAVE TO ROOM cuts the drawing at the cell lines into
+cells "<Room> A", "B"... (yours, rooms only), which become one **SET** of the room; a room can hold several whole drawings, one per set;
+a set's cell used nowhere else is drawn over in place), **bridge seams** (a wall or box pit cut at a seam is joined over the half-square
+gutter in the built room: `CellPlan.Seams`, `CellLayouts.AddBridges`), **every tool** on the whole canvas. The canvas is the shape's cells
+at 600 each (the gutter isn't drawn); a cut cell keeps `CellLayout.Seams` (its sides open onto the room's other cells), so its door-lane,
+doorway and edge rules skip those sides. Each cell still needs its own sleeper, trap and loot spot. Entry: CELLS list WHOLE ROOM (shape
+picker), ROOMS tab NEW WHOLE / DRAW WHOLE (a room's set, or a SLOTS room's first cells: SAVE adds it as a set). Code: `Core/RoomWhole.cs`,
+`Game/RoomWholeUi.cs`; suite `roomwhole`. The Cell Editor artifact has the same mode.
 
 ## Trap odds squares (owner Dec 3)
 

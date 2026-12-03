@@ -1,0 +1,373 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Arena
+{
+    /// The Cell Editor's WHOLE ROOM mode (owner Dec 3, Docs/CellDesigner.md "Whole rooms"): a piece shape's cells drawn as one canvas
+    /// with every tool (the CELLS tab's canvas, its frame the shape's cell box: `CedFW` / `CedFH`). Opened blank from the CELLS list's
+    /// WHOLE ROOM (a shape picker) or from a room on the ROOMS tab (DRAW WHOLE: its set put together, `RoomWhole.Compose`). SAVE TO ROOM
+    /// cuts it into a cell per slot (`RoomWhole.Split`: yours, rooms only, each knowing its open seams) that go in as one SET of the room,
+    /// then saves the cells and rooms as SAVE does; TEST builds the room in your run.
+    public partial class ArenaApp
+    {
+        bool cedWholeOn;                // drawing a whole room
+        PieceShape cedWholeShape;
+        CellLayout cedWhole;            // the drawing, in the shape's frame (600 a cell)
+        int[] cedWholeMid = new int[4]; // each slot's middle chest (`CellLayout.Chest`)
+        string cedWholeRoom;            // the room it goes into (null: a new room on SAVE)
+        int cedWholeSet = -1;           // ...and which of its sets (-1: a new set)
+        string cedWholeName = "";
+        string cedWholeSaved = "";      // the drawing as opened or last saved (UNSAVED check)
+        bool cedWholeBack;              // BACK pressed once with unsaved changes
+        bool cedShapePop;               // the CELLS list's WHOLE ROOM shape picker is open
+        Rect cedShapeAt, cedShapePopRect;
+
+        /// The canvas frame: one cell (600 x 600) or the whole room's cell box.
+        int CedFW { get { if (!cedWholeOn) return CellLayouts.Cell; RoomWhole.Frame(cedWholeShape, out int w, out _); return w; } }
+        int CedFH { get { if (!cedWholeOn) return CellLayouts.Cell; RoomWhole.Frame(cedWholeShape, out _, out int h); return h; } }
+
+        /// The cells on the canvas: {x, y, seams, slot} each (one cell: its own seams; a whole room: each slot's cell).
+        List<int[]> CedFrameCells()
+        {
+            var r = new List<int[]>();
+            if (!cedWholeOn)
+            {
+                r.Add(new[] { 0, 0, CedLayout().Seams, 0 });
+                return r;
+            }
+            int n = Expansion.PieceShapeCells(cedWholeShape);
+            for (int i = 0; i < n; i++)
+            {
+                var o = RoomWhole.Origin(cedWholeShape, i);
+                r.Add(new[] { o[0], o[1], RoomWhole.SeamsOf(cedWholeShape, i), i });
+            }
+            return r;
+        }
+
+        /// A cell's middle chest: the layout's own, or a whole room's slot's.
+        int CedMiddleOf(CellLayout l, int slot) => cedWholeOn ? cedWholeMid[Mathf.Clamp(slot, 0, cedWholeMid.Length - 1)] : l.Chest;
+
+        /// The frame's squares that aren't the room's (an L's empty corner): dark, hatched, OFF THE ROOM.
+        void CedDrawOffCells(Func<float, float, float, float, Rect> At)
+        {
+            const int C = CellLayouts.Cell;
+            for (int y = 0; y < CedFH; y += C)
+                for (int x = 0; x < CedFW; x += C)
+                {
+                    if (RoomWhole.SlotAt(cedWholeShape, x + C / 2, y + C / 2) >= 0)
+                        continue;
+                    var r = At(x, y, C, C);
+                    Ui.Fill(r, new Color(0f, 0f, 0f, 0.55f));
+                    for (int d = 50; d < 2 * C; d += 50)  // (diagonal hatching, as dashes)
+                        for (int u = 0; u < d; u += 10)
+                        {
+                            int hx = x + u, hy = y + d - u;
+                            if (hx < x + C - 3 && hy < y + C - 3 && hy > y)
+                                Ui.Fill(At(hx, hy, 3, 3), CrtStyle.Ink.WithAlpha(0.08f));
+                        }
+                    Ui.Label(r, "OFF THE ROOM", 10, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
+                }
+        }
+
+        /// The canvas in `area`, sized to the room's shape (whole pixels a square's worth, centred).
+        Rect CedWholeCanvasRect(Rect area)
+        {
+            float k = Mathf.Min(area.width / CedFW, area.height / CedFH);
+            float w = Mathf.Floor(CedFW * k), h = Mathf.Floor(CedFH * k);
+            return new Rect(Mathf.Floor(area.x + (area.width - w) / 2f), area.y, w, h);
+        }
+
+        string CedWholeKey() => CellLayoutEdits.Line(cedWhole) + "|" + string.Join(",", Array.ConvertAll(cedWholeMid, m => m.ToString()));
+
+        bool CedWholeDirty => cedWholeOn && CedWholeKey() != cedWholeSaved;
+
+        /// Opens a whole room to draw: a room's set put together (SLOTS: each slot's first cell), or blank for a new room of `shape`.
+        void CedOpenWhole(PieceShape shape, RoomDesign room, int set)
+        {
+            cedWholeShape = shape;
+            int n = Expansion.PieceShapeCells(shape);
+            cedWholeMid = new int[n];
+            cedWholeRoom = room?.Name;
+            cedWholeSet = room == null ? 0 : room.Sets ? set : -1;
+            cedWholeName = room?.Name ?? RdNewName(Expansion.PieceShapeName(shape));
+            if (room != null)
+            {
+                var picks = new List<RoomPick>();
+                for (int i = 0; i < n; i++)
+                    picks.Add(room.Sets ? (set < room.SetList.Count && i < room.SetList[set].Cells.Count ? room.SetList[set].Cells[i] : new RoomPick("", 1, 0))
+                        : i < room.Slots.Count && room.Slots[i].Count > 0 ? room.Slots[i][0] : new RoomPick("", 1, 0));
+                cedWhole = RoomWhole.Compose(shape, picks, out cedWholeMid);
+            }
+            else
+                cedWhole = RoomWhole.Blank();
+            cedWhole.Name = cedWholeName;
+            cedWholeOn = true;
+            cedWholeSaved = CedWholeKey();
+            cedWholeBack = false;
+            cedShapePop = false;
+            cedTab = 0;
+            cedUndo.Clear();
+            cedRedo.Clear();
+            CedResetDrag();
+            CedClearBoxes();
+            CedSelect(CedThing.None, -1);
+            GUIUtility.keyboardControl = 0;
+            cedNote = room == null ? "A blank " + Expansion.PieceShapeName(shape) + ". SAVE TO ROOM makes it a room."
+                : room.Sets ? room.Name + ", set " + (set + 1) + "."
+                : room.Name + " (SLOTS): SAVE adds it as a SET.";
+        }
+
+        void CedCloseWhole()
+        {
+            cedWholeOn = false;
+            cedWholeBack = false;
+            cedUndo.Clear();
+            cedRedo.Clear();
+            CedResetDrag();
+            CedClearBoxes();
+            CedSelect(CedThing.None, -1);
+        }
+
+        /// How many room slots (or set slots) name this cell.
+        static int CedUses(string cell)
+        {
+            int n = 0;
+            foreach (var d in RoomDesigns.All)
+            {
+                foreach (var s in d.SetList) foreach (var p in s.Cells) if (p.Cell == cell) n++;
+                foreach (var s in d.Slots) foreach (var p in s) if (p.Cell == cell) n++;
+            }
+            return n;
+        }
+
+        /// The drawing into the game (not the files): its cells cut and put in the pile (a cell of this set that's yours and used nowhere
+        /// else is drawn over; else a new one), the room's set pointing at them. Null (and `why`) if the drawing has problems.
+        RoomDesign CedWholeCommit(out string why)
+        {
+            var problems = RoomWhole.Problems(cedWholeShape, cedWhole, cedWholeMid);
+            if (problems.Count > 0)
+            {
+                why = "Not saved: " + problems[0].Text + ". Fix it first (the red rings).";
+                return null;
+            }
+            RdPush();
+            string nm = cedWholeName.Replace("\t", " ").Replace("|", "/").Replace(";", ",").Replace("@", "a").Trim();
+            var room = cedWholeRoom == null ? null : RoomDesigns.All.Find(d => d.Name == cedWholeRoom && d.Shape == cedWholeShape);
+            if (room == null)
+            {
+                if (nm.Length == 0 || RoomDesigns.All.Exists(d => d.Name == nm)) nm = RdNewName(nm.Length > 0 ? nm : Expansion.PieceShapeName(cedWholeShape));
+                room = RoomDesign.New(nm, cedWholeShape);
+                room.Sets = true;
+                RoomDesigns.All.Add(room);
+                cedWholeSet = 0;
+            }
+            else if (nm.Length > 0 && nm != room.Name && !RoomDesigns.All.Exists(d => d.Name == nm))
+                room.Name = nm;
+            room.Fit();
+            if (!room.Sets)
+            {
+                room.Sets = true;
+                cedWholeSet = -1;
+            }
+            if (cedWholeSet < 0 || cedWholeSet >= room.SetList.Count)
+            {
+                bool blank = room.SetList.Count == 1 && room.SetList[0].Cells.TrueForAll(p => p.Cell.Length == 0);
+                if (!blank)
+                    room.SetList.Add(new RoomSet());
+                room.Fit();
+                cedWholeSet = room.SetList.Count - 1;
+            }
+            var set = room.SetList[cedWholeSet];
+            int n = room.SlotCount;
+            var names = new string[n];
+            var reuse = new bool[n];
+            for (int i = 0; i < n; i++)
+            {
+                string old = set.Cells[i].Cell;
+                int oi = CellLayouts.IndexOf(old);
+                reuse[i] = oi >= 0 && CellLayouts.All[oi].Made && CedUses(old) == 1;
+                names[i] = old;
+            }
+            var parts = RoomWhole.Split(cedWholeShape, cedWhole, cedWholeMid, names);
+            CedLayout();  // (the working copies sized to the pile)
+            for (int i = 0; i < n; i++)
+            {
+                if (reuse[i])
+                {
+                    int at = CellLayouts.IndexOf(names[i]);
+                    CellLayoutEdits.Set(at, parts[i]);
+                    if (at < cedWork.Length) cedWork[at] = null;  // (the pile has it now)
+                    cedTested = true;
+                }
+                else
+                {
+                    string stem = room.Name + " " + (cedWholeSet > 0 ? (cedWholeSet + 1).ToString() : "") + RoomDesigns.SlotName(i);
+                    int at = CellLayoutEdits.AddNew(parts[i], stem);
+                    names[i] = CellLayouts.All[at].Name;
+                    RoomDesigns.NoRoll.Add(names[i]);  // (for your rooms only, as every new cell)
+                }
+                set.Cells[i] = new RoomPick(names[i], 1, 0);
+            }
+            CellLayouts.ForgetTurned();
+            cedWholeRoom = room.Name;
+            cedWholeName = room.Name;
+            cedWhole.Name = room.Name;
+            cedWholeSaved = CedWholeKey();
+            rdShape = (int)cedWholeShape;
+            rdRoom = RoomDesigns.All.IndexOf(room);
+            rdSet = cedWholeSet;
+            why = "";
+            return room;
+        }
+
+        /// SAVE TO ROOM (and Ctrl+S): the drawing into its room, then the cells and rooms saved as SAVE does.
+        void CedWholeSave()
+        {
+            var room = CedWholeCommit(out string why);
+            if (room == null)
+            {
+                cedNote = why;
+                return;
+            }
+            var set = room.SetList[cedWholeSet];
+            CedSaveCells();
+            if (!cedNote.StartsWith("Not saved") && !cedNote.StartsWith("Couldn't"))
+                cedNote = "Saved " + room.Name + ": set " + (cedWholeSet + 1) + " is its " + set.Cells.Count + " cells (" + string.Join(", ", set.Cells.ConvertAll(p => p.Cell).ToArray()) + ")."
+                    + (room.Live ? "" : " It's a DRAFT: set it LIVE on the ROOMS tab.");
+        }
+
+        /// TEST: the drawing into its room (not the files) and the room built in your run, as drawn.
+        void CedWholeTest()
+        {
+            var room = CedWholeCommit(out string why);
+            if (room == null)
+            {
+                cedNote = why;
+                return;
+            }
+            RdTest(room);
+            if (rdNote.Length > 0 && cellEditorOpen)
+                cedNote = rdNote;
+        }
+
+        /// THIS ROOM, in place of THIS LAYOUT: the room's name and each cell's middle chest.
+        void DrawCedWholeBox(Rect box, CellLayout l)
+        {
+            DkSub(box);
+            var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
+            int n = Expansion.PieceShapeCells(cedWholeShape);
+            CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS ROOM", Expansion.PieceShapeName(cedWholeShape).ToLowerInvariant() + " · " + n + " cells"
+                + (cedWholeRoom == null ? " · new" : cedWholeSet >= 0 ? " · set " + (cedWholeSet + 1) : " · new set"));
+            var nameRow = new Rect(inner.x, inner.y + 16f, inner.width, 20f);
+            Ui.Label(new Rect(nameRow.x, nameRow.y, 50f, 20f), "NAME", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+            cedWholeName = DkField(new Rect(nameRow.x + 52f, nameRow.y, nameRow.width - 52f, 20f), cedWholeName, 28, 11);
+            Ui.Label(new Rect(inner.x, nameRow.yMax + 3f, inner.width, 12f), "MIDDLE CHEST", 8, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+            nameRow.y += 15f;
+            float cw = (inner.width - 4f) / 2f;
+            for (int i = 0; i < n; i++)
+            {
+                var r = new Rect(inner.x + (i % 2) * (cw + 4f), nameRow.yMax + 3f + (i / 2) * 23f, cw, 20f);
+                int mid = cedWholeMid[i];
+                int ci = Mathf.Max(0, Array.IndexOf(CedChestChoices, mid));
+                Ui.Label(new Rect(r.x, r.y, 16f, r.height), RoomDesigns.SlotName(i), 10, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+                var prev = new Rect(r.x + 16f, r.y, 18f, r.height);
+                var next = new Rect(r.xMax - 18f, r.y, 18f, r.height);
+                int st = DkKey(prev, "<", false, 10) ? -1 : DkKey(next, ">", false, 10) ? 1 : 0;
+                Ui.Label(new Rect(prev.xMax + 1f, r.y, next.x - prev.xMax - 2f, r.height), CedChestName(mid), 9, mid > 0 ? ChestInkOf((ChestKind)(mid - 1)).ToColor() : CrtStyle.Muted, TextAnchor.MiddleCenter, true);
+                if (st != 0)
+                {
+                    CedPush();  // (the middles aren't in the drawing: kept with it for UNDO through the key)
+                    cedWholeMid[i] = CedChestChoices[((ci + st) % CedChestChoices.Length + CedChestChoices.Length) % CedChestChoices.Length];
+                }
+            }
+        }
+
+        /// UNDO / REDO / CLEAR / REVERT, then TEST / SAVE TO ROOM / BACK.
+        void DrawCedWholeActions(Rect r1, Rect r2, CellLayout l)
+        {
+            var a = DkStack.Cells(r1, 4, 4f);
+            bool was = GUI.enabled;
+            GUI.enabled = was && cedUndo.Count > 0;
+            if (DkKey(a[0], "UNDO", false, 10)) CedUndo();
+            GUI.enabled = was && cedRedo.Count > 0;
+            if (DkKey(a[1], "REDO", false, 10)) CedRedoStep();
+            GUI.enabled = was;
+            if (DkDangerKey(a[2], "CLEAR", false, 10))
+            {
+                CedPush();
+                CedReplace(RoomWhole.Blank(l.Name));
+                CedClearBoxes();
+                CedSelect(CedThing.None, -1);
+            }
+            if (DkKey(a[3], "REVERT", false, 10))
+            {
+                CedPush();
+                var room = cedWholeRoom == null ? null : RoomDesigns.All.Find(d => d.Name == cedWholeRoom);
+                var undo = new List<CellLayout>(cedUndo);
+                CedOpenWhole(cedWholeShape, room, Mathf.Max(0, cedWholeSet));
+                cedUndo.AddRange(undo);
+                cedNote = "Back to the room as saved (UNDO takes it back again).";
+            }
+            bool dirty = CedWholeDirty;
+            float tw = 74f, bw = 64f;
+            var test = new Rect(r2.x, r2.y, tw, r2.height);
+            var back = new Rect(r2.xMax - bw, r2.y, bw, r2.height);
+            var save = new Rect(test.xMax + 4f, r2.y, back.x - test.xMax - 8f, r2.height);
+            if (DkTintKey(test, "TEST", CrtStyle.Head, false, 12))
+                CedWholeTest();
+            if (DkTintKey(save, "SAVE TO ROOM", CrtStyle.Gold, dirty, 11))
+                CedWholeSave();
+            if (DkKey(back, cedWholeBack ? "SURE?" : "BACK", cedWholeBack, 11))
+            {
+                if (dirty && !cedWholeBack)
+                {
+                    cedWholeBack = true;
+                    cedNote = "Unsaved changes: BACK again drops them (SAVE TO ROOM keeps them).";
+                }
+                else
+                {
+                    CedCloseWhole();
+                    cedNote = "";
+                }
+            }
+        }
+
+        /// The canvas bar's right side in whole mode: the shape and its cells; returns what's left for the problems chip.
+        Rect DrawCedWholeBarKeys(Rect pr)
+        {
+            var tag = new Rect(pr.x, pr.y, 150f, pr.height);
+            RdShapeIcon(new Rect(tag.x, tag.y + 2f, 20f, 20f), cedWholeShape, CrtStyle.Gold);
+            Ui.Label(new Rect(tag.x + 24f, tag.y, tag.width - 24f, tag.height), "WHOLE " + Expansion.PieceShapeName(cedWholeShape).ToUpperInvariant(), 10, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+            return new Rect(tag.xMax + 4f, pr.y, pr.xMax - tag.xMax - 4f, pr.height);
+        }
+
+        /// WHOLE ROOM's shape picker (by the CELLS list's key): the nine shapes; a click opens that shape blank.
+        void DrawCedShapePop()
+        {
+            if (!cedShapePop || cedWholeOn)
+                return;
+            const float tile = 66f, gap = 4f;
+            var r = new Rect(cedShapeAt.xMax + 10f, cedShapeAt.yMax - (3 * (tile + gap) + 26f), 3 * (tile + gap) + 8f, 3 * (tile + gap) + 26f);
+            cedShapePopRect = r;
+            Ui.Fill(r, CrtStyle.PanelShade.WithAlpha(1f));  // (opaque: the canvas stays out of view under it)
+            DkSub(r);
+            Ui.Label(new Rect(r.x + 6f, r.y + 3f, r.width - 12f, 16f), "DRAW A WHOLE ROOM", 9, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+            for (int s = 0; s < RoomDesigns.Shapes; s++)
+            {
+                var t = new Rect(r.x + 6f + (s % 3) * (tile + gap), r.y + 22f + (s / 3) * (tile + gap), tile, tile);
+                var shape = (PieceShape)s;
+                if (DkTintKey(t, "", CrtStyle.Head, false, 9))
+                {
+                    CedOpenWhole(shape, null, 0);
+                    return;
+                }
+                RdShapeIcon(new Rect(t.x + 10f, t.y + 6f, t.width - 20f, t.height - 26f), shape, CrtStyle.Head);
+                Ui.Label(new Rect(t.x, t.yMax - 18f, t.width, 14f), Expansion.PieceShapeName(shape), 9, CrtStyle.Desc, TextAnchor.MiddleCenter, true);
+            }
+            var e = Event.current;
+            if (e.type == EventType.MouseDown && !r.Contains(e.mousePosition) && !cedShapeAt.Contains(e.mousePosition))
+                cedShapePop = false;  // (a click anywhere else shuts it)
+        }
+    }
+}

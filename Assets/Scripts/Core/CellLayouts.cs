@@ -37,6 +37,10 @@ namespace Arena
         /// kept out of the old roll (`RoomDesigns.NoRoll`), for your hand-made rooms.
         public bool Made;
 
+        /// A cell cut from a whole room (owner Dec 3, `RoomWhole.Split`): the sides that open onto the room's other cells (1 top, 2 bottom,
+        /// 4 left, 8 right). Open floor in its room, so the problem check keeps no door lane or doorway there (`CellLayoutEdits.ProblemsAt`).
+        public int Seams;
+
         public const int ChestNever = -1;
 
         /// A set-trap row that rolls (owner Dec 3): a floor area that each time the room is built becomes a spike plate, a slow field or a
@@ -104,12 +108,16 @@ namespace Arena
 
         /// Does a wall (x, y, w, h, cell-local) reach into one of the cell's four doorways: the door's width (Rooms.DoorW, in the middle of a
         /// side) a square deep? A wall beside a door ends flush with its edge, so the door's frame and the wall line up.
-        public static bool InDoorway(int[] w)
+        /// `seams` (1 top, 2 bottom, 4 left, 8 right): sides open onto another cell of a whole room (RoomWhole.cs), with no doorway.
+        public static bool InDoorway(int[] w) => InDoorway(w, 0);
+
+        public static bool InDoorway(int[] w, int seams)
         {
             float d0 = (Cell - Rooms.DoorW) / 2f, d1 = (Cell + Rooms.DoorW) / 2f, deep = RoomTraps.Tile;
             int x0 = w[0], y0 = w[1], x1 = w[0] + w[2], y1 = w[1] + w[3];
             bool acrossX = x0 < d1 && x1 > d0, acrossY = y0 < d1 && y1 > d0;
-            return (acrossX && (y0 < deep || y1 > Cell - deep)) || (acrossY && (x0 < deep || x1 > Cell - deep));
+            return (acrossX && ((y0 < deep && (seams & 1) == 0) || (y1 > Cell - deep && (seams & 2) == 0)))
+                || (acrossY && ((x0 < deep && (seams & 4) == 0) || (x1 > Cell - deep && (seams & 8) == 0)));
         }
 
         static int[] W(int x, int y, int w, int h) => new[] { x, y, w, h };
@@ -300,17 +308,19 @@ namespace Arena
             var list = new List<int[]>();
             foreach (long k in cells)
                 list.Add(new[] { (int)(k >> 32), (int)(uint)k });
-            var made = RoomDesigns.Roll(list);
-            if (made != null)
-                return made;
-            var plans = new Dictionary<long, CellPlan>();
-            foreach (var c in list)
-                plans[Key(c[0], c[1])] = NotOutOfRoll(PlanOf(cells, c[0], c[1]), c[0], c[1]);
+            var plans = RoomDesigns.Roll(list);
+            if (plans == null)
+            {
+                plans = new Dictionary<long, CellPlan>();
+                foreach (var c in list)
+                    plans[Key(c[0], c[1])] = NotOutOfRoll(PlanOf(cells, c[0], c[1]), c[0], c[1]);
+            }
+            MarkSeams(plans, cells);
             return plans;
         }
 
         /// A cell's layout and how many quarter turns (clockwise) it is turned.
-        public struct CellPlan { public int Layout, Rot, Variant; public bool Mirror; }  // Variant 0: the plain layout; n: its n-th variant (CellVariants.cs); Mirror: flipped left to right before the turn (a hand-made room's TURN + MIRROR, RoomDesigns.cs)
+        public struct CellPlan { public int Layout, Rot, Variant; public bool Mirror; public byte Seams; }  // Seams: 1 the cell to the right, 2 the one below, is the same piece's (an open seam: walls meeting over it join, `AddBridges`)  // Variant 0: the plain layout; n: its n-th variant (CellVariants.cs); Mirror: flipped left to right before the turn (a hand-made room's TURN + MIRROR, RoomDesigns.cs)
 
         /// A layout turned `rot` quarter turns clockwise about the cell's middle: (x, y) goes to (600 - y, x).
         public sealed class Turned
@@ -490,6 +500,7 @@ namespace Arena
         public static Dictionary<long, CellPlan> Plans(IList<ExpansionRoom> rooms)
         {
             var plans = new Dictionary<long, CellPlan>();
+            var groups = new List<HashSet<long>>();
             var done = new HashSet<int>();
             for (int i = 0; i < rooms.Count; i++)
             {
@@ -510,6 +521,7 @@ namespace Arena
                             list.Add(new[] { cx, cy });
                     }
                 }
+                groups.Add(cells);
                 bool vary = CanVary(rooms, group);
                 int tier = 0;
                 foreach (int gi in group)
@@ -532,7 +544,22 @@ namespace Arena
                 foreach (var kv in forced)
                     if (plans.ContainsKey(kv.Key))
                         plans[kv.Key] = kv.Value;
+            foreach (var g in groups)
+                MarkSeams(plans, g);
             return plans;
+        }
+
+        /// Marks each cell whose right or lower neighbour is in the same piece (`CellPlan.Seams`).
+        static void MarkSeams(Dictionary<long, CellPlan> plans, HashSet<long> cells)
+        {
+            foreach (long k in cells)
+            {
+                int cx = (int)(k >> 32), cy = (int)(uint)k;
+                if (!plans.TryGetValue(k, out var p))
+                    continue;
+                p.Seams = (byte)((cells.Contains(Key(cx + 1, cy)) ? 1 : 0) | (cells.Contains(Key(cx, cy + 1)) ? 2 : 0));
+                plans[k] = p;
+            }
         }
 
         /// Can this piece be one of your hand-made rooms (not the Grid core or a surprise room, which have their own floor plans)?
@@ -619,6 +646,42 @@ namespace Arena
                     continue;
                 foreach (var w in TurnedOf(plan).Walls)
                     to.Add(BoxToWorld(o, w));
+            }
+            AddBridges(to, r, plans, t => t.Walls);
+        }
+
+        /// Boxes of two cells of one piece that meet on their open seam (one ends on the line, the other starts on it, their spans
+        /// overlapping: a whole room cut at its cell lines, RoomWhole.cs) joined over the gutter between the cells, so a wall or pit
+        /// drawn across stays whole. Each seam from its left or upper cell.
+        static void AddBridges(List<Solid> to, ExpansionRoom r, Dictionary<long, CellPlan> plans, Func<Turned, int[][]> boxes)
+        {
+            foreach (var o in CellOrigins(r))
+            {
+                CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
+                if (!plans.TryGetValue(Key(cx, cy), out var plan) || plan.Seams == 0)
+                    continue;
+                for (int side = 0; side < 2; side++)  // (0: the cell to the right, 1: the one below)
+                {
+                    if ((plan.Seams & (1 << side)) == 0 || !plans.TryGetValue(Key(cx + 1 - side, cy + side), out var next))
+                        continue;
+                    int a0 = side, along = 1 - side;  // (the axis across the seam, and the one along it)
+                    foreach (var a in boxes(TurnedOf(plan)))
+                    {
+                        if (a.Length != 4 || a[a0] + a[a0 + 2] != Cell)
+                            continue;
+                        foreach (var b in boxes(TurnedOf(next)))
+                        {
+                            if (b.Length != 4 || b[a0] != 0)
+                                continue;
+                            int lo = Math.Max(a[along], b[along]), hi = Math.Min(a[along] + a[along + 2], b[along] + b[along + 2]);
+                            if (hi <= lo)
+                                continue;
+                            float g0 = (side == 0 ? o.X : o.Y) + Expansion.GridCell - Inset, g1 = g0 + 2f * Inset;
+                            float s0 = (side == 0 ? o.Y : o.X) + Inset + lo * Scale, s1 = (side == 0 ? o.Y : o.X) + Inset + hi * Scale;
+                            to.Add(side == 0 ? World.Box(g0, s0, g1, s1) : World.Box(s0, g0, s1, g1));
+                        }
+                    }
+                }
             }
         }
 

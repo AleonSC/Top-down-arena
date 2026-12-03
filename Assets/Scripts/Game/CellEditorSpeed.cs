@@ -98,7 +98,7 @@ namespace Arena
         {
             var piece = CedPiece(l, out _);
             if (piece == null) return;
-            for (int i = 0; i < (4 - cedRot) % 4; i++) { int nx = -sy, ny = sx; sx = nx; sy = ny; }  // (TURN turns the view: undo it)
+            for (int i = 0; i < (cedWholeOn ? 0 : (4 - cedRot) % 4); i++) { int nx = -sy, ny = sx; sx = nx; sy = ny; }  // (TURN turns the view: undo it)
             int g = CedStepOf(piece);
             var kind = cedSelKind;
             CedPush();
@@ -109,11 +109,10 @@ namespace Arena
         /// The piece moved (or, with `copy`, a copy of it added) by (dx, dy), kept inside the cell; the boxes follow it.
         void CedShiftPiece(CellLayout l, int dx, int dy, bool copy)
         {
-            const int C = CellLayouts.Cell;
             var piece = CedPiece(l, out var keep);
             var b = CellGen.Bounds(piece);
-            dx = Mathf.Clamp(dx, -b[0], C - b[2]);
-            dy = Mathf.Clamp(dy, -b[1], C - b[3]);
+            dx = Mathf.Clamp(dx, -b[0], CedFW - b[2]);
+            dy = Mathf.Clamp(dy, -b[1], CedFH - b[3]);
             CedSet(l, CellGen.Merge(copy ? l : keep, CellGen.Shift(piece, dx, dy)));
             var moved = cedBoxes.ConvertAll(x => new[] { x[0] + dx, x[1] + dy, x[2] + dx, x[3] + dy });
             cedBoxes.Clear();
@@ -136,11 +135,11 @@ namespace Arena
         /// The piece and its mirror images (MIRROR X / Y on), for paste and stamps.
         CellLayout CedMirrored(CellLayout piece)
         {
-            const int C = CellLayouts.Cell;
+            int W = CedFW, H = CedFH;  // (about the frame's middle: a whole room's too)
             var all = piece;
-            if (cedMirrorX) all = CellGen.Merge(all, CellGen.Map(piece, (x, y) => new[] { C - x, y }, true));
-            if (cedMirrorY) all = CellGen.Merge(all, CellGen.Map(piece, (x, y) => new[] { x, C - y }, true));
-            if (cedMirrorX && cedMirrorY) all = CellGen.Merge(all, CellGen.Map(piece, (x, y) => new[] { C - x, C - y }, false));
+            if (cedMirrorX) all = CellGen.Merge(all, CellGen.Map(piece, (x, y) => new[] { W - x, y }, true));
+            if (cedMirrorY) all = CellGen.Merge(all, CellGen.Map(piece, (x, y) => new[] { x, H - y }, true));
+            if (cedMirrorX && cedMirrorY) all = CellGen.Merge(all, CellGen.Map(piece, (x, y) => new[] { W - x, H - y }, false));
             return all;
         }
 
@@ -148,7 +147,7 @@ namespace Arena
         void CedDrop(CellLayout l, CellLayout piece, int turn, bool flip, float x, float y, string what)
         {
             if (piece == null || CellGen.Count(piece) == 0) return;
-            var placed = CedMirrored(CellGen.Placed(piece, turn, flip, x, y));
+            var placed = CedMirrored(CellGen.Placed(piece, turn, flip, x, y, CedFW, CedFH));
             CedPush();
             CedSet(l, CellGen.Merge(l, placed));
             cedBoxes.Clear();
@@ -161,7 +160,6 @@ namespace Arena
         bool CedSpeedMouse(CellLayout l, float lx, float ly, bool over)
         {
             var e = Event.current;
-            const int C = CellLayouts.Cell;
             if (over) cedMouse = new Vector2(lx, ly);
             bool select = cedTool == CellTool.Select;
             if (e.type == EventType.MouseDown && over && GUI.enabled && e.button == 0)
@@ -193,7 +191,7 @@ namespace Arena
             }
             if (cedBoxing && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
             {
-                cedBoxTo = new Vector2(Mathf.Clamp(lx, 0f, C), Mathf.Clamp(ly, 0f, C));
+                cedBoxTo = new Vector2(Mathf.Clamp(lx, 0f, CedFW), Mathf.Clamp(ly, 0f, CedFH));
                 if (e.type == EventType.MouseUp)
                 {
                     cedBoxing = false;
@@ -220,13 +218,12 @@ namespace Arena
         /// The pick (as the boxes were on `from`) moved by (dx, dy), kept inside the cell.
         void CedMoveGroup(CellLayout from, List<int[]> boxes, int dx, int dy)
         {
-            const int C = CellLayouts.Cell;
             cedBoxes.Clear();
             cedBoxes.AddRange(boxes);
             var piece = CedPicked(from, out var keep);
             var b = CellGen.Bounds(piece);
-            dx = Mathf.Clamp(dx, -b[0], C - b[2]);
-            dy = Mathf.Clamp(dy, -b[1], C - b[3]);
+            dx = Mathf.Clamp(dx, -b[0], CedFW - b[2]);
+            dy = Mathf.Clamp(dy, -b[1], CedFH - b[3]);
             CedSet(from, CellGen.Merge(keep, CellGen.Shift(piece, dx, dy)));
             cedBoxes.Clear();
             foreach (var x in boxes) cedBoxes.Add(new[] { x[0] + dx, x[1] + dy, x[2] + dx, x[3] + dy });
@@ -272,7 +269,7 @@ namespace Arena
             if (piece == null) return;
             var b = CellGen.Bounds(piece);
             int g = CedStepOf(piece);
-            bool right = b[2] + g <= CellLayouts.Cell;
+            bool right = b[2] + g <= CedFW;
             var kind = cedSelKind;
             CedPush();
             CedShiftPiece(l, right ? g : 0, right ? 0 : g, true);
@@ -300,7 +297,7 @@ namespace Arena
             {
                 CedStampsReady();
                 if (CellGen.Stamps.Count > 0)
-                    CedGhost(At, Spot, CedMirrored(CellGen.Placed(CellGen.Stamps[cedStamp % CellGen.Stamps.Count], cedStampTurn, cedStampFlip, cedMouse.x, cedMouse.y)), CrtStyle.Head, 0.5f);
+                    CedGhost(At, Spot, CedMirrored(CellGen.Placed(CellGen.Stamps[cedStamp % CellGen.Stamps.Count], cedStampTurn, cedStampFlip, cedMouse.x, cedMouse.y, CedFW, CedFH)), CrtStyle.Head, 0.5f);
             }
         }
 
