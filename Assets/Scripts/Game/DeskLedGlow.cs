@@ -71,7 +71,7 @@ namespace Arena
         void TickDeskSlotGlow(bool reading, float dt)
         {
             float to = reading && !fxReduced ? 1f : 0f;
-            if (Mathf.Approximately(deskSlotRead, to))
+            if (deskSlotRead == to)  // (MoveTowards lands exactly on it)
                 return;
             deskSlotRead = Mathf.MoveTowards(deskSlotRead, to, dt * 4f);
             ApplyDeskLedGlow();
