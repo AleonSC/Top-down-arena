@@ -65,7 +65,8 @@ static partial class Program
             && cg.MysteryOpened.Count == 1 && cg.MysteryOpened[0].RoomsFrom == rooms0 && cg.MysteryOpened[0].RoomsTo == cg.Expanded.Count,
             "both note the opening and the rooms it added (the Twin Trace's outline)");
         Check(g.Expanded.Count > rooms0 && fp.Vectors == 5 && g.MysteryDoors.Count == n0 - 1, "paying " + d0.Price + " opens it: a room is built and the payer charged (" + fp.Vectors + " left)");
-        Check(w1.Doors.Any(x => x.Pos.CloserThan(d0.Pos, 2f)), "the room's door is where the sealed door was");
+        Check(w1.Doors.Concat(w1.Arrivals).Any(x => x.Pos.CloserThan(d0.Pos, 2f)), "the room's door is where the sealed door was");
+        Check(g.State != MatchState.Intermission || g.Expanded.Skip(rooms0).All(r => r.Arriving) && w1.Arrivals.Any(x => x.Pos.CloserThan(d0.Pos, 2f)), "bought in the break, it stays sealed till the wave starts (ArrivingRooms.cs)");
         Check(g.Expanded.Skip(rooms0).All(r => (r.Surprise == 0 || RelicGauntlet.Is(r)) && r.Owner == cg.MyId) && g.Expanded[rooms0].Price == d0.Price, "it is a bought room: the payer's, its price on it, not a gift");
         Check(cg.Expanded.Count == g.Expanded.Count && cg.MysteryDoors.Count == g.MysteryDoors.Count, "the friend gets the room and loses the door");
 

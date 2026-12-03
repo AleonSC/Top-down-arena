@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 
 namespace Arena
@@ -40,6 +41,8 @@ namespace Arena
     public static class Mystery
     {
         public const int AmbushBase = 4, AmbushMax = 10;  // a medium room's enemies: this many, +1 every 5 waves, at most AmbushMax
+        /// A vendor behind the door (shop, Arms Dealer, Medic): open as soon as it's bought, even in the break (ArrivingRooms.cs).
+        public static bool IsVendor(MysteryKind k) => k == MysteryKind.Shop || k == MysteryKind.Arms || k == MysteryKind.Medic || k == MysteryKind.BlackMarket;
         public const int SmallPack = 15;                   // a small (tier I) room: a pack of this many of the faction's basic enemy, grouped (owner Nov 19: 25; tiers Dec 3: 15)
         public const int TierThreeElites = 2;              // a tier III enemy room: this many of its sleepers are elites
 
@@ -184,7 +187,7 @@ namespace Arena
             {
                 if (MysteryDoors.Exists(o => o.X == d.X && o.Y == d.Y))
                     continue;
-                foreach (var wd in w.Doors)
+                foreach (var wd in w.Doors.Concat(w.Arrivals))  // (bought in the break, its door is sealed till the wave: ArrivingRooms.cs)
                     if (wd.Pos.CloserThan(d.Pos, 2f))
                     {
                         MysteryOpened.Add(new MysteryReveal { Door = d, At = AnimT, RoomsFrom = Math.Min(roomsFrom, Expanded.Count), RoomsTo = Expanded.Count });
@@ -233,7 +236,7 @@ namespace Arena
             all.AddRange(plan.Rooms);
             var w = Expansion.Build(all, Openings, Links, Nodes, CoreLayout);
             int oldAreas = Expanded.Count + 1;  // (area 0 is the hub, area i is Expanded[i - 1])
-            foreach (var d in w.Doors)
+            foreach (var d in w.Doors.Concat(w.Arrivals))  // (a door onto an arriving room is sealed for now, but it's still the spot: ArrivingRooms.cs)
             {
                 bool aOld = d.A < oldAreas, bOld = d.B < oldAreas;
                 if (aOld == bOld || d.Width > 0f)
@@ -538,6 +541,7 @@ namespace Arena
                 q.Surprise = kind == MysteryKind.Gauntlet ? RelicGauntlet.Mark : (byte)0;  // (a bought room, not a gift; the Relic Gauntlet's mark makes its hazards, Gauntlet.cs)
                 q.Price = k == 0 ? price : 0;
                 q.Owner = p.Id;
+                q.Arriving = State == MatchState.Intermission && !Mystery.IsVendor(kind);  // (bought in the break: sealed till the wave starts, a vendor open at once; ArrivingRooms.cs)
                 if (kind == MysteryKind.Shop) q.Kind = Arena.RoomKind.Shop;
                 else if (kind == MysteryKind.Arms) q.Kind = Arena.RoomKind.Arms;
                 else if (kind == MysteryKind.Medic) q.Kind = Arena.RoomKind.Medic;
