@@ -98,7 +98,10 @@ namespace Arena
         {
             n = Draftsman(p, n);  // the Engineer's passive: +25% (Engineer.cs)
             if (n > 0)
+            {
                 p.Vectors += n;
+                p.Run.VectorsGot += n;
+            }
         }
 
         /// Host, when a wave is cleared: a boss wave refills everyone (downed too), any other gives a few.
@@ -113,7 +116,10 @@ namespace Arena
             foreach (var p in Players.Values)
             {
                 if (boss)
+                {
+                    p.Run.VectorsGot += Math.Max(0, VectorBossFloor - p.Vectors);
                     p.Vectors = Math.Max(p.Vectors, VectorBossFloor);
+                }
                 else
                     AddVectors(p, LongLegs ? VectorWaveGain / 2 : VectorWaveGain);  // (a Campaign has twice the waves)
             }

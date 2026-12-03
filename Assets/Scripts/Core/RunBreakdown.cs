@@ -200,6 +200,8 @@ namespace Arena
         {
             killer.Run.Br.Kills.TryGetValue(t, out int had);
             killer.Run.Br.Kills[t] = had + 1;
+            waveKills.TryGetValue(t, out int wk);  // (the wave report, WaveReady.cs)
+            waveKills[t] = wk + 1;
         }
 
         void NoteCast(Player p, AbilityId id)

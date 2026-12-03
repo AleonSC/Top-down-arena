@@ -234,7 +234,9 @@ namespace Arena
                     WcTile(TRect("wc.tile.time", x, y, 646f, 16f, 130f, 50f), FormatClear(rep.ClearTime), TText("wc.text.cleartime", "CLEAR TIME"), calm);
                     WcTile(TRect("wc.tile.score", x, y, 786f, 16f, 132f, 50f), "+" + rep.ScoreGain, TText("wc.text.score", "SCORE"), calm);
                 }
-                DrawWcTally(x, y, rep, calm, marks);  // (no side panel: Build is on the card and the chip, the next wave on the card; owner, Dec 2)
+                if (TShow("wc.show.spoils"))
+                    DrawWcSpoils(x, y, rep, calm);
+                DrawWcTally(x, y, rep, calm, marks, true);  // (no side panel: Build is on the card and the chip, the next wave on the card; owner, Dec 2)
             }
             else
             {
@@ -327,7 +329,7 @@ namespace Arena
         }
 
         /// The squad's tally (Results) or the same rows with the ready marks (Ready); a Squad total row for more than one player.
-        void DrawWcTally(float x, float y, WaveSummary rep, bool calm, bool ready)
+        void DrawWcTally(float x, float y, WaveSummary rep, bool calm, bool ready, bool yours = false)
         {
             Color ink = CrtStyle.Ink, dim = CrtStyle.Dim;
             var tb = TallyBox;
@@ -356,6 +358,88 @@ namespace Arena
                 CrtKit.Dashed(sq, 1f, ink.WithAlpha(0.4f));
                 HudCrt(new Rect(sq.x + 10f + WcColName, sq.y, 100f, sq.height), "SQUAD", 26, dim);
                 DrawNums(sq, kills, dmg, taken, ink, ink);
+                ry += WcSquadH;
+            }
+            float ytop = ry + 10f, bottom = y + TNum("wc.yourwave.bottom", 328f, 100f, 400f);
+            if (yours && bottom - ytop >= 56f && TShow("wc.show.yourwave"))  // (Results only, where the rows leave room)
+                DrawWcYourWave(new Rect(rx, ytop, WcTallyW, bottom - ytop), rep.For(game.MyId), calm);
+        }
+
+        static readonly string[] DealtNames = { "WEAPON", "ABILITIES", "MINIONS", "OTHER" };
+        // (fixed colours, not the mode's ink: on a gold break screen the ink is gold too)
+        static Color DealtColor(int i) => i == 0 ? new Color(0.36f, 0.8f, 1f) : i == 1 ? CrtStyle.Gold : i == 2 ? new Color(0.76f, 0.55f, 1f) : new Color(0.62f, 0.64f, 0.68f);
+
+        /// Under the rows, where they leave room: your damage this wave split by source (a bar and its legend) and what hurt you most.
+        /// Short on room (a duo) it's one line each; with three players there's none and it isn't drawn.
+        void DrawWcYourWave(Rect r, WaveLine line, bool calm)
+        {
+            if (line == null)
+                return;
+            LobbyKit.Panel(r, false, false);
+            bool roomy = r.height >= 100f;
+            float pad = 12f, mid = r.x + r.width * 0.54f;
+            float lx = r.x + pad, lw = mid - lx - 14f, ty = r.y + 10f;
+            float total = 0f;
+            foreach (float d in line.Dealt)
+                total += d;
+            LobbyKit.Heading(lx, ty - 10f, lw, "Your damage", total > 0f ? Mathf.RoundToInt(total).ToString("N0") + " dealt" : null, calm, 13);
+            float by = ty + 28f;
+            var bar = new Rect(lx, by, lw, roomy ? 14f : 10f);
+            Ui.Fill(bar, new Color(1f, 1f, 1f, 0.07f));
+            if (total > 0f)
+            {
+                float bx = bar.x;
+                for (int i = 0; i < line.Dealt.Length; i++)
+                {
+                    float w = bar.width * line.Dealt[i] / total;
+                    if (w <= 0f)
+                        continue;
+                    Ui.Fill(new Rect(bx, bar.y, Mathf.Max(1f, w - 1f), bar.height), DealtColor(i));
+                    bx += w;
+                }
+            }
+            if (roomy)  // the legend: a 2 x 2 grid of swatch, name, amount and share
+            {
+                float cw = lw / 2f, ly = bar.yMax + 10f;
+                for (int i = 0; i < line.Dealt.Length; i++)
+                {
+                    float cx = lx + (i % 2) * cw, cy = ly + (i / 2) * 22f;
+                    bool any = line.Dealt[i] >= 0.5f;
+                    Ui.Fill(new Rect(cx, cy + 5f, 9f, 9f), any ? DealtColor(i) : DealtColor(i).WithAlpha(0.3f));
+                    HudCrt(new Rect(cx + 15f, cy, cw - 15f, 19f), DealtNames[i], 15, any ? CrtStyle.Dim : CrtStyle.Dim.WithAlpha(0.5f));
+                    string v = any ? Mathf.RoundToInt(line.Dealt[i]).ToString("N0") + "  " + Mathf.RoundToInt(100f * line.Dealt[i] / Mathf.Max(1f, total)) + "%" : "–";
+                    HudCrt(new Rect(cx + 15f, cy, cw - 24f, 19f), v, 17, any ? Color.white : CrtStyle.Dim.WithAlpha(0.5f), TextAnchor.MiddleRight);
+                }
+            }
+            Ui.Fill(new Rect(mid, r.y + 10f, 1f, r.height - 20f), CrtStyle.Ink.WithAlpha(0.18f));  // the divider
+
+            float hx = mid + 14f, hw = r.xMax - pad - hx;
+            LobbyKit.Heading(hx, ty - 10f, hw, "Hurt most by", line.Taken > 0.5f ? Mathf.RoundToInt(line.Taken).ToString("N0") + " taken" : null, calm, 13);
+            float hy = ty + 24f;
+            if (line.HurtBy.Count == 0)
+            {
+                HudCrt(new Rect(hx, hy, hw, 22f), "NOTHING TOUCHED YOU", 19, CrtStyle.Good);
+                return;
+            }
+            if (!roomy)  // one line: the top two, by name
+            {
+                string s = "";
+                for (int i = 0; i < line.HurtBy.Count && i < 2; i++)
+                    s += (i > 0 ? "  ·  " : "") + line.HurtBy[i].Key.ToUpperInvariant() + " " + Mathf.RoundToInt(line.HurtBy[i].Value);
+                HudCrt(new Rect(hx, hy, hw, 20f), s, 16, Color.white);
+                return;
+            }
+            float most = Mathf.Max(1f, line.HurtBy[0].Value);
+            var danger = CrtStyle.Danger;
+            foreach (var h in line.HurtBy)
+            {
+                var row = new Rect(hx, hy, hw, 19f);
+                Ui.Fill(new Rect(row.x, row.y, row.width * h.Value / most, row.height), danger.WithAlpha(0.16f));
+                Ui.Fill(new Rect(row.x, row.y, 2f, row.height), danger.WithAlpha(0.75f));
+                float nw = row.width - 60f;
+                Ui.Label(new Rect(row.x + 8f, row.y, nw, row.height), LobbyKit.Truncate(h.Key, 13, nw), 13, Color.white, TextAnchor.MiddleLeft, true);
+                HudCrt(new Rect(row.xMax - 56f, row.y, 52f, row.height), Mathf.RoundToInt(h.Value).ToString("N0"), 18, danger, TextAnchor.MiddleRight);
+                hy += 22f;
             }
         }
 
@@ -391,6 +475,59 @@ namespace Arena
             HudCrt(new Rect(x, r.yMax - 72f, w, 18f), "VECTORS  " + me.Vectors, 17, CrtStyle.Dim);
             if (DkKey(new Rect(x, r.yMax - 48f, w, 38f), "OPEN BUILD MAP", false, calm, size: 20, minSize: 13, accent: n > 0 ? g : (Color?)null))
                 WcOpenBuild();
+        }
+
+        /// Results' right column under the clear time and score: your vectors earned, the chests opened and your elite kills as tiles,
+        /// then the squad's kills by enemy type (job glyph, name, a bar against the most killed, the count), most first.
+        void DrawWcSpoils(float x, float y, WaveSummary rep, bool calm)
+        {
+            var mine = rep.For(game.MyId) ?? new WaveLine();
+            var tr = TRect("wc.spoils.tiles", x, y, 646f, 76f, 272f, 50f);
+            float gap = 7f, tw = (tr.width - 2f * gap) / 3f;
+            WcTile(new Rect(tr.x, tr.y, tw, tr.height), "+" + mine.Vectors, TText("wc.text.vectors", "VECTORS"), calm);
+            WcTile(new Rect(tr.x + tw + gap, tr.y, tw, tr.height), rep.Chests.ToString(), TText("wc.text.chests", "CHESTS"), calm);
+            WcTile(new Rect(tr.x + 2f * (tw + gap), tr.y, tw, tr.height), mine.Elites.ToString(), TText("wc.text.elites", "ELITES"), calm);
+
+            var r = TRect("wc.kills", x, y, 646f, 136f, 272f, 188f);
+            LobbyKit.Panel(r, false, false);
+            float px = r.x + 12f, py = r.y + 10f, w = r.width - 24f;
+            int total = 0;
+            foreach (var k in rep.Kinds)
+                total += k.Count;
+            LobbyKit.Heading(px, py - 10f, w, TText("wc.text.killshead", "Enemies down"), total > 0 ? total + " · " + rep.Kinds.Count + (rep.Kinds.Count == 1 ? " type" : " types") : null, calm, 13);
+            py += 26f;
+            if (rep.Kinds.Count == 0)
+            {
+                HudCrt(new Rect(px, py, w, 20f), "NOTHING KILLED", 18, CrtStyle.Dim);
+                return;
+            }
+            const float rowH = 20f;
+            int fit = Mathf.Max(1, Mathf.FloorToInt((r.yMax - 4f - py) / rowH));
+            int rows = rep.Kinds.Count > fit ? fit - 1 : rep.Kinds.Count;  // (the last row says how many more when they don't all fit)
+            int most = Mathf.Max(1, rep.Kinds[0].Count);
+            for (int i = 0; i < rows; i++)
+            {
+                var k = rep.Kinds[i];
+                var d = Defs.Get(k.Type);
+                int job = (int)Game.JobOf(k.Type);
+                Color jc = d.IsBoss ? CrtStyle.Gold : JobColors[job].ToColor();
+                var row = new Rect(px, py, w, rowH - 3f);
+                Ui.Fill(new Rect(row.x + 20f, row.y, (row.width - 20f) * k.Count / most, row.height), jc.WithAlpha(0.16f));  // a faint bar behind the name, against the most killed
+                Ui.Fill(new Rect(row.x + 20f, row.y, 2f, row.height), jc.WithAlpha(0.7f));
+                DrawJobGlyph(new Rect(row.x, row.y + 1f, 16f, 16f), (EnemyJob)job, jc);
+                float nw = row.width - 22f - 40f;
+                Ui.Label(new Rect(row.x + 27f, row.y, nw, row.height), LobbyKit.Truncate(d.Name, 13, nw), 13, Color.white, TextAnchor.MiddleLeft, true);
+                HudCrt(new Rect(row.xMax - 40f, row.y, 40f, row.height), "×" + k.Count, 19, d.IsBoss ? CrtStyle.Gold : CrtStyle.Ink, TextAnchor.MiddleRight);
+                py += rowH;
+            }
+            if (rows < rep.Kinds.Count)
+            {
+                int left = 0;
+                for (int i = rows; i < rep.Kinds.Count; i++)
+                    left += rep.Kinds[i].Count;
+                int types = rep.Kinds.Count - rows;
+                HudCrt(new Rect(px + 22f, py, w - 22f, rowH - 3f), "+" + types + (types == 1 ? " MORE TYPE" : " MORE TYPES") + "  ·  " + left + (left == 1 ? " KILL" : " KILLS"), 16, CrtStyle.Dim);
+            }
         }
 
         static string FormatClear(float s) => Mathf.FloorToInt(s / 60f) + ":" + Mathf.FloorToInt(s % 60f).ToString("00");
@@ -482,7 +619,10 @@ namespace Arena
 
             // Awards: inverse-video tags (gold, or the ink for the healers' ones), left to right, as many as fit.
             float ax = x + WcColAwards;
-            foreach (var a in AwardList(TShow("wc.show.awards") ? line.Awards : WaveAward.None))
+            var awards = AwardList(TShow("wc.show.awards") ? line.Awards : WaveAward.None);
+            if (line.Levels > 0 && TShow("wc.show.levels"))
+                awards.Add(System.Tuple.Create(line.Levels == 1 ? "LEVEL UP" : "LEVEL +" + line.Levels, true));  // (blue, after the awards)
+            foreach (var a in awards)
             {
                 float w = WcTagWidth(a.Item1, 15) + 8f;
                 if (ax + w > limit)
