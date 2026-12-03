@@ -598,7 +598,8 @@ namespace Arena
                     if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
                         continue;
                     var cellTraps = CellTraps(plan, cx, cy);
-                    var door = Trapdoors.CellTrapdoor(CellLayouts.TurnedOf(plan), cx, cy, cellTraps);  // (a trapdoor now and then, on its own stream: Trapdoors.cs)
+                    var turnedPlan = CellLayouts.TurnedOf(plan);
+                    var door = turnedPlan.SetTraps.Length == 0 ? Trapdoors.CellTrapdoor(turnedPlan, cx, cy, cellTraps) : null;  // (a trapdoor now and then, on its own stream: Trapdoors.cs; a layout with set traps has exactly those, a set trapdoor among them)
                     if (door.HasValue)
                         cellTraps.Add(door.Value);
                     foreach (var t in cellTraps)  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
