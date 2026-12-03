@@ -535,8 +535,11 @@ namespace Arena
                 V2 mc = M(game.MysteryDoors[mystHover].Pos);
                 var mr = new Rect(mc.X - 12f, mc.Y - 12f, 24f, 24f);
                 TipHover(mr);
-                TipStart(mr, "Mystery room", MysteryHolo.ToColor());
-                TipAdd("A sealed door with a hidden room behind it: enemies, a shop, a chest, or nothing.", 12, CrtStyle.Text);
+                var mTier = game.MysteryDoors[mystHover].Tier;
+                TipStart(mr, "Mystery room · tier " + MysteryTierName(mTier), MysteryTierColor(mTier));
+                TipAdd(mTier == MysteryTier.I ? "A small room: a pack of basic enemies (now and then a shop, Arms Dealer or Medic), and always a loot stash."
+                    : mTier == MysteryTier.II ? "A medium room of sleeping enemies (or nothing), or a hallway with a chest at the far end."
+                    : "Danger: a room full of enemies with two elites and a sure chest, or the Relic Gauntlet.", 12, CrtStyle.Text);
                 TipAdd("Click to open it for " + mystPrice + " vectors.", 12, mystCan ? CrtStyle.Gold : CrtStyle.Blocked, true);
                 Player sv;
                 if (mystOthers && game.Players.TryGetValue(mystSaver, out sv))
