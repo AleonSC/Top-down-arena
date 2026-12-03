@@ -2,8 +2,7 @@
 
 Status: **built** (Dec 3, 2026; owner picked the scope and rules from the mockup the same day, all five steps built the same
 day). Code: `Core/ShiftingWalls.cs` (poses, push-out, hooks, pinned rule, bot danger), `Game/ShiftingWallLook.cs` (slab and
-GHOST), `Game/ShiftWallPanel.cs` (the motion panel and canvas drawing); suite `shiftwalls`. Left out: the **minimap** (the
-build map draws them), the **Hunt Hub** tab (its plans are `LayoutDef` solids, a different system, so no shifting walls
+GHOST), `Game/ShiftWallPanel.cs` (the motion panel and canvas drawing); suite `shiftwalls`. The minimap and build map draw them at their pose (`DrawMinimapShifts`, RoomsLook.cs). Left out: the **Hunt Hub** tab (its plans are `LayoutDef` solids, a different system, so no shifting walls
 there), and the Grid Core's problem check uses the box round a wall's whole sweep (a spinning bar can be flagged near a lane
 it never touches). Previews: `SHIFTCELL=1 [SHIFTAT=<s>] EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`, `CEDSHIFT=1 CEDSEL=Shifter CEDSELIDX=0
 [CEDSHIFTAT=<s>] shot.sh x celled`, `CEDTAB=3 COREDEMO=1 CORETOOL=13 shot.sh x celled`. Mockup: `Docs/Mockups/shifting-walls.html` (approximate HTML, not the real draw code;

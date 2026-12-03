@@ -387,6 +387,36 @@ namespace Arena
 
         /// DrawHud: the walled worlds' map: the minimap (top right), the full map or neither, as the Map key
         /// last set it (MapView.cs).
+        readonly V2[] mapShift = new V2[8];
+
+        /// The shifting walls (ShiftingWalls.cs) on the minimap, at their pose now: a pale block with a bright edge, moving as they do.
+        /// One under the fog or crossing the map window's edge waits (a polygon isn't clipped).
+        void DrawMinimapShifts(World wd, System.Func<V2, V2> M, Rect map)
+        {
+            float clock = game.TrapClock;
+            var fill = new Rgba(0.62f, 0.72f, 0.86f, 0.75f);
+            var edge = new Rgba(0.85f, 0.92f, 1f, 0.95f);
+            foreach (var s in wd.Shifts)
+            {
+                if (game.FogHidesStill(s.Mid))
+                    continue;
+                var q = s.CornersAt(clock);
+                bool inMap = true;
+                for (int i = 0; i < q.Length; i++)
+                {
+                    mapShift[i] = M(q[i]);
+                    inMap &= map.Contains(new Vector2(mapShift[i].X, mapShift[i].Y));
+                }
+                if (!inMap)
+                    continue;
+                SetColor(fill);
+                for (int i = 1; i + 1 < q.Length; i++)
+                    Tri(mapShift[0], mapShift[i], mapShift[i + 1]);
+                for (int i = 0; i < q.Length; i++)
+                    Line(mapShift[i], mapShift[(i + 1) % q.Length], 1f, edge);
+            }
+        }
+
         void DrawRoomsMinimap()
         {
             if (!game.RoomsOn || !game.Running || MeInPocket || MeInTrapdoorRoom)  // (not in a Data Gate's pocket arena: ChallengeLook.cs; nor the trapdoor room, TrapdoorLook.cs)
@@ -452,6 +482,8 @@ namespace Arena
                 MapRect(q0.X, q0.Y, q1.X - q0.X, q1.Y - q0.Y, Rgba.Gold.WithAlpha(0.8f));
                 MapRect(q0.X + 1f, q0.Y + 1f, q1.X - q0.X - 2f, q1.Y - q0.Y - 2f, new Rgba(0f, 0f, 0f, 0.9f));
             }
+            if (wd.Shifts.Length > 0)
+                DrawMinimapShifts(wd, M, new Rect(ox, oy, mw, mh));
             if (CoreArea(1))  // the core's one outline (GridRooms.cs)
             {
                 V2 c0 = M(new V2(Expansion.GridX0, Expansion.GridY0)), c1 = M(new V2(Expansion.GridX0 + CoreLayouts.WorldW, Expansion.GridY0 + CoreLayouts.WorldH));
