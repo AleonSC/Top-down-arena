@@ -30,7 +30,7 @@ namespace Arena
         {
             cloneGone.Clear();
             foreach (var kv in cloneVis)
-                if (!game.Minions.TryGetValue(kv.Key, out var m) || m.Kind != MinionKind.CloneWall)
+                if (!game.Minions.TryGetValue(kv.Key, out var m) || m.Kind != MinionKind.ShadowCloneWall)
                     cloneGone.Add(kv.Key);
             foreach (int id in cloneGone)
             {
@@ -136,7 +136,7 @@ namespace Arena
             float best = 1e9f;
             foreach (var o in game.Minions.Values)
             {
-                if (o.Kind != MinionKind.CloneWall || o.Owner != m.Owner || o.Id == m.Id || o.Duration - o.T < CwDash)
+                if (o.Kind != MinionKind.ShadowCloneWall || o.Owner != m.Owner || o.Id == m.Id || o.Duration - o.T < CwDash)
                     continue;
                 float along = (o.Disp - m.Disp).Dot(side);
                 if (along > 0f && along < best && o.Disp.DistanceTo(m.Disp) < r * 5f)

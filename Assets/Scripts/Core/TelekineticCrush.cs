@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// The DPS Arcanist's Telekinetic Crush (1st ability; Docs/Arcanist.md). A toggle that runs on a force meter instead of a
-    /// cooldown: press to open a grip (ZoneKind.ArcCrush, CrushGripR) at your cursor. It follows the cursor on a springy lag, up to
+    /// cooldown: press to open a grip (ZoneKind.TelekineticCrush, CrushGripR) at your cursor. It follows the cursor on a springy lag, up to
     /// CrushLeash from you, lifting the regular enemies it touches (up to CrushHoldMax; heavies are only slowed, bosses untouched):
     /// they're carried round inside it, can't move or shoot, and are squeezed for CrushSqueeze a second. Enemy shots that enter it
     /// are caught and orbit inside (Zone.Aim counts them). The grip drains the meter (CrushDrain + CrushDrainPer per enemy held);
@@ -52,7 +52,7 @@ namespace Arena
         Zone CrushGrip(Player p)
         {
             Zone z;
-            return p.CrushZone != 0 && Zones.TryGetValue(p.CrushZone, out z) && z.Kind == ZoneKind.ArcCrush ? z : null;
+            return p.CrushZone != 0 && Zones.TryGetValue(p.CrushZone, out z) && z.Kind == ZoneKind.TelekineticCrush ? z : null;
         }
 
         /// How many enemies this player's grip holds (host).
@@ -83,7 +83,7 @@ namespace Arena
             if (p.CrushOn)
                 return;
             V2 at = CrushTarget(p, target);
-            var z = AddZone(ZoneKind.ArcCrush, p, at, CrushRadiusOf(castMastered) * p.Stats.CrushGripMult, CrushZoneLife);  // (Crushing Will: wider)
+            var z = AddZone(ZoneKind.TelekineticCrush, p, at, CrushRadiusOf(castMastered) * p.Stats.CrushGripMult, CrushZoneLife);  // (Crushing Will: wider)
             p.CrushOn = true;
             p.CrushZone = z.Id;
             p.CrushVel = V2.Zero;
@@ -120,7 +120,7 @@ namespace Arena
                     crushHeld.Add(e);
                 crushHolds.RemoveAt(i);
             }
-            var col = Kits.Get(ZoneKind.ArcCrush).Color;
+            var col = Kits.Get(ZoneKind.TelekineticCrush).Color;
             if (drop)
             {
                 foreach (var e in crushHeld)
@@ -339,7 +339,7 @@ namespace Arena
         /// Flung enemies fly on, slowing; one that hits a wall, a prop or another enemy fast enough is hurt, and so is what it hit.
         void TickCrushFlings(float dt)
         {
-            var col = Kits.Get(ZoneKind.ArcCrush).Color;
+            var col = Kits.Get(ZoneKind.TelekineticCrush).Color;
             for (int i = crushFlings.Count - 1; i >= 0; i--)
             {
                 var f = crushFlings[i];

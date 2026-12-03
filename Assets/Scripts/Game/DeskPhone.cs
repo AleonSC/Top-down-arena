@@ -193,9 +193,9 @@ namespace Arena
                 deskHueDrag = false;
                 e.Use();
             }
-            if (DkKey(new Rect(r.x + 18f, r.yMax - 66f, 160f, 46f), "RESET", Ui.Neutral, false, 14))
+            if (DkKey(new Rect(r.x + 18f, r.yMax - 66f, 160f, 46f), "RESET", false, 14))
                 SetDeskHue(DefaultDeskHue);
-            if (DkKey(new Rect(r.xMax - 178f, r.yMax - 66f, 160f, 46f), "DONE", CrtStyle.Gold, false, 15))
+            if (DkTintKey(new Rect(r.xMax - 178f, r.yMax - 66f, 160f, 46f), "DONE", CrtStyle.Gold, false, 15))
                 CloseDeskHue();
         }
 

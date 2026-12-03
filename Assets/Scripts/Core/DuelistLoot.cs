@@ -20,7 +20,7 @@ namespace Arena
             int stacks = Math.Max(1, p.Stats.Masquerade), have = 0;
             Minion oldest = null;
             foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.MaskDouble)
+                if (m.Owner == p.Id && m.Kind == MinionKind.MaskedDouble)
                 {
                     have++;
                     if (oldest == null || m.Id < oldest.Id)
@@ -31,7 +31,7 @@ namespace Arena
                 Minions.Remove(oldest.Id);
                 BroadcastFx(FxKind.Ring, oldest.Pos, oldest.Def.Color, 22f, 0.3f, Sfx.None);
             }
-            var d = SpawnMinion(MinionKind.MaskDouble, p, from, MaskTime + MaskPer * (stacks - 1));
+            var d = SpawnMinion(MinionKind.MaskedDouble, p, from, MaskTime + MaskPer * (stacks - 1));
             d.Aim = p.Aim;
             d.Cd = 0.15f;
             BroadcastFx(FxKind.Ring, from, d.Def.Color, 26f, 0.3f, Sfx.None);
@@ -60,7 +60,7 @@ namespace Arena
             float bestD = MaskPull * MaskPull;
             foreach (var m in Minions.Values)
             {
-                if (m.Kind != MinionKind.MaskDouble)
+                if (m.Kind != MinionKind.MaskedDouble)
                     continue;
                 float d = m.Pos.DistanceSq(e.Pos);
                 if (d < bestD)

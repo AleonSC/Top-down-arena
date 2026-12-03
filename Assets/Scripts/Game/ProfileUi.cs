@@ -193,7 +193,7 @@ namespace Arena
         {
             if (!FxCalm && CabAge < delay)
                 return false;
-            Ui.Fill(r, CrtUi.T(new Color(0.02f, 0.04f, 0.1f, 0.9f)));
+            Ui.Fill(r, CrtUi.T(CrtStyle.PanelShade.WithAlpha(0.9f)));
             CrtKit.Frame(r, 1f, CrtUi.T(new Color(0.14f, 0.24f, 0.4f)));
             return true;
         }
@@ -334,7 +334,7 @@ namespace Arena
                 if (on)
                     linkY = CabY + 1f + y + rowH / 2f;  // (on screen: the row's middle)
                 var o = opts[i];
-                if (DrawerRow(new Rect(34f, y, CabRowW, rowH), PixelArt.Get(o.Icon), o.Name, oneLine ? null : o.Line, null, o.Tag, Ui.Accent, on))
+                if (DrawerRow(new Rect(34f, y, CabRowW, rowH), PixelArt.Get(o.Icon), o.Name, oneLine ? null : o.Line, null, o.Tag, CrtStyle.Corner, on))
                 {
                     ProfSel = i;
                     OpenCabWindow(3);  // (the first pick slides it out; later ones only retype it)
@@ -354,7 +354,7 @@ namespace Arena
             }
             EndDrawer();
             if (cabNeon && linkY >= 0f)
-                DrawSettingsLink(linkY, Ui.Accent);  // the open option's row, linked to its window (MenuHolo.cs)
+                DrawSettingsLink(linkY, CrtStyle.Corner);  // the open option's row, linked to its window (MenuHolo.cs)
         }
 
         // --- The nudge on the main menu ----------------------------------------------------------------------------------------

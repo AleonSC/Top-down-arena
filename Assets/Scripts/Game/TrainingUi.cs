@@ -12,7 +12,7 @@ namespace Arena
     {
         const int TrainingTab = 13;
         static readonly Color TrainColor = new Color(0.45f, 0.9f, 1f);
-        static readonly Color MedalSilver = new Color(0.78f, 0.85f, 0.94f), MedalBronze = new Color(0.88f, 0.56f, 0.32f);
+        static readonly Color MedalSilver = CrtStyle.CardSub, MedalBronze = new Color(0.88f, 0.56f, 0.32f);
         int trainPick = -1;  // the drill picked (-1: the first built one you haven't cleared)
 
         static string MedalName(int m) => m == 3 ? "GOLD" : m == 2 ? "SILVER" : m == 1 ? "BRONZE" : "NEW";

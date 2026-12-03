@@ -58,7 +58,7 @@ static partial class Program
             }
         };
         Func<Enemy, float> lost = e => e.MaxHp - e.Hp;
-        Func<Zone> turret = () => g.Zones.Values.FirstOrDefault(zz => zz.Kind == ZoneKind.DeployTurret);
+        Func<Zone> turret = () => g.Zones.Values.FirstOrDefault(zz => zz.Kind == ZoneKind.DeployableTurret);
         Action reset = () =>
         {
             mine.Clear(); g.Enemies.Clear(); g.Bullets.Clear(); g.Effects.Clear(); g.Zones.Clear();
@@ -88,7 +88,7 @@ static partial class Program
         var z = turret();
         Check(z != null && Math.Abs(z.Duration - (Game.DtDeploy + Game.DtLife + Game.DtDying)) < 0.01f && z.BlockHp == Game.DtHp && z.GuardFrac == 1f && z.Pos.DistanceTo(home) < 1f, "the cast drops a turret on your spot for 1.1 + 20 + 0.8 s with 350 health");
         step(0.1f, false);
-        Check(client.Game.Zones.Values.Any(q => q.Kind == ZoneKind.DeployTurret && q.Owner == 1), "the other screen sees it");
+        Check(client.Game.Zones.Values.Any(q => q.Kind == ZoneKind.DeployableTurret && q.Owner == 1), "the other screen sees it");
         pin = false;
         Vector2Move(g, me, dt, hostS, client);
         pin = true;
@@ -106,7 +106,7 @@ static partial class Program
         step(1f, true);
         float third = lost(e1) - before - second;
         Check(second > first * 1.05f && third >= second * 0.9f, "the rate spools up: a later second hits harder than the first (" + first.ToString("0") + " then " + second.ToString("0") + " then " + third.ToString("0") + ")");
-        Check(Math.Abs(g.Zones.Values.First(q => q.Kind == ZoneKind.DeployTurret).Aim) < 0.2f, "it turned onto your aim");
+        Check(Math.Abs(g.Zones.Values.First(q => q.Kind == ZoneKind.DeployableTurret).Aim) < 0.2f, "it turned onto your aim");
         float idle = lost(e1);
         step(1f, false);
         Check(lost(e1) == idle, "no Fire, no rounds");
@@ -143,7 +143,7 @@ static partial class Program
         var zh = turret();
         Check(me.Hp == hp0 && zh.BlockHp < Game.DtHp - 1f && zh.BlockHp > 0f, "a hit meant for you wears the turret instead of your health");
         step(0.3f, false);
-        Check(client.Game.Zones.Values.Any(q => q.Kind == ZoneKind.DeployTurret && q.GuardFrac < 1f && Math.Abs(q.GuardFrac - zh.GuardFrac) < 0.01f), "the other screen sees its health fall");
+        Check(client.Game.Zones.Values.Any(q => q.Kind == ZoneKind.DeployableTurret && q.GuardFrac < 1f && Math.Abs(q.GuardFrac - zh.GuardFrac) < 0.01f), "the other screen sees its health fall");
         damage.Invoke(g, new object[] { me, 5000f, "Test" });
         Check(turret() != null && turret().Radius == 0f && !g.Seated(me) && me.Hp < hp0, "wrecked: you are thrown clear (the rest of the hit reaches you) and it starts to overheat");
         step(1f, false);
@@ -189,7 +189,7 @@ static partial class Program
         for (int i = 0; i < 60 * 10; i++)
         {
             show.Step(dt);
-            var sz = show.Game.Zones.Values.FirstOrDefault(zz => zz.Kind == ZoneKind.DeployTurret);
+            var sz = show.Game.Zones.Values.FirstOrDefault(zz => zz.Kind == ZoneKind.DeployableTurret);
             up |= sz != null && show.Game.Seated(show.Me);
             hurt |= up && show.Game.Enemies.Values.Any(e => e.Hp < e.MaxHp);
             out_ |= up && sz != null && sz.Radius <= 0f;

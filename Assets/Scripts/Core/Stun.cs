@@ -121,7 +121,7 @@ namespace Arena
         }
 
         /// Minions with health that enemies can hurt: Warden's Guards and Force Pact thralls (ForcePact.cs).
-        static bool HasHealth(Minion m) => m.Kind == MinionKind.WardenGuard || m.Kind == MinionKind.Thrall || IsBot(m.Kind) || m.Kind == MinionKind.Octopus || m.Kind == MinionKind.Spider && m.Companion || m.Kind == MinionKind.Guard;  // (the Calling spider, Callings.cs; and the Engineer's robots, EngineerBots.cs, and Octopus Familiar's octopus, OctopusFamiliar.cs)
+        static bool HasHealth(Minion m) => m.Kind == MinionKind.WardenGuard || m.Kind == MinionKind.Thrall || IsBot(m.Kind) || m.Kind == MinionKind.Octopus || m.Kind == MinionKind.Spider && m.Companion || m.Kind == MinionKind.SkeletonGuard;  // (the Calling spider, Callings.cs; and the Engineer's robots, EngineerBots.cs, and Octopus Familiar's octopus, OctopusFamiliar.cs)
 
         /// Damage to a guard (or a thrall); at zero it falls, and a guard's owner has the next one on the way.
         void HurtGuard(Minion m, float dmg)
@@ -138,7 +138,7 @@ namespace Arena
             }
             Minions.Remove(m.Id);
             Player owner;
-            if (m.Kind == MinionKind.Guard)
+            if (m.Kind == MinionKind.SkeletonGuard)
             {
                 BoneFallen(m);  // a Bone Guard skeleton or the Colossus falls apart (BoneGuard.cs)
                 return;

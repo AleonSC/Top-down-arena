@@ -1,5 +1,7 @@
 # Lag chart
 
+Status: **built** (protocol 231): F5 cycles off / pill / chart (`Game/LagChartUi.cs`).
+
 A toggleable overlay for finding out why co-op feels laggy (owner's request, Nov 2026, protocol 231). Player-facing
 reference: README → *Playing with a friend* → *Lag chart (F5)*.
 

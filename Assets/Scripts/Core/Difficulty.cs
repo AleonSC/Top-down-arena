@@ -349,9 +349,9 @@ namespace Arena
             new KnobDef { Knob = DiffKnob.BuildPurse, Name = "Team purse (retired)", Flavour = true,
                 Desc = "Retired (Nov 18): ignored; you only spend your own vectors.",
                 Unit = KnobUnit.OnOff, Min = 0f, Max = 1f, Step = 1f, Presets = new[] { 0f, 0f, 0f, 0f } },
-            // Lives (Checkpoints.cs, Docs/Checkpoints.md): retries from the last boss's checkpoint when everyone goes down.
+            // Lives (Checkpoints.cs, Docs/Checkpoints.md): respawns at the start of the wave everyone went down on.
             new KnobDef { Knob = DiffKnob.Lives, Name = "Lives", HarderUp = false,
-                Desc = "Retries from the last boss's checkpoint when everyone goes down: the run comes back as it was there, and its score drops by a quarter each time.",
+                Desc = "When everyone goes down, respawn at the start of the wave you went down on: the run comes back as it was when that wave began, a life used. The Campaign only.",
                 Unit = KnobUnit.Count, Min = 0f, Max = 5f, Step = 1f, Presets = new[] { 3f, 2f, 1f, 0f } },
             // Retired (Nov 18): were Room cards and Grid rooms; the Expanding arena always builds on the grid now. Ignored, kept so the knob order stays the same.
             new KnobDef { Knob = DiffKnob.RoomCards, Name = "Room cards (retired)", Flavour = true,

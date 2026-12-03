@@ -97,7 +97,7 @@ doors at the combat price of a mid shape so they don't stand out.
 - Minimap: a violet (lime) mark (`DrawMysteryOnMap`); build map: a bar and diamond on the doorway (`DrawHoloMystery`) and *MYSTERY DOOR* in
   the map key.
 - Previews: `EXPANDMAP=6 MYSTERY=1 MYSTERYAT=1 ZOOM=2.2 shot.sh x hud 8 3`, `MYSTERYSAVED=1`, `MYSTERYOPEN=<s>` (the reveal),
-  `EXPANDVOTE=4 EXPANDFREE=1 MYSTERY=1 EXPANDDRAW=0,0,0,0` (build map).
+  `EXPANDVOTE=4 MYSTERY=1 EXPANDDRAW=0,0,0,0` (build map).
 
 ## Rooms rework (owner, Nov 17)
 

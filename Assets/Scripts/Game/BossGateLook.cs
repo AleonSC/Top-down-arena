@@ -140,7 +140,7 @@ namespace Arena
                 return;
             float a = Mathf.Clamp01((GateToastTime - age) / 1f) * Mathf.Clamp01(age / 0.25f);
             var ink = BossGateInk();
-            var col = new Color(ink.R, ink.G, ink.B, a);
+            var col = ink.ToColor().WithAlpha(a);
             float y = 110f;  // (near the top, clear of the minimized chip in the corner)
             var r = new Rect(W / 2f - 260f, y, 520f, 54f);
             var was = GUI.color;

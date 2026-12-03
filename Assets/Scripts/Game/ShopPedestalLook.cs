@@ -409,9 +409,9 @@ namespace Arena
                 if (it.Service == 1)
                     Ui.Label(r, "SELL", 11, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
                 else if (it.Used && it.Piece >= 0)
-                    Ui.Label(r, it.Why == "Hand full" ? "HAND FULL" : "BUILD ROUND", 9, Ui.Muted, TextAnchor.MiddleCenter, true);
+                    Ui.Label(r, it.Why == "Hand full" ? "HAND FULL" : "BUILD ROUND", 9, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
                 else if (it.Used)
-                    Ui.Label(r, it.Service == 4 ? "FULL" : it.Service == 2 ? "FULL HP" : it.Service == 3 ? "HAVE ONE" : "MAXED", 10, Ui.Muted, TextAnchor.MiddleCenter, true);
+                    Ui.Label(r, it.Service == 4 ? "FULL" : it.Service == 2 ? "FULL HP" : it.Service == 3 ? "HAVE ONE" : "MAXED", 10, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
                 else
                 {
                     Ui.Icon(new Rect(r.x + 6f, r.y + 3f, 12f, 12f), PixelArt.Get("ui_vector"), afford ? 1f : 0.5f);
@@ -429,7 +429,7 @@ namespace Arena
             Ui.Fill(panel, new Color(0.05f, 0.04f, 0.02f, 0.9f));
             DkBox(panel, w.Ink.ToColor(), 0.8f);
             Ui.Label(new Rect(panel.x + 10f, panel.y + 4f, panel.width - 20f, 20f), w.Name.ToUpperInvariant(), 13, w.Ink.ToColor(), TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(panel.x + 8f, panel.y + 23f, panel.width - 16f, 48f), w.Desc ?? "", 10, Ui.Text, TextAnchor.UpperCenter, false, true);
+            Ui.Label(new Rect(panel.x + 8f, panel.y + 23f, panel.width - 16f, 48f), w.Desc ?? "", 10, CrtStyle.Text, TextAnchor.UpperCenter, false, true);
             string key = Keybinds.KeyName(Keybinds.Get(KeyAction.Interact)).ToUpperInvariant();
             bool can = open && !w.Used && (w.Service == 1 || me.Vectors >= w.Price);
             string verb = !open ? "OPENS AFTER THE WAVE" : w.Used ? (w.Piece >= 0 ? (w.Why == "Hand full" ? "YOUR HAND IS FULL" : "SOLD IN THE BUILD ROUND") : w.Service == 1 ? "NOTHING TO SELL" : w.Service == 4 ? "KIT SLOTS FULL" : w.Service == 2 ? "YOU'RE AT FULL HEALTH" : w.Service == 3 ? "YOU HAVE ONE" : w.Build >= 0 ? "STASH FULL" : "CAN'T TAKE MORE")

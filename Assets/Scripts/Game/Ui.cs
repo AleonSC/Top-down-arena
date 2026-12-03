@@ -9,18 +9,8 @@ namespace Arena
     /// files. Call Init() from OnGUI before using anything else.
     public static partial class Ui  // partial: tolerates a stale file from older versions (e.g. ButtonStyles.cs)
     {
-        public static readonly Color Text = new Color(0.93f, 0.95f, 1f);
-        public static readonly Color Muted = new Color(0.62f, 0.67f, 0.78f);
-        public static readonly Color Accent = new Color(0.36f, 0.6f, 1f);
-        public static readonly Color Good = new Color(0.45f, 1f, 0.55f);
-        public static readonly Color Warn = new Color(1f, 0.72f, 0.4f);
-
-        // Button tints (the button texture is near-white, so these set its color).
-        public static readonly Color Neutral = new Color(0.26f, 0.29f, 0.4f);
-        public static readonly Color Primary = new Color(0.3f, 0.55f, 1f);
-        public static readonly Color GoldButton = new Color(0.85f, 0.62f, 0.18f);
-
-        static GUIStyle panel, button, field, bareField, label, track, hudRim, pill;
+        static bool inited;
+        static GUIStyle bareField, label, track, hudRim, pill;
         static GUIStyle cardRim;  // choice cards' rim
         static GUIStyle capsule, capsuleRim;      // fully rounded pills (the menu's tip chip)
         static GUIStyle glowStyle;               // a soft glow that falls off over GlowSpread px (Glow)
@@ -86,17 +76,12 @@ namespace Arena
 
         public static void Init()
         {
-            if (panel != null)
+            if (inited)
                 return;
-            panel = Style(Rounded(10, new Color(0.11f, 0.12f, 0.18f, 0.96f), new Color(0.08f, 0.09f, 0.13f, 0.96f), new Color(0.27f, 0.32f, 0.46f, 1f), 1.5f), 10);
-
+            inited = true;
             hudRim = Style(Rounded(9, new Color(1f, 1f, 1f, 0f), new Color(1f, 1f, 1f, 0f), Color.white, 2.5f), 9);
             pill = Style(Rounded(4, Color.white, new Color(0.86f, 0.86f, 0.9f), new Color(1f, 1f, 1f, 0f), 0f), 4);
 
-            // Buttons: a strong top-to-bottom shade (tinted by the button's colour) under a soft light rim.
-            button = Style(Rounded(10, new Color(1f, 1f, 1f), new Color(0.7f, 0.72f, 0.78f), new Color(1f, 1f, 1f, 0.38f), 1.5f), 10);
-            button.hover.background = Rounded(10, new Color(1f, 1f, 1f), new Color(0.84f, 0.86f, 0.92f), new Color(1f, 1f, 1f, 0.85f), 2f);
-            button.active.background = Rounded(10, new Color(0.66f, 0.68f, 0.74f), new Color(0.78f, 0.8f, 0.86f), new Color(1f, 1f, 1f, 0.5f), 1.5f);
             // Choice cards: a dark card with a slate rim; the selected one is washed with its colour from the top.
             cardRim = Style(Rounded(10, new Color(1f, 1f, 1f, 0f), new Color(1f, 1f, 1f, 0f), Color.white, 1.5f), 10);
             capsule = Style(Rounded(15, Color.white, Color.white, new Color(1f, 1f, 1f, 0f), 0f), 15);
@@ -106,19 +91,7 @@ namespace Arena
             glowStyle.border = new RectOffset(36, 36, 36, 36);
             dotFill = Circle(32, Color.white, Color.white);
             dotRing = RingTexture(48, 3.2f);
-            button.alignment = TextAnchor.MiddleCenter;
-            button.fontSize = 16;
-            button.fontStyle = FontStyle.Bold;
-            button.normal.textColor = button.hover.textColor = button.active.textColor = Color.white;
-            button.padding = new RectOffset(10, 10, 4, 4);
 
-            field = Style(Rounded(6, new Color(0.05f, 0.06f, 0.09f, 1f), new Color(0.06f, 0.07f, 0.1f, 1f), new Color(0.3f, 0.35f, 0.5f, 1f), 1.5f), 6);
-            field.focused.background = Rounded(6, new Color(0.06f, 0.07f, 0.11f, 1f), new Color(0.07f, 0.08f, 0.12f, 1f), Accent, 2f);
-            field.hover.background = field.normal.background;
-            field.fontSize = 16;
-            field.alignment = TextAnchor.MiddleLeft;
-            field.padding = new RectOffset(10, 10, 4, 4);
-            field.normal.textColor = field.focused.textColor = field.hover.textColor = Text;
             // A field with no box of its own, for text typed straight onto a card (your name on the menu's name card).
             bareField = new GUIStyle();
             bareField.focused.background = Rounded(4, new Color(1f, 1f, 1f, 0.08f), new Color(1f, 1f, 1f, 0.08f), new Color(0.42f, 0.6f, 1f, 0.6f), 1f);
@@ -131,9 +104,12 @@ namespace Arena
 
             label = new GUIStyle(GUI.skin.label) { richText = false };
 
-            track = new GUIStyle();  // the track itself is drawn by CrtSlider()
+            track = new GUIStyle();  // the track itself is drawn by DkSlider (DevKit.cs)
 
         }
+
+        /// The invisible track style DevKit's DkSlider hands to GUI.HorizontalSlider.
+        public static GUIStyle SliderTrack => track;
 
         // --- Drawing ------------------------------------------------------------
 
@@ -177,13 +153,6 @@ namespace Arena
         {
             Label(new Rect(r.x + 3f, r.y + 4f, r.width, r.height), text, size, new Color(0f, 0f, 0f, 0.55f), align, true);
             Label(r, text, size, color, align, true);
-        }
-
-        /// Small uppercase section heading with a line under it.
-        public static void Heading(float x, float y, float w, string text)
-        {
-            Label(new Rect(x, y, w, 20f), Shown(new Rect(x, y, w, 20f), text).ToUpperInvariant(), 12, Muted, TextAnchor.MiddleLeft, true);
-            Fill(new Rect(x, y + 21f, w, 1f), new Color(1f, 1f, 1f, 0.08f));
         }
 
         /// Multiplies the alpha of everything drawn (the HUD fading in and out). Drawing that sets GUI.color itself
@@ -288,123 +257,12 @@ namespace Arena
             return entered;
         }
 
-        /// A ring that pulses outward around a button (e.g. Ready once you're ready). t = time in seconds.
-        public static void PulseRing(Rect r, Color c, float t)
-        {
-            float f = (t / 1.4f) % 1f, grow = 2f + 6f * f;
-            var old = GUI.backgroundColor;
-            GUI.backgroundColor = c.WithAlpha(0.9f * (1f - f));
-            GUI.Box(new Rect(r.x - grow, r.y - grow, r.width + 2f * grow, r.height + 2f * grow), GUIContent.none, cardRim);
-            GUI.backgroundColor = old;
-        }
-
 
         /// A text field with no box: the text sits on whatever is behind it (a faint box shows while typing).
         public static string BareField(Rect r, string value, int maxLength, int size)
         {
             bareField.fontSize = size;
             return GUI.TextField(r, value, maxLength, bareField);
-        }
-
-        // --- Text picking (the Wiki key's eyedropper, WikiPick.cs) -----------------------
-        // Every label and button goes through Shown: while picking it notes the smallest text under the mouse
-        // and outlines the one picked last frame.
-
-        public static bool PickText;   // picking is on
-        public static string Hovered;  // the text under the mouse, as the code draws it (before any edit)
-        static Rect hoveredRect, pickRect;
-        static string pickText;
-        static float pickArea;
-        static bool outlined;
-
-        /// Call at the start of each OnGUI pass.
-        public static void BeginPick()
-        {
-            if (Event.current.type != EventType.Repaint)
-                return;
-            pickText = null;
-            pickArea = float.MaxValue;
-            outlined = false;
-        }
-
-        /// Call once everything pickable is drawn.
-        public static void EndPick()
-        {
-            if (Event.current.type != EventType.Repaint)
-                return;
-            Hovered = PickText ? pickText : null;
-            hoveredRect = pickRect;
-        }
-
-        public static string Shown(Rect r, string text)
-        {
-            if (string.IsNullOrEmpty(text))
-                return text;
-            if (PickText && Event.current.type == EventType.Repaint)
-            {
-                if (text == Hovered && !outlined && r.x == hoveredRect.x && r.y == hoveredRect.y && r.width == hoveredRect.width && r.height == hoveredRect.height)
-                {
-                    outlined = true;
-                    var old = Alpha;
-                    Alpha = 1f;
-                    Fill(new Rect(r.x - 2f, r.y - 1f, r.width + 4f, r.height + 2f), new Color(1f, 0.8f, 0.3f, 0.16f));
-                    Fill(new Rect(r.x - 2f, r.y - 1f, r.width + 4f, 1.5f), CrtStyle.Gold);
-                    Fill(new Rect(r.x - 2f, r.yMax - 0.5f, r.width + 4f, 1.5f), CrtStyle.Gold);
-                    Fill(new Rect(r.x - 2f, r.y - 1f, 1.5f, r.height + 2f), CrtStyle.Gold);
-                    Fill(new Rect(r.xMax + 0.5f, r.y - 1f, 1.5f, r.height + 2f), CrtStyle.Gold);
-                    Alpha = old;
-                }
-                float a = r.width * r.height;
-                if (a < pickArea && r.Contains(Event.current.mousePosition) && HasLetter(text))
-                {
-                    pickArea = a;
-                    pickText = text;
-                    pickRect = r;
-                }
-            }
-            return text;
-        }
-
-        static bool HasLetter(string s)
-        {
-            foreach (char c in s)
-                if (char.IsLetter(c))
-                    return true;
-            return false;
-        }
-
-        static GUIStyle crtThumb;
-
-        /// A phosphor slider (the lobby's Difficulty tab): a thin ink track, filled to the value, with a square block for the thumb
-        /// (inverse video while dragged or hovered). r should be 18 px tall. Same input as Slider.
-        public static float CrtSlider(Rect r, float value)
-        {
-            if (crtThumb == null)
-                crtThumb = new GUIStyle { fixedWidth = 10f, fixedHeight = 18f };  // no background: drawn below
-            float v = GUI.HorizontalSlider(r, value, 0f, 1f, track, crtThumb);
-            CrtSliderDraw(r, v, true);
-            return v;
-        }
-
-        /// The same look, read-only (guests).
-        public static void CrtSliderDraw(Rect r, float value, bool live)
-        {
-            var ink = CrtStyle.Ink;
-            var bar = new Rect(r.x, r.y + r.height / 2f - 2f, r.width, 4f);
-            Fill(bar, ink.WithAlpha(0.16f));
-            float tx = r.x + (r.width - 10f) * Mathf.Clamp01(value);
-            Fill(new Rect(bar.x, bar.y, tx - bar.x + 5f, bar.height), live ? ink : ink.WithAlpha(0.55f));
-            var th = new Rect(tx, r.y + 1f, 10f, r.height - 2f);
-            bool hot = live && th.Contains(Event.current.mousePosition);
-            Fill(th, hot ? Color.Lerp(ink, Color.white, 0.5f) : ink);
-            Fill(new Rect(th.x + 3f, th.y + 3f, 4f, th.height - 6f), CrtStyle.Bg);
-        }
-
-        /// A thin horizontal meter, e.g. for comparing two players' numbers.
-        public static void Meter(Rect r, float frac, Color color)
-        {
-            Fill(r, new Color(1f, 1f, 1f, 0.06f));
-            Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(frac), r.height), color);
         }
 
         // --- In-match HUD pieces ------------------------------------------------

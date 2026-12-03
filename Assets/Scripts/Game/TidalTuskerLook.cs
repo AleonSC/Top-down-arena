@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// Tidal Tusker (the Tank Summoner's fourth ultimate, Core/TidalTusker.cs), from the Tidal Tusker mockup. Everything is drawn
-    /// from the replicated zone (`ZoneKind.Tusker`: Pos, Aim, Radius, GuardFrac, Origin/Origin2 and Side/Rider, T, Duration):
+    /// from the replicated zone (`ZoneKind.TidalTusker`: Pos, Aim, Radius, GuardFrac, Origin/Origin2 and Side/Rider, T, Duration):
     ///   the floor (DrawTuskerFloor, under everyone) the puddle it rises from, its shadow, and the water its streams leave on
     ///             the ground: puddles that spread and dry, and the stomp's flood;
     ///   over      (DrawTuskers, over the enemies) the teal spirit elephant: stepping feet, shaded body and spirit rim, saddle
@@ -54,7 +54,7 @@ namespace Arena
                 }
             foreach (var z in game.Zones.Values)
             {
-                if (z.Kind != ZoneKind.Tusker)
+                if (z.Kind != ZoneKind.TidalTusker)
                     continue;
                 TkView v;
                 if (!tkViews.TryGetValue(z.Id, out v))
@@ -122,7 +122,7 @@ namespace Arena
             }
             foreach (var z in game.Zones.Values)
             {
-                if (z.Kind != ZoneKind.Tusker)
+                if (z.Kind != ZoneKind.TidalTusker)
                     continue;
                 TkView v;
                 if (!tkViews.TryGetValue(z.Id, out v) || (v.Disp - z.Pos).Length > 160f)
@@ -202,7 +202,7 @@ namespace Arena
         {
             foreach (var z in game.Zones.Values)
             {
-                if (z.Kind != ZoneKind.Tusker)
+                if (z.Kind != ZoneKind.TidalTusker)
                     continue;
                 TkView v;
                 if (tkViews.TryGetValue(z.Id, out v))

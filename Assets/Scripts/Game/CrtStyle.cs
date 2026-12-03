@@ -92,6 +92,19 @@ namespace Arena
             return new Color(darkness * 0.3f + i.r * tint * 0.25f, darkness * 0.3f + i.g * tint * 0.25f, darkness * 0.3f + i.b * tint * 0.25f);
         }
 
+        // The menus' plain palette (was Ui's): text, muted text, good/warn, and the key tints DkKey's older form reads.
+        public static readonly Color Text = new Color(0.93f, 0.95f, 1f);        // plain text off a CRT screen (dev tools, editors)
+        public static readonly Color Muted = new Color(0.62f, 0.67f, 0.78f);    // its quieter lines
+        public static readonly Color Good = new Color(0.45f, 1f, 0.55f);        // a good number, ON, done
+        public static readonly Color Warn = new Color(1f, 0.72f, 0.4f);         // a caution
+        public static readonly Color DeepShade = new Color(0.01f, 0.015f, 0.03f);  // the near-black under things: shadows, feathered edges, dark backdrops
+        public static readonly Color PanelShade = new Color(0.05f, 0.06f, 0.1f);   // a dark panel or card fill (as LockedCard)
+        public static readonly Color Blocked = new Color(1f, 0.45f, 0.5f);      // can't afford, can't place, not allowed (the soft red of a refused action)
+        public static readonly Color DownedGrey = new Color(0.5f, 0.5f, 0.55f);  // a downed player's stripe on the HUD
+        public static readonly Color DownedBar = new Color(0.6f, 0.6f, 0.65f);   // ...their revive bar
+        public static readonly Color DownedText = new Color(1f, 0.6f, 0.6f);    // ...and the DOWNED label
+        public static readonly Color Neutral = new Color(0.26f, 0.29f, 0.4f);   // a plain key's tint
+        public static readonly Color GoldButton = new Color(0.85f, 0.62f, 0.18f);  // a gold key's tint
         public static readonly Color Danger = new Color(0.78f, 0.3f, 0.34f);  // Quit, delete, leave (the one danger red; was also CrtStyle.Danger)
         public static readonly Color HudDanger = new Color(1f, 0.3f, 0.3f);  // the HUD's brighter red over the arena: downed players, low health, warning tags
         public static Color Body => OnScreen(new Color(0.76f, 0.80f, 0.91f));  // body text on a screen (the lobby)
@@ -150,9 +163,6 @@ namespace Arena
         public static readonly Color InspectTint = new Color(0.03f, 0.04f, 0.12f);      // the tint over its background
         public static readonly Color InspectWell = new Color(0.04f, 0.05f, 0.13f);      // the XP track and the equipped chips
         public static readonly Color InspectChipText = new Color(0.86f, 0.9f, 1f);
-        public static readonly Color InspectKey = new Color(0.11f, 0.15f, 0.31f);       // the close key: fill, rim, text
-        public static readonly Color InspectKeyRim = new Color(0.29f, 0.36f, 0.65f);
-        public static readonly Color InspectKeyText = new Color(0.9f, 0.94f, 1f);
         // The Hangout (HangoutUi): the tab swap's glitch, and the Practice window
         public static readonly Color SwapRed = new Color(1f, 0.25f, 0.35f);             // the colour split's red and blue copies
         public static readonly Color SwapBlue = new Color(0.3f, 0.55f, 1f);

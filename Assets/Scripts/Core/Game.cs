@@ -284,18 +284,6 @@ namespace Arena
                 if (Has(RunMod.Lucky))
                     p.Rerolls += Modifiers.LuckyRerolls;
                 entries.Add(p);
-                if (Has(RunMod.HeadStart) && ModeRules.Extras && !(IsHost && ResumeFrom != null))
-                {
-                    // Head Start: the picks of the first levels, and a legendary from the first boss's pool.
-                    p.Level = Modifiers.HeadStartLevel;
-                    if (IsHost)
-                    {
-                        p.PendingPicks += Modifiers.HeadStartLevel - 1;
-                        var first = BossAt(Bosses.FirstBossWave);
-                        p.LegendaryQueue.Add(IsReaper(first) ? EnemyType.ReaperOfDusk : first);
-                        NextOffer(p);
-                    }
-                }
                 Players[p.Id] = p;
                 lastDowned[p.Id] = false;
                 lastLevel[p.Id] = p.Level;
@@ -305,6 +293,21 @@ namespace Arena
             ReadSurvivalStart(r);  // SurvivalGame.cs
             HangoutRead(r.ReadBoolean());  // HangoutGame.cs
             DrillRead(r.ReadSByte());  // DrillGame.cs
+            // Head Start, once the mode is known (after the Hangout, drill and Survival flags: no Head Start in Practice or a drill)
+            if (Has(RunMod.HeadStart) && ModeRules.Extras && !(IsHost && ResumeFrom != null))
+                foreach (var p in entries)
+                {
+                    // the picks of the first levels, and a legendary from the first boss's pool
+                    p.Level = Modifiers.HeadStartLevel;
+                    lastLevel[p.Id] = p.Level;
+                    if (IsHost)
+                    {
+                        p.PendingPicks += Modifiers.HeadStartLevel - 1;
+                        var first = BossAt(Bosses.FirstBossWave);
+                        p.LegendaryQueue.Add(IsReaper(first) ? EnemyType.ReaperOfDusk : first);
+                        NextOffer(p);
+                    }
+                }
             foreach (var p in entries)
                 p.Vectors = ExpandingOn ? VectorStart : 0;  // the one currency (Docs/OneCurrency.md): the Expanding arena starts you with some to build with, elsewhere kills earn it (a continued run's own: RunSaves.cs)
             if (resumed && !IsHost)
@@ -693,12 +696,20 @@ namespace Arena
         void HostPick(int id, int index, int key = 0)
         {
             Player p;
-            if (!Players.TryGetValue(id, out p) || p.Offer == null || State != MatchState.Intermission)
+            if (!Players.TryGetValue(id, out p))
                 return;
+            if (p.Offer == null || State != MatchState.Intermission)
+            {
+                RejectPick(p);
+                return;
+            }
             if (index == VectorsInsteadIndex)  // gold instead of a card: the pick is used up, nothing is granted
             {
                 if (!CanVectorsInstead(p))
+                {
+                    RejectPick(p);
                     return;
+                }
                 int gold = VectorsInsteadAmount(Wave);
                 p.Vectors += gold;
                 p.PendingPicks = Math.Max(0, p.PendingPicks - 1);
@@ -709,7 +720,10 @@ namespace Arena
                 return;
             }
             if (index < 0 || index >= p.Offer.Length)
+            {
+                RejectPick(p);
                 return;
+            }
             if (p.OfferCards)  // a boss card pick (BossCards.cs): to the hand or the team's kits
             {
                 int code = p.Offer[index];
@@ -722,6 +736,8 @@ namespace Arena
                         BroadcastUpgrades(p);
                         SendSnapshot();
                     }
+                    else
+                        RejectPick(p);
                     return;
                 }
                 if (p.OfferWave)
@@ -829,6 +845,14 @@ namespace Arena
             if (ExpandingOn)
                 AddVectors(p, Upgrades.All[upgrade].VectorsNow);  // Architect: vectors now
             BroadcastUpgrades(p);
+        }
+
+        /// A pick the host can't take (the offer changed, the break ended, a card that can't be used): the picker's
+        /// screen hid its offer waiting for an answer, so it gets one (its cards as they are) and shows the offer again.
+        void RejectPick(Player p)
+        {
+            BroadcastUpgrades(p);
+            SendSnapshot();
         }
 
         void BroadcastUpgrades(Player p)
@@ -1920,7 +1944,7 @@ namespace Arena
                     w.Write(b.AngVel);
                     w.Write(b.Life);
                     bool ball = IsBallShot(b.Kind);
-                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2) | (ball ? 16 : 0) | (b.Swirl ? 32 : 0) | (b.SoundOverride.HasValue ? 64 : 0)));
+                    w.Write((byte)((b.FromBoss ? 1 : 0) | (b.Homing > 0f ? 2 : 0) | ((int)b.Look << 2) | (ball ? 16 : 0) | (b.Swirl ? 32 : 0) | (b.SoundOverride.HasValue ? 64 : 0) | (b.Full ? 128 : 0)));
                     if (b.Homing > 0f)
                         w.Write(b.Homing);
                     if (ball)

@@ -17,7 +17,7 @@ namespace Arena
     ///   - Leave (MfLeave s): it charges off along its heading and fades away, hurting nothing.
     /// Damage scales with your damage and the ultimate's mastery (Zone.DmgMult). The Rare card Ice Age (Stats.MammothWaveMult,
     /// MammothStun) widens the shockwave and lengthens its stun.
-    /// It is one `ZoneKind.Mammoth` zone: Pos the mammoth on the ground (your spot while it's summoned, the launch spot during
+    /// It is one `ZoneKind.MammothFall` zone: Pos the mammoth on the ground (your spot while it's summoned, the launch spot during
     /// the dive), Origin where it lands (the aim ring until then), Aim its heading, Radius the shockwave, Side the enemy it's
     /// charging (0 none); every screen draws the rift, ring, dive, crater and rampage from it (Game/MammothFallLook.cs).
     public partial class Game
@@ -69,14 +69,14 @@ namespace Arena
         void CastMammothFall(Player p, V2 target, bool cap)
         {
             float dur = MfTotal(cap ? MfRampageMastered : MfRampage);
-            var z = AddZone(ZoneKind.Mammoth, p, p.Pos, MfWave * p.Stats.MammothWaveMult, dur);
+            var z = AddZone(ZoneKind.MammothFall, p, p.Pos, MfWave * p.Stats.MammothWaveMult, dur);
             z.Origin = MfTarget(p.Pos, target);
             z.Aim = (z.Origin - p.Pos).LengthSq > 1f ? (z.Origin - p.Pos).Angle : p.Aim;
             z.Leg = -1;  // 0 once it has landed
             z.Side = 0;
             z.HitAt = new Dictionary<int, float>();
             p.UltT = dur;
-            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.Mammoth).Color, 46f, 0.5f, Sfx.MammothRift);
+            BroadcastFx(FxKind.Ring, p.Pos, Kits.Get(ZoneKind.MammothFall).Color, 46f, 0.5f, Sfx.MammothRift);
         }
 
         /// Host, every tick, for each mammoth (TickZones).
@@ -138,7 +138,7 @@ namespace Arena
                 if (!Heavy(e) && d > 1f)
                     KnockEnemy(e, (e.Pos - z.Pos).Normalized() * MfWaveShove);
             }
-            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.Mammoth).Color, z.Radius, 0.45f, Sfx.MammothSlam);
+            BroadcastFx(FxKind.Ring, z.Pos, Kits.Get(ZoneKind.MammothFall).Color, z.Radius, 0.45f, Sfx.MammothSlam);
         }
 
         /// The rampage: charge the nearest enemy near the crater, trampling whatever it runs into.

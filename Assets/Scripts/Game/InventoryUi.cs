@@ -225,8 +225,8 @@ namespace Arena
                 if (TipHover(c))
                 {
                     TipStart(c, Expansion.CardName(card), ci);
-                    TipAdd(Expansion.CardBlurb(card), 12, Ui.Text);
-                    TipAdd(canUse ? "Click to play it: the build screen opens with it picked." : InvUseWhy(me), 11, canUse ? CrtStyle.Gold : Ui.Muted);
+                    TipAdd(Expansion.CardBlurb(card), 12, CrtStyle.Text);
+                    TipAdd(canUse ? "Click to play it: the build screen opens with it picked." : InvUseWhy(me), 11, canUse ? CrtStyle.Gold : CrtStyle.Muted);
                 }
                 if (canUse && Ui.HitArea(c))
                     UseInvCard(i);
@@ -248,7 +248,7 @@ namespace Arena
                 if (me.Stash[q] > 0) owned.Add(q);
             if (owned.Count == 0)
             {
-                Ui.Label(new Rect(r.x + 14f, r.y + 50f, r.width - 28f, 40f), "None held. Teleporters and traps are sold at the Black Market.", 12, HoloDesc, TextAnchor.UpperLeft, false, true);
+                Ui.Label(new Rect(r.x + 14f, r.y + 50f, r.width - 28f, 40f), "None held. Teleporters and traps are sold at the Arms Dealer.", 12, HoloDesc, TextAnchor.UpperLeft, false, true);
                 return;
             }
             float avail = r.height - 58f;
@@ -271,8 +271,8 @@ namespace Arena
                 if (TipHover(row))
                 {
                     TipStart(row, Market.Names[k], BlackMarketInk.ToColor());
-                    TipAdd(Market.Blurbs[k], 12, Ui.Text);
-                    TipAdd(usable ? "Click to place it: the build screen opens on its tool." : InvUseWhy(me), 11, usable ? CrtStyle.Gold : Ui.Muted);
+                    TipAdd(Market.Blurbs[k], 12, CrtStyle.Text);
+                    TipAdd(usable ? "Click to place it: the build screen opens on its tool." : InvUseWhy(me), 11, usable ? CrtStyle.Gold : CrtStyle.Muted);
                 }
                 var m = GUI.matrix;
                 var icon = new Rect(row.x + 4f, row.y + (row.height - 36f) / 2f, 36f, 36f);
@@ -290,7 +290,7 @@ namespace Arena
             LobbyKit.Heading(r.x + 12f, r.y + 10f, r.width - 24f, "Room kits", "team · " + game.RoomTokens.Count + " / " + Expansion.MaxTokens, FxCalm);
             if (game.RoomTokens.Count == 0)
             {
-                Ui.Label(new Rect(r.x + 14f, r.y + 50f, r.width - 28f, 40f), "None held. Bosses give a floor kit, won challenges a shop kit, and the Black Market sells them.", 12, HoloDesc, TextAnchor.UpperLeft, false, true);
+                Ui.Label(new Rect(r.x + 14f, r.y + 50f, r.width - 28f, 40f), "None held. Bosses give a floor kit, won challenges a shop kit, and the Arms Dealer sells them.", 12, HoloDesc, TextAnchor.UpperLeft, false, true);
                 return;
             }
             const float rowH = 34f;

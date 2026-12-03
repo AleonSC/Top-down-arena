@@ -155,7 +155,7 @@ namespace Arena
             string sub = s >= WiSub ? "LOCKDOWN IN EFFECT  ·  ALL INMATES TO CELLS" : "";
             string wave = "WAVE " + game.ShownWave;
             DrawScanBand(title, sub, "SYS> CELL BLOCK " + game.ShownWave + "\nSYS> DOORS SEALED", wave, -1f,
-                new Color(WiInk.R, WiInk.G, WiInk.B), open, false, H / 2f + 90f);
+                WiInk.ToColor(), open, false, H / 2f + 90f);
         }
     }
 }

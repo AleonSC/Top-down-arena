@@ -1,6 +1,6 @@
 # Reference tables
 
-Generated from `Defs`, `Upgrades` and `Classes` by `Tools/SimTest/run.sh 1 1 refdocwrite`; don't edit by hand (the `refdoc` test fails when it is stale).
+Status: **generated**, always current. Made from `Defs`, `Upgrades` and `Classes` by `Tools/SimTest/run.sh 1 1 refdocwrite`; don't edit by hand (the `refdoc` test fails when it is stale).
 Numbers are before upgrades. Player-facing prose is in [README.md](../README.md).
 
 ## Roles

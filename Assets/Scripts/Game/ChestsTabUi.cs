@@ -89,11 +89,11 @@ namespace Arena
                 V2 at = ToUi(c.Pos + new V2(0f, -(Game.ChestH / 2f + 30f))) + new V2(0f, -16f + bob);  // (over the lid and its glow, at any zoom)
                 if (at.X < -80f || at.X > W + 80f || at.Y < -30f || at.Y > H + 30f)
                     continue;
-                var ink = new Color(0.3f, 0.88f, 1f);
+                var ink = CrtStyle.Vector;
                 string text = "+" + n + " VECTORS";
                 float tw = Ui.TextWidth(text, 14, true) + 30f;
                 var r = new Rect(at.X - tw / 2f, at.Y - 12f, tw, 24f);
-                Ui.Pill(r, new Color(0.01f, 0.02f, 0.05f, 0.82f));
+                Ui.Pill(r, CrtStyle.DeepShade.WithAlpha(0.82f));
                 CrtKit.Frame(r, 1f, ink.WithAlpha(0.75f));
                 // the vector pickup's plus at the left
                 var m = new Rect(r.x + 8f, r.center.y - 4f, 8f, 8f);
@@ -148,7 +148,7 @@ namespace Arena
                 var col = ChestInkOf(c.Kind).ToColor();
                 if (i == wcChestHot)
                     CrtKit.Frame(new Rect(p.x - 8f, p.y - 8f, 16f, 16f), 2f, CrtStyle.Gold);
-                Ui.Fill(new Rect(p.x - 5f, p.y - 5f, 10f, 10f), new Color(0.02f, 0.03f, 0.06f, 0.9f));
+                Ui.Fill(new Rect(p.x - 5f, p.y - 5f, 10f, 10f), CrtStyle.DeepShade.WithAlpha(0.9f));
                 Ui.Fill(new Rect(p.x - 4f, p.y - 4f, 8f, 8f), col);
             }
             var mp = M(me.Pos.X, me.Pos.Y);

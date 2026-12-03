@@ -131,7 +131,7 @@ namespace Arena
             Player p;
             if (Players.TryGetValue(z.Owner, out p))
             {
-                var pillar = AddZone(ZoneKind.CaveIn, p, z.Pos, CaveInR, CaveInTime);
+                var pillar = AddZone(ZoneKind.CaveInPillar, p, z.Pos, CaveInR, CaveInTime);
                 pillar.Aim = z.Pos.X * 0.1f;  // its turn (the look)
             }
         }

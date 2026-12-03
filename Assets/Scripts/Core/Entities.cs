@@ -1951,6 +1951,7 @@ namespace Arena
         public byte SeenPhase;  // every peer, drawing only: the Phase the swing look last saw, and how long ago it changed (Game.cs; Swordsman.cs)
         public float SeenT;
         public bool Elite;
+        public bool HuntMiniBoss;  // a hunt map's miniboss (EnemyAI.cs: x HuntMiniBossSize), replicated so guests size it too
         public EnemyVariant Variant;  // a variant of its type that spawned in its place (EnemyVariants.cs; replicated)
         public byte Traits;           // an elite's traits (EliteTrait flags; Variety.cs; replicated)
         public int SquadId, SquadSlot;  // host: the squad it arrived with, and its place in it (Variety.cs)
@@ -2106,7 +2107,7 @@ namespace Arena
         public bool WeaponDmg;    // host only: its hits are the weapon's in the session recording (FromWeapon, or launched later by it: Ice Shards, hammer throws)
         public float Splash;      // host only: explosion radius on impact
         public byte CallShot;     // host only: a Soldier Calling weapon's shot, its CallingId (stuns, shoves, bursts: SoldierCallings.cs)
-        public bool Full;         // host only: a full-charge Defib shock or Railspike (SoldierCallings.cs)
+        public bool Full;         // a full-charge Defib shock or Railspike (SoldierCallings.cs; sent in Msg.Spawn, protocol 599)
         public int Hellfire;      // host only: a Calling demon's fireball with this many Hellfire cards: its burst leaves the ground burning (Callings.cs)
         public V2 FallOrigin;     // host only: a Double Barrel pellet: where it left the gun, for its damage falling off with distance (DoubleBarrel.cs)
         public bool PointBlank;   // host only: a Scattergun pellet (double damage and a shove up close)

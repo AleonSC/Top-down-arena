@@ -41,7 +41,7 @@ Then it becomes a fixture inside that room, at the room's size. Mini-bosses stay
   8+ tiles from other nodes; one shop and one Black Market node per boss cycle (`PlaceFloatingRooms`), at most 4 unclaimed. The Gatekeeper stays a floating room.
 - Claiming: `Expansion.Build(..., nodes)` makes a Combat room that encloses a shop or Black Market node a Shop or Vendor room (all boxes of a multi-box room), so spawns, gold and the shop screens work unchanged.
 - Bots build the cheapest straight hallway to the nearest unclaimed node (`BotBuildsToFloater`).
-- Look: breathing ring and mark on the arena floor, a square on the minimap and the draw screen with its name (`RoomsLook.cs`, `ExpansionUi.cs`). Preview: `EXPANDFLOAT=1` with `EXPANDVOTE=0 EXPANDDRAW=0,-1200,300,1200`.
+- Look: breathing ring and mark on the arena floor, a square on the minimap and the draw screen with its name (`RoomsLook.cs`, `ExpansionUi.cs`). Preview: `EXPANDNODE=kind:x,y[:spent]` (kind chest, relic or shrine), or `EXPANDVOTE=0 EXPANDDRAW=0,-1200,300,1200` (draw screen).
 - Nov 12 (owner): nodes and shop/Black Market rooms placed off the start room sit `Expansion.StartExtra` (6 tiles) farther out (`ConnectorFor` reaches that much farther).
 - Nov 13 (owner): `StartExtra` 10 tiles, the Gatekeeper too; nothing (node or floating room) is placed within `Expansion.StartClear` (10 tiles) of the start room, whichever room it was placed off; the map cap went from 6400 x 4000 to 8000 x 5000 so they still fit.
 - Not yet: a fixture drawn inside the claimed room (step 3).
@@ -72,7 +72,7 @@ Then it becomes a fixture inside that room, at the room's size. Mini-bosses stay
 - They are floating rooms again (`FloatingFor`, as the Gatekeeper's, sealed until a built box shares 2 tiles of wall): `PlaceFloatingRooms` places Gatekeeper, shop and Black Market rooms (at most `MaxSealed` waiting) and only chest nodes.
 - An opened shop or Black Market room draws the node's stall or pedestal in its middle (`DrawFloatingMark` -> `DrawNodeFixture`); the draw screen's legend lists Shop room / Vendor room.
 - Bots: `BotBuildsToFloater` ranks shop, Black Market, chest, Gatekeeper across nodes and sealed rooms (`ConnectorFor` for rooms).
-- Old saves with shop or Black Market nodes still load and claim as before. Preview: `EXPANDMAP=0 EXPANDFLOAT=3` (hud, you stand in the opened shop) or with `EXPANDVOTE=0 EXPANDDRAW=0,-1200,300,1200` (draw screen).
+- Old saves with shop or Black Market nodes still load and claim as before. Preview: `EXPANDVOTE=0 EXPANDDRAW=0,-1200,300,1200` (draw screen).
 
 ## Relic nodes (prototype, protocol 304)
 

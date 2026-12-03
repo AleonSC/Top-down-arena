@@ -14,7 +14,7 @@ namespace Arena
     ///   Charge: every enemy a step hits charges the next skeleton (Player.BoneCharge, replicated); BoneHitsPerSkel of them
     ///     raise one (FxKind.BoneRise). You start with none and keep at most BoneSkelMax; with that many up, hits charge nothing
     ///     until one falls.
-    ///   Skeleton Guards (MinionKind.Guard companions): health that enemy shots and bodies wear down (Stun.cs HasHealth), a
+    ///   Skeleton Guards (MinionKind.SkeletonGuard companions): health that enemy shots and bodies wear down (Stun.cs HasHealth), a
     ///     slash in reach (Minion.Wind plays it); they fall into a pile of bones (FxKind.BoneCrumble).
     ///   Ossuary Fusion: Alt (Msg.WeaponDash, WeaponAlt.BoneFuse) drags every skeleton to your cursor (BoneFuseReach at most)
     ///     and fuses them into the Bone Colossus (a Guard with Minion.Alpha > 0, drawn big from its Scale): its health is what
@@ -45,10 +45,10 @@ namespace Arena
         public static int BoneSkelMax(Player p) => BoneSkelBase + p.Stats.ExtraShots + p.Stats.BoneSkelBonus;
 
         /// One of the Bone Guard's own: a skeleton or the Colossus (Guards are only ever the Bone Guard's).
-        static bool BoneMinion(Minion m, int owner) => m.Owner == owner && m.Kind == MinionKind.Guard && m.T < 0f;
+        static bool BoneMinion(Minion m, int owner) => m.Owner == owner && m.Kind == MinionKind.SkeletonGuard && m.T < 0f;
 
         /// The Bone Colossus, on every screen (from the replicated Scale).
-        public static bool IsColossus(Minion m) => m.Kind == MinionKind.Guard && m.Scale > 1.5f;
+        public static bool IsColossus(Minion m) => m.Kind == MinionKind.SkeletonGuard && m.Scale > 1.5f;
 
         /// The player's small skeletons now (works on every screen).
         public int SkeletonsOf(Player p)
@@ -148,7 +148,7 @@ namespace Arena
         Minion RaiseSkeleton(Player p, int slot)
         {
             V2 at = p.Pos + V2.FromAngle(p.Aim + MathX.Pi + (slot % 2 == 0 ? 0.9f : -0.9f) + slot * 0.25f) * 34f;
-            var m = SpawnMinion(MinionKind.Guard, p, at, -1f, true);
+            var m = SpawnMinion(MinionKind.SkeletonGuard, p, at, -1f, true);
             m.MaxHp = m.Hp = SkelMaxHp(p);
             m.Aim = p.Aim;
             m.SentT = 0f;
@@ -170,7 +170,7 @@ namespace Arena
                 p.Combo = (byte)(p.Combo & ~7);  // back to the Sweep (the swing count stays)
             boneGone.Clear();
             foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Companion && m.Kind != MinionKind.Guard && !OtherCompanion(m))
+                if (m.Owner == p.Id && m.Companion && m.Kind != MinionKind.SkeletonGuard && !OtherCompanion(m))
                     boneGone.Add(m.Id);
             foreach (int id in boneGone)
                 Minions.Remove(id);
@@ -253,7 +253,7 @@ namespace Arena
             else if (owner.Pos.FartherThan(m.Pos, 1f))
                 m.Aim += MathX.WrapPi(owner.Aim - m.Aim) * Math.Min(1f, dt * 4f);
             foreach (var o in Minions.Values)  // the squad keeps a little apart
-                if (o != m && o.Kind == MinionKind.Guard && o.Owner == m.Owner)
+                if (o != m && o.Kind == MinionKind.SkeletonGuard && o.Owner == m.Owner)
                 {
                     V2 d = m.Pos - o.Pos;
                     float min = r + MinionRadius(o) + 2f, len = d.Length;
@@ -335,7 +335,7 @@ namespace Arena
             bool fresh = big == null;
             if (fresh)
             {
-                big = SpawnMinion(MinionKind.Guard, p, at, -1f, true);
+                big = SpawnMinion(MinionKind.SkeletonGuard, p, at, -1f, true);
                 big.Hp = big.MaxHp = 0f;
                 big.Aim = (at - p.Pos).IsZero ? p.Aim : (at - p.Pos).Angle;
                 big.SentT = 0f;  // it forms as the bones arrive

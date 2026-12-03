@@ -211,7 +211,7 @@ namespace Arena
         void DrawWin95Disk(Rect d, int slot)
         {
             float k = d.width / 200f;
-            Color plastic = new Color(0.2f, 0.21f, 0.25f), ink = new Color(0.08f, 0.08f, 0.1f);
+            Color plastic = new Color(0.2f, 0.21f, 0.25f), ink = CrtStyle.PanelShade;
             Ui.Pill(new Rect(d.x + 3f, d.y + 12f * k, d.width - 6f, d.height - 8f * k), new Color(0f, 0f, 0f, 0.4f));
             float ch = 18f * k;
             for (float y = 0f; y < d.height; y += 2f)
@@ -222,7 +222,7 @@ namespace Arena
             Ui.Fill(new Rect(d.x + 2f, d.y, d.width - ch - 2f, 2f), new Color(1f, 1f, 1f, 0.16f));
             Ui.Fill(new Rect(d.x + 44f * k, d.y, 108f * k, 52f * k), new Color(0.74f, 0.75f, 0.78f));       // the shutter
             Ui.Fill(new Rect(d.x + 116f * k, d.y, 36f * k, 52f * k), new Color(0.86f, 0.87f, 0.9f));
-            Ui.Fill(new Rect(d.x + 60f * k, d.y + 8f * k, 24f * k, 36f * k), new Color(0.06f, 0.06f, 0.08f));
+            Ui.Fill(new Rect(d.x + 60f * k, d.y + 8f * k, 24f * k, 36f * k), CrtStyle.PanelShade);
             var lb = new Rect(d.x + 14f * k, d.y + 64f * k, 172f * k, 114f * k);                              // the label
             Ui.Fill(lb, new Color(0.97f, 0.97f, 0.95f));
             Ui.Fill(new Rect(lb.x, lb.y, lb.width, 5f * k), new Color(0f, 0.5f, 0.5f));                        // a teal band, the desktop colour
@@ -248,11 +248,11 @@ namespace Arena
             for (float y = 0f; y < d.height; y += 2f)
             {
                 float w = y > d.height - ch ? d.width - (y - (d.height - ch)) : d.width;
-                Ui.Fill(new Rect(d.x, d.y + y, w, 2.5f), Color.Lerp(black, new Color(0.08f, 0.08f, 0.1f), y / d.height));
+                Ui.Fill(new Rect(d.x, d.y + y, w, 2.5f), Color.Lerp(black, CrtStyle.PanelShade, y / d.height));
             }
             Ui.Fill(new Rect(d.x + 2f, d.y, d.width - 4f, 2f), new Color(1f, 1f, 1f, 0.14f));
-            Ui.Fill(new Rect(d.x + 8f * k, d.y + 8f * k, 9f * k, 9f * k), new Color(0.04f, 0.04f, 0.06f));      // the two notches at the top
-            Ui.Fill(new Rect(d.xMax - 17f * k, d.y + 8f * k, 9f * k, 9f * k), new Color(0.04f, 0.04f, 0.06f));
+            Ui.Fill(new Rect(d.x + 8f * k, d.y + 8f * k, 9f * k, 9f * k), CrtStyle.PanelShade);      // the two notches at the top
+            Ui.Fill(new Rect(d.xMax - 17f * k, d.y + 8f * k, 9f * k, 9f * k), CrtStyle.PanelShade);
             var lb = new Rect(d.x + 14f * k, d.y + 12f * k, 172f * k, 104f * k);                                   // the label
             Ui.Fill(lb, new Color(0.93f, 0.9f, 0.82f));
             Ui.Fill(new Rect(lb.x, lb.yMax - 1f, lb.width, 1f), new Color(0f, 0f, 0f, 0.15f));
@@ -275,7 +275,7 @@ namespace Arena
         {
             float k = d.width / 200f;
             Color blue = new Color(0.12f, 0.1f, 0.62f), blueHi = new Color(0.2f, 0.18f, 0.74f), blueLo = new Color(0.08f, 0.06f, 0.46f);
-            Color black = new Color(0.03f, 0.03f, 0.06f), paper = new Color(0.78f, 0.74f, 0.68f);
+            Color black = CrtStyle.DeepShade, paper = new Color(0.78f, 0.74f, 0.68f);
             Ui.Pill(new Rect(d.x + 3f, d.y + 12f * k, d.width - 6f, d.height - 8f * k), new Color(0f, 0f, 0f, 0.4f));
             float ch = 12f * k;
             for (float y = 0f; y < d.height; y += 2f)
@@ -344,13 +344,13 @@ namespace Arena
             }
             Ui.Fill(new Rect(d.x + 2f, d.y, d.width - ch - 2f, 2f), new Color(1f, 1f, 1f, 0.24f));
             Ui.Fill(new Rect(d.x, d.y + ch, 2f, d.height - ch), new Color(1f, 1f, 1f, 0.12f));
-            Ui.Fill(new Rect(d.x + 10f * k, d.yMax - 24f * k, 14f * k, 14f * k), new Color(0.04f, 0.05f, 0.09f));   // hub hole
-            Ui.Fill(new Rect(d.xMax - 26f * k, d.yMax - 26f * k, 16f * k, 16f * k), new Color(0.04f, 0.05f, 0.09f)); // write-protect hole
-            Ui.Fill(new Rect(d.xMax - 24f * k, d.yMax - 24f * k, 6f * k, 12f * k), new Color(0.91f, 0.93f, 0.97f));
+            Ui.Fill(new Rect(d.x + 10f * k, d.yMax - 24f * k, 14f * k, 14f * k), CrtStyle.PanelShade);   // hub hole
+            Ui.Fill(new Rect(d.xMax - 26f * k, d.yMax - 26f * k, 16f * k, 16f * k), CrtStyle.PanelShade); // write-protect hole
+            Ui.Fill(new Rect(d.xMax - 24f * k, d.yMax - 24f * k, 6f * k, 12f * k), CrtStyle.BrightText);
 
             var sh = new Rect(d.x + 46f * k, d.y, 108f * k, 60f * k);   // the shutter: four lit columns, the slot, two grooves
             float[] cw = { 0.2f, 0.35f, 0.3f, 0.15f };
-            Color[] cc = { new Color(0.56f, 0.6f, 0.71f), new Color(0.89f, 0.91f, 0.96f), new Color(0.7f, 0.74f, 0.84f), new Color(0.5f, 0.54f, 0.65f) };
+            Color[] cc = { new Color(0.56f, 0.6f, 0.71f), CrtStyle.BrightText, new Color(0.7f, 0.74f, 0.84f), new Color(0.5f, 0.54f, 0.65f) };
             float sx = sh.x;
             for (int i = 0; i < 4; i++)
             {
@@ -360,7 +360,7 @@ namespace Arena
             Ui.Fill(new Rect(sh.x, sh.yMax - 2f, sh.width, 2f), new Color(0f, 0f, 0f, 0.3f));
             Ui.Fill(new Rect(sh.x + 12f * k, sh.y + 22f * k, 36f * k, 3f * k), new Color(0.16f, 0.2f, 0.31f, 0.3f));
             Ui.Fill(new Rect(sh.x + 12f * k, sh.y + 30f * k, 36f * k, 3f * k), new Color(0.16f, 0.2f, 0.31f, 0.3f));
-            Ui.Pill(new Rect(sh.xMax - 38f * k, sh.y + 9f * k, 24f * k, 38f * k), new Color(0.04f, 0.055f, 0.1f));
+            Ui.Pill(new Rect(sh.xMax - 38f * k, sh.y + 9f * k, 24f * k, 38f * k), CrtStyle.PanelShade);
 
             var lb = new Rect(d.x + 16f * k, d.y + 70f * k, 168f * k, 110f * k);   // the label
             Ui.Fill(lb, new Color(0.96f, 0.94f, 0.88f));
@@ -368,7 +368,7 @@ namespace Arena
                 Ui.Fill(new Rect(lb.x, lb.y + 17f * k + j * 19f * k, lb.width, 1f), new Color(0.31f, 0.43f, 0.75f, 0.2f));
             Ui.Fill(new Rect(lb.x, lb.y, lb.width, 17f * k), tier);
             int slot = Mathf.Max(0, whoList.IndexOf(p));
-            Ui.Label(new Rect(lb.x + 8f * k, lb.y, 80f * k, 17f * k), "SLOT " + (slot + 1), Mathf.Max(8, Mathf.RoundToInt(10f * k)), new Color(0.04f, 0.055f, 0.12f, 0.85f), TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(lb.x + 8f * k, lb.y, 80f * k, 17f * k), "SLOT " + (slot + 1), Mathf.Max(8, Mathf.RoundToInt(10f * k)), CrtStyle.PanelShade.WithAlpha(0.85f), TextAnchor.MiddleLeft, true);
             var ink = new Color(0.1f, 0.14f, 0.28f);
             string name = p.Name;
             int size = Mathf.RoundToInt(23f * k);
@@ -394,7 +394,7 @@ namespace Arena
         void DrawWhoEditor(Rect r)
         {
             DkPanel(r);
-            Ui.Label(new Rect(r.x + 16f, r.y + 8f, r.width - 32f, 24f), whoEdit == "new" ? "New profile name" : "New name", 14, Ui.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(r.x + 16f, r.y + 8f, r.width - 32f, 24f), whoEdit == "new" ? "New profile name" : "New name", 14, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             var field = new Rect(r.x + 16f, r.y + 34f, r.width - 32f, 36f);
             GUI.SetNextControlName("who_name");
             whoName = DkField(field, whoName, ProfileStore.MaxNameLength);
@@ -408,12 +408,12 @@ namespace Arena
                 Event.current.Use();
             bool canCancel = whoList.Count > 0;
             float bw = 100f, bx = r.xMax - 16f - bw;
-            if ((DkKey(new Rect(bx, r.y + 76f, bw, 32f), "Save", Ui.Primary, true, 15) || enter))
+            if ((DkKey(new Rect(bx, r.y + 76f, bw, 32f), "Save", true, 15) || enter))
                 WhoCommitEdit();
-            if (canCancel && DkKey(new Rect(bx - bw - 8f, r.y + 76f, bw, 32f), "Cancel", Ui.Primary, false, 15))
+            if (canCancel && DkKey(new Rect(bx - bw - 8f, r.y + 76f, bw, 32f), "Cancel", false, 15))
                 CancelWhoEdit();
             if (whoError.Length > 0)
-                Ui.Label(new Rect(r.x + 16f, r.y + 76f, bx - bw - r.x - 40f, 32f), whoError, 13, Ui.Warn, TextAnchor.MiddleLeft, false, true);
+                Ui.Label(new Rect(r.x + 16f, r.y + 76f, bx - bw - r.x - 40f, 32f), whoError, 13, CrtStyle.Warn, TextAnchor.MiddleLeft, false, true);
         }
     }
 }

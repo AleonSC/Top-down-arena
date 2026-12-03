@@ -53,14 +53,14 @@ static partial class Program
         g.GrantUpgrade(2, U("Echo"));
         var foe = dummy(home + new V2(90f, 30f));
         drive(13f);
-        var echo = g.Minions.Values.FirstOrDefault(m => m.Owner == 2 && m.Kind == MinionKind.EclipseEcho);
-        var cecho = s[1].Game.Minions.Values.FirstOrDefault(m => m.Owner == 2 && m.Kind == MinionKind.EclipseEcho);
+        var echo = g.Minions.Values.FirstOrDefault(m => m.Owner == 2 && m.Kind == MinionKind.Echo);
+        var cecho = s[1].Game.Minions.Values.FirstOrDefault(m => m.Owner == 2 && m.Kind == MinionKind.Echo);
         float stomped = foe.MaxHp - foe.Hp;
         Console.WriteLine("  echo: {0} px from the friend; the enemy took {1:0.0} in 13 s (the stomp {2:0.0}); the next echo on their game: {3}",
             echo != null ? echo.Pos.DistanceTo(home) : -1f, stomped, Game.EchoStomp * hp.Stats.DmgMult, cecho != null ? cecho.LinkTo : -1);
         Check(echo != null && echo.Pos.DistanceTo(home) < Game.EchoFollow + 10f && Math.Abs(stomped - Game.EchoStomp * hp.Stats.DmgMult) < 1f && cecho != null && cecho.LinkTo == 1,
             "Echo: a little eclipse follows you and casts its echoes in turn, the Colossus's stomp first");
-        foreach (var m in g.Minions.Values.Where(m => m.Kind == MinionKind.EclipseEcho).ToList()) g.Minions.Remove(m.Id);
+        foreach (var m in g.Minions.Values.Where(m => m.Kind == MinionKind.Echo).ToList()) g.Minions.Remove(m.Id);
         hp.Taken.Remove(U("Echo"));
         g.GrantUpgrade(2, U("Vitality"));
         reset();

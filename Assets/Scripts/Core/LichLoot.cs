@@ -23,11 +23,11 @@ namespace Arena
         {
             int have = 0;
             foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.WailSpirit)
+                if (m.Owner == p.Id && m.Kind == MinionKind.WailingSpirit)
                     have++;
             if (have >= WailMax(p.Stats.WailingSpirits))
                 return;
-            var s = SpawnMinion(MinionKind.WailSpirit, p, dead.Pos, -1f, true);
+            var s = SpawnMinion(MinionKind.WailingSpirit, p, dead.Pos, -1f, true);
             s.Ang = (dead.Pos - p.Pos).Angle;
             BroadcastFx(FxKind.Ring, dead.Pos, s.Def.Color, 18f, 0.3f, Sfx.None);
         }
@@ -40,7 +40,7 @@ namespace Arena
                 return;
             Minion pick = null;
             foreach (var m in Minions.Values)
-                if (m.Owner == p.Id && m.Kind == MinionKind.WailSpirit && !m.Sent
+                if (m.Owner == p.Id && m.Kind == MinionKind.WailingSpirit && !m.Sent
                     && (pick == null || m.Pos.DistanceSq(e.Pos) < pick.Pos.DistanceSq(e.Pos)))
                     pick = m;
             if (pick == null)
@@ -152,7 +152,7 @@ namespace Arena
             Zone oldest = null;
             int have = 0;
             foreach (var z in Zones.Values)
-                if (z.Owner == p.Id && z.Kind == ZoneKind.GraveHands && z.T > 0f)
+                if (z.Owner == p.Id && z.Kind == ZoneKind.Grave && z.T > 0f)
                 {
                     have++;
                     if (oldest == null || z.Id < oldest.Id)
@@ -160,7 +160,7 @@ namespace Arena
                 }
             if (have >= GraveCap && oldest != null)
                 oldest.T = 0f;
-            var g = AddZone(ZoneKind.GraveHands, p, dead.Pos, GraveR, GraveTime);
+            var g = AddZone(ZoneKind.Grave, p, dead.Pos, GraveR, GraveTime);
             g.Aim = (float)rng.NextDouble() * 0.5f - 0.25f;  // its headstone's lean (the look)
         }
 

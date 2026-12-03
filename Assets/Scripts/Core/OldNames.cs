@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Code names renamed to match the game's names (Docs/Glossary.md): profiles, run saves and wave files written
+    /// Code names renamed to match the game's names (Docs/Glossary.md): profiles and run saves written
     /// before still load. Each maps an old enum name to the current one; anything else passes through.
     public static class OldNames
     {
@@ -17,7 +17,7 @@ namespace Arena
             { "Grenade", "Airstrike" }, { "Nova", "Starburst" },  // (the Cluster Grenade became Airstrike)
             { "BattleFury", "CaltropRun" }, { "CaughtSteel", "CaltropRun" }, { "BladeTempest", "Drawbridge" }, { "Lunge", "Gauntlet" }, { "Whirlwind", "BladedDive" },
             { "IronBody", "CeremonialArmor" }, { "ArcaneAegis", "Aeroaegis" }, { "Sanctify", "LumenWard" }, { "GuardianSpirit", "ForcePact" },
-            { "BulletStorm", "DeployableTurret" }, { "ArtilleryAssault", "DeployableTurret" }, { "BloodBoil", "ArterialSpray" }, { "BloodRite", "VeinTithe" }, { "CrimsonPact", "BloodWall" },
+            { "BulletStorm", "DeployableTurret" }, { "ArtilleryAssault", "DeployableTurret" }, { "BloodRite", "VeinTithe" }, { "CrimsonPact", "BloodWall" },
             { "KineticWall", "GaleWall" }, { "FrenzyPact", "BloodDebt" }, { "HemoNova", "VeinRush" }, { "SiphonField", "BloodFreeze" }, { "CrimsonApotheosis", "CrimsonHarvest" },
         };
 
@@ -45,10 +45,13 @@ namespace Arena
             return Enemies.TryGetValue(head, out now) ? now + (colon < 0 ? "" : name.Substring(colon)) : name;
         }
 
-        /// An AbilityId name as it is called now.
+        /// An AbilityId name as it is called now. A name that is a current id stays as it is (an old name reused by
+        /// a new ability, such as Blood Boil, the DPS Hemomancer's ultimate since Arterial Spray took the old one's place).
         public static string Ability(string name)
         {
             string now;
+            if (System.Enum.IsDefined(typeof(AbilityId), name))
+                return name;
             return Abilities.TryGetValue(name, out now) ? now : name;
         }
     }

@@ -469,7 +469,7 @@ namespace Arena
                     cls = Defs.KitName(p.Kit).ToUpperInvariant();  // (too long for the column: the class alone, not a cut-off "ELEMENTALIST TA…")
                 Ui.Label(new Rect(x + WcColName, row.y + 27f, nw, 14f), LobbyKit.Truncate(cls, 9, nw), 9, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
             }
-            DrawNums(row, line.Kills, line.Damage, line.Taken, Color.white, line.Taken <= 0.5f ? Ui.Good : Color.white);
+            DrawNums(row, line.Kills, line.Damage, line.Taken, Color.white, line.Taken <= 0.5f ? CrtStyle.Good : Color.white);
 
             // The status chip (Docs/RoundFlow.md step 2): what they're doing in the break, at the row's right end; the awards stop short of it.
             var st = game.State == MatchState.Intermission ? p.Break : BreakStatus.None;
@@ -512,9 +512,9 @@ namespace Arena
             }
             else if (p.Ready)
             {
-                Ui.Fill(dot, Ui.Good.WithAlpha(0.12f));
-                CrtKit.Frame(dot, 2f, Ui.Good);
-                Ui.Label(dot, "✓", 15, Ui.Good, TextAnchor.MiddleCenter, true);
+                Ui.Fill(dot, CrtStyle.Good.WithAlpha(0.12f));
+                CrtKit.Frame(dot, 2f, CrtStyle.Good);
+                Ui.Label(dot, "✓", 15, CrtStyle.Good, TextAnchor.MiddleCenter, true);
             }
             else
                 CrtKit.Dashed(dot, 2f, CrtStyle.Dim);
@@ -670,7 +670,7 @@ namespace Arena
 
             // Auto-ready: the Settings switch (lamp, ON / OFF), remembered between runs; its label takes the click too.
             bool on = AutoReadyPref;
-            bool flip = side > 0f && DkKey(new Rect(r.x, r.y + 7f, 86f, 34f), on ? "ON" : "OFF", false, FxCalm, size: 18, accent: on ? ink : CrtStyle.Dim, lamp: true, lampLit: on);
+            bool flip = side > 0f && DkToggle(new Rect(r.x, r.y + 7f, 86f, 34f), on, FxCalm, CrtKit.Sz(18), accent: ink);
             var lab = new Rect(r.x + 98f, r.y + 4f, 170f, 40f);
             if (side > 0f)
             {

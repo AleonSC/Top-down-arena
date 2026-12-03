@@ -257,7 +257,7 @@ static partial class Program
             Cast(1, AbilityId.GuardiansOath, me.Pos);
             stepFrom.SetValue(g, null);
             Run(s, dt, 2f, null, () => Clear());
-            var ward = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.OathWard);
+            var ward = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.WardOfLight);
             Console.WriteLine("  oath ({0}): ally {1:0} px from home, knight {2:0} px, ward at ({3:0},{4:0})", downedAlly ? "downed" : "alive", dp.Pos.DistanceTo(home), me.Pos.DistanceTo(home), ward?.Pos.X ?? -1f, ward?.Pos.Y ?? -1f);
             Check(dp.Pos.DistanceTo(home) < 70f && me.Pos.DistanceTo(home) < 30f, "Guardian's Oath hauls " + (downedAlly ? "a downed" : "a living") + " ally back to where the Knight cast from");
             Check(ward != null && ward.DamageCut >= 0.49f && ward.ExtraRevive > 0f && ward.Pos.DistanceTo(dp.Pos) < ward.Radius && ward.Pos.DistanceTo(home) < 30f,

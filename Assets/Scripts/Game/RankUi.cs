@@ -37,7 +37,7 @@ namespace Arena
             CrtUi.Title(new Rect(bx + bw - 200f, r.y + 6f, 200f, 24f), info.Into.ToString("N0") + " / " + info.Need.ToString("N0") + " XP", 21, Color.white, TextAnchor.MiddleRight, true);
             var track = new Rect(bx, r.y + 33f, bw, 10f);  // the XP bar: a dark track, a lit phosphor fill with a bright end cap
             Ui.Fill(new Rect(track.x - 1f, track.y - 1f, track.width + 2f, track.height + 2f), new Color(1f, 1f, 1f, 0.07f));
-            Ui.Fill(track, new Color(0.02f, 0.04f, 0.08f, 0.95f));
+            Ui.Fill(track, CrtStyle.StatTrack.WithAlpha(0.95f));
             var fill = new Rect(track.x, track.y, Mathf.Max(2f, track.width * Mathf.Clamp01(info.Fraction)), track.height);
             if (!fxReduced)
                 Ui.Glow(fill, col, 0.06f);
@@ -164,7 +164,7 @@ namespace Arena
             RankLook.Draw(new Rect(left.x + 26f + (112f - bs) / 2f, left.y + 40f + (112f - bs) / 2f, bs, bs), info.Rank);
             DkTitle(new Rect(left.x + 156f, left.y + 40f, 380f, 36f), nameText, 28, Color.Lerp(col, Color.white, 0.4f), TextAnchor.MiddleLeft);
             Ui.Label(new Rect(left.x + 156f, left.y + 78f, 320f, 22f), Rank.Title(info.Rank) + "  ·  Rank " + info.Rank, 16, col, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(left.xMax - 226f, left.y + 78f, 200f, 22f), info.Into.ToString("N0") + " / " + info.Need.ToString("N0") + " XP", 14, Ui.Text, TextAnchor.MiddleRight, true);
+            Ui.Label(new Rect(left.xMax - 226f, left.y + 78f, 200f, 22f), info.Into.ToString("N0") + " / " + info.Need.ToString("N0") + " XP", 14, CrtStyle.Text, TextAnchor.MiddleRight, true);
             Ui.Bar(new Rect(left.x + 156f, left.y + 112f, left.width - 182f, 20f), info.Fraction, col);
             if (up && since > 0f && since < 0.5f)  // a flash across the bar as the rank turns over
                 Ui.Fill(new Rect(left.x + 156f, left.y + 112f, left.width - 182f, 20f), new Color(1f, 1f, 1f, 0.5f * (1f - since / 0.5f)));
@@ -187,8 +187,8 @@ namespace Arena
                         Ui.Pill(rr, CrtStyle.Gold.WithAlpha(0.12f));
                     else if (kind == 2)
                         Ui.Pill(rr, new Color(0.7f, 0.45f, 1f, 0.12f));
-                    Ui.Label(new Rect(rr.x + 14f, rr.y, 230f, rr.height), row[0], kind == 3 ? 18 : 15, kind == 3 ? CrtStyle.Gold : kind == 1 ? Ui.Muted : Ui.Text, TextAnchor.MiddleLeft, true);
-                    Ui.Label(new Rect(rr.x + 230f, rr.y, rr.width - 360f, rr.height), row[1], 12, kind == 2 ? new Color(0.78f, 0.65f, 1f) : Ui.Muted, TextAnchor.MiddleLeft);
+                    Ui.Label(new Rect(rr.x + 14f, rr.y, 230f, rr.height), row[0], kind == 3 ? 18 : 15, kind == 3 ? CrtStyle.Gold : kind == 1 ? CrtStyle.Muted : CrtStyle.Text, TextAnchor.MiddleLeft, true);
+                    Ui.Label(new Rect(rr.x + 230f, rr.y, rr.width - 360f, rr.height), row[1], 12, kind == 2 ? new Color(0.78f, 0.65f, 1f) : CrtStyle.Muted, TextAnchor.MiddleLeft);
                     Ui.Label(new Rect(rr.xMax - 150f, rr.y, 136f, rr.height), row[2], kind == 3 ? 20 : 16, kind == 3 ? CrtStyle.Gold : kind == 2 ? new Color(0.78f, 0.65f, 1f) : Color.white, TextAnchor.MiddleRight, true);
                 });
             }
@@ -231,21 +231,21 @@ namespace Arena
             bool got = earned && up;  // shown once the bar has crossed
             DlHeading(rw.x + 16f, rw.y + 12f, rw.width - 32f, earned ? (got ? "NEW REWARD" : "REWARD AT RANK " + shown.Rank) : "NEXT REWARD");
             if (shown == null)
-                Ui.Label(new Rect(rw.x + 22f, rw.y + 60f, rw.width - 44f, 40f), "You've earned every reward.", 15, Ui.Text, TextAnchor.UpperLeft, true, true);
+                Ui.Label(new Rect(rw.x + 22f, rw.y + 60f, rw.width - 44f, 40f), "You've earned every reward.", 15, CrtStyle.Text, TextAnchor.UpperLeft, true, true);
             else
             {
                 DrawRewardPreview(new Rect(rw.x + 22f, rw.y + 38f, rw.width - 44f, 110f), shown, now, !(earned && got));
-                DkTitle(new Rect(rw.x + 22f, rw.y + 154f, rw.width - 44f, 32f), shown.Name, 22, earned && got ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleCenter);
+                DkTitle(new Rect(rw.x + 22f, rw.y + 154f, rw.width - 44f, 32f), shown.Name, 22, earned && got ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleCenter);
                 string line = earned && got ? shown.Kind + ". Equip it from your name chip on the main menu."
                     : shown.Kind + "  ·  rank " + shown.Rank + "  ·  " + Mathf.Max(0L, Rank.XpAt(shown.Rank) - (g.Before + (long)(g.Award.Total * Ease(k)))).ToString("N0") + " XP to go";
-                Ui.Label(new Rect(rw.x + 22f, rw.y + 188f, rw.width - 44f, 36f), line, 12, Ui.Muted, TextAnchor.UpperCenter, false, true);
+                Ui.Label(new Rect(rw.x + 22f, rw.y + 188f, rw.width - 44f, 36f), line, 12, CrtStyle.Muted, TextAnchor.UpperCenter, false, true);
             }
         }
 
         /// A picture of a reward in a box: a frame's rim round the figure, a trail behind it, a background, or a title in words.
         void DrawRewardPreview(Rect b, LadderRow row, float t, bool dim)
         {
-            Ui.Pill(b, new Color(0.04f, 0.05f, 0.09f, 0.55f));
+            Ui.Pill(b, CrtStyle.PanelShade.WithAlpha(0.55f));
             if (row.Cosmetic == null)
             {
                 int rk = row.Rank;
@@ -261,7 +261,7 @@ namespace Arena
             else if (row.Cosmetic.Kind == CosmeticKind.CardBackground)
             {
                 var card = new Rect(b.x + 10f, b.y + b.height / 2f - 30f, b.width - 20f, 60f);
-                DkBox(card, Ui.Accent, 0.6f);
+                DkBox(card, CrtStyle.Corner, 0.6f);
                 DrawCardBackground(card, Rank.CardBgIndex(row.Cosmetic.Id), t);
                 Ui.Label(new Rect(card.x + 12f, card.y, card.width - 24f, card.height), nameText, 18, Color.white, TextAnchor.MiddleLeft, true);
             }
@@ -296,8 +296,8 @@ namespace Arena
             }
             if (dim)
             {
-                Ui.Fill(b, new Color(0.02f, 0.03f, 0.06f, 0.55f));
-                Ui.Icon(new Rect(b.center.x - 14f, b.center.y - 14f, 28f, 28f), PixelArt.Get("ui_lock"), Ui.Muted);
+                Ui.Fill(b, CrtStyle.DeepShade.WithAlpha(0.55f));
+                Ui.Icon(new Rect(b.center.x - 14f, b.center.y - 14f, 28f, 28f), PixelArt.Get("ui_lock"), CrtStyle.Muted);
             }
         }
 
@@ -342,7 +342,7 @@ namespace Arena
             if (mine)
             {
                 var info = Rank.Of(Profile.Current.Xp);
-                TipAdd(info.Into.ToString("N0") + " / " + info.Need.ToString("N0") + " XP to rank " + (rank + 1), 12, Ui.Text);
+                TipAdd(info.Into.ToString("N0") + " / " + info.Need.ToString("N0") + " XP to rank " + (rank + 1), 12, CrtStyle.Text);
             }
         }
 

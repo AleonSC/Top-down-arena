@@ -180,7 +180,7 @@ namespace Arena
                 y += PartySlotH + PartyGap;
             }
             if (session.Status.Length > 0)
-                Ui.Label(new Rect(lx, y - 4f, lw, LobbySetupY - 6f - (y - 4f)), session.Status, 12, Ui.Warn, TextAnchor.LowerLeft, false, true);
+                Ui.Label(new Rect(lx, y - 4f, lw, LobbySetupY - 6f - (y - 4f)), session.Status, 12, CrtStyle.Warn, TextAnchor.LowerLeft, false, true);
 
             // --- Right: the tab keys, then your loadout.
             var body = LobbyBodyRect;
@@ -538,13 +538,13 @@ namespace Arena
             if (mine)
             {
                 gx -= youW;
-                LobbyTag(new Rect(gx, r.y + 9f, youW, tagH), "YOU", CrtStyle.TagYou, CrtStyle.PaleText);
+                DkTag(new Rect(gx, r.y + 9f, youW, tagH), "YOU", CrtStyle.TagYou, CrtStyle.PaleText, null);
                 gx -= 6f;
             }
             if (e.Id == 1)
             {
                 gx -= hostW;
-                LobbyTag(new Rect(gx, r.y + 9f, hostW, tagH), "HOST", CrtStyle.TagHost, CrtStyle.TagHostText);
+                DkTag(new Rect(gx, r.y + 9f, hostW, tagH), "HOST", CrtStyle.TagHost, CrtStyle.TagHostText, null);
             }
             DrawOneLine(new Rect(tx, r.y + 30f, r.xMax - tx - 9f - e.PerkIds.Length * 19f, 20f), Defs.KitName(e.Kit) + " " + Defs.Get(e.Role).Name, 14, 10, Color.Lerp(color, Color.white, 0.15f), true);
             DrawOneLine(new Rect(tx, r.y + 52f, r.xMax - tx - 84f, 16f),
@@ -570,20 +570,9 @@ namespace Arena
             var ready = new Rect(r.xMax - 9f - rw, r.yMax - 7f - tagH, rw, tagH);
             if (e.Ready)
                 Ui.Pill(new Rect(ready.x - 3f, ready.y - 3f, ready.width + 6f, ready.height + 6f), CrtStyle.ReadyGlow.WithAlpha(0.18f + (fxReduced ? 0f : 0.1f * Mathf.Sin(t * 4f))));
-            LobbyTag(ready, rt, e.Ready ? CrtStyle.TagReady : CrtStyle.TagWait.WithAlpha(0.75f), e.Ready ? CrtStyle.TagReadyText : CrtStyle.TagWaitText,
+            DkTag(ready, rt, e.Ready ? CrtStyle.TagReady : CrtStyle.TagWait.WithAlpha(0.75f), e.Ready ? CrtStyle.TagReadyText : CrtStyle.TagWaitText,
                 e.Ready ? CrtStyle.TagReadyRim : CrtStyle.TagWaitRim);
         }
-
-        /// A party card's small tag (10 px bold caps on a flat fill, with an optional 1 px rim).
-        static void LobbyTag(Rect r, string text, Color fill, Color ink, Color? rim = null)
-        {
-            Ui.Fill(r, fill);
-            if (rim.HasValue)
-                CrtKit.Frame(r, 1f, rim.Value);
-            LobbyLabel(r, text, ink);
-        }
-
-        static void LobbyLabel(Rect r, string text, Color ink) => Ui.Label(new Rect(r.x, r.y, r.width, r.height), text, 10, ink, TextAnchor.MiddleCenter, true);
 
         /// A bot's keys on its party card (the host's): its style and skill (click to change), a new random loadout, and remove.
         void DrawBotButtons(Rect r, PartyBots.PartyBot bot)
@@ -1692,7 +1681,7 @@ namespace Arena
                 Ui.RectEdge(th, 1.5f, Color.white);
             }
             var roleKey = new Rect(panel.xMax - 52f, panel.y + 6f, 44f, panel.height - 12f);
-            if (DkKey(roleKey, "ROLE", roleColor, showcaseHue < 0f, 10))
+            if (DkTintKey(roleKey, "ROLE", roleColor, showcaseHue < 0f, 10))
                 SetShowcaseHue(-1f);
         }
 
@@ -1749,7 +1738,7 @@ namespace Arena
             // The main menu's program keys (DeskMenu.cs), inside their slant: Ready green and lit once you are, Start gold once
             // everyone is and dim until then.
             if (DlProgramKey(lobbyActHover, 0, new Rect(readyRect.x + 14f, readyRect.y, readyRect.width - 28f, readyRect.height), 13, ready ? "READY!" : "READY?",
-                    ready ? "Click again to change your loadout" : "Click once your loadout is set", null, ready ? Ui.Good : (Color?)null, ready ? 1f : 0f, 1f, true))
+                    ready ? "Click again to change your loadout" : "Click once your loadout is set", null, ready ? CrtStyle.Good : (Color?)null, ready ? 1f : 0f, 1f, true))
                 session.RequestReady(!ready);
             int waiting = 0;  // other players who aren't ready yet
             foreach (var e in session.Lobby.Values)

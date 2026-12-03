@@ -661,7 +661,7 @@ static partial class Program
         Test("challenges", "challenge rooms: a portal every five waves, the five challenges, the altar's prize, failing safely", () => ChallengesTest(Dt)),
         Test("bossgate", "the boss gate (BossGate.cs): opens before the boss, holds the wave until everyone stands in it, bots walk in", () => BossGateTest(Dt)),
         Test("quick", "Quick Play (QuickPlay.cs): the default mode, ten faction waves, a random boss after wave 10, its records, endless", () => QuickPlayTest(Dt), () => QuickBuildTest(Dt), () => TutorialTest(Dt), () => QuickBossHpReport()),
-        Test("bossschedule", "boss schedules (BossSchedule.cs): the Campaign's and a hunt's match the old formulas", () => BossScheduleTest()),
+        Test("bossschedule", "boss schedules (BossSchedule.cs): the Campaign's and a hunt's match the old formulas, BossesBefore, OldNames", () => BossScheduleTest()),
         Test("huntmap", "the hunt map (HuntMap.cs): rows and lanes, links that never cross, node types, walking and restoring it; played over the network: the lobby switch, the vote, Elite waves", () => HuntMapTest(), () => HuntMapNetTest(Dt)),
         Test("huntsave", "a Boss Hunt saves once, at its step-10 checkpoint; Continue picks it up there (HuntMapGame.cs, SaveData.cs): the text, the lobby, the resumed map and build, the save going when the hunt ends", () => { }, () => HuntSaveTest(Dt)),
         Test("recycle", "enemy recycling (Recycling.cs): a straggler far from every player comes back in near the party", () => RecyclingTest(Dt)),

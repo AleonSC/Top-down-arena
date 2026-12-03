@@ -19,7 +19,7 @@ namespace Arena
         static readonly Color LagAccent = new Color(0.35f, 0.85f, 1f);
         static readonly Color LagFrameCol = new Color(1f, 0.85f, 0.3f);
         static readonly Color LagGapCol = new Color(0.55f, 0.6f, 0.85f);
-        static readonly Color LagStallCol = new Color(1f, 0.38f, 0.38f);
+        static readonly Color LagStallCol = CrtStyle.StatDamage;
         static readonly Color LagPoorCol = new Color(1f, 0.45f, 0.45f);
 
         void LoadLagChart()
@@ -66,7 +66,7 @@ namespace Arena
             return game.Players.TryGetValue(id, out p) ? p.Name : "#" + id;
         }
 
-        static Color LagQualityColor(LagQuality q) => q == LagQuality.Good ? Ui.Good : q == LagQuality.Ok ? Ui.Warn : LagPoorCol;
+        static Color LagQualityColor(LagQuality q) => q == LagQuality.Good ? CrtStyle.Good : q == LagQuality.Ok ? CrtStyle.Warn : LagPoorCol;
 
         static string Ms(float v) => float.IsNaN(v) ? "-" : Mathf.RoundToInt(v).ToString();
 
@@ -109,7 +109,7 @@ namespace Arena
             Ui.Label(new Rect(r.x + 56f, r.y + 6f, 120f, 16f), LagStats.QualityName(q) + "  " + LagHeadline(host), 11, qc, TextAnchor.MiddleLeft, true);
             bool copied = Time.unscaledTime - lagCopiedAt < 2f;
             Ui.Label(new Rect(r.x + 12f, r.y + 6f, r.width - 24f, 16f), copied ? "Summary copied" : "F5  ·  Shift+F5 freeze  ·  Ctrl+F5 copy", 9,
-                copied ? Ui.Good : Ui.Muted, TextAnchor.MiddleRight, copied);
+                copied ? CrtStyle.Good : CrtStyle.Muted, TextAnchor.MiddleRight, copied);
 
             var plot = new Rect(r.x + 34f, r.y + 28f, r.width - 46f, 92f);
             DrawLagPlot(plot, host);
@@ -135,14 +135,14 @@ namespace Arena
             string stalls = host ? "" : lag.Stalls + (lag.Stalls > 0 ? " (worst " + Ms(lag.WorstGapMs) + " ms)" : "") + "  ·  ";
             float fpsNow = lag.RecentFps;
             LagRow(x, y, w, host ? "Frames" : "Stalls", stalls + "FPS " + (float.IsNaN(fpsNow) ? "-" : Mathf.RoundToInt(fpsNow).ToString())
-                + "  ·  1% low " + Mathf.RoundToInt(lag.FpsLow1), !host && lag.Stalls > 0 ? Ui.Warn : (Color?)null);
+                + "  ·  1% low " + Mathf.RoundToInt(lag.FpsLow1), !host && lag.Stalls > 0 ? CrtStyle.Warn : (Color?)null);
             y += 16f;
             string snap = host ? "" : "  ·  snapshot " + (lag.LastSnapBytes / 1024f).ToString("0.0") + " KB";
             LagRow(x, y, w, "Data", "in " + Kb(lag.RecentKbIn) + "  ·  out " + Kb(lag.RecentKbOut) + snap, null);
             y += 16f;
             if (rows == 4)
             {
-                Ui.Label(new Rect(x, y, 52f, 16f), "Players", 10, Ui.Muted);
+                Ui.Label(new Rect(x, y, 52f, 16f), "Players", 10, CrtStyle.Muted);
                 float px = x + 52f;
                 foreach (var p in game.Players.Values)
                 {
@@ -162,15 +162,15 @@ namespace Arena
 
         static void LagRow(float x, float y, float w, string head, string text, Color? c)
         {
-            Ui.Label(new Rect(x, y, 52f, 16f), head, 10, Ui.Muted);
-            Ui.Label(new Rect(x + 52f, y, w - 52f, 16f), text, 10, c ?? Ui.Text);
+            Ui.Label(new Rect(x, y, 52f, 16f), head, 10, CrtStyle.Muted);
+            Ui.Label(new Rect(x + 52f, y, w - 52f, 16f), text, 10, c ?? CrtStyle.Text);
         }
 
         static void LagLegend(ref float x, float y, Color c, string text)
         {
             Ui.Fill(new Rect(x, y + 6f, 10f, 3f), c);
             float tw = 6f * text.Length + 8f;
-            Ui.Label(new Rect(x + 13f, y, tw, 14f), text, 9, Ui.Muted);
+            Ui.Label(new Rect(x + 13f, y, tw, 14f), text, 9, CrtStyle.Muted);
             x += 13f + tw + 4f;
         }
 
@@ -199,11 +199,11 @@ namespace Arena
             for (float g = 50f; g < ymax; g += g < 150f ? 50f : 100f)
             {
                 bool stall = Mathf.Abs(g - LagStats.StallMs) < 0.5f && !host;
-                Ui.Fill(new Rect(plot.x, Mathf.Round(Y(g)), plot.width, 1f), stall ? new Color(1f, 0.38f, 0.38f, 0.35f) : new Color(1f, 1f, 1f, 0.07f));
+                Ui.Fill(new Rect(plot.x, Mathf.Round(Y(g)), plot.width, 1f), stall ? CrtStyle.StatDamage.WithAlpha(0.35f) : new Color(1f, 1f, 1f, 0.07f));
                 if (g <= 150f || g % 200f == 0f)
-                    Ui.Label(new Rect(plot.x - 28f, Y(g) - 7f, 25f, 14f), g.ToString("0"), 8, stall ? LagStallCol : Ui.Muted, TextAnchor.MiddleRight);
+                    Ui.Label(new Rect(plot.x - 28f, Y(g) - 7f, 25f, 14f), g.ToString("0"), 8, stall ? LagStallCol : CrtStyle.Muted, TextAnchor.MiddleRight);
             }
-            Ui.Label(new Rect(plot.x - 28f, plot.y - 2f, 25f, 12f), "ms", 8, Ui.Muted, TextAnchor.MiddleRight);
+            Ui.Label(new Rect(plot.x - 28f, plot.y - 2f, 25f, 12f), "ms", 8, CrtStyle.Muted, TextAnchor.MiddleRight);
 
             // Snapshot gaps as bars (guests): faint when normal, red when a stall.
             if (!host)
@@ -214,7 +214,7 @@ namespace Arena
                         continue;
                     bool stall = g > LagStats.StallMs;
                     float y0 = Y(g);
-                    Ui.Fill(new Rect(X(i), y0, Mathf.Max(1f, colW - 0.5f), plot.yMax - y0), stall ? new Color(1f, 0.38f, 0.38f, 0.8f) : LagGapCol.WithAlpha(0.16f));
+                    Ui.Fill(new Rect(X(i), y0, Mathf.Max(1f, colW - 0.5f), plot.yMax - y0), stall ? CrtStyle.StatDamage.WithAlpha(0.8f) : LagGapCol.WithAlpha(0.16f));
                     if (g > ymax)
                         Ui.Label(new Rect(X(i) - 30f, plot.y + 13f, 28f, 12f), Mathf.RoundToInt(g).ToString(), 8, LagStallCol, TextAnchor.MiddleRight, true);
                 }
@@ -263,7 +263,7 @@ namespace Arena
                 Ui.Label(fr, "FROZEN", 9, LagAccent, TextAnchor.MiddleCenter, true);
             }
             if (n == 0)
-                Ui.Label(plot, "waiting for the run to start", 10, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(plot, "waiting for the run to start", 10, CrtStyle.Muted, TextAnchor.MiddleCenter);
         }
     }
 }

@@ -5,7 +5,7 @@ namespace Arena
 {
     /// The Healer Knight's Guardian's Oath (Docs/Mockups/guardians-oath.html): pressing it starts a pick (`OathPickSlot`):
     /// click the player to grab (downed or not). The Knight charges to them, grabs them, hauls them both back to the spot
-    /// the Knight cast from and plants a Ward of Light (`ZoneKind.OathWard`) there that cuts the damage everyone inside
+    /// the Knight cast from and plants a Ward of Light (`ZoneKind.WardOfLight`) there that cuts the damage everyone inside
     /// takes and revives downed allies faster. The pick and the charge are the Knight's own game (`LocalOathPick`,
     /// `LocalOathCharge`, like the Leap Slam); the cast spot rides in Msg.Ability's cast-from (`StepFrom`); the haul is a
     /// knockback sent to each player's own game (a downed ally is carried by the host, because a downed player can't be
@@ -163,7 +163,7 @@ namespace Arena
                 }
                 // The plant (or no ally to pull: plant where the charge ended).
                 oaths.RemoveAt(i);
-                var z = AddZone(ZoneKind.OathWard, p, p.Pos, run.Mastered ? OathWardRadiusMastered : OathWardRadius, OathWardTime);
+                var z = AddZone(ZoneKind.WardOfLight, p, p.Pos, run.Mastered ? OathWardRadiusMastered : OathWardRadius, OathWardTime);
                 z.DamageCut = Math.Min(OathCutMax, OathCutBase + p.Stats.OathCut);
                 z.ExtraRevive = 1f;  // downed allies inside are revived twice as fast
                 z.Follow = run.Mastered;

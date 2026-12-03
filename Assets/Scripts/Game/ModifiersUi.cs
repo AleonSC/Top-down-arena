@@ -8,7 +8,7 @@ namespace Arena
     public partial class ArenaApp
     {
         static readonly Color ModLit = new Color(0.44f, 0.72f, 1f);  // a modifier that is on: the lobby's lit blue
-        static readonly Color HarderColor = new Color(1f, 0.45f, 0.45f), EasierColor = new Color(0.45f, 1f, 0.55f), RiskyColor = new Color(1f, 0.78f, 0.35f);
+        static readonly Color HarderColor = new Color(1f, 0.45f, 0.45f), EasierColor = CrtStyle.Good, RiskyColor = CrtStyle.Gold;
 
         static Color LeanColor(ModLean l) => l == ModLean.Harder ? HarderColor : l == ModLean.Easier ? EasierColor : RiskyColor;
 
@@ -20,16 +20,16 @@ namespace Arena
             int n = Modifiers.Count(session.Modifiers);
             // Terminal-style readout: a prompt, the status in caps, a blinking block cursor; the hint underneath is a "//" comment.
             string status = (n == 0 ? "NONE ON: A NORMAL RUN" : n.ToString("00") + " ON");
-            var sc = n == 0 ? Ui.Muted : ModLit;
+            var sc = n == 0 ? CrtStyle.Muted : ModLit;
             Ui.Label(new Rect(x, y, 16f, 28f), ">", 12, ModLit, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(x + 16f, y, w, 28f), status, 12, sc, TextAnchor.MiddleLeft, true);
             if (calm || Mathf.Repeat(t * 1.6f, 1f) < 0.6f)
                 Ui.Fill(new Rect(x + 16f + Ui.TextWidth(status, 12, true) + 5f, y + 8f, 7f, 12f), ModLit.WithAlpha(0.8f));
-            if (n > 0 && host && DkKey(new Rect(x + w - 110f, y + 2f, 110f, 24f), "Turn all off", Ui.Neutral))
+            if (n > 0 && host && DkKey(new Rect(x + w - 110f, y + 2f, 110f, 24f), "Turn all off"))
                 foreach (var d in Modifiers.All)
                     session.SetModifier(d.Mod, false);
             Ui.Label(new Rect(x, y + 28f, w, 18f), "// " + (host ? "click a card to turn it on or off. they last the whole run, for everyone."
-                : "the host picks these. they last the whole run, for everyone."), 11, Ui.Muted);
+                : "the host picks these. they last the whole run, for everyone."), 11, CrtStyle.Muted);
             y += 46f;
 
             // One carousel row per tier (Easier, Risky, Harder), headed like the Loadout's rows (LoadoutCarousel.cs): three cards
@@ -75,7 +75,7 @@ namespace Arena
             DkSub(box);
             if (on.Count == 0)
             {
-                Ui.Label(new Rect(box.x + 12f, box.y, box.width - 24f, box.height), "// none on: a normal run. pick from the rows above.", 11, Ui.Muted);
+                Ui.Label(new Rect(box.x + 12f, box.y, box.width - 24f, box.height), "// none on: a normal run. pick from the rows above.", 11, CrtStyle.Muted);
                 return;
             }
             const float gap = 6f, pad = 8f;
@@ -94,7 +94,7 @@ namespace Arena
                 if (iconsOnly && kr.Contains(Event.current.mousePosition))
                 {
                     TipStart(kr, d.Name, LeanColor(d.Lean));
-                    TipAdd(d.Desc, 13, Ui.Text);
+                    TipAdd(d.Desc, 13, CrtStyle.Text);
                 }
                 kx += kw + gap;
             }
@@ -144,19 +144,22 @@ namespace Arena
             Ui.Fill(new Rect(c.x, c.y, c.width, 2f), lean.WithAlpha(on ? 1f : 0.7f));  // its tier
 
             var plate = new Rect(c.x + 10f, c.y + 10f, 34f, 34f);
-            Ui.Fill(plate, on ? new Color(0.16f, 0.35f, 0.74f, 0.4f) : new Color(0.01f, 0.03f, 0.09f, 0.7f));
+            Ui.Fill(plate, on ? new Color(0.16f, 0.35f, 0.74f, 0.4f) : CrtStyle.DeepShade.WithAlpha(0.7f));
             CrtKit.Frame(plate, 1f, on ? ModLit.WithAlpha(0.9f) : lean.WithAlpha(0.45f));
             var icon = PixelArt.Get(ModIconKey(d.Mod));
             if (icon != null)
                 Ui.Icon(new Rect(plate.x + 6f, plate.y + 6f, 22f, 22f), icon, on ? Color.white : lean);
             float tx = plate.xMax + 10f;
-            Ui.Glitch(new Rect(tx, plate.y, c.xMax - 8f - tx, plate.height), d.Name, 15, on ? Color.Lerp(ModLit, Color.white, 0.75f) : new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleLeft);
+            Ui.Glitch(new Rect(tx, plate.y, c.xMax - 8f - tx, plate.height), d.Name, 15, on ? Color.Lerp(ModLit, Color.white, 0.75f) : CrtStyle.BrightText, TextAnchor.MiddleLeft);
             float keyY = c.yMax - 32f;
-            Ui.Label(new Rect(c.x + 10f, plate.yMax + 5f, c.width - 20f, keyY - plate.yMax - 7f), d.Desc, 11, on ? Ui.Text : Ui.Muted, TextAnchor.UpperLeft, false, true);
-            DkKey(new Rect(c.x + 10f, keyY, c.width - 20f, 24f), inert ? (on ? "ON · " : "") + "NO EFFECT IN SURVIVAL" : on ? "ON" : "OFF", on, fxReduced,
-                on && !inert ? PixelArt.Get("ui_check") : null, size: 14, minSize: 10, enabled: false, accent: on ? ModLit : (Color?)null);
+            Ui.Label(new Rect(c.x + 10f, plate.yMax + 5f, c.width - 20f, keyY - plate.yMax - 7f), d.Desc, 11, on ? CrtStyle.Text : CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
+            var toggle = new Rect(c.x + 10f, keyY, c.width - 20f, 24f);
             if (inert)
-                Ui.Fill(c, new Color(0.01f, 0.02f, 0.06f, 0.55f));  // dimmed: Survival's room has nothing for it to act on
+                DkKey(toggle, (on ? "ON · " : "") + "NO EFFECT IN SURVIVAL", on, fxReduced, size: 14, minSize: 10, enabled: false, accent: on ? ModLit : (Color?)null, rawSize: true);
+            else
+                DkToggle(toggle, on, fxReduced, 14, accent: on ? ModLit : (Color?)null, enabled: false);
+            if (inert)
+                Ui.Fill(c, CrtStyle.InspectBackdrop.WithAlpha(0.55f));  // dimmed: Survival's room has nothing for it to act on
             return canClick && Ui.HitArea(c);
         }
 

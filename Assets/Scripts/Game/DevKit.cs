@@ -8,21 +8,6 @@ namespace Arena
     /// the old Danger tint means red, GoldButton gold, Neutral / Primary the phosphor.
     public partial class ArenaApp
     {
-        static bool Same(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.002f;
-
-        /// The accent a legacy tint stands for (null = the phosphor).
-        static Color? DkAccent(Color tint, out bool danger)
-        {
-            danger = Same(tint, CrtStyle.Danger);
-            if (danger)
-                return null;
-            if (Same(tint, Ui.Neutral) || Same(tint, Ui.Primary))
-                return null;
-            if (Same(tint, Ui.GoldButton))
-                return CrtStyle.Gold;
-            return tint;
-        }
-
         /// The big dark box of a tool window: the loadout box (navy, thin rim, bracket corners).
         static void DkPanel(Rect r) => CrtKit.LoadoutBox(r);
 
@@ -89,35 +74,70 @@ namespace Arena
             return live && Ui.HitArea(r);
         }
 
-        /// DkKey with the old tint argument (the Danger tint means red, GoldButton gold, Neutral / Primary the phosphor);
-        /// off (GUI.enabled false) draws it locked.
-        bool DkKey(Rect r, string text, Color tint, bool sel = false, int size = 13)
+        /// A tool key (dev tools and editors): sized for their rows, locked while GUI.enabled is off. The plain key is the
+        /// phosphor; DkDangerKey red, DkGoldKey gold, DkTintKey any accent colour (a class's, a rarity's).
+        bool DkToolKey(Rect r, string text, bool sel, int size, bool danger, Color? accent) =>
+            DkKey(r, text, sel, FxCalm, size: Mathf.Max(10, size), minSize: 9, danger: danger, accent: accent, locked: !GUI.enabled, rawSize: true);
+
+        bool DkKey(Rect r, string text, bool sel = false, int size = 13) => DkToolKey(r, text, sel, size, false, null);
+        bool DkDangerKey(Rect r, string text, bool sel = false, int size = 13) => DkToolKey(r, text, sel, size, true, null);
+        bool DkGoldKey(Rect r, string text, bool sel = false, int size = 13) => DkToolKey(r, text, sel, size, false, CrtStyle.Gold);
+        bool DkTintKey(Rect r, string text, Color? accent, bool sel = false, int size = 13) => DkToolKey(r, text, sel, size, false, accent);
+
+        /// A key that's lit while chosen, in an accent colour (null: the phosphor).
+        bool DkChoice(Rect r, string text, bool selected, Color? accent) => DkTintKey(r, text, accent, selected, 13);
+
+        static GUIStyle crtThumb;
+
+        /// A phosphor slider (the lobby's Difficulty tab): a thin ink track, filled to the value, with a square block for the thumb
+        /// (inverse video while dragged or hovered). r should be 18 px tall. Same input as Slider.
+        static float DkSlider(Rect r, float value)
         {
-            bool danger;
-            Color? acc = DkAccent(tint, out danger);
-            return DkKey(r, text, sel, FxCalm, size: Mathf.Max(10, size), minSize: 9, danger: danger, accent: acc, locked: !GUI.enabled, rawSize: true);
+            if (crtThumb == null)
+                crtThumb = new GUIStyle { fixedWidth = 10f, fixedHeight = 18f };  // no background: drawn below
+            float v = GUI.HorizontalSlider(r, value, 0f, 1f, Ui.SliderTrack, crtThumb);
+            DkSliderDraw(r, v, true);
+            return v;
         }
 
-        bool DkKey(Rect r, string text, bool sel = false, int size = 13) => DkKey(r, text, Ui.Neutral, sel, size);
+        /// The same look, read-only (guests).
+        static void DkSliderDraw(Rect r, float value, bool live)
+        {
+            var ink = CrtStyle.Ink;
+            var bar = new Rect(r.x, r.y + r.height / 2f - 2f, r.width, 4f);
+            Ui.Fill(bar, ink.WithAlpha(0.16f));
+            float tx = r.x + (r.width - 10f) * Mathf.Clamp01(value);
+            Ui.Fill(new Rect(bar.x, bar.y, tx - bar.x + 5f, bar.height), live ? ink : ink.WithAlpha(0.55f));
+            var th = new Rect(tx, r.y + 1f, 10f, r.height - 2f);
+            bool hot = live && th.Contains(Event.current.mousePosition);
+            Ui.Fill(th, hot ? Color.Lerp(ink, Color.white, 0.5f) : ink);
+            Ui.Fill(new Rect(th.x + 3f, th.y + 3f, 4f, th.height - 6f), CrtStyle.Bg);
+        }
 
-        /// The old Choice: a key that's lit while chosen.
-        bool DkChoice(Rect r, string text, bool selected, Color accent) => DkKey(r, text, accent, selected, 13);
+        /// A small section heading in a tool panel: the title in the phosphor and a dim rule under it.
+        void DkHeading(float x, float y, float w, string text)
+        {
+            DkTitle(new Rect(x, y, w, 20f), text.ToUpperInvariant(), 12);
+            Ui.Fill(new Rect(x, y + 21f, w, 1f), CrtStyle.Dim.WithAlpha(0.6f));
+        }
 
-        /// A switch: a lamp (lit when on) and its label; the whole row is the hit area. Returns the new value.
+        /// The one ON / OFF toggle: a key that lights up with a tick when on. dim: greyed (what it changes needs another
+        /// setting on), still clickable. Returns true when clicked.
+        /// text: its words in place of ON / OFF (a named chip: SHUFFLE, YOU, ...).
+        public static bool DkToggle(Rect r, bool on, bool calm, int size = 13, bool dim = false, Color? accent = null, bool enabled = true, string text = null)
+            => DkKey(r, text ?? (on ? "ON" : "OFF"), on, calm, on && !dim ? PixelArt.Get("ui_check") : null, size: size, minSize: Mathf.Min(size, 9),
+                enabled: enabled, accent: dim ? CrtStyle.Dim : accent, rawSize: true);
+
+        /// A switch row: its label, and the ON / OFF toggle at the right; the whole row is the hit area. Returns the new value.
         bool DkSwitch(Rect r, bool value, string text)
         {
             bool locked = !GUI.enabled;
             bool hover = !locked && r.Contains(Event.current.mousePosition);
             Ui.NoteHover(r);
-            Color c = locked ? CrtStyle.Dim : CrtStyle.Ink;
-            var lamp = new Rect(r.x + 2f, r.y + r.height / 2f - 6f, 12f, 12f);
-            if (value && !FxCalm)
-                Ui.Fill(new Rect(lamp.x - 3f, lamp.y - 3f, 18f, 18f), c.WithAlpha(0.22f));
-            CrtKit.Frame(lamp, 1f, c.WithAlpha(value ? 1f : 0.6f));
-            if (value)
-                Ui.Fill(new Rect(lamp.x + 3f, lamp.y + 3f, 6f, 6f), CrtKit.SoftText(c, true));
+            float kh = Mathf.Min(r.height, 22f), kw = 46f;
+            DkToggle(new Rect(r.xMax - kw, r.center.y - kh / 2f, kw, kh), value, FxCalm, 10, locked, enabled: false);
             Color tc = locked ? CrtStyle.Dim : hover ? Color.white : CrtStyle.Body;
-            Ui.Label(new Rect(r.x + 24f, r.y, r.width - 24f, r.height), text, 13, tc, TextAnchor.MiddleLeft);
+            Ui.Label(new Rect(r.x, r.y, r.width - kw - 6f, r.height), text, 13, tc, TextAnchor.MiddleLeft);
             return !locked && Ui.HitArea(r) ? !value : value;
         }
 
@@ -250,11 +270,28 @@ namespace Arena
         }
 
         /// A small outlined tag (the old Badge).
-        static void DkTag(Rect r, string text, Color c)
+        /// The one tag/chip: a faint fill and a rim in its colour, the text centred (inverse: a solid fill, dark text).
+        static void DkTag(Rect r, string text, Color c, int size = 11, bool inverse = false)
         {
-            Ui.Fill(r, c.WithAlpha(0.1f));
-            CrtKit.Frame(r, 1f, c.WithAlpha(0.7f));
-            Ui.Label(r, text, 11, CrtKit.SoftText(c, true), TextAnchor.MiddleCenter, true);
+            Ui.Fill(r, inverse ? c : c.WithAlpha(0.1f));
+            CrtKit.Frame(r, 1f, inverse ? c : c.WithAlpha(0.7f));
+            Ui.Label(r, text, size, inverse ? CrtStyle.Bg : CrtKit.SoftText(c, true), TextAnchor.MiddleCenter, true);
+        }
+
+        /// A tag in set colours (the lobby's YOU, HOST and READY tags): its fill, its text and an optional rim.
+        static void DkTag(Rect r, string text, Color fill, Color ink, Color? rim, int size = 10)
+        {
+            Ui.Fill(r, fill);
+            if (rim.HasValue)
+                CrtKit.Frame(r, 1f, rim.Value);
+            Ui.Label(r, text, size, ink, TextAnchor.MiddleCenter, true);
+        }
+
+        /// Where a tag sized to its text sits with its right edge at xRight, centred on cy.
+        static Rect DkTagAt(float xRight, float cy, string text, int size, float h)
+        {
+            float w = Ui.TextWidth(text, size, true) + 10f;
+            return new Rect(xRight - w, cy - h / 2f, w, h);
         }
     }
 }

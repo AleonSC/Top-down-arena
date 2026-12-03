@@ -20,7 +20,7 @@ namespace Arena
             && (e.Def.Picker == PickerGroup.Melee || e.Def.Picker == PickerGroup.Ranged);
 
         /// How big a thrall is: its enemy type's size (a Brute is a big thrall).
-        static float MinionRadius(Minion m) => m.Kind == MinionKind.Thrall && m.Pact != 255 ? Defs.Get((EnemyType)m.Pact).Radius : m.Kind == MinionKind.Guard ? m.Def.Radius * m.Scale : m.Def.Radius;  // (the Bone Colossus is a big Guard)
+        static float MinionRadius(Minion m) => m.Kind == MinionKind.Thrall && m.Pact != 255 ? Defs.Get((EnemyType)m.Pact).Radius : m.Kind == MinionKind.SkeletonGuard ? m.Def.Radius * m.Scale : m.Def.Radius;  // (the Bone Colossus is a big Guard)
 
         /// How long a fallen thrall takes to come back (Kindred Bond brings it sooner).
         static float PactRespawn(Player p) => Math.Max(3f, GuardRespawn - p.Stats.PactReturnCut);

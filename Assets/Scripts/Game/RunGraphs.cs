@@ -64,7 +64,7 @@ namespace Arena
             float x = DrawerPanel.x + 26f, w = DrawerPanel.width - 52f, top = DrawerPanel.y;
             if (runs.Count == 0)
             {
-                Ui.Label(new Rect(x, top + 90f, w, 40f), "Finish a run and it shows up here, with graphs of how it went.", 14, Ui.Muted, TextAnchor.UpperLeft, false, true);
+                Ui.Label(new Rect(x, top + 90f, w, 40f), "Finish a run and it shows up here, with graphs of how it went.", 14, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
                 return;
             }
             RecentRunKeys(runs);  // left and right step through them (RunGraphsMore.cs)
@@ -99,9 +99,9 @@ namespace Arena
                 if (on)
                     Ui.Fill(new Rect(r.x, r.yMax - 3f, r.width, 3f), CrtStyle.Gold);
                 Ui.Label(new Rect(r.x + 10f, r.y + 4f, r.width - 20f, 20f), RunTitle(l), 14, on ? CrtStyle.Gold : Color.white, TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(r.x + 10f, r.y + 24f, r.width - 20f, 16f), l.Class.Length > 0 ? l.Class : (ri == 0 ? "latest" : ""), 11, Ui.Muted);
-                Ui.Label(new Rect(r.x + 10f, r.y + 42f, r.width * 0.55f, 16f), "Wave " + l.Wave, 11, Ui.Muted);
-                Ui.Label(new Rect(r.x + r.width * 0.5f, r.y + 42f, r.width * 0.5f - 10f, 16f), won ? "WON" : l.Result == 4 ? "QUIT" : (l.Result >= 2 ? "LOST" : "DIED"), 11, won ? Ui.Good : new Color(1f, 0.42f, 0.46f), TextAnchor.MiddleRight, true);
+                Ui.Label(new Rect(r.x + 10f, r.y + 24f, r.width - 20f, 16f), l.Class.Length > 0 ? l.Class : (ri == 0 ? "latest" : ""), 11, CrtStyle.Muted);
+                Ui.Label(new Rect(r.x + 10f, r.y + 42f, r.width * 0.55f, 16f), "Wave " + l.Wave, 11, CrtStyle.Muted);
+                Ui.Label(new Rect(r.x + r.width * 0.5f, r.y + 42f, r.width * 0.5f - 10f, 16f), won ? "WON" : l.Result == 4 ? "QUIT" : (l.Result >= 2 ? "LOST" : "DIED"), 11, won ? CrtStyle.Good : new Color(1f, 0.42f, 0.46f), TextAnchor.MiddleRight, true);
                 if (Ui.HitArea(r))
                     recentSel = ri;
             }
@@ -116,9 +116,9 @@ namespace Arena
             {
                 var tr = new Rect(x + i * (tw + 8f), ty, tw, 48f);
                 Ui.Pill(tr, new Color(1f, 1f, 1f, 0.04f));
-                Color vc = i == 0 ? (RunWon(cur) ? Ui.Good : new Color(1f, 0.42f, 0.46f)) : i == 5 ? CrtStyle.Gold : Color.white;
+                Color vc = i == 0 ? (RunWon(cur) ? CrtStyle.Good : new Color(1f, 0.42f, 0.46f)) : i == 5 ? CrtStyle.Gold : Color.white;
                 Ui.Label(new Rect(tr.x + 10f, tr.y + 4f, tr.width - 14f, 26f), tiles[i, 1], 18, vc, TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(tr.x + 10f, tr.y + 30f, tr.width - 14f, 14f), tiles[i, 0], 9, Ui.Muted, TextAnchor.MiddleLeft, true);
+                Ui.Label(new Rect(tr.x + 10f, tr.y + 30f, tr.width - 14f, 14f), tiles[i, 0], 9, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             }
 
             // Tabs.
@@ -131,7 +131,7 @@ namespace Arena
             bool picker = recentTab == 1 || recentTab == 2;  // (the breakdown tabs put their player picker where the line goes)
             string line = RunTitle(cur) + (cur.Class.Length > 0 ? "  ·  " + cur.Class : "") + (cur.Players > 1 ? "  ·  " + cur.Players + " players" : "") + (cur.Mods.Length > 0 ? "  ·  " + cur.Mods.Replace("|", ", ") : "");
             if (!picker || cur.Players <= 1)
-                Ui.Label(new Rect(x + 520f, tby, w - 520f - 96f, 28f), line, 11, Ui.Muted, TextAnchor.MiddleRight);
+                Ui.Label(new Rect(x + 520f, tby, w - 520f - 96f, 28f), line, 11, CrtStyle.Muted, TextAnchor.MiddleRight);
 
             float cy = tby + 36f, ch = (DrawerPanel.yMax - 16f - cy - 8f) / 2f;
             if (recentTab == 0)
@@ -140,7 +140,7 @@ namespace Arena
                 if (tl == null || tl.Samples.Count < 2)
                 {
                     Ui.Pill(new Rect(x, cy, w, ch * 2f + 8f), new Color(1f, 1f, 1f, 0.03f));
-                    Ui.Label(new Rect(x + 24f, cy + 20f, w - 48f, 60f), "No graph data for this run. Graphs are kept for runs played from now on; Boss Hunts don't have any. The Trends tab still covers every run.", 13, Ui.Muted, TextAnchor.UpperLeft, false, true);
+                    Ui.Label(new Rect(x + 24f, cy + 20f, w - 48f, 60f), "No graph data for this run. Graphs are kept for runs played from now on; Boss Hunts don't have any. The Trends tab still covers every run.", 13, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
                 }
                 else
                 {
@@ -177,7 +177,7 @@ namespace Arena
             Ui.Pill(box, new Color(1f, 1f, 1f, 0.04f));
             Ui.Label(new Rect(box.x + 12f, box.y + 4f, box.width * 0.6f, 18f), title, 10, new Color(0.79f, 0.83f, 0.92f), TextAnchor.MiddleLeft, true);
             if (!string.IsNullOrEmpty(meta))
-                Ui.Label(new Rect(box.x + box.width * 0.4f, box.y + 4f, box.width * 0.6f - 12f, 18f), meta, 10, Ui.Muted, TextAnchor.MiddleRight);
+                Ui.Label(new Rect(box.x + box.width * 0.4f, box.y + 4f, box.width * 0.6f - 12f, 18f), meta, 10, CrtStyle.Muted, TextAnchor.MiddleRight);
             return new Rect(box.x + 46f, box.y + 28f, box.width - 46f - 14f, box.height - 28f - 20f);
         }
 
@@ -187,7 +187,7 @@ namespace Arena
             {
                 float y = plot.yMax - plot.height * g / 2f;
                 Ui.Fill(new Rect(plot.x, Mathf.Round(y), plot.width, 1f), GridLine);
-                Ui.Label(new Rect(plot.x - 44f, y - 8f, 38f, 16f), ShortNumber(ymax * g / 2f) + unit, 9, Ui.Muted, TextAnchor.MiddleRight);
+                Ui.Label(new Rect(plot.x - 44f, y - 8f, 38f, 16f), ShortNumber(ymax * g / 2f) + unit, 9, CrtStyle.Muted, TextAnchor.MiddleRight);
             }
         }
 
@@ -195,7 +195,7 @@ namespace Arena
         {
             float stepMin = Mathf.Max(1f, Mathf.Ceil(tmax / 60f / 6f));
             for (float m = 0f; m * 60f <= tmax + 0.1f; m += stepMin)
-                Ui.Label(new Rect(plot.x + plot.width * m * 60f / tmax - 20f, plot.yMax + 3f, 40f, 14f), m + "m", 9, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(plot.x + plot.width * m * 60f / tmax - 20f, plot.yMax + 3f, 40f, 14f), m + "m", 9, CrtStyle.Muted, TextAnchor.MiddleCenter);
         }
 
         /// Alternating wave bands and a red tint while a boss wave was on.
@@ -314,7 +314,7 @@ namespace Arena
                 var rows = new List<KeyValuePair<string, Color>> { Row("You  " + ShortNumber(mine[h]) + " dmg/s", GGold.ToColor()) };
                 if (team != null)
                     rows.Add(Row("Team  " + ShortNumber(team[h]) + " dmg/s", GCyan.ToColor()));
-                rows.Add(Row("Health  " + Mathf.RoundToInt(tl.Samples[h].Get(me, TL.Hp)) + "%", Ui.Muted));
+                rows.Add(Row("Health  " + Mathf.RoundToInt(tl.Samples[h].Get(me, TL.Hp)) + "%", CrtStyle.Muted));
                 if (tl.Samples[h].Boss)
                     rows.Add(Row("Boss wave", new Color(1f, 0.42f, 0.46f)));
                 ChartTip(RunClock(tl.Samples[h].T) + "  ·  wave " + tl.Samples[h].Wave, rows);
@@ -345,7 +345,7 @@ namespace Arena
                 string nm = tl.Players[pl].Name.Length > 8 ? tl.Players[pl].Name.Substring(0, 8) : tl.Players[pl].Name;
                 float lw = nm.Length * 5.6f + 18f;
                 Ui.Fill(new Rect(lx, box.y + 12f, 8f, 3f), GPlayers[pl % GPlayers.Length].ToColor());
-                Ui.Label(new Rect(lx + 11f, box.y + 4f, lw, 18f), nm, 9, Ui.Muted, TextAnchor.MiddleLeft);
+                Ui.Label(new Rect(lx + 11f, box.y + 4f, lw, 18f), nm, 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
                 lx += lw;
             }
             int h = HoverSample(plot, tl, tmax);
@@ -367,7 +367,7 @@ namespace Arena
             GridY(plot, 100f, "%");
             if (acc.Length == 0 || shots <= 0f)
             {
-                Ui.Label(new Rect(plot.x, plot.y, plot.width, plot.height), "No shots fired", 12, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(plot.x, plot.y, plot.width, plot.height), "No shots fired", 12, CrtStyle.Muted, TextAnchor.MiddleCenter);
                 return;
             }
             float bw = plot.width / acc.Length;
@@ -385,7 +385,7 @@ namespace Arena
                     Ui.Fill(new Rect(plot.x + i * bw + 1.5f, plot.yMax - bh, Mathf.Max(1f, bw - 3f), bh), c);
                 }
                 if (i % step == 0)
-                    Ui.Label(new Rect(plot.x + i * bw - 6f, plot.yMax + 3f, bw + 12f, 14f), (i + 1).ToString(), 9, Ui.Muted, TextAnchor.MiddleCenter);
+                    Ui.Label(new Rect(plot.x + i * bw - 6f, plot.yMax + 3f, bw + 12f, 14f), (i + 1).ToString(), 9, CrtStyle.Muted, TextAnchor.MiddleCenter);
             }
             if (hover >= 0)
                 ChartTip("Wave " + (hover + 1), new List<KeyValuePair<string, Color>> { Row(acc[hover] >= 0f ? Mathf.RoundToInt(acc[hover]) + "% of shots hit" : "no shots", GGreen.ToColor()) });
@@ -418,7 +418,7 @@ namespace Arena
                     Ui.Fill(new Rect(cx - slot * 0.32f, plot.yMax - bh, slot * 0.64f, bh), bc);
                 }
                 if (s % Mathf.Max(1, n / 6) == 0 || sel)
-                    Ui.Label(new Rect(cx - 24f, plot.yMax + 3f, 48f, 14f), runAt(s) == 0 ? "latest" : "-" + runAt(s), 9, sel ? CrtStyle.Gold : Ui.Muted, TextAnchor.MiddleCenter);
+                    Ui.Label(new Rect(cx - 24f, plot.yMax + 3f, 48f, 14f), runAt(s) == 0 ? "latest" : "-" + runAt(s), 9, sel ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleCenter);
             }
             if (!damage && BeginUiGl())
             {
@@ -438,7 +438,7 @@ namespace Arena
             {
                 var l = runs[runAt(hover)];
                 ChartTip(RunTitle(l) + (l.Class.Length > 0 ? "  ·  " + l.Class : ""), new List<KeyValuePair<string, Color>> {
-                    Row("Wave " + l.Wave + (RunWon(l) ? "  ·  won" : ""), RunWon(l) ? Ui.Good : Ui.Text), Row(l.Dealt > 0f ? ShortNumber(l.Dealt) + " damage" : "damage not kept", Ui.Muted), Row("+" + l.Xp + " XP", CrtStyle.Gold) });
+                    Row("Wave " + l.Wave + (RunWon(l) ? "  ·  won" : ""), RunWon(l) ? CrtStyle.Good : CrtStyle.Text), Row(l.Dealt > 0f ? ShortNumber(l.Dealt) + " damage" : "damage not kept", CrtStyle.Muted), Row("+" + l.Xp + " XP", CrtStyle.Gold) });
                 if (Ui.HitArea(plot))
                     recentSel = runAt(hover);
             }

@@ -72,7 +72,7 @@ namespace Arena
         static void NoBreakdown(Rect box)
         {
             Ui.Pill(box, new Color(1f, 1f, 1f, 0.03f));
-            Ui.Label(new Rect(box.x + 24f, box.y + 20f, box.width - 48f, 60f), "No breakdown for this run. Breakdowns are kept for runs played from now on.", 13, Ui.Muted, TextAnchor.UpperLeft, false, true);
+            Ui.Label(new Rect(box.x + 24f, box.y + 20f, box.width - 48f, 60f), "No breakdown for this run. Breakdowns are kept for runs played from now on.", 13, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
         }
 
         // --- Damage tab ------------------------------------------------------------------------------------------
@@ -99,7 +99,7 @@ namespace Arena
             var plot = ChartFrame(box, "DAMAGE BY SOURCE", total > 0f ? ShortNumber(total) + " in all" : "");
             if (total <= 0f)
             {
-                Ui.Label(plot, "No damage dealt", 12, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(plot, "No damage dealt", 12, CrtStyle.Muted, TextAnchor.MiddleCenter);
                 return;
             }
             float bx = plot.x - 34f, bw = plot.width + 34f, at = bx;
@@ -117,7 +117,7 @@ namespace Arena
                     break;
                 Ui.Fill(new Rect(bx, ry + 4f, 10f, 10f), SrcColors[i].ToColor());
                 Ui.Label(new Rect(bx + 16f, ry, bw * 0.5f, 18f), SrcNames[i], 12, Color.white, TextAnchor.MiddleLeft);
-                Ui.Label(new Rect(bx + bw * 0.45f, ry, bw * 0.55f, 18f), ShortNumber(br.Dealt[i]) + "   " + Mathf.RoundToInt(br.Dealt[i] / total * 100f) + "%", 12, Ui.Muted, TextAnchor.MiddleRight);
+                Ui.Label(new Rect(bx + bw * 0.45f, ry, bw * 0.55f, 18f), ShortNumber(br.Dealt[i]) + "   " + Mathf.RoundToInt(br.Dealt[i] / total * 100f) + "%", 12, CrtStyle.Muted, TextAnchor.MiddleRight);
             }
         }
 
@@ -128,7 +128,7 @@ namespace Arena
             var plot = ChartFrame(box, "ABILITY TIMELINE", br.Casts.Count + " presses");
             if (br.Casts.Count == 0)
             {
-                Ui.Label(plot, "No abilities used", 12, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(plot, "No abilities used", 12, CrtStyle.Muted, TextAnchor.MiddleCenter);
                 return;
             }
             var ids = new List<AbilityId>();
@@ -142,7 +142,7 @@ namespace Arena
             {
                 float ry = plot.y + r * rh;
                 Ui.Fill(new Rect(plot.x, ry + rh - 1f, plot.width, 1f), GridLine);
-                Ui.Label(new Rect(box.x + 6f, ry, 38f, rh), Upgrades.Ability(ids[r]).Name, 8, Ui.Muted, TextAnchor.MiddleLeft, false, true);
+                Ui.Label(new Rect(box.x + 6f, ry, 38f, rh), Upgrades.Ability(ids[r]).Name, 8, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 var col = GPlayers[r % GPlayers.Length].ToColor();
                 foreach (var c in br.Casts)
                     if (c.Id == ids[r])
@@ -161,7 +161,7 @@ namespace Arena
             var plot = ChartFrame(box, "KILLS BY ENEMY", total + " kills");
             if (kills.Count == 0)
             {
-                Ui.Label(plot, "No kills", 12, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(plot, "No kills", 12, CrtStyle.Muted, TextAnchor.MiddleCenter);
                 return;
             }
             int n = Mathf.Min(kills.Count, 8);
@@ -171,7 +171,7 @@ namespace Arena
                 float ry = plot.y - 4f + i * rh;
                 Ui.Label(new Rect(lx, ry, lw - 8f, rh), Defs.Get(kills[i].Key).Name, 11, Color.white, TextAnchor.MiddleLeft, false, true);
                 Ui.Fill(new Rect(bx, ry + rh * 0.2f, Mathf.Max(2f, bw * kills[i].Value / top), rh * 0.6f), GRed.ToColor());
-                Ui.Label(new Rect(bx + bw + 4f, ry, 40f, rh), kills[i].Value.ToString(), 11, Ui.Muted, TextAnchor.MiddleLeft);
+                Ui.Label(new Rect(bx + bw + 4f, ry, 40f, rh), kills[i].Value.ToString(), 11, CrtStyle.Muted, TextAnchor.MiddleLeft);
             }
         }
 
@@ -205,7 +205,7 @@ namespace Arena
             var plot = ChartFrame(box, "HURT MOST BY", total > 0f ? ShortNumber(total) + " taken" : "");
             if (top.Count == 0 || total <= 0f)
             {
-                Ui.Label(plot, "Never hurt", 12, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(plot, "Never hurt", 12, CrtStyle.Muted, TextAnchor.MiddleCenter);
                 return;
             }
             int n = Mathf.Min(top.Count, 7);
@@ -215,7 +215,7 @@ namespace Arena
                 float ry = plot.y - 4f + i * rh;
                 Ui.Label(new Rect(lx, ry, lw - 8f, rh), top[i].Key, 10, Color.white, TextAnchor.MiddleLeft, false, true);
                 Ui.Fill(new Rect(bx, ry + rh * 0.2f, Mathf.Max(2f, bw * top[i].Value / most), rh * 0.6f), GRed.ToColor().WithAlpha(0.85f));
-                Ui.Label(new Rect(bx + bw + 4f, ry, 34f, rh), Mathf.RoundToInt(top[i].Value / total * 100f) + "%", 10, Ui.Muted, TextAnchor.MiddleLeft);
+                Ui.Label(new Rect(bx + bw + 4f, ry, 34f, rh), Mathf.RoundToInt(top[i].Value / total * 100f) + "%", 10, CrtStyle.Muted, TextAnchor.MiddleLeft);
             }
         }
 
@@ -234,7 +234,7 @@ namespace Arena
             Ui.Fill(new Rect(mx, my, mw, mh), new Color(1f, 1f, 1f, 0.03f));
             if (total <= 0f)
             {
-                Ui.Label(new Rect(mx, my, mw, mh), "Never hurt", 12, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(mx, my, mw, mh), "Never hurt", 12, CrtStyle.Muted, TextAnchor.MiddleCenter);
                 return;
             }
             var mouse = Event.current.mousePosition;
@@ -296,7 +296,7 @@ namespace Arena
             {
                 float ang = -Mathf.PI / 2f + a * Mathf.PI * 2f / axes;
                 var tip = P2(c.X + Mathf.Cos(ang) * (r + 22f), c.Y + Mathf.Sin(ang) * (r + 14f));
-                Ui.Label(new Rect(tip.X - 40f, tip.Y - 8f, 80f, 16f), RadarAxes[a], 10, Ui.Muted, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(tip.X - 40f, tip.Y - 8f, 80f, 16f), RadarAxes[a], 10, CrtStyle.Muted, TextAnchor.MiddleCenter);
             }
             if (!BeginUiGl())
                 return;
@@ -328,7 +328,7 @@ namespace Arena
             TL[] chans = { TL.Dealt, TL.Taken, TL.Heal, TL.Kills, TL.Downs, TL.Revives };
             float lx = plot.x - 34f, nameW = 130f, colW = (plot.xMax - lx - nameW) / heads.Length;
             for (int h = 0; h < heads.Length; h++)
-                Ui.Label(new Rect(lx + nameW + h * colW, plot.y - 2f, colW, 16f), heads[h], 9, Ui.Muted, TextAnchor.MiddleRight, true);
+                Ui.Label(new Rect(lx + nameW + h * colW, plot.y - 2f, colW, 16f), heads[h], 9, CrtStyle.Muted, TextAnchor.MiddleRight, true);
             for (int p = 0; p < tl.Players.Count; p++)
             {
                 float ry = plot.y + 20f + p * 26f;

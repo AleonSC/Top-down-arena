@@ -10,7 +10,7 @@ namespace Arena
     ///     ScatFlight it goes off: every enemy within ScatShockRadius takes ScatShockDamage and is stunned ScatStun s (ScatBossStun on
     ///     bosses), with bolts jumping to each. The zone lingers ScatShockLinger s for the flash.
     ///   Flak Cannon, Proximity Shell: Alt lobs a shell to your cursor (as far as the cannon reaches) that lands, arms after MineArm and lies
-    ///     there for MineLife (ZoneKind.FlakMine, MineCap a player, the oldest goes). An enemy stepping within MineTrigger sets it off: a flak
+    ///     there for MineLife (ZoneKind.ProximityShell, MineCap a player, the oldest goes). An enemy stepping within MineTrigger sets it off: a flak
     ///     burst (FlakAirburst) of MineDamage in MineBurst, shredding enemy bullets too. Cooldown MineCd.
     ///   Riot Repeater, Tear Gas: Alt lobs a canister to your cursor; after TearGasFlight it bursts into a cloud (ZoneKind.TearGas, TearGasRadius,
     ///     TearGasLife). Enemies in it are suppressed to the cap at once (Weapons.cs SuppressMax, half on bosses) and slowed TearGasSlow. Cooldown TearGasCd.
@@ -128,7 +128,7 @@ namespace Arena
             Zone oldest = null;
             int mine = 0;
             foreach (var z in Zones.Values)
-                if (z.Kind == ZoneKind.FlakMine && z.Owner == p.Id)
+                if (z.Kind == ZoneKind.ProximityShell && z.Owner == p.Id)
                 {
                     mine++;
                     if (oldest == null || z.T < oldest.T)
@@ -136,7 +136,7 @@ namespace Arena
                 }
             if (mine >= MineCap && oldest != null)
                 Zones.Remove(oldest.Id);
-            var m = AddZone(ZoneKind.FlakMine, p, at, MineTrigger, MineLife);
+            var m = AddZone(ZoneKind.ProximityShell, p, at, MineTrigger, MineLife);
             m.Aim = (at - p.Pos).Angle;
             m.Radius = MineBurst * AreaMult(p);  // drawn as the burst's reach; it goes off at MineTrigger
             p.MineCd = MineCd - p.Stats.MineCdCut;
@@ -159,7 +159,7 @@ namespace Arena
         public static readonly Rgba TearGasColor = new Rgba(0.92f, 0.9f, 0.7f);
 
         /// Is a mine or gas zone still in the air (its flight not done)?
-        public static bool TankAltInFlight(Zone z) => z.Duration - z.T < (z.Kind == ZoneKind.FlakMine ? MineArm : z.Kind == ZoneKind.ShockGrenade ? ScatFlight : TearGasFlight);
+        public static bool TankAltInFlight(Zone z) => z.Duration - z.T < (z.Kind == ZoneKind.ProximityShell ? MineArm : z.Kind == ZoneKind.ShockGrenade ? ScatFlight : TearGasFlight);
 
         /// Host, every tick: the cooldowns, the shells emptied when the Scattergun is put away, mines going off, gas suppressing.
         void TickTankAlts(float dt)
@@ -195,7 +195,7 @@ namespace Arena
             List<Zone> burst = null;
             foreach (var z in Zones.Values)
             {
-                if (z.Kind != ZoneKind.FlakMine && z.Kind != ZoneKind.TearGas && z.Kind != ZoneKind.ShockGrenade || TankAltInFlight(z))
+                if (z.Kind != ZoneKind.ProximityShell && z.Kind != ZoneKind.TearGas && z.Kind != ZoneKind.ShockGrenade || TankAltInFlight(z))
                     continue;
                 if (z.Kind == ZoneKind.ShockGrenade)
                 {
@@ -209,9 +209,9 @@ namespace Arena
                 if (!z.Landed)
                 {
                     z.Landed = true;  // down: the mine clunks and arms, the canister clatters and starts to hiss (TankAltSoundBank.cs)
-                    BroadcastFx(FxKind.Spark, z.Pos, z.Def.Color, 6f, 0.1f, z.Kind == ZoneKind.FlakMine ? Sfx.TankMineArm : Sfx.TankGasHiss);
+                    BroadcastFx(FxKind.Spark, z.Pos, z.Def.Color, 6f, 0.1f, z.Kind == ZoneKind.ProximityShell ? Sfx.TankMineArm : Sfx.TankGasHiss);
                 }
-                if (z.Kind == ZoneKind.FlakMine)
+                if (z.Kind == ZoneKind.ProximityShell)
                 {
                     foreach (var e in Enemies.Values)
                         if (Targetable(e) && e.Pos.CloserThan(z.Pos, MineTrigger + e.Radius))

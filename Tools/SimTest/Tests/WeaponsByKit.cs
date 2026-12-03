@@ -1411,20 +1411,20 @@ static partial class Program
 
         // Spirit Ward: it takes an ally's damage until it breaks, then a quarter of what it took heals them.
         use(AbilityId.SpiritWard, allyAt);
-        var ward = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.Ward);
+        var ward = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.SpiritWard);
         g.DevSetGod(2, false);
         ally.Hp = ally.MaxHp * 0.5f;
         float h0 = ally.Hp;
         hurt(ally, 100f);
         float firstTaken = h0 - ally.Hp;
         play(0.05f);
-        float frac = client.Game.Zones.Values.Where(z => z.Kind == ZoneKind.Ward).Select(z => z.GuardFrac).FirstOrDefault();
+        float frac = client.Game.Zones.Values.Where(z => z.Kind == ZoneKind.SpiritWard).Select(z => z.GuardFrac).FirstOrDefault();
         float h1 = ally.Hp;
         hurt(ally, 80f);
         float secondTaken = h1 - ally.Hp;
         float h2 = ally.Hp;
         play(0.1f);
-        bool broke = !g.Zones.Values.Any(z => z.Kind == ZoneKind.Ward);
+        bool broke = !g.Zones.Values.Any(z => z.Kind == ZoneKind.SpiritWard);
         float repaid = ally.Hp - h2;
         g.DevSetGod(2, true);
         Console.WriteLine("  spirit ward: an ally took {0:0} of 100 (client saw {1:0.00} left), then {2:0} of 80; it broke {3} and healed them {4:0.0}",
@@ -1443,8 +1443,8 @@ static partial class Program
         use(AbilityId.HealingDash, from);
         Check(g.Players[1].DashT > 0f, "Healing Dash starts the sprint");
         play(1.0f);
-        int prints = g.Zones.Values.Count(z => z.Kind == ZoneKind.Mist);
-        bool clientPrints = client.Game.Zones.Values.Any(z => z.Kind == ZoneKind.Mist);
+        int prints = g.Zones.Values.Count(z => z.Kind == ZoneKind.HealingFootprint);
+        bool clientPrints = client.Game.Zones.Values.Any(z => z.Kind == ZoneKind.HealingFootprint);
         float dashHealed = ally.Hp - a0;
         Console.WriteLine("  healing dash: footprints {0} (client saw some {1}); a hurt ally near the start healed {2:0.0} in 1 s (idle {3:0.0})", prints, clientPrints, dashHealed, idle);
         Check(prints >= 1 && clientPrints, "Healing Dash leaves footprints that are synced");

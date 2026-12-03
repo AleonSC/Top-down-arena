@@ -38,7 +38,7 @@ namespace Arena
             float u = Mathf.Max(1f, Mathf.Round(room.width / 14f));  // stroke
             var c = room.center;
             float h = room.width * 0.32f;
-            var dark = new Color(0.02f, 0.04f, 0.06f, 0.85f);
+            var dark = CrtStyle.DeepShade.WithAlpha(0.85f);
             var col = new Color(Mathf.Lerp(ink.r, 1f, 0.55f), Mathf.Lerp(ink.g, 1f, 0.55f), Mathf.Lerp(ink.b, 1f, 0.55f), ink.a);
             switch (card)
             {

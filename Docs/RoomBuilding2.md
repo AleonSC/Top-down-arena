@@ -45,7 +45,7 @@ Status: **steps 1-2 built** (breach spawns, no protocol change; buyable portals,
   code does the rest: you and bots step through (`RoomsPortal`), steering routes through them, `DrawPortal` and the minimap draw them.
 - Draw screen: a **PORTAL** key (`expLinkMode`), built pairs and proposals as rings with a dashed line; proposal cards say "PORTAL PAIR"
   and the tiles saved. `BestLink` (one clear spot per room, the pair saving the most walking) is used by previews and tests.
-- Previews: `EXPANDVOTE=6 EXPANDDRAW=0,0,0,0 EXPANDLINK=1` (draw screen), `EXPANDLINKCARD=1` (card), `EXPANDMAP=6 EXPANDPORTAL=1` (in the arena).
+- Previews: `EXPANDVOTE=6 EXPANDDRAW=0,0,0,0 EXPANDLINK=1` (draw screen), `EXPANDMAP=6 EXPANDPORTAL=1` (in the arena).
 - **Wall portals (Nov 18, protocol 400)**: like the classic arena's edge gates, each end now goes on a room's **outer wall** (grid spot,
   `Expansion.OuterWall`/`WallSpot`) and turns `LinkHalf` (100 px) either side of it into the portal: `WorldPortal.Half`/`Wall`, touching it
   (`World.PortalExitFor(at, r)`, `WallHop`) sends you out of the partner wall, your place along it turned with the walls. Enemies steer to its

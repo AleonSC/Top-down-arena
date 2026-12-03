@@ -59,17 +59,17 @@ namespace Arena
             }
             DrawCarCount(598f);
             if (whoError.Length > 0)
-                Ui.Label(new Rect(W / 2f - 250f, 572f, 500f, 18f), whoError, 13, Ui.Warn, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(W / 2f - 250f, 572f, 500f, 18f), whoError, 13, CrtStyle.Warn, TextAnchor.MiddleCenter);
             DrawDeskFloatArrows(live);  // glowing chevrons floating beside the middle disk (DeskRack.cs)
             GUI.enabled = live;
-            bool back = DkKey(DeskWhoBack, "", Ui.Neutral, false, 12);
+            bool back = DkKey(DeskWhoBack, "", false, 12);
             if (Event.current.type == EventType.Repaint)  // the back arrow, centred on its key
                 Ui.Icon(new Rect(DeskWhoBack.center.x - 11f, DeskWhoBack.center.y - 11f, 22f, 22f), PixelArt.Get("ui_back"),
                     CrtStyle.Ink.WithAlpha(GUI.enabled ? 1f : 0.4f));
             if (back)
                 CloseDeskRack();
             GUI.enabled = live || whoManage;
-            if (DkKey(DeskWhoManage, whoManage ? "DONE" : "MANAGE PROFILES", Ui.Neutral, whoManage, 12))
+            if (DkKey(DeskWhoManage, whoManage ? "DONE" : "MANAGE PROFILES", whoManage, 12))
             {
                 MenuSound(Sfx.MenuKey);
                 whoManage = !whoManage;
@@ -77,7 +77,7 @@ namespace Arena
                 whoError = "";
             }
             GUI.enabled = live && !WhoFull;
-            if (DkKey(DeskWhoNew, "+  NEW PROFILE", Ui.Neutral, false, 12))
+            if (DkKey(DeskWhoNew, "+  NEW PROFILE", false, 12))
             {
                 MenuSound(Sfx.MenuKey);
                 StartNewProfile();

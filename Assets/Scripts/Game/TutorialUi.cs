@@ -30,7 +30,7 @@ namespace Arena
                 case TutorialStep.DrawRoom: return "Pick a piece and place it on the map";
                 case TutorialStep.Vote: return "Place a piece";  // (retired: no lesson uses it)
                 case TutorialStep.Vectors: return "Collect vectors";
-                case TutorialStep.Shop: return "Walk into the shop or Black Market";
+                case TutorialStep.Shop: return "Walk into the shop or the Arms Dealer";
             }
             return s.ToString();
         }
@@ -73,7 +73,7 @@ namespace Arena
                 Ui.Fill(new Rect(r.x, r.y, 3f, r.height), gold.WithAlpha(0.85f));
             // Header: TUTORIAL · lesson n / m, and SKIP.
             HudCrt(new Rect(r.x + 14f, r.y + 6f, 200f, 16f), "TUTORIAL  ·  " + (li + 1) + " / " + Tutorial.Lessons.Length, 15, CrtStyle.Dim);
-            if (DkKey(new Rect(r.xMax - 62f, r.y + 6f, 52f, 20f), "SKIP", Ui.Neutral, false, 11))
+            if (DkKey(new Rect(r.xMax - 62f, r.y + 6f, 52f, 20f), "SKIP", false, 11))
                 tut.Skip(game);
             DkTitle(new Rect(r.x + 14f, r.y + 24f, r.width - 28f, 24f), lesson.Title, 20, gold);
             Ui.Label(new Rect(r.x + 14f, r.y + 48f, r.width - 28f, 16f), lesson.When.ToUpperInvariant(), 10, CrtStyle.Dim, TextAnchor.MiddleLeft, true);
@@ -84,7 +84,7 @@ namespace Arena
                 string line = TutorialLine(s, out key);
                 bool ok = tut.Done(s);
                 var lamp = new Rect(r.x + 16f, y + 6f, 12f, 12f);
-                Color lc = ok ? Ui.Good : CrtStyle.Ink;
+                Color lc = ok ? CrtStyle.Good : CrtStyle.Ink;
                 CrtKit.Frame(lamp, 1f, lc.WithAlpha(ok ? 1f : 0.55f));
                 if (ok)
                     Ui.Fill(new Rect(lamp.x + 3f, lamp.y + 3f, 6f, 6f), lc);

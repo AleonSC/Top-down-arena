@@ -89,7 +89,7 @@ namespace Arena
             var pop = new Rect(box.xMax + 10f, hoverTile.y, pw, 44f + dh + 6f + ch + 12f);
             pop.y = Mathf.Min(pop.y, H - 12f - pop.height);
             var ink = CrtStyle.Ink;
-            Ui.Fill(pop, new Color(0.02f, 0.05f, 0.12f, 0.97f));
+            Ui.Fill(pop, CrtStyle.PanelShade.WithAlpha(0.97f));
             CrtKit.Frame(pop, 1f, ink);
             Ui.Glow(pop, ink, 0.12f);
             Ui.Label(new Rect(pop.x + 14f, pop.y + 10f, pw - 28f, 24f), hoverAbility.Name, 16, Color.white, TextAnchor.MiddleLeft, true);
@@ -151,7 +151,7 @@ namespace Arena
                 float lvX = tile.x + 16f + capW + 68f;
                 if (lvX + Ui.TextWidth(lvText, 15, false) + 8f < tile.xMax - 8f - Ui.TextWidth(state, 17, false))  // (only with room: the pips show the level too)
                     CrtUi.Text(new Rect(lvX, tile.y + 5f, 90f, 20f), lvText, 15, level >= Game.MasteryMax ? CrtStyle.Gold : HoloDim, TextAnchor.MiddleLeft, false, calm);
-                CrtUi.Text(new Rect(tile.x + 8f, tile.y + 5f, tile.width - 16f, 20f), state, 17, slot.Charges > 0 ? Ui.Good : HoloDim, TextAnchor.MiddleRight, false, calm);
+                CrtUi.Text(new Rect(tile.x + 8f, tile.y + 5f, tile.width - 16f, 20f), state, 17, slot.Charges > 0 ? CrtStyle.Good : HoloDim, TextAnchor.MiddleRight, false, calm);
                 Ui.CrtFont = was;
                 bool bonus = i >= 1 && i <= Upgrades.CardAbilitySlots;
                 Ui.Label(new Rect(tile.x + 8f, tile.y + 26f, tile.width - 16f, 20f), a.Name, 15, Color.white, TextAnchor.MiddleLeft, true);

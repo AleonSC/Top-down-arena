@@ -46,10 +46,10 @@ namespace Arena
                 case MinionKind.StoneSentinel:
                     DrawStoneSentinel(m, t);  // ColossusLootLook.cs
                     return true;
-                case MinionKind.MaskDouble:
+                case MinionKind.MaskedDouble:
                     DrawMaskDouble(m, t);  // DuelistLootLook.cs
                     return true;
-                case MinionKind.WailSpirit:
+                case MinionKind.WailingSpirit:
                     DrawWailSpirit(m, t);  // LichLootLook.cs
                     return true;
                 case MinionKind.StormOrb:
@@ -61,7 +61,7 @@ namespace Arena
                 case MinionKind.BileBall:
                     DrawBileBall(m, t);
                     return true;
-                case MinionKind.EclipseEcho:
+                case MinionKind.Echo:
                     DrawEclipseEcho(m, t);  // EclipseLootLook.cs
                     return true;
             }
@@ -76,7 +76,7 @@ namespace Arena
                 case ZoneKind.MeteorCall:
                     DrawMeteorCall(z, t);  // ColossusLootLook.cs
                     return true;
-                case ZoneKind.CaveIn:
+                case ZoneKind.CaveInPillar:
                     DrawCaveIn(z, t);
                     return true;
                 case ZoneKind.FaultLine:
@@ -88,16 +88,16 @@ namespace Arena
                 case ZoneKind.BonePrison:
                     DrawBonePrisonZone(z, t);  // LichLootLook.cs
                     return true;
-                case ZoneKind.GraveHands:
+                case ZoneKind.Grave:
                     DrawGraveZone(z, t);
                     return true;
-                case ZoneKind.StormRod:
+                case ZoneKind.LightningRod:
                     DrawStormRod(z, t);  // HeraldLootLook.cs
                     return true;
                 case ZoneKind.CalmEye:
                     DrawCalmEye(z, t);
                     return true;
-                case ZoneKind.SwallowCone:
+                case ZoneKind.Swallow:
                     DrawSwallowCone(z, t);  // DevourerLootLook.cs
                     return true;
                 case ZoneKind.Totality:

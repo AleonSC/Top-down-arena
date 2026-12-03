@@ -480,10 +480,10 @@ namespace Arena
             if (n == 0)
                 return;
             float w = 300f, x = W / 2f - w / 2f, y = 78f;
-            var ice = new Color(BfIce.R, BfIce.G, BfIce.B);
+            var ice = BfIce.ToColor();
             Ui.Label(new Rect(x - 40f, y, w + 80f, 24f), "BLOOD FREEZE   " + n + " frozen · " + rem.ToString("0.0") + " s", 16, new Color(0.85f, 0.97f, 1f), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(x, y + 26f, w, 5f), new Color(0f, 0f, 0f, 0.55f));
-            Ui.Fill(new Rect(x, y + 26f, w * Mathf.Clamp01(rem / Game.FreezeTime), 5f), rem < 1f ? new Color(BfBlood.R, BfBlood.G, BfBlood.B) : ice);
+            Ui.Fill(new Rect(x, y + 26f, w * Mathf.Clamp01(rem / Game.FreezeTime), 5f), rem < 1f ? BfBlood.ToColor() : ice);
         }
     }
 }

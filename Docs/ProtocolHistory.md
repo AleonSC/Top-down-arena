@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 599: audit fixes: the enemy snapshot's flags word uses bit 31 for a hunt map's miniboss (`Enemy.HuntMiniBoss`, guests size it x `HuntMiniBossSize`); `Msg.Spawn`'s flags byte uses bit 128 for `Bullet.Full` (a full Defib shock is drawn x `DefibFullSize` on guests).
 - 598: one offer kind (Docs/CardKinds.md step 3): the player snapshot sends `Player.Offering` (an `OfferKind` byte) instead of the seven offer flags (legendary, mod, milestone, prize, cards, wave, start).
 - 597: room turrets have ammo: new `Msg.TrapAmmo` (x, y, shots fired) and the shots fired per turret after the wrecks in `Msg.ExpandState` (RoomTraps.cs).
 - 596: the Grapple swing: `Msg.WeaponDash` with `WeaponAlt.GrappleLet` (the Dodge key let go, ending the swing; Grapple.cs).
@@ -69,7 +70,7 @@ New ids and cards need no bump (Session.IdsHash covers them): only a change to w
 - 539: Knight banner ultimates: `AbilityId.AegisStandard`, `PilgrimsStandard`, `WarStandard` and the same three `ZoneKind`s (all at the end); the player sync adds `StdShieldHp`, `StdShieldMax` after `RocketT`.
 - 538: Rocket Drop (DPS Soldier fourth ultimate): `AbilityId.RocketDrop`, `ZoneKind.RocketDrop` and `ZoneKind.RocketFire`, `FxKind.RocketBlast` (all at the end), bullet kind `Defs.RocketShell` (87); the player sync adds `RocketT` after A Literal Tank's fields.
 - 537: Elementalist statuses Brittle (earth) and Dazzled (light): the enemy sync adds a byte after `fpBrands` (bit 1 Brittle, bit 2 Dazzled).
-- 536: Tidal Tusker (Tank Summoner fourth ultimate): `AbilityId.TidalTusker` and `ZoneKind.Tusker` (both at the end, after Caltrop's); its zone sync adds `Origin`, `Origin2`, `Side` and `Rider` after `Aim`, and keeps `GuardFrac` (its health); the Rare card Deep Trunk (card ids shift).
+- 536: Tidal Tusker (Tank Summoner fourth ultimate): `AbilityId.TidalTusker` and `ZoneKind.TidalTusker` (both at the end, after Caltrop's); its zone sync adds `Origin`, `Origin2`, `Side` and `Rider` after `Aim`, and keeps `GuardFrac` (its health); the Rare card Deep Trunk (card ids shift).
 - 535: Caltrop Run (DPS Knight 3rd choice) replaces Caught Steel: `AbilityId.CaughtSteel` renamed `CaltropRun`, `Player.CaltropT` replaces `SteelT`/`Steel`, `ZoneKind.Caltrop`, `FxKind.SteelCatch`/`SteelRelease`/`SteelDrop` renamed `CaltropHit`/`CaltropRun`/`CaltropBreak`; Forged Edge became Barbed Iron.
 - 534: Cannon Call (DPS Knight 4th choice): `AbilityId.CannonCall` and `FxKind.CannonCall` (both at the end, after Heartbeat's); the loopback test transport (Net.cs) changes nothing on the wire.
 - 533: Heartbeat (the Healer Hemomancer's second ultimate): `Player.HbT` in the player snapshot; `AbilityId.Heartbeat`.
@@ -99,7 +100,7 @@ New ids and cards need no bump (Session.IdsHash covers them): only a change to w
 - 510: health orbs send a `Blood` flag (a Hemomancer's shared blood orb, Combat.cs `DropBloodOrb`).
 - 509: Blood Ravager (DPS Hemomancer second ultimate, key 1): `AbilityId.BloodRavager`, `Player.RvT` (and `RvLen` while on) in the player sync, `FxKind.RavagerLash` (a lash: Pos the foot, Pos2 (leg, enemy id), Radius the owner), `Msg.WeaponDash` kind 61 (a click).
 - 508: Senbon Seekers (DPS Ninja 4th choice): `AbilityId.SenbonSeekers`, bullet kind `Defs.Senbon`, `Player.SbN`/`SbClock`/`SbNewT`/`SbCap` in the player snapshot, the Rare card Hidden Needles (card ids shift).
-- 507: Mammoth Fall (DPS Summoner third ultimate, key 2): `AbilityId.MammothFall`, `ZoneKind.Mammoth` (its `Origin` and `Side` in the zone sync), the Rare card Ice Age (card ids shift).
+- 507: Mammoth Fall (DPS Summoner third ultimate, key 2): `AbilityId.MammothFall`, `ZoneKind.MammothFall` (its `Origin` and `Side` in the zone sync), the Rare card Ice Age (card ids shift).
 - 506: Claymore (DPS Soldier 3rd choice) takes Mark for Death's place and number (`AbilityId.Claymore`); `ZoneKind.Claymore` (its `Marched` synced like the Decoy Dummy's), `FxKind.ClaymoreBlast` (each at the end); the Rare card Shaped Charge replaces Exploit Weakness.
 - 505: Rodent Minigun (DPS Summoner second ultimate, key 1): `AbilityId.RodentMinigun`, `Defs.RodentShot` (80), `Player.RmT`/`RmAng`/`RmLen` in the player sync, `Sfx.RodentSqueak`/`RodentPortal`, the Rare card Plague Rats (card ids shift).
 - 504: Land Shark (DPS Summoner 4th choice): `AbilityId.LandShark`, `ZoneKind.LandShark`, the Rare card Great White (card ids shift).
@@ -157,14 +158,14 @@ New ids and cards need no bump (Session.IdsHash covers them): only a change to w
 - 453: the Vowguard (Healer Knight's fourth weapon): `WeaponId.Vowguard`, `FxKind.VgStep`/`VgDome`, Alt kind 51 (`DashVgStance`); the player snapshot adds `VgStance`, `VgAtV`, `VgAtS`, `VgMoveId`, `VgCount`, `VgFaith`, `VgDashTo`; `Msg.Cosmetics`, `Msg.Lobby` and `Msg.Start` carry each player's chain pack (a length byte, then `VowguardMotion.Pack`)
 - 452: the Rioter's sounds `Sfx.RiotYell`, `RiotAttack`, `RiotHup`, `RiotWhoosh`, `RiotShatter`, `RiotDie`, `RiotStep` added at the end (the bottle's throw now sends `RiotWhoosh` instead of `Throw`; the rest played locally, never sent)
 - 451: gadgets `Cloak`, `OverclockChip`, `LandMine`, `Emp` (`GadgetId.None` moves from 9 to 13).
-- 450: gadgets: `GadgetId.Recall` renamed `Lodestone`; new `ShieldGenerator`, `DefibKit`, `Grenade`, `SmokeBomb`, `GasGrenade`, `Incendiary` (`None` moves from 3 to 9); uses (a byte) after `GadgetOn` and after each bag slot's time in the Player snapshot, and after `Left` in each gadget's; `ZoneKind.ToxicGas` (the Gas Grenade's cloud).
+- 450: gadgets: `GadgetId.Recall` renamed `Lodestone`; new `ShieldGenerator`, `DefibKit`, `Grenade`, `SmokeBomb`, `GasGrenade`, `Incendiary` (`None` moves from 3 to 9); uses (a byte) after `GadgetOn` and after each bag slot's time in the Player snapshot, and after `Left` in each gadget's; `ZoneKind.GasGrenade` (the Gas Grenade's cloud).
 - 449: Thugs now send `SyncLarder` (`LarderStage`, `LarderT`) for their charged punch (ThugPunch.cs)
 - 448: `Msg.ExpandState` adds a byte after the map number: the core's floor plan (`Game.CoreLayout`, `CoreLayoutId`, CoreLayouts.cs).
 - 447: `ExpansionRoom.OneWay` (a One-way piece card's rooms, `PieceMods.OneWay`) added at the end of each room in `Msg.ExpandState`; doors get `RoomDoor.Pass` (built locally, not sent). `Sfx.OneWayBump` added at the end (played locally, never sent).
-- 446: Deployable Turret health: a `ZoneKind.DeployTurret` zone's replicated `GuardFrac` now carries its health fraction (no new fields)
+- 446: Deployable Turret health: a `ZoneKind.DeployableTurret` zone's replicated `GuardFrac` now carries its health fraction (no new fields)
 - 445: dev spawners (F1 dock): the snapshot gains a byte count of `DevSpawner`s after the gadgets (id, type, elite, pos, every, timer, cap, alive)
 - 444: Deployable Turret sounds `Sfx.DtDrop`, `DtShot`, `DtSpool`, `DtHeat`, `DtBlast`, `DtLatch` added at the end (played locally, never sent); pressing its key again to step out sets the zone's Radius to 0 and T to its overheat (existing fields)
-- 443: Deployable Turret (DPS Soldier 4th choice): `AbilityId.DeployableTurret`, `ZoneKind.DeployTurret` (no new fields: the zone's Pos, Aim, T and Duration are enough; the guns' fire is drawn on each screen from its owner's aim and trigger)
+- 443: Deployable Turret (DPS Soldier 4th choice): `AbilityId.DeployableTurret`, `ZoneKind.DeployableTurret` (no new fields: the zone's Pos, Aim, T and Duration are enough; the guns' fire is drawn on each screen from its owner's aim and trigger)
 - 442: the Energy Drink gadget: `GadgetId.EnergyDrink` (2), so `GadgetId.None` moves from 2 to 3 in the Player and gadget snapshots and the bag.
 - 441: coins in the snapshot are sent as changes: a `full` flag, then either the whole list (every 60 snapshots, or when the party changes) or the coins dropped/moved since the last snapshot plus the ids of those gone (`Game.SyncCoins`).
 - 440: Decoy Dummy (Healer Soldier 4th choice): `AbilityId.DecoyDummy`, `ZoneKind.DecoyDummy` (its snapshot adds `Marched`, its GuardFrac is its health), `FxKind.DecoyHit`/`DecoyPop`/`DecoyFold`, `Sfx.DecoyThrow`/`DecoySqueak`/`DecoyPop`/`DecoyFold`.
@@ -357,7 +358,7 @@ New ids and cards need no bump (Session.IdsHash covers them): only a change to w
 - 263: the difficulty carries one more knob (`DiffKnob.Campaign`, the campaign buildup switch)
 - 262: `ShopAction.Vectors` (the vendor's vector pack, +10 vectors for 50 gold) in Msg.Shop
 - 261: portal links: the Expanding arena's bought portal pairs (PortalLink list after the openings in Msg.ExpandState), Msg.ExpandLink, RoomKind.Link proposals (ExpansionGame.cs)
-- 260: snapshots carry each player's Double Barrel shells and charge (`ScatShells`, `ScatCharge`); new `Msg.WeaponDash` kinds 21-23, `ZoneKind.FlakMine`/`TearGas`, `FxKind.DoubleBarrel`
+- 260: snapshots carry each player's Double Barrel shells and charge (`ScatShells`, `ScatCharge`); new `Msg.WeaponDash` kinds 21-23, `ZoneKind.ProximityShell`/`TearGas`, `FxKind.DoubleBarrel`
 - 259: the Repulsion Cannon's Undertow: `Player.RepelMeter` (byte) and `Player.RepelPull` (bool) after `TwinCharge` in each player's snapshot; `Msg.WeaponDash` kinds 19/20 (pull on/off)
 - 258: shop shelf grows with Add stock: `Player.ShelfSold` is an Int (was a Byte) and only `Game.ShelfCount` shelf slots are sent (6 per stock, up to 4 stocks)
 - 257: snapshots carry the gold coins on the ground (`Game.Coins`: count, then id, value, position each)

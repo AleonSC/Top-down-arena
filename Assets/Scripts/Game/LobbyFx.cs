@@ -188,7 +188,7 @@ namespace Arena
             if (!LobbyFxOn || Event.current.type != EventType.Repaint)
                 return;
             float at, el = readyAt.TryGetValue(e.Id, out at) ? Time.unscaledTime - at : 99f;
-            var good = Ui.Good;
+            var good = CrtStyle.Good;
             if (el < ReadyPulse)
             {
                 // The conduit: from the Ready key's right edge, out into the gutter between the party column and the big screen,

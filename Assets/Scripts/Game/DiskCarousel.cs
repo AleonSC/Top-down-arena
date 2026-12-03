@@ -138,7 +138,7 @@ namespace Arena
             });
             WhoBootRise(0.06f, DrawCarCount);
             if (whoError.Length > 0)
-                Ui.Label(new Rect(W / 2f - 250f, 604f, 500f, 20f), whoError, 13, Ui.Warn, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(W / 2f - 250f, 604f, 500f, 20f), whoError, 13, CrtStyle.Warn, TextAnchor.MiddleCenter);
             WhoBootRise(0.14f, () =>
             {
                 if (MachKey(WhoManageKey, whoManage ? "DONE" : "MANAGE PROFILES", 15, true, -1, PixelArt.Get(whoManage ? "ui_check" : "ui_gear")))
@@ -388,23 +388,10 @@ namespace Arena
 
         bool ManageChip(Rect r, string text, bool danger, bool live)
         {
-            if (DeskOn)  // the desk's keys are the loadout's (DeskWho.cs)
-            {
-                GUI.enabled = live;
-                bool hit = DkKey(r, text, danger ? CrtStyle.Danger : Ui.Neutral, false, 13);
-                GUI.enabled = true;
-                return hit;
-            }
-            bool hover = live && r.Contains(Event.current.mousePosition);
-            var line = danger ? CrtStyle.Danger : CrtStyle.Ink;
-            var ink = danger ? new Color(1f, 0.54f, 0.54f) : CrtStyle.T(new Color(0.81f, 0.878f, 1f));
-            float a = live ? 1f : 0.4f;
-            Ui.RoundBox(r, CrtStyle.T(new Color(0.04f, 0.08f, 0.16f, 0.85f)), 4);
-            if (hover)
-                Ui.RoundBox(r, line.WithAlpha(0.18f), 4);
-            EdgeRing(r, 2f, line.WithAlpha(a));
-            Ui.Label(r, text, 13, ink.WithAlpha(a), TextAnchor.MiddleCenter, true);
-            return live && Ui.HitArea(r);
+            GUI.enabled = live;
+            bool hit = DkToolKey(r, text, false, 13, danger, null);
+            GUI.enabled = true;
+            return hit;
         }
 
         /// PROFILE n OF m under the carousel, and a dot per profile while there are 12 or fewer.

@@ -38,7 +38,7 @@ namespace Arena
             perfPickScroll = 0;
         }
 
-        static Color PerfVerdictColor(string v) => v == "Smooth" ? Ui.Good : v == "OK" ? CrtStyle.Gold : CrtStyle.HudDanger;
+        static Color PerfVerdictColor(string v) => v == "Smooth" ? CrtStyle.Good : v == "OK" ? CrtStyle.Gold : CrtStyle.HudDanger;
 
         static string PerfLen(float secs) => ((int)secs / 60) + ":" + ((int)secs % 60).ToString("00");
 
@@ -49,7 +49,7 @@ namespace Arena
             DkPanel(box);
             DkTitle(new Rect(box.x + 24f, box.y + 16f, 400f, 30f), "COMPARE CAPTURES", 20);
             Ui.Label(new Rect(box.x + 24f, box.y + 44f, box.width - 48f, 18f),
-                "Pick A (before) and B (after). Newest first; F3 records a new capture.", 11, Ui.Muted);
+                "Pick A (before) and B (after). Newest first; F3 records a new capture.", 11, CrtStyle.Muted);
 
             // The list.
             var list = new Rect(box.x + 20f, box.y + 86f, box.width - 40f, 330f);
@@ -66,14 +66,14 @@ namespace Arena
             if (perfCaps.Count < 2)
                 Ui.Label(new Rect(list.x, list.y, list.width, list.height),
                     perfCaps.Count == 0 ? "No captures yet: press F3 to start one and F3 again to stop." : "One capture so far: record another with F3 to compare.",
-                    13, Ui.Muted, TextAnchor.MiddleCenter);
+                    13, CrtStyle.Muted, TextAnchor.MiddleCenter);
             else
             {
                 float hx = list.x + 6f + 104f, hy = list.y - 16f;
                 string[] heads = { "WHEN", "LENGTH", "AVG FPS", "1% LOW", "VERDICT" };
                 float[] at = { 0f, 150f, 220f, 300f, 380f };
                 for (int h = 0; h < heads.Length; h++)
-                    Ui.Label(new Rect(hx + at[h], hy, 90f, 14f), heads[h], 9, Ui.Muted, TextAnchor.MiddleLeft, true);
+                    Ui.Label(new Rect(hx + at[h], hy, 90f, 14f), heads[h], 9, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             }
             for (int k = 0; k < visible && perfPickScroll + k < perfCaps.Count; k++)
             {
@@ -95,15 +95,15 @@ namespace Arena
                 }
                 float x = row.x + 104f;
                 Ui.Label(new Rect(x, row.y, 150f, row.height), c.StartedAt == default(DateTime) ? c.Name : c.StartedAt.ToString("MMM d  HH:mm"), 13, Color.white, TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(x + 150f, row.y, 70f, row.height), PerfLen(c.Seconds), 13, Ui.Muted);
+                Ui.Label(new Rect(x + 150f, row.y, 70f, row.height), PerfLen(c.Seconds), 13, CrtStyle.Muted);
                 Ui.Label(new Rect(x + 220f, row.y, 80f, row.height), Mathf.RoundToInt(c.AvgFps).ToString(), 13, Color.white, TextAnchor.MiddleLeft, true);
-                Ui.Label(new Rect(x + 300f, row.y, 80f, row.height), Mathf.RoundToInt(c.Low1) + " fps", 13, Ui.Muted);
+                Ui.Label(new Rect(x + 300f, row.y, 80f, row.height), Mathf.RoundToInt(c.Low1) + " fps", 13, CrtStyle.Muted);
                 Ui.Label(new Rect(x + 380f, row.y, 90f, row.height), c.Verdict.ToUpperInvariant(), 11, PerfVerdictColor(c.Verdict), TextAnchor.MiddleLeft, true);
                 if (isA || isB)
                     Ui.Label(new Rect(row.xMax - 90f, row.y, 80f, row.height), isA ? "BEFORE" : "AFTER", 10, isB ? CrtStyle.Ink : CrtStyle.Gold, TextAnchor.MiddleRight, true);
             }
             if (maxScroll > 0)
-                Ui.Label(new Rect(list.x, list.yMax + 2f, list.width - 6f, 14f), (perfPickScroll + 1) + "-" + Math.Min(perfCaps.Count, perfPickScroll + visible) + " of " + perfCaps.Count + "  · scroll for more", 9, Ui.Muted, TextAnchor.MiddleRight);
+                Ui.Label(new Rect(list.x, list.yMax + 2f, list.width - 6f, 14f), (perfPickScroll + 1) + "-" + Math.Min(perfCaps.Count, perfPickScroll + visible) + " of " + perfCaps.Count + "  · scroll for more", 9, CrtStyle.Muted, TextAnchor.MiddleRight);
 
             // The keys.
             bool ready = perfPickA >= 0 && perfPickB >= 0 && perfPickA != perfPickB && perfPickA < perfCaps.Count && perfPickB < perfCaps.Count;

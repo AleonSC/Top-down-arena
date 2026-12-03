@@ -121,7 +121,7 @@ namespace Arena
             y += 24f;
             if (shown == 0)
             {
-                InfoRow(new Rect(x, y, w, 44f), "You own every reward", "Nothing is left on the ladder", "DONE", Ui.Good);
+                InfoRow(new Rect(x, y, w, 44f), "You own every reward", "Nothing is left on the ladder", "DONE", CrtStyle.Good);
                 return;
             }
             int n = 0;
@@ -173,7 +173,7 @@ namespace Arena
                 if (you)
                     DkKey(new Rect(r.xMax - 20f - 150f, r.y + 20f, 150f, 36f), "< YOU", false, FxCalm, size: 20, accent: tc, lamp: false, lampLit: true, isStatic: true);
                 else
-                    Ui.Label(new Rect(r.xMax - 20f - 150f, r.y + 20f, 150f, 36f), rank >= start ? "reached" : "rank " + start, 15, rank >= start ? Ui.Good : CrtStyle.Dim, TextAnchor.MiddleRight, true);
+                    Ui.Label(new Rect(r.xMax - 20f - 150f, r.y + 20f, 150f, 36f), rank >= start ? "reached" : "rank " + start, 15, rank >= start ? CrtStyle.Good : CrtStyle.Dim, TextAnchor.MiddleRight, true);
             }
             GUI.EndGroup();
         }
@@ -227,7 +227,7 @@ namespace Arena
                 var th = new Rect(rr.x + 8f, rr.y + 7f, 64f, 40f);
                 if (kind == CosmeticKind.Emote)
                 {
-                    Ui.Fill(th, new Color(0.05f, 0.07f, 0.12f, 0.95f));
+                    Ui.Fill(th, CrtStyle.PanelShade.WithAlpha(0.95f));
                     Ui.Icon(new Rect(th.center.x - 14f, th.center.y - 14f, 28f, 28f), PixelArt.Get("ui_emote"), ok ? Color.white : new Color(1f, 1f, 1f, 0.4f));
                 }
                 else
@@ -242,8 +242,8 @@ namespace Arena
                     CrtUi.Text(new Rect(nx, rr.y + 2f, nw, 32f), shown, 14, ok ? CrtStyle.Ink : CrtStyle.Dim, TextAnchor.UpperLeft, true, FxCalm, true);
                 else
                     CrtUi.Text(new Rect(nx, rr.y + 4f, nw, 24f), shown, size, ok ? CrtStyle.Ink : CrtStyle.Dim, TextAnchor.MiddleLeft, true, FxCalm);
-                Ui.Label(new Rect(nx, rr.y + 31f, nw, 18f), ok ? "unlocked" : "locked: rank " + c.Rank, 13, ok ? Ui.Good : CrtStyle.Dim, TextAnchor.MiddleLeft);
-                Ui.Icon(new Rect(rr.xMax - 32f, rr.center.y - 11f, 22f, 22f), PixelArt.Get(ok ? "ui_check" : "ui_lock"), ok ? Ui.Good : CrtStyle.Dim);
+                Ui.Label(new Rect(nx, rr.y + 31f, nw, 18f), ok ? "unlocked" : "locked: rank " + c.Rank, 13, ok ? CrtStyle.Good : CrtStyle.Dim, TextAnchor.MiddleLeft);
+                Ui.Icon(new Rect(rr.xMax - 32f, rr.center.y - 11f, 22f, 22f), PixelArt.Get(ok ? "ui_check" : "ui_lock"), ok ? CrtStyle.Good : CrtStyle.Dim);
             }
         }
 
@@ -267,7 +267,7 @@ namespace Arena
                 CrtUi.Text(new Rect(rr.x + 68f, rr.y + 6f, w - 200f, 26f), WinText("win.o" + u.Id, u.Name), 20, on ? CrtStyle.Gold : CrtStyle.Dim, TextAnchor.MiddleLeft, true, FxCalm);
                 Ui.Label(new Rect(rr.x + 68f, rr.y + 33f, w - 84f, 22f), KeyText.Fill(u.Desc), 13, CabSoft, TextAnchor.MiddleLeft);
                 if (on)
-                    Ui.Label(new Rect(rr.xMax - 130f, rr.y + 6f, 118f, 26f), "UNLOCKED", 14, Ui.Good, TextAnchor.MiddleRight, true);
+                    Ui.Label(new Rect(rr.xMax - 130f, rr.y + 6f, 118f, 26f), "UNLOCKED", 14, CrtStyle.Good, TextAnchor.MiddleRight, true);
                 uy += 70f;
             }
         }

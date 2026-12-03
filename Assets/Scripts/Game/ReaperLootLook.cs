@@ -24,7 +24,7 @@ namespace Arena
         {
             int older = 0;
             foreach (var o in game.Minions.Values)
-                if (o.Owner == m.Owner && o.Kind == MinionKind.Scythe && o.Id < m.Id)
+                if (o.Owner == m.Owner && o.Kind == MinionKind.TwinScythe && o.Id < m.Id)
                     older++;
             var col = older == 0 ? DuskCol : older == 1 ? DawnCol : DualGold;
             DrawScytheShape(m.Disp, m.Aim, 22f, col, 1f);

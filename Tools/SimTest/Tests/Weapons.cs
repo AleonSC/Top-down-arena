@@ -1463,7 +1463,7 @@ static partial class Program
             mine.Add(e);
             return e;
         };
-        Func<int> skeletons = () => g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.Guard && !Game.IsColossus(m));
+        Func<int> skeletons = () => g.Minions.Values.Count(m => m.Owner == 1 && m.Kind == MinionKind.SkeletonGuard && !Game.IsColossus(m));
         int maxStep = 0;
         Action<float, bool, V2> play = (secs, fire, aimAt) =>
         {
@@ -1502,7 +1502,7 @@ static partial class Program
         Check(skeletons() == Game.BoneSkelBase && me.BoneCharge == 0, "while full, hits charge nothing");
 
         // One falls: the charge picks up again.
-        var victim = g.Minions.Values.First(m => m.Owner == 1 && m.Kind == MinionKind.Guard);
+        var victim = g.Minions.Values.First(m => m.Owner == 1 && m.Kind == MinionKind.SkeletonGuard);
         hurt.Invoke(g, new object[] { victim, 1e6f });
         bool crumbled = g.Effects.Exists(x => x.Kind == FxKind.BoneCrumble);
         play(0.5f, true, front);
@@ -1510,7 +1510,7 @@ static partial class Program
 
         // The skeletons go for marked enemies first.
         var near = dummy(EnemyType.Grunt, from + new V2(-60f, 0f));
-        var sk = g.Minions.Values.First(m => m.Owner == 1 && m.Kind == MinionKind.Guard);
+        var sk = g.Minions.Values.First(m => m.Owner == 1 && m.Kind == MinionKind.SkeletonGuard);
         near.BoneMarkT = 0f;
         var picked = (Enemy)pick.Invoke(g, new object[] { sk, me, Game.SkelLeash });
         Check(picked != null && picked.BoneMarkT > 0f, "a skeleton goes for a marked enemy over an unmarked one");
@@ -1534,7 +1534,7 @@ static partial class Program
         g.Minions.Clear();
         me.BoneFuseCd = 0f;
         for (int k = 0; k < 3; k++) raise.Invoke(g, new object[] { me, k });
-        var sks = g.Minions.Values.Where(m => m.Owner == 1 && m.Kind == MinionKind.Guard).ToList();
+        var sks = g.Minions.Values.Where(m => m.Owner == 1 && m.Kind == MinionKind.SkeletonGuard).ToList();
         sks[2].Hp *= 0.5f;
         float sum = sks.Sum(m => m.Hp), maxSum = sks.Sum(m => m.MaxHp);
         V2 cursor = from + new V2(150f, 0f);

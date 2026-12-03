@@ -294,12 +294,12 @@ namespace Arena
             float shade = 0.65f + 0.35f * Mathf.Abs(outward.X);
             var fill = new Rgba(0.08f, 0.08f, 0.1f, 1f).Mix(ink, 0.18f);
             var face = new Color(fill.R * shade, fill.G * shade, fill.B * shade, 1f);
-            var rim = new Color(ink.R, ink.G, ink.B, 1f);
+            var rim = ink.ToColor().WithAlpha(1f);
             PvWallQuad(a, b, lift, lift + h, face);
             PvWallQuad(a, b, lift + h - 2f, lift + h, rim);
-            PvWallQuad(a, b, lift, lift + 1.5f, new Color(rim.r, rim.g, rim.b, 0.6f));
+            PvWallQuad(a, b, lift, lift + 1.5f, rim.WithAlpha(0.6f));
             if (edges)
-                PvWallQuad(a, a + (b - a).Normalized() * 1.5f, lift, lift + h, new Color(rim.r, rim.g, rim.b, 0.7f));
+                PvWallQuad(a, a + (b - a).Normalized() * 1.5f, lift, lift + h, rim.WithAlpha(0.7f));
         }
 
         /// Back to drawing on the floor.
@@ -438,7 +438,7 @@ namespace Arena
             float len = alongX ? x1 - x0 : y1 - y0;
             int n = Mathf.Max(1, Mathf.CeilToInt(len / PvSeg));
             var lid = PvLidColor();
-            var ink = new Color(Ink.R, Ink.G, Ink.B, 1f);
+            var ink = Ink.ToColor().WithAlpha(1f);
             const float E = 2.5f;  // the lit edge
             for (int i = 0; i < n; i++)
             {
@@ -497,7 +497,7 @@ namespace Arena
             // Its lid (the 3D view): a fan, lit round the rim.
             PvGroupAt((c.X - pvCam.x) * pvFwd.x + (c.Y - pvCam.y) * pvFwd.y);
             var lid = PvLidColor();
-            var ink = new Color(Ink.R, Ink.G, Ink.B, 1f);
+            var ink = Ink.ToColor().WithAlpha(1f);
             Vector3 mid = PvToCam(c.X, c.Y, PvWallH);
             for (int i = 0; i < n; i++)
             {
@@ -523,9 +523,9 @@ namespace Arena
             float shade = 0.7f + 0.3f * Mathf.Abs(outward.X);
             var fill = new Rgba(0.07f, 0.08f, 0.12f, 1f).Mix(WallFill, 0.22f);
             var face = new Color(fill.R * shade, fill.G * shade, fill.B * shade, 1f);
-            var ink = new Color(Ink.R, Ink.G, Ink.B, 1f);
-            var core = new Color(NeonCore.R, NeonCore.G, NeonCore.B, 1f);
-            var seam = new Color(Ink.R, Ink.G, Ink.B, 0.22f);
+            var ink = Ink.ToColor().WithAlpha(1f);
+            var core = NeonCore.ToColor().WithAlpha(1f);
+            var seam = Ink.ToColor().WithAlpha(0.22f);
             for (int i = 0; i < n; i++)
             {
                 V2 p = V2.Lerp(a, b, (float)i / n), q = V2.Lerp(a, b, (float)(i + 1) / n), m = (p + q) * 0.5f;
@@ -533,7 +533,7 @@ namespace Arena
                 PvWallQuad(p, q, 0f, PvWallH, face);
                 PvWallQuad(p, q, PvWallH - 4f, PvWallH, ink);
                 PvWallQuad(p, q, PvWallH - 2.5f, PvWallH - 1.5f, core);
-                PvWallQuad(p, q, 0f, 2.5f, new Color(ink.r, ink.g, ink.b, 0.7f));
+                PvWallQuad(p, q, 0f, 2.5f, ink.WithAlpha(0.7f));
                 PvWallQuad(p, p + (q - p).Normalized() * 1.5f, 0f, PvWallH, seam);
             }
             PvGroupAt(float.MaxValue);

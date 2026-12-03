@@ -58,7 +58,7 @@ static partial class Shot {
     }
     foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
     foreach (var q in gm.Players.Values) q.Disp = q.Pos;
-    foreach (var z in gm.Zones.Values) if (z.Kind == ZoneKind.Phalanx)
+    foreach (var z in gm.Zones.Values) if (z.Kind == ZoneKind.BonePhalanx)
       Console.WriteLine("phalanx: age {0:0.00} marched {1:0} bones {2}", Game.PhalanxAge(z), z.Marched, string.Join(",", Array.ConvertAll(z.Bones, b => b.ToString())));
   }
 }

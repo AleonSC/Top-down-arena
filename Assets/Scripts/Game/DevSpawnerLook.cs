@@ -37,14 +37,14 @@ namespace Arena
             GUI.enabled = was && host && n > 0;
             var clear = new Rect(r.xMax - 62f, r.y, 62f, r.height);
             var last = new Rect(clear.x - 6f - 62f, r.y, 62f, r.height);
-            if (DkKey(last, "UNDO", Ui.Neutral, false, 10))
+            if (DkKey(last, "UNDO", false, 10))
             {
                 int newest = 0;
                 foreach (var id in game.DevSpawners.Keys)
                     newest = Mathf.Max(newest, id);
                 game.DevRemoveSpawner(newest);
             }
-            if (DkKey(clear, "CLEAR", CrtStyle.Danger, false, 10))
+            if (DkDangerKey(clear, "CLEAR", false, 10))
                 game.DevClearSpawners();
             GUI.enabled = was;
             Ui.Label(new Rect(last.x - 50f, r.y, 44f, r.height), n + "/" + Game.DevSpawnerMax, 11, n > 0 ? SpawnerRed.ToColor() : CrtStyle.Desc, TextAnchor.MiddleRight, true);

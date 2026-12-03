@@ -145,7 +145,7 @@ namespace Arena
                     }
                     return;  // no timer ring: it's a trail
                 }
-                case ZoneKind.FlakMine:  // the Flak Cannon's Proximity Shell (TankAltLook.cs)
+                case ZoneKind.ProximityShell:  // the Flak Cannon's Proximity Shell (TankAltLook.cs)
                     DrawFlakMine(z, t);
                     return;
                 case ZoneKind.Steam:  // fire + water (SteamLook.cs)
@@ -157,7 +157,7 @@ namespace Arena
                 case ZoneKind.TearGas:  // the Riot Repeater's Tear Gas (TankAltLook.cs)
                     DrawTearGas(z, t);
                     return;
-                case ZoneKind.ToxicGas:  // a Gas Grenade gadget's cloud (Tear Gas's look, purple: TankAltLook.cs)
+                case ZoneKind.GasGrenade:  // a Gas Grenade gadget's cloud (Tear Gas's look, purple: TankAltLook.cs)
                     DrawTearGas(z, t, true);
                     return;
                 case ZoneKind.SmokeShell:  // the Grenade Launcher's smoke (GrenadeLauncherLook.cs)
@@ -177,13 +177,7 @@ namespace Arena
                     for (int k = 0; k < 8; k++)
                         Line(z.Pos, z.Pos + V2.FromAngle(MathX.Tau * k / 8f + t * 0.3f) * 26f, 3f, c.WithAlpha(0.8f));
                     break;
-                case ZoneKind.Consecrate:  // blessed ground: a golden circle with a slowly turning rune ring
-                    Circle(z.Pos, z.Radius, c.WithAlpha(0.1f + 0.04f * Mathf.Sin(t * 4f)), 48);
-                    Arc(z.Pos, z.Radius - 4f, 2f, c.WithAlpha(0.6f), 48);
-                    for (int k = 0; k < 6; k++)
-                        Polygon(z.Pos + V2.FromAngle(t * 0.4f + MathX.Tau * k / 6f) * (z.Radius - 14f), 4f, 4, t, c.WithAlpha(0.8f));
-                    break;
-                case ZoneKind.OathWard:  // Guardian's Oath's ward: gold ground, a rune ring and two turning triangles; it fades out over its last second
+                case ZoneKind.WardOfLight:  // Guardian's Oath's ward: gold ground, a rune ring and two turning triangles; it fades out over its last second
                 {
                     float fade = Mathf.Clamp01(z.T / 0.9f), grow = Mathf.Clamp01((z.Duration - z.T) / 0.4f), r = z.Radius * grow;
                     Circle(z.Pos, r, c.WithAlpha((0.14f + 0.04f * Mathf.Sin(t * 3f)) * fade), 56);
@@ -199,13 +193,13 @@ namespace Arena
                     }
                     break;
                 }
-                case ZoneKind.HolySword:  // a gold circle and a beam while a giant sword drops down it (HallowedBladeLook.cs)
+                case ZoneKind.HallowedBladeFall:  // a gold circle and a beam while a giant sword drops down it (HallowedBladeLook.cs)
                     DrawHolySwordFall(z, t);
                     return;
                 case ZoneKind.HallowedBlade:  // the planted sword, its ring and its arena-wide pulses (HallowedBladeLook.cs)
                     DrawHallowedBlade(z, t);
                     return;
-                case ZoneKind.Grove:  // a great tree with roots spreading out
+                case ZoneKind.WorldTree:  // a great tree with roots spreading out
                     if (fxOn)
                     {
                         DrawWorldTree(z, t);  // WorldTreeLook.cs
@@ -220,7 +214,7 @@ namespace Arena
                     Circle(z.Pos, 34f, c.WithAlpha(0.85f), 20);
                     Circle(z.Pos, 12f, new Rgba(0.45f, 0.32f, 0.2f), 12);
                     break;
-                case ZoneKind.Smoke:  // billowing grey puffs
+                case ZoneKind.SmokeBomb:  // billowing grey puffs
                     if (fxOn)
                     {
                         DrawSmokeCloud(z, t);  // SmokeBombLook.cs
@@ -233,10 +227,10 @@ namespace Arena
                         Circle(z.Pos + V2.FromAngle(pa) * pr, z.Radius * 0.3f, c.WithAlpha(0.12f), 16);
                     }
                     break;
-                case ZoneKind.Mist:  // a Healing Dash footprint (NinjaLooks.cs)
+                case ZoneKind.HealingFootprint:  // a Healing Dash footprint (NinjaLooks.cs)
                     DrawFootprint(z, c, t);
                     return;
-                case ZoneKind.Ward:  // a paper talisman with a slowly turning seal ring; a bright rim for the damage it can still take
+                case ZoneKind.SpiritWard:  // a paper talisman with a slowly turning seal ring; a bright rim for the damage it can still take
                     Circle(z.Pos, z.Radius, c.WithAlpha(0.08f), 48);
                     Arc(z.Pos, z.Radius - 2f, 3f, c.WithAlpha(0.15f), 48);
                     Arc(z.Pos, z.Radius - 2f, 3f, c.WithAlpha(0.85f), 48, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(z.GuardFrac));
@@ -331,7 +325,7 @@ namespace Arena
                 case ZoneKind.SanctumSigil:
                     DrawSanctumSigil(z, t);  // ArcanistLook.cs (its own time ring)
                     return;
-                case ZoneKind.ArcCrush:
+                case ZoneKind.TelekineticCrush:
                     DrawArcCrush(z, t);  // ArcanistLook.cs
                     return;
                 case ZoneKind.RiftOrb:
@@ -346,7 +340,7 @@ namespace Arena
                 case ZoneKind.Ballista:
                     DrawBallista(z, t);  // BallistaLook.cs (its own gauges: no timer ring)
                     return;
-                case ZoneKind.DeployTurret:
+                case ZoneKind.DeployableTurret:
                     return;  // drawn over the arena's contents by DrawDeployTurrets (DeployTurretLook.cs)
                 case ZoneKind.SleepyCat:
                     DrawSleepyCatFloor(z, t);  // SleepyCatLook.cs (the cat is drawn over the enemies: DrawSleepyCats)
@@ -357,12 +351,12 @@ namespace Arena
                 case ZoneKind.HoneyRaid:
                     DrawHoneyRaidFloor(z, t);  // HoneyRaidLook.cs (the bee and the falling glob are drawn over the enemies: DrawHoneyRaids)
                     return;  // no timer ring: it draws its own
-                case ZoneKind.Tusker:
+                case ZoneKind.TidalTusker:
                     return;  // drawn by DrawTuskerFloor and DrawTuskers (TidalTuskerLook.cs): it's its own clock
                 case ZoneKind.BroodWeb:
                     DrawBroodWebFloor(z, t);  // BroodQueenLook.cs
                     return;  // no timer ring: it fades on its own
-                case ZoneKind.Mammoth:
+                case ZoneKind.MammothFall:
                     DrawMammothFloor(z, t);  // MammothFallLook.cs (the mammoth is drawn over the enemies: DrawMammoths)
                     return;  // no timer ring: it's its own clock
                 case ZoneKind.Claymore:
@@ -377,7 +371,7 @@ namespace Arena
                 case ZoneKind.Stampede:
                     DrawStampede(z, t);  // StampedeLook.cs
                     return;  // no timer ring: the herd is its own clock
-                case ZoneKind.Phalanx:
+                case ZoneKind.BonePhalanx:
                     DrawPhalanx(z, t);  // BonePhalanxLook.cs
                     return;  // no timer ring: the line is its own clock
                 case ZoneKind.HoneyPool:
@@ -468,17 +462,17 @@ namespace Arena
                 DrawBurrower(m, t);  // BurrowerLook.cs
                 return;
             }
-            if (m.Kind == MinionKind.Wall)
+            if (m.Kind == MinionKind.BasaltGolem)
             {
                 DrawGolemWall(m, t);  // GolemWallLook.cs
                 return;
             }
-            if (m.Kind == MinionKind.CloneWall)
+            if (m.Kind == MinionKind.ShadowCloneWall)
             {
                 DrawCloneWall(m, t);  // CloneWallLook.cs
                 return;
             }
-            if (m.Kind == MinionKind.Clone)
+            if (m.Kind == MinionKind.ShadowClone)
             {
                 DrawClone(m, t);
                 return;
@@ -530,7 +524,7 @@ namespace Arena
                 DrawHiveBomber(m, t);  // QueenLootLook.cs
                 return;
             }
-            if (m.Kind == MinionKind.Scythe)
+            if (m.Kind == MinionKind.TwinScythe)
             {
                 DrawTwinScythe(m, t);  // ReaperLootLook.cs
                 return;
@@ -545,7 +539,7 @@ namespace Arena
                 DrawGlyph(m, t);  // GlyphStylusLook.cs
                 return;
             }
-            if (m.Kind == MinionKind.ArcShard)
+            if (m.Kind == MinionKind.OrbitShard)
             {
                 DrawArcShard(m, t);  // ArcanistLook.cs
                 return;
@@ -555,7 +549,7 @@ namespace Arena
                 DrawGrimoire(m, t);  // RiftGrimoireLook.cs
                 return;
             }
-            if (m.Kind == MinionKind.ArcBlade)
+            if (m.Kind == MinionKind.DancingBlade)
             {
                 DrawArcBlade(m, t);  // ArcanistLook.cs
                 return;
@@ -565,7 +559,7 @@ namespace Arena
                 DrawWolf(m, t);  // WolfLook.cs
                 return;
             }
-            if (m.Kind == MinionKind.Guard)
+            if (m.Kind == MinionKind.SkeletonGuard)
             {
                 DrawSkeleton(m, t);  // a Skeleton Guard or the Bone Colossus (BoneGuardLook.cs)
                 return;

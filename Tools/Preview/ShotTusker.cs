@@ -56,7 +56,7 @@ static partial class Shot {
       Time.time = f / 60f;
       if (f > 18 && f >= frames - 60) app.GetType().GetMethod("TickTuskerViews", flags).Invoke(app, new object[] { 1f / 60f });
     }
-    Zone tz = null; foreach (var z in gm.Zones.Values) if (z.Kind == ZoneKind.Tusker) tz = z;
+    Zone tz = null; foreach (var z in gm.Zones.Values) if (z.Kind == ZoneKind.TidalTusker) tz = z;
     Console.Error.WriteLine("tusker: age {0:0.00} pos {1} hp {2:0.00} hose {3} {4}", tz != null ? Game.TkAge(tz) : -1f, tz != null ? tz.Pos.ToString() : "-", tz != null ? tz.GuardFrac : 0f, tz != null ? tz.Side : 0, tz != null ? tz.Rider : 0);
   }
 }

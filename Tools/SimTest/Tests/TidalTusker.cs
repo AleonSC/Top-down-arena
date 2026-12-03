@@ -73,7 +73,7 @@ static partial class Program
                 g.FixedStep(dt, new PlayerInput { AimAt = aim });
             }
         };
-        Func<Zone> tusker = () => g.Zones.Values.FirstOrDefault(zz => zz.Kind == ZoneKind.Tusker);
+        Func<Zone> tusker = () => g.Zones.Values.FirstOrDefault(zz => zz.Kind == ZoneKind.TidalTusker);
         Action reset = () =>
         {
             g.Enemies.Clear(); g.Bullets.Clear(); g.Effects.Clear(); spots.Clear();
@@ -110,7 +110,7 @@ static partial class Program
         Check(Math.Abs(lost - Game.TkDps * z.DmgMult) < 0.15f * Game.TkDps * z.DmgMult, "the stream hits the nearest enemy for 40 a second");
         Check(a.WetT > Game.TkWet - 0.3f && z.Side == a.Id, "and keeps it wet 3 s");
         settle();
-        var cz = client.Game.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.Tusker);
+        var cz = client.Game.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.TidalTusker);
         Check(cz != null && cz.Side == a.Id && cz.Origin.CloserThan(z.Origin, 4f) && Math.Abs(cz.GuardFrac - 1f) < 0.01f, "the client sees the stream and where it ends");
         Check(z.Origin.CloserThan(a.Pos, a.Radius + 2f), "the stream ends on the enemy's edge");
 

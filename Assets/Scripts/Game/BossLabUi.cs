@@ -290,7 +290,7 @@ namespace Arena
             var go = col.Rest();
             var startR = new Rect(go.xMax - 260f, go.yMax - 52f, 260f, 48f);
             string bossName = Defs.Get(bosses[labBoss]).Name;
-            if (DkKey(startR, "START  ·  " + bossName.ToUpperInvariant(), CrtStyle.Gold, true, 15))
+            if (DkTintKey(startR, "START  ·  " + bossName.ToUpperInvariant(), CrtStyle.Gold, true, 15))
                 LabStart(false);
             Ui.Label(new Rect(go.x, go.yMax - 52f, go.width - 280f, 48f),
                 "In the fight: PgUp / PgDn watch another seat · F10 take it over / hand it back · - / = speed · Backspace pause · . one step · End heatmap · Insert graphs · Del debug · Home restart · Esc back here",
@@ -319,21 +319,21 @@ namespace Arena
             }
             var cells = DkStack.Cells(new Rect(r.x + 34f, r.y + 3f, r.width - 40f, r.height - 6f), 5, 6f);
             int role = (int)seat.Role;
-            if (DkKey(cells[0], Defs.Roles[role].Name.ToUpperInvariant(), ink, false, 11))
+            if (DkTintKey(cells[0], Defs.Roles[role].Name.ToUpperInvariant(), ink, false, 11))
             {
                 seat.Role = (Role)((role + 1) % 3);
                 LabClampSeat(seat);
             }
-            if (DkKey(cells[1], Defs.KitName(seat.Kit).ToUpperInvariant(), ink, false, 11))
+            if (DkTintKey(cells[1], Defs.KitName(seat.Kit).ToUpperInvariant(), ink, false, 11))
             {
                 seat.Kit = (Kit)(((int)seat.Kit + 1) % Defs.KitCount);
                 LabClampSeat(seat);
             }
-            if (DkKey(cells[2], Defs.Weapon(seat.Role, seat.Kit, seat.Weapon).Name, ink, false, 11))
+            if (DkTintKey(cells[2], Defs.Weapon(seat.Role, seat.Kit, seat.Weapon).Name, ink, false, 11))
                 seat.Weapon = (seat.Weapon + 1) % Mathf.Max(1, Defs.WeaponCount(seat.Role, seat.Kit));
-            if (DkKey(cells[3], Upgrades.Ability(Upgrades.FirstAbility(seat.Role, seat.Kit, seat.Ability)).Name, ink, false, 11))
+            if (DkTintKey(cells[3], Upgrades.Ability(Upgrades.FirstAbility(seat.Role, seat.Kit, seat.Ability)).Name, ink, false, 11))
                 seat.Ability = (seat.Ability + 1) % LabAbilityCount(seat);
-            if (DkKey(cells[4], seat.Human ? "YOU" : "BOT", seat.Human ? CrtStyle.Gold : ink, seat.Human, 11))
+            if (DkTintKey(cells[4], seat.Human ? "YOU" : "BOT", seat.Human ? CrtStyle.Gold : ink, seat.Human, 11))
             {
                 seat.Human = !seat.Human;
                 if (seat.Human)
@@ -359,7 +359,7 @@ namespace Arena
         {
             if (whoOpen || ProfileBooting || profTr || pacOpen || MenuIntroPlaying)
                 return;
-            if (DkKey(new Rect(W - 176f, H - 46f, 160f, 32f), "BOSS LAB", CrtStyle.Gold, false, 13))
+            if (DkTintKey(new Rect(W - 176f, H - 46f, 160f, 32f), "BOSS LAB", CrtStyle.Gold, false, 13))
                 OpenBossLab();
         }
 
@@ -401,7 +401,7 @@ namespace Arena
                 : lab.Outcome == LabOutcome.Won ? "WON" : lab.Outcome == LabOutcome.Lost ? "LOST" : lab.Outcome == LabOutcome.TimedOut ? "TIMED OUT" : "";
             Ui.Label(new Rect(r.x + 12f, r.y + 24f, 200f, 14f), RunClock(t) + "  ·  boss " + Mathf.RoundToInt(lab.BossHpFrac * 100f) + "%" + (state.Length > 0 ? "  ·  " + state : ""), 10, CrtStyle.Body);
             Ui.Bar(new Rect(r.x + 12f, r.y + 42f, labCardHidden && lab.Outcome != LabOutcome.Running ? 120f : 190f, 8f), lab.BossHpFrac, CrtStyle.Danger);
-            if (labCardHidden && lab.Outcome != LabOutcome.Running && !LabBatchOn && DkKey(new Rect(r.x + 138f, r.y + 36f, 66f, 20f), "RESULTS", CrtStyle.Gold, false, 9))
+            if (labCardHidden && lab.Outcome != LabOutcome.Running && !LabBatchOn && DkTintKey(new Rect(r.x + 138f, r.y + 36f, 66f, 20f), "RESULTS", CrtStyle.Gold, false, 9))
                 labCardHidden = false;
 
             // The seats: click one to watch it.
@@ -428,7 +428,7 @@ namespace Arena
                     LabFocus(s);
             }
             var take = new Rect(r.xMax - 128f, r.y + 6f, 116f, 46f);
-            if (DkKey(take, LabControlling ? "HAND BACK" : "TAKE OVER", CrtStyle.Gold, LabControlling, 12))
+            if (DkTintKey(take, LabControlling ? "HAND BACK" : "TAKE OVER", CrtStyle.Gold, LabControlling, 12))
                 LabToggleControl();
 
             // The second row: speed and the tools.
@@ -444,9 +444,9 @@ namespace Arena
                 labHeat = (labHeat + 1) % LabHeatNames.Length;
             if (DkChoice(tools[2], "GRAPHS", labGraphs, CrtStyle.Ink))
                 labGraphs = !labGraphs;
-            if (DkKey(tools[3], "RESTART", CrtStyle.Gold, false, 11))
+            if (DkTintKey(tools[3], "RESTART", CrtStyle.Gold, false, 11))
                 LabStart(false);
-            if (DkKey(tools[4], "SETUP", CrtStyle.Danger, false, 11))
+            if (DkDangerKey(tools[4], "SETUP", false, 11))
                 LabBackToSetup();
         }
 
@@ -614,15 +614,15 @@ namespace Arena
                 Ui.Label(new Rect(r.x + 18f, y, 300f, 15f), "Nothing hit them.", 10, CrtStyle.Desc);
 
             var keys = DkStack.Cells(new Rect(r.x + 18f, r.yMax - 44f, r.width - 36f, 30f), 5, 8f);
-            if (DkKey(keys[0], labRuns > 1 ? "RUN THE BATCH AGAIN" : "RESTART", CrtStyle.Gold, true, 11))
+            if (DkTintKey(keys[0], labRuns > 1 ? "RUN THE BATCH AGAIN" : "RESTART", CrtStyle.Gold, true, 11))
                 LabStart(false);
             if (DkChoice(keys[1], LabHeatNames[labHeat], labHeat > 0, CrtStyle.Ink))
                 labHeat = (labHeat + 1) % LabHeatNames.Length;
             if (DkChoice(keys[2], "GRAPHS", labGraphs, CrtStyle.Ink))
                 labGraphs = !labGraphs;
-            if (DkKey(keys[3], "HIDE CARD", CrtStyle.Ink, false, 11))
+            if (DkTintKey(keys[3], "HIDE CARD", CrtStyle.Ink, false, 11))
                 labCardHidden = true;  // (to look at the heatmap on the arena; RESULTS on the bar brings it back)
-            if (DkKey(keys[4], "SETUP", CrtStyle.Danger, false, 11))
+            if (DkDangerKey(keys[4], "SETUP", false, 11))
                 LabBackToSetup();
         }
     }

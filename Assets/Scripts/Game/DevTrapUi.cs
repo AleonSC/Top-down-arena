@@ -29,7 +29,7 @@ namespace Arena
                     devTrapSize = i;
             bool was = GUI.enabled;
             GUI.enabled = was && game.DevTrapCount > 0 && session.IsHost;
-            if (DkKey(sz[3], "CLEAR " + game.DevTrapCount, CrtStyle.Danger, false, 10))
+            if (DkDangerKey(sz[3], "CLEAR " + game.DevTrapCount, false, 10))
                 game.DevClearTraps();
             GUI.enabled = was;
         }

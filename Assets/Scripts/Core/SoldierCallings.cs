@@ -23,7 +23,7 @@ namespace Arena
         public const int SlugPierceBase = 2, BreachLoads = 3;
         public const float FlakMountEvery = 0.6f, FlakMountReach = 170f, ReturnFireDmg = 18f;
         // Healer
-        public const float DefibStun = 0.6f, DefibHeal = 10f, DefibFullStun = 1.2f, DefibRevive = 0.3f, DefibClearHeal = 20f, DefibClearReach = 140f;
+        public const float DefibStun = 0.6f, DefibHeal = 10f, DefibFullStun = 1.2f, DefibRevive = 0.3f, DefibClearHeal = 20f, DefibClearReach = 140f, DefibFullSize = 1.6f;
         public const int DefibEvery = 5, DefibChain = 3;
         public const float NanoReach = 170f, NanoHalfArc = 0.44f, NanoDmg = 2.2f, NanoHeal = 1.6f, GooHeal = 15f, GooReach = 90f;
         public const float LtHeal = 6f, LtReach = 320f, LtSelfShare = 0.5f, ChanceTime = 3f, ChanceEvery = 30f, ChanceHealth = 0.3f;
@@ -207,7 +207,7 @@ namespace Arena
             b.CallShot = (byte)CallingId.DefibCannon;
             if (full)
             {
-                b.Radius *= 1.6f;
+                b.Radius *= DefibFullSize;  // (guests redo it from Msg.Spawn's Full bit, Game.cs)
                 b.Full = true;
                 if (p.Stats.DefibClear)
                     b.Chain = DefibChain;
