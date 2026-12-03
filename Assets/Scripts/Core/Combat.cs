@@ -1306,6 +1306,8 @@ namespace Arena
                 dmg *= RiotBrokenMult;  // its shield's gone (WardenFaction.cs)
             if (SoldierCharging(e))
                 dmg *= SoldierArmor;  // a charging Soldier's armour (HiveBees.cs)
+            if (ThugArmored(e))
+                dmg *= ChargeArmor;  // a Thug braced for its charge (ThugPunch.cs)
             if (e.Type == EnemyType.RiotCaptain && e.Phase == CapDazed)
                 dmg *= CaptainDazedMult;  // ran into a wall (RiotCaptain.cs)
             if (WardenExposed(e))

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The profile's Look tab (a page of the full-screen profile, ProfileScreen.cs), in the Game Mode page's CRT look
-    /// (ModePageUi.cs): one glass panel with a header band; the eight cosmetic slots as a numbered list on the left, you in a
+    /// (ModePageUi.cs): one glass panel with a header band; the nine slots (the last, Reactive floor design, ReactiveFloorUi.cs) as a numbered list on the left, you in a
     /// scope in the middle (your background, name in its effect, title) with the open slot's choices as cards under it, and
     /// your lobby card, the slot's records and its note in the sidebar, the columns split by the ticked rails. Hover a card to
     /// try it on, click an unlocked one to equip it. The Weapon skin slot shows your weapon in the scope, its skins under it,
@@ -14,7 +14,7 @@ namespace Arena
         int hangarScrollFor = -1;   // the slot hangarScroll belongs to
         int skinScroll;             // the Weapon skin chooser's first card
 
-        static readonly int[] HbOrder = { 0, 3, 4, 2, 1, 5, 6, SkinSection };  // your card and menus, then the arena
+        static readonly int[] HbOrder = { 0, 3, 4, 2, 1, 5, 6, SkinSection, FloorSection };  // your card and menus, then the arena (the floor: ReactiveFloorUi.cs)
 
         // The panel and its columns (the Game Mode page's sizes).
         static Rect HbPanel => new Rect(PartyX, ModePageTop, W - 2f * PartyX, ModePageBottom - ModePageTop);
@@ -47,9 +47,10 @@ namespace Arena
         /// The slot list: numbered rows as the mode page's, each with a picture of what you wear. A click opens that slot.
         void HbSlotList(Profile p, float t, int sel, Color acc)
         {
-            LobbyKit.Heading(HbX, HbTop, HbListW, "SLOTS", "8 TO WEAR", fxReduced, 14);
-            float y = HbTop + 36f, step = (HbBottom - y) / 8f;
-            for (int k = 0; k < 8; k++)
+            int count = HbOrder.Length;
+            LobbyKit.Heading(HbX, HbTop, HbListW, "SLOTS", count + " TO WEAR", fxReduced, 14);
+            float y = HbTop + 36f, step = (HbBottom - y) / count;
+            for (int k = 0; k < count; k++)
             {
                 int i = HbOrder[k];
                 var r = new Rect(HbX, y + k * step, HbListW, step - 5f);
@@ -65,6 +66,15 @@ namespace Arena
                     Ui.Fill(th, new Color(0.03f, 0.03f, 0.035f, 0.95f));
                     Ui.Icon(new Rect(th.center.x - 14f, th.center.y - 14f, 28f, 28f), PixelArt.Get(SkinIcon), Color.white);
                     name = Defs.KitName(kitChoice);
+                }
+                else if (i == FloorSection)
+                {
+                    if (BeginUiGl())
+                    {
+                        DrawFloorDemo(th, floorStyle, 0.5f, t, (on ? acc : CrtStyle.Ink).ToRgba(1f), false, 0.14f);  // ReactiveFloorUi.cs
+                        EndUiGl();
+                    }
+                    name = FloorStyleNames[floorStyle];
                 }
                 else
                 {
@@ -169,7 +179,7 @@ namespace Arena
                 LobbyKit.Spaced(new Rect(status.x + 16f, status.y, status.width - 16f, status.height), lockText, 9, CrtStyle.Dim, TextAnchor.MiddleLeft, 1.4f);
             }
             else
-                LobbyKit.Spaced(status, hover ? "CLICK TO EQUIP" : "OWNED", 9, hover ? Color.white : CrtStyle.Dim, TextAnchor.MiddleLeft, 1.4f);
+                LobbyKit.Spaced(status, hover ? (r.width >= 100f ? "CLICK TO EQUIP" : "EQUIP") : "OWNED", 9, hover ? Color.white : CrtStyle.Dim, TextAnchor.MiddleLeft, 1.4f);
         }
 
         /// A sidebar records row (label left, value right, every other row shaded), as YOUR RECORDS on the mode page.
@@ -187,6 +197,11 @@ namespace Arena
             if (cosmeticsSection == SkinSection)
             {
                 DrawHangarSkin(p, t, calm);
+                return;
+            }
+            if (cosmeticsSection == FloorSection)
+            {
+                DrawHangarFloor(p, t, calm);  // ReactiveFloorUi.cs
                 return;
             }
             int rank = p.RankNow;

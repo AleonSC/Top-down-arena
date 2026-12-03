@@ -335,10 +335,6 @@ namespace Arena
             if (names != fxCallouts) { fxCallouts = names; changed = true; }
             bool red = SetToggle(ref y, w, "Reduced effects", "No screen shake, hit-pause or white flashes; calmer menus", fxReduced, live, calm);
             if (red != fxReduced) { fxReduced = red; changed = true; }
-            int style = SetChoices(ref y, w, "Arena floor", "The floor's pattern", FloorStyleNames, floorStyle, live, calm, !fxOn);
-            if (style != floorStyle) { floorStyle = style; changed = true; }
-            bool bend = SetToggle(ref y, w, "Floor bending", "The floor bends round players and ripples from kills", floorBend, live, calm, off: !fxOn);
-            if (bend != floorBend) { floorBend = bend; changed = true; }
             if (changed)
                 SaveFxSettings();
             return y;

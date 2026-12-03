@@ -37,6 +37,10 @@ static partial class Program
         Check(differ == 0 && share > 0.2f && share < Trapdoors.Chance, "a Combat cell rolls its trapdoor from its place, the same every time (" + doors + " of " + cells + ")");
         Check(bad == 0, "a trapdoor sits on whole floor squares, clear of walls, pits and other traps (" + bad + " bad)");
 
+        // A Cell Editor set trapdoor (kind 4, whole floor squares) comes out as one, exactly where it was set.
+        var set = RoomTraps.SetTrapsOf(new[] { new[] { (int)TrapKind.Trapdoor, 200, 350, 100, 100, 0 } }, 0);
+        Check(set.Count == 1 && set[0].Kind == TrapKind.Trapdoor && set[0].Pos.CloserThan(new V2(250f, 400f), 0.01f) && set[0].HalfX == 50f && set[0].HalfY == 50f, "a set trapdoor (Cell Editor) is placed exactly as set");
+
         // In play: the client's player steps on one, drops into the trapdoor room, and the portal brings them back up beside it.
         Trapdoors.Forced = true;
         int port = nextPort++;
