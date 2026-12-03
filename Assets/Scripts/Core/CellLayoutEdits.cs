@@ -300,7 +300,7 @@ namespace Arena
             return s;
         }
 
-        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added; `Basic` = the faction's basic enemy).
+        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added; `Basic` / `FactionGuard` ... = the faction's enemy of a role).
         static string JoinSpawns(SetSpawn[] a)
         {
             var parts = new string[a.Length];
@@ -322,8 +322,8 @@ namespace Arena
                     throw new FormatException("expected name:x,y,count in '" + item + "'");
                 var v = Split(nv[1], 3);
                 EnemyType type;
-                if (nv[0].Trim() == SetSpawn.BasicName)
-                    list.Add(SetSpawn.BasicAt(v[0][0], v[0][1], v[0][2]));
+                if (SetSpawn.TryRole(nv[0].Trim(), out var role))
+                    list.Add(SetSpawn.RoleAt(role, v[0][0], v[0][1], v[0][2]));
                 else if (Enum.TryParse(nv[0].Trim(), out type) && Enum.IsDefined(typeof(EnemyType), type))
                     list.Add(new SetSpawn(type, v[0][0], v[0][1], v[0][2]));
             }
@@ -335,7 +335,7 @@ namespace Arena
         {
             Name = f[at], Walls = Split(f[at + 1], 4), Sleepers = Split(f[at + 2], 2), Traps = Split(f[at + 3], 3), Loot = Split(f[at + 4], 2),
             SetTraps = f.Length > at + 5 ? Split(f[at + 5], 6, 8, 9) : new int[0][],
-            Pits = f.Length > at + 6 ? Split(f[at + 6], 3, 4) : new int[0][],
+            Pits = f.Length > at + 6 ? Array.ConvertAll(Split(f[at + 6], 3, 4), CellLayouts.SquarePit) : new int[0][],  // (an old round pit loads square)
             Chest = f.Length > at + 7 && f[at + 7].Length > 0 ? int.Parse(f[at + 7], System.Globalization.CultureInfo.InvariantCulture) : 0,
             Spawns = f.Length > at + 8 ? SplitSpawns(f[at + 8]) : new SetSpawn[0],
             Chests = f.Length > at + 9 ? Split(f[at + 9], 3) : new int[0][],

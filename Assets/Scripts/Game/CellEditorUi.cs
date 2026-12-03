@@ -12,20 +12,27 @@ namespace Arena
     /// clicks one in (shown in the wall it goes into): a layout with set traps (`CellLayout.SetTraps`) gets exactly those, no roll.
     public partial class ArenaApp
     {
-        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Select, Spikes, Slow, Turret, Laser, Pit, RoundPit, Chest, Enemy, Stamp, Odds, Trapdoor }  // (the tiles: CellEditorPanels.cs)
+        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Select, Spikes, Slow, Turret, Laser, Pit, Chest, Enemy, Stamp, Odds, Trapdoor }  // (the tiles: CellEditorPanels.cs)
 
         /// The LASER tool's motions (`CellLayout.LaserStill` / `LaserSweep` / `LaserSpin`, amount): for a new laser and the one last clicked.
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
         static readonly string[] CedLaserMoveNames = { "STILL", "SWEEP +100", "SWEEP +200", "SWEEP -100", "SWEEP -200", "SPIN CW", "SPIN CCW" };
 
-        /// The ENEMY tool's spawn at (x, y): Basic (`cedEnemy` 0) or one kind.
-        SetSpawn CedSpawnOf(int x, int y) => cedEnemy == 0 ? SetSpawn.BasicAt(x, y, cedEnemyCount) : new SetSpawn(CedEnemies[cedEnemy - 1], x, y, cedEnemyCount);
+        /// The ENEMY tool's spawn at (x, y): a faction role (`cedEnemy` below FactionRoles.Count, FactionRoles.cs) or one kind.
+        SetSpawn CedSpawnOf(int x, int y) => cedEnemy < FactionRoles.Count ? SetSpawn.RoleAt((FactionRole)cedEnemy, x, y, cedEnemyCount)
+            : new SetSpawn(CedEnemies[cedEnemy - FactionRoles.Count], x, y, cedEnemyCount);
 
-        /// The ENEMY tool's index for a spawn (0: Basic).
-        static int CedEnemyIndexOf(SetSpawn s) => s.Basic ? 0 : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + 1;
+        /// The ENEMY tool's index for a spawn (the faction roles first, then every kind).
+        static int CedEnemyIndexOf(SetSpawn s) => s.Basic ? (int)s.Role : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + FactionRoles.Count;
 
-        /// A set spawn's name and colour on the canvas and picker: Basic in gold (its kind is the faction's, picked as the room is built).
-        static string CedSpawnName(SetSpawn s) => s.Basic ? "BASIC" : Defs.Get(s.Type).Name;
+        /// How many kinds the ENEMY tool steps through.
+        static int CedEnemyKinds => CedEnemies.Length + FactionRoles.Count;
+
+        /// A set spawn's name and colour on the canvas and picker: a faction role in gold (its kind is the faction's, picked as the room is built).
+        static string CedSpawnName(SetSpawn s) => !s.Basic ? Defs.Get(s.Type).Name : s.Role == FactionRole.Basic ? "BASIC" : "F: " + FactionRoles.Name(s.Role).ToUpperInvariant();
+
+        /// The picker's name for a spawn: a faction role spelled out.
+        static string CedSpawnKind(SetSpawn s) => s.Basic ? "FACTION " + FactionRoles.Name(s.Role).ToUpperInvariant() : CedSpawnName(s);
         static Color CedSpawnColor(SetSpawn s) => s.Basic ? CrtStyle.Gold : Defs.Get(s.Type).Color.ToColor();
 
         /// The kinds the CHEST tool places (`CellLayout.Chests`).
@@ -51,9 +58,8 @@ namespace Arena
 
         int cedLaserMove;                           // the LASER tool's motion (index in CedLaserMoves)
         int cedChestKind;                           // the CHEST tool's kind (index in CedChestKinds)
-        int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (0: Basic, the faction's basic enemy; k: CedEnemies[k - 1]) and how many
+        int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (below FactionRoles.Count: a faction role, 0 Basic; k: CedEnemies[k - FactionRoles.Count]) and how many
         int cedObjMove = -1, cedObjKind;            // a chest (2) or enemy spot (3) being dragged, grabbed at cedSetGrab from cedSetOrig
-        bool cedRounding;                           // a round pit being dragged out: its middle cedLaserFrom, its edge at cedLaserTo
 
         /// The CHEST picker's choices (`CellLayout.Chest`): rolled, never, then each kind a room can hold (Gold is folded into Vector).
         static readonly int[] CedChestChoices = { 0, CellLayout.ChestNever, (int)ChestKind.Generic + 1, (int)ChestKind.Vector + 1, (int)ChestKind.Upgrade + 1,
@@ -383,14 +389,6 @@ namespace Arena
                 if (CellLayouts.InPit(l.Pits[i], x, y, 0f))
                     return i;
             return -1;
-        }
-
-        /// A round pit dragged from its middle `a` out to `b`: x, y, r (r to 25s, at least 25, inside the cell).
-        int[] CedRoundPitOf(Vector2 a, Vector2 b)
-        {
-            int r = Mathf.Max(CellSnap, Mathf.RoundToInt((b - a).magnitude / CellSnap) * CellSnap);
-            r = Mathf.Min(r, Mathf.Min(Mathf.Min((int)a.x, (int)a.y), Mathf.Min(CedFW - (int)a.x, CedFH - (int)a.y)));
-            return new[] { (int)a.x, (int)a.y, Mathf.Max(CellSnap, r) };
         }
 
         Vector2 CedSquareOf(float x, float y) => new Vector2(  // (a floor square's column and row)
@@ -875,11 +873,6 @@ namespace Arena
                     cedBoxing = true;
                     cedBoxFrom = cedBoxTo = new Vector2(lx, ly);
                 }
-                else if (e.button == 0 && cedTool == CellTool.RoundPit)
-                {
-                    cedRounding = true;
-                    cedLaserFrom = cedLaserTo = new Vector2(sx, sy);
-                }
                 else if (e.button == 0 && cedTool == CellTool.Chest)
                 {
                     CedPush();
@@ -999,17 +992,6 @@ namespace Arena
                     cedObjMove = -1;
                 e.Use();
             }
-            else if (cedRounding && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
-            {
-                cedLaserTo = new Vector2(lx, ly);
-                if (e.type == EventType.MouseUp)
-                {
-                    cedRounding = false;
-                    CedPush();
-                    CedAddThing(l, CedThing.Pit, CedRoundPitOf(cedLaserFrom, cedLaserTo));
-                }
-                e.Use();
-            }
             else if (cedLasering && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
             {
                 cedLaserTo = new Vector2(sx, sy);
@@ -1089,12 +1071,6 @@ namespace Arena
                 var r = At(pl[1], pl[2], pl[3], pl[4]);
                 Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), pl[3] + " x " + pl[4], 10, cedTool == CellTool.Pit ? CrtStyle.Ink : pl[0] == (int)TrapKind.Slow ? CrtStyle.TrapViolet : pl[0] == (int)TrapKind.Trapdoor ? CrtStyle.Ink : pl[0] == CellLayout.TrapOdds ? CrtStyle.Warn : CrtStyle.TrapRed, TextAnchor.LowerLeft, true);
             }
-            else if (cedRounding)
-            {
-                var rp = CedRoundPitOf(cedLaserFrom, cedLaserTo);
-                CedDrawPit(At, rp, 0.6f);
-                Ui.Label(new Rect(Spot(rp[0], rp[1], 0f).x - 40f, Spot(rp[0], rp[1], 0f).y - 7f, 80f, 14f), "r " + rp[2], 10, CrtStyle.Ink, TextAnchor.MiddleCenter, true);
-            }
             else if (cedLasering)
             {
                 CedDrawSetTrap(At, Spot, l, CedLaserOf((int)cedLaserFrom.x, (int)cedLaserFrom.y, (int)cedLaserTo.x, (int)cedLaserTo.y, 0), 0.6f);
@@ -1103,9 +1079,7 @@ namespace Arena
             }
             else if (over && cedObjMove < 0 && cedSetMove < 0 && cedPitMove < 0 && cedMoveSet < 0 && cedWallIdx < 0 && cedCorner < 0)
             {
-                if (cedTool == CellTool.RoundPit)
-                    CedDrawPit(At, new[] { sx, sy, 25 }, 0.35f);
-                else if (cedTool == CellTool.Chest)
+                if (cedTool == CellTool.Chest)
                     CedDrawChest(At, new[] { (int)CedChestKinds[cedChestKind] + 1, sx, sy }, false, 0.4f);
                 else if (cedTool == CellTool.Enemy)
                     CedDrawSpawn(Spot, CedSpawnOf(sx, sy), false, 0.4f);

@@ -53,7 +53,7 @@ namespace Arena
         struct CedTile { public CellTool Tool; public string Name; public KeyCode Key; public Color Ink; }
         static CedTile Tile(CellTool t, string n, KeyCode k, Color c) => new CedTile { Tool = t, Name = n, Key = k, Ink = c };
         static readonly CedTile[] CedBuildTiles = { Tile(CellTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold), Tile(CellTool.Pit, "PIT", KeyCode.Alpha2, CrtStyle.Neutral),
-            Tile(CellTool.RoundPit, "ROUND PIT", KeyCode.Alpha3, CrtStyle.Neutral), Tile(CellTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral),
+            Tile(CellTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral),
             Tile(CellTool.Stamp, "STAMP", KeyCode.B, CrtStyle.Neutral) };
         static readonly CedTile[] CedSlotTiles = { Tile(CellTool.Sleeper, "SLEEPER", KeyCode.Alpha4, CrtStyle.Head), Tile(CellTool.Trap, "TRAP SLOT", KeyCode.Alpha5, CrtStyle.Head),
             Tile(CellTool.WallTrap, "WALL SLOT", KeyCode.Alpha6, CrtStyle.Head), Tile(CellTool.Loot, "LOOT", KeyCode.Alpha7, CrtStyle.Head),
@@ -68,7 +68,7 @@ namespace Arena
         void CedResetDrag()
         {
             cedDragging = false; cedMoveSet = -1; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
-            cedLasering = false; cedRounding = false; cedObjMove = -1;
+            cedLasering = false; cedObjMove = -1;
             cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false;  // (CellEditorSpeed.cs)
             cedSelKind = CedThing.None; cedSelIdx = -1;
             cedNumId = "";
@@ -395,8 +395,6 @@ namespace Arena
                     Ui.Fill(B(-9f, -4f, 18f, 8f), CrtStyle.Ink.WithAlpha(0.55f)); CrtKit.Frame(B(-9f, -4f, 18f, 8f), 1f, CrtStyle.Ink); break;
                 case CellTool.Pit:
                     Ui.Fill(B(-7f, -7f, 14f, 14f), Color.black); CrtKit.Frame(B(-7f, -7f, 14f, 14f), 1f, CrtStyle.Ink.WithAlpha(0.6f)); break;
-                case CellTool.RoundPit:
-                    Ui.Dot(B(-7f, -7f, 14f, 14f), Color.black); Ui.Dot(B(-7f, -7f, 14f, 14f), CrtStyle.Ink.WithAlpha(0.6f), true); break;
                 case CellTool.Stamp:
                     Ui.Fill(B(-8f, -6f, 6f, 6f), CrtStyle.Ink.WithAlpha(0.55f)); Ui.Fill(B(2f, -6f, 6f, 6f), CrtStyle.Ink.WithAlpha(0.55f));
                     Ui.Fill(B(-8f, 2f, 16f, 5f), CrtStyle.Ink.WithAlpha(0.55f)); CrtKit.Frame(B(-10f, -8f, 20f, 17f), 1f, CrtStyle.Head); break;
@@ -463,7 +461,7 @@ namespace Arena
         {
             float y = col.y;
             CedSection(new Rect(col.x, y, col.width, 12f), "BUILD");
-            y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedBuildTiles, 0, 5) + 4f;
+            y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedBuildTiles, 0, CedBuildTiles.Length) + 4f;
             CedSection(new Rect(col.x, y, col.width, 12f), "ROLLED SLOTS", "the game rolls what goes here");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSlotTiles, 0, 5) + 4f;
             CedSection(new Rect(col.x, y, col.width, 12f), "SET", "exactly this, no roll");
@@ -544,7 +542,7 @@ namespace Arena
                 case CedThing.Sleeper: return "SLEEPER SPOT";
                 case CedThing.Trap: return l.Traps[i][2] == 1 ? "WALL SLOT" : "TRAP SLOT";
                 case CedThing.Loot: return "LOOT SPOT";
-                case CedThing.Pit: return l.Pits[i].Length == 3 ? "ROUND PIT" : "PIT";
+                case CedThing.Pit: return "PIT";
                 case CedThing.Chest: return "CHEST";
                 case CedThing.Spawn: return "ENEMY SPOT";
                 case CedThing.SetTrap:
@@ -560,7 +558,6 @@ namespace Arena
             switch (t)
             {
                 case CellTool.Pit: return "Drag out a pit over whole floor squares.";
-                case CellTool.RoundPit: return "Drag from the pit's middle out to its edge.";
                 case CellTool.Select: return "Click anything to select it, drag to move it. Nothing is placed.";
                 case CellTool.Sleeper: return "Click a spot where a sleeping group may stand (rolled per room).";
                 case CellTool.Trap: return "Click a spot where a trap may roll (spikes, slow, a turret).";
@@ -611,11 +608,11 @@ namespace Arena
                 }
                 else if (cedTool == CellTool.Enemy)
                 {
-                    int n = CedEnemies.Length + 1;
+                    int n = CedEnemyKinds;
                     var shown = CedSpawnOf(0, 0);
-                    cedEnemy = ((cedEnemy + CedStepRow(Row(0), "KIND", shown.Basic ? "BASIC (FACTION)" : CedSpawnName(shown), CedSpawnColor(shown))) % n + n) % n;
+                    cedEnemy = ((cedEnemy + CedStepRow(Row(0), "KIND", CedSpawnKind(shown), CedSpawnColor(shown))) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(Row(1), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
-                    Ui.Label(Row(2), cedEnemy == 0 ? "Basic: the faction's basic enemy as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    Ui.Label(Row(2), shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else
                     Ui.Label(new Rect(inner.x, inner.y + 16f, inner.width, 44f), CedToolHint(cedTool), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
@@ -633,8 +630,8 @@ namespace Arena
             if (cedSelKind == CedThing.Spawn)
             {
                 var s = l.Spawns[cedSelIdx];
-                int ei = CedEnemyIndexOf(s), n = CedEnemies.Length + 1;
-                int st = CedStepRow(Row(0), "KIND", s.Basic ? "BASIC (FACTION)" : CedSpawnName(s), CedSpawnColor(s));
+                int ei = CedEnemyIndexOf(s), n = CedEnemyKinds;
+                int st = CedStepRow(Row(0), "KIND", CedSpawnKind(s), CedSpawnColor(s));
                 int dc = CedStepRow(Row(1), "COUNT", "x" + s.Count, CrtStyle.Ink);
                 if (st != 0 || dc != 0)
                 {

@@ -54,22 +54,34 @@ namespace Arena
         public SetSpawn[] Spawns = new SetSpawn[0];
     }
 
-    /// One set enemy spawn (`CellLayout.Spawns`): `Count` of `Type`, asleep round cell-local (X, Y). A `Basic` spawn has no type of its own:
-    /// it is the faction's basic enemy of the wave the room is built on (`Game.MysteryPackType`), saved as `Basic` (`SetSpawn.BasicName`).
+    /// One set enemy spawn (`CellLayout.Spawns`): `Count` of `Type`, asleep round cell-local (X, Y). A faction spawn (`Basic` set) has no
+    /// type of its own: it is the faction's enemy of its `Role` for the wave the room is built on (`Game.FactionRoleType`, FactionRoles.cs),
+    /// saved as `Basic` for the basic enemy (`SetSpawn.BasicName`) or `Faction` + the role (`FactionGuard`).
     public struct SetSpawn
     {
-        public const string BasicName = "Basic";
+        public const string BasicName = "Basic", FactionPrefix = "Faction";
         public EnemyType Type;
         public int X, Y, Count;
-        public bool Basic;
-        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; Basic = false; }
-        public static SetSpawn BasicAt(int x, int y, int count) => new SetSpawn(default(EnemyType), x, y, count) { Basic = true };
+        public bool Basic;        // a faction spawn: the current faction's enemy of `Role`
+        public FactionRole Role;  // (Basic: the faction's basic enemy)
+        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; Basic = false; Role = FactionRole.Basic; }
+        public static SetSpawn BasicAt(int x, int y, int count) => RoleAt(FactionRole.Basic, x, y, count);
+        /// The current faction's enemy of role `r`.
+        public static SetSpawn RoleAt(FactionRole r, int x, int y, int count) => new SetSpawn(default(EnemyType), x, y, count) { Basic = true, Role = r };
         /// The same spawn at another spot.
-        public SetSpawn At(int x, int y) => new SetSpawn(Type, x, y, Count) { Basic = Basic };
+        public SetSpawn At(int x, int y) => new SetSpawn(Type, x, y, Count) { Basic = Basic, Role = Role };
         /// The same spot with this many.
-        public SetSpawn WithCount(int count) => new SetSpawn(Type, X, Y, count) { Basic = Basic };
-        /// Its name in a save: the enemy's, or `Basic`.
-        public string SaveName => Basic ? BasicName : Type.ToString();
+        public SetSpawn WithCount(int count) => new SetSpawn(Type, X, Y, count) { Basic = Basic, Role = Role };
+        /// Its name in a save: the enemy's, `Basic` or `Faction<Role>`.
+        public string SaveName => !Basic ? Type.ToString() : Role == FactionRole.Basic ? BasicName : FactionPrefix + FactionRoles.Name(Role);
+        /// A save name back to a faction spawn's role (false: not one).
+        public static bool TryRole(string name, out FactionRole r)
+        {
+            r = FactionRole.Basic;
+            if (name == BasicName)
+                return true;
+            return name.StartsWith(FactionPrefix) && Enum.TryParse(name.Substring(FactionPrefix.Length), out r) && Enum.IsDefined(typeof(FactionRole), r) && r != FactionRole.Basic;
+        }
     }
 
     /// The layouts that replace the random obstacles in grid rooms (owner Nov 20): `Pick` seeds one per cell from its place on
@@ -119,6 +131,7 @@ namespace Arena
             => motion == 0 ? new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase } : new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase, motion, amount };
         static SetSpawn S(EnemyType type, int x, int y, int count) => new SetSpawn(type, x, y, count);                       // set enemies (`CellLayout.Spawns`)
         static SetSpawn SBasic(int x, int y, int count) => SetSpawn.BasicAt(x, y, count);                                    // (the faction's basic enemy)
+        static SetSpawn SRole(FactionRole r, int x, int y, int count) => SetSpawn.RoleAt(r, x, y, count);                    // (the faction's enemy of a role)
         static int[] Ch(ChestKind kind, int x, int y) => new[] { (int)kind + 1, x, y };                                          // set chests (`CellLayout.Chests`)
 
         public static CellLayout[] All =  // (the Cell Editor adds your cells at the end: `Add`)

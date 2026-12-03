@@ -409,6 +409,7 @@ namespace Arena
             galeHumVoice = NewSource(owner, 64, true);    // Gale Wall's field hum (GaleWallSoundBank.cs)
             ftLoopVoice = NewSource(owner, 64, true);     // the Flamethrower's (and its variants') stream (FlameStreamSoundBank.cs)
             iceSpinVoice = NewSource(owner, 64, true);    // Ice Shards' Shard Spin whirl (IceSpinSoundBank.cs)
+            pitWindVoice = NewSource(owner, 64, true);    // the wind up out of a pit (PitSoundBank.cs)
             var folderFiles = OwnSoundFiles();          // the player's own sounds (decoded on the build thread)
             LoadProjectSounds(folderFiles);
             builder = new System.Threading.Thread(() => BuildAll(folderFiles)) { IsBackground = true, Name = "SoundBank build" };
@@ -460,6 +461,7 @@ namespace Arena
                 BuildWaterWard,  // WaterWardSoundBank.cs
                 BuildGaleWall,  // GaleWallSoundBank.cs
                 BuildIceSpin,  // IceSpinSoundBank.cs
+                BuildPit,  // PitSoundBank.cs
                 BuildCover,  // CoverSoundBank.cs
                 BuildDecoy,  // DecoyDummySoundBank.cs
                 BuildDeployTurret,  // DeployTurretSoundBank.cs
