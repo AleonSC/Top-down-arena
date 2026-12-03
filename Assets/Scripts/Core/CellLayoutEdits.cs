@@ -20,16 +20,44 @@ namespace Arena
     {
         public const string FileName = "CellLayoutEdits.txt";
 
-        static CellLayout[] original;
+        static Dictionary<string, CellLayout> original;  // (by name: the code's layouts; a cell of yours not in the code yet has none)
 
         /// Remember the layouts as the code has them (before the first edit lands), for `Original` and `IsEdited`.
         static void Snapshot()
         {
             if (original != null)
                 return;
-            original = new CellLayout[CellLayouts.All.Length];
-            for (int i = 0; i < original.Length; i++)
-                original[i] = Clone(CellLayouts.All[i]);
+            original = new Dictionary<string, CellLayout>();
+            foreach (var l in CellLayouts.All)
+                original[l.Name] = Clone(l);
+        }
+
+        /// A cell of yours that the code doesn't have yet (added in the Cell Editor, not saved into the code).
+        public static bool IsNew(int index)
+        {
+            Snapshot();
+            return !original.ContainsKey(CellLayouts.All[index].Name);
+        }
+
+        /// A new cell for the pile (`CellLayouts.Add`): yours, a free name from `name`; returns its index.
+        public static int AddNew(CellLayout l, string name)
+        {
+            Snapshot();
+            l = Clone(l);
+            l.Made = true;
+            l.Name = FreeName(name);
+            return CellLayouts.Add(l);
+        }
+
+        /// `name`, or `name 2`, `name 3`... if a cell has it.
+        public static string FreeName(string name)
+        {
+            name = name.Replace("\t", " ").Replace("\"", "'").Trim();
+            if (name.Length == 0) name = "Cell";
+            string n = name;
+            for (int k = 2; Array.Exists(CellLayouts.All, x => x.Name == n); k++)
+                n = name + " " + k;
+            return n;
         }
 
         /// A deep copy.
@@ -46,6 +74,7 @@ namespace Arena
             Spawns = (SetSpawn[])(l.Spawns ?? new SetSpawn[0]).Clone(),
             Chests = CopyOf(l.Chests ?? new int[0][]),
             Tier = l.Tier,
+            Made = l.Made,
         };
 
         static int[][] CopyOf(int[][] a)
@@ -60,14 +89,14 @@ namespace Arena
         public static CellLayout Original(int index)
         {
             Snapshot();
-            return Clone(original[index]);
+            return original.TryGetValue(CellLayouts.All[index].Name, out var o) ? Clone(o) : Clone(CellLayouts.All[index]);
         }
 
         /// Does the layout differ from the code's?
         public static bool IsEdited(int index)
         {
             Snapshot();
-            return Line(CellLayouts.All[index]) != Line(original[index]);
+            return !original.TryGetValue(CellLayouts.All[index].Name, out var o) || Line(CellLayouts.All[index]) != Line(o);
         }
 
         /// SAVE wrote these layouts into the code (LayoutFold): the code has them as they are now, so a later edit (a revert
@@ -79,7 +108,7 @@ namespace Arena
             {
                 int i = Array.FindIndex(CellLayouts.All, l => l.Name == n);
                 if (i >= 0)
-                    original[i] = Clone(CellLayouts.All[i]);
+                    original[n] = Clone(CellLayouts.All[i]);
             }
         }
 
@@ -89,6 +118,7 @@ namespace Arena
             Snapshot();
             l = Clone(l);
             l.Name = CellLayouts.All[index].Name;
+            l.Made = CellLayouts.All[index].Made;
             CellLayouts.All[index] = l;
             CellLayouts.ForgetTurned();
         }
@@ -97,7 +127,8 @@ namespace Arena
         public static void Revert(int index)
         {
             Snapshot();
-            Set(index, original[index]);
+            if (original.TryGetValue(CellLayouts.All[index].Name, out var o))
+                Set(index, o);
         }
 
         /// What is wrong with a layout (the room rules the cell layouts test also checks): empty = fine.
@@ -248,7 +279,7 @@ namespace Arena
         public static string Line(CellLayout l)
         {
             string s = l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot);
-            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), l.Tier != 0 ? l.Tier.ToString() : "" };
+            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), l.Tier != 0 ? l.Tier.ToString() : "", l.Made ? "1" : "" };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
                 last--;
@@ -297,6 +328,7 @@ namespace Arena
             Spawns = f.Length > at + 8 ? SplitSpawns(f[at + 8]) : new SetSpawn[0],
             Chests = f.Length > at + 9 ? Split(f[at + 9], 3) : new int[0][],
             Tier = f.Length > at + 10 && f[at + 10].Length > 0 ? int.Parse(f[at + 10], System.Globalization.CultureInfo.InvariantCulture) : 0,
+            Made = f.Length > at + 11 && f[at + 11] == "1",
         };
 
         internal static int[][] Split(string s, int n, int orN = -1)
@@ -322,7 +354,7 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
+            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), tier, made (1: one of your cells), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
             sb.Append("#! Write them into the code with: python3 Tools/CellEdits/fold.py\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
                 if (IsEdited(i))
@@ -330,7 +362,7 @@ namespace Arena
             return sb.ToString();
         }
 
-        /// Read edits (lines of a name that matches a layout) and apply them; returns how many landed.
+        /// Read edits (lines of a name that matches a layout) and apply them, and add your cells the code doesn't have yet; returns how many landed.
         public static int Parse(string content)
         {
             Snapshot();
@@ -341,14 +373,15 @@ namespace Arena
                 if (line.Length == 0 || line.StartsWith("#!"))
                     continue;
                 var f = line.Split('\t');
-                if (f.Length < 5 || f.Length > 10)
+                if (f.Length < 5 || f.Length > 12)
                     continue;
                 int index = Array.FindIndex(CellLayouts.All, l => l.Name == f[0]);
-                if (index < 0)
-                    continue;
                 try
                 {
-                    Set(index, FromFields(f, 0));
+                    var l = FromFields(f, 0);
+                    if (index < 0 && l.Made) CellLayouts.Add(l);  // (one of your cells, not in the code yet)
+                    else if (index < 0) continue;
+                    else Set(index, l);
                     n++;
                 }
                 catch (FormatException)

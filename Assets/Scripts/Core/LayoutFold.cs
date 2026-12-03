@@ -119,6 +119,8 @@ namespace Arena
             }
             if (Field(f, 10).Length > 0 && Field(f, 10) != "0")
                 more.Append(",\n                Tier = ").Append(f[10]);
+            if (Field(f, 11) == "1")
+                more.Append(",\n                Made = true");
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
                 + "                Walls = " + Points(f[1], "W") + ",\n"
                 + "                Sleepers = " + Points(f[2], "P") + ",\n"
@@ -202,10 +204,15 @@ namespace Arena
             foreach (var line in Lines(edits))
             {
                 var f = line.Split('\t');
-                int at = f.Length >= 5 && f.Length <= 11 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
+                int at = f.Length >= 5 && f.Length <= 12 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
                 int end = at < 0 ? -1 : BlockEnd(code, at + "new CellLayout ".Length);
                 if (end >= 0 && code.IndexOf("new CellLayout", at + 1, end - at - 1, StringComparison.Ordinal) >= 0)
                     end = -1;  // (the entry's end ran into the next one: leave the code alone)
+                if (end < 0 && at < 0 && Field(f, 11) == "1" && f.Length <= 12 && AppendCell(ref code, f))
+                {
+                    folded.Add(f[0]);  // (one of your cells: a new entry at the end of `All`)
+                    continue;
+                }
                 if (end < 0)
                 {
                     keep.Append(line).Append('\n');
@@ -219,6 +226,28 @@ namespace Arena
             }
             rest = keep.ToString();
             return code;
+        }
+
+        /// A new `new CellLayout { ... }` entry put last in CellLayouts.cs's `All` (fold.py's `append_cell`); false if `All` isn't found.
+        static bool AppendCell(ref string code, string[] f)
+        {
+            int all = code.IndexOf("CellLayout[] All =", StringComparison.Ordinal);
+            int open = all < 0 ? -1 : code.IndexOf('{', all);
+            int end = open < 0 ? -1 : BlockEnd(code, open);
+            if (end < 0)
+                return false;
+            string entry;
+            try { entry = CellEntry(f); }
+            catch (FormatException) { return false; }
+            int close = end - 1;  // (the array's closing brace)
+            int lineStart = code.LastIndexOf('\n', close - 1) + 1;  // (its line: "        };")
+            int before = code.LastIndexOf('}', lineStart);  // (the last entry's end)
+            if (before < open)
+                return false;
+            int after = before + 1;
+            if (after < code.Length && code[after] == ',') after++;
+            code = code.Substring(0, before + 1) + ",\n            " + entry + "," + code.Substring(after);
+            return true;
         }
 
         /// Hub plan lines into HubLayouts.Generated.cs's `Data` (one line per plan, in name order).

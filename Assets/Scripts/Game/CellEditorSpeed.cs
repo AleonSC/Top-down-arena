@@ -338,15 +338,24 @@ namespace Arena
             cedStamp = CellGen.Stamps.Count - 1;
         }
 
+        int cedFreshRoll = -1;  // the pile cell ROLL just made, untouched since: ROLL again rolls it over instead of piling up more
+
+        /// ROLL: a new cell in the pile (owner Dec 3: rolls never overwrite a cell), or the last roll rolled over if it's untouched.
         void CedRoll(CellLayout l, int seed)
         {
             var next = CellGen.Roll(seed, cedDensity, cedRoomLike, cedRollPits);
             if (next == null) { cedNote = "Seed " + seed + " found nothing clean; ROLL again."; return; }
-            CedPush();
-            CedSet(l, next);
             CedClearBoxes();
             CedSelect(CedThing.None, -1);
-            cedNote = "Rolled seed " + seed + " (" + CedDensityNames[cedDensity] + (cedRoomLike ? ", ROOM-LIKE" : "") + (cedRollPits ? ", PITS" : "") + "). Ctrl+Z undoes.";
+            string how = "seed " + seed + " (" + CedDensityNames[cedDensity] + (cedRoomLike ? ", ROOM-LIKE" : "") + (cedRollPits ? ", PITS" : "") + ")";
+            if (cedFreshRoll == cedIndex && cedFreshRoll < CellLayouts.All.Length && CellLayoutEdits.IsNew(cedIndex) && !CedDirty(cedIndex))
+            {
+                CellLayoutEdits.Set(cedIndex, next);  // (the untouched last roll: rolled over, no new cell)
+                cedNote = CellLayouts.All[cedIndex].Name + " rolled again: " + how + ". Edit it to keep it; ROLL again for another.";
+                return;
+            }
+            next.Name = "Rolled";
+            cedFreshRoll = CedNewCell(next, "rolled " + how + ", a new cell in the pile. ROLL again rolls it over until you edit it.");
         }
 
         /// ROLL and REMIX keys at the right of the canvas bar; returns the bar's room left for the problems chip.
@@ -362,33 +371,35 @@ namespace Arena
                 if (next == null) cedNote = "REMIX found no clean change (a layout needs a wall).";
                 else
                 {
-                    CedPush();
-                    CedSet(l, next);
                     CedClearBoxes();
-                    cedNote = "Remixed (seed " + cedRemixSeed + ", " + CellGen.SymOf(l) + " symmetry kept). Ctrl+Z undoes.";
+                    next.Name = CellLayouts.All[cedIndex].Name + " remix";
+                    next.Tier = 0;
+                    CedNewCell(next, "a remix (seed " + cedRemixSeed + ", " + CellGen.SymOf(l) + " symmetry kept) as a new cell; the original is untouched.");
                 }
             }
             return new Rect(pr.x, pr.y, roll.x - 6f - pr.x, pr.height);
         }
 
-        /// IMPORT: every draft in Docs/CellDrafts/*.txt not yet among your templates becomes one.
+        /// IMPORT: every draft in Docs/CellDrafts/*.txt the pile doesn't have yet becomes a cell of yours.
         void CedImportDrafts()
         {
             if (!Directory.Exists(CellDraftsPath)) { cedNote = "No drafts: put 12 x 12 text drafts in Docs/CellDrafts/*.txt."; return; }
-            int added = 0, files = 0, flagged = 0;
+            int added = 0, files = 0, flagged = 0, first = -1;
             foreach (var f in Directory.GetFiles(CellDraftsPath, "*.txt"))
             {
                 files++;
                 foreach (var d in CellGen.ParseDrafts(File.ReadAllText(f)))
                 {
-                    if (CellTemplateRequests.Mine.Exists(m => m.Name == d.Name) || Array.Exists(CellLayouts.All, m => m.Name == d.Name)) continue;
-                    CellTemplateRequests.Mine.Add(d);
+                    if (Array.Exists(CellLayouts.All, m => m.Name == d.Name)) continue;
+                    int i = CellLayoutEdits.AddNew(d, d.Name);
+                    RoomDesigns.NoRoll.Add(CellLayouts.All[i].Name);
+                    if (first < 0) first = i;
                     added++;
                     if (CellLayoutEdits.ProblemsAt(d).Count > 0) flagged++;
                 }
             }
-            if (added > 0) CedPickLayout(cedIndex, CellTemplateRequests.Mine.Count - added);
-            cedNote = added == 0 ? "Nothing new in " + files + " draft files." : "Imported " + added + " drafts as templates" + (flagged > 0 ? " (" + flagged + " with problems)" : "") + ". SAVE keeps them.";
+            if (first >= 0) CedPickLayout(first, -1);
+            cedNote = added == 0 ? "Nothing new in " + files + " draft files." : "Imported " + added + " drafts into the pile (MINE)" + (flagged > 0 ? "; " + flagged + " have problems to fix before SAVE" : "") + ". Every room's picker has them.";
         }
 
         /// A contact sheet of cells (Tools/CellEdits/sheet.sh): each on its own small canvas, drawn as the editor draws it, problems

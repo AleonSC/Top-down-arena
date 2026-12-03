@@ -129,6 +129,13 @@ namespace Arena
             catch (Exception e) { Debug.Log("Couldn't read " + CellReqPath + ": " + e.Message); }
             try { CellLayoutEdits.Load(CellEditPath); }
             catch (Exception e) { Debug.Log("Couldn't read " + CellEditPath + ": " + e.Message); }
+            foreach (var t in CellTemplateRequests.Mine)  // (your old templates: cells of the pile now, Docs/CellDesigner.md "Cell pile"; a blank one dropped)
+                if (t.Walls.Length > 0)
+                {
+                    int ai = CellLayoutEdits.AddNew(t, t.Name);  // (grows All: read it after)
+                    RoomDesigns.NoRoll.Add(CellLayouts.All[ai].Name);
+                }
+            CellTemplateRequests.Mine.Clear();
         }
 
         bool cellEditorOpen { get { InitScreens(); return screenCellEd.IsOpen; } set { InitScreens(); SetScreen(screenCellEd, value); } }
@@ -149,6 +156,9 @@ namespace Arena
         {
             if (cedWork == null)
                 cedWork = new CellLayout[CellLayouts.All.Length];
+            if (cedWork.Length != CellLayouts.All.Length)
+                Array.Resize(ref cedWork, CellLayouts.All.Length);  // (a cell added to or taken off the pile)
+            cedIndex = Mathf.Clamp(cedIndex, 0, CellLayouts.All.Length - 1);
             if (cedMine >= 0 && cedMine < CellTemplateRequests.Mine.Count)
                 return CellTemplateRequests.Mine[cedMine];
             cedMine = -1;
@@ -167,7 +177,7 @@ namespace Arena
                 cedWork[cedIndex] = l;
         }
 
-        bool CedDirty(int i) => cedWork != null && cedWork[i] != null && CellLayoutEdits.Line(cedWork[i]) != CellLayoutEdits.Line(CellLayouts.All[i]);
+        bool CedDirty(int i) => cedWork != null && i < cedWork.Length && cedWork[i] != null && CellLayoutEdits.Line(cedWork[i]) != CellLayoutEdits.Line(CellLayouts.All[i]);
 
         void CedPush()
         {
@@ -179,19 +189,24 @@ namespace Arena
 
         void CedSave()
         {
+            CedLayout();  // (cedWork sized to the pile)
             for (int i = 0; i < cedWork.Length; i++)
-                if (CedDirty(i) && CellLayoutEdits.ProblemsAt(cedWork[i]).Count > 0)
+            {
+                var w = CedDirty(i) ? cedWork[i] : CellLayoutEdits.IsNew(i) ? CellLayouts.All[i] : null;
+                if (w != null && CellLayoutEdits.ProblemsAt(w).Count > 0)
                 {
                     // (a walled door or a chest in a wall would go into the code, and the celllayouts suite would fail the next PR)
-                    cedNote = "Not saved: " + CellLayouts.All[i].Name + " has " + CellLayoutEdits.Problems(cedWork[i])[0] + ". Fix it first (or REVERT it).";
+                    cedNote = "Not saved: " + CellLayouts.All[i].Name + " has " + CellLayoutEdits.Problems(w)[0] + ". Fix it first (or REVERT / DELETE it).";
                     return;
                 }
+            }
             if (RdDirty)
                 RdSave();  // (a cell's ROLL switch lives with the hand-made rooms: RoomDesigns.NoRoll)
             int n = 0;
             for (int i = 0; i < cedWork.Length; i++)
-                if (CedDirty(i))
+                if (CedDirty(i) || CellLayoutEdits.IsNew(i))
                 {
+                    if (!CedDirty(i)) { n++; continue; }
                     CellLayoutEdits.Set(i, cedWork[i]);
                     n++;
                 }
@@ -201,7 +216,7 @@ namespace Arena
                 bool any = n > 0 || cedTested;
                 cedTested = false;
                 string where = FoldIntoCode(LayoutFold.CellCode, CellEditPath, LayoutFold.Cells, CellLayoutEdits.Folded) ?? CellLayoutEdits.FileName;
-                cedNote = !any ? "Nothing new to save." : "Saved " + n + " layout" + (n == 1 ? "" : "s") + " to " + where + ". New rooms use them.";
+                cedNote = !any ? "Nothing new to save." : "Saved " + n + " layout" + (n == 1 ? "" : "s") + " to " + where + ". New rooms use them; your cells are in every room's picker.";
                 if (CellTemplateRequests.Mine.Count > 0 || CellTemplateRequests.Deletes.Count > 0 || File.Exists(CellReqPath))  // (one SAVE: your templates and deletions too)
                 {
                     CellTemplateRequests.Save(CellReqPath);
@@ -217,11 +232,6 @@ namespace Arena
         /// TEST: apply the edits in this game (not saved) and build this layout as a single cell in the run, standing you in it.
         void CedTestCell()
         {
-            if (cedMine >= 0)
-            {
-                cedNote = "Your own templates can't be tested: the code has to add them first.";
-                return;
-            }
             CedApplyAll();
             string why = game.DevTestCells(PieceShape.Mono, 0, new[] { new CellLayouts.CellPlan { Layout = cedIndex, Rot = cedRot } });
             if (why.Length > 0)

@@ -14,6 +14,11 @@ namespace Arena
         int rdShape = (int)PieceShape.TriI, rdRoom = -1, rdSlot, rdSet, rdSeed = 1, rdPickScroll, rdRoomScroll;
         bool rdPicking;  // SLOTS: the pool shows the cell list to add from
         bool rdSliding;  // the YOURS slider is held (one undo step for the whole drag)
+        int rdPickFilter;  // the picker's chips: ALL, MINE (`CellLayout.Made`), UNUSED (in none of your rooms)
+        string rdPickSearch = "";
+        bool rdFromRoom;   // the CELLS tab was opened from this room's slot (EDIT CELL): AS NEW / NEW put the new cell in that slot
+        string rdFromCell;
+        static readonly string[] RdPickFilters = { "ALL", "MINE", "UNUSED" };
         string rdNote = "", rdSaved;
         readonly List<string> rdUndo = new List<string>();
 
@@ -497,29 +502,37 @@ namespace Arena
                     CedSection(new Rect(col.x, y, col.width, 14f), "SET " + (rdSet + 1) + " · SLOT " + slot, "click a cell");
                     y += 16f;
                     var cur = s.Cells[rdSlot];
-                    int pick = DrawRdPicker(new Rect(col.x, y, col.width, 168f), cur.Cell);
+                    int pick = DrawRdPicker(new Rect(col.x, y, col.width, 168f), new HashSet<string> { cur.Cell });
                     if (pick >= 0) { RdPush(); s.Cells[rdSlot] = new RoomPick(CellLayouts.All[pick].Name, 1, Math.Max(0, cur.Rot)); }
                     y += 172f;
                     Ui.Label(new Rect(col.x, y, 40f, 18f), "TURN", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-                    int nr = RdTurnRow(new Rect(col.x + 42f, y, col.width - 42f, 18f), Math.Max(0, cur.Rot), false);
+                    var edit = new Rect(col.xMax - 70f, y, 70f, 18f);
+                    bool en0 = GUI.enabled;
+                    GUI.enabled = en0 && CellLayouts.IndexOf(cur.Cell) >= 0;
+                    if (DkKey(edit, "EDIT CELL", false, 9) && CellLayouts.IndexOf(cur.Cell) >= 0)
+                        RdEditCell(cur.Cell);
+                    GUI.enabled = en0;
+                    int nr = RdTurnRow(new Rect(col.x + 42f, y, col.width - 42f - 74f, 18f), Math.Max(0, cur.Rot), false);
                     if (nr != cur.Rot) { RdPush(); s.Cells[rdSlot] = new RoomPick(cur.Cell, 1, nr); }
                     y += 24f;
                 }
                 else
                 {
                     var pool = room.Slots[rdSlot];
-                    CedSection(new Rect(col.x, y, col.width, 14f), "SLOT " + slot + " · POOL", rdPicking ? "click to add" : "one rolls each time");
+                    CedSection(new Rect(col.x, y, col.width, 14f), "SLOT " + slot + " · POOL", rdPicking ? "click: in / out of the pool" : "one rolls each time");
                     y += 16f;
                     var area = new Rect(col.x, y, col.width, 168f);
                     if (rdPicking)
                     {
-                        int pick = DrawRdPicker(area, null);
+                        var inPool = new HashSet<string>();
+                        foreach (var p in pool) inPool.Add(p.Cell);
+                        int pick = DrawRdPicker(area, inPool);
                         if (pick >= 0)
                         {
-                            RdPush();
+                            RdPush();  // (a pile cell in or out of this slot's pool)
                             string name = CellLayouts.All[pick].Name;
                             int at = pool.FindIndex(p => p.Cell == name);
-                            if (at >= 0) pool[at] = new RoomPick(name, Mathf.Min(9, pool[at].Weight + 1), pool[at].Rot);
+                            if (at >= 0) pool.RemoveAt(at);
                             else pool.Add(new RoomPick(name, 1, RoomPick.Any));
                         }
                     }
@@ -527,12 +540,12 @@ namespace Arena
                         DrawRdPool(area, pool);
                     y += 172f;
                     var pk = DkStack.Cells(new Rect(col.x, y, col.width, 22f), 2, 4f);
-                    if (DkTintKey(pk[0], rdPicking ? "DONE" : "+ ADD CELL", CrtStyle.Head, rdPicking, 10))
+                    if (DkTintKey(pk[0], rdPicking ? "DONE" : "+ PICK CELLS", CrtStyle.Head, rdPicking, 10))
                         rdPicking = !rdPicking;
                     bool was = GUI.enabled;
                     GUI.enabled = was && pool.Count > 0;
                     if (DkKey(pk[1], "EDIT CELL", false, 10) && pool.Count > 0)
-                        RdEditCell(pool[0].Cell);
+                        RdEditCell(pool[Mathf.Clamp(rdPickScroll, 0, pool.Count - 1)].Cell);
                     GUI.enabled = was;
                     y += 26f;
                 }
@@ -622,7 +635,7 @@ namespace Arena
         {
             if (pool.Count == 0)
             {
-                Ui.Label(new Rect(area.x + 4f, area.y + 4f, area.width - 8f, 40f), "No cell yet: + ADD CELL.", 10, CrtStyle.Danger, TextAnchor.UpperLeft, false, true);
+                Ui.Label(new Rect(area.x + 4f, area.y + 4f, area.width - 8f, 40f), "No cell yet: + PICK CELLS from the pile.", 10, CrtStyle.Danger, TextAnchor.UpperLeft, false, true);
                 return;
             }
             int total = 0;
@@ -644,7 +657,16 @@ namespace Arena
                 int li = CellLayouts.IndexOf(p.Cell);
                 var th = new Rect(row.x + 3f, row.y + 3f, 34f, 34f);
                 if (li >= 0)
+                {
                     RdDrawCell(th, new CellLayouts.CellPlan { Layout = li, Rot = Math.Max(0, p.Rot) }, false);
+                    if (th.Contains(Event.current.mousePosition))
+                        CrtKit.Frame(th, 1.5f, CrtStyle.Gold);
+                    if (Ui.HitArea(th))
+                    {
+                        RdEditCell(p.Cell);  // (the thumbnail opens the cell: edit it, or AS NEW keeps your change as a new cell in this slot)
+                        break;
+                    }
+                }
                 else
                     Ui.Label(th, "?", 12, CrtStyle.Danger, TextAnchor.MiddleCenter, true);
                 Ui.Label(new Rect(row.x + 42f, row.y + 1f, row.width - 120f, 16f), p.Cell, 10, li >= 0 ? Color.white : CrtStyle.Danger, TextAnchor.MiddleLeft, true);
@@ -667,42 +689,82 @@ namespace Arena
                 Ui.Label(new Rect(area.x, area.yMax - 8f, area.width, 10f), "scroll: " + pool.Count + " cells", 8, CrtStyle.Muted, TextAnchor.MiddleRight);
         }
 
-        /// The cells to pick from, as thumbnails (5 a row, the wheel scrolls); `current` ringed. Returns the clicked layout (-1).
-        int DrawRdPicker(Rect area, string current)
+        /// The pile of cells to pick from, as thumbnails (5 a row, the wheel scrolls), with a search and ALL / MINE / UNUSED chips; the cells
+        /// in `chosen` (the slot's pool, or the set's cell) framed gold with a tick. Returns the clicked layout (-1).
+        int DrawRdPicker(Rect area, HashSet<string> chosen)
         {
-            const int cols = 5;
-            float cs = Mathf.Floor((area.width - (cols - 1) * 3f) / cols);
-            int rows = Mathf.Max(1, (int)((area.height + 3f) / (cs + 3f)));
-            int n = CellLayouts.All.Length;
-            int maxFirst = Mathf.Max(0, (n + cols - 1) / cols - rows);
-            if (area.Contains(Event.current.mousePosition) && Event.current.type == EventType.ScrollWheel)
+            var e = Event.current;
+            var search = new Rect(area.x, area.y, area.width * 0.42f, 18f);
+            rdPickSearch = DkField(search, rdPickSearch, 24, 10);
+            if (rdPickSearch.Length == 0)
+                Ui.Label(new Rect(search.x + 6f, search.y, search.width - 6f, search.height), "Search...", 10, CrtStyle.Muted, TextAnchor.MiddleLeft);
+            var chips = DkStack.Cells(new Rect(search.xMax + 4f, area.y + 1f, area.xMax - search.xMax - 4f, 16f), 3, 2f);
+            for (int f = 0; f < 3; f++)
             {
-                rdPickScroll += Event.current.delta.y > 0f ? 1 : -1;
-                Event.current.Use();
+                bool hot = chips[f].Contains(e.mousePosition);
+                DkTag(chips[f], RdPickFilters[f], rdPickFilter == f ? CrtStyle.Gold : hot ? Color.white : CrtStyle.Desc, 8, rdPickFilter == f);
+                if (Ui.HitArea(chips[f])) { rdPickFilter = f; rdPickScroll = 0; }
+            }
+            string q = rdPickSearch.Trim().ToLowerInvariant();
+            var used = new HashSet<string>();
+            foreach (var d in RoomDesigns.All)
+            {
+                foreach (var sl in d.Slots) foreach (var p in sl) used.Add(p.Cell);
+                foreach (var st in d.SetList) foreach (var p in st.Cells) used.Add(p.Cell);
+            }
+            var list = new List<int>();
+            for (int i = 0; i < CellLayouts.All.Length; i++)
+            {
+                var l = CellLayouts.All[i];
+                if (l.Tier != 0 && !l.Made) continue;  // (a mystery tier's own layouts stay out)
+                if (q.Length > 0 && !l.Name.ToLowerInvariant().Contains(q)) continue;
+                if (rdPickFilter == 1 && !l.Made) continue;
+                if (rdPickFilter == 2 && used.Contains(l.Name)) continue;
+                list.Add(i);
+            }
+            var grid = new Rect(area.x, area.y + 22f, area.width, area.height - 22f);
+            const int cols = 5;
+            float cs = Mathf.Floor((grid.width - (cols - 1) * 3f) / cols);
+            int rows = Mathf.Max(1, (int)((grid.height - 12f + 3f) / (cs + 3f)));
+            int n = list.Count;
+            int maxFirst = Mathf.Max(0, (n + cols - 1) / cols - rows);
+            if (grid.Contains(e.mousePosition) && e.type == EventType.ScrollWheel)
+            {
+                rdPickScroll += e.delta.y > 0f ? 1 : -1;
+                e.Use();
             }
             rdPickScroll = Mathf.Clamp(rdPickScroll, 0, maxFirst);
             int clicked = -1;
-            var e = Event.current;
             string hover = null;
-            for (int i = rdPickScroll * cols; i < n && i < (rdPickScroll + rows) * cols; i++)
+            if (n == 0)
+                Ui.Label(new Rect(grid.x + 4f, grid.y + 4f, grid.width - 8f, 30f), rdPickFilter == 1 ? "None of yours yet: NEW, ROLL or AS NEW in the CELLS tab." : "No cell matches.", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
+            for (int j = rdPickScroll * cols; j < n && j < (rdPickScroll + rows) * cols; j++)
             {
-                int k = i - rdPickScroll * cols;
-                var r = new Rect(area.x + (k % cols) * (cs + 3f), area.y + (k / cols) * (cs + 3f), cs, cs);
+                int i = list[j], k = j - rdPickScroll * cols;
+                var r = new Rect(grid.x + (k % cols) * (cs + 3f), grid.y + (k / cols) * (cs + 3f), cs, cs);
                 RdDrawCell(r, new CellLayouts.CellPlan { Layout = i }, false);
-                bool on = CellLayouts.All[i].Name == current;
+                string name = CellLayouts.All[i].Name;
+                bool on = chosen != null && chosen.Contains(name);
                 bool over = r.Contains(e.mousePosition);
-                if (RoomDesigns.NoRoll.Contains(CellLayouts.All[i].Name))
+                if (CellLayouts.All[i].Made)  // (yours: a corner mark)
+                    Ui.Fill(new Rect(r.x + 2f, r.y + 2f, 6f, 6f), CrtStyle.Head);
+                if (RoomDesigns.NoRoll.Contains(name))
                     Ui.Fill(new Rect(r.x, r.yMax - 3f, r.width, 3f), CrtStyle.Gold.WithAlpha(0.8f));
+                if (on)
+                {
+                    Ui.Fill(r, CrtStyle.Gold.WithAlpha(0.12f));
+                    Ui.Dot(new Rect(r.xMax - 11f, r.y + 3f, 8f, 8f), CrtStyle.Gold);  // (in the pool)
+                }
                 CrtKit.Frame(r, on ? 2f : 1f, on ? CrtStyle.Gold : over ? Color.white : CrtStyle.Ink.WithAlpha(0.3f));
                 if (over)
-                    hover = CellLayouts.All[i].Name;
+                    hover = name + (CellLayouts.All[i].Made ? "  (yours)" : "") + (on ? "  · click to take out" : "");
                 if (over && e.type == EventType.MouseDown && e.button == 0)
                 {
                     clicked = i;
                     e.Use();
                 }
             }
-            Ui.Label(new Rect(area.x, area.y + rows * (cs + 3f), area.width, 12f), hover ?? (maxFirst > 0 ? "scroll for more cells" : ""), 9, hover != null ? Color.white : CrtStyle.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(grid.x, grid.y + rows * (cs + 3f), grid.width, 12f), hover ?? (maxFirst > 0 ? n + " cells · scroll for more" : n + " cells"), 9, hover != null ? Color.white : CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             return clicked;
         }
 
@@ -712,13 +774,38 @@ namespace Arena
             int li = CellLayouts.IndexOf(name);
             if (li < 0)
                 return;
-            cedIndex = li;
+            CedPickLayout(li, -1);
             cedRot = 0;
             cedTab = 0;
-            cedMine = -1;
-            cedUndo.Clear();
-            cedRedo.Clear();
-            CedResetDrag();
+            rdFromRoom = rdRoom >= 0 && rdRoom < RoomDesigns.All.Count;
+            rdFromCell = name;
+            cedNote = rdFromRoom ? "From " + RoomDesigns.All[rdRoom].Name + ", slot " + RoomDesigns.SlotName(rdSlot) + ": AS NEW keeps your change as a new cell and puts it in that slot." : "";
+        }
+
+        /// The new cell `name` in place of the one EDIT CELL opened, in the room's slot it was opened from.
+        void RdPutInSlot(string name)
+        {
+            if (rdRoom < 0 || rdRoom >= RoomDesigns.All.Count)
+                return;
+            var room = RoomDesigns.All[rdRoom];
+            RdPush();
+            if (room.Sets)
+            {
+                if (rdSet < room.SetList.Count && rdSlot < room.SetList[rdSet].Cells.Count)
+                {
+                    var c = room.SetList[rdSet].Cells[rdSlot];
+                    room.SetList[rdSet].Cells[rdSlot] = new RoomPick(name, c.Weight, Math.Max(0, c.Rot));
+                }
+            }
+            else if (rdSlot < room.Slots.Count)
+            {
+                var pool = room.Slots[rdSlot];
+                int at = pool.FindIndex(p => p.Cell == rdFromCell);
+                if (at >= 0) pool[at] = new RoomPick(name, pool[at].Weight, pool[at].Rot);
+                else pool.Add(new RoomPick(name, 1, RoomPick.Any));
+            }
+            cedNote += " It's in " + room.Name + ", slot " + RoomDesigns.SlotName(rdSlot) + ".";
+            rdFromCell = name;
         }
 
         /// TEST: build the room in your run, as drawn, with a fresh roll.

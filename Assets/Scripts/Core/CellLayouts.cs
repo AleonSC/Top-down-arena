@@ -33,6 +33,10 @@ namespace Arena
         /// that tier takes it (`CellLayouts.TierChance` of its cells), never a placed piece.
         public int Tier;
 
+        /// Made in the Cell Editor (owner Dec 3, Docs/CellDesigner.md "Cell pile"): one of your cells, listed under MINE; a new one starts
+        /// kept out of the old roll (`RoomDesigns.NoRoll`), for your hand-made rooms.
+        public bool Made;
+
         public const int ChestNever = -1;
         public const int LaserStill = 0, LaserSweep = 1, LaserSpin = 2;
 
@@ -104,7 +108,7 @@ namespace Arena
         static SetSpawn SBasic(int x, int y, int count) => SetSpawn.BasicAt(x, y, count);                                    // (the faction's basic enemy)
         static int[] Ch(ChestKind kind, int x, int y) => new[] { (int)kind + 1, x, y };                                          // set chests (`CellLayout.Chests`)
 
-        public static readonly CellLayout[] All =
+        public static CellLayout[] All =  // (the Cell Editor adds your cells at the end: `Add`)
         {
             new CellLayout { Name = "Open Plaza",
                 Walls = new[] { W(50, 50, 50, 50), W(500, 500, 50, 50) },
@@ -301,6 +305,39 @@ namespace Arena
         static readonly Dictionary<int, Turned> turnedCache = new Dictionary<int, Turned>();
 
         /// Make the turned copies again (after a layout was edited: `CellLayoutEdits.Set`).
+        /// Adds a cell to the pile (the Cell Editor: one of yours); returns its index. Plans point at layouts by index, so cells are only
+        /// ever added at the end (or a new one taken back off by `Remove`).
+        public static int Add(CellLayout l)
+        {
+            var a = All;
+            Array.Resize(ref a, a.Length + 1);
+            a[a.Length - 1] = l;
+            All = a;
+            ForgetTurned();
+            return a.Length - 1;
+        }
+
+        /// Takes a cell out of the pile (a new one of yours, not yet in the code).
+        public static void Remove(int index)
+        {
+            var l = new List<CellLayout>(All);
+            l.RemoveAt(index);
+            All = l.ToArray();
+            ForgetTurned();
+        }
+
+        /// The layouts not kept out of the old roll (`RoomDesigns.NoRoll`); all of them if every one is.
+        static int[] InRoll(int[] list)
+        {
+            if (RoomDesigns.NoRoll.Count == 0)
+                return list;
+            var ok = new List<int>();
+            foreach (int i in list)
+                if (!RoomDesigns.OutOfRoll(i))
+                    ok.Add(i);
+            return ok.Count > 0 ? ok.ToArray() : list;
+        }
+
         public static void ForgetTurned()
         {
             lock (turnedCache)
@@ -517,7 +554,7 @@ namespace Arena
                     if (ForcedBase() >= 0)
                         return new CellPlan { Layout = ForcedBase(), Rot = rng.Int(4) };  // (dev: the forced variant's layout, CellVariants.cs)
                 {
-                    var any = OfTier(0);  // (a tiered layout only in its tier's mystery rooms: TierPlan)
+                    var any = InRoll(OfTier(0));  // (a tiered layout only in its tier's mystery rooms: TierPlan; a cell kept for your rooms never)
                     return new CellPlan { Layout = any[rng.Int(any.Length)], Rot = rng.Int(4) };
                 }
                 case 1:
