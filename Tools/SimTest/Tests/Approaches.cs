@@ -316,6 +316,8 @@ static partial class Program
         Run(s2, dt, 14f, null, () =>
         {
             hold(); sec.TargetId = 1; sec.RetargetT = 99f;
+            ((List<EnemyType>)queueF.GetValue(g2)).Clear(); ClearSquads(g2);  // the wave's others out (a Thug charging you would stall it), its rounds kept
+            foreach (var e in g2.Enemies.Values.ToList()) if (e.ParentId != -7 && e.Hp > 0f) g2.Enemies.Remove(e.Id);
             tS += dt;
             g2.Me.Pos = new V2(spot.X, 300f + 110f * (float)Math.Sin(tS * 0.9f));  // moving up and down, so it has to lead
             if (sec.Winding && firstWindS < 0f) firstWindS = tS;
@@ -338,7 +340,15 @@ static partial class Program
             if (c2.Enemies.TryGetValue(sec.Id, out ce) && ce.Phase == 0) clientPhase = true;
             if (shotsS >= 8) sec.FireT = 99f;
         });
-        damaged = hostMe.Hp < hpS;
+        // Standing still: its next round lands.
+        sec.Phase = Game.SecurityMag; sec.FireT = 0.5f; float hpStill = hostMe.Hp; V2 stillAt = g2.Me.Pos;
+        Run(s2, dt, 2f, () => hostMe.Hp < hpStill, () =>
+        {
+            hold(); sec.TargetId = 1; sec.RetargetT = 99f; g2.Me.Pos = stillAt; hostMe.InvulnT = 0f;
+            ((List<EnemyType>)queueF.GetValue(g2)).Clear(); ClearSquads(g2);
+            foreach (var e in g2.Enemies.Values.ToList()) if (e.ParentId != -7 && e.Hp > 0f) g2.Enemies.Remove(e.Id);
+        });
+        damaged = hostMe.Hp < hpStill;
         Console.WriteLine("  security guard: first lock-on {0:0.00} s, {1} rounds (first {2:0.00} s, 7th ~{3:0.00} s), reloaded from {4:0.00} s to {5:0.00} s ({6:0.00} s), leads {7}, friend sees {8}/{9}",
             firstWindS, shotsS, firstShotS, lastShotS, reloadStart, reloadEnd, reloadEnd - reloadStart, leads, clientSaw, clientPhase);
         Check(firstWindS > 0f && Math.Abs(firstShotS - firstWindS - Game.SecurityWindUp) < 0.15f, "a Security Guard locks on (Winding) for about SecurityWindUp (0.4 s) before each round");
