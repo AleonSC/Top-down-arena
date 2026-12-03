@@ -1,7 +1,7 @@
 # Cell Designer speed-ups
 
-Status: **planned** (Dec 3, 2026; owner picked all four drawing speed-ups, then hand-made rooms and the room mockup, the
-same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are seeded from the piece's place like the old roll). The drawing speed-ups (steps 1-4) are not built yet. Mockup: `Docs/Mockups/room-designer.html` (+ `.png`; approximate HTML, not the real draw code). Builds on the Cell Editor
+Status: **built except step 1**  (Dec 3, 2026; owner picked all four drawing speed-ups, then hand-made rooms and the room mockup, the
+same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are seeded from the piece's place like the old roll). **Drawing speed-ups steps 2-4 built** (Dec 3: SELECT box picks, copy / paste, STAMP, ROLL / REMIX, text drafts + IMPORT + `Tools/CellEdits/sheet.sh`; suite `cellgen`). Step 1 is mostly there already as MIRROR X / Y on place; mirrored drag / erase and a TURN symmetry are not built. Mockup: `Docs/Mockups/room-designer.html` (+ `.png`; approximate HTML, not the real draw code). Builds on the Cell Editor
 (`Game/CellEditorUi.cs`, `Game/CellEditorPanels.cs`, `Core/CellLayoutEdits.cs`) and its problem check
 (`CellLayoutEdits.ProblemsAt`). Goal: turn out new cell layouts fast instead of drawing each wall by hand.
 
@@ -30,7 +30,7 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
   REMIX and the existing MIRROR / TURN buttons share one code path, and suite `celllayouts` tests it once.
 - **The problem check is the generator's judge**: ROLL and REMIX only offer layouts with no problems; batch import flags
   problems on each card instead of refusing it.
-- Everything stays on the existing grid: walls snap 10 (min 20), set traps and plates on whole floor squares.
+- Everything stays on the existing grid: walls on the 50 grid (25 thin), set traps and plates on whole floor squares.
 - No wire change: layouts are already data in `CellLayouts.cs`; no protocol bump expected.
 
 ## Steps: hand-made rooms
@@ -65,7 +65,7 @@ R5. **Grid Core half walls**: THICK 50 / THIN 25 in the core editor's tool optio
 4. **Batch text + contact sheet.** A plain text format, one 12 x 12 floor square grid per cell (`#` wall, `o` pit, `s`
    sleeper, `t` trap slot, `$` loot, `S`/`W`/`T`/`L` set traps, `e` enemy, `c` chest, `.` floor) with a name line, in
    `Docs/CellDrafts/*.txt`. `Tools/CellEdits/sheet.sh <file>` renders every draft in it as a contact sheet PNG (real draw
-   code, problems ringed). An IMPORT button in the editor (and `fold.py --drafts`) turns the drafts you pick into
+   code, problems ringed). An IMPORT button in the editor turns the drafts you pick into
    templates (`CellTemplateRequests`), as NEW does today. This is also how I can hand you 10-20 drafts at once from a
    one-line description ("tight corridors, two pits, a turret nest").
 
