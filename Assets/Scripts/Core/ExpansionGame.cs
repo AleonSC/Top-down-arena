@@ -438,6 +438,7 @@ namespace Arena
             ClearTrapWrecks();  // (RoomTraps.cs: turrets are placed by cell, so the next run's would start shot up)
             ResetBreaches();  // (Breaches.cs: the last run's pinned breaches must not come back on the same wave)
             MysteryDoorsOpened = MysteryVectorsSpent = 0;  // (a run's numbers; a map reset keeps them)
+            Array.Clear(MysteryOpenedByTier, 0, MysteryOpenedByTier.Length);
             ExpandOpen = false;
             expWorld = null;
             botBuildT = 0f;

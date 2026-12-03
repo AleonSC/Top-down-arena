@@ -142,7 +142,16 @@ namespace Arena
             return new V2(mid.X, door.Y < mid.Y ? r.Y1 - 70f : r.Y + 70f);
         }
 
-        public const int BotReserve = 10;      // a bot keeps this many vectors back for building when it opens a door
+        public const int BotReserve = 10;      // a bot keeps this many vectors back for building when it opens a door (a tier III one: twice that)
+        public const float BotTierTwoHealth = 0.4f, BotTierThreeHealth = 0.7f;  // a bot's health share it needs to open a tier II / III door
+
+        /// Does a bot dare a door of this tier (Docs/MysteryDoors.md tiers step 4)? I always; II with BotTierTwoHealth of its health;
+        /// III with BotTierThreeHealth and at least two players standing (elites and a full room are a team's job).
+        public static bool BotDares(MysteryTier t, float health, int standing) =>
+            t == MysteryTier.I || (t == MysteryTier.II ? health >= BotTierTwoHealth : health >= BotTierThreeHealth && standing >= 2);
+
+        /// The vectors a bot keeps back when it opens a door of this tier.
+        public static int BotReserveFor(MysteryTier t) => t == MysteryTier.III ? 2 * BotReserve : BotReserve;
         public const int PriceBase = 4, PricePerCell = 5;  // a door's price (PriceForCells)
         public const int Cap = 3;              // doors on the map at once
         public const float UseRange = 150f;    // stand this close to open or save one
@@ -532,6 +541,7 @@ namespace Arena
             PayVectors(p, price);
             MysteryDoorsOpened++;
             MysteryVectorsSpent += price;
+            MysteryOpenedByTier[(int)MysteryDoors[i].Tier]++;
             var kind = i < mysteryKinds.Count ? mysteryKinds[i] : MysteryKind.Empty;
             var tier = MysteryDoors[i].Tier;
             var size = Mystery.RoomOf(plan.Value.Rooms);
@@ -737,20 +747,26 @@ namespace Arena
 
         /// Host: doors opened this run (the balance numbers, Docs/MysteryDoors.md step 4; not synced).
         public int MysteryDoorsOpened, MysteryVectorsSpent;
+        /// ...and how many of each tier (I, II, III).
+        public readonly int[] MysteryOpenedByTier = new int[3];
 
-        /// Bots, between waves (each game runs its own bot): walk to the nearest door it can pay for while keeping Mystery.BotReserve
-        /// vectors back, then open it. Not while a level-up pick waits, the boss gate is up, or the bot is down.
+        /// Bots, between waves (each game runs its own bot): walk to the nearest door it dares (Mystery.BotDares: its tier against the
+        /// bot's health and who's standing) and can pay for while keeping Mystery.BotReserveFor its tier back, then open it. Not while a level-up pick waits, the boss gate is up, or the bot is down.
         void BotMysteryDoor(Player me, ref V2 move)
         {
             if (!ExpandingOn || me.Downed || me.Offer != null || GateUp || State != MatchState.Intermission || MysteryDoors.Count == 0)
                 return;
             int best = -1;
             float bestD = float.MaxValue;
-            int purse = SpendableVectors(me);
+            int purse = SpendableVectors(me), standing = 0;
+            foreach (var p in Players.Values)
+                if (!p.Downed)
+                    standing++;
+            float health = me.MaxHp > 0f ? me.Hp / me.MaxHp : 0f;
             for (int i = 0; i < MysteryDoors.Count; i++)
             {
                 var d = MysteryDoors[i];
-                if (purse - d.Price < Mystery.BotReserve || (d.Saver != 0 && d.Saver != me.Id))
+                if (purse - d.Price < Mystery.BotReserveFor(d.Tier) || (d.Saver != 0 && d.Saver != me.Id) || !Mystery.BotDares(d.Tier, health, standing))
                     continue;
                 float dist = d.Pos.DistanceTo(me.Pos);
                 if (dist < bestD) { bestD = dist; best = i; }
