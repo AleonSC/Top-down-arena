@@ -727,8 +727,10 @@ static partial class Shot {
           new[] { CoreLayouts.Trap, 0, 650, 150, 0, 0, 0 }, new[] { CoreLayouts.Trap, 3, 1500, 250, 1500, 450, 0, 1, 200 }, new[] { CoreLayouts.Trap, 3, 850, 800, 1050, 800, 1, 2, 1 },
           new[] { CoreLayouts.Sleeper, 450, 250 }, new[] { CoreLayouts.Sleeper, 1950, 950 }, new[] { CoreLayouts.Loot, 1950, 250 },
           new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 }, new[] { CoreLayouts.Chest, 1750, 350, (int)ChestKind.Relic + 1 },
+          new[] { CoreLayouts.Shifter, 1150, 900, 200, 50, 0, 900, 1100, 1, 0, 0, 0, 90 }, new[] { CoreLayouts.Shifter, 1900, 600, 50, 200, 0, 800, 1200, 1, 500, 2, 150, 0 },
         };
         work[ki] = list.ToArray();
+        typeof(ArenaApp).GetField("coreShiftSel", f2).SetValue(app, list.Count - 1);  // (the up-down slider's panel, under the SHIFT tool)
       }
       if (Environment.GetEnvironmentVariable("HUBID") != null) typeof(ArenaApp).GetField("hubId", f2).SetValue(app, (LayoutId)int.Parse(Environment.GetEnvironmentVariable("HUBID")));
       if (Environment.GetEnvironmentVariable("CEDSEL") != null) typeof(ArenaApp).GetField("cedSelKind", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("CedThing", f2), Environment.GetEnvironmentVariable("CEDSEL")));  // the selected thing (CEDSEL=Spawn CEDSELIDX=2)
