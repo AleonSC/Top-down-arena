@@ -1,6 +1,6 @@
 # Boss arenas
 
-Status: **planned** (Dec 3, 2026; owner asked and answered the open questions the same day). Nothing built yet. Build one step at a time on "start on step N".
+Status: **built** (Dec 3, 2026: steps 1-4). Data and editor in `Core/BossArenas.cs`, `BossArenaEdits.cs`, `Game/BossArenaEditorUi.cs`; in game `Core/BossArenaGame.cs` and `BossBeam.cs` (protocol 606: the layout byte's 0x40 bit); boss patterns read `BossLo`/`BossHi`; test `bossarenas`. Every arena is still plain: draw them in the Cell Editor.
 
 ## What the owner asked
 
