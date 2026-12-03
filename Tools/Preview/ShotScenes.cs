@@ -2973,6 +2973,13 @@ static partial class Shot {
         if (gg.ChallengePhase == RoomPhase.Intro) gg.RoomT = 1.4f;
         gg.RoomClock = Challenges.Clock(gg.ChallengeNow) * 0.55f; gg.CrystalPos = gg.AltarPos = Challenges.PocketMid; gg.CrystalMax = 700f; gg.CrystalHp = 420f;
         gg.RoomGoal = 44; gg.RoomKills = 27; gg.ZoneIndex = 1; gg.ZoneFill = 0.6f;
+        if (gg.ChallengePhase == RoomPhase.Won) {  // the altar's cards: your "?" card and a room kit card (ROOMCARD=prize|kit: standing on one, its card on the HUD)
+          gg.Loots.Clear();
+          gg.Loots[901] = new Loot { Id = 901, Owner = me.Id, Kind = LootKind.Prize, Pos = gg.AltarPos + Challenges.PrizeCardAt, Age = 1.3f };
+          gg.Loots[902] = new Loot { Id = 902, Owner = me.Id, Kind = LootKind.Kit, Item = 0, Pos = gg.AltarPos + Challenges.KitCardAt, Age = 2.1f };
+          string rc = Environment.GetEnvironmentVariable("ROOMCARD");
+          if (rc != null) stand(rps[0], gg.Loots[rc == "kit" ? 902 : 901].Pos + new V2(0f, 8f));
+        }
         for (int i = 0; i < 3; i++) gg.RoomZones[i] = Challenges.Pocket(Challenges.ZoneSpots[i]);
         if (gg.ChallengePhase == RoomPhase.Active) {
           if (gg.ChallengeNow == ChallengeKind.Defend) { put(EnemyType.Grunt, new V2(560f, 300f)); put(EnemyType.Swarmer, new V2(690f, 380f)); put(EnemyType.Brute, new V2(1000f, 520f)); stand(rps[0], Challenges.Pocket(new V2(760f, 560f))); }

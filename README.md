@@ -2159,9 +2159,12 @@ screen:
 | **Hold the Zones** | Stand in each of three zones in turn until it fills (8 s; half as fast with an enemy in it, and it drains slowly if you leave) within 60 s. Half the enemies crowd the zone. Each player in brings more enemies (a late join too). |
 | **Mirror Match** | A shadow of each player: their class and weapon in dark violet. Each hunts its own player, keeps the distance their weapon wants, sidesteps every few seconds and fires their way (a fan as wide as their extra shots, or a slash up close). Each has 20% of the health a Warden would have against one player alone, however many of you are playing (each of you fights your own). A late join gets a shadow of their own at once. |
 
-**Win** and the room's enemies vanish and an **altar** rises in the middle: touch it (or wait 12 s) and everyone who
-took part gets a **Challenge prize** pick: three cards, each rare or very rare (no rerolls), and a 1 in 4 chance of a
-legendary pick too. **Lose** (the crystal breaks, the clock runs out, or everyone in it goes down) and you're simply sent
+**Win** and the room's enemies vanish and an **altar** rises in the middle with cards under it, each seen only by its
+owner: everyone who took part gets a violet **"?" card**: stand on it and press **Interact (F)** to open their
+**Challenge prize** pick: three cards, each rare or very rare (no rerolls), and a 1 in 4 chance of a legendary pick
+behind it too (it can't be scrapped). In the Expanding arena one of them (a player before a bot) also gets a **Shop room
+kit card**: F takes it for the team's kits, B scraps it for vectors. The room ends once every card is dealt with; cards
+still lying there after 25 s come out with you, round the gate, still to take (the next wave start takes them for you). **Lose** (the crystal breaks, the clock runs out, or everyone in it goes down) and you're simply sent
 back: it's safe to fail, the downed get back up at 30% health and nothing else is lost. Either way everyone in it comes
 back out round the gate, the gate closes and the break carries on (with at least 8 s left). Developer tools (F1, Match)
 can take everyone straight into any of the five.
