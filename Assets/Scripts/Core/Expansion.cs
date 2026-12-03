@@ -58,6 +58,7 @@ namespace Arena
         public byte Mini;       // a mini-boss room's foe (an EnemyType, FactionMinis.cs): its boss cycle's faction's; 0: unset (an old save: the current one's)
         public bool OneWay;     // built from a One-way piece card (PieceMods.cs): all its doors but one let you through one way only (OneWayDoors.cs)
         public bool Arriving;   // a piece placed in this break (ArrivingRooms.cs): walled shut until the next wave starts, then it bursts open
+        public byte Tier;       // a mystery room's tier + 1 (a MysteryTier; 0: none): its cells take that tier's layouts (CellLayout.Tier)
         public byte Piece;        // a drawn outline's piece (Expansion.PieceBase + n; an old save's 1 or 2: a retired bent hallway's leg): it opens full width onto its Parent (Expansion.Outline)
         public int X1 => X + W;
         public int Y1 => Y + H;

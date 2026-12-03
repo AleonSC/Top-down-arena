@@ -576,7 +576,7 @@ namespace Arena
             float y = DrawCedTools(right) + 6f;
             var insp = new Rect(right.x, y, right.width, 112f);
             DrawCedInspector(insp, l);
-            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 62f);
+            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 88f);
             DrawCedLayoutBox(lay, l);
             var note = new Rect(right.x, lay.yMax + 4f, right.width, act1.y - lay.yMax - 8f);
             string text = problems.Count > 0 ? "! " + problems[cedProbFocus % problems.Count].Text : "";

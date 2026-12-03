@@ -406,6 +406,11 @@ namespace Arena
                 Ui.Label(new Rect(row.x + h + 4f, row.y, row.width - h - 50f, h), lay.Name, 10, on ? Color.white : mine ? CrtStyle.Head : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
                 if (marked) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "DELETE", 8, 12f), "DELETE", CrtStyle.Danger, 8);
                 else if (edited) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "EDITED", 8, 12f), "EDITED", CrtStyle.Gold, 8);
+                else if (lay.Tier > 0)  // (a mystery door tier's layout: TIER I / II / III)
+                {
+                    string tt = CedTierNames[Mathf.Clamp(lay.Tier, 0, 3)];
+                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, tt, 8, 12f), tt, CedTierInk(lay.Tier), 8);
+                }
             }
 
             // NEW (a blank template), DUPLICATE (this layout as a template), DELETE (mark a built-in one for deletion, or drop your template)
@@ -786,7 +791,12 @@ namespace Arena
             }
         }
 
-        /// THIS LAYOUT: its name (your templates can be renamed) and the middle chest.
+        static readonly string[] CedTierNames = { "ANY ROOM", "TIER I", "TIER II", "TIER III" };
+
+        /// A mystery door tier's colour (CellLayout.Tier: 0 any, else a MysteryTier + 1): I Ink, II Gold, III Danger.
+        static Color CedTierInk(int tier) => tier == 1 ? CrtStyle.Ink : tier == 2 ? CrtStyle.Gold : tier == 3 ? CrtStyle.Danger : CrtStyle.Muted;
+
+        /// THIS LAYOUT: its name (your templates can be renamed), the middle chest and its mystery door tier.
         void DrawCedLayoutBox(Rect box, CellLayout l)
         {
             DkSub(box);
@@ -810,6 +820,12 @@ namespace Arena
             {
                 CedPush();
                 l.Chest = CedChestChoices[((ci + st) % CedChestChoices.Length + CedChestChoices.Length) % CedChestChoices.Length];
+            }
+            int tierStep = CedStepRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), "TIER", CedTierNames[Mathf.Clamp(l.Tier, 0, 3)], CedTierInk(l.Tier));
+            if (tierStep != 0)
+            {
+                CedPush();
+                l.Tier = ((l.Tier + tierStep) % CedTierNames.Length + CedTierNames.Length) % CedTierNames.Length;  // (a tiered layout: only that tier's mystery rooms take it, CellLayouts.TierPlan)
             }
         }
 

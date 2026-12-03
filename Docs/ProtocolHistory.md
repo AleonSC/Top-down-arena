@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 601: mystery door tiers (Docs/MysteryDoors.md "Tiers"): each door in `Msg.ExpandState` adds `MysteryDoor.Tier` (a `MysteryTier` byte after `Saver`), and each room adds `ExpansionRoom.Tier` (a byte after `Arriving`: the tier + 1, for the tier's cell layouts).
 - 600: arriving rooms (Core/ArrivingRooms.cs): `Msg.ExpandState`'s room list adds `ExpansionRoom.Arriving` (a bool after `OneWay`).
 - 599: audit fixes: the enemy snapshot's flags word uses bit 31 for a hunt map's miniboss (`Enemy.HuntMiniBoss`, guests size it x `HuntMiniBossSize`); `Msg.Spawn`'s flags byte uses bit 128 for `Bullet.Full` (a full Defib shock is drawn x `DefibFullSize` on guests).
 - 598: one offer kind (Docs/CardKinds.md step 3): the player snapshot sends `Player.Offering` (an `OfferKind` byte) instead of the seven offer flags (legendary, mod, milestone, prize, cards, wave, start).

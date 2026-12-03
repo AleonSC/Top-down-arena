@@ -116,6 +116,8 @@ namespace Arena
                     calls.Add("Ch(ChestKind." + Chest(v[0]) + ", " + Call("", new[] { v[1], v[2] }).Substring(1));
                 more.Append(",\n                Chests = ").Append(NewArray(calls));
             }
+            if (Field(f, 10).Length > 0 && Field(f, 10) != "0")
+                more.Append(",\n                Tier = ").Append(f[10]);
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
                 + "                Walls = " + Points(f[1], "W") + ",\n"
                 + "                Sleepers = " + Points(f[2], "P") + ",\n"
@@ -199,7 +201,7 @@ namespace Arena
             foreach (var line in Lines(edits))
             {
                 var f = line.Split('\t');
-                int at = f.Length >= 5 && f.Length <= 10 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
+                int at = f.Length >= 5 && f.Length <= 11 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
                 int end = at < 0 ? -1 : BlockEnd(code, at + "new CellLayout ".Length);
                 if (end >= 0 && code.IndexOf("new CellLayout", at + 1, end - at - 1, StringComparison.Ordinal) >= 0)
                     end = -1;  // (the entry's end ran into the next one: leave the code alone)
