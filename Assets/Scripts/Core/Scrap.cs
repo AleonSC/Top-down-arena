@@ -50,6 +50,7 @@ namespace Arena
         {
             int v = ScrapValue(l);
             p.Vectors += v;
+            p.Run.VectorsGot += v;  // (the wave report, WaveReady.cs)
             BroadcastFx(FxKind.Ring, l.Pos, new Rgba(0.3f, 0.88f, 1f, 0.8f), 34f, 0.4f, Sfx.None);
             DoLog(p.Role + " scrapped " + LootName(l) + " for " + v + " vectors");
         }
@@ -106,6 +107,7 @@ namespace Arena
             {
                 int v = GadgetScrapValue(g);
                 p.Vectors += v;
+                p.Run.VectorsGot += v;
                 BroadcastFx(FxKind.Ring, g.Pos, new Rgba(0.3f, 0.88f, 1f, 0.8f), 30f, 0.4f, Sfx.Pick);
                 DoLog(p.Role + " scrapped a " + GadgetName(g.Kind) + " for " + v + " vectors");
             }

@@ -102,7 +102,10 @@ namespace Arena
             if (gold <= 0)
                 return;
             foreach (var p in Players.Values)
+            {
                 p.Vectors += gold;
+                p.Run.VectorsGot += gold;
+            }
             BroadcastFx(FxKind.Spark, e.Pos, Rgba.Gold, 14f, 0.35f, Sfx.None);
         }
 

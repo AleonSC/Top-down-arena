@@ -688,6 +688,7 @@ namespace Arena
         void OpenChest(Prop c)
         {
             c.Open = true;
+            waveChests++;  // (the wave report, WaveReady.cs)
             c.OpenT = 0f;
             ChestSource src;
             chestSources.TryGetValue(c.Id, out src);

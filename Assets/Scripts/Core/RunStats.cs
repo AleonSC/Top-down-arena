@@ -10,6 +10,7 @@ namespace Arena
         public float DamageDealt, DamageTaken, HealingDone, BiggestHit;
         public float BossDamage;  // host only (Boss Lab)
         public int Kills, EliteKills, BossKills, Downs, Revives, ShotsFired, ShotsHit, AbilitiesUsed;
+        public int VectorsGot;  // host only: vectors earned (not spent or refunded), for the wave report (WaveReady.cs)
 
         public float Accuracy => ShotsFired > 0 ? Math.Min(1f, (float)ShotsHit / ShotsFired) : 0f;
     }

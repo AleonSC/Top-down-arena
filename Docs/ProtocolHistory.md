@@ -5,7 +5,8 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
-- 604: scrapping (Core/Scrap.cs): `Msg.Gadget` adds actions 3 (pick up a floor gadget) and 4 (scrap it), the gadget's id in the V2's X; floor gadgets are no longer taken by walking over them
+- 605: scrapping (Core/Scrap.cs): `Msg.Gadget` adds actions 3 (pick up a floor gadget) and 4 (scrap it), the gadget's id in the V2's X; floor gadgets are no longer taken by walking over them
+- 604: `Msg.WaveSummary` carries each player's elite kills, vectors earned, levels gained, damage dealt by source and top 3 damage-taken sources, the chests opened and the squad's kills by enemy type (the wave report)
 - 603: `Msg.CollectChest` is gone with remote chest collecting (the wave box's Chests tab): the message ids after it move down one
 - 602: Data Gates as lock portals (Core/Challenges.cs): `RoomPhase` gains Locked and Gathering (the byte values move); the snapshot's room block drops `PortalFill` and adds `RoomIn` (a count byte, then one byte per player id).
 - 601: mystery door tiers (Docs/MysteryDoors.md "Tiers"): each door in `Msg.ExpandState` adds `MysteryDoor.Tier` (a `MysteryTier` byte after `Saver`), and each room adds `ExpansionRoom.Tier` (a byte after `Arriving`: the tier + 1, for the tier's cell layouts).

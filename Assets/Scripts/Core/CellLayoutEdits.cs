@@ -14,7 +14,7 @@ namespace Arena
 
     /// Cell layouts edited in the game with the Cell Editor (F1 > LABS > CELL EDITOR). An edit replaces one entry of
     /// `CellLayouts.All` (same index and name, so every plan keeps pointing at it) and lives in CellLayoutEdits.txt, one line
-    /// per edited layout, until Tools/CellEdits/fold.py writes it into CellLayouts.cs. Dev only: every machine in a game needs the
+    /// per edited layout, until the Cell Editor's SAVE in the Unity editor writes it into CellLayouts.cs (`LayoutFold`). Dev only: every machine in a game needs the
     /// same file, as a layout's walls are part of the room.
     public static class CellLayoutEdits
     {
@@ -357,7 +357,7 @@ namespace Arena
             Snapshot();
             var sb = new StringBuilder();
             sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), tier, made (1: one of your cells), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
-            sb.Append("#! Write them into the code with: python3 Tools/CellEdits/fold.py\n");
+            sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
                 if (IsEdited(i))
                     sb.Append(Line(CellLayouts.All[i])).Append('\n');
