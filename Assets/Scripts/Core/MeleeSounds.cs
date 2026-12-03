@@ -9,6 +9,7 @@ namespace Arena
     ///     Enemy shots use it too.
     ///   - Deaths: each type has its own. Several of the same type dying together (within `DeathWindow`) make one sound, the nearest one's.
     ///   - Footsteps: every walker has a step sound; a crowd of one kind makes one step a frame, at the nearest one's volume.
+    ///   - Room fog: an enemy hidden in an unseen room makes no sound (`FogHidesEnemy`), and its yell waits until it's seen.
     ///   - Min gaps in SoundBank still cap how often one cue can play.
     public partial class Game
     {
@@ -23,7 +24,7 @@ namespace Arena
             public V2 Pos, Last;
             public byte Phase;
             public float BiteT, StepT;
-            public bool Seen, Alerted;
+            public bool Seen, Alerted, Hidden;  // Hidden: in room fog last frame (its death is silent too)
         }
 
         readonly Dictionary<int, MeleeVoice> meleeVoices = new Dictionary<int, MeleeVoice>();
@@ -174,7 +175,8 @@ namespace Arena
                 m.Pos = e.Pos;
                 m.BiteT -= dt;
                 m.StepT -= dt;
-                float q = QuietAt(e.Pos);
+                m.Hidden = FogHidesEnemy(e);
+                float q = m.Hidden ? 1f : QuietAt(e.Pos);  // (in an unseen room: silent, RoomFog.cs; owner Dec 3)
                 float qv = e.Type == EnemyType.Thug ? q + (1f - q) * 0.5f : q;  // a Thug is half as loud as a Brute
                 bool moved = e.Pos.FartherThan(m.Last, 0.3f);
                 m.Last = e.Pos;
@@ -243,6 +245,8 @@ namespace Arena
                 if (kv.Value.Seen)
                     continue;
                 goneVoices.Add(kv.Key);
+                if (kv.Value.Hidden)
+                    continue;
                 float q = QuietAt(kv.Value.Pos), best;
                 if (kv.Value.Type == EnemyType.Thug)
                     q += (1f - q) * 0.5f;

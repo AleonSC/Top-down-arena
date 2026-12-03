@@ -43,6 +43,8 @@ namespace Arena
                 return;
             foreach (var e in game.Enemies.Values)
             {
+                if (game.FogHidesEnemy(e))  // (an enemy in an unseen room keeps its name hidden too, RoomFog.cs)
+                    continue;
                 V2 at = ToUi(e.Disp);
                 Ui.Label(new Rect(at.X - 70f, at.Y - e.Radius * UiWorldScale - 20f, 140f, 14f), Defs.ListName(e.Type), 10, CrtStyle.Danger, TextAnchor.MiddleCenter, true);
             }
@@ -82,7 +84,7 @@ namespace Arena
                     typesUp.Add(te.Type);
             foreach (var e in game.Enemies.Values)
             {
-                if (!HasJobMarker(e) || tagChecked.Contains(e.Id))
+                if (!HasJobMarker(e) || tagChecked.Contains(e.Id) || game.FogHidesEnemy(e))
                     continue;
                 tagChecked.Add(e.Id);
                 if (!typesUp.Add(e.Type))
@@ -135,7 +137,7 @@ namespace Arena
             float bestD = 1e9f;
             foreach (var e in game.Enemies.Values)
             {
-                if (e.Hp <= 0f || game.IsSpawning(e) || Game.IsPlanted(e.Type) || e.Type == EnemyType.SpawnPortal || tagUntil.ContainsKey(e.Id))
+                if (e.Hp <= 0f || game.IsSpawning(e) || Game.IsPlanted(e.Type) || e.Type == EnemyType.SpawnPortal || tagUntil.ContainsKey(e.Id) || game.FogHidesEnemy(e))
                     continue;
                 float d;
                 if (!ViewPointerOff(e.Disp, e.Radius, out d))  // (a camera view: the body standing under the pointer, Views/ViewMode.cs)

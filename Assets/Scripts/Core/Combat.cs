@@ -323,7 +323,7 @@ namespace Arena
             Bullets[id] = b;
             if (owner == MyId && owner != 0 && kind != Defs.GrenadeShot && kind != Defs.MedkitShot)
                 NoteShot(b);
-            if (owner == 0 && kind != Defs.BottleShot)  // (a bottle has its own whoosh, RiotBrains.cs)
+            if (owner == 0 && kind != Defs.BottleShot && !FogHides(pos))  // (unheard from an unseen room, RoomFog.cs); (a bottle has its own whoosh, RiotBrains.cs)
                 Sounds.Add(new SoundCue { Sfx = Sfx.EnemyShot, Quiet = QuietAt(pos) });  // quieter from across the arena (MeleeSounds.cs)
             else
             {

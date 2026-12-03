@@ -1990,7 +1990,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   way you aim, 9 tiles long, plus a 2.5 tile circle round you; walls and fins stop it, so you can look in through a doorway. Cover
   (crates, pillars, a cell layout's walls) **hides what's behind it**, but you still explore the floor over it. Everything
   the cone sweeps over is **explored for good** for the whole team (it stays dimly lit and lightens the room on the maps), but awake enemies
-  and orbs in an unseen room show only while somebody's cone or circle is on them. Things that never move (room traps, vector pickups, sleeping groups) **stay shown once the ground under them is explored**, even if the room isn't fully clear. Once about 85% of a room is explored the
+  and orbs in an unseen room show only while somebody's cone or circle is on them. A hidden enemy gives nothing away: no name label, no hover name or tag, and **no sound** (steps, yells, shots or its death) until it's seen. Things that never move (room traps, vector pickups, sleeping groups) **stay shown once the ground under them is explored**, even if the room isn't fully clear. Once about 85% of a room is explored the
   whole room is seen (a gold scan line lifts the rest of the veil). A sleeping group wakes when a player sees it from within 6 tiles
   (in a mystery room only once its reveal has played and its enemies have warped in). Hidden enemies show as **blobs of light**:
   one per enemy type in each unseen room, in that type's own fog colour (fixed per type, used only in the fog), bigger the more
