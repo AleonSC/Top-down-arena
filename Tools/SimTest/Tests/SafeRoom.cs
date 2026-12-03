@@ -90,6 +90,8 @@ static partial class Program
         var taken = kits[0];
         ally.Gadget = GadgetId.None;
         step(0.2f, inside, taken.Pos);
+        typeof(Game).GetMethod("HostFloorGadget", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { ally, taken.Id, false });  // (the Interact key, Core/Scrap.cs)
+        step(0.2f, inside, taken.Pos);
         Check(!g.Gadgets.ContainsKey(taken.Id), "a Medkit can be picked up");
         float fullCd = g.Cooldown(me, Upgrades.UltSlot);
         Check(me.Slots[Upgrades.UltSlot].Charges == 0 && Math.Abs(me.Slots[Upgrades.UltSlot].Timer - fullCd) < 0.01f, "its cooldown waits while it is up");

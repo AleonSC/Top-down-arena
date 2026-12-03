@@ -5,7 +5,7 @@ using Arena;
 
 // Tactical Vest (TacticalVest.cs), the DPS Soldier's 4th choice: the table (20 s), the pick reaching the match, a press popping
 // 3 distinct gadgets from the vest's pool onto a 50-90 px ring round you (flying out first, yours alone, not caught leaving you),
-// walking over one taking it as a real gadget (hand, then bag), a full hand and bag leaving them on the floor, the rest fizzling
+// the Interact key taking it as a real gadget (hand, then bag), a full hand and bag leaving them on the floor, the rest fizzling
 // after 12 s (replicated, client included), and mastery (4 gadgets that never fizzle).
 static partial class Program
 {
@@ -78,11 +78,14 @@ static partial class Program
         Check(g.Gadgets.ContainsKey(drops[2].Id) && friend.Gadget == GadgetId.None, "a teammate walking over one leaves it (it's yours)");
         friendAt = new V2(1400f, 900f);
 
-        // Walking over one takes it as a real gadget: into the hand, then the bag; it never fizzles once carried.
+        // The Interact key takes it as a real gadget: into the hand, then the bag; it never fizzles once carried.
         mePos = drops[0].Pos; step(0.2f);
+        Check(me.Gadget == GadgetId.None && g.Gadgets.ContainsKey(drops[0].Id), "standing on one doesn't take it (Core/Scrap.cs): the Interact key does");
+        g.PickUpGadget(); step(dt);
         Check(me.Gadget == drops[0].Kind && me.GadgetUses == Game.GadgetUses(drops[0].Kind) && !g.Gadgets.ContainsKey(drops[0].Id),
-            "walking over one puts it in your hand with its full uses");
+            "the Interact key puts it in your hand with its full uses");
         mePos = drops[1].Pos; step(0.2f);
+        g.PickUpGadget(); step(dt);
         Check(me.BagKind.Contains(drops[1].Kind) && !g.Gadgets.ContainsKey(drops[1].Id), "a second goes in the bag");
 
         // The third fizzles after 12 s on the floor, on the client too.
@@ -109,7 +112,8 @@ static partial class Program
         g.Gadgets.Clear();
         drops = cast(); step(Game.GadgetFlyTime + 0.1f);
         mePos = drops[0].Pos; step(0.3f);
-        Check(g.Gadgets.ContainsKey(drops[0].Id), "with a full hand and bag, walking over one leaves it");
+        g.PickUpGadget(); step(dt);
+        Check(g.Gadgets.ContainsKey(drops[0].Id), "with a full hand and bag, the Interact key leaves it");
 
         // Mastered: four gadgets that stay until grabbed.
         clearHands(); g.Gadgets.Clear(); mePos = home; step(dt);

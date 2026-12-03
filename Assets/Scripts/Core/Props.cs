@@ -65,7 +65,7 @@ namespace Arena
     /// the team (Kit: Item is GenericChest's KitItem code). New values go at the end.
     public enum LootKind : byte { Upgrade, Build, Card, Relic, Kit }
 
-    /// A chest's item for one player. Everyone's game has every item, but only its owner's draws it. Its owner takes it or throws it away.
+    /// A chest's item for one player. Everyone's game has every item, but only its owner's draws it. Its owner takes it or scraps it (Scrap.cs).
     public class Loot
     {
         public int Id, Owner, Upgrade;
@@ -926,13 +926,13 @@ namespace Arena
             }
         }
 
-        /// The local player takes (or throws away) the item they're standing on.
+        /// The local player takes (or scraps for vectors, Scrap.cs) the item they're standing on.
         public void ResolveLoot(bool take)
         {
             var l = MyLootInReach;
             if (l == null)
                 return;
-            Sounds.Add(take ? Sfx.Pick : Sfx.Hit);
+            Sounds.Add(take ? Sfx.Pick : Sfx.Pickup);
             if (IsHost)
             {
                 HostLoot(MyId, l.Id, take);
@@ -966,10 +966,7 @@ namespace Arena
             if (take && TakeLoot(p, l))
                 BroadcastFx(FxKind.Ring, p.Pos, LootInk(l), 60f, 0.5f, Sfx.None);
             else
-            {
-                BroadcastFx(FxKind.Ring, l.Pos, new Rgba(0.6f, 0.6f, 0.65f, 0.6f), 26f, 0.3f, Sfx.None);
-                DoLog(p.Role + " discarded " + LootName(l) + " from a chest");
-            }
+                ScrapLoot(p, l);  // the Discard key, or one that no longer fits: vectors (Scrap.cs)
             SendSnapshot();
         }
 

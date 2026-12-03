@@ -2,9 +2,9 @@ using System;
 using System.Linq;
 using Arena;
 
-// Gadgets (Core/Gadgets.cs): the Magnet lies on the floor, a player walks over it, switches it on (every coin on the map flies to
+// Gadgets (Core/Gadgets.cs): the Magnet lies on the floor, a player picks it up with the Interact key, switches it on (every coin on the map flies to
 // them), throws it to a teammate who catches it with the time it had left, switches it on over the network until it's used up;
-// going down drops it. The bag, the Lodestone's uses, the Energy Drink, the Shield Generator, the Medkit and the throwables.
+// going down drops it. Scrapping a floor gadget and a chest card for vectors (Core/Scrap.cs). The bag, the Lodestone's uses, the Energy Drink, the Shield Generator, the Medkit and the throwables.
 static partial class Program
 {
     static void GadgetTest(float dt)
@@ -33,8 +33,11 @@ static partial class Program
         Check(cg.Gadgets.Count == 1 && cg.Gadgets.Values.First().Kind == GadgetId.Magnet && g.Players[1].Gadget == GadgetId.None, "a Magnet on the floor shows on both screens and nobody holds it yet");
         a = new V2(500f, 640f);
         Run(s, dt, 0.4f, null, () => { Quiet(); Put(); });
+        Check(g.Gadgets.Count == 1 && g.Players[1].Gadget == GadgetId.None && g.MyGadgetInReach == mag, "walking over it doesn't pick it up (Core/Scrap.cs): it waits for the Interact key");
+        g.PickUpGadget();
+        Run(s, dt, 0.4f, null, () => { Quiet(); Put(); });
         Check(g.Gadgets.Count == 0 && cg.Gadgets.Count == 0 && g.Players[1].Gadget == GadgetId.Magnet && cg.Players[1].Gadget == GadgetId.Magnet && !g.Players[1].GadgetOn,
-            "walking over it picks it up (both screens), switched off");
+            "the Interact key picks it up (both screens), switched off");
 
         // Switched on: coins far out of the 90 px reach fly in.
         g.Players[1].Vectors = 0;
@@ -303,8 +306,37 @@ static partial class Program
             && cgd.To.DistanceTo(a) >= Game.ChestBurstMin - 1f && cgd.To.DistanceTo(a) <= Game.ChestBurstMin + Game.ChestBurstSpread + 1f, "a Gadget chest's gadget bursts out onto the floor by it, anyone's");
         Run(s, dt, Game.ChestDropHold - 0.2f, null, () => { Quiet(); foreach (var q in g.Players.Values) q.Pos = cgd.Pos; });
         Check(g.Gadgets.ContainsKey(cgd.Id) && g.Players.Values.All(q => q.Gadget == GadgetId.None), "it lies on the floor a moment, even under someone's feet");
-        Run(s, dt, 0.6f, null, () => { Quiet(); foreach (var q in g.Players.Values) q.Pos = cgd.Pos; });
-        Check(!g.Gadgets.ContainsKey(cgd.Id) && g.Players.Values.Any(q => q.Gadget == cgd.Kind), "then whoever stands on it picks it up");
+        Run(s, dt, 0.6f, null, () => { Quiet(); foreach (var q in g.Players.Values) q.Pos = cgd.Pos; cg.Players[2].Pos = cg.Players[2].Disp = cgd.Pos; });
+        Check(g.Gadgets.ContainsKey(cgd.Id) && g.Players.Values.All(q => q.Gadget == GadgetId.None), "landed, standing on it still doesn't pick it up");
+        cg.PickUpGadget();
+        Run(s, dt, 0.4f, null, () => { Quiet(); foreach (var q in g.Players.Values) q.Pos = cgd.Pos; cg.Players[2].Pos = cgd.Pos; });
+        Check(!g.Gadgets.ContainsKey(cgd.Id) && g.Players[2].Gadget == cgd.Kind && cg.Players[2].Gadget == cgd.Kind, "a client picks it up with the Interact key (Msg.Gadget 3)");
+
+        // Scrapping (Core/Scrap.cs): a floor gadget or a chest item broken down for vectors.
+        g.Players[2].Gadget = GadgetId.None;
+        var junk = g.SpawnGadget(GadgetId.Grenade, cgd.Pos, 0f);
+        int full = g.GadgetScrapValue(junk);
+        junk.Uses = 1;
+        int part = g.GadgetScrapValue(junk);
+        Check(full >= Game.GadgetScrapBase && part < full && part >= full / 2, "a gadget scraps for " + full + " vectors full, " + part + " with one charge of three left");
+        junk.Uses = Game.ThrowUses;
+        Run(s, dt, 0.3f, null, () => { Quiet(); cg.Players[2].Pos = cgd.Pos; g.Players[2].Pos = cgd.Pos; });
+        int v0 = g.Players[2].Vectors;
+        cg.ScrapGadget();
+        Run(s, dt, 0.4f, null, () => { Quiet(); cg.Players[2].Pos = cgd.Pos; g.Players[2].Pos = cgd.Pos; });
+        Check(!g.Gadgets.ContainsKey(junk.Id) && !cg.Gadgets.ContainsKey(junk.Id) && g.Players[2].Vectors == v0 + full && cg.Players[2].Vectors == v0 + full && g.Players[2].Gadget == GadgetId.None,
+            "a client scraps a floor gadget (Msg.Gadget 4): gone, +" + full + " vectors, nothing in hand");
+        int up = Array.FindIndex(Upgrades.All, u => u.Rarity == Rarity.Rare);
+        g.Loots[900] = new Loot { Id = 900, Owner = 2, Kind = LootKind.Upgrade, Upgrade = up, Pos = cgd.Pos };
+        int taken0 = g.Players[2].Taken.Count;
+        Run(s, dt, 0.4f, null, () => { Quiet(); cg.Players[2].Pos = cgd.Pos; g.Players[2].Pos = cgd.Pos; });
+        int cardScrap = g.ScrapValue(g.Loots[900]);
+        Check(cardScrap == g.SellPrice(up) && cg.MyLootInReach != null, "a rare chest card scraps for its sell price (" + cardScrap + ")");
+        v0 = g.Players[2].Vectors;
+        cg.ResolveLoot(false);
+        Run(s, dt, 0.4f, null, () => { Quiet(); cg.Players[2].Pos = cgd.Pos; g.Players[2].Pos = cgd.Pos; });
+        Check(!g.Loots.ContainsKey(900) && g.Players[2].Vectors == v0 + cardScrap && cg.Players[2].Vectors == v0 + cardScrap && g.Players[2].Taken.Count == taken0,
+            "the Discard key scraps a chest card for vectors (both screens), the card not taken");
 
         // The F1 dock's Spawn-a-gadget-or-relic sheet (Core/DevTools.cs): a full gadget at the player's feet as their own copy; a relic straight into the slot.
         g.Gadgets.Clear();

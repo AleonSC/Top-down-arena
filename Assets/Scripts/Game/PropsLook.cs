@@ -562,7 +562,7 @@ namespace Arena
 
         // --- The HUD: your item's card, and what the wave is waiting for ---------------------------------
 
-        /// Standing on your chest item: its card, with G to take it and B to discard it. Otherwise a line saying
+        /// Standing on your chest item: its card, with F to take it and B to scrap it for vectors. Otherwise a line saying
         /// what's left to do (open the chest, fetch your item, or wait for a teammate's).
         void DrawTreasureHud(Player me)
         {
@@ -581,7 +581,7 @@ namespace Arena
             bool holding = game.Enemies.Count == 0 && game.Remaining == 0;
             string hint = null;
             if (game.MyLoot != null)
-                hint = holding ? "The wave waits: walk onto your chest item to take it or discard it" : "Your chest item is waiting for you";
+                hint = holding ? "The wave waits: walk onto your chest item to take it or scrap it" : "Your chest item is waiting for you";
             else if (holding)
             {
                 foreach (var p in game.Props.Values)
@@ -695,8 +695,8 @@ namespace Arena
             var drop = new Rect(r.x + r.width / 2f + 6f, r.yMax - 36f, r.width / 2f - 22f, 26f);
             Ui.Pill(take, rc.WithAlpha(0.85f));
             Ui.Label(take, Keybinds.KeyName(Keybinds.Get(KeyAction.Interact)).ToUpperInvariant() + "   TAKE", 12, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
-            Ui.Pill(drop, new Color(1f, 1f, 1f, 0.1f));
-            Ui.Label(drop, Keybinds.KeyName(Keybinds.Get(KeyAction.DiscardItem)).ToUpperInvariant() + "   DISCARD", 12, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter, true);
+            Ui.Pill(drop, new Color(0.3f, 0.88f, 1f, 0.14f));
+            Ui.Label(drop, Keybinds.KeyName(Keybinds.Get(KeyAction.DiscardItem)).ToUpperInvariant() + "   SCRAP +" + game.ScrapValue(l), 12, ScrapInk, TextAnchor.MiddleCenter, true);
         }
     }
 }
