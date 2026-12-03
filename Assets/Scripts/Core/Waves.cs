@@ -127,6 +127,7 @@ namespace Arena
                             CloseShop();  // the room shops close as the wave starts (gold and shelf are kept)
                         CloseBossGate();  // BossGate.cs
                         ResolveBuildRound();  // the building round closes as the wave starts: the winning room is built (ExpansionGame.cs)
+                        OpenArrivingRooms(BossStartsNext);  // the rooms placed this break burst open, their sleepers pour out (ArrivingRooms.cs)
                         SweepFloorLoot();  // each player's own coins, vector pickups and chest cards left lying about go to them (Coins.cs)
                         SaveRun();  // everyone has picked: the save slot holds the run from here (RunSaves.cs)
                         // The wave start's grants come after the save: a continued or retried run replays this wave start, so a

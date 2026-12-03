@@ -57,6 +57,7 @@ namespace Arena
         public bool Unseen;     // room fog (RoomFog.cs): nobody has walked in yet, so it is dark on the maps and what's inside is hidden
         public byte Mini;       // a mini-boss room's foe (an EnemyType, FactionMinis.cs): its boss cycle's faction's; 0: unset (an old save: the current one's)
         public bool OneWay;     // built from a One-way piece card (PieceMods.cs): all its doors but one let you through one way only (OneWayDoors.cs)
+        public bool Arriving;   // a piece placed in this break (ArrivingRooms.cs): walled shut until the next wave starts, then it bursts open
         public byte Piece;        // a drawn outline's piece (Expansion.PieceBase + n; an old save's 1 or 2: a retired bent hallway's leg): it opens full width onto its Parent (Expansion.Outline)
         public int X1 => X + W;
         public int Y1 => Y + H;
@@ -568,7 +569,9 @@ namespace Arena
             if (!WallSpot(w, a, out ia, out why) || !WallSpot(w, b, out ib, out why))
                 return false;
             V2 ma = a + ia * WorldPortal.MouthIn, mb = b + ib * WorldPortal.MouthIn;
-            if (OpenArea(w, ma, 0f) == OpenArea(w, mb, 0f)) { why = "The two ends must be in different rooms"; return false; }
+            int aa = OpenArea(w, ma, 0f), ab = OpenArea(w, mb, 0f);
+            if (aa == ab) { why = "The two ends must be in different rooms"; return false; }
+            if (aa >= 0 && w.Areas[aa].Arriving || ab >= 0 && w.Areas[ab].Arriving) { why = "That room is sealed till the wave starts"; return false; }
             foreach (var pt in w.Portals)
                 foreach (var e in new[] { pt.A, pt.B })
                     if (e.CloserThan(a, LinkClear) || e.CloserThan(b, LinkClear)) { why = "Too near another portal"; return false; }
@@ -1215,6 +1218,10 @@ namespace Arena
                         }
             DropSecondGridDoors(doors);
             MarkOneWayDoors(rooms, group, doors);  // a One-way piece's doors (OneWayDoors.cs)
+            var arrivals = SplitArrivals(rooms, doors, areas);  // an arriving piece's doors stay walled till the wave (ArrivingRooms.cs)
+            var allDoors = arrivals.Count == 0 ? doors : new List<RoomDoor>(doors);  // (cover and fins leave room for them now, so nothing moves when they open)
+            if (arrivals.Count > 0)
+                allDoors.AddRange(arrivals);
             for (int a = 1; a < n; a++)  // a floating room with no door is sealed
                 if (areas[a].Floating)
                 {
@@ -1232,7 +1239,7 @@ namespace Arena
             for (int a = 1; a < n; a++)
             {
                 var doorSpots = new List<V2>();
-                foreach (var d in doors)
+                foreach (var d in allDoors)
                     if (d.Joins(a))
                         doorSpots.Add(d.Pos);
                 var cr = rooms[a - 1];
@@ -1254,7 +1261,7 @@ namespace Arena
                 core = CoreLayoutId.None;
             for (int a = 1; a < n; a++)  // a built room's side walls: out from its outer walls, a design rolled per room
                 if (FinStyle >= 0 && !rooms[a - 1].Floating && !(gridRun && CellLayouts.OnLattice(rooms[a - 1])) && rooms[a - 1].Surprise != 1 + (int)SurpriseShape.Stash)  // (a Stash is too small for fins: its cover stays)
-                    AddFins(spans, cover, rooms, group, a, doors, nodes);
+                    AddFins(spans, cover, rooms, group, a, allDoors, nodes);
             V2[] spots = null;
             if (nodes != null && nodes.Count > 0)  // no cover on a node: it is a fixture of its room (a claimed chest or relic stands in its room's middle)
             {
@@ -1275,7 +1282,7 @@ namespace Arena
             var built = new World
             {
                 Name = "Expanding",
-                Areas = areas, Doors = doors.ToArray(), Portals = new WorldPortal[0], Spans = spans.ToArray(), Cover = cover.ToArray(), Pits = pits.ToArray(), NodeSpots = spots,
+                Areas = areas, Doors = doors.ToArray(), Arrivals = arrivals.ToArray(), Portals = new WorldPortal[0], Spans = spans.ToArray(), Cover = cover.ToArray(), Pits = pits.ToArray(), NodeSpots = spots,
                 Min = new V2(minX, minY), Max = new V2(maxX, maxY),
                 Hub = 0, Core = core,
             };

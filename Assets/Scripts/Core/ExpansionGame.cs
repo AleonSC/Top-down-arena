@@ -811,6 +811,7 @@ namespace Arena
                 w.Write(r.Mini);
                 w.Write(r.Unseen);
                 w.Write(r.OneWay);
+                w.Write(r.Arriving);
             }
         }
 
@@ -832,6 +833,7 @@ namespace Arena
                 room.Mini = r.ReadByte();
                 room.Unseen = r.ReadBoolean();
                 room.OneWay = r.ReadBoolean();
+                room.Arriving = r.ReadBoolean();
                 list.Add(room);
             }
             return list;
@@ -906,6 +908,11 @@ namespace Arena
                     }
             if (changed && !claimsOnly)
             {
+                bool opening = false;  // (the arriving rooms opening as the wave starts: ArrivingRooms.cs)
+                for (int i = 0; i < rooms.Count && i < Expanded.Count; i++)
+                    opening |= Expanded[i].Arriving && !rooms[i].Arriving;
+                if (opening)
+                    NoteArrivalsOpened(expWorld);
                 int before = SurpriseCount(Expanded), oldCount = Expanded.Count;
                 bool eventOn = EventMark.HasValue;  // (the gold breach was up when the room came)
                 if (BreachesOn)
