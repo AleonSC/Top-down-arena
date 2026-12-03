@@ -1,10 +1,27 @@
 # Cell Designer speed-ups
 
-Status: **planned** (Dec 3, 2026; owner picked all four ideas the same day). Nothing built yet. Builds on the Cell Editor
+Status: **planned** (Dec 3, 2026; owner picked all four drawing speed-ups, then hand-made rooms and the room mockup, the
+same day). Nothing built yet. Mockup: `Docs/Mockups/room-designer.html` (+ `.png`; approximate HTML, not the real draw code). Builds on the Cell Editor
 (`Game/CellEditorUi.cs`, `Game/CellEditorPanels.cs`, `Core/CellLayoutEdits.cs`) and its problem check
 (`CellLayoutEdits.ProblemsAt`). Goal: turn out new cell layouts fast instead of drawing each wall by hand.
 
-## Decisions
+## Hand-made rooms (owner Dec 3)
+
+- **Cells stay the design pieces.** A **room** is new data: a piece shape (Mono … TetL) plus which cells go in its slots.
+- **The old roll stays** and is phased out slowly: each shape has a **YOURS %** slider (0-100). When a shape rolls, that
+  share of the time it's one of your LIVE rooms (by room weight), else the old roll. No rooms for a shape = the old roll.
+  The editor shows each shape's share and how much of a run is hand-made.
+- **Two ways a room rolls**, picked per room (ROLL BY):
+  - **SLOTS**: each slot rolls on its own from its pool (cells with a weight and a turn: ANY or a set one).
+  - **SETS**: the room keeps whole sets of cells, e.g. `[ . ] [ . ] [ / ]` or `[ . ] [ , ] [ 0 ]`, and one set rolls by
+    weight, so cells that belong together stay together.
+- **TURNS per room**: AS DRAWN, or TURN + MIRROR (the room may come out turned or mirrored, like the old roll).
+- **DRAFT / LIVE** per room: a draft is saved but never rolls. A cell can be set **IN THE ROLL: NO** so it only appears in
+  your rooms. The CELLS tab lists where each cell is used and filters UNUSED / RNG ONLY / MINE.
+- The ROOMS tab replaces ROOM VIEW (ROLL, a strip of next rolls, TEST).
+- **Grid Core editor gets half walls**: the THICK 50 / THIN 25 wall option the Cell Editor has.
+
+## Drawing speed-ups: decisions
 
 - **All four speed-ups**, built one step at a time: symmetry painting, ROLL / REMIX, select + copy/paste + stamps,
   batch text + contact sheet.
@@ -16,7 +33,18 @@ Status: **planned** (Dec 3, 2026; owner picked all four ideas the same day). Not
 - Everything stays on the existing grid: walls snap 10 (min 20), set traps and plates on whole floor squares.
 - No wire change: layouts are already data in `CellLayouts.cs`; no protocol bump expected.
 
-## Steps
+## Steps: hand-made rooms
+
+R1. **Rooms in data and the roll** (Core, no Unity): `RoomDesign` (shape, mode SLOTS/SETS, slot pools or sets, weight,
+    turns, status), `RoomDesigns` per shape with the YOURS % share, the roll in `CellLayouts.Plans` (seeded as today, so
+    no wire data), `RoomDesignEdits.txt` folded into code like cells; cell IN THE ROLL flag. Suite `roomdesigns`.
+R2. **ROOMS tab, SLOTS mode**: shapes list with shares, rooms list (NEW / DUPLICATE / DELETE), the room canvas, a slot's
+    pool (cell, weight, turn), THIS ROOM (weight, chest, turns, status), the YOURS % slider, ROLL + next rolls, TEST.
+R3. **SETS mode**: the sets list (cells per slot, weight), pick a slot's cell, + NEW SET, Ctrl+D.
+R4. **CELLS tab extras**: USED IN, IN THE ROLL, the UNUSED / RNG ONLY / MINE filters, the hand-made share in the header.
+R5. **Grid Core half walls**: THICK 50 / THIN 25 in the core editor's tool options, as in the Cell Editor.
+
+## Steps: drawing speed-ups
 
 1. **Symmetry painting.** A SYMMETRY chip row above the canvas: OFF, X, Y, X+Y (4-way), TURN (4-way rotational). While
    on, every place, drag, move and erase is copied to its mirror spots live (a dashed guide line or cross on the canvas;
