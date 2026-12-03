@@ -37,7 +37,8 @@ namespace Arena
         struct CedTile { public CellTool Tool; public string Name; public KeyCode Key; public Color Ink; }
         static CedTile Tile(CellTool t, string n, KeyCode k, Color c) => new CedTile { Tool = t, Name = n, Key = k, Ink = c };
         static readonly CedTile[] CedBuildTiles = { Tile(CellTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold), Tile(CellTool.Pit, "PIT", KeyCode.Alpha2, CrtStyle.Neutral),
-            Tile(CellTool.RoundPit, "ROUND PIT", KeyCode.Alpha3, CrtStyle.Neutral), Tile(CellTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral) };
+            Tile(CellTool.RoundPit, "ROUND PIT", KeyCode.Alpha3, CrtStyle.Neutral), Tile(CellTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral),
+            Tile(CellTool.Stamp, "STAMP", KeyCode.B, CrtStyle.Neutral) };
         static readonly CedTile[] CedSlotTiles = { Tile(CellTool.Sleeper, "SLEEPER", KeyCode.Alpha4, CrtStyle.Head), Tile(CellTool.Trap, "TRAP SLOT", KeyCode.Alpha5, CrtStyle.Head),
             Tile(CellTool.WallTrap, "WALL SLOT", KeyCode.Alpha6, CrtStyle.Head), Tile(CellTool.Loot, "LOOT", KeyCode.Alpha7, CrtStyle.Head) };
         static readonly CedTile[] CedSetTiles = { Tile(CellTool.Spikes, "SPIKES", KeyCode.Q, CrtStyle.TrapRed), Tile(CellTool.Slow, "SLOW", KeyCode.W, CrtStyle.TrapViolet),
@@ -51,6 +52,7 @@ namespace Arena
         {
             cedDragging = false; cedMoveSet = -1; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
             cedLasering = false; cedRounding = false; cedObjMove = -1;
+            cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false;  // (CellEditorSpeed.cs)
             cedSelKind = CedThing.None; cedSelIdx = -1;
             cedRevertOpen = false;
             cedNumId = "";
@@ -285,6 +287,7 @@ namespace Arena
                 return;
             bool ctrl = e.control || e.command;
             var k = e.keyCode;
+            if (CedSpeedKeys(l, e)) { e.Use(); return; }  // (picks, copy / paste, stamps: CellEditorSpeed.cs)
             if (ctrl && k == KeyCode.Z) { if (e.shift) CedRedoStep(); else CedUndo(); e.Use(); return; }
             if (ctrl && k == KeyCode.Y) { CedRedoStep(); e.Use(); return; }
             if (ctrl && k == KeyCode.S) { CedSave(); e.Use(); return; }
@@ -335,7 +338,7 @@ namespace Arena
             cedSearch = DkField(search, cedSearch, 30, 11);
             if (cedSearch.Length == 0)
                 Ui.Label(new Rect(search.x + 8f, search.y, search.width - 8f, search.height), "Search layouts...", 11, CrtStyle.Muted, TextAnchor.MiddleLeft);
-            var keys = DkStack.Cells(new Rect(area.x, area.yMax - 24f, area.width, 24f), 3, 4f);
+            var keys = DkStack.Cells(new Rect(area.x, area.yMax - 24f, area.width, 24f), 4, 4f);
             var chips = new Rect[4];
             chips[0] = new Rect(area.x, search.yMax + 3f, 30f, 16f);
             var rest3 = DkStack.Cells(new Rect(chips[0].xMax + 2f, chips[0].y, area.xMax - chips[0].xMax - 2f, 16f), 3, 2f);
@@ -447,6 +450,9 @@ namespace Arena
                 }
             }
 
+            if (DkTintKey(keys[3], "IMPORT", CrtStyle.Head, false, 10))
+                CedImportDrafts();  // (Docs/CellDrafts/*.txt: CellEditorSpeed.cs)
+
             // NEW (a blank template), DUPLICATE (this layout as a template), DELETE (mark a built-in one for deletion, or drop your template)
             if (DkTintKey(keys[0], "NEW", CrtStyle.Head, false, 10))
             {
@@ -499,6 +505,9 @@ namespace Arena
                     Ui.Fill(B(-7f, -7f, 14f, 14f), Color.black); CrtKit.Frame(B(-7f, -7f, 14f, 14f), 1f, CrtStyle.Ink.WithAlpha(0.6f)); break;
                 case CellTool.RoundPit:
                     Ui.Dot(B(-7f, -7f, 14f, 14f), Color.black); Ui.Dot(B(-7f, -7f, 14f, 14f), CrtStyle.Ink.WithAlpha(0.6f), true); break;
+                case CellTool.Stamp:
+                    Ui.Fill(B(-8f, -6f, 6f, 6f), CrtStyle.Ink.WithAlpha(0.55f)); Ui.Fill(B(2f, -6f, 6f, 6f), CrtStyle.Ink.WithAlpha(0.55f));
+                    Ui.Fill(B(-8f, 2f, 16f, 5f), CrtStyle.Ink.WithAlpha(0.55f)); CrtKit.Frame(B(-10f, -8f, 20f, 17f), 1f, CrtStyle.Head); break;
                 case CellTool.Select:
                     CrtKit.Dashed(B(-8f, -6f, 16f, 12f), 1f, c); Ui.Fill(B(4f, 2f, 5f, 5f), c); break;
                 case CellTool.Sleeper:
@@ -556,7 +565,7 @@ namespace Arena
         {
             float y = col.y;
             CedSection(new Rect(col.x, y, col.width, 12f), "BUILD");
-            y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedBuildTiles, 0, 4) + 4f;
+            y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedBuildTiles, 0, 5) + 4f;
             CedSection(new Rect(col.x, y, col.width, 12f), "ROLLED SLOTS", "the game rolls what goes here");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSlotTiles, 0, 4) + 4f;
             CedSection(new Rect(col.x, y, col.width, 12f), "SET", "exactly this, no roll");
@@ -675,6 +684,8 @@ namespace Arena
             const float rh = 20f, gap = 3f;
             Func<int, Rect> Row = i => new Rect(inner.x, inner.y + 16f + i * (rh + gap), inner.width, rh);
             const int C = CellLayouts.Cell;
+            if (cedSelKind == CedThing.None && DrawCedSpeedOptions(inner, Row, l))
+                return;
             if (cedSelKind == CedThing.None)
             {
                 CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "TOOL OPTIONS", "nothing selected");
@@ -943,7 +954,7 @@ namespace Arena
             var my = new Rect(mx.xMax + 4f, bar.y, 76f, bar.height);
             if (DkTintKey(mx, "MIRROR X", CrtStyle.Gold, cedMirrorX, 10)) cedMirrorX = !cedMirrorX;
             if (DkTintKey(my, "MIRROR Y", CrtStyle.Gold, cedMirrorY, 10)) cedMirrorY = !cedMirrorY;
-            var pr = new Rect(my.xMax + 8f, bar.y, bar.xMax - my.xMax - 8f, bar.height);
+            var pr = DrawCedGenKeys(new Rect(my.xMax + 8f, bar.y, bar.xMax - my.xMax - 8f, bar.height), l);
             if (problems.Count == 0)
                 Ui.Label(pr, "NO PROBLEMS", 9, CrtStyle.Head.WithAlpha(0.7f), TextAnchor.MiddleRight, true);
             else

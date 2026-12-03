@@ -727,8 +727,28 @@ static partial class Shot {
         var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
         typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
       }
+      if (Environment.GetEnvironmentVariable("CEDROLL") != null)  // a ROLL (CEDROLL=<seed>[,density,roomlike 0/1,pits 0/1]) in place of the layout
+      {
+        var a = (Environment.GetEnvironmentVariable("CEDROLL") + ",1,0,1").Split(',');
+        var lay = CellGen.Roll(int.Parse(a[0]), int.Parse(a[1]), a[2] == "1", a[3] == "1"); lay.Name = CellLayouts.All[ci].Name;
+        var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
+        typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
+      }
+      if (Environment.GetEnvironmentVariable("CEDBOX") != null)  // a SELECT pick (CEDBOX=x0,y0,x1,y1[;...])
+      {
+        var boxes = (System.Collections.Generic.List<int[]>)typeof(ArenaApp).GetField("cedBoxes", f2).GetValue(app);
+        foreach (var bx in Environment.GetEnvironmentVariable("CEDBOX").Split(';')) boxes.Add(Array.ConvertAll(bx.Split(','), int.Parse));
+      }
+      if (Environment.GetEnvironmentVariable("CEDSTAMP") != null) typeof(ArenaApp).GetField("cedStamp", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDSTAMP")));
       Event.current.type = EventType.Repaint; set("glMaterial", new Material(null));
       typeof(ArenaApp).GetMethod("DrawCellEditor", f2).Invoke(app, null);
+    }
+    else if (mode == "drafts")  // a contact sheet of cell drafts (DRAFTS=<a Docs/CellDrafts file>; Tools/CellEdits/sheet.sh)
+    {
+      var cells = CellGen.ParseDrafts(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("DRAFTS")));
+      Event.current.type = EventType.Repaint; set("glMaterial", new Material(null));
+      Ui.Fill(new Rect(0f, 0f, Screen.width, Screen.height), CrtStyle.Bg);
+      typeof(ArenaApp).GetMethod("DrawCedSheet", f2).Invoke(app, new object[] { new Rect(16f, 12f, Screen.width - 32f, Screen.height - 24f), cells });
     }
     else if (mode == "tab")
     {

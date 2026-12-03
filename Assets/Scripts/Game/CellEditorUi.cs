@@ -12,7 +12,7 @@ namespace Arena
     /// clicks one in (shown in the wall it goes into): a layout with set traps (`CellLayout.SetTraps`) gets exactly those, no roll.
     public partial class ArenaApp
     {
-        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Select, Spikes, Slow, Turret, Laser, Pit, RoundPit, Chest, Enemy }  // (the tiles: CellEditorPanels.cs)
+        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Select, Spikes, Slow, Turret, Laser, Pit, RoundPit, Chest, Enemy, Stamp }  // (the tiles: CellEditorPanels.cs)
 
         /// The LASER tool's motions (`CellLayout.LaserStill` / `LaserSweep` / `LaserSpin`, amount): for a new laser and the one last clicked.
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -453,7 +453,7 @@ namespace Arena
         void DrawCellEditor()
         {
             var panel = DevPanel;
-            string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+S save  ·  tool keys on the tiles"
+            string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+C / V copy, paste  ·  Ctrl+S save"
                 : cedTab == 1 ? "Hand-made rooms per shape: click a slot to pick its cells. Each shape's YOURS share phases out the old roll.  ESC  CLOSE"
                 : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
                 : "Grid runs: the core's ten floor plans, each the whole room. Drag walls, click pillars and crates in, right click to remove.  ESC  CLOSE";
@@ -749,6 +749,8 @@ namespace Arena
                 else CrtKit.Frame(At(t[1] - 3, t[2] - 3, t[3] + 6, t[4] + 6), 2f, CrtStyle.Gold);
             }
 
+            CedDrawSpeed(At, Spot, l, cell.Contains(Event.current.mousePosition));
+
             // problems: a red ring round each one with a spot, the one the toolbar chip points at pulsing
             for (int i = 0; i < problems.Count; i++)
             {
@@ -775,7 +777,12 @@ namespace Arena
             int sx = CedSnapTo(lx), sy = CedSnapTo(ly), wx = CedWallSnapTo(lx), wy = CedWallSnapTo(ly);  // (spots, walls)
             bool select = cedTool == CellTool.Select;
 
-            if (e.type == EventType.MouseDown && over && GUI.enabled)
+            if (CedSpeedMouse(l, lx, ly, over))  // (box picks, group moves, stamps: CellEditorSpeed.cs)
+            {
+                GUIUtility.keyboardControl = 0;
+                e.Use();
+            }
+            else if (e.type == EventType.MouseDown && over && GUI.enabled)
             {
                 GUIUtility.keyboardControl = 0;  // (out of any number field: the keys work on the canvas again)
                 int corner = e.button == 0 && CedSelWall >= 0 && showWalls ? CedCornerAt(l.Walls[CedSelWall], lx, ly) : -1;
@@ -839,7 +846,11 @@ namespace Arena
                     cedWallOrig = new Vector2(l.Walls[cedWallIdx][0], l.Walls[cedWallIdx][1]);
                 }
                 else if (e.button == 0 && select)
-                    CedSelect(CedThing.None, -1);
+                {
+                    CedSelect(CedThing.None, -1);  // (empty floor: drag a box to pick many)
+                    cedBoxing = true;
+                    cedBoxFrom = cedBoxTo = new Vector2(lx, ly);
+                }
                 else if (e.button == 0 && cedTool == CellTool.RoundPit)
                 {
                     cedRounding = true;
