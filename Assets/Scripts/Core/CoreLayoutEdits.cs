@@ -82,7 +82,7 @@ namespace Arena
 
         static bool Hits(int[] b, int[] d) => b[0] < d[2] && b[2] > d[0] && b[1] < d[3] && b[3] > d[1];
 
-        static int[] BoxOf(int[] p) => p[0] == 0 ? new[] { p[1], p[2], p[1] + p[3], p[2] + p[4] } : p[0] == 1 ? new[] { p[1] - p[3], p[2] - p[3], p[1] + p[3], p[2] + p[3] } : new[] { p[1] - (p[0] == 3 ? 31 : 25), p[2] - (p[0] == 3 ? 31 : 25), p[1] + (p[0] == 3 ? 31 : 25), p[2] + (p[0] == 3 ? 31 : 25) };
+        static int[] BoxOf(int[] p) => CoreLayouts.BoxOf(p);
 
         /// Every door spot's lane in the core's frame: x0, y0, x1, y1.
         public static List<int[]> DoorLanes()
@@ -116,6 +116,8 @@ namespace Arena
             {
                 var b = BoxOf(p);
                 if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H) { outside++; continue; }  // (the frame's edges are the walls' faces)
+                if (!CoreLayouts.Blocks(p))
+                    continue;  // (a sleeper, loot, chest or trap may stand anywhere inside)
                 if (doors.Exists(d => Hits(b, d))) { lane++; continue; }
                 float nx = Math.Max(b[0], Math.Min(W / 2, b[2])), ny = Math.Max(b[1], Math.Min(H / 2, b[3]));
                 if (Math.Sqrt((nx - W / 2) * (nx - W / 2) + (ny - H / 2) * (ny - H / 2)) < CoreLayouts.GateClear)

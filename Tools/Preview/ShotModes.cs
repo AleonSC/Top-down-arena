@@ -715,6 +715,21 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("CEDROOMS") != null) RoomDesigns.Parse(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("CEDROOMS")));  // hand-made rooms to show (CEDROOMS=<a RoomDesigns.txt>)
       if (Environment.GetEnvironmentVariable("CEDPICK") == "1") typeof(ArenaApp).GetField("rdPicking", f2).SetValue(app, true);  // the ROOMS tab's cell list open
       if (Environment.GetEnvironmentVariable("COREID") != null) typeof(ArenaApp).GetField("coreIndex", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("COREID")));
+      if (Environment.GetEnvironmentVariable("CORETOOL") != null) typeof(ArenaApp).GetField("coreTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CoreTool", f2), int.Parse(Environment.GetEnvironmentVariable("CORETOOL"))));
+      if (Environment.GetEnvironmentVariable("COREDEMO") == "1")  // the Grid Core tab's other things on the plan (COREDEMO=1): pits, spike plates on two beats, a slow field, a turret, two lasers, sleepers, loot and chests
+      {
+        int ki = int.Parse(Environment.GetEnvironmentVariable("COREID") ?? "0");
+        var work = (int[][][])typeof(ArenaApp).GetField("coreWork", f2).GetValue(app);
+        var list = new System.Collections.Generic.List<int[]>(CoreLayoutEdits.CopyOf(CoreLayouts.All[ki].Pieces))
+        {
+          new[] { CoreLayouts.Pit, 400, 400, 200, 100 }, new[] { CoreLayouts.RoundPit, 2050, 300, 50 },
+          new[] { CoreLayouts.Trap, 1, 700, 500, 100, 100, 0 }, new[] { CoreLayouts.Trap, 1, 1600, 600, 100, 100, 1 }, new[] { CoreLayouts.Trap, 2, 450, 650, 150, 200, 0 },
+          new[] { CoreLayouts.Trap, 0, 650, 150, 0, 0, 0 }, new[] { CoreLayouts.Trap, 3, 1500, 250, 1500, 450, 0, 1, 200 }, new[] { CoreLayouts.Trap, 3, 850, 800, 1050, 800, 1, 2, 1 },
+          new[] { CoreLayouts.Sleeper, 450, 250 }, new[] { CoreLayouts.Sleeper, 1950, 950 }, new[] { CoreLayouts.Loot, 1950, 250 },
+          new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 }, new[] { CoreLayouts.Chest, 1750, 350, (int)ChestKind.Relic + 1 },
+        };
+        work[ki] = list.ToArray();
+      }
       if (Environment.GetEnvironmentVariable("HUBID") != null) typeof(ArenaApp).GetField("hubId", f2).SetValue(app, (LayoutId)int.Parse(Environment.GetEnvironmentVariable("HUBID")));
       if (Environment.GetEnvironmentVariable("CEDSEL") != null) typeof(ArenaApp).GetField("cedSelKind", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("CedThing", f2), Environment.GetEnvironmentVariable("CEDSEL")));  // the selected thing (CEDSEL=Spawn CEDSELIDX=2)
       foreach (var b in new[] { "CEDTHIN:cedThin", "CEDMIRRORX:cedMirrorX", "CEDMIRRORY:cedMirrorY", "CEDROLLOPEN:cedRollOpen", "CORETHIN:coreThin" })
