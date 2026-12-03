@@ -684,7 +684,9 @@ namespace Arena
                 if (!e.Def.IsBoss)
                     HorseContact(e, contact);  // a Trojan Horse in the way gets bitten (TrojanHorse.cs)
                 if ((e.Def.IsBoss || e.Def.Mini) && !BossDashing(e))
-                    continue;  // bosses' and mini-bosses' bodies don't hurt heroes, so melee can stand close; only their telegraphed charges do (a boss still shoves you out: Game.cs)
+                    continue;
+                if (ThugRushing(e))
+                    continue;  // a Thug's charge hits by itself (ThugBash, ThugPunch.cs)  // bosses' and mini-bosses' bodies don't hurt heroes, so melee can stand close; only their telegraphed charges do (a boss still shoves you out: Game.cs)
                 foreach (var p in Players.Values)
                 {
                     if (!Hittable(p) || p.SwallowT > 0f || p.MeleeGraceT > 0f)
@@ -961,6 +963,13 @@ namespace Arena
                 speed = 0f;  // (a Mummer and its copies are carried round you while masked)  // a Blade Dancer's lunge moves it itself (CourtFaction.cs)
             if (LarderPlanted(e))
                 speed = 0f;  // a Butcher chopping, a Gulper breathing in (LarderFaction.cs)
+            if (ThugRushing(e))
+            {
+                v = V2.FromAngle(e.Facing);  // a Thug's charge (ThugPunch.cs)
+                speed = ThugChargeSpeed;
+            }
+            else
+                speed *= ThugRushMult(e);  // just after one
             if (e.SlowT > 0f && !Heavy(e))
                 speed *= e.SlowMult;
             else if (e.WadeT > 0f)

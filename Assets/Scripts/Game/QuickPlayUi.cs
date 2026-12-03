@@ -43,9 +43,9 @@ namespace Arena
             var profile = game.Profile ?? new Profile();
             bool first = profile.QuickPlays == 0;
             var bosses = Game.BossCycle;
-            var p = new ModePage { Title = "QUICK PLAY", Acc = QuickColor, Rules = QuickRules,
+            var p = new ModePage { Title = "QUICK PLAY", Acc = QuickColor, Rules = QuickRules, ShowLocked = true,
                 Tagline = first ? "Your first Quick Play is the tutorial, and it ends on the Warden." : "Ten waves of a boss's own enemies, then the boss. Beat it and keep going: a new boss every ten, each once before any repeats." };
-            var met = new List<int>();
+            var met = new List<int>();  // (unmet bosses: "???" over a blacked-out silhouette)
             for (int i = 0; i < bosses.Length; i++)
             {
                 var b = bosses[i];

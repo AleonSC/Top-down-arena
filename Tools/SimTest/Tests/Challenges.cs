@@ -242,6 +242,34 @@ static partial class Program
         noPicks();
         hostAt = new V2(200f, 200f);
 
+        // An arriving room's sleepers wait on the map through the break: they don't fill the room's spawn cap, and stay when it ends.
+        var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", flags);
+        var sleepers = new List<int>();
+        for (int i = 0; i < 40; i++)
+        {
+            var z = (Enemy)spawnAt.Invoke(g, new object[] { EnemyType.Grunt, new V2(300f + 20f * i, 900f), 0f, 0, false });
+            z.Dormant = true;
+            sleepers.Add(z.Id);
+        }
+        g.State = MatchState.Intermission;
+        g.StateTimer = 5f;
+        g.DevOpenPortal(ChallengeKind.KillRush);
+        hostAt = g.PortalPos;
+        Run(s, dt, Challenges.GatherTime + 2f, () => g.InRoom, () => { noPicks(); hold(); });
+        hostAt = inPocketA;
+        Run(s, dt, 3f, () => g.RoomActive, hold);
+        Run(s, dt, 3f, null, hold);
+        int inRoom = g.Enemies.Values.Count(e => Game.InPocket(e.Pos));
+        Run(s, dt, 40f, () => g.ChallengePhase != RoomPhase.Active, () => { hold(); foreach (var e in g.Enemies.Values) if (!e.Dormant && e.SpawnT <= 0f) e.Hp = 0f; });
+        bool sleptOn = sleepers.All(id => g.Enemies.ContainsKey(id) && g.Enemies[id].Dormant);
+        Run(s, dt, 16f, () => !g.InRoom, () => { if (g.InRoom) takeCards(); });
+        sleptOn &= sleepers.All(id => g.Enemies.ContainsKey(id));
+        Check(inRoom > 0 && g.RoomsWon > 0 && sleptOn,
+            "an arriving room's 40 sleepers on the map don't stop the room's enemies coming (" + inRoom + " in after 3 s), and are still there after it");
+        foreach (int id in sleepers) g.Enemies.Remove(id);
+        noPicks();
+        hostAt = new V2(200f, 200f);
+
         // Kill Rush with a late join: the goal grows by the player's share, as if they'd gone in with the host.
         g.State = MatchState.Intermission;
         g.StateTimer = 30f;  // (time left for the break after the room)

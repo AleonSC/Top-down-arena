@@ -50,6 +50,7 @@ namespace Arena
             floorDim = Mathf.Clamp(PlayerPrefs.GetInt("floor_dim", 0), 0, FloorDimNames.Length - 1);
             floorBend = PlayerPrefs.GetInt("floor_bend", 1) == 1;  // FloorGridLook.cs
             floorStyle = Mathf.Clamp(PlayerPrefs.GetInt("floor_style", 0), 0, FloorStyleNames.Length - 1);  // FloorStylesLook.cs
+            floorDress = PlayerPrefs.GetInt("floor_dress", 0);  // FloorDressLook.cs
             mateShotAlpha = Mathf.Clamp(PlayerPrefs.GetFloat("mate_shot_alpha", 1f), 0.25f, 1f);
         }
 
@@ -79,7 +80,7 @@ namespace Arena
         }
 
         /// Effects are drawn for the run on screen only (not the lobby's preview, which borrows DrawArenaContents).
-        bool Juicy => fxOn && juiceGame == game;
+        bool Juicy => floorDemo || fxOn && juiceGame == game;  // (floorDemo: the profile's Reactive floor design preview, ReactiveFloorUi.cs)
 
         // --- What was on screen last frame ---------------------------------------------------------------------------
         class EnemySeen

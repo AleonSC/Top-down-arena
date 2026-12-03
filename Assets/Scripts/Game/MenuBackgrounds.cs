@@ -3,11 +3,12 @@ using UnityEngine;
 namespace Arena
 {
     /// The animated background behind the menus, lobby and runs. The main menu always shows the Holo Floor (MenuHolo.cs) unless
-    /// the player turns on "Override menu background" (Look window > Background); everywhere else shows the player's pick: Deep
-    /// Field (the free default) or a rank-reward one (BackgroundArena.cs).
+    /// the player turns on "Override menu background" (Look window > Background); everywhere else shows Deep Field (BackgroundArena.cs).
+    /// The rank-reward Backgrounds are digital looks under the arena floor (FloorDressLook.cs `UnderStyle`): equipped, they show
+    /// under every room in a run, and in their thumbnails; the menus keep Deep Field.
     public partial class ArenaApp
     {
-        public static readonly string[] BackgroundNames = { "Holo Floor", "Deep Field", "Nebula Drift", "Aurora Veil" };  // 1: the default pick, 2-3: rank rewards (BackgroundArena.cs)
+        public static readonly string[] BackgroundNames = { "Holo Floor", "Deep Field", "Data Rain", "Deep Lattice", "Node Network", "Circuit Bus" };  // 1: the default pick, 2-5: rank rewards (under the floor, FloorDressLook.cs)
 
         const int HoloFloorBg = 0;   // the main menu's own
         const int DeepFieldBg = 1;   // everyone's pick until they equip a reward one
@@ -16,8 +17,8 @@ namespace Arena
         const int FirstRewardBg = 2;
 
         /// The cosmetic id of each reward background, in BackgroundNames order from FirstRewardBg. To add one: a name here and in
-        /// BackgroundNames, an accent, a `case` in DrawMenuBackground, a CosmeticDef in Rank.cs.
-        static readonly string[] RewardBackgrounds = { "bg-react-nebula", "bg-react-aurora" };
+        /// BackgroundNames, an accent, a look in FloorDressLook.cs (`DrawDressUnder`), a CosmeticDef in Rank.cs.
+        static readonly string[] RewardBackgrounds = { "bg-under-rain", "bg-under-lattice", "bg-under-network", "bg-under-bus" };
 
         static string BackgroundCosmeticId(int i) => i >= FirstRewardBg && i - FirstRewardBg < RewardBackgrounds.Length ? RewardBackgrounds[i - FirstRewardBg] : null;
         static int BackgroundIndexOfCosmetic(string id) { int k = System.Array.IndexOf(RewardBackgrounds, id); return k < 0 ? DeepFieldBg : FirstRewardBg + k; }
@@ -61,14 +62,16 @@ namespace Arena
             int bg = !bgThumb && session != null && (session.Screen == AppScreen.Menu || crtBgMenu || (crtEntry && LobbyEntering)) && !menuBgOverride ? HoloFloorBg : menuBg;
             switch (bg)
             {
-                case 1: BgDeepField(time); break;
-                case 2: BgNebulaDrift(time); break;
-                case 3: BgAuroraVeil(time); break;
-                default: BgHoloFloor(time); break;  // MenuHolo.cs
+                case HoloFloorBg: BgHoloFloor(time); break;  // MenuHolo.cs
+                default:
+                    BgDeepField(time);
+                    if (bgThumb && bg >= FirstRewardBg)  // a reward's thumbnail: its look under a floor the thumbnail's size
+                        DrawUnderThumb(bg - FirstRewardBg + 1, time);
+                    break;
             }
         }
 
-        static readonly Color[] BackgroundAccents = { CrtStyle.Blocked, new Color(0.72f, 0.82f, 1f), new Color(0.45f, 0.4f, 0.95f), new Color(0.2f, 0.75f, 0.85f) };  // Holo Floor, Deep Field, Nebula Drift, Aurora Veil
+        static readonly Color[] BackgroundAccents = { CrtStyle.Blocked, new Color(0.72f, 0.82f, 1f), new Color(0.3f, 0.84f, 1f), new Color(0.3f, 0.84f, 1f), new Color(0.3f, 0.84f, 1f), new Color(0.3f, 0.84f, 1f) };  // Holo Floor, Deep Field, the four under-floor looks
 
 
 
