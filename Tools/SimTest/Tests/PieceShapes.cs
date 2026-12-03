@@ -361,10 +361,10 @@ static partial class Program
             {
                 seen++;
                 lattice &= pl.Rooms.All(r => (r.X - Expansion.GridX0) % Expansion.GridCell == 0 && (r.Y - Expansion.GridY0) % Expansion.GridCell == 0 && r.W % Expansion.GridCell == 0 && r.H % Expansion.GridCell == 0) && pl.Price > 0;
-                if (pl.Rooms.Count == 1 && pl.Rooms[0].W == pl.Rooms[0].H) cellSmall &= pl.Rooms[0].W == Expansion.GridCell;
+                if (pl.Rooms.Count == 1 && pl.Rooms[0].W == pl.Rooms[0].H) cellSmall &= pl.Rooms[0].W == Expansion.GridCell || pl.Rooms[0].W == 2 * Expansion.GridCell;  // (a small room, or a medium 2x2 Box)
             }
         }
-        Check(seen > 0 && lattice && cellSmall, "mystery door rooms are pieces on the lattice, priced, a small one exactly a cell (" + seen + " plans)");
+        Check(seen > 0 && lattice && cellSmall, "mystery door rooms are pieces on the lattice, priced, a small one exactly a cell, a square one at most 2x2 (" + seen + " plans)");
         var place = typeof(Game).GetMethod("PlaceGridMini", flags);
         int before4 = g.Expanded.Count;
         bool first = (bool)place.Invoke(g, new object[] { 1 }), second = (bool)place.Invoke(g, new object[] { 1 });
