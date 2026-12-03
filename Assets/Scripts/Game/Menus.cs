@@ -74,6 +74,7 @@ namespace Arena
         void JoinGame()
         {
             SaveMenuFields();
+            ApplyDefaultFavorite();  // (the default saved loadout, FavoritesUi.cs)
             session.Join(addressText, Port(), nameText, joinRole, weaponChoice, abilityChoice, kitChoice, Defs.MakeWild(wildSecond), ultChoice);
         }
 

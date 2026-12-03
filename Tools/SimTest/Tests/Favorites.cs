@@ -28,6 +28,13 @@ static partial class Program
             && Favorites.Rename(p, 3, new string('y', 30)) && p.Favorites[3].Name.Length == Favorites.NameMax && !Favorites.Rename(p, 99, "x"), "a favourite renames with the same cleaning (empty: class and role; cut to the limit; no such slot: false)");
         Check(Profile.Parse(p.ToText()).Favorites[3].Name == p.Favorites[3].Name && p.Favorites[3].Matches(wild), "a new name saves and keeps the picks");
         Favorites.Rename(p, 1, "Knight Tank");
+        var dp = Profile.Parse(p.ToText());  // (the default loadout, on a copy)
+        Check(Favorites.Default(dp) == null && Favorites.ToggleDefault(dp, 3) && Favorites.Default(dp) == dp.Favorites[3] && !Favorites.ToggleDefault(dp, 99)
+            && Profile.Parse(dp.ToText()).DefaultFav == 3, "a favourite becomes the default and saves with the profile");
+        Check(Profile.Parse("arena-profile 8\nfav 0 3 1 2 0 0 -|Ok\nfavdefault 4\nend 1\n").DefaultFav == -1, "a default with no such favourite is dropped");
+        Check(Favorites.ToggleDefault(dp, 3) && dp.DefaultFav == -1 && Favorites.ToggleDefault(dp, 3), "a second click clears the default");
+        Check(Favorites.Delete(dp, 0) && dp.DefaultFav == 2 && Favorites.Default(dp).Name == p.Favorites[3].Name, "deleting a favourite above keeps the same default");
+        Check(Favorites.Delete(dp, 2) && dp.DefaultFav == -1, "deleting the default clears it");
         Check(Favorites.Delete(p, 0) && p.Favorites.Count == Favorites.Slots - 1 && p.Favorites[0].Name == "Knight Tank" && !Favorites.Delete(p, 99), "a favourite deletes; the rest move up");
 
         // A guest loads a saved Wildcard, then a Knight: the host ends up with exactly those picks.

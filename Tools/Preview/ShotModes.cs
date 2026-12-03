@@ -339,7 +339,7 @@ static partial class Shot {
         int hb; if (int.TryParse(Environment.GetEnvironmentVariable("HUNTBEATEN"), out hb)) for (int b = 2; b <= Math.Min(hb, 10); b++) hpr.BossBeaten(BossSchedule.Campaign.BossAt(b * 5), b * 5);  // HUNTBEATEN=<n>: the first n bosses beaten (their hunts open)
         if (Environment.GetEnvironmentVariable("HUNTMAP") != null) host.HuntMapMode = true; }  // HUNTMAP=1: the Boss Hunt tab with the hunt map switch on
       if (Environment.GetEnvironmentVariable("CLIENT") != null) host.MyId = 2;
-      // FAVS=1: the Saved loadouts drawer open with four favourites (FavoritesUi.cs); FAVS=name: naming a fifth; FAVS=sure: deleting the second; FAVS=rename: renaming the second; FAVS=key: closed, the gold Saved star showing.
+      // FAVS=1: the Saved loadouts drawer open with four favourites (FavoritesUi.cs); FAVS=name: naming a fifth; FAVS=sure: deleting the second; FAVS=rename: renaming the second; FAVS=key: closed, the gold Saved star showing. The second is the default loadout.
       var favs = Environment.GetEnvironmentVariable("FAVS");
       if (favs != null) {
         var fp = host.Game.ProfileOverride ?? (host.Game.ProfileOverride = new Profile());
@@ -347,6 +347,7 @@ static partial class Shot {
           new LobbyEntry { Role = Role.Healer, Kit = Kit.Hemomancer, Weapon = 0, Ability = 0 }, new LobbyEntry { Role = Role.Dps, Kit = Kit.Soldier, Weapon = 3, Ability = 0 } };
         var names = new[] { "Lance Wall", "Storm Caller", "Blood Medic", "Double Tap" };
         for (int i = 0; i < seats.Length; i++) Favorites.Save(fp, names[i], seats[i]);
+        fp.DefaultFav = 1;  // (Storm Caller: the default loadout's gold star)
         if (favs != "key") set("favOpen", true);
         if (favs == "name") { set("favNaming", true); set("favNameText", "Knight Tank"); }
         if (favs == "sure") set("favSure", 1);
