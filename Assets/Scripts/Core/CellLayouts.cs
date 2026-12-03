@@ -272,7 +272,7 @@ namespace Arena
                 forced.Clear();
         }
 
-        /// The plan each of these cells (keys from `CellKey`) would get as one piece, the way `Plans` rolls them: for the Cell Editor's room view.
+        /// The plan each of these cells (keys from `CellKey`) would get as one piece, the way `Plans` rolls them (a hand-made room too).
         public static Dictionary<long, CellPlan> PlansOfCells(HashSet<long> cells)
         {
             var list = new List<int[]>();

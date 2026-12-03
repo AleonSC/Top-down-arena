@@ -123,6 +123,7 @@ namespace Arena
             if (!LayoutEditorsOn)
                 return;
             LoadHubLayoutEdits();  // (HubEditorUi.cs)
+            LoadRoomDesigns();     // (RoomDesignerUi.cs)
             LoadCoreLayoutEdits();  // (CoreEditorUi.cs)
             try { CellTemplateRequests.Load(CellReqPath); }
             catch (Exception e) { Debug.Log("Couldn't read " + CellReqPath + ": " + e.Message); }
@@ -185,6 +186,8 @@ namespace Arena
                     cedNote = "Not saved: " + CellLayouts.All[i].Name + " has " + CellLayoutEdits.Problems(cedWork[i])[0] + ". Fix it first (or REVERT it).";
                     return;
                 }
+            if (RdDirty)
+                RdSave();  // (a cell's ROLL switch lives with the hand-made rooms: RoomDesigns.NoRoll)
             int n = 0;
             for (int i = 0; i < cedWork.Length; i++)
                 if (CedDirty(i))
@@ -443,15 +446,15 @@ namespace Arena
             return new[] { x0, y0, w, h };
         }
 
-        int cedTab;  // 0 cells, 1 room view (RoomViewUi.cs), 2 hunt hub (HubEditorUi.cs), 3 grid core (CoreEditorUi.cs)
-        static readonly string[] CedTabNames = { "CELLS", "ROOM VIEW", "HUNT HUB", "GRID CORE" };
+        int cedTab;  // 0 cells, 1 rooms (RoomDesignerUi.cs), 2 hunt hub (HubEditorUi.cs), 3 grid core (CoreEditorUi.cs)
+        static readonly string[] CedTabNames = { "CELLS", "ROOMS", "HUNT HUB", "GRID CORE" };
         bool cedTested;  // layouts were applied by a test without SAVE
 
         void DrawCellEditor()
         {
             var panel = DevPanel;
             string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+S save  ·  tool keys on the tiles"
-                : cedTab == 1 ? "A piece as the game builds it: every cell's layout together. Click a cell to edit its layout.  ESC  CLOSE"
+                : cedTab == 1 ? "Hand-made rooms per shape: click a slot to pick its cells. Each shape's YOURS share phases out the old roll.  ESC  CLOSE"
                 : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
                 : "Grid runs: the core's ten floor plans, each the whole room. Drag walls, click pillars and crates in, right click to remove.  ESC  CLOSE";
             var body = DkWindow(panel, "CELL EDITOR", sub, () => cellEditorOpen = false, CrtStyle.Gold);
@@ -461,7 +464,7 @@ namespace Arena
                 {
                     cedTab = i;
                     if (i == 1)
-                        CedApplyAll();  // (the room view shows what the game would build: your edits too)
+                        CedApplyAll();  // (TEST on the ROOMS tab builds what the game would: your cell edits too)
                     CedResetDrag();
                     coreDragging = false;
                     coreMoveIdx = -1;
@@ -483,7 +486,7 @@ namespace Arena
 
         int cedRot;  // the quarter turns TEST LAYOUT builds the cell with
 
-        /// THIS ROOM: open what you stand in. A grid cell opens its layout and turn (and the room view shows its piece), the core its floor plan, the hub its floor plan.
+        /// THIS ROOM: open what you stand in. A grid cell opens its layout and turn (and the ROOMS tab its piece's shape), the core its floor plan, the hub its floor plan.
         void CedLoadHere()
         {
             var at = game.DevRoomHere();
@@ -492,17 +495,18 @@ namespace Arena
             coreDragging = false; coreMoveIdx = -1; hubDragging = false; hubMoveKind = -1;
             if (at.Kind == Game.DevRoomKind.Cell)
             {
-                if (at.HasPiece)
+                if (at.HasPiece && rdShape != (int)at.Shape)
                 {
-                    cedShape = (int)at.Shape;
-                    cedOrient = at.Orient;
-                    cedPosX = at.X;
-                    cedPosY = at.Y;
-                    cedHereName = at.Surprise.Length > 0 ? at.Surprise + " (surprise room)" : "";
-                    cedHereKey = 0;
+                    rdShape = (int)at.Shape;  // (the ROOMS tab shows this piece's shape and its rooms)
+                    rdRoom = -1;
+                    rdSlot = 0;
+                    rdSet = 0;
                 }
                 if (cedTab == 1 && at.HasPiece)
-                    return;  // (the room view already shows the piece: stay on it)
+                {
+                    rdNote = "You stand in a " + Expansion.PieceShapeName(at.Shape) + (at.Surprise.Length > 0 ? " (the " + at.Surprise + " surprise room)" : "") + ".";
+                    return;  // (stay on the ROOMS tab)
+                }
                 cedIndex = at.Plan.Layout;
                 cedRot = at.Plan.Rot;
                 cedMine = -1;
@@ -576,7 +580,7 @@ namespace Arena
             float y = DrawCedTools(right) + 6f;
             var insp = new Rect(right.x, y, right.width, 112f);
             DrawCedInspector(insp, l);
-            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 88f);
+            var lay = new Rect(right.x, insp.yMax + 6f, right.width, cedMine >= 0 ? 88f : 111f);  // (a built-in cell: its ROLL row, RoomDesigns.NoRoll)
             DrawCedLayoutBox(lay, l);
             var note = new Rect(right.x, lay.yMax + 4f, right.width, act1.y - lay.yMax - 8f);
             string text = problems.Count > 0 ? "! " + problems[cedProbFocus % problems.Count].Text : "";

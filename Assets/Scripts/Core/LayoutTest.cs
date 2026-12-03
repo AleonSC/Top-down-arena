@@ -89,7 +89,7 @@ namespace Arena
         {
             public DevRoomKind Kind;
             public CellLayouts.CellPlan Plan;  // Cell: the plan the game gave this lattice cell
-            public PieceShape Shape;           // Cell: the piece it belongs to, as the room view shows it (HasPiece)
+            public PieceShape Shape;           // Cell: the piece it belongs to (HasPiece; the ROOMS tab opens its shape)
             public int Orient, X, Y;           // (its turn and the lattice cell of its top-left corner)
             public bool HasPiece;
             public string Surprise;            // a surprise room's name ("Ring", "Long Hall", ...; mystery door rooms too), or ""

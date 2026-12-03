@@ -1,7 +1,7 @@
 # Cell Designer speed-ups
 
 Status: **planned** (Dec 3, 2026; owner picked all four drawing speed-ups, then hand-made rooms and the room mockup, the
-same day). Nothing built yet. Mockup: `Docs/Mockups/room-designer.html` (+ `.png`; approximate HTML, not the real draw code). Builds on the Cell Editor
+same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are seeded from the piece's place like the old roll). The drawing speed-ups (steps 1-4) are not built yet. Mockup: `Docs/Mockups/room-designer.html` (+ `.png`; approximate HTML, not the real draw code). Builds on the Cell Editor
 (`Game/CellEditorUi.cs`, `Game/CellEditorPanels.cs`, `Core/CellLayoutEdits.cs`) and its problem check
 (`CellLayoutEdits.ProblemsAt`). Goal: turn out new cell layouts fast instead of drawing each wall by hand.
 
