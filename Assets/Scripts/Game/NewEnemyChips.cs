@@ -85,22 +85,30 @@ namespace Arena
                 case EnemyJob.Anchor:
                     Ui.Fill(new Rect(m.x - 7f, m.y - 7f, 14f, 14f), c);
                     break;
-                case EnemyJob.Disruptor:
-                    RotatedBar(m, 14f, 14f, 45f, c);
+                case EnemyJob.Disruptor:  // a diamond, row by row
+                    for (int i = -9; i <= 9; i++)
+                    {
+                        float half = 10f - Mathf.Abs(i);
+                        Ui.Fill(new Rect(m.x - half, m.y + i - 0.5f, half * 2f, 1f), c);
+                    }
                     break;
-                default:  // Hunter: a chevron, two bars
-                    RotatedBar(m + new Vector2(-4f, 1f), 11f, 3f, 50f, c);
-                    RotatedBar(m + new Vector2(4f, 1f), 11f, 3f, -50f, c);
+                default:  // Hunter: a V, as under the enemy (JobMarkerLook.cs)
+                    StampLine(m + new Vector2(-7f, -4f), m + new Vector2(0f, 5f), 3f, c);
+                    StampLine(m + new Vector2(7f, -4f), m + new Vector2(0f, 5f), 3f, c);
                     break;
             }
         }
 
-        static void RotatedBar(Vector2 center, float w, float h, float degrees, Color c)
+        /// A thick line as a row of small squares: no GUI.matrix rotation, which ignores the HUD's scale and threw the
+        /// bars far off the chip.
+        static void StampLine(Vector2 a, Vector2 b, float w, Color c)
         {
-            var old = GUI.matrix;
-            GUIUtility.RotateAroundPivot(degrees, center);
-            Ui.Fill(new Rect(center.x - w / 2f, center.y - h / 2f, w, h), c);
-            GUI.matrix = old;
+            int n = Mathf.CeilToInt(Vector2.Distance(a, b) * 2f);
+            for (int i = 0; i <= n; i++)
+            {
+                var p = a + (b - a) * ((float)i / n);
+                Ui.Fill(new Rect(p.x - w / 2f, p.y - w / 2f, w, w), c);
+            }
         }
     }
 }
