@@ -278,7 +278,7 @@ namespace Arena
                 hp *= LateBossBoost(wave);
             if (Has(RunMod.ToughCrowd))
                 hp *= Modifiers.ToughCrowdHp;
-            if (!d.IsBoss && wave == 1 && !SurvivalOn)
+            if (!d.IsBoss && d.Hp > 1f && wave == 1 && !SurvivalOn)  // (not the one-hit kinds: a Mummer's copies)
                 hp *= WaveNumbers.FirstWaveHp;  // wave 1's enemies last a little longer (WaveNumbers.cs)
             hp *= D(DiffKnob.EnemyHp) * (d.IsBoss ? D(DiffKnob.BossHp) : 1f);  // the run's difficulty (Difficulty.cs)
             return hp;
