@@ -29,6 +29,10 @@ namespace Arena
         /// holds every one where it was put (`Game.PlaceSetChests`, kept off the cell's middle by `Expansion.NodeSpotIn`), in place of its rolled chest.
         public int[][] Chests = new int[0][];
 
+        /// Its mystery door tier (owner Dec 3, Docs/MysteryDoors.md "Tiers"): 0 any room; else a `MysteryTier` + 1, and only a mystery room of
+        /// that tier takes it (`CellLayouts.TierChance` of its cells), never a placed piece.
+        public int Tier;
+
         public const int ChestNever = -1;
         public const int LaserStill = 0, LaserSweep = 1, LaserSpin = 2;
 
@@ -192,6 +196,34 @@ namespace Arena
                 Sleepers = new[] { P(100, 100), P(500, 500) },
                 Traps = new[] { T(300, 60, 1), T(60, 300, 1), T(300, 520, 0), T(540, 300, 1) },
                 Loot = new[] { P(500, 100), P(100, 500) } },
+            // Mystery door tier layouts (owner Dec 3): I open with cover and extra loot, III tight with pits, lasers and more sleepers.
+            new CellLayout { Name = "Supply Cache",
+                Walls = new[] { W(100, 100, 100, 50), W(100, 150, 50, 50), W(400, 450, 100, 50), W(450, 400, 50, 50), W(450, 100, 50, 50), W(100, 450, 50, 50) },
+                Sleepers = new[] { P(200, 420), P(420, 200) },
+                Traps = new[] { T(300, 150, 0) },
+                Loot = new[] { P(160, 250), P(440, 350), P(520, 200) },
+                Tier = 1 },
+            new CellLayout { Name = "Garden Court",
+                Walls = new[] { W(50, 50, 100, 100), W(450, 50, 100, 100), W(50, 450, 100, 100), W(450, 450, 100, 100), W(250, 150, 100, 50), W(250, 400, 100, 50) },
+                Sleepers = new[] { P(170, 300), P(430, 300) },
+                Traps = new[] { T(300, 100, 0), T(300, 500, 0) },
+                Loot = new[] { P(200, 200), P(400, 400), P(400, 200) },
+                Tier = 1 },
+            new CellLayout { Name = "Kill Box",
+                Walls = new[] { W(150, 250, 50, 100), W(400, 250, 50, 100) },
+                Sleepers = new[] { P(460, 130), P(130, 460), P(300, 170), P(300, 430) },
+                Traps = new[] { T(300, 520, 0) },
+                Loot = new[] { P(520, 300), P(80, 300) },
+                SetTraps = new[] { Laser(220, 300, 380, 300, 0, 2, 1), Spike(250, 450, 100, 50, 1) },
+                Pits = new[] { W(50, 50, 150, 150), W(400, 400, 150, 150) },
+                Tier = 3 },
+            new CellLayout { Name = "Lane Gauntlet",
+                Walls = new[] { W(50, 150, 150, 50), W(50, 400, 150, 50), W(400, 150, 150, 50), W(400, 400, 150, 50) },
+                Sleepers = new[] { P(125, 100), P(475, 100), P(125, 500), P(475, 500), P(300, 180) },
+                Traps = new[] { T(300, 420, 0) },
+                Loot = new[] { P(300, 480), P(300, 120) },
+                SetTraps = new[] { Spike(50, 250, 100, 100, 0), Spike(450, 250, 100, 100, 1), Turret(125, 125), Turret(475, 475) },
+                Tier = 3 },
         };
 
         // Indices of the room-like layouts (the order of `All`).
@@ -200,6 +232,19 @@ namespace Arena
         /// Is layout `index` one of the room-like ones (doorways, Corner Closets to Safe Room)? The Cell Editor lists them apart.
         public static bool RoomLike(int index) => index >= CornerClosets && index <= SafeRoom;
         static readonly int[] Junction = { CornerVaults, 1, 7, 10 };  // (Four Pillars, Pillar Field, Diagonal Cross)
+
+        /// Percent of a tiered mystery room's cells that take a layout of its tier (the rest are planned as any room's).
+        public const int TierChance = 70;
+
+        /// The layouts of this tier tag (`CellLayout.Tier`; 0: the untiered ones every room rolls), in `All` order.
+        public static int[] OfTier(int tier)
+        {
+            var list = new List<int>();
+            for (int i = 0; i < All.Length; i++)
+                if (All[i].Tier == tier)
+                    list.Add(i);
+            return list.ToArray();
+        }
 
         /// The lattice cell index (column, row) holding this point.
         public static void CellOf(float x, float y, out int cx, out int cy)
@@ -371,9 +416,12 @@ namespace Arena
                     }
                 }
                 bool vary = CanVary(rooms, group);
+                int tier = 0;
+                foreach (int gi in group)
+                    tier = Math.Max(tier, rooms[gi].Tier);
                 foreach (var c in list)
                 {
-                    var plan = PlanOf(cells, c[0], c[1]);
+                    var plan = TierPlan(PlanOf(cells, c[0], c[1]), tier, c[0], c[1]);
                     if (vary && All[plan.Layout].SetTraps.Length == 0 && All[plan.Layout].Pits.Length == 0)  // (set traps or pits keep their layout plain: a variant's pits could swallow them)
                         plan.Variant = RollVariant(plan.Layout, c[0], c[1]);
                     plans[Key(c[0], c[1])] = plan;
@@ -396,7 +444,10 @@ namespace Arena
                 case 0:
                     if (ForcedBase() >= 0)
                         return new CellPlan { Layout = ForcedBase(), Rot = rng.Int(4) };  // (dev: the forced variant's layout, CellVariants.cs)
-                    return new CellPlan { Layout = rng.Int(All.Length), Rot = rng.Int(4) };
+                {
+                    var any = OfTier(0);  // (a tiered layout only in its tier's mystery rooms: TierPlan)
+                    return new CellPlan { Layout = any[rng.Int(any.Length)], Rot = rng.Int(4) };
+                }
                 case 1:
                 {
                     int d = nb[0] ? 0 : nb[1] ? 1 : nb[2] ? 2 : 3;  // the way in
@@ -415,6 +466,18 @@ namespace Arena
                 default:
                     return new CellPlan { Layout = Junction[rng.Int(Junction.Length)], Rot = rng.Int(4) };
             }
+        }
+
+        /// A tiered mystery room's cell (ExpansionRoom.Tier, a MysteryTier + 1): TierChance in 100 take one of its tier's layouts, turned any way.
+        static CellPlan TierPlan(CellPlan plan, int tier, int cx, int cy)
+        {
+            if (tier == 0)
+                return plan;
+            var pool = OfTier(tier);
+            var rng = new DetRandom(cx * 83492791 ^ cy * 2971215 ^ tier * 6151 ^ 0x2f6b);
+            if (pool.Length == 0 || rng.Int(100) >= TierChance)
+                return plan;
+            return new CellPlan { Layout = pool[rng.Int(pool.Length)], Rot = rng.Int(4) };
         }
 
         public static bool TryPlan(Dictionary<long, CellPlan> plans, int cx, int cy, out CellPlan plan) => plans.TryGetValue(Key(cx, cy), out plan);

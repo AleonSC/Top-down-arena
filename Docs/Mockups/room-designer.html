@@ -1,0 +1,348 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Room Designer</title>
+<!-- Approximate HTML mockup (browser fonts and layout), not the real Ui.cs / DevKit.cs draw code. Docs/CellDesigner.md -->
+<style>
+:root{--bg:#060b18;--rim:#30528c;--ink:#c2cce8;--desc:#8cb3f7;--head:#59d9e8;--gold:#ffcc59;--danger:#c74d57;--red:#ff4d57;--violet:#9e6bff;--muted:#6c7a99;--wall:#4a78c4;--green:#5fd38a}
+*{box-sizing:border-box}body{margin:0;background:#02050c;font:12px/1.3 "Segoe UI",Arial,sans-serif;color:var(--ink);padding:16px 0}
+.cap{width:1280px;margin:0 auto 6px;color:var(--head);font-weight:700;letter-spacing:1.4px;font-size:12px}
+.win{width:1280px;height:720px;margin:0 auto 26px;position:relative;background:var(--bg);border:1px solid var(--rim);padding:14px 18px}
+h1{margin:0;font-size:24px;color:var(--gold);letter-spacing:1px}
+.top{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+.k{border:1px solid var(--rim);background:linear-gradient(#13254a,#0b1630);color:var(--ink);padding:0 10px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;letter-spacing:.5px;white-space:nowrap}
+.k.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.k.teal{color:var(--head);border-color:#2a7e8c}.k.gold{color:var(--gold);border-color:#8c7030}.k.red{color:var(--danger);border-color:#7a2a33}
+.k.big{height:34px;font-size:15px}.k.sm{height:22px;font-size:10px;padding:0 6px}
+.tab{width:132px}
+.sec{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--head);margin:4px 0 2px;display:flex;justify-content:space-between;align-items:center}
+.sec span{color:var(--muted);font-weight:400;letter-spacing:.3px}
+.col{display:flex;flex-direction:column;gap:5px;min-height:0}
+.it{display:flex;align-items:center;gap:7px;min-height:26px;padding:3px 6px;border:1px solid #1c2f55;background:#0b1630;color:var(--desc);font-weight:600}
+.it.on{border-color:var(--gold);color:#fff;background:#1a2440}
+.tag{margin-left:auto;font-size:9px;padding:1px 4px;border:1px solid;font-weight:700;white-space:nowrap}
+.tag.rng{color:var(--muted);border-color:#33415e}.tag.mix{color:var(--head);border-color:#2a7e8c}.tag.hand{color:var(--gold);border-color:#8c7030}
+.tag.un{color:var(--danger);border-color:#7a2a33}
+.row{display:flex;gap:4px}.row>*{flex:1}
+.hint{color:var(--muted);font-size:10px}
+.chip{border:1px solid #24406e;padding:2px 6px;font-size:10px;color:var(--desc);background:#09122a;white-space:nowrap}
+canvas.th{background:#050a17;border:1px solid #2b4677;flex:none;display:block}
+.box{border:1px solid #24406e;background:#08112a;padding:8px;display:flex;flex-direction:column;gap:6px}
+.bar{height:8px;background:#0a1430;border:1px solid #24406e;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8c7030,var(--gold))}
+.slider{height:6px;background:#0a1430;border:1px solid #24406e;position:relative;flex:1}
+.slider i{position:absolute;left:0;top:0;bottom:0;background:var(--gold)}
+.slider b{position:absolute;top:-5px;width:6px;height:14px;background:#fff;border:1px solid var(--gold)}
+.pool{display:flex;align-items:center;gap:6px;padding:4px;border:1px solid #1c2f55;background:#0b1630}
+.pool.on{border-color:var(--gold)}
+.pool .nm{font-weight:700;color:#fff;font-size:11px}
+.pool .sub{font-size:9.5px;color:var(--muted)}
+.step{display:flex;align-items:center;gap:2px}.step .k{width:20px;padding:0;height:20px}
+.step em{font-style:normal;width:22px;text-align:center;font-weight:700;color:var(--gold)}
+.seg{display:flex}.seg .k{margin-left:-1px;height:20px;font-size:9.5px;padding:0 5px}
+.pct{font-weight:800;color:var(--gold);width:34px;text-align:right}
+.notes{width:1280px;margin:0 auto 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.notes div{background:#0b1428;border:1px solid #24406e;padding:10px 12px}
+.notes h3{margin:0 0 6px;font-size:13px;letter-spacing:1px;color:var(--gold)}
+.notes ul{margin:0;padding-left:16px}.notes li{margin:3px 0}
+.n{display:inline-flex;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#000;font-weight:800;font-size:10px;align-items:center;justify-content:center;margin-right:4px;flex:none}
+.pin{position:absolute;z-index:5}
+</style></head><body>
+
+<!-- ============================ FRAME 1: ROOMS ============================ -->
+<div class="cap">1 · ROOMS TAB: hand-designed rooms per shape, phasing out the roll</div>
+<div class="win">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h1>CELL EDITOR</h1>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="hint">HAND-MADE</span>
+      <div class="bar" style="width:180px"><i style="width:27%"></i></div>
+      <span style="color:var(--gold);font-weight:800">27%</span><span class="hint">of rooms rolled are yours</span>
+      <span class="k red" style="width:30px">X</span>
+    </div>
+  </div>
+  <div class="top">
+    <span class="k tab">CELLS</span><span class="k tab on">ROOMS</span><span class="k tab">HUNT HUB</span><span class="k tab">GRID CORE</span>
+    <span class="k teal" style="width:120px;margin-left:10px">THIS ROOM</span>
+    <span class="hint" style="margin-left:auto">Click a slot to edit its pool · drag a cell from the strip onto a slot · R: roll preview</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:230px 520px 1fr;gap:14px;height:620px">
+    <!-- LEFT: shapes and their rooms -->
+    <div class="col">
+      <span class="pin" style="left:6px;top:92px"><span class="n">1</span></span>
+      <div class="sec">SHAPES <span>yours vs the roll</span></div>
+      <div id="shapes" class="col" style="gap:3px"></div>
+      <span class="pin" style="left:-4px;top:508px"><span class="n">2</span></span>
+      <div class="sec" style="margin-top:8px">L ROOMS <span>3 designs</span></div>
+      <div class="it on"><canvas class="th" id="r0" width="34" height="34"></canvas><div><div>L-Gallery</div><div class="hint">weight 3 · 4 slots · 7 cells</div></div><span class="tag hand">LIVE</span></div>
+      <div class="it"><canvas class="th" id="r1" width="34" height="34"></canvas><div><div>Pit Bend</div><div class="hint">weight 2 · pools</div></div></div>
+      <div class="it"><canvas class="th" id="r2" width="34" height="34"></canvas><div><div>Turret Corner</div><div class="hint">weight 1 · draft</div></div><span class="tag un">DRAFT</span></div>
+      <div class="row" style="margin-top:auto"><span class="k teal">NEW</span><span class="k">DUPLICATE</span><span class="k red">DELETE</span></div>
+    </div>
+
+    <!-- MIDDLE: the room -->
+    <div class="col">
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="hint" style="font-weight:700;color:var(--desc)">ROLL BY</span><div class="seg"><span class="k on" style="height:24px">SLOTS</span><span class="k" style="height:24px">SETS</span></div>
+        <span class="k gold" style="margin-left:6px">ROLL R</span><span class="chip">seed 4127</span>
+        <span style="margin-left:auto;color:var(--green);font-size:10px;font-weight:700">NO PROBLEMS</span>
+      </div>
+      <div style="position:relative;width:520px;height:470px;background:#03070f;border:1px solid #1c2f55">
+        <canvas id="room" width="520" height="470"></canvas>
+        <span class="pin" style="left:8px;top:8px"><span class="n">3</span></span>
+      </div>
+      <span class="pin" style="left:0;top:0"></span>
+      <div class="sec">NEXT ROLLS <span>what this room can come out as</span></div>
+      <div style="display:flex;gap:6px" id="rolls"></div>
+    </div>
+
+    <!-- RIGHT: slot pool + this room -->
+    <div class="col">
+      <span class="pin" style="right:-10px;top:92px"><span class="n">4</span></span>
+      <div class="sec">SLOT B · POOL <span>one rolls each time</span></div>
+      <div class="col" style="gap:3px" id="pool"></div>
+      <div class="row"><span class="k teal">+ ADD CELL</span><span class="k">EDIT CELL</span></div>
+
+      <span class="pin" style="right:12px;top:356px"><span class="n">5</span></span>
+      <div class="sec" style="margin-top:6px">THIS ROOM</div>
+      <div class="box">
+        <div style="display:grid;grid-template-columns:64px 1fr;gap:6px;align-items:center">
+          <span class="hint" style="font-weight:700;color:var(--desc)">NAME</span><span style="color:#fff;font-weight:700">L-Gallery</span>
+          <span class="hint" style="font-weight:700;color:var(--desc)">WEIGHT</span><div class="step"><span class="k">&lt;</span><em>3</em><span class="k">&gt;</span><span class="hint" style="margin-left:6px">50% of L rooms you made</span></div>
+          <span class="hint" style="font-weight:700;color:var(--desc)">CHEST</span><div class="seg"><span class="k on">ROLLED</span><span class="k">NONE</span><span class="k">UPGRADE</span><span class="k">RELIC</span></div>
+          <span class="hint" style="font-weight:700;color:var(--desc)">TURNS</span><div class="seg"><span class="k">AS DRAWN</span><span class="k on">TURN + MIRROR</span></div>
+          <span class="hint" style="font-weight:700;color:var(--desc)">STATUS</span><div class="seg"><span class="k">DRAFT</span><span class="k on">LIVE</span></div>
+        </div>
+      </div>
+      <span class="pin" style="right:12px;top:480px"><span class="n">6</span></span>
+      <div class="sec" style="margin-top:6px">L SHAPE · YOURS VS THE ROLL</div>
+      <div class="box">
+        <div style="display:flex;align-items:center;gap:8px"><span class="hint">RNG</span><div class="slider"><i style="width:60%"></i><b style="left:59%"></b></div><span class="hint">YOURS</span><span class="pct">60%</span></div>
+        <div class="hint">An L room is one of yours 60% of the time, the old roll 40%. 100% retires the roll for L.</div>
+      </div>
+      <div class="row" style="margin-top:auto"><span class="k big teal">TEST</span><span class="k big gold" style="flex:2">SAVE</span><span class="k big">FOLDER</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ FRAME 2: CELLS ============================ -->
+<div class="cap">2 · CELLS TAB: today's editor, plus where each cell is used</div>
+<div class="win">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h1>CELL EDITOR</h1><span class="k red" style="width:30px">X</span></div>
+  <div class="top">
+    <span class="k tab on">CELLS</span><span class="k tab">ROOMS</span><span class="k tab">HUNT HUB</span><span class="k tab">GRID CORE</span>
+    <span class="k teal" style="width:120px;margin-left:10px">THIS ROOM</span>
+    <span class="hint" style="margin-left:auto">Same canvas and tools as today</span>
+  </div>
+  <div style="display:grid;grid-template-columns:230px 520px 1fr;gap:14px;height:620px">
+    <div class="col">
+      <span class="pin" style="left:6px;top:92px"><span class="n">7</span></span>
+      <div class="chip" style="height:26px;display:flex;align-items:center;color:var(--muted)">⌕ Search cells…</div>
+      <div class="row"><span class="k sm on">ALL</span><span class="k sm">UNUSED</span><span class="k sm">RNG ONLY</span><span class="k sm">MINE</span></div>
+      <div id="cells" class="col" style="gap:3px"></div>
+      <div class="row" style="margin-top:auto"><span class="k teal">NEW</span><span class="k">DUPLICATE</span><span class="k red">DELETE</span></div>
+    </div>
+    <div class="col">
+      <div style="display:flex;gap:6px"><span class="k sm">TURN 0°</span><span class="k sm gold">MIRROR X</span><span class="k sm gold">MIRROR Y</span><span style="margin-left:auto;color:var(--green);font-size:10px;font-weight:700">NO PROBLEMS</span></div>
+      <canvas id="big" width="520" height="520" style="border:1px solid var(--wall);background:#050a17"></canvas>
+    </div>
+    <div class="col">
+      <div class="hint" style="border:1px dashed #24406e;padding:10px;height:270px">Build / slot / set tool tiles and tool options: unchanged from today.</div>
+      <span class="pin" style="right:12px;top:380px"><span class="n">8</span></span>
+      <div class="sec">USED IN <span>3 rooms</span></div>
+      <div class="it"><span style="width:44px;color:var(--muted)">L</span><div>L-Gallery · slot B</div><span class="tag hand">w2</span></div>
+      <div class="it"><span style="width:44px;color:var(--muted)">I3</span><div>Long Hall · slot A, C</div><span class="tag hand">w1</span></div>
+      <div class="it"><span style="width:44px;color:var(--muted)">O</span><div>Courtyard · slot D</div><span class="tag hand">w1</span></div>
+      <div class="box" style="margin-top:2px"><div style="display:flex;align-items:center;gap:8px"><span class="hint" style="font-weight:700;color:var(--desc)">IN THE ROLL</span><div class="seg"><span class="k on">YES</span><span class="k">NO</span></div></div><div class="hint">NO keeps it for your rooms only.</div></div>
+      <div class="row" style="margin-top:auto"><span class="k big teal">TEST</span><span class="k big gold" style="flex:2">SAVE</span><span class="k big">FOLDER</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ FRAME 3: SETS ============================ -->
+<div class="cap">3 · ROLL BY SETS: the room rolls one whole set of cells, e.g. [ . ] [ . ] [ / ] or [ . ] [ , ] [ 0 ]</div>
+<div class="win">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h1>CELL EDITOR</h1><span class="k red" style="width:30px">X</span></div>
+  <div class="top">
+    <span class="k tab">CELLS</span><span class="k tab on">ROOMS</span><span class="k tab">HUNT HUB</span><span class="k tab">GRID CORE</span>
+    <span class="k teal" style="width:120px;margin-left:10px">THIS ROOM</span>
+    <span class="hint" style="margin-left:auto">Click a slot in a set to pick its cell · drag sets to reorder · Ctrl+D duplicates a set</span>
+  </div>
+  <div style="display:grid;grid-template-columns:230px 520px 1fr;gap:14px;height:620px">
+    <div class="col">
+      <div class="sec">SHAPES</div>
+      <div id="shapes3" class="col" style="gap:3px"></div>
+      <div class="sec" style="margin-top:8px">I3 ROOMS <span>2 designs</span></div>
+      <div class="it on"><span style="width:34px;color:var(--muted)">I3</span><div><div>Long Hall</div><div class="hint">weight 2 · 3 sets</div></div><span class="tag hand">LIVE</span></div>
+      <div class="it"><span style="width:34px;color:var(--muted)">I3</span><div><div>Pit Run</div><div class="hint">weight 1 · slots</div></div><span class="tag hand">LIVE</span></div>
+      <div class="row" style="margin-top:auto"><span class="k teal">NEW</span><span class="k">DUPLICATE</span><span class="k red">DELETE</span></div>
+    </div>
+    <div class="col">
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="hint" style="font-weight:700;color:var(--desc)">ROLL BY</span><div class="seg"><span class="k" style="height:24px">SLOTS</span><span class="k on" style="height:24px">SETS</span></div>
+        <span class="k gold" style="margin-left:6px">ROLL R</span>
+        <span style="margin-left:auto;color:var(--green);font-size:10px;font-weight:700">NO PROBLEMS</span>
+      </div>
+      <canvas id="room3" width="520" height="190" style="background:#03070f;border:1px solid #1c2f55"></canvas>
+      <div class="sec">SETS <span>one whole set rolls, by weight</span></div>
+      <div id="sets" class="col" style="gap:4px"></div>
+      <span class="k teal" style="height:30px">+ NEW SET</span>
+    </div>
+    <div class="col">
+      <div class="sec">SET 2 · SLOT B</div>
+      <div class="box">
+        <div class="hint">This set's slot B is one cell, picked from the list (or drag one onto the slot).</div>
+        <div id="pick" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px"></div>
+        <div style="display:flex;align-items:center;gap:6px"><span class="hint" style="font-weight:700;color:var(--desc)">TURN</span><div class="seg"><span class="k">0°</span><span class="k on">90°</span><span class="k">180°</span><span class="k">270°</span></div></div>
+      </div>
+      <div class="sec" style="margin-top:6px">THIS ROOM</div>
+      <div class="box">
+        <div style="display:grid;grid-template-columns:64px 1fr;gap:6px;align-items:center">
+          <span class="hint" style="font-weight:700;color:var(--desc)">NAME</span><span style="color:#fff;font-weight:700">Long Hall</span>
+          <span class="hint" style="font-weight:700;color:var(--desc)">WEIGHT</span><div class="step"><span class="k">&lt;</span><em>2</em><span class="k">&gt;</span></div>
+          <span class="hint" style="font-weight:700;color:var(--desc)">TURNS</span><div class="seg"><span class="k on">AS DRAWN</span><span class="k">TURN + MIRROR</span></div>
+          <span class="hint" style="font-weight:700;color:var(--desc)">STATUS</span><div class="seg"><span class="k">DRAFT</span><span class="k on">LIVE</span></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:auto"><span class="k big teal">TEST</span><span class="k big gold" style="flex:2">SAVE</span><span class="k big">FOLDER</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <div><h3>HOW A ROOM ROLLS</h3><ul>
+    <li>A room's <b>shape</b> (Mono … TetL) is picked as today.</li>
+    <li>Its <b>YOURS %</b> <span class="n">6</span> decides: one of your rooms (by weight) <i>or</i> the old roll.</li>
+    <li>Your room: each slot rolls one cell from its <b>pool</b> <span class="n">4</span>, with its own turn. One cell + a set turn = fully hand-made.</li>
+    <li>Or <b>ROLL BY SETS</b> <span class="n">3</span>: the room keeps whole sets of cells and one set rolls, so cells that belong together stay together.</li>
+    <li>TURNS per room: AS DRAWN, or TURN + MIRROR like the old roll.</li>
+    <li>No rooms for a shape yet = the old roll, untouched.</li></ul></div>
+  <div><h3>PHASING OUT THE RNG</h3><ul>
+    <li><span class="n">1</span> each shape shows RNG / MIX / YOURS and how many rooms you've made.</li>
+    <li>The header bar is the share of all rooms in a run that are yours.</li>
+    <li>DRAFT rooms <span class="n">5</span> are saved but never roll, so a half-done room can wait.</li>
+    <li>A cell set <b>IN THE ROLL: NO</b> <span class="n">8</span> only appears in your rooms.</li></ul></div>
+  <div><h3>WHERE THINGS LIVE</h3><ul>
+    <li><b>Cells</b> stay the design pieces (CELLS tab <span class="n">7</span>, today's tools), filtered by UNUSED / RNG ONLY / MINE.</li>
+    <li><b>Rooms</b> are new data: shape, slot pools (cell, weight, turn), weight, chest, status. Saved and folded into code like cells.</li>
+    <li>ROOM VIEW goes: ROOMS <span class="n">3</span> replaces it, with ROLL and a strip of next rolls.</li></ul></div>
+</div>
+
+<script>
+// Cell layouts in the 600 frame (walls x,y,w,h), from CellLayouts.cs
+const L={
+ "Open Plaza":[[50,50,50,50],[500,500,50,50]],
+ "Four Pillars":[[150,150,50,50],[400,150,50,50],[150,400,50,50],[400,400,50,50]],
+ "Vault":[[200,200,200,50],[200,350,200,50]],
+ "Side Alcoves":[[150,150,300,50],[150,400,300,50]],
+ "Corner Nooks":[[50,50,100,50],[50,50,50,100],[450,50,100,50],[500,50,50,100],[50,500,100,50],[50,450,50,100],[450,500,100,50],[500,450,50,100]],
+ "Crossfire":[[150,150,250,50],[200,400,250,50]],
+ "Maze Lite":[[100,100,200,50],[300,100,50,150],[300,350,50,150],[300,450,200,50],[100,250,50,100],[450,250,50,100]],
+ "Pillar Field":[[100,100,50,50],[250,100,50,50],[400,100,50,50],[100,250,50,50],[400,250,50,50],[100,400,50,50],[250,400,50,50],[400,400,50,50]],
+ "Bunker":[[150,150,300,50],[150,400,300,50],[150,200,50,50],[150,350,50,50],[400,200,50,50],[400,350,50,50]],
+ "Barricades":[[50,100,350,50],[200,200,350,50],[50,400,350,50]],
+ "Diagonal Cross":[[150,150,50,50],[400,150,50,50],[150,400,50,50],[400,400,50,50],[200,200,50,50],[350,200,50,50],[200,350,50,50],[350,350,50,50]],
+ "Safe Room":[[150,150,300,50],[150,150,50,300],[400,150,50,300],[150,400,100,50],[350,400,100,50]],
+ "Barracks":[[0,150,250,50],[350,150,250,50]],
+ "Hall & Alcoves":[[0,150,250,50],[350,150,250,50],[0,400,250,50],[350,400,250,50]],
+};
+const PITS={"Pit Gallery":[[225,225,150,150]]};
+L["Pit Gallery"]=[[100,100,50,50],[450,450,50,50]];
+function turn(w,k){let [x,y,ww,hh]=w;for(let i=0;i<k;i++){[x,y,ww,hh]=[600-(y+hh),x,hh,ww];}return [x,y,ww,hh];}
+function drawCell(g,name,ox,oy,s,rot=0,opts={}){
+  const f=s/600;
+  g.fillStyle=opts.bg||"#050a17";g.fillRect(ox,oy,s,s);
+  g.strokeStyle="#0d1a33";g.lineWidth=1;
+  if(s>80){for(let i=1;i<12;i++){g.beginPath();g.moveTo(ox+i*s/12,oy);g.lineTo(ox+i*s/12,oy+s);g.stroke();g.beginPath();g.moveTo(ox,oy+i*s/12);g.lineTo(ox+s,oy+i*s/12);g.stroke();}}
+  (PITS[name]||[]).forEach(p=>{const [x,y,w,h]=turn(p,rot);g.fillStyle="#000";g.fillRect(ox+x*f,oy+y*f,w*f,h*f);g.strokeStyle="#ffcc59";g.strokeRect(ox+x*f+.5,oy+y*f+.5,w*f-1,h*f-1);});
+  (L[name]||[]).forEach(w=>{const [x,y,ww,hh]=turn(w,rot);g.fillStyle="#3f6ab3";g.fillRect(ox+x*f,oy+y*f,ww*f,hh*f);if(s>60){g.strokeStyle="#7aa4ee";g.strokeRect(ox+x*f+.5,oy+y*f+.5,ww*f-1,hh*f-1);}});
+}
+function thumb(id,name,rot=0){const c=document.getElementById(id);if(!c)return;drawCell(c.getContext("2d"),name,0,0,c.width,rot);}
+
+// shapes (cells as col,row)
+const SH=[["Mono",[[0,0]],1,0,"RNG"],["Domino",[[0,0],[1,0]],4,30,"MIX"],["I3",[[0,0],[1,0],[2,0]],2,20,"MIX"],["L3",[[0,0],[0,1],[1,1]],0,0,"RNG"],
+ ["I4",[[0,0],[1,0],[2,0],[3,0]],1,10,"MIX"],["O",[[0,0],[1,0],[0,1],[1,1]],2,40,"MIX"],["T",[[0,0],[1,0],[2,0],[1,1]],0,0,"RNG"],
+ ["S",[[1,0],[2,0],[0,1],[1,1]],0,0,"RNG"],["L",[[0,0],[0,1],[0,2],[1,2]],3,60,"MIX"]];
+function shapeIcon(cells,sz){const c=document.createElement("canvas");c.width=c.height=sz;c.className="th";const g=c.getContext("2d");
+ const mx=Math.max(...cells.map(p=>p[0]))+1,my=Math.max(...cells.map(p=>p[1]))+1,u=Math.floor((sz-4)/Math.max(mx,my,2));
+ const ox=(sz-mx*u)/2,oy=(sz-my*u)/2;cells.forEach(([x,y])=>{g.fillStyle="#1f3a6e";g.fillRect(ox+x*u+1,oy+y*u+1,u-2,u-2);g.strokeStyle="#59d9e8";g.strokeRect(ox+x*u+1.5,oy+y*u+1.5,u-3,u-3);});return c;}
+const shEl=document.getElementById("shapes");
+SH.forEach(([n,cells,count,pct,st],i)=>{const d=document.createElement("div");d.className="it"+(n=="L"?" on":"");
+ d.appendChild(shapeIcon(cells,30));
+ const t=document.createElement("div");t.style.flex="1";t.innerHTML=`<div>${n}</div><div class="bar" style="height:4px;margin-top:3px"><i style="width:${pct}%"></i></div>`;d.appendChild(t);
+ const tag=document.createElement("span");tag.className="tag "+(st=="RNG"?"rng":pct>=100?"hand":"mix");tag.textContent=count?`${count} · ${pct}%`:"RNG";d.appendChild(tag);shEl.appendChild(d);});
+
+// room canvas: L shape (0,0),(0,1),(0,2),(1,2) ; slots A..D
+const room=document.getElementById("room").getContext("2d");
+const RC=[["A",0,0,"Side Alcoves",1],["B",0,1,"Pit Gallery",0],["C",0,2,"Corner Nooks",0],["D",1,2,"Barracks",0]];
+const S=140,OX=160,OY=8;
+room.fillStyle="#03070f";room.fillRect(0,0,520,470);
+// outer room wall outline
+RC.forEach(([l,cx,cy,name,rot])=>drawCell(room,name,OX+cx*S,OY+cy*S,S,rot));
+// open joins between cells (no wall), outline only outside
+room.strokeStyle="#4a78c4";room.lineWidth=3;
+room.beginPath();room.moveTo(OX,OY);room.lineTo(OX+S,OY);room.lineTo(OX+S,OY+2*S);room.lineTo(OX+2*S,OY+2*S);room.lineTo(OX+2*S,OY+3*S);room.lineTo(OX,OY+3*S);room.closePath();room.stroke();
+room.setLineDash([4,4]);room.lineWidth=1;room.strokeStyle="rgba(89,217,232,.35)";
+[[OX,OY+S,OX+S,OY+S],[OX,OY+2*S,OX+S,OY+2*S],[OX+S,OY+2*S,OX+S,OY+3*S]].forEach(([a,b,c,d])=>{room.beginPath();room.moveTo(a,b);room.lineTo(c,d);room.stroke();});
+room.setLineDash([]);
+// selected slot B
+room.strokeStyle="#ffcc59";room.lineWidth=2;room.strokeRect(OX+2,OY+S+2,S-4,S-4);
+RC.forEach(([l,cx,cy,name,rot],i)=>{const x=OX+cx*S,y=OY+cy*S;
+ room.fillStyle=i==1?"#ffcc59":"#0b1630";room.fillRect(x+5,y+5,20,18);room.strokeStyle=i==1?"#ffcc59":"#59d9e8";room.lineWidth=1;room.strokeRect(x+5.5,y+5.5,19,17);
+ room.fillStyle=i==1?"#000":"#59d9e8";room.font="bold 12px Segoe UI";room.textAlign="center";room.fillText(l,x+15,y+19);
+ room.textAlign="left";room.font="bold 10px Segoe UI";room.fillStyle="#c2cce8";
+ const pool={A:"1 cell · 90°",B:"3 cells",C:"2 cells",D:"1 cell"}[l];room.fillText(pool,x+30,y+18);});
+room.font="bold 10px Segoe UI";room.fillStyle="#6c7a99";room.textAlign="left";
+room.fillText("dashed = open seam between cells · doors as today",10,462);// open as today · dashed = open seam between cells",10,462);
+
+// next rolls strip
+const rolls=document.getElementById("rolls");
+const RR=[["Side Alcoves","Pit Gallery","Corner Nooks","Barracks"],["Side Alcoves","Four Pillars","Corner Nooks","Barracks"],["Side Alcoves","Vault","Open Plaza","Barracks"],["Side Alcoves","Pit Gallery","Open Plaza","Barracks"],["Side Alcoves","Four Pillars","Corner Nooks","Barracks"],["Side Alcoves","Vault","Corner Nooks","Barracks"]];
+RR.forEach((r,i)=>{const c=document.createElement("canvas");c.width=78;c.height=80;c.className="th";c.style.border="1px solid "+(i==0?"#ffcc59":"#24406e");
+ const g=c.getContext("2d");g.fillStyle="#03070f";g.fillRect(0,0,78,80);const s=24,ox=15,oy=4;
+ [[0,0],[0,1],[0,2],[1,2]].forEach(([x,y],j)=>drawCell(g,r[j],ox+x*s,oy+y*s,s,j==0?1:0));rolls.appendChild(c);});
+
+// slot pool
+const POOL=[["Pit Gallery","pits · 2 pillars",3,"ANY",50],["Four Pillars","open",2,"ANY",33],["Vault","2 bars",1,"0°",17]];
+const pe=document.getElementById("pool");
+POOL.forEach(([n,sub,w,rot,p],i)=>{const d=document.createElement("div");d.className="pool"+(i==0?" on":"");
+ const c=document.createElement("canvas");c.width=c.height=46;c.className="th";drawCell(c.getContext("2d"),n,0,0,46);d.appendChild(c);
+ d.insertAdjacentHTML("beforeend",`<div style="flex:1"><div class="nm">${n}</div><div class="sub">${sub}</div>
+ <div class="seg" style="margin-top:3px">${["ANY","0°","90°","180°","270°"].map(r=>`<span class="k${r==rot?" on":""}">${r}</span>`).join("")}</div></div>
+ <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><div class="step"><span class="k">&lt;</span><em>${w}</em><span class="k">&gt;</span></div><span class="pct" style="font-size:11px">${p}%</span></div>
+ <span class="k red sm" style="width:20px;padding:0">×</span>`);pe.appendChild(d);});
+
+// cells list
+const CL=[["Open Plaza",2,"MIX"],["Four Pillars",4,"MIX"],["Vault",1,"MIX"],["Side Alcoves",3,"MIX"],["Corner Nooks",2,"MIX"],["Crossfire",0,"RNG"],["Maze Lite",0,"RNG"],["Pillar Field",1,"MIX"],["Bunker",0,"RNG"],["Barricades",0,"RNG"],["Pit Gallery",3,"MINE"],["Safe Room",0,"RNG"],["Barracks",2,"MIX"]];
+const ce=document.getElementById("cells");
+CL.forEach(([n,u,st])=>{const d=document.createElement("div");d.className="it"+(n=="Four Pillars"?" on":"");
+ const c=document.createElement("canvas");c.width=c.height=22;c.className="th";drawCell(c.getContext("2d"),n,0,0,22);d.appendChild(c);
+ d.insertAdjacentHTML("beforeend",`<span>${n}</span>`+(st=="MINE"?`<span class="tag hand">MINE · ${u}</span>`:u?`<span class="tag mix">IN ${u} ROOMS</span>`:`<span class="tag rng">RNG ONLY</span>`));ce.appendChild(d);});
+
+drawCell(document.getElementById("big").getContext("2d"),"Four Pillars",0,0,520);
+["r0","r1","r2"].forEach((id,i)=>{const c=document.getElementById(id),g=c.getContext("2d");g.fillStyle="#03070f";g.fillRect(0,0,34,34);
+ const s=11;[[0,0],[0,1],[0,2],[1,2]].forEach(([x,y],j)=>drawCell(g,[["Side Alcoves","Pit Gallery","Corner Nooks","Barracks"],["Open Plaza","Pit Gallery","Pit Gallery","Vault"],["Bunker","Crossfire","Four Pillars","Maze Lite"]][i][j],6+x*s,0.5+y*s,s));});
+
+// frame 3: sets
+const sh3=document.getElementById("shapes3");
+SH.slice(0,5).forEach(([n,cells,count,pct])=>{const d=document.createElement("div");d.className="it"+(n=="I3"?" on":"");d.appendChild(shapeIcon(cells,26));
+ d.insertAdjacentHTML("beforeend",`<span>${n}</span><span class="tag ${count?"mix":"rng"}">${count?count+" · "+pct+"%":"RNG"}</span>`);sh3.appendChild(d);});
+const SETS=[[["Open Plaza",0],["Open Plaza",0],["Crossfire",0]],[["Open Plaza",0],["Side Alcoves",1],["Pit Gallery",0]],[["Four Pillars",0],["Vault",1],["Four Pillars",0]]];
+const r3=document.getElementById("room3").getContext("2d");r3.fillStyle="#03070f";r3.fillRect(0,0,520,190);
+const s3=160,x3=20,y3=15;SETS[1].forEach(([n,rot],i)=>drawCell(r3,n,x3+i*s3,y3,s3,rot));
+r3.strokeStyle="#4a78c4";r3.lineWidth=3;r3.strokeRect(x3,y3,3*s3,s3);
+r3.setLineDash([4,4]);r3.lineWidth=1;r3.strokeStyle="rgba(89,217,232,.35)";[1,2].forEach(i=>{r3.beginPath();r3.moveTo(x3+i*s3,y3);r3.lineTo(x3+i*s3,y3+s3);r3.stroke();});r3.setLineDash([]);
+r3.strokeStyle="#ffcc59";r3.lineWidth=2;r3.strokeRect(x3+s3+2,y3+2,s3-4,s3-4);
+["A","B","C"].forEach((l,i)=>{const x=x3+i*s3;r3.fillStyle=i==1?"#ffcc59":"#0b1630";r3.fillRect(x+5,y3+5,20,18);r3.strokeStyle=i==1?"#ffcc59":"#59d9e8";r3.lineWidth=1;r3.strokeRect(x+5.5,y3+5.5,19,17);
+ r3.fillStyle=i==1?"#000":"#59d9e8";r3.font="bold 12px Segoe UI";r3.textAlign="center";r3.fillText(l,x+15,y3+19);});
+r3.textAlign="left";r3.fillStyle="#6c7a99";r3.font="bold 10px Segoe UI";r3.fillText("showing SET 2",x3,186);
+const se=document.getElementById("sets");const SW=[2,3,1],tot=6;
+SETS.forEach((set,i)=>{const d=document.createElement("div");d.className="pool"+(i==1?" on":"");
+ d.insertAdjacentHTML("beforeend",`<span style="width:44px;font-weight:800;color:${i==1?"#ffcc59":"#8cb3f7"}">SET ${i+1}</span>`);
+ set.forEach(([n,rot],j)=>{const c=document.createElement("canvas");c.width=c.height=52;c.className="th";c.style.marginLeft=j?"-1px":"0";if(i==1&&j==1)c.style.outline="2px solid #ffcc59";drawCell(c.getContext("2d"),n,0,0,52,rot);d.appendChild(c);});
+ d.insertAdjacentHTML("beforeend",`<div style="flex:1;padding-left:6px" class="sub">${set.map(x=>x[0]).join(" · ")}</div>
+ <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><div class="step"><span class="k">&lt;</span><em>${SW[i]}</em><span class="k">&gt;</span></div><span class="pct" style="font-size:11px">${Math.round(SW[i]/tot*100)}%</span></div>
+ <span class="k red sm" style="width:20px;padding:0">×</span>`);se.appendChild(d);});
+const pk=document.getElementById("pick");
+["Open Plaza","Four Pillars","Vault","Side Alcoves","Corner Nooks","Crossfire","Maze Lite","Pillar Field","Bunker","Pit Gallery"].forEach(n=>{const c=document.createElement("canvas");c.width=c.height=52;c.className="th";c.style.width="100%";c.style.height="auto";if(n=="Side Alcoves")c.style.outline="2px solid #ffcc59";drawCell(c.getContext("2d"),n,0,0,52);c.title=n;pk.appendChild(c);});
+</script>
+</body></html>

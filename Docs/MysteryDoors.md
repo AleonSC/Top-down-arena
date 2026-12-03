@@ -1,6 +1,6 @@
 # Mystery doors: sealed doors on the outer walls you pay vectors to open
 
-Status: **all four steps built** (protocol 385 for the wire; the rooms rework and step 4 changed nothing on the wire). Balance numbers below are a first look. Decided with the owner on Nov 17, 2026. Expanding arena only. Builds on
+Status: **all four steps built**; **tiers: steps 1-2 built** (Dec 3, protocol 601; see [Tiers](#tiers-owner-dec-3)) (protocol 385 for the wire; the rooms rework and step 4 changed nothing on the wire). Balance numbers below are a first look. Decided with the owner on Nov 17, 2026. Expanding arena only. Builds on
 [`SurpriseRooms.md`](SurpriseRooms.md) (shapes, placement), [`BreachRooms.md`](BreachRooms.md) (Stash, a door lined up with a
 wall spot), [`Nodes.md`](Nodes.md) (tiny shop / Black Market rooms) and [`FactionMinis.md`](FactionMinis.md). **Drawing rooms stays
 exactly as it is**: doors are a second, cheaper way to grow the map.
@@ -136,3 +136,30 @@ A hallway behind a door is now a **Relic Gauntlet** 40% of the time (`Mystery.Ga
 - The beams are a pure function of a clock: the host's, sent at the end of `Msg.ExpandState` (protocol 460), kept on a client as an offset (`RelicGauntletClock`).
 - Files: `Core/RelicGauntlet.cs`, `Game/RelicGauntletLook.cs`; test `MysteryContentsTest` (suite `mysterydoor`); preview `GAUNTLET=<clock s> GRIDCORE=1 EXPANDMAP=0 [GAUNTLETAT=<u>] ZOOM=0.45` (`clip.sh ... GAUNTLET=0:7:0.1` for the animation).
 - Only one entrance (a mystery hallway has one door); the far end stays a wall. Open: more laser patterns (the six in `laser-patterns.html`), a pick-up banner, bots skipping gauntlets.
+
+## Tiers (owner Dec 3)
+
+Goal: players can tell roughly what they're getting into. Every door shows a **tier I / II / III**; danger and reward rise together.
+
+| Question | Decision |
+|---|---|
+| What sets the tier | **Its own seeded roll** (not room size); the room and its contents are then picked from that tier's pool. Price follows the tier. |
+| Layouts | **Tagged layout pools** (Dec 3): `CellLayout.Tier` (0 = any); a mystery room picks layouts of its tier plus untiered ones; placed pieces keep the full pool. Tier I: open, cover, few traps, extra loot slots. Tier III: tight lanes, pits, lasers / set traps, more sleeper spots, a set chest. A TIER chip in the Cell Editor inspector tags layouts. |
+| What the door reveals | **The risk band only**: pips on the hologram door, price tag, minimap and build map. Shape and kind (chest, gauntlet, vendor) stay hidden until it opens. |
+
+First-guess numbers (tune after bots measure them):
+
+| Tier | Weight | Price | Behind it |
+|---|---|---|---|
+| I (Ink) | 45 | 8 | small room: a pack of 15 basic enemies (88%), or a shop / Arms Dealer / Medic (4% each); always a bonus loot stash |
+| II (Gold) | 35 | 16 | medium room 70: sleeping groups (78%) or empty (22%), 30% room chest; hallway 30: a chest at the far end |
+| III (Danger) | 20 | 26 | medium room 65: a sleeping group at **every** sleeper slot, 2 elites (`TierThreeElites`), a **sure chest** (Upgrade 8 : Relic 3); hallway 35: the Relic Gauntlet |
+
+Round a boss (no enemies), tiers II and III still roll; their enemy rooms turn empty as today, the chest stays.
+
+Steps:
+1. **Core + wire** (built, protocol 601): `MysteryTier` on `MysteryDoor` (rolled in `RollMysteryDoors`, sent in `Msg.ExpandState`: **protocol bump**),
+   `Mystery.TierFor`, the tier pools replacing `RoomFor`/`KindFor` weights, `PriceForTier`; suite `mysterydoor`.
+2. **Layouts** (built: Supply Cache and Garden Court for I, Kill Box and Lane Gauntlet for III; no set chests, the tier's sure chest covers it): `CellLayout.Tier`, the tier filter in the mystery room's layout pick, 2-3 new tier I and tier III layouts, the Cell Editor TIER chip; suite `celllayouts`.
+3. **Look**: tier pips on `DrawMysteryDoor`, `DrawMysteryHint`, `DrawMysteryOnMap`, `DrawHoloMystery`; previews per tier.
+4. **Balance**: bots weigh tier against vectors held; measure clear rate and vectors gained per tier.

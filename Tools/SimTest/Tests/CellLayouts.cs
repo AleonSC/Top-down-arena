@@ -32,7 +32,7 @@ static partial class Program
                 foreach (var tr in t.Traps)
                     if (hit(tr[0], tr[1], 20) && tr[2] == 0) { bad++; Console.WriteLine(tag + "a trap slot is in a wall"); }
             }
-        Check(CellLayouts.All.Length == 18 && bad == 0, "eighteen layouts, each turned four ways: the middle and door lanes open, walls and slots inside the cell (" + bad + " bad)");
+        Check(CellLayouts.All.Length == 22 && bad == 0, "twenty-two layouts (four of them a mystery tier's), each turned four ways: the middle and door lanes open, walls and slots inside the cell (" + bad + " bad)");
 
         // the Cell Editor's file: an edit round-trips, shows in the turned copies, and reverts
         {
@@ -224,7 +224,31 @@ static partial class Program
                 CellLayouts.TryPlan(CellLayouts.Plans(single), cx, cy, out var pl1);
                 seen.Add(pl1.Layout);
             }
-        Check(seen.Count == CellLayouts.All.Length, "a lone cell can use any of the eighteen layouts");
+        int untiered = CellLayouts.OfTier(0).Length;
+        Check(seen.Count == untiered && untiered == 18 && seen.All(i => CellLayouts.All[i].Tier == 0), "a lone cell can use any of the eighteen untiered layouts, never a tiered one");
+
+        // Mystery door tiers (owner Dec 3): a tiered mystery room's cells take its tier's layouts (most of them), never another tier's.
+        Check(CellLayouts.OfTier(1).Length >= 2 && CellLayouts.OfTier(3).Length >= 2 && CellLayouts.OfTier(2).Length == 0, "tier I and tier III each have their own layouts (" + CellLayouts.OfTier(1).Length + ", " + CellLayouts.OfTier(3).Length + ")");
+        Check(CellLayouts.OfTier(1).Concat(CellLayouts.OfTier(3)).All(i => CellLayoutEdits.Problems(CellLayouts.All[i]).Count == 0), "the tier layouts keep the room rules");
+        foreach (int tierTag in new[] { 1, 3 })
+        {
+            int mine = 0, other = 0, cellsSeen = 0;
+            for (int cx = -4; cx < 12; cx += 2)
+                for (int cy = -4; cy < 12; cy += 2)
+                {
+                    var box = new List<ExpansionRoom> { new ExpansionRoom { X = Expansion.GridX0 + cx * Expansion.GridCell, Y = Expansion.GridY0 + cy * Expansion.GridCell, W = 2 * Expansion.GridCell, H = 2 * Expansion.GridCell, Tier = (byte)tierTag } };
+                    foreach (var kv in CellLayouts.Plans(box))
+                    {
+                        cellsSeen++;
+                        int t = CellLayouts.All[kv.Value.Layout].Tier;
+                        if (t == tierTag) mine++;
+                        else if (t != 0) other++;
+                    }
+                }
+            Check(other == 0 && mine > cellsSeen / 2 && mine < cellsSeen, "a tier " + (tierTag == 1 ? "I" : "III") + " mystery room takes its tier's layouts in about " + CellLayouts.TierChance + "% of its cells, never another tier's (" + mine + " of " + cellsSeen + ")");
+        }
+        var tierLine = CellLayoutEdits.Line(CellLayouts.All[CellLayouts.OfTier(3)[0]]);
+        Check(CellLayoutEdits.FromFields(tierLine.Split('\t'), 0).Tier == 3 && LayoutFold.CellEntry(tierLine.Split('\t')).Contains("Tier = 3"), "a layout's tier is kept in its saved line and folds back into the code");
 
         var allRooms = new List<ExpansionRoom>(Expansion.GridCore());
         allRooms.AddRange(spot.Rooms);
