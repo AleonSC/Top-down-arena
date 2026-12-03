@@ -58,6 +58,15 @@ static partial class Program
         // Players stand where they're told (the client moves its own player).
         V2 hostAt = new V2(200f, 200f), friendAt = new V2(1400f, 200f);
         Action hold = () => { g.Players[1].Pos = hostAt; cg.Players[2].Pos = friendAt; };
+        // Won: each walks onto their own cards under the altar and takes them (Interact).
+        int onCard = 0;  // (ticks stood on the cards: the client's position reaches the host before it takes)
+        Action takeCards = () =>
+        {
+            var a = g.MyLoot; if (a != null && Game.InPocket(a.Pos)) hostAt = a.Pos;
+            var b = cg.MyLoot; if (b != null && Game.InPocket(b.Pos)) friendAt = b.Pos;
+            if (g.InRoom) hold();
+            if (++onCard % 10 == 0) { g.ResolveLoot(true); cg.ResolveLoot(true); }
+        };
         Action quiet = () =>
         {
             ((System.Collections.IList)typeof(Game).GetField("spawnQueue", flags).GetValue(g)).Clear();
@@ -137,18 +146,37 @@ static partial class Program
         Run(s, dt, 0.3f, null, hold);  // the client hears about the win a moment after the host
         Check(z0 == 0 && g.ChallengePhase == RoomPhase.Won && g.ZoneIndex == Challenges.ZoneCount && cg.ChallengePhase == RoomPhase.Won, "Hold the Zones: standing in each zone fills it, and three won is the challenge");
 
-        // The altar: touch it for the prize, picked from rare or better; out at the gate, which closes.
-        hostAt = g.AltarPos;
-        V2 gateAt = g.PortalPos;
-        Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) hold(); });
+        // The altar: a "?" card for each under it, only its owner's; nothing given until it's taken, and it can't be scrapped.
         var me = g.Players[1];
         var friend = g.Players[2];
+        var cards = g.Loots.Values.Where(l => l.Kind == LootKind.Prize).ToList();
+        bool cardEach = cards.Count == 2 && cards.Any(l => l.Owner == 1) && cards.Any(l => l.Owner == 2) && cards.All(l => Game.InPocket(l.Pos))
+            && cg.Loots.Values.Any(l => l.Kind == LootKind.Prize && l.Owner == 2) && me.PrizePicks == 0 && !me.OfferPrize && !g.Loots.Values.Any(l => l.Kind == LootKind.Kit);
+        hostAt = cards.First(l => l.Owner == 1).Pos;
+        Run(s, dt, 0.2f, null, hold);
+        int vecs = me.Vectors;
+        g.ResolveLoot(false);  // (the Discard key)
+        Run(s, dt, 3f, null, hold);
+        bool noScrap = g.MyLoot != null && me.Vectors == vecs && g.ChallengePhase == RoomPhase.Won;
+        Check(cardEach && noScrap, "a won room drops a \"?\" card for each who took part (no room kit outside the Expanding arena); it waits to be taken, can't be scrapped, and the room waits for it");
+        // F pressed the moment the friend lands on their card, before the host has their new position: the host refuses,
+        // and the card comes back on the client's screen (it used to vanish there for good).
+        var fc = cg.Loots.Values.First(l => l.Kind == LootKind.Prize && l.Owner == 2);
+        friendAt = fc.Pos;
+        hold();
+        cg.ResolveLoot(true);
+        Run(s, dt, 0.3f, null, hold);
+        bool hidden = cg.MyLoot == null && g.Loots.Values.Any(l => l.Owner == 2);
+        Run(s, dt, Game.LootSentHide + 0.5f, () => cg.MyLoot != null, hold);
+        Check(hidden && cg.MyLoot != null && friend.PrizePicks == 0, "a take the host refuses (the client's position not there yet) brings the card back on the client, to take again");
+        V2 gateAt = g.PortalPos;
+        Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) takeCards(); });
         bool prize = me.OfferPrize && me.Offer != null && me.Offer.All(u => Upgrades.All[u].Rarity >= Rarity.Rare)
             || me.OfferLegendary && me.PrizePicks == 1;
         bool friendPrize = friend.OfferPrize || friend.OfferLegendary && friend.PrizePicks == 1;
         bool outAtGate = me.Pos.DistanceTo(gateAt) < 200f && !Game.InPocket(me.Pos);
         Check(!g.InRoom && g.ChallengePhase == RoomPhase.None && g.State == MatchState.Intermission && prize && friendPrize && outAtGate,
-            "touching the altar gives everyone who took part a prize pick of rare or better cards; they come out at the gate, it closes and the break carries on");
+            "taking the \"?\" card opens a prize pick of rare or better cards; once all are taken everyone comes out at the gate, it closes and the break carries on");
         bool prizeOnly = true;
         var rng = new Random(5);
         foreach (Role r in new[] { Role.Tank, Role.Dps, Role.Healer })
@@ -203,9 +231,14 @@ static partial class Program
         Run(s, dt, 40f, () => g.ChallengePhase != RoomPhase.Active, () => { hold(); foreach (var e in g.Enemies.Values) { if (e.TargetId == 2) friendLeftAlone = false; if (e.SpawnT <= 0f) e.Hp = 0f; } });
         Check(goal == Challenges.RushGoal(1) && g.RoomKills >= goal && g.ChallengePhase == RoomPhase.Won && cg.RoomKills >= goal - 2 && friendLeftAlone,
             "Kill Rush alone: " + goal + " kills wins it (" + g.RoomKills + "), and its enemies leave the player outside alone");
-        Run(s, dt, 16f, () => !g.InRoom, hold);  // nobody touches the altar: it gives the prize by itself
-        Check(!g.InRoom && (me.PrizePicks > 0 || me.OfferPrize || me.LegendaryQueue.Count > 0) && friend.PrizePicks == 0 && !friend.OfferPrize,
-            "an altar nobody touches still gives the prize in the end, only to those who took part");
+        Run(s, dt, Challenges.AltarWait + 4f, () => !g.InRoom, hold);  // nobody takes the card: it comes out to the gate with them
+        var left = g.Loots.Values.FirstOrDefault(l => l.Kind == LootKind.Prize);
+        bool carried = !g.InRoom && left != null && left.Owner == 1 && !Game.InPocket(left.Pos) && left.Pos.DistanceTo(g.PortalPos) < 200f
+            && g.Loots.Count == 1 && me.PrizePicks == 0 && !me.OfferPrize;
+        hostAt = left != null ? left.Pos : hostAt;
+        Run(s, dt, 2f, () => g.Loots.Count == 0, () => { hold(); if (++onCard % 10 == 0) g.ResolveLoot(true); });
+        Check(carried && g.Loots.Count == 0 && (me.PrizePicks > 0 || me.OfferPrize || me.OfferLegendary) && friend.PrizePicks == 0 && !friend.OfferPrize,
+            "a \"?\" card nobody takes goes out round the gate when the room ends, still to take, and only for those who took part");
         noPicks();
         hostAt = new V2(200f, 200f);
 
@@ -253,7 +286,7 @@ static partial class Program
         Check(soloGoal == Challenges.RushGoal(1) && g.RoomGoal == Challenges.RushGoal(2) && cg.RoomGoal == g.RoomGoal,
             "Kill Rush: a late join raises the goal from " + soloGoal + " to " + g.RoomGoal + " (seen on the client)");
         Run(s, dt, 40f, () => g.ChallengePhase != RoomPhase.Active, () => { hold(); foreach (var e in g.Enemies.Values) if (e.SpawnT <= 0f) e.Hp = 0f; });
-        Run(s, dt, 16f, () => !g.InRoom, hold);
+        Run(s, dt, 16f, () => !g.InRoom, () => { if (g.InRoom) takeCards(); });
         noPicks();
         hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
 
@@ -275,7 +308,7 @@ static partial class Program
         Check(soloMax == Challenges.CrystalHpBase && Math.Abs(g.CrystalMax - (soloMax + share)) < 0.01f && lost >= 100f && lost < 140f && Math.Abs(cg.CrystalMax - g.CrystalMax) < 0.01f,
             "Defend the Crystal: a late join raises the crystal's health from " + soloMax + " to " + g.CrystalMax + ", its damage kept (seen on the client)");
         g.CrystalHp = 0f;
-        Run(s, dt, 6f, () => !g.InRoom, hold);
+        Run(s, dt, 6f, () => !g.InRoom, () => { if (g.InRoom) takeCards(); });
         noPicks();
         hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
 
@@ -299,8 +332,7 @@ static partial class Program
         Check(gkSolo && gkDuo, "The Gatekeeper: sized for those who went in, and a late join grows it to their party's size (half health stays half)");
         if (soloGk != null) soloGk.Hp = 0f;
         Run(s, dt, 2f, () => g.ChallengePhase == RoomPhase.Won, hold);
-        hostAt = g.AltarPos;
-        Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) hold(); });
+        Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) takeCards(); });
         noPicks();
         hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
 
@@ -315,8 +347,7 @@ static partial class Program
         if (gate != null) gate.Hp = 0f;
         Run(s, dt, 2f, () => g.ChallengePhase == RoomPhase.Won, hold);
         Check(gate != null && shooting && tough && clientSees && g.ChallengePhase == RoomPhase.Won, "The Gatekeeper: a tough mini-boss that fights back, and beating it wins the challenge");
-        hostAt = g.AltarPos;
-        Run(s, dt, 4f, () => !g.InRoom, hold);
+        Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) takeCards(); });
         noPicks();
         hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
 
@@ -342,8 +373,7 @@ static partial class Program
         Check(mirrorLate, "Mirror Match: a late join gets a shadow of their own at once, hunting them, at a solo player's share (seen on the client)");
         foreach (var e in g.Enemies.Values) e.Hp = 0f;
         Run(s, dt, 2f, () => g.ChallengePhase == RoomPhase.Won, hold);
-        hostAt = g.AltarPos;
-        Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) hold(); });
+        Run(s, dt, 4f, () => !g.InRoom, () => { if (g.InRoom) takeCards(); });
         noPicks();
         hostAt = new V2(200f, 200f); friendAt = new V2(1400f, 200f);
 
@@ -380,6 +410,37 @@ static partial class Program
         g.DevOpenPortal(ChallengeKind.KillRush);
         Run(s, dt, Game.AutoReadyCountdown + 4f, () => g.State == MatchState.Fighting, () => { noPicks(); hold(); });
         Check(g.ChallengePhase != RoomPhase.Portal && g.State == MatchState.Fighting && g.Wave == wave + 1, "a gate nobody went through goes when the next wave starts");
+
+        // In the Expanding arena a won room also drops one room kit card (a Shop kit) for one of them: take it for the team or scrap it.
+        {
+            foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); }
+            g.Loots.Clear(); g.RoomTokens.Clear();
+            var hostLoot = typeof(Game).GetMethod("HostLoot", flags);
+            int kitsTaken = 0, scrapped = 0;
+            bool shopKits = true, oneKit = true;
+            for (int round = 0; round < 2; round++)
+            {
+                g.ChallengePhase = RoomPhase.Won; g.ChallengeNow = ChallengeKind.KillRush;
+                g.RoomIn.Clear(); g.RoomIn.Add(1); g.RoomIn.Add(2);
+                g.AltarPos = Challenges.PocketMid;
+                typeof(Game).GetMethod("DropRoomPrizes", flags).Invoke(g, null);
+                var kits = g.Loots.Values.Where(l => l.Kind == LootKind.Kit).ToList();
+                oneKit &= kits.Count == 1 && g.Loots.Values.Count(l => l.Kind == LootKind.Prize) == 2;
+                if (kits.Count != 1) break;
+                var kit = kits[0];
+                shopKits &= Game.KitOf(kit.Item).Kind == RoomKind.Shop;
+                var owner = g.Players[kit.Owner];
+                owner.Pos = kit.Pos;
+                int v0 = owner.Vectors, tok0 = g.RoomTokens.Count;
+                hostLoot.Invoke(g, new object[] { kit.Owner, kit.Id, round == 0 });  // round 0 takes it, round 1 scraps it
+                if (round == 0 && g.RoomTokens.Count == tok0 + 1) kitsTaken++;
+                if (round == 1 && g.RoomTokens.Count == tok0 && owner.Vectors > v0) scrapped++;
+                g.Loots.Clear();
+            }
+            Check(oneKit && shopKits && kitsTaken == 1 && scrapped == 1, "Expanding arena: a won room also drops one Shop room kit card; taking it gives the team the kit, scrapping it gives vectors");
+            foreach (var gg in new[] { g, cg }) gg.Diff.Set(DiffKnob.ArenaExpanding, 0f);
+            g.ChallengePhase = RoomPhase.None; g.ChallengeNow = ChallengeKind.None; g.RoomIn.Clear(); g.RoomTokens.Clear();
+        }
 
         // Records: each room played and won is kept in the profile, and survives saving.
         var prof = new Profile();

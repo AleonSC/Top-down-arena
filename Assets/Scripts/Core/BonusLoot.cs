@@ -34,26 +34,32 @@ namespace Arena
             {
                 if (roll.Float() >= (chance ?? BonusLoot.Chance))
                     continue;
-                bool vec = roll.Float() < BonusLoot.VectorChance, orb = roll.Float() < BonusLoot.OrbChance;
-                foreach (int owner in LootOwners())  // (a full copy each)
-                {
-                    int gold = BonusLoot.Vectors(Wave);
-                    while (gold > 0)
-                    {
-                        int v = Math.Min(5, gold);
-                        gold -= v;
-                        AddCoin(owner, v, at, 6f, 16f);
-                    }
-                    if (vec)
-                        AddCoin(owner, BonusLoot.VectorValue, at, 6f, 16f);
-                    if (orb)
-                        SpawnOrb(at, false, owner: owner);
-                }
+                DropStash(at, roll);
                 stashes++;
             }
             if (stashes > 0)
                 DoLog(stashes + " bonus loot stash(es) in a new room");
             return stashes;
+        }
+
+        /// Host: one bonus loot stash at `at` (its bigger pickup and orb rolled from `roll`), a full copy for each player.
+        void DropStash(V2 at, DetRandom roll)
+        {
+            bool vec = roll.Float() < BonusLoot.VectorChance, orb = roll.Float() < BonusLoot.OrbChance;
+            foreach (int owner in LootOwners())  // (a full copy each)
+            {
+                int gold = BonusLoot.Vectors(Wave);
+                while (gold > 0)
+                {
+                    int v = Math.Min(5, gold);
+                    gold -= v;
+                    AddCoin(owner, v, at, 6f, 16f);
+                }
+                if (vec)
+                    AddCoin(owner, BonusLoot.VectorValue, at, 6f, 16f);
+                if (orb)
+                    SpawnOrb(at, false, owner: owner);
+            }
         }
     }
 }

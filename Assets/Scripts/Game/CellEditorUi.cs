@@ -437,7 +437,7 @@ namespace Arena
             string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+C / V copy, paste  ·  Ctrl+S save"
                 : cedTab == 1 ? "Hand-made rooms per shape: click a slot to pick its cells. Each shape's YOURS share phases out the old roll.  ESC  CLOSE"
                 : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
-                : "Grid runs: the core's ten floor plans, each the whole room. Drag walls, click pillars and crates in, right click to remove.  ESC  CLOSE";
+                : "Grid runs: the core's ten floor plans, each the whole room. Drag out walls, pits, plates and lasers, click the rest in, right click to remove.  ESC  CLOSE";
             var body = DkWindow(panel, "CELL EDITOR", sub, () => cellEditorOpen = false, CrtStyle.Gold);
             var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 4 * 150f + 24f, 28f), 4, 8f);
             for (int i = 0; i < 4; i++)
