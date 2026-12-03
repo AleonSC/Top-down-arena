@@ -34,9 +34,9 @@ namespace Arena
         Player NearestPlayer(V2 from)
         {
             Player best = null;
-            bool fromCell = HoldingCells.Count > 0 && InCellZone(from), fromPocket = InPocket(from);  // (and in a challenge's pocket arena only those in it, Challenges.cs)  // (in a Holding Cell only its prisoner counts; outside, nobody locked in one)
+            bool fromCell = HoldingCells.Count > 0 && InCellZone(from), fromPocket = InPocket(from), fromTrap = InTrapdoorRoom(from);  // (and in a challenge's pocket arena only those in it, Challenges.cs)  // (in a Holding Cell only its prisoner counts; outside, nobody locked in one)
             foreach (var p in Players.Values)
-                if (!p.Downed && (HoldingCells.Count == 0 || InCellZone(p.Pos) == fromCell) && (!InRoom || InPocket(p.Pos) == fromPocket) && (best == null || p.Pos.DistanceSq(from) < best.Pos.DistanceSq(from)))
+                if (!p.Downed && (HoldingCells.Count == 0 || InCellZone(p.Pos) == fromCell) && (!InRoom || InPocket(p.Pos) == fromPocket) && InTrapdoorRoom(p.Pos) == fromTrap && (best == null || p.Pos.DistanceSq(from) < best.Pos.DistanceSq(from)))
                     best = p;
             return best;
         }

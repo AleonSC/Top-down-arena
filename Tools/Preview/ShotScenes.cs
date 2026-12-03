@@ -3536,6 +3536,19 @@ static partial class Shot {
           break;
         }
       }
+      string tdoor = Environment.GetEnvironmentVariable("TRAPDOOR");  // TRAPDOOR=<swing 0-1>: a one-cell Combat room with a trapdoor (Trapdoors.cs), drawn that far open, everyone 130 px left of it; TRAPDOORROOM=1: everyone down in the trapdoor room (TrapdoorLook.cs)
+      if (tdoor != null) {
+        Trapdoors.Forced = true; ArenaApp.PreviewTrapdoorOpen = float.Parse(tdoor, System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
+          xg.Expanded.Add(po.Rooms[0]); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
+          V2 at = new V2(po.Rooms[0].X + 450, po.Rooms[0].Y + 450); bool found = false;
+          foreach (var r in xg.RoomTrapList) if (r.Kind == TrapKind.Trapdoor && r.Pos.X > po.Rooms[0].X && r.Pos.X < po.Rooms[0].X1 && r.Pos.Y > po.Rooms[0].Y && r.Pos.Y < po.Rooms[0].Y1) { at = r.Pos; found = true; break; }
+          if (!found) { xg.Expanded.RemoveAt(xg.Expanded.Count - 1); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null); continue; }
+          foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = at + new V2(-130f, 0f);
+          break;
+        }
+        if (Environment.GetEnvironmentVariable("TRAPDOORROOM") != null) foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = Trapdoors.Landing;
+      }
       string xat = Environment.GetEnvironmentVariable("EXPANDAT");  // EXPANDAT=x,y: every player stands there
       if (xat != null) { var xa = Array.ConvertAll(xat.Split(','), int.Parse); foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(xa[0], xa[1]); }
       if (Environment.GetEnvironmentVariable("TURRETS") != null) {  // TURRETS=1: three Black Market turrets round player 1 (5, 3 and 1 waves left; TurretLook.cs)
