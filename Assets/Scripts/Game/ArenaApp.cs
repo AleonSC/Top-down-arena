@@ -287,6 +287,7 @@ namespace Arena
             else
                 sounds?.SetFtLoop(Sfx.None, 0f, 1f);
             TickIceSpinSound(heard);  // Ice Shards' Shard Spin whirl (IceShardSpinLook.cs)
+            TickPitWindSound(heard);  // the wind up out of a pit near you (PitLook.cs)
             if (heard)
                 TickGaleWallSounds();  // Gale Wall's cast, catches, chime, unleash and hum (GaleWallLook.cs; before TickArcLockSounds, which marks effects heard)
             if (heard)

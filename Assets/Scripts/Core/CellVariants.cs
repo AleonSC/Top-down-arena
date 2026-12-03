@@ -12,7 +12,6 @@ namespace Arena
         public const float VariantChance = 0.4f;  // a Combat cell whose layout has variants takes one this often
         public static string Forced;  // dev (previews, tests): a variant's name (or "any") every cell that can take it takes; null: rolled
 
-        static int[] C(int x, int y, int r) => new[] { x, y, r };  // a round pit
 
         /// The variants, by the plain layout's name (so a reorder of `All` keeps them). Each keeps the middle (the chest) and the four
         /// door lanes clear, and its slots off its pits.
@@ -20,13 +19,13 @@ namespace Arena
         {
             ["Open Plaza"] = new[] { new CellLayout { Name = "Sinkholes",
                 Walls = new[] { W(50, 50, 50, 50), W(500, 500, 50, 50) },
-                Pits = new[] { C(175, 425, 75), C(425, 175, 75) },
+                Pits = new[] { W(50, 400, 150, 150), W(400, 50, 150, 150) },
                 Sleepers = new[] { P(130, 130), P(470, 470) },
                 Traps = new[] { T(300, 150, 0), T(300, 450, 0), T(150, 300, 0), T(450, 300, 0) },
                 Loot = new[] { P(510, 480) } } },
             ["Four Pillars"] = new[] { new CellLayout { Name = "Four Wells",
                 Walls = new int[0][],
-                Pits = new[] { C(150, 150, 50), C(450, 150, 50), C(150, 450, 50), C(450, 450, 50) },
+                Pits = new[] { W(100, 100, 100, 100), W(400, 100, 100, 100), W(100, 400, 100, 100), W(400, 400, 100, 100) },
                 Sleepers = new[] { P(100, 300), P(500, 300) },
                 Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(300, 200, 0), T(300, 400, 0) },
                 Loot = new[] { P(540, 60) } } },
@@ -56,7 +55,7 @@ namespace Arena
                 Loot = new[] { P(500, 120) } } },
             ["Pillar Field"] = new[] { new CellLayout { Name = "Stepping Stones",
                 Walls = new[] { W(250, 100, 50, 50), W(100, 250, 50, 50), W(400, 250, 50, 50), W(250, 400, 50, 50) },
-                Pits = new[] { C(150, 150, 50), C(450, 150, 50), C(150, 450, 50), C(450, 450, 50) },
+                Pits = new[] { W(50, 50, 100, 100), W(450, 50, 100, 100), W(50, 450, 100, 100), W(450, 450, 100, 100) },
                 Sleepers = new[] { P(200, 225), P(355, 355), P(200, 375) },
                 Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(60, 300, 1), T(210, 330, 0), T(380, 380, 0) },
                 Loot = new[] { P(400, 200) } } },
@@ -128,6 +127,9 @@ namespace Arena
             return 1 + rng.Int(n);
         }
 
+        /// A pit as a box: round pits (x, y, r) are retired (owner, Dec 3), so an old one, from saved edits, is the square round it.
+        public static int[] SquarePit(int[] p) => p.Length == 3 ? new[] { p[0] - p[2], p[1] - p[2], p[2] * 2, p[2] * 2 } : p;
+
         /// Is (x, y) (cell-local) inside this pit grown by pad? A pit is x, y, w, h (a box) or x, y, r (round).
         public static bool InPit(int[] p, float x, float y, float pad)
         {
@@ -139,7 +141,7 @@ namespace Arena
             return x > p[0] - pad && x < p[0] + p[2] + pad && y > p[1] - pad && y < p[1] + p[3] + pad;
         }
 
-        /// A room's pits from its cells' layouts, as solids (boxes and discs) in world space.
+        /// A room's pits from its cells' layouts, as boxes in world space.
         public static void AddPits(List<Solid> to, ExpansionRoom r, Dictionary<long, CellPlan> plans)
         {
             foreach (var o in CellOrigins(r))
@@ -149,8 +151,7 @@ namespace Arena
                     continue;
                 foreach (var p in TurnedOf(plan).Pits)
                 {
-                    if (p.Length == 3) { var c = ToWorld(o, p[0], p[1]); to.Add(World.Pillar(c.X, c.Y, p[2] * Scale)); }
-                    else to.Add(BoxToWorld(o, p));
+                    to.Add(BoxToWorld(o, SquarePit(p)));  // (round pits are retired: an old one is built square)
                 }
             }
         }
