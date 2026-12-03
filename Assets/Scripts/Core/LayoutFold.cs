@@ -105,7 +105,7 @@ namespace Arena
                 {
                     var nv = p.Split(':');
                     var v = Items(nv[1])[0];
-                    calls.Add(nv[0] == SetSpawn.BasicName ? "SBasic(" + v[0] + ", " + v[1] + ", " + v[2] + ")" : "S(EnemyType." + nv[0] + ", " + v[0] + ", " + v[1] + ", " + v[2] + ")");
+                    calls.Add(nv[0] == SetSpawn.BasicName ? Call("SBasic", v, 3) : "S(EnemyType." + nv[0] + ", " + Call("", v, 3).Substring(1));
                 }
                 more.Append(",\n                Spawns = ").Append(NewArray(calls));
             }
@@ -113,7 +113,7 @@ namespace Arena
             {
                 var calls = new List<string>();
                 foreach (var v in Items(f[9]))
-                    calls.Add("Ch(ChestKind." + Chest(v[0]) + ", " + v[1] + ", " + v[2] + ")");
+                    calls.Add("Ch(ChestKind." + Chest(v[0]) + ", " + Call("", new[] { v[1], v[2] }).Substring(1));
                 more.Append(",\n                Chests = ").Append(NewArray(calls));
             }
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
@@ -124,15 +124,72 @@ namespace Arena
         }
 
         /// Just past the `}` that closes the `{` at `open` (an entry ends there whatever its last field is).
+        /// Braces in a `//` comment, a `/* */` comment, a string or a char literal don't count.
         static int BlockEnd(string code, int open)
         {
             int depth = 0;
             for (int i = open; i < code.Length; i++)
-                if (code[i] == '{')
+            {
+                char c = code[i];
+                if (c == '/' && i + 1 < code.Length && code[i + 1] == '/')
+                {
+                    int nl = code.IndexOf('\n', i);
+                    if (nl < 0)
+                        return -1;
+                    i = nl;
+                }
+                else if (c == '/' && i + 1 < code.Length && code[i + 1] == '*')
+                {
+                    int close = code.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                    if (close < 0)
+                        return -1;
+                    i = close + 1;
+                }
+                else if (c == '"' || c == '\'')
+                {
+                    int j = i + 1;
+                    while (j < code.Length && code[j] != c && code[j] != '\n')
+                        j += code[j] == '\\' ? 2 : 1;
+                    if (j >= code.Length || code[j] != c)
+                        return -1;
+                    i = j;
+                }
+                else if (c == '{')
                     depth++;
-                else if (code[i] == '}' && --depth == 0)
+                else if (c == '}' && --depth == 0)
                     return i + 1;
+            }
             return -1;
+        }
+
+        /// The `// ...` comment ending each field's line of an entry, by field name (a hand note such as "flush with the door").
+        static Dictionary<string, string> FieldComments(string entry)
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var ln in entry.Split('\n'))
+            {
+                var m = Regex.Match(ln, @"^\s*(?:new CellLayout \{ )?(\w+) = .*?,(\s*//.*)$");
+                if (m.Success)
+                    map[m.Groups[1].Value] = m.Groups[2].Value;
+            }
+            return map;
+        }
+
+        /// `entry` with the comments put back after their fields' lines (only lines that end with a comma: the last field's
+        /// line ends the entry, and its comment stays outside it in the code).
+        static string WithComments(string entry, Dictionary<string, string> comments)
+        {
+            if (comments.Count == 0)
+                return entry;
+            var lines = entry.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var m = Regex.Match(lines[i], @"^\s*(?:new CellLayout \{ )?(\w+) = ");
+                string note;
+                if (m.Success && lines[i].EndsWith(",", StringComparison.Ordinal) && comments.TryGetValue(m.Groups[1].Value, out note))
+                    lines[i] += note;
+            }
+            return string.Join("\n", lines);
         }
 
         /// Cell layout lines into CellLayouts.cs's text.
@@ -144,12 +201,17 @@ namespace Arena
                 var f = line.Split('\t');
                 int at = f.Length >= 5 && f.Length <= 10 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
                 int end = at < 0 ? -1 : BlockEnd(code, at + "new CellLayout ".Length);
+                if (end >= 0 && code.IndexOf("new CellLayout", at + 1, end - at - 1, StringComparison.Ordinal) >= 0)
+                    end = -1;  // (the entry's end ran into the next one: leave the code alone)
                 if (end < 0)
                 {
                     keep.Append(line).Append('\n');
                     continue;
                 }
-                code = code.Substring(0, at) + CellEntry(f) + code.Substring(end);
+                string entry;
+                try { entry = WithComments(CellEntry(f), FieldComments(code.Substring(at, end - at))); }
+                catch (FormatException) { keep.Append(line).Append('\n'); continue; }
+                code = code.Substring(0, at) + entry + code.Substring(end);
                 folded.Add(f[0]);
             }
             rest = keep.ToString();
@@ -172,12 +234,16 @@ namespace Arena
             foreach (var ln in old.Split('\n'))
                 if (ln.Length > 0)
                     lines[ln.Split('\t')[0]] = ln;
+            var keep = new StringBuilder();
             foreach (var ln in Lines(edits))
                 if (ln.Split('\t').Length == 4)
                 {
                     lines[ln.Split('\t')[0]] = ln;
                     folded.Add(ln.Split('\t')[0]);
                 }
+                else
+                    keep.Append(ln).Append('\n');  // (a line it can't read stays in the edits file)
+            rest = keep.ToString();
             var data = new StringBuilder();
             foreach (var ln in lines.Values)
                 data.Append(ln).Append('\n');
@@ -185,32 +251,74 @@ namespace Arena
             return code.Substring(0, g.Index) + esc + code.Substring(g.Index + g.Length);
         }
 
-        /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`).
+        /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`; a file from before Dec 2 holds quarters
+        /// or halves, unfolded into whole rooms here).
         public static string Cores(string code, string edits, out string rest, List<string> folded)
         {
+            bool whole = edits.Contains(CoreLayoutEdits.Whole);
             var keep = new StringBuilder();
             foreach (var line in Lines(edits))
             {
                 var f = line.Split('\t');
-                Match m = f.Length == 2
-                    ? new Regex("Name = \"" + Regex.Escape(f[0]) + "\",.*?Pieces = new\\[\\] \\{.*?\\} \\},", RegexOptions.Singleline).Match(code)
-                    : Match.Empty;
-                if (!m.Success)
+                int from, to;
+                if (f.Length != 2 || !PiecesSpan(code, f[0], out from, out to))
                 {
                     keep.Append(line).Append('\n');
                     continue;
                 }
                 var calls = new List<string>();
+                bool ok = true;
                 foreach (var p in f[1].Split(';'))
                     if (p.Length > 0)
-                        calls.Add("P(" + string.Join(", ", p.Split(',')) + ")");
-                string block = m.Value;
-                string head = block.Substring(0, block.IndexOf("Pieces = new[] {", StringComparison.Ordinal));
-                code = code.Substring(0, m.Index) + head + "Pieces = new[] { " + string.Join(", ", calls) + " } }," + code.Substring(m.Index + m.Length);
+                    {
+                        var nums = p.Split(',');
+                        ok &= Array.TrueForAll(nums, v => int.TryParse(v.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _));
+                        calls.Add("P(" + string.Join(", ", Array.ConvertAll(nums, v => v.Trim())) + ")");
+                    }
+                if (!ok)
+                {
+                    keep.Append(line).Append('\n');
+                    continue;
+                }
+                if (!whole)  // (a file from before Dec 2: the quarter or half, unfolded into the whole room)
+                {
+                    var parsed = new List<int[]>();
+                    foreach (var p in f[1].Split(';'))
+                        if (p.Length > 0)
+                            parsed.Add(Array.ConvertAll(p.Split(','), v => int.Parse(v.Trim(), CultureInfo.InvariantCulture)));
+                    calls.Clear();
+                    foreach (var p in CoreLayouts.Unfold(f[0], parsed.ToArray()))
+                        calls.Add("P(" + string.Join(", ", Array.ConvertAll(p, v => v.ToString(CultureInfo.InvariantCulture))) + ")");
+                }
+                string pieces = calls.Count == 0 ? "new int[0][]" : NewArray(calls);  // (`new[] { }` has no type to infer: it wouldn't compile)
+                code = code.Substring(0, from) + pieces + " " + code.Substring(to);
                 folded.Add(f[0]);
             }
             rest = keep.ToString();
             return code;
+        }
+
+        /// Where core plan `name`'s Pieces value is in the code: from just after `Pieces = ` to the `}` closing the plan's entry.
+        /// False unless it is found inside that plan's own `{ ... }` and is its last field.
+        static bool PiecesSpan(string code, string name, out int from, out int to)
+        {
+            from = to = -1;
+            int at = code.IndexOf("Name = \"" + name + "\",", StringComparison.Ordinal);
+            if (at < 0 || code.IndexOf("Name = \"" + name + "\",", at + 1, StringComparison.Ordinal) >= 0)
+                return false;  // (missing, or twice: don't guess)
+            int open = code.LastIndexOf('{', at);
+            int end = open < 0 ? -1 : BlockEnd(code, open);
+            if (end < 0)
+                return false;
+            int p = code.IndexOf("Pieces = ", at, end - at, StringComparison.Ordinal);
+            if (p < 0)
+                return false;
+            from = p + "Pieces = ".Length;
+            to = end - 1;  // (the entry's closing brace)
+            string value = code.Substring(from, to - from);
+            if (Regex.IsMatch(value, @"[,{]\s*\w+ = "))
+                return false;  // (another field after it: not ours to replace)
+            return true;
         }
 
         /// Fold one edits text into one code file under `root` (the Unity project folder); the edits file `editsPath` keeps the
@@ -227,9 +335,9 @@ namespace Arena
             string rest;
             string next = fold(lf, editsText, out rest, folded);
             if (next != lf)
-                File.WriteAllText(path, crlf ? next.Replace("\n", "\r\n") : next, new UTF8Encoding(false));
+                SaveStore.SafeWrite(path, crlf ? next.Replace("\n", "\r\n") : next);  // (a temp file swapped in: a crash or a full disk can't leave half a .cs file)
             if (rest.Length > 0)
-                File.WriteAllText(editsPath, rest);
+                SaveStore.SafeWrite(editsPath, rest);
             else if (File.Exists(editsPath))
                 File.Delete(editsPath);
             return folded;

@@ -97,12 +97,13 @@ namespace Arena
 
         /// In the Unity editor, SAVE also writes the saved file into the code (`LayoutFold`, as Tools/CellEdits/fold.py does), so a
         /// build has the edit with no fold step; returns the code file's name, or null when not in the editor or nothing folded.
-        static string FoldIntoCode(string codeFile, string editsPath, LayoutFold.Folder fold)
+        static string FoldIntoCode(string codeFile, string editsPath, LayoutFold.Folder fold, Action<List<string>> onFolded)
         {
             if (!Application.isEditor || !File.Exists(editsPath))
                 return null;
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             var folded = LayoutFold.Write(root, codeFile, File.ReadAllText(editsPath), editsPath, fold);
+            onFolded(folded);  // (what's in the code now is the new "as the code has it": a revert after this is a change to save)
             return folded.Count > 0 ? Path.GetFileName(codeFile) : null;
         }
 
@@ -113,8 +114,14 @@ namespace Arena
                 OpenFolder(Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts", "Core")) : Application.persistentDataPath);
         }
 
+        /// The layout editors (cell, hub, core) and their edits files: only in the Unity editor or a development build. A shipped
+        /// game never loads a layout edit, as a guest with one would build different walls from its host (nothing in Hello says).
+        static bool LayoutEditorsOn => Application.isEditor || Debug.isDebugBuild;
+
         void LoadCellLayoutEdits()
         {
+            if (!LayoutEditorsOn)
+                return;
             LoadHubLayoutEdits();  // (HubEditorUi.cs)
             LoadCoreLayoutEdits();  // (CoreEditorUi.cs)
             try { CellTemplateRequests.Load(CellReqPath); }
@@ -171,6 +178,13 @@ namespace Arena
 
         void CedSave()
         {
+            for (int i = 0; i < cedWork.Length; i++)
+                if (CedDirty(i) && CellLayoutEdits.ProblemsAt(cedWork[i]).Count > 0)
+                {
+                    // (a walled door or a chest in a wall would go into the code, and the celllayouts suite would fail the next PR)
+                    cedNote = "Not saved: " + CellLayouts.All[i].Name + " has " + CellLayoutEdits.Problems(cedWork[i])[0] + ". Fix it first (or REVERT it).";
+                    return;
+                }
             int n = 0;
             for (int i = 0; i < cedWork.Length; i++)
                 if (CedDirty(i))
@@ -183,7 +197,7 @@ namespace Arena
                 CellLayoutEdits.Save(CellEditPath);
                 bool any = n > 0 || cedTested;
                 cedTested = false;
-                string where = FoldIntoCode(LayoutFold.CellCode, CellEditPath, LayoutFold.Cells) ?? CellLayoutEdits.FileName;
+                string where = FoldIntoCode(LayoutFold.CellCode, CellEditPath, LayoutFold.Cells, CellLayoutEdits.Folded) ?? CellLayoutEdits.FileName;
                 cedNote = !any ? "Nothing new to save." : "Saved " + n + " layout" + (n == 1 ? "" : "s") + " to " + where + ". New rooms use them.";
                 if (CellTemplateRequests.Mine.Count > 0 || CellTemplateRequests.Deletes.Count > 0 || File.Exists(CellReqPath))  // (one SAVE: your templates and deletions too)
                 {
@@ -429,8 +443,8 @@ namespace Arena
             return new[] { x0, y0, w, h };
         }
 
-        int cedTab;  // 0 cells, 1 room view (RoomViewUi.cs), 2 hub (HubEditorUi.cs)
-        static readonly string[] CedTabNames = { "CELLS", "ROOM VIEW", "HUB", "CORE" };
+        int cedTab;  // 0 cells, 1 room view (RoomViewUi.cs), 2 hunt hub (HubEditorUi.cs), 3 grid core (CoreEditorUi.cs)
+        static readonly string[] CedTabNames = { "CELLS", "ROOM VIEW", "HUNT HUB", "GRID CORE" };
         bool cedTested;  // layouts were applied by a test without SAVE
 
         void DrawCellEditor()
@@ -438,8 +452,8 @@ namespace Arena
             var panel = DevPanel;
             string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+S save  ·  tool keys on the tiles"
                 : cedTab == 1 ? "A piece as the game builds it: every cell's layout together. Click a cell to edit its layout.  ESC  CLOSE"
-                : cedTab == 2 ? "The hub's floor plans (1600 x 900): drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
-                : "The core's ten floor plans: edit the bright part, the dim copies are its mirrors. Drag walls, click pillars and crates in, right click to remove.  ESC  CLOSE";
+                : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
+                : "Grid runs: the core's ten floor plans, each the whole room. Drag walls, click pillars and crates in, right click to remove.  ESC  CLOSE";
             var body = DkWindow(panel, "CELL EDITOR", sub, () => cellEditorOpen = false, CrtStyle.Gold);
             var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 4 * 150f + 24f, 28f), 4, 8f);
             for (int i = 0; i < 4; i++)

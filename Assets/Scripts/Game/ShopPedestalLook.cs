@@ -144,7 +144,7 @@ namespace Arena
                     int id = me.Shelf[slot];
                     var u = Upgrades.All[id];
                     w.Rows = PixelArt.RowsFor(u); w.Ink = Upgrades.ColorOf(u); w.Name = u.Name; w.Desc = Upgrades.DescFor(u, me.Weapon);
-                    w.Price = Game.Price(id); w.Slot = slot; w.Used = !Upgrades.Available(id, game.OfferFor(me));
+                    w.Price = game.Price(id); w.Slot = slot; w.Used = !Upgrades.Available(id, game.OfferFor(me));
                     res.Add(w);
                     slot++;
                 }
@@ -159,7 +159,7 @@ namespace Arena
                     var w = NoWare();
                     w.At = pieces[i]; w.Wall = far; w.Piece = i; w.Card = card; w.Ink = CardColor(card);
                     w.Name = Expansion.CardName(card); w.Desc = Expansion.CardBlurb(card);
-                    w.Price = Expansion.BuilderPrice(card);
+                    w.Price = game.ShopCardPrice(card);
                     string why = me != null ? game.BuilderRefusal(me, i) : "Closed";
                     w.Used = why != null && why != "Not enough vectors"; w.Why = w.Used ? why : null;
                     res.Add(w);
@@ -177,7 +177,7 @@ namespace Arena
                     var u = Upgrades.All[id];
                     var w = NoWare();
                     w.Mod = id; w.Rows = PixelArt.RowsFor(u); w.Ink = ArmsInk; w.Name = u.Name; w.Desc = me != null ? Upgrades.DescFor(u, me.Weapon) : "";
-                    w.Price = me != null ? Game.RoomTypePrice(me, id) : 0; w.Used = me == null || !Upgrades.Available(id, game.OfferFor(me));
+                    w.Price = me != null ? game.RoomTypePrice(me, id) : 0; w.Used = me == null || !Upgrades.Available(id, game.OfferFor(me));
                     items.Add(w);
                 }
                 for (int k = 0; k < Market.Count; k++)

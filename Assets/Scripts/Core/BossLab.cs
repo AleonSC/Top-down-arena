@@ -347,8 +347,8 @@ namespace Arena
         {
             for (int i = 0; i < PicksFor; i++)
             {
-                var offer = Upgrades.RollOffer(rng, g.OfferFor(p), 1 + i);
-                if (offer != null && offer.Length > 0)
+                var offer = KeepsWeapon(Upgrades.RollOffer(rng, g.OfferFor(p), 1 + i));
+                if (offer.Length > 0)
                     g.GrantUpgrade(p.Id, offer[rng.Next(offer.Length)]);
             }
             if (Legendaries)
@@ -364,6 +364,21 @@ namespace Arena
                 if (s.Id != AbilityId.None)
                     g.GainMastery(p, s.Id, xp);
             g.DevHeal(p.Id);
+        }
+
+        /// The offer's cards that leave the seat's weapon in hand: no Calling that replaces it (the Railspike) or adds a
+        /// second one the bot swaps to (the Rocket Pod), so a fight is played with the weapon picked in the setup.
+        static int[] KeepsWeapon(int[] offer)
+        {
+            var keep = new List<int>();
+            if (offer != null)
+                foreach (int id in offer)
+                {
+                    var way = Game.WayOf(Upgrades.All[id].Calling);
+                    if (way != Game.CallingWay.Replace && way != Game.CallingWay.SecondSlot)
+                        keep.Add(id);
+                }
+            return keep.ToArray();
         }
 
         public float TeamBossDps => FightTime > 0f ? SumBossDamage() / FightTime : 0f;

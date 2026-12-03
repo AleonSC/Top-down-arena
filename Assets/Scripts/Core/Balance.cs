@@ -39,7 +39,7 @@ namespace Arena
         {
             switch (t)
             {
-                case EnemyType.Warden: return 3.25f;        // the Warden (was 2.5: a duo of Good bots left the Count at ~22 s, before its searchlight could play)
+                case EnemyType.Warden: return 2.6f;        // the Warden (was 2.5: a duo of Good bots left the Count at ~22 s, before its searchlight could play; 3.25 made it 130 s, longer than the next two bosses, and a wall on Hard and Nightmare: Dec 2 audit)
                 case EnemyType.HiveQueen: return 2.5f;    // (was 3.5: also 273 s)
                 case EnemyType.ReaperOfDusk:
                 case EnemyType.ReaperOfDawn:
@@ -48,7 +48,7 @@ namespace Arena
                 case EnemyType.Colossus: return 2f;       // its breathers and phase changes stretch the fight (Colossus.cs) (was 2.3: about 1.5x the early bosses' fights, Nov 30 audit)
                 case EnemyType.Duelist: return 1.8f;      // (was 2.8: about 2.3x the early bosses' fights, Nov 30 audit)
                 case EnemyType.Lich: return 1.5f;         // (was 3.2: about 2.6x the early bosses' fights with Good bots, Nov 30 audit; 1.9 still 2.2x)
-                case EnemyType.StormHerald: return 2.6f;  // (was 3.5: about 1.9x the early bosses' fights, Nov 30 audit)
+                case EnemyType.StormHerald: return 1.9f;  // (was 3.5: about 1.9x the early bosses' fights, Nov 30 audit; 2.6: 2.8x the Lich's health on wave 80, fights to 354 s, Dec 2 audit)
                 case EnemyType.Devourer: return 1.7f;      // (was 2: two bots lost to it once Deployable Turret replaced Artillery Assault)
                 case EnemyType.Eclipse: return 2.0f;      // the final boss: five phases, about twice as long as the others (Eclipse.cs) (was 5.5: about 3.5x with Good bots, Nov 30 audit; 4.1 still 2.7x; 3.5 timed out 71% of Normal-bot grid fights, 2.6 still 56%: no one stall, the fight just ran long)
                 default: return 2.5f;

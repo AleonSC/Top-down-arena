@@ -270,7 +270,7 @@ namespace Arena
                 wave = StrengthWave(wave);  // (a long hunt's steps count half a wave each: Hunts.cs)
             if (type == EnemyType.Gatekeeper || type == EnemyType.Shadow || FactionMinis.Is(type))  // a challenge or mini-boss room's: a share of a boss's (Challenges.cs)
                 return BossEquivalentHp(wave) * (type == EnemyType.Shadow ? Challenges.ShadowShare : Challenges.MiniBossShare);
-            float hp = d.Hp * (1f + 0.15f * (wave - 1)) * PartyHpScale(d.IsBoss);
+            float hp = d.Hp * (1f + 0.15f * (wave - 1) + (d.IsBoss ? 0f : LateWaveHp * Math.Max(0, wave - LateWaveFrom))) * PartyHpScale(d.IsBoss);
             if (d.IsBoss)
                 hp *= BossHpMult(type) * BossHpBonus;  // Balance.cs
             // Players' damage multiplies as upgrades stack, so late bosses need more than linear scaling.
@@ -281,6 +281,11 @@ namespace Arena
             hp *= D(DiffKnob.EnemyHp) * (d.IsBoss ? D(DiffKnob.BossHp) : 1f);  // the run's difficulty (Difficulty.cs)
             return hp;
         }
+
+        /// Regular enemies past wave 25 (the Campaign's shown wave 50) gain this much more health a wave on top (x1.3 by wave 50):
+        /// every other pressure knob has stopped growing by then, and players' damage keeps climbing (Dec 2 2026 audit).
+        public const int LateWaveFrom = 25;
+        public const float LateWaveHp = 0.1f;
 
         /// Late bosses' extra health: +10% a wave after wave 20 (x1.5 at 25, x4 at 50).
         public static float LateBossBoost(int wave) => wave > LateBossWave ? 1f + LateBossScaling * (wave - LateBossWave) : 1f;

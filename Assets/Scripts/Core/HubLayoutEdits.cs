@@ -95,6 +95,16 @@ namespace Arena
             Layouts.Replace(id, solids, crates);
         }
 
+        /// SAVE wrote these plans into the code (LayoutFold): the code has them as they are now (a later revert is saved too).
+        public static void Folded(IEnumerable<string> names)
+        {
+            Snapshot();
+            var set = new HashSet<string>(names);
+            foreach (var id in Ids())
+                if (set.Contains(Layouts.Get(id).Name))
+                    original[(int)id] = Current(id);
+        }
+
         public static void Revert(LayoutId id)
         {
             Snapshot();

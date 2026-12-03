@@ -281,7 +281,7 @@ namespace Arena
             var l = DkStack.Cells(col.Next(44f), 3, 6f);
             if (DkKey(l[0], "BOSS LAB", false, FxCalm, size: 12, minSize: 9, accent: CrtStyle.Gold, sub: "bots vs a boss", rawSize: true))
                 OpenBossLab();  // BossLabUi.cs
-            if (DkKey(l[1], "CELL EDITOR", false, FxCalm, size: 12, minSize: 9, accent: CrtStyle.Gold, sub: "room layouts", rawSize: true))
+            if (DkKey(l[1], "CELL EDITOR", false, FxCalm, size: 12, minSize: 9, accent: CrtStyle.Gold, sub: LayoutEditorsOn ? "room layouts" : "dev builds only", rawSize: true) && LayoutEditorsOn)
                 OpenCellEditor();  // CellEditorUi.cs
             if (DkKey(l[2], "UI EDITOR", false, FxCalm, size: 12, minSize: 9, accent: CrtStyle.Gold, sub: "any screen", rawSize: true))
                 OpenUiEditor();  // UiEditorUi.cs

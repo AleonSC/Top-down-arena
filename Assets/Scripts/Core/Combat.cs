@@ -1230,7 +1230,7 @@ namespace Arena
             else if (killer != null && e.Def.Xp > 0 && Has(RunMod.Bloodlust))
                 Heal(killer, Paths.BloodMoonHeal(Wave), null, "Bloodlust");
             Score += (int)Math.Round(e.Score * (e.Elite ? 3 : 1) * PathBonus * FloorBonusAt(e.Pos));
-            GrantXp(KillXp(e) * (e.Elite ? 3 : 1) * PathBonus * FloorBonusAt(e.Pos) * ZombieXpScale(e));  // (Zombie Infection splits it over the horde)
+            GrantXp(KillXp(e) * (e.Elite ? EliteXp : 1f) * DifficultyXpScale(e) * PathBonus * FloorBonusAt(e.Pos) * ZombieXpScale(e));  // (Zombie Infection splits it over the horde)
             MaybeRise(e, killer);  // Zombies.cs
             if (ExpandingOn)
                 DropCoins(e);  // Coins.cs: gold lies on the ground as coins that never despawn
