@@ -164,8 +164,8 @@ Markdown summary, an `EnemyDef` draft and the JSON spec, with a "plays like" ene
 
 UI code is built from four small pieces (all CRT look; `Ui.cs` is drawing primitives only):
 
-- **Widgets** (`Game/DevKit.cs`): `DkKey` (button), `DkChoice` (lit while chosen), `DkSwitch`, `DkField`, `DkSub` / `DkPanel` /
-  `DkHud` / `DkBox` (boxes), `DkTitle`, `DkTag`, `DkBar`. Pick a colour with `Ui.Neutral` (phosphor), `Ui.Danger`, `Ui.GoldButton`
+- **Widgets** (`Game/DevKit.cs`): `DkKey` (button), `DkChoice` (lit while chosen), `DkToggle` (ON / OFF, lit with a tick), `DkSwitch` (label + toggle), `DkField`, `DkSub` / `DkPanel` /
+  `DkHud` / `DkBox` (boxes), `DkTitle`, `DkTag`, `DkBar`. Colours come from `CrtStyle` (`Neutral`, `Danger`, `GoldButton`, ...)
   or any colour for an accent.
 - **Layout** (`Game/UiLayout.cs`): `DkStack.Column/Row(area, gap)` with `.Next(size)`, `.Space`, `.Rest()`, and `DkStack.Cells` /
   `Grid` for keys and tiles, so rows reflow when you change a size. `DkWindow(panel, title, sub, onClose)` is the shell of a tool
