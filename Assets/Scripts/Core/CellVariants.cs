@@ -153,6 +153,7 @@ namespace Arena
                     else to.Add(BoxToWorld(o, p));
                 }
             }
+            AddBridges(to, r, plans, t => t.Pits);
         }
     }
 }

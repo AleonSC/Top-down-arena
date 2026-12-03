@@ -122,6 +122,8 @@ namespace Arena
                 more.Append(",\n                Tier = ").Append(f[10]);
             if (Field(f, 11) == "1")
                 more.Append(",\n                Made = true");
+            if (Field(f, 12).Length > 0 && Field(f, 12) != "0")
+                more.Append(",\n                Seams = ").Append(f[12]);
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
                 + "                Walls = " + Points(f[1], "W") + ",\n"
                 + "                Sleepers = " + Points(f[2], "P") + ",\n"
@@ -225,11 +227,11 @@ namespace Arena
             foreach (var line in Lines(edits))
             {
                 var f = line.Split('\t');
-                int at = f.Length >= 5 && f.Length <= 12 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
+                int at = f.Length >= 5 && f.Length <= 13 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
                 int end = at < 0 ? -1 : BlockEnd(code, at + "new CellLayout ".Length);
                 if (end >= 0 && code.IndexOf("new CellLayout", at + 1, end - at - 1, StringComparison.Ordinal) >= 0)
                     end = -1;  // (the entry's end ran into the next one: leave the code alone)
-                if (end < 0 && at < 0 && Field(f, 11) == "1" && f.Length <= 12 && AppendCell(ref code, f))
+                if (end < 0 && at < 0 && Field(f, 11) == "1" && f.Length <= 13 && AppendCell(ref code, f))
                 {
                     folded.Add(f[0]);  // (one of your cells: a new entry at the end of `All`)
                     continue;

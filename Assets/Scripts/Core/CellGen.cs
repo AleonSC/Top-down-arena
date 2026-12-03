@@ -148,7 +148,10 @@ namespace Arena
 
         /// The piece made ready to drop: turned (k quarter turns) and flipped about its own middle, then moved so its middle is at (x, y),
         /// its corner kept on the 50 grid (25 for a piece with a thin wall).
-        public static CellLayout Placed(CellLayout piece, int k, bool flip, float x, float y)
+        public static CellLayout Placed(CellLayout piece, int k, bool flip, float x, float y) => Placed(piece, k, flip, x, y, C, C);
+
+        /// The same, kept inside a w x h frame (a whole room drawn at once: RoomWhole.cs).
+        public static CellLayout Placed(CellLayout piece, int k, bool flip, float x, float y, int w, int h)
         {
             var b = Bounds(piece);
             int cx2 = b[0] + b[2], cy2 = b[1] + b[3];
@@ -162,9 +165,9 @@ namespace Arena
             if (fy > g / 2) fy -= g;
             int dx = (int)Math.Round((x - (b[0] + b[2]) / 2f) / g) * g + fx, dy = (int)Math.Round((y - (b[1] + b[3]) / 2f) / g) * g + fy;
             while (b[0] + dx < 0) dx += g;
-            while (b[2] + dx > C) dx -= g;
+            while (b[2] + dx > w) dx -= g;
             while (b[1] + dy < 0) dy += g;
-            while (b[3] + dy > C) dy -= g;
+            while (b[3] + dy > h) dy -= g;
             return Shift(p, dx, dy);
         }
 

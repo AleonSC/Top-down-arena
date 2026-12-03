@@ -221,6 +221,7 @@ namespace Arena
         void CedPickLayout(int index)
         {
             rdFromRoom = false;  // (another cell picked: no longer from a room's slot; RdEditCell sets it again)
+            cedWholeOn = false;
             cedIndex = index;
             cedUndo.Clear();
             cedRedo.Clear();
@@ -238,10 +239,14 @@ namespace Arena
             var kr1 = DkStack.Cells(new Rect(area.x, area.yMax - 50f, area.width, 23f), 2, 4f);
             var kr2 = DkStack.Cells(new Rect(area.x, area.yMax - 24f, area.width, 23f), 2, 4f);
             keys[0] = kr1[0]; keys[1] = kr1[1]; keys[2] = kr2[0]; keys[3] = kr2[1];
+            var whole = new Rect(area.x, area.yMax - 76f, area.width, 23f);  // (WHOLE ROOM: a blank room shape to draw as one, RoomWholeUi.cs)
+            if (DkTintKey(whole, "WHOLE ROOM", CrtStyle.Gold, cedShapePop, 10))
+                cedShapePop = !cedShapePop;
+            cedShapeAt = whole;
             var chipRow = new Rect(area.x, search.yMax + 3f, area.width, 16f);
             if (DrawCellFilterChips(chipRow, ref cedFilter))
                 cedListScroll = 0;
-            var list = new Rect(area.x, chipRow.yMax + 4f, area.width, keys[0].y - chipRow.yMax - 8f);
+            var list = new Rect(area.x, chipRow.yMax + 4f, area.width, whole.y - chipRow.yMax - 8f);
 
             // the rows: headers and layouts, filtered by the search
             var rows = new List<int>();  // >= 0 a built-in layout, -1 - i your template i, -100 - g a header (0 open, 1 room-like, 2 mine)
@@ -577,7 +582,6 @@ namespace Arena
             var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
             const float rh = 20f, gap = 3f;
             Func<int, Rect> Row = i => new Rect(inner.x, inner.y + 16f + i * (rh + gap), inner.width, rh);
-            const int C = CellLayouts.Cell;
             if (cedSelKind == CedThing.None && DrawCedSpeedOptions(inner, Row, l))
                 return;
             if (cedSelKind == CedThing.None)
@@ -640,7 +644,7 @@ namespace Arena
                     s = CedSpawnOf(s.X, s.Y);
                     l.Spawns[cedSelIdx] = s;
                 }
-                v = CedNumRow(Row(2), "SPOT", "p", new[] { "x", "y" }, new[] { s.X, s.Y }, new[] { 0, 0 }, new[] { C, C });
+                v = CedNumRow(Row(2), "SPOT", "p", new[] { "x", "y" }, new[] { s.X, s.Y }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                 if (v[0] != s.X || v[1] != s.Y)
                     l.Spawns[cedSelIdx] = s.At(v[0], v[1]);
                 return;
@@ -649,16 +653,16 @@ namespace Arena
             switch (cedSelKind)
             {
                 case CedThing.Wall:
-                    v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { C - it[2], C - it[3] });
+                    v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { CedFW - it[2], CedFH - it[3] });
                     it[0] = v[0]; it[1] = v[1];
-                    v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[2], it[3] }, new[] { 25, 25 }, new[] { C - it[0], C - it[1] });
+                    v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[2], it[3] }, new[] { 25, 25 }, new[] { CedFW - it[0], CedFH - it[1] });
                     it[2] = v[0]; it[3] = v[1];
                     Ui.Label(Row(2), "Drag a corner to resize. 25 = the outer wall's thickness.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                     break;
                 case CedThing.Sleeper:
                 case CedThing.Loot:
                 case CedThing.Trap:
-                    v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { C, C });
+                    v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                     it[0] = v[0]; it[1] = v[1];
                     if (cedSelKind == CedThing.Trap)
                     {
@@ -667,13 +671,13 @@ namespace Arena
                     }
                     break;
                 case CedThing.Pit:
-                    v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { C, C });
+                    v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                     it[0] = v[0]; it[1] = v[1];
                     if (it.Length == 3)
                         it[2] = CedNumRow(Row(1), "RADIUS", "r", new[] { "r" }, new[] { it[2] }, new[] { 25 }, new[] { 300 })[0];
                     else
                     {
-                        v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[2], it[3] }, new[] { 50, 50 }, new[] { C, C });
+                        v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[2], it[3] }, new[] { 50, 50 }, new[] { CedFW, CedFH });
                         it[2] = v[0]; it[3] = v[1];
                     }
                     break;
@@ -687,16 +691,16 @@ namespace Arena
                         cedChestKind = ((ci + st) % n + n) % n;
                         it[0] = (int)CedChestKinds[cedChestKind] + 1;
                     }
-                    v = CedNumRow(Row(1), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { C, C });
+                    v = CedNumRow(Row(1), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                     it[1] = v[0]; it[2] = v[1];
                     break;
                 }
                 case CedThing.SetTrap:
                     if (it[0] == (int)TrapKind.Laser)
                     {
-                        v = CedNumRow(Row(0), "END A", "a", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { C, C });
+                        v = CedNumRow(Row(0), "END A", "a", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                         it[1] = v[0]; it[2] = v[1];
-                        v = CedNumRow(Row(1), "END B", "b", new[] { "x", "y" }, new[] { it[3], it[4] }, new[] { 0, 0 }, new[] { C, C });
+                        v = CedNumRow(Row(1), "END B", "b", new[] { "x", "y" }, new[] { it[3], it[4] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                         it[3] = v[0]; it[4] = v[1];
                         int mi = 0;
                         for (int q = 0; q < CedLaserMoves.Length; q++)
@@ -714,9 +718,9 @@ namespace Arena
                     }
                     else if (it[0] == CellLayout.TrapOdds)
                     {
-                        v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { C, C });
+                        v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                         it[1] = v[0]; it[2] = v[1];
-                        v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[3], it[4] }, new[] { 50, 50 }, new[] { C, C });
+                        v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[3], it[4] }, new[] { 50, 50 }, new[] { CedFW, CedFH });
                         it[3] = v[0]; it[4] = v[1];
                         if (it.Length < 9)
                             CedArray(l, CedThing.SetTrap)[cedSelIdx] = it = new[] { it[0], it[1], it[2], it[3], it[4], it[5], 0, 0, 0 };
@@ -725,15 +729,15 @@ namespace Arena
                     }
                     else if (it[0] == (int)TrapKind.Turret)
                     {
-                        v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { C, C });
+                        v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                         it[1] = v[0]; it[2] = v[1];
                         Ui.Label(Row(1), "It sits in the wall straight out from here.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
                     }
                     else
                     {
-                        v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { C, C });
+                        v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                         it[1] = v[0]; it[2] = v[1];
-                        v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[3], it[4] }, new[] { 50, 50 }, new[] { C, C });
+                        v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[3], it[4] }, new[] { 50, 50 }, new[] { CedFW, CedFH });
                         it[3] = v[0]; it[4] = v[1];
                         if (it[0] == (int)TrapKind.Spike)
                         {
@@ -914,13 +918,17 @@ namespace Arena
         void DrawCedCanvasBar(Rect bar, Rect layers, CellLayout l, List<CellProblem> problems)
         {
             var turn = new Rect(bar.x, bar.y, 74f, bar.height);
-            if (DkKey(turn, "TURN " + cedRot * 90 + "°", cedRot > 0, 10))
+            bool wasOn = GUI.enabled;
+            GUI.enabled = wasOn && !cedWholeOn;  // (a whole room is drawn as the room lies)
+            if (DkKey(turn, "TURN " + (cedWholeOn ? 0 : cedRot * 90) + "°", cedRot > 0 && !cedWholeOn, 10))
                 cedRot = (cedRot + 1) & 3;
+            GUI.enabled = wasOn;
             var mx = new Rect(turn.xMax + 4f, bar.y, 76f, bar.height);
             var my = new Rect(mx.xMax + 4f, bar.y, 76f, bar.height);
             if (DkTintKey(mx, "MIRROR X", CrtStyle.Gold, cedMirrorX, 10)) cedMirrorX = !cedMirrorX;
             if (DkTintKey(my, "MIRROR Y", CrtStyle.Gold, cedMirrorY, 10)) cedMirrorY = !cedMirrorY;
-            var pr = DrawCedGenKeys(new Rect(my.xMax + 8f, bar.y, bar.xMax - my.xMax - 8f, bar.height), l);
+            var pr = cedWholeOn ? DrawCedWholeBarKeys(new Rect(my.xMax + 8f, bar.y, bar.xMax - my.xMax - 8f, bar.height))
+                : DrawCedGenKeys(new Rect(my.xMax + 8f, bar.y, bar.xMax - my.xMax - 8f, bar.height), l);
             if (problems.Count == 0)
                 Ui.Label(pr, "NO PROBLEMS", 9, CrtStyle.Head.WithAlpha(0.7f), TextAnchor.MiddleRight, true);
             else
@@ -930,7 +938,9 @@ namespace Arena
                 if (DkDangerKey(pr, t, true, 10))
                     cedProbFocus = (cedProbFocus + 1) % problems.Count;
             }
-            int[] counts = { l.Walls.Length, l.Sleepers.Length + l.Traps.Length + l.Loot.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length + (l.Chest != 0 ? 1 : 0), l.Spawns.Length, -1 };
+            int middles = 0;
+            foreach (var cb in CedFrameCells()) if (CedMiddleOf(l, cb[3]) != 0) middles++;
+            int[] counts = { l.Walls.Length, l.Sleepers.Length + l.Traps.Length + l.Loot.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length + middles, l.Spawns.Length, -1 };
             var chips = DkStack.Cells(layers, CedLayerNames.Length, 3f);
             for (int i = 0; i < chips.Length; i++)
             {

@@ -75,6 +75,7 @@ namespace Arena
             Chests = CopyOf(l.Chests ?? new int[0][]),
             Tier = l.Tier,
             Made = l.Made,
+            Seams = l.Seams,
         };
 
         static int[][] CopyOf(int[][] a)
@@ -135,7 +136,11 @@ namespace Arena
         public static List<string> Problems(CellLayout l) => ProblemsAt(l).ConvertAll(p => p.Text);
 
         /// The same problems, each with where it is in the cell (the Cell Editor rings it), or no spot (R 0) for one about the whole layout.
-        public static List<CellProblem> ProblemsAt(CellLayout l)
+        /// `seams` (by default the cell's own `CellLayout.Seams`; a whole room's cell, RoomWhole.cs: 1 top, 2 bottom, 4 left, 8 right) are sides that open onto another of the room's cells:
+        /// no door lane, doorway or edge-square rule there.
+        public static List<CellProblem> ProblemsAt(CellLayout l) => ProblemsAt(l, l.Seams);
+
+        public static List<CellProblem> ProblemsAt(CellLayout l, int seams)
         {
             var list = new List<CellProblem>();
             Action<string, float, float, float> Add = (text, x, y, r) => list.Add(new CellProblem { Text = text, X = x, Y = y, R = r });
@@ -149,14 +154,19 @@ namespace Arena
             };
             if (Hit(300, 300, 40))
                 Add("a wall touches the chest in the middle", 300, 300, 50);
-            foreach (var lane in new[] { new[] { 300, 0 }, new[] { 300, 600 }, new[] { 0, 300 }, new[] { 600, 300 } })
-                if (Hit(lane[0], lane[1], 50))
+            var lanes = new[] { new[] { 300, 0 }, new[] { 300, 600 }, new[] { 0, 300 }, new[] { 600, 300 } };
+            Func<int, bool> Open = i => (seams & (1 << i)) == 0;  // (lane i: top, bottom, left, right)
+            for (int li = 0; li < 4; li++)
+            {
+                var lane = lanes[li];
+                if (Open(li) && Hit(lane[0], lane[1], 50))
                 {
                     Add("a wall blocks a door lane (the middle of a side)", lane[0] == 0 ? 25 : lane[0] == 600 ? 575 : 300, lane[1] == 0 ? 25 : lane[1] == 600 ? 575 : 300, 55);
                     break;
                 }
+            }
             foreach (var w in l.Walls)
-                if (CellLayouts.InDoorway(w))
+                if (CellLayouts.InDoorway(w, seams))
                 {
                     Add("a wall reaches into a doorway (keep it flush with the door's edge)", w[0] + w[2] * 0.5f, w[1] + w[3] * 0.5f, Half(w));
                     break;
@@ -192,7 +202,7 @@ namespace Arena
                 float px = p.Length == 3 ? p[0] : p[0] + p[2] * 0.5f, py = p.Length == 3 ? p[1] : p[1] + p[3] * 0.5f, pr = (p.Length == 3 ? p[2] : Math.Max(p[2], p[3]) * 0.5f) + 8f;
                 if (InPit(300, 300, 40))
                     Add("a pit is under the chest in the middle", px, py, pr);
-                else if (InPit(300, 0, 50) || InPit(300, 600, 50) || InPit(0, 300, 50) || InPit(600, 300, 50))
+                else if ((Open(0) && InPit(300, 0, 50)) || (Open(1) && InPit(300, 600, 50)) || (Open(2) && InPit(0, 300, 50)) || (Open(3) && InPit(600, 300, 50)))
                     Add("a pit blocks a door lane (the middle of a side)", px, py, pr);
                 else if (Array.Exists(l.Sleepers, s => InPit(s[0], s[1], 24)) || Array.Exists(l.Loot, s => InPit(s[0], s[1], 20)) || Array.Exists(l.Traps, s => InPit(s[0], s[1], 10)))
                     Add("a sleeper, loot or trap spot is in a pit", px, py, pr);
@@ -223,9 +233,9 @@ namespace Arena
                     Add("a trap square's odds add up to more than 100%", x, y, rr);
                 else if (t[3] <= 0 || t[4] <= 0 || t[1] % (int)RoomTraps.Tile != 0 || t[2] % (int)RoomTraps.Tile != 0 || t[3] % (int)RoomTraps.Tile != 0 || t[4] % (int)RoomTraps.Tile != 0)
                     Add("a set trap isn't on whole floor squares", x, y, rr);
-                else if (!RoomTraps.PlateClear(new int[0][], x, y, hx, hy))
+                else if (!((!Open(2) || x - hx >= RoomTraps.SnapGap) && (!Open(0) || y - hy >= RoomTraps.SnapGap) && (!Open(3) || x + hx <= CellLayouts.Cell - RoomTraps.SnapGap) && (!Open(1) || y + hy <= CellLayouts.Cell - RoomTraps.SnapGap)))
                     Add("a set trap at " + t[1] + ", " + t[2] + " is on the cell's edge squares (the room's wall can stand there)", x, y, rr);
-                else if (!RoomTraps.PlateClear(l.Walls, x, y, hx, hy))
+                else if (!RoomTraps.RectFree(l.Walls, x, y, hx, hy, 0f))
                     Add("a set trap at " + t[1] + ", " + t[2] + " is in a wall", x, y, rr);
                 else if (RoomTraps.Overlaps(plates, x, y, hx, hy))
                     Add("two set traps overlap", x, y, rr);
@@ -281,7 +291,7 @@ namespace Arena
         public static string Line(CellLayout l)
         {
             string s = l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot);
-            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), l.Tier != 0 ? l.Tier.ToString() : "", l.Made ? "1" : "" };
+            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), l.Tier != 0 ? l.Tier.ToString() : "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "" };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
                 last--;
@@ -331,6 +341,7 @@ namespace Arena
             Chests = f.Length > at + 9 ? Split(f[at + 9], 3) : new int[0][],
             Tier = f.Length > at + 10 && f[at + 10].Length > 0 ? int.Parse(f[at + 10], System.Globalization.CultureInfo.InvariantCulture) : 0,
             Made = f.Length > at + 11 && f[at + 11] == "1",
+            Seams = f.Length > at + 12 && f[at + 12].Length > 0 ? int.Parse(f[at + 12], System.Globalization.CultureInfo.InvariantCulture) & 15 : 0,
         };
 
         internal static int[][] Split(string s, int n, int orN = -1, int orN2 = -1)
@@ -356,7 +367,7 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), tier, made (1: one of your cells), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
+            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), tier, made (1: one of your cells), seams (sides open onto the room's other cells: 1 top 2 bottom 4 left 8 right), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
             sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
                 if (IsEdited(i))
@@ -375,7 +386,7 @@ namespace Arena
                 if (line.Length == 0 || line.StartsWith("#!"))
                     continue;
                 var f = line.Split('\t');
-                if (f.Length < 5 || f.Length > 12)
+                if (f.Length < 5 || f.Length > 13)
                     continue;
                 int index = Array.FindIndex(CellLayouts.All, l => l.Name == f[0]);
                 try
