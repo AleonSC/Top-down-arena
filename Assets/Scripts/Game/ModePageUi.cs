@@ -40,7 +40,7 @@ namespace Arena
             public Action<Rect, int> ScopeDraw;  // in place of the model (Survival's graph)
             public Action<int> OnPick;           // a click on a known row (Boss Hunt's pick)
             public string[] Rules;
-            public bool ShowLocked;   // locked rows still show their model (name hidden) and can be hovered (Campaign)
+            public bool ShowLocked;   // unknown rows show a blacked-out silhouette (name hidden) and can be hovered (Campaign, Quick Play)
         }
 
         /// A grey screen's hologram glass (CrtStyle.Greyed), and the records' values and the rules: the mode's colour there, gold elsewhere.
@@ -218,9 +218,9 @@ namespace Arena
             {
                 for (int i = 0; i < rows.Length; i++)
                     if (p.Rows[i].Known || p.ShowLocked)
-                        ModeRowModel(rows[i], p.Rows[i].Model, t, i == shown);
+                        ModeRowModel(rows[i], p.Rows[i].Model, t, i == shown, !p.Rows[i].Known);
                 if (p.ScopeDraw == null && (!f.Unknown || p.ShowLocked))
-                    ModeScopeModel(scope, f.Model, t);
+                    ModeScopeModel(scope, f.Model, t, f.Unknown);
                 EndUiGl();
             }
             ModeScopeFinish(scope);

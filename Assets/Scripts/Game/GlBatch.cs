@@ -47,8 +47,14 @@ namespace Arena
                 GL.Begin(GL.TRIANGLES);
         }
 
+        /// While set, every colour drawn becomes this one, solid (faint glows and haze are left out): the lobby's blacked-out
+        /// silhouettes of bosses you haven't met (ModeTabKit.cs).
+        public static UnityEngine.Color? Silhouette;
+
         public static void Color(UnityEngine.Color c)
         {
+            if (Silhouette is UnityEngine.Color sc)
+                c = new UnityEngine.Color(sc.r, sc.g, sc.b, Mathf.Clamp01((c.a - 0.12f) / 0.1f) * sc.a);
             if (!segBatched)
             {
                 GL.Color(c);
