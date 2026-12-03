@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    public enum TrapKind : byte { Turret, Spike, Slow, Laser }
+    public enum TrapKind : byte { Turret, Spike, Slow, Laser, Trapdoor }  // (Trapdoor: Trapdoors.cs)
 
     /// A room trap (owner Nov 20): stands at a trap slot of a cell layout (`CellLayout.Traps`) in a Combat room.
     public struct RoomTrap
@@ -597,7 +597,11 @@ namespace Arena
                     CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
                     if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
                         continue;
-                    foreach (var t in CellTraps(plan, cx, cy))  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
+                    var cellTraps = CellTraps(plan, cx, cy);
+                    var door = Trapdoors.CellTrapdoor(CellLayouts.TurnedOf(plan), cx, cy, cellTraps);  // (a trapdoor now and then, on its own stream: Trapdoors.cs)
+                    if (door.HasValue)
+                        cellTraps.Add(door.Value);
+                    foreach (var t in cellTraps)  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
                         list.Add(new RoomTrap { Pos = CellLayouts.ToWorld(o, t.Pos.X, t.Pos.Y), To = t.Kind == TrapKind.Laser ? CellLayouts.ToWorld(o, t.To.X, t.To.Y) : V2.Zero, Kind = t.Kind,
                             HalfX = t.Kind == TrapKind.Laser ? t.HalfX : t.HalfX * CellLayouts.Scale, HalfY = t.HalfY * CellLayouts.Scale, Phase = t.Phase, Motion = t.Motion, Amount = (short)Math.Round(t.Amount * CellLayouts.Scale) });  // (a slide's reach too)
                 }
@@ -883,7 +887,7 @@ namespace Arena
             for (int i = 0; i < traps.Count; i++)
             {
                 var t = traps[i];
-                if (t.Kind == TrapKind.Slow)  // (turrets and spikes work in fog too)
+                if (t.Kind == TrapKind.Slow || t.Kind == TrapKind.Trapdoor)  // (turrets and spikes work in fog too; a trapdoor is your own game's: Trapdoors.cs)
                     continue;
                 long cdKey = TrapKey(t.Pos) ^ ((long)t.Kind << 58);
                 trapCd.TryGetValue(cdKey, out float cd);

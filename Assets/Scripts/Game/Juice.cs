@@ -79,7 +79,7 @@ namespace Arena
         }
 
         /// Effects are drawn for the run on screen only (not the lobby's preview, which borrows DrawArenaContents).
-        bool Juicy => fxOn && juiceGame == game;
+        bool Juicy => floorDemo || fxOn && juiceGame == game;  // (floorDemo: the profile's Reactive floor design preview, ReactiveFloorUi.cs)
 
         // --- What was on screen last frame ---------------------------------------------------------------------------
         class EnemySeen

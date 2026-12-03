@@ -617,13 +617,11 @@ namespace Arena
             WinLabel(new Rect(x, y, half, 24f), "Screen shake", null, !fxOn);
             int shake = WinChoices(new Rect(x, y + 28f, half, 34f), new[] { "Off", "Low", "Full" }, fxShake, !fxOn);
             if (shake != fxShake) { fxShake = shake; changed = true; }
-            // Arena floor: the pattern (FloorStylesLook.cs), and Bending / Static as a small lamp key by the title (FloorGridLook.cs)
-            float fx0 = x + half + 36f;
-            WinLabel(new Rect(fx0, y, half - 110f, 24f), "Arena floor", null, !fxOn);
-            if (DkToggle(new Rect(fx0 + half - 104f, y - 2f, 104f, 26f), floorBend, FxCalm, CrtKit.Sz(13), !fxOn, text: floorBend ? "BENDING" : "STATIC"))
-            { floorBend = !floorBend; changed = true; }
-            int style = FloorStyleChoices(new Rect(fx0, y + 28f, half, 34f), floorStyle, !fxOn);
-            if (style != floorStyle) { floorStyle = style; changed = true; }
+            // Glow: the strength of the additive glow and the floor lights (Juice.cs GlowLevels). (The arena floor's pattern is in
+            // the profile: Look > Reactive floor design, ReactiveFloorUi.cs.)
+            WinLabel(new Rect(x + half + 36f, y, half, 24f), "Glow", null, !fxOn);
+            int glow = WinChoices(new Rect(x + half + 36f, y + 28f, half, 34f), GlowNames, fxGlow, !fxOn);
+            if (glow != fxGlow) { fxGlow = glow; changed = true; }
             y += 74f;
             bool names = SwitchRow(new Rect(x, y, half, 54f), fxCallouts, "Ability names", "Each ability's name over whoever casts it");
             if (names != fxCallouts) { fxCallouts = names; changed = true; }
@@ -640,11 +638,6 @@ namespace Arena
             WinLabel(new Rect(x + half + 36f, y, half, 24f), "Floor dim", null, lightDim);
             int dim = WinChoices(new Rect(x + half + 36f, y + 28f, half, 34f), FloorDimNames, floorDim, lightDim);
             if (dim != floorDim) { floorDim = dim; changed = true; }
-            // Glow: the strength of the additive glow and the floor lights (Juice.cs GlowLevels)
-            y += 72f;
-            WinLabel(new Rect(x, y, half, 24f), "Glow", null, !fxOn);
-            int glow = WinChoices(new Rect(x, y + 28f, half, 34f), GlowNames, fxGlow, !fxOn);
-            if (glow != fxGlow) { fxGlow = glow; changed = true; }
             if (changed)
                 SaveFxSettings();
         }
@@ -857,7 +850,7 @@ namespace Arena
             new HowTo { Name = "Data Gates", Icon = "blink", Color = new Color(0.45f, 0.9f, 1f), Portal = true, Intro = "Once every ten waves a Data Gate opens in the break. Everyone alive stands in it to go through. Win the challenge for a prize pick; lose it and you're simply sent back.",
                 Tips = new[,] { { "Defend the Crystal", "Keep it alive for 40 s. Most enemies go for it.", "icon:shield" }, { "The Gatekeeper", "A mini-boss: slip the ring's gap, step off its charge line.", "icon:ui_skull" },
                     { "Kill Rush", "40 kills in 40 s, weak enemies from every side.", "icon:bolt" }, { "Hold the Zones", "Stand in each zone until it fills. An enemy in it slows the fill.", "icon:pulse" },
-                    { "Mirror Match", "A shadow of each of you, fighting your way. Beat your own.", "icon:mirror" }, { "The prize", "Touch the altar: a rare-or-better pick, sometimes a legendary.", "icon:ui_star" } } },
+                    { "Mirror Match", "A shadow of each of you, fighting your way. Beat your own.", "icon:mirror" }, { "The prize", "Take your \"?\" card at the altar (F): a rare-or-better pick, sometimes a legendary.", "icon:ui_star" } } },
             new HowTo { Name = "Modifiers and perks", Icon = "snow", Color = new Color(0.65f, 0.92f, 1f), Intro = "Rules you set before a run, in the lobby.",
                 Tips = new[,] { { "Difficulty", "Easy to Nightmare, or Custom with every number on a slider. The host sets it.", "icon:ui_gear" },
                     { "Modifiers", "Rules for the whole run, like Glass Cannon or Hunted. Some make it easier. The host picks them.", "icon:ui_skull" },
