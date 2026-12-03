@@ -227,6 +227,20 @@ static partial class Program
             bool open = !RoomFog.Blocked(w, a, b);
             Check(stopped && sight && open, "a shifting wall stops shots and blocks sight (fog, turrets) where it stands now");
         }
+
+        // bots: a moving wall's place now and in 0.4 s is danger to a step; a still one isn't
+        {
+            var s = make(area.Min.X + 400f, y0, 60f, 60f);
+            s.SlideDir = 1; s.SlideDist = 100f;
+            s.Finish();
+            var still = make(area.Min.X + 400f, y0 + 300f, 60f, 60f);
+            still.Finish();
+            w.Shifts = new[] { s, still };
+            V2 at = s.PoseAt(g.TrapClock).Mid;
+            bool danger = g.ShiftDanger(at, 12f) > 0f && g.ShiftDanger(new V2(at.X, at.Y + 200f), 12f) == 0f && g.ShiftDanger(still.PoseAt(g.TrapClock).Mid, 12f) == 0f;
+            w.Shifts = new ShiftWall[0];
+            Check(danger, "bots count a moving wall's sweep (now and 0.4 s on) as danger, a still wall not");
+        }
         w.Shifts = keepShifts;
     }
 }

@@ -564,6 +564,28 @@ namespace Arena
             return false;
         }
 
+        readonly V2[] shiftBotSoon = new V2[8];
+
+        /// Bots (BotBrain's step scoring, Docs/ShiftingWalls.md step 5): a step into where a moving wall is now or will be in 0.4 s
+        /// is danger, so a bot keeps out of its sweep and doesn't get pinned.
+        public float ShiftDanger(V2 p, float hitR)
+        {
+            var walls = ShiftWallsNow;
+            float t = TrapClock;
+            for (int i = 0; i < walls.Length; i++)
+            {
+                var w = walls[i];
+                if (!w.Moves || !w.Near(p, hitR + 40f))
+                    continue;
+                if (ShiftingWalls.Inside(w.CornersAt(t), p, hitR))
+                    return 3f;
+                ShiftingWalls.Corners(w.PoseAt(t + 0.4f), shiftBotSoon);
+                if (ShiftingWalls.Inside(shiftBotSoon, p, hitR + 10f))
+                    return 2f;
+            }
+            return 0f;
+        }
+
         /// Shifting walls stop every shot, as the static walls do (from SolidStops: sparks on the wall).
         bool ShiftWallStops(Bullet b)
         {

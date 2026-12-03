@@ -5,7 +5,7 @@ namespace Arena
     /// The shifting walls' look (Docs/ShiftingWalls.md, Core/ShiftingWalls.cs): each at its pose now in the walls' own Slate look (the slab,
     /// the hologram tint and scanlines, the rim and the crisp outline: LayoutLook.cs), so a moving wall looks like the other walls; and the
     /// GHOST, a dashed gold outline of its next pose for the last `ShiftingWalls.GhostLead` s of each pause. Preview
-    /// `SHIFTWALLS=1 [SHIFTAT=<clock>] EXPANDMAP=0 GRIDCORE=1 shot.sh x hud 1 0 1`.
+    /// `SHIFTCELL=1 [SHIFTAT=<clock>] EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`.
     public partial class ArenaApp
     {
         readonly V2[] shiftGhost = new V2[8];
