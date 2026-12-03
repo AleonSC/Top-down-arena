@@ -1257,7 +1257,10 @@ namespace Arena
                     CellLayouts.AddPits(pits, cr, plans);  // a pit variant's voids (CellVariants.cs)
             }
             if (gridRun && core != CoreLayoutId.None)
+            {
                 CoreLayouts.AddSolids(cover, core);  // the core's floor plan (Docs/Mockups/core-layouts.html)
+                CoreLayouts.AddPits(pits, core);     // (and its pits, Grid Core editor)
+            }
             else
                 core = CoreLayoutId.None;
             for (int a = 1; a < n; a++)  // a built room's side walls: out from its outer walls, a design rolled per room

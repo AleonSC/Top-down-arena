@@ -137,6 +137,18 @@ namespace Arena
             + (roomsOnly ? "; ROLL: ROOMS ONLY (add its name to RoomDesigns.NoRoll)" : "") + "\n"
             + CellEntry(CellLayoutEdits.Line(l).Split('\t')) + ",\n";
 
+        /// The Grid Core editor's COPY CODE (owner Dec 3): the plan as its exact entry in CoreLayouts.cs's `All` (its `Pieces` the way SAVE
+        /// folds them, `Cores`), so it can be pasted to Claude and put in the code verbatim.
+        public static string CoreCopyText(CoreLayout l, int[][] pieces)
+        {
+            var calls = new List<string>();
+            foreach (var p in pieces)
+                calls.Add("P(" + string.Join(", ", Array.ConvertAll(p, v => v.ToString(CultureInfo.InvariantCulture))) + ")");
+            return "// Core plan \"" + l.Name + "\" from the Grid Core editor: an entry of CoreLayouts.All (replace the one of that name)\n"
+                + "            new CoreLayout { Id = CoreLayoutId." + l.Id + ", Name = \"" + l.Name + "\", Blurb = \"" + (l.Blurb ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"") + "\",\n"
+                + "                Pieces = " + (calls.Count == 0 ? "new int[0][]" : NewArray(calls)) + " },\n";
+        }
+
         /// Just past the `}` that closes the `{` at `open` (an entry ends there whatever its last field is).
         /// Braces in a `//` comment, a `/* */` comment, a string or a char literal don't count.
         static int BlockEnd(string code, int open)
