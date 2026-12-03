@@ -365,6 +365,56 @@ static partial class Program
         bool halves = true;
         for (int i = 0; i < 200; i++) halves &= RoomTraps.SpikesUp(i * 0.137f, 1) == RoomTraps.SpikesUp(i * 0.137f + RoomTraps.SpikeCycle / 2f, 0);
         Check(Math.Abs(upFrac - RoomTraps.SpikeUpFor / RoomTraps.SpikeCycle) < 0.02f && RoomTraps.SpikeCycle >= 4f && halves, "spikes are up " + (upFrac * 100f).ToString("0") + "% of a " + RoomTraps.SpikeCycle + " s cycle; phase 1 runs half a cycle behind");
+
+        // trap odds squares (CellLayout.TrapOdds, owner Dec 3): an area that each room rolls into a spike plate, slow field, turret or nothing
+        {
+            var odds = new[] { CellLayout.TrapOdds, 100, 450, 100, 50, 1, 40, 30, 20 };
+            var rng = new DetRandom(7);
+            int[] n = new int[4];
+            for (int i = 0; i < 4000; i++)
+            {
+                var r = RoomTraps.RollOdds(odds, rng);
+                n[r == null ? 3 : r[0] == (int)TrapKind.Spike ? 0 : r[0] == (int)TrapKind.Slow ? 1 : 2]++;
+            }
+            Func<int, int, bool> near = (got, pct) => Math.Abs(got - pct * 40) < 160;
+            var spikeRoll = RoomTraps.SetTrapsOf(new[] { new[] { CellLayout.TrapOdds, 100, 450, 100, 50, 1, 100, 0, 0 } }, 1, new DetRandom(1));
+            var turretRoll = RoomTraps.SetTrapsOf(new[] { new[] { CellLayout.TrapOdds, 100, 450, 100, 50, 0, 0, 0, 100 } }, 0, new DetRandom(1));
+            bool shapes = spikeRoll.Count == 1 && spikeRoll[0].Kind == TrapKind.Spike && spikeRoll[0].Phase == 0 && Math.Abs(spikeRoll[0].HalfX - 50f) < 0.01f
+                && turretRoll.Count == 1 && turretRoll[0].Kind == TrapKind.Turret && RoomTraps.SetTrapsOf(new[] { odds }, 0).Count == 0;
+            Check(near(n[0], 40) && near(n[1], 30) && near(n[2], 20) && near(n[3], 10) && shapes,
+                "a trap odds square rolls 40/30/20/10 as spike/slow/turret/empty (" + string.Join("/", n) + " of 4000), keeps its box and beat, and is left out with no roll");
+
+            var cell = CellLayoutEdits.Clone(CellLayoutEdits.Original(3));
+            cell.SetTraps = cell.SetTraps.Concat(new[] { odds }).ToArray();
+            var line = CellLayoutEdits.Line(cell);
+            var back = CellLayoutEdits.FromFields(line.Split('\t'), 0);
+            bool kept = back.SetTraps.Any(t => t.SequenceEqual(odds)) && LayoutFold.CellEntry(line.Split('\t')).Contains("Odds(100, 450, 100, 50, 1, 40, 30, 20)");
+            var over = CellLayoutEdits.Clone(cell);
+            over.SetTraps = over.SetTraps.Select(t => t[0] == CellLayout.TrapOdds ? new[] { t[0], t[1], t[2], t[3], t[4], t[5], 60, 50, 0 } : t).ToArray();
+            bool flagged = CellLayoutEdits.Problems(over).Any(p => p.Contains("odds")) && !CellLayoutEdits.Problems(cell).Any(p => p.Contains("odds"));
+            int ai = CellLayouts.Add(cell);
+            bool turnsKeep = true, same = true;
+            var outcomes = new HashSet<string>();
+            try
+            {
+                for (int rot = 0; rot < 4; rot++)
+                {
+                    var tt = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = ai, Rot = rot, Mirror = rot == 2 });
+                    turnsKeep &= tt.SetTraps.Any(t => t[0] == CellLayout.TrapOdds && t.Length == 9 && t[6] == 40 && t[7] == 30 && t[8] == 20 && t[3] * t[4] == 5000);
+                }
+                for (int cx = 0; cx < 40; cx++)
+                {
+                    var plan = new CellLayouts.CellPlan { Layout = ai };
+                    var a = RoomTraps.CellTraps(plan, cx, 3);
+                    var b = RoomTraps.CellTraps(plan, cx, 3);
+                    same &= a.Count == b.Count && a.Select((t, i) => t.Kind == b[i].Kind && t.Pos.DistanceTo(b[i].Pos) < 0.01f).All(x => x);
+                    outcomes.Add(a.Count + ":" + string.Join(",", a.Select(t => t.Kind)));
+                }
+            }
+            finally { CellLayouts.Remove(ai); }
+            Check(kept && flagged && turnsKeep && same && outcomes.Count >= 3,
+                "a trap odds square saves, folds to Odds(...), is flagged past 100%, keeps its odds when turned or mirrored, and rolls the same per cell but differs across cells (" + outcomes.Count + " outcomes)");
+        }
     }
 
     /// The editor's SAVE writes edits into the code (`LayoutFold`, the same text as Tools/CellEdits/fold.py).

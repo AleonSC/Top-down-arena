@@ -219,7 +219,9 @@ namespace Arena
                     continue;
                 }
                 float hx = t[3] / 2f, hy = t[4] / 2f, x = t[1] + hx, y = t[2] + hy, rr = Math.Max(hx, hy) + 8f;
-                if (t[3] <= 0 || t[4] <= 0 || t[1] % (int)RoomTraps.Tile != 0 || t[2] % (int)RoomTraps.Tile != 0 || t[3] % (int)RoomTraps.Tile != 0 || t[4] % (int)RoomTraps.Tile != 0)
+                if (t[0] == CellLayout.TrapOdds && (t.Length < 9 || t[6] < 0 || t[7] < 0 || t[8] < 0 || t[6] + t[7] + t[8] > 100))
+                    Add("a trap square's odds add up to more than 100%", x, y, rr);
+                else if (t[3] <= 0 || t[4] <= 0 || t[1] % (int)RoomTraps.Tile != 0 || t[2] % (int)RoomTraps.Tile != 0 || t[3] % (int)RoomTraps.Tile != 0 || t[4] % (int)RoomTraps.Tile != 0)
                     Add("a set trap isn't on whole floor squares", x, y, rr);
                 else if (!RoomTraps.PlateClear(new int[0][], x, y, hx, hy))
                     Add("a set trap at " + t[1] + ", " + t[2] + " is on the cell's edge squares (the room's wall can stand there)", x, y, rr);
@@ -322,7 +324,7 @@ namespace Arena
         internal static CellLayout FromFields(string[] f, int at) => new CellLayout
         {
             Name = f[at], Walls = Split(f[at + 1], 4), Sleepers = Split(f[at + 2], 2), Traps = Split(f[at + 3], 3), Loot = Split(f[at + 4], 2),
-            SetTraps = f.Length > at + 5 ? Split(f[at + 5], 6, 8) : new int[0][],
+            SetTraps = f.Length > at + 5 ? Split(f[at + 5], 6, 8, 9) : new int[0][],
             Pits = f.Length > at + 6 ? Split(f[at + 6], 3, 4) : new int[0][],
             Chest = f.Length > at + 7 && f[at + 7].Length > 0 ? int.Parse(f[at + 7], System.Globalization.CultureInfo.InvariantCulture) : 0,
             Spawns = f.Length > at + 8 ? SplitSpawns(f[at + 8]) : new SetSpawn[0],
@@ -331,7 +333,7 @@ namespace Arena
             Made = f.Length > at + 11 && f[at + 11] == "1",
         };
 
-        internal static int[][] Split(string s, int n, int orN = -1)
+        internal static int[][] Split(string s, int n, int orN = -1, int orN2 = -1)
         {
             var list = new List<int[]>();
             if (s.Length == 0)
@@ -339,7 +341,7 @@ namespace Arena
             foreach (var item in s.Split(';'))
             {
                 var parts = item.Split(',');
-                if (parts.Length != n && parts.Length != orN)
+                if (parts.Length != n && parts.Length != orN && parts.Length != orN2)
                     throw new FormatException("expected " + n + " numbers in '" + item + "'");
                 var v = new int[parts.Length];
                 for (int i = 0; i < v.Length; i++)

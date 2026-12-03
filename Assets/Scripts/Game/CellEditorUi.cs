@@ -12,7 +12,7 @@ namespace Arena
     /// clicks one in (shown in the wall it goes into): a layout with set traps (`CellLayout.SetTraps`) gets exactly those, no roll.
     public partial class ArenaApp
     {
-        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Select, Spikes, Slow, Turret, Laser, Pit, RoundPit, Chest, Enemy, Stamp }  // (the tiles: CellEditorPanels.cs)
+        enum CellTool { Wall, Sleeper, Trap, WallTrap, Loot, Select, Spikes, Slow, Turret, Laser, Pit, RoundPit, Chest, Enemy, Stamp, Odds }  // (the tiles: CellEditorPanels.cs)
 
         /// The LASER tool's motions (`CellLayout.LaserStill` / `LaserSweep` / `LaserSpin`, amount): for a new laser and the one last clicked.
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -77,6 +77,7 @@ namespace Arena
         int cedMine = -1;                           // editing your own template (index in CellTemplateRequests.Mine), or -1 for a built-in layout
         int cedCorner = -1;                         // a corner being dragged (0 top left, 1 top right, 2 bottom left, 3 bottom right)
         Vector2 cedAnchor;                          // ...and the opposite corner, which stays put
+        readonly int[] cedOdds = { 40, 30, 20 };   // the ODDS tool's chances (spike, slow, turret %; the rest is empty)
         bool cedPlating;                            // a spike plate or slow field being dragged out, from the floor square cedPlateFrom
         Vector2 cedPlateFrom, cedPlateTo;
         int cedSetMove = -1;                        // a set trap being dragged (its index in SetTraps), grabbed at cedSetGrab from cedSetOrig
@@ -408,10 +409,12 @@ namespace Arena
             Mathf.Clamp(Mathf.FloorToInt(y / RoomTraps.Tile), 0, CellLayouts.Cell / (int)RoomTraps.Tile - 1));
 
         /// The plate a drag over floor squares makes (kind, x, y, w, h, phase): every square from `a` to `b`.
-        static int[] CedPlateOf(CellTool tool, Vector2 a, Vector2 b)
+        int[] CedPlateOf(CellTool tool, Vector2 a, Vector2 b)
         {
             int t = (int)RoomTraps.Tile;
             int x0 = (int)Mathf.Min(a.x, b.x), y0 = (int)Mathf.Min(a.y, b.y), w = (int)Mathf.Abs(a.x - b.x) + 1, h = (int)Mathf.Abs(a.y - b.y) + 1;
+            if (tool == CellTool.Odds)  // (a trap square that rolls: CellLayout.TrapOdds)
+                return new[] { CellLayout.TrapOdds, x0 * t, y0 * t, w * t, h * t, 0, cedOdds[0], cedOdds[1], cedOdds[2] };
             return new[] { (int)(tool == CellTool.Slow ? TrapKind.Slow : TrapKind.Spike), x0 * t, y0 * t, w * t, h * t, 0 };
         }
 
@@ -881,7 +884,7 @@ namespace Arena
                     cedLasering = true;
                     cedLaserFrom = cedLaserTo = new Vector2(sx, sy);
                 }
-                else if (e.button == 0 && (cedTool == CellTool.Spikes || cedTool == CellTool.Slow || cedTool == CellTool.Pit))
+                else if (e.button == 0 && (cedTool == CellTool.Spikes || cedTool == CellTool.Slow || cedTool == CellTool.Odds || cedTool == CellTool.Pit))
                 {
                     cedPlating = true;
                     cedPlateFrom = cedPlateTo = CedSquareOf(lx, ly);
@@ -952,10 +955,10 @@ namespace Arena
                 }
                 if (e.type == EventType.MouseUp)
                 {
-                    if (!cedSetMoved && !select && (t[0] == (int)TrapKind.Spike || t[0] == (int)TrapKind.Laser))
+                    if (!cedSetMoved && !select && (t[0] == (int)TrapKind.Spike || t[0] == (int)TrapKind.Laser || t[0] == CellLayout.TrapOdds))
                     {
                         t[5] ^= 1;
-                        cedNote = (t[0] == (int)TrapKind.Spike ? "Spike plate" : "Laser") + " on beat " + (t[5] == 0 ? "A" : "B") + ": the other beat runs half a cycle later.";
+                        cedNote = (t[0] == (int)TrapKind.Spike ? "Spike plate" : t[0] == CellLayout.TrapOdds ? "Trap square (if it rolls spikes)" : "Laser") + " on beat " + (t[5] == 0 ? "A" : "B") + ": the other beat runs half a cycle later.";
                     }
                     cedSetMove = -1;
                 }
@@ -1073,7 +1076,7 @@ namespace Arena
                 else
                     CedDrawSetTrap(At, Spot, l, pl, 0.6f);
                 var r = At(pl[1], pl[2], pl[3], pl[4]);
-                Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), pl[3] + " x " + pl[4], 10, cedTool == CellTool.Pit ? CrtStyle.Ink : pl[0] == (int)TrapKind.Slow ? CrtStyle.TrapViolet : CrtStyle.TrapRed, TextAnchor.LowerLeft, true);
+                Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), pl[3] + " x " + pl[4], 10, cedTool == CellTool.Pit ? CrtStyle.Ink : pl[0] == (int)TrapKind.Slow ? CrtStyle.TrapViolet : pl[0] == CellLayout.TrapOdds ? CrtStyle.Warn : CrtStyle.TrapRed, TextAnchor.LowerLeft, true);
             }
             else if (cedRounding)
             {
@@ -1103,7 +1106,7 @@ namespace Arena
                 }
                 else if (cedTool == CellTool.Laser)
                     Ui.Dot(Spot(sx, sy, 6f), CrtStyle.TrapRed.WithAlpha(0.5f));
-                else if (cedTool == CellTool.Spikes || cedTool == CellTool.Slow)
+                else if (cedTool == CellTool.Spikes || cedTool == CellTool.Slow || cedTool == CellTool.Odds)
                 {
                     var sq = CedSquareOf(lx, ly);
                     CedDrawSetTrap(At, Spot, l, CedPlateOf(cedTool, sq, sq), 0.35f);
@@ -1209,6 +1212,29 @@ namespace Arena
                     Ui.Dot(Spot(end.x, end.y, 3f), CrtStyle.TrapRed.WithAlpha(a));
                 }
                 Ui.Label(new Rect(Spot(t[1], t[2], 0f).x + 9f, Spot(t[1], t[2], 0f).y - 18f, 20f, 14f), t[5] == 0 ? "A" : "B", 10, CrtStyle.TrapRed.WithAlpha(a), TextAnchor.UpperLeft, true);
+                return;
+            }
+            if (t[0] == CellLayout.TrapOdds)  // (a trap square that rolls: amber dashed box, its odds inside)
+            {
+                var o = At(t[1], t[2], t[3], t[4]);
+                var w = CrtStyle.Warn;
+                Ui.Fill(o, w.WithAlpha(0.12f * a));
+                CrtKit.Dashed(o, 1.5f, w.WithAlpha(a));
+                int sp = t.Length > 6 ? t[6] : 0, sl = t.Length > 7 ? t[7] : 0, tu = t.Length > 8 ? t[8] : 0;
+                float bx = o.x + 4f, by = o.y + 3f, bw = Mathf.Max(o.width - 8f, 4f);
+                Ui.Fill(new Rect(bx, o.yMax - 6f, bw, 3f), CrtStyle.Ink.WithAlpha(0.25f * a));  // (the odds as a bar: spike, slow, turret, empty)
+                float run = 0f;
+                foreach (var part in new[] { new KeyValuePair<int, Color>(sp, CrtStyle.TrapRed), new KeyValuePair<int, Color>(sl, CrtStyle.TrapViolet), new KeyValuePair<int, Color>(tu, CrtStyle.Steel) })
+                {
+                    float pw = bw * Mathf.Clamp01(part.Key / 100f);
+                    Ui.Fill(new Rect(bx + run, o.yMax - 6f, Mathf.Min(pw, bw - run), 3f), part.Value.WithAlpha(a));
+                    run += pw;
+                }
+                if (o.width >= 40f)
+                {
+                    Ui.Label(new Rect(bx, by, bw, 12f), "? " + (t[5] == 0 ? "A" : "B"), 9, w.WithAlpha(a), TextAnchor.UpperLeft, true);
+                    Ui.Label(new Rect(bx, o.yMax - 19f, bw, 12f), sp + "/" + sl + "/" + tu, 9, w.WithAlpha(a), TextAnchor.UpperLeft, true);
+                }
                 return;
             }
             bool spike = t[0] == (int)TrapKind.Spike;

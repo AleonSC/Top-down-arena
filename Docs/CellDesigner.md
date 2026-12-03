@@ -35,6 +35,13 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
   slot's pool or takes it out (gold frame and dot: in the pool).
 - A new cell's name can change until it's saved into the code (your rooms follow it); DELETE drops a new one outright.
 
+## Trap odds squares (owner Dec 3)
+
+A set trap that rolls: the **TRAP ODDS** tool (U, under ROLLED SLOTS) drags out an area of whole squares with a chance for each
+of spike plate, slow field and turret (steps of 10%, at most 100% together; the rest is empty). Saved as the set-trap row
+`9,x,y,w,h,beat,spike%,slow%,turret%` (`CellLayout.TrapOdds`, folded to `Odds(...)`); `RoomTraps.RollOdds` rolls it once per
+room from the cell's place, so every machine agrees (no network data). A turret rolled there stands free in the middle of the area.
+
 ## Drawing speed-ups: decisions
 
 - **All four speed-ups**, built one step at a time: symmetry painting, ROLL / REMIX, select + copy/paste + stamps,

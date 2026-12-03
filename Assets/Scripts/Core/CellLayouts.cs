@@ -38,6 +38,10 @@ namespace Arena
         public bool Made;
 
         public const int ChestNever = -1;
+
+        /// A set-trap row that rolls (owner Dec 3): a floor area that each time the room is built becomes a spike plate, a slow field or a
+        /// turret by its own odds, or stays empty: { TrapOdds, x, y, w, h, beat, spike %, slow %, turret % } (`RoomTraps.SetTrapsOf`).
+        public const int TrapOdds = 9;
         public const int LaserStill = 0, LaserSweep = 1, LaserSpin = 2;
 
         /// Enemies set by hand in the Cell Editor (owner Dec 1): each a kind, a spot and how many. A room built over the cell plants exactly
@@ -102,6 +106,7 @@ namespace Arena
         static int[] Turret(int x, int y) => new[] { (int)TrapKind.Turret, x, y, 0, 0, 0 };                                    // set traps (`CellLayout.SetTraps`)
         static int[] Spike(int x, int y, int w, int h, int phase) => new[] { (int)TrapKind.Spike, x, y, w, h, phase };
         static int[] Slow(int x, int y, int w, int h) => new[] { (int)TrapKind.Slow, x, y, w, h, 0 };
+        static int[] Odds(int x, int y, int w, int h, int beat, int spike, int slow, int turret) => new[] { CellLayout.TrapOdds, x, y, w, h, beat, spike, slow, turret };  // (a trap square that rolls by its odds)
         static int[] Laser(int x0, int y0, int x1, int y1, int phase, int motion = 0, int amount = 0)
             => motion == 0 ? new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase } : new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase, motion, amount };
         static SetSpawn S(EnemyType type, int x, int y, int count) => new SetSpawn(type, x, y, count);                       // set enemies (`CellLayout.Spawns`)
