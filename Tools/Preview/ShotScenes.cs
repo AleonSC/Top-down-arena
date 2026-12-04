@@ -3512,7 +3512,7 @@ static partial class Shot {
       }
       string xnode = Environment.GetEnvironmentVariable("EXPANDNODE");  // EXPANDNODE=kind:x,y[:spent];...: nodes at world points (kind chest|relic|shrine; a third part "spent" or "hidden" (fogged)), e.g. inside an EXPANDROOMS room
       if (xnode != null) foreach (var part in xnode.Split(';')) { var np = part.Split(':'); var nc = Array.ConvertAll(np[1].Split(','), int.Parse); { var nk = np[0].Split('.'); xg.Nodes.Add(new MapNode { Kind = (NodeKind)Enum.Parse(typeof(NodeKind), nk[0], true), X = (short)nc[0], Y = (short)nc[1], Spent = np.Length > 2 && np[2] == "spent", Hidden = np.Length > 2 && np[2] == "hidden" }); } }
-      string pitCell = Environment.GetEnvironmentVariable("PITCELL");  // PITCELL=<variant name, e.g. Four Wells>: a one-cell Combat room with that pit variant (CellVariants.cs), everyone 150 px left of its middle; PITFALL=<s>: a player's and an enemy's fall that long ago, player 1 down in the pit or back on safe ground just left of the lip (PitLook.cs)
+      string pitCell = Environment.GetEnvironmentVariable("PITCELL") ?? (Environment.GetEnvironmentVariable("FLOORCELL") != null ? "The Chasm" : null);  // PITCELL=<variant name, e.g. Four Wells>: a one-cell Combat room with that pit variant (CellVariants.cs), everyone 150 px left of its middle; PITFALL=<s>: a player's and an enemy's fall that long ago, player 1 down in the pit or back on safe ground just left of the lip (PitLook.cs)
       if (pitCell != null) {
         CellLayouts.Forced = pitCell; ExpansionRoom? pcRoom = null;
         foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
@@ -3530,6 +3530,29 @@ static partial class Shot {
             if (xg.ActivePits.Length > 1) { var p2 = xg.ActivePits[1]; xg.Effects.Add(new Effect { Kind = FxKind.PitFall, Pos = p2.Pos, Pos2 = p2.Pos, Color = new Rgba(1f, 0.3f, 0.34f, 0.5f), Radius = 16f, Dur = Game.PitFxDur, T = age }); } }
         }
         else Console.Error.WriteLine("PITCELL: no one-cell spot rolls " + pitCell);
+      }
+      if (Environment.GetEnvironmentVariable("FLOORCELL") != null && xg.ExpansionWorld.Pits.Length >= 2) { xg.RoomsUp = true;  // FLOORCELL=1: The Chasm with moving floors (MovingFloorLook.cs): pit 1 a sliding platform (its GHOST up) and a shaking crumbling floor, pit 2 a retracting floor and a crumbled one (gone); FLOORAT=<s> the trap clock (1.2: the GHOST up)
+        var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        string fat = Environment.GetEnvironmentVariable("FLOORAT"); float fclock = fat != null ? float.Parse(fat, System.Globalization.CultureInfo.InvariantCulture) : 1.2f;
+        typeof(Game).GetField("hostClock", bf).SetValue(xg, fclock);
+        var fl = new System.Collections.Generic.List<MovingFloor>();
+        for (int pi = 0; pi < 2; pi++) {
+          var pit = xg.ExpansionWorld.Pits[pi]; bool tall = pit.HH > pit.HW; float along = Math.Max(pit.HW, pit.HH), across = Math.Min(pit.HW, pit.HH) * 2f - 24f;
+          V2 ax = tall ? new V2(0f, 1f) : new V2(1f, 0f);
+          Func<float, float, float> w = (al, ac) => tall ? ac : al; Func<float, float, float> h = (al, ac) => tall ? al : ac;
+          if (pi == 0) {
+            fl.Add(new MovingFloor(FloorKind.Platform, new ShiftWall { Mid = pit.Pos - ax * (along * 0.3f), Shape = ShiftShape.Rect, W = w(90f, across), H = h(90f, across), SlideDir = tall ? 2 : 1, SlideDist = along * 0.22f, Move = 1.2f, Pause = 1.6f }));
+            fl.Add(new MovingFloor(FloorKind.Crumbling, new ShiftWall { Mid = pit.Pos + ax * (along * 0.6f), Shape = ShiftShape.Rect, W = w(80f, across), H = h(80f, across) }));
+          } else {
+            fl.Add(new MovingFloor(FloorKind.Retracting, new ShiftWall { Mid = pit.Pos - ax * (along * 0.45f), Shape = ShiftShape.Rect, W = w(110f, across), H = h(110f, across), SlideDir = tall ? 2 : 1, SlideDist = -along * 0.25f, Move = 1.2f, Pause = 1.6f }));
+            fl.Add(new MovingFloor(FloorKind.Crumbling, new ShiftWall { Mid = pit.Pos + ax * (along * 0.4f), Shape = ShiftShape.Rect, W = w(80f, across), H = h(80f, across) }));
+          }
+        }
+        xg.ExpansionWorld.Floors = fl.ToArray();
+        var crumbles = (System.Collections.Generic.Dictionary<int, float>)typeof(Game).GetField("crumbleAt", bf).GetValue(xg);
+        crumbles[1] = fclock - Game.CrumbleShake * 0.7f;  // (shaking)
+        crumbles[3] = fclock - Game.CrumbleShake - 1.2f;  // (crumbled away)
+        V2 between = (xg.ExpansionWorld.Pits[0].Pos + xg.ExpansionWorld.Pits[1].Pos) * 0.5f; foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = between;
       }
       string setCell = Environment.GetEnvironmentVariable("SETCELL");  // SETCELL=1: a one-cell Combat room of Four Pillars with set traps (spike plates, slow lanes, a turret, a sweeping and a spinning laser), pits, a set Gadget chest and set enemies (SETAT=<s>: the trap clock) (Cell Editor, CellLayout.SetTraps); everyone 150 px left of its middle
       if (setCell != null) {
