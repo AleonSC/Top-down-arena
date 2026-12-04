@@ -4,7 +4,7 @@ using System.Linq;
 using Arena;
 
 // Asleep placed enemies (owner Dec 4, SetSpawn.Wake, Core/DormantGroups.cs TickDormant): a spawn set ASLEEP saves, loads and folds its wake
-// radius, sleeps on when its room is seen, and wakes (its whole group) only when a player comes within the radius.
+// radius, sleeps on when its room is seen, and wakes (its whole group) when a player comes within the radius or one is hit.
 static partial class Program
 {
     static void AsleepSpawnsTest(float dt)
@@ -58,6 +58,10 @@ static partial class Program
         room.Unseen = false; g.Expanded[2] = room;  // (a struct: put it back)
         Run(s, dt, 1.5f, null, holdAt(reach + 120f));
         Check(plain.All(e => !e.Dormant) && asleep.All(e => e.Dormant), "with the room seen the plain sleepers wake but the asleep ones sleep on outside their radius (" + plain.Count(e => !e.Dormant) + " woke, " + asleep.Count(e => e.Dormant) + " asleep, room unseen " + room.Unseen + ")");
+        var hurt = typeof(Game).GetMethod("HurtEnemy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        hurt.Invoke(g, new object[] { asleep[1], 1f, g.Players.Keys.First() });
+        Check(asleep.All(e => !e.Dormant), "a hit on one wakes its whole asleep group, outside the radius too");
+        foreach (var e in asleep) e.Dormant = true;
         Run(s, dt, 1f, () => asleep.All(e => !e.Dormant), holdAt(reach * 0.5f));
         Check(asleep.All(e => !e.Dormant), "a player inside the radius wakes the whole asleep group");
         client.Leave(""); host.Leave("");

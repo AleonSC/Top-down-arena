@@ -7,7 +7,7 @@ namespace Arena
     /// hand (the Cell Editor's ENEMY: `CellLayout.Spawns`) stand asleep at their spots (`Game.PlantSetSpawns`; the rolled groups at sleeper
     /// spots are gone since Dec 4, Docs/CleanSlate.md). They stand still (no moving, shooting, or counting for the wave) in the unseen room
     /// until it is seen (RoomFog.cs) or one of them is hit; then the room's groups wake and fight. A spawn set **asleep** (owner Dec 4,
-    /// `SetSpawn.Wake`) ignores both: it wakes only when a player comes within its radius (`Enemy.WakeReach`), the spawn's group together.
+    /// `SetSpawn.Wake`) ignores the room being seen: it wakes, the spawn's group together, when a player comes within its radius (`Enemy.WakeReach`) or one of them is hit (`WakeHit`).
     /// (The core's and boss arenas' sleeper pieces are retired too.)
     public static class DormantGroups
     {
@@ -64,6 +64,16 @@ namespace Arena
             if (groups > 0)
                 DoLog(groups + " placed enemy group(s) wait in a new room");
             return groups;
+        }
+
+        /// Host: a dormant enemy is hit: its room's sleepers wake, and if it was set asleep, its own spot's group too.
+        void WakeHit(Enemy hit)
+        {
+            WakeDormant(hit.Pos);
+            if (hit.WakeReach > 0f)
+                foreach (var e in Enemies.Values)
+                    if (e.Dormant && e.WakeReach > 0f && e.WakeGroup == hit.WakeGroup)
+                        e.Dormant = false;
         }
 
         int nextWakeGroup;  // host: the last placed spawn's group number (Enemy.WakeGroup)

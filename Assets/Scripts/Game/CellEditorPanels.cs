@@ -607,7 +607,7 @@ namespace Arena
                     cedEnemy = ((cedEnemy + CedStepRow(Row(0), "KIND", CedSpawnKind(shown), CedSpawnColor(shown))) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(Row(1), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
                     cedEnemyWake = Mathf.Clamp(cedEnemyWake + CedWakeStep * CedStepRow(Row(2), "ASLEEP", CedWakeName(cedEnemyWake), cedEnemyWake > 0 ? CrtStyle.Gold : CrtStyle.Ink), 0, CedWakeMax);
-                    Ui.Label(Row(3), cedEnemyWake > 0 ? "Click to place. They sleep until a player is inside the ring." : shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    Ui.Label(Row(3), cedEnemyWake > 0 ? "Click to place. They sleep until a player enters the ring or one is hit." : shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else
                     Ui.Label(new Rect(inner.x, inner.y + 16f, inner.width, 44f), CedToolHint(cedTool), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);

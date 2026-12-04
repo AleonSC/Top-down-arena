@@ -67,6 +67,6 @@ chest. The owner then builds every cell, room, hub, core and arena again.
   (`CoreLayouts.RetiredSleeper` / `RetiredLoot`); an old core plan's or arena's are dropped as it loads (`CoreLayouts.Kept`).
 - **Asleep spawns** (owner Dec 4): `DormantGroups.GroupSize` is gone (`Spot` stays: it lays out a spawn's count). An ENEMY spot can be set
   **ASLEEP** with a wake radius (the ENEMY tool's and the selected spot's ASLEEP row: OFF, then 50-600 design px by 50; a gold ring on the
-  canvas). An asleep spot's enemies ignore the room being seen and hits; they wake, the whole spot together, only when a player who is up
+  canvas). An asleep spot's enemies ignore the room being seen; they wake, the whole spot together, when one is hit (owner Dec 4, `WakeHit`) or a player who is up
   stands within the radius (`SetSpawn.Wake` → `Enemy.WakeReach`/`WakeGroup`, host only, `TickDormant`). Saved as `Name:x,y,count,wake`
   (a plain spot keeps three numbers), folded as `S(..., wake)`. Suite `roomfog` (AsleepSpawns.cs). No wire change.
