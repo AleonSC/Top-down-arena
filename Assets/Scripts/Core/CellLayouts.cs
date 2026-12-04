@@ -150,6 +150,13 @@ namespace Arena
                 SetTraps = new[] { Slow(150, 150, 300, 300), Turret(0, 150), Turret(0, 450), Turret(600, 450), Turret(600, 150) },
                 Chests = new[] { Ch(ChestKind.Vector, 75, 525), Ch(ChestKind.Vector, 525, 525), Ch(ChestKind.Vector, 525, 75), Ch(ChestKind.Vector, 75, 75) },
                 Made = true },
+            new CellLayout { Name = "Single 1 A",
+                Walls = new[] { W(400, 0, 25, 125), W(175, 0, 25, 125), W(0, 175, 125, 25), W(0, 400, 125, 25), W(475, 400, 125, 25), W(475, 175, 125, 25), W(400, 475, 25, 125), W(175, 475, 25, 125) },
+                SetTraps = new[] { Odds(500, 200, 50, 200, 0, 50, 50, 0), Odds(50, 200, 50, 200, 0, 50, 50, 0), Odds(200, 500, 200, 50, 0, 50, 50, 0), Turret(0, 50), Turret(50, 25), Turret(550, 0), Turret(575, 50), Turret(550, 575), Turret(0, 550), Turret(50, 575), Turret(575, 550), Odds(200, 50, 200, 50, 0, 50, 50, 0) },
+                Pits = new[] { W(150, 150, 300, 300) },
+                Spawns = new[] { SBasic(575, 225, 3), SBasic(575, 375, 3), SBasic(375, 575, 3), SBasic(225, 575, 3), SBasic(25, 375, 3), SBasic(25, 225, 3), SBasic(225, 25, 3), SBasic(375, 25, 3) },
+                Chests = new[] { Ch(ChestKind.Generic, 50, 450) },
+                Made = true },
         };
 
         // The room-like layouts (doorways) and the junction ones, by name: a piece's dead ends, corridors, corners and junctions take
