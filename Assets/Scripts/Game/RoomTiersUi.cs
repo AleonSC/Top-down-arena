@@ -138,6 +138,15 @@ namespace Arena
             rdNote = "Copied " + room.Name + "'s code (its line and " + RoomDesigns.CellsOf(room).Count + " cells, with their tier variants): paste it to Claude to put in the game as is.";
         }
 
+        /// The ROOMS tab's SAVE: the rooms, and the cells too when a variant changed them (tier variants live on the cells).
+        void RdSaveAll()
+        {
+            if (!rdCellsTouched) { RdSave(); return; }
+            CedSaveCells();  // (saves the rooms with them)
+            rdNote = cedNote;
+            if (!cedNote.StartsWith("Not saved") && !cedNote.StartsWith("Couldn't")) rdCellsTouched = false;
+        }
+
         /// A room renamed: its variants on the cells follow it.
         void RdRenamed(RoomDesign room, string from) => RdApplyCells(RoomDesigns.RenameVariants(room, from));
     }

@@ -80,3 +80,7 @@ chest. The owner then builds every cell, room, hub, core and arena again.
   past six). A run picks one of yours each map (all before a repeat, at most 30); with none the core is bare floor (`CoreLayoutId.None`,
   no random cover). A plan of yours saves in CoreLayoutEdits.txt by name and SAVE folds it into CoreLayouts.cs as a new entry. Tests load
   the ten old plans from `Retired/` as test data. Suite `corelayouts`. No wire change.
+- **Hunt hub plans** (Dec 4): the six (Pillar Ring, Twin Lanes, Cross, Islands, Funnels, Bunker) are retired to `Retired/HubLayouts.txt`
+  (name, edge gates, spawn sides, hold point, blurb, then a HubLayoutEdits line). `LayoutId` is `Open, Default`: one bare **Default** hub, the
+  plan every run off the grid uses when no other is there (`PickLayoutFor` picks Default only with no other plan); an id a build lacks reads
+  as Default. Tests load the six after Default (`LoadRetired`, `HubPillarRing`...); `BareSlate`/`BareHubs` check the game as it ships. No wire change.

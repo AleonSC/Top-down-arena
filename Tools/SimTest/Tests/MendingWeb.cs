@@ -32,7 +32,7 @@ static partial class Program
         var g = hostS.Game;
         var cg = client.Game;
         Run(s, dt, 6, () => g.State == MatchState.Fighting);
-        g.DevSetLayout(LayoutId.Cross);
+        g.DevSetLayout(HubCross);
         var me = g.Players[1];
         var friend = g.Players[2];
         Check(friend.Slots[0].Id == AbilityId.MendingWeb, "the pick reaches the run");

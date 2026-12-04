@@ -22,7 +22,7 @@ static partial class Program
 
         // The floor plans themselves.
         var all = Layouts.Playable().ToList();
-        Check(all.Count == 6, "six playable layouts (" + all.Count + ")");
+        Check(all.Count == 7 && all[0].Id == LayoutId.Default, "Default and the six retired hub plans loaded as test data (" + all.Count + ")");
         foreach (var d in all)
         {
             bool wpsClear = d.Waypoints.All(p => d.Solids.All(sd => !Layouts.Inside(sd, p, 18f)));
@@ -39,8 +39,16 @@ static partial class Program
                 Check(gatesOk && apart && wallCovers && gatesOpen, d.Name + ": player gates open and at least 120 px wide, enemy gates sit in the wall away from them");
             }
         }
-        var funnels = Layouts.Get(LayoutId.Funnels);
+        var funnels = Layouts.Get(HubFunnels);
         Check(!funnels.SpawnSide[0] && !funnels.SpawnSide[1] && funnels.SpawnSide[2] && funnels.SpawnSide[3], "Funnels: enemies only come in from the left and right");
+        BareHubs(() =>
+        {
+            var def = Layouts.Get(LayoutId.Default);
+            var ships = Layouts.Playable().ToList();
+            Check(ships.Count == 1 && def.Name == "Default" && def.Solids.All(x => x.Edge) && def.Crates.Length == 0 && def.Edge == EdgeGates.Open
+                && Layouts.Get((LayoutId)40) == def,
+                "the game ships one bare Default hub (no walls, crates or gates), and an unknown plan id reads as Default");
+        });
 
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
@@ -133,7 +141,7 @@ static partial class Program
         for (int k = 0; k < 40; k++)
         {
             g.DevSetLayout(LayoutId.Open); buildWave.Invoke(g, new object[] { 3 }); openCount += queued();
-            g.DevSetLayout(LayoutId.Cross); buildWave.Invoke(g, new object[] { 3 }); laidCount += queued();
+            g.DevSetLayout(HubCross); buildWave.Invoke(g, new object[] { 3 }); laidCount += queued();
         }
         Console.WriteLine("  wave 3 enemies over 40 builds: {0} open, {1} on a floor plan (x{2:0.00})", openCount, laidCount, laidCount / (float)openCount);
         Check(laidCount >= openCount * 1.2f && laidCount <= openCount * 1.45f, "a floor plan brings about " + (int)((Game.LayoutEnemyMult - 1f) * 100f) + "% more enemies");
@@ -141,15 +149,15 @@ static partial class Program
         g.Wave = 6; g.BossSlot = false;
 
         // Walls and pillars: you can't walk into them, and no shot gets through (yours or theirs).
-        g.DevSetLayout(LayoutId.TwinLanes);
+        g.DevSetLayout(HubTwinLanes);
         V2 pushed = g.PushOutOfSolids(new V2(500f, 280f), 10f);  // (the top wall: y 250 to 300)
         Check(pushed.Y <= 240f + 0.1f || pushed.Y >= 310f - 0.1f, "a wall pushes you out (" + pushed.Y + ")");
-        var ring = Layouts.Get(LayoutId.PillarRing);
-        g.DevSetLayout(LayoutId.PillarRing);
+        var ring = Layouts.Get(HubPillarRing);
+        g.DevSetLayout(HubPillarRing);
         var pil = ring.Solids.First(x => !x.Edge);  // (a square wall block now)
         V2 pp = g.PushOutOfSolids(pil.Pos + new V2(5f, 0f), 10f);
         Check(Math.Abs(Math.Max(Math.Abs(pp.X - pil.Pos.X) - pil.HW, Math.Abs(pp.Y - pil.Pos.Y) - pil.HH) - 10f) < 0.1f, "a pillar pushes you out to its edge");
-        g.DevSetLayout(LayoutId.TwinLanes);
+        g.DevSetLayout(HubTwinLanes);
         me.Pos = new V2(100f, 100f);
         var foe = (Bullet)spawnBullet.Invoke(g, new object[] { Defs.SmallShot, new V2(500f, 200f), new V2(0f, 300f), 0f, 3f, 10f, 0, false, 0f });
         var mine = (Bullet)spawnBullet.Invoke(g, new object[] { Defs.DpsShot, new V2(540f, 200f), new V2(0f, 400f), 0f, 1f, 10f, 1, false, 0f });
@@ -164,9 +172,9 @@ static partial class Program
         g.Props.Clear();
 
         // Where enemies come in. The Pillar Ring walls the edges (Centre gates): every spawn is at a red gate.
-        g.DevSetLayout(LayoutId.PillarRing);
+        g.DevSetLayout(HubPillarRing);
         Check(g.EdgesGated, "the Pillar Ring walls the edges in");
-        var rd = Layouts.Get(LayoutId.PillarRing);
+        var rd = Layouts.Get(HubPillarRing);
         var before = new HashSet<int>(g.Enemies.Keys);
         for (int i = 0; i < 60; i++)
             spawnEnemy.Invoke(g, new object[] { EnemyType.Grunt });
@@ -179,7 +187,7 @@ static partial class Program
         Quiet();
 
         // Open edges still honour a layout's allowed sides: Funnels only sends them in from the left and right.
-        g.DevSetLayout(LayoutId.Funnels);
+        g.DevSetLayout(HubFunnels);
         Check(!g.EdgesGated, "the Funnels leave the edges open");
         before = new HashSet<int>(g.Enemies.Keys);
         for (int i = 0; i < 40; i++)
@@ -190,13 +198,13 @@ static partial class Program
         Quiet();
 
         // Wrapping: through a gap, not through the wall.
-        g.DevSetLayout(LayoutId.PillarRing);
+        g.DevSetLayout(HubPillarRing);
         V2 inWall = g.PushOutOfSolids(new V2(8f, 100f), 10f);
         V2 inGap = g.PushOutOfSolids(new V2(8f, 450f), 10f);
         Check(inWall.X >= Layouts.EdgeT + 10f - 0.1f && Math.Abs(inGap.X - 8f) < 0.01f, "the edge wall holds you in; the gate lets you through (" + inWall.X + ", " + inGap.X + ")");
 
         // Steering: a Brute behind a long wall walks round it.
-        g.DevSetLayout(LayoutId.TwinLanes);
+        g.DevSetLayout(HubTwinLanes);
         g.Props.Clear();
         var brute = (Enemy)spawnEnemyAt.Invoke(g, new object[] { EnemyType.Brute, new V2(500f, 255f), 0f, 0, false });
         brute.SpawnT = 0f; brute.Hp = brute.MaxHp = 99999f;
@@ -326,21 +334,21 @@ static partial class Program
 
         // The cover of a new cycle, and random props staying out of the walls.
         g.Props.Clear();
-        g.DevSetLayout(LayoutId.Islands);
+        g.DevSetLayout(HubIslands);
         waveProps.Invoke(g, null);
         int n = g.Props.Values.Count(p => Game.IsCrate(p));
-        var isl = Layouts.Get(LayoutId.Islands);
+        var isl = Layouts.Get(HubIslands);
         Check(n >= isl.Crates.Length && g.Props.Values.All(p => isl.Solids.All(sd => !Layouts.Inside(sd, p.Pos, 8f))), "Islands: its crates go down (" + n + "), nothing lands in a wall");
         g.Props.Clear();
-        g.DevSetLayout(LayoutId.Bunker);
+        g.DevSetLayout(HubBunker);
         for (int w = 0; w < 6; w++) waveProps.Invoke(g, null);
-        var bk = Layouts.Get(LayoutId.Bunker);
+        var bk = Layouts.Get(HubBunker);
         Check(g.Props.Values.All(p => bk.Solids.All(sd => !Layouts.Inside(sd, p.Pos, 8f))), "random props keep clear of the Bunker's walls");
 
         // Sync: everyone sees a change.
-        g.DevSetLayout(LayoutId.Cross);
+        g.DevSetLayout(HubCross);
         Run(s, dt, 0.5f);
-        Check(cg.Layout == LayoutId.Cross, "a layout change reaches the client");
+        Check(cg.Layout == HubCross, "a layout change reaches the client");
         Run(s, dt, 0.6f);
         Check(cg.LayoutAge > 0.5f, "the client's layout clock runs, so its walls fade in and are drawn (" + cg.LayoutAge.ToString("0.00") + " s)");
         // Nobody's open arena has walls.

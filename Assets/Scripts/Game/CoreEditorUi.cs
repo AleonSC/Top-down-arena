@@ -5,15 +5,13 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's GRID CORE tab: your floor plans (NEW adds one) of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
+    /// The Cell Editor's core plans (the ARENAS tab, CellEditorArenas.cs): your floor plans (NEW adds one) of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
     /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes; since Dec 3 also the Cell
     /// Editor's other things (chests, pits, spike plates, slow fields, turrets, lasers: `CoreLayouts.Chest` ...) and COPY CODE;
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
         enum CoreTool { Wall, Pillar, Crate, Heavy, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Floor, Enemy, Erase }
-
-        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "CHEST", "PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "FLOOR", "ENEMY", "ERASE" };
 
         /// The LASER tool's motions on the core (as the Cell Editor's `CedLaserMoves`, a sweep's reach in the core's units: 100 a square).
         static readonly int[][] CoreLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -97,17 +95,20 @@ namespace Arena
                 coreWork[coreIndex] = pieces;
         }
 
-        bool CoreCanUndo => coreOnArena ? arenaUndo.Count > 0 : coreUndo.Count > 0;
-
-        void CoreUndo()
+        /// UNDO on the core plan (ARENAS tab: CellEditorArenas.cs keeps REDO).
+        void CoreUndoStep()
         {
-            if (coreOnArena)
-            {
-                ArenaUndo();
-                return;
-            }
             coreWork[coreIndex] = coreUndo[coreUndo.Count - 1];
             coreUndo.RemoveAt(coreUndo.Count - 1);
+        }
+
+        /// An undo step for the core plan (whatever the canvas draws): REDO forgets what was undone.
+        void CoreMark()
+        {
+            coreUndo.Add(CoreLayoutEdits.CopyOf(CorePiecesOfCore()));
+            if (coreUndo.Count > 60)
+                coreUndo.RemoveAt(0);
+            coreRedo.Clear();
         }
 
         bool CoreDirty(int i) => i < CoreLayouts.All.Length && coreWork[i] != null && CoreLayoutEdits.Line("", coreWork[i]) != CoreLayoutEdits.Line("", CoreLayouts.All[i].Pieces);
@@ -119,9 +120,7 @@ namespace Arena
                 ArenaPush();
                 return;
             }
-            coreUndo.Add(CoreLayoutEdits.CopyOf(CorePieces()));
-            if (coreUndo.Count > 60)
-                coreUndo.RemoveAt(0);
+            CoreMark();
         }
 
         void CoreApplyAll()
@@ -297,214 +296,46 @@ namespace Arena
             return new[] { 0, x, y, w, h };
         }
 
-        void DrawCedCore(Rect body)
+        /// NEW CORE PLAN: a blank plan of yours at the end, opened.
+        void CoreNewPlan()
         {
-            if (!DrawCorePlanList(new Rect(body.x, body.y, body.width, 54f)))
+            int i = CoreLayoutEdits.AddNew("Core");
+            if (i < 0)
             {
-                var empty = new Rect(body.x, body.y + 62f, CoreLayouts.W * 0.245f, CoreLayouts.H * 0.245f);
-                DkSub(empty);
-                Ui.Label(new Rect(empty.x + 20f, empty.y, empty.width - 40f, empty.height), "No core plans yet: the core is bare floor in a run.\nNEW makes one to draw; SAVE keeps it, and a run picks one of yours each map.", 12, CrtStyle.Muted, TextAnchor.MiddleCenter, false, true);
-                var side = new Rect(empty.xMax + 16f, empty.y, body.xMax - empty.xMax - 16f, empty.height);
-                if (coreTested && DkTintKey(new Rect(side.x, side.y, side.width, 30f), "SAVE *", CrtStyle.Gold, true, 14))
-                    CoreSave();  // (a deleted plan of yours leaves the file too)
-                if (coreNote.Length > 0)
-                    Ui.Label(new Rect(side.x, side.y + 40f, side.width, 60f), coreNote, 10, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
+                coreNote = "That's the most plans (" + CoreLayouts.Most + "): DELETE one first.";
                 return;
             }
-            var layout = CoreLayouts.All[coreIndex];
-            var pieces = CorePieces();
-
-            const float k = 0.245f;
-            var cv = new Rect(body.x, body.y + 62f, CoreLayouts.W * k, CoreLayouts.H * k);
-            DrawCoreCanvas(cv, k, CoreEditArea(layout), pieces, CoreGridAlpha, (At, Spot) =>
-            {
-                // keep-clear: the door lanes and the gate's floor
-                foreach (var d in CoreLayoutEdits.DoorLanes())
-                    Ui.Fill(At(d[0], d[1], d[2] - d[0], d[3] - d[1]), CrtStyle.Head.WithAlpha(0.10f));
-                Ui.Dot(At(CoreLayouts.W / 2f - CoreLayouts.GateClear, CoreLayouts.H / 2f - CoreLayouts.GateClear, CoreLayouts.GateClear * 2f, CoreLayouts.GateClear * 2f), CrtStyle.Gold.WithAlpha(0.10f));
-            });
-            if (CoreMotionTool && CoreShiftPicked())
-                DrawCoreShiftPanel(new Rect(cv.x, cv.yMax + 10f, cv.width, body.yMax - cv.yMax - 10f));
-
-            var tools = new Rect(cv.xMax + 16f, body.y + 62f, body.xMax - cv.xMax - 16f, body.height - 62f);
-            var tc = DkStack.Column(tools, 4f);
-            DrawCoreTools(ref tc, tools);
-            var rr = DkStack.Cells(tc.Next(26f), 2, 4f);
-            if (DkKey(rr[0], "REVERT", false, 11))
-            {
-                CorePush();
-                coreWork[coreIndex] = CoreLayoutEdits.CopyOf(layout.Pieces);
-                coreNote = "Back to the last save.";
-            }
-            if (DkKey(rr[1], "BACK TO CODE", false, 10))
-            {
-                CorePush();
-                coreWork[coreIndex] = CoreLayoutEdits.Original(coreIndex);
-                coreNote = "The code's plan (SAVE to keep it).";
-            }
-            if (DkTintKey(tc.Next(24f), "COPY CODE", CrtStyle.Head, false, 10))
-            {
-                // (the plan as you have it now, as its exact code entry: paste it to Claude to put in the game verbatim)
-                GUIUtility.systemCopyBuffer = LayoutFold.CoreCopyText(layout, pieces);
-                coreNote = "Copied " + layout.Name + "'s code (" + pieces.Length + " pieces) to the clipboard: paste it to Claude to put in the game as is.";
-            }
-            bool dirty = coreTested;
-            for (int i = 0; i < CoreLayouts.All.Length; i++)
-                dirty |= CoreDirty(i);
-            var sr = DkStack.Cells(tc.Next(30f), 3, 4f);
-            if (DkTintKey(sr[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
-                CoreSave();
-            LayoutFolderKey(sr[2]);
-            if (DkTintKey(sr[1], "TEST", CrtStyle.Head, false, 13))
-            {
-                CoreApplyAll();
-                string why = game.DevTestCore((CoreLayoutId)coreIndex);
-                if (why.Length > 0)
-                    coreNote = why;
-                else
-                    cellEditorOpen = false;
-            }
-            tc.Space(4f);
-            var info = tc.Rest();
-            var problems = CoreLayoutEdits.Problems(layout, pieces);
-            float y = info.y;
-            Ui.Label(new Rect(info.x, y, info.width, 28f), CoreCounts(pieces), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
-            y += 30f;
-            foreach (var p in problems)
-            {
-                Ui.Label(new Rect(info.x, y, info.width, 16f), "! " + p, 10, CrtStyle.Danger, TextAnchor.UpperLeft, false, true);
-                y += 16f;
-            }
-            if (coreNote.Length > 0)
-                Ui.Label(new Rect(info.x, y + 4f, info.width, 40f), coreNote, 10, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
+            coreWork[i] = null;
+            CorePickPlan(i);
+            arKind = 1;
+            coreTested = true;  // (SAVE keeps it)
+            coreNote = CoreLayouts.All[i].Name + ": a blank core plan. Draw it, then SAVE.";
         }
 
-        int corePage, corePageOf = -1;  // the plan list's page (six plans a page), and the plan it was turned to for
-
-        /// The plan list (owner Dec 4: yours, none built in): a row of up to six plans (< > pages through more) and under it NAME (a new
-        /// plan's), NEW and DELETE (a new plan of yours; one in the code stays). False when there are none to draw.
-        bool DrawCorePlanList(Rect area)
+        /// DELETE PLAN: a new plan of yours goes (a plan in the code goes only from the code).
+        void CoreDeletePlan()
         {
-            int n = CoreLayouts.All.Length;
-            const int per = 6;
-            int pages = Math.Max(1, (n + per - 1) / per);
-            if (n > 0)
-                coreIndex = Mathf.Clamp(coreIndex, 0, n - 1);
-            if (coreIndex != corePageOf)  // (a plan opened from elsewhere, THIS ROOM: its page shows)
-            {
-                corePageOf = coreIndex;
-                corePage = coreIndex / per;
-            }
-            corePage = Mathf.Clamp(corePage, 0, pages - 1);
-            var rows = DkStack.Column(area, 4f);
-            var top = rows.Next(25f);
-            bool paged = pages > 1;
-            var chips = new Rect(top.x + (paged ? 28f : 0f), top.y, top.width - (paged ? 56f : 0f), top.height);
-            if (paged)
-            {
-                if (DkKey(new Rect(top.x, top.y, 24f, top.height), "<", false, 11)) corePage = (corePage + pages - 1) % pages;
-                if (DkKey(new Rect(top.xMax - 24f, top.y, 24f, top.height), ">", false, 11)) corePage = (corePage + 1) % pages;
-            }
-            if (n == 0)
-                Ui.Label(chips, "NO PLANS YET", 11, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
-            else
-            {
-                var cells = DkStack.Cells(chips, per, 4f);
-                for (int c = 0; c < per; c++)
-                {
-                    int i = corePage * per + c;
-                    if (i >= n)
-                        break;
-                    bool edited = CoreDirty(i) || CoreLayoutEdits.IsEdited(i);
-                    if (DkChoice(cells[c], (edited ? "* " : "") + CoreLayouts.All[i].Name, i == coreIndex, edited ? CrtStyle.Gold : (Color?)null) && i != coreIndex)
-                        CorePickPlan(i);
-                }
-            }
-            var br = rows.Next(25f);
-            float keyW = 110f;  // (NAME's label, its field, NEW and DELETE)
-            var bottom = new[] { new Rect(br.x, br.y, 50f, br.height), new Rect(br.x + 54f, br.y, br.width - 54f - 2f * (keyW + 4f), br.height),
-                new Rect(br.xMax - 2f * keyW - 4f, br.y, keyW, br.height), new Rect(br.xMax - keyW, br.y, keyW, br.height) };
-            if (n > 0)
-                Ui.Label(bottom[0], "NAME", 10, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            if (n > 0 && CoreLayoutEdits.IsNew(coreIndex))
-            {
-                string nn = DkField(bottom[1], CoreLayouts.All[coreIndex].Name, 24, 11);
-                if (nn != CoreLayouts.All[coreIndex].Name && CoreLayoutEdits.Rename(coreIndex, nn))
-                    coreTested = true;  // (SAVE writes it under its new name)
-            }
-            else
-                Ui.Label(bottom[1], n > 0 ? CoreLayouts.All[coreIndex].Name + "  (in the code)" : "", 10, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
-            if (DkTintKey(bottom[2], "NEW", CrtStyle.Head, false, 11))
-            {
-                int i = CoreLayoutEdits.AddNew("Core");
-                if (i < 0)
-                    coreNote = "That's the most plans (" + CoreLayouts.Most + "): DELETE one first.";
-                else
-                {
-                    coreWork[i] = null;
-                    CorePickPlan(i);
-                    coreTested = true;  // (SAVE keeps it)
-                    coreNote = CoreLayouts.All[i].Name + ": a blank core plan. Draw it, then SAVE.";
-                }
-            }
-            bool canDelete = n > 0 && CoreLayoutEdits.IsNew(coreIndex);
-            bool was = GUI.enabled;
-            GUI.enabled = was && canDelete;  // (a plan in the code goes only from the code)
-            if (DkDangerKey(bottom[3], "DELETE", false, 11) && canDelete)
-            {
-                string gone = CoreLayouts.All[coreIndex].Name;
-                for (int i = coreIndex; i < coreWork.Length - 1; i++)
-                    coreWork[i] = coreWork[i + 1];
-                coreWork[coreWork.Length - 1] = null;
-                CoreLayouts.Remove(coreIndex);
-                CorePickPlan(Mathf.Max(0, coreIndex - 1));
-                coreTested = true;  // (SAVE writes the file without it)
-                coreNote = gone + " is gone.";
-            }
-            GUI.enabled = was;
-            return CoreLayouts.All.Length > 0;
+            if (CoreLayouts.All.Length == 0 || !CoreLayoutEdits.IsNew(coreIndex))
+                return;
+            string gone = CoreLayouts.All[coreIndex].Name;
+            for (int i = coreIndex; i < coreWork.Length - 1; i++)
+                coreWork[i] = coreWork[i + 1];
+            coreWork[coreWork.Length - 1] = null;
+            CoreLayouts.Remove(coreIndex);
+            CorePickPlan(Mathf.Max(0, coreIndex - 1));
+            coreTested = true;  // (SAVE writes the file without it)
+            coreNote = gone + " is gone.";
         }
 
         /// Opens plan i in the canvas (its page shown).
         void CorePickPlan(int i)
         {
             coreIndex = Mathf.Clamp(i, 0, Math.Max(0, CoreLayouts.All.Length - 1));
-            corePage = coreIndex / 6;
             coreUndo.Clear();
             coreDragging = false;
             coreMoveIdx = -1;
             coreEnemySel = -1;
             coreShiftSel = -1;
-        }
-
-        /// The tool keys, the chosen tool's settings, UNDO and CLEAR (the GRID CORE and BOSS ARENAS tabs).
-        void DrawCoreTools(ref DkStack tc, Rect tools)
-        {
-            DkHeading(tools.x, tc.Next(20f).y, tools.width, "Tool");
-            int rowsOfTools = (CoreToolNames.Length + 2) / 3;
-            var tcols = DkStack.Cells(tc.Next(28f * rowsOfTools - 4f), 3, 4f);
-            for (int i = 0; i < CoreToolNames.Length; i++)
-            {
-                var cell = tcols[i % 3];
-                if (DkTintKey(new Rect(cell.x, cell.y + (i / 3) * 28f, cell.width, 24f), CoreToolNames[i], CrtStyle.Gold, (int)coreTool == i, 10))
-                {
-                    coreTool = (CoreTool)i;
-                    coreDragging = false;
-                }
-            }
-            DrawCoreToolOptions(ref tc);
-            tc.Space(4f);
-            var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
-            bool was = GUI.enabled;
-            GUI.enabled = was && CoreCanUndo;
-            if (DkKey(ur[0], "UNDO", false, 11))
-                CoreUndo();
-            GUI.enabled = was;
-            if (DkDangerKey(ur[1], "CLEAR", false, 11))
-            {
-                CorePush();
-                CoreSetPieces(new int[0][]);
-            }
         }
 
         bool CoreShiftPicked()

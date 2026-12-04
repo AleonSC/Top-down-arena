@@ -3,9 +3,11 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Fixed floor plans for the arena (Docs/Mockups/arena-layouts.html). Each boss cycle (the waves between two
-    /// bosses) gets one at random; boss waves, challenge rooms and the Showcase use the open arena.
-    public enum LayoutId : byte { Open, PillarRing, TwinLanes, Cross, Islands, Funnels, Bunker }
+    /// Hub floor plans for the arena. Each boss cycle (the waves between two bosses) gets one at random; boss waves, challenge rooms
+    /// and the Showcase use the open arena. Owner Dec 4 (Docs/CleanSlate.md): the six old Hunt hub plans are retired to
+    /// Retired/HubLayouts.txt; the game ships with one bare **Default** hub, the plan every run off the grid uses when no other is there.
+    /// Plans added later (`Layouts.Add`) take the next ids; an id this build doesn't have reads as Default.
+    public enum LayoutId : byte { Open, Default }
 
     /// What the arena's edges do. Open: the arena wraps everywhere and enemies come in anywhere. The others wall the
     /// edges in: players can only wrap through the (teal) player gates, and enemies only come in through the
@@ -83,15 +85,45 @@ namespace Arena
         public const float EdgeT = 25f, WallT = 50f, WayPad = 30f;  // (on the 50 px floor grid, RoomTraps.Tile: walls a square thick, the edge wall half one)
         const float W = Game.Width, H = Game.Height;
 
-        static readonly LayoutDef[] defs = Build();
+        static readonly List<LayoutDef> defs = Build();
 
-        public static LayoutDef Get(LayoutId id) { return defs[(int)id]; }
+        /// Most plans (the id rides the layout byte's low 6 bits: LayoutRules.cs SyncLayout).
+        public const int Most = 63;
 
-        /// Every layout the cycle can pick (not the open arena).
+        /// The plan with this id; Default for an id this build doesn't have.
+        public static LayoutDef Get(LayoutId id) { return (int)id < defs.Count ? defs[(int)id] : defs[(int)LayoutId.Default]; }
+
+        public static int Count => defs.Count;
+
+        /// Every layout the cycle can pick (not the open arena): Default, then any added.
         public static IEnumerable<LayoutDef> Playable()
         {
-            for (int i = 1; i < defs.Length; i++)
+            for (int i = 1; i < defs.Count; i++)
                 yield return defs[i];
+        }
+
+        /// The plan with this name's id, or Open.
+        public static LayoutId IdOf(string name)
+        {
+            int i = defs.FindIndex(d => d.Name == name);
+            return i < 0 ? LayoutId.Open : (LayoutId)i;
+        }
+
+        /// Adds a plan at the end (tests and previews load the retired ones this way: HubLayoutEdits.AddRetired); its id, or Default when full.
+        public static LayoutId Add(string name, string blurb, EdgeGates edge, List<Solid> solids, List<LayoutCrate> crates, bool[] spawn = null)
+        {
+            if (defs.Count > Most)
+                return LayoutId.Default;
+            var id = (LayoutId)defs.Count;
+            defs.Add(Make(id, name, blurb, edge, solids, crates, spawn));
+            return id;
+        }
+
+        /// Takes out every plan added after Default.
+        public static void ClearAdded()
+        {
+            if (defs.Count > 2)
+                defs.RemoveRange(2, defs.Count - 2);
         }
 
         // --- Building --------------------------------------------------------------------------------
@@ -174,7 +206,7 @@ namespace Arena
         static LayoutDef Make(LayoutId id, string name, string blurb, EdgeGates edge, List<Solid> solids, List<LayoutCrate> crates, bool[] spawn = null)
         {
             int[][] shifters = null;
-            HubLayoutEdits.Committed(id, ref solids, ref crates, ref shifters);  // (edits folded into the code: HubLayouts.Generated.cs)
+            HubLayoutEdits.Committed(name, ref solids, ref crates, ref shifters);  // (edits folded into the code: HubLayouts.Generated.cs)
             var d = MakeRaw(id, name, blurb, edge, solids, crates, spawn);
             if (shifters != null)
                 d.Shifters = shifters;
@@ -194,13 +226,14 @@ namespace Arena
         /// Put new walls, crates and shifting walls in a floor plan (the Cell Editor's Hub tab): same name, edge gates and spawn sides, its corners made again.
         public static void Replace(LayoutId id, List<Solid> solids, List<LayoutCrate> crates, int[][] shifters = null)
         {
-            var old = defs[(int)id];
+            var old = Get(id);
             var d = MakeRaw(id, old.Name, old.Blurb, old.Edge, solids, crates, old.SpawnSide);
             d.Shifters = shifters ?? new int[0][];  // (its shifting walls: ShiftingWalls.cs)
             d.HasHold = old.HasHold;
             d.HoldPos = old.HoldPos;
             d.HoldR = old.HoldR;
-            defs[(int)id] = d;
+            if ((int)id < defs.Count)
+                defs[(int)id] = d;
         }
 
         static LayoutDef MakeRaw(LayoutId id, string name, string blurb, EdgeGates edge, List<Solid> solids, List<LayoutCrate> crates, bool[] spawn)
@@ -281,59 +314,12 @@ namespace Arena
             return Math.Abs(p.X - s.Pos.X) < s.HW + pad && Math.Abs(p.Y - s.Pos.Y) < s.HH + pad;
         }
 
-        static LayoutDef[] Build()
+        static List<LayoutDef> Build()
         {
-            var list = new LayoutDef[7];
             var open = new LayoutDef { Id = LayoutId.Open, Name = "Open arena", Blurb = "The plain arena.", Solids = new Solid[0], Crates = new LayoutCrate[0], PlayerGates = new EdgeSpan[0], EnemyGates = new EdgeSpan[0], Waypoints = new V2[0] };
-            list[0] = open;
-
-            // Every plan sits on the 50 px floor grid (RoomTraps.Tile): wall edges on its lines, crates on square middles. The hub is 32 x 18 squares.
-            // Pillar Ring: eight square wall pillars round an open middle, crate pairs in the corners.
-            var s = new List<Solid>();
-            var c = new List<LayoutCrate>();
-            foreach (var p in new[] { new[] { 575f, 375f }, new[] { 1025f, 375f }, new[] { 575f, 525f }, new[] { 1025f, 525f }, new[] { 725f, 225f }, new[] { 875f, 225f }, new[] { 725f, 675f }, new[] { 875f, 675f } })
-                s.Add(Box(p[0], p[1], 50f, 50f));
-            Pair(c, 350f, 175f, false); Pair(c, 1250f, 175f, false); Pair(c, 350f, 725f, false); Pair(c, 1250f, 725f, false);
-            list[1] = Make(LayoutId.PillarRing, "Pillar Ring", "Eight pillars round an open middle. Loop through the gaps.", EdgeGates.Centre, s, c);
-
-            // Twin Lanes: two long walls with a door in the middle, a crate block between them.
-            s = new List<Solid> { HWall(300f, 750f, 275f), HWall(850f, 1300f, 275f), HWall(300f, 750f, 625f), HWall(850f, 1300f, 625f) };
-            c = new List<LayoutCrate>();
-            Block(c, 800f, 450f);
-            Pair(c, 800f, 125f, false); Pair(c, 800f, 775f, false);
-            list[2] = Make(LayoutId.TwinLanes, "Twin Lanes", "Two long walls make a corridor and two outer strips.", EdgeGates.Sides, s, c);
-
-            // Cross: a pinwheel of four walls (each arm half a square off the middle line, so it sits on the grid), four rooms, a hub between.
-            s = new List<Solid> { HWall(150f, 700f, 425f), HWall(900f, 1450f, 475f), VWall(825f, 100f, 400f), VWall(775f, 500f, 800f) };
-            c = new List<LayoutCrate>();
-            Pair(c, 425f, 200f, true); Pair(c, 1175f, 200f, true); Pair(c, 425f, 700f, true); Pair(c, 1175f, 700f, true);
-            list[3] = Make(LayoutId.Cross, "Cross", "Four rooms round a small hub.", EdgeGates.Twin, s, c);
-
-            // Islands: crate clusters, nothing else.
-            s = new List<Solid>();
-            c = new List<LayoutCrate> { Crate(775f, 425f, true), Crate(825f, 425f, true), Crate(775f, 475f, true), Crate(825f, 475f, true) };
-            Pair(c, 800f, 125f, false); Pair(c, 800f, 775f, false);
-            Block(c, 350f, 200f); Block(c, 1250f, 200f); Block(c, 350f, 700f); Block(c, 1250f, 700f);
-            list[4] = Make(LayoutId.Islands, "Islands", "Crate clusters that wear away as the wave goes on.", EdgeGates.Open, s, c);
-
-            // Funnels: two gated walls near the sides; enemies only come in from the left and right.
-            s = new List<Solid> { VWall(275f, 0f, 200f), VWall(275f, 350f, 550f), VWall(275f, 700f, 900f),
-                VWall(1325f, 0f, 200f), VWall(1325f, 350f, 550f), VWall(1325f, 700f, 900f), Box(800f, 450f, 100f, 100f) };
-            c = new List<LayoutCrate>();
-            Pair(c, 550f, 175f, false); Pair(c, 550f, 725f, false); Pair(c, 1050f, 175f, false); Pair(c, 1050f, 725f, false);
-            list[5] = Make(LayoutId.Funnels, "Funnels", "Two gated walls. Enemies stream in from the sides.", EdgeGates.Open, s, c, new[] { false, false, true, true });
-
-            // Bunker: a walled fort with a door on each side and a hold point inside.
-            s = new List<Solid> { HWall(600f, 750f, 325f), HWall(850f, 1000f, 325f), HWall(600f, 750f, 575f), HWall(850f, 1000f, 575f),
-                VWall(625f, 350f, 400f), VWall(625f, 500f, 550f), VWall(975f, 350f, 400f), VWall(975f, 500f, 550f),
-                Box(325f, 175f, 50f, 50f), Box(1275f, 175f, 50f, 50f), Box(325f, 725f, 50f, 50f), Box(1275f, 725f, 50f, 50f) };
-            c = new List<LayoutCrate>();
-            Pair(c, 475f, 450f, true); Pair(c, 1125f, 450f, true);
-            list[6] = Make(LayoutId.Bunker, "Bunker", "A walled fort with four doors and a hold point.", EdgeGates.Centre, s, c);
-            list[6].HasHold = true;
-            list[6].HoldPos = new V2(800f, 450f);
-            list[6].HoldR = 50f;
-            return list;
+            // Default: the bare hub (owner Dec 4). Every plan sits on the 50 px floor grid (RoomTraps.Tile); the hub is 32 x 18 squares.
+            var bare = Make(LayoutId.Default, "Default", "The bare hub.", EdgeGates.Open, new List<Solid>(), new List<LayoutCrate>());
+            return new List<LayoutDef> { open, bare };
         }
     }
 }

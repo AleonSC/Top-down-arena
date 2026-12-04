@@ -133,8 +133,10 @@ namespace Arena
         void LayoutFolderKey(Rect r)
         {
             if (DkKey(r, "FOLDER", false, 11))
-                OpenFolder(Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts", "Core")) : Application.persistentDataPath);
+                OpenLayoutFolder();
         }
+
+        void OpenLayoutFolder() => OpenFolder(Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts", "Core")) : Application.persistentDataPath);
 
         /// The layout editors (cell, hub, core) and their edits files: only in the Unity editor or a development build. A shipped
         /// game never loads a layout edit, as a guest with one would build different walls from its host (nothing in Hello says).
@@ -477,46 +479,53 @@ namespace Arena
             return new[] { x0, y0, w, h };
         }
 
-        int cedTab;  // 0 cells, 1 rooms (RoomDesignerUi.cs), 2 hunt hub (HubEditorUi.cs), 3 grid core (CoreEditorUi.cs), 4 boss arenas (BossArenaEditorUi.cs)
-        static readonly string[] CedTabNames = { "CELLS", "ROOMS", "HUNT HUB", "GRID CORE", "BOSS ARENAS" };
+        int cedTab;  // 0 cells, 1 rooms (RoomDesignerUi.cs), 2 arenas (CellEditorArenas.cs: hunt hub, grid core, boss arenas; 3 and 4 open its core and boss kinds)
+        static readonly string[] CedTabNames = { "CELLS", "ROOMS", "ARENAS" };
         bool cedTested;  // layouts were applied by a test without SAVE
 
         void DrawCellEditor()
         {
+            if (cedTab > 2)  // (the old tab numbers: GRID CORE and BOSS ARENAS are kinds of ARENAS now)
+            {
+                arKind = cedTab - 2;
+                cedTab = 2;
+            }
             var panel = DevPanel;
-            string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+C / V copy, paste  ·  Ctrl+S save"
-                : cedTab == 1 ? "Every room is one of yours: click a slot to pick its cells; TIER I-III holds a room's mystery variants.  ESC  CLOSE"
-                : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
-                : cedTab == 3 ? "Grid runs: your core floor plans (NEW makes one; a run picks one each map), each the whole room. Drag out walls, pits, plates and lasers, click the rest in, right click to remove.  ESC  CLOSE"
-                : "Each boss's own arena, every mode: grow or shrink each side, draw it with the Grid Core's tools. A plain one is the hub as ever.  ESC  CLOSE";
-            var body = DkWindow(panel, "CELL EDITOR", sub, () => cellEditorOpen = false, CrtStyle.Gold);
-            var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 5 * 136f + 32f, 28f), 5, 8f);
-            for (int i = 0; i < 5; i++)
+            CedPopCapture();
+            var body = DkWindow(panel, "CELL EDITOR", "", () => cellEditorOpen = false, CrtStyle.Gold);
+            var help = new Rect(panel.xMax - 92f, panel.y + 16f, 32f, 30f);
+            if (DkTintKey(help, "?", CrtStyle.Head, cedPop == CedPop.Help, 14))
+                cedPop = cedPop == CedPop.Help ? CedPop.None : CedPop.Help;
+            var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 3 * 150f + 16f, 28f), 3, 8f);
+            for (int i = 0; i < 3; i++)
                 if (DkChoice(tabs[i], CedTabNames[i], cedTab == i, CrtStyle.Gold) && cedTab != i)
                 {
                     cedTab = i;
                     if (i == 1)
                         CedApplyAll();  // (TEST on the ROOMS tab builds what the game would: your cell edits too)
                     CedResetDrag();
-                    coreDragging = false;
-                    coreMoveIdx = -1;
-                    hubDragging = false;
-                    hubMoveKind = -1;
-                    arenaDragSide = -1;
+                    ArResetDrag();
+                    cedPop = CedPop.None;
                 }
-            if (DkTintKey(new Rect(tabs[4].xMax + 16f, body.y - 6f, 150f, 28f), "THIS ROOM", CrtStyle.Head, false, 11))
+            if (DkTintKey(new Rect(body.xMax - 150f, body.y - 6f, 150f, 28f), "THIS ROOM", CrtStyle.Head, false, 11))
                 CedLoadHere();
             body = new Rect(body.x, body.y + 30f, body.width, body.height - 30f);
             if (cedTab == 1)
                 DrawCedRooms(body);
             else if (cedTab == 2)
-                DrawCedHub(body);
-            else if (cedTab == 3)
-                DrawCedCore(body);
-            else if (cedTab == 4)
-                DrawCedArenas(body);
+                DrawCedArenaTab(body);
             else
                 DrawCedCells(body);
+            CedPopRelease();
+            switch (cedPop)  // (the open popover, on top of everything)
+            {
+                case CedPop.Help: DrawCedHelp(); break;
+                case CedPop.Roll: if (cedTab == 0) DrawCedRollPop(CedLayout()); break;
+                case CedPop.Shape: if (cedTab == 0) DrawCedShapePop(); break;
+                case CedPop.Pick: if (cedTab == 2) DrawArPicker(); break;
+                case CedPop.None: break;
+                default: DrawCedMenu(); break;
+            }
         }
 
         int cedRot;  // the quarter turns TEST LAYOUT builds the cell with
@@ -527,12 +536,14 @@ namespace Arena
             var at = game.DevRoomHere();
             string why = at.Why;
             CedResetDrag();
-            coreDragging = false; coreMoveIdx = -1; hubDragging = false; hubMoveKind = -1; arenaDragSide = -1;
+            ArResetDrag();
             if (game.ArenaIndexUp >= 0)  // (in a boss's arena: that arena)
             {
                 arenaIndex = game.ArenaIndexUp;
                 arenaUndo.Clear();
-                cedTab = 4;
+                arenaRedo.Clear();
+                cedTab = 2;
+                arKind = 2;
                 return;
             }
             if (at.Kind == Game.DevRoomKind.Cell)
@@ -561,12 +572,14 @@ namespace Arena
             if (at.Kind == Game.DevRoomKind.Core)
             {
                 if (CoreLayouts.Get(at.Core) == null)
-                    why = "The core has no floor plan yet: GRID CORE's NEW makes one.";
+                    why = "The core has no floor plan yet: ARENAS, MORE, NEW CORE PLAN makes one.";
                 else
                 {
                     coreIndex = (int)at.Core;
                     coreUndo.Clear();
-                    cedTab = 3;
+                    coreRedo.Clear();
+                    cedTab = 2;
+                    arKind = 1;
                     return;
                 }
             }
@@ -578,7 +591,9 @@ namespace Arena
                 {
                     hubId = at.Hub;
                     hubUndo.Clear();
+                    hubRedo.Clear();
                     cedTab = 2;
+                    arKind = 0;
                     return;
                 }
             }
@@ -595,26 +610,24 @@ namespace Arena
             CedKeys(l);
             l = CedLayout();
 
-            const float listW = 186f, canvasSize = 450f;
+            const float listW = 176f;
+            float canvasSize = body.height - 28f;  // (one bar over the canvas: the canvas takes the rest of the height)
             var listArea = new Rect(body.x, body.y, listW, body.height);
             float mx = listArea.xMax + 10f;
             var bar = new Rect(mx, body.y, canvasSize, 24f);
-            var layers = new Rect(mx, bar.yMax + 4f, canvasSize, 18f);
             var cell = new Rect(mx, body.yMax - canvasSize, canvasSize, canvasSize);
             var right = new Rect(cell.xMax + 14f, body.y, body.xMax - cell.xMax - 14f, body.height);
-            var act2 = new Rect(right.x, right.yMax - 30f, right.width, 30f);
-            var act1 = new Rect(right.x, act2.y - 28f, right.width, 24f);
+            var acts = new Rect(right.x, right.yMax - 58f, right.width, 58f);
             if (cedWholeOn)  // (a whole room: the canvas takes the list's place too, sized to the room's shape)
             {
                 bar = new Rect(body.x, body.y, cell.xMax - body.x, 24f);
-                layers = new Rect(body.x, bar.yMax + 4f, bar.width, 18f);
-                cell = CedWholeCanvasRect(new Rect(body.x, layers.yMax + 8f, bar.width, body.yMax - layers.yMax - 8f));
+                cell = CedWholeCanvasRect(new Rect(body.x, bar.yMax + 6f, bar.width, body.yMax - bar.yMax - 6f));
             }
             else
                 DrawCedList(listArea);
             l = CedLayout();
             var problems = cedWholeOn ? RoomWhole.Problems(cedWholeShape, l) : CellLayoutEdits.ProblemsAt(l);
-            DrawCedCanvasBar(bar, layers, l, problems);
+            DrawCedCanvasBar(bar, l, problems);
             DrawCedCanvas(cell, l, problems);
 
             float y = DrawCedTools(right) + 6f;
@@ -632,19 +645,16 @@ namespace Arena
             }
             else
                 DrawCedLayoutBox(lay, l);
-            var note = new Rect(right.x, lay.yMax + 4f, right.width, act1.y - lay.yMax - 8f);
+            var note = new Rect(right.x, lay.yMax + 4f, right.width, acts.y - lay.yMax - 8f);
             string text = problems.Count == 0 ? "" : (problems.Count > 1 ? "(" + (cedProbFocus % problems.Count + 1) + "/" + problems.Count + ") " : "! ") + problems[cedProbFocus % problems.Count].Text;
             if (text.Length > 0)
                 Ui.Label(new Rect(note.x, note.y, note.width, 24f), text, 9, CrtStyle.Danger, TextAnchor.UpperLeft, false, true);
             if (cedNote.Length > 0)
                 Ui.Label(new Rect(note.x, note.y + (text.Length > 0 ? 24f : 0f), note.width, note.height - (text.Length > 0 ? 24f : 0f)), cedNote, 9, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
             if (cedWholeOn)
-                DrawCedWholeActions(act1, act2, l);
+                DrawCedWholeActions(acts, l);
             else
-                DrawCedActions(act1, act2, l);
-            if (!cedWholeOn)
-                DrawCedRollPop(l);
-            DrawCedShapePop();
+                DrawCedActions(acts, l);
         }
 
         /// A laser with the LASER tool's motion.
@@ -819,7 +829,7 @@ namespace Arena
             // Mouse (turned back into the layout's own frame)
             var e = Event.current;
             var m = e.mousePosition;
-            bool over = cell.Contains(m) && !(cedRollOpen && cedRollPop.Contains(m)) && !(cedShapePop && !cedWholeOn && cedShapePopRect.Contains(m));  // (ROLL's settings open over the canvas)
+            bool over = cell.Contains(m) && !(cedPop != CedPop.None && cedPopRect.Contains(m));  // (ROLL's settings open over the canvas)
             var back = new Vector2((m.x - cell.x) / k, (m.y - cell.y) / k);
             for (int i = 0; i < (4 - rot) % 4; i++) back = new Vector2(C - back.y, back.x);
             float lx = back.x, ly = back.y;

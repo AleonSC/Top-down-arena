@@ -21,8 +21,7 @@ namespace Arena
         bool cedWholeBack;              // BACK pressed once with unsaved changes
         int cedWholeTier, cedWholeVariant;  // a room's tier variant being drawn (Docs/RoomTiers.md: contents only), else 0
         string cedWholeBaseShape = "";  // ...and BASE's walls and pits, which it may not change
-        bool cedShapePop;               // the CELLS list's WHOLE ROOM shape picker is open
-        Rect cedShapeAt, cedShapePopRect;
+        Rect cedShapeAt;
 
         /// The canvas frame: one cell (600 x 600) or the whole room's cell box.
         int CedFW { get { if (!cedWholeOn) return CellLayouts.Cell; RoomWhole.Frame(cedWholeShape, out int w, out _); return w; } }
@@ -324,54 +323,43 @@ namespace Arena
             cedWholeName = DkField(new Rect(nameRow.x + 52f, nameRow.y, nameRow.width - 52f, 20f), cedWholeName, 28, 11);
         }
 
-        /// UNDO / REDO / CLEAR / REVERT, then TEST / SAVE TO ROOM / BACK.
-        void DrawCedWholeActions(Rect r1, Rect r2, CellLayout l)
+        /// The action bar in whole mode: UNDO / REDO / MORE (CLEAR, REVERT), then TEST / SAVE TO ROOM / BACK.
+        void DrawCedWholeActions(Rect area, CellLayout l)
         {
-            var a = DkStack.Cells(r1, 4, 4f);
-            bool was = GUI.enabled;
-            GUI.enabled = was && cedUndo.Count > 0;
-            if (DkKey(a[0], "UNDO", false, 10)) CedUndo();
-            GUI.enabled = was && cedRedo.Count > 0;
-            if (DkKey(a[1], "REDO", false, 10)) CedRedoStep();
-            GUI.enabled = was;
-            if (DkDangerKey(a[2], "CLEAR", false, 10))
-            {
-                CedPush();
-                CedReplace(RoomWhole.Blank(l.Name));
-                CedClearBoxes();
-                CedSelect(CedThing.None, -1);
-            }
-            if (DkKey(a[3], "REVERT", false, 10))
-            {
-                CedPush();
-                var room = cedWholeRoom == null ? null : RoomDesigns.All.Find(d => d.Name == cedWholeRoom);
-                var undo = new List<CellLayout>(cedUndo);
-                CedOpenWhole(cedWholeShape, room, Mathf.Max(0, cedWholeSet), cedWholeTier, cedWholeVariant);
-                cedUndo.AddRange(undo);
-                cedNote = "Back to the room as saved (UNDO takes it back again).";
-            }
             bool dirty = CedWholeDirty;
-            float tw = 74f, bw = 64f;
-            var test = new Rect(r2.x, r2.y, tw, r2.height);
-            var back = new Rect(r2.xMax - bw, r2.y, bw, r2.height);
-            var save = new Rect(test.xMax + 4f, r2.y, back.x - test.xMax - 8f, r2.height);
-            if (DkTintKey(test, "TEST", CrtStyle.Head, false, 12))
-                CedWholeTest();
-            if (DkTintKey(save, "SAVE TO ROOM", CrtStyle.Gold, dirty, 11))
-                CedWholeSave();
-            if (DkKey(back, cedWholeBack ? "SURE?" : "BACK", cedWholeBack, 11))
-            {
-                if (dirty && !cedWholeBack)
+            DrawCedActionBar(area, cedUndo.Count > 0, CedUndo, cedRedo.Count > 0, CedRedoStep, "TEST", true, CedWholeTest, "SAVE TO ROOM", dirty, CedWholeSave,
+                new List<CedItem>
                 {
-                    cedWholeBack = true;
-                    cedNote = "Unsaved changes: BACK again drops them (SAVE TO ROOM keeps them).";
-                }
-                else
+                    Item("REVERT", () =>
+                    {
+                        CedPush();
+                        var room = cedWholeRoom == null ? null : RoomDesigns.All.Find(d => d.Name == cedWholeRoom);
+                        var undo = new List<CellLayout>(cedUndo);
+                        CedOpenWhole(cedWholeShape, room, Mathf.Max(0, cedWholeSet), cedWholeTier, cedWholeVariant);
+                        cedUndo.AddRange(undo);
+                        cedNote = "Back to the room as saved (UNDO takes it back again).";
+                    }, "to the room as saved"),
+                    Item("CLEAR CANVAS", () =>
+                    {
+                        CedPush();
+                        CedReplace(RoomWhole.Blank(l.Name));
+                        CedClearBoxes();
+                        CedSelect(CedThing.None, -1);
+                    }, "", true),
+                },
+                cedWholeBack ? "SURE?" : "BACK", cedWholeBack, () =>
                 {
-                    CedCloseWhole();
-                    cedNote = "";
-                }
-            }
+                    if (dirty && !cedWholeBack)
+                    {
+                        cedWholeBack = true;
+                        cedNote = "Unsaved changes: BACK again drops them (SAVE TO ROOM keeps them).";
+                    }
+                    else
+                    {
+                        CedCloseWhole();
+                        cedNote = "";
+                    }
+                });
         }
 
         /// The canvas bar's right side in whole mode: the shape and its cells; returns what's left for the problems chip.
@@ -391,7 +379,7 @@ namespace Arena
                 return;
             const float tile = 66f, gap = 4f;
             var r = new Rect(cedShapeAt.xMax + 10f, cedShapeAt.yMax - (3 * (tile + gap) + 26f), 3 * (tile + gap) + 8f, 3 * (tile + gap) + 26f);
-            cedShapePopRect = r;
+            cedPopRect = r;
             Ui.Fill(r, CrtStyle.PanelShade.WithAlpha(1f));  // (opaque: the canvas stays out of view under it)
             DkSub(r);
             Ui.Label(new Rect(r.x + 6f, r.y + 3f, r.width - 12f, 16f), "DRAW A WHOLE ROOM", 9, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
