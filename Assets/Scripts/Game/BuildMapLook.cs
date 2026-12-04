@@ -34,7 +34,7 @@ namespace Arena
                 foreach (var s in Layouts.Get(game.Layout).Solids)
                     if (!s.Edge)
                         HoloSolid(s, M, k, map);
-            if (wd.Shifts.Length > 0)
+            if (game.ShiftWallsNow.Length > 0)
                 DrawHoloShifts(wd, M, map);
         }
 
@@ -44,7 +44,7 @@ namespace Arena
         void DrawHoloShifts(World wd, System.Func<V2, V2> M, Rect map)
         {
             float clock = game.TrapClock;
-            foreach (var s in wd.Shifts)
+            foreach (var s in game.ShiftWallsNow)  // (the rooms' and the floor plan's)
             {
                 var q = s.CornersAt(clock);
                 bool inMap = true;

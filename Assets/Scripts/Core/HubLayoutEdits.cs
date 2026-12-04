@@ -12,11 +12,13 @@ namespace Arena
         public float[][] Boxes;    // each: x, y, w, h (top-left)
         public float[][] Pillars;  // each: x, y, r (the middle)
         public float[][] Crates;   // each: x, y, heavy (1: a heavy crate)
+        public int[][] Shifters = new int[0][];  // shifting walls (ShiftingWalls.cs): `CellLayout.Shifters` rows, in hub px
     }
 
     /// Hub floor plans (Layouts.cs) edited in the game, like `CellLayoutEdits`: an edit replaces a plan's walls and crates and lives in
     /// HubLayoutEdits.txt until the Cell Editor's SAVE in the Unity editor (`LayoutFold`) writes it into HubLayouts.Generated.cs (which `Layouts` reads as it builds). One line per
-    /// layout: name, boxes (x,y,w,h), pillars (x,y,r), crates (x,y,heavy), tab separated.
+    /// layout: name, boxes (x,y,w,h), pillars (x,y,r), crates (x,y,heavy), tab separated, then (only with any) the shifting walls (each a
+    /// `CellLayout.Shifters` row, comma separated); an old line of four fields has none.
     public static class HubLayoutEdits
     {
         public const string FileName = "HubLayoutEdits.txt";
@@ -38,7 +40,15 @@ namespace Arena
             return c;
         }
 
-        public static HubLayoutData Clone(HubLayoutData d) => new HubLayoutData { Id = d.Id, Boxes = Copy(d.Boxes), Pillars = Copy(d.Pillars), Crates = Copy(d.Crates) };
+        static int[][] Copy(int[][] a)
+        {
+            var c = new int[a == null ? 0 : a.Length][];
+            for (int i = 0; i < c.Length; i++)
+                c[i] = (int[])a[i].Clone();
+            return c;
+        }
+
+        public static HubLayoutData Clone(HubLayoutData d) => new HubLayoutData { Id = d.Id, Boxes = Copy(d.Boxes), Pillars = Copy(d.Pillars), Crates = Copy(d.Crates), Shifters = Copy(d.Shifters) };
 
         /// The plan as it is now.
         public static HubLayoutData Current(LayoutId id)
@@ -56,7 +66,7 @@ namespace Arena
             var cr = new List<float[]>();
             foreach (var c in crates)
                 cr.Add(new[] { c.Pos.X, c.Pos.Y, c.Heavy ? 1f : 0f });
-            return new HubLayoutData { Id = id, Boxes = boxes.ToArray(), Pillars = pillars.ToArray(), Crates = cr.ToArray() };
+            return new HubLayoutData { Id = id, Boxes = boxes.ToArray(), Pillars = pillars.ToArray(), Crates = cr.ToArray(), Shifters = Copy(Layouts.Get(id).Shifters) };
         }
 
         static void Snapshot()
@@ -92,7 +102,7 @@ namespace Arena
             var crates = new List<LayoutCrate>();
             foreach (var c in d.Crates)
                 crates.Add(new LayoutCrate { Pos = new V2(c[0], c[1]), Heavy = c[2] > 0.5f });
-            Layouts.Replace(id, solids, crates);
+            Layouts.Replace(id, solids, crates, Copy(d.Shifters));
         }
 
         /// SAVE wrote these plans into the code (LayoutFold): the code has them as they are now (a later revert is saved too).
@@ -123,7 +133,35 @@ namespace Arena
             return string.Join(";", parts);
         }
 
-        public static string Line(HubLayoutData d) => Layouts.Get(d.Id).Name + "\t" + Join(d.Boxes) + "\t" + Join(d.Pillars) + "\t" + Join(d.Crates);
+        public static string Line(HubLayoutData d) => Layouts.Get(d.Id).Name + "\t" + Join(d.Boxes) + "\t" + Join(d.Pillars) + "\t" + Join(d.Crates)
+            + (d.Shifters != null && d.Shifters.Length > 0 ? "\t" + JoinRows(d.Shifters) : "");
+
+        /// Shifting wall rows: each row's numbers comma separated, rows by ';'.
+        public static string JoinRows(int[][] rows)
+        {
+            var parts = new List<string>();
+            foreach (var r in rows)
+                parts.Add(string.Join(",", Array.ConvertAll(r, v => v.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+            return string.Join(";", parts);
+        }
+
+        /// The rows back (a row that isn't a good shifting wall row is dropped).
+        public static int[][] SplitRows(string s)
+        {
+            var list = new List<int[]>();
+            if (s.Length == 0)
+                return list.ToArray();
+            foreach (var item in s.Split(';'))
+            {
+                var parts = item.Split(',');
+                var v = new int[parts.Length];
+                for (int i = 0; i < parts.Length; i++)
+                    v[i] = int.Parse(parts[i].Trim(), System.Globalization.CultureInfo.InvariantCulture);
+                if (ShiftingWalls.RowOk(v))
+                    list.Add(v);
+            }
+            return list.ToArray();
+        }
 
         static float[][] Split(string s, int n)
         {
@@ -152,11 +190,11 @@ namespace Arena
                 if (line.Length == 0 || line.StartsWith("#!"))
                     continue;
                 var f = line.Split('\t');
-                if (f.Length != 4)
-                    continue;
+                if (f.Length != 4 && f.Length != 5)
+                    continue;  // (four: an old line, no shifting walls; five: with them)
                 try
                 {
-                    map[f[0]] = new HubLayoutData { Boxes = Split(f[1], 4), Pillars = Split(f[2], 3), Crates = Split(f[3], 3) };
+                    map[f[0]] = new HubLayoutData { Boxes = Split(f[1], 4), Pillars = Split(f[2], 3), Crates = Split(f[3], 3), Shifters = f.Length > 4 ? SplitRows(f[4]) : new int[0][] };
                 }
                 catch (FormatException)
                 {
@@ -166,7 +204,7 @@ namespace Arena
         }
 
         /// Layouts.cs, as it builds a plan: swap in the folded edit for this plan, if there is one (it only reads `HubLayoutsGenerated`, so it can run while `Layouts` starts up).
-        internal static void Committed(LayoutId id, ref List<Solid> solids, ref List<LayoutCrate> crates)
+        internal static void Committed(LayoutId id, ref List<Solid> solids, ref List<LayoutCrate> crates, ref int[][] shifters)
         {
             if (HubLayoutsGenerated.Data.Length == 0)
                 return;
@@ -184,6 +222,7 @@ namespace Arena
             crates = new List<LayoutCrate>();
             foreach (var c in d.Crates)
                 crates.Add(new LayoutCrate { Pos = new V2(c[0], c[1]), Heavy = c[2] > 0.5f });
+            shifters = Copy(d.Shifters);
         }
 
         // (the names are fixed by Layouts.Build: needed here without asking `Layouts`, which is still starting up)
@@ -205,7 +244,7 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Hub floor plans edited in the game (F1 > LABS > CELL EDITOR > HUB). One line per layout: name, boxes (x,y,w,h), pillars (x,y,r), crates (x,y,heavy), tab separated.\n");
+            sb.Append("#! Hub floor plans edited in the game (F1 > LABS > CELL EDITOR > HUB). One line per layout: name, boxes (x,y,w,h), pillars (x,y,r), crates (x,y,heavy), then any shifting walls (rows), tab separated.\n");
             sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             foreach (var id in Ids())
                 if (IsEdited(id))

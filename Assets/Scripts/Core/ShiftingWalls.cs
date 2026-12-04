@@ -343,6 +343,18 @@ namespace Arena
             return list;
         }
 
+        /// The box round every pose a row sweeps through, in its frame: x0, y0, x1, y1 (the Grid Core's and boss arenas' checks).
+        public static int[] SweepBox(int[] row)
+        {
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            foreach (var q in Sweep(InFrame(row)))
+                foreach (var c in q)
+                {
+                    x0 = Math.Min(x0, c.X); y0 = Math.Min(y0, c.Y); x1 = Math.Max(x1, c.X); y1 = Math.Max(y1, c.Y);
+                }
+            return new[] { (int)Math.Floor(x0), (int)Math.Floor(y0), (int)Math.Ceiling(x1), (int)Math.Ceiling(y1) };
+        }
+
         /// What a cell's shifting wall sweeps over that it shouldn't (null: fine): a door lane, the chest in the middle, a sleeper, trap
         /// or loot spot, or out of the cell.
         public static string SweepProblem(int[] row, CellLayout l)
@@ -513,30 +525,105 @@ namespace Arena
         /// (`Game.TrapClock`), set every tick by `Game.SyncShiftClock`, is what sight (`RoomFog.Blocked`) asks them at.
         public ShiftWall[] Shifts = new ShiftWall[0];
         public float ShiftClock;
+        /// The floor plan's shifting walls standing in this world now (a boss arena's or the hub plan's: `Game.PlanShiftsNow`), set every
+        /// tick by `Game.SyncShiftClock` with the clock, for sight.
+        public ShiftWall[] PlanShifts = new ShiftWall[0];
+    }
+
+    public partial class LayoutDef
+    {
+        /// A hub plan's shifting walls (the Hunt Hub tab, HubLayoutEdits.cs): rows as `CellLayout.Shifters`, in hub px.
+        public int[][] Shifters = new int[0][];
+        ShiftWall[] shiftWalls;
+        int[][] shiftWallsOf;
+
+        /// The plan's shifting walls in the world (the hub's px are the world's), built once per list.
+        public ShiftWall[] ShiftWalls
+        {
+            get
+            {
+                if (shiftWalls == null || shiftWallsOf != Shifters)
+                {
+                    var list = new List<ShiftWall>();
+                    foreach (var row in Shifters ?? new int[0][])
+                        if (ShiftingWalls.RowOk(row))
+                            list.Add(ShiftingWalls.InFrame(row));
+                    shiftWalls = list.ToArray();
+                    shiftWallsOf = Shifters;
+                }
+                return shiftWalls;
+            }
+        }
     }
 
     public partial class Game
     {
         static readonly ShiftWall[] noShifts = new ShiftWall[0];
 
-        /// The shifting walls that count now (a Grid run's built rooms and core plan; none in the hub alone).
+        /// The floor plan's shifting walls standing now: a boss arena's while it is up (BossArenaGame.cs), else the hub plan's
+        /// (the Hunt Hub tab) while it stands in the hub (as `ActiveLayout` has it: not under a Grid run's core plan).
+        public ShiftWall[] PlanShiftsNow
+        {
+            get
+            {
+                if (DrillOn && Training.Drills[Drill].Key == "wallkick")
+                    return noShifts;
+                if (BossArenaOn)
+                    return ArenaPlan.Shifts;
+                if (Layout == LayoutId.Open || !ModeRules.Extras || ShowcaseMode)
+                    return noShifts;
+                if (RoomsOn)
+                {
+                    var w = CurrentWorld;
+                    if (w == null || w.Core != CoreLayoutId.None)
+                        return noShifts;
+                }
+                return Layouts.Get(Layout).ShiftWalls;
+            }
+        }
+
+        ShiftWall[] shiftJoinA, shiftJoinB, shiftJoined;
+
+        /// The shifting walls that count now: a Grid run's built rooms and core plan, plus the floor plan's (`PlanShiftsNow`: a boss
+        /// arena's, or the hub plan's).
         public ShiftWall[] ShiftWallsNow
         {
             get
             {
-                if (!ExpandingOn || !RoomsOn)
-                    return noShifts;
-                var w = CurrentWorld;
-                return w != null ? w.Shifts : noShifts;
+                var plan = PlanShiftsNow;
+                ShiftWall[] built = noShifts;
+                if (ExpandingOn && RoomsOn)
+                {
+                    var w = CurrentWorld;
+                    if (w != null)
+                        built = w.Shifts;
+                }
+                if (plan.Length == 0)
+                    return built;
+                if (built.Length == 0)
+                    return plan;
+                if (shiftJoinA != built || shiftJoinB != plan)
+                {
+                    shiftJoined = new ShiftWall[built.Length + plan.Length];
+                    built.CopyTo(shiftJoined, 0);
+                    plan.CopyTo(shiftJoined, built.Length);
+                    shiftJoinA = built;
+                    shiftJoinB = plan;
+                }
+                return shiftJoined;
             }
         }
 
-        /// Every game, every tick: the world's shifting walls keep the traps' clock (for sight, which asks the world).
+        /// Every game, every tick: the world's shifting walls keep the traps' clock, and the floor plan's walls standing now go with
+        /// them (for sight, which asks the world).
         void SyncShiftClock()
         {
-            var s = ShiftWallsNow;
-            if (s.Length > 0)
-                CurrentWorld.ShiftClock = TrapClock;
+            var w = CurrentWorld;
+            if (w == null)
+                return;
+            w.PlanShifts = PlanShiftsNow;
+            if (w.Shifts.Length > 0 || w.PlanShifts.Length > 0)
+                w.ShiftClock = TrapClock;
         }
 
         /// Moves something of radius r out of every shifting wall (from PushOutOfSolids, before the static walls: a wall that moves

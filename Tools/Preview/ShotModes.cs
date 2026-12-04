@@ -734,6 +734,17 @@ static partial class Shot {
         typeof(ArenaApp).GetField("coreShiftSel", f2).SetValue(app, list.Count - 1);  // (the up-down slider's panel, under the SHIFT tool)
       }
       if (Environment.GetEnvironmentVariable("HUBID") != null) typeof(ArenaApp).GetField("hubId", f2).SetValue(app, (LayoutId)int.Parse(Environment.GetEnvironmentVariable("HUBID")));
+      if (Environment.GetEnvironmentVariable("HUBSHIFT") == "1")  // the HUNT HUB tab's SHIFT WALL tool: shifting walls on the plan, the last one's motion panel up
+      {
+        var hid = (LayoutId)typeof(ArenaApp).GetField("hubId", f2).GetValue(app);
+        var hw = (HubLayoutData[])typeof(ArenaApp).GetField("hubWork", f2).GetValue(app);
+        var hd = hw[(int)hid] ?? (hw[(int)hid] = HubLayoutEdits.Current(hid));
+        hd.Shifters = new[] { new[] { 400, 200, 150, 50, 0, 900, 1100, 1, 0, 0, 0, 90 }, new[] { 1150, 600, 100, 100, 1, 1000, 1000, 1, 0, 0, 0, 0, (int)ShiftShape.Diamond, 150, 150 },
+          new[] { 700, 750, 100, 50, 0, 800, 1200, 1, 0, 1, 150, 0 } };
+        typeof(ArenaApp).GetField("hubShiftSel", f2).SetValue(app, 2);
+        typeof(ArenaApp).GetField("hubTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("HubTool", f2), 3));
+        ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "1.5", System.Globalization.CultureInfo.InvariantCulture);  // (the editors' clock: the walls mid-move)
+      }
       if (Environment.GetEnvironmentVariable("CEDSEL") != null) typeof(ArenaApp).GetField("cedSelKind", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("CedThing", f2), Environment.GetEnvironmentVariable("CEDSEL")));  // the selected thing (CEDSEL=Spawn CEDSELIDX=2)
       foreach (var b in new[] { "CEDTHIN:cedThin", "CEDMIRRORX:cedMirrorX", "CEDMIRRORY:cedMirrorY", "CEDROLLOPEN:cedRollOpen", "CEDSHAPEPOP:cedShapePop", "CORETHIN:coreThin" })
       { var pr = b.Split(':'); if (Environment.GetEnvironmentVariable(pr[0]) == "1") typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, true); }
