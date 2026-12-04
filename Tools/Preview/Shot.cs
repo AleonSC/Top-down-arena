@@ -1043,6 +1043,10 @@ static partial class Shot {
       if (camAt != null) { var cp = camAt.Split(','); focus = new V2(float.Parse(cp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(cp[1], System.Globalization.CultureInfo.InvariantCulture)); }
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, new V2(hx * 2 >= Game.Width ? Game.Width / 2f : Math.Max(hx, Math.Min(Game.Width - hx, focus.X)), hy * 2 >= Game.Height ? Game.Height / 2f : Math.Max(hy, Math.Min(Game.Height - hy, focus.Y))));
     }
+    if (Environment.GetEnvironmentVariable("CEDWARP") != null) {  // CEDWARP=<search> (with CELLEDMODE=1): the WARP panel open with that typed (CellEditorModeUi.cs)
+      typeof(ArenaApp).GetField("cedWarpOpen", f2).SetValue(app, true);
+      typeof(ArenaApp).GetField("cedWarpFind", f2).SetValue(app, Environment.GetEnvironmentVariable("CEDWARP"));
+    }
     if (Environment.GetEnvironmentVariable("EXPANDMAP") != null || Environment.GetEnvironmentVariable("SURVIVAL") != null || Environment.GetEnvironmentVariable("CELLEDMODE") != null) {  // the rooms' following camera (CameraZoom.cs), at the ZOOM if any
       float z = (float)typeof(ArenaApp).GetField("camZoom", f2).GetValue(app);
       typeof(ArenaApp).GetField("camFollow", f2).SetValue(app, true);
