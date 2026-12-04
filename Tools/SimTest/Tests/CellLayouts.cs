@@ -110,7 +110,7 @@ static partial class Program
             CellLayouts.ForcePlan(ocx, ocy, new CellLayouts.CellPlan { Layout = 1 });
             var all = new List<ExpansionRoom>(core) { lone };
             var chests = Game.SetChestsIn(new List<ExpansionRoom> { lone }, all);
-            bool chestFound = chests.Count == 1 && chests[0].Value == (int)ChestKind.Relic + 1 && chests[0].Key.DistanceTo(new V2(lone.X + Expansion.GridCell / 2, lone.Y + Expansion.GridCell / 2)) < 0.01f;
+            bool chestFound = chests.Count == 1 && chests[0].Code == (int)ChestKind.Relic + 1 && chests[0].At.DistanceTo(new V2(lone.X + Expansion.GridCell / 2, lone.Y + Expansion.GridCell / 2)) < 0.01f;
             CellLayouts.ClearForced();
             CellLayoutEdits.Revert(1);
             bool back = CellLayouts.All[1].Pits.Length == 0 && CellLayouts.All[1].Chests.Length == saved.Chests.Length;

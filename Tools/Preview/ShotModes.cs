@@ -767,6 +767,11 @@ static partial class Shot {
         lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 }, new[] { 225, 475, 25 } }; lay.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 300, 300 } };
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "2") { lay.SetTraps[9] = new[] { 3, 450, 225, 450, 375, 0, 1, 100 }; lay.SetTraps[10] = new[] { 3, 125, 225, 125, 375, 1, 2, 1 }; lay.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 475, 525 }, new[] { (int)ChestKind.Relic + 1, 300, 300 } }; lay.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 475, 2), SetSpawn.BasicAt(300, 420, 4) }; }
         if (Environment.GetEnvironmentVariable("CEDASLEEP") != null && lay.Spawns.Length > 0) lay.Spawns[0] = lay.Spawns[0].WithWake(int.Parse(Environment.GetEnvironmentVariable("CEDASLEEP")));  // (the first spot asleep, CEDASLEEP=<radius>)
+        if (Environment.GetEnvironmentVariable("CEDRANDOM") == "1")  // (CEDRANDOM=1: a RANDOM chest and a RANDOM enemy spot, each with a NOTHING chance)
+        {
+          lay.Chests = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Chests, new[] { CellLayouts.Chest(CellLayout.ChestRandom, 125, 525, 30) }));
+          lay.Spawns = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Spawns, new[] { SetSpawn.RandomAt(475, 125, 3).WithNothing(25) }));
+        }
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "4") { lay.SetTraps[4] = new[] { (int)TrapKind.Trapdoor, 50, 400, 100, 100, 0 }; lay.SetTraps[5] = new[] { (int)TrapKind.Trapdoor, 450, 100, 100, 100, 0 }; }  // (two set trapdoors, Trapdoors.cs)
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "3") { lay.SetTraps[4] = new[] { CellLayout.TrapOdds, 50, 400, 100, 150, 0, 40, 30, 20 }; lay.SetTraps[0] = new[] { CellLayout.TrapOdds, 150, 200, 100, 50, 1, 60, 0, 40 }; }  // (trap odds squares)
         if (Environment.GetEnvironmentVariable("CEDPROBLEM") == "1")  // (problems to ring: a wall across the top door lane, an enemy spot in a wall)

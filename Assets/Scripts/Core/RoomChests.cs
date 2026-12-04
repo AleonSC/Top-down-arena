@@ -44,17 +44,20 @@ namespace Arena
     public partial class Game
     {
         /// Host: a chest of this kind (a Loot piece's guarantee, a tier III mystery room's sure chest) stands at the first chest spot these
-        /// rooms' cells place, the other spots keeping their own kinds; true if there was one. No spot: no chest (Docs/CleanSlate.md).
+        /// rooms' cells place, the other spots keeping their own kinds (a RANDOM one rolled, a NOTHING chance rolled); true if there was one.
+        /// No spot: no chest (Docs/CleanSlate.md).
         internal bool PlaceRoomChest(IList<ExpansionRoom> made, string what, ChestKind kind)
         {
             if (!IsHost || made == null || made.Count == 0)
                 return false;
             bool first = true;
-            foreach (var kv in SetChestsIn(made, Expanded))
+            var roll = SetChestRoll(made);
+            foreach (var c in SetChestsIn(made, Expanded))
             {
-                if (kv.Value <= 0 || kv.Value > (int)ChestKind.Generic + 1)
+                var k = kind;  // (the first spot: the sure kind, never left out)
+                if (first ? !IsChestCode(c.Code) : !SetChestKind(c.Code, c.Nothing, roll, out k))
                     continue;
-                AddRoomChestNode(kv.Key, what, first ? kind : (ChestKind)(kv.Value - 1));
+                AddRoomChestNode(c.At, what, k);
                 first = false;
             }
             return !first;
@@ -64,11 +67,18 @@ namespace Arena
         /// when one was picked, CellSets.cs, else the cell's own), the other spots keeping theirs; none if no cell places a chest.
         internal void PlaceLootPieceChest(IList<ExpansionRoom> made, ChestKind kind) => PlaceRoomChest(made, "loot piece", kind);
 
-        /// The chests these rooms' cells place in the Cell Editor (`CellLayout.Chests`, a content set's when one was picked), from every lattice
-        /// cell's plan: each spot in the world and its `ChestKind` + 1.
-        internal static List<KeyValuePair<V2, int>> SetChestsIn(IList<ExpansionRoom> made, IList<ExpansionRoom> all)
+        /// One chest a cell places: its spot in the world, its code (`ChestKind` + 1 or `CellLayout.ChestRandom`) and NOTHING chance (%).
+        internal struct SetChest
         {
-            var list = new List<KeyValuePair<V2, int>>();
+            public V2 At;
+            public int Code, Nothing;
+        }
+
+        /// The chests these rooms' cells place in the Cell Editor (`CellLayout.Chests`, a content set's when one was picked), from every lattice
+        /// cell's plan, as placed (not yet rolled: `SetChestKind`).
+        internal static List<SetChest> SetChestsIn(IList<ExpansionRoom> made, IList<ExpansionRoom> all)
+        {
+            var list = new List<SetChest>();
             var plans = CellLayouts.Plans(all);
             foreach (var r in made)
                 if (CellLayouts.OnLattice(r))
@@ -78,21 +88,42 @@ namespace Arena
                         if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
                             continue;
                         foreach (var c in CellLayouts.TurnedOf(plan).Chests)
-                            list.Add(new KeyValuePair<V2, int>(CellLayouts.ToWorld(o, c[1], c[2]), c[0]));
+                            list.Add(new SetChest { At = CellLayouts.ToWorld(o, c[1], c[2]), Code = c[0], Nothing = CellLayouts.ChestNothing(c) });
                     }
             return list;
         }
 
+        /// The roll for the chests of a new piece or room (seeded from the run, its place and the wave: the host's alone, the kinds go out in nodes).
+        DetRandom SetChestRoll(IList<ExpansionRoom> made) => new DetRandom(expandSeed * 53 + made[0].X * 11 + made[0].Y * 17 + Wave);
+
+        /// A placed chest as the room is built: false if its NOTHING chance leaves it out (or its code is no chest), else its kind (RANDOM:
+        /// rolled by rarity, `Expansion.RollChestKind`). Rolls only for RANDOM or NOTHING.
+        internal static bool SetChestKind(int code, int nothing, DetRandom roll, out ChestKind kind)
+        {
+            kind = ChestKind.Generic;
+            if (!IsChestCode(code))
+                return false;
+            if (nothing > 0 && roll.Int(100) < nothing)
+                return false;
+            kind = code == CellLayout.ChestRandom ? Expansion.RollChestKind(roll) : (ChestKind)(code - 1);
+            return true;
+        }
+
+        /// A chest row's code names a chest (a kind or RANDOM).
+        internal static bool IsChestCode(int code) => code == CellLayout.ChestRandom || (code > 0 && code <= (int)ChestKind.Generic + 1);
+
         /// Host: a new piece or mystery room holds the chests its cells' layouts place (the Cell Editor's CHEST tool, `CellLayout.Chests`),
-        /// where they were put; nothing is rolled and no chest stands in a cell's middle (owner Dec 4, Docs/CleanSlate.md). True if any cell places one.
+        /// where they were put, RANDOM ones rolled and NOTHING chances taken; no chest stands in a cell's middle (owner Dec 4,
+        /// Docs/CleanSlate.md). True if any cell places one.
         internal bool PlaceSetChests(IList<ExpansionRoom> made, string what)
         {
             if (!IsHost || made == null || made.Count == 0)
                 return false;
             var set = SetChestsIn(made, Expanded);
-            foreach (var kv in set)
-                if (kv.Value > 0 && kv.Value <= (int)ChestKind.Generic + 1)
-                    AddRoomChestNode(kv.Key, what, (ChestKind)(kv.Value - 1));
+            var roll = SetChestRoll(made);
+            foreach (var c in set)
+                if (SetChestKind(c.Code, c.Nothing, roll, out var kind))
+                    AddRoomChestNode(c.At, what, kind);
             return set.Count > 0;
         }
 
