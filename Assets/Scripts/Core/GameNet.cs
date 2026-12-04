@@ -318,6 +318,9 @@ namespace Arena
                 case Msg.TrapAmmo:
                     ReadTrapAmmo(r);  // RoomTraps.cs
                     break;
+                case Msg.FloorCrumble:
+                    ReadFloorCrumble(r);  // MovingFloors.cs
+                    break;
                 case Msg.FogCells:
                     ReadFogCells(r);  // RoomFog.cs
                     break;

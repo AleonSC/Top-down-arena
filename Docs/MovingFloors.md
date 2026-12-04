@@ -1,7 +1,8 @@
 # Moving floors
 
-Status: **step 1 of 4 built** (Dec 4, 2026; owner picked the scope the same day). Code: `Core/MovingFloors.cs`, hooks in
-`Core/Pits.cs`; suite `movingfloors`. No wire change: a floor's pose comes from `Game.TrapClock`, like a shifting wall's.
+Status: **steps 1-2 of 4 built** (Dec 4, 2026; owner picked the scope the same day). Code: `Core/MovingFloors.cs`, hooks in
+`Core/Pits.cs`; suite `movingfloors`. A floor's pose comes from `Game.TrapClock`, like a shifting wall's; only a crumble is sent
+(`Msg.FloorCrumble`, protocol 607).
 
 ## Owner's decisions (Dec 4)
 
@@ -24,8 +25,10 @@ Status: **step 1 of 4 built** (Dec 4, 2026; owner picked the scope the same day)
 ## Steps
 
 1. **Core** (built): `MovingFloor`, `VoidAt`, carrying, walking rules; suite `movingfloors`.
-2. **Crumbling floors**: the host starts a crumble when someone stands on one (shake, drop, back after a while), sent to clients
-   (a protocol bump); bots keep off a shaking floor.
+2. **Crumbling floors** (built): the host starts a crumble when anyone stands on one (a player up, an enemy that doesn't hover):
+   it shakes `CrumbleShake` (0.7 s, still ground), is gone `CrumbleGone` (2.5 s, void), then comes back and can go again
+   (`TickCrumbles`, `crumbleAt`, `FloorShaking`/`FloorGone`); `Msg.FloorCrumble` sends the clock it began at, so every machine
+   drops it together; a map reset brings them all back. Bots never step onto any moving floor (they walk round pits).
 3. **Look**: a stone slab over the pit depths with its shadow below (parallax), the GHOST of the next pose, crumble shake and
    fall; picked from `Tools/Preview` renders.
 4. **Editors**: a FLOOR tool in the Cell Editor (and boss arenas, Hunt Hub) with KIND PLATFORM / RETRACTING / CRUMBLING and the
