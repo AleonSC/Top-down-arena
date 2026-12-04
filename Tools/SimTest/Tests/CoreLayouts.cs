@@ -118,7 +118,7 @@ static partial class Program
             var extra = new List<int[]>(keep)
             {
                 new[] { CoreLayouts.Pit, 400, 400, 200, 100 }, new[] { CoreLayouts.RoundPit, 2050, 300, 50 },
-                new[] { CoreLayouts.Sleeper, 450, 250 }, new[] { CoreLayouts.Loot, 1950, 950 }, new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 },
+                new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 },
                 new[] { CoreLayouts.Trap, (int)TrapKind.Spike, 600, 300, 200, 100, 1 }, new[] { CoreLayouts.Trap, (int)TrapKind.Turret, 650, 150, 0, 0, 0 },
                 new[] { CoreLayouts.Trap, (int)TrapKind.Laser, 1500, 300, 1500, 900, 0, CellLayout.LaserSweep, 200 },
             };
@@ -130,18 +130,20 @@ static partial class Program
             V2 plate = CoreLayouts.ToWorld(700, 350);
             bool trapsOk = traps.Count == 3 && spike.Pos.DistanceTo(plate) < 0.5f && Math.Abs(spike.HalfX - 100 * CoreLayouts.FrameToWorld) < 0.5f && spike.Phase == 1
                            && laser.Motion == CellLayout.LaserSweep && Math.Abs(laser.Amount - 200 * CoreLayouts.FrameToWorld) < 1f && laser.To.DistanceTo(CoreLayouts.ToWorld(1500, 900)) < 0.5f;
-            bool spotsOk = CoreLayouts.Spots(CoreLayoutId.Reactor, CoreLayouts.Sleeper).Count == 1 && CoreLayouts.Spots(CoreLayoutId.Reactor, CoreLayouts.Loot).Count == 1
-                           && CoreLayouts.Chests(CoreLayoutId.Reactor).Single().Value == (int)ChestKind.Upgrade + 1;
+            bool spotsOk = CoreLayouts.Chests(CoreLayoutId.Reactor).Single().Value == (int)ChestKind.Upgrade + 1;
             bool same = CoreLayouts.Crates(CoreLayoutId.Reactor).Length == crates0 && wx.Cover.Length == solids && wx.Pits.Length == 2;
-            var inLane = new List<int[]>(extra) { new[] { CoreLayouts.Pit, 500, 0, 200, 100 }, new[] { CoreLayouts.Sleeper, 600, 50 } };
+            var inLane = new List<int[]>(extra) { new[] { CoreLayouts.Pit, 500, 0, 200, 100 }, new[] { CoreLayouts.Chest, 600, 50, 1 } };
             var lanes = CoreLayoutEdits.Problems(CoreLayouts.All[ci], inLane.ToArray());
             bool problemsOk = CoreLayoutEdits.Problems(CoreLayouts.All[ci], extra.ToArray()).Count == 0 && lanes.Count == 1 && lanes[0].StartsWith("1 pieces are in a door lane");
             string text = CoreLayoutEdits.Line("Reactor", extra.ToArray());
             CoreLayoutEdits.Parse(CoreLayoutEdits.Whole + "\n" + text);
             bool roundTrip = CoreLayoutEdits.Line("Reactor", CoreLayouts.All[ci].Pieces) == text;
+            // (an old line's sleeper and loot spots, retired Dec 4, are dropped as it loads)
+            CoreLayoutEdits.Parse(CoreLayoutEdits.Whole + "\n" + CoreLayoutEdits.Line("Reactor", extra.Concat(new[] { new[] { CoreLayouts.RetiredSleeper, 450, 250 }, new[] { CoreLayouts.RetiredLoot, 1950, 950 } }).ToArray()));
+            roundTrip &= CoreLayoutEdits.Line("Reactor", CoreLayouts.All[ci].Pieces) == text;
             CoreLayoutEdits.Set(ci, keep);
             Check(trapsOk && spotsOk && same && problemsOk && roundTrip,
-                "a core plan's set traps, pits, sleepers, loot and chests reach the world as placed; crates and walls unchanged; only pits count against a door lane; the file keeps them ("
+                "a core plan's set traps, pits and chests reach the world as placed; crates and walls unchanged; only pits count against a door lane; the file keeps them, an old line's sleeper and loot spots dropped ("
                 + traps.Count + " traps, " + wx.Pits.Length + " pits)");
         }
 
@@ -190,12 +192,11 @@ static partial class Program
         Check(g.CoreLayout != first && cg.CoreLayout == g.CoreLayout && g.ExpansionWorld.Core == g.CoreLayout,
             "a new pick (" + CoreLayouts.Name(g.CoreLayout) + ") is never the last one, reaches the client and builds into the core");
 
-        // As the plan's crates go down the host plants its sleepers (a group each, every time) and its chests (once a map).
+        // As the plan's crates go down the host puts its chests (once a map); no sleepers (retired, Docs/CleanSlate.md).
         {
             int pi = (int)g.CoreLayout;
             var keepP = CoreLayoutEdits.CopyOf(CoreLayouts.All[pi].Pieces);
-            CoreLayoutEdits.Set(pi, new List<int[]>(keepP) { new[] { CoreLayouts.Sleeper, 450, 250 }, new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 },
-                new[] { CoreLayouts.Loot, 1950, 950 } }.ToArray());
+            CoreLayoutEdits.Set(pi, new List<int[]>(keepP) { new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 } }.ToArray());
             g.Diff.Set(DiffKnob.ArenaExpanding, 1f);  // (a Grid run: ExpandingOn)
             var extras = typeof(Game).GetMethod("PlaceCoreExtras", flags);
             int dormant0 = g.Enemies.Values.Count(e => e.Dormant), chests0 = g.Nodes.Count(n => n.Kind == NodeKind.Chest);
@@ -203,8 +204,7 @@ static partial class Program
             extras.Invoke(g, new object[] { g.CoreLayout });
             int dormant = g.Enemies.Values.Count(e => e.Dormant) - dormant0, chests = g.Nodes.Count(n => n.Kind == NodeKind.Chest) - chests0;
             CoreLayoutEdits.Set(pi, keepP);
-            Check(dormant == 2 * DormantGroups.GroupSize(g.Wave) && chests == 1,
-                "the core plan's sleeper spot gets a sleeping group each time its crates go down, its chest once a map (" + dormant + " asleep, " + chests + " chest)");
+            Check(dormant == 0 && chests == 1, "the core plan's chest stands once a map as its crates go down, and nothing sleeps (" + dormant + " asleep, " + chests + " chest)");
         }
     }
 

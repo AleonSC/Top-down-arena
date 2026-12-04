@@ -727,7 +727,6 @@ static partial class Shot {
           new[] { CoreLayouts.Pit, 400, 400, 200, 100 }, new[] { CoreLayouts.RoundPit, 2050, 300, 50 },
           new[] { CoreLayouts.Trap, 1, 700, 500, 100, 100, 0 }, new[] { CoreLayouts.Trap, 1, 1600, 600, 100, 100, 1 }, new[] { CoreLayouts.Trap, 2, 450, 650, 150, 200, 0 },
           new[] { CoreLayouts.Trap, 0, 650, 150, 0, 0, 0 }, new[] { CoreLayouts.Trap, 3, 1500, 250, 1500, 450, 0, 1, 200 }, new[] { CoreLayouts.Trap, 3, 850, 800, 1050, 800, 1, 2, 1 },
-          new[] { CoreLayouts.Sleeper, 450, 250 }, new[] { CoreLayouts.Sleeper, 1950, 950 }, new[] { CoreLayouts.Loot, 1950, 250 },
           new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 }, new[] { CoreLayouts.Chest, 1750, 350, (int)ChestKind.Relic + 1 },
           new[] { CoreLayouts.Shifter, 1150, 900, 200, 50, 0, 900, 1100, 1, 0, 0, 0, 90 }, new[] { CoreLayouts.Shifter, 1900, 600, 50, 200, 0, 800, 1200, 1, 500, 2, 150, 0 },
         };

@@ -15,8 +15,8 @@ namespace Arena
         public CoreLayoutId Id;
         public string Name, Blurb;
         /// The whole room (owner Dec 2: no mirroring), in the core's own frame (0..2400 x 0..1200, CoreLayouts.Sq squares): {0, x, y, w, h} wall,
-        /// {1, x, y, r} pillar, {2, x, y} crate, {3, x, y} heavy crate; and since Dec 3 the Cell Editor's other things (`CoreLayouts.Sleeper` ...):
-        /// {4, x, y} sleeper spot, {5, x, y} loot stash, {6, x, y, chest} chest (a `ChestKind` + 1), {7, x, y, w, h} pit, {8, x, y, r} round pit,
+        /// {1, x, y, r} pillar, {2, x, y} crate, {3, x, y} heavy crate; and since Dec 3 the Cell Editor's other things (`CoreLayouts.Chest` ...;
+        /// 4 and 5, the sleeper and loot spots, are retired: `Kept`): {6, x, y, chest} chest (a `ChestKind` + 1), {7, x, y, w, h} pit, {8, x, y, r} round pit,
         /// {9, trap...} a set trap laid out as a `CellLayout.SetTraps` row (kind, x, y, w, h, phase[, motion, amount]) in the core's frame;
         /// {10, row...} a shifting wall (`CoreLayouts.Shifter`, ShiftingWalls.cs); {11, row...} a moving floor (`CoreLayouts.Floor`, MovingFloors.cs).
         public int[][] Pieces;
@@ -56,7 +56,13 @@ namespace Arena
         static int[] P(params int[] v) => v;
 
         /// A piece's kind (its first number, `CoreLayout.Pieces`).
-        public const int Wall = 0, Pillar = 1, Crate = 2, Heavy = 3, Sleeper = 4, Loot = 5, Chest = 6, Pit = 7, RoundPit = 8, Trap = 9;
+        /// Retired piece kinds (owner Dec 4, Docs/CleanSlate.md): a sleeper spot (4) and a loot spot (5). An old line's are dropped as it loads (`Kept`).
+        public const int RetiredSleeper = 4, RetiredLoot = 5;
+
+        /// Whether a loaded piece is still a thing (not a retired sleeper or loot spot).
+        public static bool Kept(int[] p) => p.Length > 0 && p[0] != RetiredSleeper && p[0] != RetiredLoot;
+
+        public const int Wall = 0, Pillar = 1, Crate = 2, Heavy = 3, Chest = 6, Pit = 7, RoundPit = 8, Trap = 9;
         /// {10, shifting wall row...}: a shifting wall (Docs/ShiftingWalls.md), the piece after its kind laid out as a `CellLayout.Shifters`
         /// row (x, y, w, h, shape, move, pause, ease, offset, slide dir + distance, spin, MORPH stops) in the core's frame.
         public const int Shifter = 10;
@@ -178,9 +184,6 @@ namespace Arena
         /// The layout's pits in the world (World.Pits, Pits.cs): boxes and discs.
         public static void AddPits(List<Solid> to, CoreLayoutId id) => AddPits(to, Expanded(id), ToWorld, FrameToWorld);
 
-        /// The middles of the layout's pieces of one kind in the world (sleeper spots, loot stashes).
-        public static List<V2> Spots(CoreLayoutId id, int kind) => Spots(Expanded(id), kind, ToWorld);
-
         /// The layout's chests in the world: where, and the `ChestKind` + 1.
         public static List<KeyValuePair<V2, int>> Chests(CoreLayoutId id) => Chests(Expanded(id), ToWorld);
 
@@ -229,14 +232,6 @@ namespace Arena
                 }
         }
 
-        public static List<V2> Spots(IEnumerable<int[]> pieces, int kind, Func<float, float, V2> at)
-        {
-            var list = new List<V2>();
-            foreach (var p in pieces)
-                if (p[0] == kind)
-                    list.Add(at(p[1], p[2]));
-            return list;
-        }
 
         public static List<KeyValuePair<V2, int>> Chests(IEnumerable<int[]> pieces, Func<float, float, V2> at)
         {
@@ -313,10 +308,10 @@ namespace Arena
             DoLog("core layout: " + CoreLayouts.Name(CoreLayout));
         }
 
-        long coreChestKey;  // host: the run, map and plan whose core chests are down (they come once a map; sleepers and loot with every lot of crates)
+        long coreChestKey;  // host: the run, map and plan whose core chests are down (they come once a map)
 
-        /// Host, as the core plan's crates go down (each boss cycle's first break; LayoutRules.cs PlaceLayoutCrates): its sleeper spots each
-        /// get a sleeping group of the wave's faction, its loot spots a loot stash (`DropStash`), and (once a map) its chests stand where they were put.
+        /// Host, as the core plan's crates go down (each boss cycle's first break; LayoutRules.cs PlaceLayoutCrates): (once a map) its chests
+        /// stand where they were put. (Its sleeper and loot spots are retired, Docs/CleanSlate.md.)
         void PlaceCoreExtras(CoreLayoutId core)
         {
             if (!IsHost || !ExpandingOn)
@@ -324,30 +319,10 @@ namespace Arena
             PlacePlanExtras(CoreLayouts.Expanded(core), CoreLayouts.ToWorld, (int)core, "the core", unchecked(expandSeed * 977L + MapNumber * 31L + (long)core));
         }
 
-        /// Host: a plan's sleepers and loot (CoreLayouts' piece kinds; the core's, a boss arena's: BossArenaGame.cs), and its chests once per
-        /// `chestKey` (chest nodes: only in the Expanding arena, ExpansionGame.cs).
+        /// Host: a plan's chests (the core's, a boss arena's: BossArenaGame.cs), once per `chestKey` (chest nodes: only in the Expanding arena,
+        /// ExpansionGame.cs).
         void PlacePlanExtras(IEnumerable<int[]> pieces, Func<float, float, V2> at, int salt, string where, long chestKey)
         {
-            var roll = new DetRandom(expandSeed * 41 + Wave * 7 + salt);
-            var sleepers = CoreLayouts.Spots(pieces, CoreLayouts.Sleeper, at);
-            if (sleepers.Count > 0)
-            {
-                var pool = DormantPool(Wave);
-                int size = DormantGroups.GroupSize(Wave);
-                foreach (var mid in sleepers)
-                {
-                    var type = pool[roll.Int(pool.Count)];
-                    for (int k = 0; k < size; k++)
-                    {
-                        var e = SpawnEnemyAt(type, DormantGroups.Spot(mid, k, size), 0f, 0);
-                        e.Dormant = true;
-                        e.Facing = (float)(roll.Float() * MathX.Tau);
-                    }
-                }
-                DoLog(sleepers.Count + " dormant group(s) in " + where);
-            }
-            foreach (var spot in CoreLayouts.Spots(pieces, CoreLayouts.Loot, at))
-                DropStash(spot, roll);
             if (!ExpandingOn || coreChestKey == chestKey)
                 return;
             coreChestKey = chestKey;
@@ -358,28 +333,6 @@ namespace Arena
                     taken |= nd.Kind == NodeKind.Chest && new V2(nd.X, nd.Y).DistanceTo(kv.Key) < 30f;
                 if (!taken && kv.Value > 0 && kv.Value <= (int)ChestKind.Generic + 1)
                     AddRoomChestNode(kv.Key, where.Replace("the ", ""), (ChestKind)(kv.Value - 1));
-            }
-        }
-
-        /// Host: one loot stash at a plan's loot piece (`CoreLayouts.Loot`; the cells' rolled bonus loot is gone since Dec 4,
-        /// Docs/CleanSlate.md): `6 + wave` vectors in pickups, now and then (a quarter each) a small vector pickup or a health orb, a full
-        /// copy for each player.
-        void DropStash(V2 at, DetRandom roll)
-        {
-            bool vec = roll.Float() < 0.25f, orb = roll.Float() < 0.25f;
-            foreach (int owner in LootOwners())  // (a full copy each)
-            {
-                int gold = 6 + Math.Max(0, Wave);  // (vectors: Docs/OneCurrency.md)
-                while (gold > 0)
-                {
-                    int v = Math.Min(5, gold);
-                    gold -= v;
-                    AddCoin(owner, v, at, 6f, 16f);
-                }
-                if (vec)
-                    AddCoin(owner, 4, at, 6f, 16f);
-                if (orb)
-                    SpawnOrb(at, false, owner: owner);
             }
         }
 

@@ -6,7 +6,7 @@ Status: **built** (Dec 3, 2026: steps 1-4). Data and editor in `Core/BossArenas.
 
 - **Each boss gets its own arena.** The boss wave's beam-in (`BossBeam.cs`) takes the team to that boss's arena, not to the hub.
 - **Editable in the Cell Editor**, in a **BOSS ARENAS** section next to GRID CORE: one plan per boss, with the same tools as the
-  Grid Core tab (walls, pillars, crates, pits, set traps, chests, loot, sleepers) and COPY CODE.
+  Grid Core tab (walls, pillars, crates, pits, set traps, chests; the loot and sleeper pieces retired Dec 4) and COPY CODE.
 - **Plain rooms to start.** Every arena starts as an empty box; the owner draws them.
 - **Size in any direction.** Each arena's box can grow (or shrink) on each side: left, right, top and bottom, each on its own.
 

@@ -62,3 +62,6 @@ chest. The owner then builds every cell, room, hub, core and arena again.
 - **Step 5** (Dec 4): Cell Editor tidy-up after the slots went: the tool grid is BUILD plus two PLACE rows of four; THIS LAYOUT is
   NAME / SET / ROLL with no gap where MIDDLE was (THIS ROOM is its name alone); the problem key reads "! n PROBLEMS" and the note
   under THIS LAYOUT names which one is shown ((i/n) and its text), so the bar's text fits.
+- **Core and arena pieces** (owner Dec 4, after step 6): the Grid Core and Boss Arenas tabs' SLEEPER and LOOT pieces are gone too (the
+  tools, their drawing, the groups and stashes they planted, `DormantPool`, `DropStash`). Kinds 4 and 5 stay reserved
+  (`CoreLayouts.RetiredSleeper` / `RetiredLoot`); an old core plan's or arena's are dropped as it loads (`CoreLayouts.Kept`).

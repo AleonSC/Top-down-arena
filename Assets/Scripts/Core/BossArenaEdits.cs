@@ -105,7 +105,8 @@ namespace Arena
                         v[i] = int.Parse(parts[i].Trim(), ci);
                     if (v.Length < 3)
                         throw new FormatException("too short");
-                    pieces.Add(v);
+                    if (CoreLayouts.Kept(v))  // (a retired sleeper or loot spot is dropped, Docs/CleanSlate.md)
+                        pieces.Add(v);
                 }
             a.Left = int.Parse(m[0].Trim(), ci);
             a.Right = int.Parse(m[1].Trim(), ci);

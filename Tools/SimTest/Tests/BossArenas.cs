@@ -12,7 +12,7 @@ static partial class Program
     static int[] ArenaP(params int[] v) => v;
 
     /// A drawn arena for the tests: 400 px out on the left, 200 right, 200 up, 100 in at the bottom; two walls, a pillar, three crates,
-    /// two pits, a spike plate and a laser, a sleeper spot and a loot stash.
+    /// two pits, a spike plate and a laser.
     static BossArena TestArena(int index)
     {
         var a = BossArenaEdits.CopyOf(BossArenas.All[index]);
@@ -23,7 +23,6 @@ static partial class Program
             ArenaP(CoreLayouts.Crate, 1250, 450), ArenaP(CoreLayouts.Crate, 1350, 450), ArenaP(CoreLayouts.Heavy, 2050, 1350),
             ArenaP(CoreLayouts.Pit, -400, 1000, 200, 200), ArenaP(CoreLayouts.RoundPit, 3500, 600, 100),
             ArenaP(CoreLayouts.Trap, (int)TrapKind.Spike, 400, 1200, 200, 100, 1), ArenaP(CoreLayouts.Trap, (int)TrapKind.Laser, 2800, 100, 2800, 500, 0, CellLayout.LaserSweep, 200),
-            ArenaP(CoreLayouts.Sleeper, -500, -200), ArenaP(CoreLayouts.Loot, 3300, 1500),
         };
         return a;
     }
@@ -165,9 +164,9 @@ static partial class Program
         var randomIn = typeof(Game).GetMethod("RandomInArena", flags, null, new[] { typeof(float) }, null);
         var spots = Enumerable.Range(0, 300).Select(i => (V2)randomIn.Invoke(g, new object[] { 20f })).ToList();
         int crates = g.Props.Values.Count(p => p.Kind == PropKind.Crate || p.Kind == PropKind.HeavyCrate);
-        Check(g.State == MatchState.Fighting && g.BossNow && g.BossArenaUp && crates == 3 && g.Enemies.Values.Any(e => e.Dormant)
+        Check(g.State == MatchState.Fighting && g.BossNow && g.BossArenaUp && crates == 3 && !g.Enemies.Values.Any(e => e.Dormant)
               && spots.All(p => p.X >= -380f && p.X <= 1780f && p.Y >= -180f && p.Y <= 780f) && spots.Any(p => p.X < 0f) && spots.Any(p => p.Y < 0f),
-            "the boss wave starts in it: its crates and sleepers down, spots picked across its box (" + crates + " crates)");
+            "the boss wave starts in it: its crates down (no sleepers: retired), spots picked across its box (" + crates + " crates)");
         // Out past its side: held in by its walls (no wrap).
         var me = g.Players[1];
         me.Pos = me.Disp = new V2(-450f, 300f);

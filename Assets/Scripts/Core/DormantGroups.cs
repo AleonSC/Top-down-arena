@@ -6,8 +6,8 @@ namespace Arena
     /// Dormant groups (Docs/FogOfWar.md, "Dormant groups"): when a piece card or a mystery room is built, the enemies its cells place by
     /// hand (the Cell Editor's ENEMY: `CellLayout.Spawns`) stand asleep at their spots (`Game.PlantSetSpawns`; the rolled groups at sleeper
     /// spots are gone since Dec 4, Docs/CleanSlate.md). They stand still (no moving, shooting, or counting for the wave) in the unseen room
-    /// until it is seen (RoomFog.cs) or one of them is hit; then the room's groups wake and fight. The core plan's sleeper pieces still
-    /// plant a group of the wave's faction each (`DormantPool`, `GroupSize`: CoreLayouts.cs).
+    /// until it is seen (RoomFog.cs) or one of them is hit; then the room's groups wake and fight. (The core's and boss arenas' sleeper
+    /// pieces are retired too.)
     public static class DormantGroups
     {
         public const float Spread = 46f;        // the group's spacing, a tight cluster round the cell's middle
@@ -27,28 +27,6 @@ namespace Arena
 
     public partial class Game
     {
-        /// The faction enemies a group can be drawn from on this wave: the coming boss's faction as far as the wave reaches into it,
-        /// with no bosses, minis, planted things or pairs. Sorted, so the host's rolls repeat.
-        public List<EnemyType> DormantPool(int wave)
-        {
-            wave = Math.Max(1, wave);
-            var f = FactionFor(ApproachBossAt(wave));
-            int reach = Math.Max(1, ApproachStepAt(wave));
-            var pool = new List<EnemyType>();
-            foreach (var m in f.Members)
-            {
-                var d = Defs.Get(m.Type);
-                if (m.From > reach || d.IsBoss || d.Mini || IsPlanted(m.Type) || m.Type == EnemyType.SpawnPortal
-                    || m.Type == EnemyType.BoundWraith || m.Type == EnemyType.Pylon || pool.Contains(m.Type))
-                    continue;
-                pool.Add(m.Type);
-            }
-            if (pool.Count == 0)
-                pool.Add(f.Members[0].Type);
-            pool.Sort();
-            return pool;
-        }
-
         /// Host, as a piece card or mystery room is built: the enemies these boxes' cell layouts set by hand (`CellLayout.Spawns`, turned with
         /// the cell), asleep round their spots; their only enemies before the waves. Returns how many spots (each a group).
         internal int PlantSetSpawns(IList<ExpansionRoom> boxes)
