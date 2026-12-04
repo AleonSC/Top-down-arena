@@ -18,29 +18,47 @@ namespace Arena
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
         static readonly string[] CedLaserMoveNames = { "STILL", "SWEEP +100", "SWEEP +200", "SWEEP -100", "SWEEP -200", "SPIN CW", "SPIN CCW" };
 
-        /// The ENEMY tool's spawn at (x, y): a faction role (`cedEnemy` below FactionRoles.Count, FactionRoles.cs) or one kind.
+        /// The ENEMY tool's spawn at (x, y): a faction role (`cedEnemy` below FactionRoles.Count, FactionRoles.cs), RANDOM (a random role
+        /// for each enemy, `CedRandomEnemy`) or one kind; its ASLEEP radius and NOTHING chance.
         SetSpawn CedSpawnOf(int x, int y) => (cedEnemy < FactionRoles.Count ? SetSpawn.RoleAt((FactionRole)cedEnemy, x, y, cedEnemyCount)
-            : new SetSpawn(CedEnemies[cedEnemy - FactionRoles.Count], x, y, cedEnemyCount)).WithWake(cedEnemyWake);
+            : cedEnemy == CedRandomEnemy ? SetSpawn.RandomAt(x, y, cedEnemyCount)
+            : new SetSpawn(CedEnemies[cedEnemy - CedKind0], x, y, cedEnemyCount)).WithWake(cedEnemyWake).WithNothing(cedNothing);
+
+        /// The ENEMY tool's RANDOM (after the faction roles) and its first single kind.
+        const int CedRandomEnemy = FactionRoles.Count, CedKind0 = FactionRoles.Count + 1;
+
+        /// NOTHING's steps (owner Dec 4): the % chance each enemy or a chest is left out as the room is built.
+        const int CedNothingStep = 5, CedNothingMax = 95;
+        static string CedNothingName(int n) => n <= 0 ? "NEVER" : n + "% NONE";
 
         /// ASLEEP's steps: off (wakes with its room) or a wake radius in design px (`SetSpawn.Wake`).
         const int CedWakeStep = 50, CedWakeMax = 600;
         static string CedWakeName(int wake) => wake <= 0 ? "OFF (WAKES WITH ROOM)" : "RADIUS " + wake;
 
         /// The ENEMY tool's index for a spawn (the faction roles first, then every kind).
-        static int CedEnemyIndexOf(SetSpawn s) => s.Basic ? (int)s.Role : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + FactionRoles.Count;
+        static int CedEnemyIndexOf(SetSpawn s) => s.Random ? CedRandomEnemy : s.Basic ? (int)s.Role : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + CedKind0;
 
         /// How many kinds the ENEMY tool steps through.
-        static int CedEnemyKinds => CedEnemies.Length + FactionRoles.Count;
+        static int CedEnemyKinds => CedEnemies.Length + CedKind0;
 
         /// A set spawn's name and colour on the canvas and picker: a faction role in gold (its kind is the faction's, picked as the room is built).
-        static string CedSpawnName(SetSpawn s) => !s.Basic ? Defs.Get(s.Type).Name : s.Role == FactionRole.Basic ? "BASIC" : "F: " + FactionRoles.Name(s.Role).ToUpperInvariant();
+        static string CedSpawnName(SetSpawn s) => !s.Basic ? Defs.Get(s.Type).Name : s.Random ? "RANDOM" : s.Role == FactionRole.Basic ? "BASIC" : "F: " + FactionRoles.Name(s.Role).ToUpperInvariant();
 
         /// The picker's name for a spawn: a faction role spelled out.
-        static string CedSpawnKind(SetSpawn s) => s.Basic ? "FACTION " + FactionRoles.Name(s.Role).ToUpperInvariant() : CedSpawnName(s);
+        static string CedSpawnKind(SetSpawn s) => s.Random ? "FACTION RANDOM" : s.Basic ? "FACTION " + FactionRoles.Name(s.Role).ToUpperInvariant() : CedSpawnName(s);
         static Color CedSpawnColor(SetSpawn s) => s.Basic ? CrtStyle.Gold : Defs.Get(s.Type).Color.ToColor();
 
         /// The kinds the CHEST tool places (`CellLayout.Chests`).
         static readonly ChestKind[] CedChestKinds = { ChestKind.Generic, ChestKind.Vector, ChestKind.Upgrade, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget, ChestKind.Relic };
+
+        /// The Cell Editor's CHEST tool's codes (a chest row's first number): the kinds above, then RANDOM (`CellLayout.ChestRandom`, owner Dec 4).
+        static readonly int[] CedChestCodes = { (int)ChestKind.Generic + 1, (int)ChestKind.Vector + 1, (int)ChestKind.Upgrade + 1, (int)ChestKind.Piece + 1, (int)ChestKind.Buildable + 1, (int)ChestKind.Gadget + 1, (int)ChestKind.Relic + 1, CellLayout.ChestRandom };
+
+        /// A chest code's ink: its kind's, RANDOM gold.
+        static Color CedChestInk(int code) => code == CellLayout.ChestRandom ? CrtStyle.Gold : ChestInkOf((ChestKind)(code - 1)).ToColor();
+
+        /// The CHEST tool's chest at (x, y): its code and NOTHING chance.
+        int[] CedChestOf(int x, int y) => CellLayouts.Chest(CedChestCodes[cedChestKind], x, y, cedNothing);
 
         /// The enemies the ENEMY tool places (`CellLayout.Spawns`): every kind but the bosses, in name order.
         static EnemyType[] cedEnemies;
@@ -61,13 +79,14 @@ namespace Arena
         }
 
         int cedLaserMove;                           // the LASER tool's motion (index in CedLaserMoves)
-        int cedChestKind;                           // the CHEST tool's kind (index in CedChestKinds)
+        int cedChestKind;                           // the CHEST tool's kind (index in CedChestCodes)
+        int cedNothing;                             // the CHEST and ENEMY tools' NOTHING chance (%: each chest or enemy left out)
         int cedEnemyWake;                            // the ENEMY tool's ASLEEP radius (design px; 0: wakes with its room)
         int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (below FactionRoles.Count: a faction role, 0 Basic; k: CedEnemies[k - FactionRoles.Count]) and how many
         int cedObjMove = -1, cedObjKind;            // a chest (2) or enemy spot (3) being dragged, grabbed at cedSetGrab from cedSetOrig
 
         /// A chest kind's short name (kind + 1, as a chest spot holds it).
-        static string CedChestName(int c) => c == (int)ChestKind.Buildable + 1 ? "BUILD" : ((ChestKind)(c - 1)).ToString().ToUpperInvariant();
+        static string CedChestName(int c) => c == CellLayout.ChestRandom ? "RANDOM" : c == (int)ChestKind.Buildable + 1 ? "BUILD" : ((ChestKind)(c - 1)).ToString().ToUpperInvariant();
         const int CellSnap = 25, CellWallSnap = 50, CellMinWall = 50;  // the floor grid (RoomTraps.Tile): wall corners on its lines, walls a square thick; spots on lines or square middles
         const int CellThinWall = 25;                // a THIN wall (cedThin): the cell's outer wall thickness (Rooms.WallT, half a square), on the 25 grid
 
@@ -553,8 +572,8 @@ namespace Arena
             }
             if (at.Kind == Game.DevRoomKind.Core)
             {
-                if (at.Core == CoreLayoutId.None)
-                    why = "The core has no floor plan yet.";
+                if (CoreLayouts.Get(at.Core) == null)
+                    why = "The core has no floor plan yet: ARENAS, MORE, NEW CORE PLAN makes one.";
                 else
                 {
                     coreIndex = (int)at.Core;
@@ -614,7 +633,8 @@ namespace Arena
 
             float y = DrawCedTools(right) + 6f;
             bool shiftSel = cedSelKind == CedThing.Shifter || cedSelKind == CedThing.Floor;  // (a shifting wall's or moving floor's motion panel takes THIS LAYOUT's box too)
-            var insp = new Rect(right.x, y, right.width, shiftSel ? 229f : 112f);
+            bool enemyRows = cedSelKind == CedThing.Spawn || (cedSelKind == CedThing.None && cedTool == CellTool.Enemy);  // (KIND, COUNT, ASLEEP, NOTHING, then SPOT or a hint)
+            var insp = new Rect(right.x, y, right.width, shiftSel ? 229f : enemyRows ? 135f : 112f);
             DrawCedInspector(insp, l);
             var lay = new Rect(right.x, insp.yMax + 6f, right.width, 92f);  // (NAME, SET, then ROLL or the shown set's TAGS)
             if (shiftSel)
@@ -663,19 +683,23 @@ namespace Arena
                 Ui.Dot(Spot(s.X, s.Y, 19f), CrtStyle.Gold.WithAlpha(a), true);
             var r = Spot(s.X, s.Y, 15f);
             Ui.Label(r, s.Count.ToString(), 11, Color.white.WithAlpha(a), TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(r.center.x - 50f, r.yMax, 100f, 12f), CedSpawnName(s) + (s.Wake > 0 ? " zZ" : ""), 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
+            Ui.Label(new Rect(r.center.x - 70f, r.yMax, 140f, 12f), CedSpawnName(s) + (s.Wake > 0 ? " zZ" : "") + CedNothingTag(s.Nothing), 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
         }
+
+        /// The canvas's tag for a NOTHING chance (" (30% NONE)": left out that often).
+        static string CedNothingTag(int nothing) => nothing > 0 ? " (" + nothing + "% NONE)" : "";
 
         /// A set chest on the canvas: a box in its kind's colour, a lid line, its kind under it.
         static void CedDrawChest(Func<float, float, float, float, Rect> At, int[] ch, bool picked, float a)
         {
-            var k = (ChestKind)(ch[0] - 1);
-            var c = ChestInkOf(k).ToColor();
+            var c = CedChestInk(ch[0]);
             var r = At(ch[1] - 20, ch[2] - 14, 40, 28);
             Ui.Fill(r, c.WithAlpha(0.3f * a));
             CrtKit.Frame(r, picked ? 2.5f : 1.5f, (picked ? CrtStyle.Gold : c).WithAlpha(a));
             Ui.Fill(new Rect(r.x, r.y + r.height * 0.38f, r.width, 2f), c.WithAlpha(a));
-            Ui.Label(new Rect(r.center.x - 50f, r.yMax, 100f, 12f), CedChestName(ch[0]), 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
+            if (ch[0] == CellLayout.ChestRandom)  // (RANDOM: a kind rolled by rarity)
+                Ui.Label(r, "?", 13, Color.white.WithAlpha(a), TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(r.center.x - 70f, r.yMax, 140f, 12f), CedChestName(ch[0]) + CedNothingTag(CellLayouts.ChestNothing(ch)), 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
         }
 
         /// The cell canvas, turned as TURN shows it (the layout's own frame stays put: the mouse is turned back), with the hidden layers
@@ -875,12 +899,16 @@ namespace Arena
                     cedSetGrab = new Vector2(lx, ly);
                     cedSetOrig = chAt >= 0 ? new Vector2(l.Chests[chAt][1], l.Chests[chAt][2]) : new Vector2(l.Spawns[cedObjMove].X, l.Spawns[cedObjMove].Y);
                     if (chAt >= 0)
-                        cedChestKind = Mathf.Max(0, Array.IndexOf(CedChestKinds, (ChestKind)(l.Chests[chAt][0] - 1)));
+                    {
+                        cedChestKind = Mathf.Max(0, Array.IndexOf(CedChestCodes, l.Chests[chAt][0]));
+                        cedNothing = CellLayouts.ChestNothing(l.Chests[chAt]);
+                    }
                     else
                     {
                         cedEnemy = CedEnemyIndexOf(l.Spawns[cedObjMove]);
                         cedEnemyCount = l.Spawns[cedObjMove].Count;
                         cedEnemyWake = l.Spawns[cedObjMove].Wake;
+                        cedNothing = l.Spawns[cedObjMove].Nothing;
                     }
                 }
                 else if (e.button == 0 && (cedTool != CellTool.Wall || select) && setAt >= 0)
@@ -917,7 +945,7 @@ namespace Arena
                 else if (e.button == 0 && cedTool == CellTool.Chest)
                 {
                     CedPush();
-                    CedAddThing(l, CedThing.Chest, new[] { (int)CedChestKinds[cedChestKind] + 1, sx, sy });
+                    CedAddThing(l, CedThing.Chest, CedChestOf(sx, sy));
                 }
                 else if (e.button == 0 && cedTool == CellTool.Enemy)
                 {
@@ -1131,7 +1159,7 @@ namespace Arena
             else if (over && cedObjMove < 0 && cedSetMove < 0 && cedPitMove < 0 && cedWallIdx < 0 && cedCorner < 0)
             {
                 if (cedTool == CellTool.Chest)
-                    CedDrawChest(At, new[] { (int)CedChestKinds[cedChestKind] + 1, sx, sy }, false, 0.4f);
+                    CedDrawChest(At, CedChestOf(sx, sy), false, 0.4f);
                 else if (cedTool == CellTool.Enemy)
                     CedDrawSpawn(Spot, CedSpawnOf(sx, sy), false, 0.4f, new Rect(0f, 0f, CedFW, CedFH));
                 else if (cedTool == CellTool.Pit)

@@ -126,6 +126,36 @@ static partial class Program
             Check(chest && placed && wallKept && spawned && laser && hurt, "TEST on a layout with set chests, enemies and a laser: a chest in the middle (its layout's walls beside it kept) and one where it was put, exactly the set enemies asleep at their spot (a Basic spot as the faction's basic enemy), and the laser hurts ("
                 + w2 + chest + placed + wallKept + spawned + "/" + string.Join(",", newOnes.Select(e => e.Type + "@" + (int)(e.Pos.X - cell.X) + "," + (int)(e.Pos.Y - cell.Y))) + laser + hurt + ")");
         }
+        // RANDOM and NOTHING (owner Dec 4): a RANDOM spot's enemies each a role of the faction, a RANDOM chest a rolled kind, a 100% NOTHING
+        // spot and chest left out; both saved and read readBack, and a core plan's RANDOM enemy piece too
+        {
+            var saved = CellLayoutEdits.Original(1);
+            var ed = CellLayoutEdits.Clone(saved);
+            ed.Spawns = new[] { SetSpawn.RandomAt(300, 300, 8), SetSpawn.RandomAt(475, 500, 6).WithNothing(100) };
+            ed.Chests = new[] { CellLayouts.Chest(CellLayout.ChestRandom, 475, 100, 0), CellLayouts.Chest((int)ChestKind.Relic + 1, 125, 500, 100) };
+            var parts = CellLayoutEdits.Line(ed).Split('\t');
+            var readBack = CellLayoutEdits.FromFields(parts, 0);
+            bool saves = readBack.Spawns.Length == 2 && readBack.Spawns[0].Random && readBack.Spawns[0].Nothing == 0 && readBack.Spawns[1].Random && readBack.Spawns[1].Nothing == 100 && readBack.Spawns[1].Count == 6
+                && readBack.Chests.Length == 2 && readBack.Chests[0][0] == CellLayout.ChestRandom && CellLayouts.ChestNothing(readBack.Chests[0]) == 0 && CellLayouts.ChestNothing(readBack.Chests[1]) == 100;
+            CoreLayouts.EnemyOf(CoreLayouts.EnemyPiece(SetSpawn.RandomAt(10, 20, 4).WithNothing(40)), out var cs);
+            saves &= cs.Random && cs.Nothing == 40 && cs.Count == 4;
+            CellLayoutEdits.Set(1, ed);
+            var had = new HashSet<int>(g.Enemies.Keys);
+            int nodes = g.Nodes.Count;
+            string w3 = g.DevTestCells(PieceShape.Mono, 0, new[] { new CellLayouts.CellPlan { Layout = 1 } });
+            var cell = g.Expanded[g.Expanded.Count - 1];
+            var co = new V2(cell.X, cell.Y);
+            var roles = Enumerable.Range(0, FactionRoles.Count).Select(r => g.FactionRoleType((FactionRole)r)).ToList();
+            var fresh = g.Enemies.Values.Where(e => !had.Contains(e.Id) && e.Dormant).ToList();
+            bool randoms = fresh.Count == 8 && fresh.All(e => roles.Contains(e.Type) && e.Pos.DistanceTo(CellLayouts.ToWorld(co, 300, 300)) < 120f * CellLayouts.Scale)
+                && fresh.Select(e => e.Type).Distinct().Count() > 1;
+            var newNodes = g.Nodes.Skip(nodes).Where(n => n.Kind == NodeKind.Chest).ToList();
+            bool chests = newNodes.Count == 1 && newNodes[0].Pos.DistanceTo(CellLayouts.ToWorld(co, 475, 100)) < 1f && newNodes[0].Rule >= 1 && newNodes[0].Rule <= (int)ChestKind.Generic + 1;
+            CellLayouts.ClearForced();
+            CellLayoutEdits.Revert(1);
+            Check(w3 == "" && saves && randoms && chests, "RANDOM and NOTHING: a RANDOM spot's enemies are each a role of the faction, a RANDOM chest a rolled kind, a 100% NOTHING spot and chest stay out, all saved and read back ("
+                + w3 + saves + randoms + chests + "/" + string.Join(",", fresh.Select(e => e.Type.ToString())) + "/" + string.Join(",", newNodes.Select(n => n.Rule.ToString())) + ")");
+        }
         var core = CoreLayouts.All[2];
         int cpieces = CoreLayouts.Expanded(core.Id).Count;
         var cedit = CoreLayoutEdits.Original(2).Concat(new[] { new[] { 2, 330, 330 } }).ToArray();
@@ -136,8 +166,8 @@ static partial class Program
         bool cback = !CoreLayoutEdits.IsEdited(2) && CoreLayouts.Expanded(core.Id).Count == cpieces && CoreLayoutEdits.Problems(core, core.Pieces).Count == 0;
         Check(cset && cback && CoreLayoutEdits.Parse(cfile) == 1 && CoreLayouts.Expanded(core.Id).Count == cpieces + 1, "a core plan's edit adds just that piece (whole rooms), is saved as one line, read back and reverts");
         CoreLayoutEdits.Revert(2);
-        Check(g.DevTestCore(CoreLayoutId.Reactor) == "" && g.CoreLayout == CoreLayoutId.Reactor && Math.Abs(g.Me.Pos.X - 800f) < 1f, "TEST on a core plan puts it down and stands the player in the core");
-        Check(g.DevRoomHere().Kind == Game.DevRoomKind.Core && g.DevRoomHere().Core == CoreLayoutId.Reactor, "THIS ROOM in the core finds its floor plan");
+        Check(g.DevTestCore(CoreLayouts.IdOf("Reactor")) == "" && g.CoreLayout == CoreLayouts.IdOf("Reactor") && Math.Abs(g.Me.Pos.X - 800f) < 1f, "TEST on a core plan puts it down and stands the player in the core");
+        Check(g.DevRoomHere().Kind == Game.DevRoomKind.Core && g.DevRoomHere().Core == CoreLayouts.IdOf("Reactor"), "THIS ROOM in the core finds its floor plan");
         Check(g.DevTestHub(LayoutId.Bunker) == "" && g.Layout == LayoutId.Bunker && Math.Abs(g.Me.Pos.X - Game.Width / 2f) < 1f, "TEST LAYOUT puts a hub plan down and stands the player in the hub");
         g.Expanded.Clear();
         Check(g.DevTestCells(PieceShape.Mono, 0, plans).Length > 0, "without the Grid core TEST LAYOUT says to start a run");

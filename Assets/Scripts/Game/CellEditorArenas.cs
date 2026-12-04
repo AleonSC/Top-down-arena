@@ -56,7 +56,10 @@ namespace Arena
 
         int ArCount(int kind) => kind == 0 ? HubIds().Count : kind == 1 ? CoreLayouts.All.Length : BossArenas.All.Length;
         static List<LayoutId> HubIds() => new List<LayoutId>(HubLayoutEdits.Ids());
-        int ArIndex(int kind) => kind == 0 ? Mathf.Max(0, HubIds().IndexOf(hubId)) : kind == 1 ? coreIndex : arenaIndex;
+        int ArIndex(int kind) => kind == 0 ? Mathf.Max(0, HubIds().IndexOf(hubId)) : kind == 1 ? Mathf.Clamp(coreIndex, 0, Mathf.Max(0, CoreLayouts.All.Length - 1)) : arenaIndex;
+
+        /// The ARENAS tab shows the core with no plans (NEW CORE PLAN makes one).
+        bool ArNoCore => arKind == 1 && CoreLayouts.All.Length == 0;
 
         string ArName(int kind, int i) => kind == 0 ? Layouts.Get(HubIds()[i]).Name : kind == 1 ? CoreLayouts.All[i].Name
             : BossArenas.All[i].Name.ToUpperInvariant();
@@ -68,7 +71,7 @@ namespace Arena
         {
             arKind = kind;
             if (kind == 0) { hubId = HubIds()[i]; hubUndo.Clear(); hubRedo.Clear(); hubShiftSel = -1; }
-            else if (kind == 1) { coreIndex = i; coreUndo.Clear(); coreRedo.Clear(); }
+            else if (kind == 1) { CorePickPlan(i); coreRedo.Clear(); }
             else { arenaIndex = i; arenaUndo.Clear(); arenaRedo.Clear(); }
             if (kind == 0 && !HubHas(coreTool))
                 coreTool = CoreTool.Wall;
@@ -82,9 +85,13 @@ namespace Arena
         void ArStep(int d)
         {
             int kind = arKind, i = ArIndex(kind) + d;
-            if (i < 0) { kind = (kind + 2) % 3; i = ArCount(kind) - 1; }
-            else if (i >= ArCount(kind)) { kind = (kind + 1) % 3; i = 0; }
-            ArPick(kind, i);
+            for (int guard = 0; guard < 4 && (i < 0 || i >= ArCount(kind)); guard++)  // (into the next kind, past one with no plans)
+            {
+                if (i < 0) { kind = (kind + 2) % 3; i = ArCount(kind) - 1; }
+                else { kind = (kind + 1) % 3; i = 0; }
+            }
+            if (i >= 0 && i < ArCount(kind))
+                ArPick(kind, i);
         }
 
         // --- Undo / redo / save / test ------------------------------------------------------------------------------------------
@@ -95,6 +102,7 @@ namespace Arena
         void ArUndo()
         {
             ArResetDrag();
+            if (ArNoCore) return;
             if (arKind == 0 && hubUndo.Count > 0)
             {
                 hubRedo.Add(HubLayoutEdits.Clone(HubData()));
@@ -116,6 +124,7 @@ namespace Arena
         void ArRedo()
         {
             ArResetDrag();
+            if (ArNoCore) return;
             if (arKind == 0 && hubRedo.Count > 0)
             {
                 hubUndo.Add(HubLayoutEdits.Clone(HubData()));
@@ -155,6 +164,7 @@ namespace Arena
 
         void ArTest()
         {
+            if (ArNoCore) return;
             string why;
             if (arKind == 0) { HubApplyAll(); why = game.DevTestHub(hubId); }
             else if (arKind == 1) { CoreApplyAll(); why = game.DevTestCore((CoreLayoutId)coreIndex); }
@@ -167,6 +177,7 @@ namespace Arena
 
         void ArRevert(bool toCode)
         {
+            if (ArNoCore) return;
             if (arKind == 0)
             {
                 HubPush();
@@ -187,6 +198,7 @@ namespace Arena
 
         void ArCopyCode()
         {
+            if (ArNoCore) return;
             // (the plan as you have it now, as its exact code entry: paste it to Claude to put in the game verbatim)
             if (arKind == 0)
             {
@@ -209,6 +221,7 @@ namespace Arena
 
         void ArClear()
         {
+            if (ArNoCore) return;
             if (arKind == 0)
             {
                 HubPush();
@@ -272,7 +285,7 @@ namespace Arena
             var left = new Rect(body.x, body.y, right.x - 14f - body.x, body.height);
             var bar = new Rect(left.x, left.y, left.width, 24f);
             var region = new Rect(left.x, bar.yMax + 6f, left.width, left.yMax - bar.yMax - 6f);
-            List<string> problems = arKind == 1 ? CoreLayoutEdits.Problems(CoreLayouts.All[coreIndex], CorePiecesOfCore())
+            List<string> problems = ArNoCore ? new List<string>() : arKind == 1 ? CoreLayoutEdits.Problems(CoreLayouts.All[coreIndex], CorePiecesOfCore())
                 : arKind == 2 ? BossArenas.Problems(ArenaWork(), ArenaWork().Pieces) : new List<string>();
             DrawArBar(bar, problems);
 
@@ -283,7 +296,8 @@ namespace Arena
             }
             try
             {
-                if (arKind == 0) DrawArHubCanvas(region);
+                if (ArNoCore) DrawArNoCore(region);
+                else if (arKind == 0) DrawArHubCanvas(region);
                 else if (arKind == 1) DrawArCoreCanvas(region);
                 else DrawArArenaCanvas(region);
                 DrawArRight(right, problems);
@@ -298,10 +312,10 @@ namespace Arena
             if (DkKey(prev, "<", false, 11)) ArStep(-1);
             var pick = new Rect(prev.xMax + 4f, bar.y, 300f, bar.height);
             int i = ArIndex(arKind);
-            bool edited = ArEdited(arKind, i);
+            bool edited = !ArNoCore && ArEdited(arKind, i);
             DrawCedPopKey(pick, CedPop.Pick, "", edited ? CrtStyle.Gold : CrtStyle.Head);
             Ui.Label(new Rect(pick.x + 8f, pick.y, 90f, pick.height), ArKindNames[arKind], 8, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(pick.x + 86f, pick.y, pick.width - 110f, pick.height), (edited ? "* " : "") + ArName(arKind, i), 11, edited ? CrtStyle.Gold : Color.white, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(pick.x + 86f, pick.y, pick.width - 110f, pick.height), ArNoCore ? "NO PLANS YET" : (edited ? "* " : "") + ArName(arKind, i), 11, edited ? CrtStyle.Gold : Color.white, TextAnchor.MiddleLeft, true);
             if (cedPop == CedPop.Pick)
                 cedPopRect = ArPickerRect(pick);
             var next = new Rect(pick.xMax + 4f, bar.y, 28f, bar.height);
@@ -317,7 +331,7 @@ namespace Arena
 
         Rect ArPickerRect(Rect key)
         {
-            int rows = Mathf.Max(ArCount(0), Mathf.Max(ArCount(1), ArCount(2)));
+            int rows = Mathf.Max(ArCount(0), Mathf.Max(ArCount(1) + 1, ArCount(2)));  // (the core's + NEW PLAN under its plans)
             return new Rect(key.x, key.yMax + 4f, 3 * 170f + 16f, 26f + rows * ArPickRow + 6f);
         }
 
@@ -342,6 +356,11 @@ namespace Arena
                         ArPick(kind, i);
                     }
                     Ui.Label(new Rect(row.x + 8f, row.y, row.width - 16f, row.height), (ed ? "* " : "") + ArName(kind, i), 10, on ? Color.white : ed ? CrtStyle.Gold : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+                }
+                if (kind == 1 && DkTintKey(new Rect(x, r.y + 24f + ArCount(1) * ArPickRow, 166f, ArPickRow - 3f), "+ NEW PLAN", CrtStyle.Head, false, 10))
+                {
+                    cedPop = CedPop.None;
+                    CoreNewPlan();
                 }
             }
         }
@@ -446,12 +465,21 @@ namespace Arena
                 }
             }
             tc.Space(4f);
-            if (arKind != 0)
+            if (arKind != 0 && !ArNoCore)
                 DrawCoreToolOptions(ref tc);
+            if (arKind == 1 && !ArNoCore && CoreLayoutEdits.IsNew(coreIndex))  // (a new plan of yours: its name; one in the code keeps its own)
+            {
+                tc.Space(4f);
+                var nr = tc.Next(20f);
+                Ui.Label(new Rect(nr.x, nr.y, 50f, nr.height), "NAME", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+                string nn = DkField(new Rect(nr.x + 52f, nr.y, nr.width - 52f, nr.height), CoreLayouts.All[coreIndex].Name, 24, 11);
+                if (nn != CoreLayouts.All[coreIndex].Name && CoreLayoutEdits.Rename(coreIndex, nn))
+                    coreTested = true;  // (SAVE writes it under its new name)
+            }
             tc.Space(4f);
             var info = tc.Rest();
             float y = info.y;
-            string what = arKind == 0 ? HubCounts(HubData()) : arKind == 2 && BossArenas.Plain(ArenaWork()) ? "plain: fought in the hub as ever" : CoreCounts(CorePieces());
+            string what = ArNoCore ? "" : arKind == 0 ? HubCounts(HubData()) : arKind == 2 && BossArenas.Plain(ArenaWork()) ? "plain: fought in the hub as ever" : CoreCounts(CorePieces());
             Ui.Label(new Rect(info.x, y, info.width, 28f), what, 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
             y += 28f;
             foreach (var p in problems)
@@ -462,8 +490,15 @@ namespace Arena
             if (ArNote.Length > 0)
                 Ui.Label(new Rect(info.x, y + 2f, info.width, info.yMax - y - 2f), ArNote, 9, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
 
-            DrawCedActionBar(acts, ArCanUndo, ArUndo, ArCanRedo, ArRedo, "TEST", true, ArTest, "SAVE", HubAnyDirty || CoreAnyDirty || ArenaAnyDirty, ArSave,
-                new List<CedItem>
+            var more = new List<CedItem>();
+            if (arKind == 1)
+            {
+                more.Add(Item("NEW CORE PLAN", CoreNewPlan, "a blank one"));
+                bool canDel = !ArNoCore && CoreLayoutEdits.IsNew(coreIndex);
+                more.Add(Item("DELETE PLAN", CoreDeletePlan, canDel ? "not in the code yet" : "code plans stay", true, !canDel));
+            }
+            DrawCedActionBar(acts, ArCanUndo, ArUndo, ArCanRedo, ArRedo, "TEST", !ArNoCore, ArTest, "SAVE", HubAnyDirty || CoreAnyDirty || ArenaAnyDirty, ArSave,
+                new List<CedItem>(more)
                 {
                     Item("REVERT", () => ArRevert(false), "to the last save"),
                     Item("BACK TO CODE", () => ArRevert(true), "the code's plan"),
@@ -471,6 +506,16 @@ namespace Arena
                     FolderItem(),
                     Item("CLEAR PLAN", ArClear, "", true),
                 });
+        }
+
+        /// The core with no plans: what that means, and NEW CORE PLAN.
+        void DrawArNoCore(Rect region)
+        {
+            var empty = new Rect(region.x, region.y, region.width, Mathf.Floor(region.width * CoreLayouts.H / CoreLayouts.W));
+            DkSub(empty);
+            Ui.Label(new Rect(empty.x + 20f, empty.y, empty.width - 40f, empty.height - 60f), "No core plans yet: the core is bare floor in a run.\nNEW CORE PLAN makes one to draw; SAVE keeps it, and a run picks one of yours each map.", 12, CrtStyle.Muted, TextAnchor.MiddleCenter, false, true);
+            if (DkTintKey(new Rect(empty.center.x - 90f, empty.yMax - 60f, 180f, 30f), "+ NEW CORE PLAN", CrtStyle.Head, false, 12))
+                CoreNewPlan();
         }
 
         static string HubCounts(HubLayoutData d) => d.Boxes.Length + d.Pillars.Length + " walls · " + d.Crates.Length + " crates" + (d.Shifters.Length > 0 ? " · " + d.Shifters.Length + " shifting walls" : "");

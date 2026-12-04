@@ -746,7 +746,7 @@ namespace Arena
             MapNumber = Math.Max(1, save.MapNumber);
             CoreLayoutsUsed = save.CoreLayoutsUsed;
             CoreLayout = save.CoreLayout;
-            if (CoreLayout == CoreLayoutId.None)  // (a save from before core layouts)
+            if (CoreLayouts.Get(CoreLayout) == null)  // (a save from before core layouts, or its plan is gone)
                 PickCoreLayout();
             else
                 layoutFresh = true;

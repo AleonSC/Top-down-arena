@@ -1249,8 +1249,8 @@ namespace Arena
                 var cr = rooms[a - 1];
                 if (outline[group[a]] && Math.Min(cr.W, cr.H) < OutlineCoverMin && cr.Surprise != 1 + (int)SurpriseShape.Stash)
                     continue;  // (a sliver of a drawn outline: no cover in it)
-                if (gridRun && core != CoreLayoutId.None && IsGridCore(cr))
-                    continue;  // (the core's floor plan covers it: CoreLayouts.cs)
+                if (gridRun && IsGridCore(cr))
+                    continue;  // (the core's floor plan covers it, CoreLayouts.cs; with no plan of yours yet it's bare, Docs/CleanSlate.md)
                 if (IsVendor(cr.Kind))
                     continue;  // (a vendor room is bare: its wares stand on pedestals along its walls, ShopPedestals.cs)
                 AddCover(cover, cr, doorSpots, gridRun ? plans : null);

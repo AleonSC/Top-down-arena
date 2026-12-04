@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's core plans (the ARENAS tab, CellEditorArenas.cs): the ten floor plans of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
+    /// The Cell Editor's core plans (the ARENAS tab, CellEditorArenas.cs): your floor plans (NEW adds one) of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
     /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes; since Dec 3 also the Cell
     /// Editor's other things (chests, pits, spike plates, slow fields, turrets, lasers: `CoreLayouts.Chest` ...) and COPY CODE;
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
@@ -37,7 +37,7 @@ namespace Arena
 
         int coreIndex;
         CoreTool coreTool = CoreTool.Wall;
-        readonly int[][][] coreWork = new int[10][][];
+        readonly int[][][] coreWork = new int[CoreLayouts.Most][][];  // (by plan index; NEW adds at the end, DELETE shifts the rest up)
         readonly List<int[][]> coreUndo = new List<int[][]>();
         bool coreDragging, coreTested;
         bool coreThin;  // the WALL tool draws thin (half-square) walls on the half-square grid, like the Cell Editor's THIN 25 (owner Dec 3)
@@ -111,7 +111,7 @@ namespace Arena
             coreRedo.Clear();
         }
 
-        bool CoreDirty(int i) => coreWork[i] != null && CoreLayoutEdits.Line("", coreWork[i]) != CoreLayoutEdits.Line("", CoreLayouts.All[i].Pieces);
+        bool CoreDirty(int i) => i < CoreLayouts.All.Length && coreWork[i] != null && CoreLayoutEdits.Line("", coreWork[i]) != CoreLayoutEdits.Line("", CoreLayouts.All[i].Pieces);
 
         void CorePush()
         {
@@ -125,7 +125,7 @@ namespace Arena
 
         void CoreApplyAll()
         {
-            for (int i = 0; i < coreWork.Length; i++)
+            for (int i = 0; i < CoreLayouts.All.Length; i++)
                 if (CoreDirty(i))
                 {
                     CoreLayoutEdits.Set(i, coreWork[i]);
@@ -135,7 +135,7 @@ namespace Arena
 
         void CoreSave()
         {
-            for (int i = 0; i < coreWork.Length; i++)
+            for (int i = 0; i < CoreLayouts.All.Length; i++)
                 if (CoreDirty(i))
                 {
                     var problems = CoreLayoutEdits.Problems(CoreLayouts.All[i], coreWork[i]);
@@ -296,6 +296,48 @@ namespace Arena
             return new[] { 0, x, y, w, h };
         }
 
+        /// NEW CORE PLAN: a blank plan of yours at the end, opened.
+        void CoreNewPlan()
+        {
+            int i = CoreLayoutEdits.AddNew("Core");
+            if (i < 0)
+            {
+                coreNote = "That's the most plans (" + CoreLayouts.Most + "): DELETE one first.";
+                return;
+            }
+            coreWork[i] = null;
+            CorePickPlan(i);
+            arKind = 1;
+            coreTested = true;  // (SAVE keeps it)
+            coreNote = CoreLayouts.All[i].Name + ": a blank core plan. Draw it, then SAVE.";
+        }
+
+        /// DELETE PLAN: a new plan of yours goes (a plan in the code goes only from the code).
+        void CoreDeletePlan()
+        {
+            if (CoreLayouts.All.Length == 0 || !CoreLayoutEdits.IsNew(coreIndex))
+                return;
+            string gone = CoreLayouts.All[coreIndex].Name;
+            for (int i = coreIndex; i < coreWork.Length - 1; i++)
+                coreWork[i] = coreWork[i + 1];
+            coreWork[coreWork.Length - 1] = null;
+            CoreLayouts.Remove(coreIndex);
+            CorePickPlan(Mathf.Max(0, coreIndex - 1));
+            coreTested = true;  // (SAVE writes the file without it)
+            coreNote = gone + " is gone.";
+        }
+
+        /// Opens plan i in the canvas (its page shown).
+        void CorePickPlan(int i)
+        {
+            coreIndex = Mathf.Clamp(i, 0, Math.Max(0, CoreLayouts.All.Length - 1));
+            coreUndo.Clear();
+            coreDragging = false;
+            coreMoveIdx = -1;
+            coreEnemySel = -1;
+            coreShiftSel = -1;
+        }
+
         bool CoreShiftPicked()
         {
             var pieces = CorePieces();
@@ -376,6 +418,7 @@ namespace Arena
                     cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(tc.Next(22f), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
                     int dw = CedStepRow(tc.Next(22f), "ASLEEP", CedWakeName(cedEnemyWake), cedEnemyWake > 0 ? CrtStyle.Gold : CrtStyle.Ink);
                     cedEnemyWake = Mathf.Clamp(cedEnemyWake + CedWakeStep * dw, 0, CedWakeMax);
+                    cedNothing = CedNothingRow(tc.Next(22f), cedNothing);
                     if (dw != 0 || coreEnemySel >= 0)
                         CoreApplyEnemy();
                     Ui.Label(tc.Next(30f), cedEnemyWake > 0 ? "They sleep until a player enters the ring or one is hit." : "Asleep until the core is seen: they wake at once.", 9, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
@@ -526,6 +569,7 @@ namespace Arena
                             cedEnemy = CedEnemyIndexOf(es);
                             cedEnemyCount = es.Count;
                             cedEnemyWake = es.Wake / CoreWakeK;
+                            cedNothing = es.Nothing;
                         }
                         coreGrab = new Vector2(sx, sy);
                         coreOrigPiece = (int[])pieces[hit].Clone();
