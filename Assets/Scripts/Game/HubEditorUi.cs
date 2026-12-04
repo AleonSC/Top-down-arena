@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's HUNT HUB tab: the six hub floor plans, used by Boss Hunts and runs off the grid (`Layouts`, 1600 x 900: walls, pillars and crates; the edge wall and its gates are drawn but fixed).
+    /// The Cell Editor's hub plans (the ARENAS tab, CellEditorArenas.cs): the six hub floor plans, used by Boss Hunts and runs off the grid (`Layouts`, 1600 x 900: walls, pillars and crates; the edge wall and its gates are drawn but fixed).
     /// Drag out walls, click crates in, drag either to move, right click to remove; SAVE writes HubLayoutEdits.txt (`HubLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code);
     /// TEST puts the plan down in your run and stands you in the hub. SHIFT WALL drags out shifting walls (ShiftingWalls.cs; a click picks one and its
     /// motion panel, ShiftWallPanel.cs, shows under the plan); COPY CODE copies the plan's line as the code keeps it (HubLayouts.Generated.cs).
@@ -13,7 +13,6 @@ namespace Arena
     {
         enum HubTool { Wall, Crate, Heavy, Shift, Erase }
 
-        static readonly string[] HubToolNames = { "WALL", "CRATE", "HEAVY CRATE", "SHIFT WALL", "ERASE" };
         const int HubSnap = 50, HubMinWall = 50;  // the floor grid (RoomTraps.Tile): wall corners on its lines, a wall at least a square thick
         const float HubCrate = 40f;
 
@@ -56,6 +55,7 @@ namespace Arena
             hubUndo.Add(HubLayoutEdits.Clone(HubData()));
             if (hubUndo.Count > 60)
                 hubUndo.RemoveAt(0);
+            hubRedo.Clear();
         }
 
         /// Put every hub working copy into the game (not the file).
@@ -147,103 +147,6 @@ namespace Arena
         }
 
         float[] HubPartPos(HubLayoutData d, int kind, int idx) => kind == 0 ? d.Boxes[idx] : kind == 1 ? d.Crates[idx] : d.Pillars[idx];
-
-        void DrawCedHub(Rect body)
-        {
-            var d = HubData();
-            var ids = new List<LayoutId>(HubLayoutEdits.Ids());
-            var row = DkStack.Cells(new Rect(body.x, body.y, body.width, 26f), ids.Count, 4f);
-            for (int i = 0; i < ids.Count; i++)
-            {
-                bool edited = HubDirty(ids[i]) || HubLayoutEdits.IsEdited(ids[i]);
-                if (DkChoice(row[i], (edited ? "* " : "") + Layouts.Get(ids[i]).Name, ids[i] == hubId, edited ? CrtStyle.Gold : (Color?)null) && ids[i] != hubId)
-                {
-                    hubId = ids[i];
-                    hubUndo.Clear();
-                    hubDragging = false;
-                    hubMoveKind = -1;
-                    hubShiftSel = -1;
-                    d = HubData();
-                }
-            }
-
-            // (the SHIFT WALL tool keeps room under the plan for the motion panel: its heading and four rows)
-            float k = hubTool == HubTool.Shift ? Mathf.Min(0.45f, (body.height - 34f - 128f) / Game.Height) : 0.45f;
-            var canvas = new Rect(body.x, body.y + 34f, Game.Width * k, Game.Height * k);
-            DrawHubCanvas(canvas, k, d);
-            bool shiftPanel = hubTool == HubTool.Shift && hubShiftSel >= 0 && hubShiftSel < d.Shifters.Length;
-            if (shiftPanel)
-                DrawHubShiftPanel(new Rect(canvas.x, canvas.yMax + 8f, canvas.width, body.yMax - canvas.yMax - 8f), d);
-
-            var tools = new Rect(canvas.xMax + 16f, body.y + 34f, body.xMax - canvas.xMax - 16f, body.height - 34f);
-            var tc = DkStack.Column(tools, 4f);
-            DkHeading(tools.x, tc.Next(20f).y, tools.width, "Tool");
-            for (int i = 0; i < HubToolNames.Length; i++)
-                if (DkChoice(tc.Next(26f), HubToolNames[i], (int)hubTool == i, CrtStyle.Gold))
-                    hubTool = (HubTool)i;
-            if (hubTool == HubTool.Shift)
-                Ui.Label(tc.Next(30f), shiftPanel ? "Its motion panel is under the plan: SLIDE, SPIN, MORPH and the beat." : "Drag out a shifting wall; click one to give it SLIDE, SPIN or MORPH (its panel shows under the plan).", 9, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
-            tc.Space(6f);
-            var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
-            bool was = GUI.enabled;
-            GUI.enabled = was && hubUndo.Count > 0;
-            if (DkKey(ur[0], "UNDO", false, 11))
-            {
-                hubWork[(int)hubId] = hubUndo[hubUndo.Count - 1];
-                hubUndo.RemoveAt(hubUndo.Count - 1);
-                d = HubData();
-            }
-            GUI.enabled = was;
-            if (DkDangerKey(ur[1], "CLEAR", false, 11))
-            {
-                HubPush();
-                d.Boxes = new float[0][];
-                d.Pillars = new float[0][];
-                d.Crates = new float[0][];
-                d.Shifters = new int[0][];
-            }
-            if (DkKey(tc.Next(26f), "REVERT", false, 11))
-            {
-                HubPush();
-                hubWork[(int)hubId] = HubLayoutEdits.Current(hubId);
-                hubNote = "Back to the last save.";
-            }
-            if (DkKey(tc.Next(26f), "BACK TO CODE", false, 11))
-            {
-                HubPush();
-                hubWork[(int)hubId] = HubLayoutEdits.Original(hubId);
-                hubNote = "The code's plan (SAVE to keep it).";
-            }
-            if (DkTintKey(tc.Next(24f), "COPY CODE", CrtStyle.Head, false, 10))
-            {
-                // (the plan as you have it now, as its line in HubLayouts.Generated.cs: paste it to Claude to put in the game verbatim)
-                GUIUtility.systemCopyBuffer = HubLayoutEdits.Line(d);
-                hubNote = "Copied " + Layouts.Get(hubId).Name + "'s code line to the clipboard: paste it to Claude to put in the game as is.";
-            }
-            bool dirty = hubTested;
-            foreach (var id in ids)
-                dirty |= HubDirty(id);
-            var sv = DkStack.Cells(tc.Next(30f), 2, 4f);
-            if (DkTintKey(sv[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
-                HubSave();
-            LayoutFolderKey(sv[1]);
-            if (DkTintKey(tc.Next(30f), "TEST LAYOUT", CrtStyle.Head, false, 12))
-            {
-                HubApplyAll();
-                string why = game.DevTestHub(hubId);
-                if (why.Length > 0)
-                    hubNote = why;
-                else
-                    cellEditorOpen = false;
-            }
-            tc.Space(4f);
-            var info = tc.Rest();
-            Ui.Label(info, d.Boxes.Length + d.Pillars.Length + " walls, " + d.Crates.Length + " crates" + (d.Shifters.Length > 0 ? ", " + d.Shifters.Length + " shifting walls" : "") + "\n" + hubNote,
-                10, hubNote.Length > 0 ? CrtStyle.Head : CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
-            if (!shiftPanel)
-                Ui.Label(new Rect(body.x, canvas.yMax + 6f, canvas.width, 32f),
-                Layouts.Get(hubId).Blurb + "  Everything snaps to the 50 px floor grid; walls are a square thick or more. The grey edge wall and its gates are fixed.", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
-        }
 
         void DrawHubCanvas(Rect cv, float k, HubLayoutData d)
         {

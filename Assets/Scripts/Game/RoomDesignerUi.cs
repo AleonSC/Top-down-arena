@@ -495,8 +495,7 @@ namespace Arena
 
         void DrawRdRight(Rect col, RoomDesign room)
         {
-            var act2 = new Rect(col.x, col.yMax - 30f, col.width, 30f);
-            var act1 = new Rect(col.x, act2.y - 28f, col.width, 24f);
+            var act1 = new Rect(col.x, col.yMax - 58f, col.width, 58f);  // (the action bar, CellEditorShell.cs)
             float y = col.y;
             if (room != null)
             {
@@ -609,30 +608,20 @@ namespace Arena
             if (rdNote.Length > 0)
                 Ui.Label(new Rect(col.x, y, col.width, act1.y - y - 4f), rdNote, 9, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
 
-            var a1 = DkStack.Cells(act1, 2, 4f);
-            bool en = GUI.enabled;
-            GUI.enabled = en && rdUndo.Count > 0;
-            if (DkKey(a1[0], "UNDO", false, 10) && rdUndo.Count > 0)
+            DrawCedActionBar(act1, rdUndo.Count > 0, () =>
             {
                 RoomDesigns.Parse(rdUndo[rdUndo.Count - 1]);
                 rdUndo.RemoveAt(rdUndo.Count - 1);
-            }
-            GUI.enabled = en;
-            if (DkKey(a1[1], "REVERT", false, 10))
+            }, false, null, "TEST", room != null, () => RdTest(room), "SAVE", RdDirty, RdSave, new List<CedItem>
             {
-                RdPush();
-                RoomDesigns.Parse(rdSaved);
-                rdNote = "Back to the last save.";
-            }
-            var a2 = DkStack.Cells(act2, 3, 4f);
-            bool dirty = RdDirty;
-            GUI.enabled = en && room != null;
-            if (DkTintKey(a2[0], "TEST", CrtStyle.Head, false, 13) && room != null)
-                RdTest(room);
-            GUI.enabled = en;
-            if (DkTintKey(a2[1], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
-                RdSave();
-            LayoutFolderKey(a2[2]);
+                Item("REVERT", () =>
+                {
+                    RdPush();
+                    RoomDesigns.Parse(rdSaved);
+                    rdNote = "Back to the last save.";
+                }, "to the last save"),
+                FolderItem(),
+            });
         }
 
         /// The pool of a slot: each cell's thumbnail, name, weight, chance and turn; x removes it.

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's BOSS ARENAS tab (Docs/BossArenas.md): the eleven boss arenas (`BossArenas`), each a box round the hub grown or
+    /// The Cell Editor's boss arenas (the ARENAS tab, CellEditorArenas.cs; Docs/BossArenas.md): the eleven boss arenas (`BossArenas`), each a box round the hub grown or
     /// shrunk on each side (LEFT / RIGHT / TOP / BOTTOM steppers, or drag the gold handles on the canvas's edges) and a plan drawn with
     /// the GRID CORE tab's tools (CoreEditorUi.cs: the canvas and tool keys work on the arena while this tab draws, `coreOnArena`).
     /// COPY CODE, SAVE (BossArenaEdits.txt; in the Unity editor `LayoutFold.Arenas` puts it in BossArenas.cs), TEST beams you into it.
@@ -40,6 +40,7 @@ namespace Arena
             arenaUndo.Add(BossArenaEdits.CopyOf(ArenaWork()));
             if (arenaUndo.Count > 60)
                 arenaUndo.RemoveAt(0);
+            arenaRedo.Clear();
         }
 
         void ArenaUndo()
@@ -87,130 +88,6 @@ namespace Arena
         static float ArenaGridAlpha(int at, bool vertical) => at == 0 || at == (vertical ? (int)Game.Width * 2 : (int)Game.Height * 2) ? 0.16f : 0.05f;
 
         static string MarginText(int px) => px > 0 ? "+" + px : px.ToString();
-
-        void DrawCedArenas(Rect body)
-        {
-            coreOnArena = true;  // (the canvas and tools work on the arena)
-            coreSpotK = CoreLayouts.FrameToWorld / BossArenas.FrameToWorld;  // (its squares are smaller in the world: a crate takes more of one)
-            try { DrawCedArenasIn(body); }
-            finally { coreOnArena = false; coreSpotK = 1f; }
-        }
-
-        void DrawCedArenasIn(Rect body)
-        {
-            // the eleven arenas, two rows
-            var rows = DkStack.Column(new Rect(body.x, body.y, body.width, 54f), 4f);
-            int n = BossArenas.All.Length, perRow = (n + 1) / 2;
-            for (int r = 0; r < 2; r++)
-            {
-                var row = DkStack.Cells(rows.Next(25f), perRow, 4f);
-                for (int c = 0; c < perRow; c++)
-                {
-                    int i = r * perRow + c;
-                    if (i >= n)
-                        break;
-                    bool edited = ArenaDirty(i) || BossArenaEdits.IsEdited(i);
-                    bool drawn = !BossArenas.Plain(arenaWork[i] ?? BossArenas.All[i]);
-                    string label = (edited ? "* " : "") + BossArenas.All[i].Name.ToUpperInvariant();
-                    if (DkChoice(row[c], label, i == arenaIndex, edited ? CrtStyle.Gold : drawn ? CrtStyle.Head : (Color?)null) && i != arenaIndex)
-                    {
-                        arenaIndex = i;
-                        arenaUndo.Clear();
-                        coreDragging = false;
-                        coreMoveIdx = -1;
-                        arenaDragSide = -1;
-                    }
-                }
-            }
-
-            var a = ArenaWork();
-            // (the SHIFT WALL tool keeps room under the canvas for the selected wall's motion panel, as the GRID CORE tab)
-            float panelH = CoreMotionTool ? ArenaShiftPanelH : 0f;
-            var region = new Rect(body.x, body.y + 62f, 588f, body.height - 66f - panelH);
-            var cv = DrawArenaFrame(region, a);
-            if (CoreMotionTool)
-            {
-                var pr = new Rect(region.x, region.yMax + 6f, region.width, panelH - 6f);
-                if (CoreShiftPicked())
-                    DrawCoreShiftPanel(pr);
-                else
-                    Ui.Label(new Rect(pr.x, pr.y + 4f, pr.width, 30f), coreTool == CoreTool.Floor ? "Drag out a floor over a pit; click one to give it SLIDE, SPIN or MORPH: its motion panel shows here." : "Drag out a shifting wall; click one to give it SLIDE, SPIN or MORPH: its motion panel shows here.", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
-            }
-
-            var tools = new Rect(region.xMax + 16f, body.y + 62f, body.xMax - region.xMax - 16f, body.height - 62f);
-            var tc = DkStack.Column(tools, 4f);
-            V2 size = BossArenas.Max(a) - BossArenas.Min(a);
-            DkHeading(tools.x, tc.Next(20f).y, tools.width, "Size  " + (int)size.X + " x " + (int)size.Y);
-            for (int r = 0; r < 2; r++)
-            {
-                var cells = DkStack.Cells(tc.Next(22f), 2, 6f);
-                for (int c = 0; c < 2; c++)
-                {
-                    int side = r * 2 + c;
-                    int st = CedStepRow(cells[c], new[] { "LEFT", "RIGHT", "TOP", "BOTTOM" }[side], MarginText(SideMargin(a, side)), CrtStyle.Gold);
-                    if (st != 0)
-                    {
-                        ArenaPush();
-                        SetSideMargin(a, side, SideMargin(a, side) + st * BossArenas.MarginStep);
-                    }
-                }
-            }
-            tc.Space(2f);
-            DrawCoreTools(ref tc, tools);
-            var pieces = a.Pieces;
-            var rr = DkStack.Cells(tc.Next(26f), 2, 4f);
-            if (DkKey(rr[0], "REVERT", false, 11))
-            {
-                ArenaPush();
-                arenaWork[arenaIndex] = BossArenaEdits.CopyOf(BossArenas.All[arenaIndex]);
-                arenaNote = "Back to the last save.";
-            }
-            if (DkKey(rr[1], "BACK TO CODE", false, 10))
-            {
-                ArenaPush();
-                arenaWork[arenaIndex] = BossArenaEdits.Original(arenaIndex);
-                arenaNote = "The code's arena (SAVE to keep it).";
-            }
-            if (DkTintKey(tc.Next(24f), "COPY CODE", CrtStyle.Head, false, 10))
-            {
-                // (the arena as you have it now, as its exact code entry: paste it to Claude to put in the game verbatim)
-                GUIUtility.systemCopyBuffer = LayoutFold.ArenaCopyText(a);
-                arenaNote = "Copied the " + a.Name + " arena's code (" + pieces.Length + " pieces) to the clipboard: paste it to Claude to put in the game as is.";
-            }
-            bool dirty = arenaTested;
-            for (int i = 0; i < arenaWork.Length; i++)
-                dirty |= ArenaDirty(i);
-            var sr = DkStack.Cells(tc.Next(30f), 3, 4f);
-            if (DkTintKey(sr[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
-                ArenaSave();
-            LayoutFolderKey(sr[2]);
-            if (DkTintKey(sr[1], "TEST", CrtStyle.Head, false, 13))
-            {
-                ArenaApplyAll();
-                string why = game.DevTestBossArena(arenaIndex);
-                if (why.Length > 0)
-                    arenaNote = why;
-                else
-                    cellEditorOpen = false;
-            }
-            tc.Space(4f);
-            var info = tc.Rest();
-            float y = info.y;
-            string what = BossArenas.Plain(a) ? "plain: fought in the hub as ever" : CoreCounts(pieces);
-            Ui.Label(new Rect(info.x, y, info.width, 28f), what, 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
-            y += 30f;
-            foreach (var p in BossArenas.Problems(a, pieces))
-            {
-                Ui.Label(new Rect(info.x, y, info.width, 16f), "! " + p, 10, CrtStyle.Danger, TextAnchor.UpperLeft, false, true);
-                y += 16f;
-            }
-            if (arenaNote.Length > 0)
-                Ui.Label(new Rect(info.x, y + 4f, info.width, 40f), arenaNote, 10, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
-            Ui.Label(new Rect(cv.x, cv.yMax + 4f, cv.width, 14f), "Drag a gold handle to grow or shrink a side (50 px a square, up to 800 out, 200 in).", 9, CrtStyle.Muted, TextAnchor.UpperLeft);
-        }
-
-        /// The room the SHIFT WALL tool keeps under the arena's canvas for the motion panel (its heading and four rows).
-        const float ArenaShiftPanelH = 24f + 4f * 24f + 8f;
 
         static int SideMargin(BossArena a, int side) => side == 0 ? a.Left : side == 1 ? a.Right : side == 2 ? a.Top : a.Bottom;
 

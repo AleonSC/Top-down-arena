@@ -5,15 +5,13 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's GRID CORE tab: the ten floor plans of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
+    /// The Cell Editor's core plans (the ARENAS tab, CellEditorArenas.cs): the ten floor plans of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
     /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes; since Dec 3 also the Cell
     /// Editor's other things (chests, pits, spike plates, slow fields, turrets, lasers: `CoreLayouts.Chest` ...) and COPY CODE;
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
         enum CoreTool { Wall, Pillar, Crate, Heavy, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Floor, Enemy, Erase }
-
-        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "CHEST", "PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "FLOOR", "ENEMY", "ERASE" };
 
         /// The LASER tool's motions on the core (as the Cell Editor's `CedLaserMoves`, a sweep's reach in the core's units: 100 a square).
         static readonly int[][] CoreLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -97,17 +95,20 @@ namespace Arena
                 coreWork[coreIndex] = pieces;
         }
 
-        bool CoreCanUndo => coreOnArena ? arenaUndo.Count > 0 : coreUndo.Count > 0;
-
-        void CoreUndo()
+        /// UNDO on the core plan (ARENAS tab: CellEditorArenas.cs keeps REDO).
+        void CoreUndoStep()
         {
-            if (coreOnArena)
-            {
-                ArenaUndo();
-                return;
-            }
             coreWork[coreIndex] = coreUndo[coreUndo.Count - 1];
             coreUndo.RemoveAt(coreUndo.Count - 1);
+        }
+
+        /// An undo step for the core plan (whatever the canvas draws): REDO forgets what was undone.
+        void CoreMark()
+        {
+            coreUndo.Add(CoreLayoutEdits.CopyOf(CorePiecesOfCore()));
+            if (coreUndo.Count > 60)
+                coreUndo.RemoveAt(0);
+            coreRedo.Clear();
         }
 
         bool CoreDirty(int i) => coreWork[i] != null && CoreLayoutEdits.Line("", coreWork[i]) != CoreLayoutEdits.Line("", CoreLayouts.All[i].Pieces);
@@ -119,9 +120,7 @@ namespace Arena
                 ArenaPush();
                 return;
             }
-            coreUndo.Add(CoreLayoutEdits.CopyOf(CorePieces()));
-            if (coreUndo.Count > 60)
-                coreUndo.RemoveAt(0);
+            CoreMark();
         }
 
         void CoreApplyAll()
@@ -295,127 +294,6 @@ namespace Arena
             int w = Mathf.Max(min, (int)Mathf.Abs(a.x - b.x)), h = Mathf.Max(min, (int)Mathf.Abs(a.y - b.y));
             int x = (int)Mathf.Min(Mathf.Min(a.x, b.x), area.xMax - w), y = (int)Mathf.Min(Mathf.Min(a.y, b.y), area.yMax - h);
             return new[] { 0, x, y, w, h };
-        }
-
-        void DrawCedCore(Rect body)
-        {
-            var layout = CoreLayouts.All[coreIndex];
-            var pieces = CorePieces();
-
-            // the ten plans, two rows of five
-            var rows = DkStack.Column(new Rect(body.x, body.y, body.width, 54f), 4f);
-            for (int r = 0; r < 2; r++)
-            {
-                var row = DkStack.Cells(rows.Next(25f), 5, 4f);
-                for (int c = 0; c < 5; c++)
-                {
-                    int i = r * 5 + c;
-                    bool edited = CoreDirty(i) || CoreLayoutEdits.IsEdited(i);
-                    if (DkChoice(row[c], (edited ? "* " : "") + CoreLayouts.All[i].Name, i == coreIndex, edited ? CrtStyle.Gold : (Color?)null) && i != coreIndex)
-                    {
-                        coreIndex = i;
-                        coreUndo.Clear();
-                        coreDragging = false;
-                        coreMoveIdx = -1;
-                        layout = CoreLayouts.All[i];
-                        pieces = CorePieces();
-                    }
-                }
-            }
-
-            const float k = 0.245f;
-            var cv = new Rect(body.x, body.y + 62f, CoreLayouts.W * k, CoreLayouts.H * k);
-            DrawCoreCanvas(cv, k, CoreEditArea(layout), pieces, CoreGridAlpha, (At, Spot) =>
-            {
-                // keep-clear: the door lanes and the gate's floor
-                foreach (var d in CoreLayoutEdits.DoorLanes())
-                    Ui.Fill(At(d[0], d[1], d[2] - d[0], d[3] - d[1]), CrtStyle.Head.WithAlpha(0.10f));
-                Ui.Dot(At(CoreLayouts.W / 2f - CoreLayouts.GateClear, CoreLayouts.H / 2f - CoreLayouts.GateClear, CoreLayouts.GateClear * 2f, CoreLayouts.GateClear * 2f), CrtStyle.Gold.WithAlpha(0.10f));
-            });
-            if (CoreMotionTool && CoreShiftPicked())
-                DrawCoreShiftPanel(new Rect(cv.x, cv.yMax + 10f, cv.width, body.yMax - cv.yMax - 10f));
-
-            var tools = new Rect(cv.xMax + 16f, body.y + 62f, body.xMax - cv.xMax - 16f, body.height - 62f);
-            var tc = DkStack.Column(tools, 4f);
-            DrawCoreTools(ref tc, tools);
-            var rr = DkStack.Cells(tc.Next(26f), 2, 4f);
-            if (DkKey(rr[0], "REVERT", false, 11))
-            {
-                CorePush();
-                coreWork[coreIndex] = CoreLayoutEdits.CopyOf(layout.Pieces);
-                coreNote = "Back to the last save.";
-            }
-            if (DkKey(rr[1], "BACK TO CODE", false, 10))
-            {
-                CorePush();
-                coreWork[coreIndex] = CoreLayoutEdits.Original(coreIndex);
-                coreNote = "The code's plan (SAVE to keep it).";
-            }
-            if (DkTintKey(tc.Next(24f), "COPY CODE", CrtStyle.Head, false, 10))
-            {
-                // (the plan as you have it now, as its exact code entry: paste it to Claude to put in the game verbatim)
-                GUIUtility.systemCopyBuffer = LayoutFold.CoreCopyText(layout, pieces);
-                coreNote = "Copied " + layout.Name + "'s code (" + pieces.Length + " pieces) to the clipboard: paste it to Claude to put in the game as is.";
-            }
-            bool dirty = coreTested;
-            for (int i = 0; i < coreWork.Length; i++)
-                dirty |= CoreDirty(i);
-            var sr = DkStack.Cells(tc.Next(30f), 3, 4f);
-            if (DkTintKey(sr[0], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
-                CoreSave();
-            LayoutFolderKey(sr[2]);
-            if (DkTintKey(sr[1], "TEST", CrtStyle.Head, false, 13))
-            {
-                CoreApplyAll();
-                string why = game.DevTestCore((CoreLayoutId)coreIndex);
-                if (why.Length > 0)
-                    coreNote = why;
-                else
-                    cellEditorOpen = false;
-            }
-            tc.Space(4f);
-            var info = tc.Rest();
-            var problems = CoreLayoutEdits.Problems(layout, pieces);
-            float y = info.y;
-            Ui.Label(new Rect(info.x, y, info.width, 28f), CoreCounts(pieces), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
-            y += 30f;
-            foreach (var p in problems)
-            {
-                Ui.Label(new Rect(info.x, y, info.width, 16f), "! " + p, 10, CrtStyle.Danger, TextAnchor.UpperLeft, false, true);
-                y += 16f;
-            }
-            if (coreNote.Length > 0)
-                Ui.Label(new Rect(info.x, y + 4f, info.width, 40f), coreNote, 10, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
-        }
-
-        /// The tool keys, the chosen tool's settings, UNDO and CLEAR (the GRID CORE and BOSS ARENAS tabs).
-        void DrawCoreTools(ref DkStack tc, Rect tools)
-        {
-            DkHeading(tools.x, tc.Next(20f).y, tools.width, "Tool");
-            int rowsOfTools = (CoreToolNames.Length + 2) / 3;
-            var tcols = DkStack.Cells(tc.Next(28f * rowsOfTools - 4f), 3, 4f);
-            for (int i = 0; i < CoreToolNames.Length; i++)
-            {
-                var cell = tcols[i % 3];
-                if (DkTintKey(new Rect(cell.x, cell.y + (i / 3) * 28f, cell.width, 24f), CoreToolNames[i], CrtStyle.Gold, (int)coreTool == i, 10))
-                {
-                    coreTool = (CoreTool)i;
-                    coreDragging = false;
-                }
-            }
-            DrawCoreToolOptions(ref tc);
-            tc.Space(4f);
-            var ur = DkStack.Cells(tc.Next(26f), 2, 4f);
-            bool was = GUI.enabled;
-            GUI.enabled = was && CoreCanUndo;
-            if (DkKey(ur[0], "UNDO", false, 11))
-                CoreUndo();
-            GUI.enabled = was;
-            if (DkDangerKey(ur[1], "CLEAR", false, 11))
-            {
-                CorePush();
-                CoreSetPieces(new int[0][]);
-            }
         }
 
         bool CoreShiftPicked()
