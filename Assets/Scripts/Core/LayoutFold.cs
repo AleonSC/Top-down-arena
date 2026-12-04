@@ -137,6 +137,13 @@ namespace Arena
                     calls.Add(Call("Shift", v));
                 more.Append(",\n                Shifters = ").Append(NewArray(calls));
             }
+            if (Field(f, 14).Length > 0)
+            {
+                var calls = new List<string>();
+                foreach (var v in Items(f[14]))
+                    calls.Add(Call("Floor", v));
+                more.Append(",\n                Floors = ").Append(NewArray(calls));
+            }
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
                 + "                Walls = " + Points(f[1], "W") + ",\n"
                 + "                Sleepers = " + Points(f[2], "P") + ",\n"

@@ -305,6 +305,13 @@ namespace Arena
                 l.SetTraps = CedRemove(l.SetTraps, st);
                 return true;
             }
+            int fl = CedShow(CedLayer.Pits) ? CedFloorAt(l, x, y) : -1;
+            if (fl >= 0)
+            {
+                CedPush();
+                l.Floors = CedRemove(l.Floors, fl);
+                return true;
+            }
             int pt = CedShow(CedLayer.Pits) ? CedPitAt(l, x, y) : -1;
             if (pt >= 0)
             {
@@ -419,6 +426,15 @@ namespace Arena
         {
             for (int i = (l.Shifters ?? new int[0][]).Length - 1; i >= 0; i--)
                 if (ShiftHit(l.Shifters[i], x, y))
+                    return i;
+            return -1;
+        }
+
+        /// The newest moving floor under a cell-local point (its pose now or its base box), or -1.
+        static int CedFloorAt(CellLayout l, float x, float y)
+        {
+            for (int i = (l.Floors ?? new int[0][]).Length - 1; i >= 0; i--)
+                if (FloorRows.RowOk(l.Floors[i]) && ShiftHit(FloorRows.Motion(l.Floors[i]), x, y))
                     return i;
             return -1;
         }
@@ -604,7 +620,7 @@ namespace Arena
             DrawCedCanvas(cell, l, problems);
 
             float y = DrawCedTools(right) + 6f;
-            bool shiftSel = cedSelKind == CedThing.Shifter;  // (a shifting wall's motion panel takes THIS LAYOUT's box too)
+            bool shiftSel = cedSelKind == CedThing.Shifter || cedSelKind == CedThing.Floor;  // (a shifting wall's or moving floor's motion panel takes THIS LAYOUT's box too)
             var insp = new Rect(right.x, y, right.width, shiftSel ? 229f : cedWholeOn ? 90f : 112f);  // (a whole room: shorter, for THIS ROOM's middle chests)
             DrawCedInspector(insp, l);
             var lay = new Rect(right.x, insp.yMax + 6f, right.width, 111f);  // (a built-in cell: its ROLL row, RoomDesigns.NoRoll)
@@ -736,6 +752,10 @@ namespace Arena
             if (showWalls)  // (shifting walls, playing their motion: ShiftWallPanel.cs)
                 for (int i = 0; i < l.Shifters.Length; i++)
                     DrawShiftOnCanvas(Screen, l.Shifters[i], cedSelKind == CedThing.Shifter && cedSelIdx == i, 1f);
+            if (showPits)  // (moving floors over the pits, playing their motion: a hologram tint and its kind's edge)
+                for (int i = 0; i < (l.Floors ?? new int[0][]).Length; i++)
+                    if (FloorRows.RowOk(l.Floors[i]))
+                        DrawShiftOnCanvas(Screen, FloorRows.Motion(l.Floors[i]), cedSelKind == CedThing.Floor && cedSelIdx == i, 1f, FloorRows.KindOf(l.Floors[i]));
             foreach (var cb in CedFrameCells())
             {
                 int mid = CedMiddleOf(l, cb[3]), ox = cb[0], oy = cb[1];
@@ -845,20 +865,35 @@ namespace Arena
                 int corner = e.button == 0 && CedSelWall >= 0 && showWalls ? CedCornerAt(l.Walls[CedSelWall], lx, ly) : -1;
                 int chAt = showChests ? CedChestAt(l, lx, ly) : -1, spAt = showEnemies ? CedSpawnAt(l, lx, ly) : -1;
                 int setAt = showTraps ? CedSetAt(l, lx, ly) : -1, pitAt = showPits ? CedPitAt(l, lx, ly) : -1, wallAt = showWalls ? CedWallAt(l, lx, ly) : -1;
-                int shAt = showWalls ? CedShiftAt(l, lx, ly) : -1;
+                int shAt = showWalls ? CedShiftAt(l, lx, ly) : -1, flAt = showPits ? CedFloorAt(l, lx, ly) : -1;
                 bool onHandle = e.button == 0 && showWalls && cedSelKind == CedThing.Shifter && cedSelIdx < l.Shifters.Length && l.Shifters[cedSelIdx][ShiftingWalls.SlideDir] != 0
                     && new Vector2(ShiftHandle(l.Shifters[cedSelIdx]).X - lx, ShiftHandle(l.Shifters[cedSelIdx]).Y - ly).magnitude < 12f;
-                if (onHandle)
+                int[] selFloor = cedSelKind == CedThing.Floor && cedSelIdx < (l.Floors ?? new int[0][]).Length ? FloorRows.Motion(l.Floors[cedSelIdx]) : null;
+                bool onFloorHandle = e.button == 0 && showPits && selFloor != null && selFloor[ShiftingWalls.SlideDir] != 0
+                    && new Vector2(ShiftHandle(selFloor).X - lx, ShiftHandle(selFloor).Y - ly).magnitude < 12f;
+                if (onHandle || onFloorHandle)
                 {
                     CedPush();  // the slide's end handle: dragging it sets the track's reach
                     cedShiftMove = cedSelIdx;
                     cedShiftHandle = true;
+                    cedShiftFloor = onFloorHandle;
+                }
+                else if (e.button == 0 && (cedTool == CellTool.Pit || select) && flAt >= 0 && corner < 0)
+                {
+                    CedPush();  // grab a moving floor: it follows the mouse by 25s
+                    cedShiftMove = flAt;
+                    cedShiftHandle = false;
+                    cedShiftFloor = true;
+                    CedSelect(CedThing.Floor, flAt);
+                    cedSetGrab = new Vector2(lx, ly);
+                    cedSetOrig = new Vector2(l.Floors[flAt][FloorRows.At], l.Floors[flAt][FloorRows.At + 1]);
                 }
                 else if (e.button == 0 && ((cedTool == CellTool.Wall && !e.shift) || select) && shAt >= 0 && corner < 0)
                 {
                     CedPush();  // grab a shifting wall: it follows the mouse by 25s
                     cedShiftMove = shAt;
                     cedShiftHandle = false;
+                    cedShiftFloor = false;
                     CedSelect(CedThing.Shifter, shAt);
                     cedSetGrab = new Vector2(lx, ly);
                     cedSetOrig = new Vector2(l.Shifters[shAt][0], l.Shifters[shAt][1]);
@@ -971,21 +1006,24 @@ namespace Arena
             }
             else if (cedShiftMove >= 0 && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
             {
-                if (cedShiftMove < l.Shifters.Length)
+                var rows = cedShiftFloor ? l.Floors ?? new int[0][] : l.Shifters;
+                if (cedShiftMove < rows.Length)
                 {
-                    var sw = l.Shifters[cedShiftMove];
+                    int o = cedShiftFloor ? FloorRows.At : 0;  // (a floor's row starts with its kind)
+                    var sw = rows[cedShiftMove];
                     if (cedShiftHandle)
-                        sw[ShiftingWalls.SlideDist] = ShiftDragDist(sw, lx, ly, CellSnap, C);
+                        sw[o + ShiftingWalls.SlideDist] = ShiftDragDist(cedShiftFloor ? FloorRows.Motion(sw) : sw, lx, ly, CellSnap, C);
                     else
                     {
-                        sw[0] = Mathf.Clamp((int)cedSetOrig.x + Mathf.RoundToInt((lx - cedSetGrab.x) / CellSnap) * CellSnap, 0, C - sw[2]);
-                        sw[1] = Mathf.Clamp((int)cedSetOrig.y + Mathf.RoundToInt((ly - cedSetGrab.y) / CellSnap) * CellSnap, 0, C - sw[3]);
+                        sw[o] = Mathf.Clamp((int)cedSetOrig.x + Mathf.RoundToInt((lx - cedSetGrab.x) / CellSnap) * CellSnap, 0, C - sw[o + 2]);
+                        sw[o + 1] = Mathf.Clamp((int)cedSetOrig.y + Mathf.RoundToInt((ly - cedSetGrab.y) / CellSnap) * CellSnap, 0, C - sw[o + 3]);
                     }
                 }
                 if (e.type == EventType.MouseUp)
                 {
                     cedShiftMove = -1;
                     cedShiftHandle = false;
+                    cedShiftFloor = false;
                 }
                 e.Use();
             }
@@ -1089,7 +1127,9 @@ namespace Arena
                     cedPlating = false;
                     CedPush();
                     var pl = CedPlateOf(cedTool, cedPlateFrom, cedPlateTo);
-                    if (cedTool == CellTool.Pit)
+                    if (cedTool == CellTool.Pit && cedFloorDraw)
+                        CedAddThing(l, CedThing.Floor, FloorRows.Row(pl[1], pl[2], pl[3], pl[4]));  // (a moving floor: a still PLATFORM until a switch goes on)
+                    else if (cedTool == CellTool.Pit)
                         CedAddThing(l, CedThing.Pit, new[] { pl[1], pl[2], pl[3], pl[4] });
                     else
                         CedAddThing(l, CedThing.SetTrap, pl);
