@@ -69,8 +69,9 @@ no Unity in the cloud container: check changes with the tools below.
 - They play-test in Unity and send **screenshots**. Analyses give concrete numbers and a short list of proposed fixes,
   then ask which to do.
 - They want things to look **polished** ("make it really nice"), with live previews over names.
-- For visual choices, offer options to choose from as **`Tools/Preview` renders of the real draw code** (`shot.sh`, sent
-  with `SendUserFile`), not hand-built HTML mockups: those use browser effects (blur, glow, fonts, free layout) that
+- For visual choices, offer options to choose from as **`Tools/Preview` renders of the real draw code** (`shot.sh`),
+  shown on an **artifact pick page**: one card per option with its PNG (uploaded with `asset: true`), a comment composer
+  and a pick-with-note (rule below); also send the PNGs with `SendUserFile`. Not hand-built HTML mockups: those use browser effects (blur, glow, fonts, free layout) that
   `Ui.cs`/`DevKit.cs` can't reproduce, so the result in Unity looks different. Use an HTML mockup only for layout
   ideas with no existing widget, and say that it's approximate.
 - **Every artifact with options** (mockups, render galleries, plans) by default lets the owner **comment** on it
