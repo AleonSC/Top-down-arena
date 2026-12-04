@@ -10,7 +10,7 @@ namespace Arena
     public partial class ArenaApp
     {
         /// The mode screen's pages (the old lobby tabs of each mode).
-        static bool IsModeTab(int tab) => tab == 4 || tab == QuickTab || tab == SurvivalTab || tab == CampaignTab || tab == TrainingTab;
+        static bool IsModeTab(int tab) => tab == 4 || tab == QuickTab || tab == SurvivalTab || tab == CampaignTab || tab == TrainingTab || tab == CellEdTab;
 
         /// The page the session's mode opens on.
         int ModeTabNow()
@@ -19,6 +19,7 @@ namespace Arena
             if (session.SurvivalMode) return SurvivalTab;
             if (session.QuickMode) return QuickTab;
             if (session.TrainingMode) return TrainingTab;
+            if (session.PlayMode == GameMode.CellEditor) return CellEdTab;
             return CampaignTab;
         }
 
@@ -46,6 +47,7 @@ namespace Arena
                 case GameMode.Hunt: return HuntColor;
                 case GameMode.Survival: return SurvivalColor;
                 case GameMode.Training: return TrainColor;
+                case GameMode.CellEditor: return CellEdColor;
                 default: return CampaignColor;
             }
         }
@@ -133,6 +135,8 @@ namespace Arena
                 DrawCampaignTab(page, t);  // CampaignUi.cs
             else if (lobbyTab == SurvivalTab && session.SurvivalMode)
                 DrawSurvivalTab(page, t);  // SurvivalUi.cs
+            else if (lobbyTab == CellEdTab && session.PlayMode == GameMode.CellEditor)
+                DrawCellEdTab(page, t);  // CellEditorModeUi.cs
             LobbyGlowBox(page);
 
         }

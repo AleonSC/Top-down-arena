@@ -66,6 +66,11 @@ namespace Arena
                 TickDrill(dt);  // a Training drill: no waves, each player's beacons (DrillGame.cs)
                 return;
             }
+            if (CellEdOn)
+            {
+                TickCellEd(dt);  // the between-waves state, held for good, on the map of every room (CellEditorMode.cs)
+                return;
+            }
             if (HangoutOn)
             {
                 TickHangout(dt);  // the between-waves state, held for good (HangoutGame.cs)

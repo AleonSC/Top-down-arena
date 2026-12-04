@@ -141,7 +141,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 608;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 609;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -1450,7 +1450,7 @@ namespace Arena
             if (!IsHost || Game.InRun || mode == GameMode.None || mode == GameMode.Hangout)  // (the Hangout is hidden: HangoutGame.cs opens it, the carousel never picks it)
                 return;
             Mode = mode;
-            if (Game.Profile != null && Resume == null && QuickDefault)
+            if (Game.Profile != null && Resume == null && QuickDefault && mode != GameMode.CellEditor)  // (a dev mode is never the next lobby's)
             {
                 Game.Profile.LastMode = ModeDef.For(mode).Key;
                 Game.Profile.Save();

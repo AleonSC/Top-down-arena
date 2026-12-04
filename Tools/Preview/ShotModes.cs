@@ -306,6 +306,7 @@ static partial class Shot {
       }
       if (Environment.GetEnvironmentVariable("SURVLOBBY") != null) { host.Mode = GameMode.Survival; set("lobbyTab", 9); if (Environment.GetEnvironmentVariable("SURVLOBBY") == "2") { var sp2 = new Profile { TutorialDone = true }; sp2.SurvivalEnded("Knight Tank", 512f, 3); sp2.SurvivalEnded("Elementalist DPS", 845f, 4); sp2.SurvivalEnded("Knight Tank", 301f, 2); host.Game.ProfileOverride = sp2; } }  // SURVLOBBY=1: the lobby's Survival mode and tab (SurvivalUi.cs); 2: with some records
       if (Environment.GetEnvironmentVariable("LOBBYTAB") != null) { set("lobbyTab", int.Parse(Environment.GetEnvironmentVariable("LOBBYTAB"))); host.Modifiers = RunMod.GlassCannon | RunMod.Frenzy | RunMod.Lucky | RunMod.Hunted | RunMod.SecondWind; }
+      if (Environment.GetEnvironmentVariable("CELLEDLOBBY") != null) { host.Mode = GameMode.CellEditor; set("lobbyTab", 14); }  // CELLEDLOBBY=1: the Cell Editor mode's Game Mode page (CellEditorModeUi.cs)
       // TRAINING=1: the lobby's Training mode and its page (TrainingUi.cs); TRAINING=2: with drill 1 built and a gold on it.
       if (Environment.GetEnvironmentVariable("TRAINING") != null) { host.Mode = GameMode.Training; set("lobbyTab", 13); if (Environment.GetEnvironmentVariable("TRAINING") == "2") { Training.Drills[0].Built = true; var tp = new Profile { TutorialDone = true }; tp.DrillDone("move", 13.4f); host.Game.ProfileOverride = tp; } }
       // MODEBLINK=<s>: that long into the CRT blink back to the lobby from the Game Mode screen (LOBBYTAB=8 for its page; ModeBlink.cs).

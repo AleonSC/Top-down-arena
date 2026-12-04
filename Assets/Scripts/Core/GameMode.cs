@@ -1,8 +1,8 @@
 namespace Arena
 {
-    /// The game modes (the lobby carousel: LobbyUi.ModeCarousel, Training after Survival; the Hangout is hidden, opened from its own key). The lobby holds the one picked
+    /// The game modes (the lobby carousel: LobbyUi.ModeCarousel, Training after Survival, then the Cell Editor in dev builds; the Hangout is hidden, opened from its own key). The lobby holds the one picked
     /// (Session.Mode, sent as one byte); a run works its own out from what the start set up (Game.Mode).
-    public enum GameMode : byte { Quick, Campaign, Hunt, Survival, Hangout, Training, None }
+    public enum GameMode : byte { Quick, Campaign, Hunt, Survival, Hangout, Training, None, CellEditor }
 
     /// What a mode allows: one row per mode, so a rule that differs between modes is read here instead of being
     /// spelled out as a chain of mode checks wherever it's needed. A new mode adds an enum value and a row.
@@ -35,9 +35,17 @@ namespace Arena
             new ModeDef { Mode = GameMode.Hangout, Key = "hangout", Name = "Hangout", Blurb = "Your real loadout, always between waves", Extras = false, Records = false },
             // Training: drills started from its page (Training.cs), never a run from the lobby's START.
             new ModeDef { Mode = GameMode.Training, Key = "training", Name = "Training", Blurb = "Short drills, one mechanic each", Extras = false, Records = false },
+            // Cell Editor (dev builds only): every room on one floor, held between waves (CellEditorMode.cs); never saved or recorded.
+            new ModeDef { Mode = GameMode.CellEditor, Key = "celleditor", Name = "Cell Editor", Blurb = "Every room shape and layout on one floor", Records = false },
         };
 
-        public static ModeDef For(GameMode m) => (int)m < all.Length ? all[(int)m] : all[(int)GameMode.Campaign];
+        public static ModeDef For(GameMode m)
+        {
+            foreach (var d in all)
+                if (d.Mode == m)
+                    return d;
+            return all[(int)GameMode.Campaign];
+        }
 
         /// The mode a profile key names ("" and unknown keys: Quick Play, a new player's default).
         public static GameMode FromKey(string key)
@@ -52,7 +60,7 @@ namespace Arena
     public partial class Game
     {
         /// This match's mode, from what the start set up (Hunt, SurvivalOn, Quick; none of them: the Campaign).
-        public GameMode Mode => DrillOn ? GameMode.Training : HangoutOn ? GameMode.Hangout : Hunt != null ? GameMode.Hunt : SurvivalOn ? GameMode.Survival
+        public GameMode Mode => CellEdOn ? GameMode.CellEditor : DrillOn ? GameMode.Training : HangoutOn ? GameMode.Hangout : Hunt != null ? GameMode.Hunt : SurvivalOn ? GameMode.Survival
             : Quick ? GameMode.Quick : GameMode.Campaign;
 
         /// What this run's mode allows (ModeDef).

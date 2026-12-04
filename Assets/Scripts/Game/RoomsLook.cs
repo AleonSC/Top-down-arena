@@ -170,6 +170,8 @@ namespace Arena
                         DrawNodeMark(game.Nodes[i], Expansion.NodeClaimed(game.Expanded, game.Nodes[i]), game.NodeSpot(i), i);
             if (game.ArenaKind == ArenaLayout.Expanding)
             {
+                if (game.CellEdOn)
+                    DrawCellEdPlane(lo, hi);  // the Cell Editor mode: one flat floor under every room (CellEditorModeUi.cs)
                 // The Expanding map isn't a full box: the grid runs inside each room only.
                 for (int ai = 0; ai < wd.Areas.Length; ai++)  // (the Pressure grid, FloorGridLook.cs)
                 {

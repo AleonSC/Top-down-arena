@@ -330,7 +330,7 @@ namespace Arena
                 if (p != null && !string.IsNullOrEmpty(p.Name))
                     Add(p.Name, WikiKind.Path, string.IsNullOrEmpty(p.Kind) ? "Path" : p.Kind + " path", p.Blurb + (p.Rules != null && p.Rules.Length > 0 ? "\n" + string.Join(" · ", p.Rules) : ""));
             foreach (GameMode gm in Enum.GetValues(typeof(GameMode)))
-                if (gm != GameMode.None && gm != GameMode.Hangout)
+                if (gm != GameMode.None && gm != GameMode.Hangout && gm != GameMode.CellEditor)
                 {
                     var d = ModeDef.For(gm);
                     Add(d.Name, WikiKind.Mode, "Game mode", d.Blurb);
