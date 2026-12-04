@@ -192,19 +192,35 @@ static partial class Program
         Check(g.CoreLayout != first && cg.CoreLayout == g.CoreLayout && g.ExpansionWorld.Core == g.CoreLayout,
             "a new pick (" + CoreLayouts.Name(g.CoreLayout) + ") is never the last one, reaches the client and builds into the core");
 
-        // As the plan's crates go down the host puts its chests (once a map); no sleepers (retired, Docs/CleanSlate.md).
+        // As the plan's crates go down the host puts its chests (once a map) and its enemy pieces, asleep (owner Dec 4: the Core Editor's ENEMY,
+        // an ASLEEP one with its radius in the world).
         {
+            var role = CoreLayouts.EnemyPiece(SetSpawn.RoleAt(FactionRole.Guard, 500, 300, 2));
+            var asleepP = CoreLayouts.EnemyPiece(new SetSpawn(EnemyType.TaserGuard, 1900, 900, 3).WithWake(400));
+            bool pieceBack = CoreLayouts.EnemyOf(role, out var rs) && rs.Basic && rs.Role == FactionRole.Guard && rs.Count == 2 && rs.Wake == 0
+                && CoreLayouts.EnemyOf(asleepP, out var ts) && !ts.Basic && ts.Type == EnemyType.TaserGuard && ts.Count == 3 && ts.Wake == 400 && ts.X == 1900
+                && asleepP[3] >= CoreLayouts.EnemyCode0 && !CoreLayouts.EnemyOf(new[] { CoreLayouts.Enemy, 1, 1, CoreLayouts.EnemyCode0 + 7, 1, 0 }, out _);
+            var line = CoreLayoutEdits.Line("Test", new[] { role, asleepP });
+            Check(pieceBack && line.Contains(string.Join(",", asleepP)), "a core enemy piece keeps its kind (a faction role, or an enemy by a stable name code), count and ASLEEP radius, and saves");
+
             int pi = (int)g.CoreLayout;
             var keepP = CoreLayoutEdits.CopyOf(CoreLayouts.All[pi].Pieces);
-            CoreLayoutEdits.Set(pi, new List<int[]>(keepP) { new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 } }.ToArray());
+            CoreLayoutEdits.Set(pi, new List<int[]>(keepP) { new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 }, role, asleepP }.ToArray());
             g.Diff.Set(DiffKnob.ArenaExpanding, 1f);  // (a Grid run: ExpandingOn)
             var extras = typeof(Game).GetMethod("PlaceCoreExtras", flags);
-            int dormant0 = g.Enemies.Values.Count(e => e.Dormant), chests0 = g.Nodes.Count(n => n.Kind == NodeKind.Chest);
+            var before = new HashSet<int>(g.Enemies.Keys);
+            int chests0 = g.Nodes.Count(n => n.Kind == NodeKind.Chest);
             extras.Invoke(g, new object[] { g.CoreLayout });
+            var mine = g.Enemies.Values.Where(e => !before.Contains(e.Id)).ToList();
             extras.Invoke(g, new object[] { g.CoreLayout });
-            int dormant = g.Enemies.Values.Count(e => e.Dormant) - dormant0, chests = g.Nodes.Count(n => n.Kind == NodeKind.Chest) - chests0;
+            int chests = g.Nodes.Count(n => n.Kind == NodeKind.Chest) - chests0;
             CoreLayoutEdits.Set(pi, keepP);
-            Check(dormant == 0 && chests == 1, "the core plan's chest stands once a map as its crates go down, and nothing sleeps (" + dormant + " asleep, " + chests + " chest)");
+            var sleepers = mine.Where(e => e.WakeReach > 0f).ToList();
+            float want = 400f * CoreLayouts.FrameToWorld;
+            Check(chests == 1 && mine.Count == 5 && mine.All(e => e.Dormant) && sleepers.Count == 3 && sleepers.All(e => e.Type == EnemyType.TaserGuard && Math.Abs(e.WakeReach - want) < 1f)
+                && mine.Count(e => e.WakeReach <= 0f && e.Type == g.FactionRoleType(FactionRole.Guard)) == 2,
+                "the core plan's chest stands once a map as its crates go down; its enemy pieces sleep there, the ASLEEP one with its radius ("
+                + chests + " chest, " + mine.Count + " enemies, " + sleepers.Count + " asleep, reach " + (sleepers.Count > 0 ? sleepers[0].WakeReach : 0f) + " / " + want + ")");
         }
     }
 

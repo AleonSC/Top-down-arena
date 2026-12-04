@@ -76,6 +76,37 @@ namespace Arena
                         e.Dormant = false;
         }
 
+        /// Host: a core plan's or boss arena's enemy pieces (`CoreLayouts.Enemy`), asleep round their spots like a cell's ENEMY spots;
+        /// an ASLEEP one's radius goes from the frame's units into the world through `at`.
+        void PlantPlanEnemies(IEnumerable<int[]> pieces, Func<float, float, V2> at, int salt, string where)
+        {
+            var roll = new DetRandom(expandSeed * 41 + Wave * 7 + salt);
+            int groups = 0;
+            foreach (var p in pieces)
+            {
+                if (!CoreLayouts.EnemyOf(p, out var s))
+                    continue;
+                var mid = at(s.X, s.Y);
+                float reach = s.Wake > 0 ? at(s.X + s.Wake, s.Y).DistanceTo(mid) : 0f;
+                int n = Math.Max(1, s.Count);
+                groups++;
+                for (int k = 0; k < n; k++)
+                {
+                    var e = SpawnEnemyAt(s.Basic ? FactionRoleType(s.Role) : s.Type, DormantGroups.Spot(mid, k, n), 0f, 0);
+                    e.Dormant = true;
+                    e.Facing = (float)(roll.Float() * MathX.Tau);
+                    if (reach > 0f)
+                    {
+                        e.WakeReach = reach;
+                        e.WakeGroup = nextWakeGroup + groups;
+                    }
+                }
+            }
+            nextWakeGroup += groups;
+            if (groups > 0)
+                DoLog(groups + " placed enemy group(s) in " + where);
+        }
+
         int nextWakeGroup;  // host: the last placed spawn's group number (Enemy.WakeGroup)
 
         /// Host: every dormant enemy in the room at `at` wakes (the room seen, or one of them hit); one set asleep (`Enemy.WakeReach`) sleeps on.
