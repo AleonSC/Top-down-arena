@@ -340,9 +340,9 @@ namespace Arena
             foreach (ChallengeKind c in Enum.GetValues(typeof(ChallengeKind)))
                 if (c != ChallengeKind.None)
                     Add(Challenges.Name(c), WikiKind.Challenge, "Challenge room", Challenges.Goal(c, 1));
-            foreach (LayoutId l in Enum.GetValues(typeof(LayoutId)))
+            for (int l = 0; l < Layouts.Count; l++)
             {
-                var d = Layouts.Get(l);
+                var d = Layouts.Get((LayoutId)l);
                 if (d != null && !string.IsNullOrEmpty(d.Name))
                     Add(d.Name, WikiKind.Layout, "Arena layout", d.Blurb);
             }

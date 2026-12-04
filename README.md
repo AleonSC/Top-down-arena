@@ -1852,14 +1852,9 @@ design notes: [`Docs/ArenaLayouts.md`](Docs/ArenaLayouts.md).
   and 13, two waves each), because the walls and gates make the crowd easier to read. Boss waves are unchanged. The number is
   `LayoutEnemyMult` in `Balance.cs`.
 
-| Layout | Edges | What it is |
-|---|---|---|
-| **Pillar Ring** | Centre gates | Eight one-square pillars round an open middle (gaps about 125 px), crate pairs in the corners |
-| **Twin Lanes** | Sides only | Two long walls with a 100 px door in each: a middle corridor and two outer strips. You can only wrap left and right |
-| **Cross** | Twin gates | A pinwheel of four walls (each arm half a square off the middle line): four rooms round a 200 x 100 px hub, a crate pair in each |
-| **Islands** | Open | Crate clusters (a heavy 2 x 2 block in the middle); the layout wears away as crates break |
-| **Funnels** | Open | Two walls near the sides with two 150 px gates each, a 2 x 2 block in the middle; enemies only come in from the left and right |
-| **Bunker** | Centre gates | A 400 x 300 fort with a 100 px door on each side and a hold point (ring) inside |
+The hub ships with one bare plan, **Default** (no walls or crates, open edges): every run off the grid uses it while there is no
+other plan. The six old Hunt hub plans (Pillar Ring, Twin Lanes, Cross, Islands, Funnels, Bunker) are retired to `Retired/HubLayouts.txt`
+(Docs/CleanSlate.md); build the hub again in the Cell Editor's ARENAS tab (HUNT HUB: Default).
 
 Every plan sits on the 50 px floor grid: walls one square thick with their edges on grid lines, the edge wall half a square,
 crates one to a square on its middle, gates between lines (the Cell Editor's ARENAS tab snaps a hub plan to it).

@@ -168,8 +168,9 @@ static partial class Program
             Check(rs.Count == 2 && rs.All(b => Math.Abs((b.Pos - from).X - want) < 2f), "the Twin Rifle's rounds start at its muzzles, held out past your edge");
             var keepLayout = g.Layout;
             LayoutId wallLayout = LayoutId.Open; Solid wall = default(Solid);
-            foreach (LayoutId id in Enum.GetValues(typeof(LayoutId)))
+            for (int li = 0; li < Layouts.Count; li++)
             {
+                var id = (LayoutId)li;
                 if (id == LayoutId.Open) continue;
                 var d = Layouts.Get(id);
                 if (d == null) continue;

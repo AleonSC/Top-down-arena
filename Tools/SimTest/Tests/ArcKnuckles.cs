@@ -281,7 +281,7 @@ static partial class Program
         Check(me.KnuckleStance == 0 && me.KnuckleMove == 0, "the key swaps back to Brawl, at the Pull Punch");
 
         // A thrown enemy stops at a wall: carried at throw speed, a frame at a time, it never crosses to the far side.
-        g.DevSetLayout(LayoutId.Cross);
+        g.DevSetLayout(HubCross);
         Solid wall = default(Solid);
         bool found = false;
         foreach (var so in g.ActiveLayout.Solids)

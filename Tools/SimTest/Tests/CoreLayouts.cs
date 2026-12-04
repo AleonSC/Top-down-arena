@@ -104,7 +104,7 @@ static partial class Program
         Check(w1.Core == CoreLayouts.IdOf("Reactor") && plain.Core == CoreLayoutId.None && w1.Cover.Length == solids && w2.Cover.Length == solids
               && w1.Cover.Where((c, i) => c.Pos.DistanceTo(w2.Cover[i].Pos) > 0.01f).Count() == 0,
             "the core's cover is its layout's " + solids + " walls and pillars, none of the random cover (" + plain.Cover.Length + " without)");
-        var lay = w1.With(LayoutId.Cross);
+        var lay = w1.With(HubCross);
         Check(lay.Crates.Length == CoreLayouts.Crates(CoreLayouts.IdOf("Reactor")).Length && lay.Crates.Length > 0 && lay.Solids.Length == w1.Cover.Length + w1.Walls().Count()
               && lay.Name.StartsWith("Reactor"), "in the hub the core's plan takes the place of the boss cycle's: its crates, none of the plan's walls (" + lay.Crates.Length + " crates)");
         var notGrid = Expansion.Build(new List<ExpansionRoom>(), null, null, null, CoreLayouts.IdOf("Reactor"));
@@ -202,11 +202,14 @@ static partial class Program
             BareSlate(() => Check(CoreLayouts.Pick(rng0, ref used0, CoreLayoutId.None) == CoreLayoutId.None
                 && Expansion.Build(Expansion.GridCore(), Expansion.GridCoreCuts(), null, null, CoreLayoutId.None).Cover.Length == 0,
                 "with no plans a run's core has none (None) and is bare floor"));
+            var bunker = Layouts.Get(HubBunker);  // (a retired hub plan with walls, loaded before BareSlate takes them out)
+            var bareCore = Expansion.Build(Expansion.GridCore(), Expansion.GridCoreCuts(), null, null, CoreLayoutId.None);
+            var bunkerLay = bareCore.With(HubBunker);
             BareSlate(() =>
             {
-                var bare = Expansion.Build(Expansion.GridCore(), Expansion.GridCoreCuts(), null, null, CoreLayoutId.None);
-                var hubPlan = Layouts.Get(LayoutId.Bunker);
-                var bareLay = bare.With(LayoutId.Bunker);
+                var bare = bareCore;
+                var hubPlan = bunker;
+                var bareLay = bunkerLay;
                 Check(bare.GridCore && bareLay.Solids.Length == bare.Cover.Length + bare.Walls().Count() && bareLay.Crates.Length == 0 && !bareLay.HasHold
                     && hubPlan.Solids.Any(x => !x.Edge) && !Expansion.Build(new List<ExpansionRoom>()).GridCore,
                     "a bare core (no plans) keeps the boss cycle's hub plan out of the Grid run: no plan walls or crates");

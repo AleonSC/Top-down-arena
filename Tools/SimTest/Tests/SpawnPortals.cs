@@ -76,8 +76,9 @@ static partial class Program
 
         // A portal never opens clipping into a wall, pillar or the arena edge, on every floor plan.
         int clipped = 0, opened = 0;
-        foreach (LayoutId lid in Enum.GetValues(typeof(LayoutId)))
+        for (int li = 0; li < Layouts.Count; li++)
         {
+            var lid = (LayoutId)li;
             g.DevSetLayout(lid);
             var lay = g.ActiveLayout;
             for (int k = 0; k < 20; k++)

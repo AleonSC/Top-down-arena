@@ -6,7 +6,7 @@ using Arena;
 
 // The retired layouts as test data (Docs/CleanSlate.md): the game ships with no cell layouts and bare core plans, so the suites that
 // test how layouts work (rooms, traps, sets, the Cell Editor's lines and folding) load the retired ones from Retired/ first.
-// `BareSlate` runs a check on the game as it ships (no cells, bare core).
+// `BareSlate` runs a check on the game as it ships (no cells, bare core, only the Default hub).
 static partial class Program
 {
     static CellLayout[] retiredCells;
@@ -45,6 +45,25 @@ static partial class Program
         }
         CoreLayouts.All = core.ToArray();  // (the ten old plans, in their old order: Colonnade 0 ... Pinball 9)
         retiredCore = Array.ConvertAll(CoreLayouts.All, c => c.Pieces);
+        Layouts.ClearAdded();
+        foreach (var raw in File.ReadAllLines(Path.Combine(dir, "HubLayouts.txt")))
+            HubLayoutEdits.AddRetired(raw);  // (the six old Hunt hub plans, after Default: Pillar Ring 2 ... Bunker 7)
+    }
+
+    // The retired Hunt hub plans by name (loaded by LoadRetired).
+    static LayoutId HubPillarRing => Layouts.IdOf("Pillar Ring");
+    static LayoutId HubTwinLanes => Layouts.IdOf("Twin Lanes");
+    static LayoutId HubCross => Layouts.IdOf("Cross");
+    static LayoutId HubIslands => Layouts.IdOf("Islands");
+    static LayoutId HubFunnels => Layouts.IdOf("Funnels");
+    static LayoutId HubBunker => Layouts.IdOf("Bunker");
+
+    /// Runs `check` with only the Default hub (the game as it ships: no Hunt hub plans).
+    static void BareHubs(Action check)
+    {
+        Layouts.ClearAdded();
+        try { check(); }
+        finally { foreach (var raw in File.ReadAllLines(Path.Combine(RetiredDir(), "HubLayouts.txt"))) HubLayoutEdits.AddRetired(raw); }
     }
 
     /// Runs `check` with one cell in the roll, a bare one with a placed group of three (the faction's basic enemy) in its middle, so every
@@ -91,7 +110,7 @@ static partial class Program
             CellLayouts.All = new CellLayout[0];
             CoreLayouts.All = new CoreLayout[0];
             CellLayouts.ForgetTurned();
-            check();
+            BareHubs(check);
         }
         finally
         {
@@ -140,6 +159,11 @@ static partial class Program
             var g = host.Game; var cg = client.Game;
             Action noPicks = () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; } };
             Run(s, dt, 20f, () => g.State == MatchState.Fighting && g.Wave == 6, noPicks);
+            g.LayoutsOn = true;  // (the test runner turns floor plans off: Program.cs)
+            typeof(Game).GetMethod("PickLayout", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, null);
+            Run(s, dt, 0.5f, null, noPicks);
+            Check(g.Layout == LayoutId.Default && cg.Layout == LayoutId.Default && g.ActiveLayout != null && g.ActiveLayout.Solids.All(x => x.Edge || !Layouts.Get(LayoutId.Default).Solids.Contains(x)),
+                "with no Hunt hub plans a regular wave's plan is the bare Default hub, on both machines (" + g.Layout + ")");
             foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true; }
             Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
             g.Players[g.MyId].Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono);
