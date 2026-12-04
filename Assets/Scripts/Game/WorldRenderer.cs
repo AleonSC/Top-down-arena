@@ -34,16 +34,22 @@ namespace Arena
             GL.PushMatrix();
             GL.LoadPixelMatrix();
             Gl.Begin();
-            bool world = game.Running && session.Screen == AppScreen.Game;  // (Practice runs behind the lobby, drawn in its window: HangoutUi.cs)
-            drawScale = world ? scale * WorldToUi : scale;
-            if (world)
-                DrawWorld();
-            else if (LobbyCrtLeaving)
-                DrawCrtLeaveBackdrop(Time.time);  // squashed with the screen, the lobby's then the menu's (LobbyCrtLeave.cs)
-            else
-                DrawMenuBackground(Time.time);
-            Gl.End();
-            GL.PopMatrix();
+            try
+            {
+                bool world = game.Running && session.Screen == AppScreen.Game;  // (Practice runs behind the lobby, drawn in its window: HangoutUi.cs)
+                drawScale = world ? scale * WorldToUi : scale;
+                if (world)
+                    DrawWorld();
+                else if (LobbyCrtLeaving)
+                    DrawCrtLeaveBackdrop(Time.time);  // squashed with the screen, the lobby's then the menu's (LobbyCrtLeave.cs)
+                else
+                    DrawMenuBackground(Time.time);
+            }
+            finally  // an error mid-draw must still pop, or every frame's push piles up into Unity's "Matrix stack full depth reached"
+            {
+                Gl.End();
+                GL.PopMatrix();
+            }
         }
 
         void DrawWorld()
@@ -993,6 +999,7 @@ namespace Arena
                 return false;  // (uiGlBlocked: the lobby sliding away, whose live models wait; LaunchIntro.cs)
             Gl.InGui = true;  // (GL immediate mode in OnGUI: GlBatch.cs)
             Gl.Use(glMaterial);
+            uiGlOpen++;
             GL.PushMatrix();
             GL.LoadPixelMatrix();
             Gl.Begin();
@@ -1019,7 +1026,31 @@ namespace Arena
         {
             Gl.End();
             Gl.InGui = false;
+            if (uiGlOpen > 0)
+                uiGlOpen--;
             GL.PopMatrix();
+            ResetUiGl();
+        }
+
+        /// BeginUiGls not yet closed by EndUiGl.
+        int uiGlOpen;
+
+        /// At the start of OnGUI: close a model draw an error left open (thrown between BeginUiGl and EndUiGl). Its
+        /// GL.PushMatrix would otherwise stay, one more each frame, until Unity's "Matrix stack full depth reached".
+        void RecoverUiGl()
+        {
+            if (uiGlOpen == 0)
+                return;
+            Diag.Warn("a model draw was left open by an error (screen " + session.Screen + "): closed");
+            Gl.End();
+            Gl.InGui = false;
+            for (; uiGlOpen > 0; uiGlOpen--)
+                GL.PopMatrix();
+            ResetUiGl();
+        }
+
+        void ResetUiGl()
+        {
             glZoom = 1f;
             glAlpha = 1f;
             glShift = V2.Zero;
