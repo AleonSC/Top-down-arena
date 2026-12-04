@@ -148,192 +148,20 @@ namespace Arena
         static int[] Floor(params int[] row) => row;                                                                            // moving floors (`CellLayout.Floors`, MovingFloors.cs)
         static int[] Shift(params int[] row) => row;                                                                            // shifting walls (`CellLayout.Shifters`, ShiftingWalls.cs)
 
+        // The cell layouts (owner Dec 4, Docs/CleanSlate.md: the 22 built-in ones are retired to Retired/CellLayouts.txt; every cell is
+        // made again in the Cell Editor, whose SAVE folds it in here). With none, a grid room is bare floor inside its walls.
         public static CellLayout[] All =  // (the Cell Editor adds your cells at the end: `Add`)
         {
-            new CellLayout { Name = "Open Plaza",
-                Walls = new[] { W(50, 50, 50, 50), W(500, 500, 50, 50) },
-                Sleepers = new[] { P(130, 130), P(470, 470) },
-                Traps = new[] { T(300, 150, 0), T(300, 450, 0), T(160, 300, 0), T(440, 300, 0) },
-                Loot = new[] { P(470, 130) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(130, 130), P(470, 470), P(60, 540) }, Traps = new[] { T(300, 150, 0), T(300, 450, 0), T(160, 300, 0), T(440, 300, 0), T(60, 400, 0) }, Loot = new[] { P(470, 130) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(130, 130), P(470, 470) }, Traps = new[] { T(300, 150, 0), T(300, 450, 0), T(160, 300, 0), T(440, 300, 0) }, Loot = new[] { P(470, 130), P(60, 400) }, Chests = new[] { Ch(ChestKind.Gold, 60, 540) } } } },
-            new CellLayout { Name = "Four Pillars",
-                Walls = new[] { W(150, 150, 50, 50), W(400, 150, 50, 50), W(150, 400, 50, 50), W(400, 400, 50, 50) },
-                Sleepers = new[] { P(120, 120), P(480, 480) },
-                Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(300, 200, 0), T(300, 400, 0) },
-                Loot = new[] { P(480, 120) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(120, 120), P(480, 480), P(60, 470) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(300, 200, 0), T(300, 400, 0), T(140, 300, 0) }, Loot = new[] { P(480, 120) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(120, 120), P(480, 480) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(300, 200, 0), T(300, 400, 0) }, Loot = new[] { P(480, 120), P(60, 500) }, Chests = new[] { Ch(ChestKind.Gold, 150, 270) } } } },
-            new CellLayout { Name = "Vault",
-                Walls = new[] { W(200, 200, 200, 50), W(200, 350, 200, 50) },
-                Sleepers = new[] { P(120, 120), P(480, 120) },
-                Traps = new[] { T(100, 300, 1), T(500, 300, 1), T(300, 130, 0), T(300, 470, 0) },
-                Loot = new[] { P(480, 490) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(120, 120), P(480, 120), P(60, 540) }, Traps = new[] { T(100, 300, 1), T(500, 300, 1), T(300, 130, 0), T(300, 470, 0), T(160, 430, 1) }, Loot = new[] { P(480, 490) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(120, 120), P(480, 120) }, Traps = new[] { T(100, 300, 1), T(500, 300, 1), T(300, 130, 0), T(300, 470, 0) }, Loot = new[] { P(480, 490), P(170, 390) }, Chests = new[] { Ch(ChestKind.Gold, 110, 490) } } } },
-            new CellLayout { Name = "Side Alcoves",
-                Walls = new[] { W(150, 150, 300, 50), W(150, 400, 300, 50) },
-                Sleepers = new[] { P(110, 300), P(490, 300) },
-                Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(200, 300, 0), T(400, 300, 0) },
-                Loot = new[] { P(490, 490) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(110, 300), P(490, 300), P(60, 60) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(200, 300, 0), T(400, 300, 0), T(60, 540, 0) }, Loot = new[] { P(490, 490) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(110, 300), P(490, 300) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(200, 300, 0), T(400, 300, 0) }, Loot = new[] { P(490, 490), P(60, 540) }, Chests = new[] { Ch(ChestKind.Gold, 150, 60) } } } },
-            new CellLayout { Name = "Corner Nooks",
-                Walls = new[] { W(50, 50, 100, 50), W(50, 50, 50, 100), W(450, 50, 100, 50), W(500, 50, 50, 100), W(50, 500, 100, 50), W(50, 450, 50, 100), W(450, 500, 100, 50), W(500, 450, 50, 100) },
-                Sleepers = new[] { P(145, 145), P(455, 455) },
-                Traps = new[] { T(300, 150, 0), T(300, 450, 0), T(150, 300, 0), T(450, 300, 0), T(300, 60, 1) },
-                Loot = new[] { P(475, 125), P(125, 475) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(145, 145), P(455, 455), P(210, 390) }, Traps = new[] { T(300, 150, 0), T(300, 450, 0), T(150, 300, 0), T(450, 300, 0), T(300, 60, 1), T(390, 210, 0) }, Loot = new[] { P(475, 125), P(125, 475) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(145, 145), P(455, 455) }, Traps = new[] { T(300, 150, 0), T(300, 450, 0), T(150, 300, 0), T(450, 300, 0), T(300, 60, 1) }, Loot = new[] { P(475, 125), P(125, 475), P(390, 210) }, Chests = new[] { Ch(ChestKind.Gold, 120, 390) } } } },
-            new CellLayout { Name = "Crossfire",
-                Walls = new[] { W(150, 150, 250, 50), W(200, 400, 250, 50) },
-                Sleepers = new[] { P(120, 120), P(120, 480) },
-                Traps = new[] { T(540, 100, 1), T(540, 500, 1), T(225, 275, 0), T(225, 325, 0) },
-                Loot = new[] { P(500, 120) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(120, 120), P(120, 480), P(440, 320) }, Traps = new[] { T(540, 100, 1), T(540, 500, 1), T(225, 275, 0), T(225, 325, 0), T(340, 490, 1) }, Loot = new[] { P(500, 120) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(120, 120), P(120, 480) }, Traps = new[] { T(540, 100, 1), T(540, 500, 1), T(225, 275, 0), T(225, 325, 0) }, Loot = new[] { P(500, 120), P(490, 310) }, Chests = new[] { Ch(ChestKind.Gold, 350, 500) } } } },
-            new CellLayout { Name = "Maze Lite",
-                Walls = new[] { W(100, 100, 200, 50), W(300, 100, 50, 150), W(300, 350, 50, 150), W(300, 450, 200, 50), W(100, 250, 50, 100), W(450, 250, 50, 100) },
-                Sleepers = new[] { P(110, 70), P(480, 535) },
-                Traps = new[] { T(60, 300, 1), T(540, 300, 1), T(210, 300, 0), T(400, 300, 0) },
-                Loot = new[] { P(520, 80) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(110, 70), P(480, 535), P(130, 540) }, Traps = new[] { T(60, 300, 1), T(540, 300, 1), T(210, 300, 0), T(400, 300, 0), T(260, 450, 1) }, Loot = new[] { P(520, 80) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(110, 70), P(480, 535) }, Traps = new[] { T(60, 300, 1), T(540, 300, 1), T(210, 300, 0), T(400, 300, 0) }, Loot = new[] { P(520, 80), P(130, 540) }, Chests = new[] { Ch(ChestKind.Gold, 400, 160) } } } },
-            new CellLayout { Name = "Pillar Field",
-                Walls = new[] { W(100, 100, 50, 50), W(250, 100, 50, 50), W(400, 100, 50, 50), W(100, 250, 50, 50), W(400, 250, 50, 50), W(100, 400, 50, 50), W(250, 400, 50, 50), W(400, 400, 50, 50) },
-                Sleepers = new[] { P(200, 200), P(355, 355), P(200, 400) },
-                Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(60, 300, 1), T(210, 330, 0), T(380, 330, 0) },
-                Loot = new[] { P(400, 200) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(200, 200), P(355, 355), P(200, 400), P(540, 510) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(60, 300, 1), T(210, 330, 0), T(380, 330, 0), T(60, 60, 1) }, Loot = new[] { P(400, 200) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(200, 200), P(355, 355), P(200, 400) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(60, 300, 1), T(210, 330, 0), T(380, 330, 0) }, Loot = new[] { P(400, 200), P(540, 510) }, Chests = new[] { Ch(ChestKind.Gold, 540, 200) } } } },
-            new CellLayout { Name = "Bunker",
-                Walls = new[] { W(150, 150, 300, 50), W(150, 400, 300, 50), W(150, 200, 50, 50), W(150, 350, 50, 50), W(400, 200, 50, 50), W(400, 350, 50, 50) },
-                Sleepers = new[] { P(120, 120), P(480, 120), P(120, 480) },
-                Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(75, 300, 0), T(525, 300, 0) },
-                Loot = new[] { P(520, 520) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(120, 120), P(480, 120), P(120, 480), P(210, 300) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(75, 300, 0), T(525, 300, 0), T(390, 290, 1) }, Loot = new[] { P(520, 520) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(120, 120), P(480, 120), P(120, 480) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(75, 300, 0), T(525, 300, 0) }, Loot = new[] { P(520, 520), P(480, 410) }, Chests = new[] { Ch(ChestKind.Gold, 410, 540) } } } },
-            new CellLayout { Name = "Barricades",
-                Walls = new[] { W(50, 100, 350, 50), W(200, 200, 350, 50), W(50, 400, 350, 50) },
-                Sleepers = new[] { P(120, 330), P(480, 480) },
-                Traps = new[] { T(60, 60, 1), T(540, 540, 1), T(430, 330, 0), T(150, 325, 0) },
-                Loot = new[] { P(500, 310) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(120, 330), P(480, 480), P(430, 60) }, Traps = new[] { T(60, 60, 1), T(540, 540, 1), T(430, 330, 0), T(150, 325, 0), T(200, 540, 0) }, Loot = new[] { P(500, 310) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(120, 330), P(480, 480) }, Traps = new[] { T(60, 60, 1), T(540, 540, 1), T(430, 330, 0), T(150, 325, 0) }, Loot = new[] { P(500, 310), P(200, 540) }, Chests = new[] { Ch(ChestKind.Gold, 450, 110) } } } },
-            new CellLayout { Name = "Diagonal Cross",
-                Walls = new[] { W(150, 150, 50, 50), W(400, 150, 50, 50), W(150, 400, 50, 50), W(400, 400, 50, 50), W(200, 200, 50, 50), W(350, 200, 50, 50), W(200, 350, 50, 50), W(350, 350, 50, 50) },
-                Sleepers = new[] { P(300, 120), P(300, 480), P(120, 300), P(480, 300) },
-                Traps = new[] { T(125, 300, 0), T(475, 300, 0), T(300, 125, 0), T(300, 475, 0) },
-                Loot = new[] { P(175, 230) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(300, 120), P(300, 480), P(120, 300), P(480, 300), P(60, 540) }, Traps = new[] { T(125, 300, 0), T(475, 300, 0), T(300, 125, 0), T(300, 475, 0), T(540, 60, 0) }, Loot = new[] { P(175, 230) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(300, 120), P(300, 480), P(120, 300), P(480, 300) }, Traps = new[] { T(125, 300, 0), T(475, 300, 0), T(300, 125, 0), T(300, 475, 0) }, Loot = new[] { P(175, 230), P(540, 60) }, Chests = new[] { Ch(ChestKind.Gold, 60, 540) } } } },
-            new CellLayout { Name = "Fortress Corners",
-                Walls = new[] { W(50, 50, 150, 50), W(50, 50, 50, 150), W(400, 50, 150, 50), W(500, 50, 50, 150), W(50, 500, 150, 50), W(50, 400, 50, 150), W(400, 500, 150, 50), W(500, 400, 50, 150), W(250, 200, 100, 50), W(250, 350, 100, 50) },
-                Sleepers = new[] { P(140, 140), P(460, 460) },
-                Traps = new[] { T(300, 130, 0), T(300, 470, 0), T(130, 300, 0), T(470, 300, 0) },
-                Loot = new[] { P(480, 135), P(135, 465) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(140, 140), P(460, 460), P(400, 210) }, Traps = new[] { T(300, 130, 0), T(300, 470, 0), T(130, 300, 0), T(470, 300, 0), T(210, 380, 1) }, Loot = new[] { P(480, 135), P(135, 465) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(140, 140), P(460, 460) }, Traps = new[] { T(300, 130, 0), T(300, 470, 0), T(130, 300, 0), T(470, 300, 0) }, Loot = new[] { P(480, 135), P(135, 465), P(210, 380) }, Chests = new[] { Ch(ChestKind.Gold, 400, 190) } } } },
-            new CellLayout { Name = "Corner Closets",
-                Walls = new[] { W(150, 0, 50, 200), W(0, 150, 50, 50), W(400, 400, 50, 200), W(550, 400, 50, 50) },  // (each closet's wall flush with the door beside it, Rooms.DoorW)
-                Sleepers = new[] { P(124, 124), P(476, 476) },
-                Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(200, 325, 0), T(400, 275, 0) },
-                Loot = new[] { P(500, 110), P(110, 500) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(124, 124), P(476, 476), P(270, 200) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(200, 325, 0), T(400, 275, 0), T(330, 400, 0) }, Loot = new[] { P(500, 110), P(110, 500) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(124, 124), P(476, 476) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(200, 325, 0), T(400, 275, 0) }, Loot = new[] { P(500, 110), P(110, 500), P(250, 180) }, Chests = new[] { Ch(ChestKind.Gold, 100, 250) } } } },
-            new CellLayout { Name = "Vault Room",
-                Walls = new[] { W(150, 150, 300, 50), W(150, 400, 300, 50), W(150, 200, 50, 50), W(150, 350, 50, 50), W(400, 200, 50, 50), W(400, 350, 50, 50) },
-                Sleepers = new[] { P(100, 100), P(500, 500) },
-                Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(90, 300, 0), T(510, 300, 0) },
-                Loot = new[] { P(500, 100), P(100, 500) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(100, 100), P(500, 500), P(210, 300) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(90, 300, 0), T(510, 300, 0), T(390, 290, 1) }, Loot = new[] { P(500, 100), P(100, 500) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(100, 100), P(500, 500) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(90, 300, 0), T(510, 300, 0) }, Loot = new[] { P(500, 100), P(100, 500), P(210, 120) }, Chests = new[] { Ch(ChestKind.Gold, 210, 300) } } } },
-            new CellLayout { Name = "Barracks",
-                Walls = new[] { W(0, 150, 250, 50), W(350, 150, 250, 50) },  // (flush with the side doors, Rooms.DoorW)
-                Sleepers = new[] { P(130, 100), P(470, 100) },
-                Traps = new[] { T(60, 400, 1), T(540, 400, 1), T(300, 420, 0), T(200, 320, 0) },
-                Loot = new[] { P(500, 500), P(100, 500) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(130, 100), P(470, 100), P(300, 160) }, Traps = new[] { T(60, 400, 1), T(540, 400, 1), T(300, 420, 0), T(200, 320, 0), T(410, 290, 0) }, Loot = new[] { P(500, 500), P(100, 500) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(130, 100), P(470, 100) }, Traps = new[] { T(60, 400, 1), T(540, 400, 1), T(300, 420, 0), T(200, 320, 0) }, Loot = new[] { P(500, 500), P(100, 500), P(300, 120) }, Chests = new[] { Ch(ChestKind.Gold, 500, 250) } } } },
-            new CellLayout { Name = "Corner Vaults",
-                Walls = new[] { W(150, 0, 50, 200), W(0, 150, 50, 50), W(400, 0, 50, 200), W(550, 150, 50, 50), W(150, 400, 50, 200), W(0, 400, 50, 50), W(400, 400, 50, 200), W(550, 400, 50, 50) },  // (each vault's wall flush with the door beside it, Rooms.DoorW)
-                Sleepers = new[] { P(124, 124), P(476, 476) },
-                Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(150, 300, 0), T(450, 300, 0) },
-                Loot = new[] { P(476, 124), P(124, 476) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(124, 124), P(476, 476), P(280, 210) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(150, 300, 0), T(450, 300, 0), T(280, 390, 0) }, Loot = new[] { P(476, 124), P(124, 476) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(124, 124), P(476, 476) }, Traps = new[] { T(300, 60, 1), T(300, 540, 1), T(150, 300, 0), T(450, 300, 0) }, Loot = new[] { P(476, 124), P(124, 476), P(250, 420) }, Chests = new[] { Ch(ChestKind.Gold, 270, 180) } } } },
-            new CellLayout { Name = "Hall & Alcoves",
-                Walls = new[] { W(0, 150, 250, 50), W(350, 150, 250, 50), W(0, 400, 250, 50), W(350, 400, 250, 50) },
-                Sleepers = new[] { P(130, 90), P(470, 90) },
-                Traps = new[] { T(60, 300, 1), T(540, 300, 1), T(200, 300, 0), T(400, 300, 0) },
-                Loot = new[] { P(130, 510), P(470, 510) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(130, 90), P(470, 90), P(300, 150) }, Traps = new[] { T(60, 300, 1), T(540, 300, 1), T(200, 300, 0), T(400, 300, 0), T(300, 450, 1) }, Loot = new[] { P(130, 510), P(470, 510) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(130, 90), P(470, 90) }, Traps = new[] { T(60, 300, 1), T(540, 300, 1), T(200, 300, 0), T(400, 300, 0) }, Loot = new[] { P(130, 510), P(470, 510), P(300, 480) }, Chests = new[] { Ch(ChestKind.Gold, 300, 110) } } } },
-            new CellLayout { Name = "Safe Room",
-                Walls = new[] { W(150, 150, 300, 50), W(150, 150, 50, 300), W(400, 150, 50, 300), W(150, 400, 100, 50), W(350, 400, 100, 50) },
-                Sleepers = new[] { P(100, 100), P(500, 500) },
-                Traps = new[] { T(300, 60, 1), T(60, 300, 1), T(300, 520, 0), T(540, 300, 1) },
-                Loot = new[] { P(500, 100), P(100, 500) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Combat, Sleepers = new[] { P(100, 100), P(500, 500), P(300, 390) }, Traps = new[] { T(300, 60, 1), T(60, 300, 1), T(300, 520, 0), T(540, 300, 1), T(110, 210, 1) }, Loot = new[] { P(500, 100), P(100, 500) } },
-                    new CellSet { Tag = SetTag.Loot, Sleepers = new[] { P(100, 100), P(500, 500) }, Traps = new[] { T(300, 60, 1), T(60, 300, 1), T(300, 520, 0), T(540, 300, 1) }, Loot = new[] { P(500, 100), P(100, 500), P(120, 210) }, Chests = new[] { Ch(ChestKind.Gold, 300, 410) } } } },
-            // Mystery door tier layouts (owner Dec 3): I open with cover and extra loot, III tight with pits, lasers and more sleepers.
-            new CellLayout { Name = "Supply Cache",
-                Walls = new[] { W(100, 100, 100, 50), W(100, 150, 50, 50), W(400, 450, 100, 50), W(450, 400, 50, 50), W(450, 100, 50, 50), W(100, 450, 50, 50) },
-                Sleepers = new[] { P(200, 420), P(420, 200) },
-                Traps = new[] { T(300, 150, 0) },
-                Loot = new[] { P(160, 250), P(440, 350), P(520, 200) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Tier1, Sleepers = new[] { P(200, 420), P(420, 200) }, Traps = new[] { T(300, 150, 0) }, Loot = new[] { P(160, 250), P(440, 350), P(520, 200) } } } },
-            new CellLayout { Name = "Garden Court",
-                Walls = new[] { W(50, 50, 100, 100), W(450, 50, 100, 100), W(50, 450, 100, 100), W(450, 450, 100, 100), W(250, 150, 100, 50), W(250, 400, 100, 50) },
-                Sleepers = new[] { P(170, 300), P(430, 300) },
-                Traps = new[] { T(300, 100, 0), T(300, 500, 0) },
-                Loot = new[] { P(200, 200), P(400, 400), P(400, 200) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Tier1, Sleepers = new[] { P(170, 300), P(430, 300) }, Traps = new[] { T(300, 100, 0), T(300, 500, 0) }, Loot = new[] { P(200, 200), P(400, 400), P(400, 200) } } } },
-            new CellLayout { Name = "Kill Box",
-                Walls = new[] { W(150, 250, 50, 100), W(400, 250, 50, 100) },
-                Sleepers = new[] { P(460, 130), P(130, 460), P(300, 170), P(300, 430) },
-                Traps = new[] { T(300, 520, 0) },
-                Loot = new[] { P(520, 300), P(80, 300) },
-                Pits = new[] { W(50, 50, 150, 150), W(400, 400, 150, 150) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Tier3, Sleepers = new[] { P(460, 130), P(130, 460), P(300, 170), P(300, 430) }, Traps = new[] { T(300, 520, 0) }, Loot = new[] { P(520, 300), P(80, 300) },
-                    SetTraps = new[] { Laser(220, 300, 380, 300, 0, 2, 1), Spike(250, 450, 100, 50, 1) } } } },
-            new CellLayout { Name = "Lane Gauntlet",
-                Walls = new[] { W(50, 150, 150, 50), W(50, 400, 150, 50), W(400, 150, 150, 50), W(400, 400, 150, 50) },
-                Sleepers = new[] { P(125, 100), P(475, 100), P(125, 500), P(475, 500), P(300, 180) },
-                Traps = new[] { T(300, 420, 0) },
-                Loot = new[] { P(300, 480), P(300, 120) },
-                Sets = new[] {
-                    new CellSet { Tag = SetTag.Tier3, Sleepers = new[] { P(125, 100), P(475, 100), P(125, 500), P(475, 500), P(300, 180) }, Traps = new[] { T(300, 420, 0) }, Loot = new[] { P(300, 480), P(300, 120) },
-                    SetTraps = new[] { Spike(50, 250, 100, 100, 0), Spike(450, 250, 100, 100, 1), Turret(125, 125), Turret(475, 475) } } } },
         };
 
-        // Indices of the room-like layouts (the order of `All`).
-        const int CornerClosets = 12, VaultRoom = 13, Barracks = 14, CornerVaults = 15, HallAlcoves = 16, SafeRoom = 17;
+        // The room-like layouts (doorways) and the junction ones, by name: a piece's dead ends, corridors, corners and junctions take
+        // them when they're in `All` (the retired ones were; a cell you make with one of these names takes its role), else any cell.
+        const string CornerClosets = "Corner Closets", VaultRoom = "Vault Room", Barracks = "Barracks", CornerVaults = "Corner Vaults", HallAlcoves = "Hall & Alcoves", SafeRoom = "Safe Room";
+        static readonly string[] RoomLikeNames = { CornerClosets, VaultRoom, Barracks, CornerVaults, HallAlcoves, SafeRoom };
+        static readonly string[] Junction = { CornerVaults, "Four Pillars", "Pillar Field", "Diagonal Cross" };
 
         /// Is layout `index` one of the room-like ones (doorways, Corner Closets to Safe Room)? The Cell Editor lists them apart.
-        public static bool RoomLike(int index) => index >= CornerClosets && index <= SafeRoom;
-        static readonly int[] Junction = { CornerVaults, 1, 7, 10 };  // (Four Pillars, Pillar Field, Diagonal Cross)
+        public static bool RoomLike(int index) => index >= 0 && index < All.Length && Array.IndexOf(RoomLikeNames, All[index].Name) >= 0;
 
         /// Percent of a tiered mystery room's cells that take a layout with a set of its tier (`CellSets.TierPlan`; the rest are planned as
         /// any room's, and take a set of their tier only if their layout has one).
@@ -437,7 +265,7 @@ namespace Arena
             foreach (int i in list)
                 if (!RoomDesigns.OutOfRoll(i))
                     ok.Add(i);
-            return ok.Count > 0 ? ok.ToArray() : list;
+            return ok.ToArray();  // (none in the roll: none, a bare cell)
         }
 
         public static void ForgetTurned()
@@ -616,6 +444,8 @@ namespace Arena
                         continue;
                     }
                     var plan = PickSets(TierPlan(NotOutOfRoll(PlanOf(cells, c[0], c[1]), c[0], c[1]), tier, c[0], c[1]), tier, setBits, c[0], c[1]);
+                    if (plan.Layout < 0)
+                        continue;  // (no cell to take: bare floor)
                     if (vary && plan.Set == 0 && plan.LootSet == 0 && All[plan.Layout].SetTraps.Length == 0 && All[plan.Layout].Pits.Length == 0)  // (set traps, pits or a content set keep their layout plain: a variant's pits could swallow them)
                         plan.Variant = RollVariant(plan.Layout, c[0], c[1]);
                     plans[Key(c[0], c[1])] = plan;
@@ -662,7 +492,7 @@ namespace Arena
                 if (!RoomDesigns.OutOfRoll(i))
                     ok.Add(i);
             if (ok.Count == 0)
-                return plan;
+                return new CellPlan { Layout = -1 };  // (none in the roll: a bare cell)
             var rng = new DetRandom(cx * 6700417 ^ cy * 4256249 ^ 0x1b873593);
             return new CellPlan { Layout = ok[rng.Int(ok.Count)], Rot = rng.Int(4) };
         }
@@ -679,28 +509,43 @@ namespace Arena
                 case 0:
                     if (ForcedBase() >= 0)
                         return new CellPlan { Layout = ForcedBase(), Rot = rng.Int(4) };  // (dev: the forced variant's layout, CellVariants.cs)
-                {
-                    var any = InRoll(Every());  // (a cell kept for your rooms never)
-                    return new CellPlan { Layout = any[rng.Int(any.Length)], Rot = rng.Int(4) };
-                }
+                    return Any(rng);
                 case 1:
                 {
                     int d = nb[0] ? 0 : nb[1] ? 1 : nb[2] ? 2 : 3;  // the way in
                     int pick = rng.Int(3);
-                    if (pick == 2)  // (doorways east and west: turned so they line up with the way in)
-                        return new CellPlan { Layout = VaultRoom, Rot = d == 1 || d == 3 ? 0 : 1 };
-                    return new CellPlan { Layout = pick == 0 ? SafeRoom : Barracks, Rot = (d + 2) & 3 };  // (their door or strip is on the far side from the way in)
+                    int vault = IndexOf(VaultRoom), other = IndexOf(pick == 0 ? SafeRoom : Barracks);
+                    if (pick == 2 && vault >= 0)  // (doorways east and west: turned so they line up with the way in)
+                        return new CellPlan { Layout = vault, Rot = d == 1 || d == 3 ? 0 : 1 };
+                    if (pick < 2 && other >= 0)
+                        return new CellPlan { Layout = other, Rot = (d + 2) & 3 };  // (their door or strip is on the far side from the way in)
+                    return Any(rng);
                 }
                 case 2:
                     if (nb[0] == nb[2])  // a corridor: N-S or E-W
                     {
                         bool eastWest = nb[1];
-                        return new CellPlan { Layout = rng.Int(10) < 6 ? HallAlcoves : VaultRoom, Rot = eastWest ? 0 : 1 };
+                        int hall = IndexOf(rng.Int(10) < 6 ? HallAlcoves : VaultRoom);
+                        return hall >= 0 ? new CellPlan { Layout = hall, Rot = eastWest ? 0 : 1 } : Any(rng);
                     }
-                    return new CellPlan { Layout = rng.Int(2) == 0 ? CornerClosets : CornerVaults, Rot = rng.Int(4) };
+                    {
+                        int corner = IndexOf(rng.Int(2) == 0 ? CornerClosets : CornerVaults);
+                        return corner >= 0 ? new CellPlan { Layout = corner, Rot = rng.Int(4) } : Any(rng);
+                    }
                 default:
-                    return new CellPlan { Layout = Junction[rng.Int(Junction.Length)], Rot = rng.Int(4) };
+                {
+                    int junction = IndexOf(Junction[rng.Int(Junction.Length)]);
+                    return junction >= 0 ? new CellPlan { Layout = junction, Rot = rng.Int(4) } : Any(rng);
+                }
             }
+        }
+
+        /// Any cell in the roll (a cell kept for your rooms never), turned any way; none at all (Layout -1): the cell stays bare floor.
+        static CellPlan Any(DetRandom rng)
+        {
+            var any = InRoll(Every());
+            int pick = any.Length > 0 ? any[rng.Int(any.Length)] : -1;
+            return new CellPlan { Layout = pick, Rot = rng.Int(4) };
         }
 
         public static bool TryPlan(Dictionary<long, CellPlan> plans, int cx, int cy, out CellPlan plan) => plans.TryGetValue(Key(cx, cy), out plan);

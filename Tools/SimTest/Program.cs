@@ -644,6 +644,7 @@ static partial class Program
         Test("stayin", "enemies stay inside the rooms", () => ExpandingStayInRoomsTest(Dt)),
         Test("roomfog", "room fog (Docs/FogOfWar.md): new rooms start unseen, the line-of-sight cone explores and shows them for everyone, saves, bots scout; dormant groups", () => RoomFogTest(), () => RoomFogGameTest(Dt), () => RoomFogBotTest(Dt), () => DormantGroupsTest(Dt), () => DormantTurnsTest(Dt)),
         Test("uiedits", "the UI Editor (Docs/UiEditor.md): tunables and your own elements round-trip through UiEdits.txt, live values and show rules, undo", () => UiEditsTest()),
+        Test("cleanslate", "the clean slate (Docs/CleanSlate.md): no cell layouts and bare core plans as the game ships (rooms are bare floor, a run builds pieces), a cell you make joins the roll; the retired ones kept in Retired/", () => CleanSlateTest(Dt)),
         Test("cellsets", "cell content sets (Docs/CellContentSets.md, CellSets.cs): the Cell Editor's set swap, sets picked by a mystery tier or a piece's modifiers, the room's bits on the wire, a Loot set's chest spot", () => CellSetsTest(Dt)),
         Test("celllayouts", "cell layouts (Docs/Mockups/cell-layouts.html): hand-made walls per grid cell, open door lanes and middle, clear sleeper slots, the same on every build", () => { CellLayoutsTest(); LayoutFoldTest(); }),
         Test("roomdesigns", "hand-made rooms (RoomDesigns.cs, Docs/CellDesigner.md): SLOTS and SETS rooms read back, turn and mirror with the piece, roll by each shape's YOURS share, keep cells out of the old roll, fold into the code", () => RoomDesignsTest()),
@@ -766,6 +767,7 @@ static partial class Program
     {
         if (Environment.GetEnvironmentVariable("CONTENTFUZZ") == "1" || (args.Length > 2 && args[2] == "contentfuzz"))
             Content.Fuzz();  // fake content for every class and role (Content.cs), before anything reads the tables
+        LoadRetired();  // the retired cell layouts and core plans as test data (Tests/RetiredFixtures.cs, Docs/CleanSlate.md)
         NetPeer.PeerTimeout = 1e9;  // the games here are stepped slower than real time: a 30 s silence isn't a dropped link
         Game.SnapAckSkip = false;  // tests step the host alone and poll a guest when they look: that isn't a slow link (MultiplayerReady turns it on)
         Game.IronhideOff = true;  // tests read a Tank's health loss exactly; IronhideTest turns it on (Ironhide.cs)

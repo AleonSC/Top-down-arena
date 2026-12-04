@@ -1,0 +1,11 @@
+#! The retired core plans' blurbs, name then blurb.
+Colonnade	A nave of pillar rows leads from every door to the gate. Short screens and crate stacks make side aisles to flank down.
+Citadel	Two broken rings of wall round the gate: an outer corner ring in each quarter and an inner ring open at the middle of the top and bottom, so the fight spirals in.
+Circuit Board	Thin traces wired between pads, a chip block on each side of the top middle. Lots of long sight lines broken at right angles.
+Bastions	A walled fort in each quarter, open toward the gate, with crates inside to hold. Flank walls along the edges stop easy wraps round them.
+Terraces	Stepped walls run like stairs down toward the gate, one big flight and one small per quarter. Every step is a corner to peek from.
+Shattered Plaza	Broken shards of wall in stepped diagonals and fallen pillar rubble. Each side reads differently.
+Hedge Maze	A maze ring round an open middle. Crates sit in the dead ends; the gate floor stays clear for bosses.
+Reactor	A ring of pillars round the gate like a reactor core, spokes out to the walls and a big coolant tower in each quarter.
+Trenches	Long trench walls cross the room in staggered rows with gaps to push through. Crate lines sit behind each trench.
+Pinball	Bumper pillars of every size and short deflector walls. Hard to line up shots, easy to dodge round: good for swarm waves.

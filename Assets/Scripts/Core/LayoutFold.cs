@@ -314,8 +314,11 @@ namespace Arena
             int close = end - 1;  // (the array's closing brace)
             int lineStart = code.LastIndexOf('\n', close - 1) + 1;  // (its line: "        };")
             int before = code.LastIndexOf('}', lineStart);  // (the last entry's end)
-            if (before < open)
-                return false;
+            if (before < open)  // (an empty list: the first entry)
+            {
+                code = code.Substring(0, open + 1) + "\n            " + entry + "," + code.Substring(open + 1);
+                return true;
+            }
             int after = before + 1;
             if (after < code.Length && code[after] == ',') after++;
             code = code.Substring(0, before + 1) + ",\n            " + entry + "," + code.Substring(after);
