@@ -23,7 +23,7 @@ static partial class Program
         Check(turned.Sets.Length == 1 && turned.Sets[0].Sleepers[0][0] == CellLayouts.Cell - 130 && turned.Sets[0].Sleepers[0][1] == 460, "a turned layout turns its sets too");
 
         // A line from the Cell Editor artifact (its EXPORT FILE) reads back the same: a Combat set with one more sleeper.
-        string web = "Open Plaza\t50,50,50,50;500,500,50,50\t130,130;470,470\t300,150,0;300,450,0;160,300,0;440,300,0\t470,130\t\t\t\t\t\t\t\t\t\tCombat/1/130,130;470,470;300,120/300,150,0;300,450,0;160,300,0;440,300,0/470,130////";
+        string web = "Open Plaza\t50,50,50,50;500,500,50,50\t130,130;470,470\t300,150,0;300,450,0;160,300,0;440,300,0\t470,130\t\t\t\t\t\t\t\t\t\t\tCombat/1/130,130;470,470;300,120/300,150,0;300,450,0;160,300,0;440,300,0/470,130////";
         var fromWeb = CellLayoutEdits.FromLine(web.Split('\t'), 0);
         Check(fromWeb.Sets.Length == 1 && fromWeb.Sets[0].Tag == SetTag.Combat && fromWeb.Sets[0].Sleepers.Length == 3 && fromWeb.Sleepers.Length == 2 && CellLayoutEdits.Line(fromWeb) == web, "a line the Cell Editor artifact exports reads back the same");
 

@@ -329,6 +329,7 @@ namespace Arena
             foreach (var h in game.Hazards.Values)
                 DrawHazard(h, t);
             DrawPits(t);  // a pit variant's voids, gold-and-black rims (PitLook.cs)
+            DrawMovingFloors(t);  // moving floors over the pits: platforms, retracting, crumbling (MovingFloorLook.cs)
             DrawRoomFogVeil(t);  // unseen rooms under a dark veil, under their walls (RoomFogLook.cs)
             DrawLayout(t);  // the floor plan's walls, pillars and edge gates (LayoutLook.cs)
             DrawShiftWalls(t);  // shifting walls at their pose now, and their GHOST outlines (ShiftingWallLook.cs)

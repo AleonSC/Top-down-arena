@@ -165,7 +165,14 @@ namespace Arena
                 more.Append(",\n                Shifters = ").Append(NewArray(calls));
             }
             if (Field(f, 14).Length > 0)
-                more.Append(",\n                Sets = ").Append(SetsCode(f[14]));
+            {
+                var calls = new List<string>();
+                foreach (var v in Items(f[14]))
+                    calls.Add(Call("Floor", v));
+                more.Append(",\n                Floors = ").Append(NewArray(calls));
+            }
+            if (Field(f, 15).Length > 0)
+                more.Append(",\n                Sets = ").Append(SetsCode(f[15]));
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
                 + "                Walls = " + Points(f[1], "W") + ",\n"
                 + "                Sleepers = " + Points(f[2], "P") + ",\n"
@@ -269,11 +276,11 @@ namespace Arena
             foreach (var line in Lines(edits))
             {
                 var f = line.Split('\t');
-                int at = f.Length >= 5 && f.Length <= 15 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
+                int at = f.Length >= 5 && f.Length <= 16 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
                 int end = at < 0 ? -1 : BlockEnd(code, at + "new CellLayout ".Length);
                 if (end >= 0 && code.IndexOf("new CellLayout", at + 1, end - at - 1, StringComparison.Ordinal) >= 0)
                     end = -1;  // (the entry's end ran into the next one: leave the code alone)
-                if (end < 0 && at < 0 && Field(f, 11) == "1" && f.Length <= 15 && AppendCell(ref code, f))
+                if (end < 0 && at < 0 && Field(f, 11) == "1" && f.Length <= 16 && AppendCell(ref code, f))
                 {
                     folded.Add(f[0]);  // (one of your cells: a new entry at the end of `All`)
                     continue;

@@ -1235,6 +1235,7 @@ namespace Arena
             var cover = new List<Solid>();
             var pits = new List<Solid>();
             var shifts = new List<ShiftWall>();  // the cells' and core plan's shifting walls (ShiftingWalls.cs)
+            var floors = new List<MovingFloor>();  // the cells' moving floors (MovingFloors.cs)
             bool gridRun = false;  // (a Grid run has its core: only there do cells get layouts)
             foreach (var q in rooms)
                 gridRun |= IsGridCore(q);
@@ -1259,7 +1260,10 @@ namespace Arena
                 {
                     CellLayouts.AddPits(pits, cr, plans);  // a pit variant's voids (CellVariants.cs)
                     if (cr.Surprise != 1 + (int)SurpriseShape.Stash)
+                    {
                         ShiftingWalls.AddCell(shifts, cr, plans);  // (where its cells' walls go: AddCover)
+                        FloorRows.AddCell(floors, cr, plans);  // (and its moving floors, MovingFloors.cs)
+                    }
                 }
             }
             if (gridRun && core != CoreLayoutId.None)
@@ -1295,7 +1299,7 @@ namespace Arena
                 Name = "Expanding",
                 Areas = areas, Doors = doors.ToArray(), Arrivals = arrivals.ToArray(), Portals = new WorldPortal[0], Spans = spans.ToArray(), Cover = cover.ToArray(), Pits = pits.ToArray(), NodeSpots = spots,
                 Min = new V2(minX, minY), Max = new V2(maxX, maxY),
-                Hub = 0, Core = core, Shifts = shifts.ToArray(),
+                Hub = 0, Core = core, Shifts = shifts.ToArray(), Floors = floors.ToArray(),
             };
             var portals = new WorldPortal[links == null ? 0 : links.Count];  // bought portal pairs (Docs/RoomBuilding2.md step 2)
             for (int i = 0; i < portals.Length; i++)

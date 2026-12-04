@@ -201,8 +201,9 @@ namespace Arena
 
         /// A shifting wall row on an editor canvas (`toScreen` takes a frame point to the screen): the pose now at the editors' clock,
         /// filled like the canvas's walls; the GHOST of the next pose in the last 0.6 s of a pause; selected, a gold outline, its track
-        /// and the slide's end handle.
-        void DrawShiftOnCanvas(Func<float, float, Vector2> toScreen, int[] row, bool selected, float strength)
+        /// and the slide's end handle. `floor`: a moving floor's motion (Docs/MovingFloors.md), drawn as floor, not wall: a faint hologram
+        /// tint and an edge in its kind's colour (gold PLATFORM, red RETRACTING, amber CRUMBLING), dashed.
+        void DrawShiftOnCanvas(Func<float, float, Vector2> toScreen, int[] row, bool selected, float strength, FloorKind? floor = null)
         {
             if (!ShiftingWalls.RowOk(row))
                 return;
@@ -218,8 +219,17 @@ namespace Arena
                 Ui.Dot(new Rect(hp.x - 9f, hp.y - 9f, 18f, 18f), CrtStyle.Gold.WithAlpha(0.6f * strength), true);
             }
             ShiftScreen(toScreen, s.CornersAt(clock));
-            UiPolyFill(shiftPts, CrtStyle.Ink.WithAlpha(0.55f * strength));
-            UiPolyEdge(shiftPts, selected ? CrtStyle.Gold.WithAlpha(strength) : CrtStyle.Ink.WithAlpha(strength), selected ? 2f : 1f, 0f, 0f);
+            if (floor.HasValue)
+            {
+                var edge = floor == FloorKind.Retracting ? CrtStyle.Danger : floor == FloorKind.Crumbling ? CrtStyle.Warn : CrtStyle.Gold;
+                UiPolyFill(shiftPts, CrtStyle.Ink.WithAlpha(0.22f * strength));
+                UiPolyEdge(shiftPts, edge.WithAlpha(strength), selected ? 2.5f : 1.5f, selected ? 0f : 6f, 4f);
+            }
+            else
+            {
+                UiPolyFill(shiftPts, CrtStyle.Ink.WithAlpha(0.55f * strength));
+                UiPolyEdge(shiftPts, selected ? CrtStyle.Gold.WithAlpha(strength) : CrtStyle.Ink.WithAlpha(strength), selected ? 2f : 1f, 0f, 0f);
+            }
             if (s.GhostOn(clock))
             {
                 var p = s.PoseAt(clock);

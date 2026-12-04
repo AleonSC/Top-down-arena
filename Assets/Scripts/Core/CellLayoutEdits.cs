@@ -77,6 +77,7 @@ namespace Arena
             ActiveSet = l.ActiveSet,
             Made = l.Made,
             Shifters = CopyOf(l.Shifters ?? new int[0][]),
+            Floors = CopyOf(l.Floors ?? new int[0][]),
             Seams = l.Seams,
         };
 
@@ -212,6 +213,14 @@ namespace Arena
                     continue;
                 break;
             }
+            foreach (var fr in l.Floors ?? new int[0][])  // (a moving floor: over a pit, and in the cell everywhere it goes)
+            {
+                if (!FloorRows.RowOk(fr))
+                    continue;
+                string why = FloorRows.Problem(fr, l);
+                if (why != null)
+                    Add("a moving floor " + why, fr[1] + fr[3] * 0.5f, fr[2] + fr[4] * 0.5f, Math.Max(fr[3], fr[4]) * 0.5f + 8f);
+            }
             foreach (var s in l.Shifters ?? new int[0][])  // (a shifting wall: everywhere it goes, ShiftingWalls.Sweeps)
             {
                 if (!ShiftingWalls.RowOk(s))
@@ -301,12 +310,12 @@ namespace Arena
         }
 
         /// One layout as a line: name, then walls, sleepers, traps and loot (`x,y,w,h;...`), tab separated; then, as far as any is set,
-        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), its chest (`CellLayout.Chest`), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`) and content sets (`CellLayout.Sets`: `JoinSets`).
+        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), its chest (`CellLayout.Chest`), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`), moving floors (`CellLayout.Floors`) and content sets (`CellLayout.Sets`: `JoinSets`).
         public static string Line(CellLayout l)
         {
             l = CellSets.Canonical(l);
             string s = l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot);
-            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]) };
+            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]) };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
                 last--;
@@ -357,9 +366,27 @@ namespace Arena
             Made = f.Length > at + 11 && f[at + 11] == "1",
             Seams = f.Length > at + 12 && f[at + 12].Length > 0 ? int.Parse(f[at + 12], System.Globalization.CultureInfo.InvariantCulture) & 15 : 0,
             Shifters = f.Length > at + 13 ? SplitShifters(f[at + 13]) : new int[0][],
-            Sets = f.Length > at + 14 ? SplitSets(f[at + 14]) : new CellSet[0],
+            Floors = f.Length > at + 14 ? SplitFloors(f[at + 14]) : new int[0][],
+            Sets = f.Length > at + 15 ? SplitSets(f[at + 15]) : new CellSet[0],
         };
 
+        /// Moving floor rows (a kind, then a shifting wall's row: `FloorRows`) from `a,b,...;...`.
+        internal static int[][] SplitFloors(string s)
+        {
+            var list = new List<int[]>();
+            if (s.Length == 0)
+                return list.ToArray();
+            foreach (var item in s.Split(';'))
+            {
+                var row = Array.ConvertAll(item.Split(','), v => int.Parse(v.Trim(), System.Globalization.CultureInfo.InvariantCulture));
+                if (!FloorRows.RowOk(row))
+                    throw new FormatException("expected a moving floor (a kind, 12 numbers, plus 3 a stop) in '" + item + "'");
+                list.Add(row);
+            }
+            return list.ToArray();
+        }
+
+            
         /// A layout from a line's fields, an old line's tier (Dec 3: a tiered layout) turned into a set of that tier with its contents.
         internal static CellLayout FromLine(string[] f, int at)
         {
@@ -465,7 +492,7 @@ namespace Arena
                 if (line.Length == 0 || line.StartsWith("#!"))
                     continue;
                 var f = line.Split('\t');
-                if (f.Length < 5 || f.Length > 15)
+                if (f.Length < 5 || f.Length > 16)
                     continue;
                 int index = Array.FindIndex(CellLayouts.All, l => l.Name == f[0]);
                 try

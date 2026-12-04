@@ -19,6 +19,52 @@ static partial class Program
         Check(Math.Abs(r1.Length - 50f) < 0.1f && r1.CloserThan(new V2(0f, 50f), 0.5f), "a spinning platform turns its rider about its middle (" + r1.X.ToString("0") + ", " + r1.Y.ToString("0") + ")");
         Check(slide.Holds(0.2f, a0) && !slide.Holds(0.2f, a0 + new V2(70f, 0f)) && !slide.Holds(0.2f, a0 + new V2(55f, 0f), 10f), "on the floor: inside its shape, padded in from the edge");
 
+        // The cell data (step 4): saved as the line's 15th field and read back (an old line has none), written as code, turned and
+        // mirrored with the cell (kind kept), carried by the Cell Editor's pick / turn / flip / paste, flagged off a pit, built into the world.
+        {
+            var motion = new[] { 100, 150, 100, 50, 0, 1200, 1000, (int)ShiftEase.Smooth, 0, 2, 100, 0 };
+            var frow = FloorRows.Join((int)FloorKind.Retracting, motion);
+            var saved = CellLayoutEdits.Original(0);
+            var edit = CellLayoutEdits.Clone(saved);
+            edit.Pits = new[] { new[] { 100, 100, 100, 300 } };
+            edit.Floors = new[] { (int[])frow.Clone(), FloorRows.Row(125, 350, 50, 50, FloorKind.Crumbling) };
+            string line = CellLayoutEdits.Line(edit);
+            var back = CellLayoutEdits.FromFields(line.Split('\t'), 0);
+            var old = CellLayoutEdits.FromFields(CellLayoutEdits.Line(saved).Split('\t'), 0);
+            string entry = LayoutFold.CellEntry(line.Split('\t'));
+            Check(line.Split('\t').Length == 15 && back.Floors.Length == 2 && back.Floors[0].SequenceEqual(frow) && FloorRows.KindOf(back.Floors[1]) == FloorKind.Crumbling
+                && old.Floors.Length == 0 && entry.Contains("Floors = new[] { Floor(1, 100, 150, 100, 50,"),
+                "moving floors are saved as the line's 15th field, read back (an old line has none) and written as code");
+            CellLayoutEdits.Set(0, edit);
+            var t1 = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = 0, Rot = 1 });
+            var tm = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = 0, Rot = 0, Mirror = true });
+            Check(t1.Floors.Length == 2 && FloorRows.Motion(t1.Floors[0]).SequenceEqual(ShiftingWalls.Turned(motion, 1, 600)) && t1.Floors[0][0] == (int)FloorKind.Retracting
+                && FloorRows.Motion(tm.Floors[0]).SequenceEqual(ShiftingWalls.Mirrored(motion, 600)), "a turned or mirrored cell carries its moving floors, kind and motion");
+            bool flagged = CellLayoutEdits.ProblemsAt(edit).Exists(p => p.Text.Contains("moving floor"));
+            var off = CellLayoutEdits.Clone(edit); off.Floors = new[] { FloorRows.Row(400, 400, 50, 50) };
+            Check(!flagged && CellLayoutEdits.ProblemsAt(off).Exists(p => p.Text.Contains("moving floor is not over a pit")), "the Cell Editor flags a moving floor that isn't over a pit");
+            var piece = CellGen.Empty(); piece.Floors = new[] { (int[])frow.Clone() };
+            var turned = CellGen.Turn(piece, 1, 600, 600);
+            var flipped = CellGen.Flip(piece, 600);
+            var picked = CellGen.Pick(CellGen.Merge(CellGen.Empty(), piece), 0, 0, 600, 600, out var rest);
+            Check(FloorRows.Motion(turned.Floors[0]).SequenceEqual(ShiftingWalls.Turned(motion, 1, 600)) && FloorRows.Motion(flipped.Floors[0]).SequenceEqual(ShiftingWalls.Mirrored(motion, 600))
+                && turned.Floors[0][0] == (int)FloorKind.Retracting && picked.Floors.Length == 1 && rest.Floors.Length == 0 && CellGen.Count(piece) == 1,
+                "the Cell Editor's pick, turn, flip and paste carry moving floors");
+            try
+            {
+                var rooms = new List<ExpansionRoom>(Expansion.GridCore());
+                var mono = Expansion.PlacementsFor(rooms, PieceShape.Mono).First(); rooms.Add(mono.Rooms[0]);
+                CellLayouts.CellOf(mono.Rooms[0].X + 1, mono.Rooms[0].Y + 1, out int fcx, out int fcy);
+                CellLayouts.ForcePlan(fcx, fcy, new CellLayouts.CellPlan { Layout = 0 });
+                var w = Expansion.Build(rooms, Expansion.GridCoreCuts());
+                var cell = mono.Rooms[0];
+                Check(w.Floors.Length == 2 && w.Floors.All(f => f.Motion.Mid.X > cell.X && f.Motion.Mid.X < cell.X1 && f.Motion.Mid.Y > cell.Y && f.Motion.Mid.Y < cell.Y1)
+                    && w.Floors.Count(f => f.Kind == FloorKind.Retracting) == 1 && w.Floors.Count(f => f.Kind == FloorKind.Crumbling) == 1,
+                    "a built cell's moving floors are in the world, in the cell, with their kinds (" + w.Floors.Length + ")");
+            }
+            finally { CellLayoutEdits.Revert(0); CellLayouts.ClearForced(); }
+        }
+
         // In play: The Chasm's first pit with a platform sliding along it.
         CellLayouts.Forced = "The Chasm";
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;

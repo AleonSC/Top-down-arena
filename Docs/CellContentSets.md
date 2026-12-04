@@ -45,7 +45,7 @@ A tiered mystery room's cells lean to layouts that hold a set of its tier (`Tier
 
 - **Step 1, core**: `Core/CellSets.cs` (`SetTag`, `CellSet`, `CellLayouts.PickSets`, `TierPlan`, `CellSets.Apply` from `LayoutOf`),
   `CellPlan.Set`/`LootSet`, `ExpansionRoom.Sets` (set by `CombatMod`/`LootMod.ApplyRoom`; saved, on the wire), `Game.PlaceLootPieceChest`;
-  the four tier layouts' contents are their sets; save line field 15 (`CellLayoutEdits.JoinSets`/`SplitSets`; an old line's tier
+  the four tier layouts' contents are their sets; save line field 16, after the moving floors (`CellLayoutEdits.JoinSets`/`SplitSets`; an old line's tier
   comes in as a set of that tier, `FromLine`) and the fold (`LayoutFold.SetsCode`).
 - **Step 2, in-game Cell Editor**: one SET row in THIS LAYOUT (`DrawCedSetRow`): < > base or set, the tag (click), W weight,
   + and -; the canvas edits the shown set (`CellSets.Show` swaps it in, `Canonical` swaps back for every save); TEST builds the set

@@ -120,10 +120,10 @@ namespace Arena
             var parts = new CellLayout[n];
             var walls = new List<int[]>[n]; var pits = new List<int[]>[n]; var sets = new List<int[]>[n]; var chests = new List<int[]>[n];
             var sleepers = new List<int[]>[n]; var traps = new List<int[]>[n]; var loot = new List<int[]>[n]; var spawns = new List<SetSpawn>[n];
-            var shifters = new List<int[]>[n];
+            var shifters = new List<int[]>[n]; var floors = new List<int[]>[n];
             for (int i = 0; i < n; i++)
             {
-                shifters[i] = new List<int[]>();
+                shifters[i] = new List<int[]>(); floors[i] = new List<int[]>();
                 walls[i] = new List<int[]>(); pits[i] = new List<int[]>(); sets[i] = new List<int[]>(); chests[i] = new List<int[]>();
                 sleepers[i] = new List<int[]>(); traps[i] = new List<int[]>(); loot[i] = new List<int[]>(); spawns[i] = new List<SetSpawn>();
             }
@@ -173,12 +173,16 @@ namespace Arena
             foreach (var t in whole.Shifters ?? new int[0][])
                 if (ShiftingWalls.RowOk(t))
                     Put(shifters, t, ShiftingWalls.X, t[ShiftingWalls.X] + t[ShiftingWalls.W] / 2f, t[ShiftingWalls.Y] + t[ShiftingWalls.H] / 2f);
+            foreach (var t in whole.Floors ?? new int[0][])
+                if (FloorRows.RowOk(t))
+                    Put(floors, t, FloorRows.At, t[FloorRows.At] + t[FloorRows.At + 2] / 2f, t[FloorRows.At + 1] + t[FloorRows.At + 3] / 2f);
             for (int i = 0; i < n; i++)
             {
                 var l = CellGen.Empty(names != null && i < names.Count ? names[i] : "");
                 l.Walls = walls[i].ToArray(); l.Pits = pits[i].ToArray(); l.SetTraps = sets[i].ToArray(); l.Chests = chests[i].ToArray();
                 l.Sleepers = sleepers[i].ToArray(); l.Traps = traps[i].ToArray(); l.Loot = loot[i].ToArray(); l.Spawns = spawns[i].ToArray();
                 l.Shifters = shifters[i].ToArray();
+                l.Floors = floors[i].ToArray();
                 l.Chest = middles != null && i < middles.Length ? middles[i] : 0;
                 l.Made = true;
                 l.Seams = SeamsOf(s, i);
@@ -208,6 +212,8 @@ namespace Arena
             foreach (var t in whole.Spawns ?? new SetSpawn[0]) if (!In(t.X, t.Y)) { Off("an enemy spot", t.X, t.Y, 24); break; }
             foreach (var t in whole.Shifters ?? new int[0][])
                 if (ShiftingWalls.RowOk(t) && !In(t[0] + t[2] * 0.5f, t[1] + t[3] * 0.5f)) { Off("a shifting wall", t[0] + t[2] * 0.5f, t[1] + t[3] * 0.5f, Math.Max(t[2], t[3]) * 0.5f + 8f); break; }
+            foreach (var t in whole.Floors ?? new int[0][])
+                if (FloorRows.RowOk(t) && !In(t[1] + t[3] * 0.5f, t[2] + t[4] * 0.5f)) { Off("a moving floor", t[1] + t[3] * 0.5f, t[2] + t[4] * 0.5f, Math.Max(t[3], t[4]) * 0.5f + 8f); break; }
             foreach (var p in whole.Pits)
                 if (p.Length == 3 ? !In(p[0], p[1]) : !Covered(s, p[0], p[1], p[0] + p[2], p[1] + p[3])) { Off("a pit", p[0], p[1], 30); break; }
             foreach (var t in whole.SetTraps ?? new int[0][])

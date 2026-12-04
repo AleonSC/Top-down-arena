@@ -72,7 +72,7 @@ namespace Arena
                 return l;
             var m = new CellLayout
             {
-                Name = l.Name, Walls = l.Walls, Pits = l.Pits, Shifters = l.Shifters, Seams = l.Seams, Made = l.Made, Sets = l.Sets,
+                Name = l.Name, Walls = l.Walls, Pits = l.Pits, Shifters = l.Shifters, Floors = l.Floors, Seams = l.Seams, Made = l.Made, Sets = l.Sets,
                 Sleepers = l.Sleepers, Traps = l.Traps, Loot = l.Loot, SetTraps = l.SetTraps, Chest = l.Chest, Spawns = l.Spawns, Chests = l.Chests,
             };
             if (set != null)
@@ -103,7 +103,7 @@ namespace Arena
         });
 
         /// A set as a layout with no walls (so the layout transforms, `CellLayouts.Mirrored` and `CellGen.Map`, move a set's contents too).
-        public static CellLayout AsLayout(CellSet s) => new CellLayout { Name = "", Walls = new int[0][], Pits = new int[0][], Shifters = new int[0][],
+        public static CellLayout AsLayout(CellSet s) => new CellLayout { Name = "", Walls = new int[0][], Pits = new int[0][], Shifters = new int[0][], Floors = new int[0][],
             Sleepers = s.Sleepers, Traps = s.Traps, Loot = s.Loot, SetTraps = s.SetTraps, Chest = s.Chest, Spawns = s.Spawns, Chests = s.Chests };
 
         /// A set with `s`'s tag and weight and the contents of `l`.
