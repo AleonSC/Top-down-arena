@@ -54,8 +54,10 @@ namespace Arena
 
         void DrawModePage(Rect r, float t, ModePage p)
         {
-            LobbyKit.Panel(r);
-            ModeGlass(r, p.Acc);
+            if (MockBg == 3) { float ww = LobbyKit.WashAlpha; LobbyKit.WashAlpha = DeskPanelAlpha; DkPanel(r); LobbyKit.WashAlpha = ww; }
+            else if (MockBg > 0) { float ww = LobbyKit.WashAlpha; LobbyKit.WashAlpha = DeskPanelAlpha; LobbyKit.Panel(r); LobbyKit.WashAlpha = ww; float ua = Ui.Alpha; Ui.Alpha = ua * 0.6f; ModeGlass(r, p.Acc); Ui.Alpha = ua; }
+            else { LobbyKit.Panel(r);
+            ModeGlass(r, p.Acc); }
             float top = ModeHeadBand(r, p) + 6f;
             float x = r.x + 20f, w = r.width - 40f, bottom = r.yMax - 18f;
             const float listW = 270f, gap = 22f;

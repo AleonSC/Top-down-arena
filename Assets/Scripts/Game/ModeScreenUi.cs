@@ -82,11 +82,14 @@ namespace Arena
             LobbyKit.Spaced(new Rect(r.x, r.y, 300f, r.height), "GAME MODE", 16, (CrtStyle.Accent ?? CrtStyle.TitleInk).WithAlpha(a), TextAnchor.MiddleLeft, 4.8f);
 
         /// The mode screen itself (drawn by DrawLobbyContent in place of the lobby).
+        static readonly int MockBg = int.Parse(System.Environment.GetEnvironmentVariable("MODEBG") ?? "0");
         void DrawModeScreen(float t)
         {
             bool calm = fxReduced;
             int m = (int)session.Mode;
             Color acc = CrtStyle.Accent ?? ModeAccent(m) ?? CrtStyle.Ink;
+            if (MockBg > 0)  // MOCKUP (not for commit)
+                DrawSynthScene(t, Event.current.type == EventType.Repaint, MockBg == 2 ? acc : new Color(0.32f, 0.78f, 1f), CrtStyle.Ink);
             // The header's splash of the mode's colour: a soft glow from the top and a faint rule under it.
             if (Event.current.type == EventType.Repaint)
             {
