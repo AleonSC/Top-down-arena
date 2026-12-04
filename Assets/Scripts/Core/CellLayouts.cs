@@ -440,7 +440,7 @@ namespace Arena
             }
             lock (forced)
                 foreach (var kv in forced)
-                    if (plans.ContainsKey(kv.Key))
+                    if (plans.ContainsKey(kv.Key) || groups.Exists(g => g.Contains(kv.Key)))  // (a cell the roll left bare too: no cell in the roll yet)
                         plans[kv.Key] = kv.Value;
             foreach (var g in groups)
                 MarkSeams(plans, g);
