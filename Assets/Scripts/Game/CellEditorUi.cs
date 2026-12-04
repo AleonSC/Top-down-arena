@@ -596,20 +596,20 @@ namespace Arena
 
             float y = DrawCedTools(right) + 6f;
             bool shiftSel = cedSelKind == CedThing.Shifter || cedSelKind == CedThing.Floor;  // (a shifting wall's or moving floor's motion panel takes THIS LAYOUT's box too)
-            var insp = new Rect(right.x, y, right.width, shiftSel ? 229f : cedWholeOn ? 90f : 112f);  // (a whole room: shorter, for THIS ROOM's middle chests)
+            var insp = new Rect(right.x, y, right.width, shiftSel ? 229f : 112f);
             DrawCedInspector(insp, l);
-            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 111f);  // (a built-in cell: its ROLL row, RoomDesigns.NoRoll)
+            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 92f);  // (NAME, SET, then ROLL or the shown set's TAGS)
             if (shiftSel)
                 lay.height = -6f;
             else if (cedWholeOn)
             {
-                lay.height = 16f + 23f + 15f + (Expansion.PieceShapeCells(cedWholeShape) + 1) / 2 * 23f + 6f;
+                lay.height = 46f;  // (THIS ROOM: its name)
                 DrawCedWholeBox(lay, l);  // (THIS ROOM: RoomWholeUi.cs)
             }
             else
                 DrawCedLayoutBox(lay, l);
             var note = new Rect(right.x, lay.yMax + 4f, right.width, act1.y - lay.yMax - 8f);
-            string text = problems.Count > 0 ? "! " + problems[cedProbFocus % problems.Count].Text : "";
+            string text = problems.Count == 0 ? "" : (problems.Count > 1 ? "(" + (cedProbFocus % problems.Count + 1) + "/" + problems.Count + ") " : "! ") + problems[cedProbFocus % problems.Count].Text;
             if (text.Length > 0)
                 Ui.Label(new Rect(note.x, note.y, note.width, 24f), text, 9, CrtStyle.Danger, TextAnchor.UpperLeft, false, true);
             if (cedNote.Length > 0)

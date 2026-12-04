@@ -1,6 +1,6 @@
 # Clean slate: rooms built from the ground up
 
-Status: **steps 1-4 and 6 built** (owner Dec 4, 2026; step 5 next). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
+Status: **built** (owner Dec 4, 2026: steps 1-6). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
 
 ## Goal
 
@@ -59,3 +59,6 @@ chest. The owner then builds every cell, room, hub, core and arena again.
 - **Step 6** (Dec 4): the Cell Editor artifact has the same tools (BUILD; TRAPS: spikes, slow, trapdoor, trap odds, turret, laser; ROOM:
   chest, enemy), no slots or middle chest, odds as spike / slow / pit, and no built-in layouts (a blank starter cell). Its save line keeps the
   field positions, the retired fields written empty.
+- **Step 5** (Dec 4): Cell Editor tidy-up after the slots went: the tool grid is BUILD plus two PLACE rows of four; THIS LAYOUT is
+  NAME / SET / ROLL with no gap where MIDDLE was (THIS ROOM is its name alone); the problem key reads "! n PROBLEMS" and the note
+  under THIS LAYOUT names which one is shown ((i/n) and its text), so the bar's text fits.

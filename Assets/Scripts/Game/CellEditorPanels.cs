@@ -1041,7 +1041,7 @@ namespace Arena
             else
             {
                 cedProbFocus %= problems.Count;
-                string t = "! " + problems.Count + (problems.Count == 1 ? " PROBLEM" : " PROBLEMS") + (problems.Count > 1 ? "  (" + (cedProbFocus + 1) + "/" + problems.Count + ")" : "");
+                string t = "! " + problems.Count + (problems.Count == 1 ? " PROBLEM" : " PROBLEMS");  // (which one is shown, and its text: the note under THIS LAYOUT)
                 if (DkDangerKey(pr, t, true, 10))
                     cedProbFocus = (cedProbFocus + 1) % problems.Count;
             }
