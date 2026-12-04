@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Arena
 {
     /// The Cell Editor mode's screens (CellEditorMode.cs; dev builds only): its Game Mode page (the whole map drawn small, what's on it,
-    /// the rules), and in the run the names over every room, a heading over each group and the plate at the top: where you stand and
-    /// EDIT THIS ROOM (the Cell Editor opened on it, `CedLoadHere`). The map is built again from the layouts as the editor closes.
+    /// the rules), and in the run the names over every room, a heading over each group and the plate at the top: where you stand,
+    /// WARP (J: find a room by name and go there, `DrawCedWarp`) and EDIT THIS ROOM (the Cell Editor opened on it, `CedLoadHere`). The map is built again from the layouts as the editor closes.
     /// Preview: `CELLEDLOBBY=1 shot.sh x lobby` (the page), `CELLEDMODE=1 [CELLEDAT=x,y] [ZOOM=z] shot.sh x hud` (the map).
     public partial class ArenaApp
     {
@@ -174,12 +174,125 @@ namespace Arena
             Ui.Label(new Rect(plate.x + 14f, plate.y + 6f, 200f, 16f), "CELL EDITOR", 13, CellEdColor, TextAnchor.MiddleLeft, true);
             string where = here >= 0 ? list[here].Name + "  ·  " + list[here].Note : CellEdOnCore(me) ? "The core" : "Between rooms";
             Ui.Label(new Rect(plate.x + 14f, plate.y + 24f, 300f, 22f), where, 15, Color.white, TextAnchor.MiddleLeft, true);
+            if (LayoutEditorsOn && DkKey(new Rect(plate.xMax - 254f, plate.y + 11f, 76f, 32f), "WARP", cedWarpOpen, FxCalm, size: 12, minSize: 9, accent: CellEdColor, sub: "J", rawSize: true))
+                CedWarpToggle();
             if (LayoutEditorsOn && DkKey(new Rect(plate.xMax - 170f, plate.y + 11f, 158f, 32f), "EDIT THIS ROOM", false, FxCalm, size: 12, minSize: 9, accent: CellEdColor, rawSize: true))
             {
                 OpenCellEditor();  // CellEditorUi.cs
                 CedLoadHere();     // (THIS ROOM)
                 cedModeEdOpen = true;
             }
+            var ev = Event.current;
+            if (LayoutEditorsOn && ev.type == EventType.KeyDown && ev.keyCode == KeyCode.J && GUIUtility.keyboardControl == 0 && !chatOpen && !cellEditorOpen)
+            {
+                CedWarpToggle();
+                ev.Use();
+            }
+            if (cedWarpOpen)
+                DrawCedWarp(new Rect(W / 2f - 260f, plate.yMax + 8f, 520f, 470f), list);
+        }
+
+        // --- WARP: a room by name ---------------------------------------------------------------------------------------
+
+        bool cedWarpOpen;
+        string cedWarpFind = "";
+        int cedWarpScroll, cedWarpPick;
+        const int CedWarpRows = 12;
+
+        void CedWarpToggle()
+        {
+            cedWarpOpen = !cedWarpOpen;
+            cedWarpFind = "";
+            cedWarpScroll = cedWarpPick = 0;
+            if (!cedWarpOpen)
+                GUIUtility.keyboardControl = 0;
+        }
+
+        /// The rooms whose name or note holds every word typed (the core first, -1), in the map's order.
+        List<int> CedWarpMatches(List<CellShowcase.Entry> list)
+        {
+            var words = cedWarpFind.ToLowerInvariant().Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            var hits = new List<int>();
+            for (int i = -1; i < list.Count; i++)
+            {
+                string text = i < 0 ? "core start" : (list[i].Name + " " + list[i].Note + " " + CellShowcase.GroupNames[(int)list[i].Group]).ToLowerInvariant();
+                bool all = true;
+                foreach (var w in words)
+                    all &= text.Contains(w);
+                if (all)
+                    hits.Add(i);
+            }
+            return hits;
+        }
+
+        /// The WARP panel: a search field (focused at once), the matching rooms (wheel scrolls, arrows pick), click or Enter warps, Esc closes.
+        void DrawCedWarp(Rect r, List<CellShowcase.Entry> list)
+        {
+            var ev = Event.current;
+            DkHud(r, CellEdColor);
+            Ui.Label(new Rect(r.x + 14f, r.y + 8f, 300f, 18f), "WARP TO A ROOM", 13, CellEdColor, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(r.x, r.y + 8f, r.width - 14f, 18f), "type to find  ·  ENTER warps  ·  ESC closes", 10, CrtStyle.Desc, TextAnchor.MiddleRight);
+            var field = new Rect(r.x + 14f, r.y + 32f, r.width - 28f, 28f);
+            GUI.SetNextControlName("cedWarpFind");
+            string q = DkField(field, cedWarpFind, 40, 15);
+            if (GUIUtility.keyboardControl == 0 && ev.type == EventType.Repaint)
+                GUI.FocusControl("cedWarpFind");  // (type straight away)
+            if (q != cedWarpFind)
+            {
+                cedWarpFind = q;
+                cedWarpScroll = cedWarpPick = 0;
+            }
+            var hits = CedWarpMatches(list);
+            if (ev.type == EventType.KeyDown)
+            {
+                if (ev.keyCode == KeyCode.Escape) { CedWarpToggle(); ev.Use(); return; }
+                if (ev.keyCode == KeyCode.DownArrow) { cedWarpPick = Mathf.Min(hits.Count - 1, cedWarpPick + 1); ev.Use(); }
+                if (ev.keyCode == KeyCode.UpArrow) { cedWarpPick = Mathf.Max(0, cedWarpPick - 1); ev.Use(); }
+                if ((ev.keyCode == KeyCode.Return || ev.keyCode == KeyCode.KeypadEnter) && hits.Count > 0)
+                {
+                    ev.Use();
+                    CedWarpTo(hits[Mathf.Clamp(cedWarpPick, 0, hits.Count - 1)]);
+                    return;
+                }
+            }
+            var box = new Rect(r.x + 14f, field.yMax + 10f, r.width - 28f, r.yMax - field.yMax - 34f);
+            if (ev.type == EventType.ScrollWheel && box.Contains(ev.mousePosition))
+            {
+                cedWarpScroll += ev.delta.y > 0f ? 1 : -1;
+                ev.Use();
+            }
+            cedWarpPick = Mathf.Clamp(cedWarpPick, 0, Mathf.Max(0, hits.Count - 1));
+            if (cedWarpPick < cedWarpScroll) cedWarpScroll = cedWarpPick;
+            if (cedWarpPick >= cedWarpScroll + CedWarpRows) cedWarpScroll = cedWarpPick - CedWarpRows + 1;
+            cedWarpScroll = Mathf.Clamp(cedWarpScroll, 0, Mathf.Max(0, hits.Count - CedWarpRows));
+            float rh = box.height / CedWarpRows;
+            int here = game.Me != null ? CellShowcase.At(list, game.Me.Pos) : -1;
+            for (int k = 0; k < CedWarpRows && cedWarpScroll + k < hits.Count; k++)
+            {
+                int i = hits[cedWarpScroll + k];
+                var row = new Rect(box.x, box.y + k * rh, box.width, rh - 2f);
+                bool sel = cedWarpScroll + k == cedWarpPick, hov = row.Contains(ev.mousePosition);
+                var c = i < 0 ? CrtStyle.Ink : CellEdGroupCols[(int)list[i].Group];
+                Ui.Fill(row, c.WithAlpha(sel ? 0.2f : hov ? 0.12f : 0.04f));
+                if (sel)
+                    Ui.Fill(new Rect(row.x, row.y, 3f, row.height), c);
+                Ui.Label(new Rect(row.x + 12f, row.y, row.width * 0.55f, row.height), i < 0 ? "THE CORE" : list[i].Name.ToUpperInvariant(), 13, i == here ? CrtStyle.Gold : c, TextAnchor.MiddleLeft, true);
+                Ui.Label(new Rect(row.x, row.y, row.width - 12f, row.height), i < 0 ? "where the run starts" : list[i].Note, 11, c.WithAlpha(0.7f), TextAnchor.MiddleRight);
+                if (Ui.HitArea(row))
+                {
+                    CedWarpTo(i);
+                    return;
+                }
+            }
+            string count = hits.Count == 0 ? "No room matches." : hits.Count + " of " + (list.Count + 1) + (hits.Count > CedWarpRows ? "  ·  wheel or arrows for more" : "");
+            Ui.Label(new Rect(r.x + 14f, r.yMax - 22f, r.width - 28f, 16f), count, 10, CrtStyle.Desc, TextAnchor.MiddleLeft);
+        }
+
+        void CedWarpTo(int entry)
+        {
+            game.CellEdWarp(entry);  // CellEditorMode.cs
+            cedWarpOpen = false;
+            GUIUtility.keyboardControl = 0;
         }
 
         static readonly Rgba CellEdPlaneTint = new Rgba(0.45f, 0.6f, 1f, 0.025f), CellEdPlaneLine = new Rgba(0.6f, 0.75f, 1f, 0.05f), CellEdPlaneCell = new Rgba(0.6f, 0.75f, 1f, 0.1f);
