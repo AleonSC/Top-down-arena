@@ -145,6 +145,11 @@ namespace Arena
         // made again in the Cell Editor, whose SAVE folds it in here). With none, a grid room is bare floor inside its walls.
         public static CellLayout[] All =  // (the Cell Editor adds your cells at the end: `Add`)
         {
+            new CellLayout { Name = "Cell",
+                Walls = new[] { W(175, 0, 25, 150), W(400, 0, 25, 150), W(0, 175, 150, 25), W(0, 400, 150, 25), W(175, 450, 25, 150), W(400, 450, 25, 150), W(450, 400, 150, 25), W(450, 175, 150, 25) },
+                SetTraps = new[] { Slow(150, 150, 300, 300), Turret(0, 150), Turret(0, 450), Turret(600, 450), Turret(600, 150) },
+                Chests = new[] { Ch(ChestKind.Vector, 75, 525), Ch(ChestKind.Vector, 525, 525), Ch(ChestKind.Vector, 525, 75), Ch(ChestKind.Vector, 75, 75) },
+                Made = true },
         };
 
         // The room-like layouts (doorways) and the junction ones, by name: a piece's dead ends, corridors, corners and junctions take
