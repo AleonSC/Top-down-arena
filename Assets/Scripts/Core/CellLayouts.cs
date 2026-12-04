@@ -146,9 +146,11 @@ namespace Arena
         public static CellLayout[] All =  // (the Cell Editor adds your cells at the end: `Add`)
         {
             new CellLayout { Name = "Cell",
-                Walls = new[] { W(175, 0, 25, 150), W(400, 0, 25, 150), W(0, 175, 150, 25), W(0, 400, 150, 25), W(175, 450, 25, 150), W(400, 450, 25, 150), W(450, 400, 150, 25), W(450, 175, 150, 25) },
-                SetTraps = new[] { Slow(150, 150, 300, 300), Turret(0, 150), Turret(0, 450), Turret(600, 450), Turret(600, 150) },
-                Chests = new[] { Ch(ChestKind.Vector, 75, 525), Ch(ChestKind.Vector, 525, 525), Ch(ChestKind.Vector, 525, 75), Ch(ChestKind.Vector, 75, 75) },
+                Walls = new[] { W(175, 0, 25, 150), W(400, 0, 25, 150), W(0, 175, 150, 25), W(0, 400, 150, 25), W(175, 450, 25, 150), W(400, 450, 25, 150), W(450, 400, 150, 25), W(450, 175, 150, 25), W(150, 100, 25, 25), W(425, 100, 25, 25), W(475, 150, 25, 25), W(425, 475, 25, 25), W(475, 425, 25, 25), W(150, 475, 25, 25), W(100, 425, 25, 25), W(100, 150, 25, 25) },
+                SetTraps = new[] { Turret(0, 150), Turret(0, 450), Turret(600, 450), Turret(600, 150), Laser(400, 125, 200, 125, 0), Laser(125, 200, 125, 400, 0), Laser(200, 475, 400, 475, 0), Laser(475, 400, 475, 200, 0), Slow(150, 150, 300, 100), Slow(150, 350, 300, 100), Slow(350, 250, 100, 100), Slow(150, 250, 100, 100) },
+                Pits = new[] { W(250, 250, 100, 100) },
+                Spawns = new[] { SRole(FactionRole.Guard, 525, 575, 1, 200), SRole(FactionRole.Guard, 450, 575, 1, 200), SRole(FactionRole.Guard, 75, 575, 1, 200), SRole(FactionRole.Guard, 150, 575, 1, 200), SRole(FactionRole.Guard, 75, 25, 1, 200), SRole(FactionRole.Guard, 150, 25, 1, 200), SRole(FactionRole.Guard, 450, 25, 1, 200), SRole(FactionRole.Guard, 525, 25, 1, 200) },
+                Chests = new[] { Ch(ChestKind.Vector, 25, 575), Ch(ChestKind.Vector, 575, 575), Ch(ChestKind.Vector, 575, 25), Ch(ChestKind.Vector, 25, 25) },
                 Made = true },
             new CellLayout { Name = "Single 1 A",
                 Walls = new[] { W(400, 0, 25, 125), W(175, 0, 25, 125), W(0, 175, 125, 25), W(0, 400, 125, 25), W(475, 400, 125, 25), W(475, 175, 125, 25), W(400, 475, 25, 125), W(175, 475, 25, 125) },
