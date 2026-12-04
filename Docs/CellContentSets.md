@@ -60,6 +60,12 @@ A tiered mystery room's cells lean to layouts that hold a set of its tier (`Tier
   generator on the 10 px grid (clear of walls, pits, door lanes and the middle), each set passing the Cell Editor's problem check;
   tune them in the editor.
 
+- **Mixed sets** (owner Dec 4, "sets to have mixed options so you can get a combat loot"; multi-tag chosen): `SetTag` is a
+  flags enum, a set carries several tags (saved `Combat+Loot`, folded `SetTag.Combat | SetTag.Loot`). A Loot piece first takes a set
+  tagged Loot with its Combat / Plain need as its whole contents (`CellSets.FitsPiece`); else the old pair (a Combat / Plain set without
+  Loot, chests from a set tagged Loot alone). A mystery tier takes any set carrying it. Editor: the TAGS chip row (in ROLL's place while
+  a set is shown); the artifact has the same chips.
+
 ## Steps (as planned)
 
 1. **Core**: `CellSet` (tag, weight, contents) and `CellLayout.Sets`; the set pick for mystery rooms (by tier) and pieces

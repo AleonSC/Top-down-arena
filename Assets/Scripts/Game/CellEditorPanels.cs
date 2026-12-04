@@ -850,9 +850,36 @@ namespace Arena
             Ui.Label(new Rect(r.x + 92f, r.y, r.width - 92f, r.height), "drag out a square: each room rolls it", 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
         }
 
-        /// A content set tag's colour (Docs/CellContentSets.md): a tier's as the mystery doors show it (MysteryTierColor), Combat red, Loot gold.
-        static Color CedSetInk(SetTag t) => t >= SetTag.Tier1 ? MysteryTierColor((MysteryTier)(t - SetTag.Tier1))
-            : t == SetTag.Combat ? CrtStyle.Danger : t == SetTag.Loot ? CrtStyle.Gold : CrtStyle.Ink;
+        /// A content set tag's colour (Docs/CellContentSets.md): a tier's as the mystery doors show it (MysteryTierColor), Combat red, Loot gold;
+        /// a set with several tags takes its first tier's, else Combat's, else Loot's.
+        static Color CedSetInk(SetTag t) => (t & SetTag.Tier1) != 0 ? MysteryTierColor(MysteryTier.I) : (t & SetTag.Tier2) != 0 ? MysteryTierColor(MysteryTier.II)
+            : (t & SetTag.Tier3) != 0 ? MysteryTierColor(MysteryTier.III) : (t & SetTag.Combat) != 0 ? CrtStyle.Danger : (t & SetTag.Loot) != 0 ? CrtStyle.Gold : CrtStyle.Ink;
+
+        /// TAGS (in place of ROLL while a set is shown): one toggle chip per tag, PLAIN COMBAT LOOT for placed pieces, I II III for mystery
+        /// tiers. A set keeps at least one.
+        void DrawCedTagRow(Rect r, CellSet set)
+        {
+            Ui.Label(new Rect(r.x, r.y, 50f, r.height), "TAGS", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+            float x = r.x + 52f, g = 2f, gap = 6f, wide = r.xMax - x - gap - 5f * g;
+            float[] w = { 0.21f, 0.25f, 0.18f, 0.1f, 0.12f, 0.14f };
+            string[] text = { "PLAIN", "COMBAT", "LOOT", "I", "II", "III" };
+            for (int i = 0; i < CellSets.Tags.Length; i++)
+            {
+                if (i == 3)
+                    x += gap;
+                var key = new Rect(x, r.y, wide * w[i], r.height);
+                x = key.xMax + g;
+                var tag = CellSets.Tags[i];
+                bool on = (set.Tag & tag) != 0;
+                if (DkToolKey(key, text[i], on, 8, false, on ? CedSetInk(tag) : CrtStyle.Dim) && (!on || set.Tag != tag))
+                {
+                    CedPush();
+                    set.Tag ^= tag;
+                    cedNote = "This set's tags: " + CellSets.TagName(set.Tag) + ". " + ((set.Tag & SetTag.Loot) != 0 && (set.Tag & (SetTag.Plain | SetTag.Combat)) != 0
+                        ? "A set tagged LOOT with COMBAT (or PLAIN) is the whole room for a Combat + Loot (or Loot) piece." : "Click a tag to add or remove it.");
+                }
+            }
+        }
 
         /// THIS LAYOUT: its name (your templates can be renamed), the middle chest and its content sets.
         void DrawCedLayoutBox(Rect box, CellLayout l)
@@ -890,6 +917,9 @@ namespace Arena
                 l.Chest = CedChestChoices[((ci + st) % CedChestChoices.Length + CedChestChoices.Length) % CedChestChoices.Length];
             }
             DrawCedSetRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), l);
+            if (l.ActiveSet >= 0 && l.ActiveSet < l.Sets.Length)
+                DrawCedTagRow(new Rect(inner.x, nameRow.yMax + 49f, inner.width, 20f), l.Sets[l.ActiveSet]);
+            else
             {
                 // ROLL: in the old roll, or kept for your hand-made rooms only (RoomDesigns.NoRoll; saved with the rooms)
                 string name = CellLayouts.All[cedIndex].Name;
@@ -906,8 +936,8 @@ namespace Arena
         }
 
         /// SET (Docs/CellContentSets.md), one row: which contents the canvas edits (< >: the BASE or one of the cell's sets; the walls are the
-        /// same for all), the set's TAG (click: PLAIN / COMBAT / LOOT for placed pieces, TIER I-III for mystery rooms), its weight (W: 0 kept but
-        /// never rolled, to 5), + (a new set copied from the canvas) and - (delete the set shown).
+        /// same for all), the set's tags (set on the TAGS row below: PLAIN / COMBAT / LOOT for placed pieces, TIER I-III for mystery rooms), its
+        /// weight (W: 0 kept but never rolled, to 5), + (a new set copied from the canvas) and - (delete the set shown).
         void DrawCedSetRow(Rect r, CellLayout l)
         {
             int n = l.Sets.Length, on = l.ActiveSet;
@@ -936,11 +966,7 @@ namespace Arena
             GUI.enabled = was;
             if (set)
             {
-                if (DkTintKey(tag, CellSets.TagName(l.Sets[on].Tag), CedSetInk(l.Sets[on].Tag), false, 9))
-                {
-                    CedPush();
-                    l.Sets[on].Tag = (SetTag)(((int)l.Sets[on].Tag + 1) % CellSets.TagNames.Length);
-                }
+                Ui.Label(tag, CellSets.TagName(l.Sets[on].Tag, true), 9, CedSetInk(l.Sets[on].Tag), TextAnchor.MiddleCenter, true);
                 if (DkKey(w, "W" + l.Sets[on].Weight, false, 9))
                 {
                     CedPush();
@@ -961,7 +987,7 @@ namespace Arena
                 var t = set ? l.Sets[on].Tag : SetTag.Plain;
                 l.Sets = new List<CellSet>(l.Sets) { CellSets.Of(l, t) }.ToArray();  // (a copy of what the canvas shows)
                 CellSets.Show(l, l.Sets.Length - 1);
-                cedNote = "A new " + CellSets.TagName(t) + " set, copied from the canvas. Click its tag to change it; W is its weight. SAVE keeps it.";
+                cedNote = "A new " + CellSets.TagName(t) + " set, copied from the canvas. TAGS below sets what it's for (several at once); W is its weight. SAVE keeps it.";
             }
             GUI.enabled = was && set;
             if (DkDangerKey(del, "-", false, 10))

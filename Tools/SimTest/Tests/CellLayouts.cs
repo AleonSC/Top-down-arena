@@ -264,7 +264,7 @@ static partial class Program
                 var one1 = new List<ExpansionRoom> { new ExpansionRoom { X = Expansion.GridX0 + cx * Expansion.GridCell, Y = Expansion.GridY0 + cy * Expansion.GridCell, W = Expansion.GridCell, H = Expansion.GridCell, Sets = CellSets.RoomCombat | CellSets.RoomLoot } };
                 foreach (var kv in CellLayouts.Plans(one1))
                     foreach (int k in new[] { kv.Value.Set, kv.Value.LootSet })
-                        if (k > 0 && CellLayouts.All[kv.Value.Layout].Sets[k - 1].Tag >= SetTag.Tier1) pieceTier++;
+                        if (k > 0 && (CellLayouts.All[kv.Value.Layout].Sets[k - 1].Tag & CellSets.TierTags) != 0) pieceTier++;
             }
         Check(pieceTier == 0, "a placed piece never takes a tier set (" + pieceTier + ")");
         var setLine = CellLayoutEdits.Line(killBox);

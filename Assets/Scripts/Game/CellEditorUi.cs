@@ -232,7 +232,7 @@ namespace Arena
             CedApplyAll();
             var l = CedLayout();
             int set = l.ActiveSet >= 0 && l.ActiveSet < l.Sets.Length ? l.ActiveSet + 1 : 0;  // (the set on the canvas: Docs/CellContentSets.md)
-            bool combat = set > 0 && l.Sets[set - 1].Tag != SetTag.Plain && l.Sets[set - 1].Tag != SetTag.Loot;
+            bool combat = set > 0 && (l.Sets[set - 1].Tag & (SetTag.Combat | CellSets.TierTags)) != 0;
             string why = game.DevTestCells(PieceShape.Mono, 0, new[] { new CellLayouts.CellPlan { Layout = cedIndex, Rot = cedRot, Set = set } }, combat);
             if (why.Length > 0)
             {

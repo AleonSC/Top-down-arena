@@ -50,6 +50,21 @@ static partial class Program
                 "a piece's modifiers pick its sets (plain " + plain.Set + ", combat " + combat.Set + ", loot " + loot.Set + "+" + loot.LootSet + ", both " + both.Set + "+" + both.LootSet + ")");
             var bothLayout = CellLayouts.LayoutOf(both);
             Check(bothLayout.SetTraps.Length == 1 && bothLayout.Chests.Length == 1 && bothLayout.Sleepers.Length == 0, "Combat + Loot: the Combat set's traps and enemies, the Loot set's chests");
+            // A mixed set (owner Dec 4): tagged Combat + Loot, it's the whole room for a Combat + Loot piece, and never a Combat-only or Loot-only one's.
+            for (int i = 0; i < CellLayouts.All.Length; i++)
+                CellLayouts.All[i].Sets = CellLayouts.All[i].Sets.Concat(new[] { new CellSet { Tag = SetTag.Combat | SetTag.Loot, Sleepers = new[] { new[] { 450, 150 }, new[] { 150, 450 } } } }).ToArray();
+            CellLayouts.ForgetTurned();
+            var mixBoth = planOf(CellSets.RoomCombat | CellSets.RoomLoot); var mixCombat = planOf(CellSets.RoomCombat); var mixLoot = planOf(CellSets.RoomLoot);
+            Check(mixBoth.Set == 5 && mixBoth.LootSet == 0 && mixCombat.Set == 2 && mixLoot.Set == 1 && mixLoot.LootSet == 3,
+                "a Combat + Loot set is a Combat + Loot piece's whole room, never a Combat or Loot piece's (both " + mixBoth.Set + "+" + mixBoth.LootSet + ", combat " + mixCombat.Set + ", loot " + mixLoot.Set + "+" + mixLoot.LootSet + ")");
+            var mixLine = CellLayoutEdits.Line(CellLayouts.All[0]);
+            var mixBack = CellLayoutEdits.FromLine(mixLine.Split('\t'), 0);
+            Check(mixLine.Contains("Combat+Loot/1/") && mixBack.Sets[4].Tag == (SetTag.Combat | SetTag.Loot) && CellLayoutEdits.Line(mixBack) == mixLine
+                && LayoutFold.CellEntry(mixLine.Split('\t')).Contains("Tag = SetTag.Combat | SetTag.Loot"), "a mixed set's tags save as Combat+Loot, read back, and fold as SetTag.Combat | SetTag.Loot");
+            Check(CellSets.ParseTag("Tier3", out var oldTag) && oldTag == SetTag.Tier3 && CellSets.TagName(SetTag.Combat | SetTag.Tier3, true) == "C+III", "an old single tag still reads; several show short (C+III)");
+            for (int i = 0; i < CellLayouts.All.Length; i++)
+                CellLayouts.All[i].Sets = CellLayouts.All[i].Sets.Take(4).ToArray();
+            CellLayouts.ForgetTurned();
             var tierTwo = new List<ExpansionRoom> { new ExpansionRoom { X = Expansion.GridX0, Y = Expansion.GridY0 + 4 * Expansion.GridCell, W = Expansion.GridCell, H = Expansion.GridCell, Tier = 2 } };
             Check(CellLayouts.Plans(tierTwo).Values.All(p => p.Set == 0), "a set of weight 0 never rolls: a tier II room with only that keeps the base contents");
 
