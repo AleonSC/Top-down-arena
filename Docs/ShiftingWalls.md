@@ -8,7 +8,7 @@ its base box's middle, cell-local; opening the set brings them back: `RoomWhole.
 own list, `LayoutDef.Shifters`, the HubLayoutEdits.txt line's fifth field, folded and COPY CODE; built while that plan is the hub's).
 Still: the Grid Core's and boss arenas' problem checks use the box round a wall's whole sweep (a spinning bar can be flagged near a lane
 it never touches). Previews (gaps): `CEDTAB=4 ARENASHIFT=1 CORETOOL=12 shot.sh x celled`, `CEDTAB=2 HUBID=1 HUBSHIFT=1 shot.sh x celled`. Previews: `SHIFTCELL=1 [SHIFTAT=<s>] EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`, `CEDSHIFT=1 CEDSEL=Shifter CEDSELIDX=0
-[CEDSHIFTAT=<s>] shot.sh x celled`, `CEDTAB=3 COREDEMO=1 CORETOOL=13 shot.sh x celled`. Mockup: `Docs/Mockups/shifting-walls.html` (approximate HTML, not the real draw code;
+[CEDSHIFTAT=<s>] shot.sh x celled`, `CEDTAB=3 COREDEMO=1 CORETOOL=12 shot.sh x celled`. Mockup: `Docs/Mockups/shifting-walls.html` (approximate HTML, not the real draw code;
 live copy https://claude.ai/artifact/53DbD5QjSbTgTRDSokfgAx).
 
 ## What it is

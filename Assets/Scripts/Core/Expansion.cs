@@ -1270,6 +1270,7 @@ namespace Arena
                 CoreLayouts.AddSolids(cover, core);  // the core's floor plan (Docs/Mockups/core-layouts.html)
                 CoreLayouts.AddPits(pits, core);     // (and its pits, Grid Core editor)
                 ShiftingWalls.AddCore(shifts, core);  // (and its shifting walls)
+                FloorRows.AddCore(floors, core);      // (and its moving floors)
             }
             else
                 core = CoreLayoutId.None;

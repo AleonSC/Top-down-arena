@@ -111,6 +111,38 @@ namespace Arena
             }
         }
 
+        /// A plan of core pieces' moving floors (`CoreLayouts.Floor`: the Grid core's, a boss arena's) in the world.
+        public static void AddPieces(List<MovingFloor> to, IEnumerable<int[]> pieces, Func<float, float, V2> at, float scale)
+        {
+            foreach (var p in pieces)
+                if (p[0] == CoreLayouts.Floor)
+                {
+                    var row = CoreLayouts.FloorRow(p);
+                    if (RowOk(row))
+                        to.Add(Of(row, at, scale));
+                }
+        }
+
+        public static void AddCore(List<MovingFloor> to, CoreLayoutId id) => AddPieces(to, CoreLayouts.Expanded(id), CoreLayouts.ToWorld, CoreLayouts.FrameToWorld);
+
+        /// What's wrong with a core piece floor (null: fine): its middle not over one of the plan's pits.
+        public static string PieceProblem(int[] p, IEnumerable<int[]> pieces)
+        {
+            var row = CoreLayouts.FloorRow(p);
+            if (!RowOk(row))
+                return "is broken";
+            var m = Motion(row);
+            float x = m[0] + m[2] * 0.5f, y = m[1] + m[3] * 0.5f;
+            foreach (var q in pieces)
+                if (q[0] == CoreLayouts.Pit || q[0] == CoreLayouts.RoundPit)
+                {
+                    var b = CoreLayouts.BoxOf(q);
+                    if (x > b[0] && y > b[1] && x < b[2] && y < b[3])
+                        return null;
+                }
+            return "is not over a pit";
+        }
+
         /// What's wrong with a cell's floor (null: fine): not over a pit, or (moving) out of the cell.
         public static string Problem(int[] row, CellLayout l)
         {
@@ -148,11 +180,22 @@ namespace Arena
 
         /// A crumbling floor's index -> the traps' clock it began to crumble at (every machine; the host sends it).
         readonly Dictionary<int, float> crumbleAt = new Dictionary<int, float>();
+        MovingFloor[] crumbleOf;  // the floors `crumbleAt` counts (a boss arena going up or down swaps them: forget the old ones)
+
+        void CrumbleSync()
+        {
+            var floors = ActiveFloors;
+            if (crumbleOf == floors)
+                return;
+            crumbleAt.Clear();
+            crumbleOf = floors;
+        }
         public int Crumbles;  // counter (tests)
 
         /// Seconds since floor i began to crumble (-1: whole).
         public float CrumbleT(int i)
         {
+            CrumbleSync();
             if (!crumbleAt.TryGetValue(i, out float at))
                 return -1f;
             float u = TrapClock - at;
@@ -168,6 +211,7 @@ namespace Arena
         /// Host, every tick: a whole crumbling floor someone stands on starts to go; one back from crumbling is forgotten.
         void TickCrumbles()
         {
+            CrumbleSync();
             var floors = ActiveFloors;
             if (floors.Length == 0)
                 return;
@@ -209,12 +253,13 @@ namespace Arena
         {
             int i = r.ReadUInt16();
             float at = r.ReadSingle();
+            CrumbleSync();
             if (!IsHost)
                 crumbleAt[i] = at;
         }
 
-        /// The moving floors in play: the Expanding map's, while its walls are up.
-        public MovingFloor[] ActiveFloors => RoomsOn ? CurrentWorld?.Floors ?? noFloors : noFloors;
+        /// The moving floors in play: the Expanding map's while its walls are up (the Grid core's included), else a boss arena's.
+        public MovingFloor[] ActiveFloors => RoomsOn ? CurrentWorld?.Floors ?? noFloors : BossArenaOn ? ArenaPlan.Floors : noFloors;
 
         /// The floor under p now (at least `pad` in from its edge), or -1.
         public int FloorAt(V2 p, float pad = 0f)

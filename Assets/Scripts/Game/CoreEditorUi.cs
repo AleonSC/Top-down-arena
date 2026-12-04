@@ -11,9 +11,9 @@ namespace Arena
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
-        enum CoreTool { Wall, Pillar, Crate, Heavy, Sleeper, Loot, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Erase }
+        enum CoreTool { Wall, Pillar, Crate, Heavy, Sleeper, Loot, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Floor, Erase }
 
-        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "SLEEPER", "LOOT", "CHEST", "PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "ERASE" };
+        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "SLEEPER", "LOOT", "CHEST", "PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "FLOOR", "ERASE" };
 
         /// The LASER tool's motions on the core (as the Cell Editor's `CedLaserMoves`, a sweep's reach in the core's units: 100 a square).
         static readonly int[][] CoreLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -27,11 +27,11 @@ namespace Arena
             || t == CoreTool.Loot || t == CoreTool.Chest || t == CoreTool.Turret;
 
         /// A big flat piece (a wall, pit, spike plate or slow field): picked after the small things over it, grabbed only by its own tool.
-        static bool CoreArea(int[] p) => p[0] == CoreLayouts.Wall || p[0] == CoreLayouts.Pit || p[0] == CoreLayouts.Shifter
+        static bool CoreArea(int[] p) => p[0] == CoreLayouts.Wall || p[0] == CoreLayouts.Pit || p[0] == CoreLayouts.Shifter || p[0] == CoreLayouts.Floor
             || (p[0] == CoreLayouts.Trap && p.Length > 1 && (p[1] == (int)TrapKind.Spike || p[1] == (int)TrapKind.Slow));
 
         /// The tool that makes this area piece (so it grabs it instead of drawing a new one).
-        static CoreTool CoreToolOf(int[] p) => p[0] == CoreLayouts.Wall ? CoreTool.Wall : p[0] == CoreLayouts.Pit ? CoreTool.Pit : p[0] == CoreLayouts.Shifter ? CoreTool.Shift
+        static CoreTool CoreToolOf(int[] p) => p[0] == CoreLayouts.Wall ? CoreTool.Wall : p[0] == CoreLayouts.Pit ? CoreTool.Pit : p[0] == CoreLayouts.Shifter ? CoreTool.Shift : p[0] == CoreLayouts.Floor ? CoreTool.Floor
             : p[0] == CoreLayouts.Trap && p[1] == (int)TrapKind.Slow ? CoreTool.Slow : CoreTool.Spikes;
         const int CoreSnap = CoreLayouts.Sq, CoreMinWall = CoreLayouts.Sq;  // the core's grid: wall corners on its lines, a wall at least a square thick
 
@@ -44,7 +44,30 @@ namespace Arena
         Vector2 coreFrom, coreTo, coreGrab;
         int coreMoveIdx = -1;
         string coreNote = "";
-        int coreShiftSel = -1;   // the shifting wall the SHIFT tool's motion panel edits (its index in the plan's pieces)
+        int coreShiftSel = -1;   // the shifting wall (or moving floor) the SHIFT WALL (FLOOR) tool's motion panel edits (its index in the plan's pieces)
+        FloorKind coreFloorKind;  // the FLOOR tool's kind for the next floor drawn
+
+        /// A tool that draws a piece with a motion panel: SHIFT WALL, FLOOR.
+        bool CoreMotionTool => coreTool == CoreTool.Shift || coreTool == CoreTool.Floor;
+
+        /// The piece kind the current motion tool makes.
+        int CoreMotionKind => coreTool == CoreTool.Floor ? CoreLayouts.Floor : CoreLayouts.Shifter;
+
+        /// Where a moving piece's shifting wall row starts (a floor's after its floor kind).
+        static int CoreMotionAt(int[] p) => p[0] == CoreLayouts.Floor ? 1 + FloorRows.At : 1;
+
+        /// A shifting wall's or moving floor's motion (a `CellLayout.Shifters` row).
+        static int[] CoreMotionRow(int[] p) => p[0] == CoreLayouts.Floor ? FloorRows.Motion(CoreLayouts.FloorRow(p)) : CoreLayouts.ShifterRow(p);
+
+        /// The piece with this motion (a floor keeps its kind).
+        static int[] CoreWithMotion(int[] p, int[] motion)
+        {
+            int at = CoreMotionAt(p);
+            var q = new int[at + motion.Length];
+            Array.Copy(p, q, at);
+            Array.Copy(motion, 0, q, at, motion.Length);
+            return q;
+        }
         bool coreShiftHandle;    // its slide's end handle being dragged
 
         static string CoreEditPath => Application.isEditor
@@ -177,7 +200,7 @@ namespace Arena
         /// The piece moved by (dx, dy) from how it was when grabbed (a set trap's place is after its trap kind; a laser moves both ends).
         static void CoreMovePiece(int[] p, int[] orig, int dx, int dy, Rect area)
         {
-            int at = p[0] == CoreLayouts.Trap ? 2 : 1;
+            int at = p[0] == CoreLayouts.Trap || p[0] == CoreLayouts.Floor ? 2 : 1;
             p[at] = orig[at] + dx;
             p[at + 1] = orig[at + 1] + dy;
             if (p[0] == CoreLayouts.Trap && p[1] == (int)TrapKind.Laser)
@@ -207,6 +230,15 @@ namespace Arena
             {
                 case CoreTool.Wall:
                     return CoreWallOf(coreFrom, coreTo, area, coreThin);
+                case CoreTool.Floor:
+                {
+                    var b = CoreBoxDrag(coreFrom, coreTo, area, CoreSnap / 2);  // (a moving floor: a still box over a pit until its motion is set)
+                    var row = FloorRows.Row(b[0], b[1], b[2], b[3], coreFloorKind);
+                    var piece = new int[row.Length + 1];
+                    piece[0] = CoreLayouts.Floor;
+                    Array.Copy(row, 0, piece, 1, row.Length);
+                    return piece;
+                }
                 case CoreTool.Shift:
                 {
                     var w = CoreWallOf(coreFrom, coreTo, area, true);  // (a shifting wall: a still box until its motion is set)
@@ -299,7 +331,7 @@ namespace Arena
                     Ui.Fill(At(d[0], d[1], d[2] - d[0], d[3] - d[1]), CrtStyle.Head.WithAlpha(0.10f));
                 Ui.Dot(At(CoreLayouts.W / 2f - CoreLayouts.GateClear, CoreLayouts.H / 2f - CoreLayouts.GateClear, CoreLayouts.GateClear * 2f, CoreLayouts.GateClear * 2f), CrtStyle.Gold.WithAlpha(0.10f));
             });
-            if (coreTool == CoreTool.Shift && CoreShiftPicked())
+            if (CoreMotionTool && CoreShiftPicked())
                 DrawCoreShiftPanel(new Rect(cv.x, cv.yMax + 10f, cv.width, body.yMax - cv.yMax - 10f));
 
             var tools = new Rect(cv.xMax + 16f, body.y + 62f, body.xMax - cv.xMax - 16f, body.height - 62f);
@@ -388,7 +420,7 @@ namespace Arena
         bool CoreShiftPicked()
         {
             var pieces = CorePieces();
-            return coreShiftSel >= 0 && coreShiftSel < pieces.Length && pieces[coreShiftSel][0] == CoreLayouts.Shifter;
+            return CoreMotionTool && coreShiftSel >= 0 && coreShiftSel < pieces.Length && pieces[coreShiftSel][0] == CoreMotionKind;
         }
 
         /// The selected shifting wall's motion panel, under the plan in two columns (ShiftWallPanel.cs): its rows written back to the piece.
@@ -396,20 +428,38 @@ namespace Arena
         void DrawCoreShiftPanel(Rect area)
         {
             var pieces = CorePieces();
+            var p = pieces[coreShiftSel];
+            bool floor = p[0] == CoreLayouts.Floor;
             int nth = 1;
             for (int i = 0; i < coreShiftSel; i++)
-                if (pieces[i][0] == CoreLayouts.Shifter)
+                if (pieces[i][0] == p[0])
                     nth++;
-            DkHeading(area.x, area.y, area.width, "Shifting wall " + nth);
+            string what = floor ? "Moving floor " : "Shifting wall ";
+            DkHeading(area.x, area.y, area.width, what + nth);
+            if (floor)
+            {
+                var kind = FloorRows.KindOf(CoreLayouts.FloorRow(p));  // (the next kind: PLATFORM, RETRACTING, CRUMBLING)
+                if (DkToolKey(new Rect(area.xMax - 110f, area.y, 110f, 20f), CedFloorKindNames[(int)kind], false, 9, false, CoreFloorInk(kind)))
+                {
+                    CorePush();
+                    p[1 + FloorRows.Kind] = ((int)kind + 1) % 3;
+                }
+            }
             int half = (ShiftPanelRows + 1) / 2;
             float colW = (area.width - 16f) / 2f;
             Func<int, Rect> Row = i => new Rect(area.x + (i < half ? 0f : colW + 16f), area.y + 24f + (i % half) * 24f, colW, 20f);
-            string id = (coreOnArena ? "arena" + arenaIndex : "core" + coreIndex) + ":" + coreShiftSel;  // (the BOSS ARENAS tab's arena, or the core plan)
-            var row = DrawShiftPanel(Row, 0, CoreLayouts.ShifterRow(pieces[coreShiftSel]), id, CorePush, CoreLayouts.W, CoreLayouts.W);
-            var piece = new int[row.Length + 1];
-            piece[0] = CoreLayouts.Shifter;
-            Array.Copy(row, 0, piece, 1, row.Length);
-            CorePieces()[coreShiftSel] = piece;
+            string sep = floor ? ":f" : ":";
+            string id = (coreOnArena ? "arena" + arenaIndex : "core" + coreIndex) + sep + coreShiftSel;  // (the BOSS ARENAS tab's arena, or the core plan)
+            var row = DrawShiftPanel(Row, 0, CoreMotionRow(p), id, CorePush, CoreLayouts.W, CoreLayouts.W);
+            CorePieces()[coreShiftSel] = CoreWithMotion(p, row);
+        }
+
+        /// A floor kind's key colour (as the Cell Editor's).
+        static Color CoreFloorInk(FloorKind k)
+        {
+            if (k == FloorKind.Crumbling)
+                return CrtStyle.Warn;
+            return k == FloorKind.Retracting ? CrtStyle.Danger : CrtStyle.Gold;
         }
 
         /// The chosen tool's own settings, under the tool keys.
@@ -431,6 +481,14 @@ namespace Arena
                 case CoreTool.Spikes:
                     corePhase = CedPairRow(tc.Next(24f), "BEAT", "A", "B", corePhase, CrtStyle.TrapRed);
                     break;
+                case CoreTool.Floor:
+                {
+                    int st = CedStepRow(tc.Next(22f), "KIND", CedFloorKindNames[(int)coreFloorKind], CoreFloorInk(coreFloorKind));
+                    if (st != 0)
+                        coreFloorKind = (FloorKind)(((int)coreFloorKind + st + 3) % 3);
+                    Ui.Label(tc.Next(30f), CoreShiftPicked() ? "Its motion panel is under the plan; its kind key is by its name." : "Drag out a floor over a pit; click one to give it SLIDE, SPIN or MORPH.", 9, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
+                    break;
+                }
                 case CoreTool.Shift:
                     Ui.Label(tc.Next(30f), CoreShiftPicked() ? "Its motion panel is under the plan: SLIDE, SPIN, MORPH and the beat." : "Drag out a shifting wall; click one to give it SLIDE, SPIN or MORPH (its panel shows under the plan).", 9, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
                     break;
@@ -459,7 +517,7 @@ namespace Arena
         /// "12 walls · 4 crates · 3 traps ...": what the plan holds.
         static string CoreCounts(int[][] pieces)
         {
-            int[] n = new int[11];
+            int[] n = new int[12];
             foreach (var p in pieces)
                 if (p[0] >= 0 && p[0] < n.Length)
                     n[p[0]]++;
@@ -467,7 +525,7 @@ namespace Arena
             Action<int, string> add = (c, w) => { if (c > 0) parts.Add(c + " " + w); };
             add(n[CoreLayouts.Wall], "walls"); add(n[CoreLayouts.Pillar], "pillars"); add(n[CoreLayouts.Crate] + n[CoreLayouts.Heavy], "crates");
             add(n[CoreLayouts.Trap], "traps"); add(n[CoreLayouts.Pit] + n[CoreLayouts.RoundPit], "pits"); add(n[CoreLayouts.Sleeper], "sleepers");
-            add(n[CoreLayouts.Loot], "loot"); add(n[CoreLayouts.Chest], "chests"); add(n[CoreLayouts.Shifter], "shifting walls");
+            add(n[CoreLayouts.Loot], "loot"); add(n[CoreLayouts.Chest], "chests"); add(n[CoreLayouts.Shifter], "shifting walls"); add(n[CoreLayouts.Floor], "moving floors");
             return parts.Count == 0 ? "empty" : string.Join(" · ", parts.ToArray());
         }
 
@@ -509,11 +567,11 @@ namespace Arena
             float sy = middle ? Mathf.Floor(ly / CoreSnap) * CoreSnap + CoreSnap / 2 : Mathf.Round(ly / snap) * snap;
             sx = Mathf.Clamp(sx, area.x, area.xMax); sy = Mathf.Clamp(sy, area.y, area.yMax);
 
-            bool shiftSel = coreShiftSel >= 0 && coreShiftSel < pieces.Length && pieces[coreShiftSel][0] == CoreLayouts.Shifter;
+            bool shiftSel = coreShiftSel >= 0 && coreShiftSel < pieces.Length && (pieces[coreShiftSel][0] == CoreLayouts.Shifter || pieces[coreShiftSel][0] == CoreLayouts.Floor);
             if (!shiftSel)
                 coreShiftSel = -1;
-            if (e.type == EventType.MouseDown && over && GUI.enabled && e.button == 0 && shiftSel && coreTool == CoreTool.Shift && pieces[coreShiftSel][1 + ShiftingWalls.SlideDir] != 0
-                && new Vector2(ShiftHandle(CoreLayouts.ShifterRow(pieces[coreShiftSel])).X - lx, ShiftHandle(CoreLayouts.ShifterRow(pieces[coreShiftSel])).Y - ly).magnitude < 40f)
+            if (e.type == EventType.MouseDown && over && GUI.enabled && e.button == 0 && shiftSel && CoreShiftPicked() && pieces[coreShiftSel][CoreMotionAt(pieces[coreShiftSel]) + ShiftingWalls.SlideDir] != 0
+                && new Vector2(ShiftHandle(CoreMotionRow(pieces[coreShiftSel])).X - lx, ShiftHandle(CoreMotionRow(pieces[coreShiftSel])).Y - ly).magnitude < 40f)
             {
                 CorePush();  // the selected shifting wall's slide handle: dragging it sets the track's reach
                 coreShiftHandle = true;
@@ -522,7 +580,7 @@ namespace Arena
             else if (coreShiftHandle && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
             {
                 if (shiftSel)
-                    pieces[coreShiftSel][1 + ShiftingWalls.SlideDist] = ShiftDragDist(CoreLayouts.ShifterRow(pieces[coreShiftSel]), lx, ly, CoreSnap / 2, CoreLayouts.W);
+                    pieces[coreShiftSel][CoreMotionAt(pieces[coreShiftSel]) + ShiftingWalls.SlideDist] = ShiftDragDist(CoreMotionRow(pieces[coreShiftSel]), lx, ly, CoreSnap / 2, CoreLayouts.W);
                 if (e.type == EventType.MouseUp)
                     coreShiftHandle = false;
                 e.Use();
@@ -546,8 +604,8 @@ namespace Arena
                     {
                         CorePush();  // grab it (a wall, pit or plate with its own tool; Shift draws a new one over it)
                         coreMoveIdx = hit;
-                        if (pieces[hit][0] == CoreLayouts.Shifter)
-                            coreShiftSel = hit;  // (the SHIFT tool's panel edits it)
+                        if (pieces[hit][0] == CoreLayouts.Shifter || pieces[hit][0] == CoreLayouts.Floor)
+                            coreShiftSel = hit;  // (the SHIFT WALL or FLOOR tool's panel edits it)
                         coreGrab = new Vector2(sx, sy);
                         coreOrigPiece = (int[])pieces[hit].Clone();
                     }
@@ -584,7 +642,7 @@ namespace Arena
                         CorePush();
                         var l = new List<int[]>(pieces) { np };
                         CoreSetPieces(l.ToArray());
-                        if (np[0] == CoreLayouts.Shifter)
+                        if (np[0] == CoreLayouts.Shifter || np[0] == CoreLayouts.Floor)
                             coreShiftSel = l.Count - 1;
                     }
                 }
@@ -628,6 +686,16 @@ namespace Arena
                     var o = at(0f, 0f, 0f, 0f);
                     float k = at(0f, 0f, 1000f, 1000f).width / 1000f;
                     DrawShiftOnCanvas((x, y) => new Vector2(o.x + x * k, o.y + y * k), CoreLayouts.ShifterRow(p), coreTool == CoreTool.Shift && coreShiftSel >= 0 && coreShiftSel < CorePieces().Length && CorePieces()[coreShiftSel] == p, strength);
+                    return;
+                }
+                case CoreLayouts.Floor:
+                {
+                    if (p.Length < 6)
+                        return;
+                    var o = at(0f, 0f, 0f, 0f);
+                    float k = at(0f, 0f, 1000f, 1000f).width / 1000f;
+                    var row = CoreLayouts.FloorRow(p);
+                    DrawShiftOnCanvas((x, y) => new Vector2(o.x + x * k, o.y + y * k), FloorRows.Motion(row), coreTool == CoreTool.Floor && coreShiftSel >= 0 && coreShiftSel < CorePieces().Length && CorePieces()[coreShiftSel] == p, strength, FloorRows.KindOf(row));
                     return;
                 }
                 case CoreLayouts.Sleeper:

@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -28,6 +29,13 @@ static partial class Shot {
       AP(9, 0, 3150, 1250, 0, 0, 0),
       AP(4, -550, 1650), AP(5, 3350, 2250), AP(6, 250, 2150, (int)ChestKind.Upgrade + 1),
     };
+    if (Environment.GetEnvironmentVariable("ARENAFLOOR") == "1")  // moving floors (CORETOOL=13: FLOOR): a pit with a sliding platform and a crumbling floor, a retracting floor in the left pit
+      a.Pieces = a.Pieces.Concat(new[] {
+        AP(7, 1450, 200, 600, 450),
+        AP(11, (int)FloorKind.Crumbling, 1850, 450, 150, 150, 0, 1000, 1000, 1, 0, 0, 0, 0),
+        AP(11, (int)FloorKind.Retracting, -450, 850, 100, 100, 0, 900, 1100, 1, 0, 2, 50, 0),
+        AP(11, (int)FloorKind.Platform, 1675, 220, 150, 150, 0, 900, 1100, 1, 0, 1, 200, 0),
+      }).ToArray();
     return a;
   }
 
@@ -38,6 +46,10 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("ARENADEMO") == "1") {
       var work = (BossArena[])typeof(ArenaApp).GetField("arenaWork", ArenaFlags).GetValue(app);
       work[index] = DemoArena(index);
+      if (Environment.GetEnvironmentVariable("ARENAFLOOR") == "1") {
+        typeof(ArenaApp).GetField("coreShiftSel", ArenaFlags).SetValue(app, work[index].Pieces.Length - 1);  // (the platform's panel)
+        ArenaApp.ShiftEdClockPin = 1.5f;
+      }
     }
     if (Environment.GetEnvironmentVariable("ARENASHIFT") == "1") {  // shifting walls in the arena, the last one's motion panel up (CORETOOL=12: SHIFT WALL)
       var work = (BossArena[])typeof(ArenaApp).GetField("arenaWork", ArenaFlags).GetValue(app);
