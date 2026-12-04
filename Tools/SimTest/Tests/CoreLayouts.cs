@@ -1,3 +1,4 @@
+using System.IO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -97,24 +98,24 @@ static partial class Program
         // The world: a layout's walls and pillars stand in the core in place of its rooms' random cover, the same on every build.
         var core = Expansion.GridCore();
         var plain = Expansion.Build(core, Expansion.GridCoreCuts());
-        var w1 = Expansion.Build(core, Expansion.GridCoreCuts(), null, null, CoreLayoutId.Reactor);
-        var w2 = Expansion.Build(core, Expansion.GridCoreCuts(), null, null, CoreLayoutId.Reactor);
-        int solids = CoreLayouts.Expanded(CoreLayoutId.Reactor).Count(p => p[0] < 2);
-        Check(w1.Core == CoreLayoutId.Reactor && plain.Core == CoreLayoutId.None && w1.Cover.Length == solids && w2.Cover.Length == solids
+        var w1 = Expansion.Build(core, Expansion.GridCoreCuts(), null, null, CoreLayouts.IdOf("Reactor"));
+        var w2 = Expansion.Build(core, Expansion.GridCoreCuts(), null, null, CoreLayouts.IdOf("Reactor"));
+        int solids = CoreLayouts.Expanded(CoreLayouts.IdOf("Reactor")).Count(p => p[0] < 2);
+        Check(w1.Core == CoreLayouts.IdOf("Reactor") && plain.Core == CoreLayoutId.None && w1.Cover.Length == solids && w2.Cover.Length == solids
               && w1.Cover.Where((c, i) => c.Pos.DistanceTo(w2.Cover[i].Pos) > 0.01f).Count() == 0,
             "the core's cover is its layout's " + solids + " walls and pillars, none of the random cover (" + plain.Cover.Length + " without)");
         var lay = w1.With(LayoutId.Cross);
-        Check(lay.Crates.Length == CoreLayouts.Crates(CoreLayoutId.Reactor).Length && lay.Crates.Length > 0 && lay.Solids.Length == w1.Cover.Length + w1.Walls().Count()
+        Check(lay.Crates.Length == CoreLayouts.Crates(CoreLayouts.IdOf("Reactor")).Length && lay.Crates.Length > 0 && lay.Solids.Length == w1.Cover.Length + w1.Walls().Count()
               && lay.Name.StartsWith("Reactor"), "in the hub the core's plan takes the place of the boss cycle's: its crates, none of the plan's walls (" + lay.Crates.Length + " crates)");
-        var notGrid = Expansion.Build(new List<ExpansionRoom>(), null, null, null, CoreLayoutId.Reactor);
+        var notGrid = Expansion.Build(new List<ExpansionRoom>(), null, null, null, CoreLayouts.IdOf("Reactor"));
         Check(notGrid.Core == CoreLayoutId.None && notGrid.Cover.Length == 0, "no core, no core layout");
 
         // The Grid Core editor's other things (owner Dec 3): pits in the world, set traps in the world's units, spots and chests where put;
         // they keep the plan's crates and walls as they were, and only pits count against the door lanes.
         {
-            int ci = (int)CoreLayoutId.Reactor;
+            int ci = (int)CoreLayouts.IdOf("Reactor");
             var keep = CoreLayoutEdits.CopyOf(CoreLayouts.All[ci].Pieces);
-            int crates0 = CoreLayouts.Crates(CoreLayoutId.Reactor).Length;
+            int crates0 = CoreLayouts.Crates(CoreLayouts.IdOf("Reactor")).Length;
             var extra = new List<int[]>(keep)
             {
                 new[] { CoreLayouts.Pit, 400, 400, 200, 100 }, new[] { CoreLayouts.RoundPit, 2050, 300, 50 },
@@ -123,15 +124,15 @@ static partial class Program
                 new[] { CoreLayouts.Trap, (int)TrapKind.Laser, 1500, 300, 1500, 900, 0, CellLayout.LaserSweep, 200 },
             };
             CoreLayoutEdits.Set(ci, extra.ToArray());
-            var wx = Expansion.Build(core, Expansion.GridCoreCuts(), null, null, CoreLayoutId.Reactor);
-            var traps = CoreLayouts.Traps(CoreLayoutId.Reactor);
+            var wx = Expansion.Build(core, Expansion.GridCoreCuts(), null, null, CoreLayouts.IdOf("Reactor"));
+            var traps = CoreLayouts.Traps(CoreLayouts.IdOf("Reactor"));
             var spike = traps.FirstOrDefault(t => t.Kind == TrapKind.Spike);
             var laser = traps.FirstOrDefault(t => t.Kind == TrapKind.Laser);
             V2 plate = CoreLayouts.ToWorld(700, 350);
             bool trapsOk = traps.Count == 3 && spike.Pos.DistanceTo(plate) < 0.5f && Math.Abs(spike.HalfX - 100 * CoreLayouts.FrameToWorld) < 0.5f && spike.Phase == 1
                            && laser.Motion == CellLayout.LaserSweep && Math.Abs(laser.Amount - 200 * CoreLayouts.FrameToWorld) < 1f && laser.To.DistanceTo(CoreLayouts.ToWorld(1500, 900)) < 0.5f;
-            bool spotsOk = CoreLayouts.Chests(CoreLayoutId.Reactor).Single().Value == (int)ChestKind.Upgrade + 1;
-            bool same = CoreLayouts.Crates(CoreLayoutId.Reactor).Length == crates0 && wx.Cover.Length == solids && wx.Pits.Length == 2;
+            bool spotsOk = CoreLayouts.Chests(CoreLayouts.IdOf("Reactor")).Single().Value == (int)ChestKind.Upgrade + 1;
+            bool same = CoreLayouts.Crates(CoreLayouts.IdOf("Reactor")).Length == crates0 && wx.Cover.Length == solids && wx.Pits.Length == 2;
             var inLane = new List<int[]>(extra) { new[] { CoreLayouts.Pit, 500, 0, 200, 100 }, new[] { CoreLayouts.Chest, 600, 50, 1 } };
             var lanes = CoreLayoutEdits.Problems(CoreLayouts.All[ci], inLane.ToArray());
             bool problemsOk = CoreLayoutEdits.Problems(CoreLayouts.All[ci], extra.ToArray()).Count == 0 && lanes.Count == 1 && lanes[0].StartsWith("1 pieces are in a door lane");
@@ -165,12 +166,43 @@ static partial class Program
         }
 
         // Saves keep the layout and the ones used; an older save has none (a fresh pick on Continue).
-        var made = new RunSave { Id = "c1", Wave = 12, LongRun = true, HasExpansion = true, ExpandSeed = 77, FloatCycle = 2, MapNumber = 3, CoreLayout = CoreLayoutId.Trenches, CoreLayoutsUsed = 0x105 };
+        var made = new RunSave { Id = "c1", Wave = 12, LongRun = true, HasExpansion = true, ExpandSeed = 77, FloatCycle = 2, MapNumber = 3, CoreLayout = CoreLayouts.IdOf("Trenches"), CoreLayoutsUsed = 0x105 };
         made.Seats.Add(new SeatSave { Name = "A", Vectors = 30 });
         var back = RunSave.Parse(made.ToText(), "c1");
         var old = RunSave.Parse(made.ToText().Replace("expand 77 2 3 0 8 261", "expand 77 2 3 0"), "c0");
-        Check(back != null && back.CoreLayout == CoreLayoutId.Trenches && back.CoreLayoutsUsed == 0x105 && old != null && old.CoreLayout == CoreLayoutId.None,
+        Check(back != null && back.CoreLayout == CoreLayouts.IdOf("Trenches") && back.CoreLayoutsUsed == 0x105 && old != null && old.CoreLayout == CoreLayoutId.None,
             "a save keeps the core layout and the ones used; an older save has none");
+
+        // Your own plans (owner Dec 4): NEW adds one at the end with a free name, a new one renames and deletes, its line saves and loads
+        // (a name the code doesn't have comes back as a plan of yours), and SAVE folds it into CoreLayouts.cs as a new entry.
+        {
+            int n0 = CoreLayouts.All.Length;
+            int a1 = CoreLayoutEdits.AddNew("Core"), a2 = CoreLayoutEdits.AddNew("Core");
+            bool added = a1 == n0 && a2 == n0 + 1 && CoreLayouts.All[a1].Name == "Core" && CoreLayouts.All[a2].Name == "Core 2" && CoreLayoutEdits.IsNew(a2)
+                && !CoreLayoutEdits.IsNew(0) && CoreLayouts.All[a2].Id == (CoreLayoutId)a2 && CoreLayouts.Name((CoreLayoutId)a2) == "Core 2";
+            bool renamed = CoreLayoutEdits.Rename(a2, "My Ring") && CoreLayouts.All[a2].Name == "My Ring" && !CoreLayoutEdits.Rename(a2, "Reactor") && !CoreLayoutEdits.Rename(0, "Other");
+            CoreLayoutEdits.Set(a2, new[] { new[] { CoreLayouts.Crate, 450, 250 }, new[] { CoreLayouts.Wall, 100, 100, 200, 100 } });
+            string file = CoreLayoutEdits.Serialize();
+            bool saved = file.Contains("My Ring\t2,450,250;0,100,100,200,100") && file.Contains("Core\t");
+            CoreLayouts.Remove(a2); CoreLayouts.Remove(a1);
+            bool gone = CoreLayouts.All.Length == n0 && CoreLayouts.IdOf("My Ring") == CoreLayoutId.None;
+            CoreLayoutEdits.Parse(file);
+            var back2 = CoreLayouts.IdOf("My Ring");
+            bool loaded = back2 != CoreLayoutId.None && CoreLayoutEdits.IsNew((int)back2) && CoreLayouts.Expanded(back2).Count == 2;
+            string code = File.ReadAllText(Path.Combine(RetiredDir(), "..", LayoutFold.CoreCode));
+            var foldedNames = new List<string>();
+            string folded = LayoutFold.Cores(code, CoreLayoutEdits.Whole + "\nMy Ring\t2,450,250;0,100,100,200,100", out string rest2, foldedNames);
+            string again = LayoutFold.Cores(folded, CoreLayoutEdits.Whole + "\nMy Ring\t2,450,250", out string rest3, new List<string>());
+            bool foldOk = rest2 == "" && foldedNames.Contains("My Ring") && folded.Contains("new CoreLayout { Name = \"My Ring\", Blurb = \"\",") && folded.Contains("P(2, 450, 250), P(0, 100, 100, 200, 100)")
+                && rest3 == "" && again.Contains("P(2, 450, 250) }") && !again.Contains("P(0, 100, 100, 200, 100)")
+                && System.Text.RegularExpressions.Regex.Matches(again, "Name = \"My Ring\"").Count == 1;
+            while (CoreLayouts.All.Length > n0) CoreLayouts.Remove(CoreLayouts.All.Length - 1);
+            Check(added && renamed && saved && gone && loaded && foldOk, "a plan of yours: NEW (free names), rename, save, load and fold into the code as a new entry (" + added + " " + renamed + " " + saved + " " + gone + " " + loaded + " " + foldOk + ")");
+            var rng0 = new Random(1); int used0 = 0;
+            BareSlate(() => Check(CoreLayouts.Pick(rng0, ref used0, CoreLayoutId.None) == CoreLayoutId.None
+                && Expansion.Build(Expansion.GridCore(), Expansion.GridCoreCuts(), null, null, CoreLayoutId.None).Cover.Length == 0,
+                "with no plans a run's core has none (None) and is bare floor"));
+        }
 
         // A game: the host picks one at the start and the client gets it; a new pick reaches the client too.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;

@@ -6,7 +6,7 @@ using System.Text;
 namespace Arena
 {
     /// The core's floor plans (`CoreLayouts`) edited in the game with the Cell Editor's GRID CORE tab. An edit replaces a layout's `Pieces` (the whole room since Dec 2; a file
-    /// without the `Whole` line holds older quarter or half edits, unfolded as they load) and lives in CoreLayoutEdits.txt until the Cell Editor's SAVE in the Unity editor (`LayoutFold`) writes it into CoreLayouts.cs. One line per layout: name, then its pieces
+    /// without the `Whole` line holds older quarter or half edits, unfolded as they load) and lives in CoreLayoutEdits.txt until the Cell Editor's SAVE in the Unity editor (`LayoutFold`) writes it into CoreLayouts.cs. One line per layout (a name the code doesn't have: a plan of yours, made with NEW): name, then its pieces
     /// ({kind,x,y,w,h} wall, {1,x,y,r} pillar, {2,x,y} crate, {3,x,y} heavy crate; comma separated, pieces separated by ;), tab separated.
     public static class CoreLayoutEdits
     {
@@ -14,7 +14,7 @@ namespace Arena
         /// The header line that marks a file of whole-room edits (Dec 2); a file without it is unfolded (`CoreLayouts.Unfold`).
         public const string Whole = "#! whole rooms";
 
-        static int[][][] original;
+        static Dictionary<string, int[][]> original;  // (by name: the code's plans; a plan of yours not in the code yet has none)
 
         static int[][] Copy(int[][] a)
         {
@@ -28,9 +28,47 @@ namespace Arena
         {
             if (original != null)
                 return;
-            original = new int[CoreLayouts.All.Length][][];
-            for (int i = 0; i < original.Length; i++)
-                original[i] = Copy(CoreLayouts.All[i].Pieces);
+            original = new Dictionary<string, int[][]>();
+            foreach (var l in CoreLayouts.All)
+                original[l.Name] = Copy(l.Pieces);
+        }
+
+        /// A plan of yours the code doesn't have yet (made with NEW, not saved into the code).
+        public static bool IsNew(int index)
+        {
+            Snapshot();
+            return !original.ContainsKey(CoreLayouts.All[index].Name);
+        }
+
+        /// A new, empty plan of yours at the end of the list, a free name from `name`; its index, or -1 when the list is full.
+        public static int AddNew(string name)
+        {
+            Snapshot();
+            return CoreLayouts.Add(new CoreLayout { Name = FreeName(name), Blurb = "", Pieces = new int[0][] });
+        }
+
+        /// `name`, or `name 2`, `name 3`... if a plan has it.
+        public static string FreeName(string name)
+        {
+            name = (name ?? "").Replace("\t", " ").Replace("\"", "'").Replace(";", " ").Trim();
+            if (name.Length == 0) name = "Core";
+            string n = name;
+            for (int k = 2; Array.Exists(CoreLayouts.All, x => x.Name == n); k++)
+                n = name + " " + k;
+            return n;
+        }
+
+        /// Renames a new plan of yours (one in the code keeps its name: SAVE finds it by name); false if it can't.
+        public static bool Rename(int index, string name)
+        {
+            if (index < 0 || index >= CoreLayouts.All.Length || !IsNew(index))
+                return false;
+            var l = CoreLayouts.All[index];
+            name = (name ?? "").Replace("\t", " ").Replace("\"", "'").Replace(";", " ").Trim();
+            if (name.Length == 0 || name == l.Name || Array.Exists(CoreLayouts.All, x => x.Name == name) || original.ContainsKey(name))
+                return false;
+            l.Name = name;
+            return true;
         }
 
         public static int[][] CopyOf(int[][] pieces) => Copy(pieces);
@@ -39,7 +77,7 @@ namespace Arena
         public static int[][] Original(int index)
         {
             Snapshot();
-            return Copy(original[index]);
+            return original.TryGetValue(CoreLayouts.All[index].Name, out var o) ? Copy(o) : new int[0][];
         }
 
         public static string Line(string name, int[][] pieces)
@@ -53,7 +91,7 @@ namespace Arena
         public static bool IsEdited(int index)
         {
             Snapshot();
-            return Line("", CoreLayouts.All[index].Pieces) != Line("", original[index]);
+            return !original.TryGetValue(CoreLayouts.All[index].Name, out var o) || Line("", CoreLayouts.All[index].Pieces) != Line("", o);
         }
 
         public static void Set(int index, int[][] pieces)
@@ -70,14 +108,13 @@ namespace Arena
             {
                 int i = Array.FindIndex(CoreLayouts.All, l => l.Name == n);
                 if (i >= 0)
-                    original[i] = Copy(CoreLayouts.All[i].Pieces);
+                    original[n] = Copy(CoreLayouts.All[i].Pieces);
             }
         }
 
         public static void Revert(int index)
         {
-            Snapshot();
-            Set(index, original[index]);
+            Set(index, Original(index));
         }
 
         static bool Hits(int[] b, int[] d) => b[0] < d[2] && b[2] > d[0] && b[1] < d[3] && b[3] > d[1];
@@ -175,6 +212,8 @@ namespace Arena
                 if (f.Length != 2)
                     continue;
                 int index = Array.FindIndex(CoreLayouts.All, l => l.Name == f[0]);
+                if (index < 0 && f[0].Trim().Length > 0)
+                    index = AddNew(f[0]);  // (a plan of yours: made with NEW, not in the code yet)
                 if (index < 0)
                     continue;
                 try
