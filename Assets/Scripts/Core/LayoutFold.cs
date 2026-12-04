@@ -118,9 +118,7 @@ namespace Arena
                 var b = new StringBuilder("new CellSet { Tag = SetTag." + f[0].Replace("+", " | SetTag."));
                 if (f[1] != "1")
                     b.Append(", Weight = ").Append(f[1]);
-                if (f[2].Length > 0) b.Append(", Sleepers = ").Append(Points(f[2], "P"));
-                if (f[3].Length > 0) b.Append(", Traps = ").Append(Points(f[3], "T"));
-                if (f[4].Length > 0) b.Append(", Loot = ").Append(Points(f[4], "P"));
+                // (f[2..4], the retired slots, are left out)
                 if (f[5].Length > 0) b.Append(",\n                    SetTraps = ").Append(SetTraps(f[5]));
                 if (f[7].Length > 0) b.Append(",\n                    Spawns = ").Append(SpawnsCode(f[7]));
                 if (f[8].Length > 0) b.Append(", Chests = ").Append(ChestsCode(f[8]));
@@ -169,10 +167,7 @@ namespace Arena
             if (Field(f, 15).Length > 0)
                 more.Append(",\n                Sets = ").Append(SetsCode(f[15]));
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
-                + "                Walls = " + Points(f[1], "W") + ",\n"
-                + "                Sleepers = " + Points(f[2], "P") + ",\n"
-                + "                Traps = " + Points(f[3], "T") + ",\n"
-                + "                Loot = " + Points(f[4], "P") + more + " }";
+                + "                Walls = " + Points(f[1], "W") + more + " }";  // (f[2..4], the retired slots, are left out)
         }
 
         /// The Cell Editor's COPY CODE (owner Dec 3): the layout as the exact entry SAVE writes into CellLayouts.cs's `All` (the same

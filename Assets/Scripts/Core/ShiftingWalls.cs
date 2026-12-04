@@ -355,8 +355,7 @@ namespace Arena
             return new[] { (int)Math.Floor(x0), (int)Math.Floor(y0), (int)Math.Ceiling(x1), (int)Math.Ceiling(y1) };
         }
 
-        /// What a cell's shifting wall sweeps over that it shouldn't (null: fine): a door lane, a sleeper, trap
-        /// or loot spot, or out of the cell.
+        /// What a cell's shifting wall sweeps over that it shouldn't (null: fine): a door lane, or out of the cell (`l`: the cell it's in).
         public static string SweepProblem(int[] row, CellLayout l)
         {
             var s = InFrame(row);
@@ -369,10 +368,6 @@ namespace Arena
                 foreach (var lane in new[] { new V2(300f, 25f), new V2(300f, 575f), new V2(25f, 300f), new V2(575f, 300f) })
                     if (Inside(q, lane, 40f))
                         return "sweeps over a door lane";
-                foreach (var a in new[] { l.Sleepers, l.Loot, l.Traps })
-                    foreach (var p in a ?? new int[0][])
-                        if (Inside(q, new V2(p[0], p[1]), 12f))
-                            return "sweeps over a sleeper, loot or trap spot";
             }
             return null;
         }

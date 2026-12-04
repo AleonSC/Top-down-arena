@@ -6,7 +6,7 @@ namespace Arena
 {
     public enum TrapKind : byte { Turret, Spike, Slow, Laser, Trapdoor }  // (Trapdoor: Trapdoors.cs)
 
-    /// A room trap (owner Nov 20): stands at a trap slot of a cell layout (`CellLayout.Traps`) in a Combat room.
+    /// A room trap (owner Nov 20): one a cell layout sets by hand (`CellLayout.SetTraps`) in a Combat room, or a core plan's or boss arena's.
     public struct RoomTrap
     {
         public V2 Pos;
@@ -19,15 +19,13 @@ namespace Arena
         public byte Phase;          // a spike plate's half of the cycle (0 or 1: RoomTraps.SpikeCycleAt)
     }
 
-    /// Room traps: every Combat cell's trap slots roll in mirror groups under the cell's theme and pattern, seeded from the cell (no wire
-    /// data: every machine derives the same list from `Expanded`). A turret shoots the nearest player in a wave, a spike plate hurts
+    /// Room traps: every Combat cell's set traps (`CellLayout.SetTraps`, placed in the Cell Editor; a trap odds square rolls, seeded from
+    /// the cell: no wire data, every machine derives the same list from `Expanded`; no rolled slots since Dec 4, Docs/CleanSlate.md). A turret shoots the nearest player in a wave, a spike plate hurts
     /// whoever stands on it while its spikes are up (a slow on/off cycle), a slow field slows whoever stands in it. Shops, the Black Market, chest and other rooms never get any. Look: Game/RoomTrapLook.cs.
     public static class RoomTraps
     {
-        public const float EmptyChance = 0.35f;
         public const float SpikeTick = 0.6f, SlowMult = 0.55f;
         public const float Tile = 50f;  // the floor grid (FloorGridLook.cs): world-anchored lines this far apart (the lattice's origin and cell are on it); plates sit on whole squares of it
-        public static readonly float[] SpikeSizes = { 25f, 50f }, SlowSizes = { 25f, 50f, 75f }, SpikeLongs = { 75f, 100f, 125f }, SlowLongs = { 100f, 125f, 150f };  // (half a side, whole grid squares; a slot takes the biggest that fits, or one smaller)
         public const float SizeGap = 10f;  // (a plate keeps this far from walls and the cell's edge)
         public const float TurretRange = 520f, TurretInterval = 1.5f, TurretShotSpeed = 330f, TurretLife = 1.8f;
 
@@ -107,53 +105,11 @@ namespace Arena
         /// A turret's health: your shots wear it down, and at zero it is wrecked for the rest of the map.
         public static float TurretHp(int wave) => 40f + 4f * Math.Max(0, wave);
 
-        /// Room around a slot: how big a square (half side) fits at cell-local (x, y) without touching a wall or leaving the cell.
-        public static float Fit(int[][] walls, float x, float y)
-        {
-            float fit = Math.Min(Math.Min(x, y), Math.Min(CellLayouts.Cell - x, CellLayouts.Cell - y));
-            foreach (var w in walls)
-            {
-                float dx = Math.Max(Math.Max(w[0] - x, x - (w[0] + w[2])), 0f), dy = Math.Max(Math.Max(w[1] - y, y - (w[1] + w[3])), 0f);
-                fit = Math.Min(fit, Math.Max(dx, dy));
-            }
-            return fit - SizeGap;
-        }
-
-        /// A plate's half side: the biggest size that fits, now and then (a third) the one below, so neighbours differ.
-        public static float PickHalf(float[] sizes, float fit, DetRandom rng)
-        {
-            int k = 0;
-            while (k + 1 < sizes.Length && sizes[k + 1] <= fit)
-                k++;
-            if (k > 0 && rng.Float() < 0.34f)
-                k--;
-            else
-                rng.Float();
-            return sizes[k];
-        }
-
         /// A plate's middle on one axis so its edges lie on grid lines: a square's middle for an odd number of squares, a line for an even one.
         public static float SnapCentre(float v, float half)
         {
             bool odd = ((int)Math.Round(2f * half / Tile) & 1) == 1;
             return odd ? (float)Math.Floor(v / Tile) * Tile + Tile / 2f : (float)Math.Round(v / Tile) * Tile;
-        }
-
-        /// A plate moved onto the grid: the spot nearest the slot (at most a square away) that stays clear of walls; false if none.
-        public static bool SnapPlate(int[][] walls, ref float x, ref float y, float hx, float hy, List<float[]> others = null)
-        {
-            float cx = SnapCentre(x, hx), cy = SnapCentre(y, hy), best = float.MaxValue, bx = 0f, by = 0f;
-            for (int i = -1; i <= 1; i++)
-                for (int j = -1; j <= 1; j++)
-                {
-                    float px = cx + i * Tile, py = cy + j * Tile, d = (px - x) * (px - x) + (py - y) * (py - y);
-                    if (d < best && RectFree(walls, px, py, hx, hy, SnapGap) && !Overlaps(others, px, py, hx, hy))
-                    { best = d; bx = px; by = py; }
-                }
-            if (best == float.MaxValue)
-                return false;
-            x = bx; y = by;
-            return true;
         }
 
         /// Does a plate here overlap one of `others` (each: x, y, half x, half y)? Plates may touch, never overlap.
@@ -179,321 +135,19 @@ namespace Arena
             return true;
         }
 
-        /// A plate's half width and height: a square, or, where walls pinch the square (a lane or an alcove), now and then (half the time)
-        /// a strip lying along the open way: the long side the longest that fits.
-        public static void PickSize(int[][] walls, float x, float y, float[] sizes, float[] longs, DetRandom rng, out float hx, out float hy)
-        {
-            float fit = Fit(walls, x, y), h = PickHalf(sizes, fit, rng);
-            hx = hy = h;
-            bool strip = rng.Float() < 0.5f;
-            if (!strip || fit >= sizes[sizes.Length - 1] || h > sizes[1])
-                return;
-            for (int k = longs.Length - 1; k >= 0; k--)
-            {
-                bool okX = RectFree(walls, x, y, longs[k], h), okY = RectFree(walls, x, y, h, longs[k]);
-                if (okX || okY)
-                {
-                    if (okX && (!okY || rng.Float() < 0.5f)) hx = longs[k]; else hy = longs[k];
-                    return;
-                }
-            }
-        }
-
         public static bool InRect(V2 centre, V2 p, float hx, float hy) => Math.Abs(p.X - centre.X) <= hx && Math.Abs(p.Y - centre.Y) <= hy;
-
-        /// A cell's trap theme (owner Nov 30: traps read as placed, not scattered): one floor kind for the whole cell, or spike plates and
-        /// slow fields taking turns, group by group.
-        public enum Theme : byte { Spikes, Slows, Split }
-
-        /// Which of a cell's slot groups get a trap: all (each still may stay empty), every other one, the outer ones (the farther half from
-        /// the cell's middle) or the inner ones. Only Full leaves groups empty by chance: the others are a shape already.
-        public enum Pattern : byte { Full, Alternate, Outer, Inner }
-
-        public static Theme RollTheme(DetRandom rng)
-        {
-            float r = rng.Float();
-            return r < 0.4f ? Theme.Spikes : r < 0.75f ? Theme.Slows : Theme.Split;
-        }
-
-        public static Pattern RollPattern(DetRandom rng)
-        {
-            float r = rng.Float();
-            return r < 0.4f ? Pattern.Full : r < 0.6f ? Pattern.Alternate : r < 0.8f ? Pattern.Outer : Pattern.Inner;
-        }
-
-        /// What a slot group holds: nothing (EmptyChance, once for the whole group, only when `mayBeEmpty`), a turret (a wall group, as
-        /// likely as before), or a floor trap of the cell's theme (Split: by `floorIndex`, the group's place among the cell's floor groups so
-        /// far, which a floor trap moves on). Floor groups never get a turret: turrets sit in the wall.
-        public static TrapKind? RollGroup(DetRandom rng, bool onWall, Theme theme, ref int floorIndex, bool mayBeEmpty = true)
-        {
-            bool empty = rng.Float() < EmptyChance;
-            float r = rng.Float();
-            if (empty && mayBeEmpty)
-                return null;
-            if (onWall && r < 0.6f)
-                return TrapKind.Turret;
-            var kind = theme == Theme.Spikes ? TrapKind.Spike : theme == Theme.Slows ? TrapKind.Slow : (floorIndex & 1) == 0 ? TrapKind.Spike : TrapKind.Slow;
-            floorIndex++;
-            return kind;
-        }
-
-        /// How near (px) a slot must come to another's mirror image for the two to be one group.
-        public const float GroupTol = 12f;
-
-        /// The eight ways a cell maps onto itself about its middle: 0 as is, 1 mirrored left-right, 2 top-bottom, 3 both (a half turn),
-        /// 4 and 5 quarter turns, 6 and 7 the diagonal flips (4-7 swap a plate's width and height).
-        public static V2 Image(V2 p, int k)
-        {
-            float c = CellLayouts.Cell / 2f, u = p.X - c, v = p.Y - c;
-            switch (k)
-            {
-                case 1: return new V2(c - u, c + v);
-                case 2: return new V2(c + u, c - v);
-                case 3: return new V2(c - u, c - v);
-                case 4: return new V2(c - v, c + u);
-                case 5: return new V2(c + v, c - u);
-                case 6: return new V2(c + v, c + u);
-                case 7: return new V2(c - v, c - u);
-            }
-            return p;
-        }
-
-        public static bool Swaps(int k) => k >= 4;
-
-        /// The map (1-7) taking slot `a` nearest onto slot `b`, within `tol`; -1 if none does.
-        public static int ImageOf(int[] a, int[] b, float tol = GroupTol)
-        {
-            int best = -1;
-            float bd = tol;
-            for (int k = 1; k < 8; k++)
-            {
-                var q = Image(new V2(a[0], a[1]), k);
-                float d = Math.Max(Math.Abs(q.X - b[0]), Math.Abs(q.Y - b[1]));
-                if (d <= bd)
-                {
-                    bd = d;
-                    best = k;
-                }
-            }
-            return best;
-        }
-
-        /// A cell's trap slots in mirror groups: slots that are each other's image (`ImageOf`) and lean on a wall alike roll as one, so a
-        /// pair is two of the same or none. Each group lists slot indices, its leader (the lowest) first; groups in their leaders' order.
-        public static List<List<int>> SlotGroups(int[][] slots)
-        {
-            int n = slots.Length;
-            var root = new int[n];
-            for (int i = 0; i < n; i++)
-                root[i] = i;
-            Func<int, int> find = null;
-            find = q => root[q] == q ? q : (root[q] = find(root[q]));
-            for (int i = 0; i < n; i++)
-                for (int j = i + 1; j < n; j++)
-                    if (slots[i][2] == slots[j][2] && ImageOf(slots[i], slots[j]) > 0)
-                    {
-                        int a = find(i), b = find(j);
-                        if (a != b)
-                            root[Math.Max(a, b)] = Math.Min(a, b);
-                    }
-            var groups = new List<List<int>>();
-            var byRoot = new Dictionary<int, List<int>>();
-            for (int i = 0; i < n; i++)
-            {
-                int r = find(i);
-                if (r != i && ImageOf(slots[r], slots[i], GroupTol * 2f) < 0)
-                    r = i;  // (linked only through another slot and no image of the leader itself: it rolls on its own)
-                if (!byRoot.TryGetValue(r, out var g))
-                {
-                    byRoot[r] = g = new List<int>();
-                    groups.Add(g);
-                }
-                g.Add(i);
-            }
-            return groups;
-        }
-
-        /// Does the cell's pattern keep group `gi` (its leader `d` px from the cell's middle; `dMid` halfway between the nearest and the farthest leader)?
-        public static bool Keeps(Pattern pattern, int gi, float d, float dMid)
-        {
-            switch (pattern)
-            {
-                case Pattern.Alternate: return (gi & 1) == 0;
-                case Pattern.Outer: return d >= dMid - 0.5f;
-                case Pattern.Inner: return d <= dMid + 0.5f;
-            }
-            return true;
-        }
-
-        /// A plate whose partners must fit too: inside the cell (by SnapGap) and touching walls at most, never in one.
-        public static bool PlateClear(int[][] walls, float x, float y, float hx, float hy)
-            => x - hx >= SnapGap && y - hy >= SnapGap && x + hx <= CellLayouts.Cell - SnapGap && y + hy <= CellLayouts.Cell - SnapGap && RectFree(walls, x, y, hx, hy, 0f);
-
-        public const float LaneMax = 200f;  // a lane at most this wide (wall to wall) gets a plate spanning it
-
-        static bool OnGrid(float v) => Math.Abs(v / Tile - Math.Round(v / Tile)) < 0.001f;
-
-        /// How far the plate's side (axis 0: x, 1: y; `dir` -1 or +1) is from the nearest wall face straight out across its whole side, or
-        /// float.MaxValue with none.
-        public static float WallGap(int[][] walls, float x, float y, float hx, float hy, int axis, int dir)
-        {
-            float best = float.MaxValue;
-            foreach (var w in walls)
-            {
-                float a0 = axis == 0 ? w[1] : w[0], a1 = a0 + (axis == 0 ? w[3] : w[2]), lo = axis == 0 ? y - hy : x - hx, hi = axis == 0 ? y + hy : x + hx;
-                if (a1 <= lo || a0 >= hi)
-                    continue;  // (not across the plate's side)
-                float edge = axis == 0 ? x + dir * hx : y + dir * hy, near = dir > 0 ? (axis == 0 ? w[0] : w[1]) : (axis == 0 ? w[0] + w[2] : w[1] + w[3]);
-                float d = (near - edge) * dir;
-                if (d >= -0.01f && d < best)
-                    best = Math.Max(0f, d);
-            }
-            return best;
-        }
-
-        /// A plate fitted to the walls round it (owner Nov 30: traps built into the room): in a lane (walls both sides across it, at most
-        /// LaneMax apart) it spans wall to wall; otherwise, with a wall at most a square off one side, it slides over to touch it. Its edges
-        /// stay on the floor grid; it never goes into a wall, out of the cell or onto another plate. True if it moved.
-        public static bool FitToWalls(int[][] walls, ref float x, ref float y, ref float hx, ref float hy, List<float[]> others)
-        {
-            for (int axis = 0; axis < 2; axis++)
-            {
-                float gn = WallGap(walls, x, y, hx, hy, axis, -1), gp = WallGap(walls, x, y, hx, hy, axis, 1), h = axis == 0 ? hx : hy, c = axis == 0 ? x : y;
-                if (gn == float.MaxValue || gp == float.MaxValue || gn + gp < 1f || 2f * h + gn + gp > LaneMax)
-                    continue;
-                float lo = c - h - gn, hi = c + h + gp, nc = (lo + hi) / 2f, nh = (hi - lo) / 2f;
-                float tx = axis == 0 ? nc : x, ty = axis == 0 ? y : nc, thx = axis == 0 ? nh : hx, thy = axis == 0 ? hy : nh;
-                if (OnGrid(lo) && OnGrid(hi) && PlateClear(walls, tx, ty, thx, thy) && !Overlaps(others, tx, ty, thx, thy))
-                {
-                    x = tx; y = ty; hx = thx; hy = thy;
-                    return true;
-                }
-            }
-            float bestGap = Tile + 0.5f; int bAxis = -1, bDir = 0;
-            for (int axis = 0; axis < 2; axis++)
-                for (int dir = -1; dir <= 1; dir += 2)
-                {
-                    float g = WallGap(walls, x, y, hx, hy, axis, dir);
-                    if (g < 0.5f)
-                        return false;  // (already against a wall)
-                    if (g < bestGap) { bestGap = g; bAxis = axis; bDir = dir; }
-                }
-            if (bAxis < 0)
-                return false;
-            float sx = x + (bAxis == 0 ? bDir * bestGap : 0f), sy = y + (bAxis == 1 ? bDir * bestGap : 0f);
-            if (!OnGrid(sx - hx) || !OnGrid(sy - hy) || !PlateClear(walls, sx, sy, hx, hy) || Overlaps(others, sx, sy, hx, hy))
-                return false;
-            x = sx; y = sy;
-            return true;
-        }
-
-        /// A group's plates from its leader's (x, y, hx, hy): each partner the leader's mirror image; null if one doesn't fit.
-        static List<float[]> Mirrored(int[][] walls, int[][] slots, List<int> g, List<float[]> others, float x, float y, float hx, float hy)
-        {
-            var at = new List<float[]>();
-            var lead = slots[g[0]];
-            foreach (int s in g)
-            {
-                int k = s == g[0] ? 0 : ImageOf(lead, slots[s], GroupTol * 2f);
-                var c = Image(new V2(x, y), Math.Max(0, k));
-                float mhx = Swaps(k) ? hy : hx, mhy = Swaps(k) ? hx : hy;
-                if (!PlateClear(walls, c.X, c.Y, mhx, mhy) || Overlaps(others, c.X, c.Y, mhx, mhy) || Overlaps(at, c.X, c.Y, mhx, mhy))
-                    return null;
-                at.Add(new[] { c.X, c.Y, mhx, mhy });
-            }
-            return at;
-        }
-
-        /// A group's plates: the leader at the size it rolled, snapped onto the grid and fitted to the walls, the partners its mirror images.
-        /// A group that can't fit whole (a partner in a wall, plates overlapping) tries without the fit, then the next square size down; null: none.
-        public static List<float[]> PlaceGroup(int[][] walls, int[][] slots, List<int> g, List<float[]> others, float[] sizes, float hx, float hy)
-        {
-            var tries = new List<float[]> { new[] { hx, hy } };
-            for (int k = sizes.Length - 1; k >= 0; k--)
-                if (sizes[k] < Math.Max(hx, hy))
-                    tries.Add(new[] { sizes[k], sizes[k] });
-            var lead = slots[g[0]];
-            foreach (var t in tries)
-            {
-                float x = lead[0], y = lead[1];
-                if (!SnapPlate(walls, ref x, ref y, t[0], t[1], others))
-                    continue;
-                float fx = x, fy = y, fhx = t[0], fhy = t[1];
-                if (FitToWalls(walls, ref fx, ref fy, ref fhx, ref fhy, others))
-                {
-                    var fit = Mirrored(walls, slots, g, others, fx, fy, fhx, fhy);
-                    if (fit != null)
-                        return fit;
-                }
-                var plain = Mirrored(walls, slots, g, others, x, y, t[0], t[1]);
-                if (plain != null)
-                    return plain;
-            }
-            return null;
-        }
 
         /// A room that may hold traps: a whole-cell Combat room (not the core).
         public static bool Eligible(ExpansionRoom r)
             => r.Kind == RoomKind.Combat && !r.Floating && r.Surprise == 0 && CellLayouts.OnLattice(r) && !Expansion.IsGridCore(r);
 
-        /// One cell's traps, in the cell's own frame (0..600), seeded from the cell's place (cx, cy) (owner Nov 30: placed, not scattered):
-        /// the cell rolls a theme (`Theme`) and a pattern (`Pattern`); its slots fall in mirror groups (`SlotGroups`), each rolling once; a
-        /// group's plates are the leader's size, snapped onto the grid and fitted to the walls, and its mirror images (`PlaceGroup`). Spike
-        /// plates take turns (`RoomTrap.Phase`): one spike group, then the next, half a cycle apart, and neighbouring cells the other way round.
+        /// One cell's traps, in the cell's own frame (0..600): exactly the ones its layout sets (`SetTrapsOf`; a trap odds square rolls,
+        /// seeded from the cell's place (cx, cy)). Spike plates take turns (`RoomTrap.Phase`), neighbouring cells the other way round.
         public static List<RoomTrap> CellTraps(CellLayouts.CellPlan plan, int cx, int cy)
         {
-            var list = new List<RoomTrap>();
             var turned = CellLayouts.TurnedOf(plan);
-            if (turned.SetTraps.Length > 0)
-                return SetTrapsOf(turned.SetTraps, (cx + cy) & 1, new DetRandom(unchecked(cx * -2048144777 ^ cy * -1028477379 ^ 0x27d4eb2f)));
-            var slots = turned.Traps;
-            var sizeRng = new DetRandom(cx * 40503 ^ cy * 69069 ^ 0x1b873593);
-            var rng = new DetRandom(cx * 83492791 ^ cy * 2654435 ^ 0x2545f491);
-            var theme = RollTheme(rng);
-            var pattern = RollPattern(rng);
-            var groups = SlotGroups(slots);
-            float c = CellLayouts.Cell / 2f, dMin = float.MaxValue, dMax = 0f;
-            var dist = new float[groups.Count];
-            for (int gi = 0; gi < groups.Count; gi++)
-            {
-                var l = slots[groups[gi][0]];
-                dist[gi] = Math.Max(Math.Abs(l[0] - c), Math.Abs(l[1] - c));
-                dMin = Math.Min(dMin, dist[gi]);
-                dMax = Math.Max(dMax, dist[gi]);
-            }
-            var plates = new List<float[]>();  // (this cell's plates so far: a new one never overlaps them)
-            int floorIndex = 0, spikeIndex = 0, cellPhase = (cx + cy) & 1;
-            for (int gi = 0; gi < groups.Count; gi++)
-            {
-                var g = groups[gi];
-                var lead = slots[g[0]];
-                int fi = floorIndex;
-                var kind = RollGroup(rng, lead[2] == 1, theme, ref fi, pattern == Pattern.Full);  // (every group rolls, kept or not: one stream)
-                if (!kind.HasValue || !Keeps(pattern, gi, dist[gi], (dMin + dMax) / 2f))
-                    continue;
-                floorIndex = fi;
-                if (kind.Value == TrapKind.Turret)
-                {
-                    foreach (int s in g)
-                        list.Add(new RoomTrap { Pos = new V2(slots[s][0], slots[s][1]), Kind = TrapKind.Turret });
-                    continue;
-                }
-                bool spike = kind.Value == TrapKind.Spike;
-                var sizes = spike ? SpikeSizes : SlowSizes;
-                PickSize(turned.Walls, lead[0], lead[1], sizes, spike ? SpikeLongs : SlowLongs, sizeRng, out float hx, out float hy);
-                var at = PlaceGroup(turned.Walls, slots, g, plates, sizes, hx, hy);
-                if (at == null)
-                    continue;
-                byte phase = spike ? (byte)((spikeIndex++ + cellPhase) & 1) : (byte)0;
-                foreach (var p in at)
-                {
-                    plates.Add(p);
-                    list.Add(new RoomTrap { Pos = new V2(p[0], p[1]), Kind = kind.Value, HalfX = p[2], HalfY = p[3], Phase = phase });
-                }
-            }
-            return list;
+            return SetTrapsOf(turned.SetTraps, (cx + cy) & 1, new DetRandom(unchecked(cx * -2048144777 ^ cy * -1028477379 ^ 0x27d4eb2f)));
         }
-
         /// A set laser as a beam at `clock` (on and off as the Relic Gauntlet's: `RelicGauntlet.Power`; phase 1 half a cycle behind).
         public static RelicBeam LaserBeam(RoomTrap t, float clock)
         {
@@ -524,7 +178,7 @@ namespace Arena
         }
 
         /// A layout's hand-set traps (`CellLayout.SetTraps`, turned): exactly as set, no roll. A spike plate's phase is the one set,
-        /// the other way round in every other cell (as rolled ones are).
+        /// the other way round in every other cell.
         public static List<RoomTrap> SetTrapsOf(int[][] set, int cellPhase, DetRandom rng = null)
         {
             var list = new List<RoomTrap>();
@@ -597,12 +251,7 @@ namespace Arena
                     CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
                     if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
                         continue;
-                    var cellTraps = CellTraps(plan, cx, cy);
-                    var turnedPlan = CellLayouts.TurnedOf(plan);
-                    var door = turnedPlan.SetTraps.Length == 0 ? Trapdoors.CellTrapdoor(turnedPlan, cx, cy, cellTraps) : null;  // (a trapdoor now and then, on its own stream: Trapdoors.cs; a layout with set traps has exactly those, a set trapdoor among them)
-                    if (door.HasValue)
-                        cellTraps.Add(door.Value);
-                    foreach (var t in cellTraps)  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
+                    foreach (var t in CellTraps(plan, cx, cy))  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
                         list.Add(new RoomTrap { Pos = CellLayouts.ToWorld(o, t.Pos.X, t.Pos.Y), To = t.Kind == TrapKind.Laser ? CellLayouts.ToWorld(o, t.To.X, t.To.Y) : V2.Zero, Kind = t.Kind,
                             HalfX = t.Kind == TrapKind.Laser ? t.HalfX : t.HalfX * CellLayouts.Scale, HalfY = t.HalfY * CellLayouts.Scale, Phase = t.Phase, Motion = t.Motion, Amount = (short)Math.Round(t.Amount * CellLayouts.Scale) });  // (a slide's reach too)
                 }

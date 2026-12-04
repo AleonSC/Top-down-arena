@@ -316,7 +316,7 @@ namespace Arena
         long coreChestKey;  // host: the run, map and plan whose core chests are down (they come once a map; sleepers and loot with every lot of crates)
 
         /// Host, as the core plan's crates go down (each boss cycle's first break; LayoutRules.cs PlaceLayoutCrates): its sleeper spots each
-        /// get a sleeping group of the wave's faction, its loot spots a bonus loot stash, and (once a map) its chests stand where they were put.
+        /// get a sleeping group of the wave's faction, its loot spots a loot stash (`DropStash`), and (once a map) its chests stand where they were put.
         void PlaceCoreExtras(CoreLayoutId core)
         {
             if (!IsHost || !ExpandingOn)
@@ -358,6 +358,28 @@ namespace Arena
                     taken |= nd.Kind == NodeKind.Chest && new V2(nd.X, nd.Y).DistanceTo(kv.Key) < 30f;
                 if (!taken && kv.Value > 0 && kv.Value <= (int)ChestKind.Generic + 1)
                     AddRoomChestNode(kv.Key, where.Replace("the ", ""), (ChestKind)(kv.Value - 1));
+            }
+        }
+
+        /// Host: one loot stash at a plan's loot piece (`CoreLayouts.Loot`; the cells' rolled bonus loot is gone since Dec 4,
+        /// Docs/CleanSlate.md): `6 + wave` vectors in pickups, now and then (a quarter each) a small vector pickup or a health orb, a full
+        /// copy for each player.
+        void DropStash(V2 at, DetRandom roll)
+        {
+            bool vec = roll.Float() < 0.25f, orb = roll.Float() < 0.25f;
+            foreach (int owner in LootOwners())  // (a full copy each)
+            {
+                int gold = 6 + Math.Max(0, Wave);  // (vectors: Docs/OneCurrency.md)
+                while (gold > 0)
+                {
+                    int v = Math.Min(5, gold);
+                    gold -= v;
+                    AddCoin(owner, v, at, 6f, 16f);
+                }
+                if (vec)
+                    AddCoin(owner, 4, at, 6f, 16f);
+                if (orb)
+                    SpawnOrb(at, false, owner: owner);
             }
         }
 

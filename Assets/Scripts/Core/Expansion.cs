@@ -1258,7 +1258,7 @@ namespace Arena
                     RelicGauntlet.AddPits(pits, cr);  // (the Relic Gauntlet's voids)
                 else if (gridRun && !cr.Floating && !IsHospital(cr) && CellLayouts.OnLattice(cr))
                 {
-                    CellLayouts.AddPits(pits, cr, plans);  // a pit variant's voids (CellVariants.cs)
+                    CellLayouts.AddPits(pits, cr, plans);  // its cells' pits (the Cell Editor's PIT: CellLayouts.AddPits)
                     if (cr.Surprise != 1 + (int)SurpriseShape.Stash)
                     {
                         ShiftingWalls.AddCell(shifts, cr, plans);  // (where its cells' walls go: AddCover)

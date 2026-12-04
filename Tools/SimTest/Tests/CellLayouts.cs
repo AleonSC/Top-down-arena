@@ -23,16 +23,8 @@ static partial class Program
                     if (hit(d[0], d[1], 50)) { bad++; Console.WriteLine(tag + "a door lane is walled"); }
                 if (t.Walls.Any(w => w[0] < 0 || w[1] < 0 || w[0] + w[2] > 600 || w[1] + w[3] > 600)) { bad++; Console.WriteLine(tag + "a wall leaves its cell"); }
                 if (t.Walls.Any(CellLayouts.InDoorway)) { bad++; Console.WriteLine(tag + "a wall reaches into a doorway"); }
-                foreach (var lo in t.Loot)
-                    if (hit(lo[0], lo[1], 20) || Math.Abs(lo[0] - 300) + Math.Abs(lo[1] - 300) < 120) { bad++; Console.WriteLine(tag + "a loot slot is in a wall or on the chest"); }
-                // (set traps stand in for trap slots: the Cell Editor's rule, CellLayoutEdits.ProblemsAt)
-                if (t.Loot.Length == 0 || t.Sleepers.Length == 0 || (t.Traps.Length == 0 && (t.SetTraps == null || t.SetTraps.Length == 0))) { bad++; Console.WriteLine(tag + "no slots"); }
-                foreach (var s in t.Sleepers)
-                    if (hit(s[0], s[1], 24)) { bad++; Console.WriteLine(tag + "a sleeper slot is in a wall"); }
-                foreach (var tr in t.Traps)
-                    if (hit(tr[0], tr[1], 20) && tr[2] == 0) { bad++; Console.WriteLine(tag + "a trap slot is in a wall"); }
             }
-        Check(CellLayouts.All.Count(l => !l.Made) == 22 && bad == 0, "twenty-two built-in layouts (and your cells, `Made`) (four of them a mystery tier's), each turned four ways: the middle and door lanes open, walls and slots inside the cell (" + bad + " bad)");
+        Check(CellLayouts.All.Count(l => !l.Made) == 22 && bad == 0, "twenty-two built-in layouts (and your cells, `Made`) (four of them a mystery tier's), each turned four ways: the middle and door lanes open, walls inside the cell (" + bad + " bad)");
 
         // the Cell Editor's file: an edit round-trips, shows in the turned copies, and reverts
         {
@@ -275,118 +267,69 @@ static partial class Program
         while (oldTier.Count < 11) oldTier.Add("");
         oldTier[10] = "2";
         var fromOld = CellLayoutEdits.FromLine(oldTier.ToArray(), 0);
-        Check(fromOld.Sets.Length == 1 && fromOld.Sets[0].Tag == SetTag.Tier2 && fromOld.Sets[0].Sleepers.Length == CellLayouts.All[0].Sleepers.Length, "an old saved line's tier comes in as a set of that tier");
+        Check(fromOld.Sets.Length == 1 && fromOld.Sets[0].Tag == SetTag.Tier2 && fromOld.Sets[0].Spawns.Length == CellLayouts.All[0].Spawns.Length
+            && fromOld.Sets[0].SetTraps.Length == CellLayouts.All[0].SetTraps.Length, "an old saved line's tier comes in as a set of that tier");
 
         var allRooms = new List<ExpansionRoom>(Expansion.GridCore());
         allRooms.AddRange(spot.Rooms);
-        var slots = CellLayouts.SleeperSlots(spot.Rooms, allRooms);
-        Check(slots.Count >= 4 && slots.All(p => spot.Rooms.Any(r => p.X > r.X && p.X < r.X1 && p.Y > r.Y && p.Y < r.Y1)), "a four-cell piece has sleeper slots in its cells (" + slots.Count + ")");
         var plansAll = CellLayouts.Plans(allRooms);
-        bool clear = true;
-        foreach (var p in slots)
-            for (int k = 0; k < 6; k++)
-                clear &= !CellLayouts.Blocked(CellLayouts.Clear(DormantGroups.Spot(p, k, 6), p, plansAll), 20f, plansAll);
-        Check(clear, "a group of six at any slot stands clear of the walls");
+        bool clear = true; int groupsTried = 0;  // (a placed group by a wall: its members step in toward its spot, `CellLayouts.Clear`)
+        foreach (var r in spot.Rooms)
+            foreach (var o in CellLayouts.CellOrigins(r))
+                for (int gx = 75; gx < 600; gx += 150)
+                    for (int gy = 75; gy < 600; gy += 150)
+                    {
+                        var p = CellLayouts.ToWorld(o, gx, gy);
+                        if (CellLayouts.Blocked(p, 20f, plansAll))
+                            continue;
+                        groupsTried++;
+                        for (int k = 0; k < 6; k++)
+                            clear &= !CellLayouts.Blocked(CellLayouts.Clear(DormantGroups.Spot(p, k, 6), p, plansAll), 20f, plansAll);
+                    }
+        Check(clear && groupsTried > 20, "a group of six at any clear spot stands clear of the walls (" + groupsTried + " spots)");
 
-        // Room traps: derived from the rooms, the same on every build; only Combat grid rooms get them.
+        // Room traps: only the ones a cell sets (no rolled slots since Dec 4, Docs/CleanSlate.md), derived from the rooms, the same on every
+        // build; only Combat grid rooms get them.
+        {
+            var t0 = RoomTraps.For(allRooms);
+            var plans0 = CellLayouts.Plans(allRooms);
+            int bareCells = 0, strays = 0;
+            foreach (var r in spot.Rooms)
+                foreach (var o in CellLayouts.CellOrigins(r))
+                {
+                    CellLayouts.CellOf(o.X + 1, o.Y + 1, out int bcx, out int bcy);
+                    if (CellLayouts.TryPlan(plans0, bcx, bcy, out var bp) && CellLayouts.TurnedOf(bp).SetTraps.Length > 0)
+                        continue;
+                    bareCells++;
+                    strays += t0.Count(t => t.Pos.X > o.X && t.Pos.X < o.X + Expansion.GridCell && t.Pos.Y > o.Y && t.Pos.Y < o.Y + Expansion.GridCell);
+                }
+            Check(bareCells > 0 && strays == 0, "a cell with no set traps gets none: no rolled ones (" + bareCells + " cells, " + strays + " traps)");
+        }
+        var trapCell = CellGen.Empty("Trap test");
+        trapCell.Walls = new[] { new[] { 100, 100, 50, 50 } };
+        trapCell.SetTraps = new[] { new[] { (int)TrapKind.Spike, 200, 200, 100, 50, 0 }, new[] { (int)TrapKind.Slow, 350, 350, 100, 100, 0 }, new[] { (int)TrapKind.Turret, 175, 125, 0, 0, 0 } };
+        int trapLi = CellLayouts.Add(trapCell);
+        foreach (var r in spot.Rooms)
+            foreach (var o in CellLayouts.CellOrigins(r)) { CellLayouts.CellOf(o.X + 1, o.Y + 1, out int fcx, out int fcy); CellLayouts.ForcePlan(fcx, fcy, new CellLayouts.CellPlan { Layout = trapLi }); }
         var t1 = RoomTraps.For(allRooms); var t2 = RoomTraps.For(allRooms);
-        Check(t1.Count > 0 && t1.Count == t2.Count && t1.Select((t, i) => t.Pos.DistanceTo(t2[i].Pos) < 0.01f && t.Kind == t2[i].Kind).All(b => b), "a Combat piece rolls traps, the same every time (" + t1.Count + ")");
+        int pieceCells = spot.Rooms.Sum(r => CellLayouts.CellOrigins(r).Count());
+        Check(t1.Count == 3 * pieceCells && t1.Select((t, i) => t.Pos.DistanceTo(t2[i].Pos) < 0.01f && t.Kind == t2[i].Kind).All(b => b), "a Combat piece gets its cells' set traps, the same every time (" + t1.Count + ")");
         Check(t1.All(t => spot.Rooms.Any(r => t.Pos.X > r.X && t.Pos.X < r.X1 && t.Pos.Y > r.Y && t.Pos.Y < r.Y1)), "they stand inside the piece, none in the core");
         var shop = new List<ExpansionRoom>(Expansion.GridCore());
-        var sp = Expansion.PlacementsFor(shop, PieceShape.Mono).First().Rooms[0]; sp.Kind = RoomKind.Shop; shop.Add(sp);
+        var sp = spot.Rooms[0]; sp.Kind = RoomKind.Shop; shop.Add(sp);
         Check(RoomTraps.For(shop).Count == 0, "a shop gets none");
         var plates = t1.Where(t => t.Kind != TrapKind.Turret).ToList();
-        Check(plates.Count > 0 && plates.All(t => t.HalfX >= 24f && t.HalfY >= 24f) && plates.Select(t => t.HalfX + t.HalfY * 1000f).Distinct().Count() > 1, "spike plates and slow fields come in different sizes (" + string.Join("/", plates.Select(t => t.HalfX + "x" + t.HalfY).Distinct()) + ")");
         Func<float, int, bool> onLine = (v, o) =>  // (a lattice cell's own floor grid: CellLayouts.Square px squares, Inset in from its lines)
         {
             float u = (((v - o) % Expansion.GridCell) + Expansion.GridCell) % Expansion.GridCell - CellLayouts.Inset;
             return Math.Abs(u / CellLayouts.Square - Math.Round(u / CellLayouts.Square)) < 0.001f;
         };
-        Check(plates.All(t => onLine(t.Pos.X - t.HalfX, Expansion.GridX0) && onLine(t.Pos.X + t.HalfX, Expansion.GridX0) && onLine(t.Pos.Y - t.HalfY, Expansion.GridY0) && onLine(t.Pos.Y + t.HalfY, Expansion.GridY0)),
+        Check(plates.Count > 0 && plates.All(t => onLine(t.Pos.X - t.HalfX, Expansion.GridX0) && onLine(t.Pos.X + t.HalfX, Expansion.GridX0) && onLine(t.Pos.Y - t.HalfY, Expansion.GridY0) && onLine(t.Pos.Y + t.HalfY, Expansion.GridY0)),
             "every plate's edges lie on its cell's floor grid");
-        bool fits = true;
-        foreach (var l in CellLayouts.All)
-            foreach (var s in l.Traps)
-            {
-                float fit = RoomTraps.Fit(l.Walls, s[0], s[1]);
-                var rr = new DetRandom(s[0] * 31 + s[1]);
-                fits &= RoomTraps.PickHalf(RoomTraps.SlowSizes, fit, rr) <= Math.Max(fit, RoomTraps.SlowSizes[0]) && RoomTraps.PickHalf(RoomTraps.SpikeSizes, fit, rr) <= Math.Max(fit, RoomTraps.SpikeSizes[0]);
-            }
-        Check(fits, "a plate never outgrows the room around its slot");
-        int overlaps = 0, platesSeen = 0;  // no two plates overlap, over many cells: every layout and variant, turned every way, many seeds
-        for (int li = 0; li < CellLayouts.All.Length; li++)
-            for (int vi = 0; vi <= CellLayouts.VariantsOf(li).Length; vi++)
-                for (int rot = 0; rot < 4; rot++)
-                    for (int seed = 0; seed < 12; seed++)
-                    {
-                        var cellPlates = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = li, Rot = rot, Variant = vi }, li * 7 + seed * 31, vi * 13 + rot * 17 + seed).Where(t => t.Kind != TrapKind.Turret).ToList();
-                        platesSeen += cellPlates.Count;
-                        for (int i = 0; i < cellPlates.Count; i++)
-                            for (int j = i + 1; j < cellPlates.Count; j++)
-                                if (Math.Abs(cellPlates[i].Pos.X - cellPlates[j].Pos.X) < cellPlates[i].HalfX + cellPlates[j].HalfX - 0.5f && Math.Abs(cellPlates[i].Pos.Y - cellPlates[j].Pos.Y) < cellPlates[i].HalfY + cellPlates[j].HalfY - 0.5f)
-                                    overlaps++;
-                    }
-        Check(platesSeen > 1000 && overlaps == 0, "no two spike plates or slow fields in a cell overlap (" + platesSeen + " plates, " + overlaps + " overlapping pairs)");
-        bool stripsOk = true; int strips = 0;
-        foreach (var l in CellLayouts.All)
-            foreach (var s in l.Traps)
-                for (int sd = 0; sd < 40; sd++)
-                {
-                    RoomTraps.PickSize(l.Walls, s[0], s[1], RoomTraps.SlowSizes, RoomTraps.SlowLongs, new DetRandom(sd * 7 + s[0]), out float hx, out float hy);
-                    if (hx != hy) { strips++; stripsOk &= RoomTraps.RectFree(l.Walls, s[0], s[1], hx, hy); }
-                }
-        Check(strips > 0 && stripsOk, "pinched slots grow strips along the open way, clear of every wall (" + strips + " strips)");
-        var kinds = new HashSet<TrapKind>(); int empty = 0, total = 0;
-        for (int i = 0; i < 400; i++) { int fi = i; var k = RoomTraps.RollGroup(new DetRandom(i), i % 2 == 0, (RoomTraps.Theme)(i % 3), ref fi); total++; if (k.HasValue) kinds.Add(k.Value); else empty++; }
-        Check(kinds.Count == 3 && empty > 100 && empty < 180, "a slot group rolls a turret, a spike plate, a slow field or nothing (" + empty + " of " + total + " empty)");
-
-        // Placed, not scattered (owner Nov 30): mirror groups, one theme a cell, plates fitted to the walls, spike plates taking turns.
-        var plaza = RoomTraps.SlotGroups(CellLayouts.All[0].Traps);
-        Check(plaza.Count == 1 && plaza[0].Count == 4, "Open Plaza's four floor slots (a cross) roll as one group (" + string.Join(" | ", plaza.Select(gr => string.Join(",", gr))) + ")");
-        bool mirrored = true; int groupsPlaced = 0;
-        for (int li = 0; li < CellLayouts.All.Length; li++)
-            for (int rot = 0; rot < 4; rot++)
-            {
-                var tl = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = li, Rot = rot });
-                foreach (var gr in RoomTraps.SlotGroups(tl.Traps))
-                {
-                    if (gr.Count < 2)
-                        continue;
-                    var at = RoomTraps.PlaceGroup(tl.Walls, tl.Traps, gr, new List<float[]>(), RoomTraps.SlowSizes, 50f, 50f);
-                    if (at == null)
-                        continue;
-                    groupsPlaced++;
-                    for (int m = 1; m < gr.Count; m++)
-                    {
-                        int k = RoomTraps.ImageOf(tl.Traps[gr[0]], tl.Traps[gr[m]], RoomTraps.GroupTol * 2f);
-                        var img = RoomTraps.Image(new V2(at[0][0], at[0][1]), k);
-                        mirrored &= k > 0 && Math.Abs(img.X - at[m][0]) < 0.01f && Math.Abs(img.Y - at[m][1]) < 0.01f && at[m][2] == (RoomTraps.Swaps(k) ? at[0][3] : at[0][2]);
-                    }
-                }
-            }
-        Check(groupsPlaced > 20 && mirrored, "a group's plates are mirror images of each other: the same size, the same spot across the cell (" + groupsPlaced + " groups)");
-        int cellsBoth = 0, cellsTwoSpikes = 0, cellsAlternating = 0, fitted = 0, allPlates = 0;
-        for (int li = 0; li < CellLayouts.All.Length; li++)
-            for (int rot = 0; rot < 4; rot++)
-                for (int seed = 0; seed < 12; seed++)
-                {
-                    var plan = new CellLayouts.CellPlan { Layout = li, Rot = rot };
-                    var tw = CellLayouts.TurnedOf(plan).Walls;
-                    var cell = RoomTraps.CellTraps(plan, li * 7 + seed * 31, rot * 17 + seed).Where(t => t.Kind != TrapKind.Turret).ToList();
-                    if (cell.Any(t => t.Kind == TrapKind.Spike) && cell.Any(t => t.Kind == TrapKind.Slow)) cellsBoth++;
-                    var spikes = cell.Where(t => t.Kind == TrapKind.Spike).ToList();
-                    if (spikes.Count >= 2) { cellsTwoSpikes++; if (spikes.Select(t => t.Phase).Distinct().Count() == 2) cellsAlternating++; }
-                    foreach (var t in cell)
-                    {
-                        allPlates++;
-                        for (int axis = 0; axis < 2; axis++)
-                            for (int dir = -1; dir <= 1; dir += 2)
-                                if (RoomTraps.WallGap(tw, t.Pos.X, t.Pos.Y, t.HalfX, t.HalfY, axis, dir) < 0.5f) { fitted++; axis = 2; break; }
-                    }
-                }
-        Check(cellsBoth > 0, "some cells mix spike plates and slow fields (the Split theme: " + cellsBoth + " cells)");
-        Check(fitted > 0, "plates sit against the walls: spanning lanes, hugging pillars (" + fitted + " of " + allPlates + ")");
-        Check(cellsAlternating > 0, "spike plates in a cell take turns, half a cycle apart (" + cellsAlternating + " of " + cellsTwoSpikes + " cells with two or more)");
+        var spikePhases = t1.Where(t => t.Kind == TrapKind.Spike).Select(t => t.Phase).Distinct().Count();
+        Check(spikePhases == 2, "a set spike plate's beat flips in every other cell, so neighbouring cells take turns");
+        CellLayouts.ClearForced();
+        CellLayouts.Remove(trapLi);
         float upFrac = 0f;
         for (int i = 0; i < 480; i++) upFrac += RoomTraps.SpikesUp(i * 0.01f, 0) ? 1f / 480f : 0f;
         bool halves = true;
@@ -449,14 +392,15 @@ static partial class Program
     {
         var folded = new List<string>();
         string rest;
-        string cell = "            new CellLayout { Name = \"Vault\",\n                Walls = new[] { W(1, 2, 3, 4) },\n                Sleepers = new int[0][],\n                Traps = new int[0][],\n                Loot = new int[0][] },\n            new CellLayout { Name = \"Hall\",\n                Walls = new int[0][],\n                Sleepers = new int[0][],\n                Traps = new int[0][],\n                Loot = new int[0][] },\n";
+        string cell = "            new CellLayout { Name = \"Vault\",\n                Walls = new[] { W(1, 2, 3, 4) } },\n            new CellLayout { Name = \"Hall\",\n                Walls = new int[0][] },\n";
         string edits = "#! header\nVault\t200,200,200,50\t120,120\t100,300,1\t480,490\t1,100,100,50,50,1\t300,300,40\t-1\tThug:300,300,2\t2,150,150\nNope\t1,2,3,4\t\t\t\n";
         string code = LayoutFold.Cells(cell, edits, out rest, folded);
         bool cells = code.Contains("Walls = new[] { W(200, 200, 200, 50) },") && code.Contains("Spike(100, 100, 50, 50, 1)") && code.Contains("C(300, 300, 40)")
             && !code.Contains("Chest = ") && code.Contains("S(EnemyType.Thug, 300, 300, 2)") && code.Contains("Ch(ChestKind.Gold, 150, 150)")
-            && code.Contains("Name = \"Hall\",\n                Walls = new int[0][],") && !code.Contains("W(1, 2, 3, 4)")
+            && code.Contains("Name = \"Hall\",\n                Walls = new int[0][] },") && !code.Contains("W(1, 2, 3, 4)")
+            && !code.Contains("Sleepers") && !code.Contains("Loot") && !code.Contains("P(120, 120)")  // (an old line's slots are read past, never folded in)
             && folded.SequenceEqual(new[] { "Vault" }) && rest == "Nope\t1,2,3,4\t\t\t\n"
-            // an entry with no loot ends at its own brace, not the next entry's (twice, as a second SAVE does)
+            // an entry with nothing past its walls ends at its own brace, not the next entry's (twice, as a second SAVE does)
             && LayoutFold.Cells(LayoutFold.Cells(cell, "Vault\t\t\t\t\n", out rest, folded), "Vault\t\t\t\t\n", out rest, folded).Contains("Name = \"Hall\"");
         // COPY CODE: SAVE of every (retired) layout into CellLayouts.cs as it ships (no layouts: Docs/CleanSlate.md) fills the empty list,
         // and each layout's copied entry is in it word for word (what's pasted goes in verbatim)
@@ -534,7 +478,7 @@ static partial class Program
         Check(emptied.Contains("Name = \"Other\", Mirror = 1,\n    Pieces = new int[0][] },") && ringOnly.Contains("Name = \"Ring\", Mirror = 1,\n    Pieces = new[] { P(2, 5, 5) } },") && ringOnly.Contains("Pieces = new[] { P(2, 1, 1) } },"),
             "an emptied core plan writes new int[0][], and a plan whose pieces were hand-written another way only changes itself");
         // A brace in a comment or string inside an entry doesn't end it early (or late): the next entry and the array stay.
-        string braced = "            new CellLayout { Name = \"Vault\",  // see {\n                Walls = new int[0][],\n                Sleepers = new int[0][],\n                Traps = new int[0][],\n                Loot = new int[0][] },\n            new CellLayout { Name = \"Hall\",\n                Walls = new int[0][],\n                Sleepers = new int[0][],\n                Traps = new int[0][],\n                Loot = new int[0][] },\n        };\n";
+        string braced = "            new CellLayout { Name = \"Vault\",  // see {\n                Walls = new int[0][] },\n            new CellLayout { Name = \"Hall\",\n                Walls = new int[0][] },\n        };\n";
         string bracedOut = LayoutFold.Cells(braced, "Vault\t1,2,3,4\t\t\t\n", out rest, folded = new List<string>());
         Check(bracedOut.Contains("W(1, 2, 3, 4)") && bracedOut.Contains("Name = \"Hall\"") && bracedOut.EndsWith("        };\n"), "a brace in a comment inside a layout's entry doesn't make SAVE eat the next one");
         // A hub line SAVE can't read stays in the edits file (it used to be dropped, and the file deleted).

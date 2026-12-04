@@ -328,7 +328,7 @@ namespace Arena
             DrawHiveFloor(t);  // the Hive Censer's refill rings and reach; its insects fly here (HiveCenserLook.cs)
             foreach (var h in game.Hazards.Values)
                 DrawHazard(h, t);
-            DrawPits(t);  // a pit variant's voids, gold-and-black rims (PitLook.cs)
+            DrawPits(t);  // a cell's pits (the Cell Editor's PIT), gold-and-black rims (PitLook.cs)
             DrawMovingFloors(t);  // moving floors over the pits: platforms, retracting, crumbling (MovingFloorLook.cs)
             DrawRoomFogVeil(t);  // unseen rooms under a dark veil, under their walls (RoomFogLook.cs)
             DrawLayout(t);  // the floor plan's walls, pillars and edge gates (LayoutLook.cs)

@@ -27,17 +27,16 @@ static partial class Program
         }
         Check(off == 0 && Layouts.WallT == T && Layouts.EdgeT == T / 2f, "the six arena floor plans: walls a square thick on grid lines, crates on square middles, gates between lines (" + off + " off)");
 
-        // The cell layouts and their pit variants, each turned four ways (the cell's corner is on the grid).
+        // The cell layouts, each turned four ways (the cell's corner is on the grid).
         off = 0;
         for (int li = 0; li < CellLayouts.All.Length; li++)
-            for (int vi = 0; vi <= CellLayouts.VariantsOf(li).Length; vi++)
-                for (int rot = 0; rot < 4; rot++)
-                {
-                    var t = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = li, Rot = rot, Variant = vi });
-                    off += t.Walls.Count(w => !wallOn(w));
-                    off += t.Pits.Count(p => p.Length == 3 ? !on(new Solid { Round = true, Pos = new V2(p[0], p[1]), R = p[2] }) : !wallOn(p));
-                }
-        Check(off == 0 && CellLayouts.Cell % (int)T == 0 && Expansion.GridX0 % (int)T == 0, "the " + CellLayouts.All.Length + " cell layouts and their pit variants, turned every way: walls and pits on the grid (" + off + " off)");
+            for (int rot = 0; rot < 4; rot++)
+            {
+                var t = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = li, Rot = rot });
+                off += t.Walls.Count(w => !wallOn(w));
+                off += t.Pits.Count(p => p.Length == 3 ? !on(new Solid { Round = true, Pos = new V2(p[0], p[1]), R = p[2] }) : !wallOn(p));
+            }
+        Check(off == 0 && CellLayouts.Cell % (int)T == 0 && Expansion.GridX0 % (int)T == 0, "the " + CellLayouts.All.Length + " cell layouts, turned every way: walls and pits on the grid (" + off + " off)");
 
         // Rolled cover: the random obstacles of rooms with no hand-made plan (here a plain room off the lattice).
         var plain = Expansion.Build(new List<ExpansionRoom> { new ExpansionRoom { Parent = 0, X = 1600, Y = 100, W = 800, H = 600, Kind = RoomKind.Combat } });

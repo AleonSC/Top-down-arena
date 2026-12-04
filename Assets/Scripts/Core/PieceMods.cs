@@ -67,7 +67,8 @@ namespace Arena
         }
     }
 
-    /// Combat modifier: enemies wait in the piece's rooms (dormant groups, DormantGroups.cs, at least one). A plain piece spawns none.
+    /// Combat modifier: the piece's cells take their Combat content sets (CellSets.cs), so the enemies and traps placed for a fight wait
+    /// inside (asleep, DormantGroups.cs: every piece plants its cells' placed enemies, `Game.PlantSetSpawns`).
     public sealed class CombatMod : PieceMod
     {
         public CombatMod() : base("combat", 4, 1, 0.3f) { }
@@ -85,8 +86,6 @@ namespace Arena
             q.Sets |= CellSets.RoomCombat;  // (its cells take Combat content sets: CellSets.cs)
             return q;
         }
-
-        public override void OnPlaced(Game g, IList<ExpansionRoom> rooms, int value) => g.PlantDormantGroups(rooms, true);
     }
 
     /// Loot modifier: a chest of one kind is guaranteed in the piece (value = ChestKind + 1: Upgrade, Gold, Vector, Relic, Piece, Buildable, Gadget). It replaces the
@@ -107,7 +106,7 @@ namespace Arena
 
         public override ExpansionRoom ApplyRoom(ExpansionRoom q, int value)
         {
-            q.Sets |= CellSets.RoomLoot;  // (its cells take Loot content sets' chests and loot slots: CellSets.cs)
+            q.Sets |= CellSets.RoomLoot;  // (its cells take Loot content sets' chests: CellSets.cs)
             return q;
         }
 

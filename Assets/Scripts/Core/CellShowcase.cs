@@ -44,9 +44,6 @@ namespace Arena
             {
                 var l = CellLayouts.All[i];
                 list.Add(new Entry { Group = Group.Layouts, Name = l.Name, Note = "layout " + (i + 1), Cells = one, Plans = new CellLayouts.CellPlan?[] { new CellLayouts.CellPlan { Layout = i } } });
-                var vs = CellLayouts.VariantsOf(i);
-                for (int v = 0; v < vs.Length; v++)
-                    list.Add(new Entry { Group = Group.Layouts, Name = vs[v].Name, Note = l.Name + " variant", Cells = one, Plans = new CellLayouts.CellPlan?[] { new CellLayouts.CellPlan { Layout = i, Variant = v + 1 } } });
                 var sets = l.Sets ?? new CellSet[0];
                 for (int s = 0; s < sets.Length; s++)
                     list.Add(new Entry { Group = Group.Layouts, Name = l.Name, Note = sets[s].Tag + " set", Cells = one, Plans = new CellLayouts.CellPlan?[] { new CellLayouts.CellPlan { Layout = i, Set = s + 1 } } });

@@ -45,7 +45,7 @@ namespace Arena
         public WorldPortal[] Portals;
         public WallSpan[] Spans;
         public Solid[] Cover;
-        public Solid[] Pits = new Solid[0];  // voids in the floor: a grid cell's pit variant (CellVariants.cs, Pits.cs). Not walls: shots fly over, bodies fall in
+        public Solid[] Pits = new Solid[0];  // voids in the floor: a grid cell's placed pits (CellLayout.Pits, Pits.cs). Not walls: shots fly over, bodies fall in
         public V2[] NodeSpots;             // the Expanding map's nodes (same order): where each stands now. A claimed chest or relic stands at the middle of its room (Expansion.NodeSpotIn); null if none
         public V2 Min, Max;                // the world's box
         public int Hub;                    // the hub's area index

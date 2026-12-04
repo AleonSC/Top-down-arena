@@ -103,11 +103,11 @@ static partial class Program
         string draft = "= Test draft\n" +
             "............\n" +
             ".###......#.\n" +
-            ".###..s...#.\n" +
+            ".###......#.\n" +
             "..........#.\n" +
-            "....oo..t...\n" +
             "....oo......\n" +
-            "..$.....T...\n" +
+            "....oo......\n" +
+            "............\n" +
             ".....SS.....\n" +
             "..U.....WW..\n" +
             "..e.....c...\n" +
@@ -115,9 +115,11 @@ static partial class Program
             "............\n";
         var ds = CellGen.ParseDrafts("#! a comment\n\n" + draft);
         var dl = ds.Count == 1 ? ds[0] : null;
-        Check(dl != null && dl.Name == "Test draft" && dl.Walls.Length == 2 && dl.Pits.Length == 1 && dl.Sleepers.Length == 1 && dl.Traps.Length == 2
-            && dl.Loot.Length == 1 && dl.SetTraps.Length == 3 && dl.Spawns.Length == 1 && dl.Chests.Length == 1 && ToDraft(dl) == draft,
-            "a text draft reads into walls, pits, slots, plates, a turret, an enemy and a chest, and writes back the same");
+        Check(dl != null && dl.Name == "Test draft" && dl.Walls.Length == 2 && dl.Pits.Length == 1
+            && dl.SetTraps.Length == 3 && dl.Spawns.Length == 1 && dl.Chests.Length == 1 && ToDraft(dl) == draft,
+            "a text draft reads into walls, pits, plates, a turret, an enemy and a chest, and writes back the same");
+        var oldDraft = CellGen.ParseDrafts(draft.Replace("= Test draft", "= Old draft").Replace(".###......#.\n..........#.", ".###..s...#.\n..t..T..$.#."));  // (an old draft's slots)
+        Check(oldDraft.Count == 1 && ToDraft(oldDraft[0]).Replace("= Old draft", "= Test draft") == draft, "an old draft's sleeper, trap and loot slots (s t T $, retired) read as floor");
 
         // The example drafts all read, and IMPORT's templates line up with the editor's own format
         string ex = Path.Combine(ScriptsDir, "..", "..", "Docs", "CellDrafts", "examples.txt");
@@ -192,9 +194,6 @@ static partial class Program
             else if (t[0] == (int)TrapKind.Slow) fill(new[] { t[1], t[2], t[3], t[4] }, 'W');
             else if (t[0] == (int)TrapKind.Turret) spot(t[1], t[2], 'U');
         }
-        foreach (var p in l.Sleepers) spot(p[0], p[1], 's');
-        foreach (var p in l.Traps) spot(p[0], p[1], p.Length > 2 && p[2] == 1 ? 'T' : 't');
-        foreach (var p in l.Loot) spot(p[0], p[1], '$');
         foreach (var p in l.Chests ?? new int[0][]) spot(p[1], p[2], 'c');
         foreach (var p in l.Spawns ?? new SetSpawn[0]) spot(p.X, p.Y, 'e');
         var sb = new StringBuilder("= ").Append(l.Name).Append('\n');

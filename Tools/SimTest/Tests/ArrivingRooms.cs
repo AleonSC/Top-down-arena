@@ -25,9 +25,7 @@ static partial class Program
         }
         Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
         var open = typeof(Game).GetMethod("OpenArrivingRooms", flags);
-        float chance = DormantGroups.CellChance;
-        DormantGroups.CellChance = 1f;
-        try
+        WithPlacedEnemies(() =>  // (every cell places a group: a room's sleepers)
         {
             // Mid-wave a piece opens at once (as before).
             var friend = g.Players[2];
@@ -92,11 +90,7 @@ static partial class Program
             cg.PlayPieceCard(0, ps.Orient, ps.X, ps.Y);
             Run(s, dt, 1f, () => g.Expanded.Count > n2, brk);
             Check(g.Expanded.Count > n2 && !g.AnyArriving, "a service card's room opens at once");
-        }
-        finally
-        {
-            DormantGroups.CellChance = chance;
-        }
+        });
         host.Leave(""); client.Leave("");
     }
 }

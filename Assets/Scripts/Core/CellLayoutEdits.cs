@@ -65,9 +65,6 @@ namespace Arena
         {
             Name = l.Name,
             Walls = CopyOf(l.Walls),
-            Sleepers = CopyOf(l.Sleepers),
-            Traps = CopyOf(l.Traps),
-            Loot = CopyOf(l.Loot),
             Pits = CopyOf(l.Pits),
             SetTraps = CopyOf(l.SetTraps ?? new int[0][]),
             Spawns = (SetSpawn[])(l.Spawns ?? new SetSpawn[0]).Clone(),
@@ -177,36 +174,15 @@ namespace Arena
                     Add("a wall leaves the cell", w[0] + w[2] * 0.5f, w[1] + w[3] * 0.5f, Half(w));
                     break;
                 }
-            foreach (var s in l.Sleepers)
-                if (Hit(s[0], s[1], 24))
-                {
-                    Add("a sleeper spot is inside a wall", s[0], s[1], 20);
-                    break;
-                }
-            foreach (var t in l.Traps)
-                if (t[2] == 0 && Hit(t[0], t[1], 20))
-                {
-                    Add("a trap spot is inside a wall", t[0], t[1], 20);
-                    break;
-                }
-            foreach (var p in l.Loot)
-                if (Hit(p[0], p[1], 20) || Math.Abs(p[0] - 300) + Math.Abs(p[1] - 300) < 120)
-                {
-                    Add("a loot spot is inside a wall or too near the middle", p[0], p[1], 20);
-                    break;
-                }
-            if (l.Sleepers.Length == 0) Add("no sleeper spot", 0, 0, 0);
             foreach (var p in l.Pits)
             {
                 Func<float, float, float, bool> InPit = (x, y, pad) => CellLayouts.InPit(p, x, y, pad);
                 float px = p.Length == 3 ? p[0] : p[0] + p[2] * 0.5f, py = p.Length == 3 ? p[1] : p[1] + p[3] * 0.5f, pr = (p.Length == 3 ? p[2] : Math.Max(p[2], p[3]) * 0.5f) + 8f;
                 if ((Open(0) && InPit(300, 0, 50)) || (Open(1) && InPit(300, 600, 50)) || (Open(2) && InPit(0, 300, 50)) || (Open(3) && InPit(600, 300, 50)))
+                {
                     Add("a pit blocks a door lane (the middle of a side)", px, py, pr);
-                else if (Array.Exists(l.Sleepers, s => InPit(s[0], s[1], 24)) || Array.Exists(l.Loot, s => InPit(s[0], s[1], 20)) || Array.Exists(l.Traps, s => InPit(s[0], s[1], 10)))
-                    Add("a sleeper, loot or trap spot is in a pit", px, py, pr);
-                else
-                    continue;
-                break;
+                    break;
+                }
             }
             foreach (var fr in l.Floors ?? new int[0][])  // (a moving floor: over a pit, and in the cell everywhere it goes)
             {
@@ -271,8 +247,6 @@ namespace Arena
                     Add("a set enemy spot is in a wall or a pit", s.X, s.Y, 24);
                     break;
                 }
-            if (l.Traps.Length == 0 && l.SetTraps.Length == 0) Add("no trap spot", 0, 0, 0);
-            if (l.Loot.Length == 0) Add("no loot spot", 0, 0, 0);
             return list;
         }
 
@@ -304,12 +278,13 @@ namespace Arena
             return sb.ToString();
         }
 
-        /// One layout as a line: name, then walls, sleepers, traps and loot (`x,y,w,h;...`), tab separated; then, as far as any is set,
+        /// One layout as a line: name, walls (`x,y,w,h;...`), then three empty fields (the retired sleeper, trap and loot slots: an old line's
+        /// are read past), tab separated; then, as far as any is set,
         /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), an empty field (the retired middle chest: read past), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`), moving floors (`CellLayout.Floors`) and content sets (`CellLayout.Sets`: `JoinSets`).
         public static string Line(CellLayout l)
         {
             l = CellSets.Canonical(l);
-            string s = l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot);
+            string s = l.Name + "\t" + Join(l.Walls) + "\t\t\t";
             var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]) };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
@@ -349,10 +324,10 @@ namespace Arena
             return list.ToArray();
         }
 
-        /// A layout from a line's fields (from `at`: name, walls, sleepers, traps, loot, then set traps, pits, chest and enemies if there).
+        /// A layout from a line's fields (from `at`: name, walls, the retired sleeper, trap and loot slots (read past), then set traps, pits, chest and enemies if there).
         internal static CellLayout FromFields(string[] f, int at) => new CellLayout
         {
-            Name = f[at], Walls = Split(f[at + 1], 4), Sleepers = Split(f[at + 2], 2), Traps = Split(f[at + 3], 3), Loot = Split(f[at + 4], 2),
+            Name = f[at], Walls = Split(f[at + 1], 4),  // (f[at + 2..4], the retired slots, are read past)
             SetTraps = f.Length > at + 5 ? Split(f[at + 5], 6, 8, 9) : new int[0][],
             Pits = f.Length > at + 6 ? Array.ConvertAll(Split(f[at + 6], 3, 4), CellLayouts.SquarePit) : new int[0][],  // (an old round pit loads square)
             // (f[at + 7], the old middle chest, is read past)
@@ -392,14 +367,14 @@ namespace Arena
             return l;
         }
 
-        /// Content sets as `Tag/weight/sleepers/traps/loot/set traps/(empty: the retired chest)/enemies/chests|...` (each part as the layout's own fields).
+        /// Content sets as `Tag/weight/(three empty: the retired slots)/set traps/(empty: the retired chest)/enemies/chests|...` (each part as the layout's own fields).
         internal static string JoinSets(CellSet[] a)
         {
             var parts = new string[a.Length];
             for (int i = 0; i < a.Length; i++)
             {
                 var t = a[i];
-                parts[i] = CellSets.TagText(t.Tag) + "/" + t.Weight + "/" + Join(t.Sleepers) + "/" + Join(t.Traps) + "/" + Join(t.Loot) + "/" + Join(t.SetTraps ?? new int[0][])
+                parts[i] = CellSets.TagText(t.Tag) + "/" + t.Weight + "////" + Join(t.SetTraps ?? new int[0][])
                     + "//" + JoinSpawns(t.Spawns ?? new SetSpawn[0]) + "/" + Join(t.Chests ?? new int[0][]);
             }
             return string.Join("|", parts);
@@ -421,7 +396,7 @@ namespace Arena
                 list.Add(new CellSet
                 {
                     Tag = tag, Weight = int.Parse(f[1], System.Globalization.CultureInfo.InvariantCulture),
-                    Sleepers = Split(f[2], 2), Traps = Split(f[3], 3), Loot = Split(f[4], 2), SetTraps = Split(f[5], 6, 8, 9),
+                    SetTraps = Split(f[5], 6, 8, 9),  // (f[2..4], the retired slots, are read past)
                     Spawns = SplitSpawns(f[7]), Chests = Split(f[8], 3),
                 });
             }
@@ -467,7 +442,7 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), (unused: the retired tier), made (1: one of your cells), seams (sides open onto the room's other cells: 1 top 2 bottom 4 left 8 right), shifting walls, content sets (Tag/weight/sleepers/traps/loot/set traps/chest/enemies/chests|...), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
+            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), three empty fields (the retired slots), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), (unused: the retired tier), made (1: one of your cells), seams (sides open onto the room's other cells: 1 top 2 bottom 4 left 8 right), shifting walls, content sets (Tag/weight/-/-/-/set traps/-/enemies/chests|...), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
             sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
                 if (IsEdited(i))

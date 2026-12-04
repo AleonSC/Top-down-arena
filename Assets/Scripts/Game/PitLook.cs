@@ -29,7 +29,7 @@ namespace Arena
 
         PitDepth PitBottom(Solid s)
         {
-            V2 shift = (s.Pos - camFocus) * PitParallax;  // (pits are boxes: round ones are retired, Core/CellVariants.cs SquarePit)
+            V2 shift = (s.Pos - camFocus) * PitParallax;  // (pits are boxes: round ones are retired, CellLayouts.SquarePit)
             float mx = Mathf.Max(0f, s.HW * (1f - PitSink) - 1f), my = Mathf.Max(0f, s.HH * (1f - PitSink) - 1f);
             shift = new V2(Mathf.Clamp(shift.X, -mx, mx), Mathf.Clamp(shift.Y, -my, my));
             return new PitDepth { C = s.Pos, At = s.Pos + shift };

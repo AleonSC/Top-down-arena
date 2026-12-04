@@ -134,7 +134,7 @@ static partial class Shot {
         ErrorLog.Add(ErrorLog.Kind.Exception, "NullReferenceException: Object reference not set to an instance of an object",
           "Arena.Game.TickDogmas (System.Single dt) (at Assets/Scripts/Core/DragonsDogma.cs:212)\nArena.Game.Step (System.Single dt) (at Assets/Scripts/Core/Game.cs:640)\nArena.ArenaApp.Update () (at Assets/Scripts/Game/ArenaApp.cs:371)", 95f);
         ErrorLog.Add(ErrorLog.Kind.Exception, "IndexOutOfRangeException: Index was outside the bounds of the array.",
-          "Arena.Game.RollVariant (Arena.CellPlan plan) (at Assets/Scripts/Core/CellVariants.cs:88)\nArena.Expansion.Build () (at Assets/Scripts/Core/Expansion.cs:301)", 132f);
+          "Arena.CellLayouts.TurnedOf (Arena.CellPlan plan) (at Assets/Scripts/Core/CellLayouts.cs:272)\nArena.Expansion.Build () (at Assets/Scripts/Core/Expansion.cs:301)", 132f);
         if (Environment.GetEnvironmentVariable("ERRLOG") == "open") set("errOpen", ErrorLog.Snapshot(false)[0]);
       }
       if (Environment.GetEnvironmentVariable("SPAWNERMODE") != null) set("devSpawnerMode", true);  // the Spawn-an-enemy sheet's Spawner row on (DEVSHEET=5)
@@ -756,12 +756,12 @@ static partial class Shot {
       {
         var lay = CellLayoutEdits.Clone(CellLayouts.All[ci]);
         lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 0, 175, 75, 0, 0, 0 }, new[] { 0, 425, 525, 0, 0, 0 }, new[] { 0, 240, 175, 0, 0, 0 }, new[] { 3, 450, 225, 450, 375, 0 }, new[] { 3, 125, 200, 125, 400, 1 } };
-        lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 }, new[] { 225, 475, 25 } }; lay.Chest = (int)ChestKind.Relic + 1;
-        if (Environment.GetEnvironmentVariable("CEDTRAPS") == "2") { lay.SetTraps[9] = new[] { 3, 450, 225, 450, 375, 0, 1, 100 }; lay.SetTraps[10] = new[] { 3, 125, 225, 125, 375, 1, 2, 1 }; lay.Chest = 0; lay.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 475, 525 }, new[] { (int)ChestKind.Relic + 1, 300, 300 } }; lay.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 475, 2), SetSpawn.BasicAt(300, 420, 4) }; }
+        lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 }, new[] { 225, 475, 25 } }; lay.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 300, 300 } };
+        if (Environment.GetEnvironmentVariable("CEDTRAPS") == "2") { lay.SetTraps[9] = new[] { 3, 450, 225, 450, 375, 0, 1, 100 }; lay.SetTraps[10] = new[] { 3, 125, 225, 125, 375, 1, 2, 1 }; lay.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 475, 525 }, new[] { (int)ChestKind.Relic + 1, 300, 300 } }; lay.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 475, 2), SetSpawn.BasicAt(300, 420, 4) }; }
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "4") { lay.SetTraps[4] = new[] { (int)TrapKind.Trapdoor, 50, 400, 100, 100, 0 }; lay.SetTraps[5] = new[] { (int)TrapKind.Trapdoor, 450, 100, 100, 100, 0 }; }  // (two set trapdoors, Trapdoors.cs)
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "3") { lay.SetTraps[4] = new[] { CellLayout.TrapOdds, 50, 400, 100, 150, 0, 40, 30, 20 }; lay.SetTraps[0] = new[] { CellLayout.TrapOdds, 150, 200, 100, 50, 1, 60, 0, 40 }; }  // (trap odds squares)
-        if (Environment.GetEnvironmentVariable("CEDPROBLEM") == "1")  // (problems to ring: a wall across the top door lane, a sleeper in a wall)
-        { lay.Walls = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Walls, new[] { new[] { 250, 0, 100, 50 } })); lay.Sleepers = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Sleepers, new[] { new[] { lay.Walls[0][0] + 10, lay.Walls[0][1] + 10 } })); }
+        if (Environment.GetEnvironmentVariable("CEDPROBLEM") == "1")  // (problems to ring: a wall across the top door lane, an enemy spot in a wall)
+        { lay.Walls = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Walls, new[] { new[] { 250, 0, 100, 50 } })); lay.Spawns = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Spawns, new[] { SetSpawn.BasicAt(lay.Walls[0][0] + 10, lay.Walls[0][1] + 10, 3) })); }
         var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
         typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
       }
@@ -783,7 +783,7 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("CEDFLOOR") != null)  // moving floors on the layout (CEDFLOOR=1, Docs/MovingFloors.md): two pits, a sliding PLATFORM, a sliding RETRACTING floor and a CRUMBLING one; CEDSEL=Floor CEDSELIDX=n selects one; CEDTOOL... the PIT tool's DRAW row: CEDFLOORDRAW=1
       {
         var lay = CellLayoutEdits.Clone(CellLayouts.All[ci]);
-        lay.Walls = new int[0][]; lay.Shifters = new int[0][]; lay.Sleepers = new[] { new[] { 300, 100 }, new[] { 300, 500 } }; lay.Traps = new int[0][]; lay.Loot = new int[0][];
+        lay.Walls = new int[0][]; lay.Shifters = new int[0][];
         lay.Pits = new[] { new[] { 100, 100, 150, 400 }, new[] { 350, 100, 150, 400 } };
         lay.Floors = new[] {
           FloorRows.Join((int)FloorKind.Platform, new[] { 125, 275, 100, 50, 0, 1200, 1000, (int)ShiftEase.Smooth, 0, 2, 125, 0 }),
@@ -818,7 +818,7 @@ static partial class Shot {
         foreach (var bx in Environment.GetEnvironmentVariable("CEDBOX").Split(';')) boxes.Add(Array.ConvertAll(bx.Split(','), int.Parse));
       }
       if (Environment.GetEnvironmentVariable("CEDSTAMP") != null) typeof(ArenaApp).GetField("cedStamp", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDSTAMP")));
-      if (Environment.GetEnvironmentVariable("CEDWHOLE") != null)  // a whole room to draw (CEDWHOLE=<shape>[,demo]: RoomWholeUi.cs); demo: walls across the seams, spots, a pit, plates
+      if (Environment.GetEnvironmentVariable("CEDWHOLE") != null)  // a whole room to draw (CEDWHOLE=<shape>[,demo]: RoomWholeUi.cs); demo: walls across the seams, a pit, plates, enemies
       {
         var a = Environment.GetEnvironmentVariable("CEDWHOLE").Split(',');
         var shape = (PieceShape)int.Parse(a[0]);
@@ -827,15 +827,14 @@ static partial class Shot {
         {
           var w = RoomWhole.Blank("Demo");
           int n = Expansion.PieceShapeCells(shape);
-          var walls = new System.Collections.Generic.List<int[]>(); var sl = new System.Collections.Generic.List<int[]>(); var tr = new System.Collections.Generic.List<int[]>(); var lo = new System.Collections.Generic.List<int[]>();
+          var walls = new System.Collections.Generic.List<int[]>();
           for (int i = 0; i < n; i++)
           {
             var o = RoomWhole.Origin(shape, i);
             walls.Add(new[] { o[0] + 100, o[1] + 100, 100, 50 }); walls.Add(new[] { o[0] + 400, o[1] + 450, 100, 50 });
-            sl.Add(new[] { o[0] + 150, o[1] + 450 }); tr.Add(new[] { o[0] + 450, o[1] + 150, 0 }); lo.Add(new[] { o[0] + 125, o[1] + 300 });
           }
           walls.Add(new[] { 450, 200, 300, 50 }); walls.Add(new[] { 500, 350, 200, 50 });  // (across the first seam: one wall each)
-          w.Walls = walls.ToArray(); w.Sleepers = sl.ToArray(); w.Traps = tr.ToArray(); w.Loot = lo.ToArray();
+          w.Walls = walls.ToArray();
           w.Pits = new[] { new[] { 550, 500, 100, 50 } };
           w.SetTraps = new[] { new[] { 1, 500, 100, 200, 50, 0 } };
           w.Spawns = new[] { new SetSpawn(EnemyType.Brute, 300, 400, 3) };

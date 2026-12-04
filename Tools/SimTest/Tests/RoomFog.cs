@@ -182,12 +182,11 @@ static partial class Program
         host.Leave("");
     }
 
-    // Dormant groups (Core/DormantGroups.cs): each cell of a built piece may hold a sleeping group of the wave's faction enemies.
+    // Dormant groups (Core/DormantGroups.cs): the enemies a built piece's cells place (ENEMY spots) sleep in it until it is seen or hit.
     static void DormantGroupsTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         Check(DormantGroups.GroupSize(1) == 3 && DormantGroups.GroupSize(15) == 4 && DormantGroups.GroupSize(99) == 6, "groups grow from 3 to 6 over the run");
-        Check(DormantGroups.CellMids(new[] { new ExpansionRoom { X = 0, Y = 0, W = 2 * Expansion.GridCell, H = Expansion.GridCell } }).Count == 2, "a two-cell box has two cells");
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
         var client = JoinAs(port, false, "Friend", Role.Dps);
@@ -202,9 +201,7 @@ static partial class Program
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
         Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
-        float chance = DormantGroups.CellChance;
-        DormantGroups.CellChance = 1f;
-        try
+        WithPlacedEnemies(() =>  // (every cell places a group of three of the faction's basic enemy)
         {
             var friend = g.Players[2];
             friend.Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Domino, PieceMods.Combat.Set(0, 1));
@@ -213,11 +210,10 @@ static partial class Program
             cg.PlayPieceCard(0, a.Orient, a.X, a.Y);
             Run(s, dt, 1f, () => cg.Expanded.Count > 2, noPicks);
             var sleepers = g.Enemies.Values.Where(e => !before.Contains(e.Id) && e.Dormant).ToList();
-            int size = DormantGroups.GroupSize(g.Wave);
-            var pool = g.DormantPool(g.Wave);
-            int slotCount = CellLayouts.SleeperSlots(g.Expanded.Skip(2).ToList(), g.Expanded).Count;
-            Check(sleepers.Count == slotCount * size && slotCount >= 2, "a Combat piece: every sleeper slot of its two cells holds a group of " + size + " (" + sleepers.Count + " over " + slotCount + " slots)");
-            Check(sleepers.All(e => pool.Contains(e.Type)) && pool.All(t => !Defs.Get(t).IsBoss), "they are the wave's faction enemies (" + string.Join(",", pool) + ")");
+            const int size = 3;  // (the placed group's count)
+            var basic = g.FactionRoleType(FactionRole.Basic);
+            Check(sleepers.Count == 2 * size, "a Combat domino: each of its two cells' placed group sleeps in it (" + sleepers.Count + ")");
+            Check(sleepers.All(e => e.Type == basic), "a faction spot is the wave's faction's basic enemy (" + basic + ")");
             Check(sleepers.All(e => g.UnseenAt(e.Pos)), "they sleep in the unseen room");
             Run(s, dt, 0.4f, null, noPicks);
             Check(sleepers.All(e => cg.Enemies.ContainsKey(e.Id) && cg.Enemies[e.Id].Dormant), "the friend's game sees them asleep");
@@ -244,7 +240,7 @@ static partial class Program
             cg.PlayPieceCard(slot, b.Orient, b.X, b.Y);
             Run(s, dt, 1f, () => g.Expanded.Count > n0, noPicks);
             var second = g.Enemies.Values.Where(e => !before.Contains(e.Id) && e.Dormant).ToList();
-            Check(second.Count == size * CellLayouts.SleeperSlots(g.Expanded.Skip(n0).ToList(), g.Expanded).Count && second.Count >= size, "the one-cell piece holds a group at each of its slots");
+            Check(second.Count == size, "the one-cell piece holds its cell's placed group (" + second.Count + ")");
             var room = g.Expanded[n0];
             var mid = new V2((room.X + room.X1) / 2f, (room.Y + room.Y1) / 2f);
             // (a fin inside the room can stand in the way: take a spot with a clear line to the first sleeper)
@@ -254,39 +250,23 @@ static partial class Program
             Run(s, dt, 1f, () => second.All(e => !e.Dormant), () => { noPicks(); g.Players[1].Pos = look; });
             Check(second.All(e => !e.Dormant), "looking at a group from close wakes it");
 
-            // A plain piece holds nobody; a Combat piece holds at least one group even when no cell rolls one.
-            DormantGroups.CellChance = 0f;
-            float plainWas = DormantGroups.PlainChance;
-            DormantGroups.PlainChance = 0f;
-            foreach (bool combat in new[] { false, true })
+            // A plain piece plants its cells' placed enemies too; a cell with no ENEMY spot holds nobody, Combat or not (no rolled groups).
+            foreach (bool bare in new[] { false, true })
             {
-                friend.Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Mono, combat ? PieceMods.Combat.Set(0, 1) : 0);
+                if (bare)
+                {
+                    CellLayouts.All = new[] { CellGen.Empty("Bare") };
+                    CellLayouts.ForgetTurned();
+                }
+                friend.Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Mono, bare ? PieceMods.Combat.Set(0, 1) : 0);
                 int n1 = g.Expanded.Count;
                 var pl = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).Last();
                 var before2 = new HashSet<int>(g.Enemies.Keys);
                 cg.PlayPieceCard(0, pl.Orient, pl.X, pl.Y);
                 Run(s, dt, 1f, () => g.Expanded.Count > n1, noPicks);
                 int slept = g.Enemies.Values.Count(e => !before2.Contains(e.Id) && e.Dormant);
-                Check(combat ? slept == size : slept == 0, combat ? "a Combat piece always holds a group (" + slept + " of " + size + ")" : "a plain piece holds none when no slot rolls one (" + slept + ")");
+                Check(bare ? slept == 0 : slept == size, bare ? "a Combat piece over cells with no ENEMY spot holds nobody (" + slept + ")" : "a plain piece holds its cells' placed group (" + slept + ")");
             }
-            // Guaranteed: even with no slot rolling, every cell of a Combat piece holds a group.
-            friend.Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Domino, PieceMods.Combat.Set(0, 1));
-            int nd = g.Expanded.Count;
-            var pd = Expansion.PlacementsFor(g.Expanded, PieceShape.Domino).Last();
-            var beforeD = new HashSet<int>(g.Enemies.Keys);
-            cg.PlayPieceCard(0, pd.Orient, pd.X, pd.Y);
-            Run(s, dt, 1f, () => g.Expanded.Count > nd, noPicks);
-            int domSlept = g.Enemies.Values.Count(e => !beforeD.Contains(e.Id) && e.Dormant);
-            Check(domSlept >= 2 * size, "a Combat domino holds a group in each cell even when none rolls one (" + domSlept + " asleep, " + 2 * size + " the least)");
-            DormantGroups.PlainChance = 1f;  // (owner Nov 20: a plain piece's slots roll too, at PlainChance)
-            friend.Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Mono, 0);
-            int n2 = g.Expanded.Count;
-            var pl2 = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).Last();
-            var before3 = new HashSet<int>(g.Enemies.Keys);
-            cg.PlayPieceCard(0, pl2.Orient, pl2.X, pl2.Y);
-            Run(s, dt, 1f, () => g.Expanded.Count > n2, noPicks);
-            int plainSlept = g.Enemies.Values.Count(e => !before3.Contains(e.Id) && e.Dormant);
-            Check(plainSlept == size * CellLayouts.SleeperSlots(g.Expanded.Skip(n2).ToList(), g.Expanded).Count && plainSlept > 0, "a plain piece's slots hold sleepers too (" + plainSlept + ")");
 
             // Ground you have explored stays shown (owner Nov 20): a static thing there isn't hidden again when you look away.
             int ri = g.Expanded.Count - 1;
@@ -300,9 +280,8 @@ static partial class Program
             var seenSpot = fogArea.Min + new V2(2.5f * RoomFog.Cell, 3.5f * RoomFog.Cell);
             var darkSpot = fogArea.Max - new V2(30f, 30f);
             Check(g.UnseenAt(seenSpot) && g.FogRevealedAt(seenSpot) && !g.FogRevealedAt(darkSpot), "ground that has been explored counts as revealed, the rest of the unseen room doesn't");
-            DormantGroups.PlainChance = plainWas;
-        }
-        finally { DormantGroups.CellChance = chance; DormantGroups.PlainChance = 0.2f; aimOverride = null; }
+        });
+        aimOverride = null;
         host.Leave(""); client.Leave("");
     }
 }

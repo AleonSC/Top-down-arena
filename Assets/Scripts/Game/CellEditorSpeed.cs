@@ -321,9 +321,6 @@ namespace Arena
                 if (t[0] == (int)TrapKind.Laser) { Ui.Dot(Spot(t[1], t[2], 10f), c, true); Ui.Dot(Spot(t[3], t[4], 10f), c, true); }
                 else if (t[0] == (int)TrapKind.Turret) Ui.Dot(Spot(t[1], t[2], 14f), c, true);
                 else CrtKit.Frame(At(t[1], t[2], t[3], t[4]), 1.5f, c.WithAlpha(0.8f));
-            foreach (var s in p.Sleepers) Ui.Dot(Spot(s[0], s[1], 15f), c, true);
-            foreach (var s in p.Traps) Ui.Dot(Spot(s[0], s[1], 13f), c, true);
-            foreach (var s in p.Loot) Ui.Dot(Spot(s[0], s[1], 13f), c, true);
             foreach (var s in p.Chests) CrtKit.Frame(At(s[1] - 23, s[2] - 17, 46, 34), 1.5f, c);
             foreach (var s in p.Spawns) Ui.Dot(Spot(s.X, s.Y, 19f), c, true);
         }

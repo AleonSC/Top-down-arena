@@ -4,24 +4,20 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// Trapdoors (owner Dec 3, a first mockup): a room trap (`TrapKind.Trapdoor`) that is two by two of a grid cell's floor squares, its
-    /// edges on the floor grid's own lines, so it nearly hides in the floor. A Combat lattice cell rolls one now and then (`Chance`, seeded
-    /// from the cell, beside its other traps: no wire data). A player whose middle steps onto one (not dashing, not a bot) drops through:
+    /// edges on the floor grid's own lines, so it nearly hides in the floor. A cell layout places it by hand (the Cell Editor's TRAPDOOR,
+    /// a set trap: `CellLayout.SetTraps`; the old roll at trap slots is gone since Dec 4, Docs/CleanSlate.md). A player whose middle steps onto one (not dashing, not a bot) drops through:
     /// held on it `Drop` s (the leaves swing open), then lands in the trapdoor room, a one-cell grid room far off the map (`RoomMin`),
     /// where a challenge will go. For now it is empty: walk into the portal in its corner (`PortalAt`) to come back up beside the
     /// trapdoor you fell through. Your own game moves you (as pits do); the room is a pocket outside the world, like a Data Gate's
     /// (`InRoom`: kept in by `ClampToArena`, its shots kept by `TickBullets`, no enemy targets you down there). Look: Game/TrapdoorLook.cs.
     public static class Trapdoors
     {
-        public const float Chance = 0.45f;    // a Combat cell's odds of rolling a trapdoor (a crowded layout often has no clear two-by-two spot: about 3 in 10 get one)
         public const float Half = 50f;        // half a side in a cell's design frame (two floor squares a side; RoomTraps.Tile)
         public const float FxDur = 0.9f;      // the fall's look (FxKind.PitFall with Color.A 0.9: Game/PitLook.cs)
         public const float Drop = 0.55f;      // held on the open trapdoor before landing below
         public const float Edge = 6f;         // your middle must be this far inside its edge to fall
         public const float PortalR = 42f;     // the way out (Rooms.PortalR)
         public const float PortalIn = 120f;   // the portal's middle from the room's corner walls
-
-        /// Dev: every eligible cell gets one (previews and tests).
-        public static bool Forced;
 
         /// The trapdoor room: one grid cell on the lattice, far up and left of any map (the Expanding map grows a few cells from the core).
         public static readonly V2 RoomMin = new V2(Expansion.GridX0 - 30 * Expansion.GridCell, Expansion.GridY0 - 30 * Expansion.GridCell);
@@ -37,53 +33,6 @@ namespace Arena
         const float Pad = 200f;  // (past its walls a spot still counts as the room's, and is pulled in)
         public static bool InRoom(V2 p) => p.X > RoomMin.X - Pad && p.X < RoomMax.X + Pad && p.Y > RoomMin.Y - Pad && p.Y < RoomMax.Y + Pad;
         public static V2 ClampIn(V2 p, float r) => p.Clamp(FloorMin + new V2(r, r), FloorMax - new V2(r, r));
-
-        /// A cell's trapdoor (its own design frame, 0..600), or none: rolled from the cell's place on a stream of its own (the cell's
-        /// other traps roll as before), at one of its floor trap slots, snapped onto the grid, clear of walls, pits, loot and `traps`.
-        /// A trapdoor at design (x, y) stays clear of walls, pits and `others` (traps and loot).
-        static bool Clear(CellLayouts.Turned turned, float x, float y, List<float[]> others)
-        {
-            if (!RoomTraps.RectFree(turned.Walls, x, y, Half, Half, RoomTraps.SnapGap) || RoomTraps.Overlaps(others, x, y, Half, Half))
-                return false;
-            foreach (var p in turned.Pits)
-                if (CellLayouts.InPit(p, x, y, Half + 10f))
-                    return false;
-            return true;
-        }
-
-        public static RoomTrap? CellTrapdoor(CellLayouts.Turned turned, int cx, int cy, List<RoomTrap> traps)
-        {
-            var rng = new DetRandom(unchecked(cx * 1103515245 ^ cy * 12345 ^ 0x5bd1e995));
-            if (rng.Float() >= Chance && !Forced)
-                return null;
-            var slots = new List<int[]>();
-            foreach (var s in turned.Traps)
-                if (s[2] == 0)
-                    slots.Add(s);
-            if (slots.Count == 0)
-                return null;
-            var others = new List<float[]>();
-            foreach (var t in traps)
-                others.Add(t.Kind == TrapKind.Turret || t.Kind == TrapKind.Laser ? new[] { t.Pos.X, t.Pos.Y, 30f, 30f } : new[] { t.Pos.X, t.Pos.Y, t.HalfX + 10f, t.HalfY + 10f });
-            foreach (var q in turned.Loot)
-                others.Add(new[] { (float)q[0], (float)q[1], 30f, 30f });
-            int first = rng.Int(slots.Count);
-            for (int k = 0; k < slots.Count; k++)
-            {
-                var s = slots[(first + k) % slots.Count];
-                float x = s[0], y = s[1];
-                if (RoomTraps.SnapPlate(turned.Walls, ref x, ref y, Half, Half, others) && Clear(turned, x, y, others))
-                    return new RoomTrap { Pos = new V2(x, y), Kind = TrapKind.Trapdoor, HalfX = Half, HalfY = Half };
-            }
-            var free = new List<V2>();  // (no slot fits: any clear spot on the grid, off the middle where the chest stands)
-            for (float x = Half; x <= CellLayouts.Cell - Half; x += RoomTraps.Tile)
-                for (float y = Half; y <= CellLayouts.Cell - Half; y += RoomTraps.Tile)
-                    if (Clear(turned, x, y, others) && (Math.Abs(x - CellLayouts.Cell / 2f) > 110f || Math.Abs(y - CellLayouts.Cell / 2f) > 110f))
-                        free.Add(new V2(x, y));
-            if (free.Count == 0)
-                return null;
-            return new RoomTrap { Pos = free[rng.Int(free.Count)], Kind = TrapKind.Trapdoor, HalfX = Half, HalfY = Half };
-        }
     }
 
     public partial class Game

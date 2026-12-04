@@ -26,8 +26,8 @@ namespace Arena
     }
 
     /// A mystery door's risk band (owner Dec 3): danger and reward rise together. The door shows it; what's behind stays hidden.
-    /// I: a small room (a pack, or a vendor now and then), always a bonus loot stash. II: a medium room or a hallway with a chest.
-    /// III: a medium room full of enemies with elites and a sure chest, or a Relic Gauntlet.
+    /// I: a small room (its placed enemies, or a vendor now and then). II: a medium room or a hallway with a chest.
+    /// III: a medium room whose placed enemies have elites, and a sure chest, or a Relic Gauntlet.
     public enum MysteryTier : byte { I, II, III }
 
     /// The room behind a mystery door (host only, never sent; owner Nov 17): a small or medium square or rectangle, or a long hallway.
@@ -44,7 +44,7 @@ namespace Arena
         /// A vendor behind the door (shop, Arms Dealer, Medic): open as soon as it's bought, even in the break (ArrivingRooms.cs).
         public static bool IsVendor(MysteryKind k) => k == MysteryKind.Shop || k == MysteryKind.Arms || k == MysteryKind.Medic || k == MysteryKind.BlackMarket;
         public const int SmallPack = 15;                   // a small (tier I) room: a pack of this many of the faction's basic enemy, grouped (owner Nov 19: 25; tiers Dec 3: 15)
-        public const int TierThreeElites = 2;              // a tier III enemy room: this many of its sleepers are elites
+        public const int TierThreeElites = 2;              // a tier III enemy room: this many of its placed enemies are elites
 
         /// Tier weights (owner Dec 3; first guess 45 / 35 / 20, then fewer tier I doors after the bot run): I 35, II 40, III 25.
         static readonly int[] TierWeights = { 35, 40, 25 };
@@ -547,7 +547,6 @@ namespace Arena
             MysteryOpenedByTier[(int)MysteryDoors[i].Tier]++;
             var kind = i < mysteryKinds.Count ? mysteryKinds[i] : MysteryKind.Empty;
             var tier = MysteryDoors[i].Tier;
-            var size = Mystery.RoomOf(plan.Value.Rooms);
             var rooms = new List<ExpansionRoom>(plan.Value.Rooms.Count);
             for (int k = 0; k < plan.Value.Rooms.Count; k++)
             {
@@ -589,8 +588,6 @@ namespace Arena
                 }
                 else
                     PlaceSetChests(rooms, "mystery room");  // (the chests its cells place, Docs/CleanSlate.md; never a vendor's)
-                if (PlantBonusLoot(rooms) == 0 && tier == MysteryTier.I)
-                    PlantBonusLoot(rooms, 1f);  // (tier I: always a stash)
             }
             if (State == MatchState.Fighting)
                 PinBreaches(rooms);  // (the wave's other breaches stay put)
@@ -601,14 +598,11 @@ namespace Arena
             NoteOpenedDoors(doorsBefore, roomsFrom);  // the reveal (MysteryDoorLook.cs)
             Sounds.Add(Sfx.Pick);
             DoLog(p.Name + " opens a tier " + tier + " mystery door: " + kind + " (" + Expansion.SurpriseName(plan.Value.Shape) + ") for " + price + " vectors");
-            if (kind == MysteryKind.Enemies)  // (owner Nov 20: they sleep in the fog at the layout's sleeper slots, and wake when seen; no burst on opening)
+            if (kind == MysteryKind.Enemies)  // (they sleep in the fog at the spots its cells place, and wake when seen; no burst on opening. Docs/CleanSlate.md)
             {
-                if (size == MysteryRoom.Small)
-                    PlantDormantGroups(rooms, true, MysteryPackType(), (Mystery.SmallPack + Math.Max(1, CellLayouts.SleeperSlots(rooms, Expanded).Count) - 1) / Math.Max(1, CellLayouts.SleeperSlots(rooms, Expanded).Count), true);  // (the pack split over the slots)
-                else if (tier == MysteryTier.III)
-                    MakeElites(PlantedIn(rooms, () => PlantDormantGroups(rooms, true, all: true)), Mystery.TierThreeElites);  // (a group at every sleeper slot, two of them elites)
-                else
-                    PlantDormantGroups(rooms, true);
+                var planted = PlantedIn(rooms, () => PlantSetSpawns(rooms));  // (only the enemies its cells place: a tier's set's ENEMY spots)
+                if (tier == MysteryTier.III)
+                    MakeElites(planted, Mystery.TierThreeElites);  // (two of them elites)
             }
             BroadcastExpansion();
             return true;

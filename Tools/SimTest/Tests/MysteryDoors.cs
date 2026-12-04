@@ -314,81 +314,73 @@ static partial class Program
         PollBoth(host, client);
         Check(cg.HasShopRoom && cg.HasArmsRoom && cg.HasMedicRoom && cg.Nodes.Count == g.Nodes.Count, "the friend gets them too");
 
-        // Enemies (owner Nov 20): they sleep in the fog at the layout's sleeper slots, mid-wave or between waves, and wake when the room is seen.
-        g.State = MatchState.Fighting;
-        g.Enemies.Clear();
-        int e0 = g.Enemies.Count;
-        var med = open(PieceShape.TetO, MysteryKind.Enemies);
-        var asleep = g.Enemies.Values.Where(e => e.Dormant && med.Any(r => e.Pos.X >= r.X && e.Pos.X <= r.X1 && e.Pos.Y >= r.Y && e.Pos.Y <= r.Y1)).ToList();
-        Check(med.Count == 1 && med[0].W == 2 * Expansion.GridCell && med[0].H == 2 * Expansion.GridCell && asleep.Count >= DormantGroups.GroupSize(g.Wave) && asleep.Count == g.Enemies.Count - e0,
-            "mid-wave a medium room's enemies are planted asleep in it, not sprung (" + asleep.Count + " asleep)");
-        var slots = CellLayouts.SleeperSlots(med, g.Expanded);
-        Check(asleep.All(e => slots.Any(sl => sl.DistanceTo(e.Pos) < 100f)), "each stands at one of the layout's sleeper slots");
-        // They wait for the reveal (owner Dec 2 2026: no aggro before the warp-in): seen at once, they stay asleep until it has played.
-        int medAt = g.Expanded.FindIndex(r => r.X == med[0].X && r.Y == med[0].Y);
-        var seenRoom = g.Expanded[medAt]; seenRoom.Unseen = false; g.Expanded[medAt] = seenRoom;
-        var tickDormant = typeof(Game).GetMethod("TickDormant", flags);
-        tickDormant.Invoke(g, null);
-        Check(asleep.Count > 0 && g.MysteryRevealing(asleep[0].Pos) && asleep.All(e => e.Dormant), "seen while its reveal plays, the room's sleepers stay asleep");
-        g.AnimT += Game.RevealTime + 0.1f;
-        tickDormant.Invoke(g, null);
-        Check(!g.MysteryRevealing(asleep[0].Pos) && asleep.All(e => !e.Dormant), "once the reveal has played they wake");
-        g.AnimT -= Game.RevealTime + 0.1f;
-        g.State = MatchState.Intermission;
-        e0 = g.Enemies.Count;
-        var sm = open(PieceShape.Mono, MysteryKind.Enemies);
-        var pack = g.Enemies.Values.Where(e => !(e.Pos.X < sm[0].X - 20 || e.Pos.X > sm[0].X1 + 20 || e.Pos.Y < sm[0].Y - 20 || e.Pos.Y > sm[0].Y1 + 20)).ToList();
-        int slotsIn = CellLayouts.SleeperSlots(sm, g.Expanded).Count;
-        Check(sm.Count == 1 && pack.Count >= Mystery.SmallPack && pack.Count == g.Enemies.Count - e0 && pack.All(e => e.Dormant && e.Type == g.MysteryPackType()),
-            "between waves a small room's pack of " + Mystery.SmallPack + "+ " + g.MysteryPackType() + " sleeps over its " + slotsIn + " slots (" + pack.Count + ")");
-        Check(Game.FactionFor(EnemyType.Warden).Members[0].Type == EnemyType.Rioter, "a Warden stretch's pack is Rioters");
-
-        e0 = g.Enemies.Count;
-        var empty = open(PieceShape.Domino, MysteryKind.Empty);
-        Check(empty.Count == 1 && empty[0].W * empty[0].H == 2 * Expansion.GridCell * Expansion.GridCell && empty[0].Kind == RoomKind.Combat && g.Enemies.Count == e0, "an empty room (7 x 6 here) is just floor");
-
-        // Bonus loot (BonusLoot.cs): a stash at each loot slot of a plain room.
-        float lootChance = BonusLoot.Chance;
-        BonusLoot.Chance = 1f;
-        int coins0 = g.Coins.Count;
-        int stashes = g.PlantBonusLoot(empty);
-        int lootSlots = CellLayouts.LootSlots(empty, g.Expanded).Count;
-        BonusLoot.Chance = lootChance;
-        Check(lootSlots >= 2 && stashes == lootSlots && g.Coins.Count - coins0 >= lootSlots * 3 && g.Coins.Values.Skip(coins0).All(c => empty.Any(r => c.Pos.X > r.X && c.Pos.X < r.X1 && c.Pos.Y > r.Y && c.Pos.Y < r.Y1)),
-            "bonus loot: every loot slot of a plain room holds a stash of coins in the room (" + stashes + " stashes, " + (g.Coins.Count - coins0) + " coins)");
-
-        // Tiers (owner Dec 3): a tier III enemy room has a group at every sleeper slot, two elites and a sure chest (Upgrade or rarer).
-        openTier = MysteryTier.III;
-        g.State = MatchState.Intermission;
-        g.Enemies.Clear();
-        int nodes3 = g.Nodes.Count;
-        var keepCells = CellLayouts.All;  // (a sure chest stands at a placed chest spot, Docs/CleanSlate.md: every layout gets one for this)
-        CellLayouts.All = Array.ConvertAll(keepCells, l => { var c = CellLayoutEdits.Clone(l); c.Chests = new[] { new[] { (int)ChestKind.Generic + 1, 150, 150 } }; c.Sets = new CellSet[0]; return c; });
+        // Enemies (owner Nov 20; Docs/CleanSlate.md step 3): the cells' placed enemies sleep in the fog, mid-wave or between waves, and wake when the room is seen.
+        var keepCells = CellLayouts.All;
+        var placed = CellGen.Empty("Placed enemies");
+        placed.Spawns = new[] { SetSpawn.BasicAt(300, 300, 3) };
+        CellLayouts.All = new[] { placed };
         CellLayouts.ForgetTurned();
-        var big = open(PieceShape.TetO, MysteryKind.Enemies);
-        var bigIn = g.Enemies.Values.Where(e => big.Any(r => e.Pos.X >= r.X - 20 && e.Pos.X <= r.X1 + 20 && e.Pos.Y >= r.Y - 20 && e.Pos.Y <= r.Y1 + 20)).ToList();
-        int bigSlots = CellLayouts.SleeperSlots(big, g.Expanded).Count;
-        CellLayouts.All = keepCells;
-        CellLayouts.ForgetTurned();
-        var newChests = g.Nodes.Skip(nodes3).Where(nd => nd.Kind == NodeKind.Chest).ToList();
-        Check(big.Count == 1 && bigIn.Count(e => e.Elite) == Mystery.TierThreeElites && bigIn.All(e => e.Dormant) && bigIn.Count >= bigSlots * DormantGroups.GroupSize(g.Wave),
-            "a tier III room: a group at each of its " + bigSlots + " slots (" + bigIn.Count + " asleep), " + Mystery.TierThreeElites + " of them elites");
-        Check(newChests.Count >= 1 && (newChests[0].Rule == (int)ChestKind.Upgrade + 1 || newChests[0].Rule == (int)ChestKind.Relic + 1)
-              && newChests.Skip(1).All(nd => nd.Rule == (int)ChestKind.Generic + 1), "and a sure chest at its first chest spot, the others keeping theirs (" + newChests.Count + ")");
-        Check(big.All(r => r.Tier == (byte)MysteryTier.III + 1) && cg.Expanded.Where(r => r.X == big[0].X && r.Y == big[0].Y).All(r => r.Tier == (byte)MysteryTier.III + 1), "its rooms carry the tier (for the tier's layouts), on the friend's map too");
+        try
+        {
+            Func<List<ExpansionRoom>, int> cellsIn = rs => rs.Sum(r => CellLayouts.CellOrigins(r).Count());
+            g.State = MatchState.Fighting;
+            g.Enemies.Clear();
+            int e0 = g.Enemies.Count;
+            var med = open(PieceShape.TetO, MysteryKind.Enemies);
+            var asleep = g.Enemies.Values.Where(e => e.Dormant && med.Any(r => e.Pos.X >= r.X && e.Pos.X <= r.X1 && e.Pos.Y >= r.Y && e.Pos.Y <= r.Y1)).ToList();
+            Check(med.Count == 1 && med[0].W == 2 * Expansion.GridCell && med[0].H == 2 * Expansion.GridCell && asleep.Count == 3 * cellsIn(med) && asleep.Count == g.Enemies.Count - e0,
+                "mid-wave a medium room's placed enemies are planted asleep in it, not sprung (" + asleep.Count + " asleep)");
+            var mids = med.SelectMany(r => CellLayouts.CellOrigins(r)).Select(o => CellLayouts.ToWorld(o, 300, 300)).ToList();
+            Check(asleep.All(e => mids.Any(m => m.DistanceTo(e.Pos) < 100f)), "each stands where its cell placed it");
+            // They wait for the reveal (owner Dec 2 2026: no aggro before the warp-in): seen at once, they stay asleep until it has played.
+            int medAt = g.Expanded.FindIndex(r => r.X == med[0].X && r.Y == med[0].Y);
+            var seenRoom = g.Expanded[medAt]; seenRoom.Unseen = false; g.Expanded[medAt] = seenRoom;
+            var tickDormant = typeof(Game).GetMethod("TickDormant", flags);
+            tickDormant.Invoke(g, null);
+            Check(asleep.Count > 0 && g.MysteryRevealing(asleep[0].Pos) && asleep.All(e => e.Dormant), "seen while its reveal plays, the room's sleepers stay asleep");
+            g.AnimT += Game.RevealTime + 0.1f;
+            tickDormant.Invoke(g, null);
+            Check(!g.MysteryRevealing(asleep[0].Pos) && asleep.All(e => !e.Dormant), "once the reveal has played they wake");
+            g.AnimT -= Game.RevealTime + 0.1f;
+            g.State = MatchState.Intermission;
+            e0 = g.Enemies.Count;
+            var sm = open(PieceShape.Mono, MysteryKind.Enemies);
+            var pack = g.Enemies.Values.Where(e => !(e.Pos.X < sm[0].X - 20 || e.Pos.X > sm[0].X1 + 20 || e.Pos.Y < sm[0].Y - 20 || e.Pos.Y > sm[0].Y1 + 20)).ToList();
+            Check(sm.Count == 1 && pack.Count == 3 && pack.Count == g.Enemies.Count - e0 && pack.All(e => e.Dormant && e.Type == g.FactionRoleType(FactionRole.Basic)),
+                "between waves a small room holds only its placed group: 3 asleep " + g.FactionRoleType(FactionRole.Basic) + " (" + pack.Count + ")");
+            Check(Game.FactionFor(EnemyType.Warden).Members[0].Type == EnemyType.Rioter, "a Warden stretch's basic enemy is the Rioter");
+
+            e0 = g.Enemies.Count;
+            var empty = open(PieceShape.Domino, MysteryKind.Empty);
+            Check(empty.Count == 1 && empty[0].W * empty[0].H == 2 * Expansion.GridCell * Expansion.GridCell && empty[0].Kind == RoomKind.Combat && g.Enemies.Count == e0, "an empty room (7 x 6 here) is just floor");
+
+            // Tiers (owner Dec 3; step 3: only the placed enemies): a tier III enemy room makes two of its placed enemies elites and holds a sure chest (Upgrade or rarer).
+            openTier = MysteryTier.III;
+            g.State = MatchState.Intermission;
+            g.Enemies.Clear();
+            int nodes3 = g.Nodes.Count;
+            var withChest = CellLayoutEdits.Clone(placed);  // (a sure chest stands at a placed chest spot, Docs/CleanSlate.md)
+            withChest.Chests = new[] { new[] { (int)ChestKind.Generic + 1, 150, 150 } };
+            CellLayouts.All = new[] { withChest };
+            CellLayouts.ForgetTurned();
+            var big = open(PieceShape.TetO, MysteryKind.Enemies);
+            var bigIn = g.Enemies.Values.Where(e => big.Any(r => e.Pos.X >= r.X - 20 && e.Pos.X <= r.X1 + 20 && e.Pos.Y >= r.Y - 20 && e.Pos.Y <= r.Y1 + 20)).ToList();
+            var newChests = g.Nodes.Skip(nodes3).Where(nd => nd.Kind == NodeKind.Chest).ToList();
+            Check(big.Count == 1 && bigIn.Count(e => e.Elite) == Mystery.TierThreeElites && bigIn.All(e => e.Dormant) && bigIn.Count == 3 * cellsIn(big),
+                "a tier III room: its placed enemies (" + bigIn.Count + " asleep), " + Mystery.TierThreeElites + " of them elites");
+            Check(newChests.Count >= 1 && (newChests[0].Rule == (int)ChestKind.Upgrade + 1 || newChests[0].Rule == (int)ChestKind.Relic + 1)
+                  && newChests.Skip(1).All(nd => nd.Rule == (int)ChestKind.Generic + 1), "and a sure chest at its first chest spot, the others keeping theirs (" + newChests.Count + ")");
+            Check(big.All(r => r.Tier == (byte)MysteryTier.III + 1) && cg.Expanded.Where(r => r.X == big[0].X && r.Y == big[0].Y).All(r => r.Tier == (byte)MysteryTier.III + 1), "its rooms carry the tier (for the tier's layouts), on the friend's map too");
+        }
+        finally
+        {
+            CellLayouts.All = keepCells;
+            CellLayouts.ForgetTurned();
+        }
         var rg3 = new DetRandom(5);
         var kinds3 = Enumerable.Range(0, 400).Select(_ => Mystery.TierThreeChest(rg3)).ToList();
         Check(kinds3.All(k => k == ChestKind.Upgrade || k == ChestKind.Relic) && kinds3.Contains(ChestKind.Relic) && kinds3.Count(k => k == ChestKind.Upgrade) > kinds3.Count / 2, "a tier III chest is an Upgrade chest, now and then a Relic one");
         Check(lastDoor.Tier == MysteryTier.III && cg.MysteryDoors.Count == 0, "the opened door is gone for the friend too");
-
-        // A tier I room always leaves a bonus loot stash, even when the slots' roll misses.
-        openTier = MysteryTier.I;
-        BonusLoot.Chance = 0f;
-        g.Enemies.Clear();
-        coins0 = g.Coins.Count;
-        var one = open(PieceShape.Mono, MysteryKind.Enemies);
-        BonusLoot.Chance = lootChance;
-        Check(one.Count == 1 && g.Coins.Count > coins0, "a tier I room always holds a bonus loot stash (" + (g.Coins.Count - coins0) + " coins)");
     }
 }
 
@@ -461,6 +453,12 @@ static partial class Program
         Check(cg2.Expanded.Count == g2.Expanded.Count, "both games have the same map");
 
         // Room turrets (RoomTraps.cs): your shots wear one down and wreck it, and the friend's game loses it too.
+        int cellsBefore = CellLayouts.All.Length;  // (the map's turrets: two wall turrets set in the Mono's cell; forced after the runs, a new game clears it)
+        var turretCell = CellGen.Empty("Turret test");
+        turretCell.Walls = new[] { new[] { 150, 250, 50, 100 }, new[] { 400, 250, 50, 100 } };
+        turretCell.SetTraps = new[] { new[] { (int)TrapKind.Turret, 240, 300, 0, 0, 0 }, new[] { (int)TrapKind.Turret, 360, 300, 0, 0, 0 } };
+        ForceCells(list[list.Count - 1], CellLayouts.Add(turretCell));
+        foreach (var gg in new[] { g, cg }) typeof(Game).GetField("expWorld", flags).SetValue(gg, null);
         for (int ri = 0; ri < g.Expanded.Count; ri++) { var rr = g.Expanded[ri]; rr.Unseen = true; g.Expanded[ri] = rr; }  // (turrets work in fog too)
         var turret = g.RoomTrapList.FirstOrDefault(tr => tr.Kind == TrapKind.Turret);
         var mapTurrets = g.RoomTrapList.Where(tr => tr.Kind == TrapKind.Turret).ToList();
@@ -470,9 +468,6 @@ static partial class Program
         Check(cg.RoomTrapList.Where(tr => tr.Kind == TrapKind.Turret).Select(tr => tr.Pos).SequenceEqual(mapTurrets.Select(tr => tr.Pos)), "the friend's game sets them in the same walls");
         Check(RoomTraps.InArc(new V2(0f, 0f), new V2(0f, -1f), new V2(100f, -100f)) && !RoomTraps.InArc(new V2(0f, 0f), new V2(0f, -1f), new V2(100f, -10f)) && !RoomTraps.InArc(new V2(0f, 0f), new V2(0f, -1f), new V2(0f, 50f)) && RoomTraps.InArc(new V2(0f, 0f), new V2(0f, 0f), new V2(0f, 50f)),
             "a wall turret only aims 75 degrees either side of straight out; a free-standing one anywhere");
-        var floorRng = new DetRandom(7); bool noFloorTurret = true;
-        for (int k = 0; k < 400; k++) { int fi = k; noFloorTurret &= RoomTraps.RollGroup(floorRng, false, (RoomTraps.Theme)(k % 3), ref fi) != TrapKind.Turret; }
-        Check(noFloorTurret, "a floor slot never rolls a turret");
         var stops = typeof(Game).GetMethod("RoomTrapStops", flags);
         var spawnB = typeof(Game).GetMethod("SpawnBullet", flags);
         Func<float, bool> shoot = dmg =>
@@ -573,5 +568,9 @@ static partial class Program
             g.ExpandOpen = false;
             Check(g.MysteryDoorsOpened > openedB && away > Mystery.UseRange, "with the build round open a bot buys a door from the build map, " + away.ToString("0") + " px away");
         }
+        CellLayouts.ClearForced();
+        while (CellLayouts.All.Length > cellsBefore)
+            CellLayouts.Remove(CellLayouts.All.Length - 1);
+        CellLayouts.ForgetTurned();
     }
 }

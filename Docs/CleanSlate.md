@@ -1,6 +1,6 @@
 # Clean slate: rooms built from the ground up
 
-Status: **steps 1-2 built** (owner Dec 4, 2026; steps 3-6 next). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
+Status: **steps 1-3 built** (owner Dec 4, 2026; steps 4-6 next). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
 
 ## Goal
 
@@ -43,3 +43,13 @@ chest. The owner then builds every cell, room, hub, core and arena again.
   middle" problems, the whole room's per-slot middle chests); the 30% room chest roll and the 25% Gadget chest roll are gone.
   `Game.PlaceSetChests` puts the chests a room's cells place; a Loot card's kind and a tier III mystery room's sure chest take the first
   placed spot (`PlaceRoomChest`), none without one. An old save line's chest field (and a set's) is read past.
+- **Step 3** (Dec 4): `CellLayout`/`CellSet` `Sleepers`, `Traps` and `Loot` are gone (the SLEEPER / TRAP / WALL TRAP / LOOT tools, their
+  drawing, selection and drag, the SLOTS layer chip, CLEAR's resets, the slot problems and the shifting wall's slot sweep check,
+  `CellGen`'s slot stamps; an old draft's `s t T $` read as floor). The save line keeps its fields: 2-4 (and a set's 2-4) are written
+  empty and read past, so `Retired/CellLayouts.txt` still loads. Gone with them: rolled traps (themes, patterns, mirror groups),
+  the dormant groups rolled at sleeper slots, bonus loot (`BonusLoot.cs`), the trapdoor roll, slot tier scaling and the pit variants
+  (`CellVariants.cs`, Docs/CellVariants.md retired). Every built piece plants exactly its cells' ENEMY spots, asleep
+  (`Game.PlantSetSpawns`); a **Combat** piece's modifier now only picks COMBAT content sets, and a cell with no ENEMY spot holds no
+  enemies. A mystery **Enemies** room holds only its placed enemies too; **tier III** keeps it simple: two of those placed enemies
+  are elites and the sure chest stands at the first chest spot (no extra groups); tier I no longer leaves a sure stash. The Core
+  Editor's own sleeper and loot pieces still work (`DormantGroups.DormantPool`/`GroupSize`, `CoreLayouts.DropStash`). No wire change.
