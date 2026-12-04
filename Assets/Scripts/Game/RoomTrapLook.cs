@@ -19,10 +19,13 @@ namespace Arena
                 return;
             float clock = game.TrapClock;
             int li = 0;
+            WallView();  // (this frame's view box, for TrapInView)
             foreach (var tr in game.RoomTrapList)
             {
                 if (game.FogHidesStill(tr.Pos))  // (a trap you've seen stays shown)
                     continue;
+                if (!TrapInView(tr))
+                    continue;  // (off screen: a big map, the Cell Editor mode's above all, has hundreds)
                 if (tr.Kind == TrapKind.Laser) DrawLaserTrap(tr, clock, t, li++);
                 else if (tr.Kind == TrapKind.Spike) DrawSpikePlate(tr.Pos, tr.HalfX, tr.HalfY, RoomTraps.SpikeCycleAt(clock, tr.Phase), t);
                 else if (tr.Kind == TrapKind.Slow) DrawSlowField(tr.Pos, tr.HalfX, tr.HalfY, t);
@@ -30,6 +33,21 @@ namespace Arena
                 else if (tr.Face.X != 0f || tr.Face.Y != 0f) DrawEmbrasureTurret(tr.Pos, tr.Face, t);
                 else DrawTrapTurret(tr.Pos, t);
             }
+        }
+
+        /// Near the view (`WallView`'s box, set by DrawRoomsFloor each frame; everywhere when the camera doesn't follow): a laser by its
+        /// whole reach, anything else by its size, with room for glows and a turret's pointer.
+        bool TrapInView(RoomTrap tr)
+        {
+            const float pad = 260f;
+            if (tr.Kind == TrapKind.Laser)
+            {
+                float reach = (tr.To - tr.Pos).Length * 0.5f + tr.Amount + pad;
+                return WallSeenAt((tr.Pos + tr.To) * 0.5f, reach);
+            }
+            if (tr.Kind != TrapKind.Spike && tr.Kind != TrapKind.Slow && tr.Kind != TrapKind.Trapdoor)
+                return WallSeenAt(tr.Pos, RoomTraps.TurretRange + pad);  // (a turret's laser pointer reaches out to its range)
+            return WallSeen(tr.Pos.X - tr.HalfX - pad, tr.Pos.Y - tr.HalfY - pad, tr.Pos.X + tr.HalfX + pad, tr.Pos.Y + tr.HalfY + pad);
         }
 
         /// A set laser (Cell Editor): an emitter at each end, the beam between them on and off as the Relic Gauntlet's (`DrawGauntletBeam`).

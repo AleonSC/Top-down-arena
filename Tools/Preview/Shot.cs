@@ -1122,6 +1122,28 @@ static partial class Shot {
     }
     var glMat = typeof(ArenaApp).GetField("glMaterial", f2);
     if (glMat.GetValue(app) == null) glMat.SetValue(app, new Material(null));  // (as OnPostRender makes it: without it, everything after the glow pass, enemy shots included, stayed additive)
+    if (Environment.GetEnvironmentVariable("DRAWPERF") != null) {  // DRAWPERF=<frames>: time DrawWorld over that many frames (and GL vertices a frame)
+      int nf = int.Parse(Environment.GetEnvironmentVariable("DRAWPERF")); var dw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
+      dw.Invoke(app, null); var swp = System.Diagnostics.Stopwatch.StartNew(); int v0 = GL.Tris.Count;
+      for (int k = 0; k < nf; k++) dw.Invoke(app, null);
+      Console.Error.WriteLine("DRAWPERF DrawWorld " + (swp.Elapsed.TotalMilliseconds / nf).ToString("0.00") + " ms, tris/frame " + (GL.Tris.Count - v0) / nf);
+      GL.Tris.Clear();
+      if (Environment.GetEnvironmentVariable("DRAWPARTS") != null) {  // DRAWPARTS=1: time each of DrawWorldFrame's big steps
+        foreach (var mi in typeof(ArenaApp).GetMethods(f2)) {
+          if (!mi.Name.StartsWith("Draw") || mi.ReturnType != typeof(void)) continue;
+          var ps = mi.GetParameters(); object[] argv;
+          if (ps.Length == 0) argv = new object[0];
+          else if (ps.Length == 1 && ps[0].ParameterType == typeof(float)) argv = new object[] { 1f };
+          else continue;
+          if (mi.Name == "DrawWorld" || mi.Name == "DrawWorldFrame" || mi.Name.Contains("Menu") || mi.Name.Contains("Lobby")) continue;
+          try {
+            var sw2 = System.Diagnostics.Stopwatch.StartNew(); for (int k = 0; k < 5; k++) mi.Invoke(app, argv); double ms2 = sw2.Elapsed.TotalMilliseconds / 5;
+            if (ms2 > 1.0) Console.Error.WriteLine("PART " + ms2.ToString("0.0") + " ms " + mi.Name);
+          } catch { }
+          GL.Tris.Clear();
+        }
+      }
+    }
     typeof(ArenaApp).GetMethod("DrawWorld", f2).Invoke(app, null);
     Ui.Init();
     Event.current = new Event { mousePosition = new Vector2 { x = -100, y = -100 } };
