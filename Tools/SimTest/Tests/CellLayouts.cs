@@ -263,13 +263,15 @@ static partial class Program
             {
                 var one1 = new List<ExpansionRoom> { new ExpansionRoom { X = Expansion.GridX0 + cx * Expansion.GridCell, Y = Expansion.GridY0 + cy * Expansion.GridCell, W = Expansion.GridCell, H = Expansion.GridCell, Sets = CellSets.RoomCombat | CellSets.RoomLoot } };
                 foreach (var kv in CellLayouts.Plans(one1))
-                    if (kv.Value.Set > 0 || kv.Value.LootSet > 0) pieceTier++;
+                    foreach (int k in new[] { kv.Value.Set, kv.Value.LootSet })
+                        if (k > 0 && (CellLayouts.All[kv.Value.Layout].Sets[k - 1].Tag & CellSets.TierTags) != 0) pieceTier++;
             }
         Check(pieceTier == 0, "a placed piece never takes a tier set (" + pieceTier + ")");
         var setLine = CellLayoutEdits.Line(killBox);
         var setBack = CellLayoutEdits.FromFields(setLine.Split('\t'), 0);
         Check(setBack.Sets.Length == 1 && setBack.Sets[0].Tag == SetTag.Tier3 && CellLayoutEdits.Line(setBack) == setLine && LayoutFold.CellEntry(setLine.Split('\t')).Contains("Tag = SetTag.Tier3"), "a layout's sets are kept in its saved line and fold back into the code");
-        var oldTier = new List<string>(CellLayoutEdits.Line(CellLayouts.All[0]).Split('\t'));
+        var plainOld = CellLayoutEdits.Clone(CellLayouts.All[0]); plainOld.Sets = new CellSet[0];
+        var oldTier = new List<string>(CellLayoutEdits.Line(plainOld).Split('\t'));
         while (oldTier.Count < 11) oldTier.Add("");
         oldTier[10] = "2";
         var fromOld = CellLayoutEdits.FromLine(oldTier.ToArray(), 0);

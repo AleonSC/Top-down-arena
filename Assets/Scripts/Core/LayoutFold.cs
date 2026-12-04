@@ -117,7 +117,7 @@ namespace Arena
             foreach (var item in text.Split('|'))
             {
                 var f = item.Split('/');
-                var b = new StringBuilder("new CellSet { Tag = SetTag." + f[0]);
+                var b = new StringBuilder("new CellSet { Tag = SetTag." + f[0].Replace("+", " | SetTag."));
                 if (f[1] != "1")
                     b.Append(", Weight = ").Append(f[1]);
                 if (f[2].Length > 0) b.Append(", Sleepers = ").Append(Points(f[2], "P"));
