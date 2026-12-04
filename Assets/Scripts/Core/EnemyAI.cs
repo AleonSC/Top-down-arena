@@ -528,7 +528,7 @@ namespace Arena
                 actingEnemy = e;  // its shots are stamped with it (Lightning Rod; LightningRod.cs)
                 e.T += dt;
                 TickKnock(e, dt);  // a push sliding (Knock.cs)
-                if (PitEnemy(e))
+                if (PitEnemy(e, dt))
                     continue;  // shoved into a pit: gone (Pits.cs)
                 e.MarkT = Math.Max(0f, e.MarkT - dt);
                 e.ImpTauntT = Math.Max(0f, e.ImpTauntT - dt);  // a Blood Ritual imp's taunt (BloodRitual.cs)
