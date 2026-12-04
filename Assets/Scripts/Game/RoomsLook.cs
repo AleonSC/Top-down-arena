@@ -398,7 +398,7 @@ namespace Arena
             float clock = game.TrapClock;
             var fill = new Rgba(0.62f, 0.72f, 0.86f, 0.75f);
             var edge = new Rgba(0.85f, 0.92f, 1f, 0.95f);
-            foreach (var s in wd.Shifts)
+            foreach (var s in game.ShiftWallsNow)  // (the rooms' and the floor plan's: ShiftingWalls.cs)
             {
                 if (game.FogHidesStill(s.Mid))
                     continue;
@@ -484,7 +484,7 @@ namespace Arena
                 MapRect(q0.X, q0.Y, q1.X - q0.X, q1.Y - q0.Y, Rgba.Gold.WithAlpha(0.8f));
                 MapRect(q0.X + 1f, q0.Y + 1f, q1.X - q0.X - 2f, q1.Y - q0.Y - 2f, new Rgba(0f, 0f, 0f, 0.9f));
             }
-            if (wd.Shifts.Length > 0)
+            if (game.ShiftWallsNow.Length > 0)
                 DrawMinimapShifts(wd, M, new Rect(ox, oy, mw, mh));
             if (CoreArea(1))  // the core's one outline (GridRooms.cs)
             {

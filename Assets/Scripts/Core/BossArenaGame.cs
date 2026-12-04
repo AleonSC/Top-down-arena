@@ -137,6 +137,9 @@ namespace Arena
             foreach (var t in pl.Traps)
                 if (t.Kind != TrapKind.Laser && Math.Abs(t.Pos.X - c.X) < t.HalfX + r && Math.Abs(t.Pos.Y - c.Y) < t.HalfY + r)
                     return false;
+            foreach (var s in pl.Shifts)  // (anywhere a shifting wall can reach)
+                if (s.Near(c, r + 8f))
+                    return false;
             foreach (var q in taken)
                 if (q.CloserThan(c, 60f))
                     return false;

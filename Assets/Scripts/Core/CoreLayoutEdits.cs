@@ -116,13 +116,7 @@ namespace Arena
             {
                 if (p[0] == CoreLayouts.Shifter && ShiftingWalls.RowOk(CoreLayouts.ShifterRow(p)))  // (a shifting wall: every pose it sweeps through)
                 {
-                    float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
-                    foreach (var q in ShiftingWalls.Sweep(ShiftingWalls.InFrame(CoreLayouts.ShifterRow(p))))
-                        foreach (var c in q)
-                        {
-                            x0 = Math.Min(x0, c.X); y0 = Math.Min(y0, c.Y); x1 = Math.Max(x1, c.X); y1 = Math.Max(y1, c.Y);
-                        }
-                    var sb = new[] { (int)Math.Floor(x0), (int)Math.Floor(y0), (int)Math.Ceiling(x1), (int)Math.Ceiling(y1) };
+                    var sb = ShiftingWalls.SweepBox(CoreLayouts.ShifterRow(p));
                     if (sb[0] < 0 || sb[1] < 0 || sb[2] > W || sb[3] > H) outside++;
                     else if (doors.Exists(d => Hits(sb, d))) lane++;
                     continue;

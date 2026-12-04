@@ -38,6 +38,18 @@ static partial class Shot {
       var work = (BossArena[])typeof(ArenaApp).GetField("arenaWork", ArenaFlags).GetValue(app);
       work[index] = DemoArena(index);
     }
+    if (Environment.GetEnvironmentVariable("ARENASHIFT") == "1") {  // shifting walls in the arena, the last one's motion panel up (CORETOOL=12: SHIFT WALL)
+      var work = (BossArena[])typeof(ArenaApp).GetField("arenaWork", ArenaFlags).GetValue(app);
+      var a = work[index] ?? (work[index] = BossArenaEdits.CopyOf(BossArenas.All[index]));
+      var list = new System.Collections.Generic.List<int[]>(a.Pieces) {
+        new[] { CoreLayouts.Shifter, 700, 500, 300, 100, 0, 900, 1100, 1, 0, 0, 0, 90 },
+        new[] { CoreLayouts.Shifter, 2300, 1300, 200, 200, 1, 1000, 1000, 1, 0, 0, 0, 0, (int)ShiftShape.Diamond, 300, 300 },
+        new[] { CoreLayouts.Shifter, 2500, 300, 100, 400, 0, 800, 1200, 1, 0, 1, 300, 0 },
+      };
+      a.Pieces = list.ToArray();
+      typeof(ArenaApp).GetField("coreShiftSel", ArenaFlags).SetValue(app, list.Count - 1);
+      ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "1.5", System.Globalization.CultureInfo.InvariantCulture);  // (the editors' clock: the walls mid-move)
+    }
   }
 
   static void BossArenaScene() {

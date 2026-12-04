@@ -124,8 +124,18 @@ namespace Arena
             }
 
             var a = ArenaWork();
-            var region = new Rect(body.x, body.y + 62f, 588f, body.height - 66f);
+            // (the SHIFT WALL tool keeps room under the canvas for the selected wall's motion panel, as the GRID CORE tab)
+            float panelH = coreTool == CoreTool.Shift ? ArenaShiftPanelH : 0f;
+            var region = new Rect(body.x, body.y + 62f, 588f, body.height - 66f - panelH);
             var cv = DrawArenaFrame(region, a);
+            if (coreTool == CoreTool.Shift)
+            {
+                var pr = new Rect(region.x, region.yMax + 6f, region.width, panelH - 6f);
+                if (CoreShiftPicked())
+                    DrawCoreShiftPanel(pr);
+                else
+                    Ui.Label(new Rect(pr.x, pr.y + 4f, pr.width, 30f), "Drag out a shifting wall; click one to give it SLIDE, SPIN or MORPH: its motion panel shows here.", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
+            }
 
             var tools = new Rect(region.xMax + 16f, body.y + 62f, body.xMax - region.xMax - 16f, body.height - 62f);
             var tc = DkStack.Column(tools, 4f);
@@ -198,6 +208,9 @@ namespace Arena
                 Ui.Label(new Rect(info.x, y + 4f, info.width, 40f), arenaNote, 10, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
             Ui.Label(new Rect(cv.x, cv.yMax + 4f, cv.width, 14f), "Drag a gold handle to grow or shrink a side (50 px a square, up to 800 out, 200 in).", 9, CrtStyle.Muted, TextAnchor.UpperLeft);
         }
+
+        /// The room the SHIFT WALL tool keeps under the arena's canvas for the motion panel (its heading and four rows).
+        const float ArenaShiftPanelH = 24f + 4f * 24f + 8f;
 
         static int SideMargin(BossArena a, int side) => side == 0 ? a.Left : side == 1 ? a.Right : side == 2 ? a.Top : a.Bottom;
 
