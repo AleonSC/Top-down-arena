@@ -311,13 +311,15 @@ namespace Arena
         /// sunspot and the sun's rim.
         void DrawUmbraDark(Enemy e, EclipseState s)
         {
-            int nx = Mathf.CeilToInt(AW / UmbraCell), ny = Mathf.CeilToInt(AH / UmbraCell);
+            V2 lo = game.BossLo, hi = game.BossHi;  // over the arena's box (the hub's when none is up)
+            float bw = hi.X - lo.X, bh = hi.Y - lo.Y;
+            int nx = Mathf.CeilToInt(bw / UmbraCell), ny = Mathf.CeilToInt(bh / UmbraCell);
             if (umbraAlpha == null || umbraAlpha.Length < (nx + 1) * (ny + 1))
                 umbraAlpha = new float[(nx + 1) * (ny + 1)];
             for (int j = 0; j <= ny; j++)
                 for (int i = 0; i <= nx; i++)
                 {
-                    V2 p = new V2(Mathf.Min(AW, i * UmbraCell), Mathf.Min(AH, j * UmbraCell));
+                    V2 p = new V2(lo.X + Mathf.Min(bw, i * UmbraCell), lo.Y + Mathf.Min(bh, j * UmbraCell));
                     float dark = Smooth((p.DistanceTo(e.Disp) - e.Radius - 50f) / UmbraEdge);
                     foreach (var pl in game.Players.Values)
                         dark = Mathf.Min(dark, Smooth((p.DistanceTo(pl.Disp) - UmbraSight) / UmbraEdge));
@@ -332,7 +334,7 @@ namespace Arena
                     float a00 = umbraAlpha[k], a10 = umbraAlpha[k + 1], a01 = umbraAlpha[k + nx + 1], a11 = umbraAlpha[k + nx + 2];
                     if (a00 + a10 + a01 + a11 <= 0.001f)
                         continue;
-                    V2 p00 = new V2(i * UmbraCell, j * UmbraCell), p11 = new V2(Mathf.Min(AW, p00.X + UmbraCell), Mathf.Min(AH, p00.Y + UmbraCell));
+                    V2 p00 = new V2(lo.X + i * UmbraCell, lo.Y + j * UmbraCell), p11 = new V2(lo.X + Mathf.Min(bw, i * UmbraCell + UmbraCell), lo.Y + Mathf.Min(bh, j * UmbraCell + UmbraCell));
                     V2 p10 = new V2(p11.X, p00.Y), p01 = new V2(p00.X, p11.Y);
                     NightVertex(p00, a00); NightVertex(p10, a10); NightVertex(p11, a11);
                     NightVertex(p00, a00); NightVertex(p11, a11); NightVertex(p01, a01);

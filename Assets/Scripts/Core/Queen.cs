@@ -89,18 +89,38 @@ namespace Arena
             new[] { 999f },
         };
 
-        /// The Honeycomb's floor: flat-topped hex cells covering the arena (the same on every game).
-        public static readonly V2[] HiveCells = MakeHiveCells();
+        /// The Honeycomb's floor in the hub: flat-topped hex cells covering its box (the same on every game).
+        public static readonly V2[] HubHiveCells = MakeHiveCells(V2.Zero, new V2(Width, Height));
+        V2[] hiveCells = HubHiveCells;
+        V2 hiveLo = V2.Zero, hiveHi = new V2(Width, Height);
 
-        static V2[] MakeHiveCells()
+        /// The Honeycomb's floor now: hex cells covering the boss's box (BossLo..BossHi: a stretched arena's, else the hub's), on the
+        /// hub's grid; every machine knows the box, so a cell's index (QueenCell.Index, sent) means the same cell everywhere.
+        public V2[] HiveCells
+        {
+            get
+            {
+                V2 lo = BossLo, hi = BossHi;
+                if (lo.X != hiveLo.X || lo.Y != hiveLo.Y || hi.X != hiveHi.X || hi.Y != hiveHi.Y)
+                {
+                    hiveCells = lo.X == 0f && lo.Y == 0f && hi.X == Width && hi.Y == Height ? HubHiveCells : MakeHiveCells(lo, hi);
+                    hiveLo = lo;
+                    hiveHi = hi;
+                }
+                return hiveCells;
+            }
+        }
+
+        /// The hex cells (centres) on the hub's grid inside the box lo..hi, column by column.
+        static V2[] MakeHiveCells(V2 lo, V2 hi)
         {
             var list = new List<V2>();
             float h = HiveCell * (float)Math.Sqrt(3.0);
-            for (int col = 0; col * HiveCell * 1.5f <= Width; col++)
-                for (int row = 0; row * h <= Height + h / 2f; row++)
+            for (int col = (int)Math.Ceiling(lo.X / (HiveCell * 1.5f)); col * HiveCell * 1.5f <= hi.X; col++)
+                for (int row = (int)Math.Floor(lo.Y / h) - 1; row * h <= hi.Y + h / 2f; row++)
                 {
-                    var c = new V2(col * HiveCell * 1.5f, row * h + (col % 2 == 1 ? h / 2f : 0f));
-                    if (c.Y <= Height)
+                    var c = new V2(col * HiveCell * 1.5f, row * h + ((col & 1) == 1 ? h / 2f : 0f));
+                    if (c.X >= lo.X && c.Y >= lo.Y && c.Y <= hi.Y)
                         list.Add(c);
                 }
             return list.ToArray();
@@ -113,13 +133,14 @@ namespace Arena
             return dy <= h && dx * h + dy * r / 2f <= r * h;
         }
 
-        static int HiveCellAt(V2 p)
+        int HiveCellAt(V2 p)
         {
+            var cells = HiveCells;
             int best = 0;
             float bd = float.MaxValue;
-            for (int i = 0; i < HiveCells.Length; i++)
+            for (int i = 0; i < cells.Length; i++)
             {
-                float d = HiveCells[i].DistanceSq(p);
+                float d = cells[i].DistanceSq(p);
                 if (d < bd)
                 {
                     bd = d;
@@ -671,6 +692,8 @@ namespace Arena
         /// always left safe, so there's somewhere to step.
         void MarkHiveCells(QueenState q)
         {
+            var HiveCells = this.HiveCells;  // (the arena's, once)
+            float top = BossLo.Y + 40f;
             var keep = new HashSet<int>();
             var mine = new HashSet<int>();
             foreach (var p in Players.Values)
@@ -688,7 +711,7 @@ namespace Arena
             }
             for (int i = 0; i < HiveCells.Length; i++)
             {
-                if (keep.Contains(i) || HiveCells[i].Y < 40f)
+                if (keep.Contains(i) || HiveCells[i].Y < top)
                     continue;
                 if (rng.NextDouble() < CellShare || (mine.Contains(i) && rng.NextDouble() < 0.7))
                     q.Cells.Add(new QueenCell { Index = (ushort)i });

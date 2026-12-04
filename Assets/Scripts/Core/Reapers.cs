@@ -60,7 +60,12 @@ namespace Arena
         public const float SwingWarn = 0.35f, HoleRadius = 60f;
         const float HoleCatch = 50f, ShieldShareDual = 0.05f, OpenTime = 4f, DualLeapTime = 1f;
         const float DualArmor = 0.35f, DualOpenMult = 1.5f;
-        public static readonly V2[] PillarSpots = { new V2(110f, 110f), new V2(Width - 110f, 110f), new V2(110f, Height - 110f), new V2(Width - 110f, Height - 110f) };
+        /// The Dual Reaper's four pillars: 110 px in from each corner of the boss's box (BossLo..BossHi: a stretched arena's corners).
+        V2[] PillarSpots()
+        {
+            V2 lo = BossLo, hi = BossHi;
+            return new[] { new V2(lo.X + 110f, lo.Y + 110f), new V2(hi.X - 110f, lo.Y + 110f), new V2(lo.X + 110f, hi.Y - 110f), new V2(hi.X - 110f, hi.Y - 110f) };
+        }
         // Sundered.
         const int ReapsEach = 3;
         public const float ReapMark = 0.6f;
@@ -482,7 +487,7 @@ namespace Arena
 
         void RaisePillars(Enemy d, ReaperFight R)
         {
-            foreach (var spot in PillarSpots)
+            foreach (var spot in PillarSpots())
             {
                 bool taken = false;
                 foreach (var h in R.Holes)

@@ -1,6 +1,6 @@
 # Boss arenas
 
-Status: **built** (Dec 3, 2026: steps 1-4). Data and editor in `Core/BossArenas.cs`, `BossArenaEdits.cs`, `Game/BossArenaEditorUi.cs`; in game `Core/BossArenaGame.cs` and `BossBeam.cs` (protocol 606: the layout byte's 0x40 bit); boss patterns read `BossLo`/`BossHi`; test `bossarenas`. Every arena is still plain: draw them in the Cell Editor.
+Status: **built** (Dec 3, 2026: steps 1-4). Data and editor in `Core/BossArenas.cs`, `BossArenaEdits.cs`, `Game/BossArenaEditorUi.cs`; in game `Core/BossArenaGame.cs` and `BossBeam.cs` (protocol 606: the layout byte's 0x40 bit); boss patterns read `BossLo`/`BossHi`; test `bossarenas`. Dec 4: the last gaps closed (see "Gaps closed"). Every arena is still plain: draw them in the Cell Editor.
 
 ## What the owner asked
 
@@ -49,3 +49,23 @@ Warden. Reaper of Dawn and Reaper of Dusk fight together as the Twin Reapers, so
 - **After the boss**: each player beams back to the spot they left.
 - **Size cap**: 800 px a side at most (up to 3200 x 2500).
 - **Twin Reapers share one arena**: 11 arenas in all.
+
+## Gaps closed (Dec 4)
+
+The boss things still on the hub's fixed box now follow the arena's (`BossLo`/`BossHi`); with no arena up (or all margins 0) they
+are exactly as before (RenderCheck IDENTICAL).
+
+- **Warden**: the riot doors sit on the arena's walls, spread along them as in the hub (`RiotDoorAt`, `RiotDoorInward`; the hub's
+  `RiotDoors` scaled into the box by `InBossBox`, LateGame.cs); the riot's rioters, the guards, the searchlight's Riot Shields and
+  Taser Guards come in through them; the doors' look, the gas barrage's patterns and the searchlight's start (110 px under the
+  arena's top) follow; the last stand's dark covers the arena.
+- **Eclipse**: the Umbra's dark covers the arena; its three sunspots are spread over it.
+- **Storm Herald, Devourer, a phase change**: the Supercell's sky, rain and wind streaks (as much to the square), the Ravenous tint
+  and the stage-shift pulse cover the arena's box (the camera never shows past its walls).
+- **Hive Queen**: the Honeycomb's floor covers the arena's box (`HiveCells`, on the hub's grid; every machine knows the box, so the
+  cells sent by index match).
+- **Others**: the Dual Reaper's pillars stand in the arena's corners; the Duelist's teleport spot (`FarFromPlayers`) is picked in
+  its box; the Colossus's rings are drawn out to its box.
+- **Left on the hub's middle** (owner's call): bosses' hover goals and the Warden's cross-dash plants.
+- Preview: `BOSSARENA=<i> ARENADEMO=1 ARENAZOOM=0.55 CAMAT=700,450 ARENABOSS=<phase> shot.sh x hud 5 1 2` (Warden 10 2, Queen 5 1,
+  Eclipse 4 2).

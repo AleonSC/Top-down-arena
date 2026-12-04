@@ -190,6 +190,32 @@ static partial class Program
         string why = g.DevTestBossArena(ai);
         Run(s, dt, 1.5f, () => g.BossArenaUp, NoPicks);
         Check(why == "" && g.BossArenaUp && g.ArenaIndexUp == ai, "the editor's TEST beams the team into the arena now");
+
+        // The bosses' arena things follow its box (-400, -200)..(1800, 800): the Warden's riot doors sit on its walls and its adds come
+        // in through them inside it; the Queen's honeycomb covers it; the Dual Reaper's pillars stand in its corners.
+        V2 lo = g.BossLo, hi = g.BossHi;
+        Func<V2, bool> inBox = p => p.X > lo.X && p.Y > lo.Y && p.X < hi.X && p.Y < hi.Y;
+        var doors = Enumerable.Range(0, Game.RiotDoors.Length).Select(i => g.RiotDoorAt(i)).ToList();
+        bool onWalls = doors.Take(2).All(d => d.X == lo.X) && doors.Skip(2).Take(2).All(d => d.X == hi.X) && doors.Skip(4).All(d => d.Y == hi.Y)
+                       && doors.All(d => d.X >= lo.X && d.X <= hi.X && d.Y >= lo.Y && d.Y <= hi.Y);
+        foreach (var e in g.Enemies.Values) e.Hp = 0f;
+        Run(s, dt, 0.2f, null, NoPicks);
+        typeof(Game).GetMethod("OpenRiotDoors", flags).Invoke(g, new object[] { new WardenState(), 6 });
+        typeof(Game).GetMethod("CallGuards", flags).Invoke(g, new object[] { new WardenState(), 12 });
+        var adds = g.Enemies.Values.Where(e => e.Type == EnemyType.Rioter || e.Type == EnemyType.Guard).ToList();
+        Check(lo.X == -400f && lo.Y == -200f && hi.X == 1800f && hi.Y == 800f && onWalls && adds.Count >= 6 && adds.All(e => inBox(e.Pos))
+              && adds.Any(e => e.Pos.X < 0f) && adds.Any(e => e.Pos.X > Game.Width),
+            "a stretched arena: the Warden's riot doors on its walls, its rioters and guards come in through them inside its box (" + adds.Count + ")");
+        var cells = g.HiveCells;
+        var pillars = (V2[])typeof(Game).GetMethod("PillarSpots", flags).Invoke(g, null);
+        Check(cells.All(c => c.X >= lo.X && c.Y >= lo.Y && c.X <= hi.X && c.Y <= hi.Y) && cells.Any(c => c.X < -300f) && cells.Any(c => c.Y < -100f)
+              && cells.Any(c => c.X > 1700f) && !cells.Any(c => c.Y > 800f) && cells.Length > Game.HubHiveCells.Length && cg.HiveCells.Length == cells.Length
+              && pillars.All(inBox) && pillars[0].DistanceTo(lo + new V2(110f, 110f)) < 0.01f && pillars[3].DistanceTo(hi - new V2(110f, 110f)) < 0.01f,
+            "a stretched arena: the Queen's honeycomb covers its box (the same cells on the client), the Dual Reaper's pillars in its corners (" + cells.Length + " cells)");
         BossArenaEdits.Revert(ai);
+        Run(s, dt, 0.1f, null, NoPicks);
+        Check(Enumerable.Range(0, Game.RiotDoors.Length).All(i => g.RiotDoorAt(i).X == Game.RiotDoors[i].X && g.RiotDoorAt(i).Y == Game.RiotDoors[i].Y)
+              && g.HiveCells == Game.HubHiveCells,
+            "the hub's box again: the Warden's doors and the honeycomb exactly the hub's");
     }
 }

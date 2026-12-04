@@ -193,7 +193,8 @@ namespace Arena
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * (6f + 14f * p));
             if (s.Armor)
                 return;  // armoring up for the last stand: no pulse or siren (no flashing in the last stand); the plates are WardenLook's
-            FillRect(0f, 0f, Game.Width, Game.Height, s.Color.WithAlpha(0.04f + 0.05f * pulse * p));
+            V2 lo = game.BossLo, hi = game.BossHi;  // over the arena's box (the hub's when none is up)
+            FillRect(lo.X, lo.Y, hi.X - lo.X, hi.Y - lo.Y, s.Color.WithAlpha(0.04f + 0.05f * pulse * p));
             if (s.Warden)
             {
                 // Siren beams: two lights spinning from the Warden, sweeping the whole arena.
