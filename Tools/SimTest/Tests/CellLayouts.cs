@@ -336,23 +336,26 @@ static partial class Program
         for (int i = 0; i < 200; i++) halves &= RoomTraps.SpikesUp(i * 0.137f, 1) == RoomTraps.SpikesUp(i * 0.137f + RoomTraps.SpikeCycle / 2f, 0);
         Check(Math.Abs(upFrac - RoomTraps.SpikeUpFor / RoomTraps.SpikeCycle) < 0.02f && RoomTraps.SpikeCycle >= 4f && halves, "spikes are up " + (upFrac * 100f).ToString("0") + "% of a " + RoomTraps.SpikeCycle + " s cycle; phase 1 runs half a cycle behind");
 
-        // trap odds squares (CellLayout.TrapOdds, owner Dec 3): an area that each room rolls into a spike plate, slow field, turret or nothing
+        // trap odds squares (CellLayout.TrapOdds, owner Dec 3): an area that each room rolls into a spike plate, slow field, pit or nothing (never a turret, owner Dec 4)
         {
             var odds = new[] { CellLayout.TrapOdds, 100, 450, 100, 50, 1, 40, 30, 20 };
             var rng = new DetRandom(7);
-            int[] n = new int[4];
+            int[] n = new int[5];
             for (int i = 0; i < 4000; i++)
             {
                 var r = RoomTraps.RollOdds(odds, rng);
-                n[r == null ? 3 : r[0] == (int)TrapKind.Spike ? 0 : r[0] == (int)TrapKind.Slow ? 1 : 2]++;
+                n[r == null ? 3 : r[0] == (int)TrapKind.Spike ? 0 : r[0] == (int)TrapKind.Slow ? 1 : r[0] == RoomTraps.OddsPit ? 2 : 4]++;
             }
             Func<int, int, bool> near = (got, pct) => Math.Abs(got - pct * 40) < 160;
             var spikeRoll = RoomTraps.SetTrapsOf(new[] { new[] { CellLayout.TrapOdds, 100, 450, 100, 50, 1, 100, 0, 0 } }, 1, new DetRandom(1));
-            var turretRoll = RoomTraps.SetTrapsOf(new[] { new[] { CellLayout.TrapOdds, 100, 450, 100, 50, 0, 0, 0, 100 } }, 0, new DetRandom(1));
+            var pitSquare = new[] { CellLayout.TrapOdds, 100, 450, 100, 50, 0, 0, 0, 100 };
+            var pitRoll = RoomTraps.SetTrapsOf(new[] { pitSquare }, 0, new DetRandom(1));
+            var pitBoxes = RoomTraps.OddsPits(new[] { pitSquare }, 2, 5);
             bool shapes = spikeRoll.Count == 1 && spikeRoll[0].Kind == TrapKind.Spike && spikeRoll[0].Phase == 0 && Math.Abs(spikeRoll[0].HalfX - 50f) < 0.01f
-                && turretRoll.Count == 1 && turretRoll[0].Kind == TrapKind.Turret && RoomTraps.SetTrapsOf(new[] { odds }, 0).Count == 0;
-            Check(near(n[0], 40) && near(n[1], 30) && near(n[2], 20) && near(n[3], 10) && shapes,
-                "a trap odds square rolls 40/30/20/10 as spike/slow/turret/empty (" + string.Join("/", n) + " of 4000), keeps its box and beat, and is left out with no roll");
+                && pitRoll.Count == 0 && pitBoxes.Count == 1 && pitBoxes[0].SequenceEqual(new[] { 100, 450, 100, 50 }) && RoomTraps.OddsPits(new[] { odds }, 2, 5).All(p => p.Length == 4)
+                && RoomTraps.SetTrapsOf(new[] { odds }, 0).Count == 0;
+            Check(near(n[0], 40) && near(n[1], 30) && near(n[2], 20) && near(n[3], 10) && n[4] == 0 && shapes,
+                "a trap odds square rolls 40/30/20/10 as spike/slow/pit/empty, never a turret (" + string.Join("/", n) + " of 4000), keeps its box and beat (a pit: the whole square, with the cell's pits, not a trap), and is left out with no roll");
 
             var cell = CellLayoutEdits.Clone(CellLayoutEdits.Original(3));
             cell.SetTraps = cell.SetTraps.Concat(new[] { odds }).ToArray();

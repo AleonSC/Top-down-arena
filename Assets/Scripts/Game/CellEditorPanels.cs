@@ -747,7 +747,7 @@ namespace Arena
                         it[3] = v[0]; it[4] = v[1];
                         if (it.Length < 9)
                             CedArray(l, CedThing.SetTrap)[cedSelIdx] = it = new[] { it[0], it[1], it[2], it[3], it[4], it[5], 0, 0, 0 };
-                        CedOddsRows(Row, 2, it, 6, true, false);  // (one row: spikes / slow / turret by colour; the header shows what's empty, a click on the square flips its beat)
+                        CedOddsRows(Row, 2, it, 6, true, false);  // (one row: spikes / slow / pit by colour; the header shows what's empty, a click on the square flips its beat)
                         Ui.Label(Row(3), "Spikes, slow, turret. Click it to flip its beat (" + (it[5] == 0 ? "A)." : "B)."), 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
                     }
                     else if (it[0] == (int)TrapKind.Turret)
@@ -773,10 +773,10 @@ namespace Arena
         }
 
         static int CedOddsSum(int[] t) => (t.Length > 6 ? t[6] : 0) + (t.Length > 7 ? t[7] : 0) + (t.Length > 8 ? t[8] : 0);
-        static readonly string[] CedOddsNames = { "SPIKES", "SLOW", "TURRET" };
-        static readonly Color[] CedOddsInks = { CrtStyle.TrapRed, CrtStyle.TrapViolet, CrtStyle.Steel };
+        static readonly string[] CedOddsNames = { "SPIKES", "SLOW", "PIT" };
+        static readonly Color[] CedOddsInks = { CrtStyle.TrapRed, CrtStyle.TrapViolet, CrtStyle.Gold };
 
-        /// A trap square's odds as four rows from `first`: spike, slow, turret (each steps by 10, the three stay at most 100 together) and what is
+        /// A trap square's odds as four rows from `first`: spike, slow, pit (each steps by 10, the three stay at most 100 together) and what is
         /// left, empty. `odds[at..at+2]` change in place; `undo` pushes an undo step before a change (a selected square).
         void CedOddsRows(Func<int, Rect> Row, int first, int[] odds, int at, bool undo = false, bool emptyRow = true)
         {

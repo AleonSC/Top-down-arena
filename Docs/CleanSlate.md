@@ -1,6 +1,6 @@
 # Clean slate: rooms built from the ground up
 
-Status: **steps 1-3 built** (owner Dec 4, 2026; steps 4-6 next). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
+Status: **steps 1-4 and 6 built** (owner Dec 4, 2026; step 5 next). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
 
 ## Goal
 
@@ -53,3 +53,9 @@ chest. The owner then builds every cell, room, hub, core and arena again.
   enemies. A mystery **Enemies** room holds only its placed enemies too; **tier III** keeps it simple: two of those placed enemies
   are elites and the sure chest stands at the first chest spot (no extra groups); tier I no longer leaves a sure stash. The Core
   Editor's own sleeper and loot pieces still work (`DormantGroups.DormantPool`/`GroupSize`, `CoreLayouts.DropStash`). No wire change.
+- **Step 4** (Dec 4): a TRAP ODDS square's third chance is a **pit** (`RoomTraps.RollOdds`: spike plate / slow field / pit / empty, never a
+  turret). A pit roll is built with the cell's pits (`RoomTraps.OddsPits`, from `CellLayouts.AddPits` in rooms that hold traps), off the
+  same seeded roll as the traps (`RoomTraps.OddsRng`), so a square is one thing on every machine. The editor's odds rows read SPIKES / SLOW / PIT.
+- **Step 6** (Dec 4): the Cell Editor artifact has the same tools (BUILD; TRAPS: spikes, slow, trapdoor, trap odds, turret, laser; ROOM:
+  chest, enemy), no slots or middle chest, odds as spike / slow / pit, and no built-in layouts (a blank starter cell). Its save line keeps the
+  field positions, the retired fields written empty.

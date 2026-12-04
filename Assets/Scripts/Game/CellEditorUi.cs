@@ -78,7 +78,7 @@ namespace Arena
         string cedNote = "";
         int cedCorner = -1;                         // a corner being dragged (0 top left, 1 top right, 2 bottom left, 3 bottom right)
         Vector2 cedAnchor;                          // ...and the opposite corner, which stays put
-        readonly int[] cedOdds = { 40, 30, 20 };   // the ODDS tool's chances (spike, slow, turret %; the rest is empty)
+        readonly int[] cedOdds = { 40, 30, 20 };   // the ODDS tool's chances (spike, slow, pit %; the rest is empty)
         bool cedPlating;                            // a spike plate or slow field being dragged out, from the floor square cedPlateFrom
         Vector2 cedPlateFrom, cedPlateTo;
         int cedSetMove = -1;                        // a set trap being dragged (its index in SetTraps), grabbed at cedSetGrab from cedSetOrig
@@ -1233,9 +1233,9 @@ namespace Arena
                 CrtKit.Dashed(o, 1.5f, w.WithAlpha(a));
                 int sp = t.Length > 6 ? t[6] : 0, sl = t.Length > 7 ? t[7] : 0, tu = t.Length > 8 ? t[8] : 0;
                 float bx = o.x + 4f, by = o.y + 3f, bw = Mathf.Max(o.width - 8f, 4f);
-                Ui.Fill(new Rect(bx, o.yMax - 6f, bw, 3f), CrtStyle.Ink.WithAlpha(0.25f * a));  // (the odds as a bar: spike, slow, turret, empty)
+                Ui.Fill(new Rect(bx, o.yMax - 6f, bw, 3f), CrtStyle.Ink.WithAlpha(0.25f * a));  // (the odds as a bar: spike, slow, pit, empty)
                 float run = 0f;
-                foreach (var part in new[] { new KeyValuePair<int, Color>(sp, CrtStyle.TrapRed), new KeyValuePair<int, Color>(sl, CrtStyle.TrapViolet), new KeyValuePair<int, Color>(tu, CrtStyle.Steel) })
+                foreach (var part in new[] { new KeyValuePair<int, Color>(sp, CrtStyle.TrapRed), new KeyValuePair<int, Color>(sl, CrtStyle.TrapViolet), new KeyValuePair<int, Color>(tu, CrtStyle.Gold) })
                 {
                     float pw = bw * Mathf.Clamp01(part.Key / 100f);
                     Ui.Fill(new Rect(bx + run, o.yMax - 6f, Mathf.Min(pw, bw - run), 3f), part.Value.WithAlpha(a));

@@ -146,7 +146,26 @@ namespace Arena
         public static List<RoomTrap> CellTraps(CellLayouts.CellPlan plan, int cx, int cy)
         {
             var turned = CellLayouts.TurnedOf(plan);
-            return SetTrapsOf(turned.SetTraps, (cx + cy) & 1, new DetRandom(unchecked(cx * -2048144777 ^ cy * -1028477379 ^ 0x27d4eb2f)));
+            return SetTrapsOf(turned.SetTraps, (cx + cy) & 1, OddsRng(cx, cy));
+        }
+
+        /// The roll of a cell's trap odds squares (seeded from its place): the traps (`CellTraps`) and the pits (`OddsPits`) take the
+        /// same rolls in the same order, so a square comes out as one thing on every machine.
+        public static DetRandom OddsRng(int cx, int cy) => new DetRandom(unchecked(cx * -2048144777 ^ cy * -1028477379 ^ 0x27d4eb2f));
+
+        /// The trap odds squares of a cell's set traps (turned) that roll a pit this time: each as a box (x, y, w, h) in the cell's frame.
+        public static List<int[]> OddsPits(int[][] set, int cx, int cy)
+        {
+            var list = new List<int[]>();
+            var rng = OddsRng(cx, cy);
+            foreach (var s in set)
+                if (s[0] == CellLayout.TrapOdds)
+                {
+                    var r = RollOdds(s, rng);
+                    if (r != null && r[0] == OddsPit)
+                        list.Add(new[] { r[1], r[2], r[3], r[4] });
+                }
+            return list;
         }
         /// A set laser as a beam at `clock` (on and off as the Relic Gauntlet's: `RelicGauntlet.Power`; phase 1 half a cycle behind).
         public static RelicBeam LaserBeam(RoomTrap t, float clock)
@@ -188,8 +207,8 @@ namespace Arena
                 if (s[0] == CellLayout.TrapOdds)  // (a trap square with odds: rolled here, from the cell's seed; left out with no rng)
                 {
                     s = RollOdds(s, rng);
-                    if (s == null)
-                        continue;
+                    if (s == null || s[0] == OddsPit)
+                        continue;  // (empty, or a pit: built with the cell's pits, `OddsPits`)
                 }
                 var kind = (TrapKind)s[0];
                 if (kind == TrapKind.Turret)
@@ -204,17 +223,21 @@ namespace Arena
             return list;
         }
 
-        /// What an odds square (`CellLayout.TrapOdds`) comes out as this time: a spike plate, a slow field or a turret (in its middle) as a
-        /// set-trap row, or null (empty). Every square takes one roll, kept or not, so the stream stays the same.
+        /// An odds square that rolled a pit (`RollOdds`): { OddsPit, x, y, w, h, 0 }.
+        public const int OddsPit = -1;
+
+        /// What an odds square (`CellLayout.TrapOdds`) comes out as this time (owner Dec 4, Docs/CleanSlate.md): a spike plate, a slow field
+        /// or a pit (the whole square, `OddsPit`) as a row, or null (empty); never a turret (turrets are placed by hand). Every square takes
+        /// one roll, kept or not, so the stream stays the same.
         public static int[] RollOdds(int[] s, DetRandom rng)
         {
             if (rng == null)
                 return null;
             int r = rng.Int(100);
-            int spike = s.Length > 6 ? s[6] : 0, slow = s.Length > 7 ? s[7] : 0, turret = s.Length > 8 ? s[8] : 0;
+            int spike = s.Length > 6 ? s[6] : 0, slow = s.Length > 7 ? s[7] : 0, pit = s.Length > 8 ? s[8] : 0;
             if (r < spike) return new[] { (int)TrapKind.Spike, s[1], s[2], s[3], s[4], s[5] };
             if (r < spike + slow) return new[] { (int)TrapKind.Slow, s[1], s[2], s[3], s[4], 0 };
-            if (r < spike + slow + turret) return new[] { (int)TrapKind.Turret, s[1] + s[3] / 2, s[2] + s[4] / 2, 0, 0, 0 };
+            if (r < spike + slow + pit) return new[] { OddsPit, s[1], s[2], s[3], s[4], 0 };
             return null;
         }
 
