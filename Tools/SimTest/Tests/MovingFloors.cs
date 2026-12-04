@@ -193,4 +193,89 @@ static partial class Program
             host.Leave(""); client.Leave("");
         }
     }
+
+    /// A core piece floor (kind 11): the Grid core's and a boss arena's, their problem checks, and an arena's floor in play.
+    static void MovingFloorsArenaTest(float dt)
+    {
+        Func<int, int, int, int, FloorKind, int[]> piece = (x, y, w, h, k) => new[] { CoreLayouts.Floor }.Concat(FloorRows.Row(x, y, w, h, k)).ToArray();
+
+        // --- The Grid core: a piece of kind 11 is a moving floor in the world; the check wants it over a pit
+        {
+            var core = CoreLayouts.All[0];
+            var keep = core.Pieces;
+            var fl = piece(500, 500, 100, 100, FloorKind.Crumbling);
+            core.Pieces = keep.Concat(new[] { fl }).ToArray();
+            var list = new List<MovingFloor>();
+            FloorRows.AddCore(list, core.Id);
+            core.Pieces = keep;
+            Check(list.Count == 1 && list[0].Kind == FloorKind.Crumbling && list[0].Motion.Mid.DistanceTo(CoreLayouts.ToWorld(550, 550)) < 0.01f,
+                "a core plan's floor piece (kind 11) stands in the world at its place, with its kind");
+            var box = CoreLayouts.BoxOf(fl);
+            Check(box.SequenceEqual(new[] { 500, 500, 600, 600 }), "a floor piece's box is its floor's");
+            var pit = new[] { CoreLayouts.Pit, 400, 400, 300, 300 };
+            var adrift = CoreLayoutEdits.Problems(core, keep.Concat(new[] { fl }).ToArray());
+            var over = CoreLayoutEdits.Problems(core, keep.Concat(new[] { pit, fl }).ToArray());
+            Check(adrift.Any(t => t.Contains("moving floors not over a pit")) && !over.Any(t => t.Contains("moving floors")),
+                "the Grid Core check flags a floor not over a pit, and not one over a pit");
+        }
+
+        // --- Boss arenas: built into the plan; the check counts its sweep and wants a pit under it
+        int ai = 0;
+        var arenaPit = new[] { CoreLayouts.Pit, -700, 200, 400, 400 };     // (world -350..-150, 100..300)
+        var arenaFloor = piece(-600, 300, 200, 200, FloorKind.Platform);  // (world -300..-200, 150..250)
+        {
+            var a = BossArenaEdits.CopyOf(BossArenas.All[ai]);
+            a.Left = 400;
+            a.Pieces = new[] { arenaPit, arenaFloor };
+            var plan = BossArenas.Plan(a);
+            Check(plan.Floors.Length == 1 && plan.Floors[0].Motion.Mid.DistanceTo(new V2(-250f, 200f)) < 0.5f && Math.Abs(plan.Floors[0].Motion.W - 100f) < 0.5f,
+                "boss arenas: a floor piece is built into the arena's plan, mapped like its walls");
+            var slid = (int[])arenaFloor.Clone();
+            slid[2 + ShiftingWalls.SlideDir] = 1; slid[2 + ShiftingWalls.SlideDist] = -400;  // (its track out past the left side)
+            bool clean = BossArenas.Problems(a, new[] { arenaPit, arenaFloor }).Count == 0;
+            var p1 = BossArenas.Problems(a, new[] { arenaFloor });
+            var p2 = BossArenas.Problems(a, new[] { arenaPit, slid });
+            Check(clean && p1.Any(t => t.Contains("not over a pit")) && p2.Any(t => t.Contains("leave the arena")),
+                "boss arenas: the check flags a floor not over a pit, or sliding out of the arena");
+        }
+
+        // --- In play: the arena's floor holds you over its pit while the arena is up (host and client), gone after
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        int port = nextPort++;
+        var host = HostAs(new Session { AutoStart = 1 }, port, false, "Host", Role.Dps);
+        var client = JoinAs(port, false, "Friend", Role.Tank);
+        var s = new[] { host, client };
+        try
+        {
+            WaitForGame(host, client, dt);
+            var g = host.Game; var cg = client.Game;
+            g.DevSetGod(1, true); g.DevSetGod(2, true);
+            Run(s, dt, 20f, () => g.State == MatchState.Fighting);
+            ai = g.ArenaIndexNow();
+            var a = BossArenaEdits.CopyOf(BossArenas.All[ai]);
+            a.Left = 400;
+            a.Pieces = new[] { arenaPit, arenaFloor };
+            BossArenaEdits.Set(ai, a);
+            string why = g.DevTestBossArena(ai);
+            Run(s, dt, 3f, () => g.BossArenaUp && cg.BossArenaUp);
+            Run(s, dt, 0.1f);
+            var mid = new V2(-250f, 200f);
+            Check(why == "" && g.ActiveFloors.Length == 1 && cg.ActiveFloors.Length == 1 && g.VoidAt(mid) < 0 && g.VoidAt(new V2(-330f, 120f)) >= 0,
+                "boss arenas: the arena's floor covers its pit's void while it is up, on the client too (" + g.ActiveFloors.Length + " / " + cg.ActiveFloors.Length + (why.Length > 0 ? ", " + why : "") + ")");
+            int falls = g.PlayerFalls;
+            bool fell = false;
+            Action hold = () => { g.Enemies.Clear(); g.Bullets.Clear(); cg.Me.Pos = mid; };
+            Run(s, dt, 1.5f, null, () => { hold(); fell |= cg.PitFallT > 0f; });
+            Check(!fell && g.PlayerFalls == falls, "boss arenas: standing on the arena's floor, you never fall");
+            typeof(Game).GetMethod("EndBossArena", flags).Invoke(g, null);
+            Run(s, dt, 2f, () => !cg.BossArenaUp);
+            Run(s, dt, 0.1f);
+            Check(!g.BossArenaUp && g.ActiveFloors.Length == 0 && cg.ActiveFloors.Length == 0, "boss arenas: once the arena goes, its floors go with it");
+        }
+        finally
+        {
+            BossArenaEdits.Revert(ai);
+            host.Leave(""); client.Leave("");
+        }
+    }
 }

@@ -18,7 +18,7 @@ namespace Arena
         /// {1, x, y, r} pillar, {2, x, y} crate, {3, x, y} heavy crate; and since Dec 3 the Cell Editor's other things (`CoreLayouts.Sleeper` ...):
         /// {4, x, y} sleeper spot, {5, x, y} loot stash, {6, x, y, chest} chest (a `ChestKind` + 1), {7, x, y, w, h} pit, {8, x, y, r} round pit,
         /// {9, trap...} a set trap laid out as a `CellLayout.SetTraps` row (kind, x, y, w, h, phase[, motion, amount]) in the core's frame;
-        /// {10, row...} a shifting wall (`CoreLayouts.Shifter`, ShiftingWalls.cs).
+        /// {10, row...} a shifting wall (`CoreLayouts.Shifter`, ShiftingWalls.cs); {11, row...} a moving floor (`CoreLayouts.Floor`, MovingFloors.cs).
         public int[][] Pieces;
     }
 
@@ -60,6 +60,12 @@ namespace Arena
         /// {10, shifting wall row...}: a shifting wall (Docs/ShiftingWalls.md), the piece after its kind laid out as a `CellLayout.Shifters`
         /// row (x, y, w, h, shape, move, pause, ease, offset, slide dir + distance, spin, MORPH stops) in the core's frame.
         public const int Shifter = 10;
+        /// {11, moving floor row...}: a moving floor over a pit (Docs/MovingFloors.md), the piece after its kind laid out as a
+        /// `CellLayout.Floors` row (floor kind, then a shifting wall's row) in the frame.
+        public const int Floor = 11;
+
+        /// A moving floor piece's row (the piece without its kind).
+        public static int[] FloorRow(int[] p) => TrapRow(p);
 
         /// A shifting wall piece's row (the piece without its kind).
         public static int[] ShifterRow(int[] p) => TrapRow(p);
@@ -75,6 +81,7 @@ namespace Arena
             switch (p[0])
             {
                 case Wall: case Pit: case Shifter: return new[] { p[1], p[2], p[1] + p[3], p[2] + p[4] };
+                case Floor: if (p.Length < 6) break; return new[] { p[2], p[3], p[2] + p[4], p[3] + p[5] };
                 case Pillar: case RoundPit: return new[] { p[1] - p[3], p[2] - p[3], p[1] + p[3], p[2] + p[3] };
                 case Trap:
                     if (p.Length < 6) break;

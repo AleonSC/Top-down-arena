@@ -125,16 +125,16 @@ namespace Arena
 
             var a = ArenaWork();
             // (the SHIFT WALL tool keeps room under the canvas for the selected wall's motion panel, as the GRID CORE tab)
-            float panelH = coreTool == CoreTool.Shift ? ArenaShiftPanelH : 0f;
+            float panelH = CoreMotionTool ? ArenaShiftPanelH : 0f;
             var region = new Rect(body.x, body.y + 62f, 588f, body.height - 66f - panelH);
             var cv = DrawArenaFrame(region, a);
-            if (coreTool == CoreTool.Shift)
+            if (CoreMotionTool)
             {
                 var pr = new Rect(region.x, region.yMax + 6f, region.width, panelH - 6f);
                 if (CoreShiftPicked())
                     DrawCoreShiftPanel(pr);
                 else
-                    Ui.Label(new Rect(pr.x, pr.y + 4f, pr.width, 30f), "Drag out a shifting wall; click one to give it SLIDE, SPIN or MORPH: its motion panel shows here.", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
+                    Ui.Label(new Rect(pr.x, pr.y + 4f, pr.width, 30f), coreTool == CoreTool.Floor ? "Drag out a floor over a pit; click one to give it SLIDE, SPIN or MORPH: its motion panel shows here." : "Drag out a shifting wall; click one to give it SLIDE, SPIN or MORPH: its motion panel shows here.", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
             }
 
             var tools = new Rect(region.xMax + 16f, body.y + 62f, body.xMax - region.xMax - 16f, body.height - 62f);

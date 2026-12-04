@@ -137,6 +137,7 @@ namespace Arena
                 Pits = pits.ToArray(),
                 Traps = CoreLayouts.Traps(a.Pieces, ToWorld, FrameToWorld),
                 Shifts = ShiftsOf(a.Pieces),
+                Floors = FloorsOf(a.Pieces),
             };
         }
 
@@ -151,6 +152,14 @@ namespace Arena
                     if (ShiftingWalls.RowOk(row))
                         list.Add(ShiftingWalls.Of(row, ToWorld, FrameToWorld));
                 }
+            return list.ToArray();
+        }
+
+        /// The plan's moving floors (core piece kind `CoreLayouts.Floor`, MovingFloors.cs) in the world.
+        static MovingFloor[] FloorsOf(int[][] pieces)
+        {
+            var list = new List<MovingFloor>();
+            FloorRows.AddPieces(list, pieces, ToWorld, FrameToWorld);
             return list.ToArray();
         }
 
@@ -178,10 +187,20 @@ namespace Arena
         public static List<string> Problems(BossArena a, int[][] pieces)
         {
             var box = FrameBox(a);
-            int outside = 0, middle = 0;
+            int outside = 0, middle = 0, adrift = 0;
             float mx = Game.Width, my = Game.Height;  // (the hub's middle in the frame: 2 units a px)
             foreach (var p in pieces)
             {
+                if (p[0] == CoreLayouts.Floor)  // (a moving floor: its whole sweep inside, its middle over a pit)
+                {
+                    var row = CoreLayouts.FloorRow(p);
+                    var fb = FloorRows.RowOk(row) ? ShiftingWalls.SweepBox(FloorRows.Motion(row)) : CoreLayouts.BoxOf(p);
+                    if (fb[0] < box[0] || fb[1] < box[1] || fb[2] > box[2] || fb[3] > box[3])
+                        outside++;
+                    else if (FloorRows.PieceProblem(p, pieces) != null)
+                        adrift++;
+                    continue;
+                }
                 bool shift = p[0] == CoreLayouts.Shifter && ShiftingWalls.RowOk(CoreLayouts.ShifterRow(p));
                 var b = shift ? ShiftingWalls.SweepBox(CoreLayouts.ShifterRow(p)) : CoreLayouts.BoxOf(p);
                 if (b[0] < box[0] || b[1] < box[1] || b[2] > box[2] || b[3] > box[3])
@@ -192,6 +211,7 @@ namespace Arena
             var list = new List<string>();
             if (outside > 0) list.Add(outside + " pieces leave the arena");
             if (middle > 0) list.Add(middle + " walls or pits on the boss's spot (the middle)");
+            if (adrift > 0) list.Add(adrift + " moving floors not over a pit");
             return list;
         }
 
@@ -208,6 +228,7 @@ namespace Arena
         public Solid[] Pits;
         public List<RoomTrap> Traps;
         public ShiftWall[] Shifts;  // its shifting walls (ShiftingWalls.cs): Game.PlanShiftsNow while the arena is up
+        public MovingFloor[] Floors;  // its moving floors (MovingFloors.cs): Game.ActiveFloors while the arena is up
         internal int[][] Pieces;  // (what it was built from: BossArenas.Plan builds again when the arena changes)
         internal int Count, Left, Right, Top, Bottom;
         public V2 Mid => (Min + Max) * 0.5f;

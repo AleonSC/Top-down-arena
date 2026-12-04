@@ -1,6 +1,6 @@
 # Moving floors
 
-Status: **steps 1-4 built; boss arena floors still to do** (step 5) (Dec 4, 2026; owner picked the scope the same day). Code: `Core/MovingFloors.cs`, hooks in
+Status: **built** (steps 1-5) (Dec 4, 2026; owner picked the scope the same day). Code: `Core/MovingFloors.cs`, hooks in
 `Core/Pits.cs`; suite `movingfloors`. A floor's pose comes from `Game.TrapClock`, like a shifting wall's; only a crumble is sent
 (`Msg.FloorCrumble`, protocol 607).
 
@@ -40,5 +40,10 @@ Status: **steps 1-4 built; boss arena floors still to do** (step 5) (Dec 4, 2026
    flip / paste / stamps and whole rooms (SAVE TO ROOM cuts each into the cell holding its middle); built into `World.Floors`
    (`FloorRows.AddCell`). Problems: not over a pit, or moving out of the cell. Preview `CELLED=0 CEDFLOOR=1 [CEDSEL=Floor CEDSELIDX=0]
    shot.sh x celled`.
-5. **Boss arenas** (to do): a core piece kind for floors in the Boss Arenas and Grid Core tabs, `ActiveFloors` for a boss arena.
+5. **Boss arenas and the Grid core** (built Dec 4): core piece kind 11 (`CoreLayouts.Floor`: {11, floor row...}, the row as a cell's)
+   drawn with the FLOOR tool in the Grid Core and Boss Arenas tabs (KIND key, then the shifting walls' motion panel under the plan; the
+   selected floor's kind key by its name). Built into `BossArenaPlan.Floors` (`ActiveFloors` while the arena is up) and the core's
+   `World.Floors` (`FloorRows.AddCore`). Problems: not over one of the plan's pits (`FloorRows.PieceProblem`), or its sweep leaving the
+   box. A crumble's state is forgotten when the floors in play change (`CrumbleSync`). Previews `CEDTAB=4 ARENADEMO=1 ARENAFLOOR=1
+   CORETOOL=13 shot.sh x celled`, `BOSSARENA=0 ARENADEMO=1 ARENAFLOOR=1 ARENAZOOM=1.4 CAMAT=875,260 shot.sh x hud`.
    The hub's floor plans have no pits, so no floors there.

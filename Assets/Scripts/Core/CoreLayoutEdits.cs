@@ -111,9 +111,17 @@ namespace Arena
             var all = CoreLayouts.Expanded(l.Id);
             l.Pieces = old;
             var doors = DoorLanes();
-            int outside = 0, lane = 0, gate = 0;
+            int outside = 0, lane = 0, gate = 0, adrift = 0;
             foreach (var p in all)
             {
+                if (p[0] == CoreLayouts.Floor)  // (a moving floor: its whole sweep inside, its middle over a pit)
+                {
+                    var row = CoreLayouts.FloorRow(p);
+                    var fb = FloorRows.RowOk(row) ? ShiftingWalls.SweepBox(FloorRows.Motion(row)) : CoreLayouts.BoxOf(p);
+                    if (fb[0] < 0 || fb[1] < 0 || fb[2] > W || fb[3] > H) outside++;
+                    else if (FloorRows.PieceProblem(p, all) != null) adrift++;
+                    continue;
+                }
                 if (p[0] == CoreLayouts.Shifter && ShiftingWalls.RowOk(CoreLayouts.ShifterRow(p)))  // (a shifting wall: every pose it sweeps through)
                 {
                     var sb = ShiftingWalls.SweepBox(CoreLayouts.ShifterRow(p));
@@ -134,6 +142,7 @@ namespace Arena
             if (outside > 0) list.Add(outside + " pieces leave the core");
             if (lane > 0) list.Add(lane + " pieces are in a door lane");
             if (gate > 0) list.Add(gate + " pieces are on the gate's floor");
+            if (adrift > 0) list.Add(adrift + " moving floors not over a pit");
             return list;
         }
 
