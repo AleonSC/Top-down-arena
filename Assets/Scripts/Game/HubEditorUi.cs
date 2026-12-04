@@ -16,9 +16,9 @@ namespace Arena
         const int HubSnap = 50, HubMinWall = 50;  // the floor grid (RoomTraps.Tile): wall corners on its lines, a wall at least a square thick
         const float HubCrate = 40f;
 
-        LayoutId hubId = LayoutId.PillarRing;
+        LayoutId hubId = LayoutId.Default;
         HubTool hubTool = HubTool.Wall;
-        readonly HubLayoutData[] hubWork = new HubLayoutData[7];
+        readonly HubLayoutData[] hubWork = new HubLayoutData[Layouts.Most + 1];
         readonly List<HubLayoutData> hubUndo = new List<HubLayoutData>();
         bool hubDragging, hubTested;
         Vector2 hubFrom, hubTo, hubGrab, hubOrig;

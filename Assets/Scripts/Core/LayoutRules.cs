@@ -76,11 +76,15 @@ namespace Arena
                 if (cycle != layoutCycle || Layout == LayoutId.Open)
                 {
                     layoutCycle = cycle;
-                    var pool = new List<LayoutId>();
+                    var pool = new List<LayoutId>();  // (Default only when there is no other plan: owner Dec 4, Docs/CleanSlate.md)
                     foreach (var d in Layouts.Playable())
-                        if (d.Id != lastLayout)
+                        if (d.Id != LayoutId.Default && d.Id != lastLayout)
                             pool.Add(d.Id);
-                    Layout = pool[rng.Next(pool.Count)];
+                    if (pool.Count == 0)
+                        foreach (var d in Layouts.Playable())
+                            if (d.Id != LayoutId.Default)
+                                pool.Add(d.Id);
+                    Layout = pool.Count > 0 ? pool[rng.Next(pool.Count)] : LayoutId.Default;
                     lastLayout = Layout;
                     layoutFresh = true;
                     DoLog("layout: " + Layouts.Get(Layout).Name);

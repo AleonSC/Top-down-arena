@@ -24,7 +24,7 @@ namespace Arena
         public const string FileName = "HubLayoutEdits.txt";
 
         static Dictionary<string, HubLayoutData> committed;
-        static HubLayoutData[] original;
+        static Dictionary<LayoutId, HubLayoutData> original;
 
         public static IEnumerable<LayoutId> Ids()
         {
@@ -73,36 +73,76 @@ namespace Arena
         {
             if (original != null)
                 return;
-            original = new HubLayoutData[Enum.GetValues(typeof(LayoutId)).Length];
+            original = new Dictionary<LayoutId, HubLayoutData>();
             foreach (var id in Ids())
-                original[(int)id] = Current(id);
+                original[id] = Current(id);
+        }
+
+        /// The plan as the code has it (a plan added after the snapshot: as it was when first asked).
+        static HubLayoutData Orig(LayoutId id)
+        {
+            Snapshot();
+            if (!original.TryGetValue(id, out var o))
+                original[id] = o = Current(id);
+            return o;
         }
 
         /// The plan as the code has it (a copy).
         public static HubLayoutData Original(LayoutId id)
         {
-            Snapshot();
-            return Clone(original[(int)id]);
+            return Clone(Orig(id));
         }
 
         public static bool IsEdited(LayoutId id)
         {
-            Snapshot();
-            return Line(Current(id)) != Line(original[(int)id]);
+            return Line(Current(id)) != Line(Orig(id));
         }
 
         public static void Set(LayoutId id, HubLayoutData d)
         {
-            Snapshot();
-            var solids = new List<Solid>();
+            Orig(id);
+            PartsOf(d, out var solids, out var crates);
+            Layouts.Replace(id, solids, crates, Copy(d.Shifters));
+        }
+
+        static void PartsOf(HubLayoutData d, out List<Solid> solids, out List<LayoutCrate> crates)
+        {
+            solids = new List<Solid>();
             foreach (var b in d.Boxes)
                 solids.Add(new Solid { Pos = new V2(b[0] + b[2] / 2f, b[1] + b[3] / 2f), HW = b[2] / 2f, HH = b[3] / 2f });
             foreach (var p in d.Pillars)
                 solids.Add(new Solid { Round = true, Pos = new V2(p[0], p[1]), R = p[2] });
-            var crates = new List<LayoutCrate>();
+            crates = new List<LayoutCrate>();
             foreach (var c in d.Crates)
                 crates.Add(new LayoutCrate { Pos = new V2(c[0], c[1]), Heavy = c[2] > 0.5f });
-            Layouts.Replace(id, solids, crates, Copy(d.Shifters));
+        }
+
+        /// Adds a plan from a line of Retired/HubLayouts.txt (name, edge gates, spawn sides, hold point, blurb, then a line's boxes,
+        /// pillars, crates): the six old Hunt hub plans, for tests and previews. Its id, or Open for a comment or a bad line.
+        public static LayoutId AddRetired(string line)
+        {
+            var f = line.Split('\t');
+            if (line.StartsWith("#") || f.Length < 8)
+                return LayoutId.Open;
+            var plans = ParseLines(f[0] + "\t" + string.Join("\t", f, 5, f.Length - 5));
+            if (!plans.TryGetValue(f[0], out var d))
+                return LayoutId.Open;
+            PartsOf(d, out var solids, out var crates);
+            var spawn = new bool[4];
+            for (int i = 0; i < 4; i++)
+                spawn[i] = f[2].Length <= i || f[2][i] != '0';
+            var id = Layouts.Add(f[0], f[4], (EdgeGates)Enum.Parse(typeof(EdgeGates), f[1]), solids, crates, spawn);
+            var def = Layouts.Get(id);
+            if (d.Shifters.Length > 0)
+                def.Shifters = Copy(d.Shifters);
+            if (f[3].Length > 0)
+            {
+                var h = Array.ConvertAll(f[3].Split(','), v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture));
+                def.HasHold = true;
+                def.HoldPos = new V2(h[0], h[1]);
+                def.HoldR = h[2];
+            }
+            return id;
         }
 
         /// SAVE wrote these plans into the code (LayoutFold): the code has them as they are now (a later revert is saved too).
@@ -112,13 +152,12 @@ namespace Arena
             var set = new HashSet<string>(names);
             foreach (var id in Ids())
                 if (set.Contains(Layouts.Get(id).Name))
-                    original[(int)id] = Current(id);
+                    original[id] = Current(id);
         }
 
         public static void Revert(LayoutId id)
         {
-            Snapshot();
-            Set(id, original[(int)id]);
+            Set(id, Orig(id));
         }
 
         // --- The file ----------------------------------------------------------------
@@ -204,40 +243,17 @@ namespace Arena
         }
 
         /// Layouts.cs, as it builds a plan: swap in the folded edit for this plan, if there is one (it only reads `HubLayoutsGenerated`, so it can run while `Layouts` starts up).
-        internal static void Committed(LayoutId id, ref List<Solid> solids, ref List<LayoutCrate> crates, ref int[][] shifters)
+        internal static void Committed(string name, ref List<Solid> solids, ref List<LayoutCrate> crates, ref int[][] shifters)
         {
             if (HubLayoutsGenerated.Data.Length == 0)
                 return;
             if (committed == null)
                 committed = ParseLines(HubLayoutsGenerated.Data);
-            string name = NameOf(id);
             HubLayoutData d;
             if (name == null || !committed.TryGetValue(name, out d))
                 return;
-            solids = new List<Solid>();
-            foreach (var b in d.Boxes)
-                solids.Add(new Solid { Pos = new V2(b[0] + b[2] / 2f, b[1] + b[3] / 2f), HW = b[2] / 2f, HH = b[3] / 2f });
-            foreach (var p in d.Pillars)
-                solids.Add(new Solid { Round = true, Pos = new V2(p[0], p[1]), R = p[2] });
-            crates = new List<LayoutCrate>();
-            foreach (var c in d.Crates)
-                crates.Add(new LayoutCrate { Pos = new V2(c[0], c[1]), Heavy = c[2] > 0.5f });
+            PartsOf(d, out solids, out crates);
             shifters = Copy(d.Shifters);
-        }
-
-        // (the names are fixed by Layouts.Build: needed here without asking `Layouts`, which is still starting up)
-        static string NameOf(LayoutId id)
-        {
-            switch (id)
-            {
-                case LayoutId.PillarRing: return "Pillar Ring";
-                case LayoutId.TwinLanes: return "Twin Lanes";
-                case LayoutId.Cross: return "Cross";
-                case LayoutId.Islands: return "Islands";
-                case LayoutId.Funnels: return "Funnels";
-                case LayoutId.Bunker: return "Bunker";
-                default: return null;
-            }
         }
 
         public static string Serialize()

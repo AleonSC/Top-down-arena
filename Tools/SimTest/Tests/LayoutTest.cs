@@ -9,18 +9,18 @@ static partial class Program
     static void LayoutTestTest(float dt)
     {
         // a hub plan edit round-trips, changes the plan's walls and reverts
-        var before = Layouts.Get(LayoutId.Cross);
-        var edit = HubLayoutEdits.Original(LayoutId.Cross);
+        var before = Layouts.Get(HubCross);
+        var edit = HubLayoutEdits.Original(HubCross);
         edit.Boxes = edit.Boxes.Concat(new[] { new[] { 100f, 100f, 60f, 24f } }).ToArray();
         edit.Crates = new float[0][];
-        HubLayoutEdits.Set(LayoutId.Cross, edit);
+        HubLayoutEdits.Set(HubCross, edit);
         string file = HubLayoutEdits.Serialize();
-        bool set = HubLayoutEdits.IsEdited(LayoutId.Cross) && Layouts.Get(LayoutId.Cross).Crates.Length == 0 && Layouts.Get(LayoutId.Cross).Solids.Length == before.Solids.Length + 1
-            && Layouts.Get(LayoutId.Cross).Waypoints.Length > before.Waypoints.Length && file.Contains("Cross\t");
-        HubLayoutEdits.Revert(LayoutId.Cross);
-        bool back = !HubLayoutEdits.IsEdited(LayoutId.Cross) && Layouts.Get(LayoutId.Cross).Crates.Length == before.Crates.Length && HubLayoutEdits.Serialize().IndexOf('\t') < 0;
-        Check(set && back && HubLayoutEdits.Parse(file) == 1 && Layouts.Get(LayoutId.Cross).Crates.Length == 0, "a hub plan's edit changes its walls, crates and corners, is saved as one line, read back and reverts");
-        HubLayoutEdits.Revert(LayoutId.Cross);
+        bool set = HubLayoutEdits.IsEdited(HubCross) && Layouts.Get(HubCross).Crates.Length == 0 && Layouts.Get(HubCross).Solids.Length == before.Solids.Length + 1
+            && Layouts.Get(HubCross).Waypoints.Length > before.Waypoints.Length && file.Contains("Cross\t");
+        HubLayoutEdits.Revert(HubCross);
+        bool back = !HubLayoutEdits.IsEdited(HubCross) && Layouts.Get(HubCross).Crates.Length == before.Crates.Length && HubLayoutEdits.Serialize().IndexOf('\t') < 0;
+        Check(set && back && HubLayoutEdits.Parse(file) == 1 && Layouts.Get(HubCross).Crates.Length == 0, "a hub plan's edit changes its walls, crates and corners, is saved as one line, read back and reverts");
+        HubLayoutEdits.Revert(HubCross);
 
         // TEST LAYOUT builds the piece in a Grid run, its cells keep the plans asked for, and the player stands in it
         int port = nextPort++;
@@ -168,9 +168,9 @@ static partial class Program
         CoreLayoutEdits.Revert(2);
         Check(g.DevTestCore(CoreLayouts.IdOf("Reactor")) == "" && g.CoreLayout == CoreLayouts.IdOf("Reactor") && Math.Abs(g.Me.Pos.X - 800f) < 1f, "TEST on a core plan puts it down and stands the player in the core");
         Check(g.DevRoomHere().Kind == Game.DevRoomKind.Core && g.DevRoomHere().Core == CoreLayouts.IdOf("Reactor"), "THIS ROOM in the core finds its floor plan");
-        Check(g.DevTestHub(LayoutId.Bunker) == "" && g.Layout == LayoutId.Bunker && Math.Abs(g.Me.Pos.X - Game.Width / 2f) < 1f, "TEST LAYOUT puts a hub plan down and stands the player in the hub");
+        Check(g.DevTestHub(HubBunker) == "" && g.Layout == HubBunker && Math.Abs(g.Me.Pos.X - Game.Width / 2f) < 1f, "TEST LAYOUT puts a hub plan down and stands the player in the hub");
         g.Expanded.Clear();
         Check(g.DevTestCells(PieceShape.Mono, 0, plans).Length > 0, "without the Grid core TEST LAYOUT says to start a run");
-        Check(g.DevRoomHere().Kind == Game.DevRoomKind.Hub && g.DevRoomHere().Hub == LayoutId.Bunker, "THIS ROOM without the Grid core finds the hub's floor plan");
+        Check(g.DevRoomHere().Kind == Game.DevRoomKind.Hub && g.DevRoomHere().Hub == HubBunker, "THIS ROOM without the Grid core finds the hub's floor plan");
     }
 }

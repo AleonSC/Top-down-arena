@@ -17,7 +17,7 @@ static partial class Shot {
     var shoot = typeof(Game).GetMethod("SpawnBullet", flags);
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
     gm.Enemies.Clear(); gm.Props.Clear();
-    gm.RoomsUp = false; gm.DevSetLayout(LayoutId.PillarRing); gm.LayoutAge = 99f;
+    gm.RoomsUp = false; gm.DevSetLayout(RetiredHub("Pillar Ring")); gm.LayoutAge = 99f;
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
     V2 home = new V2(420f, 450f), mid = new V2(800f, 450f);
     foreach (var q in gm.Players.Values) if (q != me) q.Pos = q.Disp = new V2(330f, 300f);
