@@ -110,6 +110,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **hub** | the Expanding arena's starting box, where bosses are fought | `Expansion` |
 | **boss arena** | a boss's own arena (11; the Twin Reapers share one): a box round the hub grown or shrunk per side, with its own walls, pits, traps and crates, drawn in the Cell Editor's BOSS ARENAS tab; the boss wave's beam-in takes the team into it when it's drawn (a plain one is just the hub) | `BossArena`, `BossArenas`, `Game.BossArenaUp` |
 | **room** | a walled section the arena grows into | `ExpansionRoom`, `RoomKind` |
+| **content set** | one of a cell layout's other contents (traps, enemies, loot) for the same walls, tagged PLAIN / COMBAT / LOOT (placed pieces, by their modifiers) or TIER I-III (mystery rooms) and weighted; a cell's own contents are its **base** | `CellSet`, `CellLayout.Sets`, `CellSets.cs` |
 | **rule room** | a room whose ground has a path's rule (was "Floor room") | `RoomToken.Floor` |
 | **floor** | only the ground surface (patches, coins on the floor) | |
 | **map** | only the Paths and relic node map | `MapNode`, `NodeKind` |

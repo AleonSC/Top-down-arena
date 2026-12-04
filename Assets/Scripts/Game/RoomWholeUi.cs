@@ -196,6 +196,7 @@ namespace Arena
                 if (reuse[i])
                 {
                     int at = CellLayouts.IndexOf(names[i]);
+                    parts[i].Sets = CellLayouts.All[at].Sets;  // (a redrawn cell keeps its content sets: Docs/CellContentSets.md)
                     CellLayoutEdits.Set(at, parts[i]);
                     if (at < cedWork.Length) cedWork[at] = null;  // (the pile has it now)
                     cedTested = true;

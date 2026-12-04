@@ -57,7 +57,17 @@ static partial class Program
             Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, calm);
             var me = g.Players[1];
             me.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono);
-            var spot = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
+            // (a spot whose cell has a clear trapdoor spot: Forced makes every cell roll one, but not every layout has room for it)
+            Func<Placement, bool> doorFits = sp =>
+            {
+                var r = sp.Rooms[0];
+                int cx = (int)Math.Floor((r.X - Expansion.GridX0) / (double)Expansion.GridCell), cy = (int)Math.Floor((r.Y - Expansion.GridY0) / (double)Expansion.GridCell);
+                if (!CellLayouts.TryPlan(CellLayouts.Plans(new List<ExpansionRoom> { r }), cx, cy, out var plan))
+                    return false;
+                var turned = CellLayouts.TurnedOf(plan);
+                return turned.SetTraps.Length == 0 && Trapdoors.CellTrapdoor(turned, cx, cy, RoomTraps.CellTraps(plan, cx, cy)).HasValue;
+            };
+            var spot = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First(doorFits);
             g.PlayPieceCard(0, spot.Orient, spot.X, spot.Y);
             Run(s, dt, 1f, () => g.Expanded.Count == 3 && cg.Expanded.Count == 3, calm);
             for (int i = 0; i < g.Expanded.Count; i++) { var r = g.Expanded[i]; r.Unseen = false; g.Expanded[i] = r; }

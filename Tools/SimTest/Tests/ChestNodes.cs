@@ -63,7 +63,13 @@ static partial class Program
         Run(s, dt, 0.5f, () => g.Nodes[0].Spent, noPicks);
         Check(g.Nodes[0].Spent && g.Coins.Count - coins0 + (g.Players.Values.Sum(p => p.Vectors) > vec0 ? Game.VectorChestPickups : 0) >= Game.VectorChestPickups,
             "touching it opens it: " + Game.VectorChestPickups + " vector pickups burst out and the node is spent");
-        Run(s, dt, 3f, () => g.Players.Values.Sum(p => p.Vectors) >= vec0 + Game.VectorChestPickups * Game.VectorDropSmall, noPicks);
+        Action walkToMine = () =>  // (the burst can land past the magnet's reach: walk over each of your own pickups)
+        {
+            noPicks();
+            var mine = g.Coins.Values.Where(c => c.Owner == me.Id && c.Hold <= 0f).OrderBy(c => c.Pos.DistanceSq(me.Pos)).FirstOrDefault();
+            if (mine != null) me.Pos = me.Disp = mine.Pos;
+        };
+        Run(s, dt, 3f, () => g.Players.Values.Sum(p => p.Vectors) >= vec0 + Game.VectorChestPickups * Game.VectorDropSmall, walkToMine);
         Check(g.Players.Values.Sum(p => p.Vectors) >= vec0 + Game.VectorChestPickups * Game.VectorDropSmall,
             "and the players pick up " + Game.VectorChestPickups * Game.VectorDropSmall + " vectors (" + vec0 + " -> " + g.Players.Values.Sum(p => p.Vectors) + ")");
         Run(s, dt, 1f, () => cg.Nodes.Count == 1 && cg.Nodes[0].Spent, noPicks);

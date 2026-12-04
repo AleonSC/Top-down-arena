@@ -745,6 +745,8 @@ static partial class Shot {
         typeof(ArenaApp).GetField("hubTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("HubTool", f2), 3));
         ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "1.5", System.Globalization.CultureInfo.InvariantCulture);  // (the editors' clock: the walls mid-move)
       }
+      if (Environment.GetEnvironmentVariable("CEDACTIVE") != null)  // the canvas showing content set k (CEDACTIVE=<k, 0-based>; Docs/CellContentSets.md)
+        CellSets.Show((CellLayout)typeof(ArenaApp).GetMethod("CedLayout", f2).Invoke(app, null), int.Parse(Environment.GetEnvironmentVariable("CEDACTIVE")));
       if (Environment.GetEnvironmentVariable("CEDSEL") != null) typeof(ArenaApp).GetField("cedSelKind", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("CedThing", f2), Environment.GetEnvironmentVariable("CEDSEL")));  // the selected thing (CEDSEL=Spawn CEDSELIDX=2)
       foreach (var b in new[] { "CEDTHIN:cedThin", "CEDMIRRORX:cedMirrorX", "CEDMIRRORY:cedMirrorY", "CEDROLLOPEN:cedRollOpen", "CEDSHAPEPOP:cedShapePop", "CORETHIN:coreThin" })
       { var pr = b.Split(':'); if (Environment.GetEnvironmentVariable(pr[0]) == "1") typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, true); }

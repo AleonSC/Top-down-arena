@@ -335,10 +335,10 @@ namespace Arena
                 }
                 else if (!mine && RoomDesigns.NoRoll.Contains(lay.Name))
                     DkTag(DkTagAt(row.xMax - 4f, row.center.y, "ROOMS", 8, 12f), "ROOMS", CrtStyle.Gold, 8);
-                else if (lay.Tier > 0)  // (a mystery door tier's layout: TIER I / II / III)
+                else if ((lay.Sets?.Length ?? 0) > 0)  // (its content sets: Docs/CellContentSets.md)
                 {
-                    string tt = CedTierNames[Mathf.Clamp(lay.Tier, 0, 3)];
-                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, tt, 8, 12f), tt, CedTierInk(lay.Tier), 8);
+                    string tt = lay.Sets.Length + (lay.Sets.Length == 1 ? " SET" : " SETS");
+                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, tt, 8, 12f), tt, CrtStyle.Gold, 8);
                 }
             }
 
@@ -354,7 +354,6 @@ namespace Arena
                 var c = CellLayoutEdits.Clone(CedLayout());
                 string from = CellLayouts.All[cedIndex].Name;
                 if (cedWork != null && cedIndex < cedWork.Length) cedWork[cedIndex] = null;  // (the original keeps what's saved)
-                c.Tier = 0;
                 c.Name = from;
                 CedNewCell(c, "Kept as a new cell; " + from + " is left as saved.");
             }
@@ -851,12 +850,11 @@ namespace Arena
             Ui.Label(new Rect(r.x + 92f, r.y, r.width - 92f, r.height), "drag out a square: each room rolls it", 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
         }
 
-        static readonly string[] CedTierNames = { "ANY ROOM", "TIER I", "TIER II", "TIER III" };
+        /// A content set tag's colour (Docs/CellContentSets.md): a tier's as the mystery doors show it (MysteryTierColor), Combat red, Loot gold.
+        static Color CedSetInk(SetTag t) => t >= SetTag.Tier1 ? MysteryTierColor((MysteryTier)(t - SetTag.Tier1))
+            : t == SetTag.Combat ? CrtStyle.Danger : t == SetTag.Loot ? CrtStyle.Gold : CrtStyle.Ink;
 
-        /// A mystery door tier's colour (CellLayout.Tier: 0 any, else a MysteryTier + 1), as the doors show it (MysteryTierColor).
-        static Color CedTierInk(int tier) => tier >= 1 && tier <= 3 ? MysteryTierColor((MysteryTier)(tier - 1)) : CrtStyle.Muted;
-
-        /// THIS LAYOUT: its name (your templates can be renamed), the middle chest and its mystery door tier.
+        /// THIS LAYOUT: its name (your templates can be renamed), the middle chest and its content sets.
         void DrawCedLayoutBox(Rect box, CellLayout l)
         {
             DkSub(box);
@@ -891,12 +889,7 @@ namespace Arena
                 CedPush();
                 l.Chest = CedChestChoices[((ci + st) % CedChestChoices.Length + CedChestChoices.Length) % CedChestChoices.Length];
             }
-            int tierStep = CedStepRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), "TIER", CedTierNames[Mathf.Clamp(l.Tier, 0, 3)], CedTierInk(l.Tier));
-            if (tierStep != 0)
-            {
-                CedPush();
-                l.Tier = ((l.Tier + tierStep) % CedTierNames.Length + CedTierNames.Length) % CedTierNames.Length;  // (a tiered layout: only that tier's mystery rooms take it, CellLayouts.TierPlan)
-            }
+            DrawCedSetRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), l);
             {
                 // ROLL: in the old roll, or kept for your hand-made rooms only (RoomDesigns.NoRoll; saved with the rooms)
                 string name = CellLayouts.All[cedIndex].Name;
@@ -910,6 +903,78 @@ namespace Arena
                     cedNote = pick == 1 ? name + " is kept for your rooms: the old roll won't give it. SAVE keeps that." : name + " is back in the old roll.";
                 }
             }
+        }
+
+        /// SET (Docs/CellContentSets.md), one row: which contents the canvas edits (< >: the BASE or one of the cell's sets; the walls are the
+        /// same for all), the set's TAG (click: PLAIN / COMBAT / LOOT for placed pieces, TIER I-III for mystery rooms), its weight (W: 0 kept but
+        /// never rolled, to 5), + (a new set copied from the canvas) and - (delete the set shown).
+        void DrawCedSetRow(Rect r, CellLayout l)
+        {
+            int n = l.Sets.Length, on = l.ActiveSet;
+            bool set = on >= 0 && on < n;
+            Ui.Label(new Rect(r.x, r.y, 50f, r.height), set ? "SET " + (on + 1) + "/" + n : n > 0 ? "SETS " + n : "SET", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+            float x = r.x + 52f, k = 18f, g = 3f;
+            var prev = new Rect(x, r.y, k, r.height);
+            var del = new Rect(r.xMax - k, r.y, k, r.height);
+            var add = new Rect(del.x - g - k, r.y, k, r.height);
+            var w = new Rect(add.x - g - 26f, r.y, 26f, r.height);
+            var next = new Rect(w.x - g - k, r.y, k, r.height);
+            var tag = new Rect(prev.xMax + g, r.y, next.x - prev.xMax - 2f * g, r.height);
+            bool was = GUI.enabled;
+            GUI.enabled = was && n > 0;
+            int step = DkKey(prev, "<", false, 10) ? -1 : DkKey(next, ">", false, 10) ? 1 : 0;
+            if (step != 0)
+            {
+                int to = ((on + 1 + step) % (n + 1) + n + 1) % (n + 1) - 1;  // (-1: the base)
+                CellSets.Show(l, to);
+                CedSelect(CedThing.None, -1);
+                cedNote = to < 0 ? "Editing the BASE contents: rooms use them when no set fits. The walls are shared by every set."
+                    : "Editing set " + (to + 1) + " (" + CellSets.TagName(l.Sets[to].Tag) + "): traps, enemies and loot you place now belong to it. The walls are shared.";
+                on = l.ActiveSet;
+                set = on >= 0 && on < n;
+            }
+            GUI.enabled = was;
+            if (set)
+            {
+                if (DkTintKey(tag, CellSets.TagName(l.Sets[on].Tag), CedSetInk(l.Sets[on].Tag), false, 9))
+                {
+                    CedPush();
+                    l.Sets[on].Tag = (SetTag)(((int)l.Sets[on].Tag + 1) % CellSets.TagNames.Length);
+                }
+                if (DkKey(w, "W" + l.Sets[on].Weight, false, 9))
+                {
+                    CedPush();
+                    l.Sets[on].Weight = (l.Sets[on].Weight + 1) % 6;  // (0 to 5; 0: kept, never rolled)
+                }
+            }
+            else
+            {
+                Ui.Label(tag, "BASE", 9, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
+                GUI.enabled = false;
+                DkKey(w, "W", false, 9);
+                GUI.enabled = was;
+            }
+            GUI.enabled = was && n < CellSets.MaxSets;
+            if (DkTintKey(add, "+", CrtStyle.Head, false, 10))
+            {
+                CedPush();
+                var t = set ? l.Sets[on].Tag : SetTag.Plain;
+                l.Sets = new List<CellSet>(l.Sets) { CellSets.Of(l, t) }.ToArray();  // (a copy of what the canvas shows)
+                CellSets.Show(l, l.Sets.Length - 1);
+                cedNote = "A new " + CellSets.TagName(t) + " set, copied from the canvas. Click its tag to change it; W is its weight. SAVE keeps it.";
+            }
+            GUI.enabled = was && set;
+            if (DkDangerKey(del, "-", false, 10))
+            {
+                CedPush();
+                CellSets.Show(l, -1);
+                var list = new List<CellSet>(l.Sets);
+                list.RemoveAt(on);
+                l.Sets = list.ToArray();
+                CedSelect(CedThing.None, -1);
+                cedNote = "Set " + (on + 1) + " deleted (UNDO brings it back). The canvas shows the BASE.";
+            }
+            GUI.enabled = was;
         }
 
         /// A new cell's name changed: the pile, the working copy, the cells kept out of the roll and your rooms' picks follow it.

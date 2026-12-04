@@ -820,6 +820,7 @@ namespace Arena
                 w.Write(r.OneWay);
                 w.Write(r.Arriving);
                 w.Write(r.Tier);
+                w.Write(r.Sets);
             }
         }
 
@@ -843,6 +844,7 @@ namespace Arena
                 room.OneWay = r.ReadBoolean();
                 room.Arriving = r.ReadBoolean();
                 room.Tier = r.ReadByte();
+                room.Sets = r.ReadByte();
                 list.Add(room);
             }
             return list;

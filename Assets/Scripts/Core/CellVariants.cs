@@ -83,11 +83,11 @@ namespace Arena
         public static CellLayout[] VariantsOf(int layout)
             => layout >= 0 && layout < All.Length && variants.TryGetValue(All[layout].Name, out var v) ? v : Array.Empty<CellLayout>();
 
-        /// The layout a plan builds: the plain one, or its variant.
+        /// The layout a plan builds: the plain one with its content set, or its variant.
         public static CellLayout LayoutOf(CellPlan plan)
         {
             if (plan.Variant <= 0)
-                return All[plan.Layout];
+                return CellSets.Apply(All[plan.Layout], plan);  // (its content set in, if it has one: CellSets.cs)
             var v = VariantsOf(plan.Layout);
             return plan.Variant <= v.Length ? v[plan.Variant - 1] : All[plan.Layout];
         }

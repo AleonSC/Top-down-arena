@@ -83,9 +83,60 @@ namespace Arena
 
         static string Field(string[] f, int i) => f.Length > i ? f[i] : "";
 
-        /// One `new CellLayout { ... }` entry from a CellLayoutEdits.txt line's fields.
+        static string ChestCode(int c) => c < 0 ? "CellLayout.ChestNever" : "(int)ChestKind." + Chest(c) + " + 1";
+
+        static string SpawnsCode(string text)
+        {
+            var calls = new List<string>();
+            foreach (var p in text.Split(';'))
+            {
+                var nv = p.Split(':');
+                var v = Items(nv[1])[0];
+                if (nv[0] == SetSpawn.BasicName)
+                    calls.Add(Call("SBasic", v, 3));
+                else if (SetSpawn.TryRole(nv[0], out var role))
+                    calls.Add("SRole(FactionRole." + role + ", " + Call("", v, 3).Substring(1));  // (a faction role's spot, FactionRoles.cs)
+                else
+                    calls.Add("S(EnemyType." + nv[0] + ", " + Call("", v, 3).Substring(1));
+            }
+            return NewArray(calls);
+        }
+
+        static string ChestsCode(string text)
+        {
+            var calls = new List<string>();
+            foreach (var v in Items(text))
+                calls.Add("Ch(ChestKind." + Chest(v[0]) + ", " + Call("", new[] { v[1], v[2] }).Substring(1));
+            return NewArray(calls);
+        }
+
+        /// A layout's `Sets = new[] { new CellSet { ... }, ... }` from its line's sets field (`CellLayoutEdits.JoinSets`).
+        static string SetsCode(string text)
+        {
+            var sets = new List<string>();
+            foreach (var item in text.Split('|'))
+            {
+                var f = item.Split('/');
+                var b = new StringBuilder("new CellSet { Tag = SetTag." + f[0]);
+                if (f[1] != "1")
+                    b.Append(", Weight = ").Append(f[1]);
+                if (f[2].Length > 0) b.Append(", Sleepers = ").Append(Points(f[2], "P"));
+                if (f[3].Length > 0) b.Append(", Traps = ").Append(Points(f[3], "T"));
+                if (f[4].Length > 0) b.Append(", Loot = ").Append(Points(f[4], "P"));
+                if (f[5].Length > 0) b.Append(",\n                    SetTraps = ").Append(SetTraps(f[5]));
+                if (f[6].Length > 0 && f[6] != "0") b.Append(", Chest = ").Append(ChestCode(int.Parse(f[6], CultureInfo.InvariantCulture)));
+                if (f[7].Length > 0) b.Append(",\n                    Spawns = ").Append(SpawnsCode(f[7]));
+                if (f[8].Length > 0) b.Append(", Chests = ").Append(ChestsCode(f[8]));
+                sets.Add(b.Append(" }").ToString());
+            }
+            return "new[] {\n                    " + string.Join(",\n                    ", sets) + " }";
+        }
+
+        /// One `new CellLayout { ... }` entry from a CellLayoutEdits.txt line's fields (an old line's tier comes in as a set of that tier).
         public static string CellEntry(string[] f)
         {
+            if (Field(f, 10).Length > 0 && Field(f, 10) != "0")
+                f = CellLayoutEdits.Line(CellLayoutEdits.FromLine(f, 0)).Split('\t');
             var more = new StringBuilder();
             if (Field(f, 5).Length > 0)
                 more.Append(",\n                SetTraps = ").Append(SetTraps(f[5]));
@@ -97,35 +148,11 @@ namespace Arena
                 more.Append(",\n                Pits = ").Append(NewArray(calls));
             }
             if (Field(f, 7).Length > 0 && int.Parse(f[7], CultureInfo.InvariantCulture) != 0)
-            {
-                int c = int.Parse(f[7], CultureInfo.InvariantCulture);
-                more.Append(",\n                Chest = ").Append(c < 0 ? "CellLayout.ChestNever" : "(int)ChestKind." + Chest(c) + " + 1");
-            }
+                more.Append(",\n                Chest = ").Append(ChestCode(int.Parse(f[7], CultureInfo.InvariantCulture)));
             if (Field(f, 8).Length > 0)
-            {
-                var calls = new List<string>();
-                foreach (var p in f[8].Split(';'))
-                {
-                    var nv = p.Split(':');
-                    var v = Items(nv[1])[0];
-                    if (nv[0] == SetSpawn.BasicName)
-                        calls.Add(Call("SBasic", v, 3));
-                    else if (SetSpawn.TryRole(nv[0], out var role))
-                        calls.Add("SRole(FactionRole." + role + ", " + Call("", v, 3).Substring(1));  // (a faction role's spot, FactionRoles.cs)
-                    else
-                        calls.Add("S(EnemyType." + nv[0] + ", " + Call("", v, 3).Substring(1));
-                }
-                more.Append(",\n                Spawns = ").Append(NewArray(calls));
-            }
+                more.Append(",\n                Spawns = ").Append(SpawnsCode(f[8]));
             if (Field(f, 9).Length > 0)
-            {
-                var calls = new List<string>();
-                foreach (var v in Items(f[9]))
-                    calls.Add("Ch(ChestKind." + Chest(v[0]) + ", " + Call("", new[] { v[1], v[2] }).Substring(1));
-                more.Append(",\n                Chests = ").Append(NewArray(calls));
-            }
-            if (Field(f, 10).Length > 0 && Field(f, 10) != "0")
-                more.Append(",\n                Tier = ").Append(f[10]);
+                more.Append(",\n                Chests = ").Append(ChestsCode(f[9]));
             if (Field(f, 11) == "1")
                 more.Append(",\n                Made = true");
             if (Field(f, 12).Length > 0 && Field(f, 12) != "0")
@@ -144,6 +171,8 @@ namespace Arena
                     calls.Add(Call("Floor", v));
                 more.Append(",\n                Floors = ").Append(NewArray(calls));
             }
+            if (Field(f, 15).Length > 0)
+                more.Append(",\n                Sets = ").Append(SetsCode(f[15]));
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
                 + "                Walls = " + Points(f[1], "W") + ",\n"
                 + "                Sleepers = " + Points(f[2], "P") + ",\n"
@@ -247,11 +276,11 @@ namespace Arena
             foreach (var line in Lines(edits))
             {
                 var f = line.Split('\t');
-                int at = f.Length >= 5 && f.Length <= 13 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
+                int at = f.Length >= 5 && f.Length <= 16 ? code.IndexOf("new CellLayout { Name = \"" + f[0] + "\",", StringComparison.Ordinal) : -1;
                 int end = at < 0 ? -1 : BlockEnd(code, at + "new CellLayout ".Length);
                 if (end >= 0 && code.IndexOf("new CellLayout", at + 1, end - at - 1, StringComparison.Ordinal) >= 0)
                     end = -1;  // (the entry's end ran into the next one: leave the code alone)
-                if (end < 0 && at < 0 && Field(f, 11) == "1" && f.Length <= 13 && AppendCell(ref code, f))
+                if (end < 0 && at < 0 && Field(f, 11) == "1" && f.Length <= 16 && AppendCell(ref code, f))
                 {
                     folded.Add(f[0]);  // (one of your cells: a new entry at the end of `All`)
                     continue;

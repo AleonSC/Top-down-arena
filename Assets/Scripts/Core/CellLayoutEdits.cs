@@ -43,7 +43,7 @@ namespace Arena
         public static int AddNew(CellLayout l, string name)
         {
             Snapshot();
-            l = Clone(l);
+            l = Clone(CellSets.Canonical(l));
             l.Made = true;
             l.Name = FreeName(name);
             return CellLayouts.Add(l);
@@ -73,7 +73,8 @@ namespace Arena
             Chest = l.Chest,
             Spawns = (SetSpawn[])(l.Spawns ?? new SetSpawn[0]).Clone(),
             Chests = CopyOf(l.Chests ?? new int[0][]),
-            Tier = l.Tier,
+            Sets = Array.ConvertAll(l.Sets ?? new CellSet[0], CellSets.Clone),
+            ActiveSet = l.ActiveSet,
             Made = l.Made,
             Shifters = CopyOf(l.Shifters ?? new int[0][]),
             Floors = CopyOf(l.Floors ?? new int[0][]),
@@ -119,7 +120,7 @@ namespace Arena
         public static void Set(int index, CellLayout l)
         {
             Snapshot();
-            l = Clone(l);
+            l = Clone(CellSets.Canonical(l));  // (the game keeps the base in the fields: a set the Cell Editor showed goes back)
             l.Name = CellLayouts.All[index].Name;
             l.Made = CellLayouts.All[index].Made;
             CellLayouts.All[index] = l;
@@ -309,11 +310,12 @@ namespace Arena
         }
 
         /// One layout as a line: name, then walls, sleepers, traps and loot (`x,y,w,h;...`), tab separated; then, as far as any is set,
-        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), its chest (`CellLayout.Chest`), enemies, chests, tier (`CellLayout.Tier`), made (`CellLayout.Made`), shifting walls (`CellLayout.Shifters`) and moving floors (`CellLayout.Floors`).
+        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), its chest (`CellLayout.Chest`), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`), moving floors (`CellLayout.Floors`) and content sets (`CellLayout.Sets`: `JoinSets`).
         public static string Line(CellLayout l)
         {
+            l = CellSets.Canonical(l);
             string s = l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot);
-            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), l.Tier != 0 ? l.Tier.ToString() : "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]) };
+            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]) };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
                 last--;
@@ -361,11 +363,11 @@ namespace Arena
             Chest = f.Length > at + 7 && f[at + 7].Length > 0 ? int.Parse(f[at + 7], System.Globalization.CultureInfo.InvariantCulture) : 0,
             Spawns = f.Length > at + 8 ? SplitSpawns(f[at + 8]) : new SetSpawn[0],
             Chests = f.Length > at + 9 ? Split(f[at + 9], 3) : new int[0][],
-            Tier = f.Length > at + 10 && f[at + 10].Length > 0 ? int.Parse(f[at + 10], System.Globalization.CultureInfo.InvariantCulture) : 0,
             Made = f.Length > at + 11 && f[at + 11] == "1",
             Seams = f.Length > at + 12 && f[at + 12].Length > 0 ? int.Parse(f[at + 12], System.Globalization.CultureInfo.InvariantCulture) & 15 : 0,
             Shifters = f.Length > at + 13 ? SplitShifters(f[at + 13]) : new int[0][],
             Floors = f.Length > at + 14 ? SplitFloors(f[at + 14]) : new int[0][],
+            Sets = f.Length > at + 15 ? SplitSets(f[at + 15]) : new CellSet[0],
         };
 
         /// Moving floor rows (a kind, then a shifting wall's row: `FloorRows`) from `a,b,...;...`.
@@ -380,6 +382,54 @@ namespace Arena
                 if (!FloorRows.RowOk(row))
                     throw new FormatException("expected a moving floor (a kind, 12 numbers, plus 3 a stop) in '" + item + "'");
                 list.Add(row);
+            }
+            return list.ToArray();
+        }
+
+            
+        /// A layout from a line's fields, an old line's tier (Dec 3: a tiered layout) turned into a set of that tier with its contents.
+        internal static CellLayout FromLine(string[] f, int at)
+        {
+            var l = FromFields(f, at);
+            int tier = f.Length > at + 10 && f[at + 10].Length > 0 ? int.Parse(f[at + 10], System.Globalization.CultureInfo.InvariantCulture) : 0;
+            if (tier >= 1 && tier <= 3 && l.Sets.Length == 0)
+                l.Sets = new[] { CellSets.Of(l, CellSets.TierTag(tier)) };
+            return l;
+        }
+
+        /// Content sets as `Tag/weight/sleepers/traps/loot/set traps/chest/enemies/chests|...` (each part as the layout's own fields).
+        internal static string JoinSets(CellSet[] a)
+        {
+            var parts = new string[a.Length];
+            for (int i = 0; i < a.Length; i++)
+            {
+                var t = a[i];
+                parts[i] = t.Tag + "/" + t.Weight + "/" + Join(t.Sleepers) + "/" + Join(t.Traps) + "/" + Join(t.Loot) + "/" + Join(t.SetTraps ?? new int[0][])
+                    + "/" + (t.Chest != 0 ? t.Chest.ToString() : "") + "/" + JoinSpawns(t.Spawns ?? new SetSpawn[0]) + "/" + Join(t.Chests ?? new int[0][]);
+            }
+            return string.Join("|", parts);
+        }
+
+        /// Content sets from `JoinSets`'s text; a tag this build doesn't know is left out.
+        internal static CellSet[] SplitSets(string s)
+        {
+            var list = new List<CellSet>();
+            if (s.Length == 0)
+                return list.ToArray();
+            foreach (var item in s.Split('|'))
+            {
+                var f = item.Split('/');
+                if (f.Length != 9)
+                    throw new FormatException("expected 9 parts (tag/weight/sleepers/traps/loot/set traps/chest/enemies/chests) in '" + item + "'");
+                if (!Enum.TryParse(f[0].Trim(), out SetTag tag) || !Enum.IsDefined(typeof(SetTag), tag))
+                    continue;
+                list.Add(new CellSet
+                {
+                    Tag = tag, Weight = int.Parse(f[1], System.Globalization.CultureInfo.InvariantCulture),
+                    Sleepers = Split(f[2], 2), Traps = Split(f[3], 3), Loot = Split(f[4], 2), SetTraps = Split(f[5], 6, 8, 9),
+                    Chest = f[6].Length > 0 ? int.Parse(f[6], System.Globalization.CultureInfo.InvariantCulture) : 0,
+                    Spawns = SplitSpawns(f[7]), Chests = Split(f[8], 3),
+                });
             }
             return list.ToArray();
         }
@@ -423,7 +473,7 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), tier, made (1: one of your cells), seams (sides open onto the room's other cells: 1 top 2 bottom 4 left 8 right), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
+            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), sleepers (x,y), traps (x,y,wall), loot (x,y), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), (unused: the retired tier), made (1: one of your cells), seams (sides open onto the room's other cells: 1 top 2 bottom 4 left 8 right), shifting walls, content sets (Tag/weight/sleepers/traps/loot/set traps/chest/enemies/chests|...), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
             sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
                 if (IsEdited(i))
@@ -442,12 +492,12 @@ namespace Arena
                 if (line.Length == 0 || line.StartsWith("#!"))
                     continue;
                 var f = line.Split('\t');
-                if (f.Length < 5 || f.Length > 13)
+                if (f.Length < 5 || f.Length > 16)
                     continue;
                 int index = Array.FindIndex(CellLayouts.All, l => l.Name == f[0]);
                 try
                 {
-                    var l = FromFields(f, 0);
+                    var l = FromLine(f, 0);
                     if (index < 0 && l.Made) CellLayouts.Add(l);  // (one of your cells, not in the code yet)
                     else if (index < 0) continue;
                     else Set(index, l);

@@ -80,6 +80,12 @@ namespace Arena
 
         public override string Blurb(int value) => "enemies waiting inside";
 
+        public override ExpansionRoom ApplyRoom(ExpansionRoom q, int value)
+        {
+            q.Sets |= CellSets.RoomCombat;  // (its cells take Combat content sets: CellSets.cs)
+            return q;
+        }
+
         public override void OnPlaced(Game g, IList<ExpansionRoom> rooms, int value) => g.PlantDormantGroups(rooms, true);
     }
 
@@ -99,8 +105,14 @@ namespace Arena
 
         public override string Blurb(int value) => "a guaranteed " + Kind(value) + " chest";
 
+        public override ExpansionRoom ApplyRoom(ExpansionRoom q, int value)
+        {
+            q.Sets |= CellSets.RoomLoot;  // (its cells take Loot content sets' chests and loot slots: CellSets.cs)
+            return q;
+        }
+
         public override void OnPlaced(Game g, IList<ExpansionRoom> rooms, int value)
-            => g.PlaceRoomChest(rooms, "loot piece", (ChestKind)(value - 1), new DetRandom(rooms[0].X * 7919 + rooms[0].Y * 31 + value));
+            => g.PlaceLootPieceChest(rooms, (ChestKind)(value - 1), new DetRandom(rooms[0].X * 7919 + rooms[0].Y * 31 + value));
     }
 
     /// One-way modifier: all the piece's doors but one let you through one way only, in or out (OneWayDoors.cs); the door it was built through

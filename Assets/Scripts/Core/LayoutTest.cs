@@ -7,8 +7,9 @@ namespace Arena
     public partial class Game
     {
         /// Host, in a Grid run: build this piece free at the first spot it fits, its cells' plans fixed to `plans` (one per cell of the orientation, in `Expansion.PieceShapeOrients` order),
-        /// and put the host's player in its middle. Returns "" or why not.
-        public string DevTestCells(PieceShape shape, int orient, CellLayouts.CellPlan[] plans)
+        /// and put the host's player in its middle. Returns "" or why not. `combat`: its sleepers wake as a Combat piece's (a Combat or tier
+        /// content set under test, CellSets.cs).
+        public string DevTestCells(PieceShape shape, int orient, CellLayouts.CellPlan[] plans, bool combat = false)
         {
             if (!IsHost || State == MatchState.Idle || !ExpandingOn || Me == null || !Expanded.Exists(Expansion.IsGridCore))
                 return "Start a Grid run first (Quick Play or the Campaign), then open the editor from F1.";
@@ -42,7 +43,10 @@ namespace Arena
             }
             ApplyBuilt(MyId, made[0], made.GetRange(1, made.Count - 1));
             roundBuilt++;
-            PlantDormantGroups(made, false, null, 0, false, DormantGroups.PlainChance);
+            if (combat)
+                PlantDormantGroups(made, true);
+            else
+                PlantDormantGroups(made, false, null, 0, false, DormantGroups.PlainChance);
             PlantBonusLoot(made);
             PlaceSetChests(made, "test piece");  // (a layout's set chest: RoomChests.cs)
             BroadcastExpansion();
