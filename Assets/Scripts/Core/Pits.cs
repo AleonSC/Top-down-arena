@@ -94,9 +94,12 @@ namespace Arena
         public static bool HoversOverPits(Enemy e) => e.Def.IsBoss || e.Def.Mini || e.Type == EnemyType.SpawnPortal || e.Dormant;
 
         /// Host, each tick after its push slides: an enemy over a pit falls and dies (true), or, just spawned there, steps onto the rim.
-        bool PitEnemy(Enemy e)
+        bool PitEnemy(Enemy e, float dt)
         {
-            if (ActivePits.Length == 0 || HoversOverPits(e) || e.Hp <= 0f || PitAt(e.Pos) < 0)
+            if (ActivePits.Length == 0 || HoversOverPits(e) || e.Hp <= 0f)
+                return false;
+            e.Pos = CarryOnFloors(e.Pos, dt);  // riding a platform (MovingFloors.cs)
+            if (VoidAt(e.Pos) < 0)
                 return false;
             V2 from = e.Pos;
             e.Pos = PitRim(from, e.Radius, from);
@@ -116,19 +119,20 @@ namespace Arena
         {
             if (ActivePits.Length == 0 || HoversOverPits(e))
                 return;
-            e.Pos = OffPits(before, e.Pos, 4f);
+            e.Pos = OffPits(before, e.Pos, 4f, OnMovingFloor(before));
         }
 
         /// A step from `before` to `after` that would put a middle over a pit: kept on the ground (slides along one axis, or stays).
-        V2 OffPits(V2 before, V2 after, float pad)
+        /// `onFloor`: it stands on a moving floor, and keeps to it (only the void counts: `WalkHole`, MovingFloors.cs).
+        V2 OffPits(V2 before, V2 after, float pad, bool onFloor = false)
         {
-            if (PitAt(after, pad) < 0 || PitAt(before, pad) >= 0)
+            if (WalkHole(after, pad, onFloor) < 0 || WalkHole(before, pad, onFloor) >= 0)
                 return after;
             var a = new V2(after.X, before.Y);
-            if (PitAt(a, pad) < 0)
+            if (WalkHole(a, pad, onFloor) < 0)
                 return a;
             var b = new V2(before.X, after.Y);
-            return PitAt(b, pad) < 0 ? b : before;
+            return WalkHole(b, pad, onFloor) < 0 ? b : before;
         }
 
         /// LayoutDef for steering with the pits as walls (cached per floor plan).
@@ -180,9 +184,11 @@ namespace Arena
             }
             if (ActivePits.Length == 0 || me.Downed)
                 return;
+            if (DashT <= 0f)
+                me.Pos = CarryOnFloors(me.Pos, dt);  // riding a platform (MovingFloors.cs)
             if (Bot && BotLevel != BotSkill.Off && DashT <= 0f)
-                me.Pos = OffPits(before, me.Pos, 2f);
-            int pit = PitAt(me.Pos);
+                me.Pos = OffPits(before, me.Pos, 2f, OnMovingFloor(before));
+            int pit = VoidAt(me.Pos);
             if (DashT <= 0f && PitAt(me.Pos, me.Def.HitR + PitSafeGap) < 0)
                 pitSafe = me.Pos;
             if (DashT > 0f || pit < 0)
