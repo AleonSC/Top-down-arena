@@ -881,7 +881,7 @@ namespace Arena
             }
         }
 
-        /// THIS LAYOUT: its name (your templates can be renamed), the middle chest and its content sets.
+        /// THIS LAYOUT: its name (your templates can be renamed) and its content sets.
         void DrawCedLayoutBox(Rect box, CellLayout l)
         {
             DkSub(box);
@@ -908,23 +908,15 @@ namespace Arena
             }
             else
                 Ui.Label(nf, l.Name, 11, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
-            int ci = Mathf.Max(0, Array.IndexOf(CedChestChoices, l.Chest));
-            int st = CedStepRow(new Rect(inner.x, nameRow.yMax + 3f, inner.width, 20f), "MIDDLE", CedChestName(l.Chest) + (l.Chest > 0 ? " CHEST" : ""),
-                l.Chest > 0 ? ChestInkOf((ChestKind)(l.Chest - 1)).ToColor() : CrtStyle.Muted);
-            if (st != 0)
-            {
-                CedPush();
-                l.Chest = CedChestChoices[((ci + st) % CedChestChoices.Length + CedChestChoices.Length) % CedChestChoices.Length];
-            }
-            DrawCedSetRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), l);
+            DrawCedSetRow(new Rect(inner.x, nameRow.yMax + 3f, inner.width, 20f), l);
             if (l.ActiveSet >= 0 && l.ActiveSet < l.Sets.Length)
-                DrawCedTagRow(new Rect(inner.x, nameRow.yMax + 49f, inner.width, 20f), l.Sets[l.ActiveSet]);
+                DrawCedTagRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), l.Sets[l.ActiveSet]);
             else
             {
                 // ROLL: in the old roll, or kept for your hand-made rooms only (RoomDesigns.NoRoll; saved with the rooms)
                 string name = CellLayouts.All[cedIndex].Name;
                 bool out_ = RoomDesigns.NoRoll.Contains(name);
-                int pick = CedPairRow(new Rect(inner.x, nameRow.yMax + 49f, inner.width, 20f), "ROLL", "YES", "ROOMS ONLY", out_ ? 1 : 0, CrtStyle.Gold);
+                int pick = CedPairRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), "ROLL", "YES", "ROOMS ONLY", out_ ? 1 : 0, CrtStyle.Gold);
                 if ((pick == 1) != out_)
                 {
                     RdPush();
@@ -1044,7 +1036,7 @@ namespace Arena
             {
                 CedPush();
                 l.Walls = new int[0][]; l.Sleepers = new int[0][]; l.Traps = new int[0][]; l.Loot = new int[0][];
-                l.SetTraps = new int[0][]; l.Pits = new int[0][]; l.Chest = 0; l.Chests = new int[0][]; l.Spawns = new SetSpawn[0];
+                l.SetTraps = new int[0][]; l.Pits = new int[0][]; l.Chests = new int[0][]; l.Spawns = new SetSpawn[0];
                 CedSelect(CedThing.None, -1);
             }
             if (DkKey(a[3], "REVERT", false, 10))
@@ -1088,9 +1080,7 @@ namespace Arena
                 if (DkDangerKey(pr, t, true, 10))
                     cedProbFocus = (cedProbFocus + 1) % problems.Count;
             }
-            int middles = 0;
-            foreach (var cb in CedFrameCells()) if (CedMiddleOf(l, cb[3]) != 0) middles++;
-            int[] counts = { l.Walls.Length, l.Sleepers.Length + l.Traps.Length + l.Loot.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length + middles, l.Spawns.Length, -1 };
+            int[] counts = { l.Walls.Length, l.Sleepers.Length + l.Traps.Length + l.Loot.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length, l.Spawns.Length, -1 };
             var chips = DkStack.Cells(layers, CedLayerNames.Length, 3f);
             for (int i = 0; i < chips.Length; i++)
             {

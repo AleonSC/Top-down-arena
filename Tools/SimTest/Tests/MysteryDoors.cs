@@ -362,13 +362,19 @@ static partial class Program
         g.State = MatchState.Intermission;
         g.Enemies.Clear();
         int nodes3 = g.Nodes.Count;
+        var keepCells = CellLayouts.All;  // (a sure chest stands at a placed chest spot, Docs/CleanSlate.md: every layout gets one for this)
+        CellLayouts.All = Array.ConvertAll(keepCells, l => { var c = CellLayoutEdits.Clone(l); c.Chests = new[] { new[] { (int)ChestKind.Generic + 1, 150, 150 } }; c.Sets = new CellSet[0]; return c; });
+        CellLayouts.ForgetTurned();
         var big = open(PieceShape.TetO, MysteryKind.Enemies);
         var bigIn = g.Enemies.Values.Where(e => big.Any(r => e.Pos.X >= r.X - 20 && e.Pos.X <= r.X1 + 20 && e.Pos.Y >= r.Y - 20 && e.Pos.Y <= r.Y1 + 20)).ToList();
         int bigSlots = CellLayouts.SleeperSlots(big, g.Expanded).Count;
+        CellLayouts.All = keepCells;
+        CellLayouts.ForgetTurned();
         var newChests = g.Nodes.Skip(nodes3).Where(nd => nd.Kind == NodeKind.Chest).ToList();
         Check(big.Count == 1 && bigIn.Count(e => e.Elite) == Mystery.TierThreeElites && bigIn.All(e => e.Dormant) && bigIn.Count >= bigSlots * DormantGroups.GroupSize(g.Wave),
             "a tier III room: a group at each of its " + bigSlots + " slots (" + bigIn.Count + " asleep), " + Mystery.TierThreeElites + " of them elites");
-        Check(newChests.Count >= 1, "and a sure chest (" + newChests.Count + ")");
+        Check(newChests.Count >= 1 && (newChests[0].Rule == (int)ChestKind.Upgrade + 1 || newChests[0].Rule == (int)ChestKind.Relic + 1)
+              && newChests.Skip(1).All(nd => nd.Rule == (int)ChestKind.Generic + 1), "and a sure chest at its first chest spot, the others keeping theirs (" + newChests.Count + ")");
         Check(big.All(r => r.Tier == (byte)MysteryTier.III + 1) && cg.Expanded.Where(r => r.X == big[0].X && r.Y == big[0].Y).All(r => r.Tier == (byte)MysteryTier.III + 1), "its rooms carry the tier (for the tier's layouts), on the friend's map too");
         var rg3 = new DetRandom(5);
         var kinds3 = Enumerable.Range(0, 400).Select(_ => Mystery.TierThreeChest(rg3)).ToList();

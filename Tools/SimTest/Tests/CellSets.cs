@@ -130,7 +130,7 @@ static partial class Program
                         if (plan.Set > 0 || plan.LootSet > 0) withSet++;
                         var l = CellLayouts.LayoutOf(plan);
                         sl += l.Sleepers.Length; en += l.Spawns.Sum(x => x.Count); tr += l.Traps.Length; st += l.SetTraps.Length; lo += l.Loot.Length;
-                        ch += l.Chests.Length + (l.Chest > 0 ? 1 : 0);
+                        ch += l.Chests.Length;
                     }
                 }
             Console.WriteLine(string.Format("  {0,-17} {1,6} {2,8:0}%   {3,8:0.0} {4,8:0.0} {5,10:0.0} {6,9:0.0} {7,5:0.0} {8,7:0.0}", j.name, n, 100.0 * withSet / Math.Max(1, n), sl / n, en / n, tr / n, st / n, lo / n, ch / n));

@@ -132,7 +132,6 @@ namespace Arena
                 next.Sets = l.Sets;
                 next.ActiveSet = l.ActiveSet;
             }
-            next.Chest = l.Chest;
             CedReplace(next);
         }
 

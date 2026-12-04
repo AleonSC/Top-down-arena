@@ -61,11 +61,8 @@ namespace Arena
         int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (below FactionRoles.Count: a faction role, 0 Basic; k: CedEnemies[k - FactionRoles.Count]) and how many
         int cedObjMove = -1, cedObjKind;            // a chest (2) or enemy spot (3) being dragged, grabbed at cedSetGrab from cedSetOrig
 
-        /// The CHEST picker's choices (`CellLayout.Chest`): rolled, never, then each kind a room can hold (Gold is folded into Vector).
-        static readonly int[] CedChestChoices = { 0, CellLayout.ChestNever, (int)ChestKind.Generic + 1, (int)ChestKind.Vector + 1, (int)ChestKind.Upgrade + 1,
-            (int)ChestKind.Piece + 1, (int)ChestKind.Buildable + 1, (int)ChestKind.Gadget + 1, (int)ChestKind.Relic + 1 };
-
-        static string CedChestName(int c) => c == 0 ? "ROLLED" : c == CellLayout.ChestNever ? "NONE" : c == (int)ChestKind.Buildable + 1 ? "BUILD" : ((ChestKind)(c - 1)).ToString().ToUpperInvariant();
+        /// A chest kind's short name (kind + 1, as a chest spot holds it).
+        static string CedChestName(int c) => c == (int)ChestKind.Buildable + 1 ? "BUILD" : ((ChestKind)(c - 1)).ToString().ToUpperInvariant();
         const int CellSnap = 25, CellWallSnap = 50, CellMinWall = 50;  // the floor grid (RoomTraps.Tile): wall corners on its lines, walls a square thick; spots on lines or square middles
         const int CellThinWall = 25;                // a THIN wall (cedThin): the cell's outer wall thickness (Rooms.WallT, half a square), on the 25 grid
 
@@ -625,7 +622,7 @@ namespace Arena
             else
                 DrawCedList(listArea);
             l = CedLayout();
-            var problems = cedWholeOn ? RoomWhole.Problems(cedWholeShape, l, cedWholeMid) : CellLayoutEdits.ProblemsAt(l);
+            var problems = cedWholeOn ? RoomWhole.Problems(cedWholeShape, l) : CellLayoutEdits.ProblemsAt(l);
             DrawCedCanvasBar(bar, layers, l, problems);
             DrawCedCanvas(cell, l, problems);
 
@@ -726,13 +723,10 @@ namespace Arena
                 int ox = cb[0], oy = cb[1], seams = cb[2];
                 if (showLanes)
                 {
-                    Ui.Fill(At(ox + 260, oy + 260, 80, 80), CrtStyle.Gold.WithAlpha(0.10f));
                     if ((seams & 1) == 0) Ui.Fill(At(ox + 250, oy, 100, 50), CrtStyle.Head.WithAlpha(0.10f));
                     if ((seams & 2) == 0) Ui.Fill(At(ox + 250, oy + 550, 100, 50), CrtStyle.Head.WithAlpha(0.10f));
                     if ((seams & 4) == 0) Ui.Fill(At(ox, oy + 250, 50, 100), CrtStyle.Head.WithAlpha(0.10f));
                     if ((seams & 8) == 0) Ui.Fill(At(ox + 550, oy + 250, 50, 100), CrtStyle.Head.WithAlpha(0.10f));
-                    if (CedMiddleOf(l, cb[3]) == 0)
-                        Ui.Label(At(ox + 260, oy + 285, 80, 30), "CHEST", 9, CrtStyle.Gold.WithAlpha(0.5f), TextAnchor.MiddleCenter);
                 }
                 if ((seams & 4) != 0) CedDashed(At(ox - 1, oy, 2, C), CrtStyle.Gold.WithAlpha(0.7f));  // (a seam: open floor onto the room's next cell)
                 if ((seams & 1) != 0) CedDashed(At(ox, oy - 1, C, 2), CrtStyle.Gold.WithAlpha(0.7f));
@@ -766,21 +760,6 @@ namespace Arena
                 for (int i = 0; i < (l.Floors ?? new int[0][]).Length; i++)
                     if (FloorRows.RowOk(l.Floors[i]))
                         DrawShiftOnCanvas(Screen, FloorRows.Motion(l.Floors[i]), cedSelKind == CedThing.Floor && cedSelIdx == i, 1f, FloorRows.KindOf(l.Floors[i]));
-            foreach (var cb in CedFrameCells())
-            {
-                int mid = CedMiddleOf(l, cb[3]), ox = cb[0], oy = cb[1];
-                if (mid == 0 || !showChests)
-                    continue;
-                // (a set chest: its kind's colour in the middle, or crossed out for never)
-                var cr = At(ox + 270, oy + 280, 60, 40);
-                var cc = mid > 0 ? ChestInkOf((ChestKind)(mid - 1)).ToColor() : CrtStyle.Danger;
-                Ui.Fill(cr, cc.WithAlpha(mid > 0 ? 0.35f : 0.12f));
-                CrtKit.Frame(cr, 2f, cc);
-                if (mid > 0)
-                    Ui.Fill(At(ox + 270, oy + 296, 60, 3), cc);
-                var lc = At(ox + 240, oy + 322, 120, 16);
-                Ui.Label(new Rect(lc.center.x - 60f, lc.center.y - 8f, 120f, 16f), CedChestName(mid) + " CHEST", 9, cc, TextAnchor.MiddleCenter, true);
-            }
             if (showSlots)
             {
                 foreach (var s in l.Sleepers)

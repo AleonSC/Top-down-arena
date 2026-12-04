@@ -112,7 +112,7 @@ namespace Arena
         }
 
         public override void OnPlaced(Game g, IList<ExpansionRoom> rooms, int value)
-            => g.PlaceLootPieceChest(rooms, (ChestKind)(value - 1), new DetRandom(rooms[0].X * 7919 + rooms[0].Y * 31 + value));
+            => g.PlaceLootPieceChest(rooms, (ChestKind)(value - 1));
     }
 
     /// One-way modifier: all the piece's doors but one let you through one way only, in or out (OneWayDoors.cs); the door it was built through

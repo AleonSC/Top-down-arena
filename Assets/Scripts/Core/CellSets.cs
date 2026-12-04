@@ -18,7 +18,6 @@ namespace Arena
         public int[][] Traps = new int[0][];
         public int[][] Loot = new int[0][];
         public int[][] SetTraps = new int[0][];
-        public int Chest;
         public SetSpawn[] Spawns = new SetSpawn[0];
         public int[][] Chests = new int[0][];
     }
@@ -125,16 +124,16 @@ namespace Arena
             var m = new CellLayout
             {
                 Name = l.Name, Walls = l.Walls, Pits = l.Pits, Shifters = l.Shifters, Floors = l.Floors, Seams = l.Seams, Made = l.Made, Sets = l.Sets,
-                Sleepers = l.Sleepers, Traps = l.Traps, Loot = l.Loot, SetTraps = l.SetTraps, Chest = l.Chest, Spawns = l.Spawns, Chests = l.Chests,
+                Sleepers = l.Sleepers, Traps = l.Traps, Loot = l.Loot, SetTraps = l.SetTraps, Spawns = l.Spawns, Chests = l.Chests,
             };
             if (set != null)
             {
                 m.Sleepers = set.Sleepers; m.Traps = set.Traps; m.Loot = set.Loot; m.SetTraps = set.SetTraps;
-                m.Chest = set.Chest; m.Spawns = set.Spawns; m.Chests = set.Chests;
+                m.Spawns = set.Spawns; m.Chests = set.Chests;
             }
             if (loot != null)
             {
-                m.Loot = loot.Loot; m.Chest = loot.Chest; m.Chests = loot.Chests;
+                m.Loot = loot.Loot; m.Chests = loot.Chests;
             }
             return m;
         }
@@ -143,7 +142,7 @@ namespace Arena
         public static CellSet Clone(CellSet s) => new CellSet
         {
             Tag = s.Tag, Weight = s.Weight, Sleepers = Copy(s.Sleepers), Traps = Copy(s.Traps), Loot = Copy(s.Loot), SetTraps = Copy(s.SetTraps),
-            Chest = s.Chest, Spawns = (SetSpawn[])(s.Spawns ?? new SetSpawn[0]).Clone(), Chests = Copy(s.Chests),
+            Spawns = (SetSpawn[])(s.Spawns ?? new SetSpawn[0]).Clone(), Chests = Copy(s.Chests),
         };
 
         static int[][] Copy(int[][] a) => Array.ConvertAll(a ?? new int[0][], x => (int[])x.Clone());
@@ -151,12 +150,12 @@ namespace Arena
         /// A set holding a layout's contents (the Cell Editor's NEW SET starts from what's on the canvas).
         public static CellSet Of(CellLayout l, SetTag tag) => Clone(new CellSet
         {
-            Tag = tag, Sleepers = l.Sleepers, Traps = l.Traps, Loot = l.Loot, SetTraps = l.SetTraps, Chest = l.Chest, Spawns = l.Spawns, Chests = l.Chests,
+            Tag = tag, Sleepers = l.Sleepers, Traps = l.Traps, Loot = l.Loot, SetTraps = l.SetTraps, Spawns = l.Spawns, Chests = l.Chests,
         });
 
         /// A set as a layout with no walls (so the layout transforms, `CellLayouts.Mirrored` and `CellGen.Map`, move a set's contents too).
         public static CellLayout AsLayout(CellSet s) => new CellLayout { Name = "", Walls = new int[0][], Pits = new int[0][], Shifters = new int[0][], Floors = new int[0][],
-            Sleepers = s.Sleepers, Traps = s.Traps, Loot = s.Loot, SetTraps = s.SetTraps, Chest = s.Chest, Spawns = s.Spawns, Chests = s.Chests };
+            Sleepers = s.Sleepers, Traps = s.Traps, Loot = s.Loot, SetTraps = s.SetTraps, Spawns = s.Spawns, Chests = s.Chests };
 
         /// A set with `s`'s tag and weight and the contents of `l`.
         public static CellSet Like(CellSet s, CellLayout l)
@@ -179,7 +178,6 @@ namespace Arena
             t = l.Loot; l.Loot = s.Loot; s.Loot = t;
             t = l.SetTraps; l.SetTraps = s.SetTraps; s.SetTraps = t;
             t = l.Chests; l.Chests = s.Chests; s.Chests = t;
-            int c = l.Chest; l.Chest = s.Chest; s.Chest = c;
             var sp = l.Spawns; l.Spawns = s.Spawns; s.Spawns = sp;
             l.ActiveSet = l.ActiveSet == k ? -1 : k;
         }

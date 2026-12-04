@@ -57,11 +57,10 @@ namespace Arena
         public static CellLayout Blank(string name = "") => CellGen.Empty(name);
 
         /// The room's cells drawn as one: slot i takes cells[i] (by name; turned by its pick's turn, ANY as drawn), and walls or box pits
-        /// cut at a seam (the same span on both sides) become one again. `middles` gets each cell's middle chest (`CellLayout.Chest`).
-        public static CellLayout Compose(PieceShape s, IList<RoomPick> cells, out int[] middles)
+        /// cut at a seam (the same span on both sides) become one again.
+        public static CellLayout Compose(PieceShape s, IList<RoomPick> cells)
         {
             int n = Expansion.PieceShapeCells(s);
-            middles = new int[n];
             var whole = Blank();
             for (int i = 0; i < n && i < cells.Count; i++)
             {
@@ -69,14 +68,12 @@ namespace Arena
                 if (at < 0)
                     continue;
                 var l = CellLayouts.All[at];
-                middles[i] = l.Chest;
                 int rot = cells[i].Rot == RoomPick.Any ? 0 : cells[i].Rot & 3;
                 var o = Origin(s, i);
                 whole = CellGen.Merge(whole, CellGen.Shift(CellGen.Turn(l, rot, C, C), o[0], o[1]));
             }
             whole.Walls = Join(whole.Walls);
             whole.Pits = Join(whole.Pits);
-            whole.Chest = 0;
             whole.Sets = new CellSet[0];  // (a whole room is drawn with its cells' base contents)
             whole.ActiveSet = -1;
             return whole;
@@ -110,11 +107,11 @@ namespace Arena
             return list.ToArray();
         }
 
-        /// The whole drawing cut at the cell lines: one cell per slot (named `names[i]`, its middle chest middles[i]), each in its own
+        /// The whole drawing cut at the cell lines: one cell per slot (named `names[i]`), each in its own
         /// 600 frame. A wall, box pit or floor plate is cut where it crosses a seam (a part off the room's cells is dropped); a spot, chest,
         /// enemy, turret, round pit or laser goes to the cell holding it (a laser: its middle), and a shifting wall to the cell holding its
         /// base box's middle (its row made cell-local; it isn't cut, so it may sweep over the seam).
-        public static CellLayout[] Split(PieceShape s, CellLayout whole, int[] middles, IList<string> names)
+        public static CellLayout[] Split(PieceShape s, CellLayout whole, IList<string> names)
         {
             int n = Expansion.PieceShapeCells(s);
             var parts = new CellLayout[n];
@@ -183,7 +180,6 @@ namespace Arena
                 l.Sleepers = sleepers[i].ToArray(); l.Traps = traps[i].ToArray(); l.Loot = loot[i].ToArray(); l.Spawns = spawns[i].ToArray();
                 l.Shifters = shifters[i].ToArray();
                 l.Floors = floors[i].ToArray();
-                l.Chest = middles != null && i < middles.Length ? middles[i] : 0;
                 l.Made = true;
                 l.Seams = SeamsOf(s, i);
                 parts[i] = l;
@@ -193,7 +189,7 @@ namespace Arena
 
         /// The drawing's problems, each ringed where it is in the frame: every cell's own (`CellLayoutEdits.ProblemsAt`, with no door-lane
         /// or doorway rule on a seam, which is open floor), tagged with its slot, and anything off the room's cells.
-        public static List<CellProblem> Problems(PieceShape s, CellLayout whole, int[] middles)
+        public static List<CellProblem> Problems(PieceShape s, CellLayout whole)
         {
             var list = new List<CellProblem>();
             Frame(s, out int fw, out int fh);
@@ -233,7 +229,7 @@ namespace Arena
                     break;
                 }
             }
-            var cells = Split(s, whole, middles, null);
+            var cells = Split(s, whole, null);
             for (int i = 0; i < cells.Length; i++)
             {
                 var o = Origin(s, i);

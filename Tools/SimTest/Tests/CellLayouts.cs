@@ -90,12 +90,12 @@ static partial class Program
             var edit = CellLayoutEdits.Clone(saved);
             edit.SetTraps = new[] { new[] { 3, 450, 225, 450, 375, 1 } };
             edit.Pits = new[] { new[] { 250, 100, 100, 50 } };
-            edit.Chest = (int)ChestKind.Relic + 1;
+            edit.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 300, 300 } };  // (a placed chest in the middle)
             bool fine = CellLayoutEdits.Problems(edit).Count == 0;
             CellLayoutEdits.Set(1, edit);
             string file = CellLayoutEdits.Serialize();
             CellLayoutEdits.Revert(1);
-            bool parsed = CellLayoutEdits.Parse(file) == 1 && CellLayouts.All[1].Pits.Length == 1 && CellLayouts.All[1].Chest == (int)ChestKind.Relic + 1 && CellLayouts.All[1].SetTraps[0][0] == 3;
+            bool parsed = CellLayoutEdits.Parse(file) == 1 && CellLayouts.All[1].Pits.Length == 1 && CellLayouts.All[1].Chests.Length == 1 && CellLayouts.All[1].Chests[0][0] == (int)ChestKind.Relic + 1 && CellLayouts.All[1].SetTraps[0][0] == 3;
             var l1 = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1, Rot = 1 }, 0, 0);
             bool turned = l1.Count == 1 && l1[0].Kind == TrapKind.Laser && l1[0].Pos.DistanceTo(new V2(375, 450)) < 0.01f && l1[0].To.DistanceTo(new V2(225, 450)) < 0.01f
                 && CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = 1, Rot = 1 }).Pits[0][0] == 450;
@@ -121,7 +121,7 @@ static partial class Program
             bool chestFound = chests.Count == 1 && chests[0].Value == (int)ChestKind.Relic + 1 && chests[0].Key.DistanceTo(new V2(lone.X + Expansion.GridCell / 2, lone.Y + Expansion.GridCell / 2)) < 0.01f;
             CellLayouts.ClearForced();
             CellLayoutEdits.Revert(1);
-            bool back = CellLayouts.All[1].Pits.Length == 0 && CellLayouts.All[1].Chest == 0;
+            bool back = CellLayouts.All[1].Pits.Length == 0 && CellLayouts.All[1].Chests.Length == saved.Chests.Length;
             Check(fine && parsed && turned && cycles && flagged == 2 && chestFound && back,
                 "set lasers, pits and a set chest are saved and read back; a laser turns with the cell, goes on and off and hurts along its line; a room over the cell finds its chest ("
                 + fine + parsed + turned + cycles + flagged + chestFound + back + ")");
@@ -453,7 +453,7 @@ static partial class Program
         string edits = "#! header\nVault\t200,200,200,50\t120,120\t100,300,1\t480,490\t1,100,100,50,50,1\t300,300,40\t-1\tThug:300,300,2\t2,150,150\nNope\t1,2,3,4\t\t\t\n";
         string code = LayoutFold.Cells(cell, edits, out rest, folded);
         bool cells = code.Contains("Walls = new[] { W(200, 200, 200, 50) },") && code.Contains("Spike(100, 100, 50, 50, 1)") && code.Contains("C(300, 300, 40)")
-            && code.Contains("Chest = CellLayout.ChestNever") && code.Contains("S(EnemyType.Thug, 300, 300, 2)") && code.Contains("Ch(ChestKind.Gold, 150, 150)")
+            && !code.Contains("Chest = ") && code.Contains("S(EnemyType.Thug, 300, 300, 2)") && code.Contains("Ch(ChestKind.Gold, 150, 150)")
             && code.Contains("Name = \"Hall\",\n                Walls = new int[0][],") && !code.Contains("W(1, 2, 3, 4)")
             && folded.SequenceEqual(new[] { "Vault" }) && rest == "Nope\t1,2,3,4\t\t\t\n"
             // an entry with no loot ends at its own brace, not the next entry's (twice, as a second SAVE does)
