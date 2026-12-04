@@ -90,8 +90,10 @@ namespace Arena
             {
                 var nv = p.Split(':');
                 var v = Items(nv[1])[0];
-                int n = v.Length > 3 && v[3] > 0 ? 4 : 3;  // (a 4th number: asleep, its wake radius)
-                if (nv[0] == SetSpawn.BasicName)
+                int n = v.Length > 4 && v[4] > 0 ? 5 : v.Length > 3 && v[3] > 0 ? 4 : 3;  // (a 4th number: asleep, its wake radius; a 5th: NOTHING %)
+                if (nv[0] == SetSpawn.RandomName)
+                    calls.Add(Call("SRandom", v, n));
+                else if (nv[0] == SetSpawn.BasicName)
                     calls.Add(Call("SBasic", v, n));
                 else if (SetSpawn.TryRole(nv[0], out var role))
                     calls.Add("SRole(FactionRole." + role + ", " + Call("", v, n).Substring(1));  // (a faction role's spot, FactionRoles.cs)
@@ -105,7 +107,10 @@ namespace Arena
         {
             var calls = new List<string>();
             foreach (var v in Items(text))
-                calls.Add("Ch(ChestKind." + Chest(v[0]) + ", " + Call("", new[] { v[1], v[2] }).Substring(1));
+            {
+                var at = v.Length > 3 && v[3] > 0 ? new[] { v[1], v[2], v[3] } : new[] { v[1], v[2] };  // (a 4th number: NOTHING %)
+                calls.Add(v[0] == CellLayout.ChestRandom ? Call("ChRandom", at) : "Ch(ChestKind." + Chest(v[0]) + ", " + Call("", at).Substring(1));
+            }
             return NewArray(calls);
         }
 

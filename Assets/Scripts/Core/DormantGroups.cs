@@ -48,7 +48,9 @@ namespace Arena
                             int n = Math.Max(1, s.Count);
                             for (int k = 0; k < n; k++)
                             {
-                                var e = SpawnEnemyAt(s.Basic ? FactionRoleType(s.Role) : s.Type, CellLayouts.Clear(DormantGroups.Spot(mid, k, n), mid, plans), 0f, 0);
+                                if (!SetSpawnPick(s, roll, out var type))
+                                    continue;  // (NOTHING: this one is left out)
+                                var e = SpawnEnemyAt(type, CellLayouts.Clear(DormantGroups.Spot(mid, k, n), mid, plans), 0f, 0);
                                 e.Dormant = true;
                                 e.Facing = (float)(roll.Float() * MathX.Tau);
                                 if (s.Wake > 0)  // (asleep: only a player within its radius wakes it, TickDormant)
@@ -92,7 +94,9 @@ namespace Arena
                 groups++;
                 for (int k = 0; k < n; k++)
                 {
-                    var e = SpawnEnemyAt(s.Basic ? FactionRoleType(s.Role) : s.Type, DormantGroups.Spot(mid, k, n), 0f, 0);
+                    if (!SetSpawnPick(s, roll, out var type))
+                        continue;  // (NOTHING: this one is left out)
+                    var e = SpawnEnemyAt(type, DormantGroups.Spot(mid, k, n), 0f, 0);
                     e.Dormant = true;
                     e.Facing = (float)(roll.Float() * MathX.Tau);
                     if (reach > 0f)
@@ -105,6 +109,20 @@ namespace Arena
             nextWakeGroup += groups;
             if (groups > 0)
                 DoLog(groups + " placed enemy group(s) in " + where);
+        }
+
+        /// Host: what one enemy of a set spawn becomes as its room is built: its kind, the faction's enemy of its role, or of a random role
+        /// (RANDOM); false when its NOTHING chance leaves it out. Rolls only for RANDOM or NOTHING, so other spawns roll as before.
+        internal bool SetSpawnPick(SetSpawn s, DetRandom roll, out EnemyType type)
+        {
+            type = s.Type;
+            if (s.Nothing > 0 && roll.Int(100) < s.Nothing)
+                return false;
+            if (s.Random)
+                type = FactionRoleType((FactionRole)roll.Int(FactionRoles.Count));
+            else if (s.Basic)
+                type = FactionRoleType(s.Role);
+            return true;
         }
 
         int nextWakeGroup;  // host: the last placed spawn's group number (Enemy.WakeGroup)

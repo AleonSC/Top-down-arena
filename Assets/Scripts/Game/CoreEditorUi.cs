@@ -587,6 +587,7 @@ namespace Arena
                     cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(tc.Next(22f), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
                     int dw = CedStepRow(tc.Next(22f), "ASLEEP", CedWakeName(cedEnemyWake), cedEnemyWake > 0 ? CrtStyle.Gold : CrtStyle.Ink);
                     cedEnemyWake = Mathf.Clamp(cedEnemyWake + CedWakeStep * dw, 0, CedWakeMax);
+                    cedNothing = CedNothingRow(tc.Next(22f), cedNothing);
                     if (dw != 0 || coreEnemySel >= 0)
                         CoreApplyEnemy();
                     Ui.Label(tc.Next(30f), cedEnemyWake > 0 ? "They sleep until a player enters the ring or one is hit." : "Asleep until the core is seen: they wake at once.", 9, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
@@ -737,6 +738,7 @@ namespace Arena
                             cedEnemy = CedEnemyIndexOf(es);
                             cedEnemyCount = es.Count;
                             cedEnemyWake = es.Wake / CoreWakeK;
+                            cedNothing = es.Nothing;
                         }
                         coreGrab = new Vector2(sx, sy);
                         coreOrigPiece = (int[])pieces[hit].Clone();

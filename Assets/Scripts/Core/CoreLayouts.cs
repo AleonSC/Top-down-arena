@@ -79,7 +79,13 @@ namespace Arena
         public const int Enemy = 12, EnemyCode0 = 1000;
 
         /// An enemy piece for a set spawn (its spot, count and wake radius already in the frame's units).
-        public static int[] EnemyPiece(SetSpawn s) => new[] { Enemy, s.X, s.Y, s.Basic ? (int)s.Role : EnemyCode0 + NameCode(s.Type.ToString()), s.Count, s.Wake };
+        /// (`who` = `EnemyRandom`: a random role for each enemy; a 7th number: the NOTHING chance, %, `SetSpawn.Nothing`.)
+        public static int[] EnemyPiece(SetSpawn s)
+        {
+            int who = s.Random ? EnemyRandom : s.Basic ? (int)s.Role : EnemyCode0 + NameCode(s.Type.ToString());
+            return s.Nothing > 0 ? new[] { Enemy, s.X, s.Y, who, s.Count, s.Wake, s.Nothing } : new[] { Enemy, s.X, s.Y, who, s.Count, s.Wake };
+        }
+        public const int EnemyRandom = FactionRoles.Count;
 
         /// An enemy piece as a set spawn (its X, Y and Wake in the frame's units), or false for a short piece or an unknown enemy.
         public static bool EnemyOf(int[] p, out SetSpawn s)
@@ -87,11 +93,12 @@ namespace Arena
             s = default(SetSpawn);
             if (p.Length < 6 || p[0] != Enemy)
                 return false;
+            int nothing = p.Length > 6 ? p[6] : 0;
             if (p[3] < EnemyCode0)
             {
-                if (p[3] < 0 || p[3] >= FactionRoles.Count)
+                if (p[3] < 0 || p[3] > EnemyRandom)
                     return false;
-                s = SetSpawn.RoleAt((FactionRole)p[3], p[1], p[2], Math.Max(1, p[4])).WithWake(p[5]);
+                s = (p[3] == EnemyRandom ? SetSpawn.RandomAt(p[1], p[2], Math.Max(1, p[4])) : SetSpawn.RoleAt((FactionRole)p[3], p[1], p[2], Math.Max(1, p[4]))).WithWake(p[5]).WithNothing(nothing);
                 return true;
             }
             if (byCode == null)
@@ -103,7 +110,7 @@ namespace Arena
             }
             if (!byCode.TryGetValue(p[3] - EnemyCode0, out var type))
                 return false;
-            s = new SetSpawn(type, p[1], p[2], Math.Max(1, p[4])).WithWake(p[5]);
+            s = new SetSpawn(type, p[1], p[2], Math.Max(1, p[4])).WithWake(p[5]).WithNothing(nothing);
             return true;
         }
         static Dictionary<int, EnemyType> byCode;
