@@ -458,12 +458,14 @@ static partial class Program
             && folded.SequenceEqual(new[] { "Vault" }) && rest == "Nope\t1,2,3,4\t\t\t\n"
             // an entry with no loot ends at its own brace, not the next entry's (twice, as a second SAVE does)
             && LayoutFold.Cells(LayoutFold.Cells(cell, "Vault\t\t\t\t\n", out rest, folded), "Vault\t\t\t\t\n", out rest, folded).Contains("Name = \"Hall\"");
-        // COPY CODE: every built-in layout's copied entry is in CellLayouts.cs word for word (what's pasted goes in verbatim)
-        string src = string.Join("\n", File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Split('\n')
-            .Select(ln => { int c = ln.IndexOf("  // ", StringComparison.Ordinal); return c >= 0 ? ln.Substring(0, c) : ln; }));  // (hand notes aside)
-        var notVerbatim = CellLayouts.All.Where(l => !src.Contains(LayoutFold.CopyText(l, false).Split(new[] { '\n' }, 2)[1].TrimEnd('\n', ','))).Select(l => l.Name).ToList();
-        Check(notVerbatim.Count == 0 && LayoutFold.CopyText(CellLayouts.All[0], true).Contains("ROOMS ONLY"),
-            "COPY CODE gives each layout's entry exactly as it stands in CellLayouts.cs (" + notVerbatim.Count + " differ: " + string.Join(", ", notVerbatim.Take(3)) + ")");
+        // COPY CODE: SAVE of every (retired) layout into CellLayouts.cs as it ships (no layouts: Docs/CleanSlate.md) fills the empty list,
+        // and each layout's copied entry is in it word for word (what's pasted goes in verbatim)
+        var savedAll = new List<string>();
+        var asMine = CellLayouts.All.Select(l => { var c = CellLayoutEdits.Clone(l); c.Made = true; return c; }).ToList();  // (cells you made: SAVE adds them)
+        string src = LayoutFold.Cells(File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Replace("\r\n", "\n"), string.Join("\n", asMine.Select(CellLayoutEdits.Line)) + "\n", out string notSaved, savedAll);
+        var notVerbatim = asMine.Where(l => !src.Contains(LayoutFold.CopyText(l, false).Split(new[] { '\n' }, 2)[1].TrimEnd('\n', ','))).Select(l => l.Name).ToList();
+        Check(savedAll.Count == CellLayouts.All.Length && notSaved.Trim().Length == 0 && notVerbatim.Count == 0 && LayoutFold.CopyText(CellLayouts.All[0], true).Contains("ROOMS ONLY"),
+            "SAVE fills the empty CellLayouts.cs with every layout, and COPY CODE gives each entry exactly as SAVE writes it (" + savedAll.Count + " saved, " + notVerbatim.Count + " differ: " + string.Join(", ", notVerbatim.Take(3)) + ")");
         // every layout's own line folds back to an entry the code still finds (so a second SAVE replaces it again)
         string all = "";
         foreach (var l in CellLayouts.All)
@@ -516,12 +518,14 @@ static partial class Program
 
         // The Dec 2 2026 audit's editor fixes.
         // The real CellLayouts.cs and CoreLayouts.cs: every layout's own line folds back byte for byte (hand comments kept).
-        string realCells = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Replace("\r\n", "\n");
+        // (the cells: CellLayouts.cs with every layout saved in, as above; the core: CoreLayouts.cs as it ships, its plans bare)
+        string realCells = src;
         var f1 = new List<string>();
-        bool realRound = LayoutFold.Cells(realCells, string.Join("\n", CellLayouts.All.Select(CellLayoutEdits.Line)), out rest, f1) == realCells && rest == "" && f1.Count == CellLayouts.All.Length;
+        bool realRound = LayoutFold.Cells(realCells, string.Join("\n", asMine.Select(CellLayoutEdits.Line)), out rest, f1) == realCells && rest == "" && f1.Count == CellLayouts.All.Length;
         string realCores = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CoreLayouts.cs")).Replace("\r\n", "\n");
         var f2 = new List<string>();
-        bool coreRound = LayoutFold.Cores(realCores, CoreLayoutEdits.Whole + "\n" + string.Join("\n", CoreLayouts.All.Select(l => CoreLayoutEdits.Line(l.Name, l.Pieces))), out rest, f2) == realCores && rest == "" && f2.Count == CoreLayouts.All.Length;
+        bool coreRound = false;
+        BareSlate(() => coreRound = LayoutFold.Cores(realCores, CoreLayoutEdits.Whole + "\n" + string.Join("\n", CoreLayouts.All.Select(l => CoreLayoutEdits.Line(l.Name, l.Pieces))), out rest, f2) == realCores && rest == "" && f2.Count == CoreLayouts.All.Length);
         Check(realRound && coreRound, "re-saving every unchanged cell layout and core plan leaves the real code files byte for byte the same (" + realRound + "/" + coreRound + ")");
         // A core plan with no pieces writes `new int[0][]` (`new[] { }` doesn't compile), and only its own plan changes.
         string two = "new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new int[0][] },\nnew CoreLayout { Name = \"Other\", Mirror = 1,\n    Pieces = new[] { P(2, 1, 1) } },\n";

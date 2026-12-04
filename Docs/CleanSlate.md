@@ -1,0 +1,41 @@
+# Clean slate: rooms built from the ground up
+
+Status: **step 1 built** (owner Dec 4, 2026; steps 2-6 next). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
+
+## Goal
+
+Retire every hand-made layout, and turn the Cell Editor into a place-exactly-what-you-want tool: no rolled slots, no middle
+chest. The owner then builds every cell, room, hub, core and arena again.
+
+## Decisions (owner Dec 4)
+
+| Question | Decision |
+|---|---|
+| What retires | Cell layouts (22, with their sets), hand-made rooms, hub plans, grid core plans (10) and boss arenas. Kept as text in `Retired/` (outside `Assets/`, so not built). Hubs, hand-made rooms and boss arenas are already empty in the code; the cells and the core plans are what move. |
+| Before you've built any | **Bare open cells**: a piece or mystery room is its outer walls and doors on empty floor; a bare core and bare boss arenas. Your cells join the roll as you make them. |
+| Middle chest | **Gone.** Only chests you place exist: the 30% room chest roll is gone; a Loot card's chest (the card's kind) stands at the first placed chest spot (a Loot set's, else the cell's), and a piece with no chest spot gets none. |
+| Round dots | **Deleted**: sleeper spots, trap slots, wall slots and loot slots, with the code they drive (rolled trap themes and patterns, sleeping groups from sleeper spots, bonus loot stashes, the trapdoor roll, the tier scaling of slots). Enemies, traps and chests come only from the tools you place: ENEMY, SPIKES, SLOW, TRAPDOOR, TURRET, LASER, PIT, CHEST, TRAP ODDS. |
+| TRAP ODDS | A floor square only: its odds are **SPIKES / SLOW / PIT** (the rest empty). Turrets are placed by hand. |
+| UI | Clean up the Cell Editor: text fits every key, no clipped labels, tidy tool grid. |
+
+## Steps
+
+1. **Retire the layouts**: write the 22 cell layouts (`CellLayoutEdits.Line`) and the 10 core plans to `Retired/*.txt`;
+   `CellLayouts.All` starts empty (a bare cell when no layout fits), the core plans keep their ids with no pieces. The tests
+   that leaned on built-in layouts make their own. README / HANDOFF / CODEMAP.
+2. **No middle chest**: drop `CellLayout.Chest` (MIDDLE picker, the "chest in the middle" problem, `CellMiddles` chests), the
+   room chest roll; a Loot card's chest at a placed chest spot or none. Save line and fold keep reading old lines.
+3. **No slots**: drop `Sleepers`, `Traps`, `Loot` (fields, tools, draw, problems, save line, fold, sets) and the systems they
+   drive: rolled traps, dormant groups from slots (a Combat piece plants its ENEMY spots), bonus loot, the trapdoor roll, slot
+   tier scaling. Pit variants (`CellVariants`) go too (they were made for the retired layouts).
+4. **TRAP ODDS: spikes / slow / pit**: the odds square rolls a spike plate, a slow field or a pit (whole squares), never a turret.
+5. **Cell Editor UI cleanup**: text fitting, the tool grid without the slot tools, previews before / after.
+6. **Cell Editor artifact**: the same tools and line format.
+
+## Built
+
+- **Step 1** (Dec 4): `Retired/CellLayouts.txt` (22 lines, CellLayoutEdits format, sets included), `Retired/CoreLayouts.txt` (a CoreLayoutEdits.txt)
+  and `Retired/CoreBlurbs.txt`. `CellLayouts.All` is empty: a cell with no layout in the roll gets none (`CellLayouts.Any`, bare floor);
+  the role picks (dead end, corridor, corner, junction) look their layouts up by name. Core plans keep their ids, no pieces. The Cell
+  Editor opens a blank starter cell when there are none. SimTest loads the retired ones as test data (`RetiredFixtures.cs`);
+  suite `cleanslate` checks the game as it ships.

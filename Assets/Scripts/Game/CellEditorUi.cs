@@ -150,6 +150,13 @@ namespace Arena
         {
             if (cedWholeOn && cedWhole != null)
                 return cedWhole;  // (a whole room being drawn: RoomWholeUi.cs)
+            if (CellLayouts.All.Length == 0)  // (the clean slate, Docs/CleanSlate.md, or your last new cell deleted: a blank one to start from)
+            {
+                int i = CellLayoutEdits.AddNew(CellGen.Empty("Cell"), "Cell");
+                RoomDesigns.NoRoll.Add(CellLayouts.All[i].Name);
+                cedIndex = i;
+                cedNote = "No cells yet: " + CellLayouts.All[i].Name + " is a blank one to start from. SAVE keeps it.";
+            }
             if (cedWork == null)
                 cedWork = new CellLayout[CellLayouts.All.Length];
             if (cedWork.Length != CellLayouts.All.Length)
