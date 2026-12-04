@@ -5,8 +5,8 @@ namespace Arena
 {
     /// One hand-made layout for a single lattice cell (Docs/Mockups/cell-layouts.html): its walls, the slots where sleeping
     /// groups can stand and the slots where room traps can be. Numbers are cell-local, in the design frame (0..600, 50 px squares);
-    /// a built cell is bigger (Expansion.GridCell), so `CellLayouts.ToWorld` scales them in. The chest always stands in the
-    /// cell's middle (`RoomChests.CellMiddles`), so no wall touches it; the four door lanes (the middle of each side) stay open.
+    /// a built cell is bigger (Expansion.GridCell), so `CellLayouts.ToWorld` scales them in. The four door lanes (the middle of each side)
+    /// stay open; chests stand only where they're placed (`Chests`; no middle chest since Dec 4, Docs/CleanSlate.md).
     public sealed class CellLayout
     {
         public string Name;
@@ -22,9 +22,6 @@ namespace Arena
         /// its middle, clockwise for a plus amount); phase (0/1) is a spike plate's or laser's half of the cycle. A layout
         /// with any takes exactly these (`RoomTraps.CellTraps`) instead of rolling its trap slots, and never rolls a variant.
         public int[][] SetTraps = new int[0][];
-        /// The chest set by hand in the Cell Editor (owner Dec 1): 0 rolled as usual, -1 never one, or a `ChestKind` + 1: a room built over
-        /// this cell always holds that chest in the cell's middle (`Game.PlaceSetChests`), in place of its rolled room chest.
-        public int Chest;
         /// Chests set by hand anywhere in the cell (Cell Editor CHEST tool, owner Dec 1): each a `ChestKind` + 1, x, y. A room built over the cell
         /// holds every one where it was put (`Game.PlaceSetChests`, kept off the cell's middle by `Expansion.NodeSpotIn`), in place of its rolled chest.
         public int[][] Chests = new int[0][];
@@ -45,8 +42,6 @@ namespace Arena
         /// A cell cut from a whole room (owner Dec 3, `RoomWhole.Split`): the sides that open onto the room's other cells (1 top, 2 bottom,
         /// 4 left, 8 right). Open floor in its room, so the problem check keeps no door lane or doorway there (`CellLayoutEdits.ProblemsAt`).
         public int Seams;
-
-        public const int ChestNever = -1;
 
         /// A set-trap row that rolls (owner Dec 3): a floor area that each time the room is built becomes a spike plate, a slow field or a
         /// turret by its own odds, or stays empty: { TrapOdds, x, y, w, h, beat, spike %, slow %, turret % } (`RoomTraps.SetTrapsOf`).
@@ -318,7 +313,7 @@ namespace Arena
             Func<int[][], Func<int[], int[]>, int[][]> all = (a, f) => Array.ConvertAll(a ?? new int[0][], x => f(x));
             var m = new CellLayout
             {
-                Name = l.Name, Chest = l.Chest, Sets = Array.ConvertAll(l.Sets ?? new CellSet[0], CellSets.Mirrored), ActiveSet = l.ActiveSet,
+                Name = l.Name, Sets = Array.ConvertAll(l.Sets ?? new CellSet[0], CellSets.Mirrored), ActiveSet = l.ActiveSet,
                 Walls = all(l.Walls, box), Sleepers = all(l.Sleepers, pt), Traps = all(l.Traps, pt), Loot = all(l.Loot, pt),
                 Pits = all(l.Pits, p => p.Length == 3 ? pt(p) : box(p)),
                 Chests = all(l.Chests, c => { var d = (int[])c.Clone(); d[1] = Cell - c[1]; return d; }),

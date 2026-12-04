@@ -1,6 +1,6 @@
 # Clean slate: rooms built from the ground up
 
-Status: **step 1 built** (owner Dec 4, 2026; steps 2-6 next). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
+Status: **steps 1-2 built** (owner Dec 4, 2026; steps 3-6 next). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
 
 ## Goal
 
@@ -39,3 +39,7 @@ chest. The owner then builds every cell, room, hub, core and arena again.
   the role picks (dead end, corridor, corner, junction) look their layouts up by name. Core plans keep their ids, no pieces. The Cell
   Editor opens a blank starter cell when there are none. SimTest loads the retired ones as test data (`RetiredFixtures.cs`);
   suite `cleanslate` checks the game as it ships.
+- **Step 2** (Dec 4): `CellLayout.Chest` and `CellSet.Chest` are gone (the MIDDLE picker, the canvas's middle CHEST box, the two "chest in the
+  middle" problems, the whole room's per-slot middle chests); the 30% room chest roll and the 25% Gadget chest roll are gone.
+  `Game.PlaceSetChests` puts the chests a room's cells place; a Loot card's kind and a tier III mystery room's sure chest take the first
+  placed spot (`PlaceRoomChest`), none without one. An old save line's chest field (and a set's) is read past.

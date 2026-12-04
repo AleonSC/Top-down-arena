@@ -584,15 +584,11 @@ namespace Arena
             {
                 if (tier == MysteryTier.III)
                 {
-                    if (!PlaceSetChests(rooms, "tier III mystery room"))  // (a sure chest, Upgrade or rarer; a layout's set chest takes its place)
-                    {
-                        var crg = new DetRandom(expandSeed * 853 + Expanded.Count * 29 + head.X * 3 + head.Y * 7 + Wave);
-                        PlaceRoomChest(rooms, "tier III mystery room", Mystery.TierThreeChest(crg), crg);
-                    }
+                    var crg = new DetRandom(expandSeed * 853 + Expanded.Count * 29 + head.X * 3 + head.Y * 7 + Wave);
+                    PlaceRoomChest(rooms, "tier III mystery room", Mystery.TierThreeChest(crg));  // (a sure chest, Upgrade or rarer, at the first chest spot its cells place; none: none)
                 }
                 else
-                    RollRoomChest(rooms, "mystery room");  // (owner Nov 20: a mystery room may hold a chest too, but never a vendor's)
-                RollGadgetChest(rooms, "mystery room");
+                    PlaceSetChests(rooms, "mystery room");  // (the chests its cells place, Docs/CleanSlate.md; never a vendor's)
                 if (PlantBonusLoot(rooms) == 0 && tier == MysteryTier.I)
                     PlantBonusLoot(rooms, 1f);  // (tier I: always a stash)
             }

@@ -78,10 +78,9 @@ static partial class Program
             var saved = CellLayoutEdits.Original(1);
             var ed = CellLayoutEdits.Clone(saved);
             ed.SetTraps = new[] { new[] { (int)TrapKind.Laser, 100, 150, 100, 450, 0 } };
-            ed.Chest = (int)ChestKind.Gadget + 1;
-            ed.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 475, 100 } };
+            ed.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 300, 300 }, new[] { (int)ChestKind.Relic + 1, 475, 100 } };
             ed.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), SetSpawn.BasicAt(475, 500, 2), SetSpawn.RoleAt(FactionRole.Lobber, 475, 300, 1) };  // (Basic / Lobber: the faction's enemy of that role as the room is built)
-            ed.Walls = ed.Walls.Concat(new[] { new[] { 200, 200, 200, 50 } }).ToArray();  // (the Vault's wall, 50 px off the middle chest)
+            ed.Walls = ed.Walls.Concat(new[] { new[] { 200, 200, 200, 50 } }).ToArray();  // (the Vault's wall, 50 px off the chest in the middle)
             CellLayoutEdits.Set(1, ed);
             var sleepersBefore = new HashSet<int>(g.Enemies.Keys);
             int nodes = g.Nodes.Count;

@@ -101,7 +101,7 @@ namespace Arena
             };
             Func<int[][], Func<int[], int[]>, int[][]> all = (a, g) => Array.ConvertAll(a ?? new int[0][], x => g(x));
             var m = Empty(l.Name);
-            m.Chest = l.Chest; m.ActiveSet = l.ActiveSet;
+            m.ActiveSet = l.ActiveSet;
             m.Sets = Array.ConvertAll(l.Sets ?? new CellSet[0], st => CellSets.Like(st, Map(CellSets.AsLayout(st), f, flip)));  // (its content sets move with it)
             m.Walls = all(l.Walls, t => box(t, 0));
             m.Sleepers = all(l.Sleepers, pt); m.Traps = all(l.Traps, pt); m.Loot = all(l.Loot, pt);

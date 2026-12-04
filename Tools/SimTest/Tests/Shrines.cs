@@ -4,31 +4,18 @@ using System.Linq;
 using Arena;
 
 // Health shrines and room chests (owner Nov 20, Docs/Nodes.md): the shrine is the only node a cycle places; once claimed each player can use it once for
-// full health plus health past max (Player.OverHp); a placed piece or mystery room may hold a chest whose kind is rolled by rarity; vendor rooms never do.
+// full health plus health past max (Player.OverHp); a placed piece or mystery room holds the chests its cells place; vendor rooms never do.
 static partial class Program
 {
     static void ShrinesTest(float dt)
     {
-        // The room chest roll: about RoomChestChance percent, the better kinds rarer (RoomChestWeights), seeded.
+        // A Loot card's chest kind (RollChestKind): the better kinds rarer (RoomChestWeights), seeded.
         var counts = new int[Expansion.RoomChestWeights.Length];
-        int hits = 0, n = 20000;
         var rng = new DetRandom(5);
-        for (int i = 0; i < n; i++)
-        {
-            var k = Expansion.RollRoomChest(rng);
-            if (!k.HasValue) continue;
-            hits++;
-            counts[(int)k.Value]++;
-        }
-        float rate = hits * 100f / n;
-        Check(Math.Abs(rate - Expansion.RoomChestChance) < 2f, "a new room holds a chest about " + Expansion.RoomChestChance + "% of the time (" + rate.ToString("0.0") + "%)");
+        for (int i = 0; i < 20000; i++)
+            counts[(int)Expansion.RollChestKind(rng)]++;
         Check(counts[(int)ChestKind.Vector] > counts[(int)ChestKind.Piece] && counts[(int)ChestKind.Piece] > counts[(int)ChestKind.Upgrade] && counts[(int)ChestKind.Upgrade] > counts[(int)ChestKind.Relic]
               && counts[(int)ChestKind.Gold] == 0 && counts.Where((c, k) => k != (int)ChestKind.Gold).All(c => c > 0), "every chest kind but the retired Gold one turns up, the better ones rarer (" + string.Join(",", counts) + ")");
-        int gadgetHits = 0;
-        for (int i = 0; i < n; i++)
-            if (Expansion.RollGadgetChest(rng)) gadgetHits++;
-        float gRate = gadgetHits * 100f / n;
-        Check(Math.Abs(gRate - Expansion.GadgetChestChance) < 2f, "a new room holds a Gadget chest besides about " + Expansion.GadgetChestChance + "% of the time (" + gRate.ToString("0.0") + "%)");
         var rolled = new MapNode { X = 5000, Y = 450, Kind = NodeKind.Chest, Rule = (byte)((int)ChestKind.Relic + 1) };
         Check(Expansion.NodeChestKind(7, rolled, true) == ChestKind.Relic && Expansion.NodeChestKind(7, new MapNode { X = 5000, Y = 450, Kind = NodeKind.Chest }, true) == Expansion.NodeChestKind(7, 5000, 450, true),
             "a room's chest keeps its rolled kind; a plain chest node still rolls by tier");
@@ -58,55 +45,40 @@ static partial class Program
             play.Invoke(g, new object[] { me.Id, 0, o.Orient, o.X, o.Y });
             return g.Expanded.Skip(before).ToList();
         };
-        int keep = Expansion.RoomChestChance, keepGadget = Expansion.GadgetChestChance;
-        Expansion.RoomChestChance = 100;
-        Expansion.GadgetChestChance = 0;
+        // Only placed chests (owner Dec 4, Docs/CleanSlate.md): a piece holds the chests its cells' layouts place, where they were put; none in a cell's middle.
+        var keepCells = CellLayouts.All;
         int nodes0 = g.Nodes.Count;
-        var made = place(Expansion.MakePieceCardMods(PieceShape.Domino, PieceMods.Floor.Set(0, (int)PathId.BurningGrounds)), PieceShape.Domino);
-        var chestNode = g.Nodes.Skip(nodes0).FirstOrDefault();
-        Check(made.Count > 0 && g.Nodes.Count == nodes0 + 1 && chestNode.Kind == NodeKind.Chest && chestNode.Rule > 0 && made.Any(r => Expansion.NodeEncloses(r, chestNode))
-              && ((chestNode.X - Expansion.GridX0) % Expansion.GridCell) == Expansion.GridCell / 2,
-            "a placed piece with a modifier holds a rolled chest in the middle of one of its cells");
-        Check(g.Props.Values.Any(p => p.Kind == PropKind.Chest && p.Chest == g.NodeChestKind(chestNode)), "its chest comes out at once, of the rolled kind");
+        CellLayouts.All = new CellLayout[0];
+        CellLayouts.ForgetTurned();
+        place(Expansion.MakePieceCard(PieceShape.Mono), PieceShape.Mono);
+        Check(g.Nodes.Count == nodes0, "a piece whose cells place no chest holds none (nothing is rolled)");
+        place(Expansion.MakePieceCardMods(PieceShape.Mono, PieceMods.Loot.Set(0, (int)ChestKind.Piece + 1)), PieceShape.Mono);
+        Check(g.Nodes.Count == nodes0, "a Loot piece with no chest spot holds none");
+        var chestCell = CellGen.Empty("Chest test");
+        chestCell.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 150, 150 }, new[] { (int)ChestKind.Generic + 1, 450, 450 } };
+        CellLayouts.All = new[] { chestCell };
+        CellLayouts.ForgetTurned();
         int nodes1 = g.Nodes.Count;
+        var made = place(Expansion.MakePieceCardMods(PieceShape.Mono, PieceMods.Floor.Set(0, (int)PathId.BurningGrounds)), PieceShape.Mono);
+        var placedNodes = g.Nodes.Skip(nodes1).ToList();
+        Check(made.Count == 1 && placedNodes.Count == 2 && placedNodes.All(nd => nd.Kind == NodeKind.Chest && Expansion.NodeEncloses(made[0], nd))
+              && placedNodes.Select(nd => nd.Rule).OrderBy(r => r).SequenceEqual(new[] { (byte)((int)ChestKind.Relic + 1), (byte)((int)ChestKind.Generic + 1) }.OrderBy(r => r))
+              && placedNodes.All(nd => ((nd.X - Expansion.GridX0) % Expansion.GridCell) != Expansion.GridCell / 2 || ((nd.Y - Expansion.GridY0) % Expansion.GridCell) != Expansion.GridCell / 2),
+            "a piece holds the chests its cell places, of their kinds, off the middle (" + placedNodes.Count + ")");
+        Check(g.Props.Values.Count(p => p.Kind == PropKind.Chest && p.Chest == ChestKind.Relic) >= 1, "its chests come out at once, of their kinds");
+        int nodes2v = g.Nodes.Count;
         place(PieceCard.Shop, PieceShape.Mono);
         place(PieceCard.Medic, PieceShape.Mono);
-        Check(g.Nodes.Count == nodes1, "a vendor's room (shop, Medic) never holds a chest");
-        Expansion.RoomChestChance = 0;
-        place(Expansion.MakePieceCard(PieceShape.Mono), PieceShape.Mono);
-        Check(g.Nodes.Count == nodes1, "with the roll against it a piece holds none");
+        Check(g.Nodes.Count == nodes2v, "a vendor's room (shop, Medic) never holds a chest");
         var lootCard = Expansion.MakePieceCardMods(PieceShape.Mono, PieceMods.Loot.Set(0, (int)ChestKind.Piece + 1));
         Check(Expansion.PieceCardLoot(lootCard) && Expansion.CardName(lootCard) == "Piece Loot Single" && Expansion.CardPrice(lootCard) == 6 + 8, "a Loot card names its chest kind and costs 8 more");
+        int nodes3 = g.Nodes.Count;
         var lootMade = place(lootCard, PieceShape.Mono);
-        var lootNode = g.Nodes.Skip(nodes1).FirstOrDefault();
-        Check(lootMade.Count == 1 && g.Nodes.Count == nodes1 + 1 && lootNode.Kind == NodeKind.Chest && lootNode.Rule == (int)ChestKind.Piece + 1 && Expansion.NodeEncloses(lootMade[0], lootNode),
-            "a Loot piece holds its chest even with the room roll at 0%");
-        Expansion.RoomChestChance = 100;
-        int nodes1b = g.Nodes.Count;
-        place(Expansion.MakePieceCardMods(PieceShape.Mono, PieceMods.Loot.Set(0, (int)ChestKind.Gold + 1)), PieceShape.Mono);
-        Check(g.Nodes.Count == nodes1b + 1 && g.Nodes.Last().Rule == (int)ChestKind.Gold + 1, "and only that one: a Loot piece skips the random room chest");
-        // A Gadget chest besides (owner Nov 30): rolled apart from the room chest, in a cell of its own; none in a one-cell room that holds a chest.
-        Expansion.GadgetChestChance = 100;
-        int nodes1c = g.Nodes.Count;
-        var both = place(Expansion.MakePieceCard(PieceShape.Domino), PieceShape.Domino);
-        var bothNodes = g.Nodes.Skip(nodes1c).ToList();
-        Check(bothNodes.Count == 2 && bothNodes.Count(nd => nd.Rule == (int)ChestKind.Gadget + 1) >= 1 && bothNodes[0].Pos.DistanceTo(bothNodes[1].Pos) > Expansion.GridCell / 2f
-              && bothNodes.All(nd => both.Any(r => Expansion.NodeEncloses(r, nd))), "a piece holds a room chest and a Gadget chest besides, in different cells");
-        Check(g.Props.Values.Count(p => p.Kind == PropKind.Chest && p.Chest == ChestKind.Gadget) >= 1, "the Gadget chest comes out at once");
-        int nodes1d = g.Nodes.Count;
-        place(Expansion.MakePieceCard(PieceShape.Mono), PieceShape.Mono);
-        Check(g.Nodes.Count == nodes1d + 1, "a one-cell room with a chest has no room for a Gadget chest");
-        Expansion.RoomChestChance = 0;
-        int nodes1e = g.Nodes.Count;
-        place(Expansion.MakePieceCard(PieceShape.Mono), PieceShape.Mono);
-        Check(g.Nodes.Count == nodes1e + 1 && g.Nodes.Last().Rule == (int)ChestKind.Gadget + 1, "a room with no room chest may still hold a Gadget chest");
-        Expansion.GadgetChestChance = 0;
-        int nodes1f = g.Nodes.Count;
-        place(Expansion.MakePieceCard(PieceShape.Mono), PieceShape.Mono);
-        Check(g.Nodes.Count == nodes1f, "with both rolls against it a piece holds none");
-        nodes1 = g.Nodes.Count;
-        Expansion.RoomChestChance = keep;
-        Expansion.GadgetChestChance = keepGadget;
+        var lootNodes = g.Nodes.Skip(nodes3).ToList();
+        Check(lootMade.Count == 1 && lootNodes.Count == 2 && lootNodes[0].Rule == (int)ChestKind.Piece + 1 && lootNodes[1].Rule == (int)ChestKind.Generic + 1 && lootNodes.All(nd => Expansion.NodeEncloses(lootMade[0], nd)),
+            "a Loot piece's chest takes the first placed spot, the other spot keeps its kind");
+        CellLayouts.All = keepCells;
+        CellLayouts.ForgetTurned();
         Run(s, dt, 0.5f, () => cg.Nodes.Count == g.Nodes.Count, noPicks);
         Check(cg.Nodes.SequenceEqual(g.Nodes), "the client gets the room chests");
 

@@ -269,9 +269,8 @@ namespace Arena
                 PieceMods.OnPlaced(this, made, mods);
                 if (PieceMods.Combat.Get(mods) == 0)
                     PlantDormantGroups(made, false, null, 0, false, DormantGroups.PlainChance);  // (a plain piece holds a few sleepers too; owner Nov 20)
-                if (PieceMods.Loot.Get(mods) == 0)  // (a Loot piece's chest is guaranteed, not rolled)
-                    RollRoomChest(made, "piece");  // (owner Nov 20: a shape piece may hold a chest, modifiers or not; RoomChests.cs)
-                RollGadgetChest(made, "piece");  // (owner Nov 30: and a Gadget chest besides, Loot piece or not)
+                if (PieceMods.Loot.Get(mods) == 0)  // (a Loot piece's chests come with its card's kind: PieceMods.cs)
+                    PlaceSetChests(made, "piece");  // (the chests its cells place; RoomChests.cs, Docs/CleanSlate.md)
                 PlantBonusLoot(made);  // (BonusLoot.cs: and a stash or two at its layout's loot slots)
                 PlantCamera(made);     // (SecurityCamera.cs: and now and then a camera in a corner)
             }  // (the room went out unseen in BuildNow's list: RoomFog.cs)

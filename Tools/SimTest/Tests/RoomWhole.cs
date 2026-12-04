@@ -28,34 +28,34 @@ static partial class Program
             whole.Loot = new[] { new[] { 100, 100 }, new[] { 1100, 100 } };
             whole.Spawns = new[] { new SetSpawn(EnemyType.Grunt, 800, 200, 2) };
             whole.Chests = new[] { new[] { 2, 1000, 450 } };
-            var cells = RoomWhole.Split(PieceShape.Domino, whole, new[] { 0, CellLayout.ChestNever }, new[] { "Whole test A", "Whole test B" });
+            var cells = RoomWhole.Split(PieceShape.Domino, whole, new[] { "Whole test A", "Whole test B" });
             Check(cells.Length == 2 && cells[0].Walls.Any(w => w.SequenceEqual(new[] { 500, 100, 100, 50 })) && cells[1].Walls.Any(w => w.SequenceEqual(new[] { 0, 100, 100, 50 }))
                 && cells[0].Walls.Length == 2 && cells[1].Walls.Length == 1, "a wall across the seam is cut into each cell's half; the rest stay whole");
             Check(cells[0].Pits.Length == 1 && cells[1].Pits.Length == 1 && cells[1].Pits[0].SequenceEqual(new[] { 0, 450, 50, 50 }), "a box pit across the seam is cut too");
             Check(cells[1].Sleepers.Length == 1 && cells[1].Sleepers[0].SequenceEqual(new[] { 300, 300 }) && cells[1].Spawns.Length == 1 && cells[1].Spawns[0].X == 200
                 && cells[1].Chests.Length == 1 && cells[1].Chests[0][1] == 400 && cells[0].Spawns.Length == 0, "spots, enemies and chests go to the cell holding them, in its own frame");
-            Check(cells[0].Made && cells[1].Made && cells[1].Chest == CellLayout.ChestNever && cells[1].Name == "Whole test B", "the cut cells are yours, named, with their own middle chest");
+            Check(cells[0].Made && cells[1].Made && cells[1].Name == "Whole test B", "the cut cells are yours and named");
 
             // Compose: the cells put back together give the drawing again, the seam's halves one wall
             int ia = CellLayouts.Add(cells[0]), ib = CellLayouts.Add(cells[1]);
-            var back = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[1].Name, 1, 0) }, out int[] mids);
+            var back = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[1].Name, 1, 0) });
             Check(back.Walls.Length == 2 && back.Walls.Any(w => w.SequenceEqual(new[] { 500, 100, 200, 50 })) && back.Pits.Length == 1 && back.Pits[0].SequenceEqual(new[] { 550, 450, 100, 50 }),
                 "putting the cells back joins the halves cut at the seam into one wall and one pit");
-            Check(mids[1] == CellLayout.ChestNever && back.Sleepers.Any(s => s.SequenceEqual(new[] { 900, 300 })) && back.Spawns[0].X == 800,
-                "the cells' spots, enemies and middle chests come back where they were drawn");
-            var again = RoomWhole.Split(PieceShape.Domino, back, mids, new[] { cells[0].Name, cells[1].Name });
+            Check(back.Sleepers.Any(s => s.SequenceEqual(new[] { 900, 300 })) && back.Spawns[0].X == 800,
+                "the cells' spots and enemies come back where they were drawn");
+            var again = RoomWhole.Split(PieceShape.Domino, back, new[] { cells[0].Name, cells[1].Name });
             Check(CellLayoutEdits.Line(again[0]) == CellLayoutEdits.Line(cells[0]) && CellLayoutEdits.Line(again[1]) == CellLayoutEdits.Line(cells[1]), "cut, put back and cut again gives the same cells");
 
             // A turned pick composes turned: slot B at a quarter turn
-            var turned = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[0].Name, 1, 1) }, out _);
+            var turned = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[0].Name, 1, 1) });
             Check(turned.Walls.Any(w => w.SequenceEqual(new[] { 600 + 600 - 100 - 50, 500, 50, 100 })), "a slot's turn turns its cell in the drawing ((x, y) to (600 - y, x))");
 
             // Problems: the seam is open floor (no door-lane rule there), off the room is flagged, and a laser can't cross
             var lane = RoomWhole.Blank();
             lane.Walls = new[] { new[] { 550, 250, 100, 100 } };  // (across the Domino's seam, in both cells' door lane)
-            Check(!RoomWhole.Problems(PieceShape.Domino, lane, new int[2]).Any(p => p.Text.Contains("door lane") || p.Text.Contains("doorway")),
+            Check(!RoomWhole.Problems(PieceShape.Domino, lane).Any(p => p.Text.Contains("door lane") || p.Text.Contains("doorway")),
                 "a wall on the seam isn't in a door lane: the seam is open, no door");
-            var laneCell = RoomWhole.Split(PieceShape.Domino, lane, new int[2], new[] { "Lane A", "Lane B" })[0];
+            var laneCell = RoomWhole.Split(PieceShape.Domino, lane, new[] { "Lane A", "Lane B" })[0];
             Check(laneCell.Seams == 8 && !CellLayoutEdits.ProblemsAt(laneCell).Any(p => p.Text.Contains("door lane")) && CellLayoutEdits.ProblemsAt(laneCell, 0).Any(p => p.Text.Contains("door lane")),
                 "a cut cell knows its seam side (no door lane there), and the same walls on a door side are still a problem");
             var readBack = CellLayoutEdits.FromFields(CellLayoutEdits.Line(laneCell).Split('\t'), 0);
@@ -64,12 +64,12 @@ static partial class Program
             var plate = RoomWhole.Blank();
             plate.Walls = new[] { new[] { 100, 100, 50, 50 }, new[] { 1000, 100, 50, 50 } };
             plate.SetTraps = new[] { new[] { (int)TrapKind.Spike, 500, 100, 200, 100, 0 } };  // (a spike plate across the seam)
-            Check(!RoomWhole.Problems(PieceShape.Domino, plate, new int[2]).Any(p => p.Text.Contains("set trap")),
+            Check(!RoomWhole.Problems(PieceShape.Domino, plate).Any(p => p.Text.Contains("set trap")),
                 "a floor plate across the seam is cut into two plates with no problem (no wall or edge rule on the seam)");
             var off = RoomWhole.Blank();
             off.Walls = new[] { new[] { 800, 100, 100, 50 } };  // (the L's empty top right)
             off.SetTraps = new[] { new[] { (int)TrapKind.Laser, 400, 1300, 800, 1300, 0 } };
-            var offProblems = RoomWhole.Problems(PieceShape.TetL, off, new int[4]);
+            var offProblems = RoomWhole.Problems(PieceShape.TetL, off);
             Check(offProblems.Any(p => p.Text.Contains("off the room")) && offProblems.Any(p => p.Text.Contains("crosses a seam")),
                 "a wall off the shape's cells and a laser across a seam are problems");
             Check(offProblems.Any(p => p.Text.StartsWith("A: ")) && offProblems.Any(p => p.Text.StartsWith("D: ")), "each cell's own problems carry its slot");

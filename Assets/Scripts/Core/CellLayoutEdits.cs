@@ -70,7 +70,6 @@ namespace Arena
             Loot = CopyOf(l.Loot),
             Pits = CopyOf(l.Pits),
             SetTraps = CopyOf(l.SetTraps ?? new int[0][]),
-            Chest = l.Chest,
             Spawns = (SetSpawn[])(l.Spawns ?? new SetSpawn[0]).Clone(),
             Chests = CopyOf(l.Chests ?? new int[0][]),
             Sets = Array.ConvertAll(l.Sets ?? new CellSet[0], CellSets.Clone),
@@ -155,8 +154,6 @@ namespace Arena
                         return true;
                 return false;
             };
-            if (Hit(300, 300, 40))
-                Add("a wall touches the chest in the middle", 300, 300, 50);
             var lanes = new[] { new[] { 300, 0 }, new[] { 300, 600 }, new[] { 0, 300 }, new[] { 600, 300 } };
             Func<int, bool> Open = i => (seams & (1 << i)) == 0;  // (lane i: top, bottom, left, right)
             for (int li = 0; li < 4; li++)
@@ -203,9 +200,7 @@ namespace Arena
             {
                 Func<float, float, float, bool> InPit = (x, y, pad) => CellLayouts.InPit(p, x, y, pad);
                 float px = p.Length == 3 ? p[0] : p[0] + p[2] * 0.5f, py = p.Length == 3 ? p[1] : p[1] + p[3] * 0.5f, pr = (p.Length == 3 ? p[2] : Math.Max(p[2], p[3]) * 0.5f) + 8f;
-                if (InPit(300, 300, 40))
-                    Add("a pit is under the chest in the middle", px, py, pr);
-                else if ((Open(0) && InPit(300, 0, 50)) || (Open(1) && InPit(300, 600, 50)) || (Open(2) && InPit(0, 300, 50)) || (Open(3) && InPit(600, 300, 50)))
+                if ((Open(0) && InPit(300, 0, 50)) || (Open(1) && InPit(300, 600, 50)) || (Open(2) && InPit(0, 300, 50)) || (Open(3) && InPit(600, 300, 50)))
                     Add("a pit blocks a door lane (the middle of a side)", px, py, pr);
                 else if (Array.Exists(l.Sleepers, s => InPit(s[0], s[1], 24)) || Array.Exists(l.Loot, s => InPit(s[0], s[1], 20)) || Array.Exists(l.Traps, s => InPit(s[0], s[1], 10)))
                     Add("a sleeper, loot or trap spot is in a pit", px, py, pr);
@@ -310,12 +305,12 @@ namespace Arena
         }
 
         /// One layout as a line: name, then walls, sleepers, traps and loot (`x,y,w,h;...`), tab separated; then, as far as any is set,
-        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), its chest (`CellLayout.Chest`), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`), moving floors (`CellLayout.Floors`) and content sets (`CellLayout.Sets`: `JoinSets`).
+        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), an empty field (the retired middle chest: read past), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`), moving floors (`CellLayout.Floors`) and content sets (`CellLayout.Sets`: `JoinSets`).
         public static string Line(CellLayout l)
         {
             l = CellSets.Canonical(l);
             string s = l.Name + "\t" + Join(l.Walls) + "\t" + Join(l.Sleepers) + "\t" + Join(l.Traps) + "\t" + Join(l.Loot);
-            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), l.Chest != 0 ? l.Chest.ToString() : "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]) };
+            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]) };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
                 last--;
@@ -360,7 +355,7 @@ namespace Arena
             Name = f[at], Walls = Split(f[at + 1], 4), Sleepers = Split(f[at + 2], 2), Traps = Split(f[at + 3], 3), Loot = Split(f[at + 4], 2),
             SetTraps = f.Length > at + 5 ? Split(f[at + 5], 6, 8, 9) : new int[0][],
             Pits = f.Length > at + 6 ? Array.ConvertAll(Split(f[at + 6], 3, 4), CellLayouts.SquarePit) : new int[0][],  // (an old round pit loads square)
-            Chest = f.Length > at + 7 && f[at + 7].Length > 0 ? int.Parse(f[at + 7], System.Globalization.CultureInfo.InvariantCulture) : 0,
+            // (f[at + 7], the old middle chest, is read past)
             Spawns = f.Length > at + 8 ? SplitSpawns(f[at + 8]) : new SetSpawn[0],
             Chests = f.Length > at + 9 ? Split(f[at + 9], 3) : new int[0][],
             Made = f.Length > at + 11 && f[at + 11] == "1",
@@ -397,7 +392,7 @@ namespace Arena
             return l;
         }
 
-        /// Content sets as `Tag/weight/sleepers/traps/loot/set traps/chest/enemies/chests|...` (each part as the layout's own fields).
+        /// Content sets as `Tag/weight/sleepers/traps/loot/set traps/(empty: the retired chest)/enemies/chests|...` (each part as the layout's own fields).
         internal static string JoinSets(CellSet[] a)
         {
             var parts = new string[a.Length];
@@ -405,7 +400,7 @@ namespace Arena
             {
                 var t = a[i];
                 parts[i] = CellSets.TagText(t.Tag) + "/" + t.Weight + "/" + Join(t.Sleepers) + "/" + Join(t.Traps) + "/" + Join(t.Loot) + "/" + Join(t.SetTraps ?? new int[0][])
-                    + "/" + (t.Chest != 0 ? t.Chest.ToString() : "") + "/" + JoinSpawns(t.Spawns ?? new SetSpawn[0]) + "/" + Join(t.Chests ?? new int[0][]);
+                    + "//" + JoinSpawns(t.Spawns ?? new SetSpawn[0]) + "/" + Join(t.Chests ?? new int[0][]);
             }
             return string.Join("|", parts);
         }
@@ -427,7 +422,6 @@ namespace Arena
                 {
                     Tag = tag, Weight = int.Parse(f[1], System.Globalization.CultureInfo.InvariantCulture),
                     Sleepers = Split(f[2], 2), Traps = Split(f[3], 3), Loot = Split(f[4], 2), SetTraps = Split(f[5], 6, 8, 9),
-                    Chest = f[6].Length > 0 ? int.Parse(f[6], System.Globalization.CultureInfo.InvariantCulture) : 0,
                     Spawns = SplitSpawns(f[7]), Chests = Split(f[8], 3),
                 });
             }

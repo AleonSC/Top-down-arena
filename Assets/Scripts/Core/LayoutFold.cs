@@ -83,8 +83,6 @@ namespace Arena
 
         static string Field(string[] f, int i) => f.Length > i ? f[i] : "";
 
-        static string ChestCode(int c) => c < 0 ? "CellLayout.ChestNever" : "(int)ChestKind." + Chest(c) + " + 1";
-
         static string SpawnsCode(string text)
         {
             var calls = new List<string>();
@@ -124,7 +122,6 @@ namespace Arena
                 if (f[3].Length > 0) b.Append(", Traps = ").Append(Points(f[3], "T"));
                 if (f[4].Length > 0) b.Append(", Loot = ").Append(Points(f[4], "P"));
                 if (f[5].Length > 0) b.Append(",\n                    SetTraps = ").Append(SetTraps(f[5]));
-                if (f[6].Length > 0 && f[6] != "0") b.Append(", Chest = ").Append(ChestCode(int.Parse(f[6], CultureInfo.InvariantCulture)));
                 if (f[7].Length > 0) b.Append(",\n                    Spawns = ").Append(SpawnsCode(f[7]));
                 if (f[8].Length > 0) b.Append(", Chests = ").Append(ChestsCode(f[8]));
                 sets.Add(b.Append(" }").ToString());
@@ -147,8 +144,6 @@ namespace Arena
                     calls.Add(Call(v.Length == 3 ? "C" : "W", v));
                 more.Append(",\n                Pits = ").Append(NewArray(calls));
             }
-            if (Field(f, 7).Length > 0 && int.Parse(f[7], CultureInfo.InvariantCulture) != 0)
-                more.Append(",\n                Chest = ").Append(ChestCode(int.Parse(f[7], CultureInfo.InvariantCulture)));
             if (Field(f, 8).Length > 0)
                 more.Append(",\n                Spawns = ").Append(SpawnsCode(f[8]));
             if (Field(f, 9).Length > 0)

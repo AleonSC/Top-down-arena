@@ -257,14 +257,14 @@ static partial class Program
             var spinner = new[] { 250, 350, 100, 40, 1, 1000, 1000, 1, 0, 0, 0, 90, (int)ShiftShape.Diamond, 80, 80 };
             var whole = RoomWhole.Blank();
             whole.Shifters = new[] { (int[])slider.Clone(), (int[])spinner.Clone() };
-            var cells = RoomWhole.Split(PieceShape.Domino, whole, new int[2], new[] { "Shift whole A", "Shift whole B" });
+            var cells = RoomWhole.Split(PieceShape.Domino, whole, new[] { "Shift whole A", "Shift whole B" });
             var localSlider = (int[])slider.Clone();
             localSlider[0] -= 600;
             Check(cells[0].Shifters.Length == 1 && cells[0].Shifters[0].SequenceEqual(spinner) && cells[1].Shifters.Length == 1 && cells[1].Shifters[0].SequenceEqual(localSlider),
                 "whole rooms: SAVE TO ROOM puts each shifting wall in the cell holding its base box's middle, its row made cell-local (x " + cells[1].Shifters[0][0] + ")");
             CellLayouts.Add(cells[0]); CellLayouts.Add(cells[1]);
-            var back = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[1].Name, 1, 0) }, out int[] mids);
-            var turned = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[1].Name, 1, 1) }, out _);
+            var back = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[1].Name, 1, 0) });
+            var turned = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[1].Name, 1, 1) });
             var wantTurned = ShiftingWalls.Turned(localSlider, 1, 600);
             wantTurned[0] += 600;
             Check(back.Shifters.Length == 2 && back.Shifters.Any(r => r.SequenceEqual(slider)) && back.Shifters.Any(r => r.SequenceEqual(spinner))
@@ -272,7 +272,7 @@ static partial class Program
                 "whole rooms: opening the set brings its cells' shifting walls back onto the canvas where they were drawn (a turned slot's turned)");
             var off = RoomWhole.Blank();
             off.Shifters = new[] { new[] { -100, -100, 50, 50, 0, 1000, 1000, 1, 0, 0, 0, 0 } };
-            Check(RoomWhole.Problems(PieceShape.Domino, off, new int[2]).Any(p => p.Text.Contains("shifting wall")), "whole rooms: a shifting wall off the room's cells is flagged");
+            Check(RoomWhole.Problems(PieceShape.Domino, off).Any(p => p.Text.Contains("shifting wall")), "whole rooms: a shifting wall off the room's cells is flagged");
         }
         finally
         {
