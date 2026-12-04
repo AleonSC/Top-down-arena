@@ -55,6 +55,77 @@ namespace Arena
         }
     }
 
+    /// A moving floor as a row (`CellLayout.Floors`): its kind (a `FloorKind`), then a shifting wall's row for its shape and motion
+    /// (`ShiftingWalls`: x, y, w, h, shape, move, pause, ease, offset, slide dir + distance, spin, MORPH stops), so it turns, mirrors,
+    /// maps, saves and edits as one.
+    public static class FloorRows
+    {
+        public const int Kind = 0, At = 1;
+
+        /// The shifting wall row inside (a copy).
+        public static int[] Motion(int[] row)
+        {
+            var m = new int[Math.Max(0, row.Length - At)];
+            Array.Copy(row, At, m, 0, m.Length);
+            return m;
+        }
+
+        /// A floor row from a kind and a shifting wall row.
+        public static int[] Join(int kind, int[] motion)
+        {
+            var r = new int[motion.Length + At];
+            r[Kind] = kind;
+            Array.Copy(motion, 0, r, At, motion.Length);
+            return r;
+        }
+
+        /// A new still PLATFORM over the box x, y, w, h.
+        public static int[] Row(int x, int y, int w, int h, FloorKind kind = FloorKind.Platform) => Join((int)kind, ShiftingWalls.Row(x, y, w, h));
+
+        public static FloorKind KindOf(int[] row) => (FloorKind)Math.Min(2, Math.Max(0, row[Kind]));
+
+        public static bool RowOk(int[] row) => row != null && row.Length > At && ShiftingWalls.RowOk(Motion(row));
+
+        public static int[] Turned(int[] row, int k, int size) => Join(row[Kind], ShiftingWalls.Turned(Motion(row), k, size));
+        public static int[] Mirrored(int[] row, int size) => Join(row[Kind], ShiftingWalls.Mirrored(Motion(row), size));
+
+        /// As `ShiftingWalls.MapRow`, the box (already mapped) after the kind.
+        public static int[] MapRow(int[] boxed, Func<int, int, int[]> f, bool flip) => Join(boxed[Kind], ShiftingWalls.MapRow(Motion(boxed), f, flip));
+
+        public static MovingFloor Of(int[] row, Func<float, float, V2> toWorld, float scale) => new MovingFloor(KindOf(row), ShiftingWalls.Of(Motion(row), toWorld, scale));
+
+        /// The world's moving floors (built with the world: `Expansion.Build`): every grid cell's rows, turned and mirrored with the cell.
+        public static void AddCell(List<MovingFloor> to, ExpansionRoom r, Dictionary<long, CellLayouts.CellPlan> plans)
+        {
+            foreach (var o in CellLayouts.CellOrigins(r))
+            {
+                CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
+                if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
+                    continue;
+                var t = CellLayouts.TurnedOf(plan);
+                if (t.Floors == null)
+                    continue;
+                foreach (var row in t.Floors)
+                    if (RowOk(row))
+                        to.Add(Of(row, (x, y) => CellLayouts.ToWorld(o, x, y), CellLayouts.Scale));
+            }
+        }
+
+        /// What's wrong with a cell's floor (null: fine): not over a pit, or (moving) out of the cell.
+        public static string Problem(int[] row, CellLayout l)
+        {
+            var m = Motion(row);
+            float x = m[0] + m[2] * 0.5f, y = m[1] + m[3] * 0.5f;
+            if (!Array.Exists(l.Pits ?? new int[0][], p => CellLayouts.InPit(p, x, y, 0)))
+                return "is not over a pit";
+            foreach (var q in ShiftingWalls.Sweep(ShiftingWalls.InFrame(m)))
+                foreach (var c in q)
+                    if (c.X < -1f || c.Y < -1f || c.X > CellLayouts.Cell + 1f || c.Y > CellLayouts.Cell + 1f)
+                        return "moves out of the cell";
+            return null;
+        }
+    }
+
     public sealed partial class World
     {
         public MovingFloor[] Floors = new MovingFloor[0];  // moving floors over the pits (MovingFloors.cs)

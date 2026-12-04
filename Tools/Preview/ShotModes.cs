@@ -777,6 +777,20 @@ static partial class Shot {
         typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
         ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "2.6", System.Globalization.CultureInfo.InvariantCulture);
       }
+      if (Environment.GetEnvironmentVariable("CEDFLOOR") != null)  // moving floors on the layout (CEDFLOOR=1, Docs/MovingFloors.md): two pits, a sliding PLATFORM, a sliding RETRACTING floor and a CRUMBLING one; CEDSEL=Floor CEDSELIDX=n selects one; CEDTOOL... the PIT tool's DRAW row: CEDFLOORDRAW=1
+      {
+        var lay = CellLayoutEdits.Clone(CellLayouts.All[ci]);
+        lay.Walls = new int[0][]; lay.Shifters = new int[0][]; lay.Sleepers = new[] { new[] { 300, 100 }, new[] { 300, 500 } }; lay.Traps = new int[0][]; lay.Loot = new int[0][];
+        lay.Pits = new[] { new[] { 100, 100, 150, 400 }, new[] { 350, 100, 150, 400 } };
+        lay.Floors = new[] {
+          FloorRows.Join((int)FloorKind.Platform, new[] { 125, 275, 100, 50, 0, 1200, 1000, (int)ShiftEase.Smooth, 0, 2, 125, 0 }),
+          FloorRows.Join((int)FloorKind.Retracting, new[] { 375, 375, 100, 100, 0, 1000, 1400, (int)ShiftEase.Snap, 0, 2, 50, 0 }),
+          FloorRows.Join((int)FloorKind.Crumbling, new[] { 375, 125, 100, 75, (int)ShiftShape.Octagon, 1000, 1000, (int)ShiftEase.Smooth, 0, 0, 0, 0 }) };
+        var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
+        typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
+        ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "1.6", System.Globalization.CultureInfo.InvariantCulture);
+        if (Environment.GetEnvironmentVariable("CEDFLOORDRAW") != null) typeof(ArenaApp).GetField("cedFloorDraw", f2).SetValue(app, true);
+      }
       if (Environment.GetEnvironmentVariable("CEDENEMY") != null) typeof(ArenaApp).GetField("cedEnemy", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDENEMY")));  // the ENEMY tool's kind (0-7: the faction roles)
       if (Environment.GetEnvironmentVariable("CEDROLES") == "1")  // a faction spawn of every role on the layout (FactionRoles.cs), plus one set kind
       {

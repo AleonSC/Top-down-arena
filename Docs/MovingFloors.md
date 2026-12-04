@@ -1,6 +1,6 @@
 # Moving floors
 
-Status: **steps 1-3 of 4 built** (Dec 4, 2026; owner picked the scope the same day). Code: `Core/MovingFloors.cs`, hooks in
+Status: **steps 1-4 built; boss arena floors still to do** (step 5) (Dec 4, 2026; owner picked the scope the same day). Code: `Core/MovingFloors.cs`, hooks in
 `Core/Pits.cs`; suite `movingfloors`. A floor's pose comes from `Game.TrapClock`, like a shifting wall's; only a crumble is sent
 (`Msg.FloorCrumble`, protocol 607).
 
@@ -33,5 +33,12 @@ Status: **steps 1-3 of 4 built** (Dec 4, 2026; owner picked the scope the same d
    hologram laid flat with drifting scanlines and a cyan rim, its shadow on the pit's bottom (parallax), the GHOST of the next pose;
    RETRACTING a red dashed edge; CRUMBLING cracks, a shake that grows, a sink away down the shaft, then a faint outline until it's back.
    Preview `FLOORCELL=1 [FLOORAT=<s>] ZOOM=1.6 EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`.
-4. **Editors**: a FLOOR tool in the Cell Editor (and boss arenas, Hunt Hub) with KIND PLATFORM / RETRACTING / CRUMBLING and the
-   shifting walls' motion panel; floors saved with the cell, turned and mirrored with it; boss arena floors (`ActiveFloors`).
+4. **Cell Editor** (built): `CellLayout.Floors`, each a kind then a shifting wall's row (`FloorRows`); the PIT tool's DRAW PIT /
+   MOVING FLOOR; a selected floor's inspector: SPOT, KIND (PLATFORM / RETRACTING / CRUMBLING) and the shifting walls' motion panel;
+   on the canvas dashed in its kind's colour, playing its motion, dragged or its slide handle dragged; right click removes it. Saved as
+   the CellLayoutEdits.txt line's 15th field and COPY CODE (`Floor(...)`), turned and mirrored with the cell, carried by pick / turn /
+   flip / paste / stamps and whole rooms (SAVE TO ROOM cuts each into the cell holding its middle); built into `World.Floors`
+   (`FloorRows.AddCell`). Problems: not over a pit, or moving out of the cell. Preview `CELLED=0 CEDFLOOR=1 [CEDSEL=Floor CEDSELIDX=0]
+   shot.sh x celled`.
+5. **Boss arenas** (to do): a core piece kind for floors in the Boss Arenas and Grid Core tabs, `ActiveFloors` for a boss arena.
+   The hub's floor plans have no pits, so no floors there.

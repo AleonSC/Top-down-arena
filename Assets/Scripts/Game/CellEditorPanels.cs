@@ -11,7 +11,7 @@ namespace Arena
     public partial class ArenaApp
     {
         /// What is selected on the canvas (`cedSelKind`, its index `cedSelIdx`).
-        enum CedThing { None, Wall, Sleeper, Trap, Loot, SetTrap, Pit, Chest, Spawn, Shifter }
+        enum CedThing { None, Wall, Sleeper, Trap, Loot, SetTrap, Pit, Chest, Spawn, Shifter, Floor }
 
         /// The layers the chips over the canvas show or hide (a hidden layer is neither drawn nor clicked).
         enum CedLayer { Walls, Slots, Traps, Pits, Chests, Enemies, Lanes }
@@ -24,6 +24,9 @@ namespace Arena
         bool cedShiftDraw;                          // the WALL tool draws shifting walls (`CellLayout.Shifters`, ShiftWallPanel.cs)
         int cedShiftMove = -1;                      // a shifting wall being dragged (its index), grabbed at cedSetGrab from cedSetOrig
         bool cedShiftHandle;                        // ...or its slide's end handle
+        bool cedShiftFloor;                         // ...a moving floor's (`CellLayout.Floors`), not a shifting wall's
+        bool cedFloorDraw;                          // the PIT tool draws moving floors (`CellLayout.Floors`, Docs/MovingFloors.md)
+        static readonly string[] CedFloorKindNames = { "PLATFORM", "RETRACTING", "CRUMBLING" };
         bool cedMirrorX, cedMirrorY;                // new things are also placed mirrored left-right / top-bottom
         readonly List<CellLayout> cedRedo = new List<CellLayout>();
         string cedSearch = "";
@@ -71,7 +74,7 @@ namespace Arena
         void CedResetDrag()
         {
             cedDragging = false; cedMoveSet = -1; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
-            cedLasering = false; cedObjMove = -1; cedShiftMove = -1; cedShiftHandle = false;
+            cedLasering = false; cedObjMove = -1; cedShiftMove = -1; cedShiftHandle = false; cedShiftFloor = false;
             cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false;  // (CellEditorSpeed.cs)
             cedSelKind = CedThing.None; cedSelIdx = -1;
             cedNumId = "";
@@ -90,7 +93,7 @@ namespace Arena
         /// The array a selection kind lives in (Spawns aside: they are structs).
         static int[][] CedArray(CellLayout l, CedThing k) => k == CedThing.Wall ? l.Walls : k == CedThing.Sleeper ? l.Sleepers : k == CedThing.Trap ? l.Traps
             : k == CedThing.Loot ? l.Loot : k == CedThing.SetTrap ? l.SetTraps : k == CedThing.Pit ? l.Pits : k == CedThing.Chest ? l.Chests
-            : k == CedThing.Shifter ? (l.Shifters ?? (l.Shifters = new int[0][])) : null;
+            : k == CedThing.Shifter ? (l.Shifters ?? (l.Shifters = new int[0][])) : k == CedThing.Floor ? (l.Floors ?? (l.Floors = new int[0][])) : null;
 
         static void CedSetArray(CellLayout l, CedThing k, int[][] a)
         {
@@ -104,6 +107,7 @@ namespace Arena
                 case CedThing.Pit: l.Pits = a; break;
                 case CedThing.Chest: l.Chests = a; break;
                 case CedThing.Shifter: l.Shifters = a; break;
+                case CedThing.Floor: l.Floors = a; break;
             }
         }
 
@@ -547,6 +551,7 @@ namespace Arena
             {
                 case CedThing.Wall: return "WALL";
                 case CedThing.Shifter: return "SHIFTING WALL";
+                case CedThing.Floor: return "MOVING FLOOR";
                 case CedThing.Sleeper: return "SLEEPER SPOT";
                 case CedThing.Trap: return l.Traps[i][2] == 1 ? "WALL SLOT" : "TRAP SLOT";
                 case CedThing.Loot: return "LOOT SPOT";
@@ -597,6 +602,11 @@ namespace Arena
                     cedThin = CedPairRow(Row(0), "WALL", "THICK 50", "THIN 25", cedThin ? 1 : 0, CrtStyle.Gold) == 1;
                     cedShiftDraw = CedPairRow(Row(1), "KIND", "STILL", "SHIFTING", cedShiftDraw ? 1 : 0, CrtStyle.Gold) == 1;
                     Ui.Label(Row(2), cedShiftDraw ? "A shifting wall: select it to give it SLIDE, SPIN or MORPH." : cedThin ? "Thin: the cell's outer wall thickness, on the 25 grid." : "Drag to draw. Shift draws a new wall over one.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                }
+                else if (cedTool == CellTool.Pit)
+                {
+                    cedFloorDraw = CedPairRow(Row(0), "DRAW", "PIT", "MOVING FLOOR", cedFloorDraw ? 1 : 0, CrtStyle.Gold) == 1;
+                    Ui.Label(Row(1), cedFloorDraw ? "Drag a floor over a pit: select it for its KIND and SLIDE, SPIN or MORPH." : CedToolHint(cedTool), 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else if (cedTool == CellTool.Laser)
                 {
@@ -688,6 +698,24 @@ namespace Arena
                     var nrow = DrawShiftPanel(Row, 1, it, "ced" + cedIndex + ":" + cedSelIdx, CedPush, CedFW, CedFH);
                     if (nrow != it)
                         l.Shifters[cedSelIdx] = nrow;
+                    break;
+                }
+                case CedThing.Floor:
+                {
+                    var spot = Row(0);
+                    var kind = FloorRows.KindOf(it);
+                    if (DkToolKey(new Rect(spot.xMax - 92f, spot.y, 92f, spot.height), CedFloorKindNames[(int)kind], false, 8, false, kind == FloorKind.Crumbling ? CrtStyle.Warn : kind == FloorKind.Retracting ? CrtStyle.Danger : CrtStyle.Gold))
+                    {
+                        CedPush();  // (the next kind: PLATFORM, RETRACTING, CRUMBLING)
+                        it[FloorRows.Kind] = ((int)kind + 1) % 3;
+                    }
+                    var motion = FloorRows.Motion(it);
+                    v = CedNumRow(new Rect(spot.x, spot.y, spot.width - 96f, spot.height), "SPOT", "p", new[] { "x", "y" }, new[] { motion[0], motion[1] }, new[] { 0, 0 }, new[] { CedFW - motion[2], CedFH - motion[3] });
+                    motion[0] = v[0]; motion[1] = v[1];
+                    var nm = DrawShiftPanel(Row, 1, motion, "cedf" + cedIndex + ":" + cedSelIdx, CedPush, CedFW, CedFH);
+                    var joined = FloorRows.Join(it[FloorRows.Kind], nm);
+                    if (!System.Linq.Enumerable.SequenceEqual(joined, it))  // (only when something changed: the row stays the same array otherwise)
+                        l.Floors[cedSelIdx] = joined;
                     break;
                 }
                 case CedThing.Sleeper:
