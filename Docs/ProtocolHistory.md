@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 608: cell content sets (Core/CellSets.cs): `ExpansionRoom.Sets` (byte: a placed piece's Combat / Loot modifiers, which pick its cells' content sets) written after `Tier` in every room list (`Msg.ExpandState` and the rest)
 - 607: moving floors (Core/MovingFloors.cs): new `Msg.FloorCrumble` after `Msg.TrapAmmo` (host -> all: a crumbling floor's index, ushort, and the traps' clock it began at, float); the message ids after it move up one
 - 606: boss arenas (Core/BossArenaGame.cs): the snapshot's layout byte (`SyncLayout`) uses bit 0x40 for "a boss's arena is up"; the layout id is now the low 6 bits
 - 605: scrapping (Core/Scrap.cs): `Msg.Gadget` adds actions 3 (pick up a floor gadget) and 4 (scrap it), the gadget's id in the V2's X; floor gadgets are no longer taken by walking over them

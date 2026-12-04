@@ -644,6 +644,7 @@ static partial class Program
         Test("stayin", "enemies stay inside the rooms", () => ExpandingStayInRoomsTest(Dt)),
         Test("roomfog", "room fog (Docs/FogOfWar.md): new rooms start unseen, the line-of-sight cone explores and shows them for everyone, saves, bots scout; dormant groups", () => RoomFogTest(), () => RoomFogGameTest(Dt), () => RoomFogBotTest(Dt), () => DormantGroupsTest(Dt), () => DormantTurnsTest(Dt)),
         Test("uiedits", "the UI Editor (Docs/UiEditor.md): tunables and your own elements round-trip through UiEdits.txt, live values and show rules, undo", () => UiEditsTest()),
+        Test("cellsets", "cell content sets (Docs/CellContentSets.md, CellSets.cs): the Cell Editor's set swap, sets picked by a mystery tier or a piece's modifiers, the room's bits on the wire, a Loot set's chest spot", () => CellSetsTest(Dt)),
         Test("celllayouts", "cell layouts (Docs/Mockups/cell-layouts.html): hand-made walls per grid cell, open door lanes and middle, clear sleeper slots, the same on every build", () => { CellLayoutsTest(); LayoutFoldTest(); }),
         Test("roomdesigns", "hand-made rooms (RoomDesigns.cs, Docs/CellDesigner.md): SLOTS and SETS rooms read back, turn and mirror with the piece, roll by each shape's YOURS share, keep cells out of the old roll, fold into the code", () => RoomDesignsTest()),
         Test("roomwhole", "whole rooms (RoomWhole.cs, Docs/CellDesigner.md \"Whole rooms\"): a shape drawn as one is cut into a cell per slot and put back the same, the seams are open floor in the problem check, walls and pits cut at a seam join over the gutter", () => RoomWholeTest()),
@@ -724,6 +725,7 @@ static partial class Program
         Test("dodge", "Dodge: the tiny dash with invulnerability (host and client), its cooldown, the step back, the hold-to-sprint", () => DodgeTest(Dt)),
         Test("f1bot", "F1 \"Bot plays for you\" (the smart bot) through waves and the Bazaar", () => F1BotTest(Dt)),
         // Reports and debug tools (no pass/fail).
+        Report("cellsets-report", "what a cell holds for each room job (Docs/CellContentSets.md): how often a content set is taken, and sleepers, enemies, traps, loot and chests per cell", args => CellSetsReport()),
         Report("chartcheck", "the Campaign's shown waves 1-20 next to the chart in Docs/Approaches.md", args => ChartCheckReport()),
         Report("teambosses", "the test team (Docs/TestTeam.md) against every boss: outcome, fight time, boss health left, downs, damage taken", args => TeamBossesReport(Dt)),
         Report("ttk", "boss time-to-kill over a full run (run.sh 1 1 ttk [last wave])", args => BossTtk(Dt, Arg(args, 3, 50))),

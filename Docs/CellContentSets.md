@@ -1,6 +1,6 @@
 # Cell content sets
 
-Status: **planned** (owner Dec 4, 2026). Nothing built yet; build one step at a time on "start on step N".
+Status: **all four steps built** (owner Dec 4, 2026; protocol 608: `ExpansionRoom.Sets` on the wire). Suite `cellsets`, report `cellsets-report`.
 Builds on the Cell Editor (Docs/CellDesigner.md), mystery door tiers (Docs/MysteryDoors.md "Tiers") and piece modifiers
 (Docs/PieceMods.md).
 
@@ -27,20 +27,35 @@ Every room shares the same cell **walls**. What's inside a cell (traps, enemies,
 
 A **set** is everything in a cell except the walls: set traps (incl. trap-odds squares and lasers), set enemies (`Spawns`),
 sleeper and trap slots, loot slots, set chests and the middle chest. It also has a **tag** (Plain, Combat, Loot, I, II,
-III) and a **weight**. The cell's own content today becomes its first **Plain** set, so nothing changes until sets are
-added.
+III) and a **weight**. The cell's own contents stay as its **base**, used when no set fits, so nothing changes until sets
+are added.
 
-How a placed piece picks (my default, to confirm when building step 1):
+How a placed piece picks (built as proposed; the owner can change it):
 
 - **Combat** modifier: a Combat set's enemies and traps.
 - **Loot** modifier: a Loot set's chests (the card's chest kind still decides what kind).
 - **Both**: enemies and traps from Combat, chests from Loot.
 - Otherwise (plain, floor-only, One-way): a Plain set.
 
-The pick is seeded from the cell's place on the lattice, like the layout pick, so the wire doesn't change (**no protocol
-bump expected**).
+The pick is seeded from the cell's place on the lattice, like the layout pick. Traps are built on every machine, so a placed
+room carries its Combat / Loot bits (`ExpansionRoom.Sets`, **protocol 608**). A set picked keeps its cell plain (no pit variant).
+A tiered mystery room's cells lean to layouts that hold a set of its tier (`TierChance`, 70%), as the tier layouts did.
 
-## Steps
+## Built (Dec 4)
+
+- **Step 1, core**: `Core/CellSets.cs` (`SetTag`, `CellSet`, `CellLayouts.PickSets`, `TierPlan`, `CellSets.Apply` from `LayoutOf`),
+  `CellPlan.Set`/`LootSet`, `ExpansionRoom.Sets` (set by `CombatMod`/`LootMod.ApplyRoom`; saved, on the wire), `Game.PlaceLootPieceChest`;
+  the four tier layouts' contents are their sets; save line field 15 (`CellLayoutEdits.JoinSets`/`SplitSets`; an old line's tier
+  comes in as a set of that tier, `FromLine`) and the fold (`LayoutFold.SetsCode`).
+- **Step 2, in-game Cell Editor**: one SET row in THIS LAYOUT (`DrawCedSetRow`): < > base or set, the tag (click), W weight,
+  + and -; the canvas edits the shown set (`CellSets.Show` swaps it in, `Canonical` swaps back for every save); TEST builds the set
+  shown; a list tag per cell with sets; WHOLE ROOM keeps a redrawn cell's sets. Preview `CELLED=20 CEDACTIVE=0 shot.sh x celled`.
+- **Step 3, Cell Editor artifact**: the same SET row (picker, tag, weight, + / -), the same line format, built-ins refreshed.
+- **Step 4, report**: `run.sh 1 1 cellsets-report`. First run (Dec 4): only the four old tier layouts have sets, so tier I and III
+  rooms take one in 74% of cells and nothing else does; tier II and every piece keep the base contents. No auto-scaling change:
+  the tier scaling in MysteryDoors.cs still covers cells without a set.
+
+## Steps (as planned)
 
 1. **Core**: `CellSet` (tag, weight, contents) and `CellLayout.Sets`; the set pick for mystery rooms (by tier) and pieces
    (by modifiers) with the auto-scaled fallback; the four tier layouts' contents moved into sets, with `Tier` retired;

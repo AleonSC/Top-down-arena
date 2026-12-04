@@ -82,6 +82,34 @@ namespace Arena
             AddRoomChestNode(cells[rng.Int(cells.Count)], what, kind);
         }
 
+        /// Host: a Loot piece's guaranteed chest (PieceMods.cs). If its cells took a Loot content set with chests (CellSets.cs), the card's kind
+        /// stands at the set's first chest spot and the set's other chests at theirs; else in the middle of one of its cells, as before.
+        internal void PlaceLootPieceChest(IList<ExpansionRoom> made, ChestKind kind, DetRandom rng)
+        {
+            if (!IsHost || made == null || made.Count == 0)
+                return;
+            bool lootSet = false;
+            var plans = CellLayouts.Plans(Expanded);
+            foreach (var r in made)
+                if (CellLayouts.OnLattice(r))
+                    foreach (var o in CellLayouts.CellOrigins(r))
+                    {
+                        CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
+                        lootSet |= CellLayouts.TryPlan(plans, cx, cy, out var plan) && plan.LootSet > 0;
+                    }
+            var spots = lootSet ? SetChestsIn(made, Expanded) : new List<KeyValuePair<V2, int>>();
+            bool first = true;
+            foreach (var kv in spots)
+            {
+                if (kv.Value <= 0 || kv.Value > (int)ChestKind.Generic + 1)
+                    continue;
+                AddRoomChestNode(kv.Key, "loot piece", first ? kind : (ChestKind)(kv.Value - 1));
+                first = false;
+            }
+            if (first)
+                PlaceRoomChest(made, "loot piece", kind, rng);
+        }
+
         /// Host: a new basic piece or mystery room may also hold a Gadget chest (Expansion.RollGadgetChest), in a cell no other chest, relic or
         /// shrine stands in (none if every cell is taken).
         void RollGadgetChest(IList<ExpansionRoom> made, string what)
@@ -121,7 +149,7 @@ namespace Arena
                         CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
                         if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
                             continue;
-                        int chest = CellLayouts.All[plan.Layout].Chest;
+                        int chest = CellLayouts.LayoutOf(new CellLayouts.CellPlan { Layout = plan.Layout, Set = plan.Set, LootSet = plan.LootSet }).Chest;  // (the plain layout's, or its content set's)
                         var placed = CellLayouts.TurnedOf(plan).Chests;
                         if (chest != 0 && (chest > 0 || placed.Length == 0))
                             list.Add(new KeyValuePair<V2, int>(new V2(o.X + Expansion.GridCell / 2, o.Y + Expansion.GridCell / 2), chest));

@@ -123,11 +123,15 @@ namespace Arena
 
         void CedClearBoxes() { cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false; }
 
-        /// Puts a changed layout in place, keeping its name and tier.
+        /// Puts a changed layout in place, keeping its name and content sets (unless the change moved them too: a TURN or MIRROR, CellGen.Map).
         void CedSet(CellLayout l, CellLayout next)
         {
             next.Name = l.Name;
-            next.Tier = l.Tier;
+            if ((next.Sets?.Length ?? 0) != (l.Sets?.Length ?? 0))
+            {
+                next.Sets = l.Sets;
+                next.ActiveSet = l.ActiveSet;
+            }
             next.Chest = l.Chest;
             CedReplace(next);
         }
@@ -457,7 +461,6 @@ namespace Arena
                 {
                     CedClearBoxes();
                     next.Name = CellLayouts.All[cedIndex].Name + " remix";
-                    next.Tier = 0;
                     CedNewCell(next, "a remix (seed " + cedRemixSeed + ", " + CellGen.SymOf(l) + " symmetry kept) as a new cell; the original is untouched.");
                 }
             }

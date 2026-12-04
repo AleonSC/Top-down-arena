@@ -146,7 +146,7 @@ Goal: players can tell roughly what they're getting into. Every door shows a **t
 | Question | Decision |
 |---|---|
 | What sets the tier | **Its own seeded roll** (not room size); the room and its contents are then picked from that tier's pool. Price follows the tier. |
-| Layouts | **Tagged layout pools** (Dec 3): `CellLayout.Tier` (0 = any); a mystery room picks layouts of its tier plus untiered ones; placed pieces keep the full pool. Tier I: open, cover, few traps, extra loot slots. Tier III: tight lanes, pits, lasers / set traps, more sleeper spots, a set chest. A TIER chip in the Cell Editor inspector tags layouts. |
+| Layouts | **Content sets** (Dec 4, Docs/CellContentSets.md; was tagged layout pools, Dec 3): every room shares the walls; a mystery room's tier picks a set of that tier in its cells (`CellSets.cs`). Tier I: open, cover, few traps, extra loot slots. Tier III: tight lanes, pits, lasers / set traps, more sleeper spots, a set chest. A TIER chip in the Cell Editor inspector tags layouts. |
 | What the door reveals | **The risk band only**: pips on the hologram door, price tag, minimap and build map. Shape and kind (chest, gauntlet, vendor) stay hidden until it opens. |
 
 First-guess numbers (tune after bots measure them):
@@ -162,6 +162,6 @@ Round a boss (no enemies), tiers II and III still roll; their enemy rooms turn e
 Steps:
 1. **Core + wire** (built, protocol 601): `MysteryTier` on `MysteryDoor` (rolled in `RollMysteryDoors`, sent in `Msg.ExpandState`: **protocol bump**),
    `Mystery.TierFor`, the tier pools replacing `RoomFor`/`KindFor` weights, `PriceForTier`; suite `mysterydoor`.
-2. **Layouts** (built: Supply Cache and Garden Court for I, Kill Box and Lane Gauntlet for III; no set chests, the tier's sure chest covers it): `CellLayout.Tier`, the tier filter in the mystery room's layout pick, 2-3 new tier I and tier III layouts, the Cell Editor TIER chip; suite `celllayouts`.
+2. **Layouts** (built: Supply Cache and Garden Court for I, Kill Box and Lane Gauntlet for III; no set chests, the tier's sure chest covers it): `CellLayout.Tier`, the tier filter in the mystery room's layout pick, 2-3 new tier I and tier III layouts, the Cell Editor TIER chip; suite `celllayouts`. Dec 4: the tier layouts' contents became tier sets and their walls joined the shared pool (Docs/CellContentSets.md).
 3. **Look** (built: I `CrtStyle.Steel`, II `Gold`, III `HudDanger`, fixed so the build map's gold accent can't swallow tier I; preview `MYSTERYTIERS=0,1,2`): tier pips on `DrawMysteryDoor`, `DrawMysteryHint`, `DrawMysteryOnMap`, `DrawHoloMystery`; previews per tier.
 4. **Balance** (built: `Mystery.BotDares` (I always, II at 40% health, III at 70% with 2+ standing), `BotReserveFor` (III: 20), `Game.MysteryOpenedByTier`; first bot run, 2 bots, waves 1-10: 4 doors opened, all tier I, for 35 vectors, the bots holding 440 / 560 vectors at the end: they open few doors and hoard, so prices and the tier weights have room to move; owner Dec 3: weights 45 / 35 / 20 -> 35 / 40 / 25, prices 8 / 16 / 26 -> 8 / 20 / 34, and a bot with `Mystery.BotRich` (40) to spare goes for the highest tier it dares): bots weigh tier against vectors held; measure clear rate and vectors gained per tier.

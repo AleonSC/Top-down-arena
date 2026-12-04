@@ -77,7 +77,8 @@ namespace Arena
             whole.Walls = Join(whole.Walls);
             whole.Pits = Join(whole.Pits);
             whole.Chest = 0;
-            whole.Tier = 0;
+            whole.Sets = new CellSet[0];  // (a whole room is drawn with its cells' base contents)
+            whole.ActiveSet = -1;
             return whole;
         }
 

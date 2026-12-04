@@ -224,15 +224,22 @@ static partial class Program
                 CellLayouts.TryPlan(CellLayouts.Plans(single), cx, cy, out var pl1);
                 seen.Add(pl1.Layout);
             }
-        int untiered = CellLayouts.OfTier(0).Length;
-        Check(seen.Count == untiered && untiered == 18 && seen.All(i => CellLayouts.All[i].Tier == 0), "a lone cell can use any of the eighteen untiered layouts, never a tiered one");
+        Check(seen.Count == CellLayouts.All.Length && CellLayouts.All.Length == 22, "a lone cell can use any of the 22 layouts: walls are shared by every room (" + seen.Count + ")");
 
-        // Mystery door tiers (owner Dec 3): a tiered mystery room's cells take its tier's layouts (most of them), never another tier's.
-        Check(CellLayouts.OfTier(1).Length >= 2 && CellLayouts.OfTier(3).Length >= 2 && CellLayouts.OfTier(2).Length == 0, "tier I and tier III each have their own layouts (" + CellLayouts.OfTier(1).Length + ", " + CellLayouts.OfTier(3).Length + ")");
-        Check(CellLayouts.OfTier(1).Concat(CellLayouts.OfTier(3)).All(i => CellLayoutEdits.Problems(CellLayouts.All[i]).Count == 0), "the tier layouts keep the room rules");
+        // Content sets (Docs/CellContentSets.md, owner Dec 4): the old tier layouts' contents are their tier sets now; a tiered mystery
+        // room's cells mostly take a layout with a set of its tier, and that set; placed pieces never take a tier set.
+        int[] tierOne = Enumerable.Range(0, CellLayouts.All.Length).Where(i => CellSets.Has(CellLayouts.All[i], SetTag.Tier1)).ToArray();
+        int[] tierThree = Enumerable.Range(0, CellLayouts.All.Length).Where(i => CellSets.Has(CellLayouts.All[i], SetTag.Tier3)).ToArray();
+        Check(tierOne.Length >= 2 && tierThree.Length >= 2, "tier I and tier III each have sets (" + tierOne.Length + ", " + tierThree.Length + ")");
+        bool setsClean = true;
+        for (int i = 0; i < CellLayouts.All.Length; i++)
+            for (int k = 0; k < CellLayouts.All[i].Sets.Length; k++)
+                setsClean &= CellLayoutEdits.Problems(CellLayouts.LayoutOf(new CellLayouts.CellPlan { Layout = i, Set = k + 1 })).Count == 0;
+        Check(setsClean && tierOne.Concat(tierThree).All(i => CellLayoutEdits.Problems(CellLayouts.All[i]).Count == 0), "every layout keeps the room rules with its base contents and with each of its sets");
         foreach (int tierTag in new[] { 1, 3 })
         {
             int mine = 0, other = 0, cellsSeen = 0;
+            var tag = CellSets.TierTag(tierTag);
             for (int cx = -4; cx < 12; cx += 2)
                 for (int cy = -4; cy < 12; cy += 2)
                 {
@@ -240,15 +247,33 @@ static partial class Program
                     foreach (var kv in CellLayouts.Plans(box))
                     {
                         cellsSeen++;
-                        int t = CellLayouts.All[kv.Value.Layout].Tier;
-                        if (t == tierTag) mine++;
-                        else if (t != 0) other++;
+                        var sets = CellLayouts.All[kv.Value.Layout].Sets;
+                        if (kv.Value.Set > 0 && sets[kv.Value.Set - 1].Tag == tag) mine++;
+                        else if (kv.Value.Set > 0) other++;
                     }
                 }
-            Check(other == 0 && mine > cellsSeen / 2 && mine < cellsSeen, "a tier " + (tierTag == 1 ? "I" : "III") + " mystery room takes its tier's layouts in about " + CellLayouts.TierChance + "% of its cells, never another tier's (" + mine + " of " + cellsSeen + ")");
+            Check(other == 0 && mine > cellsSeen / 2 && mine < cellsSeen, "a tier " + (tierTag == 1 ? "I" : "III") + " mystery room takes its tier's sets in about " + CellLayouts.TierChance + "% of its cells, never another tag's (" + mine + " of " + cellsSeen + ")");
         }
-        var tierLine = CellLayoutEdits.Line(CellLayouts.All[CellLayouts.OfTier(3)[0]]);
-        Check(CellLayoutEdits.FromFields(tierLine.Split('\t'), 0).Tier == 3 && LayoutFold.CellEntry(tierLine.Split('\t')).Contains("Tier = 3"), "a layout's tier is kept in its saved line and folds back into the code");
+        var killBox = CellLayouts.All[CellLayouts.IndexOf("Kill Box")];
+        var killSet = CellLayouts.LayoutOf(new CellLayouts.CellPlan { Layout = CellLayouts.IndexOf("Kill Box"), Set = 1 });
+        Check(killBox.SetTraps.Length == 0 && killSet.SetTraps.Length == 2 && killSet.Walls == killBox.Walls, "a set swaps the contents (Kill Box's lasers are its tier III set's) and keeps the walls");
+        int pieceTier = 0;
+        for (int cx = -6; cx < 14; cx++)
+            for (int cy = -6; cy < 14; cy++)
+            {
+                var one1 = new List<ExpansionRoom> { new ExpansionRoom { X = Expansion.GridX0 + cx * Expansion.GridCell, Y = Expansion.GridY0 + cy * Expansion.GridCell, W = Expansion.GridCell, H = Expansion.GridCell, Sets = CellSets.RoomCombat | CellSets.RoomLoot } };
+                foreach (var kv in CellLayouts.Plans(one1))
+                    if (kv.Value.Set > 0 || kv.Value.LootSet > 0) pieceTier++;
+            }
+        Check(pieceTier == 0, "a placed piece never takes a tier set (" + pieceTier + ")");
+        var setLine = CellLayoutEdits.Line(killBox);
+        var setBack = CellLayoutEdits.FromFields(setLine.Split('\t'), 0);
+        Check(setBack.Sets.Length == 1 && setBack.Sets[0].Tag == SetTag.Tier3 && CellLayoutEdits.Line(setBack) == setLine && LayoutFold.CellEntry(setLine.Split('\t')).Contains("Tag = SetTag.Tier3"), "a layout's sets are kept in its saved line and fold back into the code");
+        var oldTier = new List<string>(CellLayoutEdits.Line(CellLayouts.All[0]).Split('\t'));
+        while (oldTier.Count < 11) oldTier.Add("");
+        oldTier[10] = "2";
+        var fromOld = CellLayoutEdits.FromLine(oldTier.ToArray(), 0);
+        Check(fromOld.Sets.Length == 1 && fromOld.Sets[0].Tag == SetTag.Tier2 && fromOld.Sets[0].Sleepers.Length == CellLayouts.All[0].Sleepers.Length, "an old saved line's tier comes in as a set of that tier");
 
         var allRooms = new List<ExpansionRoom>(Expansion.GridCore());
         allRooms.AddRange(spot.Rooms);

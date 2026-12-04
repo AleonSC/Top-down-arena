@@ -722,7 +722,6 @@ namespace Arena
             for (int i = 0; i < CellLayouts.All.Length; i++)
             {
                 var l = CellLayouts.All[i];
-                if (l.Tier != 0 && !l.Made) continue;  // (a mystery tier's own layouts stay out)
                 if (q.Length > 0 && !l.Name.ToLowerInvariant().Contains(q)) continue;
                 if (!CellFilterKeeps(rdPickFilter, l, used.Contains(l.Name))) continue;
                 list.Add(i);
