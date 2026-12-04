@@ -41,10 +41,13 @@ namespace Arena
         void DrawPits(float t)
         {
             var pits = game.ActivePits;
+            WallView();  // (this frame's view box)
             foreach (var s in pits)
             {
                 if (game.FogHidesStill(s.Pos))
                     continue;
+                if (!WallSeen(s.Pos.X - s.HW - 200f, s.Pos.Y - s.HH - 200f, s.Pos.X + s.HW + 200f, s.Pos.Y + s.HH + 200f))
+                    continue;  // (off screen, with room for the bottom's parallax: WallView's box, DrawRoomsFloor)
                 var pd = PitBottom(s);
                 DrawBoxPit(s, pd);
                 DrawPitDepths(s, pd, t);

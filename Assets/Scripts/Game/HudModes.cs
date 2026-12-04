@@ -194,6 +194,8 @@ namespace Arena
                 return "TRAINING";  // (no waves: DrillGame.cs)
             if (game.HangoutOn)
                 return "HANGOUT";  // (no waves: HangoutGame.cs)
+            if (game.CellEdOn)
+                return "CELL EDITOR";  // (no waves: CellEditorMode.cs)
             if (game.Hunt != null)
                 return "HUNT WAVE " + game.HuntWave.ToString("00") + " / " + game.HuntLength;
             return "WAVE " + game.ShownWave.ToString("00") + (game.Endless ? "" : " / " + game.ShownLastWave);

@@ -60,6 +60,30 @@ namespace Arena
             DoLog("cell editor: map rebuilt (" + CellEdEntries.Count + " rooms)");
         }
 
+        /// Warp your player to a room on the map (`entry` in `CellEdEntries`; -1: the core): the middle of its first cell, kept clear
+        /// by every layout. Your own game moves you (players move themselves); the host tells everyone.
+        public void CellEdWarp(int entry)
+        {
+            var me = Me;
+            if (!CellEdOn || !Running || me == null || entry >= CellEdEntries.Count)
+                return;
+            V2 to = new V2(Width / 2f, Height / 2f + 140f);
+            if (entry >= 0)
+            {
+                var e = CellEdEntries[entry];
+                to = new V2(e.X0 + e.Cells[0][0] * Expansion.GridCell + Expansion.GridCell / 2f, e.Y0 + e.Cells[0][1] * Expansion.GridCell + Expansion.GridCell / 2f);
+            }
+            to = PushOutOfProps(to, me.Def.BodyR);
+            if (IsHost)
+                MovePlayer(me, to);
+            else
+            {
+                me.Pos = to;
+                me.Disp = to;
+            }
+            Sounds.Add(Sfx.Blink);
+        }
+
         /// Instead of waves: the between-waves state held for good, nobody hurt, nothing to pick, no enemies.
         void TickCellEd(float dt)
         {

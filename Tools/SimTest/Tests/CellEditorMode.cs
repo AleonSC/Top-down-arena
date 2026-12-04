@@ -72,6 +72,21 @@ static partial class Program
         me.Pos = new V2(Game.Width / 2f, Game.Height / 2f);
         Check(g.DevRoomHere().Kind == Game.DevRoomKind.Core, "THIS ROOM in the core finds the core");
 
+        // WARP: to every room by its place on the list (host and guest), standing clear in it; -1 back to the core
+        bool warps = true;
+        string wbad = "";
+        for (int i = 0; i < g.CellEdEntries.Count; i++)
+        {
+            g.CellEdWarp(i);
+            c.CellEdWarp(i);
+            bool ok = CellShowcase.At(g.CellEdEntries, g.Me.Pos) == i && CellShowcase.At(c.CellEdEntries, c.Me.Pos) == i && g.DevRoomHere().Kind == Game.DevRoomKind.Cell
+                && !g.ExpansionWorld.Cover.Any(s => Math.Abs(s.Pos.X - g.Me.Pos.X) < s.HW + g.Me.Def.BodyR && Math.Abs(s.Pos.Y - g.Me.Pos.Y) < s.HH + g.Me.Def.BodyR);
+            warps &= ok;
+            if (!ok) wbad += " " + g.CellEdEntries[i].Name + "/" + g.CellEdEntries[i].Note;
+        }
+        g.CellEdWarp(-1);
+        Check(warps && g.DevRoomHere().Kind == Game.DevRoomKind.Core, "WARP takes you into every room on the map, clear of its walls, and back to the core (" + wbad + ")");
+
         // the map is built again from the layouts as they are now
         int before = g.Expanded.Count;
         g.CellEdRebuild();
