@@ -77,6 +77,7 @@ namespace Arena
         Rejoin,       // host -> one client: you're back in the run you dropped out of: the whole match (int length, then RunSnapshot.Capture's bytes; Rejoin.cs)
         DownedBy,     // host -> all: what downed a player (player int, string cause: the damage source, e.g. "Storm Herald (aimed)"), for the DOWNED band (Combat.cs DownIfDead, Game/DownedLooks.cs)
         TrapAmmo,     // host -> all: a room turret fired: its x, y (shorts) and the shots it has fired (byte; RoomTraps.TurretAmmo is all it has) (RoomTraps.cs)
+        FloorCrumble, // host -> all: a crumbling floor was stepped on: its index in World.Floors (ushort) and the traps' clock it began at (float) (MovingFloors.cs)
 
         // Hello and Reject keep fixed values so every version can understand them, whatever else changes.
         Reject = 200,
@@ -140,7 +141,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 606;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 607;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 

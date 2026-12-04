@@ -1917,6 +1917,7 @@ namespace Arena
             TickTurrets(dt);  // Turret.cs: the Black Market's turrets shoot
             TickRoomTraps(dt);  // RoomTraps.cs: a room's spike plates and turrets
             TickShiftWalls(dt);  // ShiftingWalls.cs: shoved enemies and the pinned rule
+            TickCrumbles();  // MovingFloors.cs: a crumbling floor stepped on starts to go
             TickRelicGauntlets(dt);  // Gauntlet.cs: the Relic Gauntlet's lasers
             TickSearchlights(dt);  // Stun.cs
             TickOrbs(dt);

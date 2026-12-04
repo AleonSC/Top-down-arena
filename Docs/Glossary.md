@@ -123,6 +123,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **cell** | one 900 px square of the lattice (600 until Dec 1); its layout is drawn in a 600 frame and scaled in, with its own floor grid of 72 px squares inside a 36 px gutter (half a square: one floor tile) that its 36 px walls fill (owner Dec 2) | `Expansion.GridCell`, `CellLayouts.ToWorld` |
 | **cell variant** | another version of a cell layout (the pit variants so far) a plain Combat cell may roll | `CellPlan.Variant`, `CellVariants.cs` |
 | **pit** | a void in a cell's floor: enemies shoved in die, players lose 15% HP and land back on their last safe ground | `World.Pits`, `Pits.cs` |
+| **moving floor** | floor over a pit with a shifting wall's motion: a **platform** carries who stands on it, a **retracting floor** slides out from under you, a **crumbling floor** drops away when stepped on (Docs/MovingFloors.md) | `MovingFloor`, `FloorKind` (`Core/MovingFloors.cs`) |
 | **trapdoor** | a room trap nearly hidden in the floor: step on it and you drop into the trapdoor room | `TrapKind.Trapdoor`, `Trapdoors.cs` |
 | **trapdoor room** | the one-cell grid room off the map a trapdoor drops you into (a challenge later; for now its corner portal takes you back up) | `Trapdoors.RoomMin`, `Game.InTrapdoorRoom` |
 | **shifting wall** | a cell wall with motion properties (SLIDE, SPIN, MORPH) that moves on its own beat; its base shape may be a box, octagon or diamond (Docs/ShiftingWalls.md) | `ShiftWall` (`Core/ShiftingWalls.cs`) |
