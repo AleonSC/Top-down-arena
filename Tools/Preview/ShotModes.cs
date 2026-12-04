@@ -716,11 +716,14 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("CEDPICKF") != null) typeof(ArenaApp).GetField("rdPickFilter", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDPICKF")));
       if (Environment.GetEnvironmentVariable("CEDROOMS") != null) RoomDesigns.Parse(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("CEDROOMS")));  // hand-made rooms to show (CEDROOMS=<a RoomDesigns.txt>)
       if (Environment.GetEnvironmentVariable("CEDPICK") == "1") typeof(ArenaApp).GetField("rdPicking", f2).SetValue(app, true);  // the ROOMS tab's cell list open
+      if (Environment.GetEnvironmentVariable("COREPLANS") != null)  // your core plans in the list (COREPLANS=<n>: Core, Core 2 ...), as NEW adds them
+        for (int k = int.Parse(Environment.GetEnvironmentVariable("COREPLANS")); k > 0; k--) CoreLayoutEdits.AddNew("Core");
       if (Environment.GetEnvironmentVariable("COREID") != null) typeof(ArenaApp).GetField("coreIndex", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("COREID")));
       BossArenaEditorScene();  // ARENAID=<0-10> ARENADEMO=1 (ShotBossArena.cs)
       if (Environment.GetEnvironmentVariable("CORETOOL") != null) typeof(ArenaApp).GetField("coreTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CoreTool", f2), int.Parse(Environment.GetEnvironmentVariable("CORETOOL"))));
       if (Environment.GetEnvironmentVariable("COREDEMO") == "1")  // the Grid Core tab's other things on the plan (COREDEMO=1): pits, spike plates on two beats, a slow field, a turret, two lasers, sleepers, loot and chests
       {
+        if (CoreLayouts.All.Length == 0) CoreLayoutEdits.AddNew("Core");  // (none ship: one of yours for the demo pieces)
         int ki = int.Parse(Environment.GetEnvironmentVariable("COREID") ?? "0");
         var work = (int[][][])typeof(ArenaApp).GetField("coreWork", f2).GetValue(app);
         var list = new System.Collections.Generic.List<int[]>(CoreLayoutEdits.CopyOf(CoreLayouts.All[ki].Pieces))
