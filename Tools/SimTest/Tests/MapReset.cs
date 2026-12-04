@@ -19,7 +19,7 @@ static partial class Program
         var made = new RunSave { Id = "m1", Wave = 12, LongRun = true, HasExpansion = true, ExpandSeed = 77, FloatCycle = 2, MapNumber = 3, KeepsakePending = true };
         made.Seats.Add(new SeatSave { Name = "A", Vectors = 30, MapSpent = 44 });
         var back = RunSave.Parse(made.ToText(), "m1");
-        var old = RunSave.Parse(made.ToText().Replace("expand 77 2 3 1 10 0", "expand 77 2").Replace("vectors 30 0 44", "vectors 30 70"), "m0");
+        var old = RunSave.Parse(made.ToText().Replace("expand 77 2 3 1 " + (int)CoreLayoutId.None + " 0", "expand 77 2").Replace("vectors 30 0 44", "vectors 30 70"), "m0");
         Check(back != null && back.MapNumber == 3 && back.Seats[0].MapSpent == 44 && back.Seats[0].Vectors == 30 && back.KeepsakePending, "a save keeps the map number, what each seat spent on it and a keepsake vote left open");
         Check(old != null && old.MapNumber == 1 && old.Seats[0].MapSpent == 0 && old.Seats[0].Vectors == 30 && !old.KeepsakePending, "an older save is the first map, nothing spent, no vote");
 

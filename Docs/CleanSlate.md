@@ -75,3 +75,8 @@ chest. The owner then builds every cell, room, hub, core and arena again.
   who is a faction role, or `EnemyCode0` + a stable code of the enemy's name (new ids don't move it); wake an ASLEEP radius in the plan's
   units (twice the Cell Editor's px). They are planted asleep as the plan's crates go down (`Game.PlantPlanEnemies`, every boss cycle like the
   old sleepers); OFF wakes them once the core is seen (at once), ASLEEP as a cell's. Suite `corelayouts`. No wire change.
+- **Your core plans** (owner Dec 4): the ten retired core plan names are gone; `CoreLayouts.All` starts empty and grows with the GRID
+  CORE tab's **NEW** (a blank plan, a free name "Core", "Core 2"...; NAME renames a new one; DELETE takes a new one away; < > pages
+  past six). A run picks one of yours each map (all before a repeat, at most 30); with none the core is bare floor (`CoreLayoutId.None`,
+  no random cover). A plan of yours saves in CoreLayoutEdits.txt by name and SAVE folds it into CoreLayouts.cs as a new entry. Tests load
+  the ten old plans from `Retired/` as test data. Suite `corelayouts`. No wire change.

@@ -136,8 +136,8 @@ static partial class Program
         bool cback = !CoreLayoutEdits.IsEdited(2) && CoreLayouts.Expanded(core.Id).Count == cpieces && CoreLayoutEdits.Problems(core, core.Pieces).Count == 0;
         Check(cset && cback && CoreLayoutEdits.Parse(cfile) == 1 && CoreLayouts.Expanded(core.Id).Count == cpieces + 1, "a core plan's edit adds just that piece (whole rooms), is saved as one line, read back and reverts");
         CoreLayoutEdits.Revert(2);
-        Check(g.DevTestCore(CoreLayoutId.Reactor) == "" && g.CoreLayout == CoreLayoutId.Reactor && Math.Abs(g.Me.Pos.X - 800f) < 1f, "TEST on a core plan puts it down and stands the player in the core");
-        Check(g.DevRoomHere().Kind == Game.DevRoomKind.Core && g.DevRoomHere().Core == CoreLayoutId.Reactor, "THIS ROOM in the core finds its floor plan");
+        Check(g.DevTestCore(CoreLayouts.IdOf("Reactor")) == "" && g.CoreLayout == CoreLayouts.IdOf("Reactor") && Math.Abs(g.Me.Pos.X - 800f) < 1f, "TEST on a core plan puts it down and stands the player in the core");
+        Check(g.DevRoomHere().Kind == Game.DevRoomKind.Core && g.DevRoomHere().Core == CoreLayouts.IdOf("Reactor"), "THIS ROOM in the core finds its floor plan");
         Check(g.DevTestHub(LayoutId.Bunker) == "" && g.Layout == LayoutId.Bunker && Math.Abs(g.Me.Pos.X - Game.Width / 2f) < 1f, "TEST LAYOUT puts a hub plan down and stands the player in the hub");
         g.Expanded.Clear();
         Check(g.DevTestCells(PieceShape.Mono, 0, plans).Length > 0, "without the Grid core TEST LAYOUT says to start a run");
