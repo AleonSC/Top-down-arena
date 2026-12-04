@@ -202,6 +202,15 @@ static partial class Program
             BareSlate(() => Check(CoreLayouts.Pick(rng0, ref used0, CoreLayoutId.None) == CoreLayoutId.None
                 && Expansion.Build(Expansion.GridCore(), Expansion.GridCoreCuts(), null, null, CoreLayoutId.None).Cover.Length == 0,
                 "with no plans a run's core has none (None) and is bare floor"));
+            BareSlate(() =>
+            {
+                var bare = Expansion.Build(Expansion.GridCore(), Expansion.GridCoreCuts(), null, null, CoreLayoutId.None);
+                var hubPlan = Layouts.Get(LayoutId.Bunker);
+                var bareLay = bare.With(LayoutId.Bunker);
+                Check(bare.GridCore && bareLay.Solids.Length == bare.Cover.Length + bare.Walls().Count() && bareLay.Crates.Length == 0 && !bareLay.HasHold
+                    && hubPlan.Solids.Any(x => !x.Edge) && !Expansion.Build(new List<ExpansionRoom>()).GridCore,
+                    "a bare core (no plans) keeps the boss cycle's hub plan out of the Grid run: no plan walls or crates");
+            });
         }
 
         // A game: the host picks one at the start and the client gets it; a new pick reaches the client too.
