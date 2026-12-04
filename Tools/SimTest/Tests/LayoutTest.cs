@@ -51,6 +51,19 @@ static partial class Program
             && Expansion.PieceShapeOrients(PieceShape.Domino)[here.Orient].Any(c => here.X + c[0] == hx && here.Y + c[1] == hy),
             "THIS ROOM finds the cell you stand in, its plan and the piece it belongs to (" + here.Kind + " " + here.Why + ")");
         CellLayouts.ClearForced();
+        // TEST LAYOUT with no cell in the roll (the clean slate, or every cell ROOMS ONLY): the rolled cell is bare, but the tested one still builds
+        {
+            var keepNoRoll = new List<string>(RoomDesigns.NoRoll);
+            foreach (var l in CellLayouts.All) RoomDesigns.NoRoll.Add(l.Name);
+            string wb = g.DevTestCells(PieceShape.Mono, 0, new[] { new CellLayouts.CellPlan { Layout = 2, Rot = 3 } });
+            var tested = g.Expanded[g.Expanded.Count - 1];
+            CellLayouts.CellOf(tested.X + 1, tested.Y + 1, out int bx, out int by);
+            bool built = CellLayouts.TryPlan(CellLayouts.Plans(g.Expanded), bx, by, out var bp) && bp.Layout == 2 && bp.Rot == 3;
+            RoomDesigns.NoRoll.Clear();
+            foreach (var n in keepNoRoll) RoomDesigns.NoRoll.Add(n);
+            CellLayouts.ClearForced();
+            Check(wb == "" && built, "with no cell in the roll TEST still builds the tested cell, not bare floor (" + wb + ", layout " + bp.Layout + ")");
+        }
         // THIS ROOM in a surprise room: every cell of it finds the whole room as its piece shape, and its name
         bool sAll = true;
         string sInfo = "";
