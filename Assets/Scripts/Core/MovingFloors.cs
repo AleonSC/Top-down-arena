@@ -1,15 +1,18 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace Arena
 {
     /// A moving floor's kind (Docs/MovingFloors.md): PLATFORM (a slab over a void that carries whoever stands on it), RETRACTING
-    /// (floor that slides or shrinks away and opens the void, carrying no one), CRUMBLING (drops away a moment after you step on it,
-    /// then comes back: step 2).
+    /// (floor that slides or shrinks away and opens the void, carrying no one), CRUMBLING (shakes `Game.CrumbleShake` s after anyone
+    /// steps on it, then is gone `Game.CrumbleGone` s, then comes back).
     public enum FloorKind : byte { Platform, Retracting, Crumbling }
 
     /// One moving floor over a void (Docs/MovingFloors.md): its shape and motion are a shifting wall's (`ShiftWall`: base shape plus
     /// SLIDE / SPIN / MORPH on one beat), so its pose is a pure function of `Game.TrapClock` and every machine sees the same floor
     /// with nothing sent. Where it covers a pit there is ground: nobody falls (`Game.VoidAt`). Not a wall: shots and bodies pass over.
+    /// A CRUMBLING floor's state is the one thing sent: when it was stepped on (`Msg.FloorCrumble`).
     public sealed class MovingFloor
     {
         public FloorKind Kind;
@@ -62,9 +65,82 @@ namespace Arena
     /// enemy never walks onto a moving floor, but one shoved onto it stands there, rides it and keeps to it. A PLATFORM carries a body
     /// whose middle is on it and over a pit (`CarryOnFloors`: your own game moves you, the host its enemies). Safe ground
     /// (`pitSafe`) is still ground, never a floor.
+    /// CRUMBLING (host): anyone standing on one (a player up, an enemy that doesn't hover) starts it: it shakes `CrumbleShake` s (still
+    /// ground), is gone `CrumbleGone` s (void: whoever is on it falls), then comes back and can go again. The host sends the clock it
+    /// began at (`Msg.FloorCrumble`), so every machine drops it together; a map reset brings them all back (`crumbleAt.Clear`).
     public partial class Game
     {
         static readonly MovingFloor[] noFloors = new MovingFloor[0];
+
+        public const float CrumbleShake = 0.7f;  // a crumbling floor shakes this long once stepped on (still ground)
+        public const float CrumbleGone = 2.5f;   // ...then is gone this long, then comes back
+
+        /// A crumbling floor's index -> the traps' clock it began to crumble at (every machine; the host sends it).
+        readonly Dictionary<int, float> crumbleAt = new Dictionary<int, float>();
+        public int Crumbles;  // counter (tests)
+
+        /// Seconds since floor i began to crumble (-1: whole).
+        public float CrumbleT(int i)
+        {
+            if (!crumbleAt.TryGetValue(i, out float at))
+                return -1f;
+            float u = TrapClock - at;
+            return u >= 0f && u < CrumbleShake + CrumbleGone ? u : -1f;
+        }
+
+        /// Floor i is shaking: about to go.
+        public bool FloorShaking(int i) { float u = CrumbleT(i); return u >= 0f && u < CrumbleShake; }
+
+        /// Floor i has crumbled away for now.
+        public bool FloorGone(int i) => CrumbleT(i) >= CrumbleShake;
+
+        /// Host, every tick: a whole crumbling floor someone stands on starts to go; one back from crumbling is forgotten.
+        void TickCrumbles()
+        {
+            var floors = ActiveFloors;
+            if (floors.Length == 0)
+                return;
+            float t = TrapClock;
+            for (int i = 0; i < floors.Length; i++)
+            {
+                var f = floors[i];
+                if (f.Kind != FloorKind.Crumbling)
+                    continue;
+                if (crumbleAt.TryGetValue(i, out float at))
+                {
+                    if (t - at < CrumbleShake + CrumbleGone && t >= at)
+                        continue;
+                    crumbleAt.Remove(i);
+                }
+                if (!SomeoneOn(f, t))
+                    continue;
+                crumbleAt[i] = t;
+                Crumbles++;
+                var w = Proto.Begin(Msg.FloorCrumble);
+                w.Write((ushort)i);
+                w.Write(t);
+                session.Broadcast(Proto.End(w));
+            }
+        }
+
+        bool SomeoneOn(MovingFloor f, float t)
+        {
+            foreach (var p in Players.Values)
+                if (!p.Downed && f.Holds(t, p.Pos))
+                    return true;
+            foreach (var e in Enemies.Values)
+                if (!HoversOverPits(e) && e.Hp > 0f && f.Holds(t, e.Pos))
+                    return true;
+            return false;
+        }
+
+        void ReadFloorCrumble(BinaryReader r)
+        {
+            int i = r.ReadUInt16();
+            float at = r.ReadSingle();
+            if (!IsHost)
+                crumbleAt[i] = at;
+        }
 
         /// The moving floors in play: the Expanding map's, while its walls are up.
         public MovingFloor[] ActiveFloors => RoomsOn ? CurrentWorld?.Floors ?? noFloors : noFloors;
@@ -75,7 +151,7 @@ namespace Arena
             var floors = ActiveFloors;
             float t = TrapClock;
             for (int i = 0; i < floors.Length; i++)
-                if (floors[i].Holds(t, p, pad))
+                if (floors[i].Holds(t, p, pad) && (floors[i].Kind != FloorKind.Crumbling || !FloorGone(i)))
                     return i;
             return -1;
         }

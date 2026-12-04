@@ -76,6 +76,7 @@ namespace Arena
             Expanded.Clear();
             ClearDormant();  // the old rooms' sleeping groups go with them (DormantGroups.cs)
             ClearTrapWrecks();  // and the shot-up turrets (RoomTraps.cs)
+            crumbleAt.Clear();  // and the crumbling floors come back (MovingFloors.cs)
             Openings.Clear();
             Links.Clear();
             Nodes.Clear();
@@ -166,6 +167,7 @@ namespace Arena
             }
             if (n != MapNumber)
                 ClearTrapWrecks();  // (a client: the old map's turret health bars go with it)
+                crumbleAt.Clear();  // (and its crumbling floors)
             MapNumber = Math.Max(1, n);
         }
 

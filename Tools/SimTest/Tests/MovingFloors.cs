@@ -112,6 +112,34 @@ static partial class Program
             Run(s, dt, 3f, () => dropped, () => { calm(); dropped |= cg.PitFallT > 0f; });
             Run(s, dt, 0.3f, null, calm);
             Check(dropped && g.PlayerFalls == falls + 1, "a retracting floor carries no one: it slides out from under you and you fall");
+
+            // a crumbling floor: stepped on, it shakes (still ground), then goes (you fall), then comes back; on every machine
+            Run(s, dt, Game.PitDrop + 0.3f, null, calm);
+            var cr = make(FloorKind.Crumbling, false);
+            cr.Motion.W = tall ? half * 2f - 30f : 90f; cr.Motion.H = tall ? 90f : half * 2f - 30f; cr.Motion.Finish();  // (touching no ground)
+            place(cr);
+            Check(g.FloorAt(pit.Pos) == 0 && !g.FloorShaking(0) && !g.FloorGone(0), "a crumbling floor starts whole");
+            int crumbles = g.Crumbles;
+            falls = g.PlayerFalls;
+            cg.Me.Pos = pit.Pos;
+            bool shookOnClient = false, fellEarly = false;
+            Run(s, dt, Game.CrumbleShake - 0.15f, null, () => { calm(); shookOnClient |= cg.FloorShaking(0); fellEarly |= cg.PitFallT > 0f; });
+            Check(g.Crumbles == crumbles + 1 && shookOnClient && !fellEarly, "stepped on, it shakes on every machine, and holds you while it shakes");
+            dropped = false;
+            Run(s, dt, 0.6f, () => dropped, () => { calm(); dropped |= cg.PitFallT > 0f; });
+            Run(s, dt, 0.3f, null, calm);
+            Check(dropped && g.PlayerFalls == falls + 1 && g.FloorGone(0) && cg.FloorGone(0) && g.VoidAt(pit.Pos) >= 0, "then it crumbles away and you fall");
+            foreach (var p in g.Players.Values) p.Pos = pit.Pos + across * (half + 120f);
+            cg.Me.Pos = pit.Pos + across * (half + 120f);
+            Run(s, dt, Game.CrumbleGone, null, () => { calm(); foreach (var p in g.Players.Values) p.Pos = pit.Pos + across * (half + 120f); cg.Me.Pos = pit.Pos + across * (half + 120f); });
+            Check(!g.FloorGone(0) && !cg.FloorGone(0) && g.FloorAt(pit.Pos) == 0 && cg.FloorAt(pit.Pos) == 0, "and comes back a while later");
+
+            // an enemy shoved onto it goes down with it
+            var ce = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, pit.Pos, 0f, 0, false });
+            keep.Add(ce.Id); ce.T = 5f; ce.SpawnT = 0f;
+            pk = g.PitKills;
+            Run(s, dt, Game.CrumbleShake + 0.4f, null, () => { calm(); foreach (var p in g.Players.Values) p.Pos = pit.Pos + across * (half + 120f); cg.Me.Pos = pit.Pos + across * (half + 120f); });
+            Check(!g.Enemies.ContainsKey(ce.Id) && g.PitKills == pk + 1, "an enemy on a crumbling floor falls with it");
         }
         finally
         {
