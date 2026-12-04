@@ -404,7 +404,7 @@ namespace Arena
             for (int i = 0; i < a.Length; i++)
             {
                 var t = a[i];
-                parts[i] = t.Tag + "/" + t.Weight + "/" + Join(t.Sleepers) + "/" + Join(t.Traps) + "/" + Join(t.Loot) + "/" + Join(t.SetTraps ?? new int[0][])
+                parts[i] = CellSets.TagText(t.Tag) + "/" + t.Weight + "/" + Join(t.Sleepers) + "/" + Join(t.Traps) + "/" + Join(t.Loot) + "/" + Join(t.SetTraps ?? new int[0][])
                     + "/" + (t.Chest != 0 ? t.Chest.ToString() : "") + "/" + JoinSpawns(t.Spawns ?? new SetSpawn[0]) + "/" + Join(t.Chests ?? new int[0][]);
             }
             return string.Join("|", parts);
@@ -421,7 +421,7 @@ namespace Arena
                 var f = item.Split('/');
                 if (f.Length != 9)
                     throw new FormatException("expected 9 parts (tag/weight/sleepers/traps/loot/set traps/chest/enemies/chests) in '" + item + "'");
-                if (!Enum.TryParse(f[0].Trim(), out SetTag tag) || !Enum.IsDefined(typeof(SetTag), tag))
+                if (!CellSets.ParseTag(f[0], out SetTag tag))
                     continue;
                 list.Add(new CellSet
                 {

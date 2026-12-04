@@ -3,14 +3,16 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// What a content set is for (Docs/CellContentSets.md): a placed piece's modifiers (Plain, Combat, Loot) or a mystery room's tier.
-    public enum SetTag : byte { Plain, Combat, Loot, Tier1, Tier2, Tier3 }
+    /// What a content set is for (Docs/CellContentSets.md): a placed piece's modifiers (Plain, Combat, Loot) or a mystery room's tier. A set
+    /// can carry several (owner Dec 4, e.g. Combat | Loot: a Combat + Loot piece's whole contents).
+    [Flags]
+    public enum SetTag : byte { Plain = 1, Combat = 2, Loot = 4, Tier1 = 8, Tier2 = 16, Tier3 = 32 }
 
     /// One content set of a cell layout (`CellLayout.Sets`, owner Dec 4): everything in the cell but its walls, pits and shifting walls, with
     /// a tag and a weight. Numbers are in the design frame, as the layout's own.
     public sealed class CellSet
     {
-        public SetTag Tag;
+        public SetTag Tag = SetTag.Plain;
         public int Weight = 1;     // its share among the cell's sets of the same tag (0: kept, never rolled)
         public int[][] Sleepers = new int[0][];
         public int[][] Traps = new int[0][];
@@ -29,38 +31,88 @@ namespace Arena
         /// `ExpansionRoom.Sets` bits: the piece's modifiers that pick a set (PieceMods.cs).
         public const byte RoomCombat = 1, RoomLoot = 2;
 
+        /// Every tag, in the editor's order, with its name and short name (the SET row's key: one tag by name, several as "C+L").
+        public static readonly SetTag[] Tags = { SetTag.Plain, SetTag.Combat, SetTag.Loot, SetTag.Tier1, SetTag.Tier2, SetTag.Tier3 };
         public static readonly string[] TagNames = { "PLAIN", "COMBAT", "LOOT", "TIER I", "TIER II", "TIER III" };
+        public static readonly string[] TagShort = { "P", "C", "L", "I", "II", "III" };
+        public const SetTag PieceTags = SetTag.Plain | SetTag.Combat | SetTag.Loot, TierTags = SetTag.Tier1 | SetTag.Tier2 | SetTag.Tier3;
 
-        public static string TagName(SetTag t) => TagNames[(int)t % TagNames.Length];
+        /// A set's tags by name ("COMBAT + LOOT"), or short ("C+L") when there are several and `brief`.
+        public static string TagName(SetTag t, bool brief = false)
+        {
+            var parts = new List<string>();
+            for (int i = 0; i < Tags.Length; i++)
+                if ((t & Tags[i]) != 0)
+                    parts.Add(TagNames[i]);
+            if (parts.Count == 0)
+                return "NO TAG";
+            if (parts.Count == 1 || !brief)
+                return string.Join(" + ", parts);
+            parts.Clear();
+            for (int i = 0; i < Tags.Length; i++)
+                if ((t & Tags[i]) != 0)
+                    parts.Add(TagShort[i]);
+            return string.Join("+", parts);
+        }
+
+        /// The save line's and code's text of a set's tags: "Combat", "Combat+Loot" (`ParseTag` reads it; an old single tag reads as is).
+        public static string TagText(SetTag t)
+        {
+            var parts = new List<string>();
+            foreach (var g in Tags)
+                if ((t & g) != 0)
+                    parts.Add(g.ToString());
+            return string.Join("+", parts);
+        }
+
+        /// Tags from `TagText`; a name this build doesn't know is left out (false if none is known).
+        public static bool ParseTag(string text, out SetTag tag)
+        {
+            tag = 0;
+            foreach (var part in text.Split('+'))
+                foreach (var g in Tags)
+                    if (part.Trim() == g.ToString())
+                        tag |= g;
+            return tag != 0;
+        }
 
         /// The tag of a mystery tier (`ExpansionRoom.Tier`: a MysteryTier + 1).
-        public static SetTag TierTag(int tier) => (SetTag)((int)SetTag.Tier1 + Math.Max(0, Math.Min(2, tier - 1)));
+        public static SetTag TierTag(int tier) => (SetTag)((int)SetTag.Tier1 << Math.Max(0, Math.Min(2, tier - 1)));
 
-        /// Does layout `l` hold a set of this tag that can roll?
-        public static bool Has(CellLayout l, SetTag tag)
+        /// Does layout `l` hold a set carrying this tag that can roll?
+        public static bool Has(CellLayout l, SetTag tag) => Has(l, s => (s.Tag & tag) != 0);
+
+        static bool Has(CellLayout l, Func<CellSet, bool> fits)
         {
             foreach (var s in l.Sets ?? new CellSet[0])
-                if (s.Tag == tag && s.Weight > 0)
+                if (fits(s) && s.Weight > 0)
                     return true;
             return false;
         }
 
-        /// A set of this tag, by weight (1 + its index in `Sets`), or 0 if the layout has none.
-        public static int Pick(CellLayout l, SetTag tag, DetRandom rng)
+        /// A set carrying this tag, by weight (1 + its index in `Sets`), or 0 if the layout has none.
+        public static int Pick(CellLayout l, SetTag tag, DetRandom rng) => Pick(l, s => (s.Tag & tag) != 0, rng);
+
+        /// A set that fits, by weight (1 + its index in `Sets`), or 0 if none does.
+        public static int Pick(CellLayout l, Func<CellSet, bool> fits, DetRandom rng)
         {
             var sets = l.Sets ?? new CellSet[0];
             int total = 0;
-            foreach (var s in sets)
-                if (s.Tag == tag && s.Weight > 0)
-                    total += s.Weight;
+            for (int i = 0; i < sets.Length && i < MaxSets; i++)
+                if (fits(sets[i]) && sets[i].Weight > 0)
+                    total += sets[i].Weight;
             if (total == 0)
                 return 0;
             int roll = rng.Int(total);
             for (int i = 0; i < sets.Length && i < MaxSets; i++)
-                if (sets[i].Tag == tag && sets[i].Weight > 0 && (roll -= sets[i].Weight) < 0)
+                if (fits(sets[i]) && sets[i].Weight > 0 && (roll -= sets[i].Weight) < 0)
                     return i + 1;
             return 0;
         }
+
+        /// A placed piece's set for these modifiers: one tagged with `need` (Combat, or Plain for a piece without it) and, only for a Loot piece,
+        /// Loot. So a Combat + Loot set serves only Combat + Loot pieces, and a set tagged Plain + Combat serves both plain and Combat pieces.
+        public static bool FitsPiece(CellSet s, SetTag need, bool loot) => (s.Tag & need) != 0 && ((s.Tag & SetTag.Loot) != 0) == loot;
 
         /// The layout a plan builds with its sets in: the set's contents in place of the base's (and the loot set's chests and loot slots).
         public static CellLayout Apply(CellLayout l, CellLayouts.CellPlan plan)
@@ -156,8 +208,9 @@ namespace Arena
 
     public static partial class CellLayouts
     {
-        /// A cell's sets (Docs/CellContentSets.md): a mystery room's tier picks a set of that tier; a placed piece's modifiers pick the rest
-        /// (Combat: a Combat set; Loot: a Loot set's chests and loot slots; otherwise a Plain set). No set of the tag: the base contents,
+        /// A cell's sets (Docs/CellContentSets.md): a mystery room's tier picks a set carrying that tier; a placed piece's modifiers pick the rest
+        /// (Combat: a Combat set; Loot: a mixed set tagged Loot and Combat / Plain, else a Loot set's chests and loot slots over the Combat /
+        /// Plain set; otherwise a Plain set). No set of the tag: the base contents,
         /// which mystery rooms scale for their tier as before. Seeded from the cell's place, so every machine agrees.
         public static CellPlan PickSets(CellPlan plan, int tier, int roomSets, int cx, int cy)
         {
@@ -173,9 +226,17 @@ namespace Arena
                 return plan;
             }
             bool combat = (roomSets & CellSets.RoomCombat) != 0, loot = (roomSets & CellSets.RoomLoot) != 0;
-            plan.Set = CellSets.Pick(l, combat ? SetTag.Combat : SetTag.Plain, rng);
+            var need = combat ? SetTag.Combat : SetTag.Plain;
             if (loot)
-                plan.LootSet = CellSets.Pick(l, SetTag.Loot, rng);
+            {
+                // (a mixed set first: one tagged Combat + Loot (or Plain + Loot) is the whole room's contents)
+                plan.Set = CellSets.Pick(l, s => CellSets.FitsPiece(s, need, true), rng);
+                if (plan.Set > 0)
+                    return plan;
+            }
+            plan.Set = CellSets.Pick(l, s => CellSets.FitsPiece(s, need, false), rng);
+            if (loot)
+                plan.LootSet = CellSets.Pick(l, s => (s.Tag & CellSets.PieceTags) == SetTag.Loot, rng);  // (its chests and loot slots: a set tagged Loot alone)
             return plan;
         }
 
