@@ -321,7 +321,7 @@ namespace Arena
         {
             if (ArenaKind == ArenaLayout.Expanding && !RoomsOn)
                 return false;
-            if (RoomsOn && CurrentWorld.Core != CoreLayoutId.None)
+            if (RoomsOn && CurrentWorld.GridCore)
                 return true;
             return !LayoutRepicks(next);
         }
@@ -342,7 +342,7 @@ namespace Arena
                 BossArenaProps();  // a boss's own arena brings its crates, sleepers and loot (BossArenaGame.cs)
                 return;
             }
-            if (placed && layoutFresh && RoomsOn && CurrentWorld.Core != CoreLayoutId.None && coreCrates == CurrentWorld.Core)
+            if (placed && layoutFresh && RoomsOn && CurrentWorld.GridCore && coreCrates == CurrentWorld.Core)
                 layoutFresh = false;  // (the hub's first plan: the core's crates went down in the break already)
             if (!placed || layoutFresh)  // (a new floor plan as the wave starts brings its own cover with it)
                 ArenaProps(Wave);

@@ -1300,7 +1300,7 @@ namespace Arena
                 Name = "Expanding",
                 Areas = areas, Doors = doors.ToArray(), Arrivals = arrivals.ToArray(), Portals = new WorldPortal[0], Spans = spans.ToArray(), Cover = cover.ToArray(), Pits = pits.ToArray(), NodeSpots = spots,
                 Min = new V2(minX, minY), Max = new V2(maxX, maxY),
-                Hub = 0, Core = core, Shifts = shifts.ToArray(), Floors = floors.ToArray(),
+                Hub = 0, Core = core, GridCore = gridRun, Shifts = shifts.ToArray(), Floors = floors.ToArray(),
             };
             var portals = new WorldPortal[links == null ? 0 : links.Count];  // bought portal pairs (Docs/RoomBuilding2.md step 2)
             for (int i = 0; i < portals.Length; i++)
