@@ -239,14 +239,9 @@ namespace Arena
             cedSearch = DkField(search, cedSearch, 30, 11);
             if (cedSearch.Length == 0)
                 Ui.Label(new Rect(search.x + 8f, search.y, search.width - 8f, search.height), "Search layouts...", 11, CrtStyle.Muted, TextAnchor.MiddleLeft);
-            var keys = new Rect[4];  // (two rows: NEW, AS NEW over DELETE, IMPORT)
-            var kr1 = DkStack.Cells(new Rect(area.x, area.yMax - 50f, area.width, 23f), 2, 4f);
-            var kr2 = DkStack.Cells(new Rect(area.x, area.yMax - 24f, area.width, 23f), 2, 4f);
-            keys[0] = kr1[0]; keys[1] = kr1[1]; keys[2] = kr2[0]; keys[3] = kr2[1];
-            var whole = new Rect(area.x, area.yMax - 76f, area.width, 23f);  // (WHOLE ROOM: a blank room shape to draw as one, RoomWholeUi.cs)
-            if (DkTintKey(whole, "WHOLE ROOM", CrtStyle.Gold, cedShapePop, 10))
-                cedShapePop = !cedShapePop;
-            cedShapeAt = whole;
+            var newKey = new Rect(area.x, area.yMax - 24f, area.width, 24f);  // (+ NEW: a menu of the ways to start a cell)
+            cedShapeAt = newKey;
+            var whole = newKey;
             var chipRow = new Rect(area.x, search.yMax + 3f, area.width, 16f);
             if (DrawCellFilterChips(chipRow, ref cedFilter))
                 cedListScroll = 0;
@@ -335,41 +330,37 @@ namespace Arena
                 }
             }
 
-            if (DkTintKey(keys[3], "IMPORT", CrtStyle.Head, false, 10))
-                CedImportDrafts();  // (Docs/CellDrafts/*.txt: CellEditorSpeed.cs)
+            DrawCedPopKey(newKey, CedPop.New, "+  NEW", CrtStyle.Head, new List<CedItem>
+            {
+                Item("BLANK CELL", () => CedNewCell(CellGen.Empty("Cell"), "A blank cell in the pile (MINE), ready for any room. SAVE keeps it.")),
+                Item("COPY OF THIS CELL", CedAsNew, "this one stays as saved"),
+                Item("WHOLE ROOM...", () => cedPop = CedPop.Shape, "a shape as one canvas"),
+                Item("IMPORT DRAFTS", CedImportDrafts, "Docs/CellDrafts"),
+            }, true, 250f, "START A CELL");
+        }
 
-            // NEW (a blank cell), AS NEW (this cell as you have it now, a new cell; this one left as saved), DELETE (a new cell of
-            // yours goes; a saved one is marked for deletion), IMPORT (text drafts): every one a cell of the pile, in any room's picker
-            if (DkTintKey(keys[0], "NEW", CrtStyle.Head, false, 10))
-                CedNewCell(CellGen.Empty("Cell"), "A blank cell in the pile (MINE), ready for any room. SAVE keeps it.");
-            if (DkTintKey(keys[1], "AS NEW", CrtStyle.Head, false, 10))
-            {
-                var c = CellLayoutEdits.Clone(CedLayout());
-                string from = CellLayouts.All[cedIndex].Name;
-                if (cedWork != null && cedIndex < cedWork.Length) cedWork[cedIndex] = null;  // (the original keeps what's saved)
-                c.Name = from;
-                CedNewCell(c, "Kept as a new cell; " + from + " is left as saved.");
-            }
+        /// COPY OF THIS CELL: this cell as you have it now, a new cell; this one left as saved.
+        void CedAsNew()
+        {
+            var c = CellLayoutEdits.Clone(CedLayout());
+            string from = CellLayouts.All[cedIndex].Name;
+            if (cedWork != null && cedIndex < cedWork.Length) cedWork[cedIndex] = null;  // (the original keeps what's saved)
+            c.Name = from;
+            CedNewCell(c, "Kept as a new cell; " + from + " is left as saved.");
+        }
+
+        /// DELETE CELL: a new cell of yours goes (a saved one is in the code: only a new one goes from here).
+        void CedDeleteNew()
+        {
             string nm = CellLayouts.All[cedIndex].Name;
-            if (CellLayoutEdits.IsNew(cedIndex))
-            {
-                if (DkDangerKey(keys[2], "DELETE", false, 10))
-                {
-                    int inRooms = RoomDesigns.UsedIn(nm).Count;
-                    CellLayouts.Remove(cedIndex);
-                    RoomDesigns.NoRoll.Remove(nm);
-                    if (cedWork != null && cedIndex < cedWork.Length) { var w = new List<CellLayout>(cedWork); w.RemoveAt(cedIndex); cedWork = w.ToArray(); }
-                    CedPickLayout(Mathf.Max(0, cedIndex - 1));
-                    cedNote = nm + " is gone" + (inRooms > 0 ? " (it was in " + inRooms + " rooms: their slots show a problem)." : ".");
-                }
-            }
-            else
-            {
-                bool was = GUI.enabled;
-                GUI.enabled = false;  // (a saved cell is in the code: only a new one goes from here)
-                DkDangerKey(keys[2], "DELETE", false, 10);
-                GUI.enabled = was;
-            }
+            if (!CellLayoutEdits.IsNew(cedIndex))
+                return;
+            int inRooms = RoomDesigns.UsedIn(nm).Count;
+            CellLayouts.Remove(cedIndex);
+            RoomDesigns.NoRoll.Remove(nm);
+            if (cedWork != null && cedIndex < cedWork.Length) { var w = new List<CellLayout>(cedWork); w.RemoveAt(cedIndex); cedWork = w.ToArray(); }
+            CedPickLayout(Mathf.Max(0, cedIndex - 1));
+            cedNote = nm + " is gone" + (inRooms > 0 ? " (it was in " + inRooms + " rooms: their slots show a problem)." : ".");
         }
 
         /// A new cell of yours at the end of the pile, kept out of the old roll (for your rooms), opened in the editor.
@@ -433,13 +424,8 @@ namespace Arena
             for (int i = 0; i < n; i++)
             {
                 var t = tiles[from + i];
-                var r = cells[i];
-                bool on = cedTool == t.Tool;
-                if (DkTintKey(r, "", t.Ink.Equals(CrtStyle.Neutral) ? (Color?)null : t.Ink, on, 10))
+                if (DrawToolTile(cells[i], cedTool == t.Tool, t.Ink, t.Name, t.Key, r => CedToolIcon(r, t.Tool, t.Ink)))
                     cedTool = t.Tool;
-                CedToolIcon(new Rect(r.x, r.y + 2f, r.width, r.height * 0.55f), t.Tool, t.Ink);
-                Ui.Label(new Rect(r.x, r.y + r.height * 0.55f, r.width, r.height * 0.45f - 2f), t.Name, 8, on ? Color.white : CrtKit.SoftText(t.Ink, false), TextAnchor.MiddleCenter, true);
-                Ui.Label(new Rect(r.x, r.y + 1f, r.width - 3f, 10f), CedKeyName(t.Key), 7, CrtStyle.Muted, TextAnchor.UpperRight);
             }
             return y + h;
         }
@@ -869,14 +855,7 @@ namespace Arena
             CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS LAYOUT", who + (inRooms > 0 ? " · in " + inRooms + " room" + (inRooms == 1 ? "" : "s") : " · in no room"));
             var nameRow = new Rect(inner.x, inner.y + 16f, inner.width, 20f);
             Ui.Label(new Rect(nameRow.x, nameRow.y, 50f, 20f), "NAME", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            var copy = new Rect(nameRow.xMax - 92f, nameRow.y, 92f, 20f);
-            var nf = new Rect(nameRow.x + 52f, nameRow.y, copy.x - 4f - nameRow.x - 52f, 20f);
-            if (DkTintKey(copy, "COPY CODE", CrtStyle.Head, false, 9))
-            {
-                // (the layout as you have it now, as its exact code entry: paste it to Claude to put in the game verbatim)
-                GUIUtility.systemCopyBuffer = LayoutFold.CopyText(l, RoomDesigns.NoRoll.Contains(CellLayouts.All[cedIndex].Name));
-                cedNote = "Copied " + l.Name + "'s code (" + CellGen.Count(l) + " things) to the clipboard: paste it to Claude to put in the game as is.";
-            }
+            var nf = new Rect(nameRow.x + 52f, nameRow.y, nameRow.width - 52f, 20f);
             if (fresh)  // (a new cell of yours, not in the code yet: its name can change; your rooms follow it)
             {
                 string nn = DkField(nf, l.Name, 28, 11).Replace("\t", " ").Replace("\"", "'");
@@ -893,7 +872,7 @@ namespace Arena
                 // ROLL: in the old roll, or kept for your hand-made rooms only (RoomDesigns.NoRoll; saved with the rooms)
                 string name = CellLayouts.All[cedIndex].Name;
                 bool out_ = RoomDesigns.NoRoll.Contains(name);
-                int pick = CedPairRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), "ROLL", "YES", "ROOMS ONLY", out_ ? 1 : 0, CrtStyle.Gold);
+                int pick = CedPairRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), "ROLL", "YES", "NO", out_ ? 1 : 0, CrtStyle.Gold);
                 if ((pick == 1) != out_)
                 {
                     RdPush();
@@ -999,73 +978,71 @@ namespace Arena
             CedSelect(CedThing.None, -1);
         }
 
-        /// UNDO / REDO / CLEAR / REVERT, then TEST / SAVE / FOLDER. `revertKey` is where REVERT is (its list is handled by DrawCedCells).
-        void DrawCedActions(Rect r1, Rect r2, CellLayout l)
+        /// The action bar: UNDO / REDO / MORE (REVERT, CLEAR, COPY CODE, FOLDER, DELETE CELL), then TEST / SAVE.
+        void DrawCedActions(Rect area, CellLayout l)
         {
-            var a = DkStack.Cells(r1, 4, 4f);
-            bool was = GUI.enabled;
-            GUI.enabled = was && cedUndo.Count > 0;
-            if (DkKey(a[0], "UNDO", false, 10)) CedUndo();
-            GUI.enabled = was && cedRedo.Count > 0;
-            if (DkKey(a[1], "REDO", false, 10)) CedRedoStep();
-            GUI.enabled = was;
-            if (DkDangerKey(a[2], "CLEAR", false, 10))
-            {
-                CedPush();
-                l.Walls = new int[0][];
-                l.SetTraps = new int[0][]; l.Pits = new int[0][]; l.Chests = new int[0][]; l.Spawns = new SetSpawn[0];
-                CedSelect(CedThing.None, -1);
-            }
-            if (DkKey(a[3], "REVERT", false, 10))
-                CedRevert();
             bool anyDirty = cedTested;
             for (int i = 0; i < cedWork.Length; i++)
                 anyDirty |= CedDirty(i);
-            float tw = 74f, fw = 56f;
-            var test = new Rect(r2.x, r2.y, tw, r2.height);
-            var save = new Rect(test.xMax + 4f, r2.y, r2.width - tw - fw - 8f, r2.height);
-            if (DkTintKey(test, cedRot > 0 ? "TEST " + cedRot * 90 + "°" : "TEST", CrtStyle.Head, false, 12))
-                CedTestCell();
-            if (DkTintKey(save, anyDirty ? "SAVE *" : "SAVE", CrtStyle.Gold, anyDirty, 14))
-                CedSave();
-            LayoutFolderKey(new Rect(save.xMax + 4f, r2.y, fw, r2.height));
+            DrawCedActionBar(area, cedUndo.Count > 0, CedUndo, cedRedo.Count > 0, CedRedoStep, cedRot > 0 ? "TEST " + cedRot * 90 + "°" : "TEST", true, CedTestCell,
+                "SAVE", anyDirty, CedSave, new List<CedItem>
+                {
+                    Item("REVERT", CedRevert, "to the last save"),
+                    Item("COPY CODE", () =>
+                    {
+                        // (the layout as you have it now, as its exact code entry: paste it to Claude to put in the game verbatim)
+                        GUIUtility.systemCopyBuffer = LayoutFold.CopyText(l, RoomDesigns.NoRoll.Contains(CellLayouts.All[cedIndex].Name));
+                        cedNote = "Copied " + l.Name + "'s code (" + CellGen.Count(l) + " things) to the clipboard: paste it to Claude to put in the game as is.";
+                    }, "for Claude"),
+                    FolderItem(),
+                    Item("CLEAR CANVAS", () =>
+                    {
+                        CedPush();
+                        l.Walls = new int[0][];
+                        l.SetTraps = new int[0][]; l.Pits = new int[0][]; l.Chests = new int[0][]; l.Spawns = new SetSpawn[0];
+                        CedSelect(CedThing.None, -1);
+                    }, "", true),
+                    Item("DELETE CELL", CedDeleteNew, CellLayoutEdits.IsNew(cedIndex) ? "not saved yet" : "saved cells stay", true, !CellLayoutEdits.IsNew(cedIndex)),
+                });
         }
 
         // --- The canvas bar -------------------------------------------------------------------------------------------------
 
-        /// TURN, MIRROR X / Y and the problems chip over the canvas, the layer chips under them (each with how many it holds).
-        void DrawCedCanvasBar(Rect bar, Rect layers, CellLayout l, List<CellProblem> problems)
+        /// The canvas bar, one row: TURN, MIRROR X / Y, VIEW (the layers, each with how many it holds), the problems chip, and ROLL /
+        /// REMIX (a whole room: its shape).
+        void DrawCedCanvasBar(Rect bar, CellLayout l, List<CellProblem> problems)
         {
-            var turn = new Rect(bar.x, bar.y, 74f, bar.height);
+            var turn = new Rect(bar.x, bar.y, 58f, bar.height);
             bool wasOn = GUI.enabled;
             GUI.enabled = wasOn && !cedWholeOn;  // (a whole room is drawn as the room lies)
-            if (DkKey(turn, "TURN " + (cedWholeOn ? 0 : cedRot * 90) + "°", cedRot > 0 && !cedWholeOn, 10))
+            if (DkKey(turn, "TURN " + (cedWholeOn ? 0 : cedRot * 90) + "°", cedRot > 0 && !cedWholeOn, 9))
                 cedRot = (cedRot + 1) & 3;
             GUI.enabled = wasOn;
-            var mx = new Rect(turn.xMax + 4f, bar.y, 76f, bar.height);
-            var my = new Rect(mx.xMax + 4f, bar.y, 76f, bar.height);
-            if (DkTintKey(mx, "MIRROR X", CrtStyle.Gold, cedMirrorX, 10)) cedMirrorX = !cedMirrorX;
-            if (DkTintKey(my, "MIRROR Y", CrtStyle.Gold, cedMirrorY, 10)) cedMirrorY = !cedMirrorY;
-            var pr = cedWholeOn ? DrawCedWholeBarKeys(new Rect(my.xMax + 8f, bar.y, bar.xMax - my.xMax - 8f, bar.height))
-                : DrawCedGenKeys(new Rect(my.xMax + 8f, bar.y, bar.xMax - my.xMax - 8f, bar.height), l);
+            var mx = new Rect(turn.xMax + 4f, bar.y, 68f, bar.height);
+            var my = new Rect(mx.xMax + 4f, bar.y, 68f, bar.height);
+            if (DkTintKey(mx, "MIRROR X", CrtStyle.Gold, cedMirrorX, 9)) cedMirrorX = !cedMirrorX;
+            if (DkTintKey(my, "MIRROR Y", CrtStyle.Gold, cedMirrorY, 9)) cedMirrorY = !cedMirrorY;
+            var view = new Rect(my.xMax + 4f, bar.y, 74f, bar.height);
+            int[] counts = { l.Walls.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length, l.Spawns.Length, -1 };
+            var layers = new List<CedItem>();
+            for (int i = 0; i < CedLayerNames.Length; i++)
+            {
+                int bit = 1 << i;
+                layers.Add(new CedItem { Name = CedLayerNames[i], Hint = ((cedHidden & bit) == 0 ? "" : "hidden  ") + (counts[i] >= 0 ? counts[i].ToString() : ""), On = (cedHidden & bit) == 0, Stay = true, Do = () => cedHidden ^= bit });
+            }
+            int hidden = 0;
+            for (int i = 0; i < CedLayerNames.Length; i++) if ((cedHidden & (1 << i)) != 0) hidden++;
+            DrawCedPopKey(view, CedPop.View, hidden > 0 ? "VIEW " + (CedLayerNames.Length - hidden) + "/" + CedLayerNames.Length : "VIEW", hidden > 0 ? CrtStyle.Warn : (Color?)null, layers, false, 150f, "LAYERS");
+            var pr = cedWholeOn ? DrawCedWholeBarKeys(new Rect(view.xMax + 6f, bar.y, bar.xMax - view.xMax - 6f, bar.height))
+                : DrawCedGenKeys(new Rect(view.xMax + 6f, bar.y, bar.xMax - view.xMax - 6f, bar.height), l);
             if (problems.Count == 0)
-                Ui.Label(pr, "NO PROBLEMS", 9, CrtStyle.Head.WithAlpha(0.7f), TextAnchor.MiddleRight, true);
+                Ui.Label(pr, "OK", 9, CrtStyle.Head.WithAlpha(0.7f), TextAnchor.MiddleCenter, true);
             else
             {
                 cedProbFocus %= problems.Count;
-                string t = "! " + problems.Count + (problems.Count == 1 ? " PROBLEM" : " PROBLEMS");  // (which one is shown, and its text: the note under THIS LAYOUT)
+                string t = "! " + problems.Count;  // (which one is shown, and its text: the note under THIS LAYOUT; a click shows the next)
                 if (DkDangerKey(pr, t, true, 10))
                     cedProbFocus = (cedProbFocus + 1) % problems.Count;
-            }
-            int[] counts = { l.Walls.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length, l.Spawns.Length, -1 };
-            var chips = DkStack.Cells(layers, CedLayerNames.Length, 3f);
-            for (int i = 0; i < chips.Length; i++)
-            {
-                bool shown = (cedHidden & (1 << i)) == 0;
-                if (DkKey(chips[i], CedLayerNames[i] + (counts[i] >= 0 ? " " + counts[i] : ""), shown, FxCalm, size: 9, minSize: 7, rawSize: true))
-                    cedHidden ^= 1 << i;
-                if (!shown)
-                    Ui.Fill(new Rect(chips[i].x + 4f, chips[i].center.y, chips[i].width - 8f, 1f), CrtStyle.Muted);  // (struck through)
             }
         }
     }

@@ -393,7 +393,6 @@ namespace Arena
             cedStamp = CellGen.Stamps.Count - 1;
         }
 
-        bool cedRollOpen;   // ROLL's settings (the arrow key by ROLL): DENSITY, STYLE, PITS, SEED
         Rect cedRollPop;    // ...where they open, over the canvas (the canvas leaves the mouse there alone)
         int cedFreshRoll = -1;  // the pile cell ROLL just made, untouched since: ROLL again rolls it over instead of piling up more
 
@@ -436,19 +435,17 @@ namespace Arena
         /// ROLL and REMIX keys at the right of the canvas bar; returns the bar's room left for the problems chip.
         Rect DrawCedGenKeys(Rect pr, CellLayout l)
         {
-            var remix = new Rect(pr.xMax - 62f, pr.y, 62f, pr.height);
-            var more = new Rect(remix.x - 24f, pr.y, 20f, pr.height);
-            var roll = new Rect(more.x - 48f, pr.y, 46f, pr.height);
+            var remix = new Rect(pr.xMax - 54f, pr.y, 54f, pr.height);
+            var more = new Rect(remix.x - 22f, pr.y, 18f, pr.height);
+            var roll = new Rect(more.x - 46f, pr.y, 44f, pr.height);
             if (DkTintKey(roll, "ROLL", CrtStyle.Head, false, 10))
                 CedRoll(l, cedRollSeed++);
             if (DkTintKey(more, "", CrtStyle.Head, cedRollOpen, 10))
                 cedRollOpen = !cedRollOpen;
-            for (int i = 0; i < 4; i++)  // (a small arrow, down when shut and up when open: drawn, as the font has no arrow)
-            {
-                float w = 7f - 2f * i, y = more.center.y + (cedRollOpen ? 1.5f - i : i - 1.5f) * 1.5f;
-                Ui.Fill(new Rect(more.center.x - w / 2f, y - 0.75f, w, 1.5f), cedRollOpen ? Color.white : CrtStyle.Head);
-            }
+            CedArrow(more, cedRollOpen, cedRollOpen ? Color.white : CrtStyle.Head);
             cedRollPop = new Rect(remix.xMax - 236f, pr.yMax + 4f, 236f, 124f);
+            if (cedRollOpen)
+                cedPopRect = cedRollPop;
             if (DkTintKey(remix, "REMIX", CrtStyle.Head, false, 10))
             {
                 var next = CellGen.Remix(l, ++cedRemixSeed);
@@ -460,7 +457,7 @@ namespace Arena
                     CedNewCell(next, "a remix (seed " + cedRemixSeed + ", " + CellGen.SymOf(l) + " symmetry kept) as a new cell; the original is untouched.");
                 }
             }
-            return new Rect(pr.x, pr.y, roll.x - 6f - pr.x, pr.height);
+            return new Rect(pr.x, pr.y, roll.x - 4f - pr.x, pr.height);
         }
 
         /// IMPORT: every draft in Docs/CellDrafts/*.txt the pile doesn't have yet becomes a cell of yours.
