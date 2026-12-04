@@ -31,6 +31,7 @@ static partial class Program
                 cells.Add(CellLayoutEdits.FromLine(raw.Split('\t'), 0));
         retiredCells = cells.ToArray();
         CellLayouts.All = (CellLayout[])retiredCells.Clone();
+        CellLayouts.OldRoll = true;  // (the retired roll, so the suites can test how cells work: Docs/RoomTiers.md)
         CellLayouts.ForgetTurned();
         var core = new List<CoreLayout>();
         foreach (var raw in File.ReadAllLines(Path.Combine(dir, "CoreLayouts.txt")))
@@ -100,14 +101,16 @@ static partial class Program
         }
     }
 
-    /// Runs `check` on the game as it ships: no cell layouts, no core plans; then the retired ones are back.
+    /// Runs `check` on the game as it ships: no cell layouts, no core plans, no old roll; then the retired ones are back.
     static void BareSlate(Action check)
     {
         var cells = CellLayouts.All;
         var core = CoreLayouts.All;
+        bool oldRoll = CellLayouts.OldRoll;
         try
         {
             CellLayouts.All = new CellLayout[0];
+            CellLayouts.OldRoll = false;
             CoreLayouts.All = new CoreLayout[0];
             CellLayouts.ForgetTurned();
             BareHubs(check);
@@ -116,6 +119,7 @@ static partial class Program
         {
             CellLayouts.All = cells;
             CoreLayouts.All = core;
+            CellLayouts.OldRoll = oldRoll;
             CellLayouts.ForgetTurned();
         }
     }
@@ -140,13 +144,14 @@ static partial class Program
                 CellLayouts.AddWalls(walls, r, CellLayouts.Plans(rooms));
             Check(walls.Count == 0, "and no walls inside the rooms (" + walls.Count + ")");
 
-            // A cell of yours: kept for your rooms at first, so the roll stays bare; in the roll, every lone cell takes it.
+            // A cell of yours in no room: the rooms stay bare (the old roll is retired, Docs/RoomTiers.md); with the old roll (the suites'), every lone cell takes it.
             int mine = CellLayoutEdits.AddNew(CellLayoutEdits.Clone(retiredCells[0]), "Mine");
-            Check(CellLayouts.Plans(rooms).Count == 0 || !RoomDesigns.NoRoll.Contains(CellLayouts.All[mine].Name), "a new cell kept for your rooms leaves the roll bare");
-            RoomDesigns.NoRoll.Remove(CellLayouts.All[mine].Name);
             CellLayouts.ForgetTurned();
+            Check(CellLayouts.Plans(rooms).Count == 0, "a new cell in no room leaves the rooms bare: no old roll");
+            CellLayouts.OldRoll = true;
             var plans = CellLayouts.Plans(rooms);
-            Check(plans.Count > 0 && plans.Values.All(p => p.Layout == mine), "a cell in the roll is taken by every grid cell (" + plans.Count + ")");
+            CellLayouts.OldRoll = false;
+            Check(plans.Count > 0 && plans.Values.All(p => p.Layout == mine), "with the old roll (the suites') a cell is taken by every grid cell (" + plans.Count + ")");
 
             // A run on the bare slate: the host places pieces and the friend sees them, no layouts anywhere.
             int port = nextPort++;

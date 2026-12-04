@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// Hand-made rooms (RoomDesigns.cs, Docs/CellDesigner.md): a piece shape's slots take cells you picked, by SLOTS or SETS, and each shape's
-// YOURS share phases the old roll out.
+// Hand-made rooms (RoomDesigns.cs, Docs/CellDesigner.md, Docs/RoomTiers.md): a piece shape's slots take cells you picked, by SLOTS or SETS;
+// every room of a shape with a LIVE room is one of them.
 static partial class Program
 {
     static void RoomDesignsTest()
@@ -28,14 +28,10 @@ static partial class Program
             sets.SetList[0] = new RoomSet { Weight = 2, Cells = { new RoomPick(a, 1, 0), new RoomPick(a, 1, 0), new RoomPick(b, 1, 1) } };
             sets.SetList.Add(new RoomSet { Weight = 1, Cells = { new RoomPick(a, 1, 0), new RoomPick(c, 1, RoomPick.Any), new RoomPick(d, 1, 0) } });
             RoomDesigns.All = new List<RoomDesign> { slots, sets };
-            RoomDesigns.Share = new int[RoomDesigns.Shapes];
-            RoomDesigns.Share[(int)PieceShape.TetL] = 100;
-            RoomDesigns.Share[(int)PieceShape.TriI] = 100;
-            RoomDesigns.NoRoll = new HashSet<string> { b };
             string text = RoomDesigns.Text();
-            RoomDesigns.Parse(text);
-            Check(RoomDesigns.Text() == text && RoomDesigns.All.Count == 2 && RoomDesigns.All[1].Sets && !RoomDesigns.All[1].Turns && RoomDesigns.Share[(int)PieceShape.TetL] == 100 && RoomDesigns.NoRoll.Contains(b),
-                "a SLOTS room, a SETS room, the shapes' shares and the cells kept out of the roll read back as saved");
+            RoomDesigns.Parse("share\t100,0,0,0,0,0,0,0,0\nnoroll\t" + b + "\n" + text);  // (an old file's retired share and noroll lines are read past)
+            Check(RoomDesigns.Text() == text && RoomDesigns.All.Count == 2 && RoomDesigns.All[1].Sets && !RoomDesigns.All[1].Turns,
+                "a SLOTS room and a SETS room read back as saved (an old file's YOURS shares and ROOMS ONLY lines read past)");
             slots = RoomDesigns.All[0];
             sets = RoomDesigns.All[1];
 
@@ -93,7 +89,7 @@ static partial class Program
                 var names = bend.Select(x => CellLayouts.All[placed[CellLayouts.CellKey(x[0] + s * 5, x[1] - s)].Layout].Name).ToArray();
                 if (names[0] == a && (names[1] == b || names[1] == c) && names[2] == d && names[3] == a) inPool++;
             }
-            Check(yours == 40 && inPool == 40, "YOURS 100%: every L piece as drawn is your room, each slot from its pool (" + yours + ", " + inPool + " of 40)");
+            Check(yours == 40 && inPool == 40, "every L piece as drawn is your room, each slot from its pool (" + yours + ", " + inPool + " of 40)");
 
             // A room AS DRAWN only where the piece lies as drawn; SETS keep their cells together
             var line = new[] { new[] { 0, 0 }, new[] { 1, 0 }, new[] { 2, 0 } };
@@ -110,26 +106,21 @@ static partial class Program
             bool none = Enumerable.Range(0, 20).All(s => RoomDesigns.Roll(upright.Select(x => new[] { x[0] + s, x[1] + s * 4 }).ToList()) == null);
             Check(rolled == 40 && asSet == 40 && none, "SETS: a whole set each time (" + asSet + " of 40); AS DRAWN: never on a piece turned the other way");
 
-            // Share 0, a draft or an empty slot: the old roll
-            RoomDesigns.Share[(int)PieceShape.TetL] = 0;
-            bool off0 = RoomDesigns.Roll(bend.ToList()) == null;
-            RoomDesigns.Share[(int)PieceShape.TetL] = 100;
+            // Every piece of a shape with a LIVE room is one (no YOURS share since Dec 4); a draft or an empty slot: none (bare floor)
+            bool off0 = Enumerable.Range(0, 30).All(s => RoomDesigns.Roll(bend.Select(x => new[] { x[0] + s * 5, x[1] - s }).ToList()) != null);
             slots.Live = false;
             bool draft = RoomDesigns.Roll(bend.ToList()) == null;
             slots.Live = true;
             slots.Slots[2].Clear();
             bool empty = RoomDesigns.Roll(bend.ToList()) == null && RoomDesigns.Problems(slots).Count == 1;
-            Check(off0 && draft && empty, "YOURS 0%, a draft, or a slot with no cell: the old roll");
+            Check(off0 && draft && empty, "every piece of a shape with a LIVE room is one of yours; a draft or a slot with no cell: none");
 
-            // Out of the roll: the old roll never gives a cell kept for your rooms
+            // No room of the shape, no old roll (the game since Dec 4): bare floor
             RoomDesigns.All.Clear();
-            int outs = 0;
-            for (int s = 0; s < 200; s++)
-            {
-                var p = CellLayouts.PlansOfCells(new HashSet<long> { CellLayouts.CellKey(s * 7, -s * 3) });
-                outs += p.Values.Count(x => CellLayouts.All[x.Layout].Name == b);
-            }
-            Check(outs == 0, "a cell kept for your rooms never comes out of the old roll (" + outs + " times in 200)");
+            CellLayouts.OldRoll = false;
+            bool bare = CellLayouts.PlansOfCells(new HashSet<long> { CellLayouts.CellKey(3, 4) }).Count == 0;
+            CellLayouts.OldRoll = true;
+            Check(bare, "a shape with no room of yours is bare floor (the old roll is retired)");
 
             // The code: SAVE in the Unity editor writes the rooms into RoomDesigns.Generated.cs's Data
             RoomDesigns.All.Add(sets);

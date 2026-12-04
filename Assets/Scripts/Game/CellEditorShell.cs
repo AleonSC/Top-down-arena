@@ -170,7 +170,8 @@ namespace Arena
             {
                 "ROOMS: hand-made rooms per piece shape. Pick a shape, NEW a room, click a slot to pick its cells.",
                 "SLOTS: a pool of cells per slot  ·  SETS: whole sets of cells  ·  set it LIVE to roll it.",
-                "Each shape's YOURS share phases out the old roll.",
+                "Every room is one of yours (a shape with none is bare floor).  THIS ROOM: COPY CODE.",
+                "TIER I-III: a room's mystery variants (+ adds one from BASE; contents only, walls and pits stay BASE's).",
                 "MORE: revert, the folder.",
             }
             : new[]

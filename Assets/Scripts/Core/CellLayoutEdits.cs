@@ -365,7 +365,8 @@ namespace Arena
             return l;
         }
 
-        /// Content sets as `Tag/weight/(three empty: the retired slots)/set traps/(empty: the retired chest)/enemies/chests|...` (each part as the layout's own fields).
+        /// Content sets as `Tag/weight/(three empty: the retired slots)/set traps/(empty: the retired chest)/enemies/chests|...` (each part as the layout's own fields),
+        /// a room's tier variant (`CellSet.Room`) with `/room/variant` after.
         internal static string JoinSets(CellSet[] a)
         {
             var parts = new string[a.Length];
@@ -373,7 +374,8 @@ namespace Arena
             {
                 var t = a[i];
                 parts[i] = CellSets.TagText(t.Tag) + "/" + t.Weight + "////" + Join(t.SetTraps ?? new int[0][])
-                    + "//" + JoinSpawns(t.Spawns ?? new SetSpawn[0]) + "/" + Join(t.Chests ?? new int[0][]);
+                    + "//" + JoinSpawns(t.Spawns ?? new SetSpawn[0]) + "/" + Join(t.Chests ?? new int[0][])
+                    + (string.IsNullOrEmpty(t.Room) ? "" : "/" + t.Room + "/" + t.Variant);
             }
             return string.Join("|", parts);
         }
@@ -387,8 +389,8 @@ namespace Arena
             foreach (var item in s.Split('|'))
             {
                 var f = item.Split('/');
-                if (f.Length != 9)
-                    throw new FormatException("expected 9 parts (tag/weight/sleepers/traps/loot/set traps/chest/enemies/chests) in '" + item + "'");
+                if (f.Length != 9 && f.Length != 11)
+                    throw new FormatException("expected 9 parts (tag/weight/sleepers/traps/loot/set traps/chest/enemies/chests, then room/variant) in '" + item + "'");
                 if (!CellSets.ParseTag(f[0], out SetTag tag))
                     continue;
                 list.Add(new CellSet
@@ -396,6 +398,7 @@ namespace Arena
                     Tag = tag, Weight = int.Parse(f[1], System.Globalization.CultureInfo.InvariantCulture),
                     SetTraps = Split(f[5], 6, 8, 9),  // (f[2..4], the retired slots, are read past)
                     Spawns = SplitSpawns(f[7]), Chests = Split(f[8], 3, 4),
+                    Room = f.Length == 11 ? f[9] : "", Variant = f.Length == 11 ? int.Parse(f[10], System.Globalization.CultureInfo.InvariantCulture) : 0,
                 });
             }
             return list.ToArray();

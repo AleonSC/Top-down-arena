@@ -56,9 +56,9 @@ namespace Arena
         /// A blank room of this shape to draw on.
         public static CellLayout Blank(string name = "") => CellGen.Empty(name);
 
-        /// The room's cells drawn as one: slot i takes cells[i] (by name; turned by its pick's turn, ANY as drawn), and walls or box pits
-        /// cut at a seam (the same span on both sides) become one again.
-        public static CellLayout Compose(PieceShape s, IList<RoomPick> cells)
+        /// The room's cells drawn as one: slot i takes cells[i] (by name; turned by its pick's turn, ANY as drawn; with `sets`, slot i's
+        /// content set `sets[i]`: a tier variant), and walls or box pits cut at a seam (the same span on both sides) become one again.
+        public static CellLayout Compose(PieceShape s, IList<RoomPick> cells, IList<int> sets = null)
         {
             int n = Expansion.PieceShapeCells(s);
             var whole = Blank();
@@ -67,7 +67,7 @@ namespace Arena
                 int at = CellLayouts.IndexOf(cells[i].Cell);
                 if (at < 0)
                     continue;
-                var l = CellLayouts.All[at];
+                var l = sets != null && i < sets.Count && sets[i] > 0 ? CellSets.Apply(CellLayouts.All[at], new CellLayouts.CellPlan { Layout = at, Set = sets[i] }) : CellLayouts.All[at];  // (a tier variant's contents: RoomDesigns.ShownSets)
                 int rot = cells[i].Rot == RoomPick.Any ? 0 : cells[i].Rot & 3;
                 var o = Origin(s, i);
                 whole = CellGen.Merge(whole, CellGen.Shift(CellGen.Turn(l, rot, C, C), o[0], o[1]));

@@ -36,8 +36,7 @@ namespace Arena
         /// swapped (`CellSets.Swap`); `CellSets.Canonical` swaps them back, and every save does.
         public int ActiveSet = -1;
 
-        /// Made in the Cell Editor (owner Dec 3, Docs/CellDesigner.md "Cell pile"): one of your cells, listed under MINE; a new one starts
-        /// kept out of the old roll (`RoomDesigns.NoRoll`), for your hand-made rooms.
+        /// Made in the Cell Editor (owner Dec 3, Docs/CellDesigner.md "Cell pile"): one of your cells, listed under MINE.
         public bool Made;
 
         /// A cell cut from a whole room (owner Dec 3, `RoomWhole.Split`): the sides that open onto the room's other cells (1 top, 2 bottom,
@@ -181,9 +180,11 @@ namespace Arena
         public static CellLayout[] All =  // (the Cell Editor adds your cells at the end: `Add`)
         {
             new CellLayout { Name = "Cell",
-                Walls = new[] { W(175, 0, 25, 150), W(400, 0, 25, 150), W(0, 175, 150, 25), W(0, 400, 150, 25), W(175, 450, 25, 150), W(400, 450, 25, 150), W(450, 400, 150, 25), W(450, 175, 150, 25) },
-                SetTraps = new[] { Slow(150, 150, 300, 300), Turret(0, 150), Turret(0, 450), Turret(600, 450), Turret(600, 150) },
-                Chests = new[] { Ch(ChestKind.Vector, 75, 525), Ch(ChestKind.Vector, 525, 525), Ch(ChestKind.Vector, 525, 75), Ch(ChestKind.Vector, 75, 75) },
+                Walls = new[] { W(175, 0, 25, 150), W(400, 0, 25, 150), W(0, 175, 150, 25), W(0, 400, 150, 25), W(175, 450, 25, 150), W(400, 450, 25, 150), W(450, 400, 150, 25), W(450, 175, 150, 25), W(150, 100, 25, 25), W(425, 100, 25, 25), W(475, 150, 25, 25), W(425, 475, 25, 25), W(475, 425, 25, 25), W(150, 475, 25, 25), W(100, 425, 25, 25), W(100, 150, 25, 25) },
+                SetTraps = new[] { Turret(0, 150), Turret(0, 450), Turret(600, 450), Turret(600, 150), Laser(400, 125, 200, 125, 0), Laser(125, 200, 125, 400, 0), Laser(200, 475, 400, 475, 0), Laser(475, 400, 475, 200, 0), Slow(150, 150, 300, 100), Slow(150, 350, 300, 100), Slow(350, 250, 100, 100), Slow(150, 250, 100, 100) },
+                Pits = new[] { W(250, 250, 100, 100) },
+                Spawns = new[] { SRole(FactionRole.Guard, 525, 575, 1, 200), SRole(FactionRole.Guard, 450, 575, 1, 200), SRole(FactionRole.Guard, 75, 575, 1, 200), SRole(FactionRole.Guard, 150, 575, 1, 200), SRole(FactionRole.Guard, 75, 25, 1, 200), SRole(FactionRole.Guard, 150, 25, 1, 200), SRole(FactionRole.Guard, 450, 25, 1, 200), SRole(FactionRole.Guard, 525, 25, 1, 200) },
+                Chests = new[] { Ch(ChestKind.Vector, 25, 575), Ch(ChestKind.Vector, 575, 575), Ch(ChestKind.Vector, 575, 25), Ch(ChestKind.Vector, 25, 25) },
                 Made = true },
             new CellLayout { Name = "Single 1 A",
                 Walls = new[] { W(400, 0, 25, 125), W(175, 0, 25, 125), W(0, 175, 125, 25), W(0, 400, 125, 25), W(475, 400, 125, 25), W(475, 175, 125, 25), W(400, 475, 25, 125), W(175, 475, 25, 125) },
@@ -203,9 +204,10 @@ namespace Arena
         /// Is layout `index` one of the room-like ones (doorways, Corner Closets to Safe Room)? The Cell Editor lists them apart.
         public static bool RoomLike(int index) => index >= 0 && index < All.Length && Array.IndexOf(RoomLikeNames, All[index].Name) >= 0;
 
-        /// Percent of a tiered mystery room's cells that take a layout with a set of its tier (`CellSets.TierPlan`; the rest are planned as
-        /// any room's, and take a set of their tier only if their layout has one).
-        public const int TierChance = 70;
+        /// The retired roll (every cell its own random layout by its role in the piece) for a room with no hand-made room to take: off in
+        /// the game since Dec 4 (Docs/RoomTiers.md: every room is hand-made, one with none of its shape is bare floor); the test suites
+        /// that load the retired cells turn it on to test how cells work.
+        public static bool OldRoll;
 
         /// Every layout, in `All` order (each one any room can roll: walls are shared, Docs/CellContentSets.md).
         public static int[] Every()
@@ -252,8 +254,12 @@ namespace Arena
             if (plans == null)
             {
                 plans = new Dictionary<long, CellPlan>();
-                foreach (var c in list)
-                    plans[Key(c[0], c[1])] = NotOutOfRoll(PlanOf(cells, c[0], c[1]), c[0], c[1]);
+                if (OldRoll)
+                    foreach (var c in list)
+                    {
+                        var p = PlanOf(cells, c[0], c[1]);
+                        if (p.Layout >= 0) plans[Key(c[0], c[1])] = p;
+                    }
             }
             MarkSeams(plans, cells);
             return plans;
@@ -294,18 +300,6 @@ namespace Arena
             l.RemoveAt(index);
             All = l.ToArray();
             ForgetTurned();
-        }
-
-        /// The layouts not kept out of the old roll (`RoomDesigns.NoRoll`); all of them if every one is.
-        static int[] InRoll(int[] list)
-        {
-            if (RoomDesigns.NoRoll.Count == 0)
-                return list;
-            var ok = new List<int>();
-            foreach (int i in list)
-                if (!RoomDesigns.OutOfRoll(i))
-                    ok.Add(i);
-            return ok.ToArray();  // (none in the roll: none, a bare cell)
         }
 
         public static void ForgetTurned()
@@ -473,15 +467,18 @@ namespace Arena
                     tier = Math.Max(tier, rooms[gi].Tier);
                     setBits |= rooms[gi].Sets;
                 }
-                var made = tier == 0 && Designed(rooms, group) ? RoomDesigns.Roll(list) : null;  // (a hand-made room, by its shape's YOURS share: RoomDesigns.cs)
+                var made = Designed(rooms, group) ? RoomDesigns.Roll(list, tier, setBits) : null;  // (one of your LIVE rooms of its shape, its contents by tier: RoomDesigns.cs)
                 foreach (var c in list)
                 {
                     if (made != null)
                     {
-                        plans[Key(c[0], c[1])] = PickSets(made[Key(c[0], c[1])], tier, setBits, c[0], c[1]);
+                        if (made.TryGetValue(Key(c[0], c[1]), out var mp))
+                            plans[Key(c[0], c[1])] = mp;
                         continue;
                     }
-                    var plan = PickSets(TierPlan(NotOutOfRoll(PlanOf(cells, c[0], c[1]), c[0], c[1]), tier, c[0], c[1]), tier, setBits, c[0], c[1]);
+                    if (!OldRoll)
+                        continue;  // (no room of yours for this shape: bare floor inside its walls)
+                    var plan = PickSets(PlanOf(cells, c[0], c[1]), tier, setBits, c[0], c[1]);
                     if (plan.Layout < 0)
                         continue;  // (no cell to take: bare floor)
                     plans[Key(c[0], c[1])] = plan;
@@ -509,28 +506,14 @@ namespace Arena
             }
         }
 
-        /// Can this piece be one of your hand-made rooms (not the Grid core or a surprise room, which have their own floor plans)?
+        /// Is this piece one of your hand-made rooms? Placed pieces, mystery and surprise rooms are (Docs/RoomTiers.md); the Grid core
+        /// (CoreLayouts) and mini-boss rooms aren't.
         static bool Designed(IList<ExpansionRoom> rooms, IEnumerable<int> group)
         {
             foreach (int i in group)
-                if (rooms[i].Surprise != 0 || Expansion.IsGridCore(rooms[i]))
+                if (rooms[i].Kind == RoomKind.Gatekeeper || Expansion.IsGridCore(rooms[i]))
                     return false;
             return true;
-        }
-
-        /// A rolled cell whose layout is kept out of the roll (`RoomDesigns.NoRoll`: in your rooms only) takes one that isn't, turned any way.
-        static CellPlan NotOutOfRoll(CellPlan plan, int cx, int cy)
-        {
-            if (!RoomDesigns.OutOfRoll(plan.Layout))
-                return plan;
-            var ok = new List<int>();
-            foreach (int i in Every())
-                if (!RoomDesigns.OutOfRoll(i))
-                    ok.Add(i);
-            if (ok.Count == 0)
-                return new CellPlan { Layout = -1 };  // (none in the roll: a bare cell)
-            var rng = new DetRandom(cx * 6700417 ^ cy * 4256249 ^ 0x1b873593);
-            return new CellPlan { Layout = ok[rng.Int(ok.Count)], Rot = rng.Int(4) };
         }
 
         public static int IndexOf(string name) => Array.FindIndex(All, l => l.Name == name);
@@ -574,10 +557,10 @@ namespace Arena
             }
         }
 
-        /// Any cell in the roll (a cell kept for your rooms never), turned any way; none at all (Layout -1): the cell stays bare floor.
+        /// Any cell, turned any way; none at all (Layout -1): the cell stays bare floor.
         static CellPlan Any(DetRandom rng)
         {
-            var any = InRoll(Every());
+            var any = Every();
             int pick = any.Length > 0 ? any[rng.Int(any.Length)] : -1;
             return new CellPlan { Layout = pick, Rot = rng.Int(4) };
         }

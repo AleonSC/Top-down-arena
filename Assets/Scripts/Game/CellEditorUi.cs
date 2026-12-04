@@ -175,7 +175,6 @@ namespace Arena
             if (CellLayouts.All.Length == 0)  // (the clean slate, Docs/CleanSlate.md, or your last new cell deleted: a blank one to start from)
             {
                 int i = CellLayoutEdits.AddNew(CellGen.Empty("Cell"), "Cell");
-                RoomDesigns.NoRoll.Add(CellLayouts.All[i].Name);
                 cedIndex = i;
                 cedNote = "No cells yet: " + CellLayouts.All[i].Name + " is a blank one to start from. SAVE keeps it.";
             }
@@ -227,7 +226,7 @@ namespace Arena
                 }
             }
             if (RdDirty)
-                RdSave();  // (a cell's ROLL switch lives with the hand-made rooms: RoomDesigns.NoRoll)
+                RdSave();  // (the rooms go with the cells: a room's tier variants live on its cells)
             int n = 0;
             for (int i = 0; i < cedWork.Length; i++)
                 if (CedDirty(i) || CellLayoutEdits.IsNew(i))

@@ -66,17 +66,17 @@ namespace Arena
         }
     }
 
-    /// The hand-made rooms and how they take over from the old roll: each shape's YOURS share (0-100: how often a piece of that
-    /// shape is one of your LIVE rooms instead of the old roll) and the cells kept out of the old roll (in your rooms only).
-    /// From the code (RoomDesignsGenerated.Data), or RoomDesigns.txt when the Cell Editor saved one; seeded rolls only, no wire data.
+    /// The hand-made rooms: every room on the grid is one (placed pieces, mystery and surprise rooms; Docs/RoomTiers.md, owner Dec 4),
+    /// a LIVE room of its shape by weight; a shape with none is bare floor. A room's tier versions (I-III, for mystery rooms) are content
+    /// sets on its cells (`CellSet.Room` / `Variant`): `Variants`, `PutVariant`. From the code (RoomDesignsGenerated.Data), or
+    /// RoomDesigns.txt when the Cell Editor saved one; seeded rolls only, no wire data.
     public static class RoomDesigns
     {
         public const string FileName = "RoomDesigns.txt";
         public const int Shapes = 9;
+        public const int Tiers = 3;  // mystery tiers I-III (`ExpansionRoom.Tier` 1-3)
 
         public static List<RoomDesign> All = new List<RoomDesign>();
-        public static int[] Share = new int[Shapes];
-        public static HashSet<string> NoRoll = new HashSet<string>();
 
         static RoomDesigns() { Parse(RoomDesignsGenerated.Data.Replace("\\t", "\t").Replace("\\n", "\n")); }
 
@@ -141,19 +141,37 @@ namespace Arena
         /// Can this room be rolled (LIVE, and every slot has a cell to give)?
         public static bool Usable(RoomDesign d) => d.Live && Problems(d).Count == 0;
 
-        /// A piece's cells ({cx, cy} on the lattice) as one of your rooms, or null for the old roll: its shape's YOURS share decides, then a
-        /// LIVE room of that shape by weight (an AS DRAWN one only where the piece lies as drawn), then its cells; seeded from the piece's place.
-        public static Dictionary<long, CellLayouts.CellPlan> Roll(IList<int[]> cells)
+        /// A piece's cells ({cx, cy} on the lattice) as one of your rooms, or null if its shape has no LIVE room (bare floor): a LIVE room of
+        /// that shape by weight (an AS DRAWN one only where the piece lies as drawn), then its cells, then their contents: at a mystery
+        /// `tier` (1-3) one of the room's variants of that tier for all its cells (`TierSets`), else the piece's modifiers' sets
+        /// (`CellLayouts.PickSets`, `roomSets`: `ExpansionRoom.Sets`). Seeded from the piece's place.
+        public static Dictionary<long, CellLayouts.CellPlan> Roll(IList<int[]> cells, int tier = 0, int roomSets = 0)
         {
+            var room = RollRoom(cells, out var fit, out int mx, out int my, out var rng);
+            if (room == null)
+                return null;
+            var plans = Build(room, fit, mx, my, rng);
+            if (tier > 0)
+                TierSets(room, plans, tier, mx, my);
+            else
+                foreach (var k in new List<long>(plans.Keys))
+                    plans[k] = CellLayouts.PickSets(plans[k], 0, roomSets, (int)(k >> 32), (int)(uint)k);
+            return plans;
+        }
+
+        /// Which of your rooms a piece's cells roll (null: none of its shape), and how it lies.
+        public static RoomDesign RollRoom(IList<int[]> cells, out Fit fit, out int mx, out int my, out DetRandom rng)
+        {
+            fit = default(Fit);
+            mx = int.MaxValue; my = int.MaxValue;
+            rng = null;
             var fits = FitsOf(cells);
             if (fits.Count == 0)
                 return null;
             var shape = fits[0].Shape;
-            int mx = int.MaxValue, my = int.MaxValue;
             foreach (var c in cells) { mx = Math.Min(mx, c[0]); my = Math.Min(my, c[1]); }
-            var rng = new DetRandom(mx * 40503 ^ my * 2654435 ^ (int)shape * 977 ^ 0x52d3a1);
-            if (rng.Int(100) >= Share[(int)shape])
-                return null;
+            rng = new DetRandom(mx * 40503 ^ my * 2654435 ^ (int)shape * 977 ^ 0x52d3a1);
+            rng.Int(100);  // (the retired YOURS share's draw, kept so a room rolls as it did)
             var pool = new List<RoomDesign>();
             int total = 0;
             foreach (var d in All)
@@ -172,8 +190,187 @@ namespace Arena
                 at -= d.Weight;
             }
             var ways = room.Turns ? fits : fits.FindAll(f => !f.Mirror && f.Turn == 0);
-            var fit = ways[rng.Int(ways.Count)];
-            return Build(room, fit, mx, my, rng);
+            fit = ways[rng.Int(ways.Count)];
+            return room;
+        }
+
+        // --- Tier variants (Docs/RoomTiers.md) --------------------------------------------------------------------------
+
+        /// A set is room `room`'s variant `v` of `tier`.
+        public static bool IsVariant(CellSet s, string room, int tier, int v = -1)
+            => s != null && s.Room == room && (s.Tag & CellSets.TierTag(tier)) != 0 && (v < 0 || s.Variant == v);
+
+        /// The cells a room can take (every pool's and set's cells, by name, once each, in order).
+        public static List<string> CellsOf(RoomDesign d)
+        {
+            var r = new List<string>();
+            foreach (var sl in d.Slots) foreach (var p in sl) if (p.Cell.Length > 0 && !r.Contains(p.Cell)) r.Add(p.Cell);
+            foreach (var st in d.SetList) foreach (var p in st.Cells) if (p.Cell.Length > 0 && !r.Contains(p.Cell)) r.Add(p.Cell);
+            return r;
+        }
+
+        /// The room's variants of a tier: {number, weight} each, by number (a variant's weight is the largest any of its cells holds).
+        public static List<int[]> Variants(RoomDesign d, int tier)
+        {
+            var w = new SortedDictionary<int, int>();
+            foreach (string cell in CellsOf(d))
+            {
+                int at = CellLayouts.IndexOf(cell);
+                if (at < 0) continue;
+                foreach (var s in CellLayouts.All[at].Sets ?? new CellSet[0])
+                    if (IsVariant(s, d.Name, tier))
+                        w[s.Variant] = Math.Max(w.TryGetValue(s.Variant, out int o) ? o : 0, s.Weight);
+            }
+            var r = new List<int[]>();
+            foreach (var kv in w) r.Add(new[] { kv.Key, kv.Value });
+            return r;
+        }
+
+        /// A room's cells at a mystery tier: one of its variants of that tier by weight, the same for every cell (a cell without it keeps its
+        /// own tier set if it has one, else its BASE contents); no variant of the tier: each cell's own tier set, else BASE.
+        public static void TierSets(RoomDesign d, Dictionary<long, CellLayouts.CellPlan> plans, int tier, int mx, int my)
+        {
+            var rng = new DetRandom(mx * 92821 ^ my * 68917 ^ tier * 7919 ^ 0x1f3d5b);
+            var vs = new List<int[]>();
+            int total = 0;
+            var have = new SortedDictionary<int, int>();
+            foreach (var p in plans.Values)
+            {
+                if (p.Layout < 0 || p.Layout >= CellLayouts.All.Length) continue;
+                foreach (var s in CellLayouts.All[p.Layout].Sets ?? new CellSet[0])
+                    if (IsVariant(s, d.Name, tier) && s.Weight > 0)
+                        have[s.Variant] = Math.Max(have.TryGetValue(s.Variant, out int o) ? o : 0, s.Weight);
+            }
+            foreach (var kv in have) { vs.Add(new[] { kv.Key, kv.Value }); total += kv.Value; }
+            int pick = -1;
+            if (total > 0)
+            {
+                int at = rng.Int(total);
+                foreach (var v in vs)
+                {
+                    if (at < v[1]) { pick = v[0]; break; }
+                    at -= v[1];
+                }
+            }
+            foreach (var k in new List<long>(plans.Keys))
+            {
+                var p = plans[k];
+                p.Set = 0;
+                p.LootSet = 0;
+                var sets = p.Layout >= 0 && p.Layout < CellLayouts.All.Length ? CellLayouts.All[p.Layout].Sets ?? new CellSet[0] : new CellSet[0];
+                if (pick >= 0)
+                    for (int i = 0; i < sets.Length && i < CellSets.MaxSets; i++)
+                        if (IsVariant(sets[i], d.Name, tier, pick)) { p.Set = i + 1; break; }
+                if (p.Set == 0)
+                    p = CellLayouts.PickSets(p, tier, 0, (int)(k >> 32), (int)(uint)k);
+                plans[k] = p;
+            }
+        }
+
+        /// The cells a room shows as drawn: a SETS room's set `set`, a SLOTS room's first cell in every pool.
+        public static List<RoomPick> Shown(RoomDesign d, int set)
+        {
+            var r = new List<RoomPick>();
+            for (int i = 0; i < d.SlotCount; i++)
+                r.Add(d.Sets ? (set >= 0 && set < d.SetList.Count && i < d.SetList[set].Cells.Count ? d.SetList[set].Cells[i] : new RoomPick("", 1, 0))
+                    : i < d.Slots.Count && d.Slots[i].Count > 0 ? d.Slots[i][0] : new RoomPick("", 1, 0));
+            return r;
+        }
+
+        /// Each shown cell's set index (1 + its place in `Sets`, 0: BASE) for a room's variant `v` of `tier` (tier 0: all BASE).
+        public static int[] ShownSets(RoomDesign d, IList<RoomPick> shown, int tier, int v)
+        {
+            var r = new int[shown.Count];
+            if (tier <= 0) return r;
+            for (int i = 0; i < shown.Count; i++)
+            {
+                int at = CellLayouts.IndexOf(shown[i].Cell);
+                if (at < 0) continue;
+                var sets = CellLayouts.All[at].Sets ?? new CellSet[0];
+                for (int k = 0; k < sets.Length; k++)
+                    if (IsVariant(sets[k], d.Name, tier, v)) { r[i] = k + 1; break; }
+            }
+            return r;
+        }
+
+        /// The next free variant number of a tier.
+        public static int NewVariant(RoomDesign d, int tier)
+        {
+            int n = 1;
+            foreach (var v in Variants(d, tier)) n = Math.Max(n, v[0] + 1);
+            return n;
+        }
+
+        /// Room `d`'s variant `v` of `tier` from a whole drawing's cells (`RoomWhole.Split` of the shown cells, each in its slot's frame as
+        /// drawn): each cell takes the drawing's contents (turned back by its pick's turn) as that variant's set, its walls and pits left as
+        /// they are; returns the changed cells (copies, for `CellLayoutEdits.Set`) by index in `CellLayouts.All`.
+        public static Dictionary<int, CellLayout> PutVariant(RoomDesign d, IList<RoomPick> shown, CellLayout[] parts, int tier, int v, int weight)
+        {
+            var r = new Dictionary<int, CellLayout>();
+            for (int i = 0; i < shown.Count && i < parts.Length; i++)
+            {
+                int at = CellLayouts.IndexOf(shown[i].Cell);
+                if (at < 0 || parts[i] == null) continue;
+                int rot = shown[i].Rot == RoomPick.Any ? 0 : shown[i].Rot & 3;
+                var back = rot == 0 ? parts[i] : CellGen.Turn(parts[i], (4 - rot) & 3, CellLayouts.Cell, CellLayouts.Cell);
+                var c = r.TryGetValue(at, out var had) ? had : CellLayoutEdits.Clone(CellSets.Canonical(CellLayouts.All[at]));
+                var set = CellSets.Of(back, CellSets.TierTag(tier));
+                set.Room = d.Name;
+                set.Variant = v;
+                set.Weight = weight;
+                var list = new List<CellSet>(c.Sets ?? new CellSet[0]);
+                int old = list.FindIndex(s => IsVariant(s, d.Name, tier, v));
+                if (old >= 0) list[old] = set;
+                else if (list.Count < CellSets.MaxSets) list.Add(set);
+                c.Sets = list.ToArray();
+                r[at] = c;
+            }
+            return r;
+        }
+
+        /// Copies of the room's cells with variant `v` of `tier` taken out (v -1: every variant of the room, every tier) or its weight changed
+        /// (`weight` >= 0), by index in `CellLayouts.All`.
+        public static Dictionary<int, CellLayout> EditVariant(RoomDesign d, int tier, int v, int weight = -1)
+        {
+            var r = new Dictionary<int, CellLayout>();
+            foreach (string cell in CellsOf(d))
+            {
+                int at = CellLayouts.IndexOf(cell);
+                if (at < 0) continue;
+                var l = CellLayouts.All[at];
+                bool hit = false;
+                var list = new List<CellSet>();
+                foreach (var s in l.Sets ?? new CellSet[0])
+                {
+                    bool mine = v < 0 ? s.Room == d.Name : IsVariant(s, d.Name, tier, v);
+                    if (!mine) { list.Add(s); continue; }
+                    hit = true;
+                    if (weight < 0) continue;
+                    var c = CellSets.Clone(s);
+                    c.Weight = weight;
+                    list.Add(c);
+                }
+                if (!hit) continue;
+                var copy = CellLayoutEdits.Clone(CellSets.Canonical(l));
+                copy.Sets = list.ToArray();
+                r[at] = copy;
+            }
+            return r;
+        }
+
+        /// Copies of the room's cells with its variants' room name changed (a room renamed), by index in `CellLayouts.All`.
+        public static Dictionary<int, CellLayout> RenameVariants(RoomDesign d, string from)
+        {
+            var r = new Dictionary<int, CellLayout>();
+            foreach (string cell in CellsOf(d))
+            {
+                int at = CellLayouts.IndexOf(cell);
+                if (at < 0 || !Array.Exists(CellLayouts.All[at].Sets ?? new CellSet[0], s => s.Room == from)) continue;
+                var copy = CellLayoutEdits.Clone(CellSets.Canonical(CellLayouts.All[at]));
+                foreach (var s in copy.Sets) if (s.Room == from) s.Room = d.Name;
+                r[at] = copy;
+            }
+            return r;
         }
 
         /// The room's cells with this fit at lattice corner (x, y): each slot's cell, turned by its own turn and the room's.
@@ -252,19 +449,6 @@ namespace Arena
             return list;
         }
 
-        /// Is this layout kept out of the old roll (in your rooms only)?
-        public static bool OutOfRoll(int layout) => NoRoll.Count > 0 && layout >= 0 && layout < CellLayouts.All.Length && NoRoll.Contains(CellLayouts.All[layout].Name);
-
-        /// How much of the grid's rooms are yours: the shapes' YOURS shares (a shape with no LIVE room counts 0), averaged.
-        public static int HandMadeShare()
-        {
-            int sum = 0;
-            for (int s = 0; s < Shapes; s++)
-                if (All.Exists(d => (int)d.Shape == s && Usable(d)))
-                    sum += Share[s];
-            return sum / Shapes;
-        }
-
         /// Where a cell is used: "room · slot A, C" for every room it's in.
         public static List<string> UsedIn(string cell)
         {
@@ -284,9 +468,7 @@ namespace Arena
         }
 
         // --- Text -----------------------------------------------------------------------------------------------------
-        // One line per thing, tab separated:
-        //   share  <9 numbers, comma separated, in PieceShape order>
-        //   noroll <cell;cell;...>
+        // One line per room, tab separated (an old file's `share` and `noroll` lines, the retired YOURS shares and ROOMS ONLY, are read past):
         //   room   <name> <shape> slots|sets turns|drawn live|draft <weight> <body>
         // SLOTS body: slots split by '|', each a pool of cell@weight@turn split by ';' (turn * = any).
         // SETS body: sets split by '|', each weight;cell@turn;cell@turn...
@@ -295,6 +477,7 @@ namespace Arena
         static int RotOf(string s) => s == "*" ? RoomPick.Any : int.TryParse(s, out int v) ? v & 3 : 0;
         static int Num(string s, int or) => int.TryParse(s, out int v) ? v : or;
         static string Clean(string s) => s.Replace("\t", " ").Replace("|", "/").Replace(";", ",").Replace("@", "a").Replace("\n", " ");
+        static string CleanRoom(string s) => Clean(s).Replace("/", "-");  // (a room's name is in its variants' set text too: CellLayoutEdits.JoinSets)
 
         public static string Line(RoomDesign d)
         {
@@ -318,7 +501,7 @@ namespace Arena
                         body.Append(Clean(p.Cell)).Append('@').Append(p.Weight).Append('@').Append(Rot(p.Rot));
                     }
                 }
-            return "room\t" + Clean(d.Name) + "\t" + d.Shape + "\t" + (d.Sets ? "sets" : "slots") + "\t" + (d.Turns ? "turns" : "drawn") + "\t"
+            return "room\t" + CleanRoom(d.Name) + "\t" + d.Shape + "\t" + (d.Sets ? "sets" : "slots") + "\t" + (d.Turns ? "turns" : "drawn") + "\t"
                 + (d.Live ? "live" : "draft") + "\t" + d.Weight + "\t" + body;
         }
 
@@ -364,12 +547,6 @@ namespace Arena
         public static string Text()
         {
             var sb = new StringBuilder();
-            var share = new string[Shapes];
-            for (int i = 0; i < Shapes; i++) share[i] = Share[i].ToString();
-            sb.Append("share\t").Append(string.Join(",", share)).Append('\n');
-            var nr = new List<string>(NoRoll);
-            nr.Sort(StringComparer.Ordinal);
-            sb.Append("noroll\t").Append(string.Join(";", nr.ToArray())).Append('\n');
             foreach (var d in All)
                 sb.Append(Line(d)).Append('\n');
             return sb.ToString();
@@ -379,23 +556,11 @@ namespace Arena
         public static void Parse(string text)
         {
             All = new List<RoomDesign>();
-            Share = new int[Shapes];
-            NoRoll = new HashSet<string>();
             foreach (var raw in text.Split('\n'))
             {
                 string ln = raw.TrimEnd('\r');
                 var f = ln.Split('\t');
-                if (f[0] == "share" && f.Length > 1)
-                {
-                    var v = f[1].Split(',');
-                    for (int i = 0; i < Shapes && i < v.Length; i++) Share[i] = Math.Max(0, Math.Min(100, Num(v[i], 0)));
-                }
-                else if (f[0] == "noroll" && f.Length > 1)
-                {
-                    foreach (var n in f[1].Split(';'))
-                        if (n.Length > 0) NoRoll.Add(n);
-                }
-                else if (f[0] == "room")
+                if (f[0] == "room")
                 {
                     var d = ParseRoom(ln);
                     if (d != null) All.Add(d);

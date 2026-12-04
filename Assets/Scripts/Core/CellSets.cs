@@ -17,6 +17,8 @@ namespace Arena
         public int[][] SetTraps = new int[0][];
         public SetSpawn[] Spawns = new SetSpawn[0];
         public int[][] Chests = new int[0][];
+        public string Room = "";   // a hand-made room's tier variant (Docs/RoomTiers.md): the room it belongs to ("": the cell's own set)
+        public int Variant;        // ...and its number among that room's variants of the tier (`RoomDesigns.Variants`)
     }
 
     /// Content sets: the pick (`CellLayouts.PickSets`), applying a set to its layout, and the Cell Editor's swap.
@@ -138,7 +140,7 @@ namespace Arena
         /// A deep copy.
         public static CellSet Clone(CellSet s) => new CellSet
         {
-            Tag = s.Tag, Weight = s.Weight, SetTraps = Copy(s.SetTraps),
+            Tag = s.Tag, Weight = s.Weight, SetTraps = Copy(s.SetTraps), Room = s.Room ?? "", Variant = s.Variant,
             Spawns = (SetSpawn[])(s.Spawns ?? new SetSpawn[0]).Clone(), Chests = Copy(s.Chests),
         };
 
@@ -213,7 +215,7 @@ namespace Arena
             var rng = new DetRandom(cx * 40503 ^ cy * 7368787 ^ tier * 977 ^ roomSets * 131 ^ 0x3c6ef372);
             if (tier > 0)
             {
-                plan.Set = CellSets.Pick(l, CellSets.TierTag(tier), rng);
+                plan.Set = CellSets.Pick(l, s => (s.Tag & CellSets.TierTag(tier)) != 0 && string.IsNullOrEmpty(s.Room), rng);  // (a room's tier variants: RoomDesigns.Roll)
                 return plan;
             }
             bool combat = (roomSets & CellSets.RoomCombat) != 0, loot = (roomSets & CellSets.RoomLoot) != 0;
@@ -231,21 +233,5 @@ namespace Arena
             return plan;
         }
 
-        /// A tiered mystery room's cell (ExpansionRoom.Tier, a MysteryTier + 1): TierChance in 100 take a layout that has a set of its tier,
-        /// turned any way (`PickSets` then picks the set).
-        static CellPlan TierPlan(CellPlan plan, int tier, int cx, int cy)
-        {
-            if (tier == 0)
-                return plan;
-            var tag = CellSets.TierTag(tier);
-            var pool = new List<int>();
-            for (int i = 0; i < All.Length; i++)
-                if (CellSets.Has(All[i], tag))
-                    pool.Add(i);
-            var rng = new DetRandom(cx * 83492791 ^ cy * 2971215 ^ tier * 6151 ^ 0x2f6b);
-            if (pool.Count == 0 || rng.Int(100) >= TierChance)
-                return plan;
-            return new CellPlan { Layout = pool[rng.Int(pool.Count)], Rot = rng.Int(4) };
-        }
     }
 }

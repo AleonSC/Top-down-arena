@@ -56,7 +56,7 @@ static partial class Program
             Check(laneCell.Seams == 8 && !CellLayoutEdits.ProblemsAt(laneCell).Any(p => p.Text.Contains("door lane")) && CellLayoutEdits.ProblemsAt(laneCell, 0).Any(p => p.Text.Contains("door lane")),
                 "a cut cell knows its seam side (no door lane there), and the same walls on a door side are still a problem");
             var readBack = CellLayoutEdits.FromFields(CellLayoutEdits.Line(laneCell).Split('\t'), 0);
-            Check(readBack.Seams == 8 && CellLayoutEdits.Line(readBack) == CellLayoutEdits.Line(laneCell) && LayoutFold.CopyText(laneCell, true).Contains("Seams = 8"),
+            Check(readBack.Seams == 8 && CellLayoutEdits.Line(readBack) == CellLayoutEdits.Line(laneCell) && LayoutFold.CopyText(laneCell).Contains("Seams = 8"),
                 "a cell's seams read back from its line and go into its code entry");
             var plate = RoomWhole.Blank();
             plate.Walls = new[] { new[] { 100, 100, 50, 50 }, new[] { 1000, 100, 50, 50 } };

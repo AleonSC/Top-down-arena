@@ -707,7 +707,7 @@ static partial class Shot {
     else if (mode == "celled")
     {
       if (Environment.GetEnvironmentVariable("CEDDRAFTS") != null)  // your cells in the pile (CEDDRAFTS=<a Docs/CellDrafts file>), as IMPORT adds them
-        foreach (var d in CellGen.ParseDrafts(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("CEDDRAFTS")))) { int ai = CellLayoutEdits.AddNew(d, d.Name); RoomDesigns.NoRoll.Add(CellLayouts.All[ai].Name); }
+        foreach (var d in CellGen.ParseDrafts(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("CEDDRAFTS")))) CellLayoutEdits.AddNew(d, d.Name);
       if (CellLayouts.All.Length == 0 && Environment.GetEnvironmentVariable("CEDTRAPS") != null) CellLayoutEdits.AddNew(CellGen.Empty("Cell"), "Cell");  // (the clean slate ships none: a blank cell for the demo pieces)
       int ci = int.Parse(Environment.GetEnvironmentVariable("CELLED") ?? "0");
       typeof(ArenaApp).GetField("cedIndex", f2).SetValue(app, ci);
@@ -715,6 +715,26 @@ static partial class Shot {
       { var pr = kv.Split(':'); var v = Environment.GetEnvironmentVariable(pr[0]); if (v != null) typeof(ArenaApp).GetField(pr[1], f2).SetValue(app, int.Parse(v)); }
       if (Environment.GetEnvironmentVariable("CEDPICKF") != null) typeof(ArenaApp).GetField("rdPickFilter", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDPICKF")));
       if (Environment.GetEnvironmentVariable("CEDROOMS") != null) RoomDesigns.Parse(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("CEDROOMS")));  // hand-made rooms to show (CEDROOMS=<a RoomDesigns.txt>)
+      if (Environment.GetEnvironmentVariable("CEDTIER") != null)  // the ROOMS tab's TIER tab (CEDTIER=<1-3>; Docs/RoomTiers.md), CEDTIERDEMO=1: two demo variants on the room (chests and enemies moved), CEDWHOLETIER=1: variant 1 open on the whole canvas
+      {
+        int tier = int.Parse(Environment.GetEnvironmentVariable("CEDTIER"));
+        var room = RoomDesigns.All[(int)typeof(ArenaApp).GetField("rdRoom", f2).GetValue(app)];
+        if (Environment.GetEnvironmentVariable("CEDTIERDEMO") == "1")
+          for (int v = 1; v <= 2; v++)
+          {
+            var shown = RoomDesigns.Shown(room, 0);
+            var w = RoomWhole.Compose(room.Shape, shown);
+            w.Chests = v == 1 ? new[] { new[] { (int)ChestKind.Relic + 1, 300, 75 }, new[] { (int)ChestKind.Vector + 1, 75, 75 }, new[] { (int)ChestKind.Vector + 1, 525, 525 } } : new[] { new[] { (int)ChestKind.Upgrade + 1, 300, 300 } };
+            w.Spawns = v == 1 ? new[] { SetSpawn.RoleAt(FactionRole.Guard, 75, 300, 2), SetSpawn.RoleAt(FactionRole.Guard, 525, 300, 2) } : w.Spawns;
+            foreach (var kv in RoomDesigns.PutVariant(room, shown, RoomWhole.Split(room.Shape, w, shown.ConvertAll(p => p.Cell)), tier, v, v == 1 ? 3 : 1)) CellLayouts.All[kv.Key] = kv.Value;
+            CellLayouts.ForgetTurned();
+          }
+        typeof(ArenaApp).GetField("rdTier", f2).SetValue(app, tier);
+        var vs = RoomDesigns.Variants(room, tier);
+        typeof(ArenaApp).GetField("rdVariant", f2).SetValue(app, vs.Count > 0 ? vs[0][0] : 0);
+        if (Environment.GetEnvironmentVariable("CEDWHOLETIER") == "1" && vs.Count > 0)
+          typeof(ArenaApp).GetMethod("CedOpenWhole", f2).Invoke(app, new object[] { room.Shape, room, 0, tier, vs[0][0] });
+      }
       if (Environment.GetEnvironmentVariable("CEDPICK") == "1") typeof(ArenaApp).GetField("rdPicking", f2).SetValue(app, true);  // the ROOMS tab's cell list open
       if (Environment.GetEnvironmentVariable("COREPLANS") != null)  // your core plans in the list (COREPLANS=<n>: Core, Core 2 ...), as NEW adds them
         for (int k = int.Parse(Environment.GetEnvironmentVariable("COREPLANS")); k > 0; k--) CoreLayoutEdits.AddNew("Core");
@@ -766,8 +786,8 @@ static partial class Shot {
       {
         var lay = CellLayoutEdits.Clone(CellLayouts.All[ci]);
         lay.SetTraps = new[] { new[] { 1, 200, 200, 50, 50, 0 }, new[] { 1, 350, 350, 50, 50, 0 }, new[] { 1, 350, 200, 50, 50, 1 }, new[] { 1, 200, 350, 50, 50, 1 }, new[] { 2, 50, 400, 100, 150, 0 }, new[] { 2, 450, 50, 100, 150, 0 }, new[] { 0, 175, 75, 0, 0, 0 }, new[] { 0, 425, 525, 0, 0, 0 }, new[] { 0, 240, 175, 0, 0, 0 }, new[] { 3, 450, 225, 450, 375, 0 }, new[] { 3, 125, 200, 125, 400, 1 } };
-        lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 }, new[] { 225, 475, 25 } }; lay.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 300, 300 } };
-        if (Environment.GetEnvironmentVariable("CEDTRAPS") == "2") { lay.SetTraps[9] = new[] { 3, 450, 225, 450, 375, 0, 1, 100 }; lay.SetTraps[10] = new[] { 3, 125, 225, 125, 375, 1, 2, 1 }; lay.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 475, 525 }, new[] { (int)ChestKind.Relic + 1, 300, 300 } }; lay.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 475, 2), SetSpawn.BasicAt(300, 420, 4) }; }
+        lay.Pits = new[] { new[] { 250, 100, 100, 50 }, new[] { 250, 450, 100, 50 }, new[] { 225, 475, 25 } }; lay.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 300, 75 } };
+        if (Environment.GetEnvironmentVariable("CEDTRAPS") == "2") { lay.SetTraps[9] = new[] { 3, 450, 225, 450, 375, 0, 1, 100 }; lay.SetTraps[10] = new[] { 3, 125, 225, 125, 375, 1, 2, 1 }; lay.Chests = new[] { new[] { (int)ChestKind.Gadget + 1, 475, 525 }, new[] { (int)ChestKind.Relic + 1, 300, 75 } }; lay.Spawns = new[] { new SetSpawn(EnemyType.Brute, 125, 75, 3), new SetSpawn(EnemyType.BileSpitter, 500, 475, 2), SetSpawn.BasicAt(300, 420, 4) }; }
         if (Environment.GetEnvironmentVariable("CEDASLEEP") != null && lay.Spawns.Length > 0) lay.Spawns[0] = lay.Spawns[0].WithWake(int.Parse(Environment.GetEnvironmentVariable("CEDASLEEP")));  // (the first spot asleep, CEDASLEEP=<radius>)
         if (Environment.GetEnvironmentVariable("CEDRANDOM") == "1")  // (CEDRANDOM=1: a RANDOM chest and a RANDOM enemy spot, each with a NOTHING chance)
         {

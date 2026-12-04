@@ -321,8 +321,6 @@ namespace Arena
                     string ut = "IN " + used[lay.Name];
                     DkTag(DkTagAt(row.xMax - 4f, row.center.y, ut, 8, 12f), ut, CrtStyle.Head, 8);
                 }
-                else if (!mine && RoomDesigns.NoRoll.Contains(lay.Name))
-                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, "ROOMS", 8, 12f), "ROOMS", CrtStyle.Gold, 8);
                 else if ((lay.Sets?.Length ?? 0) > 0)  // (its content sets: Docs/CellContentSets.md)
                 {
                     string tt = lay.Sets.Length + (lay.Sets.Length == 1 ? " SET" : " SETS");
@@ -357,18 +355,16 @@ namespace Arena
                 return;
             int inRooms = RoomDesigns.UsedIn(nm).Count;
             CellLayouts.Remove(cedIndex);
-            RoomDesigns.NoRoll.Remove(nm);
             if (cedWork != null && cedIndex < cedWork.Length) { var w = new List<CellLayout>(cedWork); w.RemoveAt(cedIndex); cedWork = w.ToArray(); }
             CedPickLayout(Mathf.Max(0, cedIndex - 1));
             cedNote = nm + " is gone" + (inRooms > 0 ? " (it was in " + inRooms + " rooms: their slots show a problem)." : ".");
         }
 
-        /// A new cell of yours at the end of the pile, kept out of the old roll (for your rooms), opened in the editor.
+        /// A new cell of yours at the end of the pile, opened in the editor.
         int CedNewCell(CellLayout l, string note)
         {
             bool fromRoom = rdFromRoom;
             int i = CellLayoutEdits.AddNew(l, l.Name);
-            RoomDesigns.NoRoll.Add(CellLayouts.All[i].Name);
             CedPickLayout(i);
             cedNote = CellLayouts.All[i].Name + ": " + note;
             if (fromRoom)  // (opened from a room's slot: the new cell takes that slot)
@@ -866,20 +862,13 @@ namespace Arena
                 Ui.Label(nf, l.Name, 11, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
             DrawCedSetRow(new Rect(inner.x, nameRow.yMax + 3f, inner.width, 20f), l);
             if (l.ActiveSet >= 0 && l.ActiveSet < l.Sets.Length)
-                DrawCedTagRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), l.Sets[l.ActiveSet]);
-            else
             {
-                // ROLL: in the old roll, or kept for your hand-made rooms only (RoomDesigns.NoRoll; saved with the rooms)
-                string name = CellLayouts.All[cedIndex].Name;
-                bool out_ = RoomDesigns.NoRoll.Contains(name);
-                int pick = CedPairRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), "ROLL", "YES", "NO", out_ ? 1 : 0, CrtStyle.Gold);
-                if ((pick == 1) != out_)
-                {
-                    RdPush();
-                    if (pick == 1) RoomDesigns.NoRoll.Add(name);
-                    else RoomDesigns.NoRoll.Remove(name);
-                    cedNote = pick == 1 ? name + " is kept for your rooms: the old roll won't give it. SAVE keeps that." : name + " is back in the old roll.";
-                }
+                var shown = l.Sets[l.ActiveSet];
+                if (!string.IsNullOrEmpty(shown.Room))  // (a room's tier variant: edited from its room, Docs/RoomTiers.md)
+                    Ui.Label(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), "ROOM " + shown.Room.ToUpperInvariant() + " · " + CellSets.TagName(shown.Tag) + " · VARIANT " + shown.Variant,
+                        9, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+                else
+                    DrawCedTagRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), shown);
             }
         }
 
@@ -957,7 +946,6 @@ namespace Arena
             string old = CellLayouts.All[i].Name;
             CellLayouts.All[i].Name = nn;
             if (cedWork != null && i < cedWork.Length && cedWork[i] != null) cedWork[i].Name = nn;
-            if (RoomDesigns.NoRoll.Remove(old)) RoomDesigns.NoRoll.Add(nn);
             foreach (var d in RoomDesigns.All)
             {
                 foreach (var sl in d.Slots)
@@ -991,7 +979,7 @@ namespace Arena
                     Item("COPY CODE", () =>
                     {
                         // (the layout as you have it now, as its exact code entry: paste it to Claude to put in the game verbatim)
-                        GUIUtility.systemCopyBuffer = LayoutFold.CopyText(l, RoomDesigns.NoRoll.Contains(CellLayouts.All[cedIndex].Name));
+                        GUIUtility.systemCopyBuffer = LayoutFold.CopyText(l);
                         cedNote = "Copied " + l.Name + "'s code (" + CellGen.Count(l) + " things) to the clipboard: paste it to Claude to put in the game as is.";
                     }, "for Claude"),
                     FolderItem(),

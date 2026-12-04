@@ -83,7 +83,7 @@ static partial class Program
             string entry = LayoutFold.CellEntry(line.Split('\t'));
             Check(line.Split('\t').Length == 14 && back.Shifters.Length == 2 && back.Shifters[0].SequenceEqual(row) && back.Shifters[1].Length == ShiftingWalls.RowLen
                 && old.Shifters.Length == 0 && entry.Contains("Shifters = new[] { Shift(100, 60, 120, 20, 0, 700, 900, 2, 300, 2, 40, 45, 2, 50, 80), Shift(400, 200, 50, 50, 1,")
-                && LayoutFold.CopyText(edit, false).Contains("Shift(100, 60"),
+                && LayoutFold.CopyText(edit).Contains("Shift(100, 60"),
                 "shifting walls are saved as the line's 14th field (after Seams), read back (an old line has none) and written as code (SAVE and COPY CODE)");
             CellLayoutEdits.Set(0, edit);
             var t1 = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = 0, Rot = 1 });
