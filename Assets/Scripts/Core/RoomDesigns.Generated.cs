@@ -4,6 +4,6 @@ namespace Arena
     /// Tools/CellEdits/fold.py from RoomDesigns.txt: one line per room, plus the shapes' YOURS shares and the cells kept out of the roll. Don't edit by hand.
     public static class RoomDesignsGenerated
     {
-        public const string Data = "";
+        public const string Data = "share\t0,0,0,0,0,0,0,0,0\nnoroll\tCell\n";
     }
 }
