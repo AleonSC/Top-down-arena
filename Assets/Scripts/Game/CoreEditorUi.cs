@@ -392,6 +392,7 @@ namespace Arena
         }
 
         /// The selected shifting wall's motion panel, under the plan in two columns (ShiftWallPanel.cs): its rows written back to the piece.
+        /// The GRID CORE and BOSS ARENAS tabs (`coreOnArena`).
         void DrawCoreShiftPanel(Rect area)
         {
             var pieces = CorePieces();
@@ -403,7 +404,8 @@ namespace Arena
             int half = (ShiftPanelRows + 1) / 2;
             float colW = (area.width - 16f) / 2f;
             Func<int, Rect> Row = i => new Rect(area.x + (i < half ? 0f : colW + 16f), area.y + 24f + (i % half) * 24f, colW, 20f);
-            var row = DrawShiftPanel(Row, 0, CoreLayouts.ShifterRow(pieces[coreShiftSel]), "core" + coreIndex + ":" + coreShiftSel, CorePush, CoreLayouts.W, CoreLayouts.W);
+            string id = (coreOnArena ? "arena" + arenaIndex : "core" + coreIndex) + ":" + coreShiftSel;  // (the BOSS ARENAS tab's arena, or the core plan)
+            var row = DrawShiftPanel(Row, 0, CoreLayouts.ShifterRow(pieces[coreShiftSel]), id, CorePush, CoreLayouts.W, CoreLayouts.W);
             var piece = new int[row.Length + 1];
             piece[0] = CoreLayouts.Shifter;
             Array.Copy(row, 0, piece, 1, row.Length);

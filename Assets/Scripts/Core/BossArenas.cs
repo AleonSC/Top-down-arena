@@ -136,7 +136,22 @@ namespace Arena
                 Layout = d,
                 Pits = pits.ToArray(),
                 Traps = CoreLayouts.Traps(a.Pieces, ToWorld, FrameToWorld),
+                Shifts = ShiftsOf(a.Pieces),
             };
+        }
+
+        /// The plan's shifting walls (core piece kind `CoreLayouts.Shifter`) in the world, mapped as its walls are.
+        static ShiftWall[] ShiftsOf(int[][] pieces)
+        {
+            var list = new List<ShiftWall>();
+            foreach (var p in pieces)
+                if (p[0] == CoreLayouts.Shifter)
+                {
+                    var row = CoreLayouts.ShifterRow(p);
+                    if (ShiftingWalls.RowOk(row))
+                        list.Add(ShiftingWalls.Of(row, ToWorld, FrameToWorld));
+                }
+            return list.ToArray();
         }
 
         /// Steering spots round each pit (as World.PitSpots does for a walled world's), inside the box.
@@ -159,7 +174,7 @@ namespace Arena
         }
 
         /// What's wrong with a plan (empty: fine): pieces outside the box, and the hub's middle (where every boss comes in,
-        /// BossWaves.SpawnPoint) under a wall or pit.
+        /// BossWaves.SpawnPoint) under a wall or pit. A shifting wall counts by the box round its whole sweep (as the Grid Core's check).
         public static List<string> Problems(BossArena a, int[][] pieces)
         {
             var box = FrameBox(a);
@@ -167,10 +182,11 @@ namespace Arena
             float mx = Game.Width, my = Game.Height;  // (the hub's middle in the frame: 2 units a px)
             foreach (var p in pieces)
             {
-                var b = CoreLayouts.BoxOf(p);
+                bool shift = p[0] == CoreLayouts.Shifter && ShiftingWalls.RowOk(CoreLayouts.ShifterRow(p));
+                var b = shift ? ShiftingWalls.SweepBox(CoreLayouts.ShifterRow(p)) : CoreLayouts.BoxOf(p);
                 if (b[0] < box[0] || b[1] < box[1] || b[2] > box[2] || b[3] > box[3])
                     outside++;
-                else if (CoreLayouts.Blocks(p) && !CoreLayouts.IsCrate(p) && b[0] < mx + BossClear && b[2] > mx - BossClear && b[1] < my + BossClear && b[3] > my - BossClear)
+                else if ((shift || CoreLayouts.Blocks(p) && !CoreLayouts.IsCrate(p)) && b[0] < mx + BossClear && b[2] > mx - BossClear && b[1] < my + BossClear && b[3] > my - BossClear)
                     middle++;
             }
             var list = new List<string>();
@@ -191,6 +207,7 @@ namespace Arena
         public LayoutDef Layout;
         public Solid[] Pits;
         public List<RoomTrap> Traps;
+        public ShiftWall[] Shifts;  // its shifting walls (ShiftingWalls.cs): Game.PlanShiftsNow while the arena is up
         internal int[][] Pieces;  // (what it was built from: BossArenas.Plan builds again when the arena changes)
         internal int Count, Left, Right, Top, Bottom;
         public V2 Mid => (Min + Max) * 0.5f;

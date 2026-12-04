@@ -304,7 +304,7 @@ namespace Arena
                     lines[ln.Split('\t')[0]] = ln;
             var keep = new StringBuilder();
             foreach (var ln in Lines(edits))
-                if (ln.Split('\t').Length == 4)
+                if (ln.Split('\t').Length == 4 || ln.Split('\t').Length == 5)  // (five: with shifting walls)
                 {
                     lines[ln.Split('\t')[0]] = ln;
                     folded.Add(ln.Split('\t')[0]);

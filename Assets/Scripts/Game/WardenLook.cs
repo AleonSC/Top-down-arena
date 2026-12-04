@@ -199,10 +199,11 @@ namespace Arena
 
         void DrawRiotDoors(bool open, float t)
         {
-            foreach (var d in Game.RiotDoors)
+            for (int k = 0; k < Game.RiotDoors.Length; k++)
             {
-                bool bottom = d.Y >= Game.Height - 1f;
-                float x = bottom ? d.X - 55f : d.X <= 0f ? 0f : Game.Width - 16f, y = bottom ? Game.Height - 16f : d.Y - 55f;
+                V2 d = game.RiotDoorAt(k), inward = Game.RiotDoorInward(k);  // (on the walls of a stretched arena)
+                bool bottom = inward.Y < 0f;
+                float x = bottom ? d.X - 55f : inward.X > 0f ? d.X : d.X - 16f, y = bottom ? d.Y - 16f : d.Y - 55f;
                 float w = bottom ? 110f : 16f, h = bottom ? 16f : 110f;
                 FillRect(x, y, w, h, open ? new Rgba(1f, 0.5f, 0.15f, 0.3f + 0.08f * Mathf.Sin(t * 4f)) : new Rgba(0.6f, 0.65f, 0.78f, 0.22f));
                 var bar = open ? new Rgba(1f, 0.6f, 0.3f, 0.8f) : new Rgba(0.75f, 0.8f, 0.9f, 0.5f);
@@ -766,14 +767,16 @@ namespace Arena
             if (e == null || e.Warden == null || e.Warden.Stage != WardenStage.LastStand || e.Warden.TransT > 0f)
                 return;
             var w = e.Warden;
-            int nx = Mathf.CeilToInt(AW / AlarmCell), ny = Mathf.CeilToInt(AH / AlarmCell);
+            V2 lo = game.BossLo, hi = game.BossHi;  // over the arena's box (the hub's when none is up)
+            float bw = hi.X - lo.X, bh = hi.Y - lo.Y;
+            int nx = Mathf.CeilToInt(bw / AlarmCell), ny = Mathf.CeilToInt(bh / AlarmCell);
             if (alarmAlpha == null || alarmAlpha.Length < (nx + 1) * (ny + 1))
                 alarmAlpha = new float[(nx + 1) * (ny + 1)];
             bool light = w.LightMode == WardenLight.Follow || w.LightMode == WardenLight.Lock;
             for (int j = 0; j <= ny; j++)
                 for (int i = 0; i <= nx; i++)
                 {
-                    V2 p = new V2(Mathf.Min(AW, i * AlarmCell), Mathf.Min(AH, j * AlarmCell));
+                    V2 p = new V2(lo.X + Mathf.Min(bw, i * AlarmCell), lo.Y + Mathf.Min(bh, j * AlarmCell));
                     float dark = Smooth((p.DistanceTo(e.Disp) - e.Radius - 40f) / AlarmEdge);
                     foreach (var pl in game.Players.Values)
                         dark = Mathf.Min(dark, Smooth((p.DistanceTo(pl.Disp) - AlarmSight) / AlarmEdge));
@@ -792,17 +795,17 @@ namespace Arena
                     float a00 = alarmAlpha[k], a10 = alarmAlpha[k + 1], a01 = alarmAlpha[k + nx + 1], a11 = alarmAlpha[k + nx + 2];
                     if (a00 + a10 + a01 + a11 <= 0.001f)
                         continue;
-                    V2 p00 = new V2(i * AlarmCell, j * AlarmCell), p11 = new V2(Mathf.Min(AW, p00.X + AlarmCell), Mathf.Min(AH, p00.Y + AlarmCell));
+                    V2 p00 = new V2(lo.X + i * AlarmCell, lo.Y + j * AlarmCell), p11 = new V2(lo.X + Mathf.Min(bw, i * AlarmCell + AlarmCell), lo.Y + Mathf.Min(bh, j * AlarmCell + AlarmCell));
                     V2 p10 = new V2(p11.X, p00.Y), p01 = new V2(p00.X, p11.Y);
                     AlarmVertex(p00, a00); AlarmVertex(p10, a10); AlarmVertex(p11, a11);
                     AlarmVertex(p00, a00); AlarmVertex(p11, a11); AlarmVertex(p01, a01);
                 }
             // A faint, steady red along the walls.
             var wash = new Rgba(1f, 0.1f, 0.08f, 0.08f);
-            FillRect(0f, 0f, AW, 10f, wash);
-            FillRect(0f, AH - 10f, AW, 10f, wash);
-            FillRect(0f, 0f, 10f, AH, wash);
-            FillRect(AW - 10f, 0f, 10f, AH, wash);
+            FillRect(lo.X, lo.Y, bw, 10f, wash);
+            FillRect(lo.X, hi.Y - 10f, bw, 10f, wash);
+            FillRect(lo.X, lo.Y, 10f, bh, wash);
+            FillRect(hi.X - 10f, lo.Y, 10f, bh, wash);
         }
 
         Color alarmCol;

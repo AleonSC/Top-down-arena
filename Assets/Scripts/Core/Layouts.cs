@@ -45,7 +45,7 @@ namespace Arena
         public bool Heavy;
     }
 
-    public class LayoutDef
+    public partial class LayoutDef
     {
         public LayoutId Id;
         public string Name, Blurb;
@@ -173,8 +173,12 @@ namespace Arena
 
         static LayoutDef Make(LayoutId id, string name, string blurb, EdgeGates edge, List<Solid> solids, List<LayoutCrate> crates, bool[] spawn = null)
         {
-            HubLayoutEdits.Committed(id, ref solids, ref crates);  // (edits folded into the code: HubLayouts.Generated.cs)
-            return MakeRaw(id, name, blurb, edge, solids, crates, spawn);
+            int[][] shifters = null;
+            HubLayoutEdits.Committed(id, ref solids, ref crates, ref shifters);  // (edits folded into the code: HubLayouts.Generated.cs)
+            var d = MakeRaw(id, name, blurb, edge, solids, crates, spawn);
+            if (shifters != null)
+                d.Shifters = shifters;
+            return d;
         }
 
         /// The walls and crates `d` was built from (not the edge wall).
@@ -187,11 +191,12 @@ namespace Arena
             crates = new List<LayoutCrate>(d.Crates);
         }
 
-        /// Put new walls and crates in a floor plan (the Cell Editor's Hub tab): same name, edge gates and spawn sides, its corners made again.
-        public static void Replace(LayoutId id, List<Solid> solids, List<LayoutCrate> crates)
+        /// Put new walls, crates and shifting walls in a floor plan (the Cell Editor's Hub tab): same name, edge gates and spawn sides, its corners made again.
+        public static void Replace(LayoutId id, List<Solid> solids, List<LayoutCrate> crates, int[][] shifters = null)
         {
             var old = defs[(int)id];
             var d = MakeRaw(id, old.Name, old.Blurb, old.Edge, solids, crates, old.SpawnSide);
+            d.Shifters = shifters ?? new int[0][];  // (its shifting walls: ShiftingWalls.cs)
             d.HasHold = old.HasHold;
             d.HoldPos = old.HoldPos;
             d.HoldR = old.HoldR;

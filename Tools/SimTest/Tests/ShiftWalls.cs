@@ -242,5 +242,137 @@ static partial class Program
             Check(danger, "bots count a moving wall's sweep (now and 0.4 s on) as danger, a still wall not");
         }
         w.Shifts = keepShifts;
+        ShiftWallGapsTest(dt);
+    }
+
+    /// The gaps closed (Docs/ShiftingWalls.md): boss arenas' shifting walls in game, whole rooms cut and put back with them, hub plans'.
+    static void ShiftWallGapsTest(float dt)
+    {
+        // --- Whole rooms: SAVE TO ROOM cuts shifting walls into the cell holding their base box's middle, cell-local; putting back returns them
+        int before = CellLayouts.All.Length;
+        try
+        {
+            var slider = new[] { 750, 100, 100, 50, 0, 800, 900, 1, 0, 1, 60, 0 };
+            var spinner = new[] { 250, 350, 100, 40, 1, 1000, 1000, 1, 0, 0, 0, 90, (int)ShiftShape.Diamond, 80, 80 };
+            var whole = RoomWhole.Blank();
+            whole.Shifters = new[] { (int[])slider.Clone(), (int[])spinner.Clone() };
+            var cells = RoomWhole.Split(PieceShape.Domino, whole, new int[2], new[] { "Shift whole A", "Shift whole B" });
+            var localSlider = (int[])slider.Clone();
+            localSlider[0] -= 600;
+            Check(cells[0].Shifters.Length == 1 && cells[0].Shifters[0].SequenceEqual(spinner) && cells[1].Shifters.Length == 1 && cells[1].Shifters[0].SequenceEqual(localSlider),
+                "whole rooms: SAVE TO ROOM puts each shifting wall in the cell holding its base box's middle, its row made cell-local (x " + cells[1].Shifters[0][0] + ")");
+            CellLayouts.Add(cells[0]); CellLayouts.Add(cells[1]);
+            var back = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[1].Name, 1, 0) }, out int[] mids);
+            var turned = RoomWhole.Compose(PieceShape.Domino, new[] { new RoomPick(cells[0].Name, 1, 0), new RoomPick(cells[1].Name, 1, 1) }, out _);
+            var wantTurned = ShiftingWalls.Turned(localSlider, 1, 600);
+            wantTurned[0] += 600;
+            Check(back.Shifters.Length == 2 && back.Shifters.Any(r => r.SequenceEqual(slider)) && back.Shifters.Any(r => r.SequenceEqual(spinner))
+                && turned.Shifters.Any(r => r.SequenceEqual(wantTurned)),
+                "whole rooms: opening the set brings its cells' shifting walls back onto the canvas where they were drawn (a turned slot's turned)");
+            var off = RoomWhole.Blank();
+            off.Shifters = new[] { new[] { -100, -100, 50, 50, 0, 1000, 1000, 1, 0, 0, 0, 0 } };
+            Check(RoomWhole.Problems(PieceShape.Domino, off, new int[2]).Any(p => p.Text.Contains("shifting wall")), "whole rooms: a shifting wall off the room's cells is flagged");
+        }
+        finally
+        {
+            while (CellLayouts.All.Length > before)
+                CellLayouts.Remove(CellLayouts.All.Length - 1);
+            CellLayouts.ForgetTurned();
+        }
+
+        // --- Boss arenas: the problem check counts a shifting wall's whole sweep
+        int ai = 0;
+        {
+            var a = BossArenaEdits.CopyOf(BossArenas.All[ai]);
+            a.Left = 400;
+            var inside = new[] { CoreLayouts.Shifter, -500, 400, 200, 200, 0, 1000, 1000, 1, 0, 0, 0, 0 };
+            var outSweep = new[] { CoreLayouts.Shifter, -700, 1000, 100, 100, 0, 1000, 1000, 1, 0, 1, -200, 0 };  // (its base inside, its track out past the left side)
+            var overMiddle = new[] { CoreLayouts.Shifter, 1300, 900, 100, 100, 0, 1000, 1000, 1, 0, 1, 300, 0 };  // (slides over the boss's spot)
+            bool clean = BossArenas.Problems(a, new[] { inside }).Count == 0;
+            var p1 = BossArenas.Problems(a, new[] { inside, outSweep });
+            var p2 = BossArenas.Problems(a, new[] { inside, overMiddle });
+            Check(clean && p1.Any(p => p.Contains("leave the arena")) && p2.Any(p => p.Contains("boss's spot")),
+                "boss arenas: the problem check counts a shifting wall's whole sweep (out of the box, over the boss's spot)");
+        }
+
+        // --- Boss arenas in game: a shifting wall drawn in the arena stands while it is up (host and client), shoves, stops shots, blocks sight; gone after
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        int port = nextPort++;
+        var host = HostAs(new Session { AutoStart = 1 }, port, false, "Host", Role.Dps);
+        var client = JoinAs(port, false, "Friend", Role.Tank);
+        var s = new[] { host, client };
+        WaitForGame(host, client, dt);
+        var g = host.Game; var cg = client.Game;
+        g.DevSetGod(1, true); g.DevSetGod(2, true);
+        Run(s, dt, 20f, () => g.State == MatchState.Fighting);
+        ai = g.ArenaIndexNow();  // (the arena every machine works out from the wave: a client puts up the coming boss's)
+        {
+            var a = BossArenaEdits.CopyOf(BossArenas.All[ai]);
+            a.Left = 400;
+            a.Pieces = new[] { new[] { CoreLayouts.Shifter, -500, 400, 200, 200, 0, 1000, 1000, 1, 0, 0, 0, 0 } };  // (a still block in the left margin: world -250..-150, 200..300)
+            BossArenaEdits.Set(ai, a);
+            string why = g.DevTestBossArena(ai);
+            Run(s, dt, 3f, () => g.BossArenaUp && cg.BossArenaUp);
+            Run(s, dt, 0.1f);
+            var mid = new V2(-200f, 250f);
+            var walls = g.ShiftWallsNow;
+            var cwalls = cg.ShiftWallsNow;
+            V2 pushed = g.PushOutOfSolids(mid, 14f);
+            bool shoved = walls.Length == 1 && !ShiftingWalls.Inside(walls[0].CornersAt(g.TrapClock), pushed, 13f);
+            Check(why == "" && g.BossArenaUp && walls.Length == 1 && walls[0].Mid.DistanceTo(mid) < 0.5f && ShNear(walls[0].W, 100f) && cwalls.Length == 1 && cwalls[0].Mid.DistanceTo(mid) < 0.5f && shoved,
+                "boss arenas: a shifting wall drawn in the arena stands in the world while it is up, mapped like its walls, on the client too; it shoves a body out (" + walls.Length + " on the host, " + cwalls.Length + " on the client" + (why.Length > 0 ? ", " + why : "") + ")");
+            g.Enemies.Clear(); g.Bullets.Clear();
+            foreach (var p in g.Players.Values) p.Pos = p.Disp = new V2(800f, 700f);
+            int hit = 97401, miss = 97402;
+            g.Bullets[hit] = new Bullet { Id = hit, Kind = Defs.SmallShot, Pos = new V2(-350f, 250f), Radius = 4f, Life = 5f, Vel = new V2(300f, 0f), Dmg = 1f };
+            g.Bullets[miss] = new Bullet { Id = miss, Kind = Defs.SmallShot, Pos = new V2(-350f, 450f), Radius = 4f, Life = 5f, Vel = new V2(300f, 0f), Dmg = 1f };
+            for (int f = 0; f < 30; f++) Step(host, dt);
+            bool stopped = !g.Bullets.ContainsKey(hit) && g.Bullets.ContainsKey(miss);
+            bool sight = RoomFog.Blocked(g.CurrentWorld, new V2(-350f, 250f), new V2(-60f, 250f)) && !RoomFog.Blocked(g.CurrentWorld, new V2(-350f, 450f), new V2(-60f, 450f))
+                && !g.TurretSees(new V2(-350f, 250f), new V2(-60f, 250f));
+            Check(stopped && sight, "boss arenas: the arena's shifting wall stops shots and blocks sight (stopped " + stopped + ", sight " + sight + ")");
+            typeof(Game).GetMethod("EndBossArena", flags).Invoke(g, null);
+            Run(s, dt, 2f, () => !cg.BossArenaUp);
+            Run(s, dt, 0.1f);
+            Check(!g.BossArenaUp && g.ShiftWallsNow.Length == 0 && cg.ShiftWallsNow.Length == 0 && g.PushOutOfSolids(mid, 14f).DistanceTo(mid) < 0.01f
+                && !RoomFog.Blocked(g.CurrentWorld, new V2(-350f, 250f), new V2(-60f, 250f)),
+                "boss arenas: once the arena goes, its shifting walls go with it (host and client)");
+            BossArenaEdits.Revert(ai);
+        }
+
+        // --- Hub plans: the saved line's fifth field, an old line, the fold, and the wall built while the plan stands
+        {
+            var id = HubLayoutEdits.Ids().First();
+            string name = Layouts.Get(id).Name;
+            var d = HubLayoutEdits.Current(id);
+            int boxes = d.Boxes.Length;
+            var row = new[] { 700, 100, 100, 50, 0, 1000, 1000, 1, 0, 1, 100, 0 };
+            d.Shifters = new[] { (int[])row.Clone(), ShiftingWalls.Row(300, 600, 50, 100, ShiftShape.Octagon) };
+            string line = HubLayoutEdits.Line(d);
+            var old = HubLayoutEdits.Line(HubLayoutEdits.Original(id));
+            int n = HubLayoutEdits.Parse(line);
+            var now = HubLayoutEdits.Current(id);
+            var built = Layouts.Get(id).ShiftWalls;
+            string code = "        public const string Data = \"\";";
+            var folded = new List<string>();
+            string next = LayoutFold.Hubs(code, line + "\n", out string rest, folded);
+            Check(line.Split('\t').Length == 5 && old.Split('\t').Length == 4 && n == 1 && now.Shifters.Length == 2 && now.Shifters[0].SequenceEqual(row) && now.Boxes.Length == boxes
+                && built.Length == 2 && built[0].Mid.DistanceTo(new V2(750f, 125f)) < 0.01f && ShNear(built[0].SlideDist, 100f)
+                && folded.SequenceEqual(new[] { name }) && rest.Length == 0 && next.Contains("700,100,100,50,0,1000,1000,1,0,1,100,0;"),
+                "hub plans: shifting walls are saved as the line's fifth field, read back and folded into the code (an old line has four)");
+            HubLayoutEdits.Parse(old);
+            Check(HubLayoutEdits.Current(id).Shifters.Length == 0 && Layouts.Get(id).ShiftWalls.Length == 0, "hub plans: an old line (four fields) loads with no shifting walls");
+            HubLayoutEdits.Parse(line);
+            string why = g.DevTestHub(id);
+            Run(s, dt, 0.2f);
+            var walls = g.ShiftWallsNow;
+            V2 at = walls.Length > 0 ? walls[0].PoseAt(g.TrapClock).Mid : V2.Zero;
+            V2 pushed = g.PushOutOfSolids(at, 14f);
+            Check(why == "" && g.Layout == id && walls.Length == 2 && cg.ShiftWallsNow.Length == 2 && walls[0].Mid.DistanceTo(new V2(750f, 125f)) < 0.01f
+                && !ShiftingWalls.Inside(walls[0].CornersAt(g.TrapClock), pushed, 13f),
+                "hub plans: a hub plan's shifting walls stand in the hub while it is the floor plan (host and client) and shove (" + walls.Length + " walls)");
+            HubLayoutEdits.Revert(id);
+            Check(Layouts.Get(id).ShiftWalls.Length == 0, "hub plans: BACK TO CODE takes them off again");
+        }
     }
 }

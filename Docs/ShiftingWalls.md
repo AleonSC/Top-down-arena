@@ -2,9 +2,12 @@
 
 Status: **built** (Dec 3, 2026; owner picked the scope and rules from the mockup the same day, all five steps built the same
 day). Code: `Core/ShiftingWalls.cs` (poses, push-out, hooks, pinned rule, bot danger), `Game/ShiftingWallLook.cs` (slab and
-GHOST), `Game/ShiftWallPanel.cs` (the motion panel and canvas drawing); suite `shiftwalls`. The minimap and build map draw them at their pose (`DrawMinimapShifts`, RoomsLook.cs). Left out: the **Hunt Hub** tab (its plans are `LayoutDef` solids, a different system, so no shifting walls
-there), and the Grid Core's problem check uses the box round a wall's whole sweep (a spinning bar can be flagged near a lane
-it never touches). Previews: `SHIFTCELL=1 [SHIFTAT=<s>] EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`, `CEDSHIFT=1 CEDSEL=Shifter CEDSELIDX=0
+GHOST), `Game/ShiftWallPanel.cs` (the motion panel and canvas drawing); suite `shiftwalls`. The minimap and build map draw them at their pose (`DrawMinimapShifts`, RoomsLook.cs). Gaps closed (Dec 4): **boss arenas** (a SHIFT WALL drawn in an arena stands while it is up: `BossArenaPlan.Shifts`, `Game.PlanShiftsNow`;
+the tab's motion panel; `BossArenas.Problems` counts the whole sweep), **whole rooms** (SAVE TO ROOM cuts each into the cell holding
+its base box's middle, cell-local; opening the set brings them back: `RoomWhole.Split`/`Compose`) and the **Hunt Hub** tab (a hub plan's
+own list, `LayoutDef.Shifters`, the HubLayoutEdits.txt line's fifth field, folded and COPY CODE; built while that plan is the hub's).
+Still: the Grid Core's and boss arenas' problem checks use the box round a wall's whole sweep (a spinning bar can be flagged near a lane
+it never touches). Previews (gaps): `CEDTAB=4 ARENASHIFT=1 CORETOOL=12 shot.sh x celled`, `CEDTAB=2 HUBID=1 HUBSHIFT=1 shot.sh x celled`. Previews: `SHIFTCELL=1 [SHIFTAT=<s>] EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`, `CEDSHIFT=1 CEDSEL=Shifter CEDSELIDX=0
 [CEDSHIFTAT=<s>] shot.sh x celled`, `CEDTAB=3 COREDEMO=1 CORETOOL=13 shot.sh x celled`. Mockup: `Docs/Mockups/shifting-walls.html` (approximate HTML, not the real draw code;
 live copy https://claude.ai/artifact/53DbD5QjSbTgTRDSokfgAx).
 
@@ -33,8 +36,8 @@ three switches:
   nearest free spot. Enemies get the same rule.
 - **Cue: GHOST only.** A dashed gold outline of the wall's next pose shows for the last 0.6 s of each pause. There's no floor
   track (RAILS) and no special colouring (TRIM): moving walls look like the other walls.
-- **Editors**: the motion panel goes in the Cell Editor's wall inspector, and in the other wall editors (Grid Core and Hunt Hub
-  tabs). The ROOMS tab shows the cells' walls moving.
+- **Editors**: the motion panel goes in the Cell Editor's wall inspector, and in the other wall editors (Grid Core, Boss Arenas and
+  Hunt Hub tabs). The ROOMS tab shows the cells' walls moving.
 
 ## How it fits the code
 
