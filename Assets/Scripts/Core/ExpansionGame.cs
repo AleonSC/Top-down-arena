@@ -63,7 +63,15 @@ namespace Arena
             return w != null && w.NodeSpots != null && i < w.NodeSpots.Length ? w.NodeSpots[i] : Nodes[i].Pos;
         }
 
-        public World ExpansionWorld => expWorld ?? (expWorld = Expansion.Build(Expanded, Openings, Links, Nodes, CoreLayout));
+        public World ExpansionWorld => expWorld ?? (expWorld = BuildExpansionWorld());
+
+        World BuildExpansionWorld()
+        {
+            var w = Expansion.Build(Expanded, Openings, Links, Nodes, CoreLayout);
+            if (CellEdOn)
+                CellShowcase.OpenWalls(w);  // the Cell Editor mode: every room open onto the floor round it (CellShowcase.cs)
+            return w;
+        }
 
         /// More floor means more enemies (Rooms.EnemyDamageMult also makes its enemies hit harder).
         /// A lattice cell counts as the old 600 px cell's floor towards the crowd (owner Dec 1: the cells grew to 900 px for room to move, not for more enemies).

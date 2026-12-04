@@ -175,10 +175,11 @@ namespace Arena
             foreach (var e in RetryAway)
                 WriteStartPlayer(w, e);  // (they start away: below)
             w.Write(ResumeFrom != null);  // continuing a saved run (RunSaves.cs)
-            w.Write(ResumeFrom != null ? ResumeFrom.LongRun : LongRunDefault && !quick && !HangoutStart && DrillStart < 0);  // a 100-wave Campaign (Hunts.cs); a saved run keeps its length
+            w.Write(ResumeFrom != null ? ResumeFrom.LongRun : LongRunDefault && !quick && !HangoutStart && DrillStart < 0 && !CellEdStart);  // a 100-wave Campaign (Hunts.cs); a saved run keeps its length
             WriteSurvivalStart(w, quick || HangoutStart || DrillStart >= 0);  // Survival mode: the flag and its seed (SurvivalGame.cs)
             w.Write(HangoutStart);  // the Hangout (HangoutGame.cs)
             w.Write((sbyte)DrillStart);  // a Training drill (DrillGame.cs)
+            w.Write(CellEdStart);  // the Cell Editor mode (CellEditorMode.cs)
             var msg = Proto.End(w);
             session.Broadcast(msg);
             var r = new BinaryReader(new MemoryStream(msg));
@@ -293,8 +294,9 @@ namespace Arena
             ReadSurvivalStart(r);  // SurvivalGame.cs
             HangoutRead(r.ReadBoolean());  // HangoutGame.cs
             DrillRead(r.ReadSByte());  // DrillGame.cs
+            CellEdRead(r.ReadBoolean());  // CellEditorMode.cs: its map, built here on every machine
             // Head Start, once the mode is known (after the Hangout, drill and Survival flags: no Head Start in Practice or a drill)
-            if (Has(RunMod.HeadStart) && ModeRules.Extras && !(IsHost && ResumeFrom != null))
+            if (Has(RunMod.HeadStart) && ModeRules.Extras && !CellEdOn && !(IsHost && ResumeFrom != null))
                 foreach (var p in entries)
                 {
                     // the picks of the first levels, and a legendary from the first boss's pool
@@ -324,7 +326,7 @@ namespace Arena
                 Wave = Math.Max(0, startWave - 1);
                 BossSlot = IsBossWave(Wave);  // starting after a boss: its wave is done (a saved run says so itself: ApplyResume)
             }
-            if (HangoutOn || DrillOn)
+            if (HangoutOn || DrillOn || CellEdOn)
             {
                 Wave = 1;  // (no wave counts in the Hangout or a drill)
                 BossSlot = false;
@@ -358,6 +360,7 @@ namespace Arena
                 SaveRun();  // between waves: keep the run to continue later (RunSaves.cs)
             Running = false;
             HangoutOn = false;  // HangoutGame.cs
+            CellEdOn = false;  // CellEditorMode.cs
             Drill = -1;  // DrillGame.cs
             DrillRunners.Clear();
             State = MatchState.Idle;

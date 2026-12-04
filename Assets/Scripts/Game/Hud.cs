@@ -132,6 +132,7 @@ namespace Arena
             DrawGadgetFloorHint();  // by a floor gadget: the keys to pick it up or scrap it (ScrapLook.cs)
             DrawPedestalTags();  // the pedestal shop's prices and the ware you stand at (ShopPedestalLook.cs)
             DrawMysteryHint();   // mystery doors' price tags and keys (MysteryDoorLook.cs)
+            DrawCellEdHud();     // the Cell Editor mode: every room's name, the plate and EDIT THIS ROOM (CellEditorModeUi.cs)
             DrawHospitalHint();  // the Field Hospital's pick hint, time left and eject countdown (FieldHospitalLook.cs)
             DrawAimPickHint();   // an ability's ghost up: its name and the keys (AimPickLook.cs)
             DrawCoverPickHint();  // Deployable Cover's placing keys, or why it can't go there (DeployableCoverLook.cs)

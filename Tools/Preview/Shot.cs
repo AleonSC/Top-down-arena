@@ -149,10 +149,13 @@ static partial class Shot {
       others = new System.Collections.Generic.List<Session>();
       string[] names = { "Aleon", "Sam" }; Role[] roles = { Role.Dps, Role.Healer }; Kit[] kits = melee != null ? new[] { meleeKit, meleeKit } : new[] { Kit.Soldier, Kit.Summoner };
       for (int i = 1; i < players; i++) { var c = new Session(); c.Game.Bot = true; c.Join("127.0.0.1", host.Port, names[i-1], roles[i-1], 0, 0, kits[i-1]); others.Add(c); }
+      if (Environment.GetEnvironmentVariable("CELLEDMODE") != null) host.Mode = GameMode.CellEditor;  // CELLEDMODE=1: the Cell Editor mode's map (CellEditorMode.cs); CELLEDAT=x,y where you stand, CAMAT/ZOOM to look
       if (players == 1) host.StartMatch();
       for (int i = 0; i < 600 && !host.Game.Running; i++) { Step(host); foreach (var c in others) Step(c); Thread.Sleep(2); }
       // Some upgrades so the bars have content.
     }
+    string cedAt = Environment.GetEnvironmentVariable("CELLEDAT");
+    if (cedAt != null) { var ca = Array.ConvertAll(cedAt.Split(','), int.Parse); foreach (var pl in host.Game.Players.Values) pl.Pos = pl.Disp = new V2(ca[0], ca[1]); }
     for (int f = 0; f < seconds * 60; f++) {
       Step(host); foreach (var c in others) Step(c); if (f % 4 == 0) Thread.Sleep(1);
       LabShotWatch();  // (ShotBossLab.cs)
@@ -1040,7 +1043,7 @@ static partial class Shot {
       if (camAt != null) { var cp = camAt.Split(','); focus = new V2(float.Parse(cp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(cp[1], System.Globalization.CultureInfo.InvariantCulture)); }
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, new V2(hx * 2 >= Game.Width ? Game.Width / 2f : Math.Max(hx, Math.Min(Game.Width - hx, focus.X)), hy * 2 >= Game.Height ? Game.Height / 2f : Math.Max(hy, Math.Min(Game.Height - hy, focus.Y))));
     }
-    if (Environment.GetEnvironmentVariable("EXPANDMAP") != null || Environment.GetEnvironmentVariable("SURVIVAL") != null) {  // the rooms' following camera (CameraZoom.cs), at the ZOOM if any
+    if (Environment.GetEnvironmentVariable("EXPANDMAP") != null || Environment.GetEnvironmentVariable("SURVIVAL") != null || Environment.GetEnvironmentVariable("CELLEDMODE") != null) {  // the rooms' following camera (CameraZoom.cs), at the ZOOM if any
       float z = (float)typeof(ArenaApp).GetField("camZoom", f2).GetValue(app);
       typeof(ArenaApp).GetField("camFollow", f2).SetValue(app, true);
       if (Environment.GetEnvironmentVariable("ZOOMHINT") != null) typeof(ArenaApp).GetField("zoomHintT", f2).SetValue(app, 6f);  // ZOOMHINT=1: the open Rooms map's "scroll to zoom out" prompt

@@ -91,9 +91,12 @@ namespace Arena
             bool training = session.TrainingMode;
             if (!training && lobbyTab == TrainingTab)
                 lobbyTab = 0;
+            bool cellEd = session.PlayMode == GameMode.CellEditor;
+            if (!cellEd && lobbyTab == CellEdTab)
+                lobbyTab = 0;
             // On the Game Mode screen (ModeScreenUi.cs), turning the carousel shows the new mode's page; in the lobby a mode change
             // (the host's, seen by a guest) leaves the open tab alone.
-            int modeNow = hunt ? 2 : survival ? 3 : quick ? 0 : training ? 5 : 1;
+            int modeNow = hunt ? 2 : survival ? 3 : quick ? 0 : training ? 5 : cellEd ? 6 : 1;
             if (lastLobbyMode != modeNow)
             {
                 if (onModeScreen && session.Resume == null)
@@ -254,10 +257,12 @@ namespace Arena
         static string ModeTitle(int i) => ModeDef.For((GameMode)i).Name.ToUpperInvariant();
         static string ModeSub(int i) => ModeDef.For((GameMode)i).Blurb;
         static Color? ModeAccent(int i) => i == 0 ? CrtStyle.Gold : i == 2 ? new Color(1f, 0.62f, 0.58f) : i == 3 ? new Color(0.55f, 0.95f, 0.6f)
-            : i == (int)GameMode.Training ? TrainColor : (Color?)null;
+            : i == (int)GameMode.Training ? TrainColor : i == (int)GameMode.CellEditor ? CellEdColor : (Color?)null;
 
-        /// The carousel's modes, in its order round the ring (the Hangout is hidden).
-        static readonly GameMode[] ModeCarousel = { GameMode.Quick, GameMode.Campaign, GameMode.Hunt, GameMode.Survival, GameMode.Training };
+        /// The carousel's modes, in its order round the ring (the Hangout is hidden; the Cell Editor mode only in dev builds: CellEditorModeUi.cs).
+        static readonly GameMode[] ModeCarouselPlay = { GameMode.Quick, GameMode.Campaign, GameMode.Hunt, GameMode.Survival, GameMode.Training };
+        static readonly GameMode[] ModeCarouselDev = { GameMode.Quick, GameMode.Campaign, GameMode.Hunt, GameMode.Survival, GameMode.Training, GameMode.CellEditor };
+        static GameMode[] ModeCarousel => LayoutEditorsOn ? ModeCarouselDev : ModeCarouselPlay;
 
         /// The mode carousel: the mode in play big in the middle with its line under it, the other
         /// two smaller and faded either side, and arrows at the ends. Arrows, the mouse wheel or a click on a side mode turn it;
