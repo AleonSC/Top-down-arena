@@ -76,6 +76,7 @@ static partial class Program
             var saved = CellLayoutEdits.Original(0);
             var edit = CellLayoutEdits.Clone(saved);
             edit.Shifters = new[] { (int[])row.Clone(), ShiftingWalls.Row(400, 200, 50, 50, ShiftShape.Octagon) };
+            edit.Sets = new CellSet[0];  // (no content sets: the field counted is the line's last)
             string line = CellLayoutEdits.Line(edit);
             var back = CellLayoutEdits.FromFields(line.Split('\t'), 0);
             var old = CellLayoutEdits.FromFields(CellLayoutEdits.Line(saved).Split('\t'), 0);

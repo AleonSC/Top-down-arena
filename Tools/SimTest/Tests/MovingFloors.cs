@@ -28,6 +28,7 @@ static partial class Program
             var edit = CellLayoutEdits.Clone(saved);
             edit.Pits = new[] { new[] { 100, 100, 100, 300 } };
             edit.Floors = new[] { (int[])frow.Clone(), FloorRows.Row(125, 350, 50, 50, FloorKind.Crumbling) };
+            edit.Sets = new CellSet[0];  // (no content sets: the field counted is the line's last)
             string line = CellLayoutEdits.Line(edit);
             var back = CellLayoutEdits.FromFields(line.Split('\t'), 0);
             var old = CellLayoutEdits.FromFields(CellLayoutEdits.Line(saved).Split('\t'), 0);
