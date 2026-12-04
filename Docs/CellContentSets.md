@@ -54,6 +54,11 @@ A tiered mystery room's cells lean to layouts that hold a set of its tier (`Tier
 - **Step 4, report**: `run.sh 1 1 cellsets-report`. First run (Dec 4): only the four old tier layouts have sets, so tier I and III
   rooms take one in 74% of cells and nothing else does; tier II and every piece keep the base contents. No auto-scaling change:
   the tier scaling in MysteryDoors.cs still covers cells without a set.
+- **Combat and Loot sets** (owner Dec 4, "add combat and loot sets to the other layouts"): each of the 18 layouts without sets got
+  a COMBAT set (its own contents, one more sleeper spot as far from the others as fits, one more trap slot) and a LOOT set (one more
+  loot slot, a chest at the most sheltered spot off the middle: the Loot card's chest stands there). Spots picked by a one-off
+  generator on the 10 px grid (clear of walls, pits, door lanes and the middle), each set passing the Cell Editor's problem check;
+  tune them in the editor.
 
 ## Steps (as planned)
 
