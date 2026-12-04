@@ -219,7 +219,7 @@ static partial class Program
         Check(seen.Count == CellLayouts.All.Length && CellLayouts.All.Length == 22, "a lone cell can use any of the 22 layouts: walls are shared by every room (" + seen.Count + ")");
 
         // Content sets (Docs/CellContentSets.md, owner Dec 4): the old tier layouts' contents are their tier sets now; a tiered mystery
-        // room's cells mostly take a layout with a set of its tier, and that set; placed pieces never take a tier set.
+        // room's cell takes its tier's set when its layout has one (a room's own tier variants: Tests/RoomTiers.cs); placed pieces never take a tier set.
         int[] tierOne = Enumerable.Range(0, CellLayouts.All.Length).Where(i => CellSets.Has(CellLayouts.All[i], SetTag.Tier1)).ToArray();
         int[] tierThree = Enumerable.Range(0, CellLayouts.All.Length).Where(i => CellSets.Has(CellLayouts.All[i], SetTag.Tier3)).ToArray();
         Check(tierOne.Length >= 2 && tierThree.Length >= 2, "tier I and tier III each have sets (" + tierOne.Length + ", " + tierThree.Length + ")");
@@ -230,21 +230,18 @@ static partial class Program
         Check(setsClean && tierOne.Concat(tierThree).All(i => CellLayoutEdits.Problems(CellLayouts.All[i]).Count == 0), "every layout keeps the room rules with its base contents and with each of its sets");
         foreach (int tierTag in new[] { 1, 3 })
         {
-            int mine = 0, other = 0, cellsSeen = 0;
+            int mine = 0, other = 0, cells = 0;
             var tag = CellSets.TierTag(tierTag);
-            for (int cx = -4; cx < 12; cx += 2)
-                for (int cy = -4; cy < 12; cy += 2)
+            for (int i = 0; i < CellLayouts.All.Length; i++)
+                for (int cx = 0; cx < 6; cx++)
                 {
-                    var box = new List<ExpansionRoom> { new ExpansionRoom { X = Expansion.GridX0 + cx * Expansion.GridCell, Y = Expansion.GridY0 + cy * Expansion.GridCell, W = 2 * Expansion.GridCell, H = 2 * Expansion.GridCell, Tier = (byte)tierTag } };
-                    foreach (var kv in CellLayouts.Plans(box))
-                    {
-                        cellsSeen++;
-                        var sets = CellLayouts.All[kv.Value.Layout].Sets;
-                        if (kv.Value.Set > 0 && sets[kv.Value.Set - 1].Tag == tag) mine++;
-                        else if (kv.Value.Set > 0) other++;
-                    }
+                    cells++;
+                    var p = CellLayouts.PickSets(new CellLayouts.CellPlan { Layout = i }, tierTag, 0, cx, i);
+                    if (p.Set > 0 && (CellLayouts.All[i].Sets[p.Set - 1].Tag & tag) != 0) mine++;
+                    else if (p.Set > 0) other++;
+                    else if (CellSets.Has(CellLayouts.All[i], tag)) other++;
                 }
-            Check(other == 0 && mine > cellsSeen / 2 && mine < cellsSeen, "a tier " + (tierTag == 1 ? "I" : "III") + " mystery room takes its tier's sets in about " + CellLayouts.TierChance + "% of its cells, never another tag's (" + mine + " of " + cellsSeen + ")");
+            Check(other == 0 && mine > 0, "a tier " + (tierTag == 1 ? "I" : "III") + " mystery room's cell takes its tier's set wherever its layout has one, never another tag's (" + mine + " of " + cells + ")");
         }
         var killBox = CellLayouts.All[CellLayouts.IndexOf("Kill Box")];
         var killSet = CellLayouts.LayoutOf(new CellLayouts.CellPlan { Layout = CellLayouts.IndexOf("Kill Box"), Set = 1 });
@@ -410,8 +407,8 @@ static partial class Program
         var savedAll = new List<string>();
         var asMine = CellLayouts.All.Select(l => { var c = CellLayoutEdits.Clone(l); c.Made = true; return c; }).ToList();  // (cells you made: SAVE adds them)
         string src = LayoutFold.Cells(File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Replace("\r\n", "\n"), string.Join("\n", asMine.Select(CellLayoutEdits.Line)) + "\n", out string notSaved, savedAll);
-        var notVerbatim = asMine.Where(l => !src.Contains(LayoutFold.CopyText(l, false).Split(new[] { '\n' }, 2)[1].TrimEnd('\n', ','))).Select(l => l.Name).ToList();
-        Check(savedAll.Count == CellLayouts.All.Length && notSaved.Trim().Length == 0 && notVerbatim.Count == 0 && LayoutFold.CopyText(CellLayouts.All[0], true).Contains("ROOMS ONLY"),
+        var notVerbatim = asMine.Where(l => !src.Contains(LayoutFold.CopyText(l).Split(new[] { '\n' }, 2)[1].TrimEnd('\n', ','))).Select(l => l.Name).ToList();
+        Check(savedAll.Count == CellLayouts.All.Length && notSaved.Trim().Length == 0 && notVerbatim.Count == 0,
             "SAVE fills the empty CellLayouts.cs with every layout, and COPY CODE gives each entry exactly as SAVE writes it (" + savedAll.Count + " saved, " + notVerbatim.Count + " differ: " + string.Join(", ", notVerbatim.Take(3)) + ")");
         // every layout's own line folds back to an entry the code still finds (so a second SAVE replaces it again)
         string all = "";

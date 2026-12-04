@@ -1,6 +1,7 @@
 # Hand-made rooms everywhere, with tiers
 
-Status: **planned** (owner Dec 4, 2026). Nothing built yet. Builds on hand-made rooms (Docs/CellDesigner.md), whole rooms
+Status: **built, all four steps** (owner Dec 4, 2026; no protocol bump: a room's tier was already on the wire, the rest is seeded).
+Suite `roomtiers` (`Tools/SimTest/Tests/RoomTiers.cs`); preview `CEDTAB=1 CEDSHAPE=0 CEDROOM=1 CEDTIER=1 CEDTIERDEMO=1 [CEDWHOLETIER=1] shot.sh x celled`. Builds on hand-made rooms (Docs/CellDesigner.md), whole rooms
 (`RoomWhole.cs`), content sets (Docs/CellContentSets.md) and mystery door tiers (Docs/MysteryDoors.md "Tiers").
 
 ## Goal
@@ -23,21 +24,27 @@ versions the owner edits one at a time, for variations of loot, enemies and trap
   (**+** adds one copied from BASE), each with a weight. A room rolled at a tier picks one of that tier's variants for the whole room
   (all its cells together). A tier with no variants uses BASE (plus the tier's usual elites and tier-III chest).
 
-## How it works (proposed)
+## How it works
 
-- **Rolling** (`CellLayouts.Plans`): `Designed` admits surprise / mystery rooms (still not the core); `RoomDesigns.Roll` stops checking
-  the share and runs for every tier; `NotOutOfRoll` / `InRoll` / `TierPlan` (the cell-level tier pull) go. A room's tier comes from
-  `ExpansionRoom.Tier` (already on the wire), so no protocol bump is expected.
+- **Rolling** (`CellLayouts.Plans`): `Designed` admits surprise / mystery rooms (not the core or mini-boss rooms: `RoomKind.Gatekeeper`);
+  `RoomDesigns.Roll(cells, tier, roomSets)` runs for every tier; `NotOutOfRoll` / `InRoll` / `TierPlan` are gone. The old per-cell roll
+  survives as `CellLayouts.OldRoll`, off in the game and on in the test suites that load the retired cells. A room's tier comes from
+  `ExpansionRoom.Tier` (already on the wire).
 - **A tier variant** is a `CellSet` on each of the room's cells, tagged with the tier and owned by the room (room name + variant
   number), so a cell can hold variants for several rooms. When the room rolls at tier *t*, one variant number is picked by weight and
   every cell takes its set with that number.
 - **SLOTS rooms** (a pool per slot): a variant is drawn on the room as shown (the cells currently in its slots) and saved onto those
   cells; a slot that rolls a different cell has no set for that variant and keeps its BASE contents. **SETS rooms**: a variant
   belongs to one of the room's sets.
-- **Cell sets the pieces use** (PLAIN / COMBAT / LOOT, from piece modifiers) stay as they are; only the cell-level I / II / III
-  tags are replaced by room tiers.
+- **Cell sets the pieces use** (PLAIN / COMBAT / LOOT, from piece modifiers) stay as they are. A cell's own I / II / III sets stay as a
+  fallback for a tiered room whose room has no variant on that cell.
+- **Editing** (`Game/RoomTiersUi.cs`): the ROOMS tab's TIER row (BASE / I / II / III, then the tier's variants and **+**), EDIT VARIANT
+  / + VARIANT open the whole-room canvas in tier mode (`RoomWholeUi.cs`: SAVE TO ROOM refuses changed walls, pits or shifting walls),
+  the variant's WEIGHT and DELETE under THIS ROOM, and COPY CODE (`LayoutFold.RoomCopyText`: the room's line, then its cells).
+  A room renamed carries its variants along; a room deleted takes them off its cells. ROOMS tab SAVE saves the cells too when a
+  variant changed them.
 
-## Steps
+## Steps (all built Dec 4)
 
 1. **All rooms hand-made** (Core + editor): retire the old roll, the YOURS shares and ROOMS ONLY; mystery and surprise rooms roll
    your rooms; a shape with none is bare floor. Tests in `roomdesigns` / `gridrooms`; README and CellDesigner.md updated.

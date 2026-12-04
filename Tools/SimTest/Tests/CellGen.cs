@@ -129,27 +129,22 @@ static partial class Program
         foreach (var x in exs) foreach (var pb in CellLayoutEdits.ProblemsAt(x)) Console.WriteLine("  " + x.Name + ": " + pb.Text);
         Check(exs.Count >= 3 && lines && bad == 0, "Docs/CellDrafts/examples.txt: " + exs.Count + " drafts read, none with a problem (" + bad + ")");
 
-        // The cell pile (owner Dec 3): a cell you make is a real cell at the end of `All`, saved and read back as one, kept out of the old
-        // roll, and SAVE writes it into the code as a new entry
+        // The cell pile (owner Dec 3): a cell you make is a real cell at the end of `All`, saved and read back as one, and SAVE writes it
+        // into the code as a new entry
         var before = CellLayouts.All;
-        var noRoll = new HashSet<string>(RoomDesigns.NoRoll);
         try
         {
             var made = CellGen.ParseDrafts(File.ReadAllText(ex))[0];
             int at = CellLayoutEdits.AddNew(made, CellLayouts.All[0].Name);  // (a name taken: a free one)
             var cell = CellLayouts.All[at];
-            RoomDesigns.NoRoll.Add(cell.Name);
             bool added = at == before.Length && cell.Made && cell.Name == CellLayouts.All[0].Name + " 2" && CellLayoutEdits.IsNew(at) && CellLayouts.IndexOf(cell.Name) == at;
             string saved = CellLayoutEdits.Serialize();
             bool inFile = saved.Contains(CellLayoutEdits.Line(cell)) && CellLayoutEdits.Line(cell).EndsWith("\t1");
-            int outs = 0;
-            for (int s2 = 0; s2 < 300; s2++)
-                outs += CellLayouts.PlansOfCells(new HashSet<long> { CellLayouts.CellKey(s2 * 7, -s2 * 3) }).Values.Count(x => x.Layout == at);
             CellLayouts.Remove(at);
             bool gone = CellLayouts.All.Length == before.Length && CellLayouts.IndexOf(cell.Name) < 0;
             int back = CellLayoutEdits.Parse(saved);  // (a fresh start: the file adds your cell again)
             bool reread = back >= 1 && CellLayouts.IndexOf(cell.Name) == before.Length && CellLayouts.All[before.Length].Made && Key(CellLayouts.All[before.Length]) == Key(cell);
-            Check(added && inFile && outs == 0 && gone && reread, "a cell you make joins the pile under a free name, saves and reads back as yours, and the old roll never gives it (" + added + "/" + inFile + "/" + outs + "/" + gone + "/" + reread + ")");
+            Check(added && inFile && gone && reread, "a cell you make joins the pile under a free name, saves and reads back as yours (" + added + "/" + inFile + "/" + gone + "/" + reread + ")");
 
             // SAVE in the Unity editor: your new cell becomes the last entry of CellLayouts.cs's All, and folds back the same after
             string real = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CellLayouts.cs")).Replace("\r\n", "\n");
@@ -166,7 +161,6 @@ static partial class Program
         finally
         {
             CellLayouts.All = before;
-            RoomDesigns.NoRoll = noRoll;
             CellLayouts.ForgetTurned();
         }
     }

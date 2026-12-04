@@ -19,6 +19,8 @@ namespace Arena
         string cedWholeName = "";
         string cedWholeSaved = "";      // the drawing as opened or last saved (UNSAVED check)
         bool cedWholeBack;              // BACK pressed once with unsaved changes
+        int cedWholeTier, cedWholeVariant;  // a room's tier variant being drawn (Docs/RoomTiers.md: contents only), else 0
+        string cedWholeBaseShape = "";  // ...and BASE's walls and pits, which it may not change
         bool cedShapePop;               // the CELLS list's WHOLE ROOM shape picker is open
         Rect cedShapeAt, cedShapePopRect;
 
@@ -80,9 +82,12 @@ namespace Arena
 
         bool CedWholeDirty => cedWholeOn && CedWholeKey() != cedWholeSaved;
 
-        /// Opens a whole room to draw: a room's set put together (SLOTS: each slot's first cell), or blank for a new room of `shape`.
-        void CedOpenWhole(PieceShape shape, RoomDesign room, int set)
+        /// Opens a whole room to draw: a room's set put together (SLOTS: each slot's first cell), or blank for a new room of `shape`; with a
+        /// `tier` (1-3), the room's variant `variant` of it, its contents to change (walls and pits stay BASE's: RoomTiersUi.cs).
+        void CedOpenWhole(PieceShape shape, RoomDesign room, int set, int tier = 0, int variant = 0)
         {
+            cedWholeTier = room != null ? tier : 0;
+            cedWholeVariant = room != null && tier > 0 ? variant : 0;
             cedWholeShape = shape;
             int n = Expansion.PieceShapeCells(shape);
             cedWholeRoom = room?.Name;
@@ -90,11 +95,9 @@ namespace Arena
             cedWholeName = room?.Name ?? RdNewName(Expansion.PieceShapeName(shape));
             if (room != null)
             {
-                var picks = new List<RoomPick>();
-                for (int i = 0; i < n; i++)
-                    picks.Add(room.Sets ? (set < room.SetList.Count && i < room.SetList[set].Cells.Count ? room.SetList[set].Cells[i] : new RoomPick("", 1, 0))
-                        : i < room.Slots.Count && room.Slots[i].Count > 0 ? room.Slots[i][0] : new RoomPick("", 1, 0));
-                cedWhole = RoomWhole.Compose(shape, picks);
+                var picks = RoomDesigns.Shown(room, room.Sets ? set : 0);
+                cedWhole = RoomWhole.Compose(shape, picks, RoomDesigns.ShownSets(room, picks, cedWholeTier, cedWholeVariant));
+                cedWholeBaseShape = CedShapeKey(cedWhole);
             }
             else
                 cedWhole = RoomWhole.Blank();
@@ -111,13 +114,62 @@ namespace Arena
             CedSelect(CedThing.None, -1);
             GUIUtility.keyboardControl = 0;
             cedNote = room == null ? "A blank " + Expansion.PieceShapeName(shape) + ". SAVE TO ROOM makes it a room."
+                : cedWholeTier > 0 ? room.Name + ", tier " + RdTierName(cedWholeTier) + " variant " + cedWholeVariant + ": change its chests, loot, enemies and traps (walls and pits are BASE's)."
                 : room.Sets ? room.Name + ", set " + (set + 1) + "."
                 : room.Name + " (SLOTS): SAVE adds it as a SET.";
+        }
+
+        /// A drawing's walls and pits (what a tier variant may not change).
+        static string CedShapeKey(CellLayout l)
+        {
+            var b = new System.Text.StringBuilder();
+            foreach (var w in l.Walls ?? new int[0][]) b.Append(string.Join(",", w)).Append(';');
+            b.Append('|');
+            foreach (var p in l.Pits ?? new int[0][]) b.Append(string.Join(",", p)).Append(';');
+            b.Append('|');
+            foreach (var s in l.Shifters ?? new int[0][]) b.Append(string.Join(",", s)).Append(';');
+            return b.ToString();
+        }
+
+        /// A tier variant's drawing into its room's cells (not the files): each cell's contents as that variant's set. Null (and `why`) if
+        /// the walls or pits changed (BASE's alone) or the drawing has problems.
+        RoomDesign CedWholeCommitTier(out string why)
+        {
+            var room = RoomDesigns.All.Find(d => d.Name == cedWholeRoom && d.Shape == cedWholeShape);
+            if (room == null)
+            {
+                why = "Not saved: the room is gone.";
+                return null;
+            }
+            if (CedShapeKey(cedWhole) != cedWholeBaseShape)
+            {
+                why = "Not saved: a tier variant keeps BASE's walls and pits. REVERT them (draw walls and pits on BASE: DRAW WHOLE with the BASE tab).";
+                return null;
+            }
+            var problems = RoomWhole.Problems(cedWholeShape, cedWhole);
+            if (problems.Count > 0)
+            {
+                why = "Not saved: " + problems[0].Text + ". Fix it first (the red rings).";
+                return null;
+            }
+            var shown = RoomDesigns.Shown(room, room.Sets ? Mathf.Max(0, cedWholeSet) : 0);
+            var parts = RoomWhole.Split(cedWholeShape, cedWhole, shown.ConvertAll(p => p.Cell));
+            var had = RoomDesigns.Variants(room, cedWholeTier).Find(v => v[0] == cedWholeVariant);
+            RdApplyCells(RoomDesigns.PutVariant(room, shown, parts, cedWholeTier, cedWholeVariant, had != null ? had[1] : 1));
+            cedWholeSaved = CedWholeKey();
+            rdShape = (int)cedWholeShape;
+            rdRoom = RoomDesigns.All.IndexOf(room);
+            rdTier = cedWholeTier;
+            rdVariant = cedWholeVariant;
+            why = "";
+            return room;
         }
 
         void CedCloseWhole()
         {
             cedWholeOn = false;
+            cedWholeTier = 0;
+            cedWholeVariant = 0;
             cedWholeBack = false;
             cedUndo.Clear();
             cedRedo.Clear();
@@ -142,6 +194,8 @@ namespace Arena
         /// else is drawn over; else a new one), the room's set pointing at them. Null (and `why`) if the drawing has problems.
         RoomDesign CedWholeCommit(out string why)
         {
+            if (cedWholeTier > 0)
+                return CedWholeCommitTier(out why);
             var problems = RoomWhole.Problems(cedWholeShape, cedWhole);
             if (problems.Count > 0)
             {
@@ -203,7 +257,6 @@ namespace Arena
                     string stem = room.Name + " " + (cedWholeSet > 0 ? (cedWholeSet + 1).ToString() : "") + RoomDesigns.SlotName(i);
                     int at = CellLayoutEdits.AddNew(parts[i], stem);
                     names[i] = CellLayouts.All[at].Name;
-                    RoomDesigns.NoRoll.Add(names[i]);  // (for your rooms only, as every new cell)
                 }
                 set.Cells[i] = new RoomPick(names[i], 1, 0);
             }
@@ -228,8 +281,18 @@ namespace Arena
                 cedNote = why;
                 return;
             }
-            var set = room.SetList[cedWholeSet];
             CedSaveCells();
+            if (cedWholeTier > 0)
+            {
+                if (!cedNote.StartsWith("Not saved") && !cedNote.StartsWith("Couldn't"))
+                {
+                    rdCellsTouched = false;
+                    cedNote = "Saved " + room.Name + "'s tier " + RdTierName(cedWholeTier) + " variant " + cedWholeVariant + " on its " + RoomDesigns.CellsOf(room).Count + " cells."
+                        + (room.Live ? "" : " It's a DRAFT: set it LIVE on the ROOMS tab.");
+                }
+                return;
+            }
+            var set = room.SetList[cedWholeSet];
             if (!cedNote.StartsWith("Not saved") && !cedNote.StartsWith("Couldn't"))
                 cedNote = "Saved " + room.Name + ": set " + (cedWholeSet + 1) + " is its " + set.Cells.Count + " cells (" + string.Join(", ", set.Cells.ConvertAll(p => p.Cell).ToArray()) + ")."
                     + (room.Live ? "" : " It's a DRAFT: set it LIVE on the ROOMS tab.");
@@ -256,7 +319,7 @@ namespace Arena
             var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
             int n = Expansion.PieceShapeCells(cedWholeShape);
             CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS ROOM", Expansion.PieceShapeName(cedWholeShape).ToLowerInvariant() + " · " + n + " cells"
-                + (cedWholeRoom == null ? " · new" : cedWholeSet >= 0 ? " · set " + (cedWholeSet + 1) : " · new set"));
+                + (cedWholeTier > 0 ? " · tier " + RdTierName(cedWholeTier) + " variant " + cedWholeVariant : cedWholeRoom == null ? " · new" : cedWholeSet >= 0 ? " · set " + (cedWholeSet + 1) : " · new set"));
             var nameRow = new Rect(inner.x, inner.y + 16f, inner.width, 20f);
             Ui.Label(new Rect(nameRow.x, nameRow.y, 50f, 20f), "NAME", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
             cedWholeName = DkField(new Rect(nameRow.x + 52f, nameRow.y, nameRow.width - 52f, 20f), cedWholeName, 28, 11);
@@ -284,7 +347,7 @@ namespace Arena
                 CedPush();
                 var room = cedWholeRoom == null ? null : RoomDesigns.All.Find(d => d.Name == cedWholeRoom);
                 var undo = new List<CellLayout>(cedUndo);
-                CedOpenWhole(cedWholeShape, room, Mathf.Max(0, cedWholeSet));
+                CedOpenWhole(cedWholeShape, room, Mathf.Max(0, cedWholeSet), cedWholeTier, cedWholeVariant);
                 cedUndo.AddRange(undo);
                 cedNote = "Back to the room as saved (UNDO takes it back again).";
             }
@@ -317,7 +380,8 @@ namespace Arena
         {
             var tag = new Rect(pr.x, pr.y, 150f, pr.height);
             RdShapeIcon(new Rect(tag.x, tag.y + 2f, 20f, 20f), cedWholeShape, CrtStyle.Gold);
-            Ui.Label(new Rect(tag.x + 24f, tag.y, tag.width - 24f, tag.height), "WHOLE " + Expansion.PieceShapeName(cedWholeShape).ToUpperInvariant(), 10, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(tag.x + 24f, tag.y, tag.width - 24f, tag.height), cedWholeTier > 0 ? "TIER " + RdTierName(cedWholeTier) + " · VARIANT " + cedWholeVariant
+                : "WHOLE " + Expansion.PieceShapeName(cedWholeShape).ToUpperInvariant(), 10, cedWholeTier > 0 ? RdTierInk(cedWholeTier) : CrtStyle.Gold, TextAnchor.MiddleLeft, true);
             return new Rect(tag.xMax + 4f, pr.y, pr.xMax - tag.xMax - 4f, pr.height);
         }
 

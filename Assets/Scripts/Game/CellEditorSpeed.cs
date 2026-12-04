@@ -475,7 +475,6 @@ namespace Arena
                 {
                     if (Array.Exists(CellLayouts.All, m => m.Name == d.Name)) continue;
                     int i = CellLayoutEdits.AddNew(d, d.Name);
-                    RoomDesigns.NoRoll.Add(CellLayouts.All[i].Name);
                     if (first < 0) first = i;
                     added++;
                     if (CellLayoutEdits.ProblemsAt(d).Count > 0) flagged++;

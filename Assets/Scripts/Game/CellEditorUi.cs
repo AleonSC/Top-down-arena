@@ -154,7 +154,6 @@ namespace Arena
             if (CellLayouts.All.Length == 0)  // (the clean slate, Docs/CleanSlate.md, or your last new cell deleted: a blank one to start from)
             {
                 int i = CellLayoutEdits.AddNew(CellGen.Empty("Cell"), "Cell");
-                RoomDesigns.NoRoll.Add(CellLayouts.All[i].Name);
                 cedIndex = i;
                 cedNote = "No cells yet: " + CellLayouts.All[i].Name + " is a blank one to start from. SAVE keeps it.";
             }
@@ -206,7 +205,7 @@ namespace Arena
                 }
             }
             if (RdDirty)
-                RdSave();  // (a cell's ROLL switch lives with the hand-made rooms: RoomDesigns.NoRoll)
+                RdSave();  // (the rooms go with the cells: a room's tier variants live on its cells)
             int n = 0;
             for (int i = 0; i < cedWork.Length; i++)
                 if (CedDirty(i) || CellLayoutEdits.IsNew(i))
@@ -467,7 +466,7 @@ namespace Arena
         {
             var panel = DevPanel;
             string sub = cedTab == 0 ? "Left: place or drag  ·  Right: remove  ·  Ctrl+Z / Y undo, redo  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+C / V copy, paste  ·  Ctrl+S save"
-                : cedTab == 1 ? "Hand-made rooms per shape: click a slot to pick its cells. Each shape's YOURS share phases out the old roll.  ESC  CLOSE"
+                : cedTab == 1 ? "Every room is one of yours: click a slot to pick its cells; TIER I-III holds a room's mystery variants.  ESC  CLOSE"
                 : cedTab == 2 ? "Boss Hunts and runs off the grid: the hub's floor plans (1600 x 900). Drag walls and crates, right click to remove. SAVE keeps the edits.  ESC  CLOSE"
                 : cedTab == 3 ? "Grid runs: the core's ten floor plans, each the whole room. Drag out walls, pits, plates and lasers, click the rest in, right click to remove.  ESC  CLOSE"
                 : "Each boss's own arena, every mode: grow or shrink each side, draw it with the Grid Core's tools. A plain one is the hub as ever.  ESC  CLOSE";

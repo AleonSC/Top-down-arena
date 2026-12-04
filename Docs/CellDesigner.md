@@ -8,8 +8,8 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
 ## Hand-made rooms (owner Dec 3)
 
 - **Cells stay the design pieces.** A **room** is new data: a piece shape (Mono … TetL) plus which cells go in its slots.
-- **The old roll stays** and is phased out slowly: each shape has a **YOURS %** slider (0-100). When a shape rolls, that
-  share of the time it's one of your LIVE rooms (by room weight), else the old roll. No rooms for a shape = the old roll.
+- ~~**The old roll stays** and is phased out slowly: each shape has a **YOURS %** slider.~~ Retired Dec 4 (Docs/RoomTiers.md): every room
+  is one of your LIVE rooms; a shape with none is bare floor. Rooms gained tier I-III variants there.
   The editor shows each shape's share and how much of a run is hand-made.
 - **Two ways a room rolls**, picked per room (ROLL BY):
   - **SLOTS**: each slot rolls on its own from its pool (cells with a weight and a turn: ANY or a set one).
@@ -25,7 +25,7 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
 
 - **Every cell you make is a real cell in the pile** (`CellLayout.Made`, listed first under MINE): NEW, AS NEW, ROLL, REMIX and
   IMPORT all add one (`CellLayoutEdits.AddNew`, `CellLayouts.Add`), usable in any room's slots at once. A new cell starts
-  **ROOMS ONLY** (out of the old roll). SAVE writes it to CellLayoutEdits.txt and, in the Unity editor, into `CellLayouts.cs` as a
+  ROOMS ONLY (retired Dec 4 with the old roll, Docs/RoomTiers.md). SAVE writes it to CellLayoutEdits.txt and, in the Unity editor, into `CellLayouts.cs` as a
   new last entry of `All` (`LayoutFold.AppendCell`). The old "templates for Claude to add" (CellTemplateRequests.txt)
   are gone; **COPY CODE** (THIS LAYOUT) copies a cell as its exact code entry to paste to Claude instead. DELETE removes a new cell of yours; a saved one stays (it is in the code).
 - **Rolls and edits never overwrite**: ROLL makes a new cell (rolled over while you haven't touched it), REMIX a new "<name> remix",

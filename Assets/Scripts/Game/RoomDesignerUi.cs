@@ -5,15 +5,15 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's ROOMS tab (Docs/CellDesigner.md, Docs/Mockups/room-designer.html): hand-made rooms (RoomDesigns.cs) per piece
-    /// shape. Left: the shapes (how many rooms, their YOURS share) and the shape's rooms; middle: the room as drawn, slots A-D, ROLL BY
-    /// SLOTS (each slot's pool, a strip of next rolls) or SETS (whole sets of cells); right: the slot's pool or the set's cell, THIS ROOM
-    /// (name, weight, turns, draft / live), the shape's YOURS slider, TEST and SAVE (RoomDesigns.txt, folded into the code in the editor).
+    /// The Cell Editor's ROOMS tab (Docs/CellDesigner.md, Docs/RoomTiers.md, Docs/Mockups/room-designer.html): hand-made rooms (RoomDesigns.cs)
+    /// per piece shape. Left: the shapes (how many LIVE rooms; none: bare floor) and the shape's rooms; middle: ROLL BY, the TIER tabs
+    /// (RoomTiersUi.cs), the room as drawn, slots A-D, SLOTS (each slot's pool, a strip of next rolls) or SETS (whole sets of cells); right:
+    /// the slot's pool or the set's cell, THIS ROOM (name, COPY CODE, weight, turns, draft / live), the tier variant's box, TEST and SAVE
+    /// (RoomDesigns.txt, folded into the code in the editor).
     public partial class ArenaApp
     {
         int rdShape = (int)PieceShape.TriI, rdRoom = -1, rdSlot, rdSet, rdSeed = 1, rdPickScroll, rdRoomScroll;
         bool rdPicking;  // SLOTS: the pool shows the cell list to add from
-        bool rdSliding;  // the YOURS slider is held (one undo step for the whole drag)
         int rdPickFilter;  // the picker's chips (`CellFilters`, shared with the CELLS list)
         string rdPickSearch = "";
         bool rdFromRoom;   // the CELLS tab was opened from this room's slot (EDIT CELL): AS NEW / NEW put the new cell in that slot
@@ -241,8 +241,6 @@ namespace Arena
 
         void DrawCedRooms(Rect body)
         {
-            if (Event.current.rawType == EventType.MouseUp)
-                rdSliding = false;
             const float leftW = 196f, midW = 440f;
             var left = new Rect(body.x, body.y, leftW, body.height);
             var mid = new Rect(left.xMax + 12f, body.y, midW, body.height);
@@ -291,9 +289,9 @@ namespace Arena
                 }
                 RdShapeIcon(new Rect(row.x + 3f, row.y + 2f, 20f, 20f), shape, on ? CrtStyle.Gold : CrtStyle.Head);
                 Ui.Label(new Rect(row.x + 28f, row.y, 90f, 16f), Expansion.PieceShapeName(shape), 10, on ? Color.white : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-                DkBar(new Rect(row.x + 28f, row.y + 17f, 84f, 3f), live > 0 ? RoomDesigns.Share[s] / 100f : 0f, CrtStyle.Gold);
-                string tag = rooms.Count == 0 ? "RNG" : live == 0 ? rooms.Count + " DRAFT" : rooms.Count + " · " + RoomDesigns.Share[s] + "%";
-                Color tc = rooms.Count == 0 ? CrtStyle.Muted : live == 0 ? CrtStyle.Danger : RoomDesigns.Share[s] >= 100 ? CrtStyle.Gold : CrtStyle.Head;
+                DkBar(new Rect(row.x + 28f, row.y + 17f, 84f, 3f), live > 0 ? 1f : 0f, CrtStyle.Gold);
+                string tag = rooms.Count == 0 ? "BARE" : live == 0 ? rooms.Count + " DRAFT" : live + " LIVE";
+                Color tc = rooms.Count == 0 ? CrtStyle.Muted : live == 0 ? CrtStyle.Danger : CrtStyle.Gold;
                 DkTag(DkTagAt(row.xMax - 4f, row.center.y, tag, 8, 14f), tag, tc, 8);
             }
 
@@ -313,7 +311,7 @@ namespace Arena
             }
             rdRoomScroll = Mathf.Clamp(rdRoomScroll, 0, Mathf.Max(0, ids.Count - fit));
             if (ids.Count == 0)
-                Ui.Label(new Rect(list.x + 4f, list.y + 2f, list.width - 8f, 44f), "None yet: this shape uses the old roll. NEW starts one.", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
+                Ui.Label(new Rect(list.x + 4f, list.y + 2f, list.width - 8f, 44f), "None yet: rooms of this shape are bare floor. NEW starts one.", 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
             for (int n = rdRoomScroll; n < ids.Count && n < rdRoomScroll + fit; n++)
             {
                 int i = ids[n];
@@ -364,6 +362,7 @@ namespace Arena
             if (DkDangerKey(keys[2], "DELETE", false, 10) && cur != null)
             {
                 RdPush();
+                RdApplyCells(RoomDesigns.EditVariant(cur, 0, -1));  // (its tier variants go from its cells too)
                 RoomDesigns.All.RemoveAt(rdRoom);
                 rdNote = cur.Name + " deleted (UNDO brings it back; SAVE keeps it gone).";
                 rdRoom = -1;
@@ -378,7 +377,7 @@ namespace Arena
             {
                 DkSub(new Rect(col.x, col.y + 30f, col.width, 140f));
                 Ui.Label(new Rect(col.x + 16f, col.y + 46f, col.width - 32f, 110f),
-                    "Hand-made rooms take over from the old roll one shape at a time.\n\nNEW makes a room for this shape: pick a cell for every slot (SLOTS: a pool per slot, SETS: whole sets of cells), set it LIVE, and raise the shape's YOURS share.",
+                    "Every room on the grid is one of your rooms: placed pieces, mystery and surprise rooms. A shape with none is bare floor.\n\nNEW makes a room for this shape: pick a cell for every slot (SLOTS: a pool per slot, SETS: whole sets of cells) and set it LIVE. Its TIER tabs (I-III) hold its mystery-room variants.",
                     11, CrtStyle.Desc, TextAnchor.UpperLeft, false, true);
                 if (DkTintKey(new Rect(col.x + 16f, col.y + 178f, 200f, 26f), "NEW WHOLE ROOM", CrtStyle.Gold, false, 11))
                     CedOpenWhole((PieceShape)rdShape, null, 0);  // (a blank shape drawn as one: RoomWholeUi.cs)
@@ -394,16 +393,28 @@ namespace Arena
             Ui.Label(new Rect(bar.x, bar.y, bar.width, 24f), problems.Count == 0 ? "NO PROBLEMS" : "! " + problems[0].ToUpperInvariant(), 9,
                 problems.Count == 0 ? CrtStyle.Gold : CrtStyle.Danger, TextAnchor.MiddleRight, true);
 
-            float roomH = room.Sets ? 236f : 300f;
-            var canvas = new Rect(col.x, bar.yMax + 6f, col.width, roomH);
+            DrawRdTierRow(new Rect(col.x, bar.yMax + 4f, col.width, 22f), room);  // (BASE / I / II / III and the tier's variants: RoomTiersUi.cs)
+            float roomH = room.Sets ? 210f : 274f;
+            var canvas = new Rect(col.x, bar.yMax + 32f, col.width, roomH);
             Ui.Fill(canvas, CrtStyle.Bg.WithAlpha(0.6f));
-            CrtKit.Frame(canvas, 1f, CrtStyle.Ink.WithAlpha(0.2f));
+            CrtKit.Frame(canvas, 1f, rdTier == 0 ? CrtStyle.Ink.WithAlpha(0.2f) : RdTierInk(rdTier).WithAlpha(0.6f));
             var whole = DkStack.Cells(new Rect(canvas.xMax - 214f, canvas.y + 6f, 208f, 22f), 2, 4f);
-            if (DkTintKey(whole[0], "DRAW WHOLE", CrtStyle.Gold, false, 10))
-                CedOpenWhole(room.Shape, room, rdSet);  // (this set, or each slot's first cell, put together to draw on as one: RoomWholeUi.cs)
-            if (DkTintKey(whole[1], "NEW WHOLE", CrtStyle.Gold, false, 10))
-                CedOpenWhole(room.Shape, null, 0);
-            int hit = RdDrawRoom(new Rect(canvas.x + 8f, canvas.y + 32f, canvas.width - 16f, canvas.height - 40f), room.Shape, RdPlans(room, rdSeed, rdSet), rdSlot, 150f, true);
+            if (rdTier == 0)
+            {
+                if (DkTintKey(whole[0], "DRAW WHOLE", CrtStyle.Gold, false, 10))
+                    CedOpenWhole(room.Shape, room, rdSet);  // (this set, or each slot's first cell, put together to draw on as one: RoomWholeUi.cs)
+                if (DkTintKey(whole[1], "NEW WHOLE", CrtStyle.Gold, false, 10))
+                    CedOpenWhole(room.Shape, null, 0);
+            }
+            else
+            {
+                Ui.Label(new Rect(canvas.x + 8f, canvas.y + 6f, canvas.width - 230f, 22f), "TIER " + RdTierName(rdTier) + (rdVariant > 0 ? " · VARIANT " + rdVariant : " · BASE (no variant)"), 10, RdTierInk(rdTier), TextAnchor.MiddleLeft, true);
+                if (rdVariant > 0 && DkTintKey(whole[0], "EDIT VARIANT", RdTierInk(rdTier), false, 10))
+                    CedOpenWhole(room.Shape, room, room.Sets ? rdSet : 0, rdTier, rdVariant);  // (contents only: RoomWholeUi.cs's tier mode)
+                if (DkTintKey(whole[1], "+ VARIANT", RdTierInk(rdTier), false, 10))
+                    RdNewVariant(room);
+            }
+            int hit = RdDrawRoom(new Rect(canvas.x + 8f, canvas.y + 32f, canvas.width - 16f, canvas.height - 40f), room.Shape, RdTiered(room, RdPlans(room, rdSeed, rdSet)), rdSlot, 150f, true);
             if (hit >= 0)
                 rdSlot = hit;
 
@@ -416,7 +427,7 @@ namespace Arena
                 for (int i = 0; i < strip.Length; i++)
                 {
                     Ui.Fill(strip[i], CrtStyle.Bg.WithAlpha(0.6f));
-                    RdDrawRoom(new Rect(strip[i].x + 3f, strip[i].y + 3f, strip[i].width - 6f, strip[i].height - 6f), room.Shape, RdPlans(room, rdSeed + 1 + i, 0), -1, 40f, false);
+                    RdDrawRoom(new Rect(strip[i].x + 3f, strip[i].y + 3f, strip[i].width - 6f, strip[i].height - 6f), room.Shape, RdTiered(room, RdPlans(room, rdSeed + 1 + i, 0)), -1, 40f, false);
                     CrtKit.Frame(strip[i], 1f, CrtStyle.Ink.WithAlpha(0.25f));
                 }
                 y += 76f;
@@ -562,9 +573,15 @@ namespace Arena
                 CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS ROOM", room.Live ? "rolls" : "never rolls");
                 float ry = inner.y + 15f;
                 Ui.Label(new Rect(inner.x, ry, 50f, 18f), "NAME", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-                string nn = DkField(new Rect(inner.x + 52f, ry, inner.width - 52f, 18f), room.Name, 28, 10);
+                string nn = DkField(new Rect(inner.x + 52f, ry, inner.width - 52f - 84f, 18f), room.Name, 28, 10);
                 if (nn != room.Name && nn.Trim().Length > 0 && !RoomDesigns.All.Exists(d => d != room && d.Name == nn))
+                {
+                    string was = room.Name;
                     room.Name = nn;
+                    RdRenamed(room, was);  // (its tier variants on the cells follow it)
+                }
+                if (DkTintKey(new Rect(inner.xMax - 80f, ry, 80f, 18f), "COPY CODE", CrtStyle.Head, false, 9))
+                    RdCopyCode(room);
                 ry += 21f;
                 Ui.Label(new Rect(inner.x, ry, 50f, 18f), "WEIGHT", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
                 int w = RdWeight(new Rect(inner.x + 52f, ry, 66f, 18f), room.Weight);
@@ -585,26 +602,8 @@ namespace Arena
                     if (room.Live && RoomDesigns.Problems(room).Count > 0)
                         rdNote = "LIVE, but it won't roll until " + RoomDesigns.Problems(room)[0] + " is fixed.";
                 }
-                y = box.yMax + 6f;
+                y = DrawRdVariantBox(col, box.yMax + 6f, room);
             }
-
-            // the shape's YOURS share
-            var sb = new Rect(col.x, y, col.width, 46f);
-            DkSub(sb);
-            int sh = rdShape;
-            CedSection(new Rect(sb.x + 6f, sb.y + 4f, sb.width - 12f, 12f), Expansion.PieceShapeName((PieceShape)sh).ToUpperInvariant() + " · YOURS VS THE ROLL", "run: " + RoomDesigns.HandMadeShare() + "% yours");
-            Ui.Label(new Rect(sb.x + 6f, sb.y + 20f, 30f, 18f), "RNG", 8, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
-            float v = DkSlider(new Rect(sb.x + 34f, sb.y + 20f, sb.width - 110f, 18f), RoomDesigns.Share[sh] / 100f);
-            int nv = Mathf.Clamp(Mathf.RoundToInt(v * 20f) * 5, 0, 100);
-            if (nv != RoomDesigns.Share[sh])
-            {
-                if (!rdSliding) RdPush();
-                rdSliding = true;
-                RoomDesigns.Share[sh] = nv;
-            }
-            Ui.Label(new Rect(sb.xMax - 74f, sb.y + 20f, 36f, 18f), "YOURS", 8, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(sb.xMax - 40f, sb.y + 20f, 34f, 18f), RoomDesigns.Share[sh] + "%", 11, CrtStyle.Gold, TextAnchor.MiddleRight, true);
-            y = sb.yMax + 4f;
 
             if (rdNote.Length > 0)
                 Ui.Label(new Rect(col.x, y, col.width, act1.y - y - 4f), rdNote, 9, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
@@ -625,13 +624,22 @@ namespace Arena
                 rdNote = "Back to the last save.";
             }
             var a2 = DkStack.Cells(act2, 3, 4f);
-            bool dirty = RdDirty;
+            bool dirty = RdDirty || rdCellsTouched;
             GUI.enabled = en && room != null;
             if (DkTintKey(a2[0], "TEST", CrtStyle.Head, false, 13) && room != null)
                 RdTest(room);
             GUI.enabled = en;
             if (DkTintKey(a2[1], dirty ? "SAVE *" : "SAVE", CrtStyle.Gold, dirty, 14))
-                RdSave();
+            {
+                if (rdCellsTouched)
+                {
+                    CedSaveCells();  // (tier variants live on the cells: they save with them, and the rooms with them)
+                    rdNote = cedNote;
+                    if (!cedNote.StartsWith("Not saved") && !cedNote.StartsWith("Couldn't")) rdCellsTouched = false;
+                }
+                else
+                    RdSave();
+            }
             LayoutFolderKey(a2[2]);
         }
 
@@ -746,8 +754,6 @@ namespace Arena
                 bool over = r.Contains(e.mousePosition);
                 if (CellLayouts.All[i].Made)  // (yours: a corner mark)
                     Ui.Fill(new Rect(r.x + 2f, r.y + 2f, 6f, 6f), CrtStyle.Head);
-                if (RoomDesigns.NoRoll.Contains(name))
-                    Ui.Fill(new Rect(r.x, r.yMax - 3f, r.width, 3f), CrtStyle.Gold.WithAlpha(0.8f));
                 if (on)
                 {
                     Ui.Fill(r, CrtStyle.Gold.WithAlpha(0.12f));

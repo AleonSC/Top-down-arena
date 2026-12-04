@@ -119,6 +119,8 @@ namespace Arena
                 var b = new StringBuilder("new CellSet { Tag = SetTag." + f[0].Replace("+", " | SetTag."));
                 if (f[1] != "1")
                     b.Append(", Weight = ").Append(f[1]);
+                if (f.Length == 11)  // (a hand-made room's tier variant: Docs/RoomTiers.md)
+                    b.Append(", Room = \"").Append(f[9].Replace("\\", "\\\\").Replace("\"", "\\\"")).Append("\", Variant = ").Append(f[10]);
                 // (f[2..4], the retired slots, are left out)
                 if (f[5].Length > 0) b.Append(",\n                    SetTraps = ").Append(SetTraps(f[5]));
                 if (f[7].Length > 0) b.Append(",\n                    Spawns = ").Append(SpawnsCode(f[7]));
@@ -172,12 +174,28 @@ namespace Arena
         }
 
         /// The Cell Editor's COPY CODE (owner Dec 3): the layout as the exact entry SAVE writes into CellLayouts.cs's `All` (the same
-        /// `CellEntry`), with a line saying what it is and whether the old roll may give it (`roomsOnly`: RoomDesigns.NoRoll), so it can be
-        /// pasted to Claude and put in the code verbatim.
-        public static string CopyText(CellLayout l, bool roomsOnly) =>
-            "// Cell layout \"" + l.Name + "\" from the Cell Editor: an entry of CellLayouts.All (replace the one of that name, or add it last)"
-            + (roomsOnly ? "; ROLL: ROOMS ONLY (add its name to RoomDesigns.NoRoll)" : "") + "\n"
+        /// `CellEntry`), with a line saying what it is, so it can be pasted to Claude and put in the code verbatim.
+        public static string CopyText(CellLayout l) =>
+            "// Cell layout \"" + l.Name + "\" from the Cell Editor: an entry of CellLayouts.All (replace the one of that name, or add it last)\n"
             + CellEntry(CellLayoutEdits.Line(l).Split('\t')) + ",\n";
+
+        /// The ROOMS tab's COPY CODE (Docs/RoomTiers.md step 4): a room as its exact line in RoomDesigns.Generated.cs's `Data` (replacing the
+        /// one of its name), then every cell it uses as `CopyText` gives it (its tier variants are sets on those cells), in `cells` (the
+        /// editor's working copies, else the pile's), so it can be pasted to Claude and put in the code verbatim.
+        public static string RoomCopyText(RoomDesign d, Func<int, CellLayout> cells = null)
+        {
+            var b = new StringBuilder();
+            b.Append("// Room \"").Append(d.Name).Append("\" from the Cell Editor's ROOMS tab: its line in RoomDesigns.Generated.cs's Data (replace the one of that name, or add it), then its cells\n");
+            b.Append("// room: ").Append(RoomDesigns.Escaped(RoomDesigns.Line(d))).Append("\n");
+            foreach (string cell in RoomDesigns.CellsOf(d))
+            {
+                int at = CellLayouts.IndexOf(cell);
+                if (at < 0) continue;
+                var l = cells?.Invoke(at) ?? CellLayouts.All[at];
+                b.Append(CopyText(CellSets.Canonical(l)));
+            }
+            return b.ToString();
+        }
 
         /// The Grid Core editor's COPY CODE (owner Dec 3): the plan as its exact entry in CoreLayouts.cs's `All` (its `Pieces` the way SAVE
         /// folds them, `Cores`), so it can be pasted to Claude and put in the code verbatim.
