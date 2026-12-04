@@ -189,7 +189,8 @@ namespace Arena
                                 v[i] = int.Parse(parts[i].Trim(), System.Globalization.CultureInfo.InvariantCulture);
                             if (v.Length < 3)
                                 throw new FormatException("too short");
-                            pieces.Add(v);
+                            if (CoreLayouts.Kept(v))  // (a retired sleeper or loot spot is dropped, Docs/CleanSlate.md)
+                                pieces.Add(v);
                         }
                     Set(index, whole ? pieces.ToArray() : CoreLayouts.Unfold(f[0], pieces.ToArray()));
                     n++;

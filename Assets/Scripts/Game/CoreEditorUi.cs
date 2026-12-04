@@ -7,13 +7,13 @@ namespace Arena
 {
     /// The Cell Editor's GRID CORE tab: the ten floor plans of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
     /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes; since Dec 3 also the Cell
-    /// Editor's other things (sleeper spots, loot, chests, pits, spike plates, slow fields, turrets, lasers: `CoreLayouts.Sleeper` ...) and COPY CODE;
+    /// Editor's other things (chests, pits, spike plates, slow fields, turrets, lasers: `CoreLayouts.Chest` ...) and COPY CODE;
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
-        enum CoreTool { Wall, Pillar, Crate, Heavy, Sleeper, Loot, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Floor, Erase }
+        enum CoreTool { Wall, Pillar, Crate, Heavy, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Floor, Erase }
 
-        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "SLEEPER", "LOOT", "CHEST", "PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "FLOOR", "ERASE" };
+        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "CHEST", "PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "FLOOR", "ERASE" };
 
         /// The LASER tool's motions on the core (as the Cell Editor's `CedLaserMoves`, a sweep's reach in the core's units: 100 a square).
         static readonly int[][] CoreLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -23,8 +23,8 @@ namespace Arena
         int[] coreOrigPiece;  // the piece being dragged as it was when grabbed
 
         /// Tools that place a thing on a square's middle with a click (the rest are dragged out).
-        static bool CoreClickTool(CoreTool t) => t == CoreTool.Pillar || t == CoreTool.Crate || t == CoreTool.Heavy || t == CoreTool.Sleeper
-            || t == CoreTool.Loot || t == CoreTool.Chest || t == CoreTool.Turret;
+        static bool CoreClickTool(CoreTool t) => t == CoreTool.Pillar || t == CoreTool.Crate || t == CoreTool.Heavy
+            || t == CoreTool.Chest || t == CoreTool.Turret;
 
         /// A big flat piece (a wall, pit, spike plate or slow field): picked after the small things over it, grabbed only by its own tool.
         static bool CoreArea(int[] p) => p[0] == CoreLayouts.Wall || p[0] == CoreLayouts.Pit || p[0] == CoreLayouts.Shifter || p[0] == CoreLayouts.Floor
@@ -279,8 +279,6 @@ namespace Arena
                 case CoreTool.Pillar: return new[] { CoreLayouts.Pillar, sx, sy, CoreSnap / 2 };
                 case CoreTool.Crate: return new[] { CoreLayouts.Crate, sx, sy };
                 case CoreTool.Heavy: return new[] { CoreLayouts.Heavy, sx, sy };
-                case CoreTool.Sleeper: return new[] { CoreLayouts.Sleeper, sx, sy };
-                case CoreTool.Loot: return new[] { CoreLayouts.Loot, sx, sy };
                 case CoreTool.Chest: return new[] { CoreLayouts.Chest, sx, sy, (int)CedChestKinds[coreChestKind] + 1 };
                 case CoreTool.Turret: return new[] { CoreLayouts.Trap, (int)TrapKind.Turret, sx, sy, 0, 0, 0 };
             }
@@ -502,9 +500,7 @@ namespace Arena
                 }
                 default:
                 {
-                    string hint = coreTool == CoreTool.Sleeper ? "a sleeping group of the wave's faction, with each lot of crates"
-                        : coreTool == CoreTool.Loot ? "a bonus loot stash, with each lot of crates"
-                        : coreTool == CoreTool.Turret ? "goes into the nearest wall"
+                    string hint = coreTool == CoreTool.Turret ? "goes into the nearest wall"
                         : coreTool == CoreTool.Pit ? "a void: enemies shoved in die"
                         : coreTool == CoreTool.Slow ? "slows whoever stands in it" : "";
                     if (hint.Length > 0)
@@ -524,8 +520,8 @@ namespace Arena
             var parts = new List<string>();
             Action<int, string> add = (c, w) => { if (c > 0) parts.Add(c + " " + w); };
             add(n[CoreLayouts.Wall], "walls"); add(n[CoreLayouts.Pillar], "pillars"); add(n[CoreLayouts.Crate] + n[CoreLayouts.Heavy], "crates");
-            add(n[CoreLayouts.Trap], "traps"); add(n[CoreLayouts.Pit] + n[CoreLayouts.RoundPit], "pits"); add(n[CoreLayouts.Sleeper], "sleepers");
-            add(n[CoreLayouts.Loot], "loot"); add(n[CoreLayouts.Chest], "chests"); add(n[CoreLayouts.Shifter], "shifting walls"); add(n[CoreLayouts.Floor], "moving floors");
+            add(n[CoreLayouts.Trap], "traps"); add(n[CoreLayouts.Pit] + n[CoreLayouts.RoundPit], "pits");
+            add(n[CoreLayouts.Chest], "chests"); add(n[CoreLayouts.Shifter], "shifting walls"); add(n[CoreLayouts.Floor], "moving floors");
             return parts.Count == 0 ? "empty" : string.Join(" · ", parts.ToArray());
         }
 
@@ -698,14 +694,6 @@ namespace Arena
                     DrawShiftOnCanvas((x, y) => new Vector2(o.x + x * k, o.y + y * k), FloorRows.Motion(row), coreTool == CoreTool.Floor && coreShiftSel >= 0 && coreShiftSel < CorePieces().Length && CorePieces()[coreShiftSel] == p, strength, FloorRows.KindOf(row));
                     return;
                 }
-                case CoreLayouts.Sleeper:
-                    Ui.Dot(spot(p[1], p[2], 9f), CrtStyle.Head.WithAlpha(strength));
-                    Ui.Dot(spot(p[1], p[2], 13f), CrtStyle.Head.WithAlpha(0.6f * strength), true);
-                    return;
-                case CoreLayouts.Loot:
-                    Ui.Dot(spot(p[1], p[2], 7f), CrtStyle.Gold.WithAlpha(strength));
-                    Ui.Dot(spot(p[1], p[2], 11f), CrtStyle.Gold.WithAlpha(0.5f * strength), true);
-                    return;
                 case CoreLayouts.Chest:
                     if (p.Length > 3)  // (a box in its kind's colour, a lid line, its kind under it; twice the Cell Editor's size: the core's squares are 100)
                     {

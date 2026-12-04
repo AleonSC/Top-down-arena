@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// Sleeping room groups (Core/DormantGroups.cs) never take a shooter turn (Readability.cs TakesTurns): a woken room's Gas Grenadiers
+// Sleeping room groups (placed enemies, Core/DormantGroups.cs PlantSetSpawns) never take a shooter turn (Readability.cs TakesTurns): a woken room's Gas Grenadiers
 // keep throwing while a far room is full of sleeping shooters.
 static partial class Program
 {
@@ -31,12 +31,19 @@ static partial class Program
         }
         Check(g.Expanded.Count >= 4, "two rooms built (" + g.Expanded.Count + " boxes)");
         var before = new HashSet<int>(g.Enemies.Keys);
-        g.PlantDormantGroups(g.Expanded.Skip(2).Take(1).ToList(), true, EnemyType.GasGrenadier, 3, true);
+        var keepCells = CellLayouts.All;
+        Func<SetSpawn[], CellLayout> cellOf = sp => { var l = CellGen.Empty("Dormant turns"); l.Spawns = sp; return l; };
+        CellLayouts.All = new[] { cellOf(new[] { new SetSpawn(EnemyType.GasGrenadier, 300, 300, 3) }) };
+        CellLayouts.ForgetTurned();
+        g.PlantSetSpawns(g.Expanded.Skip(2).Take(1).ToList());
         var awake = g.Enemies.Values.Where(e => !before.Contains(e.Id)).ToList();
         before = new HashSet<int>(g.Enemies.Keys);
         var far = g.Expanded.Skip(g.Expanded.Count - 1).ToList();
-        g.PlantDormantGroups(far, true, EnemyType.TaserGuard, 6, true);
-        g.PlantDormantGroups(far, true, EnemyType.GasGrenadier, 6, true);
+        CellLayouts.All = new[] { cellOf(new[] { new SetSpawn(EnemyType.TaserGuard, 200, 300, 6), new SetSpawn(EnemyType.GasGrenadier, 400, 300, 6) }) };
+        CellLayouts.ForgetTurned();
+        g.PlantSetSpawns(far);
+        CellLayouts.All = keepCells;
+        CellLayouts.ForgetTurned();
         var asleep = g.Enemies.Values.Where(e => !before.Contains(e.Id)).ToList();
         Check(awake.Count >= 3 && asleep.Count > 2 * g.ShooterLimit, "a near room of grenadiers and a far room of sleeping shooters (" + awake.Count + ", " + asleep.Count + " over a limit of " + g.ShooterLimit + ")");
         foreach (var e in awake) e.Dormant = false;

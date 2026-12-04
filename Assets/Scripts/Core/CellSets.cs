@@ -14,9 +14,6 @@ namespace Arena
     {
         public SetTag Tag = SetTag.Plain;
         public int Weight = 1;     // its share among the cell's sets of the same tag (0: kept, never rolled)
-        public int[][] Sleepers = new int[0][];
-        public int[][] Traps = new int[0][];
-        public int[][] Loot = new int[0][];
         public int[][] SetTraps = new int[0][];
         public SetSpawn[] Spawns = new SetSpawn[0];
         public int[][] Chests = new int[0][];
@@ -113,7 +110,7 @@ namespace Arena
         /// Loot. So a Combat + Loot set serves only Combat + Loot pieces, and a set tagged Plain + Combat serves both plain and Combat pieces.
         public static bool FitsPiece(CellSet s, SetTag need, bool loot) => (s.Tag & need) != 0 && ((s.Tag & SetTag.Loot) != 0) == loot;
 
-        /// The layout a plan builds with its sets in: the set's contents in place of the base's (and the loot set's chests and loot slots).
+        /// The layout a plan builds with its sets in: the set's contents in place of the base's (and the loot set's chests).
         public static CellLayout Apply(CellLayout l, CellLayouts.CellPlan plan)
         {
             var sets = l.Sets ?? new CellSet[0];
@@ -124,16 +121,16 @@ namespace Arena
             var m = new CellLayout
             {
                 Name = l.Name, Walls = l.Walls, Pits = l.Pits, Shifters = l.Shifters, Floors = l.Floors, Seams = l.Seams, Made = l.Made, Sets = l.Sets,
-                Sleepers = l.Sleepers, Traps = l.Traps, Loot = l.Loot, SetTraps = l.SetTraps, Spawns = l.Spawns, Chests = l.Chests,
+                SetTraps = l.SetTraps, Spawns = l.Spawns, Chests = l.Chests,
             };
             if (set != null)
             {
-                m.Sleepers = set.Sleepers; m.Traps = set.Traps; m.Loot = set.Loot; m.SetTraps = set.SetTraps;
+                m.SetTraps = set.SetTraps;
                 m.Spawns = set.Spawns; m.Chests = set.Chests;
             }
             if (loot != null)
             {
-                m.Loot = loot.Loot; m.Chests = loot.Chests;
+                m.Chests = loot.Chests;
             }
             return m;
         }
@@ -141,7 +138,7 @@ namespace Arena
         /// A deep copy.
         public static CellSet Clone(CellSet s) => new CellSet
         {
-            Tag = s.Tag, Weight = s.Weight, Sleepers = Copy(s.Sleepers), Traps = Copy(s.Traps), Loot = Copy(s.Loot), SetTraps = Copy(s.SetTraps),
+            Tag = s.Tag, Weight = s.Weight, SetTraps = Copy(s.SetTraps),
             Spawns = (SetSpawn[])(s.Spawns ?? new SetSpawn[0]).Clone(), Chests = Copy(s.Chests),
         };
 
@@ -150,12 +147,12 @@ namespace Arena
         /// A set holding a layout's contents (the Cell Editor's NEW SET starts from what's on the canvas).
         public static CellSet Of(CellLayout l, SetTag tag) => Clone(new CellSet
         {
-            Tag = tag, Sleepers = l.Sleepers, Traps = l.Traps, Loot = l.Loot, SetTraps = l.SetTraps, Spawns = l.Spawns, Chests = l.Chests,
+            Tag = tag, SetTraps = l.SetTraps, Spawns = l.Spawns, Chests = l.Chests,
         });
 
         /// A set as a layout with no walls (so the layout transforms, `CellLayouts.Mirrored` and `CellGen.Map`, move a set's contents too).
         public static CellLayout AsLayout(CellSet s) => new CellLayout { Name = "", Walls = new int[0][], Pits = new int[0][], Shifters = new int[0][], Floors = new int[0][],
-            Sleepers = s.Sleepers, Traps = s.Traps, Loot = s.Loot, SetTraps = s.SetTraps, Spawns = s.Spawns, Chests = s.Chests };
+            SetTraps = s.SetTraps, Spawns = s.Spawns, Chests = s.Chests };
 
         /// A set with `s`'s tag and weight and the contents of `l`.
         public static CellSet Like(CellSet s, CellLayout l)
@@ -173,9 +170,6 @@ namespace Arena
         {
             var s = l.Sets[k];
             var t = (int[][])null;
-            t = l.Sleepers; l.Sleepers = s.Sleepers; s.Sleepers = t;
-            t = l.Traps; l.Traps = s.Traps; s.Traps = t;
-            t = l.Loot; l.Loot = s.Loot; s.Loot = t;
             t = l.SetTraps; l.SetTraps = s.SetTraps; s.SetTraps = t;
             t = l.Chests; l.Chests = s.Chests; s.Chests = t;
             var sp = l.Spawns; l.Spawns = s.Spawns; s.Spawns = sp;
@@ -207,9 +201,8 @@ namespace Arena
     public static partial class CellLayouts
     {
         /// A cell's sets (Docs/CellContentSets.md): a mystery room's tier picks a set carrying that tier; a placed piece's modifiers pick the rest
-        /// (Combat: a Combat set; Loot: a mixed set tagged Loot and Combat / Plain, else a Loot set's chests and loot slots over the Combat /
-        /// Plain set; otherwise a Plain set). No set of the tag: the base contents,
-        /// which mystery rooms scale for their tier as before. Seeded from the cell's place, so every machine agrees.
+        /// (Combat: a Combat set; Loot: a mixed set tagged Loot and Combat / Plain, else a Loot set's chests over the Combat /
+        /// Plain set; otherwise a Plain set). No set of the tag: the base contents. Seeded from the cell's place, so every machine agrees.
         public static CellPlan PickSets(CellPlan plan, int tier, int roomSets, int cx, int cy)
         {
             plan.Set = 0;
@@ -234,7 +227,7 @@ namespace Arena
             }
             plan.Set = CellSets.Pick(l, s => CellSets.FitsPiece(s, need, false), rng);
             if (loot)
-                plan.LootSet = CellSets.Pick(l, s => (s.Tag & CellSets.PieceTags) == SetTag.Loot, rng);  // (its chests and loot slots: a set tagged Loot alone)
+                plan.LootSet = CellSets.Pick(l, s => (s.Tag & CellSets.PieceTags) == SetTag.Loot, rng);  // (its chests: a set tagged Loot alone)
             return plan;
         }
 

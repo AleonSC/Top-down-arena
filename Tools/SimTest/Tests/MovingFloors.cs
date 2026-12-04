@@ -66,8 +66,9 @@ static partial class Program
             finally { CellLayoutEdits.Revert(0); CellLayouts.ClearForced(); }
         }
 
-        // In play: The Chasm's first pit with a platform sliding along it.
-        CellLayouts.Forced = "The Chasm";
+        // In play: a two-pit cell's first pit with a platform sliding along it.
+        int before = CellLayouts.All.Length;
+        int chasm = AddPitCell("Chasm test");
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
@@ -90,12 +91,13 @@ static partial class Program
             var me = g.Players[1];
             me.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono);
             var spot = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
+            ForceCells(spot.Rooms[0], chasm);
             g.PlayPieceCard(0, spot.Orient, spot.X, spot.Y);
             Run(s, dt, 1f, () => g.Expanded.Count == 3 && cg.Expanded.Count == 3, calm);
             for (int i = 0; i < g.Expanded.Count; i++) { var r = g.Expanded[i]; r.Unseen = false; g.Expanded[i] = r; }
             Run(s, dt, 0.3f, null, calm);
             var pits = g.ActivePits;
-            Check(pits.Length == 2, "the built Chasm cell has its pits (" + pits.Length + ")");
+            Check(pits.Length == 2, "the built two-pit cell has its pits (" + pits.Length + ")");
             if (pits.Length != 2)
                 return;
             var pit = pits[0];
@@ -190,7 +192,10 @@ static partial class Program
         }
         finally
         {
-            CellLayouts.Forced = null;
+            CellLayouts.ClearForced();
+            while (CellLayouts.All.Length > before)
+                CellLayouts.Remove(CellLayouts.All.Length - 1);
+            CellLayouts.ForgetTurned();
             host.Leave(""); client.Leave("");
         }
     }

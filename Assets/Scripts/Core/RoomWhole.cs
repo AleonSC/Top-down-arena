@@ -116,13 +116,13 @@ namespace Arena
             int n = Expansion.PieceShapeCells(s);
             var parts = new CellLayout[n];
             var walls = new List<int[]>[n]; var pits = new List<int[]>[n]; var sets = new List<int[]>[n]; var chests = new List<int[]>[n];
-            var sleepers = new List<int[]>[n]; var traps = new List<int[]>[n]; var loot = new List<int[]>[n]; var spawns = new List<SetSpawn>[n];
+            var spawns = new List<SetSpawn>[n];
             var shifters = new List<int[]>[n]; var floors = new List<int[]>[n];
             for (int i = 0; i < n; i++)
             {
                 shifters[i] = new List<int[]>(); floors[i] = new List<int[]>();
                 walls[i] = new List<int[]>(); pits[i] = new List<int[]>(); sets[i] = new List<int[]>(); chests[i] = new List<int[]>();
-                sleepers[i] = new List<int[]>(); traps[i] = new List<int[]>(); loot[i] = new List<int[]>(); spawns[i] = new List<SetSpawn>();
+                spawns[i] = new List<SetSpawn>();
             }
             Action<List<int[]>[], int[], int> Cut = (to, t, at) =>  // (a box at t[at..at+3], cut into every cell it covers)
             {
@@ -150,9 +150,6 @@ namespace Arena
             };
             foreach (var w in whole.Walls) Cut(walls, w, 0);
             foreach (var p in whole.Pits) { if (p.Length == 3) Put(pits, p, 0, p[0], p[1]); else Cut(pits, p, 0); }
-            foreach (var t in whole.Sleepers) Put(sleepers, t, 0, t[0], t[1]);
-            foreach (var t in whole.Traps) Put(traps, t, 0, t[0], t[1]);
-            foreach (var t in whole.Loot) Put(loot, t, 0, t[0], t[1]);
             foreach (var t in whole.Chests ?? new int[0][]) Put(chests, t, 1, t[1], t[2]);
             foreach (var t in whole.SetTraps ?? new int[0][])
             {
@@ -177,7 +174,7 @@ namespace Arena
             {
                 var l = CellGen.Empty(names != null && i < names.Count ? names[i] : "");
                 l.Walls = walls[i].ToArray(); l.Pits = pits[i].ToArray(); l.SetTraps = sets[i].ToArray(); l.Chests = chests[i].ToArray();
-                l.Sleepers = sleepers[i].ToArray(); l.Traps = traps[i].ToArray(); l.Loot = loot[i].ToArray(); l.Spawns = spawns[i].ToArray();
+                l.Spawns = spawns[i].ToArray();
                 l.Shifters = shifters[i].ToArray();
                 l.Floors = floors[i].ToArray();
                 l.Made = true;
@@ -201,9 +198,6 @@ namespace Arena
                     break;
                 }
             Func<float, float, bool> In = (x, y) => SlotAt(s, x, y) >= 0;
-            foreach (var t in whole.Sleepers) if (!In(t[0], t[1])) { Off("a sleeper spot", t[0], t[1], 20); break; }
-            foreach (var t in whole.Traps) if (!In(t[0], t[1])) { Off("a trap spot", t[0], t[1], 20); break; }
-            foreach (var t in whole.Loot) if (!In(t[0], t[1])) { Off("a loot spot", t[0], t[1], 20); break; }
             foreach (var t in whole.Chests ?? new int[0][]) if (!In(t[1], t[2])) { Off("a chest", t[1], t[2], 28); break; }
             foreach (var t in whole.Spawns ?? new SetSpawn[0]) if (!In(t.X, t.Y)) { Off("an enemy spot", t.X, t.Y, 24); break; }
             foreach (var t in whole.Shifters ?? new int[0][])

@@ -1,6 +1,6 @@
 # Clean slate: rooms built from the ground up
 
-Status: **steps 1-2 built** (owner Dec 4, 2026; steps 3-6 next). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
+Status: **built** (owner Dec 4, 2026: steps 1-6). Builds on Docs/CellContentSets.md and Docs/CellDesigner.md.
 
 ## Goal
 
@@ -43,3 +43,30 @@ chest. The owner then builds every cell, room, hub, core and arena again.
   middle" problems, the whole room's per-slot middle chests); the 30% room chest roll and the 25% Gadget chest roll are gone.
   `Game.PlaceSetChests` puts the chests a room's cells place; a Loot card's kind and a tier III mystery room's sure chest take the first
   placed spot (`PlaceRoomChest`), none without one. An old save line's chest field (and a set's) is read past.
+- **Step 3** (Dec 4): `CellLayout`/`CellSet` `Sleepers`, `Traps` and `Loot` are gone (the SLEEPER / TRAP / WALL TRAP / LOOT tools, their
+  drawing, selection and drag, the SLOTS layer chip, CLEAR's resets, the slot problems and the shifting wall's slot sweep check,
+  `CellGen`'s slot stamps; an old draft's `s t T $` read as floor). The save line keeps its fields: 2-4 (and a set's 2-4) are written
+  empty and read past, so `Retired/CellLayouts.txt` still loads. Gone with them: rolled traps (themes, patterns, mirror groups),
+  the dormant groups rolled at sleeper slots, bonus loot (`BonusLoot.cs`), the trapdoor roll, slot tier scaling and the pit variants
+  (`CellVariants.cs`, Docs/CellVariants.md retired). Every built piece plants exactly its cells' ENEMY spots, asleep
+  (`Game.PlantSetSpawns`); a **Combat** piece's modifier now only picks COMBAT content sets, and a cell with no ENEMY spot holds no
+  enemies. A mystery **Enemies** room holds only its placed enemies too; **tier III** keeps it simple: two of those placed enemies
+  are elites and the sure chest stands at the first chest spot (no extra groups); tier I no longer leaves a sure stash. The Core
+  Editor's own sleeper and loot pieces still work (`DormantGroups.DormantPool`, `CoreLayouts.DropStash`; both retired later, below). No wire change.
+- **Step 4** (Dec 4): a TRAP ODDS square's third chance is a **pit** (`RoomTraps.RollOdds`: spike plate / slow field / pit / empty, never a
+  turret). A pit roll is built with the cell's pits (`RoomTraps.OddsPits`, from `CellLayouts.AddPits` in rooms that hold traps), off the
+  same seeded roll as the traps (`RoomTraps.OddsRng`), so a square is one thing on every machine. The editor's odds rows read SPIKES / SLOW / PIT.
+- **Step 6** (Dec 4): the Cell Editor artifact has the same tools (BUILD; TRAPS: spikes, slow, trapdoor, trap odds, turret, laser; ROOM:
+  chest, enemy), no slots or middle chest, odds as spike / slow / pit, and no built-in layouts (a blank starter cell). Its save line keeps the
+  field positions, the retired fields written empty.
+- **Step 5** (Dec 4): Cell Editor tidy-up after the slots went: the tool grid is BUILD plus two PLACE rows of four; THIS LAYOUT is
+  NAME / SET / ROLL with no gap where MIDDLE was (THIS ROOM is its name alone); the problem key reads "! n PROBLEMS" and the note
+  under THIS LAYOUT names which one is shown ((i/n) and its text), so the bar's text fits.
+- **Core and arena pieces** (owner Dec 4, after step 6): the Grid Core and Boss Arenas tabs' SLEEPER and LOOT pieces are gone too (the
+  tools, their drawing, the groups and stashes they planted, `DormantPool`, `DropStash`). Kinds 4 and 5 stay reserved
+  (`CoreLayouts.RetiredSleeper` / `RetiredLoot`); an old core plan's or arena's are dropped as it loads (`CoreLayouts.Kept`).
+- **Asleep spawns** (owner Dec 4): `DormantGroups.GroupSize` is gone (`Spot` stays: it lays out a spawn's count). An ENEMY spot can be set
+  **ASLEEP** with a wake radius (the ENEMY tool's and the selected spot's ASLEEP row: OFF, then 50-600 design px by 50; a gold ring on the
+  canvas). An asleep spot's enemies ignore the room being seen; they wake, the whole spot together, when one is hit (owner Dec 4, `WakeHit`) or a player who is up
+  stands within the radius (`SetSpawn.Wake` → `Enemy.WakeReach`/`WakeGroup`, host only, `TickDormant`). Saved as `Name:x,y,count,wake`
+  (a plain spot keeps three numbers), folded as `S(..., wake)`. Suite `roomfog` (AsleepSpawns.cs). No wire change.

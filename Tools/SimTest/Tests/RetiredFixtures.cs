@@ -51,6 +51,40 @@ static partial class Program
         }
     }
 
+    /// Runs `check` with one cell in the roll, a bare one with a placed group of three (the faction's basic enemy) in its middle, so every
+    /// grid cell built holds sleepers (a room's only enemies come from its cells' ENEMY spots since Dec 4, Docs/CleanSlate.md).
+    /// Forces layout `li` on every cell of room `r` (undo with CellLayouts.ClearForced).
+    static void ForceCells(ExpansionRoom r, int li)
+    {
+        foreach (var o in CellLayouts.CellOrigins(r)) { CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy); CellLayouts.ForcePlan(cx, cy, new CellLayouts.CellPlan { Layout = li }); }
+    }
+
+    /// A cell with set pits (as the retired Chasm: two bars across the cell), added to CellLayouts.All; returns its index.
+    static int AddPitCell(string name, params int[][] pits)
+    {
+        var l = CellGen.Empty(name);
+        l.Pits = pits.Length > 0 ? pits : new[] { new[] { 150, 150, 300, 50 }, new[] { 150, 400, 300, 50 } };
+        return CellLayouts.Add(l);
+    }
+
+    static void WithPlacedEnemies(Action check)
+    {
+        var cells = CellLayouts.All;
+        try
+        {
+            var l = CellGen.Empty("Placed enemies");
+            l.Spawns = new[] { SetSpawn.BasicAt(300, 300, 3) };
+            CellLayouts.All = new[] { l };
+            CellLayouts.ForgetTurned();
+            check();
+        }
+        finally
+        {
+            CellLayouts.All = cells;
+            CellLayouts.ForgetTurned();
+        }
+    }
+
     /// Runs `check` on the game as it ships: no cell layouts, bare core plans; then the retired ones are back.
     static void BareSlate(Action check)
     {

@@ -11,11 +11,11 @@ namespace Arena
     public partial class ArenaApp
     {
         /// What is selected on the canvas (`cedSelKind`, its index `cedSelIdx`).
-        enum CedThing { None, Wall, Sleeper, Trap, Loot, SetTrap, Pit, Chest, Spawn, Shifter, Floor }
+        enum CedThing { None, Wall, SetTrap, Pit, Chest, Spawn, Shifter, Floor }
 
         /// The layers the chips over the canvas show or hide (a hidden layer is neither drawn nor clicked).
-        enum CedLayer { Walls, Slots, Traps, Pits, Chests, Enemies, Lanes }
-        static readonly string[] CedLayerNames = { "WALLS", "SLOTS", "TRAPS", "PITS", "CHESTS", "ENEMIES", "LANES" };
+        enum CedLayer { Walls, Traps, Pits, Chests, Enemies, Lanes }
+        static readonly string[] CedLayerNames = { "WALLS", "TRAPS", "PITS", "CHESTS", "ENEMIES", "LANES" };
 
         CedThing cedSelKind;
         int cedSelIdx = -1;
@@ -61,19 +61,16 @@ namespace Arena
         static readonly CedTile[] CedBuildTiles = { Tile(CellTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold), Tile(CellTool.Pit, "PIT", KeyCode.Alpha2, CrtStyle.Neutral),
             Tile(CellTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral),
             Tile(CellTool.Stamp, "STAMP", KeyCode.B, CrtStyle.Neutral) };
-        static readonly CedTile[] CedSlotTiles = { Tile(CellTool.Sleeper, "SLEEPER", KeyCode.Alpha4, CrtStyle.Head), Tile(CellTool.Trap, "TRAP SLOT", KeyCode.Alpha5, CrtStyle.Head),
-            Tile(CellTool.WallTrap, "WALL SLOT", KeyCode.Alpha6, CrtStyle.Head), Tile(CellTool.Loot, "LOOT", KeyCode.Alpha7, CrtStyle.Head),
-            Tile(CellTool.Odds, "TRAP ODDS", KeyCode.U, CrtStyle.Warn) };
         static readonly CedTile[] CedSetTiles = { Tile(CellTool.Spikes, "SPIKES", KeyCode.Q, CrtStyle.TrapRed), Tile(CellTool.Slow, "SLOW", KeyCode.W, CrtStyle.TrapViolet),
             Tile(CellTool.Trapdoor, "TRAPDOOR", KeyCode.G, CrtStyle.Ink), Tile(CellTool.Turret, "TURRET", KeyCode.E, CrtStyle.TrapRed), Tile(CellTool.Laser, "LASER", KeyCode.R, CrtStyle.TrapRed),
-            Tile(CellTool.Chest, "CHEST", KeyCode.T, CrtStyle.Gold), Tile(CellTool.Enemy, "ENEMY", KeyCode.Y, CrtStyle.Head) };
+            Tile(CellTool.Odds, "TRAP ODDS", KeyCode.U, CrtStyle.Warn), Tile(CellTool.Chest, "CHEST", KeyCode.T, CrtStyle.Gold), Tile(CellTool.Enemy, "ENEMY", KeyCode.Y, CrtStyle.Head) };
 
         static string CedKeyName(KeyCode k) => k >= KeyCode.Alpha0 && k <= KeyCode.Alpha9 ? ((int)(k - KeyCode.Alpha0)).ToString() : k.ToString();
 
         /// Every drag and pick let go (a new layout, tab or undo).
         void CedResetDrag()
         {
-            cedDragging = false; cedMoveSet = -1; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
+            cedDragging = false; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
             cedLasering = false; cedObjMove = -1; cedShiftMove = -1; cedShiftHandle = false; cedShiftFloor = false;
             cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false;  // (CellEditorSpeed.cs)
             cedSelKind = CedThing.None; cedSelIdx = -1;
@@ -91,8 +88,7 @@ namespace Arena
         int CedSelWall => cedSelKind == CedThing.Wall ? cedSelIdx : -1;
 
         /// The array a selection kind lives in (Spawns aside: they are structs).
-        static int[][] CedArray(CellLayout l, CedThing k) => k == CedThing.Wall ? l.Walls : k == CedThing.Sleeper ? l.Sleepers : k == CedThing.Trap ? l.Traps
-            : k == CedThing.Loot ? l.Loot : k == CedThing.SetTrap ? l.SetTraps : k == CedThing.Pit ? l.Pits : k == CedThing.Chest ? l.Chests
+        static int[][] CedArray(CellLayout l, CedThing k) => k == CedThing.Wall ? l.Walls : k == CedThing.SetTrap ? l.SetTraps : k == CedThing.Pit ? l.Pits : k == CedThing.Chest ? l.Chests
             : k == CedThing.Shifter ? (l.Shifters ?? (l.Shifters = new int[0][])) : k == CedThing.Floor ? (l.Floors ?? (l.Floors = new int[0][])) : null;
 
         static void CedSetArray(CellLayout l, CedThing k, int[][] a)
@@ -100,9 +96,6 @@ namespace Arena
             switch (k)
             {
                 case CedThing.Wall: l.Walls = a; break;
-                case CedThing.Sleeper: l.Sleepers = a; break;
-                case CedThing.Trap: l.Traps = a; break;
-                case CedThing.Loot: l.Loot = a; break;
                 case CedThing.SetTrap: l.SetTraps = a; break;
                 case CedThing.Pit: l.Pits = a; break;
                 case CedThing.Chest: l.Chests = a; break;
@@ -202,7 +195,7 @@ namespace Arena
             if (ctrl && k == KeyCode.S) { CedSave(); e.Use(); return; }
             if (ctrl)
                 return;
-            foreach (var group in new[] { CedBuildTiles, CedSlotTiles, CedSetTiles })
+            foreach (var group in new[] { CedBuildTiles, CedSetTiles })
                 foreach (var t in group)
                     if (t.Key == k)
                     {
@@ -410,14 +403,6 @@ namespace Arena
                     Ui.Fill(B(-8f, 2f, 16f, 5f), CrtStyle.Ink.WithAlpha(0.55f)); CrtKit.Frame(B(-10f, -8f, 20f, 17f), 1f, CrtStyle.Head); break;
                 case CellTool.Select:
                     CrtKit.Dashed(B(-8f, -6f, 16f, 12f), 1f, c); Ui.Fill(B(4f, 2f, 5f, 5f), c); break;
-                case CellTool.Sleeper:
-                    Ui.Dot(B(-5f, -5f, 10f, 10f), CrtStyle.Head); break;
-                case CellTool.Trap:
-                    Ui.Dot(B(-4f, -4f, 8f, 8f), CrtStyle.Danger); break;
-                case CellTool.WallTrap:
-                    Ui.Dot(B(-4f, -4f, 8f, 8f), CrtStyle.Danger); Ui.Dot(B(-7f, -7f, 14f, 14f), CrtStyle.Danger, true); break;
-                case CellTool.Loot:
-                    Ui.Dot(B(-4f, -4f, 8f, 8f), CrtStyle.Gold); break;
                 case CellTool.Spikes:
                     Ui.Fill(B(-8f, -6f, 16f, 12f), CrtStyle.TrapRed.WithAlpha(0.2f)); CrtKit.Frame(B(-8f, -6f, 16f, 12f), 1f, CrtStyle.TrapRed);
                     for (int i = 0; i < 3; i++) Ui.Dot(B(-6f + i * 5f, -1.5f, 3f, 3f), CrtStyle.TrapRed); break;
@@ -472,11 +457,9 @@ namespace Arena
             float y = col.y;
             CedSection(new Rect(col.x, y, col.width, 12f), "BUILD");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedBuildTiles, 0, CedBuildTiles.Length) + 4f;
-            CedSection(new Rect(col.x, y, col.width, 12f), "ROLLED SLOTS", "the game rolls what goes here");
-            y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSlotTiles, 0, 5) + 4f;
-            CedSection(new Rect(col.x, y, col.width, 12f), "SET", "exactly this, no roll");
-            y = DrawCedTileRow(col.x, y + 13f, col.width, 32f, CedSetTiles, 0, 4) + 3f;
-            y = DrawCedTileRow(col.x, y, col.width, 32f, CedSetTiles, 4, 3);
+            CedSection(new Rect(col.x, y, col.width, 12f), "PLACE", "exactly this (TRAP ODDS rolls)");
+            y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSetTiles, 0, 4) + 4f;
+            y = DrawCedTileRow(col.x, y, col.width, 36f, CedSetTiles, 4, 4);
             return y;
         }
 
@@ -551,9 +534,6 @@ namespace Arena
                 case CedThing.Wall: return "WALL";
                 case CedThing.Shifter: return "SHIFTING WALL";
                 case CedThing.Floor: return "MOVING FLOOR";
-                case CedThing.Sleeper: return "SLEEPER SPOT";
-                case CedThing.Trap: return l.Traps[i][2] == 1 ? "WALL SLOT" : "TRAP SLOT";
-                case CedThing.Loot: return "LOOT SPOT";
                 case CedThing.Pit: return "PIT";
                 case CedThing.Chest: return "CHEST";
                 case CedThing.Spawn: return "ENEMY SPOT";
@@ -571,13 +551,9 @@ namespace Arena
             {
                 case CellTool.Pit: return "Drag out a pit over whole floor squares.";
                 case CellTool.Select: return "Click anything to select it, drag to move it. Nothing is placed.";
-                case CellTool.Sleeper: return "Click a spot where a sleeping group may stand (rolled per room).";
-                case CellTool.Trap: return "Click a spot where a trap may roll (spikes, slow, a turret).";
-                case CellTool.WallTrap: return "A trap slot against a wall: a turret is likelier there.";
-                case CellTool.Loot: return "Click a spot where a bonus loot stash may lie.";
                 case CellTool.Spikes: return "Drag out a spike plate; click one to switch its beat A / B.";
                 case CellTool.Slow: return "Drag out a slow field over whole floor squares.";
-                case CellTool.Trapdoor: return "Drag out a trapdoor over whole floor squares (2 x 2 is the rolled size): it drops a player into the trapdoor room.";
+                case CellTool.Trapdoor: return "Drag out a trapdoor over whole floor squares (2 x 2 is the usual size): it drops a player into the trapdoor room.";
                 case CellTool.Turret: return "Click near a wall: the turret sits in it, facing out.";
             }
             return "";
@@ -630,7 +606,8 @@ namespace Arena
                     var shown = CedSpawnOf(0, 0);
                     cedEnemy = ((cedEnemy + CedStepRow(Row(0), "KIND", CedSpawnKind(shown), CedSpawnColor(shown))) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(Row(1), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
-                    Ui.Label(Row(2), shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    cedEnemyWake = Mathf.Clamp(cedEnemyWake + CedWakeStep * CedStepRow(Row(2), "ASLEEP", CedWakeName(cedEnemyWake), cedEnemyWake > 0 ? CrtStyle.Gold : CrtStyle.Ink), 0, CedWakeMax);
+                    Ui.Label(Row(3), cedEnemyWake > 0 ? "Click to place. They sleep until a player enters the ring or one is hit." : shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else
                     Ui.Label(new Rect(inner.x, inner.y + 16f, inner.width, 44f), CedToolHint(cedTool), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
@@ -651,15 +628,17 @@ namespace Arena
                 int ei = CedEnemyIndexOf(s), n = CedEnemyKinds;
                 int st = CedStepRow(Row(0), "KIND", CedSpawnKind(s), CedSpawnColor(s));
                 int dc = CedStepRow(Row(1), "COUNT", "x" + s.Count, CrtStyle.Ink);
-                if (st != 0 || dc != 0)
+                int dw = CedStepRow(Row(2), "ASLEEP", CedWakeName(s.Wake), s.Wake > 0 ? CrtStyle.Gold : CrtStyle.Ink);
+                if (st != 0 || dc != 0 || dw != 0)
                 {
                     CedPush();
                     cedEnemy = ((ei + st) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(s.Count + dc, 1, 8);
+                    cedEnemyWake = Mathf.Clamp(s.Wake + CedWakeStep * dw, 0, CedWakeMax);
                     s = CedSpawnOf(s.X, s.Y);
                     l.Spawns[cedSelIdx] = s;
                 }
-                v = CedNumRow(Row(2), "SPOT", "p", new[] { "x", "y" }, new[] { s.X, s.Y }, new[] { 0, 0 }, new[] { CedFW, CedFH });
+                v = CedNumRow(Row(3), "SPOT", "p", new[] { "x", "y" }, new[] { s.X, s.Y }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                 if (v[0] != s.X || v[1] != s.Y)
                     l.Spawns[cedSelIdx] = s.At(v[0], v[1]);
                 return;
@@ -717,17 +696,6 @@ namespace Arena
                         l.Floors[cedSelIdx] = joined;
                     break;
                 }
-                case CedThing.Sleeper:
-                case CedThing.Loot:
-                case CedThing.Trap:
-                    v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
-                    it[0] = v[0]; it[1] = v[1];
-                    if (cedSelKind == CedThing.Trap)
-                    {
-                        int w = CedPairRow(Row(1), "AGAINST", "OPEN FLOOR", "A WALL", it[2], CrtStyle.Danger);
-                        if (w != it[2]) { CedPush(); it[2] = w; }
-                    }
-                    break;
                 case CedThing.Pit:
                     v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                     it[0] = v[0]; it[1] = v[1];
@@ -782,7 +750,7 @@ namespace Arena
                         it[3] = v[0]; it[4] = v[1];
                         if (it.Length < 9)
                             CedArray(l, CedThing.SetTrap)[cedSelIdx] = it = new[] { it[0], it[1], it[2], it[3], it[4], it[5], 0, 0, 0 };
-                        CedOddsRows(Row, 2, it, 6, true, false);  // (one row: spikes / slow / turret by colour; the header shows what's empty, a click on the square flips its beat)
+                        CedOddsRows(Row, 2, it, 6, true, false);  // (one row: spikes / slow / pit by colour; the header shows what's empty, a click on the square flips its beat)
                         Ui.Label(Row(3), "Spikes, slow, turret. Click it to flip its beat (" + (it[5] == 0 ? "A)." : "B)."), 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
                     }
                     else if (it[0] == (int)TrapKind.Turret)
@@ -808,10 +776,10 @@ namespace Arena
         }
 
         static int CedOddsSum(int[] t) => (t.Length > 6 ? t[6] : 0) + (t.Length > 7 ? t[7] : 0) + (t.Length > 8 ? t[8] : 0);
-        static readonly string[] CedOddsNames = { "SPIKES", "SLOW", "TURRET" };
-        static readonly Color[] CedOddsInks = { CrtStyle.TrapRed, CrtStyle.TrapViolet, CrtStyle.Steel };
+        static readonly string[] CedOddsNames = { "SPIKES", "SLOW", "PIT" };
+        static readonly Color[] CedOddsInks = { CrtStyle.TrapRed, CrtStyle.TrapViolet, CrtStyle.Gold };
 
-        /// A trap square's odds as four rows from `first`: spike, slow, turret (each steps by 10, the three stay at most 100 together) and what is
+        /// A trap square's odds as four rows from `first`: spike, slow, pit (each steps by 10, the three stay at most 100 together) and what is
         /// left, empty. `odds[at..at+2]` change in place; `undo` pushes an undo step before a change (a selected square).
         void CedOddsRows(Func<int, Rect> Row, int first, int[] odds, int at, bool undo = false, bool emptyRow = true)
         {
@@ -1035,7 +1003,7 @@ namespace Arena
             if (DkDangerKey(a[2], "CLEAR", false, 10))
             {
                 CedPush();
-                l.Walls = new int[0][]; l.Sleepers = new int[0][]; l.Traps = new int[0][]; l.Loot = new int[0][];
+                l.Walls = new int[0][];
                 l.SetTraps = new int[0][]; l.Pits = new int[0][]; l.Chests = new int[0][]; l.Spawns = new SetSpawn[0];
                 CedSelect(CedThing.None, -1);
             }
@@ -1076,11 +1044,11 @@ namespace Arena
             else
             {
                 cedProbFocus %= problems.Count;
-                string t = "! " + problems.Count + (problems.Count == 1 ? " PROBLEM" : " PROBLEMS") + (problems.Count > 1 ? "  (" + (cedProbFocus + 1) + "/" + problems.Count + ")" : "");
+                string t = "! " + problems.Count + (problems.Count == 1 ? " PROBLEM" : " PROBLEMS");  // (which one is shown, and its text: the note under THIS LAYOUT)
                 if (DkDangerKey(pr, t, true, 10))
                     cedProbFocus = (cedProbFocus + 1) % problems.Count;
             }
-            int[] counts = { l.Walls.Length, l.Sleepers.Length + l.Traps.Length + l.Loot.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length, l.Spawns.Length, -1 };
+            int[] counts = { l.Walls.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length, l.Spawns.Length, -1 };
             var chips = DkStack.Cells(layers, CedLayerNames.Length, 3f);
             for (int i = 0; i < chips.Length; i++)
             {

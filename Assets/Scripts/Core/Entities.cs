@@ -2041,6 +2041,8 @@ namespace Arena
         public int LastHitBy;
         public bool HeartKill;              // host: a Heartbeat wave killed it, so it drops a blood orb (Heartbeat.cs)
         public bool Dormant;                // replicated: asleep in an unseen room until it is seen or hit (DormantGroups.cs): no moving, shooting or counting for the wave
+        public float WakeReach;             // host: asleep until a player is this close (a placed spawn's `SetSpawn.Wake`); 0 wakes with its room
+        public int WakeGroup;               // host: the placed spawn it came from (they wake together)
         public bool Penned;                 // replicated: held in by an ink loop (Chalk.cs), for drawing
         public int PenId;                   // host: the ink loop (Chalk.cs InkPen) holding it in, 0 if none
         public V2 PenPos;                   // host: where it was last inside that loop

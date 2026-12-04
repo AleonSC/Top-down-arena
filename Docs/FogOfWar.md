@@ -58,7 +58,7 @@ frame and skips the sight test for boxes no cone can reach (`Game.FogAnyNear`); 
 
 When a piece card is built, each of its cells rolls `DormantGroups.CellChance` (40%) for a sleeping group of the faction enemies of
 the wave it was built on (`Game.DormantPool`: the coming boss's faction as far as the wave reaches, no bosses, minis, planted
-things or pairs). One type per group, `GroupSize` enemies (3, +1 every 15 waves, at most 6) in a ring round the cell's middle.
+things or pairs). One type per group, 3 to 6 enemies in a ring round the cell's middle (retired: clean slate step 3 plants only placed ENEMY spots; an ASLEEP spot wakes only within its radius, Docs/CleanSlate.md).
 A dormant enemy (`Enemy.Dormant`, in the snapshot) doesn't move, shoot, recycle or count for the wave; bots ignore it. The room
 seen, one of them hit, or a player seeing one from within `RoomFog.WakeReach` (600 px) wakes every group in the room. Woken between waves, they fight in the break; a level gained there is offered at once (`LevelUpPlayer`), so the countdown never waits on it. A map reset removes them. Saves don't keep them (enemies aren't saved).
 Code: `Core/DormantGroups.cs`; look `DrawDormantMarks` (RoomFogLook.cs); preview `DORMANT=1`; tests in suite `roomfog`.

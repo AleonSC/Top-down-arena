@@ -3,24 +3,21 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// One hand-made layout for a single lattice cell (Docs/Mockups/cell-layouts.html): its walls, the slots where sleeping
-    /// groups can stand and the slots where room traps can be. Numbers are cell-local, in the design frame (0..600, 50 px squares);
+    /// One hand-made layout for a single lattice cell (Docs/Mockups/cell-layouts.html): its walls and what you placed in it (traps,
+    /// enemies, chests, pits; no rolled slots since Dec 4, Docs/CleanSlate.md). Numbers are cell-local, in the design frame (0..600, 50 px squares);
     /// a built cell is bigger (Expansion.GridCell), so `CellLayouts.ToWorld` scales them in. The four door lanes (the middle of each side)
     /// stay open; chests stand only where they're placed (`Chests`; no middle chest since Dec 4, Docs/CleanSlate.md).
     public sealed class CellLayout
     {
         public string Name;
         public int[][] Walls;     // each: x, y, w, h
-        public int[][] Sleepers;  // each: x, y (a sleeping group's middle)
-        public int[][] Traps;     // each: x, y, wall (1: leans on a wall, so a turret is likelier there)
-        public int[][] Loot;      // each: x, y (a bonus loot stash: gold, now and then vectors or a health orb; BonusLoot.cs)
-        public int[][] Pits = new int[0][];  // each: x, y, w, h (a box) or x, y, r (a round pit): voids in the floor (Pits.cs)
+        public int[][] Pits = new int[0][];  // each: x, y, w, h: voids in the floor (Pits.cs; an old round one loads square, `SquarePit`)
         /// Traps set by hand in the Cell Editor (owner Dec 1): each kind (a `TrapKind`), x, y, w, h, phase. A spike plate or slow field is
         /// the box x, y, w, h (whole floor squares); a turret stands at x, y (w = h = 0) and goes into the nearest wall as a rolled one does;
         /// a laser runs from x, y to w, h (its two ends, not a size) and may carry two more: its motion (`LaserStill`, `LaserSweep`: slides
         /// back and forth `amount` px across itself, to its left as seen from x, y toward w, h for a plus amount; `LaserSpin`: turns about
-        /// its middle, clockwise for a plus amount); phase (0/1) is a spike plate's or laser's half of the cycle. A layout
-        /// with any takes exactly these (`RoomTraps.CellTraps`) instead of rolling its trap slots, and never rolls a variant.
+        /// its middle, clockwise for a plus amount); phase (0/1) is a spike plate's or laser's half of the cycle. A room
+        /// built over the cell takes exactly these (`RoomTraps.CellTraps`): its only traps.
         public int[][] SetTraps = new int[0][];
         /// Chests set by hand anywhere in the cell (Cell Editor CHEST tool, owner Dec 1): each a `ChestKind` + 1, x, y. A room built over the cell
         /// holds every one where it was put (`Game.PlaceSetChests`, kept off the cell's middle by `Expansion.NodeSpotIn`), in place of its rolled chest.
@@ -44,12 +41,12 @@ namespace Arena
         public int Seams;
 
         /// A set-trap row that rolls (owner Dec 3): a floor area that each time the room is built becomes a spike plate, a slow field or a
-        /// turret by its own odds, or stays empty: { TrapOdds, x, y, w, h, beat, spike %, slow %, turret % } (`RoomTraps.SetTrapsOf`).
+        /// pit by its own odds (owner Dec 4: never a turret), or stays empty: { TrapOdds, x, y, w, h, beat, spike %, slow %, pit % } (`RoomTraps.RollOdds`).
         public const int TrapOdds = 9;
         public const int LaserStill = 0, LaserSweep = 1, LaserSpin = 2;
 
         /// Enemies set by hand in the Cell Editor (owner Dec 1): each a kind, a spot and how many. A room built over the cell plants exactly
-        /// these, asleep, in place of the sleeping groups its sleeper spots would roll (`Game.PlantDormantGroups`). Saved by name
+        /// these, asleep (`Game.PlantSetSpawns`): its only enemies before the waves. Saved by name
         /// (`EnemyType` numbers move as ids are added).
         public SetSpawn[] Spawns = new SetSpawn[0];
 
@@ -71,14 +68,17 @@ namespace Arena
         public int X, Y, Count;
         public bool Basic;        // a faction spawn: the current faction's enemy of `Role`
         public FactionRole Role;  // (Basic: the faction's basic enemy)
-        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; Basic = false; Role = FactionRole.Basic; }
+        public int Wake;          // asleep (owner Dec 4): wakes only when a player comes within this many design px (0: wakes with its room, as seen)
+        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; Basic = false; Role = FactionRole.Basic; Wake = 0; }
         public static SetSpawn BasicAt(int x, int y, int count) => RoleAt(FactionRole.Basic, x, y, count);
         /// The current faction's enemy of role `r`.
         public static SetSpawn RoleAt(FactionRole r, int x, int y, int count) => new SetSpawn(default(EnemyType), x, y, count) { Basic = true, Role = r };
         /// The same spawn at another spot.
-        public SetSpawn At(int x, int y) => new SetSpawn(Type, x, y, Count) { Basic = Basic, Role = Role };
+        public SetSpawn At(int x, int y) => new SetSpawn(Type, x, y, Count) { Basic = Basic, Role = Role, Wake = Wake };
         /// The same spot with this many.
-        public SetSpawn WithCount(int count) => new SetSpawn(Type, X, Y, count) { Basic = Basic, Role = Role };
+        public SetSpawn WithCount(int count) => new SetSpawn(Type, X, Y, count) { Basic = Basic, Role = Role, Wake = Wake };
+        /// The same spot, asleep until a player is within `wake` design px (0: wakes with its room).
+        public SetSpawn WithWake(int wake) => new SetSpawn(Type, X, Y, Count) { Basic = Basic, Role = Role, Wake = Math.Max(0, wake) };
         /// Its name in a save: the enemy's, `Basic` or `Faction<Role>`.
         public string SaveName => !Basic ? Type.ToString() : Role == FactionRole.Basic ? BasicName : FactionPrefix + FactionRoles.Name(Role);
         /// A save name back to a faction spawn's role (false: not one).
@@ -128,17 +128,15 @@ namespace Arena
         }
 
         static int[] W(int x, int y, int w, int h) => new[] { x, y, w, h };
-        static int[] P(int x, int y) => new[] { x, y };
-        static int[] T(int x, int y, int wall) => new[] { x, y, wall };
         static int[] Turret(int x, int y) => new[] { (int)TrapKind.Turret, x, y, 0, 0, 0 };                                    // set traps (`CellLayout.SetTraps`)
         static int[] Spike(int x, int y, int w, int h, int phase) => new[] { (int)TrapKind.Spike, x, y, w, h, phase };
         static int[] Slow(int x, int y, int w, int h) => new[] { (int)TrapKind.Slow, x, y, w, h, 0 };
-        static int[] Odds(int x, int y, int w, int h, int beat, int spike, int slow, int turret) => new[] { CellLayout.TrapOdds, x, y, w, h, beat, spike, slow, turret };  // (a trap square that rolls by its odds)
+        static int[] Odds(int x, int y, int w, int h, int beat, int spike, int slow, int pit) => new[] { CellLayout.TrapOdds, x, y, w, h, beat, spike, slow, pit };  // (a trap square that rolls by its odds)
         static int[] Laser(int x0, int y0, int x1, int y1, int phase, int motion = 0, int amount = 0)
             => motion == 0 ? new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase } : new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase, motion, amount };
-        static SetSpawn S(EnemyType type, int x, int y, int count) => new SetSpawn(type, x, y, count);                       // set enemies (`CellLayout.Spawns`)
-        static SetSpawn SBasic(int x, int y, int count) => SetSpawn.BasicAt(x, y, count);                                    // (the faction's basic enemy)
-        static SetSpawn SRole(FactionRole r, int x, int y, int count) => SetSpawn.RoleAt(r, x, y, count);                    // (the faction's enemy of a role)
+        static SetSpawn S(EnemyType type, int x, int y, int count, int wake = 0) => new SetSpawn(type, x, y, count) { Wake = wake };   // set enemies (`CellLayout.Spawns`; wake: asleep)
+        static SetSpawn SBasic(int x, int y, int count, int wake = 0) => SetSpawn.BasicAt(x, y, count).WithWake(wake);                // (the faction's basic enemy)
+        static SetSpawn SRole(FactionRole r, int x, int y, int count, int wake = 0) => SetSpawn.RoleAt(r, x, y, count).WithWake(wake);  // (the faction's enemy of a role)
         static int[] Ch(ChestKind kind, int x, int y) => new[] { (int)kind + 1, x, y };                                          // set chests (`CellLayout.Chests`)
         static int[] Floor(params int[] row) => row;                                                                            // moving floors (`CellLayout.Floors`, MovingFloors.cs)
         static int[] Shift(params int[] row) => row;                                                                            // shifting walls (`CellLayout.Shifters`, ShiftingWalls.cs)
@@ -215,12 +213,12 @@ namespace Arena
         }
 
         /// A cell's layout and how many quarter turns (clockwise) it is turned.
-        public struct CellPlan { public int Layout, Rot, Variant, Set, LootSet; public bool Mirror; public byte Seams; }  // Seams: 1 the cell to the right, 2 the one below, is the same piece's (an open seam: walls meeting over it join, `AddBridges`)  // Variant 0: the plain layout; n: its n-th variant (CellVariants.cs); Set 0: the base contents, n: its Sets[n - 1]; LootSet: the same for its chests and loot slots (a Combat + Loot piece, CellSets.cs); Mirror: flipped left to right before the turn (a hand-made room's TURN + MIRROR, RoomDesigns.cs)
+        public struct CellPlan { public int Layout, Rot, Set, LootSet; public bool Mirror; public byte Seams; }  // Seams: 1 the cell to the right, 2 the one below, is the same piece's (an open seam: walls meeting over it join, `AddBridges`)  // Set 0: the base contents, n: its Sets[n - 1]; LootSet: the same for its chests (a Combat + Loot piece, CellSets.cs); Mirror: flipped left to right before the turn (a hand-made room's TURN + MIRROR, RoomDesigns.cs)
 
         /// A layout turned `rot` quarter turns clockwise about the cell's middle: (x, y) goes to (600 - y, x).
         public sealed class Turned
         {
-            public int[][] Walls, Sleepers, Loot, Traps, Pits, SetTraps;
+            public int[][] Walls, Pits, SetTraps;
             public int[][] Shifters = new int[0][];  // (shifting walls: `ShiftingWalls.Turned`)
             public int[][] Floors = new int[0][];    // (moving floors: `FloorRows.Turned`)
             public SetSpawn[] Spawns;
@@ -271,7 +269,7 @@ namespace Arena
 
         public static Turned TurnedOf(CellPlan plan)
         {
-            long key = ((((long)plan.Layout * 8 + plan.Variant) * 2 + (plan.Mirror ? 1 : 0)) * 4 + (plan.Rot & 3)) * 4096 + plan.Set * 64 + plan.LootSet;
+            long key = ((((long)plan.Layout) * 2 + (plan.Mirror ? 1 : 0)) * 4 + (plan.Rot & 3)) * 4096 + plan.Set * 64 + plan.LootSet;
             Turned t;
             lock (turnedCache)
             {
@@ -281,11 +279,8 @@ namespace Arena
                 if (plan.Mirror)
                     l = Mirrored(l);
                 int k = plan.Rot & 3;
-                t = new Turned { Walls = new int[l.Walls.Length][], Sleepers = new int[l.Sleepers.Length][], Loot = new int[l.Loot.Length][], Traps = new int[l.Traps.Length][], Pits = new int[l.Pits.Length][], SetTraps = new int[l.SetTraps.Length][], Spawns = new SetSpawn[l.Spawns.Length], Chests = new int[l.Chests.Length][] };
+                t = new Turned { Walls = new int[l.Walls.Length][], Pits = new int[l.Pits.Length][], SetTraps = new int[l.SetTraps.Length][], Spawns = new SetSpawn[l.Spawns.Length], Chests = new int[l.Chests.Length][] };
                 for (int i = 0; i < l.Walls.Length; i++) t.Walls[i] = TurnRect(l.Walls[i], k);
-                for (int i = 0; i < l.Sleepers.Length; i++) t.Sleepers[i] = TurnPoint(l.Sleepers[i], k);
-                for (int i = 0; i < l.Loot.Length; i++) t.Loot[i] = TurnPoint(l.Loot[i], k);
-                for (int i = 0; i < l.Traps.Length; i++) t.Traps[i] = TurnPoint(l.Traps[i], k);
                 for (int i = 0; i < l.Pits.Length; i++) t.Pits[i] = l.Pits[i].Length == 3 ? TurnPoint(l.Pits[i], k) : TurnRect(l.Pits[i], k);
                 for (int i = 0; i < l.SetTraps.Length; i++) t.SetTraps[i] = TurnSetTrap(l.SetTraps[i], k);
                 t.Shifters = Array.ConvertAll(l.Shifters ?? new int[0][], s => ShiftingWalls.Turned(s, k, Cell));
@@ -305,7 +300,7 @@ namespace Arena
             return t;
         }
 
-        /// A layout flipped left to right (x to Cell - x): walls, slots, pits, set traps (a moving laser sweeps and spins the other way), chests, enemies.
+        /// A layout flipped left to right (x to Cell - x): walls, pits, set traps (a moving laser sweeps and spins the other way), chests, enemies.
         public static CellLayout Mirrored(CellLayout l)
         {
             Func<int[], int[]> pt = p => { var c = (int[])p.Clone(); c[0] = Cell - p[0]; return c; };
@@ -314,7 +309,7 @@ namespace Arena
             var m = new CellLayout
             {
                 Name = l.Name, Sets = Array.ConvertAll(l.Sets ?? new CellSet[0], CellSets.Mirrored), ActiveSet = l.ActiveSet,
-                Walls = all(l.Walls, box), Sleepers = all(l.Sleepers, pt), Traps = all(l.Traps, pt), Loot = all(l.Loot, pt),
+                Walls = all(l.Walls, box),
                 Pits = all(l.Pits, p => p.Length == 3 ? pt(p) : box(p)),
                 Chests = all(l.Chests, c => { var d = (int[])c.Clone(); d[1] = Cell - c[1]; return d; }),
                 Spawns = Array.ConvertAll(l.Spawns ?? new SetSpawn[0], s => s.At(Cell - s.X, s.Y)),
@@ -423,7 +418,6 @@ namespace Arena
                     }
                 }
                 groups.Add(cells);
-                bool vary = CanVary(rooms, group);
                 int tier = 0, setBits = 0;
                 foreach (int gi in group)
                 {
@@ -441,8 +435,6 @@ namespace Arena
                     var plan = PickSets(TierPlan(NotOutOfRoll(PlanOf(cells, c[0], c[1]), c[0], c[1]), tier, c[0], c[1]), tier, setBits, c[0], c[1]);
                     if (plan.Layout < 0)
                         continue;  // (no cell to take: bare floor)
-                    if (vary && plan.Set == 0 && plan.LootSet == 0 && All[plan.Layout].SetTraps.Length == 0 && All[plan.Layout].Pits.Length == 0)  // (set traps, pits or a content set keep their layout plain: a variant's pits could swallow them)
-                        plan.Variant = RollVariant(plan.Layout, c[0], c[1]);
                     plans[Key(c[0], c[1])] = plan;
                 }
             }
@@ -502,8 +494,6 @@ namespace Arena
             switch (count)
             {
                 case 0:
-                    if (ForcedBase() >= 0)
-                        return new CellPlan { Layout = ForcedBase(), Rot = rng.Int(4) };  // (dev: the forced variant's layout, CellVariants.cs)
                     return Any(rng);
                 case 1:
                 {
@@ -594,28 +584,6 @@ namespace Arena
             }
         }
 
-        static List<V2> SlotsOf(IList<ExpansionRoom> boxes, Dictionary<long, CellPlan> plans, Func<Turned, int[][]> pick)
-        {
-            var list = new List<V2>();
-            foreach (var b in boxes)
-                if (OnLattice(b))
-                    foreach (var o in CellOrigins(b))
-                    {
-                        CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
-                        if (!plans.TryGetValue(Key(cx, cy), out var plan))
-                            continue;
-                        foreach (var s in pick(TurnedOf(plan)))
-                            list.Add(ToWorld(o, s[0], s[1]));
-                    }
-            return list;
-        }
-
-        /// The middles of every sleeper slot in these boxes (lattice boxes only); `all` is the whole room list the plans come from.
-        public static List<V2> SleeperSlots(IList<ExpansionRoom> boxes, IList<ExpansionRoom> all) => SlotsOf(boxes, Plans(all), t => t.Sleepers);
-
-        /// The middles of every bonus loot slot in these boxes (lattice boxes only).
-        public static List<V2> LootSlots(IList<ExpansionRoom> boxes, IList<ExpansionRoom> all) => SlotsOf(boxes, Plans(all), t => t.Loot);
-
         /// Is this point (grown by pad) inside a wall of the layout of the cell it is in?
         public static bool Blocked(V2 p, float pad, Dictionary<long, CellPlan> plans)
         {
@@ -628,10 +596,45 @@ namespace Arena
             foreach (var w in t.Walls)
                 if (d.X > w[0] - pad && d.X < w[0] + w[2] + pad && d.Y > w[1] - pad && d.Y < w[1] + w[3] + pad)
                     return true;
-            foreach (var w in t.Pits)  // (a pit stops standing as a wall does: sleepers and loot keep off it)
+            foreach (var w in t.Pits)  // (a pit stops standing as a wall does: placed enemies keep off it)
                 if (InPit(w, d.X, d.Y, pad))
                     return true;
             return false;
+        }
+
+        /// The layout a plan builds: the plain one with its content set in, if it has one (CellSets.cs).
+        public static CellLayout LayoutOf(CellPlan plan) => CellSets.Apply(All[plan.Layout], plan);
+
+        /// A pit as a box: round pits (x, y, r) are retired (owner, Dec 3), so an old one, from saved edits, is the square round it.
+        public static int[] SquarePit(int[] p) => p.Length == 3 ? new[] { p[0] - p[2], p[1] - p[2], p[2] * 2, p[2] * 2 } : p;
+
+        /// Is (x, y) (cell-local) inside this pit grown by pad? A pit is x, y, w, h (a box) or x, y, r (round).
+        public static bool InPit(int[] p, float x, float y, float pad)
+        {
+            if (p.Length == 3)
+            {
+                float dx = x - p[0], dy = y - p[1], r = p[2] + pad;
+                return dx * dx + dy * dy < r * r;
+            }
+            return x > p[0] - pad && x < p[0] + p[2] + pad && y > p[1] - pad && y < p[1] + p[3] + pad;
+        }
+
+        /// A room's pits from its cells' layouts, as boxes in world space.
+        public static void AddPits(List<Solid> to, ExpansionRoom r, Dictionary<long, CellPlan> plans)
+        {
+            foreach (var o in CellOrigins(r))
+            {
+                CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
+                if (!plans.TryGetValue(Key(cx, cy), out var plan))
+                    continue;
+                var t = TurnedOf(plan);
+                foreach (var p in t.Pits)
+                    to.Add(BoxToWorld(o, SquarePit(p)));  // (round pits are retired: an old one is built square)
+                if (RoomTraps.Eligible(r))  // (and the trap odds squares that rolled a pit, where the room's traps are built)
+                    foreach (var p in RoomTraps.OddsPits(t.SetTraps, cx, cy))
+                        to.Add(BoxToWorld(o, p));
+            }
+            AddBridges(to, r, plans, t => t.Pits);
         }
 
         /// Is this point exactly where its cell's layout sets a chest (`CellLayout.Chests`, turned)?
@@ -647,7 +650,7 @@ namespace Arena
             return false;
         }
 
-        /// Where a group's member stands: the wanted spot, or one nearer the slot's middle if a wall is there.
+        /// Where a group's member stands: the wanted spot, or one nearer the group's middle if a wall is there.
         public static V2 Clear(V2 want, V2 mid, Dictionary<long, CellPlan> plans)
         {
             for (int s = 0; s <= 4; s++)

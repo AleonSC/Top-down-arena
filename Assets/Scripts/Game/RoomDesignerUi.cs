@@ -108,12 +108,6 @@ namespace Arena
             if (!slots)
                 return;
             float d = Mathf.Max(3f, 18f * k);
-            foreach (var s in t.Sleepers)
-                Ui.Dot(new Rect(r.x + s[0] * k - d / 2f, r.y + s[1] * k - d / 2f, d, d), CrtStyle.Head);
-            foreach (var p in t.Traps)
-                Ui.Dot(new Rect(r.x + p[0] * k - d / 2f, r.y + p[1] * k - d / 2f, d, d), CrtStyle.Danger, p[2] == 1);
-            foreach (var p in t.Loot)
-                Ui.Dot(new Rect(r.x + p[0] * k - d / 2f, r.y + p[1] * k - d / 2f, d, d), CrtStyle.Gold);
             foreach (var s in t.SetTraps)
                 Ui.Fill(new Rect(r.x + s[1] * k - d / 2f, r.y + s[2] * k - d / 2f, d, d), CrtStyle.TrapRed.WithAlpha(0.8f));
         }

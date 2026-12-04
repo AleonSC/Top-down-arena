@@ -14,7 +14,7 @@ namespace Arena
 
         public static CellLayout Empty(string name = "") => new CellLayout
         {
-            Name = name, Walls = new int[0][], Sleepers = new int[0][], Traps = new int[0][], Loot = new int[0][],
+            Name = name, Walls = new int[0][],
             Pits = new int[0][], SetTraps = new int[0][], Chests = new int[0][], Spawns = new SetSpawn[0], Shifters = new int[0][], Floors = new int[0][],
         };
 
@@ -45,9 +45,6 @@ namespace Arena
             Func<int[], bool> box = t => { Mid(t, out float x, out float y); return In(x, y); };
             Func<int[], bool> pt = t => In(t[0], t[1]);
             var s = split(l.Walls, box); p.Walls = s[0]; keep.Walls = s[1];
-            s = split(l.Sleepers, pt); p.Sleepers = s[0]; keep.Sleepers = s[1];
-            s = split(l.Traps, pt); p.Traps = s[0]; keep.Traps = s[1];
-            s = split(l.Loot, pt); p.Loot = s[0]; keep.Loot = s[1];
             s = split(l.Pits, t => t.Length == 3 ? pt(t) : box(t)); p.Pits = s[0]; keep.Pits = s[1];
             s = split(l.SetTraps, t => { SetMid(t, out float x, out float y); return In(x, y); }); p.SetTraps = s[0]; keep.SetTraps = s[1];
             s = split(l.Chests, t => In(t[1], t[2])); p.Chests = s[0]; keep.Chests = s[1];
@@ -59,7 +56,7 @@ namespace Arena
             return p;
         }
 
-        public static int Count(CellLayout p) => p.Walls.Length + p.Sleepers.Length + p.Traps.Length + p.Loot.Length + p.Pits.Length
+        public static int Count(CellLayout p) => p.Walls.Length + p.Pits.Length
             + (p.SetTraps ?? new int[0][]).Length + (p.Chests ?? new int[0][]).Length + (p.Spawns ?? new SetSpawn[0]).Length + (p.Shifters ?? new int[0][]).Length + (p.Floors ?? new int[0][]).Length;
 
         /// The box round everything in the piece {x0, y0, x1, y1} (a spot counts as a square round it).
@@ -72,9 +69,6 @@ namespace Arena
             foreach (var w in p.Shifters ?? new int[0][]) add(w[0], w[1], w[0] + w[2], w[1] + w[3]);
             foreach (var w in p.Floors ?? new int[0][]) add(w[1], w[2], w[1] + w[3], w[2] + w[4]);
             foreach (var t in p.Pits) if (t.Length == 3) add(t[0] - t[2], t[1] - t[2], t[0] + t[2], t[1] + t[2]); else add(t[0], t[1], t[0] + t[2], t[1] + t[3]);
-            foreach (var t in p.Sleepers) spot(t[0], t[1]);
-            foreach (var t in p.Traps) spot(t[0], t[1]);
-            foreach (var t in p.Loot) spot(t[0], t[1]);
             foreach (var t in p.SetTraps ?? new int[0][])
             {
                 if (t[0] == (int)TrapKind.Laser) { add(Math.Min(t[1], t[3]), Math.Min(t[2], t[4]), Math.Max(t[1], t[3]), Math.Max(t[2], t[4])); }
@@ -104,7 +98,6 @@ namespace Arena
             m.ActiveSet = l.ActiveSet;
             m.Sets = Array.ConvertAll(l.Sets ?? new CellSet[0], st => CellSets.Like(st, Map(CellSets.AsLayout(st), f, flip)));  // (its content sets move with it)
             m.Walls = all(l.Walls, t => box(t, 0));
-            m.Sleepers = all(l.Sleepers, pt); m.Traps = all(l.Traps, pt); m.Loot = all(l.Loot, pt);
             m.Pits = all(l.Pits, t => t.Length == 3 ? pt(t) : box(t, 0));
             m.Chests = all(l.Chests, t => { var r = (int[])t.Clone(); var q = f(t[1], t[2]); r[1] = q[0]; r[2] = q[1]; return r; });
             m.Spawns = Array.ConvertAll(l.Spawns ?? new SetSpawn[0], s => { var q = f(s.X, s.Y); return s.At(q[0], q[1]); });
@@ -147,7 +140,7 @@ namespace Arena
         {
             var m = CellLayoutEdits.Clone(a);
             Func<int[][], int[][], int[][]> cat = (x, y) => { var l = new List<int[]>(x ?? new int[0][]); foreach (var t in y ?? new int[0][]) l.Add((int[])t.Clone()); return l.ToArray(); };
-            m.Walls = cat(a.Walls, b.Walls); m.Sleepers = cat(a.Sleepers, b.Sleepers); m.Traps = cat(a.Traps, b.Traps); m.Loot = cat(a.Loot, b.Loot);
+            m.Walls = cat(a.Walls, b.Walls);
             m.Pits = cat(a.Pits, b.Pits); m.SetTraps = cat(a.SetTraps, b.SetTraps); m.Chests = cat(a.Chests, b.Chests); m.Shifters = cat(a.Shifters, b.Shifters); m.Floors = cat(a.Floors, b.Floors);
             var s = new List<SetSpawn>(a.Spawns ?? new SetSpawn[0]); s.AddRange(b.Spawns ?? new SetSpawn[0]); m.Spawns = s.ToArray();
             return m;
@@ -205,12 +198,12 @@ namespace Arena
 
         public static CellLayout[] BuiltInStamps() => new[]
         {
-            new CellLayout { Name = "Pillar pair", Walls = new[] { W(0, 0, 50, 50), W(150, 0, 50, 50) }, Sleepers = new int[0][], Traps = new int[0][], Loot = new int[0][], Pits = new int[0][] },
-            new CellLayout { Name = "Alcove", Walls = new[] { W(0, 0, 150, 50), W(0, 50, 50, 100), W(0, 150, 150, 50) }, Sleepers = new[] { new[] { 100, 100 } }, Traps = new int[0][], Loot = new int[0][], Pits = new int[0][] },
-            new CellLayout { Name = "Corner nook", Walls = new[] { W(0, 0, 100, 50), W(0, 0, 50, 100) }, Sleepers = new int[0][], Traps = new[] { new[] { 75, 75, 1 } }, Loot = new int[0][], Pits = new int[0][] },
-            new CellLayout { Name = "Barricade line", Walls = new[] { W(0, 0, 100, 50), W(150, 0, 100, 50), W(300, 0, 100, 50) }, Sleepers = new int[0][], Traps = new int[0][], Loot = new int[0][], Pits = new int[0][] },
-            new CellLayout { Name = "L block", Walls = new[] { W(0, 0, 150, 50), W(0, 50, 50, 100) }, Sleepers = new int[0][], Traps = new int[0][], Loot = new int[0][], Pits = new int[0][] },
-            new CellLayout { Name = "Pit pair", Walls = new int[0][], Sleepers = new int[0][], Traps = new int[0][], Loot = new int[0][], Pits = new[] { W(0, 0, 100, 50), W(200, 0, 100, 50) } },
+            new CellLayout { Name = "Pillar pair", Walls = new[] { W(0, 0, 50, 50), W(150, 0, 50, 50) }, Pits = new int[0][] },
+            new CellLayout { Name = "Alcove", Walls = new[] { W(0, 0, 150, 50), W(0, 50, 50, 100), W(0, 150, 150, 50) }, Pits = new int[0][] },
+            new CellLayout { Name = "Corner nook", Walls = new[] { W(0, 0, 100, 50), W(0, 0, 50, 100) }, Pits = new int[0][] },
+            new CellLayout { Name = "Barricade line", Walls = new[] { W(0, 0, 100, 50), W(150, 0, 100, 50), W(300, 0, 100, 50) }, Pits = new int[0][] },
+            new CellLayout { Name = "L block", Walls = new[] { W(0, 0, 150, 50), W(0, 50, 50, 100) }, Pits = new int[0][] },
+            new CellLayout { Name = "Pit pair", Walls = new int[0][], Pits = new[] { W(0, 0, 100, 50), W(200, 0, 100, 50) } },
         };
 
         public static void LoadStamps(string path)
@@ -279,27 +272,10 @@ namespace Arena
             return l;
         }
 
-        static List<int[]> PointImages(int x, int y, Sym s)
-        {
-            var l = new List<int[]>();
-            foreach (var b in Images(new[] { x, y, 0, 0 }, s)) if (!l.Exists(q => q[0] == b[0] && q[1] == b[1])) l.Add(new[] { b[0], b[1] });
-            return l;
-        }
-
         static bool Overlaps(int[] a, int[] b, int pad = 0) => a[0] < b[0] + b[2] + pad && b[0] < a[0] + a[2] + pad && a[1] < b[1] + b[3] + pad && b[1] < a[1] + a[3] + pad;
 
-        static bool Clear(CellLayout l, int x, int y, int pad)
-        {
-            foreach (var w in l.Walls) if (x > w[0] - pad && x < w[0] + w[2] + pad && y > w[1] - pad && y < w[1] + w[3] + pad) return false;
-            foreach (var p in l.Pits)
-                if (p.Length == 3 ? (x - p[0]) * (x - p[0]) + (y - p[1]) * (y - p[1]) < (p[2] + pad) * (p[2] + pad) : x > p[0] - pad && x < p[0] + p[2] + pad && y > p[1] - pad && y < p[1] + p[3] + pad) return false;
-            return true;
-        }
-
-        static bool NearWall(CellLayout l, int x, int y) => !Clear(l, x, y, 60) && Clear(l, x, y, 20);
-
-        /// A fresh layout from a seed: a symmetry, wall motifs in one part mirrored round the cell, maybe pits, then sleeper, trap and loot
-        /// spots on open floor; rolled again until the problem check is clean. density 0 open, 1 medium, 2 dense; roomLike: walls off the
+        /// A fresh layout from a seed: a symmetry, wall motifs in one part mirrored round the cell, maybe pits (no enemies, traps or
+        /// chests: you place those); rolled again until the problem check is clean. density 0 open, 1 medium, 2 dense; roomLike: walls off the
         /// cell's edge (flush beside the doors). Null if no try came out clean.
         public static CellLayout Roll(int seed, int density, bool roomLike, bool pits, string name = "Rolled")
         {
@@ -328,7 +304,6 @@ namespace Arena
                             pl.Add(img);
                     l.Pits = pl.ToArray();
                 }
-                Spots(l, rng, sym);
                 if (CellLayoutEdits.ProblemsAt(l).Count == 0 && l.Walls.Length > 0)
                     return l;
             }
@@ -357,34 +332,6 @@ namespace Arena
             return l;
         }
 
-        /// Sleeper, trap and loot spots on open floor, mirrored like the walls.
-        static void Spots(CellLayout l, DetRandom rng, Sym sym)
-        {
-            var sl = new List<int[]>(); var tr = new List<int[]>(); var lo = new List<int[]>();
-            Func<List<int[]>, int, int, bool> free = (list, x, y) => Clear(l, x, y, 30) && !list.Exists(q => Math.Abs(q[0] - x) < Sq && Math.Abs(q[1] - y) < Sq);
-            for (int i = 0; i < 40 && sl.Count < 2; i++)
-            {
-                int x = (1 + rng.Int(5)) * Sq + Sq / 2, y = (1 + rng.Int(5)) * Sq + Sq / 2;
-                var imgs = PointImages(x, y, sym);
-                if (imgs.TrueForAll(p => free(sl, p[0], p[1]) && (Math.Abs(p[0] - C / 2) > 75 || Math.Abs(p[1] - C / 2) > 75))) sl.AddRange(imgs);
-            }
-            for (int i = 0; i < 40 && tr.Count < 2; i++)
-            {
-                int x = (1 + rng.Int(5)) * Sq + Sq / 2, y = (1 + rng.Int(5)) * Sq + Sq / 2;
-                var imgs = PointImages(x, y, sym);
-                if (imgs.TrueForAll(p => free(tr, p[0], p[1]) && !sl.Exists(q => q[0] == p[0] && q[1] == p[1])))
-                    foreach (var p in imgs) tr.Add(new[] { p[0], p[1], NearWall(l, p[0], p[1]) ? 1 : 0 });
-            }
-            for (int i = 0; i < 40 && lo.Count < 1; i++)
-            {
-                int x = (1 + rng.Int(3)) * Sq + Sq / 2, y = (1 + rng.Int(3)) * Sq + Sq / 2;
-                var imgs = PointImages(x, y, sym);
-                if (imgs.Count <= 2 && imgs.TrueForAll(p => free(lo, p[0], p[1]) && !sl.Exists(q => q[0] == p[0] && q[1] == p[1]) && !tr.Exists(q => q[0] == p[0] && q[1] == p[1])))
-                    lo.AddRange(imgs);
-            }
-            l.Sleepers = sl.ToArray(); l.Traps = tr.ToArray(); l.Loot = lo.ToArray();
-        }
-
         /// The symmetry this layout's walls keep (the richest that fits), for REMIX.
         public static Sym SymOf(CellLayout l)
         {
@@ -400,7 +347,7 @@ namespace Arena
         }
 
         /// This layout with one to three of its walls changed (moved a square, grown or shrunk a square, or taken out) along with their
-        /// mirror images, keeping its spots; rolled again until the problem check is clean. Null if no try came out clean.
+        /// mirror images, keeping what's placed; rolled again until the problem check is clean. Null if no try came out clean.
         public static CellLayout Remix(CellLayout src, int seed)
         {
             var rng = new DetRandom(seed * 104729 + 3);
@@ -437,7 +384,7 @@ namespace Arena
 
         // --- Text drafts -----------------------------------------------------------------------------------------------------
         // A draft is a name line "= Name" and 12 rows of 12 squares (50 px each):
-        //   . floor   # wall   o pit   s sleeper   t trap slot   T wall trap slot   $ loot
+        //   . floor   # wall   o pit   (s, t, T, $: the retired slots, read as floor)
         //   S spike plate   W slow plate   U turret   e basic enemy (3)   c chest
         // Touching squares of the same wall, pit or plate make one box. Blank and "#!" lines between drafts are skipped.
 
@@ -504,23 +451,19 @@ namespace Arena
             var set = new List<int[]>();
             foreach (var b in Boxes(rows, 'S')) set.Add(new[] { (int)TrapKind.Spike, b[0], b[1], b[2], b[3], 0 });
             foreach (var b in Boxes(rows, 'W')) set.Add(new[] { (int)TrapKind.Slow, b[0], b[1], b[2], b[3], 0 });
-            var sl = new List<int[]>(); var tr = new List<int[]>(); var lo = new List<int[]>(); var ch = new List<int[]>(); var sp = new List<SetSpawn>();
+            var ch = new List<int[]>(); var sp = new List<SetSpawn>();
             for (int r = 0; r < Grid; r++)
                 for (int c = 0; c < Grid; c++)
                 {
                     int x = c * Sq + Sq / 2, y = r * Sq + Sq / 2;
                     switch (At(rows, c, r))
                     {
-                        case 's': sl.Add(new[] { x, y }); break;
-                        case 't': tr.Add(new[] { x, y, 0 }); break;
-                        case 'T': tr.Add(new[] { x, y, 1 }); break;
-                        case '$': lo.Add(new[] { x, y }); break;
                         case 'U': set.Add(new[] { (int)TrapKind.Turret, x, y, 0, 0, 0 }); break;
                         case 'e': sp.Add(SetSpawn.BasicAt(x, y, 3)); break;
                         case 'c': ch.Add(new[] { (int)ChestKind.Generic + 1, x, y }); break;
                     }
                 }
-            l.Sleepers = sl.ToArray(); l.Traps = tr.ToArray(); l.Loot = lo.ToArray(); l.SetTraps = set.ToArray(); l.Chests = ch.ToArray(); l.Spawns = sp.ToArray();
+            l.SetTraps = set.ToArray(); l.Chests = ch.ToArray(); l.Spawns = sp.ToArray();
             return l;
         }
     }

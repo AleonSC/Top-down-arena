@@ -20,12 +20,16 @@ static partial class Program
         var m = CellLayouts.Mirrored(CellLayouts.All[kb]);
         Check(m.Sets.Length == 1 && m.Sets[0].SetTraps[1][1] == CellLayouts.Cell - (250 + 100), "a mirrored layout mirrors its sets too");
         var turned = CellGen.Map(CellLayouts.All[kb], (x, y) => new[] { CellLayouts.Cell - y, x }, false);
-        Check(turned.Sets.Length == 1 && turned.Sets[0].Sleepers[0][0] == CellLayouts.Cell - 130 && turned.Sets[0].Sleepers[0][1] == 460, "a turned layout turns its sets too");
+        Check(turned.Sets.Length == 1 && turned.Sets[0].SetTraps[1][1] == CellLayouts.Cell - (450 + 50) && turned.Sets[0].SetTraps[1][2] == 250 && turned.Sets[0].SetTraps[1][3] == 50,
+            "a turned layout turns its sets too (Kill Box's spike plate: (x, y) to (600 - y, x), its sides swapped)");
 
-        // A line from the Cell Editor artifact (its EXPORT FILE) reads back the same: a Combat set with one more sleeper.
-        string web = "Open Plaza\t50,50,50,50;500,500,50,50\t130,130;470,470\t300,150,0;300,450,0;160,300,0;440,300,0\t470,130\t\t\t\t\t\t\t\t\t\t\tCombat/1/130,130;470,470;300,120/300,150,0;300,450,0;160,300,0;440,300,0/470,130////";
+        // An old line from the Cell Editor artifact (its EXPORT FILE, with the retired slots) reads: its walls, enemies and set, the slots read past
+        // and saved as empty fields in their old places (Docs/CleanSlate.md step 3).
+        string web = "Open Plaza\t50,50,50,50;500,500,50,50\t130,130;470,470\t300,150,0;300,450,0;160,300,0;440,300,0\t470,130\t\t\t\t\t\t\t\t\t\t\tCombat/1/130,130;470,470;300,120/300,150,0;300,450,0;160,300,0;440,300,0/470,130///Basic:300,120,3/";
         var fromWeb = CellLayoutEdits.FromLine(web.Split('\t'), 0);
-        Check(fromWeb.Sets.Length == 1 && fromWeb.Sets[0].Tag == SetTag.Combat && fromWeb.Sets[0].Sleepers.Length == 3 && fromWeb.Sleepers.Length == 2 && CellLayoutEdits.Line(fromWeb) == web, "a line the Cell Editor artifact exports reads back the same");
+        string webNow = "Open Plaza\t50,50,50,50;500,500,50,50\t\t\t\t\t\t\t\t\t\t\t\t\t\tCombat/1//////Basic:300,120,3/";
+        Check(fromWeb.Sets.Length == 1 && fromWeb.Sets[0].Tag == SetTag.Combat && fromWeb.Sets[0].Spawns.Length == 1 && fromWeb.Walls.Length == 2 && CellLayoutEdits.Line(fromWeb) == webNow
+            && CellLayoutEdits.Line(CellLayoutEdits.FromLine(webNow.Split('\t'), 0)) == webNow, "an old line the Cell Editor artifact exported reads (its slots read past) and saves with the slot fields empty (" + CellLayoutEdits.Line(fromWeb) + ")");
 
         // Picks: a plain piece takes a Plain set, a Combat piece a Combat set, a Loot piece a Loot set's chests (and a Plain set's rest).
         var saved = CellLayouts.All.Select(CellLayoutEdits.Clone).ToArray();
@@ -34,7 +38,7 @@ static partial class Program
             for (int i = 0; i < CellLayouts.All.Length; i++)
                 CellLayouts.All[i].Sets = new[]
                 {
-                    new CellSet { Tag = SetTag.Plain, Sleepers = new[] { new[] { 150, 150 } } },
+                    new CellSet { Tag = SetTag.Plain, Spawns = new[] { SetSpawn.BasicAt(150, 150, 3) } },
                     new CellSet { Tag = SetTag.Combat, SetTraps = new[] { new[] { (int)TrapKind.Slow, 100, 250, 50, 50, 0 } } },
                     new CellSet { Tag = SetTag.Loot, Chests = new[] { new[] { (int)ChestKind.Gold + 1, 150, 450 } } },
                     new CellSet { Tag = SetTag.Tier2, Weight = 0 },
@@ -49,10 +53,10 @@ static partial class Program
             Check(plain.Set == 1 && plain.LootSet == 0 && combat.Set == 2 && combat.LootSet == 0 && loot.Set == 1 && loot.LootSet == 3 && both.Set == 2 && both.LootSet == 3,
                 "a piece's modifiers pick its sets (plain " + plain.Set + ", combat " + combat.Set + ", loot " + loot.Set + "+" + loot.LootSet + ", both " + both.Set + "+" + both.LootSet + ")");
             var bothLayout = CellLayouts.LayoutOf(both);
-            Check(bothLayout.SetTraps.Length == 1 && bothLayout.Chests.Length == 1 && bothLayout.Sleepers.Length == 0, "Combat + Loot: the Combat set's traps and enemies, the Loot set's chests");
+            Check(bothLayout.SetTraps.Length == 1 && bothLayout.Chests.Length == 1 && bothLayout.Spawns.Length == 0, "Combat + Loot: the Combat set's traps and enemies, the Loot set's chests");
             // A mixed set (owner Dec 4): tagged Combat + Loot, it's the whole room for a Combat + Loot piece, and never a Combat-only or Loot-only one's.
             for (int i = 0; i < CellLayouts.All.Length; i++)
-                CellLayouts.All[i].Sets = CellLayouts.All[i].Sets.Concat(new[] { new CellSet { Tag = SetTag.Combat | SetTag.Loot, Sleepers = new[] { new[] { 450, 150 }, new[] { 150, 450 } } } }).ToArray();
+                CellLayouts.All[i].Sets = CellLayouts.All[i].Sets.Concat(new[] { new CellSet { Tag = SetTag.Combat | SetTag.Loot, Spawns = new[] { SetSpawn.BasicAt(450, 150, 3), SetSpawn.BasicAt(150, 450, 3) } } }).ToArray();
             CellLayouts.ForgetTurned();
             var mixBoth = planOf(CellSets.RoomCombat | CellSets.RoomLoot); var mixCombat = planOf(CellSets.RoomCombat); var mixLoot = planOf(CellSets.RoomLoot);
             Check(mixBoth.Set == 5 && mixBoth.LootSet == 0 && mixCombat.Set == 2 && mixLoot.Set == 1 && mixLoot.LootSet == 3,
@@ -106,8 +110,8 @@ static partial class Program
     }
 
     /// Report (run.sh 1 1 cellsets-report): what a cell holds for each room job (Docs/CellContentSets.md step 4), averaged over one-cell rooms
-    /// across the lattice: how often a hand-made set is taken, and per cell the sleeper slots, set enemies, trap slots, set traps, loot slots
-    /// and set chests. Mystery tiers without a set keep the base contents and the tier scaling in MysteryDoors.cs.
+    /// across the lattice: how often a hand-made set is taken, and per cell the set enemies, set traps and set chests. Mystery tiers without a
+    /// set keep the base contents.
     static void CellSetsReport()
     {
         var jobs = new (string name, byte tier, byte sets)[]
@@ -115,11 +119,11 @@ static partial class Program
             ("plain piece", 0, 0), ("Combat piece", 0, CellSets.RoomCombat), ("Loot piece", 0, CellSets.RoomLoot), ("Combat + Loot", 0, CellSets.RoomCombat | CellSets.RoomLoot),
             ("mystery tier I", 1, 0), ("mystery tier II", 2, 0), ("mystery tier III", 3, 0),
         };
-        Console.WriteLine("  job                cells  with set   sleepers  enemies  trapslots  settraps  loot  chests");
+        Console.WriteLine("  job                cells  with set    enemies  settraps  chests");
         foreach (var j in jobs)
         {
             int n = 0, withSet = 0;
-            double sl = 0, en = 0, tr = 0, st = 0, lo = 0, ch = 0;
+            double en = 0, st = 0, ch = 0;
             for (int cx = -10; cx < 10; cx++)
                 for (int cy = -10; cy < 10; cy++)
                 {
@@ -129,11 +133,11 @@ static partial class Program
                         n++;
                         if (plan.Set > 0 || plan.LootSet > 0) withSet++;
                         var l = CellLayouts.LayoutOf(plan);
-                        sl += l.Sleepers.Length; en += l.Spawns.Sum(x => x.Count); tr += l.Traps.Length; st += l.SetTraps.Length; lo += l.Loot.Length;
+                        en += l.Spawns.Sum(x => x.Count); st += l.SetTraps.Length;
                         ch += l.Chests.Length;
                     }
                 }
-            Console.WriteLine(string.Format("  {0,-17} {1,6} {2,8:0}%   {3,8:0.0} {4,8:0.0} {5,10:0.0} {6,9:0.0} {7,5:0.0} {8,7:0.0}", j.name, n, 100.0 * withSet / Math.Max(1, n), sl / n, en / n, tr / n, st / n, lo / n, ch / n));
+            Console.WriteLine(string.Format("  {0,-17} {1,6} {2,8:0}%   {3,8:0.0} {4,9:0.0} {5,7:0.0}", j.name, n, 100.0 * withSet / Math.Max(1, n), en / n, st / n, ch / n));
         }
         int tagged = CellLayouts.All.Count(x => x.Sets.Length > 0);
         Console.WriteLine("  " + tagged + " of " + CellLayouts.All.Length + " layouts have sets: " + string.Join(", ", CellLayouts.All.Where(x => x.Sets.Length > 0).Select(x => x.Name + " (" + string.Join("/", x.Sets.Select(t => CellSets.TagName(t.Tag))) + ")")));

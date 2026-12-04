@@ -122,7 +122,6 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | Term | Means | Code |
 |---|---|---|
 | **cell** | one 900 px square of the lattice (600 until Dec 1); its layout is drawn in a 600 frame and scaled in, with its own floor grid of 72 px squares inside a 36 px gutter (half a square: one floor tile) that its 36 px walls fill (owner Dec 2) | `Expansion.GridCell`, `CellLayouts.ToWorld` |
-| **cell variant** | another version of a cell layout (the pit variants so far) a plain Combat cell may roll | `CellPlan.Variant`, `CellVariants.cs` |
 | **pit** | a void in a cell's floor: enemies shoved in die, players lose 15% HP and land back on their last safe ground | `World.Pits`, `Pits.cs` |
 | **moving floor** | floor over a pit with a shifting wall's motion: a **platform** carries who stands on it, a **retracting floor** slides out from under you, a **crumbling floor** drops away when stepped on (Docs/MovingFloors.md) | `MovingFloor`, `FloorKind` (`Core/MovingFloors.cs`) |
 | **trapdoor** | a room trap nearly hidden in the floor: step on it and you drop into the trapdoor room | `TrapKind.Trapdoor`, `Trapdoors.cs` |
@@ -135,7 +134,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **piece chest** | the orange chest that gives every player a piece card | `ChestKind.Piece` |
 | **shop room** | the vendor room for upgrades, services and piece cards (the only place piece cards are bought, with vectors; the Builder Shop was folded in, Dec 2) | `RoomKind.Shop`, `BuilderShop.cs` |
 | **vectors** | the one currency, in every mode: shops, services, building; no cap. Never "gold" for money (gold and coins were folded in, Docs/OneCurrency.md) | `Player.Vectors` |
-| **vector pickup** | a vector drop on the floor (kills, chests, bonus loot); never "coin" | `Coin`, `Coins.cs` |
+| **vector pickup** | a vector drop on the floor (kills, chests, stashes); never "coin" | `Coin`, `Coins.cs` |
 | **Vector chest** | the cyan chest that bursts into vector pickups; it took the Gold chest in | `ChestKind.Vector` |
 | **Vectors instead** | the level-up key that skips the cards for vectors | `VectorsInsteadAmount` |
 | **Arms Dealer** | the vendor room for weapon mods and buildables (it took the Black Market's, Dec 2) | `RoomKind.Arms` |

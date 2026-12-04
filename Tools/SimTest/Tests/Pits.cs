@@ -3,74 +3,29 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// Cell variants and pits (Core/CellVariants.cs, Core/Pits.cs; Docs/CellVariants.md).
+// Pits (Core/Pits.cs): set in a cell layout (Cell Editor PIT), in the world and in play.
 static partial class Program
 {
     static void PitsTest(float dt)
     {
-        // The variants: each turned four ways keeps the middle and the door lanes clear, its pits inside the cell, its slots off them.
-        int bad = 0, kinds = 0;
-        for (int li = 0; li < CellLayouts.All.Length; li++)
-        {
-            var vs = CellLayouts.VariantsOf(li);
-            for (int vi = 1; vi <= vs.Length; vi++)
-            {
-                kinds++;
-                for (int rot = 0; rot < 4; rot++)
-                {
-                    var t = CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = li, Rot = rot, Variant = vi });
-                    string tag = "  " + vs[vi - 1].Name + " (turn " + rot + "): ";
-                    Func<float, float, float, bool> pit = (x, y, pad) => t.Pits.Any(p => CellLayouts.InPit(p, x, y, pad));
-                    Func<float, float, float, bool> wall = (x, y, pad) => t.Walls.Any(w => x > w[0] - pad && x < w[0] + w[2] + pad && y > w[1] - pad && y < w[1] + w[3] + pad);
-                    if (t.Pits.Length == 0) { bad++; Console.WriteLine(tag + "no pits"); }
-                    if (pit(300, 300, 60) || wall(300, 300, 40)) { bad++; Console.WriteLine(tag + "the chest's middle is not clear"); }
-                    foreach (var d in new[] { new[] { 300, 0 }, new[] { 300, 600 }, new[] { 0, 300 }, new[] { 600, 300 } })
-                        if (pit(d[0], d[1], 100) || wall(d[0], d[1], 50)) { bad++; Console.WriteLine(tag + "a door lane is blocked"); }
-                    foreach (var p in t.Pits)
-                        if ((p.Length == 3 ? p[0] - p[2] : p[0]) < 14 || (p.Length == 3 ? p[1] - p[2] : p[1]) < 14 || (p.Length == 3 ? p[0] + p[2] : p[0] + p[2]) > 586 || (p.Length == 3 ? p[1] + p[2] : p[1] + p[3]) > 586) { bad++; Console.WriteLine(tag + "a pit leaves its cell"); }
-                    foreach (var q in t.Sleepers) if (pit(q[0], q[1], 30) || wall(q[0], q[1], 24)) { bad++; Console.WriteLine(tag + "a sleeper slot is on a pit or wall"); }
-                    foreach (var q in t.Loot) if (pit(q[0], q[1], 20) || wall(q[0], q[1], 20)) { bad++; Console.WriteLine(tag + "a loot slot is on a pit or wall"); }
-                    foreach (var q in t.Traps) if (pit(q[0], q[1], 30)) { bad++; Console.WriteLine(tag + "a trap slot is on a pit"); }
-                    if (t.Sleepers.Length == 0 || t.Loot.Length == 0 || t.Traps.Length == 0) { bad++; Console.WriteLine(tag + "no slots"); }
-                }
-            }
-        }
-        Check(kinds == 8 && bad == 0, "eight pit variants, each turned four ways: middle and door lanes clear, pits inside the cell, slots off them (" + bad + " bad)");
-
-        // The roll: seeded from the cell, only plain Combat cells, about VariantChance of those whose layout has variants.
-        int can = 0, took = 0, shopVaried = 0, differ = 0;
-        for (int cx = -12; cx < 12; cx++)
-            for (int cy = -12; cy < 12; cy++)
-            {
-                var r = new ExpansionRoom { X = Expansion.GridX0 + cx * Expansion.GridCell, Y = Expansion.GridY0 + cy * Expansion.GridCell, W = Expansion.GridCell, H = Expansion.GridCell };
-                CellLayouts.TryPlan(CellLayouts.Plans(new List<ExpansionRoom> { r }), cx, cy, out var a);
-                CellLayouts.TryPlan(CellLayouts.Plans(new List<ExpansionRoom> { r }), cx, cy, out var b);
-                if (a.Variant != b.Variant || a.Layout != b.Layout) differ++;
-                if (CellLayouts.VariantsOf(a.Layout).Length > 0) { can++; if (a.Variant > 0) took++; }
-                var shop = r; shop.Kind = RoomKind.Shop;
-                CellLayouts.TryPlan(CellLayouts.Plans(new List<ExpansionRoom> { shop }), cx, cy, out var c);
-                if (c.Variant != 0) shopVaried++;
-            }
-        float share = can > 0 ? took / (float)can : 0f;
-        Check(differ == 0 && share > CellLayouts.VariantChance - 0.15f && share < CellLayouts.VariantChance + 0.15f, "a Combat cell rolls its variant from its place, the same every time (" + took + " of " + can + ")");
-        Check(shopVaried == 0, "a service room never takes a variant");
-
-        // The world: a pit variant's pits are the world's pits, none in the core.
-        CellLayouts.Forced = "Four Wells";
+        int before = CellLayouts.All.Length;
+        // The world: a cell's set pits are the world's pits, none in the core.
+        int wells = AddPitCell("Wells test", new[] { 100, 100, 50, 50 }, new[] { 450, 100, 50, 50 }, new[] { 100, 450, 50, 50 }, new[] { 450, 450, 50, 50 });
+        int chasm = AddPitCell("Chasm test");
         try
         {
             var rooms = new List<ExpansionRoom>(Expansion.GridCore());
             Check(Expansion.Build(rooms, Expansion.GridCoreCuts()).Pits.Length == 0, "the core has no pits");
             var mono = Expansion.PlacementsFor(rooms, PieceShape.Mono).First(); rooms.Add(mono.Rooms[0]);
+            ForceCells(mono.Rooms[0], wells);
             var w = Expansion.Build(rooms, Expansion.GridCoreCuts());
             var cell = mono.Rooms[0];
-            Check(w.Pits.Length == 4 && w.Pits.All(p => !p.Round && p.Pos.X > cell.X && p.Pos.X < cell.X1 && p.Pos.Y > cell.Y && p.Pos.Y < cell.Y1), "a Four Wells cell puts its four (square) wells in the world (" + w.Pits.Length + ")");
+            Check(w.Pits.Length == 4 && w.Pits.All(p => !p.Round && p.Pos.X > cell.X && p.Pos.X < cell.X1 && p.Pos.Y > cell.Y && p.Pos.Y < cell.Y1), "a cell with four set (square) pits puts them in the world (" + w.Pits.Length + ")");
             Check(!w.Pits.Any(p => w.Cover.Any(c => c.Pos.CloserThan(p.Pos, 1f))), "pits are not walls (shots fly over)");
         }
-        finally { CellLayouts.Forced = null; }
+        finally { CellLayouts.ClearForced(); }
 
         // In play: an enemy shoved in dies (the kill to the shover), one walking never goes in, a player falls, climbs out and loses 15%.
-        CellLayouts.Forced = "The Chasm";
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
@@ -88,12 +43,13 @@ static partial class Program
             var me = g.Players[1];
             me.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono);
             var spot = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
+            ForceCells(spot.Rooms[0], chasm);
             g.PlayPieceCard(0, spot.Orient, spot.X, spot.Y);
             Run(s, dt, 1f, () => g.Expanded.Count == 3 && cg.Expanded.Count == 3, calm);
             for (int i = 0; i < g.Expanded.Count; i++) { var r = g.Expanded[i]; r.Unseen = false; g.Expanded[i] = r; }
             Run(s, dt, 0.3f, null, calm);
             var pits = g.ActivePits;
-            Check(pits.Length == 2 && cg.ActivePits.Length == 2, "the built Chasm cell has its two pits on both machines (" + pits.Length + ", " + cg.ActivePits.Length + ")");
+            Check(pits.Length == 2 && cg.ActivePits.Length == 2, "the built cell has its two set pits on both machines (" + pits.Length + ", " + cg.ActivePits.Length + ")");
             if (pits.Length == 2)
             {
                 var pit = pits[0];
@@ -149,7 +105,10 @@ static partial class Program
         }
         finally
         {
-            CellLayouts.Forced = null;
+            CellLayouts.ClearForced();
+            while (CellLayouts.All.Length > before)
+                CellLayouts.Remove(CellLayouts.All.Length - 1);
+            CellLayouts.ForgetTurned();
             host.Leave(""); client.Leave("");
         }
     }

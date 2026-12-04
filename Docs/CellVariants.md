@@ -1,6 +1,6 @@
 # Cell variants and pits
 
-Status: **all four steps built** (protocol 456, Nov 21, 2026; decided with the owner the same day). Variant chance 40% for a first look. Mockup: `Docs/Mockups/cell-pits.html`
+Status: **retired** (clean slate step 3, Dec 4, 2026, Docs/CleanSlate.md: the pit variants and their roll are gone; pits stay, placed with the Cell Editor's PIT tool). Was: all four steps built (protocol 456, Nov 21, 2026). Variant chance 40% for a first look. Mockup: `Docs/Mockups/cell-pits.html`
 (approximate HTML, not the real draw code). Builds on `CellLayouts.cs` (the 18 cell layouts) and Docs/GridPieces.md.
 
 ## Decisions

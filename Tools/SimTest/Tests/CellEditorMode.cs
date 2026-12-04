@@ -17,14 +17,14 @@ static partial class Program
         for (int f = 0; f < 60 * 3; f++) { Step(host, dt); Step(client, dt); }
 
         var plan = CellShowcase.Plan();
-        int layouts = CellLayouts.All.Length, variants = 0, sets = 0;
-        for (int i = 0; i < CellLayouts.All.Length; i++) { variants += CellLayouts.VariantsOf(i).Length; sets += CellLayouts.All[i].Sets.Length; }
+        int layouts = CellLayouts.All.Length, sets = 0;
+        for (int i = 0; i < CellLayouts.All.Length; i++) sets += CellLayouts.All[i].Sets.Length;
         int shapes = Enum.GetValues(typeof(PieceShape)).Length;
         Check(g.Running && c.Running && g.CellEdOn && c.CellEdOn && g.Mode == GameMode.CellEditor && g.ExpandingOn && g.RoomsOn,
             "the Cell Editor mode starts on every machine as a Grid run with its walls up (" + g.Mode + ", rooms " + g.RoomsOn + ")");
-        Check(plan.Count == layouts + variants + sets + shapes + RoomDesigns.All.Sum(d => d.Sets ? d.SetList.Count : 1)
+        Check(plan.Count == layouts + sets + shapes + RoomDesigns.All.Sum(d => d.Sets ? d.SetList.Count : 1)
             && plan.Count(e => e.Group == CellShowcase.Group.Shapes) == shapes,
-            "the map holds every layout, variant, content set and piece shape (" + plan.Count + " rooms)");
+            "the map holds every layout, content set and piece shape (" + plan.Count + " rooms)");
 
         // apart: no two rooms' boxes touch or overlap (an empty cell between), and none touches the core
         bool apart = true;
@@ -62,7 +62,7 @@ static partial class Program
             var here = g.DevRoomHere();
             bool ok = here.Kind == Game.DevRoomKind.Cell && here.HasPiece && Expansion.PieceShapeCells(here.Shape) == e.Cells.Length;
             if (e.Plans[0].HasValue)
-                ok &= here.Plan.Layout == e.Plans[0].Value.Layout && here.Plan.Variant == e.Plans[0].Value.Variant && here.Plan.Set == e.Plans[0].Value.Set;
+                ok &= here.Plan.Layout == e.Plans[0].Value.Layout && here.Plan.Set == e.Plans[0].Value.Set;
             if (e.Group == CellShowcase.Group.Shapes)
                 ok &= here.Shape == (PieceShape)plan.Where(q => q.Group == CellShowcase.Group.Shapes).ToList().IndexOf(e);
             all &= ok;

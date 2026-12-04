@@ -3,7 +3,7 @@ using System.IO;
 
 namespace Arena
 {
-    /// Pits (Docs/CellVariants.md): voids in a grid cell's floor, from its pit variant (CellVariants.cs; `World.Pits`). Not walls:
+    /// Pits (Docs/CellVariants.md): voids in a grid cell's floor, placed with the Cell Editor's PIT (`CellLayout.Pits`, `CellLayouts.AddPits`; `World.Pits`). Not walls:
     /// shots fly over them. A body falls once its middle is over the void.
     /// - An enemy (host): dies at once, the kill going to whoever hit it last; it is put on the rim first, so its coins land there.
     ///   Bosses, mini-bosses and spawn portals hover. Walking never takes an enemy in (`KeepEnemyOffPits`, and steering routes
