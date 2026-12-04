@@ -731,6 +731,11 @@ static partial class Shot {
           new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 }, new[] { CoreLayouts.Chest, 1750, 350, (int)ChestKind.Relic + 1 },
           new[] { CoreLayouts.Shifter, 1150, 900, 200, 50, 0, 900, 1100, 1, 0, 0, 0, 90 }, new[] { CoreLayouts.Shifter, 1900, 600, 50, 200, 0, 800, 1200, 1, 500, 2, 150, 0 },
         };
+        if (Environment.GetEnvironmentVariable("COREENEMY") != null)  // (enemy pieces: a faction role and an ASLEEP kind with its radius, COREENEMY=<radius in design px>)
+        {
+          list.Add(CoreLayouts.EnemyPiece(SetSpawn.RoleAt(FactionRole.Guard, 300, 200, 3)));
+          list.Add(CoreLayouts.EnemyPiece(new SetSpawn(EnemyType.Brute, 1900, 950, 2).WithWake(2 * int.Parse(Environment.GetEnvironmentVariable("COREENEMY")))));
+        }
         work[ki] = list.ToArray();
         typeof(ArenaApp).GetField("coreShiftSel", f2).SetValue(app, list.Count - 1);  // (the up-down slider's panel, under the SHIFT tool)
       }

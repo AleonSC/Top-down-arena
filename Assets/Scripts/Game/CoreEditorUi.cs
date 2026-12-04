@@ -11,20 +11,22 @@ namespace Arena
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
-        enum CoreTool { Wall, Pillar, Crate, Heavy, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Floor, Erase }
+        enum CoreTool { Wall, Pillar, Crate, Heavy, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Floor, Enemy, Erase }
 
-        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "CHEST", "PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "FLOOR", "ERASE" };
+        static readonly string[] CoreToolNames = { "WALL", "PILLAR", "CRATE", "HEAVY", "CHEST", "PIT", "SPIKES", "SLOW", "TURRET", "LASER", "SHIFT WALL", "FLOOR", "ENEMY", "ERASE" };
 
         /// The LASER tool's motions on the core (as the Cell Editor's `CedLaserMoves`, a sweep's reach in the core's units: 100 a square).
         static readonly int[][] CoreLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
         static readonly string[] CoreLaserMoveNames = { "STILL", "SWEEP +1", "SWEEP +2", "SWEEP -1", "SWEEP -2", "SPIN CW", "SPIN CCW" };
 
         int coreChestKind, coreLaserMove, corePhase;  // the CHEST tool's kind (CedChestKinds), the LASER's motion, SPIKES / LASER beat (A 0, B 1)
-        int[] coreOrigPiece;  // the piece being dragged as it was when grabbed
+        int[] coreOrigPiece;
+        /// The core's units per Cell Editor design px (a square is 100 here, 50 there): an ASLEEP radius set in design px.
+        const int CoreWakeK = CoreLayouts.Sq / 50;  // the piece being dragged as it was when grabbed
 
         /// Tools that place a thing on a square's middle with a click (the rest are dragged out).
         static bool CoreClickTool(CoreTool t) => t == CoreTool.Pillar || t == CoreTool.Crate || t == CoreTool.Heavy
-            || t == CoreTool.Chest || t == CoreTool.Turret;
+            || t == CoreTool.Chest || t == CoreTool.Turret || t == CoreTool.Enemy;
 
         /// A big flat piece (a wall, pit, spike plate or slow field): picked after the small things over it, grabbed only by its own tool.
         static bool CoreArea(int[] p) => p[0] == CoreLayouts.Wall || p[0] == CoreLayouts.Pit || p[0] == CoreLayouts.Shifter || p[0] == CoreLayouts.Floor
@@ -281,6 +283,7 @@ namespace Arena
                 case CoreTool.Heavy: return new[] { CoreLayouts.Heavy, sx, sy };
                 case CoreTool.Chest: return new[] { CoreLayouts.Chest, sx, sy, (int)CedChestKinds[coreChestKind] + 1 };
                 case CoreTool.Turret: return new[] { CoreLayouts.Trap, (int)TrapKind.Turret, sx, sy, 0, 0, 0 };
+                case CoreTool.Enemy: return CoreLayouts.EnemyPiece(CedSpawnOf(sx, sy).WithWake(cedEnemyWake * CoreWakeK));  // (the Cell Editor's ENEMY settings)
             }
             return null;
         }
@@ -487,6 +490,19 @@ namespace Arena
                     Ui.Label(tc.Next(30f), CoreShiftPicked() ? "Its motion panel is under the plan; its kind key is by its name." : "Drag out a floor over a pit; click one to give it SLIDE, SPIN or MORPH.", 9, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
                     break;
                 }
+                case CoreTool.Enemy:  // (shares the Cell Editor's ENEMY settings; a click on a placed one with ENEMY picks its settings up)
+                {
+                    int n = CedEnemyKinds;
+                    var shown = CedSpawnOf(0, 0);
+                    cedEnemy = ((cedEnemy + CedStepRow(tc.Next(22f), "KIND", CedSpawnKind(shown), CedSpawnColor(shown))) % n + n) % n;
+                    cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(tc.Next(22f), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
+                    int dw = CedStepRow(tc.Next(22f), "ASLEEP", CedWakeName(cedEnemyWake), cedEnemyWake > 0 ? CrtStyle.Gold : CrtStyle.Ink);
+                    cedEnemyWake = Mathf.Clamp(cedEnemyWake + CedWakeStep * dw, 0, CedWakeMax);
+                    if (dw != 0 || coreEnemySel >= 0)
+                        CoreApplyEnemy();
+                    Ui.Label(tc.Next(30f), cedEnemyWake > 0 ? "They sleep until a player enters the ring or one is hit." : "Asleep until the core is seen: they wake at once.", 9, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
+                    break;
+                }
                 case CoreTool.Shift:
                     Ui.Label(tc.Next(30f), CoreShiftPicked() ? "Its motion panel is under the plan: SLIDE, SPIN, MORPH and the beat." : "Drag out a shifting wall; click one to give it SLIDE, SPIN or MORPH (its panel shows under the plan).", 9, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
                     break;
@@ -510,10 +526,31 @@ namespace Arena
             }
         }
 
+        int coreEnemySel = -1;
+        Rect coreDrawArea;  // the canvas's frame (an enemy's ring stays inside it)  // the enemy piece last clicked with ENEMY (its rows edit it), or -1
+
+        /// The ENEMY rows' settings onto the enemy piece last clicked (KIND, COUNT, ASLEEP), its spot kept.
+        void CoreApplyEnemy()
+        {
+            var pieces = CorePieces();
+            if (coreEnemySel < 0 || coreEnemySel >= pieces.Length || !CoreLayouts.EnemyOf(pieces[coreEnemySel], out var s))
+            {
+                coreEnemySel = -1;
+                return;
+            }
+            var np = CoreLayouts.EnemyPiece(CedSpawnOf(s.X, s.Y).WithWake(cedEnemyWake * CoreWakeK));
+            if (string.Join(",", np) == string.Join(",", pieces[coreEnemySel]))
+                return;
+            CorePush();
+            var l = (int[][])pieces.Clone();
+            l[coreEnemySel] = np;
+            CoreSetPieces(l);
+        }
+
         /// "12 walls · 4 crates · 3 traps ...": what the plan holds.
         static string CoreCounts(int[][] pieces)
         {
-            int[] n = new int[12];
+            int[] n = new int[13];
             foreach (var p in pieces)
                 if (p[0] >= 0 && p[0] < n.Length)
                     n[p[0]]++;
@@ -521,7 +558,7 @@ namespace Arena
             Action<int, string> add = (c, w) => { if (c > 0) parts.Add(c + " " + w); };
             add(n[CoreLayouts.Wall], "walls"); add(n[CoreLayouts.Pillar], "pillars"); add(n[CoreLayouts.Crate] + n[CoreLayouts.Heavy], "crates");
             add(n[CoreLayouts.Trap], "traps"); add(n[CoreLayouts.Pit] + n[CoreLayouts.RoundPit], "pits");
-            add(n[CoreLayouts.Chest], "chests"); add(n[CoreLayouts.Shifter], "shifting walls"); add(n[CoreLayouts.Floor], "moving floors");
+            add(n[CoreLayouts.Chest], "chests"); add(n[CoreLayouts.Shifter], "shifting walls"); add(n[CoreLayouts.Floor], "moving floors"); add(n[CoreLayouts.Enemy], "enemy spots");
             return parts.Count == 0 ? "empty" : string.Join(" · ", parts.ToArray());
         }
 
@@ -534,6 +571,7 @@ namespace Arena
             Action<Func<float, float, float, float, Rect>, Func<float, float, float, Rect>> under)
         {
             Func<float, float, float, float, Rect> At = (x, y, w, h) => new Rect(cv.x + (x - area.x) * k, cv.y + (y - area.y) * k, w * k, h * k);
+            coreDrawArea = area;
             Ui.Fill(cv, CrtStyle.PanelShade.WithAlpha(1f));
             for (int g = (int)area.x + CoreLayouts.Sq; g < area.xMax; g += CoreLayouts.Sq)
                 Ui.Fill(At(g, area.y, 1f / k, area.height), CrtStyle.Ink.WithAlpha(gridAlpha(g, true)));
@@ -589,6 +627,7 @@ namespace Arena
                     if (hit >= 0)
                     {
                         CorePush();
+                        coreEnemySel = -1;
                         var l = new List<int[]>(pieces);
                         l.RemoveAt(hit);
                         CoreSetPieces(l.ToArray());
@@ -602,6 +641,14 @@ namespace Arena
                         coreMoveIdx = hit;
                         if (pieces[hit][0] == CoreLayouts.Shifter || pieces[hit][0] == CoreLayouts.Floor)
                             coreShiftSel = hit;  // (the SHIFT WALL or FLOOR tool's panel edits it)
+                        coreEnemySel = -1;
+                        if (coreTool == CoreTool.Enemy && CoreLayouts.EnemyOf(pieces[hit], out var es))
+                        {
+                            coreEnemySel = hit;  // (the ENEMY tool's rows show and edit it)
+                            cedEnemy = CedEnemyIndexOf(es);
+                            cedEnemyCount = es.Count;
+                            cedEnemyWake = es.Wake / CoreWakeK;
+                        }
                         coreGrab = new Vector2(sx, sy);
                         coreOrigPiece = (int[])pieces[hit].Clone();
                     }
@@ -613,6 +660,7 @@ namespace Arena
                     else
                     {
                         CorePush();
+                        coreEnemySel = -1;
                         var l = new List<int[]>(pieces) { CoreClicked((int)sx, (int)sy) };
                         CoreSetPieces(l.ToArray());
                     }
@@ -705,6 +753,12 @@ namespace Arena
                         Ui.Fill(new Rect(cr.x, cr.y + cr.height * 0.38f, cr.width, 2f), c.WithAlpha(strength));
                         Ui.Label(new Rect(cr.center.x - 50f, cr.yMax, 100f, 12f), CedChestName(p[3]), 8, c.WithAlpha(strength), TextAnchor.UpperCenter, true);
                     }
+                    return;
+                case CoreLayouts.Enemy:
+                    if (CoreLayouts.EnemyOf(p, out var es))  // (as the Cell Editor draws a spot, in design px: the core's squares are twice theirs)
+                        CedDrawSpawn((sx, sy, sr) => at((sx - sr) * CoreWakeK, (sy - sr) * CoreWakeK, sr * 2f * CoreWakeK, sr * 2f * CoreWakeK), es.At(es.X / CoreWakeK, es.Y / CoreWakeK).WithWake(es.Wake / CoreWakeK),
+                            coreTool == CoreTool.Enemy && coreEnemySel >= 0 && coreEnemySel < CorePieces().Length && CorePieces()[coreEnemySel] == p, strength,
+                            new Rect(coreDrawArea.x / CoreWakeK, coreDrawArea.y / CoreWakeK, coreDrawArea.width / CoreWakeK, coreDrawArea.height / CoreWakeK), 2.5f);  // (bigger ring dots: the core is drawn small)
                     return;
                 case CoreLayouts.Pit:
                     CedDrawPit(at, new[] { p[1], p[2], p[3], p[4] }, strength);

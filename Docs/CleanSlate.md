@@ -70,3 +70,8 @@ chest. The owner then builds every cell, room, hub, core and arena again.
   canvas). An asleep spot's enemies ignore the room being seen; they wake, the whole spot together, when one is hit (owner Dec 4, `WakeHit`) or a player who is up
   stands within the radius (`SetSpawn.Wake` → `Enemy.WakeReach`/`WakeGroup`, host only, `TickDormant`). Saved as `Name:x,y,count,wake`
   (a plain spot keeps three numbers), folded as `S(..., wake)`. Suite `roomfog` (AsleepSpawns.cs). No wire change.
+- **Core and arena enemies** (owner Dec 4): the Grid Core and Boss Arenas tabs have an **ENEMY** tool with the Cell Editor's KIND / COUNT /
+  ASLEEP rows (a click on a placed one with ENEMY picks it up and its rows edit it). Piece `{12, x, y, who, count, wake}` (`CoreLayouts.Enemy`):
+  who is a faction role, or `EnemyCode0` + a stable code of the enemy's name (new ids don't move it); wake an ASLEEP radius in the plan's
+  units (twice the Cell Editor's px). They are planted asleep as the plan's crates go down (`Game.PlantPlanEnemies`, every boss cycle like the
+  old sleepers); OFF wakes them once the core is seen (at once), ASLEEP as a cell's. Suite `corelayouts`. No wire change.

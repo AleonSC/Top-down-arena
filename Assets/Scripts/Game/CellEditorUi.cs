@@ -636,15 +636,15 @@ namespace Arena
         }
 
         /// A set enemy spot on the canvas: a disc in the enemy's colour with how many, its name under it.
-        static void CedDrawSpawn(Func<float, float, float, Rect> Spot, SetSpawn s, bool picked, float a, int fw, int fh)
+        static void CedDrawSpawn(Func<float, float, float, Rect> Spot, SetSpawn s, bool picked, float a, Rect frame, float ringDot = 1f)
         {
             var c = CedSpawnColor(s);
             if (s.Wake > 0)  // (asleep: its wake radius, a dotted gold ring, kept inside the frame)
-                for (float ang = 0f; ang < Mathf.PI * 2f; ang += 9f / s.Wake)
+                for (float ang = 0f; ang < Mathf.PI * 2f; ang += 9f * ringDot / s.Wake)
                 {
                     float x = s.X + Mathf.Cos(ang) * s.Wake, y = s.Y + Mathf.Sin(ang) * s.Wake;
-                    if (x >= 0f && y >= 0f && x <= fw && y <= fh)
-                        Ui.Dot(Spot(x, y, picked ? 2.2f : 1.7f), CrtStyle.Gold.WithAlpha((picked ? 0.8f : 0.45f) * a));
+                    if (frame.Contains(new Vector2(x, y)))
+                        Ui.Dot(Spot(x, y, (picked ? 2.2f : 1.7f) * ringDot), CrtStyle.Gold.WithAlpha((picked ? 0.8f : 0.45f) * a));
                 }
             Ui.Dot(Spot(s.X, s.Y, 15f), new Color(0.05f, 0.06f, 0.1f, 0.9f * a));
             Ui.Dot(Spot(s.X, s.Y, 15f), c.WithAlpha(a), true);
@@ -748,7 +748,7 @@ namespace Arena
                     CedDrawChest(At, l.Chests[i], cedSelKind == CedThing.Chest && cedSelIdx == i, 1f);
             if (showEnemies)
                 for (int i = 0; i < l.Spawns.Length; i++)
-                    CedDrawSpawn(Spot, l.Spawns[i], cedSelKind == CedThing.Spawn && cedSelIdx == i, 1f, W, H);
+                    CedDrawSpawn(Spot, l.Spawns[i], cedSelKind == CedThing.Spawn && cedSelIdx == i, 1f, new Rect(0f, 0f, W, H));
 
             // the selection: a wall with its corner handles, anything else outlined in gold
             if (CedSelWall >= 0)
@@ -1123,7 +1123,7 @@ namespace Arena
                 if (cedTool == CellTool.Chest)
                     CedDrawChest(At, new[] { (int)CedChestKinds[cedChestKind] + 1, sx, sy }, false, 0.4f);
                 else if (cedTool == CellTool.Enemy)
-                    CedDrawSpawn(Spot, CedSpawnOf(sx, sy), false, 0.4f, CedFW, CedFH);
+                    CedDrawSpawn(Spot, CedSpawnOf(sx, sy), false, 0.4f, new Rect(0f, 0f, CedFW, CedFH));
                 else if (cedTool == CellTool.Pit)
                 {
                     var sq = CedSquareOf(lx, ly);

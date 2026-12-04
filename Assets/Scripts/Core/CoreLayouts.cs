@@ -18,7 +18,8 @@ namespace Arena
         /// {1, x, y, r} pillar, {2, x, y} crate, {3, x, y} heavy crate; and since Dec 3 the Cell Editor's other things (`CoreLayouts.Chest` ...;
         /// 4 and 5, the sleeper and loot spots, are retired: `Kept`): {6, x, y, chest} chest (a `ChestKind` + 1), {7, x, y, w, h} pit, {8, x, y, r} round pit,
         /// {9, trap...} a set trap laid out as a `CellLayout.SetTraps` row (kind, x, y, w, h, phase[, motion, amount]) in the core's frame;
-        /// {10, row...} a shifting wall (`CoreLayouts.Shifter`, ShiftingWalls.cs); {11, row...} a moving floor (`CoreLayouts.Floor`, MovingFloors.cs).
+        /// {10, row...} a shifting wall (`CoreLayouts.Shifter`, ShiftingWalls.cs); {11, row...} a moving floor (`CoreLayouts.Floor`, MovingFloors.cs);
+        /// {12, x, y, who, count, wake} enemies (`CoreLayouts.Enemy`: who a faction role or an enemy's name code, wake an ASLEEP radius in frame units).
         public int[][] Pieces;
     }
 
@@ -69,6 +70,50 @@ namespace Arena
         /// {11, moving floor row...}: a moving floor over a pit (Docs/MovingFloors.md), the piece after its kind laid out as a
         /// `CellLayout.Floors` row (floor kind, then a shifting wall's row) in the frame.
         public const int Floor = 11;
+
+        /// {12, x, y, who, count, wake}: enemies, as the Cell Editor's ENEMY (owner Dec 4): `count` of `who` (below `EnemyCode0` a
+        /// `FactionRole`, the current faction's enemy of it; else `EnemyCode0` + a stable code of an `EnemyType`'s name, so new ids don't
+        /// move it), asleep; `wake` > 0: an ASLEEP radius in the frame's units (`SetSpawn.Wake`), else it wakes as soon as it's seen.
+        public const int Enemy = 12, EnemyCode0 = 1000;
+
+        /// An enemy piece for a set spawn (its spot, count and wake radius already in the frame's units).
+        public static int[] EnemyPiece(SetSpawn s) => new[] { Enemy, s.X, s.Y, s.Basic ? (int)s.Role : EnemyCode0 + NameCode(s.Type.ToString()), s.Count, s.Wake };
+
+        /// An enemy piece as a set spawn (its X, Y and Wake in the frame's units), or false for a short piece or an unknown enemy.
+        public static bool EnemyOf(int[] p, out SetSpawn s)
+        {
+            s = default(SetSpawn);
+            if (p.Length < 6 || p[0] != Enemy)
+                return false;
+            if (p[3] < EnemyCode0)
+            {
+                if (p[3] < 0 || p[3] >= FactionRoles.Count)
+                    return false;
+                s = SetSpawn.RoleAt((FactionRole)p[3], p[1], p[2], Math.Max(1, p[4])).WithWake(p[5]);
+                return true;
+            }
+            if (byCode == null)
+            {
+                var d = new Dictionary<int, EnemyType>();
+                foreach (EnemyType t in Enum.GetValues(typeof(EnemyType)))
+                    d[NameCode(t.ToString())] = t;
+                byCode = d;
+            }
+            if (!byCode.TryGetValue(p[3] - EnemyCode0, out var type))
+                return false;
+            s = new SetSpawn(type, p[1], p[2], Math.Max(1, p[4])).WithWake(p[5]);
+            return true;
+        }
+        static Dictionary<int, EnemyType> byCode;
+
+        /// A stable code for an enemy's name (FNV-1a, 28 bits): the same on every build whatever the id order.
+        static int NameCode(string name)
+        {
+            uint h = 2166136261;
+            foreach (char c in name)
+                h = (h ^ c) * 16777619;
+            return (int)(h & 0x0FFFFFFF);
+        }
 
         /// A moving floor piece's row (the piece without its kind).
         public static int[] FloorRow(int[] p) => TrapRow(p);
@@ -310,8 +355,8 @@ namespace Arena
 
         long coreChestKey;  // host: the run, map and plan whose core chests are down (they come once a map)
 
-        /// Host, as the core plan's crates go down (each boss cycle's first break; LayoutRules.cs PlaceLayoutCrates): (once a map) its chests
-        /// stand where they were put. (Its sleeper and loot spots are retired, Docs/CleanSlate.md.)
+        /// Host, as the core plan's crates go down (each boss cycle's first break; LayoutRules.cs PlaceLayoutCrates): its enemy pieces sleep
+        /// where they were put, and (once a map) its chests stand where they were put. (Its sleeper and loot spots are retired, Docs/CleanSlate.md.)
         void PlaceCoreExtras(CoreLayoutId core)
         {
             if (!IsHost || !ExpandingOn)
@@ -319,10 +364,13 @@ namespace Arena
             PlacePlanExtras(CoreLayouts.Expanded(core), CoreLayouts.ToWorld, (int)core, "the core", unchecked(expandSeed * 977L + MapNumber * 31L + (long)core));
         }
 
-        /// Host: a plan's chests (the core's, a boss arena's: BossArenaGame.cs), once per `chestKey` (chest nodes: only in the Expanding arena,
-        /// ExpansionGame.cs).
+        /// Host: a plan's enemies (asleep, `PlantPlanEnemies`) and its chests (the core's, a boss arena's: BossArenaGame.cs), the chests once
+        /// per `chestKey` (chest nodes: only in the Expanding arena, ExpansionGame.cs).
         void PlacePlanExtras(IEnumerable<int[]> pieces, Func<float, float, V2> at, int salt, string where, long chestKey)
         {
+            if (!IsHost || !ExpandingOn)
+                return;
+            PlantPlanEnemies(pieces, at, salt, where);
             if (!ExpandingOn || coreChestKey == chestKey)
                 return;
             coreChestKey = chestKey;
