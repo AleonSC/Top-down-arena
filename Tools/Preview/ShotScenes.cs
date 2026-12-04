@@ -3531,8 +3531,7 @@ static partial class Shot {
         }
         else Console.Error.WriteLine("PITCELL: no one-cell spot rolls " + pitCell);
       }
-      if (Environment.GetEnvironmentVariable("FLOORCELL") != null && xg.ExpansionWorld.Pits.Length >= 2) { xg.RoomsUp = true;  // FLOORCELL=1: The Chasm with moving floors (MovingFloorLook.cs): pit 1 a sliding platform (its GHOST up) and a shaking crumbling floor, pit 2 a retracting floor and a crumbled one (gone); FLOORLOOK=<0-2> the look; FLOORAT=<s> the trap clock (1.2: the GHOST up)
-        if (Environment.GetEnvironmentVariable("FLOORLOOK") != null) ArenaApp.FloorLook = int.Parse(Environment.GetEnvironmentVariable("FLOORLOOK"));
+      if (Environment.GetEnvironmentVariable("FLOORCELL") != null && xg.ExpansionWorld.Pits.Length >= 2) { xg.RoomsUp = true;  // FLOORCELL=1: The Chasm with moving floors (MovingFloorLook.cs): pit 1 a sliding platform (its GHOST up) and a shaking crumbling floor, pit 2 a retracting floor and a crumbled one (gone); FLOORAT=<s> the trap clock (1.2: the GHOST up)
         var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         string fat = Environment.GetEnvironmentVariable("FLOORAT"); float fclock = fat != null ? float.Parse(fat, System.Globalization.CultureInfo.InvariantCulture) : 1.2f;
         typeof(Game).GetField("hostClock", bf).SetValue(xg, fclock);
