@@ -147,14 +147,25 @@ namespace Arena
             return n;
         }
 
-        /// A spot at least 250 px from every living player (best of a few tries).
+        /// A point given in the hub's box (0..Width x 0..Height), scaled into the boss's box (BossLo..BossHi); the same point when
+        /// no arena is up.
+        public V2 InBossBox(V2 hub)
+        {
+            V2 lo = BossLo, hi = BossHi;
+            if (lo.X == 0f && lo.Y == 0f && hi.X == Width && hi.Y == Height)
+                return hub;  // (the hub's own box: exactly the point, no rounding)
+            return new V2(lo.X + hub.X * (hi.X - lo.X) / Width, lo.Y + hub.Y * (hi.Y - lo.Y) / Height);
+        }
+
+        /// A spot at least 250 px from every living player (best of a few tries), in the boss's box (BossLo..BossHi).
         V2 FarFromPlayers(float radius)
         {
+            V2 lo = BossLo, hi = BossHi;
             V2 best = ArenaMid;
             float bestDist = -1f;
             for (int t = 0; t < 12; t++)
             {
-                var pos = new V2(Rand(radius + 60f, Width - radius - 60f), Rand(radius + 60f, Height - radius - 60f));
+                var pos = new V2(Rand(lo.X + radius + 60f, hi.X - radius - 60f), Rand(lo.Y + radius + 60f, hi.Y - radius - 60f));
                 float d = float.MaxValue;
                 foreach (var p in Players.Values)
                     if (!p.Downed)

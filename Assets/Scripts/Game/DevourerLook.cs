@@ -55,7 +55,8 @@ namespace Arena
             if (s.Stage >= DevourStage.Ravenous && s.TransT <= 0f)
             {
                 float a = 0.1f + 0.03f * Mathf.Sin(t * 2f);
-                FillRect(0f, 0f, Game.Width, Game.Height, new Rgba(0.35f, 0.02f, 0.08f, a));
+                V2 lo = game.BossLo, hi = game.BossHi;  // over the arena's box (the hub's when none is up)
+                FillRect(lo.X, lo.Y, hi.X - lo.X, hi.Y - lo.Y, new Rgba(0.35f, 0.02f, 0.08f, a));
             }
             if (s.TransT > 0f)
                 return;

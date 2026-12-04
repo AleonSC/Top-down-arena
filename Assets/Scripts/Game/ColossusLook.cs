@@ -119,6 +119,7 @@ namespace Arena
         /// sandstone (molten from Molten Core), with a few small openings. Before it moves, a pulse at its feet.
         void DrawColOrbRing(StompRing r, float t, bool hot)
         {
+            V2 lo = game.BossLo, hi = game.BossHi;  // (orbs well past the arena's box are not drawn)
             Rgba body = hot ? new Rgba(1f, 0.5f, 0.22f) : new Rgba(0.93f, 0.74f, 0.45f), rim = hot ? new Rgba(1f, 0.85f, 0.45f) : new Rgba(1f, 0.92f, 0.7f);
             if (r.Warn > 0f)
             {
@@ -133,7 +134,7 @@ namespace Arena
                 if (Game.RingOpenAt(r, a))
                     continue;
                 V2 at = Game.RingOrbAt(r, i);
-                if (at.X < -20f || at.Y < -20f || at.X > Game.Width + 20f || at.Y > Game.Height + 20f)
+                if (at.X < lo.X - 20f || at.Y < lo.Y - 20f || at.X > hi.X + 20f || at.Y > hi.Y + 20f)
                     continue;
                 Circle(at, or * 1.9f, body.WithAlpha(0.16f), 10);
                 Circle(at, or, body, 12);
@@ -146,6 +147,7 @@ namespace Arena
         /// its gaps glow green. Before it moves, a pulse at its feet shows where the gaps will be.
         void DrawStompRing(StompRing r, float t)
         {
+            V2 lo = game.BossLo, hi = game.BossHi;  // (blocks well past the arena's box are not drawn)
             if (r.Warn > 0f)
             {
                 float blink = 0.5f + 0.5f * Mathf.Sin(t * 22f);
@@ -166,7 +168,7 @@ namespace Arena
                 {
                     float a = off + MathX.Tau * i / n;
                     V2 at = r.Center + V2.FromAngle(a) * rad;
-                    if (at.X < -20f || at.Y < -20f || at.X > Game.Width + 20f || at.Y > Game.Height + 20f)
+                    if (at.X < lo.X - 20f || at.Y < lo.Y - 20f || at.X > hi.X + 20f || at.Y > hi.Y + 20f)
                         continue;
                     if (Game.InRingGap(r, at, -Game.GateBulletR))
                         continue;

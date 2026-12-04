@@ -8,6 +8,7 @@ using Arena;
 // [CORETOOL=<n>] shot.sh x celled.
 // In game: BOSSARENA=<0-10> [ARENADEMO=1] shot.sh x hud: that arena up round you (its crates down), the camera following you in it;
 // ARENAAT=x,y puts you there (default: the hub's middle), ZOOM=<z> to see more.
+// ARENABOSS=<phase>: the arena's boss in that phase (ArenaBossScene: Warden 2 riot doors, Queen 1 honeycomb, Eclipse 2 Umbra).
 static partial class Shot {
   const BindingFlags ArenaFlags = BindingFlags.NonPublic | BindingFlags.Instance;
 
@@ -66,5 +67,33 @@ static partial class Shot {
     typeof(ArenaApp).GetField("camZoom", ArenaFlags).SetValue(app, z);
     typeof(ArenaApp).GetField("camFollow", ArenaFlags).SetValue(app, true);
     typeof(ArenaApp).GetField("camFocus", ArenaFlags).SetValue(app, focus);
+    ArenaBossScene(gm, index);
+  }
+
+  /// ARENABOSS=<phase>: the arena's own boss in that phase (its number in the boss's stage list), for the looks that cover the arena's box:
+  /// the Warden's riot (2: the doors open on its walls, rioters coming in), the Hive Queen's Honeycomb (1: the wax floor, cells marked),
+  /// the Eclipse's Umbra (2: the dark and its sunspots).
+  static void ArenaBossScene(Game gm, int index) {
+    var ph = Environment.GetEnvironmentVariable("ARENABOSS");
+    if (ph == null) return;
+    var type = BossArenas.All[index].Boss;
+    gm.Enemies.Clear(); gm.Bullets.Clear(); gm.Bot = false;
+    var spawn = typeof(Game).GetMethod("SpawnEnemyAt", ArenaFlags);
+    var boss = (Enemy)spawn.Invoke(gm, new object[] { type, new V2(Game.Width / 2f, 330f), 0f, 0, false });
+    string name = type == EnemyType.HiveQueen ? "Queen" : type.ToString();
+    var enter = typeof(Game).GetMethod("Enter" + name + "Stage", ArenaFlags);
+    if (enter != null) {
+      if (type == EnemyType.Warden) boss.Warden = new WardenState();
+      if (type == EnemyType.HiveQueen) boss.Queen = new QueenState();
+      if (type == EnemyType.Eclipse) boss.Eclipse = new EclipseState();
+      enter.Invoke(gm, new object[] { boss, Enum.ToObject(enter.GetParameters()[1].ParameterType, int.Parse(ph)) });
+    }
+    if (type == EnemyType.Warden && boss.Warden.Stage >= WardenStage.Riot)
+      typeof(Game).GetMethod("OpenRiotDoors", ArenaFlags).Invoke(gm, new object[] { boss.Warden, 6 });
+    if (type == EnemyType.HiveQueen) {
+      typeof(Game).GetMethod("MarkHiveCells", ArenaFlags).Invoke(gm, new object[] { boss.Queen });
+      foreach (var c in boss.Queen.Cells) c.T = 0.6f;
+    }
+    foreach (var e in gm.Enemies.Values) { e.SpawnT = 0f; e.Disp = e.Pos; }
   }
 }

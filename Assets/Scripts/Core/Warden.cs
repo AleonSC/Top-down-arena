@@ -138,11 +138,19 @@ namespace Arena
             new[] { 999f },
         };
 
-        /// The doors along the arena's walls that burst open in the riot (left, right and bottom).
+        /// The doors along the arena's walls that burst open in the riot (left, right and bottom), in the hub's box: RiotDoorAt
+        /// puts them on the walls of the box the boss fights in.
         public static readonly V2[] RiotDoors =
         {
             new V2(0f, 260f), new V2(0f, 640f), new V2(Width, 260f), new V2(Width, 640f), new V2(500f, Height), new V2(1100f, Height),
         };
+
+        /// Riot door `i` on the walls of the boss's box (BossLo..BossHi, BossArenaGame.cs): the hub's door scaled into it, so a
+        /// stretched arena keeps them spread along its walls (the hub's doors exactly when no arena is up).
+        public V2 RiotDoorAt(int i) => InBossBox(RiotDoors[i]);
+
+        /// The way into the arena from riot door `i`: right from the left wall, left from the right, up from the bottom.
+        public static V2 RiotDoorInward(int i) => i < 2 ? new V2(1f, 0f) : i < 4 ? new V2(-1f, 0f) : new V2(0f, -1f);
 
         WardenState WardenOf(Enemy e) => e.Warden ?? (e.Warden = new WardenState { TurnLen = StageTimes[0][0], Turn = StageTurns[0][0] });
 
@@ -386,7 +394,7 @@ namespace Arena
             {
                 w.LightMode = WardenLight.Follow;  // the alarm: lights out, the searchlight comes on (WardenLook.cs)
                 w.LightT = 0f;
-                w.Light = w.LightDisp = new V2(Width / 2f, 110f);
+                w.Light = w.LightDisp = new V2(Width / 2f, BossLo.Y + 110f);
                 BroadcastFx(FxKind.Ring, e.Pos, new Rgba(1f, 0.15f, 0.1f), 1200f, 1f, Sfx.BossSiren);
             }
             DoLog("the Warden: " + stage);
@@ -406,8 +414,8 @@ namespace Arena
             HostClearEnemyBullets();  // (and the gas)
             BroadcastFx(FxKind.Ring, e.Pos, to == WardenStage.Riot ? new Rgba(1f, 0.5f, 0.2f) : to == WardenStage.LastStand ? new Rgba(0.6f, 0.75f, 0.95f) : new Rgba(0.35f, 0.65f, 1f), 900f, 0.8f, Sfx.BossChime);
             if (to == WardenStage.Riot)
-                foreach (var d in RiotDoors)
-                    BroadcastFx(FxKind.Boom, d, new Rgba(1f, 0.55f, 0.2f), 90f, 0.6f, Sfx.None);
+                for (int i = 0; i < RiotDoors.Length; i++)
+                    BroadcastFx(FxKind.Boom, RiotDoorAt(i), new Rgba(1f, 0.55f, 0.2f), 90f, 0.6f, Sfx.None);
             DoLog("the Warden: changing to " + to);
         }
 
@@ -438,7 +446,7 @@ namespace Arena
                     w.LightMode = WardenLight.Follow;
                     w.LightT = 0f;
                     w.Caught = 0f;
-                    w.Light = w.LightDisp = new V2(Width / 2f, 110f);  // comes out of the watchtower at the top
+                    w.Light = w.LightDisp = new V2(Width / 2f, BossLo.Y + 110f);  // comes out of the watchtower at the top
                     break;
                 case WardenTurn.Cross:
                     w.Dashing = true;
@@ -970,7 +978,7 @@ namespace Arena
                     spots.Add(ClampToArena(e.Pos + V2.FromAngle(MathX.Tau * i / 6f + (float)rng.NextDouble()) * 270f, 100f));
             else
                 foreach (var f in GasPatterns[k])
-                    spots.Add(new V2((flip ? 1f - f.X : f.X) * Width, f.Y * Height));
+                    spots.Add(InBossBox(new V2((flip ? 1f - f.X : f.X) * Width, f.Y * Height)));  // (scaled into a stretched arena)
             foreach (var at in spots)
             {
                 if (at.CloserThan(e.Pos, GasRadius + e.Radius))
@@ -1008,8 +1016,7 @@ namespace Arena
             {
                 int pick = doors[rng.Next(doors.Count)];
                 doors.Remove(pick);
-                V2 d = RiotDoors[pick];
-                V2 inward = d.X <= 0f ? new V2(1f, 0f) : d.X >= Width ? new V2(-1f, 0f) : new V2(0f, -1f);
+                V2 d = RiotDoorAt(pick), inward = RiotDoorInward(pick);
                 int perDoor = BossAdds(RiotersPerDoor);  // (the tier's summons: BossRules.cs)
                 for (int i = 0; i < perDoor; i++)  // three rows of three, pouring in
                     SpawnEnemyAt(EnemyType.Rioter, d + inward * (40f + (i / 3) * 30f) + inward.Orthogonal() * ((i % 3 - 1) * 30f), 0.3f + (i / 3) * 0.25f, 0);
@@ -1044,8 +1051,8 @@ namespace Arena
             int n = BossAdds(Math.Max(GuardsMin, Math.Min(GuardsMax, (rioters + 3) / 4)));  // (the tier's summons: BossRules.cs)
             for (int i = 0; i < n; i++)
             {
-                V2 d = RiotDoors[(i + rng.Next(RiotDoors.Length)) % RiotDoors.Length];
-                V2 inward = d.X <= 0f ? new V2(1f, 0f) : d.X >= Width ? new V2(-1f, 0f) : new V2(0f, -1f);
+                int k = (i + rng.Next(RiotDoors.Length)) % RiotDoors.Length;
+                V2 d = RiotDoorAt(k), inward = RiotDoorInward(k);
                 SpawnEnemyAt(EnemyType.Guard, d + inward * 40f + inward.Orthogonal() * Rand(-30f, 30f), 0.4f, 0);
                 BroadcastFx(FxKind.Ring, d + inward * 30f, Defs.Get(EnemyType.Guard).Color, 70f, 0.5f, Sfx.None);
             }

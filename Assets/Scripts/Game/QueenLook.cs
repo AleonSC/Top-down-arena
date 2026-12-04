@@ -21,11 +21,11 @@ namespace Arena
                 // Wax cells across the floor: they spread in as the Honeycomb begins.
                 float a = q.TransT > 0f && q.TransTo == QueenStage.Honeycomb ? 1f - q.TransT / 2f : 1f;
                 var c = (stage >= QueenStage.Frenzy ? FrenzyWax : Wax).WithAlpha(0.1f * a);
-                foreach (var cell in Game.HiveCells)
+                foreach (var cell in game.HiveCells)  // (over the arena's box)
                     HexOutline(cell, Game.HiveCell - 3f, 2f, c);
             }
             foreach (var cell in q.Cells)
-                DrawSealingCell(Game.HiveCells[cell.Index], cell.T, t);
+                DrawSealingCell(game.HiveCells[Mathf.Min(cell.Index, game.HiveCells.Length - 1)], cell.T, t);
             if (q.TransT <= 0f && q.Turn == QueenTurn.Dive && q.Dives < 3)
             {
                 DrawDiveShadow(q, t);

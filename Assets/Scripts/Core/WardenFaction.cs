@@ -319,8 +319,8 @@ namespace Arena
                     have++;
             for (int i = have; i < RiotWardenPair; i++)
             {
-                V2 door = RiotDoors[i % 2 == 0 ? 0 : 3];  // left top, right bottom
-                V2 inward = door.X < Width / 2f ? new V2(1f, 0f) : new V2(-1f, 0f);
+                int k = i % 2 == 0 ? 0 : 3;  // left top, right bottom
+                V2 door = RiotDoorAt(k), inward = RiotDoorInward(k);
                 var s = SpawnEnemyAt(EnemyType.RiotShield, door + inward * 50f, 0.6f, warden.Id);
                 s.Speed *= RiotWardenSpeed;
                 s.Facing = inward.Angle;
@@ -337,8 +337,8 @@ namespace Arena
             int[] doors = count > 1 ? new[] { 1, 2 } : new[] { 4 };  // left lower and right upper (the shields use the other two); bottom left
             for (int i = 0; i < count; i++)
             {
-                V2 door = RiotDoors[doors[i % doors.Length]];
-                V2 inward = door.Y >= Height - 1f ? new V2(0f, -1f) : door.X < Width / 2f ? new V2(1f, 0f) : new V2(-1f, 0f);
+                int k = doors[i % doors.Length];
+                V2 door = RiotDoorAt(k), inward = RiotDoorInward(k);
                 var g = SpawnEnemyAt(EnemyType.TaserGuard, door + inward * 50f, 0.6f, warden.Id);
                 g.Facing = inward.Angle;
                 g.FireT = 1f + 0.9f * i;  // staggered, so the bolts don't come together

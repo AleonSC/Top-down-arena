@@ -647,7 +647,7 @@ namespace Arena
                     SpawnEnemyAt(EnemyType.CoronaPriest, e.Pos + V2.FromAngle(MathX.Tau * i / court + MathX.Pi / 2f) * 200f, 0.8f, e.Id);
                 BroadcastSound(Sfx.Summon);
                 for (int i = 0; i < 3; i++)
-                    s.Spots.Add(new Sunspot { Pos = new V2(300f + i * 500f, i == 1 ? 250f : Height - 220f), Dir = RandAngle() });
+                    s.Spots.Add(new Sunspot { Pos = InBossBox(new V2(300f + i * 500f, i == 1 ? 250f : Height - 220f)), Dir = RandAngle() });  // (spread over a stretched arena)
             }
             if (stage == EclipseStage.Totality)
             {

@@ -27,26 +27,28 @@ namespace Arena
             if (e == null)
                 return;
             var s = e.Herald;
+            V2 lo = game.BossLo, hi = game.BossHi;  // over the arena's box (the hub's when none is up)
+            float bw = hi.X - lo.X, bh = hi.Y - lo.Y, more = bw * bh / (Game.Width * Game.Height);  // (a bigger arena: as much rain to the square)
             if (s.Stage == HeraldStage.Supercell && s.TransT <= 0f)
-                FillRect(0f, 0f, Game.Width, Game.Height, new Rgba(0.02f, 0.01f, 0.06f, 0.35f));
+                FillRect(lo.X, lo.Y, bw, bh, new Rgba(0.02f, 0.01f, 0.06f, 0.35f));
             if (s.Stage == HeraldStage.Gathering || s.TransT > 0f)
                 return;
             float wind = s.Wind;
             float slant = s.Stage == HeraldStage.Gale ? wind * 24f : 6f;
             var rain = new Rgba(0.6f, 0.72f, 0.95f, 0.16f);
-            for (int k = 0; k < 90; k++)
+            for (int k = 0, n = Mathf.RoundToInt(90f * more); k < n; k++)
             {
-                float x = Fmod(k * 197f + t * (s.Stage == HeraldStage.Gale ? wind * 260f : 40f), Game.Width + 200f) - 100f;
-                float y = Fmod(k * 131f + t * 700f, Game.Height + 100f) - 50f;
+                float x = lo.X + Fmod(k * 197f + t * (s.Stage == HeraldStage.Gale ? wind * 260f : 40f), bw + 200f) - 100f;
+                float y = lo.Y + Fmod(k * 131f + t * 700f, bh + 100f) - 50f;
                 Line(new V2(x, y), new V2(x + slant, y + 26f), 1.5f, rain);
             }
             if (s.Stage != HeraldStage.Gale || s.Wind == 0)
                 return;
             var streak = new Rgba(0.75f, 0.85f, 1f, 0.2f);
-            for (int k = 0; k < 24; k++)
+            for (int k = 0, n = Mathf.RoundToInt(24f * more); k < n; k++)
             {
-                float y = 60f + (k * 37f) % (Game.Height - 120f), sp = 300f + (k % 5) * 60f;
-                float x = Fmod(k * 271f + t * sp * wind, Game.Width + 300f) - 150f;
+                float y = lo.Y + 60f + (k * 37f) % (bh - 120f), sp = 300f + (k % 5) * 60f;
+                float x = lo.X + Fmod(k * 271f + t * sp * wind, bw + 300f) - 150f;
                 Line(new V2(x, y), new V2(x + wind * (60f + (k % 3) * 30f), y), 2f, streak);
             }
         }
