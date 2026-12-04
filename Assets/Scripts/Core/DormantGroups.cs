@@ -6,16 +6,14 @@ namespace Arena
     /// Dormant groups (Docs/FogOfWar.md, "Dormant groups"): when a piece card or a mystery room is built, the enemies its cells place by
     /// hand (the Cell Editor's ENEMY: `CellLayout.Spawns`) stand asleep at their spots (`Game.PlantSetSpawns`; the rolled groups at sleeper
     /// spots are gone since Dec 4, Docs/CleanSlate.md). They stand still (no moving, shooting, or counting for the wave) in the unseen room
-    /// until it is seen (RoomFog.cs) or one of them is hit; then the room's groups wake and fight. (The core's and boss arenas' sleeper
-    /// pieces are retired too.)
+    /// until it is seen (RoomFog.cs) or one of them is hit; then the room's groups wake and fight. A spawn set **asleep** (owner Dec 4,
+    /// `SetSpawn.Wake`) ignores both: it wakes only when a player comes within its radius (`Enemy.WakeReach`), the spawn's group together.
+    /// (The core's and boss arenas' sleeper pieces are retired too.)
     public static class DormantGroups
     {
-        public const float Spread = 46f;        // the group's spacing, a tight cluster round the cell's middle
+        public const float Spread = 46f;        // a placed spawn's spacing, a tight cluster round its spot
 
-        /// How many enemies a group holds on this wave: 3, then one more every 15 waves, at most 6.
-        public static int GroupSize(int wave) => Math.Min(6, 3 + Math.Max(0, wave) / 15);
-
-        /// Where the k-th of n stands: a ring round the middle (one in the middle from 5 up).
+        /// Where the k-th of a placed spawn's n stands: a ring round its spot (one in the middle from 5 up).
         public static V2 Spot(V2 mid, int k, int n)
         {
             if (n >= 5 && k == 0)
@@ -53,37 +51,65 @@ namespace Arena
                                 var e = SpawnEnemyAt(s.Basic ? FactionRoleType(s.Role) : s.Type, CellLayouts.Clear(DormantGroups.Spot(mid, k, n), mid, plans), 0f, 0);
                                 e.Dormant = true;
                                 e.Facing = (float)(roll.Float() * MathX.Tau);
+                                if (s.Wake > 0)  // (asleep: only a player within its radius wakes it, TickDormant)
+                                {
+                                    e.WakeReach = s.Wake * CellLayouts.Scale;
+                                    e.WakeGroup = groups + 1 + nextWakeGroup;
+                                }
                             }
                             groups++;
                         }
                     }
+            nextWakeGroup += groups;
             if (groups > 0)
                 DoLog(groups + " placed enemy group(s) wait in a new room");
             return groups;
         }
 
-        /// Host: every dormant enemy in the room at `at` wakes (the room seen, or one of them hit).
+        int nextWakeGroup;  // host: the last placed spawn's group number (Enemy.WakeGroup)
+
+        /// Host: every dormant enemy in the room at `at` wakes (the room seen, or one of them hit); one set asleep (`Enemy.WakeReach`) sleeps on.
         void WakeDormant(V2 at)
         {
             if (!IsHost)
                 return;
             int area = CurrentWorld.AreaAt(at);
             foreach (var e in Enemies.Values)
-                if (e.Dormant && (area < 0 ? e.Pos.CloserThan(at, 300f) : CurrentWorld.AreaAt(e.Pos) == area))
+                if (e.Dormant && e.WakeReach <= 0f && (area < 0 ? e.Pos.CloserThan(at, 300f) : CurrentWorld.AreaAt(e.Pos) == area))
                     e.Dormant = false;
         }
 
-        /// Host, every frame (from TickRoomFog): a dormant enemy whose room is seen, or that a player looks at from close, wakes; in a
-        /// mystery room only once its reveal has played (MysteryRevealing).
+        /// Host, every frame (from TickRoomFog): a dormant enemy whose room is seen, or that a player looks at from close, wakes; one set
+        /// asleep wakes (with its spawn's group) only when a player stands within its radius; in a mystery room only once its reveal has
+        /// played (MysteryRevealing).
         void TickDormant()
         {
             List<V2> wake = null;
+            HashSet<int> groups = null;
             foreach (var e in Enemies.Values)
-                if (e.Dormant && (!UnseenAt(e.Pos) || FogSees(e.Pos, RoomFog.WakeReach)) && !MysteryRevealing(e.Pos))  // (a mystery room's wait for its reveal)
+                if (e.Dormant && e.WakeReach > 0f)
+                {
+                    if (PlayerWithin(e.Pos, e.WakeReach) && !MysteryRevealing(e.Pos))
+                        (groups ?? (groups = new HashSet<int>())).Add(e.WakeGroup);
+                }
+                else if (e.Dormant && (!UnseenAt(e.Pos) || FogSees(e.Pos, RoomFog.WakeReach)) && !MysteryRevealing(e.Pos))  // (a mystery room's wait for its reveal)
                     (wake ?? (wake = new List<V2>())).Add(e.Pos);
             if (wake != null)
                 foreach (var p in wake)
                     WakeDormant(p);
+            if (groups != null)
+                foreach (var e in Enemies.Values)
+                    if (e.Dormant && e.WakeReach > 0f && groups.Contains(e.WakeGroup))
+                        e.Dormant = false;
+        }
+
+        /// Whether a player who is up stands within `reach` of `at`.
+        bool PlayerWithin(V2 at, float reach)
+        {
+            foreach (var p in Players.Values)
+                if (!p.Downed && p.Pos.CloserThan(at, reach))
+                    return true;
+            return false;
         }
 
         /// Host, as the map resets: the old rooms' sleeping groups go with them.

@@ -606,7 +606,8 @@ namespace Arena
                     var shown = CedSpawnOf(0, 0);
                     cedEnemy = ((cedEnemy + CedStepRow(Row(0), "KIND", CedSpawnKind(shown), CedSpawnColor(shown))) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(Row(1), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
-                    Ui.Label(Row(2), shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    cedEnemyWake = Mathf.Clamp(cedEnemyWake + CedWakeStep * CedStepRow(Row(2), "ASLEEP", CedWakeName(cedEnemyWake), cedEnemyWake > 0 ? CrtStyle.Gold : CrtStyle.Ink), 0, CedWakeMax);
+                    Ui.Label(Row(3), cedEnemyWake > 0 ? "Click to place. They sleep until a player is inside the ring." : shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else
                     Ui.Label(new Rect(inner.x, inner.y + 16f, inner.width, 44f), CedToolHint(cedTool), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
@@ -627,15 +628,17 @@ namespace Arena
                 int ei = CedEnemyIndexOf(s), n = CedEnemyKinds;
                 int st = CedStepRow(Row(0), "KIND", CedSpawnKind(s), CedSpawnColor(s));
                 int dc = CedStepRow(Row(1), "COUNT", "x" + s.Count, CrtStyle.Ink);
-                if (st != 0 || dc != 0)
+                int dw = CedStepRow(Row(2), "ASLEEP", CedWakeName(s.Wake), s.Wake > 0 ? CrtStyle.Gold : CrtStyle.Ink);
+                if (st != 0 || dc != 0 || dw != 0)
                 {
                     CedPush();
                     cedEnemy = ((ei + st) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(s.Count + dc, 1, 8);
+                    cedEnemyWake = Mathf.Clamp(s.Wake + CedWakeStep * dw, 0, CedWakeMax);
                     s = CedSpawnOf(s.X, s.Y);
                     l.Spawns[cedSelIdx] = s;
                 }
-                v = CedNumRow(Row(2), "SPOT", "p", new[] { "x", "y" }, new[] { s.X, s.Y }, new[] { 0, 0 }, new[] { CedFW, CedFH });
+                v = CedNumRow(Row(3), "SPOT", "p", new[] { "x", "y" }, new[] { s.X, s.Y }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                 if (v[0] != s.X || v[1] != s.Y)
                     l.Spawns[cedSelIdx] = s.At(v[0], v[1]);
                 return;

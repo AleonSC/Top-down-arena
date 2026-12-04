@@ -68,14 +68,17 @@ namespace Arena
         public int X, Y, Count;
         public bool Basic;        // a faction spawn: the current faction's enemy of `Role`
         public FactionRole Role;  // (Basic: the faction's basic enemy)
-        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; Basic = false; Role = FactionRole.Basic; }
+        public int Wake;          // asleep (owner Dec 4): wakes only when a player comes within this many design px (0: wakes with its room, as seen)
+        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; Basic = false; Role = FactionRole.Basic; Wake = 0; }
         public static SetSpawn BasicAt(int x, int y, int count) => RoleAt(FactionRole.Basic, x, y, count);
         /// The current faction's enemy of role `r`.
         public static SetSpawn RoleAt(FactionRole r, int x, int y, int count) => new SetSpawn(default(EnemyType), x, y, count) { Basic = true, Role = r };
         /// The same spawn at another spot.
-        public SetSpawn At(int x, int y) => new SetSpawn(Type, x, y, Count) { Basic = Basic, Role = Role };
+        public SetSpawn At(int x, int y) => new SetSpawn(Type, x, y, Count) { Basic = Basic, Role = Role, Wake = Wake };
         /// The same spot with this many.
-        public SetSpawn WithCount(int count) => new SetSpawn(Type, X, Y, count) { Basic = Basic, Role = Role };
+        public SetSpawn WithCount(int count) => new SetSpawn(Type, X, Y, count) { Basic = Basic, Role = Role, Wake = Wake };
+        /// The same spot, asleep until a player is within `wake` design px (0: wakes with its room).
+        public SetSpawn WithWake(int wake) => new SetSpawn(Type, X, Y, Count) { Basic = Basic, Role = Role, Wake = Math.Max(0, wake) };
         /// Its name in a save: the enemy's, `Basic` or `Faction<Role>`.
         public string SaveName => !Basic ? Type.ToString() : Role == FactionRole.Basic ? BasicName : FactionPrefix + FactionRoles.Name(Role);
         /// A save name back to a faction spawn's role (false: not one).
@@ -131,9 +134,9 @@ namespace Arena
         static int[] Odds(int x, int y, int w, int h, int beat, int spike, int slow, int pit) => new[] { CellLayout.TrapOdds, x, y, w, h, beat, spike, slow, pit };  // (a trap square that rolls by its odds)
         static int[] Laser(int x0, int y0, int x1, int y1, int phase, int motion = 0, int amount = 0)
             => motion == 0 ? new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase } : new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase, motion, amount };
-        static SetSpawn S(EnemyType type, int x, int y, int count) => new SetSpawn(type, x, y, count);                       // set enemies (`CellLayout.Spawns`)
-        static SetSpawn SBasic(int x, int y, int count) => SetSpawn.BasicAt(x, y, count);                                    // (the faction's basic enemy)
-        static SetSpawn SRole(FactionRole r, int x, int y, int count) => SetSpawn.RoleAt(r, x, y, count);                    // (the faction's enemy of a role)
+        static SetSpawn S(EnemyType type, int x, int y, int count, int wake = 0) => new SetSpawn(type, x, y, count) { Wake = wake };   // set enemies (`CellLayout.Spawns`; wake: asleep)
+        static SetSpawn SBasic(int x, int y, int count, int wake = 0) => SetSpawn.BasicAt(x, y, count).WithWake(wake);                // (the faction's basic enemy)
+        static SetSpawn SRole(FactionRole r, int x, int y, int count, int wake = 0) => SetSpawn.RoleAt(r, x, y, count).WithWake(wake);  // (the faction's enemy of a role)
         static int[] Ch(ChestKind kind, int x, int y) => new[] { (int)kind + 1, x, y };                                          // set chests (`CellLayout.Chests`)
         static int[] Floor(params int[] row) => row;                                                                            // moving floors (`CellLayout.Floors`, MovingFloors.cs)
         static int[] Shift(params int[] row) => row;                                                                            // shifting walls (`CellLayout.Shifters`, ShiftingWalls.cs)

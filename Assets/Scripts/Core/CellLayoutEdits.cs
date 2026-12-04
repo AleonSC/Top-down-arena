@@ -294,12 +294,12 @@ namespace Arena
             return s;
         }
 
-        /// Set enemies as `Name:x,y,count;...` (by name: enemy numbers move as ids are added; `Basic` / `FactionGuard` ... = the faction's enemy of a role).
+        /// Set enemies as `Name:x,y,count[,wake];...` (wake: asleep until a player is that close, `SetSpawn.Wake`; by name: enemy numbers move as ids are added; `Basic` / `FactionGuard` ... = the faction's enemy of a role).
         static string JoinSpawns(SetSpawn[] a)
         {
             var parts = new string[a.Length];
             for (int i = 0; i < a.Length; i++)
-                parts[i] = a[i].SaveName + ":" + a[i].X + "," + a[i].Y + "," + a[i].Count;
+                parts[i] = a[i].SaveName + ":" + a[i].X + "," + a[i].Y + "," + a[i].Count + (a[i].Wake > 0 ? "," + a[i].Wake : "");
             return string.Join(";", parts);
         }
 
@@ -314,12 +314,13 @@ namespace Arena
                 var nv = item.Split(':');
                 if (nv.Length != 2)
                     throw new FormatException("expected name:x,y,count in '" + item + "'");
-                var v = Split(nv[1], 3);
+                var v = Split(nv[1], 3, 4);
+                int wake = v[0].Length > 3 ? v[0][3] : 0;
                 EnemyType type;
                 if (SetSpawn.TryRole(nv[0].Trim(), out var role))
-                    list.Add(SetSpawn.RoleAt(role, v[0][0], v[0][1], v[0][2]));
+                    list.Add(SetSpawn.RoleAt(role, v[0][0], v[0][1], v[0][2]).WithWake(wake));
                 else if (Enum.TryParse(nv[0].Trim(), out type) && Enum.IsDefined(typeof(EnemyType), type))
-                    list.Add(new SetSpawn(type, v[0][0], v[0][1], v[0][2]));
+                    list.Add(new SetSpawn(type, v[0][0], v[0][1], v[0][2]).WithWake(wake));
             }
             return list.ToArray();
         }

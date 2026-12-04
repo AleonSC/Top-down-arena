@@ -19,8 +19,12 @@ namespace Arena
         static readonly string[] CedLaserMoveNames = { "STILL", "SWEEP +100", "SWEEP +200", "SWEEP -100", "SWEEP -200", "SPIN CW", "SPIN CCW" };
 
         /// The ENEMY tool's spawn at (x, y): a faction role (`cedEnemy` below FactionRoles.Count, FactionRoles.cs) or one kind.
-        SetSpawn CedSpawnOf(int x, int y) => cedEnemy < FactionRoles.Count ? SetSpawn.RoleAt((FactionRole)cedEnemy, x, y, cedEnemyCount)
-            : new SetSpawn(CedEnemies[cedEnemy - FactionRoles.Count], x, y, cedEnemyCount);
+        SetSpawn CedSpawnOf(int x, int y) => (cedEnemy < FactionRoles.Count ? SetSpawn.RoleAt((FactionRole)cedEnemy, x, y, cedEnemyCount)
+            : new SetSpawn(CedEnemies[cedEnemy - FactionRoles.Count], x, y, cedEnemyCount)).WithWake(cedEnemyWake);
+
+        /// ASLEEP's steps: off (wakes with its room) or a wake radius in design px (`SetSpawn.Wake`).
+        const int CedWakeStep = 50, CedWakeMax = 600;
+        static string CedWakeName(int wake) => wake <= 0 ? "OFF (WAKES WITH ROOM)" : "RADIUS " + wake;
 
         /// The ENEMY tool's index for a spawn (the faction roles first, then every kind).
         static int CedEnemyIndexOf(SetSpawn s) => s.Basic ? (int)s.Role : Mathf.Max(0, Array.IndexOf(CedEnemies, s.Type)) + FactionRoles.Count;
@@ -58,6 +62,7 @@ namespace Arena
 
         int cedLaserMove;                           // the LASER tool's motion (index in CedLaserMoves)
         int cedChestKind;                           // the CHEST tool's kind (index in CedChestKinds)
+        int cedEnemyWake;                            // the ENEMY tool's ASLEEP radius (design px; 0: wakes with its room)
         int cedEnemy, cedEnemyCount = 3;            // the ENEMY tool's kind (below FactionRoles.Count: a faction role, 0 Basic; k: CedEnemies[k - FactionRoles.Count]) and how many
         int cedObjMove = -1, cedObjKind;            // a chest (2) or enemy spot (3) being dragged, grabbed at cedSetGrab from cedSetOrig
 
@@ -631,9 +636,16 @@ namespace Arena
         }
 
         /// A set enemy spot on the canvas: a disc in the enemy's colour with how many, its name under it.
-        static void CedDrawSpawn(Func<float, float, float, Rect> Spot, SetSpawn s, bool picked, float a)
+        static void CedDrawSpawn(Func<float, float, float, Rect> Spot, SetSpawn s, bool picked, float a, int fw, int fh)
         {
             var c = CedSpawnColor(s);
+            if (s.Wake > 0)  // (asleep: its wake radius, a dotted gold ring, kept inside the frame)
+                for (float ang = 0f; ang < Mathf.PI * 2f; ang += 9f / s.Wake)
+                {
+                    float x = s.X + Mathf.Cos(ang) * s.Wake, y = s.Y + Mathf.Sin(ang) * s.Wake;
+                    if (x >= 0f && y >= 0f && x <= fw && y <= fh)
+                        Ui.Dot(Spot(x, y, picked ? 2.2f : 1.7f), CrtStyle.Gold.WithAlpha((picked ? 0.8f : 0.45f) * a));
+                }
             Ui.Dot(Spot(s.X, s.Y, 15f), new Color(0.05f, 0.06f, 0.1f, 0.9f * a));
             Ui.Dot(Spot(s.X, s.Y, 15f), c.WithAlpha(a), true);
             Ui.Dot(Spot(s.X, s.Y, 11f), c.WithAlpha(0.3f * a));
@@ -641,7 +653,7 @@ namespace Arena
                 Ui.Dot(Spot(s.X, s.Y, 19f), CrtStyle.Gold.WithAlpha(a), true);
             var r = Spot(s.X, s.Y, 15f);
             Ui.Label(r, s.Count.ToString(), 11, Color.white.WithAlpha(a), TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(r.center.x - 50f, r.yMax, 100f, 12f), CedSpawnName(s), 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
+            Ui.Label(new Rect(r.center.x - 50f, r.yMax, 100f, 12f), CedSpawnName(s) + (s.Wake > 0 ? " zZ" : ""), 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
         }
 
         /// A set chest on the canvas: a box in its kind's colour, a lid line, its kind under it.
@@ -736,7 +748,7 @@ namespace Arena
                     CedDrawChest(At, l.Chests[i], cedSelKind == CedThing.Chest && cedSelIdx == i, 1f);
             if (showEnemies)
                 for (int i = 0; i < l.Spawns.Length; i++)
-                    CedDrawSpawn(Spot, l.Spawns[i], cedSelKind == CedThing.Spawn && cedSelIdx == i, 1f);
+                    CedDrawSpawn(Spot, l.Spawns[i], cedSelKind == CedThing.Spawn && cedSelIdx == i, 1f, W, H);
 
             // the selection: a wall with its corner handles, anything else outlined in gold
             if (CedSelWall >= 0)
@@ -858,6 +870,7 @@ namespace Arena
                     {
                         cedEnemy = CedEnemyIndexOf(l.Spawns[cedObjMove]);
                         cedEnemyCount = l.Spawns[cedObjMove].Count;
+                        cedEnemyWake = l.Spawns[cedObjMove].Wake;
                     }
                 }
                 else if (e.button == 0 && (cedTool != CellTool.Wall || select) && setAt >= 0)
@@ -1110,7 +1123,7 @@ namespace Arena
                 if (cedTool == CellTool.Chest)
                     CedDrawChest(At, new[] { (int)CedChestKinds[cedChestKind] + 1, sx, sy }, false, 0.4f);
                 else if (cedTool == CellTool.Enemy)
-                    CedDrawSpawn(Spot, CedSpawnOf(sx, sy), false, 0.4f);
+                    CedDrawSpawn(Spot, CedSpawnOf(sx, sy), false, 0.4f, CedFW, CedFH);
                 else if (cedTool == CellTool.Pit)
                 {
                     var sq = CedSquareOf(lx, ly);

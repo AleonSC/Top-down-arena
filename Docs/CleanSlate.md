@@ -52,7 +52,7 @@ chest. The owner then builds every cell, room, hub, core and arena again.
   (`Game.PlantSetSpawns`); a **Combat** piece's modifier now only picks COMBAT content sets, and a cell with no ENEMY spot holds no
   enemies. A mystery **Enemies** room holds only its placed enemies too; **tier III** keeps it simple: two of those placed enemies
   are elites and the sure chest stands at the first chest spot (no extra groups); tier I no longer leaves a sure stash. The Core
-  Editor's own sleeper and loot pieces still work (`DormantGroups.DormantPool`/`GroupSize`, `CoreLayouts.DropStash`). No wire change.
+  Editor's own sleeper and loot pieces still work (`DormantGroups.DormantPool`, `CoreLayouts.DropStash`; both retired later, below). No wire change.
 - **Step 4** (Dec 4): a TRAP ODDS square's third chance is a **pit** (`RoomTraps.RollOdds`: spike plate / slow field / pit / empty, never a
   turret). A pit roll is built with the cell's pits (`RoomTraps.OddsPits`, from `CellLayouts.AddPits` in rooms that hold traps), off the
   same seeded roll as the traps (`RoomTraps.OddsRng`), so a square is one thing on every machine. The editor's odds rows read SPIKES / SLOW / PIT.
@@ -65,3 +65,8 @@ chest. The owner then builds every cell, room, hub, core and arena again.
 - **Core and arena pieces** (owner Dec 4, after step 6): the Grid Core and Boss Arenas tabs' SLEEPER and LOOT pieces are gone too (the
   tools, their drawing, the groups and stashes they planted, `DormantPool`, `DropStash`). Kinds 4 and 5 stay reserved
   (`CoreLayouts.RetiredSleeper` / `RetiredLoot`); an old core plan's or arena's are dropped as it loads (`CoreLayouts.Kept`).
+- **Asleep spawns** (owner Dec 4): `DormantGroups.GroupSize` is gone (`Spot` stays: it lays out a spawn's count). An ENEMY spot can be set
+  **ASLEEP** with a wake radius (the ENEMY tool's and the selected spot's ASLEEP row: OFF, then 50-600 design px by 50; a gold ring on the
+  canvas). An asleep spot's enemies ignore the room being seen and hits; they wake, the whole spot together, only when a player who is up
+  stands within the radius (`SetSpawn.Wake` → `Enemy.WakeReach`/`WakeGroup`, host only, `TickDormant`). Saved as `Name:x,y,count,wake`
+  (a plain spot keeps three numbers), folded as `S(..., wake)`. Suite `roomfog` (AsleepSpawns.cs). No wire change.

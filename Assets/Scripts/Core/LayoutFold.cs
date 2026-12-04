@@ -90,12 +90,13 @@ namespace Arena
             {
                 var nv = p.Split(':');
                 var v = Items(nv[1])[0];
+                int n = v.Length > 3 && v[3] > 0 ? 4 : 3;  // (a 4th number: asleep, its wake radius)
                 if (nv[0] == SetSpawn.BasicName)
-                    calls.Add(Call("SBasic", v, 3));
+                    calls.Add(Call("SBasic", v, n));
                 else if (SetSpawn.TryRole(nv[0], out var role))
-                    calls.Add("SRole(FactionRole." + role + ", " + Call("", v, 3).Substring(1));  // (a faction role's spot, FactionRoles.cs)
+                    calls.Add("SRole(FactionRole." + role + ", " + Call("", v, n).Substring(1));  // (a faction role's spot, FactionRoles.cs)
                 else
-                    calls.Add("S(EnemyType." + nv[0] + ", " + Call("", v, 3).Substring(1));
+                    calls.Add("S(EnemyType." + nv[0] + ", " + Call("", v, n).Substring(1));
             }
             return NewArray(calls);
         }
