@@ -33,7 +33,7 @@ static partial class Program
         CellLayouts.All = (CellLayout[])retiredCells.Clone();
         CellLayouts.OldRoll = true;  // (the retired roll, so the suites can test how cells work: Docs/RoomTiers.md)
         CellLayouts.ForgetTurned();
-        var core = new Dictionary<string, int[][]>();
+        var core = new List<CoreLayout>();
         foreach (var raw in File.ReadAllLines(Path.Combine(dir, "CoreLayouts.txt")))
         {
             var f = raw.Split('\t');
@@ -42,14 +42,10 @@ static partial class Program
             var pieces = new List<int[]>();
             foreach (var item in f[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
                 pieces.Add(Array.ConvertAll(item.Split(','), int.Parse));
-            core[f[0]] = pieces.ToArray();
+            core.Add(new CoreLayout { Name = f[0], Blurb = "", Pieces = pieces.ToArray() });
         }
-        retiredCore = new int[CoreLayouts.All.Length][][];
-        for (int i = 0; i < CoreLayouts.All.Length; i++)
-        {
-            retiredCore[i] = core.TryGetValue(CoreLayouts.All[i].Name, out var p) ? p : new int[0][];
-            CoreLayouts.All[i].Pieces = retiredCore[i];
-        }
+        CoreLayouts.All = core.ToArray();  // (the ten old plans, in their old order: Colonnade 0 ... Pinball 9)
+        retiredCore = Array.ConvertAll(CoreLayouts.All, c => c.Pieces);
     }
 
     /// Runs `check` with one cell in the roll, a bare one with a placed group of three (the faction's basic enemy) in its middle, so every
@@ -86,27 +82,25 @@ static partial class Program
         }
     }
 
-    /// Runs `check` on the game as it ships: no cell layouts, bare core plans, no old roll; then the retired ones are back.
+    /// Runs `check` on the game as it ships: no cell layouts, no core plans, no old roll; then the retired ones are back.
     static void BareSlate(Action check)
     {
         var cells = CellLayouts.All;
+        var core = CoreLayouts.All;
         bool oldRoll = CellLayouts.OldRoll;
-        var core = Array.ConvertAll(CoreLayouts.All, c => c.Pieces);
         try
         {
             CellLayouts.All = new CellLayout[0];
             CellLayouts.OldRoll = false;
-            foreach (var c in CoreLayouts.All)
-                c.Pieces = new int[0][];
+            CoreLayouts.All = new CoreLayout[0];
             CellLayouts.ForgetTurned();
             check();
         }
         finally
         {
             CellLayouts.All = cells;
+            CoreLayouts.All = core;
             CellLayouts.OldRoll = oldRoll;
-            for (int i = 0; i < core.Length; i++)
-                CoreLayouts.All[i].Pieces = core[i];
             CellLayouts.ForgetTurned();
         }
     }
@@ -118,7 +112,7 @@ static partial class Program
     /// and a run still builds pieces; a cell you make joins the roll once it's in it.
     static void CleanSlateTest(float dt)
     {
-        Check(retiredCells.Length == 22 && retiredCore.Length == CoreLayouts.All.Length && Array.TrueForAll(retiredCore, p => p.Length > 0),
+        Check(retiredCells.Length == 22 && retiredCore.Length == 10 && Array.TrueForAll(retiredCore, p => p.Length > 0),
             "the retired 22 cell layouts and every core plan are kept in Retired/ (" + retiredCells.Length + ")");
         BareSlate(() =>
         {

@@ -23,6 +23,10 @@ namespace Arena
         /// holds every one where it was put (`Game.PlaceSetChests`, kept off the cell's middle by `Expansion.NodeSpotIn`), in place of its rolled chest.
         public int[][] Chests = new int[0][];
 
+        /// A set chest's code for RANDOM (owner Dec 4): a kind rolled by rarity as the room is built (`Expansion.RollChestKind`). A chest's
+        /// optional 4th number is its NOTHING chance, % (`CellLayouts.ChestNothing`).
+        public const int ChestRandom = 99;
+
         /// Its content sets (Docs/CellContentSets.md, owner Dec 4): other contents (traps, enemies, loot) for the same walls, each tagged for
         /// a mystery tier or a piece's modifiers and weighted. A room picks one by its job (`CellLayouts.PickSets`); the fields above are the
         /// BASE contents, used when no set fits.
@@ -59,34 +63,57 @@ namespace Arena
 
     /// One set enemy spawn (`CellLayout.Spawns`): `Count` of `Type`, asleep round cell-local (X, Y). A faction spawn (`Basic` set) has no
     /// type of its own: it is the faction's enemy of its `Role` for the wave the room is built on (`Game.FactionRoleType`, FactionRoles.cs),
-    /// saved as `Basic` for the basic enemy (`SetSpawn.BasicName`) or `Faction` + the role (`FactionGuard`).
+    /// saved as `Basic` for the basic enemy (`SetSpawn.BasicName`) or `Faction` + the role (`FactionGuard`). A RANDOM one (`Random`, owner
+    /// Dec 4) rolls a role for each enemy (`FactionRandom`); any spawn may roll NOTHING for each enemy (`Nothing` %, `Game.SetSpawnPick`).
     public struct SetSpawn
     {
-        public const string BasicName = "Basic", FactionPrefix = "Faction";
+        public const string BasicName = "Basic", FactionPrefix = "Faction", RandomName = "FactionRandom";
         public EnemyType Type;
         public int X, Y, Count;
         public bool Basic;        // a faction spawn: the current faction's enemy of `Role`
         public FactionRole Role;  // (Basic: the faction's basic enemy)
         public int Wake;          // asleep (owner Dec 4): wakes only when a player comes within this many design px (0: wakes with its room, as seen)
-        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; Basic = false; Role = FactionRole.Basic; Wake = 0; }
+        public bool Random;       // (with Basic) each enemy a random role of the current faction
+        public int Nothing;       // the chance (0-100 %) that each enemy is left out
+        public SetSpawn(EnemyType type, int x, int y, int count) { Type = type; X = x; Y = y; Count = count; Basic = false; Role = FactionRole.Basic; Wake = 0; Random = false; Nothing = 0; }
         public static SetSpawn BasicAt(int x, int y, int count) => RoleAt(FactionRole.Basic, x, y, count);
         /// The current faction's enemy of role `r`.
         public static SetSpawn RoleAt(FactionRole r, int x, int y, int count) => new SetSpawn(default(EnemyType), x, y, count) { Basic = true, Role = r };
+        /// The current faction's enemy of a random role, rolled for each enemy.
+        public static SetSpawn RandomAt(int x, int y, int count) => new SetSpawn(default(EnemyType), x, y, count) { Basic = true, Random = true };
         /// The same spawn at another spot.
-        public SetSpawn At(int x, int y) => new SetSpawn(Type, x, y, Count) { Basic = Basic, Role = Role, Wake = Wake };
+        public SetSpawn At(int x, int y) { var s = this; s.X = x; s.Y = y; return s; }
         /// The same spot with this many.
-        public SetSpawn WithCount(int count) => new SetSpawn(Type, X, Y, count) { Basic = Basic, Role = Role, Wake = Wake };
+        public SetSpawn WithCount(int count) { var s = this; s.Count = count; return s; }
         /// The same spot, asleep until a player is within `wake` design px (0: wakes with its room).
-        public SetSpawn WithWake(int wake) => new SetSpawn(Type, X, Y, Count) { Basic = Basic, Role = Role, Wake = Math.Max(0, wake) };
-        /// Its name in a save: the enemy's, `Basic` or `Faction<Role>`.
-        public string SaveName => !Basic ? Type.ToString() : Role == FactionRole.Basic ? BasicName : FactionPrefix + FactionRoles.Name(Role);
-        /// A save name back to a faction spawn's role (false: not one).
+        public SetSpawn WithWake(int wake) { var s = this; s.Wake = Math.Max(0, wake); return s; }
+        /// The same spot, each enemy left out `nothing` % of the time.
+        public SetSpawn WithNothing(int nothing) { var s = this; s.Nothing = Math.Max(0, Math.Min(100, nothing)); return s; }
+        /// Its name in a save: the enemy's, `Basic`, `Faction<Role>` or `FactionRandom`.
+        public string SaveName => !Basic ? Type.ToString() : Random ? RandomName : Role == FactionRole.Basic ? BasicName : FactionPrefix + FactionRoles.Name(Role);
+        /// A save name back to a faction spawn's role (false: not one; `FactionRandom` is `IsRandom`).
         public static bool TryRole(string name, out FactionRole r)
         {
             r = FactionRole.Basic;
             if (name == BasicName)
                 return true;
             return name.StartsWith(FactionPrefix) && Enum.TryParse(name.Substring(FactionPrefix.Length), out r) && Enum.IsDefined(typeof(FactionRole), r) && r != FactionRole.Basic;
+        }
+        /// A save name read back: the spawn it names at (x, y), count, wake, nothing; false for a name this build doesn't know.
+        public static bool TryParse(string name, int x, int y, int count, int wake, int nothing, out SetSpawn s)
+        {
+            name = name.Trim();
+            s = default(SetSpawn);
+            if (name == RandomName)
+                s = RandomAt(x, y, count);
+            else if (TryRole(name, out var role))
+                s = RoleAt(role, x, y, count);
+            else if (Enum.TryParse(name, out EnemyType type) && Enum.IsDefined(typeof(EnemyType), type))
+                s = new SetSpawn(type, x, y, count);
+            else
+                return false;
+            s = s.WithWake(wake).WithNothing(nothing);
+            return true;
         }
     }
 
@@ -133,10 +160,18 @@ namespace Arena
         static int[] Odds(int x, int y, int w, int h, int beat, int spike, int slow, int pit) => new[] { CellLayout.TrapOdds, x, y, w, h, beat, spike, slow, pit };  // (a trap square that rolls by its odds)
         static int[] Laser(int x0, int y0, int x1, int y1, int phase, int motion = 0, int amount = 0)
             => motion == 0 ? new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase } : new[] { (int)TrapKind.Laser, x0, y0, x1, y1, phase, motion, amount };
-        static SetSpawn S(EnemyType type, int x, int y, int count, int wake = 0) => new SetSpawn(type, x, y, count) { Wake = wake };   // set enemies (`CellLayout.Spawns`; wake: asleep)
-        static SetSpawn SBasic(int x, int y, int count, int wake = 0) => SetSpawn.BasicAt(x, y, count).WithWake(wake);                // (the faction's basic enemy)
-        static SetSpawn SRole(FactionRole r, int x, int y, int count, int wake = 0) => SetSpawn.RoleAt(r, x, y, count).WithWake(wake);  // (the faction's enemy of a role)
-        static int[] Ch(ChestKind kind, int x, int y) => new[] { (int)kind + 1, x, y };                                          // set chests (`CellLayout.Chests`)
+        static SetSpawn S(EnemyType type, int x, int y, int count, int wake = 0, int nothing = 0) => new SetSpawn(type, x, y, count).WithWake(wake).WithNothing(nothing);   // set enemies (`CellLayout.Spawns`; wake: asleep; nothing: % left out)
+        static SetSpawn SBasic(int x, int y, int count, int wake = 0, int nothing = 0) => SetSpawn.BasicAt(x, y, count).WithWake(wake).WithNothing(nothing);                // (the faction's basic enemy)
+        static SetSpawn SRole(FactionRole r, int x, int y, int count, int wake = 0, int nothing = 0) => SetSpawn.RoleAt(r, x, y, count).WithWake(wake).WithNothing(nothing);  // (the faction's enemy of a role)
+        static SetSpawn SRandom(int x, int y, int count, int wake = 0, int nothing = 0) => SetSpawn.RandomAt(x, y, count).WithWake(wake).WithNothing(nothing);              // (the faction's enemy of a random role)
+        static int[] Ch(ChestKind kind, int x, int y, int nothing = 0) => Chest((int)kind + 1, x, y, nothing);                  // set chests (`CellLayout.Chests`)
+        static int[] ChRandom(int x, int y, int nothing = 0) => Chest(CellLayout.ChestRandom, x, y, nothing);                    // (a kind rolled by rarity)
+
+        /// A set chest's row: its code (`ChestKind` + 1 or `CellLayout.ChestRandom`), spot, and the % chance it's left out (only written when set).
+        public static int[] Chest(int code, int x, int y, int nothing) => nothing > 0 ? new[] { code, x, y, Math.Min(100, nothing) } : new[] { code, x, y };
+
+        /// A set chest's chance (0-100 %) to be left out.
+        public static int ChestNothing(int[] c) => c.Length > 3 ? c[3] : 0;
         static int[] Floor(params int[] row) => row;                                                                            // moving floors (`CellLayout.Floors`, MovingFloors.cs)
         static int[] Shift(params int[] row) => row;                                                                            // shifting walls (`CellLayout.Shifters`, ShiftingWalls.cs)
 
@@ -294,7 +329,9 @@ namespace Arena
                 for (int i = 0; i < l.Chests.Length; i++)
                 {
                     var at = TurnPoint(new[] { l.Chests[i][1], l.Chests[i][2] }, k);
-                    t.Chests[i] = new[] { l.Chests[i][0], at[0], at[1] };
+                    t.Chests[i] = (int[])l.Chests[i].Clone();  // (its code and NOTHING chance kept)
+                    t.Chests[i][1] = at[0];
+                    t.Chests[i][2] = at[1];
                 }
                 for (int i = 0; i < l.Spawns.Length; i++)
                 {

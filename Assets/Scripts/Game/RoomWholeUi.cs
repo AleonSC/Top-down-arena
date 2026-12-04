@@ -89,7 +89,6 @@ namespace Arena
             cedWholeTier = room != null ? tier : 0;
             cedWholeVariant = room != null && tier > 0 ? variant : 0;
             cedWholeShape = shape;
-            int n = Expansion.PieceShapeCells(shape);
             cedWholeRoom = room?.Name;
             cedWholeSet = room == null ? 0 : room.Sets ? set : -1;
             cedWholeName = room?.Name ?? RdNewName(Expansion.PieceShapeName(shape));

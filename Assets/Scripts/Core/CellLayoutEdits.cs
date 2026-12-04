@@ -294,12 +294,12 @@ namespace Arena
             return s;
         }
 
-        /// Set enemies as `Name:x,y,count[,wake];...` (wake: asleep until a player is that close, `SetSpawn.Wake`; by name: enemy numbers move as ids are added; `Basic` / `FactionGuard` ... = the faction's enemy of a role).
+        /// Set enemies as `Name:x,y,count[,wake[,nothing]];...` (nothing: % each is left out; `FactionRandom`: a random role; wake: asleep until a player is that close, `SetSpawn.Wake`; by name: enemy numbers move as ids are added; `Basic` / `FactionGuard` ... = the faction's enemy of a role).
         static string JoinSpawns(SetSpawn[] a)
         {
             var parts = new string[a.Length];
             for (int i = 0; i < a.Length; i++)
-                parts[i] = a[i].SaveName + ":" + a[i].X + "," + a[i].Y + "," + a[i].Count + (a[i].Wake > 0 ? "," + a[i].Wake : "");
+                parts[i] = a[i].SaveName + ":" + a[i].X + "," + a[i].Y + "," + a[i].Count + (a[i].Wake > 0 || a[i].Nothing > 0 ? "," + a[i].Wake : "") + (a[i].Nothing > 0 ? "," + a[i].Nothing : "");
             return string.Join(";", parts);
         }
 
@@ -314,13 +314,10 @@ namespace Arena
                 var nv = item.Split(':');
                 if (nv.Length != 2)
                     throw new FormatException("expected name:x,y,count in '" + item + "'");
-                var v = Split(nv[1], 3, 4);
-                int wake = v[0].Length > 3 ? v[0][3] : 0;
-                EnemyType type;
-                if (SetSpawn.TryRole(nv[0].Trim(), out var role))
-                    list.Add(SetSpawn.RoleAt(role, v[0][0], v[0][1], v[0][2]).WithWake(wake));
-                else if (Enum.TryParse(nv[0].Trim(), out type) && Enum.IsDefined(typeof(EnemyType), type))
-                    list.Add(new SetSpawn(type, v[0][0], v[0][1], v[0][2]).WithWake(wake));
+                var v = Split(nv[1], 3, 4, 5);
+                int wake = v[0].Length > 3 ? v[0][3] : 0, nothing = v[0].Length > 4 ? v[0][4] : 0;
+                if (SetSpawn.TryParse(nv[0], v[0][0], v[0][1], v[0][2], wake, nothing, out var sp))
+                    list.Add(sp);
             }
             return list.ToArray();
         }
@@ -333,7 +330,7 @@ namespace Arena
             Pits = f.Length > at + 6 ? Array.ConvertAll(Split(f[at + 6], 3, 4), CellLayouts.SquarePit) : new int[0][],  // (an old round pit loads square)
             // (f[at + 7], the old middle chest, is read past)
             Spawns = f.Length > at + 8 ? SplitSpawns(f[at + 8]) : new SetSpawn[0],
-            Chests = f.Length > at + 9 ? Split(f[at + 9], 3) : new int[0][],
+            Chests = f.Length > at + 9 ? Split(f[at + 9], 3, 4) : new int[0][],
             Made = f.Length > at + 11 && f[at + 11] == "1",
             Seams = f.Length > at + 12 && f[at + 12].Length > 0 ? int.Parse(f[at + 12], System.Globalization.CultureInfo.InvariantCulture) & 15 : 0,
             Shifters = f.Length > at + 13 ? SplitShifters(f[at + 13]) : new int[0][],
@@ -400,7 +397,7 @@ namespace Arena
                 {
                     Tag = tag, Weight = int.Parse(f[1], System.Globalization.CultureInfo.InvariantCulture),
                     SetTraps = Split(f[5], 6, 8, 9),  // (f[2..4], the retired slots, are read past)
-                    Spawns = SplitSpawns(f[7]), Chests = Split(f[8], 3),
+                    Spawns = SplitSpawns(f[7]), Chests = Split(f[8], 3, 4),
                     Room = f.Length == 11 ? f[9] : "", Variant = f.Length == 11 ? int.Parse(f[10], System.Globalization.CultureInfo.InvariantCulture) : 0,
                 });
             }

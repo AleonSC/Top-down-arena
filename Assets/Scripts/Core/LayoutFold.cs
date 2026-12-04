@@ -90,8 +90,10 @@ namespace Arena
             {
                 var nv = p.Split(':');
                 var v = Items(nv[1])[0];
-                int n = v.Length > 3 && v[3] > 0 ? 4 : 3;  // (a 4th number: asleep, its wake radius)
-                if (nv[0] == SetSpawn.BasicName)
+                int n = v.Length > 4 && v[4] > 0 ? 5 : v.Length > 3 && v[3] > 0 ? 4 : 3;  // (a 4th number: asleep, its wake radius; a 5th: NOTHING %)
+                if (nv[0] == SetSpawn.RandomName)
+                    calls.Add(Call("SRandom", v, n));
+                else if (nv[0] == SetSpawn.BasicName)
                     calls.Add(Call("SBasic", v, n));
                 else if (SetSpawn.TryRole(nv[0], out var role))
                     calls.Add("SRole(FactionRole." + role + ", " + Call("", v, n).Substring(1));  // (a faction role's spot, FactionRoles.cs)
@@ -105,7 +107,10 @@ namespace Arena
         {
             var calls = new List<string>();
             foreach (var v in Items(text))
-                calls.Add("Ch(ChestKind." + Chest(v[0]) + ", " + Call("", new[] { v[1], v[2] }).Substring(1));
+            {
+                var at = v.Length > 3 && v[3] > 0 ? new[] { v[1], v[2], v[3] } : new[] { v[1], v[2] };  // (a 4th number: NOTHING %)
+                calls.Add(v[0] == CellLayout.ChestRandom ? Call("ChRandom", at) : "Ch(ChestKind." + Chest(v[0]) + ", " + Call("", at).Substring(1));
+            }
             return NewArray(calls);
         }
 
@@ -204,9 +209,35 @@ namespace Arena
             var calls = new List<string>();
             foreach (var p in pieces)
                 calls.Add("P(" + string.Join(", ", Array.ConvertAll(p, v => v.ToString(CultureInfo.InvariantCulture))) + ")");
-            return "// Core plan \"" + l.Name + "\" from the Grid Core editor: an entry of CoreLayouts.All (replace the one of that name)\n"
-                + "            new CoreLayout { Id = CoreLayoutId." + l.Id + ", Name = \"" + l.Name + "\", Blurb = \"" + (l.Blurb ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"") + "\",\n"
-                + "                Pieces = " + (calls.Count == 0 ? "new int[0][]" : NewArray(calls)) + " },\n";
+            return "// Core plan \"" + l.Name + "\" from the Grid Core editor: an entry of CoreLayouts.All (replace the one of that name, or add it last)\n"
+                + CoreEntry(l.Name, l.Blurb, calls) + ",\n";
+        }
+
+        /// A `new CoreLayout { ... }` entry of CoreLayouts.cs's `All` (its Id is its place in the list).
+        static string CoreEntry(string name, string blurb, List<string> calls) =>
+            "            new CoreLayout { Name = \"" + name.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\", Blurb = \"" + (blurb ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"") + "\",\n"
+            + "                Pieces = " + (calls.Count == 0 ? "new int[0][]" : NewArray(calls)) + " }";
+
+        /// A new plan's entry put last in CoreLayouts.cs's `all`; false if the list isn't found.
+        static bool AppendCore(ref string code, string entry)
+        {
+            int at = code.IndexOf("CoreLayout[] all =", StringComparison.Ordinal);
+            int open = at < 0 ? -1 : code.IndexOf('{', at);
+            int end = open < 0 ? -1 : BlockEnd(code, open);
+            if (end < 0)
+                return false;
+            int close = end - 1;  // (the list's closing brace)
+            int before = code.LastIndexOf('}', close - 1);  // (the last entry's end)
+            if (before < open)  // (an empty list: the first entry)
+            {
+                int lineStart = code.LastIndexOf('\n', close - 1) + 1;
+                code = code.Substring(0, open + 1) + "\n" + entry.TrimEnd() + ",\n" + code.Substring(lineStart);
+                return true;
+            }
+            int after = before + 1;
+            if (after < code.Length && code[after] == ',') after++;
+            code = code.Substring(0, before + 1) + ",\n" + entry.TrimEnd() + "," + code.Substring(after);
+            return true;
         }
 
         /// Just past the `}` that closes the `{` at `open` (an entry ends there whatever its last field is).
@@ -398,8 +429,26 @@ namespace Arena
             foreach (var line in Lines(edits))
             {
                 var f = line.Split('\t');
-                int from, to;
-                if (f.Length != 2 || !PiecesSpan(code, f[0], out from, out to))
+                int from = -1, to = -1;
+                bool found = f.Length == 2 && PiecesSpan(code, f[0], out from, out to);
+                if (!found && f.Length == 2 && whole && f[0].Trim().Length > 0 && code.IndexOf("Name = \"" + f[0] + "\",", StringComparison.Ordinal) < 0)
+                {
+                    var made = new List<string>();  // (a plan of yours: a new entry at the end of `all`)
+                    bool fine = true;
+                    foreach (var p in f[1].Split(';'))
+                        if (p.Length > 0)
+                        {
+                            var nums = p.Split(',');
+                            fine &= Array.TrueForAll(nums, v => int.TryParse(v.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _));
+                            made.Add("P(" + string.Join(", ", Array.ConvertAll(nums, v => v.Trim())) + ")");
+                        }
+                    if (fine && AppendCore(ref code, CoreEntry(f[0], "", made)))
+                    {
+                        folded.Add(f[0]);
+                        continue;
+                    }
+                }
+                if (!found)
                 {
                     keep.Append(line).Append('\n');
                     continue;

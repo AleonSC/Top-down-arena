@@ -1249,8 +1249,8 @@ namespace Arena
                 var cr = rooms[a - 1];
                 if (outline[group[a]] && Math.Min(cr.W, cr.H) < OutlineCoverMin && cr.Surprise != 1 + (int)SurpriseShape.Stash)
                     continue;  // (a sliver of a drawn outline: no cover in it)
-                if (gridRun && core != CoreLayoutId.None && IsGridCore(cr))
-                    continue;  // (the core's floor plan covers it: CoreLayouts.cs)
+                if (gridRun && IsGridCore(cr))
+                    continue;  // (the core's floor plan covers it, CoreLayouts.cs; with no plan of yours yet it's bare, Docs/CleanSlate.md)
                 if (IsVendor(cr.Kind))
                     continue;  // (a vendor room is bare: its wares stand on pedestals along its walls, ShopPedestals.cs)
                 AddCover(cover, cr, doorSpots, gridRun ? plans : null);
@@ -1300,7 +1300,7 @@ namespace Arena
                 Name = "Expanding",
                 Areas = areas, Doors = doors.ToArray(), Arrivals = arrivals.ToArray(), Portals = new WorldPortal[0], Spans = spans.ToArray(), Cover = cover.ToArray(), Pits = pits.ToArray(), NodeSpots = spots,
                 Min = new V2(minX, minY), Max = new V2(maxX, maxY),
-                Hub = 0, Core = core, Shifts = shifts.ToArray(), Floors = floors.ToArray(),
+                Hub = 0, Core = core, GridCore = gridRun, Shifts = shifts.ToArray(), Floors = floors.ToArray(),
             };
             var portals = new WorldPortal[links == null ? 0 : links.Count];  // bought portal pairs (Docs/RoomBuilding2.md step 2)
             for (int i = 0; i < portals.Length; i++)

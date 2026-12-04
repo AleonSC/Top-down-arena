@@ -3,12 +3,14 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The core's floor plans (Docs/Mockups/core-layouts.html): ten hand-made layouts for the
+    /// The core's floor plans (Docs/Mockups/core-layouts.html): hand-made layouts for the
     /// Grid run's 2 x 1 cell core (1800 x 900, owner Dec 1: redrawn for it). Each keeps the 6 door spots and the boss gate's floor in the middle clear.
     /// Walls are the only hard obstacles (a pillar is a square wall block, one or two squares); every other obstacle is crates, always a
     /// pair, a 2 x 2 block, or a heavy pair. Everything sits on the core's own grid (CoreLayouts.Sq squares, the cells' size in the world): walls
     /// one square thick with their edges on grid lines, crates one to a square on its middle.
-    public enum CoreLayoutId : byte { Colonnade, Citadel, CircuitBoard, Bastions, Terraces, ShatteredPlaza, HedgeMaze, Reactor, Trenches, Pinball, None }
+    /// A core plan: its index in `CoreLayouts.All` (owner Dec 4: the plans are yours, made with the Grid Core tab's NEW; none at first,
+    /// a bare core), or None.
+    public enum CoreLayoutId : byte { None = 255 }
 
     public class CoreLayout
     {
@@ -77,7 +79,13 @@ namespace Arena
         public const int Enemy = 12, EnemyCode0 = 1000;
 
         /// An enemy piece for a set spawn (its spot, count and wake radius already in the frame's units).
-        public static int[] EnemyPiece(SetSpawn s) => new[] { Enemy, s.X, s.Y, s.Basic ? (int)s.Role : EnemyCode0 + NameCode(s.Type.ToString()), s.Count, s.Wake };
+        /// (`who` = `EnemyRandom`: a random role for each enemy; a 7th number: the NOTHING chance, %, `SetSpawn.Nothing`.)
+        public static int[] EnemyPiece(SetSpawn s)
+        {
+            int who = s.Random ? EnemyRandom : s.Basic ? (int)s.Role : EnemyCode0 + NameCode(s.Type.ToString());
+            return s.Nothing > 0 ? new[] { Enemy, s.X, s.Y, who, s.Count, s.Wake, s.Nothing } : new[] { Enemy, s.X, s.Y, who, s.Count, s.Wake };
+        }
+        public const int EnemyRandom = FactionRoles.Count;
 
         /// An enemy piece as a set spawn (its X, Y and Wake in the frame's units), or false for a short piece or an unknown enemy.
         public static bool EnemyOf(int[] p, out SetSpawn s)
@@ -85,11 +93,12 @@ namespace Arena
             s = default(SetSpawn);
             if (p.Length < 6 || p[0] != Enemy)
                 return false;
+            int nothing = p.Length > 6 ? p[6] : 0;
             if (p[3] < EnemyCode0)
             {
-                if (p[3] < 0 || p[3] >= FactionRoles.Count)
+                if (p[3] < 0 || p[3] > EnemyRandom)
                     return false;
-                s = SetSpawn.RoleAt((FactionRole)p[3], p[1], p[2], Math.Max(1, p[4])).WithWake(p[5]);
+                s = (p[3] == EnemyRandom ? SetSpawn.RandomAt(p[1], p[2], Math.Max(1, p[4])) : SetSpawn.RoleAt((FactionRole)p[3], p[1], p[2], Math.Max(1, p[4]))).WithWake(p[5]).WithNothing(nothing);
                 return true;
             }
             if (byCode == null)
@@ -101,7 +110,7 @@ namespace Arena
             }
             if (!byCode.TryGetValue(p[3] - EnemyCode0, out var type))
                 return false;
-            s = new SetSpawn(type, p[1], p[2], Math.Max(1, p[4])).WithWake(p[5]);
+            s = new SetSpawn(type, p[1], p[2], Math.Max(1, p[4])).WithWake(p[5]).WithNothing(nothing);
             return true;
         }
         static Dictionary<int, EnemyType> byCode;
@@ -147,34 +156,58 @@ namespace Arena
         /// The core frame's units in the world (a square is Sq, SquareW px).
         public const float FrameToWorld = SquareW / Sq;
 
-        // The plans (owner Dec 4, Docs/CleanSlate.md: retired to Retired/CoreLayouts.txt, each made again in the Cell Editor's GRID CORE tab).
-        public static readonly CoreLayout[] All =
+        // The plans (owner Dec 4, Docs/CleanSlate.md: the ten old ones retired to Retired/CoreLayouts.txt; yours are made with the Grid Core
+        // tab's NEW and SAVE adds them here). Their `Id` is their place in the list (`Reindex`).
+        static CoreLayout[] all =
         {
-            new CoreLayout { Id = CoreLayoutId.Colonnade, Name = "Colonnade", Blurb = "",
-                Pieces = new int[0][] },
-            new CoreLayout { Id = CoreLayoutId.Citadel, Name = "Citadel", Blurb = "",
-                Pieces = new int[0][] },
-            new CoreLayout { Id = CoreLayoutId.CircuitBoard, Name = "Circuit Board", Blurb = "",
-                Pieces = new int[0][] },
-            new CoreLayout { Id = CoreLayoutId.Bastions, Name = "Bastions", Blurb = "",
-                Pieces = new int[0][] },
-            new CoreLayout { Id = CoreLayoutId.Terraces, Name = "Terraces", Blurb = "",
-                Pieces = new int[0][] },
-            new CoreLayout { Id = CoreLayoutId.ShatteredPlaza, Name = "Shattered Plaza", Blurb = "",
-                Pieces = new int[0][] },
-            new CoreLayout { Id = CoreLayoutId.HedgeMaze, Name = "Hedge Maze", Blurb = "",
-                Pieces = new int[0][] },
-            new CoreLayout { Id = CoreLayoutId.Reactor, Name = "Reactor", Blurb = "",
-                Pieces = new int[0][] },
-            new CoreLayout { Id = CoreLayoutId.Trenches, Name = "Trenches", Blurb = "",
-                Pieces = new int[0][] },
-            new CoreLayout { Id = CoreLayoutId.Pinball, Name = "Pinball", Blurb = "",
-                Pieces = new int[0][] },
         };
 
-        public static CoreLayout Get(CoreLayoutId id) => id < CoreLayoutId.None ? All[(int)id] : null;
+        /// The plans, in order (an id is a place in the list). Most this many: `Game.CoreLayoutsUsed` keeps a bit each.
+        public static CoreLayout[] All
+        {
+            get { if (!indexed) Reindex(); return all; }
+            set { all = value ?? new CoreLayout[0]; Reindex(); }
+        }
+        static bool indexed;
+        public const int Most = 30;
 
-        public static string Name(CoreLayoutId id) => id < CoreLayoutId.None ? All[(int)id].Name : "";
+        static void Reindex()
+        {
+            for (int i = 0; i < all.Length; i++)
+                all[i].Id = (CoreLayoutId)i;
+            indexed = true;
+        }
+
+        /// Adds a plan at the end (the Grid Core tab's NEW, or a line of yours in CoreLayoutEdits.txt); returns its index, or -1 when full.
+        public static int Add(CoreLayout l)
+        {
+            if (all.Length >= Most)
+                return -1;
+            var a = all;
+            Array.Resize(ref a, a.Length + 1);
+            a[a.Length - 1] = l;
+            All = a;
+            return a.Length - 1;
+        }
+
+        /// Takes a plan out (a new one of yours, not in the code yet); the ones after it move up a place.
+        public static void Remove(int index)
+        {
+            var l = new List<CoreLayout>(all);
+            l.RemoveAt(index);
+            All = l.ToArray();
+        }
+
+        /// The plan with this name's id, or None.
+        public static CoreLayoutId IdOf(string name)
+        {
+            int i = Array.FindIndex(All, l => l.Name == name);
+            return i < 0 ? CoreLayoutId.None : (CoreLayoutId)i;
+        }
+
+        public static CoreLayout Get(CoreLayoutId id) => (int)id < All.Length ? All[(int)id] : null;
+
+        public static string Name(CoreLayoutId id) => Get(id)?.Name ?? "";
 
         /// Every piece of the layout over the whole core, in the core's frame (a plan is the whole room since Dec 2; it was a
         /// quarter mirrored four ways, or a half turned 180 degrees: `Unfold` turns an old edit into a whole room).
@@ -321,17 +354,21 @@ namespace Arena
             return list;
         }
 
-        /// Host: the next layout, one not used yet this run (Used: a bit per layout; all ten used, they all come back).
+        /// Host: the next layout, one not used yet this run (Used: a bit per layout; all used, they all come back); None with no plans (a bare core).
         public static CoreLayoutId Pick(Random rng, ref int used, CoreLayoutId last)
         {
-            if ((used & ((1 << All.Length) - 1)) == (1 << All.Length) - 1)
+            int n = All.Length;
+            if (n == 0)
+                return CoreLayoutId.None;
+            int full = (1 << n) - 1;
+            if ((used & full) == full)
                 used = 0;
             var pool = new List<CoreLayoutId>();
-            for (int i = 0; i < All.Length; i++)
+            for (int i = 0; i < n; i++)
                 if ((used & (1 << i)) == 0 && (CoreLayoutId)i != last)
                     pool.Add((CoreLayoutId)i);
             if (pool.Count == 0)
-                pool.Add((CoreLayoutId)((((int)last) + 1) % All.Length));
+                pool.Add((int)last < n ? (CoreLayoutId)(((int)last + 1) % n) : (CoreLayoutId)0);
             var id = pool[rng.Next(pool.Count)];
             used |= 1 << (int)id;
             return id;

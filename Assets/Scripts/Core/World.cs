@@ -49,7 +49,8 @@ namespace Arena
         public V2[] NodeSpots;             // the Expanding map's nodes (same order): where each stands now. A claimed chest or relic stands at the middle of its room (Expansion.NodeSpotIn); null if none
         public V2 Min, Max;                // the world's box
         public int Hub;                    // the hub's area index
-        public CoreLayoutId Core = CoreLayoutId.None;  // a Grid run's core floor plan (CoreLayouts.cs): it takes the place of the boss cycle's plan in the hub
+        public CoreLayoutId Core = CoreLayoutId.None;  // a Grid run's core floor plan (CoreLayouts.cs); None: no plan (a bare core, or no core)
+        public bool GridCore;              // a Grid run's world: its core (a plan or bare floor) takes the place of the boss cycle's plan in the hub
         public float PortalR = 42f, PortalExit = 70f;
 
         Solid[] walls;
@@ -325,7 +326,7 @@ namespace Arena
             if (plans.TryGetValue(key, out d))
                 return d;
             var plan = Layouts.Get(hub);
-            bool core = Core != CoreLayoutId.None;  // (the core's own walls are in Cover already; its crates go down in place of the plan's)
+            bool core = GridCore;  // (the core's own walls are in Cover already; its crates go down in place of the plan's)
             var solids = new List<Solid>();
             if (!core)
                 foreach (var s in plan.Solids)
@@ -336,11 +337,11 @@ namespace Arena
             d = new LayoutDef
             {
                 Id = hub,
-                Name = core ? CoreLayouts.Name(Core) + " · " + Name : hub == LayoutId.Open ? Name : plan.Name + " · " + Name,
-                Blurb = core ? CoreLayouts.Get(Core).Blurb : plan.Blurb,
+                Name = core ? (Core != CoreLayoutId.None ? CoreLayouts.Name(Core) + " · " : "") + Name : hub == LayoutId.Open ? Name : plan.Name + " · " + Name,
+                Blurb = core ? CoreLayouts.Get(Core)?.Blurb ?? "" : plan.Blurb,
                 Edge = EdgeGates.Open,
                 Solids = solids.ToArray(),
-                Crates = core ? CoreLayouts.Crates(Core) : plan.Crates,
+                Crates = core ? (Core != CoreLayoutId.None ? CoreLayouts.Crates(Core) : new LayoutCrate[0]) : plan.Crates,
                 PlayerGates = new EdgeSpan[0],
                 EnemyGates = new EdgeSpan[0],
                 HasHold = !core && plan.HasHold,

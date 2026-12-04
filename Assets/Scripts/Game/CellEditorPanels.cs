@@ -495,6 +495,9 @@ namespace Arena
         }
 
         /// "< name >" on an inspector row; returns the step (-1, 0, 1). The mouse wheel over the name steps too.
+        /// NOTHING (owner Dec 4): the % chance each enemy or a chest is left out as the room is built, in `CedNothingStep`s.
+        int CedNothingRow(Rect row, int nothing) => Mathf.Clamp(nothing + CedNothingStep * CedStepRow(row, "NOTHING", CedNothingName(nothing), nothing > 0 ? CrtStyle.Warn : CrtStyle.Ink), 0, CedNothingMax);
+
         int CedStepRow(Rect row, string label, string value, Color ink)
         {
             Ui.Label(new Rect(row.x, row.y, 50f, row.height), label, 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
@@ -591,10 +594,10 @@ namespace Arena
                 }
                 else if (cedTool == CellTool.Chest)
                 {
-                    int n = CedChestKinds.Length;
-                    var kk = CedChestKinds[cedChestKind];
-                    cedChestKind = ((cedChestKind + CedStepRow(Row(0), "KIND", CedChestName((int)kk + 1), ChestInkOf(kk).ToColor())) % n + n) % n;
-                    Ui.Label(Row(1), "Click to place a chest anywhere.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft);
+                    int n = CedChestCodes.Length, code = CedChestCodes[cedChestKind];
+                    cedChestKind = ((cedChestKind + CedStepRow(Row(0), "KIND", CedChestName(code), CedChestInk(code))) % n + n) % n;
+                    cedNothing = CedNothingRow(Row(1), cedNothing);
+                    Ui.Label(Row(2), code == CellLayout.ChestRandom ? "A kind rolled by rarity as the room is built." : "Click to place a chest anywhere.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else if (cedTool == CellTool.Enemy)
                 {
@@ -603,7 +606,8 @@ namespace Arena
                     cedEnemy = ((cedEnemy + CedStepRow(Row(0), "KIND", CedSpawnKind(shown), CedSpawnColor(shown))) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(cedEnemyCount + CedStepRow(Row(1), "COUNT", "x" + cedEnemyCount, CrtStyle.Ink), 1, 8);
                     cedEnemyWake = Mathf.Clamp(cedEnemyWake + CedWakeStep * CedStepRow(Row(2), "ASLEEP", CedWakeName(cedEnemyWake), cedEnemyWake > 0 ? CrtStyle.Gold : CrtStyle.Ink), 0, CedWakeMax);
-                    Ui.Label(Row(3), cedEnemyWake > 0 ? "Click to place. They sleep until a player enters the ring or one is hit." : shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    cedNothing = CedNothingRow(Row(3), cedNothing);
+                    Ui.Label(Row(4), cedEnemyWake > 0 ? "Click to place. They sleep until a player enters the ring or one is hit." : shown.Random ? "Each one a random enemy of the faction as the room is built." : shown.Basic ? "The faction's " + FactionRoles.Blurb(shown.Role) + " as the room is built." : "Click to place. They sleep until seen.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else
                     Ui.Label(new Rect(inner.x, inner.y + 16f, inner.width, 44f), CedToolHint(cedTool), 10, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
@@ -625,16 +629,18 @@ namespace Arena
                 int st = CedStepRow(Row(0), "KIND", CedSpawnKind(s), CedSpawnColor(s));
                 int dc = CedStepRow(Row(1), "COUNT", "x" + s.Count, CrtStyle.Ink);
                 int dw = CedStepRow(Row(2), "ASLEEP", CedWakeName(s.Wake), s.Wake > 0 ? CrtStyle.Gold : CrtStyle.Ink);
-                if (st != 0 || dc != 0 || dw != 0)
+                int nn = CedNothingRow(Row(3), s.Nothing);
+                if (st != 0 || dc != 0 || dw != 0 || nn != s.Nothing)
                 {
                     CedPush();
                     cedEnemy = ((ei + st) % n + n) % n;
                     cedEnemyCount = Mathf.Clamp(s.Count + dc, 1, 8);
                     cedEnemyWake = Mathf.Clamp(s.Wake + CedWakeStep * dw, 0, CedWakeMax);
+                    cedNothing = nn;
                     s = CedSpawnOf(s.X, s.Y);
                     l.Spawns[cedSelIdx] = s;
                 }
-                v = CedNumRow(Row(3), "SPOT", "p", new[] { "x", "y" }, new[] { s.X, s.Y }, new[] { 0, 0 }, new[] { CedFW, CedFH });
+                v = CedNumRow(Row(4), "SPOT", "p", new[] { "x", "y" }, new[] { s.X, s.Y }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                 if (v[0] != s.X || v[1] != s.Y)
                     l.Spawns[cedSelIdx] = s.At(v[0], v[1]);
                 return;
@@ -705,15 +711,18 @@ namespace Arena
                     break;
                 case CedThing.Chest:
                 {
-                    int ci = Mathf.Max(0, Array.IndexOf(CedChestKinds, (ChestKind)(it[0] - 1))), n = CedChestKinds.Length;
-                    int st = CedStepRow(Row(0), "KIND", CedChestName(it[0]), ChestInkOf((ChestKind)(it[0] - 1)).ToColor());
-                    if (st != 0)
+                    int ci = Mathf.Max(0, Array.IndexOf(CedChestCodes, it[0])), n = CedChestCodes.Length, was = CellLayouts.ChestNothing(it);
+                    int st = CedStepRow(Row(0), "KIND", CedChestName(it[0]), CedChestInk(it[0]));
+                    int nn = CedNothingRow(Row(1), was);
+                    if (st != 0 || nn != was)
                     {
                         CedPush();
                         cedChestKind = ((ci + st) % n + n) % n;
-                        it[0] = (int)CedChestKinds[cedChestKind] + 1;
+                        cedNothing = nn;
+                        it = CedChestOf(it[1], it[2]);  // (a new row: its length follows NOTHING)
+                        l.Chests[cedSelIdx] = it;
                     }
-                    v = CedNumRow(Row(1), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
+                    v = CedNumRow(Row(2), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                     it[1] = v[0]; it[2] = v[1];
                     break;
                 }

@@ -568,7 +568,7 @@ namespace Arena
                 if (RoomsOn)
                 {
                     var w = CurrentWorld;
-                    if (w == null || w.Core != CoreLayoutId.None)
+                    if (w == null || w.GridCore)
                         return noShifts;
                 }
                 return Layouts.Get(Layout).ShiftWalls;
