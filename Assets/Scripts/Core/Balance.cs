@@ -116,7 +116,7 @@ namespace Arena
         // Walking has a little weight (Game.cs, your own movement): full speed in WalkStartTime, a turn of more than 90 degrees
         // in WalkStopTime, and letting go of every move key glides to a stop over WalkCoastTime. Short enough to dodge with,
         // long enough to feel.
-        public const float WalkStartTime = 0.06f, WalkStopTime = 0.04f, WalkCoastTime = 0.16f;
+        public const float WalkStartTime = 0.06f, WalkStopTime = 0.04f, WalkCoastTime = 0.24f;
         const float DashSpeed = 1200f;
         const float BulldozeSpeed = 750f, BulldozeTime = 0.35f, BulldozeDamage = 60f, BulldozeTail = 0.35f;
         const float RoarTime = 5f, RoarReduction = 0.4f;

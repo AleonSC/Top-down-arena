@@ -157,6 +157,7 @@ static partial class Program
         Check(1e6f - bystander.Hp >= Game.ArmSlam * dm - 1f, "with a slam of 90 round you (" + (1e6f - bystander.Hp).ToString("0.0") + ")");
         Run(s, dt, 1, () => client.Game.Players[1].ArmT == 0f);
         Check(client.Game.Players[1].ArmT == 0f, "the other screen sees it go");
+        step(Game.WalkCoastTime + 0.05f);  // (the roll's speed glides out like a walk's)
         float walkFrom = me.Pos.X;
         aim = me.Pos + new V2(-400f, 0f);
         step(0.3f);

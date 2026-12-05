@@ -238,7 +238,7 @@ static partial class Program
         float iceStart = Move(new V2(1f, 0f), 0.15f), iceCoast = Move(V2.Zero, 0.4f);
         Console.WriteLine("  frozen lake: first 0.15 s {0:0} px (plain {1:0}); after letting go {2:0} px more (plain {3:0})", iceStart, plainStart, iceCoast, plainCoast);
         Check(iceStart < plainStart * 0.7f && iceCoast > 20f, "Frozen Lake: speed builds up, and you slide on after letting go");
-        Check(plainCoast > 8f && plainCoast < 30f, "plain ground: letting go glides a short way to a stop");
+        Check(plainCoast > 8f && plainCoast < 40f, "plain ground: letting go glides a short way to a stop");
         var chilled = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(900f, 300f), 0f, 0, false });
         Check(Math.Abs(chilled.Speed - Defs.Get(EnemyType.Grunt).Speed * g.D(DiffKnob.EnemySpeed) * Paths.IceEnemySpeed) < 0.01f, "Frozen Lake: enemies are 10% slower");
         chilled.Hp = 0f; Step(host, dt);
