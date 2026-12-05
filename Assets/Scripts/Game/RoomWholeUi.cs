@@ -107,7 +107,10 @@ namespace Arena
         void CedOpenWhole(PieceShape shape, RoomDesign room, int set, int tier = 0, int variant = 0)
         {
             if (!cedWholeOn)
+            {
                 cedWholeFromTab = cedTab;
+                CedStashHistory();  // (the open cell's UNDO kept for when the room closes)
+            }
             cedWholeTier = room != null ? tier : 0;
             cedWholeVariant = room != null && tier > 0 ? variant : 0;
             cedWholeShape = shape;
@@ -203,8 +206,7 @@ namespace Arena
             cedWholeTier = 0;
             cedWholeVariant = 0;
             cedWholeBack = false;
-            cedUndo.Clear();
-            cedRedo.Clear();
+            CedLoadHistory();  // (the cell's own UNDO back)
             CedResetDrag();
             CedClearBoxes();
             CedSelect(CedThing.None, -1);

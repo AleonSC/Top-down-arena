@@ -47,7 +47,7 @@ A tiered mystery room's cells lean to layouts that hold a set of its tier (`Tier
   `CellPlan.Set`/`LootSet`, `ExpansionRoom.Sets` (set by `CombatMod`/`LootMod.ApplyRoom`; saved, on the wire), `Game.PlaceLootPieceChest`;
   the four tier layouts' contents are their sets; save line field 16, after the moving floors (`CellLayoutEdits.JoinSets`/`SplitSets`; an old line's tier
   comes in as a set of that tier, `FromLine`) and the fold (`LayoutFold.SetsCode`).
-- **Step 2, in-game Cell Editor**: one SET row in THIS LAYOUT (`DrawCedSetRow`): < > base or set, the tag (click), W weight,
+- **Step 2, in-game Cell Editor**: one SET row in THIS LAYOUT (`DrawCedSetRow`; since the Dec 5 audit a chip per set plus BASE and +, with TAGS, WEIGHT and DELETE on the rows under it): < > base or set, the tag (click), W weight,
   + and -; the canvas edits the shown set (`CellSets.Show` swaps it in, `Canonical` swaps back for every save); TEST builds the set
   shown; a list tag per cell with sets; WHOLE ROOM keeps a redrawn cell's sets. Preview `CELLED=20 CEDACTIVE=0 shot.sh x celled`.
 - **Step 3, Cell Editor artifact**: the same SET row (picker, tag, weight, + / -), the same line format, built-ins refreshed.
