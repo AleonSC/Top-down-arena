@@ -38,7 +38,9 @@ static partial class Program
             Func<V2, bool> inRoom = q => g.Expanded.Any(r => q.X > r.X + 30 && q.X < r.X1 - 30 && q.Y > r.Y + 30 && q.Y < r.Y1 - 30);
             Func<V2, float, bool> free = (q, pad) => inRoom(q) && d.Solids.All(s => !Layouts.Inside(s, q, pad)) && g.PitAt(q, pad) < 0;
             var types = new[] { EnemyType.Rioter, EnemyType.Guard };
-            int total = 0;
+            int total = 0, corner = 0, straight = 0, routeOk = 0;
+            g.DevPaths = true;  // (F1 PATHS: DevPaths.cs)
+            var pts = new List<V2>();
             var lost = new List<string>();
             for (int trial = 0; trial < 40; trial++)
             {
@@ -61,6 +63,15 @@ static partial class Program
                     g.Me.Pos = at;
                     spawnQueue.Clear();
                     Step(host, dt);
+                    if (trial == 0 && f % 30 == 0)
+                        foreach (var e in pack)
+                        {
+                            Game.DevPathMode mode;
+                            if (!g.DevPathOf(e, pts, out mode)) continue;
+                            if (mode == Game.DevPathMode.Corner) corner++;
+                            if (mode == Game.DevPathMode.Straight) straight++;
+                            if (pts.Count >= 2 && pts[0].CloserThan(e.Pos, 0.1f) && pts[pts.Count - 1].CloserThan(at, 200f) && (mode != Game.DevPathMode.Corner || pts.Count >= 3)) routeOk++;
+                        }
                 }
                 foreach (var e in pack)
                 {
@@ -69,6 +80,8 @@ static partial class Program
                         lost.Add(e.Type + " at " + (int)e.Pos.X + "," + (int)e.Pos.Y + ", you at " + (int)at.X + "," + (int)at.Y);
                 }
             }
+            g.DevPaths = false;
+            Check(corner > 20 && straight > 20 && routeOk >= (corner + straight) * 9 / 10, "F1 PATHS notes each walker's route: round corners (" + corner + ") or straight (" + straight + "), from its body to near you (" + routeOk + ")");
             Check(total >= 500 && lost.Count == 0, "every Rioter and veteran Guard reaches you round the hand-made rooms' walls (" + lost.Count + " of " + total + " didn't" + (lost.Count > 0 ? ": " + lost[0] : "") + ")");
         }
         finally { Game.TestFlank = false; }
