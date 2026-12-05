@@ -42,6 +42,7 @@ namespace Arena
 
         // Your own game's swing.
         bool hookWait;            // the key still down since a press, waiting for the hook's effect to say what it caught
+        bool hookLook;            // since a press, held or not: watching for the hook's effect (a miss gives the cooldown back)
         float hookWaitT;          // seconds since that press
         Effect swingFx;           // the hook that caught something you can swing on (flying until its flight is up)
         bool swingOn, glideOn;    // on the rope; flying off it after letting go
@@ -60,7 +61,7 @@ namespace Arena
             float aim = float.IsNaN(botGrappleAim) ? me.Aim : botGrappleAim;  // (a smart bot aims its hook at an enemy: BotMoveSwaps.cs)
             botGrappleAim = float.NaN;
             V2 aimAt = me.Pos + V2.FromAngle(aim) * GrappleRange;
-            hookWait = true;
+            hookWait = hookLook = true;
             hookWaitT = 0f;
             swingFx = null;
             if (IsHost)
@@ -95,36 +96,47 @@ namespace Arena
             {
                 if (swingOn || swingFx != null || hookWait)
                     SendGrappleLet(me);
-                hookWait = swingOn = glideOn = false;
+                hookWait = hookLook = swingOn = glideOn = false;
                 swingFx = null;
                 return false;
             }
-            if (hookWait)
+            Effect hookFx = null;
+            int hookKind = GrappleMiss;
+            if (hookLook)
             {
                 hookWaitT += dt;
+                foreach (var fx in Effects)
+                {
+                    if (fx.Kind != FxKind.GrappleHook || fx.T > hookWaitT + 0.02f)
+                        continue;  // (older hooks have been out longer than this press)
+                    int owner, target;
+                    GrappleDecode(fx.Radius, out owner, out hookKind, out target);
+                    if (owner != MyId)
+                        continue;
+                    hookFx = fx;
+                    hookLook = false;
+                    if (hookKind == GrappleMiss)
+                        dodgeCd = Math.Min(dodgeCd, Math.Max(0f, fx.Dur - fx.T));  // caught nothing: no cooldown, just the hook's way back
+                    break;
+                }
+                if (hookWaitT > 1f)
+                    hookLook = false;  // (no word from the host)
+            }
+            if (hookWait)
+            {
                 if (!held)
                 {
                     hookWait = false;
                     SendGrappleLet(me);  // let go before the catch: nothing to swing on
                 }
-                else
+                else if (hookFx != null)
                 {
-                    foreach (var fx in Effects)
-                    {
-                        if (fx.Kind != FxKind.GrappleHook || fx.T > hookWaitT + 0.02f)
-                            continue;  // (older hooks have been out longer than this press)
-                        int owner, kind, target;
-                        GrappleDecode(fx.Radius, out owner, out kind, out target);
-                        if (owner != MyId)
-                            continue;
-                        hookWait = false;
-                        if (kind == GrappleWall || kind == GrappleReel)
-                            swingFx = fx;
-                        break;
-                    }
-                    if (hookWaitT > 1f)
-                        hookWait = false;  // (no word from the host)
+                    hookWait = false;
+                    if (hookKind == GrappleWall || hookKind == GrappleReel)
+                        swingFx = hookFx;
                 }
+                else if (!hookLook)
+                    hookWait = false;
             }
             if (swingFx != null && !swingOn)
             {
@@ -286,6 +298,8 @@ namespace Arena
             run.T = reach / GrappleSpeed;
             grapples.Add(run);
             bool swing = run.Kind == GrappleWall || run.Kind == GrappleReel;
+            if (run.Kind == GrappleMiss)
+                p.GrappleCd = (run.T + GrappleBack) * 0.75f;  // caught nothing: no cooldown, just the hook's way back
             BroadcastFx(FxKind.GrappleHook, p.Pos, run.At, GrappleInk, GrappleCode(p.Id, run.Kind, run.Kind == GrappleReel ? run.Target : -1), run.T + GrappleBack + (swing ? SwingMax + 0.3f : 0f), Sfx.GrappleFire);
         }
 
