@@ -49,7 +49,8 @@ versions the owner edits one at a time, for variations of loot, enemies and trap
   variant switcher (+, DUPLICATE, WEIGHT; switching keeps the drawing in the room, `CedWholeKeep`); the ROOMS tab draws chests and
   enemies, the variant keys show their share and a red ! (`RoomDesigns.VariantProblems`: contents in BASE's walls or pits), NEXT
   ROLLS rolls by weight (`RdRollTier`), DUPLICATE (`RoomDesigns.CopyVariant`), and the variant box shows its cover
-  (`VariantCover`) with SPREAD (`SpreadVariant`: each slot's contents onto the slot's other cells or sets). The whole canvas lights
+  (`VariantCover`) with SPREAD (`SpreadVariant`: each slot's contents onto the slot's other cells or sets, fitted to their walls by
+  `CellSets.FitInto`: a thing that would sit in a wall or pit, or over another trap, moves to the nearest free spot within 200 px). The whole canvas lights
   the ROOMS tab and BACK returns to the tab it came from.
 
 ## Steps (all built Dec 4)
