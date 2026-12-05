@@ -67,9 +67,9 @@ namespace Arena
 
         World BuildExpansionWorld()
         {
-            var w = Expansion.Build(Expanded, Openings, Links, Nodes, CoreLayout);
+            var w = Expansion.Build(Expanded, Openings, Links, Nodes, CellEdOn ? CoreLayoutId.None : CoreLayout);
             if (CellEdOn)
-                CellShowcase.OpenWalls(w);  // the Cell Editor mode: every room open onto the floor round it (CellShowcase.cs)
+                CellShowcase.Canvas(w, CellEdEntries);  // the Cell Editor mode: a blank floor, only the spawned rooms' walls, each open onto it (CellShowcase.cs)
             return w;
         }
 
@@ -904,6 +904,7 @@ namespace Arena
             WriteFogCells(w);  // the explored cells of the unseen rooms (RoomFog.cs)
             WriteTrapWrecks(w);  // the room turrets shot to bits (RoomTraps.cs)
             WriteRelicGauntletClock(w);  // the lasers' clock (Gauntlet.cs)
+            WriteCellEdRooms(w);  // the Cell Editor mode's spawned rooms (CellEditorMode.cs)
             session.Broadcast(Proto.End(w));
         }
 
@@ -1015,6 +1016,7 @@ namespace Arena
             ReadFogCells(r);  // (RoomFog.cs)
             ReadTrapWrecks(r);  // (RoomTraps.cs)
             ReadRelicGauntletClock(r);  // (Gauntlet.cs)
+            ReadCellEdRooms(r);  // (CellEditorMode.cs)
         }
     }
 }

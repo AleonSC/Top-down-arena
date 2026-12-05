@@ -154,6 +154,8 @@ static partial class Shot {
       for (int i = 0; i < 600 && !host.Game.Running; i++) { Step(host); foreach (var c in others) Step(c); Thread.Sleep(2); }
       // Some upgrades so the bars have content.
     }
+    string cedRooms = Environment.GetEnvironmentVariable("CELLEDROOMS");  // CELLEDROOMS=pick:x:y,... (with CELLEDMODE=1): rooms spawned on the blank canvas (catalog number, lattice cell)
+    if (cedRooms != null) foreach (var cr in cedRooms.Split(',')) { var q = Array.ConvertAll(cr.Split(':'), int.Parse); host.Game.CellEdSpawn(q[0], q[1], q[2]); }
     string cedAt = Environment.GetEnvironmentVariable("CELLEDAT");
     if (cedAt != null) { var ca = Array.ConvertAll(cedAt.Split(','), int.Parse); foreach (var pl in host.Game.Players.Values) pl.Pos = pl.Disp = new V2(ca[0], ca[1]); }
     for (int f = 0; f < seconds * 60; f++) {
@@ -1047,6 +1049,16 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("CEDWARP") != null) {  // CEDWARP=<search> (with CELLEDMODE=1): the WARP panel open with that typed (CellEditorModeUi.cs)
       typeof(ArenaApp).GetField("cedWarpOpen", f2).SetValue(app, true);
       typeof(ArenaApp).GetField("cedWarpFind", f2).SetValue(app, Environment.GetEnvironmentVariable("CEDWARP"));
+    }
+    if (Environment.GetEnvironmentVariable("CEDSPAWN") != null) {  // CEDSPAWN=<search> (with CELLEDMODE=1): the SPAWN panel open with that typed; CEDPLACE=<pick> a room being placed, CEDREMOVE=1 REMOVE on; CEDMOUSE=x,y the pointer (CellEditorModeUi.cs)
+      typeof(ArenaApp).GetField("cedSpawnOpen", f2).SetValue(app, true);
+      typeof(ArenaApp).GetField("cedSpawnFind", f2).SetValue(app, Environment.GetEnvironmentVariable("CEDSPAWN"));
+    }
+    if (Environment.GetEnvironmentVariable("CEDPLACE") != null) typeof(ArenaApp).GetField("cedPlacing", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDPLACE")));
+    if (Environment.GetEnvironmentVariable("CEDREMOVE") != null) typeof(ArenaApp).GetField("cedRemoving", f2).SetValue(app, true);
+    if (Environment.GetEnvironmentVariable("CEDMOUSE") != null) {
+      var cm = Environment.GetEnvironmentVariable("CEDMOUSE").Split(',');
+      Input.mousePosition = new Vector3(float.Parse(cm[0], System.Globalization.CultureInfo.InvariantCulture), UnityEngine.Screen.height - float.Parse(cm[1], System.Globalization.CultureInfo.InvariantCulture), 0f);
     }
     if (Environment.GetEnvironmentVariable("DEVCELL") != null) {  // DEVCELL=x,y (with EXPANDMAP): Dev Kit DELETE CELL on, the mouse at that screen point (DevCellUi.cs)
       var dc = Environment.GetEnvironmentVariable("DEVCELL").Split(',');

@@ -148,7 +148,7 @@ namespace Arena
         /// Host, every frame: a Grid run's bare map (a new run, or after a map reset) gets its core: a free room each side of the start room, the walls between opened.
         void TickGridCore()
         {
-            if (!IsHost || !ExpandingOn || Expanded.Count > 0)
+            if (!IsHost || !ExpandingOn || Expanded.Count > 0 || CellEdOn)  // (the Cell Editor mode's canvas has no core rooms: CellEditorMode.cs)
                 return;
             Expanded.AddRange(Expansion.GridCore());
             SettleRoomFog();  // (the core starts seen, RoomFog.cs)

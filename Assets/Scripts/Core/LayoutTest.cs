@@ -108,7 +108,7 @@ namespace Arena
                 return r;
             }
             var at = Me.Pos;
-            if (!ExpandingOn || !Expanded.Exists(Expansion.IsGridCore))
+            if (!ExpandingOn || (!Expanded.Exists(Expansion.IsGridCore) && !CellEdOn))  // (the Cell Editor mode's canvas has no core rooms)
             {
                 r.Kind = DevRoomKind.Hub;
                 r.Hub = Layout;
