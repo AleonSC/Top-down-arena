@@ -463,7 +463,8 @@ namespace Arena
         {
             public float[,] Direct;  // the straight line between corners that see each other (else MaxValue)
             public int[][] Out, In;  // each corner's direct links out (Direct[i, k] set) and in (Direct[k, i] set)
-            public float[][] OutW, InW;  // their lengths: OutW[i][j] = Direct[i, Out[i][j]], InW[k][j] = Direct[In[k][j], k]
+            public float[][] OutW, InW;  // their lengths: OutW[i][j] = |Direct[i, Out[i][j]]|, InW[k][j] = |Direct[In[k][j], k]|
+            public bool[][] OutNarrow, InNarrow;  // a narrow line (Direct negative): clear for a body up to NarrowR, not GraphR
             public bool[][] OutCut, InCut;  // links through a crate that seals a gap (CrateSeals.cs; null: none), as of SealVer
             public int SealVer = -1;
         }
@@ -474,7 +475,9 @@ namespace Arena
             public int[] Next;    // the corner to head for from there (-1: straight at the target)
         }
 
-        const float GraphR = 22f, PortalHop = 40f;
+        // GraphR: the body a line between corners must clear; NarrowR: a slimmer one (most walkers: radius 16 and under) that may also
+        // take the lines only it clears, a half-square gap (owner Dec 5: a pack of Rioters piled up under a player in a 36 px channel).
+        const float GraphR = 22f, NarrowR = 16f, PortalHop = 40f;
         readonly Dictionary<LayoutDef, WayGraph> wayGraphs = new Dictionary<LayoutDef, WayGraph>();
         readonly Dictionary<LayoutDef, WayGraph> plainGraphs = new Dictionary<LayoutDef, WayGraph>();  // the same without the portals: enemies don't use them
         readonly Dictionary<long, GoalInfo> goalCost = new Dictionary<long, GoalInfo>();
@@ -607,26 +610,33 @@ namespace Arena
                     Dist[i, i] = 0f;
                     for (int j = i + 1; j < n; j++)
                     {
-                        bool blocked;
-                        if (grid != null)
-                            blocked = grid.Blocks(w[i], w[j], GraphR);  // (the same answer as testing every wall: on a grown map ~1000 corners make 500k lines)
-                        else
-                        {
-                            float sx0 = Math.Min(w[i].X, w[j].X), sx1 = Math.Max(w[i].X, w[j].X), sy0 = Math.Min(w[i].Y, w[j].Y), sy1 = Math.Max(w[i].Y, w[j].Y);
-                            blocked = lastHit >= 0 && SolidBlocks(solids[lastHit], w[i], w[j], GraphR);  // (the same both ways: tested once a pair; SegBlocked's test)
-                            for (int k = 0; k < solids.Length && !blocked; k++)
-                                if (box[4 * k] <= sx1 && box[4 * k + 1] >= sx0 && box[4 * k + 2] <= sy1 && box[4 * k + 3] >= sy0 && SolidBlocks(solids[k], w[i], w[j], GraphR))
-                                {
-                                    blocked = true;  // (only a solid whose padded box meets the line's box can block it)
-                                    lastHit = k;
-                                }
-                        }
-                        Dist[i, j] = blocked || OneWay != null && OneWay.OneWayBlocks(w[i], w[j]) ? float.MaxValue : w[i].DistanceTo(w[j]);  // (one way through a One-way piece's door)
-                        Dist[j, i] = blocked || OneWay != null && OneWay.OneWayBlocks(w[j], w[i]) ? float.MaxValue : w[i].DistanceTo(w[j]);
+                        bool blocked = Blocks(i, j, NarrowR);
+                        float len = w[i].DistanceTo(w[j]);
+                        if (!blocked && Blocks(i, j, GraphR))
+                            len = -len;  // a narrow line: only for a slim walker (WayGraph.OutNarrow)
+                        Dist[i, j] = blocked || OneWay != null && OneWay.OneWayBlocks(w[i], w[j]) ? float.MaxValue : len;  // (one way through a One-way piece's door)
+                        Dist[j, i] = blocked || OneWay != null && OneWay.OneWayBlocks(w[j], w[i]) ? float.MaxValue : len;
                     }
                     pairs -= n - 1 - i;
                 }
                 return Done;
+            }
+
+            /// Does a wall block the line between corners i and j for a body of radius r (at most GraphR)?
+            bool Blocks(int i, int j, float r)
+            {
+                if (grid != null)
+                    return grid.Blocks(w[i], w[j], r);  // (the same answer as testing every wall: on a grown map ~1000 corners make 500k lines)
+                float sx0 = Math.Min(w[i].X, w[j].X), sx1 = Math.Max(w[i].X, w[j].X), sy0 = Math.Min(w[i].Y, w[j].Y), sy1 = Math.Max(w[i].Y, w[j].Y);
+                if (lastHit >= 0 && SolidBlocks(solids[lastHit], w[i], w[j], r))
+                    return true;  // (the same both ways: tested once a pair; SegBlocked's test)
+                for (int k = 0; k < solids.Length; k++)
+                    if (box[4 * k] <= sx1 && box[4 * k + 1] >= sx0 && box[4 * k + 2] <= sy1 && box[4 * k + 3] >= sy0 && SolidBlocks(solids[k], w[i], w[j], r))
+                    {
+                        lastHit = k;  // (only a solid whose padded box meets the line's box can block it)
+                        return true;
+                    }
+                return false;
             }
         }
 
@@ -771,9 +781,12 @@ namespace Arena
                 for (int l = 0; l + 1 < d.Links.Length; l += 2)
                 {
                     int la = d.Links[l], lb = d.Links[l + 1];
-                    bool lblocked = SegBlocked(d, w[la], w[lb], GraphR);
-                    dist[la, lb] = portals ? PortalHop : lblocked || oneWay != null && oneWay.OneWayBlocks(w[la], w[lb]) ? float.MaxValue : w[la].DistanceTo(w[lb]);
-                    dist[lb, la] = portals ? PortalHop : lblocked || oneWay != null && oneWay.OneWayBlocks(w[lb], w[la]) ? float.MaxValue : w[la].DistanceTo(w[lb]);
+                    bool lblocked = SegBlocked(d, w[la], w[lb], NarrowR);
+                    float len = w[la].DistanceTo(w[lb]);
+                    if (!lblocked && SegBlocked(d, w[la], w[lb], GraphR))
+                        len = -len;  // (narrow: GraphJob)
+                    dist[la, lb] = portals ? PortalHop : lblocked || oneWay != null && oneWay.OneWayBlocks(w[la], w[lb]) ? float.MaxValue : len;
+                    dist[lb, la] = portals ? PortalHop : lblocked || oneWay != null && oneWay.OneWayBlocks(w[lb], w[la]) ? float.MaxValue : len;
                 }
             return dist;
         }
@@ -801,8 +814,13 @@ namespace Arena
                             continue;
                         if (Math.Min(w[i].X, w[j].X) > bx1 || Math.Max(w[i].X, w[j].X) < bx0 || Math.Min(w[i].Y, w[j].Y) > by1 || Math.Max(w[i].Y, w[j].Y) < by0)
                             continue;  // (only a wall whose padded box meets the line's box can block it)
-                        if (SolidBlocks(so, w[i], w[j], GraphR))
+                        if (SolidBlocks(so, w[i], w[j], NarrowR))
                             dist[i, j] = dist[j, i] = float.MaxValue;
+                        else if (SolidBlocks(so, w[i], w[j], GraphR))
+                        {
+                            if (dist[i, j] != float.MaxValue) dist[i, j] = -Math.Abs(dist[i, j]);  // (now narrow: GraphJob)
+                            if (dist[j, i] != float.MaxValue) dist[j, i] = -Math.Abs(dist[j, i]);
+                        }
                     }
             }
             if (portals && d.Links != null)  // (as GraphFor: the portals' two spots stay next to each other)
@@ -818,6 +836,8 @@ namespace Arena
             var ins = new int[n][];
             var outW = new float[n][];
             var inW = new float[n][];
+            var outN = new bool[n][];
+            var inN = new bool[n][];
             var tmp = new List<int>();
             for (int i = 0; i < n; i++)
             {
@@ -827,18 +847,28 @@ namespace Arena
                         tmp.Add(k);
                 outs[i] = tmp.ToArray();
                 outW[i] = new float[tmp.Count];
+                outN[i] = new bool[tmp.Count];
                 for (int j = 0; j < tmp.Count; j++)
-                    outW[i][j] = dist[i, tmp[j]];
+                {
+                    float v = dist[i, tmp[j]];
+                    outW[i][j] = Math.Abs(v);
+                    outN[i][j] = v < 0f;
+                }
                 tmp.Clear();
                 for (int k = 0; k < n; k++)
                     if (k != i && dist[k, i] != float.MaxValue)
                         tmp.Add(k);
                 ins[i] = tmp.ToArray();
                 inW[i] = new float[tmp.Count];
+                inN[i] = new bool[tmp.Count];
                 for (int j = 0; j < tmp.Count; j++)
-                    inW[i][j] = dist[tmp[j], i];
+                {
+                    float v = dist[tmp[j], i];
+                    inW[i][j] = Math.Abs(v);
+                    inN[i][j] = v < 0f;
+                }
             }
-            return new WayGraph { Direct = dist, Out = outs, In = ins, OutW = outW, InW = inW };
+            return new WayGraph { Direct = dist, Out = outs, In = ins, OutW = outW, InW = inW, OutNarrow = outN, InNarrow = inN };
         }
 
         const float GoalCell = 24f;  // GoalCosts shares one answer for targets in the same square this wide (a bigger map's rebuild is dear)
@@ -864,6 +894,7 @@ namespace Arena
             SealCuts(graph, w);  // (links through crates that seal a gap: CrateSeals.cs)
             var inCut = graph.InCut;
             var outCut = graph.OutCut;
+            bool slim = r <= NarrowR;  // (a fatter walker keeps off the narrow lines)
             int n = w.Length;
             // The best walk to the target from every corner at once: a Dijkstra out from the target, backwards along the
             // links, starting from the corners that see it (their last leg).
@@ -888,7 +919,7 @@ namespace Arena
                 var intoW = graph.InW[k];
                 for (int j = 0; j < into.Length; j++)
                 {
-                    if (inCut != null && inCut[k][j])
+                    if (inCut != null && inCut[k][j] || !slim && graph.InNarrow[k][j])
                         continue;
                     int i = into[j];
                     float c = top.Key + intoW[j];
@@ -915,7 +946,7 @@ namespace Arena
                 var outW = graph.OutW[i];
                 for (int j = 0; j < outOf.Length; j++)
                 {
-                    if (outCut != null && outCut[i][j])
+                    if (outCut != null && outCut[i][j] || !slim && graph.OutNarrow[i][j])
                         continue;
                     int k = outOf[j];
                     if (outW[j] + cost[k] < nb)
