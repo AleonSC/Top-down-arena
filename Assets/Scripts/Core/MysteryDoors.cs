@@ -524,7 +524,7 @@ namespace Arena
         }
 
         /// Host: the door opens if the player can pay. Mid-wave only once the rooms are up (the first room raises them between waves).
-        bool OpenMysteryDoor(Player p, int i)
+        bool OpenMysteryDoor(Player p, int i, bool free = false)
         {
             if (State == MatchState.Fighting && !RoomsUp)
                 return false;
@@ -535,7 +535,7 @@ namespace Arena
                 BroadcastExpansion();
                 return false;
             }
-            int price = MysteryDoors[i].Price;  // (what the door shows: its plan's price as it was rolled, Priced)
+            int price = free ? 0 : MysteryDoors[i].Price;  // (what the door shows: its plan's price as it was rolled, Priced; the F1 dock's FORCE OPEN: free, DevTools.cs)
             if (price > SpendableVectors(p))
             {
                 DoLog("mystery door refused: needs " + price + " vectors, " + p.Name + " has " + p.Vectors);

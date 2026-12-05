@@ -3131,7 +3131,7 @@ wheel scrolls it); where it is and how it's set are kept between sessions. In a
 match the game keeps running behind it (a click or scroll over the window is the window's alone: nothing under it is clicked and you don't shoot); in the lobby and menus it covers the
 screen. In it, one column with every tool in view (no tabs): a status strip (wave, enemies **LEFT**, **PLAYERS**, **FPS**; the title bar says HOST or GUEST), then
 **TOGGLES** as lamp keys (lit while on): **GOD** (everyone), **BOT**, **FREEZE**, **B = KILL** and **PATHS**; **RUN**: **HEAL**, **SKIP WAVE**, **SNAP** (run snapshots, below), **KILL ALL** and the
-Data Gates; **SPAWN**: **ENEMY…**, **UPGRADE…**, **ITEMS…**; **PARTY**: **LEVEL UP**, **MASTERY**, **STATS…**, **RESET**; **ACCOUNT**: your rank (+1, +10, 30, MAX, RESET);
+Data Gates; **SPAWN**: **ENEMY…**, **UPGRADE…**, **ITEMS…**, **ROOMS…**; **PARTY**: **LEVEL UP**, **MASTERY**, **STATS…**, **RESET**; **ACCOUNT**: your rank (+1, +10, 30, MAX, RESET);
 **WORLD**: traps, DELETE CELL and the 3D Engineer; **LABS**: **BOSS LAB**, **CELL EDITOR**, **UI EDITOR**; then **ERRORS** (the error log, below) and a line of hotkeys. The stat editor
 and the bigger tools (Spawn an enemy, Spawn an upgrade, Spawn a gadget, chest or relic, Run snapshots) open as sheets beside the window. While you type in one of
 its fields the game's keys are off. Outside a run only ACCOUNT, WORLD and LABS show.
@@ -3157,6 +3157,13 @@ its fields the game's keys are off. Outside a run only ACCOUNT, WORLD and LABS s
   one drops in front of that player as their own copy: walk onto it to pick it up. Click a chest (Upgrade, Gold, Vector, Relic, Piece,
   Buildables, Gadget, Generic) and one stands in front of them, opened like any chest (everyone gets their own item); it doesn't hold the wave. Click a relic (every one, by boss faction) and it goes
   straight into their relic slot, replacing the old one (hover for what it does); **REMOVE RELIC** empties the slot. Marks the run as a dev run.
+- **SPAWN > ROOMS… (host, in an Expanding run):** pick whose it is with several players. Click a piece card (every shape, plus the
+  Shop, Arms Dealer and Medic) to put it straight into their hand; **COMBAT**, **LOOT** (an Upgrade chest) and **ONE-WAY** set the
+  modifiers it carries, **RANDOM** rolls them like a dropped card's; a full hand (6) refuses more; **CLEAR HAND** empties it.
+  **FORCE OPEN**: **MYSTERY DOORS** opens every mystery door free (its room is theirs; opened in a break it arrives sealed),
+  **ARRIVING** unseals the rooms bought this break now (in a break their sleepers stay asleep), **DUELS** ends every mini-boss
+  duel (the mini-boss goes, the door opens, whoever is inside stays put and no new duel wakes till they've left), **OPEN ALL** does
+  all three; each key shows how many are shut. Marks the run as a dev run.
 - **PARTY > STATS… (host):** choose a player, then edit any of their stats by hand: type a number or use - / +.
   Type in **Filter** to narrow the list (e.g. "barrier"). Edited stats show in gold, are sent to every player's
   game, and stay on top of upgrades they pick later; **Reset stats** goes back to what their upgrades give.

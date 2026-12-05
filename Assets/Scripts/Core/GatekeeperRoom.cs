@@ -102,6 +102,8 @@ namespace Arena
                 }
                 if (State == MatchState.Intermission && !DuelsBetweenWaves)
                     continue;
+                if (DevQuietDuel(i))
+                    continue;  // (forced open from the F1 dock: no new duel till everyone has left, DevRooms.cs)
                 foreach (var p in Players.Values)
                     if (!p.Downed && a.Contains(p.Pos, -p.Def.BodyR - 30f))
                     {
@@ -198,8 +200,9 @@ namespace Arena
                 }
         }
 
-        /// Host, as a wave is cleared: an unbeaten mini-boss (and its men) goes, anyone still in its room is put out of the door.
-        void EndDuels()
+        /// Host, as a wave is cleared: an unbeaten mini-boss (and its men) goes, anyone still in its room is put out of the door
+        /// (`putOut` false: they stay where they are, the F1 dock's FORCE OPEN, DevRooms.cs).
+        void EndDuels(bool putOut = true)
         {
             if (duelBoss.Count == 0)
                 return;
@@ -218,7 +221,7 @@ namespace Arena
                         Enemies.Remove(e.Id);
                 V2 outside = DuelDoorOutside(area);
                 foreach (var p in Players.Values)
-                    if (a.Contains(p.Pos))
+                    if (putOut && a.Contains(p.Pos))
                         MovePlayer(p, outside);
             }
         }

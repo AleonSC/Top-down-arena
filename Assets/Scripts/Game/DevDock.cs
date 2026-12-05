@@ -104,7 +104,7 @@ namespace Arena
                 dockHit.Clear();
             bool inMatch = session.Screen == AppScreen.Game;
             bool host = session.IsHost;
-            if (!inMatch && (devSide || devSheet == 4 || devSheet == 5 || devSheet == 7))
+            if (!inMatch && (devSide || devSheet == 4 || devSheet == 5 || devSheet == 7 || devSheet == 9))
             {
                 devSide = false;
                 devSheet = 0;
@@ -234,7 +234,7 @@ namespace Arena
 
                 // SPAWN: each opens its sheet beside the window.
                 DockHead(col.Next(18f), "SPAWN", "opens a sheet");
-                var sp = DkStack.Cells(col.Next(30f), 3, 6f);
+                var sp = DkStack.Cells(col.Next(30f), 4, 6f);
                 GUI.enabled = was && host;
                 if (DkTintKey(sp[0], "ENEMY…", CrtStyle.Head, devSheet == 5, 12))
                     devSheet = devSheet == 5 ? 0 : 5;
@@ -243,6 +243,8 @@ namespace Arena
                     devSheet = devSheet == 4 ? 0 : 4;
                 if (DkTintKey(sp[2], "ITEMS…", CrtStyle.Head, devSheet == 7, 12))
                     devSheet = devSheet == 7 ? 0 : 7;
+                if (DkTintKey(sp[3], "ROOMS…", CrtStyle.Head, devSheet == 9, 12))  // piece cards and FORCE OPEN (DevRoomsUi.cs)
+                    devSheet = devSheet == 9 ? 0 : 9;
 
                 // PARTY: every player at once; STATS… opens the stat editor.
                 DockHead(col.Next(18f), "PARTY");
@@ -354,7 +356,8 @@ namespace Arena
 
         void DrawDockSheet(Rect r, bool inMatch)
         {
-            string title = devSheet == 8 ? "Error log" : devSheet == 6 ? "Run snapshots" : devSheet == 4 ? "Spawn an upgrade" : devSheet == 7 ? "Spawn items: vectors, gadgets, chests, relics" : "Spawn an enemy";
+            string title = devSheet == 8 ? "Error log" : devSheet == 6 ? "Run snapshots" : devSheet == 4 ? "Spawn an upgrade" : devSheet == 7 ? "Spawn items: vectors, gadgets, chests, relics"
+                : devSheet == 9 ? "Rooms: piece cards, force open" : "Spawn an enemy";
             var inner = DockBox(r, title);
             if (DkKey(new Rect(r.xMax - 40f, r.y + 6f, 30f, 22f), "x", false, 11))
                 devSheet = 0;
@@ -369,6 +372,10 @@ namespace Arena
             else if (devSheet == 7)
             {
                 if (inMatch) DrawDockGadgetsRelics(inner); else DevNotInMatch(inner, "spawn a gadget, chest or relic");  // DevSpawnItems.cs
+            }
+            else if (devSheet == 9)
+            {
+                if (inMatch) DrawDockRooms(inner); else DevNotInMatch(inner, "give piece cards or force rooms open");  // DevRoomsUi.cs
             }
             else if (inMatch)
                 DrawDockEnemies(inner);
