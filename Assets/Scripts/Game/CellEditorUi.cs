@@ -978,8 +978,8 @@ namespace Arena
                     cedSetOrig = new Vector2(l.SetTraps[cedSetMove][1], l.SetTraps[cedSetMove][2]);
                     cedSetMoved = false;
                 }
-                else if (e.button == 0 && (cedTool != CellTool.Wall || select) && pitAt >= 0)
-                {
+                else if (e.button == 0 && (cedTool != CellTool.Wall || select) && pitAt >= 0 && !(cedTool == CellTool.Pit && (cedFloorDraw || e.shift)))
+                {  // (DRAW MOVING FLOOR, or Shift, draws over a pit instead)
                     CedPush();  // grab a pit: it follows the mouse square by square (a round one by 25s)
                     cedPitMove = pitAt;
                     CedSelect(CedThing.Pit, pitAt);
@@ -1041,11 +1041,11 @@ namespace Arena
                     int o = cedShiftFloor ? FloorRows.At : 0;  // (a floor's row starts with its kind)
                     var sw = rows[cedShiftMove];
                     if (cedShiftHandle)
-                        sw[o + ShiftingWalls.SlideDist] = ShiftDragDist(cedShiftFloor ? FloorRows.Motion(sw) : sw, lx, ly, CellSnap, C);
+                        sw[o + ShiftingWalls.SlideDist] = ShiftDragDist(cedShiftFloor ? FloorRows.Motion(sw) : sw, lx, ly, CellSnap, Mathf.Max(W, H));
                     else
                     {
-                        sw[o] = Mathf.Clamp((int)cedSetOrig.x + Mathf.RoundToInt((lx - cedSetGrab.x) / CellSnap) * CellSnap, 0, C - sw[o + 2]);
-                        sw[o + 1] = Mathf.Clamp((int)cedSetOrig.y + Mathf.RoundToInt((ly - cedSetGrab.y) / CellSnap) * CellSnap, 0, C - sw[o + 3]);
+                        sw[o] = Mathf.Clamp((int)cedSetOrig.x + Mathf.RoundToInt((lx - cedSetGrab.x) / CellSnap) * CellSnap, 0, W - sw[o + 2]);  // (the frame: a whole room's cells too, not just the first)
+                        sw[o + 1] = Mathf.Clamp((int)cedSetOrig.y + Mathf.RoundToInt((ly - cedSetGrab.y) / CellSnap) * CellSnap, 0, H - sw[o + 3]);
                     }
                 }
                 if (e.type == EventType.MouseUp)

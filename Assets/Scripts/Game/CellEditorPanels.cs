@@ -595,7 +595,7 @@ namespace Arena
         {
             switch (t)
             {
-                case CellTool.Pit: return "Drag out a pit over whole floor squares.";
+                case CellTool.Pit: return "Drag out a pit over whole floor squares. Shift draws one over a pit.";
                 case CellTool.Select: return "Click anything to select it, drag to move it. Nothing is placed.";
                 case CellTool.Spikes: return "Drag out a spike plate; click one to switch its beat A / B.";
                 case CellTool.Slow: return "Drag out a slow field over whole floor squares.";
@@ -627,7 +627,7 @@ namespace Arena
                 else if (cedTool == CellTool.Pit)
                 {
                     cedFloorDraw = CedPairRow(Row(0), "DRAW", "PIT", "MOVING FLOOR", cedFloorDraw ? 1 : 0, CrtStyle.Gold) == 1;
-                    Ui.Label(Row(1), cedFloorDraw ? "Drag a floor over a pit: select it for its KIND and SLIDE, SPIN or MORPH." : CedToolHint(cedTool), 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    Ui.Label(Row(1), cedFloorDraw ? "Drag a floor right over a pit: select it for its KIND and SLIDE, SPIN or MORPH." : CedToolHint(cedTool), 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else if (cedTool == CellTool.Laser)
                 {
