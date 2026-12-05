@@ -1056,6 +1056,24 @@ static partial class Shot {
       string followAt = Environment.GetEnvironmentVariable("CAMAT");  // CAMAT=x,y here too: look at that spot of the map
       if (followAt != null && followAt.Contains(",")) { var fp = followAt.Split(','); follow = new V2(float.Parse(fp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(fp[1], System.Globalization.CultureInfo.InvariantCulture)); }
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, follow);
+      if (Environment.GetEnvironmentVariable("REVEALCAM") != null) {  // REVEALCAM=1 (with MYSTERYOPEN or ARRIVING): the camera zoomed out on the new room (ArrivalTour.cs), mid-hold
+        var mfa = BindingFlags.NonPublic | BindingFlags.Instance;
+        object[] ra = { follow, z, null, null };
+        if (Environment.GetEnvironmentVariable("REVEALCAM") == "wave") for (int ri = 0; ri < host.Game.Expanded.Count; ri++) { var rq = host.Game.Expanded[ri]; rq.Arriving = false; host.Game.Expanded[ri] = rq; }  // REVEALCAM=wave: opened mid-wave (no tour)
+        bool on = (bool)typeof(ArenaApp).GetMethod("MysteryRevealFocus", mfa).Invoke(app, ra);
+        if (!on) {
+          ((System.Collections.Generic.HashSet<long>)typeof(ArenaApp).GetField("arrToured", mfa).GetValue(app)).Clear();
+          typeof(ArenaApp).GetMethod("StartArrivalTour", mfa).Invoke(app, null);
+          var holds = (System.Collections.Generic.List<float>)typeof(ArenaApp).GetField("arrTourHolds", mfa).GetValue(app);
+          if (holds.Count > 0) {
+            if (UnityEngine.Time.unscaledTime < 10f) UnityEngine.Time.unscaledTime = 10f;
+            typeof(ArenaApp).GetField("arrTourAt", mfa).SetValue(app, UnityEngine.Time.unscaledTime - 0.45f - holds[0] * 0.5f);
+            on = (bool)typeof(ArenaApp).GetMethod("ArrivalTourFocus", mfa).Invoke(app, ra);
+          }
+        }
+        Console.Error.WriteLine("revealcam: " + on + " zoom " + ra[3]);
+        if (on) { typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, ra[2]); typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, ra[3]); }
+      }
       if (Environment.GetEnvironmentVariable("BREACHTOUR") != null) {  // BREACHTOUR=1 (with BREACHAGE on a breach wave): the warning's camera tour (BreachTour.cs), no enemies yet
         host.Game.Enemies.Clear();
         var tourArgs = new object[] { typeof(ArenaApp).GetField("camFocus", f2).GetValue(app), null };

@@ -82,7 +82,11 @@ namespace Arena
 
     public static class Layouts
     {
-        public const float EdgeT = 25f, WallT = 50f, WayPad = 30f;  // (on the 50 px floor grid, RoomTraps.Tile: walls a square thick, the edge wall half one)
+        public const float EdgeT = 25f, WallT = 50f, WayPad = 30f;
+        /// A corner's spot hugging it in a tight gap (MakeWaypoints), and how clear of other walls it must be: inside the steering's slim line width (LayoutRules.cs NarrowR).
+        public const float TightPad = 17f, TightClear = 16f;
+        /// Gaps between walls narrower than this get a spot either side of their middle (MakeWaypoints): twice the steering's line width, LayoutRules.cs GraphR.
+        const float GapMost = 44f;  // (on the 50 px floor grid, RoomTraps.Tile: walls a square thick, the edge wall half one)
         const float W = Game.Width, H = Game.Height;
 
         static readonly List<LayoutDef> defs = Build();
@@ -263,30 +267,83 @@ namespace Arena
         internal static V2[] MakeWaypoints(LayoutDef d, V2 lo, V2 hi, IEnumerable<V2> extra, float clear = 18f, bool squarePillars = false)
         {
             var pts = new List<V2>();
+            var tight = new List<V2>();  // each box corner's spot hugging it, for when the usual one falls in another wall (below)
+            var usual = new List<int>();  // (the usual spot's place in pts, for each)
             if (extra != null)
                 pts.AddRange(extra);
             foreach (var s in d.Solids)
             {
                 if (s.Edge)
                     continue;
-                if (s.Round && squarePillars)
-                    for (int i = 0; i < 4; i++)
-                        pts.Add(s.Pos + new V2((i % 2 == 0 ? -1f : 1f) * (s.R + WayPad), (i < 2 ? -1f : 1f) * (s.R + WayPad)));
-                else if (s.Round)
+                if (s.Round && !squarePillars)
+                {
                     for (int i = 0; i < 8; i++)
                         pts.Add(s.Pos + V2.FromAngle(MathX.Tau * i / 8f + 0.39f) * (s.R + WayPad));
-                else
-                    for (int i = 0; i < 4; i++)
-                        pts.Add(s.Pos + new V2((i % 2 == 0 ? -1f : 1f) * (s.HW + WayPad), (i < 2 ? -1f : 1f) * (s.HH + WayPad)));
+                    continue;
+                }
+                float hw = s.Round ? s.R : s.HW, hh = s.Round ? s.R : s.HH;
+                for (int i = 0; i < 4; i++)
+                {
+                    float sx = i % 2 == 0 ? -1f : 1f, sy = i < 2 ? -1f : 1f;
+                    usual.Add(pts.Count);
+                    pts.Add(s.Pos + new V2(sx * (hw + WayPad), sy * (hh + WayPad)));
+                    tight.Add(s.Pos + new V2(sx * (hw + TightPad), sy * (hh + TightPad)));
+                }
             }
+            // A corner whose usual spot is inside another wall (a gap narrower than two pads: a half-square channel) gets the spot
+            // hugging it instead, so steering has a corner in the gap (owner Dec 5: a pack piled up under a player in a 36 px channel).
+            int first = pts.Count;  // (the tight spots added from here)
+            for (int i = 0; i < tight.Count; i++)
+            {
+                bool blocked = false;
+                foreach (var s in d.Solids)
+                    if (Inside(s, pts[usual[i]], clear))
+                    {
+                        blocked = true;
+                        break;
+                    }
+                if (blocked)
+                    pts.Add(tight[i]);  // (checked like any spot below, against TightClear)
+            }
+            // A gap between two walls too narrow for the usual lines (under two GraphR, LayoutRules.cs) but one a slim walker fits
+            // (over two TightClear): a spot either side of its middle, so a line runs straight through it (owner Dec 5: Guards paced
+            // between the two corners beside a half-square door, neither of them lined up with it).
+            var boxCorners = new List<KeyValuePair<int, V2>>();  // (solid, corner)
+            for (int k = 0; k < d.Solids.Length; k++)
+            {
+                var s = d.Solids[k];
+                if (s.Edge || s.Round && !squarePillars)
+                    continue;
+                float hw = s.Round ? s.R : s.HW, hh = s.Round ? s.R : s.HH;
+                for (int i = 0; i < 4; i++)
+                    boxCorners.Add(new KeyValuePair<int, V2>(k, s.Pos + new V2((i % 2 == 0 ? -1f : 1f) * hw, (i < 2 ? -1f : 1f) * hh)));
+            }
+            for (int i = 0; i < boxCorners.Count; i++)
+                for (int j = i + 1; j < boxCorners.Count; j++)
+                {
+                    if (boxCorners[i].Key == boxCorners[j].Key)
+                        continue;
+                    V2 a = boxCorners[i].Value, b = boxCorners[j].Value, ab = b - a;
+                    if (Math.Abs(ab.X) >= GapMost || Math.Abs(ab.Y) >= GapMost)
+                        continue;  // (most pairs: far apart)
+                    float gap = ab.Length;
+                    if (gap <= 2f * TightClear || gap >= GapMost)
+                        continue;
+                    V2 m = (a + b) * 0.5f, across = ab.Orthogonal() / gap;
+                    pts.Add(m + across * WayPad);
+                    pts.Add(m - across * WayPad);
+                }
             var keep = new List<V2>();
+            int idx = 0;
             foreach (var p in pts)
             {
+                bool tightSpot = idx++ >= first;
                 if (p.X < lo.X + 40f || p.Y < lo.Y + 40f || p.X > hi.X - 40f || p.Y > hi.Y - 40f)
                     continue;
                 bool inside = false;
+                float pad = tightSpot ? TightClear : clear;
                 foreach (var s in d.Solids)
-                    if (Inside(s, p, clear))
+                    if (Inside(s, p, pad))
                     {
                         inside = true;
                         break;
