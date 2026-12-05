@@ -42,16 +42,29 @@ namespace Arena
         {
             var pits = game.ActivePits;
             WallView();  // (this frame's view box)
-            foreach (var s in pits)
+            SyncPitGroups(pits);
+            foreach (var g in pitGroups)
             {
-                if (game.FogHidesStill(s.Pos))
+                bool seen = false;
+                foreach (int m in g.Pits)
+                    seen |= !game.FogHidesStill(pits[m].Pos);
+                if (!seen)
                     continue;
-                if (!WallSeen(s.Pos.X - s.HW - 200f, s.Pos.Y - s.HH - 200f, s.Pos.X + s.HW + 200f, s.Pos.Y + s.HH + 200f))
+                var b = g.Box;
+                if (!WallSeen(b.Pos.X - b.HW - 200f, b.Pos.Y - b.HH - 200f, b.Pos.X + b.HW + 200f, b.Pos.Y + b.HH + 200f))
                     continue;  // (off screen, with room for the bottom's parallax: WallView's box, DrawRoomsFloor)
-                var pd = PitBottom(s);
-                DrawBoxPit(s, pd);
-                DrawPitDepths(s, pd, t);
-                DrawBoxLip(s);
+                var pd = PitBottom(b);
+                if (g.Pits.Length == 1)
+                {
+                    DrawBoxPit(b, pd);
+                    DrawPitDepths(b, pd, t, null);
+                    DrawBoxLip(b);
+                    continue;
+                }
+                DrawGroupPit(g, pd);
+                foreach (int m in g.Pits)
+                    DrawPitDepths(pits[m], pd, t, g);
+                DrawGroupLip(g);
             }
         }
 
@@ -104,7 +117,7 @@ namespace Arena
         }
 
         /// Down the shaft: dust motes sinking, and the shadows of whatever is over the void, cast on the bottom.
-        void DrawPitDepths(Solid s, PitDepth pd, float t)
+        void DrawPitDepths(Solid s, PitDepth pd, float t, PitGroup g)
         {
             uint seed = (uint)(s.Pos.X * 7f + s.Pos.Y * 13f);
             int motes = Mathf.Clamp((int)((s.HW + s.HH) / 30f), 5, 14);
@@ -113,6 +126,8 @@ namespace Arena
                 float h1 = Hash01(seed + (uint)i * 3u), h2 = Hash01(seed + (uint)i * 3u + 1u), h3 = Hash01(seed + (uint)i * 3u + 2u);
                 V2 lip = s.Pos + new V2((h1 * 2f - 1f) * s.HW * 0.95f, (h2 * 2f - 1f) * s.HH * 0.95f);
                 float d = (t * 0.12f + h3) % 1f;
+                if (g != null && !g.Rect && !InHole(g, pd.Of(lip), 0f))
+                    continue;  // (its fall would show past the hole's edge)
                 Circle(PitDown(pd, lip, d), 1.5f * (1f - d * 0.6f), PitStoneHi.WithAlpha(0.35f * Mathf.Sin(d * Mathf.PI)), 6);
             }
             var shade = new Rgba(0f, 0f, 0f, 0.6f);
@@ -198,7 +213,7 @@ namespace Arena
             int pit = game.PitAt(fx.Pos, 6f);
             V2 deep = fx.Pos;
             if (pit >= 0)
-                deep = PitBottom(game.ActivePits[pit]).Of(fx.Pos);
+                deep = PitBottomAt(pit).Of(fx.Pos);
             if (s < PitFallTime)  // falling away
             {
                 float u = s / PitFallTime, e = u * u;

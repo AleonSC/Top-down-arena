@@ -189,6 +189,17 @@ static partial class Program
             pk = g.PitKills;
             Run(s, dt, Game.CrumbleShake + 0.4f, null, () => { calm(); foreach (var p in g.Players.Values) p.Pos = pit.Pos + across * (half + 120f); cg.Me.Pos = pit.Pos + across * (half + 120f); });
             Check(!g.Enemies.ContainsKey(ce.Id) && g.PitKills == pk + 1, "an enemy on a crumbling floor falls with it");
+
+            // a second crumbling floor (not the first in the list) crumbles on its own
+            Run(s, dt, Game.CrumbleGone + 0.5f, null, () => { calm(); foreach (var p in g.Players.Values) p.Pos = pit.Pos + across * (half + 120f); cg.Me.Pos = pit.Pos + across * (half + 120f); });
+            var pit2 = pits[1];
+            var cr2 = new MovingFloor(FloorKind.Crumbling, new ShiftWall { Mid = pit2.Pos, Shape = ShiftShape.Rect, W = cr.Motion.W, H = cr.Motion.H });
+            foreach (var gg in new[] { g, cg }) gg.CurrentWorld.Floors = new[] { cr, cr2 };
+            crumbles = g.Crumbles; falls = g.PlayerFalls;
+            cg.Me.Pos = pit2.Pos;
+            dropped = false;
+            Run(s, dt, Game.CrumbleShake + 0.8f, null, () => { calm(); dropped |= cg.PitFallT > 0f; });
+            Check(g.Crumbles == crumbles + 1 && dropped && g.PlayerFalls == falls + 1 && g.FloorGone(1) && !g.FloorGone(0), "a second crumbling floor crumbles under you too, the first left whole");
         }
         finally
         {
