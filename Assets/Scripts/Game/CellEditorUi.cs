@@ -207,6 +207,11 @@ namespace Arena
 
         void CedSave()
         {
+            if (game.CellEdOn && !session.IsHost)
+            {
+                cedNote = "Only the host saves in the Cell Editor mode: your edits are already in everyone's game.";
+                return;
+            }
             if (cedWholeOn)
                 CedWholeSave();  // (SAVE TO ROOM: RoomWholeUi.cs)
             else
@@ -258,6 +263,13 @@ namespace Arena
         /// TEST: apply the edits in this game (not saved) and build this layout as a single cell in the run, standing you in it.
         void CedTestCell()
         {
+            if (game.CellEdOn && !cedWholeOn)
+            {
+                CedApplyAll();  // (the Cell Editor mode: edits are live already, on every room using the cell, for everyone)
+                game.CellEdRebuild();
+                cedNote = "Live: every room using this cell already shows it, for everyone.";
+                return;
+            }
             if (cedWholeOn)
             {
                 CedWholeTest();
@@ -655,6 +667,13 @@ namespace Arena
             DrawCedCanvas(cell, l, problems);
             DrawCedProblemStrip(new Rect(cell.x, cell.yMax + 4f, cell.width, 18f), problems);
 
+            DrawCedRightColumn(right, acts, l);
+        }
+
+        /// The CELLS tab's right column: tools, inspector, THIS LAYOUT, the note, the action bar (also docked beside the world in the
+        /// Cell Editor mode's build view, CellEditorBuildUi.cs).
+        void DrawCedRightColumn(Rect right, Rect acts, CellLayout l)
+        {
             float y = DrawCedTools(right) + 6f;
             bool shiftSel = cedSelKind == CedThing.Shifter || cedSelKind == CedThing.Floor;  // (a shifting wall's or moving floor's motion panel takes THIS LAYOUT's box too)
             bool enemyRows = cedSelKind == CedThing.Spawn || (cedSelKind == CedThing.None && cedTool == CellTool.Enemy);  // (KIND, COUNT, ASLEEP, NOTHING, then SPOT or a hint)

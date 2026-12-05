@@ -529,6 +529,26 @@ namespace Arena
             return n;
         }
 
+        /// One layout's line from another player (BuildSync.cs): set, or added if it's a cell of yours the pile lacks. Unlike `Parse`
+        /// the file's saved lines are left alone (SAVE still measures from the file).
+        public static bool ApplyLine(string line)
+        {
+            Snapshot();
+            var f = line.Split('\t');
+            if (f.Length < 5 || f.Length > 16)
+                return false;
+            try
+            {
+                var l = FromLine(f, 0);
+                int index = Array.FindIndex(CellLayouts.All, x => x.Name == f[0]);
+                if (index >= 0) Set(index, l);
+                else if (l.Made) CellLayouts.Add(l);
+                else return false;
+                return true;
+            }
+            catch (FormatException) { return false; }
+        }
+
         public static int Load(string path) => File.Exists(path) ? Parse(File.ReadAllText(path)) : 0;
 
         public static void Save(string path) => Save(path, null);

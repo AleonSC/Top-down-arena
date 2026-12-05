@@ -154,6 +154,11 @@ namespace Arena
         /// SAVE: every edited hub plan, core plan and boss arena (a group with a problem stays unsaved and says why).
         void ArSave()
         {
+            if (game.CellEdOn && !session.IsHost)
+            {
+                hubNote = coreNote = arenaNote = "Only the host saves in the Cell Editor mode: your edits are already in everyone's game.";
+                return;
+            }
             var notes = new List<string>();
             if (HubAnyDirty) { HubSave(); notes.Add(hubNote); }
             if (CoreAnyDirty) { CoreSave(); notes.Add(coreNote); }

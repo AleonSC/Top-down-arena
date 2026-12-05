@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 613: live build sync in the Cell Editor mode (Core/BuildSync.cs, Core/BuildCursors.cs): new `Msg.BuildEdit` (both ways: int player, byte BuildDomain, string name, string line) and `Msg.BuildCursor` (client -> host: short x, y, byte state, string what; host -> all: byte count, then int player and the same) after `Msg.LeverPull`
 - 612: the Cell Editor mode's blank canvas (Core/CellEditorMode.cs): `Msg.ExpandState` ends, in the mode only, with the spawned rooms (ushort count, then each its catalog number ushort and lattice cell short x, short y)
 - 611: levers (Core/Wiring.cs): `Msg.WireState` adds the levers' states (ushort count, eight a byte) after the wires; new `Msg.LeverPull` (client -> host: ushort lever index) after `Msg.WireState`
 - 610: wiring (Core/Wiring.cs): new `Msg.WireState` after `Msg.FloorCrumble` (host -> all: the powered wires, ushort count then each an int `Wiring.WorldChannel`); wired doors swing from it on every game

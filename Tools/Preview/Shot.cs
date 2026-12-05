@@ -1097,6 +1097,18 @@ static partial class Shot {
         if ((bool)typeof(ArenaApp).GetMethod("BreachTourFocus", f2).Invoke(app, tourArgs)) typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, tourArgs[1]);
       }
     }
+    if (Environment.GetEnvironmentVariable("CEDBUILD") != null) {  // CEDBUILD=1 (with CELLEDMODE=1): the BUILD view over CAMAT (or you); CEDEDIT=x,y a world point whose cell is edited in place; CEDCURSOR=x,y,what another player's pointer (PLAYERS=2) (CellEditorBuildUi.cs)
+      typeof(ArenaApp).GetField("cedBuildOn", f2).SetValue(app, true);
+      var cfAt = Environment.GetEnvironmentVariable("CAMAT");
+      V2 bf = me.Disp; if (cfAt != null) { var bp = cfAt.Split(','); bf = new V2(float.Parse(bp[0]), float.Parse(bp[1])); }
+      typeof(ArenaApp).GetField("cedBuildFocus", f2).SetValue(app, bf);
+      if (Environment.GetEnvironmentVariable("ZOOM") != null) typeof(ArenaApp).GetField("cedBuildZoom", f2).SetValue(app, float.Parse(Environment.GetEnvironmentVariable("ZOOM"), System.Globalization.CultureInfo.InvariantCulture));
+      var ce = Environment.GetEnvironmentVariable("CEDEDIT");
+      if (ce != null) { var cp = ce.Split(','); typeof(ArenaApp).GetMethod("CedEditAt", f2).Invoke(app, new object[] { new V2(float.Parse(cp[0]), float.Parse(cp[1])) }); }
+      var cc = Environment.GetEnvironmentVariable("CEDCURSOR");
+      if (cc != null) { var cp = cc.Split(','); foreach (var pl in host.Game.Players.Values) if (pl.Id != host.Game.MyId) host.Game.BuildCursorsNow[pl.Id] = new BuildCursor { At = new V2(float.Parse(cp[0]), float.Parse(cp[1])), State = BuildCursors.Editing, What = cp.Length > 2 ? cp[2] : "" }; }
+      typeof(ArenaApp).GetMethod("CedBuildCam", f2).Invoke(app, new object[] { 0f });
+    }
     if (Environment.GetEnvironmentVariable("SWING") != null)  // draw the swings once first (then throw that away), so each is already seen (its owner known) as after its first frame in the game
     {
       var slashE = typeof(ArenaApp).GetMethod("DrawSlashE", f2);

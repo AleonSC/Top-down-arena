@@ -147,9 +147,11 @@ namespace Arena
             {
                 cedModeEdOpen = false;
                 cedPlacing = -1;
-                cedRemoving = cedSpawnOpen = false;
+                cedRemoving = cedSpawnOpen = cedBuildOn = false;
                 return;
             }
+            if (Event.current.type == EventType.Repaint)
+                CedBuildTick();  // your pointer, your working copies out to the others (CellEditorBuildUi.cs)
             bool edOpen = cellEditorOpen;
             if (cedModeEdOpen && !edOpen)
                 game.CellEdRebuild();  // (your edits, new cells and rooms show on the map)
@@ -162,8 +164,8 @@ namespace Arena
                 var e = list[i];
                 var c = CellEdGroupCols[(int)e.Group];
                 V2 a = ToUi(new V2(e.X0, e.Y0)), b = ToUi(new V2(e.X1, e.Y1));
-                if (b.X < -40f || a.X > W + 40f || b.Y < -40f || a.Y - 60f > H)
-                    continue;
+                if (b.X < -40f || a.X > W + 40f || b.Y < -40f || a.Y - 60f > H || (CedEditingInPlace && i == cedEdEntry))
+                    continue;  // (off screen; or the room being edited in place, whose canvas carries its name)
                 float cellPx = (b.X - a.X) / e.W;  // (the labels shrink as the camera pulls out, so neighbours' don't run together)
                 int size = Mathf.Clamp(Mathf.RoundToInt(cellPx / 10f), 9, 16);
                 float w = Mathf.Max(cellPx * 1.6f, b.X - a.X);
@@ -205,10 +207,13 @@ namespace Arena
                 else
                     cedClearArm = Time.unscaledTime + 3f;  // (a second press within 3 s clears)
             }
-            kx += 96f;
-            if (LayoutEditorsOn && DkKey(new Rect(kx, ky, 76f, 32f), "WARP", cedWarpOpen, FxCalm, size: 12, minSize: 9, accent: CellEdColor, sub: "J", enabled: list.Count > 0, rawSize: true))
+            kx += 94f;
+            if (LayoutEditorsOn && DkKey(new Rect(kx, ky, 78f, 32f), "BUILD", cedBuildOn, FxCalm, size: 12, minSize: 9, accent: CrtStyle.Gold, sub: "O", rawSize: true))
+                CedBuildToggle();  // (every player: CellEditorBuildUi.cs)
+            kx += 84f;
+            if (LayoutEditorsOn && DkKey(new Rect(kx, ky, 68f, 32f), "WARP", cedWarpOpen, FxCalm, size: 12, minSize: 9, accent: CellEdColor, sub: "J", enabled: list.Count > 0, rawSize: true))
                 CedWarpToggle();
-            if (LayoutEditorsOn && DkKey(new Rect(plate.xMax - 162f, ky, 150f, 32f), "EDIT THIS ROOM", false, FxCalm, size: 12, minSize: 9, accent: CellEdColor, enabled: here >= 0, rawSize: true))
+            if (LayoutEditorsOn && DkKey(new Rect(plate.xMax - 92f, ky, 80f, 32f), "EDIT HERE", false, FxCalm, size: 12, minSize: 9, accent: CellEdColor, enabled: here >= 0, rawSize: true))
             {
                 OpenCellEditor();  // CellEditorUi.cs
                 CedLoadHere();     // (THIS ROOM)
@@ -218,6 +223,7 @@ namespace Arena
             if (ev.type == EventType.KeyDown && free)
             {
                 if (LayoutEditorsOn && ev.keyCode == KeyCode.J && list.Count > 0) { CedWarpToggle(); ev.Use(); }
+                else if (LayoutEditorsOn && ev.keyCode == KeyCode.O && !CedEditingInPlace) { CedBuildToggle(); ev.Use(); }
                 else if (host && ev.keyCode == KeyCode.K) { CedSpawnToggle(); ev.Use(); }
                 else if (ev.keyCode == KeyCode.Escape && (cedPlacing >= 0 || cedRemoving)) { cedPlacing = -1; cedRemoving = false; ev.Use(); }
             }
@@ -231,15 +237,20 @@ namespace Arena
             if (hint != null)
                 Ui.Label(new Rect(plate.x, plate.yMax + 4f, plate.width, 18f), hint, 11, cedRemoving ? CrtStyle.Danger : CellEdColor, TextAnchor.MiddleCenter, true);
 
+            DrawCedBuild();      // the BUILD view: a cell edited in place, its tools docked at the right (CellEditorBuildUi.cs)
+            DrawBuildCursors();  // everyone else's pointer, name and what they edit
             cedSpawnR = cedWarpR = new Rect(0f, 0f, 0f, 0f);
             if (cedWarpOpen)
                 DrawCedWarp(cedWarpR = new Rect(W / 2f - 260f, plate.yMax + 26f, 520f, 470f), list);
             if (cedSpawnOpen && host)
                 DrawCedSpawn(cedSpawnR = new Rect(14f, 100f, 400f, Mathf.Max(300f, H - 100f - 140f)));
 
-            // A click on the floor: put the picked room down (again and again), or take the one under the mouse away.
-            if (ev.type == EventType.MouseDown && host && (cedPlacing >= 0 || cedRemoving) && !cellEditorOpen
-                && !cedPlateR.Contains(ev.mousePosition) && !cedSpawnR.Contains(ev.mousePosition) && !cedWarpR.Contains(ev.mousePosition))
+            // A click on the floor: put the picked room down (again and again), or take the one under the mouse away; in the BUILD view
+            // with neither, a room's cell opens in place.
+            bool onPanel = cedPlateR.Contains(ev.mousePosition) || cedSpawnR.Contains(ev.mousePosition) || cedWarpR.Contains(ev.mousePosition);
+            if (ev.type == EventType.MouseDown && !onPanel && cedPlacing < 0 && !cedRemoving && CedBuildClick(ev))
+                return;
+            if (ev.type == EventType.MouseDown && host && (cedPlacing >= 0 || cedRemoving) && !cellEditorOpen && !onPanel && !cedDockR.Contains(ev.mousePosition))
             {
                 if (ev.button == 1)
                 {
