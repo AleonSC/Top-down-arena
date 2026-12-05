@@ -38,11 +38,19 @@ versions the owner edits one at a time, for variations of loot, enemies and trap
   belongs to one of the room's sets.
 - **Cell sets the pieces use** (PLAIN / COMBAT / LOOT, from piece modifiers) stay as they are. A cell's own I / II / III sets stay as a
   fallback for a tiered room whose room has no variant on that cell.
-- **Editing** (`Game/RoomTiersUi.cs`): the ROOMS tab's TIER row (BASE / I / II / III, then the tier's variants and **+**), EDIT VARIANT
-  / + VARIANT open the whole-room canvas in tier mode (`RoomWholeUi.cs`: SAVE TO ROOM refuses changed walls, pits or shifting walls),
+- **Editing** (`Game/RoomTiersUi.cs`): the ROOMS tab's TIER row (BASE / I / II / III, then the tier's variants and **+**), EDIT
+  / + NEW / DUPLICATE open the whole-room canvas in tier mode (`RoomWholeUi.cs`: SAVE TO ROOM refuses changed walls, pits or shifting walls),
   the variant's WEIGHT and DELETE under THIS ROOM, and COPY CODE (`LayoutFold.RoomCopyText`: the room's line, then its cells).
   A room renamed carries its variants along; a room deleted takes them off its cells. ROOMS tab SAVE saves the cells too when a
   variant changed them.
+- **Editor audit** (owner Dec 5): ROOMS tab UNDO covers variant edits (`RdSnap`: the rooms plus the cells as they were); the
+  whole-room canvas on a variant locks WALL / PIT / STAMP and wall, pit and shifting-wall picks, and puts BASE's walls and pits back
+  if a group move or paste changes them (`CedKeepBaseShape`); SHOW BASE draws BASE's contents faint; THIS ROOM there is a tier and
+  variant switcher (+, DUPLICATE, WEIGHT; switching keeps the drawing in the room, `CedWholeKeep`); the ROOMS tab draws chests and
+  enemies, the variant keys show their share and a red ! (`RoomDesigns.VariantProblems`: contents in BASE's walls or pits), NEXT
+  ROLLS rolls by weight (`RdRollTier`), DUPLICATE (`RoomDesigns.CopyVariant`), and the variant box shows its cover
+  (`VariantCover`) with SPREAD (`SpreadVariant`: each slot's contents onto the slot's other cells or sets). The whole canvas lights
+  the ROOMS tab and BACK returns to the tab it came from.
 
 ## Steps (all built Dec 4)
 

@@ -95,6 +95,33 @@ static partial class Program
             put(RoomDesigns.EditVariant(room, 0, -1));
             bool none = RoomDesigns.Variants(room, 1).Count == 0 && !CellLayouts.All.Any(l => l.Sets.Any(x => x.Room.Length > 0));
             Check(weighted && renamed && one && none, "a variant's weight changes, a renamed room keeps its variants, and they delete one at a time or all at once");
+
+            // The editor's helpers (owner Dec 5 audit): DUPLICATE, SPREAD to a room's other cells, and a variant's contents in BASE's walls
+            put(RoomDesigns.PutVariant(room, shown, parts, 1, 1, 2));
+            put(RoomDesigns.CopyVariant(room, 1, 1, 2));
+            var vd = RoomDesigns.Variants(room, 1);
+            int ai = CellLayouts.IndexOf(a);
+            Func<int, int, int[][]> chestsOf = (li, v) => CellLayouts.All[li].Sets.First(x => RoomDesigns.IsVariant(x, room.Name, 1, v)).Chests;
+            bool dup = vd.Count == 2 && vd[1][0] == 2 && vd[1][1] == 2 && chestsOf(ai, 2).Length == chestsOf(ai, 1).Length;
+            string cc = CellLayouts.All[7].Name, d = CellLayouts.All[8].Name;
+            room.SetList.Add(new RoomSet { Cells = { new RoomPick(cc, 1, 0), new RoomPick(d, 1, 1) } });
+            int before = RoomDesigns.VariantCover(room, 1, 1, out int cells);
+            put(RoomDesigns.SpreadVariant(room, shown, 1, 1));
+            int after = RoomDesigns.VariantCover(room, 1, 1, out _);
+            int ci = CellLayouts.IndexOf(cc), di = CellLayouts.IndexOf(d), bi = CellLayouts.IndexOf(b);
+            bool sameA = chestsOf(ci, 1).Length == chestsOf(ai, 1).Length && chestsOf(ci, 1).Zip(chestsOf(ai, 1), (x, y) => x.SequenceEqual(y)).All(t => t);
+            bool sameB = chestsOf(di, 1).Length == chestsOf(bi, 1).Length && chestsOf(di, 1).Zip(chestsOf(bi, 1), (x, y) => x.SequenceEqual(y)).All(t => t);  // (both turned once: the same frame)
+            Check(dup && before == 2 && cells == 4 && after == 4 && sameA && sameB,
+                "DUPLICATE copies a variant with its weight; SPREAD gives it to the other sets' cells in their slots (" + before + "/" + cells + " then " + after + ")");
+            var wall = CellLayouts.All[ai].Walls.FirstOrDefault(w => w[2] >= 50 && w[3] >= 50) ?? CellLayouts.All[ai].Walls[0];
+            var inWall = new[] { (int)ChestKind.Generic + 1, wall[0] + wall[2] / 2, wall[1] + wall[3] / 2 };
+            var bad = RoomWhole.Compose(PieceShape.Domino, shown);
+            var o0 = RoomWhole.Origin(PieceShape.Domino, 0);
+            bad.Chests = bad.Chests.Concat(new[] { new[] { inWall[0], o0[0] + inWall[1], o0[1] + inWall[2] } }).ToArray();
+            put(RoomDesigns.PutVariant(room, shown, RoomWhole.Split(PieceShape.Domino, bad, shown.Select(p => p.Cell).ToList()), 3, 1, 1));
+            var stale = RoomDesigns.VariantProblems(room, 3, 1);
+            Check(stale.Any(x => x.StartsWith(a + ": ")) && !RoomDesigns.VariantProblems(room, 1, 2).Any(x => x.StartsWith(a + ": ")),
+                "a variant with a chest in BASE's wall is flagged on that cell, one with BASE's contents there isn't (" + string.Join("; ", stale) + ")");
         }
         finally
         {
