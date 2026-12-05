@@ -470,6 +470,7 @@ static partial class Program
         Test("channelsteer", "a Rioter pack comes into a half-square (36 px) channel after you: corners hug tight gaps, slim walkers take narrow lines (Layouts.cs TightPad, LayoutRules.cs NarrowR)", () => ChannelSteerTest(Dt)),
         Test("cratesteer", "enemies walk round the core plans' walls and crates together and reach you, none stuck at a crate or corner", () => CrateSteerTest(Dt)),
         Test("floorgrid", "the 50 px floor grid: the arena floor plans, cell layouts and pit variants, rolled room cover, the Survival room and the Wall Kick panels all sit on it", () => FloorGridTest()),
+        Test("wiring", "wiring and placed cameras: door rows turn and mirror, cameras, plates and doors are no traps, the editor's problems, a built cell's plate, door and camera on both machines, the door shut until a player is on its plate, open everywhere, held for someone in its way, shut again", () => WiringTest(Dt)),
         Test("devcells", "Dev Kit DELETE CELL: a cell cut from its box, a line cut in two rooms, a one-cell room off with the rooms after it moved down, every map left sound, host only, players put on floor, the client in step", () => DevCellsTest(Dt)),
         Test("mapreset", "the Campaign map resets after each boss: kits kept, half the spent vectors back, saved", () => MapResetTest(Dt)),
         Test("longrun", "the 100-wave Campaign: two legs a track wave, the boss after every tenth, half XP, saves and continuing, the party's level at the first boss", () => LongRunTest(Dt), () => LongRunPaceTest(Dt)),

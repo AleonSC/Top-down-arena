@@ -270,7 +270,7 @@ namespace Arena
                 PlantSetSpawns(made);  // (the enemies its cells place, asleep: DormantGroups.cs; a Combat piece's come from its cells' Combat sets)
                 if (PieceMods.Loot.Get(mods) == 0)  // (a Loot piece's chests come with its card's kind: PieceMods.cs)
                     PlaceSetChests(made, "piece");  // (the chests its cells place; RoomChests.cs, Docs/CleanSlate.md)
-                PlantCamera(made);     // (SecurityCamera.cs: and now and then a camera in a corner)
+                PlantSetCameras(made);  // (the cameras its cells place, SecurityCamera.cs; no random ones since Dec 5)
             }  // (the room went out unseen in BuildNow's list: RoomFog.cs)
         }
 

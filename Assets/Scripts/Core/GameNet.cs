@@ -327,6 +327,9 @@ namespace Arena
                 case Msg.GateState:
                     ReadGateState(r);
                     break;
+                case Msg.WireState:
+                    ReadWireState(r);  // Wiring.cs
+                    break;
                 case Msg.Record:
                     ReadRecord(r);  // RunSaves.cs
                     break;

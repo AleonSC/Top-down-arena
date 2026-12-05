@@ -1029,6 +1029,7 @@ namespace Arena
             StaleEnemyIndex();  // EnemyIndex.cs: regather the enemies by type this tick
             StepRouteBuild();  // LayoutRules.cs: a new map's corner graph, a slice a tick
             SyncShiftClock();  // ShiftingWalls.cs: sight asks the world's shifting walls at the traps' clock
+            TickWiring(dt);    // Wiring.cs: pressure plates power their wires, wired doors swing
             if (IsHost)
             {
                 hostClock += dt;  // (every host tick, whatever the state: Dodge.cs times clients' dodges by it)

@@ -200,7 +200,7 @@ namespace Arena
             if (ctrl && k == KeyCode.S) { CedSave(); e.Use(); return; }
             if (ctrl)
                 return;
-            foreach (var group in new[] { CedBuildTiles, CedSetTiles })
+            foreach (var group in new[] { CedBuildTiles, CedSetTiles, CedWireTiles })
                 foreach (var t in group)
                     if (t.Key == k)
                     {
@@ -435,6 +435,8 @@ namespace Arena
         /// A tool's little picture on its tile, drawn in the middle of `r`, as the canvas draws the thing.
         static void CedToolIcon(Rect r, CellTool t, Color c)
         {
+            if (CedWireIcon(r, t))
+                return;  // (CellEditorWiring.cs)
             float cx = r.center.x, cy = r.center.y;
             Func<float, float, float, float, Rect> B = (x, y, w, h) => new Rect(cx + x, cy + y, w, h);
             switch (t)
@@ -502,7 +504,9 @@ namespace Arena
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedBuildTiles, 0, CedBuildTiles.Length) + 4f;
             CedSection(new Rect(col.x, y, col.width, 12f), "PLACE", "exactly this (TRAP ODDS rolls)");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSetTiles, 0, 4) + 4f;
-            y = DrawCedTileRow(col.x, y, col.width, 36f, CedSetTiles, 4, 4);
+            y = DrawCedTileRow(col.x, y, col.width, 36f, CedSetTiles, 4, 4) + 4f;
+            CedSection(new Rect(col.x, y, col.width, 12f), "SECURITY · WIRING", "plates open doors");
+            y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedWireTiles, 0, CedWireTiles.Length);  // (CellEditorWiring.cs)
             return y;
         }
 
@@ -585,6 +589,8 @@ namespace Arena
                 case CedThing.Spawn: return "ENEMY SPOT";
                 case CedThing.SetTrap:
                     int t = l.SetTraps[i][0];
+                    if (CedWireName(t) != null)
+                        return CedWireName(t);
                     return t == CellLayout.TrapOdds ? "TRAP ODDS (" + (100 - CedOddsSum(l.SetTraps[i])) + "% EMPTY)" : t == (int)TrapKind.Laser ? "LASER" : t == (int)TrapKind.Turret ? "TURRET" : t == (int)TrapKind.Slow ? "SLOW FIELD" : t == (int)TrapKind.Trapdoor ? "TRAPDOOR" : "SPIKE PLATE";
             }
             return "";
@@ -593,6 +599,8 @@ namespace Arena
         /// What the tool does, for the inspector when nothing is selected and the tool has no options.
         static string CedToolHint(CellTool t)
         {
+            if (CedWireHint(t) != null)
+                return CedWireHint(t);
             switch (t)
             {
                 case CellTool.Pit: return "Drag out a pit over whole floor squares.";
@@ -774,6 +782,8 @@ namespace Arena
                     break;
                 }
                 case CedThing.SetTrap:
+                    if (CedWireInspector(l, it, Row))
+                        break;  // (a camera, pressure plate or door: CellEditorWiring.cs)
                     if (it[0] == (int)TrapKind.Laser)
                     {
                         v = CedNumRow(Row(0), "END A", "a", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
