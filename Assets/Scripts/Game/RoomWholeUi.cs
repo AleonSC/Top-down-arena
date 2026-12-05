@@ -6,7 +6,7 @@ namespace Arena
 {
     /// The Cell Editor's WHOLE ROOM mode (owner Dec 3, Docs/CellDesigner.md "Whole rooms"): a piece shape's cells drawn as one canvas
     /// with every tool (the CELLS tab's canvas, its frame the shape's cell box: `CedFW` / `CedFH`). Opened blank from the CELLS list's
-    /// WHOLE ROOM (a shape picker) or from a room on the ROOMS tab (DRAW WHOLE: its set put together, `RoomWhole.Compose`). SAVE TO ROOM
+    /// WHOLE ROOM (a shape picker) or from a room on the ROOMS tab (EDIT AS ONE: its set put together, `RoomWhole.Compose`). SAVE TO ROOM
     /// cuts it into a cell per slot (`RoomWhole.Split`: yours, rooms only, each knowing its open seams) that go in as one SET of the room,
     /// then saves the cells and rooms as SAVE does; TEST builds the room in your run.
     public partial class ArenaApp
@@ -40,7 +40,7 @@ namespace Arena
             cedWhole.Walls = b.Walls;
             cedWhole.Pits = b.Pits;
             cedWhole.Shifters = b.Shifters;
-            cedNote = "Walls and pits are BASE's on a tier variant: draw them on BASE (DRAW WHOLE on the ROOMS tab's BASE).";
+            cedNote = "Walls and pits are BASE's on a tier variant: draw them on BASE (EDIT AS ONE on the ROOMS tab's BASE).";
         }
         Rect cedShapeAt;
 
@@ -174,7 +174,7 @@ namespace Arena
             }
             if (CedShapeKey(cedWhole) != cedWholeBaseShape)
             {
-                why = "Not saved: a tier variant keeps BASE's walls and pits. REVERT them (draw walls and pits on BASE: DRAW WHOLE with the BASE tab).";
+                why = "Not saved: a tier variant keeps BASE's walls and pits. REVERT them (draw walls and pits on BASE: EDIT AS ONE with the BASE tab).";
                 return null;
             }
             var problems = RoomWhole.Problems(cedWholeShape, cedWhole);

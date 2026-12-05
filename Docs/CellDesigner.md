@@ -43,7 +43,7 @@ a set's cell used nowhere else is drawn over in place), **bridge seams** (a wall
 gutter in the built room: `CellPlan.Seams`, `CellLayouts.AddBridges`), **every tool** on the whole canvas. The canvas is the shape's cells
 at 600 each (the gutter isn't drawn); a cut cell keeps `CellLayout.Seams` (its sides open onto the room's other cells), so its door-lane,
 doorway and edge rules skip those sides. Each cell still needs its own sleeper, trap and loot spot. Entry: CELLS list WHOLE ROOM (shape
-picker), ROOMS tab NEW WHOLE / DRAW WHOLE (a room's set, or a SLOTS room's first cells: SAVE adds it as a set). Code: `Core/RoomWhole.cs`,
+picker), ROOMS tab DRAW NEW (under the list) / EDIT AS ONE (on the room) (a room's set, or a SLOTS room's first cells: SAVE adds it as a set). Code: `Core/RoomWhole.cs`,
 `Game/RoomWholeUi.cs`; suite `roomwhole`. The Cell Editor artifact has the same mode.
 
 ## Trap odds squares (owner Dec 3)

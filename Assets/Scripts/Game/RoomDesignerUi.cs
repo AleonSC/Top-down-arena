@@ -318,7 +318,9 @@ namespace Arena
             var ids = RdRoomsOf(rdShape);
             CedSection(new Rect(col.x, y, col.width, 14f), Expansion.PieceShapeName((PieceShape)rdShape).ToUpperInvariant() + " ROOMS", ids.Count + " made");
             y += 16f;
-            var keys = DkStack.Cells(new Rect(col.x, col.yMax - 24f, col.width, 24f), 3, 4f);
+            var keyTop = DkStack.Cells(new Rect(col.x, col.yMax - 52f, col.width, 24f), 2, 4f);  // (NEW / DRAW NEW over DUPLICATE / DELETE)
+            var keyLow = DkStack.Cells(new Rect(col.x, col.yMax - 24f, col.width, 24f), 2, 4f);
+            var keys = new[] { keyTop[0], keyTop[1], keyLow[0], keyLow[1] };
             var list = new Rect(col.x, y, col.width, keys[0].y - y - 4f);
             const float rowH = 30f;
             int fit = Mathf.Max(1, (int)((list.height + 2f) / (rowH + 2f)));
@@ -364,10 +366,12 @@ namespace Arena
                 rdPicking = true;
                 rdNote = "A new DRAFT room: pick a cell for every slot, then set it LIVE.";
             }
+            if (DkTintKey(keys[1], "DRAW NEW", CrtStyle.Head, false, 10))
+                CedOpenWhole((PieceShape)rdShape, null, 0);  // (a blank canvas of this shape, saved as a new room's set: RoomWholeUi.cs)
             var cur = RdRoom;
             bool was = GUI.enabled;
             GUI.enabled = was && cur != null;
-            if (DkTintKey(keys[1], "DUPLICATE", CrtStyle.Head, false, 10) && cur != null)
+            if (DkTintKey(keys[2], "DUPLICATE", CrtStyle.Head, false, 10) && cur != null)
             {
                 RdPush();
                 var c = cur.Clone();
@@ -377,7 +381,7 @@ namespace Arena
                 rdRoom = RoomDesigns.All.Count - 1;
                 rdNote = "Copied into " + c.Name + " (a DRAFT).";
             }
-            if (DkDangerKey(keys[2], "DELETE", false, 10) && cur != null)
+            if (DkDangerKey(keys[3], "DELETE", false, 10) && cur != null)
             {
                 RdPush();
                 RdApplyCells(RoomDesigns.EditVariant(cur, 0, -1), false);  // (its tier variants go from its cells too; UNDO puts them back)
@@ -397,7 +401,7 @@ namespace Arena
                 Ui.Label(new Rect(col.x + 16f, col.y + 46f, col.width - 32f, 110f),
                     "Every room on the grid is one of your rooms: placed pieces, mystery and surprise rooms. A shape with none is bare floor.\n\nNEW makes a room for this shape: pick a cell for every slot (SLOTS: a pool per slot, SETS: whole sets of cells) and set it LIVE. Its TIER tabs (I-III) hold its mystery-room variants.",
                     11, CrtStyle.Desc, TextAnchor.UpperLeft, false, true);
-                if (DkTintKey(new Rect(col.x + 16f, col.y + 178f, 200f, 26f), "NEW WHOLE ROOM", CrtStyle.Gold, false, 11))
+                if (DkTintKey(new Rect(col.x + 16f, col.y + 178f, 200f, 26f), "DRAW NEW ROOM", CrtStyle.Gold, false, 11))
                     CedOpenWhole((PieceShape)rdShape, null, 0);  // (a blank shape drawn as one: RoomWholeUi.cs)
                 return;
             }
@@ -418,11 +422,8 @@ namespace Arena
             CrtKit.Frame(canvas, 1f, rdTier == 0 ? CrtStyle.Ink.WithAlpha(0.2f) : RdTierInk(rdTier).WithAlpha(0.6f));
             if (rdTier == 0)
             {
-                var whole = DkStack.Cells(new Rect(canvas.xMax - 214f, canvas.y + 6f, 208f, 22f), 2, 4f);
-                if (DkTintKey(whole[0], "DRAW WHOLE", CrtStyle.Gold, false, 10))
+                if (DkTintKey(new Rect(canvas.xMax - 118f, canvas.y + 6f, 112f, 22f), "EDIT AS ONE", CrtStyle.Gold, false, 10))
                     CedOpenWhole(room.Shape, room, rdSet);  // (this set, or each slot's first cell, put together to draw on as one: RoomWholeUi.cs)
-                if (DkTintKey(whole[1], "NEW WHOLE", CrtStyle.Gold, false, 10))
-                    CedOpenWhole(room.Shape, null, 0);
             }
             else
                 DrawRdVariantKeys(canvas, room);  // (EDIT / + NEW / DUPLICATE: RoomTiersUi.cs)
