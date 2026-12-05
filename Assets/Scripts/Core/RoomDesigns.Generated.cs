@@ -4,6 +4,6 @@ namespace Arena
     /// Tools/CellEdits/fold.py from RoomDesigns.txt: one line per room (its tier variants are sets on its cells, Docs/RoomTiers.md). Don't edit by hand.
     public static class RoomDesignsGenerated
     {
-        public const string Data = "room\tCell\tMono\tslots\tturns\tlive\t1\tCell@1@*\nroom\tSingle 1 A\tMono\tslots\tturns\tlive\t1\tSingle 1 A@1@*\n";
+        public const string Data = "room\tCell\tMono\tslots\tturns\tlive\t1\tCell@1@*\nroom\tSingle 1 A\tMono\tslots\tturns\tlive\t1\tSingle 1 A@1@*\nroom\tDomino 1\tDomino\tsets\tturns\tlive\t1\t1;Domino 1 A 2@0;Domino 1 B 2@0\n";
     }
 }
