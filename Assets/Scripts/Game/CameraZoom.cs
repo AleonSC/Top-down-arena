@@ -24,6 +24,7 @@ namespace Arena
         bool scrollZoom = true;
         float camZoom = 1f;      // the drawn zoom (1: the whole arena)
         float zoomWant = 1f;     // where the scroll wheel put it
+        float camZoomBase = 1f;  // your own zoom, eased toward the wheel's; camZoom is this unless a room tour zooms out (FitZoom)
         V2 camFocusRaw;          // eased toward you, not yet held inside the arena
         V2 camFocus = new V2(AW / 2f, AH / 2f);  // the arena point at the centre of the screen
         bool camZoomOn;          // while the world is drawn and zoomed (set in BeginLeanFrame, cleared in EndLeanFrame)
@@ -58,7 +59,7 @@ namespace Arena
             var me = game.Me;
             if (!(session.Screen == AppScreen.Game && game.Running) || me == null)
             {
-                camZoom = zoomWant = 1f;
+                camZoom = camZoomBase = zoomWant = 1f;
                 camFocus = camFocusRaw = new V2(AW / 2f, AH / 2f);
                 camFollow = false;
                 camCell = false;
@@ -99,11 +100,12 @@ namespace Arena
                     zoomWant = Mathf.Clamp(zoomWant * Mathf.Pow(ZoomStep, Mathf.Clamp(wheel, -3f, 3f)), 1f, ZoomMax);
             }
             float want = scrollZoom && !EndingOn ? zoomWant : 1f;
-            camZoom += (want - camZoom) * Mathf.Min(1f, dt * ZoomEase);
-            if (Mathf.Abs(camZoom - want) < 0.0005f)
-                camZoom = want;
-            if (camZoom < 1f)
-                camZoom = 1f;
+            camZoomBase += (want - camZoomBase) * Mathf.Min(1f, dt * ZoomEase);
+            if (Mathf.Abs(camZoomBase - want) < 0.0005f)
+                camZoomBase = want;
+            if (camZoomBase < 1f)
+                camZoomBase = 1f;
+            camZoom = camZoomBase;
 
             V2 subject = CamSubject(me);
             V2 to = subject - camFocusRaw;
@@ -117,7 +119,7 @@ namespace Arena
                 camFollow = true;
                 if (fresh && scrollZoom && !game.SurvivalOn)  // (Survival's big room starts at the normal zoom)
                 {
-                    zoomWant = camZoom = Rooms.StartZoom;  // room rounds start zoomed in, with a prompt to zoom out (DrawZoomHint)
+                    zoomWant = camZoom = camZoomBase = Rooms.StartZoom;  // room rounds start zoomed in, with a prompt to zoom out (DrawZoomHint)
                     zoomHintT = ZoomHintTime;
                 }
                 if (zoomHintT > 0f)
@@ -128,10 +130,14 @@ namespace Arena
                 else
                     camFocus += (want2 - camFocus) * Mathf.Min(1f, dt * RoomEase);
                 V2 tour;
+                float tourZoom;
                 if (BreachTourFocus(want2, out tour))
                     camFocus = tour;  // a breach wave's start: the camera tours the breaches (BreachTour.cs)
-                else if (ArrivalTourFocus(want2, out tour))
-                    camFocus = tour;  // the build map closed: the camera tours the rooms you placed (ArrivalTour.cs)
+                else if (ArrivalTourFocus(want2, camZoomBase, out tour, out tourZoom) || MysteryRevealFocus(want2, camZoomBase, out tour, out tourZoom))
+                {
+                    camFocus = tour;  // the build map closed: the camera tours the rooms you placed, zoomed out to fit (ArrivalTour.cs)
+                    camZoom = tourZoom;
+                }
                 return;
             }
             if (game.BossArenaOn && game.ArenaBeyondHub)
@@ -160,6 +166,17 @@ namespace Arena
             V2 half = ViewHalf();  // (the turned screen's reach, CameraRotate.cs)
             camFocus = new V2(HoldInside(camFocusRaw.X, half.X, AW), HoldInside(camFocusRaw.Y, half.Y, AH));
         }
+
+        /// The zoom that fits the box (world) on screen with a margin, the camera's turn included (below 1: further out than the arena);
+        /// `cover`: arena units of the screen's height kept clear (a band over it).
+        float FitZoom(V2 lo, V2 hi, float cover = 0f)
+        {
+            float c = Mathf.Abs(Mathf.Cos(camAng)), s = Mathf.Abs(Mathf.Sin(camAng)), w = hi.X - lo.X, h = hi.Y - lo.Y;
+            return Mathf.Min(AW / ((c * w + s * h) * 1.12f + 120f), (AH - cover) / ((s * w + c * h) * 1.12f + 120f));
+        }
+
+        /// The focus that puts `mid` `down` arena units below the middle of the screen, at zoom `z` (the camera's turn included).
+        V2 FitFocus(V2 mid, float z, float down) => mid - UnrotateView(new V2(0f, down / 2f)) * (1f / z);
 
         /// DrawHud: the open Rooms map starts zoomed in; this asks you to zoom out, low in the middle, until you do (or a while).
         void DrawZoomHint()
