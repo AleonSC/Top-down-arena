@@ -158,6 +158,32 @@ static partial class Program
         Check(plain == 0, "a plain Rioter never throws");
         Check(bottleReach > 150f, "a bottle flies straight out, not in circles (got " + bottleReach.ToString("0") + " px from the thrower)");
 
+        // A wall between: no throw (it can't aim through it), and it keeps its bottle.
+        g.DevSetLayout(HubCross);
+        Solid wall = default(Solid);
+        bool found = false;
+        foreach (var so in g.ActiveLayout.Solids)
+            if (!so.Edge && !so.Round && (!found || Math.Min(so.HW, so.HH) < Math.Min(wall.HW, wall.HH))) { wall = so; found = true; }
+        Check(found, "the Cross floor plan has a wall to hide behind");
+        if (found)
+        {
+            V2 across = wall.HW <= wall.HH ? new V2(1f, 0f) : new V2(0f, 1f);
+            float off = (wall.HW <= wall.HH ? wall.HW : wall.HH) + 70f;
+            V2 rAt = wall.Pos - across * off, meAt = wall.Pos + across * off;
+            Enemy r; int tries = 0;
+            do { r = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Rioter, rAt, 0f, 0, false }); if (Game.BottleRioter(r)) break; r.Hp = 0f; } while (++tries < 400);
+            r.SpawnT = 0f; r.Hp = r.MaxHp = 1e6f; r.Speed = 0f; r.LarderCd = 0f;
+            g.Bullets.Clear();
+            int walled = 0; bool wound = false;
+            Run(s, dt, 6f, null, () => { anchor.FrozenT = 1f; anchor.FireT = 99f; anchor.Pos = new V2(1500f, 80f); me.Pos = meAt; r.Pos = rAt; wound |= r.Phase == 1; foreach (var b in g.Bullets.Values) if (b.Kind == Defs.BottleShot) walled++; });
+            Console.WriteLine("  through a wall ({0:0} px apart): bottles {1}", rAt.DistanceTo(meAt), walled);
+            Check(rAt.DistanceTo(meAt) <= Game.BottleMax, "the wall test is within bottle range");
+            Check(walled == 0 && !wound, "a Rioter doesn't wind up or throw a bottle through a wall");
+            Check(Game.BottleRioter(r), "it keeps its bottle for when it sees you");
+            r.Hp = 0f; Run(s, dt, 0.3f);
+        }
+        g.DevSetLayout(LayoutId.Open);
+
         // A bottle that hits cuts: a short bleed. A parried one smashes: nothing comes back, no cut.
         g.DevSetGod(1, false); friend.Downed = true; g.Bullets.Clear();
         foreach (var e0 in g.Enemies.Values) e0.Hp = 0f;
