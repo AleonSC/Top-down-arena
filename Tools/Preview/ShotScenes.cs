@@ -3514,7 +3514,7 @@ static partial class Shot {
       if (xnode != null) foreach (var part in xnode.Split(';')) { var np = part.Split(':'); var nc = Array.ConvertAll(np[1].Split(','), int.Parse); { var nk = np[0].Split('.'); xg.Nodes.Add(new MapNode { Kind = (NodeKind)Enum.Parse(typeof(NodeKind), nk[0], true), X = (short)nc[0], Y = (short)nc[1], Spent = np.Length > 2 && np[2] == "spent", Hidden = np.Length > 2 && np[2] == "hidden" }); } }
       string pitCell = Environment.GetEnvironmentVariable("PITCELL") ?? (Environment.GetEnvironmentVariable("FLOORCELL") != null ? "1" : null);  // PITCELL=1: a one-cell Combat room with two long pits (the retired Chasm's; Pits.cs),
       if (pitCell != null) {
-        var pitLay = CellGen.Empty("Pit preview"); pitLay.Pits = new[] { new[] { 150, 150, 300, 50 }, new[] { 150, 400, 300, 50 } };
+        var pitLay = CellGen.Empty("Pit preview"); pitLay.Pits = pitCell == "2" ? new[] { new[] { 50, 250, 250, 100 }, new[] { 300, 250, 250, 100 }, new[] { 450, 350, 100, 150 }, new[] { 100, 100, 100, 100 } } : new[] { new[] { 150, 150, 300, 50 }, new[] { 150, 400, 300, 50 } };  // (PITCELL=2: boxes that touch, a band and an L, drawn as one pit: PitLook.cs)
         int pitLi = CellLayouts.Add(pitLay); ExpansionRoom? pcRoom = null;
         foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
           CellLayouts.CellOf(po.Rooms[0].X + 1, po.Rooms[0].Y + 1, out int pcx, out int pcy);

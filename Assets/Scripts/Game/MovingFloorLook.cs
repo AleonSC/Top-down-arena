@@ -19,7 +19,6 @@ namespace Arena
             if (floors.Length == 0)
                 return;
             float clock = game.TrapClock;
-            var pits = game.ActivePits;
             for (int i = 0; i < floors.Length; i++)
             {
                 var f = floors[i];
@@ -32,7 +31,7 @@ namespace Arena
                 float sink = ct >= Game.CrumbleShake ? (ct - Game.CrumbleShake) / FloorSinkTime : 0f;
                 int pi = game.PitAt(pose.Mid);
                 bool overPit = pi >= 0;
-                var pd = overPit ? PitBottom(pits[pi]) : default(PitDepth);
+                var pd = overPit ? PitBottomAt(pi) : default(PitDepth);
                 if (sink >= 1f)
                 {
                     // gone: a faint dashed outline where it comes back, brightening as it nears

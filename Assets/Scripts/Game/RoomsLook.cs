@@ -395,6 +395,45 @@ namespace Arena
 
         /// The shifting walls (ShiftingWalls.cs) on the minimap, at their pose now: a pale block with a bright edge, moving as they do.
         /// One under the fog or crossing the map window's edge waits (a polygon isn't clipped).
+        /// The pits on the minimap: black with a gold edge (PitLook.cs); pits that touch are one hole (`PitsTouch`, PitGroupLook.cs), the gold
+        /// only round the outside: every gold box, then every black inside, then black over each touching pair's shared edge.
+        void DrawMinimapPits(Solid[] pits, System.Func<V2, V2> M)
+        {
+            var gold = Rgba.Gold.WithAlpha(0.8f);
+            var dark = new Rgba(0f, 0f, 0f, 0.9f);
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var s in pits)
+                {
+                    if (game.FogHidesStill(s.Pos))
+                        continue;
+                    MapBox(s, M, out V2 q0, out V2 q1);
+                    if (pass == 0)
+                        MapRect(q0.X, q0.Y, q1.X - q0.X, q1.Y - q0.Y, gold);
+                    else
+                        MapRect(q0.X + 1f, q0.Y + 1f, q1.X - q0.X - 2f, q1.Y - q0.Y - 2f, dark);
+                }
+            for (int i = 0; i < pits.Length; i++)
+                for (int j = i + 1; j < pits.Length; j++)
+                {
+                    if (!PitsTouch(pits[i], pits[j]) || game.FogHidesStill(pits[i].Pos) || game.FogHidesStill(pits[j].Pos))
+                        continue;
+                    MapBox(pits[i], M, out V2 a0, out V2 a1);
+                    MapBox(pits[j], M, out V2 b0, out V2 b1);
+                    float x0 = Mathf.Max(a0.X, b0.X) - 1f, y0 = Mathf.Max(a0.Y, b0.Y) - 1f, x1 = Mathf.Min(a1.X, b1.X) + 1f, y1 = Mathf.Min(a1.Y, b1.Y) + 1f;
+                    if (x1 - x0 > 2.5f) { x0 += 2f; x1 -= 2f; }  // (along the shared edge: the outside corners keep their gold)
+                    if (y1 - y0 > 2.5f) { y0 += 2f; y1 -= 2f; }
+                    if (x1 > x0 && y1 > y0)
+                        MapRect(x0, y0, x1 - x0, y1 - y0, dark);
+                }
+        }
+
+        static void MapBox(Solid s, System.Func<V2, V2> M, out V2 q0, out V2 q1)
+        {
+            float pw = s.Round ? s.R : s.HW, ph = s.Round ? s.R : s.HH;
+            q0 = M(s.Pos - new V2(pw, ph));
+            q1 = M(s.Pos + new V2(pw, ph));
+        }
+
         void DrawMinimapShifts(World wd, System.Func<V2, V2> M, Rect map)
         {
             float clock = game.TrapClock;
@@ -477,15 +516,7 @@ namespace Arena
                 if (MapStyle != 0 && !core)
                     StyledRoomExtra(wd, i, M, line, game.AreaUnseen(i));
             }
-            foreach (var s in wd.Pits)  // the pits: black with a gold edge (PitLook.cs)
-            {
-                if (game.FogHidesStill(s.Pos))
-                    continue;
-                float pw = s.Round ? s.R : s.HW, ph = s.Round ? s.R : s.HH;
-                V2 q0 = M(s.Pos - new V2(pw, ph)), q1 = M(s.Pos + new V2(pw, ph));
-                MapRect(q0.X, q0.Y, q1.X - q0.X, q1.Y - q0.Y, Rgba.Gold.WithAlpha(0.8f));
-                MapRect(q0.X + 1f, q0.Y + 1f, q1.X - q0.X - 2f, q1.Y - q0.Y - 2f, new Rgba(0f, 0f, 0f, 0.9f));
-            }
+            DrawMinimapPits(wd.Pits, M);
             if (game.ShiftWallsNow.Length > 0)
                 DrawMinimapShifts(wd, M, new Rect(ox, oy, mw, mh));
             if (CoreArea(1))  // the core's one outline (GridRooms.cs)
