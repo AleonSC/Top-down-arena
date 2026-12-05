@@ -628,7 +628,8 @@ namespace Arena
                 MoveEnemy(e, tpos, edt);
                 KeepEnemyOffPits(e, stepFrom);  // walking never takes it into a pit (Pits.cs)
                 RoomsKeepHome(e);  // a mini-boss can't charge out of its locked room (Rooms.cs)
-                if (Battle && (e.DazeT > 0f || e.SmokeT > 0f))
+                bool fights = Battle || State == MatchState.Intermission && Surv == null && !CellEdOn;  // an awake enemy in a wave's break is a woken sleeper: it fights there (DormantGroups.cs; not Survival's level-up pause)
+                if (fights && (e.DazeT > 0f || e.SmokeT > 0f))
                 {
                     // Dazed (Daze.cs) or jammed in smoke (GrenadeLauncher.cs): no attacking, and a wind-up starts over once it wears off.
                     float rateDazed = rate * TraitFireMult(e) * (IsTwin(e.Type) && e.Phase == 1 ? 1.7f : 1f) * (Has(RunMod.Frenzy) ? Modifiers.FrenzyFire : 1f) * (1f - e.Suppress);
@@ -636,7 +637,7 @@ namespace Arena
                     e.Winding = false;
                     e.GasLocked = false;
                 }
-                else if (Battle)
+                else if (fights)
                 {
                     Special(e, tpos, edt);
                     if (e.Def.IsBoss)

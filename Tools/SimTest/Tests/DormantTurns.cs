@@ -68,4 +68,62 @@ static partial class Program
         Check(total >= awake.Count && awake.All(e => e.Hp <= 0f || throws.ContainsKey(e.Id)), "every woken grenadier throws at you (" + total + " throws from " + awake.Count + " in 10 s)");
         client.Leave(""); host.Leave("");
     }
+
+    // Sleepers woken in a wave's break fight there (EnemyAI.cs `fights`, Docs/FogOfWar.md): a Shiv leaps and a Taser Guard fires (owner Dec 5: they only circled).
+    static void DormantBreakTest(float dt)
+    {
+        int port = nextPort++;
+        var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);
+        var client = JoinAs(port, false, "Friend", Role.Dps);
+        var s = new[] { host, client };
+        WaitForGame(host, client, dt);
+        var g = host.Game; var cg = client.Game;
+        Action noPicks = () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; p.InvulnT = 1f; } };
+        Run(s, dt, 20f, () => g.State == MatchState.Fighting && g.Wave == 6, noPicks);
+        foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true; }
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+        var friend = g.Players[2];
+        friend.Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Domino, 0);
+        int n0 = g.Expanded.Count;
+        var a = Expansion.PlacementsFor(g.Expanded, PieceShape.Domino).First();
+        cg.PlayPieceCard(0, a.Orient, a.X, a.Y);
+        Run(s, dt, 1f, () => cg.Expanded.Count > n0, noPicks);
+        var before = new HashSet<int>(g.Enemies.Keys);
+        var keepCells = CellLayouts.All;
+        var cell = CellGen.Empty("Dormant break");
+        cell.Spawns = new[] { new SetSpawn(EnemyType.Shiv, 300, 300, 2), new SetSpawn(EnemyType.TaserGuard, 300, 300, 2) };
+        CellLayouts.All = new[] { cell };
+        CellLayouts.ForgetTurned();
+        g.PlantSetSpawns(g.Expanded.Skip(n0).Take(1).ToList());
+        CellLayouts.All = keepCells;
+        CellLayouts.ForgetTurned();
+        var group = g.Enemies.Values.Where(e => !before.Contains(e.Id)).ToList();
+        Check(group.Count >= 4 && group.All(e => e.Dormant), "sleeping groups of Shivs and Taser Guards (" + group.Count + ")");
+        Run(s, dt, 120f, () => g.State == MatchState.Intermission, () =>
+        {
+            noPicks();
+            foreach (var id in g.Enemies.Values.Where(e => !e.Dormant).Select(e => e.Id).ToList())
+                g.Enemies.Remove(id);  // the wave is beaten as it comes in: only the sleepers are left
+        });
+        Check(g.State == MatchState.Intermission, "the wave clears with the sleepers left (" + g.State + ")");
+        foreach (var e in group) e.Dormant = false;  // a player walks in: they wake in the break
+        var mid = group[0].Pos;  // (a cell's group: its Shivs and Taser Guards round one spot)
+        bool leapt = false; int shots = 0; var last = new Dictionary<int, float>();
+        Run(s, dt, 8f, null, () =>
+        {
+            noPicks();
+            g.StateTimer = 30f;  // (the break holds)
+            foreach (var p in g.Players.Values) { p.Hp = p.MaxHp; p.Downed = false; p.Pos = mid + new V2(150f, 0f); }
+            foreach (var e in group)
+            {
+                if (e.Type == EnemyType.Shiv && e.Phase == 2) leapt = true;
+                if (e.Type == EnemyType.TaserGuard && last.ContainsKey(e.Id) && e.FireT > last[e.Id] + 0.5f) shots++;  // a shot resets FireT
+                last[e.Id] = e.FireT;
+            }
+        });
+        Check(g.State == MatchState.Intermission, "still the break");
+        Check(leapt, "a woken Shiv leaps at you in the break");
+        Check(shots > 0, "a woken Taser Guard fires in the break (" + shots + " shots)");
+        client.Leave(""); host.Leave("");
+    }
 }
