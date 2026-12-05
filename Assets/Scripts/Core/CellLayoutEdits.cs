@@ -222,9 +222,17 @@ namespace Arena
                     if (dl < Wiring.DoorMinLen)
                         Add("a door at " + t[1] + ", " + t[2] + " is too short (at least " + Wiring.DoorMinLen + ")", (t[1] + t[3]) * 0.5f, (t[2] + t[4]) * 0.5f, 30);
                     else if (Wiring.ChannelOf(t) == 0)
-                        Add("a door at " + t[1] + ", " + t[2] + " has no wire (WIRE: click a plate, then the door): it stays shut", (t[1] + t[3]) * 0.5f, (t[2] + t[4]) * 0.5f, dl * 0.5f + 10f);
+                        Add("a door at " + t[1] + ", " + t[2] + " has no wire (WIRE: click a plate or lever, then the door): it stays shut", (t[1] + t[3]) * 0.5f, (t[2] + t[4]) * 0.5f, dl * 0.5f + 10f);
                     else if (!Array.Exists(l.SetTraps, r => Wiring.IsTrigger(r[0]) && Wiring.ChannelOf(r) == Wiring.ChannelOf(t)))
-                        Add("a door at " + t[1] + ", " + t[2] + " is on wire " + Wiring.ChannelOf(t) + ", which no plate powers: it stays shut", (t[1] + t[3]) * 0.5f, (t[2] + t[4]) * 0.5f, dl * 0.5f + 10f);
+                        Add("a door at " + t[1] + ", " + t[2] + " is on wire " + Wiring.ChannelOf(t) + ", which no plate or lever powers: it stays shut", (t[1] + t[3]) * 0.5f, (t[2] + t[4]) * 0.5f, dl * 0.5f + 10f);
+                    continue;
+                }
+                if (t[0] == (int)TrapKind.Lever)
+                {
+                    if (Array.Exists(l.Walls, w => w.Length >= 4 && t[1] > w[0] && t[1] < w[0] + w[2] && t[2] > w[1] && t[2] < w[1] + w[3]))
+                        Add("a lever at " + t[1] + ", " + t[2] + " is in a wall: no one can reach it", t[1], t[2], 22);
+                    else if (Wiring.ChannelOf(t) == 0)
+                        Add("a lever at " + t[1] + ", " + t[2] + " has no wire (WIRE: click it, then the doors it opens)", t[1], t[2], 22);
                     continue;
                 }
                 if (t[0] == (int)TrapKind.Camera)

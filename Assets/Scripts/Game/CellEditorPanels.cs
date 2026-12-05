@@ -505,7 +505,7 @@ namespace Arena
             CedSection(new Rect(col.x, y, col.width, 12f), "PLACE", "exactly this (TRAP ODDS rolls)");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSetTiles, 0, 4) + 4f;
             y = DrawCedTileRow(col.x, y, col.width, 36f, CedSetTiles, 4, 4) + 4f;
-            CedSection(new Rect(col.x, y, col.width, 12f), "SECURITY · WIRING", "plates open doors");
+            CedSection(new Rect(col.x, y, col.width, 12f), "SECURITY · WIRING", "plates and levers open doors");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedWireTiles, 0, CedWireTiles.Length);  // (CellEditorWiring.cs)
             return y;
         }

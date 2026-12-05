@@ -154,7 +154,7 @@ namespace Arena
             foreach (var t in whole.SetTraps ?? new int[0][])
             {
                 if (Wiring.TwoPoint(t[0])) Put(sets, t, 1, (t[1] + t[3]) / 2f, (t[2] + t[4]) / 2f);
-                else if (t[0] == (int)TrapKind.Turret || t[0] == (int)TrapKind.Camera) Put(sets, t, 1, t[1], t[2]);
+                else if (Wiring.IsPoint(t[0])) Put(sets, t, 1, t[1], t[2]);
                 else Cut(sets, t, 1);
             }
             foreach (var sp in whole.Spawns ?? new SetSpawn[0])
@@ -217,7 +217,7 @@ namespace Arena
                         break;
                     }
                 }
-                else if (t[0] == (int)TrapKind.Turret ? !In(t[1], t[2]) : !Covered(s, t[1], t[2], t[1] + t[3], t[2] + t[4]))
+                else if (Wiring.IsPoint(t[0]) ? !In(t[1], t[2]) : !Covered(s, t[1], t[2], t[1] + t[3], t[2] + t[4]))
                 {
                     Off("a set trap", t[1], t[2], 26);
                     break;

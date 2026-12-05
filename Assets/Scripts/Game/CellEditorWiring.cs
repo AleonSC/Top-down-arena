@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Cell Editor's SECURITY · WIRING tiles (Docs/Wiring.md, owner Dec 5): CAMERA (a Security Camera on a wall, its sweep),
-    /// PLATE (a pressure plate: a trigger), DOOR (a wall on a hinge: a target) and WIRE (click a plate, then the doors it opens; again
+    /// PLATE (a pressure plate: a trigger), LEVER (a floor switch flipped with Interact: a trigger), DOOR (a wall on a hinge: a target) and WIRE (click a plate, then the doors it opens; again
     /// to cut). Rows in `CellLayout.SetTraps` (Core/Wiring.cs); drawn here on the canvas with each wire in its own colour.
     public partial class ArenaApp
     {
@@ -13,7 +13,7 @@ namespace Arena
         int cedWireFrom = -1;   // WIRE: the plate picked (its SetTraps index), -1 none
 
         static readonly CedTile[] CedWireTiles = { Tile(CellTool.Camera, "CAMERA", KeyCode.K, CrtStyle.Gold), Tile(CellTool.Plate, "PLATE", KeyCode.O, CrtStyle.Head),
-            Tile(CellTool.Door, "DOOR", KeyCode.I, CrtStyle.Ink), Tile(CellTool.Wire, "WIRE", KeyCode.P, CrtStyle.Head) };
+            Tile(CellTool.Lever, "LEVER", KeyCode.L, CrtStyle.Head), Tile(CellTool.Door, "DOOR", KeyCode.I, CrtStyle.Ink), Tile(CellTool.Wire, "WIRE", KeyCode.P, CrtStyle.Head) };
 
         /// A wire's colour (by its channel): cyan, amber, green, magenta, then round again.
         static Color WireInk(int ch)
@@ -30,14 +30,14 @@ namespace Arena
 
         static string CamSweepName(int deg) => deg <= 0 ? "DEFAULT ±43°" : "±" + deg + "°";
 
-        /// WIRE: a click on a plate picks it; a click on a door then joins it to the plate's wire (or cuts it, if it was on it).
+        /// WIRE: a click on a plate or lever picks it; a click on a door then joins it to the plate's wire (or cuts it, if it was on it).
         void CedWireClick(CellLayout l, int setAt)
         {
             var row = setAt >= 0 && setAt < l.SetTraps.Length ? l.SetTraps[setAt] : null;
             if (row == null || !Wiring.Wireable(row[0]))
             {
                 cedWireFrom = -1;
-                cedNote = "WIRE: click a pressure plate, then each door it opens.";
+                cedNote = "WIRE: click a pressure plate or lever, then each door it opens.";
                 return;
             }
             if (Wiring.IsTrigger(row[0]))
@@ -45,12 +45,12 @@ namespace Arena
                 cedWireFrom = setAt;
                 CedSelect(CedThing.SetTrap, setAt);
                 int ch0 = Wiring.ChannelOf(row);
-                cedNote = "Plate picked" + (ch0 > 0 ? " (wire " + ch0 + ")" : "") + ": now click the doors it opens (a wired one again cuts it).";
+                cedNote = (row[0] == (int)TrapKind.Lever ? "Lever" : "Plate") + " picked" + (ch0 > 0 ? " (wire " + ch0 + ")" : "") + ": now click the doors it opens (a wired one again cuts it).";
                 return;
             }
             if (cedWireFrom < 0 || cedWireFrom >= l.SetTraps.Length || !Wiring.IsTrigger(l.SetTraps[cedWireFrom][0]))
             {
-                cedNote = "Pick a pressure plate first, then click the door.";
+                cedNote = "Pick a pressure plate or lever first, then click the door.";
                 return;
             }
             CedPush();
@@ -74,13 +74,27 @@ namespace Arena
             else
             {
                 row[5] = ch;
-                cedNote = "Wire " + ch + ": the door opens while someone stands on the plate.";
+                cedNote = "Wire " + ch + (src[0] == (int)TrapKind.Lever ? ": the door opens while the lever is on." : ": the door opens while someone stands on the plate.");
             }
         }
 
-        /// A camera, plate or door on the canvas (false: not one of them).
+        /// A camera, plate, lever or door on the canvas (false: not one of them).
         bool CedDrawWired(Func<float, float, float, float, Rect> At, Func<float, float, float, Rect> Spot, CellLayout l, int[] t, float a)
         {
+            if (t[0] == (int)TrapKind.Lever)
+            {
+                int ch = Wiring.ChannelOf(t);
+                var ink = ch > 0 ? WireInk(ch) : CrtStyle.Muted;
+                Ui.Dot(Spot(t[1], t[2], 13f), new Color(0.06f, 0.08f, 0.12f, 0.95f * a));  // (the base)
+                Ui.Dot(Spot(t[1], t[2], 13f), ink.WithAlpha(a), true);
+                for (float d = 0f; d <= 15f; d += 2f)  // (the handle, thrown to the left: off)
+                    Ui.Dot(Spot(t[1] - d * 0.5f, t[2] - d * 0.87f, 2.2f), new Color(0.75f, 0.78f, 0.82f, a));
+                Ui.Dot(Spot(t[1] - 7.5f, t[2] - 13f, 4.5f), ink.WithAlpha(a));  // (its knob)
+                Ui.Dot(Spot(t[1], t[2], 3f), ink.WithAlpha(a));
+                var s = Spot(t[1], t[2], 0f);
+                Ui.Label(new Rect(s.x + 14f, s.y - 7f, 80f, 14f), ch > 0 ? "LEVER " + ch : "LEVER", 9, ch > 0 ? ink.WithAlpha(a) : CrtStyle.Warn.WithAlpha(a), TextAnchor.UpperLeft, true);
+                return true;
+            }
             if (t[0] == (int)TrapKind.Camera)
             {
                 CedDrawCamera(Spot, l, t, a);
@@ -214,6 +228,10 @@ namespace Arena
                 case CellTool.Plate:
                     Ui.Fill(B(-8f, -6f, 16f, 12f), CrtStyle.Head.WithAlpha(0.15f)); CrtKit.Frame(B(-8f, -6f, 16f, 12f), 1f, CrtStyle.Head);
                     CrtKit.Frame(B(-5f, -3f, 10f, 6f), 1f, CrtStyle.Head.WithAlpha(0.6f)); return true;
+                case CellTool.Lever:
+                    Ui.Fill(B(-7f, 4f, 14f, 4f), CrtStyle.Head.WithAlpha(0.6f));
+                    for (int i = 0; i < 5; i++) Ui.Dot(B(-1f + i * 1.6f, 3f - i * 2.4f, 2f, 2f), CrtStyle.Ink);
+                    Ui.Dot(B(5f, -10f, 5f, 5f), CrtStyle.Head); return true;
                 case CellTool.Door:
                     Ui.Fill(B(-8f, 4f, 14f, 3f), CrtStyle.Ink); Ui.Dot(B(-10f, 3f, 5f, 5f), CrtStyle.Ink);
                     for (int i = 1; i < 5; i++) { float an = -i * Mathf.PI / 10f; Ui.Dot(B(-8f + Mathf.Cos(an) * 14f - 1f, 5f + Mathf.Sin(an) * 14f - 1f, 2f, 2f), CrtStyle.Ink.WithAlpha(0.6f)); }
@@ -232,17 +250,29 @@ namespace Arena
                 case CellTool.Camera: return "Click near a wall: a security camera hangs on it, looking straight out. Click one to change its sweep.";
                 case CellTool.Plate: return "Drag out a pressure plate over whole floor squares, then WIRE it to doors.";
                 case CellTool.Door: return "Drag from the hinge to the tip: a wall that swings open. Click one to flip its swing.";
-                case CellTool.Wire: return "Click a plate, then each door it opens. A wired door again cuts the wire.";
+                case CellTool.Lever: return "Click to place a lever on the floor: a player flips it with Interact; it stays on until flipped back. WIRE it to doors.";
+                case CellTool.Wire: return "Click a plate or lever, then each door it opens. A wired door again cuts the wire.";
             }
             return null;
         }
 
         static string CedWireName(int kind) =>
-            kind == (int)TrapKind.Camera ? "SECURITY CAMERA" : kind == (int)TrapKind.Plate ? "PRESSURE PLATE" : kind == (int)TrapKind.Door ? "DOOR" : null;
+            kind == (int)TrapKind.Camera ? "SECURITY CAMERA" : kind == (int)TrapKind.Plate ? "PRESSURE PLATE" : kind == (int)TrapKind.Door ? "DOOR" : kind == (int)TrapKind.Lever ? "LEVER" : null;
 
-        /// The inspector for a camera, plate or door (false: not one).
+        /// The inspector for a camera, plate, lever or door (false: not one).
         bool CedWireInspector(CellLayout l, int[] it, Func<int, Rect> Row)
         {
+            if (it[0] == (int)TrapKind.Lever)
+            {
+                var v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
+                it[1] = v[0]; it[2] = v[1];
+                int ch = Wiring.ChannelOf(it), doors = 0;
+                foreach (var r in l.SetTraps)
+                    if (Wiring.IsTarget(r[0]) && ch > 0 && Wiring.ChannelOf(r) == ch)
+                        doors++;
+                Ui.Label(Row(1), ch > 0 ? "Wire " + ch + ": " + doors + " door" + (doors == 1 ? "" : "s") + ". Interact flips it on or off." : "No wire yet: WIRE it to a door.", 9, ch > 0 ? WireInk(ch) : CrtStyle.Warn, TextAnchor.MiddleLeft);
+                return true;
+            }
             if (it[0] == (int)TrapKind.Camera)
             {
                 var v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
@@ -269,7 +299,7 @@ namespace Arena
                 int nsw = CedPairRow(Row(2), "SWING", "CLOCKWISE", "ANTI", sw, CrtStyle.Ink);
                 if (nsw != sw) { CedPush(); it[6] = nsw == 0 ? 1 : -1; cedDoorSwing = it[6]; }
                 int ch = Wiring.ChannelOf(it);
-                Ui.Label(Row(3), ch > 0 ? "On wire " + ch + ": open while its plate is pressed." : "No wire yet: WIRE a plate to it.", 9, ch > 0 ? WireInk(ch) : CrtStyle.Warn, TextAnchor.MiddleLeft);
+                Ui.Label(Row(3), ch > 0 ? "On wire " + ch + ": open while its plate is pressed or lever on." : "No wire yet: WIRE a plate or lever to it.", 9, ch > 0 ? WireInk(ch) : CrtStyle.Warn, TextAnchor.MiddleLeft);
                 return true;
             }
             if (it[0] == (int)TrapKind.Plate)

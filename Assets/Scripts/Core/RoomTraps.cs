@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    public enum TrapKind : byte { Turret, Spike, Slow, Laser, Trapdoor, Camera, Plate, Door }  // (Trapdoor: Trapdoors.cs; Camera, Plate, Door: set in a cell, not traps: Wiring.cs)
+    public enum TrapKind : byte { Turret, Spike, Slow, Laser, Trapdoor, Camera, Plate, Door, Lever }  // (Trapdoor: Trapdoors.cs; Camera, Plate, Door, Lever: set in a cell, not traps: Wiring.cs)
 
     /// A room trap (owner Nov 20): one a cell layout sets by hand (`CellLayout.SetTraps`) in a Combat room, or a core plan's or boss arena's.
     public struct RoomTrap

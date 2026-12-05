@@ -574,6 +574,10 @@ namespace Arena
             else if (session.Screen == AppScreen.Game && !menuUp && !tabHeld && GUIUtility.keyboardControl == 0 && game.Me != null && game.SpawnerNear(game.Me.Pos) >= 0
                      && (Keybinds.Down(KeyAction.Interact) || Keybinds.Down(KeyAction.DiscardItem)))
                 game.UseSpawner(game.SpawnerNear(game.Me.Pos), Keybinds.Down(KeyAction.Interact) ? 0 : 1);
+            // By a lever (a Grid run's wired cell): F flips it on or off (Wiring.cs).
+            else if (session.Screen == AppScreen.Game && !menuUp && !tabHeld && GUIUtility.keyboardControl == 0 && game.Me != null && !game.Me.Downed
+                     && game.LeverNear(game.Me.Pos) >= 0 && Keybinds.Down(KeyAction.Interact))
+                game.PullLever();
             // By a shutter gate (the Expanding arena): F shuts it (Gates.cs).
             else if (session.Screen == AppScreen.Game && !menuUp && !tabHeld && GUIUtility.keyboardControl == 0 && game.Me != null && game.GateNear(game.Me.Pos) >= 0
                      && Keybinds.Down(KeyAction.Interact))
