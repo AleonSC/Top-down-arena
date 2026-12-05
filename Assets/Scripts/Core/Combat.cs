@@ -697,8 +697,6 @@ namespace Arena
         {
             if (LayoutOn && SolidStops(b) && !WallBounce(b))
                 return true;  // a wall or pillar stops every shot (LayoutRules.cs)
-            if (RoomTrapStops(b))
-                return true;  // your shot hits a room's turret (RoomTraps.cs)
             if (Props.Count > 0 && PropStops(b))
                 return true;  // a crate takes an enemy shot; a barrel any shot (Props.cs)
             if (foamNow && FoamStops(b))
@@ -1199,6 +1197,8 @@ namespace Arena
         /// One enemy's death: kill hooks, records, healing, score, XP, gold, vectors, orbs and its death effect.
         void EnemyDied(Enemy e)
         {
+            if (TurretStandInDown(e))
+                return;  // a room turret's stand-in: the turret is wrecked, no kill or reward (RoomTurretStandIn.cs)
             PortalSealed(e);  // a spawn portal shot closed: the rest of its burst is cancelled (SpawnPortals.cs)
             DecoyShatter(e);  // a Duelist's masquerade decoy shot down bursts into a ring (Duelist.cs)
             MummerDied(e);    // a Mummer's copies vanish with it; a copy shot down just puffs (CourtFaction.cs)

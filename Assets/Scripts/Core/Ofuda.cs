@@ -239,9 +239,6 @@ namespace Arena
                 WeaponHurt(e, dmg * f, z.Owner);
                 ModHit(e, z.Owner, dmg * f, Defs.BlastOfudaShot, default(V2));  // weapon mods ride the blast
             }
-            V2 at = z.Pos;
-            float r = z.Radius;
-            MeleeHitRoomTurrets(dmg, (q, lr) => q.WithinReach(at, r + lr));  // room turrets in the blast (RoomTraps.cs)
             PropBlast(z.Pos, z.Radius, z.Owner);
             var owner = PlayerOrNull(z.Owner);
             if (owner != null)

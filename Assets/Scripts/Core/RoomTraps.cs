@@ -412,59 +412,26 @@ namespace Arena
             return 1f;
         }
 
-        /// In WorldStops, for each bullet: your shot hits a turret (it wears down and finally wrecks); true if it stopped there.
-        bool RoomTrapStops(Bullet b)
+        /// Host, from SyncTurretStandIns: a turret's stand-in lost health (any hit: RoomTurretStandIn.cs); `hp` is what's left.
+        void TurretWorn(V2 pos, float hp)
         {
-            if (!IsHost || !TrapsLive || Defs.IsEnemyShot(b.Kind) || b.Owner == 0)
-                return false;
-            var traps = RoomTrapList;
-            for (int i = 0; i < traps.Count; i++)
-            {
-                var t = traps[i];
-                if (t.Kind != TrapKind.Turret || t.Pos.FartherOrAt(b.Pos, RoomTraps.TurretHitR + b.Radius))
-                    continue;
-                HurtRoomTurret(t, b.Dmg);
-                return true;
-            }
-            return false;
+            float full = RoomTraps.TurretHp(Wave);
+            BroadcastFx(FxKind.Ring, pos, new Rgba(1f, 0.45f, 0.4f), 38f, 0.25f, Sfx.Hit);
+            var tw = Proto.Begin(Msg.TrapHit);  // everyone's game draws the bar (RoomTrapLook.cs)
+            tw.Write((short)Math.Round(pos.X)); tw.Write((short)Math.Round(pos.Y)); tw.Write((byte)Math.Max(1, Math.Min(255, (int)(255f * hp / full))));
+            session.Broadcast(Proto.End(tw));
+            NoteTrapHit(pos, hp / full);
         }
 
-        /// Host: a melee cut (swing or Burst) wears down every room turret `reaches` says it touches (Katana.cs, Knight.cs).
-        void MeleeHitRoomTurrets(float dmg, Func<V2, float, bool> reaches)
+        /// Host, from TurretStandInDown: the turret `key` (at `pos`) is wrecked (a few coins each; it stays gone this map).
+        void TurretWrecked(long key, V2 pos)
         {
-            if (!IsHost || !TrapsLive)
-                return;
-            var traps = RoomTrapList;
-            for (int i = traps.Count - 1; i >= 0; i--)
-            {
-                var t = traps[i];
-                if (t.Kind == TrapKind.Turret && reaches(t.Pos, RoomTraps.TurretHitR))
-                    HurtRoomTurret(t, dmg);
-            }
-        }
-
-        void HurtRoomTurret(RoomTrap t, float dmg)
-        {
-            long key = TrapKey(t.Pos);
-            if (!trapHp.TryGetValue(key, out float hp))
-                hp = RoomTraps.TurretHp(Wave);
-            hp -= Math.Max(1f, dmg);
-            if (hp > 0f)
-            {
-                trapHp[key] = hp;
-                BroadcastFx(FxKind.Ring, t.Pos, new Rgba(1f, 0.45f, 0.4f), 38f, 0.25f, Sfx.Hit);
-                var tw = Proto.Begin(Msg.TrapHit);  // everyone's game draws the bar (RoomTrapLook.cs)
-                tw.Write((short)Math.Round(t.Pos.X)); tw.Write((short)Math.Round(t.Pos.Y)); tw.Write((byte)Math.Max(1, Math.Min(255, (int)(255f * hp / RoomTraps.TurretHp(Wave)))));
-                session.Broadcast(Proto.End(tw));
-                NoteTrapHit(t.Pos, hp / RoomTraps.TurretHp(Wave));
-                return;
-            }
             trapHp.Remove(key);
             trapWrecks.Add(key);
             roomTrapKey = int.MinValue;  // (rebuilt without it)
-            BroadcastFx(FxKind.Boom, t.Pos, new Rgba(1f, 0.5f, 0.3f), 70f, 0.4f, Sfx.Explode);
+            BroadcastFx(FxKind.Boom, pos, new Rgba(1f, 0.5f, 0.3f), 70f, 0.4f, Sfx.Explode);
             foreach (int owner in LootOwners())  // (a few coins, a full copy each)
-                AddCoin(owner, 5, t.Pos, 8f, 14f);
+                AddCoin(owner, 5, pos, 8f, 14f);
             DoLog("a room turret is destroyed");
             BroadcastExpansion();
         }
@@ -557,13 +524,17 @@ namespace Arena
             trapHitAt.Clear();
             trapShots.Clear();  // (full magazines again)
             trapCd.Clear();
+            DropTurretStandIns();  // (RoomTurretStandIn.cs: back at full health with the new map)
             roomTrapKey = int.MinValue;
         }
 
         /// Host, every tick: spike plates hurt whoever stands on them while up (`SpikesUp`), turrets shoot the nearest player in a wave.
         void TickRoomTraps(float dt)
         {
-            if (!IsHost || !TrapsLive)
+            if (!IsHost)
+                return;
+            SyncTurretStandIns();  // each turret's stand-in enemy: what every weapon hits (RoomTurretStandIn.cs)
+            if (!TrapsLive)
                 return;
             var traps = RoomTrapList;
             for (int i = 0; i < traps.Count; i++)

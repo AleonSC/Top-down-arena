@@ -72,6 +72,7 @@ RiotCaptain 42f61c38504485ee at (948,450) phase 0 hp 252 shots 48
 Rioter ad8ddfc13a41ed8f at (679,459) phase 2 hp 1057 shots 1
 RiotShield 9ea18aed51ddc36a at (924,412) phase 44 hp 872 shots 0
 RockHurler 463907b486eac806 at (511,311) phase 0 hp 0 shots 24
+RoomTurret 5e8eccd4630aa975 at (480,450) phase 0 hp 0 shots 0
 Rubble cc63500e6794004b at (682,459) phase 0 hp 1127 shots 0
 Runner 4260bf9320537560 at (799,450) phase 0 hp 728 shots 0
 ScytheWraith d19584fda62c7a68 at (962,430) phase 0 hp 728 shots 0
