@@ -81,6 +81,7 @@ namespace Arena
         }
 
         const float MarkFocus = 220f;
+        const float BotTurretLast = 2000f;  // added to a room turret's score: anything else first (RoomTurretStandIn.cs)
         const float TurnkeyFocus = 180f;  // how much a Turnkey (or a door it keeps working) is preferred as the target  // how much a marked enemy is preferred as the target (a boss scores 0 to 300)
 
         /// Swings me.Aim toward `want` by at most `maxStep` radians; true once it's within ~0.25 rad (close enough to fire).
@@ -199,12 +200,14 @@ namespace Arena
                     score -= MarkFocus;  // the team's Mark for Death: everyone piles onto it
                 if (e.Type == EnemyType.Turnkey || e.Type == EnemyType.CellDoor && e.Phase == 1)
                     score -= TurnkeyFocus;  // the Turnkey (and its working doors) before what they let out (Turnkey.cs)
+                if (e.Type == EnemyType.RoomTurret)
+                    score += BotTurretLast;  // a room turret only when nothing better is about (RoomTurretStandIn.cs)
                 if (score < bestScore)
                 {
                     bestScore = score;
                     target = e;
                 }
-                if (!e.Def.IsBoss && d < closeD)
+                if (!e.Def.IsBoss && e.Type != EnemyType.RoomTurret && d < closeD)
                 {
                     closeD = d;
                     close = e;

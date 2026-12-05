@@ -435,7 +435,6 @@ namespace Arena
                 if (!Heavy(e) && !IceFrozen(e) && p.Weapon.Id != WeaponId.Flamethrower)
                     KnockEnemy(e, away * (p.Weapon.Id == WeaponId.GaleGun ? 80f : 40f));  // a gust throws them out, a splash shoves
             }
-            MeleeHitRoomTurrets(dmg, (q, lr) => q.WithinReach(at, r + lr));  // room turrets in the burst (RoomTraps.cs)
             BroadcastFx(FxKind.FtBurst, at, new V2((float)p.Weapon.Id, p.Id), Defs.BulletColor(FtWaveKind(p.Weapon.Id)), r, 0.6f, Sfx.None);  // (its sound: each screen, FlameStreamLook.cs)
             if (p.Weapon.Id == WeaponId.WaterGun)
                 BroadcastFx(FxKind.WwSplash, at, at, WwColor, r, WwSplashT, Sfx.None);

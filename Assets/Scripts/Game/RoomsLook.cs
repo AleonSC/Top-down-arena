@@ -593,7 +593,7 @@ namespace Arena
             }
             foreach (var e in game.Enemies.Values)
             {
-                if (e.Hp <= 0f || game.FogHides(e.Pos))
+                if (e.Hp <= 0f || Game.IsHidden(e) || game.FogHides(e.Pos))
                     continue;
                 V2 c = M(e.Disp);
                 bool big = e.Def.Mini || e.Def.IsBoss;
