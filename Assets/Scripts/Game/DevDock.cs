@@ -275,9 +275,8 @@ namespace Arena
                 if (DkToolKey(rk[i], rn[i], i == 3 && maxed, 11, i == 4, i == 3 ? CrtStyle.Gold : (Color?)null))
                     DevSetRank(i == 0 ? prof.RankNow + 1 : i == 1 ? prof.RankNow + 10 : i == 2 ? 30 : i == 3 ? Rank.MaxRank : 1);  // RankUi.cs
 
-            // WORLD: Dev Kit traps (DevTrapUi.cs) and the view.
+            // WORLD: delete cells and the view.
             DockHead(col.Next(18f), "WORLD", "click the arena · right click removes");
-            DrawDevTrapControls(ref col);
             DrawDevCellControls(ref col);  // DELETE CELL (DevCellUi.cs)
             bool m3 = DkSwitch(col.Next(24f), Model3D, "3D Engineer (prototype)");  // Engineer3D.cs
             if (m3 != Model3D)
