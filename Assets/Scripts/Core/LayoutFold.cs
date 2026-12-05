@@ -74,6 +74,7 @@ namespace Arena
                     : v[0] == 0 ? Call("Turret", new[] { v[1], v[2] })
                     : v[0] == 1 ? Call("Spike", new[] { v[1], v[2], v[3], v[4], v[5] })
                     : v[0] == 2 ? Call("Slow", new[] { v[1], v[2], v[3], v[4] })
+                    : v[0] != 3 ? Call("Row", v)  // (a trapdoor, camera, pressure plate or door: the row as it is)
                     : v.Length < 8 || v[6] == 0 ? Call("Laser", new[] { v[1], v[2], v[3], v[4], v[5] })
                     : Call("Laser", new[] { v[1], v[2], v[3], v[4], v[5], v[6], v[7] }));
             return NewArray(calls);

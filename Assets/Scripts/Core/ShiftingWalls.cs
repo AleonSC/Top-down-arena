@@ -48,6 +48,27 @@ namespace Arena
         /// How far from Mid any pose can reach (a cheap first test).
         public float Reach;
 
+        /// A wired door (Wiring.cs, Docs/Wiring.md): a leaf on a hinge whose pose comes from how far open it is, not the clock.
+        /// `DoorChannel` its wire (-1: none, it stays shut; 0: not a door); `DoorOpen` 0 shut to 1 open, eased by each game
+        /// (`Game.TickWiring`); `DoorHeld` how long it stays open after its wire goes off.
+        public int DoorChannel;
+        public V2 Hinge;
+        public float DoorAng, DoorLen, DoorThick, DoorOpen, DoorHeld;
+        public int DoorSwing = 1;
+        public bool IsDoor => DoorChannel != 0;
+
+        /// The door `open` of the way open: the leaf turned about its hinge.
+        public ShiftPose DoorPose(float open)
+        {
+            float rot = DoorAng + DoorSwing * MathX.Clamp01(open) * Wiring.SwingAngle;
+            return new ShiftPose
+            {
+                Mid = Hinge + V2.FromAngle(rot) * (DoorLen / 2f), Rot = rot,
+                Form = new ShiftForm { HW = DoorLen / 2f, HH = DoorThick / 2f }, Wait = 1e9f,
+                Moving = open > 0.001f && open < 0.999f,
+            };
+        }
+
         public bool Slides => SlideDir != 0 && SlideDist != 0f;
         public bool Spins => SpinStep != 0f;
         public bool Morphs => Stops.Length > 0;
@@ -118,6 +139,8 @@ namespace Arena
         /// The pose at this clock: each beat is PAUSE, then MOVE; OFFSET staggers walls that share a timing.
         public ShiftPose PoseAt(float clock)
         {
+            if (IsDoor)
+                return DoorPose(DoorOpen);
             if (!Moves)
             {
                 var still = At(0, 0f);
@@ -138,6 +161,8 @@ namespace Arena
         /// The pose the wall moves to next (the end of the coming or current move): the GHOST outline.
         public ShiftPose NextPose(float clock)
         {
+            if (IsDoor)
+                return DoorPose(DoorOpen);
             var now = PoseAt(clock);
             return At(now.Beat + 1, 0f);
         }
@@ -151,15 +176,16 @@ namespace Arena
             return !p.Moving && p.Wait <= ShiftingWalls.GhostLead;
         }
 
-        float polyClock = float.NaN;
+        float polyClock = float.NaN, polyOpen = -1f;
         readonly V2[] poly = new V2[8];
         bool polyMoving;
 
         /// The 8 corners at this clock (kept until the clock moves on; don't hold on to the array).
         public V2[] CornersAt(float clock)
         {
-            if (clock != polyClock)
+            if (clock != polyClock || IsDoor && DoorOpen != polyOpen)
             {
+                polyOpen = DoorOpen;
                 var p = PoseAt(clock);
                 ShiftingWalls.Corners(p, poly);
                 polyMoving = p.Moving;

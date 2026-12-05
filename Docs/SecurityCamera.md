@@ -1,6 +1,6 @@
 # Security camera
 
-**Status: built** (Nov 30, 2026; all three steps; no protocol change: its state rides the enemy sync's phase and facing). Mockup: `Docs/Mockups/security-camera.html` (approximate HTML; the owner picked design A, Dome).
+**Status: built** (Nov 30, 2026; all three steps; no protocol change: its state rides the enemy sync's phase and facing). Since Dec 5 cameras are placed by hand in the Cell Editor (CAMERA tool, Docs/Wiring.md), no random roll. Mockup: `Docs/Mockups/security-camera.html` (approximate HTML; the owner picked design A, Dome).
 
 A room hazard: a camera in a room's inner corner sweeps a search light. If it catches a player it calls enemies in near itself. Shooting it down still calls some, but fewer.
 

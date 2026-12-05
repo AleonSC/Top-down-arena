@@ -44,6 +44,7 @@ namespace Arena
             roundBuilt++;
             PlantSetSpawns(made);  // (the enemies its cells place: DormantGroups.cs)
             PlaceSetChests(made, "test piece");  // (a layout's set chest: RoomChests.cs)
+            PlantSetCameras(made);  // (its cameras: SecurityCamera.cs)
             BroadcastExpansion();
             Me.Pos = spot.Mid;
             DoLog("dev: layout test piece at " + spot.X + "," + spot.Y);

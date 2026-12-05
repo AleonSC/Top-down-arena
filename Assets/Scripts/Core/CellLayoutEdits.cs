@@ -216,6 +216,23 @@ namespace Arena
                         Add("a moving laser at " + t[1] + ", " + t[2] + " swings out of the cell", lx, ly, lr);
                     continue;
                 }
+                if (t[0] == (int)TrapKind.Door)
+                {
+                    float dl = (float)Math.Sqrt((t[3] - t[1]) * (t[3] - t[1]) + (t[4] - t[2]) * (t[4] - t[2]));
+                    if (dl < Wiring.DoorMinLen)
+                        Add("a door at " + t[1] + ", " + t[2] + " is too short (at least " + Wiring.DoorMinLen + ")", (t[1] + t[3]) * 0.5f, (t[2] + t[4]) * 0.5f, 30);
+                    else if (Wiring.ChannelOf(t) == 0)
+                        Add("a door at " + t[1] + ", " + t[2] + " has no wire (WIRE: click a plate, then the door): it stays shut", (t[1] + t[3]) * 0.5f, (t[2] + t[4]) * 0.5f, dl * 0.5f + 10f);
+                    else if (!Array.Exists(l.SetTraps, r => Wiring.IsTrigger(r[0]) && Wiring.ChannelOf(r) == Wiring.ChannelOf(t)))
+                        Add("a door at " + t[1] + ", " + t[2] + " is on wire " + Wiring.ChannelOf(t) + ", which no plate powers: it stays shut", (t[1] + t[3]) * 0.5f, (t[2] + t[4]) * 0.5f, dl * 0.5f + 10f);
+                    continue;
+                }
+                if (t[0] == (int)TrapKind.Camera)
+                {
+                    if (!RoomTraps.SnapInCell(l.Walls, t[1], t[2], out _, out _))
+                        Add("a camera at " + t[1] + ", " + t[2] + " has no wall to hang on (one straight out within " + (int)RoomTraps.SnapReach + ")", t[1], t[2], 22);
+                    continue;
+                }
                 if (t[0] == (int)TrapKind.Turret)
                 {
                     if (!RoomTraps.SnapInCell(l.Walls, t[1], t[2], out _, out _))
