@@ -154,6 +154,7 @@ namespace Arena
         }
 
         static int[] W(int x, int y, int w, int h) => new[] { x, y, w, h };
+        static int[] Row(params int[] v) => v;  // (any other set-trap row as saved: a trapdoor, camera, pressure plate or door, Wiring.cs)
         static int[] Turret(int x, int y) => new[] { (int)TrapKind.Turret, x, y, 0, 0, 0 };                                    // set traps (`CellLayout.SetTraps`)
         static int[] Spike(int x, int y, int w, int h, int phase) => new[] { (int)TrapKind.Spike, x, y, w, h, phase };
         static int[] Slow(int x, int y, int w, int h) => new[] { (int)TrapKind.Slow, x, y, w, h, 0 };
@@ -378,10 +379,12 @@ namespace Arena
             m.SetTraps = all(l.SetTraps, t =>
             {
                 var c = (int[])t.Clone();
-                if (t[0] == (int)TrapKind.Laser)
+                if (Wiring.TwoPoint(t[0]))
                 {
                     c[1] = Cell - t[1]; c[3] = Cell - t[3];
-                    if (c.Length > 7)
+                    if (t[0] == (int)TrapKind.Door && c.Length > 6)
+                        c[6] = -c[6];  // (a door swings the other way in a mirror)
+                    else if (c.Length > 7)
                         c[7] = -c[7];  // (its left and clockwise are the other way round in a mirror)
                 }
                 else if (t[0] == (int)TrapKind.Turret)
@@ -409,7 +412,7 @@ namespace Arena
         static int[] TurnSetTrap(int[] s, int k)
         {
             var r = (int[])s.Clone();
-            if (s[0] == (int)TrapKind.Laser)  // (both ends turn as points)
+            if (Wiring.TwoPoint(s[0]))  // (a laser's or door's two ends turn as points)
             {
                 var a = TurnPoint(new[] { s[1], s[2] }, k);
                 var b = TurnPoint(new[] { s[3], s[4] }, k);

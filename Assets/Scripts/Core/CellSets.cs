@@ -216,7 +216,7 @@ namespace Arena
             var c = (int[])t.Clone();
             c[1] += dx;
             c[2] += dy;
-            if (c[0] == (int)TrapKind.Laser) { c[3] += dx; c[4] += dy; }
+            if (Wiring.TwoPoint(c[0])) { c[3] += dx; c[4] += dy; }
             return c;
         }
 

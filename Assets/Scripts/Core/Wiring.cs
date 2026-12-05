@@ -1,0 +1,215 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace Arena
+{
+    /// A pressure plate in the world (Docs/Wiring.md): a floor box that powers its wire while a player stands on it.
+    public struct WirePlate
+    {
+        public V2 Min, Max;
+        public int Channel;  // its wire (`Wiring.WorldChannel`)
+        public bool Holds(V2 p) => p.X >= Min.X && p.X <= Max.X && p.Y >= Min.Y && p.Y <= Max.Y;
+        public V2 Mid => (Min + Max) * 0.5f;
+    }
+
+    /// Wiring in the Cell Editor (Docs/Wiring.md, owner Dec 5): triggers wired to targets. A wire is a channel number (1-15) shared by a
+    /// cell's rows: a trigger powers it, every target on it acts. Now: PLATE (a trigger: powered while a player stands on it) and DOOR (a
+    /// target: a wall on a hinge that swings open while its wire is powered, shut about a second after). Rows live in `CellLayout.SetTraps`:
+    ///   plate  { Plate, x, y, w, h, channel }                  (a box on whole floor squares, as a spike plate)
+    ///   door   { Door, hinge x, y, tip x, y, channel, swing }  (two points, as a laser; swing +1 clockwise, -1 the other way)
+    ///   camera { Camera, x, y, 0, 0, sweep }                    (a point by a wall, as a turret; sweep: degrees either side, 0 the default)
+    /// The CAMERA row is no wire thing: the Security Camera placed by hand (SecurityCamera.cs `PlantSetCameras`).
+    public static class Wiring
+    {
+        public const int MaxChannel = 15;
+        public const int DoorMinLen = 60;       // design frame units (the cell's 600 frame)
+        public const int DoorThick = 24;        // a door leaf's thickness in the frame (36 px in the world, as a cell's walls)
+        public const float SwingTime = 0.45f;   // seconds to swing all the way
+        public const float SwingAngle = (float)(Math.PI / 2);  // 90 degrees
+        public const float HoldOpen = 0.8f;     // a door stays open this long after its wire goes off
+        public static readonly int[] CameraSweeps = { 0, 20, 30, 45, 60, 90 };  // the CAMERA tool's sweeps, degrees either side (0: the default, 43)
+
+        public static bool TwoPoint(int kind) => kind == (int)TrapKind.Laser || kind == (int)TrapKind.Door;
+        public static bool NotATrap(int kind) => kind == (int)TrapKind.Camera || kind == (int)TrapKind.Plate || kind == (int)TrapKind.Door;
+        public static bool IsTrigger(int kind) => kind == (int)TrapKind.Plate;
+        public static bool IsTarget(int kind) => kind == (int)TrapKind.Door;
+        public static bool Wireable(int kind) => IsTrigger(kind) || IsTarget(kind);
+
+        public static int[] Camera(int x, int y, int sweep = 0) => new[] { (int)TrapKind.Camera, x, y, 0, 0, sweep };
+        public static int[] Plate(int x, int y, int w, int h, int channel = 0) => new[] { (int)TrapKind.Plate, x, y, w, h, channel };
+        public static int[] Door(int hx, int hy, int tx, int ty, int channel = 0, int swing = 1) => new[] { (int)TrapKind.Door, hx, hy, tx, ty, channel, swing };
+
+        /// A row's wire (0: none).
+        public static int ChannelOf(int[] row) => Wireable(row[0]) && row.Length > 5 ? row[5] : 0;
+
+        public static int SwingOf(int[] row) => row.Length > 6 && row[6] < 0 ? -1 : 1;
+
+        /// The smallest wire no row of this cell uses (0: all 15 are taken).
+        public static int FreeChannel(int[][] rows)
+        {
+            for (int c = 1; c <= MaxChannel; c++)
+            {
+                bool used = false;
+                foreach (var r in rows ?? new int[0][])
+                    if (ChannelOf(r) == c) { used = true; break; }
+                if (!used)
+                    return c;
+            }
+            return 0;
+        }
+
+        /// A wire's id in the world: the cell's place and the channel, so cells never share a wire.
+        public static int WorldChannel(int cx, int cy, int channel) => (((cx + 1024) & 2047) << 15) | (((cy + 1024) & 2047) << 4) | (channel & 15);
+
+        /// A door as a shifting wall on a hinge (`ShiftWall.DoorPose`): `hinge` to `tip` shut, swinging `swing` (+1 clockwise on screen).
+        public static ShiftWall DoorWall(V2 hinge, V2 tip, int swing, int channel, float thick)
+        {
+            var d = tip - hinge;
+            var s = new ShiftWall
+            {
+                Mid = hinge, Shape = ShiftShape.Rect, W = d.Length, H = thick,
+                DoorChannel = channel, Hinge = hinge, DoorAng = d.Angle, DoorSwing = swing < 0 ? -1 : 1, DoorLen = d.Length, DoorThick = thick,
+            };
+            s.Reach = d.Length + thick;
+            return s;
+        }
+
+        /// A built room's cells' doors (into `doors`, with the shifting walls) and pressure plates, turned with each cell.
+        public static void AddCell(List<ShiftWall> doors, List<WirePlate> plates, ExpansionRoom r, Dictionary<long, CellLayouts.CellPlan> plans)
+        {
+            foreach (var o in CellLayouts.CellOrigins(r))
+            {
+                CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
+                if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
+                    continue;
+                var t = CellLayouts.TurnedOf(plan);
+                foreach (var row in t.SetTraps ?? new int[0][])
+                {
+                    if (row.Length < 6)
+                        continue;
+                    int ch = ChannelOf(row);
+                    if (row[0] == (int)TrapKind.Plate && row[3] > 0 && row[4] > 0)
+                        plates.Add(new WirePlate { Min = CellLayouts.ToWorld(o, row[1], row[2]), Max = CellLayouts.ToWorld(o, row[1] + row[3], row[2] + row[4]), Channel = ch == 0 ? 0 : WorldChannel(cx, cy, ch) });
+                    else if (row[0] == (int)TrapKind.Door)
+                    {
+                        V2 a = CellLayouts.ToWorld(o, row[1], row[2]), b = CellLayouts.ToWorld(o, row[3], row[4]);
+                        if (a.DistanceTo(b) >= DoorMinLen)
+                            doors.Add(DoorWall(a, b, SwingOf(row), ch == 0 ? -1 : WorldChannel(cx, cy, ch), DoorThick * CellLayouts.Scale));
+                    }
+                }
+            }
+        }
+    }
+
+    public sealed partial class World
+    {
+        /// The pressure plates of the built rooms' cells (Wiring.cs); their doors are in `Shifts`.
+        public WirePlate[] Plates = new WirePlate[0];
+    }
+
+    public partial class Game
+    {
+        readonly HashSet<int> wirePowered = new HashSet<int>();
+        readonly List<int> wireScratch = new List<int>();
+        float wireBeat;
+        readonly V2[] wireCorners = new V2[8];
+
+        /// Is this wire powered now (a player on one of its plates, as the host has it)?
+        public bool WirePowered(int channel) => channel > 0 && wirePowered.Contains(channel);
+
+        /// Is a player standing on this plate now (every game: its look)?
+        public bool PlatePressed(WirePlate p)
+        {
+            foreach (var q in Players.Values)
+                if (!q.Downed && p.Holds(q.Pos))
+                    return true;
+            return false;
+        }
+
+        /// Every game, every tick: the host works out which wires are powered (sent as `Msg.WireState` when it changes, and once a
+        /// second while any is, for anyone who joins), and every door eases toward open while its wire is powered, shut after
+        /// `HoldOpen` without it; a door never closes on anyone: someone in its way sends it back open.
+        void TickWiring(float dt)
+        {
+            var w = CurrentWorld;
+            if (w == null || !ExpandingOn)
+                return;
+            if (IsHost)
+            {
+                wireScratch.Clear();
+                if (RoomsOn)
+                    foreach (var p in w.Plates)
+                        if (p.Channel > 0 && !wireScratch.Contains(p.Channel) && PlatePressed(p))
+                            wireScratch.Add(p.Channel);
+                bool same = wireScratch.Count == wirePowered.Count;
+                foreach (int c in wireScratch)
+                    same &= wirePowered.Contains(c);
+                if (!same)
+                {
+                    wirePowered.Clear();
+                    foreach (int c in wireScratch) wirePowered.Add(c);
+                    BroadcastWires();
+                }
+                else if (wirePowered.Count > 0 && (wireBeat -= dt) <= 0f)
+                    BroadcastWires();
+            }
+            foreach (var s in w.Shifts)
+            {
+                if (!s.IsDoor)
+                    continue;
+                if (WirePowered(s.DoorChannel))
+                    s.DoorHeld = HoldOpen;
+                else
+                    s.DoorHeld = Math.Max(0f, s.DoorHeld - dt);
+                float want = s.DoorHeld > 0f ? 1f : 0f, step = dt / SwingTimeOf();
+                float next = s.DoorOpen < want ? Math.Min(want, s.DoorOpen + step) : Math.Max(want, s.DoorOpen - step);
+                if (next < s.DoorOpen && (DoorBlocked(s, next) || DoorBlocked(s, 0f)))
+                {
+                    s.DoorHeld = Math.Min(HoldOpen, 0.3f);  // (someone stands where it would swing or shut: it swings back open, as a lift door does)
+                    next = Math.Min(1f, s.DoorOpen + step);
+                }
+                s.DoorOpen = next;
+            }
+        }
+
+        static float SwingTimeOf() => Wiring.SwingTime;
+        const float HoldOpen = Wiring.HoldOpen;
+
+        /// Would the door, swung to `open`, close on a player or an enemy?
+        bool DoorBlocked(ShiftWall s, float open)
+        {
+            ShiftingWalls.Corners(s.DoorPose(open), wireCorners);
+            foreach (var p in Players.Values)
+                if (!p.Downed && s.Near(p.Pos, p.Def.HitR) && ShiftingWalls.Inside(wireCorners, p.Pos, p.Def.HitR))
+                    return true;
+            foreach (var e in Enemies.Values)
+                if (e.Hp > 0f && !e.Def.IsBoss && s.Near(e.Pos, e.Radius) && ShiftingWalls.Inside(wireCorners, e.Pos, e.Radius * 0.8f))
+                    return true;
+            return false;
+        }
+
+        void BroadcastWires()
+        {
+            wireBeat = 1f;
+            var w = Proto.Begin(Msg.WireState);
+            w.Write((ushort)wirePowered.Count);
+            foreach (int c in wirePowered)
+                w.Write(c);
+            session.Broadcast(Proto.End(w));
+        }
+
+        void ReadWireState(BinaryReader r)
+        {
+            int n = r.ReadUInt16();
+            wireScratch.Clear();
+            for (int i = 0; i < n; i++)
+                wireScratch.Add(r.ReadInt32());
+            if (IsHost)
+                return;
+            wirePowered.Clear();
+            foreach (int c in wireScratch)
+                wirePowered.Add(c);
+        }
+    }
+}

@@ -598,6 +598,7 @@ namespace Arena
             NoteOpenedDoors(doorsBefore, roomsFrom);  // the reveal (MysteryDoorLook.cs)
             Sounds.Add(Sfx.Pick);
             DoLog(p.Name + " opens a tier " + tier + " mystery door: " + kind + " (" + Expansion.SurpriseName(plan.Value.Shape) + ") for " + price + " vectors");
+            PlantSetCameras(rooms);  // (the cameras its cells place: SecurityCamera.cs)
             if (kind == MysteryKind.Enemies)  // (they sleep in the fog at the spots its cells place, and wake when seen; no burst on opening. Docs/CleanSlate.md)
             {
                 var planted = PlantedIn(rooms, () => PlantSetSpawns(rooms));  // (only the enemies its cells place: a tier's set's ENEMY spots)

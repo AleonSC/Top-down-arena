@@ -145,7 +145,7 @@ namespace Arena
                 var o = Origin(s, i);
                 var r = (int[])t.Clone();
                 r[at] -= o[0]; r[at + 1] -= o[1];
-                if (to == sets && r[0] == (int)TrapKind.Laser) { r[3] -= o[0]; r[4] -= o[1]; }
+                if (to == sets && Wiring.TwoPoint(r[0])) { r[3] -= o[0]; r[4] -= o[1]; }
                 to[i].Add(r);
             };
             foreach (var w in whole.Walls) Cut(walls, w, 0);
@@ -153,8 +153,8 @@ namespace Arena
             foreach (var t in whole.Chests ?? new int[0][]) Put(chests, t, 1, t[1], t[2]);
             foreach (var t in whole.SetTraps ?? new int[0][])
             {
-                if (t[0] == (int)TrapKind.Laser) Put(sets, t, 1, (t[1] + t[3]) / 2f, (t[2] + t[4]) / 2f);
-                else if (t[0] == (int)TrapKind.Turret) Put(sets, t, 1, t[1], t[2]);
+                if (Wiring.TwoPoint(t[0])) Put(sets, t, 1, (t[1] + t[3]) / 2f, (t[2] + t[4]) / 2f);
+                else if (t[0] == (int)TrapKind.Turret || t[0] == (int)TrapKind.Camera) Put(sets, t, 1, t[1], t[2]);
                 else Cut(sets, t, 1);
             }
             foreach (var sp in whole.Spawns ?? new SetSpawn[0])

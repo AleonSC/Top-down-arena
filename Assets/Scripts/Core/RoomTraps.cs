@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    public enum TrapKind : byte { Turret, Spike, Slow, Laser, Trapdoor }  // (Trapdoor: Trapdoors.cs)
+    public enum TrapKind : byte { Turret, Spike, Slow, Laser, Trapdoor, Camera, Plate, Door }  // (Trapdoor: Trapdoors.cs; Camera, Plate, Door: set in a cell, not traps: Wiring.cs)
 
     /// A room trap (owner Nov 20): one a cell layout sets by hand (`CellLayout.SetTraps`) in a Combat room, or a core plan's or boss arena's.
     public struct RoomTrap
@@ -211,6 +211,8 @@ namespace Arena
                         continue;  // (empty, or a pit: built with the cell's pits, `OddsPits`)
                 }
                 var kind = (TrapKind)s[0];
+                if (Wiring.NotATrap(s[0]))
+                    continue;  // (a camera, pressure plate or door: Wiring.cs builds them)
                 if (kind == TrapKind.Turret)
                     list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), Kind = kind });
                 else if (kind == TrapKind.Laser)

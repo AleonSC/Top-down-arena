@@ -803,6 +803,7 @@ static partial class Shot {
         }
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "4") { lay.SetTraps[4] = new[] { (int)TrapKind.Trapdoor, 50, 400, 100, 100, 0 }; lay.SetTraps[5] = new[] { (int)TrapKind.Trapdoor, 450, 100, 100, 100, 0 }; }  // (two set trapdoors, Trapdoors.cs)
         if (Environment.GetEnvironmentVariable("CEDTRAPS") == "3") { lay.SetTraps[4] = new[] { CellLayout.TrapOdds, 50, 400, 100, 150, 0, 40, 30, 20 }; lay.SetTraps[0] = new[] { CellLayout.TrapOdds, 150, 200, 100, 50, 1, 60, 0, 40 }; }  // (trap odds squares)
+        if (Environment.GetEnvironmentVariable("CEDTRAPS") == "5") { lay.SetTraps = new[] { Wiring.Plate(100, 250, 100, 100, 1), Wiring.Door(350, 150, 350, 300, 1, -1), Wiring.Plate(500, 450, 50, 50, 2), Wiring.Door(450, 300, 550, 300, 2), Wiring.Camera(120, 40, 45), Wiring.Camera(560, 500, 0), new[] { 0, 240, 520, 0, 0, 0 } }; lay.Pits = new int[0][]; }  // (CEDTRAPS=5: two plates wired to doors, two placed cameras: Docs/Wiring.md)
         if (Environment.GetEnvironmentVariable("CEDPROBLEM") == "1")  // (problems to ring: a wall across the top door lane, an enemy spot in a wall)
         { lay.Walls = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Walls, new[] { new[] { 250, 0, 100, 50 } })); lay.Spawns = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(lay.Spawns, new[] { SetSpawn.BasicAt(lay.Walls[0][0] + 10, lay.Walls[0][1] + 10, 3) })); }
         var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;

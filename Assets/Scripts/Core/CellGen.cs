@@ -24,8 +24,8 @@ namespace Arena
 
         static void SetMid(int[] t, out float x, out float y)
         {
-            if (t[0] == (int)TrapKind.Laser) { x = (t[1] + t[3]) / 2f; y = (t[2] + t[4]) / 2f; }
-            else if (t[0] == (int)TrapKind.Turret) { x = t[1]; y = t[2]; }
+            if (Wiring.TwoPoint(t[0])) { x = (t[1] + t[3]) / 2f; y = (t[2] + t[4]) / 2f; }
+            else if (t[0] == (int)TrapKind.Turret || t[0] == (int)TrapKind.Camera) { x = t[1]; y = t[2]; }
             else { x = t[1] + t[3] / 2f; y = t[2] + t[4] / 2f; }
         }
 
@@ -71,8 +71,8 @@ namespace Arena
             foreach (var t in p.Pits) if (t.Length == 3) add(t[0] - t[2], t[1] - t[2], t[0] + t[2], t[1] + t[2]); else add(t[0], t[1], t[0] + t[2], t[1] + t[3]);
             foreach (var t in p.SetTraps ?? new int[0][])
             {
-                if (t[0] == (int)TrapKind.Laser) { add(Math.Min(t[1], t[3]), Math.Min(t[2], t[4]), Math.Max(t[1], t[3]), Math.Max(t[2], t[4])); }
-                else if (t[0] == (int)TrapKind.Turret) spot(t[1], t[2]);
+                if (Wiring.TwoPoint(t[0])) { add(Math.Min(t[1], t[3]), Math.Min(t[2], t[4]), Math.Max(t[1], t[3]), Math.Max(t[2], t[4])); }
+                else if (t[0] == (int)TrapKind.Turret || t[0] == (int)TrapKind.Camera) spot(t[1], t[2]);
                 else add(t[1], t[2], t[1] + t[3], t[2] + t[4]);
             }
             foreach (var t in p.Chests ?? new int[0][]) spot(t[1], t[2]);
@@ -105,14 +105,15 @@ namespace Arena
             m.Floors = all(l.Floors, t => FloorRows.MapRow(box(t, FloorRows.At), f, flip));  // (the box by its corners; its slide, spin and stops by the map's turn)
             m.SetTraps = all(l.SetTraps, t =>
             {
-                if (t[0] == (int)TrapKind.Laser)
+                if (Wiring.TwoPoint(t[0]))
                 {
                     var r = (int[])t.Clone(); var a = f(t[1], t[2]); var b = f(t[3], t[4]);
                     r[1] = a[0]; r[2] = a[1]; r[3] = b[0]; r[4] = b[1];
-                    if (flip && r.Length > 7) r[7] = -r[7];
+                    if (flip && t[0] == (int)TrapKind.Door && r.Length > 6) r[6] = -r[6];
+                    else if (flip && r.Length > 7) r[7] = -r[7];
                     return r;
                 }
-                if (t[0] == (int)TrapKind.Turret) { var r = (int[])t.Clone(); var q = f(t[1], t[2]); r[1] = q[0]; r[2] = q[1]; return r; }
+                if (t[0] == (int)TrapKind.Turret || t[0] == (int)TrapKind.Camera) { var r = (int[])t.Clone(); var q = f(t[1], t[2]); r[1] = q[0]; r[2] = q[1]; return r; }
                 return box(t, 1);
             });
             return m;
