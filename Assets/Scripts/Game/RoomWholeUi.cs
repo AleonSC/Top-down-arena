@@ -392,7 +392,7 @@ namespace Arena
             for (int t = 0; t <= RoomDesigns.Tiers; t++)
             {
                 int n = t == 0 ? 0 : RoomDesigns.Variants(room, t).Count;
-                if (DkToolKey(tabs[t], RdTierName(t) + (n > 0 ? " ·" + n : ""), cedWholeTier == t, 9, false, RdTierInk(t)) && cedWholeTier != t)
+                if (DkTinyKey(tabs[t], RdTierName(t) + (n > 0 ? " ·" + n : ""), cedWholeTier == t, 10, RdTierInk(t)) && cedWholeTier != t)
                 {
                     if (t == 0) { CedWholeSwitch(room, 0, 0); return; }
                     var vs = RoomDesigns.Variants(room, t);
@@ -408,14 +408,14 @@ namespace Arena
                 var k = new Rect(x, ry, 24f, 20f);
                 if (k.xMax > inner.xMax - 120f) break;
                 bool bad = RoomDesigns.VariantProblems(room, cedWholeTier, v[0]).Count > 0;
-                if (DkToolKey(k, (bad ? "!" : "") + v[0], cedWholeVariant == v[0], 9, false, bad ? CrtStyle.Danger : RdTierInk(cedWholeTier)) && cedWholeVariant != v[0])
+                if (DkTinyKey(k, (bad ? "!" : "") + v[0], cedWholeVariant == v[0], 10, bad ? CrtStyle.Danger : RdTierInk(cedWholeTier)) && cedWholeVariant != v[0])
                 {
                     CedWholeSwitch(room, cedWholeTier, v[0]);
                     return;
                 }
                 x = k.xMax + 2f;
             }
-            if (DkTintKey(new Rect(x, ry, 24f, 20f), "+", RdTierInk(cedWholeTier), false, 11) && CedWholeKeep())
+            if (DkTinyKey(new Rect(x, ry, 24f, 20f), "+", false, 12, RdTierInk(cedWholeTier)) && CedWholeKeep())
             {
                 rdTier = cedWholeTier;
                 RdNewVariant(room);

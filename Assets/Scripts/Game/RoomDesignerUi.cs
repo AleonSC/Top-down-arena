@@ -249,9 +249,9 @@ namespace Arena
         int RdWeight(Rect r, int w)
         {
             var c = DkStack.Cells(r, 3, 2f);
-            if (DkKey(c[0], "<", false, 10)) w = Mathf.Max(0, w - 1);
+            if (DkTinyKey(c[0], "<", false, 11, CrtStyle.Head)) w = Mathf.Max(0, w - 1);
             Ui.Label(c[1], w.ToString(), 11, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
-            if (DkKey(c[2], ">", false, 10)) w = Mathf.Min(9, w + 1);
+            if (DkTinyKey(c[2], ">", false, 11, CrtStyle.Head)) w = Mathf.Min(9, w + 1);
             return w;
         }
 

@@ -309,7 +309,7 @@ namespace Arena
         void DrawArBar(Rect bar, List<string> problems)
         {
             var prev = new Rect(bar.x, bar.y, 28f, bar.height);
-            if (DkKey(prev, "<", false, 11)) ArStep(-1);
+            if (DkTinyKey(prev, "<", false, 11, CrtStyle.Head)) ArStep(-1);
             var pick = new Rect(prev.xMax + 4f, bar.y, 300f, bar.height);
             int i = ArIndex(arKind);
             bool edited = !ArNoCore && ArEdited(arKind, i);
@@ -319,7 +319,7 @@ namespace Arena
             if (cedPop == CedPop.Pick)
                 cedPopRect = ArPickerRect(pick);
             var next = new Rect(pick.xMax + 4f, bar.y, 28f, bar.height);
-            if (DkKey(next, ">", false, 11)) ArStep(1);
+            if (DkTinyKey(next, ">", false, 11, CrtStyle.Head)) ArStep(1);
             var pr = new Rect(bar.xMax - 110f, bar.y, 110f, bar.height);
             if (problems.Count == 0)
                 Ui.Label(pr, arKind == 0 ? "" : "OK", 9, CrtStyle.Head.WithAlpha(0.7f), TextAnchor.MiddleRight, true);

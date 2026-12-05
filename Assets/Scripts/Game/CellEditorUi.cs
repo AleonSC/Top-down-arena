@@ -651,7 +651,7 @@ namespace Arena
             bool enemyRows = cedSelKind == CedThing.Spawn || (cedSelKind == CedThing.None && cedTool == CellTool.Enemy);  // (KIND, COUNT, ASLEEP, NOTHING, then SPOT or a hint)
             var insp = new Rect(right.x, y, right.width, shiftSel ? 229f : enemyRows ? 135f : 112f);
             DrawCedInspector(insp, l);
-            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 114f);  // (NAME, SET, the shown set's TAGS, its WEIGHT)
+            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 137f);  // (NAME, SET, the shown set's TAGS on two rows, its WEIGHT)
             if (shiftSel)
                 lay.height = -6f;
             else if (cedWholeOn)

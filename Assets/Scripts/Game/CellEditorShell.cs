@@ -222,6 +222,16 @@ namespace Arena
         /// FOLDER as a menu row (opens Core/ in the Unity editor, the save folder in a build).
         CedItem FolderItem() => Item("OPEN FOLDER", OpenLayoutFolder, Application.isEditor ? "Core/" : "saves");
 
+        /// A small key whose text never turns into "..." (a key keeps 8 px of padding a side, too much for a chip): the key drawn bare, its
+        /// text as a label over it. For the editors' narrow chips (sets, tags, tiers, variants, < >).
+        bool DkTinyKey(Rect r, string text, bool sel, int size, Color ink, bool danger = false)
+        {
+            bool hit = DkToolKey(r, "", sel, size, danger, danger ? (Color?)null : ink);
+            var c = danger ? CrtStyle.Danger : ink;
+            Ui.Label(r, text, size, !GUI.enabled ? c.WithAlpha(0.35f) : sel ? Color.white : CrtKit.SoftText(c, false), TextAnchor.MiddleCenter, true);
+            return hit && GUI.enabled;
+        }
+
         /// A tool tile: its picture, name and hotkey; true when clicked.
         bool DrawToolTile(Rect r, bool on, Color ink, string name, KeyCode key, Action<Rect> icon)
         {
