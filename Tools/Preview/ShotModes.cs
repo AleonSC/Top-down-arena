@@ -788,6 +788,15 @@ static partial class Shot {
       { var pr = b.Split(':'); if (Environment.GetEnvironmentVariable(pr[0]) == "1") { var fi = typeof(ArenaApp).GetField(pr[1], f2); if (fi != null) fi.SetValue(app, true); else typeof(ArenaApp).GetProperty(pr[1], f2).SetValue(app, true); } }
       if (Environment.GetEnvironmentVariable("CEDPOP") != null)  // a popover open (CEDPOP=Help, More, New, View, Pick: CellEditorShell.cs)
         typeof(ArenaApp).GetField("cedPop", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("CedPop", f2), Environment.GetEnvironmentVariable("CEDPOP")));
+      if (Environment.GetEnvironmentVariable("CEDHOLLOW") != null)  // the WALL tool's HOLLOW box (CEDHOLLOW=1), CEDDRAG=x0,y0,x1,y1: a drag in progress (frame units)
+        typeof(ArenaApp).GetField("cedHollow", f2).SetValue(app, Environment.GetEnvironmentVariable("CEDHOLLOW") == "1");
+      if (Environment.GetEnvironmentVariable("CEDDRAG") != null)
+      {
+        var d = Array.ConvertAll(Environment.GetEnvironmentVariable("CEDDRAG").Split(','), int.Parse);
+        typeof(ArenaApp).GetField("cedDragging", f2).SetValue(app, true);
+        typeof(ArenaApp).GetField("cedFrom", f2).SetValue(app, new Vector2(d[0], d[1]));
+        typeof(ArenaApp).GetField("cedTo", f2).SetValue(app, new Vector2(d[2], d[3]));
+      }
       if (Environment.GetEnvironmentVariable("CEDTOOL") != null) typeof(ArenaApp).GetField("cedTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CellTool", f2), int.Parse(Environment.GetEnvironmentVariable("CEDTOOL"))));
       if (Environment.GetEnvironmentVariable("CEDTRAPS") != null)  // set traps on the layout (CEDTRAPS=1): spike plates on two beats, slow lanes, turrets, two lasers, two pits and a Relic chest
       {

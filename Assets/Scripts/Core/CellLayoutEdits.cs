@@ -18,6 +18,15 @@ namespace Arena
     /// same file, as a layout's walls are part of the room.
     public static class CellLayoutEdits
     {
+        /// The WALL tool's HOLLOW box (owner Dec 5): the four walls round the box x, y, w, h, each t thick (top and bottom the full
+        /// width, the sides between them). A box too small to have a hole (w or h under 3t) is one solid wall.
+        public static int[][] HollowBox(int x, int y, int w, int h, int t)
+        {
+            if (w < 3 * t || h < 3 * t)
+                return new[] { new[] { x, y, w, h } };
+            return new[] { new[] { x, y, w, t }, new[] { x, y + h - t, w, t }, new[] { x, y + t, t, h - 2 * t }, new[] { x + w - t, y + t, t, h - 2 * t } };
+        }
+
         public const string FileName = "CellLayoutEdits.txt";
 
         static Dictionary<string, CellLayout> original;  // (by name: the code's layouts; a cell of yours not in the code yet has none)
