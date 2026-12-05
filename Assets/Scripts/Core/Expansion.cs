@@ -1236,7 +1236,8 @@ namespace Arena
             var pits = new List<Solid>();
             var shifts = new List<ShiftWall>();  // the cells' and core plan's shifting walls (ShiftingWalls.cs)
             var floors = new List<MovingFloor>();  // the cells' moving floors (MovingFloors.cs)
-            var plates = new List<WirePlate>();    // the cells' pressure plates (Wiring.cs)
+            var plates = new List<WirePlate>();
+            var levers = new List<WireLever>();    // the cells' pressure plates (Wiring.cs)
             bool gridRun = false;  // (a Grid run has its core: only there do cells get layouts)
             foreach (var q in rooms)
                 gridRun |= IsGridCore(q);
@@ -1264,7 +1265,7 @@ namespace Arena
                     {
                         ShiftingWalls.AddCell(shifts, cr, plans);  // (where its cells' walls go: AddCover)
                         FloorRows.AddCell(floors, cr, plans);  // (and its moving floors, MovingFloors.cs)
-                        Wiring.AddCell(shifts, plates, cr, plans);  // (and its wired doors and pressure plates, Wiring.cs)
+                        Wiring.AddCell(shifts, plates, levers, cr, plans);  // (and its wired doors and pressure plates, Wiring.cs)
                     }
                 }
             }
@@ -1302,7 +1303,7 @@ namespace Arena
                 Name = "Expanding",
                 Areas = areas, Doors = doors.ToArray(), Arrivals = arrivals.ToArray(), Portals = new WorldPortal[0], Spans = spans.ToArray(), Cover = cover.ToArray(), Pits = pits.ToArray(), NodeSpots = spots,
                 Min = new V2(minX, minY), Max = new V2(maxX, maxY),
-                Hub = 0, Core = core, GridCore = gridRun, Shifts = shifts.ToArray(), Floors = floors.ToArray(), Plates = plates.ToArray(),
+                Hub = 0, Core = core, GridCore = gridRun, Shifts = shifts.ToArray(), Floors = floors.ToArray(), Plates = plates.ToArray(), Levers = levers.ToArray(),
             };
             var portals = new WorldPortal[links == null ? 0 : links.Count];  // bought portal pairs (Docs/RoomBuilding2.md step 2)
             for (int i = 0; i < portals.Length; i++)

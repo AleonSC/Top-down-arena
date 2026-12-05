@@ -405,7 +405,7 @@ namespace Arena
                     else if (c.Length > 7)
                         c[7] = -c[7];  // (its left and clockwise are the other way round in a mirror)
                 }
-                else if (t[0] == (int)TrapKind.Turret)
+                else if (Wiring.IsPoint(t[0]))
                     c[1] = Cell - t[1];
                 else
                     c[1] = Cell - (t[1] + t[3]);
@@ -437,7 +437,7 @@ namespace Arena
                 r[1] = a[0]; r[2] = a[1]; r[3] = b[0]; r[4] = b[1];
                 return r;
             }
-            var at = s[0] == (int)TrapKind.Turret ? TurnPoint(new[] { s[1], s[2] }, k) : TurnRect(new[] { s[1], s[2], s[3], s[4] }, k);
+            var at = Wiring.IsPoint(s[0]) ? TurnPoint(new[] { s[1], s[2] }, k) : TurnRect(new[] { s[1], s[2], s[3], s[4] }, k);
             Array.Copy(at, 0, r, 1, at.Length);
             return r;
         }

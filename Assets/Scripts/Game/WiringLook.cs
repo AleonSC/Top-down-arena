@@ -2,19 +2,21 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The look of wiring in a run (Docs/Wiring.md): pressure plates on the floor in their wire's colour (a dark steel plate in a lit
+    /// The look of wiring in a run (Docs/Wiring.md): levers (a steel post on a base in the wire's colour, its handle thrown left off
+    /// and right on, the lamp lit on; the key to flip it when you stand by one), pressure plates on the floor in their wire's colour (a dark steel plate in a lit
     /// frame, sunk and glowing while pressed, the wire's lamp lit while it is powered) and each wired door's hinge pin and coloured edge,
     /// with the arc it swings through while it moves. The door's slab itself is a shifting wall's (ShiftingWallLook.cs).
     public partial class ArenaApp
     {
         static Rgba WireRgba(int worldChannel, float a) => WireInk(worldChannel & 15).ToRgba(a);
 
-        /// Floor pass (under everyone, with the room traps): the pressure plates.
+        /// Floor pass (under everyone, with the room traps): the pressure plates and levers.
         void DrawWirePlates(float t)
         {
             var w = game.CurrentWorld;
-            if (w == null || w.Plates.Length == 0 || !game.ExpandingOn)
+            if (w == null || !game.ExpandingOn)
                 return;
+            DrawWireLevers(w, t);
             foreach (var p in w.Plates)
             {
                 if (!WallSeenAt(p.Mid, (p.Max - p.Min).Length * 0.5f))
@@ -38,6 +40,52 @@ namespace Arena
                 if (on)
                     Circle(lamp, 9f, rim.WithAlpha(0.18f * pulse), 14);
             }
+        }
+
+        void DrawWireLevers(World w, float t)
+        {
+            for (int i = 0; i < w.Levers.Length; i++)
+            {
+                var lv = w.Levers[i];
+                if (!WallSeenAt(lv.Pos, 30f))
+                    continue;
+                bool on = game.LeverOn(i);
+                var ink = lv.Channel > 0 ? WireRgba(lv.Channel, 1f) : new Rgba(0.6f, 0.65f, 0.7f, 1f);
+                float pulse = 0.5f + 0.5f * Mathf.Sin(t * 5f);
+                V2 p = lv.Pos;
+                if (on)
+                    Circle(p, 30f, ink.WithAlpha(0.1f + 0.05f * pulse), 24);
+                FillRect(p.X - 20f, p.Y - 8f, 40f, 22f, new Rgba(0.05f, 0.06f, 0.08f, 1f));  // (the base)
+                FillRect(p.X - 18f, p.Y - 6f, 36f, 18f, new Rgba(0.13f, 0.15f, 0.19f, 1f));
+                FillRect(p.X - 18f, p.Y - 6f, 36f, 2f, new Rgba(1f, 1f, 1f, 0.08f));
+                Line(new V2(p.X - 14f, p.Y + 9f), new V2(p.X + 14f, p.Y + 9f), 2f, ink.WithAlpha(on ? 0.95f : 0.45f));  // (the wire's colour along it)
+                V2 dir = V2.FromAngle(-Mathf.PI / 2f + (on ? 0.6f : -0.6f));  // (the handle: thrown right on, left off)
+                V2 knob = p + dir * 26f;
+                Line(p, knob, 5f, new Rgba(0.05f, 0.06f, 0.08f, 1f));
+                Line(p, knob, 3f, new Rgba(0.72f, 0.75f, 0.8f, 1f));
+                Circle(knob, 6.5f, new Rgba(0.05f, 0.06f, 0.08f, 1f), 14);
+                Circle(knob, 5f, on ? ink : new Rgba(0.85f, 0.3f, 0.3f, 1f), 14);
+                Circle(p, 4f, new Rgba(0.05f, 0.06f, 0.08f, 1f), 10);
+                V2 lamp = new V2(p.X + 13f, p.Y + 2f);
+                Circle(lamp, 3f, ink.WithAlpha(on ? 1f : 0.2f), 10);
+            }
+        }
+
+        /// HUD: by a lever, the key to flip it.
+        void DrawLeverHint()
+        {
+            var me = game.Me;
+            if (me == null || me.Downed || !game.ExpandingOn)
+                return;
+            int i = game.LeverNear(me.Pos);
+            if (i < 0)
+                return;
+            bool on = game.LeverOn(i);
+            V2 at = ToUi(game.CurrentWorld.Levers[i].Pos);
+            string key = Keybinds.KeyName(Keybinds.Get(KeyAction.Interact)).ToUpperInvariant();
+            var r = new Rect(at.X - 70f, at.Y - 58f, 140f, 22f);
+            Ui.Pill(r, new Color(0f, 0f, 0f, 0.65f));
+            Ui.Label(r, key + "   " + (on ? "LEVER OFF" : "LEVER ON"), 11, on ? CrtStyle.Gold : CrtStyle.Head, TextAnchor.MiddleCenter, true);
         }
 
         /// Over the walls: each wired door's coloured edge, hinge pin, and while it moves the arc its tip runs along.

@@ -13,11 +13,19 @@ namespace Arena
         public V2 Mid => (Min + Max) * 0.5f;
     }
 
+    /// A lever in the world (Docs/Wiring.md): a switch on the floor a player flips with Interact; it powers its wire while on.
+    public struct WireLever
+    {
+        public V2 Pos;
+        public int Channel;  // its wire (`Wiring.WorldChannel`)
+    }
+
     /// Wiring in the Cell Editor (Docs/Wiring.md, owner Dec 5): triggers wired to targets. A wire is a channel number (1-15) shared by a
     /// cell's rows: a trigger powers it, every target on it acts. Now: PLATE (a trigger: powered while a player stands on it) and DOOR (a
     /// target: a wall on a hinge that swings open while its wire is powered, shut about a second after). Rows live in `CellLayout.SetTraps`:
     ///   plate  { Plate, x, y, w, h, channel }                  (a box on whole floor squares, as a spike plate)
     ///   door   { Door, hinge x, y, tip x, y, channel, swing }  (two points, as a laser; swing +1 clockwise, -1 the other way)
+    ///   lever  { Lever, x, y, 0, 0, channel }                  (a point on the floor, as a turret's: flipped with Interact, on until flipped back)
     ///   camera { Camera, x, y, 0, 0, sweep }                    (a point by a wall, as a turret; sweep: degrees either side, 0 the default)
     /// The CAMERA row is no wire thing: the Security Camera placed by hand (SecurityCamera.cs `PlantSetCameras`).
     public static class Wiring
@@ -28,16 +36,21 @@ namespace Arena
         public const float SwingTime = 0.45f;   // seconds to swing all the way
         public const float SwingAngle = (float)(Math.PI / 2);  // 90 degrees
         public const float HoldOpen = 0.8f;     // a door stays open this long after its wire goes off
+        public const float LeverReach = 70f;    // world px: how near a player stands to flip a lever
+        public const float LeverCool = 0.35f;   // seconds between flips of one lever
         public static readonly int[] CameraSweeps = { 0, 20, 30, 45, 60, 90 };  // the CAMERA tool's sweeps, degrees either side (0: the default, 43)
 
         public static bool TwoPoint(int kind) => kind == (int)TrapKind.Laser || kind == (int)TrapKind.Door;
-        public static bool NotATrap(int kind) => kind == (int)TrapKind.Camera || kind == (int)TrapKind.Plate || kind == (int)TrapKind.Door;
-        public static bool IsTrigger(int kind) => kind == (int)TrapKind.Plate;
+        public static bool NotATrap(int kind) => kind == (int)TrapKind.Camera || kind == (int)TrapKind.Plate || kind == (int)TrapKind.Door || kind == (int)TrapKind.Lever;
+        public static bool IsTrigger(int kind) => kind == (int)TrapKind.Plate || kind == (int)TrapKind.Lever;
+        /// A row that is one spot (x, y; no size): a turret, camera or lever.
+        public static bool IsPoint(int kind) => kind == (int)TrapKind.Turret || kind == (int)TrapKind.Camera || kind == (int)TrapKind.Lever;
         public static bool IsTarget(int kind) => kind == (int)TrapKind.Door;
         public static bool Wireable(int kind) => IsTrigger(kind) || IsTarget(kind);
 
         public static int[] Camera(int x, int y, int sweep = 0) => new[] { (int)TrapKind.Camera, x, y, 0, 0, sweep };
         public static int[] Plate(int x, int y, int w, int h, int channel = 0) => new[] { (int)TrapKind.Plate, x, y, w, h, channel };
+        public static int[] Lever(int x, int y, int channel = 0) => new[] { (int)TrapKind.Lever, x, y, 0, 0, channel };
         public static int[] Door(int hx, int hy, int tx, int ty, int channel = 0, int swing = 1) => new[] { (int)TrapKind.Door, hx, hy, tx, ty, channel, swing };
 
         /// A row's wire (0: none).
@@ -93,8 +106,8 @@ namespace Arena
                 into.Add(new Solid { Round = true, Pos = s.Hinge + dir * (s.DoorLen * k / n), R = t });
         }
 
-        /// A built room's cells' doors (into `doors`, with the shifting walls) and pressure plates, turned with each cell.
-        public static void AddCell(List<ShiftWall> doors, List<WirePlate> plates, ExpansionRoom r, Dictionary<long, CellLayouts.CellPlan> plans)
+        /// A built room's cells' doors (into `doors`, with the shifting walls), pressure plates and levers, turned with each cell.
+        public static void AddCell(List<ShiftWall> doors, List<WirePlate> plates, List<WireLever> levers, ExpansionRoom r, Dictionary<long, CellLayouts.CellPlan> plans)
         {
             foreach (var o in CellLayouts.CellOrigins(r))
             {
@@ -109,6 +122,8 @@ namespace Arena
                     int ch = ChannelOf(row);
                     if (row[0] == (int)TrapKind.Plate && row[3] > 0 && row[4] > 0)
                         plates.Add(new WirePlate { Min = CellLayouts.ToWorld(o, row[1], row[2]), Max = CellLayouts.ToWorld(o, row[1] + row[3], row[2] + row[4]), Channel = ch == 0 ? 0 : WorldChannel(cx, cy, ch) });
+                    else if (row[0] == (int)TrapKind.Lever)
+                        levers.Add(new WireLever { Pos = CellLayouts.ToWorld(o, row[1], row[2]), Channel = ch == 0 ? 0 : WorldChannel(cx, cy, ch) });
                     else if (row[0] == (int)TrapKind.Door)
                     {
                         V2 a = CellLayouts.ToWorld(o, row[1], row[2]), b = CellLayouts.ToWorld(o, row[3], row[4]);
@@ -124,6 +139,8 @@ namespace Arena
     {
         /// The pressure plates of the built rooms' cells (Wiring.cs); their doors are in `Shifts`.
         public WirePlate[] Plates = new WirePlate[0];
+        /// The levers of the built rooms' cells (Wiring.cs).
+        public WireLever[] Levers = new WireLever[0];
     }
 
     public partial class Game
@@ -131,6 +148,72 @@ namespace Arena
         readonly HashSet<int> wirePowered = new HashSet<int>();
         readonly List<int> wireScratch = new List<int>();
         float wireBeat;
+        bool[] leverOn = new bool[0];      // each of the world's levers flipped on (host decides; sent with Msg.WireState)
+        float[] leverCool = new float[0];
+        WireLever[] leverOf;               // the levers those are for (a new world starts them all off)
+
+        /// Is lever i on now?
+        public bool LeverOn(int i) => i >= 0 && i < leverOn.Length && leverOn[i];
+
+        /// The lever a player at p can flip (within LeverReach), or -1.
+        public int LeverNear(V2 p)
+        {
+            var w = CurrentWorld;
+            if (w == null || !ExpandingOn || !RoomsOn)
+                return -1;
+            int best = -1;
+            float bestD = Wiring.LeverReach;
+            for (int i = 0; i < w.Levers.Length; i++)
+            {
+                float d = w.Levers[i].Pos.DistanceTo(p);
+                if (d <= bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
+        /// This game's player flips the lever they stand by (Interact). The host decides.
+        public void PullLever()
+        {
+            if (Me == null || Me.Downed)
+                return;
+            int i = LeverNear(Me.Pos);
+            if (i < 0)
+                return;
+            if (IsHost)
+            {
+                HostPullLever(MyId, i);
+                return;
+            }
+            var w = Proto.Begin(Msg.LeverPull);
+            w.Write((ushort)i);
+            session.SendToHost(Proto.End(w));
+        }
+
+        public void OnLeverPull(int peer, BinaryReader r) => HostPullLever(peer, r.ReadUInt16());
+
+        void HostPullLever(int id, int i)
+        {
+            var w = CurrentWorld;
+            SyncLevers();
+            if (!IsHost || w == null || i >= w.Levers.Length || !Players.TryGetValue(id, out var p) || p.Downed || p.Pos.FartherThan(w.Levers[i].Pos, Wiring.LeverReach + 40f) || leverCool[i] > 0f)
+                return;
+            leverOn[i] = !leverOn[i];
+            leverCool[i] = Wiring.LeverCool;
+            Sounds.Add(Sfx.Pick);
+            DoLog(p.Name + " flips a lever " + (leverOn[i] ? "on" : "off"));
+            BroadcastWires();
+        }
+
+        /// The lever states match the world's levers (a new world: all off).
+        void SyncLevers()
+        {
+            var w = CurrentWorld;
+            if (w == null || leverOf == w.Levers)
+                return;
+            leverOf = w.Levers;
+            leverOn = new bool[w.Levers.Length];
+            leverCool = new float[w.Levers.Length];
+        }
         readonly V2[] wireCorners = new V2[8];
 
         /// Is this wire powered now (a player on one of its plates, as the host has it)?
@@ -153,13 +236,21 @@ namespace Arena
             var w = CurrentWorld;
             if (w == null || !ExpandingOn)
                 return;
+            SyncLevers();
+            for (int i = 0; i < leverCool.Length; i++)
+                leverCool[i] = Math.Max(0f, leverCool[i] - dt);
             if (IsHost)
             {
                 wireScratch.Clear();
                 if (RoomsOn)
+                {
                     foreach (var p in w.Plates)
                         if (p.Channel > 0 && !wireScratch.Contains(p.Channel) && PlatePressed(p))
                             wireScratch.Add(p.Channel);
+                    for (int i = 0; i < w.Levers.Length; i++)
+                        if (leverOn[i] && w.Levers[i].Channel > 0 && !wireScratch.Contains(w.Levers[i].Channel))
+                            wireScratch.Add(w.Levers[i].Channel);
+                }
                 bool same = wireScratch.Count == wirePowered.Count;
                 foreach (int c in wireScratch)
                     same &= wirePowered.Contains(c);
@@ -169,7 +260,7 @@ namespace Arena
                     foreach (int c in wireScratch) wirePowered.Add(c);
                     BroadcastWires();
                 }
-                else if (wirePowered.Count > 0 && (wireBeat -= dt) <= 0f)
+                else if ((wirePowered.Count > 0 || Array.IndexOf(leverOn, true) >= 0) && (wireBeat -= dt) <= 0f)
                     BroadcastWires();
             }
             foreach (var s in w.Shifts)
@@ -240,6 +331,15 @@ namespace Arena
             w.Write((ushort)wirePowered.Count);
             foreach (int c in wirePowered)
                 w.Write(c);
+            SyncLevers();
+            w.Write((ushort)leverOn.Length);  // (then the levers, eight to a byte)
+            for (int i = 0; i < leverOn.Length; i += 8)
+            {
+                int b = 0;
+                for (int k = 0; k < 8 && i + k < leverOn.Length; k++)
+                    if (leverOn[i + k]) b |= 1 << k;
+                w.Write((byte)b);
+            }
             session.Broadcast(Proto.End(w));
         }
 
@@ -249,6 +349,20 @@ namespace Arena
             wireScratch.Clear();
             for (int i = 0; i < n; i++)
                 wireScratch.Add(r.ReadInt32());
+            int levers = r.ReadUInt16();
+            SyncLevers();
+            for (int i = 0; i < levers; i += 8)
+            {
+                int b = r.ReadByte();
+                for (int k = 0; k < 8 && i + k < levers; k++)
+                    if (!IsHost && i + k < leverOn.Length)
+                    {
+                        bool on = (b & (1 << k)) != 0;
+                        if (on != leverOn[i + k])
+                            Sounds.Add(Sfx.Pick);
+                        leverOn[i + k] = on;
+                    }
+            }
             if (IsHost)
                 return;
             wirePowered.Clear();

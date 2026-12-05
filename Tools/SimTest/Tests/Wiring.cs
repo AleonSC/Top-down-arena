@@ -13,17 +13,17 @@ static partial class Program
         // Rows: a door turns as two points and keeps its swing; a mirror flips its swing. Cameras, plates and doors are no room traps.
         var row = Wiring.Door(300, 200, 300, 400, 1, -1);  // (swings to the right, away from its plate)
         var cell = CellGen.Empty("Wiring rows");
-        cell.SetTraps = new[] { row, Wiring.Plate(100, 250, 100, 100, 1), Wiring.Camera(120, 40, 45) };
+        cell.SetTraps = new[] { row, Wiring.Plate(100, 250, 100, 100, 1), Wiring.Camera(120, 40, 45), Wiring.Door(150, 500, 300, 500, 2, -1), Wiring.Lever(420, 500, 2) };
         var m = CellLayouts.Mirrored(cell).SetTraps[0];
         Check(m[1] == 300 && m[3] == 300 && m[2] == 200 && m[4] == 400 && m[6] == 1, "a mirrored door keeps its ends' heights and swings the other way");
         Check(RoomTraps.SetTrapsOf(cell.SetTraps, 0).Count == 0, "cameras, plates and doors are not room traps");
-        Check(Wiring.FreeChannel(cell.SetTraps) == 2, "the next free wire skips the ones in use");
+        Check(Wiring.FreeChannel(cell.SetTraps) == 3, "the next free wire skips the ones in use");
         var probs = CellLayoutEdits.Problems(cell);
         Check(!probs.Any(p => p.Contains("door") || p.Contains("camera")), "a wired door and a camera by a wall have no problems (" + string.Join("; ", probs) + ")");
         var bad = CellGen.Empty("Wiring problems");
         bad.SetTraps = new[] { Wiring.Door(300, 200, 300, 400), Wiring.Door(100, 100, 100, 200, 3), Wiring.Camera(300, 300) };
         probs = CellLayoutEdits.Problems(bad);
-        Check(probs.Any(p => p.Contains("has no wire")) && probs.Any(p => p.Contains("which no plate powers")) && probs.Any(p => p.Contains("camera") && p.Contains("no wall")),
+        Check(probs.Any(p => p.Contains("has no wire")) && probs.Any(p => p.Contains("which no plate or lever powers")) && probs.Any(p => p.Contains("camera") && p.Contains("no wall")),
             "the editor flags an unwired door, a wire with no plate and a camera with no wall (" + probs.Count + ")");
 
         // In play: a Mono piece built over the cell.
@@ -88,6 +88,33 @@ static partial class Program
             cg.Me.Pos = away;
             Run(s, dt, 2f, null, calm);
             Check(hDoor.DoorOpen == 0f && cDoor.DoorOpen == 0f && cg.InShiftWall(doorMid, 4f), "with the way clear it swings shut again, on both machines");
+
+            // A lever: the client flips it by Interact; on until flipped back, its door open meanwhile, on both machines.
+            var hDoor2 = hw.Shifts.Where(x => x.IsDoor).Skip(1).FirstOrDefault(); var cDoor2 = cw.Shifts.Where(x => x.IsDoor).Skip(1).FirstOrDefault();
+            Check(hw.Levers.Length == 1 && cw.Levers.Length == 1 && hDoor2 != null && cDoor2 != null && hw.Levers[0].Channel == hDoor2.DoorChannel, "the cell's lever is built on both machines, on its door's wire");
+            if (hDoor2 == null || cDoor2 == null || hw.Levers.Length != 1)
+                return;
+            V2 lever = hw.Levers[0].Pos;
+            cg.Me.Pos = lever + new V2(Wiring.LeverReach + 60f, 0f);
+            Run(s, dt, 0.2f, null, calm);
+            Check(cg.LeverNear(cg.Me.Pos) < 0, "out of reach, there's no lever to flip");
+            cg.Me.Pos = lever + new V2(40f, 0f);
+            Run(s, dt, 0.2f, null, calm);
+            cg.PullLever();
+            Run(s, dt, 0.8f, null, calm);
+            Check(g.LeverOn(0) && cg.LeverOn(0) && g.WirePowered(hDoor2.DoorChannel) && cg.WirePowered(cDoor2.DoorChannel), "the client flips the lever on: on for everyone, its wire powered");
+            Check(hDoor2.DoorOpen == 1f && cDoor2.DoorOpen == 1f, "its door swings open on both machines");
+            cg.Me.Pos = away;
+            Run(s, dt, 2f, null, calm);
+            Check(g.LeverOn(0) && hDoor2.DoorOpen == 1f && cDoor2.DoorOpen == 1f, "it stays on with no one by it: the door stays open");
+            cg.Me.Pos = lever + new V2(40f, 0f);
+            Run(s, dt, 0.2f, null, calm);
+            cg.PullLever();
+            cg.PullLever();  // (a double press inside the lever's cooldown counts once)
+            Run(s, dt, 0.3f, null, calm);
+            cg.Me.Pos = away;
+            Run(s, dt, 2f, null, calm);
+            Check(!g.LeverOn(0) && !cg.LeverOn(0) && hDoor2.DoorOpen == 0f && cDoor2.DoorOpen == 0f, "flipped back off, its door swings shut again on both machines");
         }
         finally
         {

@@ -12,7 +12,7 @@ namespace Arena
     /// clicks one in (shown in the wall it goes into): a room built over the cell gets exactly its set traps (`CellLayout.SetTraps`).
     public partial class ArenaApp
     {
-        enum CellTool { Wall, Select, Spikes, Slow, Turret, Laser, Pit, Chest, Enemy, Stamp, Odds, Trapdoor, Camera, Plate, Door, Wire }  // (Camera..Wire: CellEditorWiring.cs)  // (the tiles: CellEditorPanels.cs)
+        enum CellTool { Wall, Select, Spikes, Slow, Turret, Laser, Pit, Chest, Enemy, Stamp, Odds, Trapdoor, Camera, Plate, Door, Wire, Lever }  // (Camera..Lever: CellEditorWiring.cs)  // (the tiles: CellEditorPanels.cs)
 
         /// The LASER tool's motions (`CellLayout.LaserStill` / `LaserSweep` / `LaserSpin`, amount): for a new laser and the one last clicked.
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -386,7 +386,7 @@ namespace Arena
             for (int i = l.SetTraps.Length - 1; i >= 0; i--)
             {
                 var t = l.SetTraps[i];
-                if (t[0] == (int)TrapKind.Turret || t[0] == (int)TrapKind.Camera)
+                if (Wiring.IsPoint(t[0]))
                 {
                     float dx = t[1] - x, dy = t[2] - y;
                     if (dx * dx + dy * dy <= 16f * 16f)
@@ -1039,6 +1039,12 @@ namespace Arena
                     CedPush();
                     CedAddThing(l, CedThing.SetTrap, new[] { (int)TrapKind.Turret, sx, sy, 0, 0, 0 });
                 }
+                else if (e.button == 0 && cedTool == CellTool.Lever)
+                {
+                    CedPush();
+                    CedAddThing(l, CedThing.SetTrap, Wiring.Lever(sx, sy));
+                    cedWireFrom = l.SetTraps.Length - 1;  // (ready to WIRE: the next door clicked with WIRE joins it)
+                }
                 else if (e.button == 0 && cedTool == CellTool.Camera)
                 {
                     CedPush();
@@ -1079,7 +1085,7 @@ namespace Arena
             {
                 var t = l.SetTraps[cedSetMove];
                 int nx, ny, tile = (int)RoomTraps.Tile;
-                if (t[0] == (int)TrapKind.Turret || t[0] == (int)TrapKind.Camera)
+                if (Wiring.IsPoint(t[0]))
                 {
                     nx = sx;
                     ny = sy;
@@ -1283,6 +1289,8 @@ namespace Arena
                 }
                 else if (cedTool == CellTool.Turret)
                     CedDrawSetTrap(At, Spot, l, new[] { (int)TrapKind.Turret, sx, sy, 0, 0, 0 }, 0.45f);
+                else if (cedTool == CellTool.Lever)
+                    CedDrawSetTrap(At, Spot, l, Wiring.Lever(sx, sy), 0.45f);
                 else if (cedTool == CellTool.Camera)
                     CedDrawSetTrap(At, Spot, l, Wiring.Camera(sx, sy, Wiring.CameraSweeps[cedCamSweep]), 0.45f);
                 else if (cedTool == CellTool.Door)
