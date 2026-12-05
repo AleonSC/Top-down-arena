@@ -42,8 +42,8 @@ static partial class Program
         var me = g.Me;
         me.Hp = 1f;
         for (int f = 0; f < 60 * 4; f++) { Step(host, dt); Step(client, dt); }
-        Check(g.State == MatchState.Intermission && g.Enemies.Count == 0 && g.Wave == 1 && me.Hp == me.MaxHp,
-            "the break never ends: no wave, no enemies, health kept full (" + g.State + ", " + g.Enemies.Count + " enemies)");
+        Check(g.State == MatchState.Intermission && g.Enemies.Values.All(e => Game.IsHidden(e)) && g.Wave == 1 && me.Hp == me.MaxHp,
+            "the break never ends: no wave, no enemies, health kept full (" + g.State + ", " + g.Enemies.Values.Count(e => !Game.IsHidden(e)) + " enemies; room turrets' stand-ins don't count)");
 
         // open walls: a door's gap in the middle of each cell's side, so you can walk out of a room onto the floor
         var first = plan[0];

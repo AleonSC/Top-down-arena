@@ -43,7 +43,7 @@ namespace Arena
                 return;
             foreach (var e in game.Enemies.Values)
             {
-                if (game.FogHidesEnemy(e))  // (an enemy in an unseen room keeps its name hidden too, RoomFog.cs)
+                if (Game.IsHidden(e) || game.FogHidesEnemy(e))  // (an enemy in an unseen room keeps its name hidden too, RoomFog.cs; a stand-in has none)
                     continue;
                 V2 at = ToUi(e.Disp);
                 Ui.Label(new Rect(at.X - 70f, at.Y - e.Radius * UiWorldScale - 20f, 140f, 14f), Defs.ListName(e.Type), 10, CrtStyle.Danger, TextAnchor.MiddleCenter, true);

@@ -48,7 +48,7 @@ namespace Arena
             markDist.Clear();
             foreach (var e in game.Enemies.Values)
             {
-                if (e.Hp <= 0f)
+                if (e.Hp <= 0f || Game.IsHidden(e))
                     continue;
                 float d = OffBy(ToUi(e.Disp), e.Radius * UiWorldScale);
                 if (d <= 0f)
