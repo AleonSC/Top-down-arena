@@ -219,10 +219,10 @@ namespace Arena
             GUI.enabled = was && !all;
             if (DkTintKey(new Rect(inner.xMax - 70f, ry, 70f, 18f), "SPREAD", RdTierInk(rdTier), false, 9) && !all)
             {
-                var spread = RoomDesigns.SpreadVariant(room, RoomDesigns.Shown(room, room.Sets ? rdSet : 0), rdTier, rdVariant);
+                var spread = RoomDesigns.SpreadVariant(room, RoomDesigns.Shown(room, room.Sets ? rdSet : 0), rdTier, rdVariant, out int moved, out int stuck);
                 RdApplyCells(spread);
-                int bad = RoomDesigns.VariantProblems(room, rdTier, rdVariant).Count;
-                rdNote = "Variant " + rdVariant + " spread to " + spread.Count + " more cells (each slot's contents as drawn)" + (bad > 0 ? ": " + bad + " land in walls or pits, see the ! line." : ".");
+                rdNote = "Variant " + rdVariant + " spread to " + spread.Count + " more cells" + (moved > 0 ? ", " + moved + " things nudged off their walls or pits" : "")
+                    + (stuck > 0 ? "; " + stuck + " had no free spot within " + CellSets.Reach + " px, see the ! line." : ".");
             }
             GUI.enabled = was;
             if (problems.Count > 0)

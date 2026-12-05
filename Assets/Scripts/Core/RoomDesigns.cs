@@ -415,10 +415,15 @@ namespace Arena
         }
 
         /// The other cells that can fill each slot (a SLOTS pool's other cells, a SETS room's other sets) given variant `v` of `tier` where they
-        /// lack it: the shown cell's contents in that slot, as they lie in the room, turned into each cell's own frame. Copies by index in
-        /// `CellLayouts.All` (contents may land in a different cell's walls: `VariantProblems` finds those).
+        /// lack it: the shown cell's contents in that slot, as they lie in the room, turned into each cell's own frame, each thing that would
+        /// land in that cell's walls or pits moved to the nearest free spot (`CellSets.FitInto`: `moved`; `stuck` found none and stays put,
+        /// `VariantProblems` flags it). Copies by index in `CellLayouts.All`.
         public static Dictionary<int, CellLayout> SpreadVariant(RoomDesign d, IList<RoomPick> shown, int tier, int v)
+            => SpreadVariant(d, shown, tier, v, out _, out _);
+
+        public static Dictionary<int, CellLayout> SpreadVariant(RoomDesign d, IList<RoomPick> shown, int tier, int v, out int moved, out int stuck)
         {
+            moved = stuck = 0;
             var r = new Dictionary<int, CellLayout>();
             for (int i = 0; i < shown.Count; i++)
             {
@@ -440,7 +445,10 @@ namespace Arena
                     if (sets.Length >= CellSets.MaxSets || Array.Exists(sets, s => IsVariant(s, d.Name, tier, v))) continue;
                     int r1 = p.Rot == RoomPick.Any ? 0 : p.Rot & 3;
                     var own = r1 == 0 ? asLaid : CellGen.Turn(asLaid, (4 - r1) & 3, CellLayouts.Cell, CellLayouts.Cell);
-                    var c = CellSets.Of(own, CellSets.TierTag(tier));
+                    var c = CellSets.FitInto(cur, CellSets.Of(own, CellSets.TierTag(tier)), out int mv, out int st);
+                    moved += mv;
+                    stuck += st;
+                    c.Tag = CellSets.TierTag(tier);
                     c.Room = d.Name;
                     c.Variant = v;
                     c.Weight = set.Weight;

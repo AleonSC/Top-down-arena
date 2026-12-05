@@ -172,7 +172,7 @@ namespace Arena
                 "SLOTS: a pool of cells per slot  ·  SETS: whole sets of cells  ·  set it LIVE to roll it.",
                 "Every room is one of yours (a shape with none is bare floor).  THIS ROOM: COPY CODE.",
                 "TIER I-III: a room's mystery variants (+ NEW from BASE, DUPLICATE the shown one; contents only, walls and pits stay BASE's).",
-                "A variant: SPREAD puts it on the room's other cells; a red ! means its contents sit in BASE's walls or pits.",
+                "A variant: SPREAD puts it on the room's other cells (fitted to their walls); a red ! means its contents sit in walls or pits.",
                 "MORE: revert, the folder.",
             }
             : new[]

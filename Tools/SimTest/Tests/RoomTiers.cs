@@ -106,13 +106,30 @@ static partial class Program
             string cc = CellLayouts.All[7].Name, d = CellLayouts.All[8].Name;
             room.SetList.Add(new RoomSet { Cells = { new RoomPick(cc, 1, 0), new RoomPick(d, 1, 1) } });
             int before = RoomDesigns.VariantCover(room, 1, 1, out int cells);
-            put(RoomDesigns.SpreadVariant(room, shown, 1, 1));
+            put(RoomDesigns.SpreadVariant(room, shown, 1, 1, out int nudged, out int stuck));
             int after = RoomDesigns.VariantCover(room, 1, 1, out _);
             int ci = CellLayouts.IndexOf(cc), di = CellLayouts.IndexOf(d), bi = CellLayouts.IndexOf(b);
             bool sameA = chestsOf(ci, 1).Length == chestsOf(ai, 1).Length && chestsOf(ci, 1).Zip(chestsOf(ai, 1), (x, y) => x.SequenceEqual(y)).All(t => t);
             bool sameB = chestsOf(di, 1).Length == chestsOf(bi, 1).Length && chestsOf(di, 1).Zip(chestsOf(bi, 1), (x, y) => x.SequenceEqual(y)).All(t => t);  // (both turned once: the same frame)
-            Check(dup && before == 2 && cells == 4 && after == 4 && sameA && sameB,
-                "DUPLICATE copies a variant with its weight; SPREAD gives it to the other sets' cells in their slots (" + before + "/" + cells + " then " + after + ")");
+            var spreadBad = RoomDesigns.VariantProblems(room, 1, 1).Where(x => x.StartsWith(cc + ": ") || x.StartsWith(d + ": ")).ToList();
+            bool kept = chestsOf(ci, 1).Length == chestsOf(ai, 1).Length && chestsOf(di, 1).Length == chestsOf(bi, 1).Length;
+            Check(dup && before == 2 && cells == 4 && after == 4 && kept && (nudged > 0 || (sameA && sameB)) && (spreadBad.Count == 0 || stuck > 0),
+                "DUPLICATE copies a variant with its weight; SPREAD gives it to the other sets' cells in their slots, nudged off their walls (" + before + "/" + cells + " then " + after
+                + ", " + nudged + " nudged, " + stuck + " stuck" + (spreadBad.Count > 0 ? ": " + string.Join("; ", spreadBad) : "") + ")");
+
+            // SPREAD fits a cell with other walls: a chest drawn in the middle of a wall moves to the nearest free spot, a clear one stays
+            var wl = CellLayouts.All[ai].Walls.First(w => w[2] >= 50 && w[3] >= 50 || w[2] >= 100 || w[3] >= 100);
+            var inside = new CellSet { Chests = new[] { new[] { (int)ChestKind.Generic + 1, wl[0] + wl[2] / 2, wl[1] + wl[3] / 2 } } };
+            var fitted = CellSets.FitInto(CellLayouts.All[ai], inside, out int mvd, out int stk);
+            var probe = CellLayoutEdits.Clone(CellLayouts.All[ai]);
+            probe.Chests = fitted.Chests;
+            probe.Spawns = new SetSpawn[0];
+            probe.SetTraps = new int[0][];
+            bool clear = !CellLayoutEdits.ProblemsAt(probe).Any(x => x.Text.Contains("chest"));
+            int far = Math.Abs(fitted.Chests[0][1] - inside.Chests[0][1]) + Math.Abs(fitted.Chests[0][2] - inside.Chests[0][2]);
+            var still = CellSets.FitInto(CellLayouts.All[ai], fitted, out int mv2, out _);
+            Check(mvd == 1 && stk == 0 && clear && far > 0 && far <= 2 * CellSets.Reach && mv2 == 0 && still.Chests[0].SequenceEqual(fitted.Chests[0]),
+                "SPREAD moves a chest out of a wall to the nearest free spot (" + far + " px) and leaves a clear one where it is");
             var wall = CellLayouts.All[ai].Walls.FirstOrDefault(w => w[2] >= 50 && w[3] >= 50) ?? CellLayouts.All[ai].Walls[0];
             var inWall = new[] { (int)ChestKind.Generic + 1, wall[0] + wall[2] / 2, wall[1] + wall[3] / 2 };
             var bad = RoomWhole.Compose(PieceShape.Domino, shown);
