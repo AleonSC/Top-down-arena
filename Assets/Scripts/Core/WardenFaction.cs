@@ -507,16 +507,29 @@ namespace Arena
 
         /// Host: a veteran Guard's goal: a point beside you, GuardFlankShare of the way past GuardFlankClose (at most
         /// GuardFlankMax), so it curls round; a squad's Guards take alternate sides. Not in the Warden's fight (its riot).
+        /// Only with you in sight and the point on open floor your side of the walls: else straight for you (owner Dec 5: through
+        /// a wall the point, set sideways to the Guard's own heading, landed in the next room and swung as it walked, so it paced).
         V2 GuardFlank(Enemy e, V2 tpos, float dist)
         {
-            if (e.Type != EnemyType.Guard || !WardenSharp || TheWarden() != null)
+            if (e.Type != EnemyType.Guard || !(WardenSharp || TestFlank) || TheWarden() != null)
                 return tpos;
             float off = Math.Min(GuardFlankMax, (dist - GuardFlankClose) * GuardFlankShare);
             if (off <= 0f)
                 return tpos;
             float side = e.SquadId != 0 ? (e.SquadSlot % 2 == 0 ? 1f : -1f) : e.Strafe;
             V2 to = (tpos - e.Pos) / Math.Max(1f, dist);
-            return tpos + to.Orthogonal() * (side * off);
+            V2 flank = tpos + to.Orthogonal() * (side * off);
+            var d = LayoutOn ? SteerLayout : null;
+            if (d != null && d.Waypoints.Length > 0)
+            {
+                float r = e.Radius * 0.8f + 3f;  // (LayoutDir's body)
+                V2 from = ClearOfWalls(d, e.Pos, r), at = ClearOfWalls(d, tpos, r);
+                if (SteerBlocked(d, from, at, r) || SteerBlocked(d, at, flank, r))
+                    return tpos;
+            }
+            return flank;
         }
+        /// Tests: the veteran Guard's flank outside the Campaign (suite `guardsteer`).
+        internal static bool TestFlank;
     }
 }
