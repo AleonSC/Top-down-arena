@@ -137,6 +137,91 @@ namespace Arena
             return m;
         }
 
+        /// A set's contents fitted into a cell with other walls (SPREAD, Docs/RoomTiers.md): each chest, enemy spot and set trap that would
+        /// make a problem there (in a wall or pit, off the floor squares, over another trap) moves to the nearest spot that doesn't, searched in
+        /// rings out to `Reach` (25 px steps for chests and enemies, whole 50 px squares for traps); one with no free spot stays put (`stuck`).
+        public static CellSet FitInto(CellLayout cell, CellSet set, out int moved, out int stuck)
+        {
+            moved = stuck = 0;
+            var l = new CellLayout { Name = cell.Name, Walls = cell.Walls, Pits = cell.Pits, Shifters = cell.Shifters, Floors = cell.Floors, Seams = cell.Seams,
+                SetTraps = new int[0][], Spawns = new SetSpawn[0], Chests = new int[0][] };
+            var r = Clone(set);
+            Func<int> Count = () => CellLayoutEdits.ProblemsAt(l).Count;
+            int base0 = Count();
+            var traps = new List<int[]>();
+            foreach (var t in r.SetTraps ?? new int[0][])
+            {
+                var fit = Fit(50, (dx, dy) => { var c = Shifted(t, dx, dy); l.SetTraps = traps.Concat1(c); return Count() <= base0; }, ref moved, ref stuck);
+                var done = Shifted(t, fit[0], fit[1]);
+                traps.Add(done);
+                l.SetTraps = traps.ToArray();
+            }
+            r.SetTraps = traps.ToArray();
+            base0 = Count();
+            var chests = new List<int[]>();
+            foreach (var ch in r.Chests ?? new int[0][])
+            {
+                var fit = Fit(25, (dx, dy) => { var c = (int[])ch.Clone(); c[1] += dx; c[2] += dy; l.Chests = chests.Concat1(c); return Count() <= base0; }, ref moved, ref stuck);
+                var done = (int[])ch.Clone();
+                done[1] += fit[0];
+                done[2] += fit[1];
+                chests.Add(done);
+                l.Chests = chests.ToArray();
+            }
+            r.Chests = chests.ToArray();
+            base0 = Count();
+            var spawns = new List<SetSpawn>();
+            foreach (var sp in r.Spawns ?? new SetSpawn[0])
+            {
+                var fit = Fit(25, (dx, dy) => { var c = sp; c.X += dx; c.Y += dy; var a = new List<SetSpawn>(spawns) { c }; l.Spawns = a.ToArray(); return Count() <= base0; }, ref moved, ref stuck);
+                var done = sp;
+                done.X += fit[0];
+                done.Y += fit[1];
+                spawns.Add(done);
+                l.Spawns = spawns.ToArray();
+            }
+            r.Spawns = spawns.ToArray();
+            return r;
+        }
+
+        /// How far a SPREAD item may move to fit (design px).
+        public const int Reach = 200;
+
+        /// The nearest offset (rings of `step` out to `Reach`, inside the cell) at which `ok` holds; {0, 0} (and stuck) if none.
+        static int[] Fit(int step, Func<int, int, bool> ok, ref int moved, ref int stuck)
+        {
+            if (ok(0, 0)) return new[] { 0, 0 };
+            for (int ring = 1; ring * step <= Reach; ring++)
+            {
+                int[] best = null;
+                int bestD = int.MaxValue;
+                for (int i = -ring; i <= ring; i++)
+                    for (int j = -ring; j <= ring; j++)
+                    {
+                        if (Math.Max(Math.Abs(i), Math.Abs(j)) != ring) continue;
+                        int d = i * i + j * j;
+                        if (d >= bestD || !ok(i * step, j * step)) continue;
+                        best = new[] { i * step, j * step };
+                        bestD = d;
+                    }
+                if (best != null) { moved++; return best; }
+            }
+            stuck++;
+            return new[] { 0, 0 };
+        }
+
+        /// A set trap moved by (dx, dy) (a laser's both ends).
+        static int[] Shifted(int[] t, int dx, int dy)
+        {
+            var c = (int[])t.Clone();
+            c[1] += dx;
+            c[2] += dy;
+            if (c[0] == (int)TrapKind.Laser) { c[3] += dx; c[4] += dy; }
+            return c;
+        }
+
+        static int[][] Concat1(this List<int[]> l, int[] x) { var a = new List<int[]>(l) { x }; return a.ToArray(); }
+
         /// A deep copy.
         public static CellSet Clone(CellSet s) => new CellSet
         {
