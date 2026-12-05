@@ -26,11 +26,19 @@ namespace Arena
         /// From wave BottleFromWave (the Campaign: from its first wave), some Rioters (BottleChance of them, by id: every game can tell) carry one bottle and throw it at a
         /// player BottleMin to BottleMax px away: a BottleWind s wind-up (Enemy.Phase 1: it raises its arm and a dashed line marks the
         /// throw, WardenLook.cs), then a bottle that spins out BottleLife s. Phase 2: no bottle (spawned before BottleFromWave, or
-        /// thrown; it doesn't get another). Its first throw waits Enemy.LarderCd.
-        public const float BottleChance = 0.3f, BottleMin = 110f, BottleMax = 300f, BottleWind = 0.6f, BottleSpeed = 330f, BottleLife = 1.0f;
+        /// thrown; it doesn't get another). Its first throw waits Enemy.LarderCd. It only throws with a clear line to you (no wall, pillar or
+        /// cover between: BottleClear): lose it during the wind-up and it lowers its arm, keeping the bottle (BottleRecheck s later).
+        public const float BottleChance = 0.3f, BottleMin = 110f, BottleMax = 300f, BottleWind = 0.6f, BottleSpeed = 330f, BottleLife = 1.0f, BottleRecheck = 0.3f;
         public const int BottleFromWave = 2;
 
         public static bool BottleRioter(Enemy e) => e.Type == EnemyType.Rioter && e.Phase != 2 && IdRoll(e.Id, 11) < BottleChance;
+
+        /// A clear throw from a to b: no floor plan wall or pillar (SegBlocked) and no room wall or cover (TurretSees) between.
+        bool BottleClear(V2 a, V2 b)
+        {
+            var d = ActiveLayout;
+            return (d == null || !SegBlocked(d, a, b, 0f)) && TurretSees(a, b);
+        }
 
         /// Host, in Special: a bottle Rioter winds up and throws.
         void RioterBottle(Enemy e, V2 tpos, float dt)
@@ -42,6 +50,12 @@ namespace Arena
                 e.LarderT -= dt;
                 if (e.LarderT > 0f)
                     return;
+                if (!BottleClear(e.Pos, tpos))
+                {
+                    e.Phase = 0;  // the wall's in the way: lower the arm, keep the bottle
+                    e.LarderCd = BottleRecheck;
+                    return;
+                }
                 e.Phase = 2;  // thrown: no bottle left
                 float ang = (tpos - e.Pos).Angle;
                 V2 dir = V2.FromAngle(ang);
@@ -53,7 +67,7 @@ namespace Arena
             }
             e.LarderCd -= dt;
             float d = e.Pos.DistanceTo(tpos);
-            if (e.LarderCd <= 0f && d >= BottleMin && d <= BottleMax)
+            if (e.LarderCd <= 0f && d >= BottleMin && d <= BottleMax && BottleClear(e.Pos, tpos))
             {
                 e.Phase = 1;
                 e.LarderT = BottleWind;
