@@ -64,12 +64,13 @@ static partial class Program
             int i = rnd.Next(n), j = rnd.Next(n);
             if (i == j) continue;
             V2 a = big.Waypoints[i], b = big.Waypoints[j];
-            bool blocked = big.Solids.Any(s => !s.Edge && Game.SolidBlocks(s, a, b, 22f));
-            if (blocked != (sliced[i, j] == float.MaxValue) && g.CurrentWorld.OneWays.Length == 0)
+            bool blocked = big.Solids.Any(s => !s.Edge && Game.SolidBlocks(s, a, b, 16f));  // (LayoutRules.cs NarrowR)
+            bool narrow = !blocked && big.Solids.Any(s => !s.Edge && Game.SolidBlocks(s, a, b, 22f));  // (GraphR: a narrow line, stored negative)
+            if ((blocked != (sliced[i, j] == float.MaxValue) || !blocked && narrow != (sliced[i, j] < 0f)) && g.CurrentWorld.OneWays.Length == 0)
                 wrong++;
         }
         Check(differ == 0, "the sliced graph is the one-go graph (" + differ + " lines differ)");
-        Check(wrong == 0, "4000 random lines are blocked exactly when a wall is in the way (" + wrong + " wrong)");
+        Check(wrong == 0, "4000 random lines are blocked, or narrow, exactly when a wall is in the way (" + wrong + " wrong)");
 
         // The same map made anew (a new world, the same walls): its graph is reused, nothing builds.
         typeof(Game).GetField("expWorld", F).SetValue(g, null);
