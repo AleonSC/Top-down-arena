@@ -405,7 +405,7 @@ namespace Arena
             DrawCollapseUnder(t);  // the reworked Implosion: dark cores, the collapse, Hemorrhage's thorns (ImplosionLook.cs)
             segTol = CrowdTol();
             foreach (var e in game.Enemies.Values)
-                if (!Game.DevourUnder(e) && !Game.GutwormUnder(e) && !(game.DrillTargetOf(e, out int drillOwner) && drillOwner != game.MyId) && !game.FogHidesEnemy(e))  // (room fog: hidden in an unseen room unless a player is close, RoomFog.cs); the Devourer or a Gutworm underground is just its ripple (DevourerLook.cs, LarderLook.cs)
+                if (!Game.IsHidden(e) && !Game.DevourUnder(e) && !Game.GutwormUnder(e) && !(game.DrillTargetOf(e, out int drillOwner) && drillOwner != game.MyId) && !game.FogHidesEnemy(e))  // (room fog: hidden in an unseen room unless a player is close, RoomFog.cs); the Devourer or a Gutworm underground is just its ripple (DevourerLook.cs, LarderLook.cs)
                 {
                     if (MysteryWarp(e.Disp, e.Id, e.Def.Radius))  // (a mystery room just opened: its enemies warp in last, MysteryDoorLook.cs)
                         continue;
@@ -1290,6 +1290,8 @@ namespace Arena
             int n = 0;
             foreach (var e in game.Enemies.Values)
             {
+                if (Game.IsHidden(e))
+                    continue;
                 Vector3 p = Px(e.Disp);
                 if (cullW <= 0f || p.x > -40f && p.y > -40f && p.x < cullW + 40f && p.y < cullH + 40f)
                     n++;

@@ -93,6 +93,7 @@ namespace Arena
         Rioter,  // the Warden's riot: prisoners who run at whoever's nearest, the Warden included (Warden.cs)
         RiotShield,  // boss approaches: the Warden's faction (WardenFaction.cs)
         RockHurler,
+        RoomTurret,  // a map turret's hidden stand-in, so every weapon can hit it (RoomTurretStandIn.cs)
         Rubble,  // the Colossus's faction, The Quarry (QuarryFaction.cs, Game/QuarryLook.cs): Rubble plays like a Rioter, a Quarryman; like a Guard, a Stomper like a Thug that stomps out a small ring of push blocks
         Runner,
         ScytheWraith,
@@ -593,6 +594,8 @@ namespace Arena
                 Picker = PickerGroup.Hidden, Blurb = "A Turnkey's cell door, built into the arena's outer wall: its red beacon spins faster as a Rioter is due, then the gate slides open to let it out. It jams shut when its Turnkey dies." },
             [EnemyType.SecurityCamera] = new EnemyDef { Name = "Security Camera", Hp = Game.CamHits, Radius = 15f, Speed = 0f, Score = 10, Xp = 8, Sides = 6, Color = new Rgba(1f, 0.74f, 0.3f), Melee = true, Heavy = true,
                 Picker = PickerGroup.Hidden, Blurb = "A dome camera in a room's corner sweeping a light. Caught in it for a moment, you set off the alarm and it calls enemies in; shoot it down (six hits) and it still calls a couple." },
+            [EnemyType.RoomTurret] = new EnemyDef { Name = "Room Turret", Hp = 40f, Radius = RoomTraps.TurretHitR, Speed = 0f, Score = 0, Xp = 0, Sides = 6, Color = new Rgba(1f, 0.45f, 0.4f), Melee = true, Heavy = true,
+                Picker = PickerGroup.Hidden, Blurb = "A turret set into a room's wall (its hidden stand-in, so every weapon can hit it). Shoots the nearest player it sees; wreck it for a few coins." },
             [EnemyType.FloorMine] = new EnemyDef { Name = "Floor Mine", Hp = 1f, Radius = 8f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(1f, 0.45f, 0.3f), Melee = true, Heavy = true,
                 Picker = PickerGroup.Hidden, Blurb = "A Turnkey's mine: arms, then beeps and blows when you step close. Shoot it to blow it on enemies." },
             [EnemyType.ShackleTrap] = new EnemyDef { Name = "Shackle Trap", Hp = 1f, Radius = 9f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(0.75f, 0.78f, 0.85f), Melee = true, Heavy = true,

@@ -718,7 +718,7 @@ namespace Arena
             s.Sides = e.Def.Sides; s.Col = e.Def.Color; s.Boss = e.Def.IsBoss || e.Def.Mini;
             s.Big = e.Elite || e.Def.Heavy || e.MaxHp >= 400f;
             s.Spawning = spawning;
-            s.Portal = e.Type == EnemyType.SpawnPortal;
+            s.Portal = e.Type == EnemyType.SpawnPortal || Game.IsHidden(e);  // (a room turret's stand-in: the turret has its own wreck, RoomTurretStandIn.cs)
             s.Frame = juiceFrame;
             s.Squash = Mathf.Max(0f, s.Squash - dt * 6f);
             s.Flash = Mathf.Max(0f, s.Flash - dt);

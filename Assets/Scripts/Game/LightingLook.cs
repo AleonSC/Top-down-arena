@@ -383,7 +383,7 @@ namespace Arena
                 if (!LaunchHides(p) && p.VanishT <= 0f && Near(p.Disp, p.Def.BodyR, x0, y0, x1, y1))
                     s.AddDisc(p.Disp, p.Downed ? p.Def.BodyR * 0.7f : p.Def.BodyR);
             foreach (var e in game.Enemies.Values)
-                if (Near(e.Disp, e.Radius, x0, y0, x1, y1) && !game.IsSpawning(e))
+                if (Near(e.Disp, e.Radius, x0, y0, x1, y1) && !game.IsSpawning(e) && !Game.IsHidden(e))  // (a room turret's stand-in: the turret casts its own)
                     s.AddDisc(e.Disp, e.Radius);
             foreach (var b in game.Placed)
                 if (b.Kind == BuildKind.Turret && Near(b.Pos, TurretShadowR, x0, y0, x1, y1))

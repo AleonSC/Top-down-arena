@@ -468,12 +468,16 @@ static partial class Program
         Check(cg.RoomTrapList.Where(tr => tr.Kind == TrapKind.Turret).Select(tr => tr.Pos).SequenceEqual(mapTurrets.Select(tr => tr.Pos)), "the friend's game sets them in the same walls");
         Check(RoomTraps.InArc(new V2(0f, 0f), new V2(0f, -1f), new V2(100f, -100f)) && !RoomTraps.InArc(new V2(0f, 0f), new V2(0f, -1f), new V2(100f, -10f)) && !RoomTraps.InArc(new V2(0f, 0f), new V2(0f, -1f), new V2(0f, 50f)) && RoomTraps.InArc(new V2(0f, 0f), new V2(0f, 0f), new V2(0f, 50f)),
             "a wall turret only aims 75 degrees either side of straight out; a free-standing one anywhere");
-        var stops = typeof(Game).GetMethod("RoomTrapStops", flags);
+        var collide = typeof(Game).GetMethod("Collide", flags);
+        var syncStandIns = typeof(Game).GetMethod("SyncTurretStandIns", flags);  // (each turret's stand-in enemy takes the hits: RoomTurretStandIn.cs)
         var spawnB = typeof(Game).GetMethod("SpawnBullet", flags);
         Func<float, bool> shoot = dmg =>
         {
-            var bl = spawnB.Invoke(g, new object[] { Defs.DpsShot, turret.Pos, V2.Zero, 0f, 1f, dmg, 1, false, 0f });
-            return (bool)stops.Invoke(g, new[] { bl });
+            syncStandIns.Invoke(g, null);
+            var bl = (Bullet)spawnB.Invoke(g, new object[] { Defs.DpsShot, turret.Pos, V2.Zero, 0f, 1f, dmg, 1, false, 0f });
+            collide.Invoke(g, null);
+            syncStandIns.Invoke(g, null);
+            return !g.Bullets.ContainsKey(bl.Id);
         };
         var pushedOut = new[] { new V2(4f, 0f), new V2(-4f, 0f), new V2(0f, 4f), new V2(0f, -4f) }  // (from its open side: a wall turret's back is against a wall)
             .Select(o => g.PushOutOfSolids(turret.Pos + o, 9f)).OrderByDescending(q => q.DistanceTo(turret.Pos)).First();

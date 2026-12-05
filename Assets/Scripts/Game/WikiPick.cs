@@ -214,7 +214,7 @@ namespace Arena
             Player pickedPlayer = null;
             foreach (var en in game.Enemies.Values)
             {
-                if (en.Hp <= 0f)
+                if (en.Hp <= 0f || Game.IsHidden(en))
                     continue;
                 float d = en.Pos.DistanceTo(m), r = Defs.Get(en.Type).Radius + 8f;
                 if (d < r && d < best && Wiki.Of(en.Type) != null)

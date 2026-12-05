@@ -117,6 +117,7 @@ namespace Arena
             NonShooterBrains(t);  // step 8c (NonShooters.cs)
             TurnkeyBrains(t);     // the Warden faction's Turnkey, its doors and traps (Turnkey.cs)
             CameraBrains(t);      // the Security Camera (SecurityCamera.cs)
+            StandInBrains(t);     // a room turret's stand-in (RoomTurretStandIn.cs)
             ReaperCultBrains(t);  // step 8d (ReaperFaction.cs)
             InfallBrains(t);      // step 8d (Infall.cs)
             PenumbralBrains(t);   // step 8d (Penumbral.cs)
