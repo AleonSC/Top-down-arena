@@ -551,8 +551,8 @@ namespace Arena
             var prev = new Rect(row.x + 52f, row.y, 22f, row.height);
             var next = new Rect(row.xMax - 22f, row.y, 22f, row.height);
             int step = 0;
-            if (DkKey(prev, "<", false, 10)) step = -1;
-            if (DkKey(next, ">", false, 10)) step = 1;
+            if (DkTinyKey(prev, "<", false, 11, CrtStyle.Head)) step = -1;
+            if (DkTinyKey(next, ">", false, 11, CrtStyle.Head)) step = 1;
             var mid = new Rect(prev.xMax + 2f, row.y, next.x - prev.xMax - 4f, row.height);
             if (mid.Contains(Event.current.mousePosition) && Event.current.type == EventType.ScrollWheel)
             {
@@ -847,8 +847,8 @@ namespace Arena
                 else
                 {
                     var r0 = new Rect(one.x + 52f + k * seg, one.y, seg - 3f, one.height);
-                    if (DkKey(new Rect(r0.x, r0.y, 16f, r0.height), "<", false, 9)) st = -1;
-                    if (DkKey(new Rect(r0.xMax - 16f, r0.y, 16f, r0.height), ">", false, 9)) st = 1;
+                    if (DkTinyKey(new Rect(r0.x, r0.y, 16f, r0.height), "<", false, 11, CrtStyle.Head)) st = -1;
+                    if (DkTinyKey(new Rect(r0.xMax - 16f, r0.y, 16f, r0.height), ">", false, 11, CrtStyle.Head)) st = 1;
                     Ui.Label(new Rect(r0.x + 16f, r0.y, r0.width - 32f, r0.height), odds[at + k] + "%", 9, CedOddsInks[k], TextAnchor.MiddleCenter, true);
                 }
                 if (st == 0)
@@ -875,28 +875,27 @@ namespace Arena
         static Color CedSetInk(SetTag t) => (t & SetTag.Tier1) != 0 ? MysteryTierColor(MysteryTier.I) : (t & SetTag.Tier2) != 0 ? MysteryTierColor(MysteryTier.II)
             : (t & SetTag.Tier3) != 0 ? MysteryTierColor(MysteryTier.III) : (t & SetTag.Combat) != 0 ? CrtStyle.Danger : (t & SetTag.Loot) != 0 ? CrtStyle.Gold : CrtStyle.Ink;
 
-        /// TAGS (in place of ROLL while a set is shown): one toggle chip per tag, PLAIN COMBAT LOOT for placed pieces, I II III for mystery
-        /// tiers. A set keeps at least one.
+        /// TAGS, on two rows (owner Dec 5: readable in Unity): PIECES (PLAIN COMBAT LOOT, for placed pieces) and TIERS (I II III, mystery
+        /// rooms). A set keeps at least one.
         void DrawCedTagRow(Rect r, CellSet set)
         {
-            Ui.Label(new Rect(r.x, r.y, 50f, r.height), "TAGS", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            float x = r.x + 52f, g = 2f, gap = 6f, wide = r.xMax - x - gap - 5f * g;
-            float[] w = { 0.21f, 0.25f, 0.18f, 0.1f, 0.12f, 0.14f };
-            string[] text = { "PLAIN", "COMBAT", "LOOT", "I", "II", "III" };
-            for (int i = 0; i < CellSets.Tags.Length; i++)
+            for (int row = 0; row < 2; row++)
             {
-                if (i == 3)
-                    x += gap;
-                var key = new Rect(x, r.y, wide * w[i], r.height);
-                x = key.xMax + g;
-                var tag = CellSets.Tags[i];
-                bool on = (set.Tag & tag) != 0;
-                if (DkToolKey(key, text[i], on, 8, false, on ? CedSetInk(tag) : CrtStyle.Dim) && (!on || set.Tag != tag))
+                var rr = new Rect(r.x, r.y + row * 23f, r.width, r.height);
+                Ui.Label(new Rect(rr.x, rr.y, 50f, rr.height), row == 0 ? "PIECES" : "TIERS", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+                var keys = DkStack.Cells(new Rect(rr.x + 52f, rr.y, rr.width - 52f, rr.height), 3, 3f);
+                for (int k = 0; k < 3; k++)
                 {
-                    CedPush();
-                    set.Tag ^= tag;
-                    cedNote = "This set's tags: " + CellSets.TagName(set.Tag) + ". " + ((set.Tag & SetTag.Loot) != 0 && (set.Tag & (SetTag.Plain | SetTag.Combat)) != 0
-                        ? "A set tagged LOOT with COMBAT (or PLAIN) is the whole room for a Combat + Loot (or Loot) piece." : "Click a tag to add or remove it.");
+                    int i = row * 3 + k;
+                    var tag = CellSets.Tags[i];
+                    bool on = (set.Tag & tag) != 0;
+                    if (DkTinyKey(keys[k], CellSets.TagNames[i].Replace("TIER ", ""), on, 9, on ? CedSetInk(tag) : CrtStyle.Dim) && (!on || set.Tag != tag))
+                    {
+                        CedPush();
+                        set.Tag ^= tag;
+                        cedNote = "This set's tags: " + CellSets.TagName(set.Tag) + ". " + ((set.Tag & SetTag.Loot) != 0 && (set.Tag & (SetTag.Plain | SetTag.Combat)) != 0
+                            ? "A set tagged LOOT with COMBAT (or PLAIN) is the whole room for a Combat + Loot (or Loot) piece." : "Click a tag to add or remove it.");
+                    }
                 }
             }
         }
@@ -923,7 +922,7 @@ namespace Arena
                 Ui.Label(nf, l.Name, 11, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
             DrawCedSetRow(new Rect(inner.x, nameRow.yMax + 3f, inner.width, 20f), l);
             var row3 = new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f);
-            var row4 = new Rect(inner.x, row3.yMax + 3f, inner.width, 20f);
+            var row4 = new Rect(inner.x, row3.yMax + 26f, inner.width, 20f);  // (under TAGS' two rows)
             if (l.ActiveSet >= 0 && l.ActiveSet < l.Sets.Length)
             {
                 var shown = l.Sets[l.ActiveSet];
@@ -949,14 +948,14 @@ namespace Arena
             int on = l.ActiveSet;
             var set = l.Sets[on];
             Ui.Label(new Rect(r.x, r.y, 50f, r.height), "WEIGHT", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            int w = Mathf.Min(5, RdWeight(new Rect(r.x + 52f, r.y + 1f, 66f, r.height - 2f), set.Weight));
+            int w = Mathf.Min(5, RdWeight(new Rect(r.x + 52f, r.y, 78f, r.height), set.Weight));
             if (w != set.Weight)
             {
                 CedPush();
                 set.Weight = w;
             }
-            Ui.Label(new Rect(r.x + 122f, r.y, r.width - 200f, r.height), w == 0 ? "never rolls" : "", 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
-            if (DkDangerKey(new Rect(r.xMax - 64f, r.y, 64f, r.height), "DELETE", false, 8))
+            Ui.Label(new Rect(r.x + 134f, r.y, r.width - 200f, r.height), w == 0 ? "never rolls" : "", 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
+            if (DkTinyKey(new Rect(r.xMax - 64f, r.y, 64f, r.height), "DELETE", false, 9, CrtStyle.Danger, true))
             {
                 CedPush();
                 CellSets.Show(l, -1);
@@ -975,13 +974,13 @@ namespace Arena
         {
             int n = l.Sets.Length, on = l.ActiveSet;
             Ui.Label(new Rect(r.x, r.y, 30f, r.height), "SET", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            var add = new Rect(r.xMax - 20f, r.y, 20f, r.height);
+            var add = new Rect(r.xMax - 26f, r.y, 26f, r.height);
             float x0 = r.x + 32f, room = add.x - 3f - x0;
-            const float baseW = 38f, chipW = 22f, g = 2f;
+            const float baseW = 46f, chipW = 26f, g = 2f;
             int fit = Mathf.Max(1, (int)((room - baseW - g) / (chipW + g)));
             int first = n <= fit ? 0 : Mathf.Clamp(on - fit / 2, 0, n - fit);
             int to = int.MinValue;
-            if (DkToolKey(new Rect(x0, r.y, baseW, r.height), "BASE", on < 0 || on >= n, 9, false, CrtStyle.Head) && on >= 0 && on < n)
+            if (DkTinyKey(new Rect(x0, r.y, baseW, r.height), "BASE", on < 0 || on >= n, 10, CrtStyle.Head) && on >= 0 && on < n)
                 to = -1;
             float x = x0 + baseW + g;
             for (int i = first; i < n && i < first + fit; i++)
@@ -989,7 +988,7 @@ namespace Arena
                 var st = l.Sets[i];
                 bool roomSet = !string.IsNullOrEmpty(st.Room);
                 var ink = CedSetInk(st.Tag);
-                if (DkToolKey(new Rect(x, r.y, chipW, r.height), (i + 1).ToString(), i == on, 9, false, roomSet && i != on ? ink.WithAlpha(0.5f) : ink) && i != on)
+                if (DkTinyKey(new Rect(x, r.y, chipW, r.height), (i + 1).ToString(), i == on, 10, roomSet && i != on ? ink.WithAlpha(0.5f) : ink) && i != on)
                     to = i;
                 x += chipW + g;
             }
@@ -1005,7 +1004,7 @@ namespace Arena
             }
             bool was = GUI.enabled;
             GUI.enabled = was && n < CellSets.MaxSets;
-            if (DkTintKey(add, "+", CrtStyle.Head, false, 11))
+            if (DkTinyKey(add, "+", false, 12, CrtStyle.Head))
             {
                 CedPush();
                 bool set = on >= 0 && on < n && string.IsNullOrEmpty(l.Sets[on].Room);

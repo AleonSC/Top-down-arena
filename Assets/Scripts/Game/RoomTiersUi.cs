@@ -95,7 +95,7 @@ namespace Arena
             for (int t = 0; t <= RoomDesigns.Tiers; t++)
             {
                 int n = t == 0 ? 0 : RoomDesigns.Variants(room, t).Count;
-                if (DkToolKey(tabs[t], RdTierName(t) + (n > 0 ? " ·" + n : ""), rdTier == t, 10, false, RdTierInk(t)) && rdTier != t)
+                if (DkTinyKey(tabs[t], RdTierName(t) + (n > 0 ? " ·" + n : ""), rdTier == t, 10, RdTierInk(t)) && rdTier != t)
                 {
                     rdTier = t;
                     var vs = t == 0 ? new List<int[]>() : RoomDesigns.Variants(room, t);
@@ -119,11 +119,11 @@ namespace Arena
                 if (k.xMax > r.xMax - 30f) break;
                 bool bad = RoomDesigns.VariantProblems(room, rdTier, v[0]).Count > 0;
                 string share = total > 0 ? Mathf.RoundToInt(100f * v[1] / total) + "%" : "-";
-                if (DkToolKey(k, (bad ? "!" : "") + v[0] + "  " + share, rdVariant == v[0], 8, false, bad ? CrtStyle.Danger : RdTierInk(rdTier)))
+                if (DkTinyKey(k, (bad ? "!" : "") + v[0] + "  " + share, rdVariant == v[0], 9, bad ? CrtStyle.Danger : RdTierInk(rdTier)))
                     rdVariant = v[0];
                 x = k.xMax + 2f;
             }
-            if (DkTintKey(new Rect(x, r.y, 26f, r.height), "+", RdTierInk(rdTier), false, 12))
+            if (DkTinyKey(new Rect(x, r.y, 26f, r.height), "+", false, 12, RdTierInk(rdTier)))
                 RdNewVariant(room);
             if (list.Count == 0)
                 Ui.Label(new Rect(x + 30f, r.y, r.xMax - x - 30f, r.height), "none: BASE", 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
