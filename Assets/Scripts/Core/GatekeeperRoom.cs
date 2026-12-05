@@ -202,7 +202,9 @@ namespace Arena
 
         /// Host, as a wave is cleared: an unbeaten mini-boss (and its men) goes, anyone still in its room is put out of the door
         /// (`putOut` false: they stay where they are, the F1 dock's FORCE OPEN, DevRooms.cs).
-        void EndDuels(bool putOut = true)
+        void EndDuels() => CloseDuels(true);
+
+        void CloseDuels(bool putOut)
         {
             if (duelBoss.Count == 0)
                 return;

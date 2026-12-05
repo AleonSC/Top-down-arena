@@ -110,7 +110,7 @@ namespace Arena
             for (int i = 1; i < CurrentWorld.Areas.Length; i++)
                 if (DuelBoss(i) != null)
                     devQuietDuels.Add(i);
-            EndDuels(false);
+            CloseDuels(false);
             foreach (var e in new List<Enemy>(Enemies.Values))  // (a duel woken without the host's note, e.g. an old save's: its mini-boss too)
                 if (FactionMinis.Duels(e.Type) && e.Hp > 0f && IsDuelRoom(CurrentWorld.AreaAt(e.Pos)))
                     Enemies.Remove(e.Id);
