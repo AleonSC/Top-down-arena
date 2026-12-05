@@ -330,6 +330,12 @@ namespace Arena
                 case Msg.WireState:
                     ReadWireState(r);  // Wiring.cs
                     break;
+                case Msg.BuildEdit:
+                    ReadBuildEdit(r);  // BuildSync.cs
+                    break;
+                case Msg.BuildCursor:
+                    ReadBuildCursors(r);  // BuildCursors.cs
+                    break;
                 case Msg.Record:
                     ReadRecord(r);  // RunSaves.cs
                     break;

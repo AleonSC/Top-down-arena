@@ -35,7 +35,7 @@ namespace Arena
         /// Eases the partial HUD in or out (called every frame from Update).
         void TickMiniHud()
         {
-            bool want = hudMode != HudHidden && !LaunchHoldsHud && !BossIntroHoldsHud && !RecallActive;
+            bool want = hudMode != HudHidden && !LaunchHoldsHud && !BossIntroHoldsHud && !RecallActive && !CedBuildViewOn;  // (the Cell Editor mode's BUILD view: no combat HUD, CellEditorBuildUi.cs)
             miniT = MathX.MoveTowards(miniT, want ? 1f : 0f, Time.unscaledDeltaTime / HudFadeTime);
         }
 

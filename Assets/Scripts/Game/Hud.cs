@@ -125,7 +125,8 @@ namespace Arena
 
             DrawOffscreenMarkers();  // zoomed in: arrows to the enemies and teammates off the edge (OffscreenMarkers.cs)
             ViewHud();  // a view's own labels (first person: teammates behind you, Views/ViewMode.cs)
-            DrawRoomsMinimap();  // the Rooms arena's minimap, top right (RoomsLook.cs)
+            if (!CedEditingInPlace)  // (the BUILD view's dock stands there: CellEditorBuildUi.cs)
+                DrawRoomsMinimap();  // the Rooms arena's minimap, top right (RoomsLook.cs)
             DrawLeverHint();     // by a lever: the key to flip it (WiringLook.cs)
             DrawGateHint();      // by a shutter gate: the key to shut it (GateLook.cs)
             DrawHorseHint();     // by or in a Trojan Horse: the key to climb in or leave (TrojanHorseLook.cs)
@@ -146,15 +147,18 @@ namespace Arena
             DrawEnemyTags();  // an enemy type's name and job for its first few sightings (EnemyTagLook.cs)
             DrawHoverName();  // the name of the enemy under the cursor, if Settings has it on (EnemyTagLook.cs)
 
-            HudGroup(2, new Vector2(150f, 30f), HudMyCard, hudPlayerCornerFn);
-            if (me != null)
+            bool combatHud = !CedBuildViewOn;  // (the Cell Editor mode's BUILD view: no combat HUD under its tools, CellEditorBuildUi.cs)
+            if (combatHud)
+                HudGroup(2, new Vector2(150f, 30f), HudMyCard, hudPlayerCornerFn);
+            if (me != null && combatHud)
             {
                 hudBarMe = me;
                 HudGroup(0, new Vector2(0f, 110f), HudBarPivot, hudAbilityBarFn);
                 hudBarMe = null;
                 HudGroup(0, new Vector2(0f, 110f), ConsoleR, hudConsoleGlassFn);  // scanlines and glass over all of it
             }
-            DrawMiniHud(me);  // corner text / on the player (HudModes.cs)
+            if (combatHud)
+                DrawMiniHud(me);  // corner text / on the player (HudModes.cs)
             DrawMyLedger();  // Blood Debt's ledger card beside you, over the enemy tags (BloodDebtLook.cs)
             DrawDownedBand(me);  // the DOWNED and REVIVED scan band (DownedLooks.cs)
             if (me != null && !me.Downed)

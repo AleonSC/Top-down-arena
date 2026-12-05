@@ -46,6 +46,11 @@ namespace Arena
         /// SAVE: the rooms, the shapes' shares and the cells kept out of the roll to RoomDesigns.txt (and into the code in the Unity editor).
         void RdSave()
         {
+            if (game.CellEdOn && !session.IsHost)
+            {
+                rdNote = "Only the host saves in the Cell Editor mode: your edits are already in everyone's game.";
+                return;
+            }
             foreach (var d in RoomDesigns.All)
                 if (d.Live && RoomDesigns.Problems(d).Count > 0)
                 {

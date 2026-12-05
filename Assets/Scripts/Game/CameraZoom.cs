@@ -124,6 +124,8 @@ namespace Arena
                 }
                 if (zoomHintT > 0f)
                     zoomHintT = zoomWant <= 1.02f ? 0f : zoomHintT - dt;
+                if (CedBuildCam(dt))
+                    return;  // the Cell Editor mode's BUILD view: its own pan and zoom (CellEditorBuildUi.cs)
                 V2 want2 = subject;
                 if (fresh || (want2 - camFocus).Length > 1600f)
                     camFocus = want2;  // (the rooms just came up, or a teleport: a cut)

@@ -80,6 +80,8 @@ namespace Arena
         FloorCrumble, // host -> all: a crumbling floor was stepped on: its index in World.Floors (ushort) and the traps' clock it began at (float) (MovingFloors.cs)
         WireState,    // host -> all: the powered wires (ushort count, then each an int, Wiring.WorldChannel), then the levers (ushort count, eight a byte), on a change and once a second while any is (Wiring.cs)
         LeverPull,    // client -> host: Interact by a lever: its index in World.Levers (ushort) (Wiring.cs)
+        BuildEdit,    // both ways, the Cell Editor mode: an edited thing (int player, byte BuildDomain, string name, string line; empty: taken away); the host applies a guest's and sends it on (BuildSync.cs)
+        BuildCursor,  // client -> host: where your pointer is and what you edit (short x, y, byte state, string what); host -> all: everyone's (byte count, then int player and the same) (BuildCursors.cs)
 
         // Hello and Reject keep fixed values so every version can understand them, whatever else changes.
         Reject = 200,
@@ -143,7 +145,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 612;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 613;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -778,6 +780,12 @@ namespace Arena
                     break;
                 case Msg.LeverPull:
                     Game.OnLeverPull(peer, r);  // Wiring.cs
+                    break;
+                case Msg.BuildEdit:
+                    Game.OnBuildEdit(peer, r);  // BuildSync.cs
+                    break;
+                case Msg.BuildCursor:
+                    Game.OnBuildCursor(peer, r);  // BuildCursors.cs
                     break;
                 case Msg.BallistaMount:
                     Game.OnBallistaMount(peer, r);  // Ballista.cs

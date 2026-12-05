@@ -746,7 +746,7 @@ namespace Arena
             {
                 Move = ViewMove(KeysMove()).Normalized(),  // (keys move you on the screen: turned back with the camera, CameraRotate.cs; first person: where you look, FirstPerson.cs)
                 AimAt = MouseArena(),
-                Fire = Keybinds.Held(KeyAction.Fire) && !fireBlocked && !DevCellPicking,
+                Fire = Keybinds.Held(KeyAction.Fire) && !fireBlocked && !DevCellPicking && cedPlacing < 0 && !cedRemoving,
                 Ability = wantAbility[0] || Keybinds.Held(KeyAction.Ability1),
                 AbilityQ = wantAbility[1] || Keybinds.Held(KeyAction.Ability2),
                 AbilityE = wantAbility[2] || Keybinds.Held(KeyAction.Ability3),
@@ -763,8 +763,8 @@ namespace Arena
             wantSwap = false;
             for (int i = 0; i < wantAbility.Length; i++)
                 wantAbility[i] = false;
-            if (pauseMenuOpen || game.Paused)
-                input = new PlayerInput { AimAt = input.AimAt };  // no moving or shooting behind the menu
+            if (pauseMenuOpen || game.Paused || CedBuildViewOn)
+                input = new PlayerInput { AimAt = input.AimAt };  // no moving or shooting behind the menu (or in the Cell Editor mode's BUILD view: CellEditorBuildUi.cs)
             if (session.Screen == AppScreen.Lobby && game.Practicing)
                 input = PracticeInput(input);  // Practice behind the lobby: your keys only while its window is up and the mouse is over it (HangoutUi.cs)
             if (LabFixedStep(input))  // a Boss Lab fight steps every seat itself, at its speed (BossLabUi.cs)

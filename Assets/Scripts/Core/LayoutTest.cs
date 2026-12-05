@@ -99,7 +99,10 @@ namespace Arena
         }
 
         /// The room your player stands in, for the Cell Editor: a grid piece's cell (its plan and piece), the Grid core (its floor plan) or the hub (its floor plan). Any machine, reads only.
-        public DevRoomSpot DevRoomHere()
+        public DevRoomSpot DevRoomHere() => DevRoomAt(Me != null ? Me.Pos : V2.Zero);
+
+        /// The room at a world point (the Cell Editor mode's build view picks a cell with the mouse: CellEditorBuildUi.cs).
+        public DevRoomSpot DevRoomAt(V2 at)
         {
             var r = new DevRoomSpot { Why = "", Surprise = "" };
             if (State == MatchState.Idle || Me == null)
@@ -107,7 +110,6 @@ namespace Arena
                 r.Why = "Start a run first, then open the editor from F1.";
                 return r;
             }
-            var at = Me.Pos;
             if (!ExpandingOn || (!Expanded.Exists(Expansion.IsGridCore) && !CellEdOn))  // (the Cell Editor mode's canvas has no core rooms)
             {
                 r.Kind = DevRoomKind.Hub;
