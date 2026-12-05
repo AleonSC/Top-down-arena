@@ -489,6 +489,13 @@ namespace Arena
             return new[] { x0, y0, w, h };
         }
 
+        /// The walls a drag makes: the one wall, or with HOLLOW the four round it (as thick as THICK / THIN).
+        int[][] CedWallsOf(Vector2 a, Vector2 b)
+        {
+            var w = CedWallOf(a, b);
+            return cedHollow ? CellLayoutEdits.HollowBox(w[0], w[1], w[2], w[3], cedThin ? CellThinWall : CellMinWall) : new[] { w };
+        }
+
         int cedTab;  // 0 cells, 1 rooms (RoomDesignerUi.cs), 2 arenas (CellEditorArenas.cs: hunt hub, grid core, boss arenas; 3 and 4 open its core and boss kinds)
         static readonly string[] CedTabNames = { "CELLS", "ROOMS", "ARENAS" };
         bool cedTested;  // layouts were applied by a test without SAVE
@@ -1222,11 +1229,13 @@ namespace Arena
                 {
                     cedDragging = false;
                     CedPush();
-                    var nw = CedWallOf(cedFrom, cedTo);
-                    if (cedShiftDraw)
-                        CedAddThing(l, CedThing.Shifter, ShiftingWalls.Row(nw[0], nw[1], nw[2], nw[3]));  // (a shifting wall: still until a switch goes on)
-                    else
-                        CedAddThing(l, CedThing.Wall, nw);
+                    foreach (var nw in CedWallsOf(cedFrom, cedTo))
+                    {
+                        if (cedShiftDraw)
+                            CedAddThing(l, CedThing.Shifter, ShiftingWalls.Row(nw[0], nw[1], nw[2], nw[3]));  // (a shifting wall: still until a switch goes on)
+                        else
+                            CedAddThing(l, CedThing.Wall, nw);
+                    }
                 }
                 e.Use();
             }
@@ -1236,7 +1245,8 @@ namespace Arena
             {
                 var w = CedWallOf(cedFrom, cedTo);
                 var r = At(w[0], w[1], w[2], w[3]);
-                Ui.Fill(r, CrtStyle.Gold.WithAlpha(0.35f));
+                foreach (var p in CedWallsOf(cedFrom, cedTo))
+                    Ui.Fill(At(p[0], p[1], p[2], p[3]), CrtStyle.Gold.WithAlpha(0.35f));
                 CrtKit.Frame(r, 1f, CrtStyle.Gold);
                 Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), w[2] + " x " + w[3], 10, CrtStyle.Gold, TextAnchor.LowerLeft, true);
             }

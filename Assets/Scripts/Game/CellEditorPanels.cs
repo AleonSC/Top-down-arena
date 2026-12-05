@@ -20,6 +20,7 @@ namespace Arena
         CedThing cedSelKind;
         int cedSelIdx = -1;
         int cedHidden;                              // hidden layers (bit per CedLayer)
+        bool cedHollow;                             // the WALL tool draws a HOLLOW box: four walls round the drag (CellLayoutEdits.HollowBox)
         bool cedThin;                               // the WALL tool draws thin walls: the cell's outer wall thickness (25), on the 25 grid
         bool cedShiftDraw;                          // the WALL tool draws shifting walls (`CellLayout.Shifters`, ShiftWallPanel.cs)
         int cedShiftMove = -1;                      // a shifting wall being dragged (its index), grabbed at cedSetGrab from cedSetOrig
@@ -200,6 +201,7 @@ namespace Arena
             if (ctrl && k == KeyCode.S) { CedSave(); e.Use(); return; }
             if (ctrl)
                 return;
+            if (k == KeyCode.H) { cedHollow = !cedHollow; cedTool = CellTool.Wall; e.Use(); return; }  // (H: the WALL tool's SOLID / HOLLOW)
             foreach (var group in new[] { CedBuildTiles, CedSetTiles, CedWireTiles })
                 foreach (var t in group)
                     if (t.Key == k)
@@ -630,7 +632,8 @@ namespace Arena
                 {
                     cedThin = CedPairRow(Row(0), "WALL", "THICK 50", "THIN 25", cedThin ? 1 : 0, CrtStyle.Gold) == 1;
                     cedShiftDraw = CedPairRow(Row(1), "KIND", "STILL", "SHIFTING", cedShiftDraw ? 1 : 0, CrtStyle.Gold) == 1;
-                    Ui.Label(Row(2), cedShiftDraw ? "A shifting wall: select it to give it SLIDE, SPIN or MORPH." : cedThin ? "Thin: the cell's outer wall thickness, on the 25 grid." : "Drag to draw. Shift draws a new wall over one.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                    cedHollow = CedPairRow(Row(2), "SHAPE", "SOLID", "HOLLOW", cedHollow ? 1 : 0, CrtStyle.Gold) == 1;
+                    Ui.Label(Row(3), cedHollow ? "Hollow: drag a box, get the four walls round it (H)." : cedShiftDraw ? "A shifting wall: select it to give it SLIDE, SPIN or MORPH." : cedThin ? "Thin: the cell's outer wall thickness, on the 25 grid." : "Drag to draw. Shift draws a new wall over one.", 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
                 }
                 else if (cedTool == CellTool.Pit)
                 {

@@ -20,7 +20,6 @@ namespace Arena
                 devCellOn = !devCellOn;
                 if (devCellOn)
                 {
-                    devTrapKind = -1;     // (one click tool at a time)
                     devMenuOpen = false;  // out of the way, so you can click the map
                 }
             }
