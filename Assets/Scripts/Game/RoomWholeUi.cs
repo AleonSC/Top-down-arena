@@ -310,6 +310,19 @@ namespace Arena
                 cedNote = rdNote;
         }
 
+        /// COPY CODE: the drawing into its room (not the files, as TEST does), then the room's line and all its cells to the clipboard.
+        void CedWholeCopy()
+        {
+            var room = CedWholeCommit(out string why);
+            if (room == null)
+            {
+                cedNote = why.Replace("Not saved", "Not copied");
+                return;
+            }
+            RdCopyCode(room);
+            cedNote = rdNote;
+        }
+
         /// THIS ROOM, in place of THIS LAYOUT: the room's name.
         void DrawCedWholeBox(Rect box, CellLayout l)
         {
@@ -323,7 +336,7 @@ namespace Arena
             cedWholeName = DkField(new Rect(nameRow.x + 52f, nameRow.y, nameRow.width - 52f, 20f), cedWholeName, 28, 11);
         }
 
-        /// The action bar in whole mode: UNDO / REDO / MORE (CLEAR, REVERT), then TEST / SAVE TO ROOM / BACK.
+        /// The action bar in whole mode: UNDO / REDO / MORE (REVERT, CLEAR, COPY CODE), then TEST / SAVE TO ROOM / BACK.
         void DrawCedWholeActions(Rect area, CellLayout l)
         {
             bool dirty = CedWholeDirty;
@@ -346,6 +359,7 @@ namespace Arena
                         CedClearBoxes();
                         CedSelect(CedThing.None, -1);
                     }, "", true),
+                    Item("COPY CODE", CedWholeCopy, "the whole room, for Claude"),
                 },
                 cedWholeBack ? "SURE?" : "BACK", cedWholeBack, () =>
                 {
