@@ -175,39 +175,48 @@ namespace Arena
             gateCool.Clear();
         }
 
-        readonly Dictionary<long, LayoutDef> gatePlans = new Dictionary<long, LayoutDef>();
+        readonly Dictionary<long, Dictionary<long, LayoutDef>> gatePlans = new Dictionary<long, Dictionary<long, LayoutDef>>();
         LayoutDef gatePlanBase;
+        World gatePlanWorld;
 
         /// The floor plan steering uses (SteerPlan), or while a new one's corner graph builds, the last one ready (LayoutRules.cs RoutedLayout).
         LayoutDef SteerLayout => RoutedLayout(SteerPlan);
 
-        /// The floor plan steering wants: the active one, plus a wall across every shut gate, so enemies (and bots) route round it
-        /// through the other doors instead of pressing against it. One copy per set of shut gates, kept (its corner graph is built once).
+        /// The floor plan steering wants: the active one, plus a wall across every shut gate and every wired door's leaf where it
+        /// rests (shut across its doorway, or swung open: Wiring.cs), so enemies (and bots) route round them through the other ways
+        /// instead of pressing against them. One copy per set of shut gates and doors, kept (its corner graph is built once).
         LayoutDef SteerPlan
         {
             get
             {
                 var d = PitSteerLayout(ActiveLayout);  // (the pits as walls: enemies and bots walk round them, Pits.cs)
-                if (d == null || GateFits.Count == 0)
+                var doors = SteerDoors();
+                if (d == null || GateFits.Count == 0 && doors == null)
                     return d;
                 long mask = 0;
                 for (int i = 0; i < GateFits.Count && i < gateShut.Count; i++)
                     if (gateShut[i] > 0f && GateLive(i))
                         mask |= 1L << i;
-                if (mask == 0)
+                long dmask = DoorMask(doors);
+                if (mask == 0 && doors == null)
                     return d;
-                if (gatePlanBase != d)
+                if (gatePlanBase != d || gatePlanWorld != (doors == null ? null : CurrentWorld))
                 {
-                    foreach (var old in gatePlans.Values)
-                    {
-                        wayGraphs.Remove(old);
-                        plainGraphs.Remove(old);  // (their corner graphs go with them)
-                    }
+                    foreach (var set in gatePlans.Values)
+                        foreach (var old in set.Values)
+                        {
+                            wayGraphs.Remove(old);
+                            plainGraphs.Remove(old);  // (their corner graphs go with them)
+                        }
                     gatePlans.Clear();
                     gatePlanBase = d;
+                    gatePlanWorld = doors == null ? null : CurrentWorld;
                 }
+                Dictionary<long, LayoutDef> plans;
+                if (!gatePlans.TryGetValue(mask, out plans))
+                    gatePlans[mask] = plans = new Dictionary<long, LayoutDef>();
                 LayoutDef plan;
-                if (gatePlans.TryGetValue(mask, out plan))
+                if (plans.TryGetValue(dmask, out plan))
                     return plan;
                 var extra = new List<Solid>();
                 for (int i = 0; i < GateFits.Count; i++)
@@ -217,7 +226,10 @@ namespace Arena
                         float hw = g.Vertical ? Rooms.WallT / 2f : Rooms.DoorW / 2f, hh = g.Vertical ? Rooms.DoorW / 2f : Rooms.WallT / 2f;
                         extra.Add(new Solid { Pos = g.Pos, HW = hw, HH = hh });
                     }
-                gatePlans[mask] = plan = d.WithSolids(extra.ToArray());
+                if (doors != null)
+                    for (int i = 0; i < doors.Count && i < 64; i++)
+                        Wiring.DoorSolids(doors[i], (dmask & (1L << i)) != 0 ? 0f : 1f, extra);
+                plans[dmask] = plan = d.WithSolids(extra.ToArray());
                 return plan;
             }
         }
