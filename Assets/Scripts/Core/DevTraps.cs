@@ -4,16 +4,14 @@ using System.IO;
 
 namespace Arena
 {
-    /// Dev Kit traps: spike plates and slow fields (and turrets) the host places by hand on the map (`RoomTrapList` adds them to the
-    /// map's own). Every change goes to everyone as the whole list (Msg.DevTraps); they live until cleared or the game ends.
+    /// Hand-placed traps, for tests and previews only (no menu since Dec 5): spike plates, slow fields and turrets the host puts on
+    /// the map (`RoomTrapList` adds them to the map's own). Every change goes to everyone as the whole list (Msg.DevTraps).
     public partial class Game
     {
         public const int DevTrapMax = 40;
-        public static readonly float[] DevTrapSizes = { 25f, 50f, 75f };  // half a side, whole floor-grid squares: small, medium, big
 
         readonly List<RoomTrap> devTraps = new List<RoomTrap>();
         int devTrapVer;
-        public int DevTrapCount => devTraps.Count;
 
         /// Host: put a trap at a point.
         public bool DevPlaceTrap(TrapKind kind, V2 at, float half)
@@ -27,7 +25,7 @@ namespace Arena
             return true;
         }
 
-        /// Host: take out the dev trap nearest a point (within its size), or all of them.
+        /// Host: take out the dev trap nearest a point (within its size).
         public bool DevRemoveTrapAt(V2 at)
         {
             for (int i = devTraps.Count - 1; i >= 0; i--)
@@ -38,14 +36,6 @@ namespace Arena
                     return true;
                 }
             return false;
-        }
-
-        public void DevClearTraps()
-        {
-            if (devTraps.Count == 0)
-                return;
-            devTraps.Clear();
-            DevTrapsChanged();
         }
 
         void DevTrapsChanged()
