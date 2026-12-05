@@ -462,6 +462,15 @@ namespace Arena
             return false;
         }
 
+        /// Is this enemy heading for a narrow gap's corner within near of it (SteerDir's memory: EnemySpacing.cs InGap)?
+        bool HeadsIntoGap(Enemy e, float near)
+        {
+            SteerMem m;
+            if (!steerMem.TryGetValue(e.Id, out m) || m.Wp < 0 || m.Def == null || m.Def != (LayoutOn ? SteerLayout : null) || m.Wp >= m.Def.Waypoints.Length)
+                return false;
+            return GapCorners(m.Def)[m.Wp] && e.Pos.CloserThan(m.Def.Waypoints[m.Wp], near);
+        }
+
         /// Which of a plan's corners sit in a narrow gap (walls both sides within GapRoom), worked out once per plan (SteerDir).
         const float GapRoom = 40f;
         static readonly Dictionary<LayoutDef, bool[]> gapCorners = new Dictionary<LayoutDef, bool[]>();

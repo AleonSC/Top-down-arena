@@ -99,10 +99,11 @@ namespace Arena
             return bent.LengthSq < 0.0001f ? v : bent.Normalized() * speed;  // (it turns the move, never speeds it up)
         }
 
-        /// Between walls on both sides, each within WallRoom (LayoutRules.cs WallsBothSides): no personal space, which turned
-        /// walkers queueing at a narrow door into its jambs so none went in (owner Dec 5: Guards and Rioters at a half-square gap).
-        const float WallRoom = 24f;
-        bool InGap(Enemy e) => WallsBothSides(e.Pos, e.Radius + WallRoom);
+        /// Between walls on both sides, each within WallRoom, or heading for a narrow gap's corner close by (LayoutRules.cs
+        /// WallsBothSides, HeadsIntoGap): no personal space, which turned walkers queueing at a narrow door into its jambs so none
+        /// went in (owner Dec 5: Guards and Rioters at a half-square gap).
+        const float WallRoom = 24f, GapNear = 80f;
+        bool InGap(Enemy e) => WallsBothSides(e.Pos, e.Radius + WallRoom) || HeadsIntoGap(e, GapNear);
 
         /// Its strafe is its own: Security Guards, Debris, a Pulsar's sweep and the like keep their side on their own timers.
         bool StrafeFree(Enemy e) => !IsSecurity(e.Type) && !PulsarLocked(e) && !HelioLocked(e) && e.Type != EnemyType.Debris && e.Type != EnemyType.SquallGunner;
