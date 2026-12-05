@@ -70,11 +70,16 @@ static partial class Program
             cg.Me.Pos = away;
             Run(s, dt, 0.3f, null, calm);
             Check(hDoor.DoorOpen == 0f && cDoor.DoorOpen == 0f && cg.InShiftWall(doorMid, 4f) && g.InShiftWall(doorMid, 4f), "the door stands shut: a wall on both machines");
+            var steerF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            Func<V2, bool> steerWall = at => ((LayoutDef)typeof(Game).GetProperty("SteerPlan", steerF).GetValue(g)).Solids.Any(o => o.Round ? o.Pos.CloserThan(at, o.R) : Math.Abs(o.Pos.X - at.X) <= o.HW && Math.Abs(o.Pos.Y - at.Y) <= o.HH);
+            V2 openMid = hDoor.DoorPose(1f).Mid;
+            Check(steerWall(doorMid) && !steerWall(openMid), "enemies route round the shut door: a wall across its doorway in their floor plan");
 
             cg.Me.Pos = hw.Plates[0].Mid;
             Run(s, dt, 0.8f, null, calm);
             Check(g.WirePowered(hDoor.DoorChannel) && cg.WirePowered(cDoor.DoorChannel), "a player on the plate powers its wire, on the client too");
             Check(hDoor.DoorOpen == 1f && cDoor.DoorOpen == 1f && !cg.InShiftWall(doorMid, 4f), "the door swings open on both machines (" + hDoor.DoorOpen + ", " + cDoor.DoorOpen + ")");
+            Check(!steerWall(doorMid) && steerWall(openMid), "open, its doorway is clear in their plan and the swung leaf is a wall");
 
             cg.Me.Pos = doorMid;  // (stand where the shut door goes, off the plate)
             Run(s, dt, 2.5f, null, calm);

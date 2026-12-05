@@ -17,8 +17,8 @@
 - A door is a `ShiftWall` posed by `DoorOpen` (0 shut, 1 swung 90°), so it blocks walking, shots and sight like a shifting wall.
 - The host powers wires (`Game.TickWiring`) and sends `Msg.WireState` on change and once a second while any is on; every machine eases its doors.
 - A closing door that would hit a player or enemy swings back open.
+- Enemies and bots route round a door (Gates.cs `SteerPlan`, `Wiring.DoorSolids`): a shut door is a wall across its doorway in their floor plan, an open one a wall where its leaf rests. One plan per set of shut doors, kept.
 
 ## Next
 
-- Enemies route round shut doors (`SteerPlan`).
 - More triggers (lever, kill-all, timer) and targets (laser off, spikes, trapdoor).

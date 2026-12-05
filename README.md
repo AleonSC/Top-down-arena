@@ -2131,7 +2131,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   pressure plate on whole floor squares; **DOOR** (I) drags a door from its hinge to its tip (at least 60 long; click a door to flip
   its swing); **WIRE** (P) clicks a plate, then each door it opens (a wired door clicked again cuts the wire; each wire has its own
   colour, up to 15 a cell). In play a door is a wall on a hinge: it **swings open 90°** (0.45 s) while a player stands on its plate
-  and shuts 0.8 s after they step off; it never closes on anyone (someone in its way sends it back open). Players only press plates;
+  and shuts 0.8 s after they step off; it never closes on anyone (someone in its way sends it back open). Enemies and bots path round a shut door (and round an open one's leaf). Players only press plates;
   the host decides, every machine sees it (`Msg.WireState`). **CAMERA** (K) places a security camera (above). The editor flags an
   unwired door, a wire no plate powers and a camera with no wall. Tests: `run.sh 1 1 wiring`; preview `CELLEDMODE=1 CEDTRAPS=5
   CEDTOOL=15 Tools/Preview/shot.sh x celled`.

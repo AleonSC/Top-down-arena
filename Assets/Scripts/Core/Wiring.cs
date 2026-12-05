@@ -75,6 +75,24 @@ namespace Arena
             return s;
         }
 
+        /// A door's leaf at `open` (0 shut, 1 swung) as steering walls (Gates.cs `SteerPlan`): one box when it lies along an axis,
+        /// else a row of discs down it.
+        public static void DoorSolids(ShiftWall s, float open, List<Solid> into)
+        {
+            var pose = s.DoorPose(open);
+            V2 dir = V2.FromAngle(pose.Rot);
+            float half = s.DoorLen / 2f, t = s.DoorThick / 2f;
+            if (Math.Abs(dir.X) > 0.999f || Math.Abs(dir.Y) > 0.999f)
+            {
+                bool across = Math.Abs(dir.X) > Math.Abs(dir.Y);
+                into.Add(new Solid { Pos = pose.Mid, HW = across ? half : t, HH = across ? t : half });
+                return;
+            }
+            int n = Math.Max(2, (int)Math.Ceiling(s.DoorLen / t));
+            for (int k = 0; k <= n; k++)
+                into.Add(new Solid { Round = true, Pos = s.Hinge + dir * (s.DoorLen * k / n), R = t });
+        }
+
         /// A built room's cells' doors (into `doors`, with the shifting walls) and pressure plates, turned with each cell.
         public static void AddCell(List<ShiftWall> doors, List<WirePlate> plates, ExpansionRoom r, Dictionary<long, CellLayouts.CellPlan> plans)
         {
@@ -171,6 +189,32 @@ namespace Arena
                 }
                 s.DoorOpen = next;
             }
+        }
+
+        /// The world's wired doors, in order, for steering (null: none).
+        List<ShiftWall> SteerDoors()
+        {
+            var w = CurrentWorld;
+            if (w == null || !ExpandingOn)
+                return null;
+            steerDoors.Clear();
+            List<ShiftWall> list = null;
+            foreach (var s in w.Shifts)
+                if (s.IsDoor)
+                    (list ?? (list = steerDoors)).Add(s);
+            return list;
+        }
+        readonly List<ShiftWall> steerDoors = new List<ShiftWall>();
+
+        /// Which doors steering takes as shut (bit i: door i): less than half open. A door swinging past half flips its plan.
+        static long DoorMask(List<ShiftWall> doors)
+        {
+            long m = 0;
+            if (doors != null)
+                for (int i = 0; i < doors.Count && i < 64; i++)
+                    if (doors[i].DoorOpen < 0.5f)
+                        m |= 1L << i;
+            return m;
         }
 
         static float SwingTimeOf() => Wiring.SwingTime;
