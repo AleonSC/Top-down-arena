@@ -476,7 +476,11 @@ namespace Arena
                     gapCorners.Clear();
                 g = new bool[d.Waypoints.Length];
                 for (int i = 0; i < g.Length; i++)
-                    g[i] = WallsBothSides(d, d.Waypoints[i], GapRoom);
+                {
+                    V2 w = d.Waypoints[i];  // (a gap's spots stand WayPad out from its middle: look there too)
+                    g[i] = WallsBothSides(d, w, GapRoom) || WallsBothSides(d, w + new V2(Layouts.WayPad, 0f), GapRoom) || WallsBothSides(d, w - new V2(Layouts.WayPad, 0f), GapRoom)
+                        || WallsBothSides(d, w + new V2(0f, Layouts.WayPad), GapRoom) || WallsBothSides(d, w - new V2(0f, Layouts.WayPad), GapRoom);
+                }
                 gapCorners[d] = g;
             }
             return g;
