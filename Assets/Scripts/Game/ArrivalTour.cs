@@ -7,13 +7,15 @@ namespace Arena
     /// your camera flies to the new room (Core/ArrivingRooms.cs), holds while gold brackets slam down round it and its blast doors lock
     /// (ArrivalSeal), flies back to you and the build map comes back. Rooms placed with the map closed are toured at once. Letterbox bars
     /// and the scan band read ROOM SEALED. Only your own screen: teammates play on undisturbed. A room is toured once; the tour stops if
-    /// the wave starts or you open the build map yourself.
+    /// the wave starts or you open the build map yourself. The camera zooms out on the way so the whole room fits the screen (`FitZoom`,
+    /// CameraZoom.cs), and holds on a mystery room until it has drawn itself in (the Twin Trace and Tile build, MysteryDoorLook.cs).
     public partial class ArenaApp
     {
         const float ArrTourPan = 0.45f, ArrTourBack = 0.45f;
 
         readonly List<V2> arrTourSpots = new List<V2>();
         readonly List<V2[]> arrTourBoxes = new List<V2[]>();  // (min, max)  // each toured room's bounds (world), for the brackets
+        readonly List<float> arrTourHolds = new List<float>();  // each stop's hold (s): longer for a mystery room still drawing itself in
         readonly HashSet<long> arrToured = new HashSet<long>();  // rooms already shown (by their box's corner)
         float arrTourAt = -1f;  // unscaled time the tour began (below 0: none)
         int arrTourLit = -1;    // the room whose seal last played
@@ -22,8 +24,27 @@ namespace Arena
 
         const float ArrPlaceDelay = 0.55f;  // the build map's slam-in (BuildMotion.cs) plays before it steps aside
 
-        float ArrTourHold => Mathf.Clamp(1.8f / Mathf.Max(1, arrTourSpots.Count), 0.4f, 0.75f);
-        float ArrTourTotal => arrTourSpots.Count * (ArrTourPan + ArrTourHold) + ArrTourBack;
+        float ArrTourTotal => ArrStopAt(arrTourSpots.Count) + ArrTourBack;
+
+        /// Seconds into the tour that stop i's pan starts (i = the stop count: the flight back).
+        float ArrStopAt(int i)
+        {
+            float t = 0f;
+            for (int j = 0; j < i && j < arrTourHolds.Count; j++)
+                t += ArrTourPan + arrTourHolds[j];
+            return t;
+        }
+
+        /// The stop the tour is at, `t` seconds in (its pan or its hold; the stop count: flying back), and how long into it.
+        int ArrStopOf(float t, out float into)
+        {
+            int i = 0;
+            float at = 0f;
+            while (i < arrTourHolds.Count && t >= at + ArrTourPan + arrTourHolds[i])
+                at += ArrTourPan + arrTourHolds[i++];
+            into = t - at;
+            return i;
+        }
         bool ArrTouring => arrTourAt >= 0f && arrTourSpots.Count > 0;
 
         /// Each frame (from TickArrivals): starts the tour as the build window closes in a break, plays each room's seal as the
@@ -113,13 +134,38 @@ namespace Arena
                 return;
             arrTourSpots.Clear();
             arrTourBoxes.Clear();
+            arrTourHolds.Clear();
+            float hold = Mathf.Clamp(1.8f / order.Count, 0.4f, 0.75f), at = 0f;
             foreach (int key in order)
             {
                 arrTourBoxes.Add(spots[key]);
                 arrTourSpots.Add((spots[key][0] + spots[key][1]) * 0.5f);
+                // A mystery room still drawing itself in: hold until its reveal is done (plus a beat).
+                float h = Mathf.Max(hold, ArrRevealLeft(key, wd) + 0.2f - at - ArrTourPan);
+                arrTourHolds.Add(h);
+                at += ArrTourPan + h;
             }
             arrTourAt = Time.unscaledTime;
             arrTourLit = -1;
+        }
+
+        /// Seconds left of the mystery reveal playing over the piece `key` (its group, or its area index), 0 if none.
+        float ArrRevealLeft(int key, World wd)
+        {
+            float left = 0f;
+            foreach (var rv in game.MysteryOpened)
+            {
+                float age = game.AnimT - rv.At;
+                if (age < 0f || age >= Game.RevealTime)
+                    continue;
+                for (int r = rv.RoomsFrom; r < rv.RoomsTo && r + 1 < wd.Areas.Length; r++)
+                {
+                    var a = wd.Areas[r + 1];
+                    if ((a.Group != 0 ? a.Group : r + 1) == key)
+                        left = Mathf.Max(left, Game.RevealTime - age);
+                }
+            }
+            return left;
         }
 
         /// The room the tour holds on now (-1: flying), and how far into the hold (0-1).
@@ -128,32 +174,87 @@ namespace Arena
             k = 0f;
             if (!ArrTouring)
                 return -1;
-            float t = Time.unscaledTime - arrTourAt, step = ArrTourPan + ArrTourHold;
-            int i = (int)(t / step);
-            if (i >= arrTourSpots.Count)
+            float s;
+            int i = ArrStopOf(Time.unscaledTime - arrTourAt, out s);
+            if (i >= arrTourSpots.Count || s < ArrTourPan)
                 return -1;
-            float s = t - i * step;
-            if (s < ArrTourPan)
-                return -1;
-            k = (s - ArrTourPan) / ArrTourHold;
+            k = (s - ArrTourPan) / arrTourHolds[i];
             return i;
         }
 
-        /// The tour's camera focus this frame (false: not touring). `home` is where the camera would look at you.
-        bool ArrivalTourFocus(V2 home, out V2 focus)
+        /// The tour's camera this frame (false: not touring): its focus, and its zoom, out far enough for the whole room. `home` and
+        /// `homeZoom` are where and how close the camera would look at you.
+        bool ArrivalTourFocus(V2 home, float homeZoom, out V2 focus, out float zoom)
         {
             focus = home;
+            zoom = homeZoom;
             if (!ArrTouring)
                 return false;
-            float t = Time.unscaledTime - arrTourAt, step = ArrTourPan + ArrTourHold;
-            int n = arrTourSpots.Count, i = (int)(t / step);
+            float s;
+            int n = arrTourSpots.Count, i = ArrStopOf(Time.unscaledTime - arrTourAt, out s);
             if (i >= n)
             {
-                focus = V2.Lerp(arrTourSpots[n - 1], home, TourEase(Mathf.Clamp01((t - n * step) / ArrTourBack)));
+                float b = TourEase(Mathf.Clamp01(s / ArrTourBack));
+                float zb = ArrStopZoom(n - 1, homeZoom);
+                focus = V2.Lerp(ArrStopFocus(n - 1, zb), home, b);
+                zoom = Mathf.Lerp(zb, homeZoom, b);
                 return true;
             }
-            V2 from = i == 0 ? home : arrTourSpots[i - 1];
-            focus = V2.Lerp(from, arrTourSpots[i], TourEase(Mathf.Clamp01((t - i * step) / ArrTourPan)));
+            float e = TourEase(Mathf.Clamp01(s / ArrTourPan));
+            float z0 = i == 0 ? homeZoom : ArrStopZoom(i - 1, homeZoom), z1 = ArrStopZoom(i, homeZoom);
+            focus = V2.Lerp(i == 0 ? home : ArrStopFocus(i - 1, z0), ArrStopFocus(i, z1), e);
+            zoom = Mathf.Lerp(z0, z1, e);
+            return true;
+        }
+
+        /// Arena units at the top of the screen the ROOM SEALED band covers, and at the bottom the letterbox bar (DrawArrivalTour): the
+        /// rooms are framed between them.
+        float ArrBandCover => (54f + BandRect.height) / H * AH;
+        float ArrBarCover => 30f / H * AH;
+
+        /// Stop i's zoom: the whole room on screen below the band, never closer than you had it.
+        float ArrStopZoom(int i, float homeZoom) => Mathf.Min(homeZoom, FitZoom(arrTourBoxes[i][0], arrTourBoxes[i][1], ArrBandCover + ArrBarCover));
+
+        /// Stop i's focus at zoom z: the room in the middle of the screen below the band.
+        V2 ArrStopFocus(int i, float z) => FitFocus(arrTourSpots[i], z, ArrBandCover - ArrBarCover);
+
+        /// A mystery room of yours drawing itself in with no tour to show it (a vendor, or opened mid-wave): the camera eases out
+        /// until the room and you are both on screen, holds while it draws, and eases back (false: none playing).
+        bool MysteryRevealFocus(V2 home, float homeZoom, out V2 focus, out float zoom)
+        {
+            focus = home;
+            zoom = homeZoom;
+            var wd = game.CurrentWorld;
+            var me = game.Me;
+            float best = -1f;
+            V2 lo = default(V2), hi = default(V2);
+            foreach (var rv in game.MysteryOpened)
+            {
+                float age = game.AnimT - rv.At;
+                if (age < 0f || age >= Game.RevealTime || rv.RoomsTo <= rv.RoomsFrom || rv.RoomsTo > game.Expanded.Count || rv.RoomsTo >= wd.Areas.Length)
+                    continue;
+                var first = game.Expanded[rv.RoomsFrom];
+                if (first.Owner != game.MyId || first.Arriving || rv.At < best)
+                    continue;  // (someone else's, or sealed in the break: the arrival tour shows it)
+                best = rv.At;
+                lo = hi = rv.Door.Pos;
+                for (int r = rv.RoomsFrom; r < rv.RoomsTo; r++)
+                {
+                    var a = wd.Areas[r + 1];
+                    lo = new V2(Mathf.Min(lo.X, a.Min.X), Mathf.Min(lo.Y, a.Min.Y));
+                    hi = new V2(Mathf.Max(hi.X, a.Max.X), Mathf.Max(hi.Y, a.Max.Y));
+                }
+                if (me != null && me.Disp.CloserThan(rv.Door.Pos, 900f))  // (you by the door: you stay on screen too)
+                {
+                    lo = new V2(Mathf.Min(lo.X, me.Disp.X - 60f), Mathf.Min(lo.Y, me.Disp.Y - 60f));
+                    hi = new V2(Mathf.Max(hi.X, me.Disp.X + 60f), Mathf.Max(hi.Y, me.Disp.Y + 60f));
+                }
+            }
+            if (best < 0f)
+                return false;
+            float t = game.AnimT - best, k = TourEase(Mathf.Clamp01(Mathf.Min(t / 0.5f, (Game.RevealTime - t) / 0.5f)));
+            focus = V2.Lerp(home, (lo + hi) * 0.5f, k);
+            zoom = Mathf.Lerp(homeZoom, Mathf.Min(homeZoom, FitZoom(lo, hi)), k);
             return true;
         }
 
@@ -193,7 +294,8 @@ namespace Arena
             Ui.Fill(new Rect(0f, H - bar, W, bar), Color.black);
             float k;
             int at = ArrTourHolding(out k);
-            int n = arrTourSpots.Count, shown = Mathf.Clamp((int)(age / (ArrTourPan + ArrTourHold)), 0, n - 1);
+            float into;
+            int n = arrTourSpots.Count, shown = Mathf.Clamp(ArrStopOf(age, out into), 0, n - 1);
             string title = n == 1 ? "ROOM SEALED" : "ROOM " + (shown + 1) + "/" + n + " SEALED";
             var gold = CrtStyle.Gold;
             DrawScanBand(title, "BLAST DOORS LOCKED  ·  OPENS AS THE WAVE STARTS  ·  WHAT'S INSIDE COMES OUT", "SYS> ROOM PLACED\nSYS> SEAL " + (shown + 1).ToString("00"),
