@@ -77,7 +77,7 @@ namespace Arena
         public bool RerollPending => rerollsAtRequest >= 0;
 
         public bool Bot;  // drive the local player automatically (testing)
-        V2 iceVel;        // your walking velocity: eased (WalkStartTime/WalkStopTime), and sliding on the Frozen Lake path (Paths.cs)
+        V2 iceVel;        // your walking velocity: eased (WalkStartTime/WalkStopTime/WalkCoastTime), and sliding on the Frozen Lake path (Paths.cs)
         public bool HoldParry;  // keep the parry up (testing)
 
         /// Round trip to the host in milliseconds (0 when you're the host), measured four times a second (Game.PingEvery).
@@ -1351,14 +1351,15 @@ namespace Arena
                 }
                 else
                 {
-                    // A little weight (WalkStartTime, WalkStopTime in Balance.cs): speed builds and falls fast, but not at once.
+                    // A little weight (Balance.cs): speed builds fast (WalkStartTime), a turn round is quick (WalkStopTime), and letting
+                    // go glides to a stop (WalkCoastTime).
                     // (Not for the test bot: its dodging plans with instant speed, so it would dodge worse and fights would drag.)
                     bool braking = want.IsZero || want.Dot(iceVel) < 0f;
                     float top = Math.Max(me.Speed, want.Length);
                     if (Bot)
                         iceVel = want;
                     else
-                        iceVel += (want - iceVel).LimitLength(top * dt / (braking ? WalkStopTime : WalkStartTime));
+                        iceVel += (want - iceVel).LimitLength(top * dt / (want.IsZero ? WalkCoastTime : braking ? WalkStopTime : WalkStartTime));
                     me.Pos += iceVel * dt;
                 }
             }
