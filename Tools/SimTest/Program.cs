@@ -667,6 +667,7 @@ static partial class Program
         Test("turrethits", "room turrets take every weapon's hits through a hidden stand-in enemy (RoomTurretStandIn.cs): every weapon wears one down; pinned, no heals, no wave, wrecked on both screens", () => TurretHitsTest(Dt)),
         Test("turret", "the Black Market's Turret (Turret.cs): placed from the stash, it shoots enemies in range for 5 waves, 3 each", () => TurretTest(Dt)),
         Test("armsdealer", "the Arms Dealer and the Medic (Docs/ArmsDealer.md): service rooms selling every weapon mod for gold, priced by your stacks, and heals and revives; a boss's pick of 5 room cards and kits", () => ArmsDealerTest(Dt), () => BossCardsTest(Dt)),
+        Test("devrooms", "the F1 dock's room tools (Core/DevRooms.cs): piece cards straight into a hand (only Grid cards, a full hand refuses, CLEAR HAND), FORCE OPEN: mystery doors free, arriving rooms now, duels ended with whoever is inside staying put", () => DevRoomsTest(Dt)),
         Test("mysterydoor", "mystery doors (Docs/MysteryDoors.md): sealed doors rolled on the outer wall, paid to open any time, one save per player, the rest expire", () => MysteryDoorsTest(Dt), () => MysteryContentsTest(Dt), () => MysteryBotsTest(Dt)),
         Test("factionrelics", "faction relics: 20 over 10 bosses, node relic, stats, saves", () => FactionRelicsTest(Dt)),
         Test("arriving", "arriving rooms (Core/ArrivingRooms.cs): a piece placed in the break is sealed till the wave starts, then bursts open and its sleepers wake (not before a boss)", () => ArrivingRoomsTest(Dt)),
