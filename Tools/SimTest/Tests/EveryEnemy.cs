@@ -34,6 +34,7 @@ static partial class Program
         Action killAll = () => { quiet(); foreach (var e in g.Enemies.Values) e.Hp = 0f; };
         Func<bool> empty = () => g.Enemies.Count == 0 && cg.Enemies.Count == 0;
         Run(s, dt, 20f, empty, killAll);
+        g.DevFreeze = true;  // (they stand still: a Hive Bomber doesn't blow up, a Gutworm doesn't burrow before the hit; woken foes fight in a break too, EnemyAI.cs)
 
         // Enemies whose own health a hit doesn't touch, by design (the hit goes elsewhere): skipped by the hit check only.
         var passHits = new HashSet<EnemyType> { EnemyType.SingularityShard };  // its damage goes to the Singularity's core
