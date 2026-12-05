@@ -440,14 +440,54 @@ namespace Arena
             return p;
         }
 
-        /// Is a wall or pillar of the steering plan within r of p (EnemySpacing.cs HugsWall)?
-        bool WallNear(V2 p, float r)
+        /// Do walls stand on two opposite sides of p, each within r (a narrow door or channel: EnemySpacing.cs InGap)? Probes the
+        /// eight ways round p.
+        bool WallsBothSides(V2 p, float r)
         {
             var d = LayoutOn ? SteerLayout : null;
-            if (d == null || d.Solids.Length == 0)
+            return d != null && WallsBothSides(d, p, r);
+        }
+
+        static bool WallsBothSides(LayoutDef d, V2 p, float r)
+        {
+            if (d.Solids.Length == 0)
                 return false;
-            V2 q = ClearOfWalls(d, p, r);
-            return q.X != p.X || q.Y != p.Y;
+            float k = r * 0.7071f;
+            for (int i = 0; i < 4; i++)
+            {
+                V2 o = i == 0 ? new V2(r, 0f) : i == 1 ? new V2(0f, r) : i == 2 ? new V2(k, k) : new V2(k, -k);
+                if (SolidAt(d, p + o) && SolidAt(d, p - o))
+                    return true;
+            }
+            return false;
+        }
+
+        /// Which of a plan's corners sit in a narrow gap (walls both sides within GapRoom), worked out once per plan (SteerDir).
+        const float GapRoom = 40f;
+        static readonly Dictionary<LayoutDef, bool[]> gapCorners = new Dictionary<LayoutDef, bool[]>();
+        static bool[] GapCorners(LayoutDef d)
+        {
+            bool[] g;
+            lock (gapCorners)
+            {
+                if (gapCorners.TryGetValue(d, out g) && g.Length == d.Waypoints.Length)
+                    return g;
+                if (gapCorners.Count > 64)
+                    gapCorners.Clear();
+                g = new bool[d.Waypoints.Length];
+                for (int i = 0; i < g.Length; i++)
+                    g[i] = WallsBothSides(d, d.Waypoints[i], GapRoom);
+                gapCorners[d] = g;
+            }
+            return g;
+        }
+
+        static bool SolidAt(LayoutDef d, V2 q)
+        {
+            foreach (var s in d.Solids)
+                if (Layouts.Inside(s, q, 0f))
+                    return true;
+            return false;
         }
 
         /// p moved just clear of one wall or pillar (padded by r), if it was inside it.
@@ -1052,10 +1092,12 @@ namespace Arena
                 m.Wp = -1;
             }
             m.Goal = tpos;
-            // A corner counts as reached this near (its body's width from it, at least 14 px): two walkers pressing at one corner from either
-            // side hold each other a body apart, so neither came within 14 px and neither moved on (owner Dec 5: Guards at a narrow door).
-            float reach = Math.Max(14f, r + 6f);
-            if (m.Wp >= 0 && now < m.Until && pos.FartherThan(wps[m.Wp], reach) && !SteerBlocked(d, pos, wps[m.Wp], r) && (oneWay == null || !oneWay.OneWayBlocks(pos, wps[m.Wp])))
+            // A corner in a narrow gap counts as reached this near (its body's width from it, at least 14 px): two walkers pressing at
+            // it from either side hold each other a body apart, so neither came within 14 px and neither moved on (owner Dec 5: Guards
+            // at a narrow door). Other corners: 14 px.
+            var narrow = GapCorners(d);
+            float wide = Math.Max(14f, r + 6f);
+            if (m.Wp >= 0 && now < m.Until && pos.FartherThan(wps[m.Wp], narrow[m.Wp] ? wide : 14f) && !SteerBlocked(d, pos, wps[m.Wp], r) && (oneWay == null || !oneWay.OneWayBlocks(pos, wps[m.Wp])))
             {
                 NoteSteer(key, now, d, tpos, r, DevPathMode.Corner, m.Wp);
                 return (wps[m.Wp] - pos).Normalized();
@@ -1064,7 +1106,7 @@ namespace Arena
             var cost = goal.Cost;
             int at = -1;  // standing on a corner: carry on to the next one on the route
             for (int i = 0; i < wps.Length; i++)
-                if (pos.CloserThan(wps[i], reach) && (at < 0 || pos.CloserThan(wps[i], pos.DistanceTo(wps[at]))))
+                if (pos.CloserThan(wps[i], narrow[i] ? wide : 14f) && (at < 0 || pos.CloserThan(wps[i], pos.DistanceTo(wps[at]))))
                     at = i;
             if (at >= 0)
             {
@@ -1094,7 +1136,7 @@ namespace Arena
             for (int i = 0; i < wps.Length; i++)
             {
                 float toW = pos.DistanceTo(wps[i]);
-                if (toW < reach)
+                if (toW < (narrow[i] ? wide : 14f))
                     continue;
                 steerKeys[cnt] = toW + cost[i];
                 steerOrder[cnt++] = i;
