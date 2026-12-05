@@ -24,7 +24,7 @@ Status: **all six steps built** (Phase Shift and Bubble, protocol 589; the weapo
 
 | Card | What it does | Numbers (proposed) |
 |---|---|---|
-| **Grapple** | Fire a hook at the cursor. Held on a wall, prop, pillar, heavy enemy or boss, you **swing** on the rope; let go to fly off. A light enemy is yanked to you and stunned. A miss returns the hook. | Range 420 px, hook 1400 px/s; swing: reel 220 px/s to 105 px, pump 750 px/s² to 1100 px/s, +25% on letting go, glide; invulnerable while swinging (3 s most); 2.2 s cooldown from letting go; yank stun 0.6 s; no sprint |
+| **Grapple** | Fire a hook at the cursor. Held on a wall, prop, pillar, heavy enemy or boss, you **swing** on the rope; let go to fly off. A light enemy is yanked to you and stunned. A miss returns the hook. | Range 420 px, hook 1400 px/s; swing: reel 220 px/s to 105 px, pump 750 px/s² to 1100 px/s, +25% on letting go, glide; invulnerable while swinging (3 s most); 2.2 s cooldown from letting go (none on a miss); yank stun 0.6 s; no sprint |
 | **Phase Shift** | You don't dash: you go ghostly where you stand. Shots and melee pass through you; you move at half speed; you can't shoot. | 0.6 s intangible, 1.6 s cooldown; hold to sprint keeps working after it; no wall kick |
 
 ## Parry swaps (today: held 110° shield, 150 soak, perfect parry reflects shots and slows the world)

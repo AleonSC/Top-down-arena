@@ -260,6 +260,10 @@ static partial class Program
         hostIn = new PlayerInput { AimAt = mid + new V2(-100f, -100f), DodgeHeld = true };
         step(30);
         Check(me.Pos.DistanceTo(mid) < 2f && !g.Swinging, "a hook that catches nothing comes back and leaves you where you were");
+        int dodges0 = g.Dodges;
+        hostIn = new PlayerInput { AimAt = mid + new V2(-100f, -100f), Dodge = true };
+        step(1);
+        Check(g.Dodges > dodges0, "a miss costs no cooldown: the hook fires again as soon as it's back");
         hostIn = new PlayerInput();
         step(160);
 
