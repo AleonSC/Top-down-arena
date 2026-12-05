@@ -2,11 +2,13 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Cell Editor mode (`GameMode.CellEditor`; dev builds only, the lobby's mode carousel offers it there): a Grid run whose map is
-    /// every cell layout, piece shape and hand-made room laid out apart on one big floor (CellShowcase.cs), held between waves for good
-    /// like the Hangout. Nothing spawns, nobody is hurt or levels up, nothing is saved or recorded. Walk out of the core through its
-    /// open walls and into any room; the Cell Editor's THIS ROOM (`DevRoomHere`, LayoutTest.cs) opens the one you stand in, and the map
-    /// is built again from the edited layouts as the editor closes (`CellEdRebuild`).
+    /// The Cell Editor mode (`GameMode.CellEditor`; dev builds only, the lobby's mode carousel offers it there): a Grid run on a blank
+    /// canvas (owner Dec 5): one big open floor with no rooms and no core walls, where the host spawns any room of the catalog
+    /// (`CellShowcase.Catalog`: every cell layout and content set, piece shape and hand-made room) on the lattice (`CellEdSpawn`), removes
+    /// one (`CellEdRemoveAt`) or clears them all (`CellEdClear`). Held between waves for good like the Hangout: no enemies, nobody is hurt
+    /// or levels up, nothing is saved or recorded. The Cell Editor's THIS ROOM (`DevRoomHere`, LayoutTest.cs) opens the room you stand
+    /// in, and the rooms are built again from the edited layouts as the editor closes (`CellEdRebuild`). The rooms on the canvas go out
+    /// at the end of `Msg.ExpandState` (`WriteCellEdRooms`), so a guest or joiner builds the same ones.
     public partial class Game
     {
         /// This run is the Cell Editor mode (the flag on `Msg.Start`, so every machine agrees).
@@ -15,7 +17,7 @@ namespace Arena
         /// Host: the `Msg.Start` about to go out opens the Cell Editor mode (the lobby's mode).
         bool CellEdStart => session.PlayMode == GameMode.CellEditor && ResumeFrom == null && DrillStart < 0 && !HangoutStart;
 
-        /// The rooms on the map, placed (labels: CellEditorModeUi.cs).
+        /// The rooms on the canvas, placed (labels: CellEditorModeUi.cs).
         public List<CellShowcase.Entry> CellEdEntries = new List<CellShowcase.Entry>();
 
         /// Host and clients, as the Start is read: take the mode's own setup over from the lobby's (no hunt), and build the map.
@@ -27,18 +29,18 @@ namespace Arena
                 return;
             Hunt = null;
             HuntMapOn = false;
-            BuildCellShowcase();
+            BuildCellEdMap();
         }
 
-        /// Every machine: the core and every showcase room, their cells' plans fixed, all in sight, the walls up.
-        void BuildCellShowcase()
+        /// Every machine: the canvas's rooms (none at the start), their cells' plans fixed from the catalog as it is now (a room whose
+        /// catalog entry is gone is dropped), all in sight, the walls up.
+        void BuildCellEdMap()
         {
             CellLayouts.ClearForced();
-            CellEdEntries = CellShowcase.Plan();
+            CellEdEntries = CellShowcase.Refresh(CellEdEntries, CellShowcase.Catalog());
             Expanded.Clear();
             Expanded.AddRange(CellShowcase.Rooms(CellEdEntries));
             Openings.Clear();
-            Openings.AddRange(Expansion.GridCoreCuts());
             Links.Clear();
             Nodes.Clear();
             CellShowcase.Force(CellEdEntries);
@@ -48,20 +50,103 @@ namespace Arena
             RoomsUp = true;
         }
 
-        /// The map built again from the layouts as they are now (the Cell Editor's edits, new cells and rooms). Host: everyone gets the
+        /// The canvas built again from the layouts as they are now (the Cell Editor's edits, new cells and rooms). Host: everyone gets the
         /// new room list; a guest's own edits stay on its own screen.
         public void CellEdRebuild()
         {
             if (!CellEdOn || !Running)
                 return;
-            BuildCellShowcase();
+            BuildCellEdMap();
             if (IsHost)
                 BroadcastExpansion();
             DoLog("cell editor: map rebuilt (" + CellEdEntries.Count + " rooms)");
         }
 
-        /// Warp your player to a room on the map (`entry` in `CellEdEntries`; -1: the core): the middle of its first cell, kept clear
-        /// by every layout. Your own game moves you (players move themselves); the host tells everyone.
+        /// Host (solo too): spawn catalog entry `pick` (`CellShowcase.Catalog`) with its top-left at lattice cell `x`, `y`, if it fits
+        /// there (`CellShowcase.Fits`: on the canvas, off the start pad, over no other room). Players standing where it lands step out.
+        public bool CellEdSpawn(int pick, int x, int y)
+        {
+            if (!CellEdOn || !Running || !IsHost)
+                return false;
+            var cat = CellShowcase.Catalog();
+            if (pick < 0 || pick >= cat.Count || !CellShowcase.Fits(CellEdEntries, cat[pick].Cells, x, y, -1))
+                return false;
+            CellEdEntries.Add(CellShowcase.Place(cat[pick], pick, x, y));
+            CellEdChanged();
+            DoLog("cell editor: spawned " + cat[pick].Name + " (" + cat[pick].Note + ") at " + x + "," + y);
+            return true;
+        }
+
+        /// Host: take away the room whose cell holds this point; false if none does.
+        public bool CellEdRemoveAt(V2 p)
+        {
+            if (!CellEdOn || !Running || !IsHost)
+                return false;
+            int i = CellShowcase.CellAt(CellEdEntries, p);
+            if (i < 0)
+                return false;
+            DoLog("cell editor: removed " + CellEdEntries[i].Name);
+            CellEdEntries.RemoveAt(i);
+            CellEdChanged();
+            return true;
+        }
+
+        /// Host: every room off the canvas.
+        public void CellEdClear()
+        {
+            if (!CellEdOn || !Running || !IsHost || CellEdEntries.Count == 0)
+                return;
+            CellEdEntries.Clear();
+            CellEdChanged();
+            DoLog("cell editor: canvas cleared");
+        }
+
+        /// Host: the rooms changed: build the map, move anyone left inside a wall, tell everyone.
+        void CellEdChanged()
+        {
+            BuildCellEdMap();
+            foreach (var pl in Players.Values)
+            {
+                var to = PushOutOfProps(pl.Pos, pl.Def.BodyR);
+                if (to.X != pl.Pos.X || to.Y != pl.Pos.Y)
+                    MovePlayer(pl, to);
+            }
+            BroadcastExpansion();
+        }
+
+        /// Host -> all, at the end of `Msg.ExpandState` in the mode: the canvas's rooms, each its catalog entry and lattice cell.
+        void WriteCellEdRooms(System.IO.BinaryWriter w)
+        {
+            if (!CellEdOn)
+                return;
+            w.Write((ushort)CellEdEntries.Count);
+            foreach (var e in CellEdEntries)
+            {
+                w.Write((ushort)e.Pick); w.Write((short)e.X); w.Write((short)e.Y);
+            }
+        }
+
+        void ReadCellEdRooms(System.IO.BinaryReader r)
+        {
+            if (!CellEdOn)
+                return;
+            var cat = CellShowcase.Catalog();
+            var list = new List<CellShowcase.Entry>();
+            int n = r.ReadUInt16();
+            for (int i = 0; i < n; i++)
+            {
+                int pick = r.ReadUInt16(), x = r.ReadInt16(), y = r.ReadInt16();
+                if (pick < cat.Count)  // (a guest whose catalog is shorter skips what it lacks)
+                    list.Add(CellShowcase.Place(cat[pick], pick, x, y));
+            }
+            CellLayouts.ClearForced();
+            CellEdEntries = list;
+            CellShowcase.Force(CellEdEntries);
+            expWorld = null;
+        }
+
+        /// Warp your player to a room on the canvas (`entry` in `CellEdEntries`; -1: the start pad): the middle of its first cell, kept
+        /// clear by every layout. Your own game moves you (players move themselves); the host tells everyone.
         public void CellEdWarp(int entry)
         {
             var me = Me;

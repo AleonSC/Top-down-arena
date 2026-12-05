@@ -3,23 +3,24 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Cell Editor mode's map (`GameMode.CellEditor`, dev builds only; CellEditorMode.cs): every cell layout (plain, then each of its
-    /// variants and content sets), every piece shape and every hand-made room (RoomDesigns.cs), laid out on the Grid lattice below
-    /// the core in shelves, `Gap` empty cells between any two so each stands apart on the open floor. Each room's outer walls open at
-    /// every cell's door spot (`OpenWalls`), so you walk out of one and into the next. Worked out from the layout lists alone, so every
-    /// machine builds the same map.
+    /// The Cell Editor mode's canvas (`GameMode.CellEditor`, dev builds only; CellEditorMode.cs): a blank floor on the Grid lattice
+    /// (`ColMin`..`ColMax`, `RowMin`..`RowMax`; the core's two cells are the start pad, kept empty) where the host spawns rooms from the
+    /// `Catalog`: every cell layout (plain, then each content set), every piece shape and every hand-made room (RoomDesigns.cs). Only the
+    /// spawned rooms have walls (`Canvas`), each opened at every cell's door spot so you walk in and out. The catalog is worked out from
+    /// the layout lists alone, so every machine has the same one (a room goes out as its place in it).
     public static class CellShowcase
     {
-        public const int Gap = 1;          // empty lattice cells between two rooms (and between two shelves)
+        public const int Gap = 1;          // the catalog page's packing: empty lattice cells between two rooms (and between two shelves)
         public const int RowCells = 20;    // a shelf's width in lattice cells before the next shelf starts
         public const int Left = -9;        // the shelves' first lattice column (the core is columns 0 and 1)
         public const int Top = 2;          // the first shelf's lattice row (the core is row 0, row 1 the gap under it)
+        public const int ColMin = -12, ColMax = 14, RowMin = -9, RowMax = 10;  // the canvas in lattice cells (max exclusive)
 
         public enum Group : byte { Layouts, Shapes, Rooms }
 
         public static readonly string[] GroupNames = { "CELL LAYOUTS", "ROOM SHAPES", "YOUR ROOMS" };
 
-        /// One room on the map: its cells (offsets from its top-left lattice cell X, Y), and a plan per cell (null: rolled as the game would).
+        /// One room: its cells (offsets from its top-left lattice cell X, Y), and a plan per cell (null: rolled as the game would).
         public sealed class Entry
         {
             public string Name = "", Note = "";
@@ -27,6 +28,7 @@ namespace Arena
             public int[][] Cells;
             public CellLayouts.CellPlan?[] Plans;
             public int X, Y, W, H;
+            public int Pick = -1;  // its place in the catalog (a spawned room)
 
             /// Its box in world px (the lattice cells it spans).
             public float X0 => Expansion.GridX0 + X * Expansion.GridCell;
@@ -35,8 +37,73 @@ namespace Arena
             public float Y1 => Y0 + H * Expansion.GridCell;
         }
 
-        /// Every room on the map, placed: the cell layouts, then the shapes, then your rooms, each group starting a new shelf.
-        public static List<Entry> Plan()
+        /// Every room you can spawn, packed in shelves (the Game Mode page draws them so): the cell layouts, then the shapes, then
+        /// your rooms, each group starting a new shelf.
+        public static List<Entry> Catalog() => Plan();
+
+        /// A copy of catalog entry `e` (number `pick`) with its top-left at lattice cell `x`, `y`.
+        public static Entry Place(Entry e, int pick, int x, int y) => new Entry
+        {
+            Name = e.Name, Note = e.Note, Group = e.Group, Cells = e.Cells, Plans = e.Plans, Pick = pick, X = x, Y = y, W = e.W, H = e.H,
+        };
+
+        /// The spawned rooms again from the catalog as it is now (after the Cell Editor's edits): each found by its name and note
+        /// (its number may have moved), dropped if it's gone.
+        public static List<Entry> Refresh(List<Entry> rooms, List<Entry> cat)
+        {
+            var list = new List<Entry>();
+            foreach (var e in rooms)
+            {
+                int at = e.Pick >= 0 && e.Pick < cat.Count && cat[e.Pick].Name == e.Name && cat[e.Pick].Note == e.Note ? e.Pick : cat.FindIndex(c => c.Name == e.Name && c.Note == e.Note);
+                if (at >= 0 && Expansion.PieceShapeSize(cat[at].Cells)[0] == e.W && Expansion.PieceShapeSize(cat[at].Cells)[1] == e.H)
+                    list.Add(Place(cat[at], at, e.X, e.Y));
+            }
+            return list;
+        }
+
+        /// Whether a room of these cells fits with its top-left at lattice cell `x`, `y`: every cell on the canvas, off the start pad
+        /// (the core's cells 0,0 and 1,0) and in no other room's cells (`skip`: a room not to count, -1 none). Rooms may touch.
+        public static bool Fits(List<Entry> list, int[][] cells, int x, int y, int skip)
+        {
+            foreach (var c in cells)
+            {
+                int cx = x + c[0], cy = y + c[1];
+                if (cx < ColMin || cx >= ColMax || cy < RowMin || cy >= RowMax || (cy == 0 && (cx == 0 || cx == 1)))
+                    return false;
+                for (int i = 0; i < list.Count; i++)
+                    if (i != skip && HasCell(list[i], cx, cy))
+                        return false;
+            }
+            return true;
+        }
+
+        static bool HasCell(Entry e, int cx, int cy)
+        {
+            foreach (var q in e.Cells)
+                if (e.X + q[0] == cx && e.Y + q[1] == cy)
+                    return true;
+            return false;
+        }
+
+        /// The lattice cell holding a world point.
+        public static void LatticeAt(V2 p, out int cx, out int cy)
+        {
+            cx = (int)Math.Floor((p.X - Expansion.GridX0) / Expansion.GridCell);
+            cy = (int)Math.Floor((p.Y - Expansion.GridY0) / Expansion.GridCell);
+        }
+
+        /// The room one of whose cells holds this point, or -1 (an L's empty corner isn't the room's).
+        public static int CellAt(List<Entry> list, V2 p)
+        {
+            LatticeAt(p, out int cx, out int cy);
+            for (int i = 0; i < list.Count; i++)
+                if (HasCell(list[i], cx, cy))
+                    return i;
+            return -1;
+        }
+
+        /// Every room on the catalog, placed: the cell layouts, then the shapes, then your rooms, each group starting a new shelf.
+        static List<Entry> Plan()
         {
             var list = new List<Entry>();
             var one = new[] { new[] { 0, 0 } };
@@ -111,10 +178,10 @@ namespace Arena
             }
         }
 
-        /// The rooms for the whole map (the core first), added after `built` (normally empty).
+        /// The rooms for the whole canvas (no core rooms: the hub's box is the start pad, its walls taken away by `Canvas`).
         public static List<ExpansionRoom> Rooms(List<Entry> list)
         {
-            var rooms = new List<ExpansionRoom>(Expansion.GridCore());
+            var rooms = new List<ExpansionRoom>();
             foreach (var e in list)
                 rooms.AddRange(Expansion.LooseShapeRooms(e.Cells, Expansion.GridX0 + e.X * Expansion.GridCell, Expansion.GridY0 + e.Y * Expansion.GridCell, rooms.Count));
             return rooms;
@@ -127,6 +194,42 @@ namespace Arena
                 for (int i = 0; i < e.Cells.Length; i++)
                     if (e.Plans[i].HasValue)
                         CellLayouts.ForcePlan(e.X + e.Cells[i][0], e.Y + e.Cells[i][1], e.Plans[i].Value);
+        }
+
+        /// The canvas made of a built world: the floor the whole canvas wide, only the walls along a spawned room's cells (the hub's
+        /// own go), each opened at every cell's door spot (`OpenWalls`).
+        public static void Canvas(World w, List<Entry> rooms)
+        {
+            float cell = Expansion.GridCell;
+            w.Min = new V2(Expansion.GridX0 + ColMin * cell, Expansion.GridY0 + RowMin * cell);
+            w.Max = new V2(Expansion.GridX0 + ColMax * cell, Expansion.GridY0 + RowMax * cell);
+            var keep = new List<WallSpan>();
+            foreach (var s in w.Spans)
+            {
+                // the parts of the span along a room's cell side (a wall of the hub's box, or past a room's end, is no wall here)
+                var parts = new List<float[]>();
+                foreach (var e in rooms)
+                    foreach (var q in e.Cells)
+                    {
+                        float x0 = e.X0 + q[0] * cell, y0 = e.Y0 + q[1] * cell;
+                        float line0 = s.Vertical ? x0 : y0, along0 = s.Vertical ? y0 : x0;
+                        if (Math.Abs(s.At - line0) > 1f && Math.Abs(s.At - (line0 + cell)) > 1f)
+                            continue;
+                        float a = Math.Max(s.From, along0), b = Math.Min(s.Till, along0 + cell);
+                        if (b > a + 1f)
+                            parts.Add(new[] { a, b });
+                    }
+                parts.Sort((p, q) => p[0].CompareTo(q[0]));
+                for (int k = 0; k < parts.Count; k++)
+                {
+                    float a = parts[k][0], b = parts[k][1];
+                    while (k + 1 < parts.Count && parts[k + 1][0] <= b + 1f)
+                        b = Math.Max(b, parts[++k][1]);
+                    keep.Add(new WallSpan(s.Vertical, s.At, a, b));
+                }
+            }
+            w.Spans = keep.ToArray();
+            OpenWalls(w);
         }
 
         /// The entry whose box holds this point, or -1.

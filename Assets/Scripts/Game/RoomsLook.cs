@@ -176,6 +176,8 @@ namespace Arena
                 for (int ai = 0; ai < wd.Areas.Length; ai++)  // (the Pressure grid, FloorGridLook.cs)
                 {
                     var a = wd.Areas[ai];
+                    if (ai == 0 && game.CellEdOn)
+                        continue;  // (the Cell Editor mode: the core's box is the canvas's start pad, no room)
                     if (WallSeen(a.Min.X, a.Min.Y, a.Max.X, a.Max.Y))
                         DrawRoomFloor(a, ai > 0 && ai <= game.Expanded.Count ? game.Expanded[ai - 1] : (ExpansionRoom?)null, grid);
                 }

@@ -395,6 +395,7 @@ namespace Arena
             DrawGadgets(t);  // the Magnet on the floor or thrown (GadgetLook.cs)
             DrawDevSpawners(t);  // the F1 dock's enemy spawners (DevSpawnerLook.cs)
             DrawDevCellPick(t);  // the cell Dev Kit DELETE CELL would cut (DevCellUi.cs)
+            DrawCellEdGhost(t);  // the Cell Editor mode: the room being placed, or the one REMOVE would take (CellEditorModeUi.cs)
             DrawHangoutSpawners(t);  // the Hangout's spawners round the edges (HangoutSpawnerLook.cs)
             DrawReaperTether(t);
             DrawSingularityHazards(t);
