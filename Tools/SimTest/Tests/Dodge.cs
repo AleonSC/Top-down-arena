@@ -57,6 +57,7 @@ static partial class Program
         Console.WriteLine("  dodge: client moved {0:0} px up, the host saw {1:0.00} s of invulnerability", up, maxInv);
         Check(up > Game.DodgeDist * 0.8f, "a client's dodge moves it");
         Check(maxInv > 0.1f, "the host makes a dodging client invulnerable");
+        play(Game.WalkCoastTime + 0.05f, idle, idle);  // (let go of the walk: glide to a stop first, well inside the cooldown)
         V2 p1 = cliMe.Pos;
         play(0.2f, idle, f => new PlayerInput { Dodge = true, AimAt = new V2(800f, 450f) });
         Check(cliMe.Pos.DistanceTo(p1) < 5f, "a second press during the cooldown does nothing");
