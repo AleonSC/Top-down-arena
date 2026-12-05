@@ -92,12 +92,17 @@ namespace Arena
         /// it keeps its place: MoveEnemy skips this then).
         V2 SpaceMove(Enemy e, V2 v)
         {
-            if (e.SpaceV.LengthSq < 0.0001f || v.LengthSq < 0.0001f)
+            if (e.SpaceV.LengthSq < 0.0001f || v.LengthSq < 0.0001f || HugsWall(e))
                 return v;
             float speed = Math.Min(1f, v.Length);
             V2 bent = v + e.SpaceV.LimitLength(1.5f);
             return bent.LengthSq < 0.0001f ? v : bent.Normalized() * speed;  // (it turns the move, never speeds it up)
         }
+
+        /// Within WallRoom of a wall (LayoutRules.cs): no personal space, which turned walkers queueing at a narrow door into its
+        /// jambs so none went in (owner Dec 5: Guards and Rioters at a half-square gap).
+        const float WallRoom = 24f;
+        bool HugsWall(Enemy e) => WallNear(e.Pos, e.Radius + WallRoom);
 
         /// Its strafe is its own: Security Guards, Debris, a Pulsar's sweep and the like keep their side on their own timers.
         bool StrafeFree(Enemy e) => !IsSecurity(e.Type) && !PulsarLocked(e) && !HelioLocked(e) && e.Type != EnemyType.Debris && e.Type != EnemyType.SquallGunner;

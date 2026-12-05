@@ -84,7 +84,9 @@ namespace Arena
     {
         public const float EdgeT = 25f, WallT = 50f, WayPad = 30f;
         /// A corner's spot hugging it in a tight gap (MakeWaypoints), and how clear of other walls it must be: inside the steering's slim line width (LayoutRules.cs NarrowR).
-        public const float TightPad = 17f, TightClear = 16f;  // (on the 50 px floor grid, RoomTraps.Tile: walls a square thick, the edge wall half one)
+        public const float TightPad = 17f, TightClear = 16f;
+        /// Gaps between walls narrower than this get a spot either side of their middle (MakeWaypoints): twice the steering's line width, LayoutRules.cs GraphR.
+        const float GapMost = 44f;  // (on the 50 px floor grid, RoomTraps.Tile: walls a square thick, the edge wall half one)
         const float W = Game.Width, H = Game.Height;
 
         static readonly List<LayoutDef> defs = Build();
@@ -303,6 +305,34 @@ namespace Arena
                 if (blocked)
                     pts.Add(tight[i]);  // (checked like any spot below, against TightClear)
             }
+            // A gap between two walls too narrow for the usual lines (under two GraphR, LayoutRules.cs) but one a slim walker fits
+            // (over two TightClear): a spot either side of its middle, so a line runs straight through it (owner Dec 5: Guards paced
+            // between the two corners beside a half-square door, neither of them lined up with it).
+            var boxCorners = new List<KeyValuePair<int, V2>>();  // (solid, corner)
+            for (int k = 0; k < d.Solids.Length; k++)
+            {
+                var s = d.Solids[k];
+                if (s.Edge || s.Round && !squarePillars)
+                    continue;
+                float hw = s.Round ? s.R : s.HW, hh = s.Round ? s.R : s.HH;
+                for (int i = 0; i < 4; i++)
+                    boxCorners.Add(new KeyValuePair<int, V2>(k, s.Pos + new V2((i % 2 == 0 ? -1f : 1f) * hw, (i < 2 ? -1f : 1f) * hh)));
+            }
+            for (int i = 0; i < boxCorners.Count; i++)
+                for (int j = i + 1; j < boxCorners.Count; j++)
+                {
+                    if (boxCorners[i].Key == boxCorners[j].Key)
+                        continue;
+                    V2 a = boxCorners[i].Value, b = boxCorners[j].Value, ab = b - a;
+                    if (Math.Abs(ab.X) >= GapMost || Math.Abs(ab.Y) >= GapMost)
+                        continue;  // (most pairs: far apart)
+                    float gap = ab.Length;
+                    if (gap <= 2f * TightClear || gap >= GapMost)
+                        continue;
+                    V2 m = (a + b) * 0.5f, across = ab.Orthogonal() / gap;
+                    pts.Add(m + across * WayPad);
+                    pts.Add(m - across * WayPad);
+                }
             var keep = new List<V2>();
             int idx = 0;
             foreach (var p in pts)

@@ -440,6 +440,16 @@ namespace Arena
             return p;
         }
 
+        /// Is a wall or pillar of the steering plan within r of p (EnemySpacing.cs HugsWall)?
+        bool WallNear(V2 p, float r)
+        {
+            var d = LayoutOn ? SteerLayout : null;
+            if (d == null || d.Solids.Length == 0)
+                return false;
+            V2 q = ClearOfWalls(d, p, r);
+            return q.X != p.X || q.Y != p.Y;
+        }
+
         /// p moved just clear of one wall or pillar (padded by r), if it was inside it.
         static V2 PushClear(Solid s, V2 p, float r)
         {
@@ -1042,7 +1052,10 @@ namespace Arena
                 m.Wp = -1;
             }
             m.Goal = tpos;
-            if (m.Wp >= 0 && now < m.Until && pos.FartherThan(wps[m.Wp], 14f) && !SteerBlocked(d, pos, wps[m.Wp], r) && (oneWay == null || !oneWay.OneWayBlocks(pos, wps[m.Wp])))
+            // A corner counts as reached this near (its body's width from it, at least 14 px): two walkers pressing at one corner from either
+            // side hold each other a body apart, so neither came within 14 px and neither moved on (owner Dec 5: Guards at a narrow door).
+            float reach = Math.Max(14f, r + 6f);
+            if (m.Wp >= 0 && now < m.Until && pos.FartherThan(wps[m.Wp], reach) && !SteerBlocked(d, pos, wps[m.Wp], r) && (oneWay == null || !oneWay.OneWayBlocks(pos, wps[m.Wp])))
             {
                 NoteSteer(key, now, d, tpos, r, DevPathMode.Corner, m.Wp);
                 return (wps[m.Wp] - pos).Normalized();
@@ -1051,7 +1064,7 @@ namespace Arena
             var cost = goal.Cost;
             int at = -1;  // standing on a corner: carry on to the next one on the route
             for (int i = 0; i < wps.Length; i++)
-                if (pos.CloserThan(wps[i], 14f) && (at < 0 || pos.CloserThan(wps[i], pos.DistanceTo(wps[at]))))
+                if (pos.CloserThan(wps[i], reach) && (at < 0 || pos.CloserThan(wps[i], pos.DistanceTo(wps[at]))))
                     at = i;
             if (at >= 0)
             {
@@ -1081,7 +1094,7 @@ namespace Arena
             for (int i = 0; i < wps.Length; i++)
             {
                 float toW = pos.DistanceTo(wps[i]);
-                if (toW < 14f)
+                if (toW < reach)
                     continue;
                 steerKeys[cnt] = toW + cost[i];
                 steerOrder[cnt++] = i;

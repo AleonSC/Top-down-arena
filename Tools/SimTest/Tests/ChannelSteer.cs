@@ -57,6 +57,34 @@ static partial class Program
                 total += pack.Count; reached += near;
             }
             Check(why == "" && total >= 60 && reached >= total * 9 / 10, "a Rioter pack comes into a half-square channel after you (" + reached + " of " + total + ")");
+
+            // A room shut off but for a half-square door (owner Dec 5, second video: two Guards in the next room stood still):
+            // a wall down the core, its one gap 36 px at the bottom. Guards and Rioters come through.
+            CoreLayouts.All = new[] { new CoreLayout { Name = "Door test", Blurb = "", Pieces = new[] { CoreP(0, 1150, 0, 50, 1000), CoreP(0, 1150, 1050, 50, 150) } } };
+            string why2 = g.DevTestCore(CoreLayouts.IdOf("Door test"));
+            for (int f = 0; f < 10; f++) Step(host, dt);
+            d = g.ActiveLayout;
+            var you = new V2(1250f, 300f);
+            var came = new Dictionary<EnemyType, int>();
+            foreach (var type in new[] { EnemyType.Guard, EnemyType.Rioter })
+            {
+                spawnQueue.Clear(); squadQueue.Clear();
+                foreach (var e in g.Enemies.Values) e.Hp = 0f;
+                for (int f = 0; f < 3; f++) Step(host, dt);
+                var pack = new List<Enemy>();
+                for (int t = 0; t < 20000 && pack.Count < 6; t++)
+                {
+                    var from = new V2(0 + (float)rng.NextDouble() * 650, 80 + (float)rng.NextDouble() * 500);
+                    if (!free(from, 30f)) continue;
+                    var w = (Enemy)spawnEnemyAt.Invoke(g, new object[] { type, from, 0f, 0, false });
+                    w.SpawnT = 0f; w.Hp = w.MaxHp = 99999f;
+                    pack.Add(w);
+                }
+                for (int f = 0; f < 60 * 20; f++) { g.Me.Pos = you; spawnQueue.Clear(); Step(host, dt); }
+                came[type] = pack.Count(e => e.Pos.CloserThan(you, 80f));
+            }
+            Check(why2 == "" && came[EnemyType.Guard] >= 5 && came[EnemyType.Rioter] >= 5,
+                "Guards and Rioters come through a half-square door to you (Guards " + came[EnemyType.Guard] + ", Rioters " + came[EnemyType.Rioter] + " of 6)");
         }
         finally { CoreLayouts.All = keep; }
     }
