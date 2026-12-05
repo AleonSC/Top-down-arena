@@ -105,10 +105,12 @@ static partial class Program
             foreach (var id in g.Enemies.Values.Where(e => !e.Dormant).Select(e => e.Id).ToList())
                 g.Enemies.Remove(id);  // the wave is beaten as it comes in: only the sleepers are left
         });
-        Check(g.State == MatchState.Intermission, "the wave clears with the sleepers left (" + g.State + ")");
+        Check(g.State == MatchState.Intermission && !g.BreakFoes && !g.Battle, "the wave clears with the sleepers left, no fight while they sleep (" + g.State + ")");
         foreach (var e in group) e.Dormant = false;  // a player walks in: they wake in the break
         var mid = group[0].Pos;  // (a cell's group: its Shivs and Taser Guards round one spot)
-        bool leapt = false; int shots = 0; var last = new Dictionary<int, float>();
+        var spawnMinion = typeof(Game).GetMethod("SpawnMinion", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var turret = (Minion)spawnMinion.Invoke(g, new object[] { MinionKind.Turret, g.Players[1], mid + new V2(110f, 0f), 30f, false });  // a summon of yours in the break
+        bool leapt = false; int shots = 0, turretShots = 0; float turretLast = turret.Cd; var last = new Dictionary<int, float>();
         Run(s, dt, 8f, null, () =>
         {
             noPicks();
@@ -120,8 +122,11 @@ static partial class Program
                 if (e.Type == EnemyType.TaserGuard && last.ContainsKey(e.Id) && e.FireT > last[e.Id] + 0.5f) shots++;  // a shot resets FireT
                 last[e.Id] = e.FireT;
             }
+            if (turret.Cd > turretLast + 0.1f) turretShots++;  // a shot resets its Cd
+            turretLast = turret.Cd;
         });
-        Check(g.State == MatchState.Intermission, "still the break");
+        Check(g.State == MatchState.Intermission && g.BreakFoes && g.Battle, "still the break, and a fight (BreakFoes)");
+        Check(turretShots > 0, "your summoned turret fights back in the break (" + turretShots + " shots)");
         Check(leapt, "a woken Shiv leaps at you in the break");
         Check(shots > 0, "a woken Taser Guard fires in the break (" + shots + " shots)");
         client.Leave(""); host.Leave("");

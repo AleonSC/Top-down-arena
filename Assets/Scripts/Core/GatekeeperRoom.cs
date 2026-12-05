@@ -57,7 +57,7 @@ namespace Arena
 
         /// Is there fighting now: a wave, or a mini-boss duel between waves (every game: read off the duel's foe, set each tick).
         /// Enemies attack, and minions and the kit's fight-only parts work, only while this is true.
-        public bool Battle => State == MatchState.Fighting || DuelBetweenWaves || HangoutOn || InRoom;  // (a Data Gate's challenge between waves, Challenges.cs)  // (the Hangout is always a fight: spawners, turrets, summons; HangoutGame.cs)
+        public bool Battle => State == MatchState.Fighting || DuelBetweenWaves || BreakFoes || HangoutOn || InRoom;  // (a Data Gate's challenge between waves, Challenges.cs)  // (the Hangout is always a fight: spawners, turrets, summons; HangoutGame.cs)
 
         /// A cast ability or ultimate runs on to the end of its own clock: in a fight and between waves (a wave ending or a cast
         /// between waves no longer cuts it short and wastes its cooldown), not once the run is over.
@@ -73,7 +73,12 @@ namespace Arena
                 for (int i = 1; i < CurrentWorld.Areas.Length && !on; i++)
                     on = DuelBoss(i) != null;
             DuelBetweenWaves = on;
+            BreakFoes = State == MatchState.Intermission && Surv == null && !CellEdOn && Foes() > 0;
         }
+
+        /// Woken sleepers are up in a wave's break (every game, set each tick; DormantGroups.cs): a fight, so they attack and the
+        /// summons, turrets and kits fight back (not in Survival's level-up pause, which holds the field, or the Cell Editor).
+        public bool BreakFoes { get; private set; }
 
         /// Host, every frame of a regular wave and between waves: wake the mini-boss when someone walks in, and settle a duel that was won.
         void TickDuelRooms(float dt)
