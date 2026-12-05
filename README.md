@@ -3128,7 +3128,7 @@ unless the mouse is over it (a faint outline keeps its place). It's as tall as w
 wheel scrolls it); where it is and how it's set are kept between sessions. In a
 match the game keeps running behind it (a click or scroll over the window is the window's alone: nothing under it is clicked and you don't shoot); in the lobby and menus it covers the
 screen. In it, one column with every tool in view (no tabs): a status strip (wave, enemies **LEFT**, **PLAYERS**, **FPS**; the title bar says HOST or GUEST), then
-**TOGGLES** as lamp keys (lit while on): **GOD** (everyone), **BOT**, **FREEZE** and **B = KILL**; **RUN**: **HEAL**, **SKIP WAVE**, **SNAP** (run snapshots, below), **KILL ALL** and the
+**TOGGLES** as lamp keys (lit while on): **GOD** (everyone), **BOT**, **FREEZE**, **B = KILL** and **PATHS**; **RUN**: **HEAL**, **SKIP WAVE**, **SNAP** (run snapshots, below), **KILL ALL** and the
 Data Gates; **SPAWN**: **ENEMY…**, **UPGRADE…**, **ITEMS…**; **PARTY**: **LEVEL UP**, **MASTERY**, **STATS…**, **RESET**; **ACCOUNT**: your rank (+1, +10, 30, MAX, RESET);
 **WORLD**: traps and the 3D Engineer; **LABS**: **BOSS LAB**, **CELL EDITOR**, **UI EDITOR**; then **ERRORS** (the error log, below) and a line of hotkeys. The stat editor
 and the bigger tools (Spawn an enemy, Spawn an upgrade, Spawn a gadget, chest or relic, Run snapshots) open as sheets beside the window. While you type in one of
@@ -3137,7 +3137,7 @@ its fields the game's keys are off. Outside a run only ACCOUNT, WORLD and LABS s
 - **TOGGLES and RUN (host):** **B = KILL**: a lamp (saved between sessions) that makes **B** kill every enemy on the field,
   bosses included, as your kills: XP, score, drops, gold and kill credit as usual, through shields and immunity. It
   doesn't end the wave: enemies still to come keep coming. Standing on a chest item, B throws it away instead. **FREEZE** stops every enemy moving and shooting and stops new ones spawning
-  (you can still kill the frozen ones; the wave won't clear while it's on; it resets when a run starts). **PARTY** acts on every player at once: level up, max mastery and reset stats. The **Data Gates** keys under RUN (between waves): straight into Crystal, Gatekeeper, Kill Rush, Zones or Mirror.
+  (you can still kill the frozen ones; the wave won't clear while it's on; it resets when a run starts). **PATHS** (host) draws each walking enemy's route over the arena: green straight at its goal, gold round the walls with a dot at each corner it will take, red with a cross when it finds no way round and walks into a wall; a ring marks the goal (you, or the spot its brain picked) and a bead runs along the leg it's on. **PARTY** acts on every player at once: level up, max mastery and reset stats. The **Data Gates** keys under RUN (between waves): straight into Crystal, Gatekeeper, Kill Rush, Zones or Mirror.
 - **SPAWN > ENEMY… (host, while a wave is under way):** a sheet with every enemy (and a **BOSSES** tab) shown as its live model; filter by
   name, pick a **count** (1, 3, 5, 10) and **Elite**, then click one to put them in a row in front of you. A boss comes in the middle of the
   arena as on its wave (the Twin Reapers bring both twins). They count toward the wave like any enemy. Marks the run as a dev run.

@@ -414,6 +414,7 @@ namespace Arena
                 }
             segTol = SegTol;
             DrawDormantMarks(t);  // sleeping groups in unseen rooms: drifting z's (RoomFogLook.cs)
+            DrawDevPaths(t);  // F1 PATHS: each enemy's route (DevPathsLook.cs)
             DrawFogBlobs(t);  // enemies in unseen rooms: a blob of light per type, sized by how many (FogBlobLook.cs)
             DrawPennedMarks(t);  // enemies a chalk loop holds (ChalkLook.cs)
             DrawBambooGroveFront(t);  // Bamboo Grove's near stalks, in front of the enemies (BambooGroveLook.cs)

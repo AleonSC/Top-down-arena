@@ -176,7 +176,7 @@ namespace Arena
 
                 // TOGGLES: lamp keys, lit while on.
                 DockHead(col.Next(18f), "TOGGLES");
-                var t = DkStack.Cells(col.Next(30f), 4, 6f);
+                var t = DkStack.Cells(col.Next(30f), 5, 6f);
                 GUI.enabled = was && host;
                 bool allGod = game.Players.Count > 0;
                 foreach (var p in game.Players.Values)
@@ -199,6 +199,10 @@ namespace Arena
                     devKillAllKey = !devKillAllKey;
                     PlayerPrefs.SetInt("dev_killall", devKillAllKey ? 1 : 0);
                 }
+                GUI.enabled = was && host;
+                if (DockLamp(t[4], "PATHS", game.DevPaths))
+                    game.DevPaths = !game.DevPaths;  // each enemy's steering route over the arena (DevPathsLook.cs)
+                GUI.enabled = was;
 
                 // RUN: the wave, and the data gates (between waves).
                 DockHead(col.Next(18f), "RUN");

@@ -984,7 +984,10 @@ namespace Arena
             tpos = ClearOfWalls(d, tpos, r);
             var oneWay = OneWayWorld;  // (a One-way piece's doors: routes cross them only the way they open, OneWayDoors.cs)
             if (!SteerBlocked(d, pos, tpos, r) && (oneWay == null || !oneWay.OneWayBlocks(pos, tpos)))
+            {
+                NoteSteer(key, now, d, tpos, r, DevPathMode.Straight);  // (F1 PATHS: DevPaths.cs)
                 return dir;
+            }
             bool portals = key < 0;  // (bots, keyed by minus their id, may use portals; enemies, keyed by their id, never do)
             if (portals && d.Mouths != null && d.Mouths.Length > 0)  // at a wall portal its route goes through: walk into the wall (World.cs)
                 foreach (var mo in d.Mouths)
@@ -1009,7 +1012,10 @@ namespace Arena
             }
             m.Goal = tpos;
             if (m.Wp >= 0 && now < m.Until && pos.FartherThan(wps[m.Wp], 14f) && !SteerBlocked(d, pos, wps[m.Wp], r) && (oneWay == null || !oneWay.OneWayBlocks(pos, wps[m.Wp])))
+            {
+                NoteSteer(key, now, d, tpos, r, DevPathMode.Corner, m.Wp);
                 return (wps[m.Wp] - pos).Normalized();
+            }
             var goal = GoalCosts(d, tpos, r, portals);
             var cost = goal.Cost;
             int at = -1;  // standing on a corner: carry on to the next one on the route
@@ -1022,10 +1028,14 @@ namespace Arena
                 {
                     m.Wp = goal.Next[at];
                     m.Until = now + 0.5f;
+                    NoteSteer(key, now, d, tpos, r, DevPathMode.Corner, m.Wp);
                     return (wps[m.Wp] - pos).Normalized();
                 }
                 if (!RoomsOn)
+                {
+                    NoteSteer(key, now, d, tpos, r, DevPathMode.Blocked);
                     return dir;
+                }
                 // (the Rooms arena: a corner with no way on from it and the target still behind a wall: pick another
                 // corner below rather than walk straight into the wall)
             }
@@ -1059,9 +1069,13 @@ namespace Arena
                 bestScore = steerKeys[k];
             }
             if (best < 0)
+            {
+                NoteSteer(key, now, d, tpos, r, DevPathMode.Blocked);  // no corner in sight: straight at the goal, into the wall
                 return dir;
+            }
             m.Wp = best;
             m.Until = now + 0.5f;
+            NoteSteer(key, now, d, tpos, r, DevPathMode.Corner, best);
             return (wps[best] - pos).Normalized();
         }
     }
