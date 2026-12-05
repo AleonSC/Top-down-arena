@@ -1025,7 +1025,7 @@ namespace Arena
                 pw.Write((ushort)Math.Min(65535f, Math.Max(0f, (float)Math.Round(PingMs))));  // for the host to share (LagNet.cs)
                 session.SendToHost(Proto.End(pw));
             }
-            NoteDuelBetweenWaves();  // GatekeeperRoom.cs (every game: enemies and kits fight in a duel between waves)
+            NoteDuelBetweenWaves();  // GatekeeperRoom.cs (every game: enemies and kits fight in a duel between waves, or with woken sleepers)
             StaleEnemyIndex();  // EnemyIndex.cs: regather the enemies by type this tick
             StepRouteBuild();  // LayoutRules.cs: a new map's corner graph, a slice a tick
             SyncShiftClock();  // ShiftingWalls.cs: sight asks the world's shifting walls at the traps' clock

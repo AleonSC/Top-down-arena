@@ -56,7 +56,7 @@ namespace Arena
         /// Host, each tick between waves: write the checkpoint once nothing is left to choose.
         void TickHuntCheckpoint()
         {
-            if (!huntCheckpointDue || !IsHost || HuntRoute == null || AnyonePicking() || PathOffer != null || ShopOpen || DuelBetweenWaves)
+            if (!huntCheckpointDue || !IsHost || HuntRoute == null || AnyonePicking() || PathOffer != null || ShopOpen || DuelBetweenWaves || BreakFoes)
                 return;
             huntCheckpointDue = false;
             if (SaveRun(true))
