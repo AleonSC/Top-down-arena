@@ -9,6 +9,9 @@ static partial class Program
 {
     static void CellLayoutsTest()
     {
+        var hb = CellLayoutEdits.HollowBox(100, 150, 300, 200, 50);
+        Check(hb.Length == 4 && hb.Sum(b => b[2] * b[3]) == 300 * 200 - 200 * 100 && hb.All(b => b[0] >= 100 && b[1] >= 150 && b[0] + b[2] <= 400 && b[1] + b[3] <= 350)
+            && CellLayoutEdits.HollowBox(0, 0, 100, 300, 50).Length == 1, "the WALL tool's HOLLOW box is four walls round the hole, no overlap; too small a box stays solid");
         int bad = 0;
         for (int li = 0; li < CellLayouts.All.Length; li++)
             for (int rot = 0; rot < 4; rot++)
