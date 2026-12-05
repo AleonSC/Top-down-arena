@@ -43,6 +43,30 @@ static partial class Program
                 "an edited layout is saved as one line, read back, used by the turned copies and reverts");
         }
 
+        // SAVE skips a cell with a problem (owner Dec 5 audit): the file keeps the line it last had for it, or leaves it out
+        {
+            var saved = CellLayoutEdits.Original(3);
+            var good = CellLayoutEdits.Clone(saved);
+            good.Walls = good.Walls.Concat(new[] { new[] { 20, 20, 60, 20 } }).ToArray();
+            CellLayoutEdits.Set(3, good);
+            CellLayoutEdits.Parse(CellLayoutEdits.Serialize());  // (as read from the file: its line remembered)
+            string goodLine = CellLayoutEdits.Line(CellLayouts.All[3]);
+            var broken = CellLayoutEdits.Clone(good);
+            broken.Walls = broken.Walls.Concat(new[] { new[] { 250, 0, 100, 50 } }).ToArray();  // (a wall in the top door lane)
+            CellLayoutEdits.Set(3, broken);
+            var skip = new List<string> { saved.Name };
+            string kept = CellLayoutEdits.Serialize(skip), plain = CellLayoutEdits.Serialize();
+            string other = CellLayouts.All[4].Name;
+            var o = CellLayoutEdits.Clone(CellLayoutEdits.Original(4));
+            o.Walls = o.Walls.Concat(new[] { new[] { 20, 20, 60, 20 } }).ToArray();
+            CellLayoutEdits.Set(4, o);
+            bool left = !CellLayoutEdits.Serialize(new List<string> { saved.Name, other }).Contains(other + "\t");
+            CellLayoutEdits.Revert(3);
+            CellLayoutEdits.Revert(4);
+            Check(CellLayoutEdits.Problems(broken).Count > 0 && kept.Contains(goodLine) && !kept.Contains(CellLayoutEdits.Line(broken)) && plain.Contains(CellLayoutEdits.Line(broken)) && left,
+                "SAVE skipping a cell with a problem keeps its last saved line (or leaves a never-saved one out)");
+        }
+
         // set traps (the Cell Editor's SPIKES / SLOW / TURRET): saved in the line, read back, built exactly as set and turned with the cell
         {
             var saved = CellLayoutEdits.Original(1);  // (Four Pillars: pillars at 150 and 400)

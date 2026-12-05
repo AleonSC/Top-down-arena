@@ -774,6 +774,13 @@ static partial class Shot {
         typeof(ArenaApp).GetField("hubTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("HubTool", f2), 3));
         ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "1.5", System.Globalization.CultureInfo.InvariantCulture);  // (the editors' clock: the walls mid-move)
       }
+      if (Environment.GetEnvironmentVariable("CEDSETDEMO") == "1")  // three content sets on the layout (CEDSETDEMO=1): COMBAT, LOOT and a room's tier I variant, for the SET row's chips
+      {
+        var sl = (CellLayout)typeof(ArenaApp).GetMethod("CedLayout", f2).Invoke(app, null);
+        var v = CellSets.Of(sl, SetTag.Tier1); v.Room = "Single 1 A"; v.Variant = 1;
+        sl.Sets = new[] { CellSets.Of(sl, SetTag.Combat), CellSets.Of(sl, SetTag.Loot | SetTag.Combat), v };
+        sl.Sets[1].Weight = 2;
+      }
       if (Environment.GetEnvironmentVariable("CEDACTIVE") != null)  // the canvas showing content set k (CEDACTIVE=<k, 0-based>; Docs/CellContentSets.md)
         CellSets.Show((CellLayout)typeof(ArenaApp).GetMethod("CedLayout", f2).Invoke(app, null), int.Parse(Environment.GetEnvironmentVariable("CEDACTIVE")));
       if (Environment.GetEnvironmentVariable("CEDSEL") != null) typeof(ArenaApp).GetField("cedSelKind", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("CedThing", f2), Environment.GetEnvironmentVariable("CEDSEL")));  // the selected thing (CEDSEL=Spawn CEDSELIDX=2)

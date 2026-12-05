@@ -164,7 +164,8 @@ namespace Arena
                 "Ctrl+Z / Y undo, redo  ·  Ctrl+S save  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+C / V copy, paste",
                 "TURN shows the cell turned; MIRROR X / Y place a mirrored copy too; VIEW hides layers.",
                 "+ NEW: a blank cell, a copy of this one, a whole room drawn as one, or text drafts.",
-                "MORE: revert, clear, copy the code line, the folder, delete a new cell.",
+                "MORE: revert, clear, copy the code line, the folder, delete a new cell (press twice; UNDO brings it back).",
+                "SET: BASE or a set's chip shows it; + adds one. SAVE skips a cell with a problem (the strip under the canvas).",
             }
             : cedTab == 1 ? new[]
             {

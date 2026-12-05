@@ -162,6 +162,7 @@ namespace Arena
             cedWork = new CellLayout[CellLayouts.All.Length];
             cedUndo.Clear();
             cedRedo.Clear();
+            cedHistory.Clear();
             CedResetDrag();
             cedNote = "";
             cedWholeOn = false;
@@ -197,6 +198,7 @@ namespace Arena
 
         void CedPush()
         {
+            cedDeleted = null;  // (an edit since: UNDO undoes it, not the delete)
             cedUndo.Add(CellLayoutEdits.Clone(CedLayout()));
             cedRedo.Clear();
             if (cedUndo.Count > 60)
@@ -211,37 +213,41 @@ namespace Arena
                 CedSaveCells();
         }
 
-        /// SAVE's work: every changed or new cell (and the rooms) to the files, folded into the code in the Unity editor.
+        /// SAVE's work: every changed or new cell (and the rooms) to the files, folded into the code in the Unity editor. A cell with a
+        /// problem (a walled door, a chest in a wall: the celllayouts suite would fail the next PR) is skipped, the rest saved.
         void CedSaveCells()
         {
             CedLayout();  // (cedWork sized to the pile)
+            var skip = new List<string>();
+            string firstWhy = "";
             for (int i = 0; i < cedWork.Length; i++)
             {
-                var w = CedDirty(i) ? cedWork[i] : CellLayoutEdits.IsNew(i) ? CellLayouts.All[i] : null;
+                var w = CedDirty(i) ? cedWork[i] : CellLayoutEdits.IsEdited(i) ? CellLayouts.All[i] : null;
                 if (w != null && CellLayoutEdits.ProblemsAt(w).Count > 0)
                 {
-                    // (a walled door or a chest in a wall would go into the code, and the celllayouts suite would fail the next PR)
-                    cedNote = "Not saved: " + CellLayouts.All[i].Name + " has " + CellLayoutEdits.Problems(w)[0] + ". Fix it first (or REVERT / DELETE it).";
-                    return;
+                    skip.Add(CellLayouts.All[i].Name);
+                    if (firstWhy.Length == 0) firstWhy = CellLayouts.All[i].Name + " has " + CellLayoutEdits.Problems(w)[0];
                 }
             }
             if (RdDirty)
                 RdSave();  // (the rooms go with the cells: a room's tier variants live on its cells)
             int n = 0;
             for (int i = 0; i < cedWork.Length; i++)
-                if (CedDirty(i) || CellLayoutEdits.IsNew(i))
+                if ((CedDirty(i) || CellLayoutEdits.IsNew(i)) && !skip.Contains(CellLayouts.All[i].Name))
                 {
-                    if (!CedDirty(i)) { n++; continue; }
-                    CellLayoutEdits.Set(i, cedWork[i]);
+                    if (CedDirty(i)) CellLayoutEdits.Set(i, cedWork[i]);
                     n++;
                 }
             try
             {
-                CellLayoutEdits.Save(CellEditPath);
+                CellLayoutEdits.Save(CellEditPath, skip);
                 bool any = n > 0 || cedTested;
                 cedTested = false;
                 string where = FoldIntoCode(LayoutFold.CellCode, CellEditPath, LayoutFold.Cells, CellLayoutEdits.Folded) ?? CellLayoutEdits.FileName;
-                cedNote = !any ? "Nothing new to save." : "Saved " + n + " layout" + (n == 1 ? "" : "s") + " to " + where + ". New rooms use them; your cells are in every room's picker.";
+                string skipped = skip.Count == 0 ? "" : " Skipped " + string.Join(", ", skip.ToArray()) + " (" + firstWhy + "): fix it and SAVE again.";
+                cedNote = skip.Count > 0 && n == 0 ? "Not saved: " + firstWhy + ". Fix it first (or REVERT / DELETE it)."
+                    : !any ? "Nothing new to save." + skipped
+                    : "Saved " + n + " layout" + (n == 1 ? "" : "s") + " to " + where + "." + (skip.Count > 0 ? skipped : " New rooms use them; your cells are in every room's picker.");
             }
             catch (Exception e)
             {
@@ -569,10 +575,10 @@ namespace Arena
                     rdNote = "You stand in a " + Expansion.PieceShapeName(at.Shape) + (at.Surprise.Length > 0 ? " (the " + at.Surprise + " surprise room)" : "") + ".";
                     return;  // (stay on the ROOMS tab)
                 }
+                CedStashHistory();
                 cedIndex = at.Plan.Layout;
                 cedRot = at.Plan.Rot;
-                cedUndo.Clear();
-                cedRedo.Clear();
+                CedLoadHistory();
                 cedTab = 0;
                 cedNote = (at.Surprise.Length > 0 ? at.Surprise + " surprise room. " : "") + "This cell: " + CellLayouts.All[cedIndex].Name + (cedRot > 0 ? ", turned " + cedRot * 90 + "°" : "") + ".";
                 return;
@@ -620,7 +626,7 @@ namespace Arena
             l = CedLayout();
 
             const float listW = 176f;
-            float canvasSize = body.height - 28f;  // (one bar over the canvas: the canvas takes the rest of the height)
+            float canvasSize = body.height - 28f - 22f;  // (one bar over the canvas and the problem strip under it: the canvas takes the rest)
             var listArea = new Rect(body.x, body.y, listW, body.height);
             float mx = listArea.xMax + 10f;
             var bar = new Rect(mx, body.y, canvasSize, 24f);
@@ -630,7 +636,7 @@ namespace Arena
             if (cedWholeOn)  // (a whole room: the canvas takes the list's place too, sized to the room's shape)
             {
                 bar = new Rect(body.x, body.y, cell.xMax - body.x, 24f);
-                cell = CedWholeCanvasRect(new Rect(body.x, bar.yMax + 6f, bar.width, body.yMax - bar.yMax - 6f));
+                cell = CedWholeCanvasRect(new Rect(body.x, bar.yMax + 6f, bar.width, body.yMax - bar.yMax - 6f - 22f));
             }
             else
                 DrawCedList(listArea);
@@ -638,13 +644,14 @@ namespace Arena
             var problems = cedWholeOn ? RoomWhole.Problems(cedWholeShape, l) : CellLayoutEdits.ProblemsAt(l);
             DrawCedCanvasBar(bar, l, problems);
             DrawCedCanvas(cell, l, problems);
+            DrawCedProblemStrip(new Rect(cell.x, cell.yMax + 4f, cell.width, 18f), problems);
 
             float y = DrawCedTools(right) + 6f;
             bool shiftSel = cedSelKind == CedThing.Shifter || cedSelKind == CedThing.Floor;  // (a shifting wall's or moving floor's motion panel takes THIS LAYOUT's box too)
             bool enemyRows = cedSelKind == CedThing.Spawn || (cedSelKind == CedThing.None && cedTool == CellTool.Enemy);  // (KIND, COUNT, ASLEEP, NOTHING, then SPOT or a hint)
             var insp = new Rect(right.x, y, right.width, shiftSel ? 229f : enemyRows ? 135f : 112f);
             DrawCedInspector(insp, l);
-            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 92f);  // (NAME, SET, then ROLL or the shown set's TAGS)
+            var lay = new Rect(right.x, insp.yMax + 6f, right.width, 114f);  // (NAME, SET, the shown set's TAGS, its WEIGHT)
             if (shiftSel)
                 lay.height = -6f;
             else if (cedWholeOn)
@@ -655,15 +662,34 @@ namespace Arena
             else
                 DrawCedLayoutBox(lay, l);
             var note = new Rect(right.x, lay.yMax + 4f, right.width, acts.y - lay.yMax - 8f);
-            string text = problems.Count == 0 ? "" : (problems.Count > 1 ? "(" + (cedProbFocus % problems.Count + 1) + "/" + problems.Count + ") " : "! ") + problems[cedProbFocus % problems.Count].Text;
-            if (text.Length > 0)
-                Ui.Label(new Rect(note.x, note.y, note.width, 24f), text, 9, CrtStyle.Danger, TextAnchor.UpperLeft, false, true);
             if (cedNote.Length > 0)
-                Ui.Label(new Rect(note.x, note.y + (text.Length > 0 ? 24f : 0f), note.width, note.height - (text.Length > 0 ? 24f : 0f)), cedNote, 9, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
+                Ui.Label(note, cedNote, 9, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
             if (cedWholeOn)
                 DrawCedWholeActions(acts, l);
             else
                 DrawCedActions(acts, l);
+        }
+
+        /// The strip under the canvas: the problem the bar's ! key points at (its ring pulses), "(1/3)" when there are more; a click shows the
+        /// next. No problems: a quiet OK.
+        void DrawCedProblemStrip(Rect r, List<CellProblem> problems)
+        {
+            if (problems.Count == 0)
+            {
+                Ui.Label(r, "NO PROBLEMS", 8, CrtStyle.Head.WithAlpha(0.45f), TextAnchor.MiddleLeft, true);
+                return;
+            }
+            int at = cedProbFocus % problems.Count;
+            Ui.Fill(r, CrtStyle.Danger.WithAlpha(0.12f));
+            CrtKit.Frame(r, 1f, CrtStyle.Danger.WithAlpha(0.5f));
+            Ui.Label(new Rect(r.x + 6f, r.y, r.width - 12f, r.height), "! " + (problems.Count > 1 ? "(" + (at + 1) + "/" + problems.Count + ") " : "") + problems[at].Text
+                + (problems.Count > 1 ? "   ·   click for the next" : ""), 9, CrtStyle.Danger, TextAnchor.MiddleLeft, true);
+            var e = Event.current;
+            if (problems.Count > 1 && e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
+            {
+                cedProbFocus = (at + 1) % problems.Count;
+                e.Use();
+            }
         }
 
         /// A laser with the LASER tool's motion.
@@ -691,7 +717,7 @@ namespace Arena
                 Ui.Dot(Spot(s.X, s.Y, 19f), CrtStyle.Gold.WithAlpha(a), true);
             var r = Spot(s.X, s.Y, 15f);
             Ui.Label(r, s.Count.ToString(), 11, Color.white.WithAlpha(a), TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(r.center.x - 70f, r.yMax, 140f, 12f), CedSpawnName(s) + (s.Wake > 0 ? " zZ" : "") + CedNothingTag(s.Nothing), 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
+            CedThingLabel(new Vector2(r.center.x, r.yMax), CedSpawnName(s) + (s.Wake > 0 ? " zZ" : "") + CedNothingTag(s.Nothing), c.WithAlpha(a), picked, a);
         }
 
         /// The canvas's tag for a NOTHING chance (" (30% NONE)": left out that often).
@@ -707,7 +733,22 @@ namespace Arena
             Ui.Fill(new Rect(r.x, r.y + r.height * 0.38f, r.width, 2f), c.WithAlpha(a));
             if (ch[0] == CellLayout.ChestRandom)  // (RANDOM: a kind rolled by rarity)
                 Ui.Label(r, "?", 13, Color.white.WithAlpha(a), TextAnchor.MiddleCenter, true);
-            Ui.Label(new Rect(r.center.x - 70f, r.yMax, 140f, 12f), CedChestName(ch[0]) + CedNothingTag(CellLayouts.ChestNothing(ch)), 8, c.WithAlpha(a), TextAnchor.UpperCenter, true);
+            CedThingLabel(new Vector2(r.center.x, r.yMax), CedChestName(ch[0]) + CedNothingTag(CellLayouts.ChestNothing(ch)), c.WithAlpha(a), picked, a);
+        }
+
+        /// The names under chests and enemy spots this frame (a name that would overlap one already drawn is left out, unless picked).
+        static readonly List<Rect> cedLabelsTaken = new List<Rect>();
+
+        /// A thing's name under it, centred at `at`: left out where it would overlap another's (the picked one always shows), and on a
+        /// faint ghost (SHOW BASE, a stamp preview).
+        static void CedThingLabel(Vector2 at, string text, Color c, bool picked, float a)
+        {
+            if (a < 0.5f) return;
+            float w = Mathf.Min(140f, text.Length * 5.2f + 6f);
+            var r = new Rect(at.x - w / 2f, at.y, w, 12f);
+            if (!picked && cedLabelsTaken.Exists(o => o.x < r.xMax && r.x < o.xMax && o.y < r.yMax && r.y < o.yMax)) return;
+            cedLabelsTaken.Add(r);
+            Ui.Label(new Rect(at.x - 70f, at.y, 140f, 12f), text, 8, c, TextAnchor.UpperCenter, true);
         }
 
         /// The cell canvas, turned as TURN shows it (the layout's own frame stays put: the mouse is turned back), with the hidden layers
@@ -735,6 +776,7 @@ namespace Arena
             bool showWalls = CedShow(CedLayer.Walls), showTraps = CedShow(CedLayer.Traps), showPits = CedShow(CedLayer.Pits),
                 showChests = CedShow(CedLayer.Chests), showEnemies = CedShow(CedLayer.Enemies), showLanes = CedShow(CedLayer.Lanes);
 
+            cedLabelsTaken.Clear();
             Ui.Fill(cell, CrtStyle.PanelShade.WithAlpha(1f));
             for (int g = 50; g < W; g += 50)
                 Ui.Fill(At(g, 0, 1f / k, H), CrtStyle.Ink.WithAlpha(g % C == 300 ? 0.14f : 0.05f));

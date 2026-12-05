@@ -439,15 +439,29 @@ namespace Arena
         }
 
         /// Every layout that differs from the code's, one line each.
-        public static string Serialize()
+        /// The line each layout had in the file when it was last read or written (SAVE skipping a cell with a problem keeps this one).
+        static readonly Dictionary<string, string> savedLines = new Dictionary<string, string>();
+
+        public static string Serialize() => Serialize(null);
+
+        /// The file; layouts named in `skip` (a problem: not saved) keep the line they last had in the file, or are left out if they had none.
+        public static string Serialize(ICollection<string> skip)
         {
             Snapshot();
             var sb = new StringBuilder();
             sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), three empty fields (the retired slots), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), (unused: the retired tier), made (1: one of your cells), seams (sides open onto the room's other cells: 1 top 2 bottom 4 left 8 right), shifting walls, content sets (Tag/weight/-/-/-/set traps/-/enemies/chests|...), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
             sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
+            {
+                string name = CellLayouts.All[i].Name;
+                if (skip != null && skip.Contains(name))
+                {
+                    if (savedLines.TryGetValue(name, out string was)) sb.Append(was).Append('\n');
+                    continue;
+                }
                 if (IsEdited(i))
                     sb.Append(Line(CellLayouts.All[i])).Append('\n');
+            }
             return sb.ToString();
         }
 
@@ -468,6 +482,7 @@ namespace Arena
                 try
                 {
                     var l = FromLine(f, 0);
+                    savedLines[f[0]] = line;
                     if (index < 0 && l.Made) CellLayouts.Add(l);  // (one of your cells, not in the code yet)
                     else if (index < 0) continue;
                     else Set(index, l);
@@ -482,6 +497,16 @@ namespace Arena
 
         public static int Load(string path) => File.Exists(path) ? Parse(File.ReadAllText(path)) : 0;
 
-        public static void Save(string path) => File.WriteAllText(path, Serialize());
+        public static void Save(string path) => Save(path, null);
+
+        /// Writes the file (`skip`: as `Serialize`) and remembers each line written.
+        public static void Save(string path, ICollection<string> skip)
+        {
+            string text = Serialize(skip);
+            File.WriteAllText(path, text);
+            savedLines.Clear();
+            foreach (var line in text.Split('\n'))
+                if (line.Length > 0 && !line.StartsWith("#!")) savedLines[line.Split('\t')[0]] = line;
+        }
     }
 }

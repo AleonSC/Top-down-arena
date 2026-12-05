@@ -162,6 +162,11 @@ namespace Arena
 
         void CedUndo()
         {
+            if (cedDeleted != null && !cedWholeOn)
+            {
+                CedUndoDelete();
+                return;
+            }
             if (cedUndo.Count == 0)
                 return;
             cedRedo.Add(CellLayoutEdits.Clone(CedLayout()));
@@ -223,13 +228,37 @@ namespace Arena
             CrtKit.Frame(r, 1f, CrtStyle.Ink.WithAlpha(0.35f));
         }
 
-        void CedPickLayout(int index)
+        /// Each cell's own UNDO / REDO (by name), kept while you work on another (owner Dec 5 audit).
+        readonly Dictionary<string, List<CellLayout>[]> cedHistory = new Dictionary<string, List<CellLayout>[]>();
+
+        /// The open cell's UNDO / REDO put by (not in whole-room mode: its history is the drawing's).
+        void CedStashHistory()
         {
-            rdFromRoom = false;  // (another cell picked: no longer from a room's slot; RdEditCell sets it again)
-            cedWholeOn = false;
-            cedIndex = index;
+            if (cedWholeOn || cedIndex < 0 || cedIndex >= CellLayouts.All.Length) return;
+            cedHistory[CellLayouts.All[cedIndex].Name] = new[] { new List<CellLayout>(cedUndo), new List<CellLayout>(cedRedo) };
+        }
+
+        /// The open cell's UNDO / REDO back (none: empty).
+        void CedLoadHistory()
+        {
             cedUndo.Clear();
             cedRedo.Clear();
+            if (cedIndex >= 0 && cedIndex < CellLayouts.All.Length && cedHistory.TryGetValue(CellLayouts.All[cedIndex].Name, out var h))
+            {
+                cedUndo.AddRange(h[0]);
+                cedRedo.AddRange(h[1]);
+            }
+        }
+
+        void CedPickLayout(int index, bool stash = true)
+        {
+            rdFromRoom = false;  // (another cell picked: no longer from a room's slot; RdEditCell sets it again)
+            if (stash && !cedWholeOn) CedStashHistory();
+            cedDeleted = null;  // (UNDO only brings a deleted cell back straight after)
+            cedWholeOn = false;
+            cedIndex = index;
+            cedDeleteArm = -1;
+            CedLoadHistory();
             CedResetDrag();
             GUIUtility.keyboardControl = 0;  // (out of the search field: the keys work again)
         }
@@ -271,7 +300,7 @@ namespace Arena
                 rows.Add(-100 - g);
                 rows.AddRange(items);
             }
-            const float rowH = 20f, headH = 16f;
+            const float rowH = 34f, headH = 16f;
             float total = 0f;
             foreach (var r in rows) total += (r <= -100 ? headH : rowH) + 1f;
             if (list.Contains(Event.current.mousePosition) && Event.current.type == EventType.ScrollWheel)
@@ -314,19 +343,15 @@ namespace Arena
                 if (DkTintKey(row, "", edited ? CrtStyle.Gold : mine ? CrtStyle.Head : (Color?)null, on, 10) && !on)
                     CedPickLayout(idx);
                 CedThumb(new Rect(row.x + 3f, row.y + 2f, h - 4f, h - 4f), lay);
-                Ui.Label(new Rect(row.x + h + 4f, row.y, row.width - h - 50f, h), lay.Name, 10, on ? Color.white : mine ? CrtStyle.Head : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-                if (fresh) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "NEW", 8, 12f), "NEW", CrtStyle.Head, 8);  // (not saved yet)
-                else if (edited) DkTag(DkTagAt(row.xMax - 4f, row.center.y, "EDITED", 8, 12f), "EDITED", CrtStyle.Gold, 8);
-                else if (used.ContainsKey(lay.Name))
-                {
-                    string ut = "IN " + used[lay.Name];
-                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, ut, 8, 12f), ut, CrtStyle.Head, 8);
-                }
-                else if ((lay.Sets?.Length ?? 0) > 0)  // (its content sets: Docs/CellContentSets.md)
-                {
-                    string tt = lay.Sets.Length + (lay.Sets.Length == 1 ? " SET" : " SETS");
-                    DkTag(DkTagAt(row.xMax - 4f, row.center.y, tt, 8, 12f), tt, CrtStyle.Gold, 8);
-                }
+                Ui.Label(new Rect(row.x + h + 4f, row.y + 2f, row.width - h - 50f, 16f), lay.Name, 10, on ? Color.white : mine ? CrtStyle.Head : CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+                int nSets = lay.Sets?.Length ?? 0, nRooms = used.TryGetValue(lay.Name, out int ur) ? ur : 0;
+                Ui.Label(new Rect(row.x + h + 4f, row.y + 17f, row.width - h - 8f, 14f), (nRooms > 0 ? "in " + nRooms + " room" + (nRooms == 1 ? "" : "s") : "in no room")
+                    + (nSets > 0 ? " · " + nSets + " set" + (nSets == 1 ? "" : "s") : ""), 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
+                float tagY = row.y + 10f;  // (beside the name: rooms and sets are on the line under it)
+                if (fresh) DkTag(DkTagAt(row.xMax - 4f, tagY, "NEW", 8, 12f), "NEW", CrtStyle.Head, 8);  // (not saved yet)
+                else if (edited) DkTag(DkTagAt(row.xMax - 4f, tagY, "EDITED", 8, 12f), "EDITED", CrtStyle.Gold, 8);
+                if (CellLayoutEdits.ProblemsAt(lay).Count > 0)
+                    DkTag(DkTagAt(row.xMax - 4f, row.y + 24f, "!", 8, 12f), "!", CrtStyle.Danger, 8);  // (SAVE skips it)
             }
 
             DrawCedPopKey(newKey, CedPop.New, "+  NEW", CrtStyle.Head, new List<CedItem>
@@ -348,17 +373,49 @@ namespace Arena
             CedNewCell(c, "Kept as a new cell; " + from + " is left as saved.");
         }
 
-        /// DELETE CELL: a new cell of yours goes (a saved one is in the code: only a new one goes from here).
+        int cedDeleteArm = -1;          // DELETE CELL pressed once on this cell (a second press deletes)
+        CellLayout cedDeleted, cedDeletedWork;  // the cell DELETE CELL just took (as in the pile, and your unsaved copy): UNDO brings it back
+        List<CellLayout>[] cedDeletedHistory;
+
+        /// DELETE CELL: a new cell of yours goes (a saved one is in the code: only a new one goes from here), on a second press; UNDO
+        /// brings it back (rooms name cells, so theirs come back with it).
         void CedDeleteNew()
         {
             string nm = CellLayouts.All[cedIndex].Name;
             if (!CellLayoutEdits.IsNew(cedIndex))
                 return;
             int inRooms = RoomDesigns.UsedIn(nm).Count;
+            if (cedDeleteArm != cedIndex)
+            {
+                cedDeleteArm = cedIndex;
+                cedNote = "DELETE CELL again to delete " + nm + (inRooms > 0 ? ": it's in " + inRooms + " room" + (inRooms == 1 ? "" : "s") + ", whose slots will show a problem" : "") + ". UNDO brings it back.";
+                return;
+            }
+            cedDeleteArm = -1;
+            cedDeleted = CellLayouts.All[cedIndex];
+            cedDeletedWork = cedWork != null && cedIndex < cedWork.Length ? cedWork[cedIndex] : null;
+            cedDeletedHistory = new[] { new List<CellLayout>(cedUndo), new List<CellLayout>(cedRedo) };
+            cedHistory.Remove(nm);
             CellLayouts.Remove(cedIndex);
             if (cedWork != null && cedIndex < cedWork.Length) { var w = new List<CellLayout>(cedWork); w.RemoveAt(cedIndex); cedWork = w.ToArray(); }
-            CedPickLayout(Mathf.Max(0, cedIndex - 1));
-            cedNote = nm + " is gone" + (inRooms > 0 ? " (it was in " + inRooms + " rooms: their slots show a problem)." : ".");
+            var keep = cedDeleted;  // (the pick clears it: set again after)
+            CedPickLayout(Mathf.Max(0, cedIndex - 1), false);
+            cedDeleted = keep;
+            cedNote = nm + " is gone" + (inRooms > 0 ? " (it was in " + inRooms + " rooms: their slots show a problem)" : "") + ". UNDO brings it back.";
+        }
+
+        /// UNDO after DELETE CELL: the cell back in the pile (same name) with your unsaved changes and its history, opened.
+        void CedUndoDelete()
+        {
+            var l = cedDeleted;
+            cedDeleted = null;
+            CedStashHistory();
+            int i = CellLayoutEdits.AddNew(l, l.Name);
+            CedLayout();  // (working copies sized)
+            if (cedDeletedWork != null) cedWork[i] = cedDeletedWork;
+            cedHistory[CellLayouts.All[i].Name] = cedDeletedHistory ?? new[] { new List<CellLayout>(), new List<CellLayout>() };
+            CedPickLayout(i, false);
+            cedNote = CellLayouts.All[i].Name + " is back.";
         }
 
         /// A new cell of yours at the end of the pile, opened in the editor.
@@ -865,73 +922,41 @@ namespace Arena
             else
                 Ui.Label(nf, l.Name, 11, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
             DrawCedSetRow(new Rect(inner.x, nameRow.yMax + 3f, inner.width, 20f), l);
+            var row3 = new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f);
+            var row4 = new Rect(inner.x, row3.yMax + 3f, inner.width, 20f);
             if (l.ActiveSet >= 0 && l.ActiveSet < l.Sets.Length)
             {
                 var shown = l.Sets[l.ActiveSet];
                 if (!string.IsNullOrEmpty(shown.Room))  // (a room's tier variant: edited from its room, Docs/RoomTiers.md)
-                    Ui.Label(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), "ROOM " + shown.Room.ToUpperInvariant() + " · " + CellSets.TagName(shown.Tag) + " · VARIANT " + shown.Variant,
-                        9, CrtStyle.Gold, TextAnchor.MiddleLeft, true);
-                else
-                    DrawCedTagRow(new Rect(inner.x, nameRow.yMax + 26f, inner.width, 20f), shown);
-            }
-        }
-
-        /// SET (Docs/CellContentSets.md), one row: which contents the canvas edits (< >: the BASE or one of the cell's sets; the walls are the
-        /// same for all), the set's tags (set on the TAGS row below: PLAIN / COMBAT / LOOT for placed pieces, TIER I-III for mystery rooms), its
-        /// weight (W: 0 kept but never rolled, to 5), + (a new set copied from the canvas) and - (delete the set shown).
-        void DrawCedSetRow(Rect r, CellLayout l)
-        {
-            int n = l.Sets.Length, on = l.ActiveSet;
-            bool set = on >= 0 && on < n;
-            Ui.Label(new Rect(r.x, r.y, 50f, r.height), set ? "SET " + (on + 1) + "/" + n : n > 0 ? "SETS " + n : "SET", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            float x = r.x + 52f, k = 18f, g = 3f;
-            var prev = new Rect(x, r.y, k, r.height);
-            var del = new Rect(r.xMax - k, r.y, k, r.height);
-            var add = new Rect(del.x - g - k, r.y, k, r.height);
-            var w = new Rect(add.x - g - 26f, r.y, 26f, r.height);
-            var next = new Rect(w.x - g - k, r.y, k, r.height);
-            var tag = new Rect(prev.xMax + g, r.y, next.x - prev.xMax - 2f * g, r.height);
-            bool was = GUI.enabled;
-            GUI.enabled = was && n > 0;
-            int step = DkKey(prev, "<", false, 10) ? -1 : DkKey(next, ">", false, 10) ? 1 : 0;
-            if (step != 0)
-            {
-                int to = ((on + 1 + step) % (n + 1) + n + 1) % (n + 1) - 1;  // (-1: the base)
-                CellSets.Show(l, to);
-                CedSelect(CedThing.None, -1);
-                cedNote = to < 0 ? "Editing the BASE contents: rooms use them when no set fits. The walls are shared by every set."
-                    : "Editing set " + (to + 1) + " (" + CellSets.TagName(l.Sets[to].Tag) + "): traps, enemies and loot you place now belong to it. The walls are shared.";
-                on = l.ActiveSet;
-                set = on >= 0 && on < n;
-            }
-            GUI.enabled = was;
-            if (set)
-            {
-                Ui.Label(tag, CellSets.TagName(l.Sets[on].Tag, true), 9, CedSetInk(l.Sets[on].Tag), TextAnchor.MiddleCenter, true);
-                if (DkKey(w, "W" + l.Sets[on].Weight, false, 9))
                 {
-                    CedPush();
-                    l.Sets[on].Weight = (l.Sets[on].Weight + 1) % 6;  // (0 to 5; 0: kept, never rolled)
+                    Ui.Label(row3, "ROOM " + shown.Room.ToUpperInvariant() + " · " + CellSets.TagName(shown.Tag) + " · VARIANT " + shown.Variant, 9, CedSetInk(shown.Tag), TextAnchor.MiddleLeft, true);
+                    Ui.Label(row4, "a room's tier variant: edit it on the ROOMS tab (its tier, EDIT)", 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
+                }
+                else
+                {
+                    DrawCedTagRow(row3, shown);
+                    DrawCedSetWeightRow(row4, l);
                 }
             }
             else
-            {
-                Ui.Label(tag, "BASE", 9, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
-                GUI.enabled = false;
-                DkKey(w, "W", false, 9);
-                GUI.enabled = was;
-            }
-            GUI.enabled = was && n < CellSets.MaxSets;
-            if (DkTintKey(add, "+", CrtStyle.Head, false, 10))
+                Ui.Label(row3, l.Sets.Length == 0 ? "BASE: the only contents. + makes a set (other traps, enemies, loot on the same walls)."
+                    : "BASE: what a room uses when none of the sets fits it.", 8, CrtStyle.Muted, TextAnchor.UpperLeft, false, true);
+        }
+
+        /// The shown set's WEIGHT (its share among the cell's sets of its tags; 0: kept, never rolled) and DELETE SET.
+        void DrawCedSetWeightRow(Rect r, CellLayout l)
+        {
+            int on = l.ActiveSet;
+            var set = l.Sets[on];
+            Ui.Label(new Rect(r.x, r.y, 50f, r.height), "WEIGHT", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+            int w = Mathf.Min(5, RdWeight(new Rect(r.x + 52f, r.y + 1f, 66f, r.height - 2f), set.Weight));
+            if (w != set.Weight)
             {
                 CedPush();
-                var t = set ? l.Sets[on].Tag : SetTag.Plain;
-                l.Sets = new List<CellSet>(l.Sets) { CellSets.Of(l, t) }.ToArray();  // (a copy of what the canvas shows)
-                CellSets.Show(l, l.Sets.Length - 1);
-                cedNote = "A new " + CellSets.TagName(t) + " set, copied from the canvas. TAGS below sets what it's for (several at once); W is its weight. SAVE keeps it.";
+                set.Weight = w;
             }
-            GUI.enabled = was && set;
-            if (DkDangerKey(del, "-", false, 10))
+            Ui.Label(new Rect(r.x + 122f, r.y, r.width - 200f, r.height), w == 0 ? "never rolls" : "", 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
+            if (DkDangerKey(new Rect(r.xMax - 64f, r.y, 64f, r.height), "DELETE", false, 8))
             {
                 CedPush();
                 CellSets.Show(l, -1);
@@ -941,6 +966,55 @@ namespace Arena
                 CedSelect(CedThing.None, -1);
                 cedNote = "Set " + (on + 1) + " deleted (UNDO brings it back). The canvas shows the BASE.";
             }
+        }
+
+        /// SET (Docs/CellContentSets.md), one row: a chip for the BASE and one per set (its number, in its tags' colour; a room's tier variant
+        /// in its tier's colour, dim: edited on the ROOMS tab), a click shows that one on the canvas (the walls are the same for all), and +
+        /// (a new set copied from the canvas). The shown set's TAGS, WEIGHT and DELETE SET are on the rows under it.
+        void DrawCedSetRow(Rect r, CellLayout l)
+        {
+            int n = l.Sets.Length, on = l.ActiveSet;
+            Ui.Label(new Rect(r.x, r.y, 30f, r.height), "SET", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+            var add = new Rect(r.xMax - 20f, r.y, 20f, r.height);
+            float x0 = r.x + 32f, room = add.x - 3f - x0;
+            const float baseW = 38f, chipW = 22f, g = 2f;
+            int fit = Mathf.Max(1, (int)((room - baseW - g) / (chipW + g)));
+            int first = n <= fit ? 0 : Mathf.Clamp(on - fit / 2, 0, n - fit);
+            int to = int.MinValue;
+            if (DkToolKey(new Rect(x0, r.y, baseW, r.height), "BASE", on < 0 || on >= n, 9, false, CrtStyle.Head) && on >= 0 && on < n)
+                to = -1;
+            float x = x0 + baseW + g;
+            for (int i = first; i < n && i < first + fit; i++)
+            {
+                var st = l.Sets[i];
+                bool roomSet = !string.IsNullOrEmpty(st.Room);
+                var ink = CedSetInk(st.Tag);
+                if (DkToolKey(new Rect(x, r.y, chipW, r.height), (i + 1).ToString(), i == on, 9, false, roomSet && i != on ? ink.WithAlpha(0.5f) : ink) && i != on)
+                    to = i;
+                x += chipW + g;
+            }
+            if (n > fit)
+                Ui.Label(new Rect(x, r.y, add.x - x, r.height), first + fit < n ? "›" : "", 10, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
+            if (to != int.MinValue)
+            {
+                CellSets.Show(l, to);
+                CedSelect(CedThing.None, -1);
+                cedNote = to < 0 ? "Editing the BASE contents: rooms use them when no set fits. The walls are shared by every set."
+                    : !string.IsNullOrEmpty(l.Sets[to].Room) ? "Set " + (to + 1) + " is room " + l.Sets[to].Room + "'s tier variant: best edited on the ROOMS tab, where the whole room shows."
+                    : "Editing set " + (to + 1) + " (" + CellSets.TagName(l.Sets[to].Tag) + "): traps, enemies and loot you place now belong to it. The walls are shared.";
+            }
+            bool was = GUI.enabled;
+            GUI.enabled = was && n < CellSets.MaxSets;
+            if (DkTintKey(add, "+", CrtStyle.Head, false, 11))
+            {
+                CedPush();
+                bool set = on >= 0 && on < n && string.IsNullOrEmpty(l.Sets[on].Room);
+                var t = set ? l.Sets[on].Tag : SetTag.Plain;
+                var c = CellSets.Of(l, t);
+                l.Sets = new List<CellSet>(l.Sets) { c }.ToArray();  // (a copy of what the canvas shows)
+                CellSets.Show(l, l.Sets.Length - 1);
+                cedNote = "Set " + l.Sets.Length + ": a new " + CellSets.TagName(t) + " set, copied from the canvas. TAGS sets what it's for (several at once), WEIGHT its share. SAVE keeps it.";
+            }
             GUI.enabled = was;
         }
 
@@ -949,6 +1023,7 @@ namespace Arena
         {
             string old = CellLayouts.All[i].Name;
             CellLayouts.All[i].Name = nn;
+            if (cedHistory.TryGetValue(old, out var hist)) { cedHistory.Remove(old); cedHistory[nn] = hist; }
             if (cedWork != null && i < cedWork.Length && cedWork[i] != null) cedWork[i].Name = nn;
             foreach (var d in RoomDesigns.All)
             {
@@ -976,7 +1051,7 @@ namespace Arena
             bool anyDirty = cedTested;
             for (int i = 0; i < cedWork.Length; i++)
                 anyDirty |= CedDirty(i);
-            DrawCedActionBar(area, cedUndo.Count > 0, CedUndo, cedRedo.Count > 0, CedRedoStep, cedRot > 0 ? "TEST " + cedRot * 90 + "°" : "TEST", true, CedTestCell,
+            DrawCedActionBar(area, cedUndo.Count > 0 || cedDeleted != null, CedUndo, cedRedo.Count > 0, CedRedoStep, cedRot > 0 ? "TEST " + cedRot * 90 + "°" : "TEST", true, CedTestCell,
                 "SAVE", anyDirty, CedSave, new List<CedItem>
                 {
                     Item("REVERT", CedRevert, "to the last save"),
@@ -992,9 +1067,10 @@ namespace Arena
                         CedPush();
                         l.Walls = new int[0][];
                         l.SetTraps = new int[0][]; l.Pits = new int[0][]; l.Chests = new int[0][]; l.Spawns = new SetSpawn[0];
+                        l.Shifters = new int[0][]; l.Floors = new int[0][];  // (shifting walls and moving floors too)
                         CedSelect(CedThing.None, -1);
                     }, "", true),
-                    Item("DELETE CELL", CedDeleteNew, CellLayoutEdits.IsNew(cedIndex) ? "not saved yet" : "saved cells stay", true, !CellLayoutEdits.IsNew(cedIndex)),
+                    Item(cedDeleteArm == cedIndex ? "DELETE CELL: SURE?" : "DELETE CELL", CedDeleteNew, CellLayoutEdits.IsNew(cedIndex) ? (cedDeleteArm == cedIndex ? "press again" : "not saved yet") : "saved cells stay", true, !CellLayoutEdits.IsNew(cedIndex)),
                 });
         }
 
@@ -1004,7 +1080,7 @@ namespace Arena
         /// REMIX (a whole room: its shape).
         void DrawCedCanvasBar(Rect bar, CellLayout l, List<CellProblem> problems)
         {
-            var turn = new Rect(bar.x, bar.y, 58f, bar.height);
+            var turn = new Rect(bar.x, bar.y, 66f, bar.height);
             bool wasOn = GUI.enabled;
             GUI.enabled = wasOn && !cedWholeOn;  // (a whole room is drawn as the room lies)
             if (DkKey(turn, "TURN " + (cedWholeOn ? 0 : cedRot * 90) + "°", cedRot > 0 && !cedWholeOn, 9))
@@ -1014,7 +1090,7 @@ namespace Arena
             var my = new Rect(mx.xMax + 4f, bar.y, 68f, bar.height);
             if (DkTintKey(mx, "MIRROR X", CrtStyle.Gold, cedMirrorX, 9)) cedMirrorX = !cedMirrorX;
             if (DkTintKey(my, "MIRROR Y", CrtStyle.Gold, cedMirrorY, 9)) cedMirrorY = !cedMirrorY;
-            var view = new Rect(my.xMax + 4f, bar.y, 74f, bar.height);
+            var view = new Rect(my.xMax + 4f, bar.y, 64f, bar.height);
             int[] counts = { l.Walls.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length, l.Spawns.Length, -1 };
             var layers = new List<CedItem>();
             for (int i = 0; i < CedLayerNames.Length; i++)
