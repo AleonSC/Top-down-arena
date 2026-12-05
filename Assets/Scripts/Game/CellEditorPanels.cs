@@ -199,7 +199,8 @@ namespace Arena
                 foreach (var t in group)
                     if (t.Key == k)
                     {
-                        cedTool = t.Tool;
+                        if (!CedToolLocked(t.Tool))
+                            cedTool = t.Tool;
                         e.Use();
                         return;
                     }
@@ -420,8 +421,11 @@ namespace Arena
             for (int i = 0; i < n; i++)
             {
                 var t = tiles[from + i];
-                if (DrawToolTile(cells[i], cedTool == t.Tool, t.Ink, t.Name, t.Key, r => CedToolIcon(r, t.Tool, t.Ink)))
+                bool was = GUI.enabled;
+                GUI.enabled = was && !CedToolLocked(t.Tool);  // (a tier variant: no walls, pits or stamps)
+                if (DrawToolTile(cells[i], cedTool == t.Tool, t.Ink, t.Name, t.Key, r => CedToolIcon(r, t.Tool, t.Ink)) && GUI.enabled)
                     cedTool = t.Tool;
+                GUI.enabled = was;
             }
             return y + h;
         }
@@ -437,7 +441,7 @@ namespace Arena
         float DrawCedTools(Rect col)
         {
             float y = col.y;
-            CedSection(new Rect(col.x, y, col.width, 12f), "BUILD");
+            CedSection(new Rect(col.x, y, col.width, 12f), "BUILD", CedShapeLocked ? "BASE's on a tier variant" : "");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedBuildTiles, 0, CedBuildTiles.Length) + 4f;
             CedSection(new Rect(col.x, y, col.width, 12f), "PLACE", "exactly this (TRAP ODDS rolls)");
             y = DrawCedTileRow(col.x, y + 13f, col.width, 36f, CedSetTiles, 0, 4) + 4f;

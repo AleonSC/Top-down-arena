@@ -16,18 +16,59 @@ namespace Arena
         static string RdTierName(int t) => t == 0 ? "BASE" : t == 1 ? "I" : t == 2 ? "II" : "III";
         static Color RdTierInk(int t) => t == 0 ? CrtStyle.Head : MysteryTierColor((MysteryTier)(t - 1));
 
-        /// Changed cells into the pile (and out of the CELLS tab's working copies), for SAVE.
-        void RdApplyCells(Dictionary<int, CellLayout> changed)
+        /// Changed cells into the pile (and out of the CELLS tab's working copies), for SAVE; the cells as they were go on the ROOMS tab's
+        /// undo step (a new one, unless `push` is false: the caller just pushed one).
+        void RdApplyCells(Dictionary<int, CellLayout> changed, bool push = true)
         {
             if (changed.Count == 0) return;
+            if (push || rdUndo.Count == 0) RdPush();
+            var step = rdUndo[rdUndo.Count - 1];
             CedLayout();  // (the working copies sized to the pile)
             foreach (var kv in changed)
             {
+                string name = CellLayouts.All[kv.Key].Name;
+                if (!step.Cells.ContainsKey(name)) step.Cells[name] = CellLayoutEdits.Clone(CellLayouts.All[kv.Key]);
                 CellLayoutEdits.Set(kv.Key, kv.Value);
                 if (cedWork != null && kv.Key < cedWork.Length) cedWork[kv.Key] = null;
             }
             rdCellsTouched = true;
             cedTested = true;
+        }
+
+        /// The ROOMS tab's UNDO: the rooms as they were, and any cells a variant edit changed.
+        void RdUndoStep()
+        {
+            if (rdUndo.Count == 0) return;
+            var step = rdUndo[rdUndo.Count - 1];
+            rdUndo.RemoveAt(rdUndo.Count - 1);
+            RoomDesigns.Parse(step.Rooms);
+            if (step.Cells.Count == 0) return;
+            CedLayout();
+            foreach (var kv in step.Cells)
+            {
+                int at = CellLayouts.IndexOf(kv.Key);
+                if (at < 0) continue;
+                CellLayoutEdits.Set(at, kv.Value);
+                if (cedWork != null && at < cedWork.Length) cedWork[at] = null;
+            }
+            CellLayouts.ForgetTurned();
+            rdCellsTouched = true;
+            cedTested = true;
+        }
+
+        /// The room's tier roll for one strip item (tier tab 0: as drawn): the plans with a variant picked by weight, and its number (0: BASE).
+        Dictionary<long, CellLayouts.CellPlan> RdRollTier(RoomDesign d, Dictionary<long, CellLayouts.CellPlan> plans, int seed, out int v)
+        {
+            v = 0;
+            if (rdTier == 0) return plans;
+            RoomDesigns.TierSets(d, plans, rdTier, seed * 31, seed * 17 + 3);
+            foreach (var p in plans.Values)
+            {
+                if (p.Set <= 0 || p.Layout < 0 || p.Layout >= CellLayouts.All.Length) continue;
+                var sets = CellLayouts.All[p.Layout].Sets ?? new CellSet[0];
+                if (p.Set <= sets.Length && RoomDesigns.IsVariant(sets[p.Set - 1], d.Name, rdTier)) { v = sets[p.Set - 1].Variant; break; }
+            }
+            return plans;
         }
 
         /// The room drawn with the tab's variant in its cells (where a cell has it).
@@ -70,11 +111,15 @@ namespace Arena
             var list = RoomDesigns.Variants(room, rdTier);
             if (rdVariant != 0 && !list.Exists(v => v[0] == rdVariant))
                 rdVariant = list.Count > 0 ? list[0][0] : 0;
+            int total = 0;
+            foreach (var v in list) total += v[1];
             foreach (var v in list)
             {
-                var k = new Rect(x, r.y, 26f, r.height);
+                var k = new Rect(x, r.y, 54f, r.height);
                 if (k.xMax > r.xMax - 30f) break;
-                if (DkToolKey(k, v[0].ToString(), rdVariant == v[0], 10, false, RdTierInk(rdTier)))
+                bool bad = RoomDesigns.VariantProblems(room, rdTier, v[0]).Count > 0;
+                string share = total > 0 ? Mathf.RoundToInt(100f * v[1] / total) + "%" : "-";
+                if (DkToolKey(k, (bad ? "!" : "") + v[0] + "  " + share, rdVariant == v[0], 8, false, bad ? CrtStyle.Danger : RdTierInk(rdTier)))
                     rdVariant = v[0];
                 x = k.xMax + 2f;
             }
@@ -82,6 +127,40 @@ namespace Arena
                 RdNewVariant(room);
             if (list.Count == 0)
                 Ui.Label(new Rect(x + 30f, r.y, r.xMax - x - 30f, r.height), "none: BASE", 8, CrtStyle.Muted, TextAnchor.MiddleLeft);
+        }
+
+        /// The room canvas's header on a tier tab: what it shows, then EDIT, + NEW and DUPLICATE.
+        void DrawRdVariantKeys(Rect canvas, RoomDesign room)
+        {
+            var keys = DkStack.Cells(new Rect(canvas.xMax - 286f, canvas.y + 6f, 280f, 22f), 3, 4f);
+            Ui.Label(new Rect(canvas.x + 8f, canvas.y + 6f, canvas.width - 300f, 22f), "TIER " + RdTierName(rdTier) + (rdVariant > 0 ? " · VARIANT " + rdVariant : " · BASE (no variant)"), 10, RdTierInk(rdTier), TextAnchor.MiddleLeft, true);
+            bool was = GUI.enabled;
+            GUI.enabled = was && rdVariant > 0;
+            if (DkTintKey(keys[0], "EDIT", RdTierInk(rdTier), false, 10) && rdVariant > 0)
+                CedOpenWhole(room.Shape, room, room.Sets ? rdSet : 0, rdTier, rdVariant);  // (contents only: RoomWholeUi.cs's tier mode)
+            GUI.enabled = was;
+            if (DkTintKey(keys[1], "+ NEW", RdTierInk(rdTier), false, 10))
+                RdNewVariant(room);
+            GUI.enabled = was && rdVariant > 0;
+            if (DkTintKey(keys[2], "DUPLICATE", RdTierInk(rdTier), false, 10) && rdVariant > 0)
+                RdDuplicateVariant(room);
+            GUI.enabled = was;
+        }
+
+        /// DUPLICATE: the shown variant copied as a new one of the same tier, opened on the whole-room canvas.
+        void RdDuplicateVariant(RoomDesign room)
+        {
+            int from = rdVariant, v = RoomDesigns.NewVariant(room, rdTier);
+            var changed = RoomDesigns.CopyVariant(room, rdTier, from, v);
+            if (changed.Count == 0)
+            {
+                rdNote = "Couldn't copy variant " + from + ": its cells are full of sets.";
+                return;
+            }
+            RdApplyCells(changed);
+            rdVariant = v;
+            CedOpenWhole(room.Shape, room, room.Sets ? rdSet : 0, rdTier, v);
+            cedNote = room.Name + ", tier " + RdTierName(rdTier) + " variant " + v + ": a copy of variant " + from + ".";
         }
 
         /// + : a new variant of the tab's tier, BASE's contents to start from, opened on the whole-room canvas.
@@ -103,14 +182,16 @@ namespace Arena
             cedNote = room.Name + ", tier " + RdTierName(rdTier) + " variant " + v + ": BASE's contents to start from. Change the chests, loot, enemies and traps; walls and pits stay BASE's.";
         }
 
-        /// The variant box under THIS ROOM: its weight (its share of the tier) and DELETE; how many variants each tier has.
+        /// The variant box under THIS ROOM: its weight (its share of the tier) and DELETE, which cells it's on (SPREAD gives it to the rest of
+        /// each slot's cells), and anything it puts in BASE's walls or pits.
         float DrawRdVariantBox(Rect col, float y, RoomDesign room)
         {
             if (rdTier == 0 || rdVariant == 0) return y;
             var list = RoomDesigns.Variants(room, rdTier);
             var me = list.Find(v => v[0] == rdVariant);
             if (me == null) return y;
-            var box = new Rect(col.x, y, col.width, 46f);
+            var problems = RoomDesigns.VariantProblems(room, rdTier, rdVariant);
+            var box = new Rect(col.x, y, col.width, problems.Count > 0 ? 84f : 68f);
             DkSub(box);
             var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
             int total = 0;
@@ -125,9 +206,27 @@ namespace Arena
             if (DkDangerKey(new Rect(inner.xMax - 70f, ry, 70f, 18f), "DELETE", false, 9))
             {
                 RdApplyCells(RoomDesigns.EditVariant(room, rdTier, rdVariant));
-                rdNote = "Tier " + RdTierName(rdTier) + " variant " + rdVariant + " deleted (SAVE keeps it gone).";
+                rdNote = "Tier " + RdTierName(rdTier) + " variant " + rdVariant + " deleted (UNDO brings it back; SAVE keeps it gone).";
                 rdVariant = 0;
+                return box.yMax + 6f;
             }
+            ry += 21f;
+            int have = RoomDesigns.VariantCover(room, rdTier, rdVariant, out int cells);
+            bool all = have >= cells;
+            Ui.Label(new Rect(inner.x, ry, inner.width - 76f, 18f), "on " + have + " of " + cells + " cells" + (all ? "" : room.Sets ? ": other sets roll BASE" : ": other pool cells roll BASE"),
+                8, all ? CrtStyle.Muted : CrtStyle.Gold, TextAnchor.MiddleLeft);
+            bool was = GUI.enabled;
+            GUI.enabled = was && !all;
+            if (DkTintKey(new Rect(inner.xMax - 70f, ry, 70f, 18f), "SPREAD", RdTierInk(rdTier), false, 9) && !all)
+            {
+                var spread = RoomDesigns.SpreadVariant(room, RoomDesigns.Shown(room, room.Sets ? rdSet : 0), rdTier, rdVariant);
+                RdApplyCells(spread);
+                int bad = RoomDesigns.VariantProblems(room, rdTier, rdVariant).Count;
+                rdNote = "Variant " + rdVariant + " spread to " + spread.Count + " more cells (each slot's contents as drawn)" + (bad > 0 ? ": " + bad + " land in walls or pits, see the ! line." : ".");
+            }
+            GUI.enabled = was;
+            if (problems.Count > 0)
+                Ui.Label(new Rect(inner.x, ry + 20f, inner.width, 14f), "! " + problems[0] + (problems.Count > 1 ? " (+" + (problems.Count - 1) + ")" : ""), 8, CrtStyle.Danger, TextAnchor.MiddleLeft);
             return box.yMax + 6f;
         }
 
@@ -148,6 +247,6 @@ namespace Arena
         }
 
         /// A room renamed: its variants on the cells follow it.
-        void RdRenamed(RoomDesign room, string from) => RdApplyCells(RoomDesigns.RenameVariants(room, from));
+        void RdRenamed(RoomDesign room, string from) => RdApplyCells(RoomDesigns.RenameVariants(room, from), false);
     }
 }

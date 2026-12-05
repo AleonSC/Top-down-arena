@@ -19,7 +19,9 @@ namespace Arena
         bool rdFromRoom;   // the CELLS tab was opened from this room's slot (EDIT CELL): AS NEW / NEW put the new cell in that slot
         string rdFromCell;
         string rdNote = "", rdSaved;
-        readonly List<string> rdUndo = new List<string>();
+        /// An undo step: the rooms, and the cells a tier variant edit changed (by name, as they were: variants live on the cells).
+        sealed class RdSnap { public string Rooms; public readonly Dictionary<string, CellLayout> Cells = new Dictionary<string, CellLayout>(); }
+        readonly List<RdSnap> rdUndo = new List<RdSnap>();
 
         static string RoomEditPath => Application.isEditor
             ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", RoomDesigns.FileName))
@@ -36,7 +38,7 @@ namespace Arena
 
         void RdPush()
         {
-            rdUndo.Add(RoomDesigns.Text());
+            rdUndo.Add(new RdSnap { Rooms = RoomDesigns.Text() });
             if (rdUndo.Count > 60)
                 rdUndo.RemoveAt(0);
         }
@@ -110,6 +112,22 @@ namespace Arena
             float d = Mathf.Max(3f, 18f * k);
             foreach (var s in t.SetTraps)
                 Ui.Fill(new Rect(r.x + s[1] * k - d / 2f, r.y + s[2] * k - d / 2f, d, d), CrtStyle.TrapRed.WithAlpha(0.8f));
+            float cw = Mathf.Max(5f, 40f * k), ch = Mathf.Max(4f, 28f * k);  // (chests and enemy spots: what a tier variant changes)
+            foreach (var c in t.Chests)
+            {
+                var b = new Rect(r.x + c[1] * k - cw / 2f, r.y + c[2] * k - ch / 2f, cw, ch);
+                Ui.Fill(b, CedChestInk(c[0]).WithAlpha(0.35f));
+                CrtKit.Frame(b, 1f, CedChestInk(c[0]));
+            }
+            float sd = Mathf.Max(5f, 30f * k);
+            foreach (var s in t.Spawns)
+            {
+                var b = new Rect(r.x + s.X * k - sd / 2f, r.y + s.Y * k - sd / 2f, sd, sd);
+                Ui.Dot(b, CedSpawnColor(s).WithAlpha(0.35f));
+                Ui.Dot(b, CedSpawnColor(s), true);
+                if (sd >= 12f && s.Count > 1)
+                    Ui.Label(b, s.Count.ToString(), 8, Color.white, TextAnchor.MiddleCenter, true);
+            }
         }
 
         static void RdShapeIcon(Rect r, PieceShape shape, Color c)
@@ -362,7 +380,7 @@ namespace Arena
             if (DkDangerKey(keys[2], "DELETE", false, 10) && cur != null)
             {
                 RdPush();
-                RdApplyCells(RoomDesigns.EditVariant(cur, 0, -1));  // (its tier variants go from its cells too)
+                RdApplyCells(RoomDesigns.EditVariant(cur, 0, -1), false);  // (its tier variants go from its cells too; UNDO puts them back)
                 RoomDesigns.All.RemoveAt(rdRoom);
                 rdNote = cur.Name + " deleted (UNDO brings it back; SAVE keeps it gone).";
                 rdRoom = -1;
@@ -398,37 +416,34 @@ namespace Arena
             var canvas = new Rect(col.x, bar.yMax + 32f, col.width, roomH);
             Ui.Fill(canvas, CrtStyle.Bg.WithAlpha(0.6f));
             CrtKit.Frame(canvas, 1f, rdTier == 0 ? CrtStyle.Ink.WithAlpha(0.2f) : RdTierInk(rdTier).WithAlpha(0.6f));
-            var whole = DkStack.Cells(new Rect(canvas.xMax - 214f, canvas.y + 6f, 208f, 22f), 2, 4f);
             if (rdTier == 0)
             {
+                var whole = DkStack.Cells(new Rect(canvas.xMax - 214f, canvas.y + 6f, 208f, 22f), 2, 4f);
                 if (DkTintKey(whole[0], "DRAW WHOLE", CrtStyle.Gold, false, 10))
                     CedOpenWhole(room.Shape, room, rdSet);  // (this set, or each slot's first cell, put together to draw on as one: RoomWholeUi.cs)
                 if (DkTintKey(whole[1], "NEW WHOLE", CrtStyle.Gold, false, 10))
                     CedOpenWhole(room.Shape, null, 0);
             }
             else
-            {
-                Ui.Label(new Rect(canvas.x + 8f, canvas.y + 6f, canvas.width - 230f, 22f), "TIER " + RdTierName(rdTier) + (rdVariant > 0 ? " · VARIANT " + rdVariant : " · BASE (no variant)"), 10, RdTierInk(rdTier), TextAnchor.MiddleLeft, true);
-                if (rdVariant > 0 && DkTintKey(whole[0], "EDIT VARIANT", RdTierInk(rdTier), false, 10))
-                    CedOpenWhole(room.Shape, room, room.Sets ? rdSet : 0, rdTier, rdVariant);  // (contents only: RoomWholeUi.cs's tier mode)
-                if (DkTintKey(whole[1], "+ VARIANT", RdTierInk(rdTier), false, 10))
-                    RdNewVariant(room);
-            }
-            int hit = RdDrawRoom(new Rect(canvas.x + 8f, canvas.y + 32f, canvas.width - 16f, canvas.height - 40f), room.Shape, RdTiered(room, RdPlans(room, rdSeed, rdSet)), rdSlot, 150f, true);
+                DrawRdVariantKeys(canvas, room);  // (EDIT / + NEW / DUPLICATE: RoomTiersUi.cs)
+            int hit = RdDrawRoom(new Rect(canvas.x + 8f, canvas.y + 32f, canvas.width - 16f, canvas.height - 40f), room.Shape, RdTiered(room, RdPlans(room, rdSeed, rdSet)), rdSlot, 260f, true);
             if (hit >= 0)
                 rdSlot = hit;
 
             float y = canvas.yMax + 8f;
             if (!room.Sets)
             {
-                CedSection(new Rect(col.x, y, col.width, 14f), "NEXT ROLLS", "what this room can come out as (as drawn)");
+                CedSection(new Rect(col.x, y, col.width, 14f), "NEXT ROLLS", rdTier == 0 ? "what this room can come out as (as drawn)" : "at tier " + RdTierName(rdTier) + ": a variant by weight");
                 y += 16f;
                 var strip = DkStack.Cells(new Rect(col.x, y, col.width, 70f), 6, 6f);
                 for (int i = 0; i < strip.Length; i++)
                 {
                     Ui.Fill(strip[i], CrtStyle.Bg.WithAlpha(0.6f));
-                    RdDrawRoom(new Rect(strip[i].x + 3f, strip[i].y + 3f, strip[i].width - 6f, strip[i].height - 6f), room.Shape, RdTiered(room, RdPlans(room, rdSeed + 1 + i, 0)), -1, 40f, false);
-                    CrtKit.Frame(strip[i], 1f, CrtStyle.Ink.WithAlpha(0.25f));
+                    var plans = RdRollTier(room, RdPlans(room, rdSeed + 1 + i, 0), rdSeed + 1 + i, out int v);
+                    RdDrawRoom(new Rect(strip[i].x + 3f, strip[i].y + 3f, strip[i].width - 6f, strip[i].height - 6f), room.Shape, plans, -1, 40f, false);
+                    CrtKit.Frame(strip[i], 1f, v > 0 && v == rdVariant ? RdTierInk(rdTier).WithAlpha(0.8f) : CrtStyle.Ink.WithAlpha(0.25f));
+                    if (rdTier > 0)
+                        Ui.Label(new Rect(strip[i].x + 3f, strip[i].y + 1f, strip[i].width - 6f, 12f), v > 0 ? "V" + v : "BASE", 8, RdTierInk(rdTier), TextAnchor.UpperLeft, true);
                 }
                 y += 76f;
             }
@@ -576,6 +591,7 @@ namespace Arena
                 if (nn != room.Name && nn.Trim().Length > 0 && !RoomDesigns.All.Exists(d => d != room && d.Name == nn))
                 {
                     string was = room.Name;
+                    RdPush();
                     room.Name = nn;
                     RdRenamed(room, was);  // (its tier variants on the cells follow it)
                 }
@@ -607,11 +623,7 @@ namespace Arena
             if (rdNote.Length > 0)
                 Ui.Label(new Rect(col.x, y, col.width, act1.y - y - 4f), rdNote, 9, CrtStyle.Head, TextAnchor.UpperLeft, false, true);
 
-            DrawCedActionBar(act1, rdUndo.Count > 0, () =>
-            {
-                RoomDesigns.Parse(rdUndo[rdUndo.Count - 1]);
-                rdUndo.RemoveAt(rdUndo.Count - 1);
-            }, false, null, "TEST", room != null, () => RdTest(room), "SAVE", RdDirty || rdCellsTouched, RdSaveAll, new List<CedItem>
+            DrawCedActionBar(act1, rdUndo.Count > 0, RdUndoStep, false, null, "TEST", room != null, () => RdTest(room), "SAVE", RdDirty || rdCellsTouched, RdSaveAll, new List<CedItem>
             {
                 Item("REVERT", () =>
                 {

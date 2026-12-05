@@ -21,6 +21,27 @@ namespace Arena
         bool cedWholeBack;              // BACK pressed once with unsaved changes
         int cedWholeTier, cedWholeVariant;  // a room's tier variant being drawn (Docs/RoomTiers.md: contents only), else 0
         string cedWholeBaseShape = "";  // ...and BASE's walls and pits, which it may not change
+        CellLayout cedWholeBase;        // ...BASE as a whole drawing (SHOW BASE draws its contents faint; its walls and pits are put back)
+        bool cedWholeGhost = true;      // SHOW BASE
+        int cedWholeFromTab = -1;       // the tab it was opened from (BACK goes there)
+
+        /// A tier variant is drawn: contents only, the walls and pits are BASE's.
+        bool CedShapeLocked => cedWholeOn && cedWholeTier > 0;
+
+        /// Tools a tier variant can't use (walls, pits, stamps).
+        bool CedToolLocked(CellTool t) => CedShapeLocked && (t == CellTool.Wall || t == CellTool.Pit || t == CellTool.Stamp);
+
+        /// A tier variant's walls, pits and shifting walls put back to BASE's if anything (a group move, a paste) changed them.
+        void CedKeepBaseShape()
+        {
+            if (!CedShapeLocked || cedWholeBase == null || cedWhole == null || CedShapeKey(cedWhole) == cedWholeBaseShape)
+                return;
+            var b = CellLayoutEdits.Clone(cedWholeBase);
+            cedWhole.Walls = b.Walls;
+            cedWhole.Pits = b.Pits;
+            cedWhole.Shifters = b.Shifters;
+            cedNote = "Walls and pits are BASE's on a tier variant: draw them on BASE (DRAW WHOLE on the ROOMS tab's BASE).";
+        }
         Rect cedShapeAt;
 
         /// The canvas frame: one cell (600 x 600) or the whole room's cell box.
@@ -85,6 +106,8 @@ namespace Arena
         /// `tier` (1-3), the room's variant `variant` of it, its contents to change (walls and pits stay BASE's: RoomTiersUi.cs).
         void CedOpenWhole(PieceShape shape, RoomDesign room, int set, int tier = 0, int variant = 0)
         {
+            if (!cedWholeOn)
+                cedWholeFromTab = cedTab;
             cedWholeTier = room != null ? tier : 0;
             cedWholeVariant = room != null && tier > 0 ? variant : 0;
             cedWholeShape = shape;
@@ -96,11 +119,18 @@ namespace Arena
                 var picks = RoomDesigns.Shown(room, room.Sets ? set : 0);
                 cedWhole = RoomWhole.Compose(shape, picks, RoomDesigns.ShownSets(room, picks, cedWholeTier, cedWholeVariant));
                 cedWholeBaseShape = CedShapeKey(cedWhole);
+                cedWholeBase = RoomWhole.Compose(shape, picks);
             }
             else
+            {
                 cedWhole = RoomWhole.Blank();
+                cedWholeBase = null;
+            }
+
             cedWhole.Name = cedWholeName;
             cedWholeOn = true;
+            if (CedToolLocked(cedTool))
+                cedTool = CellTool.Chest;  // (a tier variant: contents only)
             cedWholeSaved = CedWholeKey();
             cedWholeBack = false;
             cedShapePop = false;
@@ -166,6 +196,10 @@ namespace Arena
         void CedCloseWhole()
         {
             cedWholeOn = false;
+            if (cedWholeFromTab >= 0)
+                cedTab = cedWholeFromTab;  // (back where it was opened from: the ROOMS tab, or CELLS)
+            cedWholeFromTab = -1;
+            cedWholeBase = null;
             cedWholeTier = 0;
             cedWholeVariant = 0;
             cedWholeBack = false;
@@ -326,6 +360,11 @@ namespace Arena
         /// THIS ROOM, in place of THIS LAYOUT: the room's name.
         void DrawCedWholeBox(Rect box, CellLayout l)
         {
+            if (cedWholeTier > 0)
+            {
+                DrawCedWholeTierBox(box);
+                return;
+            }
             DkSub(box);
             var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
             int n = Expansion.PieceShapeCells(cedWholeShape);
@@ -334,6 +373,101 @@ namespace Arena
             var nameRow = new Rect(inner.x, inner.y + 16f, inner.width, 20f);
             Ui.Label(new Rect(nameRow.x, nameRow.y, 50f, 20f), "NAME", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
             cedWholeName = DkField(new Rect(nameRow.x + 52f, nameRow.y, nameRow.width - 52f, 20f), cedWholeName, 28, 11);
+        }
+
+        /// THIS ROOM on a tier variant: the room's name (renamed on the ROOMS tab), the tiers and their variants to switch to (your changes go
+        /// with you: SAVE TO ROOM or the ROOMS tab's SAVE writes them), + / DUPLICATE, the variant's WEIGHT and SHOW BASE.
+        void DrawCedWholeTierBox(Rect box)
+        {
+            DkSub(box);
+            var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
+            var room = RoomDesigns.All.Find(d => d.Name == cedWholeRoom && d.Shape == cedWholeShape);
+            CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS ROOM · " + (cedWholeRoom ?? "").ToUpperInvariant(), "contents only");
+            if (room == null)
+                return;
+            float ry = inner.y + 16f;
+            var tabs = DkStack.Cells(new Rect(inner.x, ry, inner.width, 20f), 4, 2f);
+            for (int t = 0; t <= RoomDesigns.Tiers; t++)
+            {
+                int n = t == 0 ? 0 : RoomDesigns.Variants(room, t).Count;
+                if (DkToolKey(tabs[t], RdTierName(t) + (n > 0 ? " ·" + n : ""), cedWholeTier == t, 9, false, RdTierInk(t)) && cedWholeTier != t)
+                {
+                    if (t == 0) { CedWholeSwitch(room, 0, 0); return; }
+                    var vs = RoomDesigns.Variants(room, t);
+                    if (vs.Count == 0) cedNote = "Tier " + RdTierName(t) + " has no variants yet: + below makes one (pick the tier on the ROOMS tab).";
+                    else { CedWholeSwitch(room, t, vs[0][0]); return; }
+                }
+            }
+            ry += 24f;
+            var list = RoomDesigns.Variants(room, cedWholeTier);
+            float x = inner.x;
+            foreach (var v in list)
+            {
+                var k = new Rect(x, ry, 24f, 20f);
+                if (k.xMax > inner.xMax - 120f) break;
+                bool bad = RoomDesigns.VariantProblems(room, cedWholeTier, v[0]).Count > 0;
+                if (DkToolKey(k, (bad ? "!" : "") + v[0], cedWholeVariant == v[0], 9, false, bad ? CrtStyle.Danger : RdTierInk(cedWholeTier)) && cedWholeVariant != v[0])
+                {
+                    CedWholeSwitch(room, cedWholeTier, v[0]);
+                    return;
+                }
+                x = k.xMax + 2f;
+            }
+            if (DkTintKey(new Rect(x, ry, 24f, 20f), "+", RdTierInk(cedWholeTier), false, 11) && CedWholeKeep())
+            {
+                rdTier = cedWholeTier;
+                RdNewVariant(room);
+                return;
+            }
+            if (DkTintKey(new Rect(inner.xMax - 90f, ry, 90f, 20f), "DUPLICATE", RdTierInk(cedWholeTier), false, 9) && CedWholeKeep())
+            {
+                rdTier = cedWholeTier;
+                rdVariant = cedWholeVariant;
+                RdDuplicateVariant(room);
+                return;
+            }
+            ry += 24f;
+            var me = list.Find(v => v[0] == cedWholeVariant);
+            if (me != null)
+            {
+                Ui.Label(new Rect(inner.x, ry, 50f, 20f), "WEIGHT", 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
+                int w = RdWeight(new Rect(inner.x + 52f, ry + 1f, 66f, 18f), me[1]);
+                if (w != me[1])
+                    RdApplyCells(RoomDesigns.EditVariant(room, cedWholeTier, cedWholeVariant, w));
+            }
+            if (DkToolKey(new Rect(inner.xMax - 90f, ry, 90f, 20f), "SHOW BASE", cedWholeGhost, 9, false, CrtStyle.Head))
+                cedWholeGhost = !cedWholeGhost;
+        }
+
+        /// The drawing kept in its room (not the files) before switching away; false (and why in the note) if it can't be.
+        bool CedWholeKeep()
+        {
+            if (!CedWholeDirty)
+                return true;
+            if (CedWholeCommitTier(out string why) != null)
+                return true;
+            cedNote = why;
+            return false;
+        }
+
+        /// To another tier variant of the room (tier 0: back to the ROOMS tab on BASE), keeping this one's changes in the room.
+        void CedWholeSwitch(RoomDesign room, int tier, int v)
+        {
+            if (!CedWholeKeep())
+                return;
+            bool kept = rdCellsTouched;
+            if (tier == 0)
+            {
+                CedCloseWhole();
+                rdTier = 0;
+                rdVariant = 0;
+                rdNote = kept ? "Your variant changes are kept: SAVE writes them." : "";
+                return;
+            }
+            rdTier = tier;
+            rdVariant = v;
+            CedOpenWhole(room.Shape, room, Mathf.Max(0, cedWholeSet), tier, v);
+            if (kept) cedNote += " (Your last variant's changes are kept: SAVE TO ROOM or SAVE writes them.)";
         }
 
         /// The action bar in whole mode: UNDO / REDO / MORE (REVERT, CLEAR, COPY CODE), then TEST / SAVE TO ROOM / BACK.

@@ -358,6 +358,100 @@ namespace Arena
             return r;
         }
 
+        /// The problems variant `v` of `tier` brings into the room's cells that BASE doesn't have (a chest, enemy or trap inside a wall or pit
+        /// drawn on BASE since), "cell: problem" each.
+        public static List<string> VariantProblems(RoomDesign d, int tier, int v)
+        {
+            var r = new List<string>();
+            foreach (string cell in CellsOf(d))
+            {
+                int at = CellLayouts.IndexOf(cell);
+                if (at < 0) continue;
+                var l = CellLayouts.All[at];
+                var sets = l.Sets ?? new CellSet[0];
+                int k = Array.FindIndex(sets, s => IsVariant(s, d.Name, tier, v));
+                if (k < 0) continue;
+                var had = new HashSet<string>();
+                foreach (var p in CellLayoutEdits.ProblemsAt(l)) had.Add(p.Text);
+                foreach (var p in CellLayoutEdits.ProblemsAt(CellSets.Apply(l, new CellLayouts.CellPlan { Layout = at, Set = k + 1 })))
+                    if (!had.Contains(p.Text)) { r.Add(cell + ": " + p.Text); had.Add(p.Text); }
+            }
+            return r;
+        }
+
+        /// How many of the room's cells hold variant `v` of `tier` (`have`) out of all the cells it can take.
+        public static int VariantCover(RoomDesign d, int tier, int v, out int total)
+        {
+            var cells = CellsOf(d);
+            total = cells.Count;
+            int have = 0;
+            foreach (string cell in cells)
+            {
+                int at = CellLayouts.IndexOf(cell);
+                if (at >= 0 && Array.Exists(CellLayouts.All[at].Sets ?? new CellSet[0], s => IsVariant(s, d.Name, tier, v))) have++;
+            }
+            return have;
+        }
+
+        /// Copies of the room's cells with variant `from` of `tier` copied as variant `to` (same contents and weight): DUPLICATE.
+        public static Dictionary<int, CellLayout> CopyVariant(RoomDesign d, int tier, int from, int to)
+        {
+            var r = new Dictionary<int, CellLayout>();
+            foreach (string cell in CellsOf(d))
+            {
+                int at = CellLayouts.IndexOf(cell);
+                if (at < 0) continue;
+                var sets = CellLayouts.All[at].Sets ?? new CellSet[0];
+                var src = Array.Find(sets, s => IsVariant(s, d.Name, tier, from));
+                if (src == null || sets.Length >= CellSets.MaxSets || Array.Exists(sets, s => IsVariant(s, d.Name, tier, to))) continue;
+                var copy = CellLayoutEdits.Clone(CellSets.Canonical(CellLayouts.All[at]));
+                var c = CellSets.Clone(src);
+                c.Variant = to;
+                var list = new List<CellSet>(copy.Sets ?? new CellSet[0]) { c };
+                copy.Sets = list.ToArray();
+                r[at] = copy;
+            }
+            return r;
+        }
+
+        /// The other cells that can fill each slot (a SLOTS pool's other cells, a SETS room's other sets) given variant `v` of `tier` where they
+        /// lack it: the shown cell's contents in that slot, as they lie in the room, turned into each cell's own frame. Copies by index in
+        /// `CellLayouts.All` (contents may land in a different cell's walls: `VariantProblems` finds those).
+        public static Dictionary<int, CellLayout> SpreadVariant(RoomDesign d, IList<RoomPick> shown, int tier, int v)
+        {
+            var r = new Dictionary<int, CellLayout>();
+            for (int i = 0; i < shown.Count; i++)
+            {
+                int src = CellLayouts.IndexOf(shown[i].Cell);
+                if (src < 0) continue;
+                var set = Array.Find(CellLayouts.All[src].Sets ?? new CellSet[0], s => IsVariant(s, d.Name, tier, v));
+                if (set == null) continue;
+                int r0 = shown[i].Rot == RoomPick.Any ? 0 : shown[i].Rot & 3;
+                var asLaid = r0 == 0 ? CellSets.AsLayout(set) : CellGen.Turn(CellSets.AsLayout(set), r0, CellLayouts.Cell, CellLayouts.Cell);
+                var others = new List<RoomPick>();
+                if (d.Sets) { foreach (var st in d.SetList) if (i < st.Cells.Count) others.Add(st.Cells[i]); }
+                else if (i < d.Slots.Count) others.AddRange(d.Slots[i]);
+                foreach (var p in others)
+                {
+                    int at = CellLayouts.IndexOf(p.Cell);
+                    if (at < 0 || at == src) continue;
+                    var cur = r.TryGetValue(at, out var had) ? had : CellLayouts.All[at];
+                    var sets = cur.Sets ?? new CellSet[0];
+                    if (sets.Length >= CellSets.MaxSets || Array.Exists(sets, s => IsVariant(s, d.Name, tier, v))) continue;
+                    int r1 = p.Rot == RoomPick.Any ? 0 : p.Rot & 3;
+                    var own = r1 == 0 ? asLaid : CellGen.Turn(asLaid, (4 - r1) & 3, CellLayouts.Cell, CellLayouts.Cell);
+                    var c = CellSets.Of(own, CellSets.TierTag(tier));
+                    c.Room = d.Name;
+                    c.Variant = v;
+                    c.Weight = set.Weight;
+                    var copy = had ?? CellLayoutEdits.Clone(CellSets.Canonical(cur));
+                    copy.Sets = new List<CellSet>(copy.Sets ?? new CellSet[0]) { c }.ToArray();
+                    r[at] = copy;
+                }
+            }
+            return r;
+        }
+
         /// Copies of the room's cells with its variants' room name changed (a room renamed), by index in `CellLayouts.All`.
         public static Dictionary<int, CellLayout> RenameVariants(RoomDesign d, string from)
         {

@@ -320,6 +320,8 @@ namespace Arena
                 l.SetTraps = CedRemove(l.SetTraps, st);
                 return true;
             }
+            if (CedShapeLocked)
+                return false;  // (a tier variant: walls and pits are BASE's)
             int fl = CedShow(CedLayer.Pits) ? CedFloorAt(l, x, y) : -1;
             if (fl >= 0)
             {
@@ -497,9 +499,15 @@ namespace Arena
             if (DkTintKey(help, "?", CrtStyle.Head, cedPop == CedPop.Help, 14))
                 cedPop = cedPop == CedPop.Help ? CedPop.None : CedPop.Help;
             var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 3 * 150f + 16f, 28f), 3, 8f);
+            int litTab = cedWholeOn && cedTab == 0 ? 1 : cedTab;  // (a whole room is drawn for the ROOMS tab: RoomWholeUi.cs)
             for (int i = 0; i < 3; i++)
-                if (DkChoice(tabs[i], CedTabNames[i], cedTab == i, CrtStyle.Gold) && cedTab != i)
+                if (DkChoice(tabs[i], CedTabNames[i], litTab == i, CrtStyle.Gold) && litTab != i)
                 {
+                    if (cedWholeOn && cedTab == 0)
+                    {
+                        if (CedWholeDirty) { cedNote = "Unsaved changes: SAVE TO ROOM or BACK first."; continue; }
+                        CedCloseWhole();
+                    }
                     cedTab = i;
                     if (i == 1)
                         CedApplyAll();  // (TEST on the ROOMS tab builds what the game would: your cell edits too)
@@ -606,6 +614,7 @@ namespace Arena
         /// note, actions). The panels are in CellEditorPanels.cs.
         void DrawCedCells(Rect body)
         {
+            CedKeepBaseShape();  // (a tier variant: walls and pits stay BASE's: RoomWholeUi.cs)
             var l = CedLayout();
             CedKeys(l);
             l = CedLayout();
@@ -640,7 +649,7 @@ namespace Arena
                 lay.height = -6f;
             else if (cedWholeOn)
             {
-                lay.height = 46f;  // (THIS ROOM: its name)
+                lay.height = cedWholeTier > 0 ? 96f : 46f;  // (THIS ROOM: its name; on a tier variant its tiers and variants)
                 DrawCedWholeBox(lay, l);  // (THIS ROOM: RoomWholeUi.cs)
             }
             else
@@ -773,6 +782,13 @@ namespace Arena
                 for (int i = 0; i < (l.Floors ?? new int[0][]).Length; i++)
                     if (FloorRows.RowOk(l.Floors[i]))
                         DrawShiftOnCanvas(Screen, FloorRows.Motion(l.Floors[i]), cedSelKind == CedThing.Floor && cedSelIdx == i, 1f, FloorRows.KindOf(l.Floors[i]));
+            if (CedShapeLocked && cedWholeGhost && cedWholeBase != null)  // (SHOW BASE: BASE's contents faint under the variant's)
+            {
+                var g = cedWholeBase;
+                if (showTraps) foreach (var t in g.SetTraps) CedDrawSetTrap(At, Spot, g, t, 0.28f);
+                if (showChests) foreach (var c in g.Chests) CedDrawChest(At, c, false, 0.28f);
+                if (showEnemies) foreach (var sp in g.Spawns) CedDrawSpawn(Spot, sp, false, 0.28f, new Rect(0f, 0f, W, H));
+            }
             if (showTraps)
                 for (int i = 0; i < l.SetTraps.Length; i++)
                     CedDrawSetTrap(At, Spot, l, l.SetTraps[i], i == cedSetMove ? 0.75f : 1f);
@@ -835,6 +851,7 @@ namespace Arena
             float lx = back.x, ly = back.y;
             int sx = CedSnapTo(lx, W), sy = CedSnapTo(ly, H), wx = CedWallSnapTo(lx, W), wy = CedWallSnapTo(ly, H);  // (spots, walls)
             bool select = cedTool == CellTool.Select;
+            bool hitWalls = showWalls && !CedShapeLocked, hitPits = showPits && !CedShapeLocked;  // (a tier variant: walls and pits are BASE's, left alone)
 
             if (CedSpeedMouse(l, lx, ly, over))  // (box picks, group moves, stamps: CellEditorSpeed.cs)
             {
@@ -844,14 +861,14 @@ namespace Arena
             else if (e.type == EventType.MouseDown && over && GUI.enabled)
             {
                 GUIUtility.keyboardControl = 0;  // (out of any number field: the keys work on the canvas again)
-                int corner = e.button == 0 && CedSelWall >= 0 && showWalls ? CedCornerAt(l.Walls[CedSelWall], lx, ly) : -1;
+                int corner = e.button == 0 && CedSelWall >= 0 && hitWalls ? CedCornerAt(l.Walls[CedSelWall], lx, ly) : -1;
                 int chAt = showChests ? CedChestAt(l, lx, ly) : -1, spAt = showEnemies ? CedSpawnAt(l, lx, ly) : -1;
-                int setAt = showTraps ? CedSetAt(l, lx, ly) : -1, pitAt = showPits ? CedPitAt(l, lx, ly) : -1, wallAt = showWalls ? CedWallAt(l, lx, ly) : -1;
-                int shAt = showWalls ? CedShiftAt(l, lx, ly) : -1, flAt = showPits ? CedFloorAt(l, lx, ly) : -1;
-                bool onHandle = e.button == 0 && showWalls && cedSelKind == CedThing.Shifter && cedSelIdx < l.Shifters.Length && l.Shifters[cedSelIdx][ShiftingWalls.SlideDir] != 0
+                int setAt = showTraps ? CedSetAt(l, lx, ly) : -1, pitAt = hitPits ? CedPitAt(l, lx, ly) : -1, wallAt = hitWalls ? CedWallAt(l, lx, ly) : -1;
+                int shAt = hitWalls ? CedShiftAt(l, lx, ly) : -1, flAt = hitPits ? CedFloorAt(l, lx, ly) : -1;
+                bool onHandle = e.button == 0 && hitWalls && cedSelKind == CedThing.Shifter && cedSelIdx < l.Shifters.Length && l.Shifters[cedSelIdx][ShiftingWalls.SlideDir] != 0
                     && new Vector2(ShiftHandle(l.Shifters[cedSelIdx]).X - lx, ShiftHandle(l.Shifters[cedSelIdx]).Y - ly).magnitude < 12f;
                 int[] selFloor = cedSelKind == CedThing.Floor && cedSelIdx < (l.Floors ?? new int[0][]).Length ? FloorRows.Motion(l.Floors[cedSelIdx]) : null;
-                bool onFloorHandle = e.button == 0 && showPits && selFloor != null && selFloor[ShiftingWalls.SlideDir] != 0
+                bool onFloorHandle = e.button == 0 && hitPits && selFloor != null && selFloor[ShiftingWalls.SlideDir] != 0
                     && new Vector2(ShiftHandle(selFloor).X - lx, ShiftHandle(selFloor).Y - ly).magnitude < 12f;
                 if (onHandle || onFloorHandle)
                 {
@@ -966,7 +983,7 @@ namespace Arena
                     CedPush();
                     CedAddThing(l, CedThing.SetTrap, new[] { (int)TrapKind.Turret, sx, sy, 0, 0, 0 });
                 }
-                else if (e.button == 0 && cedTool == CellTool.Wall)
+                else if (e.button == 0 && cedTool == CellTool.Wall && !CedShapeLocked)
                 {
                     CedSelect(CedThing.None, -1);
                     cedDragging = true;
