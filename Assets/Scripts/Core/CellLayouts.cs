@@ -193,6 +193,14 @@ namespace Arena
                 Spawns = new[] { SBasic(575, 225, 3), SBasic(575, 375, 3), SBasic(375, 575, 3), SBasic(225, 575, 3), SBasic(25, 375, 3), SBasic(25, 225, 3), SBasic(225, 25, 3), SBasic(375, 25, 3) },
                 Chests = new[] { Ch(ChestKind.Generic, 50, 450) },
                 Made = true },
+            new CellLayout { Name = "Domino 1 A 2",
+                Walls = new[] { W(100, 100, 100, 100), W(400, 100, 100, 100), W(100, 400, 100, 100), W(400, 400, 100, 100), W(500, 400, 100, 25), W(500, 175, 100, 25), W(500, 200, 25, 50), W(500, 350, 25, 50) },
+                Made = true,
+                Seams = 8 },
+            new CellLayout { Name = "Domino 1 B 2",
+                Walls = new[] { W(100, 100, 100, 100), W(400, 100, 100, 100), W(100, 400, 100, 100), W(400, 400, 100, 100), W(0, 400, 100, 25), W(0, 175, 100, 25), W(75, 350, 25, 50), W(75, 200, 25, 50) },
+                Made = true,
+                Seams = 4 },
         };
 
         // The room-like layouts (doorways) and the junction ones, by name: a piece's dead ends, corridors, corners and junctions take
