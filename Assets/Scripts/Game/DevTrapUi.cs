@@ -20,6 +20,7 @@ namespace Arena
                 if (DkChoice(row[i + 1], DevTrapNames[i], devTrapKind == i, CrtStyle.Gold))
                 {
                     devTrapKind = i;
+                    devCellOn = false;    // (one click tool at a time: DevCellUi.cs)
                     devMenuOpen = false;  // out of the way, so you can click the arena
                 }
             var sz = DkStack.Cells(col.Next(26f), 4, 4f);

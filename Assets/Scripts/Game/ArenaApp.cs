@@ -483,6 +483,7 @@ namespace Arena
             if (Input.GetKeyDown(KeyCode.N) && GUIUtility.keyboardControl == 0 && session.Screen == AppScreen.Game && !(game.RetryReady && game.State == MatchState.GameOver))
                 SetNameLabels(!nameLabels);  // name labels over you and every enemy (EnemyTagLook.cs)
             TickDevTrapClicks();  // click to place a Dev Kit trap (DevTrapUi.cs)
+            TickDevCellClicks();  // click to cut a cell off the map (DevCellUi.cs)
             if (Input.GetKeyDown(KeyCode.F2) && session.Screen != AppScreen.Game)
                 OpenLogFolder();  // outside a run F2 opens the folder holding Player.log
             SnapshotKeys();  // F6 / F7: take / load a run snapshot (SnapshotUi.cs)
@@ -742,7 +743,7 @@ namespace Arena
             {
                 Move = ViewMove(KeysMove()).Normalized(),  // (keys move you on the screen: turned back with the camera, CameraRotate.cs; first person: where you look, FirstPerson.cs)
                 AimAt = MouseArena(),
-                Fire = Keybinds.Held(KeyAction.Fire) && !fireBlocked && !DevTrapPlacing,
+                Fire = Keybinds.Held(KeyAction.Fire) && !fireBlocked && !DevTrapPlacing && !DevCellPicking,
                 Ability = wantAbility[0] || Keybinds.Held(KeyAction.Ability1),
                 AbilityQ = wantAbility[1] || Keybinds.Held(KeyAction.Ability2),
                 AbilityE = wantAbility[2] || Keybinds.Held(KeyAction.Ability3),

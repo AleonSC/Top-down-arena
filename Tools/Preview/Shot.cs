@@ -1048,6 +1048,11 @@ static partial class Shot {
       typeof(ArenaApp).GetField("cedWarpOpen", f2).SetValue(app, true);
       typeof(ArenaApp).GetField("cedWarpFind", f2).SetValue(app, Environment.GetEnvironmentVariable("CEDWARP"));
     }
+    if (Environment.GetEnvironmentVariable("DEVCELL") != null) {  // DEVCELL=x,y (with EXPANDMAP): Dev Kit DELETE CELL on, the mouse at that screen point (DevCellUi.cs)
+      var dc = Environment.GetEnvironmentVariable("DEVCELL").Split(',');
+      typeof(ArenaApp).GetField("devCellOn", f2).SetValue(app, true);
+      Input.mousePosition = new Vector3(float.Parse(dc[0], System.Globalization.CultureInfo.InvariantCulture), UnityEngine.Screen.height - float.Parse(dc[1], System.Globalization.CultureInfo.InvariantCulture), 0f);
+    }
     if (Environment.GetEnvironmentVariable("EXPANDMAP") != null || Environment.GetEnvironmentVariable("SURVIVAL") != null || Environment.GetEnvironmentVariable("CELLEDMODE") != null) {  // the rooms' following camera (CameraZoom.cs), at the ZOOM if any
       float z = (float)typeof(ArenaApp).GetField("camZoom", f2).GetValue(app);
       typeof(ArenaApp).GetField("camFollow", f2).SetValue(app, true);

@@ -276,6 +276,7 @@ namespace Arena
             // WORLD: Dev Kit traps (DevTrapUi.cs) and the view.
             DockHead(col.Next(18f), "WORLD", "click the arena · right click removes");
             DrawDevTrapControls(ref col);
+            DrawDevCellControls(ref col);  // DELETE CELL (DevCellUi.cs)
             bool m3 = DkSwitch(col.Next(24f), Model3D, "3D Engineer (prototype)");  // Engineer3D.cs
             if (m3 != Model3D)
                 Model3D = m3;
