@@ -1248,6 +1248,8 @@ static partial class Shot {
       if (gridEnv != null) {
         eg.RoomsUp = true; eg.LayoutAge = 5f; if (!eg.Expanded.Exists(Expansion.IsGridCore)) { eg.Expanded.AddRange(Expansion.GridCore()); eg.Openings.AddRange(Expansion.GridCoreCuts()); }  // (the core a Grid run starts with, once)
         if (Environment.GetEnvironmentVariable("GRIDMINI") != null && Expansion.GridMinisWaiting(eg.Expanded) == 0) { var gmr = Expansion.GridMiniFor(3, 0, eg.Expanded, eg.Nodes); if (gmr.HasValue) { var gq = gmr.Value; gq.Mini = (byte)eg.MiniBossNow(); eg.Expanded.Add(gq); } }  // GRIDMINI=1: a mini-boss room waiting on the lattice (GridPieces.cs)
+        if (Environment.GetEnvironmentVariable("GRIDNODES") != null)  // GRIDNODES=1: a shrine room and a relic room waiting on the lattice (Docs/NodeRooms.md)
+          foreach (var gk in new[] { NodeKind.Shrine, NodeKind.Relic }) if (Expansion.NodeRoomsWaiting(eg.Expanded, eg.Nodes, gk) == 0) { var gnr = Expansion.GridNodeRoomFor(3, 0, gk, eg.Expanded, eg.Nodes, out MapNode gnd); if (gnr.HasValue) { if (gk == NodeKind.Relic) gnd.Rule = (byte)((int)Relics.NextOfFaction(0, eg.Nodes) + 1); eg.Expanded.Add(gnr.Value); eg.Nodes.Add(gnd); } }
         string gow = Environment.GetEnvironmentVariable("ONEWAY");  // ONEWAY=<shape>: a One-way piece built first, at the spot with the most one-way doors (OneWayDoors.cs)
         if (gow != null) {
           var owShape = (PieceShape)Enum.Parse(typeof(PieceShape), gow, true); System.Collections.Generic.List<ExpansionRoom> owBest = null; int owMost = 0;

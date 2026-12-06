@@ -79,6 +79,25 @@ namespace Arena
             return (RelicId)(n + i);
         }
 
+        /// The relic a faction's next node room holds (Docs/NodeRooms.md): its first relic no node holds yet, else its relics in turn.
+        public static RelicId NextOfFaction(int faction, IList<MapNode> nodes)
+        {
+            int count = PerFaction[faction % PerFaction.Length];
+            for (int i = 0; i < count; i++)
+            {
+                var r = OfFaction(faction, i);
+                bool held = false;
+                foreach (var n in nodes)
+                    held |= n.Kind == NodeKind.Relic && n.Rule == (int)r + 1;
+                if (!held)
+                    return r;
+            }
+            int all = 0;
+            foreach (var n in nodes)
+                all += n.Kind == NodeKind.Relic ? 1 : 0;
+            return OfFaction(faction, all % count);
+        }
+
         public static string Name(RelicId r) => r == RelicId.WallBounce ? "Wall Bounce" : r == RelicId.Backup ? "Backup" : r == RelicId.HallwayRunner ? "Hallway Runner" : r == RelicId.Thorns ? "Thorns" : IsFaction(r) ? FactionNames[(int)r - Classic] : "";
 
         public static string Desc(RelicId r) => r == RelicId.WallBounce ? "Your shots bounce off walls and pillars once, keeping 70% of their damage."
@@ -117,7 +136,7 @@ namespace Arena
         public static RelicId ForNode(MapNode n)
         {
             if (n.Rule > 0 && n.Rule <= Count)
-                return (RelicId)(n.Rule - 1);  // a faction relic node: PlaceRelicNodes set it
+                return (RelicId)(n.Rule - 1);  // a faction relic node: PlaceNodeRoom set it (ExpansionGame.cs)
             uint h = (uint)(n.X * 73856093 ^ n.Y * 19349663);
             int k = (int)(h % (uint)(Classic + 1));
             return k < Classic ? (RelicId)k : RelicId.Thorns;
@@ -192,29 +211,6 @@ namespace Arena
                 DoLog("player " + taker.Id + " took a relic: " + Relics.Name(r) + (old != RelicId.None ? " (left " + Relics.Name(old) + ")" : ""));
                 BroadcastExpansion();
             }
-        }
-
-        /// Host, from PlaceFloatingRooms each boss cycle: the 1-3 relic nodes of that cycle's boss faction (Game.BossCycle order), each holding one of its
-        /// relics. They are guaranteed: the waiting-nodes cap doesn't apply. Returns whether any was placed.
-        bool PlaceRelicNodes(int cycle)
-        {
-            int faction = cycle % BossCycle.Length;
-            bool added = false;
-            for (int i = 0; i < Relics.PerFaction[faction]; i++)
-            {
-                // (guaranteed: if the outer tier has no room left, try nearer tiers, then each side of the hub)
-                MapNode? nd = null;
-                for (int attempt = 0; attempt < 7 && !nd.HasValue; attempt++)
-                    nd = Expansion.GridNodeFor(expandSeed, cycle, Expanded, Nodes, NodeKind.Relic, attempt < 3 ? -1 : attempt - 3, attempt < 3 ? Expansion.CycleTier(NodeKind.Relic, cycle) - attempt : 0);
-                if (!nd.HasValue)
-                    continue;
-                var n = nd.Value;
-                n.Rule = (byte)((int)Relics.OfFaction(faction, i) + 1);
-                Nodes.Add(n);
-                added = true;
-                DoLog("a relic node appears at " + n.X + "," + n.Y + ": " + Relics.Name(Relics.OfFaction(faction, i)));
-            }
-            return added;
         }
 
         /// Host, as a player would go down (DownIfDead): Backup gets them straight back up once, then the relic is gone.

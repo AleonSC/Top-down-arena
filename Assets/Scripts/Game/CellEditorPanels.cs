@@ -61,7 +61,7 @@ namespace Arena
         static CedTile Tile(CellTool t, string n, KeyCode k, Color c) => new CedTile { Tool = t, Name = n, Key = k, Ink = c };
         static readonly CedTile[] CedBuildTiles = { Tile(CellTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold), Tile(CellTool.Pit, "PIT", KeyCode.Alpha2, CrtStyle.Neutral),
             Tile(CellTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral),
-            Tile(CellTool.Stamp, "STAMP", KeyCode.B, CrtStyle.Neutral) };
+            Tile(CellTool.Stamp, "STAMP", KeyCode.B, CrtStyle.Neutral), Tile(CellTool.Node, "NODE", KeyCode.N, CrtStyle.Good) };
         static readonly CedTile[] CedSetTiles = { Tile(CellTool.Spikes, "SPIKES", KeyCode.Q, CrtStyle.TrapRed), Tile(CellTool.Slow, "SLOW", KeyCode.W, CrtStyle.TrapViolet),
             Tile(CellTool.Trapdoor, "TRAPDOOR", KeyCode.G, CrtStyle.Ink), Tile(CellTool.Turret, "TURRET", KeyCode.E, CrtStyle.TrapRed), Tile(CellTool.Laser, "LASER", KeyCode.R, CrtStyle.TrapRed),
             Tile(CellTool.Odds, "TRAP ODDS", KeyCode.U, CrtStyle.Warn), Tile(CellTool.Chest, "CHEST", KeyCode.T, CrtStyle.Gold), Tile(CellTool.Enemy, "ENEMY", KeyCode.Y, CrtStyle.Head) };
@@ -452,6 +452,8 @@ namespace Arena
                     Ui.Fill(B(-8f, 2f, 16f, 5f), CrtStyle.Ink.WithAlpha(0.55f)); CrtKit.Frame(B(-10f, -8f, 20f, 17f), 1f, CrtStyle.Head); break;
                 case CellTool.Select:
                     CrtKit.Dashed(B(-8f, -6f, 16f, 12f), 1f, c); Ui.Fill(B(4f, 2f, 5f, 5f), c); break;
+                case CellTool.Node:  // a ring with a plus (the shrine or relic's spot)
+                    Ui.Dot(B(-8f, -8f, 16f, 16f), CrtStyle.Good, true); Ui.Fill(B(-4f, -1f, 8f, 2f), CrtStyle.Good); Ui.Fill(B(-1f, -4f, 2f, 8f), CrtStyle.Good); break;
                 case CellTool.Spikes:
                     Ui.Fill(B(-8f, -6f, 16f, 12f), CrtStyle.TrapRed.WithAlpha(0.2f)); CrtKit.Frame(B(-8f, -6f, 16f, 12f), 1f, CrtStyle.TrapRed);
                     for (int i = 0; i < 3; i++) Ui.Dot(B(-6f + i * 5f, -1.5f, 3f, 3f), CrtStyle.TrapRed); break;
@@ -606,6 +608,7 @@ namespace Arena
             switch (t)
             {
                 case CellTool.Pit: return "Drag out a pit over whole floor squares. Shift draws one over a pit.";
+                case CellTool.Node: return "Click to set the NODE spot: where a node room's shrine or relic stands (one per cell, keep clear floor round it). Tag the room NODE ROOM on the ROOMS tab.";
                 case CellTool.Select: return "Click anything to select it, drag to move it. Nothing is placed.";
                 case CellTool.Spikes: return "Drag out a spike plate; click one to switch its beat A / B.";
                 case CellTool.Slow: return "Drag out a slow field over whole floor squares.";

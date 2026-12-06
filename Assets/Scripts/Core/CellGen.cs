@@ -101,6 +101,7 @@ namespace Arena
             m.Pits = all(l.Pits, t => t.Length == 3 ? pt(t) : box(t, 0));
             m.Chests = all(l.Chests, t => { var r = (int[])t.Clone(); var q = f(t[1], t[2]); r[1] = q[0]; r[2] = q[1]; return r; });
             m.Spawns = Array.ConvertAll(l.Spawns ?? new SetSpawn[0], s => { var q = f(s.X, s.Y); return s.At(q[0], q[1]); });
+            m.Node = l.Node == null ? null : f(l.Node[0], l.Node[1]);  // (the NODE spot moves with it)
             m.Shifters = all(l.Shifters, t => ShiftingWalls.MapRow(box(t, 0), f, flip));
             m.Floors = all(l.Floors, t => FloorRows.MapRow(box(t, FloorRows.At), f, flip));  // (the box by its corners; its slide, spin and stops by the map's turn)
             m.SetTraps = all(l.SetTraps, t =>
@@ -144,6 +145,8 @@ namespace Arena
             m.Walls = cat(a.Walls, b.Walls);
             m.Pits = cat(a.Pits, b.Pits); m.SetTraps = cat(a.SetTraps, b.SetTraps); m.Chests = cat(a.Chests, b.Chests); m.Shifters = cat(a.Shifters, b.Shifters); m.Floors = cat(a.Floors, b.Floors);
             var s = new List<SetSpawn>(a.Spawns ?? new SetSpawn[0]); s.AddRange(b.Spawns ?? new SetSpawn[0]); m.Spawns = s.ToArray();
+            if (m.Node == null && b.Node != null)
+                m.Node = (int[])b.Node.Clone();  // (one NODE spot: a's, else b's)
             return m;
         }
 

@@ -59,6 +59,8 @@ namespace Arena
         public int[][] Shifters = new int[0][];
         /// Moving floors over the pits (Docs/MovingFloors.md): each its kind, then a shifting wall's row (`FloorRows`); built by `FloorRows.AddCell`.
         public int[][] Floors = new int[0][];
+        /// The NODE spot (Docs/NodeRooms.md, owner Dec 6): x, y where a node room's shrine or relic stands; null: none (the cell's middle).
+        public int[] Node;
     }
 
     /// One set enemy spawn (`CellLayout.Spawns`): `Count` of `Type`, asleep round cell-local (X, Y). A faction spawn (`Basic` set) has no
@@ -311,6 +313,7 @@ namespace Arena
             public int[][] Floors = new int[0][];    // (moving floors: `FloorRows.Turned`)
             public SetSpawn[] Spawns;
             public int[][] Chests;  // (each kind + 1, x, y)
+            public int[] Node;      // (the NODE spot, or null)
         }
 
         static readonly Dictionary<long, Turned> turnedCache = new Dictionary<long, Turned>();
@@ -368,6 +371,8 @@ namespace Arena
                     t.Chests[i][1] = at[0];
                     t.Chests[i][2] = at[1];
                 }
+                if (l.Node != null)
+                    t.Node = TurnPoint(l.Node, k);
                 for (int i = 0; i < l.Spawns.Length; i++)
                 {
                     var at = TurnPoint(new[] { l.Spawns[i].X, l.Spawns[i].Y }, k);
@@ -393,6 +398,7 @@ namespace Arena
                 Spawns = Array.ConvertAll(l.Spawns ?? new SetSpawn[0], s => s.At(Cell - s.X, s.Y)),
                 Shifters = all(l.Shifters, s => ShiftingWalls.Mirrored(s, Cell)),
                 Floors = all(l.Floors, s => FloorRows.Mirrored(s, Cell)),
+                Node = l.Node == null ? null : pt(l.Node),
             };
             m.SetTraps = all(l.SetTraps, t =>
             {
@@ -504,7 +510,10 @@ namespace Arena
                     tier = Math.Max(tier, rooms[gi].Tier);
                     setBits |= rooms[gi].Sets;
                 }
-                var made = Designed(rooms, group) ? RoomDesigns.Roll(list, tier, setBits) : null;  // (one of your LIVE rooms of its shape, its contents by tier: RoomDesigns.cs)
+                bool node = false;
+                foreach (int gi in group)
+                    node |= rooms[gi].Kind == RoomKind.Node;  // (a node room rolls only your node rooms: Docs/NodeRooms.md)
+                var made = Designed(rooms, group) ? RoomDesigns.Roll(list, tier, setBits, node) : null;  // (one of your LIVE rooms of its shape, its contents by tier: RoomDesigns.cs)
                 foreach (var c in list)
                 {
                     if (made != null)
@@ -513,7 +522,7 @@ namespace Arena
                             plans[Key(c[0], c[1])] = mp;
                         continue;
                     }
-                    if (!OldRoll)
+                    if (!OldRoll || node)
                         continue;  // (no room of yours for this shape: bare floor inside its walls)
                     var plan = PickSets(PlanOf(cells, c[0], c[1]), tier, setBits, c[0], c[1]);
                     if (plan.Layout < 0)
@@ -704,6 +713,21 @@ namespace Arena
                         to.Add(BoxToWorld(o, p));
             }
             AddBridges(to, r, plans, t => t.Pits);
+        }
+
+        /// The NODE spot of the cell holding this point (`CellLayout.Node`, turned), in the world; false if its cell has no plan or no spot.
+        public static bool NodeSpot(V2 p, Dictionary<long, CellPlan> plans, out V2 at)
+        {
+            at = p;
+            CellOf(p.X, p.Y, out int cx, out int cy);
+            if (plans == null || !plans.TryGetValue(Key(cx, cy), out var plan))
+                return false;
+            var n = TurnedOf(plan).Node;
+            if (n == null)
+                return false;
+            var o = new V2(Expansion.GridX0 + cx * Expansion.GridCell, Expansion.GridY0 + cy * Expansion.GridCell);
+            at = ToWorld(o, n[0], n[1]);
+            return true;
         }
 
         /// Is this point exactly where its cell's layout sets a chest (`CellLayout.Chests`, turned)?

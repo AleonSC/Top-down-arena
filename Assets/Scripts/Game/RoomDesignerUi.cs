@@ -587,7 +587,8 @@ namespace Arena
                 }
 
                 // THIS ROOM
-                var box = new Rect(col.x, y, col.width, 102f);
+                bool one = room.Shape == PieceShape.Mono;  // (a one-cell room can be a node room: Docs/NodeRooms.md)
+                var box = new Rect(col.x, y, col.width, one ? 123f : 102f);
                 DkSub(box);
                 var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
                 CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS ROOM", room.Live ? "rolls" : "never rolls");
@@ -622,6 +623,18 @@ namespace Arena
                     room.Live = live == 1;
                     if (room.Live && RoomDesigns.Problems(room).Count > 0)
                         rdNote = "LIVE, but it won't roll until " + RoomDesigns.Problems(room)[0] + " is fixed.";
+                }
+                if (one)
+                {
+                    ry += 21f;
+                    int job = CedPairRow(new Rect(inner.x, ry, inner.width, 18f), "JOB", "PIECE", "NODE ROOM", room.Node ? 1 : 0, CrtStyle.Good);
+                    if ((job == 1) != room.Node)
+                    {
+                        RdPush();
+                        room.Node = job == 1;
+                        if (room.Node)
+                            rdNote = "A node room: the game places it for each shrine and relic, never for a piece. Set its cell's NODE spot in the Cell Editor.";
+                    }
                 }
                 y = DrawRdVariantBox(col, box.yMax + 6f, room);
             }

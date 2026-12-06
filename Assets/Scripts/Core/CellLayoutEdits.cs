@@ -84,6 +84,7 @@ namespace Arena
             Shifters = CopyOf(l.Shifters ?? new int[0][]),
             Floors = CopyOf(l.Floors ?? new int[0][]),
             Seams = l.Seams,
+            Node = l.Node == null ? null : (int[])l.Node.Clone(),
         };
 
         static int[][] CopyOf(int[][] a)
@@ -275,6 +276,8 @@ namespace Arena
                     Add("a set chest is in a wall, a pit or the cell's edge", c[1], c[2], 28);
                     break;
                 }
+            if (l.Node != null && (Hit(l.Node[0], l.Node[1], 40) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, l.Node[0], l.Node[1], 40)) || l.Node[0] < 50 || l.Node[1] < 50 || l.Node[0] > 550 || l.Node[1] > 550))
+                Add("the NODE spot is in a wall, a pit or the cell's edge (a shrine or relic needs clear floor round it)", l.Node[0], l.Node[1], 44);
             foreach (var s in l.Spawns)
                 if (Hit(s.X, s.Y, 20) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, s.X, s.Y, 20)))
                 {
@@ -314,12 +317,12 @@ namespace Arena
 
         /// One layout as a line: name, walls (`x,y,w,h;...`), then three empty fields (the retired sleeper, trap and loot slots: an old line's
         /// are read past), tab separated; then, as far as any is set,
-        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), an empty field (the retired middle chest: read past), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`), moving floors (`CellLayout.Floors`) and content sets (`CellLayout.Sets`: `JoinSets`).
+        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), an empty field (the retired middle chest: read past), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`), moving floors (`CellLayout.Floors`), content sets (`CellLayout.Sets`: `JoinSets`) and the NODE spot (`CellLayout.Node`: x,y).
         public static string Line(CellLayout l)
         {
             l = CellSets.Canonical(l);
             string s = l.Name + "\t" + Join(l.Walls) + "\t\t\t";
-            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]) };
+            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]), l.Node != null ? l.Node[0] + "," + l.Node[1] : "" };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
                 last--;
@@ -370,6 +373,7 @@ namespace Arena
             Shifters = f.Length > at + 13 ? SplitShifters(f[at + 13]) : new int[0][],
             Floors = f.Length > at + 14 ? SplitFloors(f[at + 14]) : new int[0][],
             Sets = f.Length > at + 15 ? SplitSets(f[at + 15]) : new CellSet[0],
+            Node = f.Length > at + 16 && f[at + 16].Length > 0 ? Split(f[at + 16], 2)[0] : null,
         };
 
         /// Moving floor rows (a kind, then a shifting wall's row: `FloorRows`) from `a,b,...;...`.

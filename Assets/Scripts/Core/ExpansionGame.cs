@@ -280,26 +280,32 @@ namespace Arena
             }
             floatCycle = cycle;
             // (no floating rooms any more, owner Nov 18: shop, Black Market and Gatekeeper rooms come from room cards and mystery doors only; old saves keep theirs)
-            // (owner Nov 20: the health shrine is the only node; chests roll in the rooms players build instead, RoomChests.cs. The first cycle rings the hub with
-            // ShrineRing shrines, one per side in turn; each later cycle adds one)
-            int count = cycle == 0 ? Shrines.Ring : 1;
-            for (int i = 0; i < count; i++)
-            {
-                if (Expansion.UnclaimedCount(Expanded, Nodes) >= Expansion.MaxNodesWaiting)
-                    break;
-                var nd = Expansion.GridNodeFor(expandSeed, cycle, Expanded, Nodes, NodeKind.Shrine, cycle == 0 ? i : -1, cycle == 0 ? Expansion.RingTier(i) : Expansion.CycleTier(NodeKind.Chest, cycle));
-                if (!nd.HasValue)
-                    continue;
-                Nodes.Add(nd.Value);
-                added = true;
-                DoLog("a health shrine node appears at " + nd.Value.X + "," + nd.Value.Y);
-            }
-            added |= PlaceRelicNodes(cycle);  // Relics.cs: this cycle's boss faction's relics
+            // (owner Dec 6, Docs/NodeRooms.md: a cycle's shrine and relic each wait in a node room, one cell out from the map, and at most one of each waits:
+            // a cycle whose last one still waits gets no new one of that kind. With none of your node rooms LIVE yet, the room is bare and its node stands in the middle)
+            added |= PlaceNodeRoom(cycle, NodeKind.Shrine);
+            added |= PlaceNodeRoom(cycle, NodeKind.Relic);  // (Relics.cs: one of this cycle's boss faction's relics)
             if (added)
             {
                 expWorld = null;
                 BroadcastExpansion();
             }
+        }
+
+        /// Host, from PlaceFloatingRooms: a node room holding a node of this kind (a health shrine, or a relic of this cycle's boss faction), if
+        /// none of that kind waits yet. True if one was placed.
+        bool PlaceNodeRoom(int cycle, NodeKind kind)
+        {
+            if (Expansion.NodeRoomsWaiting(Expanded, Nodes, kind) > 0)
+                return false;
+            var r = Expansion.GridNodeRoomFor(expandSeed, cycle, kind, Expanded, Nodes, out MapNode nd);
+            if (!r.HasValue)
+                return false;
+            if (kind == NodeKind.Relic)
+                nd.Rule = (byte)((int)Relics.NextOfFaction(cycle % BossCycle.Length, Nodes) + 1);
+            Expanded.Add(r.Value);
+            Nodes.Add(nd);
+            DoLog("a " + (kind == NodeKind.Relic ? "relic (" + Relics.Name((RelicId)(nd.Rule - 1)) + ")" : "health shrine") + " node room waits at " + r.Value.X + "," + r.Value.Y);
+            return true;
         }
 
         // --- Surprise rooms (Docs/SurpriseRooms.md) --------------------------------------------------------------
@@ -861,6 +867,8 @@ namespace Arena
         /// Host -> all: the rooms built, whether a round is open, its proposals and the votes so far.
         void BroadcastExpansion()
         {
+            if (IsHost && Expansion.OpenNodeRooms(Expanded))  // a node room a piece reached opens for good (GridPieces.cs, Docs/NodeRooms.md)
+                expWorld = null;
             FogNewRooms();  // rooms added since the last list go out unseen (RoomFog.cs)
             var w = Proto.Begin(Msg.ExpandState);
             WriteRooms(w, Expanded);

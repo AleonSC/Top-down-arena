@@ -30,6 +30,9 @@ namespace Arena
         public string Name = "";
         public PieceShape Shape;
         public bool Sets, Turns, Live;
+        /// A node room (Docs/NodeRooms.md, owner Dec 6): a one-cell room rolled only for the node rooms the game places (a shrine's or a
+        /// relic's), never for a piece; the node stands on its cell's NODE spot (`CellLayout.Node`).
+        public bool Node;
         public int Weight = 1;
         public List<List<RoomPick>> Slots = new List<List<RoomPick>>();
         public List<RoomSet> SetList = new List<RoomSet>();
@@ -59,7 +62,7 @@ namespace Arena
 
         public RoomDesign Clone()
         {
-            var d = new RoomDesign { Name = Name, Shape = Shape, Sets = Sets, Turns = Turns, Live = Live, Weight = Weight };
+            var d = new RoomDesign { Name = Name, Shape = Shape, Sets = Sets, Turns = Turns, Live = Live, Weight = Weight, Node = Node };
             foreach (var s in Slots) d.Slots.Add(new List<RoomPick>(s));
             foreach (var s in SetList) d.SetList.Add(new RoomSet { Weight = s.Weight, Cells = new List<RoomPick>(s.Cells) });
             return d;
@@ -145,9 +148,9 @@ namespace Arena
         /// that shape by weight (an AS DRAWN one only where the piece lies as drawn), then its cells, then their contents: at a mystery
         /// `tier` (1-3) one of the room's variants of that tier for all its cells (`TierSets`), else the piece's modifiers' sets
         /// (`CellLayouts.PickSets`, `roomSets`: `ExpansionRoom.Sets`). Seeded from the piece's place.
-        public static Dictionary<long, CellLayouts.CellPlan> Roll(IList<int[]> cells, int tier = 0, int roomSets = 0)
+        public static Dictionary<long, CellLayouts.CellPlan> Roll(IList<int[]> cells, int tier = 0, int roomSets = 0, bool node = false)
         {
-            var room = RollRoom(cells, out var fit, out int mx, out int my, out var rng);
+            var room = RollRoom(cells, out var fit, out int mx, out int my, out var rng, node);
             if (room == null)
                 return null;
             var plans = Build(room, fit, mx, my, rng);
@@ -159,8 +162,9 @@ namespace Arena
             return plans;
         }
 
-        /// Which of your rooms a piece's cells roll (null: none of its shape), and how it lies.
-        public static RoomDesign RollRoom(IList<int[]> cells, out Fit fit, out int mx, out int my, out DetRandom rng)
+        /// Which of your rooms a piece's cells roll (null: none of its shape), and how it lies. `node`: a node room's cell, which rolls only
+        /// your node rooms (`RoomDesign.Node`); a piece never rolls one.
+        public static RoomDesign RollRoom(IList<int[]> cells, out Fit fit, out int mx, out int my, out DetRandom rng, bool node = false)
         {
             fit = default(Fit);
             mx = int.MaxValue; my = int.MaxValue;
@@ -175,7 +179,7 @@ namespace Arena
             var pool = new List<RoomDesign>();
             int total = 0;
             foreach (var d in All)
-                if (d.Shape == shape && d.Weight > 0 && Usable(d) && (d.Turns || fits.Exists(f => !f.Mirror && f.Turn == 0)))
+                if (d.Shape == shape && d.Node == node && d.Weight > 0 && Usable(d) && (d.Turns || fits.Exists(f => !f.Mirror && f.Turn == 0)))
                 {
                     pool.Add(d);
                     total += d.Weight;
@@ -548,6 +552,18 @@ namespace Arena
                 for (int i = 0; i < d.Slots.Count; i++)
                     if (!d.Slots[i].Exists(p => p.Weight > 0 && CellLayouts.IndexOf(p.Cell) >= 0))
                         list.Add("slot " + SlotName(i) + " has no cell");
+            if (d.Node && d.Shape != PieceShape.Mono)
+                list.Add("a node room is one cell");
+            else if (d.Node)
+                foreach (var c in CellsOf(d))
+                {
+                    int at = CellLayouts.IndexOf(c);
+                    if (at >= 0 && CellLayouts.All[at].Node == null)
+                    {
+                        list.Add("cell " + c + " has no NODE spot");
+                        break;
+                    }
+                }
             return list;
         }
 
@@ -604,7 +620,7 @@ namespace Arena
                     }
                 }
             return "room\t" + CleanRoom(d.Name) + "\t" + d.Shape + "\t" + (d.Sets ? "sets" : "slots") + "\t" + (d.Turns ? "turns" : "drawn") + "\t"
-                + (d.Live ? "live" : "draft") + "\t" + d.Weight + "\t" + body;
+                + (d.Live ? "live" : "draft") + "\t" + d.Weight + "\t" + body + (d.Node ? "\tnode" : "");
         }
 
         public static RoomDesign ParseRoom(string line)
@@ -615,7 +631,7 @@ namespace Arena
             PieceShape shape;
             try { shape = (PieceShape)Enum.Parse(typeof(PieceShape), f[2]); }
             catch (ArgumentException) { return null; }
-            var d = new RoomDesign { Name = f[1], Shape = shape, Sets = f[3] == "sets", Turns = f[4] == "turns", Live = f[5] == "live", Weight = Num(f[6], 1) };
+            var d = new RoomDesign { Name = f[1], Shape = shape, Sets = f[3] == "sets", Turns = f[4] == "turns", Live = f[5] == "live", Weight = Num(f[6], 1), Node = f.Length > 8 && f[8] == "node" };
             d.SetList.Clear();
             var parts = f[7].Length > 0 ? f[7].Split('|') : new string[0];
             if (d.Sets)

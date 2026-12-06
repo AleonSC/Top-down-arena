@@ -674,6 +674,7 @@ static partial class Program
         Test("factionrelics", "faction relics: 20 over 10 bosses, node relic, stats, saves", () => FactionRelicsTest(Dt)),
         Test("arriving", "arriving rooms (Core/ArrivingRooms.cs): a piece placed in the break is sealed till the wave starts, then bursts open and its sleepers wake (not before a boss)", () => ArrivingRoomsTest(Dt)),
         Test("oneway", "One-way pieces (Docs/PieceMods.md): all doors but one one way (in or out), the first both ways; players and enemies held, routes the open way", () => OneWayDoorsTest(Dt)),
+        Test("noderooms", "node rooms (Docs/NodeRooms.md): a shrine or relic waits in a sealed one-cell room, any side opens it, its NODE spot, your node rooms", () => NodeRoomsTest(), () => NodeRoomsGameTest(Dt)),
         Test("shrines", "health shrines (the only node: one use each, health past max) and room chests (pieces and mystery rooms roll one by rarity, vendors never)", () => ShrinesTest(Dt)),
         Test("chests", "chest kinds (Props.cs ChestKind): the node roll, each kind's reward, the kind in the snapshot", () => ChestKindsTest(Dt)),
         Test("genericchest", "the Generic chest (GenericChest.cs): its loot table, one drop of their own per player, relic and room kit items, Contraband's rare cards", () => GenericChestTest(Dt)),

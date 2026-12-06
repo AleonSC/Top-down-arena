@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// What a room of the Expanding arena does (Docs/ExpandingArena.md). rule rooms carry a path's ground and hazards.
-    public enum RoomKind : byte { Combat, Shop, Floor, BlackMarket, Gatekeeper, Opening, Link, Gate, Builder, Arms, Medic, Hospital, SafeRoom }  // (Hospital: a Field Hospital's cell, there for a minute, FieldHospital.cs; SafeRoom: the Safe Room's, the same; Medic: the Medic, heals and revive tokens, Medic.cs; BlackMarket and Builder: retired Dec 2 (the Arms Dealer took the buildables, the shop room the piece cards); Arms: the Arms Dealer, Docs/ArmsDealer.md; Vendor and Gatekeeper: the floating rooms, Docs/FloatingRooms.md; Opening, Link and Gate: only in a round's proposals, a stretch of wall to open, a portal pair or a shutter gate on a door)
+    public enum RoomKind : byte { Combat, Shop, Floor, BlackMarket, Gatekeeper, Opening, Link, Gate, Builder, Arms, Medic, Hospital, SafeRoom, Node }  // (Node: a node room, a shrine's or relic's one cell waiting on the grid, Docs/NodeRooms.md; Hospital: a Field Hospital's cell, there for a minute, FieldHospital.cs; SafeRoom: the Safe Room's, the same; Medic: the Medic, heals and revive tokens, Medic.cs; BlackMarket and Builder: retired Dec 2 (the Arms Dealer took the buildables, the shop room the piece cards); Arms: the Arms Dealer, Docs/ArmsDealer.md; Vendor and Gatekeeper: the floating rooms, Docs/FloatingRooms.md; Opening, Link and Gate: only in a round's proposals, a stretch of wall to open, a portal pair or a shutter gate on a door)
 
     /// A stretch of interior wall the team opened (the Expanding arena): a vertical wall at x = At from y = From to Till, or a horizontal one at y = At.
     public struct WallCut : IEquatable<WallCut>
@@ -360,8 +360,8 @@ namespace Arena
         {
             int at = -1;
             for (int i = 0; i < rooms.Count && at < 0; i++)
-                if (NodeEnclosedBy(rooms, i, nd))
-                    at = i;
+                if (NodeEnclosedBy(rooms, i, nd) || rooms[i].Kind == RoomKind.Node && NodeInside(nd, rooms[i].X, rooms[i].Y, rooms[i].X1, rooms[i].Y1))
+                    at = i;  // (a node room still waiting: its node stands on its NODE spot already, Docs/NodeRooms.md)
             if (at < 0)
                 return nd.Pos;
             var group = GroupOf(rooms, at);
@@ -371,6 +371,8 @@ namespace Arena
             {
                 if (plans != null && nd.Kind == NodeKind.Chest && CellLayouts.IsSetChestSpot(nd.Pos, plans))
                     return nd.Pos;  // (a chest the cell's layout put somewhere else: Cell Editor)
+                if (nd.Kind != NodeKind.Chest && CellLayouts.NodeSpot(nd.Pos, plans, out V2 spot))
+                    return spot;  // (a shrine or relic stands on its cell's NODE spot: Docs/NodeRooms.md)
                 double cx = GridX0 + (Math.Floor((nd.Pos.X - GridX0) / (double)GridCell) + 0.5) * GridCell;
                 double cy = GridY0 + (Math.Floor((nd.Pos.Y - GridY0) / (double)GridCell) + 0.5) * GridCell;
                 return new V2((float)cx, (float)cy);
@@ -393,6 +395,13 @@ namespace Arena
                 tx = (h.X + h.X1) / 2.0; ty = (h.Y + h.Y1) / 2.0;
             }
             return new V2((float)tx, (float)ty);  // (Build clears the random cover round it; walls keep clear of a room's middle)
+        }
+
+        /// A node room's name: by the node it holds (Docs/NodeRooms.md).
+        public static string NodeRoomName(ExpansionRoom r, IList<MapNode> nodes)
+        {
+            int i = nodes == null ? -1 : NodeOfRoom(r, nodes);
+            return i < 0 ? "Node room" : nodes[i].Kind == NodeKind.Relic ? "Relic room" : nodes[i].Kind == NodeKind.Shrine ? "Shrine room" : "Node room";
         }
 
         /// Every box of this room sits on the grid lattice (GridX0/GridY0, GridCell apart).
@@ -1137,7 +1146,7 @@ namespace Arena
                     outline[group[a]] = true;
                 areas[a] = new RoomArea
                 {
-                    Name = a == 0 ? "Hub" : rooms[a - 1].Floating ? (kind == RoomKind.Shop ? "Shop" : kind == RoomKind.BlackMarket ? "Black Market" : FactionMinis.Name((EnemyType)rooms[a - 1].Mini)) : rooms[a - 1].Shape + (kind == RoomKind.Shop ? " (shop)" : kind == RoomKind.BlackMarket ? " (Black Market)" : kind == RoomKind.Arms ? " (Arms Dealer)" : kind == RoomKind.Medic ? " (Medic)" : kind == RoomKind.Hospital ? " (Field Hospital)" : kind == RoomKind.SafeRoom ? " (Safe Room)" : kind == RoomKind.Builder ? " (builder shop)" : kind == RoomKind.Floor ? " (" + rooms[a - 1].Floor + ")" : ""),
+                    Name = a == 0 ? "Hub" : kind == RoomKind.Node ? NodeRoomName(rooms[a - 1], nodes) : rooms[a - 1].Floating ? (kind == RoomKind.Shop ? "Shop" : kind == RoomKind.BlackMarket ? "Black Market" : FactionMinis.Name((EnemyType)rooms[a - 1].Mini)) : rooms[a - 1].Shape + (kind == RoomKind.Shop ? " (shop)" : kind == RoomKind.BlackMarket ? " (Black Market)" : kind == RoomKind.Arms ? " (Arms Dealer)" : kind == RoomKind.Medic ? " (Medic)" : kind == RoomKind.Hospital ? " (Field Hospital)" : kind == RoomKind.SafeRoom ? " (Safe Room)" : kind == RoomKind.Builder ? " (builder shop)" : kind == RoomKind.Floor ? " (" + rooms[a - 1].Floor + ")" : ""),
                     Min = new V2(x0, y0), Max = new V2(x1, y1), Hub = a == 0,
                     Kind = kind, Floor = a == 0 ? PathId.None : rooms[a - 1].Floor, Owner = a == 0 ? 0 : rooms[a - 1].Owner, Floating = a > 0 && rooms[a - 1].Floating, Surprise = a == 0 ? (byte)0 : rooms[a - 1].Surprise,
                 };

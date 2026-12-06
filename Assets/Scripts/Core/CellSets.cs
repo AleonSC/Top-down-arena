@@ -122,7 +122,7 @@ namespace Arena
                 return l;
             var m = new CellLayout
             {
-                Name = l.Name, Walls = l.Walls, Pits = l.Pits, Shifters = l.Shifters, Floors = l.Floors, Seams = l.Seams, Made = l.Made, Sets = l.Sets,
+                Name = l.Name, Walls = l.Walls, Pits = l.Pits, Shifters = l.Shifters, Floors = l.Floors, Seams = l.Seams, Made = l.Made, Sets = l.Sets, Node = l.Node,
                 SetTraps = l.SetTraps, Spawns = l.Spawns, Chests = l.Chests,
             };
             if (set != null)
@@ -143,7 +143,7 @@ namespace Arena
         public static CellSet FitInto(CellLayout cell, CellSet set, out int moved, out int stuck)
         {
             moved = stuck = 0;
-            var l = new CellLayout { Name = cell.Name, Walls = cell.Walls, Pits = cell.Pits, Shifters = cell.Shifters, Floors = cell.Floors, Seams = cell.Seams,
+            var l = new CellLayout { Name = cell.Name, Walls = cell.Walls, Pits = cell.Pits, Shifters = cell.Shifters, Floors = cell.Floors, Seams = cell.Seams, Node = cell.Node,
                 SetTraps = new int[0][], Spawns = new SetSpawn[0], Chests = new int[0][] };
             var r = Clone(set);
             Func<int> Count = () => CellLayoutEdits.ProblemsAt(l).Count;
