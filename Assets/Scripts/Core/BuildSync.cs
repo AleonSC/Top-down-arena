@@ -119,6 +119,8 @@ namespace Arena
             if (!CellEdOn || !Running)
             {
                 buildSeen = null;
+                buildUndo.Clear();
+                buildRedo.Clear();
                 return;
             }
             if (buildSeen == null)
@@ -128,6 +130,7 @@ namespace Arena
                     buildSeen[d] = BuildSync.Snapshot((BuildDomain)d);
                 return;
             }
+            buildStepAge += dt;
             buildSyncT -= dt;
             if (buildSyncT > 0f)
                 return;
@@ -140,13 +143,15 @@ namespace Arena
                 foreach (var kv in now)
                     if (!seen.TryGetValue(kv.Key, out string was) || was != kv.Value)
                     {
+                        RecordBuildStep((BuildDomain)d, kv.Key, was ?? "", kv.Value, MyId);
                         SendBuildEdit((BuildDomain)d, kv.Key, kv.Value);
                         cells = true;
                     }
-                foreach (var key in new List<string>(seen.Keys))
-                    if (!now.ContainsKey(key))
+                foreach (var kv in new List<KeyValuePair<string, string>>(seen))
+                    if (!now.ContainsKey(kv.Key))
                     {
-                        SendBuildEdit((BuildDomain)d, key, "");
+                        RecordBuildStep((BuildDomain)d, kv.Key, kv.Value, "", MyId);
+                        SendBuildEdit((BuildDomain)d, kv.Key, "");
                         cells = true;
                     }
                 buildSeen[d] = now;
@@ -175,7 +180,9 @@ namespace Arena
             string key = r.ReadString(), line = r.ReadString();
             if (!CellEdOn || (int)d >= BuildSync.Domains)
                 return;
+            BuildSync.Snapshot(d).TryGetValue(key, out string before);
             TakeBuildEdit(d, key, line);
+            RecordBuildStep(d, key, before ?? "", line, peer);
             var w = Proto.Begin(Msg.BuildEdit);
             w.Write(peer); w.Write((byte)d); w.Write(key); w.Write(line);
             session.Broadcast(Proto.End(w));
@@ -206,6 +213,89 @@ namespace Arena
             }
             BuildEditIn?.Invoke(d, key);
             BuildMapChanged();
+        }
+
+        // --- TEAM UNDO / REDO: the host keeps everyone's edits in one history -----------------------------------------------
+
+        struct BuildStep
+        {
+            public BuildDomain D;
+            public string Key, Before, After;
+            public int By;
+        }
+
+        readonly List<BuildStep> buildUndo = new List<BuildStep>(), buildRedo = new List<BuildStep>();
+        const int BuildUndoMost = 200;
+
+        /// How many edits TEAM UNDO and TEAM REDO can take back or make again (the host's; a guest has them from the host's pointers).
+        public int BuildUndoCount => IsHost ? buildUndo.Count : buildUndoSeen;
+        public int BuildRedoCount => IsHost ? buildRedo.Count : buildRedoSeen;
+        int buildUndoSeen, buildRedoSeen;
+
+        /// Host: an edit by anyone, kept for TEAM UNDO (a new edit drops the REDOs; one player's quick run on one thing is one step).
+        void RecordBuildStep(BuildDomain d, string key, string before, string after, int by)
+        {
+            if (!IsHost || before == after)
+                return;
+            buildRedo.Clear();
+            int last = buildUndo.Count - 1;
+            if (last >= 0 && buildUndo[last].D == d && buildUndo[last].Key == key && buildUndo[last].By == by && buildStepAge < 1.5f)
+            {
+                var s = buildUndo[last];
+                s.After = after;  // (the same player on the same thing within a moment: one step, back to before all of it)
+                buildUndo[last] = s;
+            }
+            else
+                buildUndo.Add(new BuildStep { D = d, Key = key, Before = before, After = after, By = by });
+            if (buildUndo.Count > BuildUndoMost)
+                buildUndo.RemoveAt(0);
+            buildStepAge = 0f;
+        }
+
+        float buildStepAge;
+
+        /// Any machine: TEAM UNDO (false) or TEAM REDO (true). A guest asks the host.
+        public void BuildTeamUndo(bool redo)
+        {
+            if (!CellEdOn || !Running)
+                return;
+            if (IsHost)
+            {
+                HostBuildUndo(redo);
+                return;
+            }
+            var w = Proto.Begin(Msg.BuildUndo);
+            w.Write(redo);
+            session.SendToHost(Proto.End(w));
+        }
+
+        public void OnBuildUndo(int peer, BinaryReader r) => HostBuildUndo(r.ReadBoolean());
+
+        /// Host: the last edit (by anyone) put back to before it, or the last undone one made again; everyone gets it as an edit.
+        void HostBuildUndo(bool redo)
+        {
+            var from = redo ? buildRedo : buildUndo;
+            if (from.Count == 0 || !CellEdOn)
+                return;
+            var s = from[from.Count - 1];
+            from.RemoveAt(from.Count - 1);
+            (redo ? buildUndo : buildRedo).Add(s);
+            string line = redo ? s.After : s.Before;
+            if (BuildSync.Apply(s.D, s.Key, line))
+            {
+                if (buildSeen != null)
+                {
+                    if (string.IsNullOrEmpty(line)) buildSeen[(int)s.D].Remove(s.Key);
+                    else if (BuildSync.Snapshot(s.D).TryGetValue(s.Key, out string now)) buildSeen[(int)s.D][s.Key] = now;
+                }
+                BuildEditIn?.Invoke(s.D, s.Key);  // (the host's own working copy of it goes too)
+                BuildMapChanged();
+            }
+            buildStepAge = 99f;
+            var w = Proto.Begin(Msg.BuildEdit);
+            w.Write(-1); w.Write((byte)s.D); w.Write(s.Key); w.Write(line ?? "");  // (player -1: everyone applies it)
+            session.Broadcast(Proto.End(w));
+            DoLog("build: team " + (redo ? "redo" : "undo") + " of " + s.D + " " + s.Key);
         }
 
         /// The cells or rooms changed: the canvas's rooms are built again from them (each machine its own, no broadcast needed).

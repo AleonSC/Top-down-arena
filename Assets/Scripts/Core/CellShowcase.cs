@@ -29,6 +29,8 @@ namespace Arena
             public CellLayouts.CellPlan?[] Plans;
             public int X, Y, W, H;
             public int Pick = -1;  // its place in the catalog (a spawned room)
+            public PieceShape Shape = PieceShape.Mono;  // its piece shape (a hand-made room's or a shape's; a layout: one cell)
+            public int Set = -1;   // a SETS room's set shown (-1: a SLOTS room or not a room)
 
             /// Its box in world px (the lattice cells it spans).
             public float X0 => Expansion.GridX0 + X * Expansion.GridCell;
@@ -44,7 +46,7 @@ namespace Arena
         /// A copy of catalog entry `e` (number `pick`) with its top-left at lattice cell `x`, `y`.
         public static Entry Place(Entry e, int pick, int x, int y) => new Entry
         {
-            Name = e.Name, Note = e.Note, Group = e.Group, Cells = e.Cells, Plans = e.Plans, Pick = pick, X = x, Y = y, W = e.W, H = e.H,
+            Name = e.Name, Note = e.Note, Group = e.Group, Cells = e.Cells, Plans = e.Plans, Pick = pick, X = x, Y = y, W = e.W, H = e.H, Shape = e.Shape, Set = e.Set,
         };
 
         /// The spawned rooms again from the catalog as it is now (after the Cell Editor's edits): each found by its name and note
@@ -118,7 +120,7 @@ namespace Arena
             foreach (PieceShape s in Enum.GetValues(typeof(PieceShape)))
             {
                 var cells = Expansion.PieceShapeBase(s);
-                list.Add(new Entry { Group = Group.Shapes, Name = Expansion.PieceShapeName(s), Note = cells.Length + (cells.Length == 1 ? " cell, rolled" : " cells, rolled"), Cells = cells, Plans = new CellLayouts.CellPlan?[cells.Length] });
+                list.Add(new Entry { Group = Group.Shapes, Shape = s, Name = Expansion.PieceShapeName(s), Note = cells.Length + (cells.Length == 1 ? " cell, rolled" : " cells, rolled"), Cells = cells, Plans = new CellLayouts.CellPlan?[cells.Length] });
             }
             foreach (var d in RoomDesigns.All)
             {
@@ -128,13 +130,13 @@ namespace Arena
                 if (d.Sets)
                 {
                     for (int k = 0; k < d.SetList.Count; k++)
-                        list.Add(new Entry { Group = Group.Rooms, Name = d.Name, Note = "set " + (k + 1) + (d.Live ? "" : " · draft"), Cells = cells, Plans = PlansOf(d.SetList[k].Cells, cells.Length) });
+                        list.Add(new Entry { Group = Group.Rooms, Shape = d.Shape, Set = k, Name = d.Name, Note = "set " + (k + 1) + (d.Live ? "" : " · draft"), Cells = cells, Plans = PlansOf(d.SetList[k].Cells, cells.Length) });
                     continue;
                 }
                 var firsts = new List<RoomPick>();
                 foreach (var slot in d.Slots)
                     firsts.Add(slot.Count > 0 ? slot[0] : new RoomPick(""));
-                list.Add(new Entry { Group = Group.Rooms, Name = d.Name, Note = "each slot's first cell" + (d.Live ? "" : " · draft"), Cells = cells, Plans = PlansOf(firsts, cells.Length) });
+                list.Add(new Entry { Group = Group.Rooms, Shape = d.Shape, Name = d.Name, Note = "each slot's first cell" + (d.Live ? "" : " · draft"), Cells = cells, Plans = PlansOf(firsts, cells.Length) });
             }
             Pack(list);
             return list;

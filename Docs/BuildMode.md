@@ -1,6 +1,6 @@
 # Build mode: editing the Cell Editor mode together
 
-**Status:** step 1 built (Dec 5, protocol 613). Owner's picks: edit in the world, host saves, cells + rooms + arenas + live cursors.
+**Status:** step 1 built (Dec 5, protocol 613); step 2 built (Dec 6, protocol 614): whole rooms and arenas in place, who's here, TEAM UNDO. Owner's picks: edit in the world, host saves, cells + rooms + arenas + live cursors.
 
 ## What it is
 
@@ -25,9 +25,23 @@ name and what they're editing. Only the host's SAVE writes the files (a guest's 
 - **Cursors** (`Core/BuildCursors.cs`): your pointer, state (walking / overhead / editing) and what you edit, 10 times a second through
   the host (`Msg.BuildCursor`); drawn as a coloured arrow with name and cell (`DrawBuildCursors`).
 
+## Step 2 (built, protocol 614)
+
+- **Whole rooms in place**: editing a cell of a multi-cell room, the dock's **WHOLE ROOM** key draws the room as one canvas over its
+  cells (`CedWholeInPlace`: a hand-made room's shown set, or a rolled shape's cells, which SAVE TO ROOM makes a new room). **ONE CELL**
+  goes back. A guest's SAVE TO ROOM puts it in the room for everyone; only the host's writes the files.
+- **ROOM SETUP** (hand-made rooms): the FULL EDITOR's ROOMS tab on that room (slots, sets, tiers, LIVE / DRAFT).
+- **Arenas on the START pad**: a click on the pad draws an arena plan where it stands (`DrawCedPad`): HUB (the 1600 x 900 hub), CORE
+  (the grid core plan on the pad's two cells), BOSS ARENA (its frame round the hub, side grips too), with `< name >` and the ARENAS
+  tab's right column in the dock.
+- **Who's here**: another player editing a cell or room rings every cell of it in their colour with "NAME IS HERE"
+  (`DrawWhosHere`); in your dock, "NAME EDITS THIS TOO: the last edit wins" when they edit what you do.
+- **TEAM UNDO / REDO** (`BuildSync.cs`): the host keeps one history of everyone's edits (one player's quick run on one thing is one
+  step, 200 kept); TEAM UNDO (Ctrl+Alt+Z) takes back the last edit, whoever made it, TEAM REDO (Ctrl+Alt+Y) makes it again
+  (`Msg.BuildUndo`; the counts ride on the host's `Msg.BuildCursor`). Your own UNDO (Ctrl+Z) stays your own.
+
 ## Next steps (proposed)
 
-1. Whole rooms in place: a multi-cell room drawn as one canvas over the world (the editor's WHOLE ROOM mode) instead of cell by cell.
-2. The ROOMS and ARENAS tabs docked in the world too (today they open in the FULL EDITOR window, still synced live).
-3. A per-cell lock or "who's here" ring, so two players don't overwrite each other on the same cell.
-4. Shared UNDO across players (today each player's UNDO is their own).
+1. A real lock: claim a cell while editing it, so others get it read-only until you're DONE.
+2. Spawn rooms from the BUILD view (SPAWN's ghost while overhead).
+3. TEAM UNDO for the spawned rooms themselves (SPAWN / REMOVE / CLEAR).

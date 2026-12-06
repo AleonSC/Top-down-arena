@@ -1105,6 +1105,9 @@ static partial class Shot {
       if (Environment.GetEnvironmentVariable("ZOOM") != null) typeof(ArenaApp).GetField("cedBuildZoom", f2).SetValue(app, float.Parse(Environment.GetEnvironmentVariable("ZOOM"), System.Globalization.CultureInfo.InvariantCulture));
       var ce = Environment.GetEnvironmentVariable("CEDEDIT");
       if (ce != null) { var cp = ce.Split(','); typeof(ArenaApp).GetMethod("CedEditAt", f2).Invoke(app, new object[] { new V2(float.Parse(cp[0]), float.Parse(cp[1])) }); }
+      if (ce != null && Environment.GetEnvironmentVariable("CEDWHOLE") != null) typeof(ArenaApp).GetMethod("CedWholeInPlace", f2).Invoke(app, null);  // CEDWHOLE=1: that room drawn whole in place
+      var cpad = Environment.GetEnvironmentVariable("CEDPAD");  // CEDPAD=0|1|2: the hub, core or a boss arena on the START pad
+      if (cpad != null) { typeof(ArenaApp).GetMethod("CedPadOpen", f2).Invoke(app, null); var k = int.Parse(cpad); typeof(ArenaApp).GetMethod("ArPick", f2).Invoke(app, new object[] { k, 0 }); }
       var cc = Environment.GetEnvironmentVariable("CEDCURSOR");
       if (cc != null) { var cp = cc.Split(','); foreach (var pl in host.Game.Players.Values) if (pl.Id != host.Game.MyId) host.Game.BuildCursorsNow[pl.Id] = new BuildCursor { At = new V2(float.Parse(cp[0]), float.Parse(cp[1])), State = BuildCursors.Editing, What = cp.Length > 2 ? cp[2] : "" }; }
       typeof(ArenaApp).GetMethod("CedBuildCam", f2).Invoke(app, new object[] { 0f });

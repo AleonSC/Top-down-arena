@@ -3,7 +3,7 @@ using System.IO;
 
 namespace Arena
 {
-    /// One player's pointer in the Cell Editor mode (BuildCursors.cs): where it is in the world, and what they're doing.
+    /// One player's pointer (host -> all also carries the TEAM UNDO / REDO counts) in the Cell Editor mode (BuildCursors.cs): where it is in the world, and what they're doing.
     public struct BuildCursor
     {
         public V2 At;
@@ -54,6 +54,7 @@ namespace Arena
                 if (!Players.ContainsKey(id))
                     BuildCursorsNow.Remove(id);
             var all = Proto.Begin(Msg.BuildCursor);
+            all.Write((ushort)BuildUndoCount); all.Write((ushort)BuildRedoCount);  // (TEAM UNDO / REDO: what's there to take back, BuildSync.cs)
             all.Write((byte)BuildCursorsNow.Count);
             foreach (var kv in BuildCursorsNow)
             {
@@ -84,6 +85,8 @@ namespace Arena
         /// Client: everyone's pointers (your own stays as your UI set it).
         void ReadBuildCursors(BinaryReader r)
         {
+            buildUndoSeen = r.ReadUInt16();
+            buildRedoSeen = r.ReadUInt16();
             int n = r.ReadByte();
             var mine = myBuildCursor;
             BuildCursorsNow.Clear();

@@ -315,6 +315,11 @@ namespace Arena
                 cedNote = why;
                 return;
             }
+            if (game.CellEdOn && !session.IsHost)
+            {
+                cedNote = "In " + room.Name + " for everyone now (the host's SAVE writes it to the files).";
+                return;
+            }
             CedSaveCells();
             if (cedWholeTier > 0)
             {
