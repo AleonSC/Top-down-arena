@@ -45,6 +45,17 @@ static partial class Program
         steps();
         Check(g.BuildEditsIn > 0 && CellLayouts.All[i].Walls.Length == 1 && CellLayouts.All[i].Walls[0][0] == 200, "a guest's edit lands on the host (" + (g.BuildEditsIn + c.BuildEditsIn - inBefore) + " in)");
 
+        // TEAM UNDO / REDO: the host keeps everyone's edits in one history; a guest's UNDO takes back the guest's edit, REDO makes it again
+        Check(g.BuildUndoCount > 0, "the host keeps the edits for TEAM UNDO (" + g.BuildUndoCount + ")");
+        Check(c.BuildUndoCount == g.BuildUndoCount, "the guest sees how many there are (" + c.BuildUndoCount + " / " + g.BuildUndoCount + ")");
+        c.BuildTeamUndo(false);
+        steps();
+        Check(CellLayouts.All[i].Walls.Length == 1 && CellLayouts.All[i].Walls[0][0] == 300 && g.BuildRedoCount == 1, "a guest's TEAM UNDO puts the last edit back (walls at "
+            + (CellLayouts.All[i].Walls.Length > 0 ? CellLayouts.All[i].Walls[0][0] : -1) + ", " + g.BuildRedoCount + " to redo)");
+        c.BuildTeamUndo(true);
+        steps();
+        Check(CellLayouts.All[i].Walls.Length == 1 && CellLayouts.All[i].Walls[0][0] == 200 && g.BuildRedoCount == 0, "TEAM REDO makes it again");
+
         // taken away: an empty line removes a cell of yours
         Check(BuildSync.Apply(BuildDomain.Cell, edited.Name, "") && !CellLayouts.All.Any(l => l.Name == edited.Name), "an empty line takes a new cell away");
 

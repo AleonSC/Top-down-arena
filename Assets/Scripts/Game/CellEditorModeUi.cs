@@ -223,7 +223,7 @@ namespace Arena
             if (ev.type == EventType.KeyDown && free)
             {
                 if (LayoutEditorsOn && ev.keyCode == KeyCode.J && list.Count > 0) { CedWarpToggle(); ev.Use(); }
-                else if (LayoutEditorsOn && ev.keyCode == KeyCode.O && !CedEditingInPlace) { CedBuildToggle(); ev.Use(); }
+                else if (LayoutEditorsOn && ev.keyCode == KeyCode.O && !CedInPlace) { CedBuildToggle(); ev.Use(); }
                 else if (host && ev.keyCode == KeyCode.K) { CedSpawnToggle(); ev.Use(); }
                 else if (ev.keyCode == KeyCode.Escape && (cedPlacing >= 0 || cedRemoving)) { cedPlacing = -1; cedRemoving = false; ev.Use(); }
             }
