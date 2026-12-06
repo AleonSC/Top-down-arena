@@ -1,6 +1,6 @@
 # Relic nodes: faction relics on pedestals
 
-Status: **built (protocol 432)**; **Dec 6 (owner): one relic at a time, in a relic room** (Docs/NodeRooms.md): each cycle's relic room holds its faction's first relic no node has held yet (`Relics.NextOfFaction`); `PlaceRelicNodes` is no longer called. Builds on [`Nodes.md`](Nodes.md) (relic nodes) and `Relics.cs`.
+Status: **built (protocol 432)**; **Dec 6 (owner): one relic at a time, in a relic room** (Docs/NodeRooms.md): each cycle's relic room holds its faction's first relic no node has held yet (`Relics.NextOfFaction`); `PlaceRelicNodes` is deleted. Builds on [`Nodes.md`](Nodes.md) (relic nodes) and `Relics.cs`.
 
 - Each boss cycle places **1-3 relic nodes** for that cycle's boss faction (`Game.BossCycle` order; `PlaceRelicNodes`), guaranteed: the waiting-nodes cap doesn't apply and a full map tries nearer tiers, then each side of the hub.
 - 10 factions, 20 relics: Warden 1, Hive Queen 3, Reaper of Dusk 2, Singularity 2, Colossus 1, Duelist 2, Lich 3, Storm Herald 2, Devourer 1, Eclipse 3. Each node holds one of its faction's relics (`MapNode.Rule` = relic + 1; `Relics.Held`).
