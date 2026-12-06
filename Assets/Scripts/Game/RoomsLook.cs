@@ -78,6 +78,8 @@ namespace Arena
                 if (a.Kind == RoomKind.Shop) DrawShopPedestals(a); else DrawMarketPedestal(a.Mid);  // (the shop's wares on pedestals: ShopPedestalLook.cs)
                 return;
             }
+            if (a.Kind == RoomKind.Node)
+                return;  // (a node room: its shrine or relic is its mark, NodeLook.cs)
             var ink = KindInk(a.Kind, a.Floor);
             float breathe = a.Sealed ? 0.5f + 0.25f * Mathf.Sin(game.AnimT * 2.5f) : 0.85f;
             var col = ink.WithAlpha(breathe);

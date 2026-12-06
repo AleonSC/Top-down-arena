@@ -282,17 +282,17 @@ static partial class Program
         Run(s, dt, 3f, () => !g.ExpandOpen && !cg.ExpandOpen);
         Check(g.Expanded.Count == builtNow && !cg.ExpandOpen, "a round with nothing placed closes with nothing built");
 
-        // A new boss cycle places nodes only (owner, Nov 18: no floating shop, Black Market or Gatekeeper rooms; those come from room cards and mystery doors),
+        // A new boss cycle places node rooms only (owner, Nov 18: no floating shop, Black Market or Gatekeeper rooms; those come from room cards and mystery doors; Dec 6: its nodes wait in node rooms),
         // never fogged, the same on the client, adding no crowd and no spawns.
         var placeFloating = typeof(Game).GetMethod("PlaceFloatingRooms", flags);
-        Func<Game, int> notMini = gg => gg.Expanded.Count - Expansion.GridMinisWaiting(gg.Expanded);  // (a sealed mini-boss room may be set waiting on the lattice: GridPieces.cs, below)
+        Func<Game, int> notMini = gg => gg.Expanded.Count - Expansion.GridMinisWaiting(gg.Expanded) - gg.Expanded.Count(q => q.Kind == RoomKind.Node);  // (a sealed mini-boss room may be set waiting on the lattice: GridPieces.cs, below; shrines and relics wait in node rooms, Docs/NodeRooms.md)
         int boughtNow = Expansion.BoughtCount(g.Expanded), allNow = notMini(g), nodesNow = g.Nodes.Count;
         int waveHere = g.Wave;
         g.Wave = 11;
         float scale0 = g.ExpansionScale;
         placeFloating.Invoke(g, null);
         Run(s, dt, 3f, () => cg.Expanded.Count == g.Expanded.Count && cg.Nodes.Count == g.Nodes.Count);
-        Check(notMini(g) == allNow && notMini(cg) == allNow && Expansion.BoughtCount(g.Expanded) == boughtNow, "a new boss cycle places no floating rooms (no shop, Black Market or Gatekeeper)");
+        Check(notMini(g) == allNow && notMini(cg) == allNow && Expansion.BoughtCount(g.Expanded) == boughtNow, "a new boss cycle places no floating rooms but node rooms (no shop, Black Market or Gatekeeper)");
         var newNodes = g.Nodes.Skip(nodesNow).ToList();  // (a node is skipped when the grown map has no room left for it, the big rule node most often)
         int newCount = newNodes.Count;
         Check(g.Nodes.Count(n => n.Kind == NodeKind.Shrine) >= 1 && newNodes.All(n => n.Kind == NodeKind.Shrine || n.Kind == NodeKind.Relic)

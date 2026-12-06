@@ -12,7 +12,7 @@ namespace Arena
     /// clicks one in (shown in the wall it goes into): a room built over the cell gets exactly its set traps (`CellLayout.SetTraps`).
     public partial class ArenaApp
     {
-        enum CellTool { Wall, Select, Spikes, Slow, Turret, Laser, Pit, Chest, Enemy, Stamp, Odds, Trapdoor, Camera, Plate, Door, Wire, Lever }  // (Camera..Lever: CellEditorWiring.cs)  // (the tiles: CellEditorPanels.cs)
+        enum CellTool { Wall, Select, Spikes, Slow, Turret, Laser, Pit, Chest, Enemy, Stamp, Odds, Trapdoor, Camera, Plate, Door, Wire, Lever, Node }  // (Camera..Lever: CellEditorWiring.cs)  // (the tiles: CellEditorPanels.cs)
 
         /// The LASER tool's motions (`CellLayout.LaserStill` / `LaserSweep` / `LaserSpin`, amount): for a new laser and the one last clicked.
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -317,6 +317,12 @@ namespace Arena
         {
             var l = CedLayout();
             CedSelect(CedThing.None, -1);
+            if (l.Node != null && CedShow(CedLayer.Chests) && !CedShapeLocked && Mathf.Abs(l.Node[0] - x) <= 26f && Mathf.Abs(l.Node[1] - y) <= 26f)
+            {
+                CedPush();
+                l.Node = null;  // (the NODE spot: Docs/NodeRooms.md)
+                return true;
+            }
             int ch = CedShow(CedLayer.Chests) ? CedChestAt(l, x, y) : -1, sp = CedShow(CedLayer.Enemies) ? CedSpawnAt(l, x, y) : -1;
             if (ch >= 0 || sp >= 0)
             {
@@ -752,6 +758,21 @@ namespace Arena
         static string CedNothingTag(int nothing) => nothing > 0 ? " (" + nothing + "% NONE)" : "";
 
         /// A set chest on the canvas: a box in its kind's colour, a lid line, its kind under it.
+        /// The NODE spot (Docs/NodeRooms.md): where a node room's shrine or relic stands, a green ring with a plus and the clear floor it needs.
+        static void CedDrawNode(Func<float, float, float, float, Rect> At, int x, int y, float a)
+        {
+            var c = CrtStyle.Good;
+            var clear = At(x - 40, y - 40, 80, 80);
+            CrtKit.Dashed(clear, 1f, c.WithAlpha(0.45f * a));
+            var r = At(x - 18, y - 18, 36, 36);
+            Ui.Dot(r, c.WithAlpha(0.25f * a));
+            Ui.Dot(r, c.WithAlpha(a), true);
+            float u = r.width * 0.22f;
+            Ui.Fill(new Rect(r.center.x - u, r.center.y - 1.5f, 2f * u, 3f), c.WithAlpha(a));
+            Ui.Fill(new Rect(r.center.x - 1.5f, r.center.y - u, 3f, 2f * u), c.WithAlpha(a));
+            CedThingLabel(new Vector2(r.center.x, clear.yMax), "NODE", c.WithAlpha(a), false, a);
+        }
+
         static void CedDrawChest(Func<float, float, float, float, Rect> At, int[] ch, bool picked, float a)
         {
             var c = CedChestInk(ch[0]);
@@ -868,6 +889,8 @@ namespace Arena
             if (showChests)
                 for (int i = 0; i < l.Chests.Length; i++)
                     CedDrawChest(At, l.Chests[i], cedSelKind == CedThing.Chest && cedSelIdx == i, 1f);
+            if (showChests && l.Node != null)
+                CedDrawNode(At, l.Node[0], l.Node[1], 1f);
             if (showEnemies)
                 for (int i = 0; i < l.Spawns.Length; i++)
                     CedDrawSpawn(Spot, l.Spawns[i], cedSelKind == CedThing.Spawn && cedSelIdx == i, 1f, new Rect(0f, 0f, W, H));
@@ -1032,6 +1055,14 @@ namespace Arena
                     CedSelect(CedThing.None, -1);  // (empty floor: drag a box to pick many)
                     cedBoxing = true;
                     cedBoxFrom = cedBoxTo = new Vector2(lx, ly);
+                }
+                else if (e.button == 0 && cedTool == CellTool.Node)
+                {
+                    if (!CedShapeLocked)
+                    {
+                        CedPush();
+                        l.Node = new[] { sx, sy };  // (one per cell: a click moves it)
+                    }
                 }
                 else if (e.button == 0 && cedTool == CellTool.Chest)
                 {
@@ -1289,7 +1320,9 @@ namespace Arena
             }
             else if (over && cedObjMove < 0 && cedSetMove < 0 && cedPitMove < 0 && cedWallIdx < 0 && cedCorner < 0)
             {
-                if (cedTool == CellTool.Chest)
+                if (cedTool == CellTool.Node)
+                    CedDrawNode(At, sx, sy, 0.4f);
+                else if (cedTool == CellTool.Chest)
                     CedDrawChest(At, CedChestOf(sx, sy), false, 0.4f);
                 else if (cedTool == CellTool.Enemy)
                     CedDrawSpawn(Spot, CedSpawnOf(sx, sy), false, 0.4f, new Rect(0f, 0f, CedFW, CedFH));

@@ -170,9 +170,15 @@ namespace Arena
             foreach (var t in whole.Floors ?? new int[0][])
                 if (FloorRows.RowOk(t))
                     Put(floors, t, FloorRows.At, t[FloorRows.At] + t[FloorRows.At + 2] / 2f, t[FloorRows.At + 1] + t[FloorRows.At + 3] / 2f);
+            int nodeAt = whole.Node != null ? SlotAt(s, whole.Node[0], whole.Node[1]) : -1;  // (the NODE spot goes to the cell holding it)
             for (int i = 0; i < n; i++)
             {
                 var l = CellGen.Empty(names != null && i < names.Count ? names[i] : "");
+                if (i == nodeAt)
+                {
+                    var o = Origin(s, i);
+                    l.Node = new[] { whole.Node[0] - o[0], whole.Node[1] - o[1] };
+                }
                 l.Walls = walls[i].ToArray(); l.Pits = pits[i].ToArray(); l.SetTraps = sets[i].ToArray(); l.Chests = chests[i].ToArray();
                 l.Spawns = spawns[i].ToArray();
                 l.Shifters = shifters[i].ToArray();

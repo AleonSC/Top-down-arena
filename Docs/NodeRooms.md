@@ -1,6 +1,6 @@
 # Node rooms: shrines and relics wait in one-cell rooms you build up to
 
-Status: **design** (owner Dec 6, 2026). Nothing built yet. Builds on [`Nodes.md`](Nodes.md), [`RelicNodes.md`](RelicNodes.md),
+Status: **built** (owner Dec 6, 2026: steps 1-4; no protocol change: `RoomKind.Node` is a new value of a byte already sent). Suite `noderooms`. Builds on [`Nodes.md`](Nodes.md), [`RelicNodes.md`](RelicNodes.md),
 the mini-boss room in [`GridPieces.md`](GridPieces.md) (`GridMiniFor`, `PlaceGridMini`) and [`CleanSlate.md`](CleanSlate.md).
 
 ## Why
@@ -27,7 +27,24 @@ round it, `Expansion.NodeSpotIn` moves it to the middle of its cell. That middle
    spot on clear floor). A node stands on its room's NODE spot. Drop `NodeSpotIn`'s move to the middle of the cell.
 4. **Old saves, README, CODEMAP, previews**: an old save's loose nodes stay where they are. Before/after renders.
 
+## Built
+
+- **Step 1**: `Expansion.GridNodeRoomFor` (GridPieces.cs; `WaitingRoomFor` is shared with the mini-boss room) places a sealed
+  one-cell `RoomKind.Node` room one cell out from the map, touching nothing of it, its `MapNode` in the middle. `Game.PlaceNodeRoom`
+  (ExpansionGame.cs), from `PlaceFloatingRooms` each new boss cycle, places a shrine room and a relic room unless one of that kind waits
+  (`NodeRoomsWaiting`); the relic is `Relics.NextOfFaction`. The first cycle's ring of shrines and the 1-3 relics a cycle are gone.
+  Look: the room's tint is `NodeRoomInk` (shrine green), no floating mark (the node is the mark); named "Shrine room" / "Relic room".
+- **Step 2**: a floating room already takes a door to every room touching it. `Expansion.OpenNodeRooms` (host, from
+  `BroadcastExpansion`) turns a node room a piece has reached into a plain built one (`Floating` off): its node is claimed and its
+  other sides take door spots. Bots build toward it (`BotCardGoal`: any sealed room but a mini-boss's). Its cells take set traps (`RoomTraps.Eligible`).
+- **Step 3**: `CellLayout.Node` (x, y; save line field 17, the code fold, turns, mirrors, STAMP / ROLL, whole rooms), the Cell Editor's
+  NODE tool (N, BUILD row; base-only on a tier variant), its problem (in a wall, a pit or within 50 px of the edge). `RoomDesign.Node`
+  (`node` at the end of its line; the ROOMS tab's JOB: PIECE / NODE ROOM row, one-cell rooms only): a node room's problems (one cell,
+  a NODE spot), `RoomDesigns.Roll(..., node)`: pieces never roll one, node rooms only those. `Expansion.NodeSpotIn` stands a shrine or
+  relic on its cell's NODE spot (`CellLayouts.NodeSpot`), waiting or joined.
+- **Step 4**: README, CODEMAP, Docs/Nodes.md, Docs/RelicNodes.md; an old save's loose nodes keep working as before.
+
 ## Open (first guesses)
 
 - Placement: the closest free cell to the map that isn't next to the waiting mini-boss room.
-- A layout's ENEMY spots in a node room stay asleep (no guards) unless asked.
+- A node room's cell plants no ENEMY spots and holds no CHEST spots (the node is its prize); say if it should have guards.

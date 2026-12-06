@@ -79,6 +79,25 @@ namespace Arena
             return (RelicId)(n + i);
         }
 
+        /// The relic a faction's next node room holds (Docs/NodeRooms.md): its first relic no node holds yet, else its relics in turn.
+        public static RelicId NextOfFaction(int faction, IList<MapNode> nodes)
+        {
+            int count = PerFaction[faction % PerFaction.Length];
+            for (int i = 0; i < count; i++)
+            {
+                var r = OfFaction(faction, i);
+                bool held = false;
+                foreach (var n in nodes)
+                    held |= n.Kind == NodeKind.Relic && n.Rule == (int)r + 1;
+                if (!held)
+                    return r;
+            }
+            int all = 0;
+            foreach (var n in nodes)
+                all += n.Kind == NodeKind.Relic ? 1 : 0;
+            return OfFaction(faction, all % count);
+        }
+
         public static string Name(RelicId r) => r == RelicId.WallBounce ? "Wall Bounce" : r == RelicId.Backup ? "Backup" : r == RelicId.HallwayRunner ? "Hallway Runner" : r == RelicId.Thorns ? "Thorns" : IsFaction(r) ? FactionNames[(int)r - Classic] : "";
 
         public static string Desc(RelicId r) => r == RelicId.WallBounce ? "Your shots bounce off walls and pillars once, keeping 70% of their damage."

@@ -139,7 +139,7 @@ namespace Arena
 
         /// A room that may hold traps: a whole-cell Combat room (not the core).
         public static bool Eligible(ExpansionRoom r)
-            => r.Kind == RoomKind.Combat && !r.Floating && r.Surprise == 0 && CellLayouts.OnLattice(r) && !Expansion.IsGridCore(r);
+            => (r.Kind == RoomKind.Combat || r.Kind == RoomKind.Node) && !r.Floating && r.Surprise == 0 && CellLayouts.OnLattice(r) && !Expansion.IsGridCore(r);
 
         /// One cell's traps, in the cell's own frame (0..600): exactly the ones its layout sets (`SetTrapsOf`; a trap odds square rolls,
         /// seeded from the cell's place (cx, cy)). Spike plates take turns (`RoomTrap.Phase`), neighbouring cells the other way round.

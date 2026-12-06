@@ -797,6 +797,13 @@ static partial class Shot {
         typeof(ArenaApp).GetField("cedFrom", f2).SetValue(app, new Vector2(d[0], d[1]));
         typeof(ArenaApp).GetField("cedTo", f2).SetValue(app, new Vector2(d[2], d[3]));
       }
+      if (Environment.GetEnvironmentVariable("CEDNODE") != null)  // CEDNODE=x,y: the layout's NODE spot (Docs/NodeRooms.md), on a blank cell if there are none; a block of wall in the middle
+      {
+        if (CellLayouts.All.Length == 0) CellLayoutEdits.AddNew(CellGen.Empty("Shrine nook"), "Shrine nook");
+        var nl = CellLayoutEdits.Clone(CellLayouts.All[ci]); var nxy = Environment.GetEnvironmentVariable("CEDNODE").Split(',');
+        nl.Node = new[] { int.Parse(nxy[0]), int.Parse(nxy[1]) }; nl.Walls = new[] { new[] { 250, 250, 100, 100 } };
+        CellLayouts.All[ci] = nl; CellLayouts.ForgetTurned();
+      }
       if (Environment.GetEnvironmentVariable("CEDTOOL") != null) typeof(ArenaApp).GetField("cedTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CellTool", f2), int.Parse(Environment.GetEnvironmentVariable("CEDTOOL"))));
       if (Environment.GetEnvironmentVariable("CEDTRAPS") != null)  // set traps on the layout (CEDTRAPS=1): spike plates on two beats, slow lanes, turrets, two lasers, two pits and a Relic chest
       {

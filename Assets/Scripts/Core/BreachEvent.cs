@@ -56,16 +56,24 @@ namespace Arena
                 int j = rg.Int(i + 1);
                 int t = order[i]; order[i] = order[j]; order[j] = t;
             }
+            BreachEventPlan? first = null;  // (the first that fits, if every one would take another breach's Stash cell)
             foreach (int i in order)
             {
                 string why;
                 var pick = Expansion.SurpriseFor(expandSeed, Wave, Expanded, NextSurpriseShape(), out why, bs[i].Pos - bs[i].In * BreachEvent.Behind);
-                if (pick.HasValue)
+                if (!pick.HasValue)
+                    continue;
+                var plan = new BreachEventPlan { At = bs[i], Option = pick.Value };
+                if (!first.HasValue)
+                    first = plan;
+                if (!TakesAStash(pick.Value.Rooms, bs, i))
                 {
-                    eventPlan = new BreachEventPlan { At = bs[i], Option = pick.Value };
+                    eventPlan = plan;
                     break;
                 }
             }
+            if (!eventPlan.HasValue)
+                eventPlan = first;
             if (eventPlan.HasValue)
             {
                 EventMark = eventPlan.Value.At.Pos;
@@ -139,6 +147,21 @@ namespace Arena
             Sounds.Add(Sfx.Pick);
             DoLog("breach event: the wall opens onto a " + Expansion.SurpriseName((SurpriseShape)(rooms[0].Surprise - 1)));
             BroadcastExpansion();
+        }
+
+        /// Would the event's room cover the Stash cell behind any other breach (Docs/BreachRooms.md)? Each would lose its Stash.
+        static bool TakesAStash(List<ExpansionRoom> boxes, Breach[] bs, int gold)
+        {
+            for (int k = 0; k < bs.Length; k++)
+            {
+                if (k == gold)
+                    continue;
+                V2 behind = bs[k].Pos - bs[k].In * BreachEvent.Behind;  // (a Stash is the one lattice cell holding this point)
+                foreach (var q in boxes)
+                    if (behind.X > q.X && behind.X < q.X1 && behind.Y > q.Y && behind.Y < q.Y1)
+                        return true;
+            }
+            return false;
         }
 
         /// Would these boxes overlap (or crowd) the room the gold breach has planned? Its floor is already promised.

@@ -132,7 +132,18 @@ namespace Arena
         /// so building a piece into the cell between joins it. Seeded; null if no spot fits. Kind Gatekeeper, Floating (GatekeeperRoom.cs runs the duel once it opens).
         public static ExpansionRoom? GridMiniFor(int seed, int cycle, IList<ExpansionRoom> built, IList<MapNode> nodes)
         {
-            var rng = new DetRandom(seed * 6007 + cycle * 811 + 71);
+            var r = WaitingRoomFor(new DetRandom(seed * 6007 + cycle * 811 + 71), built, nodes, PieceShape.Domino);
+            if (!r.HasValue)
+                return null;
+            var pick = r.Value;
+            pick.Kind = RoomKind.Gatekeeper;
+            return pick;
+        }
+
+        /// A sealed room of this shape waiting on the lattice one cell out from the map (a mini-boss room, a node room): touching nothing
+        /// of the map, so a piece into a cell between joins it. Floating, no price, no parent; null if no spot fits.
+        static ExpansionRoom? WaitingRoomFor(DetRandom rng, IList<ExpansionRoom> built, IList<MapNode> nodes, PieceShape shape)
+        {
             var start = Game.ArenaMid;
             var firsts = PlacementsFor(built, PieceShape.Mono);
             firsts.Sort((p, q) => q.Mid.DistanceTo(start).CompareTo(p.Mid.DistanceTo(start)));
@@ -144,7 +155,7 @@ namespace Arena
                 // Only spots on the stepping cell: a room must touch nothing else of the map, and every piece covers its spot's
                 // cell, so a spot by the built map can't give one (searching every spot of a big map was a 200 ms hitch).
                 var stepRooms = step.Rooms;
-                var outs = PlacementsFor(map, PieceShape.Domino, sp =>
+                var outs = PlacementsFor(map, shape, sp =>
                 {
                     foreach (var sr in stepRooms)
                         if (Overlaps(sp.X - 1, sp.Y - 1, sp.X + GridCell + 1, sp.Y + GridCell + 1, sr.X, sr.Y, sr.X1, sr.Y1))
@@ -172,12 +183,70 @@ namespace Arena
                     continue;
                 var pick = ok[rng.Int(ok.Count)];
                 pick.Floating = true;
-                pick.Kind = RoomKind.Gatekeeper;
                 pick.Price = 0;
                 pick.Parent = -1;
                 return pick;
             }
             return null;
+        }
+
+        /// A node room (Docs/NodeRooms.md, owner Dec 6): one cell waiting sealed on the lattice one cell out from the map, its node (a
+        /// shrine or relic) in the middle of it until the room's cell layout gives a NODE spot. Seeded; null if no spot fits.
+        public static ExpansionRoom? GridNodeRoomFor(int seed, int cycle, NodeKind kind, IList<ExpansionRoom> built, IList<MapNode> nodes, out MapNode node)
+        {
+            node = default(MapNode);
+            var r = WaitingRoomFor(new DetRandom(seed * 7919 + cycle * 613 + (int)kind * 131 + 29), built, nodes, PieceShape.Mono);
+            if (!r.HasValue)
+                return null;
+            var room = r.Value;
+            room.Kind = RoomKind.Node;
+            node = new MapNode { X = (short)(room.X + room.W / 2), Y = (short)(room.Y + room.H / 2), Kind = kind };
+            return room;
+        }
+
+        /// The node a node room holds (its index in `nodes`), or -1.
+        public static int NodeOfRoom(ExpansionRoom r, IList<MapNode> nodes)
+        {
+            for (int i = 0; i < nodes.Count; i++)
+                if (NodeInside(nodes[i], r.X, r.Y, r.X1, r.Y1))
+                    return i;
+            return -1;
+        }
+
+        /// Node rooms still waiting sealed for a piece, holding a node of this kind.
+        public static int NodeRoomsWaiting(IList<ExpansionRoom> built, IList<MapNode> nodes, NodeKind kind)
+        {
+            int n = 0;
+            foreach (var r in built)
+                if (r.Floating && r.Kind == RoomKind.Node)
+                {
+                    int i = NodeOfRoom(r, nodes);
+                    if (i >= 0 && nodes[i].Kind == kind)
+                        n++;
+                }
+            return n;
+        }
+
+        /// Host: every node room a piece has reached opens for good (no longer Floating: its node is claimed, its other sides take door
+        /// spots like any built room's). True if one opened.
+        public static bool OpenNodeRooms(List<ExpansionRoom> built)
+        {
+            bool any = false;
+            foreach (var r in built)
+                any |= r.Floating && r.Kind == RoomKind.Node;
+            if (!any)
+                return false;
+            var linked = ConnectedAreas(built);
+            bool opened = false;
+            for (int i = 0; i < built.Count; i++)
+                if (built[i].Floating && built[i].Kind == RoomKind.Node && linked[i + 1])
+                {
+                    var r = built[i];
+                    r.Floating = false;
+                    built[i] = r;
+                    opened = true;
+                }
+            return opened;
         }
 
         /// Sealed mini-boss rooms still waiting for a piece.

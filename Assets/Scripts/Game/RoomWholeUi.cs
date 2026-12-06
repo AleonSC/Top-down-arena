@@ -29,7 +29,7 @@ namespace Arena
         bool CedShapeLocked => cedWholeOn && cedWholeTier > 0;
 
         /// Tools a tier variant can't use (walls, pits, stamps).
-        bool CedToolLocked(CellTool t) => CedShapeLocked && (t == CellTool.Wall || t == CellTool.Pit || t == CellTool.Stamp);
+        bool CedToolLocked(CellTool t) => CedShapeLocked && (t == CellTool.Wall || t == CellTool.Pit || t == CellTool.Stamp || t == CellTool.Node);
 
         /// A tier variant's walls, pits and shifting walls put back to BASE's if anything (a group move, a paste) changed them.
         void CedKeepBaseShape()
