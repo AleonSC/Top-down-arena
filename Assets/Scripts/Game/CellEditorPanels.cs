@@ -74,6 +74,7 @@ namespace Arena
             cedDragging = false; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
             cedLasering = false; cedObjMove = -1; cedShiftMove = -1; cedShiftHandle = false; cedShiftFloor = false;
             cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false;  // (CellEditorSpeed.cs)
+            cedPending = null; cedPanning = false;
             cedSelKind = CedThing.None; cedSelIdx = -1;
             cedNumId = "";
         }
@@ -163,6 +164,7 @@ namespace Arena
 
         void CedUndo()
         {
+            CedCommitGrab();
             if (cedDeleted != null && !cedWholeOn)
             {
                 CedUndoDelete();
@@ -178,6 +180,7 @@ namespace Arena
 
         void CedRedoStep()
         {
+            CedCommitGrab();
             if (cedRedo.Count == 0)
                 return;
             cedUndo.Add(CellLayoutEdits.Clone(CedLayout()));
@@ -195,6 +198,9 @@ namespace Arena
                 return;
             bool ctrl = e.control || e.command;
             var k = e.keyCode;
+            if (CedEscTaken(e)) { e.Use(); return; }  // (Escape went through the screen: ArenaSelect.cs)
+            if (k == KeyCode.Escape && CedDragOn) { CedCancelDrag(); e.Use(); return; }
+            if (k == KeyCode.Home) { cedZoom = 1f; cedPan = Vector2.zero; e.Use(); return; }  // (the whole canvas again)
             if (CedSpeedKeys(l, e)) { e.Use(); return; }  // (picks, copy / paste, stamps: CellEditorSpeed.cs)
             if (ctrl && k == KeyCode.Z) { if (e.shift) CedRedoStep(); else CedUndo(); e.Use(); return; }
             if (ctrl && k == KeyCode.Y) { CedRedoStep(); e.Use(); return; }
@@ -259,10 +265,35 @@ namespace Arena
             cedDeleted = null;  // (UNDO only brings a deleted cell back straight after)
             cedWholeOn = false;
             cedIndex = index;
+            cedZoom = 1f;  // (another cell: the whole of it)
+            cedPan = Vector2.zero;
             cedDeleteArm = -1;
             CedLoadHistory();
             CedResetDrag();
             GUIUtility.keyboardControl = 0;  // (out of the search field: the keys work again)
+        }
+
+        readonly Dictionary<string, int> cedUsed = new Dictionary<string, int>();
+        int cedUsedGen = -1;
+
+        /// How many of your rooms use each cell, by name: counted again only after a click or key (`CedGen`), not on every GUI event.
+        Dictionary<string, int> CedUsedInRooms()
+        {
+            int gen = CedGen();
+            if (gen == cedUsedGen)
+                return cedUsed;
+            cedUsedGen = gen;
+            cedUsed.Clear();
+            var names = new HashSet<string>();
+            foreach (var d in RoomDesigns.All)
+            {
+                names.Clear();
+                if (d.Sets) { foreach (var st in d.SetList) foreach (var p in st.Cells) names.Add(p.Cell); }
+                else foreach (var sl in d.Slots) foreach (var p in sl) names.Add(p.Cell);
+                foreach (var n in names)
+                    cedUsed[n] = cedUsed.TryGetValue(n, out int u) ? u + 1 : 1;
+            }
+            return cedUsed;
         }
 
         void DrawCedList(Rect area)
@@ -282,15 +313,7 @@ namespace Arena
             // the rows: headers and layouts, filtered by the search
             var rows = new List<int>();  // >= 0 a built-in layout, -1 - i your template i, -100 - g a header (0 open, 1 room-like, 2 mine)
             string q = cedSearch.Trim().ToLowerInvariant();
-            var used = new Dictionary<string, int>();  // (how many of your rooms use each cell)
-            foreach (var d in RoomDesigns.All)
-            {
-                var names = new HashSet<string>();
-                foreach (var sl in d.Slots) foreach (var p in sl) names.Add(p.Cell);
-                if (d.Sets) { names.Clear(); foreach (var st in d.SetList) foreach (var p in st.Cells) names.Add(p.Cell); }
-                foreach (var n in names)
-                    used[n] = used.TryGetValue(n, out int u) ? u + 1 : 1;
-            }
+            var used = CedUsedInRooms();  // (how many of your rooms use each cell)
             Func<CellLayout, bool> Match = c => (q.Length == 0 || c.Name.ToLowerInvariant().Contains(q)) && CellFilterKeeps(cedFilter, c, used.ContainsKey(c.Name));
             foreach (int g in new[] { 2, 0, 1 })  // (MINE first: the cells you made, `CellLayout.Made`; then open, room-like)
             {

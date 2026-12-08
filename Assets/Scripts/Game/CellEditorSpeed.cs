@@ -176,7 +176,7 @@ namespace Arena
                 }
                 if (select && !e.shift && cedBoxes.Exists(b => lx >= b[0] && lx <= b[2] && ly >= b[1] && ly <= b[3]))
                 {
-                    CedPush();  // grab the whole pick: it follows the mouse square by square
+                    CedPushGrab();  // grab the whole pick: it follows the mouse square by square
                     cedGroupMove = true;
                     cedGroupGrab = new Vector2(lx, ly);
                     cedGroupOrig = CellLayoutEdits.Clone(l);
@@ -244,9 +244,32 @@ namespace Arena
                 else cedNote = "Select a thing or drag a box with SELECT first.";
                 return true;
             }
+            if (ctrl && k == KeyCode.X)
+            {
+                var piece = CedPiece(l, out _);
+                if (piece != null)
+                {
+                    cedClip = CellGen.AsStamp(piece, "Clip");
+                    CedDeletePiece(l);
+                    cedNote = "Cut " + CellGen.Count(cedClip) + " things. Ctrl+V pastes at the mouse.";
+                }
+                else cedNote = "Select a thing or drag a box with SELECT first.";
+                return true;
+            }
+            if (ctrl && k == KeyCode.A)
+            {
+                cedTool = CellTool.Select;  // everything on the canvas, as one pick
+                CedSelect(CedThing.None, -1);
+                cedBoxes.Clear();
+                cedBoxes.Add(new[] { 0, 0, CedFW, CedFH });
+                int n = CedPickedCount(l);
+                if (n == 0) cedBoxes.Clear();
+                cedNote = n == 0 ? "Nothing to pick." : n + " picked. Drag to move, Ctrl+C copy, Ctrl+X cut, Ctrl+D duplicate, Delete.";
+                return true;
+            }
             if (ctrl && k == KeyCode.V)
             {
-                if (cedClip != null) { CedDrop(l, cedClip, 0, false, cedMouse.x, cedMouse.y, "Pasted"); cedTool = CellTool.Select; }
+                if (cedClip != null) { CedDrop(l, cedClip, 0, false, cedMouse.x, cedMouse.y, "Pasted (SELECT is on to move it)"); cedTool = CellTool.Select; }
                 return true;
             }
             if (cedTool == CellTool.Stamp && !ctrl && (k == KeyCode.R || k == KeyCode.F))

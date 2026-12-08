@@ -11,7 +11,7 @@ namespace Arena
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
     public partial class ArenaApp
     {
-        enum CoreTool { Wall, Pillar, Crate, Heavy, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Floor, Enemy, Erase }
+        enum CoreTool { Wall, Pillar, Crate, Heavy, Chest, Pit, Spikes, Slow, Turret, Laser, Shift, Floor, Enemy, Erase, Select }  // (Select: ArenaSelect.cs)
 
         /// The LASER tool's motions on the core (as the Cell Editor's `CedLaserMoves`, a sweep's reach in the core's units: 100 a square).
         static readonly int[][] CoreLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -173,12 +173,12 @@ namespace Arena
         }
 
         /// The piece under a core-frame point (the small things, then the newest wall, pit or plate), or -1.
-        static int CorePieceAt(int[][] pieces, float x, float y)
+        static int CorePieceAt(int[][] pieces, float x, float y, int hidden = 0)
         {
             for (int pass = 0; pass < 2; pass++)
                 for (int i = pieces.Length - 1; i >= 0; i--)
                 {
-                    if (CoreArea(pieces[i]) == (pass == 0))
+                    if (CoreArea(pieces[i]) == (pass == 0) || (hidden & (1 << (int)CoreLayerOf(pieces[i]))) != 0)  // (a hidden layer's pieces aren't there to click)
                         continue;
                     if (pieces[i][0] == CoreLayouts.Trap && pieces[i][1] == (int)TrapKind.Laser && !CoreNearLaser(pieces[i], x, y))
                         continue;
@@ -437,11 +437,12 @@ namespace Arena
                 }
                 default:
                 {
-                    string hint = coreTool == CoreTool.Turret ? "goes into the nearest wall"
+                    string hint = coreTool == CoreTool.Select ? (corePick.Count > 0 ? corePick.Count + " picked: drag to move, arrows nudge, Ctrl+C / X / D, Delete." : "Click a piece or drag a box (Shift adds). Ctrl+A picks all, Ctrl+V pastes.")
+                        : coreTool == CoreTool.Turret ? "goes into the nearest wall"
                         : coreTool == CoreTool.Pit ? "a void: enemies shoved in die"
                         : coreTool == CoreTool.Slow ? "slows whoever stands in it" : "";
                     if (hint.Length > 0)
-                        Ui.Label(tc.Next(18f), hint, 9, CrtStyle.Muted, TextAnchor.MiddleLeft, false, true);
+                        Ui.Label(tc.Next(coreTool == CoreTool.Select ? 30f : 18f), hint, 9, CrtStyle.Muted, coreTool == CoreTool.Select ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft, false, true);
                     break;
                 }
             }
@@ -491,31 +492,63 @@ namespace Arena
         void DrawCoreCanvas(Rect cv, float k, Rect area, int[][] pieces, Func<int, bool, float> gridAlpha,
             Action<Func<float, float, float, float, Rect>, Func<float, float, float, Rect>> under)
         {
-            Func<float, float, float, float, Rect> At = (x, y, w, h) => new Rect(cv.x + (x - area.x) * k, cv.y + (y - area.y) * k, w * k, h * k);
+            // The view (the core's plans; an arena's frame has its handles round it): the wheel zooms about the mouse, the middle button
+            // (or Space and a drag) pans, Home shows it all. Zoomed, the canvas is its own clipped group (ArenaSelect.cs).
+            coreCanvasOn = cv;
+            coreCanvasK = k;
+            float zoom = coreOnArena || CedInPlace ? 1f : Mathf.Clamp(coreZoom, 1f, CedZoomMax);
+            {
+                var ev = Event.current;
+                if (!coreOnArena && !CedInPlace && ev.type == EventType.ScrollWheel && cv.Contains(ev.mousePosition) && cedPop == CedPop.None)
+                {
+                    float nz = Mathf.Clamp(zoom * (ev.delta.y < 0f ? 1.25f : 0.8f), 1f, CedZoomMax);
+                    if (nz < 1.02f) nz = 1f;
+                    var spot = corePan + (ev.mousePosition - cv.position) / (k * zoom);  // (the spot under the mouse stays under it)
+                    corePan = spot - (ev.mousePosition - cv.position) / (k * nz);
+                    coreZoom = zoom = nz;
+                    ev.Use();
+                }
+            }
+            corePan = zoom <= 1f ? Vector2.zero : new Vector2(Mathf.Clamp(corePan.x, 0f, area.width - area.width / zoom), Mathf.Clamp(corePan.y, 0f, area.height - area.height / zoom));
+            var pan = zoom <= 1f ? Vector2.zero : corePan;
+            bool grouped = zoom > 1f;
+            if (grouped)
+            {
+                GUI.BeginGroup(cv);
+                cv = new Rect(0f, 0f, cv.width, cv.height);
+            }
+            k *= zoom;
+            Func<float, float, float, float, Rect> At = (x, y, w, h) => new Rect(cv.x + (x - area.x - pan.x) * k, cv.y + (y - area.y - pan.y) * k, w * k, h * k);
             coreDrawArea = area;
             Ui.Fill(cv, CrtStyle.PanelShade.WithAlpha(1f));
             for (int g = (int)area.x + CoreLayouts.Sq; g < area.xMax; g += CoreLayouts.Sq)
                 Ui.Fill(At(g, area.y, 1f / k, area.height), CrtStyle.Ink.WithAlpha(gridAlpha(g, true)));
             for (int g = (int)area.y + CoreLayouts.Sq; g < area.yMax; g += CoreLayouts.Sq)
                 Ui.Fill(At(area.x, g, area.width, 1f / k), CrtStyle.Ink.WithAlpha(gridAlpha(g, false)));
-            Func<float, float, float, Rect> Spot = (x, y, r) => new Rect(cv.x + (x - area.x) * k - r, cv.y + (y - area.y) * k - r, r * 2f, r * 2f);
+            Func<float, float, float, Rect> Spot = (x, y, r) => new Rect(cv.x + (x - area.x - pan.x) * k - r, cv.y + (y - area.y - pan.y) * k - r, r * 2f, r * 2f);
             under?.Invoke(At, Spot);
 
-            foreach (var p in pieces)  // (pits under everything, then plates, then the rest)
-                if (p[0] == CoreLayouts.Pit || p[0] == CoreLayouts.RoundPit)
+            foreach (var p in pieces)  // (pits under everything, then plates, then the rest; a hidden layer's aren't drawn: VIEW)
+                if ((p[0] == CoreLayouts.Pit || p[0] == CoreLayouts.RoundPit) && CoreShown(p))
                     CoreDrawPiece(At, Spot, p, 1f);
             foreach (var p in pieces)
-                if (p[0] == CoreLayouts.Trap && CoreArea(p))
+                if (p[0] == CoreLayouts.Trap && CoreArea(p) && CoreShown(p))
                     CoreDrawPiece(At, Spot, p, 1f);
             foreach (var p in pieces)
-                if (p[0] != CoreLayouts.Pit && p[0] != CoreLayouts.RoundPit && !(p[0] == CoreLayouts.Trap && CoreArea(p)))
+                if (p[0] != CoreLayouts.Pit && p[0] != CoreLayouts.RoundPit && !(p[0] == CoreLayouts.Trap && CoreArea(p)) && CoreShown(p))
                     CoreDrawPiece(At, Spot, p, 1f);
-            CrtKit.Frame(cv, 2f, CrtStyle.Ink.WithAlpha(0.8f));
 
             var e = Event.current;
             var m = e.mousePosition;
-            float lx = area.x + (m.x - cv.x) / k, ly = area.y + (m.y - cv.y) / k;
+            bool mouseUp = e.type == EventType.MouseUp;
+            float lx = area.x + pan.x + (m.x - cv.x) / k, ly = area.y + pan.y + (m.y - cv.y) / k;
             bool over = cv.Contains(m) && area.Contains(new Vector2(lx, ly));
+            if (over)
+                coreMouse = new Vector2(lx, ly);
+            if (coreTool != CoreTool.Select && !coreGroupMove && corePick.Count > 0)
+                CoreClearPick();  // (the pick is SELECT's)
+            CoreDrawPick(At, pieces, lx, ly, over, e.shift);
+            CrtKit.Frame(cv, 2f, CrtStyle.Ink.WithAlpha(0.8f));
             bool middle = CoreClickTool(coreTool);  // (crates, pillars and the other spot things sit on a square's middle; walls' corners on lines)
             int snap = coreTool == CoreTool.Wall && !coreThin ? CoreSnap : CoreSnap / 2;  // (and SHIFT WALL's boxes)  // (THIN walls, pits, plates and lasers: the half-square grid)
             float sx = middle ? Mathf.Floor(lx / CoreSnap) * CoreSnap + CoreSnap / 2 : Mathf.Round(lx / snap) * snap;
@@ -525,10 +558,26 @@ namespace Arena
             bool shiftSel = coreShiftSel >= 0 && coreShiftSel < pieces.Length && (pieces[coreShiftSel][0] == CoreLayouts.Shifter || pieces[coreShiftSel][0] == CoreLayouts.Floor);
             if (!shiftSel)
                 coreShiftSel = -1;
-            if (e.type == EventType.MouseDown && over && GUI.enabled && e.button == 0 && shiftSel && CoreShiftPicked() && pieces[coreShiftSel][CoreMotionAt(pieces[coreShiftSel]) + ShiftingWalls.SlideDir] != 0
+            if (e.type == EventType.MouseDown && over && grouped && (e.button == 2 || (e.button == 0 && Input.GetKey(KeyCode.Space))))
+            {
+                corePanning = true;  // the view follows the mouse
+                corePanGrab = m;
+                corePanFrom = corePan;
+                e.Use();
+            }
+            else if (corePanning && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
+            {
+                corePan = corePanFrom - (m - corePanGrab) / k;
+                if (e.type == EventType.MouseUp)
+                    corePanning = false;
+                e.Use();
+            }
+            else if ((coreTool == CoreTool.Select || coreBoxing || coreGroupMove) && CoreSelMouse(pieces, lx, ly, over, area))
+                e.Use();
+            else if (e.type == EventType.MouseDown && over && GUI.enabled && e.button == 0 && shiftSel && CoreShiftPicked() && pieces[coreShiftSel][CoreMotionAt(pieces[coreShiftSel]) + ShiftingWalls.SlideDir] != 0
                 && new Vector2(ShiftHandle(CoreMotionRow(pieces[coreShiftSel])).X - lx, ShiftHandle(CoreMotionRow(pieces[coreShiftSel])).Y - ly).magnitude < 40f)
             {
-                CorePush();  // the selected shifting wall's slide handle: dragging it sets the track's reach
+                CoreGrab(pieces);  // the selected shifting wall's slide handle: dragging it sets the track's reach
                 coreShiftHandle = true;
                 e.Use();
             }
@@ -542,12 +591,13 @@ namespace Arena
             }
             else if (e.type == EventType.MouseDown && over && GUI.enabled)
             {
-                int hit = CorePieceAt(pieces, lx, ly);
+                int hit = CorePieceAt(pieces, lx, ly, coreHidden);
                 if (e.button == 1 || (e.button == 0 && coreTool == CoreTool.Erase))
                 {
                     if (hit >= 0)
                     {
                         CorePush();
+                        CoreClearPick();  // (the pieces after it move up one)
                         coreEnemySel = -1;
                         var l = new List<int[]>(pieces);
                         l.RemoveAt(hit);
@@ -558,7 +608,7 @@ namespace Arena
                 {
                     if (hit >= 0 && (!CoreArea(pieces[hit]) || (CoreToolOf(pieces[hit]) == coreTool && !e.shift)))
                     {
-                        CorePush();  // grab it (a wall, pit or plate with its own tool; Shift draws a new one over it)
+                        CoreGrab(pieces);  // grab it (a wall, pit or plate with its own tool; Shift draws a new one over it)
                         coreMoveIdx = hit;
                         if (pieces[hit][0] == CoreLayouts.Shifter || pieces[hit][0] == CoreLayouts.Floor)
                             coreShiftSel = hit;  // (the SHIFT WALL or FLOOR tool's panel edits it)
@@ -573,6 +623,9 @@ namespace Arena
                         }
                         coreGrab = new Vector2(sx, sy);
                         coreOrigPiece = (int[])pieces[hit].Clone();
+                    }
+                    else if (coreTool == CoreTool.Select || coreTool == CoreTool.Erase)
+                    {
                     }
                     else if (!CoreClickTool(coreTool))
                     {
@@ -615,6 +668,9 @@ namespace Arena
                 e.Use();
             }
 
+            if (mouseUp)
+                CoreCommitGrab();  // (a grab that changed something is an UNDO step now)
+
             if (coreDragging)
             {
                 var w = CoreDragged(area);
@@ -641,6 +697,13 @@ namespace Arena
             }
             if (over)
                 Ui.Label(new Rect(cv.x + 6f, cv.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, CrtStyle.Muted);
+            if (grouped)
+            {
+                var zr = new Rect(cv.xMax - 216f, cv.yMax - 20f, 210f, 16f);
+                Ui.Fill(zr, CrtStyle.PanelShade.WithAlpha(0.8f));
+                Ui.Label(zr, "x" + zoom.ToString("0.0") + "  ·  middle-drag pans  ·  HOME: all", 9, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
+                GUI.EndGroup();
+            }
         }
 
         void CoreDrawPiece(Func<float, float, float, float, Rect> at, Func<float, float, float, Rect> spot, int[] p, float strength)

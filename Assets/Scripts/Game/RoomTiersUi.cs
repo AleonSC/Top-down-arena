@@ -233,7 +233,7 @@ namespace Arena
         /// COPY CODE: the room's line and its cells (with their tier variants), to paste to Claude.
         void RdCopyCode(RoomDesign room)
         {
-            GUIUtility.systemCopyBuffer = LayoutFold.RoomCopyText(room, i => CedDirty(i) ? cedWork[i] : null);
+            GUIUtility.systemCopyBuffer = LayoutFold.RoomCopyText(room, i => CedDirtyNow(i) ? cedWork[i] : null);
             rdNote = "Copied " + room.Name + "'s code (its line and " + RoomDesigns.CellsOf(room).Count + " cells, with their tier variants): paste it to Claude to put in the game as is.";
         }
 

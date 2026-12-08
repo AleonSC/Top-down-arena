@@ -44,7 +44,7 @@ namespace Arena
             if (screenDev != null)
                 return;
             screenDev = new UiScreen("dev", DrawDevMenu) { Modal = false, ModalFn = () => session.Screen != AppScreen.Game, EscNeedsFreeFocus = true };
-            screenCellEd = new UiScreen("cellEd", DrawCellEditor);
+            screenCellEd = new UiScreen("cellEd", DrawCellEditor) { EscNeedsFreeFocus = true, OnEsc = CedEsc };  // (Esc: a popover, a drag, a pick, then the editor; ArenaSelect.cs)
             screenUiEd = new UiScreen("uiEd", DrawUiEditor) { Modal = false, ModalFn = () => !uiedPlay, EscNeedsFreeFocus = true, OnEsc = UiEdEsc };  // UiEditorUi.cs
         }
 

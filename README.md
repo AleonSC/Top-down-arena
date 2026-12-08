@@ -3189,6 +3189,23 @@ its fields the game's keys are off. Outside a run only ACCOUNT, WORLD and LABS s
   **30**, **MAX** (1000) and **RESET** (rank 1). Cosmetics the new rank hasn't reached come off. **MAX** also
   unlocks everything (every Boss Hunt, every perk, all perk slots, the Wildcard; saved on the profile) and **RESET** locks it
   again. ACCOUNT shows outside a run too (main menu or lobby).
+- **CELL EDITOR (LABS):** three tabs, CELLS / ROOMS / ARENAS. Working in it (owner Dec 8 audit):
+  - **Nothing is dropped by closing.** X or Esc keeps your unsaved cells and their UNDO (as the other tabs' plans were kept
+    already); a gold **UNSAVED** tag sits by the X until SAVE. Only quitting the game loses unsaved work. (In the Cell Editor
+    mode every edit is in everyone's game at once, so the editor opens fresh there.)
+  - **Esc** shuts an open menu, then cancels a drag in progress (a thing being moved goes back), then lets go of the
+    selection, and only then closes the editor.
+  - **UNDO steps are real edits:** a click that only selects adds none (and keeps REDO).
+  - **Zoom:** the wheel zooms the canvas about the mouse (up to x6), the middle button (or Space and a drag) pans, **Home**
+    shows it all again: cells, whole rooms and the Grid Core's plans.
+  - **A white ring** under the mouse marks the thing a click would pick up (with ERASE, red: the thing it would remove); no
+    ring means the tool places or draws there.
+  - **CELLS keys:** Ctrl+C / X / V copy, cut, paste, Ctrl+D duplicate, **Ctrl+A** picks everything, Delete, the arrows.
+  - **ARENAS (Grid Core and boss arenas):** **SELECT** (V) clicks a piece or drags a box (Shift adds), drags the pick, and takes
+    Delete, the arrows and Ctrl+C / X / V / D / A like CELLS (a copy pastes only into the kind it came from: a core's
+    squares and an arena's differ). **VIEW** hides layers (walls, pillars + crates, traps, pits + floors, chests, enemies).
+    The tool keys match CELLS where a tool is on both and no letter means two things: **1** WALL, **2** PIT, **3** PILLAR,
+    **4** CRATE, **5** HEAVY (were P, C, H), V SELECT, X ERASE. The Hunt Hub's plan keeps its five tools.
 - **ERRORS (anywhere):** the error log. Every error, exception and warning the game logs, from the moment it starts, in a sheet
   beside the window: newest first, the same message folded into one row with a count (**x14**) and when it last happened. The key shows
   how many errors there have been and turns red with new ones until you open it. **ERRORS** / **+ WARNINGS** pick what's listed; click a

@@ -53,7 +53,7 @@ namespace Arena
             if (cedPop == CedPop.None)
                 return;
             bool inside = cedPopRect.Contains(e.mousePosition);
-            if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
+            if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape && !CedEscTaken(e))
             {
                 cedPop = CedPop.None;
                 e.Use();
@@ -159,9 +159,11 @@ namespace Arena
             string[] lines = cedTab == 0 ? new[]
             {
                 "CELLS: the pile of cells rooms are built from. Pick one on the left, draw on the canvas, SAVE.",
-                "Left click: place or drag  ·  Right click: remove  ·  Shift: draw over a thing",
-                "Tools: 1 WALL  2 PIT  V SELECT  B STAMP  ·  Q W G E R U T Y: the PLACE tiles",
-                "Ctrl+Z / Y undo, redo  ·  Ctrl+S save  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+C / V copy, paste",
+                "Left click: place or drag (a white ring: the click picks that up)  ·  Right click: remove  ·  Shift: draw over a thing",
+                "Tools: 1 WALL  2 PIT  V SELECT  B STAMP  N NODE  ·  Q W G E R U T Y: PLACE  ·  K O L I P: WIRING",
+                "Ctrl+Z / Y undo, redo  ·  Ctrl+S save  ·  Del, arrows, Ctrl+D the selected  ·  Ctrl+C / X / V copy, cut, paste  ·  Ctrl+A all",
+                "Wheel: zoom  ·  middle-drag (or Space + drag): pan  ·  Home: the whole canvas  ·  Esc: cancel a drag",
+                "Closing keeps your unsaved cells (UNSAVED by the X) until you quit the game: SAVE writes them.",
                 "TURN shows the cell turned; MIRROR X / Y place a mirrored copy too; VIEW hides layers.",
                 "+ NEW: a blank cell, a copy of this one, a whole room drawn as one, or text drafts.",
                 "MORE: revert, clear, copy the code line, the folder, delete a new cell (press twice; UNDO brings it back).",
@@ -179,13 +181,15 @@ namespace Arena
             : new[]
             {
                 "ARENAS: the big floor plans: the hunt hub's six, the grid core's ten and each boss's arena.",
-                "Pick one with < > or the name key over the canvas.  Left click: place or drag  ·  Right click: remove",
-                "Tools: 1 WALL  P PILLAR  C CRATE  H HEAVY  T CHEST  2 PIT  Q SPIKES  W SLOW",
-                "       E TURRET  R LASER  S SHIFT WALL  F FLOOR  Y ENEMY  X ERASE",
+                "Pick one with < > or the name key over the canvas.  Left click: place or drag (a white ring: the click picks that up)  ·  Right click: remove",
+                "Tools: 1 WALL  2 PIT  3 PILLAR  4 CRATE  5 HEAVY  T CHEST  Q SPIKES  W SLOW",
+                "       E TURRET  R LASER  S SHIFT WALL  F FLOOR  Y ENEMY  V SELECT  X ERASE",
+                "SELECT (core, arenas): click or drag a box (Shift adds), drag to move  ·  Del, arrows  ·  Ctrl+C / X / V / D  ·  Ctrl+A all",
+                "VIEW hides layers  ·  Core: wheel zooms, middle-drag (or Space + drag) pans, Home shows it all  ·  Esc: cancel a drag",
                 "Ctrl+Z / Y undo, redo  ·  Ctrl+S save. A boss arena grows or shrinks by its gold handles.",
                 "MORE: revert, back to the code's plan, copy its code, the folder, clear.",
             };
-            float w = 560f, h = 30f + lines.Length * 18f;
+            float w = 640f, h = 30f + lines.Length * 18f;
             var r = new Rect(DevPanel.xMax - 20f - w, DevPanel.y + 52f, w, h);
             cedPopRect = r;
             Ui.Fill(r, CrtStyle.PanelShade.WithAlpha(1f));
