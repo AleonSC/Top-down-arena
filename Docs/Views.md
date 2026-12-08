@@ -81,6 +81,11 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    body, behind the camera); the eye sinks to the floor while you're downed and the weapon is put away. Checked and
    already fine: dodges and dashes go where you look (the move keys turn with it), leaps and ground targets use the aim
    point, interact and revive prompts follow the camera (ToUi).
+   **3D audit (Dec 8)**, the owner's picks: walls and props in front of you turn see-through and anyone a wall hides is
+   outlined over it (you gold, teammates cyan, enemies red; walls were 72 high, hiding 86 units of floor behind them at
+   50°, ~200 at 70°); crates and barrels over the HUD fade like the near walls; the camera frames the flat view's floor to
+   fill the screen at any tilt (a lens shift, at most 1.5x nearer; 70° had ~40% of the screen empty); the pointer on an
+   enemy's body aims at that enemy (the floor under its upper half was behind it).
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 

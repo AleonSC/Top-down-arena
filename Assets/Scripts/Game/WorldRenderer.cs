@@ -412,7 +412,7 @@ namespace Arena
                 {
                     if (MysteryWarp(e.Disp, e.Id, e.Def.Radius))  // (a mystery room just opened: its enemies warp in last, MysteryDoorLook.cs)
                         continue;
-                    PvStand(e.Disp, e.Def.Radius);  // (first person: stood up, Views/Projection)
+                    PvStandEnemy(e);  // (a camera view: stood up, shown through walls in 3D, Views/Projection)
                     DrawEnemy(e, t);
                     PvFloor();
                 }
