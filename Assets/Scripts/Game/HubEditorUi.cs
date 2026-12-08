@@ -11,7 +11,7 @@ namespace Arena
     /// motion panel, ShiftWallPanel.cs, shows under the plan); COPY CODE copies the plan's line as the code keeps it (HubLayouts.Generated.cs).
     public partial class ArenaApp
     {
-        enum HubTool { Wall, Crate, Heavy, Shift, Erase }
+        enum HubTool { Wall, Crate, Heavy, Shift, Erase, Select }  // (SELECT: HubSelect.cs)
 
         const int HubSnap = 50, HubMinWall = 50;  // the floor grid (RoomTraps.Tile): wall corners on its lines, a wall at least a square thick
         const float HubCrate = 40f;
@@ -150,6 +150,7 @@ namespace Arena
 
         void DrawHubCanvas(Rect cv, float k, HubLayoutData d)
         {
+            hubCanvasOn = cv;
             Func<float, float, float, float, Rect> At = (x, y, w, h) => new Rect(cv.x + x * k, cv.y + y * k, w * k, h * k);
             Ui.Fill(cv, CrtStyle.PanelShade.WithAlpha(1f));
             for (int g = 100; g < Game.Width; g += 100)
@@ -194,8 +195,15 @@ namespace Arena
             float lx = (m.x - cv.x) / k, ly = (m.y - cv.y) / k;
             float sx = HubSnapTo(lx, Game.Width), sy = HubSnapTo(ly, Game.Height);
             bool shiftSel = hubTool == HubTool.Shift && hubShiftSel >= 0;
+            if (over)
+                hubMouse = new Vector2(lx, ly);
+            if (hubTool != HubTool.Select && !hubGroupMove && hubPick.Count > 0)
+                HubClearPick();  // (the pick is SELECT's)
+            HubDrawPick(At, d, lx, ly, over, e.shift);
 
-            if (e.type == EventType.MouseDown && over && GUI.enabled && e.button == 0 && shiftSel && d.Shifters[hubShiftSel][ShiftingWalls.SlideDir] != 0
+            if ((hubTool == HubTool.Select || hubBoxing || hubGroupMove) && HubSelMouse(d, lx, ly, over))
+                e.Use();
+            else if (e.type == EventType.MouseDown && over && GUI.enabled && e.button == 0 && shiftSel && d.Shifters[hubShiftSel][ShiftingWalls.SlideDir] != 0
                 && new Vector2(ShiftHandle(d.Shifters[hubShiftSel]).X - lx, ShiftHandle(d.Shifters[hubShiftSel]).Y - ly).magnitude < 20f)
             {
                 HubPush();  // the selected shifting wall's slide handle: dragging it sets the track's reach
@@ -218,6 +226,7 @@ namespace Arena
                     if (HubPartAt(d, lx, ly, out kind, out idx))
                     {
                         HubPush();
+                        HubClearPick();  // (its indices are the plan's as it was)
                         if (kind == 0) d.Boxes = HubRemove(d.Boxes, idx);
                         else if (kind == 3) { d.Shifters = HubRemove(d.Shifters, idx); hubShiftSel = -1; }
                         else if (kind == 1) d.Crates = HubRemove(d.Crates, idx);

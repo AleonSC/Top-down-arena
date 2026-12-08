@@ -7,8 +7,8 @@ namespace Arena
     /// The ARENAS tab's SELECT tool, layers and view on the core's and a boss arena's canvas (`DrawCoreCanvas`, CoreEditorUi.cs),
     /// as the CELLS tab has them: a click or a dragged box picks pieces (Shift adds), a drag moves the pick, Delete, the arrows,
     /// Ctrl+C / X / V / D / A work on it; VIEW hides layers; the wheel zooms the core's canvas and the middle button pans it; a white
-    /// ring shows what a click would pick up; a grab that moves nothing adds no UNDO step; Escape cancels a drag. The hub's canvas
-    /// (HubEditorUi.cs) keeps its own five tools.
+    /// ring shows what a click would pick up; a grab that moves nothing adds no UNDO step; Escape cancels a drag. The hub's plan
+    /// has its own SELECT (HubSelect.cs).
     public partial class ArenaApp
     {
         readonly List<int> corePick = new List<int>();   // the picked pieces (indices in the plan's pieces)
@@ -369,6 +369,11 @@ namespace Arena
             {
                 if (CedDragOn) { CedCancelDrag(); return true; }
                 if (cedBoxes.Count > 0 || cedSelKind != CedThing.None) { cedBoxes.Clear(); CedSelect(CedThing.None, -1); return true; }
+            }
+            else if (cedTab == 2 && arKind == 0)
+            {
+                if (HubDragOn) { HubCancelDrag(); return true; }
+                if (hubPick.Count > 0) { HubClearPick(); return true; }
             }
             else if (cedTab == 2 && arKind != 0 && !ArNoCore)
             {

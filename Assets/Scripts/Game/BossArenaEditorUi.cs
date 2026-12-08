@@ -124,7 +124,8 @@ namespace Arena
                 new Rect(cv.x - 6f, cv.center.y - 18f, 12f, 36f), new Rect(cv.xMax - 6f, cv.center.y - 18f, 12f, 36f),
                 new Rect(cv.center.x - 18f, cv.y - 6f, 36f, 12f), new Rect(cv.center.x - 18f, cv.yMax - 6f, 36f, 12f),
             };
-            if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled)
+            bool zoomed = coreZoom > 1f && !CedInPlace;  // (zoomed in, the canvas fills its frame: the handles wait for Home)
+            if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled && !zoomed)
                 for (int s = 0; s < 4; s++)
                     if (grips[s].Contains(e.mousePosition))
                     {
@@ -166,7 +167,7 @@ namespace Arena
             });
 
             // the grips over the canvas, each with its margin
-            for (int s = 0; s < 4; s++)
+            for (int s = 0; s < 4 && coreZoom <= 1f; s++)
             {
                 var g = s == 0 ? new Rect(cv.x - 6f, cv.center.y - 18f, 12f, 36f) : s == 1 ? new Rect(cv.xMax - 6f, cv.center.y - 18f, 12f, 36f)
                     : s == 2 ? new Rect(cv.center.x - 18f, cv.y - 6f, 36f, 12f) : new Rect(cv.center.x - 18f, cv.yMax - 6f, 36f, 12f);

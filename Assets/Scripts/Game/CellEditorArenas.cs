@@ -32,9 +32,9 @@ namespace Arena
             AT(CoreTool.Erase, "ERASE", KeyCode.X, CrtStyle.Danger),
         };
 
-        static bool HubHas(CoreTool t) => t == CoreTool.Wall || t == CoreTool.Crate || t == CoreTool.Heavy || t == CoreTool.Shift || t == CoreTool.Erase;
-        static HubTool HubToolOf(CoreTool t) => t == CoreTool.Crate ? HubTool.Crate : t == CoreTool.Heavy ? HubTool.Heavy : t == CoreTool.Shift ? HubTool.Shift : t == CoreTool.Erase ? HubTool.Erase : HubTool.Wall;
-        static CoreTool CoreToolOfHub(HubTool t) => t == HubTool.Crate ? CoreTool.Crate : t == HubTool.Heavy ? CoreTool.Heavy : t == HubTool.Shift ? CoreTool.Shift : t == HubTool.Erase ? CoreTool.Erase : CoreTool.Wall;
+        static bool HubHas(CoreTool t) => t == CoreTool.Wall || t == CoreTool.Crate || t == CoreTool.Heavy || t == CoreTool.Shift || t == CoreTool.Erase || t == CoreTool.Select;
+        static HubTool HubToolOf(CoreTool t) => t == CoreTool.Crate ? HubTool.Crate : t == CoreTool.Heavy ? HubTool.Heavy : t == CoreTool.Shift ? HubTool.Shift : t == CoreTool.Erase ? HubTool.Erase : t == CoreTool.Select ? HubTool.Select : HubTool.Wall;
+        static CoreTool CoreToolOfHub(HubTool t) => t == HubTool.Crate ? CoreTool.Crate : t == HubTool.Heavy ? CoreTool.Heavy : t == HubTool.Shift ? CoreTool.Shift : t == HubTool.Erase ? CoreTool.Erase : t == HubTool.Select ? CoreTool.Select : CoreTool.Wall;
 
         /// Every drag on the ARENAS canvases let go.
         void ArResetDrag()
@@ -48,6 +48,8 @@ namespace Arena
             arenaDragSide = -1;
             CoreClearPick();  // (ArenaSelect.cs)
             corePending = null;
+            HubClearPick();   // (HubSelect.cs)
+            hubPending = null;
             corePanning = false;
         }
 
@@ -275,6 +277,7 @@ namespace Arena
                 finally { coreOnArena = was; }
                 if (took) { e.Use(); return; }
             }
+            if (arKind == 0 && HubSelKeys(e)) { e.Use(); return; }  // (HubSelect.cs)
             if (ctrl)
                 return;
             foreach (var t in ArTiles)
@@ -293,7 +296,10 @@ namespace Arena
             coreDragging = false;
             hubDragging = false;
             if (t != CoreTool.Select)
+            {
                 CoreClearPick();
+                HubClearPick();
+            }
         }
 
         // --- The tab ------------------------------------------------------------------------------------------------------------
@@ -437,7 +443,7 @@ namespace Arena
             if (CoreMotionTool)
                 DrawArMotionUnder(new Rect(region.x, frame.yMax + 6f, region.width, region.yMax - frame.yMax - 6f));
             else
-                Ui.Label(new Rect(cv.x, cv.yMax + 4f, cv.width, 14f), "Drag a gold handle to grow or shrink a side (50 px a square, up to 800 out, 200 in).", 9, CrtStyle.Muted, TextAnchor.UpperLeft);
+                Ui.Label(new Rect(cv.x, cv.yMax + 4f, cv.width, 14f), coreZoom > 1f ? "Zoomed in x" + coreZoom.ToString("0.0") + ": the middle button pans, Home shows it all (and the gold handles)." : "Drag a gold handle to grow or shrink a side (50 px a square, up to 800 out, 200 in).", 9, CrtStyle.Muted, TextAnchor.UpperLeft);
         }
 
         /// Under the core's or an arena's canvas: the picked shifting wall's or moving floor's motion panel, or how to get one.
@@ -479,7 +485,7 @@ namespace Arena
                 }
                 tc.Space(4f);
             }
-            CedSection(tc.Next(12f), "TOOLS", arKind == 0 ? "the hub's five" : "");
+            CedSection(tc.Next(12f), "TOOLS", arKind == 0 ? "the hub's six" : "");
             var tiles = new List<ArTile>();
             foreach (var t in ArTiles)
                 if (arKind != 0 || HubHas(t.Tool))

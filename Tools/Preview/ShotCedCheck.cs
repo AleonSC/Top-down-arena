@@ -9,7 +9,8 @@ using UnityEngine;
 // (`DrawCellEditor`) with mouse and key events through the Unity stubs and checks what they did: a click that moves nothing adds
 // no UNDO step, a drag adds one, Escape cancels a drag, closing keeps unsaved cells, the cached EDITED check agrees with the exact
 // one, the wheel zooms and Home resets, the hover ring's pick, Ctrl+A / X / V; on the ARENAS tab SELECT's click, drag, box,
-// Delete, copy / paste, a hidden layer, the tool keys. Prints each failure and exits 1 on any.
+// Delete, copy / paste, a hidden layer, the tool keys, a boss arena's zoom, a hub plan's SELECT; MIRROR moving and erasing a
+// wall's twin; the saved settings line; the cell list's scrollbar. Prints each failure and exits 1 on any.
 static partial class Shot {
   static int cedFails, cedChecks;
   static object CF(string n) { var f = typeof(ArenaApp).GetField(n, f2 | BindingFlags.Static); return f.GetValue(f.IsStatic ? null : app); }
@@ -159,6 +160,99 @@ static partial class Shot {
     int before = Pc().Length, u0 = CUndo();
     CedEvent(EventType.MouseDown, Q(300, 250)); CedEvent(EventType.MouseUp, Q(300, 250)); CedRepaint();
     Ok(Pc().Length == before && CUndo() == u0, "WALL: a click on a wall that moves nothing adds no UNDO step");
+
+    // ---- ARENAS: a boss arena's zoom ----
+    CS("arKind", 2); CS("arenaIndex", 0); CS("coreZoom", 1f);
+    CedRepaint();
+    var ac = (Rect)CP("CoreCanvasOn");
+    CedEvent(EventType.ScrollWheel, ac.center, 0, KeyCode.None, false, false, -3f); CedRepaint();
+    Ok((float)CF("coreZoom") > 1.2f, "the wheel zooms a boss arena's plan (x" + CF("coreZoom") + ")");
+    CedKey(KeyCode.Home, ac.center);
+    Ok((float)CF("coreZoom") == 1f, "Home shows the whole arena");
+
+    // ---- ARENAS: a hub plan's SELECT ----
+    CS("arKind", 0);
+    var hd = (HubLayoutData)CM("HubData");
+    hd.Boxes = new[] { new[] { 200f, 200f, 100f, 50f } }; hd.Crates = new[] { new[] { 425f, 425f, 0f } }; hd.Pillars = new float[0][]; hd.Shifters = new int[0][];
+    ((IList)CF("hubUndo")).Clear();
+    CM("ArSetTool", Enum.Parse(coreToolT, "Select"));
+    CedRepaint();
+    var hc = (Rect)CP("HubCanvasOn"); float hk = hc.width / Game.Width;
+    Func<float, float, Vector2> H = (x, y) => new Vector2(hc.x + x * hk, hc.y + y * hk);
+    Func<HubLayoutData> Hd = () => (HubLayoutData)CM("HubData");
+    Func<int> HPick = () => ((IList)CF("hubPick")).Count;
+    Func<int> HUndo = () => ((IList)CF("hubUndo")).Count;
+    CedEvent(EventType.MouseDown, H(425, 425)); CedEvent(EventType.MouseUp, H(425, 425)); CedRepaint();
+    Ok(HPick() == 1 && HUndo() == 0, "hub SELECT: a click picks the crate and adds no UNDO step (pick " + HPick() + ", undo " + HUndo() + ")");
+    CedEvent(EventType.MouseDown, H(425, 425)); CedEvent(EventType.MouseDrag, H(525, 425)); CedEvent(EventType.MouseUp, H(525, 425)); CedRepaint();
+    Ok(Hd().Crates[0][0] == 525f && HUndo() == 1, "hub SELECT: a drag moves the crate two squares, one UNDO step (x " + Hd().Crates[0][0] + ", undo " + HUndo() + ")");
+    CedEvent(EventType.MouseDown, H(525, 425)); CedEvent(EventType.MouseDrag, H(725, 625));
+    CM("CedEsc");
+    CedEvent(EventType.MouseUp, H(725, 625)); CedRepaint();
+    Ok(Hd().Crates[0][0] == 525f && Hd().Crates[0][1] == 425f && HUndo() == 1, "hub: Escape mid-drag puts the crate back");
+    CM("CedEsc");
+    CedEvent(EventType.MouseDown, H(120, 120)); CedEvent(EventType.MouseDrag, H(700, 600)); CedEvent(EventType.MouseUp, H(700, 600)); CedRepaint();
+    Ok(HPick() == 2, "hub: a box picks the wall and the crate (" + HPick() + ")");
+    CedEvent(EventType.MouseDown, H(250, 225)); CedEvent(EventType.MouseDrag, H(250, 325)); CedEvent(EventType.MouseUp, H(250, 325)); CedRepaint();
+    Ok(Hd().Boxes[0][1] == 300f && Hd().Crates[0][1] == 525f && HUndo() == 2, "hub: the pick moves together (wall y " + Hd().Boxes[0][1] + ", crate y " + Hd().Crates[0][1] + ")");
+    CedKey(KeyCode.C, H(1000, 300), true);
+    CedKey(KeyCode.Delete, H(1000, 300));
+    Ok(Hd().Boxes.Length == 0 && Hd().Crates.Length == 0 && HUndo() == 3, "hub: Delete takes the pick, one UNDO step");
+    CedKey(KeyCode.Z, H(1000, 300), true);
+    Ok(Hd().Boxes.Length == 1 && Hd().Crates.Length == 1, "hub: Ctrl+Z brings the parts back");
+    CedEvent(EventType.Repaint, H(1000, 300));
+    CedKey(KeyCode.V, H(1000, 300), true);
+    Ok(Hd().Boxes.Length == 2 && Hd().Crates.Length == 2 && HPick() == 2, "hub: Ctrl+V pastes the two copied parts, picked (" + Hd().Boxes.Length + " walls, pick " + HPick() + ")");
+    CedKey(KeyCode.RightArrow, H(1000, 300));
+    CedKey(KeyCode.A, H(1000, 300), true);
+    Ok(HPick() == 4, "hub: Ctrl+A picks all four");
+    CedKey(KeyCode.Alpha1, H(1000, 300));
+    Ok(CF("hubTool").ToString() == "Wall" && HPick() == 0, "hub: 1 is WALL and lets the pick go");
+    CedKey(KeyCode.V, H(1000, 300));
+    Ok(CF("hubTool").ToString() == "Select", "hub: V is SELECT");
+
+    // ---- CELLS: MIRROR moves and erases the twins ----
+    CS("cedTab", 0); CS("cedTool", wallTool); CS("cedMirrorX", true);
+    CM("CedSelect", Enum.Parse(typeof(ArenaApp).GetNestedType("CedThing", f2), "None"), -1);
+    ((IList)CF("cedBoxes")).Clear();
+    L().Walls = new[] { new[] { 100, 100, 50, 50 }, new[] { 450, 100, 50, 50 }, new[] { 250, 400, 100, 50 } };
+    CedRepaint();
+    cv = (Rect)CP("CedCanvasOn"); k = cv.width / 600f;
+    int mu = Undo();
+    CedEvent(EventType.MouseDown, P(130, 130)); CedEvent(EventType.MouseDrag, P(130, 180)); CedEvent(EventType.MouseDrag, P(180, 230)); CedEvent(EventType.MouseUp, P(180, 230)); CedRepaint();  // (off the grid lines: a point on one rounds either way)
+    Ok(L().Walls[0][0] == 150 && L().Walls[0][1] == 200, "MIRROR X: the dragged wall moved (" + L().Walls[0][0] + ", " + L().Walls[0][1] + ")");
+    Ok(L().Walls[1][0] == 400 && L().Walls[1][1] == 200, "MIRROR X: its twin moved the mirrored way (" + L().Walls[1][0] + ", " + L().Walls[1][1] + ")");
+    Ok(L().Walls[2][0] == 250 && L().Walls[2][1] == 400 && Undo() == mu + 1, "MIRROR X: a wall with no twin stays, one UNDO step");
+    CedKey(KeyCode.DownArrow, P(300, 300));
+    var ws = new List<int[]>(L().Walls);
+    Ok(ws.Exists(w => w[0] == 150 && w[1] == 250) && ws.Exists(w => w[0] == 400 && w[1] == 250), "MIRROR X: an arrow nudges the wall and its twin");
+    CedKey(KeyCode.RightArrow, P(300, 300));
+    ws = new List<int[]>(L().Walls);
+    Ok(ws.Exists(w => w[0] == 200 && w[1] == 250) && ws.Exists(w => w[0] == 350 && w[1] == 250), "MIRROR X: right for the wall is left for its twin");
+    CM("CedErase", 225f, 275f);
+    Ok(L().Walls.Length == 1 && L().Walls[0][1] == 400, "MIRROR X: erasing a wall erases its twin (" + L().Walls.Length + " left)");
+    CS("cedMirrorX", false);
+
+    // ---- settings kept between launches ----
+    string line = (string)CM("CedPrefsLine");
+    CS("cedThin", !(bool)CF("cedThin")); CS("cedMirrorY", true); CS("cedTool", enemyTool); CS("cedTab", 1); CS("cedHidden", 5);
+    CM("CedPrefsRead", line);
+    Ok((string)CM("CedPrefsLine") == line && CF("cedTool").ToString() == "Wall" && (int)CF("cedTab") == 0 && !(bool)CF("cedMirrorY"), "the saved settings line puts the tab, tool and switches back");
+    CM("CedPrefsRead", "tool=Nope;tab=9;cell=No such cell;junk");
+    Ok(CF("cedTool").ToString() == "Wall" && (int)CF("cedTab") == 2, "a settings line with unknown values is taken as far as it goes");
+    CM("CedPrefsRead", line);
+
+    // ---- the cell list's scrollbar ----
+    for (int i = 0; i < 30; i++) CM("CedNewCell", CellGen.Empty("Cell"), "");
+    CS("cedListScroll", 0);
+    CedRepaint();
+    var tr = (Rect)CP("CedListTrack");
+    Ok(tr.height > 50f, "a long cell list has a scrollbar");
+    CedEvent(EventType.MouseDown, new Vector2(tr.center.x, tr.yMax - 2f)); CedEvent(EventType.MouseUp, new Vector2(tr.center.x, tr.yMax - 2f)); CedRepaint();
+    int bottom = (int)CF("cedListScroll");
+    Ok(bottom > 10, "a click at the track's end scrolls to the end (row " + bottom + ")");
+    CedEvent(EventType.MouseDown, new Vector2(tr.center.x, tr.yMax - 6f)); CedEvent(EventType.MouseDrag, new Vector2(tr.center.x, tr.y)); CedEvent(EventType.MouseUp, new Vector2(tr.center.x, tr.y)); CedRepaint();
+    Ok((int)CF("cedListScroll") == 0, "dragging the thumb to the top scrolls back (row " + CF("cedListScroll") + ")");
 
     Console.WriteLine(cedFails == 0 ? "CEDCHECK ok (" + cedChecks + " checks)" : "CEDCHECK FAILED: " + cedFails + " of " + cedChecks);
     if (cedFails > 0) Environment.Exit(1);
