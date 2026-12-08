@@ -10,6 +10,7 @@ namespace Arena
     public partial class ArenaApp
     {
         const float TdFov = 34f, TdTiltMin = 35f, TdTiltMax = 70f, TdTiltDefault = 50f;
+        const float TdMaxZoom = 1.5f, TdTopRoom = 0.07f;  // framing: at most this much nearer than the flat view's size; the screen's top kept for the far walls
 
         bool tdLoaded;
         float tdTiltV = TdTiltDefault;  // degrees from straight down (PlayerPrefs "view3d_tilt")
@@ -66,20 +67,52 @@ namespace Arena
             var up = new Vector3(-f.X * sp, -f.Y * sp, cp);
             float focal = sh / 2f / Mathf.Tan(TdFov * 0.5f * Mathf.Deg2Rad);
 
-            // Back far enough that things round the middle of the screen are the size the flat view draws them (its
-            // width across the middle fills the screen): further off the far side shows more, the near side a little less.
-            float d = hw * focal / (sw * 0.5f);
+            // The flat view's floor fills the screen: its far edge near the top (room left for the walls standing there), its
+            // near edge at the bottom, from as far back as does that (solved for d), the picture moved up or down to centre it
+            // (a lens shift). No further back than keeps the middle the flat view's size, and no more than TdMaxZoom nearer.
+            float a = -sp, c = cp, span = sh * (1f - TdTopRoom);
+            float d = hh * (focal * a + Mathf.Sqrt(focal * focal * a * a + span * span * c * c)) / span;
+            float dFlat = hw * focal / (sw * 0.5f);
+            d = Mathf.Clamp(d, dFlat / TdMaxZoom, dFlat);
+            float yTop = focal * a * hh / (d + c * hh), yBot = -focal * a * hh / (d - c * hh);  // the far and near edges, from the middle
+            float shift = -sh * TdTopRoom * 0.5f - (yTop + yBot) * 0.5f;  // (their middle onto the middle of the room left)
             var cam = new Vector3(look.X - fwd.x * d, look.Y - fwd.y * d, -fwd.z * d);
-            PvBegin(cam, fwd, right, up, TdFov, false, d * 1.4f, d * 2f);
-            // The walls along the bottom of the screen (over the HUD, in front of the fight) see-through: from the depth of
-            // the floor at the screen's bottom edge, fading in over the next 45% of the way to the middle.
-            float down = (90f - tdTiltV + TdFov * 0.5f) * Mathf.Deg2Rad, near = cam.z / Mathf.Sin(down) * Mathf.Cos(TdFov * 0.5f * Mathf.Deg2Rad);
-            float off = cam.z * fwd.z;  // (runs sort by their depth along the floor: a floor point's true depth plus this)
-            pvWallFadeFrom = near + off;
-            pvWallFadeTo = near + (d - near) * 0.45f + off;
+            PvBegin(cam, fwd, right, up, TdFov, false, d * 1.4f, d * 2f, shift);
+            pvXray = true;
+            // The walls and props along the bottom of the screen (over the HUD, in front of the fight) see-through: from the
+            // floor at the screen's bottom edge, fading in over the next 45% of the way to the floor at the middle.
+            if (PvScreenToFloor(new V2(sw * 0.5f, 0f), 0f, out V2 bottom) && PvScreenToFloor(new V2(sw * 0.5f, sh * 0.5f), 0f, out V2 middle))
+            {
+                float near = (bottom.X - cam.x) * fwd.x + (bottom.Y - cam.y) * fwd.y, half = (middle.X - cam.x) * fwd.x + (middle.Y - cam.y) * fwd.y;
+                pvWallFadeFrom = near;
+                pvWallFadeTo = near + (half - near) * 0.45f;
+            }
         }
 
-        /// The floor point under the pointer, through the last frame's camera.
-        bool TdAimPoint(out V2 at) => PvScreenToFloor(MouseScreen, 0f, out at);
+        /// Where you aim: the enemy standing under the pointer (the front one), else the floor point under it, through the
+        /// last frame's camera. (Bodies and shots stand at chest height: the floor under a body's upper half is behind it.)
+        bool TdAimPoint(out V2 at)
+        {
+            if (!PvScreenToFloor(MouseScreen, 0f, out at))
+                return false;
+            Enemy best = null;
+            float bestDepth = float.MaxValue;
+            foreach (var e in game.Enemies.Values)
+            {
+                if (e.Hp <= 0f || Game.IsHidden(e) || game.IsSpawning(e) || game.FogHidesEnemy(e))
+                    continue;
+                if (!ViewPointerOff(e.Disp, e.Radius, out float off) || off > 0f)
+                    continue;
+                float depth = (e.Disp.X - pvCam.x) * pvFwd.x + (e.Disp.Y - pvCam.y) * pvFwd.y;
+                if (depth < bestDepth)
+                {
+                    best = e;
+                    bestDepth = depth;
+                }
+            }
+            if (best != null)
+                at = best.Disp;
+            return true;
+        }
     }
 }

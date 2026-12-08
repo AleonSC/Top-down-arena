@@ -33,7 +33,14 @@ namespace Arena
         float pvShakeX, pvShakeY;  // the screen shake in a view seen from outside (3D), in pixels
         float pvWallFadeFrom, pvWallFadeTo;  // walls nearer than ..To fade, to PvWallFadeMin at ..From (3D: the near walls over the HUD); 0: none
         bool pvWallNow;  // what's collected now is a wall or its lid
-        const float PvWallFadeMin = 0.4f;
+        const float PvWallFadeMin = 0.4f, PvPropFadeMin = 0.2f;  // (props: their neon edges stay bright, so further)
+        bool pvPropNow;  // what's collected now is a prop (PvProp .. PvFloor): it fades over the HUD like the near walls
+        // X-ray (3D): walls and props between the camera and you turn see-through round you, and a body a wall hides is
+        // drawn over it as an outline (PvMarkBody from PvStandPlayer/PvStandEnemy, checked and drawn in PvFlush).
+        bool pvXray;
+        const float PvSeeThrough = 0.25f, PvXrayPad = 10f;
+        struct PvBody { public V2 At; public float R, Depth, X0, Y0, X1, Y1, Cx, Yb, Yt, W; public Color Col; public bool Me, Hid, On; }
+        readonly List<PvBody> pvBodies = new List<PvBody>(128);
 
         // The camera of the frame being drawn (arena x, y; z up).
         Vector3 pvCam, pvFwd, pvRight, pvUp;
@@ -48,7 +55,7 @@ namespace Arena
         bool pvBad;  // a corner of the triangle being drawn lies far from its card (a body's copy across a wrap): dropped
 
         // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
-        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall; }  // Clear: the depth a card shows fully at
+        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop; }  // Clear: the depth a card shows fully at
         readonly List<Vector3> pvV = new List<Vector3>(4096);
         readonly List<Color> pvC = new List<Color>(4096);
         readonly List<bool> pvGlowOf = new List<bool>(2048);
@@ -73,6 +80,9 @@ namespace Arena
             pvShakeX = eye ? 0f : shakeX;
             pvShakeY = eye ? 0f : shakeY;
             pvWallFadeFrom = pvWallFadeTo = 0f;
+            pvXray = false;
+            pvBodies.Clear();
+            pvPropNow = false;
             pvProject = true;
             pvEye = eye;
             pvMode = 0;
@@ -241,10 +251,29 @@ namespace Arena
             if (p.Id != game.MyId || !pvEye)
             {
                 PvStand(p.Disp, p.Def.BodyR);
+                bool me = p.Id == game.MyId;
+                PvMarkBody(p.Disp, p.Def.BodyR, me ? CrtStyle.Gold : CrtStyle.Ink, me);
                 return;
             }
             pvMode = 2;
             PvGroupAt(float.MaxValue);
+        }
+
+        /// An enemy stands up (WorldRenderer.cs); in 3D it shows through a wall that hides it.
+        void PvStandEnemy(Enemy e)
+        {
+            if (!pvProject)
+                return;
+            PvStand(e.Disp, e.Def.Radius);
+            PvMarkBody(e.Disp, e.Def.Radius, CrtStyle.HudDanger, false);
+        }
+
+        /// A body (radius r) the x-ray looks out for: walls in front of you fade, a hidden body is outlined (3D only).
+        void PvMarkBody(V2 at, float r, Color col, bool me)
+        {
+            if (!pvXray)
+                return;
+            pvBodies.Add(new PvBody { At = at, R = r, Col = col, Me = me, Depth = (at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y });
         }
 
         /// Your own body's floor drawing (auras, rings) with the eye in your body: left out, it would fill the screen from your feet.
@@ -256,6 +285,7 @@ namespace Arena
         {
             if (!pvProject)
                 return;
+            pvPropNow = true;  // (until PvFloor, after its top-down drawing)
             if (PvPropModel(p, at))
                 return;  // its real model (Views/Models/PropModels.cs)
             float hw = Game.HalfW(p), hh = Game.HalfH(p), lift = p.Pos.Y - at.Y;
@@ -308,6 +338,7 @@ namespace Arena
             if (!pvProject)
                 return;
             pvMode = 0;
+            pvPropNow = false;
             PvGroupAt(float.MaxValue);
         }
 
@@ -390,7 +421,7 @@ namespace Arena
                 pvRuns[n - 1] = run;
             }
             else
-                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow });
+                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = pvPropNow || pvMode == 3 });
         }
 
         // --- Walls -------------------------------------------------------------------------------------------------------
@@ -552,13 +583,17 @@ namespace Arena
         void PvFlush()
         {
             pvRuns.Sort((x, y) => x.Depth != y.Depth ? y.Depth.CompareTo(x.Depth) : x.Seq.CompareTo(y.Seq));
+            if (pvXray)
+                PvBodyBoxes();
             bool glow = false;
             foreach (var run in pvRuns)
             {
                 pvFade = run.Card ? Mathf.Clamp01((run.Depth - 12f) / (run.Clear - 12f)) : 1f;  // a card right in your face fades out
                 pvFade *= pvFade;
-                if (run.Wall && pvWallFadeTo > 0f)  // (3D: the near walls see-through, so the fight behind them and the HUD read)
-                    pvFade = Mathf.Lerp(PvWallFadeMin, 1f, Mathf.Clamp01((run.Depth - pvWallFadeFrom) / (pvWallFadeTo - pvWallFadeFrom)));
+                if ((run.Wall || run.Prop) && pvWallFadeTo > 0f)  // (3D: the near walls and props see-through, so the fight behind them and the HUD read)
+                    pvFade = Mathf.Lerp(run.Wall ? PvWallFadeMin : PvPropFadeMin, 1f, Mathf.Clamp01((run.Depth - pvWallFadeFrom) / (pvWallFadeTo - pvWallFadeFrom)));
+                if (pvXray && (run.Wall || run.Prop) && PvRunHides(run))
+                    pvFade = Mathf.Min(pvFade, PvSeeThrough);  // (in front of you)
                 if (pvFade <= 0f)
                     continue;
                 for (int i = run.From; i < run.To; i++)
@@ -579,6 +614,8 @@ namespace Arena
                 Gl.Use(glMaterial);
                 Gl.Begin();
             }
+            if (pvXray)
+                PvDrawHidden();
             pvV.Clear();
             pvC.Clear();
             pvGlowOf.Clear();
@@ -659,6 +696,107 @@ namespace Arena
             }
             Gl.Color(c);
             Gl.Vertex(new Vector3(v.x + pvShakeX, v.y + pvShakeY, 0f));
+        }
+
+        // --- X-ray (3D) -----------------------------------------------------------------------------------------------
+
+        /// Each marked body's box on the screen (GL pixels): from its feet to a head's height, its width across.
+        void PvBodyBoxes()
+        {
+            for (int i = 0; i < pvBodies.Count; i++)
+            {
+                var b = pvBodies[i];
+                Vector3 lo = PvToCam(b.At.X, b.At.Y, 0f), hi = PvToCam(b.At.X, b.At.Y, b.R * 2.3f + 4f);
+                b.On = lo.z > PvNear && hi.z > PvNear;
+                if (b.On)
+                {
+                    b.Cx = pvCx + lo.x / lo.z * pvFocal;
+                    b.Yb = pvCy + lo.y / lo.z * pvFocal;
+                    b.Yt = pvCy + hi.y / hi.z * pvFocal;
+                    b.W = b.R * pvFocal / lo.z;
+                    float pad = b.Me ? PvXrayPad : 0f;
+                    b.X0 = b.Cx - b.W - pad; b.X1 = b.Cx + b.W + pad;
+                    b.Y0 = Mathf.Min(b.Yb, b.Yt) - pad; b.Y1 = Mathf.Max(b.Yb, b.Yt) + pad;
+                }
+                pvBodies[i] = b;
+            }
+        }
+
+        /// A wall or prop run drawn over a marked body (nearer than it, over its box on the screen): marks the body hidden;
+        /// true when the body is yours (the run turns see-through).
+        bool PvRunHides(PvRun run)
+        {
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            for (int k = run.From * 3; k < run.To * 3; k++)
+            {
+                var v = pvV[k];
+                if (v.z < PvNear)
+                    return false;  // (cut by the near plane: right in front of the camera, below the screen)
+                float sx = pvCx + v.x / v.z * pvFocal, sy = pvCy + v.y / v.z * pvFocal;
+                if (sx < x0) x0 = sx;
+                if (sx > x1) x1 = sx;
+                if (sy < y0) y0 = sy;
+                if (sy > y1) y1 = sy;
+            }
+            bool mine = false;
+            for (int i = 0; i < pvBodies.Count; i++)
+            {
+                var b = pvBodies[i];
+                if (!b.On || run.Depth >= b.Depth || x1 < b.X0 || x0 > b.X1 || y1 < b.Y0 || y0 > b.Y1)
+                    continue;
+                // Most of the body's box covered, or any of yours (its padding: the wall round you fades too).
+                float cover = (Mathf.Min(x1, b.X1) - Mathf.Max(x0, b.X0)) * (Mathf.Min(y1, b.Y1) - Mathf.Max(y0, b.Y0));
+                if (!b.Me && cover < 0.3f * (b.X1 - b.X0) * (b.Y1 - b.Y0))
+                    continue;
+                b.Hid = true;
+                pvBodies[i] = b;
+                mine |= b.Me;
+            }
+            return mine;
+        }
+
+        /// The bodies a wall hides, over everything: an outline of the body (a capsule in its colour) with a faint fill.
+        void PvDrawHidden()
+        {
+            const int n = 10;  // points per round end
+            foreach (var b in pvBodies)
+            {
+                if (!b.On || !b.Hid)
+                    continue;
+                float w = Mathf.Max(3f, b.W * 0.85f), top = Mathf.Max(b.Yt, b.Yb + 2f * w), cx = b.Cx + pvShakeX, yb = b.Yb + pvShakeY, yt = top + pvShakeY;
+                float a = b.Me ? 0.9f : 0.7f;
+                var fill = b.Col.WithAlpha(0.16f);
+                var line = b.Col.WithAlpha(a);
+                float th = Mathf.Max(1.5f, w * 0.14f);
+                for (int i = 0; i < 2 * n; i++)
+                {
+                    V2 p0 = PvCapsule(cx, yb, yt, w, i, n), p1 = PvCapsule(cx, yb, yt, w, i + 1, n);
+                    V2 q0 = PvCapsule(cx, yb, yt, w - th, i, n), q1 = PvCapsule(cx, yb, yt, w - th, i + 1, n);
+                    V2 mid = new V2(cx, (yb + yt) * 0.5f);
+                    PvScreenTri(mid, q0, q1, fill);
+                    PvScreenTri(q0, p0, p1, line);
+                    PvScreenTri(q0, p1, q1, line);
+                }
+            }
+        }
+
+        /// Point i of 2n round a capsule standing from yb to yt (its ends round, radius r), on the screen.
+        static V2 PvCapsule(float cx, float yb, float yt, float r, int i, int n)
+        {
+            i %= 2 * n;
+            bool upper = i < n;
+            float ang = Mathf.PI * (i % n) / n + (upper ? 0f : Mathf.PI);
+            float cy = upper ? yt - r : yb + r;
+            if (cy < yb + r) cy = yb + r;
+            return new V2(cx + Mathf.Cos(ang) * r, cy + Mathf.Sin(ang) * r);
+        }
+
+        void PvScreenTri(V2 a, V2 b, V2 c, Color col)
+        {
+            Gl.Color(col);
+            Gl.Vertex(new Vector3(a.X, a.Y, 0f));
+            Gl.Vertex(new Vector3(b.X, b.Y, 0f));
+            Gl.Vertex(new Vector3(c.X, c.Y, 0f));
         }
     }
 }
