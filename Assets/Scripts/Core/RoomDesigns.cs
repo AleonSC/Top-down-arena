@@ -689,10 +689,18 @@ namespace Arena
         /// The code's rooms as `Data` holds them (a SAVE in the Unity editor writes `Text` there: LayoutFold.Rooms).
         public static string Escaped(string text) => text.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\t", "\\t").Replace("\n", "\\n");
 
+        /// The saved file's rooms, plus the code's rooms it doesn't have (by name), so a room put in the code after the file was saved
+        /// still shows (owner Dec 8: a pasted room missing in the editor); the file wins for a room both have.
         public static void Load(string path)
         {
-            if (File.Exists(path))
-                Parse(File.ReadAllText(path));
+            if (!File.Exists(path)) return;
+            Parse(File.ReadAllText(path));
+            var mine = All;
+            Reset();
+            var code = All;
+            All = mine;
+            foreach (var d in code)
+                if (!All.Exists(x => x.Name == d.Name)) All.Add(d);
         }
 
         public static void Save(string path) => SaveStore.SafeWrite(path, Text());

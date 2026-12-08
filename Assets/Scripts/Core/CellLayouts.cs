@@ -230,6 +230,19 @@ namespace Arena
                 Made = true,
                 Seams = 4,
                 Floors = new[] { Floor(0, 250, 400, 100, 100, 0, 1000, 1000, 1, 0, 0, 0, 0) } },
+            new CellLayout { Name = "Corner 1 A",
+                Walls = new[] { W(125, 100, 25, 500), W(450, 100, 25, 500), W(125, 100, 125, 25), W(350, 100, 100, 25), W(225, 125, 25, 275), W(350, 125, 25, 275), W(225, 500, 150, 25), W(350, 525, 25, 75), W(225, 525, 25, 75) },
+                SetTraps = new[] { Row(4, 250, 200, 100, 100, 0) },
+                Made = true,
+                Seams = 2 },
+            new CellLayout { Name = "Corner 1 B",
+                Walls = new[] { W(125, 0, 25, 200), W(450, 0, 25, 125), W(350, 0, 25, 200), W(225, 0, 25, 200), W(475, 100, 125, 25), W(125, 375, 100, 125), W(375, 375, 100, 125), W(125, 200, 475, 25), W(275, 225, 50, 275), W(550, 300, 50, 300) },
+                Made = true,
+                Seams = 9 },
+            new CellLayout { Name = "Corner 1 C",
+                Walls = new[] { W(0, 100, 475, 25), W(0, 200, 475, 25), W(0, 300, 50, 300), W(450, 125, 25, 75), W(125, 375, 100, 125), W(375, 375, 100, 125), W(275, 225, 50, 275) },
+                Made = true,
+                Seams = 4 },
         };
 
         // The room-like layouts (doorways) and the junction ones, by name: a piece's dead ends, corridors, corners and junctions take

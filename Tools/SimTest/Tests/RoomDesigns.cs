@@ -132,6 +132,19 @@ static partial class Program
             var mm = System.Text.RegularExpressions.Regex.Match(next, "Data = \"((?:[^\"\\\\]|\\\\.)*)\";");
             string back = mm.Groups[1].Value.Replace("\\t", "\t").Replace("\\n", "\n").Replace("\\\"", "\"").Replace("\\\\", "\\");
             Check(mm.Success && back == want && rest == "" && folded.SequenceEqual(new[] { "Hall" }), "SAVE folds the rooms into the code's Data and reads back the same");
+
+            // A saved RoomDesigns.txt keeps its own rooms and gains the code's rooms it lacks (a room pasted into the code after it was saved)
+            RoomDesigns.Reset();
+            var codeNames = RoomDesigns.All.Select(r => r.Name).ToList();
+            var older = RoomDesign.New("Mine Only", PieceShape.Domino);
+            var mineCopy = RoomDesigns.Line(RoomDesigns.All[0]).Replace("\tlive\t", "\tdraft\t");
+            string path = System.IO.Path.GetTempFileName();
+            System.IO.File.WriteAllText(path, mineCopy + "\n" + RoomDesigns.Line(older) + "\n");
+            RoomDesigns.Load(path);
+            System.IO.File.Delete(path);
+            Check(codeNames.Count > 0 && codeNames.All(n => RoomDesigns.All.Exists(r => r.Name == n)) && RoomDesigns.All.Exists(r => r.Name == "Mine Only")
+                && !RoomDesigns.All.Find(r => r.Name == codeNames[0]).Live && RoomDesigns.All.Count == codeNames.Count + 1,
+                "a saved rooms file keeps its rooms (its version wins) and gains the code's rooms it lacks (" + RoomDesigns.All.Count + ")");
         }
         finally
         {
