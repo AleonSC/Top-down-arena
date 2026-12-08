@@ -804,6 +804,22 @@ static partial class Shot {
         nl.Node = new[] { int.Parse(nxy[0]), int.Parse(nxy[1]) }; nl.Walls = new[] { new[] { 250, 250, 100, 100 } };
         CellLayouts.All[ci] = nl; CellLayouts.ForgetTurned();
       }
+      if (Environment.GetEnvironmentVariable("COREPICK") != null)  // COREPICK=i,j,...: the ARENAS tab's SELECT pick (piece indices; with CORETOOL=14); COREHIDE=<bits>: hidden layers; COREZOOM=<zoom>[,panx,pany]: the core canvas zoomed (ArenaSelect.cs)
+      { var pk = (System.Collections.Generic.List<int>)typeof(ArenaApp).GetField("corePick", f2).GetValue(app); foreach (var x in Environment.GetEnvironmentVariable("COREPICK").Split(',')) pk.Add(int.Parse(x)); }
+      if (Environment.GetEnvironmentVariable("COREHIDE") != null) typeof(ArenaApp).GetField("coreHidden", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("COREHIDE")));
+      if (Environment.GetEnvironmentVariable("COREZOOM") != null)
+      {
+        var zz = Array.ConvertAll(Environment.GetEnvironmentVariable("COREZOOM").Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+        typeof(ArenaApp).GetField("coreZoom", f2).SetValue(app, zz[0]);
+        if (zz.Length > 2) typeof(ArenaApp).GetField("corePan", f2).SetValue(app, new Vector2(zz[1], zz[2]));
+      }
+      if (Environment.GetEnvironmentVariable("CEDZOOM") != null)  // CEDZOOM=<zoom>[,panx,pany]: the canvas zoomed in (the view's corner in frame units); CEDHOVER=x,y: the pointer (screen px), for the hover ring
+      {
+        var zz = Array.ConvertAll(Environment.GetEnvironmentVariable("CEDZOOM").Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+        typeof(ArenaApp).GetField("cedZoom", f2).SetValue(app, zz[0]);
+        if (zz.Length > 2) typeof(ArenaApp).GetField("cedPan", f2).SetValue(app, new Vector2(zz[1], zz[2]));
+      }
+      if (Environment.GetEnvironmentVariable("CEDHOVER") != null) { var hx = Environment.GetEnvironmentVariable("CEDHOVER").Split(','); Event.current.mousePosition = new Vector2(float.Parse(hx[0]), float.Parse(hx[1])); }
       if (Environment.GetEnvironmentVariable("CEDTOOL") != null) typeof(ArenaApp).GetField("cedTool", f2).SetValue(app, Enum.ToObject(typeof(ArenaApp).GetNestedType("CellTool", f2), int.Parse(Environment.GetEnvironmentVariable("CEDTOOL"))));
       if (Environment.GetEnvironmentVariable("CEDTRAPS") != null)  // set traps on the layout (CEDTRAPS=1): spike plates on two beats, slow lanes, turrets, two lasers, two pits and a Relic chest
       {
@@ -902,6 +918,7 @@ static partial class Shot {
         }
       }
       Event.current.type = EventType.Repaint; set("glMaterial", new Material(null));
+      if (Environment.GetEnvironmentVariable("CEDCHECK") == "1") { CedCheck(); Event.current = new Event { type = EventType.Repaint, mousePosition = new Vector2 { x = -100, y = -100 } }; }  // the editor's input check (ShotCedCheck.cs, cedcheck.sh)
       typeof(ArenaApp).GetMethod("DrawCellEditor", f2).Invoke(app, null);
     }
     else if (mode == "drafts")  // a contact sheet of cell drafts (DRAFTS=<a Docs/CellDrafts file>; Tools/CellEdits/sheet.sh)

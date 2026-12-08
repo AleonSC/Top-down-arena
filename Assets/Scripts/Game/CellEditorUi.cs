@@ -159,14 +159,50 @@ namespace Arena
         void OpenCellEditor()
         {
             devMenuOpen = false;
-            cedWork = new CellLayout[CellLayouts.All.Length];
-            cedUndo.Clear();
-            cedRedo.Clear();
-            cedHistory.Clear();
             CedResetDrag();
             cedNote = "";
-            cedWholeOn = false;
+            cedLines.Clear();
+            cedUnsavedGen = -1;
+            // Unsaved cells stay as you left them (X or Esc drops nothing: the other tabs' plans were kept already), with their UNDO.
+            // In the Cell Editor mode every edit is in everyone's game already, and another player's may have come in since: start afresh.
+            bool keep = !game.CellEdOn && cedWork != null && cedWork.Length == CellLayouts.All.Length;
+            if (!keep)
+            {
+                cedWork = new CellLayout[CellLayouts.All.Length];
+                cedUndo.Clear();
+                cedRedo.Clear();
+                cedHistory.Clear();
+                cedWholeOn = false;
+            }
+            else
+            {
+                if (!CedWholeDirty)
+                    cedWholeOn = false;
+                int n = 0;
+                for (int i = 0; i < cedWork.Length; i++)
+                    if (CedDirtyNow(i)) n++;
+                if (cedWholeOn)
+                    cedNote = "Your room drawing is as you left it: SAVE TO ROOM keeps it.";
+                else if (n > 0)
+                    cedNote = n + " unsaved cell" + (n == 1 ? " is" : "s are") + " as you left " + (n == 1 ? "it" : "them") + " (EDITED in the list): SAVE keeps " + (n == 1 ? "it" : "them") + ", MORE > REVERT drops one.";
+            }
             cellEditorOpen = true;
+        }
+
+        int cedUnsavedGen = -1;
+        bool cedUnsaved;
+
+        /// Anything not saved on any tab (asked once per cache generation, `CedGen`): the UNSAVED tag by the X.
+        bool CedAnyUnsaved()
+        {
+            int gen = CedGen();
+            if (gen == cedUnsavedGen)
+                return cedUnsaved;
+            cedUnsavedGen = gen;
+            bool any = cedTested || CedWholeDirty || RdDirty || rdCellsTouched || HubAnyDirty || CoreAnyDirty || ArenaAnyDirty;
+            for (int i = 0; !any && cedWork != null && i < cedWork.Length && i < CellLayouts.All.Length; i++)
+                any = CedDirty(i) || CellLayoutEdits.IsNew(i);
+            return cedUnsaved = any;
         }
 
         CellLayout CedLayout()
@@ -194,15 +230,132 @@ namespace Arena
             else cedWork[cedIndex] = l;
         }
 
-        bool CedDirty(int i) => cedWork != null && i < cedWork.Length && cedWork[i] != null && CellLayoutEdits.Line(cedWork[i]) != CellLayoutEdits.Line(CellLayouts.All[i]);
+        /// Whether cell `i` has unsaved changes, exactly (SAVE, TEST: a layout's line written out twice).
+        bool CedDirtyNow(int i) => cedWork != null && i < cedWork.Length && cedWork[i] != null && CellLayoutEdits.Line(cedWork[i]) != CellLayoutEdits.Line(CellLayouts.All[i]);
+
+        /// The same for drawing (the list's EDITED tags, SAVE lit), asked for every cell on every GUI event: each layout's line is kept
+        /// (`cedLines`, by object) until a click or key may have changed one (`CedGen`); the open cell's is written once an event.
+        bool CedDirty(int i)
+        {
+            if (cedWork == null || i >= cedWork.Length || cedWork[i] == null)
+                return false;
+            int gen = CedGen();
+            if (gen != cedLinesGen)
+            {
+                cedLines.Clear();
+                cedLinesGen = gen;
+            }
+            string w;
+            if (i == cedIndex && !cedWholeOn)
+            {
+                if (cedOpenLine == null || cedOpenLineOf != cedWork[i])
+                {
+                    cedOpenLine = CellLayoutEdits.Line(cedWork[i]);
+                    cedOpenLineOf = cedWork[i];
+                }
+                w = cedOpenLine;
+            }
+            else
+                w = CedLineOf(cedWork[i]);
+            return w != CedLineOf(CellLayouts.All[i]);
+        }
+
+        readonly Dictionary<CellLayout, string> cedLines = new Dictionary<CellLayout, string>();
+        int cedLinesGen = -1;
+        string cedOpenLine;         // the open cell's working copy as a line, for this GUI event
+        CellLayout cedOpenLineOf;
+
+        string CedLineOf(CellLayout l)
+        {
+            if (!cedLines.TryGetValue(l, out string line) || !line.StartsWith(l.Name + "\t", StringComparison.Ordinal))  // (a rename changes the line)
+                cedLines[l] = line = CellLayoutEdits.Line(l);
+            return line;
+        }
+
+        int cedGen, cedGenStamp = -1;
+        bool cedGenBump;
+        float cedGenT;
+
+        /// The editor's cache generation: a new one after a click or a key (anything may have changed), and twice a second whatever
+        /// happens (an edit from another machine). Drags, repaints and the wheel keep it: only the open cell changes under those.
+        int CedGen()
+        {
+            var e = Event.current;
+            int stamp = Time.frameCount * 64 + (e != null ? (int)e.rawType : 63);
+            if (stamp != cedGenStamp)
+            {
+                if (cedGenBump || Time.unscaledTime >= cedGenT)
+                {
+                    cedGen++;
+                    cedGenT = Time.unscaledTime + 0.5f;
+                }
+                cedGenStamp = stamp;
+                cedGenBump = false;
+                cedOpenLine = null;
+            }
+            if (e != null && (e.rawType == EventType.MouseDown || e.rawType == EventType.MouseUp || e.rawType == EventType.KeyDown))
+                cedGenBump = true;
+            return cedGen;
+        }
 
         void CedPush()
         {
+            CedCommitGrab();
             cedDeleted = null;  // (an edit since: UNDO undoes it, not the delete)
             cedUndo.Add(CellLayoutEdits.Clone(CedLayout()));
             cedRedo.Clear();
             if (cedUndo.Count > 60)
                 cedUndo.RemoveAt(0);
+        }
+
+        CellLayout cedPending;  // the layout as a grab began: an UNDO step once the grab changed something (a click that moves nothing adds none)
+
+        /// A grab starts (a thing picked up, a corner, a handle, a pick): UNDO gets a step only if it changes the layout.
+        void CedPushGrab()
+        {
+            CedCommitGrab();
+            cedPending = CellLayoutEdits.Clone(CedLayout());
+        }
+
+        /// The grab is over (mouse up) or another edit begins: its snapshot becomes an UNDO step if the layout changed.
+        void CedCommitGrab()
+        {
+            if (cedPending == null)
+                return;
+            var was = cedPending;
+            cedPending = null;
+            if (CellLayoutEdits.Line(was) == CellLayoutEdits.Line(CedLayout()))
+                return;
+            cedDeleted = null;
+            cedUndo.Add(was);
+            cedRedo.Clear();
+            if (cedUndo.Count > 60)
+                cedUndo.RemoveAt(0);
+        }
+
+        /// A drag in progress on the canvas (drawing, moving, resizing, boxing).
+        bool CedDragOn => cedDragging || cedWallIdx >= 0 || cedCorner >= 0 || cedPlating || cedSetMove >= 0 || cedPitMove >= 0 || cedLasering
+            || cedObjMove >= 0 || cedShiftMove >= 0 || cedBoxing || cedGroupMove || cedPanning;
+
+        /// Escape mid-drag: the drag is dropped and a thing being moved goes back where it was; the selection stays.
+        void CedCancelDrag()
+        {
+            if (cedPending != null)
+            {
+                CedReplace(cedPending);
+                cedPending = null;
+            }
+            if (cedGroupMove && cedGroupBoxes != null)
+            {
+                cedBoxes.Clear();
+                cedBoxes.AddRange(cedGroupBoxes);
+            }
+            cedDragging = false; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
+            cedLasering = false; cedObjMove = -1; cedShiftMove = -1; cedShiftHandle = false; cedShiftFloor = false;
+            cedBoxing = false; cedGroupMove = false; cedPanning = false;
+            if (cedSelKind != CedThing.None && cedSelIdx >= CedCount(CedLayout(), cedSelKind))
+                CedSelect(CedThing.None, -1);
+            cedNote = "Drag cancelled.";
         }
 
         void CedSave()
@@ -227,7 +380,7 @@ namespace Arena
             string firstWhy = "";
             for (int i = 0; i < cedWork.Length; i++)
             {
-                var w = CedDirty(i) ? cedWork[i] : CellLayoutEdits.IsEdited(i) ? CellLayouts.All[i] : null;
+                var w = CedDirtyNow(i) ? cedWork[i] : CellLayoutEdits.IsEdited(i) ? CellLayouts.All[i] : null;
                 if (w != null && CellLayoutEdits.ProblemsAt(w).Count > 0)
                 {
                     skip.Add(CellLayouts.All[i].Name);
@@ -238,9 +391,9 @@ namespace Arena
                 RdSave();  // (the rooms go with the cells: a room's tier variants live on its cells)
             int n = 0;
             for (int i = 0; i < cedWork.Length; i++)
-                if ((CedDirty(i) || CellLayoutEdits.IsNew(i)) && !skip.Contains(CellLayouts.All[i].Name))
+                if ((CedDirtyNow(i) || CellLayoutEdits.IsNew(i)) && !skip.Contains(CellLayouts.All[i].Name))
                 {
-                    if (CedDirty(i)) CellLayoutEdits.Set(i, cedWork[i]);
+                    if (CedDirtyNow(i)) CellLayoutEdits.Set(i, cedWork[i]);
                     n++;
                 }
             try
@@ -291,7 +444,7 @@ namespace Arena
         void CedApplyAll()
         {
             for (int i = 0; i < cedWork.Length; i++)
-                if (CedDirty(i))
+                if (CedDirtyNow(i))
                 {
                     CellLayoutEdits.Set(i, cedWork[i]);
                     cedTested = true;
@@ -531,6 +684,8 @@ namespace Arena
             var help = new Rect(panel.xMax - 92f, panel.y + 16f, 32f, 30f);
             if (DkTintKey(help, "?", CrtStyle.Head, cedPop == CedPop.Help, 14))
                 cedPop = cedPop == CedPop.Help ? CedPop.None : CedPop.Help;
+            if (CedAnyUnsaved() && !(game.CellEdOn && !session.IsHost))  // (closing keeps the edits; quitting the game doesn't)
+                DkTag(DkTagAt(help.x - 8f, help.y + 8f, "UNSAVED", 9, 14f), "UNSAVED", CrtStyle.Gold, 9);
             var tabs = DkStack.Cells(new Rect(body.x, body.y - 6f, 3 * 150f + 16f, 28f), 3, 8f);
             int litTab = cedWholeOn && cedTab == 0 ? 1 : cedTab;  // (a whole room is drawn for the ROOMS tab: RoomWholeUi.cs)
             for (int i = 0; i < 3; i++)
@@ -806,12 +961,38 @@ namespace Arena
         {
             const int C = CellLayouts.Cell;
             int W = CedFW, H = CedFH;  // (the frame: one cell, or a whole room's cells: RoomWholeUi.cs)
-            float k = cell.width / W;
             int rot = cedWholeOn ? 0 : cedRot & 3;
+            // The view: the wheel zooms about the mouse, the middle button (or Space and a drag) pans, Home shows it all again. Zoomed, the
+            // canvas is its own clipped group (the mouse and every rect then count from its corner). In the build view the camera zooms.
+            float zoom = CedInPlace ? 1f : Mathf.Clamp(cedZoom, 1f, CedZoomMax);
+            float k1 = cell.width / W;
+            {
+                var ev = Event.current;
+                if (!CedInPlace && ev.type == EventType.ScrollWheel && cell.Contains(ev.mousePosition) && cedPop == CedPop.None)
+                {
+                    float nz = Mathf.Clamp(zoom * (ev.delta.y < 0f ? 1.25f : 0.8f), 1f, CedZoomMax);
+                    if (nz < 1.02f) nz = 1f;
+                    var under = cedPan + (ev.mousePosition - cell.position) / (k1 * zoom);  // (the spot under the mouse stays under it)
+                    cedPan = under - (ev.mousePosition - cell.position) / (k1 * nz);
+                    cedZoom = zoom = nz;
+                    ev.Use();
+                }
+            }
+            cedPan = zoom <= 1f ? Vector2.zero : new Vector2(Mathf.Clamp(cedPan.x, 0f, W - W / zoom), Mathf.Clamp(cedPan.y, 0f, H - H / zoom));
+            var pan = cedPan;
+            float k = k1 * zoom;
+            var onScreen = cell;  // (where the canvas is on the screen)
+            cedCanvasOn = cell;
+            bool grouped = zoom > 1f;
+            if (grouped)
+            {
+                GUI.BeginGroup(cell);
+                cell = new Rect(0f, 0f, cell.width, cell.height);
+            }
             Func<float, float, Vector2> Turn = (x, y) =>
             {
                 for (int i = 0; i < rot; i++) { float nx = C - y, ny = x; x = nx; y = ny; }
-                return new Vector2(x, y);
+                return new Vector2(x - pan.x, y - pan.y);
             };
             Func<float, float, float, float, Rect> At = (x, y, w, h) =>
             {
@@ -941,15 +1122,30 @@ namespace Arena
             // Mouse (turned back into the layout's own frame)
             var e = Event.current;
             var m = e.mousePosition;
-            bool over = cell.Contains(m) && !(cedPop != CedPop.None && cedPopRect.Contains(m));  // (ROLL's settings open over the canvas)
-            var back = new Vector2((m.x - cell.x) / k, (m.y - cell.y) / k);
+            bool mouseUp = e.type == EventType.MouseUp;
+            bool over = cell.Contains(m) && !(cedPop != CedPop.None && cedPopRect.Contains(m + onScreen.position - cell.position));  // (ROLL's settings open over the canvas)
+            var back = new Vector2((m.x - cell.x) / k + pan.x, (m.y - cell.y) / k + pan.y);
             for (int i = 0; i < (4 - rot) % 4; i++) back = new Vector2(C - back.y, back.x);
             float lx = back.x, ly = back.y;
             int sx = CedSnapTo(lx, W), sy = CedSnapTo(ly, H), wx = CedWallSnapTo(lx, W), wy = CedWallSnapTo(ly, H);  // (spots, walls)
             bool select = cedTool == CellTool.Select;
             bool hitWalls = showWalls && !CedShapeLocked, hitPits = showPits && !CedShapeLocked;  // (a tier variant: walls and pits are BASE's, left alone)
 
-            if (CedSpeedMouse(l, lx, ly, over))  // (box picks, group moves, stamps: CellEditorSpeed.cs)
+            if (e.type == EventType.MouseDown && over && grouped && (e.button == 2 || (e.button == 0 && Input.GetKey(KeyCode.Space))))
+            {
+                cedPanning = true;  // the view follows the mouse
+                cedPanGrab = m;
+                cedPanFrom = cedPan;
+                e.Use();
+            }
+            else if (cedPanning && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
+            {
+                cedPan = cedPanFrom - (m - cedPanGrab) / k;
+                if (e.type == EventType.MouseUp)
+                    cedPanning = false;
+                e.Use();
+            }
+            else if (CedSpeedMouse(l, lx, ly, over))  // (box picks, group moves, stamps: CellEditorSpeed.cs)
             {
                 GUIUtility.keyboardControl = 0;
                 e.Use();
@@ -968,14 +1164,14 @@ namespace Arena
                     && new Vector2(ShiftHandle(selFloor).X - lx, ShiftHandle(selFloor).Y - ly).magnitude < 12f;
                 if (onHandle || onFloorHandle)
                 {
-                    CedPush();  // the slide's end handle: dragging it sets the track's reach
+                    CedPushGrab();  // the slide's end handle: dragging it sets the track's reach
                     cedShiftMove = cedSelIdx;
                     cedShiftHandle = true;
                     cedShiftFloor = onFloorHandle;
                 }
                 else if (e.button == 0 && (cedTool == CellTool.Pit || select) && flAt >= 0 && corner < 0)
                 {
-                    CedPush();  // grab a moving floor: it follows the mouse by 25s
+                    CedPushGrab();  // grab a moving floor: it follows the mouse by 25s
                     cedShiftMove = flAt;
                     cedShiftHandle = false;
                     cedShiftFloor = true;
@@ -985,7 +1181,7 @@ namespace Arena
                 }
                 else if (e.button == 0 && ((cedTool == CellTool.Wall && !e.shift) || select) && shAt >= 0 && corner < 0)
                 {
-                    CedPush();  // grab a shifting wall: it follows the mouse by 25s
+                    CedPushGrab();  // grab a shifting wall: it follows the mouse by 25s
                     cedShiftMove = shAt;
                     cedShiftHandle = false;
                     cedShiftFloor = false;
@@ -997,7 +1193,7 @@ namespace Arena
                     CedWireClick(l, CedSetAt(l, lx, ly));  // (WIRE: plates and doors only, nothing moves: CellEditorWiring.cs)
                 else if (corner >= 0)
                 {
-                    CedPush();  // a corner of the selected wall: dragging it resizes the wall, the opposite corner stays
+                    CedPushGrab();  // a corner of the selected wall: dragging it resizes the wall, the opposite corner stays
                     var cs = CedCorners(l.Walls[CedSelWall]);
                     cedCorner = corner;
                     cedAnchor = cs[3 - corner];
@@ -1006,7 +1202,7 @@ namespace Arena
                     CedErase(lx, ly);
                 else if (e.button == 0 && (cedTool != CellTool.Wall || select) && (chAt >= 0 || spAt >= 0))
                 {
-                    CedPush();  // grab a chest or enemy spot: it follows the mouse; the inspector now changes it
+                    CedPushGrab();  // grab a chest or enemy spot: it follows the mouse; the inspector now changes it
                     cedObjKind = chAt >= 0 ? 2 : 3;
                     cedObjMove = chAt >= 0 ? chAt : spAt;
                     CedSelect(chAt >= 0 ? CedThing.Chest : CedThing.Spawn, cedObjMove);
@@ -1027,7 +1223,7 @@ namespace Arena
                 }
                 else if (e.button == 0 && (cedTool != CellTool.Wall || select) && setAt >= 0)
                 {
-                    CedPush();  // grab a set trap: it follows the mouse (a plate square by square); a click on a spike plate or laser flips its beat
+                    CedPushGrab();  // grab a set trap: it follows the mouse (a plate square by square); a click on a spike plate or laser flips its beat
                     cedSetMove = setAt;
                     CedSelect(CedThing.SetTrap, setAt);
                     cedSetGrab = new Vector2(lx, ly);
@@ -1036,7 +1232,7 @@ namespace Arena
                 }
                 else if (e.button == 0 && (cedTool != CellTool.Wall || select) && pitAt >= 0 && !(cedTool == CellTool.Pit && (cedFloorDraw || e.shift)))
                 {  // (DRAW MOVING FLOOR, or Shift, draws over a pit instead)
-                    CedPush();  // grab a pit: it follows the mouse square by square (a round one by 25s)
+                    CedPushGrab();  // grab a pit: it follows the mouse square by square (a round one by 25s)
                     cedPitMove = pitAt;
                     CedSelect(CedThing.Pit, pitAt);
                     cedSetGrab = new Vector2(lx, ly);
@@ -1044,7 +1240,7 @@ namespace Arena
                 }
                 else if (e.button == 0 && ((cedTool == CellTool.Wall && !e.shift) || select) && wallAt >= 0)
                 {
-                    CedPush();  // grab a wall (hold Shift to draw a new one over it)
+                    CedPushGrab();  // grab a wall (hold Shift to draw a new one over it)
                     cedWallIdx = wallAt;
                     CedSelect(CedThing.Wall, wallAt);
                     cedWallGrab = new Vector2(wx, wy);
@@ -1290,6 +1486,15 @@ namespace Arena
                 e.Use();
             }
 
+            if (mouseUp)
+                CedCommitGrab();  // (a grab that changed something is an UNDO step now)
+
+            // what a click would pick up, ringed (it is grabbed instead of the tool placing one)
+            CedThing hotKind = CedThing.None;
+            int hot = over && !CedDragOn && GUI.enabled && cedPop == CedPop.None ? CedGrabAt(l, lx, ly, e.shift, out hotKind) : -1;
+            if (hot >= 0)
+                CedDrawHot(At, Spot, l, hotKind, hot);
+
             // what the tool would place, under the mouse (and the drag in progress)
             if (cedDragging)
             {
@@ -1318,7 +1523,7 @@ namespace Arena
                 var lr = Spot(cedLaserTo.x, cedLaserTo.y, 0f);
                 Ui.Label(new Rect(lr.x + 8f, lr.y - 18f, 80f, 14f), Mathf.RoundToInt((cedLaserTo - cedLaserFrom).magnitude) + " px", 10, door ? CrtStyle.Ink : CrtStyle.TrapRed, TextAnchor.LowerLeft, true);
             }
-            else if (over && cedObjMove < 0 && cedSetMove < 0 && cedPitMove < 0 && cedWallIdx < 0 && cedCorner < 0)
+            else if (over && hot < 0 && !cedPanning && cedObjMove < 0 && cedSetMove < 0 && cedPitMove < 0 && cedWallIdx < 0 && cedCorner < 0)
             {
                 if (cedTool == CellTool.Node)
                     CedDrawNode(At, sx, sy, 0.4f);
@@ -1364,6 +1569,85 @@ namespace Arena
             }
             if (over)
                 Ui.Label(new Rect(cell.x + 6f, cell.yMax - 20f, 140f, 16f), sx + ", " + sy, 10, CrtStyle.Muted);
+            if (grouped)
+            {
+                var zr = new Rect(cell.xMax - 216f, cell.yMax - 20f, 210f, 16f);
+                Ui.Fill(zr, CrtStyle.PanelShade.WithAlpha(0.8f));
+                Ui.Label(zr, "x" + zoom.ToString("0.0") + "  ·  middle-drag pans  ·  HOME: all", 9, CrtStyle.Gold, TextAnchor.MiddleCenter, true);
+                GUI.EndGroup();
+            }
+        }
+
+        Rect cedCanvasOn;           // where the canvas was last drawn (screen)
+        const float CedZoomMax = 6f;
+        float cedZoom = 1f;         // the canvas zoom (1: the whole cell or room)
+        Vector2 cedPan;             // ...and the view's top left corner, in the frame as shown (turned)
+        bool cedPanning;            // the view being dragged, from cedPanGrab with the pan cedPanFrom
+        Vector2 cedPanGrab, cedPanFrom;
+
+        /// What a left click at a cell-local point picks up with the current tool (the canvas's mouse-down order), or -1: the tool
+        /// places or draws instead. The hover ring shows it before the click.
+        int CedGrabAt(CellLayout l, float lx, float ly, bool shift, out CedThing kind)
+        {
+            kind = CedThing.None;
+            if (cedTool == CellTool.Stamp)
+                return -1;
+            bool select = cedTool == CellTool.Select, wallTool = cedTool == CellTool.Wall;
+            bool hitWalls = CedShow(CedLayer.Walls) && !CedShapeLocked, hitPits = CedShow(CedLayer.Pits) && !CedShapeLocked;
+            if (select && cedBoxes.Exists(b => lx >= b[0] && lx <= b[2] && ly >= b[1] && ly <= b[3]))
+                return -1;  // (the pick moves as one)
+            int i;
+            if ((cedTool == CellTool.Pit || select) && hitPits && (i = CedFloorAt(l, lx, ly)) >= 0) { kind = CedThing.Floor; return i; }
+            if (((wallTool && !shift) || select) && hitWalls && (i = CedShiftAt(l, lx, ly)) >= 0) { kind = CedThing.Shifter; return i; }
+            if (cedTool == CellTool.Wire)
+            {
+                i = CedShow(CedLayer.Traps) ? CedSetAt(l, lx, ly) : -1;
+                kind = i >= 0 ? CedThing.SetTrap : CedThing.None;
+                return i;
+            }
+            if (!wallTool || select)
+            {
+                if (CedShow(CedLayer.Chests) && (i = CedChestAt(l, lx, ly)) >= 0) { kind = CedThing.Chest; return i; }
+                if (CedShow(CedLayer.Enemies) && (i = CedSpawnAt(l, lx, ly)) >= 0) { kind = CedThing.Spawn; return i; }
+                if (CedShow(CedLayer.Traps) && (i = CedSetAt(l, lx, ly)) >= 0) { kind = CedThing.SetTrap; return i; }
+                if (hitPits && !(cedTool == CellTool.Pit && (cedFloorDraw || shift)) && (i = CedPitAt(l, lx, ly)) >= 0) { kind = CedThing.Pit; return i; }
+            }
+            if (((wallTool && !shift) || select) && hitWalls && (i = CedWallAt(l, lx, ly)) >= 0) { kind = CedThing.Wall; return i; }
+            return -1;
+        }
+
+        /// The hover ring round the thing a click would pick up.
+        static void CedDrawHot(Func<float, float, float, float, Rect> At, Func<float, float, float, Rect> Spot, CellLayout l, CedThing kind, int i)
+        {
+            var c = Color.white.WithAlpha(0.85f);
+            switch (kind)
+            {
+                case CedThing.Wall: CrtKit.Frame(At(l.Walls[i][0], l.Walls[i][1], l.Walls[i][2], l.Walls[i][3]), 1f, c); break;
+                case CedThing.Shifter: CrtKit.Frame(At(l.Shifters[i][0] - 2, l.Shifters[i][1] - 2, l.Shifters[i][2] + 4, l.Shifters[i][3] + 4), 1f, c); break;
+                case CedThing.Floor:
+                {
+                    var fr = l.Floors[i];
+                    CrtKit.Frame(At(fr[FloorRows.At] - 2, fr[FloorRows.At + 1] - 2, fr[FloorRows.At + 2] + 4, fr[FloorRows.At + 3] + 4), 1f, c);
+                    break;
+                }
+                case CedThing.Pit:
+                {
+                    var p = l.Pits[i];
+                    if (p.Length == 3) Ui.Dot(Spot(p[0], p[1], p[2] + 3f), c, true);
+                    else CrtKit.Frame(At(p[0] - 2, p[1] - 2, p[2] + 4, p[3] + 4), 1f, c);
+                    break;
+                }
+                case CedThing.SetTrap:
+                {
+                    var t = l.SetTraps[i];
+                    if (Wiring.TwoPoint(t[0])) { Ui.Dot(Spot(t[1], t[2], 10f), c, true); Ui.Dot(Spot(t[3], t[4], 10f), c, true); }
+                    else if (Wiring.IsPoint(t[0])) Ui.Dot(Spot(t[1], t[2], 18f), c, true);
+                    else CrtKit.Frame(At(t[1] - 2, t[2] - 2, t[3] + 4, t[4] + 4), 1f, c);
+                    break;
+                }
+                case CedThing.Chest: Ui.Dot(Spot(l.Chests[i][1], l.Chests[i][2], 20f), c, true); break;
+                case CedThing.Spawn: Ui.Dot(Spot(l.Spawns[i].X, l.Spawns[i].Y, 20f), c, true); break;
+            }
         }
         /// A pit on the canvas (x, y, w, h, or x, y, r round): a black void with a dim rim and hatching.
         static void CedDrawPit(Func<float, float, float, float, Rect> At, int[] p, float a)

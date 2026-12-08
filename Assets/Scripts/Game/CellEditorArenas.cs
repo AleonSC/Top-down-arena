@@ -21,13 +21,15 @@ namespace Arena
         static ArTile AT(CoreTool t, string n, KeyCode k, Color c) => new ArTile { Tool = t, Name = n, Key = k, Ink = c };
         static readonly ArTile[] ArTiles =
         {
-            AT(CoreTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold), AT(CoreTool.Pillar, "PILLAR", KeyCode.P, CrtStyle.Neutral),
-            AT(CoreTool.Crate, "CRATE", KeyCode.C, CrtStyle.Gold), AT(CoreTool.Heavy, "HEAVY", KeyCode.H, CrtStyle.Gold),
+            // (the keys are the CELLS tab's where a tool is on both; no letter means two things: 3 / 4 / 5 were P / C / H, WIRE's and HOLLOW's there)
+            AT(CoreTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold), AT(CoreTool.Pillar, "PILLAR", KeyCode.Alpha3, CrtStyle.Neutral),
+            AT(CoreTool.Crate, "CRATE", KeyCode.Alpha4, CrtStyle.Gold), AT(CoreTool.Heavy, "HEAVY", KeyCode.Alpha5, CrtStyle.Gold),
             AT(CoreTool.Shift, "SHIFT WALL", KeyCode.S, CrtStyle.Gold), AT(CoreTool.Pit, "PIT", KeyCode.Alpha2, CrtStyle.Neutral),
             AT(CoreTool.Floor, "FLOOR", KeyCode.F, CrtStyle.Gold), AT(CoreTool.Chest, "CHEST", KeyCode.T, CrtStyle.Gold),
             AT(CoreTool.Spikes, "SPIKES", KeyCode.Q, CrtStyle.TrapRed), AT(CoreTool.Slow, "SLOW", KeyCode.W, CrtStyle.TrapViolet),
             AT(CoreTool.Turret, "TURRET", KeyCode.E, CrtStyle.TrapRed), AT(CoreTool.Laser, "LASER", KeyCode.R, CrtStyle.TrapRed),
-            AT(CoreTool.Enemy, "ENEMY", KeyCode.Y, CrtStyle.Head), AT(CoreTool.Erase, "ERASE", KeyCode.X, CrtStyle.Danger),
+            AT(CoreTool.Enemy, "ENEMY", KeyCode.Y, CrtStyle.Head), AT(CoreTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral),
+            AT(CoreTool.Erase, "ERASE", KeyCode.X, CrtStyle.Danger),
         };
 
         static bool HubHas(CoreTool t) => t == CoreTool.Wall || t == CoreTool.Crate || t == CoreTool.Heavy || t == CoreTool.Shift || t == CoreTool.Erase;
@@ -44,6 +46,9 @@ namespace Arena
             hubMoveKind = -1;
             hubShiftHandle = false;
             arenaDragSide = -1;
+            CoreClearPick();  // (ArenaSelect.cs)
+            corePending = null;
+            corePanning = false;
         }
 
         string ArNote
@@ -73,6 +78,8 @@ namespace Arena
             if (kind == 0) { hubId = HubIds()[i]; hubUndo.Clear(); hubRedo.Clear(); hubShiftSel = -1; }
             else if (kind == 1) { CorePickPlan(i); coreRedo.Clear(); }
             else { arenaIndex = i; arenaUndo.Clear(); arenaRedo.Clear(); }
+            coreZoom = 1f;  // (another plan: the whole of it)
+            corePan = Vector2.zero;
             if (kind == 0 && !HubHas(coreTool))
                 coreTool = CoreTool.Wall;
             hubTool = HubToolOf(coreTool);
@@ -256,9 +263,18 @@ namespace Arena
                 return;
             bool ctrl = e.control || e.command;
             var k = e.keyCode;
+            if (CedEscTaken(e)) { e.Use(); return; }  // (Escape went through the screen: ArenaSelect.cs)
             if (ctrl && k == KeyCode.Z) { if (e.shift) ArRedo(); else ArUndo(); e.Use(); return; }
             if (ctrl && k == KeyCode.Y) { ArRedo(); e.Use(); return; }
             if (ctrl && k == KeyCode.S) { ArSave(); e.Use(); return; }
+            if (arKind != 0 && !ArNoCore)  // (the pick's keys, Escape, Home: ArenaSelect.cs)
+            {
+                bool was = coreOnArena, took;
+                coreOnArena = arKind == 2;
+                try { took = CoreSelKeys(e); }
+                finally { coreOnArena = was; }
+                if (took) { e.Use(); return; }
+            }
             if (ctrl)
                 return;
             foreach (var t in ArTiles)
@@ -276,6 +292,8 @@ namespace Arena
             hubTool = HubToolOf(t);
             coreDragging = false;
             hubDragging = false;
+            if (t != CoreTool.Select)
+                CoreClearPick();
         }
 
         // --- The tab ------------------------------------------------------------------------------------------------------------
@@ -325,6 +343,13 @@ namespace Arena
                 cedPopRect = ArPickerRect(pick);
             var next = new Rect(pick.xMax + 4f, bar.y, 28f, bar.height);
             if (DkTinyKey(next, ">", false, 11, CrtStyle.Head)) ArStep(1);
+            if (arKind != 0 && !ArNoCore)  // (the layers: ArenaSelect.cs)
+            {
+                bool was = coreOnArena;
+                coreOnArena = arKind == 2;
+                try { DrawArViewKey(new Rect(next.xMax + 10f, bar.y, 76f, bar.height)); }
+                finally { coreOnArena = was; }
+            }
             var pr = new Rect(bar.xMax - 110f, bar.y, 110f, bar.height);
             if (problems.Count == 0)
                 Ui.Label(pr, arKind == 0 ? "" : "OK", 9, CrtStyle.Head.WithAlpha(0.7f), TextAnchor.MiddleRight, true);
@@ -502,7 +527,7 @@ namespace Arena
                 bool canDel = !ArNoCore && CoreLayoutEdits.IsNew(coreIndex);
                 more.Add(Item("DELETE PLAN", CoreDeletePlan, canDel ? "not in the code yet" : "code plans stay", true, !canDel));
             }
-            DrawCedActionBar(acts, ArCanUndo, ArUndo, ArCanRedo, ArRedo, "TEST", !ArNoCore, ArTest, "SAVE", HubAnyDirty || CoreAnyDirty || ArenaAnyDirty, ArSave,
+            DrawCedActionBar(acts, ArCanUndo, ArUndo, ArCanRedo, ArRedo, "TEST", !ArNoCore, ArTest, "SAVE", ArAnyDirty(), ArSave,
                 new List<CedItem>(more)
                 {
                     Item("REVERT", () => ArRevert(false), "to the last save"),
@@ -540,6 +565,7 @@ namespace Arena
                 case CoreTool.Turret: CedToolIcon(r, CellTool.Turret, c); break;
                 case CoreTool.Laser: CedToolIcon(r, CellTool.Laser, c); break;
                 case CoreTool.Enemy: CedToolIcon(r, CellTool.Enemy, c); break;
+                case CoreTool.Select: CedToolIcon(r, CellTool.Select, c); break;
                 case CoreTool.Pillar:
                     Ui.Dot(B(-6f, -6f, 12f, 12f), CrtStyle.Ink.WithAlpha(0.7f)); break;
                 case CoreTool.Crate:

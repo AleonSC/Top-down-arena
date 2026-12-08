@@ -101,6 +101,14 @@ R5. **Grid Core half walls**: THICK 50 / THIN 25 in the core editor's tool optio
    cells of the pile, as NEW does. This is also how I can hand you 10-20 drafts at once from a
    one-line description ("tight corridors, two pits, a turret nest").
 
+## Audit fixes (owner Dec 8: "do it all")
+
+Built: closing keeps unsaved cells (UNSAVED tag); a click that moves nothing adds no UNDO step; Esc cancels a drag; canvas zoom
+and pan (cells, whole rooms, the Grid Core); a hover ring on what a click picks up; Ctrl+X / Ctrl+A; the EDITED check cached
+(0.65 ms a GUI event at 7 cells, 3.3 ms at 60, before: one line now); ARENAS SELECT, copy / paste, VIEW layers and tool keys that
+don't clash with CELLS. Check: `Tools/Preview/cedcheck.sh`. Not built: SELECT on the Hunt Hub's plan, zoom on a boss arena's
+frame, mirrored move / erase (step 1 below), the list's scrollbar, settings remembered between launches.
+
 ## Open
 
 - Weights: should a new layout also get a roll weight / which piece kinds it can appear in? Not in these steps.
