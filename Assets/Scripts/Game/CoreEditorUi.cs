@@ -492,14 +492,14 @@ namespace Arena
         void DrawCoreCanvas(Rect cv, float k, Rect area, int[][] pieces, Func<int, bool, float> gridAlpha,
             Action<Func<float, float, float, float, Rect>, Func<float, float, float, Rect>> under)
         {
-            // The view (the core's plans; an arena's frame has its handles round it): the wheel zooms about the mouse, the middle button
-            // (or Space and a drag) pans, Home shows it all. Zoomed, the canvas is its own clipped group (ArenaSelect.cs).
+            // The view: the wheel zooms about the mouse, the middle button (or Space and a drag) pans, Home shows it all. Zoomed, the
+            // canvas is its own clipped group (ArenaSelect.cs), and a boss arena's side handles wait (BossArenaEditorUi.cs).
             coreCanvasOn = cv;
             coreCanvasK = k;
-            float zoom = coreOnArena || CedInPlace ? 1f : Mathf.Clamp(coreZoom, 1f, CedZoomMax);
+            float zoom = CedInPlace || arenaDragSide >= 0 ? 1f : Mathf.Clamp(coreZoom, 1f, CedZoomMax);
             {
                 var ev = Event.current;
-                if (!coreOnArena && !CedInPlace && ev.type == EventType.ScrollWheel && cv.Contains(ev.mousePosition) && cedPop == CedPop.None)
+                if (!CedInPlace && arenaDragSide < 0 && ev.type == EventType.ScrollWheel && cv.Contains(ev.mousePosition) && cedPop == CedPop.None)
                 {
                     float nz = Mathf.Clamp(zoom * (ev.delta.y < 0f ? 1.25f : 0.8f), 1f, CedZoomMax);
                     if (nz < 1.02f) nz = 1f;

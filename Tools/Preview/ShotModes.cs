@@ -762,6 +762,16 @@ static partial class Shot {
         work[ki] = list.ToArray();
         typeof(ArenaApp).GetField("coreShiftSel", f2).SetValue(app, list.Count - 1);  // (the up-down slider's panel, under the SHIFT tool)
       }
+      if (Environment.GetEnvironmentVariable("HUBPICK") != null)  // HUBPICK=kind:idx,...: the hub plan's SELECT pick (kind 0 wall, 1 crate, 2 pillar, 3 shifting wall), with SELECT on
+      {
+        var hdemo = (HubLayoutData)typeof(ArenaApp).GetMethod("HubData", f2).Invoke(app, null);  // (a bare plan gets a few parts to pick)
+        if (hdemo.Boxes.Length == 0) { hdemo.Boxes = new[] { new[] { 300f, 200f, 300f, 50f }, new[] { 1000f, 200f, 300f, 50f }, new[] { 700f, 600f, 200f, 100f } }; hdemo.Crates = new[] { new[] { 425f, 475f, 0f }, new[] { 1175f, 475f, 1f } }; }
+        var hp = (System.Collections.Generic.List<int>)typeof(ArenaApp).GetField("hubPick", f2).GetValue(app);
+        foreach (var x in Environment.GetEnvironmentVariable("HUBPICK").Split(',')) hp.Add(int.Parse(x.Split(':')[0]) << 16 | int.Parse(x.Split(':')[1]));
+        typeof(ArenaApp).GetField("hubTool", f2).SetValue(app, Enum.Parse(typeof(ArenaApp).GetNestedType("HubTool", f2), "Select"));
+      }
+      if (Environment.GetEnvironmentVariable("CEDMANY") != null)  // CEDMANY=n: n blank cells more in the pile (the list's scrollbar)
+        for (int n = int.Parse(Environment.GetEnvironmentVariable("CEDMANY")); n > 0; n--) CellLayoutEdits.AddNew(CellGen.Empty("Cell " + n), "Cell " + n);
       if (Environment.GetEnvironmentVariable("HUBID") != null) typeof(ArenaApp).GetField("hubId", f2).SetValue(app, (LayoutId)int.Parse(Environment.GetEnvironmentVariable("HUBID")));
       if (Environment.GetEnvironmentVariable("HUBSHIFT") == "1")  // the HUNT HUB tab's SHIFT WALL tool: shifting walls on the plan, the last one's motion panel up
       {

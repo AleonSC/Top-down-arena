@@ -1,7 +1,7 @@
 # Cell Designer speed-ups
 
-Status: **built except step 1**; **whole rooms built** (Dec 3, 2026; owner picked all four drawing speed-ups, then hand-made rooms and the room mockup, the
-same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are seeded from the piece's place like the old roll). **Drawing speed-ups steps 2-4 built** (Dec 3: SELECT box picks, copy / paste, STAMP, ROLL / REMIX, text drafts + IMPORT + `Tools/CellEdits/sheet.sh`; suite `cellgen`). Step 1 is mostly there already as MIRROR X / Y on place; mirrored drag / erase and a TURN symmetry are not built. Mockup: `Docs/Mockups/room-designer.html` (+ `.png`; approximate HTML, not the real draw code). Builds on the Cell Editor
+Status: **built** (step 1's mirrored move and erase Dec 8; a TURN symmetry is not built); **whole rooms built** (Dec 3, 2026; owner picked all four drawing speed-ups, then hand-made rooms and the room mockup, the
+same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are seeded from the piece's place like the old roll). **Drawing speed-ups steps 2-4 built** (Dec 3: SELECT box picks, copy / paste, STAMP, ROLL / REMIX, text drafts + IMPORT + `Tools/CellEdits/sheet.sh`; suite `cellgen`). Step 1 is MIRROR X / Y: on place, and (Dec 8, `Game/CellEditorMirror.cs`) a moved, resized, nudged or erased thing takes its mirror twins; a TURN symmetry is not built. Mockup: `Docs/Mockups/room-designer.html` (+ `.png`; approximate HTML, not the real draw code). Builds on the Cell Editor
 (`Game/CellEditorUi.cs`, `Game/CellEditorPanels.cs`, `Core/CellLayoutEdits.cs`) and its problem check
 (`CellLayoutEdits.ProblemsAt`). Goal: turn out new cell layouts fast instead of drawing each wall by hand.
 
@@ -106,8 +106,10 @@ R5. **Grid Core half walls**: THICK 50 / THIN 25 in the core editor's tool optio
 Built: closing keeps unsaved cells (UNSAVED tag); a click that moves nothing adds no UNDO step; Esc cancels a drag; canvas zoom
 and pan (cells, whole rooms, the Grid Core); a hover ring on what a click picks up; Ctrl+X / Ctrl+A; the EDITED check cached
 (0.65 ms a GUI event at 7 cells, 3.3 ms at 60, before: one line now); ARENAS SELECT, copy / paste, VIEW layers and tool keys that
-don't clash with CELLS. Check: `Tools/Preview/cedcheck.sh`. Not built: SELECT on the Hunt Hub's plan, zoom on a boss arena's
-frame, mirrored move / erase (step 1 below), the list's scrollbar, settings remembered between launches.
+don't clash with CELLS. Check: `Tools/Preview/cedcheck.sh`. The leftovers, built the same day ("do the leftovers"): SELECT on the
+Hunt Hub's plan (`Game/HubSelect.cs`), zoom on a boss arena's frame (its side handles wait while zoomed), mirrored move / erase
+(`Game/CellEditorMirror.cs`: a thing's twins are the things sitting exactly where its mirrored copies would), the list's
+scrollbar, settings remembered between launches (`Game/CellEditorPrefs.cs`, PlayerPrefs `ced_prefs`).
 
 ## Open
 

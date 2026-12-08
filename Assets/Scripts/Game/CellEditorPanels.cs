@@ -28,6 +28,9 @@ namespace Arena
         bool cedShiftFloor;                         // ...a moving floor's (`CellLayout.Floors`), not a shifting wall's
         bool cedFloorDraw;                          // the PIT tool draws moving floors (`CellLayout.Floors`, Docs/MovingFloors.md)
         static readonly string[] CedFloorKindNames = { "PLATFORM", "RETRACTING", "CRUMBLING" };
+        bool cedListDrag, cedListReveal = true;     // the cell list's scrollbar thumb held (cedListGrab: where on it); the shown cell's row wanted in view
+        float cedListGrab;
+        Rect cedListTrack;                          // where the list's scrollbar was last drawn
         bool cedMirrorX, cedMirrorY;                // new things are also placed mirrored left-right / top-bottom
         readonly List<CellLayout> cedRedo = new List<CellLayout>();
         string cedSearch = "";
@@ -336,6 +339,42 @@ namespace Arena
             int maxFirst = 0;
             for (float rest = total; maxFirst < rows.Count && rest > list.height; maxFirst++)
                 rest -= (rows[maxFirst] <= -100 ? headH : rowH) + 1f;
+            if (cedListReveal)  // (the cell shown on opening, or picked from elsewhere: its row in view)
+            {
+                cedListReveal = false;
+                int at = rows.IndexOf(cedIndex);
+                if (at >= 0 && (at < cedListScroll || at > cedListScroll + (int)(list.height / (rowH + 1f)) - 2))
+                    cedListScroll = at - 1;
+            }
+            if (maxFirst > 0)  // the scrollbar: a thumb to drag, or a click on its track
+            {
+                var track = new Rect(list.xMax - 6f, list.y, 6f, list.height);
+                cedListTrack = track;
+                list.width -= 10f;
+                var ev = Event.current;
+                float thumbH = Mathf.Max(24f, track.height * Mathf.Min(1f, list.height / total));
+                var grab = new Rect(track.x - 4f, track.y, track.width + 8f, track.height);
+                if (ev.type == EventType.MouseDown && ev.button == 0 && grab.Contains(ev.mousePosition) && GUI.enabled && cedPop == CedPop.None)
+                {
+                    cedListDrag = true;
+                    var thumbNow = new Rect(track.x, track.y + (track.height - thumbH) * cedListScroll / maxFirst, track.width, thumbH);
+                    cedListGrab = thumbNow.Contains(new Vector2(thumbNow.center.x, ev.mousePosition.y)) ? ev.mousePosition.y - thumbNow.y : thumbH / 2f;  // (on the track: the thumb's middle jumps there)
+                }
+                if (cedListDrag && (ev.type == EventType.MouseDown || ev.type == EventType.MouseDrag || ev.type == EventType.MouseUp))
+                {
+                    cedListScroll = Mathf.RoundToInt(Mathf.Clamp01((ev.mousePosition.y - cedListGrab - track.y) / Mathf.Max(1f, track.height - thumbH)) * maxFirst);
+                    if (ev.type == EventType.MouseUp)
+                        cedListDrag = false;
+                    ev.Use();
+                }
+                cedListScroll = Mathf.Clamp(cedListScroll, 0, maxFirst);
+                var thumb = new Rect(track.x, track.y + (track.height - thumbH) * cedListScroll / maxFirst, track.width, thumbH);
+                bool hot = cedListDrag || grab.Contains(ev.mousePosition);
+                Ui.Fill(track, CrtStyle.Ink.WithAlpha(0.10f));
+                Ui.Fill(thumb, (hot ? CrtStyle.Gold : CrtStyle.Ink).WithAlpha(hot ? 0.9f : 0.45f));
+            }
+            else
+                cedListDrag = false;
             cedListScroll = Mathf.Clamp(cedListScroll, 0, maxFirst);
             float y = list.y;
             string[] heads = { "OPEN", "ROOM-LIKE", "MINE" };
@@ -348,7 +387,7 @@ namespace Arena
                 float h = r <= -100 ? headH : rowH;
                 if (y + h > list.yMax)
                 {
-                    Ui.Label(new Rect(list.x, list.yMax - 12f, list.width, 12f), "scroll for " + (rows.Count - ri) + " more", 8, CrtStyle.Muted, TextAnchor.MiddleRight);
+                    Ui.Label(new Rect(list.x, list.yMax - 12f, list.width, 12f), (rows.Count - ri) + " more", 8, CrtStyle.Muted, TextAnchor.MiddleRight);
                     break;
                 }
                 var row = new Rect(list.x, y, list.width, h);

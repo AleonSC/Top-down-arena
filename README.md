@@ -3197,7 +3197,14 @@ its fields the game's keys are off. Outside a run only ACCOUNT, WORLD and LABS s
     selection, and only then closes the editor.
   - **UNDO steps are real edits:** a click that only selects adds none (and keeps REDO).
   - **Zoom:** the wheel zooms the canvas about the mouse (up to x6), the middle button (or Space and a drag) pans, **Home**
-    shows it all again: cells, whole rooms and the Grid Core's plans.
+    shows it all again: cells, whole rooms, the Grid Core's plans and boss arenas (a zoomed arena's gold side handles wait
+    for Home).
+  - **MIRROR X / Y is symmetry, not only on placing:** with a switch on, a thing's mirror twins (the things sitting exactly
+    where its mirrored copies would) follow it when you drag it, resize it, nudge it with the arrows or move it in a pick,
+    and go with it when you erase or delete it. A thing with no twin moves alone.
+  - **The cell list has a scrollbar** (drag the thumb or click the track; the wheel still scrolls).
+  - **Settings are remembered between launches:** the tab, the cell shown, the tool, THIN, HOLLOW, MIRROR X / Y, hidden
+    layers and the list's filter on CELLS; the plan shown, the tool, THIN and hidden layers on ARENAS.
   - **A white ring** under the mouse marks the thing a click would pick up (with ERASE, red: the thing it would remove); no
     ring means the tool places or draws there.
   - **CELLS keys:** Ctrl+C / X / V copy, cut, paste, Ctrl+D duplicate, **Ctrl+A** picks everything, Delete, the arrows.
@@ -3205,7 +3212,9 @@ its fields the game's keys are off. Outside a run only ACCOUNT, WORLD and LABS s
     Delete, the arrows and Ctrl+C / X / V / D / A like CELLS (a copy pastes only into the kind it came from: a core's
     squares and an arena's differ). **VIEW** hides layers (walls, pillars + crates, traps, pits + floors, chests, enemies).
     The tool keys match CELLS where a tool is on both and no letter means two things: **1** WALL, **2** PIT, **3** PILLAR,
-    **4** CRATE, **5** HEAVY (were P, C, H), V SELECT, X ERASE. The Hunt Hub's plan keeps its five tools.
+    **4** CRATE, **5** HEAVY (were P, C, H), V SELECT, X ERASE. The **Hunt Hub's plan** has its five tools and the same
+    SELECT (walls, crates, pillars and shifting walls: click, box, drag a floor square at a time, Delete, the arrows,
+    Ctrl+C / X / V / D / A).
 - **ERRORS (anywhere):** the error log. Every error, exception and warning the game logs, from the moment it starts, in a sheet
   beside the window: newest first, the same message folded into one row with a count (**x14**) and when it last happened. The key shows
   how many errors there have been and turns red with new ones until you open it. **ERRORS** / **+ WARNINGS** pick what's listed; click a

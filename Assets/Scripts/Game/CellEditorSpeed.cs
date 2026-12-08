@@ -86,8 +86,10 @@ namespace Arena
         /// Delete (or the inspector's DELETE): the pick or the selected thing goes.
         void CedDeletePiece(CellLayout l)
         {
-            if (CedPiece(l, out var keep) == null) return;
+            var piece = CedPiece(l, out var keep);
+            if (piece == null) return;
             CedPush();
+            CedTakeTwins(piece, null, ref keep);  // (MIRROR on: its twins go too)
             CedSet(l, keep);
             cedBoxes.Clear();
             CedSelect(CedThing.None, -1);
@@ -113,7 +115,9 @@ namespace Arena
             var b = CellGen.Bounds(piece);
             dx = Mathf.Clamp(dx, -b[0], CedFW - b[2]);
             dy = Mathf.Clamp(dy, -b[1], CedFH - b[3]);
-            CedSet(l, CellGen.Merge(copy ? l : keep, CellGen.Shift(piece, dx, dy)));
+            var shifted = CellGen.Shift(piece, dx, dy);
+            var twins = copy ? null : CedTakeTwins(piece, shifted, ref keep);  // (MIRROR on: its twins move the mirrored way, CellEditorMirror.cs)
+            CedSet(l, CellGen.Merge(twins == null ? (copy ? l : keep) : CellGen.Merge(keep, twins), shifted));
             var moved = cedBoxes.ConvertAll(x => new[] { x[0] + dx, x[1] + dy, x[2] + dx, x[3] + dy });
             cedBoxes.Clear();
             cedBoxes.AddRange(moved);
@@ -227,7 +231,9 @@ namespace Arena
             var b = CellGen.Bounds(piece);
             dx = Mathf.Clamp(dx, -b[0], CedFW - b[2]);
             dy = Mathf.Clamp(dy, -b[1], CedFH - b[3]);
-            CedSet(from, CellGen.Merge(keep, CellGen.Shift(piece, dx, dy)));
+            var shifted = CellGen.Shift(piece, dx, dy);
+            var twins = CedTakeTwins(piece, shifted, ref keep);
+            CedSet(from, CellGen.Merge(twins == null ? keep : CellGen.Merge(keep, twins), shifted));
             cedBoxes.Clear();
             foreach (var x in boxes) cedBoxes.Add(new[] { x[0] + dx, x[1] + dy, x[2] + dx, x[3] + dy });
         }

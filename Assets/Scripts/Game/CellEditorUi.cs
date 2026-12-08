@@ -159,6 +159,7 @@ namespace Arena
         void OpenCellEditor()
         {
             devMenuOpen = false;
+            CedLoadPrefs();  // (the tab, cell, tool and switches as they were left: CellEditorPrefs.cs)
             CedResetDrag();
             cedNote = "";
             cedLines.Clear();
@@ -468,6 +469,16 @@ namespace Arena
         /// Take out the spot or wall under a cell-local point (spots first, the newest wall on top; hidden layers are skipped); true if one went.
         bool CedErase(float x, float y)
         {
+            var was = cedMirrorX || cedMirrorY ? CellLayoutEdits.Clone(CedLayout()) : null;
+            if (!CedEraseOne(x, y))
+                return false;
+            if (was != null)
+                CedEraseTwins(was, CedLayout());  // (MIRROR on: its mirror twins go too, CellEditorMirror.cs)
+            return true;
+        }
+
+        bool CedEraseOne(float x, float y)
+        {
             var l = CedLayout();
             CedSelect(CedThing.None, -1);
             if (l.Node != null && CedShow(CedLayer.Chests) && !CedShapeLocked && Mathf.Abs(l.Node[0] - x) <= 26f && Mathf.Abs(l.Node[1] - y) <= 26f)
@@ -678,6 +689,7 @@ namespace Arena
                 arKind = cedTab - 2;
                 cedTab = 2;
             }
+            CedKeepPrefs();  // (CellEditorPrefs.cs)
             var panel = DevPanel;
             CedPopCapture();
             var body = DkWindow(panel, "CELL EDITOR", "", () => cellEditorOpen = false, CrtStyle.Gold);
@@ -1122,7 +1134,7 @@ namespace Arena
             // Mouse (turned back into the layout's own frame)
             var e = Event.current;
             var m = e.mousePosition;
-            bool mouseUp = e.type == EventType.MouseUp;
+            bool mouseUp = e.type == EventType.MouseUp, groupHeld = cedGroupMove;
             bool over = cell.Contains(m) && !(cedPop != CedPop.None && cedPopRect.Contains(m + onScreen.position - cell.position));  // (ROLL's settings open over the canvas)
             var back = new Vector2((m.x - cell.x) / k + pan.x, (m.y - cell.y) / k + pan.y);
             for (int i = 0; i < (4 - rot) % 4; i++) back = new Vector2(C - back.y, back.x);
@@ -1486,6 +1498,8 @@ namespace Arena
                 e.Use();
             }
 
+            if (cedPending != null && !cedGroupMove && !groupHeld && (e.rawType == EventType.MouseDrag || mouseUp))
+                CedMirrorDrag(CedLayout());  // (MIRROR on: the held thing's twins follow it, CellEditorMirror.cs)
             if (mouseUp)
                 CedCommitGrab();  // (a grab that changed something is an UNDO step now)
 

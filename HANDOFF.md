@@ -313,7 +313,8 @@ The lobby fits about 8 class cards in a row before they get too small.
   refactor.
 - **Cell Editor input check:** `Tools/Preview/cedcheck.sh` drives the real editor (`DrawCellEditor`) with mouse and key
   events through the Unity stubs and checks what they did (UNDO steps, Escape, unsaved cells kept, zoom, the hover ring,
-  copy / paste, the ARENAS tab's SELECT): "CEDCHECK ok (n checks)" or each failure and exit 1. Run it after touching the
+  copy / paste, the ARENAS tab's SELECT on core, arena and hub plans, a boss arena's zoom, MIRROR's twins, the saved
+  settings line, the list's scrollbar): "CEDCHECK ok (n checks)" or each failure and exit 1. Run it after touching the
   editor's canvases or keys (`Tools/Preview/ShotCedCheck.cs`; the stubs' `Event.Use()` marks an event Used, as Unity does).
 - **Every UI screen at once:** `Tools/Preview/uishots.sh` builds the preview once and renders each screen listed in
   `Tools/Preview/ui-screens.txt` (main menu, Play picker, Who's playing, profile, Look, Records, settings sections,
