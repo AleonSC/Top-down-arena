@@ -104,7 +104,7 @@ namespace Arena
                     DrawPlayerModel(p, modelR, t, col);
                 // The class's overlays on top: ability feedback, buffs and the like (ClassLooks.cs)
                 var look = p.Recruit ? null : LookOf(p.Kit).Body;  // (a Training recruit has no class look)
-                if (look != null && rebuild < 0f && !inTank && !golem)
+                if (look != null && rebuild < 0f && !inTank && !golem && digiMock < 0)  // (Tools/Preview's digital mockups draw their own)
                     look(this, p, modelR, t, col);
                 if (rebuild < 0f)
                 {
