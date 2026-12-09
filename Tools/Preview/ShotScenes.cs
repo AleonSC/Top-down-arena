@@ -3713,7 +3713,7 @@ static partial class Shot {
         int gi = 0; foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = gd.Pos + side * (90f + 60f * gi) + gd.Along * 40f; gi++; }
         int ei = 0; foreach (var en in xg.Enemies.Values) { if (en.Def.IsBoss || ei >= 6) continue; en.Pos = en.Disp = gd.Pos - side * (40f + 26f * (ei % 3)) + gd.Along * (-50f + 34f * (ei / 3) + 10f * (ei % 2)); ei++; }
       }
-      if (Environment.GetEnvironmentVariable("MYSTERY") != null) {  // MYSTERY=1: mystery doors rolled on the map (MysteryDoorLook.cs); MYSTERYAT=1 stands you by the first, MYSTERYSAVED=1 the first saved
+      if (Environment.GetEnvironmentVariable("MYSTERY") != null) {  // MYSTERY=1: mystery doors rolled on the map (MysteryDoorLook.cs); MYSTERYAT=<n> stands you by the nth, MYSTERYSAVED=1 the first saved
         var mfl = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         xg.Wave = Math.Max(xg.Wave, 3);
         typeof(Game).GetMethod("RollMysteryDoors", mfl).Invoke(xg, null);
@@ -3732,7 +3732,7 @@ static partial class Shot {
             ((System.Collections.Generic.List<MysteryKind>)typeof(Game).GetField("mysteryKinds", mfl).GetValue(xg)).Add(MysteryKind.Chest);
             Player op = null; foreach (var pq in xg.Players.Values) { op = pq; break; }
             op.Vectors = 999; op.Pos = op.Disp = hd.Pos;
-            typeof(Game).GetMethod("OpenMysteryDoor", mfl).Invoke(xg, new object[] { op, 0 });
+            typeof(Game).GetMethod("OpenMysteryDoor", mfl).Invoke(xg, new object[] { op, 0, false });
             var hr = o.Rooms[0]; V2 hm = new V2((hr.X + hr.X1) / 2f, (hr.Y + hr.Y1) / 2f);
             xg.MysteryOpened.Clear(); int hi = 0; foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = hm + new V2(30f * hi, 0f); hi++; }
             break;
@@ -3741,14 +3741,16 @@ static partial class Shot {
         string mop = Environment.GetEnvironmentVariable("MYSTERYOPEN");  // MYSTERYOPEN=<s>: the first door opened that long ago (the reveal)
         if (mop != null && xg.MysteryDoors.Count > 0) {
           var md0 = xg.MysteryDoors[0]; Player opener = null; foreach (var pq in xg.Players.Values) { opener = pq; break; } opener.Pos = opener.Disp = md0.Pos; opener.Vectors = 999;
-          typeof(Game).GetMethod("OpenMysteryDoor", mfl).Invoke(xg, new object[] { opener, 0 });
+          typeof(Game).GetMethod("OpenMysteryDoor", mfl).Invoke(xg, new object[] { opener, 0, false });
           { float mage = float.Parse(mop, System.Globalization.CultureInfo.InvariantCulture); var rv0 = xg.MysteryOpened.Count > 0 ? xg.MysteryOpened[0] : new MysteryReveal { Door = md0 }; rv0.At = xg.AnimT - mage; xg.MysteryOpened.Clear(); xg.MysteryOpened.Add(rv0); }
           V2 into0 = md0.Vertical ? new V2(1f, 0f) : new V2(0f, 1f); if (xg.CurrentWorld.AreaAt(md0.Pos - into0 * 60f) < 0) into0 = into0 * -1f;
           int oi = 0; foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = md0.Pos - into0 * (110f + 60f * oi); oi++; }
         }
         if (xg.MysteryDoors.Count > 0 && Environment.GetEnvironmentVariable("MYSTERYSAVED") != null) { var md = xg.MysteryDoors[0]; md.Saver = xg.MyId; xg.MysteryDoors[0] = md; }
         if (xg.MysteryDoors.Count > 0 && Environment.GetEnvironmentVariable("MYSTERYAT") != null) {
-          var md = xg.MysteryDoors[0]; var mw = xg.CurrentWorld;
+          int mat; int.TryParse(Environment.GetEnvironmentVariable("MYSTERYAT"), out mat);  // MYSTERYAT=<n>: by the nth door (1 the first)
+          var md = xg.MysteryDoors[Math.Max(0, Math.Min(xg.MysteryDoors.Count - 1, mat - 1))]; var mw = xg.CurrentWorld;
+          Console.Error.WriteLine("by mystery door at " + md.X + "," + md.Y + (md.Vertical ? " (vertical)" : " (horizontal)"));
           V2 into = md.Vertical ? new V2(1f, 0f) : new V2(0f, 1f); if (mw.AreaAt(md.Pos + into * 60f) < 0) into = into * -1f;
           int mi = 0; foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = md.Pos + into * (80f + 60f * mi); pl.Vectors = 40; mi++; }
         }

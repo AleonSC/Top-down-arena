@@ -483,43 +483,86 @@ namespace Arena
 
         // --- Walls -------------------------------------------------------------------------------------------------------
 
-        /// The floor plan's walls and pillars, and a walled arena's edges, raised as solid pieces.
+        /// The floor plan's walls and pillars, and a walled arena's edges, raised as solid pieces. Boxes that touch or overlap
+        /// read as one block: a side or lit lid edge against another box isn't drawn (`PvOpen`), so no seam shows between them.
         void PvWalls()
         {
             var d = game.ActiveLayout;
+            pvBoxes.Clear();
             if (d != null)
                 foreach (var s in d.Solids)
-                {
-                    if (s.Edge && game.Walled)
-                        continue;  // (the walled arena's own edges are below)
-                    if (s.Round)
-                        PvPillar(s.Pos, s.R);
-                    else
-                        PvBox(s.Pos.X - s.HW, s.Pos.Y - s.HH, s.Pos.X + s.HW, s.Pos.Y + s.HH);
-                }
+                    if (!s.Round && !(s.Edge && game.Walled))
+                        PvMysteryDoorCut(s.Pos.X - s.HW, s.Pos.Y - s.HH, s.Pos.X + s.HW, s.Pos.Y + s.HH);  // (a mystery door's doorway left open for its model: Models/MysteryDoorModel.cs)
             if (game.Walled && !game.RoomsOn && !game.BossArenaOn)  // (a boss arena's rim is in its solids)
             {
                 V2 lo = game.ArenaMin, hi = game.ArenaMax;
                 const float T = 40f;
-                PvBox(lo.X - T, lo.Y - T, hi.X + T, lo.Y);
-                PvBox(lo.X - T, hi.Y, hi.X + T, hi.Y + T);
-                PvBox(lo.X - T, lo.Y, lo.X, hi.Y);
-                PvBox(hi.X, lo.Y, hi.X + T, hi.Y);
+                pvBoxes.Add(new PvRect(lo.X - T, lo.Y - T, hi.X + T, lo.Y));
+                pvBoxes.Add(new PvRect(lo.X - T, hi.Y, hi.X + T, hi.Y + T));
+                pvBoxes.Add(new PvRect(lo.X - T, lo.Y, lo.X, hi.Y));
+                pvBoxes.Add(new PvRect(hi.X, lo.Y, hi.X + T, hi.Y));
+            }
+            if (d != null)
+                foreach (var s in d.Solids)
+                    if (s.Round && !(s.Edge && game.Walled))
+                        PvPillar(s.Pos, s.R);
+            for (int i = 0; i < pvBoxes.Count; i++)
+                PvBox(pvBoxes[i]);
+        }
+
+        struct PvRect
+        {
+            public float X0, Y0, X1, Y1;
+            public PvRect(float x0, float y0, float x1, float y1) { X0 = x0; Y0 = y0; X1 = x1; Y1 = y1; }
+        }
+
+        readonly List<PvRect> pvBoxes = new List<PvRect>(256);  // this frame's wall boxes (x0, y0, x1, y1)
+        readonly List<Vector2> pvOpen = new List<Vector2>(16);
+        readonly List<Vector2> pvOpenTmp = new List<Vector2>(16);
+
+        /// The parts of a box's edge (along x at y when `alongX`, else along y at x; from `a` to `b`, facing `outward`)
+        /// no other wall box covers on its outer side, into `pvOpen`.
+        void PvOpen(bool alongX, float at, float a, float b, float outward)
+        {
+            pvOpen.Clear();
+            pvOpen.Add(new Vector2(a, b));
+            float o = at + outward;  // just outside the edge
+            for (int k = 0; k < pvBoxes.Count && pvOpen.Count > 0; k++)
+            {
+                var r = pvBoxes[k];
+                float r0 = alongX ? r.Y0 : r.X0, r1 = alongX ? r.Y1 : r.X1;   // across the edge
+                float c0 = alongX ? r.X0 : r.Y0, c1 = alongX ? r.X1 : r.Y1;   // along it
+                if (o <= r0 || o >= r1)
+                    continue;
+                pvOpenTmp.Clear();
+                foreach (var iv in pvOpen)
+                {
+                    if (c1 <= iv.x || c0 >= iv.y) { pvOpenTmp.Add(iv); continue; }
+                    if (c0 > iv.x + 0.5f) pvOpenTmp.Add(new Vector2(iv.x, c0));
+                    if (c1 < iv.y - 0.5f) pvOpenTmp.Add(new Vector2(c1, iv.y));
+                }
+                pvOpen.Clear();
+                pvOpen.AddRange(pvOpenTmp);
             }
         }
 
-        void PvBox(float x0, float y0, float x1, float y1)
+        void PvBox(PvRect r)
         {
-            PvFace(new V2(x0, y0), new V2(x1, y0), new V2(0f, -1f));
-            PvFace(new V2(x1, y1), new V2(x0, y1), new V2(0f, 1f));
-            PvFace(new V2(x0, y1), new V2(x0, y0), new V2(-1f, 0f));
-            PvFace(new V2(x1, y0), new V2(x1, y1), new V2(1f, 0f));
+            float x0 = r.X0, y0 = r.Y0, x1 = r.X1, y1 = r.Y1;
+            PvOpen(true, y0, x0, x1, -1f);
+            foreach (var iv in pvOpen) PvFace(new V2(iv.x, y0), new V2(iv.y, y0), new V2(0f, -1f));
+            PvOpen(true, y1, x0, x1, 1f);
+            foreach (var iv in pvOpen) PvFace(new V2(iv.y, y1), new V2(iv.x, y1), new V2(0f, 1f));
+            PvOpen(false, x0, y0, y1, -1f);
+            foreach (var iv in pvOpen) PvFace(new V2(x0, iv.y), new V2(x0, iv.x), new V2(-1f, 0f));
+            PvOpen(false, x1, y0, y1, 1f);
+            foreach (var iv in pvOpen) PvFace(new V2(x1, iv.x), new V2(x1, iv.y), new V2(1f, 0f));
             if (!pvEye)
                 PvBoxTop(x0, y0, x1, y1);
         }
 
         /// A wall's lid, seen from above (the 3D view; first person's eye is below it): cut into strips along its length so
-        /// each sorts on its own, its edges lit.
+        /// each sorts on its own, its open edges lit (none where another wall box joins it).
         void PvBoxTop(float x0, float y0, float x1, float y1)
         {
             bool alongX = x1 - x0 >= y1 - y0;
@@ -536,26 +579,36 @@ namespace Arena
                 PvGroupAt(((sx0 + sx1) * 0.5f - pvCam.x) * pvFwd.x + ((sy0 + sy1) * 0.5f - pvCam.y) * pvFwd.y);
                 PvLid(sx0, sy0, sx1, sy1, lid);
                 PvLidLight(sx0, sy0, sx1, sy1, PvWallH, PvWallLidLight);
+                // the long edges, this strip's stretch of them
                 if (alongX)
                 {
-                    PvLid(sx0, y0, sx1, y0 + E, ink);
-                    PvLid(sx0, y1 - E, sx1, y1, ink);
+                    PvLidEdge(true, y0, sx0, sx1, -1f, E, ink);
+                    PvLidEdge(true, y1, sx0, sx1, 1f, E, ink);
                 }
                 else
                 {
-                    PvLid(x0, sy0, x0 + E, sy1, ink);
-                    PvLid(x1 - E, sy0, x1, sy1, ink);
+                    PvLidEdge(false, x0, sy0, sy1, -1f, E, ink);
+                    PvLidEdge(false, x1, sy0, sy1, 1f, E, ink);
                 }
                 if (i == 0)
                 {
-                    if (alongX) PvLid(x0, y0, x0 + E, y1, ink); else PvLid(x0, y0, x1, y0 + E, ink);
+                    if (alongX) PvLidEdge(false, x0, y0, y1, -1f, E, ink); else PvLidEdge(true, y0, x0, x1, -1f, E, ink);
                 }
                 if (i == n - 1)
                 {
-                    if (alongX) PvLid(x1 - E, y0, x1, y1, ink); else PvLid(x0, y1 - E, x1, y1, ink);
+                    if (alongX) PvLidEdge(false, x1, y0, y1, 1f, E, ink); else PvLidEdge(true, y1, x0, x1, 1f, E, ink);
                 }
             }
             PvGroupAt(float.MaxValue);
+        }
+
+        /// A lid's lit edge (E wide, inside the box) on the parts of it no other wall box joins.
+        void PvLidEdge(bool alongX, float at, float a, float b, float outward, float E, Color ink)
+        {
+            PvOpen(alongX, at, a, b, outward);
+            float i0 = outward < 0f ? at : at - E, i1 = i0 + E;
+            foreach (var iv in pvOpen)
+                if (alongX) PvLid(iv.x, i0, iv.y, i1, ink); else PvLid(i0, iv.x, i1, iv.y, ink);
         }
 
         Color PvLidColor()
