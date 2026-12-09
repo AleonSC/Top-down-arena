@@ -27,7 +27,7 @@ namespace Arena
 
     /// A mystery door's risk band (owner Dec 3): danger and reward rise together. The door shows it; what's behind stays hidden.
     /// I: a small room (its placed enemies, or a vendor now and then). II: a medium room or a hallway with a chest.
-    /// III: a medium room whose placed enemies have elites, and a sure chest, or a Relic Gauntlet.
+    /// III: a medium room or a hallway whose placed enemies have elites, and a sure chest.
     public enum MysteryTier : byte { I, II, III }
 
     /// The room behind a mystery door (host only, never sent; owner Nov 17): a small or medium square or rectangle, or a long hallway.
@@ -35,7 +35,7 @@ namespace Arena
 
     /// What is in it (host only, never sent): enemies (most square rooms), nothing (rarer), a shop, an Arms Dealer or a Medic (small
     /// rooms only), or a chest at the far end (hallways).
-    public enum MysteryKind : byte { Enemies, Empty, Shop, BlackMarket, Chest, Arms, Medic, Gauntlet }  // (BlackMarket: retired Dec 2, kept so the codes stay the same; Gauntlet: a 3 cell hallway, a relic in the middle, hazards in the outer cells; Gauntlet.cs)
+    public enum MysteryKind : byte { Enemies, Empty, Shop, BlackMarket, Chest, Arms, Medic }  // (BlackMarket: retired Dec 2, kept so the codes stay the same; the Relic Gauntlet, once last, was removed Dec 9)
 
     /// The rules of mystery doors.
     public static class Mystery
@@ -50,7 +50,7 @@ namespace Arena
         static readonly int[] TierWeights = { 35, 40, 25 };
         /// Each tier's price before the wave's rise (Shop.cs Priced; was 8 / 16 / 26, raised after the bot run: vectors weren't scarce): I 8, II 20, III 34.
         static readonly int[] TierPrices = { 8, 20, 34 };
-        /// The room a tier holds: II a medium room 70 or a hallway 30 (its chest); III a medium room 65 or a hallway 35 (the Relic Gauntlet). I is always small.
+        /// The room a tier holds: II a medium room 70 or a hallway 30 (its chest); III a medium room 65 or a hallway 35 (both the tier III enemies and sure chest). I is always small.
         static readonly int[] TierTwoRooms = { 0, 70, 30 }, TierThreeRooms = { 0, 65, 35 };
         /// A tier III room's sure chest: Upgrade 8 or Relic 3 (Upgrade or rarer, RoomChestWeights).
         static readonly int[] TierThreeChests = { 8, 3 };
@@ -83,14 +83,14 @@ namespace Arena
             tier == MysteryTier.I ? MysteryRoom.Small : (MysteryRoom)Pick(new DetRandom(seed * 7121 + wave * 389 + n * 53 + 3), tier == MysteryTier.II ? TierTwoRooms : TierThreeRooms);
 
         /// What is in it, seeded. I: a pack, or a vendor now and then (never empty, owner Nov 19). II: a medium room's enemies or nothing,
-        /// a hallway's chest. III: a medium room's enemies, a hallway's Relic Gauntlet. Without enemies (round a boss) a medium room that
+        /// a hallway's chest. III: a medium room's or a hallway's enemies (the Relic Gauntlet hallway: removed Dec 9). Without enemies (round a boss) a medium room that
         /// rolled them is empty (a tier III one keeps its sure chest); a small room keeps its pack.
         public static MysteryKind KindFor(int seed, int wave, int n, MysteryRoom room, bool enemies, MysteryTier tier)
         {
             var rg = new DetRandom(seed * 5167 + wave * 211 + n * 89 + 7);
             MysteryKind k = room == MysteryRoom.Small ? SmallKinds[Pick(rg, SmallWeights)]
-                : room == MysteryRoom.Hallway ? (tier == MysteryTier.III ? MysteryKind.Gauntlet : MysteryKind.Chest)
-                : tier == MysteryTier.III ? MysteryKind.Enemies : (MysteryKind)Pick(rg, MediumWeights);
+                : tier == MysteryTier.III ? MysteryKind.Enemies
+                : room == MysteryRoom.Hallway ? MysteryKind.Chest : (MysteryKind)Pick(rg, MediumWeights);
             return k == MysteryKind.Enemies && !enemies && room != MysteryRoom.Small ? MysteryKind.Empty : k;
         }
 
@@ -124,13 +124,6 @@ namespace Arena
         {
             int n = Math.Min(AmbushMax, AmbushBase + wave / 5);
             return r == MysteryRoom.Small ? SmallPack : n;
-        }
-
-        /// Is the door at one of the short ends of this hallway? (A gauntlet is entered from an end, never from the side.)
-        public static bool DoorAtEnd(ExpansionRoom r, MysteryDoor d)
-        {
-            float edge = r.W > r.H ? Math.Min(Math.Abs(d.X - r.X), Math.Abs(d.X - r.X1)) : Math.Min(Math.Abs(d.Y - r.Y), Math.Abs(d.Y - r.Y1));
-            return edge < 4f;
         }
 
         /// Where a hallway's chest goes: the middle of its far end, 70 px in.
@@ -317,7 +310,7 @@ namespace Arena
                 var tier = Mystery.TierFor(expandSeed, Wave, n + Expanded.Count * 7);
                 var room = Mystery.RoomFor(expandSeed, Wave, n + Expanded.Count * 7, tier);
                 var kind = Mystery.KindFor(expandSeed, Wave, n + Expanded.Count * 7, room, enemies, tier);
-                var pieces = kind == MysteryKind.Gauntlet ? new[] { PieceShape.TriI } : Mystery.PiecesOf(room);  // (the room behind is a piece on the lattice, a vendor one cell; owner Nov 18)
+                var pieces = Mystery.PiecesOf(room);  // (the room behind is a piece on the lattice, a vendor one cell; owner Nov 18)
                 int nShapes = pieces.Length;
                 int first = rg.Int(nShapes);
                 bool placed = false;
@@ -331,8 +324,6 @@ namespace Arena
                         var o = opts[(start + k) % opts.Count];
                         MysteryDoor d; V2 behind;
                         if (!MysteryDoorOf(o, out d, out behind) || MysteryClashes(o, d, -1))
-                            continue;
-                        if (kind == MysteryKind.Gauntlet && !Mystery.DoorAtEnd(o.Rooms[0], d))
                             continue;
                         d = Tiered(d, tier);
                         MysteryDoors.Add(d);
@@ -551,7 +542,7 @@ namespace Arena
             for (int k = 0; k < plan.Value.Rooms.Count; k++)
             {
                 var q = plan.Value.Rooms[k];
-                q.Surprise = kind == MysteryKind.Gauntlet ? RelicGauntlet.Mark : (byte)0;  // (a bought room, not a gift; the Relic Gauntlet's mark makes its hazards, Gauntlet.cs)
+                q.Surprise = 0;  // (a bought room, not a gift)
                 q.Price = k == 0 ? price : 0;
                 q.Owner = p.Id;
                 q.Tier = kind == MysteryKind.Enemies || kind == MysteryKind.Empty ? (byte)(tier + 1) : (byte)0;  // (its cells take the tier's layouts; a vendor or hallway keeps its own)
@@ -569,13 +560,6 @@ namespace Arena
             {
                 V2 end = Mystery.FarEnd(head, doorAt);
                 Nodes.Add(new MapNode { X = (short)end.X, Y = (short)end.Y, Kind = NodeKind.Chest });  // (TickNodes puts the chest there)
-            }
-            if (kind == MysteryKind.Gauntlet)
-            {
-                V2 end = Mystery.FarEnd(head, doorAt);
-                V2 relicAt = RelicGauntlet.RelicSpot(head);
-                Nodes.Add(new MapNode { X = (short)relicAt.X, Y = (short)relicAt.Y, Kind = NodeKind.Relic, Rule = (byte)((int)RelicGauntlet.RelicFor(expandSeed, head) + 1) });  // (the pedestal in the middle cell)
-                Nodes.Add(new MapNode { X = (short)end.X, Y = (short)end.Y, Kind = NodeKind.Chest });  // (and the greedy chest past the hazards)
             }
             int roomsFrom = Expanded.Count;
             Expanded.AddRange(rooms);

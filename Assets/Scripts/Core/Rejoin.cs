@@ -189,7 +189,7 @@ namespace Arena
                 case "horsePressT":
                 case "blastPresses":
                 case "lastMyHp":
-                case "relicGauntletOffset":
+                case "trapClockOffset":
                     return true;
             }
             return false;
