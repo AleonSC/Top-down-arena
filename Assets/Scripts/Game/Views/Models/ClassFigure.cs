@@ -10,7 +10,7 @@ namespace Arena
     ///            (PvFigureArms: the projection's lid mode, as a prop's top)
     ///   head     the class's own top-down head (helmet and visor, pointed hat, hood, helm and plume, wrap and headband) lies on
     ///            top of the head (PvFigureHead), so each class and role reads as it does from above
-    /// Left as cards: the Engineer (its own model, Engineer3D.cs), the Bear Totem, Rocket Drop, Hazard Foam and Out of Ammo
+    /// Left out: the Engineer (its own model, Engineer3D.cs), the Soldier with its own guns (Soldier3D.cs); as cards: the Bear Totem, Rocket Drop, Hazard Foam and Out of Ammo
     /// poses (their own arms), Tools/Preview's mock bodies. Top-down is never touched (every call is a no-op there).
     public partial class ArenaApp
     {

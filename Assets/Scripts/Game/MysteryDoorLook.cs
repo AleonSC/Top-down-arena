@@ -63,6 +63,8 @@ namespace Arena
                 SetColor(ink.WithAlpha(0.16f * pulse * halo));  // the halo
                 Quad(c - along * (half + 18f) - across * (wt + 18f), c + along * (half + 18f) - across * (wt + 18f), c + along * (half + 18f) + across * (wt + 18f), c - along * (half + 18f) + across * (wt + 18f));
             }
+            if (PvMysteryDoorModel(d, t, seed, age, ink, pulse, flick, brackets, clamp, mark))
+                return;  // (a camera view: its 3D model, Views/Models/MysteryDoorModel.cs)
             if (brackets > 0f)
             {
                 float b = 14f, ob = wt + 7f - clamp * 0.6f;  // the corner brackets, past the wall on both sides (clamping in as it opens)
@@ -76,20 +78,7 @@ namespace Arena
                     }
             }
             if (sealedNow)
-            {
-                SetColor(MysteryDark.WithAlpha(0.92f));  // the plate (hides the wall's cyan stripes)
-                Quad(c - along * half - across * wt, c + along * half - across * wt, c + along * half + across * wt, c - along * half + across * wt);
-                SetColor(ink.WithAlpha(0.32f * flick));
-                Quad(c - along * half - across * wt, c + along * half - across * wt, c + along * half + across * wt, c - along * half + across * wt);
-                for (int k = 0; k < 5; k++)  // scan lines drifting along the door
-                {
-                    float at = -half + 2f * half * Mathf.Repeat(t * 0.35f + k / 5f, 1f);
-                    if (at > -half + 1f && at < half - 1f)
-                        Line(c + along * at - across * wt, c + along * at + across * wt, 1.5f, MysteryHot2.WithAlpha(0.45f * flick));
-                }
-                Line(c - along * half - across * wt, c + along * half - across * wt, 2.5f, ink.WithAlpha(0.95f));
-                Line(c - along * half + across * wt, c + along * half + across * wt, 2.5f, ink.WithAlpha(0.95f));
-            }
+                DrawMysteryPlate(c, along, across, half, wt, ink, flick, t);
             else
             {
                 const int n = 6;
@@ -111,12 +100,34 @@ namespace Arena
                         Line(p0, p1, 2f, new Rgba(1f, 1f, 1f, glow));
                 }
             }
-            if (mark <= 0.02f)
-                return;
-            float pipAt = half * 0.58f;  // the tier's pips, either side of the "?"
+            if (mark > 0.02f)
+                DrawMysteryMarks(d, c, along, half, ink, pulse, mark);
+        }
+
+        /// The sealed door's plate (hides the wall's cyan stripes): dark, washed with its colour, scan lines drifting along it, edges lit.
+        void DrawMysteryPlate(V2 c, V2 along, V2 across, float half, float wt, Rgba ink, float flick, float t)
+        {
+            SetColor(MysteryDark.WithAlpha(0.92f));
+            Quad(c - along * half - across * wt, c + along * half - across * wt, c + along * half + across * wt, c - along * half + across * wt);
+            SetColor(ink.WithAlpha(0.32f * flick));
+            Quad(c - along * half - across * wt, c + along * half - across * wt, c + along * half + across * wt, c - along * half + across * wt);
+            for (int k = 0; k < 5; k++)  // scan lines drifting along the door
+            {
+                float at = -half + 2f * half * Mathf.Repeat(t * 0.35f + k / 5f, 1f);
+                if (at > -half + 1f && at < half - 1f)
+                    Line(c + along * at - across * wt, c + along * at + across * wt, 1.5f, MysteryHot2.WithAlpha(0.45f * flick));
+            }
+            Line(c - along * half - across * wt, c + along * half - across * wt, 2.5f, ink.WithAlpha(0.95f));
+            Line(c - along * half + across * wt, c + along * half + across * wt, 2.5f, ink.WithAlpha(0.95f));
+        }
+
+        /// The door's marks: its tier's pips either side of a white "?" (a coloured glow under it), faded by `mark`.
+        void DrawMysteryMarks(MysteryDoor d, V2 c, V2 along, float half, Rgba ink, float pulse, float mark)
+        {
+            float pipAt = half * 0.58f;
             DrawTierPips(c - along * pipAt, along, d.Tier, 5f, 14f, mark);
             DrawTierPips(c + along * pipAt, along, d.Tier, 5f, 14f, mark);
-            DrawQuestionMark(c, 15f, ink.WithAlpha(0.6f * mark), 6f);  // (a coloured glow under the white mark)
+            DrawQuestionMark(c, 15f, ink.WithAlpha(0.6f * mark), 6f);
             DrawQuestionMark(c, 15f, new Rgba(1f, 0.97f, 1f, 0.95f * (0.85f + 0.15f * pulse) * mark), 3f);
         }
 

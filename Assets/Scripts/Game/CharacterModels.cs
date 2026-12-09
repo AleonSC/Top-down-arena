@@ -167,6 +167,8 @@ namespace Arena
                 DrawEngineerModel(p.Disp, p.Aim, r, engineerMock.Model, t);  // Tools/Preview only: the Engineer mockup (EngineerModel.cs)
                 return;
             }
+            if (PvSoldier3D(p, r, t, col))
+                return;  // a camera view: the 3D Soldier and its gun (Views/Models/Soldier3D.cs)
             int kit = (int)p.Kit, role = Mathf.Min((int)p.Role, 2);  // (a Wildcard wears the DPS build in its own purple trim)
             ModelPal K = ModelPals[kit];
             Rgba RC = p.Def.Color;

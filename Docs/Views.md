@@ -2,7 +2,8 @@
 
 Status: **step 5 first pass built** (Nov 30): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D
 view in their folders, `Tools/Views/hooks.sh`, the 3D view's polish, the first real models (the Engineer; every class as a
-figure), and first person's first playability fixes. Next: the rest of step 5's audit, more models (enemies, bosses: the owner picks), step 6.
+figure), and first person's first playability fixes; the Soldier as a full 3D model with its twelve guns (Dec 9, `Models/Soldier3D.cs`,
+the sample for every class and weapon). Next: the rest of step 5's audit, the other classes' models kit by kit, more models (enemies, bosses: the owner picks), step 6.
 ## Goal
 
 - Play the **whole game** in three views and switch between them at any time, to decide which one to keep:

@@ -492,7 +492,7 @@ namespace Arena
             if (d != null)
                 foreach (var s in d.Solids)
                     if (!s.Round && !(s.Edge && game.Walled))
-                        pvBoxes.Add(new PvRect(s.Pos.X - s.HW, s.Pos.Y - s.HH, s.Pos.X + s.HW, s.Pos.Y + s.HH));
+                        PvMysteryDoorCut(s.Pos.X - s.HW, s.Pos.Y - s.HH, s.Pos.X + s.HW, s.Pos.Y + s.HH);  // (a mystery door's doorway left open for its model: Models/MysteryDoorModel.cs)
             if (game.Walled && !game.RoomsOn && !game.BossArenaOn)  // (a boss arena's rim is in its solids)
             {
                 V2 lo = game.ArenaMin, hi = game.ArenaMax;

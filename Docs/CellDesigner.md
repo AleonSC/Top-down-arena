@@ -39,8 +39,8 @@ same day). **Hand-made rooms R1-R5 built** (Dec 3; no protocol bump: rooms are s
 
 Load a blank room shape and design it as a whole. Decisions: **split into cells** (SAVE TO ROOM cuts the drawing at the cell lines into
 cells "<Room> A", "B"... (yours, rooms only), which become one **SET** of the room; a room can hold several whole drawings, one per set;
-a set's cell used nowhere else is drawn over in place), **bridge seams** (a wall or box pit cut at a seam is joined over the half-square
-gutter in the built room: `CellPlan.Seams`, `CellLayouts.AddBridges`), **every tool** on the whole canvas. The canvas is the shape's cells
+a set's cell used nowhere else is drawn over in place), **bridge seams** (a wall, box pit, slow field or spike plate cut at a seam is joined over the half-square
+gutter in the built room: `CellPlan.Seams`, `CellLayouts.AddBridges`, `RoomTraps.AddPlateBridges`), **every tool** on the whole canvas. The canvas is the shape's cells
 at 600 each (the gutter isn't drawn); a cut cell keeps `CellLayout.Seams` (its sides open onto the room's other cells), so its door-lane,
 doorway and edge rules skip those sides. Each cell still needs its own sleeper, trap and loot spot. Entry: CELLS list WHOLE ROOM (shape
 picker), ROOMS tab DRAW NEW (under the list) / EDIT AS ONE (on the room) (a room's set, or a SLOTS room's first cells: SAVE adds it as a set). Code: `Core/RoomWhole.cs`,
