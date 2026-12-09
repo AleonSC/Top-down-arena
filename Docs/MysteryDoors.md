@@ -130,9 +130,9 @@ Replaces step 2's contents (no Stash, no mini-boss room, no surprise shapes behi
   Dec 3 ("do both"): 2-3 doors a wave and bots buy from the build map in the build round (no walk): 20 doors opened by wave 10
   (tiers I/II/III 9/6/5) for 440 vectors, up from 4.
 
-## Built (Relic Gauntlet, owner Nov 21: "build it, surprise me")
+## Removed (Relic Gauntlet, owner Nov 21; removed Dec 9)
 
-A hallway behind a door is now a **Relic Gauntlet** 40% of the time (`Mystery.GauntletChance`), else the chest hallway. Mockups: `Docs/Mockups/mystery-hallway.html`, `laser-patterns.html`.
+**Removed Dec 9 (owner):** the hard-coded hallway is gone; a tier III hallway is now a normal tier III room (placed enemies, 2 elites, a sure chest), and the set lasers' timing lives in `Core/Lasers.cs`. What it was: a hallway behind a door was a **Relic Gauntlet** 40% of the time (`Mystery.GauntletChance`), else the chest hallway. Mockups: `Docs/Mockups/mystery-hallway.html`, `laser-patterns.html`.
 
 - A line of **3 cells** (`MysteryKind.Gauntlet`, always `TriI`, door on a short end), marked `Surprise == 1 + SurpriseShape.Gauntlet` (`RelicGauntlet.Mark`): bare floor, no layout walls, no enemies.
 - **Middle cell**: a faction relic on its pedestal (`RelicGauntlet.RelicFor`, any of the 20; a relic `MapNode`), safe floor. **Far end**: a chest node, the greedy prize.
@@ -151,7 +151,7 @@ Goal: players can tell roughly what they're getting into. Every door shows a **t
 |---|---|
 | What sets the tier | **Its own seeded roll** (not room size); the room and its contents are then picked from that tier's pool. Price follows the tier. |
 | Layouts | **Content sets** (Dec 4, Docs/CellContentSets.md; was tagged layout pools, Dec 3): every room shares the walls; a mystery room's tier picks a set of that tier in its cells (`CellSets.cs`). Tier I: open, cover, few traps, extra loot slots. Tier III: tight lanes, pits, lasers / set traps, more sleeper spots, a set chest. A TIER chip in the Cell Editor inspector tags layouts. |
-| What the door reveals | **The risk band only**: pips on the hologram door, price tag, minimap and build map. Shape and kind (chest, gauntlet, vendor) stay hidden until it opens. |
+| What the door reveals | **The risk band only**: pips on the hologram door, price tag, minimap and build map. Shape and kind (chest, vendor) stay hidden until it opens. |
 
 First-guess numbers (tune after bots measure them):
 
@@ -159,7 +159,7 @@ First-guess numbers (tune after bots measure them):
 |---|---|---|---|
 | I (Steel) | 35 | 8 | small room: a pack of 15 basic enemies (88%), or a shop / Arms Dealer / Medic (4% each); always a bonus loot stash |
 | II (Gold) | 40 | 20 | medium room 70: sleeping groups (78%) or empty (22%), 30% room chest; hallway 30: a chest at the far end |
-| III (Danger) | 25 | 34 | medium room 65: a sleeping group at **every** sleeper slot, 2 elites (`TierThreeElites`), a **sure chest** (Upgrade 8 : Relic 3); hallway 35: the Relic Gauntlet |
+| III (Danger) | 25 | 34 | medium room 65: a sleeping group at **every** sleeper slot, 2 elites (`TierThreeElites`), a **sure chest** (Upgrade 8 : Relic 3); hallway 35: the same (the Relic Gauntlet was removed Dec 9) |
 
 Round a boss (no enemies), tiers II and III still roll; their enemy rooms turn empty as today, the chest stays.
 

@@ -119,10 +119,10 @@ static partial class Program
             bool turned = l1.Count == 1 && l1[0].Kind == TrapKind.Laser && l1[0].Pos.DistanceTo(new V2(375, 450)) < 0.01f && l1[0].To.DistanceTo(new V2(225, 450)) < 0.01f
                 && CellLayouts.TurnedOf(new CellLayouts.CellPlan { Layout = 1, Rot = 1 }).Pits[0][0] == 450;
             int on = 0, off = 0;
-            for (float t = 0f; t < RelicGauntlet.LaserCycle; t += 0.05f)
+            for (float t = 0f; t < Lasers.Cycle; t += 0.05f)
                 if (RoomTraps.LaserBeam(l1[0], t).Live) on++; else off++;
-            var beam = RoomTraps.LaserBeam(l1[0], RelicGauntlet.LaserCycle * 0.5f + 0.1f);  // (phase 1: on from half a cycle)
-            bool cycles = on > off && off > 0 && beam.Live && RelicGauntlet.Touches(beam, new V2(300, 452), 10f) && !RelicGauntlet.Touches(beam, new V2(300, 500), 10f);
+            var beam = RoomTraps.LaserBeam(l1[0], Lasers.Cycle * 0.5f + 0.1f);  // (phase 1: on from half a cycle)
+            bool cycles = on > off && off > 0 && beam.Live && Lasers.Touches(beam, new V2(300, 452), 10f) && !Lasers.Touches(beam, new V2(300, 500), 10f);
             var badEdit = CellLayoutEdits.Clone(edit);
             badEdit.Pits = new[] { new[] { 250, 250, 100, 100 } };  // (under the chest)
             badEdit.SetTraps = new[] { new[] { 3, 100, 100, 110, 100, 0 } };  // (too short)
@@ -167,12 +167,12 @@ static partial class Program
                 && tq.Spawns[0].X == 525 && tq.Spawns[0].Y == 125 && tq.Spawns[0].Type == EnemyType.Brute && tq.Spawns[2].Basic;
             var lasers = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1 }, 0, 0);
             RoomTraps.LaserEnds(lasers[0], 0f, out V2 s0a, out V2 s0b);
-            RoomTraps.LaserEnds(lasers[0], RelicGauntlet.SweepPeriod * 0.5f, out V2 s1a, out V2 s1b);  // (the far end of its sweep: 100 to its left, seen from 450,225 toward 450,375)
-            RoomTraps.LaserEnds(lasers[1], RelicGauntlet.SpinPeriod * 0.25f, out V2 p1a, out V2 p1b);  // (a quarter turn clockwise: lying across)
+            RoomTraps.LaserEnds(lasers[0], Lasers.SweepPeriod * 0.5f, out V2 s1a, out V2 s1b);  // (the far end of its sweep: 100 to its left, seen from 450,225 toward 450,375)
+            RoomTraps.LaserEnds(lasers[1], Lasers.SpinPeriod * 0.25f, out V2 p1a, out V2 p1b);  // (a quarter turn clockwise: lying across)
             bool moves = s0a.DistanceTo(new V2(450, 225)) < 0.01f && s1a.DistanceTo(new V2(550, 225)) < 0.5f && s1b.DistanceTo(new V2(550, 375)) < 0.5f
                 && Math.Abs(p1a.Y - 300f) < 0.5f && Math.Abs(p1b.Y - 300f) < 0.5f && Math.Abs(Math.Abs(p1b.X - p1a.X) - 150f) < 0.5f && p1a.X > p1b.X;
             var turnedLasers = RoomTraps.CellTraps(new CellLayouts.CellPlan { Layout = 1, Rot = 1 }, 0, 0);
-            RoomTraps.LaserEnds(turnedLasers[0], RelicGauntlet.SweepPeriod * 0.5f, out V2 t1a, out _);
+            RoomTraps.LaserEnds(turnedLasers[0], Lasers.SweepPeriod * 0.5f, out V2 t1a, out _);
             bool turnsToo = t1a.DistanceTo(new V2(375, 550)) < 0.5f;  // ((550, 225) turned)
             var badEdit = CellLayoutEdits.Clone(edit);
             badEdit.SetTraps = new[] { new[] { 3, 500, 225, 500, 375, 0, CellLayout.LaserSweep, 150 } };  // (sweeps out of the cell: to its left, east)

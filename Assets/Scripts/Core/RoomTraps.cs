@@ -168,15 +168,15 @@ namespace Arena
                 }
             return list;
         }
-        /// A set laser as a beam at `clock` (on and off as the Relic Gauntlet's: `RelicGauntlet.Power`; phase 1 half a cycle behind).
-        public static RelicBeam LaserBeam(RoomTrap t, float clock)
+        /// A set laser as a beam at `clock` (on and off by `Lasers.Power`; phase 1 half a cycle behind).
+        public static TrapBeam LaserBeam(RoomTrap t, float clock)
         {
             LaserEnds(t, clock, out V2 a, out V2 b);
-            return RelicGauntlet.Power(new RelicBeam { A = a, B = b, Half = t.HalfX }, clock, (t.Phase & 1) * RelicGauntlet.LaserCycle * 0.5f);
+            return Lasers.Power(new TrapBeam { A = a, B = b, Half = t.HalfX }, clock, (t.Phase & 1) * Lasers.Cycle * 0.5f);
         }
 
-        /// A set laser's ends at `clock`: still; sweeping (there and back across itself, over RelicGauntlet.SweepPeriod, to its left
-        /// for a plus Amount); or spinning about its middle (a turn in RelicGauntlet.SpinPeriod, clockwise for a plus Amount).
+        /// A set laser's ends at `clock`: still; sweeping (there and back across itself, over Lasers.SweepPeriod, to its left
+        /// for a plus Amount); or spinning about its middle (a turn in Lasers.SpinPeriod, clockwise for a plus Amount).
         public static void LaserEnds(RoomTrap t, float clock, out V2 a, out V2 b)
         {
             a = t.Pos; b = t.To;
@@ -187,12 +187,12 @@ namespace Arena
             if (t.Motion == CellLayout.LaserSweep)
             {
                 V2 n = new V2(d.Y / len, -d.X / len);  // (its left, seen from a toward b, with y down the screen)
-                V2 off = n * (t.Amount * RelicGauntlet.Tri(clock, RelicGauntlet.SweepPeriod));
+                V2 off = n * (t.Amount * Lasers.Tri(clock, Lasers.SweepPeriod));
                 a += off; b += off;
                 return;
             }
             V2 mid = (a + b) * 0.5f;
-            float ang = (t.Amount >= 0 ? 1f : -1f) * clock / RelicGauntlet.SpinPeriod * MathX.Tau, c = (float)Math.Cos(ang), s = (float)Math.Sin(ang);
+            float ang = (t.Amount >= 0 ? 1f : -1f) * clock / Lasers.SpinPeriod * MathX.Tau, c = (float)Math.Cos(ang), s = (float)Math.Sin(ang);
             V2 h = (b - a) * 0.5f, r = new V2(h.X * c - h.Y * s, h.X * s + h.Y * c);
             a = mid - r; b = mid + r;
         }
@@ -217,7 +217,7 @@ namespace Arena
                 if (kind == TrapKind.Turret)
                     list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), Kind = kind });
                 else if (kind == TrapKind.Laser)
-                    list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), To = new V2(s[3], s[4]), Kind = kind, HalfX = RelicGauntlet.BeamHalf, Phase = (byte)((s[5] + cellPhase) & 1),
+                    list.Add(new RoomTrap { Pos = new V2(s[1], s[2]), To = new V2(s[3], s[4]), Kind = kind, HalfX = Lasers.BeamHalf, Phase = (byte)((s[5] + cellPhase) & 1),
                         Motion = s.Length > 7 ? (byte)s[6] : (byte)0, Amount = s.Length > 7 ? (short)s[7] : (short)0 });
                 else
                     list.Add(new RoomTrap { Pos = new V2(s[1] + s[3] / 2f, s[2] + s[4] / 2f), Kind = kind, HalfX = s[3] / 2f, HalfY = s[4] / 2f,
@@ -268,8 +268,6 @@ namespace Arena
             var plans = CellLayouts.Plans(rooms);
             foreach (var r in rooms)
             {
-                if (RelicGauntlet.Is(r))
-                    RelicGauntlet.AddTurrets(list, r);  // (the Relic Gauntlet's four wall turrets)
                 if (!Eligible(r))
                     continue;
                 int phase = RoomPhase(r);
@@ -453,9 +451,6 @@ namespace Arena
             return pos;
         }
 
-        /// The spike plates' clock: the host's, the same on every machine (the Relic Gauntlet's lasers keep time by it too).
-        public float TrapClock => RelicGauntletClock;
-
         /// A slow field's pull on a mover: 1, or RoomTraps.SlowMult while standing in one.
         float TrapSlowAt(V2 pos)
         {
@@ -605,10 +600,10 @@ namespace Arena
                     var beam = RoomTraps.LaserBeam(t, TrapClock);
                     if (cd <= 0f && beam.Live)
                         foreach (var p in Players.Values)
-                            if (Hittable(p) && RelicGauntlet.Touches(beam, p.Pos, p.Def.HitR * 0.5f))
+                            if (Hittable(p) && Lasers.Touches(beam, p.Pos, p.Def.HitR * 0.5f))
                             {
-                                Damage(p, RelicGauntlet.LaserDamage(Wave), "Laser");
-                                cd = RelicGauntlet.HurtEvery;
+                                Damage(p, Lasers.Damage(Wave), "Laser");
+                                cd = Lasers.HurtEvery;
                             }
                 }
                 else if (t.Kind == TrapKind.Spike)

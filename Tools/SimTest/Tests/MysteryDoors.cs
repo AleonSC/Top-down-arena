@@ -67,7 +67,7 @@ static partial class Program
         Check(g.Expanded.Count > rooms0 && fp.Vectors == 5 && g.MysteryDoors.Count == n0 - 1, "paying " + d0.Price + " opens it: a room is built and the payer charged (" + fp.Vectors + " left)");
         Check(w1.Doors.Concat(w1.Arrivals).Any(x => x.Pos.CloserThan(d0.Pos, 2f)), "the room's door is where the sealed door was");
         Check(g.State != MatchState.Intermission || g.Expanded.Skip(rooms0).All(r => r.Arriving) && w1.Arrivals.Any(x => x.Pos.CloserThan(d0.Pos, 2f)), "bought in the break, it stays sealed till the wave starts (ArrivingRooms.cs)");
-        Check(g.Expanded.Skip(rooms0).All(r => (r.Surprise == 0 || RelicGauntlet.Is(r)) && r.Owner == cg.MyId) && g.Expanded[rooms0].Price == d0.Price, "it is a bought room: the payer's, its price on it, not a gift");
+        Check(g.Expanded.Skip(rooms0).All(r => r.Surprise == 0 && r.Owner == cg.MyId) && g.Expanded[rooms0].Price == d0.Price, "it is a bought room: the payer's, its price on it, not a gift");
         Check(cg.Expanded.Count == g.Expanded.Count && cg.MysteryDoors.Count == g.MysteryDoors.Count, "the friend gets the room and loses the door");
 
         // Saving: one door per player; a saved door outlives the next roll, the others expire.
@@ -176,7 +176,7 @@ static partial class Program
         var flags = BindingFlags.NonPublic | BindingFlags.Instance;
 
         // The roll (tiers, owner Dec 3): the tier near its weights, then the room and what it holds by tier.
-        var tiers = new int[3]; var rooms = new int[3]; var small = new int[8]; var medium = new int[8]; int tierOneBig = 0, gauntletsOff3 = 0, chestsOff2 = 0, empties3 = 0, halls2 = 0, halls3 = 0;
+        var tiers = new int[3]; var rooms = new int[3]; var small = new int[8]; var medium = new int[8]; int tierOneBig = 0, enemiesOff3 = 0, chestsOff2 = 0, empties3 = 0, halls2 = 0, halls3 = 0;
         bool quiet = true;
         for (int sd = 1; sd <= 6000; sd++)
         {
@@ -190,7 +190,7 @@ static partial class Program
             if (r == MysteryRoom.Medium && t == MysteryTier.II) medium[(int)k]++;
             if (r == MysteryRoom.Medium && t == MysteryTier.III && k != MysteryKind.Enemies) empties3++;
             if (r == MysteryRoom.Hallway && t == MysteryTier.II) { halls2++; chestsOff2 += k != MysteryKind.Chest ? 1 : 0; }
-            if (r == MysteryRoom.Hallway && t == MysteryTier.III) { halls3++; gauntletsOff3 += k != MysteryKind.Gauntlet ? 1 : 0; }
+            if (r == MysteryRoom.Hallway && t == MysteryTier.III) { halls3++; enemiesOff3 += k != MysteryKind.Enemies ? 1 : 0; }
             var kq = Mystery.KindFor(sd, 9, 0, r, false, t);
             quiet &= r == MysteryRoom.Small ? kq == k : kq != MysteryKind.Enemies;
         }
@@ -198,11 +198,11 @@ static partial class Program
         Check(Mystery.TierFor(31, 9, 2) == Mystery.TierFor(31, 9, 2), "a door's tier is seeded");
         Check(Mystery.PriceForTier(MysteryTier.I) == 8 && Mystery.PriceForTier(MysteryTier.II) == 20 && Mystery.PriceForTier(MysteryTier.III) == 34, "a door costs by its tier: 8, 20, 34");
         Check(tierOneBig == 0 && rooms.All(c => c > 600), "tier I is always a small room; medium rooms and hallways come from II and III (" + string.Join(" ", rooms) + ")");
-        Check(small[(int)MysteryKind.Enemies] > 15 * small[(int)MysteryKind.Shop] && small[(int)MysteryKind.Empty] == 0 && small[(int)MysteryKind.Shop] > 0 && small[(int)MysteryKind.BlackMarket] == 0 && small[(int)MysteryKind.Arms] > 0 && small[(int)MysteryKind.Medic] > 0 && small[(int)MysteryKind.Chest] == 0 && small[(int)MysteryKind.Gauntlet] == 0,
+        Check(small[(int)MysteryKind.Enemies] > 15 * small[(int)MysteryKind.Shop] && small[(int)MysteryKind.Empty] == 0 && small[(int)MysteryKind.Shop] > 0 && small[(int)MysteryKind.BlackMarket] == 0 && small[(int)MysteryKind.Arms] > 0 && small[(int)MysteryKind.Medic] > 0 && small[(int)MysteryKind.Chest] == 0,
             "a tier I room is mostly a pack, never empty, rarely a shop, an Arms Dealer or a Medic (vendors only here), never the retired Black Market (" + string.Join(" ", small) + ")");
         Check(medium[(int)MysteryKind.Enemies] > 2 * medium[(int)MysteryKind.Empty] && medium[(int)MysteryKind.Empty] > 0 && medium[(int)MysteryKind.Shop] + medium[(int)MysteryKind.Arms] + medium[(int)MysteryKind.Medic] + medium[(int)MysteryKind.Chest] == 0,
             "a tier II medium room is mostly enemies, rarely empty, never a vendor (" + string.Join(" ", medium) + ")");
-        Check(halls2 > 0 && chestsOff2 == 0 && halls3 > 0 && gauntletsOff3 == 0 && empties3 == 0, "a tier II hallway holds a chest, a tier III one is the Relic Gauntlet, a tier III medium room always holds enemies");
+        Check(halls2 > 0 && chestsOff2 == 0 && halls3 > 0 && enemiesOff3 == 0 && empties3 == 0, "a tier II hallway holds a chest; a tier III hallway or medium room always holds enemies (no Relic Gauntlet)");
         Check(quiet, "round a boss no medium room holds enemies, but a small room keeps its pack");
         Check(Mystery.AmbushCount(5) == 5 && Mystery.AmbushCount(100) == Mystery.AmbushMax && Mystery.AmbushCount(5, MysteryRoom.Small) == Mystery.SmallPack && Mystery.SmallPack == 15, "enemies grow with the waves; a small room is a pack of 15");
         Check(Mystery.PiecesOf(MysteryRoom.Small).All(pc => pc == PieceShape.Mono) && Mystery.PiecesOf(MysteryRoom.Hallway).All(pc => pc == PieceShape.TriI || pc == PieceShape.TetI), "a small room is one cell, a hallway a straight line of cells");
@@ -267,42 +267,15 @@ static partial class Program
         V2 chestSpot = g.NodeSpot(g.Nodes.Count - 1);  // (a claimed chest stands in the middle of the room that claims it)
         Check(g.Props.Values.Any(pr => pr.Kind == PropKind.Chest && pr.Pos.DistanceTo(chestSpot) < 2f), "the chest is there at once");
 
-        // The Relic Gauntlet (owner Nov 21): a line of 3 cells, a relic in the middle, pits, turrets and lasers in the outer cells, a chest at the far end.
-        int nodesG = g.Nodes.Count;
-        var gaunt = open(PieceShape.TriI, MysteryKind.Gauntlet);
-        var gr = gaunt.Count == 1 ? gaunt[0] : default(ExpansionRoom);
-        Check(gaunt.Count == 1 && RelicGauntlet.Is(gr) && Math.Max(gr.W, gr.H) == 3 * Expansion.GridCell && Math.Min(gr.W, gr.H) == Expansion.GridCell, "a Relic Gauntlet is a line of three cells, marked (" + gr.W + " x " + gr.H + ")");
-        var relicNode = g.Nodes.Count == nodesG + 2 ? g.Nodes[nodesG] : default(MapNode);
-        Check(g.Nodes.Count == nodesG + 2 && relicNode.Kind == NodeKind.Relic && relicNode.Pos.DistanceTo(RelicGauntlet.RelicSpot(gr)) < 2f && Relics.IsFaction((RelicId)(relicNode.Rule - 1)) && g.Nodes[nodesG + 1].Kind == NodeKind.Chest,
-            "its relic stands in the middle cell and a chest at the far end");
-        Check(g.CurrentWorld.Pits.Length >= 8 && g.RoomTrapList.Count(tr => tr.Kind == TrapKind.Turret && RelicGauntlet.ToLocal(gr, tr.Pos).X >= 0 && RelicGauntlet.ToLocal(gr, tr.Pos).X <= 1800) >= 4, "the outer cells hold void pits and four turrets");
-        var gb = new List<RelicBeam>();
-        RelicGauntlet.Beams(gr, g.RelicGauntletClock, gb);
-        Check(gb.Count == 3 && gb.All(b => RelicGauntlet.ToLocal(gr, b.A).X < 600f || RelicGauntlet.ToLocal(gr, b.A).X > 1200f || RelicGauntlet.ToLocal(gr, b.B).X > 1200f), "three beams, all in the outer cells");
-        g.State = MatchState.Fighting;
-        V2 onBeam = (gb[0].A + gb[0].B) * 0.5f;
-        hp.Pos = hp.Disp = onBeam;
-        hp.Hp = hp.MaxHp; hp.InvulnT = 1f;  // mid-dodge (or any invulnerability): the beam goes through you
-        for (int i = 0; i < 4; i++) typeof(Game).GetMethod("TickRelicGauntlets", flags).Invoke(g, new object[] { dt });
-        Check(hp.Hp == hp.MaxHp, "a laser doesn't hurt an invulnerable player (a dodge)");
-        hp.Hp = hp.MaxHp; hp.InvulnT = 0f;
-        float hpBefore = hp.Hp;
-        for (int i = 0; i < 4; i++) typeof(Game).GetMethod("TickRelicGauntlets", flags).Invoke(g, new object[] { dt });
-        Check(hp.Hp < hpBefore, "a laser hurts a player standing on it");
-        var offB = new List<RelicBeam>();
-        RelicGauntlet.Beams(gr, RelicGauntlet.LaserCycle - 1f, offB);
-        var onB = new List<RelicBeam>();
-        RelicGauntlet.Beams(gr, 1f, onB);
-        Check(!offB[0].Live && !offB[1].Live && offB[2].Live && onB.All(b => b.Live) && !RelicGauntlet.Touches(offB[0], (offB[0].A + offB[0].B) * 0.5f, 10f),
-            "the lasers go off every so often (rails and spinner half a cycle apart), and an off beam doesn't touch");
-        Check(RelicGauntlet.Taper(0f) == 0f && RelicGauntlet.Taper(0.5f) == 1f && !RelicGauntlet.Touches(onB[2], onB[2].A + (onB[2].B - onB[2].A).Normalized() * 2f + new V2(-(onB[2].B - onB[2].A).Normalized().Y, (onB[2].B - onB[2].A).Normalized().X) * 5f, 1f),
-            "a beam tapers to a point at its ends (its tip doesn't hurt beside it)");
-        hp.Pos = hp.Disp = RelicGauntlet.RelicSpot(gr);
-        hp.InvulnT = 0f; hpBefore = hp.Hp = hp.MaxHp;
-        for (int i = 0; i < 4; i++) typeof(Game).GetMethod("TickRelicGauntlets", flags).Invoke(g, new object[] { dt });
-        Check(hp.Hp >= hpBefore, "the middle cell is safe");
+        // A beam tapers to a point at its ends, and goes off every so often (the set lasers' shape and timing, Lasers.cs).
+        var tb = new TrapBeam { A = new V2(0, 0), B = new V2(400, 0), Half = Lasers.BeamHalf };
+        var offBeam = Lasers.Power(tb, Lasers.Cycle - 1f, 0f);
+        var onBeam = Lasers.Power(tb, 1f, 0f);
+        Check(!offBeam.Live && onBeam.Live && !Lasers.Touches(offBeam, new V2(200, 0), 10f) && Lasers.Touches(onBeam, new V2(200, 0), 10f),
+            "a laser goes off every so often, and an off beam doesn't touch");
+        Check(Lasers.Taper(0f) == 0f && Lasers.Taper(0.5f) == 1f && !Lasers.Touches(onBeam, new V2(2, 5), 1f), "a beam tapers to a point at its ends (its tip doesn't hurt beside it)");
         PollBoth(host, client);
-        Check(cg.Expanded.Any(RelicGauntlet.Is) && Math.Abs(cg.RelicGauntletClock - g.RelicGauntletClock) < 1.5f, "the friend gets the room and the lasers' clock");
+        Check(Math.Abs(cg.TrapClock - g.TrapClock) < 1.5f, "the friend gets the room traps' clock");
         typeof(Game).GetMethod("ResetMysteryDoors", flags).Invoke(g, null);
 
         var shop = open(PieceShape.Mono, MysteryKind.Shop);

@@ -353,7 +353,6 @@ namespace Arena
             DrawTurrets();  // the Black Market's turrets (TurretLook.cs)
             DrawWirePlates(t);  // pressure plates (WiringLook.cs)
             DrawRoomTraps(t);  // a room's spike plates, slow fields and turrets (RoomTrapLook.cs)
-            DrawRelicGauntlets(t);  // the Relic Gauntlet's lasers (RelicGauntletLook.cs)
             DrawMysteryInside();  // a mystery room just opened: its outline tracing in, its inside built tile by tile (MysteryDoorLook.cs)
             DrawKnightDpsUnder(t);  // the Gauntlet's rings and dust, the Drawbridge's slam (KnightDpsLook.cs)
             DrawAirTrails();  // the air behind fast movers, under every body (AirTrailLooks.cs)
