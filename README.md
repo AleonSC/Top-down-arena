@@ -1830,7 +1830,7 @@ arena. A teal chip above the wave plate names the layout. Mockups: [`Docs/Mockup
 design notes: [`Docs/ArenaLayouts.md`](Docs/ArenaLayouts.md).
 
 - **Walls and pillars** (the Slate look: dark slabs with a faint hologram in the wall colour, scanlines and a soft rim, under one crisp outline; lit in the colour of the boss the cycle leads to: Warden amber, Hive Queen honey, Twin Reapers dusk pink, Singularity violet, Colossus sandstone, Duelist silver, Lich grave green, Storm Herald storm blue, Devourer raw red, Eclipse corona gold; the floor and its grid take a faint wash of it, brightest in the middle; with Visual effects on, each wall and pillar casts a faint glow of that colour onto the floor next to it) are solid: you and enemies can't walk through them, and they stop **every** shot, yours
-  and theirs. Crates stay as they are: they wear away under enemy fire and your shots fly over them. Each layout
+  and theirs. They block your attacks too: a swing, thrust or blast doesn't reach an enemy behind one (a blast on a wall only hits its own side). Crates stay as they are: they wear away under enemy fire and your shots fly over them. Each layout
   starts the cycle with its own crates; random crates and barrels still turn up, clear of the walls.
   Enemies path round walls to get at you, and so do the ones heading somewhere of their own: squads keeping
   formation, the Warden's Riot Shields (herding you or marching in a Riot Line), Guards and Rioters, and the
