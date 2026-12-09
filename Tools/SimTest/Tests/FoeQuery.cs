@@ -43,5 +43,37 @@ static partial class Program
             foreach (var o in g.FoesInCircle(e.Pos, 60f))
                 pairs++;
         Check(pairs > 0, "queries nest (" + pairs + " pairs)");
+
+        // Walls block attacks: a foe behind a wall from the attack's origin isn't hit; one beside it is; a burst on the wall still hits its own side.
+        g.Enemies.Clear();
+        LayoutId wl = LayoutId.Open; Solid w = default(Solid);
+        for (int li = 0; li < Layouts.Count && wl == LayoutId.Open; li++)
+        {
+            var d = Layouts.Get((LayoutId)li);
+            if ((LayoutId)li == LayoutId.Open || d == null) continue;
+            foreach (var sd in d.Solids)
+                if (!sd.Edge && !sd.Round && sd.HH >= 60f && sd.Pos.X - sd.HW > 150f && sd.Pos.X + sd.HW < Game.Width - 150f) { wl = (LayoutId)li; w = sd; break; }
+        }
+        Check(wl != LayoutId.Open, "found a wall to attack through");
+        if (wl == LayoutId.Open) return;
+        g.DevSetLayout(wl);
+        V2 me = new V2(w.Pos.X - w.HW - 40f, w.Pos.Y);
+        var behind = new Enemy { Id = 1, Type = EnemyType.Grunt, Def = Defs.Get(EnemyType.Grunt), Radius = 12f, Hp = 10f, MaxHp = 10f, Pos = new V2(w.Pos.X + w.HW + 30f, w.Pos.Y) };
+        var front = new Enemy { Id = 2, Type = EnemyType.Grunt, Def = Defs.Get(EnemyType.Grunt), Radius = 12f, Hp = 10f, MaxHp = 10f, Pos = new V2(me.X - 40f, me.Y) };
+        g.Enemies[1] = behind; g.Enemies[2] = front;
+        float reach = (behind.Pos - me).Length + 20f;
+        var hitC = ToList(g.FoesInCircle(me, reach)).Select(e => e.Id).ToArray();
+        var hitK = ToList(g.FoesInCone(me, 0f, 0.6f, reach)).Select(e => e.Id).ToArray();
+        var hitB = ToList(g.FoesInBox(me, behind.Pos, 10f)).Select(e => e.Id).ToArray();
+        Check(hitC.SequenceEqual(new[] { 2 }) && hitK.Length == 0 && hitB.Length == 0, "a wall between keeps a foe from a blast, a swing and a thrust");
+        V2 onWall = new V2(w.Pos.X - w.HW + 2f, w.Pos.Y);  // a burst that stopped just inside the wall's face
+        var burst = ToList(g.FoesInCircle(onWall, 120f)).Select(e => e.Id).ToArray();
+        Check(burst.Contains(2) && !burst.Contains(1), "a burst on the wall hits its own side only");
+        V2 past = new V2(me.X, w.Pos.Y + w.HH + 20f);  // past the wall's end, a clear line along it
+        behind.Pos = new V2(w.Pos.X + w.HW + 30f, w.Pos.Y + w.HH + 150f);
+        Check(ToList(g.FoesInCone(past, (behind.Pos - past).Angle, 0.3f, 400f)).Any(e => e.Id == 1), "a foe in clear sight past the wall's end is hit");
+        behind.Pos = new V2(w.Pos.X + w.HW + 30f, w.Pos.Y);
+        g.DevSetLayout(LayoutId.Open);
+        Check(ToList(g.FoesInCircle(me, reach)).Count == 2, "with no walls, both are hit");
     }
 }
