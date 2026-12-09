@@ -119,6 +119,9 @@ namespace Arena
         /// The aim line and the weapon pips are drawn inside the projection (on its floor), before ViewEndWorld.
         bool ViewOverlaysInWorld => viewNow == ViewMode.ThreeD;
 
+        /// The floor grid holds still: no bend, ripples, glow round bodies or reactive pattern, just the plain lines (3D).
+        bool ViewFloorStill => viewNow == ViewMode.ThreeD;
+
         /// Where the crosshair is drawn (an arena point, drawn the flat way after the world).
         V2 ViewCrosshair() => viewNow == ViewMode.FirstPerson ? FpvScreenMid()
             : viewNow == ViewMode.ThreeD ? ScreenToArena(MouseScreen) : MouseArena();  // (3D: right under the pointer)

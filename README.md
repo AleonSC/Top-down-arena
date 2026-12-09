@@ -2704,7 +2704,7 @@ each kind at a time:
 | 78 | **Electric name**: warm white with a flickering blue glow and bolts jumping through the name |
 | 79 | **Petals name**: soft pink with cherry-blossom petals tumbling past |
 
-**Reactive floor design** (the Look tab's ninth slot; saved on this computer and drawn on your screen only): **Bending** (the default) or Static. The floor grid lights up in each player's class colour near
+**Reactive floor design** (the Look tab's ninth slot; saved on this computer and drawn on your screen only): **Bending** (the default) or Static. The floor grid lights up in each player's class colour near In the 3D view (F8) the floor is always a plain, still grid: no bending, ripples, colour or pattern.
 them; with Bending its lines also bow away from every player like a stretched sheet and trail a little behind them as
 they move. Static keeps the lines straight and only shows the colour. Kill ripples run through it either way, and a
 Dodge sends a small, quick ripple from where it started that lights the lines in your colour (your own dodges
