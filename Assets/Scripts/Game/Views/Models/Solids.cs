@@ -3,14 +3,15 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Real 3D models (Docs/Views.md): solids built in code (M3Box, M3Beam, M3Cyl: shaded boxes, beams and cylinders in a
+    /// Real 3D models (Docs/Views.md): solids built in code (M3Box, M3Beam, M3Cyl, M3Tube: shaded boxes, beams and cylinders in a
     /// body's frame, from EngFrame's mO/mDir/mSide/mU), drawn far to near (M3Flush). One model, two cameras:
     ///   Top-down   an oblique view of the flat camera (M3P lifts a point up the screen by its height times M3Tilt), faces
     ///              turned to the screen kept, shaded by a light from the upper left
     ///   projected  (3D and first person, Projection/Projection.cs) the same solids at their real height (M3W), faces turned
     ///              to the camera kept, sorted by their distance from it and sent straight into the projection
     ///              (PvModelBegin / PvModelTri / PvModelEnd) instead of standing in the body's card
-    /// Models so far: the Engineer with the rivet gun (Engineer3D.cs), every other class as a figure (ClassFigure.cs), props and pickups (PropModels.cs).
+    /// Models so far: the Engineer with the rivet gun (Engineer3D.cs), the Soldier and its guns (Soldier3D.cs), every other class as a
+    /// figure (ClassFigure.cs), props and pickups (PropModels.cs).
     public partial class ArenaApp
     {
         const float M3Tilt = 0.55f;  // Top-down: screen lift per unit of height
@@ -160,6 +161,37 @@ namespace Arena
             M3Face4(Vector3.forward, col, lit, top);
             M3Face4(Vector3.back, col, lit, bot);
             M3Close(f0, new Vector3(x, y, z0 + hgt * 0.5f));
+        }
+
+        /// A tube or cone lying along a to b (a barrel, a drum): radii at a and b, `n` sides, turned by `phase` round its axis.
+        void M3Tube(Vector3 a, Vector3 b, float r0, float r1, int n, Rgba col, bool lit = true, float phase = 0f)
+        {
+            Vector3 ax = b - a;
+            float len = ax.magnitude;
+            if (len < 1e-4f) return;
+            ax /= len;
+            Vector3 u = Vector3.Cross(ax, Vector3.forward);
+            if (u.sqrMagnitude < 1e-4f) u = Vector3.Cross(ax, Vector3.right);
+            u.Normalize();
+            Vector3 v = Vector3.Cross(u, ax);
+            M3Open(out int f0);
+            var e0 = new Vector3[n]; var e1 = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                float ang = phase + MathX.Tau * i / n;
+                Vector3 d = u * Mathf.Cos(ang) + v * Mathf.Sin(ang);
+                e0[i] = a + d * r0; e1[i] = b + d * r1;
+            }
+            float slope = (r0 - r1) / len;
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                float am = phase + MathX.Tau * (i + 0.5f) / n;
+                M3Face4(u * Mathf.Cos(am) + v * Mathf.Sin(am) + ax * slope, col, lit, e0[i], e0[j], e1[j], e1[i]);
+            }
+            M3Face4(ax, col, lit, e1);
+            M3Face4(-ax, col, lit, e0);
+            M3Close(f0, (a + b) * 0.5f);
         }
 
         /// Draws the solids far to near.
