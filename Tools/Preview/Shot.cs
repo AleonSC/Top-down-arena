@@ -1135,6 +1135,7 @@ static partial class Shot {
       typeof(ArenaApp).GetField("viewNow", f2).SetValue(app, ViewMode.ThreeD);
       typeof(ArenaApp).GetField("tdLoaded", f2).SetValue(app, true);
       if (vw.Length > 1) typeof(ArenaApp).GetField("tdTiltV", f2).SetValue(app, float.Parse(vw[1], System.Globalization.CultureInfo.InvariantCulture));
+      if (Environment.GetEnvironmentVariable("WALLSTYLE") != null) app.pvWallStyle = int.Parse(Environment.GetEnvironmentVariable("WALLSTYLE"));  // WALLSTYLE=<0-5>: the 3D walls' dress options (WallStyles.cs)
     }
     if (Environment.GetEnvironmentVariable("FPV") != null) {  // FPV=<yaw deg>[,<pitch deg>]: the first-person view, looking that way (FirstPerson.cs)
       var fp = Environment.GetEnvironmentVariable("FPV").Split(',');
