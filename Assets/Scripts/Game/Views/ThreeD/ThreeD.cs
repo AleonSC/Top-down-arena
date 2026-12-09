@@ -5,12 +5,18 @@ namespace Arena
     /// The 3D view (Docs/Views.md; ViewMode.ThreeD, F8): the same framing as Top-down, the camera tipped back TdTilt degrees
     /// from straight down (Settings > Gameplay > 3D tilt, 35 to 70) so walls, props and bodies stand up through the
     /// projection (Projection/Projection.cs). It looks at the middle of what the flat view would show this frame (its follow,
-    /// zoom, rotation and lean: ScreenToArena), from as far back as keeps things there the flat view's size. Controls are Top-down's: the move keys turn with the camera (UnrotateView) and you aim at the floor
+    /// zoom, rotation and lean: ScreenToArena) leaned toward your aim, through a long lens from as far back as keeps things there
+    /// the flat view's size, so the view is as wide as Top-down's. Controls are Top-down's: the move keys turn with the camera (UnrotateView) and you aim at the floor
     /// point under the pointer (TdAimPoint). The aim line and the weapon pips lie on the floor (drawn inside the projection).
     public partial class ArenaApp
     {
-        const float TdFov = 34f, TdTiltMin = 35f, TdTiltMax = 70f, TdTiltDefault = 50f;
-        const float TdMaxZoom = 2f, TdTopRoom = 0.07f, TdFadeUp = 0.3f;  // framing: at most this much nearer than the flat view's size; the screen's top kept for the far walls
+        // A long lens (near isometric): the near side of the screen nearly as wide as the middle, so the view keeps Top-down's width.
+        const float TdFov = 12f, TdTiltMin = 35f, TdTiltMax = 70f, TdTiltDefault = 50f;
+        const float TdFadeUp = 0.3f;  // the walls and props over the HUD fade up to this much of the screen's height
+        // Looking toward your aim: the camera leans this much of the way to the pointer, at most TdLeanMax of the screen's
+        // height, easing there at TdLeanRate a second.
+        const float TdLeanK = 0.35f, TdLeanMax = 0.33f, TdLeanRate = 6f;
+        V2 tdLean;  // the lean now (arena units)
 
         bool tdLoaded;
         float tdTiltV = TdTiltDefault;  // degrees from straight down (PlayerPrefs "view3d_tilt")
@@ -67,17 +73,20 @@ namespace Arena
             var up = new Vector3(-f.X * sp, -f.Y * sp, cp);
             float focal = sh / 2f / Mathf.Tan(TdFov * 0.5f * Mathf.Deg2Rad);
 
-            // The flat view's floor fills the screen: its far edge near the top (room left for the walls standing there), its
-            // near edge at the bottom, from as far back as does that (solved for d), the picture moved up or down to centre it
-            // (a lens shift). No further back than keeps the middle the flat view's size, and no more than TdMaxZoom nearer.
-            float a = -sp, c = cp, span = sh * (1f - TdTopRoom);
-            float d = hh * (focal * a + Mathf.Sqrt(focal * focal * a * a + span * span * c * c)) / span;
-            float dFlat = hw * focal / (sw * 0.5f);
-            d = Mathf.Clamp(d, dFlat / TdMaxZoom, dFlat);
-            float yTop = focal * a * hh / (d + c * hh), yBot = -focal * a * hh / (d - c * hh);  // the far and near edges, from the middle
-            float shift = -sh * TdTopRoom * 0.5f - (yTop + yBot) * 0.5f;  // (their middle onto the middle of the room left)
+            // From as far back as keeps the middle of the screen the flat view's size (Top-down's width across it), looking at
+            // the flat view's middle leaned toward the pointer (eased, so the camera glides).
+            float d = hw * focal / (sw * 0.5f);
+            V2 toAim = ScreenToArena(MouseScreen) - look;
+            V2 want = toAim * TdLeanK;
+            float most = hh * 2f * TdLeanMax;
+            if (want.Length > most)
+                want = want.Normalized() * most;
+            tdLean = tdLean + (want - tdLean) * Mathf.Clamp01(Time.deltaTime * TdLeanRate);
+            if (!(tdLean.Length < most * 2f))
+                tdLean = want;  // (a jump: a new run, a teleport of the follow)
+            look = look + tdLean;
             var cam = new Vector3(look.X - fwd.x * d, look.Y - fwd.y * d, -fwd.z * d);
-            PvBegin(cam, fwd, right, up, TdFov, false, d * 1.4f, d * 2f, shift);
+            PvBegin(cam, fwd, right, up, TdFov, false, d * 1.4f, d * 2f);
             pvXray = true;
             // The walls and props along the bottom of the screen (over the HUD, in front of the fight) see-through, fading
             // in smoothly up to TdFadeUp of the screen's height.
