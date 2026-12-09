@@ -88,7 +88,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    enemy's body aims at that enemy (the floor under its upper half was behind it). **Follow-up**: the see-through is a soft
    round hole that follows you (faded per corner, the wall cut finer near you) and the HUD fade runs smoothly up the
    screen (both were whole 48-unit pieces switching at once); the framing may come 2x nearer (70° fills the screen);
-   outlines at least 8 px across; shots, blasts, fire and muzzles light the walls facing them (`PvWallLight`).
+   outlines at least 8 px across; shots, blasts, fire and muzzles light the walls facing them (`PvWallLight`). Then (Dec 9):
+   walls block that light (`PvLightBlocked`), and wall lids, prop tops and prop sides catch it (`PvLidLight`, `PvPropLight`).
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 
