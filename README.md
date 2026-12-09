@@ -1177,7 +1177,7 @@ Every enemy killed gives **both** players XP. Level up during a wave and you'll 
 cleared, each player picks one of **3 upgrades per level gained** (a level gained between waves, in a woken room, a duel or an extra room, keeps its cards back while an awake enemy is within about a screen of you: a gold **LEVEL UP · CARDS AFTER THE FIGHT** plate shows instead, since co-op can't pause): click (or press 1/2/3) to select a card, then
 **Choose Upgrade** (or Enter), or double-click a card to take it at once (any card pick, room cards too). The screen wears the lobby's blue CRT look: a glowing VT323 title, boxed cards with corner
 brackets, and the lobby's digital keys for **Reroll** and **Choose Upgrade** (Choose is the dashed, locked key until you pick a
-card, then it lights up with a green lamp). Each card has its rarity in a small key-like label on top, the icon (in its own
+card, then it lights up with a green lamp). Each card has its rarity in a small key-like label on top, its own pixel-art icon (every card has one; in its own
 colours) in an outlined tile, and a soft glow (blue common, green uncommon, blue rare, purple very rare, orange legendary)
 while it bobs slowly (rare and better ones also shine); the one you pick lifts, glows stronger and outlines in white-blue.
 Upgrades with a stack cap show squares that fill with how many you hold (the next one is ringed on the picked card). What the pick changes ("Regeneration 0 → 3 HP/s", or a new

@@ -91,6 +91,7 @@ static partial class Program
             + Content.TotalAbilityChoices + " 1st abilities and " + Content.TotalUlts + " ultimates that cast");
 
         AbilityIconsTest(pixelArt);
+        CardIconsTest(pixelArt, string.Join("\n", Directory.GetFiles(Path.Combine(ScriptsDir, "Game"), "PixelArt*.cs").Select(File.ReadAllText)));
         WeaponAltIdsTest();
 
         var thrown = Defs.Weapons.Where(w => w.Sound == Sfx.Throw && !w.Melee).Select(w => w.Name);
@@ -122,6 +123,31 @@ static partial class Program
         foreach (var b in bad)
             Console.WriteLine("  icon: " + b);
         Check(bad.Count == 0, "every ability but the ultimates has an AbilityDef.Icon that PixelArt.cs draws, and every ByUpgrade name is a card");
+    }
+
+    /// Every upgrade card has a picture: a card that grants an ability shows that ability's (AbilityIconsTest), every other
+    /// card needs a PixelArt.ByUpgrade entry whose key is drawn in PixelArt.cs or PixelArtCards1-5.cs.
+    static void CardIconsTest(string pixelArt, string allArt)
+    {
+        int at = pixelArt.IndexOf("Dictionary<string, string> ByUpgrade");
+        string table = pixelArt.Substring(at, pixelArt.IndexOf("};", at) - at);
+        var keys = new Dictionary<string, string>();
+        foreach (Match m in Regex.Matches(table, @"\{ ""((?:[^""\\]|\\.)+)"", ""([^""]+)"" \}"))
+            keys[m.Groups[1].Value.Replace("\\\"", "\"")] = m.Groups[2].Value;
+        var bad = new List<string>();
+        foreach (var u in Upgrades.All)
+        {
+            if (u.Grants != AbilityId.None)
+                continue;
+            string key;
+            if (!keys.TryGetValue(u.Name, out key))
+                bad.Add(u.Name + ": no PixelArt.ByUpgrade icon");
+            else if (!allArt.Contains("[\"" + key + "\"] = new[]"))
+                bad.Add(u.Name + ": its icon \"" + key + "\" isn't drawn in PixelArt*.cs");
+        }
+        foreach (var b in bad)
+            Console.WriteLine("  card icon: " + b);
+        Check(bad.Count == 0, "every upgrade card has a pixel-art icon (its ability's, or a drawn PixelArt.ByUpgrade key)");
     }
 
     /// The weapon Alt ids (WeaponAlt.cs) go over the network as Msg.WeaponDash's kind byte: no two may share a number.
