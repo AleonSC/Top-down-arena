@@ -24,6 +24,7 @@ namespace Arena
         const float PvLightNear = 30f, PvLightFar = 140f;  // PvLightK: lights nearer you than this are dimmed (eye in your body)
         const float PvShotLift = 18f;
         const float PvWallLightReach = 1.25f, PvWallLightK = 1.5f, PvWallLightMax = 0.85f;  // the 3D view's lit walls (PvWallLight)
+        const float PvLidLightReach = 0.8f, PvWallLidLight = 0.35f, PvPropLidLight = 0.8f;  // lit tops (PvLidLight): less reach and light up high
         static readonly Rgba PvFog = new Rgba(0.03f, 0.035f, 0.055f, 1f);
 
         bool pvProject;         // while the arena is drawn through the camera (PvBegin .. PvEnd)
@@ -296,7 +297,10 @@ namespace Arena
                 return;
             pvPropNow = true;  // (until PvFloor, after its top-down drawing)
             if (PvPropModel(p, at))
+            {
+                PvPropLight(p, p.Pos.Y - at.Y);
                 return;  // its real model (Views/Models/PropModels.cs)
+            }
             float hw = Game.HalfW(p), hh = Game.HalfH(p), lift = p.Pos.Y - at.Y;
             float h = p.Kind == PropKind.Chest ? 16f : p.Kind == PropKind.Crate ? 20f : 22f;
             var ink = p.Kind == PropKind.Crate ? Rgba.Gold : p.Kind == PropKind.HeavyCrate ? new Rgba(1f, 0.55f, 0.2f)
@@ -319,10 +323,41 @@ namespace Arena
                 PvPropSide(new V2(x0, y1), new V2(x0, y0), new V2(-1f, 0f), lift, h, ink, true);
                 PvPropSide(new V2(x1, y0), new V2(x1, y1), new V2(1f, 0f), lift, h, ink, true);
             }
+            PvPropLight(p, lift);
             pvMode = 3;
             pvLift = h + lift;
             pvTopShift = new V2(0f, lift);
             FillRect(at.X - hw, at.Y - hh, hw * 2f, hh * 2f, new Rgba(0.06f, 0.07f, 0.1f, 0.92f));  // the lid under the drawing
+        }
+
+        /// The 3D view: this frame's lights on a prop's sides facing the camera and its top, in a group of their own just in
+        /// front of it (then back to the depth it was drawing at).
+        void PvPropLight(Prop p, float lift)
+        {
+            if (pvEye || lightTake == 0)
+                return;
+            float hw = Game.HalfW(p), hh = Game.HalfH(p);
+            float h = p.Kind == PropKind.Chest ? 16f : p.Kind == PropKind.Crate ? 20f : 22f;
+            int mode = pvMode;
+            float depth = pvDepth, clear = pvClear;
+            pvMode = 0;
+            PvGroupAt((p.Pos.X - pvCam.x) * pvFwd.x + (p.Pos.Y - pvCam.y) * pvFwd.y - 0.5f);
+            float x0 = p.Pos.X - hw, y0 = p.Pos.Y - hh, x1 = p.Pos.X + hw, y1 = p.Pos.Y + hh;
+            PvPropSideLight(new V2(x0, y0), new V2(x1, y0), new V2(0f, -1f), lift, h);
+            PvPropSideLight(new V2(x1, y1), new V2(x0, y1), new V2(0f, 1f), lift, h);
+            PvPropSideLight(new V2(x0, y1), new V2(x0, y0), new V2(-1f, 0f), lift, h);
+            PvPropSideLight(new V2(x1, y0), new V2(x1, y1), new V2(1f, 0f), lift, h);
+            PvLidLight(x0, y0, x1, y1, lift + h + 0.5f, PvPropLidLight);
+            pvMode = mode;
+            pvGroup++;
+            pvDepth = depth;
+            pvClear = clear;
+        }
+
+        void PvPropSideLight(V2 a, V2 b, V2 outward, float lift, float h)
+        {
+            if ((pvCam.x - a.X) * outward.X + (pvCam.y - a.Y) * outward.Y > 0f)
+                PvWallLight(a, b, outward, lift, lift + h);
         }
 
         /// One side of a prop, `lift` off the floor: a dark face with a lit rim top and bottom (`edges`: corner lines too).
@@ -487,6 +522,7 @@ namespace Arena
                 float sy0 = alongX ? y0 : Mathf.Lerp(y0, y1, a), sy1 = alongX ? y1 : Mathf.Lerp(y0, y1, b);
                 PvGroupAt(((sx0 + sx1) * 0.5f - pvCam.x) * pvFwd.x + ((sy0 + sy1) * 0.5f - pvCam.y) * pvFwd.y);
                 PvLid(sx0, sy0, sx1, sy1, lid);
+                PvLidLight(sx0, sy0, sx1, sy1, PvWallH, PvWallLidLight);
                 if (alongX)
                 {
                     PvLid(sx0, y0, sx1, y0 + E, ink);
@@ -580,13 +616,15 @@ namespace Arena
             PvGroupAt(float.MaxValue);
         }
 
-        /// The 3D view: this frame's lights (shots, blasts, fire, muzzles: LightingLook.cs) on a piece of wall facing them, an
-        /// added glow strongest at the floor where they are and fading up the wall, worked out at both ends of the piece.
-        void PvWallLight(V2 p, V2 q, V2 outward)
+        /// The 3D view: this frame's lights (shots, blasts, fire, muzzles: LightingLook.cs) on a piece of wall or a prop's side
+        /// (from z0 up to z1) facing them, an added glow strongest at the floor where they are and fading up, worked out at
+        /// both ends of the piece; a light another wall stands in front of doesn't reach it.
+        void PvWallLight(V2 p, V2 q, V2 outward, float z0 = 0f, float z1 = PvWallH)
         {
             if (pvEye || lightTake == 0)
                 return;
-            V2 m = (p + q) * 0.5f;
+            V2 m = (p + q) * 0.5f, along = (q - p).Normalized();
+            V2 ps = p + along * 2f + outward * 3f, qs = q - along * 2f + outward * 3f;  // (just off the face: its own wall isn't in the way)
             float hp = 0f, hq = 0f, r = 0f, g = 0f, b = 0f;
             for (int i = 0; i < lightTake; i++)
             {
@@ -596,6 +634,10 @@ namespace Arena
                 if (to.X * outward.X + to.Y * outward.Y <= 0f || to.Length > reach + PvSeg)
                     continue;  // (behind the wall, or out of reach)
                 float kp = PvLightAt(l.Pos - p, outward, reach), kq = PvLightAt(l.Pos - q, outward, reach);
+                if (kp > 0f && PvLightBlocked(l.Pos, ps))
+                    kp = 0f;
+                if (kq > 0f && PvLightBlocked(l.Pos, qs))
+                    kq = 0f;
                 if (kp + kq <= 0f)
                     continue;
                 kp *= l.A; kq *= l.A;
@@ -612,14 +654,77 @@ namespace Arena
             pvGlowNow = true;
             Color p0 = col.WithAlpha(ap), q0 = col.WithAlpha(aq), p1 = col.WithAlpha(ap * 0.55f), q1 = col.WithAlpha(aq * 0.55f);
             Color p2 = col.WithAlpha(0f), q2 = col.WithAlpha(0f);
-            float zm = PvWallH * 0.4f;
-            Vector3 a0 = PvToCam(p.X, p.Y, 0f), b0 = PvToCam(q.X, q.Y, 0f), a1 = PvToCam(p.X, p.Y, zm), b1 = PvToCam(q.X, q.Y, zm);
-            Vector3 a2 = PvToCam(p.X, p.Y, PvWallH), b2 = PvToCam(q.X, q.Y, PvWallH);
+            float zm = Mathf.Min(z1, z0 + PvWallH * 0.4f);
+            Vector3 a0 = PvToCam(p.X, p.Y, z0), b0 = PvToCam(q.X, q.Y, z0), a1 = PvToCam(p.X, p.Y, zm), b1 = PvToCam(q.X, q.Y, zm);
             glCur = p0; PvVtx(a0); glCur = q0; PvVtx(b0); glCur = q1; PvVtx(b1);
             glCur = p0; PvVtx(a0); glCur = q1; PvVtx(b1); glCur = p1; PvVtx(a1);
-            glCur = p1; PvVtx(a1); glCur = q1; PvVtx(b1); glCur = q2; PvVtx(b2);
-            glCur = p1; PvVtx(a1); glCur = q2; PvVtx(b2); glCur = p2; PvVtx(a2);
+            if (z1 > zm + 0.5f)
+            {
+                Vector3 a2 = PvToCam(p.X, p.Y, z1), b2 = PvToCam(q.X, q.Y, z1);
+                glCur = p1; PvVtx(a1); glCur = q1; PvVtx(b1); glCur = q2; PvVtx(b2);
+                glCur = p1; PvVtx(a1); glCur = q2; PvVtx(b2); glCur = p2; PvVtx(a2);
+            }
             pvGlowNow = was;
+        }
+
+        /// The 3D view: this frame's lights on a flat top (a wall's lid, a prop's top) `z` up, by how near each corner is to
+        /// them (`k`: how much reaches that high), an added glow.
+        void PvLidLight(float x0, float y0, float x1, float y1, float z, float k)
+        {
+            if (pvEye || lightTake == 0)
+                return;
+            float h00 = 0f, h10 = 0f, h11 = 0f, h01 = 0f, r = 0f, g = 0f, b = 0f;
+            float cx = (x0 + x1) * 0.5f, cy = (y0 + y1) * 0.5f, half = Mathf.Max(x1 - x0, y1 - y0) * 0.5f;
+            for (int i = 0; i < lightTake; i++)
+            {
+                var l = lightSrc[i];
+                float reach = l.Reach * PvLidLightReach;
+                if (Mathf.Abs(l.Pos.X - cx) > reach + half || Mathf.Abs(l.Pos.Y - cy) > reach + half)
+                    continue;
+                float a = PvLidAt(l.Pos, x0, y0, reach), c = PvLidAt(l.Pos, x1, y0, reach), d = PvLidAt(l.Pos, x1, y1, reach), e = PvLidAt(l.Pos, x0, y1, reach);
+                float w = (a + c + d + e) * l.A;
+                if (w <= 0f)
+                    continue;
+                h00 += a * l.A; h10 += c * l.A; h11 += d * l.A; h01 += e * l.A;
+                r += l.Col.R * w; g += l.Col.G * w; b += l.Col.B * w;
+            }
+            float sum = h00 + h10 + h11 + h01;
+            if (sum < 0.02f)
+                return;
+            var col = new Color(r / sum, g / sum, b / sum, 1f);
+            float kk = PvWallLightK * k;
+            bool was = pvGlowNow;
+            pvGlowNow = true;
+            Color c00 = col.WithAlpha(Mathf.Min(PvWallLightMax, h00 * kk)), c10 = col.WithAlpha(Mathf.Min(PvWallLightMax, h10 * kk));
+            Color c11 = col.WithAlpha(Mathf.Min(PvWallLightMax, h11 * kk)), c01 = col.WithAlpha(Mathf.Min(PvWallLightMax, h01 * kk));
+            Vector3 v00 = PvToCam(x0, y0, z), v10 = PvToCam(x1, y0, z), v11 = PvToCam(x1, y1, z), v01 = PvToCam(x0, y1, z);
+            glCur = c00; PvVtx(v00); glCur = c10; PvVtx(v10); glCur = c11; PvVtx(v11);
+            glCur = c00; PvVtx(v00); glCur = c11; PvVtx(v11); glCur = c01; PvVtx(v01);
+            pvGlowNow = was;
+        }
+
+        static float PvLidAt(V2 light, float x, float y, float reach)
+        {
+            float dx = light.X - x, dy = light.Y - y, d = Mathf.Sqrt(dx * dx + dy * dy);
+            if (d >= reach)
+                return 0f;
+            float fall = 1f - d / reach;
+            return fall * fall;
+        }
+
+        /// Does a wall or pillar (the edge wall aside) stand between a light and a point?
+        bool PvLightBlocked(V2 a, V2 b)
+        {
+            var d = game.ActiveLayout;
+            if (d == null || d.Solids == null)
+                return false;
+            var grid = SolidGrid.For(d);
+            if (grid != null)
+                return grid.Blocks(a, b, 0f);
+            foreach (var s in d.Solids)
+                if (!s.Edge && Game.SolidBlocks(s, a, b, 0f))
+                    return true;
+            return false;
         }
 
         /// How much a light `to` away (from a wall's foot) lights it: falling off to its reach, softer at a glancing angle.
