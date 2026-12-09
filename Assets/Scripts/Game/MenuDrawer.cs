@@ -582,8 +582,11 @@ namespace Arena
                         SetAimPicks(aims2);
                     DashLine(x, y + 60f, w);
                     y += 64f;
-                    // The network port (it used to sit on the main menu): hosting and joining both use it.
-                    WinLabel(new Rect(x, y, w - 150f, 54f), "Network port", "Hosting and joining use it (" + Session.DefaultPort + " unless changed). Everyone in a game needs the same one.");
+                    bool holo2 = SwitchRow(new Rect(x, y, halfW, 54f), PvHoloOn, "Holo models", "3D view: every player as a hologram (test)");  // (Views/Models/Holo3D.cs)
+                    if (holo2 != PvHoloOn)
+                        SetPvHolo(holo2);
+                    // The network port beside it (it used to sit on the main menu): hosting and joining both use it.
+                    WinLabel(new Rect(x + halfW + 36f, y, halfW - 140f, 54f), "Network port", "Everyone in a game uses the same one");
                     var pr = new Rect(x + w - 120f, y + 9f, 120f, 36f);
                     Ui.Fill(pr, CrtStyle.Ink.WithAlpha(0.08f));
                     CrtKit.Frame(pr, 2f, CrtStyle.Ink);

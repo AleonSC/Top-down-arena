@@ -385,6 +385,9 @@ namespace Arena
             y = SetBar(y, w, "3D view", "Camera tilt from straight down (F8 view)", ref tilt, live, calm, 0f, TdTiltText);
             if (Mathf.Abs(TdTiltFromBar(tilt) - TdTiltSetting) > 0.01f)
                 SetTdTilt(TdTiltFromBar(tilt));
+            bool holo = SetToggle(ref y, w, "Holo models", "3D view: every player as a hologram (test)", PvHoloOn, live, calm);
+            if (holo != PvHoloOn)
+                SetPvHolo(holo);  // (Views/Models/Holo3D.cs)
             SetLabel(y, w, "Network port", "Hosting and joining (" + Session.DefaultPort + " unless changed)");
             var pr = new Rect(w - 80f, y + 8f, 80f, 26f);
             Ui.Fill(pr, CrtStyle.Ink.WithAlpha(0.08f));

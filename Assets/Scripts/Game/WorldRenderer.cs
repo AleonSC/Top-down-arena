@@ -457,7 +457,8 @@ namespace Arena
                 PvStandPlayer(p);  // first person: stood up, or your view model (Views/Projection)
                 DrawPlayerWrapped(p, t);
                 DrawHeldGadget(p, t);  // GadgetLook.cs
-                if (!Game.ExcOn(p))  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword)
+                bool holoP = PvHoloShown(p);  // a hologram holds its own weapon (Views/Models/Holo3D.cs)
+                if (!Game.ExcOn(p) && !holoP)  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword); a hologram holds its own (Holo3D.cs)
                 {
                     DrawHalberdIdle(p, t);  // the Halberd held at the ready (HalberdLook.cs)
                     DrawRapierIdle(p, t);  // the Rapier held at the ready (MeleeLooks.cs)
@@ -475,14 +476,14 @@ namespace Arena
                 DrawKnucklePrompt(p, t);  // the Arc Knuckles' dash chain: Fire now (ArcKnucklesLook.cs)
                 DrawKnuckleLock(p, t);  // the Arc Knuckles' target reticle (ArcKnucklesLook.cs)
                 DrawKnuckleWheel(p, t);  // your own Arc Knuckles' click wheel (ArcKnucklesWheel.cs)
-                DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
-                DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
-                DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
+                if (!holoP) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
+                if (!holoP) DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
+                if (!holoP) DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
                 DrawBulwarkHeld(p, t);  // the Bulwark Barrier round your front half, and its Ram pips (BulwarkBarrierLook.cs)
                 DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)
-                DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
-                DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
-                DrawHammerIdle(p, t);  // the Warhammer held at the ready (MeleeLooks.cs)
+                if (!holoP) DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
+                if (!holoP) DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
+                if (!holoP) DrawHammerIdle(p, t);  // the Warhammer held at the ready (MeleeLooks.cs)
                 DrawStunned(p, t);  // WardenLook.cs
                 DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)
                 DrawLivingBoltSparks(p, t);  // Living Bolt's arcs on the body (LivingBoltLook.cs)

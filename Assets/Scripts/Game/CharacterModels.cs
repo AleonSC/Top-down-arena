@@ -157,8 +157,8 @@ namespace Arena
                 DrawRecruitModel(p, r, t, col);  // a Training recruit (RecruitLook.cs)
                 return;
             }
-            if (digiMock >= 0 && PvDigital(p, r, t, col))
-                return;  // Tools/Preview only: the digital character mockups (Views/Models/DigitalMock.cs)
+            if (PvDigital(p, r, t, col))
+                return;  // a camera view with Holo models on: the hologram (Views/Models/Holo3D.cs; Tools/Preview's mockups too)
             if (p.Kit == Kit.Engineer && (engineerMock == null || engineerMock.Model < 0))
             {
                 DrawEngineerPlayer(p, r, t, col);  // EngineerModel.cs

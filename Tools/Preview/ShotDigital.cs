@@ -3,9 +3,10 @@ using Arena;
 
 // DIGI=<0-4> [DIGIT=<s>] [DIGIAIM=<rad>] [DIGIKIT=<Kit>]: the digital character mockups (Game/Views/Models/DigitalMock.cs): the three players as Tank,
 // Healer and DPS in a row round (800, 450), nothing else on the field; DIGIT fixes the models' clock (animation frames).
-// Use with VIEW=3d ZOOM=4 shot.sh x hud 1 1 3.
+// Use with VIEW=3d ZOOM=4 shot.sh x hud 1 1 3. HOLO=1 (any scene): the Holo models setting on (Game/Views/Models/Holo3D.cs).
 static partial class Shot {
   static void DigiScene() {
+    if (Environment.GetEnvironmentVariable("HOLO") == "1") { set("holoLoaded", true); set("holoOn", true); }  // HOLO=1: Settings > Holo models on (Holo3D.cs)
     string v = Environment.GetEnvironmentVariable("DIGI");
     if (v == null) return;
     var inv = System.Globalization.CultureInfo.InvariantCulture;
