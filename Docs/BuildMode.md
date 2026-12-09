@@ -16,7 +16,10 @@ name and what they're editing. Only the host's SAVE writes the files (a guest's 
   (`RoomDesigns.Line`), core plans (`CoreLayoutEdits.Line`), hub plans (`HubLayoutEdits.Line`), boss arenas (`BossArenaEdits.Line`).
   Every machine diffs them five times a second against the last agreed lines (`TickBuildSync`) and sends only what changed
   (`Msg.BuildEdit`: player, domain, name, line; an empty line takes a cell, room or plan of yours away). A guest sends to the host,
-  which applies it and sends it on. Two players on different cells never clash; on the same cell the last edit wins.
+  which applies it and sends it on, back to the sender too (numbered: an older echo is skipped while a newer edit is on its way).
+  Two players on different cells never clash; on the same cell the last edit to reach the host wins, on every machine. A guest
+  first takes every thing as the host has it (`Msg.BuildAsk` / `Msg.BuildAll`), so files saved on one machine only can't make
+  the canvases differ; the canvas's rooms go out by catalog id (`CellShowcase.Entry.Id`, by name), never by a place in a list.
 - **Working copies** (`Game/CellEditorBuildUi.cs`): the editor edits copies; in the mode they're put into the game every 0.2 s
   (`CedBuildTick`: `CedApplyAll`, `CoreApplyAll`, `HubApplyAll`, `ArenaApplyAll`; not mid-drag), and another player's edit drops your
   copy of that thing (`CedBuildEditIn`) so you see theirs at once.

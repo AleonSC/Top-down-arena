@@ -402,6 +402,7 @@ namespace Arena
                 MysteryOpened[k] = rv;
             }
             mysteryMapCount = -1;  // (the doors' plans are checked against the map again: MysteryDoors.cs)
+            DevQuietRoomRemoved(i);  // (DevRooms.cs)
         }
 
         // --- The Safe Room's insides ---------------------------------------------------------------------------------

@@ -20,11 +20,16 @@ namespace Arena
         /// The rooms on the canvas, placed (labels: CellEditorModeUi.cs).
         public List<CellShowcase.Entry> CellEdEntries = new List<CellShowcase.Entry>();
 
+        /// Guest: the canvas's rooms as the host last sent them (catalog id, lattice cell), placed again from this machine's catalog each
+        /// time it changes, so a room whose cell or room only reaches this machine later still shows up (`Msg.BuildAll`).
+        List<CellShowcase.Entry> cellEdWire;
+
         /// Host and clients, as the Start is read: take the mode's own setup over from the lobby's (no hunt), and build the map.
         void CellEdRead(bool on)
         {
             CellEdOn = on;
             CellEdEntries.Clear();
+            cellEdWire = null;
             if (!on)
                 return;
             Hunt = null;
@@ -37,7 +42,7 @@ namespace Arena
         void BuildCellEdMap()
         {
             CellLayouts.ClearForced();
-            CellEdEntries = CellShowcase.Refresh(CellEdEntries, CellShowcase.Catalog());
+            CellEdEntries = CellEdPlaced(CellShowcase.Catalog());
             Expanded.Clear();
             Expanded.AddRange(CellShowcase.Rooms(CellEdEntries));
             Openings.Clear();
@@ -114,7 +119,23 @@ namespace Arena
             BroadcastExpansion();
         }
 
-        /// Host -> all, at the end of `Msg.ExpandState` in the mode: the canvas's rooms, each its catalog entry and lattice cell.
+        /// The canvas's rooms placed from the catalog as it is now: the host's own list, a guest's from the host's last word.
+        List<CellShowcase.Entry> CellEdPlaced(List<CellShowcase.Entry> cat)
+        {
+            if (IsHost || cellEdWire == null)
+                return CellShowcase.Refresh(CellEdEntries, cat);
+            var list = new List<CellShowcase.Entry>();
+            foreach (var e in cellEdWire)
+            {
+                int at = CellShowcase.IndexOf(cat, e.Id);
+                if (at >= 0)  // (one this machine lacks yet waits for it)
+                    list.Add(CellShowcase.Place(cat[at], at, e.X, e.Y));
+            }
+            return list;
+        }
+
+        /// Host -> all, at the end of `Msg.ExpandState` in the mode: the canvas's rooms, each its catalog id (by name, so a catalog
+        /// that differs on a guest still finds the same one) and lattice cell.
         void WriteCellEdRooms(System.IO.BinaryWriter w)
         {
             if (!CellEdOn)
@@ -122,7 +143,7 @@ namespace Arena
             w.Write((ushort)CellEdEntries.Count);
             foreach (var e in CellEdEntries)
             {
-                w.Write((ushort)e.Pick); w.Write((short)e.X); w.Write((short)e.Y);
+                w.Write(e.Id); w.Write((short)e.X); w.Write((short)e.Y);
             }
         }
 
@@ -130,17 +151,19 @@ namespace Arena
         {
             if (!CellEdOn)
                 return;
-            var cat = CellShowcase.Catalog();
-            var list = new List<CellShowcase.Entry>();
+            var wire = new List<CellShowcase.Entry>();
             int n = r.ReadUInt16();
             for (int i = 0; i < n; i++)
             {
-                int pick = r.ReadUInt16(), x = r.ReadInt16(), y = r.ReadInt16();
-                if (pick < cat.Count)  // (a guest whose catalog is shorter skips what it lacks)
-                    list.Add(CellShowcase.Place(cat[pick], pick, x, y));
+                string id = r.ReadString();
+                int x = r.ReadInt16(), y = r.ReadInt16();
+                wire.Add(new CellShowcase.Entry { Id = id, X = x, Y = y });
             }
+            if (IsHost)
+                return;
+            cellEdWire = wire;
             CellLayouts.ClearForced();
-            CellEdEntries = list;
+            CellEdEntries = CellEdPlaced(CellShowcase.Catalog());
             CellShowcase.Force(CellEdEntries);
             expWorld = null;
         }

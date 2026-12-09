@@ -15,6 +15,7 @@ namespace Arena
         const int MinSolids = 24;         // fewer walls than this: testing them all is as quick
 
         public Solid[] Of;  // the Solids array it was built from (a new array: a new grid)
+        public int[] Edges = Array.Empty<int>();  // the edge wall's pieces (not filed in the cells)
         float x0, y0;
         int cols, rows;
         int[][] cells;
@@ -38,6 +39,11 @@ namespace Arena
         {
             Of = solids;
             seen = new int[solids.Length];
+            var edges = new List<int>();
+            for (int i = 0; i < solids.Length; i++)
+                if (solids[i].Edge)
+                    edges.Add(i);
+            Edges = edges.ToArray();
             float pad = Margin + Slack;
             float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
             foreach (var s in solids)
