@@ -10,7 +10,7 @@ namespace Arena
     public partial class ArenaApp
     {
         const float TdFov = 34f, TdTiltMin = 35f, TdTiltMax = 70f, TdTiltDefault = 50f;
-        const float TdMaxZoom = 1.5f, TdTopRoom = 0.07f;  // framing: at most this much nearer than the flat view's size; the screen's top kept for the far walls
+        const float TdMaxZoom = 2f, TdTopRoom = 0.07f, TdFadeUp = 0.3f;  // framing: at most this much nearer than the flat view's size; the screen's top kept for the far walls
 
         bool tdLoaded;
         float tdTiltV = TdTiltDefault;  // degrees from straight down (PlayerPrefs "view3d_tilt")
@@ -79,14 +79,9 @@ namespace Arena
             var cam = new Vector3(look.X - fwd.x * d, look.Y - fwd.y * d, -fwd.z * d);
             PvBegin(cam, fwd, right, up, TdFov, false, d * 1.4f, d * 2f, shift);
             pvXray = true;
-            // The walls and props along the bottom of the screen (over the HUD, in front of the fight) see-through: from the
-            // floor at the screen's bottom edge, fading in over the next 45% of the way to the floor at the middle.
-            if (PvScreenToFloor(new V2(sw * 0.5f, 0f), 0f, out V2 bottom) && PvScreenToFloor(new V2(sw * 0.5f, sh * 0.5f), 0f, out V2 middle))
-            {
-                float near = (bottom.X - cam.x) * fwd.x + (bottom.Y - cam.y) * fwd.y, half = (middle.X - cam.x) * fwd.x + (middle.Y - cam.y) * fwd.y;
-                pvWallFadeFrom = near;
-                pvWallFadeTo = near + (half - near) * 0.45f;
-            }
+            // The walls and props along the bottom of the screen (over the HUD, in front of the fight) see-through, fading
+            // in smoothly up to TdFadeUp of the screen's height.
+            pvFadeY = sh * TdFadeUp;
         }
 
         /// Where you aim: the enemy standing under the pointer (the front one), else the floor point under it, through the

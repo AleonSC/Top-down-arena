@@ -60,6 +60,7 @@ namespace Arena
         readonly float[] lightFanA = new float[MaxLights * SoftSamples];
         readonly bool[] lightFanHaze = new bool[MaxLights * SoftSamples];  // one sample of each light draws the haze
         int lightFanN, lightRays, rayBudget = LightRayBudget;
+        int lightTake;  // this frame's lights that were drawn: the first this many of lightSrc, brightest first
         readonly MuzzleFlash[] muzzleFlashes = new MuzzleFlash[32];
         int muzzleNext;
 
@@ -85,6 +86,7 @@ namespace Arena
         {
             lightFanN = 0;
             lightRays = 0;
+            lightTake = 0;
             if (!LightsLive)
                 return;
             DimFloor();
@@ -114,6 +116,7 @@ namespace Arena
             }
             if (take == 0)
                 return;
+            lightTake = take;  // (the 3D view lights its walls with these: PvWallLight, Views/Projection)
             BuildShadowScene(take);
             for (int i = 0; i < take; i++)
             {

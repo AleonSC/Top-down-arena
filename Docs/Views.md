@@ -60,8 +60,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 3. **3D polish** — **built**: in 3D, cards lean back to face the camera (`pvCardUp`), the screen shake moves the
    projected picture (`pvShakeX/Y`), the walls along the bottom of the screen turn see-through (to 40%) so the HUD and
    the fight behind them read (`pvWallFadeFrom/To`); shots already stand at chest height (`PvShotLift`), floor zones and
-   telegraphs lie flat, labels and off-screen arrows go through `PvToUi`. Left for later: light from shots and blasts
-   on the walls.
+   telegraphs lie flat, labels and off-screen arrows go through `PvToUi`. Light from shots and blasts
+   on the walls: built Dec 9 (`PvWallLight`).
 4. **First models** — **built** (the models' solids in `Models/Solids.cs` go straight into the projection, skipping
    the card; the 3D Engineer with the rivet gun is the first; the owner picked player classes next: every class and role
    stands as a figure (`Models/ClassFigure.cs`: solid body in its colours and build, its own arms, weapon and head drawing
@@ -85,7 +85,10 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    outlined over it (you gold, teammates cyan, enemies red; walls were 72 high, hiding 86 units of floor behind them at
    50°, ~200 at 70°); crates and barrels over the HUD fade like the near walls; the camera frames the flat view's floor to
    fill the screen at any tilt (a lens shift, at most 1.5x nearer; 70° had ~40% of the screen empty); the pointer on an
-   enemy's body aims at that enemy (the floor under its upper half was behind it).
+   enemy's body aims at that enemy (the floor under its upper half was behind it). **Follow-up**: the see-through is a soft
+   round hole that follows you (faded per corner, the wall cut finer near you) and the HUD fade runs smoothly up the
+   screen (both were whole 48-unit pieces switching at once); the framing may come 2x nearer (70° fills the screen);
+   outlines at least 8 px across; shots, blasts, fire and muzzles light the walls facing them (`PvWallLight`).
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 
