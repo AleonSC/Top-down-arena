@@ -9,11 +9,12 @@ namespace Arena
     ///            pack and a stripe in its colour; Healer: the med-pack's white cross; DPS: a slim pack and ammo pouches) and
     ///            shoulder pads (Tank: big plates), the helmet and its dark visor with the cyan slit (Tank: ear plates and a ridge;
     ///            Healer: the white cross and the green halo; DPS: twin lenses and two ribbons streaming back)
-    ///   guns     S3Gun builds each in its own frame at the right hand (GBox/GTube), with the flat look's poses: the Tank guns'
+    ///   guns     S3Gun builds each in its own frame at the right hand (GBox/GTube; the Twin Rifles ride mechanical arms off the
+    ///            shoulder pads, S3MechArm, the hands resting at the hips), with the flat look's poses: the Tank guns'
     ///            kick, pump, heat and lit rib (TankGunPose), the DPS guns' kick, the Railgun's coil charge and the SMG's spin
     ///            (DpsGunPose), the Twin Rifle's spread and the Twin Pistols' hands (TwinSpreadPose, TpHandPose), the Revolver's
     ///            kick and cylinder (GunLook), the bow's draw (LiveDraw)
-    ///   left     the class figure keeps the Soldier's other weapons (Twin Rifle Auto, the Callings' guns, Training pistol) and the
+    ///   left     the class figure keeps the Soldier's other weapons (the Callings' guns, Training pistol) and the
     ///            ultimates that hold their own (Rocket Drop, Hazard Foam, A Literal Tank). Top-down is never touched.
     /// Preview: `MYKIT=Soldier,<Role>,<choice> VIEW=3d ZOOM=5 shot.sh x hud`.
     public partial class ArenaApp
@@ -27,7 +28,7 @@ namespace Arena
             {
                 case WeaponId.Scattergun: case WeaponId.FlakCannon: case WeaponId.RiotRepeater: case WeaponId.GrenadeLauncher:
                 case WeaponId.RepulsionCannon: case WeaponId.Revolver: case WeaponId.MendersBow: case WeaponId.TwinPistols:
-                case WeaponId.TwinRifle: case WeaponId.Railgun: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel:
+                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.Railgun: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel:
                     return true;
             }
             return false;
@@ -59,6 +60,9 @@ namespace Arena
             float rhx = 14f, rhy = 11f, lhx = 14f, lhy = -11f, twist = 0f, climbR = 0f, climbL = 0f;
             if (id == WeaponId.TwinRifle) TwinSpreadPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);
             else if (id == WeaponId.TwinPistols) TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist);
+            float headR = 0f, headL = 0f;
+            if (id == WeaponId.TwinRifleAuto) TwinAutoPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out headR, out headL);
+            bool mech = id == WeaponId.TwinRifle || id == WeaponId.TwinRifleAuto;  // the guns ride mechanical arms off the shoulder pads
 
             if (!PvModelBegin(mO))
                 return false;
@@ -75,7 +79,9 @@ namespace Arena
             float z = 18.5f;
             switch (id)
             {
-                case WeaponId.TwinRifle: case WeaponId.TwinPistols:
+                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto:
+                    rh = new Vector3(rhx, rhy, 0f) / M3Scale; lh = new Vector3(lhx, lhy, 0f) / M3Scale; rh.z = lh.z = 21f; break;  // the guns' mounts (the muzzles where the streams start, whatever the model's scale)
+                case WeaponId.TwinPistols:
                     rh = new Vector3(rhx * 0.8f, rhy * 0.7f, z + 1f); lh = new Vector3(lhx * 0.8f, lhy * 0.7f, z + 1f); break;
                 case WeaponId.Revolver:
                     rh = new Vector3(15f - rvKick * 4f, 5f, 21f + rvKick * 2f); lh = new Vector3(1f, -(ry - 1f), 13.5f); break;
@@ -87,7 +93,15 @@ namespace Arena
                 default:
                     rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = new Vector3(10f - kick * 0.6f + S3Fore(id) - pump * 0.6f, 1.5f, z + 1f); break;
             }
-            rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (the Twin Rifle's wide pose, kept in an arm's length)
+            Vector3 gunR = rh, gunL = lh;
+            if (mech)  // the soldier's own hands rest at the hips
+            {
+                rh = new Vector3(2.5f, ry - 0.5f, 14f);
+                lh = new Vector3(2.5f, -(ry - 0.5f), 14f);
+                S3MechArm(new Vector3(-0.5f, ry - 3.2f, 27.5f), gunR, 1f, TwinArmFold(1));
+                S3MechArm(new Vector3(-0.5f, -(ry - 3.2f), 27.5f), gunL, -1f, TwinArmFold(0));
+            }
+            rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
             lh = S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
             for (int s = -1; s <= 1; s += 2)
             {
@@ -103,7 +117,9 @@ namespace Arena
             switch (id)
             {
                 case WeaponId.TwinRifle:
-                    S3Frame(rh, -twist + climbR); S3TwinRifle(); S3Frame(lh, twist - climbL); S3TwinRifle(); break;
+                    S3Frame(gunR, -twist + climbR); S3TwinRifle(); S3Frame(gunL, twist - climbL); S3TwinRifle(); break;
+                case WeaponId.TwinRifleAuto:
+                    S3Frame(gunR, headR); S3TwinRifle(); S3Frame(gunL, headL); S3TwinRifle(); break;
                 case WeaponId.TwinPistols:
                     S3Frame(rh, -twist); S3Pistol(); S3Frame(lh, twist); S3Pistol(); break;
                 case WeaponId.MendersBow:
@@ -424,10 +440,29 @@ namespace Arena
             }
         }
 
-        /// One of the Twin Rifles, at the hand.
+        /// A mechanical arm from the shoulder pad to a Twin Rifle's mount: a servo on the pad, an upper arm raised and out, an
+        /// elbow joint with a cyan light, a forearm with a piston down to the mount; the elbow folds with the gun's kick.
+        void S3MechArm(Vector3 pad, Vector3 mount, float side, float fold)
+        {
+            Rgba metal = Hx(0x3a4250), steel = MSteel.Mix(MDark, 0.35f), light = Hx(0x7bd0ff);
+            Vector3 up = mount - pad;
+            Vector3 elbow = Vector3.Lerp(pad, mount, 0.4f) + new Vector3(-1.5f - fold, side * (4.5f + fold * 0.8f), 7f);
+            Vector3 jointAx = new Vector3(-up.y, up.x, 0f).normalized * 1.6f;  // the joints turn across the arm
+            M3Tube(pad - new Vector3(0f, side * 1.8f, 0f), pad + new Vector3(0f, side * 1.8f, 0f), 2.4f, 2.4f, 10, metal);  // the servo
+            M3Beam(pad, elbow, 1.6f, metal);
+            M3Tube(elbow - jointAx, elbow + jointAx, 1.9f, 1.9f, 10, steel);
+            m3Bias = 0.3f;
+            M3Box(elbow.x, elbow.y, elbow.z + 1.9f, 0.5f, 0.5f, 0.2f, light, false);
+            m3Bias = 0f;
+            M3Beam(elbow, mount + new Vector3(0f, 0f, 1.5f), 1.3f, metal);
+            Vector3 mid = Vector3.Lerp(elbow, mount, 0.5f) + new Vector3(0f, side * 1.4f, -1.2f);
+            M3Beam(Vector3.Lerp(elbow, mount, 0.15f) + new Vector3(0f, side * 1.2f, -1f), mid, 0.6f, steel);  // the piston
+            M3Box(mount.x, mount.y, mount.z + 1.2f, 1.6f, 1.6f, 1.2f, metal);  // the mount clamp
+        }
+
+        /// One of the Twin Rifles, on its mount.
         void S3TwinRifle()
         {
-            GBox(0f, 0f, -2.4f, 1.3f, 1.1f, 2.4f, Hx(0x1b2026));
             GBox(-6f, 0f, 1.2f, 4f, 1.1f, 1.6f, MWood);
             GBox(4f, 0f, 1.6f, 6f, 1.5f, 2f, MDark);
             GTube(10f, 20f, 0f, 2f, 0.9f, 0.9f, 8, MSteel);
