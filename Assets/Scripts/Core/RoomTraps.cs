@@ -279,9 +279,51 @@ namespace Arena
                     foreach (var t in CellTraps(plan, cx, cy))  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
                         list.Add(new RoomTrap { Pos = CellLayouts.ToWorld(o, t.Pos.X, t.Pos.Y), To = t.Kind == TrapKind.Laser ? CellLayouts.ToWorld(o, t.To.X, t.To.Y) : V2.Zero, Kind = t.Kind,
                             HalfX = t.Kind == TrapKind.Laser ? t.HalfX : t.HalfX * CellLayouts.Scale, HalfY = t.HalfY * CellLayouts.Scale, Phase = t.Phase, Motion = t.Motion, Amount = (short)Math.Round(t.Amount * CellLayouts.Scale) });  // (a slide's reach too)
+                    AddPlateBridges(list, o, plans, cx, cy, plan);
                 }
             }
             return list;
+        }
+
+        /// Slow fields and spike plates of two cells of one piece that meet on their open seam (a whole room cut at its cell lines,
+        /// RoomWhole.cs) joined over the gutter between the cells, as `CellLayouts.AddBridges` does for walls and pits: a plate of the
+        /// same kind over the gutter, along the span both share. A spike bridge takes the left or upper cell's phase.
+        public static void AddPlateBridges(List<RoomTrap> to, V2 o, Dictionary<long, CellLayouts.CellPlan> plans, int cx, int cy, CellLayouts.CellPlan plan)
+        {
+            if (plan.Seams == 0)
+                return;
+            var mine = CellTraps(plan, cx, cy);
+            for (int side = 0; side < 2; side++)  // (0: the cell to the right, 1: the one below)
+            {
+                if ((plan.Seams & (1 << side)) == 0 || !CellLayouts.TryPlan(plans, cx + 1 - side, cy + side, out var next))
+                    continue;
+                var theirs = CellTraps(next, cx + 1 - side, cy + side);
+                foreach (var a in mine)
+                {
+                    if (a.Kind != TrapKind.Slow && a.Kind != TrapKind.Spike)
+                        continue;
+                    float aAcross = side == 0 ? a.Pos.X + a.HalfX : a.Pos.Y + a.HalfY;
+                    if (Math.Abs(aAcross - CellLayouts.Cell) > 0.5f)
+                        continue;
+                    float aMid = side == 0 ? a.Pos.Y : a.Pos.X, aHalf = side == 0 ? a.HalfY : a.HalfX;
+                    foreach (var b in theirs)
+                    {
+                        if (b.Kind != a.Kind)
+                            continue;
+                        float bAcross = side == 0 ? b.Pos.X - b.HalfX : b.Pos.Y - b.HalfY;
+                        if (Math.Abs(bAcross) > 0.5f)
+                            continue;
+                        float bMid = side == 0 ? b.Pos.Y : b.Pos.X, bHalf = side == 0 ? b.HalfY : b.HalfX;
+                        float lo = Math.Max(aMid - aHalf, bMid - bHalf), hi = Math.Min(aMid + aHalf, bMid + bHalf);
+                        if (hi <= lo)
+                            continue;
+                        float g = (side == 0 ? o.X : o.Y) + Expansion.GridCell;  // (the gutter's middle: it runs Inset either side of the cell line)
+                        float s = (side == 0 ? o.Y : o.X) + CellLayouts.Inset + (lo + hi) / 2f * CellLayouts.Scale, half = (hi - lo) / 2f * CellLayouts.Scale;
+                        to.Add(new RoomTrap { Pos = side == 0 ? new V2(g, s) : new V2(s, g), Kind = a.Kind,
+                            HalfX = side == 0 ? CellLayouts.Inset : half, HalfY = side == 0 ? half : CellLayouts.Inset, Phase = a.Phase });
+                    }
+                }
+            }
         }
     }
 
