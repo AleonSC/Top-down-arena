@@ -93,6 +93,10 @@ doors at the combat price of a mid shape so they don't stand out.
   drawn by `DrawMysteryInside` (WorldRenderer.cs, after the props, under the bodies). Opening a door or building a
   piece no longer resets `LayoutAge` (host, or client in `ReadExpandState`), so the rest of the map's walls don't rise again; only the
   world first going up, a map reset or a new core layout raises them (bug fix).
+- **3D view** (Dec 9, `Game/Views/Models/MysteryDoorModel.cs`): the door stands in its doorway as a dark hologram block the wall's
+  height (the wall cut round it, `PvMysteryDoorCut`): the flat look on its lid, on the face toward the camera an outline, rising scan
+  lines, an upright "?" and the tier's pips, corner brackets standing off both faces; the Slats sink into the floor as it opens.
+  Preview `VIEW=3d` with the ones below (`MYSTERYAT=<n>`: by the nth door).
 - The hint pill sits over you (it hid the door), with *NEED n MORE* when you can't pay; tags are red when unaffordable.
 - Minimap: a violet (lime) mark (`DrawMysteryOnMap`); build map: a bar and diamond on the doorway (`DrawHoloMystery`) and *MYSTERY DOOR* in
   the map key.
