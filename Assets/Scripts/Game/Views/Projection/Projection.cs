@@ -49,6 +49,7 @@ namespace Arena
         const float PvOutlineMinW = 8f;  // a hidden body's outline: at least this many pixels across (a far zoom)
         int pvMe = -1;  // your body in pvBodies (-1: not marked)
         float pvHoleR0, pvHoleR1;  // the hole's clear and soft radii, in pixels
+        float pvBodyDeepest;  // the furthest marked body on the screen (PvFlush): a run behind it hides none
         struct PvBody { public V2 At; public float R, Depth, X0, Y0, X1, Y1, Cx, Yb, Yt, W; public Color Col; public bool Me, Hid, On; }
         readonly List<PvBody> pvBodies = new List<PvBody>(128);
 
@@ -502,13 +503,38 @@ namespace Arena
                 pvBoxes.Add(new PvRect(lo.X - T, lo.Y, lo.X, hi.Y));
                 pvBoxes.Add(new PvRect(hi.X, lo.Y, hi.X + T, hi.Y));
             }
+            PvOpenKeep();
             if (d != null)
                 foreach (var s in d.Solids)
                     if (s.Round && !(s.Edge && game.Walled))
                         PvPillar(s.Pos, s.R);
             PvFloorStyle();
             for (int i = 0; i < pvBoxes.Count; i++)
-                PvBox(pvBoxes[i]);
+            {
+                var r = pvBoxes[i];
+                if (!PvOffScreen(r.X0, r.Y0, 0f, r.X1, r.Y1, PvWallH))
+                    PvBox(r);
+            }
+        }
+
+        /// Is an arena box (x0..x1, y0..y1, z0..z1) wholly off the screen, so nothing drawn inside it would show? Its eight
+        /// corners all behind the near plane, or all past one edge of the screen (with half a screen's slack, so a body's
+        /// x-ray outline at the edge still sees the walls in front of it). The edges are planes through the camera, so this
+        /// holds at any tilt, even looking at the horizon: what PvEmit would drop anyway, triangle by triangle.
+        bool PvOffScreen(float x0, float y0, float z0, float x1, float y1, float z1)
+        {
+            float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height, m = h * 0.5f, f = pvFocal;
+            bool near = true, left = true, right = true, below = true, above = true;
+            for (int i = 0; i < 8; i++)
+            {
+                var v = PvToCam((i & 1) == 0 ? x0 : x1, (i & 2) == 0 ? y0 : y1, (i & 4) == 0 ? z0 : z1);
+                near &= v.z < PvNear;
+                left &= f * v.x + (pvCx + m) * v.z < 0f;       // (sx < -m where z > 0)
+                right &= f * v.x + (pvCx - w - m) * v.z > 0f;  // (sx > w + m)
+                below &= f * v.y + (pvCy + m) * v.z < 0f;
+                above &= f * v.y + (pvCy - h - m) * v.z > 0f;
+            }
+            return near || left || right || below || above;
         }
 
         struct PvRect
@@ -520,12 +546,47 @@ namespace Arena
         readonly List<PvRect> pvBoxes = new List<PvRect>(256);  // this frame's wall boxes (x0, y0, x1, y1)
         readonly List<Vector2> pvOpen = new List<Vector2>(16);
         readonly List<Vector2> pvOpenTmp = new List<Vector2>(16);
+        // PvOpen's answers, kept while the wall boxes stay the same (each one tests every box: B x B a frame otherwise).
+        readonly List<PvRect> pvBoxesWere = new List<PvRect>(256);
+        readonly Dictionary<PvOpenAsk, Vector2[]> pvOpenKept = new Dictionary<PvOpenAsk, Vector2[]>(1024);
+
+        struct PvOpenAsk : IEquatable<PvOpenAsk>
+        {
+            public bool AlongX;
+            public float At, A, B, Outward;
+            public bool Equals(PvOpenAsk o) => AlongX == o.AlongX && At == o.At && A == o.A && B == o.B && Outward == o.Outward;
+            public override bool Equals(object o) => o is PvOpenAsk k && Equals(k);
+            public override int GetHashCode() => ((At.GetHashCode() * 31 + A.GetHashCode()) * 31 + B.GetHashCode()) * 31 + Outward.GetHashCode() * 2 + (AlongX ? 1 : 0);
+        }
+
+        /// This frame's wall boxes against last frame's: any change (a new floor plan, a mystery door opening) forgets the
+        /// kept open edges.
+        void PvOpenKeep()
+        {
+            bool same = pvBoxesWere.Count == pvBoxes.Count;
+            for (int i = 0; same && i < pvBoxes.Count; i++)
+            {
+                PvRect a = pvBoxes[i], b = pvBoxesWere[i];
+                same = a.X0 == b.X0 && a.Y0 == b.Y0 && a.X1 == b.X1 && a.Y1 == b.Y1;
+            }
+            if (same)
+                return;
+            pvOpenKept.Clear();
+            pvBoxesWere.Clear();
+            pvBoxesWere.AddRange(pvBoxes);
+        }
 
         /// The parts of a box's edge (along x at y when `alongX`, else along y at x; from `a` to `b`, facing `outward`)
-        /// no other wall box covers on its outer side, into `pvOpen`.
+        /// no other wall box covers on its outer side, into `pvOpen` (worked out once while the boxes stay: PvOpenKeep).
         void PvOpen(bool alongX, float at, float a, float b, float outward)
         {
+            var ask = new PvOpenAsk { AlongX = alongX, At = at, A = a, B = b, Outward = outward };
             pvOpen.Clear();
+            if (pvOpenKept.TryGetValue(ask, out var kept))
+            {
+                pvOpen.AddRange(kept);
+                return;
+            }
             pvOpen.Add(new Vector2(a, b));
             float o = at + outward;  // just outside the edge
             for (int k = 0; k < pvBoxes.Count && pvOpen.Count > 0; k++)
@@ -545,6 +606,7 @@ namespace Arena
                 pvOpen.Clear();
                 pvOpen.AddRange(pvOpenTmp);
             }
+            pvOpenKept[ask] = pvOpen.ToArray();
         }
 
         void PvBox(PvRect r)
@@ -577,6 +639,8 @@ namespace Arena
                 float a = (float)i / n, b = (float)(i + 1) / n;
                 float sx0 = alongX ? Mathf.Lerp(x0, x1, a) : x0, sx1 = alongX ? Mathf.Lerp(x0, x1, b) : x1;
                 float sy0 = alongX ? y0 : Mathf.Lerp(y0, y1, a), sy1 = alongX ? y1 : Mathf.Lerp(y0, y1, b);
+                if (PvOffScreen(sx0, sy0, PvWallH, sx1, sy1, PvWallH))
+                    continue;  // (its lit edges and lights lie inside it)
                 PvGroupAt(((sx0 + sx1) * 0.5f - pvCam.x) * pvFwd.x + ((sy0 + sy1) * 0.5f - pvCam.y) * pvFwd.y);
                 PvLid(sx0, sy0, sx1, sy1, lid);
                 PvLidLight(sx0, sy0, sx1, sy1, PvWallH, PvWallLidLight);
@@ -629,6 +693,8 @@ namespace Arena
 
         void PvPillar(V2 c, float r)
         {
+            if (PvOffScreen(c.X - r, c.Y - r, 0f, c.X + r, c.Y + r, PvWallH))
+                return;
             int n = Mathf.Clamp(Mathf.CeilToInt(MathX.Tau * r / PvSeg), 10, 32);
             for (int i = 0; i < n; i++)
             {
@@ -672,6 +738,8 @@ namespace Arena
             for (int i = 0; i < n; i++)
             {
                 V2 p = V2.Lerp(a, b, (float)i / n), q = V2.Lerp(a, b, (float)(i + 1) / n), m = (p + q) * 0.5f;
+                if (PvOffScreen(Mathf.Min(p.X, q.X), Mathf.Min(p.Y, q.Y), 0f, Mathf.Max(p.X, q.X), Mathf.Max(p.Y, q.Y), PvWallH))
+                    continue;
                 PvGroupAt((m.X - pvCam.x) * pvFwd.x + (m.Y - pvCam.y) * pvFwd.y);
                 PvWallQuad(p, q, 0f, PvWallH, face);
                 PvWallQuad(p, q, PvWallH - 4f, PvWallH, ink);
@@ -820,6 +888,10 @@ namespace Arena
             pvRuns.Sort((x, y) => x.Depth != y.Depth ? y.Depth.CompareTo(x.Depth) : x.Seq.CompareTo(y.Seq));
             if (pvXray)
                 PvBodyBoxes();
+            pvBodyDeepest = float.MinValue;
+            foreach (var b in pvBodies)
+                if (b.On && b.Depth > pvBodyDeepest)
+                    pvBodyDeepest = b.Depth;
             bool glow = false;
             foreach (var run in pvRuns)
             {
@@ -999,6 +1071,8 @@ namespace Arena
         /// Returns how far the hole round you opens in it (0 to 1, by how far in front of you it stands; 0 off the hole).
         float PvRunHides(PvRun run)
         {
+            if (run.Depth >= pvBodyDeepest)
+                return 0f;  // (behind every marked body, yours too: it hides none and opens no hole)
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
             for (int k = run.From * 3; k < run.To * 3; k++)
             {

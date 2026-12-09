@@ -29,9 +29,15 @@ namespace Arena
 
         void EngFrame(V2 at, float aim, float bodyR, float t, float alpha = 1f, float white = 0f)
         {
+            MBodyFrame(at, aim, bodyR, t, alpha, white);
+            MFrame(0f, 0f, 0f, 1f, false);
+        }
+
+        /// A model's body frame: at `at` facing `aim`, sized by its radius (mU 1 at 18), its clock, fade and white flash.
+        void MBodyFrame(V2 at, float aim, float bodyR, float t, float alpha, float white)
+        {
             mO = at; mAim = aim; mDir = V2.FromAngle(aim); mSide = new V2(-mDir.Y, mDir.X); mU = bodyR / 18f; mT = t;
             mAlpha = alpha; mWhite = white; mTintA = 0f;
-            MFrame(0f, 0f, 0f, 1f, false);
         }
 
         /// The Engineer as a DPS: `fire` 0-1 is the rivet gun's kick.

@@ -24,8 +24,11 @@ namespace Arena
             pvWallNow = false;
             PvGroupAt(float.MaxValue);
             var ink = Ink.ToColor();
+            const float S = PvShadowW > PvRimW ? PvShadowW : PvRimW;  // (how far its bands reach out)
             foreach (var r in pvBoxes)
             {
+                if (PvOffScreen(r.X0 - S, r.Y0 - S, 0f, r.X1 + S, r.Y1 + S, 0f))
+                    continue;
                 PvFloorEdge(true, r.Y0, r.X0, r.X1, -1f, ink);
                 PvFloorEdge(true, r.Y1, r.X0, r.X1, 1f, ink);
                 PvFloorEdge(false, r.X0, r.Y0, r.Y1, -1f, ink);
