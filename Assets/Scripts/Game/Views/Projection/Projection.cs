@@ -494,8 +494,8 @@ namespace Arena
                         continue;  // (the walled arena's own edges are below)
                     if (s.Round)
                         PvPillar(s.Pos, s.R);
-                    else
-                        PvBox(s.Pos.X - s.HW, s.Pos.Y - s.HH, s.Pos.X + s.HW, s.Pos.Y + s.HH);
+                    else  // (a mystery door's doorway left open for its model: Models/MysteryDoorModel.cs)
+                        PvMysteryDoorCut(s.Pos.X - s.HW, s.Pos.Y - s.HH, s.Pos.X + s.HW, s.Pos.Y + s.HH);
                 }
             if (game.Walled && !game.RoomsOn && !game.BossArenaOn)  // (a boss arena's rim is in its solids)
             {
