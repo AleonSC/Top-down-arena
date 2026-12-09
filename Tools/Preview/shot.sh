@@ -96,7 +96,6 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # GUARD=1 (the riot Guard walking, drawing back and swinging forehand, then backhand; mode hud, KNIGHT=1 ZOOM=2.6; GuardSwing.cs). GUARD=2: four Guards walking in at 200/150/110/70 px (the ready tell; ZOOM=2.2).
 # THUG=1 (the Thug walking, early and late in its punch wind-up, then mid-jab; mode hud, KNIGHT=1 ZOOM=2.6; ThugPunch.cs).
 # GASLOB=<s into the wind-up> (the Gas Grenadier's overhand lob: ring, arm, canister; mode hud; GasLobLook.cs).
-# GAUNTLET=<clock s> (with GRIDCORE=1 EXPANDMAP=0: the Relic Gauntlet, RelicGauntlet.cs, at that laser clock; GAUNTLETAT=<0-1800> where you stand, GAUNTLETSPOT=<n>; ZOOM=0.45 sees it whole; clip.sh ... GAUNTLET=0:7:0.1 animates it).
 # ZOOM=1.8 (the scroll-wheel zoom on you, CameraZoom.cs).
 # MYKIT=<Kit>[,<Role>] (you as that class and role, holding its first weapon; with VIEW=3d ZOOM=6: its figure, Game/Views/Models/ClassFigure.cs).
 # PROPSHEET=1 (every prop and pickup in front of you; with VIEW=3d ZOOM=3 or FPV=0: their models, Game/Views/Models/PropModels.cs; ShotProps.cs).

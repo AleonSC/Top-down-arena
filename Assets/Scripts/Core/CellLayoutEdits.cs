@@ -291,7 +291,7 @@ namespace Arena
         public static bool LaserStaysIn(int[] t)
         {
             var tr = RoomTraps.SetTrapsOf(new[] { t }, 0)[0];
-            for (float c = 0f; c < RelicGauntlet.SpinPeriod; c += 0.1f)
+            for (float c = 0f; c < Lasers.SpinPeriod; c += 0.1f)
             {
                 RoomTraps.LaserEnds(tr, c, out V2 a, out V2 b);
                 foreach (var p in new[] { a, b })

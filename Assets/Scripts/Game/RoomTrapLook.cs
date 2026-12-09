@@ -50,11 +50,11 @@ namespace Arena
             return WallSeen(tr.Pos.X - tr.HalfX - pad, tr.Pos.Y - tr.HalfY - pad, tr.Pos.X + tr.HalfX + pad, tr.Pos.Y + tr.HalfY + pad);
         }
 
-        /// A set laser (Cell Editor): an emitter at each end, the beam between them on and off as the Relic Gauntlet's (`DrawGauntletBeam`).
+        /// A set laser (Cell Editor): an emitter at each end, the beam between them on and off (`DrawLaserBeam`, LaserLook.cs).
         void DrawLaserTrap(RoomTrap tr, float clock, float t, int i)
         {
             var b = RoomTraps.LaserBeam(tr, clock);
-            DrawGauntletBeam(b, t, i, 0.85f + 0.15f * Mathf.Sin(t * 18f));
+            DrawLaserBeam(b, t, i, 0.85f + 0.15f * Mathf.Sin(t * 18f));
             if (tr.Motion == CellLayout.LaserSweep)  // (the rails its emitters slide along)
                 foreach (var end in new[] { tr.Pos, tr.To })
                 {

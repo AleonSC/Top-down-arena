@@ -1721,7 +1721,7 @@ namespace Arena
                 int steps = t[6] == CellLayout.LaserSpin ? 1 : 4;
                 for (int k = 1; k <= steps; k++)
                 {
-                    float clock = t[6] == CellLayout.LaserSpin ? RelicGauntlet.SpinPeriod / 8f : RelicGauntlet.SweepPeriod * 0.5f * k / steps;
+                    float clock = t[6] == CellLayout.LaserSpin ? Lasers.SpinPeriod / 8f : Lasers.SweepPeriod * 0.5f * k / steps;
                     RoomTraps.LaserEnds(tr, clock, out V2 ga, out V2 gb);
                     var gd = new Vector2(gb.X - ga.X, gb.Y - ga.Y);
                     float gl = gd.magnitude;

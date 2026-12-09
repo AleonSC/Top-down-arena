@@ -580,10 +580,10 @@ namespace Arena
             s.Int(ref Remaining);
             s.Float(ref SurvTime);  // Survival mode's clock (SurvivalGame.cs)
             float clock = hostClock;
-            s.Float(ref clock);  // the host's tick clock: spike plates and the Relic Gauntlet's lasers keep time by it (RelicGauntlet.cs)
+            s.Float(ref clock);  // the host's tick clock: the room traps keep time by it (TrapClock, Lasers.cs)
             if (s.Reading && !IsHost)
             {
-                relicGauntletOffset = clock - AnimT;
+                trapClockOffset = clock - AnimT;
                 snapClockSeen = clock;  // acknowledged in our next Msg.Input (SnapshotBehind)
                 NoteSnapClock(clock);   // the enemies' interpolation timeline (NetSmooth.cs)
             }
