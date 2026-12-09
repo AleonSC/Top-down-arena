@@ -194,6 +194,19 @@ namespace Arena
         /// Is what's drawn now stood up off the floor (a card or a sprite)? Floor-only touches (contact shadows) skip it.
         bool PvCard => pvProject && (pvMode == 1 || pvMode == 4);
 
+        /// What's drawn next lies flat `lift` off the floor (a turret's laser pointer at barrel height), up to `reach` from `at`.
+        void PvRaise(V2 at, float lift, float reach)
+        {
+            if (!pvProject)
+                return;
+            pvMode = 1;
+            pvAnchor = at;
+            pvLift = lift;
+            pvBend = 0f;
+            pvReach2 = reach * reach;
+            PvGroupAt((at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y);
+        }
+
         /// Back to a card PvStand began round `at` (radius r) after drawing something else in between: no second shadow.
         void PvCardAgain(V2 at, float r)
         {
