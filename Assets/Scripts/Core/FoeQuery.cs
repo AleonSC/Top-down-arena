@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Arena
@@ -27,9 +28,75 @@ namespace Arena
         /// The one test every query uses: is this enemy a foe in that shape?
         internal bool FoeIn(Enemy e, FoeShape shape, V2 a, V2 b, float size, float half, V2? cover)
         {
-            if (!Targetable(e) || !InShape(e, shape, a, b, size, half))
+            if (!Targetable(e) || !InShape(e, shape, a, b, size, half) || WallHides(shape, a, e.Pos, e.Radius))
                 return false;
             return !cover.HasValue || !BlocksShot(e, cover.Value);
+        }
+
+        /// Walls block attacks (owner Dec 9): a wall, pillar or shifting wall between where the attack comes from (the circle's
+        /// middle, the strip's start, the cone's apex) and the foe's body (its middle and both sides) keeps it from the hit.
+        /// AllFoes attacks test their own shapes, so they skip this. An attack that starts in a wall (a rocket burst on it) comes
+        /// from that wall's nearest face (OutOfWall).
+        bool WallHides(FoeShape shape, V2 from, V2 at, float r)
+        {
+            if (shape == FoeShape.All)
+                return false;
+            var d = ActiveLayout;
+            var shifts = ShiftWallsNow;
+            if (d == null && shifts.Length == 0)
+                return false;
+            if (d != null)
+                from = OutOfWall(d, from);
+            V2 dir = at - from;
+            float len = dir.Length;
+            if (len < 1f)
+                return false;
+            V2 side = new V2(-dir.Y, dir.X) * (r * 0.7f / len);
+            return WallBetween(d, shifts, from, at) && WallBetween(d, shifts, from, at + side) && WallBetween(d, shifts, from, at - side);
+        }
+
+        /// A spot inside a wall or pillar moved just out of its nearest face (a spot in none stays put).
+        V2 OutOfWall(LayoutDef d, V2 p)
+        {
+            if (!NearSolid(p, 0.5f))
+                return p;
+            foreach (var s in d.Solids)
+            {
+                if (s.Edge || !Counts(s) || !Layouts.Inside(s, p, 0.5f))
+                    continue;
+                if (s.Round)
+                {
+                    V2 o = p - s.Pos;
+                    float l = o.Length;
+                    p = s.Pos + (l > 0.01f ? o * (1f / l) : new V2(1f, 0f)) * (s.R + 1.5f);
+                    continue;
+                }
+                float dx = s.HW - Math.Abs(p.X - s.Pos.X), dy = s.HH - Math.Abs(p.Y - s.Pos.Y);
+                if (dx < dy)
+                    p = new V2(s.Pos.X + (p.X < s.Pos.X ? -1f : 1f) * (s.HW + 1.5f), p.Y);
+                else
+                    p = new V2(p.X, s.Pos.Y + (p.Y < s.Pos.Y ? -1f : 1f) * (s.HH + 1.5f));
+            }
+            return p;
+        }
+
+        bool WallBetween(LayoutDef d, ShiftWall[] shifts, V2 a, V2 b)
+        {
+            if (d != null && SegBlocked(d, a, b, 0f))
+                return true;
+            if (shifts.Length == 0)
+                return false;
+            float t = TrapClock;
+            for (int i = 0; i < shifts.Length; i++)
+            {
+                var w = shifts[i];
+                if (w.Mid.DistanceToSegment(a, b) > w.Reach + 1f)
+                    continue;
+                var c = w.CornersAt(t);
+                if (!ShiftingWalls.Inside(c, a, 1f) && ShiftingWalls.SegBlocks(c, a, b))
+                    return true;
+            }
+            return false;
         }
 
         static bool InShape(Enemy e, FoeShape shape, V2 a, V2 b, float size, float half)
@@ -53,7 +120,7 @@ namespace Arena
             if (q.Id == by || q.Downed || q.WarpT > 0f)
                 return null;
             var s = StandOf(q);
-            return InShape(s, shape, a, b, size, half) ? s : null;
+            return InShape(s, shape, a, b, size, half) && !WallHides(shape, a, s.Pos, s.Radius) ? s : null;
         }
     }
 
