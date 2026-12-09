@@ -226,42 +226,45 @@ namespace Arena
                 float d = (p.Pos - c).LengthSq;
                 if (ammo > 0 && !p.Downed && d < best && game.TurretSees(home, p.Pos)) { best = d; aim = (p.Pos - c).Angle; locked = true; target = p.Pos; }
             }
-            for (int k = 0; k < 4; k++)
-            {
-                var f = c + V2.FromAngle(MathX.Tau / 8f + k * MathX.Tau / 4f) * 19f;
-                FillRect(f.X - 5f, f.Y - 5f, 10f, 10f, RoomTrapRed.WithAlpha(0.1f));
-                NodeFrame(f.X - 5f, f.Y - 5f, 10f, 10f, 1.5f, RoomTrapRed.WithAlpha(0.75f));
-            }
-            Circle(c, FreeR, RoomTrapRed.WithAlpha(0.07f), 24);  // see-through, the floor showing: a glowing rim
-            Arc(c, FreeR, 5f, RoomTrapRed.WithAlpha(0.1f), 24);
-            Arc(c, FreeR, 2f, RoomTrapRed.Mix(new Rgba(1f, 1f, 1f), hit).WithAlpha(0.95f), 24);
             var dir = V2.FromAngle(aim);
             var side = new V2(-dir.Y, dir.X);
-            for (int s = -1; s <= 1; s += 2)
-                GlowLine(c + side * (3.5f * s) + dir * 5f, c + side * (3.5f * s) + dir * FreeBarrel, 1.5f, RoomTrapRed.WithAlpha(0.95f));
-            Circle(c, 9f, RoomTrapRed.WithAlpha(0.12f), 16);
-            Arc(c, 9f, 2f, RoomTrapRed, 16);
-            if (hit > 0f)  // a white flash over the plate
-                Circle(c, FreeR, new Rgba(1f, 1f, 1f, 0.55f * hit), 24);
-
-            // Damage shows on the plate: cracks, then smoke, then sparks and a glow of heat.
-            if (hp < 0.66f)
+            if (!PvTrapTurretModel(c, dir, hit, hp, ammo, t))  // a camera view: its 3D model instead (Views/Models/TurretModels.cs)
             {
-                Line(c + new V2(-11f, -7f), c + new V2(-2f, 1f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
-                Line(c + new V2(-2f, 1f), c + new V2(2f, 10f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
-            }
-            if (hp < 0.33f)
-            {
-                Line(c + new V2(10f, -8f), c + new V2(4f, -1f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
-                Line(c + new V2(4f, -1f), c + new V2(7f, 9f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
-                Circle(c, FreeR, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24);
-            }
-            if (hp < 0.5f)
-                for (int k = 0; k < 3; k++)  // smoke drifting up
+                for (int k = 0; k < 4; k++)
                 {
-                    float ph = (t * 0.7f + k / 3f) % 1f;
-                    Circle(c + new V2(Mathf.Sin(ph * 6f + k * 2f) * 5f, -16f - ph * 30f), 3f + ph * 7f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
+                    var f = c + V2.FromAngle(MathX.Tau / 8f + k * MathX.Tau / 4f) * 19f;
+                    FillRect(f.X - 5f, f.Y - 5f, 10f, 10f, RoomTrapRed.WithAlpha(0.1f));
+                    NodeFrame(f.X - 5f, f.Y - 5f, 10f, 10f, 1.5f, RoomTrapRed.WithAlpha(0.75f));
                 }
+                Circle(c, FreeR, RoomTrapRed.WithAlpha(0.07f), 24);  // see-through, the floor showing: a glowing rim
+                Arc(c, FreeR, 5f, RoomTrapRed.WithAlpha(0.1f), 24);
+                Arc(c, FreeR, 2f, RoomTrapRed.Mix(new Rgba(1f, 1f, 1f), hit).WithAlpha(0.95f), 24);
+                for (int s = -1; s <= 1; s += 2)
+                    GlowLine(c + side * (3.5f * s) + dir * 5f, c + side * (3.5f * s) + dir * FreeBarrel, 1.5f, RoomTrapRed.WithAlpha(0.95f));
+                Circle(c, 9f, RoomTrapRed.WithAlpha(0.12f), 16);
+                Arc(c, 9f, 2f, RoomTrapRed, 16);
+                if (hit > 0f)  // a white flash over the plate
+                    Circle(c, FreeR, new Rgba(1f, 1f, 1f, 0.55f * hit), 24);
+
+                // Damage shows on the plate: cracks, then smoke, then sparks and a glow of heat.
+                if (hp < 0.66f)
+                {
+                    Line(c + new V2(-11f, -7f), c + new V2(-2f, 1f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
+                    Line(c + new V2(-2f, 1f), c + new V2(2f, 10f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
+                }
+                if (hp < 0.33f)
+                {
+                    Line(c + new V2(10f, -8f), c + new V2(4f, -1f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
+                    Line(c + new V2(4f, -1f), c + new V2(7f, 9f), 1.5f, new Rgba(1f, 0.7f, 0.5f, 0.85f));
+                    Circle(c, FreeR, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24);
+                }
+                if (hp < 0.5f)
+                    for (int k = 0; k < 3; k++)  // smoke drifting up
+                    {
+                        float ph = (t * 0.7f + k / 3f) % 1f;
+                        Circle(c + new V2(Mathf.Sin(ph * 6f + k * 2f) * 5f, -16f - ph * 30f), 3f + ph * 7f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
+                    }
+            }
             if (ago < 0.35f)  // sparks fly off the hit
                 for (int k = 0; k < 7; k++)
                 {
@@ -271,10 +274,19 @@ namespace Arena
                 }
 
             if (ammo <= 0)  // out of ammo: dark, the barrel still
-                Circle(c, FreeR + 1f, new Rgba(0.02f, 0.01f, 0.03f, 0.55f), 24);
+            {
+                if (!pvView)
+                    Circle(c, FreeR + 1f, new Rgba(0.02f, 0.01f, 0.03f, 0.55f), 24);
+            }
             else
+            {
+                PvRaise(c, PvTurretGunZ, RoomTraps.TurretRange + 60f);  // (a camera view: the pointer at barrel height)
                 DrawTurretLaser(c + dir * (FreeBarrel + 2f), dir, locked, target, t);
-            DrawTurretGauges(new V2(c.X, c.Y - 30f), hp, hit, ammo);
+                PvFloor();
+            }
+            PvStandSprite(c, 0f, PvTurretBarsZ);  // (a camera view: the bars stand over it)
+            DrawTurretGauges(pvView ? c : new V2(c.X, c.Y - 30f), hp, hit, ammo);
+            PvFloor();
         }
 
         /// A turret's laser pointer: a thin red beam from the muzzle to the first wall or cover in its way, or to the player it has
@@ -349,29 +361,32 @@ namespace Arena
             var red = RoomTrapRed.Mix(Rgba.White, hit);
             System.Func<float, float, V2> P = (x, y) => f + tg * x + n * y;
 
-            DrawEmbrasureBody(c, n, dir, red);
-            if (hit > 0f)
-                Arc(c, EmbR / 2f, EmbR, new Rgba(1f, 1f, 1f, 0.55f * hit), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
-
             V2 dome = c + n * (EmbR * 0.53f);  // damage shows on the dome: cracks, then smoke, then sparks and a glow of heat
-            var crack = new Rgba(1f, 0.7f, 0.5f, 0.85f);
-            if (hp < 0.66f)
+            if (!PvEmbrasureModel(c, n, dir, hit, hp, ammo, t))  // a camera view: its 3D model instead (Views/Models/TurretModels.cs)
             {
-                Line(P(-17f, 4f), P(-10f, 9f), 1.5f, crack);
-                Line(P(-10f, 9f), P(-12f, 16f), 1.5f, crack);
-            }
-            if (hp < 0.33f)
-            {
-                Line(P(16f, 5f), P(10f, 10f), 1.5f, crack);
-                Line(P(10f, 10f), P(13f, 18f), 1.5f, crack);
-                Arc(c, EmbR / 2f, EmbR, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
-            }
-            if (hp < 0.5f)
-                for (int k = 0; k < 3; k++)  // smoke drifting up
+                DrawEmbrasureBody(c, n, dir, red);
+                if (hit > 0f)
+                    Arc(c, EmbR / 2f, EmbR, new Rgba(1f, 1f, 1f, 0.55f * hit), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+
+                var crack = new Rgba(1f, 0.7f, 0.5f, 0.85f);
+                if (hp < 0.66f)
                 {
-                    float ph = (t * 0.7f + k / 3f) % 1f;
-                    Circle(dome + new V2(Mathf.Sin(ph * 6f + k * 2f) * 4f, -6f - ph * 28f), 3f + ph * 6f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
+                    Line(P(-17f, 4f), P(-10f, 9f), 1.5f, crack);
+                    Line(P(-10f, 9f), P(-12f, 16f), 1.5f, crack);
                 }
+                if (hp < 0.33f)
+                {
+                    Line(P(16f, 5f), P(10f, 10f), 1.5f, crack);
+                    Line(P(10f, 10f), P(13f, 18f), 1.5f, crack);
+                    Arc(c, EmbR / 2f, EmbR, new Rgba(1f, 0.35f, 0.1f, 0.12f + 0.1f * Mathf.Sin(t * 12f)), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+                }
+                if (hp < 0.5f)
+                    for (int k = 0; k < 3; k++)  // smoke drifting up
+                    {
+                        float ph = (t * 0.7f + k / 3f) % 1f;
+                        Circle(dome + new V2(Mathf.Sin(ph * 6f + k * 2f) * 4f, -6f - ph * 28f), 3f + ph * 6f, new Rgba(0.55f, 0.55f, 0.6f, 0.38f * (1f - ph)), 10);
+                    }
+            }
             if (ago < 0.35f)  // sparks fly off the hit
                 for (int k = 0; k < 7; k++)
                 {
@@ -381,10 +396,20 @@ namespace Arena
                 }
 
             if (ammo <= 0)  // out of ammo: dark, the barrel still
-                Arc(c, EmbR / 2f, EmbR + 1f, new Rgba(0.02f, 0.01f, 0.03f, 0.55f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+            {
+                if (!pvView)
+                    Arc(c, EmbR / 2f, EmbR + 1f, new Rgba(0.02f, 0.01f, 0.03f, 0.55f), 24, baseAng - MathX.Pi / 2f, MathX.Pi);
+            }
             else
+            {
+                PvRaise(c, PvTurretGunZ, RoomTraps.TurretRange + 60f);  // (a camera view: the pointer at barrel height)
                 DrawTurretLaser(c + dir * (EmbBarrel + 2f), dir, locked, target, t);
-            DrawTurretGauges(Mathf.Abs(n.Y) > 0.5f ? c + n * 38f : c + n * 18f + new V2(0f, -30f), hp, hit, ammo);  // (out past the dome; on a side wall, above it)
+                PvFloor();
+            }
+            V2 bars = Mathf.Abs(n.Y) > 0.5f ? c + n * 38f : c + n * 18f + new V2(0f, -30f);  // (out past the dome; on a side wall, above it)
+            PvStandSprite(c + n * 8f, 0f, PvTurretBarsZ);  // (a camera view: the bars stand over it)
+            DrawTurretGauges(pvView ? c + n * 8f : bars, hp, hit, ammo);
+            PvFloor();
         }
 
         /// A map turret's body in neon outline: a thin wall strip with hazard ticks, a see-through half dome with a glowing rim and
