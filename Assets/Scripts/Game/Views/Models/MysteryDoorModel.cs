@@ -129,7 +129,7 @@ namespace Arena
             M3Box(fx, 0f, dz, th, th * 1.6f, th * 1.6f, col, false);
         }
 
-        /// PvWalls: a wall box with the doorway of every mystery door standing in it taken out (its model fills the gap).
+        /// PvWalls: a wall box (into pvBoxes) with the doorway of every mystery door standing in it taken out (its model fills the gap).
         void PvMysteryDoorCut(float x0, float y0, float x1, float y1, int from = 0)
         {
             if (game.ExpandingOn)
@@ -166,7 +166,7 @@ namespace Arena
                     return;
                 }
             }
-            PvBox(x0, y0, x1, y1);
+            pvBoxes.Add(new PvRect(x0, y0, x1, y1));
         }
     }
 }
