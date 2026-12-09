@@ -106,6 +106,19 @@ static partial class Program
             Check(bridges.Count == 1 && bridges[0].Kind == TrapKind.Slow && Math.Abs(bridges[0].Pos.X - seamX) < 0.5f && Math.Abs(bridges[0].HalfX - CellLayouts.Inset) < 0.5f
                 && Math.Abs(bridges[0].HalfY - halfA.HalfY * CellLayouts.Scale) < 0.5f && Math.Abs(bridges[0].Pos.Y - CellLayouts.ToWorld(o0, halfA.Pos.X, halfA.Pos.Y).Y) < 0.5f,
                 "a slow field cut at the seam gets one slow bridge over the gutter, as tall as its halves");
+            // A spike plate cut at the seam: both halves and the bridge fire together (owner Dec 9)
+            var spike = RoomWhole.Blank();
+            spike.SetTraps = new[] { new[] { (int)TrapKind.Spike, 500, 100, 200, 100, 0 } };
+            var spikeCells = RoomWhole.Split(PieceShape.Domino, spike, new[] { "Whole spike A", "Whole spike B" });
+            var pa = new CellLayouts.CellPlan { Layout = CellLayouts.Add(spikeCells[0]), Seams = 1 };
+            var pb = new CellLayouts.CellPlan { Layout = CellLayouts.Add(spikeCells[1]) };
+            var spikePlans = new Dictionary<long, CellLayouts.CellPlan> { [CellLayouts.CellKey(0, 0)] = pa, [CellLayouts.CellKey(1, 0)] = pb };
+            int rp = RoomTraps.RoomPhase(room);
+            var spikeBridge = new List<RoomTrap>();
+            RoomTraps.AddPlateBridges(spikeBridge, o0, spikePlans, 0, 0, pa, rp);
+            var spA = RoomTraps.CellTraps(pa, 0, 0, rp)[0]; var spB = RoomTraps.CellTraps(pb, 1, 0, rp)[0];
+            Check(spikeBridge.Count == 1 && spikeBridge[0].Kind == TrapKind.Spike && spA.Phase == spB.Phase && spikeBridge[0].Phase == spA.Phase,
+                "a spike plate cut at the seam: its halves and the bridge share the room's phase, so it fires as one");
             bridges.Clear();
             RoomTraps.AddPlateBridges(bridges, o0, slowPlans, 0, 0, new CellLayouts.CellPlan { Layout = sa });
             Check(bridges.Count == 0, "no seam: no slow bridge");

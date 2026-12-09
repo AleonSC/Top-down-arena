@@ -142,11 +142,12 @@ namespace Arena
             => (r.Kind == RoomKind.Combat || r.Kind == RoomKind.Node) && !r.Floating && r.Surprise == 0 && CellLayouts.OnLattice(r) && !Expansion.IsGridCore(r);
 
         /// One cell's traps, in the cell's own frame (0..600): exactly the ones its layout sets (`SetTrapsOf`; a trap odds square rolls,
-        /// seeded from the cell's place (cx, cy)). Spike plates take turns (`RoomTrap.Phase`), neighbouring cells the other way round.
-        public static List<RoomTrap> CellTraps(CellLayouts.CellPlan plan, int cx, int cy)
+        /// seeded from the cell's place (cx, cy)). Spike plates take turns (`RoomTrap.Phase`) as set, shifted by `roomPhase` (`RoomPhase`:
+        /// one for all of a room's cells, so a plate cut at a seam fires as one; owner Dec 9); none given, by the cell's own place.
+        public static List<RoomTrap> CellTraps(CellLayouts.CellPlan plan, int cx, int cy, int roomPhase = -1)
         {
             var turned = CellLayouts.TurnedOf(plan);
-            return SetTrapsOf(turned.SetTraps, (cx + cy) & 1, OddsRng(cx, cy));
+            return SetTrapsOf(turned.SetTraps, roomPhase >= 0 ? roomPhase & 1 : (cx + cy) & 1, OddsRng(cx, cy));
         }
 
         /// The roll of a cell's trap odds squares (seeded from its place): the traps (`CellTraps`) and the pits (`OddsPits`) take the
@@ -271,33 +272,45 @@ namespace Arena
                     RelicGauntlet.AddTurrets(list, r);  // (the Relic Gauntlet's four wall turrets)
                 if (!Eligible(r))
                     continue;
+                int phase = RoomPhase(r);
                 foreach (var o in CellLayouts.CellOrigins(r))
                 {
                     CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
                     if (!CellLayouts.TryPlan(plans, cx, cy, out var plan))
                         continue;
-                    foreach (var t in CellTraps(plan, cx, cy))  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
+                    foreach (var t in CellTraps(plan, cx, cy, phase))  // (design frame to the world: CellLayouts.ToWorld; a laser's beam keeps its width)
                         list.Add(new RoomTrap { Pos = CellLayouts.ToWorld(o, t.Pos.X, t.Pos.Y), To = t.Kind == TrapKind.Laser ? CellLayouts.ToWorld(o, t.To.X, t.To.Y) : V2.Zero, Kind = t.Kind,
                             HalfX = t.Kind == TrapKind.Laser ? t.HalfX : t.HalfX * CellLayouts.Scale, HalfY = t.HalfY * CellLayouts.Scale, Phase = t.Phase, Motion = t.Motion, Amount = (short)Math.Round(t.Amount * CellLayouts.Scale) });  // (a slide's reach too)
-                    AddPlateBridges(list, o, plans, cx, cy, plan);
+                    AddPlateBridges(list, o, plans, cx, cy, plan, phase);
                 }
             }
             return list;
         }
 
+        /// The spike phase shift every cell of a room shares: its first cell's place, so neighbouring rooms still tend to alternate.
+        public static int RoomPhase(ExpansionRoom r)
+        {
+            foreach (var o in CellLayouts.CellOrigins(r))
+            {
+                CellLayouts.CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
+                return (cx + cy) & 1;
+            }
+            return 0;
+        }
+
         /// Slow fields and spike plates of two cells of one piece that meet on their open seam (a whole room cut at its cell lines,
         /// RoomWhole.cs) joined over the gutter between the cells, as `CellLayouts.AddBridges` does for walls and pits: a plate of the
-        /// same kind over the gutter, along the span both share. A spike bridge takes the left or upper cell's phase.
-        public static void AddPlateBridges(List<RoomTrap> to, V2 o, Dictionary<long, CellLayouts.CellPlan> plans, int cx, int cy, CellLayouts.CellPlan plan)
+        /// same kind over the gutter, along the span both share. A spike bridge fires with its halves (the room's one phase, `RoomPhase`).
+        public static void AddPlateBridges(List<RoomTrap> to, V2 o, Dictionary<long, CellLayouts.CellPlan> plans, int cx, int cy, CellLayouts.CellPlan plan, int roomPhase = -1)
         {
             if (plan.Seams == 0)
                 return;
-            var mine = CellTraps(plan, cx, cy);
+            var mine = CellTraps(plan, cx, cy, roomPhase);
             for (int side = 0; side < 2; side++)  // (0: the cell to the right, 1: the one below)
             {
                 if ((plan.Seams & (1 << side)) == 0 || !CellLayouts.TryPlan(plans, cx + 1 - side, cy + side, out var next))
                     continue;
-                var theirs = CellTraps(next, cx + 1 - side, cy + side);
+                var theirs = CellTraps(next, cx + 1 - side, cy + side, roomPhase);
                 foreach (var a in mine)
                 {
                     if (a.Kind != TrapKind.Slow && a.Kind != TrapKind.Spike)

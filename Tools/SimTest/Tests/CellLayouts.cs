@@ -350,8 +350,9 @@ static partial class Program
         };
         Check(plates.Count > 0 && plates.All(t => onLine(t.Pos.X - t.HalfX, Expansion.GridX0) && onLine(t.Pos.X + t.HalfX, Expansion.GridX0) && onLine(t.Pos.Y - t.HalfY, Expansion.GridY0) && onLine(t.Pos.Y + t.HalfY, Expansion.GridY0)),
             "every plate's edges lie on its cell's floor grid");
-        var spikePhases = t1.Where(t => t.Kind == TrapKind.Spike).Select(t => t.Phase).Distinct().Count();
-        Check(spikePhases == 2, "a set spike plate's beat flips in every other cell, so neighbouring cells take turns");
+        var spikes = t1.Where(t => t.Kind == TrapKind.Spike).ToList();
+        Check(spikes.Count > 1 && spot.Rooms.All(r => spikes.Where(t => t.Pos.X > r.X && t.Pos.X < r.X1 && t.Pos.Y > r.Y && t.Pos.Y < r.Y1).Select(t => t.Phase).Distinct().Count() <= 1),
+            "a set spike plate keeps one beat across its room's cells (owner Dec 9), so a plate drawn across a seam fires as one");
         CellLayouts.ClearForced();
         CellLayouts.Remove(trapLi);
         float upFrac = 0f;
