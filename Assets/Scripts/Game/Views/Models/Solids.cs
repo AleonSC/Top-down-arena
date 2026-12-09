@@ -74,30 +74,73 @@ namespace Arena
             return new Vector3(g.X, g.Y, n.z);
         }
 
-        /// One face if it is turned to the camera: `pts` around it in order, `n` its outward normal (body axes).
-        void M3Face4(Vector3 n, Rgba col, bool lit, params Vector3[] pts)
+        /// One four-cornered face if it is turned to the camera: a, b, c, d around it in order, `n` its outward normal (body axes).
+        void M3Face4(Vector3 n, Rgba col, bool lit, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            if (!M3FaceOpen(n, ref col, lit, a, 4))
+                return;
+            M3Corner(a); M3Corner(b); M3Corner(c); M3Corner(d);
+        }
+
+        /// A triangle face if it is turned to the camera.
+        void M3Face4(Vector3 n, Rgba col, bool lit, Vector3 a, Vector3 b, Vector3 c)
+        {
+            if (!M3FaceOpen(n, ref col, lit, a, 3))
+                return;
+            M3Corner(a); M3Corner(b); M3Corner(c);
+        }
+
+        /// A face of any number of corners (the first `count` of `pts`; all by default) if it is turned to the camera.
+        void M3Face4(Vector3 n, Rgba col, bool lit, Vector3[] pts, int count = -1)
+        {
+            if (count < 0)
+                count = pts.Length;
+            if (!M3FaceOpen(n, ref col, lit, pts[0], count))
+                return;
+            for (int i = 0; i < count; i++)
+                M3Corner(pts[i]);
+        }
+
+        /// A face's start: false when it is turned away (nothing kept); else it is lit and its `count` corners follow (M3Corner).
+        bool M3FaceOpen(Vector3 n, ref Rgba col, bool lit, Vector3 first, int count)
         {
             Vector3 w = M3N(n);
             if (m3Pv)
             {
-                Vector3 at = M3W(pts[0]);
+                Vector3 at = M3W(first);
                 if (w.x * (pvCam.x - at.x) + w.y * (pvCam.y - at.y) + w.z * (pvCam.z - at.z) <= 0f)
-                    return;
+                    return false;
             }
             else if (w.x * m3Down.X * M3Tilt + w.y * m3Down.Y * M3Tilt + w.z <= 0.001f)
-                return;
+                return false;
             if (lit)
             {
                 float d = Vector3.Dot(w.normalized, m3L);
                 float s = Mathf.Clamp(0.52f + 0.62f * d, 0.42f, 1.04f);
                 col = new Rgba(Mathf.Min(1f, col.R * s), Mathf.Min(1f, col.G * s), Mathf.Min(1f, col.B * s), col.A);
             }
-            m3Faces.Add(new M3Face { P0 = m3Pv ? m3W.Count : m3Pts.Count, N = pts.Length, Col = col });
-            foreach (var p in pts)
-                if (m3Pv)
-                    m3W.Add(M3W(p));
-                else
-                    m3Pts.Add(M3P(p));
+            m3Faces.Add(new M3Face { P0 = m3Pv ? m3W.Count : m3Pts.Count, N = count, Col = col });
+            return true;
+        }
+
+        void M3Corner(Vector3 p)
+        {
+            if (m3Pv)
+                m3W.Add(M3W(p));
+            else
+                m3Pts.Add(M3P(p));
+        }
+
+        // M3Cyl's and M3Tube's rings (grown as needed: no garbage a frame)
+        Vector3[] m3RingA = new Vector3[32], m3RingB = new Vector3[32];
+
+        void M3Rings(int n)
+        {
+            if (m3RingA.Length < n)
+            {
+                m3RingA = new Vector3[n];
+                m3RingB = new Vector3[n];
+            }
         }
 
         void M3Open(out int f0) => f0 = m3Faces.Count;
@@ -144,7 +187,8 @@ namespace Arena
         void M3Cyl(float x, float y, float z0, float r0, float r1, float hgt, int n, Rgba col, bool lit = true)
         {
             M3Open(out int f0);
-            var bot = new Vector3[n]; var top = new Vector3[n];
+            M3Rings(n);
+            var bot = m3RingA; var top = m3RingB;
             for (int i = 0; i < n; i++)
             {
                 float a = MathX.Tau * i / n, c = Mathf.Cos(a), s = Mathf.Sin(a);
@@ -158,8 +202,8 @@ namespace Arena
                 float am = MathX.Tau * (i + 0.5f) / n;
                 M3Face4(new Vector3(Mathf.Cos(am), Mathf.Sin(am), slope), col, lit, bot[i], bot[j], top[j], top[i]);
             }
-            M3Face4(Vector3.forward, col, lit, top);
-            M3Face4(Vector3.back, col, lit, bot);
+            M3Face4(Vector3.forward, col, lit, top, n);
+            M3Face4(Vector3.back, col, lit, bot, n);
             M3Close(f0, new Vector3(x, y, z0 + hgt * 0.5f));
         }
 
@@ -175,7 +219,8 @@ namespace Arena
             u.Normalize();
             Vector3 v = Vector3.Cross(u, ax);
             M3Open(out int f0);
-            var e0 = new Vector3[n]; var e1 = new Vector3[n];
+            M3Rings(n);
+            var e0 = m3RingA; var e1 = m3RingB;
             for (int i = 0; i < n; i++)
             {
                 float ang = phase + MathX.Tau * i / n;
@@ -189,9 +234,19 @@ namespace Arena
                 float am = phase + MathX.Tau * (i + 0.5f) / n;
                 M3Face4(u * Mathf.Cos(am) + v * Mathf.Sin(am) + ax * slope, col, lit, e0[i], e0[j], e1[j], e1[i]);
             }
-            M3Face4(ax, col, lit, e1);
-            M3Face4(-ax, col, lit, e0);
+            M3Face4(ax, col, lit, e1, n);
+            M3Face4(-ax, col, lit, e0, n);
             M3Close(f0, (a + b) * 0.5f);
+        }
+
+        /// What's drawn next is an upright sprite (a model's glow, facing the camera) at a body point, where it really is.
+        void PvSpriteAtBody(Vector3 b)
+        {
+            Vector3 w = M3W(b);
+            pvMode = 4;
+            pvAnchor = new V2(w.x, w.y);
+            pvLift = w.z;
+            pvReach2 = 200f * 200f;
         }
 
         /// Draws the solids far to near.

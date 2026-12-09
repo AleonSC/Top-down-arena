@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Holo player model (Docs/Views.md step 5; picked from the digital mockups, DigitalMock.cs): in the camera views every
+    /// The Holo player model (Docs/Views.md step 5; picked from the digital mockups, Tools/Preview/ShotDigitalMock.cs): in the camera views every
     /// player stands as a hologram over a projector puck while Settings > Gameplay > Holo models is on (PlayerPrefs
     /// "holo_models", off by default: a test). Sliced rings with bright rims, see-through and flickering, a slice glitching
     /// sideways now and then; no limbs to animate. The role is its colour and width (Tank wider, DPS slimmer); the class is
@@ -15,6 +15,12 @@ namespace Arena
     public partial class ArenaApp
     {
         bool holoLoaded, holoOn;
+
+        // Tools/Preview only (ShotDigital.cs): the digital mockup to draw every player as (-1: none; 2 is the Holo), a fixed
+        // clock for animation frames (-1: none), and the mockups' drawing (Tools/Preview/ShotDigitalMock.cs; not in the game).
+        internal static int digiMock = -1;
+        internal static float digiTime = -1f;
+        internal static System.Action<ArenaApp, Player, int, Rgba, float> digiDraw;
 
         /// Settings > Gameplay > Holo models: players drawn as holograms in the camera views.
         bool PvHoloOn
@@ -36,7 +42,7 @@ namespace Arena
         /// A player stands as a hologram in this view (the held weapons' idle looks step aside).
         bool PvHoloShown(Player p) => pvProject && (PvHoloOn && digiMock < 0 || digiMock == 2) && p.Kit <= Kit.Arcanist;
 
-        static readonly Rgba DgInk = Hx(0x10141c), DgSlate = Hx(0x2a3140), DgSteel = Hx(0x8f9bb0), DgCyan = Hx(0x5ef2ff), DgWhite = Hx(0xf2f7ff);
+        static readonly Rgba DgInk = Hx(0x10141c), DgSlate = Hx(0x2a3140), DgCyan = Hx(0x5ef2ff), DgWhite = Hx(0xf2f7ff);
 
         readonly System.Collections.Generic.List<Vector3> dgGlows = new System.Collections.Generic.List<Vector3>(16);
         readonly System.Collections.Generic.List<float> dgGlowR = new System.Collections.Generic.List<float>(16);
@@ -66,8 +72,7 @@ namespace Arena
             if (!pvProject || pvMode != 1 || !PvHoloShown(p) && digiMock < 0)
                 return false;
             if (digiTime >= 0f) t = digiTime + p.Id * 0.37f;
-            mO = p.Disp; mAim = p.Aim; mDir = V2.FromAngle(p.Aim); mSide = new V2(-mDir.Y, mDir.X); mU = r / 18f; mT = t;
-            mAlpha = col.A; mWhite = p.Flash > 0f ? 0.85f : 0f; mTintA = 0f;
+            MBodyFrame(p.Disp, p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             if (!PvModelBegin(mO))
                 return false;
             mU *= M3Scale;
@@ -75,23 +80,14 @@ namespace Arena
             Rgba RC = p.Def.Color;
             dgGlows.Clear(); dgGlowR.Clear(); dgGlowCols.Clear();
             M3Begin();
-            switch (digiMock < 0 ? 2 : digiMock)
-            {
-                case 0: DgPrism(p, role, RC, t); break;  // (the other concepts: DigitalMock.cs)
-                case 1: DgVoxel(p, role, RC, t); break;
-                case 2: PvHolo(p, role, RC, t); break;
-                case 3: DgMonitor(p, role, RC, t); break;
-                default: DgStack(p, role, RC, t); break;
-            }
+            if (digiMock < 0 || digiMock == 2 || digiDraw == null)
+                PvHolo(p, role, RC, t);
+            else
+                digiDraw(this, p, role, RC, t);  // (the other concepts: Tools/Preview/ShotDigitalMock.cs)
             M3Flush();
             for (int i = 0; i < dgGlows.Count; i++)
             {
-                var g = dgGlows[i];
-                Vector3 w = M3W(g);
-                pvMode = 4;
-                pvAnchor = new V2(w.x, w.y);
-                pvLift = w.z;
-                pvReach2 = 200f * 200f;
+                PvSpriteAtBody(dgGlows[i]);
                 Circle(pvAnchor, dgGlowR[i] * 2.6f * mU, Mc(dgGlowCols[i].WithAlpha(0.2f)), 14);
                 Circle(pvAnchor, dgGlowR[i] * mU, Mc(dgGlowCols[i].Mix(MWhite, 0.6f).WithAlpha(0.9f)), 10);
             }
@@ -112,6 +108,7 @@ namespace Arena
             new[] { 5f, 5.6f, 6.6f, 7.4f, 7.8f, 8.4f, 4f, 5.2f, 5f },     // Engineer: boxy (square slices)
             new[] { 7f, 6.6f, 6f, 5.6f, 6f, 6.8f, 3.8f, 4.6f, 4.4f },     // Arcanist: a slim robe
         };
+        static readonly float[] HoloSliceZ = { 9f, 12f, 15f, 18f, 21f, 24f, 27f, 31f, 34f };  // the slices' heights, legs to head
         static readonly Rgba[] HoloHard =
         {
             Hx(0xc8e08a), Hx(0xd9c4ff), Hx(0x8cf0a0), Hx(0xe6eefc), Hx(0xff3b4e), Hx(0xff2a48), Hx(0xffb03a), Hx(0xffd65a),
@@ -138,7 +135,7 @@ namespace Arena
             float gOff = gPh < 0.12f && kit != (int)Kit.Knight ? ((g & 1) == 0 ? 2.5f : -2.5f) : 0f;
 
             // the body in slices, each a thin ring with a bright rim and a gap above it
-            float[] z = { 9f, 12f, 15f, 18f, 21f, 24f, 27f, 31f, 34f };
+            float[] z = HoloSliceZ;
             float[] rr = HoloProfile[kit];
             bool square = kit == (int)Kit.Engineer;
             float lean = kit == (int)Kit.Hemomancer ? 0.35f : 0f;  // the Hemomancer hunches forward

@@ -91,7 +91,7 @@ static partial class Program
             + Content.TotalAbilityChoices + " 1st abilities and " + Content.TotalUlts + " ultimates that cast");
 
         AbilityIconsTest(pixelArt);
-        CardIconsTest(pixelArt, string.Join("\n", Directory.GetFiles(Path.Combine(ScriptsDir, "Game"), "PixelArt*.cs").Select(File.ReadAllText)));
+        CardIconsTest(pixelArt, string.Join("\n", Directory.GetFiles(Path.Combine(ScriptsDir, "Game"), "PixelArt*.cs").Concat(new[] { Path.Combine(ScriptsDir, "Game", "ModIcons.cs") }).Select(File.ReadAllText)));
         WeaponAltIdsTest();
 
         var thrown = Defs.Weapons.Where(w => w.Sound == Sfx.Throw && !w.Melee).Select(w => w.Name);
@@ -126,7 +126,9 @@ static partial class Program
     }
 
     /// Every upgrade card has a picture: a card that grants an ability shows that ability's (AbilityIconsTest), every other
-    /// card needs a PixelArt.ByUpgrade entry whose key is drawn in PixelArt.cs or PixelArtCards1-5.cs.
+    /// card a PixelArt.ByUpgrade entry's or else its own, "card_" + its name's letters in lower case (PixelArt.CardKey),
+    /// drawn in PixelArt.cs or PixelArtCards1-5.cs. Every card picture is some card's, and no icon key is drawn twice
+    /// (PixelArt.TryRows would only ever find the first).
     static void CardIconsTest(string pixelArt, string allArt)
     {
         int at = pixelArt.IndexOf("Dictionary<string, string> ByUpgrade");
@@ -135,20 +137,35 @@ static partial class Program
         foreach (Match m in Regex.Matches(table, @"\{ ""((?:[^""\\]|\\.)+)"", ""([^""]+)"" \}"))
             keys[m.Groups[1].Value.Replace("\\\"", "\"")] = m.Groups[2].Value;
         var bad = new List<string>();
+        var used = new HashSet<string>();
         foreach (var u in Upgrades.All)
         {
             if (u.Grants != AbilityId.None)
                 continue;
             string key;
             if (!keys.TryGetValue(u.Name, out key))
-                bad.Add(u.Name + ": no PixelArt.ByUpgrade icon");
-            else if (!allArt.Contains("[\"" + key + "\"] = new[]"))
-                bad.Add(u.Name + ": its icon \"" + key + "\" isn't drawn in PixelArt*.cs");
+                key = CardKey(u.Name);
+            used.Add(key);
+            if (!allArt.Contains("[\"" + key + "\"] = new[]"))
+                bad.Add(u.Name + ": its icon \"" + key + "\" isn't drawn in PixelArt*.cs (draw it, or point PixelArt.ByUpgrade at a shared one)");
+        }
+        var drawn = new Dictionary<string, int>();
+        foreach (Match m in Regex.Matches(allArt, @"\[""([^""]+)""\] = new\[\]"))
+            drawn[m.Groups[1].Value] = drawn.TryGetValue(m.Groups[1].Value, out int n) ? n + 1 : 1;
+        foreach (var kv in drawn)
+        {
+            if (kv.Value > 1)
+                bad.Add("the icon \"" + kv.Key + "\" is drawn " + kv.Value + " times in PixelArt*.cs/ModIcons.cs");
+            if (kv.Key.StartsWith("card_") && !used.Contains(kv.Key))
+                bad.Add("the card picture \"" + kv.Key + "\" is no card's (renamed card? its key is \"card_\" + the name's letters)");
         }
         foreach (var b in bad)
             Console.WriteLine("  card icon: " + b);
-        Check(bad.Count == 0, "every upgrade card has a pixel-art icon (its ability's, or a drawn PixelArt.ByUpgrade key)");
+        Check(bad.Count == 0, "every upgrade card has a pixel-art icon (its ability's, a drawn PixelArt.ByUpgrade key, or its own card_ picture), drawn once");
     }
+
+    /// PixelArt.CardKey's rule: "card_" and the letters of the name in lower case.
+    static string CardKey(string name) => "card_" + new string(name.Where(char.IsLetter).Select(char.ToLowerInvariant).ToArray());
 
     /// The weapon Alt ids (WeaponAlt.cs) go over the network as Msg.WeaponDash's kind byte: no two may share a number.
     static void WeaponAltIdsTest()

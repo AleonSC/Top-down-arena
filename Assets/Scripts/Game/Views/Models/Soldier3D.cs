@@ -44,10 +44,7 @@ namespace Arena
             if (tankLookMock >= 0 && role == 0)
                 return false;
             var id = p.Weapon.Id;
-            mO = p.Disp; mAim = p.Aim; mDir = V2.FromAngle(p.Aim); mSide = new V2(-mDir.Y, mDir.X); mU = r / 18f; mT = t;
-            mO -= mDir * TwinJolt(p);
-            mAlpha = col.A; mWhite = p.Flash > 0f ? 0.85f : 0f; mTintA = 0f;
-            MFrame(0f, 0f, 0f, 1f, false);
+            EngFrame(p.Disp - V2.FromAngle(p.Aim) * TwinJolt(p), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             float wk = (0.8f + 0.2f * mU) / mU;
 
             // the flat look's poses (they read the game, not the frame)
@@ -135,11 +132,7 @@ namespace Arena
 
             if (glow > 0f)  // a glowing part (the Railgun's charge, the Repulsion Cannon's mouth, a healing arrow), an upright sprite
             {
-                Vector3 w = M3W(glowAt);
-                pvMode = 4;
-                pvAnchor = new V2(w.x, w.y);
-                pvLift = w.z;
-                pvReach2 = 200f * 200f;
+                PvSpriteAtBody(glowAt);
                 Circle(pvAnchor, 4f * mU * glow, Mc(glowCol.WithAlpha(0.22f)), 12);
                 Circle(pvAnchor, 1.4f * mU * glow, Mc(MWhite.WithAlpha(0.85f)), 8);
             }

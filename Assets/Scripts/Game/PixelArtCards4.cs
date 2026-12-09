@@ -2,8 +2,8 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Upgrade card icons (part 4 of 5): one 12x12 picture per card that grants no ability, keyed in PixelArt.ByUpgrade.
-    /// Same text-grid format and palette as PixelArt.cs's Icons; PixelArt.Get falls back to this table.
+    /// Upgrade card icons (part 4 of 5): one 12x12 picture per card that grants no ability, keyed "card_" + the card name's letters in lower case (PixelArt.CardKey).
+    /// Same text-grid format and palette as PixelArt.cs's Icons; PixelArt joins the five parts into CardIcons.
     public static partial class PixelArt
     {
         static readonly Dictionary<string, string[]> CardIcons4 = new Dictionary<string, string[]>
