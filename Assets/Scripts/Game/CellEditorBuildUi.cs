@@ -113,32 +113,49 @@ namespace Arena
             switch (d)
             {
                 case BuildDomain.Cell:
+                {
                     if (cedWork == null)
                         break;
-                    string open = cedIndex >= 0 && cedIndex < cedWork.Length && cedIndex < CellLayouts.All.Length ? CellLayouts.All[cedIndex].Name : null;
-                    if (cedWork.Length != CellLayouts.All.Length)
+                    var before = game.BuildCellsBefore;  // (the cells as they were: the open one's name, before the edit moved the places)
+                    string open = cedIndex >= 0 && cedIndex < before.Length ? before[cedIndex].Name : null;
+                    if (cedWork.Length != CellLayouts.All.Length || open == null || CellLayouts.IndexOf(open) != cedIndex)
                     {
+                        if (open != null && !cedWholeOn)  // (its UNDO / REDO kept under its name, the new place's brought back)
+                            cedHistory[open] = new[] { new List<CellLayout>(cedUndo), new List<CellLayout>(cedRedo) };
                         cedWork = null;  // (a cell came or went: the places moved; find the open one again by name)
                         int at = open == null ? -1 : CellLayouts.IndexOf(open);
                         cedIndex = at >= 0 ? at : 0;
+                        if (!cedWholeOn)
+                            CedLoadHistory();
                         break;
                     }
                     int i = CellLayouts.IndexOf(key);
                     if (i >= 0)
                         cedWork[i] = null;
                     break;
+                }
                 case BuildDomain.Core:
-                    for (int k = 0; k < coreWork.Length; k++)
-                        coreWork[k] = null;
+                {
+                    int i = System.Array.FindIndex(CoreLayouts.All, c => c.Name == key);
+                    if (i >= 0 && i < coreWork.Length)
+                        coreWork[i] = null;
+                    else  // (a plan came or went: the places moved)
+                        for (int k = 0; k < coreWork.Length; k++)
+                            coreWork[k] = null;
                     break;
+                }
                 case BuildDomain.Hub:
-                    for (int k = 0; k < hubWork.Length; k++)
-                        hubWork[k] = null;
+                    foreach (var id in HubLayoutEdits.Ids())
+                        if (Layouts.Get(id).Name == key && (int)id < hubWork.Length)
+                            hubWork[(int)id] = null;
                     break;
                 case BuildDomain.Arena:
-                    for (int k = 0; k < arenaWork.Length; k++)
-                        arenaWork[k] = null;
+                {
+                    int i = System.Array.FindIndex(BossArenas.All, a => a.Name == key);
+                    if (i >= 0 && i < arenaWork.Length)
+                        arenaWork[i] = null;
                     break;
+                }
             }
         }
 

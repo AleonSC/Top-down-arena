@@ -122,6 +122,24 @@ namespace Arena
         /// Host: duel rooms forced open with someone inside, which wake no mini-boss again till everyone has left them.
         readonly HashSet<int> devQuietDuels = new HashSet<int>();
 
+        /// Room `i` came off the map (FieldHospital.cs RoomRemovedAt): its area goes and the later areas move down one (area 0 is the hub).
+        void DevQuietRoomRemoved(int i)
+        {
+            if (devQuietDuels.Count == 0)
+                return;
+            int gone = i + 1;
+            var kept = new List<int>();
+            foreach (int a in devQuietDuels)
+                if (a != gone)
+                    kept.Add(a > gone ? a - 1 : a);
+            devQuietDuels.Clear();
+            foreach (int a in kept)
+                devQuietDuels.Add(a);
+        }
+
+        /// How many duel rooms are kept quiet after a forced open (tests).
+        public int DevQuietDuelCount => devQuietDuels.Count;
+
         /// Host, from TickDuelRooms: is this duel room still quiet after a forced open (someone still inside)? Clears it once empty.
         bool DevQuietDuel(int area)
         {
