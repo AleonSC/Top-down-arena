@@ -322,8 +322,8 @@ namespace Arena
         /// A floor point moved by the players (when bending) and by kill ripples.
         V2 FloorWarp(float x, float y)
         {
-            if (SightFloorOn)
-                return new V2(x, y);  // (the Sightline floor never bends, nor what's drawn on it)
+            if (SightFloorOn || (ViewFloorStill && !floorDemo))
+                return new V2(x, y);  // (the Sightline floor and the 3D view's never bend, nor what's drawn on them)
             V2 at = new V2(x, y), p = Juicy ? Warp(x, y) : at;
             if (!FloorBends)
                 return FloorRigidOff(at, p - at);
@@ -350,9 +350,11 @@ namespace Arena
         /// The grid inside lo..hi, lines starting at first (then every 64 px).
         void DrawFloorGrid(V2 lo, V2 hi, V2 first, Rgba grid)
         {
-            GatherFloorPulls();
+            bool still = ViewFloorStill && !floorDemo;  // (3D: a plain, still grid)
+            if (!still)
+                GatherFloorPulls();
             V2 areaLo = lo, areaHi = hi;  // (the whole area, before the cut to the view below)
-            bool warpAll = Juicy && ripples.Count > 0, bend = FloorBends;
+            bool warpAll = !still && Juicy && ripples.Count > 0, bend = !still && FloorBends;
             float reach = FloorR * 2.4f;
             if (CamZoomed && !floorDemo)
             {
@@ -372,6 +374,15 @@ namespace Arena
                 hi = new V2(Mathf.Min(hi.X, x1), Mathf.Min(hi.Y, y1));
                 if (lo.X >= hi.X || lo.Y >= hi.Y)
                     return;
+            }
+            if (still)
+            {
+                GatherFloorCuts();
+                for (float x = first.X; x <= hi.X + 0.5f; x += FloorStep)
+                    FloorLineCut(true, x, lo.Y, hi.Y, false, false, reach, grid);
+                for (float y = first.Y; y <= hi.Y + 0.5f; y += FloorStepY)
+                    FloorLineCut(false, y, lo.X, hi.X, false, false, reach, grid);
+                return;
             }
             if (Juicy && FloorStyle != 0)  // Flux, Seismo, Plates or Circuit (FloorStylesLook.cs)
             {

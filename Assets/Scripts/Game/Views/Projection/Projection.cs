@@ -506,6 +506,7 @@ namespace Arena
                 foreach (var s in d.Solids)
                     if (s.Round && !(s.Edge && game.Walled))
                         PvPillar(s.Pos, s.R);
+            PvFloorStyle();
             for (int i = 0; i < pvBoxes.Count; i++)
                 PvBox(pvBoxes[i]);
         }
@@ -677,6 +678,7 @@ namespace Arena
                 PvWallQuad(p, q, PvWallH - 2.5f, PvWallH - 1.5f, core);
                 PvWallQuad(p, q, 0f, 2.5f, ink.WithAlpha(0.7f));
                 PvWallQuad(p, p + (q - p).Normalized() * 1.5f, 0f, PvWallH, seam);
+                PvFaceStyle(p, q);
                 PvWallLight(p, q, outward);
             }
             PvGroupAt(float.MaxValue);
