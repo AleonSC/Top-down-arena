@@ -1452,6 +1452,7 @@ static partial class Shot {
     SpriteStaffScene();  // SPRITESTAFF=<s> [SPRITEPATH=<file>] (ShotSpriteStaff.cs)
     HeliScene();  // HELI=<s since the cast> [HELICAP=1] [FXOFF=1] (ShotHeli.cs)
     OrbitalScene();  // ORBITAL=<s since the cast> [ORBCAP=1] [FXOFF=1] (ShotOrbital.cs)
+    DigiScene();  // DIGI=<0-4> [DIGIT=<s>] (ShotDigital.cs)
     TankLookScene();  // TANKLOOK=<-1|0-2> (ShotTankLook.cs)
     ScatFireScene();  // SCATFIRE=<s> (ShotScatterFire.cs)
     ShockNadeScene();  // SHOCKNADE=<s> (ShotShockGrenade.cs)
