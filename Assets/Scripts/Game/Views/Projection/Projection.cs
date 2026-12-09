@@ -580,7 +580,6 @@ namespace Arena
                 PvGroupAt(((sx0 + sx1) * 0.5f - pvCam.x) * pvFwd.x + ((sy0 + sy1) * 0.5f - pvCam.y) * pvFwd.y);
                 PvLid(sx0, sy0, sx1, sy1, lid);
                 PvLidLight(sx0, sy0, sx1, sy1, PvWallH, PvWallLidLight);
-                PvLidStyle(sx0, sy0, sx1, sy1, alongX, x0, y0, x1, y1, i);
                 // the long edges, this strip's stretch of them
                 if (alongX)
                 {
@@ -666,7 +665,7 @@ namespace Arena
             int n = Mathf.Max(1, Mathf.CeilToInt(len / PvSeg));
             float shade = 0.7f + 0.3f * Mathf.Abs(outward.X);
             var fill = new Rgba(0.07f, 0.08f, 0.12f, 1f).Mix(WallFill, 0.22f);
-            var face = new Color(fill.R * shade, fill.G * shade, fill.B * shade, PvFaceAlpha);
+            var face = new Color(fill.R * shade, fill.G * shade, fill.B * shade, 1f);
             var ink = Ink.ToColor().WithAlpha(1f);
             var core = NeonCore.ToColor().WithAlpha(1f);
             var seam = Ink.ToColor().WithAlpha(0.22f);
@@ -679,7 +678,7 @@ namespace Arena
                 PvWallQuad(p, q, PvWallH - 2.5f, PvWallH - 1.5f, core);
                 PvWallQuad(p, q, 0f, 2.5f, ink.WithAlpha(0.7f));
                 PvWallQuad(p, p + (q - p).Normalized() * 1.5f, 0f, PvWallH, seam);
-                PvFaceStyle(p, q, outward, i, n);
+                PvFaceStyle(p, q);
                 PvWallLight(p, q, outward);
             }
             PvGroupAt(float.MaxValue);
